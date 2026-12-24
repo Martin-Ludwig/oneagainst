@@ -102,8 +102,10 @@ func (s *scene) drawBackdrop(sky, land rl.Color, progress float32) {
 		tint := rl.ColorLerp(rl.White, s.hushColor, s.hush)
 		breath := (0.85 + 0.15*sin(t*0.7)) * at(s.here.rays)
 		s.layer(l.rays, -s.sway*0.8, -10, 340, rl.Fade(tint, breath*(1-0.65*s.hush)))
+		s.drawFall(sky)
 	})
 	s.layer(l.mid, -s.sway*0.6, -6, 300, land)
+	s.drawEyes(progress)
 	const top, bottom = 226, 486
 	a, b := s.shiftAt(top), s.shiftAt(bottom)
 	corners := [4]rl.Vector2{

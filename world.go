@@ -14,6 +14,8 @@ type scenery struct {
 	night  rl.Color       // what is left of the light when a big move is charging
 	rays   [2]float32     // how bright the rays are on the first stage and at the boss
 	lava   [2]float32     // the same for the glow in the ground; without it there is no _lava
+	fall   rl.Rectangle   // water that falls far away, with X in its middle
+	eyes   []rl.Vector2   // where something looks out of the dark, the bold ones first
 	flower string         // stands for the life of a foe
 	petals [2]rl.Color    // that fall from it
 	bloom  rl.Color       // the light around it
@@ -78,7 +80,28 @@ var sceneries = map[string]scenery{
 		},
 	},
 
-	"Jungle": meadow.under(rl.Color{R: 150, G: 236, B: 190, A: 255}, rl.Color{R: 150, G: 214, B: 168, A: 255}),
+	"Jungle": {
+		layers: "jungle", light: [2]rl.Color{rl.White, rl.White},
+		day: [3][2]rl.Color{ // a golden morning, a green noon, a dusk as red as a warning
+			{{R: 255, G: 250, B: 236, A: 255}, {R: 255, G: 250, B: 240, A: 255}},
+			{{R: 216, G: 246, B: 214, A: 255}, {R: 214, G: 238, B: 208, A: 255}},
+			{{R: 255, G: 116, B: 118, A: 255}, {R: 214, G: 140, B: 154, A: 255}},
+		},
+		night: rl.Color{R: 40, G: 50, B: 78, A: 255},
+		rays:  [2]float32{1, 0.55}, lava: [2]float32{0.95, 0.35},
+		fall: rl.Rectangle{X: 326, Y: 88, Width: 24, Height: 96},
+		eyes: []rl.Vector2{{X: 62, Y: 180}, {X: 566, Y: 176}, {X: 24, Y: 214}, {X: 606, Y: 206}, {X: 86, Y: 214}, {X: 572, Y: 214}, {X: 132, Y: 206}, {X: 612, Y: 148}, {X: 22, Y: 150}, {X: 538, Y: 206}},
+
+		flower: "hibiscus", petals: [2]rl.Color{{R: 255, G: 124, B: 80, A: 255}, {R: 216, G: 44, B: 68, A: 255}},
+		bloom: rl.Color{R: 255, G: 110, B: 90, A: 255}, soul: rl.Color{R: 190, G: 255, B: 120, A: 255},
+		tufts: "fern", bend: 0.7, card: 18,
+		air: []weather{
+			{count: 6, vx: -7, size: 90, color: rl.Color{R: 62, G: 78, B: 56, A: 255}, glows: true, flicker: 0.5}, // mist
+			{count: 8, vx: -13, vy: 21, size: 2.4, color: rl.Color{R: 196, G: 160, B: 70, A: 255}},
+			{count: 8, vx: -10, vy: 16, size: 2.4, color: rl.Color{R: 120, G: 176, B: 70, A: 255}},                         // leaves
+			{count: 20, vx: -4, vy: -5, size: 6, color: rl.Color{R: 226, G: 255, B: 130, A: 255}, glows: true, flicker: 3}, // specks of light
+		},
+	},
 
 	"Graveyard": {
 		layers: "graveyard", light: [2]rl.Color{rl.White, rl.White},
@@ -134,10 +157,10 @@ var looks = map[string]look{
 	"Slagback":       {"slagback", rl.White},
 	"Foundry Mother": {"mother", rl.White},
 
-	"Ape":    {"hopper", rl.Color{R: 226, G: 196, B: 170, A: 255}},
-	"Spider": {"blue", rl.Color{R: 226, G: 150, B: 220, A: 255}},
-	"Troll":  {"hopper", rl.Color{R: 150, G: 190, B: 120, A: 255}},
-	"Mantis": {"locust", rl.Color{R: 190, G: 255, B: 150, A: 255}},
+	"Ape":    {"ape", rl.White},
+	"Spider": {"spider", rl.White},
+	"Troll":  {"troll", rl.White},
+	"Mantis": {"mantis", rl.White},
 
 	"Zombie":  {"zombie", rl.White},
 	"Ghoul":   {"ghoul", rl.White},
@@ -153,7 +176,7 @@ func lookOf(foe string) look {
 }
 
 // rings are the radii of the ring that fits around a large figure.
-var rings = map[string]float32{"locust": 108, "mother": 113, "lich": 113}
+var rings = map[string]float32{"locust": 108, "mother": 113, "lich": 113, "mantis": 106}
 
 func ringOf(figure string) float32 {
 	if r, ok := rings[figure]; ok {
