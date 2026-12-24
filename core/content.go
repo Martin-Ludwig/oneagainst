@@ -26,27 +26,23 @@ const (
 const (
 	supplyPrice = 20
 
-	heroHP           = 100
-	heroDamageMin    = 8
-	heroDamageMax    = 11
-	heroHPPerLevel   = 10
-	heroDamagePerLvl = 2
-	heroHealShare    = 48 // percent of max HP
-	runXPPerLevel    = 70
-	startEnergy      = 5
-	MaxEnergy        = 15
-	abilityCost      = 3
-	poisonTicks      = 2
-	poisonInterval   = 833 * time.Millisecond
-	stagePause       = time.Second
-	bossGoldFactor   = 5
-	enemyHPPerStage  = 10
-	rankXPBase       = 150
-	rankXPPerRank    = 125
-	rankXPMax        = 1050
+	heroHP             = 100
+	heroHPPerLevel     = 10
+	heroPowerPerLevel  = 15
+	runXPPerLevel      = 70
+	startEnergy        = 5
+	MaxEnergy          = 15
+	stagePause         = time.Second
+	fleeConfirm        = 3 * time.Second
+	bossGoldFactor     = 5
+	enemyHPPerStage    = 10
+	enemyPowerPerStage = 1
+	rankXPBase         = 150
+	rankXPPerRank      = 125
+	rankXPMax          = 1050
 )
 
-// Bar combat, tried out in training.
+// The rules of the bar combat.
 const (
 	earlyFinishAt = 90 // percent of the bar, lowered by bonuses
 	chainWindow   = 2500 * time.Millisecond
@@ -60,6 +56,8 @@ const (
 	dummyHP      = 200
 	refusedShown = 300 * time.Millisecond
 	HitShown     = 800 * time.Millisecond
+	// An interrupted enemy is dazed for as long as this is shown.
+	interruptedShown = time.Second
 )
 
 // The skills, each with the finisher it starts out with.
@@ -94,48 +92,22 @@ var (
 	LifeDrain = Move{Name: "Life Drain", Family: Blood, Time: time.Second, Energy: -3, Damage: 12, Heal: 12}
 )
 
+// Kick is the instant skill of the hero.
+var Kick = Instant{
+	Move:     Move{Name: "Kick", Family: Steel, Damage: 3, Interrupt: true},
+	Cooldown: 8 * time.Second,
+}
+
 // trainingBonuses are the early finish bonuses the training button cycles through.
 var trainingBonuses = []int{0, 10, 30, 90}
 
-// Action is something a fighter can charge up and do.
-type Action int
-
-const (
-	Idle Action = iota
-	Attack
-	Heal
-	Drain
-	Poison
-)
-
-var actionNames = [...]string{Idle: "", Attack: "Attack", Heal: "Heal", Drain: "Drain", Poison: "Poison"}
-
-func (a Action) String() string { return actionNames[a] }
-
-// Times is how long each action takes to charge.
-type Times [Poison + 1]time.Duration
-
-var heroTimes = Times{
-	Attack: 500 * time.Millisecond,
-	Heal:   time.Second,
-	Drain:  833 * time.Millisecond,
-	Poison: 833 * time.Millisecond,
-}
-
 // EnemyKind describes one sort of enemy at stage 1.
 type EnemyKind struct {
-	Name           string
-	HP             int
-	DamageMin      int
-	DamageMax      int
-	DamagePerStage int
-	Times          Times
-}
-
-func enemy(name string, hp, dmgMin, dmgMax, perStage, attackMS int) EnemyKind {
-	attack := time.Duration(attackMS) * time.Millisecond
-	special := attack + 333*time.Millisecond
-	return EnemyKind{name, hp, dmgMin, dmgMax, perStage, Times{Attack: attack, Drain: special, Poison: special}}
+	Name   string
+	HP     int
+	Power  int           // percent of the damage the same skills do for the hero
+	Pause  time.Duration // between two moves
+	Skills []*Skill      // the first is the basic attack
 }
 
 // Area is a place to explore: a row of stages with a boss at the end.
@@ -149,32 +121,40 @@ type Area struct {
 	Boss     EnemyKind
 }
 
+// What enemies fight with.
+var (
+	onlyAttack = []*Skill{&AttackSkill}
+	withPoison = []*Skill{&AttackSkill, &PoisonSkill}
+	withBlood  = []*Skill{&AttackSkill, &BloodSkill}
+	withAll    = []*Skill{&AttackSkill, &PoisonSkill, &BloodSkill}
+)
+
 // Areas lists every area in the order they unlock.
 var Areas = []Area{
 	{
 		Name: "Green Meadow", Supplies: 0, Rank: 1, Stages: 8, Gold: 5,
 		Enemies: []EnemyKind{
-			enemy("Hopper", 50, 1, 4, 1, 750),
-			enemy("Blue Hopper", 60, 2, 5, 1, 700),
+			{"Hopper", 80, 25, 700 * time.Millisecond, onlyAttack},
+			{"Blue Hopper", 100, 30, 600 * time.Millisecond, onlyAttack},
 		},
-		Boss: enemy("Locust", 80, 4, 7, 1, 600),
+		Boss: EnemyKind{"Locust", 150, 30, 400 * time.Millisecond, withPoison},
 	},
 	{
 		Name: "Jungle", Supplies: 2, Rank: 2, Stages: 10, Gold: 8,
 		Enemies: []EnemyKind{
-			enemy("Ape", 50, 1, 4, 1, 600),
-			enemy("Spider", 70, 1, 5, 1, 700),
-			enemy("Troll", 80, 2, 10, 1, 800),
+			{"Ape", 100, 28, 550 * time.Millisecond, withBlood},
+			{"Spider", 100, 28, 550 * time.Millisecond, withPoison},
+			{"Troll", 130, 40, 900 * time.Millisecond, onlyAttack},
 		},
-		Boss: enemy("Mantis", 90, 4, 7, 1, 600),
+		Boss: EnemyKind{"Mantis", 200, 34, 300 * time.Millisecond, withBlood},
 	},
 	{
 		Name: "Graveyard", Supplies: 4, Rank: 3, Stages: 12, Gold: 12,
 		Enemies: []EnemyKind{
-			enemy("Zombie", 60, 2, 6, 1, 550),
-			enemy("Ghoul", 70, 3, 7, 1, 650),
-			enemy("Phantom", 90, 1, 5, 1, 600),
+			{"Zombie", 120, 31, 650 * time.Millisecond, withPoison},
+			{"Ghoul", 120, 31, 550 * time.Millisecond, withBlood},
+			{"Phantom", 130, 31, 550 * time.Millisecond, withAll},
 		},
-		Boss: enemy("Lich", 100, 6, 8, 1, 600),
+		Boss: EnemyKind{"Lich", 250, 38, 250 * time.Millisecond, withAll},
 	},
 }

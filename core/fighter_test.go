@@ -13,16 +13,17 @@ const (
 )
 
 // duel returns a hero with all skills and a foe who does nothing.
-func duel(energy int) (hero, foe *Duelist) {
-	hero = &Duelist{
-		HP: 50, MaxHP: 100, Energy: energy,
-		Chains: []Chain{{Skill: &AttackSkill}, {Skill: &PoisonSkill}, {Skill: &BloodSkill}},
+func duel(energy int) (hero, foe *Fighter) {
+	hero = &Fighter{
+		HP: 50, MaxHP: 100, Power: 100, Energy: energy,
+		Chains:  []Chain{{Skill: &AttackSkill}, {Skill: &PoisonSkill}, {Skill: &BloodSkill}},
+		Instant: &Kick,
 	}
-	return hero, &Duelist{HP: 1000, MaxHP: 1000}
+	return hero, &Fighter{HP: 1000, MaxHP: 1000, Power: 100, Chains: []Chain{{Skill: &AttackSkill}}}
 }
 
 // pass lets time go by for both.
-func pass(hero, foe *Duelist, d time.Duration) {
+func pass(hero, foe *Fighter, d time.Duration) {
 	const step = time.Millisecond
 	for ; d > 0; d -= step {
 		hero.advance(step, foe)
@@ -31,7 +32,7 @@ func pass(hero, foe *Duelist, d time.Duration) {
 }
 
 // use presses skill i and waits until the bar is full.
-func use(hero, foe *Duelist, i int) {
+func use(hero, foe *Fighter, i int) {
 	hero.press(i, foe)
 	pass(hero, foe, hero.Chains[i].Next().Time)
 }
@@ -196,6 +197,47 @@ func TestFirstCombo(t *testing.T) {
 	use(hero, foe, poison)
 	if h := foe.Hits[len(foe.Hits)-1]; h.HP != -3*Plague.PerPoison {
 		t.Errorf("last hit = %d, want %d", h.HP, -3*Plague.PerPoison)
+	}
+}
+
+func TestPowerScalesAllDamage(t *testing.T) {
+	hero, foe := duel(5)
+	hero.Power = 40
+	hero.land(&FinalBlow, foe) // 12 * 0.4 = 4.8
+	hero.land(&PoisonSkill.Stages[0], foe)
+	pass(hero, foe, time.Second) // 2 * 0.4 = 0.8
+	if got := 1000 - foe.HP; got != 6 {
+		t.Errorf("damage = %d, want 5 and 1", got)
+	}
+}
+
+func TestKickInterrupts(t *testing.T) {
+	hero, foe := duel(5)
+	hero.press(attack, foe)
+	foe.press(attack, hero)
+	foe.Bar.Counter = 4
+	pass(hero, foe, 100*time.Millisecond)
+	hero.useInstant(foe)
+	if foe.Bar.Move != nil || foe.Bar.Counter != 0 || foe.Interrupted == 0 {
+		t.Errorf("move %v, counter %d; want the foe interrupted", foe.Bar.Move, foe.Bar.Counter)
+	}
+	if hero.Bar.Charged != 100*time.Millisecond || hero.Bar.Counter != 0 {
+		t.Error("the own bar should not notice the kick")
+	}
+
+	foe.press(attack, hero)
+	hero.useInstant(foe) // on cooldown
+	if foe.Bar.Move == nil || foe.HP != 1000-Kick.Move.Damage {
+		t.Error("the kick worked again during its cooldown")
+	}
+}
+
+func TestNormalHitsDoNotInterrupt(t *testing.T) {
+	hero, foe := duel(5)
+	foe.press(attack, hero)
+	hero.land(&FinalBlow, foe)
+	if foe.Bar.Move == nil {
+		t.Error("a normal hit broke the move of the foe")
 	}
 }
 

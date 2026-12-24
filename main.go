@@ -21,9 +21,12 @@ func main() {
 
 	g := core.NewGame(core.Options{CanQuit: canQuit, Store: newStore()})
 	input := newInputReader()
+	speaker := newSpeaker()
+	defer speaker.close()
 
 	for !rl.WindowShouldClose() && !g.Done() {
 		g.Update(input(), time.Duration(rl.GetFrameTime()*float32(time.Second)))
+		speaker.play(g)
 
 		rl.BeginDrawing()
 		rl.ClearBackground(rl.RayWhite)

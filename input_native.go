@@ -42,6 +42,7 @@ var (
 		{keys: []int32{rl.KeyOne}, buttons: []int32{rl.GamepadButtonLeftTrigger1}},
 		{keys: []int32{rl.KeyTwo}, buttons: []int32{rl.GamepadButtonRightFaceLeft}},
 		{keys: []int32{rl.KeyThree}, buttons: []int32{rl.GamepadButtonRightFaceUp}},
+		{keys: []int32{rl.KeyFour}, buttons: []int32{rl.GamepadButtonRightTrigger1}},
 	}
 )
 

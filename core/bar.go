@@ -55,6 +55,11 @@ func (b *Bar) stop() *Move {
 	return m
 }
 
+// interrupt throws the running move away because a foe broke it.
+func (b *Bar) interrupt() {
+	b.Move, b.Charged, b.Counter = nil, 0, 0
+}
+
 // advance lets time pass. It returns the move that filled the bar, if any.
 func (b *Bar) advance(dt time.Duration) *Move {
 	if b.Move == nil {

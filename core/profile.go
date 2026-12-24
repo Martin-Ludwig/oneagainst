@@ -13,6 +13,7 @@ type Profile struct {
 	Supplies   int  `json:"supplies"`
 	Points     int  `json:"points"` // talent points, spent on upgrades later
 	AutoAttack bool `json:"autoAttack"`
+	Muted      bool `json:"muted"`
 }
 
 // Store keeps the saved game. Every platform brings its own.

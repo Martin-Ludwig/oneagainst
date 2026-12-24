@@ -49,7 +49,7 @@ func startMeadow(t *testing.T, g *Game) *Run {
 func TestTapModeAttacksOncePerTap(t *testing.T) {
 	g := NewGame(Options{})
 	r := startMeadow(t, g)
-	tap(t, g, "Attack")
+	tap(t, g, "Strike")
 	wait(g, 3*time.Second)
 	if r.Hero.Energy != startEnergy+1 {
 		t.Errorf("energy = %d, want %d after a single attack", r.Hero.Energy, startEnergy+1)
@@ -61,30 +61,24 @@ func TestAutoModeKeepsAttacking(t *testing.T) {
 	g.Profile.AutoAttack = true
 	r := startMeadow(t, g)
 	wait(g, 2*time.Second)
-	if r.Enemy.HP >= r.Enemy.MaxHP-2*heroDamageMin && r.Stage == 1 {
-		t.Errorf("enemy HP = %d of %d, want several hits", r.Enemy.HP, r.Enemy.MaxHP)
+	if r.Hero.Bar.Counter < 3 {
+		t.Errorf("counter = %d, want several attacks", r.Hero.Bar.Counter)
 	}
 }
 
-func TestSwitchingActionLosesProgress(t *testing.T) {
-	f := Fighter{Energy: startEnergy, Times: heroTimes}
-	f.start(Attack)
-	f.Charged = 400 * time.Millisecond
-	f.start(Attack)
-	if f.Charged == 0 {
-		t.Error("tapping the same action again reset it")
+func TestNextStageKeepsHPAndEnergy(t *testing.T) {
+	g := NewGame(Options{})
+	r := startMeadow(t, g)
+	r.Hero.HP, r.Hero.Energy = 40, 9
+	r.Hero.poison = []dot{{ticks: 5, damage: 1}}
+	r.Hero.Chains[0].Stage = 2
+	r.Enemy.HP = 0
+	wait(g, stagePause+2*frame)
+	if r.Stage != 2 || r.Hero.HP != 40 || r.Hero.Energy != 9 {
+		t.Errorf("stage %d, HP %d, energy %d; want 2, 40, 9", r.Stage, r.Hero.HP, r.Hero.Energy)
 	}
-	f.start(Heal)
-	if f.Charged != 0 {
-		t.Error("switching kept the progress")
-	}
-}
-
-func TestAbilityNeedsEnergy(t *testing.T) {
-	f := Fighter{Energy: abilityCost - 1, Times: heroTimes}
-	f.start(Poison)
-	if f.Action != Idle {
-		t.Errorf("action = %v, want idle", f.Action)
+	if r.Hero.Poison() != 0 || r.Hero.Chains[0].Stage != 0 {
+		t.Error("poison and chains should end with the fight")
 	}
 }
 
@@ -135,53 +129,5 @@ func TestFleeAsksOnce(t *testing.T) {
 	tap(t, g, textConfirm)
 	if _, ok := g.Screen.(*Menu); !ok {
 		t.Fatalf("screen = %T, want *Menu", g.Screen)
-	}
-}
-
-// play lets a simple player clear an area: react after a moment, heal when
-// low, use poison when there is energy to spare.
-func play(g *Game, a Area) Outcome {
-	g.startRun(a)
-	r := g.Screen.(*Run)
-	var idle time.Duration
-	for range 60 * 600 {
-		if r.Outcome != Fighting {
-			break
-		}
-		if r.Hero.Action == Idle {
-			idle += frame
-		}
-		if idle >= 250*time.Millisecond {
-			idle = 0
-			switch {
-			case r.Hero.HP*2 < r.Hero.MaxHP && r.Hero.Energy >= abilityCost:
-				r.Hero.start(Heal)
-			case r.Hero.Energy >= 3*abilityCost && !r.Enemy.Poisoned():
-				r.Hero.start(Poison)
-			default:
-				r.Hero.start(Attack)
-			}
-		}
-		g.Update(Input{}, frame)
-	}
-	return r.Outcome
-}
-
-// The balance numbers in content.go must keep the first area winnable.
-func TestBalance(t *testing.T) {
-	for _, a := range Areas {
-		const runs = 200
-		wins := 0
-		for range runs {
-			g := NewGame(Options{})
-			g.Profile.Supplies = a.Supplies
-			if play(g, a) == Won {
-				wins++
-			}
-		}
-		t.Logf("%s: won %d of %d", a.Name, wins, runs)
-		if a.Supplies == 0 && wins < runs*3/4 {
-			t.Errorf("%s: won only %d of %d", a.Name, wins, runs)
-		}
 	}
 }

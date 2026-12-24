@@ -1,0 +1,106 @@
+package main
+
+import (
+	"bytes"
+	"encoding/binary"
+	"math"
+	"math/rand/v2"
+
+	"oneagainst/core"
+
+	rl "github.com/gen2brain/raylib-go/raylib"
+)
+
+// speaker plays a sound whenever a move takes effect. The sounds are computed
+// at the start, so the game needs no audio files.
+type speaker struct {
+	hits      [len(familyColors)]rl.Sound
+	finishers [len(familyColors)]rl.Sound
+	kick      rl.Sound
+
+	hero, foe core.Landing // what was heard last
+}
+
+func newSpeaker() *speaker {
+	rl.InitAudioDevice()
+	s := &speaker{kick: newSound(tone{from: 320, to: 90, seconds: 0.12, noise: 0.7})}
+	s.hits[core.Steel] = newSound(tone{from: 420, to: 160, seconds: 0.09, noise: 0.5})
+	s.hits[core.Venom] = newSound(tone{from: 180, to: 460, seconds: 0.16, noise: 0.1})
+	s.hits[core.Blood] = newSound(tone{from: 900, to: 300, seconds: 0.11, noise: 0.35})
+	s.finishers[core.Steel] = newSound(tone{from: 260, to: 45, seconds: 0.42, noise: 0.55})
+	s.finishers[core.Venom] = newSound(tone{from: 90, to: 520, seconds: 0.45, noise: 0.3})
+	s.finishers[core.Blood] = newSound(tone{from: 700, to: 80, seconds: 0.48, noise: 0.25})
+	return s
+}
+
+func (s *speaker) close() {
+	rl.CloseAudioDevice()
+}
+
+// play makes everything heard that happened in the last update.
+func (s *speaker) play(g *core.Game) {
+	switch screen := g.Screen.(type) {
+	case *core.Run:
+		s.follow(g, &screen.Hero, &screen.Enemy.Fighter)
+	case *core.Training:
+		s.follow(g, &screen.Hero, &screen.Dummy)
+	default:
+		s.hero, s.foe = core.Landing{}, core.Landing{}
+	}
+}
+
+func (s *speaker) follow(g *core.Game, hero, foe *core.Fighter) {
+	heard := func(last *core.Landing, now core.Landing, pitch, volume float32) {
+		fresh := now.Move != nil && (now.Move != last.Move || now.Age < last.Age)
+		*last = now
+		if !fresh || g.Profile.Muted {
+			return
+		}
+		sound := s.hits[now.Move.Family]
+		switch {
+		case now.Move.Interrupt:
+			sound = s.kick
+		case now.Finisher:
+			sound = s.finishers[now.Move.Family]
+		}
+		rl.SetSoundPitch(sound, pitch)
+		rl.SetSoundVolume(sound, volume)
+		rl.PlaySound(sound)
+	}
+	heard(&s.hero, hero.Last, 1, 0.8)
+	heard(&s.foe, foe.Last, 0.7, 0.45) // the foe sounds lower and further away
+}
+
+// tone describes a sound that slides from one pitch to another and fades out.
+type tone struct {
+	from, to float64 // Hz
+	seconds  float64
+	noise    float64 // share of noise, from 0 to 1
+}
+
+// newSound computes t as a WAV file in memory and loads it.
+func newSound(t tone) rl.Sound {
+	const rate = 22050
+	samples := make([]int16, int(t.seconds*rate))
+	phase := 0.0
+	for i := range samples {
+		at := float64(i) / float64(len(samples))
+		phase += 2 * math.Pi * t.from * math.Pow(t.to/t.from, at) / rate
+		value := (1-t.noise)*math.Sin(phase) + t.noise*(2*rand.Float64()-1)
+		attack := min(float64(i)/40, 1) // no click at the start
+		samples[i] = int16(value * attack * math.Pow(1-at, 2) * 0.8 * math.MaxInt16)
+	}
+
+	size := uint32(2 * len(samples))
+	var wav bytes.Buffer
+	for _, part := range []any{
+		[]byte("RIFF"), 36 + size, []byte("WAVEfmt "),
+		uint32(16), uint16(1), uint16(1), uint32(rate), uint32(2 * rate), uint16(2), uint16(16),
+		[]byte("data"), size, samples,
+	} {
+		binary.Write(&wav, binary.LittleEndian, part) // a buffer never fails
+	}
+	wave := rl.LoadWaveFromMemory(".wav", wav.Bytes(), int32(wav.Len()))
+	defer rl.UnloadWave(wave)
+	return rl.LoadSoundFromWave(wave)
+}

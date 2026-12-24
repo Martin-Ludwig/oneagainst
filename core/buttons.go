@@ -12,10 +12,36 @@ type Button struct {
 type ButtonList struct {
 	Buttons  []Button
 	Selected int
+	Skills   int // so many of the first buttons are skills with their own keys
+}
+
+// setSkills makes the skills of hero the first buttons and drops all others.
+// They are named after their next move and always stay in the same place.
+func (l *ButtonList) setSkills(hero, foe *Fighter) {
+	l.Buttons = l.Buttons[:0]
+	add := func(name string, do func()) {
+		l.Buttons = append(l.Buttons, Button{Label: name, Area: skillSlot(len(l.Buttons)), Do: do})
+	}
+	for i := range hero.Chains {
+		add(hero.Chains[i].Next().Name, func() { hero.press(i, foe) })
+	}
+	if hero.Instant != nil {
+		add(hero.Instant.Move.Name, func() { hero.useInstant(foe) })
+	}
+	l.Skills = len(l.Buttons)
+}
+
+// skillSlot is the fixed place of the i-th of four skills, two in each row.
+func skillSlot(i int) Rect {
+	return Rect{8 + int32(i%2)*316, 292 + int32(i/2)*94, 308, 86}
 }
 
 // press applies in to the list and runs the button that was activated.
 func (l *ButtonList) press(in Input) {
+	if in.Skill > 0 && in.Skill <= l.Skills {
+		l.Buttons[in.Skill-1].Do()
+		return
+	}
 	if in.Tap != nil {
 		for i, b := range l.Buttons {
 			if b.Area.Contains(*in.Tap) {

@@ -38,6 +38,14 @@ func NewGame(o Options) *Game {
 	return g
 }
 
+// autoAttack starts the basic attack when the bar rests, if the player wants
+// that. It only starts a resting bar, so it never finishes early.
+func (g *Game) autoAttack(hero, foe *Fighter) {
+	if g.Profile.AutoAttack && hero.Bar.Move == nil {
+		hero.press(0, foe)
+	}
+}
+
 // maxStep limits how far one frame advances, so that a game that was in the
 // background does not jump ahead.
 const maxStep = 100 * time.Millisecond

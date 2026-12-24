@@ -16,13 +16,14 @@ After the first visit it works offline.
 ## Controls
 
 Everything can be tapped. With keyboard or gamepad, select with arrows / D-pad, confirm with
-Enter / A and go back with Esc / B. In training, skills also have their own buttons:
+Enter / A and go back with Esc / B. In a fight, skills also have their own buttons:
 
 | Skill | Keyboard | Gamepad |
 |---|---|---|
 | Attack | 1 | L1 |
 | Poison | 2 | X |
 | Blood | 3 | Y |
+| Kick | 4 | R1 |
 
 ## Release
 

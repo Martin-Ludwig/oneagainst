@@ -19,7 +19,7 @@ type Run struct {
 	ButtonList
 	Area    Area
 	Hero    Fighter
-	Enemy   Fighter
+	Enemy   Enemy
 	Stage   int // 1 to Area.Stages
 	Level   int
 	Outcome Outcome
@@ -29,25 +29,14 @@ type Run struct {
 	gold     int // paid out only on victory
 	health   int // sum of HP percent after each stage, becomes rank XP
 	pause    time.Duration
-	fleeAsks bool
+	fleeAsks time.Duration // time left to confirm
 	game     *Game
 }
-
-var abilities = [...]Action{Attack, Heal, Drain, Poison}
 
 func (g *Game) startRun(a Area) {
 	g.Profile.Supplies -= a.Supplies
 	g.save()
-	r := &Run{
-		Area:  a,
-		Level: 1,
-		Hero: Fighter{
-			Name: HeroName, HP: heroHP, MaxHP: heroHP,
-			DamageMin: heroDamageMin, DamageMax: heroDamageMax,
-			Energy: startEnergy, Times: heroTimes,
-		},
-		game: g,
-	}
+	r := &Run{Area: a, Level: 1, Hero: newHero(), game: g}
 	r.nextStage()
 	r.layout()
 	g.Screen = r
@@ -59,15 +48,7 @@ func (r *Run) nextStage() {
 	if r.Stage < r.Area.Stages {
 		kind = r.Area.Enemies[r.game.rng.IntN(len(r.Area.Enemies))]
 	}
-	up := r.Stage - 1
-	hp := kind.HP + up*enemyHPPerStage
-	r.Enemy = Fighter{
-		Name: kind.Name, HP: hp, MaxHP: hp,
-		DamageMin: kind.DamageMin + up*kind.DamagePerStage,
-		DamageMax: kind.DamageMax + up*kind.DamagePerStage,
-		Energy:    startEnergy, Times: kind.Times,
-	}
-	r.Hero.rest()
+	r.Enemy = newEnemy(kind, r.Stage)
 }
 
 // layout rebuilds the buttons to match the state of the run.
@@ -78,26 +59,18 @@ func (r *Run) layout() {
 		}}
 		return
 	}
-	buttons := r.Buttons[:0]
-	for i, a := range abilities {
-		buttons = append(buttons, Button{
-			Label:    a.String(),
-			Area:     Rect{8 + int32(i)*158, 392, 150, 80},
-			Disabled: a != Attack && r.Hero.Energy < abilityCost,
-			Do:       func() { r.fleeAsks = false; r.Hero.start(a) },
-		})
-	}
+	r.setSkills(&r.Hero, &r.Enemy.Fighter)
 	flee := textFlee
-	if r.fleeAsks {
+	if r.fleeAsks > 0 {
 		flee = textConfirm
 	}
-	r.Buttons = append(buttons, Button{Label: flee, Area: Rect{500, 4, 132, 72}, Do: r.flee})
+	r.Buttons = append(r.Buttons, Button{Label: flee, Area: Rect{482, 4, 150, 72}, Do: r.flee})
 }
 
 // flee gives up the run. It asks once, so that a stray tap does no harm.
 func (r *Run) flee() {
-	if !r.fleeAsks {
-		r.fleeAsks = true
+	if r.fleeAsks == 0 {
+		r.fleeAsks = fleeConfirm
 		return
 	}
 	r.game.showTown()
@@ -110,45 +83,46 @@ func (r *Run) Update(in Input, dt time.Duration) {
 	} else {
 		r.press(in)
 	}
-	if r.game.Screen != Screen(r) || r.Outcome != Fighting {
+	if r.game.Screen != Screen(r) {
 		return
 	}
+	if r.Outcome != Fighting {
+		r.Hero.recover(dt)
+		r.Enemy.recover(dt)
+		return
+	}
+	r.fleeAsks = max(r.fleeAsks-dt, 0)
 	r.advance(dt)
 	r.layout()
 }
 
 func (r *Run) advance(dt time.Duration) {
+	hero, enemy := &r.Hero, &r.Enemy
 	if r.pause > 0 {
+		hero.recover(dt)
+		enemy.recover(dt)
 		r.pause -= dt
 		if r.pause <= 0 {
 			r.Message = ""
 			r.nextStage()
-		} else {
-			r.Hero.Action = Idle
 		}
 		return
 	}
-	rng := r.game.rng
-	if r.game.Profile.AutoAttack && r.Hero.Action == Idle {
-		r.Hero.start(Attack)
-	}
-	if r.Enemy.Action == Idle {
-		r.Enemy.start(choose(&r.Enemy, &r.Hero))
-	}
 
 	// The hero acts first; whoever falls does not strike back.
-	r.Hero.charge(&r.Enemy, dt, rng)
-	r.Enemy.suffer(&r.Hero, dt, rng)
-	if r.Enemy.Alive() {
-		r.Enemy.charge(&r.Hero, dt, rng)
-		r.Hero.suffer(&r.Enemy, dt, rng)
+	r.game.autoAttack(hero, &enemy.Fighter)
+	hero.advance(dt, &enemy.Fighter)
+	if enemy.Alive() {
+		enemy.act(dt, hero, r.game.rng)
+		enemy.advance(dt, hero)
 	}
 
 	switch {
-	case !r.Hero.Alive():
+	case !hero.Alive():
 		r.Outcome = Lost
 		r.Message = "Defeated - everything from this run is lost."
-	case !r.Enemy.Alive():
+	case !enemy.Alive():
+		hero.rest()
 		r.cleared()
 	}
 }
@@ -186,6 +160,5 @@ func (r *Run) levelUp() {
 	r.Level++
 	r.Hero.MaxHP += heroHPPerLevel
 	r.Hero.HP = min(r.Hero.HP+heroHPPerLevel, r.Hero.MaxHP)
-	r.Hero.DamageMin += heroDamagePerLvl
-	r.Hero.DamageMax += heroDamagePerLvl
+	r.Hero.Power += heroPowerPerLevel
 }

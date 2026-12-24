@@ -11,7 +11,7 @@ const (
 	Blood
 )
 
-// Move is something a bar can charge. Skills and finishers are only data:
+// Move is something a fighter does to a foe. Skills and finishers are only data:
 // a move does everything its fields say, in any combination.
 type Move struct {
 	Name   string
@@ -26,6 +26,13 @@ type Move struct {
 	Poison     int           // stacks of poison put on the foe
 	Bleed      int           // seconds the foe bleeds
 	Slow       time.Duration // how long the bar of the foe is slowed down
+	Interrupt  bool          // throws away what the foe is charging
+}
+
+// Instant is a skill that works at once, while the own bar goes on charging.
+type Instant struct {
+	Move     Move // its time does not matter
+	Cooldown time.Duration
 }
 
 // Skill is a chain of moves behind one button. Every finisher fits every skill.
@@ -49,6 +56,15 @@ func (c *Chain) Next() *Move {
 		return c.Skill.Finisher
 	}
 	return &c.Skill.Stages[c.Stage]
+}
+
+// cost is the energy needed to play the whole chain from its start.
+func (s *Skill) cost() int {
+	sum := s.Finisher.Energy
+	for _, m := range s.Stages {
+		sum += m.Energy
+	}
+	return max(-sum, 0)
 }
 
 // FinisherReady reports whether the finisher is next.

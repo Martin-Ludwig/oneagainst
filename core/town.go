@@ -98,22 +98,27 @@ func (g *Game) showShop() {
 }
 
 func (g *Game) showOptions() {
-	mode := "tap"
+	attack, sound := "tap", "on"
 	if g.Profile.AutoAttack {
-		mode = "auto"
+		attack = "auto"
+	}
+	if g.Profile.Muted {
+		sound = "off"
+	}
+	toggle := func(option *bool) func() {
+		return func() {
+			*option = !*option
+			g.save()
+			selected := g.Screen.(*Menu).Selected
+			g.showOptions()
+			g.Screen.(*Menu).Selected = selected
+		}
 	}
 	m := &Menu{Heading: textOptions, back: g.showTown}
 	m.Buttons = []Button{
-		{
-			Label: "Attack: " + mode,
-			Area:  column(0, 190),
-			Do: func() {
-				g.Profile.AutoAttack = !g.Profile.AutoAttack
-				g.save()
-				g.showOptions()
-			},
-		},
-		{Label: textBack, Area: column(1, 190), Do: g.showTown},
+		{Label: "Attack: " + attack, Area: column(0, 130), Do: toggle(&g.Profile.AutoAttack)},
+		{Label: "Sound: " + sound, Area: column(1, 130), Do: toggle(&g.Profile.Muted)},
+		{Label: textBack, Area: column(2, 130), Do: g.showTown},
 	}
 	g.Screen = m
 }
