@@ -52,6 +52,10 @@ func (h *hud) card(s *core.Skill, x, y, w, height float32) {
 	box(x, y, w, height, rl.Color{R: 24, G: 18, B: 34, A: 255})
 	h.framed(s, 0, mid, y+62, 96, 2, hue(s.Color), rl.White)
 	h.pips(s, -1, mid, y+126, 1)
+	if s.Rare() {
+		h.mark("star", x+w-20, y+30, 2, solid, gold)
+		h.text(core.TextRare, mid, y+height-24, 2, 0.5, gold)
+	}
 	h.text(s.Name, mid, y+140, 2, 0.5, light)
 	next := h.paragraph(s.Text, mid, y+166, 2, 0.5, w-12, ivory)
 	if s.Passive != nil {

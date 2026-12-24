@@ -57,16 +57,46 @@ func (g *Game) scout(a Area) int {
 	return done
 }
 
-// fillPack draws skills of a set that the player does not own yet.
+// Rare reports whether scouts seldom find s.
+func (s *Skill) Rare() bool {
+	return slices.Contains(rareSkills, s.ID)
+}
+
+// weight is how many lots a skill has when a pack is filled.
+func (s *Skill) weight() int {
+	if s.Rare() {
+		return 1
+	}
+	return commonWeight
+}
+
+// fillPack draws skills of a set that the player does not own yet, the rare
+// ones last.
 func (g *Game) fillPack(set string) []string {
-	var left []string
+	var left []*Skill
+	lots := 0
 	for _, s := range Skills {
 		if s.Set == set && !g.Profile.Owns(s.ID) {
-			left = append(left, s.ID)
+			left = append(left, s)
+			lots += s.weight()
 		}
 	}
-	g.rng.Shuffle(len(left), func(i, j int) { left[i], left[j] = left[j], left[i] })
-	return left[:min(len(left), skillsPerPack)]
+	var common, rare []string
+	for range min(len(left), skillsPerPack) {
+		lot, i := g.rng.IntN(lots), 0
+		for ; lot >= left[i].weight(); i++ {
+			lot -= left[i].weight()
+		}
+		s := left[i]
+		left = slices.Delete(left, i, i+1)
+		lots -= s.weight()
+		if s.Rare() {
+			rare = append(rare, s.ID)
+		} else {
+			common = append(common, s.ID)
+		}
+	}
+	return append(common, rare...)
 }
 
 // Pack is the screen of a booster pack: closed at first, then with everything

@@ -42,6 +42,7 @@ const (
 	TextPack        = "Booster pack"
 	TextNewSkills   = "New skills"
 	TextAllFound    = "All found"
+	TextRare        = "Rare"
 
 	TextChallenge   = "Challenge"
 	TextAchievement = "Achievement"
@@ -65,6 +66,7 @@ const (
 	ScoutSteps         = 3  // runs won or scouts hired until a task is done
 	scoutPriceFactor   = 10 // times the gold per enemy, a little less than a run brings
 	skillsPerPack      = 3
+	commonWeight       = 5                      // so many times more often than a rare skill is a common one drawn
 	packShown          = 900 * time.Millisecond // until everything has come out
 	enemyHPPerStage    = 10
 	enemyPowerPerStage = 1
@@ -132,6 +134,12 @@ var (
 	defaultLoadout = Loadout{"basic_blade", "basic_blood", "basic_poison", "basic_kick"}
 	starterSkills  = []string{"basic_jab", "basic_breather", "basic_heavy"}
 )
+
+// rareSkills seldom come out of a pack while common ones are left. Of the dark
+// rituals most are rare.
+var rareSkills = []string{
+	"fire_sunfall", "wild_croc", "ritual_pact", "ritual_howl", "ritual_urn",
+}
 
 // slotKinds is what fits into the four slots of a loadout. Free slots take
 // everything, another attack or heal as well.

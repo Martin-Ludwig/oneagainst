@@ -104,3 +104,22 @@ func TestScoutsNeedTheRank(t *testing.T) {
 		t.Error("scouts go only where the player may go")
 	}
 }
+
+func TestRareSkillsComeSeldom(t *testing.T) {
+	for _, id := range rareSkills {
+		if SkillByID(id) == nil {
+			t.Errorf("there is no skill %q", id)
+		}
+	}
+	g := NewGame(Options{})
+	const packs = 2000
+	seen := map[string]int{}
+	for range packs {
+		for _, id := range g.fillPack("fire") {
+			seen[id]++
+		}
+	}
+	if rare, common := seen["fire_sunfall"], seen["fire_ash"]; rare == 0 || rare*2 > common {
+		t.Errorf("in %d packs the rare skill came %d times, a common one %d times", packs, rare, common)
+	}
+}

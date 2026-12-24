@@ -114,7 +114,11 @@ func (h *hud) describe(s *core.Skill, usable bool) {
 	}
 	if !usable {
 		h.mark("lock", 27, 474, 1, solid, ivory)
-		h.text("Scouts find it in "+setOf(s).Place, 46, 460, 2, 0, gold)
+		where := "Scouts find it in " + setOf(s).Place
+		if s.Rare() {
+			where = "Rare. " + where
+		}
+		h.text(where, 46, 460, 2, 0, gold)
 		return
 	}
 	if len(s.Stages) > 1 { // the way of the combo
