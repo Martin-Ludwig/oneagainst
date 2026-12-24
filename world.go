@@ -79,9 +79,9 @@ var sceneries = map[string]scenery{
 
 	"Jungle": {
 		layers: "jungle", light: [2]rl.Color{rl.White, rl.White},
-		day: [3][2]rl.Color{ // a golden morning, the heat of noon, a dusk as red as a warning
+		day: [3][2]rl.Color{ // a golden morning, a green noon, a dusk as red as a warning
 			{{R: 255, G: 250, B: 236, A: 255}, {R: 255, G: 250, B: 240, A: 255}},
-			{{R: 226, G: 240, B: 196, A: 255}, {R: 226, G: 232, B: 200, A: 255}},
+			{{R: 216, G: 246, B: 214, A: 255}, {R: 214, G: 238, B: 208, A: 255}},
 			{{R: 255, G: 116, B: 118, A: 255}, {R: 214, G: 140, B: 154, A: 255}},
 		},
 		night: rl.Color{R: 40, G: 50, B: 78, A: 255},
@@ -91,7 +91,7 @@ var sceneries = map[string]scenery{
 
 		flower: "hibiscus", petals: [2]rl.Color{{R: 255, G: 124, B: 80, A: 255}, {R: 216, G: 44, B: 68, A: 255}},
 		bloom: rl.Color{R: 255, G: 110, B: 90, A: 255}, soul: rl.Color{R: 190, G: 255, B: 120, A: 255},
-		tufts: "fern", bend: 0.7, card: 24,
+		tufts: "fern", bend: 0.7, card: 18,
 		air: []weather{
 			{count: 6, vx: -7, size: 90, color: rl.Color{R: 62, G: 78, B: 56, A: 255}, glows: true, flicker: 0.5}, // mist
 			{count: 8, vx: -13, vy: 21, size: 2.4, color: rl.Color{R: 196, G: 160, B: 70, A: 255}},
