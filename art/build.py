@@ -8,7 +8,8 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from PIL import Image
 import cinder, hero, hopper, wick, bellows, slagback, mother
-from raster import Canvas, crag, hexc, rot
+import graveyard, zombie, ghoul, phantom, lich
+from raster import Canvas, crag, hexc, rot, slab
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, '..', 'assets'); os.makedirs(OUT, exist_ok=True)
@@ -130,6 +131,58 @@ def chain(seed, w, h):
     return img
 
 
+# ---- Graveyard
+
+def soul(state):
+    """What the foes of the Graveyard have for flowers: a candle that burns down, its flame cold."""
+    rows = [
+        ["....oo.....", "...oTo.....", "...oTto....", "..oTttTo...", "..oTwwTo...", "..oTwwTo...", "...oTTo....", "...wcccd...", "...wwccd...", "...wcccd...", "..cwwccd...", "..wwcccdd..", "...ddddd..."],
+        ["...........", "...........", "...........", "....oo.....", "...oTo.....", "...oTto....", "...TwwT....", "...oTTo....", "....k......", "..cwccd....", "..wwcccd...", ".cwwcccdd..", "..dddddd..."],
+        ["...........", "...........", "...........", "...........", "...........", "...........", "...........", "....oo.....", "...oTto....", "....Tw.....", "....k.cd...", "..cwcccdd..", "..dddddd..."],
+        ["..........."] * 9 + ["....m......", "...m.......", "..ddk.dd...", ".dddddddd.."],
+    ][state]
+    return grid(rows, dict(o='127c88', T='34dcc4', t='8cfce0', w='fbfff0', c='c8c4d4', d='7c7098', k='30284c', m='544c74'))
+
+
+def grave(seed, w, h, parts):
+    """Headstones with moss on them. parts: (kind, x, height, width, lean, turn)."""
+    c = Canvas(w, h, w / 2, 2, yaw=0, pitch=12)
+    for i, (kind, x, tall, wide, lean, turn) in enumerate(parts):
+        D = rot('z', -lean) @ rot('y', turn); at = lambda v: np.array([x, 0, i * 2.0]) + D @ np.array(v, float)
+        if kind == 'round':
+            c.hull(at((0, tall * .36, 0)), slab(wide, tall * .40, 2.2, .8), 'stone', R=D)
+            c.hull(at((0, tall * .72, 0)), [(np.array([np.cos(a), np.sin(a), 0]), wide) for a in np.linspace(0, 2 * np.pi, 18, endpoint=False)] + [(np.array([0, 0, s]), 2.2) for s in (-1, 1)], 'stone', R=D, new=False)
+            for y, l in ((.74, .42), (.58, .5), (.44, .3)): c.tube([at((-wide * l, tall * y, 2.5)), at((wide * l, tall * y, 2.5))], [.62], 'carved')
+        elif kind == 'pillar':
+            c.hull(at((0, 2, 0)), slab(wide * 1.5, 2.4, wide * 1.4, .8), 'stone', R=D)
+            c.hull(at((0, tall * .45, 0)), slab(wide, tall * .42, wide, 1), 'stone', R=D); c.hull(at((0, tall * .86, 0)), slab(wide * 1.35, 1.2, wide * 1.3, .6), 'stone', R=D)
+            c.blob(at((0, tall * .86 + 3.4, 0)), (wide * .95, wide * 1.0, wide * .95), 'stone')
+        elif kind == 'broken':
+            c.hull(at((0, tall * .40, 0)), slab(wide, tall * .46, 2.2, .8) + [(np.array([-.45, .9, 0]), tall * .30)], 'stone', R=D)
+            c.hull(at((wide * 1.7, 1.2, 4)), crag(seed, 3.6, 2.2, 2.6, 10), 'stone')
+        elif kind == 'candle':
+            c.tube([at((0, 0, 4)), at((0, tall, 4))], [wide, wide * .9], 'wax'); c.tube([at((0, tall + .6, 5)), at((.2, tall + 3.6, 5))], [1.5, .5], 'soul1'); c.blob(at((0, tall + 1.4, 7)), .8, 'soul3')
+        if kind in ('round', 'broken', 'pillar'):
+            for k in range(3): c.blob(at((wide * (-.8 + .7 * k), .8 + .5 * (k % 2), 2.6)), (2.6, 1.7, 1.4), 'moss')
+    c.cut(h - 1)
+    mats = graveyard.GHOST | {'stone': ([hexc(x) for x in ('1c2038', '363c5c', '5a6484', '8c98ac', 'ccd8d8')], .3, .02), 'carved': ([hexc(x) for x in ('1c2038', '262b48', '363c5c')], 0),
+                              'moss': ([hexc(x) for x in ('16302e', '24504a', '3c7862', '68a47c')], .1), 'wax': ([hexc(x) for x in ('544c74', '9890b0', 'd8d4dc', 'fbfff0')], .2)}
+    return c.finish(mats, front=1, ember=graveyard.MIST)[0]
+
+
+def hay(seed, w, h, n, heads=0):
+    """Dry grass that bends to one side, silver in the moonlight."""
+    r = np.random.default_rng(seed); img = np.zeros((h, w, 4), np.uint8)
+    ramp = [hexc(c) for c in ('18203a', '2c3854', '4c5c74', '7c8890', 'b0b8a8', 'e0e4cc')]
+    for i in range(n):
+        x0 = w / 2 + r.normal(0, w * .14); lean = -2.5 + (x0 - w / 2) * .8 + r.normal(0, 2.4); L = h * (.45 + .52 * r.random()) - abs(lean) * .3; k0 = r.integers(0, 3)
+        for j in range(int(L)):
+            t = j / L; x = int(round(x0 + lean * t ** 2.2)); y = int(round(h - 1 - j + max(t - .75, 0) * 4))
+            if 0 <= x < w and 0 <= y < h: img[y, x] = (*ramp[min(int(k0 + t * 2.6), 5)], 255)
+        if i < heads and 1 <= x < w - 1 and 0 <= y < h - 1: img[y, x - 1:x + 1] = (*ramp[5], 255); img[y + 1, x - 1] = (*ramp[4], 255)
+    return img
+
+
 def props():
     """All that stands upright on the ground, by name."""
     sets = {
@@ -138,6 +191,9 @@ def props():
         'grass': [tuft(1, 20, 13, 14, 0), tuft(2, 24, 16, 18, 1), tuft(3, 18, 10, 11, 0), tuft(4, 26, 18, 18, 2)],
         'slag': [stones(1, 22, 13, ((-4, 12, 3.0, -16, 0), (2, 7, 3.4, 12, 0), (6, 4, 2.6, 24, 0))), stones(23, 26, 19, ((-5, 10, 3.4, -18, 0), (1, 19, 3.8, 6, 1), (7, 7, 3, 22, 1))),
                  stones(40, 22, 7, ((-6, 3, 3, -10, 0), (1, 6, 3.4, 8, 0), (6, 3, 2.6, 0, 1))), chain(4, 20, 20)],
+        'candle': [soul(i) for i in range(4)],
+        'graves': [hay(3, 22, 13, 15, 3), grave(5, 30, 22, (('round', -4, 19, 6.2, -9, 14), ('candle', 7, 4, 1.5, 0, 0), ('candle', 10.5, 2.4, 1.4, 0, 0))), hay(8, 18, 9, 11, 2),
+                   grave(9, 30, 27, (('broken', 5, 15, 5.6, 12, -16), ('pillar', -6, 22, 3.8, -5, 20)))],
     }
     ims = [i for s in sets.values() for i in s]
     pos, H = pack([(i.shape[1], i.shape[0]) for i in ims], 128)
@@ -157,7 +213,7 @@ if __name__ == '__main__':
         figs = [('hero', hero.frames(), hero.draw, hero.OX, hero.OY, hero.H)]
         for k in ('hopper', 'blue', 'locust'):
             w, h, ox, oy = hopper.KINDS[k]['size']; figs.append((k, hopper.frames(k), hopper.draw, ox, oy, h))
-        for m in (wick, bellows, slagback, mother):
+        for m in (wick, bellows, slagback, mother, zombie, ghoul, phantom, lich):
             w, h, ox, oy = m.SIZE; figs.append((m.__name__, m.frames(), m.draw, ox, oy, h))
         for name, fr, fn, ox, oy, h in figs:
             an = figure(name, fr, fn, ox, oy, h, ex)

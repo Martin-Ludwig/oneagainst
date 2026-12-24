@@ -89,3 +89,26 @@ def wisp(c, foot, height, width, lean=(0, 0), phase=0., heart=3, near=1.):
 def axis(c, w, h, ox, oy):
     """Where a local point lies, in sprite pixels from the point between the feet."""
     return lambda v: [round(float(t), 1) for t in (lambda s: (s[0] - ox, s[1] - (h - oy)))(c.project(v))]
+
+
+def spirit(c, at, way, size, phase=0., bend=0.):
+    """A small ghost that flies along way: a head with a tail, two eyes and an open mouth."""
+    at, way = np.array(at, float), np.array(way, float); way /= np.linalg.norm(way)
+    up = np.linalg.inv(c.V @ c.world) @ np.array([0, 1, 0.]); a = 2 * np.pi * phase
+    tail = [at - way * size * 4.6 * t + up * size * (np.sin(a + t * 5) * .8 * t + bend * t * t) for t in np.linspace(0, 1, 10)]
+    c.tube(tail, [size, size * .92, size * .66, size * .36, .3], 'soul0')
+    c.tube([q + c.toward(size * .8) for q in tail[:7]], [size * .72, size * .60, size * .34, .3], 'soul1')
+    c.blob(at + way * size * .1 + up * size * .16 + c.toward(size * 1.5), size * .46, 'soul2')
+    if size > 2.6:
+        ink = hexc('0c3448'); f = at + way * size * .30 + c.toward(size * 2)
+        for s in (-1, 1): c.dot(f + up * size * .22 + way * size * .30 * s, 1 + (size > 5), 2 + (size > 5), ink)
+        c.dot(f - up * size * .38, 1 + (size > 4), 1 + (size > 5), ink)
+
+
+def threads(c, foot, way, length, width, phase=0., near=6):
+    """Cold air on its way: thin threads that open like a fan along way."""
+    foot, way = np.array(foot, float), np.array(way, float); way /= np.linalg.norm(way); a = 2 * np.pi * phase
+    up = np.linalg.inv(c.V @ c.world) @ np.array([0, 1, 0.])
+    for i, k in enumerate((-1, -.5, 0, .5, 1)):
+        n0 = .10 + .16 * ((i * .37 + phase) % 1)
+        c.tube([foot + way * length * t * (1 - .12 * abs(k)) + up * width * (k * t ** .8 + .10 * np.sin(a + t * 8 + i)) + c.toward(near) for t in np.linspace(n0, 1, 12)], [1.0, 1.5, 1.1, .4], ('soul0', 'soul1')[i % 2])
