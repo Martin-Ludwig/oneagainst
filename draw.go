@@ -17,8 +17,8 @@ func draw(g *core.Game, view *scene, h *hud) {
 		drawTraining(g, s, view, h)
 	case *core.Picker:
 		h.picker(g, s, view)
-	case *core.Finds:
-		h.finds(g, s, view)
+	case *core.Pack:
+		h.pack(g, s, view)
 	case *core.Menu:
 		switch s.Kind {
 		case core.Town:

@@ -8,17 +8,18 @@ import (
 
 // Profile is everything that stays between runs.
 type Profile struct {
-	Rank       int      `json:"rank"`
-	XP         int      `json:"xp"` // towards the next rank
-	Gold       int      `json:"gold"`
-	Supplies   int      `json:"supplies"`
-	Points     int      `json:"points"` // talent points, spent on upgrades later
-	AutoAttack bool     `json:"autoAttack"`
-	Sound      bool     `json:"sound"`  // off unless the player turns it on
-	Skills     []string `json:"skills"` // all that the player owns
-	Loadout    Loadout  `json:"loadout"`
-	Practice   Loadout  `json:"practice"`        // the loadout of the training
-	Finds      []string `json:"finds,omitempty"` // skills to pick one of
+	Rank       int            `json:"rank"`
+	XP         int            `json:"xp"` // towards the next rank
+	Gold       int            `json:"gold"`
+	Supplies   int            `json:"supplies"`
+	Points     int            `json:"points"` // talent points, spent on upgrades later
+	AutoAttack bool           `json:"autoAttack"`
+	Sound      bool           `json:"sound"`  // off unless the player turns it on
+	Skills     []string       `json:"skills"` // all that the player owns
+	Loadout    Loadout        `json:"loadout"`
+	Practice   Loadout        `json:"practice"`         // the loadout of the training
+	Scouts     map[string]int `json:"scouts,omitempty"` // steps done of the task in an area, by its id
+	Pack       []string       `json:"finds,omitempty"`  // skills in a pack still closed; until 0.6 one to pick, hence the key
 }
 
 // Store keeps the saved game. Every platform brings its own.
@@ -55,7 +56,7 @@ func (p *Profile) mend() {
 			p.Skills = append(p.Skills, id)
 		}
 	}
-	p.Finds = slices.DeleteFunc(p.Finds, func(id string) bool { return unknown(id) || p.Owns(id) })
+	p.Pack = slices.DeleteFunc(p.Pack, func(id string) bool { return unknown(id) || p.Owns(id) })
 	if !p.Loadout.valid() || slices.ContainsFunc(p.Loadout[:], func(id string) bool { return !p.Owns(id) }) {
 		p.Loadout = defaultLoadout
 	}

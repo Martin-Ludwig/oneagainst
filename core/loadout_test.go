@@ -1,7 +1,6 @@
 package core
 
 import (
-	"slices"
 	"testing"
 )
 
@@ -149,45 +148,6 @@ func beat(t *testing.T, g *Game, area int) *Run {
 	return r
 }
 
-func TestBossLeavesASkill(t *testing.T) {
-	store := &memStore{}
-	g := NewGame(Options{Store: store})
-	const fire = 1
-	var found []string
-	for want := 7; want > 0; want -= 1 { // all seven of the fire set
-		r := beat(t, g, fire)
-		if r.Gold != r.Area.Gold*bossGoldFactor {
-			t.Errorf("gold = %d, extra only when there is nothing to find", r.Gold)
-		}
-		g = NewGame(Options{Store: store}) // closing the game must not lose it
-		f, ok := g.Screen.(*Finds)
-		if !ok || len(f.Skills) != min(want, 3) {
-			t.Fatalf("screen %T, want %d skills to choose from", g.Screen, min(want, 3))
-		}
-		tap(t, g, textTake) // nothing chosen yet
-		if g.Screen != Screen(f) {
-			t.Fatal("left without a choice")
-		}
-		id := f.Skills[0].ID
-		if slices.Contains(found, id) {
-			t.Errorf("%s was found twice", id)
-		}
-		tap(t, g, f.Skills[0].Name)
-		tap(t, g, textTake)
-		if p, ok := g.Screen.(*Picker); !ok || p.Focus.ID != id || !g.Profile.Owns(id) {
-			t.Fatalf("screen %T, want the new skill in the picker", g.Screen)
-		}
-		found = append(found, id)
-	}
-	if r := beat(t, g, fire); r.Gold != 2*r.Area.Gold*bossGoldFactor || len(g.Profile.Finds) != 0 {
-		t.Errorf("gold = %d, want extra gold once everything is found", r.Gold)
-	}
-	tap(t, g, textContinue)
-	if m, ok := g.Screen.(*Menu); !ok || m.Kind != Town {
-		t.Errorf("screen = %T, want the town", g.Screen)
-	}
-}
-
 func TestAreaListHasPages(t *testing.T) {
 	g := NewGame(Options{})
 	tap(t, g, textExplore)
@@ -234,9 +194,11 @@ func TestButtonsAreLargeEnough(t *testing.T) {
 	check("skills", p.ButtonList)
 	g.showTraining()
 	check("training", g.Screen.(*Training).ButtonList)
-	g.Profile.Finds = []string{"fire_ash", "fire_haze", "fire_sear"}
+	g.Profile.Pack = []string{"fire_ash", "fire_haze", "fire_sear"}
 	g.goHome()
-	check("finds", g.Screen.(*Finds).ButtonList)
+	check("closed pack", g.Screen.(*Pack).ButtonList)
+	tap(t, g, textOpen)
+	check("open pack", g.Screen.(*Pack).ButtonList)
 	r := beat(t, g, 0)
 	check("result", r.ButtonList)
 	g.startRun(Areas[0])
@@ -260,15 +222,6 @@ func TestPickingWithAGamepad(t *testing.T) {
 	g.Update(Input{Back: true}, 0)
 	if _, ok := g.Screen.(*Menu); !ok {
 		t.Error("back does not lead to town")
-	}
-
-	g.Profile.Finds = []string{"fire_ash", "fire_haze"}
-	g.goHome()
-	g.Update(Input{Next: true}, 0)
-	g.Update(Input{Confirm: true}, 0) // chooses the second and moves on to take
-	g.Update(Input{Confirm: true}, 0)
-	if !g.Profile.Owns("fire_haze") {
-		t.Error("the skill was not taken")
 	}
 }
 

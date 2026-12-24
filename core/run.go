@@ -167,10 +167,7 @@ func (r *Run) cleared() {
 	points := r.Level - 1
 	xp := r.health / r.Area.Stages
 	p := &r.game.Profile
-	p.Finds = r.game.findSkills(r.Area.ID)
-	if len(p.Finds) == 0 { // nothing left to find here
-		r.gold += r.Area.Gold * bossGoldFactor
-	}
+	r.game.scout(r.Area)
 	p.Gold += r.gold
 	p.Points += points
 	p.addXP(xp)
