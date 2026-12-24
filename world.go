@@ -20,7 +20,7 @@ type scenery struct {
 	soul   rl.Color       // what a fallen foe turns into
 	tufts  string         // what stands on the ground
 	bend   float32        // how far the wind moves that
-	stiff  [4]bool        // the kinds it does not move
+	stiff  [4]bool        // the kinds it does not move; some of them are mirrored
 	air    []weather
 	card   float32 // how far its postcard is moved, to show the best of it
 }
@@ -83,15 +83,15 @@ var sceneries = map[string]scenery{
 	"Graveyard": {
 		layers: "graveyard", light: [2]rl.Color{rl.White, rl.White},
 		day: [3][2]rl.Color{ // from the blue hour into a violet night
-			{{R: 214, G: 242, B: 255, A: 255}, {R: 226, G: 240, B: 255, A: 255}},
-			{{R: 222, G: 208, B: 255, A: 255}, {R: 224, G: 214, B: 255, A: 255}},
-			{{R: 222, G: 150, B: 236, A: 255}, {R: 206, G: 168, B: 232, A: 255}},
+			{{R: 222, G: 246, B: 255, A: 255}, {R: 240, G: 248, B: 255, A: 255}},
+			{{R: 232, G: 214, B: 255, A: 255}, {R: 238, G: 226, B: 255, A: 255}},
+			{{R: 240, G: 158, B: 240, A: 255}, {R: 226, G: 184, B: 244, A: 255}},
 		},
 		night: rl.Color{R: 58, G: 52, B: 104, A: 255},
 		rays:  [2]float32{0.8, 1}, lava: [2]float32{0.7, 1.15},
 		flower: "candle", petals: [2]rl.Color{{R: 140, G: 252, B: 224, A: 255}, {R: 200, G: 196, B: 220, A: 255}},
 		bloom: rl.Color{R: 70, G: 240, B: 214, A: 255}, soul: rl.Color{R: 110, G: 240, B: 220, A: 255},
-		tufts: "graves", bend: 1, stiff: [4]bool{1: true, 3: true}, card: -125,
+		tufts: "graves", bend: 1, stiff: [4]bool{1: true, 3: true}, card: -142,
 		air: []weather{
 			{count: 9, vx: -11, size: 15, color: rl.Color{R: 104, G: 126, B: 186, A: 255}, glows: true, flicker: 0.5, low: 236, flat: 6}, // fog
 			{count: 15, vx: -7, size: 9, color: rl.Color{R: 70, G: 236, B: 212, A: 255}, glows: true, flicker: 1.6, low: 130},            // wisps

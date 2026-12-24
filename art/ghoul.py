@@ -4,8 +4,8 @@ from raster import Canvas, bezier, ik, mix, rot, hexc, lerp
 from graveyard import BONE, MIST, R, axis, pose as make, rags, sheet
 
 MATS = BONE | {
-    'skin':  (R('2a2450', '514878', '8478a4', 'b4a8c4', 'e4dce0'), .3),
-    'far':   (R('1e1a38', '3a3258', '60547c', '8c80a0', 'c0b4c4'), .2),
+    'skin':  (R('2e2048', '5c4670', '987ca0', 'ccacb8', 'f4e0d4'), .3),
+    'far':   (R('221838', '42325a', '6c587c', '98809c', 'ccb4bc'), .2),
     'rose':  (R('4a1c40', '88385c', 'c86878', 'f0a098', 'ffd8c4'), .2),       # ears and gums
     'claw':  (R('2c2030', '5c4c50', 'a09080', 'dccca4', 'fff8dc'), .5),
     'rag':   (R('1c2434', '2c4450', '46686a', '709482', 'b4c49c'), .2),

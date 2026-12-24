@@ -142,10 +142,13 @@ func (s *scene) drawTufts(land rl.Color, behind bool) {
 		}
 		x, w, h := g.x+s.shiftAt(g.y), f.W*pixel, f.H*pixel
 		bend = (bend + push) * s.here.bend
+		src := f.source()
 		if s.here.stiff[g.kind] {
-			bend = 0
+			if bend = 0; int(g.x)%8 == 0 {
+				src.X, src.Width = src.X+src.Width, -src.Width
+			}
 		}
-		drawQuad(s.props, f.source(), [4]rl.Vector2{
+		drawQuad(s.props, src, [4]rl.Vector2{
 			{X: x - w/2 + bend, Y: g.y - h}, {X: x - w/2, Y: g.y}, {X: x + w/2, Y: g.y}, {X: x + w/2 + bend, Y: g.y - h},
 		}, land)
 	}
@@ -221,7 +224,7 @@ func (s *scene) drawCompany(a *actor, f frame, state *core.Fighter) {
 	s.light(func() {
 		for i := range helpers {
 			angle := t*1.6 + float32(i)*2.1
-			hx, hy := x+cos(angle)*66, 176+sin(angle)*14+4*sin(t*3+float32(i))
+			hx, hy := x+cos(angle)*a.ring*0.75, 176+sin(angle)*14+4*sin(t*3+float32(i))
 			drawAround(s.glow, hx, hy, 46, 46, 0, rl.Fade(statusColors[core.Ally], 0.8))
 			drawAround(s.star, hx, hy, 26, 26, t*40, rl.White)
 		}

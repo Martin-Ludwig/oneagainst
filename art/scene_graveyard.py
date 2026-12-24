@@ -196,7 +196,7 @@ def ground():
     fog = clamp(np.interp(Y, [226, 244, 268], [.72, .40, 0]) * (.6 + .9 * (noise(H, W, 60, 3, 62) - .2))); img = over(img, np.broadcast_to(C('9cb4dc'), img.shape), clamp(fog))
     lv = [img] + [blur(img, k) for k in (1.2, 2.6, 5, 9)]
     focus = np.interp(Y, [226, 246, 264, 276, 308, 322, 345, 380, 480], [2.2, 1.4, .5, 0, 0, .7, 2, 3.2, 4])
-    save('graveyard_ground', clamp(sum(l * clamp(1 - np.abs(focus - i))[..., None] for i, l in enumerate(lv))), clamp((Y - 226) / 16), quant=4, colours=200)
+    save('graveyard_ground', clamp(sum(l * clamp(1 - np.abs(focus - i))[..., None] for i, l in enumerate(lv))), clamp((Y - 226) / 16), quant=5, colours=144)
 
 
 def lava():

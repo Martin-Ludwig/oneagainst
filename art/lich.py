@@ -50,7 +50,7 @@ def draw(p):
 
     # the staff grew in a churchyard; a light sits in its crook
     fh = o * (1, .8, 1) + np.array(p['handF'], float); S = rot('z', -p['staff'][0]) @ rot('x', p['staff'][1]); st = lambda v: fh + S @ np.array(v, float)
-    butt, head = -44, 40
+    butt, head = -44, 21
     c.tube([st((0, butt, 0)), st((1.0, butt * .45, .5)), st((-.8, 0, 0)), st((.8, head * .55, -.4)), st((-1.5, head, 0))], [1.5, 2.0, 1.8, 2.1, 2.3], 'wood')
     crook = [st((-1.5 + 11.0 * k * np.sin(w) , head + 12 - 12.0 * k * np.cos(w), 0)) for w, k in zip(np.linspace(0, 4.9, 15) * -1, np.linspace(1, .86, 15))]
     c.tube(crook, [2.3, 2.2, 1.9, 1.5, .8], 'wood')
@@ -175,19 +175,19 @@ def frames():
     idle = F['idle'][0]
     go = lambda b, **kw: [mix(idle, b, t) | dict(phase=i / 4) | kw for i, t in enumerate((.35, .7, .9, 1))]
     # the staff goes up, and comes down like a bell rope
-    lift = pose(pos=(-4, 1, 0), lean=-7, face=36, nod=-4, handF=(30, 62, -15), staff=(-14, 0), orb=1.2, handN=(-4, 40, 36), book=(18, 45, 29), eyes='fierce', jaw=.3, blow=.12)
+    lift = pose(pos=(-4, 1, 0), lean=-7, face=36, nod=-4, handF=(33, 60, -15), staff=(-12, 0), orb=1.2, handN=(-4, 40, 36), book=(18, 45, 29), eyes='fierce', jaw=.3, blow=.12)
     F['gather'] = go(lift)
-    toll = pose(pos=(5, 0, 0), lean=13, face=26, nod=3, handF=(41, 44, -14), staff=(16, 0), orb=1.5, handN=(8, 26, 38), book=(26, 34, 31), eyes='fierce', jaw=.8, blow=.5, wave=1.5, phase=.2, flare=.14)
+    toll = pose(pos=(5, 0, 0), lean=13, face=26, nod=3, handF=(41, 44, -14), staff=(20, 0), orb=1.5, handN=(8, 26, 38), book=(26, 34, 31), eyes='fierce', jaw=.8, blow=.5, wave=1.5, phase=.2, flare=.14)
     F['cast'] = [toll, toll | dict(phase=.6, orb=1.15), mix(toll, idle, .55) | dict(eyes='fierce', phase=.8)]
     beckon = pose(pos=(-1, 2, 0), lean=-3, face=34, nod=-3, handN=(13, 58, 34), palm=1.0, book=(27, 42, 26), open=1.0, turn=-6, orb=.8, eyes='open', jaw=.35, guests=.7)
     F['call'] = go(beckon)
     greet = beckon | dict(pos=(2, 2, 0), lean=5, handN=(27, 53, 32), guests=1.15, orb=1.0, jaw=.6, phase=.2, book=(27, 36, 26))
     F['come'] = [greet, greet | dict(phase=.5), mix(greet, idle, .6) | dict(guests=.7, phase=.8)]
     # nothing holds him on the ground any more
-    rise = pose(pos=(-2, 12, 0), lean=-10, face=36, nod=-8, handF=(30, 50, -20), staff=(-6, 0), orb=1.5, handN=(-9, 58, 36), palm=.9, book=(24, 34, 33), open=1.0, turn=10, eyes='fierce', fire=1.1, jaw=.55, crown=(0, 5.5, -6),
+    rise = pose(pos=(-2, 12, 0), lean=-10, face=36, nod=-8, handF=(33, 58, -20), staff=(-5, 0), orb=1.5, handN=(-9, 58, 36), palm=.9, book=(24, 34, 33), open=1.0, turn=10, eyes='fierce', fire=1.1, jaw=.55, crown=(0, 5.5, -6),
                 wave=1.8, flare=.55, blow=.25, glow=1.0)
     F['summon'] = [mix(idle, rise, t) | dict(phase=i / 5, eyes='fierce', palm=pl, fire=f, glow=gl) for i, (t, pl, f, gl) in enumerate(((.25, 0, 0, 0), (.55, .2, .5, .5), (.82, .7, .8, .75), (1, 1, 1.1, 1.0), (1.05, 1, 1.3, 1.1)))]
-    howl = pose(pos=(6, 9, 0), lean=15, face=24, nod=-18, handF=(37, 46, -24), staff=(24, 0), orb=1.2, handN=(-6, 34, 40), palm=.2, book=(12, 24, 38), open=1.0, turn=-20, eyes='fierce', fire=.8, jaw=1.1, crown=(-3, 3, 14),
+    howl = pose(pos=(6, 9, 0), lean=15, face=24, nod=-18, handF=(38, 58, -24), staff=(16, 0), orb=1.2, handN=(-6, 34, 40), palm=.2, book=(12, 24, 38), open=1.0, turn=-20, eyes='fierce', fire=.8, jaw=1.1, crown=(-3, 3, 14),
                 wave=1.8, flare=.4, blow=1.1, glow=.5, howl=1.1, phase=.1)
     F['erupt'] = [howl, howl | dict(phase=.45, howl=1.25), howl | dict(phase=.8, howl=.8, fire=.5), mix(howl, idle, .5) | dict(howl=0, fire=0, glow=0, eyes='fierce'), mix(howl, idle, .8) | dict(howl=0, glow=0, fire=0)]
     hurt = pose(pos=(-7, 1, 0), lean=-15, face=40, nod=-12, tilt=8, handF=(27, 50, -20), staff=(-20, 0), orb=.3, handN=(14, 48, 38), palm=.4, book=(30, 50, 26), turn=30, eyes='shut', jaw=1.0, crown=(-2, 4, 20), wave=1.6, blow=-.5)
