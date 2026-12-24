@@ -7,6 +7,7 @@ outlines. That keeps light and proportions consistent over all poses.
 Local axes: x forward, y up, z towards the viewer. Feet stand at y = 0.
 """
 import numpy as np
+from scipy.ndimage import gaussian_filter
 
 SS = 4  # samples per sprite pixel and axis
 SUN = np.array([0.55, 0.62, 0.42]); SUN /= np.linalg.norm(SUN)
@@ -51,6 +52,40 @@ def ik(a, b, l1, l2, bend):
     return a + u * x + n * h, b
 
 
+def mix(a, b, t):
+    """The pose between two poses. Words change half way."""
+    out = {}
+    for k in a:
+        if isinstance(a[k], str): out[k] = a[k] if t < .5 else b[k]
+        elif isinstance(a[k], tuple): out[k] = tuple(lerp(np.array(a[k], float), np.array(b[k], float), t))
+        else: out[k] = lerp(a[k], b[k], t)
+    return out
+
+
+def slab(x, y, z, bevel=0):
+    """Planes of a box with half sizes x, y, z for Canvas.hull, its edges cut by bevel."""
+    out = [(np.eye(3)[i] * s, r) for i, r in enumerate((x, y, z)) for s in (-1, 1)]
+    if bevel:
+        r = (x, y, z)
+        for i, j in ((0, 1), (1, 2), (0, 2)):
+            for a in (-1, 1):
+                for b in (-1, 1):
+                    n = np.zeros(3); n[i], n[j] = a, b
+                    out.append((n / 2 ** .5, (r[i] + r[j] - bevel) / 2 ** .5))
+    return out
+
+
+def crag(seed, x, y, z, n=16, rough=.22):
+    """Planes of a broken stone that fits into the ellipsoid x, y, z."""
+    r = np.random.default_rng(seed); out = []
+    for i in range(n):  # spread evenly over the sphere, then shaken
+        h = 1 - 2 * (i + .5) / n; a = i * 2.399963
+        v = np.array([np.sqrt(1 - h * h) * np.cos(a), h, np.sqrt(1 - h * h) * np.sin(a)]) + r.normal(0, .16, 3)
+        v /= np.linalg.norm(v)
+        out.append((v, np.linalg.norm(v * (x, y, z)) * (1 - rough * r.random())))
+    return out
+
+
 class Canvas:
     def __init__(self, w, h, ox, oy, yaw=28, pitch=10, mirror=False):
         """ox, oy: where the local origin lies, in sprite pixels from bottom left."""
@@ -69,6 +104,7 @@ class Canvas:
             self.V = np.diag([-1, 1, 1]) @ self.V
         self.parts = 0
         self.world = np.eye(3); self.shift = np.zeros(3)  # body transform, for falling over
+        self.stretched = False  # set if world also squashes the body
 
     def view(self, p):
         return self.V @ (self.world @ np.array(p, float) + self.shift)
@@ -76,6 +112,10 @@ class Canvas:
     def project(self, p):
         v = self.view(p)
         return v[0] + self.ox, self.h - (v[1] + self.oy)
+
+    def toward(self, d):
+        """The local step that brings something d closer to the viewer."""
+        return np.linalg.inv(self.V @ self.world) @ np.array([0, 0, d], float)
 
     def new(self):
         self.parts += 1
@@ -108,6 +148,8 @@ class Canvas:
         M = A @ np.diag(1 / r ** 2) @ A.T
         c = self.view(c)
         ext = r.max()
+        if self.stretched:
+            I = np.linalg.inv(A); M = I.T @ np.diag(1 / r ** 2) @ I; ext *= np.linalg.norm(A, 2)
         x0, y0, X, Y = self._box([c[0]], [c[1]], ext)
         if X.size == 0: return
         dx, dy = X - c[0], Y - c[1]
@@ -119,6 +161,24 @@ class Canvas:
         n = np.stack([dx, dy, dz], -1) @ M
         n /= np.linalg.norm(n, axis=-1, keepdims=True) + 1e-9
         self._put(x0, y0, dz + c[2], n, ok, mat)
+
+    def hull(self, c, planes, mat, R=None, new=True):
+        """Convex body with flat faces, given by planes (normal, distance) around c."""
+        if new: self.new()
+        I = np.linalg.inv(self.V @ self.world @ (np.eye(3) if R is None else R))
+        c = self.view(c); ext = 1.8 * max(d for _, d in planes) / np.linalg.norm(I, -2)
+        x0, y0, X, Y = self._box([c[0]], [c[1]], ext)
+        if X.size == 0: return
+        dx, dy = X - c[0], Y - c[1]
+        front, back = np.full(X.shape, 1e9), np.full(X.shape, -1e9)
+        n = np.zeros(X.shape + (3,)); ok = np.ones(X.shape, bool)
+        for v, d in planes:
+            v = I.T @ np.array(v, float); q = d - v[0] * dx - v[1] * dy
+            if v[2] > 1e-6:
+                z = q / v[2]; m = z < front; front[m] = z[m]; n[m] = v / np.linalg.norm(v)
+            elif v[2] < -1e-6: back = np.maximum(back, q / v[2])
+            else: ok &= q > 0
+        self._put(x0, y0, front + c[2], n, ok & (front > back), mat)
 
     def tube(self, pts, radii, mat, flat=None, new=True, step=.6):
         """Swept sphere along pts; radii are spread evenly over the points."""
@@ -155,9 +215,15 @@ class Canvas:
         x, y = self.project(p)
         self.dots.append((int(np.floor(x - w / 2 + .5)) + dx, int(np.floor(y - h / 2 + .5)) + dy, w, h, color))
 
-    def finish(self, mats, front):
+    def cut(self, row):
+        """Takes away what would lie in the ground, below a row of the sprite."""
+        self.m[row * SS:] = -1; self.z[row * SS:] = -1e9
+
+    def finish(self, mats, front, ember=None):
         """Returns the sprite and its light twin (RGBA arrays).
-        mats: name -> (ramp from dark to light, gloss). front: x direction to the foe."""
+        mats: name -> (ramp from dark to light, gloss). front: x direction to the foe.
+        A material with 'glow' for its gloss shines by itself. ember is the colour
+        such a material and a hot ground throw on everything near it."""
         names = self.names
         w, h = self.w, self.h
         # ambient occlusion and creases from the depth buffer
@@ -181,6 +247,7 @@ class Canvas:
         kl, rl, nl = low(val), low(rim), low(fl)
         zmean = np.where(solid, np.nan_to_num(np.nanmax(np.where(ml >= 0, zl, -1e3), -1)), -1e3)
         P = np.zeros((h, w), int); MM = np.full((h, w), -1); LV = np.zeros((h, w), int)
+        nzl = low(N[..., 2]); glows = np.zeros((h, w), bool)
         for y in range(h):
             for x in range(w):
                 if not solid[y, x]: continue
@@ -189,6 +256,10 @@ class Canvas:
                 ramp, gloss = mats[names[m]][:2]
                 pp = pl[y, x][sel]; P[y, x] = np.bincount(pp).argmax()
                 sel2 = sel & (pl[y, x] == P[y, x])
+                if gloss == 'glow':  # brightest where it faces the viewer
+                    glows[y, x] = True; MM[y, x] = m; twin[y, x, 3] = 255
+                    LV[y, x] = int(np.clip(nzl[y, x][sel2].mean() ** 1.5 * len(ramp), 0, len(ramp) - 1))
+                    continue
                 v = kl[y, x][sel2].mean()
                 r = rl[y, x][sel2].mean()
                 if len(mats[names[m]]) > 2: v += mats[names[m]][2]
@@ -216,9 +287,17 @@ class Canvas:
                 # crease: a part in front casts a dark line on the one behind
                 for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)):
                     X, Y = x + a, y + b
+                    if glows[y, x] or 0 <= X < w and 0 <= Y < h and glows[Y, X]: continue
                     if 0 <= X < w and 0 <= Y < h and MM[Y, X] >= 0 and P[Y, X] != P[y, x] and zmean[Y, X] - zmean[y, x] > 1.6:
                         k = max(0, min(k, 2) - 1); break
                 img[y, x] = (*ramp[k], 255)
+        if ember is not None:  # in three steps, so that it stays pixel art
+            spill = np.maximum(gaussian_filter(glows * 1., 1.6) * 1.9, gaussian_filter(glows * 1., 5) * 1.5)
+            foot = np.clip(1 - (h - self.oy - np.arange(h)) / 46, 0, 1)[:, None]
+            below = np.clip(low(N @ np.array([.1, -.85, .30])).mean(-1), 0, 1) * foot * 1.25
+            step = np.ceil(np.clip(np.maximum(spill, below), 0, 1) * 3.99 - .8).clip(0, 3) / 3
+            lit = img[..., :3] + step[..., None] * np.array(ember) * (.20 + .24 * img[..., :3].max(-1, keepdims=True) / 255)
+            m = (MM >= 0) & ~glows; img[m, :3] = np.clip(lit, 0, 255)[m]
         # outline in the darkest tone of what it surrounds
         ink = {}
         for y in range(h):
@@ -228,6 +307,7 @@ class Canvas:
                     X, Y = x + a, y + b
                     if 0 <= X < w and 0 <= Y < h and MM[Y, X] >= 0:
                         c = np.array(mats[names[MM[Y, X]]][0][0]) * .42 + np.array([10, 6, 18]) * .6
+                        if glows[Y, X]: c = np.array(mats[names[MM[Y, X]]][0][0]) * (.62, .42, .5)
                         ink[(y, x)] = (*c.astype(int), 255); break
         for (y, x), c in ink.items(): img[y, x] = c
         for x, y, ww, hh, c in self.dots:
@@ -239,7 +319,7 @@ class Canvas:
         alb = np.zeros((h, w, 3))
         for y in range(h):
             for x in range(w):
-                if MM[y, x] >= 0: alb[y, x] = mats[names[MM[y, x]]][0][-2]
+                if MM[y, x] >= 0: alb[y, x] = mats[names[MM[y, x]]][0][-2:][0]
         twin[..., :3] = (np.clip(alb * .6 + 70, 0, 255) * a).astype(np.uint8)
         twin[..., 3] = np.where(MM >= 0, 255, 0)
         return img, twin

@@ -16,12 +16,13 @@ var skillX = [...]float32{70, 207, 433, 570}
 
 func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	hero, foe := &r.Hero, &r.Enemy.Fighter
+	view.visit(r.Area.Set)
 	view.follow(hero, foe, r.Stage)
 	progress := float32(1) // the boss comes at dusk
 	if r.Area.Stages > 1 {
 		progress = float32(r.Stage-1) / float32(r.Area.Stages-1)
 	}
-	view.draw(hero, foe, progress, r.Area.Place)
+	view.draw(hero, foe, progress)
 	h.shade()
 
 	if r.Outcome != core.Fighting {
@@ -53,7 +54,7 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 				if r.Stage == 1 {
 					h.text(r.Area.Place, 320, 50, 2, 0.5, with(ivory, show))
 				}
-				h.text(foe.Name, foeX, view.dial().top-46, 3, 0.5, with(ivory, show))
+				h.text(foe.Name, foeX, max(view.dial().top-46, 43), 3, 0.5, with(ivory, show))
 			}
 		}
 	}
@@ -67,8 +68,9 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 }
 
 func drawTraining(g *core.Game, t *core.Training, view *scene, h *hud) {
+	view.visit(home())
 	view.follow(&t.Hero, &t.Dummy, -1)
-	view.draw(&t.Hero, &t.Dummy, 0.2, "")
+	view.draw(&t.Hero, &t.Dummy, 0.2)
 	h.shade()
 	h.greeting = false
 	h.duel(view, &t.Hero, &t.Dummy, 0, true)
@@ -99,7 +101,7 @@ func (h *hud) duel(view *scene, hero, foe *core.Fighter, overtime int, names boo
 		h.counter(d, hero)
 		h.intent(d, foe)
 		h.health(foe, foeX)
-		h.statuses(&h.foe, foe, foeX+122, 1)
+		h.statuses(&h.foe, foe, foeX+max(122, d.r+16), 1)
 		if overtime > 0 {
 			h.status(core.Rage, foeX+66, 300, 32*(1+0.12*pulse(2)), rl.White)
 			h.text("+"+strconv.Itoa(overtime), foeX+84, 306, 2, 0, ivory)
@@ -108,12 +110,12 @@ func (h *hud) duel(view *scene, hero, foe *core.Fighter, overtime int, names boo
 	h.health(hero, heroX)
 	h.statuses(&h.hero, hero, heroX-122, -1)
 	h.hits(hero, heroX, -1)
-	h.hits(foe, foeX, 1)
+	h.hits(foe, foeX+view.dial().r-88, 1) // beside a large body, too
 	h.verdict(hero, foe, foeX+84)
 	h.verdict(foe, hero, heroX-84)
 	h.callout(hero, heroX, 132)
-	if foe.Alive() && foe.Current() != nil && foe.Last.Move != nil && (foe.Last.Move.Big || foe.Last.Move.Skill.Slot != core.Auto) {
-		h.callout(foe, foeX, max(view.dial().top-62, 26))
+	if foe.Alive() && !foe.LoadsBig() && foe.Current() != nil && foe.Last.Move != nil && (foe.Last.Move.Big || foe.Last.Move.Skill.Slot != core.Auto) {
+		h.callout(foe, foeX, max(view.dial().top-62, 32))
 	}
 	for i := range hero.Chains {
 		h.skill(hero, foe, i, skillX[i], names)
@@ -178,7 +180,8 @@ func (h *hud) hits(f *core.Fighter, x, side float32) {
 		}
 		away += 34 * float32(hit.Nth%3)
 		y -= 26 * float32(hit.Nth%3)
-		h.text(text, min(max(x+side*away, 30), screenWidth-30), y-30*smooth(age*2)-z*3.5, z, 0.5, with(c, 1-age*age*age))
+		half := textWidth(text, z)/2 + 6
+		h.text(text, min(max(x+side*away, half), screenWidth-half), y-30*smooth(age*2)-z*3.5, z, 0.5, with(c, 1-age*age*age))
 	}
 }
 

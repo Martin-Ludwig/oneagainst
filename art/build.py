@@ -7,8 +7,8 @@ import os
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from PIL import Image
-import hero, hopper
-from raster import hexc
+import cinder, hero, hopper, wick, bellows, slagback, mother
+from raster import Canvas, crag, hexc, rot
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, '..', 'assets'); os.makedirs(OUT, exist_ok=True)
@@ -42,9 +42,12 @@ def save(img, name, colors=255):
 def figure(name, frames, fn, ox, oyb, h, ex):
     jobs = [(a, p) for a, ps in frames.items() for p in ps]
     res = list(ex.map(fn, [j[1] for j in jobs]))
+    first = {}      # pictures that come twice are stored once
+    same = [first.setdefault(r[0].tobytes(), i) for i, r in enumerate(res)]
     boxes = [crop(r[0]) for r in res]
     W = 512
-    pos, H = pack([(b[2] - b[0], b[3] - b[1]) for b in boxes], W)
+    kept = sorted(set(same)); at, H = pack([(boxes[i][2] - boxes[i][0], boxes[i][3] - boxes[i][1]) for i in kept], W)
+    pos = [at[kept.index(i)] for i in same]
     base, twin = (np.zeros((H, W, 4), np.uint8) for _ in range(2))
     anims = {}
     for (a, _), r, b, (x, y) in zip(jobs, res, boxes, pos):
@@ -94,14 +97,55 @@ def tuft(seed, w, h, n, flowers):
     return img
 
 
+def match(state):
+    """What the foes of the Cinder Works have for flowers: a burning match, a low flame, a glow, a dead stick."""
+    rows = [
+        ["....oo.....", "...oro..o..", "...orro.o..", "..orYroo...", "..oryyrro..", ".orywYyro..", ".oryWWyro..", "..ryWwyo...", "...oywo....", ".....k.....", "..e..k..e..", "...eekee...", "....eee...."],
+        ["...........", "...........", "....o......", "....oo.....", "...oro.....", "...oryo....", "...oyWo....", "....yYo....", ".....k.....", ".....k.....", "..e..k..e..", "...eekee...", "....eee...."],
+        ["...........", "...........", "...........", "...........", "...........", "...........", "....oo.....", "....ry.....", "....kr.....", ".....k.....", "..e..k..e..", "...eekee...", "....eee...."],
+        ["...........", "...........", "...........", "...........", "...........", "...........", "...........", "...kk......", ".....k.....", ".....k.....", "..d..k..d..", "...ddkdd...", "....ddd...."],
+    ][state]
+    return grid(rows, dict(o='a8201c', r='ff6a1c', y='ffb032', Y='ffe07a', W='fffbd8', w='ffd860', k='46303a', e='c8442a', d='3c2c38'))
+
+
+def stones(seed, w, h, parts):
+    """Slag that stands up like the grass elsewhere. parts: (x, height, width, lean, hot)."""
+    c = Canvas(w, h, w / 2, 1, yaw=20, pitch=12)
+    for i, (x, tall, wide, lean, hot) in enumerate(parts):
+        c.hull((x, tall * .30, i * 1.5), crag(seed + i, wide, tall * .72, wide * .8, 11, .24), 'slag', R=rot('z', -lean))
+        if hot: c.tube([(x - 1.2, .5, i * 1.5 + wide * .8), (x - .2, tall * .30, i * 1.5 + wide * .8), (x + .3, tall * .55, i * 1.5 + wide * .5)], [1.0, .8, .4], 'coal')
+    c.cut(h - 1)
+    return c.finish({'slag': ([hexc(x) for x in ('120e18', '201a26', '322936', '4a3d48', '78625e')], .3), 'coal': cinder.FIRE['coal']}, front=1, ember=cinder.EMBER)[0]
+
+
+def chain(seed, w, h):
+    """A broken chain that hangs over a rusty hook in the ground."""
+    img = np.zeros((h, w, 4), np.uint8); dark, mid, light = hexc('241a26'), hexc('6a4238'), hexc('c08a5c')
+    for y in range(h): img[y, 3:5] = [(*dark, 255), (*mid, 255)]
+    img[0, 3:9] = (*mid, 255); img[1, 8:10] = (*light, 255); img[2:4, 9] = (*mid, 255)
+    for i, y in enumerate(range(4, h - 1, 3)):
+        x = 9 + (i % 2)
+        img[y:y + 3, x - 1] = (*dark, 255); img[y:y + 3, x + 1] = (*mid, 255); img[y, x] = (*light, 255)
+    for x in range(8, w - 1, 3): img[h - 2, x:x + 2] = (*mid, 255); img[h - 1, x:x + 3] = (*dark, 255)
+    return img
+
+
 def props():
-    ims = [grid(g, PETALS['hero'] | GREEN) for g in FLOWER] + [grid(g, PETALS['foe'] | GREEN) for g in FLOWER]
-    ims += [tuft(1, 20, 13, 14, 0), tuft(2, 24, 16, 18, 1), tuft(3, 18, 10, 11, 0), tuft(4, 26, 18, 18, 2)]
+    """All that stands upright on the ground, by name."""
+    sets = {
+        'white': [grid(g, PETALS['hero'] | GREEN) for g in FLOWER], 'violet': [grid(g, PETALS['foe'] | GREEN) for g in FLOWER],
+        'match': [match(i) for i in range(4)],
+        'grass': [tuft(1, 20, 13, 14, 0), tuft(2, 24, 16, 18, 1), tuft(3, 18, 10, 11, 0), tuft(4, 26, 18, 18, 2)],
+        'slag': [stones(1, 22, 13, ((-4, 12, 3.0, -16, 0), (2, 7, 3.4, 12, 0), (6, 4, 2.6, 24, 0))), stones(23, 26, 19, ((-5, 10, 3.4, -18, 0), (1, 19, 3.8, 6, 1), (7, 7, 3, 22, 1))),
+                 stones(40, 22, 7, ((-6, 3, 3, -10, 0), (1, 6, 3.4, 8, 0), (6, 3, 2.6, 0, 1))), chain(4, 20, 20)],
+    }
+    ims = [i for s in sets.values() for i in s]
     pos, H = pack([(i.shape[1], i.shape[0]) for i in ims], 128)
     sheet = np.zeros((H, 128, 4), np.uint8)
     for i, (x, y) in zip(ims, pos): sheet[y:y + i.shape[0], x:x + i.shape[1]] = i
     save(sheet, 'props')
-    return [(x, y, i.shape[1], i.shape[0]) for i, (x, y) in zip(ims, pos)]
+    at = iter((x, y, i.shape[1], i.shape[0]) for i, (x, y) in zip(ims, pos))
+    return {k: [next(at) for _ in s] for k, s in sets.items()}
 
 
 if __name__ == '__main__':
@@ -113,6 +157,8 @@ if __name__ == '__main__':
         figs = [('hero', hero.frames(), hero.draw, hero.OX, hero.OY, hero.H)]
         for k in ('hopper', 'blue', 'locust'):
             w, h, ox, oy = hopper.KINDS[k]['size']; figs.append((k, hopper.frames(k), hopper.draw, ox, oy, h))
+        for m in (wick, bellows, slagback, mother):
+            w, h, ox, oy = m.SIZE; figs.append((m.__name__, m.frames(), m.draw, ox, oy, h))
         for name, fr, fn, ox, oy, h in figs:
             an = figure(name, fr, fn, ox, oy, h, ex)
             go.append(f'\t"{name}": {{')
@@ -121,6 +167,8 @@ if __name__ == '__main__':
                 go += ['\t\t\t{' + ', '.join(f'{v:g}' for v in f) + '},' for f in fs]
                 go.append('\t\t},')
             go.append('\t},')
-    go += ['}', '', '// props: four states of the flower of the hero, four of the foe, four tufts.', 'var props = [...]frame{']
-    go += ['\t{X: %d, Y: %d, W: %d, H: %d},' % p for p in props()] + ['}', '']
+    go += ['}', '', '// props stand upright on the ground: flowers in four states, tufts in four kinds.', 'var props = map[string][4]frame{']
+    for k, ps in props().items():
+        go += [f'\t"{k}": {{'] + ['\t\t{X: %d, Y: %d, W: %d, H: %d},' % p for p in ps] + ['\t},']
+    go += ['}', '']
     open(os.path.join(HERE, '..', 'atlas.go'), 'w').write('\n'.join(go))
