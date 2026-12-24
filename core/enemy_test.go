@@ -53,3 +53,17 @@ func TestInterruptedEnemyGivesUpTheChain(t *testing.T) {
 		t.Errorf("energy = %d, the interrupted finisher should not be paid", e.Energy)
 	}
 }
+
+func TestEnemyGrowsStrongerInOvertime(t *testing.T) {
+	hero := newHero(defaultLoadout)
+	hero.HP, hero.MaxHP = 10000, 10000
+	e := newEnemy(spitter, 1)
+	fightBack(&e, &hero, overtimeAfter-time.Second)
+	if e.Power != spitter.Power || e.Overtime != 0 {
+		t.Errorf("power = %d before the overtime", e.Power)
+	}
+	fightBack(&e, &hero, overtimeEvery+2*time.Second)
+	if e.Power != 52 || e.Overtime != 2 { // 40, 46, 52
+		t.Errorf("power %d, overtime %d; want 52 and 2", e.Power, e.Overtime)
+	}
+}

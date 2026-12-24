@@ -15,14 +15,16 @@ func draw(g *core.Game, view *scene, h *hud) {
 		drawRun(g, s, view, h)
 	case *core.Training:
 		drawTraining(g, s, view, h)
+	case *core.Picker:
+		h.picker(g, s, view)
+	case *core.Finds:
+		h.finds(g, s, view)
 	case *core.Menu:
 		switch s.Kind {
 		case core.Town:
 			h.town(g, s, view)
 		case core.AreaList:
 			h.areas(g, s, view)
-		case core.Shop:
-			h.shop(g, s, view)
 		case core.OptionList:
 			h.options(g, s, view)
 		}
@@ -31,7 +33,7 @@ func draw(g *core.Game, view *scene, h *hud) {
 }
 
 // townMarks are the signs of the four buttons in town.
-var townMarks = [...]string{"path", "pack", "dummy", "gear"}
+var townMarks = [...]string{"path", "slots", "dummy", "gear"}
 
 func (h *hud) town(g *core.Game, m *core.Menu, view *scene) {
 	view.drawMenu(1, true)
@@ -60,12 +62,15 @@ func (h *hud) town(g *core.Game, m *core.Menu, view *scene) {
 		selected := g.Keys && i == m.Selected
 		c, z, up := ivory, float32(4), float32(0)
 		if i == 0 {
-			c, z = familyColors[core.Steel], 5
+			c, z = amber, 5
 		}
 		if selected {
-			c, up = familyColors[core.Steel], 6
+			c, up = amber, 6
 		}
-		h.foot(skillX[i], c, true, i == 0)
+		if i == 0 {
+			h.shine(skillX[i], 484, 170, 330, with(c, 0.6+0.3*pulse(2)))
+		}
+		box(skillX[i]-52, 474, 104, 4, c)
 		h.mark(townMarks[i], skillX[i], 434-up, z, solid, c)
 		h.text(b.Label, skillX[i], 448, 2, 0.5, rl.White)
 	}
@@ -76,7 +81,7 @@ func (h *hud) wealth(p core.Profile) {
 	supplies, coins := strconv.Itoa(p.Supplies), strconv.Itoa(p.Gold)
 	h.text(supplies, 620, 23, 3, 1, ivory)
 	x := 620 - textWidth(supplies, 3) - 18
-	h.mark("packSmall", x, 44, 2, solid, familyColors[core.Steel])
+	h.mark("packSmall", x, 44, 2, solid, amber)
 	x -= 38
 	h.text(coins, x, 23, 3, 1, ivory)
 	h.mark("coin", x-textWidth(coins, 3)-18, 43, 2, solid, gold)
@@ -87,12 +92,12 @@ func (h *hud) heading(m *core.Menu) {
 	h.text(m.Heading, 84, 24, 4, 0, ivory)
 }
 
-// areas shows every area as a window into it.
+// areas shows every area as a window into it, three on a page.
 func (h *hud) areas(g *core.Game, m *core.Menu, view *scene) {
 	view.drawMenu(0.35, false)
 	h.heading(m)
 	h.wealth(g.Profile)
-	for i, a := range core.Areas {
+	for i, a := range m.Areas() {
 		r := m.Buttons[i].Area
 		x, y, w, height := float32(r.X), float32(r.Y), float32(r.W), float32(r.H)
 		mid := x + w/2
@@ -102,43 +107,46 @@ func (h *hud) areas(g *core.Game, m *core.Menu, view *scene) {
 			dim, color = 0.3, locked
 		}
 		box(x-3, y-3, w+6, height+6, ink)
-		view.postcard(rl.Rectangle{X: x, Y: y, Width: w, Height: 270}, a.Name, dim)
-		box(x, y+270, w, height-270, rl.Color{R: 24, G: 18, B: 34, A: 255})
-		h.text(a.Name, mid, y+284, 2, 0.5, color)
-		h.trail(a.Stages, 0, mid, y+318, min(20, 170/float32(a.Stages)), 1)
+		view.postcard(rl.Rectangle{X: x, Y: y, Width: w, Height: 206}, a.Place, dim)
+		box(x, y+206, w, height-206, rl.Color{R: 24, G: 18, B: 34, A: 255})
+		h.text(a.Place, mid, y+218, 2, 0.5, color)
+		h.trail(a.Stages, 0, mid, y+252, min(20, 170/float32(a.Stages)), 1)
 		if shut {
-			h.mark("lock", mid, y+150, 4, solid, locked)
-			h.text("Rank "+strconv.Itoa(a.Rank), mid, y+172, 3, 0.5, ivory)
+			h.mark("lock", mid, y+110, 4, solid, locked)
+			h.text("Rank "+strconv.Itoa(a.Rank), mid, y+132, 3, 0.5, ivory)
 			continue
 		}
+		found, all := g.Found(a.Set)
+		h.text(strconv.Itoa(found)+"/"+strconv.Itoa(all), mid+12, y+178, 2, 0.5, ivory)
+		h.mark("slots", mid-36, y+197, 1, solid, hue(a.Color))
 		for j := range a.Supplies {
 			at := mid + (float32(j)-float32(a.Supplies-1)/2)*32
 			if j < g.Profile.Supplies {
-				h.mark("packSmall", at, y+366, 2, solid, familyColors[core.Steel])
+				h.mark("packSmall", at, y+302, 2, solid, amber)
 			} else {
-				h.mark("packSmall", at, y+366, 2, dotted, locked)
+				h.mark("packSmall", at, y+302, 2, dotted, locked)
 			}
 		}
 	}
-}
 
-func (h *hud) shop(g *core.Game, m *core.Menu, view *scene) {
-	view.drawMenu(0.55, false)
-	h.shade()
-	h.heading(m)
-	h.wealth(g.Profile)
-	h.mark("packHuge", 248, 268, 5, solid, familyColors[core.Steel])
-	h.text(strconv.Itoa(g.Profile.Supplies), 370, 176, 12, 0.5, rl.White)
-
-	c, coin, how := rl.White, gold, solid
-	if m.Buttons[0].Disabled {
-		c, coin, how = with(locked, 0.6), with(locked, 0.6), dotted
-	} else {
-		box(268, 474, 104, 4, gold)
+	buttons := m.Buttons[len(m.Areas()):]
+	for i, sign := range [...]string{"door", "", "onward"} {
+		if sign != "" && !buttons[i].Disabled {
+			a := buttons[i].Area
+			h.mark(sign, float32(a.X+a.W/2), float32(a.Y)+60, 4, solid, ivory)
+		}
 	}
-	h.text("+1", 240, 398, 6, 0, c)
-	h.mark("coin", 334, 434, 3, how, coin)
-	h.text(strconv.Itoa(core.SupplyPrice), 360, 404, 4, 0, c)
+	buy := buttons[1]
+	c, coin, how := rl.White, gold, solid
+	if buy.Disabled {
+		c, coin, how = with(locked, 0.7), with(locked, 0.7), dotted
+	}
+	a := buy.Area
+	box(float32(a.X), float32(a.Y), float32(a.W), float32(a.H), with(ink, 0.8))
+	h.text("+1", 226, 426, 4, 0, c)
+	h.mark("packSmall", 298, 454, 3, how, with(amber, float32(c.A)/255))
+	h.mark("coin", 354, 452, 3, how, coin)
+	h.text(strconv.Itoa(core.SupplyPrice), 378, 426, 4, 0, c)
 }
 
 func (h *hud) options(g *core.Game, m *core.Menu, view *scene) {

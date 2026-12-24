@@ -26,7 +26,6 @@ type Fighter struct {
 	states    [statusCount]state
 	charging  int           // the chain whose move is in the bar, or was the last one there
 	steady    time.Duration // until it can be interrupted again
-	fury      int           // rage that does not end
 	wasLow    bool          // the passives that wait for low HP have worked
 	announces bool          // shows its instant skills in the bar first
 }
@@ -48,6 +47,11 @@ type Landing struct {
 	Damage   int   // of the move itself, before the shield
 	Blocked  int   // so much of it was taken by the shield
 	Age      time.Duration
+}
+
+// Reached reports whether the move did something to the foe.
+func (l Landing) Reached() bool {
+	return l.Move != nil && l.Move.Aims() && !l.Missed
 }
 
 // Loss is the last move of a fighter that was thrown away or interrupted.
@@ -88,6 +92,17 @@ func (f *Fighter) Charging(i int) bool {
 // LoadsBig reports whether a big move is in the bar.
 func (f *Fighter) LoadsBig() bool {
 	return f.Bar.Move != nil && f.Bar.Move.Big
+}
+
+// Answers reports whether using skill i now stops or softens the big move that
+// the foe is loading.
+func (f *Fighter) Answers(i int, foe *Fighter) bool {
+	if !foe.Alive() || !foe.LoadsBig() || !f.CanPress(i) {
+		return false
+	}
+	m := f.Chains[i].Next()
+	inTime := m.Time < foe.Bar.Time-foe.Bar.Charged
+	return inTime && (m.Interrupts() && foe.steady == 0 || m.Gives(Blind) || m.Gives(Decoy) || m.Gives(Shield))
 }
 
 // CanPress reports whether skill i can be used now.

@@ -26,6 +26,8 @@ func dayAt(t float32) (sky, ground rl.Color) {
 
 // moods give the areas a light of their own until they have their own scenery.
 var moods = map[string][2]rl.Color{
+	"Cinder Works": {{R: 255, G: 128, B: 84, A: 255}, {R: 176, G: 104, B: 92, A: 255}},
+
 	"Jungle":    {{R: 150, G: 236, B: 190, A: 255}, {R: 150, G: 214, B: 168, A: 255}},
 	"Graveyard": {{R: 146, G: 136, B: 206, A: 255}, {R: 136, G: 134, B: 184, A: 255}},
 }
@@ -49,6 +51,7 @@ func (s *scene) draw(hero, foe *core.Fighter, progress float32, area string) {
 	sky, land := dayAt(progress)
 	mood := moodOf(area)
 	sky, land = times(sky, mood[0]), times(land, mood[1])
+	s.embers = area == core.Areas[1].Place
 	night := rl.ColorLerp(rl.White, rl.Color{R: 34, G: 44, B: 92, A: 255}, s.hush)
 	sky, land = times(sky, night), times(land, night)
 
@@ -65,18 +68,20 @@ func (s *scene) draw(hero, foe *core.Fighter, progress float32, area string) {
 	s.shade(&s.hero, hf, hero)
 	s.shade(&s.foe, ff, foe)
 
-	s.light(func() { // what charges a finisher glows from behind
+	s.light(func() { // what charges a big move glows from behind
 		for _, a := range []*actor{&s.hero, &s.foe} {
 			f := hero
 			if a == &s.foe {
 				f = foe
 			}
-			if c := f.Current(); f.Bar.Move != nil && c != nil && c.FinisherReady() {
+			if f.LoadsBig() {
 				p := f.Bar.Progress()
-				drawAround(s.glow, a.home+a.x, 215, 250+90*p, 220+80*p, 0, rl.Fade(lights[f.Bar.Move.Family], 0.25+0.5*p))
+				drawAround(s.glow, a.home+a.x, 215, 250+90*p, 220+80*p, 0, rl.Fade(lightOf(f.Bar.Move), 0.25+0.5*p))
 			}
 		}
 	})
+	s.drawCompany(&s.foe, ff, foe)
+	s.drawCompany(&s.hero, hf, hero)
 	first, second := func() { s.drawActor(&s.foe, ff, foe, hero) }, func() { s.drawActor(&s.hero, hf, hero, foe) }
 	if s.foe.last.Move != nil && s.foe.last.Age < s.hero.last.Age {
 		first, second = second, first // the one who strikes is in front
@@ -100,7 +105,7 @@ func (s *scene) draw(hero, foe *core.Fighter, progress float32, area string) {
 	rl.DrawTexturePro(s.vignette, whole(s.vignette), rl.Rectangle{Width: screenWidth, Height: screenHeight}, rl.Vector2{}, 0, rl.White)
 	rl.EndBlendMode()
 	if s.blink > 0.02 {
-		rl.DrawRectangle(0, 0, screenWidth, screenHeight, rl.Fade(rl.ColorLerp(lights[s.flashOf], rl.White, 0.6), s.blink))
+		rl.DrawRectangle(0, 0, screenWidth, screenHeight, rl.Fade(rl.ColorLerp(s.flashOf, rl.White, 0.6), s.blink))
 	}
 }
 
@@ -187,28 +192,65 @@ func (a *actor) presence(f *core.Fighter) float32 {
 
 func (s *scene) drawActor(a *actor, f frame, state, foe *core.Fighter) {
 	x, fade := a.home+a.x-a.knock*a.dir, a.presence(state)
-	if foe.Last.Move != nil && state.Alive() {
+	if foe.Last.Reached() && state.Alive() {
 		hit := impactOf(foe.Last)
 		if age := foe.Last.Age - hit.freeze; age >= 0 && age < hit.shake {
 			x += hit.size * (1 - float32(age)/float32(hit.shake)) * sin(float32(age.Seconds())*90)
 		}
 	}
-	drawFrame(a.fig.base, f, x, groundY, rl.ColorLerp(white(fade), rl.Color{R: 150, G: 150, B: 196, A: uint8(255 * fade)}, s.hush*0.8))
+	tint := rl.ColorLerp(rl.White, rl.Color{R: 150, G: 150, B: 196, A: 255}, s.hush*0.8)
+	if state.Has(core.Veil) > 0 {
+		tint = rl.Color{R: 60, G: 50, B: 96, A: 255}
+	}
+	drawFrame(a.fig.base, f, x, groundY, with(tinted(a.tint, tint), fade))
 
 	// The light twin answers to every light in the scene.
 	s.light(func() {
+		if n := state.Has(core.Rage); n > 0 && state.Alive() {
+			drawFrame(a.fig.light, f, x, groundY, rl.Fade(rl.Red, min(0.25+0.12*float32(n), 0.9)))
+		}
 		if state.Bar.Move != nil { // its own weapon
 			glow := 0.10 + 0.45*state.Bar.Progress()*state.Bar.Progress()
-			drawFrame(a.fig.light, f, x, groundY, rl.Fade(lights[state.Bar.Move.Family], glow*(0.6+0.4*s.hush)))
+			drawFrame(a.fig.light, f, x, groundY, rl.Fade(lightOf(state.Bar.Move), glow*(0.6+0.4*s.hush)))
 		}
 		if m := foe.Bar.Move; m != nil && s.hush > 0.05 { // that of the other one
-			drawFrame(a.fig.light, f, x, groundY, rl.Fade(lights[m.Family], s.hush*foe.Bar.Progress()*0.7))
+			drawFrame(a.fig.light, f, x, groundY, rl.Fade(lightOf(m), s.hush*foe.Bar.Progress()*0.7))
 		}
 		if s.flash > 0.02 {
-			drawFrame(a.fig.light, f, x, groundY, rl.Fade(lights[s.flashOf], s.flash*0.85))
+			drawFrame(a.fig.light, f, x, groundY, rl.Fade(s.flashOf, s.flash*0.85))
 		}
-		if foe.Last.Move != nil && foe.Last.Age < impactOf(foe.Last).freeze+30*time.Millisecond { // hit: all white for a moment
-			drawFrame(a.fig.base, f, x, groundY, rl.Fade(rl.ColorLerp(lights[s.flashOf], rl.White, 0.4), 0.75))
+		if foe.Last.Reached() && foe.Last.Age < impactOf(foe.Last).freeze+30*time.Millisecond { // hit: all white for a moment
+			drawFrame(a.fig.base, f, x, groundY, rl.Fade(rl.ColorLerp(s.flashOf, rl.White, 0.4), 0.75))
+		}
+	})
+}
+
+// drawCompany shows the statuses that stand beside a fighter: its doubles, its
+// helpers and its shield.
+func (s *scene) drawCompany(a *actor, f frame, state *core.Fighter) {
+	if !state.Alive() {
+		return
+	}
+	x, t := a.home+a.x-a.knock*a.dir, float32(s.now.Seconds())
+	for i := state.Has(core.Decoy); i > 0; i-- {
+		away := float32(i) * (24 + 4*sin(t*1.3+float32(i)))
+		drawFrame(a.fig.base, f, x-away*a.dir, groundY, rl.Fade(rl.Color{R: 160, G: 200, B: 255, A: 255}, 0.42))
+	}
+	helpers, shield := state.Has(core.Ally), state.Has(core.Shield)
+	if helpers+shield == 0 {
+		return
+	}
+	s.light(func() {
+		for i := range helpers {
+			angle := t*1.6 + float32(i)*2.1
+			hx, hy := x+cos(angle)*66, 176+sin(angle)*14+4*sin(t*3+float32(i))
+			drawAround(s.glow, hx, hy, 46, 46, 0, rl.Fade(statusColors[core.Ally], 0.8))
+			drawAround(s.star, hx, hy, 26, 26, t*40, rl.White)
+		}
+		if shield > 0 {
+			c := rl.Color{R: 120, G: 180, B: 255, A: 255}
+			drawAround(s.ring, x, 230, 150, 160, 0, rl.Fade(c, 0.55+0.15*sin(t*5)))
+			drawAround(s.glow, x+34*a.dir, 230, 90, 170, 0, rl.Fade(c, 0.35))
 		}
 	})
 }
@@ -228,10 +270,10 @@ func (s *scene) drawCharge(a *actor, f frame, state *core.Fighter) {
 	if m == nil || !state.Alive() {
 		return
 	}
-	c, p := lights[m.Family], state.Bar.Progress()
+	c, p := lightOf(m), state.Bar.Progress()
 	x, y := a.home+a.x, float32(groundY)
 	tx, ty := x+f.TipX*pixel, y+f.TipY*pixel
-	if casts(m) {
+	if m.Cast {
 		tx, ty = x+f.OffX*pixel, y+f.OffY*pixel
 		size := 20 + 74*p + 6*sin(float32(s.now.Seconds())*24)
 		drawAround(s.glow, tx, ty, size, size, 0, rl.Fade(c, 0.5+0.5*p))
@@ -248,7 +290,7 @@ func (s *scene) drawCharge(a *actor, f frame, state *core.Fighter) {
 			drawAround(s.glow, px, py, 26+16*p, 26+16*p, 0, rl.Fade(c, 0.55+0.35*p))
 		}
 	}
-	if state.Current().FinisherReady() {
+	if m.Big {
 		drawAround(s.glow, tx, ty, 60+150*p, 60+150*p, 0, rl.Fade(c, 0.25+0.35*p))
 	}
 	if a.dir > 0 && state.Bar.InZone() { // only the player has to know
@@ -262,18 +304,18 @@ func (s *scene) drawImpact() {
 	if s.flash < 0.03 {
 		return
 	}
-	p, c := s.flashAt, lights[s.flashOf]
+	p, c := s.flashAt, s.flashOf
 	size := 150 + 190*s.flash
 	drawAround(s.glow, p.X, p.Y, size, size, 0, rl.Fade(c, s.flash*0.5))
 	drawAround(s.glow, p.X, groundY, size*1.5, size*0.4, 0, rl.Fade(c, s.flash*0.8))
 	for _, a := range []*actor{&s.hero, &s.foe} {
 		l := a.last
-		if l.Move == nil || l.Age > 420*time.Millisecond {
+		if l.Move == nil || !l.Move.Aims() || l.Age > 420*time.Millisecond {
 			continue
 		}
-		c := lights[l.Move.Family]
+		c := lightOf(l.Move)
 		age := float32(l.Age.Seconds())
-		if casts(l.Move) { // it flies over from the hand
+		if l.Move.Cast { // it flies over from the hand
 			q := 1 - age/0.26
 			from := a.home + 30*a.dir
 			for i := range 12 {
@@ -292,12 +334,12 @@ func (s *scene) drawImpact() {
 				src.Width, angle = -src.Width, -angle
 			}
 			w := float32(190 + 70*(1-q))
-			if l.Finisher {
+			if l.Move.Big {
 				w = 290 + 90*(1-q)
 			}
 			rl.DrawTexturePro(s.slash, src, rl.Rectangle{X: p.X - 24*a.dir, Y: p.Y, Width: w, Height: w * 0.8}, rl.Vector2{X: w / 2, Y: w * 0.4}, angle, rl.Fade(rl.ColorLerp(c, rl.White, q*0.55), q*0.9))
 		}
-		if l.Finisher {
+		if l.Move.Big {
 			q := smooth(1 - age/0.36)
 			w := 180 + 460*min(age/0.3, 1)
 			drawAround(s.burst, p.X, p.Y, w, w*0.8, age*30, rl.Fade(c, q))
@@ -327,7 +369,7 @@ func (s *scene) drawFlowers(a *actor, f *core.Fighter) {
 			drawAround(s.glow, x+s.shiftAt(y)+bend(x), y-18, 34, 34, 0, white(0.18+0.27*s.hush))
 		}
 	})
-	sick := f.Poison() * 100 / f.MaxHP
+	sick := f.Has(core.Poison) * 100 / f.MaxHP
 	for i := range 10 {
 		state := 3
 		switch left := a.hp*10 - float32(i); {
@@ -353,13 +395,17 @@ func (s *scene) drawFlowers(a *actor, f *core.Fighter) {
 }
 
 func (s *scene) drawPollen() {
+	c := rl.Color{R: 255, G: 232, B: 160, A: 255}
+	if s.embers {
+		c = rl.Color{R: 255, G: 110, B: 40, A: 255}
+	}
 	t := float32(s.now.Seconds())
 	for _, p := range s.pollen {
 		size := 5 + 7*p.depth
 		if p.depth > 1.2 {
 			size *= 2.2 // close to the lens, out of focus
 		}
-		drawAround(s.glow, p.x+s.sway*(p.depth-0.7)*2, p.y, size, size, 0, rl.Fade(rl.Color{R: 255, G: 232, B: 160, A: 255}, (0.28+0.22*sin(t*2+p.phase))*(1.3-s.hush*0.7)/max(p.depth, 0.8)))
+		drawAround(s.glow, p.x+s.sway*(p.depth-0.7)*2, p.y, size, size, 0, rl.Fade(c, (0.28+0.22*sin(t*2+p.phase))*(1.3-s.hush*0.7)/max(p.depth, 0.8)))
 	}
 }
 
@@ -384,6 +430,7 @@ func (s *scene) drawParticles() {
 // the hero waits in it.
 func (s *scene) drawMenu(dim float32, waiting bool) {
 	s.now += time.Duration(rl.GetFrameTime() * float32(time.Second))
+	s.embers = false
 	s.fights = nil // the next fight starts afresh
 	s.sway = sin(float32(s.now.Seconds())*0.35) * 6
 	sky, land := dayAt(0.7)

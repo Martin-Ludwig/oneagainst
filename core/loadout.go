@@ -210,3 +210,16 @@ func (f *Finds) take() {
 func (f *Finds) Update(in Input, _ time.Duration) {
 	f.press(in)
 }
+
+// Found is how many skills of a set the player owns, and how many there are.
+func (g *Game) Found(set *Set) (owned, all int) {
+	for _, s := range Skills {
+		if s.Set == set.ID {
+			all++
+			if g.Profile.Owns(s.ID) {
+				owned++
+			}
+		}
+	}
+	return owned, all
+}

@@ -1,0 +1,147 @@
+package main
+
+import (
+	"strconv"
+	"time"
+
+	"oneagainst/core"
+
+	rl "github.com/gen2brain/raylib-go/raylib"
+)
+
+// cell is the top left corner of a picture in the sheet of the skills.
+type cell struct{ x, y float32 }
+
+// The size of the pictures in the sheet.
+const (
+	skillCell  = 48
+	statusCell = 16
+)
+
+// hues remembers the colors that core names like #FF5A1F.
+var hues = map[string]rl.Color{}
+
+func hue(name string) rl.Color {
+	c, known := hues[name]
+	if !known {
+		c = rl.White
+		if n, err := strconv.ParseUint(name[min(1, len(name)):], 16, 32); err == nil {
+			c = rl.Color{R: uint8(n >> 16), G: uint8(n >> 8), B: uint8(n), A: 255}
+		}
+		hues[name] = c
+	}
+	return c
+}
+
+// lightOf is the color in which a move glows, sparkOf that of its sparks.
+func lightOf(m *core.Move) rl.Color { return hue(m.Skill.Color) }
+func sparkOf(m *core.Move) rl.Color { return hue(m.Skill.Spark) }
+
+// statusColors are for the numbers that a status causes.
+var statusColors = map[core.Status]rl.Color{
+	core.Poison: {R: 160, G: 240, B: 110, A: 255},
+	core.Burn:   {R: 255, G: 160, B: 70, A: 255},
+	core.Bleed:  {R: 255, G: 120, B: 130, A: 255},
+	core.Hex:    {R: 206, G: 140, B: 255, A: 255},
+	core.Thorns: {R: 190, G: 220, B: 90, A: 255},
+	core.Ally:   {R: 150, G: 236, B: 222, A: 255},
+	core.Regen:  {R: 150, G: 255, B: 150, A: 255},
+}
+
+// picture draws the icon of a stage of a skill with its center at x, y. A skill
+// without one shows its first letter.
+func (h *hud) picture(s *core.Skill, stage int, x, y, size float32, tint rl.Color) {
+	h.pictureShare(s, stage, x, y, size, 1, tint)
+}
+
+// pictureShare draws only the lower part of the icon, from below up to share.
+func (h *hud) pictureShare(s *core.Skill, stage int, x, y, size, share float32, tint rl.Color) {
+	left, top, cut := round(x-size/2), round(y-size/2), round(size*(1-share))
+	cells := skillIcons[s.ID]
+	if len(cells) == 0 {
+		box(left, top+cut, size, size-cut, tinted(hue(s.Color), tint))
+		if share == 1 {
+			h.write(s.Name[:1], x, y-size*0.2, size/18, 0.5, 2, tint)
+		}
+		return
+	}
+	c := cells[min(stage, len(cells)-1)]
+	skip := cut * skillCell / size
+	rl.DrawTexturePro(h.skills, rl.Rectangle{X: c.x, Y: c.y + skip, Width: skillCell, Height: skillCell - skip},
+		rl.Rectangle{X: left, Y: top + cut, Width: size, Height: size - cut}, rl.Vector2{}, 0, tint)
+}
+
+// tinted multiplies two colors, alpha included.
+func tinted(a, b rl.Color) rl.Color {
+	c := times(a, b)
+	c.A = uint8(int(a.A) * int(b.A) / 255)
+	return c
+}
+
+// framed draws an icon with a border of the given color.
+func (h *hud) framed(s *core.Skill, stage int, x, y, size, edge float32, c, tint rl.Color) {
+	half := round(size / 2)
+	box(round(x)-half-edge-2, round(y)-half-edge-2, size+2*edge+4, size+2*edge+4, with(ink, float32(tint.A)/255))
+	box(round(x)-half-edge, round(y)-half-edge, size+2*edge, size+2*edge, c)
+	h.picture(s, stage, x, y, size, tint)
+}
+
+// statusOrder is the most important first, for there is not room for all.
+var statusOrder = [...]core.Status{
+	core.Shield, core.Decoy, core.Blind, core.Hex, core.Burn, core.Poison, core.Bleed, core.Rage, core.Veil,
+	core.Cracked, core.Ally, core.Weak, core.Slow, core.Haste, core.Thorns, core.Regen,
+}
+
+// watch notices when a fighter gets more of a status, so that it can jump out.
+type watch struct {
+	of    *core.Fighter
+	had   [len(statusOrder)]int
+	since [len(statusOrder)]time.Duration
+}
+
+const statusesShown = 5
+
+// statuses stacks up what works on a fighter on its outer side: a picture and
+// how many stacks, seconds or points are left.
+func (h *hud) statuses(w *watch, f *core.Fighter, x, side float32) {
+	if w.of != f {
+		*w = watch{of: f}
+	}
+	step := time.Duration(rl.GetFrameTime() * float32(time.Second))
+	foot, shown := float32(322), 0
+	for i, s := range statusOrder {
+		n := f.Has(s)
+		if n > w.had[i] {
+			w.since[i] = 0
+		}
+		w.had[i] = n
+		w.since[i] += step
+		if n == 0 || shown == statusesShown {
+			continue
+		}
+		shown++
+		size := 32 * pop(w.since[i])
+		h.status(s, x, foot-16, size, rl.White)
+		if s != core.Blind && s != core.Veil {
+			c := ivory
+			if w.since[i] < 200*time.Millisecond {
+				c = rl.White
+			}
+			h.text(strconv.Itoa(n), x+side*20, foot-26, 3, 0.5-side*0.5, c)
+		}
+		foot -= 36
+	}
+}
+
+// status draws the sign of a status with its center at x, y.
+func (h *hud) status(s core.Status, x, y, size float32, tint rl.Color) {
+	c, ok := statusIcons[s.String()]
+	if !ok {
+		h.text(s.String()[:2], x, y-7, 2, 0.5, tint)
+		return
+	}
+	src := rl.Rectangle{X: c.x, Y: c.y, Width: statusCell, Height: statusCell}
+	left, top := round(x-size/2), round(y-size/2)
+	rl.DrawTexturePro(h.skills, src, rl.Rectangle{X: left + 2, Y: top + 2, Width: size, Height: size}, rl.Vector2{}, 0, with(ink, float32(tint.A)/255))
+	rl.DrawTexturePro(h.skills, src, rl.Rectangle{X: left, Y: top, Width: size, Height: size}, rl.Vector2{}, 0, tint)
+}

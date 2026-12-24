@@ -40,11 +40,15 @@ def slow(u, v):
 def door(u, v):
     y = 2 * v - 1; return (u < .1 and abs(y) < (u + 1) * .85) or (u >= .1 and abs(y) < .24)
 
+def onward(u, v): return door(-u, v)
+def slots(u, v):
+    y = 2 * v - 1; return .12 < abs(u) < .95 and .12 < abs(y) < .95 and not (u > 0 and y > 0 and .34 < u < .73 and .34 < y < .73)
+
 MARKS = [('steel', steel, 8, 13), ('steelBig', steel, 12, 22), ('venom', venom, 8, 13), ('venomBig', venom, 12, 22),
          ('blood', blood, 8, 13), ('bloodBig', blood, 12, 22), ('kick', kick, 18, 17), ('slow', slow, 7, 11),
          ('door', door, 11, 10), ('pack', pack, 14, 16), ('packSmall', pack, 11, 12), ('packHuge', pack, 22, 26),
          ('coin', coin, 11, 11), ('star', star, 11, 11), ('lock', lock, 15, 18), ('path', path, 16, 16),
-         ('dummy', dummy, 15, 16), ('gear', gear, 16, 16)]
+         ('dummy', dummy, 15, 16), ('gear', gear, 16, 16), ('onward', onward, 11, 10), ('slots', slots, 18, 18)]
 
 # Letters are five pixels wide, one hexadecimal pair for each of seven rows.
 FONT = dict(l.split(':', 1) for l in '''A:0E11111F111111 B:1E11111E11111E C:0E11101010110E D:1E11111111111E E:1F10101E10101F F:1F10101E101010 G:0E11101711110F
@@ -52,7 +56,8 @@ H:1111111F111111 I:0E04040404040E J:0702020202120C K:11121418141211 L:1010101010
 P:1E11111E101010 Q:0E11111115120D R:1E11111E141211 S:0F10100E01011E T:1F040404040404 U:1111111111110E V:11111111110A04 W:1111111515150A
 X:11110A040A1111 Y:11110A04040404 Z:1F01020408101F 0:0E11111111110E 1:040C040404040E 2:0E11010204081F 3:1F02040201110E 4:02060A121F0202
 5:1F101E0101110E 6:0608101E11110E 7:1F010204080808 8:0E11110E11110E 9:0E11110F01020C +:0004041F040400 -:0000001F000000 ?:0E110102040004
-.:0000000000000C %:18190204081303'''.split())
+.:0000000000000C ,:00000000000408  ':04040800000000 %:18190204081303 /:01020204080810'''.split())
+FONT[':'] = '00000C000C0000'
 
 CELL, W = 28, 28 * 3
 rows = len(MARKS)
@@ -76,7 +81,7 @@ for ch, code in FONT.items():
     used = np.where(bits.any(0))[0]; bits = bits[:, used[0]:used[-1] + 1]; w = bits.shape[1]
     if x + w + 1 > W: x, y = 1, y + 9
     sheet[y:y + 7, x:x + w] = bits
-    go.append(f"'{ch}': {{{x}, {y}, {w}}},"); x += w + 2
+    go.append(f"{ord(ch)}: {{{x}, {y}, {w}}}, // {ch}"); x += w + 2
 go += ['}', '']
 out = np.zeros((*sheet.shape, 4), np.uint8); out[..., :3] = 255; out[..., 3] = sheet * 255
 Image.fromarray(out, 'RGBA').save(os.path.join(HERE, '..', 'assets', 'ui.png'), optimize=True)

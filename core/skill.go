@@ -164,6 +164,11 @@ func (m *Move) Interrupts() bool {
 	return m.does(func(e Effect) bool { return e.Do == doInterrupt })
 }
 
+// Aims reports whether m does anything to the foe.
+func (m *Move) Aims() bool {
+	return m.does(Effect.aims)
+}
+
 // Heals reports whether m brings back HP.
 func (m *Move) Heals() bool {
 	return m.does(func(e Effect) bool { return e.Do == doHeal })

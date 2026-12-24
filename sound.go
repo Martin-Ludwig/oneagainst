@@ -16,23 +16,43 @@ import (
 // audio device alone while the sound is off.
 type speaker struct {
 	ready     bool
-	hits      [len(familyColors)]rl.Sound
-	finishers [len(familyColors)]rl.Sound
+	hits      [voices]rl.Sound
+	finishers [voices]rl.Sound
 	kick      rl.Sound
+	miss      rl.Sound
 
 	hero, foe core.Landing // what was heard last
+}
+
+// The voices of the moves: the blade, a spell and one that heals.
+const (
+	steel = iota
+	spell
+	life
+	voices
+)
+
+func voice(m *core.Move) int {
+	switch {
+	case m.Heals():
+		return life
+	case m.Cast:
+		return spell
+	}
+	return steel
 }
 
 func (s *speaker) open() {
 	rl.InitAudioDevice()
 	s.ready = true
 	s.kick = newSound(tone{from: 320, to: 90, seconds: 0.12, noise: 0.7})
-	s.hits[core.Steel] = newSound(tone{from: 420, to: 160, seconds: 0.09, noise: 0.5})
-	s.hits[core.Venom] = newSound(tone{from: 180, to: 460, seconds: 0.16, noise: 0.1})
-	s.hits[core.Blood] = newSound(tone{from: 900, to: 300, seconds: 0.11, noise: 0.35})
-	s.finishers[core.Steel] = newSound(tone{from: 260, to: 45, seconds: 0.42, noise: 0.55})
-	s.finishers[core.Venom] = newSound(tone{from: 90, to: 520, seconds: 0.45, noise: 0.3})
-	s.finishers[core.Blood] = newSound(tone{from: 700, to: 80, seconds: 0.48, noise: 0.25})
+	s.miss = newSound(tone{from: 700, to: 500, seconds: 0.14, noise: 0.95})
+	s.hits[steel] = newSound(tone{from: 420, to: 160, seconds: 0.09, noise: 0.5})
+	s.hits[spell] = newSound(tone{from: 180, to: 460, seconds: 0.16, noise: 0.1})
+	s.hits[life] = newSound(tone{from: 900, to: 300, seconds: 0.11, noise: 0.35})
+	s.finishers[steel] = newSound(tone{from: 260, to: 45, seconds: 0.42, noise: 0.55})
+	s.finishers[spell] = newSound(tone{from: 90, to: 520, seconds: 0.45, noise: 0.3})
+	s.finishers[life] = newSound(tone{from: 700, to: 80, seconds: 0.48, noise: 0.25})
 }
 
 func (s *speaker) close() {
@@ -66,12 +86,14 @@ func (s *speaker) follow(hero, foe *core.Fighter) {
 		if !fresh {
 			return
 		}
-		sound := s.hits[now.Move.Family]
+		sound := s.hits[voice(now.Move)]
 		switch {
-		case now.Move.Interrupt:
+		case now.Missed:
+			sound = s.miss
+		case now.Move.Interrupts():
 			sound = s.kick
-		case now.Finisher:
-			sound = s.finishers[now.Move.Family]
+		case now.Move.Big:
+			sound = s.finishers[voice(now.Move)]
 		}
 		rl.SetSoundPitch(sound, pitch)
 		rl.SetSoundVolume(sound, volume)

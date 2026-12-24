@@ -142,8 +142,10 @@ func TestStatusesThatChangeDamage(t *testing.T) {
 
 func TestExtraDamageHasALimit(t *testing.T) {
 	hero, foe := duel(0)
-	hero.fury = 40
-	hero.land(hero.with(moves(hit(10))), foe, false)
+	hero.give(Rage, 5, hero)
+	s := moves(hit(10))
+	s.Passive = &Passive{Trigger: onAlways, Effects: []Effect{{Do: doModify, Stat: statDamage, Amount: 500}}}
+	hero.land(hero.with(s), foe, false)
 	if got := 1000 - foe.HP; got != 20 {
 		t.Errorf("damage = %d, want twice as much and no more", got)
 	}

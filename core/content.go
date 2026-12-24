@@ -71,8 +71,9 @@ const (
 	instantCharge = 600 * time.Millisecond // enemies show their instant skills first
 	lowHP         = 30                     // percent, for passives that wait for it
 	maxMore       = 100                    // percent of extra damage at most
-	overtimeAfter = 25 * time.Second       // then the enemy grows angrier, to end every fight
+	overtimeAfter = 25 * time.Second       // then the enemy grows stronger, to end every fight
 	overtimeEvery = 5 * time.Second
+	overtimePower = 15 // percent each time
 
 	dummyHP      = 200
 	refusedShown = 300 * time.Millisecond

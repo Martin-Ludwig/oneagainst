@@ -20,16 +20,33 @@ const (
 	margin   = 40  // how far the layers reach beyond the screen
 )
 
-// lights are the colors in which the families glow.
-var lights = [...]rl.Color{
-	core.Steel: {R: 255, G: 160, B: 66, A: 255},
-	core.Venom: {R: 150, G: 255, B: 84, A: 255},
-	core.Blood: {R: 255, G: 60, B: 92, A: 255},
+// look is the figure that plays an enemy. Until all have one of their own they
+// share a few, each in another color.
+type look struct {
+	figure string
+	tint   rl.Color
 }
 
-// looks says which figure plays which enemy. Enemies without one of their own
-// borrow the hopper.
-var looks = map[string]string{"Hopper": "hopper", "Blue Hopper": "blue", "Locust": "locust"}
+var looks = map[string]look{
+	"Hopper":      {"hopper", rl.White},
+	"Blue Hopper": {"blue", rl.White},
+	"Locust":      {"locust", rl.White},
+
+	"Wick":           {"hopper", rl.Color{R: 255, G: 176, B: 96, A: 255}},
+	"Bellows":        {"blue", rl.Color{R: 255, G: 170, B: 130, A: 255}},
+	"Slagback":       {"hopper", rl.Color{R: 176, G: 120, B: 120, A: 255}},
+	"Foundry Mother": {"locust", rl.Color{R: 255, G: 150, B: 96, A: 255}},
+
+	"Ape":    {"hopper", rl.Color{R: 226, G: 196, B: 170, A: 255}},
+	"Spider": {"blue", rl.Color{R: 226, G: 150, B: 220, A: 255}},
+	"Troll":  {"hopper", rl.Color{R: 150, G: 190, B: 120, A: 255}},
+	"Mantis": {"locust", rl.Color{R: 190, G: 255, B: 150, A: 255}},
+
+	"Zombie":  {"hopper", rl.Color{R: 160, G: 210, B: 170, A: 255}},
+	"Ghoul":   {"hopper", rl.Color{R: 220, G: 190, B: 226, A: 255}},
+	"Phantom": {"blue", rl.Color{R: 170, G: 226, B: 255, A: 200}},
+	"Lich":    {"locust", rl.Color{R: 200, G: 160, B: 255, A: 255}},
+}
 
 // scene is the diorama: it follows the state of a fight and turns it into
 // light, weather and movement. It never changes the state.
@@ -47,17 +64,19 @@ type scene struct {
 	sway      float32 // the camera moves around the line of the fight
 	flash     float32 // light of the last hit, fades fast
 	flashAt   rl.Vector2
-	flashOf   core.Family
+	flashOf   rl.Color
 	punch     float32 // zoom after a finisher
 	shake     float32
 	blink     float32 // the whole picture lights up with a finisher
 	parts     []particle
 	pollen    [26]mote
+	embers    bool // they glow and rise instead
 }
 
 // actor is what the scene remembers about a fighter between two frames.
 type actor struct {
 	fig     *figure
+	tint    rl.Color
 	home    float32
 	dir     float32
 	x       float32 // offset from home
@@ -68,6 +87,7 @@ type actor struct {
 	dead    time.Duration
 	entered time.Duration
 	poison  float32 // until the next bubble
+	burn    float32 // until the next flame
 	dazed   time.Duration
 }
 
@@ -96,8 +116,8 @@ func newScene() *scene {
 		f := loadFigure(name)
 		s.figures[name] = &f
 	}
-	s.hero = actor{fig: s.figures["hero"], home: heroX, dir: 1, hp: 1}
-	s.foe = actor{fig: s.figures["hopper"], home: foeX, dir: -1, hp: 1}
+	s.hero = actor{fig: s.figures["hero"], tint: rl.White, home: heroX, dir: 1, hp: 1}
+	s.foe = actor{fig: s.figures["hopper"], tint: rl.White, home: foeX, dir: -1, hp: 1}
 	for i := range s.pollen {
 		s.pollen[i] = mote{rand.Float32() * 640, rand.Float32() * 330, 0.4 + rand.Float32(), rand.Float32() * 6}
 	}
@@ -132,26 +152,26 @@ func (s *scene) follow(hero, foe *core.Fighter, stage int) {
 	dt := float32(step.Seconds())
 
 	if s.stage != stage || s.fights != foe {
-		name := looks[foe.Name]
-		if name == "" {
-			name = "hopper"
+		l, ok := looks[foe.Name]
+		if !ok {
+			l = look{"hopper", rl.White}
 		}
 		s.stage, s.fights = stage, foe
-		s.foe = actor{fig: s.figures[name], home: foeX, dir: -1, hp: 1, x: 190, flowers: 10}
+		s.foe = actor{fig: s.figures[l.figure], tint: l.tint, home: foeX, dir: -1, hp: 1, x: 190, flowers: 10}
 	}
 	s.act(&s.hero, &s.foe, hero, foe, dt)
 	s.act(&s.foe, &s.hero, foe, hero, dt)
 
-	// The day holds its breath while a finisher is charging.
+	// The day holds its breath while a big move is charging.
 	target := float32(0)
 	for _, f := range []*core.Fighter{hero, foe} {
-		if c := f.Current(); f.Alive() && f.Bar.Move != nil && c != nil && c.FinisherReady() {
+		if f.Alive() && f.LoadsBig() {
 			t := 0.45 + 0.55*f.Bar.Progress()
 			if f == hero {
 				t *= 0.6
 			}
 			if t > target {
-				target, s.hushColor = t, lights[f.Bar.Move.Family]
+				target, s.hushColor = t, lightOf(f.Bar.Move)
 			}
 		}
 	}
@@ -173,6 +193,11 @@ func (s *scene) follow(hero, foe *core.Fighter, stage int) {
 	still := 1 - s.hush
 	for i := range s.pollen {
 		p := &s.pollen[i]
+		if s.embers {
+			if p.y -= (16 + 20*p.depth) * dt * still; p.y < -10 {
+				p.y = 330
+			}
+		}
 		p.x -= (7 + 9*p.depth) * dt * still
 		p.y += sin(float32(s.now.Seconds())*0.9+p.phase) * 6 * dt * still
 		if p.x < -10 {
@@ -200,14 +225,14 @@ func (s *scene) act(a, other *actor, f, foe *core.Fighter, dt float32) {
 
 	// It creeps closer while the bar fills, strikes and jumps back.
 	target := float32(0)
-	if m := f.Bar.Move; m != nil && f.Alive() && f.Bar.Progress() > 0.72 && !casts(m) {
+	if m := f.Bar.Move; m != nil && f.Alive() && f.Bar.Progress() > 0.72 && !m.Cast {
 		target = 40 * smooth((f.Bar.Progress()-0.72)/0.28)
 	}
 	hold := 110 * time.Millisecond
-	if f.Last.Finisher {
+	if f.Last.Move != nil && f.Last.Move.Big {
 		hold = 260 * time.Millisecond
 	}
-	if f.Alive() && f.Last.Move != nil && f.Last.Age < hold && !casts(f.Last.Move) {
+	if f.Alive() && f.Last.Move != nil && f.Last.Age < hold && !f.Last.Move.Cast {
 		target = max(lungeFar-other.x*other.dir, 20)
 		a.x = approach(a.x, target*a.dir, 45, dt)
 	} else {
@@ -225,12 +250,17 @@ func (s *scene) act(a, other *actor, f, foe *core.Fighter, dt float32) {
 	}
 	if f.Alive() {
 		a.dead = 0
-		a.poison -= dt * float32(min(f.Poison(), 5))
-		if f.Poison() > 0 && a.poison <= 0 {
+		a.poison -= dt * float32(min(f.Has(core.Poison), 5))
+		if f.Has(core.Poison) > 0 && a.poison <= 0 {
 			a.poison = 0.35
-			s.add(particle{x: a.home + a.x + rand.Float32()*60 - 30, y: 270 - rand.Float32()*70, vy: -26, vx: rand.Float32()*10 - 5, life: 0.9, size: 12, color: lights[core.Venom], glows: true})
+			s.add(particle{x: a.home + a.x + rand.Float32()*60 - 30, y: 270 - rand.Float32()*70, vy: -26, vx: rand.Float32()*10 - 5, life: 0.9, size: 12, color: statusColors[core.Poison], glows: true})
 		}
-		if f.Bleeding() && rand.Float32() < dt*9 {
+		a.burn -= dt * float32(f.Has(core.Burn))
+		if f.Has(core.Burn) > 0 && a.burn <= 0 { // one flame for every stack
+			a.burn = 0.2
+			s.add(particle{x: a.home + a.x + rand.Float32()*50 - 25, y: 284 - rand.Float32()*60, vy: -70, vx: rand.Float32()*20 - 10, life: 0.5, size: 18, color: rl.Color{R: 255, G: 120, B: 30, A: 255}, glows: true})
+		}
+		if f.Has(core.Bleed) > 0 && rand.Float32() < dt*9 {
 			s.add(particle{x: a.home + a.x + rand.Float32()*36 - 18, y: 250 - rand.Float32()*30, gravity: 420, life: 0.4, size: 4, color: rl.Color{R: 214, G: 28, B: 60, A: 255}})
 		}
 	} else {
@@ -244,40 +274,64 @@ func (s *scene) act(a, other *actor, f, foe *core.Fighter, dt float32) {
 	}
 }
 
-func casts(m *core.Move) bool {
-	return m.Family == core.Venom || m.Heal > 0
-}
-
-// landed makes a hit visible: light, sparks and the wind it causes.
+// landed makes a move visible: light, sparks and the wind it causes, on the
+// foe if it reached it, otherwise on the one who made it.
 func (s *scene) landed(a, other *actor, f, foe *core.Fighter) {
-	m := f.Last.Move
-	at := rl.Vector2{X: other.home + other.x*0.5 - 14*other.dir*-1, Y: 232}
-	s.flashAt, s.flashOf = at, m.Family
-	s.flash, s.shake, other.knock = 0.8, 5, 16
-	n := 16
-	switch {
-	case f.Last.Finisher:
-		s.flash, s.shake, s.punch, s.blink, other.knock, n = 1, 12, 1.5, 0.5, 38, 40
-	case m.Interrupt:
-		s.shake, s.punch, other.knock, n = 8, 0.7, 30, 24
+	l, m := f.Last, f.Last.Move
+	c, spark := lightOf(m), sparkOf(m)
+	at := rl.Vector2{X: other.home + other.x*0.5 + 14*other.dir, Y: 232}
+	if !m.Aims() {
+		at = rl.Vector2{X: a.home + a.x, Y: 232}
 	}
-	c := lights[m.Family]
-	for range n {
+	s.flashAt, s.flashOf = at, c
+	if l.Missed { // a puff of dust, nothing else moves
+		s.flash = 0.25
+		for range 12 {
+			s.add(particle{x: at.X + rand.Float32()*60 - 30, y: 262 - rand.Float32()*60, vx: 50*a.dir + rand.Float32()*40, vy: -20 * rand.Float32(),
+				life: 0.4 + 0.3*rand.Float32(), size: 18, color: rl.Color{R: 120, G: 116, B: 140, A: 255}, glows: true})
+		}
+		return
+	}
+	hold := l.Damage > 0 && l.Blocked >= l.Damage // the shield took all of it
+	n := 16
+	s.flash = 0.8
+	switch {
+	case !l.Reached():
+		n = 22
+	case m.Big && !hold:
+		s.flash, s.shake, s.punch, s.blink, other.knock, n = 1, 12, 1.5, 0.5, 38, 40
+	case m.Interrupts():
+		s.shake, s.punch, other.knock, n = 8, 0.7, 30, 24
+	case hold:
+		s.shake, other.knock = 4, 6
+	default:
+		s.shake, other.knock = 5, 16
+	}
+	if l.Blocked > 0 {
+		c = rl.Color{R: 150, G: 200, B: 255, A: 255} // splinters of the shield
+	}
+	bleeds := m.Gives(core.Bleed)
+	for i := range n {
 		angle, speed := rand.Float32()*2*math.Pi, 60+190*rand.Float32()
-		p := particle{x: at.X, y: at.Y, vx: cos(angle)*speed*0.8 + 90*a.dir, vy: sin(angle)*speed - 60, life: 0.25 + 0.4*rand.Float32(), size: 4, color: c}
-		switch m.Family {
-		case core.Steel:
-			p.gravity, p.color = 520, rl.ColorLerp(c, rl.White, rand.Float32())
-		case core.Venom: // heavy, slow clouds
+		p := particle{x: at.X, y: at.Y, vx: cos(angle)*speed*0.8 + 90*a.dir, vy: sin(angle)*speed - 60, life: 0.25 + 0.4*rand.Float32(), size: 4}
+		switch {
+		case !l.Reached(): // it rises around the figure
+			p.x, p.y, p.vx, p.vy = p.x+cos(angle)*44, 286-20*rand.Float32(), 0, -60-110*rand.Float32()
+			p.color, p.life = rl.ColorLerp(c, spark, float32(i%2)), 0.5+0.5*rand.Float32()
+			p.glows, p.size = i%2 == 0, 4+10*float32((i+1)%2)
+		case bleeds:
+			p.gravity, p.color = 700, rl.Color{R: 190 + uint8(rand.IntN(60)), G: 20, B: 50, A: 255}
+		case m.Cast && i%3 != 0: // heavy, slow clouds
 			p.x, p.y = p.x+cos(angle)*44, p.y+sin(angle)*46
 			p.vx, p.vy, p.life, p.size, p.glows = p.vx*0.3, p.vy*0.3-20, 0.6+0.8*rand.Float32(), 16+34*rand.Float32(), true
-			p.color = rl.Color{R: 70, G: 190, B: 50, A: 255}
-		case core.Blood:
-			p.gravity, p.color = 700, rl.Color{R: 190 + uint8(rand.IntN(60)), G: 20, B: 50, A: 255}
+			p.color = rl.ColorLerp(c, rl.Black, 0.25)
+		default:
+			p.gravity, p.color = 520, rl.ColorLerp(c, spark, rand.Float32())
 		}
 		s.add(p)
 	}
-	if m.Heal > 0 {
+	if m.Heals() {
+		c := rl.Color{R: 150, G: 255, B: 150, A: 255}
 		for range 16 { // life flies over to the one who drained it
 			s.add(particle{x: at.X + rand.Float32()*50 - 25, y: at.Y + rand.Float32()*60 - 30, vx: rand.Float32()*160 - 80, vy: -120 * rand.Float32(),
 				life: 0.55 + 0.35*rand.Float32(), size: 16, color: c, glows: true, home: a})
@@ -344,7 +398,7 @@ func (s *scene) picture(a *actor, f, foe *core.Fighter) frame {
 	}
 	if f.Last.Move != nil && (foe.Last.Move == nil || f.Last.Age <= foe.Last.Age) {
 		name, step := strike(f), 65*time.Millisecond
-		if f.Last.Finisher {
+		if f.Last.Move.Big {
 			step = 100 * time.Millisecond
 		}
 		anim := fig.anim(name)
@@ -352,7 +406,7 @@ func (s *scene) picture(a *actor, f, foe *core.Fighter) frame {
 			return at(anim, float32(f.Last.Age)/float32(whole))
 		}
 	}
-	if m := foe.Last.Move; m != nil {
+	if foe.Last.Reached() {
 		hit := impactOf(foe.Last)
 		if whole := hit.freeze + hit.shake; foe.Last.Age < whole {
 			return at(fig.anim("hurt"), float32(foe.Last.Age)/float32(whole)*0.99)
@@ -362,7 +416,7 @@ func (s *scene) picture(a *actor, f, foe *core.Fighter) frame {
 		return at(fig.anim("hurt"), 0.9)
 	}
 	if m := f.Bar.Move; m != nil {
-		return at(fig.anim(windUp(f, m)), f.Bar.Progress()*1.05)
+		return at(fig.anim(windUp(m)), f.Bar.Progress()*1.05)
 	}
 	return loop(fig.anim("idle"), s.now, 130*time.Millisecond)
 }
@@ -371,13 +425,13 @@ func (s *scene) picture(a *actor, f, foe *core.Fighter) frame {
 func strike(f *core.Fighter) string {
 	m := f.Last.Move
 	switch {
-	case m.Interrupt:
-		return "kick"
-	case casts(m):
+	case m.Cast:
 		return "cast"
-	case f.Last.Finisher:
+	case m.Interrupts():
+		return "kick"
+	case m.Big:
 		return "final"
-	case second(f, m):
+	case m.Stage%2 == 1:
 		return "stab"
 	}
 	return "slash"
@@ -385,26 +439,16 @@ func strike(f *core.Fighter) string {
 
 // windUp names the animation while m is charging, so that the pose alone tells
 // what is coming.
-func windUp(f *core.Fighter, m *core.Move) string {
+func windUp(m *core.Move) string {
 	switch {
-	case casts(m):
+	case m.Cast:
 		return "gather"
-	case f.Current().FinisherReady():
+	case m.Big:
 		return "raise"
-	case second(f, m):
+	case m.Stage%2 == 1:
 		return "draw"
 	}
 	return "wind"
-}
-
-// second reports whether m is the middle move of a chain.
-func second(f *core.Fighter, m *core.Move) bool {
-	for _, c := range f.Chains {
-		if &c.Skill.Stages[1] == m {
-			return true
-		}
-	}
-	return false
 }
 
 // impact is how hard a move looks when it takes effect.
@@ -415,7 +459,7 @@ type impact struct {
 }
 
 func impactOf(l core.Landing) impact {
-	if l.Finisher {
+	if l.Move.Big {
 		return impact{120 * time.Millisecond, 350 * time.Millisecond, 9}
 	}
 	return impact{50 * time.Millisecond, 150 * time.Millisecond, 4}

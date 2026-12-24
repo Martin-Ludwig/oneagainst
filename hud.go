@@ -9,8 +9,8 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
-// The colors of the interface. The families have shapes of their own too, so
-// nothing depends on color alone.
+// The colors of the interface. Nothing depends on
+// color alone.
 var (
 	ink    = rl.Color{R: 18, G: 13, B: 26, A: 255} // the edge around everything
 	ivory  = rl.Color{R: 251, G: 239, B: 213, A: 255}
@@ -18,12 +18,9 @@ var (
 	gold   = rl.Color{R: 255, G: 211, B: 90, A: 255}
 	force  = rl.Color{R: 93, G: 134, B: 214, A: 255}
 
-	familyColors = [...]rl.Color{
-		core.Steel: {R: 255, G: 165, B: 58, A: 255},
-		core.Venom: {R: 134, G: 230, B: 92, A: 255},
-		core.Blood: {R: 255, G: 106, B: 198, A: 255},
-	}
-	familyMarks = [...]string{core.Steel: "steel", core.Venom: "venom", core.Blood: "blood"}
+	amber = rl.Color{R: 255, G: 165, B: 58, A: 255}
+	good  = rl.Color{R: 150, G: 255, B: 150, A: 255}
+	bad   = rl.Color{R: 255, G: 120, B: 110, A: 255}
 )
 
 // mark is a sign in the sheet, letter one of the font.
@@ -43,11 +40,12 @@ const (
 
 // hud draws the interface on top of the scene.
 type hud struct {
-	sheet, glow rl.Texture2D
+	sheet, glow, skills rl.Texture2D
+	hero, foe           watch
 }
 
 func newHUD() *hud {
-	return &hud{sheet: loadTexture("ui", rl.FilterPoint), glow: loadTexture("glow", rl.FilterBilinear)}
+	return &hud{sheet: loadTexture("ui", rl.FilterPoint), glow: loadTexture("glow", rl.FilterBilinear), skills: loadTexture("skills", rl.FilterPoint)}
 }
 
 // pulse swings between 0 and 1, so many times a second.
@@ -76,11 +74,34 @@ func (h *hud) stamp(src rl.Rectangle, x, y, z, edge float32, c rl.Color) {
 	rl.DrawTexturePro(h.sheet, src, to, rl.Vector2{}, 0, c)
 }
 
+// lines breaks s into lines that fit into width.
+func lines(s string, z, width float32) []string {
+	var out []string
+	line := ""
+	for word := range strings.FieldsSeq(s) {
+		longer := strings.TrimSpace(line + " " + word)
+		if line != "" && textWidth(longer, z) > width {
+			out, longer = append(out, line), word
+		}
+		line = longer
+	}
+	return append(out, line)
+}
+
+// paragraph writes s in as many lines as it needs and returns the next y.
+func (h *hud) paragraph(s string, x, y, z, align, width float32, c rl.Color) float32 {
+	for _, line := range lines(s, z, width) {
+		h.text(line, x, y, z, align, c)
+		y += 9*z + 2
+	}
+	return y
+}
+
 func round(v float32) float32 { return float32(math.Round(float64(v))) }
 
 func textWidth(s string, z float32) float32 {
 	w := -z
-	for _, r := range s {
+	for _, r := range strings.ToUpper(s) {
 		if r == ' ' {
 			w += 3 * z
 			continue
@@ -97,9 +118,8 @@ func (h *hud) text(s string, x, y, z, align float32, c rl.Color) {
 }
 
 func (h *hud) write(s string, x, y, z, align, edge float32, c rl.Color) {
-	s = strings.ToUpper(s)
 	x, y = round(x-textWidth(s, z)*align), round(y)
-	for _, r := range s {
+	for _, r := range strings.ToUpper(s) {
 		if r == ' ' {
 			x += 3 * z
 			continue
@@ -174,16 +194,6 @@ func (h *hud) selection(g *core.Game, l core.ButtonList) {
 	}
 }
 
-// foot marks a button that can be pressed. One that calls stands in a beam.
-func (h *hud) foot(x float32, c rl.Color, on, calls bool) {
-	if calls {
-		h.shine(x, 484, 170, 330, with(c, 0.6+0.3*pulse(2)))
-		box(x-66, 472, 132, 8, rl.White)
-	} else if on {
-		box(x-52, 474, 104, 4, c)
-	}
-}
-
 // leave is the way out in the top left corner.
 func (h *hud) leave(alpha float32) {
 	h.mark("door", 30, 42, 2, solid, with(ivory, alpha))
@@ -198,7 +208,7 @@ func (h *hud) trail(stages, now int, x, y, gap float32, alpha float32) {
 			c = ivory
 		}
 		if i == now {
-			r, c = 7, familyColors[core.Steel]
+			r, c = 7, amber
 		}
 		if i == stages {
 			diamond(cx, y, 13, with(ink, alpha))

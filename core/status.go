@@ -96,9 +96,6 @@ func (f *Fighter) Has(s Status) int {
 	case own:
 		return len(st.stacks)
 	}
-	if s == Rage {
-		return st.n + f.fury
-	}
 	return st.n
 }
 

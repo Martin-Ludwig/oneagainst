@@ -9,6 +9,7 @@ import (
 type Enemy struct {
 	Fighter
 	Boss     bool
+	Overtime int           // how often it grew stronger because the fight takes so long
 	pause    time.Duration // between two moves
 	wait     time.Duration // until the next one
 	shy      int           // the skill that was interrupted, 0 for none
@@ -36,7 +37,8 @@ func (e *Enemy) act(dt time.Duration, hero *Fighter, rng *rand.Rand) {
 	e.fighting += dt
 	if e.fighting >= overtimeAfter {
 		e.fighting -= overtimeEvery
-		e.fury++
+		e.Power += e.Power * overtimePower / 100
+		e.Overtime++
 	}
 	if e.Interrupted > 0 {
 		e.shy, e.plan, e.wait = e.charging, 0, e.pause
