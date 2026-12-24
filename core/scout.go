@@ -104,8 +104,8 @@ func (p *Pack) layout() {
 	}
 	early := p.Age < packShown
 	p.Buttons = []Button{
-		{Label: textContinue, Area: Rect{330, 392, 260, 88}, Disabled: early, Do: p.back},
 		{Label: textSkills, Area: Rect{50, 392, 260, 88}, Disabled: early, Do: p.equip},
+		{Label: textContinue, Area: Rect{330, 392, 260, 88}, Disabled: early, Do: p.back},
 	}
 }
 
@@ -116,7 +116,7 @@ func (p *Pack) open() {
 	profile.Skills = append(profile.Skills, profile.Pack...)
 	profile.Pack = nil
 	p.game.save()
-	p.Open, p.Age = true, 0
+	p.Open, p.Age, p.Selected = true, 0, 1
 	p.layout()
 }
 
