@@ -17,7 +17,7 @@ MATS = PLANT | {
     'ink':    (R('0c0614', '140a1e', '1e1030', '301c44', '4c3060'), .3),
     'gaze':   (R('b86414', 'ec9c20', 'ffd048', 'fff098', 'ffffe0'), .1, .16),
 }
-W, H, OX, OY = 236, 160, 132, 12
+W, H, OX, OY = 216, 150, 116, 12
 SIZE = (W, H, OX, OY)
 
 REST = (-42, 66, -84)
@@ -32,13 +32,13 @@ def pose(**kw): return make(BASE, **kw)
 def draw(p):
     c = Canvas(W, H, OX, OY, yaw=30, pitch=9, mirror=True)
     A = lambda v: np.array(v, float)
-    o = A((-6, 43, 0)) + A(p['pos'])                       # where legs, wings, neck and abdomen meet
+    o = A((-6, 42, 0)) + A(p['pos'])                       # where legs, wings, neck and abdomen meet
     B = rot('z', -p['lean']); N = lambda v: o + B @ A(v)
     top = N((0, 37, 0))
 
     def leg(foot, x, s):
         hip = o + A((x, -3, 4.5 * s)); foot = A(foot)
-        knee, end = ik(hip, foot + A((0, 1.4, 0)), 29, 37, A((np.sign(foot[0]) * .7, 1.25 * p['high'], .45 * s)))
+        knee, end = ik(hip, foot + A((0, 1.4, 0)), 32, 57, A((np.sign(foot[0]) * .8, 1.25 * p['high'], .30 * s)))
         c.tube([hip, lerp(hip, knee, .4), knee], [3.0, 2.7, 1.9], 'jade')
         c.blob(knee, 2.9, 'pale')
         c.tube([knee, lerp(knee, end, .5), end], [2.0, 1.6, 1.2], 'jade')
@@ -77,7 +77,7 @@ def draw(p):
 
     def fan(s):
         if w < .12: return
-        root = o + A((-3, 5, 3.2 * s)); X = A((-.72, .06, .72 * s)); Y = A((-.10, 1, .10 * s))
+        root = o + A((-3, 5, 3.2 * s)); X = A((-.72, .06, .72)) if s > 0 else A((.20, .06, -1.)); Y = A((-.10, 1, .10 * s))
         n = 9; rays = []
         for i in range(n):
             a = np.radians(lerp(-24, 97, i / (n - 1)) + 5 * p['beat'] * np.sin(i * 1.3)); d = lerp(along + A((0, .06 * i, .05 * s * i)), X * np.cos(a) + Y * np.sin(a), min(w, 1.1)); d /= np.linalg.norm(d)
@@ -93,7 +93,6 @@ def draw(p):
             d = sum(r[0] for r in rays[3:7]); d /= np.linalg.norm(d); q = root + d * 36; k = min(w, 1)
             F = np.column_stack([X, Y, np.cross(X, Y)])
             for r, m, z in ((12.0, 'ink', 1.2), (9.6, 'gaze', 1.9), (6.4, 'blood', 2.6), (4.4, 'ink', 3.3)): c.blob(q + c.toward(z), A((r * k, r * k, .8)), m, R=F)
-            hot.append(q + X * 1.6 * -s * 0 + Y * 2.2)
 
     def case(s):
         root = o + A((-1, 6.0, 3.4 * s)); d = lerp(along + A((0, .10, .05 * s)), A((-.80, .42, .62 * s)), w * .95); d /= np.linalg.norm(d); d = d + A((0, .10 * p['beat'] * w, 0)); L = 56
@@ -105,7 +104,6 @@ def draw(p):
         c.tube([x + c.toward(.8) for x in P], [1.1, .8, .4], 'pale')
         for i in (1, 2, 3, 4, 5):
             for k0 in (6.4, -4.8): c.tube([P[i] + c.toward(.6), P[i] + d * 5.5 + up * k0 * prof[i] + c.toward(.6)], [.6, .4], 'pale', new=False)
-    hot = []
     fan(-1); case(-1)
     leg(p['footFB'], -4, -1); leg(p['footFF'], 5, -1)
     far = arm(p['armF'], p['outF'], -1)
@@ -128,11 +126,11 @@ def draw(p):
 
     # the head: a triangle, two eyes and no pity
     hc = top + A((4.5 + p['head'][0], 4 + p['head'][1], 0)); D = rot('y', -p['look']) @ rot('x', p['tilt']) @ rot('z', -p['nod'])
-    h = lambda v: hc + D @ A(v)
+    h = lambda v: hc + D @ A(v) * 1.12
     e = p['jaw']
     a = p['ant']
     for s in (-1, 1):
-        c.tube(bezier([h((3, 5, 2 * s)), h((10, 18 + a, 5 * s)), h((2 - a, 31 + a, 10 * s)), h((-16 - 2 * a, 33 + 2 * a, 15 * s))], 12), [1.1, .8, .55], 'blood')
+        c.tube(bezier([h((3, 5, 2 * s)), h((9, 14 + a, 5 * s)), h((2 - a, 24 + a, 10 * s)), h((-18 - 2 * a, 21 + 2 * a, 15 * s))], 12), [1.1, .8, .55], 'blood')
     c.tube([top, h((-1, 0, 0))], [3.4, 3.8], 'pale')
     c.hull(h((0, 0, 0)), [((1, .12, 0), 4.6), ((-1, 0, 0), 4.2), ((0, 1, 0), 5.0), ((0, -1, 0), 12), ((0, -.52, .85), 6.4), ((0, -.52, -.85), 6.4), ((.72, .1, .62), 6.6), ((.72, .1, -.62), 6.6), ((.70, .70, 0), 5.8)], 'jade', R=D)
     c.hull(h((2.2, -1.4, 0)), [((1, .1, 0), 3.4), ((-1, 0, 0), 4), ((0, 1, 0), 4), ((0, -1, 0), 9), ((0, -.5, .86), 3.4), ((0, -.5, -.86), 3.4), ((.8, .1, .55), 3.4), ((.8, .1, -.55), 3.4)], 'pale', R=D)
@@ -141,13 +139,12 @@ def draw(p):
     for s in (-1, 1): c.blob(h((1.2, 3.4, 9.0 * s)), (5.4, 7.4, 4.8), 'eye', R=D @ rot('x', -30 * s))
     ink = hexc('1c0810')
     for s in (-1, 1):
-        v = h((5.8, 3.4 if p['eyes'] != 'shut' else 2.6, 9.6 * s))
-        if p['eyes'] == 'shut': c.dot(v, 6, 2, ink)
-        else: c.dot(v, 2, 3, ink); c.dot(v, 1, 1, hexc('ffffff'), dx=1, dy=-2)
+        v = h((3.0, 3.0, 9.0 * s))
+        if p['eyes'] == 'shut': c.dot(v, 8, 2, ink, dy=1)
+        else: c.dot(v, 3, 4, ink, dx=-1); c.dot(v, 1, 1, hexc('ffffff'), dx=0, dy=-2)
     for y, z in ((3.6, -1.6), (3.6, 1.6), (5.2, 0)): c.dot(h((5.2, y, z)), 1, 1, hexc('ffd048'))
 
     near = arm(p['armN'], p['outN'], 1)
-    for q in hot: pass
     c.cut(H - OY + 5)
     img, twin = c.finish(MATS, front=-1)
     ax = lambda v: [round(float(t), 1) for t in (lambda s: (s[0] - OX, s[1] - (H - OY)))(c.project(v))]
@@ -163,23 +160,23 @@ def frames():
     go = lambda b, ts=(.4, .8, 1), **kw: [mix(idle, b, t) | kw for t in ts]
     fold = pose(pos=(-7, -4, 0), lean=12, armN=(-70, 88, -86), armF=(-60, 90, -84), nod=-4, head=(1, -2), ant=-3, abd=.25, wing=.0, look=24)
     F['wind'] = go(fold)
-    cut = pose(pos=(9, -5, 0), lean=52, armN=(6, -8, -42), armF=(-60, 78, -90), outN=6, nod=-8, look=14, jaw=.7, ant=5, abd=-.1, footNF=(30, 0, 25), footFF=(38, 0, -18))
+    cut = pose(pos=(3, -5, 0), lean=44, armN=(-8, -12, -62), armF=(-60, 78, -90), outN=6, nod=-8, look=14, jaw=.7, ant=5, abd=-.1, footNF=(30, 0, 25), footFF=(38, 0, -18))
     F['slash'] = [cut, mix(cut, idle, .35) | dict(armN=(-10, 30, -70)), mix(cut, idle, .75)]
-    scis = pose(pos=(-6, 1, 0), lean=14, armN=(30, 95, -40), armF=(40, 100, -30), outN=26, outF=24, nod=-2, ant=-4, abd=.3, look=30)
+    scis = pose(pos=(-6, 1, 0), lean=14, armN=(-38, 62, -28), armF=(36, 98, -34), outN=34, outF=22, nod=-2, ant=-4, abd=.3, look=30)
     F['draw'] = go(scis)
-    both = pose(pos=(10, -6, 0), lean=50, armN=(-6, -28, -78), armF=(14, 2, -44), outN=4, outF=4, nod=-10, look=16, jaw=1, ant=5, abd=-.1, footNF=(30, 0, 25), footFF=(38, 0, -18))
+    both = pose(pos=(3, -6, 0), lean=42, armN=(-18, -30, -88), armF=(4, 0, -62), outN=4, outF=4, nod=-10, look=16, jaw=1, ant=5, abd=-.1, footNF=(30, 0, 25), footFF=(38, 0, -18))
     F['stab'] = [both, mix(both, idle, .35) | dict(armN=(-20, 30, -80), armF=(-10, 36, -70)), mix(both, idle, .75)]
     # she grows
-    dread = pose(pos=(-9, 5, 0), lean=10, armN=(28, 84, -28), armF=(36, 78, -10), outN=40, outF=30, nod=-2, look=36, jaw=1.1, ant=6, abd=.85, wing=1.0, head=(2, 0))
-    F['raise'] = [mix(idle, dread, .3) | dict(wing=.2), mix(idle, dread, .62) | dict(wing=.5), mix(idle, dread, .9) | dict(wing=.86), dread, dread | dict(beat=1.0, wing=1.05)]
-    reap = pose(pos=(14, -8, 0), lean=58, armN=(-4, -26, -96), armF=(10, -6, -72), outN=2, outF=2, nod=-14, look=12, jaw=1.4, ant=6, abd=.1, wing=.55, footNF=(34, 0, 25), footFF=(42, 0, -18))
-    F['final'] = [mix(dread, reap, .5) | dict(armN=(30, 30, -20), armF=(36, 34, -14), wing=.85), reap, reap, mix(reap, idle, .45) | dict(wing=.2, armN=(-20, 30, -90)), mix(reap, idle, .8) | dict(wing=.0)]
+    dread = pose(pos=(-8, 3, 0), lean=14, armN=(-42, 40, -30), armF=(18, 72, -14), outN=40, outF=24, nod=-2, look=36, jaw=1.1, ant=6, abd=.85, wing=1.0, head=(2, 0))
+    F['raise'] = [mix(idle, dread, .3) | dict(wing=.2), mix(idle, dread, .62) | dict(wing=.5), mix(idle, dread, .95) | dict(wing=.88), dread | dict(wing=1.02, beat=.5)]
+    reap = pose(pos=(4, -9, 0), lean=50, armN=(-10, -26, -104), armF=(4, -8, -84), outN=2, outF=2, nod=-14, look=12, jaw=1.4, ant=6, abd=.1, wing=.55, footNF=(34, 0, 25), footFF=(42, 0, -18))
+    F['final'] = [mix(dread, reap, .5) | dict(armN=(6, 30, -34), armF=(24, 40, -20), wing=.85), reap, reap, mix(reap, idle, .45) | dict(wing=.2, armN=(-20, 30, -90)), mix(reap, idle, .8) | dict(wing=.0)]
     # a prayer that nobody wants to hear
     pray = pose(pos=(-4, 1, 0), lean=12, armN=(-24, 82, -60), armF=(-16, 84, -56), outN=-8, outF=-8, nod=10, look=34, ant=-5, abd=.4, wing=.42)
     F['gather'] = [mix(idle, pray, .5), pray, pray | dict(beat=1.0, wing=.48, tilt=12)]
-    scream = pose(pos=(6, 1, 0), lean=30, armN=(-12, 40, 0), armF=(10, 52, 16), outN=46, outF=34, nod=-16, look=24, jaw=1.6, ant=7, abd=.5, wing=.62)
+    scream = pose(pos=(6, 1, 0), lean=30, armN=(-34, 26, -20), armF=(10, 56, 10), outN=46, outF=34, nod=-16, look=24, jaw=1.6, ant=7, abd=.5, wing=.62)
     F['cast'] = [scream, scream | dict(beat=1.0, wing=.56), mix(scream, idle, .6) | dict(wing=.15)]
-    hurt = pose(pos=(-9, 1, 0), lean=-4, armN=(-20, 40, -30), armF=(10, 60, 0), outN=30, outF=26, nod=-24, tilt=-16, look=26, jaw=1.2, eyes='shut', ant=-8, abd=-.2, wing=.18, footNF=(20, 5, 26), footFF=(25, 7, -20))
+    hurt = pose(pos=(-9, 1, 0), lean=-4, armN=(-36, 24, -30), armF=(10, 60, 0), outN=30, outF=26, nod=-24, tilt=-16, look=26, jaw=1.2, eyes='shut', ant=-8, abd=-.2, wing=.18, footNF=(20, 5, 26), footFF=(25, 7, -20))
     F['hurt'] = [hurt, mix(hurt, idle, .5) | dict(eyes='shut', wing=0)]
     k1 = pose(pos=(-4, -14, 0), lean=30, armN=(-50, 20, -60), armF=(-40, 30, -50), outN=20, outF=18, nod=20, tilt=14, eyes='shut', jaw=.5, ant=-10, abd=-.2, footNF=(30, 0, 30), footFF=(36, 0, -25), footNB=(-38, 0, 30), footFB=(-32, 0, -26))
     k2 = pose(pos=(0, -30, 0), lean=74, armN=(-34, 4, -24), armF=(-26, 8, -14), outN=18, outF=14, nod=8, tilt=24, look=34, head=(1, -2), eyes='shut', jaw=.3, ant=-16, abd=.12, high=1.3, footNF=(30, 0, 34), footFF=(38, 0, -28), footNB=(-36, 0, 34), footFB=(-30, 0, -28))
