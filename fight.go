@@ -188,11 +188,20 @@ func (h *hud) callout(f *core.Fighter, x, y float32) {
 			z = 4
 		}
 		z *= pop(l.Age)
-		x = max(x, textWidth(l.Move.Name, z)/2+8)
+		half := textWidth(l.Move.Name, z)/2 + 8
+		x = min(max(x, half), screenWidth-half)
 		c := rl.ColorLerp(familyColors[l.Move.Family], rl.White, 0.25)
 		c.A = out.A
 		h.text(l.Move.Name, x, y-z*3.5, z, 0.5, c)
 	}
+}
+
+// verdict judges the timing of the player. It stands above the name of the
+// move at the hero, because the chain of the foe takes the place at the ring.
+func (h *hud) verdict(text string, age time.Duration, c rl.Color) {
+	const foot = 108
+	z := 3 * pop(age)
+	h.text(text, heroX, foot-z*7, z, 0.5, c)
 }
 
 // dial is the place of the ring around the foe.
@@ -268,11 +277,11 @@ func (h *hud) ring(d dial, f *core.Fighter) {
 		d.arc(d.r+44*out, gate-0.04, 1.04, 10*(1-e)+2, with(rl.White, 1-e))
 		d.arc(d.r+22*out, 0, 1, 3, with(familyColors[l.Move.Family], 1-e))
 	}
-	if l := f.Last; l.Move != nil && l.Early && l.Age < calloutShown {
-		h.text(core.TextEarly, d.x, d.y-d.r-34, 3*pop(l.Age), 0.5, with(rl.White, 4*(1-float32(l.Age)/float32(calloutShown))))
+	if l := f.Last; l.Move != nil && l.Early && l.Age < calloutShown && (f.Lost.Move == nil || l.Age <= f.Lost.Age) {
+		h.verdict(core.TextEarly, l.Age, with(rl.White, 4*(1-float32(l.Age)/float32(calloutShown))))
 	}
-	if l := f.Lost; l.Move != nil && l.Age < calloutShown {
-		h.text(core.TextTooEarly, d.x, d.y-d.r-34, 3*pop(l.Age), 0.5, with(rl.Color{R: 255, G: 120, B: 110, A: 255}, 4*(1-float32(l.Age)/float32(calloutShown))))
+	if l := f.Lost; l.Move != nil && l.Age < calloutShown && (f.Last.Move == nil || l.Age < f.Last.Age) {
+		h.verdict(core.TextTooEarly, l.Age, with(rl.Color{R: 255, G: 120, B: 110, A: 255}, 4*(1-float32(l.Age)/float32(calloutShown))))
 	}
 	if l := f.Lost; l.Move != nil && l.Age < 450*time.Millisecond {
 		e := float32(l.Age) / float32(450*time.Millisecond)
