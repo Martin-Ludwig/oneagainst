@@ -1,9 +1,6 @@
 package core
 
-import (
-	"fmt"
-	"time"
-)
+import "time"
 
 // MenuKind tells the menus apart.
 type MenuKind int
@@ -11,16 +8,16 @@ type MenuKind int
 const (
 	Town MenuKind = iota
 	AreaList
-	Shop
 	OptionList
 )
 
 // Menu is a screen that only has a headline and buttons: the town, the area
-// list, the shop and the options.
+// list and the options.
 type Menu struct {
 	ButtonList
 	Kind    MenuKind
 	Heading string
+	Page    int    // of the area list
 	back    func() // nil on the town screen
 }
 
@@ -36,8 +33,8 @@ func (m *Menu) Update(in Input, _ time.Duration) {
 func (g *Game) showTown() {
 	m := &Menu{Kind: Town, Heading: Title}
 	items := []Button{
-		{Label: textExplore, Do: g.showAreas},
-		{Label: textSupplies, Do: g.showShop},
+		{Label: textExplore, Do: func() { g.showAreas(0) }},
+		{Label: textSkills, Do: func() { g.showPicker(false, g.showTown) }},
 		{Label: textTraining, Do: g.showTraining},
 		{Label: textOptions, Do: g.showOptions},
 	}
@@ -51,44 +48,42 @@ func (g *Game) showTown() {
 	g.Screen = m
 }
 
-func (g *Game) showAreas() {
-	m := &Menu{Kind: AreaList, Heading: textExplore, back: g.showTown}
-	for i, a := range Areas {
-		label := a.Name
-		switch {
-		case g.Profile.Rank < a.Rank:
-			label = fmt.Sprintf("%s - rank %d", a.Name, a.Rank)
-		case a.Supplies > 0:
-			label = fmt.Sprintf("%s - %d supplies", a.Name, a.Supplies)
-		}
+// areasPerPage is how many areas fit next to each other.
+const areasPerPage = 3
+
+// Areas are the ones on the page that is open.
+func (m *Menu) Areas() []Area {
+	first := m.Page * areasPerPage
+	return Areas[first:min(first+areasPerPage, len(Areas))]
+}
+
+func (g *Game) showAreas(page int) {
+	m := &Menu{Kind: AreaList, Heading: textExplore, Page: page, back: g.showTown}
+	for i, a := range m.Areas() {
 		m.Buttons = append(m.Buttons, Button{
-			Label:    label,
-			Area:     Rect{16 + int32(i)*206, 84, 196, 380},
+			Label:    a.Place,
+			Area:     Rect{16 + int32(i)*206, 76, 196, 316},
 			Disabled: g.Profile.Rank < a.Rank || g.Profile.Supplies < a.Supplies,
 			Do:       func() { g.startRun(a) },
 		})
 	}
-	m.Buttons = append(m.Buttons, Button{Label: textBack, Area: corner, Do: g.showTown})
+	m.Buttons = append(m.Buttons,
+		Button{Label: textPrevious, Area: Rect{0, 400, 150, 80}, Disabled: page == 0, Do: func() { g.showAreas(page - 1) }},
+		Button{Label: textBuy, Area: Rect{190, 400, 260, 80}, Disabled: g.Profile.Gold < SupplyPrice, Do: g.buySupply},
+		Button{Label: textNext, Area: Rect{490, 400, 150, 80}, Disabled: (page+1)*areasPerPage >= len(Areas), Do: func() { g.showAreas(page + 1) }},
+		Button{Label: textBack, Area: corner, Do: g.showTown},
+	)
 	g.Screen = m
 }
 
-func (g *Game) showShop() {
-	m := &Menu{Kind: Shop, Heading: textSupplies, back: g.showTown}
-	m.Buttons = []Button{
-		{
-			Label:    fmt.Sprintf("Buy 1 - %d gold", SupplyPrice),
-			Area:     Rect{220, 330, 200, 150},
-			Disabled: g.Profile.Gold < SupplyPrice,
-			Do: func() {
-				g.Profile.Gold -= SupplyPrice
-				g.Profile.Supplies++
-				g.save()
-				g.showShop()
-			},
-		},
-		{Label: textBack, Area: corner, Do: g.showTown},
-	}
-	g.Screen = m
+// buySupply works in the area list, where the player sees what is missing.
+func (g *Game) buySupply() {
+	g.Profile.Gold -= SupplyPrice
+	g.Profile.Supplies++
+	g.save()
+	old := g.Screen.(*Menu)
+	g.showAreas(old.Page)
+	g.Screen.(*Menu).Selected = old.Selected
 }
 
 func (g *Game) showOptions() {

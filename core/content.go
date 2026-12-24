@@ -12,10 +12,14 @@ const (
 	textTraining = "Training"
 	textBonus    = "Bonus"
 	DummyName    = "Dummy"
-	textSupplies = "Supplies"
+	textSkills   = "Skills"
 	textOptions  = "Options"
 	textQuit     = "Quit"
 	textBack     = "Back"
+	textPrevious = "Previous"
+	textNext     = "Next"
+	textTake     = "Take"
+	textBuy      = "Buy 1"
 	textContinue = "Continue"
 	textFlee     = "Flee"
 	textConfirm  = "Give up?"
@@ -27,6 +31,12 @@ const (
 	TextRunLost  = "Run lost"
 	TextEarly    = "Perfect"
 	TextTooEarly = "Too early"
+
+	TextMissed      = "Miss"
+	TextBlocked     = "Blocked"
+	TextInterrupted = "Interrupted"
+	TextResisted    = "Immune"
+	TextFinds       = "Take one"
 )
 
 const (
@@ -44,6 +54,7 @@ const (
 	continueAfter      = 800 * time.Millisecond // so that no stray tap skips the result
 	fleeConfirm        = 3 * time.Second
 	bossGoldFactor     = 5
+	findsPerBoss       = 3 // skills to choose from
 	enemyHPPerStage    = 10
 	enemyPowerPerStage = 1
 	rankXPBase         = 150
@@ -56,114 +67,106 @@ const (
 	earlyFinishAt = 90 // percent of the bar, lowered by bonuses
 	chainWindow   = 2500 * time.Millisecond
 
-	dotInterval   = time.Second
-	poisonDamage  = 2 // per stack and second
-	poisonSeconds = 5
-	bleedDamage   = 2 // per second
-	slowPercent   = 20
+	steadyTime    = 4 * time.Second        // nobody is interrupted twice within it
+	instantCharge = 600 * time.Millisecond // enemies show their instant skills first
+	lowHP         = 30                     // percent, for passives that wait for it
+	maxMore       = 100                    // percent of extra damage at most
+	overtimeAfter = 25 * time.Second       // then the enemy grows angrier, to end every fight
+	overtimeEvery = 5 * time.Second
 
 	dummyHP      = 200
 	refusedShown = 300 * time.Millisecond
+	firedShown   = 400 * time.Millisecond
 	HitShown     = 800 * time.Millisecond
+	hitsApart    = 90 * time.Millisecond // the numbers of a move that hits several times
 	// An interrupted enemy is dazed for as long as this is shown.
 	interruptedShown = time.Second
 )
 
-// The skills, each with the finisher it starts out with.
-var (
-	AttackSkill = Skill{
-		Stages: [2]Move{
-			{Name: "Strike", Family: Steel, Time: 500 * time.Millisecond, Energy: 1, Damage: 5},
-			{Name: "Stab", Family: Steel, Time: 500 * time.Millisecond, Energy: 1, Damage: 5},
-		},
-		Finisher: &FinalBlow,
-	}
-	PoisonSkill = Skill{
-		Stages: [2]Move{
-			{Name: "Poison", Family: Venom, Time: 625 * time.Millisecond, Energy: -2, Poison: 1},
-			{Name: "Poison Cloud", Family: Venom, Time: 625 * time.Millisecond, Energy: -3, Poison: 2, Slow: 3 * time.Second},
-		},
-		Finisher: &Plague,
-	}
-	BloodSkill = Skill{
-		Stages: [2]Move{
-			{Name: "Cut", Family: Blood, Time: 500 * time.Millisecond, Energy: -1, Damage: 6, Bleed: 3},
-			{Name: "Bloodletting", Family: Blood, Time: 625 * time.Millisecond, Energy: -2, Damage: 10, VsPoisoned: 50},
-		},
-		Finisher: &LifeDrain,
-	}
-)
+// statusRules is what every status does.
+var statusRules = [statusCount]statusRule{
+	Poison:  {key: "poison", clock: own, lasts: 5 * time.Second, most: 10, tick: 2, every: time.Second},
+	Burn:    {key: "burn", clock: shared, lasts: 4 * time.Second, most: 6, tick: 1, every: time.Second},
+	Bleed:   {key: "bleed", clock: timed, most: 8, tick: 2, every: time.Second},
+	Slow:    {key: "slow", clock: timed, most: 6, amount: 20},                            // percent off the bar
+	Weak:    {key: "weak", clock: timed, most: 6, amount: 30},                            // percent off own hits
+	Cracked: {key: "cracked", clock: shared, lasts: 8 * time.Second, most: 5, amount: 5}, // percent on hits taken
+	Blind:   {key: "blind", clock: shared, lasts: 5 * time.Second, most: 1},              // the next move misses
+	Hex:     {key: "hex", clock: shared, lasts: 10 * time.Second, most: 5, amount: 6},    // HP for every own move
 
-// The finishers. Any of them can end any skill.
-var (
-	FinalBlow = Move{Name: "Final Blow", Family: Steel, Time: 875 * time.Millisecond, Energy: 3, Damage: 12}
-	Plague    = Move{Name: "Plague", Family: Venom, Time: time.Second, Energy: -5, PerPoison: 12}
-	LifeDrain = Move{Name: "Life Drain", Family: Blood, Time: time.Second, Energy: -3, Damage: 12, Heal: 12}
-)
-
-// Kick is the instant skill of the hero.
-var Kick = Instant{
-	Move:     Move{Name: "Kick", Family: Steel, Damage: 3, Interrupt: true},
-	Cooldown: 8 * time.Second,
+	Shield: {key: "shield", buff: true, clock: shared, lasts: 4 * time.Second, most: 40},          // takes hits
+	Regen:  {key: "regen", buff: true, clock: timed, most: 8, tick: 2, every: time.Second},        // heals
+	Haste:  {key: "haste", buff: true, clock: timed, most: 6, amount: 20},                         // percent on the bar
+	Rage:   {key: "rage", buff: true, clock: shared, lasts: 8 * time.Second, most: 5, amount: 6},  // percent on own hits
+	Veil:   {key: "veil", buff: true, clock: shared, lasts: 6 * time.Second, most: 1, amount: 50}, // percent on the next hit
+	Decoy:  {key: "decoy", buff: true, clock: forever, most: 3},                                   // each takes one move
+	Thorns: {key: "thorns", buff: true, clock: timed, most: 8, amount: 3},                         // HP for who hits it
+	Ally:   {key: "ally", buff: true, clock: own, lasts: 10 * time.Second, most: 3, tick: 3, every: 2 * time.Second},
 }
+
+// What goes first when only some can be removed.
+var (
+	cleanseOrder = []Status{Burn, Poison, Bleed, Hex, Cracked, Weak, Slow, Blind}
+	stripOrder   = []Status{Rage, Haste, Shield, Veil, Decoy, Thorns, Regen, Ally}
+)
+
+// What the hero starts out with, and what a new player owns besides.
+var (
+	defaultLoadout = Loadout{"basic_blade", "basic_blood", "basic_poison", "basic_kick"}
+	starterSkills  = []string{"basic_jab", "basic_breather", "basic_heavy"}
+)
+
+// slotKinds is what fits into the four slots of a loadout.
+var slotKinds = [...]string{Auto, Heal, Free, Free}
 
 // trainingBonuses are the early finish bonuses the training button cycles through.
 var trainingBonuses = []int{0, 10, 30, 90}
 
-// EnemyKind describes one sort of enemy at stage 1.
-type EnemyKind struct {
-	Name   string
-	HP     int
-	Power  int           // percent of the damage the same skills do for the hero
-	Pause  time.Duration // between two moves
-	Skills []*Skill      // the first is the basic attack
+// dummySwing is the only move of the training dummy: a slow one to interrupt or
+// to guard against, with a debuff to shake off and a buff to remove.
+var dummySwing = Skill{
+	ID: "dummy", Name: "Slow Swing", Color: "#E9D3A3", Spark: "#F5EBD0",
+	Stages: []Move{{
+		Name: "Slow Swing", Time: 1800 * time.Millisecond, Big: true,
+		Effects: []Effect{
+			{Do: doDamage, Amount: 10},
+			{Do: doApply, Status: Bleed, Amount: 3, To: byFoe},
+			{Do: doApply, Status: Rage, Amount: 1, To: bySelf},
+		},
+	}},
 }
 
-// Area is a place to explore: a row of stages with a boss at the end.
+const dummyPause = 5 * time.Second
+
+func init() { dummySwing.link() }
+
+// Area is a place to explore: a row of stages with a boss at the end. Its
+// name, its enemies and the skills to find there come from its set.
 type Area struct {
-	Name     string
+	*Set
 	Supplies int // cost to enter
 	Rank     int // rank needed to enter
 	Stages   int
 	Gold     int // per enemy
-	Enemies  []EnemyKind
-	Boss     EnemyKind
 }
 
-// What enemies fight with.
-var (
-	onlyAttack = []*Skill{&AttackSkill}
-	withPoison = []*Skill{&AttackSkill, &PoisonSkill}
-	withBlood  = []*Skill{&AttackSkill, &BloodSkill}
-	withAll    = []*Skill{&AttackSkill, &PoisonSkill, &BloodSkill}
-)
-
-// Areas lists every area in the order they unlock.
-var Areas = []Area{
-	{
-		Name: "Green Meadow", Supplies: 0, Rank: 1, Stages: 8, Gold: 5,
-		Enemies: []EnemyKind{
-			{"Hopper", 80, 25, 700 * time.Millisecond, onlyAttack},
-			{"Blue Hopper", 100, 30, 600 * time.Millisecond, onlyAttack},
-		},
-		Boss: EnemyKind{"Locust", 150, 30, 400 * time.Millisecond, withPoison},
-	},
-	{
-		Name: "Jungle", Supplies: 2, Rank: 2, Stages: 10, Gold: 8,
-		Enemies: []EnemyKind{
-			{"Ape", 100, 28, 550 * time.Millisecond, withBlood},
-			{"Spider", 100, 28, 550 * time.Millisecond, withPoison},
-			{"Troll", 130, 40, 900 * time.Millisecond, onlyAttack},
-		},
-		Boss: EnemyKind{"Mantis", 200, 34, 300 * time.Millisecond, withBlood},
-	},
-	{
-		Name: "Graveyard", Supplies: 4, Rank: 3, Stages: 12, Gold: 12,
-		Enemies: []EnemyKind{
-			{"Zombie", 120, 31, 650 * time.Millisecond, withPoison},
-			{"Ghoul", 120, 31, 550 * time.Millisecond, withBlood},
-			{"Phantom", 130, 31, 550 * time.Millisecond, withAll},
-		},
-		Boss: EnemyKind{"Lich", 250, 38, 250 * time.Millisecond, withAll},
-	},
+// allAreas lists every area in the order they unlock.
+var allAreas = []Area{
+	{Set: setByID("basic"), Supplies: 0, Rank: 1, Stages: 8, Gold: 5},
+	{Set: setByID("fire"), Supplies: 2, Rank: 2, Stages: 10, Gold: 8},
+	{Set: setByID("wild"), Supplies: 2, Rank: 2, Stages: 10, Gold: 8},
+	{Set: setByID("ritual"), Supplies: 4, Rank: 3, Stages: 12, Gold: 12},
+	// From here on they wait for their scenery.
+	{Set: setByID("earth"), Supplies: 3, Rank: 3, Stages: 10, Gold: 12},
+	{Set: setByID("forest"), Supplies: 3, Rank: 3, Stages: 10, Gold: 12},
+	{Set: setByID("frost"), Supplies: 4, Rank: 4, Stages: 10, Gold: 14},
+	{Set: setByID("shadow"), Supplies: 4, Rank: 4, Stages: 10, Gold: 14},
+	{Set: setByID("illusion"), Supplies: 5, Rank: 5, Stages: 10, Gold: 16},
+	{Set: setByID("storm"), Supplies: 5, Rank: 5, Stages: 10, Gold: 16},
+	{Set: setByID("clockwork"), Supplies: 6, Rank: 6, Stages: 10, Gold: 18},
+	{Set: setByID("mesmer"), Supplies: 6, Rank: 6, Stages: 10, Gold: 18},
+	{Set: setByID("neon"), Supplies: 8, Rank: 7, Stages: 12, Gold: 20},
 }
+
+// Areas are the ones that can be explored.
+var Areas = allAreas[:4]

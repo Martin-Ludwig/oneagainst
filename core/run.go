@@ -39,7 +39,7 @@ type Run struct {
 func (g *Game) startRun(a Area) {
 	g.Profile.Supplies -= a.Supplies
 	g.save()
-	r := &Run{Area: a, Level: 1, Hero: newHero(), game: g}
+	r := &Run{Area: a, Level: 1, Hero: newHero(g.Profile.Loadout), game: g}
 	r.nextStage()
 	r.layout()
 	g.Screen = r
@@ -52,6 +52,9 @@ func (r *Run) nextStage() {
 		kind = r.Area.Enemies[r.game.rng.IntN(len(r.Area.Enemies))]
 	}
 	r.Enemy = newEnemy(kind, r.Stage)
+	r.Enemy.Boss = r.Stage == r.Area.Stages
+	r.Hero.begin(&r.Enemy.Fighter)
+	r.Enemy.begin(&r.Hero)
 	r.Intro = introShown
 }
 
@@ -70,7 +73,7 @@ func (r *Run) layout() {
 	if r.Outcome != Fighting {
 		r.ButtonList = ButtonList{Buttons: []Button{{
 			Label: textContinue, Area: Rect{170, 376, 300, 104},
-			Disabled: r.Ended < continueAfter, Do: r.game.showTown,
+			Disabled: r.Ended < continueAfter, Do: r.game.goHome,
 		}}}
 		return
 	}
@@ -131,7 +134,7 @@ func (r *Run) advance(dt time.Duration) {
 	// The hero acts first; whoever falls does not strike back.
 	r.game.autoAttack(hero, &enemy.Fighter)
 	hero.advance(dt, &enemy.Fighter)
-	if enemy.Alive() {
+	if enemy.Alive() && hero.Alive() {
 		enemy.act(dt, hero, r.game.rng)
 		enemy.advance(dt, hero)
 	}
@@ -165,6 +168,10 @@ func (r *Run) cleared() {
 	points := r.Level - 1
 	xp := r.health / r.Area.Stages
 	p := &r.game.Profile
+	p.Finds = r.game.findSkills(r.Area.ID)
+	if len(p.Finds) == 0 { // nothing left to find here
+		r.gold += r.Area.Gold * bossGoldFactor
+	}
 	p.Gold += r.gold
 	p.Points += points
 	p.addXP(xp)

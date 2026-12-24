@@ -8,33 +8,38 @@ import (
 // Enemy is a fighter that acts on its own.
 type Enemy struct {
 	Fighter
-	pause time.Duration // between two moves
-	wait  time.Duration // until the next one
-	shy   int           // the chain that was interrupted, -1 for none
+	Boss     bool
+	pause    time.Duration // between two moves
+	wait     time.Duration // until the next one
+	shy      int           // the skill that was interrupted, 0 for none
+	plan     int           // the skill it saves up for, 0 for none
+	fighting time.Duration
 }
 
 // newEnemy returns an enemy of the given kind as it appears on a stage.
 func newEnemy(k EnemyKind, stage int) Enemy {
 	up := stage - 1
 	hp := k.HP + up*enemyHPPerStage
-	e := Enemy{
+	return Enemy{
 		Fighter: Fighter{
 			Name: k.Name, HP: hp, MaxHP: hp,
 			Power: k.Power + up*enemyPowerPerStage, Energy: startEnergy,
+			Chains: equip(k.Skills), announces: true,
 		},
-		pause: k.Pause, wait: k.Pause, shy: -1,
+		pause: k.Pause, wait: k.Pause,
 	}
-	for _, s := range k.Skills {
-		e.Chains = append(e.Chains, Chain{Skill: s})
-	}
-	return e
 }
 
 // act starts the next move after a pause. An interrupted enemy is dazed for a
-// moment and leaves that chain alone until it has closed.
+// moment and leaves that skill alone until it is steady again.
 func (e *Enemy) act(dt time.Duration, hero *Fighter, rng *rand.Rand) {
+	e.fighting += dt
+	if e.fighting >= overtimeAfter {
+		e.fighting -= overtimeEvery
+		e.fury++
+	}
 	if e.Interrupted > 0 {
-		e.shy, e.wait = e.charging, e.pause
+		e.shy, e.plan, e.wait = e.charging, 0, e.pause
 		return
 	}
 	if e.Bar.Move != nil {
@@ -44,31 +49,69 @@ func (e *Enemy) act(dt time.Duration, hero *Fighter, rng *rand.Rand) {
 	if e.wait > 0 {
 		return
 	}
-	e.press(e.choose(rng), hero)
+	e.press(e.choose(hero, rng), hero)
 	e.wait = e.pause
 }
 
-// choose picks the next skill. An enemy goes on with an open chain and starts
-// one only with the energy for all of it, so that the hero can see the
-// finisher coming.
-func (e *Enemy) choose(rng *rand.Rand) int {
-	if e.shy >= 0 && e.Chains[e.shy].Stage == 0 {
-		e.shy = -1
+// choose picks the next skill. An enemy goes on with an open combo. Otherwise
+// it plans one and attacks until it has the energy for all of it, so that the
+// hero can see the big moves coming.
+func (e *Enemy) choose(hero *Fighter, rng *rand.Rand) int {
+	if e.steady == 0 {
+		e.shy = 0
 	}
 	var ready []int
 	for i, c := range e.Chains {
-		if i == e.shy {
+		if i == 0 || i == e.shy || c.Cooldown > 0 {
 			continue
 		}
-		if c.Stage > 0 && e.CanPress(i) {
-			return i
-		}
-		if i > 0 && c.Stage == 0 && e.Energy >= c.Skill.cost() {
+		if c.Stage > 0 {
+			if e.CanPress(i) {
+				return i
+			}
+		} else if e.sensible(c.Skill, hero) {
 			ready = append(ready, i)
 		}
 	}
-	if len(ready) == 0 {
-		return 0
+	planned := false
+	for _, i := range ready {
+		planned = planned || i == e.plan
 	}
-	return ready[rng.IntN(len(ready))]
+	if !planned {
+		if e.plan = 0; len(ready) > 0 {
+			e.plan = ready[rng.IntN(len(ready))]
+		}
+	}
+	if i := e.plan; i > 0 && e.Energy >= e.Chains[i].Skill.cost() {
+		e.plan = 0
+		return i
+	}
+	return 0
+}
+
+// sensible reports whether s does any good now: no healing while in good
+// health, and nothing that uses up stacks when there are hardly any.
+func (e *Enemy) sensible(s *Skill, hero *Fighter) bool {
+	if s.Slot == Heal && e.HP*4 > e.MaxHP*3 {
+		return false
+	}
+	if len(s.Stages) > 1 {
+		return true
+	}
+	for _, effect := range s.Stages[0].Effects {
+		if effect.Do != doConsume {
+			continue
+		}
+		who, enough := &e.Fighter, 2
+		if effect.Who == byFoe {
+			who = hero
+		}
+		if effect.Status == Shield {
+			enough = 10
+		}
+		if who.Has(effect.Status) < enough {
+			return false
+		}
+	}
+	return true
 }

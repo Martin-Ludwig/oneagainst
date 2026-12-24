@@ -1,101 +1,246 @@
 package core
 
-import "time"
-
-// Family is the theme of a move. It decides the color of its button.
-type Family int
-
-const (
-	Steel Family = iota
-	Venom
-	Blood
+import (
+	"slices"
+	"time"
 )
 
-// Move is something a fighter does to a foe. Skills and finishers are only data:
-// a move does everything its fields say, in any combination.
-type Move struct {
-	Name   string
-	Family Family
-	Time   time.Duration
-	Energy int // gained when it takes effect, negative is what it costs
-	Damage int
-	Heal   int // for the one who uses it
-
-	VsPoisoned int           // percent more damage against a poisoned foe
-	PerPoison  int           // damage for every stack of poison on the foe, which it uses up
-	Poison     int           // stacks of poison put on the foe
-	Bleed      int           // seconds the foe bleeds
-	Slow       time.Duration // how long the bar of the foe is slowed down
-	Interrupt  bool          // throws away what the foe is charging
-}
-
-// Instant is a skill that works at once, while the own bar goes on charging.
-type Instant struct {
-	Move     Move // its time does not matter
-	Cooldown time.Duration
-}
-
-// Skill is a chain of moves behind one button. Every finisher fits every skill.
+// Skill is a row of moves behind one button. With several stages it is a
+// combo: using it again within the chain window goes on to the next one.
 type Skill struct {
-	Stages   [2]Move
-	Finisher *Move
+	ID       string
+	Set      string // the id of its set
+	Name     string
+	Slot     string // where it can be equipped: Auto, Heal or Free
+	Text     string
+	Color    string        // like #FFA437
+	Spark    string        // the second color
+	Cooldown time.Duration // starts when the combo closes
+	Hold     bool          // the last stage repeats, instead of the first one following it
+	Passive  *Passive      // nil if it has none
+	Stages   []Move
 }
 
-// Chain is how far a fighter has come with a skill.
-type Chain struct {
-	Skill   *Skill
-	Stage   int           // moves done so far; at len(Skill.Stages) the finisher is next
-	Refused time.Duration // time left to show that energy was missing
+// The kinds of slots in a loadout.
+const (
+	Auto = "auto"
+	Heal = "heal"
+	Free = "free"
+)
 
-	left time.Duration // until an open chain starts over
+// Move is one stage of a skill. It is only data: a move does everything its
+// effects say, in this order.
+type Move struct {
+	Name    string
+	Time    time.Duration `json:"chargeMs"` // 0 works at once, while the bar goes on
+	Energy  int           // gained when it takes effect, negative is what it costs
+	Big     bool          // hits hard and shows long before
+	Cast    bool          // comes from the hand and not from the blade
+	Effects []Effect
+	Bonus   []Bonus
+
+	Skill *Skill `json:"-"`
+	Stage int    `json:"-"`
 }
 
-// Next is the move that pressing the skill starts.
-func (c *Chain) Next() *Move {
-	if c.FinisherReady() {
-		return c.Skill.Finisher
+// Bonus is what a move does on top if a condition holds.
+type Bonus struct {
+	If      Condition
+	Effects []Effect
+}
+
+// Effect is one thing that a move or a passive does.
+type Effect struct {
+	Do      string
+	Amount  int
+	Hits    int    // splits damage into so many numbers, each of the amount
+	Per     *Per   // more for every stack of a status
+	Status  Status // for apply and consume
+	To      string // for apply: debuffs go to the foe, buffs to oneself
+	Who     string // for consume
+	Seconds int    // for speed_cooldowns
+	Stat    string // for modify
+}
+
+// What an effect can do.
+const (
+	doDamage         = "damage"
+	doHeal           = "heal"
+	doApply          = "apply"
+	doConsume        = "consume" // uses up a status
+	doInterrupt      = "interrupt"
+	doCleanse        = "cleanse" // removes so many kinds of debuffs
+	doStrip          = "strip"   // removes so many kinds of buffs from the foe
+	doGainEnergy     = "gain_energy"
+	doDrainEnergy    = "drain_energy"
+	doLoseHP         = "lose_hp"
+	doSpeedCooldowns = "speed_cooldowns"
+	doModify         = "modify" // only for passives that always work
+)
+
+// What modify can change, by percent. The gate is the early finish zone.
+const (
+	statDamage      = "damage"
+	statDamageTaken = "damage_taken"
+	statHealing     = "healing"
+	statGate        = "gate"
+)
+
+// The two sides of a fight, seen from the one who uses a skill.
+const (
+	bySelf = "self"
+	byFoe  = "foe"
+)
+
+// Per adds to an effect for every stack, second or point of a status.
+type Per struct {
+	Who    string
+	Status Status
+	Amount int
+}
+
+// Condition is a question about the fight.
+type Condition struct {
+	Is      string
+	Who     string
+	Status  Status
+	Min     int
+	Percent int
+}
+
+// What a condition can ask for.
+const (
+	isHas        = "has"      // a status, at least so much of it
+	isHPBelow    = "hp_below" // percent
+	isFoeBigMove = "foe_big_move"
+	isEarly      = "early"  // the move was finished early
+	isEnergy     = "energy" // at least so much before paying
+)
+
+// Passive is what a skill does just by being equipped.
+type Passive struct {
+	Trigger string
+	Seconds time.Duration // the interval, or the least time between two times
+	If      *Condition    // nil if it always works
+	Effects []Effect
+	Text    string
+}
+
+// When a passive works.
+const (
+	onAlways      = "always"
+	onInterval    = "interval"
+	onFightStart  = "fight_start"
+	onAutoHit     = "auto_hit"
+	onEarlyFinish = "early_finish"
+	onHitTaken    = "hit_taken"
+	onInterrupt   = "interrupt"
+	onLowHP       = "low_hp" // once per fight
+)
+
+// link tells every move where it belongs.
+func (s *Skill) link() {
+	for i := range s.Stages {
+		s.Stages[i].Skill, s.Stages[i].Stage = s, i
 	}
-	return &c.Skill.Stages[c.Stage]
 }
 
-// cost is the energy needed to play the whole chain from its start.
+// Instant reports whether s works at once, while the own bar goes on charging.
+func (s *Skill) Instant() bool {
+	return s.Stages[0].Time == 0
+}
+
+// cost is the energy needed to play the whole combo from its start.
 func (s *Skill) cost() int {
-	sum := s.Finisher.Energy
+	sum := 0
 	for _, m := range s.Stages {
 		sum += m.Energy
 	}
 	return max(-sum, 0)
 }
 
-// FinisherReady reports whether the finisher is next.
-func (c *Chain) FinisherReady() bool {
-	return c.Stage == len(c.Skill.Stages)
+// Interrupts reports whether m throws away what the foe is charging.
+func (m *Move) Interrupts() bool {
+	return m.does(func(e Effect) bool { return e.Do == doInterrupt })
 }
 
-// Remaining is the share of time left to continue an open chain, from 1 to 0.
+// Heals reports whether m brings back HP.
+func (m *Move) Heals() bool {
+	return m.does(func(e Effect) bool { return e.Do == doHeal })
+}
+
+// Gives reports whether m puts the status on someone.
+func (m *Move) Gives(s Status) bool {
+	return m.does(func(e Effect) bool { return e.Do == doApply && e.Status == s })
+}
+
+// does reports whether any effect of m fits. Bonuses count as well.
+func (m *Move) does(fits func(Effect) bool) bool {
+	return slices.ContainsFunc(m.Effects, fits) ||
+		slices.ContainsFunc(m.Bonus, func(b Bonus) bool { return slices.ContainsFunc(b.Effects, fits) })
+}
+
+// Chain is how far a fighter has come with a skill.
+type Chain struct {
+	Skill    *Skill
+	Stage    int // the next one
+	Cooldown time.Duration
+
+	// Only for display.
+	Refused time.Duration // time left to show that it could not be used
+	Fired   time.Duration // time left to show that its passive worked
+
+	left time.Duration // until an open combo starts over
+	rest time.Duration // until the passive can work again
+}
+
+// Next is the move that pressing the skill starts.
+func (c *Chain) Next() *Move {
+	return &c.Skill.Stages[c.Stage]
+}
+
+// Remaining is the share of time left to continue an open combo, from 1 to 0.
 func (c *Chain) Remaining() float32 {
 	return float32(c.left) / float32(chainWindow)
 }
 
-// step moves on after the next move took effect. The finisher closes the chain.
+// step moves on after the next move took effect.
 func (c *Chain) step() {
-	if c.FinisherReady() {
-		c.Stage, c.left = 0, 0
-		return
+	switch {
+	case c.Stage < len(c.Skill.Stages)-1:
+		c.Stage++
+		c.left = chainWindow
+	case c.Skill.Hold:
+		c.left = chainWindow
+	default:
+		c.close()
 	}
-	c.Stage++
-	c.left = chainWindow
 }
 
-// advance lets time pass. An open chain does not run out while its next move
+// close ends the combo. Only then the cooldown starts.
+func (c *Chain) close() {
+	c.Stage, c.left, c.Cooldown = 0, 0, c.Skill.Cooldown
+}
+
+// advance lets time pass. An open combo does not run out while its next move
 // is charging.
 func (c *Chain) advance(dt time.Duration, charging bool) {
-	c.Refused = max(c.Refused-dt, 0)
 	if charging || c.Stage == 0 {
 		return
 	}
 	c.left -= dt
 	if c.left <= 0 {
-		c.Stage, c.left = 0, 0
+		c.close()
 	}
+}
+
+// recover lets the cooldown and everything that is only shown run out.
+func (c *Chain) recover(dt time.Duration) {
+	c.Cooldown = max(c.Cooldown-dt, 0)
+	c.Refused = max(c.Refused-dt, 0)
+	c.Fired = max(c.Fired-dt, 0)
+}
+
+func (c *Chain) speedUp(seconds int) {
+	c.Cooldown = max(c.Cooldown-time.Duration(seconds)*time.Second, 0)
 }

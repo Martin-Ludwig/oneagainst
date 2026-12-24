@@ -6,7 +6,7 @@ import (
 )
 
 func TestBar(t *testing.T) {
-	hit := &Move{Time: 400 * time.Millisecond}
+	move := &Move{Time: 400 * time.Millisecond}
 	ms := func(n int) time.Duration { return time.Duration(n) * time.Millisecond }
 	tests := []struct {
 		name        string
@@ -23,7 +23,7 @@ func TestBar(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			b := Bar{Bonus: tt.bonus, Counter: 4}
-			b.start(hit)
+			b.start(move, move.Time)
 			b.advance(tt.pressAt)
 			landed := b.stop() != nil
 			if landed != tt.wantLanded || b.Counter != tt.wantCounter || b.Move != nil {
@@ -35,10 +35,10 @@ func TestBar(t *testing.T) {
 }
 
 func TestFullBarLandsAndRests(t *testing.T) {
-	hit := &Move{Time: 400 * time.Millisecond}
+	move := &Move{Time: 400 * time.Millisecond}
 	var b Bar
-	b.start(hit)
-	if b.advance(hit.Time) != hit || b.advance(hit.Time) != nil {
+	b.start(move, move.Time)
+	if b.advance(move.Time) != move || b.advance(move.Time) != nil {
 		t.Error("a full bar should land its move exactly once")
 	}
 	if b.Counter != 1 || b.Move != nil {

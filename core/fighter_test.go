@@ -5,21 +5,21 @@ import (
 	"time"
 )
 
-// The order of the skills in a duel under test.
+// The order of the skills in the default loadout.
 const (
 	attack = iota
-	poison
 	blood
+	poison
+	kick
 )
 
-// duel returns a hero with all skills and a foe who does nothing.
+// blade and the others are the skills of the default loadout.
+var blade, bloodSkill, poisonSkill = SkillByID("basic_blade"), SkillByID("basic_blood"), SkillByID("basic_poison")
+
+// duel returns a hero with the default loadout and a foe who does nothing.
 func duel(energy int) (hero, foe *Fighter) {
-	hero = &Fighter{
-		HP: 50, MaxHP: 100, Power: 100, Energy: energy,
-		Chains:  []Chain{{Skill: &AttackSkill}, {Skill: &PoisonSkill}, {Skill: &BloodSkill}},
-		Instant: &Kick,
-	}
-	return hero, &Fighter{HP: 1000, MaxHP: 1000, Power: 100, Chains: []Chain{{Skill: &AttackSkill}}}
+	hero = &Fighter{HP: 50, MaxHP: 100, Power: 100, Energy: energy, Chains: equip(defaultLoadout[:])}
+	return hero, &Fighter{HP: 1000, MaxHP: 1000, Power: 100, Chains: equip([]string{"basic_blade"})}
 }
 
 // pass lets time go by for both.
@@ -73,21 +73,6 @@ func TestChainRunsOut(t *testing.T) {
 	}
 }
 
-func TestFinisherFitsEverySkill(t *testing.T) {
-	mixed := AttackSkill
-	mixed.Finisher = &Plague
-	hero, foe := duel(10)
-	hero.Chains[attack].Skill = &mixed
-	use(hero, foe, poison)
-	use(hero, foe, attack)
-	use(hero, foe, attack)
-	hp := foe.HP
-	use(hero, foe, attack)
-	if foe.Poison() != 0 || hp-foe.HP < Plague.PerPoison {
-		t.Errorf("poison %d, damage %d; want the poison to burst", foe.Poison(), hp-foe.HP)
-	}
-}
-
 func TestEnergyIsPaidOnEffect(t *testing.T) {
 	hero, foe := duel(5)
 	hero.press(poison, foe)
@@ -96,9 +81,9 @@ func TestEnergyIsPaidOnEffect(t *testing.T) {
 		t.Errorf("energy = %d while charging, want 5", hero.Energy)
 	}
 	hero.press(attack, foe) // too early, throws the poison away
-	if hero.Energy != 5 || foe.Poison() != 0 || hero.Chains[poison].Stage != 0 {
+	if hero.Energy != 5 || foe.Has(Poison) != 0 || hero.Chains[poison].Stage != 0 {
 		t.Errorf("energy %d, poison %d, stage %d after an abort; want 5, 0, 0",
-			hero.Energy, foe.Poison(), hero.Chains[poison].Stage)
+			hero.Energy, foe.Has(Poison), hero.Chains[poison].Stage)
 	}
 }
 
@@ -108,7 +93,7 @@ func TestMissingEnergyIgnoresThePress(t *testing.T) {
 	hero.press(attack, foe)
 	pass(hero, foe, 100*time.Millisecond)
 	hero.press(poison, foe)
-	if hero.Bar.Move != &AttackSkill.Stages[0] || hero.Bar.Charged != 100*time.Millisecond || hero.Bar.Counter != 3 {
+	if hero.Bar.Move != &blade.Stages[0] || hero.Bar.Charged != 100*time.Millisecond || hero.Bar.Counter != 3 {
 		t.Error("the running move should go on untouched")
 	}
 	if hero.Chains[poison].Refused == 0 {
@@ -122,7 +107,7 @@ func TestEarlyFinishCountsTheRunningMove(t *testing.T) {
 		hero.press(attack, foe)
 		pass(hero, foe, 450*time.Millisecond)
 		hero.press(poison, foe) // needs 2, the strike brings the second
-		if hero.Bar.Move != &PoisonSkill.Stages[0] || hero.Energy != 2 {
+		if hero.Bar.Move != &poisonSkill.Stages[0] || hero.Energy != 2 {
 			t.Errorf("move %v, energy %d; want poison and 2", hero.Bar.Move, hero.Energy)
 		}
 	})
@@ -131,7 +116,7 @@ func TestEarlyFinishCountsTheRunningMove(t *testing.T) {
 		hero.press(poison, foe)
 		pass(hero, foe, 600*time.Millisecond)
 		hero.press(poison, foe) // the cloud needs 3, only 2 are left
-		if hero.Bar.Move != &PoisonSkill.Stages[0] || foe.Poison() != 0 {
+		if hero.Bar.Move != &poisonSkill.Stages[0] || foe.Has(Poison) != 0 {
 			t.Error("the press should be ignored")
 		}
 	})
@@ -141,23 +126,24 @@ func TestPoisonAndBleeding(t *testing.T) {
 	hero, foe := duel(15)
 	use(hero, foe, poison)
 	pass(hero, foe, 6*time.Second)
-	if want := 1000 - poisonSeconds*poisonDamage; foe.HP != want || foe.Poison() != 0 {
-		t.Errorf("after poison: HP %d, stacks %d; want %d, 0", foe.HP, foe.Poison(), want)
+	if want := 1000 - 10; foe.HP != want || foe.Has(Poison) != 0 {
+		t.Errorf("after poison: HP %d, stacks %d; want %d, 0", foe.HP, foe.Has(Poison), want)
 	}
 
 	foe.HP = 1000
 	use(hero, foe, blood)
 	pass(hero, foe, 4*time.Second)
-	if want := 1000 - 6 - 3*bleedDamage; foe.HP != want || foe.Bleeding() {
-		t.Errorf("after bleeding: HP %d, bleeding %v; want %d, false", foe.HP, foe.Bleeding(), want)
+	if want := 1000 - 6 - 6; foe.HP != want || foe.Has(Bleed) > 0 {
+		t.Errorf("after bleeding: HP %d, bleeding %v; want %d, false", foe.HP, foe.Has(Bleed) > 0, want)
 	}
 }
 
 func TestBloodlettingHitsPoisonedHarder(t *testing.T) {
 	for _, tt := range []struct{ stacks, want int }{{0, 10}, {1, 15}} {
 		hero, foe := duel(5)
-		foe.poison = make([]dot, tt.stacks)
-		hero.land(&BloodSkill.Stages[1], foe)
+		foe.give(Poison, tt.stacks, hero)
+		hero.Chains[blood].Stage = 1
+		hero.land(blood, foe, false)
 		if got := 1000 - foe.HP; got != tt.want {
 			t.Errorf("%d stacks: damage = %d, want %d", tt.stacks, got, tt.want)
 		}
@@ -166,45 +152,38 @@ func TestBloodlettingHitsPoisonedHarder(t *testing.T) {
 
 func TestLifeDrainHeals(t *testing.T) {
 	hero, foe := duel(5)
-	hero.land(&LifeDrain, foe)
-	if hero.HP != 62 || foe.HP != 988 {
-		t.Errorf("HP %d and %d, want 62 and 988", hero.HP, foe.HP)
-	}
-}
-
-func TestCloudSlowsTheBar(t *testing.T) {
-	hero, foe := duel(5)
-	hero.land(&PoisonSkill.Stages[1], hero) // on itself, to see its own bar
-	hero.press(attack, foe)
-	pass(hero, foe, 500*time.Millisecond)
-	if want := 400 * time.Millisecond; hero.Bar.Charged != want {
-		t.Errorf("charged %v in 500ms, want %v", hero.Bar.Charged, want)
+	hero.Chains[blood].Stage = 2
+	hero.land(blood, foe, false)
+	if hero.HP != 64 || foe.HP != 986 {
+		t.Errorf("HP %d and %d, want 64 and 986", hero.HP, foe.HP)
 	}
 }
 
 // The first combo of the manual must stay possible: open the poison chain,
 // earn the energy back with a full attack chain, then burst the poison.
 func TestFirstCombo(t *testing.T) {
+	plague := &poisonSkill.Stages[2]
 	hero, foe := duel(startEnergy)
 	const reaction = 150 * time.Millisecond
 	for _, i := range []int{poison, poison, attack, attack, attack} {
 		use(hero, foe, i)
 		pass(hero, foe, reaction)
 	}
-	if hero.Energy != 5 || hero.Chains[poison].Next() != &Plague {
+	if hero.Energy != 5 || hero.Chains[poison].Next() != plague {
 		t.Fatalf("energy %d, next %q; want 5 and Plague", hero.Energy, hero.Chains[poison].Next().Name)
 	}
 	use(hero, foe, poison)
-	if h := foe.Hits[len(foe.Hits)-1]; h.HP != -3*Plague.PerPoison {
-		t.Errorf("last hit = %d, want %d", h.HP, -3*Plague.PerPoison)
+	if h := foe.Hits[len(foe.Hits)-1]; h.HP != -3*14 {
+		t.Errorf("last hit = %d, want %d", h.HP, -3*14)
 	}
 }
 
 func TestPowerScalesAllDamage(t *testing.T) {
 	hero, foe := duel(5)
 	hero.Power = 40
-	hero.land(&FinalBlow, foe) // 12 * 0.4 = 4.8
-	hero.land(&PoisonSkill.Stages[0], foe)
+	hero.Chains[attack].Stage = 2
+	hero.land(attack, foe, false) // 12 * 0.4 = 4.8
+	hero.land(poison, foe, false)
 	pass(hero, foe, time.Second) // 2 * 0.4 = 0.8
 	if got := 1000 - foe.HP; got != 6 {
 		t.Errorf("damage = %d, want 5 and 1", got)
@@ -217,7 +196,7 @@ func TestKickInterrupts(t *testing.T) {
 	foe.press(attack, hero)
 	foe.Bar.Counter = 4
 	pass(hero, foe, 100*time.Millisecond)
-	hero.useInstant(foe)
+	hero.press(kick, foe)
 	if foe.Bar.Move != nil || foe.Bar.Counter != 0 || foe.Interrupted == 0 {
 		t.Errorf("move %v, counter %d; want the foe interrupted", foe.Bar.Move, foe.Bar.Counter)
 	}
@@ -226,8 +205,8 @@ func TestKickInterrupts(t *testing.T) {
 	}
 
 	foe.press(attack, hero)
-	hero.useInstant(foe) // on cooldown
-	if foe.Bar.Move == nil || foe.HP != 1000-Kick.Move.Damage {
+	hero.press(kick, foe) // on cooldown
+	if foe.Bar.Move == nil || foe.HP != 1000-3 {
 		t.Error("the kick worked again during its cooldown")
 	}
 }
@@ -235,7 +214,8 @@ func TestKickInterrupts(t *testing.T) {
 func TestNormalHitsDoNotInterrupt(t *testing.T) {
 	hero, foe := duel(5)
 	foe.press(attack, hero)
-	hero.land(&FinalBlow, foe)
+	hero.Chains[attack].Stage = 2
+	hero.land(attack, foe, false)
 	if foe.Bar.Move == nil {
 		t.Error("a normal hit broke the move of the foe")
 	}
@@ -258,8 +238,8 @@ func TestTrainingByTapAndBySkillKey(t *testing.T) {
 	tr := g.Screen.(*Training)
 	tap(t, g, "Poison")
 	wait(g, time.Second)
-	if tr.Dummy.Poison() != 1 || tr.Hero.Energy != startEnergy-2 {
-		t.Fatalf("poison %d, energy %d; want 1, %d", tr.Dummy.Poison(), tr.Hero.Energy, startEnergy-2)
+	if tr.Dummy.Has(Poison) != 1 || tr.Hero.Energy != startEnergy-2 {
+		t.Fatalf("poison %d, energy %d; want 1, %d", tr.Dummy.Has(Poison), tr.Hero.Energy, startEnergy-2)
 	}
 	g.Update(Input{Skill: poison + 1}, frame)
 	if m := tr.Hero.Bar.Move; m == nil || m.Name != "Poison Cloud" {
@@ -268,20 +248,20 @@ func TestTrainingByTapAndBySkillKey(t *testing.T) {
 }
 
 func TestLostMovesAreRemembered(t *testing.T) {
-	hero, foe := newHero(), newHero()
+	hero, foe := newHero(defaultLoadout), newHero(defaultLoadout)
 	hero.press(0, &foe)
 	hero.advance(250*time.Millisecond, &foe)
-	hero.press(1, &foe) // much too early
-	if l := hero.Lost; l.Move != &AttackSkill.Stages[0] || l.Progress != 0.5 {
+	hero.press(poison, &foe) // much too early
+	if l := hero.Lost; l.Move != &blade.Stages[0] || l.Progress != 0.5 {
 		t.Errorf("lost = %+v, want half a strike", l)
 	}
 
-	foe.useInstant(&hero)
-	if l := hero.Lost; l.Move != &PoisonSkill.Stages[0] {
+	foe.press(kick, &hero)
+	if l := hero.Lost; l.Move != &poisonSkill.Stages[0] || !l.Broken {
 		t.Errorf("lost = %+v, want the interrupted poison", l)
 	}
-	foe.useInstant(&hero)
-	if foe.Refused == 0 {
+	foe.press(kick, &hero)
+	if foe.Chains[kick].Refused == 0 {
 		t.Error("the instant skill was not refused on cooldown")
 	}
 }

@@ -6,11 +6,11 @@ import "time"
 // full. Pressing the next one late enough (early finish) makes the running
 // move take effect at once; pressing it too early throws the running one away.
 type Bar struct {
-	Move    *Move // nil while the bar rests
+	Move    *Move         // nil while the bar rests
+	Time    time.Duration // until it takes effect
 	Charged time.Duration
-	Counter int  // moves in a row, early finishes count twice
-	Bonus   int  // percent the early finish zone is larger, without limit
-	Early   bool // the last move that took effect was finished early
+	Counter int // moves in a row, early finishes count twice
+	Bonus   int // percent the early finish zone is larger, without limit
 }
 
 // Threshold is the percentage from which pressing finishes early. At zero or
@@ -24,18 +24,18 @@ func (b *Bar) Progress() float32 {
 	if b.Move == nil {
 		return 0
 	}
-	return min(float32(b.Charged)/float32(b.Move.Time), 1)
+	return min(float32(b.Charged)/float32(b.Time), 1)
 }
 
 // InZone reports whether pressing now finishes the running move early.
 func (b *Bar) InZone() bool {
 	// Whole numbers keep the edge of the zone exact.
-	return b.Move != nil && b.Charged*100 >= b.Move.Time*time.Duration(b.Threshold())
+	return b.Move != nil && b.Charged*100 >= b.Time*time.Duration(b.Threshold())
 }
 
-// start begins charging m from zero.
-func (b *Bar) start(m *Move) {
-	b.Move, b.Charged = m, 0
+// start begins charging m from zero, for time t.
+func (b *Bar) start(m *Move, t time.Duration) {
+	b.Move, b.Time, b.Charged = m, t, 0
 }
 
 // stop empties the bar because another move was pressed. It returns the
@@ -51,7 +51,6 @@ func (b *Bar) stop() *Move {
 		return nil
 	}
 	b.Counter += 2
-	b.Early = true
 	return m
 }
 
@@ -66,12 +65,11 @@ func (b *Bar) advance(dt time.Duration) *Move {
 		return nil
 	}
 	b.Charged += dt
-	if b.Charged < b.Move.Time {
+	if b.Charged < b.Time {
 		return nil
 	}
 	m := b.Move
 	b.Move, b.Charged = nil, 0
 	b.Counter++
-	b.Early = false
 	return m
 }

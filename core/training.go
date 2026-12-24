@@ -6,39 +6,47 @@ import (
 	"time"
 )
 
-// Training is a dummy that does not fight back, to try out bar and chains.
+// Training is a place to try out every skill. The dummy only strikes slowly
+// now and then, so that there is something to interrupt and to guard against.
 type Training struct {
 	ButtonList
 	Hero  Fighter
 	Dummy Fighter
 
+	wait time.Duration // until the dummy strikes again
 	game *Game
 }
 
 func (g *Game) showTraining() {
 	t := &Training{
-		Hero:  newHero(),
-		Dummy: Fighter{Name: DummyName, HP: dummyHP, MaxHP: dummyHP},
-		game:  g,
+		Hero: newHero(g.Profile.Practice),
+		Dummy: Fighter{
+			Name: DummyName, HP: dummyHP, MaxHP: dummyHP, Power: 100, Energy: MaxEnergy,
+			Chains: []Chain{{Skill: &dummySwing}},
+		},
+		wait: dummyPause,
+		game: g,
 	}
 	t.Hero.HP /= 2 // so that healing shows
+	t.Hero.begin(&t.Dummy)
 	t.layout()
 	g.Screen = t
 }
 
 // layout rebuilds the buttons, because a skill is named after its next move.
 func (t *Training) layout() {
+	g := t.game
 	t.setSkills(&t.Hero, &t.Dummy)
 	t.Buttons = append(t.Buttons,
-		Button{Label: fmt.Sprintf("%s +%d%%", textBonus, t.Hero.Bar.Bonus), Area: Rect{490, 0, 150, 72}, Do: t.nextBonus},
-		Button{Label: textBack, Area: corner, Do: t.game.showTown},
+		Button{Label: textSkills, Area: Rect{96, 0, 150, 72}, Do: func() { g.showPicker(true, g.showTraining) }},
+		Button{Label: fmt.Sprintf("%s +%d%%", textBonus, t.Hero.Gate), Area: Rect{490, 0, 150, 72}, Do: t.nextBonus},
+		Button{Label: textBack, Area: corner, Do: g.showTown},
 	)
 }
 
 func (t *Training) nextBonus() {
-	bar := &t.Hero.Bar
-	i := slices.Index(trainingBonuses, bar.Bonus)
-	bar.Bonus = trainingBonuses[(i+1)%len(trainingBonuses)]
+	i := slices.Index(trainingBonuses, t.Hero.Gate)
+	t.Hero.Gate = trainingBonuses[(i+1)%len(trainingBonuses)]
 }
 
 // Update handles one frame: input first, then time passes.
@@ -48,11 +56,30 @@ func (t *Training) Update(in Input, dt time.Duration) {
 		return
 	}
 	t.press(in)
+	if t.game.Screen != Screen(t) {
+		return
+	}
 	t.game.autoAttack(&t.Hero, &t.Dummy)
 	t.Hero.advance(dt, &t.Dummy)
-	t.Dummy.advance(dt, &t.Hero)
-	if !t.Dummy.Alive() {
-		t.Dummy.HP = t.Dummy.MaxHP // it stands up again at once, keeping its poison
+	t.standUp()
+	if t.Dummy.Bar.Move == nil && t.Dummy.Interrupted == 0 {
+		if t.wait -= dt; t.wait <= 0 {
+			t.Dummy.press(0, &t.Hero)
+			t.wait = dummyPause
+		}
 	}
+	t.Dummy.advance(dt, &t.Hero)
+	t.standUp()
 	t.layout()
+}
+
+// standUp lets nobody lie on the ground: the dummy keeps its statuses, the hero
+// catches its breath.
+func (t *Training) standUp() {
+	if !t.Dummy.Alive() {
+		t.Dummy.HP = t.Dummy.MaxHP
+	}
+	if !t.Hero.Alive() {
+		t.Hero.HP, t.Hero.wasLow = t.Hero.MaxHP/2, false
+	}
 }

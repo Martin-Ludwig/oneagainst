@@ -23,6 +23,10 @@ func tap(t *testing.T, g *Game, label string) {
 		list = s.ButtonList
 	case *Training:
 		list = s.ButtonList
+	case *Picker:
+		list = s.ButtonList
+	case *Finds:
+		list = s.ButtonList
 	}
 	for _, b := range list.Buttons {
 		if b.Label == label {
@@ -42,7 +46,7 @@ func wait(g *Game, d time.Duration) {
 func startMeadow(t *testing.T, g *Game) *Run {
 	t.Helper()
 	tap(t, g, textExplore)
-	tap(t, g, Areas[0].Name)
+	tap(t, g, Areas[0].Place)
 	return g.Screen.(*Run)
 }
 
@@ -70,14 +74,14 @@ func TestNextStageKeepsHPAndEnergy(t *testing.T) {
 	g := NewGame(Options{})
 	r := startMeadow(t, g)
 	r.Hero.HP, r.Hero.Energy = 40, 9
-	r.Hero.poison = []dot{{ticks: 5, damage: 1}}
+	r.Hero.give(Poison, 1, &r.Hero)
 	r.Hero.Chains[0].Stage = 2
 	r.Enemy.HP = 0
 	wait(g, stagePause+2*frame)
 	if r.Stage != 2 || r.Hero.HP != 40 || r.Hero.Energy != 9 {
 		t.Errorf("stage %d, HP %d, energy %d; want 2, 40, 9", r.Stage, r.Hero.HP, r.Hero.Energy)
 	}
-	if r.Hero.Poison() != 0 || r.Hero.Chains[0].Stage != 0 {
+	if r.Hero.Has(Poison) != 0 || r.Hero.Chains[0].Stage != 0 {
 		t.Error("poison and chains should end with the fight")
 	}
 }
@@ -94,11 +98,10 @@ func TestAreasNeedRankAndSupplies(t *testing.T) {
 func TestBuyingSuppliesIsSaved(t *testing.T) {
 	store := &memStore{data: []byte(`{"rank":2,"gold":45}`)}
 	g := NewGame(Options{Store: store})
-	tap(t, g, textSupplies)
-	buy := "Buy 1 - 20 gold"
-	tap(t, g, buy)
-	tap(t, g, buy)
-	tap(t, g, buy) // only 5 gold left
+	tap(t, g, textExplore)
+	tap(t, g, textBuy)
+	tap(t, g, textBuy)
+	tap(t, g, textBuy) // only 5 gold left
 	p := NewGame(Options{Store: store}).Profile
 	if p.Gold != 5 || p.Supplies != 2 {
 		t.Errorf("gold = %d, supplies = %d, want 5 and 2", p.Gold, p.Supplies)

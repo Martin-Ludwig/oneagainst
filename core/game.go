@@ -35,7 +35,7 @@ func NewGame(o Options) *Game {
 		Profile: loadProfile(o.Store),
 		rng:     rand.New(rand.NewPCG(rand.Uint64(), rand.Uint64())),
 	}
-	g.showTown()
+	g.goHome()
 	return g
 }
 

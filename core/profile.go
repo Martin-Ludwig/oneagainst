@@ -3,17 +3,22 @@ package core
 import (
 	"encoding/json"
 	"log"
+	"slices"
 )
 
 // Profile is everything that stays between runs.
 type Profile struct {
-	Rank       int  `json:"rank"`
-	XP         int  `json:"xp"` // towards the next rank
-	Gold       int  `json:"gold"`
-	Supplies   int  `json:"supplies"`
-	Points     int  `json:"points"` // talent points, spent on upgrades later
-	AutoAttack bool `json:"autoAttack"`
-	Sound      bool `json:"sound"` // off unless the player turns it on
+	Rank       int      `json:"rank"`
+	XP         int      `json:"xp"` // towards the next rank
+	Gold       int      `json:"gold"`
+	Supplies   int      `json:"supplies"`
+	Points     int      `json:"points"` // talent points, spent on upgrades later
+	AutoAttack bool     `json:"autoAttack"`
+	Sound      bool     `json:"sound"`  // off unless the player turns it on
+	Skills     []string `json:"skills"` // all that the player owns
+	Loadout    Loadout  `json:"loadout"`
+	Practice   Loadout  `json:"practice"`        // the loadout of the training
+	Finds      []string `json:"finds,omitempty"` // skills to pick one of
 }
 
 // Store keeps the saved game. Every platform brings its own.
@@ -23,7 +28,7 @@ type Store interface {
 }
 
 // NextRankXP is the experience needed to leave the current rank.
-func (p Profile) NextRankXP() int {
+func (p *Profile) NextRankXP() int {
 	return min(rankXPBase+(p.Rank-1)*rankXPPerRank, rankXPMax)
 }
 
@@ -35,8 +40,38 @@ func (p *Profile) addXP(xp int) {
 	}
 }
 
+// Owns reports whether the player has found the skill.
+func (p *Profile) Owns(id string) bool {
+	return slices.Contains(p.Skills, id)
+}
+
+// mend fills in what older games did not save yet and drops skills that are
+// gone.
+func (p *Profile) mend() {
+	unknown := func(id string) bool { return SkillByID(id) == nil }
+	p.Skills = slices.DeleteFunc(p.Skills, unknown)
+	for _, id := range slices.Concat(defaultLoadout[:], starterSkills) {
+		if !p.Owns(id) {
+			p.Skills = append(p.Skills, id)
+		}
+	}
+	p.Finds = slices.DeleteFunc(p.Finds, func(id string) bool { return unknown(id) || p.Owns(id) })
+	if !p.Loadout.valid() || slices.ContainsFunc(p.Loadout[:], func(id string) bool { return !p.Owns(id) }) {
+		p.Loadout = defaultLoadout
+	}
+	if !p.Practice.valid() {
+		p.Practice = p.Loadout
+	}
+}
+
 // loadProfile returns the saved profile, or a new one if there is none.
 func loadProfile(s Store) Profile {
+	p := savedProfile(s)
+	p.mend()
+	return p
+}
+
+func savedProfile(s Store) Profile {
 	fresh := Profile{Rank: 1}
 	if s == nil {
 		return fresh

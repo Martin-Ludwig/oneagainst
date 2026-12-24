@@ -19,14 +19,10 @@ type ButtonList struct {
 // They are named after their next move and always stay in the same place.
 func (l *ButtonList) setSkills(hero, foe *Fighter) {
 	l.Buttons = l.Buttons[:0]
-	add := func(name string, do func()) {
-		l.Buttons = append(l.Buttons, Button{Label: name, Area: skillSlot(len(l.Buttons)), Do: do})
-	}
 	for i := range hero.Chains {
-		add(hero.Chains[i].Next().Name, func() { hero.press(i, foe) })
-	}
-	if hero.Instant != nil {
-		add(hero.Instant.Move.Name, func() { hero.useInstant(foe) })
+		l.Buttons = append(l.Buttons, Button{
+			Label: hero.Chains[i].Next().Name, Area: skillSlot(i), Do: func() { hero.press(i, foe) },
+		})
 	}
 	l.Skills = len(l.Buttons)
 }

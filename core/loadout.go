@@ -1,0 +1,212 @@
+package core
+
+import (
+	"slices"
+	"time"
+)
+
+// Loadout is the ids of the four skills the hero fights with.
+type Loadout [4]string
+
+// valid reports whether every skill fits its slot and none is there twice.
+func (l Loadout) valid() bool {
+	for i, id := range l {
+		s := SkillByID(id)
+		if s == nil || s.Slot != slotKinds[i] || slices.Contains(l[:i], id) {
+			return false
+		}
+	}
+	return true
+}
+
+// put equips a skill. If it is in another slot already, the two trade places.
+func (l *Loadout) put(slot int, id string) {
+	if i := slices.Index(l[:], id); i >= 0 {
+		l[i] = l[slot]
+	}
+	l[slot] = id
+}
+
+// Picker is the screen where the player puts a loadout together: the four slots
+// on top, below them the skills of one set that fit the chosen slot.
+type Picker struct {
+	ButtonList
+	Slot     int // the one to fill
+	Page     int // the set shown
+	Cells    []*Skill
+	Focus    *Skill // the one described
+	Practice bool   // for the training, where the player may use everything
+
+	sets []*Set
+	back func()
+	game *Game
+}
+
+// FirstCell is the button of the first skill in the grid. The slots and the
+// arrows come before it.
+const FirstCell = len(slotKinds) + 2
+
+func (g *Game) showPicker(practice bool, back func()) *Picker {
+	p := &Picker{Practice: practice, back: back, game: g}
+	if practice {
+		p.sets = Sets
+	} else {
+		for _, a := range Areas {
+			p.sets = append(p.sets, a.Set)
+		}
+	}
+	p.choose(0)
+	g.Screen = p
+	return p
+}
+
+// Loadout is the one the player works on.
+func (p *Picker) Loadout() *Loadout {
+	if p.Practice {
+		return &p.game.Profile.Practice
+	}
+	return &p.game.Profile.Loadout
+}
+
+// Usable reports whether the player may equip s.
+func (p *Picker) Usable(s *Skill) bool {
+	return p.Practice || p.game.Profile.Owns(s.ID)
+}
+
+// Set is the one shown.
+func (p *Picker) Set() *Set {
+	return p.sets[p.Page]
+}
+
+// Pages is the number of sets to look through.
+func (p *Picker) Pages() int {
+	return len(p.sets)
+}
+
+// choose turns to a slot and to the skill in it.
+func (p *Picker) choose(slot int) {
+	p.Slot = slot
+	p.look(SkillByID(p.Loadout()[slot]))
+}
+
+// look describes s and opens the page it is on.
+func (p *Picker) look(s *Skill) {
+	p.Focus = s
+	p.Page = max(slices.IndexFunc(p.sets, func(set *Set) bool { return set.ID == s.Set }), 0)
+	p.layout()
+}
+
+func (p *Picker) turn(pages int) {
+	p.Page = (p.Page + pages + len(p.sets)) % len(p.sets)
+	p.layout()
+}
+
+// take describes s and equips it, if the player may.
+func (p *Picker) take(s *Skill) {
+	p.Focus = s
+	if p.Usable(s) {
+		p.Loadout().put(p.Slot, s.ID)
+		p.game.save()
+	}
+}
+
+// layout rebuilds the buttons for the chosen slot and page.
+func (p *Picker) layout() {
+	p.Cells = p.Cells[:0]
+	for _, s := range Skills {
+		if s.Set == p.Set().ID && s.Slot == slotKinds[p.Slot] {
+			p.Cells = append(p.Cells, s)
+		}
+	}
+	p.Buttons = p.Buttons[:0]
+	for i, kind := range slotKinds {
+		p.Buttons = append(p.Buttons, Button{Label: kind, Area: Rect{88 + int32(i)*138, 0, 136, 98}, Do: func() { p.choose(i) }})
+	}
+	p.Skills = len(p.Buttons)
+	p.Buttons = append(p.Buttons,
+		Button{Label: textPrevious, Area: Rect{0, 102, 110, 72}, Do: func() { p.turn(-1) }},
+		Button{Label: textNext, Area: Rect{530, 102, 110, 72}, Do: func() { p.turn(1) }},
+	)
+	left := 320 - int32(len(p.Cells))*53
+	for i, s := range p.Cells {
+		p.Buttons = append(p.Buttons, Button{Label: s.Name, Area: Rect{left + int32(i)*106, 178, 106, 118}, Do: func() { p.take(s) }})
+	}
+	p.Buttons = append(p.Buttons, Button{Label: textBack, Area: corner, Do: p.back})
+	p.Selected = min(p.Selected, len(p.Buttons)-1)
+}
+
+// Update handles one frame of input.
+func (p *Picker) Update(in Input, _ time.Duration) {
+	if in.Back {
+		p.back()
+		return
+	}
+	p.press(in)
+	// Whoever walks through the grid with keys wants to read before choosing.
+	if i := p.Selected - FirstCell; (in.Prev || in.Next) && i >= 0 && i < len(p.Cells) {
+		p.Focus = p.Cells[i]
+	}
+}
+
+// Finds is the screen after a boss: the player keeps one of a few skills.
+type Finds struct {
+	ButtonList
+	Skills []*Skill
+	Chosen int // -1 before the first choice
+	game   *Game
+}
+
+// findSkills draws skills of a set that the player does not own yet.
+func (g *Game) findSkills(set string) []string {
+	var left []string
+	for _, s := range Skills {
+		if s.Set == set && !g.Profile.Owns(s.ID) {
+			left = append(left, s.ID)
+		}
+	}
+	g.rng.Shuffle(len(left), func(i, j int) { left[i], left[j] = left[j], left[i] })
+	return left[:min(len(left), findsPerBoss)]
+}
+
+// goHome leads back to town, past the skills that still wait to be picked.
+func (g *Game) goHome() {
+	if len(g.Profile.Finds) == 0 {
+		g.showTown()
+		return
+	}
+	f := &Finds{Chosen: -1, game: g}
+	for _, id := range g.Profile.Finds {
+		f.Skills = append(f.Skills, SkillByID(id))
+	}
+	f.layout()
+	g.Screen = f
+}
+
+func (f *Finds) layout() {
+	f.Buttons = f.Buttons[:0]
+	left := 320 - int32(len(f.Skills))*103
+	for i, s := range f.Skills {
+		f.Buttons = append(f.Buttons, Button{Label: s.Name, Area: Rect{left + int32(i)*206 + 5, 64, 196, 320}, Do: func() {
+			f.Chosen = i
+			f.layout()
+			f.Selected = len(f.Skills) // the next step for those with keys
+		}})
+	}
+	f.Buttons = append(f.Buttons, Button{Label: textTake, Area: Rect{190, 392, 260, 88}, Disabled: f.Chosen < 0, Do: f.take})
+}
+
+// take keeps the chosen skill and shows where it fits.
+func (f *Finds) take() {
+	s, p := f.Skills[f.Chosen], &f.game.Profile
+	p.Skills = append(p.Skills, s.ID)
+	p.Finds = nil
+	f.game.save()
+	picker := f.game.showPicker(false, f.game.showTown)
+	picker.choose(slices.Index(slotKinds[:], s.Slot))
+	picker.look(s)
+}
+
+// Update handles one frame of input.
+func (f *Finds) Update(in Input, _ time.Duration) {
+	f.press(in)
+}

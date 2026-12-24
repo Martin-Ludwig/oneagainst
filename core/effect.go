@@ -1,0 +1,230 @@
+package core
+
+// todo is an effect with everything read that it depends on.
+type todo struct {
+	Effect
+	more    int  // from the stacks it counts
+	passive bool // a small thing on the side
+}
+
+// aims reports whether e does something to the foe.
+func (e Effect) aims() bool {
+	switch e.Do {
+	case doDamage, doInterrupt, doStrip, doDrainEnergy:
+		return true
+	}
+	return e.To == byFoe || e.Who == byFoe
+}
+
+// holds answers c. early is whether the move in question was finished early.
+func (f *Fighter) holds(c Condition, foe *Fighter, early bool) bool {
+	who := f
+	if c.Who == byFoe {
+		who = foe
+	}
+	switch c.Is {
+	case isHas:
+		return who.Has(c.Status) >= c.Min
+	case isHPBelow:
+		return who.HP*100 < who.MaxHP*c.Percent
+	case isFoeBigMove:
+		return foe.LoadsBig()
+	case isEarly:
+		return early
+	case isEnergy:
+		return f.Energy >= c.Min
+	}
+	return false
+}
+
+// read lists what m will do. All conditions and stacks are read before
+// anything changes, so the order of the effects does not matter for them.
+func (f *Fighter) read(m *Move, foe *Fighter, early bool) []todo {
+	var list []todo
+	add := func(effects []Effect) {
+		for _, e := range effects {
+			t := todo{Effect: e}
+			if e.Per != nil {
+				who := f
+				if e.Per.Who == byFoe {
+					who = foe
+				}
+				t.more = e.Per.Amount * who.Has(e.Per.Status)
+			}
+			list = append(list, t)
+		}
+	}
+	add(m.Effects)
+	for _, b := range m.Bonus {
+		if f.holds(b.If, foe, early) {
+			add(b.Effects)
+		}
+	}
+	return list
+}
+
+// land makes the next move of skill i take effect.
+func (f *Fighter) land(i int, foe *Fighter, early bool) {
+	chain := &f.Chains[i]
+	m := chain.Next()
+	list, factor := f.read(m, foe, early), f.factor(foe)
+	l := Landing{Move: m, Early: early}
+
+	aims := false
+	for _, t := range list {
+		aims = aims || t.aims()
+	}
+	switch {
+	case !aims:
+	case f.Has(Blind) > 0:
+		f.drop(Blind)
+		l.Missed = true
+	case foe.Has(Decoy) > 0:
+		foe.use(Decoy)
+		l.Missed = true
+	}
+
+	f.Energy = addEnergy(f.Energy, m.Energy)
+	hit, broke := false, false
+	for _, t := range list {
+		if t.aims() && l.Missed {
+			continue
+		}
+		switch t.Do {
+		case doDamage:
+			hit = true
+			damage := int(float64(t.Amount*max(t.Hits, 1)+t.more)*factor + 0.5)
+			l.Damage += damage
+			l.Blocked += foe.hurt(damage, max(t.Hits, 1))
+		case doInterrupt:
+			if foe.interrupted() {
+				broke = true
+			} else {
+				l.Resisted = foe.Bar.Move != nil
+			}
+		case doSpeedCooldowns:
+			f.speedUp(i, t.Seconds)
+		default:
+			f.do(t, foe)
+		}
+	}
+	if hit {
+		f.drop(Veil)
+	}
+	chain.step()
+	f.Last = l
+
+	// Whoever falls does not strike back.
+	if hit && foe.Alive() {
+		if foe.Has(Thorns) > 0 {
+			f.lose(foe.powered(statusRules[Thorns].amount), Thorns)
+		}
+		foe.trigger(onHitTaken, f)
+		if m.Skill.Slot == Auto {
+			f.trigger(onAutoHit, foe)
+		}
+	}
+	if broke {
+		f.trigger(onInterrupt, foe)
+	}
+	if early {
+		f.trigger(onEarlyFinish, foe)
+	}
+	if f.Has(Hex) > 0 && foe.Alive() {
+		f.use(Hex)
+		f.lose(foe.powered(statusRules[Hex].amount), Hex)
+	}
+}
+
+// do carries out one effect of a move or a passive. The damage is that of a
+// passive: it goes through shields and never misses.
+func (f *Fighter) do(t todo, foe *Fighter) {
+	switch t.Do {
+	case doDamage:
+		foe.lose(f.powered(t.Amount), noStatus)
+	case doHeal:
+		f.heal(t.Amount+t.more, t.passive, foe)
+	case doApply:
+		if t.To == byFoe {
+			foe.give(t.Status, t.Amount, f)
+		} else {
+			f.give(t.Status, t.Amount, f)
+		}
+	case doConsume:
+		if t.Who == byFoe {
+			foe.drop(t.Status)
+		} else {
+			f.drop(t.Status)
+		}
+	case doCleanse:
+		f.shed(t.Amount, cleanseOrder)
+	case doStrip:
+		foe.shed(t.Amount, stripOrder)
+	case doGainEnergy:
+		f.Energy = addEnergy(f.Energy, t.Amount)
+	case doDrainEnergy:
+		stolen := min(t.Amount, foe.Energy)
+		foe.Energy -= stolen
+		f.Energy = addEnergy(f.Energy, stolen)
+	case doLoseHP:
+		if n := min(t.Amount, f.HP-1); n > 0 {
+			f.lose(n, noStatus)
+		}
+	}
+}
+
+// speedUp shortens the cooldowns of all skills but i.
+func (f *Fighter) speedUp(i, seconds int) {
+	for j := range f.Chains {
+		if j != i {
+			f.Chains[j].speedUp(seconds)
+		}
+	}
+}
+
+// trigger lets every passive work that waits for this moment.
+func (f *Fighter) trigger(when string, foe *Fighter) {
+	for i := range f.Chains {
+		c := &f.Chains[i]
+		p := c.Skill.Passive
+		if p == nil || p.Trigger != when || c.rest > 0 || p.If != nil && !f.holds(*p.If, foe, false) {
+			continue
+		}
+		c.rest, c.Fired = p.Seconds, firedShown
+		for _, e := range p.Effects {
+			f.do(todo{Effect: e, passive: true}, foe)
+		}
+	}
+}
+
+// modifier is the sum of what the passives of the fighter change all the time.
+func (f *Fighter) modifier(stat string, foe *Fighter) int {
+	sum := 0
+	for _, c := range f.Chains {
+		p := c.Skill.Passive
+		if p == nil || p.Trigger != onAlways || p.If != nil && !f.holds(*p.If, foe, false) {
+			continue
+		}
+		for _, e := range p.Effects {
+			if e.Stat == stat {
+				sum += e.Amount
+			}
+		}
+	}
+	return sum
+}
+
+// factor is what the damage of a move is multiplied with.
+func (f *Fighter) factor(foe *Fighter) float64 {
+	percent := func(s Status) int { return statusRules[s].amount }
+	more := f.Has(Rage)*percent(Rage) + foe.Has(Cracked)*percent(Cracked) +
+		f.modifier(statDamage, foe) + foe.modifier(statDamageTaken, f)
+	product := float64(f.Power) * float64(100+min(more, maxMore)) / 100 / 100
+	if f.Has(Veil) > 0 {
+		product = product * float64(100+percent(Veil)) / 100
+	}
+	if f.Has(Weak) > 0 {
+		product = product * float64(100-percent(Weak)) / 100
+	}
+	return product
+}
