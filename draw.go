@@ -22,6 +22,8 @@ func draw(g *core.Game) {
 		drawButtons(s.ButtonList, 30)
 	case *core.Run:
 		drawRun(s)
+	case *core.Training:
+		drawTraining(s)
 	}
 }
 
@@ -32,6 +34,37 @@ func drawRun(r *core.Run) {
 	drawFighter(&r.Enemy, 400, rl.Maroon)
 	drawCentered(r.Message, screenWidth/2, 360, 20, rl.DarkBlue)
 	drawButtons(r.ButtonList, 26)
+}
+
+func drawTraining(t *core.Training) {
+	drawCentered(core.DummyName, screenWidth/2, 12, 24, rl.Maroon)
+	rl.DrawRectangle(screenWidth/2-45, 42, 90, 90, rl.Maroon) // placeholder sprite
+	if t.LastHit != 0 {
+		drawCentered(fmt.Sprintf("-%d", t.LastHit), screenWidth/2, 74, 28, rl.RayWhite)
+	}
+	drawBar(170, 140, 300, 14, float32(t.DummyHP)/float32(t.DummyMax), rl.Maroon)
+	drawCentered(fmt.Sprintf("%d/%d HP", t.DummyHP, t.DummyMax), screenWidth/2, 160, 20, rl.Maroon)
+
+	drawCentered(fmt.Sprint(t.Bar.Counter), screenWidth/2, 196, 60, rl.DarkGray)
+	if t.Early {
+		drawCentered("early!", screenWidth/2+110, 218, 20, rl.Orange)
+	}
+
+	// The charge bar, with the early finish zone marked.
+	const x, y, w, h = 40, 272, 560, 34
+	zone := int32(w * max(t.Bar.Threshold(), 0) / 100)
+	rl.DrawRectangle(x+zone, y, w-zone, h, rl.Gold)
+	rl.DrawRectangle(x, y, int32(w*t.Bar.Progress()), h, rl.Fade(rl.DarkGreen, 0.8))
+	rl.DrawRectangleLines(x, y, w, h, rl.DarkGray)
+
+	// Energy as one field per point.
+	for i := range int32(core.MaxEnergy) {
+		if i < int32(t.Energy) {
+			rl.DrawRectangle(x+i*38, 326, 28, 18, rl.Blue)
+		}
+		rl.DrawRectangleLines(x+i*38, 326, 28, 18, rl.Gray)
+	}
+	drawButtons(t.ButtonList, 30)
 }
 
 func drawButtons(l core.ButtonList, size int32) {

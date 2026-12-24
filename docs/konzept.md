@@ -21,6 +21,14 @@ Vorlage: HvsG2 (nur Design). Alle Anzeigenamen sind vorläufig.
 - Erfahrung: Durchschnitt der restlichen Lebenspunkte über alle Ebenen.
 - Alle Namen und Zahlen: `core/content.go`.
 
+## Kampfsystem „Balkenkampf“ (in Arbeit)
+
+Spielregeln aus dem [Design-Doc](https://claude.ai/artifact/7VLfb9UE8LyKZTZm3ro3dx); dessen Technikvorgaben gelten nicht (es bleibt Go/Raylib, Web und RG35).
+
+1. Balken, Hieb, Early Finish, Counter, Trainingspuppe (Training-Bildschirm, umgesetzt).
+2. Ketten mit Finisher, Kraft, Angriff, Gift und Blut.
+3. Ein Gegner mit eigener Kette, Sofort-Skill Tritt. Danach ersetzt es den bisherigen Kampf im Lauf.
+
 ## Später
 
 - Upgrades, Elite-Fähigkeit (Perk), Endlosmodus.

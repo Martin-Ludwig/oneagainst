@@ -9,6 +9,9 @@ const (
 	Title = "ONE AGAINST"
 
 	textExplore  = "Explore"
+	textTraining = "Training"
+	textBonus    = "Bonus"
+	DummyName    = "Dummy"
 	textSupplies = "Supplies"
 	textOptions  = "Options"
 	textQuit     = "Quit"
@@ -42,6 +45,17 @@ const (
 	rankXPPerRank    = 125
 	rankXPMax        = 1050
 )
+
+// Strike is the first attack of the new bar combat, tried out in training.
+var Strike = Move{Name: "Strike", Time: 400 * time.Millisecond, Damage: 5, Energy: 1}
+
+const (
+	earlyFinishAt = 90 // percent of the bar, lowered by bonuses
+	dummyHP       = 100
+)
+
+// trainingBonuses are the early finish bonuses the training button cycles through.
+var trainingBonuses = []int{0, 10, 30, 90}
 
 // Action is something a fighter can charge up and do.
 type Action int

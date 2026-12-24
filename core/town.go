@@ -39,13 +39,15 @@ func (g *Game) showTown() {
 	items := []Button{
 		{Label: textExplore, Do: g.showAreas},
 		{Label: textSupplies, Do: g.showShop},
+		{Label: textTraining, Do: g.showTraining},
 		{Label: textOptions, Do: g.showOptions},
 	}
+	items[0].Area = column(0, 130)
+	items[1].Area = column(1, 130)
+	items[2].Area = Rect{170, 298, 146, 72} // the third row holds two
+	items[3].Area = Rect{324, 298, 146, 72}
 	if g.options.CanQuit {
-		items = append(items, Button{Label: textQuit, Do: func() { g.quit = true }})
-	}
-	for i := range items {
-		items[i].Area = column(i, 130)
+		items = append(items, Button{Label: textQuit, Area: column(3, 130), Do: func() { g.quit = true }})
 	}
 	m.Buttons = items
 	g.Screen = m
