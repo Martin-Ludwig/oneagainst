@@ -15,6 +15,8 @@ func draw(g *core.Game, view *scene, h *hud) {
 		drawRun(g, s, view, h)
 	case *core.Training:
 		drawTraining(g, s, view, h)
+	case *core.Rings:
+		h.equipment(g, s, view)
 	case *core.Picker:
 		h.picker(g, s, view)
 	case *core.Workshop:

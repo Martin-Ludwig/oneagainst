@@ -17,6 +17,7 @@ const (
 	ringEmpty    = 4  // a socket without a gem
 	ringPlain    = 5  // no socket yet
 	ringEdge     = 6  // the white line around the chosen one
+	plainEdge    = 7  // the same without a socket
 	stoneCell    = 24
 )
 
@@ -65,9 +66,9 @@ func (h *hud) ringed(p *core.Profile, s *core.Skill, slot int, x, y float32, cho
 			rl.Rectangle{X: x - half*pixel, Y: y + float32(line-r)*pixel, Width: 2 * half * pixel, Height: pixel}, rl.Vector2{}, 0, rl.White)
 	}
 
-	col, row := ringPlain, 1
+	col, edge, row := ringPlain, plainEdge, 1
 	if p.Open(s.ID) {
-		col = column(p.GemIn(s.ID))
+		col, edge = column(p.GemIn(s.ID)), ringEdge
 	}
 	if slot == 0 {
 		row = 0
@@ -77,30 +78,16 @@ func (h *hud) ringed(p *core.Profile, s *core.Skill, slot int, x, y float32, cho
 	}
 	part(col)
 	if chosen {
-		part(ringEdge)
+		part(edge)
 	}
 }
 
 // workshop is where gems are cut and set: the skills hang on a chain, below
 // them lie the gems and the material.
 func (h *hud) workshop(g *core.Game, w *core.Workshop, view *scene) {
-	const up = 44 // so much of the chain hangs higher than it was painted
 	view.drawMenu(0.3, false)
 	p := &g.Profile
-	h.piece(rl.Rectangle{X: 0, Y: 168, Width: 320, Height: 27}, 320, 77-up, pixel, rl.White)
-	h.mark("door", 30, 66, 2, solid, with(ivory, 0.9)) // below the chain
-	for i, id := range p.Loadout {
-		a := w.Buttons[i].Area
-		x := float32(a.X) + float32(a.W)/2
-		u := (x - 320) / 320
-		y := 62 + 26*(1-u*u) - up
-		h.piece(rl.Rectangle{X: 320, Y: 168, Width: 20, Height: 39}, x, y+32, pixel, rl.White)
-		s := core.SkillByID(id)
-		if i == w.Slot {
-			h.shine(x, y+118, 260, 260, with(hue(s.Color), 0.6))
-		}
-		h.ringed(p, s, i, x, y+118, i == w.Slot)
-	}
+	h.chain(p, &p.Loadout, w.Slot, w.Buttons)
 
 	box(0, 254, screenWidth, 122, with(ink, 0.6))
 	for i := range core.Gems {

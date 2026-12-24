@@ -80,7 +80,8 @@ Im Doc offen, so umgesetzt:
 - Jedes Booster-Pack enthält 3 Schrott (Scrap) und 1 Rohstein des Gebiets. Eine Fassung kostet 3 Schrott, ein Stein 2 Rohsteine. Einsetzen und Herausnehmen ist kostenlos, nichts geht verloren.
 - Die Steine nutzen dieselben Wirkungen wie die Skills (`core/gem.go`).
 - `go test ./core -run GemBalance -v` zeigt, wie viel ein Stein gegen stärkere Gegner hilft. Der Mondstein ist der stärkste und kommt deshalb aus dem letzten Gebiet.
-- Geplant: Skills schmieden (selten mit Schiffsstahl), die Ringe an der Kette auch im Skill-Bildschirm, später Schmuck.
+- „Skills“ zeigt die vier Skills als Ringe an einer Kette (`core/rings.go`). Von dort geht es zur Auswahl (Change) und zum Stein des Skills (Gems).
+- Geplant: Skills schmieden (selten mit Schiffsstahl), später Schmuck.
 
 **Training:** eigenes Loadout mit allen 93 Skills und voller Kraft. Die Puppe holt alle 5 s langsam aus (Blutung für den Helden, Rage für sich), damit man Unterbrechen, Schutz, Reinigen und Entfernen ausprobieren kann.
 

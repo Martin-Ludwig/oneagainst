@@ -206,7 +206,7 @@ func (w *Workshop) do() {
 func (w *Workshop) layout() {
 	w.Buttons = w.Buttons[:0]
 	for i, kind := range slotKinds {
-		w.Buttons = append(w.Buttons, Button{Label: kind, Area: Rect{[...]int32{4, 163, 321, 480}[i], 74, 156, 178}, Do: func() { w.choose(i) }})
+		w.Buttons = append(w.Buttons, Button{Label: kind, Area: ringSlot(i), Do: func() { w.choose(i) }})
 	}
 	w.Skills = len(w.Buttons)
 	width := 528 / int32(len(Gems)) // the scrap lies next to them

@@ -33,6 +33,7 @@ func TestPickingSkills(t *testing.T) {
 	store := &memStore{}
 	g := NewGame(Options{Store: store})
 	tap(t, g, textSkills)
+	tap(t, g, textChange)
 	p := g.Screen.(*Picker)
 	tap(t, g, "Quick Jab")
 	if g.Profile.Loadout[0] != "basic_jab" {
@@ -51,6 +52,7 @@ func TestPickingSkills(t *testing.T) {
 	if NewGame(Options{Store: store}).Profile.Loadout != want {
 		t.Error("the loadout was not saved")
 	}
+	tap(t, g, textBack) // to the rings
 	tap(t, g, textBack)
 	if r := startMeadow(t, g); r.Hero.Chains[0].Skill.ID != "basic_jab" {
 		t.Error("the hero does not fight with the loadout")
@@ -94,10 +96,12 @@ func TestTrainingHasALoadoutOfItsOwn(t *testing.T) {
 	g := NewGame(Options{})
 	tap(t, g, textTraining)
 	tap(t, g, textSkills)
+	tap(t, g, textChange)
 	for g.Screen.(*Picker).Set().ID != "neon" {
 		tap(t, g, textNext)
 	}
 	tap(t, g, "Neon Pistol")
+	tap(t, g, textBack) // to the rings
 	tap(t, g, textBack)
 	tr, ok := g.Screen.(*Training)
 	if !ok || tr.Hero.Chains[0].Skill.ID != "neon_pistol" {
@@ -194,6 +198,8 @@ func TestButtonsAreLargeEnough(t *testing.T) {
 	p := g.showPicker(true, g.showTown)
 	p.choose(2)
 	check("skills", p.ButtonList)
+	g.showRings(false, 0, g.showTown)
+	check("rings", g.Screen.(*Rings).ButtonList)
 	g.showTraining()
 	check("training", g.Screen.(*Training).ButtonList)
 	g.showWorkshop(g.showTown)
@@ -207,6 +213,31 @@ func TestButtonsAreLargeEnough(t *testing.T) {
 	check("result", r.ButtonList)
 	g.startRun(Areas[0])
 	check("run", g.Screen.(*Run).ButtonList)
+}
+
+// The chosen ring stays the same on the way to its skills or its gem and back.
+func TestRingsWithAGamepad(t *testing.T) {
+	g := NewGame(Options{})
+	g.showRings(false, 0, g.showTown)
+	g.Update(Input{Next: true}, 0)
+	g.Update(Input{Next: true}, 0)
+	g.Update(Input{Confirm: true}, 0)
+	if p, ok := g.Screen.(*Picker); !ok || p.Slot != 2 {
+		t.Fatalf("screen %T, want the skills for the third slot", g.Screen)
+	}
+	g.Update(Input{Back: true}, 0)
+	tap(t, g, textGems)
+	if w, ok := g.Screen.(*Workshop); !ok || w.Slot != 2 {
+		t.Fatalf("screen %T, want the gem of the third skill", g.Screen)
+	}
+	g.Update(Input{Back: true}, 0)
+	if r, ok := g.Screen.(*Rings); !ok || r.Slot != 2 {
+		t.Fatalf("screen %T, want the third ring", g.Screen)
+	}
+	g.Update(Input{Back: true}, 0)
+	if _, ok := g.Screen.(*Menu); !ok {
+		t.Error("back does not lead to town")
+	}
 }
 
 func TestPickingWithAGamepad(t *testing.T) {

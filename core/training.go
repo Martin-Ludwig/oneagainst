@@ -39,7 +39,7 @@ func (t *Training) layout() {
 	g := t.game
 	t.setSkills(&t.Hero, &t.Dummy)
 	t.Buttons = append(t.Buttons,
-		Button{Label: textSkills, Area: Rect{96, 0, 150, 72}, Do: func() { g.showPicker(true, g.showTraining) }},
+		Button{Label: textSkills, Area: Rect{96, 0, 150, 72}, Do: func() { g.showRings(true, 0, g.showTraining) }},
 		Button{Label: fmt.Sprintf("%s +%d%%", textBonus, t.Hero.Gate), Area: Rect{490, 0, 150, 72}, Do: t.nextBonus},
 		Button{Label: textBack, Area: corner, Do: g.showTown},
 	)

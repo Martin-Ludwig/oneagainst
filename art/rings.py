@@ -3,7 +3,7 @@ assets/rings.png. Run from anywhere: python3 art/rings.py
 
 The sheet: two rows of rings (gold for the attack, silver for the rest), one
 column for each gem in the order of core.Gems, then an empty socket, a ring
-without one and the white edge of a selected ring. Below them the chain, the
+without one and the white edges of a selected ring with and without a socket. Below them the chain, the
 loop a ring hangs on, the cut gems, the raw ones and scrap. The places are
 repeated in workshop.go.
 """
@@ -97,11 +97,12 @@ def scrap():
     c.tube([(3 + 4 * np.cos(t), 8 + 4 * np.sin(t), 5) for t in circle(16)], [1.6, 1.6], 'silver')
     return c.finish(MATS, 1)[0]
 
-sheet = np.zeros((220, 560, 4), np.uint8)
+sheet = np.zeros((220, 640, 4), np.uint8)
 def put(img, x, y): sheet[y:y + img.shape[0], x:x + img.shape[1]] = img
 for row, attack in enumerate((True, False)):
     for col, gem in enumerate([*GEMS, None]): put(ring(gem, attack), col * 80, row * 84)
     put(edge(ring('none', attack)), 480, row * 84)
+    put(edge(ring(None, attack)), 560, row * 84)
 put(chain()[25:52], 0, 168)
 put(loop(), 320, 168)
 for i, gem in enumerate(list(GEMS)[:-1]):

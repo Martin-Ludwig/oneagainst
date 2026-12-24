@@ -14,6 +14,8 @@ const (
 	DummyName    = "Dummy"
 	textSkills   = "Skills"
 	textWorkshop = "Workshop"
+	textChange   = "Change"
+	textGems     = "Gems"
 	textOptions  = "Options"
 	textQuit     = "Quit"
 	textBack     = "Back"
