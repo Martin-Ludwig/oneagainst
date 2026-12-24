@@ -18,12 +18,12 @@ After the first visit it works offline.
 Everything can be tapped. With keyboard or gamepad, select with arrows / D-pad, confirm with
 Enter / A and go back with Esc / B. In a fight, skills also have their own buttons:
 
-| Skill | Keyboard | Gamepad |
+| Slot | Keyboard | Gamepad |
 |---|---|---|
 | Attack | 1 | L1 |
-| Poison | 2 | X |
-| Blood | 3 | Y |
-| Kick | 4 | R1 |
+| Heal | 2 | X |
+| Free | 3 | Y |
+| Free | 4 | R1 |
 
 ## Release
 

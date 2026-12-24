@@ -19,7 +19,7 @@ Vorlage: HvsG2 (nur Design). Alle Anzeigenamen sind vorläufig.
 - Gold je Gegner, beim Boss das Fünffache; ausgezahlt erst beim Sieg.
 - 1 Talentpunkt je erreichtem Level, gutgeschrieben beim Sieg.
 - Erfahrung: Durchschnitt der restlichen Lebenspunkte über alle Ebenen.
-- Alle Namen und Zahlen: `core/content.go`.
+- Namen und Zahlen: `core/content.go`, die der Skills und Gegner: `core/skills.json`.
 
 ## Kampfsystem „Balkenkampf“ (umgesetzt)
 
@@ -30,6 +30,7 @@ Spielregeln aus dem [Design-Doc](https://claude.ai/artifact/7VLfb9UE8LyKZTZm3ro3
 3. Gegner mit eigener Kette, Sofort-Skill Tritt, Figuren mit Trefferwirkung und Ton (umgesetzt in 0.4.0, Ton seit 0.4.1 standardmäßig aus). Der Balkenkampf hat den alten Kampf im Lauf ersetzt.
 
 4. Neue Grafik und neues Interface (umgesetzt in 0.5.0, siehe unten).
+5. Freie Skills statt drei fester Ketten (umgesetzt, siehe „Skills und Sets“).
 
 Abweichungen vom Design-Doc:
 
@@ -39,12 +40,37 @@ Abweichungen vom Design-Doc:
 
 Im Doc offen, so umgesetzt:
 
-- Gift stapelt sich, Blutung nicht, sie beginnt nur von vorn.
-- Gegner beginnen Gift und Blut erst, wenn die Kraft für die ganze Kette reicht. So kündigt sich der Finisher an.
-- Ein unterbrochener Gegner ist 1 s benommen und lässt die Kette ruhen, bis sie verfallen ist. Kann er nur angreifen, macht er danach weiter.
+- Gegner nehmen sich einen Skill vor und greifen an, bis die Kraft für die ganze Combo reicht. So kündigt sich der große Zug an.
+- Ein unterbrochener Gegner ist 1 s benommen, 4 s immun und lässt den Skill so lange ruhen.
 - Ein Levelaufstieg im Lauf gibt 10 Leben und 15 % Schaden.
 
-`go test ./core -run Balance -v` spielt jedes Gebiet mit simulierten Spielern und zeigt Siege und Kampfdauer.
+## Skills und Sets (umgesetzt)
+
+93 Skills in 13 Sets. Jeder Skill ist reine Daten in `core/skills.json`; die Regeln dazu stehen in `core/effect.go` und `core/status.go`, die Zahlen der Zustände in `core/content.go`.
+
+- **Vier Slots:** Angriff (kostet nichts), Heilung, zweimal frei. In die freien Slots passen nur Skills der Art „free“, kein zweiter Angriff und keine zweite Heilung.
+- **Combo:** 1 bis 4 Stufen. Danach beginnt sie vorn, oder die letzte Stufe wiederholt sich. Die Abklingzeit startet, wenn sich die Combo schließt.
+- **Sofort-Skills** wirken neben dem Balken. Gegner laden sie 0,6 s, damit man sie kommen sieht.
+- **Große Züge** ersetzen den Finisher: Sie kündigen sich an und lassen sich unterbrechen, abblocken oder ins Leere locken.
+- **Passiv** wirkt ein Skill schon durch das Ausrüsten. Passives löst nie anderes Passives aus.
+- **Lange Kämpfe:** Nach 25 s wird der Gegner alle 5 s 15 % stärker.
+
+**Gebiete:** Jedes Set hat ein Gebiet. Spielbar sind Green Meadow (Basic), Cinder Works (Fire), Jungle (Wild) und Graveyard (Ritual). Die anderen neun stehen als Daten bereit (`allAreas`), ihnen fehlen Landschaft und Figuren.
+
+**Freischalten:** Jeder Boss lässt drei Skills seines Sets da, die man noch nicht hat; einen davon behält man. Gibt es keine mehr, gibt es doppeltes Boss-Gold. Neue Spieler und alte Spielstände besitzen Blade, Blood, Poison, Kick, Quick Jab, Breather und Heavy Swing.
+
+**Training:** eigenes Loadout mit allen 93 Skills und voller Kraft. Die Puppe holt alle 5 s langsam aus (Blutung für den Helden, Rage für sich), damit man Unterbrechen, Schutz, Reinigen und Entfernen ausprobieren kann.
+
+**Vorräte** kauft man jetzt in der Gebietsliste.
+
+### Balance
+
+- `go test ./core -run Balance -v` spielt jedes Gebiet mit simulierten Spielern: Siege, Kampfdauer, Bosszeit.
+- `go test ./core -run Turtles -v` vergleicht reine Schild-Loadouts mit angreifenden.
+- `go test ./core -run Loadouts -search -v` probiert viele Loadouts und zeigt starke und schwache Skills.
+- Bosse haben das 3,2-Fache ihres Lebens, weil der Held bis dahin mehrere Level gewonnen hat. So dauern sie 20 bis 40 s.
+- Abweichungen vom Skill-Entwurf stehen als `TUNE` in `art/skilldata.py`.
+- Schilde laufen meist ab, bevor sie verbraucht sind. An ihnen dreht man deshalb über die Abklingzeit, nicht über die Punkte.
 
 ## Grafik und Interface (umgesetzt in 0.5.0)
 
@@ -54,27 +80,30 @@ HD-2D: Pixel-Figuren in einem Diorama mit Tiefe, Licht und Partikeln, ohne Shade
 |---|---|
 | Leben | Zehn Blumen je Kämpfer und eine Zahl. Vergiftete Blumen sind grün |
 | Balken des Helden | Ring um den Gegner. Am Ende das Gate (Early Finish), zwei Punkte geben den Takt vor |
-| Kette | Drei Zeichen je Button: gefüllt = erledigt, Umriss = bezahlbar, gepunktet = zu wenig Kraft |
+| Button | Bild der nächsten Stufe. Dunkel mit leerem Kristall = zu wenig Kraft, dunkel mit Zahl = Abklingzeit, leuchtend = großer Zug bereit oder hilft gerade gegen einen |
+| Combo | Kleine Kästchen unter dem Bild, darunter läuft die Restzeit ab |
 | Kraft | Kristall mit Zahl |
-| Kette des Gegners | Kleine Zeichen über seinem Kopf. Der Finisher fliegt auf den Helden zu, es wird dunkel, der Kick leuchtet |
+| Zustände | Bis zu fünf Zeichen mit Zahl außen neben der Figur. Doubles, Helfer, Schild, Veil, Rage und Flammen sieht man auch an der Figur |
+| Zug des Gegners | Bild über seiner Schulter. Ein großer Zug fliegt mit Namen auf den Helden zu, es wird dunkel |
+| Wirkung | Name des Zugs, Zahl in der Farbe der Ursache, sonst ein Wort: Miss, Blocked, Interrupted, Immune |
 | Weg zum Boss | Punkte zwischen den Kämpfen und die Tageszeit |
 
-- Klinge = Steel, Tropfen = Venom, Sichel = Blood. Nichts hängt nur an der Farbe.
+- Licht und Funken haben die Farbe des Sets. Nichts hängt nur an der Farbe.
 - Namen der Züge stehen nur auf Rang 1 und im Training.
 - Aufgeben: Pfeil oben links, die Rückfrage kommt oben in der Mitte.
 - „Points“ werden weiter gespeichert, aber erst wieder gezeigt, wenn man sie ausgeben kann.
 
 Offen:
 
-- Jungle, Graveyard und die Trainingspuppe leihen sich noch Hopper und Wiese, nur in anderem Licht.
+- Alle Gebiete leihen sich noch die Wiese und ihre Gegner die drei Figuren von dort, nur anders gefärbt.
 - Auf dem RG 35 noch nicht getestet. Zu teuer? Zuerst `near` und `rays` weglassen.
 - Vorschlag: Gate schon ab 85 % statt 90 %. Beim Strike sind es heute 50 ms.
 
-Bilder neu erzeugen: `python3 art/build.py` (Figuren), `art/scene.py` (Landschaft), `art/ui.py` (Zeichen und Schrift), danach `gofmt -w atlas.go marks.go`.
+Bilder neu erzeugen: `python3 art/build.py` (Figuren), `art/scene.py` (Landschaft), `art/ui.py` (Zeichen und Schrift), danach `gofmt -w atlas.go marks.go`. Skill-Daten: `art/skilldata.py <Entwurf>`. Skill-Bilder: `art/skills.py <Entwurf> <Ordner>`, daraus `skills.png` nach `assets/` und `icons.go` ins Hauptverzeichnis.
 
 ## Später
 
-- Karten beim Levelaufstieg, Beute (Finisher), Talente, Stun und Ausbruch.
+- Karten beim Levelaufstieg, Talente.
 - Upgrades, Elite-Fähigkeit (Perk), Endlosmodus.
 - Gruppe gegen Gruppe.
 
@@ -89,7 +118,10 @@ Bilder neu erzeugen: `python3 art/build.py` (Figuren), `art/scene.py` (Landschaf
 | Kraft | `Energy` |
 | Vorräte | `Supplies` |
 | Elite-Fähigkeit | `Perk` |
-| Aktion auf dem Balken | `Move` |
-| Skill mit drei Stufen | `Skill`, sein Stand im Kampf `Chain` |
-| Sofort-Skill | `Instant` |
+| Skill mit seinen Stufen | `Skill`, eine Stufe `Move`, sein Stand im Kampf `Chain` |
+| Passive Wirkung | `Passive` |
+| Zustand (Buff, Debuff) | `Status` |
+| Thema mit Skills und Gebiet | `Set` |
+| Die vier gewählten Skills | `Loadout`, der Bildschirm dazu `Picker` |
+| Auswahl nach dem Boss | `Finds` |
 | Kämpfer (Held, Gegner, Puppe) | `Fighter`, Gegner mit eigenem Verhalten `Enemy` |
