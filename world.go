@@ -65,7 +65,7 @@ var sceneries = map[string]scenery{
 		rays: [2]float32{0.35, 1}, lava: [2]float32{0.55, 1.1},
 		flower: "match", petals: [2]rl.Color{{R: 255, G: 190, B: 80, A: 255}, {R: 226, G: 70, B: 30, A: 255}},
 		bloom: rl.Color{R: 255, G: 120, B: 40, A: 255}, soul: rl.Color{R: 255, G: 130, B: 50, A: 255},
-		tufts: "slag",
+		tufts: "slag", card: 170,
 		air: []weather{
 			{count: 30, vx: -9, vy: 17, size: 2, color: rl.Color{R: 214, G: 196, B: 196, A: 255}},                          // ash
 			{count: 16, vx: -6, vy: -24, size: 5, color: rl.Color{R: 255, G: 116, B: 40, A: 255}, glows: true, flicker: 5}, // embers

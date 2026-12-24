@@ -51,7 +51,7 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 				if r.Stage == 1 {
 					h.text(r.Area.Place, 320, 50, 2, 0.5, with(ivory, show))
 				}
-				h.text(foe.Name, foeX, view.dial().top-46, 3, 0.5, with(ivory, show))
+				h.text(foe.Name, foeX, max(view.dial().top-46, 43), 3, 0.5, with(ivory, show))
 			}
 		}
 	}
@@ -108,8 +108,8 @@ func (h *hud) duel(view *scene, hero, foe *core.Fighter, overtime int, names boo
 	h.verdict(hero, foe, foeX+84)
 	h.verdict(foe, hero, heroX-84)
 	h.callout(hero, heroX, 132)
-	if foe.Alive() && foe.Current() != nil && foe.Last.Move != nil && (foe.Last.Move.Big || foe.Last.Move.Skill.Slot != core.Auto) {
-		h.callout(foe, foeX, max(view.dial().top-62, 26))
+	if foe.Alive() && !foe.LoadsBig() && foe.Current() != nil && foe.Last.Move != nil && (foe.Last.Move.Big || foe.Last.Move.Skill.Slot != core.Auto) {
+		h.callout(foe, foeX, max(view.dial().top-62, 32))
 	}
 	for i := range hero.Chains {
 		h.skill(hero, foe, i, skillX[i], names)

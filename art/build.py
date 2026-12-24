@@ -7,8 +7,8 @@ import os
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from PIL import Image
-import hero, hopper, wick, bellows, slagback, mother
-from raster import hexc
+import cinder, hero, hopper, wick, bellows, slagback, mother
+from raster import Canvas, crag, hexc, rot
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, '..', 'assets'); os.makedirs(OUT, exist_ok=True)
@@ -108,21 +108,14 @@ def match(state):
     return grid(rows, dict(o='a8201c', r='ff6a1c', y='ffb032', Y='ffe07a', W='fffbd8', w='ffd860', k='46303a', e='c8442a', d='3c2c38'))
 
 
-def shard(seed, w, h, n, hot):
-    """Slag that stands up like the grass elsewhere, split and lit from the upper right."""
-    r = np.random.default_rng(seed); img = np.zeros((h, w, 4), np.uint8)
-    ramp = [hexc(c) for c in ('1c1622', '30283a', '4a3f52', '6e606e', 'a89290')]
-    for i in range(n):
-        x0 = (i + .5 + r.normal(0, .15)) * w / n; L = h * (.45 + .55 * r.random()) * (1 - .5 * abs(x0 / w - .5)); lean = (x0 / w - .5) * 6; b = 2.2 + 1.8 * r.random()
-        for j in range(int(L)):
-            t = j / L; m = x0 + lean * t; half = b * (1 - t) ** .8 + .3; y = h - 1 - j
-            for x in range(int(np.floor(m - half)), int(np.ceil(m + half)) + 1):
-                if 0 <= x < w and abs(x - m) <= half + .4:
-                    d = (x - m) / (half + .01); k = 0 if d < -.6 else 1 if d < 0 else 3 if d < .75 else 4 if t > .3 else 2
-                    img[y, x] = (*ramp[k], 255)
-        if hot and i % 2 == 0:
-            for j in range(int(L * .7)): img[h - 1 - j, int(np.clip(x0 + lean * j / L - .5, 0, w - 1))] = (*hexc(('ffc04a', 'ff7a20', 'c83218')[min(int(j / L * 4), 2)]), 255)
-    return img
+def stones(seed, w, h, parts):
+    """Slag that stands up like the grass elsewhere. parts: (x, height, width, lean, hot)."""
+    c = Canvas(w, h, w / 2, 1, yaw=20, pitch=12)
+    for i, (x, tall, wide, lean, hot) in enumerate(parts):
+        c.hull((x, tall * .30, i * 1.5), crag(seed + i, wide, tall * .72, wide * .8, 11, .24), 'slag', R=rot('z', -lean))
+        if hot: c.tube([(x - 1.2, .5, i * 1.5 + wide * .8), (x - .2, tall * .30, i * 1.5 + wide * .8), (x + .3, tall * .55, i * 1.5 + wide * .5)], [1.0, .8, .4], 'coal')
+    c.cut(h - 1)
+    return c.finish({'slag': slagback.MATS['slag'], 'coal': cinder.FIRE['coal']}, front=1, ember=cinder.EMBER)[0]
 
 
 def chain(seed, w, h):
@@ -143,7 +136,8 @@ def props():
         'white': [grid(g, PETALS['hero'] | GREEN) for g in FLOWER], 'violet': [grid(g, PETALS['foe'] | GREEN) for g in FLOWER],
         'match': [match(i) for i in range(4)],
         'grass': [tuft(1, 20, 13, 14, 0), tuft(2, 24, 16, 18, 1), tuft(3, 18, 10, 11, 0), tuft(4, 26, 18, 18, 2)],
-        'slag': [shard(1, 20, 12, 4, 0), shard(5, 24, 17, 5, 1), shard(3, 17, 9, 3, 0), chain(4, 20, 20)],
+        'slag': [stones(1, 24, 16, ((-4, 15, 3.4, -16, 0), (2, 10, 3.6, 12, 0), (7, 5, 3, 24, 0))), stones(23, 26, 21, ((-5, 11, 3.8, -18, 0), (1, 21, 4.2, 6, 1), (7, 8, 3.2, 22, 1))),
+                 stones(40, 24, 9, ((-6, 5, 3.4, -10, 0), (1, 8, 3.8, 8, 0), (7, 4, 3, 0, 1))), chain(4, 20, 20)],
     }
     ims = [i for s in sets.values() for i in s]
     pos, H = pack([(i.shape[1], i.shape[0]) for i in ims], 128)
