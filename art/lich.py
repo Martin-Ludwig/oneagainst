@@ -163,7 +163,7 @@ def draw(p):
     c.cut(H - OY + 6)
     img, twin = c.finish(MATS, front=-1, ember=SOUL)
     ax = axis(c, W, H, OX, OY)
-    return img, twin, dict(hilt=ax(fh), tip=ax(orb), off=ax(m((12, -2, 0)) if p['howl'] > 0 or p['fire'] > .6 else near if p['palm'] > .5 else orb))
+    return img, twin, dict(hilt=ax(fh), tip=ax(orb), off=ax(near if p['palm'] > .5 and not p['fire'] else orb))
 
 
 def frames():
@@ -184,7 +184,7 @@ def frames():
     greet = beckon | dict(pos=(2, 2, 0), lean=5, handN=(27, 53, 32), guests=1.15, orb=1.0, jaw=.6, phase=.2, book=(27, 36, 26))
     F['come'] = [greet, greet | dict(phase=.5), mix(greet, idle, .6) | dict(guests=.7, phase=.8)]
     # nothing holds him on the ground any more
-    rise = pose(pos=(-2, 12, 0), lean=-10, face=36, nod=-8, handF=(33, 58, -20), staff=(-5, 0), orb=1.5, handN=(-9, 58, 36), palm=.9, book=(24, 34, 33), open=1.0, turn=10, eyes='fierce', fire=1.1, jaw=.55, crown=(0, 5.5, -6),
+    rise = pose(pos=(-2, 12, 0), lean=-10, face=36, nod=-8, handF=(34, 51, -20), staff=(-3, 0), orb=1.5, handN=(-9, 58, 36), palm=.9, book=(24, 34, 33), open=1.0, turn=10, eyes='fierce', fire=1.1, jaw=.55, crown=(0, 5.5, -6),
                 wave=1.8, flare=.55, blow=.25, glow=1.0)
     F['summon'] = [mix(idle, rise, t) | dict(phase=i / 5, eyes='fierce', palm=pl, fire=f, glow=gl) for i, (t, pl, f, gl) in enumerate(((.25, 0, 0, 0), (.55, .2, .5, .5), (.82, .7, .8, .75), (1, 1, 1.1, 1.0), (1.05, 1, 1.3, 1.1)))]
     howl = pose(pos=(6, 9, 0), lean=15, face=24, nod=-18, handF=(38, 58, -24), staff=(16, 0), orb=1.2, handN=(-6, 34, 40), palm=.2, book=(12, 24, 38), open=1.0, turn=-20, eyes='fierce', fire=.8, jaw=1.1, crown=(-3, 3, 14),
