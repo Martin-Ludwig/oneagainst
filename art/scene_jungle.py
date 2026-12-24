@@ -68,13 +68,13 @@ def far():
     img = over(img, s.img, s.al * .92)
     haze = np.exp(-((yy - 206) / 36) ** 2); img = over(img, np.broadcast_to(C('ecc878'), img.shape), haze * .34)
     # the wall of the forest closes from both sides
-    for dark, mid, light, base, gap, seed, lf in (('123f42', '2c6c50', 'a8b858', 208, 118, 500, 7), ('082a2e', '17493c', '6c8c3c', 228, 166, 600, 8)):
+    for dark, mid, light, base, gap, seed, lf in (('123f42', '2c6c50', 'a8b858', 208, 96, 500, 7), ('082a2e', '17493c', '6c8c3c', 228, 112, 600, 8)):
         al = np.zeros((H, W)); t = img.copy()
         for i in range(30):
             x = i * 26 - 10 + r.integers(-8, 8); e = clamp((abs(x - 372) - gap * .52) / 200); s0 = 16 + 80 * e ** .8 + 10 * r.random()
             for y in np.arange(base, base - s0 * 1.9, -26): crown(t, al, x + r.normal(0, 6), y, 24, 20, C(dark), C(mid), C(light) if y < base - s0 else C(mid) * .6 + C(light) * .4, 26, lf, seed + i * 7 + int(y))
         img = over(img, t, al)
-    haze = np.exp(-((yy - 226) / 16) ** 2) + .6 * np.exp(-(((xx - 372) / 130) ** 2 + ((yy - 206) / 34) ** 2)); img = over(img, np.broadcast_to(C('fbe090'), img.shape), clamp(haze * .42))
+    haze = np.exp(-((yy - 226) / 16) ** 2) + .6 * np.exp(-(((xx - 372) / 130) ** 2 + ((yy - 206) / 34) ** 2)); img = over(img, np.broadcast_to(C('fbe090'), img.shape), clamp(haze * .34))
     save('jungle_far', clamp(blur(img, 2.4)), scale=4, quant=3)
 
 
