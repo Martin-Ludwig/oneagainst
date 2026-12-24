@@ -1,8 +1,10 @@
 package core
 
 import (
+	"cmp"
 	"flag"
 	"math/rand/v2"
+	"slices"
 	"testing"
 	"time"
 )
@@ -269,7 +271,22 @@ func TestBalance(t *testing.T) {
 	}
 }
 
-var search = flag.Bool("search", false, "try many loadouts, takes minutes")
+var (
+	search = flag.Bool("search", false, "try many loadouts, takes a minute")
+	harder = flag.Int("harder", 130, "power of the enemies in percent for the search")
+)
+
+// tougher is an area whose enemies hit harder, to tell strong loadouts apart.
+func tougher(a Area, power int) Area {
+	set := *a.Set
+	set.Enemies = slices.Clone(set.Enemies)
+	for i := range set.Enemies {
+		set.Enemies[i].Power = set.Enemies[i].Power * power / 100
+	}
+	set.Boss.Power = set.Boss.Power * power / 100
+	a.Set = &set
+	return a
+}
 
 // TestLoadouts looks for loadouts that beat everything and for useless skills:
 // go test ./core -run Loadouts -search -v
@@ -293,25 +310,31 @@ func TestLoadouts(t *testing.T) {
 			}
 		}
 	}
-	b, a := bots[1], Areas[len(Areas)-1]
+	b, a := bots[1], tougher(Areas[len(Areas)-1], *harder)
 	type score struct{ tries, wins, stages int }
+	type result struct {
+		l            Loadout
+		stages, wins int
+		fighting     time.Duration
+	}
+	var results []result
 	scores := map[string]*score{}
-	for n := range 1500 {
+	for range 2000 {
 		l := Loadout{pick(Auto), pick(Heal), pick(Free), pick(Free)}
 		if !l.valid() {
 			continue
 		}
 		wins, stages := 0, 0
+		fighting := time.Duration(0)
 		for seed := range uint64(4) {
 			f := b.explore(a, l, seed)
 			stages += f.stages
+			fighting += f.fighting
 			if f.won {
 				wins++
 			}
 		}
-		if wins == 4 {
-			t.Logf("%d: %v wins always", n, l)
-		}
+		results = append(results, result{l, stages, wins, fighting / time.Duration(stages)})
 		for _, id := range l {
 			if scores[id] == nil {
 				scores[id] = &score{}
@@ -321,9 +344,62 @@ func TestLoadouts(t *testing.T) {
 			scores[id].stages += stages
 		}
 	}
+	slices.SortFunc(results, func(a, b result) int { return cmp.Or(b.wins-a.wins, b.stages-a.stages, int(a.fighting-b.fighting)) })
+	for _, r := range results[:20] {
+		t.Logf("%v: %d wins, %d stages, %.1f s per fight", r.l, r.wins, r.stages, r.fighting.Seconds())
+	}
 	for _, s := range reachable {
 		if c := scores[s.ID]; c != nil {
 			t.Logf("%-16s %-4s wins %3d%%, %4.1f stages", s.ID, s.Slot, c.wins*100/c.tries, float64(c.stages)/float64(c.tries))
 		}
+	}
+}
+
+// Hiding behind shields must not be the best way through the areas: loadouts
+// that also strike should get at least as far, and be faster.
+func TestTurtlesAreNotTheBest(t *testing.T) {
+	turtles := []Loadout{
+		{"basic_blade", "basic_breather", "wild_shell", "basic_guard"},
+		{"basic_blade", "basic_breather", "wild_shell", "fire_ash"},
+		{"basic_blade", "basic_breather", "wild_shell", "ritual_ward"},
+		{"basic_blade", "basic_recovery", "fire_ash", "ritual_ward"},
+		{"basic_blade", "basic_breather", "basic_guard", "ritual_ward"},
+	}
+	strikers := []Loadout{
+		{"wild_claw", "basic_breather", "wild_croc", "fire_haze"},
+		{"basic_blade", "wild_bear", "wild_croc", "basic_kick"},
+		{"fire_gloves", "basic_breather", "fire_sunfall", "wild_roar"},
+		{"ritual_bell", "ritual_meal", "wild_wolves", "ritual_howl"},
+		{"fire_gloves", "fire_sear", "fire_kindling", "fire_flash"},
+		{"basic_blade", "basic_breather", "basic_heavy", "basic_kick"},
+		{"basic_blade", "basic_blood", "basic_poison", "basic_kick"},
+	}
+	// The enemies hit much harder here, or everybody would win.
+	measure := func(l Loadout) (stages float64) {
+		var fighting time.Duration
+		wins, count := 0, 0
+		for _, a := range Areas {
+			for seed := range uint64(12) {
+				f := bots[1].explore(tougher(a, 140), l, seed)
+				stages += float64(f.stages) / float64(a.Stages)
+				count += f.stages
+				fighting += f.fighting
+				if f.won {
+					wins++
+				}
+			}
+		}
+		stages /= float64(12 * len(Areas))
+		t.Logf("%v: %3.0f%% of the way, won %2d of 48, %.1f s per fight", l, 100*stages, wins, fighting.Seconds()/float64(count))
+		return stages + float64(wins)/48
+	}
+	best := func(all []Loadout) (top float64) {
+		for _, l := range all {
+			top = max(top, measure(l))
+		}
+		return top
+	}
+	if hide, strike := best(turtles), best(strikers); hide > strike {
+		t.Errorf("turtles %.2f, strikers %.2f", hide, strike)
 	}
 }

@@ -27,7 +27,7 @@ var spitter = EnemyKind{Name: "Spider", HP: 100, Power: 40, Pause: 200 * time.Mi
 
 func TestEnemySavesUpForAChain(t *testing.T) {
 	hero := newHero(defaultLoadout)
-	e := newEnemy(spitter, 1)
+	e := newEnemy(spitter, 1, false)
 	got := fightBack(&e, &hero, 6*time.Second)
 	want := []string{"Strike", "Stab", "Final Blow", "Poison", "Poison Cloud", "Plague"}
 	if len(got) < len(want) || !slices.Equal(got[:len(want)], want) {
@@ -37,7 +37,7 @@ func TestEnemySavesUpForAChain(t *testing.T) {
 
 func TestInterruptedEnemyGivesUpTheChain(t *testing.T) {
 	hero := newHero(defaultLoadout)
-	e := newEnemy(spitter, 1)
+	e := newEnemy(spitter, 1, false)
 	e.Energy = 10
 	for e.Bar.Move != &poisonSkill.Stages[2] {
 		fightBack(&e, &hero, frame)
@@ -57,7 +57,7 @@ func TestInterruptedEnemyGivesUpTheChain(t *testing.T) {
 func TestEnemyGrowsStrongerInOvertime(t *testing.T) {
 	hero := newHero(defaultLoadout)
 	hero.HP, hero.MaxHP = 10000, 10000
-	e := newEnemy(spitter, 1)
+	e := newEnemy(spitter, 1, false)
 	fightBack(&e, &hero, overtimeAfter-time.Second)
 	if e.Power != spitter.Power || e.Overtime != 0 {
 		t.Errorf("power = %d before the overtime", e.Power)

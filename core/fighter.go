@@ -35,6 +35,7 @@ type Hit struct {
 	HP   int    // negative is damage
 	By   Status // what caused it, none for a move
 	Tick bool   // a small one: from a status or a passive
+	Nth  int    // several at the same moment are shown one after the other
 	Age  time.Duration
 }
 
@@ -199,7 +200,7 @@ func (f *Fighter) hurt(damage, hits int) (blocked int) {
 	for i := range hits {
 		part := left / (hits - i)
 		left -= part
-		f.change(Hit{HP: -part, Age: -time.Duration(i) * hitsApart})
+		f.change(Hit{HP: -part})
 	}
 	return blocked
 }
@@ -221,6 +222,9 @@ func (f *Fighter) change(h Hit) {
 		return
 	}
 	f.HP = max(min(f.HP+h.HP, f.MaxHP), 0)
+	if n := len(f.Hits); n > 0 && f.Hits[n-1].Tick == h.Tick && f.Hits[n-1].Age <= 0 {
+		h.Nth, h.Age = f.Hits[n-1].Nth+1, f.Hits[n-1].Age-hitsApart
+	}
 	f.Hits = append(f.Hits, h)
 }
 

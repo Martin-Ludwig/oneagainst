@@ -26,7 +26,7 @@ func dayAt(t float32) (sky, ground rl.Color) {
 
 // moods give the areas a light of their own until they have their own scenery.
 var moods = map[string][2]rl.Color{
-	"Cinder Works": {{R: 255, G: 128, B: 84, A: 255}, {R: 176, G: 104, B: 92, A: 255}},
+	"Cinder Works": {{R: 236, G: 108, B: 70, A: 255}, {R: 146, G: 84, B: 80, A: 255}},
 
 	"Jungle":    {{R: 150, G: 236, B: 190, A: 255}, {R: 150, G: 214, B: 168, A: 255}},
 	"Graveyard": {{R: 146, G: 136, B: 206, A: 255}, {R: 136, G: 134, B: 184, A: 255}},
@@ -63,6 +63,11 @@ func (s *scene) draw(hero, foe *core.Fighter, progress float32, area string) {
 	})
 	s.drawBackdrop(sky, land)
 	s.drawTufts(land, true)
+	if s.embers { // the ground is hot
+		s.light(func() {
+			drawAround(s.glow, 320, 262, 1100, 90, 0, rl.Fade(rl.Color{R: 255, G: 96, B: 24, A: 255}, 0.4+0.1*sin(float32(s.now.Seconds())*1.3)))
+		})
+	}
 
 	hf, ff := s.picture(&s.hero, hero, foe), s.picture(&s.foe, foe, hero)
 	s.shade(&s.hero, hf, hero)

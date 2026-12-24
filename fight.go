@@ -149,7 +149,7 @@ func pop(age time.Duration) float32 {
 // hits lets the latest changes of HP jump out of a figure. The numbers of a
 // move that hits several times come one after the other.
 func (h *hud) hits(f *core.Fighter, x, side float32) {
-	for i, hit := range f.Hits {
+	for _, hit := range f.Hits {
 		if hit.Age < 0 {
 			continue
 		}
@@ -158,18 +158,19 @@ func (h *hud) hits(f *core.Fighter, x, side float32) {
 		text, c := strconv.Itoa(n), rl.White
 		z, y, away := min(4+float32(n)/8, 9), float32(186), float32(84)
 		if hit.HP > 0 {
-			text, c, y = "+"+text, good, 146
+			text, c = "+"+text, good
 		}
 		if hit.Tick {
-			z, y, away = 3, 246, 62+22*float32(i%2)
+			z, y, away = 3, 246, 62
 			if color, ok := statusColors[hit.By]; ok {
 				c = color
 			}
 		} else {
 			z *= pop(hit.Age)
-			away += 14 * float32(i%2)
 		}
-		h.text(text, x+side*away, y-30*smooth(age*2)-z*3.5, z, 0.5, with(c, 1-age*age*age))
+		away += 34 * float32(hit.Nth%3)
+		y -= 26 * float32(hit.Nth%3)
+		h.text(text, min(max(x+side*away, 30), screenWidth-30), y-30*smooth(age*2)-z*3.5, z, 0.5, with(c, 1-age*age*age))
 	}
 }
 
@@ -362,7 +363,7 @@ func (h *hud) intent(d dial, f *core.Fighter) {
 			color = rl.White
 		}
 		h.framed(m.Skill, m.Stage, x, y, 56, 4, color, rl.White)
-		h.text(m.Name, d.x+30, max(d.top-80, 6), 3, 0.5, rl.ColorLerp(lightOf(m), rl.White, 0.4))
+		h.text(m.Name, d.x, max(d.top-80, 6), 3, 0.5, rl.ColorLerp(lightOf(m), rl.White, 0.4))
 	case m != nil && m.Skill.Slot != core.Auto || c.Stage > 0:
 		next, alpha := c.Next(), float32(1)
 		if m == nil {
@@ -494,8 +495,8 @@ func (h *hud) skill(f, foe *core.Fighter, i int, x float32, names bool) {
 	}
 	if l := f.Last; l.Move != nil && l.Move.Skill == c.Skill && l.Age < buttonFlash {
 		q := 1 - float32(l.Age)/float32(buttonFlash)
-		box(left, top, skillSize, skillSize, with(rl.White, 0.7*q))
-		h.shine(x, y, 260, 260, with(rl.ColorLerp(color, rl.White, 0.4), q))
+		box(left, top, skillSize, skillSize, with(rl.White, 0.55*q*q))
+		h.shine(x, y, 260, 260, with(rl.ColorLerp(color, rl.White, 0.4), 0.6*q))
 	}
 
 	h.pips(c.Skill, c.Stage, x, 448, 1)

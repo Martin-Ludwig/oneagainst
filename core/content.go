@@ -57,6 +57,7 @@ const (
 	findsPerBoss       = 3 // skills to choose from
 	enemyHPPerStage    = 10
 	enemyPowerPerStage = 1
+	bossHP             = 320 // percent of what its kind has, because the hero has grown on the way
 	rankXPBase         = 150
 	rankXPPerRank      = 125
 	rankXPMax          = 1050
@@ -79,7 +80,7 @@ const (
 	refusedShown = 300 * time.Millisecond
 	firedShown   = 400 * time.Millisecond
 	HitShown     = 800 * time.Millisecond
-	hitsApart    = 90 * time.Millisecond // the numbers of a move that hits several times
+	hitsApart    = 90 * time.Millisecond // the numbers of one moment
 	// An interrupted enemy is dazed for as long as this is shown.
 	interruptedShown = time.Second
 )

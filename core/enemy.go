@@ -18,10 +18,14 @@ type Enemy struct {
 }
 
 // newEnemy returns an enemy of the given kind as it appears on a stage.
-func newEnemy(k EnemyKind, stage int) Enemy {
+func newEnemy(k EnemyKind, stage int, boss bool) Enemy {
 	up := stage - 1
 	hp := k.HP + up*enemyHPPerStage
+	if boss {
+		hp = hp * bossHP / 100
+	}
 	return Enemy{
+		Boss: boss,
 		Fighter: Fighter{
 			Name: k.Name, HP: hp, MaxHP: hp,
 			Power: k.Power + up*enemyPowerPerStage, Energy: startEnergy,

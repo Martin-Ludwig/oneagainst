@@ -22,6 +22,29 @@ STRUCK = {'wild_bear'}
 # Numbers that the simulation in core/balance_test.go asked to change, as
 # paths into the design.
 TUNE = {
+    ('ape', 'power'): 32, ('spider', 'power'): 32, ('mantis', 'power'): 34,
+    # HP carries over from fight to fight, so hiding was worth more than striking.
+    ('wild_shell', 'stages', 0, 'effects', 0, 'amount'): 13,
+    ('wild_shell', 'text'): 'Shield 13 and Thorns for 3 seconds.',
+    ('wild_shell', 'stages', 0, 'energy'): -3,
+    ('fire_ash', 'cooldown'): 11,
+    ('fire_ash', 'stages', 0, 'effects', 0, 'amount'): 12,
+    ('fire_ash', 'text'): 'Shield 12 and Thorns for 4 seconds.',
+    ('ritual_ward', 'stages', 0, 'effects', 2, 'amount'): 14,
+    ('ritual_ward', 'text'): 'Hit for 6, Weak for 4 seconds and Shield 14.',
+    ('basic_breather', 'cooldown'): 17,
+    # And paying with HP was worth less.
+    ('basic_blood', 'stages', 2, 'effects', 1, 'amount'): 18,
+    ('basic_blood', 'stages', 2, 'energy'): -2,
+    ('basic_blood', 'text'): 'Cut, bleed, drain: the last stage hits for 14 and heals 18.',
+    ('ritual_call', 'stages', 0, 'effects', 0, 'amount'): 2,
+    ('ritual_call', 'stages', 1, 'effects', 0, 'amount'): 2,
+    ('ritual_call', 'stages', 2, 'effects', 0, 'amount'): 2,
+    ('ritual_call', 'stages', 0, 'energy'): -1,
+    ('ritual_call', 'stages', 2, 'energy'): -2,
+    ('ritual_call', 'text'): 'Each use costs 2 HP and calls a Helper, up to 3.',
+    ('ritual_pact', 'stages', 0, 'effects', 0, 'amount'): 5,
+    ('ritual_pact', 'text'): 'Lose 5 HP. Gain 5 energy and 1 Rage.',
 }
 
 

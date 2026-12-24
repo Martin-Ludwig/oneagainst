@@ -238,8 +238,8 @@ func TestTrainingByTapAndBySkillKey(t *testing.T) {
 	tr := g.Screen.(*Training)
 	tap(t, g, "Poison")
 	wait(g, time.Second)
-	if tr.Dummy.Has(Poison) != 1 || tr.Hero.Energy != startEnergy-2 {
-		t.Fatalf("poison %d, energy %d; want 1, %d", tr.Dummy.Has(Poison), tr.Hero.Energy, startEnergy-2)
+	if tr.Dummy.Has(Poison) != 1 || tr.Hero.Energy != MaxEnergy-2 {
+		t.Fatalf("poison %d, energy %d; want 1, %d", tr.Dummy.Has(Poison), tr.Hero.Energy, MaxEnergy-2)
 	}
 	g.Update(Input{Skill: poison + 1}, frame)
 	if m := tr.Hero.Bar.Move; m == nil || m.Name != "Poison Cloud" {

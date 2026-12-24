@@ -51,8 +51,7 @@ func (r *Run) nextStage() {
 	if r.Stage < r.Area.Stages {
 		kind = r.Area.Enemies[r.game.rng.IntN(len(r.Area.Enemies))]
 	}
-	r.Enemy = newEnemy(kind, r.Stage)
-	r.Enemy.Boss = r.Stage == r.Area.Stages
+	r.Enemy = newEnemy(kind, r.Stage, r.Stage == r.Area.Stages)
 	r.Hero.begin(&r.Enemy.Fighter)
 	r.Enemy.begin(&r.Hero)
 	r.Intro = introShown

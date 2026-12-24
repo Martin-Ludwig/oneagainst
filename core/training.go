@@ -28,6 +28,7 @@ func (g *Game) showTraining() {
 		game: g,
 	}
 	t.Hero.HP /= 2 // so that healing shows
+	t.Hero.Energy = MaxEnergy
 	t.Hero.begin(&t.Dummy)
 	t.layout()
 	g.Screen = t
