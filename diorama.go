@@ -142,6 +142,9 @@ func (s *scene) drawTufts(land rl.Color, behind bool) {
 		}
 		x, w, h := g.x+s.shiftAt(g.y), f.W*pixel, f.H*pixel
 		bend = (bend + push) * s.here.bend
+		if s.here.stiff[g.kind] {
+			bend = 0
+		}
 		drawQuad(s.props, f.source(), [4]rl.Vector2{
 			{X: x - w/2 + bend, Y: g.y - h}, {X: x - w/2, Y: g.y}, {X: x + w/2, Y: g.y}, {X: x + w/2 + bend, Y: g.y - h},
 		}, land)
@@ -393,7 +396,7 @@ func (s *scene) drawMotes(glowing bool) {
 			continue
 		}
 		light := 0.28 + 0.22*sin(t*m.flicker+m.phase)
-		drawAround(s.glow, x, m.y, size, size, 0, rl.Fade(m.color, light*(1.3-s.hush*0.7)/max(m.depth, 0.8)))
+		drawAround(s.glow, x, m.y, size*max(m.flat, 1), size, 0, rl.Fade(m.color, light*(1.3-s.hush*0.7)/max(m.depth, 0.8)))
 	}
 }
 

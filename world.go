@@ -20,6 +20,7 @@ type scenery struct {
 	soul   rl.Color       // what a fallen foe turns into
 	tufts  string         // what stands on the ground
 	bend   float32        // how far the wind moves that
+	stiff  [4]bool        // the kinds it does not move
 	air    []weather
 	card   float32 // how far its postcard is moved, to show the best of it
 }
@@ -32,6 +33,8 @@ type weather struct {
 	color   rl.Color
 	glows   bool // otherwise it is a flake
 	flicker float32
+	low     float32 // it stays below this height
+	flat    float32 // how much wider than high it is, for fog
 }
 
 var meadow = scenery{
@@ -75,8 +78,26 @@ var sceneries = map[string]scenery{
 		},
 	},
 
-	"Jungle":    meadow.under(rl.Color{R: 150, G: 236, B: 190, A: 255}, rl.Color{R: 150, G: 214, B: 168, A: 255}),
-	"Graveyard": meadow.under(rl.Color{R: 146, G: 136, B: 206, A: 255}, rl.Color{R: 136, G: 134, B: 184, A: 255}),
+	"Jungle": meadow.under(rl.Color{R: 150, G: 236, B: 190, A: 255}, rl.Color{R: 150, G: 214, B: 168, A: 255}),
+
+	"Graveyard": {
+		layers: "graveyard", light: [2]rl.Color{rl.White, rl.White},
+		day: [3][2]rl.Color{ // from the blue hour into a violet night
+			{{R: 214, G: 242, B: 255, A: 255}, {R: 226, G: 240, B: 255, A: 255}},
+			{{R: 222, G: 208, B: 255, A: 255}, {R: 224, G: 214, B: 255, A: 255}},
+			{{R: 222, G: 150, B: 236, A: 255}, {R: 206, G: 168, B: 232, A: 255}},
+		},
+		night: rl.Color{R: 58, G: 52, B: 104, A: 255},
+		rays:  [2]float32{0.8, 1}, lava: [2]float32{0.7, 1.15},
+		flower: "candle", petals: [2]rl.Color{{R: 140, G: 252, B: 224, A: 255}, {R: 200, G: 196, B: 220, A: 255}},
+		bloom: rl.Color{R: 70, G: 240, B: 214, A: 255}, soul: rl.Color{R: 110, G: 240, B: 220, A: 255},
+		tufts: "graves", bend: 1, stiff: [4]bool{1: true, 3: true}, card: -125,
+		air: []weather{
+			{count: 9, vx: -11, size: 15, color: rl.Color{R: 104, G: 126, B: 186, A: 255}, glows: true, flicker: 0.5, low: 236, flat: 6}, // fog
+			{count: 15, vx: -7, size: 9, color: rl.Color{R: 70, G: 236, B: 212, A: 255}, glows: true, flicker: 1.6, low: 130},            // wisps
+			{count: 7, vx: -16, vy: 13, size: 3, color: rl.Color{R: 150, G: 122, B: 168, A: 255}},                                        // leaves
+		},
+	},
 }
 
 func sceneryOf(area string) scenery {
@@ -118,10 +139,10 @@ var looks = map[string]look{
 	"Troll":  {"hopper", rl.Color{R: 150, G: 190, B: 120, A: 255}},
 	"Mantis": {"locust", rl.Color{R: 190, G: 255, B: 150, A: 255}},
 
-	"Zombie":  {"hopper", rl.Color{R: 160, G: 210, B: 170, A: 255}},
-	"Ghoul":   {"hopper", rl.Color{R: 220, G: 190, B: 226, A: 255}},
-	"Phantom": {"blue", rl.Color{R: 170, G: 226, B: 255, A: 200}},
-	"Lich":    {"locust", rl.Color{R: 200, G: 160, B: 255, A: 255}},
+	"Zombie":  {"zombie", rl.White},
+	"Ghoul":   {"ghoul", rl.White},
+	"Phantom": {"phantom", rl.White},
+	"Lich":    {"lich", rl.White},
 }
 
 func lookOf(foe string) look {
@@ -132,7 +153,7 @@ func lookOf(foe string) look {
 }
 
 // rings are the radii of the ring that fits around a large figure.
-var rings = map[string]float32{"locust": 108, "mother": 113}
+var rings = map[string]float32{"locust": 108, "mother": 113, "lich": 113}
 
 func ringOf(figure string) float32 {
 	if r, ok := rings[figure]; ok {

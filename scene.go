@@ -133,7 +133,7 @@ func (s *scene) visit(area *core.Set) {
 	s.motes = s.motes[:0]
 	for _, w := range s.here.air {
 		for range w.count {
-			s.motes = append(s.motes, mote{w, rand.Float32() * 640, rand.Float32() * 330, 0.4 + rand.Float32(), rand.Float32() * 6})
+			s.motes = append(s.motes, mote{w, rand.Float32() * 640, w.height(), 0.4 + rand.Float32(), rand.Float32() * 6})
 		}
 	}
 }
@@ -233,6 +233,9 @@ func (s *scene) follow(hero, foe *core.Fighter, stage int) {
 	s.moveParticles(dt)
 }
 
+// height is where something new appears in the air.
+func (w weather) height() float32 { return w.low + rand.Float32()*(330-w.low) }
+
 // drift moves all that is in the air.
 func (s *scene) drift(dt float32) {
 	for i := range s.motes {
@@ -240,8 +243,8 @@ func (s *scene) drift(dt float32) {
 		m.x += m.vx * (0.78 + m.depth) * dt
 		m.y += (m.vy*(0.78+m.depth) + sin(float32(s.now.Seconds())*0.9+m.phase)*6) * dt
 		switch {
-		case m.x < -10:
-			m.x, m.y = 650, rand.Float32()*330
+		case m.x < -10-m.size*m.flat*3:
+			m.x, m.y = 650+m.size*m.flat*3, m.height()
 		case m.y < -10:
 			m.y = 330
 		case m.vy > 0 && m.y > 330:
@@ -470,6 +473,8 @@ func strike(f *core.Fighter) string {
 	switch {
 	case m.Cast && m.Big:
 		return "erupt"
+	case m.Cast && m.Gives(core.Ally):
+		return "come"
 	case m.Cast:
 		return "cast"
 	case m.Interrupts():
@@ -488,6 +493,8 @@ func windUp(m *core.Move) string {
 	switch {
 	case m.Cast && m.Big:
 		return "summon"
+	case m.Cast && m.Gives(core.Ally):
+		return "call"
 	case m.Cast:
 		return "gather"
 	case m.Big:

@@ -100,7 +100,7 @@ def draw(p):
         if m[1] == 'glow' or name == 'face':
             for col in m[0]: glow |= (img[..., :3] == col).all(-1)
     foot = np.clip((H - OY - low * .4 - np.arange(H)) / (L * .62 + 4), 0, 1)[:, None] * np.ones((1, W))
-    thin = np.array([128, 160, 190, 212])[np.clip(foot * 4, 0, 3).astype(int)]
+    thin = np.array([140, 176, 212])[np.clip(foot * 3, 0, 2).astype(int)]
     if p['flat'] > .5: thin[:] = 224
     img[..., 3] = np.where(img[..., 3] == 0, 0, np.where(glow, 255, thin))
     ax = axis(c, W, H, OX, OY)
