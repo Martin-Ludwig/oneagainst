@@ -75,7 +75,7 @@ def far():
             for y in np.arange(base, base - s0 * 1.9, -26): crown(t, al, x + r.normal(0, 6), y, 24, 20, C(dark), C(mid), C(light) if y < base - s0 else C(mid) * .6 + C(light) * .4, 26, lf, seed + i * 7 + int(y))
         img = over(img, t, al)
     haze = np.exp(-((yy - 226) / 16) ** 2) + .6 * np.exp(-(((xx - 372) / 130) ** 2 + ((yy - 206) / 34) ** 2)); img = over(img, np.broadcast_to(C('fbe090'), img.shape), clamp(haze * .42))
-    save('jungle_far', clamp(blur(img, 2.4)), scale=4)
+    save('jungle_far', clamp(blur(img, 2.4)), scale=4, quant=3)
 
 
 def mid():
@@ -187,7 +187,7 @@ def rays():
     ang = np.degrees(np.arctan2(yy - sy, sx - xx)); dist = np.hypot(xx - sx, yy - sy); v = np.zeros((h, w))
     for a0, wd, p in ((38, 1.4, .7), (43, 2.4, 1), (50, 1.2, .6), (55, 2.8, 1.0), (63, 1.5, .7), (70, 3.0, .9), (80, 1.8, .6), (92, 2.6, .7), (104, 2, .5)): v += p * np.exp(-((ang - a0) / wd) ** 2)
     v *= np.exp(-dist / 130) * clamp((h - yy) / 30); mist = np.exp(-(((xx - 92) / 60) ** 2 + ((yy - 62) / 11) ** 2)) * .30
-    v = gf(v, .8) * .50 + mist * .5; save('jungle_rays', np.broadcast_to(C('ffdc88'), (h, w, 3)) * 1., clamp(v), quant=3)
+    v = gf(v, .8) * .50 + mist * .5; save('jungle_rays', np.broadcast_to(C('ffdc88'), (h, w, 3)) * 1., clamp(v), quant=5)
 
 
 if __name__ == '__main__':

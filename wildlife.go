@@ -39,22 +39,18 @@ func (s *scene) drawEyes(progress float32) {
 		life := t/(5.5+0.7*float32(i%4)) + n*0.37 // comes, blinks twice and is gone
 		life -= float32(int(life))
 		wide := min(life*24, (0.78-life)*24, abs(life-0.3)*60-0.4, abs(life-0.55)*60-0.4, 1)
-		wide = max(wide, min(s.hush*3-n*0.2, 1.4))
+		wide = max(wide, min(s.hush*3-n*0.2, 1.2))
 		if wide <= 0.2 {
 			continue
 		}
 		w := float32(8 + 2*((i+1)%2)) // some are closer
 		h := max(round(w*0.4*wide)*2, 2)
 		x, y := round((at.X-s.sway*0.6)/2)*2, at.Y+round(sin(t*0.5+n))*2
-		look := w/2 + 1 // towards the fight
-		if at.X > screenWidth/2 {
-			look = w/2 - 3
-		}
 		for _, side := range [...]float32{-1, 1} {
 			left := x + side*(w/2+3) - w/2
 			rl.DrawRectangleRec(rl.Rectangle{X: left, Y: y - max(h-4, 2)/2, Width: w, Height: max(h-4, 2)}, c)
 			rl.DrawRectangleRec(rl.Rectangle{X: left + 2, Y: y - h/2, Width: w - 4, Height: h}, c)
-			rl.DrawRectangleRec(rl.Rectangle{X: left + look, Y: y - h/2, Width: 2, Height: h}, ink)
+			rl.DrawRectangleRec(rl.Rectangle{X: left + w/2 - 1, Y: y - h/2, Width: 2, Height: h}, ink)
 		}
 	}
 }

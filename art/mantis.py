@@ -175,7 +175,7 @@ def frames():
     pray = pose(pos=(-4, 1, 0), lean=12, armN=(-24, 82, -60), armF=(-16, 84, -56), outN=-8, outF=-8, nod=10, look=34, ant=-5, abd=.4, wing=.42)
     F['gather'] = [mix(idle, pray, .5) | dict(wing=.0), pray, pray | dict(beat=1.0, wing=.48, tilt=12)]
     scream = pose(pos=(6, 1, 0), lean=30, armN=(-34, 26, -20), armF=(10, 56, 10), outN=46, outF=34, nod=-16, look=24, jaw=1.6, ant=7, abd=.5, wing=.62)
-    F['cast'] = [scream, scream | dict(beat=1.0, wing=.56), mix(scream, idle, .6) | dict(wing=.0)]
+    F['cast'] = [scream, scream, mix(scream, idle, .6) | dict(wing=.0)]
     hurt = pose(pos=(-9, 1, 0), lean=-4, armN=(-36, 24, -30), armF=(10, 60, 0), outN=30, outF=26, nod=-24, tilt=-16, look=26, jaw=1.2, eyes='shut', ant=-8, abd=-.2, wing=.0, footNF=(20, 5, 26), footFF=(25, 7, -20))
     F['hurt'] = [hurt, mix(hurt, idle, .5) | dict(eyes='shut', wing=0)]
     k1 = pose(pos=(-4, -14, 0), lean=30, armN=(-50, 20, -60), armF=(-40, 30, -50), outN=20, outF=18, nod=20, tilt=14, eyes='shut', jaw=.5, ant=-10, abd=-.2, footNF=(30, 0, 30), footFF=(36, 0, -25), footNB=(-38, 0, 30), footFB=(-32, 0, -26))
