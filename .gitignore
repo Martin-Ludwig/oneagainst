@@ -1,2 +1,3 @@
 dist/
 /oneagainst
+__pycache__/
