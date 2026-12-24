@@ -115,7 +115,7 @@ def stones(seed, w, h, parts):
         c.hull((x, tall * .30, i * 1.5), crag(seed + i, wide, tall * .72, wide * .8, 11, .24), 'slag', R=rot('z', -lean))
         if hot: c.tube([(x - 1.2, .5, i * 1.5 + wide * .8), (x - .2, tall * .30, i * 1.5 + wide * .8), (x + .3, tall * .55, i * 1.5 + wide * .5)], [1.0, .8, .4], 'coal')
     c.cut(h - 1)
-    return c.finish({'slag': slagback.MATS['slag'], 'coal': cinder.FIRE['coal']}, front=1, ember=cinder.EMBER)[0]
+    return c.finish({'slag': ([hexc(x) for x in ('120e18', '201a26', '322936', '4a3d48', '78625e')], .3), 'coal': cinder.FIRE['coal']}, front=1, ember=cinder.EMBER)[0]
 
 
 def chain(seed, w, h):
@@ -136,8 +136,8 @@ def props():
         'white': [grid(g, PETALS['hero'] | GREEN) for g in FLOWER], 'violet': [grid(g, PETALS['foe'] | GREEN) for g in FLOWER],
         'match': [match(i) for i in range(4)],
         'grass': [tuft(1, 20, 13, 14, 0), tuft(2, 24, 16, 18, 1), tuft(3, 18, 10, 11, 0), tuft(4, 26, 18, 18, 2)],
-        'slag': [stones(1, 24, 16, ((-4, 15, 3.4, -16, 0), (2, 10, 3.6, 12, 0), (7, 5, 3, 24, 0))), stones(23, 26, 21, ((-5, 11, 3.8, -18, 0), (1, 21, 4.2, 6, 1), (7, 8, 3.2, 22, 1))),
-                 stones(40, 24, 9, ((-6, 5, 3.4, -10, 0), (1, 8, 3.8, 8, 0), (7, 4, 3, 0, 1))), chain(4, 20, 20)],
+        'slag': [stones(1, 22, 13, ((-4, 12, 3.0, -16, 0), (2, 7, 3.4, 12, 0), (6, 4, 2.6, 24, 0))), stones(23, 26, 19, ((-5, 10, 3.4, -18, 0), (1, 19, 3.8, 6, 1), (7, 7, 3, 22, 1))),
+                 stones(40, 22, 7, ((-6, 3, 3, -10, 0), (1, 6, 3.4, 8, 0), (6, 3, 2.6, 0, 1))), chain(4, 20, 20)],
     }
     ims = [i for s in sets.values() for i in s]
     pos, H = pack([(i.shape[1], i.shape[0]) for i in ims], 128)

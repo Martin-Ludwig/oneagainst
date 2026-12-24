@@ -57,7 +57,7 @@ def crucible(s, x, y, r, tilt, cols, hot=1.):
         k = m & (abs(v - v0 * r) < r * .055); s.put(k, ramp(clamp(.42 + .45 * light), cols))
     rim = (u / (r * 1.1)) ** 2 + (v / (r * .30)) ** 2 < 1; s.put(rim, ramp(clamp(.45 + .5 * light), cols))
     hole = (u / (r * .93)) ** 2 + (v / (r * .21)) ** 2 < 1
-    s.put(hole, C('ff9a38') if hot else C('160e18'))
+    s.put(hole, C('ff8a2c') if hot else C('160e18'))
     return hole
 
 
@@ -121,10 +121,10 @@ def mid():
         s.heap(x, foot, rx, ry, SLAG, sd, hot)
     hole = crucible(s, 110, 208, 30, -110, IRON)
     t = clamp((250 - yy) / 44); c = 101 - 15 * (1 - t); m = (yy > 210) & (yy < 262) & (abs(xx - c) < 9 + 12 * (1 - t) ** 2)
-    s.put(m, ramp(clamp(.5 + .9 * (noise(H, W, 9, 3, 77) - .5) + .3 * (1 - abs(xx - c) / 14)), [(0, 'd84818'), (.6, 'ffa038'), (1, 'fff0a0')]))
+    s.put(m, ramp(clamp(.5 + .9 * (noise(H, W, 9, 3, 77) - .5) + .3 * (1 - abs(xx - c) / 14)), [(0, 'c83c14'), (.6, 'ff8428'), (1, 'ffbe58')]))
     hot = (s.img[..., 0] > .85) & (s.al > 0) & (s.img[..., 2] < .65)
     a = gf(s.al, 2.2); img = clamp(blur(s.img * s.al[..., None], 2.2) / np.maximum(a, .02)[..., None])
-    halo = gf(hot * 1., 9) * 2.4 + gf(hot * 1., 3) * .5; img = clamp(img + halo[..., None] * C('ff6420') * .8)
+    halo = gf(hot * 1., 9) * 2.4 + gf(hot * 1., 3) * .5; img = clamp(img + halo[..., None] * C('ff5418') * .8)
     # sparks out of focus
     r = np.random.default_rng(9)
     for i in range(34):
