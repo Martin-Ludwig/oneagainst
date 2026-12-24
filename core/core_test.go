@@ -25,7 +25,9 @@ func tap(t *testing.T, g *Game, label string) {
 		list = s.ButtonList
 	case *Picker:
 		list = s.ButtonList
-	case *Finds:
+	case *Pack:
+		list = s.ButtonList
+	case *Workshop:
 		list = s.ButtonList
 	}
 	for _, b := range list.Buttons {
@@ -47,6 +49,7 @@ func startMeadow(t *testing.T, g *Game) *Run {
 	t.Helper()
 	tap(t, g, textExplore)
 	tap(t, g, Areas[0].Place)
+	tap(t, g, textStart)
 	return g.Screen.(*Run)
 }
 

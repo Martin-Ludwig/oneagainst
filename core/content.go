@@ -13,15 +13,19 @@ const (
 	textBonus    = "Bonus"
 	DummyName    = "Dummy"
 	textSkills   = "Skills"
+	textWorkshop = "Workshop"
 	textOptions  = "Options"
 	textQuit     = "Quit"
 	textBack     = "Back"
 	textPrevious = "Previous"
 	textNext     = "Next"
-	textTake     = "Take"
+	textOpen     = "Open"
+	textHire     = "Hire"
 	textBuy      = "Buy 1"
 	textContinue = "Continue"
 	textFlee     = "Flee"
+	textStart    = "Start"
+	textTrophies = "Achievements"
 	textConfirm  = "Give up?"
 
 	HeroName = "Hero"
@@ -36,7 +40,17 @@ const (
 	TextBlocked     = "Blocked"
 	TextInterrupted = "Interrupted"
 	TextResisted    = "Immune"
-	TextFinds       = "Take one"
+	TextPack        = "Booster pack"
+	TextNewSkills   = "New skills"
+	TextMaterial    = "Material"
+	TextNeedsSocket = "%s needs a socket first"
+	TextInSkill     = "When you use %s"
+	TextScrap       = "Scrap"
+	TextRawFrom     = "Scouts bring it raw from %s"
+	TextRare        = "Rare"
+
+	TextChallenge   = "Challenge"
+	TextAchievement = "Achievement"
 )
 
 const (
@@ -54,14 +68,43 @@ const (
 	continueAfter      = 800 * time.Millisecond // so that no stray tap skips the result
 	fleeConfirm        = 3 * time.Second
 	bossGoldFactor     = 5
-	findsPerBoss       = 3 // skills to choose from
+	ScoutSteps         = 3  // runs won or scouts hired until a task is done
+	scoutPriceFactor   = 10 // times the gold per enemy, a little less than a run brings
+	skillsPerPack      = 3
+	scrapPerPack       = 3
+	rawPerPack         = 1                      // of the area's own stone
+	SocketPrice        = 3                      // scrap
+	CutPrice           = 2                      // raw stones
+	commonWeight       = 5                      // so many times more often than a rare skill is a common one drawn
+	packShown          = 900 * time.Millisecond // until everything has come out
 	enemyHPPerStage    = 10
 	enemyPowerPerStage = 1
 	bossHP             = 320 // percent of what its kind has, because the hero has grown on the way
+	challengeGold      = 4   // times the gold per enemy
+	AchievementReward  = 3   // supplies
+	narrowHP           = 10  // or less left makes a fight a close one
+	NewsShown          = 2400 * time.Millisecond
 	rankXPBase         = 150
 	rankXPPerRank      = 125
 	rankXPMax          = 1050
 )
+
+// How long a gem rests after it worked.
+const (
+	gemRestWeapon = 4 * time.Second
+	gemRestOther  = 8 * time.Second
+)
+
+// Gems are the stones to be found, one for each area that can be explored.
+var Gems = []Gem{
+	{Set: setByID("basic"), Stone: "Amber", Text: "%d energy", Effect: Effect{Do: doGainEnergy, Amount: 1}},
+	{Set: setByID("fire"), Stone: "Ruby", Text: "%d burn", Effect: Effect{Do: doApply, Status: Burn, Amount: 1, To: byFoe}},
+	{Set: setByID("wild"), Stone: "Tiger's Eye", Text: "Bleed for %d seconds", Effect: Effect{Do: doApply, Status: Bleed, Amount: 3, To: byFoe}},
+	{Set: setByID("ritual"), Stone: "Moonstone", Text: "%d shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 1, To: bySelf}},
+}
+
+// stepNames are the words on the button of the workshop.
+var stepNames = [...]string{OpenSocket: "Open", CutGem: "Cut", SetGem: "Set", RemoveGem: "Remove"}
 
 // The rules of the bar combat.
 const (
@@ -118,6 +161,12 @@ var (
 	starterSkills  = []string{"basic_jab", "basic_breather", "basic_heavy"}
 )
 
+// rareSkills seldom come out of a pack while common ones are left: one
+// great move for each area but the first.
+var rareSkills = []string{
+	"fire_sunfall", "wild_croc", "ritual_howl",
+}
+
 // slotKinds is what fits into the four slots of a loadout. Free slots take
 // everything, another attack or heal as well.
 var slotKinds = [...]string{Auto, Heal, Free, Free}
@@ -151,14 +200,43 @@ type Area struct {
 	Rank     int // rank needed to enter
 	Stages   int
 	Gold     int // per enemy
+
+	Challenges []Challenge
 }
+
+// Reward is the gold for each challenge.
+func (a Area) Reward() int { return a.Gold * challengeGold }
 
 // allAreas lists every area in the order they unlock.
 var allAreas = []Area{
-	{Set: setByID("basic"), Supplies: 0, Rank: 1, Stages: 8, Gold: 5},
-	{Set: setByID("fire"), Supplies: 2, Rank: 2, Stages: 10, Gold: 8},
-	{Set: setByID("wild"), Supplies: 2, Rank: 2, Stages: 10, Gold: 8},
-	{Set: setByID("ritual"), Supplies: 4, Rank: 3, Stages: 12, Gold: 12},
+	{Set: setByID("basic"), Supplies: 0, Rank: 1, Stages: 8, Gold: 5, Challenges: []Challenge{
+		{"boss", beatBoss("Locust")},
+		{"perfects", perfectsInARow(5)},
+		{"poison", foeHas(4, Poison, "Poison")},
+		{"stops", stopBigMoves(5)},
+		{"healthy", winHealthy(80)},
+	}},
+	{Set: setByID("fire"), Supplies: 2, Rank: 2, Stages: 10, Gold: 8, Challenges: []Challenge{
+		{"boss", beatBoss("Foundry Mother")},
+		{"burn", foeHas(5, Burn, "Burn")},
+		{"hit", hitFor(115)},
+		{"stops", stopBigMoves(8)},
+		{"time", winWithin(90 * time.Second)},
+	}},
+	{Set: setByID("wild"), Supplies: 2, Rank: 2, Stages: 10, Gold: 8, Challenges: []Challenge{
+		{"boss", beatBoss("Mantis")},
+		{"wolves", heroHas(2, Ally, "Helpers")},
+		{"counter", movesInARow(80)},
+		{"unhurt", unhurtFight()},
+		{"noheal", winWithoutHealing()},
+	}},
+	{Set: setByID("ritual"), Supplies: 4, Rank: 3, Stages: 12, Gold: 12, Challenges: []Challenge{
+		{"boss", beatBoss("Lich")},
+		{"perfects", perfectsInARow(15)},
+		{"helpers", heroHas(3, Ally, "Helpers")},
+		{"time", winWithin(100 * time.Second)},
+		{"set", winWithSet("ritual")},
+	}},
 	// From here on they wait for their scenery.
 	{Set: setByID("earth"), Supplies: 3, Rank: 3, Stages: 10, Gold: 12},
 	{Set: setByID("forest"), Supplies: 3, Rank: 3, Stages: 10, Gold: 12},
@@ -173,3 +251,15 @@ var allAreas = []Area{
 
 // Areas are the ones that can be explored.
 var Areas = allAreas[:4]
+
+// Worlds group the areas. The names are preliminary, like all others.
+var Worlds = []World{
+	{ID: "green", Name: "Green World", Areas: Areas, Achievements: []Achievement{
+		{Key: "foes", Name: "Pest Control", Text: "Defeat 250 foes", Need: 250, count: foesBeaten},
+		{Key: "perfects", Name: "Metronome", Text: "Finish 500 moves perfectly", Need: 500, count: perfectsDone},
+		{Key: "narrow", Name: "Close Call", Text: "Win a fight with 10 HP or less left", Need: 1, count: narrowWins},
+		{Key: "master", Name: "Local Hero", Text: "Finish all challenges of one area", Need: 1, count: areasMastered},
+		{Key: "skills", Name: "Collector", Text: "Find every skill of this world", count: skillsFound},
+		{Key: "challenges", Name: "Nothing Left", Text: "Finish every challenge of this world", count: challengesDone},
+	}},
+}

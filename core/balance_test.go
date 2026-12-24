@@ -17,6 +17,8 @@ type bot struct {
 	early    int           // percent of the moves it finishes early
 	answers  bool          // keeps its instants for the big moves of the enemy
 
+	sockets map[string]string // the gems in its skills
+
 	idle, seen time.Duration
 	plans      bool // to finish the running move early
 	rng        *rand.Rand
@@ -207,27 +209,38 @@ type fights struct {
 	hp       int // left at the end, percent
 }
 
-// explore lets b play a whole area with the loadout.
-func (b *bot) explore(a Area, l Loadout, seed uint64) fights {
+// run lets b play a whole area with the loadout. each is called in every frame
+// of a fight.
+func (b *bot) run(a Area, l Loadout, seed uint64, each ...func(r *Run)) *Run {
 	g := NewGame(Options{})
 	g.rng = rand.New(rand.NewPCG(seed, 1))
-	g.Profile.Supplies, g.Profile.Loadout = a.Supplies, l
+	g.Profile.Supplies, g.Profile.Loadout, g.Profile.Sockets = a.Supplies, l, b.sockets
 	g.startRun(a)
 	r := g.Screen.(*Run)
 	b = b.fresh(seed)
-	var out fights
 	for range 60 * 1200 {
 		if r.Outcome != Fighting {
 			break
 		}
 		if !r.Between() {
-			out.fighting += frame
-			if r.Enemy.Boss {
-				out.boss += frame
+			for _, f := range each {
+				f(r)
 			}
 		}
 		g.Update(b.play(&r.Hero, &r.Enemy.Fighter, frame), frame)
 	}
+	return r
+}
+
+// explore plays like run and counts what happened.
+func (b *bot) explore(a Area, l Loadout, seed uint64) fights {
+	var out fights
+	r := b.run(a, l, seed, func(r *Run) {
+		out.fighting += frame
+		if r.Enemy.Boss {
+			out.boss += frame
+		}
+	})
 	out.won, out.stages, out.hp = r.Outcome == Won, r.Stage, r.Hero.HP*100/r.Hero.MaxHP
 	return out
 }

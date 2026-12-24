@@ -17,8 +17,10 @@ func draw(g *core.Game, view *scene, h *hud) {
 		drawTraining(g, s, view, h)
 	case *core.Picker:
 		h.picker(g, s, view)
-	case *core.Finds:
-		h.finds(g, s, view)
+	case *core.Workshop:
+		h.workshop(g, s, view)
+	case *core.Pack:
+		h.pack(g, s, view)
 	case *core.Menu:
 		switch s.Kind {
 		case core.Town:
@@ -27,13 +29,18 @@ func draw(g *core.Game, view *scene, h *hud) {
 			h.areas(g, s, view)
 		case core.OptionList:
 			h.options(g, s, view)
+		case core.Briefing:
+			h.briefing(g, s, view)
+		case core.Trophies:
+			h.trophies(g, s, view)
 		}
 		h.selection(g, s.ButtonList)
 	}
 }
 
-// townMarks are the signs of the four buttons in town.
-var townMarks = [...]string{"path", "slots", "dummy", "gear"}
+// townMarks are the signs of the buttons in town, the last one of the
+// workshop above the others.
+var townMarks = [...]string{"path", "slots", "dummy", "gear", "anvil"}
 
 func (h *hud) town(g *core.Game, m *core.Menu, view *scene) {
 	view.drawMenu(1, true)
@@ -60,6 +67,15 @@ func (h *hud) town(g *core.Game, m *core.Menu, view *scene) {
 			continue
 		}
 		selected := g.Keys && i == m.Selected
+		if i == len(skillX) {
+			c := ivory
+			if selected {
+				c = amber
+			}
+			h.mark("anvil", 566, 288, 3, solid, c)
+			h.text(b.Label, 566, 300, 2, 0.5, rl.White)
+			continue
+		}
 		c, z, up := ivory, float32(4), float32(0)
 		if i == 0 {
 			c, z = amber, 5
@@ -95,7 +111,12 @@ func (h *hud) heading(m *core.Menu) {
 // areas shows every area as a window into it, three on a page.
 func (h *hud) areas(g *core.Game, m *core.Menu, view *scene) {
 	view.drawMenu(0.35, false)
-	h.heading(m)
+	h.leave(0.9)
+	// The name of the world leads to its achievements.
+	box(80, 6, 322, 60, with(ink, 0.75))
+	h.text(m.World.Name, 92, 25, 3, 0, ivory)
+	h.mark("trophy", 326, 52, 2, solid, gold)
+	h.text(strconv.Itoa(g.Profile.AchievementsEarned(m.World))+"/"+strconv.Itoa(len(m.World.Achievements)), 346, 29, 2, 0, ivory)
 	h.wealth(g.Profile)
 	for i, a := range m.Areas() {
 		r := m.Buttons[i].Area
@@ -116,9 +137,13 @@ func (h *hud) areas(g *core.Game, m *core.Menu, view *scene) {
 			h.text("Rank "+strconv.Itoa(a.Rank), mid, y+132, 3, 0.5, ivory)
 			continue
 		}
-		found, all := g.Found(a.Set)
-		h.text(strconv.Itoa(found)+"/"+strconv.Itoa(all), mid+12, y+178, 2, 0.5, ivory)
-		h.mark("slots", mid-36, y+197, 1, solid, hue(a.Color))
+		found, all := g.Profile.Found(a.Set)
+		h.mark("scout", mid-34, y+170, 1, solid, amber)
+		h.steps(g.Profile.Scouted(a), mid+14, y+158, 10, 1, false)
+		h.mark("slots", mid-74, y+197, 1, solid, hue(a.Color))
+		h.text(strconv.Itoa(found)+"/"+strconv.Itoa(all), mid-60, y+178, 2, 0, ivory)
+		h.mark("trophy", mid+32, y+196, 1, solid, gold)
+		h.text(strconv.Itoa(g.Profile.ChallengesDone(a))+"/"+strconv.Itoa(len(a.Challenges)), mid+44, y+178, 2, 0, ivory)
 		for j := range a.Supplies {
 			at := mid + (float32(j)-float32(a.Supplies-1)/2)*32
 			if j < g.Profile.Supplies {

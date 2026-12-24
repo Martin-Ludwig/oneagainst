@@ -43,12 +43,28 @@ def door(u, v):
 def onward(u, v): return door(-u, v)
 def slots(u, v):
     y = 2 * v - 1; return .12 < abs(u) < .95 and .12 < abs(y) < .95 and not (u > 0 and y > 0 and .34 < u < .73 and .34 < y < .73)
+def scout(u, v):
+    lens = math.hypot(abs(u) - .54, (v - .7) / .42); return (lens < .46 and not .16 < lens < .27) or (v < .62 and .2 < abs(u) < .34 + v) or (.3 < v < .5 and abs(u) < .3)
+def booster(u, v):
+    if v < .13 or v > .87: return int((u + 1) * 5.5) % 2 == 0 or .06 < v < .94
+    return abs(u) < .94 and not .17 < v < .21 and not .79 < v < .83 and not (abs(u) < .55 and math.sqrt(abs(u) / .8) + math.sqrt(abs(v - .5) / .27) < 1)
+
+def trophy(u, v):
+    if v < .08: return abs(u) < .72
+    if v < .56: return abs(u) < .56 * math.sqrt(1 - (v / .6) ** 4) or (.1 < v < .42 and .74 < abs(u) < .98) or (.08 < v < .16 or .36 < v < .46) and .5 < abs(u) < .9
+    return abs(u) < .14 if v < .8 else abs(u) < (.34 if v < .88 else .62)
+def anvil(u, v):
+    return (v < .4 and -.72 < u < 1) or (.04 < v < .3 and -1 - (v - .3) * .8 < u < 0) or (.4 <= v < .74 and abs(u - .1) < .32) or (v >= .74 and abs(u - .1) < .68)
+def check(u, v):
+    y = 2 * v - 1; return abs(y - (u + .35 if u < -.25 else -u * 1.05 - .16) - .3) < .36
 
 MARKS = [('steel', steel, 8, 13), ('steelBig', steel, 12, 22), ('venom', venom, 8, 13), ('venomBig', venom, 12, 22),
          ('blood', blood, 8, 13), ('bloodBig', blood, 12, 22), ('kick', kick, 18, 17), ('slow', slow, 7, 11),
          ('door', door, 11, 10), ('pack', pack, 14, 16), ('packSmall', pack, 11, 12), ('packHuge', pack, 22, 26),
          ('coin', coin, 11, 11), ('star', star, 11, 11), ('lock', lock, 15, 18), ('path', path, 16, 16),
-         ('dummy', dummy, 15, 16), ('gear', gear, 16, 16), ('onward', onward, 11, 10), ('slots', slots, 18, 18)]
+         ('dummy', dummy, 15, 16), ('gear', gear, 16, 16), ('onward', onward, 11, 10), ('slots', slots, 18, 18),
+         ('scout', scout, 16, 13), ('booster', booster, 22, 27),
+         ('trophy', trophy, 15, 16), ('check', check, 14, 12), ('anvil', anvil, 20, 15)]
 
 # Letters are five pixels wide, one hexadecimal pair for each of seven rows.
 FONT = dict(l.split(':', 1) for l in '''A:0E11111F111111 B:1E11111E11111E C:0E11101010110E D:1E11111111111E E:1F10101E10101F F:1F10101E101010 G:0E11101711110F

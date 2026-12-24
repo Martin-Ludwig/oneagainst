@@ -23,6 +23,8 @@ type Fighter struct {
 	Last        Landing
 	Lost        Loss
 
+	Deeds Deeds
+
 	states    [statusCount]state
 	charging  int           // the chain whose move is in the bar, or was the last one there
 	steady    time.Duration // until it can be interrupted again
@@ -170,6 +172,7 @@ func (f *Fighter) press(i int, foe *Fighter) {
 
 // forget remembers the running move for display, before it is thrown away.
 func (f *Fighter) forget() {
+	f.Deeds.Streak = 0
 	f.Lost = Loss{Move: f.Bar.Move, Progress: f.Bar.Progress(), Counter: f.Bar.Counter}
 }
 
@@ -226,6 +229,7 @@ func (f *Fighter) change(h Hit) {
 		return
 	}
 	f.HP = max(min(f.HP+h.HP, f.MaxHP), 0)
+	f.Deeds.Hurt += max(-h.HP, 0)
 	if n := len(f.Hits); n > 0 && f.Hits[n-1].Tick == h.Tick && f.Hits[n-1].Age <= 0 {
 		h.Nth, h.Age = f.Hits[n-1].Nth+1, f.Hits[n-1].Age-hitsApart
 	}
@@ -237,7 +241,7 @@ func (f *Fighter) begin(foe *Fighter) {
 	f.wasLow = false
 	for i := range f.Chains {
 		c := &f.Chains[i]
-		c.rest = 0
+		c.rest, c.gemRest = 0, 0
 		if p := c.Skill.Passive; p != nil && p.Trigger == onInterval {
 			c.rest = p.Seconds
 		}
@@ -276,6 +280,7 @@ func (f *Fighter) advance(dt time.Duration, foe *Fighter) {
 	for i := range f.Chains {
 		f.Chains[i].advance(dt, f.Charging(i))
 		f.Chains[i].rest = max(f.Chains[i].rest-dt, 0)
+		f.Chains[i].gemRest = max(f.Chains[i].gemRest-dt, 0)
 	}
 	f.trigger(onInterval, foe)
 	if !f.wasLow && f.HP*100 < f.MaxHP*lowHP {

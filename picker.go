@@ -114,7 +114,11 @@ func (h *hud) describe(s *core.Skill, usable bool) {
 	}
 	if !usable {
 		h.mark("lock", 27, 474, 1, solid, ivory)
-		h.text("Beat the boss of "+placeOf(s), 46, 460, 2, 0, gold)
+		where := "Scouts find it in " + setOf(s).Place
+		if s.Rare() {
+			where = "Rare. " + where
+		}
+		h.text(where, 46, 460, 2, 0, gold)
 		return
 	}
 	if len(s.Stages) > 1 { // the way of the combo
@@ -126,42 +130,8 @@ func (h *hud) describe(s *core.Skill, usable bool) {
 	}
 }
 
-func placeOf(s *core.Skill) string {
-	for _, set := range core.Sets {
-		if set.ID == s.Set {
-			return set.Place
-		}
-	}
-	return ""
-}
-
-// finds shows the skills that a boss left behind, one of which the player takes.
-func (h *hud) finds(g *core.Game, f *core.Finds, view *scene) {
-	view.drawMenu(0.3, false)
-	h.text(core.TextFinds, 320, 18, 5, 0.5, rl.White)
-	for i, s := range f.Skills {
-		a := f.Buttons[i].Area
-		x, y, w, height := float32(a.X), float32(a.Y), float32(a.W), float32(a.H)
-		mid, c, edge := x+w/2, hue(s.Color), float32(3)
-		if i == f.Chosen {
-			h.shine(mid, y+height/2, w*2, height*1.6, with(c, 0.7))
-			c, edge = rl.White, 5
-		}
-		box(x-edge, y-edge, w+2*edge, height+2*edge, c)
-		box(x, y, w, height, rl.Color{R: 24, G: 18, B: 34, A: 255})
-		h.framed(s, 0, mid, y+62, 96, 2, hue(s.Color), rl.White)
-		h.pips(s, -1, mid, y+126, 1)
-		h.text(s.Name, mid, y+140, 2, 0.5, rl.ColorLerp(hue(s.Color), rl.White, 0.3))
-		next := h.paragraph(s.Text, mid, y+166, 2, 0.5, w-12, ivory)
-		if s.Passive != nil {
-			h.paragraph(s.Passive.Text, mid, next+6, 2, 0.5, w-12, rl.ColorLerp(hue(s.Color), rl.White, 0.3))
-		}
-	}
-	take := f.Buttons[len(f.Skills)]
-	if !take.Disabled {
-		a := take.Area
-		box(float32(a.X), float32(a.Y)+6, float32(a.W), float32(a.H)-12, ivory)
-		h.write(take.Label, 320, float32(a.Y)+28, 5, 0.5, 0, ink)
-	}
-	h.selection(g, f.ButtonList)
+// setOf is the set that s belongs to. There is always one.
+func setOf(s *core.Skill) *core.Set {
+	i := slices.IndexFunc(core.Sets, func(set *core.Set) bool { return set.ID == s.Set })
+	return core.Sets[i]
 }

@@ -47,6 +47,9 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 		h.leave(0.6)
 		if show > 0 {
 			h.trail(r.Area.Stages, r.Stage, 320, 28, 22, show)
+			if r.Time > 0 { // for the challenges against the clock
+				h.text(core.Clock(r.Time), 620, 18, 3, 1, with(ivory, show))
+			}
 			if !r.Between() {
 				if r.Stage == 1 {
 					h.text(r.Area.Place, 320, 50, 2, 0.5, with(ivory, show))
@@ -57,6 +60,9 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	}
 	if r.LevelUp > 0 {
 		h.text("Level "+strconv.Itoa(r.Level), heroX, 84, 3, 0.5, with(rl.White, float32(r.LevelUp)/float32(400*time.Millisecond)))
+	}
+	if !r.Fleeing() {
+		h.headline(r)
 	}
 	h.selection(g, r.ButtonList)
 }
@@ -500,6 +506,13 @@ func (h *hud) skill(f, foe *core.Fighter, i int, x float32, names bool) {
 		}
 	}
 
+	if gem := now.Gem; gem != nil {
+		q := float32(now.Sparkled) / float32(400*time.Millisecond)
+		if q > 0 {
+			h.shine(left+84, top+84, 120, 120, with(hue(gem.Color), q))
+		}
+		h.stone(gem, left+84, top+84, 1+0.6*q, tint)
+	}
 	if now.Fired > 0 { // its passive worked
 		q := float32(now.Fired) / float32(400*time.Millisecond)
 		h.shine(at, y, 190, 190, with(hue(c.Skill.Spark), q))
@@ -552,6 +565,7 @@ func (h *hud) result(g *core.Game, r *core.Run) {
 	in := smooth(float32(r.Ended) / float32(500*time.Millisecond))
 	if r.Outcome == core.Won {
 		h.text(core.TextVictory, 320, 40, 9, 0.5, with(rl.White, in))
+		h.text(core.Clock(r.Time), 320, 118, 3, 0.5, with(ivory, in))
 		for i, won := range [...]struct {
 			mark  string
 			n     int
@@ -561,12 +575,22 @@ func (h *hud) result(g *core.Game, r *core.Run) {
 			h.mark(won.mark, 399, y, 3, solid, with(won.color, in))
 			h.text(fmt.Sprintf("+%d", won.n), 427, y-31, 4, 0, with(ivory, in))
 		}
+		if r.Scouted > 0 {
+			h.mark("scout", 399, 294, 2, solid, with(amber, in))
+			h.steps(r.Scouted, 472, 272, 18, in, true)
+		}
 	} else {
 		box(0, 0, screenWidth, screenHeight, with(rl.Color{R: 12, G: 8, B: 18, A: 170}, in))
 		h.text(core.TextDefeated, 320, 40, 7, 0.5, with(rl.Color{R: 207, G: 198, B: 214, A: 255}, in))
 		h.trail(r.Area.Stages, r.Stage, 320, 116, 22, in)
 		h.text(core.TextRunLost, 320, 346, 3, 0.5, with(rl.Color{R: 207, G: 198, B: 214, A: 255}, in))
 	}
+	// Goals reached on the way, also in a run that was lost.
+	first := float32(308)
+	if r.Outcome != core.Won {
+		first = 156
+	}
+	h.reached(r, first, in)
 	if b := r.Buttons[0]; !b.Disabled {
 		h.text(b.Label, 320, 416, 4, 0.5, rl.White)
 		box(268, 474, 104, 4, ivory)

@@ -177,8 +177,9 @@ func smooth(t float32) float32 {
 	return t * t * (3 - 2*t)
 }
 
-func sin(v float32) float32 { return float32(math.Sin(float64(v))) }
-func cos(v float32) float32 { return float32(math.Cos(float64(v))) }
+func sin(v float32) float32  { return float32(math.Sin(float64(v))) }
+func cos(v float32) float32  { return float32(math.Cos(float64(v))) }
+func sqrt(v float32) float32 { return float32(math.Sqrt(float64(v))) }
 
 // dial is where the ring around the foe goes. A boss needs a larger one.
 func (s *scene) dial() dial {

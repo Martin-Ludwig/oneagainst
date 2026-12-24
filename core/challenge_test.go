@@ -1,0 +1,219 @@
+package core
+
+import (
+	"slices"
+	"testing"
+	"time"
+)
+
+func TestChallengesAreWellFormed(t *testing.T) {
+	for _, a := range Areas {
+		if len(a.Challenges) != 5 {
+			t.Errorf("%s has %d challenges, the briefing shows 5", a.Place, len(a.Challenges))
+		}
+		if a.Challenges[0].Goal.Text != "Beat the "+a.Boss.Name {
+			t.Errorf("%s: %q, but the boss is %s", a.Place, a.Challenges[0].Goal.Text, a.Boss.Name)
+		}
+		if WorldOf(a) == nil {
+			t.Errorf("%s belongs to no world", a.Place)
+		}
+		var keys []string
+		for _, c := range a.Challenges {
+			if slices.Contains(keys, c.Key) {
+				t.Errorf("%s: the key %q is there twice", a.Place, c.Key)
+			}
+			keys = append(keys, c.Key)
+		}
+	}
+	for _, w := range Worlds {
+		var keys []string
+		for _, a := range w.Achievements {
+			if slices.Contains(keys, a.Key) {
+				t.Errorf("%s: the key %q is there twice", w.Name, a.Key)
+			}
+			keys = append(keys, a.Key)
+			if _, need := a.Progress(&Profile{}, &w); need == 0 {
+				t.Errorf("%s: %q needs nothing", w.Name, a.Name)
+			}
+		}
+	}
+}
+
+// A challenge pays at once and only once, and a defeat does not take it back.
+func TestChallengeOutlastsDefeat(t *testing.T) {
+	store := &memStore{}
+	g := NewGame(Options{Store: store})
+	area := Areas[0]
+	i := slices.IndexFunc(area.Challenges, func(c Challenge) bool { return c.Key == "poison" })
+	poison := area.Challenges[i]
+	for range 2 {
+		g.startRun(area)
+		r := g.Screen.(*Run)
+		r.Enemy.give(Poison, 5, &r.Hero)
+		wait(g, 2*frame)
+		if n, _ := r.Headline(); g.Profile.Gold != area.Reward() || !g.Profile.Done(area, poison) {
+			t.Fatalf("gold %d, headline %v; want %d once", g.Profile.Gold, n, area.Reward())
+		}
+		r.Hero.HP = 0
+		wait(g, 2*frame)
+	}
+	if p := NewGame(Options{Store: store}).Profile; !p.Done(area, poison) || p.Gold != area.Reward() {
+		t.Errorf("saved: %v, %d gold", p.Challenges, p.Gold)
+	}
+}
+
+func TestNewsComeOneAfterTheOther(t *testing.T) {
+	g := NewGame(Options{})
+	r := startMeadow(t, g)
+	r.News = []News{{Text: "a"}, {Text: "b"}}
+	for _, want := range []string{"a", "b"} {
+		if n, _ := r.Headline(); n == nil || n.Text != want {
+			t.Fatalf("headline %v, want %s", n, want)
+		}
+		wait(g, NewsShown)
+	}
+	if n, _ := r.Headline(); n != nil {
+		t.Errorf("headline %v stays", n)
+	}
+}
+
+func TestStreakOfPerfects(t *testing.T) {
+	hero, foe := newHero(defaultLoadout), newHero(defaultLoadout)
+	press := func(share int) { // when the bar is so full
+		hero.press(0, &foe)
+		hero.Bar.Charged = hero.Bar.Time * time.Duration(share) / 100
+	}
+	press(95)
+	press(95)
+	press(95)
+	if d := hero.Deeds; d.Streak != 2 || d.Perfects != 2 {
+		t.Errorf("deeds = %+v, want 2 in a row", d)
+	}
+	hero.press(1, &foe)
+	press(10)
+	hero.press(0, &foe) // too early
+	if d := hero.Deeds; d.Streak != 0 || d.Perfects < 3 {
+		t.Errorf("deeds = %+v, a move thrown away ends the streak", d)
+	}
+}
+
+func TestOnlyBigMovesCountAsStopped(t *testing.T) {
+	hero, foe := newHero(defaultLoadout), newHero(defaultLoadout)
+	kick := 3
+	for _, stage := range []int{0, 2} { // of the blade, the last is big
+		hero.Chains[kick].Cooldown, hero.Energy = 0, MaxEnergy
+		foe.steady, foe.Chains[0].Stage = 0, stage
+		foe.press(0, &hero)
+		hero.press(kick, &foe)
+	}
+	if hero.Deeds.Stopped != 1 {
+		t.Errorf("stopped %d big moves, want 1", hero.Deeds.Stopped)
+	}
+}
+
+func TestCloseCallCountsForTheWorld(t *testing.T) {
+	g := NewGame(Options{})
+	r := startMeadow(t, g)
+	r.Hero.HP, r.Enemy.HP = narrowHP, 0
+	wait(g, 2*frame)
+	w := WorldOf(r.Area)
+	if got := g.Profile.Tallies[w.ID]; got.Narrow != 1 || got.Foes != 1 {
+		t.Errorf("tally = %+v", got)
+	}
+	if n := g.Profile.AchievementsEarned(w); n != 1 || g.Profile.Supplies != AchievementReward {
+		t.Errorf("%d achievements and %d supplies", n, g.Profile.Supplies)
+	}
+}
+
+func TestBriefingShowsAreasWithoutSupplies(t *testing.T) {
+	g := NewGame(Options{Store: &memStore{data: []byte(`{"rank":3}`)}})
+	tap(t, g, textExplore)
+	tap(t, g, Areas[1].Place)
+	m := g.Screen.(*Menu)
+	if m.Kind != Briefing || !m.Buttons[0].Disabled {
+		t.Errorf("kind %v, start disabled %v; want a briefing that cannot start", m.Kind, m.Buttons[0].Disabled)
+	}
+	g.Update(Input{Back: true}, 0)
+	tap(t, g, textTrophies)
+	if m := g.Screen.(*Menu); m.Kind != Trophies {
+		t.Errorf("kind %v, want the achievements", m.Kind)
+	}
+}
+
+// Holding back the third stage lets the poison add up.
+func TestPoisonChallengeWorksWithTheFirstSkills(t *testing.T) {
+	hero, foe := newHero(defaultLoadout), newHero(defaultLoadout)
+	const poison = 2
+	hero.Energy = MaxEnergy
+	cast := func() {
+		hero.press(poison, &foe)
+		for hero.Bar.Move != nil {
+			hero.advance(frame, &foe)
+		}
+	}
+	cast()
+	cast()
+	for hero.Chains[poison].Stage > 0 {
+		hero.advance(frame, &foe)
+	}
+	cast()
+	if n := foe.Has(Poison); n < 4 {
+		t.Errorf("%d stacks, want 4", n)
+	}
+}
+
+// Every challenge must be possible with a loadout that suits it, and only
+// beating the boss may happen by the way for an average player with the first
+// skills.
+func TestChallengesAreFair(t *testing.T) {
+	const runs = 30
+	noHeal := func(r *Run) { r.Hero.Chains[1].Cooldown = time.Minute }
+	for _, c := range []struct {
+		area, key string
+		loadout   Loadout
+		each      []func(*Run)
+		least     int // of the runs of a good player
+	}{
+		{"basic", "boss", defaultLoadout, nil, 25},
+		{"basic", "perfects", defaultLoadout, nil, 15},
+		{"basic", "stops", defaultLoadout, nil, 3},
+		{"basic", "healthy", Loadout{"basic_blade", "basic_breather", "basic_heavy", "basic_kick"}, nil, 10},
+		{"fire", "boss", defaultLoadout, nil, 15},
+		{"fire", "burn", Loadout{"fire_gloves", "fire_sear", "fire_kindling", "fire_flash"}, nil, 10},
+		{"fire", "hit", Loadout{"fire_gloves", "fire_sear", "fire_kindling", "fire_flash"}, nil, 10},
+		{"fire", "stops", defaultLoadout, nil, 2},
+		{"fire", "time", defaultLoadout, nil, 10},
+		{"wild", "boss", defaultLoadout, nil, 15},
+		{"wild", "wolves", Loadout{"wild_claw", "wild_bear", "wild_wolves", "wild_croc"}, nil, 15},
+		{"wild", "counter", defaultLoadout, nil, 10},
+		{"wild", "unhurt", Loadout{"basic_blade", "wild_bear", "wild_shell", "wild_roar"}, nil, 1},
+		{"wild", "noheal", Loadout{"wild_claw", "wild_bear", "wild_shell", "wild_croc"}, []func(*Run){noHeal}, 5},
+		{"ritual", "boss", defaultLoadout, nil, 15},
+		{"ritual", "perfects", defaultLoadout, nil, 5},
+		{"ritual", "helpers", Loadout{"ritual_bell", "ritual_meal", "ritual_call", "ritual_ward"}, nil, 10},
+		{"ritual", "time", defaultLoadout, nil, 10},
+		{"ritual", "set", Loadout{"ritual_bell", "ritual_meal", "ritual_ward", "ritual_urn"}, nil, 10},
+	} {
+		t.Run(c.area+"/"+c.key, func(t *testing.T) {
+			t.Parallel()
+			area := Areas[slices.IndexFunc(Areas, func(a Area) bool { return a.ID == c.area })]
+			goal := area.Challenges[slices.IndexFunc(area.Challenges, func(x Challenge) bool { return x.Key == c.key })]
+			count := func(b bot, l Loadout, each ...func(*Run)) (done int) {
+				for seed := range uint64(runs) {
+					if b.run(area, l, seed, each...).game.Profile.Done(area, goal) {
+						done++
+					}
+				}
+				return done
+			}
+			good, average := count(bots[2], c.loadout, c.each...), count(bots[1], defaultLoadout)
+			t.Logf("%-12s %-28s good %2d, average by the way %2d of %d", area.Place, goal.Goal.Text, good, average, runs)
+			if good < c.least {
+				t.Errorf("%s: %q was reached in only %d of %d runs", area.Place, goal.Goal.Text, good, runs)
+			}
+			if c.key != "boss" && average > runs*9/10 {
+				t.Errorf("%s: %q happens by the way", area.Place, goal.Goal.Text)
+			}
+		})
+	}
+}

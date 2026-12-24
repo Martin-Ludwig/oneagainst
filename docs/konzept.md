@@ -57,7 +57,30 @@ Im Doc offen, so umgesetzt:
 
 **Gebiete:** Jedes Set hat ein Gebiet. Spielbar sind Green Meadow (Basic), Cinder Works (Fire), Jungle (Wild) und Graveyard (Ritual). Die anderen neun stehen als Daten bereit (`allAreas`), ihnen fehlen Landschaft und Figuren.
 
-**Freischalten:** Jeder Boss lässt drei Skills seines Sets da, die man noch nicht hat; einen davon behält man. Gibt es keine mehr, gibt es doppeltes Boss-Gold. Neue Spieler und alte Spielstände besitzen Blade, Blood, Poison, Kick, Quick Jab, Breather und Heavy Swing.
+**Challenges:** Jedes Gebiet hat fünf, wie die Ziele eines Levels in Tony Hawk's Pro Skater. Man sieht sie vor dem Start und kann mehrere in einem Lauf schaffen.
+
+- Geschafft ist geschafft: Eine Challenge zählt sofort, auch wenn der Lauf danach verloren geht. Sie zahlt einmal das Vierfache des Goldes je Gegner.
+- Die erste ist immer der Boss. Die anderen verlangen Können (Perfects, Zeit, unverletzt) oder andere Skills als die, mit denen man gerade gut durchkommt. So lohnt sich die Rückkehr.
+- Die Regeln stehen in `core/challenge.go`, die Listen und Zahlen in `core/content.go`. Gespeichert wird der Schlüssel (`basic/poison`): Zahlen darf man ändern, Schlüssel nicht.
+- `go test ./core -run Fair -v` zeigt, wie oft simulierte Spieler jede Challenge schaffen, und schlägt an, wenn eine unmöglich ist oder nebenbei passiert.
+
+**Achievements:** Gehören zur Welt und laufen über viele Läufe. Die vier spielbaren Gebiete sind die erste Welt, „Green World“ (Name vorläufig). Jedes gibt 3 Vorräte.
+
+**Freischalten:** Ein gewonnener Lauf gibt nur Gold und Erfahrung. Skills finden die Scouts: Jedes Gebiet hat einen Auftrag mit drei Schritten. Ein gewonnener Lauf füllt einen, ein angeheuerter Scout für Gold auch (Preis: das Zehnfache des Goldes je Gegner, etwas weniger als ein Lauf einbringt). Ein fertiger Auftrag bringt ein Booster-Pack mit bis zu drei zufälligen Skills des Gebiets, die man noch nicht hat; danach beginnt er von vorn. Sind alle Skills gefunden, enthält das Pack nur noch Material. Bei Niederlage gibt es keinen Schritt. Seltene Skills (`rareSkills` in `core/content.go`, ein großer Zug je Gebiet außer dem ersten) zieht man fünfmal seltener als gewöhnliche. Außerdem liegt in jedem Pack Material (siehe „Edelsteine und Werkstatt“), aber nie Gold. Neue Spieler und alte Spielstände besitzen Blade, Blood, Poison, Kick, Quick Jab, Breather und Heavy Swing.
+
+**Edelsteine und Werkstatt:** In der Geschichte steckt jeder Skill in einem Ring, im Spiel heißt er weiter Skill. Jeder Skill kann eine Fassung für einen Edelstein bekommen. Der Stein wirkt, wenn man den Skill benutzt: im Angriffsplatz einfach und höchstens alle 4 s, in den anderen Plätzen doppelt und höchstens alle 8 s. Ohne diese Pause gehörte jeder Stein an den Angriff.
+
+| Stein | Gebiet | Im Angriff | Sonst |
+|---|---|---|---|
+| Amber | Green Meadow | 1 Energie | 2 Energie |
+| Ruby | Cinder Works | 1 Burn | 2 Burn |
+| Tiger's Eye | Jungle | 3 s Bleed | 6 s Bleed |
+| Moonstone | Graveyard | 1 Schild | 2 Schild |
+
+- Jedes Booster-Pack enthält 3 Schrott (Scrap) und 1 Rohstein des Gebiets. Eine Fassung kostet 3 Schrott, ein Stein 2 Rohsteine. Einsetzen und Herausnehmen ist kostenlos, nichts geht verloren.
+- Die Steine nutzen dieselben Wirkungen wie die Skills (`core/gem.go`).
+- `go test ./core -run GemBalance -v` zeigt, wie viel ein Stein gegen stärkere Gegner hilft. Der Mondstein ist der stärkste und kommt deshalb aus dem letzten Gebiet.
+- Geplant: Skills schmieden (selten mit Schiffsstahl), die Ringe an der Kette auch im Skill-Bildschirm, später Schmuck.
 
 **Training:** eigenes Loadout mit allen 93 Skills und voller Kraft. Die Puppe holt alle 5 s langsam aus (Blutung für den Helden, Rage für sich), damit man Unterbrechen, Schutz, Reinigen und Entfernen ausprobieren kann.
 
@@ -101,7 +124,7 @@ Offen:
 - Auf dem RG 35 noch nicht getestet. Zu teuer? Zuerst `near` und `rays` weglassen.
 - Vorschlag: Gate schon ab 85 % statt 90 %. Beim Strike sind es heute 50 ms.
 
-Bilder neu erzeugen: `python3 art/build.py` (Figuren), `art/scene.py` und `art/scene_cinder.py` (Landschaft), `art/ui.py` (Zeichen und Schrift), danach `gofmt -w atlas.go marks.go`. Eine Figur beim Zeichnen ansehen: `art/preview.py wick <Bild>`. Skill-Daten: `art/skilldata.py <Entwurf>`. Skill-Bilder: `art/skills.py <Entwurf> <Ordner>`, daraus `skills.png` nach `assets/` und `icons.go` ins Hauptverzeichnis.
+Bilder neu erzeugen: `python3 art/build.py` (Figuren), `art/scene.py` und `art/scene_cinder.py` (Landschaft), `art/ui.py` (Zeichen und Schrift), `art/rings.py` (Ringe, Steine, Material), danach `gofmt -w atlas.go marks.go`. Eine Figur beim Zeichnen ansehen: `art/preview.py wick <Bild>`. Skill-Daten: `art/skilldata.py <Entwurf>`. Skill-Bilder: `art/skills.py <Entwurf> <Ordner>`, daraus `skills.png` nach `assets/` und `icons.go` ins Hauptverzeichnis.
 
 ## Später
 
@@ -122,8 +145,11 @@ Bilder neu erzeugen: `python3 art/build.py` (Figuren), `art/scene.py` und `art/s
 | Elite-Fähigkeit | `Perk` |
 | Skill mit seinen Stufen | `Skill`, eine Stufe `Move`, sein Stand im Kampf `Chain` |
 | Passive Wirkung | `Passive` |
+| Ziel in einem Gebiet | `Challenge`, was es verlangt `Goal`, was der Held dafür getan hat `Deeds` |
+| Gruppe von Gebieten | `World` mit `Achievement`, der Zähler dazu `Tally` |
 | Zustand (Buff, Debuff) | `Status` |
 | Thema mit Skills und Gebiet | `Set` |
 | Die vier gewählten Skills | `Loadout`, der Bildschirm dazu `Picker` |
-| Auswahl nach dem Boss | `Finds` |
+| Edelstein, Fassung, Schrott, Rohstein | `Gem`, `Sockets`, `Scrap`, `Raw`, der Bildschirm dazu `Workshop` |
+| Auftrag der Scouts, Booster-Pack | `Scouts`, `Pack` |
 | Kämpfer (Held, Gegner, Puppe) | `Fighter`, Gegner mit eigenem Verhalten `Enemy` |

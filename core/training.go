@@ -19,7 +19,7 @@ type Training struct {
 
 func (g *Game) showTraining() {
 	t := &Training{
-		Hero: newHero(g.Profile.Practice),
+		Hero: g.Profile.hero(g.Profile.Practice),
 		Dummy: Fighter{
 			Name: DummyName, HP: dummyHP, MaxHP: dummyHP, Power: 100, Energy: MaxEnergy,
 			Chains: []Chain{{Skill: &dummySwing}},
