@@ -19,6 +19,10 @@ type Profile struct {
 	Loadout    Loadout  `json:"loadout"`
 	Practice   Loadout  `json:"practice"`        // the loadout of the training
 	Finds      []string `json:"finds,omitempty"` // skills to pick one of
+
+	Challenges   []string         `json:"challenges,omitempty"`   // reached, as area/key
+	Achievements []string         `json:"achievements,omitempty"` // earned, as world/key
+	Tallies      map[string]Tally `json:"tallies,omitempty"`      // by world
 }
 
 // Store keeps the saved game. Every platform brings its own.
@@ -56,11 +60,17 @@ func (p *Profile) mend() {
 		}
 	}
 	p.Finds = slices.DeleteFunc(p.Finds, func(id string) bool { return unknown(id) || p.Owns(id) })
+	if p.Tallies == nil {
+		p.Tallies = map[string]Tally{}
+	}
 	if !p.Loadout.valid() || slices.ContainsFunc(p.Loadout[:], func(id string) bool { return !p.Owns(id) }) {
 		p.Loadout = defaultLoadout
 	}
 	if !p.Practice.valid() {
 		p.Practice = p.Loadout
+	}
+	for i := range Worlds {
+		p.award(&Worlds[i]) // what older games had reached already
 	}
 }
 

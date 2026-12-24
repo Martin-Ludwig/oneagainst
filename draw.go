@@ -27,6 +27,10 @@ func draw(g *core.Game, view *scene, h *hud) {
 			h.areas(g, s, view)
 		case core.OptionList:
 			h.options(g, s, view)
+		case core.Briefing:
+			h.briefing(g, s, view)
+		case core.Trophies:
+			h.trophies(g, s, view)
 		}
 		h.selection(g, s.ButtonList)
 	}
@@ -95,7 +99,12 @@ func (h *hud) heading(m *core.Menu) {
 // areas shows every area as a window into it, three on a page.
 func (h *hud) areas(g *core.Game, m *core.Menu, view *scene) {
 	view.drawMenu(0.35, false)
-	h.heading(m)
+	h.leave(0.9)
+	// The name of the world leads to its achievements.
+	box(80, 6, 322, 60, with(ink, 0.75))
+	h.text(m.World.Name, 92, 25, 3, 0, ivory)
+	h.mark("trophy", 326, 52, 2, solid, gold)
+	h.text(strconv.Itoa(g.Profile.AchievementsEarned(m.World))+"/"+strconv.Itoa(len(m.World.Achievements)), 346, 29, 2, 0, ivory)
 	h.wealth(g.Profile)
 	for i, a := range m.Areas() {
 		r := m.Buttons[i].Area
@@ -116,9 +125,11 @@ func (h *hud) areas(g *core.Game, m *core.Menu, view *scene) {
 			h.text("Rank "+strconv.Itoa(a.Rank), mid, y+132, 3, 0.5, ivory)
 			continue
 		}
-		found, all := g.Found(a.Set)
-		h.text(strconv.Itoa(found)+"/"+strconv.Itoa(all), mid+12, y+178, 2, 0.5, ivory)
-		h.mark("slots", mid-36, y+197, 1, solid, hue(a.Color))
+		found, all := g.Profile.Found(a.Set)
+		h.mark("slots", mid-74, y+197, 1, solid, hue(a.Color))
+		h.text(strconv.Itoa(found)+"/"+strconv.Itoa(all), mid-60, y+178, 2, 0, ivory)
+		h.mark("trophy", mid+32, y+196, 1, solid, gold)
+		h.text(strconv.Itoa(g.Profile.ChallengesDone(a))+"/"+strconv.Itoa(len(a.Challenges)), mid+44, y+178, 2, 0, ivory)
 		for j := range a.Supplies {
 			at := mid + (float32(j)-float32(a.Supplies-1)/2)*32
 			if j < g.Profile.Supplies {

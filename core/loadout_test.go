@@ -227,6 +227,8 @@ func TestButtonsAreLargeEnough(t *testing.T) {
 	check("town", g.Screen.(*Menu).ButtonList)
 	g.showAreas(0)
 	check("areas", g.Screen.(*Menu).ButtonList)
+	g.showBriefing(Areas[0], 0)
+	check("briefing", g.Screen.(*Menu).ButtonList)
 	g.showOptions()
 	check("options", g.Screen.(*Menu).ButtonList)
 	p := g.showPicker(true, g.showTown)

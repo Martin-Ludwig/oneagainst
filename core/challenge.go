@@ -1,0 +1,276 @@
+package core
+
+import (
+	"fmt"
+	"slices"
+	"time"
+)
+
+// Challenge is an optional goal of an area. It counts the moment it is reached,
+// even if the run is lost later, and it pays only once.
+type Challenge struct {
+	Key  string // unique within the area, saved: change numbers, not keys
+	Goal Goal
+}
+
+// Goal is what a challenge asks for.
+type Goal struct {
+	Text    string
+	reached func(r *Run) bool // asked after every frame of a run
+}
+
+// Deeds counts what a fighter did that challenges ask for.
+type Deeds struct {
+	Perfects int // moves finished early
+	Streak   int // of them in a row
+	Stopped  int // big moves of the foe that were interrupted
+	Hardest  int // damage of the hardest move
+	Heals    int // healing moves used
+	Hurt     int // HP lost
+}
+
+// The goals a challenge can have. The text is made from the same number that
+// is checked, so the two cannot differ.
+
+func beatBoss(name string) Goal {
+	return Goal{"Beat the " + name, (*Run).won}
+}
+
+func perfectsInARow(n int) Goal {
+	return Goal{fmt.Sprintf("%d perfects in a row", n), func(r *Run) bool { return r.Hero.Deeds.Streak >= n }}
+}
+
+func movesInARow(n int) Goal {
+	return Goal{fmt.Sprintf("Raise the counter to %d", n), func(r *Run) bool { return r.Hero.Bar.Counter >= n }}
+}
+
+func stopBigMoves(n int) Goal {
+	return Goal{fmt.Sprintf("Interrupt %d big moves", n), func(r *Run) bool { return r.Hero.Deeds.Stopped >= n }}
+}
+
+func hitFor(n int) Goal {
+	return Goal{fmt.Sprintf("Hit for %d with one move", n), func(r *Run) bool { return r.Hero.Deeds.Hardest >= n }}
+}
+
+func foeHas(n int, s Status, name string) Goal {
+	return Goal{fmt.Sprintf("Put %d %s on a foe", n, name), func(r *Run) bool { return r.Enemy.Has(s) >= n }}
+}
+
+func heroHas(n int, s Status, name string) Goal {
+	return Goal{fmt.Sprintf("Have %d %s at once", n, name), func(r *Run) bool { return r.Hero.Has(s) >= n }}
+}
+
+func unhurtFight() Goal {
+	return Goal{"Win a fight unhurt", func(r *Run) bool { return r.flawless }}
+}
+
+func winHealthy(percent int) Goal {
+	return Goal{fmt.Sprintf("Win with %d%% health left", percent), func(r *Run) bool {
+		return r.won() && r.Hero.HP*100 >= r.Hero.MaxHP*percent
+	}}
+}
+
+func winWithin(d time.Duration) Goal {
+	return Goal{"Win within " + Clock(d) + " minutes", func(r *Run) bool { return r.won() && r.Time <= d }}
+}
+
+func winWithoutHealing() Goal {
+	return Goal{"Win without a healing skill", func(r *Run) bool { return r.won() && r.Hero.Deeds.Heals == 0 }}
+}
+
+func winWithSet(id string) Goal {
+	return Goal{"Win with 4 " + setByID(id).Name + " skills", func(r *Run) bool {
+		return r.won() && !slices.ContainsFunc(r.Hero.Chains, func(c Chain) bool { return c.Skill.Set != id })
+	}}
+}
+
+// Clock writes d as minutes and seconds.
+func Clock(d time.Duration) string {
+	s := int(d / time.Second)
+	return fmt.Sprintf("%d:%02d", s/60, s%60)
+}
+
+// World is a group of areas with achievements of its own.
+type World struct {
+	ID           string
+	Name         string
+	Areas        []Area
+	Achievements []Achievement
+}
+
+// Achievement is a long goal in a world, collected over many runs.
+type Achievement struct {
+	Key  string // unique within the world, saved
+	Name string
+	Text string
+	Need int // 0 stands for everything there is
+	// count returns what the player has, and what there is in all.
+	count func(p *Profile, w *World) (have, all int)
+}
+
+// Tally is what the player did in one world over all runs.
+type Tally struct {
+	Foes     int `json:"foes"`
+	Perfects int `json:"perfects"`
+	Narrow   int `json:"narrow"` // fights won with hardly any HP
+}
+
+// What achievements can count.
+
+func foesBeaten(p *Profile, w *World) (have, all int)   { return p.Tallies[w.ID].Foes, 0 }
+func perfectsDone(p *Profile, w *World) (have, all int) { return p.Tallies[w.ID].Perfects, 0 }
+func narrowWins(p *Profile, w *World) (have, all int)   { return p.Tallies[w.ID].Narrow, 0 }
+
+func skillsFound(p *Profile, w *World) (have, all int) {
+	for _, a := range w.Areas {
+		found, there := p.Found(a.Set)
+		have, all = have+found, all+there
+	}
+	return have, all
+}
+
+func challengesDone(p *Profile, w *World) (have, all int) {
+	for _, a := range w.Areas {
+		have, all = have+p.ChallengesDone(a), all+len(a.Challenges)
+	}
+	return have, all
+}
+
+func areasMastered(p *Profile, w *World) (have, all int) {
+	for _, a := range w.Areas {
+		if p.ChallengesDone(a) == len(a.Challenges) {
+			have++
+		}
+	}
+	return have, len(w.Areas)
+}
+
+// Progress returns how far the player is with an achievement of w.
+func (a *Achievement) Progress(p *Profile, w *World) (have, need int) {
+	have, need = a.count(p, w)
+	if a.Need > 0 {
+		need = a.Need
+	}
+	return min(have, need), need
+}
+
+// WorldOf returns the world that an area belongs to.
+func WorldOf(a Area) *World {
+	for i := range Worlds {
+		if slices.ContainsFunc(Worlds[i].Areas, func(b Area) bool { return b.ID == a.ID }) {
+			return &Worlds[i]
+		}
+	}
+	return nil
+}
+
+// Done reports whether the player has reached a challenge of the area.
+func (p *Profile) Done(a Area, c Challenge) bool {
+	return slices.Contains(p.Challenges, a.ID+"/"+c.Key)
+}
+
+// ChallengesDone is how many challenges of the area the player has reached.
+func (p *Profile) ChallengesDone(a Area) int {
+	n := 0
+	for _, c := range a.Challenges {
+		if p.Done(a, c) {
+			n++
+		}
+	}
+	return n
+}
+
+// Earned reports whether the player has an achievement of the world.
+func (p *Profile) Earned(w *World, a Achievement) bool {
+	return slices.Contains(p.Achievements, w.ID+"/"+a.Key)
+}
+
+// AchievementsEarned is how many achievements of the world the player has.
+func (p *Profile) AchievementsEarned(w *World) int {
+	n := 0
+	for _, a := range w.Achievements {
+		if p.Earned(w, a) {
+			n++
+		}
+	}
+	return n
+}
+
+// award hands out every achievement of w that is complete now, and returns
+// the names of the new ones.
+func (p *Profile) award(w *World) []string {
+	var names []string
+	for _, a := range w.Achievements {
+		if have, need := a.Progress(p, w); have >= need && !p.Earned(w, a) {
+			p.Achievements = append(p.Achievements, w.ID+"/"+a.Key)
+			p.Supplies += AchievementReward
+			names = append(names, a.Name)
+		}
+	}
+	return names
+}
+
+// News is a goal that was reached during a run.
+type News struct {
+	Text  string
+	World bool // an achievement, not a challenge
+}
+
+// watch looks for goals that were reached in this frame. cleared is whether an
+// enemy fell.
+func (r *Run) watch(cleared bool) {
+	p := &r.game.Profile
+	world := WorldOf(r.Area)
+	if world == nil {
+		return
+	}
+	tally := p.Tallies[world.ID]
+	tally.Perfects += r.Hero.Deeds.Perfects - r.perfects
+	r.perfects = r.Hero.Deeds.Perfects
+	if cleared {
+		tally.Foes++
+		if r.narrow {
+			tally.Narrow++
+		}
+	}
+	p.Tallies[world.ID] = tally
+
+	fresh := false
+	for _, c := range r.Area.Challenges {
+		if !p.Done(r.Area, c) && c.Goal.reached(r) {
+			p.Challenges = append(p.Challenges, r.Area.ID+"/"+c.Key)
+			p.Gold += r.Area.Reward()
+			r.News = append(r.News, News{Text: c.Goal.Text})
+			fresh = true
+		}
+	}
+	for _, name := range p.award(world) {
+		r.News = append(r.News, News{Text: name, World: true})
+		fresh = true
+	}
+	if fresh || cleared || r.Outcome != Fighting {
+		r.game.save()
+	}
+}
+
+func (r *Run) won() bool { return r.Outcome == Won }
+
+// Headline is the news to show now, nil if there is none. Several goals reached
+// together are shown one after the other.
+func (r *Run) Headline() (n *News, age time.Duration) {
+	if r.told == len(r.News) {
+		return nil, 0
+	}
+	return &r.News[r.told], r.newsAge
+}
+
+// tell lets the time of the headline pass.
+func (r *Run) tell(dt time.Duration) {
+	if r.told == len(r.News) {
+		return
+	}
+	if r.newsAge += dt; r.newsAge >= NewsShown {
+		r.told++
+		r.newsAge = 0
+	}
+}

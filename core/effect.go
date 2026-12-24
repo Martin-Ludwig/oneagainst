@@ -125,6 +125,21 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 	chain.step()
 	f.Last = l
 
+	d := &f.Deeds
+	d.Hardest = max(d.Hardest, l.Damage)
+	if early {
+		d.Perfects++
+		d.Streak++
+	} else if !f.atOnce(i) {
+		d.Streak = 0
+	}
+	if m.Heals() || m.Skill.Slot == Heal {
+		d.Heals++
+	}
+	if broke && foe.Lost.Move.Big {
+		d.Stopped++
+	}
+
 	// Whoever falls does not strike back.
 	if hit && foe.Alive() {
 		if foe.Has(Thorns) > 0 {

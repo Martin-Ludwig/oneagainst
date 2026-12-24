@@ -252,6 +252,9 @@ func (f *Finds) take() {
 	s, p := f.Skills[f.Chosen], &f.game.Profile
 	p.Skills = append(p.Skills, s.ID)
 	p.Finds = nil
+	for i := range Worlds {
+		p.award(&Worlds[i]) // for the one about skills
+	}
 	f.game.save()
 	picker := f.game.showPicker(false, f.game.showTown)
 	picker.choose(slices.Index(slotKinds[:], s.Slot))
@@ -264,11 +267,11 @@ func (f *Finds) Update(in Input, _ time.Duration) {
 }
 
 // Found is how many skills of a set the player owns, and how many there are.
-func (g *Game) Found(set *Set) (owned, all int) {
+func (p *Profile) Found(set *Set) (owned, all int) {
 	for _, s := range Skills {
 		if s.Set == set.ID {
 			all++
-			if g.Profile.Owns(s.ID) {
+			if p.Owns(s.ID) {
 				owned++
 			}
 		}

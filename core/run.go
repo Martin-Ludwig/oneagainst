@@ -27,6 +27,9 @@ type Run struct {
 	Ended   time.Duration // since the outcome is known
 	Gold    int           // won
 	XP      int           // won
+	News    []News        // goals reached in this run
+
+	Time time.Duration // spent fighting
 
 	xp       int // towards the next level
 	gold     int // paid out only on victory
@@ -34,6 +37,14 @@ type Run struct {
 	pause    time.Duration
 	fleeAsks time.Duration // time left to confirm
 	game     *Game
+
+	// For the challenges and achievements.
+	flawless bool // a fight was won without losing HP
+	hurt     int  // HP lost before this fight
+	perfects int  // already counted
+	narrow   bool // the last fight was a close one
+	told     int  // so many news were shown
+	newsAge  time.Duration
 }
 
 func (g *Game) startRun(a Area) {
@@ -104,6 +115,7 @@ func (r *Run) Update(in Input, dt time.Duration) {
 		return
 	}
 	r.LevelUp = max(r.LevelUp-dt, 0)
+	r.tell(dt)
 	if r.Outcome != Fighting {
 		r.Ended += dt
 		r.Hero.recover(dt)
@@ -129,6 +141,7 @@ func (r *Run) advance(dt time.Duration) {
 	}
 
 	r.Intro = max(r.Intro-dt, 0)
+	r.Time += dt
 
 	// The hero acts first; whoever falls does not strike back.
 	r.game.autoAttack(hero, &enemy.Fighter)
@@ -145,10 +158,17 @@ func (r *Run) advance(dt time.Duration) {
 		hero.rest()
 		r.cleared()
 	}
+	r.watch(!enemy.Alive())
 }
 
 // cleared rewards a fallen enemy and moves on, or ends the run after the boss.
 func (r *Run) cleared() {
+	if r.Hero.Deeds.Hurt == r.hurt {
+		r.flawless = true
+	}
+	r.hurt = r.Hero.Deeds.Hurt
+	r.narrow = r.Hero.HP <= narrowHP
+
 	share := r.Hero.HP * 100 / r.Hero.MaxHP
 	r.health += share
 	r.xp += share
@@ -174,7 +194,6 @@ func (r *Run) cleared() {
 	p.Gold += r.gold
 	p.Points += points
 	p.addXP(xp)
-	r.game.save()
 	r.Outcome = Won
 	r.Gold, r.XP = r.gold, xp
 }

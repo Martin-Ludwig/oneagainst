@@ -47,6 +47,7 @@ func startMeadow(t *testing.T, g *Game) *Run {
 	t.Helper()
 	tap(t, g, textExplore)
 	tap(t, g, Areas[0].Place)
+	tap(t, g, textStart)
 	return g.Screen.(*Run)
 }
 

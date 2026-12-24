@@ -57,6 +57,15 @@ Im Doc offen, so umgesetzt:
 
 **Gebiete:** Jedes Set hat ein Gebiet. Spielbar sind Green Meadow (Basic), Cinder Works (Fire), Jungle (Wild) und Graveyard (Ritual). Die anderen neun stehen als Daten bereit (`allAreas`), ihnen fehlen Landschaft und Figuren.
 
+**Challenges:** Jedes Gebiet hat fünf, wie die Ziele eines Levels in Tony Hawk's Pro Skater. Man sieht sie vor dem Start und kann mehrere in einem Lauf schaffen.
+
+- Geschafft ist geschafft: Eine Challenge zählt sofort, auch wenn der Lauf danach verloren geht. Sie zahlt einmal das Vierfache des Goldes je Gegner.
+- Die erste ist immer der Boss. Die anderen verlangen Können (Perfects, Zeit, unverletzt) oder andere Skills als die, mit denen man gerade gut durchkommt. So lohnt sich die Rückkehr.
+- Die Regeln stehen in `core/challenge.go`, die Listen und Zahlen in `core/content.go`. Gespeichert wird der Schlüssel (`basic/poison`): Zahlen darf man ändern, Schlüssel nicht.
+- `go test ./core -run Fair -v` zeigt, wie oft simulierte Spieler jede Challenge schaffen, und schlägt an, wenn eine unmöglich ist oder nebenbei passiert.
+
+**Achievements:** Gehören zur Welt und laufen über viele Läufe. Die vier spielbaren Gebiete sind die erste Welt, „Green World“ (Name vorläufig). Jedes gibt 3 Vorräte.
+
 **Freischalten:** Jeder Boss lässt drei Skills seines Sets da, die man noch nicht hat; einen davon behält man. Gibt es keine mehr, gibt es doppeltes Boss-Gold. Neue Spieler und alte Spielstände besitzen Blade, Blood, Poison, Kick, Quick Jab, Breather und Heavy Swing.
 
 **Training:** eigenes Loadout mit allen 93 Skills und voller Kraft. Die Puppe holt alle 5 s langsam aus (Blutung für den Helden, Rage für sich), damit man Unterbrechen, Schutz, Reinigen und Entfernen ausprobieren kann.
@@ -120,6 +129,8 @@ Bilder neu erzeugen: `python3 art/build.py` (Figuren), `art/scene.py` (Landschaf
 | Elite-Fähigkeit | `Perk` |
 | Skill mit seinen Stufen | `Skill`, eine Stufe `Move`, sein Stand im Kampf `Chain` |
 | Passive Wirkung | `Passive` |
+| Ziel in einem Gebiet | `Challenge`, was es verlangt `Goal`, was der Held dafür getan hat `Deeds` |
+| Gruppe von Gebieten | `World` mit `Achievement`, der Zähler dazu `Tally` |
 | Zustand (Buff, Debuff) | `Status` |
 | Thema mit Skills und Gebiet | `Set` |
 | Die vier gewählten Skills | `Loadout`, der Bildschirm dazu `Picker` |
