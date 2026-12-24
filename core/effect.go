@@ -7,6 +7,14 @@ type todo struct {
 	passive bool // a small thing on the side
 }
 
+// half is what is left of a healing effect in a free slot.
+func (t todo) half() todo {
+	if t.Do == doHeal || t.Do == doApply && t.Status == Regen {
+		t.Amount, t.more = (t.Amount+1)/2, (t.more+1)/2
+	}
+	return t
+}
+
 // aims reports whether e does something to the foe.
 func (e Effect) aims() bool {
 	switch e.Do {
@@ -89,6 +97,9 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 	for _, t := range list {
 		if t.aims() && l.Missed {
 			continue
+		}
+		if chain.Side {
+			t = t.half()
 		}
 		switch t.Do {
 		case doDamage:

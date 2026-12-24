@@ -1,6 +1,7 @@
 package main
 
 import (
+	"slices"
 	"strconv"
 
 	"oneagainst/core"
@@ -56,15 +57,23 @@ func (h *hud) picker(g *core.Game, p *core.Picker, view *scene) {
 		if s == p.Focus {
 			c, edge = rl.White, 4
 		}
-		h.framed(s, 0, x, y, 88, edge, c, tint)
+		h.framed(s, 0, x, y, min(88, float32(a.W)-12), edge, c, tint)
 		if !usable {
 			h.mark("lock", x, y+22, 2, solid, ivory)
 		}
-		if equipped { // a tab, not only a color
+		switch { // a tab, not only a color
+		case equipped:
 			box(x-24, 285, 48, 6, rl.White)
+		case slices.Contains(loadout[:], s.ID):
+			box(x-12, 285, 24, 6, locked)
 		}
 	}
 	h.describe(p.Focus, p.Usable(p.Focus))
+	if i := loadout.Blocked(p.Slot, p.Focus.ID); i >= 0 {
+		h.text("In your "+slotNames[i]+" slot", 16, 460, 2, 0, gold)
+	} else if core.SideHeal(p.Focus, p.Slot) && p.Usable(p.Focus) {
+		h.text("Heals only half in a free slot", 16, 460, 2, 0, gold)
+	}
 	h.selection(g, p.ButtonList)
 }
 

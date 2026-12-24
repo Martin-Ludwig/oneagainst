@@ -118,7 +118,8 @@ var (
 	starterSkills  = []string{"basic_jab", "basic_breather", "basic_heavy"}
 )
 
-// slotKinds is what fits into the four slots of a loadout.
+// slotKinds is what fits into the four slots of a loadout. Free slots take
+// everything, another attack or heal as well.
 var slotKinds = [...]string{Auto, Heal, Free, Free}
 
 // trainingBonuses are the early finish bonuses the training button cycles through.

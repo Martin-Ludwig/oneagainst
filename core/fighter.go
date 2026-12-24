@@ -66,9 +66,13 @@ type Loss struct {
 
 // newHero returns the hero as a run or a training starts.
 func newHero(l Loadout) Fighter {
+	chains := equip(l[:])
+	for i := range chains {
+		chains[i].Side = SideHeal(chains[i].Skill, i)
+	}
 	return Fighter{
 		Name: HeroName, HP: heroHP, MaxHP: heroHP, Power: 100, Energy: startEnergy,
-		Chains: equip(l[:]),
+		Chains: chains,
 	}
 }
 

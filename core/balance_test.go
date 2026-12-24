@@ -56,6 +56,9 @@ func (b *bot) value(f, foe *Fighter, i int) (total float64, energy int, takes ti
 			}
 		}
 		for _, e := range effects {
+			if f.Chains[i].Side {
+				e = todo{Effect: e}.half().Effect
+			}
 			amount := e.Amount * max(e.Hits, 1)
 			if e.Per != nil {
 				amount += e.Per.Amount * have(e.Per.Who == byFoe, e.Per.Status)
@@ -305,7 +308,7 @@ func TestLoadouts(t *testing.T) {
 	rng := rand.New(rand.NewPCG(5, 5))
 	pick := func(kind string) string {
 		for {
-			if s := reachable[rng.IntN(len(reachable))]; s.Slot == kind {
+			if s := reachable[rng.IntN(len(reachable))]; kind == Free || s.Slot == kind {
 				return s.ID
 			}
 		}
@@ -364,6 +367,12 @@ func TestTurtlesAreNotTheBest(t *testing.T) {
 		{"basic_blade", "basic_breather", "wild_shell", "ritual_ward"},
 		{"basic_blade", "basic_recovery", "fire_ash", "ritual_ward"},
 		{"basic_blade", "basic_breather", "basic_guard", "ritual_ward"},
+		// Two or three heals.
+		{"basic_blade", "basic_breather", "basic_recovery", "basic_guard"},
+		{"basic_blade", "wild_bear", "basic_breather", "wild_shell"},
+		{"wild_claw", "wild_bear", "basic_breather", "basic_blood"},
+		{"fire_gloves", "fire_sear", "wild_bear", "fire_ash"},
+		{"ritual_bell", "wild_bear", "fire_sear", "basic_recovery"},
 	}
 	strikers := []Loadout{
 		{"wild_claw", "basic_breather", "wild_croc", "fire_haze"},
@@ -378,6 +387,9 @@ func TestTurtlesAreNotTheBest(t *testing.T) {
 		{"basic_blade", "basic_blood", "basic_heavy", "basic_kick"},
 		{"basic_blade", "wild_bear", "fire_sunfall", "wild_roar"},
 		{"basic_blade", "basic_blood", "basic_poison", "basic_kick"},
+		// Two attacks.
+		{"fire_gloves", "fire_sear", "wild_claw", "fire_flash"},
+		{"wild_claw", "wild_bear", "wild_croc", "basic_jab"},
 	}
 	// The enemies hit much harder here, or everybody would win.
 	measure := func(l Loadout) (stages float64) {

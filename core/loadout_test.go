@@ -62,24 +62,24 @@ func TestPickerShowsOnlyWhatFits(t *testing.T) {
 	g := NewGame(Options{})
 	for _, practice := range []bool{false, true} {
 		p := g.showPicker(practice, g.showTown)
-		pages := len(Areas)
+		sets := len(Areas)
 		if practice {
-			pages = len(Sets)
+			sets = len(Sets)
 		}
-		if p.Pages() != pages {
-			t.Errorf("%d pages, want %d", p.Pages(), pages)
+		if p.Pages() != sets {
+			t.Errorf("%d pages of attacks, want one for each of %d sets", p.Pages(), sets)
 		}
 		seen := map[string]bool{}
 		for slot := range slotKinds {
 			p.choose(slot)
 			for range p.Pages() {
 				tap(t, g, textNext)
-				if len(p.Cells) == 0 || len(p.Cells) > 6 {
+				if len(p.Cells) == 0 || len(p.Cells) > perPage {
 					t.Errorf("%s: %d skills on the page", p.Set().ID, len(p.Cells))
 				}
 				for _, s := range p.Cells {
 					seen[s.ID] = true
-					if s.Slot != slotKinds[slot] {
+					if !fits(s, slot) {
 						t.Errorf("%s does not fit slot %d", s.ID, slot)
 					}
 				}
@@ -269,5 +269,41 @@ func TestPickingWithAGamepad(t *testing.T) {
 	g.Update(Input{Confirm: true}, 0)
 	if !g.Profile.Owns("fire_haze") {
 		t.Error("the skill was not taken")
+	}
+}
+
+func TestFreeSlotsTakeEverything(t *testing.T) {
+	if l := (Loadout{"basic_blade", "basic_blood", "basic_breather", "basic_jab"}); !l.valid() {
+		t.Error("a second heal and a second attack do not fit the free slots")
+	}
+	if l := (Loadout{"basic_kick", "basic_blood", "basic_poison", "basic_jab"}); l.valid() {
+		t.Error("the attack slot took a kick")
+	}
+}
+
+func TestTradingKeepsTheFirstSlotsRight(t *testing.T) {
+	l := defaultLoadout
+	l.put(2, "basic_blood") // poison cannot take the place of the heal
+	if l != defaultLoadout || l.Blocked(2, "basic_blood") != 1 {
+		t.Errorf("loadout = %v", l)
+	}
+	l = Loadout{"basic_blade", "basic_blood", "basic_breather", "basic_kick"}
+	l.put(2, "basic_blood") // a heal can
+	if want := (Loadout{"basic_blade", "basic_breather", "basic_blood", "basic_kick"}); l != want {
+		t.Errorf("loadout = %v, want %v", l, want)
+	}
+}
+
+func TestHealInAFreeSlotWorksHalf(t *testing.T) {
+	heals := func(l Loadout, slot int) int {
+		hero, foe := newHero(l), newHero(defaultLoadout)
+		hero.HP = 10
+		hero.land(slot, &foe, false)
+		return hero.HP - 10
+	}
+	whole := heals(Loadout{"basic_blade", "basic_breather", "basic_blood", "basic_kick"}, 1)
+	half := heals(Loadout{"basic_blade", "basic_blood", "basic_breather", "basic_kick"}, 2)
+	if whole != 18 || half != 9 {
+		t.Errorf("healed %d and %d, want 18 and 9", whole, half)
 	}
 }

@@ -48,7 +48,7 @@ Im Doc offen, so umgesetzt:
 
 93 Skills in 13 Sets. Jeder Skill ist reine Daten in `core/skills.json`; die Regeln dazu stehen in `core/effect.go` und `core/status.go`, die Zahlen der Zustände in `core/content.go`.
 
-- **Vier Slots:** Angriff (kostet nichts), Heilung, zweimal frei. In die freien Slots passen nur Skills der Art „free“, kein zweiter Angriff und keine zweite Heilung.
+- **Vier Slots:** Angriff (kostet nichts), Heilung, zweimal frei. In die freien Slots passt alles, auch ein zweiter Angriff oder eine zweite Heilung. Eine Heilung heilt dort nur halb so viel, sonst wären drei Heilungen unschlagbar (Simulation: 48 von 48 Läufen gegen stärkere Gegner).
 - **Combo:** 1 bis 4 Stufen. Danach beginnt sie vorn, oder die letzte Stufe wiederholt sich. Die Abklingzeit startet, wenn sich die Combo schließt.
 - **Sofort-Skills** wirken neben dem Balken. Gegner laden sie 0,6 s, damit man sie kommen sieht.
 - **Große Züge** ersetzen den Finisher: Sie kündigen sich an und lassen sich unterbrechen, abblocken oder ins Leere locken.

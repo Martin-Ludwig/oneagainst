@@ -190,6 +190,7 @@ type Chain struct {
 	Skill    *Skill
 	Stage    int // the next one
 	Cooldown time.Duration
+	Side     bool // a heal in a free slot, which works only half
 
 	// Only for display.
 	Refused time.Duration // time left to show that it could not be used

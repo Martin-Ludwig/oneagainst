@@ -12,15 +12,40 @@ type Loadout [4]string
 func (l Loadout) valid() bool {
 	for i, id := range l {
 		s := SkillByID(id)
-		if s == nil || s.Slot != slotKinds[i] || slices.Contains(l[:i], id) {
+		if s == nil || !fits(s, i) || slices.Contains(l[:i], id) {
 			return false
 		}
 	}
 	return true
 }
 
-// put equips a skill. If it is in another slot already, the two trade places.
+// fits reports whether s may be in a slot.
+func fits(s *Skill, slot int) bool {
+	return slotKinds[slot] == Free || s.Slot == slotKinds[slot]
+}
+
+// SideHeal reports whether s is a heal in a free slot. There it heals half as
+// much, or whoever takes nothing but heals could not lose.
+func SideHeal(s *Skill, slot int) bool {
+	return s.Slot == Heal && slotKinds[slot] == Free
+}
+
+// Blocked is the slot that a skill cannot leave for another one, or -1. If a
+// skill is equipped already, the two trade places, but the first two slots do
+// not take everything.
+func (l *Loadout) Blocked(slot int, id string) int {
+	i := slices.Index(l[:], id)
+	if i < 0 || fits(SkillByID(l[slot]), i) {
+		return -1
+	}
+	return i
+}
+
+// put equips a skill, if nothing blocks it.
 func (l *Loadout) put(slot int, id string) {
+	if l.Blocked(slot, id) >= 0 {
+		return
+	}
 	if i := slices.Index(l[:], id); i >= 0 {
 		l[i] = l[slot]
 	}
@@ -32,15 +57,25 @@ func (l *Loadout) put(slot int, id string) {
 type Picker struct {
 	ButtonList
 	Slot     int // the one to fill
-	Page     int // the set shown
-	Cells    []*Skill
-	Focus    *Skill // the one described
-	Practice bool   // for the training, where the player may use everything
+	Page     int
+	Cells    []*Skill // the skills on the page
+	Focus    *Skill   // the one described
+	Practice bool     // for the training, where the player may use everything
 
-	sets []*Set
-	back func()
-	game *Game
+	sets  []*Set
+	pages []page
+	back  func()
+	game  *Game
 }
+
+// page is a set, or a part of one that has too many skills for a row.
+type page struct {
+	set    *Set
+	skills []*Skill
+}
+
+// perPage is how many skills fit side by side.
+const perPage = 7
 
 // FirstCell is the button of the first skill in the grid. The slots and the
 // arrows come before it.
@@ -75,29 +110,50 @@ func (p *Picker) Usable(s *Skill) bool {
 
 // Set is the one shown.
 func (p *Picker) Set() *Set {
-	return p.sets[p.Page]
+	return p.pages[p.Page].set
 }
 
-// Pages is the number of sets to look through.
+// Pages is the number of pages to look through.
 func (p *Picker) Pages() int {
-	return len(p.sets)
+	return len(p.pages)
+}
+
+// sort puts everything that fits the chosen slot on pages, what is made for the
+// slot first.
+func (p *Picker) sort() {
+	p.pages = p.pages[:0]
+	for _, set := range p.sets {
+		var all []*Skill
+		for _, kind := range [...]string{Free, Heal, Auto} {
+			for _, s := range Skills {
+				if s.Set == set.ID && s.Slot == kind && fits(s, p.Slot) {
+					all = append(all, s)
+				}
+			}
+		}
+		parts := (len(all) + perPage - 1) / perPage
+		for i := range parts {
+			p.pages = append(p.pages, page{set, all[i*len(all)/parts : (i+1)*len(all)/parts]})
+		}
+	}
 }
 
 // choose turns to a slot and to the skill in it.
 func (p *Picker) choose(slot int) {
 	p.Slot = slot
+	p.sort()
 	p.look(SkillByID(p.Loadout()[slot]))
 }
 
 // look describes s and opens the page it is on.
 func (p *Picker) look(s *Skill) {
 	p.Focus = s
-	p.Page = max(slices.IndexFunc(p.sets, func(set *Set) bool { return set.ID == s.Set }), 0)
+	p.Page = max(slices.IndexFunc(p.pages, func(g page) bool { return slices.Contains(g.skills, s) }), 0)
 	p.layout()
 }
 
 func (p *Picker) turn(pages int) {
-	p.Page = (p.Page + pages + len(p.sets)) % len(p.sets)
+	p.Page = (p.Page + pages + len(p.pages)) % len(p.pages)
 	p.layout()
 }
 
@@ -112,12 +168,7 @@ func (p *Picker) take(s *Skill) {
 
 // layout rebuilds the buttons for the chosen slot and page.
 func (p *Picker) layout() {
-	p.Cells = p.Cells[:0]
-	for _, s := range Skills {
-		if s.Set == p.Set().ID && s.Slot == slotKinds[p.Slot] {
-			p.Cells = append(p.Cells, s)
-		}
-	}
+	p.Cells = p.pages[p.Page].skills
 	p.Buttons = p.Buttons[:0]
 	for i, kind := range slotKinds {
 		p.Buttons = append(p.Buttons, Button{Label: kind, Area: Rect{88 + int32(i)*138, 0, 136, 98}, Do: func() { p.choose(i) }})
@@ -127,9 +178,10 @@ func (p *Picker) layout() {
 		Button{Label: textPrevious, Area: Rect{0, 102, 110, 72}, Do: func() { p.turn(-1) }},
 		Button{Label: textNext, Area: Rect{530, 102, 110, 72}, Do: func() { p.turn(1) }},
 	)
-	left := 320 - int32(len(p.Cells))*53
+	width := min(106, 636/int32(len(p.Cells)))
+	left := 320 - int32(len(p.Cells))*width/2
 	for i, s := range p.Cells {
-		p.Buttons = append(p.Buttons, Button{Label: s.Name, Area: Rect{left + int32(i)*106, 178, 106, 118}, Do: func() { p.take(s) }})
+		p.Buttons = append(p.Buttons, Button{Label: s.Name, Area: Rect{left + int32(i)*width, 178, width, 118}, Do: func() { p.take(s) }})
 	}
 	p.Buttons = append(p.Buttons, Button{Label: textBack, Area: corner, Do: p.back})
 	p.Selected = min(p.Selected, len(p.Buttons)-1)
