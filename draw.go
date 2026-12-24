@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"math"
 
 	"oneagainst/core"
 
@@ -70,7 +71,7 @@ func drawTraining(t *core.Training) {
 
 	for i, b := range t.Buttons {
 		if i < len(hero.Chains) {
-			drawSkill(b, &hero.Chains[i], hero.CanPress(i), i == t.Selected)
+			drawSkill(b, hero, i, i == t.Selected)
 		} else {
 			drawButton(b, i == t.Selected, 22)
 		}
@@ -118,29 +119,34 @@ func drawHits(d *core.Duelist, x int32) {
 
 var familyColors = [...]rl.Color{core.Steel: rl.Orange, core.Venom: rl.Lime, core.Blood: rl.Magenta}
 
-// drawSkill draws the button of a skill: its next move in the color of the
-// family, what that costs, and one dash for every move of the chain.
-func drawSkill(b core.Button, c *core.Chain, enabled, selected bool) {
-	m, a := c.Next(), b.Area
+// drawSkill draws the button of the i-th skill: its next move in the color of
+// the family, what that costs, and one dash for every move of the chain.
+func drawSkill(b core.Button, d *core.Duelist, i int, selected bool) {
+	c, a := &d.Chains[i], b.Area
+	m := c.Next()
 	frame := rl.Rectangle{X: float32(a.X), Y: float32(a.Y), Width: float32(a.W), Height: float32(a.H)}
 	family, text := familyColors[m.Family], rl.DarkGray
-	if !enabled {
-		rl.DrawRectangleRec(frame, rl.LightGray)
-		family, text = rl.Fade(family, 0.5), rl.Gray
-	}
-	if c.Refused > 0 {
+	thick, size := float32(3), int32(26)
+
+	// A finisher that can be pressed right now lights up the whole button.
+	glows := c.FinisherReady() && d.CanPress(i) && !d.Charging(i)
+	switch {
+	case c.Refused > 0:
 		rl.DrawRectangleRec(frame, rl.Fade(rl.Red, 0.35))
 		text = rl.Red
-	}
-	thick := float32(3)
-	if c.FinisherReady() {
-		thick = 8
+	case glows:
+		pulse := float32(0.5 + 0.5*math.Sin(rl.GetTime()*4*math.Pi)) // twice a second
+		rl.DrawRectangleRec(frame, rl.ColorLerp(family, rl.White, 0.45*pulse))
+		text, thick, size = rl.Black, 8, 36
+	case !d.CanPress(i):
+		rl.DrawRectangleRec(frame, rl.LightGray)
+		family, text = rl.Fade(family, 0.5), rl.Gray
 	}
 	rl.DrawRectangleLinesEx(frame, thick, family)
 	if selected {
 		rl.DrawRectangleLines(a.X+10, a.Y+10, a.W-20, a.H-20, rl.Fade(rl.Maroon, 0.4))
 	}
-	drawCentered(b.Label, a.X+a.W/2, a.Y+24, 26, text)
+	drawCentered(b.Label, a.X+a.W/2, a.Y+37-size/2, size, text)
 	cost := fmt.Sprintf("%+d", m.Energy)
 	rl.DrawText(cost, a.X+a.W-14-rl.MeasureText(cost, 20), a.Y+12, 20, text)
 
@@ -148,14 +154,17 @@ func drawSkill(b core.Button, c *core.Chain, enabled, selected bool) {
 	const w, gap = 56, 10
 	x, y := a.X+(a.W-3*w-2*gap)/2, a.Y+a.H-22
 	last := len(c.Skill.Stages)
-	for i := range last + 1 {
-		dash := rl.Rectangle{X: float32(x + int32(i)*(w+gap)), Y: float32(y), Width: w, Height: 6}
+	for stage := range last + 1 {
+		dash := rl.Rectangle{X: float32(x + int32(stage)*(w+gap)), Y: float32(y), Width: w, Height: 6}
 		color := familyColors[c.Skill.Stages[0].Family]
-		if i == last {
+		if stage == last {
 			dash.Y, dash.Height = dash.Y-3, 12
 			color = familyColors[c.Skill.Finisher.Family]
 		}
-		if i < c.Stage {
+		if glows {
+			color = rl.Black
+		}
+		if stage < c.Stage {
 			rl.DrawRectangleRec(dash, rl.Fade(color, 0.15+0.85*c.Remaining()))
 		}
 		rl.DrawRectangleLinesEx(dash, 1, color)

@@ -60,6 +60,11 @@ func (d *Duelist) Bleeding() bool {
 	return d.bleed.ticks > 0
 }
 
+// Charging reports whether the next move of skill i is in the bar.
+func (d *Duelist) Charging(i int) bool {
+	return d.Bar.Move != nil && i == d.charging
+}
+
 // CanPress reports whether there is enough energy for skill i. If pressing
 // would finish the running move early, that move counts already.
 func (d *Duelist) CanPress(i int) bool {
@@ -133,7 +138,7 @@ func (d *Duelist) advance(dt time.Duration, foe *Duelist) {
 	d.Hits = slices.DeleteFunc(d.Hits, func(h Hit) bool { return h.Age >= HitShown })
 	d.suffer(dt)
 	for i := range d.Chains {
-		d.Chains[i].advance(dt, d.Bar.Move != nil && i == d.charging)
+		d.Chains[i].advance(dt, d.Charging(i))
 	}
 
 	if d.Slowed > 0 {
