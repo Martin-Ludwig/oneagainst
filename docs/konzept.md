@@ -10,12 +10,14 @@ Vorlage: HvsG2 (nur Design). Alle Anzeigenamen sind vorläufig.
 - Gold kauft Vorräte; der Eintritt in ein Gebiet verbraucht Vorräte.
 - Erfahrung ist der dauerhafte Fortschritt. Zusätzlich gibt es im Dungeon eine Stufe.
 
+- Das erste Gebiet kostet keine Vorräte.
+- Bei Niederlage ist alles aus dem Lauf verloren.
+- Talentpunkte bleiben und kommen aus dem Level.
+
 ## Vorschläge, noch offen
 
 - Gold gibt es für besiegte Gegner, für Bosse mehr.
-- Das erste Gebiet kostet keine Vorräte, damit man nie festhängt.
-- Gold bezahlt auch die Upgrades (keine eigenen Talentpunkte).
-- Bei Niederlage sind die Vorräte weg, Gold und Erfahrung bleiben zur Hälfte.
+- Talentpunkte je erreichtem Level, gutgeschrieben beim Sieg. Upgrades kosten Talentpunkte.
 
 ## Später
 
