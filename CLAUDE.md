@@ -16,7 +16,8 @@ A small hero-vs-enemies game in Go 1.27 + raylib-go v0.63. Claude writes and imp
 ## Rules
 
 - `core/` holds state, rules and button layout. It never imports raylib or `syscall/js` and has tests.
-- The root `main` package is the thin raylib layer: loop, drawing, input. Add further packages only after discussing it.
+- Display names and tuning numbers live in `core/content.go`; code names stay generic (Area, Stage, Perk, ...). See `docs/konzept.md`.
+- The root `main` package is the thin raylib layer: loop, drawing, input, storage. Add further packages only after discussing it.
 - Devices only fill `core.Input` (`input_native.go`, `input_js.go`). Everything must be playable by tapping and by gamepad.
 - Screen is always 640x480. Touch targets are at least 72 px high.
 - Idiomatic Go: `gofmt`, small types, no premature interfaces or abstractions.

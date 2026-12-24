@@ -2,33 +2,49 @@
 // windows, drawing or devices.
 package core
 
-// Screen is one "page" of the game: the menu, a battle, ...
+import (
+	"math/rand/v2"
+	"time"
+)
+
+// Screen is one "page" of the game.
 type Screen interface {
-	Update(g *Game, in Input)
+	Update(in Input, dt time.Duration)
 }
 
 // Options describes what the platform can do.
 type Options struct {
-	CanQuit bool // false in the browser, where a game cannot close itself
+	CanQuit bool  // false in the browser, where a game cannot close itself
+	Store   Store // nil keeps progress only until the game closes
 }
 
 // Game owns the state that lives across screens.
 type Game struct {
 	Screen  Screen
+	Profile Profile
 	options Options
+	rng     *rand.Rand
 	quit    bool
 }
 
-// NewGame returns a game that starts on the menu.
+// NewGame loads the saved progress and returns a game that starts in town.
 func NewGame(o Options) *Game {
-	g := &Game{options: o}
-	g.Screen = newMenu(o)
+	g := &Game{
+		options: o,
+		Profile: loadProfile(o.Store),
+		rng:     rand.New(rand.NewPCG(rand.Uint64(), rand.Uint64())),
+	}
+	g.showTown()
 	return g
 }
 
-// Update advances the game by one frame.
-func (g *Game) Update(in Input) {
-	g.Screen.Update(g, in)
+// maxStep limits how far one frame advances, so that a game that was in the
+// background does not jump ahead.
+const maxStep = 100 * time.Millisecond
+
+// Update advances the game by one frame that took dt.
+func (g *Game) Update(in Input, dt time.Duration) {
+	g.Screen.Update(in, min(dt, maxStep))
 }
 
 // Done reports whether the player asked to quit.
@@ -36,6 +52,6 @@ func (g *Game) Done() bool {
 	return g.quit
 }
 
-func (g *Game) showMenu() {
-	g.Screen = newMenu(g.options)
+func (g *Game) save() {
+	saveProfile(g.options.Store, g.Profile)
 }

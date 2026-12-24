@@ -1,6 +1,8 @@
 package main
 
 import (
+	"time"
+
 	"oneagainst/core"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
@@ -17,11 +19,11 @@ func main() {
 	rl.SetTargetFPS(60)
 	rl.SetExitKey(rl.KeyNull) // Esc means "back", quitting goes through the menu
 
-	g := core.NewGame(core.Options{CanQuit: canQuit})
+	g := core.NewGame(core.Options{CanQuit: canQuit, Store: newStore()})
 	input := newInputReader()
 
 	for !rl.WindowShouldClose() && !g.Done() {
-		g.Update(input())
+		g.Update(input(), time.Duration(rl.GetFrameTime()*float32(time.Second)))
 
 		rl.BeginDrawing()
 		rl.ClearBackground(rl.RayWhite)

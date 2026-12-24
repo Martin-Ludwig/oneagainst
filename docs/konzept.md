@@ -14,10 +14,12 @@ Vorlage: HvsG2 (nur Design). Alle Anzeigenamen sind vorläufig.
 - Bei Niederlage ist alles aus dem Lauf verloren.
 - Talentpunkte bleiben und kommen aus dem Level.
 
-## Vorschläge, noch offen
+## In 0.2.0 umgesetzt (Startwerte, noch abzustimmen)
 
-- Gold gibt es für besiegte Gegner, für Bosse mehr.
-- Talentpunkte je erreichtem Level, gutgeschrieben beim Sieg. Upgrades kosten Talentpunkte.
+- Gold je Gegner, beim Boss das Fünffache; ausgezahlt erst beim Sieg.
+- 1 Talentpunkt je erreichtem Level, gutgeschrieben beim Sieg.
+- Erfahrung: Durchschnitt der restlichen Lebenspunkte über alle Ebenen.
+- Alle Namen und Zahlen: `core/content.go`.
 
 ## Später
 
