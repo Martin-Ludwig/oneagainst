@@ -99,6 +99,9 @@ func (s *scene) draw(hero, foe *core.Fighter, progress float32, area string) {
 	rl.BeginBlendMode(rl.BlendMultiplied)
 	rl.DrawTexturePro(s.vignette, whole(s.vignette), rl.Rectangle{Width: screenWidth, Height: screenHeight}, rl.Vector2{}, 0, rl.White)
 	rl.EndBlendMode()
+	if s.blink > 0.02 {
+		rl.DrawRectangle(0, 0, screenWidth, screenHeight, rl.Fade(rl.ColorLerp(lights[s.flashOf], rl.White, 0.6), s.blink))
+	}
 }
 
 // light draws everything in lights with additive blending.
@@ -169,7 +172,7 @@ func abs(v float32) float32 { return max(v, -v) }
 
 // shade draws the soft shadow at the feet and the one the sun throws.
 func (s *scene) shade(a *actor, f frame, state *core.Fighter) {
-	x, fade := a.home+a.x, a.presence(state)
+	x, fade := a.home+a.x-a.knock*a.dir, a.presence(state)
 	drawAround(s.shadow, x-4*a.dir, groundY+1, 120, 26, 0, white(0.75*fade))
 	drawShadow(a.fig.base, f, x, groundY, 0.46*fade*(1-0.5*s.hush))
 }
@@ -183,7 +186,7 @@ func (a *actor) presence(f *core.Fighter) float32 {
 }
 
 func (s *scene) drawActor(a *actor, f frame, state, foe *core.Fighter) {
-	x, fade := a.home+a.x, a.presence(state)
+	x, fade := a.home+a.x-a.knock*a.dir, a.presence(state)
 	if foe.Last.Move != nil && state.Alive() {
 		hit := impactOf(foe.Last)
 		if age := foe.Last.Age - hit.freeze; age >= 0 && age < hit.shake {
@@ -270,16 +273,27 @@ func (s *scene) drawImpact() {
 		}
 		c := lights[l.Move.Family]
 		age := float32(l.Age.Seconds())
-		if !casts(l.Move) {
+		if casts(l.Move) { // it flies over from the hand
+			q := 1 - age/0.26
+			from := a.home + 30*a.dir
+			for i := range 12 {
+				t := float32(i) / 11
+				if t > age/0.07 || q <= 0 {
+					break
+				}
+				size := (34 + 46*t) * q
+				drawAround(s.glow, from+(p.X-from)*t, 232-26*sin(t*3.14), size, size, 0, rl.Fade(rl.ColorLerp(c, rl.White, 0.35), q))
+			}
+		} else {
 			q := smooth(1 - age/0.22)
 			angle := -50 + age*420
 			src := whole(s.slash)
 			if a.dir < 0 {
 				src.Width, angle = -src.Width, -angle
 			}
-			w := float32(144 + 60*(1-q))
+			w := float32(190 + 70*(1-q))
 			if l.Finisher {
-				w = 200 + 60*(1-q)
+				w = 290 + 90*(1-q)
 			}
 			rl.DrawTexturePro(s.slash, src, rl.Rectangle{X: p.X - 24*a.dir, Y: p.Y, Width: w, Height: w * 0.8}, rl.Vector2{X: w / 2, Y: w * 0.4}, angle, rl.Fade(rl.ColorLerp(c, rl.White, q*0.55), q*0.9))
 		}

@@ -92,6 +92,10 @@ func (h *hud) duel(view *scene, hero, foe *core.Fighter, l core.ButtonList, name
 	h.status(hero, heroX, -1)
 	h.hits(hero, heroX, -1)
 	h.hits(foe, foeX, 1)
+	h.callout(hero, heroX, 132)
+	if foe.Last.Finisher && foe.Alive() {
+		h.callout(foe, foeX, max(view.dial().top-36, 26))
+	}
 
 	for i := range hero.Chains {
 		h.skill(hero, i, skillX[i], names)
@@ -116,11 +120,17 @@ func (h *hud) status(f *core.Fighter, x, side float32) {
 	if !f.Alive() {
 		return
 	}
-	z, y := float32(3), float32(311)
+	z, y, c := float32(3), float32(311), ivory
 	if low(f) {
 		z, y = 4, 307
 	}
-	h.text(strconv.Itoa(f.HP), x, y, z, 0.5, ivory)
+	if n := len(f.Hits); n > 0 && f.Hits[n-1].Age < 200*time.Millisecond { // it feels the hit
+		c = rl.Color{R: 255, G: 90, B: 72, A: 255}
+		if f.Hits[n-1].HP > 0 {
+			c = rl.Color{R: 150, G: 255, B: 150, A: 255}
+		}
+	}
+	h.text(strconv.Itoa(f.HP), x, y, z, 0.5, c)
 
 	at, foot := x+side*122, float32(320)
 	row := func(name, text string, c rl.Color) {
@@ -139,22 +149,49 @@ func (h *hud) status(f *core.Fighter, x, side float32) {
 	}
 }
 
-// hits lets the latest changes of HP rise next to a figure.
+// pop makes something new jump into view: it starts large and settles.
+func pop(age time.Duration) float32 {
+	return 1 + 0.9*(1-smooth(float32(age)/float32(140*time.Millisecond)))
+}
+
+// hits lets the latest changes of HP jump out of a figure.
 func (h *hud) hits(f *core.Fighter, x, side float32) {
 	for _, hit := range f.Hits {
 		age := float32(hit.Age) / float32(core.HitShown)
-		text, c := strconv.Itoa(max(hit.HP, -hit.HP)), rl.Color{R: 255, G: 210, B: 196, A: 255}
-		if hit.HP > 0 {
-			text, c = "+"+text, rl.White
-		}
-		z, y := float32(4), float32(184)
+		n := max(hit.HP, -hit.HP)
+		text, c := strconv.Itoa(n), rl.White
+		z, y := min(4+float32(n)/8, 9), float32(196)
 		switch {
+		case hit.HP > 0:
+			text, c = "+"+text, rl.Color{R: 150, G: 255, B: 150, A: 255}
+			y = 150
 		case hit.Tick:
-			z, y = 3, 236
-		case hit.HP >= 12 || hit.HP <= -12:
-			z = 6
+			z, y, c = 3, 250, rl.Color{R: 255, G: 210, B: 196, A: 255}
 		}
-		h.text(text, x+side*116, y-34*smooth(age*2), z, 0.5, with(c, 1-age*age*age))
+		if !hit.Tick {
+			z *= pop(hit.Age)
+		}
+		h.text(text, x+side*112, y-30*smooth(age*2)-z*3.5, z, 0.5, with(c, 1-age*age*age))
+	}
+}
+
+// calloutShown is how long the name of a move stays after it took effect.
+const calloutShown = 750 * time.Millisecond
+
+// callout names the move that just took effect, so that nobody has to guess
+// whether it did. A move that was thrown away says so as well.
+func (h *hud) callout(f *core.Fighter, x, y float32) {
+	if l := f.Last; l.Move != nil && l.Age < calloutShown && (f.Lost.Move == nil || l.Age <= f.Lost.Age) {
+		out := with(rl.White, 4*(1-float32(l.Age)/float32(calloutShown)))
+		z := float32(3)
+		if l.Finisher || l.Move.Interrupt {
+			z = 4
+		}
+		z *= pop(l.Age)
+		x = max(x, textWidth(l.Move.Name, z)/2+8)
+		c := rl.ColorLerp(familyColors[l.Move.Family], rl.White, 0.25)
+		c.A = out.A
+		h.text(l.Move.Name, x, y-z*3.5, z, 0.5, c)
 	}
 }
 
@@ -230,6 +267,12 @@ func (h *hud) ring(d dial, f *core.Fighter) {
 		out := smooth(e)
 		d.arc(d.r+44*out, gate-0.04, 1.04, 10*(1-e)+2, with(rl.White, 1-e))
 		d.arc(d.r+22*out, 0, 1, 3, with(familyColors[l.Move.Family], 1-e))
+	}
+	if l := f.Last; l.Move != nil && l.Early && l.Age < calloutShown {
+		h.text(core.TextEarly, d.x, d.y-d.r-34, 3*pop(l.Age), 0.5, with(rl.White, 4*(1-float32(l.Age)/float32(calloutShown))))
+	}
+	if l := f.Lost; l.Move != nil && l.Age < calloutShown {
+		h.text(core.TextTooEarly, d.x, d.y-d.r-34, 3*pop(l.Age), 0.5, with(rl.Color{R: 255, G: 120, B: 110, A: 255}, 4*(1-float32(l.Age)/float32(calloutShown))))
 	}
 	if l := f.Lost; l.Move != nil && l.Age < 450*time.Millisecond {
 		e := float32(l.Age) / float32(450*time.Millisecond)
@@ -326,6 +369,26 @@ func refusal(left time.Duration) float32 {
 	return 6 * sin(float32(left.Seconds())*90)
 }
 
+// buttonFlash is how long a button answers after its move took effect.
+const buttonFlash = 260 * time.Millisecond
+
+// landed lights up the button whose move just took effect.
+func (h *hud) landed(x float32, age time.Duration, c rl.Color) {
+	left := 1 - float32(age)/float32(buttonFlash)
+	h.shine(x, 410, 240, 240, with(rl.ColorLerp(c, rl.White, 0.4), left))
+	w := 104 + 44*(1-left)
+	box(x-w/2, 470, w, 10*left, rl.White)
+}
+
+func belongs(m *core.Move, s *core.Skill) bool {
+	for i := range s.Stages {
+		if m == &s.Stages[i] {
+			return true
+		}
+	}
+	return m == s.Finisher
+}
+
 // skill draws a button as the three marks of its chain. Solid ones are done
 // and run dry with the chain, an outline can be paid, dots lack energy and the
 // white one is charging. A finisher that is ready takes over the whole button.
@@ -343,6 +406,9 @@ func (h *hud) skill(f *core.Fighter, i int, x float32, names bool) {
 	h.foot(x, familyColors[next.Family], can && !charging, ready)
 	if names {
 		h.text(next.Name, x, 454, 2, 0.5, ivory)
+	}
+	if l := f.Last.Move; l != nil && f.Last.Age < buttonFlash && belongs(l, c.Skill) {
+		h.landed(x, f.Last.Age, familyColors[l.Family])
 	}
 	if ready {
 		color, up := familyColors[next.Family], float32(0)
@@ -392,6 +458,9 @@ func (h *hud) instant(f, foe *core.Fighter, x float32, names bool) {
 	steel := familyColors[core.Steel]
 	h.foot(x, steel, ready, calls)
 	at := x + refusal(f.Refused)
+	if f.Last.Move == &f.Instant.Move && f.Last.Age < buttonFlash {
+		h.landed(x, f.Last.Age, steel)
+	}
 	switch {
 	case calls:
 		color := steel

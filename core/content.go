@@ -25,6 +25,8 @@ const (
 	TextVictory  = "Victory"
 	TextDefeated = "Defeated"
 	TextRunLost  = "Run lost"
+	TextEarly    = "Perfect"
+	TextTooEarly = "Too early"
 )
 
 const (

@@ -50,6 +50,7 @@ type scene struct {
 	flashOf   core.Family
 	punch     float32 // zoom after a finisher
 	shake     float32
+	blink     float32 // the whole picture lights up with a finisher
 	parts     []particle
 	pollen    [26]mote
 }
@@ -60,6 +61,7 @@ type actor struct {
 	home    float32
 	dir     float32
 	x       float32 // offset from home
+	knock   float32 // how far the last hit threw it back
 	hp      float32 // share as shown, follows the real one
 	flowers int     // open ones, to notice when one falls
 	last    core.Landing
@@ -164,6 +166,7 @@ func (s *scene) follow(hero, foe *core.Fighter, stage int) {
 
 	s.flash = approach(s.flash, 0, 7, dt)
 	s.punch = approach(s.punch, 0, 5, dt)
+	s.blink = approach(s.blink, 0, 16, dt)
 	s.shake = approach(s.shake, 0, 9, dt)
 	s.sway = approach(s.sway, sin(float32(s.now.Seconds())*0.35)*5+(s.hero.x+s.foe.x)*0.05, 4, dt)
 
@@ -211,6 +214,7 @@ func (s *scene) act(a, other *actor, f, foe *core.Fighter, dt float32) {
 		a.x = approach(a.x, target*a.dir, 13, dt)
 	}
 
+	a.knock = approach(a.knock, 0, 7, dt)
 	a.hp = approach(a.hp, float32(f.HP)/float32(f.MaxHP), 8, dt)
 	if n := (f.HP*10 + f.MaxHP - 1) / f.MaxHP; n != a.flowers {
 		for i := n; i < a.flowers; i++ { // petals of every flower that falls
@@ -249,10 +253,13 @@ func (s *scene) landed(a, other *actor, f, foe *core.Fighter) {
 	m := f.Last.Move
 	at := rl.Vector2{X: other.home + other.x*0.5 - 14*other.dir*-1, Y: 232}
 	s.flashAt, s.flashOf = at, m.Family
-	s.flash, s.shake = 0.55, 3
-	n := 9
-	if f.Last.Finisher {
-		s.flash, s.shake, s.punch, n = 1, 8, 1, 30
+	s.flash, s.shake, other.knock = 0.8, 5, 16
+	n := 16
+	switch {
+	case f.Last.Finisher:
+		s.flash, s.shake, s.punch, s.blink, other.knock, n = 1, 12, 1.5, 0.5, 38, 40
+	case m.Interrupt:
+		s.shake, s.punch, other.knock, n = 8, 0.7, 30, 24
 	}
 	c := lights[m.Family]
 	for range n {
