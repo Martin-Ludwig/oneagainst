@@ -5,7 +5,7 @@ from jungle import PLANT, R, fur, pose as make, sphere
 
 MATS = PLANT | {
     'coat':  (R('1a1020', '352036', '5a3448', '8c5656', 'cc9474'), .2),
-    'back':  (R('201026', '40203e', '6c2e50', 'a04a5c', 'e08c74'), .3),
+    'back':  (R('201026', '40203e', '6c2e50', 'a04a5c', 'e08c74'), .2, -.07),
     'band':  (R('5c1c18', 'a8401c', 'ec7e24', 'fcb848', 'fff0a4'), .3),
     'sign':  (R('7c4a28', 'c08838', 'f4cc58', 'fcf0a0', 'ffffe4'), .2),
     'fang':  (R('2c0c1c', '6c1830', 'b83040', 'f07858', 'ffe0b0'), .8),
@@ -16,8 +16,8 @@ W, H, OX, OY = 170, 108, 84, 12
 SIZE = (W, H, OX, OY)
 G = 1.12
 # feet of a leg at rest: near and far side, from the front to the back
-FEET = ((33, 16), (17, 28), (-9, 30), (-31, 21))
-ANGLE = (38, 74, 108, 146)
+FEET = {1: ((42, 13), (17, 29), (-9, 31), (-33, 22)), -1: ((35, 15), (19, 27), (-9, 30), (-31, 21))}
+ANGLE = (32, 74, 108, 146)
 BASE = dict(pos=(0, 0, 0), pitch=0, turn=14, rear=0.0, head=(0, 0), fangs=.25, drip=0.0, eyes='open', body=0, curl=0.0, bob=0.0, breath=0.0, high=1.0,
             n0=(0, 0, 0), n1=(0, 0, 0), n2=(0, 0, 0), n3=(0, 0, 0), f0=(0, 0, 0), f1=(0, 0, 0), f2=(0, 0, 0), f3=(0, 0, 0))
 COAT = sphere(110, 4)
@@ -28,9 +28,9 @@ def pose(**kw): return make(BASE, **kw)
 
 def draw(p):
     c = Canvas(W, H, OX, OY, yaw=30, pitch=20, mirror=True)
-    c.world = rot('z', p['body'])
     A = lambda v: np.array(v, float) * G
     o = A((2, 17 + p['bob'], 0)) + A(p['pos'])
+    c.world = rot('x', -p['body']); c.shift = o - c.world @ o      # it rolls over where it stands
     B = rot('y', -p['turn']) @ rot('z', -p['pitch'])
     at = lambda v: o + B @ A(v)
 
@@ -38,12 +38,13 @@ def draw(p):
         off = np.array(p['nf'[s < 0] + str(i)], float)
         a = np.radians(ANGLE[i]); d = np.array([np.cos(a), 0, np.sin(a) * s])
         hip = at(d * (6.4, 1, 6.0) + (0, -.5, 0))
-        foot = A(np.array([FEET[i][0], 0, FEET[i][1] * s]) + off * (1, 1, s))
+        foot = A(np.array([FEET[s][i][0], 0, FEET[s][i][1] * s]) + off * (1, 1, s))
         out = foot - hip; flat = np.array([out[0], 0, out[2]]); flat /= np.linalg.norm(flat) + 1e-6
         k = 1 - .75 * p['curl']
         l1, l2 = 21 * G, 34 * G
         reach = np.linalg.norm(out)
-        knee, end = ik(hip, foot, l1, l2, flat * .5 + np.array([0, 1.0 * p['high'], 0]))
+        lift = np.clip((foot[1] - hip[1] + 6) / 18, 0, 1)      # a raised leg points up from the knee
+        knee, end = ik(hip, foot, l1, l2, flat * (.5 + .9 * lift) + np.array([0, p['high'] - 1.6 * lift, 0]))
         # shin and foot bend once more
         an = lerp(knee, end, .55) + flat * 3.2 + np.array([0, 1.6, 0])
         c.tube([hip, lerp(hip, knee, .5) + (0, .8, 0), knee], [3.0 * G, 3.6 * G, 2.6 * G], 'coat')
@@ -101,11 +102,11 @@ def draw(p):
             c.blob(tip + A((0, -1.2, 0)), (1.2, 1.4, 1.2), 'venom')
             c.blob(tip + A((.4 * s, -2.0 - 7 * ((q + .5 * (s > 0)) % 1), 0)), (1.0, 1.4, 1.0), 'venom')
     ink = hexc('100812')
-    for y, z, w in ((2.6, 2.2, 3), (2.6, -2.2, 3), (4.6, 4.8, 2), (4.6, -4.6, 2), (6.0, 1.7, 1), (6.0, -1.7, 1)):
-        e = h((6.2 - .13 * z * z * .6 - .25 * max(y - 3, 0), y, z))
-        if p['eyes'] == 'shut': c.dot(e, w, 1, ink); continue
-        if w > 1: c.dot(e, w + 1, w + 1, ink)
-        c.dot(e, w, w, hexc('a8e830')); c.dot(e, 1, 1, hexc('fcffd8'), dx=(w > 2) * 1, dy=-(w > 2) * 1)
+    for y, z, w in ((2.4, 2.7, 2), (2.4, -2.7, 2), (5.2, 5.2, 1), (5.2, -5.0, 1), (6.2, 1.6, 1), (6.2, -1.6, 1)):
+        e = h((6.4 - .10 * z * z * .6 - .3 * max(y - 3, 0), y, z))
+        if p['eyes'] == 'shut': c.dot(e, w, 1, hexc('5c8c20')); continue
+        c.dot(e, w + 2 * (w > 1), w + 2 * (w > 1), ink)
+        c.dot(e, w, w, hexc('b4f038')); c.dot(e, 1, 1, hexc('fcffd8'))
 
     for i in (3, 2, 1, 0): ends[1, i] = leg(i, 1)
     c.cut(H - OY + 9)
@@ -130,19 +131,21 @@ def frames():
     bite = pose(pos=(18, 1, 0), pitch=14, fangs=.05, rear=-.1, head=(3, -1), n0=(18, 9, 0), f0=(18, 12, 0), n1=(14, 0, 0), f1=(14, 0, 0), n2=(10, 0, 0), f2=(10, 0, 0))
     F['slash'] = [bite | dict(fangs=.9, drip=.3), bite, mix(bite, idle, .4), mix(bite, idle, .75)]
     # a stab with one long leg
-    lift = pose(pos=(-5, 1, 0), pitch=-14, fangs=.5, n0=(-14, 40, 0), f0=(2, 12, 0), rear=.1)
+    lift = pose(pos=(-5, 1, 0), pitch=-14, fangs=.5, n0=(2, 58, 6), f0=(2, 8, 0), rear=.1)
     F['draw'] = go(lift, drip=0)
     stab = pose(pos=(12, 1, 0), pitch=10, fangs=.6, n0=(30, 9, -8), f0=(8, 0, 0), n1=(10, 0, 0), f1=(10, 0, 0), n2=(6, 0, 0), f2=(6, 0, 0))
     F['stab'] = [stab, stab, mix(stab, idle, .4), mix(stab, idle, .75)]
     # it rears up: four legs in the air, everything it has to show
-    rear = pose(pos=(-8, 14, 0), pitch=-52, turn=22, fangs=1.35, rear=-.7, n0=(-10, 66, 6), f0=(-4, 64, 2), n1=(8, 40, 10), f1=(8, 42, 4), n2=(6, 0, 0), f2=(6, 0, 0), high=.8)
+    rear = pose(pos=(-8, 14, 0), pitch=-52, turn=22, fangs=1.35, rear=-.7, n0=(22, 42, 4), f0=(4, 80, 6), n1=(34, 15, -4), f1=(-4, 84, 4), n2=(6, 0, 0), f2=(6, 0, 0), high=.8)
     F['raise'] = [mix(idle, rear, t) | dict(drip=i / 5 + .05) for i, t in enumerate((.3, .62, .86, 1, 1.03))]
     slam = pose(pos=(19, -4, 0), pitch=24, fangs=.1, rear=.5, head=(3, -2), n0=(26, 0, -4), f0=(26, 0, -2), n1=(20, 0, 4), f1=(20, 0, 2), n2=(12, 0, 0), f2=(12, 0, 0), n3=(4, 3, 0), f3=(4, 5, 0))
-    F['final'] = [mix(rear, slam, .55) | dict(fangs=1.3, drip=.5), slam, slam, mix(slam, idle, .4), mix(slam, idle, .75)]
+    F['final'] = [mix(rear, slam, .5) | dict(fangs=1.3, drip=.5, n0=(26, 34, 0), f0=(20, 46, 0), n1=(22, 6, 0)), slam, slam, mix(slam, idle, .4), mix(slam, idle, .75)]
     hurt = pose(pos=(-9, 2, 0), pitch=-26, fangs=1.0, eyes='shut', rear=-.2, n0=(-4, 22, 4), f0=(0, 26, 2), n1=(-2, 7, 2), f1=(0, 10, 0))
     F['hurt'] = [hurt, mix(hurt, idle, .5) | dict(eyes='shut')]
     # over on its back, legs folded
     d1 = pose(pos=(-3, -4, 0), pitch=-8, eyes='shut', fangs=.5, n0=(-6, 8, -2), f0=(-6, 8, -2))
-    d2 = pose(pos=(0, -9.5, 0), pitch=6, eyes='shut', fangs=.0, rear=-.5, high=1.6, n0=(-10, 0, -4), f0=(-10, 0, -4), n1=(-3, 0, -8), f1=(-3, 0, -8), n2=(3, 0, -8), f2=(3, 0, -8), n3=(9, 0, -4), f3=(9, 0, -4))
-    F['down'] = [mix(hurt, d1, .6) | dict(eyes='shut'), d1, mix(d1, d2, .6), d2]
+    fold = dict(n0=(-26, -13, -4), f0=(-21, -11, -6), n1=(-9, -15, -19), f1=(-9, -16, -18), n2=(9, -15, -21), f2=(8, -13, -20), n3=(24, -12, -12), f3=(24, -12, -12))
+    d2 = pose(pos=(0, -4, 0), body=80, eyes='shut', fangs=.3, high=.2, **{k: (.5 * v[0], 0, .5 * v[2]) for k, v in fold.items()})
+    d3 = pose(pos=(1, -7, 0), body=172, eyes='shut', fangs=.2, high=-1.3, rear=.2, **fold)
+    F['down'] = [mix(hurt, d1, .6) | dict(eyes='shut'), d1, d2, d3]
     return F
