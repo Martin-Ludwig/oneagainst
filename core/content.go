@@ -18,7 +18,8 @@ const (
 	textBack     = "Back"
 	textPrevious = "Previous"
 	textNext     = "Next"
-	textTake     = "Take"
+	textOpen     = "Open"
+	textHire     = "Hire"
 	textBuy      = "Buy 1"
 	textContinue = "Continue"
 	textFlee     = "Flee"
@@ -38,7 +39,9 @@ const (
 	TextBlocked     = "Blocked"
 	TextInterrupted = "Interrupted"
 	TextResisted    = "Immune"
-	TextFinds       = "Take one"
+	TextPack        = "Booster pack"
+	TextNewSkills   = "New skills"
+	TextAllFound    = "All found"
 
 	TextChallenge   = "Challenge"
 	TextAchievement = "Achievement"
@@ -59,7 +62,10 @@ const (
 	continueAfter      = 800 * time.Millisecond // so that no stray tap skips the result
 	fleeConfirm        = 3 * time.Second
 	bossGoldFactor     = 5
-	findsPerBoss       = 3 // skills to choose from
+	ScoutSteps         = 3  // runs won or scouts hired until a task is done
+	scoutPriceFactor   = 10 // times the gold per enemy, a little less than a run brings
+	skillsPerPack      = 3
+	packShown          = 900 * time.Millisecond // until everything has come out
 	enemyHPPerStage    = 10
 	enemyPowerPerStage = 1
 	bossHP             = 320 // percent of what its kind has, because the hero has grown on the way

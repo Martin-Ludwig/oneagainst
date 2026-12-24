@@ -27,6 +27,7 @@ type Run struct {
 	Ended   time.Duration // since the outcome is known
 	Gold    int           // won
 	XP      int           // won
+	Scouted int           // steps done of the task of the scouts, 0 if it has none
 	News    []News        // goals reached in this run
 
 	Time time.Duration // spent fighting
@@ -187,10 +188,7 @@ func (r *Run) cleared() {
 	points := r.Level - 1
 	xp := r.health / r.Area.Stages
 	p := &r.game.Profile
-	p.Finds = r.game.findSkills(r.Area.ID)
-	if len(p.Finds) == 0 { // nothing left to find here
-		r.gold += r.Area.Gold * bossGoldFactor
-	}
+	r.Scouted = r.game.scout(r.Area)
 	p.Gold += r.gold
 	p.Points += points
 	p.addXP(xp)

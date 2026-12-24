@@ -44,6 +44,8 @@ func (h *hud) briefing(g *core.Game, m *core.Menu, view *scene) {
 		}
 	}
 
+	h.hire(g, a, m.Buttons[1])
+
 	start := m.Buttons[0]
 	r := start.Area
 	x, y, w, height := float32(r.X), float32(r.Y)+6, float32(r.W), float32(r.H)-12

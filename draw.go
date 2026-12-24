@@ -17,8 +17,8 @@ func draw(g *core.Game, view *scene, h *hud) {
 		drawTraining(g, s, view, h)
 	case *core.Picker:
 		h.picker(g, s, view)
-	case *core.Finds:
-		h.finds(g, s, view)
+	case *core.Pack:
+		h.pack(g, s, view)
 	case *core.Menu:
 		switch s.Kind {
 		case core.Town:
@@ -126,6 +126,10 @@ func (h *hud) areas(g *core.Game, m *core.Menu, view *scene) {
 			continue
 		}
 		found, all := g.Profile.Found(a.Set)
+		if !g.AllFound(a) {
+			h.mark("scout", mid-34, y+170, 1, solid, amber)
+			h.steps(g.Profile.Scouted(a), mid+14, y+158, 10, 1, false)
+		}
 		h.mark("slots", mid-74, y+197, 1, solid, hue(a.Color))
 		h.text(strconv.Itoa(found)+"/"+strconv.Itoa(all), mid-60, y+178, 2, 0, ivory)
 		h.mark("trophy", mid+32, y+196, 1, solid, gold)

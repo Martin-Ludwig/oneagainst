@@ -565,6 +565,10 @@ func (h *hud) result(g *core.Game, r *core.Run) {
 			h.mark(won.mark, 399, y, 3, solid, with(won.color, in))
 			h.text(fmt.Sprintf("+%d", won.n), 427, y-31, 4, 0, with(ivory, in))
 		}
+		if r.Scouted > 0 {
+			h.mark("scout", 399, 294, 2, solid, with(amber, in))
+			h.steps(r.Scouted, 472, 272, 18, in, true)
+		}
 	} else {
 		box(0, 0, screenWidth, screenHeight, with(rl.Color{R: 12, G: 8, B: 18, A: 170}, in))
 		h.text(core.TextDefeated, 320, 40, 7, 0.5, with(rl.Color{R: 207, G: 198, B: 214, A: 255}, in))

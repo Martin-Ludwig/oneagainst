@@ -66,7 +66,7 @@ Im Doc offen, so umgesetzt:
 
 **Achievements:** Gehören zur Welt und laufen über viele Läufe. Die vier spielbaren Gebiete sind die erste Welt, „Green World“ (Name vorläufig). Jedes gibt 3 Vorräte.
 
-**Freischalten:** Jeder Boss lässt drei Skills seines Sets da, die man noch nicht hat; einen davon behält man. Gibt es keine mehr, gibt es doppeltes Boss-Gold. Neue Spieler und alte Spielstände besitzen Blade, Blood, Poison, Kick, Quick Jab, Breather und Heavy Swing.
+**Freischalten:** Ein gewonnener Lauf gibt nur Gold und Erfahrung. Skills finden die Scouts: Jedes Gebiet hat einen Auftrag mit drei Schritten. Ein gewonnener Lauf füllt einen, ein angeheuerter Scout für Gold auch (Preis: das Zehnfache des Goldes je Gegner, etwas weniger als ein Lauf einbringt). Ein fertiger Auftrag bringt ein Booster-Pack mit bis zu drei zufälligen Skills des Gebiets, die man noch nicht hat; danach beginnt er von vorn, bis alles gefunden ist. Bei Niederlage gibt es keinen Schritt. Später sollen auch andere Dinge im Pack liegen, aber kein Gold. Neue Spieler und alte Spielstände besitzen Blade, Blood, Poison, Kick, Quick Jab, Breather und Heavy Swing.
 
 **Training:** eigenes Loadout mit allen 93 Skills und voller Kraft. Die Puppe holt alle 5 s langsam aus (Blutung für den Helden, Rage für sich), damit man Unterbrechen, Schutz, Reinigen und Entfernen ausprobieren kann.
 
@@ -134,5 +134,5 @@ Bilder neu erzeugen: `python3 art/build.py` (Figuren), `art/scene.py` (Landschaf
 | Zustand (Buff, Debuff) | `Status` |
 | Thema mit Skills und Gebiet | `Set` |
 | Die vier gewählten Skills | `Loadout`, der Bildschirm dazu `Picker` |
-| Auswahl nach dem Boss | `Finds` |
+| Auftrag der Scouts, Booster-Pack | `Scouts`, `Pack` |
 | Kämpfer (Held, Gegner, Puppe) | `Fighter`, Gegner mit eigenem Verhalten `Enemy` |

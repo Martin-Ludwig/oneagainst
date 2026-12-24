@@ -89,6 +89,12 @@ func (g *Game) showBriefing(a Area, page int) {
 	m := &Menu{Kind: Briefing, Heading: a.Place, Area: a, back: back}
 	m.Buttons = []Button{
 		{Label: textStart, Area: Rect{190, 392, 260, 88}, Disabled: g.Profile.Supplies < a.Supplies, Do: func() { g.startRun(a) }},
+		{Label: textHire, Area: Rect{456, 392, 184, 88}, Disabled: !g.canHire(a), Do: func() {
+			g.hire(a, func() {
+				g.showBriefing(a, page)
+				g.Screen.(*Menu).Selected = 1 // ready to hire the next one
+			})
+		}},
 		{Label: textBack, Area: corner, Do: back},
 	}
 	g.Screen = m
