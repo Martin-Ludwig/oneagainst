@@ -1,7 +1,7 @@
 """Troll: fat, slow and in no hurry, for he carries his house on his back."""
 import numpy as np
 from raster import Canvas, bezier, ik, mix, rot, hexc, lerp
-from jungle import PLANT, R, fur, leaf, pose as make, sphere
+from jungle import PLANT, R, fur, leaf, pose as make, sphere, calm
 
 MATS = PLANT | {
     'hide':   (R('2a1a34', '583a5c', '8c5f7e', 'c08c9c', 'f0c8c0'), .15, -.02),
@@ -161,7 +161,7 @@ def draw(p):
     c.cut(H - OY + 5)
     img, twin = c.finish(MATS, front=-1)
     ax = lambda v: [round(float(t), 1) for t in (lambda s: (s[0] - OX, s[1] - (H - OY)))(c.project(v))]
-    return img, twin, dict(hilt=ax(near) if k < .6 else ax(so), tip=ax(tip) if k < .6 else ax(so), off=ax(so))
+    return img, calm(twin), dict(hilt=ax(near) if k < .6 else ax(so), tip=ax(tip) if k < .6 else ax(so), off=ax(so))
 
 
 def frames():
@@ -171,7 +171,7 @@ def frames():
         t = i / 6; s, k = np.sin(2 * np.pi * t), np.cos(2 * np.pi * t)
         F['idle'].append(pose(fat=1 + .028 * s, sag=-.5 * s, lean=9 - 1.2 * s, head=(0, .7 * k), nod=2 * k, handN=(12, 26 + .5 * s, 27), club=-37 + .6 * s, handF=(20 + 1.0 * k, 17 + 1.6 * s, -23)))
     idle = F['idle'][0]
-    go = lambda b, ts=(.35, .7, .9, 1), **kw: [mix(idle, b, t) | kw for t in ts]
+    go = lambda b, ts=(.4, .8, 1), **kw: [mix(idle, b, t) | kw for t in ts]
     back = pose(pos=(-5, 0, 0), lean=-7, twist=-20, handN=(-14, 44, 29), handF=(25, 22, -21), club=128, side=-10, eyes='fierce', nod=8, footN=(1, 0, 15), footF=(4, 0, -13), sag=-1)
     F['wind'] = go(back)
     chop = pose(pos=(8, -1, 0), lean=24, twist=26, handN=(36, 24, 10), handF=(4, 22, -26), club=-20, side=12, eyes='fierce', jaw=.8, footN=(0, 0, 15), footF=(18, 0, -12), sag=1.5, nod=-6)

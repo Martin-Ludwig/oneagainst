@@ -82,19 +82,20 @@ var sceneries = map[string]scenery{
 		day: [3][2]rl.Color{ // a golden morning, the heat of noon, a dusk as red as a warning
 			{{R: 255, G: 250, B: 236, A: 255}, {R: 255, G: 250, B: 240, A: 255}},
 			{{R: 226, G: 240, B: 196, A: 255}, {R: 226, G: 232, B: 200, A: 255}},
-			{{R: 255, G: 122, B: 104, A: 255}, {R: 216, G: 140, B: 146, A: 255}},
+			{{R: 255, G: 116, B: 118, A: 255}, {R: 214, G: 140, B: 154, A: 255}},
 		},
 		night: rl.Color{R: 40, G: 50, B: 78, A: 255},
 		rays:  [2]float32{1, 0.55}, lava: [2]float32{0.95, 0.35},
-		fall: rl.Rectangle{X: 326, Y: 88, Width: 24, Height: 112},
-		eyes: []rl.Vector2{{X: 108, Y: 178}, {X: 548, Y: 186}, {X: 38, Y: 206}, {X: 606, Y: 152}, {X: 84, Y: 214}, {X: 572, Y: 212}, {X: 130, Y: 146}, {X: 520, Y: 160}, {X: 14, Y: 150}, {X: 628, Y: 208}},
+		fall: rl.Rectangle{X: 326, Y: 88, Width: 24, Height: 96},
+		eyes: []rl.Vector2{{X: 104, Y: 176}, {X: 562, Y: 178}, {X: 30, Y: 212}, {X: 604, Y: 208}, {X: 84, Y: 212}, {X: 568, Y: 214}, {X: 126, Y: 200}, {X: 616, Y: 142}, {X: 20, Y: 158}, {X: 536, Y: 204}},
 
 		flower: "hibiscus", petals: [2]rl.Color{{R: 255, G: 124, B: 80, A: 255}, {R: 216, G: 44, B: 68, A: 255}},
 		bloom: rl.Color{R: 255, G: 110, B: 90, A: 255}, soul: rl.Color{R: 190, G: 255, B: 120, A: 255},
-		tufts: "fern", bend: 0.7, card: -50,
+		tufts: "fern", bend: 0.7, card: 24,
 		air: []weather{
-			{count: 6, vx: -7, size: 90, color: rl.Color{R: 62, G: 78, B: 56, A: 255}, glows: true, flicker: 0.5},          // mist
-			{count: 13, vx: -13, vy: 21, size: 4, color: rl.Color{R: 190, G: 176, B: 74, A: 255}},                          // leaves
+			{count: 6, vx: -7, size: 90, color: rl.Color{R: 62, G: 78, B: 56, A: 255}, glows: true, flicker: 0.5}, // mist
+			{count: 8, vx: -13, vy: 21, size: 3, color: rl.Color{R: 196, G: 160, B: 70, A: 255}},
+			{count: 8, vx: -10, vy: 16, size: 3, color: rl.Color{R: 120, G: 176, B: 70, A: 255}},                           // leaves
 			{count: 20, vx: -4, vy: -5, size: 6, color: rl.Color{R: 226, G: 255, B: 130, A: 255}, glows: true, flicker: 3}, // specks of light
 		},
 	},

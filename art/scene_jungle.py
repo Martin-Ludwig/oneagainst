@@ -114,7 +114,7 @@ def mid():
     for i in range(40):        # the sun comes through in drops
         side = r.random() < .6; x = r.normal(640, 56) if side else r.normal(150, 70); y = abs(r.normal(46, 40)); q = 2.5 + 5 * r.random()
         d = np.hypot(xx - x, yy - y); disc = clamp(q - d + .5) * (.55 + .45 * clamp((d / q) ** 3)) * (.15 + .4 * r.random()) * clamp(a * 1.4); img = clamp(img + disc[..., None] * C('ffdc78'))
-    save('jungle_mid', img, clamp(a) * clamp((262 - yy) / 14), scale=2, quant=6)
+    save('jungle_mid', img, clamp(a) * clamp((262 - yy) / 14), scale=2, quant=9)
 
 
 def ground():
@@ -160,7 +160,7 @@ def ground():
     img = over(img, np.broadcast_to(C('e0c070'), img.shape), np.interp(Y, [226, 254], [.42, 0]) * np.exp(-((X - 372) / 260) ** 2))
     focus = np.interp(Y, [226, 246, 264, 276, 308, 322, 345, 380, 480], [2.2, 1.4, .5, 0, 0, .7, 2, 3.2, 4]); lv = [img] + [blur(img, q) for q in (1.2, 2.6, 5, 9)]
     out = sum(l * clamp(1 - np.abs(focus - i))[..., None] for i, l in enumerate(lv))
-    save('jungle_ground', clamp(out), clamp((Y - 226) / 16), quant=6, colours=160)
+    save('jungle_ground', clamp(out), clamp((Y - 226) / 16), quant=4, colours=96)
 
 
 def lava():

@@ -1,7 +1,7 @@
 """Spider: a hairy hunter with a painted back. Eight legs walk, two fangs decide."""
 import numpy as np
 from raster import Canvas, bezier, ik, mix, rot, hexc, lerp
-from jungle import PLANT, R, fur, pose as make, sphere
+from jungle import PLANT, R, fur, pose as make, sphere, calm
 
 MATS = PLANT | {
     'coat':  (R('1a1020', '352036', '5a3448', '8c5656', 'cc9474'), .2),
@@ -113,7 +113,7 @@ def draw(p):
     img, twin = c.finish(MATS, front=-1)
     ax = lambda v: [round(float(t), 1) for t in (lambda s: (s[0] - OX, s[1] - (H - OY)))(c.project(v))]
     m = h((9, -8, 0))
-    return img, twin, dict(hilt=ax(h((5, -3, 2))), tip=ax(m), off=ax(m))
+    return img, calm(twin), dict(hilt=ax(h((5, -3, 2))), tip=ax(m), off=ax(m))
 
 
 def frames():
@@ -124,7 +124,7 @@ def frames():
         up = lambda a: max(np.sin(2 * np.pi * (t - a)), 0)
         F['idle'].append(pose(bob=1.0 * s, breath=k, fangs=.25 + .15 * max(k, 0), f0=(3 * up(.1), 7 * up(.1), 0), n1=(2 * up(.55), 5 * up(.55), 0), n3=(-1 * up(.2), 3 * up(.2), 0), f2=(0, 4 * up(.65), 0)))
     idle = F['idle'][0]
-    go = lambda b, ts=(.35, .7, .9, 1), **kw: [mix(idle, b, t) | dict(drip=i / 4 + .05) | kw for i, t in enumerate(ts)]
+    go = lambda b, ts=(.4, .8, 1), **kw: [mix(idle, b, t) | dict(drip=i / 3 + .05) | kw for i, t in enumerate(ts)]
     # a bite: it crouches, the fangs open
     crouch = pose(pos=(-9, -5, 0), pitch=-10, fangs=1.1, rear=.35, high=1.3, n0=(-6, 0, 2), f0=(-6, 0, 2), n3=(-4, 0, 2), f3=(-4, 0, 2))
     F['wind'] = go(crouch)

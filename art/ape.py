@@ -2,7 +2,7 @@
 says so with both fists on its chest."""
 import numpy as np
 from raster import Canvas, bezier, ik, mix, rot, hexc, lerp
-from jungle import PLANT, R, fur, pose as make, sphere
+from jungle import PLANT, R, fur, pose as make, sphere, calm
 
 MATS = PLANT | {
     'fur':    (R('191a2a', '323850', '566079', '8794a6', 'c6d4d4'), .1, -.09),
@@ -116,7 +116,7 @@ def draw(p):
     c.cut(H - OY + 4)
     img, twin = c.finish(MATS, front=-1)
     ax = lambda v: [round(float(t), 1) for t in (lambda s: (s[0] - OX, s[1] - (H - OY)))(c.project(v))]
-    return img, twin, dict(hilt=ax(lerp(el, near, .5)), tip=ax(near), off=ax(at((14, 17, 0))))
+    return img, calm(twin), dict(hilt=ax(lerp(el, near, .5)), tip=ax(near), off=ax(at((14, 17, 0))))
 
 
 def frames():

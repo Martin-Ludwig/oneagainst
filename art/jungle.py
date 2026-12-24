@@ -53,3 +53,13 @@ def leaf(c, foot, tip, width, mat, up=(0, 1, 0), sag=.2, rib=None, n=6):
         for s, k in ((1, .5), (-1, -.35)):
             c.poly([P[i], P[i + 1], P[i + 1] + side * s * w[i + 1], P[i] + side * s * w[i]], mat, normal=side * k + up + np.array([.2, 0, .3]), new=False)
     if rib: c.tube([p + up * .4 for p in P], [.8, .4], rib)
+
+
+def calm(img, passes=2):
+    """The light twin without stray pixels: light flows better over fur, and it takes less room."""
+    v = (img.astype(np.int64) * (1, 256, 65536, 16777216)).sum(-1); solid = img[..., 3] > 0
+    for _ in range(passes):
+        n = np.stack([np.roll(v, d, (0, 1)) for d in ((0, 1), (0, -1), (1, 0), (-1, 0), (1, 1), (1, -1), (-1, 1), (-1, -1))])
+        count = (n[:, None] == n[None]).sum(0); own = (n == v).sum(0); best = count.argmax(0); w = np.take_along_axis(n, best[None], 0)[0]
+        m = solid & (own <= 2) & (count.max(0) >= 4) & (w >> 24 > 0); v = np.where(m, w, v)
+    return np.stack([v >> k & 255 for k in (0, 8, 16, 24)], -1).astype(np.uint8)

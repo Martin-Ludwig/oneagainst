@@ -2,7 +2,7 @@
 move, she waits. Then two sickles do. When she means it, her wings open and look back."""
 import numpy as np
 from raster import Canvas, bezier, ik, mix, rot, hexc, lerp
-from jungle import PLANT, R, pose as make
+from jungle import PLANT, R, pose as make, calm
 
 MATS = PLANT | {
     'jade':   (R('0c2a2a', '16584a', '35984e', '8cd45c', 'eafcae'), .35, -.03),
@@ -148,7 +148,7 @@ def draw(p):
     c.cut(H - OY + 5)
     img, twin = c.finish(MATS, front=-1)
     ax = lambda v: [round(float(t), 1) for t in (lambda s: (s[0] - OX, s[1] - (H - OY)))(c.project(v))]
-    return img, twin, dict(hilt=ax(near[0]), tip=ax(near[1]), off=ax(N((8, 22, 0))))
+    return img, calm(twin), dict(hilt=ax(near[0]), tip=ax(near[1]), off=ax(N((8, 22, 0))))
 
 
 def frames():
@@ -170,13 +170,13 @@ def frames():
     dread = pose(pos=(-8, 3, 0), lean=14, armN=(-42, 40, -30), armF=(18, 72, -14), outN=40, outF=24, nod=-2, look=36, jaw=1.1, ant=6, abd=.85, wing=1.0, head=(2, 0))
     F['raise'] = [mix(idle, dread, .3) | dict(wing=.2), mix(idle, dread, .62) | dict(wing=.5), mix(idle, dread, .95) | dict(wing=.88), dread | dict(wing=1.02, beat=.5)]
     reap = pose(pos=(4, -9, 0), lean=50, armN=(-10, -26, -104), armF=(4, -8, -84), outN=2, outF=2, nod=-14, look=12, jaw=1.4, ant=6, abd=.1, wing=.55, footNF=(34, 0, 25), footFF=(42, 0, -18))
-    F['final'] = [mix(dread, reap, .5) | dict(armN=(6, 30, -34), armF=(24, 40, -20), wing=.85), reap, reap, mix(reap, idle, .45) | dict(wing=.2, armN=(-20, 30, -90)), mix(reap, idle, .8) | dict(wing=.0)]
+    F['final'] = [mix(dread, reap, .5) | dict(armN=(6, 30, -34), armF=(24, 40, -20), wing=.85), reap, reap, mix(reap, idle, .45) | dict(wing=.0, armN=(-20, 30, -90)), mix(reap, idle, .8) | dict(wing=.0)]
     # a prayer that nobody wants to hear
     pray = pose(pos=(-4, 1, 0), lean=12, armN=(-24, 82, -60), armF=(-16, 84, -56), outN=-8, outF=-8, nod=10, look=34, ant=-5, abd=.4, wing=.42)
-    F['gather'] = [mix(idle, pray, .5), pray, pray | dict(beat=1.0, wing=.48, tilt=12)]
+    F['gather'] = [mix(idle, pray, .5) | dict(wing=.0), pray, pray | dict(beat=1.0, wing=.48, tilt=12)]
     scream = pose(pos=(6, 1, 0), lean=30, armN=(-34, 26, -20), armF=(10, 56, 10), outN=46, outF=34, nod=-16, look=24, jaw=1.6, ant=7, abd=.5, wing=.62)
-    F['cast'] = [scream, scream | dict(beat=1.0, wing=.56), mix(scream, idle, .6) | dict(wing=.15)]
-    hurt = pose(pos=(-9, 1, 0), lean=-4, armN=(-36, 24, -30), armF=(10, 60, 0), outN=30, outF=26, nod=-24, tilt=-16, look=26, jaw=1.2, eyes='shut', ant=-8, abd=-.2, wing=.18, footNF=(20, 5, 26), footFF=(25, 7, -20))
+    F['cast'] = [scream, scream | dict(beat=1.0, wing=.56), mix(scream, idle, .6) | dict(wing=.0)]
+    hurt = pose(pos=(-9, 1, 0), lean=-4, armN=(-36, 24, -30), armF=(10, 60, 0), outN=30, outF=26, nod=-24, tilt=-16, look=26, jaw=1.2, eyes='shut', ant=-8, abd=-.2, wing=.0, footNF=(20, 5, 26), footFF=(25, 7, -20))
     F['hurt'] = [hurt, mix(hurt, idle, .5) | dict(eyes='shut', wing=0)]
     k1 = pose(pos=(-4, -14, 0), lean=30, armN=(-50, 20, -60), armF=(-40, 30, -50), outN=20, outF=18, nod=20, tilt=14, eyes='shut', jaw=.5, ant=-10, abd=-.2, footNF=(30, 0, 30), footFF=(36, 0, -25), footNB=(-38, 0, 30), footFB=(-32, 0, -26))
     k2 = pose(pos=(0, -30, 0), lean=74, armN=(-34, 4, -24), armF=(-26, 8, -14), outN=18, outF=14, nod=8, tilt=24, look=34, head=(1, -2), eyes='shut', jaw=.3, ant=-16, abd=.12, high=1.3, footNF=(30, 0, 34), footFF=(38, 0, -28), footNB=(-36, 0, 34), footFB=(-30, 0, -28))
