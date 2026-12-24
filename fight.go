@@ -174,7 +174,8 @@ func (h *hud) hits(f *core.Fighter, x, side float32) {
 		}
 		away += 34 * float32(hit.Nth%3)
 		y -= 26 * float32(hit.Nth%3)
-		h.text(text, min(max(x+side*away, 30), screenWidth-30), y-30*smooth(age*2)-z*3.5, z, 0.5, with(c, 1-age*age*age))
+		half := textWidth(text, z)/2 + 6
+		h.text(text, min(max(x+side*away, half), screenWidth-half), y-30*smooth(age*2)-z*3.5, z, 0.5, with(c, 1-age*age*age))
 	}
 }
 
