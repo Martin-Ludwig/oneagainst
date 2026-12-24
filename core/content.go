@@ -135,10 +135,10 @@ var (
 	starterSkills  = []string{"basic_jab", "basic_breather", "basic_heavy"}
 )
 
-// rareSkills seldom come out of a pack while common ones are left. Of the dark
-// rituals most are rare.
+// rareSkills seldom come out of a pack while common ones are left: one
+// great move for each area but the first.
 var rareSkills = []string{
-	"fire_sunfall", "wild_croc", "ritual_pact", "ritual_howl", "ritual_urn",
+	"fire_sunfall", "wild_croc", "ritual_howl",
 }
 
 // slotKinds is what fits into the four slots of a loadout. Free slots take
