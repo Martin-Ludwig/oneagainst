@@ -11,6 +11,7 @@ type scenery struct {
 	layers string         // its pictures are <layers>_far, _mid, _ground, _near, _rays and _lava
 	light  [2]rl.Color    // on the sky and on the ground, for those that borrow their layers
 	day    [3][2]rl.Color // the same light from the first stage to the boss
+	night  rl.Color       // what is left of the light when a big move is charging
 	rays   [2]float32     // how bright the rays are on the first stage and at the boss
 	lava   [2]float32     // the same for the glow in the ground; without it there is no _lava
 	flower string         // stands for the life of a foe
@@ -40,6 +41,7 @@ var meadow = scenery{
 		{{R: 255, G: 226, B: 176, A: 255}, {R: 255, G: 232, B: 196, A: 255}},
 		{{R: 236, G: 146, B: 128, A: 255}, {R: 206, G: 158, B: 168, A: 255}},
 	},
+	night:  rl.Color{R: 34, G: 44, B: 92, A: 255},
 	rays:   [2]float32{1, 1},
 	flower: "violet", petals: [2]rl.Color{{R: 232, G: 176, B: 255, A: 255}, {R: 168, G: 104, B: 216, A: 255}},
 	bloom: rl.White, soul: rl.Color{R: 255, G: 226, B: 140, A: 255},
@@ -62,7 +64,8 @@ var sceneries = map[string]scenery{
 			{{R: 236, G: 214, B: 206, A: 255}, {R: 240, G: 220, B: 220, A: 255}},
 			{{R: 255, G: 190, B: 162, A: 255}, {R: 226, G: 186, B: 180, A: 255}},
 		},
-		rays: [2]float32{0.35, 1}, lava: [2]float32{0.55, 1.1},
+		night: rl.Color{R: 66, G: 42, B: 62, A: 255},
+		rays:  [2]float32{0.35, 1}, lava: [2]float32{0.55, 1.1},
 		flower: "match", petals: [2]rl.Color{{R: 255, G: 190, B: 80, A: 255}, {R: 226, G: 70, B: 30, A: 255}},
 		bloom: rl.Color{R: 255, G: 120, B: 40, A: 255}, soul: rl.Color{R: 255, G: 130, B: 50, A: 255},
 		tufts: "slag", card: -215,

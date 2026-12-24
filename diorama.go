@@ -18,7 +18,7 @@ func white(alpha float32) rl.Color { return rl.Fade(rl.White, min(max(alpha, 0),
 // draw paints the whole diorama. progress is how far the area is explored.
 func (s *scene) draw(hero, foe *core.Fighter, progress float32) {
 	sky, land := s.here.lit(progress)
-	night := rl.ColorLerp(rl.White, rl.Color{R: 34, G: 44, B: 92, A: 255}, s.hush)
+	night := rl.ColorLerp(rl.White, s.here.night, s.hush)
 	sky, land = times(sky, night), times(land, night)
 
 	t := float32(s.now.Seconds())
@@ -383,12 +383,13 @@ func (s *scene) drawMotes(glowing bool) {
 			size *= 2.2 // close to the lens, out of focus
 		}
 		x := m.x + s.sway*(m.depth-0.7)*2
-		if !glowing {
+		if !glowing { // all of them in one go, so no other texture for those close by
+			alpha := 0.35 + 0.4*m.depth
 			if m.depth > 1.2 {
-				drawAround(s.shadow, x, m.y, size*1.6, size*1.6, 0, rl.Fade(m.color, 0.5))
-				continue
+				alpha = 0.3
 			}
-			rl.DrawRectangle(int32(x/pixel)*pixel, int32(m.y/pixel)*pixel, pixel*int32(1+m.depth), pixel, rl.Fade(m.color, 0.35+0.4*m.depth))
+			w := max(int32(size/pixel), 1) * pixel
+			rl.DrawRectangle(int32(x/pixel)*pixel, int32(m.y/pixel)*pixel, w, max(w/2, pixel), rl.Fade(m.color, alpha))
 			continue
 		}
 		light := 0.28 + 0.22*sin(t*m.flicker+m.phase)
@@ -418,7 +419,6 @@ func (s *scene) drawParticles() {
 func (s *scene) drawMenu(dim float32, waiting bool) {
 	s.now += time.Duration(rl.GetFrameTime() * float32(time.Second))
 	s.visit(home())
-	s.forget(time.Second)
 	s.fights = nil // the next fight starts afresh
 	s.sway = sin(float32(s.now.Seconds())*0.35) * 6
 	sky, land := s.here.lit(0.7)

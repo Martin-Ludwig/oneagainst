@@ -117,12 +117,12 @@ def mid():
     m = abs(np.hypot((xx - 206) / .8, yy - 103) - 7) < 2; s.put(m & ~((xx < 204) & (yy < 104)), ramp(clamp(.5 + .1 * (xx - 206)), IRON))
     crucible(s, 608, 86, 25, 5, IRON)
     # slag at the foot of it all, and what fell over
-    for x, foot, rx, ry, sd, hot in ((20, 262, 84, 74, 1, .5), (150, 262, 62, 36, 2, .35), (216, 262, 52, 31, 3, .4), (310, 262, 40, 25, 8, .5), (384, 262, 60, 26, 4, .6), (478, 262, 66, 33, 5, .4), (704, 262, 86, 80, 6, .5), (604, 262, 66, 44, 7, .4)):
+    for x, foot, rx, ry, sd, hot in ((20, 262, 84, 74, 1, .5), (150, 262, 62, 36, 2, .35), (216, 262, 52, 31, 3, .4), (336, 262, 40, 20, 8, .5), (384, 262, 60, 26, 4, .6), (478, 262, 66, 33, 5, .4), (704, 262, 86, 80, 6, .5), (604, 262, 66, 44, 7, .4)):
         s.heap(x, foot, rx, ry, SLAG, sd, hot)
-    hole = crucible(s, 110, 208, 30, -110, IRON)
-    t = clamp((250 - yy) / 44); c = 101 - 15 * (1 - t); m = (yy > 210) & (yy < 262) & (abs(xx - c) < 9 + 12 * (1 - t) ** 2)
-    s.put(m, ramp(clamp(.5 + .9 * (noise(H, W, 9, 3, 77) - .5) + .3 * (1 - abs(xx - c) / 14)), [(0, 'c83c14'), (.6, 'ff8428'), (1, 'ffbe58')]))
-    hot = (s.img[..., 0] > .85) & (s.al > 0) & (s.img[..., 2] < .65)
+    hole = crucible(s, 300, 217, 27, -108, IRON)
+    t = clamp((254 - yy) / 34); c = 290 - 13 * (1 - t); m = (yy > 222) & (yy < 262) & (abs(xx - c) < 6 + 15 * (1 - t) ** 2)
+    s.put(m, ramp(clamp(.5 + .9 * (noise(H, W, 9, 3, 77) - .5) + .3 * (1 - abs(xx - c) / 14)), [(0, 'b03010'), (.6, 'e8641c'), (1, 'ff9c3c')]))
+    hot = (s.img[..., 0] > .80) & (s.al > 0) & (s.img[..., 2] < .65)
     a = gf(s.al, 2.2); img = clamp(blur(s.img * s.al[..., None], 2.2) / np.maximum(a, .02)[..., None])
     halo = gf(hot * 1., 9) * 2.4 + gf(hot * 1., 3) * .5; img = clamp(img + halo[..., None] * C('ff5418') * .8)
     # sparks out of focus

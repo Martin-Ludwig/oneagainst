@@ -108,6 +108,7 @@ func home() *core.Set { return core.Areas[0].Set }
 // who lives there and lets go of all others.
 func (s *scene) visit(area *core.Set) {
 	if s.visits == area {
+		s.forget(time.Second) // postcards
 		return
 	}
 	s.visits, s.here, s.fights = area, sceneryOf(area.Place), nil
