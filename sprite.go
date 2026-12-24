@@ -45,24 +45,31 @@ func loadTexture(name string, filter rl.TextureFilterMode) rl.Texture2D {
 	return t
 }
 
-func loadFigure(name string) figure {
-	return figure{
+func loadFigure(name string) *figure {
+	return &figure{
 		base:  loadTexture(name, rl.FilterPoint),
 		light: loadTexture(name+"_light", rl.FilterPoint),
 		anims: atlas[name],
 	}
 }
 
+func (f *figure) unload() {
+	rl.UnloadTexture(f.base)
+	rl.UnloadTexture(f.light)
+}
+
 // standIns names a similar animation for those that a figure does not have.
 var standIns = map[string]string{
-	"stab": "slash", "kick": "slash", "draw": "wind", "gather": "raise", "cast": "final",
+	"stab": "slash", "kick": "slash", "draw": "wind",
+	"summon": "gather", "gather": "raise", "raise": "wind",
+	"erupt": "cast", "cast": "final", "final": "slash",
 }
 
 func (f *figure) anim(name string) []frame {
-	if a := f.anims[name]; a != nil {
-		return a
+	for f.anims[name] == nil {
+		name = standIns[name]
 	}
-	return f.anims[standIns[name]]
+	return f.anims[name]
 }
 
 // at picks the frame of an animation at the given share from 0 to 1.

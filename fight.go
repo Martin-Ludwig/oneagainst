@@ -16,12 +16,13 @@ var skillX = [...]float32{70, 207, 433, 570}
 
 func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	hero, foe := &r.Hero, &r.Enemy.Fighter
+	view.visit(r.Area.Set)
 	view.follow(hero, foe, r.Stage)
 	progress := float32(1) // the boss comes at dusk
 	if r.Area.Stages > 1 {
 		progress = float32(r.Stage-1) / float32(r.Area.Stages-1)
 	}
-	view.draw(hero, foe, progress, r.Area.Place)
+	view.draw(hero, foe, progress)
 	h.shade()
 
 	if r.Outcome != core.Fighting {
@@ -61,8 +62,9 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 }
 
 func drawTraining(g *core.Game, t *core.Training, view *scene, h *hud) {
+	view.visit(home())
 	view.follow(&t.Hero, &t.Dummy, -1)
-	view.draw(&t.Hero, &t.Dummy, 0.2, "")
+	view.draw(&t.Hero, &t.Dummy, 0.2)
 	h.shade()
 	h.greeting = false
 	h.duel(view, &t.Hero, &t.Dummy, 0, true)
@@ -93,7 +95,7 @@ func (h *hud) duel(view *scene, hero, foe *core.Fighter, overtime int, names boo
 		h.counter(d, hero)
 		h.intent(d, foe)
 		h.health(foe, foeX)
-		h.statuses(&h.foe, foe, foeX+122, 1)
+		h.statuses(&h.foe, foe, foeX+max(122, d.r+16), 1)
 		if overtime > 0 {
 			h.status(core.Rage, foeX+66, 300, 32*(1+0.12*pulse(2)), rl.White)
 			h.text("+"+strconv.Itoa(overtime), foeX+84, 306, 2, 0, ivory)

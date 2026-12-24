@@ -20,40 +20,15 @@ const (
 	margin   = 40  // how far the layers reach beyond the screen
 )
 
-// look is the figure that plays an enemy. Until all have one of their own they
-// share a few, each in another color.
-type look struct {
-	figure string
-	tint   rl.Color
-}
-
-var looks = map[string]look{
-	"Hopper":      {"hopper", rl.White},
-	"Blue Hopper": {"blue", rl.White},
-	"Locust":      {"locust", rl.White},
-
-	"Wick":           {"hopper", rl.Color{R: 255, G: 176, B: 96, A: 255}},
-	"Bellows":        {"blue", rl.Color{R: 255, G: 170, B: 130, A: 255}},
-	"Slagback":       {"hopper", rl.Color{R: 176, G: 120, B: 120, A: 255}},
-	"Foundry Mother": {"locust", rl.Color{R: 255, G: 150, B: 96, A: 255}},
-
-	"Ape":    {"hopper", rl.Color{R: 226, G: 196, B: 170, A: 255}},
-	"Spider": {"blue", rl.Color{R: 226, G: 150, B: 220, A: 255}},
-	"Troll":  {"hopper", rl.Color{R: 150, G: 190, B: 120, A: 255}},
-	"Mantis": {"locust", rl.Color{R: 190, G: 255, B: 150, A: 255}},
-
-	"Zombie":  {"hopper", rl.Color{R: 160, G: 210, B: 170, A: 255}},
-	"Ghoul":   {"hopper", rl.Color{R: 220, G: 190, B: 226, A: 255}},
-	"Phantom": {"blue", rl.Color{R: 170, G: 226, B: 255, A: 200}},
-	"Lich":    {"locust", rl.Color{R: 200, G: 160, B: 255, A: 255}},
-}
-
 // scene is the diorama: it follows the state of a fight and turns it into
 // light, weather and movement. It never changes the state.
 type scene struct {
-	far, mid, ground, near, rays, vignette        rl.Texture2D
-	glow, shadow, ring, star, slash, burst, props rl.Texture2D
-	figures                                       map[string]*figure
+	glow, shadow, ring, star, slash, burst, props, vignette rl.Texture2D
+
+	visits  *core.Set          // the area it is in, whose pictures are loaded
+	here    scenery            // what that looks like
+	figures map[string]*figure // the hero and all that live there
+	layers  map[string]*layers // of this place, and of the postcards while they are shown
 
 	now       time.Duration
 	hero, foe actor
@@ -69,14 +44,20 @@ type scene struct {
 	shake     float32
 	blink     float32 // the whole picture lights up with a finisher
 	parts     []particle
-	pollen    [26]mote
-	embers    bool // they glow and rise instead
+	motes     []mote
+}
+
+// layers are the pictures of a scenery.
+type layers struct {
+	far, mid, ground, near, rays, lava rl.Texture2D
+	seen                               time.Duration // when they were drawn last
 }
 
 // actor is what the scene remembers about a fighter between two frames.
 type actor struct {
 	fig     *figure
 	tint    rl.Color
+	ring    float32 // radius of the ring around it
 	home    float32
 	dir     float32
 	x       float32 // offset from home
@@ -91,8 +72,11 @@ type actor struct {
 	dazed   time.Duration
 }
 
-// mote is a grain of pollen that drifts through the light.
-type mote struct{ x, y, depth, phase float32 }
+// mote is a grain that drifts through the light.
+type mote struct {
+	weather
+	x, y, depth, phase float32
+}
 
 type particle struct {
 	x, y, vx, vy, gravity float32
@@ -105,23 +89,82 @@ type particle struct {
 func newScene() *scene {
 	soft, crisp := rl.FilterBilinear, rl.FilterPoint
 	s := &scene{
-		far: loadTexture("far", soft), mid: loadTexture("mid", soft), ground: loadTexture("ground", soft),
-		near: loadTexture("near", soft), rays: loadTexture("rays", soft), vignette: loadTexture("vignette", soft),
-		glow: loadTexture("glow", soft), shadow: loadTexture("shadow", soft), ring: loadTexture("ring", soft),
+		vignette: loadTexture("vignette", soft),
+		glow:     loadTexture("glow", soft), shadow: loadTexture("shadow", soft), ring: loadTexture("ring", soft),
 		star: loadTexture("star", soft), burst: loadTexture("burst", soft),
 		slash: loadTexture("slash", crisp), props: loadTexture("props", crisp),
-		figures: map[string]*figure{},
+		figures: map[string]*figure{}, layers: map[string]*layers{},
 	}
-	for name := range atlas {
-		f := loadFigure(name)
-		s.figures[name] = &f
-	}
-	s.hero = actor{fig: s.figures["hero"], tint: rl.White, home: heroX, dir: 1, hp: 1}
-	s.foe = actor{fig: s.figures["hopper"], tint: rl.White, home: foeX, dir: -1, hp: 1}
-	for i := range s.pollen {
-		s.pollen[i] = mote{rand.Float32() * 640, rand.Float32() * 330, 0.4 + rand.Float32(), rand.Float32() * 6}
-	}
+	s.visit(home())
+	s.hero = actor{fig: s.figures["hero"], tint: rl.White, ring: ringOf("hero"), home: heroX, dir: 1, hp: 1}
+	s.foe = actor{fig: s.figures["hopper"], tint: rl.White, ring: ringOf("hopper"), home: foeX, dir: -1, hp: 1}
 	return s
+}
+
+// home is the area behind the menus and the training.
+func home() *core.Set { return core.Areas[0].Set }
+
+// visit goes to an area: it loads the pictures of the place and of everybody
+// who lives there and lets go of all others.
+func (s *scene) visit(area *core.Set) {
+	if s.visits == area {
+		return
+	}
+	s.visits, s.here, s.fights = area, sceneryOf(area.Place), nil
+
+	stay := map[string]bool{"hero": true, lookOf(area.Boss.Name).figure: true}
+	for _, e := range area.Enemies {
+		stay[lookOf(e.Name).figure] = true
+	}
+	for name, f := range s.figures {
+		if !stay[name] {
+			f.unload()
+			delete(s.figures, name)
+		}
+	}
+	for name := range stay {
+		if s.figures[name] == nil {
+			s.figures[name] = loadFigure(name)
+		}
+	}
+	s.forget(0)
+
+	s.motes = s.motes[:0]
+	for _, w := range s.here.air {
+		for range w.count {
+			s.motes = append(s.motes, mote{w, rand.Float32() * 640, rand.Float32() * 330, 0.4 + rand.Float32(), rand.Float32() * 6})
+		}
+	}
+}
+
+// picturesOf returns the layers of a scenery and loads them if needed.
+func (s *scene) picturesOf(place *scenery) *layers {
+	l := s.layers[place.layers]
+	if l == nil {
+		load := func(layer string) rl.Texture2D { return loadTexture(place.layers+"_"+layer, rl.FilterBilinear) }
+		l = &layers{far: load("far"), mid: load("mid"), ground: load("ground"), near: load("near"), rays: load("rays")}
+		if place.lava[1] > 0 {
+			l.lava = load("lava")
+		}
+		s.layers[place.layers] = l
+	}
+	l.seen = s.now
+	return l
+}
+
+// forget lets go of the pictures of other places that nobody saw for a while.
+func (s *scene) forget(after time.Duration) {
+	for name, l := range s.layers {
+		if name == s.here.layers || s.now-l.seen < after {
+			continue
+		}
+		for _, t := range [...]rl.Texture2D{l.far, l.mid, l.ground, l.near, l.rays, l.lava} {
+			if t.ID > 0 {
+				rl.UnloadTexture(t)
+			}
+		}
+		delete(s.layers, name)
+	}
 }
 
 func approach(v, target, rate, dt float32) float32 {
@@ -138,10 +181,7 @@ func cos(v float32) float32 { return float32(math.Cos(float64(v))) }
 
 // dial is where the ring around the foe goes. A boss needs a larger one.
 func (s *scene) dial() dial {
-	r := float32(88)
-	if s.foe.fig == s.figures["locust"] {
-		r = 108
-	}
+	r := s.foe.ring
 	return dial{x: foeX, y: groundY + 4 - r, r: r, top: groundY + 4 - 2*r}
 }
 
@@ -152,12 +192,9 @@ func (s *scene) follow(hero, foe *core.Fighter, stage int) {
 	dt := float32(step.Seconds())
 
 	if s.stage != stage || s.fights != foe {
-		l, ok := looks[foe.Name]
-		if !ok {
-			l = look{"hopper", rl.White}
-		}
+		l := lookOf(foe.Name)
 		s.stage, s.fights = stage, foe
-		s.foe = actor{fig: s.figures[l.figure], tint: l.tint, home: foeX, dir: -1, hp: 1, x: 190, flowers: 10}
+		s.foe = actor{fig: s.figures[l.figure], tint: l.tint, ring: ringOf(l.figure), home: foeX, dir: -1, hp: 1, x: 190, flowers: 10}
 	}
 	s.act(&s.hero, &s.foe, hero, foe, dt)
 	s.act(&s.foe, &s.hero, foe, hero, dt)
@@ -190,21 +227,25 @@ func (s *scene) follow(hero, foe *core.Fighter, stage int) {
 	s.shake = approach(s.shake, 0, 9, dt)
 	s.sway = approach(s.sway, sin(float32(s.now.Seconds())*0.35)*5+(s.hero.x+s.foe.x)*0.05, 4, dt)
 
-	still := 1 - s.hush
-	for i := range s.pollen {
-		p := &s.pollen[i]
-		if s.embers {
-			if p.y -= (16 + 20*p.depth) * dt * still; p.y < -10 {
-				p.y = 330
-			}
-		}
-		p.x -= (7 + 9*p.depth) * dt * still
-		p.y += sin(float32(s.now.Seconds())*0.9+p.phase) * 6 * dt * still
-		if p.x < -10 {
-			p.x, p.y = 650, rand.Float32()*330
+	s.drift((1 - s.hush) * dt)
+	s.moveParticles(dt)
+}
+
+// drift moves all that is in the air.
+func (s *scene) drift(dt float32) {
+	for i := range s.motes {
+		m := &s.motes[i]
+		m.x += m.vx * (0.78 + m.depth) * dt
+		m.y += (m.vy*(0.78+m.depth) + sin(float32(s.now.Seconds())*0.9+m.phase)*6) * dt
+		switch {
+		case m.x < -10:
+			m.x, m.y = 650, rand.Float32()*330
+		case m.y < -10:
+			m.y = 330
+		case m.vy > 0 && m.y > 330:
+			m.x, m.y = rand.Float32()*650, -10
 		}
 	}
-	s.moveParticles(dt)
 }
 
 // act moves one actor and reacts to what happened to its fighter.
@@ -265,9 +306,9 @@ func (s *scene) act(a, other *actor, f, foe *core.Fighter, dt float32) {
 		}
 	} else {
 		if a.dead == 0 && a.dir < 0 {
-			for range 34 { // a foe goes back to the meadow
+			for range 34 { // a foe goes back to where it came from
 				s.add(particle{x: a.home + rand.Float32()*110 - 55, y: 288 - rand.Float32()*70, vx: -12 - 30*rand.Float32(), vy: -20 - 60*rand.Float32(),
-					life: 0.7 + 0.9*rand.Float32(), size: 10 + 10*rand.Float32(), color: rl.Color{R: 255, G: 226, B: 140, A: 255}, glows: true})
+					life: 0.7 + 0.9*rand.Float32(), size: 10 + 10*rand.Float32(), color: s.here.soul, glows: true})
 			}
 		}
 		a.dead += time.Duration(dt * float32(time.Second))
@@ -342,7 +383,7 @@ func (s *scene) landed(a, other *actor, f, foe *core.Fighter) {
 func (s *scene) petals(x, y float32, a *actor, n int) {
 	light, dark := rl.Color{R: 255, G: 251, B: 232, A: 255}, rl.Color{R: 244, G: 200, B: 144, A: 255}
 	if a.dir < 0 {
-		light, dark = rl.Color{R: 232, G: 176, B: 255, A: 255}, rl.Color{R: 168, G: 104, B: 216, A: 255}
+		light, dark = s.here.petals[0], s.here.petals[1]
 	}
 	for i := range n {
 		c := light
@@ -425,6 +466,8 @@ func (s *scene) picture(a *actor, f, foe *core.Fighter) frame {
 func strike(f *core.Fighter) string {
 	m := f.Last.Move
 	switch {
+	case m.Cast && m.Big:
+		return "erupt"
 	case m.Cast:
 		return "cast"
 	case m.Interrupts():
@@ -441,6 +484,8 @@ func strike(f *core.Fighter) string {
 // what is coming.
 func windUp(m *core.Move) string {
 	switch {
+	case m.Cast && m.Big:
+		return "summon"
 	case m.Cast:
 		return "gather"
 	case m.Big:

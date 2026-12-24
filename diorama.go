@@ -8,37 +8,6 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
-// times of the day over an area: it starts in the morning and the boss comes
-// at dusk. One color for the sky, one for the ground.
-var day = [...][2]rl.Color{
-	{{R: 255, G: 255, B: 255, A: 255}, {R: 255, G: 255, B: 255, A: 255}},
-	{{R: 255, G: 226, B: 176, A: 255}, {R: 255, G: 232, B: 196, A: 255}},
-	{{R: 236, G: 146, B: 128, A: 255}, {R: 206, G: 158, B: 168, A: 255}},
-}
-
-func dayAt(t float32) (sky, ground rl.Color) {
-	i := 0
-	if t = min(max(t, 0), 1) * 2; t > 1 {
-		i, t = 1, t-1
-	}
-	return rl.ColorLerp(day[i][0], day[i+1][0], t), rl.ColorLerp(day[i][1], day[i+1][1], t)
-}
-
-// moods give the areas a light of their own until they have their own scenery.
-var moods = map[string][2]rl.Color{
-	"Cinder Works": {{R: 236, G: 108, B: 70, A: 255}, {R: 146, G: 84, B: 80, A: 255}},
-
-	"Jungle":    {{R: 150, G: 236, B: 190, A: 255}, {R: 150, G: 214, B: 168, A: 255}},
-	"Graveyard": {{R: 146, G: 136, B: 206, A: 255}, {R: 136, G: 134, B: 184, A: 255}},
-}
-
-func moodOf(area string) [2]rl.Color {
-	if m, ok := moods[area]; ok {
-		return m
-	}
-	return [2]rl.Color{rl.White, rl.White}
-}
-
 func times(a, b rl.Color) rl.Color {
 	mul := func(x, y uint8) uint8 { return uint8(int(x) * int(y) / 255) }
 	return rl.Color{R: mul(a.R, b.R), G: mul(a.G, b.G), B: mul(a.B, b.B), A: 255}
@@ -47,11 +16,8 @@ func times(a, b rl.Color) rl.Color {
 func white(alpha float32) rl.Color { return rl.Fade(rl.White, min(max(alpha, 0), 1)) }
 
 // draw paints the whole diorama. progress is how far the area is explored.
-func (s *scene) draw(hero, foe *core.Fighter, progress float32, area string) {
-	sky, land := dayAt(progress)
-	mood := moodOf(area)
-	sky, land = times(sky, mood[0]), times(land, mood[1])
-	s.embers = area == core.Areas[1].Place
+func (s *scene) draw(hero, foe *core.Fighter, progress float32) {
+	sky, land := s.here.lit(progress)
 	night := rl.ColorLerp(rl.White, rl.Color{R: 34, G: 44, B: 92, A: 255}, s.hush)
 	sky, land = times(sky, night), times(land, night)
 
@@ -61,13 +27,8 @@ func (s *scene) draw(hero, foe *core.Fighter, progress float32, area string) {
 		Offset: rl.Vector2{X: 320 + s.shake*sin(t*71), Y: groundY + s.shake*0.6*sin(t*53)},
 		Target: rl.Vector2{X: 320, Y: groundY}, Zoom: zoom,
 	})
-	s.drawBackdrop(sky, land)
+	s.drawBackdrop(sky, land, progress)
 	s.drawTufts(land, true)
-	if s.embers { // the ground is hot
-		s.light(func() {
-			drawAround(s.glow, 320, 262, 1100, 90, 0, rl.Fade(rl.Color{R: 255, G: 96, B: 24, A: 255}, 0.4+0.1*sin(float32(s.now.Seconds())*1.3)))
-		})
-	}
 
 	hf, ff := s.picture(&s.hero, hero, foe), s.picture(&s.foe, foe, hero)
 	s.shade(&s.hero, hf, hero)
@@ -100,10 +61,11 @@ func (s *scene) draw(hero, foe *core.Fighter, progress float32, area string) {
 		s.drawCharge(&s.hero, hf, hero)
 		s.drawCharge(&s.foe, ff, foe)
 		s.drawImpact()
-		s.drawPollen()
+		s.drawMotes(true)
 	})
+	s.drawMotes(false)
 	s.drawParticles()
-	s.layer(s.near, s.sway*2.6, 292, 200, times(land, rl.Color{R: 255, G: 255, B: 255, A: 255}))
+	s.layer(s.picturesOf(&s.here).near, s.sway*2.6, 292, 200, land)
 	rl.EndMode2D()
 
 	rl.BeginBlendMode(rl.BlendMultiplied)
@@ -132,22 +94,30 @@ func (s *scene) shiftAt(y float32) float32 {
 	return s.sway * (y - groundY) / (groundY - horizonY)
 }
 
-func (s *scene) drawBackdrop(sky, land rl.Color) {
-	s.layer(s.far, -s.sway, -10, 310, sky)
+func (s *scene) drawBackdrop(sky, land rl.Color, progress float32) {
+	l, t := s.picturesOf(&s.here), float32(s.now.Seconds())
+	at := func(span [2]float32) float32 { return span[0] + (span[1]-span[0])*progress }
+	s.layer(l.far, -s.sway, -10, 310, sky)
 	s.light(func() {
 		tint := rl.ColorLerp(rl.White, s.hushColor, s.hush)
-		breath := 0.85 + 0.15*sin(float32(s.now.Seconds())*0.7)
-		s.layer(s.rays, -s.sway*0.8, -10, 340, rl.Fade(tint, breath*(1-0.65*s.hush)))
+		breath := (0.85 + 0.15*sin(t*0.7)) * at(s.here.rays)
+		s.layer(l.rays, -s.sway*0.8, -10, 340, rl.Fade(tint, breath*(1-0.65*s.hush)))
 	})
-	s.layer(s.mid, -s.sway*0.6, -6, 300, land)
+	s.layer(l.mid, -s.sway*0.6, -6, 300, land)
 	const top, bottom = 226, 486
 	a, b := s.shiftAt(top), s.shiftAt(bottom)
-	drawQuad(s.ground, whole(s.ground), [4]rl.Vector2{
+	corners := [4]rl.Vector2{
 		{X: a - margin, Y: top}, {X: b - margin, Y: bottom}, {X: b + screenWidth + margin, Y: bottom}, {X: a + screenWidth + margin, Y: top},
-	}, land)
+	}
+	drawQuad(l.ground, whole(l.ground), corners, land)
+	if l.lava.ID > 0 { // it pulses slowly
+		s.light(func() {
+			drawQuad(l.lava, whole(l.lava), corners, white(at(s.here.lava)*(0.78+0.22*sin(t*1.3))))
+		})
+	}
 }
 
-// tufts of grass that stand upright on the ground: place, kind and depth.
+// tufts of grass or slag stand upright on the ground: place, kind and depth.
 var tufts = [...]struct {
 	x, y float32
 	kind int
@@ -164,14 +134,14 @@ func (s *scene) drawTufts(land rl.Color, behind bool) {
 		if behind != (g.y < groundY) {
 			continue
 		}
-		f := props[8+g.kind]
+		f := props[s.here.tufts][g.kind]
 		bend := (sin(t*1.7+g.x*0.021)*3 - 2) * (1 - s.hush)
 		push := s.flash * 16 * max(0, 1-abs(g.x-s.flashAt.X)/260)
 		if g.x < s.flashAt.X {
 			push = -push
 		}
 		x, w, h := g.x+s.shiftAt(g.y), f.W*pixel, f.H*pixel
-		bend += push
+		bend = (bend + push) * s.here.bend
 		drawQuad(s.props, f.source(), [4]rl.Vector2{
 			{X: x - w/2 + bend, Y: g.y - h}, {X: x - w/2, Y: g.y}, {X: x + w/2, Y: g.y}, {X: x + w/2 + bend, Y: g.y - h},
 		}, land)
@@ -254,8 +224,10 @@ func (s *scene) drawCompany(a *actor, f frame, state *core.Fighter) {
 		}
 		if shield > 0 {
 			c := rl.Color{R: 120, G: 180, B: 255, A: 255}
-			drawAround(s.ring, x, 230, 150, 160, 0, rl.Fade(c, 0.55+0.15*sin(t*5)))
-			drawAround(s.glow, x+34*a.dir, 230, 90, 170, 0, rl.Fade(c, 0.35))
+			w, h := a.ring*1.7, a.ring*1.82
+			y := groundY + 20 - h/2
+			drawAround(s.ring, x, y, w, h, 0, rl.Fade(c, 0.55+0.15*sin(t*5)))
+			drawAround(s.glow, x+w*0.23*a.dir, y, w*0.6, h*1.06, 0, rl.Fade(c, 0.35))
 		}
 	})
 }
@@ -361,9 +333,9 @@ func (s *scene) drawFlowers(a *actor, f *core.Fighter) {
 	if grown <= 0 {
 		return
 	}
-	kind := 0
+	kind, bloom := props["white"], rl.White
 	if a.dir < 0 {
-		kind = 4
+		kind, bloom = props[s.here.flower], s.here.bloom
 	}
 	t := float32(s.now.Seconds())
 	bend := func(x float32) float32 { return (sin(t*1.7+x*0.021)*2 - 1) * (1 - s.hush) }
@@ -371,7 +343,7 @@ func (s *scene) drawFlowers(a *actor, f *core.Fighter) {
 	s.light(func() {
 		for i := range open {
 			x, y := a.flower(i)
-			drawAround(s.glow, x+s.shiftAt(y)+bend(x), y-18, 34, 34, 0, white(0.18+0.27*s.hush))
+			drawAround(s.glow, x+s.shiftAt(y)+bend(x), y-18, 34, 34, 0, rl.Fade(bloom, 0.18+0.27*s.hush))
 		}
 	})
 	sick := f.Has(core.Poison) * 100 / f.MaxHP
@@ -391,7 +363,7 @@ func (s *scene) drawFlowers(a *actor, f *core.Fighter) {
 		}
 		x, y := a.flower(i)
 		x += s.shiftAt(y)
-		p := props[kind+state]
+		p := kind[state]
 		w, h := p.W*pixel, p.H*pixel*grown
 		drawQuad(s.props, p.source(), [4]rl.Vector2{
 			{X: x - w/2 + bend(x), Y: y - h}, {X: x - w/2, Y: y}, {X: x + w/2, Y: y}, {X: x + w/2 + bend(x), Y: y - h},
@@ -399,18 +371,28 @@ func (s *scene) drawFlowers(a *actor, f *core.Fighter) {
 	}
 }
 
-func (s *scene) drawPollen() {
-	c := rl.Color{R: 255, G: 232, B: 160, A: 255}
-	if s.embers {
-		c = rl.Color{R: 255, G: 110, B: 40, A: 255}
-	}
+// drawMotes draws what is in the air: what glows, or the flakes.
+func (s *scene) drawMotes(glowing bool) {
 	t := float32(s.now.Seconds())
-	for _, p := range s.pollen {
-		size := 5 + 7*p.depth
-		if p.depth > 1.2 {
+	for _, m := range s.motes {
+		if m.glows != glowing {
+			continue
+		}
+		size := m.size * (0.8 + 1.2*m.depth)
+		if m.depth > 1.2 {
 			size *= 2.2 // close to the lens, out of focus
 		}
-		drawAround(s.glow, p.x+s.sway*(p.depth-0.7)*2, p.y, size, size, 0, rl.Fade(c, (0.28+0.22*sin(t*2+p.phase))*(1.3-s.hush*0.7)/max(p.depth, 0.8)))
+		x := m.x + s.sway*(m.depth-0.7)*2
+		if !glowing {
+			if m.depth > 1.2 {
+				drawAround(s.shadow, x, m.y, size*1.6, size*1.6, 0, rl.Fade(m.color, 0.5))
+				continue
+			}
+			rl.DrawRectangle(int32(x/pixel)*pixel, int32(m.y/pixel)*pixel, pixel*int32(1+m.depth), pixel, rl.Fade(m.color, 0.35+0.4*m.depth))
+			continue
+		}
+		light := 0.28 + 0.22*sin(t*m.flicker+m.phase)
+		drawAround(s.glow, x, m.y, size, size, 0, rl.Fade(m.color, light*(1.3-s.hush*0.7)/max(m.depth, 0.8)))
 	}
 }
 
@@ -435,13 +417,14 @@ func (s *scene) drawParticles() {
 // the hero waits in it.
 func (s *scene) drawMenu(dim float32, waiting bool) {
 	s.now += time.Duration(rl.GetFrameTime() * float32(time.Second))
-	s.embers = false
+	s.visit(home())
+	s.forget(time.Second)
 	s.fights = nil // the next fight starts afresh
 	s.sway = sin(float32(s.now.Seconds())*0.35) * 6
-	sky, land := dayAt(0.7)
+	sky, land := s.here.lit(0.7)
 	grey := rl.ColorLerp(rl.Black, rl.White, dim)
 	s.hush = 0
-	s.drawBackdrop(times(sky, grey), times(land, grey))
+	s.drawBackdrop(times(sky, grey), times(land, grey), 0.7)
 	s.drawTufts(times(land, grey), true)
 	if waiting {
 		f := loop(s.hero.fig.anim("idle"), s.now, 130*time.Millisecond)
@@ -449,21 +432,28 @@ func (s *scene) drawMenu(dim float32, waiting bool) {
 		drawShadow(s.hero.fig.base, f, heroX, groundY, 0.46)
 		drawFrame(s.hero.fig.base, f, heroX, groundY, rl.White)
 	}
-	s.light(s.drawPollen)
+	s.light(func() { s.drawMotes(true) })
+	s.drawMotes(false)
 	s.drawTufts(times(land, grey), false)
-	s.layer(s.near, s.sway*2.6, 292, 200, grey)
+	s.layer(s.picturesOf(&s.here).near, s.sway*2.6, 292, 200, grey)
 }
 
 // postcard shows a piece of an area in a frame.
 func (s *scene) postcard(r rl.Rectangle, area string, dim float32) {
-	sky, land := dayAt(0.7)
-	mood := moodOf(area)
+	place := sceneryOf(area)
+	l := s.picturesOf(&place)
+	sky, land := place.lit(0.7)
 	grey := rl.ColorLerp(rl.Black, rl.White, dim)
-	sky, land = times(times(sky, mood[0]), grey), times(times(land, mood[1]), grey)
+	sky, land = times(sky, grey), times(land, grey)
 	rl.BeginScissorMode(int32(r.X), int32(r.Y), int32(r.Width), int32(r.Height))
-	left := r.X - 210
-	rl.DrawTexturePro(s.far, whole(s.far), rl.Rectangle{X: left, Y: r.Y - 20, Width: 720, Height: 250}, rl.Vector2{}, 0, sky)
-	rl.DrawTexturePro(s.mid, whole(s.mid), rl.Rectangle{X: left, Y: r.Y - 20, Width: 720, Height: 245}, rl.Vector2{}, 0, land)
-	rl.DrawTexturePro(s.ground, whole(s.ground), rl.Rectangle{X: left, Y: r.Y + 168, Width: 720, Height: 200}, rl.Vector2{}, 0, land)
+	piece := func(t rl.Texture2D, y, h float32, tint rl.Color) {
+		rl.DrawTexturePro(t, whole(t), rl.Rectangle{X: r.X - 210 + place.card, Y: r.Y + y, Width: 720, Height: h}, rl.Vector2{}, 0, tint)
+	}
+	piece(l.far, -20, 250, sky)
+	piece(l.mid, -20, 245, land)
+	piece(l.ground, 168, 200, land)
+	if l.lava.ID > 0 {
+		s.light(func() { piece(l.lava, 168, 200, rl.Fade(grey, 0.9)) })
+	}
 	rl.EndScissorMode()
 }
