@@ -133,11 +133,6 @@ def frames():
     F['draw'] = go(cock)
     cross = pose(pos=(9, 4, 0), lean=12, twist=-40, squash=1.2, bend=2, handN=(3, 20, 11), handF=(33, 38, -2), footN=(-9, 0, 6), footF=(12, 1, -5), fire=1.05, blow=.9, fists=1.3, eyes='fierce', mouth=1, phase=.3)
     F['stab'] = [cross, cross | dict(phase=.55), mix(cross, idle, .4) | dict(eyes='fierce', phase=.8, mouth=0), mix(cross, idle, .75) | dict(mouth=0)]
-    high = pose(pos=(-2, 1, 0), lean=-12, squash=1.16, bend=-3, handN=(1, 47, 10), handF=(6, 49, -9), footN=(-6, 0, 6), footF=(5, 0, -5), fire=1.35, fists=1.7, eyes='fierce', mouth=.7, nod=-6)
-    F['raise'] = go(high)
-    slam = pose(pos=(10, -1.5, 0), lean=26, squash=.8, bend=6, handN=(26, 9, 8), handF=(28, 11, -4), footN=(-9, 0, 7), footF=(14, 0, -6), fire=1.1, blow=1, fists=1.6, eyes='fierce', mouth=1, phase=.4)
-    leap = pose(pos=(7, 12, 0), lean=14, squash=1.2, bend=2, handN=(18, 46, 9), handF=(22, 48, -7), footN=(-6, 9, 6), footF=(8, 12, -5), fire=1.2, blow=.6, fists=1.6, eyes='fierce', mouth=1, phase=.1)
-    F['final'] = [leap, slam, slam | dict(phase=.7), mix(slam, idle, .4) | dict(eyes='fierce', mouth=0), mix(slam, idle, .75) | dict(mouth=0)]
     hurt = pose(pos=(-7, 1, 0), lean=-20, twist=-14, squash=.92, bend=-5, handN=(9, 30, 13), handF=(15, 32, -11), footN=(-5, 0, 6), footF=(6, 4, -5), fire=.6, blow=-.7, fists=.6, eyes='shut', mouth=1, phase=.6)
     F['hurt'] = [hurt, mix(hurt, idle, .5) | dict(eyes='shut', mouth=0)]
     m1 = pose(pos=(-4, -1, 0), lean=-8, squash=.86, bend=-3, handN=(9, 14, 13), handF=(14, 16, -11), fire=.42, fists=.35, eyes='shut', mouth=.6, melt=.3, phase=.2)

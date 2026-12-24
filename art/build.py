@@ -42,9 +42,12 @@ def save(img, name, colors=255):
 def figure(name, frames, fn, ox, oyb, h, ex):
     jobs = [(a, p) for a, ps in frames.items() for p in ps]
     res = list(ex.map(fn, [j[1] for j in jobs]))
+    first = {}      # pictures that come twice are stored once
+    same = [first.setdefault(r[0].tobytes(), i) for i, r in enumerate(res)]
     boxes = [crop(r[0]) for r in res]
     W = 512
-    pos, H = pack([(b[2] - b[0], b[3] - b[1]) for b in boxes], W)
+    kept = sorted(set(same)); at, H = pack([(boxes[i][2] - boxes[i][0], boxes[i][3] - boxes[i][1]) for i in kept], W)
+    pos = [at[kept.index(i)] for i in same]
     base, twin = (np.zeros((H, W, 4), np.uint8) for _ in range(2))
     anims = {}
     for (a, _), r, b, (x, y) in zip(jobs, res, boxes, pos):

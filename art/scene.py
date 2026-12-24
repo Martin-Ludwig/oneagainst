@@ -6,7 +6,9 @@ it with a linear filter costs the game nothing and looks like lens blur.
 import os, sys
 import numpy as np
 from PIL import Image
+from scipy.cluster.vq import kmeans2
 from scipy.ndimage import gaussian_filter as gf, zoom
+from scipy.spatial import cKDTree
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets')
 os.makedirs(OUT, exist_ok=True)
@@ -38,7 +40,7 @@ def over(dst, src, a):
     return dst * (1 - a[..., None]) + src * a[..., None]
 
 
-def save(name, rgb, a=None, scale=1, quant=None):
+def save(name, rgb, a=None, scale=1, quant=None, colours=0):
     im = rgb if a is None else np.dstack([rgb, a])
     if scale != 1:  # average down
         h, w = im.shape[0] // scale * scale, im.shape[1] // scale * scale
@@ -46,7 +48,11 @@ def save(name, rgb, a=None, scale=1, quant=None):
     d = np.random.default_rng(1).random(im.shape[:2])[..., None] - .5  # fine noise against banding
     q = quant or 1
     u = np.clip(np.round((im * 255 + d * q) / q) * q, 0, 255).astype(np.uint8)
-    Image.fromarray(u, 'RGB' if a is None else 'RGBA').save(f'{OUT}/{name}.png', optimize=True)
+    if colours:  # a palette of its own saves half of the space
+        flat = u.reshape(-1, u.shape[-1]).astype(float); pal, _ = kmeans2(flat[::5], colours, 12, minit='++', seed=1)
+        im = Image.fromarray(cKDTree(pal).query(flat)[1].reshape(u.shape[:2]).astype(np.uint8), 'P'); pal = np.clip(np.round(pal), 0, 255).astype(np.uint8)
+        im.putpalette(pal[:, :3].tobytes()); im.save(f'{OUT}/{name}.png', optimize=True, transparency=pal[:, 3].tobytes())
+    else: Image.fromarray(u, 'RGB' if a is None else 'RGBA').save(f'{OUT}/{name}.png', optimize=True)
     print(name, u.shape, os.path.getsize(f'{OUT}/{name}.png') // 1024, 'KB')
 
 
@@ -107,7 +113,7 @@ def far():
     haze = np.exp(-((yy - 226) / 18) ** 2) + .5 * np.exp(-(((xx - 405) / 150) ** 2 + ((yy - 205) / 40) ** 2))
     img = over(img, np.broadcast_to(C('f8dc8c'), img.shape), clamp(haze * .55))
     img = blur(img, 4.2)
-    save('far', clamp(img), scale=4)
+    save('meadow_far', clamp(img), scale=4)
 
 
 # ---------------------------------------------------------------- mid: framing trees, bushes, bokeh
@@ -140,7 +146,7 @@ def mid():
         d = np.hypot(xx - x, yy - y); disc = clamp((s - d) + .5) * (.55 + .45 * clamp((d / s) ** 3)) * (.18 + .4 * r.random()) * clamp(a * 1.4)
         img = clamp(img + disc[..., None] * C('ffe69a') * .9)
     fade = clamp((262 - yy) / 14)
-    save('mid', img, clamp(a) * fade, scale=2, quant=4)
+    save('meadow_mid', img, clamp(a) * fade, scale=2, quant=4)
 
 
 # ---------------------------------------------------------------- ground: drawn as pixel art, then focused at the line of the fight
@@ -202,7 +208,7 @@ def ground():
     out = np.zeros_like(img)
     for i in range(5): out += lv[i] * clamp(1 - np.abs(b - i))[..., None]
     a = clamp((yy - 226) / 16)
-    save('ground', clamp(out), a, quant=6)
+    save('meadow_ground', clamp(out), a, quant=6)
 
 
 # ---------------------------------------------------------------- near: dark blurred grass and a twig in front of the lens
@@ -221,7 +227,7 @@ def near():
     for x, y, s, c in ((52, 92, 9, 'd8c060'), (86, 118, 7, 'c8a850'), (672, 96, 9, 'b08cd0'), (640, 126, 7, '9a7ac0'), (24, 120, 8, 'c8a850'), (704, 128, 8, '9a7ac0')):
         yy, xx = np.mgrid[0:H, 0:W]; m = np.hypot(xx - x, yy - y) < s; img[m] = C(c) * .75; al[m] = 1
     a = gf(al, 4.2); img = clamp(blur(img * al[..., None], 4.2) / np.maximum(a, .02)[..., None])
-    save('near', img, clamp(a * 1.05), scale=4)
+    save('meadow_near', img, clamp(a * 1.05), scale=4)
 
 
 # ---------------------------------------------------------------- light: rays, glow, vignette, shadow (all tiny)
@@ -234,7 +240,7 @@ def light():
         v += p * np.exp(-((ang - a0) / wd) ** 2)
     v *= np.exp(-dist / 120) * clamp((h - yy) / 34)
     v = gf(v, 1.0)
-    save('rays', np.broadcast_to(C('ffe6a0'), (h, w, 3)) * 1.0, clamp(v * .55))
+    save('meadow_rays', np.broadcast_to(C('ffe6a0'), (h, w, 3)) * 1.0, clamp(v * .55))
     s = 64; yy, xx = np.mgrid[0:s, 0:s] - (s - 1) / 2.; d = np.hypot(xx, yy) / (s / 2)
     save('glow', np.ones((s, s, 3)), clamp(1 - d) ** 2.2)
     save('shadow', np.zeros((s, s, 3)), clamp(1 - d) ** 1.1)

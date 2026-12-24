@@ -129,15 +129,6 @@ def frames():
     F['wind'] = go(full)
     peck = pose(pos=(13, -2, 0), pitch=14, gape=8, nod=-4, handles=-2, beak=6, heat=1, lids=.3, eyes='fierce', footN=(23, 0, 13), footF=(27, 0, -11), footB=(-17, 0, 1), gust=.75, phase=.1)
     F['slash'] = [peck, peck | dict(gust=1.0, phase=.5, gape=5), mix(peck, idle, .4) | dict(eyes='fierce', gust=0), mix(peck, idle, .75) | dict(gust=0)]
-    cock = pose(pos=(-6, -3, 0), pitch=12, gape=58, nod=-26, handles=2, beak=-2, heat=.8, lids=.42, eyes='fierce', footN=(4, 0, 14), footF=(8, 0, -12), footB=(-21, 0, 1))
-    F['draw'] = go(cock)
-    jab = pose(pos=(14, 4, 0), pitch=-12, gape=10, nod=-8, handles=-2, beak=6, heat=1, eyes='fierce', footN=(20, 4, 13), footF=(25, 6, -11), footB=(-16, 0, 1), gust=.8, phase=.3)
-    F['stab'] = [jab, jab | dict(gust=1.0, phase=.7), mix(jab, idle, .4) | dict(eyes='fierce', gust=0), mix(jab, idle, .75) | dict(gust=0)]
-    # up on its hind leg, filled to bursting
-    rear = pose(pos=(-8, 9, 0), pitch=-36, gape=74, nod=36, handles=4, beak=-2, heat=1, lids=.45, eyes='fierce', footN=(9, 16, 14), footF=(15, 19, -12), footB=(-19, 0, 1))
-    F['raise'] = go(rear, eyes='fierce')
-    stomp = pose(pos=(12, -6, 0), pitch=16, gape=7, nod=2, handles=-3, beak=7, heat=1, eyes='fierce', footN=(26, 0, 16), footF=(30, 0, -13), footB=(-14, 0, 1), gust=1.35, phase=.2)
-    F['final'] = [mix(rear, stomp, .5) | dict(eyes='fierce', gust=0), stomp, stomp | dict(gust=1.1, phase=.7), mix(stomp, idle, .4) | dict(eyes='fierce', gust=0), mix(stomp, idle, .75) | dict(gust=0)]
     swell = pose(pos=(-6, 2, 0), pitch=-14, gape=80, nod=18, handles=4, beak=0, heat=1, lids=.5, eyes='fierce', footN=(7, 0, 15), footF=(12, 0, -13), footB=(-20, 0, 1))
     F['gather'] = go(swell)
     blow = pose(pos=(7, 0, 0), pitch=2, gape=8, nod=4, handles=-2, beak=5, heat=1, lids=.2, eyes='fierce', footN=(15, 0, 14), footF=(20, 0, -12), footB=(-17, 0, 1), gust=1.3, phase=.2)
