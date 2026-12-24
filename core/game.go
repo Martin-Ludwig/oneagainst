@@ -22,6 +22,7 @@ type Options struct {
 type Game struct {
 	Screen  Screen
 	Profile Profile
+	Keys    bool // the player uses keys or a gamepad, so the selection matters
 	options Options
 	rng     *rand.Rand
 	quit    bool
@@ -52,6 +53,12 @@ const maxStep = 100 * time.Millisecond
 
 // Update advances the game by one frame that took dt.
 func (g *Game) Update(in Input, dt time.Duration) {
+	switch {
+	case in.Tap != nil:
+		g.Keys = false
+	case in.Prev || in.Next || in.Confirm:
+		g.Keys = true
+	}
 	g.Screen.Update(in, min(dt, maxStep))
 }
 

@@ -29,6 +29,8 @@ Spielregeln aus dem [Design-Doc](https://claude.ai/artifact/7VLfb9UE8LyKZTZm3ro3
 2. Ketten mit Finisher, Kraft, Angriff, Gift und Blut (im Training, umgesetzt in 0.3.0).
 3. Gegner mit eigener Kette, Sofort-Skill Tritt, Figuren mit Trefferwirkung und Ton (umgesetzt in 0.4.0, Ton seit 0.4.1 standardmäßig aus). Der Balkenkampf hat den alten Kampf im Lauf ersetzt.
 
+4. Neue Grafik und neues Interface (umgesetzt in 0.5.0, siehe unten).
+
 Abweichungen vom Design-Doc:
 
 - Alle Balken dauern ein Viertel länger (Hieb 0,5 s), weil 0,4 s zu schnell war.
@@ -43,6 +45,32 @@ Im Doc offen, so umgesetzt:
 - Ein Levelaufstieg im Lauf gibt 10 Leben und 15 % Schaden.
 
 `go test ./core -run Balance -v` spielt jedes Gebiet mit simulierten Spielern und zeigt Siege und Kampfdauer.
+
+## Grafik und Interface (umgesetzt in 0.5.0)
+
+HD-2D: Pixel-Figuren in einem Diorama mit Tiefe, Licht und Partikeln, ohne Shader. Die Szene zeigt, was sie zeigen kann; Balken gibt es keine mehr.
+
+| Bedeutung | Anzeige |
+|---|---|
+| Leben | Zehn Blumen je Kämpfer und eine Zahl. Vergiftete Blumen sind grün |
+| Balken des Helden | Ring um den Gegner. Am Ende das Gate (Early Finish), zwei Punkte geben den Takt vor |
+| Kette | Drei Zeichen je Button: gefüllt = erledigt, Umriss = bezahlbar, gepunktet = zu wenig Kraft |
+| Kraft | Kristall mit Zahl |
+| Kette des Gegners | Kleine Zeichen über seinem Kopf. Der Finisher fliegt auf den Helden zu, es wird dunkel, der Kick leuchtet |
+| Weg zum Boss | Punkte zwischen den Kämpfen und die Tageszeit |
+
+- Klinge = Steel, Tropfen = Venom, Sichel = Blood. Nichts hängt nur an der Farbe.
+- Namen der Züge stehen nur auf Rang 1 und im Training.
+- Aufgeben: Pfeil oben links, die Rückfrage kommt oben in der Mitte.
+- „Points“ werden weiter gespeichert, aber erst wieder gezeigt, wenn man sie ausgeben kann.
+
+Offen:
+
+- Jungle, Graveyard und die Trainingspuppe leihen sich noch Hopper und Wiese, nur in anderem Licht.
+- Auf dem RG 35 noch nicht getestet. Zu teuer? Zuerst `near` und `rays` weglassen.
+- Vorschlag: Gate schon ab 85 % statt 90 %. Beim Strike sind es heute 50 ms.
+
+Bilder neu erzeugen: `python3 art/build.py` (Figuren), `art/scene.py` (Landschaft), `art/ui.py` (Zeichen und Schrift), danach `gofmt -w atlas.go marks.go`.
 
 ## Später
 

@@ -144,3 +144,46 @@ func TestSoundIsOffUntilTurnedOn(t *testing.T) {
 		t.Error("turning the sound on was not saved")
 	}
 }
+
+func TestDoubleTapOnFleeStays(t *testing.T) {
+	g := NewGame(Options{})
+	startMeadow(t, g)
+	for range 2 {
+		g.Update(Input{Tap: &Point{corner.X + 30, corner.Y + 30}}, 0)
+		wait(g, 100*time.Millisecond)
+	}
+	if _, ok := g.Screen.(*Run); !ok {
+		t.Error("a double tap in the corner gave up the run")
+	}
+}
+
+func TestResultIgnoresStrayTaps(t *testing.T) {
+	g := NewGame(Options{})
+	r := startMeadow(t, g)
+	r.Hero.HP = 0
+	wait(g, 2*frame)
+	tap(t, g, textContinue)
+	if g.Screen != Screen(r) {
+		t.Fatal("the result was gone at once")
+	}
+	wait(g, continueAfter+frame)
+	tap(t, g, textContinue)
+	if _, ok := g.Screen.(*Menu); !ok {
+		t.Error("continue does not lead back to town")
+	}
+}
+
+func TestSelectionShowsOnlyForKeys(t *testing.T) {
+	g := NewGame(Options{})
+	if g.Keys {
+		t.Error("selection is shown before any key")
+	}
+	g.Update(Input{Next: true}, 0)
+	if !g.Keys {
+		t.Error("selection is hidden from a player with keys")
+	}
+	g.Update(Input{Tap: &Point{320, 200}}, 0)
+	if g.Keys {
+		t.Error("selection stays after a tap")
+	}
+}

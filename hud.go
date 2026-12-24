@@ -1,0 +1,211 @@
+package main
+
+import (
+	"math"
+	"strings"
+
+	"oneagainst/core"
+
+	rl "github.com/gen2brain/raylib-go/raylib"
+)
+
+// The colors of the interface. The families have shapes of their own too, so
+// nothing depends on color alone.
+var (
+	ink    = rl.Color{R: 18, G: 13, B: 26, A: 255} // the edge around everything
+	ivory  = rl.Color{R: 251, G: 239, B: 213, A: 255}
+	locked = rl.Color{R: 167, G: 159, B: 176, A: 255}
+	gold   = rl.Color{R: 255, G: 211, B: 90, A: 255}
+	force  = rl.Color{R: 93, G: 134, B: 214, A: 255}
+
+	familyColors = [...]rl.Color{
+		core.Steel: {R: 255, G: 165, B: 58, A: 255},
+		core.Venom: {R: 134, G: 230, B: 92, A: 255},
+		core.Blood: {R: 255, G: 106, B: 198, A: 255},
+	}
+	familyMarks = [...]string{core.Steel: "steel", core.Venom: "venom", core.Blood: "blood"}
+)
+
+// mark is a sign in the sheet, letter one of the font.
+type (
+	mark   struct{ row, w, h float32 }
+	letter struct{ x, y, w float32 }
+)
+
+// style is how a mark is drawn, by its column in the sheet.
+type style float32
+
+const (
+	solid  style = 0
+	line   style = 28
+	dotted style = 56
+)
+
+// hud draws the interface on top of the scene.
+type hud struct {
+	sheet, glow rl.Texture2D
+}
+
+func newHUD() *hud {
+	return &hud{sheet: loadTexture("ui", rl.FilterPoint), glow: loadTexture("glow", rl.FilterBilinear)}
+}
+
+// pulse swings between 0 and 1, so many times a second.
+func pulse(hz float64) float32 {
+	return float32(0.5 + 0.5*math.Sin(rl.GetTime()*hz*2*math.Pi))
+}
+
+// with returns c with its alpha scaled.
+func with(c rl.Color, alpha float32) rl.Color {
+	c.A = uint8(float32(c.A) * min(max(alpha, 0), 1))
+	return c
+}
+
+// stamp draws a part of the sheet, z times as large, with a dark edge.
+func (h *hud) stamp(src rl.Rectangle, x, y, z, edge float32, c rl.Color) {
+	to := rl.Rectangle{X: x, Y: y, Width: src.Width * z, Height: src.Height * z}
+	if edge > 0 {
+		solid := float32(c.A) / 255 // the edge fades first, it lies below the rest
+		dark := with(ink, solid*solid*solid)
+		for _, d := range [...]rl.Vector2{{X: -edge, Y: -edge}, {X: edge, Y: -edge}, {X: -edge, Y: edge}, {X: edge, Y: edge}} {
+			at := to
+			at.X, at.Y = at.X+d.X, at.Y+d.Y
+			rl.DrawTexturePro(h.sheet, src, at, rl.Vector2{}, 0, dark)
+		}
+	}
+	rl.DrawTexturePro(h.sheet, src, to, rl.Vector2{}, 0, c)
+}
+
+func round(v float32) float32 { return float32(math.Round(float64(v))) }
+
+func textWidth(s string, z float32) float32 {
+	w := -z
+	for _, r := range s {
+		if r == ' ' {
+			w += 3 * z
+			continue
+		}
+		w += (letters[r].w + 1) * z
+	}
+	return w
+}
+
+// text writes s in pixels of size z. align is the share of its width to the
+// left of x: 0, 0.5 or 1.
+func (h *hud) text(s string, x, y, z, align float32, c rl.Color) {
+	h.write(s, x, y, z, align, 2, c)
+}
+
+func (h *hud) write(s string, x, y, z, align, edge float32, c rl.Color) {
+	s = strings.ToUpper(s)
+	x, y = round(x-textWidth(s, z)*align), round(y)
+	for _, r := range s {
+		if r == ' ' {
+			x += 3 * z
+			continue
+		}
+		l := letters[r]
+		h.stamp(rl.Rectangle{X: l.x, Y: l.y, Width: l.w, Height: 7}, x, y, z, edge, c)
+		x += (l.w + 1) * z
+	}
+}
+
+// mark draws a sign centered on x with its foot at y.
+func (h *hud) mark(name string, x, y, z float32, how style, c rl.Color) {
+	m := marks[name]
+	left, top := round(x-m.w*z/2), round(y-m.h*z)
+	src := rl.Rectangle{X: 1, Y: m.row, Width: m.w, Height: m.h}
+	if how != solid { // dark inside
+		h.stamp(src, left, top, z, min(z, 3), with(ink, float32(c.A)/255))
+		src.X += float32(how)
+		h.stamp(src, left, top, z, 0, c)
+		return
+	}
+	h.stamp(src, left, top, z, min(z, 3), c)
+}
+
+// level draws a sign that is filled from below up to the given share.
+func (h *hud) level(name string, x, y, z, share float32, c rl.Color) {
+	h.mark(name, x, y, z, line, c)
+	m := marks[name]
+	left, top := round(x-m.w*z/2), round(y-m.h*z)
+	h.stamp(rl.Rectangle{X: 1, Y: m.row, Width: m.w, Height: m.h}, left, top, z, 0, with(c, 0.3))
+	full := round(m.h * min(max(share, 0), 1))
+	h.stamp(rl.Rectangle{X: 1, Y: m.row + m.h - full, Width: m.w, Height: full}, left, top+(m.h-full)*z, z, 0, c)
+}
+
+// shine is a soft light behind something that calls for attention.
+func (h *hud) shine(x, y, w, height float32, c rl.Color) {
+	rl.BeginBlendMode(rl.BlendAdditive)
+	drawAround(h.glow, x, y, w, height, 0, c)
+	rl.EndBlendMode()
+}
+
+func box(x, y, w, h float32, c rl.Color) {
+	rl.DrawRectangleRec(rl.Rectangle{X: x, Y: y, Width: w, Height: h}, c)
+}
+
+func diamond(x, y, r float32, c rl.Color) {
+	rl.DrawPoly(rl.Vector2{X: x, Y: y}, 4, r, 0, c)
+}
+
+// corners frame the button that the confirm key would press.
+func (h *hud) corners(a core.Rect) {
+	const l, t = 20, 4
+	x, y, w, height := float32(a.X)+6, float32(a.Y)+6, float32(a.W)-12, float32(a.H)-12
+	for _, pass := range [...]struct {
+		grow float32
+		c    rl.Color
+	}{{2, ink}, {0, rl.White}} {
+		g := pass.grow
+		for _, cx := range [...]float32{0, 1} {
+			for _, cy := range [...]float32{0, 1} {
+				box(x+cx*(w-l)-g, y+cy*(height-t)-g, l+2*g, t+2*g, pass.c)
+				box(x+cx*(w-t)-g, y+cy*(height-l)-g, t+2*g, l+2*g, pass.c)
+			}
+		}
+	}
+}
+
+// selection shows the selected button, but only to those who need it.
+func (h *hud) selection(g *core.Game, l core.ButtonList) {
+	if g.Keys && l.Selected < len(l.Buttons) {
+		h.corners(l.Buttons[l.Selected].Area)
+	}
+}
+
+// foot marks a button that can be pressed. One that calls stands in a beam.
+func (h *hud) foot(x float32, c rl.Color, on, calls bool) {
+	if calls {
+		h.shine(x, 484, 170, 330, with(c, 0.6+0.3*pulse(2)))
+		box(x-66, 472, 132, 8, rl.White)
+	} else if on {
+		box(x-52, 474, 104, 4, c)
+	}
+}
+
+// leave is the way out in the top left corner.
+func (h *hud) leave(alpha float32) {
+	h.mark("door", 30, 42, 2, solid, with(ivory, alpha))
+}
+
+// trail shows the way through an area: one step per stage, the boss at the end.
+func (h *hud) trail(stages, now int, x, y, gap float32, alpha float32) {
+	left := x - float32(stages-1)*gap/2
+	for i := 1; i <= stages; i++ {
+		cx, r, c := left+float32(i-1)*gap, float32(4), rl.Color{R: 109, G: 99, B: 120, A: 255}
+		if i <= now {
+			c = ivory
+		}
+		if i == now {
+			r, c = 7, familyColors[core.Steel]
+		}
+		if i == stages {
+			diamond(cx, y, 13, with(ink, alpha))
+			diamond(cx, y, 10, with(c, alpha))
+			continue
+		}
+		box(cx-r-2, y-r-2, 2*r+4, 2*r+4, with(ink, alpha))
+		box(cx-r, y-r, 2*r, 2*r, with(c, alpha))
+	}
+}

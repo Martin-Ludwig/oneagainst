@@ -23,6 +23,8 @@ type Fighter struct {
 	Interrupted time.Duration // time left to show that a move was interrupted
 	Hits        []Hit
 	Last        Landing
+	Lost        Loss
+	Refused     time.Duration // time left to show that the instant skill was not ready
 
 	charging int // the chain whose move is in the bar, or was the last one there
 	poison   []dot
@@ -40,6 +42,16 @@ type Hit struct {
 type Landing struct {
 	Move     *Move // nil if there was none
 	Finisher bool
+	Early    bool // the player finished it early
+	Age      time.Duration
+}
+
+// Loss is the last move of a fighter that was thrown away or interrupted.
+type Loss struct {
+	Move     *Move // nil if there was none
+	Finisher bool
+	Progress float32 // how far its bar was
+	Counter  int     // what the counter had reached
 	Age      time.Duration
 }
 
@@ -89,6 +101,11 @@ func (f *Fighter) Bleeding() bool {
 	return f.bleed.ticks > 0
 }
 
+// BleedingFor is the number of seconds the fighter still bleeds.
+func (f *Fighter) BleedingFor() int {
+	return f.bleed.ticks
+}
+
 // Current is the chain the fighter used last, nil if it has no skills.
 func (f *Fighter) Current() *Chain {
 	if len(f.Chains) == 0 {
@@ -102,17 +119,24 @@ func (f *Fighter) Charging(i int) bool {
 	return f.Bar.Move != nil && i == f.charging
 }
 
-// CanPress reports whether there is enough energy for skill i. If pressing
-// would finish the running move early, that move counts already.
+// CanPress reports whether there is enough energy for skill i.
 func (f *Fighter) CanPress(i int) bool {
-	energy, chain := f.Energy, f.Chains[i]
+	energy, chain := f.Ahead(i)
+	return energy+chain.Next().Energy >= 0
+}
+
+// Ahead returns the energy and the chain of skill i as they are when it is
+// pressed now. If that would finish the running move early, the move counts
+// already.
+func (f *Fighter) Ahead(i int) (energy int, chain Chain) {
+	energy, chain = f.Energy, f.Chains[i]
 	if f.Bar.InZone() {
 		energy = addEnergy(energy, f.Bar.Move)
 		if i == f.charging {
 			chain.step()
 		}
 	}
-	return energy+chain.Next().Energy >= 0
+	return energy, chain
 }
 
 // addEnergy returns the energy after m took effect.
@@ -130,8 +154,12 @@ func (f *Fighter) press(i int, foe *Fighter) {
 		f.Chains[i].Refused = refusedShown
 		return
 	}
+	if f.Bar.Move != nil && !f.Bar.InZone() {
+		f.lose()
+	}
 	if m := f.Bar.stop(); m != nil {
 		f.land(m, foe)
+		f.Last.Early = true
 	}
 	f.charging = i
 	f.Bar.start(f.Chains[i].Next())
@@ -139,12 +167,21 @@ func (f *Fighter) press(i int, foe *Fighter) {
 
 // useInstant uses the instant skill, if it is ready. The bar does not notice.
 func (f *Fighter) useInstant(foe *Fighter) {
-	if f.Instant == nil || f.Cooldown > 0 || !foe.Alive() {
+	if f.Instant == nil || !foe.Alive() {
+		return
+	}
+	if f.Cooldown > 0 {
+		f.Refused = refusedShown
 		return
 	}
 	f.Cooldown = f.Instant.Cooldown
 	f.hit(&f.Instant.Move, foe)
 	f.Last = Landing{Move: &f.Instant.Move}
+}
+
+// lose remembers the running move, which is about to be thrown away.
+func (f *Fighter) lose() {
+	f.Lost = Loss{Move: f.Bar.Move, Finisher: f.Current().FinisherReady(), Progress: f.Bar.Progress(), Counter: f.Bar.Counter}
 }
 
 // land makes the move from the bar take effect.
@@ -180,6 +217,7 @@ func (f *Fighter) hit(m *Move, foe *Fighter) {
 	}
 	foe.Slowed = max(foe.Slowed, m.Slow)
 	if m.Interrupt && foe.Bar.Move != nil {
+		foe.lose()
 		foe.Bar.interrupt()
 		foe.Interrupted = interruptedShown
 	}
@@ -232,7 +270,9 @@ func (f *Fighter) advance(dt time.Duration, foe *Fighter) {
 func (f *Fighter) recover(dt time.Duration) {
 	f.Cooldown = max(f.Cooldown-dt, 0)
 	f.Interrupted = max(f.Interrupted-dt, 0)
+	f.Refused = max(f.Refused-dt, 0)
 	f.Last.Age += dt
+	f.Lost.Age += dt
 	for i := range f.Hits {
 		f.Hits[i].Age += dt
 	}

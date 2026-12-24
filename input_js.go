@@ -16,12 +16,17 @@ const canQuit = false
 func newInputReader() func() core.Input {
 	var taps []core.Point
 
-	canvas := js.Global().Get("document").Call("getElementById", "canvas")
-	canvas.Call("addEventListener", "pointerdown", js.FuncOf(func(_ js.Value, args []js.Value) any {
+	document := js.Global().Get("document")
+	canvas := document.Call("getElementById", "canvas")
+	document.Call("addEventListener", "pointerdown", js.FuncOf(func(_ js.Value, args []js.Value) any {
 		e := args[0]
 		rect := canvas.Call("getBoundingClientRect") // the canvas is scaled by CSS
 		x := (e.Get("clientX").Float() - rect.Get("left").Float()) * screenWidth / rect.Get("width").Float()
 		y := (e.Get("clientY").Float() - rect.Get("top").Float()) * screenHeight / rect.Get("height").Float()
+		// The borders beside and below the picture belong to the buttons there.
+		if y >= 330 {
+			x, y = min(max(x, 0), screenWidth-1), min(y, screenHeight-1)
+		}
 		taps = append(taps, core.Point{X: int32(x), Y: int32(y)})
 		return nil
 	}))

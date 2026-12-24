@@ -1,9 +1,6 @@
 package core
 
-import (
-	"fmt"
-	"time"
-)
+import "time"
 
 // Outcome says whether a run is still going.
 type Outcome int
@@ -23,7 +20,13 @@ type Run struct {
 	Stage   int // 1 to Area.Stages
 	Level   int
 	Outcome Outcome
-	Message string
+
+	// Only for display.
+	Intro   time.Duration // time left to introduce the enemy
+	LevelUp time.Duration // time left to show a new level
+	Ended   time.Duration // since the outcome is known
+	Gold    int           // won
+	XP      int           // won
 
 	xp       int // towards the next level
 	gold     int // paid out only on victory
@@ -49,22 +52,34 @@ func (r *Run) nextStage() {
 		kind = r.Area.Enemies[r.game.rng.IntN(len(r.Area.Enemies))]
 	}
 	r.Enemy = newEnemy(kind, r.Stage)
+	r.Intro = introShown
+}
+
+// Between reports whether the run pauses between two enemies.
+func (r *Run) Between() bool {
+	return r.pause > 0
+}
+
+// Fleeing reports whether the run asks if the player wants to give up.
+func (r *Run) Fleeing() bool {
+	return r.fleeAsks > 0
 }
 
 // layout rebuilds the buttons to match the state of the run.
 func (r *Run) layout() {
 	if r.Outcome != Fighting {
-		r.ButtonList = ButtonList{Buttons: []Button{
-			{Label: textContinue, Area: column(0, 392), Do: r.game.showTown},
-		}}
+		r.ButtonList = ButtonList{Buttons: []Button{{
+			Label: textContinue, Area: Rect{170, 376, 300, 104},
+			Disabled: r.Ended < continueAfter, Do: r.game.showTown,
+		}}}
 		return
 	}
 	r.setSkills(&r.Hero, &r.Enemy.Fighter)
-	flee := textFlee
-	if r.fleeAsks > 0 {
-		flee = textConfirm
+	flee := Button{Label: textFlee, Area: corner, Do: r.flee}
+	if r.Fleeing() { // somewhere else, so that a double tap does not flee
+		flee.Label, flee.Area = textConfirm, Rect{210, 0, 220, 76}
 	}
-	r.Buttons = append(r.Buttons, Button{Label: flee, Area: Rect{482, 4, 150, 72}, Do: r.flee})
+	r.Buttons = append(r.Buttons, flee)
 }
 
 // flee gives up the run. It asks once, so that a stray tap does no harm.
@@ -86,9 +101,12 @@ func (r *Run) Update(in Input, dt time.Duration) {
 	if r.game.Screen != Screen(r) {
 		return
 	}
+	r.LevelUp = max(r.LevelUp-dt, 0)
 	if r.Outcome != Fighting {
+		r.Ended += dt
 		r.Hero.recover(dt)
 		r.Enemy.recover(dt)
+		r.layout()
 		return
 	}
 	r.fleeAsks = max(r.fleeAsks-dt, 0)
@@ -103,11 +121,12 @@ func (r *Run) advance(dt time.Duration) {
 		enemy.recover(dt)
 		r.pause -= dt
 		if r.pause <= 0 {
-			r.Message = ""
 			r.nextStage()
 		}
 		return
 	}
+
+	r.Intro = max(r.Intro-dt, 0)
 
 	// The hero acts first; whoever falls does not strike back.
 	r.game.autoAttack(hero, &enemy.Fighter)
@@ -120,7 +139,6 @@ func (r *Run) advance(dt time.Duration) {
 	switch {
 	case !hero.Alive():
 		r.Outcome = Lost
-		r.Message = "Defeated - everything from this run is lost."
 	case !enemy.Alive():
 		hero.rest()
 		r.cleared()
@@ -140,7 +158,6 @@ func (r *Run) cleared() {
 	if r.Stage < r.Area.Stages {
 		r.gold += r.Area.Gold
 		r.pause = stagePause
-		r.Message = r.Enemy.Name + " defeated!"
 		return
 	}
 
@@ -153,11 +170,12 @@ func (r *Run) cleared() {
 	p.addXP(xp)
 	r.game.save()
 	r.Outcome = Won
-	r.Message = fmt.Sprintf("Victory! +%d gold  +%d XP  +%d points", r.gold, xp, points)
+	r.Gold, r.XP = r.gold, xp
 }
 
 func (r *Run) levelUp() {
 	r.Level++
+	r.LevelUp = levelUpShown
 	r.Hero.MaxHP += heroHPPerLevel
 	r.Hero.HP = min(r.Hero.HP+heroHPPerLevel, r.Hero.MaxHP)
 	r.Hero.Power += heroPowerPerLevel

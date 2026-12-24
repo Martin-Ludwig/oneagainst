@@ -18,13 +18,17 @@ const (
 	textBack     = "Back"
 	textContinue = "Continue"
 	textFlee     = "Flee"
-	textConfirm  = "Really?"
+	textConfirm  = "Give up?"
 
 	HeroName = "Hero"
+
+	TextVictory  = "Victory"
+	TextDefeated = "Defeated"
+	TextRunLost  = "Run lost"
 )
 
 const (
-	supplyPrice = 20
+	SupplyPrice = 20
 
 	heroHP             = 100
 	heroHPPerLevel     = 10
@@ -33,6 +37,9 @@ const (
 	startEnergy        = 5
 	MaxEnergy          = 15
 	stagePause         = time.Second
+	introShown         = 1600 * time.Millisecond
+	levelUpShown       = 1400 * time.Millisecond
+	continueAfter      = 800 * time.Millisecond // so that no stray tap skips the result
 	fleeConfirm        = 3 * time.Second
 	bossGoldFactor     = 5
 	enemyHPPerStage    = 10

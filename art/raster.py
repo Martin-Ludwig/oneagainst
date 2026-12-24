@@ -1,0 +1,245 @@
+"""Mini software renderer for pixel-art sprites.
+
+A figure is built from ellipsoids, swept tubes and flat polygons in 3D, lit from
+one fixed side and then reduced to a hand-picked colour ramp per material, with
+outlines. That keeps light and proportions consistent over all poses.
+
+Local axes: x forward, y up, z towards the viewer. Feet stand at y = 0.
+"""
+import numpy as np
+
+SS = 4  # samples per sprite pixel and axis
+SUN = np.array([0.55, 0.62, 0.42]); SUN /= np.linalg.norm(SUN)
+
+
+def hexc(s):
+    return tuple(int(s[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def lerp(a, b, t):
+    return a + (b - a) * t
+
+
+def rot(axis, deg):
+    a = np.radians(deg); c, s = np.cos(a), np.sin(a)
+    if axis == 'x': return np.array([[1, 0, 0], [0, c, -s], [0, s, c]])
+    if axis == 'y': return np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]])
+    return np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]])
+
+
+def bezier(pts, n):
+    pts = [np.array(p, float) for p in pts]
+    out = []
+    for t in np.linspace(0, 1, n):
+        q = pts
+        while len(q) > 1:
+            q = [lerp(q[i], q[i + 1], t) for i in range(len(q) - 1)]
+        out.append(q[0])
+    return out
+
+
+def ik(a, b, l1, l2, bend):
+    """Middle joint of a two-bone limb from a to b, bent towards bend.
+    Returns the joint and the (maybe shortened) end."""
+    a, b, bend = (np.array(v, float) for v in (a, b, bend))
+    d = b - a; dist = np.linalg.norm(d) + 1e-6; u = d / dist
+    if dist > l1 + l2 - .05:
+        dist = l1 + l2 - .05; b = a + u * dist
+    x = (l1 * l1 - l2 * l2 + dist * dist) / (2 * dist)
+    h = np.sqrt(max(l1 * l1 - x * x, 0))
+    n = bend - u * (bend @ u); n /= np.linalg.norm(n) + 1e-6
+    return a + u * x + n * h, b
+
+
+class Canvas:
+    def __init__(self, w, h, ox, oy, yaw=28, pitch=10, mirror=False):
+        """ox, oy: where the local origin lies, in sprite pixels from bottom left."""
+        self.w, self.h, self.ox, self.oy = w, h, ox, oy
+        W, H = w * SS, h * SS
+        self.z = np.full((H, W), -1e9)
+        self.n = np.zeros((H, W, 3))
+        self.m = np.full((H, W), -1, int)
+        self.part = np.zeros((H, W), int)
+        self.dots = []
+        self.names = []
+        c, s = np.cos(np.radians(yaw)), np.sin(np.radians(yaw))
+        V = np.array([[c, 0, -s], [0, 1, 0], [s, 0, c]])
+        self.V = rot('x', pitch) @ V
+        if mirror:
+            self.V = np.diag([-1, 1, 1]) @ self.V
+        self.parts = 0
+        self.world = np.eye(3); self.shift = np.zeros(3)  # body transform, for falling over
+
+    def view(self, p):
+        return self.V @ (self.world @ np.array(p, float) + self.shift)
+
+    def project(self, p):
+        v = self.view(p)
+        return v[0] + self.ox, self.h - (v[1] + self.oy)
+
+    def new(self):
+        self.parts += 1
+
+    def _put(self, x0, y0, z, n, ok, mat):
+        h, w = z.shape
+        zz = self.z[y0:y0 + h, x0:x0 + w]
+        ok = ok & (z > zz)
+        zz[ok] = z[ok]
+        self.n[y0:y0 + h, x0:x0 + w][ok] = n[ok]
+        if mat not in self.names: self.names.append(mat)
+        self.m[y0:y0 + h, x0:x0 + w][ok] = self.names.index(mat)
+        self.part[y0:y0 + h, x0:x0 + w][ok] = self.parts
+
+    def _box(self, xs, ys, r=0):
+        W, H = self.w * SS, self.h * SS
+        x0 = int(np.clip(np.floor((min(xs) - r + self.ox) * SS), 0, W))
+        x1 = int(np.clip(np.ceil((max(xs) + r + self.ox) * SS) + 1, 0, W))
+        y0 = int(np.clip(np.floor((self.h - (max(ys) + r + self.oy)) * SS), 0, H))
+        y1 = int(np.clip(np.ceil((self.h - (min(ys) - r + self.oy)) * SS) + 1, 0, H))
+        gx = (np.arange(x0, x1) + .5) / SS - self.ox
+        gy = self.h - (np.arange(y0, y1) + .5) / SS - self.oy
+        return x0, y0, *np.meshgrid(gx, gy)
+
+    def blob(self, c, r, mat, R=None, new=True):
+        """Ellipsoid with radii r, turned by R."""
+        if new: self.new()
+        r = np.array([r] * 3 if np.isscalar(r) else r, float)
+        A = self.V @ self.world @ (np.eye(3) if R is None else R)
+        M = A @ np.diag(1 / r ** 2) @ A.T
+        c = self.view(c)
+        ext = r.max()
+        x0, y0, X, Y = self._box([c[0]], [c[1]], ext)
+        if X.size == 0: return
+        dx, dy = X - c[0], Y - c[1]
+        a = M[2, 2]; b = 2 * (M[0, 2] * dx + M[1, 2] * dy)
+        q = M[0, 0] * dx * dx + 2 * M[0, 1] * dx * dy + M[1, 1] * dy * dy - 1
+        D = b * b - 4 * a * q
+        ok = D > 0
+        dz = (-b + np.sqrt(np.maximum(D, 0))) / (2 * a)
+        n = np.stack([dx, dy, dz], -1) @ M
+        n /= np.linalg.norm(n, axis=-1, keepdims=True) + 1e-9
+        self._put(x0, y0, dz + c[2], n, ok, mat)
+
+    def tube(self, pts, radii, mat, flat=None, new=True, step=.6):
+        """Swept sphere along pts; radii are spread evenly over the points."""
+        if new: self.new()
+        pts = [np.array(p, float) for p in pts]
+        L = np.cumsum([0] + [np.linalg.norm(b - a) for a, b in zip(pts, pts[1:])])
+        rt = np.linspace(0, L[-1], len(radii))
+        for s in np.linspace(0, L[-1], max(2, int(L[-1] / step) + 1)):
+            p = np.array([np.interp(s, L, [q[k] for q in pts]) for k in range(3)])
+            self.blob(p, float(np.interp(s, rt, radii)), mat, new=False)
+
+    def poly(self, pts, mat, normal=None, new=True):
+        """Flat convex polygon, seen from both sides."""
+        if new: self.new()
+        v = [self.view(p) for p in pts]
+        n = np.cross(v[1] - v[0], v[2] - v[0]); n /= np.linalg.norm(n) + 1e-9
+        if n[2] < 0: n = -n
+        shade = n
+        if normal is not None:
+            shade = self.V @ self.world @ np.array(normal, float); shade /= np.linalg.norm(shade)
+        x0, y0, X, Y = self._box([p[0] for p in v], [p[1] for p in v])
+        if X.size == 0 or abs(n[2]) < 1e-3: return
+        sign, ok = None, np.ones(X.shape, bool)
+        area = sum(v[i][0] * v[(i + 1) % len(v)][1] - v[(i + 1) % len(v)][0] * v[i][1] for i in range(len(v)))
+        for i in range(len(v)):
+            a, b = v[i], v[(i + 1) % len(v)]
+            e = (b[0] - a[0]) * (Y - a[1]) - (b[1] - a[1]) * (X - a[0])
+            ok &= (e * np.sign(area)) >= -.02
+        z = v[0][2] - (n[0] * (X - v[0][0]) + n[1] * (Y - v[0][1])) / n[2]
+        self._put(x0, y0, z, np.broadcast_to(shade, X.shape + (3,)), ok, mat)
+
+    def dot(self, p, w, h, color, dx=0, dy=0):
+        """Hand-set pixels (eyes, buttons), painted last over the finished sprite."""
+        x, y = self.project(p)
+        self.dots.append((int(np.floor(x - w / 2 + .5)) + dx, int(np.floor(y - h / 2 + .5)) + dy, w, h, color))
+
+    def finish(self, mats, front):
+        """Returns the sprite and its light twin (RGBA arrays).
+        mats: name -> (ramp from dark to light, gloss). front: x direction to the foe."""
+        names = self.names
+        w, h = self.w, self.h
+        # ambient occlusion and creases from the depth buffer
+        z = np.where(self.m >= 0, self.z, np.nan)
+        def low(a): return a.reshape(h, SS, w, SS).swapaxes(1, 2).reshape(h, w, SS * SS)
+        zl, ml, pl = low(z), low(self.m), low(self.part)
+        cover = (ml >= 0).mean(-1)
+        solid = cover >= .5
+        img = np.zeros((h, w, 4), np.uint8); twin = np.zeros((h, w, 4), np.uint8)
+        N = self.n
+        key = N @ SUN
+        occl = np.zeros(z.shape)
+        zf = np.where(self.m >= 0, self.z, -1e3)
+        for dx, dy, k in ((2, -2, .5), (4, -5, .3), (0, -5, .35), (-3, -2, .15)):  # is something nearer towards the light?
+            sh = np.roll(zf, (-dy * SS, -dx * SS), (0, 1))
+            occl += k * np.clip((sh - zf - 1.0) / 4, 0, 1)
+        val = .30 + .52 * np.clip(key, -.25, 1) + .16 * N[..., 1] + .10 * N[..., 2] - .34 * np.clip(occl, 0, 1)
+        rim = np.clip(1 - N[..., 2], 0, 1) ** 1.5 * np.clip(N @ np.array([.75, .62, -.2]), 0, 1)
+        Lf = np.array([.80 * front, .10, .59])
+        fl = np.clip(N @ Lf, 0, 1) - .35 * np.clip(occl, 0, 1)
+        kl, rl, nl = low(val), low(rim), low(fl)
+        zmean = np.where(solid, np.nan_to_num(np.nanmax(np.where(ml >= 0, zl, -1e3), -1)), -1e3)
+        P = np.zeros((h, w), int); MM = np.full((h, w), -1); LV = np.zeros((h, w), int)
+        for y in range(h):
+            for x in range(w):
+                if not solid[y, x]: continue
+                ids = ml[y, x]; ids = ids[ids >= 0]
+                m = np.bincount(ids).argmax(); sel = ml[y, x] == m
+                ramp, gloss = mats[names[m]][:2]
+                pp = pl[y, x][sel]; P[y, x] = np.bincount(pp).argmax()
+                sel2 = sel & (pl[y, x] == P[y, x])
+                v = kl[y, x][sel2].mean()
+                r = rl[y, x][sel2].mean()
+                if len(mats[names[m]]) > 2: v += mats[names[m]][2]
+                v += gloss * max(v - .62, 0) * 1.5
+                k = int(np.clip(v * len(ramp), 0, len(ramp) - 1))
+                if r > .34: k = len(ramp) - 1
+                MM[y, x], LV[y, x] = m, k
+                f = nl[y, x][sel2].mean()
+                twin[y, x, 3] = int(np.clip([0, 70, 150, 255][int(np.clip(f * 4.2, 0, 3))], 0, 255))
+        # single stray pixels look like noise: give them the level of their neighbours
+        for _ in range(2):
+            L2 = LV.copy()
+            for y in range(1, h - 1):
+                for x in range(1, w - 1):
+                    if MM[y, x] < 0: continue
+                    nb = [LV[y + b, x + a] for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)) if P[y + b, x + a] == P[y, x]]
+                    if len(nb) >= 3 and LV[y, x] not in nb:
+                        L2[y, x] = max(set(nb), key=nb.count)
+            LV = L2
+        for y in range(h):
+            for x in range(w):
+                if MM[y, x] < 0: continue
+                ramp = mats[names[MM[y, x]]][0]
+                k = LV[y, x]
+                # crease: a part in front casts a dark line on the one behind
+                for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    X, Y = x + a, y + b
+                    if 0 <= X < w and 0 <= Y < h and MM[Y, X] >= 0 and P[Y, X] != P[y, x] and zmean[Y, X] - zmean[y, x] > 1.6:
+                        k = max(0, min(k, 2) - 1); break
+                img[y, x] = (*ramp[k], 255)
+        # outline in the darkest tone of what it surrounds
+        ink = {}
+        for y in range(h):
+            for x in range(w):
+                if MM[y, x] >= 0: continue
+                for a, b in ((0, 1), (-1, 0), (1, 0), (0, -1)):
+                    X, Y = x + a, y + b
+                    if 0 <= X < w and 0 <= Y < h and MM[Y, X] >= 0:
+                        c = np.array(mats[names[MM[Y, X]]][0][0]) * .42 + np.array([10, 6, 18]) * .6
+                        ink[(y, x)] = (*c.astype(int), 255); break
+        for (y, x), c in ink.items(): img[y, x] = c
+        for x, y, ww, hh, c in self.dots:
+            for Y in range(y, y + hh):
+                for X in range(x, x + ww):
+                    if 0 <= X < w and 0 <= Y < h and MM[Y, X] >= 0: img[Y, X] = (*c, 255)
+        # the twin holds the colour that comes back when light falls on the front
+        a = twin[..., 3:4] / 255.
+        alb = np.zeros((h, w, 3))
+        for y in range(h):
+            for x in range(w):
+                if MM[y, x] >= 0: alb[y, x] = mats[names[MM[y, x]]][0][-2]
+        twin[..., :3] = (np.clip(alb * .6 + 70, 0, 255) * a).astype(np.uint8)
+        twin[..., 3] = np.where(MM >= 0, 255, 0)
+        return img, twin

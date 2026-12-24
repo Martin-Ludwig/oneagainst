@@ -23,14 +23,15 @@ func main() {
 	input := newInputReader()
 	var speaker speaker
 	defer speaker.close()
+	view, hud := newScene(), newHUD()
 
 	for !rl.WindowShouldClose() && !g.Done() {
 		g.Update(input(), time.Duration(rl.GetFrameTime()*float32(time.Second)))
 		speaker.play(g)
 
 		rl.BeginDrawing()
-		rl.ClearBackground(rl.RayWhite)
-		draw(g)
+		rl.ClearBackground(rl.Black)
+		draw(g, view, hud)
 		rl.EndDrawing()
 	}
 }

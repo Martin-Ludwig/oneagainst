@@ -31,10 +31,14 @@ func (l *ButtonList) setSkills(hero, foe *Fighter) {
 	l.Skills = len(l.Buttons)
 }
 
-// skillSlot is the fixed place of the i-th of four skills, two in each row.
+// skillSlot is the fixed place of the i-th of four buttons at the bottom, two
+// for each thumb.
 func skillSlot(i int) Rect {
-	return Rect{8 + int32(i%2)*316, 292 + int32(i/2)*94, 308, 86}
+	return Rect{[...]int32{0, 148, 344, 492}[i], 330, 148, 150}
 }
+
+// corner is where every screen is left.
+var corner = Rect{0, 0, 72, 72}
 
 // press applies in to the list and runs the button that was activated.
 func (l *ButtonList) press(in Input) {

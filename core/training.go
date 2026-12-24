@@ -30,8 +30,8 @@ func (g *Game) showTraining() {
 func (t *Training) layout() {
 	t.setSkills(&t.Hero, &t.Dummy)
 	t.Buttons = append(t.Buttons,
-		Button{Label: fmt.Sprintf("%s +%d%%", textBonus, t.Hero.Bar.Bonus), Area: Rect{8, 4, 150, 72}, Do: t.nextBonus},
-		Button{Label: textBack, Area: Rect{482, 4, 150, 72}, Do: t.game.showTown},
+		Button{Label: fmt.Sprintf("%s +%d%%", textBonus, t.Hero.Bar.Bonus), Area: Rect{490, 0, 150, 72}, Do: t.nextBonus},
+		Button{Label: textBack, Area: corner, Do: t.game.showTown},
 	)
 }
 

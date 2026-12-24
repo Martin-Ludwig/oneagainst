@@ -266,3 +266,22 @@ func TestTrainingByTapAndBySkillKey(t *testing.T) {
 		t.Errorf("move = %v, want the poison cloud", m)
 	}
 }
+
+func TestLostMovesAreRemembered(t *testing.T) {
+	hero, foe := newHero(), newHero()
+	hero.press(0, &foe)
+	hero.advance(250*time.Millisecond, &foe)
+	hero.press(1, &foe) // much too early
+	if l := hero.Lost; l.Move != &AttackSkill.Stages[0] || l.Progress != 0.5 {
+		t.Errorf("lost = %+v, want half a strike", l)
+	}
+
+	foe.useInstant(&hero)
+	if l := hero.Lost; l.Move != &PoisonSkill.Stages[0] {
+		t.Errorf("lost = %+v, want the interrupted poison", l)
+	}
+	foe.useInstant(&hero)
+	if foe.Refused == 0 {
+		t.Error("the instant skill was not refused on cooldown")
+	}
+}
