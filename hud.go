@@ -102,7 +102,7 @@ func round(v float32) float32 { return float32(math.Round(float64(v))) }
 
 func textWidth(s string, z float32) float32 {
 	w := -z
-	for _, r := range strings.ToUpper(s) {
+	for _, r := range strings.ToUpper(s) { // there are only capitals
 		if r == ' ' {
 			w += 3 * z
 			continue

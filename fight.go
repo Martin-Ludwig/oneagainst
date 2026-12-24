@@ -225,6 +225,14 @@ func (h *hud) callout(f *core.Fighter, x, y float32) {
 	}
 }
 
+// timing judges when the player pressed. It stands above the name of the
+// move at the hero, because the chain of the foe takes the place at the ring.
+func (h *hud) timing(text string, age time.Duration, c rl.Color) {
+	const foot = 108
+	z := 3 * pop(age)
+	h.text(text, heroX, foot-z*7, z, 0.5, c)
+}
+
 // dial is the place of the ring around the foe.
 type dial struct{ x, y, r, top float32 }
 
@@ -298,11 +306,11 @@ func (h *hud) ring(d dial, f *core.Fighter) {
 		d.arc(d.r+44*out, gate-0.04, 1.04, 10*(1-e)+2, with(rl.White, 1-e))
 		d.arc(d.r+22*out, 0, 1, 3, with(lightOf(l.Move), 1-e))
 	}
-	if l := f.Last; l.Move != nil && l.Early && l.Age < calloutShown {
-		h.text(core.TextEarly, d.x, d.y-d.r-34, 3*pop(l.Age), 0.5, with(rl.White, 4*(1-float32(l.Age)/float32(calloutShown))))
+	if l := f.Last; l.Move != nil && l.Early && l.Age < calloutShown && (f.Lost.Move == nil || l.Age <= f.Lost.Age) {
+		h.timing(core.TextEarly, l.Age, with(rl.White, 4*(1-float32(l.Age)/float32(calloutShown))))
 	}
-	if l := f.Lost; l.Move != nil && !l.Broken && l.Age < calloutShown {
-		h.text(core.TextTooEarly, d.x, d.y-d.r-34, 3*pop(l.Age), 0.5, with(bad, 4*(1-float32(l.Age)/float32(calloutShown))))
+	if l := f.Lost; l.Move != nil && !l.Broken && l.Age < calloutShown && (f.Last.Move == nil || l.Age < f.Last.Age) {
+		h.timing(core.TextTooEarly, l.Age, with(bad, 4*(1-float32(l.Age)/float32(calloutShown))))
 	}
 	if l := f.Lost; l.Move != nil && l.Age < 450*time.Millisecond {
 		e := float32(l.Age) / float32(450*time.Millisecond)
