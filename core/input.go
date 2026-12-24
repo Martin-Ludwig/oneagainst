@@ -6,6 +6,7 @@ package core
 type Input struct {
 	Prev, Next    bool
 	Confirm, Back bool
+	Skill         int    // skill pressed directly, counted from 1, 0 for none
 	Tap           *Point // position on the 640x480 screen, nil if not tapped
 }
 

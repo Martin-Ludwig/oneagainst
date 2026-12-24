@@ -37,6 +37,12 @@ var (
 		keys:    []int32{rl.KeyEscape, rl.KeyBackspace},
 		buttons: []int32{rl.GamepadButtonRightFaceRight},
 	}
+	// Skills have their own buttons, selecting them first takes too long in a fight.
+	bindSkills = [...]binding{
+		{keys: []int32{rl.KeyOne}, buttons: []int32{rl.GamepadButtonLeftTrigger1}},
+		{keys: []int32{rl.KeyTwo}, buttons: []int32{rl.GamepadButtonRightFaceLeft}},
+		{keys: []int32{rl.KeyThree}, buttons: []int32{rl.GamepadButtonRightFaceUp}},
+	}
 )
 
 func (b binding) pressed() bool {
@@ -63,6 +69,11 @@ func newInputReader() func() core.Input {
 			Next:    bindNext.pressed(),
 			Confirm: bindConfirm.pressed(),
 			Back:    bindBack.pressed(),
+		}
+		for i, b := range bindSkills {
+			if b.pressed() {
+				in.Skill = i + 1
+			}
 		}
 		if rl.IsMouseButtonPressed(rl.MouseButtonLeft) {
 			in.Tap = &core.Point{X: rl.GetMouseX(), Y: rl.GetMouseY()}

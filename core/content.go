@@ -46,12 +46,52 @@ const (
 	rankXPMax        = 1050
 )
 
-// Strike is the first attack of the new bar combat, tried out in training.
-var Strike = Move{Name: "Strike", Time: 400 * time.Millisecond, Damage: 5, Energy: 1}
-
+// Bar combat, tried out in training.
 const (
 	earlyFinishAt = 90 // percent of the bar, lowered by bonuses
-	dummyHP       = 100
+	chainWindow   = 2500 * time.Millisecond
+
+	dotInterval   = time.Second
+	poisonDamage  = 2 // per stack and second
+	poisonSeconds = 5
+	bleedDamage   = 2 // per second
+	slowPercent   = 20
+
+	dummyHP      = 200
+	refusedShown = 300 * time.Millisecond
+	HitShown     = 800 * time.Millisecond
+)
+
+// The skills, each with the finisher it starts out with.
+var (
+	AttackSkill = Skill{
+		Stages: [2]Move{
+			{Name: "Strike", Family: Steel, Time: 500 * time.Millisecond, Energy: 1, Damage: 5},
+			{Name: "Stab", Family: Steel, Time: 500 * time.Millisecond, Energy: 1, Damage: 5},
+		},
+		Finisher: &FinalBlow,
+	}
+	PoisonSkill = Skill{
+		Stages: [2]Move{
+			{Name: "Poison", Family: Venom, Time: 625 * time.Millisecond, Energy: -2, Poison: 1},
+			{Name: "Poison Cloud", Family: Venom, Time: 625 * time.Millisecond, Energy: -3, Poison: 2, Slow: 3 * time.Second},
+		},
+		Finisher: &Plague,
+	}
+	BloodSkill = Skill{
+		Stages: [2]Move{
+			{Name: "Cut", Family: Blood, Time: 500 * time.Millisecond, Energy: -1, Damage: 6, Bleed: 3},
+			{Name: "Bloodletting", Family: Blood, Time: 625 * time.Millisecond, Energy: -2, Damage: 10, VsPoisoned: 50},
+		},
+		Finisher: &LifeDrain,
+	}
+)
+
+// The finishers. Any of them can end any skill.
+var (
+	FinalBlow = Move{Name: "Final Blow", Family: Steel, Time: 875 * time.Millisecond, Energy: 3, Damage: 12}
+	Plague    = Move{Name: "Plague", Family: Venom, Time: time.Second, Energy: -5, PerPoison: 12}
+	LifeDrain = Move{Name: "Life Drain", Family: Blood, Time: time.Second, Energy: -3, Damage: 12, Heal: 12}
 )
 
 // trainingBonuses are the early finish bonuses the training button cycles through.

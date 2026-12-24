@@ -26,8 +26,15 @@ Vorlage: HvsG2 (nur Design). Alle Anzeigenamen sind vorläufig.
 Spielregeln aus dem [Design-Doc](https://claude.ai/artifact/7VLfb9UE8LyKZTZm3ro3dx); dessen Technikvorgaben gelten nicht (es bleibt Go/Raylib, Web und RG35).
 
 1. Balken, Hieb, Early Finish, Counter, Trainingspuppe (Training-Bildschirm, umgesetzt).
-2. Ketten mit Finisher, Kraft, Angriff, Gift und Blut.
+2. Ketten mit Finisher, Kraft, Angriff, Gift und Blut (im Training, umgesetzt in 0.3.0).
 3. Ein Gegner mit eigener Kette, Sofort-Skill Tritt. Danach ersetzt es den bisherigen Kampf im Lauf.
+
+Abweichungen vom Design-Doc:
+
+- Alle Balken dauern ein Viertel länger (Hieb 0,5 s), weil 0,4 s zu schnell war.
+- Eine offene Kette verfällt deshalb nach 2,5 s statt 2 s. Sonst ginge die „erste Kombo“ kaum noch auf.
+
+Im Doc offen, so umgesetzt: Gift stapelt sich, Blutung nicht, sie beginnt nur von vorn.
 
 ## Später
 
@@ -45,3 +52,6 @@ Spielregeln aus dem [Design-Doc](https://claude.ai/artifact/7VLfb9UE8LyKZTZm3ro3
 | Kraft | `Energy` |
 | Vorräte | `Supplies` |
 | Elite-Fähigkeit | `Perk` |
+| Aktion auf dem Balken | `Move` |
+| Skill mit drei Stufen | `Skill`, sein Stand im Kampf `Chain` |
+| Kämpfer im Balkenkampf | `Duelist` |
