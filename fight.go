@@ -28,6 +28,7 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 		h.result(g, r)
 		return
 	}
+	h.greeting = r.Intro > 0
 	h.duel(view, hero, foe, r.Enemy.Overtime, g.Profile.Rank == 1)
 
 	// The way to the boss and the names show only while nothing else happens.
@@ -54,7 +55,7 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 		}
 	}
 	if r.LevelUp > 0 {
-		h.text("Level "+strconv.Itoa(r.Level), heroX, 116, 3, 0.5, with(rl.White, float32(r.LevelUp)/float32(400*time.Millisecond)))
+		h.text("Level "+strconv.Itoa(r.Level), heroX, 84, 3, 0.5, with(rl.White, float32(r.LevelUp)/float32(400*time.Millisecond)))
 	}
 	h.selection(g, r.ButtonList)
 }
@@ -63,6 +64,7 @@ func drawTraining(g *core.Game, t *core.Training, view *scene, h *hud) {
 	view.follow(&t.Hero, &t.Dummy, -1)
 	view.draw(&t.Hero, &t.Dummy, 0.2, "")
 	h.shade()
+	h.greeting = false
 	h.duel(view, &t.Hero, &t.Dummy, 0, true)
 	h.leave(0.9)
 	h.mark("slots", 114, 52, 2, solid, amber)
@@ -334,7 +336,7 @@ func (h *hud) counter(d dial, f *core.Fighter) {
 	}
 }
 
-// intent shows above the head of the foe what it is loading and how far it is
+// intent shows over the shoulder of the foe what it is loading and how far it is
 // in its combo. A big move comes flying at the hero: that is the moment to
 // interrupt it or to guard.
 func (h *hud) intent(d dial, f *core.Fighter) {
@@ -364,14 +366,15 @@ func (h *hud) intent(d dial, f *core.Fighter) {
 		}
 		h.framed(m.Skill, m.Stage, x, y, 56, 4, color, rl.White)
 		h.text(m.Name, d.x, max(d.top-80, 6), 3, 0.5, rl.ColorLerp(lightOf(m), rl.White, 0.4))
+	case h.greeting: // its name is there
 	case m != nil && m.Skill.Slot != core.Auto || c.Stage > 0:
 		next, alpha := c.Next(), float32(1)
 		if m == nil {
 			alpha = 0.35 + 0.65*min(c.Remaining()*2, 1)
 		}
-		y := max(d.top-26, 46)
-		h.framed(next.Skill, next.Stage, d.x, y, 32, 2, with(lightOf(next), alpha), with(rl.White, alpha))
-		h.pips(c.Skill, c.Stage, d.x, y+24, alpha)
+		x, y := d.x+0.95*d.r, d.top-16
+		h.framed(next.Skill, next.Stage, x, y, 32, 2, with(lightOf(next), alpha), with(rl.White, alpha))
+		h.pips(c.Skill, c.Stage, x, y+24, alpha)
 	}
 
 	if l := f.Lost; l.Move != nil && l.Age < 600*time.Millisecond { // it bursts

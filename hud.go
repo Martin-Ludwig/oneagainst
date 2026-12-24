@@ -42,6 +42,7 @@ const (
 type hud struct {
 	sheet, glow, skills rl.Texture2D
 	hero, foe           watch
+	greeting            bool // the name of a new foe is shown
 }
 
 func newHUD() *hud {
