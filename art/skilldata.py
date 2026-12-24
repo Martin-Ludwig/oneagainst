@@ -24,14 +24,11 @@ STRUCK = {'wild_bear'}
 TUNE = {
     ('ape', 'power'): 32, ('spider', 'power'): 32, ('mantis', 'power'): 34,
     # HP carries over from fight to fight, so hiding was worth more than striking.
-    ('wild_shell', 'stages', 0, 'effects', 0, 'amount'): 13,
-    ('wild_shell', 'text'): 'Shield 13 and Thorns for 3 seconds.',
+    # A shield mostly runs out before it is used up: only the time matters.
+    ('wild_shell', 'cooldown'): 14,
     ('wild_shell', 'stages', 0, 'energy'): -3,
-    ('fire_ash', 'cooldown'): 11,
-    ('fire_ash', 'stages', 0, 'effects', 0, 'amount'): 12,
-    ('fire_ash', 'text'): 'Shield 12 and Thorns for 4 seconds.',
-    ('ritual_ward', 'stages', 0, 'effects', 2, 'amount'): 14,
-    ('ritual_ward', 'text'): 'Hit for 6, Weak for 4 seconds and Shield 14.',
+    ('fire_ash', 'cooldown'): 13,
+    ('ritual_ward', 'cooldown'): 11,
     ('basic_breather', 'cooldown'): 17,
     # And paying with HP was worth less.
     ('basic_blood', 'stages', 2, 'effects', 1, 'amount'): 18,

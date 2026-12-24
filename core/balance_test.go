@@ -372,6 +372,11 @@ func TestTurtlesAreNotTheBest(t *testing.T) {
 		{"ritual_bell", "ritual_meal", "wild_wolves", "ritual_howl"},
 		{"fire_gloves", "fire_sear", "fire_kindling", "fire_flash"},
 		{"basic_blade", "basic_breather", "basic_heavy", "basic_kick"},
+		{"wild_claw", "basic_breather", "wild_croc", "basic_kick"},
+		{"basic_blade", "basic_breather", "basic_heavy", "fire_ash"},
+		{"basic_blade", "wild_bear", "basic_heavy", "basic_kick"},
+		{"basic_blade", "basic_blood", "basic_heavy", "basic_kick"},
+		{"basic_blade", "wild_bear", "fire_sunfall", "wild_roar"},
 		{"basic_blade", "basic_blood", "basic_poison", "basic_kick"},
 	}
 	// The enemies hit much harder here, or everybody would win.

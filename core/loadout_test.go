@@ -242,3 +242,32 @@ func TestButtonsAreLargeEnough(t *testing.T) {
 	g.startRun(Areas[0])
 	check("run", g.Screen.(*Run).ButtonList)
 }
+
+func TestPickingWithAGamepad(t *testing.T) {
+	g := NewGame(Options{})
+	g.showPicker(false, g.showTown)
+	p := g.Screen.(*Picker)
+	for p.Selected < FirstCell+1 {
+		g.Update(Input{Next: true}, 0)
+	}
+	if p.Focus.ID != "basic_jab" || g.Profile.Loadout != defaultLoadout {
+		t.Errorf("focus %s, loadout %v; walking only describes", p.Focus.ID, g.Profile.Loadout)
+	}
+	g.Update(Input{Confirm: true}, 0)
+	if g.Profile.Loadout[0] != "basic_jab" {
+		t.Error("confirm does not equip")
+	}
+	g.Update(Input{Back: true}, 0)
+	if _, ok := g.Screen.(*Menu); !ok {
+		t.Error("back does not lead to town")
+	}
+
+	g.Profile.Finds = []string{"fire_ash", "fire_haze"}
+	g.goHome()
+	g.Update(Input{Next: true}, 0)
+	g.Update(Input{Confirm: true}, 0) // chooses the second and moves on to take
+	g.Update(Input{Confirm: true}, 0)
+	if !g.Profile.Owns("fire_haze") {
+		t.Error("the skill was not taken")
+	}
+}

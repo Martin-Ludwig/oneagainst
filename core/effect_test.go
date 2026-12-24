@@ -241,3 +241,38 @@ func TestInterruptedFighterIsSteadyForAWhile(t *testing.T) {
 		t.Error("after a while it should work again")
 	}
 }
+
+func TestAnswersToABigMove(t *testing.T) {
+	hero, foe := duel(9)
+	guard := hero.with(SkillByID("basic_guard"))
+	smoke := hero.with(SkillByID("shadow_smoke")) // takes half a second
+	if hero.Answers(kick, foe) {
+		t.Error("nothing to answer yet")
+	}
+	foe.Chains[attack].Stage = 2
+	foe.press(attack, hero)
+	for _, i := range []int{kick, guard, smoke} {
+		if !hero.Answers(i, foe) {
+			t.Errorf("%s should help", hero.Chains[i].Skill.Name)
+		}
+	}
+	if hero.Answers(attack, foe) {
+		t.Error("the blade does not help")
+	}
+	foe.advance(500*time.Millisecond, hero)
+	if hero.Answers(smoke, foe) || !hero.Answers(kick, foe) {
+		t.Error("only what is fast enough helps")
+	}
+	foe.steady = time.Second
+	if hero.Answers(kick, foe) {
+		t.Error("a steady foe cannot be kicked out of its move")
+	}
+}
+
+func TestNumbersOfOneMomentComeOneByOne(t *testing.T) {
+	hero, foe := duel(0)
+	doing(hero, foe, false, nil, hit(3), hit(4))
+	if len(foe.Hits) != 2 || foe.Hits[1].Nth != 1 || foe.Hits[1].Age != -hitsApart {
+		t.Errorf("hits = %+v, want the second a little later", foe.Hits)
+	}
+}

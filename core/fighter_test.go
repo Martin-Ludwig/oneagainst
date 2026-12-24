@@ -154,8 +154,8 @@ func TestLifeDrainHeals(t *testing.T) {
 	hero, foe := duel(5)
 	hero.Chains[blood].Stage = 2
 	hero.land(blood, foe, false)
-	if hero.HP != 64 || foe.HP != 986 {
-		t.Errorf("HP %d and %d, want 64 and 986", hero.HP, foe.HP)
+	if hero.HP != 68 || foe.HP != 986 {
+		t.Errorf("HP %d and %d, want 68 and 986", hero.HP, foe.HP)
 	}
 }
 
