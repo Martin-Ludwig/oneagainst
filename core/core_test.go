@@ -131,3 +131,16 @@ func TestFleeAsksOnce(t *testing.T) {
 		t.Fatalf("screen = %T, want *Menu", g.Screen)
 	}
 }
+
+func TestSoundIsOffUntilTurnedOn(t *testing.T) {
+	store := &memStore{data: []byte(`{"rank":1,"muted":false}`)} // saved by 0.4.0
+	g := NewGame(Options{Store: store})
+	if g.Profile.Sound {
+		t.Fatal("sound is on without being asked for")
+	}
+	tap(t, g, textOptions)
+	tap(t, g, "Sound: off")
+	if !NewGame(Options{Store: store}).Profile.Sound {
+		t.Error("turning the sound on was not saved")
+	}
+}

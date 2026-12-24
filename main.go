@@ -21,7 +21,7 @@ func main() {
 
 	g := core.NewGame(core.Options{CanQuit: canQuit, Store: newStore()})
 	input := newInputReader()
-	speaker := newSpeaker()
+	var speaker speaker
 	defer speaker.close()
 
 	for !rl.WindowShouldClose() && !g.Done() {

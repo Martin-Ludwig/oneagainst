@@ -12,8 +12,10 @@ import (
 )
 
 // speaker plays a sound whenever a move takes effect. The sounds are computed
-// at the start, so the game needs no audio files.
+// when they are first needed, so the game needs no audio files and leaves the
+// audio device alone while the sound is off.
 type speaker struct {
+	ready     bool
 	hits      [len(familyColors)]rl.Sound
 	finishers [len(familyColors)]rl.Sound
 	kick      rl.Sound
@@ -21,39 +23,47 @@ type speaker struct {
 	hero, foe core.Landing // what was heard last
 }
 
-func newSpeaker() *speaker {
+func (s *speaker) open() {
 	rl.InitAudioDevice()
-	s := &speaker{kick: newSound(tone{from: 320, to: 90, seconds: 0.12, noise: 0.7})}
+	s.ready = true
+	s.kick = newSound(tone{from: 320, to: 90, seconds: 0.12, noise: 0.7})
 	s.hits[core.Steel] = newSound(tone{from: 420, to: 160, seconds: 0.09, noise: 0.5})
 	s.hits[core.Venom] = newSound(tone{from: 180, to: 460, seconds: 0.16, noise: 0.1})
 	s.hits[core.Blood] = newSound(tone{from: 900, to: 300, seconds: 0.11, noise: 0.35})
 	s.finishers[core.Steel] = newSound(tone{from: 260, to: 45, seconds: 0.42, noise: 0.55})
 	s.finishers[core.Venom] = newSound(tone{from: 90, to: 520, seconds: 0.45, noise: 0.3})
 	s.finishers[core.Blood] = newSound(tone{from: 700, to: 80, seconds: 0.48, noise: 0.25})
-	return s
 }
 
 func (s *speaker) close() {
-	rl.CloseAudioDevice()
+	if s.ready {
+		rl.CloseAudioDevice()
+	}
 }
 
 // play makes everything heard that happened in the last update.
 func (s *speaker) play(g *core.Game) {
+	if !g.Profile.Sound {
+		return
+	}
+	if !s.ready {
+		s.open()
+	}
 	switch screen := g.Screen.(type) {
 	case *core.Run:
-		s.follow(g, &screen.Hero, &screen.Enemy.Fighter)
+		s.follow(&screen.Hero, &screen.Enemy.Fighter)
 	case *core.Training:
-		s.follow(g, &screen.Hero, &screen.Dummy)
+		s.follow(&screen.Hero, &screen.Dummy)
 	default:
 		s.hero, s.foe = core.Landing{}, core.Landing{}
 	}
 }
 
-func (s *speaker) follow(g *core.Game, hero, foe *core.Fighter) {
+func (s *speaker) follow(hero, foe *core.Fighter) {
 	heard := func(last *core.Landing, now core.Landing, pitch, volume float32) {
 		fresh := now.Move != nil && (now.Move != last.Move || now.Age < last.Age)
 		*last = now
-		if !fresh || g.Profile.Muted {
+		if !fresh {
 			return
 		}
 		sound := s.hits[now.Move.Family]
