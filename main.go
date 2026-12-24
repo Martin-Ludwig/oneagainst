@@ -1,6 +1,10 @@
 package main
 
-import rl "github.com/gen2brain/raylib-go/raylib"
+import (
+	"oneagainst/core"
+
+	rl "github.com/gen2brain/raylib-go/raylib"
+)
 
 const (
 	screenWidth  = 640
@@ -13,14 +17,15 @@ func main() {
 	rl.SetTargetFPS(60)
 	rl.SetExitKey(rl.KeyNull) // Esc means "back", quitting goes through the menu
 
-	g := NewGame()
+	g := core.NewGame(core.Options{CanQuit: canQuit})
+	input := newInputReader()
 
-	for !rl.WindowShouldClose() && !g.quit {
-		g.Update()
+	for !rl.WindowShouldClose() && !g.Done() {
+		g.Update(input())
 
 		rl.BeginDrawing()
 		rl.ClearBackground(rl.RayWhite)
-		g.Draw()
+		draw(g)
 		rl.EndDrawing()
 	}
 }

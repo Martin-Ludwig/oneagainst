@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#181818">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>One Against</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<style>
+html, body { margin: 0; height: 100%; overflow: hidden; background: #181818; }
+body { display: flex; height: 100dvh; align-items: center; justify-content: center; }
+canvas {
+  /* largest 4:3 box that fits, whatever size raylib sets */
+  width: min(100vw, 100dvh * 4 / 3) !important;
+  height: min(100dvh, 100vw * 3 / 4) !important;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  outline: none;
+}
+</style>
+</head>
+<body>
+<canvas id="canvas" oncontextmenu="event.preventDefault()"></canvas>
+<script src="wasm_exec.js"></script>
+<script type="module">
+  import { run } from './raylib-go.js';
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  run({ wasm: 'app.wasm' });
+</script>
+</body>
+</html>
