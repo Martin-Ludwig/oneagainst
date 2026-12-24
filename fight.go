@@ -104,7 +104,7 @@ func (h *hud) duel(view *scene, hero, foe *core.Fighter, overtime int, names boo
 	h.health(hero, heroX)
 	h.statuses(&h.hero, hero, heroX-122, -1)
 	h.hits(hero, heroX, -1)
-	h.hits(foe, foeX, 1)
+	h.hits(foe, foeX+view.dial().r-88, 1) // beside a large body, too
 	h.verdict(hero, foe, foeX+84)
 	h.verdict(foe, hero, heroX-84)
 	h.callout(hero, heroX, 132)
