@@ -26,17 +26,20 @@ def pose(base, **kw):
 
 def sheet(c, fn, nu, nv, out, inn=None, keep=None):
     """Cloth: the surface fn(u, v) for u and v from 0 to 1. Its inside is of
-    another material. keep(u, v) tells where there are no holes."""
+    another material. out may be a function of u and v, for stripes and seams.
+    keep(u, v) tells where there are no holes."""
     us, vs = np.linspace(0, 1, nu + 1), np.linspace(0, 1, nv + 1)
     P = np.array([[fn(u, v) for v in vs] for u in us], float)
     Q = P @ (c.V @ c.world).T + c.V @ c.shift
-    n = np.cross(np.gradient(Q, axis=0), np.gradient(Q, axis=1)); n /= np.linalg.norm(n, axis=-1, keepdims=True) + 1e-9
+    n = np.cross(np.gradient(Q, axis=0), np.gradient(Q, axis=1)) * np.sign(np.linalg.det(c.V)); n /= np.linalg.norm(n, axis=-1, keepdims=True) + 1e-9
     c.new(); front = c.parts; c.new(); back = c.parts
     for i in range(nu):
         for j in range(nv):
-            if keep and not keep((us[i] + us[i + 1]) / 2, (vs[j] + vs[j + 1]) / 2): continue
+            at = (us[i] + us[i + 1]) / 2, (vs[j] + vs[j + 1]) / 2
+            if keep and not keep(*at): continue
+            mat = out(*at) if callable(out) else out
             for t in (((i, j), (i + 1, j), (i + 1, j + 1)), ((i, j), (i + 1, j + 1), (i, j + 1))):
-                _tri(c, [Q[k] for k in t], [n[k] for k in t], out, inn or out, front, back)
+                _tri(c, [Q[k] for k in t], [n[k] for k in t], mat, inn or mat, front, back)
 
 
 def _tri(c, v, n, out, inn, front, back):
