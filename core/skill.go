@@ -191,13 +191,16 @@ type Chain struct {
 	Stage    int // the next one
 	Cooldown time.Duration
 	Side     bool // a heal in a free slot, which works only half
+	Gem      *Gem // nil if none is set
 
 	// Only for display.
-	Refused time.Duration // time left to show that it could not be used
-	Fired   time.Duration // time left to show that its passive worked
+	Refused  time.Duration // time left to show that it could not be used
+	Fired    time.Duration // time left to show that its passive worked
+	Sparkled time.Duration // the same for its gem
 
-	left time.Duration // until an open combo starts over
-	rest time.Duration // until the passive can work again
+	left    time.Duration // until an open combo starts over
+	rest    time.Duration // until the passive can work again
+	gemRest time.Duration // the same for the gem
 }
 
 // Next is the move that pressing the skill starts.
@@ -245,6 +248,7 @@ func (c *Chain) recover(dt time.Duration) {
 	c.Cooldown = max(c.Cooldown-dt, 0)
 	c.Refused = max(c.Refused-dt, 0)
 	c.Fired = max(c.Fired-dt, 0)
+	c.Sparkled = max(c.Sparkled-dt, 0)
 }
 
 func (c *Chain) speedUp(seconds int) {

@@ -51,7 +51,7 @@ type Run struct {
 func (g *Game) startRun(a Area) {
 	g.Profile.Supplies -= a.Supplies
 	g.save()
-	r := &Run{Area: a, Level: 1, Hero: newHero(g.Profile.Loadout), game: g}
+	r := &Run{Area: a, Level: 1, Hero: g.Profile.hero(g.Profile.Loadout), game: g}
 	r.nextStage()
 	r.layout()
 	g.Screen = r

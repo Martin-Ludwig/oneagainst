@@ -3,6 +3,7 @@ package core
 import (
 	"encoding/json"
 	"log"
+	"maps"
 	"slices"
 )
 
@@ -20,6 +21,13 @@ type Profile struct {
 	Practice   Loadout        `json:"practice"`         // the loadout of the training
 	Scouts     map[string]int `json:"scouts,omitempty"` // steps done of the task in an area, by its id
 	Pack       []string       `json:"finds,omitempty"`  // skills in a pack still closed; until 0.6 one to pick, hence the key
+
+	// Material and what the workshop made of it. A gem has the id of its set.
+	Loot    string            `json:"loot,omitempty"` // the set whose pack is still closed
+	Scrap   int               `json:"scrap,omitempty"`
+	Raw     map[string]int    `json:"raw,omitempty"`     // raw stones by gem
+	Gems    map[string]int    `json:"gems,omitempty"`    // cut ones, those in skills as well
+	Sockets map[string]string `json:"sockets,omitempty"` // the gem in every skill that has a socket, maybe none
 
 	Challenges   []string         `json:"challenges,omitempty"`   // reached, as area/key
 	Achievements []string         `json:"achievements,omitempty"` // earned, as world/key
@@ -61,6 +69,22 @@ func (p *Profile) mend() {
 		}
 	}
 	p.Pack = slices.DeleteFunc(p.Pack, func(id string) bool { return unknown(id) || p.Owns(id) })
+	if p.Loot == "" && len(p.Pack) > 0 { // from before there was material
+		p.Loot = SkillByID(p.Pack[0]).Set
+	}
+	if GemOf(p.Loot) == nil {
+		p.Loot, p.Pack = "", nil
+	}
+	if p.Raw == nil {
+		p.Raw = map[string]int{}
+	}
+	if p.Gems == nil {
+		p.Gems = map[string]int{}
+	}
+	if p.Sockets == nil {
+		p.Sockets = map[string]string{}
+	}
+	maps.DeleteFunc(p.Sockets, func(id, _ string) bool { return unknown(id) })
 	if p.Tallies == nil {
 		p.Tallies = map[string]Tally{}
 	}

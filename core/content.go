@@ -13,6 +13,7 @@ const (
 	textBonus    = "Bonus"
 	DummyName    = "Dummy"
 	textSkills   = "Skills"
+	textWorkshop = "Workshop"
 	textOptions  = "Options"
 	textQuit     = "Quit"
 	textBack     = "Back"
@@ -41,7 +42,11 @@ const (
 	TextResisted    = "Immune"
 	TextPack        = "Booster pack"
 	TextNewSkills   = "New skills"
-	TextAllFound    = "All found"
+	TextMaterial    = "Material"
+	TextNeedsSocket = "%s needs a socket first"
+	TextInSkill     = "When you use %s"
+	TextScrap       = "Scrap"
+	TextRawFrom     = "Scouts bring it raw from %s"
 	TextRare        = "Rare"
 
 	TextChallenge   = "Challenge"
@@ -66,6 +71,10 @@ const (
 	ScoutSteps         = 3  // runs won or scouts hired until a task is done
 	scoutPriceFactor   = 10 // times the gold per enemy, a little less than a run brings
 	skillsPerPack      = 3
+	scrapPerPack       = 3
+	rawPerPack         = 1                      // of the area's own stone
+	SocketPrice        = 3                      // scrap
+	CutPrice           = 2                      // raw stones
 	commonWeight       = 5                      // so many times more often than a rare skill is a common one drawn
 	packShown          = 900 * time.Millisecond // until everything has come out
 	enemyHPPerStage    = 10
@@ -79,6 +88,23 @@ const (
 	rankXPPerRank      = 125
 	rankXPMax          = 1050
 )
+
+// How long a gem rests after it worked.
+const (
+	gemRestWeapon = 4 * time.Second
+	gemRestOther  = 8 * time.Second
+)
+
+// Gems are the stones to be found, one for each area that can be explored.
+var Gems = []Gem{
+	{Set: setByID("basic"), Stone: "Amber", Text: "%d energy", Effect: Effect{Do: doGainEnergy, Amount: 1}},
+	{Set: setByID("fire"), Stone: "Ruby", Text: "%d burn", Effect: Effect{Do: doApply, Status: Burn, Amount: 1, To: byFoe}},
+	{Set: setByID("wild"), Stone: "Tiger's Eye", Text: "Bleed for %d seconds", Effect: Effect{Do: doApply, Status: Bleed, Amount: 3, To: byFoe}},
+	{Set: setByID("ritual"), Stone: "Moonstone", Text: "%d shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 1, To: bySelf}},
+}
+
+// stepNames are the words on the button of the workshop.
+var stepNames = [...]string{OpenSocket: "Open", CutGem: "Cut", SetGem: "Set", RemoveGem: "Remove"}
 
 // The rules of the bar combat.
 const (

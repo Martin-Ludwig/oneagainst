@@ -503,6 +503,13 @@ func (h *hud) skill(f, foe *core.Fighter, i int, x float32, names bool) {
 		}
 	}
 
+	if gem := now.Gem; gem != nil {
+		q := float32(now.Sparkled) / float32(400*time.Millisecond)
+		if q > 0 {
+			h.shine(left+84, top+84, 120, 120, with(hue(gem.Color), q))
+		}
+		h.stone(gem, left+84, top+84, 1+0.6*q, tint)
+	}
 	if now.Fired > 0 { // its passive worked
 		q := float32(now.Fired) / float32(400*time.Millisecond)
 		h.shine(at, y, 190, 190, with(hue(c.Skill.Spark), q))

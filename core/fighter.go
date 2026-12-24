@@ -241,7 +241,7 @@ func (f *Fighter) begin(foe *Fighter) {
 	f.wasLow = false
 	for i := range f.Chains {
 		c := &f.Chains[i]
-		c.rest = 0
+		c.rest, c.gemRest = 0, 0
 		if p := c.Skill.Passive; p != nil && p.Trigger == onInterval {
 			c.rest = p.Seconds
 		}
@@ -280,6 +280,7 @@ func (f *Fighter) advance(dt time.Duration, foe *Fighter) {
 	for i := range f.Chains {
 		f.Chains[i].advance(dt, f.Charging(i))
 		f.Chains[i].rest = max(f.Chains[i].rest-dt, 0)
+		f.Chains[i].gemRest = max(f.Chains[i].gemRest-dt, 0)
 	}
 	f.trigger(onInterval, foe)
 	if !f.wasLow && f.HP*100 < f.MaxHP*lowHP {

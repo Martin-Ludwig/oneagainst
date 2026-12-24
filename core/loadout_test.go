@@ -196,7 +196,9 @@ func TestButtonsAreLargeEnough(t *testing.T) {
 	check("skills", p.ButtonList)
 	g.showTraining()
 	check("training", g.Screen.(*Training).ButtonList)
-	g.Profile.Pack = []string{"fire_ash", "fire_haze", "fire_sear"}
+	g.showWorkshop(g.showTown)
+	check("workshop", g.Screen.(*Workshop).ButtonList)
+	g.Profile.Pack, g.Profile.Loot = []string{"fire_ash", "fire_haze", "fire_sear"}, "fire"
 	g.goHome()
 	check("closed pack", g.Screen.(*Pack).ButtonList)
 	tap(t, g, textOpen)

@@ -64,9 +64,24 @@ func TestFinishedTaskBringsAPack(t *testing.T) {
 			t.Error("the pack can be opened twice")
 		}
 	}
-	beat(t, g, fire)
-	if !g.AllFound(Areas[fire]) || g.Profile.Scouted(Areas[fire]) != 0 {
-		t.Error("scouts go on although everything is found")
+	for range ScoutSteps {
+		beat(t, g, fire)
+	}
+	if p, ok := g.Screen.(*Pack); ok || g.Profile.Loot != "fire" {
+		t.Fatalf("screen %T %v, loot %q; want a pack waiting", g.Screen, p, g.Profile.Loot)
+	}
+	g = NewGame(Options{Store: store})
+	if p, ok := g.Screen.(*Pack); !ok || len(p.Skills) != 0 {
+		t.Fatalf("screen %T, want a pack with nothing but material", g.Screen)
+	}
+	tap(t, g, textOpen)
+	if p := g.Profile; p.Scrap != 4*scrapPerPack || p.Raw["fire"] != 4*rawPerPack {
+		t.Errorf("%d scrap, %d raw stones after four packs", p.Scrap, p.Raw["fire"])
+	}
+	wait(g, packShown+frame)
+	tap(t, g, textWorkshop)
+	if _, ok := g.Screen.(*Workshop); !ok {
+		t.Errorf("screen %T, want the workshop", g.Screen)
 	}
 }
 

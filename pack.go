@@ -13,7 +13,7 @@ import (
 // the other.
 func (h *hud) pack(g *core.Game, p *core.Pack, view *scene) {
 	view.drawMenu(0.3, false)
-	set := setOf(p.Skills[0])
+	set := p.Set
 	color := hue(set.Color)
 	if !p.Open {
 		h.text(core.TextPack, 320, 24, 5, 0.5, rl.White)
@@ -24,7 +24,23 @@ func (h *hud) pack(g *core.Game, p *core.Pack, view *scene) {
 		return
 	}
 
-	h.text(core.TextNewSkills, 320, 18, 5, 0.5, rl.White)
+	gem := core.GemOf(set.ID)
+	if len(p.Skills) == 0 {
+		in := smooth(float32(p.Age) / float32(350*time.Millisecond))
+		h.text(core.TextMaterial, 320, 18, 5, 0.5, rl.White)
+		h.shine(320, 210, 460, 420, with(color, 0.8*(1-in)+0.3))
+		y := 210 + (1-in)*60
+		h.scrap(210, y, 5, rl.White)
+		h.text("+"+strconv.Itoa(p.Scrap), 210, y+64, 5, 0.5, ivory)
+		h.rough(gem, 430, y, 5, rl.White)
+		h.text("+"+strconv.Itoa(p.Raw), 430, y+64, 5, 0.5, ivory)
+	} else { // on both sides of the headline
+		h.text(core.TextNewSkills, 320, 18, 5, 0.5, rl.White)
+		h.scrap(48, 32, 2, rl.White)
+		h.text("+"+strconv.Itoa(p.Scrap), 76, 22, 3, 0, ivory)
+		h.rough(gem, 548, 32, 2, rl.White)
+		h.text("+"+strconv.Itoa(p.Raw), 576, 22, 3, 0, ivory)
+	}
 	const apart = 200 * time.Millisecond
 	left := 320 - float32(len(p.Skills))*103
 	for i, s := range p.Skills {
@@ -96,13 +112,7 @@ func (h *hud) steps(done int, x, y, size, alpha float32, now bool) {
 // hire is the button that sends another scout for gold.
 func (h *hud) hire(g *core.Game, a core.Area, b core.Button) {
 	x, y, w, height := float32(b.Area.X), float32(b.Area.Y)+6, float32(b.Area.W), float32(b.Area.H)-12
-	mid := x + w/2
 	box(x, y, w, height, with(ink, 0.8))
-	if g.AllFound(a) {
-		h.mark("scout", mid, y+34, 2, solid, locked)
-		h.text(core.TextAllFound, mid, y+48, 2, 0.5, locked)
-		return
-	}
 	h.mark("scout", x+36, y+36, 2, solid, amber)
 	h.steps(g.Profile.Scouted(a), x+116, y+14, 18, 1, false)
 	c, coin, how := rl.White, gold, solid

@@ -20,13 +20,7 @@ func (p *Profile) Scouted(a Area) int {
 
 // canHire reports whether a scout is of use in a and the player can pay.
 func (g *Game) canHire(a Area) bool {
-	return g.Profile.Rank >= a.Rank && g.Profile.Gold >= ScoutPrice(a) && !g.AllFound(a)
-}
-
-// AllFound reports whether there is nothing left to scout in a.
-func (g *Game) AllFound(a Area) bool {
-	owned, all := g.Profile.Found(a.Set)
-	return owned == all
+	return g.Profile.Rank >= a.Rank && g.Profile.Gold >= ScoutPrice(a)
 }
 
 // hire pays for a step and goes on with back, past the pack if that was the
@@ -39,12 +33,10 @@ func (g *Game) hire(a Area, back func()) {
 }
 
 // scout completes a step of the task in a and packs a booster after the last. It
-// returns how many steps are done now, 0 if there was nothing to do.
+// returns how many steps are done now. The task goes on when all skills are
+// found, because a pack always holds material.
 func (g *Game) scout(a Area) int {
 	p := &g.Profile
-	if g.AllFound(a) {
-		return 0
-	}
 	if p.Scouts == nil {
 		p.Scouts = map[string]int{}
 	}
@@ -52,7 +44,7 @@ func (g *Game) scout(a Area) int {
 	done := p.Scouts[a.ID]
 	if done >= ScoutSteps {
 		delete(p.Scouts, a.ID)
-		p.Pack = g.fillPack(a.ID)
+		p.Pack, p.Loot = g.fillPack(a.ID), a.ID
 	}
 	return done
 }
@@ -103,7 +95,10 @@ func (g *Game) fillPack(set string) []string {
 // that was in it.
 type Pack struct {
 	ButtonList
+	Set    *Set // where it comes from
 	Skills []*Skill
+	Scrap  int
+	Raw    int // stones of the set
 	Open   bool
 	Age    time.Duration // since it was opened, or shown as long as it is closed
 	back   func()
@@ -113,11 +108,11 @@ type Pack struct {
 // openPack shows the pack that waits to be opened, if there is one, and goes on
 // with back.
 func (g *Game) openPack(back func()) {
-	if len(g.Profile.Pack) == 0 {
+	if g.Profile.Loot == "" {
 		back()
 		return
 	}
-	p := &Pack{back: back, game: g}
+	p := &Pack{Set: setByID(g.Profile.Loot), Scrap: scrapPerPack, Raw: rawPerPack, back: back, game: g}
 	for _, id := range g.Profile.Pack {
 		p.Skills = append(p.Skills, SkillByID(id))
 	}
@@ -136,8 +131,12 @@ func (p *Pack) layout() {
 		return
 	}
 	early := p.Age < packShown
+	try := Button{Label: textSkills, Area: Rect{50, 392, 260, 88}, Disabled: early, Do: p.equip}
+	if len(p.Skills) == 0 {
+		try.Label, try.Do = textWorkshop, func() { p.game.showWorkshop(p.back) }
+	}
 	p.Buttons = []Button{
-		{Label: textSkills, Area: Rect{50, 392, 260, 88}, Disabled: early, Do: p.equip},
+		try,
 		{Label: textContinue, Area: Rect{330, 392, 260, 88}, Disabled: early, Do: p.back},
 	}
 }
@@ -147,7 +146,8 @@ func (p *Pack) layout() {
 func (p *Pack) open() {
 	profile := &p.game.Profile
 	profile.Skills = append(profile.Skills, profile.Pack...)
-	profile.Pack = nil
+	profile.gather(profile.Loot)
+	profile.Pack, profile.Loot = nil, ""
 	for i := range Worlds {
 		profile.award(&Worlds[i]) // for the one about skills
 	}

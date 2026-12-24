@@ -124,6 +124,7 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 	}
 	chain.step()
 	f.Last = l
+	f.sparkle(i, foe, l.Missed)
 
 	d := &f.Deeds
 	d.Hardest = max(d.Hardest, l.Damage)

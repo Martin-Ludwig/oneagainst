@@ -17,6 +17,8 @@ type bot struct {
 	early    int           // percent of the moves it finishes early
 	answers  bool          // keeps its instants for the big moves of the enemy
 
+	sockets map[string]string // the gems in its skills
+
 	idle, seen time.Duration
 	plans      bool // to finish the running move early
 	rng        *rand.Rand
@@ -212,7 +214,7 @@ type fights struct {
 func (b *bot) run(a Area, l Loadout, seed uint64, each ...func(r *Run)) *Run {
 	g := NewGame(Options{})
 	g.rng = rand.New(rand.NewPCG(seed, 1))
-	g.Profile.Supplies, g.Profile.Loadout = a.Supplies, l
+	g.Profile.Supplies, g.Profile.Loadout, g.Profile.Sockets = a.Supplies, l, b.sockets
 	g.startRun(a)
 	r := g.Screen.(*Run)
 	b = b.fresh(seed)

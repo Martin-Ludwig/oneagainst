@@ -45,6 +45,7 @@ func (g *Game) showTown() {
 	for i := range items {
 		items[i].Area = skillSlot(i)
 	}
+	items = append(items, Button{Label: textWorkshop, Area: Rect{492, 218, 148, 106}, Do: func() { g.showWorkshop(g.showTown) }})
 	if g.options.CanQuit {
 		items = append(items, Button{Label: textQuit, Area: corner, Do: func() { g.quit = true }})
 	}
