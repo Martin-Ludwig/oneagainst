@@ -41,6 +41,15 @@ var mapFinds = map[string]rl.Rectangle{
 	"wall":   {X: 127, Y: 227, Width: 14, Height: 11},
 }
 
+// mapFresh are the same as long as nobody looked at them.
+var mapFresh = map[string]rl.Rectangle{
+	"bottle": {X: 142, Y: 227, Width: 16, Height: 13},
+	"mould":  {X: 159, Y: 227, Width: 16, Height: 14},
+	"hopper": {X: 176, Y: 227, Width: 16, Height: 14},
+	"stone":  {X: 193, Y: 227, Width: 16, Height: 14},
+	"wall":   {X: 210, Y: 227, Width: 16, Height: 13},
+}
+
 // mapWay is the way through all places, for the one who walks it.
 var mapWay = [...]rl.Vector2{
 	{X: 30, Y: 163},

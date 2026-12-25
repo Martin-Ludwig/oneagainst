@@ -137,13 +137,11 @@ func (h *hud) spot(p *core.Profile, m *core.Map, i int) {
 	x, y := float32(s.At.X), float32(s.At.Y)
 	top := y - 34
 	if s.Stop != nil {
-		if i != m.Focus { // the point where the hero halts
-			r, c := 5+2*pulse(0.6), ivory
-			if p.Spot(s) == core.SpotFound {
-				r, c = 4, locked
-			}
-			diamond(x, y, r+4, ink)
-			diamond(x, y, r, c)
+		if i != m.Focus && p.Spot(s) != core.SpotFound { // the hero halts here, a step larger than the others
+			r := 5 + round(pulse(0.6))
+			box(x-r-3, y-r-3, 2*r+6, 2*r+6, ink)
+			box(x-r, y-r, 2*r, 2*r, amber)
+			box(x-2, y-2, 4, 4, rl.White)
 		}
 		h.find(m.World, s, p.Spot(s) == core.SpotFound)
 	}
@@ -166,8 +164,11 @@ func (h *hud) spot(p *core.Profile, m *core.Map, i int) {
 		pointer(x+46, top-6+round(4*pulse(0.8)))
 	}
 	if i == m.Focus { // one name, so that none lies over another
-		half := textWidth(s.Title(), 2) / 2
-		h.text(s.Title(), min(max(x, half+6), 634-half), y+20, 2, 0.5, ivory)
+		half, below := textWidth(s.Title(), 2)/2, y+20
+		if s.Stop != nil { // above the hero, what lies there stays free
+			below = y - 60
+		}
+		h.text(s.Title(), min(max(x, half+6), 634-half), below, 2, 0.5, ivory)
 	}
 }
 
@@ -175,12 +176,17 @@ func (h *hud) spot(p *core.Profile, m *core.Map, i int) {
 func (h *hud) find(w *core.World, s *core.Spot, seen bool) {
 	x, y, tint := float32(s.Stop.At.X), float32(s.Stop.At.Y), rl.White
 	if seen {
-		tint = rl.Color{R: 150, G: 146, B: 170, A: 255}
+		tint = rl.Color{R: 128, G: 124, B: 150, A: 255} // as dark as the land
 	} else {
 		h.shine(x, y, 70, 70, with(amber, 0.4+0.3*pulse(0.6)))
 	}
 	if t, ok := h.still(mapOf(w)); ok {
-		stampMap(t, mapFinds[s.Key], x, y, false, tint)
+		if seen {
+			stampMap(t, mapFinds[s.Key], x, y, false, tint)
+			return
+		}
+		stampMap(t, mapFresh[s.Key], x, y, false, tint)
+		twinkle(x+12, y-12)
 		return
 	}
 	diamond(x, y, 9, ink)
@@ -200,6 +206,17 @@ func (h *hud) prize(part *core.Part, x, y float32) float32 {
 		h.mark("star", x+1, y+11, 2, solid, amber)
 	}
 	return y - r - 2
+}
+
+// twinkle is a small star at x, y that comes and goes.
+func twinkle(x, y float32) {
+	long := 2 * round(5*pulse(0.9))
+	if long < 4 {
+		return
+	}
+	box(x-1, y-long, 2, 2*long, rl.White)
+	box(x-long, y-1, 2*long, 2, rl.White)
+	box(x-3, y-3, 6, 6, rl.White)
 }
 
 // pointer is an arrow that shows down to x, y.
