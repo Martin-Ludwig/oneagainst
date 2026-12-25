@@ -23,6 +23,7 @@ STRUCK = {'wild_bear'}
 # paths into the design.
 TUNE = {
     ('ape', 'power'): 32, ('spider', 'power'): 32, ('mantis', 'power'): 34,
+    ('windup', 'power'): 42, ('cuckoo_bird', 'power'): 42, ('polisher', 'power'): 43, ('timekeeper', 'power'): 48,
     # HP carries over from fight to fight, so hiding was worth more than striking.
     # A shield mostly runs out before it is used up: only the time matters.
     ('wild_shell', 'cooldown'): 14,

@@ -103,6 +103,7 @@ var Gems = []Gem{
 	{Set: setByID("fire"), Stone: "Ruby", Text: "%d burn", Effect: Effect{Do: doApply, Status: Burn, Amount: 1, To: byFoe}},
 	{Set: setByID("wild"), Stone: "Tiger's Eye", Text: "Bleed for %d seconds", Effect: Effect{Do: doApply, Status: Bleed, Amount: 3, To: byFoe}},
 	{Set: setByID("ritual"), Stone: "Moonstone", Text: "%d shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 1, To: bySelf}},
+	{Set: setByID("clockwork"), Stone: "Sapphire", Text: "Haste for %d seconds", Effect: Effect{Do: doApply, Status: Haste, Amount: 2, To: bySelf}},
 }
 
 // stepNames are the words on the button of the workshop.
@@ -166,7 +167,7 @@ var (
 // rareSkills seldom come out of a pack while common ones are left: one
 // great move for each area but the first.
 var rareSkills = []string{
-	"fire_sunfall", "wild_croc", "ritual_howl",
+	"fire_sunfall", "wild_croc", "ritual_howl", "clock_spring",
 }
 
 // slotKinds is what fits into the four slots of a loadout. Free slots take
@@ -239,6 +240,13 @@ var allAreas = []Area{
 		{"time", winWithin(100 * time.Second)},
 		{"set", winWithSet("ritual")},
 	}},
+	{Set: setByID("clockwork"), Supplies: 5, Rank: 4, Stages: 12, Gold: 14, Challenges: []Challenge{
+		{"boss", beatBoss("The Timekeeper")},
+		{"perfects", perfectsInARow(20)},
+		{"stops", stopBigMoves(5)},
+		{"time", winWithin(110 * time.Second)},
+		{"set", winWithSet("clockwork")},
+	}},
 	// From here on they wait for their scenery.
 	{Set: setByID("earth"), Supplies: 3, Rank: 3, Stages: 10, Gold: 12},
 	{Set: setByID("forest"), Supplies: 3, Rank: 3, Stages: 10, Gold: 12},
@@ -246,13 +254,12 @@ var allAreas = []Area{
 	{Set: setByID("shadow"), Supplies: 4, Rank: 4, Stages: 10, Gold: 14},
 	{Set: setByID("illusion"), Supplies: 5, Rank: 5, Stages: 10, Gold: 16},
 	{Set: setByID("storm"), Supplies: 5, Rank: 5, Stages: 10, Gold: 16},
-	{Set: setByID("clockwork"), Supplies: 6, Rank: 6, Stages: 10, Gold: 18},
 	{Set: setByID("mesmer"), Supplies: 6, Rank: 6, Stages: 10, Gold: 18},
 	{Set: setByID("neon"), Supplies: 8, Rank: 7, Stages: 12, Gold: 20},
 }
 
 // Areas are the ones that can be explored.
-var Areas = allAreas[:4]
+var Areas = allAreas[:5]
 
 // Worlds group the areas. The names are preliminary, like all others.
 var Worlds = []World{

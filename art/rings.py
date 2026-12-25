@@ -17,6 +17,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ramp = lambda *c: [hexc(x) for x in c]
 GEMS = {'amber': ramp('7a3208', 'c8641a', 'ffa437', 'ffd070', 'fff3c4'), 'ruby': ramp('5a0c1c', 'a81a28', 'f03a30', 'ff7a62', 'ffd8c4'),
         'tiger': ramp('3a1c10', '6a3a1c', '9a6228', 'c98a3a', 'e8b860'), 'moon': ramp('17504e', '35938a', '7fe0c3', 'b8f5de', 'f4fffa'),
+        'sapphire': ramp('101c5c', '2444b0', '4a80f0', '90c0ff', 'e8f6ff'),
         'none': ramp('1c1626', '282036', '342a46', '443858', '5a4c70')}
 MATS = dict(hero.MATS, silver=(ramp('3c3a54', '6a6a8a', 'a4a6c0', 'd8dae6', 'ffffff'), .6))
 MATS |= {name: (colors, .7) for name, colors in GEMS.items()}
@@ -97,16 +98,16 @@ def scrap():
     c.tube([(3 + 4 * np.cos(t), 8 + 4 * np.sin(t), 5) for t in circle(16)], [1.6, 1.6], 'silver')
     return c.finish(MATS, 1)[0]
 
-sheet = np.zeros((220, 640, 4), np.uint8)
+sheet = np.zeros((220, 720, 4), np.uint8)
 def put(img, x, y): sheet[y:y + img.shape[0], x:x + img.shape[1]] = img
 for row, attack in enumerate((True, False)):
     for col, gem in enumerate([*GEMS, None]): put(ring(gem, attack), col * 80, row * 84)
-    put(edge(ring('none', attack)), 480, row * 84)
-    put(edge(ring(None, attack)), 560, row * 84)
+    put(edge(ring('none', attack)), 560, row * 84)
+    put(edge(ring(None, attack)), 640, row * 84)
 put(chain()[25:52], 0, 168)
 put(loop(), 320, 168)
 for i, gem in enumerate(list(GEMS)[:-1]):
     put(cut(gem), 344 + i * 24, 168)
     put(raw(gem), 344 + i * 24, 192)
-put(scrap(), 440, 168)
+put(scrap(), 464, 168)
 Image.fromarray(sheet, 'RGBA').save(os.path.join(HERE, '..', 'assets', 'rings.png'), optimize=True)

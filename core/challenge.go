@@ -3,6 +3,7 @@ package core
 import (
 	"fmt"
 	"slices"
+	"strings"
 	"time"
 )
 
@@ -33,7 +34,7 @@ type Deeds struct {
 // is checked, so the two cannot differ.
 
 func beatBoss(name string) Goal {
-	return Goal{"Beat the " + name, (*Run).won}
+	return Goal{"Beat the " + strings.TrimPrefix(name, "The "), (*Run).won}
 }
 
 func perfectsInARow(n int) Goal {

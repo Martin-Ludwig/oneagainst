@@ -74,6 +74,20 @@ var sceneries = map[string]scenery{
 			{count: 16, vx: -6, vy: -24, size: 5, color: rl.Color{R: 255, G: 116, B: 40, A: 255}, glows: true, flicker: 5}, // embers
 		},
 	},
+	"Midnight Tower": {
+		layers: "tower", light: [2]rl.Color{rl.White, rl.White},
+		day: [3][2]rl.Color{ // the moon moves on, and at the boss it is midnight
+			{{R: 255, G: 236, B: 226, A: 255}, {R: 255, G: 238, B: 226, A: 255}},
+			{{R: 236, G: 240, B: 255, A: 255}, {R: 236, G: 236, B: 252, A: 255}},
+			{{R: 190, G: 202, B: 255, A: 255}, {R: 200, G: 204, B: 250, A: 255}},
+		},
+		night:  rl.Color{R: 48, G: 50, B: 104, A: 255},
+		rays:   [2]float32{0.6, 1.2},
+		flower: "cog", petals: [2]rl.Color{{R: 252, G: 224, B: 128, A: 255}, {R: 154, G: 90, B: 44, A: 255}},
+		bloom: rl.Color{R: 255, G: 200, B: 100, A: 255}, soul: rl.Color{R: 150, G: 200, B: 255, A: 255},
+		tufts: "parts",
+		air:   []weather{{count: 28, vx: -5, vy: 5, size: 4, color: rl.Color{R: 176, G: 208, B: 255, A: 255}, glows: true, flicker: 1.5}}, // dust in the moonlight
+	},
 
 	"Jungle":    meadow.under(rl.Color{R: 150, G: 236, B: 190, A: 255}, rl.Color{R: 150, G: 214, B: 168, A: 255}),
 	"Graveyard": meadow.under(rl.Color{R: 146, G: 136, B: 206, A: 255}, rl.Color{R: 136, G: 134, B: 184, A: 255}),
@@ -113,6 +127,11 @@ var looks = map[string]look{
 	"Slagback":       {"slagback", rl.White},
 	"Foundry Mother": {"mother", rl.White},
 
+	"Windup":         {"windup", rl.White},
+	"Cuckoo Bird":    {"cuckoo", rl.White},
+	"Polisher":       {"polisher", rl.White},
+	"The Timekeeper": {"keeper", rl.White},
+
 	"Ape":    {"hopper", rl.Color{R: 226, G: 196, B: 170, A: 255}},
 	"Spider": {"blue", rl.Color{R: 226, G: 150, B: 220, A: 255}},
 	"Troll":  {"hopper", rl.Color{R: 150, G: 190, B: 120, A: 255}},
@@ -132,7 +151,7 @@ func lookOf(foe string) look {
 }
 
 // rings are the radii of the ring that fits around a large figure.
-var rings = map[string]float32{"locust": 108, "mother": 113}
+var rings = map[string]float32{"locust": 108, "mother": 113, "keeper": 118}
 
 func ringOf(figure string) float32 {
 	if r, ok := rings[figure]; ok {

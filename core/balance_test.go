@@ -380,6 +380,8 @@ func TestTurtlesAreNotTheBest(t *testing.T) {
 		{"basic_blade", "basic_breather", "wild_shell", "ritual_ward"},
 		{"basic_blade", "basic_recovery", "fire_ash", "ritual_ward"},
 		{"basic_blade", "basic_breather", "basic_guard", "ritual_ward"},
+		{"clock_gears", "clock_oil", "clock_shell", "basic_guard"},
+		{"basic_blade", "basic_breather", "clock_shell", "wild_shell"},
 		// Two or three heals.
 		{"basic_blade", "basic_breather", "basic_recovery", "basic_guard"},
 		{"basic_blade", "wild_bear", "basic_breather", "wild_shell"},
@@ -400,6 +402,9 @@ func TestTurtlesAreNotTheBest(t *testing.T) {
 		{"basic_blade", "basic_blood", "basic_heavy", "basic_kick"},
 		{"basic_blade", "wild_bear", "fire_sunfall", "wild_roar"},
 		{"basic_blade", "basic_blood", "basic_poison", "basic_kick"},
+		{"clock_gears", "basic_breather", "clock_pendulum", "basic_kick"},
+		{"clock_gears", "wild_bear", "clock_spring", "clock_cuckoo"},
+		{"fire_gloves", "fire_sear", "clock_pendulum", "basic_kick"},
 		// Two attacks.
 		{"fire_gloves", "fire_sear", "wild_claw", "fire_flash"},
 		{"wild_claw", "wild_bear", "wild_croc", "basic_jab"},
@@ -420,8 +425,8 @@ func TestTurtlesAreNotTheBest(t *testing.T) {
 			}
 		}
 		stages /= float64(12 * len(Areas))
-		t.Logf("%v: %3.0f%% of the way, won %2d of 48, %.1f s per fight", l, 100*stages, wins, fighting.Seconds()/float64(count))
-		return stages + float64(wins)/48
+		t.Logf("%v: %3.0f%% of the way, won %2d of %d, %.1f s per fight", l, 100*stages, wins, 12*len(Areas), fighting.Seconds()/float64(count))
+		return stages + float64(wins)/float64(12*len(Areas))
 	}
 	best := func(all []Loadout) (top float64) {
 		for _, l := range all {

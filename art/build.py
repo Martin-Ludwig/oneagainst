@@ -7,7 +7,7 @@ import os
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from PIL import Image
-import cinder, hero, hopper, wick, bellows, slagback, mother
+import cinder, clock, hero, hopper, wick, bellows, slagback, mother, windup, cuckoo, polisher, keeper
 from raster import Canvas, crag, hexc, rot
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -130,11 +130,39 @@ def chain(seed, w, h):
     return img
 
 
+def cog(state):
+    """What the foes of the Midnight Tower have for flowers: a wheel on a stalk of wire, then a bent one, a stump of it, a bare wire."""
+    rows = [
+        ["...oo.oo...", "..oYYoYYo..", ".ooYyyyYoo.", "oYYyoooyYYo", "oYyyoWoyydo", ".oyyoooydo.", "oYyyyyyyddo", "oddooydoddo", ".oo.odo.oo.", ".....k.....", "..s..k..s..", "...sskss...", "....sss...."],
+        ["...........", "...........", "...........", "...oo.oo...", "..oYyoydo..", "..oyyyydo..", ".oyyoWoddo.", "..oyyyddo..", "..oddoddo..", "...ookoo...", "..s..k..s..", "...sskss...", "....sss...."],
+        ["...........", "...........", "...........", "...........", "...........", "...........", ".oo........", ".odokk.....", "..odokk....", ".odddo.k...", "..oo.k.k...", "...sskss...", "....sss...."],
+        ["...........", "...........", "...........", "...........", "...........", "...........", "...........", "...........", "....kk.....", "...k..k....", "......k....", "...ssks....", "....sss...."],
+    ][state]
+    return grid(rows, dict(o='4a2430', d='9a5a2c', y='dca03c', Y='fce080', W='c8f0ff', k='7c86ac', s='4a5078'))
+
+
+def parts(kind):
+    """What fell off the clocks and stayed: a wheel in the floor, a spring, a screw, two small wheels."""
+    w, h = ((26, 19), (18, 17), (20, 9), (28, 13))[kind]
+    c = Canvas(w, h, w / 2, 1, yaw=24, pitch=12)
+    face = rot('y', -62)
+    if kind == 0: clock.gear(c, (0, 5, 0), rot('z', 12) @ face, 9, 10, 8)
+    if kind == 1: clock.spring(c, (-1, 0, 0), (1.5, 13, 0), 4.2, 4, 'steel', 1.0)
+    if kind == 2:
+        c.tube([(-6, 2, 0), (4, 3.4, 0)], [1.5], 'steel'); c.hull((5.5, 3.6, 0), clock.disc(1.2, 3.2, 8), 'brass', R=rot('z', 8))
+    if kind == 3:
+        clock.gear(c, (-6, 2.5, 0), rot('z', -14) @ face, 5.6, 8, 0, 'copper', 'brass'); clock.gear(c, (6, 1.5, 2), rot('z', 20) @ face, 3.8, 7, 10)
+    c.cut(h - 1)
+    dim = {k: ([tuple(int(v * .60) for v in x) for x in m[0]], *m[1:]) for k, m in clock.METAL.items()}
+    return c.finish(dim, front=1, ember=clock.GLOW)[0]
+
+
 def props():
     """All that stands upright on the ground, by name."""
     sets = {
         'white': [grid(g, PETALS['hero'] | GREEN) for g in FLOWER], 'violet': [grid(g, PETALS['foe'] | GREEN) for g in FLOWER],
         'match': [match(i) for i in range(4)],
+        'cog': [cog(i) for i in range(4)], 'parts': [parts(i) for i in range(4)],
         'grass': [tuft(1, 20, 13, 14, 0), tuft(2, 24, 16, 18, 1), tuft(3, 18, 10, 11, 0), tuft(4, 26, 18, 18, 2)],
         'slag': [stones(1, 22, 13, ((-4, 12, 3.0, -16, 0), (2, 7, 3.4, 12, 0), (6, 4, 2.6, 24, 0))), stones(23, 26, 19, ((-5, 10, 3.4, -18, 0), (1, 19, 3.8, 6, 1), (7, 7, 3, 22, 1))),
                  stones(40, 22, 7, ((-6, 3, 3, -10, 0), (1, 6, 3.4, 8, 0), (6, 3, 2.6, 0, 1))), chain(4, 20, 20)],
@@ -157,7 +185,7 @@ if __name__ == '__main__':
         figs = [('hero', hero.frames(), hero.draw, hero.OX, hero.OY, hero.H)]
         for k in ('hopper', 'blue', 'locust'):
             w, h, ox, oy = hopper.KINDS[k]['size']; figs.append((k, hopper.frames(k), hopper.draw, ox, oy, h))
-        for m in (wick, bellows, slagback, mother):
+        for m in (wick, bellows, slagback, mother, windup, cuckoo, polisher, keeper):
             w, h, ox, oy = m.SIZE; figs.append((m.__name__, m.frames(), m.draw, ox, oy, h))
         for name, fr, fn, ox, oy, h in figs:
             an = figure(name, fr, fn, ox, oy, h, ex)

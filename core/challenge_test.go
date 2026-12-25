@@ -2,6 +2,7 @@ package core
 
 import (
 	"slices"
+	"strings"
 	"testing"
 	"time"
 )
@@ -11,7 +12,7 @@ func TestChallengesAreWellFormed(t *testing.T) {
 		if len(a.Challenges) != 5 {
 			t.Errorf("%s has %d challenges, the briefing shows 5", a.Place, len(a.Challenges))
 		}
-		if a.Challenges[0].Goal.Text != "Beat the "+a.Boss.Name {
+		if a.Challenges[0].Goal.Text != "Beat the "+strings.TrimPrefix(a.Boss.Name, "The ") {
 			t.Errorf("%s: %q, but the boss is %s", a.Place, a.Challenges[0].Goal.Text, a.Boss.Name)
 		}
 		if WorldOf(a) == nil {
@@ -192,6 +193,11 @@ func TestChallengesAreFair(t *testing.T) {
 		{"ritual", "perfects", defaultLoadout, nil, 5},
 		{"ritual", "helpers", Loadout{"ritual_bell", "ritual_meal", "ritual_call", "ritual_ward"}, nil, 10},
 		{"ritual", "time", defaultLoadout, nil, 10},
+		{"clockwork", "boss", defaultLoadout, nil, 15},
+		{"clockwork", "perfects", defaultLoadout, nil, 5},
+		{"clockwork", "stops", defaultLoadout, nil, 3},
+		{"clockwork", "time", defaultLoadout, nil, 10},
+		{"clockwork", "set", Loadout{"clock_gears", "clock_oil", "clock_pendulum", "clock_shell"}, nil, 10},
 		{"ritual", "set", Loadout{"ritual_bell", "ritual_meal", "ritual_ward", "ritual_urn"}, nil, 10},
 	} {
 		t.Run(c.area+"/"+c.key, func(t *testing.T) {

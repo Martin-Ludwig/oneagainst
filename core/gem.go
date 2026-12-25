@@ -209,13 +209,15 @@ func (w *Workshop) layout() {
 		w.Buttons = append(w.Buttons, Button{Label: kind, Area: ringSlot(i), Do: func() { w.choose(i) }})
 	}
 	w.Skills = len(w.Buttons)
-	width := 528 / int32(len(Gems)) // the scrap lies next to them
-	for i := range Gems {
+	x := int32(0)
+	for i := range Gems { // a long name needs more room; the scrap lies next to them
 		gem := &Gems[i]
-		w.Buttons = append(w.Buttons, Button{Label: gem.Stone, Area: Rect{int32(i) * width, 256, width, 118}, Do: func() {
+		width := 54 + 7*int32(len(gem.Stone))
+		w.Buttons = append(w.Buttons, Button{Label: gem.Stone, Area: Rect{x, 256, width, 118}, Do: func() {
 			w.Focus = gem
 			w.layout()
 		}})
+		x += width
 	}
 	w.Buttons = append(w.Buttons,
 		Button{Label: stepNames[w.Step()], Area: Rect{454, 384, 180, 92}, Disabled: !w.affordable(), Do: w.do},
