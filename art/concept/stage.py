@@ -61,7 +61,7 @@ class Stage:
     def vignette(s): s.a *= np.asarray(Image.open(f'{ASSETS}/vignette.png').convert('RGB').resize((s.w, s.h), Image.BILINEAR)).astype(np.float32) / 255
 
     def text(s, line, x, y, color='fff4dc', k=2, ink='181122', middle=False):
-        px, w = glyphs(line); x = int(x - (w * k / 2 if middle else 0)); m = np.zeros((s.h, s.w), bool)
+        px, w = glyphs(line); x = int(x - (w * k / 2 if middle else 0)) // k * k; m = np.zeros((s.h, s.w), bool)
         for a, b in px: m[int(y) + b * k:int(y) + b * k + k, x + a * k:x + a * k + k] = 1
         if ink:
             o = m.copy()
