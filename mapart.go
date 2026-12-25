@@ -22,13 +22,13 @@ var mapMill = rl.Vector2{X: 171, Y: 129}
 
 // mapHero is the hero, small.
 var mapHero = [...]rl.Rectangle{
-	{X: 174, Y: 197, Width: 21, Height: 25},
-	{X: 196, Y: 197, Width: 21, Height: 25},
+	{X: 174, Y: 197, Width: 23, Height: 27},
+	{X: 198, Y: 197, Width: 23, Height: 27},
 }
 
 // mapFog lies over what is still closed.
 var mapFog = [...]rl.Rectangle{
-	{X: 218, Y: 197, Width: 66, Height: 34},
+	{X: 222, Y: 197, Width: 66, Height: 34},
 	{X: 0, Y: 227, Width: 66, Height: 34},
 }
 

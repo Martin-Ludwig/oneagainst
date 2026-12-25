@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"slices"
 	"strconv"
 	"time"
 
@@ -15,26 +16,39 @@ const mapHeight = 392 // the bar below tells about the chosen spot
 // worldMap shows a world with its road, its spots and the hero on the way.
 func (h *hud) worldMap(g *core.Game, m *core.Map, view *scene) {
 	view.now += time.Duration(rl.GetFrameTime() * float32(time.Second))
-	if t, ok := h.still(mapOf(m.World)); ok {
-		rl.DrawTexturePro(t, rl.Rectangle{Width: screenWidth / 2, Height: mapLand}, rl.Rectangle{Width: screenWidth, Height: mapHeight}, rl.Vector2{}, 0, rl.White)
+	p, now := &g.Profile, float32(view.now.Seconds())
+	x, y, walks, left := m.Hero()
+	t, painted := h.still(mapOf(m.World))
+	if painted {
+		calm := rl.Color{R: 198, G: 194, B: 212, A: 255} // signs and hero come first
+		rl.DrawTexturePro(t, rl.Rectangle{Width: screenWidth / 2, Height: mapLand}, rl.Rectangle{Width: screenWidth, Height: mapHeight}, rl.Vector2{}, 0, calm)
+		h.mapLife(t, now)
+		h.walked(p, m)
+		for i := range m.World.Spots {
+			if s := &m.World.Spots[i]; p.Spot(s) == core.SpotShut {
+				fog(t, s.At, now+float32(i)*7)
+			}
+		}
 	} else {
 		plainMap(m.Road)
+		f := view.hero.fig
+		drawHero(f.base, loop(f.anim("idle"), view.now, 130*time.Millisecond), x, y+6, left)
 	}
-	p := &g.Profile
+	focus := m.Spot().At
+	h.shine(float32(focus.X), float32(focus.Y), 150, 120, with(amber, 0.45))
 	for i := range m.World.Spots {
 		h.spot(p, m, i)
 	}
-
-	x, y, walks, left := m.Hero()
-	if walks {
-		y -= 4 * pulse(5)
-	}
-	fig := view.hero.fig
-	f := loop(fig.anim("idle"), view.now, 130*time.Millisecond)
-	drawHero(fig.base, f, x, y+6, left)
-	if m.Next != nil { // above the hero, so that both can be seen in one spot
-		at := m.Next.At
-		h.mark("onward", float32(at.X), float32(at.Y)-34+6*pulse(0.8), 3, solid, amber)
+	if painted {
+		drawAround(view.shadow, x, y+12, 56, 18, 0, rl.White)
+		step := mapHero[0]
+		if walks && int(now*10)%2 == 0 || !walks && int(now*2)%2 == 0 {
+			step = mapHero[1]
+		}
+		if walks {
+			y -= 4 * pulse(5)
+		}
+		stampMap(t, step, x, y+13-step.Height, left, rl.White)
 	}
 
 	rl.DrawRectangleGradientV(0, 0, screenWidth, 72, with(ink, 0.8), with(ink, 0))
@@ -44,9 +58,8 @@ func (h *hud) worldMap(g *core.Game, m *core.Map, view *scene) {
 	h.mapBar(p, m)
 
 	l := m.ButtonList
-	if l.Selected < len(m.World.Spots) { // A does what the large button says
+	if l.Selected < len(m.World.Spots) { // the hero shows which one, A does what the large button says
 		if h.keys {
-			h.corners(l.Buttons[l.Selected].Area)
 			h.key("A", 620, 412)
 		}
 		l.Selected = len(l.Buttons)
@@ -54,41 +67,126 @@ func (h *hud) worldMap(g *core.Game, m *core.Map, view *scene) {
 	h.selection(l)
 }
 
-// spot is the sign of a place: a diamond for an area, a square for a town and
-// the ship.
+// stampMap draws one of the small pictures of the map around x, y.
+func stampMap(t rl.Texture2D, src rl.Rectangle, x, y float32, left bool, tint rl.Color) {
+	w, height := src.Width*pixel, src.Height*pixel
+	if left {
+		src.Width = -src.Width
+	}
+	rl.DrawTexturePro(t, src, rl.Rectangle{X: round(x - w/2), Y: round(y - height/2), Width: w, Height: height}, rl.Vector2{}, 0, tint)
+}
+
+// mapLife is what moves on the map: the sails, although there is no wind, the
+// smoke of the foundry and the signs of Neon Alley.
+func (h *hud) mapLife(t rl.Texture2D, now float32) {
+	stampMap(t, mapSails[int(now*6)%len(mapSails)], mapMill.X*pixel, mapMill.Y*pixel, false, rl.White)
+	for _, top := range [...]rl.Vector2{{X: 430, Y: 248}, {X: 454, Y: 236}} {
+		for k := range 4 {
+			age := mod(now*0.28+float32(k)/4+top.X, 1)
+			size := 8 + 2*round(6*age)
+			box(round((top.X+22*age-size/2)/2)*2, round((top.Y-46*age-size/2)/2)*2, size, size, with(rl.Color{R: 176, G: 164, B: 180, A: 255}, 0.55*(1-age)))
+		}
+	}
+	h.shine(440, 176, 110, 110, with(rl.Color{R: 255, G: 70, B: 170, A: 255}, 0.16+0.12*pulse(0.7)))
+	h.shine(482, 146, 90, 90, with(rl.Color{R: 60, G: 230, B: 220, A: 255}, 0.12+0.12*pulse(0.45)))
+}
+
+// walked marks the part of the road that is open.
+func (h *hud) walked(p *core.Profile, m *core.Map) {
+	last := 0
+	for i := range m.World.Spots {
+		if s := &m.World.Spots[i]; s.Area() != nil && p.Spot(s) != core.SpotShut {
+			last = i
+		}
+	}
+	end, gone := m.World.Spots[last].At, float32(0)
+	for k := range m.Road[1:] {
+		a, b := m.Road[k], m.Road[k+1]
+		if a == end {
+			return
+		}
+		long := rl.Vector2Distance(rl.Vector2{X: float32(a.X), Y: float32(a.Y)}, rl.Vector2{X: float32(b.X), Y: float32(b.Y)})
+		for ; gone < long; gone += 14 {
+			x, y := float32(a.X)+float32(b.X-a.X)*gone/long, float32(a.Y)+float32(b.Y-a.Y)*gone/long
+			if slices.ContainsFunc(m.World.Spots, func(s core.Spot) bool { // what stands there stays free
+				return s.Area() != nil && abs(x-float32(s.At.X)) < 30 && abs(y-float32(s.At.Y)) < 26
+			}) {
+				continue
+			}
+			x, y = round(x/2)*2, round(y/2)*2
+			box(x-4, y-4, 8, 8, ink)
+			box(x-2, y-2, 4, 4, rl.White)
+		}
+		gone -= long
+	}
+}
+
+// fog lies over a place that is still shut. What stands there shows through.
+func fog(t rl.Texture2D, at core.Point, now float32) {
+	x, y := float32(at.X), float32(at.Y)-14
+	for i, c := range [...]struct{ x, y, alpha float32 }{{-14, -20, 0.62}, {16, 0, 0.72}, {-8, 18, 0.82}} {
+		stampMap(t, mapFog[i%2], x+c.x+2*round(5*sin(now*0.5+float32(i)*2)), y+c.y, i == 1, white(c.alpha))
+	}
+}
+
+// spot is the sign of a place: a lock while it is shut, the part of the ship
+// that its boss still has, and a check once the boss is beaten. Towns and the
+// ship need none, one sees what they are.
 func (h *hud) spot(p *core.Profile, m *core.Map, i int) {
 	s := &m.World.Spots[i]
 	x, y := float32(s.At.X), float32(s.At.Y)
-	chosen := i == m.Focus
-	if chosen {
-		h.shine(x, y, 130, 130, with(amber, 0.6))
+	top := y - 34
+	if a := s.Area(); a != nil {
+		switch p.Spot(s) {
+		case core.SpotShut:
+			at := x
+			if i == m.Focus { // next to the hero
+				at += 38
+			}
+			h.mark("lock", at, y+8, 2, solid, rl.Color{R: 206, G: 202, B: 226, A: 255})
+		case core.SpotOpen:
+			top = h.prize(core.PartOf(a.ID), x+46, y-28)
+		case core.SpotFound:
+			h.mark("check", x+30, y-18, 2, solid, gold)
+		}
 	}
-	face := ivory
-	switch p.Spot(s) {
-	case core.SpotShut:
-		face = rl.Color{R: 70, G: 62, B: 84, A: 255}
-	case core.SpotFound:
-		face = gold
+	if s == m.Next {
+		pointer(x+46, top-6+round(4*pulse(0.8)))
 	}
-	if s.Area() == nil {
-		box(x-13, y-13, 26, 26, ink)
-		box(x-9, y-9, 18, 18, face)
-		box(x-4, y-4, 8, 8, ink)
+	if i == m.Focus { // one name, so that none lies over another
+		half := textWidth(s.Title(), 2) / 2
+		h.text(s.Title(), min(max(x, half+6), 634-half), y+20, 2, 0.5, ivory)
+	}
+}
+
+// prize shows what the boss of an open place still has, with its middle at x, y.
+// It returns where the sign ends above.
+func (h *hud) prize(part *core.Part, x, y float32) float32 {
+	const r = 22
+	box(x-r-2, y-r-2, 2*r+4, 2*r+4, ink)
+	box(x-r, y-r, 2*r, 2*r, amber)
+	box(x-r+3, y-r+3, 2*r-6, 2*r-6, rl.Color{R: 40, G: 32, B: 58, A: 255})
+	if part != nil {
+		drawPart(h.parts, part.Key, x, y+17, 0.4, rl.White)
 	} else {
-		diamond(x, y, 19, ink)
-		diamond(x, y, 14, face)
+		h.mark("star", x+1, y+11, 2, solid, amber)
 	}
-	switch p.Spot(s) {
-	case core.SpotShut:
-		h.mark("lock", x, y+9, 1, solid, ivory)
-	case core.SpotFound:
-		h.mark("check", x, y+8, 1, solid, ink)
+	return y - r - 2
+}
+
+// pointer is an arrow that shows down to x, y.
+func pointer(x, y float32) {
+	for _, pass := range [...]struct {
+		grow float32
+		c    rl.Color
+	}{{3, ink}, {0, amber}} {
+		g := pass.grow
+		box(x-5-g, y-30-g, 10+2*g, 14+2*g, pass.c)
+		for k := range 7 {
+			half := float32(14 - 2*k)
+			box(x-half-g, y-16+float32(k)*2-g, 2*half+2*g, 2+2*g, pass.c)
+		}
 	}
-	c := ivory
-	if !chosen {
-		c = with(ivory, 0.75)
-	}
-	h.text(s.Title(), min(max(x, textWidth(s.Title(), 2)/2+6), 634-textWidth(s.Title(), 2)/2), y+20, 2, 0.5, c)
 }
 
 // mapBar tells about the chosen spot. The large button next to it acts.

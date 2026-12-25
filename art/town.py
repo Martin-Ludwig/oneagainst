@@ -1,7 +1,8 @@
-"""Draws the towns: python3 art/town.py  writes assets/town_<name>.png and town_sails.png
+"""Draws the towns: python3 art/town.py  writes assets/town_<name>.png
 
 Stills like those of the story, half as large as the screen and dark below y = 384 for the
-words. The sails of the mill turn, although there is no wind: they are pictures of their own.
+words. The sails of the mill turn, although there is no wind: they lie below the picture of Millstead,
+three in a row, and the game draws them on it.
 """
 import os, sys
 import numpy as np
@@ -108,6 +109,9 @@ def save(a, name, colours=128):
 
 
 if __name__ == '__main__':
-    for n in sys.argv[1:] or ('millstead', 'highbough', 'sails'):
-        if n == 'sails': save(np.concatenate([sails(15 * i) for i in range(6)], 1), 'town_sails', 32); continue
-        im = Image.fromarray((np.clip(globals()[n]().a, 0, 1) * 255).round().astype(np.uint8)); save(np.asarray(im.resize((320, 240), Image.BOX)), 'town_' + n)
+    for n in sys.argv[1:] or ('millstead', 'highbough'):
+        im = Image.fromarray((np.clip(globals()[n]().a, 0, 1) * 255).round().astype(np.uint8)).resize((320, 240), Image.BOX).convert('RGBA')
+        if n == 'millstead':
+            tall = Image.new('RGBA', (320, 440)); tall.paste(im); im = tall
+            for i in range(6): im.paste(Image.fromarray(sails(15 * i)), (i % 3 * 100, 240 + i // 3 * 100))
+        save(np.asarray(im), 'town_' + n)

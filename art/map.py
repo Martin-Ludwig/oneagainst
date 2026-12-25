@@ -252,7 +252,8 @@ def small():
     """The sails, a quarter turn in six pictures, and the hero standing and walking."""
     out = [sails(-15 * i) for i in range(6)]; F = hero.frames()
     for a, i in (('idle', 0), ('idle', 2)):
-        img = hero.draw(F[a][i])[0]; im = np.array(Image.fromarray(img).resize((img.shape[1] * 2 // 5, img.shape[0] * 2 // 5), Image.BOX)); im[..., 3] = np.where(im[..., 3] > 110, 255, 0); y, x = np.where(im[..., 3] > 0); out.append(im[y.min():y.max() + 1, x.min():x.max() + 1])
+        img = hero.draw(F[a][i])[0]; im = np.array(Image.fromarray(img).resize((img.shape[1] * 2 // 5, img.shape[0] * 2 // 5), Image.BOX)); im[..., 3] = np.where(im[..., 3] > 110, 255, 0); y, x = np.where(im[..., 3] > 0); im = np.pad(im[y.min():y.max() + 1, x.min():x.max() + 1], ((1, 1), (1, 1), (0, 0))); m = im[..., 3] > 0
+        edge = (np.roll(m, 1, 0) | np.roll(m, -1, 0) | np.roll(m, 1, 1) | np.roll(m, -1, 1)) & ~m; im[edge] = (*hexc('fffbe8'), 255); out.append(im)      # so that one finds the hero at once
     return out + [cloud(3), cloud(8)]
 
 

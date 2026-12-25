@@ -489,27 +489,6 @@ func (s *scene) drawMenu(dim float32, behind func()) {
 	s.layer(s.backdrop().near, s.sway*2.6, 292, 200, grey)
 }
 
-// postcard shows a piece of an area in a frame.
-func (s *scene) postcard(r rl.Rectangle, area string, dim float32) {
-	place := sceneryOf(area)
-	l := s.layersOf(&place)
-	if l == nil { // on its way
-		rl.DrawRectangleRec(r, rl.Color{R: 24, G: 18, B: 34, A: 255})
-		s.dots(r.X+r.Width/2, r.Y+80, dim)
-		return
-	}
-	sky, land := place.lit(0.7)
-	grey := rl.ColorLerp(rl.Black, rl.White, dim)
-	sky, land = times(sky, grey), times(land, grey)
-	rl.BeginScissorMode(int32(r.X), int32(r.Y), int32(r.Width), int32(r.Height))
-	rl.BeginMode2D(rl.Camera2D{Offset: rl.Vector2{X: r.X - 170, Y: r.Y - 48}, Zoom: 1})
-	still := *s // seen by a camera that does not move
-	still.sway, still.rise, still.push, still.flash, still.hush = 0, 0, 0, 0, 0
-	still.drawDepth(l, &place, sky, land, rl.Fade(grey, 0.9*place.lava[0]), func() {})
-	rl.EndMode2D()
-	rl.EndScissorMode()
-}
-
 // dots say that something is on its way: a light that wanders over three.
 func (s *scene) dots(x, y, dim float32) {
 	for i := range 3 {
