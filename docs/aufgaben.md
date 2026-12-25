@@ -48,6 +48,7 @@ Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, e
 | 30 | Finale des ersten Akts umbauen (`core/finale.go`, `leap.go`, `story.go`, das Dach, `art/story.py`, Texte dazu). Achtung, Spoiler: Martin nichts davon verraten | Projekt, `claude/project-thread-cqmchu` | fertig 25.12.2026, 0.32.0 |
 | 31 | Skills mit Kosten verlieren die Kombo und geben einen Folgeeffekt (`docs/skills/skills.json`, `core/effect.go`, `core/skill.go`, `core/fighter.go`, Anzeige in `fight.go` und `lists.go`, Balance aller Gebiete) | Projekt, `claude/project-thread-hc9dfp` | fertig 25.12.2026, 0.33.0 |
 | 32 | Debuffs, Buffs und Edelsteine nach und nach freischalten (`core/lesson.go`, `core/profile.go`, `core/gem.go`, `core/skill.go`, Texte in `docs/skills/skills.json`, Anzeigen dazu) | Projekt, `claude/project-thread-ft0yth` | fertig 25.12.2026, 0.34.0; ohne Edelstein am Ende von Akt 1 seit 0.34.1 |
+| 33 | Angehängte zweite Sätze aus Hinweisen, Menüs und Skill-Texten streichen (`core/content.go`, `docs/skills/skills.json`, `goals.go`, `village.go`) | Projekt, `claude/project-thread-66cabs` | belegt 25.12.2026 |
 
 Höchstens zwei Gebiete gleichzeitig. Aufgabe 1 zuerst, denn jedes weitere Gebiet macht den Start sonst schwerer.
 
