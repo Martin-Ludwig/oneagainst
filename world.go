@@ -24,9 +24,8 @@ type scenery struct {
 	bend   float32        // how far the wind moves that
 	stiff  [4]bool        // the kinds it does not move; some of them are mirrored
 	air    []weather
-	stands []stand    // what stands in it at its own distance; _mid is the sheet of their pictures then
+	stands []stand    // what stands in it at its own distance; _mid is the sheet of their pictures
 	early  rl.Vector2 // where a very small Hopper has arrived before the hero
-	card   float32    // how far its postcard is moved, to show the best of it
 }
 
 // weather is something small that drifts through the air.
@@ -76,7 +75,7 @@ var sceneries = map[string]scenery{
 		rays:  [2]float32{0.35, 1}, lava: [2]float32{0.55, 1.1},
 		flower: "match", petals: [2]rl.Color{{R: 255, G: 190, B: 80, A: 255}, {R: 226, G: 70, B: 30, A: 255}},
 		bloom: rl.Color{R: 255, G: 120, B: 40, A: 255}, soul: rl.Color{R: 255, G: 130, B: 50, A: 255},
-		tufts: "slag", card: -215,
+		tufts: "slag", stiff: [4]bool{true, true, true, true}, stands: cinderStands,
 		air: []weather{
 			{count: 30, vx: -9, vy: 17, size: 2, color: rl.Color{R: 214, G: 196, B: 196, A: 255}},                          // ash
 			{count: 16, vx: -6, vy: -24, size: 5, color: rl.Color{R: 255, G: 116, B: 40, A: 255}, glows: true, flicker: 5}, // embers
@@ -123,7 +122,7 @@ var sceneries = map[string]scenery{
 		rays:  [2]float32{0.6, 1.1}, lava: [2]float32{0.5, 1.1},
 		flower: "tube", petals: [2]rl.Color{{R: 255, G: 176, B: 220, A: 255}, {R: 25, G: 240, B: 224, A: 255}},
 		bloom: rl.Color{R: 255, G: 60, B: 160, A: 255}, soul: rl.Color{R: 60, G: 240, B: 230, A: 255},
-		tufts: "litter", bend: 0.5, stiff: [4]bool{1: true, 2: true, 3: true},
+		tufts: "litter", bend: 0.5, stiff: [4]bool{1: true, 2: true, 3: true}, stands: neonStands,
 		air: []weather{
 			{count: 70, vx: -46, vy: 430, size: 1, color: rl.Color{R: 150, G: 176, B: 240, A: 255}, streak: 12},                       // rain
 			{count: 7, vx: -5, vy: -9, size: 70, color: rl.Color{R: 120, G: 60, B: 130, A: 255}, glows: true, flicker: 0.6, low: 170}, // steam
@@ -138,13 +137,13 @@ var sceneries = map[string]scenery{
 			{{R: 255, G: 116, B: 118, A: 255}, {R: 214, G: 140, B: 154, A: 255}},
 		},
 		night: rl.Color{R: 40, G: 50, B: 78, A: 255},
-		rays:  [2]float32{1, 0.55}, lava: [2]float32{0.95, 0.35},
+		rays:  [2]float32{0.6, 0.45}, lava: [2]float32{0.8, 0.35},
 		fall: rl.Rectangle{X: 326, Y: 88, Width: 24, Height: 96},
-		eyes: []rl.Vector2{{X: 62, Y: 180}, {X: 566, Y: 176}, {X: 24, Y: 214}, {X: 606, Y: 206}, {X: 86, Y: 214}, {X: 572, Y: 214}, {X: 132, Y: 206}, {X: 612, Y: 148}, {X: 22, Y: 150}, {X: 538, Y: 206}},
+		eyes: []rl.Vector2{{X: 92, Y: 194}, {X: 556, Y: 184}, {X: 106, Y: 206}, {X: 562, Y: 204}, {X: 88, Y: 226}, {X: 548, Y: 224}, {X: 160, Y: 212}, {X: 490, Y: 212}, {X: 100, Y: 148}, {X: 566, Y: 146}},
 
 		flower: "hibiscus", petals: [2]rl.Color{{R: 255, G: 124, B: 80, A: 255}, {R: 216, G: 44, B: 68, A: 255}},
 		bloom: rl.Color{R: 255, G: 110, B: 90, A: 255}, soul: rl.Color{R: 190, G: 255, B: 120, A: 255},
-		tufts: "fern", bend: 0.7, card: 18,
+		tufts: "fern", stiff: [4]bool{true, true, true, true}, stands: jungleStands,
 		air: []weather{
 			{count: 6, vx: -7, size: 90, color: rl.Color{R: 62, G: 78, B: 56, A: 255}, glows: true, flicker: 0.5}, // mist
 			{count: 8, vx: -13, vy: 21, size: 2.4, color: rl.Color{R: 196, G: 160, B: 70, A: 255}},
@@ -164,7 +163,7 @@ var sceneries = map[string]scenery{
 		rays:  [2]float32{0.8, 1}, lava: [2]float32{0.7, 1.15},
 		flower: "candle", petals: [2]rl.Color{{R: 140, G: 252, B: 224, A: 255}, {R: 200, G: 196, B: 220, A: 255}},
 		bloom: rl.Color{R: 70, G: 240, B: 214, A: 255}, soul: rl.Color{R: 110, G: 240, B: 220, A: 255},
-		tufts: "graves", bend: 1, stiff: [4]bool{1: true, 3: true}, card: -142,
+		tufts: "graves", bend: 1, stiff: [4]bool{1: true, 3: true}, stands: graveyardStands,
 		air: []weather{
 			{count: 9, vx: -11, size: 15, color: rl.Color{R: 104, G: 126, B: 186, A: 255}, glows: true, flicker: 0.5, low: 236, flat: 6}, // fog
 			{count: 15, vx: -7, size: 9, color: rl.Color{R: 70, G: 236, B: 212, A: 255}, glows: true, flicker: 1.6, low: 130},            // wisps

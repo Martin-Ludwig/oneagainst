@@ -1,9 +1,19 @@
-"""Paints the layers of the Cinder Works: an abandoned foundry at the edge of a lava field."""
+"""Paints the layers of the Cinder Works: an abandoned foundry at the edge of a lava field.
+
+The rails lead between the two who fight to a furnace that never went out. It is the light of
+this place: towards the sides everything sinks into soot.
+"""
 import sys
+from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from scipy.ndimage import gaussian_filter as gf
 from scipy.spatial import cKDTree
-from scene import C, G0, GH, W, blur, clamp, noise, over, ramp, save
+import clock, depth
+from depth import HORIZON, write
+from raster import Canvas, crag, hexc, slab
+from scene import C, W, blur, clamp, noise, over, ramp, save
+
+G0, GH = 216, 270           # where the ground begins and how high its picture is
 
 
 class Sheet:
@@ -47,24 +57,10 @@ HAZE = [(0, '3c2436'), (.5, '6c3a44'), (1, 'd87a50')]
 SLAG = [(0, '120d18'), (.4, '2c2230'), (.75, '544250'), (1, 'b08478')]
 
 
-def crucible(s, x, y, r, tilt, cols, hot=1.):
-    """A casting crucible, r wide at its rim, turned by tilt degrees."""
-    a = np.radians(tilt); u = (s.xx - x) * np.cos(a) + (s.yy - y) * np.sin(a); v = -(s.xx - x) * np.sin(a) + (s.yy - y) * np.cos(a)
-    half = r * (1 - .32 * clamp(v / (1.7 * r)) ** 1.5); m = (abs(u) < half) & (v > 0) & (v < 1.7 * r - .3 * r * (u / half) ** 2)
-    d = u / half; light = d * np.cos(a) - (v / r - .8) * .5 * np.sin(a)
-    s.put(m, ramp(clamp(.30 + .42 * light + .2 * (noise(s.h, W, 9, 3, int(x)) - .5)), cols))
-    for v0 in (.42, .95):
-        k = m & (abs(v - v0 * r) < r * .055); s.put(k, ramp(clamp(.42 + .45 * light), cols))
-    rim = (u / (r * 1.1)) ** 2 + (v / (r * .30)) ** 2 < 1; s.put(rim, ramp(clamp(.45 + .5 * light), cols))
-    hole = (u / (r * .93)) ** 2 + (v / (r * .21)) ** 2 < 1
-    s.put(hole, C('ff8a2c') if hot else C('160e18'))
-    return hole
-
-
 def far():
     H = 300; yy, xx = np.mgrid[0:H, 0:W].astype(float)
     img = ramp(yy / H, [(0, '241c34'), (.20, '3f2a42'), (.42, '6e3c4a'), (.58, 'a4543e'), (.70, 'd47c42'), (.76, 'eea458'), (1, 'e08a40')])
-    sun = np.hypot(xx - 556, yy - 78)
+    sun = np.hypot(xx - 404, yy - 74)
     img = clamp(img + np.exp(-(sun / 120) ** 2)[..., None] * C('e08050') * .45)
     img = over(img, np.broadcast_to(C('ffc488'), img.shape), clamp((23 - sun) / 3) * .55)
     # smoke, lit from below by the lava
@@ -96,41 +92,87 @@ def far():
     img = over(img, ramp(clamp(.4 + 1.2 * (noise(H, W, 22, 3, 14) - .3)), [(0, 'e0501c'), (.5, 'ff9830'), (1, 'ffe890')]), clamp(lake * .9))
     glow = np.exp(-(((xx - 340) / 200) ** 2 + ((yy - 214) / 50) ** 2))
     img = clamp(img + glow[..., None] * C('ff6a28') * .14)
-    save('cinder_far', clamp(blur(img, 3.4)), scale=4)
+    soot = clamp((abs(xx - 372) - 40) / 100)[..., None] * np.interp(yy, [0, 90, 200], [.45, .62, .80])[..., None]      # behind the fighters it is dark
+    img = img * (1 - soot) + (C('2c1c34') + img * .10) * soot; img = blur(img, .8); img = np.concatenate([np.repeat(img[:1], 20, 0), img]); save('cinder_far', clamp(img), np.ones(img.shape[:2]), scale=2, quant=5, colours=160)
+
+
+MIST = C('281a30'), C('58303c')                          # near and far: soot, and the glow in it
+R = lambda *c: [hexc(x) for x in c]
+MATS = clock.METAL | {
+    'iron': (R('1c1426', '36263a', '58404c', '8c6058', 'e8a47c'), .3), 'rust': (R('28141e', '4c2628', '783e30', 'ac6440', 'eca86c'), .2), 'slag': (R('1a121e', '30222e', '4c3a44', '745a58', 'c09078'), .1),
+    'brick': (R('24141e', '40242c', '643c3c', '905c4c', 'd89c70'), .1), 'fire': (R('d8401c', 'ff7c2c', 'ffb84c', 'fff0a4'), 'glow'),
+}
+CHIMNEYS = [(14, .84, 14, 900, 0), (634, .78, 14, 900, 0), (128, .50, 12, 420, 1), (536, .46, 13, 470, 1), (196, .36, 12, 380, 0), (452, .34, 11, 420, 1), (252, .27, 10, 330, 1), (404, .265, 9, 300, 0)]     # place, scale, radius, height, whether it smokes no more but glows
+GANTRIES = [(.62, 330), (.36, 330)]                       # frames over the rails: scale, height
+SHEDS = [(92, .40, 1), (548, .38, 2), (168, .29, 3), (470, .285, 4)]
+HEAPS = [(66, .72, 1, 30, 22), (584, .70, 2, 32, 24), (12, .60, 3, 30, 26), (632, .60, 4, 28, 22), (142, .44, 5, 26, 15), (506, .43, 6, 28, 16), (222, .31, 7, 24, 14), (428, .31, 8, 24, 13)]
+
+
+def finish(c, x, k, ox, oy):
+    img = c.finish(MATS, front=1, ember=(150, 54, 14))[0]; out = depth.misty(img, k, *MIST, C('160e1c'), C('80708c'), .78, .6)
+    lit = (img[..., :3][:, :, None] == np.array(MATS['fire'][0])).all(-1).any(-1); out[lit, :3] = img[lit, :3] * .8 + out[lit, :3] * .2; return (x, k, k, False, out, ox, oy)
+
+
+def chimney(a):
+    x, k, r, tall, hot = a; h = min(int(tall * k / 2), int((HORIZON + 78 * k + 34) / 2)); w = int(r * k * 3) + 10; c = Canvas(w, h + 6, w / 2, 3, yaw=0, pitch=5); q = r * k
+    n = 7
+    for i in range(n): u = i / n; c.hull((0, tall * k / 2 * (u + .5 / n), 0), clock.drum(tall * k / 4 / n + .5, q * (1.35 - .5 * u), 12), 'brick' if hot else 'iron', new=False)
+    for u in (.12, .34, .56, .78, .985): c.hull((0, tall * k / 2 * u, 0), clock.drum(max(1.6 * k, .8), q * (1.35 - .5 * u) * 1.12, 12), 'iron')
+    if hot: c.hull((0, q * 1.1, q * 1.2), slab(q * .42, q * .6, q * .3, .4), 'fire')
+    c.cut(h + 3); return finish(c, x, k, w / 2, h + 2)
+
+
+def gantry(a):
+    """Two posts, a beam, and from it hangs on chains what was poured here."""
+    k, tall = a; half = 236 * k / 2; h = min(int(tall * k / 2) + 14, int((HORIZON + 78 * k + 40) / 2)); w = int(half * 2 + 40); c = Canvas(w, h, w / 2, 3, yaw=0, pitch=5); q = k; top = tall * q / 2
+    for s in (-1, 1):
+        c.hull((s * half, top / 2, 0), slab(5 * q, top / 2, 5 * q), 'iron'); c.hull((s * half, 3 * q, 0), slab(9 * q, 4 * q, 8 * q), 'iron')
+        c.tube([(s * half, top * .74, 0), (s * (half - 26 * q), top * .97, 0)], [2.4 * q], 'rust')
+        for u in (.25, .5): c.hull((s * half, top * u, 0), slab(6.4 * q, 1.6 * q, 6.4 * q), 'rust')
+    c.hull((0, top, 0), slab(half + 12 * q, 5.5 * q, 5 * q), 'iron'); c.hull((0, top + 5.5 * q, 0), slab(half + 13 * q, 1.2 * q, 7 * q), 'rust')
+    for i in range(-6, 7): c.hull((i * half / 6.6, top, 5 * q), slab(1.1 * q, 4 * q, .5), 'rust')
+    cx = 20 * q if k > .5 else -26 * q; y = top - 46 * q; r = 14 * q
+    for s in (-1, 1): c.tube([(cx + s * r, y, 0), (cx, y + 18 * q, 0)], [.7], 'steel')
+    c.tube([(cx, y + 18 * q, 0), (cx, top, 0)], [.8], 'steel')
+    for i, u in enumerate((0, .33, .66)): c.hull((cx, y - r * (.25 + u * 1.3), 0), clock.drum(r * .26, r * (1 - .13 * i), 14), 'iron', new=i == 0)
+    c.hull((cx, y, 0), clock.drum(1.4 * q, r * 1.12, 14), 'rust'); c.hull((cx, y + 1.6 * q, 0), clock.drum(.6, r * .95, 14), 'fire')
+    c.cut(h - 2); return finish(c, 320, k, w / 2, h - 3)
+
+
+def furnace(a):
+    """It never went out."""
+    x, k = a; q = k; w, h = 110, 110; c = Canvas(w, h, w / 2, 4, yaw=0, pitch=7)
+    for y, half, r0 in ((24, 24, 62), (70, 24, 54), (116, 24, 44), (160, 22, 32), (196, 16, 22)): c.hull((0, y * q, 0), clock.drum(half * q, r0 * q, 16), 'brick', new=False)
+    for y, r0 in ((47, 64), (93, 56), (139, 46), (181, 34), (211, 25)): c.hull((0, y * q, 0), clock.drum(3 * q, r0 * q, 16), 'iron')
+    for s in (-1, 1):
+        c.tube([(s * 60 * q, 0, 0), (s * 78 * q, 60 * q, 0), (s * 66 * q, 130 * q, 0), (s * 30 * q, 172 * q, 4)], [6 * q], 'rust'); c.hull((s * 104 * q, 26 * q, -4), slab(34 * q, 26 * q, 24 * q), 'iron'); c.hull((s * 104 * q, 26 * q, 24 * q), slab(5 * q, 9 * q, 1), 'fire'); c.hull((s * 120 * q, 26 * q, 24 * q), slab(5 * q, 9 * q, 1), 'fire')
+    c.hull((0, 26 * q, 56 * q), slab(27 * q, 28 * q, 9 * q, 6 * q), 'iron'); c.hull((0, 22 * q, 66 * q), slab(18 * q, 21 * q, 2, 6 * q), 'fire')
+    for X in (-26, 0, 26): c.hull((X * q, 80 * q, 54 * q), slab(4 * q, 6 * q, 2), 'fire')
+    c.cut(h - 3); return finish(c, x, k, w / 2, h - 4)
+
+
+def shed(a):
+    """A hall with a roof like a saw."""
+    x, k, seed = a; q = k; w, h = int(230 * q) + 20, int(120 * q) + 12; c = Canvas(w, h, w / 2, 3, yaw=16 if x < 320 else -16, pitch=6); r = np.random.default_rng(seed)
+    c.hull((0, 34 * q, 0), slab(84 * q, 34 * q, 30 * q), 'brick')
+    for i in range(4): c.hull(((-63 + 42 * i) * q, 68 * q, 0), slab(21 * q, 60 * q, 30 * q) + [((0, -1, 0), 0), ((-.5, .866, 0), 11 * q)], 'iron')
+    for i in range(6): c.hull(((-68 + 27 * i) * q, 40 * q, 30 * q), slab(7 * q, 10 * q, .6), 'fire' if r.random() < .3 else 'black')
+    c.cut(h - 2); return finish(c, x, k, w / 2, h - 3)
+
+
+def heap(a):
+    """Broken slag. Some of it still glows inside."""
+    x, k, seed, wide, tall = a; wide, tall = wide * k, tall * k; w, h = int(wide * 3) + 8, int(tall * 2.6) + 8; c = Canvas(w, h, w / 2, 3, yaw=20, pitch=11); r = np.random.default_rng(seed)
+    c.blob((0, 0, -2), (wide * .8, tall * .62, wide * .4), 'fire')
+    for i in range(15):
+        u = r.uniform(-1, 1); s = wide * r.uniform(.18, .34); c.hull((wide * u, tall * (1 - u * u) * r.uniform(.05, .9), wide * r.uniform(-.1, .5)), crag(seed * 20 + i, s, s * .8, s, 12), 'slag')
+    c.cut(h - 2); return finish(c, x, k, w / 2, h - 3)
 
 
 def mid():
-    H = 300; s = Sheet(H); yy, xx = s.yy, s.xx
-    # what holds up the roof that is no longer there
-    s.post(54, 21, -5, 264, IRON, lean=5, flare=.5, bands=((40, 1.12), (118, 1.12), (196, 1.2)))
-    s.post(150, 8, -5, 262, IRON, lean=-6, bands=((70, 1.4), (150, 1.4)))
-    s.post(668, 24, -5, 264, IRON, lean=-5, flare=.5, bands=((58, 1.12), (140, 1.12), (214, 1.2)))
-    s.post(576, 7, 26, 262, IRON, lean=7, bands=((96, 1.4), (178, 1.4)))
-    v = clamp(.30 + .35 * np.sin(xx / 23) ** 8 + .25 * (noise(H, W, 15, 3, 2) - .5))
-    for x0, x1, y0, sl, w in ((-5, 262, 12, .10, 7), (30, 158, 60, -.30, 4), (470, 725, 30, -.09, 8), (560, 660, 96, .32, 4)):   # girders, broken off
-        end = x1 + 9 * (noise(H, W, 6, 2, 5) - .5) if x0 < 0 else x1; beg = x0 + 14 * (noise(H, W, 6, 2, 6) - .5) if x0 == 470 else x0
-        d = yy - (y0 + sl * (xx - x0)); m = (abs(d) < w) & (xx > beg) & (xx < end); s.put(m, ramp(clamp(v - .10 * np.sign(d) * (abs(d) < w - 2) + .26 * (d < 2.2 - w)), IRON))
-    def chain(x, y0, y1):
-        for i, y in enumerate(range(int(y0), int(y1), 8)):
-            m = abs(np.hypot((xx - x) / (1 if i % 2 else .45), (yy - y - 4) / 1.5) - 3) < 1.2; s.put(m, ramp(clamp(.5 + .3 * (xx - x) / 4), IRON))
-    chain(206, 34, 96); chain(100, 24, 74); chain(608, 26, 82); chain(528, 32, 66); chain(516, 34, 100)
-    m = abs(np.hypot((xx - 206) / .8, yy - 103) - 7) < 2; s.put(m & ~((xx < 204) & (yy < 104)), ramp(clamp(.5 + .1 * (xx - 206)), IRON))
-    crucible(s, 608, 86, 25, 5, IRON)
-    # slag at the foot of it all, and what fell over
-    for x, foot, rx, ry, sd, hot in ((20, 262, 84, 74, 1, .5), (150, 262, 62, 36, 2, .35), (216, 262, 52, 31, 3, .4), (336, 262, 40, 20, 8, .5), (384, 262, 60, 26, 4, .6), (478, 262, 66, 33, 5, .4), (704, 262, 86, 80, 6, .5), (604, 262, 66, 44, 7, .4)):
-        s.heap(x, foot, rx, ry, SLAG, sd, hot)
-    hole = crucible(s, 300, 217, 27, -108, IRON)
-    t = clamp((254 - yy) / 34); c = 290 - 13 * (1 - t); m = (yy > 222) & (yy < 262) & (abs(xx - c) < 6 + 15 * (1 - t) ** 2)
-    s.put(m, ramp(clamp(.5 + .9 * (noise(H, W, 9, 3, 77) - .5) + .3 * (1 - abs(xx - c) / 14)), [(0, 'b03010'), (.6, 'e8641c'), (1, 'ff9c3c')]))
-    hot = (s.img[..., 0] > .80) & (s.al > 0) & (s.img[..., 2] < .65)
-    a = gf(s.al, 2.2); img = clamp(blur(s.img * s.al[..., None], 2.2) / np.maximum(a, .02)[..., None])
-    halo = gf(hot * 1., 9) * 2.4 + gf(hot * 1., 3) * .5; img = clamp(img + halo[..., None] * C('ff5418') * .8)
-    # sparks out of focus
-    r = np.random.default_rng(9)
-    for i in range(34):
-        x = r.normal(655, 60) if r.random() < .5 else r.normal(120, 80); y = r.uniform(20, 230); q = 2 + 4 * r.random()
-        d = np.hypot(xx - x, yy - y); disc = clamp(q - d + .5) * (.55 + .45 * clamp((d / q) ** 3)) * (.25 + .5 * r.random()); img = clamp(img + disc[..., None] * C('ff9a48')); a = np.maximum(a, disc * .8)
-    save('cinder_mid', img, clamp(a) * clamp((262 - yy) / 12), scale=2, quant=6)
+    with ProcessPoolExecutor() as ex:
+        jobs = [ex.submit(f, a) for f, l in ((chimney, CHIMNEYS), (gantry, GANTRIES), (furnace, [(326, .26)]), (shed, SHEDS), (heap, HEAPS)) for a in l]
+        write('cinder', [j.result() for j in jobs], 'scene_cinder.py')
 
 
 def ground():
@@ -151,6 +193,9 @@ def ground():
     sunlit = np.exp(-(((xx - 215) / 110) ** 2 + ((yy - line + 5) / 24) ** 2))
     t = clamp(.16 + .26 * tone + .20 * clamp(.5 + toward) + .34 * (fine - .5) + .13 * sunlit)
     img = slag[np.clip((t * 6).astype(int), 0, 5)]
+    k = (yy - yh) / 39; far_ = k < .93
+    for z in np.arange(1.0, 4.4, .16): m = far_ & (abs(1 / np.maximum(k, .05) - z) < .035) & (abs(u) < 21); img[m] = slag[1]      # sleepers and rails that run to the furnace
+    for s in (-1, 1): m = far_ & (abs(u - s * 15) / d < .5 + .7 * k); img[m] = C('8c6058'); img[m & (u * s < 15)] = C('d89060')
     edge = (gap > 1.1) & (gap < 2.4) & (toward > .1); img[edge] = slag[np.clip((t[edge] * 6).astype(int) + 1, 0, 5)]
     # ash has drifted over the line where they fight
     wave = 15 * (noise(1, w, 60, 3, 5)[0] - .5); wide = 5.2 + 7 * (noise(1, w, 38, 3, 6)[0] - .4)
@@ -174,16 +219,17 @@ def ground():
     img = clamp(img + warm[..., None] * C('a03010') * .35)
     shade = np.interp(Y, [226, 300, 326, 350, 480], [1, 1, .66, .32, .12])[..., None]
     img = clamp(img * (shade + (1 - shade) * C('1a1020') * .5) + (1 - shade) * C('140c18') * .5)
-    img = over(img, np.broadcast_to(C('ff8c40'), img.shape), np.interp(Y, [226, 262], [.50, 0]))
-    focus = np.interp(Y, [226, 246, 264, 276, 308, 322, 345, 380, 480], [2.2, 1.4, .5, 0, 0, .7, 2, 3.2, 4])
+    img = over(img, np.broadcast_to(C('ff8c40'), img.shape), np.interp(Y, [226, 262], [.50, 0]) * np.exp(-((X - 366) / 70) ** 2))
+    soft = np.interp(Y, [226, 278, 296], [.6, .5, 0])[..., None]; img = img * (1 - soft) + np.kron(blur(img[::2, ::2], 1.4), np.ones((2, 2, 1))) * soft      # calm behind the fighters
+    focus = np.interp(Y, [226, 312, 330, 350, 480], [0, 0, .8, 2, 4])
     lv = [img] + [blur(img, s) for s in (1.2, 2.6, 5, 9)]
     out = sum(l * clamp(1 - np.abs(focus - i))[..., None] for i, l in enumerate(lv))
-    save('cinder_ground', clamp(out), clamp((Y - 226) / 16), quant=4, colours=256)
+    save('cinder_ground', clamp(out), clamp((Y - 226) / 3), quant=4, colours=256)
     # light only, half as large: the game adds it to the ground
     core = hot[..., None] * (C('ffb040') * clamp(hot * 1.6 - .5)[..., None] + C('ff4a14') * clamp(1.5 - hot * 1.6)[..., None])
     lit = clamp(core * .95 + gf(hot, 2.2)[..., None] * C('ff5a18') * .85 + gf(hot, 6)[..., None] * C('d03810') * .9)
     lit = np.stack([lit, blur(lit, 1.3)]); k = np.clip(np.interp(yy, [0, 12, line - 8, line + 12, line + 30], [1, .6, 0, .1, 1]), 0, 1)[..., None]
-    lit = (lit[0] * (1 - k) + lit[1] * k) * np.interp(yy, [0, 8], [.2, 1])[..., None]
+    lit = (lit[0] * (1 - k) + lit[1] * k) * np.interp(yy, [5, 14], [0, 1])[..., None]
     save('cinder_lava', clamp(lit), quant=12)
 
 

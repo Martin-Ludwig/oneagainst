@@ -29,26 +29,21 @@ func (s *scene) project(x, k float32) (px, py, size float32) {
 }
 
 // drawDepth paints sky, ground and all that stands on it, from back to front.
-// between is painted where the far things end and the near ones begin.
-func (s *scene) drawDepth(l *layers, place *scenery, sky, land rl.Color, between func()) {
-	const skyTop, groundTop = -30, 216 // where the pictures begin on the screen
+// between is painted where the far things end and the near ones begin, embers
+// is the light of what glows in the ground.
+func (s *scene) drawDepth(l *layers, place *scenery, sky, land, embers rl.Color, between func()) {
+	const skyTop = -30 // where the picture begins on the screen
 	x, y, size := s.project(-margin, 0)
 	rl.DrawTexturePro(l.far, whole(l.far), rl.Rectangle{
 		X: x, Y: y + (skyTop-horizonY)*size, Width: (screenWidth + 2*margin) * size, Height: float32(l.far.Height) * pixel * size,
 	}, rl.Vector2{}, 0, sky)
 
-	// The ground in strips, because perspective is not linear.
-	edge := func(row float32) (left, right rl.Vector2) {
-		k := (row + groundTop - horizonY) / (groundY - horizonY)
-		a, y, _ := s.project(-margin, k)
-		b, _, _ := s.project(screenWidth+margin, k)
-		return rl.Vector2{X: a, Y: y}, rl.Vector2{X: b, Y: y}
+	if place.fall.Height > 0 {
+		s.light(func() { s.drawFall(place.fall, sky) })
 	}
-	rows := [...]float32{0, 6, 12, 20, 30, 42, 56, 74, 94, 120, 160, 210, float32(l.ground.Height)}
-	for i := range len(rows) - 1 {
-		a, b := edge(rows[i])
-		c, d := edge(rows[i+1])
-		drawQuad(l.ground, rl.Rectangle{Y: rows[i], Width: float32(l.ground.Width), Height: rows[i+1] - rows[i]}, [4]rl.Vector2{a, c, d, b}, land)
+	s.drawGround(l.ground, land)
+	if l.lava.ID > 0 && s.pace.less == 0 {
+		s.light(func() { s.drawGround(l.lava, embers) })
 	}
 
 	const near = 0.45
@@ -61,6 +56,25 @@ func (s *scene) drawDepth(l *layers, place *scenery, sky, land rl.Color, between
 	s.drawStands(l.mid, place.stands[n:], land)
 	if s.flash > 0.05 { // a hit lights up what stands close to it
 		s.light(func() { s.drawStands(l.mid, place.stands[n:], rl.Fade(s.flashOf, s.flash*0.4)) })
+	}
+}
+
+// drawGround draws a picture of the ground in strips, because perspective is
+// not linear.
+func (s *scene) drawGround(t rl.Texture2D, tint rl.Color) {
+	const top, height = 216, 270 // on the screen
+	edge := func(row float32) (left, right rl.Vector2) {
+		k := (row + top - horizonY) / (groundY - horizonY)
+		a, y, _ := s.project(-margin, k)
+		b, _, _ := s.project(screenWidth+margin, k)
+		return rl.Vector2{X: a, Y: y}, rl.Vector2{X: b, Y: y}
+	}
+	rows := [...]float32{0, 6, 12, 20, 30, 42, 56, 74, 94, 120, 160, 210, height}
+	fine := float32(t.Height) / height
+	for i := range len(rows) - 1 {
+		a, b := edge(rows[i])
+		c, d := edge(rows[i+1])
+		drawQuad(t, rl.Rectangle{Y: rows[i] * fine, Width: float32(t.Width), Height: (rows[i+1] - rows[i]) * fine}, [4]rl.Vector2{a, c, d, b}, tint)
 	}
 }
 
