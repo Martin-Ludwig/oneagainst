@@ -76,7 +76,8 @@ type state struct {
 	n      int           // stacks or points
 	left   time.Duration // until it ends
 	since  time.Duration // since the last tick
-	tick   int           // HP per tick and stack, with the power of who gave it
+	tick   int           // HP per tick and stack, with the power of who gave it; hundredths if shared
+	owed   int           // hundredths of HP that did not make a whole one yet
 	stacks []stack       // if every one has its own time
 }
 
@@ -111,6 +112,7 @@ func (f *Fighter) give(s Status, amount int, by *Fighter) {
 		st.left = max(st.left, time.Duration(min(amount, r.most))*time.Second)
 	case shared:
 		st.n, st.left = min(st.n+amount, r.most), r.lasts
+		st.tick = r.tick * by.Power // rounded, the burn of a weak enemy would do nothing
 	case forever:
 		st.n = min(st.n+amount, r.most)
 	case own:
@@ -169,7 +171,12 @@ func (f *Fighter) pass(s Status, dt time.Duration) int {
 	if r.every > 0 {
 		if st.since += dt; st.since >= r.every {
 			st.since -= r.every
-			due = st.tick * max(st.n, 1)
+			if r.clock == shared {
+				st.owed += st.tick * st.n
+				due, st.owed = st.owed/100, st.owed%100
+			} else {
+				due = st.tick
+			}
 		}
 	}
 	if r.clock != forever {

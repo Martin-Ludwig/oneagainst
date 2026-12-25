@@ -216,3 +216,21 @@ func TestStatusesEndWithTheFight(t *testing.T) {
 		}
 	}
 }
+
+// The burn of a weak enemy adds up instead of being rounded away.
+func TestBurnOfTheWeakAddsUp(t *testing.T) {
+	hero, foe := newHero(defaultLoadout), newHero(defaultLoadout)
+	foe.Power = 30
+	for range 10 {
+		hero.give(Burn, 1, &foe)
+		for range 60 {
+			hero.suffer(frame, &foe)
+		}
+		if hero.Has(Burn) > 1 {
+			hero.states[Burn].n = 1
+		}
+	}
+	if lost := hero.MaxHP - hero.HP; lost < 2 || lost > 3 {
+		t.Errorf("ten ticks of 0.3 took %d HP, want 3", lost)
+	}
+}

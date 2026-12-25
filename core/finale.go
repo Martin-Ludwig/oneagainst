@@ -23,8 +23,8 @@ var firstLight = Area{
 }
 
 const (
-	rivalHP    = 110                    // a boss has bossHP percent of it
-	rivalPower = 43                     // it reaches 50 only after 30 s; from there on even the smallest ticks hurt
+	rivalHP    = 110 // a boss has bossHP percent of it
+	rivalPower = 40
 	rivalPause = 500 * time.Millisecond // long enough for slow players to answer
 )
 

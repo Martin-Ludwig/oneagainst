@@ -23,6 +23,8 @@ STRUCK = {'wild_bear'}
 # paths into the design.
 TUNE = {
     ('ape', 'power'): 32, ('spider', 'power'): 32, ('mantis', 'power'): 34,
+    # Their burn hurts on top of what they strike for.
+    ('wick', 'power'): 26, ('bellows', 'power'): 27, ('slagback', 'power'): 27, ('foundry_mother', 'power'): 31,
     ('windup', 'power'): 42, ('cuckoo_bird', 'power'): 42, ('polisher', 'power'): 43, ('timekeeper', 'power'): 48,
     ('scrapcat', 'power'): 46, ('doorman', 'power'): 49, ('patchwork', 'power'): 49, ('mainframe', 'power'): 55,
     # HP carries over from fight to fight, so hiding was worth more than striking.
