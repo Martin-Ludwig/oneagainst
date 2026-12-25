@@ -145,7 +145,8 @@ func (h *hud) spot(p *core.Profile, m *core.Map, i int) {
 			}
 			h.mark("lock", at, y+8, 2, solid, rl.Color{R: 206, G: 202, B: 226, A: 255})
 		case core.SpotOpen:
-			top = h.prize(core.PartOf(a.ID), x+46, y-28)
+			r := s.Sign()
+			top = h.prize(core.PartOf(a.ID), float32(r.X+r.W/2), float32(r.Y+r.H/2))
 		case core.SpotFound:
 			h.mark("check", x+30, y-18, 2, solid, gold)
 		}

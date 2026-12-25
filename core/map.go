@@ -197,6 +197,26 @@ func (m *Map) choose(i int) {
 	m.focus(i)
 }
 
+// Sign is where the sign of an open area hangs, beside the spot.
+func (s *Spot) Sign() Rect { return Rect{s.At.X + 22, s.At.Y - 52, 48, 48} }
+
+// spotAt is the spot that a tap means: the one whose sign was hit, or else the
+// closest one nearby. It is -1 if there is none.
+func (m *Map) spotAt(p Point) int {
+	for i := range m.World.Spots {
+		if s := &m.World.Spots[i]; s.Area() != nil && m.game.Profile.Spot(s) == SpotOpen && s.Sign().Contains(p) {
+			return i
+		}
+	}
+	best, least := -1, float32(70)
+	for i, s := range m.World.Spots {
+		if way := apart(p, s.At); way < least {
+			best, least = i, way
+		}
+	}
+	return best
+}
+
 func (m *Map) focus(i int) {
 	m.walk = walk{from: m.walk.now(), to: m.along(i)}
 	m.Focus = i
@@ -210,7 +230,12 @@ func (m *Map) Update(in Input, dt time.Duration) {
 		m.game.showTown()
 		return
 	}
-	if spots := len(m.World.Spots); in.Up && m.Selected >= spots && m.Buttons[m.Selected].Area != Corner {
+	if bar := m.Buttons[m.Action()].Area.Y; in.Tap != nil && in.Tap.Y < bar && !Corner.Contains(*in.Tap) {
+		if i := m.spotAt(*in.Tap); i >= 0 {
+			m.Selected = i
+			m.choose(i)
+		}
+	} else if spots := len(m.World.Spots); in.Up && m.Selected >= spots && m.Buttons[m.Selected].Area != Corner {
 		m.Selected = m.Focus // from the bar back to the spot it describes
 	} else {
 		m.press(in)

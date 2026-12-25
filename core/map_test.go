@@ -170,3 +170,24 @@ func TestUpFromTheBarLeadsBack(t *testing.T) {
 		t.Errorf("at %q", m.Buttons[m.Selected].Label)
 	}
 }
+
+// The sign of an area hangs beside it, and that is what everybody taps.
+func TestTappingTheSignOfAnArea(t *testing.T) {
+	g := NewGame(Options{})
+	g.Profile.Rank = 9
+	g.showMap("ship")
+	for i := range Worlds[0].Spots {
+		s := &Worlds[0].Spots[i]
+		if s.Area() == nil || g.Profile.Spot(s) != SpotOpen {
+			continue
+		}
+		r := s.Sign()
+		for _, p := range [...]Point{{r.X, r.Y}, {r.X + r.W/2, r.Y + r.H/2}, {r.X + r.W - 1, r.Y + r.H - 1}} {
+			g.showMap("ship")
+			g.Update(Input{Tap: &p}, 0)
+			if at(t, g) != s.Key {
+				t.Errorf("tapping %v leads to %s, want %s", p, at(t, g), s.Key)
+			}
+		}
+	}
+}
