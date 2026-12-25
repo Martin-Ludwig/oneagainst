@@ -2,7 +2,6 @@ package main
 
 import (
 	"fmt"
-	"slices"
 	"strconv"
 	"time"
 
@@ -22,8 +21,8 @@ func (h *hud) worldMap(g *core.Game, m *core.Map, view *scene) {
 	if painted {
 		calm := rl.Color{R: 198, G: 194, B: 212, A: 255} // signs and hero come first
 		rl.DrawTexturePro(t, rl.Rectangle{Width: screenWidth / 2, Height: mapLand}, rl.Rectangle{Width: screenWidth, Height: mapHeight}, rl.Vector2{}, 0, calm)
+		h.openRoad(t, p, m, rl.Color{R: 236, G: 230, B: 236, A: 255})
 		h.mapLife(t, now)
-		h.walked(p, m)
 		for i, s := range m.Spots {
 			if p.Spot(s) == core.SpotShut {
 				fog(t, s.At, now+float32(i)*7)
@@ -91,33 +90,25 @@ func (h *hud) mapLife(t rl.Texture2D, now float32) {
 	h.shine(482, 146, 90, 90, with(rl.Color{R: 60, G: 230, B: 220, A: 255}, 0.12+0.12*pulse(0.45)))
 }
 
-// walked marks the part of the road that is open.
-func (h *hud) walked(p *core.Profile, m *core.Map) {
+// openRoad draws the pale road as far as one can go. The map itself only has the
+// dull one. The picture leaves out what stands in front of the road.
+func (h *hud) openRoad(t rl.Texture2D, p *core.Profile, m *core.Map, tint rl.Color) {
 	last := 0
 	for i, s := range m.Spots {
-		if s.Area() != nil && p.Spot(s) != core.SpotShut {
+		if (s.Area() != nil || s.Stop != nil) && p.Spot(s) != core.SpotShut {
 			last = i
 		}
 	}
-	end, gone := m.Spots[last].At, float32(0)
 	for k := range m.Road[1:] {
 		a, b := m.Road[k], m.Road[k+1]
-		if a == end {
+		if a == m.Spots[last].At {
 			return
 		}
-		long := rl.Vector2Distance(rl.Vector2{X: float32(a.X), Y: float32(a.Y)}, rl.Vector2{X: float32(b.X), Y: float32(b.Y)})
-		for ; gone < long; gone += 14 {
-			x, y := float32(a.X)+float32(b.X-a.X)*gone/long, float32(a.Y)+float32(b.Y-a.Y)*gone/long
-			if slices.ContainsFunc(m.Spots, func(s *core.Spot) bool { // what stands there stays free
-				return s.Area() != nil && abs(x-float32(s.At.X)) < 30 && abs(y-float32(s.At.Y)) < 26
-			}) {
-				continue
-			}
-			x, y = round(x/2)*2, round(y/2)*2
-			box(x-4, y-4, 8, 8, ink)
-			box(x-2, y-2, 4, 4, rl.White)
-		}
-		gone -= long
+		const edge = 6
+		x, y := float32(min(a.X, b.X)/pixel-edge), float32(min(a.Y, b.Y)/pixel-edge)
+		w, height := float32(max(a.X, b.X)/pixel+edge)-x, float32(max(a.Y, b.Y)/pixel+edge)-y
+		rl.DrawTexturePro(t, rl.Rectangle{X: x, Y: mapOpen + y, Width: w, Height: height},
+			rl.Rectangle{X: x * pixel, Y: y * pixel, Width: w * pixel, Height: height * pixel}, rl.Vector2{}, 0, tint)
 	}
 }
 

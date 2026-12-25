@@ -8,6 +8,9 @@ import rl "github.com/gen2brain/raylib-go/raylib"
 // lie below it in the same file.
 const mapLand = 196
 
+// mapOpen is where the way begins that is open, as large as the map.
+const mapOpen = 267
+
 // mapSails are the sails of the windmill, a quarter turn; they turn around their middle at mapMill.
 var mapSails = [...]rl.Rectangle{
 	{X: 0, Y: 197, Width: 28, Height: 28},
@@ -29,25 +32,25 @@ var mapHero = [...]rl.Rectangle{
 // mapFog lies over what is still closed.
 var mapFog = [...]rl.Rectangle{
 	{X: 222, Y: 197, Width: 66, Height: 34},
-	{X: 0, Y: 227, Width: 66, Height: 34},
+	{X: 0, Y: 232, Width: 66, Height: 34},
 }
 
 // mapFinds are the small things by the road.
 var mapFinds = map[string]rl.Rectangle{
-	"bottle": {X: 67, Y: 227, Width: 14, Height: 11},
-	"mould":  {X: 82, Y: 227, Width: 14, Height: 12},
-	"hopper": {X: 97, Y: 227, Width: 14, Height: 12},
-	"stone":  {X: 112, Y: 227, Width: 14, Height: 12},
-	"wall":   {X: 127, Y: 227, Width: 14, Height: 11},
+	"bottle": {X: 67, Y: 232, Width: 14, Height: 11},
+	"mould":  {X: 82, Y: 232, Width: 14, Height: 12},
+	"hopper": {X: 97, Y: 232, Width: 14, Height: 12},
+	"stone":  {X: 112, Y: 232, Width: 14, Height: 12},
+	"wall":   {X: 127, Y: 232, Width: 14, Height: 11},
 }
 
 // mapFresh are the same as long as nobody looked at them.
 var mapFresh = map[string]rl.Rectangle{
-	"bottle": {X: 142, Y: 227, Width: 16, Height: 13},
-	"mould":  {X: 159, Y: 227, Width: 16, Height: 14},
-	"hopper": {X: 176, Y: 227, Width: 16, Height: 14},
-	"stone":  {X: 193, Y: 227, Width: 16, Height: 14},
-	"wall":   {X: 210, Y: 227, Width: 16, Height: 13},
+	"bottle": {X: 142, Y: 232, Width: 16, Height: 13},
+	"mould":  {X: 159, Y: 232, Width: 16, Height: 14},
+	"hopper": {X: 176, Y: 232, Width: 16, Height: 14},
+	"stone":  {X: 193, Y: 232, Width: 16, Height: 14},
+	"wall":   {X: 210, Y: 232, Width: 16, Height: 13},
 }
 
 // mapWay is the way through all places, for the one who walks it.
