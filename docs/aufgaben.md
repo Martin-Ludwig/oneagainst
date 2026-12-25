@@ -39,6 +39,7 @@ Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, e
 | 21 | Arc 1, Schritt 2: gespiegelter Kampf gegen Another, Balance und Belohnung (nur `core/`; Gebietsliste und Bilder machen andere) | Projekt | fertig 25.12.2026 auf `dev`, für Spieler erst sichtbar, wenn die Karte „First Light“ in der Gebietsliste steht |
 | 22 | Arc 1: Bilder und Gestaltung. Schiff und Teile (`art/ship.py`, `shipart.go`), Startbildschirm, Ship und Fundszene, danach Another und das Dach | Projekt, UI Designer | fertig 25.12.2026: auch die sechs Standbilder (`art/story.py`), der kleine Hopper am Rand jedes Gebiets und der leere Sockel im Midnight Tower |
 | 23 | Burn der Gegner macht keinen Schaden (Rundung), danach Cinder Works ausgleichen (`core/status.go`, `TUNE` in `art/skilldata.py`) | Projekt | fertig 25.12.2026, kommt mit 0.24.0 |
+| 24 | Karte der Green World, Bilder und Gestaltung: `art/map.py`, `assets/map_green.png`, `town_*`, Aussehen von `map.go` (Regeln und Veröffentlichung macht der Thread „Schiff und Teile-Funde“) | Projekt, UI Designer | belegt 25.12.2026, `claude/project-thread-p0vfd5` |
 
 Höchstens zwei Gebiete gleichzeitig. Aufgabe 1 zuerst, denn jedes weitere Gebiet macht den Start sonst schwerer.
 
