@@ -7,12 +7,21 @@ import (
 	"time"
 )
 
+// goalAreas are all places with challenges, listed or not.
+func goalAreas() []Area {
+	return append(slices.Clone(Areas), firstLight)
+}
+
 func TestChallengesAreWellFormed(t *testing.T) {
-	for _, a := range Areas {
+	for _, a := range goalAreas() {
 		if len(a.Challenges) != 5 {
 			t.Errorf("%s has %d challenges, the briefing shows 5", a.Place, len(a.Challenges))
 		}
-		if a.Challenges[0].Goal.Text != "Beat the "+strings.TrimPrefix(a.Boss.Name, "The ") {
+		first := "Beat the " + strings.TrimPrefix(a.Boss.Name, "The ")
+		if a.Mirror { // the rival gets away
+			first = "Face " + a.Boss.Name
+		}
+		if a.Challenges[0].Goal.Text != first {
 			t.Errorf("%s: %q, but the boss is %s", a.Place, a.Challenges[0].Goal.Text, a.Boss.Name)
 		}
 		if WorldOf(a) == nil {
@@ -203,11 +212,17 @@ func TestChallengesAreFair(t *testing.T) {
 		{"neon", "time", defaultLoadout, nil, 10},
 		{"neon", "cracked", Loadout{"neon_pistol", "neon_patch", "neon_rail", "neon_glitch"}, nil, 5},
 		{"neon", "set", Loadout{"neon_pistol", "neon_patch", "neon_rail", "neon_glitch"}, nil, 10},
+		{"dawn", "boss", defaultLoadout, nil, 25},
+		{"dawn", "perfects", defaultLoadout, nil, 5},
+		{"dawn", "noheal", Loadout{"wild_claw", "basic_breather", "wild_croc", "basic_kick"}, []func(*Run){noHeal}, 5},
+		{"dawn", "time", Loadout{"wild_claw", "basic_breather", "wild_croc", "basic_kick"}, nil, 10},
+		{"dawn", "healthy", defaultLoadout, nil, 5},
 		{"ritual", "set", Loadout{"ritual_bell", "ritual_meal", "ritual_howl", "ritual_ward"}, nil, 10},
 	} {
 		t.Run(c.area+"/"+c.key, func(t *testing.T) {
 			t.Parallel()
-			area := Areas[slices.IndexFunc(Areas, func(a Area) bool { return a.ID == c.area })]
+			areas := goalAreas()
+			area := areas[slices.IndexFunc(areas, func(a Area) bool { return a.ID == c.area })]
 			goal := area.Challenges[slices.IndexFunc(area.Challenges, func(x Challenge) bool { return x.Key == c.key })]
 			count := func(b bot, l Loadout, each ...func(*Run)) (done int) {
 				for seed := range uint64(runs) {

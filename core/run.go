@@ -59,11 +59,7 @@ func (g *Game) startRun(a Area) {
 
 func (r *Run) nextStage() {
 	r.Stage++
-	kind := r.Area.Boss
-	if r.Stage < r.Area.Stages {
-		kind = r.Area.Enemies[r.game.rng.IntN(len(r.Area.Enemies))]
-	}
-	r.Enemy = newEnemy(kind, r.Stage, r.Stage == r.Area.Stages)
+	r.Enemy = newEnemy(r.opponent(), r.Stage, r.Stage == r.Area.Stages)
 	r.Hero.begin(&r.Enemy.Fighter)
 	r.Enemy.begin(&r.Hero)
 	r.Intro = introShown
@@ -191,9 +187,11 @@ func (r *Run) cleared() {
 
 	r.gold += r.Area.Gold * bossGoldFactor
 	points := r.Level - 1
-	xp := r.health / r.Area.Stages
+	xp := r.health / max(r.Area.Stages, fullRun)
 	p := &r.game.Profile
-	r.Scouted = r.game.scout(r.Area)
+	if GemOf(r.Area.ID) != nil { // otherwise there is nothing to find
+		r.Scouted = r.game.scout(r.Area)
+	}
 	p.Gold += r.gold
 	p.Points += points
 	p.addXP(xp)
