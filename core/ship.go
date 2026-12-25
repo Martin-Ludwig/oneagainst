@@ -15,6 +15,7 @@ type Part struct {
 	Clue    string // what it tells about the crash
 	Speaker string // who says the line when it is found
 	Line    string
+	Log     string // what the ship writes down about its boss, for whoever reads on
 }
 
 // bossKey is the challenge to beat the boss, the first one of every area.

@@ -77,26 +77,31 @@ const areasPerPage = 3
 // Areas are the ones on the page that is open.
 func (m *Menu) Areas() []Area {
 	first := m.Page * areasPerPage
-	return Areas[first:min(first+areasPerPage, len(Areas))]
+	all := Places()
+	return all[first:min(first+areasPerPage, len(all))]
 }
 
 // Pages is the number of pages of the area list.
 func (m *Menu) Pages() int {
-	return (len(Areas) + areasPerPage - 1) / areasPerPage
+	return (len(Places()) + areasPerPage - 1) / areasPerPage
 }
 
-// showAreas opens the page with an area, the index is that in Areas.
+// showAreas opens the page with an area, the index is that in Places.
 func (g *Game) showAreas(selected int) {
 	page := selected / areasPerPage
 	m := &Menu{Kind: AreaList, Page: page, back: g.showTown}
 	m.World = WorldOf(m.Areas()[0])
 	m.Heading = m.World.Name
+	left := int32(16)
+	if len(m.Areas()) == 1 {
+		left += 206 // in the middle
+	}
 	for i, a := range m.Areas() {
 		m.Buttons = append(m.Buttons, Button{
 			Label:    a.Place,
-			Area:     Rect{16 + int32(i)*206, 76, 196, 306},
-			Disabled: g.Profile.Rank < a.Rank,
-			Why:      fmt.Sprintf(textNeedRank, a.Rank),
+			Area:     Rect{left + int32(i)*206, 76, 196, 306},
+			Disabled: !g.Profile.MayEnter(a),
+			Why:      a.needs(),
 			Do:       func() { g.showBriefing(a) },
 		})
 	}
@@ -112,10 +117,23 @@ func (g *Game) showAreas(selected int) {
 	g.Screen = m
 }
 
+// MayEnter reports whether an area is open.
+func (p *Profile) MayEnter(a Area) bool {
+	return p.Rank >= a.Rank && p.PartsFound() >= a.Parts
+}
+
+// needs says what it takes to open the area.
+func (a Area) needs() string {
+	if a.Parts > 0 {
+		return fmt.Sprintf(textNeedParts, a.Parts)
+	}
+	return fmt.Sprintf(textNeedRank, a.Rank)
+}
+
 // showBriefing is the last stop before an area: its challenges, its scouts and
 // the supplies it takes.
 func (g *Game) showBriefing(a Area) {
-	g.area = max(slices.IndexFunc(Areas, func(b Area) bool { return b.ID == a.ID }), 0)
+	g.area = max(slices.IndexFunc(Places(), func(b Area) bool { return b.ID == a.ID }), 0)
 	back := func() { g.showAreas(g.area) }
 	m := &Menu{Kind: Briefing, Heading: a.Place, Area: a, back: back}
 	// After a purchase the same button is ready for the next one.
@@ -131,12 +149,17 @@ func (g *Game) showBriefing(a Area) {
 	if a.Supplies == 0 {
 		start = Rect{214, 380, 422, 96}
 	}
+	if !a.Scoutable() {
+		start = Rect{4, 380, 632, 96}
+	}
 	m.Buttons = []Button{
-		{Label: textStart, Area: start, Disabled: short, Why: textNeedSupply, Do: func() { g.startRun(a) }},
-		{Label: textHire, Area: Rect{4, 380, 200, 96}, Key: KeyY, Disabled: !g.canHire(a), Why: fmt.Sprintf(textNeedGold, ScoutPrice(a)), Do: func() {
-			g.hire(a, func() { again(KeyY) })
-		}},
+		{Label: textStart, Area: start, Disabled: short, Why: textNeedSupply, Do: func() { g.enter(a) }},
 		{Label: textBack, Area: Corner, Do: back},
+	}
+	if a.Scoutable() {
+		m.Buttons = append(m.Buttons, Button{Label: textHire, Area: Rect{4, 380, 200, 96}, Key: KeyY, Disabled: !g.canHire(a), Why: fmt.Sprintf(textNeedGold, ScoutPrice(a)), Do: func() {
+			g.hire(a, func() { again(KeyY) })
+		}})
 	}
 	if a.Supplies > 0 {
 		m.Buttons = append(m.Buttons, Button{Label: textBuy, Area: Rect{214, 380, 200, 96}, Key: KeyX, Disabled: g.Profile.Gold < SupplyPrice, Why: fmt.Sprintf(textNeedGold, SupplyPrice), Do: func() {

@@ -156,7 +156,7 @@ func (h *hud) areas(g *core.Game, m *core.Menu, view *scene) {
 		r := m.Buttons[i].Area
 		x, y, w, height := float32(r.X), float32(r.Y), float32(r.W), float32(r.H)
 		mid := x + w/2
-		shut := p.Rank < a.Rank
+		shut := !p.MayEnter(a)
 		dim, color := float32(1), rl.White
 		if shut {
 			dim, color = 0.3, locked
@@ -175,13 +175,18 @@ func (h *hud) areas(g *core.Game, m *core.Menu, view *scene) {
 		h.text(a.Place, mid, y+216, 2, 0.5, color)
 		if shut {
 			h.mark("lock", mid, y+130, 4, solid, locked)
-			h.text("Opens at", mid, y+242, 2, 0.5, locked)
-			h.text("Rank "+strconv.Itoa(a.Rank), mid, y+264, 3, 0.5, ivory)
+			need, what, z := "Opens at", "Rank "+strconv.Itoa(a.Rank), float32(3)
+			if a.Parts > 0 {
+				need, what, z = "Needs", fmt.Sprintf("%d ship parts", a.Parts), 2
+			}
+			h.text(need, mid, y+242, 2, 0.5, locked)
+			h.text(what, mid, y+264, z, 0.5, ivory)
 			continue
 		}
 		h.count("trophy", "Goals", fmt.Sprintf("%d/%d", p.ChallengesDone(a), len(a.Challenges)), x+12, y+237, w-26, gold)
-		found, all := p.Found(a.Set)
-		h.count("slots", "Skills", fmt.Sprintf("%d/%d", found, all), x+12, y+257, w-26, hue(a.Color))
+		if found, all := p.Found(a.Set); all > 0 {
+			h.count("slots", "Skills", fmt.Sprintf("%d/%d", found, all), x+12, y+257, w-26, hue(a.Color))
+		}
 		cost := "Free"
 		if a.Supplies > 0 {
 			cost = strconv.Itoa(a.Supplies)

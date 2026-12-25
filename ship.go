@@ -51,7 +51,8 @@ func (h *hud) tale(p *core.Profile, part *core.Part) {
 	}
 	h.text(part.Name, 32, 350, 3, 0, gold)
 	y := h.paragraph(part.Clue, 32, 384, 2, 0, 576, ivory)
-	h.paragraph(part.Speaker+": "+part.Line, 32, y+8, 2, 0, 576, rl.ColorLerp(ivory, locked, 0.4))
+	y = h.paragraph(part.Speaker+": "+part.Line, 32, y+8, 2, 0, 576, rl.ColorLerp(ivory, locked, 0.4))
+	h.text(part.Log, 32, y+8, 2, 0, locked)
 }
 
 // partSign shows a part, only its shape as long as it is missing.
