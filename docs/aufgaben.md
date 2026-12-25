@@ -24,7 +24,7 @@ Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, e
 | 6 | Glass Fair (Illusion) | – | frei |
 | 7 | Thunder Mast (Storm) | – | frei |
 | 8 | The Mute Opera (Mesmer) | – | frei |
-| 9 | Neon Alley (Neon) | – | frei |
+| 9 | Neon Alley (Neon) | Projekt | belegt 25.12., `claude/project-thread-msufk2` |
 | 10 | Test auf dem RG 35 | PC | frei |
 | 11 | Ungepushte Änderungen vom PC retten | PC | frei |
 | 12 | Balance und Gate | – | frei |
