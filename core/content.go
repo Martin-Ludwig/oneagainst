@@ -117,7 +117,7 @@ const (
 	TextOnce     = "Going once"
 	TextTwice    = "Going twice"
 	TextNoSale   = "No sale"
-	TextMorning  = "Lot 14. This morning."
+	TextMorning  = "Lot 14: this morning"
 	TextLot      = "Lot %d"
 	TextEarly    = "Perfect"
 	TextTooEarly = "Too early"
@@ -334,9 +334,9 @@ var Pieces = [...]Piece{
 
 // Improvements are the levels the smith can add to every piece.
 var Improvements = []Improvement{
-	{Gold: 60, Scrap: 3, Talk: "Better. It listens now."},
+	{Gold: 60, Scrap: 3, Talk: "It listens now."},
 	{Gold: 120, Scrap: 5, Talk: "It knows your hand."},
-	{Gold: 200, Scrap: 8, Talk: "I cannot teach it more. You can."},
+	{Gold: 200, Scrap: 8, Talk: "I cannot teach it more."},
 }
 
 // Quests are what the people of the village ask for, one after the other. Those of
@@ -345,43 +345,43 @@ var Quests = []Quest{
 	{"hat", "Miller", "They ate my hat.", beatFoes(10, "basic"), Reward{Gold: 30, Scrap: 1}, ""},
 	{"clean", "Lookout", "I like to watch clean work.", finishPerfect(25), Reward{Scrap: 3}, ""},
 	{"loud", "Smith", "Big moves wake the baby.", stopMoves(5), Reward{Gold: 40}, ""},
-	{"evening", "Miller", "One quiet evening. That is all I want.", winRuns(1, "basic"), Reward{Shards: 1, Gold: 20}, ""},
+	{"evening", "Miller", "All I want is one quiet evening.", winRuns(1, "basic"), Reward{Shards: 1, Gold: 20}, ""},
 	{"road", "Trader", "Make the road safe and I will share.", beatFoes(20, ""), Reward{Supplies: 3}, ""},
-	{"coal", "Smith", "Good coal burns there. So does everything else.", winRuns(1, "fire"), Reward{Shards: 1, Scrap: 2}, ""},
-	{"fruit", "Trader", "My fruit grows there. So do teeth.", beatFoes(15, "wild"), Reward{Supplies: 4}, ""},
-	{"rhythm", "Smith", "Iron wants rhythm. Show me yours.", finishPerfect(80), Reward{Scrap: 6}, ""},
-	{"bell", "Lookout", "Someone rings a bell at night. We have no bell.", winRuns(1, "ritual"), Reward{Shards: 1, Gold: 60}, ""},
-	{"late", "Miller", "My clock is wrong. Ask them why.", beatFoes(20, "clockwork"), Reward{Gold: 120}, ""},
-	{"shadow", "Lookout", "I saw something big. Twice.", stopMoves(15), Reward{Gold: 70, Supplies: 2}, ""},
-	{"light", "Lookout", "It never gets dark there. Turn it off.", winRuns(1, "neon"), Reward{Shards: 2}, ""},
+	{"coal", "Smith", "Good coal burns there.", winRuns(1, "fire"), Reward{Shards: 1, Scrap: 2}, ""},
+	{"fruit", "Trader", "My fruit grows there.", beatFoes(15, "wild"), Reward{Supplies: 4}, ""},
+	{"rhythm", "Smith", "Iron wants rhythm.", finishPerfect(80), Reward{Scrap: 6}, ""},
+	{"bell", "Lookout", "Someone rings a bell that we do not have.", winRuns(1, "ritual"), Reward{Shards: 1, Gold: 60}, ""},
+	{"late", "Miller", "Ask them why my clock is wrong.", beatFoes(20, "clockwork"), Reward{Gold: 120}, ""},
+	{"shadow", "Lookout", "I saw something big twice.", stopMoves(15), Reward{Gold: 70, Supplies: 2}, ""},
+	{"light", "Lookout", "It never gets dark there.", winRuns(1, "neon"), Reward{Shards: 2}, ""},
 }
 
 // Tales are the stories the people of the village tell in their quests. The keys are
 // saved.
 var Tales = []Tale{
 	{
-		{"flour", "Miller", "Flour again. Nobody brought me grain.", beatFoes(15, "basic"), Reward{Gold: 30, Shards: 1}, "It is good flour. That worries me."},
-		{"soup", "Miller", "It turns faster when you fight. Fight softly.", stopMoves(8), Reward{Gold: 60}, "Better. My soup stayed in the bowl."},
-		{"minute", "Miller", "It stops a minute each night. Ask the clock.", beatFoes(25, "clockwork"), Reward{Gold: 100, Shards: 1}, "One minute to twelve. Of course."},
-		{"chair", "Miller", "Something hums under the floor. It likes you.", winRuns(3, ""), Reward{Gold: 120, Supplies: 4}, "I put a chair down there. In case."},
+		{"flour", "Miller", "I get flour and nobody brings me grain.", beatFoes(15, "basic"), Reward{Gold: 30, Shards: 1}, "The flour is so good that it worries me."},
+		{"soup", "Miller", "The mill turns faster when you fight.", stopMoves(8), Reward{Gold: 60}, "My soup stayed in the bowl."},
+		{"minute", "Miller", "Ask why the mill stops a minute each night.", beatFoes(25, "clockwork"), Reward{Gold: 100, Shards: 1}, "It stops at one minute to twelve."},
+		{"chair", "Miller", "Something under the floor hums when you come.", winRuns(3, ""), Reward{Gold: 120, Supplies: 4}, "I put a chair down there for it."},
 	},
 	{
-		{"stars", "Lookout", "I watch the sky. You watch the ground.", beatFoes(25, ""), Reward{Gold: 50}, "Stars: all there. Moons: one. Hm."},
-		{"moon", "Lookout", "The dead are older. Ask them about the moon.", winRuns(1, "ritual"), Reward{Gold: 60, Shards: 1}, "Which one, they said? Ha. Which one."},
-		{"dial", "Lookout", "Find the old dial. Count what is painted there.", winRuns(1, "clockwork"), Reward{Gold: 80, Shards: 1}, "Painted over, but there. I am not mad."},
-		{"ladder", "Lookout", "Hold my ladder. Steady, like your blade.", finishPerfect(100), Reward{Gold: 150, Scrap: 4}, "I left its place free in my book."},
+		{"stars", "Lookout", "You watch the ground while I watch the sky.", beatFoes(25, ""), Reward{Gold: 50}, "All the stars are there, but only one moon."},
+		{"moon", "Lookout", "Ask the dead what they know about the moon.", winRuns(1, "ritual"), Reward{Gold: 60, Shards: 1}, "They asked me which one I mean."},
+		{"dial", "Lookout", "Count what is painted on the old dial.", winRuns(1, "clockwork"), Reward{Gold: 80, Shards: 1}, "It is painted over, but it is there."},
+		{"ladder", "Lookout", "Hold my ladder as steady as your blade.", finishPerfect(100), Reward{Gold: 150, Scrap: 4}, "I left its place free in my book."},
 	},
 	{
-		{"stayed", "Smith", "They closed the works. She stayed. I did not.", winRuns(1, "fire"), Reward{Gold: 40, Shards: 1}, "She is still warm? Good. Good."},
-		{"noise", "Smith", "Her little ones follow noise. So does mine.", beatFoes(20, "fire"), Reward{Scrap: 3, Shards: 1}, "I told the baby about them. It laughed."},
-		{"lid", "Smith", "I am making her a lid. Show me a clean edge.", finishPerfect(60), Reward{Scrap: 6}, "It fits. My hands remember her size."},
-		{"hum", "Smith", "Stop the loud ones. I want to hear her hum.", stopMoves(10), Reward{Gold: 120, Scrap: 4}, "Same tune I hum to the baby. Always was."},
+		{"stayed", "Smith", "I left the works, and she stayed.", winRuns(1, "fire"), Reward{Gold: 40, Shards: 1}, "I am glad that she is still warm."},
+		{"noise", "Smith", "Her little ones follow noise like mine does.", beatFoes(20, "fire"), Reward{Scrap: 3, Shards: 1}, "The baby laughed when I told it about them."},
+		{"lid", "Smith", "I need a clean edge for the lid I make her.", finishPerfect(60), Reward{Scrap: 6}, "My hands still remember her size."},
+		{"hum", "Smith", "I cannot hear her hum over the loud ones.", stopMoves(10), Reward{Gold: 120, Scrap: 4}, "It is the tune I always hum to the baby."},
 	},
 	{
-		{"candles", "Trader", "I say these candles come from a castle. True?", beatFoes(15, "ritual"), Reward{Gold: 60, Shards: 1}, "A chapel with no roof? I will say castle."},
-		{"green", "Trader", "Is it as green down there as I tell people?", winRuns(1, "wild"), Reward{Supplies: 4, Shards: 1}, "Greener? Now I have to start over."},
-		{"button", "Trader", "Somebody paid me with a button. Find the coat.", beatFoes(20, "neon"), Reward{Gold: 100, Shards: 1}, "Teal, you say. They bought two bowls. Took one."},
-		{"enormous", "Trader", "One day I will go myself. Make it safer first.", beatFoes(40, ""), Reward{Gold: 100, Supplies: 5}, "I went down one ladder. It was enormous."},
+		{"candles", "Trader", "Do these candles really come from a castle?", beatFoes(15, "ritual"), Reward{Gold: 60, Shards: 1}, "I will call the chapel with no roof a castle."},
+		{"green", "Trader", "Is it as green down there as I tell people?", winRuns(1, "wild"), Reward{Supplies: 4, Shards: 1}, "If it is greener, I have to start over."},
+		{"button", "Trader", "Find the coat whose button I was paid with.", beatFoes(20, "neon"), Reward{Gold: 100, Shards: 1}, "The teal coat bought two bowls and took only one."},
+		{"enormous", "Trader", "Make it safe enough for me to go myself.", beatFoes(40, ""), Reward{Gold: 100, Supplies: 5}, "I went down one ladder, and it was enormous."},
 	},
 }
 
@@ -490,44 +490,44 @@ var Areas = allAreas[:6]
 // by rank, so every clue has to make sense on its own.
 var Parts = [...]Part{
 	{Key: "hatch", Area: "basic", Name: "Hatch", Clue: "Unlocked from the inside.",
-		Speaker: "Locust", Line: "My door. My meadow. My other meadow."},
-	{Key: "hearth", Area: "fire", Name: "Hearth", Clue: "Two bowls. Both used.",
-		Speaker: "Foundry Mother", Line: "Mind the little ones. They burn easily."},
-	{Key: "scanner", Area: "wild", Name: "Scanner", Clue: "A second trail. It smells like you.",
-		Speaker: "Mantis", Line: "Something is coming. It smells of paper."},
-	{Key: "bunks", Area: "ritual", Name: "Bunks", Clue: "Two bunks. One sign says ONE, one is scratched.",
-		Speaker: "Ship", Line: "Who slept there? That part of me is missing.",
+		Speaker: "Locust", Line: "My door, my meadow and my other meadow."},
+	{Key: "hearth", Area: "fire", Name: "Hearth", Clue: "Two bowls, both used.",
+		Speaker: "Foundry Mother", Line: "The little ones burn easily."},
+	{Key: "scanner", Area: "wild", Name: "Scanner", Clue: "A second trail that smells like you.",
+		Speaker: "Mantis", Line: "Something that smells of paper is coming."},
+	{Key: "bunks", Area: "ritual", Name: "Bunks", Clue: "One bunk says ONE, the other sign is scratched.",
+		Speaker: "Ship", Line: "I no longer know who slept there.",
 		Log: "Log: King, name to follow."},
-	{Key: "engine", Area: "clockwork", Name: "Engine", Clue: "The parts fell one by one. Nobody shot us down.",
-		Speaker: "The Timekeeper", Line: "I heard thirteen strokes. And a quiet one."},
+	{Key: "engine", Area: "clockwork", Name: "Engine", Clue: "Nobody shot us down, the parts fell one by one.",
+		Speaker: "The Timekeeper", Line: "I heard thirteen strokes and a quiet one."},
 	{Key: "core", Area: "neon", Name: "Core", Clue: "Someone in a mask carried it here, gently.",
-		Speaker: "Mainframe", Line: "I see everything. Look up, to the roof."},
+		Speaker: "Mainframe", Line: "From here I see everything, even the roof."},
 }
 
 // prologue is what a new player sees first.
 var prologue = []Slide{
-	{Key: "case", Lines: []string{"Case 400. One against one, as always."}},
-	{Key: "gong", Lines: []string{"The gong strikes. Then thirteen more times."}},
-	{Key: "landing", Lines: []string{"Ship: Good morning. Thirteen parts are missing.", "Six of them would make me fly."}},
+	{Key: "case", Lines: []string{"Case 400, one against one."}},
+	{Key: "gong", Lines: []string{"The gong strikes thirteen times too often."}},
+	{Key: "landing", Lines: []string{"Ship: Good morning, thirteen parts are missing.", "Six of them would make me fly."}},
 }
 
 // visits are how the hero gets to know the foe of the finale, long before it.
 var visits = []Scene{
-	{Key: "visit", Parts: 3, Slides: []Slide{{Key: "visit", Lines: []string{"Baron Magpie: Nice ship. What does it cost?", "Ship: We are broken, not for sale."}}}},
-	{Key: "shadow", Parts: 5, Slides: []Slide{{Key: "shadow", Lines: []string{"Baron Magpie: Take your time. I love complete sets."}}}},
+	{Key: "visit", Parts: 3, Slides: []Slide{{Key: "visit", Lines: []string{"Baron Magpie: What does this nice ship cost?", "Ship: We are broken, not for sale."}}}},
+	{Key: "shadow", Parts: 5, Slides: []Slide{{Key: "shadow", Lines: []string{"Baron Magpie: I love complete sets."}}}},
 }
 
 // meeting comes before the first fight on the roof, ending after it is won. What is
 // written on the notice is part of its picture.
 var (
 	meeting = Scene{Key: "magpie", Slides: []Slide{
-		{Key: "chairs", Lines: []string{"Baron Magpie: All six parts. How kind of you.", "Hero: They are mine."}},
-		{Key: "friend", Lines: []string{"Baron Magpie: Lot 13. One friend, hardly used.", "Another: Hello. I live next door."}},
-		{Key: "scarf", Lines: []string{"Baron Magpie: And the scarf. Name your price.", "Hero: Not for sale."}},
+		{Key: "chairs", Lines: []string{"Baron Magpie: How kind of you to bring all six parts.", "Hero: They are mine."}},
+		{Key: "friend", Lines: []string{"Baron Magpie: Lot 13 is a friend, hardly used.", "Another: Hello, I live next door."}},
+		{Key: "scarf", Lines: []string{"Baron Magpie: And what does the scarf cost?", "Hero: Not for sale."}},
 	}}
 	ending = Scene{Key: "ending", Slides: []Slide{
-		{Key: "escape", Lines: []string{"Baron Magpie: Everything has a price. I can wait."}},
-		{Key: "bowl", Lines: []string{"Another: I cooked for two. You never asked."}},
+		{Key: "escape", Lines: []string{"Baron Magpie: I can wait until you name a price."}},
+		{Key: "bowl", Lines: []string{"Another: I always cooked for two, and you never asked."}},
 		{Key: "takeoff"}, {Key: "notice"},
 	}}
 )
@@ -567,49 +567,49 @@ var magpieSkills = []*Skill{
 var greenSpots = []Spot{
 	{Key: shipSpot, Name: "Tiebreaker", At: Point{60, 326}},
 	{Key: "basic", At: Point{168, 338}},
-	{Key: "millstead", Name: "Millstead", At: Point{284, 322}, Lines: []string{"Miller: No wind today. It turns anyway."}, News: []Hearsay{
-		{"fire", "Miller: A gentleman bought Tuesday. I said take it."},
-		{"clockwork", "Miller: My clock is right again. I miss the extra minute."},
-		{"dawn", "Miller: The mill bowed when you flew over. Mills do not."},
-		{"dawn", "Miller: It is Tuesday again. I had missed them."},
+	{Key: "millstead", Name: "Millstead", At: Point{284, 322}, Lines: []string{"Miller: The mill turns without any wind."}, News: []Hearsay{
+		{"fire", "Miller: I let a gentleman buy my Tuesday."},
+		{"clockwork", "Miller: I miss the extra minute on my clock."},
+		{"dawn", "Miller: The mill bowed when you flew over."},
+		{"dawn", "Miller: I am glad that it is Tuesday again."},
 	}},
 	{Key: "bottle", Name: "Bottle", At: Point{348, 328}, Stop: &Stop{
 		Before: "fire", At: Point{374, 342}, Touch: Point{358, 332}, Supplies: 2,
 		Hint: "Something glitters by the road",
-		Text: "A letter: To the one with the red scarf. Not yet.",
+		Text: "A letter to the one with the red scarf: Not yet.",
 	}},
 	{Key: "fire", At: Point{440, 334}},
 	{Key: "mould", Name: "Old mould", At: Point{374, 254}, Stop: &Stop{
 		Before: "wild", At: Point{398, 244}, Touch: Point{382, 258}, Gold: 20,
 		Hint: "Somebody stands by the road",
-		Text: "Only a mould, as tall as you. It wears a scarf.",
+		Text: "A mould as tall as you, with a scarf.",
 	}},
 	{Key: "wild", At: Point{306, 222}, Way: []Point{{408, 276}}},
 	{Key: "hopper", Name: "Tiny hopper", At: Point{232, 211}, Stop: &Stop{
 		Before: "wild", At: Point{208, 222}, Touch: Point{232, 226}, Supplies: 1,
 		Hint: "Something small sits there",
-		Text: "It was here before you. It always is.",
+		Text: "It is always here before you.",
 	}},
 	{Key: "highbough", Name: "Highbough", At: Point{180, 152}, Way: []Point{{224, 208}}, Market: true,
 		Lines: []string{"Lookout: At night you can see the lights of Midnight."},
 		News: []Hearsay{
-			{"basic", "Trader: A door in a meadow? I would have sold it."},
+			{"basic", "Trader: I would have sold that door in the meadow."},
 			{"basic", "Trader: A fat bird asked what my ladder costs."},
-			{"fire", "Smith: You met her. Does she still hum?"},
-			{"wild", "Lookout: The jungle slept last night. So I could not."},
-			{"ritual", "Trader: The dead came by. They wanted pillows."},
-			{"ritual", "Lookout: A bird sat on my telescope. It bowed."},
-			{"clockwork", "Lookout: It is past midnight in Midnight. I wrote it down."},
-			{"neon", "Lookout: The lights went pale. They call it morning."},
+			{"fire", "Smith: Does she still hum?"},
+			{"wild", "Lookout: I could not sleep because the jungle did."},
+			{"ritual", "Trader: The dead came by for pillows."},
+			{"ritual", "Lookout: A bird bowed to me from my telescope."},
+			{"clockwork", "Lookout: It is past midnight in Midnight at last."},
+			{"neon", "Lookout: They call it morning when the lights go pale."},
 			{allParts, "Lookout: Somebody put chairs on the tower roof."},
-			{"dawn", "Lookout: Something big flew past. It was humming."},
-			{"dawn", "Smith: The baby waved at your ship. Or at a fly."},
-			{"dawn", "Trader: You can fly now? Bring me something true."},
+			{"dawn", "Lookout: Something big flew past and hummed."},
+			{"dawn", "Smith: The baby waved at your ship."},
+			{"dawn", "Trader: Bring me something true when you fly."},
 		}},
 	{Key: "stone", Name: "Old stone", At: Point{251, 125}, Stop: &Stop{
 		Before: "ritual", At: Point{266, 102}, Touch: Point{258, 125}, Gold: 40,
 		Hint: "There is a picture on the stone",
-		Text: "Two moons. One has a price tag on it.",
+		Text: "Two moons, and one has a price tag on it.",
 	}},
 	{Key: "ritual", At: Point{336, 108}},
 	{Key: "wall", Name: "Painted wall", At: Point{412, 140}, Stop: &Stop{

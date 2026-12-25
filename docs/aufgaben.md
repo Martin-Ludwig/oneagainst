@@ -50,7 +50,7 @@ Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, e
 | 32 | Debuffs, Buffs und Edelsteine nach und nach freischalten (`core/lesson.go`, `core/profile.go`, `core/gem.go`, `core/skill.go`, Texte in `docs/skills/skills.json`, Anzeigen dazu) | Projekt, `claude/project-thread-ft0yth` | fertig 25.12.2026, 0.34.0; ohne Edelstein am Ende von Akt 1 seit 0.34.1 |
 | 33 | Angehängte zweite Sätze aus Hinweisen, Menüs und Skill-Texten streichen (`core/content.go`, `docs/skills/skills.json`, `goals.go`, `village.go`) | Projekt, `claude/project-thread-66cabs` | fertig 25.12.2026, 0.34.2 |
 | 34 | Pause im Kampf: Button oben rechts, Start auf dem RG 35 (`core/run.go`, `core/input.go`, `fight.go`, `input_*.go`) | Projekt, `claude/project-thread-s8q3qw` | fertig 25.12.2026, 0.35.0 |
-| 35 | Dialoge und Quest-Texte: angehängte zweite Sätze streichen oder in den ersten aufnehmen (nur Texte in `core/content.go`) | Projekt, `claude/project-thread-66cabs` | belegt 25.12.2026 |
+| 35 | Dialoge und Quest-Texte: angehängte zweite Sätze streichen oder in den ersten aufnehmen (nur Texte in `core/content.go`) | Projekt, `claude/project-thread-66cabs` | fertig 25.12.2026, 0.35.1 |
 
 Höchstens zwei Gebiete gleichzeitig. Aufgabe 1 zuerst, denn jedes weitere Gebiet macht den Start sonst schwerer.
 
