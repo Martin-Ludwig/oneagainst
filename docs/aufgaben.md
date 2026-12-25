@@ -30,6 +30,7 @@ Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, e
 | 12 | Balance und Gate | – | frei |
 | 13 | Kleinigkeiten im Kampfbild | – | frei |
 | 14 | Umbau auf Ausrüstung: Waffe, Handschuhe, Rüstung, Schmuck | Projekt | belegt 25.12., `claude/project-thread-c3qazz` |
+| 15 | Menüführung: Startmenü, Gebietsauswahl, Tasten für den RG 35 | Projekt | belegt 25.12., `claude/project-thread-lmb0dg` |
 
 Höchstens zwei Gebiete gleichzeitig. Aufgabe 1 zuerst, denn jedes weitere Gebiet macht den Start sonst schwerer.
 
