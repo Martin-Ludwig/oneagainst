@@ -101,6 +101,7 @@ const (
 	slideAfter         = 400 * time.Millisecond // the same for the slides of the story
 	fleeConfirm        = 3 * time.Second
 	bossGoldFactor     = 5
+	fullRun            = 8  // so many fights pay all the rank XP, a shorter run less
 	ScoutSteps         = 3  // runs won or scouts hired until a task is done
 	scoutPriceFactor   = 10 // times the gold per enemy, a little less than a run brings
 	skillsPerPack      = 3
@@ -238,7 +239,8 @@ type Area struct {
 	Supplies int // cost to enter
 	Rank     int // rank needed to enter
 	Stages   int
-	Gold     int // per enemy
+	Gold     int  // per enemy
+	Mirror   bool // the boss fights with the skills of the hero
 
 	Challenges []Challenge
 }
@@ -330,7 +332,7 @@ var prologue = []Slide{
 
 // Worlds group the areas. The names are preliminary, like all others.
 var Worlds = []World{
-	{ID: "green", Name: "Green World", Areas: Areas, Achievements: []Achievement{
+	{ID: "green", Name: "Green World", Areas: Areas, Finale: firstLight, Achievements: []Achievement{
 		{Key: "foes", Name: "Pest Control", Text: "Defeat 250 foes", Need: 250, count: foesBeaten},
 		{Key: "perfects", Name: "Metronome", Text: "Finish 500 moves perfectly", Need: 500, count: perfectsDone},
 		{Key: "narrow", Name: "Close Call", Text: "Win a fight with 10 HP or less left", Need: 1, count: narrowWins},

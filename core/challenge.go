@@ -96,6 +96,7 @@ type World struct {
 	ID           string
 	Name         string
 	Areas        []Area
+	Finale       Area // no list shows it yet
 	Achievements []Achievement
 }
 
@@ -158,7 +159,8 @@ func (a *Achievement) Progress(p *Profile, w *World) (have, need int) {
 // WorldOf returns the world that an area belongs to.
 func WorldOf(a Area) *World {
 	for i := range Worlds {
-		if slices.ContainsFunc(Worlds[i].Areas, func(b Area) bool { return b.ID == a.ID }) {
+		in := func(b Area) bool { return b.ID == a.ID }
+		if in(Worlds[i].Finale) || slices.ContainsFunc(Worlds[i].Areas, in) {
 			return &Worlds[i]
 		}
 	}

@@ -64,6 +64,13 @@ Im Doc offen, so umgesetzt:
 - Die Regeln stehen in `core/challenge.go`, die Listen und Zahlen in `core/content.go`. Gespeichert wird der Schlüssel (`basic/poison`): Zahlen darf man ändern, Schlüssel nicht.
 - `go test ./core -run Fair -v` zeigt, wie oft simulierte Spieler jede Challenge schaffen, und schlägt an, wenn eine unmöglich ist oder nebenbei passiert.
 
+**Finale „First Light“ (Regeln fertig, noch in keiner Liste):** Ein einzelner Kampf auf dem Dach gegen Another (`core/finale.go`, hängt an `World.Finale`).
+
+- Another nimmt die vier Skills, mit denen der Held den Lauf beginnt (`Area.Mirror`). Edelsteine und die Eigenschaften der Ausrüstung hat nur der Held.
+- 352 Leben, 43 % Schaden, 0,5 s Pause zwischen zwei Zügen. Die Pause hilft langsamen Spielern mehr als weniger Leben. Ab 50 % Schaden wird es sprunghaft schwerer: Schaden wird gerundet, darunter macht 1 Burn eines Gegners 0 Schaden, ab da 1. Das gilt für alle Gegner.
+- Siege in der Simulation über alle 11.089 erreichbaren Loadouts: gut 100 % (21 s), durchschnittlich 99 % (28 s), langsam 74 % (40 s). Aussichtslos ist für gute Spieler keines, für durchschnittliche sechs, alle mit Parting Howl ohne Helfer und zwei Skills, die nur schützen. Nachmessen: `go test ./core -run Rival -search -v` (anderthalb Minuten).
+- Belohnung: 40 Gold und höchstens 12 Erfahrung, weil weniger als acht Kämpfe (`fullRun`) weniger Erfahrung zahlen. Keine Scouts, kein Pack. Je Minute bringt Neon Alley mehr, das hält ein Test fest.
+
 **Das Schiff (seit 0.23.0):** Das Ziel des Spiels. Das Schiff steht kaputt in der Wiese, sechs Teile fehlen, jeder Boss hat eines (`core/ship.go`, Texte als `Parts` in `core/content.go`).
 
 - Ein Teil gilt als gefunden, wenn die Boss-Challenge des Gebiets geschafft ist (`fire/boss`). Gespeichert wird dafür nichts Eigenes, alte Spielstände haben ihre Teile sofort.
