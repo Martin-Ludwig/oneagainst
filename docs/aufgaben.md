@@ -44,7 +44,7 @@ Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, e
 | 26 | Haltepunkte auf den Wegen der Karte (`Spot.Stop` in `core/map.go`, `greenSpots`), Aussehen in `map.go` | Projekt, World Builder und UI Designer | fertig 25.12.2026, 0.27.0 |
 | 27 | Dorf in Highbough: Händler, Quests, Schmied (Ausrüstung zieht aus dem Startmenü dorthin, neu: Stücke verbessern). `core/village.go`, `core/quest.go`, `village.go`, `art/village.py`, Schild für Städte auf der Karte | Projekt, `claude/project-thread-6km57o` | fertig 25.12.2026, Schilder 0.28.0, Dorf 0.29.0 |
 | 28 | Mehr Inhalte fürs Dorf aus dem Story-Dokument: Quests, Zeilen (`core/content.go`, `core/quest.go`, `core/village.go`, `village.go`) | Projekt, `claude/project-thread-6km57o` | fertig 25.12.2026, 0.30.0 |
-| 29 | Ersten Akt polieren: Ergebnis eines Laufs (`fight.go`, `goals.go`, `core/run.go`), Hinweis zum nächsten Rang auf der Karte, kleine Fehler | Projekt, `claude/project-thread-odwmqx` | belegt 25.12.2026 |
+| 29 | Ersten Akt polieren: Ergebnis eines Laufs (`fight.go`, `goals.go`, `core/run.go`), Hinweis zum nächsten Rang auf der Karte, kleine Fehler | Projekt, `claude/project-thread-odwmqx` | fertig 25.12.2026, 0.31.0 |
 
 Höchstens zwei Gebiete gleichzeitig. Aufgabe 1 zuerst, denn jedes weitere Gebiet macht den Start sonst schwerer.
 
@@ -97,7 +97,7 @@ Am 24.12. ist der PC abgestürzt, ungepushte Arbeit an einem alten Stand (0.4.1)
 
 ### 13 Kleinigkeiten im Kampfbild
 
-- Der Name eines Gegnerzugs überdeckt beim Auftritt den Namen des Gegners (Ape Roar) und berührt das kleine Bild daneben (First Guest).
+- (erledigt in 0.31.0) Der Name eines Gegnerzugs überdeckte beim Auftritt den Namen des Gegners und das kleine Bild daneben.
 - Bei Bossen kreuzen Stab, Kelle, Fühler oder Sichel das Gate des Rings.
 - Die Trainingspuppe leiht sich noch den Hopper, ihr Zug „Slow Swing“ hat noch kein Bild.
 

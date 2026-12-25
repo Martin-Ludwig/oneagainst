@@ -1,6 +1,8 @@
 package core
 
 import (
+	"fmt"
+	"strings"
 	"testing"
 	"time"
 )
@@ -123,11 +125,11 @@ func TestBuyingSuppliesIsSaved(t *testing.T) {
 	tap(t, g, Areas[1].Place)
 	tap(t, g, textGo)
 	m := g.Screen.(*Menu)
-	if !m.Buttons[0].Disabled || m.Buttons[m.Selected].Label != textBuy {
-		t.Error("without supplies the next step should be to buy some")
+	both := fmt.Sprintf(textBuyMore, 2)
+	if !m.Buttons[0].Disabled || m.Buttons[m.Selected].Label != both {
+		t.Error("without supplies the next step should be to buy all that are missing")
 	}
-	tap(t, g, textBuy)
-	tap(t, g, textBuy)
+	tap(t, g, both)
 	if m = g.Screen.(*Menu); m.Buttons[m.Selected].Label != textStart || m.Buttons[0].Disabled {
 		t.Error("with enough supplies the next step should be to start")
 	}
@@ -135,6 +137,16 @@ func TestBuyingSuppliesIsSaved(t *testing.T) {
 	p := NewGame(Options{Store: store}).Profile
 	if p.Gold != 5 || p.Supplies != 2 {
 		t.Errorf("gold = %d, supplies = %d, want 5 and 2", p.Gold, p.Supplies)
+	}
+}
+
+// Whoever cannot pay for the supplies has to learn where gold is to be had.
+func TestWithoutGoldTheFirstAreaIsNamed(t *testing.T) {
+	g := NewGame(Options{Store: &memStore{data: []byte(`{"rank":2,"gold":5}`)}})
+	g.showBriefing(Areas[1])
+	tap(t, g, textStart)
+	if note, _ := g.Note(); !strings.Contains(note, Areas[0].Place) {
+		t.Errorf("the note says %q", note)
 	}
 }
 

@@ -87,7 +87,10 @@ func (g *Game) showBriefing(a Area) {
 			m.Selected = i
 		}
 	}
-	short := g.Profile.Supplies < a.Supplies
+	short, why := g.Profile.Supplies < a.Supplies, textNeedSupply
+	if missing := a.Supplies - g.Profile.Supplies; g.Profile.Gold < missing*SupplyPrice { // the way out
+		why = fmt.Sprintf(textNoSupply, Areas[0].Place)
+	}
 	start := Rect{424, 380, 212, 96}
 	if a.Supplies == 0 {
 		start = Rect{214, 380, 422, 96}
@@ -96,7 +99,7 @@ func (g *Game) showBriefing(a Area) {
 		start = Rect{4, 380, 632, 96}
 	}
 	m.Buttons = []Button{
-		{Label: textStart, Area: start, Disabled: short, Why: textNeedSupply, Do: func() { g.enter(a) }},
+		{Label: textStart, Area: start, Disabled: short, Why: why, Do: func() { g.enter(a) }},
 		{Label: textBack, Area: Corner, Do: back},
 	}
 	if a.Scoutable() {
@@ -105,11 +108,20 @@ func (g *Game) showBriefing(a Area) {
 		}})
 	}
 	if a.Supplies > 0 {
-		m.Buttons = append(m.Buttons, Button{Label: textBuy, Area: Rect{214, 380, 200, 96}, Key: KeyX, Disabled: g.Profile.Gold < SupplyPrice, Why: fmt.Sprintf(textNeedGold, SupplyPrice), Do: func() {
-			g.Profile.Gold -= SupplyPrice
-			g.Profile.Supplies++
+		n := g.Profile.toBuy(a)
+		label := textBuy
+		if n > 1 {
+			label = fmt.Sprintf(textBuyMore, n)
+		}
+		m.Buttons = append(m.Buttons, Button{Label: label, Area: Rect{214, 380, 200, 96}, Key: KeyX, Disabled: g.Profile.Gold < SupplyPrice, Why: fmt.Sprintf(textNeedGold, SupplyPrice), Do: func() {
+			g.Profile.Gold -= n * SupplyPrice
+			g.Profile.Supplies += n
 			g.save()
-			g.tell(textBought)
+			if n > 1 {
+				g.tell(fmt.Sprintf(textBoughtMore, n))
+			} else {
+				g.tell(textBought)
+			}
 			again(KeyX)
 			if g.Profile.Supplies == a.Supplies { // that was the last one missing
 				g.Screen.(*Menu).Selected = 0
@@ -121,6 +133,15 @@ func (g *Game) showBriefing(a Area) {
 	}
 	g.Screen = m
 }
+
+// toBuy is how many supplies one press buys: all that are missing for the area,
+// as far as the gold goes, or else a single one.
+func (p *Profile) toBuy(a Area) int {
+	return max(min(a.Supplies-p.Supplies, p.Gold/SupplyPrice), 1)
+}
+
+// SuppliesPrice is what the button for supplies takes.
+func (p *Profile) SuppliesPrice(a Area) int { return p.toBuy(a) * SupplyPrice }
 
 // with is the button that has a key.
 func (m *Menu) with(key Key) int {

@@ -2,8 +2,10 @@ package core
 
 import (
 	"encoding/json"
+	"fmt"
 	"log"
 	"slices"
+	"strings"
 )
 
 // Profile is everything that stays between runs.
@@ -154,4 +156,40 @@ func saveProfile(s Store, p Profile) {
 	if err != nil {
 		log.Printf("saving the game: %v", err)
 	}
+}
+
+// risen says what the ranks above a former one bring, nothing if there are none.
+func (p *Profile) risen(from int) string {
+	var open []string
+	for _, a := range Areas {
+		if a.Rank > from && a.Rank <= p.Rank {
+			open = append(open, a.Place)
+		}
+	}
+	switch {
+	case p.Rank == from:
+		return ""
+	case len(open) == 0:
+		return fmt.Sprintf(textRankUp, p.Rank)
+	}
+	return fmt.Sprintf(textRankOpens, p.Rank, strings.Join(open, " and "))
+}
+
+// Waits tells what to do where the story cannot go on yet, because all bosses of
+// the open areas are beaten and the next one needs a higher rank. It is empty
+// otherwise.
+func (p *Profile) Waits() string {
+	next := 0
+	for _, a := range Areas {
+		switch {
+		case p.MayEnter(a) && !p.beaten(a.ID):
+			return ""
+		case !p.MayEnter(a) && (next == 0 || a.Rank < next):
+			next = a.Rank
+		}
+	}
+	if next == 0 {
+		return ""
+	}
+	return fmt.Sprintf(textWinOn, next)
 }

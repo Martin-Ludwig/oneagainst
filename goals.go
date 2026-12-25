@@ -30,7 +30,7 @@ func (h *hud) briefing(g *core.Game, m *core.Menu, view *scene) {
 	h.heading(m)
 	h.wealth(g.Profile)
 	a, p := m.Area, &g.Profile
-	h.text("Goals, each pays gold once", 18, 74, 2, 0, locked)
+	h.text("Challenges, each pays gold once", 18, 74, 2, 0, locked)
 	for i, c := range a.Challenges {
 		y, done := 94+float32(i)*47, p.Done(a, c)
 		box(16, y, 608, 43, with(ink, 0.78))
@@ -57,9 +57,9 @@ func (h *hud) briefing(g *core.Game, m *core.Menu, view *scene) {
 	for _, b := range m.Buttons {
 		switch b.Key {
 		case core.KeyY:
-			h.offer(b, core.ScoutPrice(a))
+			h.offer(b, core.ScoutPrice(a), false)
 		case core.KeyX:
-			h.offer(b, core.SupplyPrice)
+			h.offer(b, p.SuppliesPrice(a), m.Buttons[0].Disabled && !b.Disabled)
 		}
 	}
 
@@ -84,18 +84,31 @@ func (h *hud) briefing(g *core.Game, m *core.Menu, view *scene) {
 	h.mark("packSmall", mid+textWidth(word, 2)/2+6, y+76, 2, solid, amber)
 }
 
-// offer is a button in words that spends gold.
-func (h *hud) offer(b core.Button, price int) {
+// offer is a button in words that spends gold, a light one if it is the next step.
+func (h *hud) offer(b core.Button, price int, usual bool) {
 	h.plate(b.Area)
 	mid, y := float32(b.Area.X)+float32(b.Area.W)/2, float32(b.Area.Y)
-	c, coin := rl.White, gold
-	if b.Disabled {
+	c, coin, edge := rl.White, gold, float32(2)
+	switch {
+	case usual:
+		box(float32(b.Area.X), y+4, float32(b.Area.W), float32(b.Area.H)-8, ivory)
+		c, coin, edge = ink, ink, 0
+	case b.Disabled:
 		c, coin = with(locked, 0.7), with(locked, 0.7)
 	}
 	text := strconv.Itoa(price)
-	h.text(b.Label, mid, y+20, 2, 0.5, c)
-	h.mark("coin", mid-textWidth(text, 3)/2-4, y+73, 2, solid, coin)
-	h.text(text, mid+14, y+52, 3, 0.5, c)
+	at := mid
+	if h.keys { // its key stands in the corner
+		at -= 13
+	}
+	h.write(b.Label, at, y+26, 2, 0.5, edge, c)
+	left := mid - (textWidth(text, 3)+32)/2
+	if usual {
+		h.stampMark("coin", left+11, y+62, 2, coin)
+	} else {
+		h.mark("coin", left+11, y+73, 2, solid, coin)
+	}
+	h.write(text, left+32, y+52, 3, 0, edge, c)
 }
 
 // trophies lists the achievements of a world and how far the player is.
@@ -156,18 +169,27 @@ func (h *hud) headline(r *core.Run) {
 
 // reached lists the goals of a run on its last screen.
 func (h *hud) reached(r *core.Run, y, alpha float32) {
-	const most = 3 // there is no room for more, the briefing shows them all
-	for i, n := range r.News {
-		text := n.Text
-		if i == most-1 && len(r.News) > most {
-			text = fmt.Sprintf("+%d", len(r.News)-i)
-		} else if i >= most {
-			break
+	const most = 3 // there is no room for more, the briefing and the board show them all
+	type row struct{ sign, text string }
+	var rows []row
+	if r.RankUp != "" { // what it opens matters most
+		rows = append(rows, row{"star", r.RankUp})
+	}
+	for _, n := range r.News {
+		if n.Quest { // a challenge can ask for the same
+			rows = append(rows, row{"house", core.TextQuest + ": " + n.Text})
+		} else {
+			rows = append(rows, row{"trophy", n.Text})
 		}
+	}
+	if len(rows) > most {
+		rows = append(rows[:most-1], row{"trophy", fmt.Sprintf("%d more", len(rows)-most+1)})
+	}
+	for i, n := range rows {
 		at := y + float32(i)*24
-		w := textWidth(text, 2) + 30
+		w := textWidth(n.text, 2) + 30
 		box(320-w/2-6, at-4, w+12, 22, with(ink, 0.7*alpha))
-		h.mark("trophy", 320-w/2+8, at+15, 1, solid, with(gold, alpha))
-		h.text(text, 320-w/2+24, at, 2, 0, with(ivory, alpha))
+		h.mark(n.sign, 320-w/2+8, at+15, 1, solid, with(gold, alpha))
+		h.text(n.text, 320-w/2+24, at, 2, 0, with(ivory, alpha))
 	}
 }

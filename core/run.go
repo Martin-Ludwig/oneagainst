@@ -27,6 +27,7 @@ type Run struct {
 	Ended   time.Duration // since the outcome is known
 	Gold    int           // won
 	XP      int           // won
+	RankUp  string        // what the new rank brings, empty if there is none
 	Scouted int           // steps done of the task of the scouts, 0 if it has none
 	News    []News        // goals reached in this run
 
@@ -104,10 +105,19 @@ func (r *Run) flee() {
 	r.leave()
 }
 
-// leave goes back to the area, where the next try is one press away. What the
-// run brought is shown first.
+// leave goes back to the area, where the next try is one press away. After the
+// first victory over the boss it is the map, where the story goes on. What the run
+// brought is shown first.
 func (r *Run) leave() {
-	home := func() { r.game.openPack(func() { r.game.showBriefing(r.Area) }) }
+	home := func() {
+		r.game.openPack(func() {
+			if r.first {
+				r.game.showMap(r.Area.ID)
+				return
+			}
+			r.game.showBriefing(r.Area)
+		})
+	}
 	switch {
 	case r.part != nil:
 		r.game.showFound(r.part, home)
@@ -206,7 +216,9 @@ func (r *Run) cleared() {
 	}
 	p.Gold += r.gold
 	p.Points += points
+	rank := p.Rank
 	p.addXP(xp)
+	r.RankUp = p.risen(rank)
 	r.Outcome = Won
 	r.Gold, r.XP = r.gold, xp
 }

@@ -52,8 +52,8 @@ func TestAPartIsFoundOnce(t *testing.T) {
 		}
 		wait(g, continueAfter+frame)
 		g.Update(Input{Back: true}, 0)
-		if m, ok := g.Screen.(*Menu); !ok || m.Kind != Briefing || m.Area.ID != a.ID {
-			t.Fatalf("%s: does not lead back to the area", part.Name)
+		if _, ok := g.Screen.(*Map); !ok {
+			t.Fatalf("%s: does not lead to the map", part.Name)
 		}
 
 		g = NewGame(Options{Store: store}) // also not after a restart

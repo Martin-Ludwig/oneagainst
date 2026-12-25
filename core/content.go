@@ -26,6 +26,7 @@ const (
 	textOpen      = "Open"
 	textHire      = "Hire scout"
 	textBuy       = "Buy supply"
+	textBuyMore   = "Buy %d supplies"
 	textContinue  = "Continue"
 	textFlee      = "Flee"
 	textStart     = "Start"
@@ -73,10 +74,12 @@ const (
 	textFoundSupplies = "You found %d supplies"
 	textLooked        = "You took everything"
 	textBought        = "1 supply bought"
+	textBoughtMore    = "%d supplies bought"
 	textScoutBack     = "Scout is back: %d of %d for a pack"
 	textNeedGold      = "You need %d gold. Win runs to earn it"
-	textNeedRank      = "Opens at rank %d. Win runs to rank up"
+	textNeedRank      = "Opens at rank %d. Win to rank up"
 	textNeedSupply    = "Buy supplies first"
+	textNoSupply      = "Not enough gold for supplies. %s is free"
 
 	// The ship and what is missing in it.
 	textFindParts = "Find %d parts to fly"
@@ -88,6 +91,11 @@ const (
 	textNeedParts = "Needs %d ship parts. The bosses have them"
 
 	HeroName = "Hero"
+
+	TextQuest     = "Quest"
+	textRankUp    = "You are rank %d now"
+	textRankOpens = "Rank %d opens %s"
+	textWinOn     = "Win again. Rank %d opens more"
 
 	TextVictory  = "Victory"
 	TextDefeated = "Defeated"

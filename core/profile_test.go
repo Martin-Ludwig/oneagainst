@@ -1,0 +1,43 @@
+package core
+
+import "testing"
+
+func TestRisenTellsWhatOpens(t *testing.T) {
+	for _, test := range []struct {
+		from, to int
+		want     string
+	}{
+		{1, 1, ""},
+		{1, 2, "Rank 2 opens Cinder Works and Jungle"},
+		{2, 3, "Rank 3 opens Graveyard"},
+		{5, 6, "You are rank 6 now"},
+	} {
+		p := Profile{Rank: test.to}
+		if got := p.risen(test.from); got != test.want {
+			t.Errorf("from %d to %d: %q, want %q", test.from, test.to, got, test.want)
+		}
+	}
+}
+
+// Whoever has beaten every open boss has to learn why the road ends.
+func TestWaitsForTheNextRank(t *testing.T) {
+	p := Profile{Rank: 1}
+	if got := p.Waits(); got != "" {
+		t.Errorf("a new game says %q", got)
+	}
+	p.Challenges = []string{"basic/" + bossKey}
+	if got, want := p.Waits(), "Win again. Rank 2 opens more"; got != want {
+		t.Errorf("after the first boss: %q, want %q", got, want)
+	}
+	p.Rank = 2
+	if got := p.Waits(); got != "" {
+		t.Errorf("with open bosses left: %q", got)
+	}
+	p.Rank = 5
+	for _, a := range Areas {
+		p.Challenges = append(p.Challenges, a.ID+"/"+bossKey)
+	}
+	if got := p.Waits(); got != "" {
+		t.Errorf("with everything open: %q", got)
+	}
+}

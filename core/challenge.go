@@ -72,7 +72,11 @@ func winHealthy(percent int) Goal {
 }
 
 func winWithin(d time.Duration) Goal {
-	return Goal{"Win within " + Clock(d) + " minutes", func(r *Run) bool { return r.won() && r.Time <= d }}
+	limit := Clock(d) + " minutes"
+	if d < time.Minute {
+		limit = fmt.Sprintf("%.0f seconds", d.Seconds())
+	}
+	return Goal{"Win within " + limit, func(r *Run) bool { return r.won() && r.Time <= d }}
 }
 
 func winWithoutHealing() Goal {
@@ -80,7 +84,7 @@ func winWithoutHealing() Goal {
 }
 
 func winWithSet(id string) Goal {
-	return Goal{"Win with 4 " + setByID(id).Name + " skills", func(r *Run) bool {
+	return Goal{"Win with 4 skills from here", func(r *Run) bool {
 		return r.won() && !slices.ContainsFunc(r.Hero.Chains, func(c Chain) bool { return c.Skill.Set != id })
 	}}
 }

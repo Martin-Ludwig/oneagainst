@@ -55,9 +55,11 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 			}
 			if !r.Between() {
 				if r.Stage == 1 {
-					h.text(r.Area.Place, 320, 50, 2, 0.5, with(ivory, show))
+					h.text(r.Area.Place, heroX, 52, 3, 0.5, with(ivory, show)) // the foe has its name on the other side
 				}
-				h.text(foe.Name, foeX, max(view.dial().top-46, 43), 3, 0.5, with(ivory, show))
+				if !calls(foe) || foe.Last.Age > calloutShown { // its first move is named in the same place
+					h.text(foe.Name, foeX, max(view.dial().top-46, 43), 3, 0.5, with(ivory, show))
+				}
 			}
 		}
 	}
@@ -123,14 +125,26 @@ func (h *hud) duel(view *scene, hero, foe *core.Fighter, overtime int, names boo
 	h.hits(foe, foeX+view.dial().r-88, 1) // beside a large body, too
 	h.verdict(hero, foe, foeX+84)
 	h.verdict(foe, hero, heroX-84)
-	h.callout(hero, heroX, 132)
-	if foe.Alive() && !foe.LoadsBig() && foe.Current() != nil && foe.Last.Move != nil && (foe.Last.Move.Big || foe.Last.Move.Skill.Slot != core.Auto) {
-		h.callout(foe, foeX, max(view.dial().top-62, 32))
+	h.callout(hero, heroX, 132, 4)
+	if foe.Alive() && !foe.LoadsBig() && calls(foe) {
+		if y := view.dial().top - 62; h.greeting { // instead of its name, below the way to the boss
+			h.callout(foe, foeX, max(y+26, 54), 3)
+		} else if y >= 32 {
+			h.callout(foe, foeX, y, 4)
+		} else { // small, because the next move of a tall one is shown right below
+			h.callout(foe, foeX, 16, 3)
+		}
 	}
 	for i := range hero.Chains {
 		h.skill(hero, foe, i, skillX[i], names)
 	}
 	h.energy(hero)
+}
+
+// calls reports whether the last move of a foe is worth its name.
+func calls(foe *core.Fighter) bool {
+	m := foe.Last.Move
+	return foe.Current() != nil && m != nil && (m.Big || m.Skill.Slot != core.Auto)
 }
 
 func low(f *core.Fighter) bool { return f.HP*10 < f.MaxHP*3 }
@@ -228,13 +242,13 @@ func (h *hud) verdict(f, foe *core.Fighter, x float32) {
 const calloutShown = 750 * time.Millisecond
 
 // callout names the move that just took effect, so that nobody has to guess
-// whether it did.
-func (h *hud) callout(f *core.Fighter, x, y float32) {
+// whether it did. Great moves are as large as most.
+func (h *hud) callout(f *core.Fighter, x, y, most float32) {
 	if l := f.Last; l.Move != nil && l.Age < calloutShown && (f.Lost.Move == nil || l.Age <= f.Lost.Age) {
 		out := with(rl.White, 4*(1-float32(l.Age)/float32(calloutShown)))
 		z := float32(3)
 		if l.Move.Big || l.Move.Interrupts() {
-			z = 4
+			z = most
 		}
 		z *= pop(l.Age)
 		half := textWidth(l.Move.Name, z)/2 + 8
@@ -594,6 +608,11 @@ func (h *hud) result(g *core.Game, r *core.Run) {
 			h.mark(won.mark, 399, y, 3, solid, with(won.color, in))
 			h.text(fmt.Sprintf("+%d", won.n), 427, y-31, 4, 0, with(ivory, in))
 		}
+		c := ivory
+		if r.RankUp != "" {
+			c = gold
+		}
+		h.rank(&g.Profile, 572, 205, 2, in, c)
 		if r.Scouted > 0 {
 			h.mark("scout", 399, 294, 2, solid, with(amber, in))
 			h.steps(r.Scouted, 472, 272, 18, in, true)

@@ -38,6 +38,7 @@ func (h *hud) worldMap(g *core.Game, m *core.Map, view *scene) {
 	for i := range m.Spots {
 		h.spot(p, m, i)
 	}
+	h.spotName(p, m)
 	if painted {
 		drawAround(view.shadow, x, y+12, 56, 18, 0, rl.White)
 		step := mapHero[0]
@@ -141,13 +142,25 @@ func (h *hud) spot(p *core.Profile, m *core.Map, i int) {
 	if s == m.Next {
 		pointer(signX, signY-30+round(4*pulse(0.8)))
 	}
-	if i == m.Focus { // one name, so that none lies over another
-		half, below := textWidth(s.Title(), 2)/2, y+20
-		if s.Stop != nil { // above the hero, what lies there stays free
-			below = y - 60
+}
+
+// spotName is the name of the chosen spot. There is only one, so that none lies
+// over another.
+func (h *hud) spotName(p *core.Profile, m *core.Map) {
+	s := m.Spot()
+	half := textWidth(s.Title(), 2) / 2
+	x, y := min(max(float32(s.At.X), half+6), 634-half), float32(s.At.Y)+20
+	if s.Stop != nil { // above the hero, what lies there stays free
+		y -= 80
+		for _, other := range m.Spots { // and beside the signs
+			r := other.Sign()
+			left, right, top := float32(r.X), float32(r.X+r.W), float32(r.Y)
+			if other.Stop == nil && p.Spot(other) != core.SpotShut && x+half > left && x-half < right && y+14 > top && y < top+float32(r.H) {
+				x = right + half + 6
+			}
 		}
-		h.text(s.Title(), min(max(x, half+6), 634-half), below, 2, 0.5, ivory)
 	}
+	h.text(s.Title(), x, y, 2, 0.5, ivory)
 }
 
 // fightSign is a square with crossed swords around x, y.
@@ -277,7 +290,11 @@ func (h *hud) mapBar(p *core.Profile, m *core.Map) {
 			if p.Has(part) {
 				word, c = "Found: ", gold
 			}
-			h.text(word+part.Name, 18, 432, 2, 0, c)
+			if waits := p.Waits(); s == m.Next && waits != "" {
+				h.text(waits, 18, 432, 2, 0, amber)
+			} else {
+				h.text(word+part.Name, 18, 432, 2, 0, c)
+			}
 		} else {
 			h.text(p.Aim(), 18, 432, 2, 0, amber)
 		}

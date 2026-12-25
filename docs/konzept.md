@@ -146,7 +146,9 @@ Im Doc offen, so umgesetzt:
 - Vorräte kauft man dort, wo sie fehlen: auf dem letzten Halt vor dem Gebiet, neben Start. Fehlen welche, ist der Kauf schon ausgewählt.
 - Neue Skills rüstet man direkt im geöffneten Booster-Pack aus. „Continue“ führt dorthin zurück, wo man vorher war.
 - Jeder Druck bekommt eine Antwort: Ein Hinweis oben sagt, was passiert ist, oder was fehlt und woher es kommt. Material und Gold kosten nur Buttons, auf denen der Preis steht.
-- Nach einem Lauf, gewonnen oder verloren, kommt man zu diesem Gebiet zurück.
+- Nach einem Lauf, gewonnen oder verloren, kommt man zu diesem Gebiet zurück. Nur nach dem ersten Sieg über einen Boss kommt die Karte, denn dort geht die Geschichte weiter.
+- Das Ergebnis zeigt den Rang mit seinem Fortschritt und was ein neuer Rang öffnet (`Profile.risen`). Sind alle offenen Bosse besiegt, sagt die Karte, welcher Rang weiterhilft (`Profile.Waits`).
+- „Buy“ vor einem Gebiet kauft auf einmal so viele Vorräte, wie fehlen. Reicht das Gold nicht, nennt Start das kostenlose Gebiet.
 - **Tasten (RG 35):** Steuerkreuz wählt den nächsten Button in dieser Richtung, A bestätigt, B geht zurück, L und R blättern, X und Y lösen den Button aus, auf dem sie stehen. Im Kampf und bei der Ausrüstung sind L, X, Y, R die vier Plätze. Die Tasten stehen auf den Buttons, sobald jemand Tasten benutzt, auf dem Handheld von Anfang an. `core/buttons.go`, `hud.go`.
 - `node art/shots/shoot.js dist/web /tmp/shots art/shots/menus.js` geht alle Menüs durch, erst mit Tippen, dann mit Tasten.
 

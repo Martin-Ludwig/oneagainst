@@ -93,16 +93,7 @@ func (h *hud) town(g *core.Game, m *core.Menu, view *scene) {
 	h.aim(p)
 	h.wealth(g.Profile)
 
-	h.text("Rank "+strconv.Itoa(p.Rank), heroX, 308, 3, 0.5, ivory)
-	const steps = 10
-	for i := range steps {
-		x, c := heroX-63+float32(i)*13, rl.Color{R: 109, G: 99, B: 120, A: 255}
-		if i < p.XP*steps/p.NextRankXP() {
-			c = ivory
-		}
-		box(x-2, 338, 12, 12, ink)
-		box(x, 340, 8, 8, c)
-	}
+	h.rank(p, heroX, 308, 3, 1, ivory)
 
 	for i, b := range m.Buttons {
 		x, y, w, height := float32(b.Area.X), float32(b.Area.Y), float32(b.Area.W), float32(b.Area.H)
@@ -124,6 +115,23 @@ func (h *hud) town(g *core.Game, m *core.Menu, view *scene) {
 		default:
 			h.text(b.Label, 14, 30, 2, 0, with(ivory, 0.8))
 		}
+	}
+}
+
+// rank shows the rank with its middle at x, and how far the next one is.
+func (h *hud) rank(p *core.Profile, x, y, z, alpha float32, c rl.Color) {
+	h.text("Rank "+strconv.Itoa(p.Rank), x, y, z, 0.5, with(c, alpha))
+	y += 7*z + 9
+	const steps = 10
+	edge := 4 * (z - 1)
+	gap := edge + 5
+	for i := range steps {
+		left, fill := x-(steps*gap-5)/2+float32(i)*gap, rl.Color{R: 109, G: 99, B: 120, A: 255}
+		if i < p.XP*steps/p.NextRankXP() {
+			fill = c
+		}
+		box(left-2, y, edge+4, edge+4, with(ink, alpha))
+		box(left, y+2, edge, edge, with(fill, alpha))
 	}
 }
 
