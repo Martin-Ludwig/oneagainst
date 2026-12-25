@@ -200,9 +200,9 @@ func TestChallengesAreFair(t *testing.T) {
 		{"clockwork", "set", Loadout{"clock_gears", "clock_oil", "clock_pendulum", "clock_shell"}, nil, 10},
 		{"neon", "boss", defaultLoadout, nil, 15},
 		{"neon", "counter", defaultLoadout, nil, 5},
-		{"neon", "hit", Loadout{"neon_pistol", "neon_patch", "neon_glitch", "neon_rail"}, nil, 5},
-		{"neon", "cracked", Loadout{"neon_pistol", "neon_patch", "neon_glitch", "neon_rail"}, nil, 5},
-		{"neon", "set", Loadout{"neon_pistol", "neon_patch", "neon_glitch", "neon_rail"}, nil, 10},
+		{"neon", "unhurt", Loadout{"neon_pistol", "neon_patch", "neon_rail", "neon_glitch"}, nil, 5},
+		{"neon", "cracked", Loadout{"neon_pistol", "neon_patch", "neon_rail", "neon_glitch"}, nil, 5},
+		{"neon", "set", Loadout{"neon_pistol", "neon_patch", "neon_rail", "neon_glitch"}, nil, 10},
 		{"ritual", "set", Loadout{"ritual_bell", "ritual_meal", "ritual_ward", "ritual_urn"}, nil, 10},
 	} {
 		t.Run(c.area+"/"+c.key, func(t *testing.T) {

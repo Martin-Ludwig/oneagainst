@@ -106,7 +106,7 @@ var sceneries = map[string]scenery{
 		rays:  [2]float32{0.6, 1.1}, lava: [2]float32{0.5, 1.1},
 		flower: "tube", petals: [2]rl.Color{{R: 255, G: 176, B: 220, A: 255}, {R: 25, G: 240, B: 224, A: 255}},
 		bloom: rl.Color{R: 255, G: 60, B: 160, A: 255}, soul: rl.Color{R: 60, G: 240, B: 230, A: 255},
-		tufts: "litter", stiff: [4]bool{true, true, true, true},
+		tufts: "litter", bend: 0.5, stiff: [4]bool{1: true, 2: true, 3: true},
 		air: []weather{
 			{count: 70, vx: -46, vy: 430, size: 1, color: rl.Color{R: 150, G: 176, B: 240, A: 255}, streak: 12},                       // rain
 			{count: 7, vx: -5, vy: -9, size: 70, color: rl.Color{R: 120, G: 60, B: 130, A: 255}, glows: true, flicker: 0.6, low: 170}, // steam

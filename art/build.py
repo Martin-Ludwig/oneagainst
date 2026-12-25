@@ -230,19 +230,24 @@ def tube(state):
 
 
 def litter(kind):
-    """What people drop: a can, a carton of noodles, a bottle with a puddle of light in it, a coil of cable."""
-    w, h = ((14, 13), (20, 20), (20, 12), (26, 11))[kind]; c = Canvas(w, h, w / 2, 1, yaw=26, pitch=14)
-    if kind == 0: c.hull((0, 4.6, 0), neon.drum(4.6, 3.4, 12), 'red'); c.hull((0, 9.4, 0), neon.drum(.5, 2.8, 12), 'steel'); c.hull((0, 4.6, 0), neon.drum(1.2, 3.7, 12), 'white')
+    """What grows and lies between the slabs: weeds, a carton of noodles, a trodden can, a coil of cable."""
+    if kind == 0:
+        r = np.random.default_rng(5); img = np.zeros((9, 18, 4), np.uint8); shades = [hexc(x) for x in ('141c3c', '1c3850', '2c6468', '4c9484')]
+        for i in range(9):
+            x0, lean, L = 9 + r.normal(0, 2.2), r.normal(0, 4), int(r.integers(3, 9))
+            for j in range(L): x = int(round(x0 + lean * (j / 8) ** 1.6)); img[8 - j, np.clip(x, 0, 17)] = (*shades[min(int(j / L * 3 + r.random() * 1.2), 3)], 255)
+        return img
+    w, h = ((14, 13), (18, 18), (13, 8), (24, 9))[kind]; c = Canvas(w, h, w / 2, 1, yaw=26, pitch=14)
     if kind == 1:
-        c.hull((0, 5, 0), slab(5, 5, 4.4, .6), 'white', R=rot('y', 18)); c.hull((0, 5, .3), slab(2.6, 2.4, 4.5, .4), 'red', R=rot('y', 18))
-        for x in (-2, 1): c.tube([(x, 9, 0), (x + 3.4, 17, -1)], [.6], 'rust')
-        for x in (-3, 0, 3): c.blob((x, 10, 0), (2.2, 1.3, 2.4), 'noodle')
-    if kind == 2: c.tube([(-7, 2.6, 0), (2, 2.8, 0)], [2.8], 'teal'); c.tube([(2, 2.8, 0), (7.5, 3, 0)], [2.0, 1.1], 'teal'); c.hull((-2.5, 2.8, 0), neon.disc(2.0, 3.1, 12), 'white')
+        c.hull((0, 4.4, 0), slab(4.4, 4.4, 4.0, .6), 'white', R=rot('y', 18)); c.hull((0, 4.4, .3), slab(2.2, 2.0, 4.1, .4), 'red', R=rot('y', 18))
+        for x in (-2, 1): c.tube([(x, 8, 0), (x + 3, 15, -1)], [.6], 'rust')
+        for x in (-3, 0, 3): c.blob((x * .9, 8.8, 0), (2.0, 1.2, 2.2), 'noodle')
+    if kind == 2: c.hull((0, 2.4, 0), neon.disc(4.0, 2.5, 10), 'red', R=rot('y', 20)); c.hull((0, 2.4, 0), neon.disc(1.0, 2.8, 10), 'white', R=rot('y', 20)); c.hull((-4, 2.4, 0), neon.disc(.5, 2.1, 10), 'steel', R=rot('y', 20))
     if kind == 3:
-        for r, y in ((8.4, 1.6), (7.0, 3.6), (8.0, 5.4)): c.tube([(r * np.cos(a), y, r * .7 * np.sin(a)) for a in np.linspace(0, 2 * np.pi, 21)], [1.3], 'rubber')
-        c.tube([(8, 2, 0), (11, 1.4, 2)], [1.2], 'rubber'); c.blob((11.4, 1.6, 2), 1.4, 'steel')
-    c.cut(h - 1); mats = {k: ([tuple(int(v * .72) for v in x) for x in m[0]], *m[1:]) for k, m in (neon.STREET | {
-        'red': (neon.R('4c1030', '98203c', 'e04848', 'ff9470'), .5), 'white': (neon.R('4c4470', '9088ac', 'd4cce0', 'ffffff'), .3), 'teal': (neon.R('0c3c4c', '1c7c80', '3cc4b0', 'b8fff0'), .7), 'noodle': (neon.R('8c5430', 'd89c48', 'ffdc88'), .2)}).items()}
+        for r, y in ((7.6, 1.4), (6.4, 3.0), (7.2, 4.4)): c.tube([(r * np.cos(a), y, r * .7 * np.sin(a)) for a in np.linspace(0, 2 * np.pi, 21)], [1.2], 'rubber')
+        c.tube([(7, 2, 0), (10, 1.4, 2)], [1.1], 'rubber'); c.blob((10.4, 1.5, 2), 1.3, 'steel')
+    c.cut(h - 1); mats = {k: ([tuple(int(v * .56) for v in x) for x in m[0]], *m[1:]) for k, m in (neon.STREET | {
+        'red': (neon.R('4c1030', '98203c', 'e04848', 'ff9470'), .5), 'white': (neon.R('4c4470', '9088ac', 'd4cce0', 'ffffff'), .3), 'noodle': (neon.R('8c5430', 'd89c48', 'ffdc88'), .2)}).items()}
     return c.finish(mats, front=1, ember=neon.PINK)[0]
 
 

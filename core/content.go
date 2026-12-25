@@ -251,7 +251,7 @@ var allAreas = []Area{
 	{Set: setByID("neon"), Supplies: 6, Rank: 5, Stages: 12, Gold: 16, Challenges: []Challenge{
 		{"boss", beatBoss("Mainframe")},
 		{"counter", movesInARow(150)},
-		{"hit", hitFor(110)},
+		{"unhurt", unhurtFight()},
 		{"cracked", foeHas(5, Cracked, "Cracked")},
 		{"set", winWithSet("neon")},
 	}},
