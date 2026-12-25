@@ -139,6 +139,7 @@ func TestBriefingShowsAreasWithoutSupplies(t *testing.T) {
 	g := NewGame(Options{Store: &memStore{data: []byte(`{"rank":3}`)}})
 	tap(t, g, textExplore)
 	tap(t, g, Areas[1].Place)
+	tap(t, g, textGo)
 	m := g.Screen.(*Menu)
 	if m.Kind != Briefing || !m.Buttons[0].Disabled {
 		t.Errorf("kind %v, start disabled %v; want a briefing that cannot start", m.Kind, m.Buttons[0].Disabled)

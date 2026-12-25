@@ -57,8 +57,9 @@ server.listen(0, async () => {
   };
   for (let i = 0; i < 40; i++) { await page.waitForTimeout(50); await run(1); }
   await tap(460, 324); // explore
-  for (let i = 0; i < Math.floor(area / 3); i++) await tap(580, 435); // next page
-  await tap(110 + area % 3 * 210, 250);
+  await tap(284, 322); // Millstead, because a chosen spot opens when it is tapped again
+  await tap(...[[168, 338], [440, 334], [306, 222], [336, 108], [556, 200], [466, 190], [556, 106]][area]);
+  await tap(546, 436); // go
   await page.waitForTimeout(800);
   await tap(530, 430); // start
   for (let i = 0; i <= shots.at(-1); i++) {

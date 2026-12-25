@@ -33,6 +33,9 @@ const (
 	textConfirm   = "Give up?"
 	textShip      = "Ship"
 	textSkip      = "Skip"
+	textGo        = "Go"
+	textVisit     = "Visit"
+	textView      = "View"
 
 	// What a press did, or why it did nothing.
 	textEquipped   = "%s equipped"
@@ -342,9 +345,26 @@ var (
 	epilogue = []Slide{{Key: "note", Lines: []string{"Another: You really never asked."}}, {Key: "takeoff"}, {Key: "notice"}}
 )
 
+// greenSpots are the spots of Green World in the order of the road. An area is
+// open by its rank, not by the road.
+var greenSpots = []Spot{
+	{Key: shipSpot, Name: "Tiebreaker", At: Point{60, 326}},
+	{Key: "basic", At: Point{168, 338}},
+	{Key: "millstead", Name: "Millstead", At: Point{284, 322}, Lines: []string{"Miller: No wind today. It turns anyway."}},
+	{Key: "fire", At: Point{440, 334}},
+	{Key: "wild", At: Point{306, 222}, Way: []Point{{408, 276}}},
+	{Key: "highbough", Name: "Highbough", At: Point{180, 152}, Way: []Point{{224, 208}},
+		Lines: []string{"Lookout: At night you can see the lights of Midnight."},
+		Later: []string{"Lookout: Something big flew past. It was humming."}},
+	{Key: "ritual", At: Point{336, 108}},
+	{Key: "neon", At: Point{466, 190}, Way: []Point{{412, 140}}},
+	{Key: "clockwork", At: Point{556, 200}},
+	{Key: "dawn", At: Point{556, 106}},
+}
+
 // Worlds group the areas. The names are preliminary, like all others.
 var Worlds = []World{
-	{ID: "green", Name: "Green World", Areas: Areas, Finale: firstLight, Achievements: []Achievement{
+	{ID: "green", Name: "Green World", Areas: Areas, Finale: firstLight, Spots: greenSpots, Achievements: []Achievement{
 		{Key: "foes", Name: "Pest Control", Text: "Defeat 250 foes", Need: 250, count: foesBeaten},
 		{Key: "perfects", Name: "Metronome", Text: "Finish 500 moves perfectly", Need: 500, count: perfectsDone},
 		{Key: "narrow", Name: "Close Call", Text: "Win a fight with 10 HP or less left", Need: 1, count: narrowWins},

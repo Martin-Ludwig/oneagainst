@@ -40,6 +40,9 @@ func awaitPictures() {
 // first round the page may store the game for offline use, see index.html.
 func stock() {
 	for round := 0; ; round++ {
+		maps := mapPictures() // while they do not exist, others stand in
+		fetch(maps)
+		await(maps)
 		missing := false
 		for _, a := range core.Places() {
 			names := picturesOf(a.Set)

@@ -29,6 +29,10 @@ func (g *Game) showStory(slides []Slide, then func()) {
 func (s *Story) Slide() Slide { return s.Slides[s.Now] }
 
 func (s *Story) layout() {
+	if len(s.Slides) == 1 { // there is nothing to skip
+		s.Buttons = []Button{{Label: textContinue, Area: Rect{0, 0, 640, 480}, Disabled: s.Age < slideAfter, Do: s.next}}
+		return
+	}
 	s.Buttons = []Button{ // the whole screen goes on
 		{Label: textContinue, Area: Rect{0, 72, 640, 408}, Disabled: s.Age < slideAfter, Do: s.next},
 		{Label: textSkip, Area: Rect{528, 0, 112, 72}, Do: s.then},

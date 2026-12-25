@@ -21,11 +21,13 @@ func TestTheRoofOpensWithTheSixthPart(t *testing.T) {
 		if parts == len(Parts) {
 			g.Profile.Rank = 1 // and is not needed
 		}
-		g.showAreas(len(Areas))
-		tap(t, g, firstLight.Place)
-		m := g.Screen.(*Menu)
-		if open := m.Kind == Briefing; open != (parts == len(Parts)) {
-			t.Errorf("with %d parts the roof is open: %v", parts, open)
+		g.showMap("ship")
+		if g.Screen.(*Map).Spot().Key != firstLight.ID { // it is chosen once the story leads there
+			tap(t, g, firstLight.Place)
+		}
+		tap(t, g, textGo)
+		if m, ok := g.Screen.(*Menu); (ok && m.Kind == Briefing) != (parts == len(Parts)) {
+			t.Errorf("with %d parts the roof is open: %v", parts, ok)
 		}
 		if note, _ := g.Note(); parts < len(Parts) && note != "Needs 6 ship parts. The bosses have them" {
 			t.Errorf("the closed roof answers %q", note)
@@ -98,8 +100,8 @@ func TestTheFinaleTellsItsStoryOnce(t *testing.T) {
 	fight(true)
 	atTheRoof()
 	g.Update(Input{Back: true}, 0)
-	if m := g.Screen.(*Menu); m.Buttons[m.Selected].Label != firstLight.Place {
-		t.Error("back does not lead to the card of the roof")
+	if m, ok := g.Screen.(*Map); !ok || m.Spot().Key != firstLight.ID {
+		t.Error("back does not lead to the roof on the map")
 	}
 }
 

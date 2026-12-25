@@ -11,21 +11,19 @@ type MenuKind int
 
 const (
 	Town MenuKind = iota
-	AreaList
 	OptionList
 	Briefing // an area with its challenges
 	Trophies // a world with its achievements
 )
 
-// Menu is a screen that only has a headline and buttons: the town, the area
-// list, the options and whatever lists goals.
+// Menu is a screen that only has a headline and buttons: the town, the options
+// and whatever lists goals.
 type Menu struct {
 	ButtonList
 	Kind    MenuKind
 	Heading string
-	Page    int    // of the area list
 	Area    Area   // of the briefing
-	World   *World // of the area list and the trophies
+	World   *World // of the trophies
 	back    func() // nil on the town screen
 }
 
@@ -35,23 +33,15 @@ func (m *Menu) Update(in Input, _ time.Duration) {
 		m.back()
 		return
 	}
-	// Walking on at the edge of the areas turns the page.
-	if m.Kind == AreaList && m.Selected < len(m.Areas()) {
-		if in.Left && m.Selected == 0 {
-			in = Input{Key: KeyL}
-		} else if in.Right && m.Selected == len(m.Areas())-1 {
-			in = Input{Key: KeyR}
-		}
-	}
 	m.press(in)
 }
 
 func (g *Game) showTown() {
 	m := &Menu{Kind: Town, Heading: Title}
 	m.Buttons = []Button{
-		{Label: textExplore, Area: Rect{300, 284, 324, 80}, Do: func() { g.showAreas(g.area) }},
+		{Label: textExplore, Area: Rect{300, 284, 324, 80}, Do: func() { g.showMap(g.at) }},
 		{Label: textEquipment, Do: func() { g.showEquipment(false, 0, g.showTown) }},
-		{Label: textShip, Do: g.showShip},
+		{Label: textShip, Do: func() { g.showShip(g.showTown) }},
 		{Label: textTraining, Do: g.showTraining},
 		{Label: textOptions, Do: g.showOptions},
 	}
@@ -71,59 +61,13 @@ func (g *Game) showTown() {
 	g.Screen = m
 }
 
-// areasPerPage is how many areas fit next to each other.
-const areasPerPage = 3
-
-// Areas are the ones on the page that is open.
-func (m *Menu) Areas() []Area {
-	first := m.Page * areasPerPage
-	all := Places()
-	return all[first:min(first+areasPerPage, len(all))]
-}
-
-// Pages is the number of pages of the area list.
-func (m *Menu) Pages() int {
-	return (len(Places()) + areasPerPage - 1) / areasPerPage
-}
-
-// showAreas opens the page with an area, the index is that in Places.
-func (g *Game) showAreas(selected int) {
-	page := selected / areasPerPage
-	m := &Menu{Kind: AreaList, Page: page, back: g.showTown}
-	m.World = WorldOf(m.Areas()[0])
-	m.Heading = m.World.Name
-	left := int32(16)
-	if len(m.Areas()) == 1 {
-		left += 206 // in the middle
-	}
-	for i, a := range m.Areas() {
-		m.Buttons = append(m.Buttons, Button{
-			Label:    a.Place,
-			Area:     Rect{left + int32(i)*206, 76, 196, 306},
-			Disabled: !g.Profile.MayEnter(a),
-			Why:      a.needs(),
-			Do:       func() { g.showBriefing(a) },
-		})
-	}
-	m.Buttons = append(m.Buttons, Button{Label: textTrophies, Area: Rect{124, 392, 392, 88}, Key: KeyY, Do: func() { g.showTrophies(m.World, selected) }})
-	if page > 0 {
-		m.Buttons = append(m.Buttons, Button{Label: textPrevious, Area: Rect{0, 392, 116, 88}, Key: KeyL, Do: func() { g.showAreas(page*areasPerPage - 1) }})
-	}
-	if page < m.Pages()-1 {
-		m.Buttons = append(m.Buttons, Button{Label: textNext, Area: Rect{524, 392, 116, 88}, Key: KeyR, Do: func() { g.showAreas((page + 1) * areasPerPage) }})
-	}
-	m.Buttons = append(m.Buttons, Button{Label: textBack, Area: Corner, Do: g.showTown})
-	m.Selected = selected % areasPerPage
-	g.Screen = m
-}
-
 // MayEnter reports whether an area is open.
 func (p *Profile) MayEnter(a Area) bool {
 	return p.Rank >= a.Rank && p.PartsFound() >= a.Parts
 }
 
-// needs says what it takes to open the area.
-func (a Area) needs() string {
+// Needs says what it takes to open the area.
+func (a Area) Needs() string {
 	if a.Parts > 0 {
 		return fmt.Sprintf(textNeedParts, a.Parts)
 	}
@@ -133,8 +77,7 @@ func (a Area) needs() string {
 // showBriefing is the last stop before an area: its challenges, its scouts and
 // the supplies it takes.
 func (g *Game) showBriefing(a Area) {
-	g.area = max(slices.IndexFunc(Places(), func(b Area) bool { return b.ID == a.ID }), 0)
-	back := func() { g.showAreas(g.area) }
+	back := func() { g.showMap(a.ID) }
 	m := &Menu{Kind: Briefing, Heading: a.Place, Area: a, back: back}
 	// After a purchase the same button is ready for the next one.
 	again := func(key Key) {
@@ -185,8 +128,8 @@ func (m *Menu) with(key Key) int {
 }
 
 // showTrophies lists the achievements of a world.
-func (g *Game) showTrophies(w *World, area int) {
-	back := func() { g.showAreas(area) }
+func (g *Game) showTrophies(w *World, spot string) {
+	back := func() { g.showMap(spot) }
 	g.Screen = &Menu{
 		Kind: Trophies, Heading: textTrophies, World: w, back: back,
 		ButtonList: ButtonList{Buttons: []Button{{Label: textBack, Area: Corner, Do: back}}},

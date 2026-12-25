@@ -96,7 +96,8 @@ type World struct {
 	ID           string
 	Name         string
 	Areas        []Area
-	Finale       Area // opens when the ship is complete
+	Spots        []Spot // on the map, in the order of the road
+	Finale       Area   // opens when the ship is complete
 	Achievements []Achievement
 }
 

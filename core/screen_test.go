@@ -44,45 +44,6 @@ func beat(t *testing.T, g *Game, area int) *Run {
 	return r
 }
 
-func TestAreaListHasPages(t *testing.T) {
-	g := NewGame(Options{})
-	tap(t, g, textExplore)
-	m := g.Screen.(*Menu)
-	if len(m.Areas()) != 3 {
-		t.Errorf("%d areas on the first page, want 3", len(m.Areas()))
-	}
-	g.Update(Input{Key: KeyL}, 0) // there is none before
-	if g.Screen != Screen(m) {
-		t.Error("turned before the first page")
-	}
-	g.Update(Input{Key: KeyR}, 0)
-	if a := g.Screen.(*Menu).Areas(); len(a) != 3 || a[2].Place != "Neon Alley" {
-		t.Errorf("second page = %v", a)
-	}
-}
-
-// The areas are one long row, whatever page they are on.
-func TestWalkingAlongTheAreas(t *testing.T) {
-	g := NewGame(Options{})
-	g.showAreas(0)
-	at := func() string {
-		m := g.Screen.(*Menu)
-		return m.Buttons[m.Selected].Label
-	}
-	for _, a := range Places() {
-		if at() != a.Place {
-			t.Fatalf("at %q, want %q", at(), a.Place)
-		}
-		g.Update(Input{Right: true}, 0)
-	}
-	for range len(Places()) - 1 {
-		g.Update(Input{Left: true}, 0)
-	}
-	if at() != Places()[0].Place {
-		t.Errorf("back at %q, want %q", at(), Places()[0].Place)
-	}
-}
-
 // reachable checks that the d-pad leads from the first button to all others.
 func reachable(t *testing.T, name string, l ButtonList) {
 	t.Helper()
@@ -128,23 +89,21 @@ func TestButtonsAreLargeEnough(t *testing.T) {
 	check("town", g.Screen.(*Menu).ButtonList)
 	g.showStory(prologue, g.showTown)
 	check("story", g.Screen.(*Story).ButtonList)
-	g.showShip()
+	g.showShip(g.showTown)
 	check("ship", g.Screen.(*Ship).ButtonList)
 	g.showFound(&Parts[0], g.showTown)
 	check("found part", g.Screen.(*Discovery).ButtonList)
-	g.showAreas(0)
-	check("areas", g.Screen.(*Menu).ButtonList)
-	g.showAreas(len(Areas) - 1)
-	check("middle areas", g.Screen.(*Menu).ButtonList)
-	g.showAreas(len(Places()) - 1)
-	check("last areas", g.Screen.(*Menu).ButtonList)
+	g.showMap("basic")
+	check("map", g.Screen.(*Map).ButtonList)
+	g.showStory([]Slide{{Key: "town_millstead"}}, g.showTown)
+	check("visit", g.Screen.(*Story).ButtonList)
 	g.showBriefing(firstLight)
 	check("briefing of the finale", g.Screen.(*Menu).ButtonList)
 	g.showBriefing(Areas[0])
 	check("free briefing", g.Screen.(*Menu).ButtonList)
 	g.showBriefing(Areas[1])
 	check("briefing", g.Screen.(*Menu).ButtonList)
-	g.showTrophies(&Worlds[0], 0)
+	g.showTrophies(&Worlds[0], "basic")
 	check("trophies", g.Screen.(*Menu).ButtonList)
 	g.showOptions()
 	check("options", g.Screen.(*Menu).ButtonList)

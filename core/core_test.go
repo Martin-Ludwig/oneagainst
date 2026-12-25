@@ -17,6 +17,8 @@ func tap(t *testing.T, g *Game, label string) {
 	t.Helper()
 	var list ButtonList
 	switch s := g.Screen.(type) {
+	case *Map:
+		list = s.ButtonList
 	case *Menu:
 		list = s.ButtonList
 	case *Run:
@@ -100,9 +102,11 @@ func TestNextStageKeepsHPAndEnergy(t *testing.T) {
 func TestAreasNeedRankAndSupplies(t *testing.T) {
 	g := NewGame(Options{})
 	tap(t, g, textExplore)
-	m := g.Screen.(*Menu)
-	if m.Buttons[0].Disabled || !m.Buttons[1].Disabled {
-		t.Error("a new player should reach exactly the first area")
+	for i := range Worlds[0].Spots {
+		s := &Worlds[0].Spots[i]
+		if open := g.Profile.Spot(s) != SpotShut; s.Area() != nil && open != (s.Key == Areas[0].ID) {
+			t.Errorf("%s is open for a new player: %v", s.Title(), open)
+		}
 	}
 }
 
@@ -111,6 +115,7 @@ func TestBuyingSuppliesIsSaved(t *testing.T) {
 	g := NewGame(Options{Store: store})
 	tap(t, g, textExplore)
 	tap(t, g, Areas[1].Place)
+	tap(t, g, textGo)
 	m := g.Screen.(*Menu)
 	if !m.Buttons[0].Disabled || m.Buttons[m.Selected].Label != textBuy {
 		t.Error("without supplies the next step should be to buy some")

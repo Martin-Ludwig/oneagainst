@@ -6,12 +6,12 @@ module.exports = async ({shot, tap, wait, save, page}) => {
   for (let i = 0; i < 3; i++) await go(320, 300);
   await shot('new');
   await go(460, 324); // explore
-  await shot('new-areas');
-  await go(110, 250);
+  await shot('new-map');
+  await go(546, 436); // go
   await shot('new-meadow');
   await save({rank: 3, xp: 90, gold: 65, supplies: 1, scouts: {fire: 2}, challenges: ['fire/burn', 'basic/boss'], imprints: {}});
   await go(460, 324);
-  await go(320, 250); // cinder works
+  await go(546, 436); // go to cinder works, where the story goes on
   await shot('touch-supplies');
   await go(320, 430); // buy
   await shot('touch-bought');
@@ -19,15 +19,12 @@ module.exports = async ({shot, tap, wait, save, page}) => {
   await key('ArrowDown');
   await shot('keys-town');
   await key('ArrowUp', 'a');
-  await key('ArrowRight');
-  await shot('keys-areas');
+  await shot('keys-map');
   await key('a');
   await shot('keys-supplies');
   await key('a');
   await shot('keys-ready');
-  await key('b', 'r');
-  await shot('keys-areas-2');
-  await key('y');
+  await key('b', 'y');
   await shot('keys-achievements');
   await key('b', 'b', 'ArrowDown', 'ArrowLeft', 'ArrowLeft', 'a');
   await shot('keys-equipment');
@@ -37,7 +34,7 @@ module.exports = async ({shot, tap, wait, save, page}) => {
   await shot('keys-gems');
   await key('b', 'b', 'ArrowRight', 'ArrowRight', 'a');
   await shot('keys-options');
-  await key('b', 'ArrowUp', 'a', 'ArrowLeft', 'ArrowLeft', 'a', 'a');
+  await key('b', 'ArrowUp', 'a', 'ArrowLeft', 'ArrowLeft', 'a', 'a'); // back along the road to the meadow
   await wait(2500);
   await shot('keys-fight');
   await key('b');

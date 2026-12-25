@@ -1,6 +1,7 @@
 package main
 
 import (
+	"strings"
 	"time"
 
 	"oneagainst/core"
@@ -8,14 +9,14 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
-// story shows a slide of the story. Its picture is story_<key>, half as large
-// as the screen. Without it the words stand in front of the meadow.
+// story shows a slide of the story. Its picture is half as large as the
+// screen. Without it the words stand in front of the meadow.
 func (h *hud) story(s *core.Story, view *scene) {
 	slide := s.Slide()
-	name := "story_" + slide.Key
+	name := pictureOf(slide)
 	for _, next := range s.Slides { // none of them keeps the player waiting
 		if next.Key != meetingKey {
-			fetch([]string{"story_" + next.Key})
+			fetch([]string{pictureOf(next)})
 		}
 	}
 	if slide.Key == meetingKey {
@@ -35,12 +36,21 @@ func (h *hud) story(s *core.Story, view *scene) {
 		y = h.paragraph(line, 320, y, 2, 0.5, 560, with(ivory, in)) + 8
 	}
 
-	skip := s.Buttons[1]
-	h.text(skip.Label, 580, 28, 2, 0.5, with(ivory, 0.8))
-	if h.keys {
-		h.key("B", 624, 36)
+	if len(s.Buttons) > 1 {
+		h.text(s.Buttons[1].Label, 580, 28, 2, 0.5, with(ivory, 0.8))
+		if h.keys {
+			h.key("B", 624, 36)
+		}
 	}
 	h.mark("onward", 610, 466+3*pulse(0.7), 2, solid, with(ivory, in))
+}
+
+// pictureOf names the picture of a slide. Those of towns have their own prefix.
+func pictureOf(s core.Slide) string {
+	if strings.HasPrefix(s.Key, "town_") {
+		return s.Key
+	}
+	return "story_" + s.Key
 }
 
 // meetingKey is the one slide without a picture: the two stand on the roof.

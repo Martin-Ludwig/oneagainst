@@ -1,0 +1,285 @@
+package core
+
+import (
+	"math"
+	"slices"
+	"time"
+)
+
+// Spot is a place on the map of a world: an area, a town or the ship.
+type Spot struct {
+	Key   string  // the ID of its area, or a name of its own that also names the picture of a town
+	Name  string  // of a town or the ship, an area has its own
+	At    Point   // its middle on the screen
+	Way   []Point // where the road from the spot before bends, it is round everywhere
+	Lines []string
+	Later []string // what is said in town once the finale of the world is won, if it changes
+}
+
+// shipSpot is the key of the ship on every map.
+const shipSpot = "ship"
+
+// SpotState is what the map shows of a spot.
+type SpotState int
+
+const (
+	SpotShut SpotState = iota
+	SpotOpen
+	SpotFound // its boss was beaten
+)
+
+// Area is what can be explored at the spot, nil in a town and at the ship.
+func (s *Spot) Area() *Area {
+	all := Places()
+	if i := slices.IndexFunc(all, func(a Area) bool { return a.ID == s.Key }); i >= 0 {
+		return &all[i]
+	}
+	return nil
+}
+
+// Title is what the spot is called.
+func (s *Spot) Title() string {
+	if a := s.Area(); a != nil {
+		return a.Place
+	}
+	return s.Name
+}
+
+// Town reports whether people live here.
+func (s *Spot) Town() bool { return len(s.Lines) > 0 }
+
+// beaten reports whether the boss of an area was beaten once.
+func (p *Profile) beaten(area string) bool {
+	return slices.Contains(p.Challenges, area+"/"+bossKey)
+}
+
+// Spot tells what the map shows of a spot.
+func (p *Profile) Spot(s *Spot) SpotState {
+	switch a := s.Area(); {
+	case a == nil:
+		return SpotOpen
+	case !p.MayEnter(*a):
+		return SpotShut
+	case p.beaten(a.ID):
+		return SpotFound
+	}
+	return SpotOpen
+}
+
+// next is where the story of a world goes on: the first open area whose boss
+// is unbeaten. If all of them wait for a higher rank, it is the hardest one that
+// is open. It is nil once the finale is won.
+func (p *Profile) next(w *World) *Spot {
+	if p.beaten(w.Finale.ID) {
+		return nil
+	}
+	id := ""
+	for _, a := range w.places() {
+		if !p.MayEnter(a) {
+			continue
+		}
+		id = a.ID
+		if !p.beaten(a.ID) {
+			break
+		}
+	}
+	return w.spot(id)
+}
+
+// spot is the one with a key, nil if there is none.
+func (w *World) spot(key string) *Spot {
+	if i := slices.IndexFunc(w.Spots, func(s Spot) bool { return s.Key == key }); i >= 0 {
+		return &w.Spots[i]
+	}
+	return nil
+}
+
+// Map shows a world. Choosing a spot sends the hero there and describes it, the
+// large button acts. The first buttons are the spots.
+type Map struct {
+	ButtonList
+	World *World
+	Focus int     // the spot that is described
+	Next  *Spot   // where the story goes on, nil when it is over
+	Road  []Point // from the first spot to the last one
+	stops []int   // where on the road the spots are
+	game  *Game
+	walk  walk
+}
+
+// walk is the way of the hero along the road, measured from its start.
+type walk struct {
+	from, to float32
+	age      time.Duration
+}
+
+// walkTime is how long the hero needs for any way.
+const walkTime = 450 * time.Millisecond
+
+// showMap opens the map with a spot. Whenever the story goes on somewhere else
+// than before, it is that spot instead, so that nobody has to look for it.
+func (g *Game) showMap(key string) {
+	m := &Map{World: &Worlds[0], game: g}
+	for i := range Worlds {
+		if Worlds[i].spot(key) != nil {
+			m.World = &Worlds[i]
+		}
+	}
+	m.Road, m.stops = m.World.road()
+	m.Next = g.Profile.next(m.World)
+	if m.Next != nil && m.Next.Key != g.next {
+		g.next, key = m.Next.Key, m.Next.Key
+	}
+	m.Focus = max(m.index(key), 0)
+	m.Selected = m.Focus
+	start := m.along(max(m.index(g.at), 0)) // a new game starts at the ship
+	m.walk = walk{from: start, to: m.along(m.Focus)}
+	g.at = m.Spot().Key
+	m.layout()
+	g.Screen = m
+}
+
+func (m *Map) index(key string) int {
+	return slices.IndexFunc(m.World.Spots, func(s Spot) bool { return s.Key == key })
+}
+
+// Spot is the one that is described.
+func (m *Map) Spot() *Spot { return &m.World.Spots[m.Focus] }
+
+const spotSize = 76
+
+func (m *Map) layout() {
+	m.Buttons = m.Buttons[:0]
+	for i := range m.World.Spots {
+		s := &m.World.Spots[i]
+		m.Buttons = append(m.Buttons, Button{
+			Label: s.Title(),
+			Area:  Rect{s.At.X - spotSize/2, s.At.Y - spotSize/2, spotSize, spotSize},
+			Do:    func() { m.choose(i) },
+		})
+	}
+	m.Buttons = append(m.Buttons, m.action(),
+		Button{Label: textTrophies, Area: Rect{380, 392, 72, 88}, Key: KeyY, Do: func() { m.game.showTrophies(m.World, m.Spot().Key) }},
+		Button{Label: textBack, Area: Corner, Do: m.game.showTown},
+	)
+}
+
+// Action is the index of the large button.
+func (m *Map) Action() int { return len(m.World.Spots) }
+
+// action is what can be done at the spot.
+func (m *Map) action() Button {
+	s, g := m.Spot(), m.game
+	b := Button{Area: Rect{456, 392, 184, 88}}
+	back := func() { g.showMap(s.Key) }
+	switch a := s.Area(); {
+	case a != nil:
+		b.Label, b.Do = textGo, func() { g.showBriefing(*a) }
+		b.Disabled, b.Why = !g.Profile.MayEnter(*a), a.Needs()
+	case s.Town():
+		lines := s.Lines
+		if s.Later != nil && g.Profile.beaten(m.World.Finale.ID) {
+			lines = s.Later
+		}
+		b.Label, b.Do = textVisit, func() { g.showStory([]Slide{{Key: "town_" + s.Key, Lines: lines}}, back) }
+	default:
+		b.Label, b.Do = textView, func() { g.showShip(back) }
+	}
+	return b
+}
+
+// choose describes a spot. Whoever presses the same one again wants to go there.
+func (m *Map) choose(i int) {
+	if i == m.Focus {
+		m.do(m.Buttons[m.Action()])
+		return
+	}
+	m.focus(i)
+}
+
+func (m *Map) focus(i int) {
+	m.walk = walk{from: m.walk.now(), to: m.along(i)}
+	m.Focus = i
+	m.game.at = m.Spot().Key
+	m.layout()
+}
+
+// Update handles one frame: input first, then time passes.
+func (m *Map) Update(in Input, dt time.Duration) {
+	if in.Back {
+		m.game.showTown()
+		return
+	}
+	if spots := len(m.World.Spots); in.Up && m.Selected >= spots && m.Buttons[m.Selected].Area != Corner {
+		m.Selected = m.Focus // from the bar back to the spot it describes
+	} else {
+		m.press(in)
+		if in.moved() && m.Selected < spots && m.Selected != m.Focus {
+			m.focus(m.Selected)
+		}
+	}
+	m.walk.age += dt
+}
+
+// now is how far along the road the hero is.
+func (w walk) now() float32 {
+	share := min(float32(w.age)/float32(walkTime), 1)
+	return w.from + (w.to-w.from)*share
+}
+
+// bends is how many straight pieces make up the road between two points.
+const bends = 8
+
+// road is a curve through all spots and the bends between them (Catmull-Rom),
+// and where on it the spots are.
+func (w *World) road() (road []Point, stops []int) {
+	var through []Point
+	for i := range w.Spots {
+		through = append(append(through, w.Spots[i].Way...), w.Spots[i].At)
+		stops = append(stops, (len(through)-1)*bends)
+	}
+	at := func(i int) Point { return through[min(max(i, 0), len(through)-1)] }
+	for i := range len(through) - 1 {
+		a, b, c, d := at(i-1), at(i), at(i+1), at(i+2)
+		for k := range bends {
+			t := float64(k) / bends
+			curve := func(a, b, c, d int32) int32 {
+				p, q, r, s := float64(a), float64(b), float64(c), float64(d)
+				return int32(math.Round((2*q + (r-p)*t + (2*p-5*q+4*r-s)*t*t + (3*q-p-3*r+s)*t*t*t) / 2))
+			}
+			road = append(road, Point{curve(a.X, b.X, c.X, d.X), curve(a.Y, b.Y, c.Y, d.Y)})
+		}
+	}
+	return append(road, at(len(through)-1)), stops
+}
+
+// along is how far the i-th spot is from the first one on the road.
+func (m *Map) along(i int) float32 {
+	way := float32(0)
+	for k := range m.stops[i] {
+		way += apart(m.Road[k], m.Road[k+1])
+	}
+	return way
+}
+
+func apart(a, b Point) float32 {
+	return float32(math.Hypot(float64(b.X-a.X), float64(b.Y-a.Y)))
+}
+
+// Hero is where the hero is on the screen, whether they walk, and whether that
+// is to the left.
+func (m *Map) Hero() (x, y float32, walks, left bool) {
+	now := m.walk.now()
+	walks = now != m.walk.to
+	for k := range m.Road[1:] {
+		a, b := m.Road[k], m.Road[k+1]
+		long := apart(a, b)
+		if now <= long || k == len(m.Road)-2 {
+			share := min(now/long, 1)
+			left = walks && (b.X < a.X) == (m.walk.to > m.walk.from)
+			return float32(a.X) + float32(b.X-a.X)*share, float32(a.Y) + float32(b.Y-a.Y)*share, walks, left
+		}
+		now -= long
+	}
+	return 0, 0, false, false // no road is that short
+}

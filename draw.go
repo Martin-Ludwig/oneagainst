@@ -1,7 +1,6 @@
 package main
 
 import (
-	"fmt"
 	"strconv"
 	"time"
 
@@ -29,6 +28,8 @@ func draw(g *core.Game, view *scene, h *hud) {
 		h.pack(g, s, view)
 	case *core.Ship:
 		h.ship(g, s, view)
+	case *core.Map:
+		h.worldMap(g, s, view)
 	case *core.Story:
 		h.story(s, view)
 	case *core.Discovery:
@@ -37,8 +38,6 @@ func draw(g *core.Game, view *scene, h *hud) {
 		switch s.Kind {
 		case core.Town:
 			h.town(g, s, view)
-		case core.AreaList:
-			h.areas(g, s, view)
 		case core.OptionList:
 			h.options(g, s, view)
 		case core.Briefing:
@@ -144,83 +143,6 @@ func (h *hud) wealth(p core.Profile) {
 func (h *hud) heading(m *core.Menu) {
 	h.leave(0.9)
 	h.text(m.Heading, 84, 24, 4, 0, ivory)
-}
-
-// areas shows every area as a window into it, three on a page.
-func (h *hud) areas(g *core.Game, m *core.Menu, view *scene) {
-	view.drawMenu(0.35, nil)
-	h.heading(m)
-	h.wealth(g.Profile)
-	p := &g.Profile
-	for i, a := range m.Areas() {
-		r := m.Buttons[i].Area
-		x, y, w, height := float32(r.X), float32(r.Y), float32(r.W), float32(r.H)
-		mid := x + w/2
-		shut := !p.MayEnter(a)
-		dim, color := float32(1), rl.White
-		if shut {
-			dim, color = 0.3, locked
-		}
-		box(x-3, y-3, w+6, height+6, ink)
-		view.postcard(rl.Rectangle{X: x, Y: y, Width: w, Height: 206}, a.Place, dim)
-		box(x, y+206, w, height-206, rl.Color{R: 24, G: 18, B: 34, A: 255})
-		if part := core.PartOf(a.ID); part != nil { // what the ship needs from here
-			c := locked
-			if p.Has(part) {
-				c = gold
-			}
-			h.partSign(p, part, x+146, y+200, 1)
-			h.text(part.Name, x+10, y+186, 2, 0, c)
-		}
-		h.text(a.Place, mid, y+216, 2, 0.5, color)
-		if shut {
-			h.mark("lock", mid, y+130, 4, solid, locked)
-			need, what, z := "Opens at", "Rank "+strconv.Itoa(a.Rank), float32(3)
-			if a.Parts > 0 {
-				need, what, z = "Needs", fmt.Sprintf("%d ship parts", a.Parts), 2
-			}
-			h.text(need, mid, y+242, 2, 0.5, locked)
-			h.text(what, mid, y+264, z, 0.5, ivory)
-			continue
-		}
-		found, all := p.Found(a.Set)
-		goals, costs := y+237, y+277
-		if all == 0 { // two lines share the room of three
-			goals, costs = goals+8, costs-6
-		}
-		h.count("trophy", "Goals", fmt.Sprintf("%d/%d", p.ChallengesDone(a), len(a.Challenges)), x+12, goals, w-26, gold)
-		if all > 0 {
-			h.count("slots", "Skills", fmt.Sprintf("%d/%d", found, all), x+12, y+257, w-26, hue(a.Color))
-		}
-		cost := "Free"
-		if a.Supplies > 0 {
-			cost = strconv.Itoa(a.Supplies)
-		}
-		h.count("packSmall", "Costs", cost, x+12, costs, w-26, amber)
-	}
-
-	for _, b := range m.Buttons[len(m.Areas()):] {
-		x, y := float32(b.Area.X), float32(b.Area.Y)
-		mid := x + float32(b.Area.W)/2
-		switch b.Key {
-		case core.KeyL:
-			h.mark("door", mid, y+62, 4, solid, ivory)
-		case core.KeyR:
-			h.mark("onward", mid, y+62, 4, solid, ivory)
-		case core.KeyY:
-			h.plate(b.Area)
-			h.mark("trophy", x+42, y+60, 2, solid, gold)
-			h.text(b.Label, x+76, y+20, 3, 0, ivory)
-			h.text(fmt.Sprintf("%d of %d earned", p.AchievementsEarned(m.World), len(m.World.Achievements)), x+76, y+52, 2, 0, locked)
-		}
-	}
-}
-
-// count is a line with a sign, a word and how much there is of something.
-func (h *hud) count(sign, word, n string, x, y, w float32, c rl.Color) {
-	h.mark(sign, x+9, y+15, 1, solid, c)
-	h.text(word, x+24, y, 2, 0, locked)
-	h.text(n, x+w, y, 2, 1, ivory)
 }
 
 func (h *hud) options(g *core.Game, m *core.Menu, view *scene) {

@@ -23,9 +23,10 @@ type Options struct {
 type Game struct {
 	Screen  Screen
 	Profile Profile
-	Keys    bool // the player uses keys or a gamepad, so the selection matters
-	area    int  // the one played last, in Places
-	item    int  // the one chosen last in town
+	Keys    bool   // the player uses keys or a gamepad, so the selection matters
+	at      string // the spot of the map where the hero is
+	next    string // the one where the story went on when the map was open last
+	item    int    // the one chosen last in town
 	note    string
 	noted   time.Duration // time left to show the note
 	options Options

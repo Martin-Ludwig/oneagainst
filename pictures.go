@@ -17,6 +17,24 @@ var startPictures = append([]string{
 	"ship", "parts", "hero", "hero_light", "hopper", "hopper_light",
 }, meadow.pictures()...)
 
+// mapPictures are the maps and their towns, the first that are needed after
+// the start.
+func mapPictures() []string {
+	var names []string
+	for i := range core.Worlds {
+		w := &core.Worlds[i]
+		names = append(names, mapOf(w))
+		for j := range w.Spots {
+			if w.Spots[j].Town() {
+				names = append(names, "town_"+w.Spots[j].Key)
+			}
+		}
+	}
+	return names
+}
+
+func mapOf(w *core.World) string { return "map_" + w.ID }
+
 // pictures are the layers of a scenery.
 func (s scenery) pictures() []string {
 	names := []string{}

@@ -70,7 +70,7 @@ Im Doc offen, so umgesetzt:
 - 352 Leben, 40 % Schaden, 0,5 s Pause zwischen zwei Zügen. Die Pause hilft langsamen Spielern mehr als weniger Leben.
 - Siege in der Simulation über alle 11.089 erreichbaren Loadouts: gut 100 % (21 s), durchschnittlich 99 % (28 s), langsam 80 % (40 s). Aussichtslos ist für gute Spieler keines, für durchschnittliche vier, alle mit Neon Pistol und Parting Howl ohne Helfer. Nachmessen: `go test ./core -run Rival -search -v` (mehrere Minuten).
 - Belohnung: 40 Gold und höchstens 12 Erfahrung, weil weniger als acht Kämpfe (`fullRun`) weniger Erfahrung zahlen. Keine Scouts, kein Pack. Je Minute bringt Neon Alley mehr, das hält ein Test fest.
-- Es ist die siebte Karte der Gebietsliste (`Places` in `core/challenge.go`), von Anfang an zu sehen, und öffnet sich mit dem sechsten Teil statt mit einem Rang (`Area.Parts`, `MayEnter`). Seine Challenges zählen für die Achievements der Welt mit.
+- Es ist der letzte Ort auf der Karte, von Anfang an zu sehen, und öffnet sich mit dem sechsten Teil statt mit einem Rang (`Area.Parts`, `MayEnter`). Seine Challenges zählen für die Achievements der Welt mit.
 - Vor dem ersten Kampf reden die beiden (`meeting`), nach dem ersten Sieg folgen drei Bilder (`epilogue`) und der Startbildschirm. Bei Wiederholungen entfällt beides. Das Ergebnis heißt immer „Another got away“.
 
 **Das Schiff (seit 0.23.0):** Das Ziel des Spiels. Das Schiff steht kaputt in der Wiese, sechs Teile fehlen, jeder Boss hat eines (`core/ship.go`, Texte als `Parts` in `core/content.go`).
@@ -121,9 +121,15 @@ Im Doc offen, so umgesetzt:
 
 **Training:** eigenes Loadout mit allen 93 Skills und voller Kraft. Die Puppe holt alle 5 s langsam aus (Blutung für den Helden, Rage für sich), damit man Unterbrechen, Schutz, Reinigen und Entfernen ausprobieren kann.
 
-**Menüs:** Startbildschirm, dann Gebietsauswahl, dann der letzte Halt vor dem Gebiet, dann der Kampf. Zurück ist immer oben links und auf B.
+**Menüs:** Startbildschirm, dann die Karte, dann der letzte Halt vor dem Gebiet, dann der Kampf. Zurück ist immer oben links und auf B.
 
 - Jeder Bildschirm hat einen hellen Button für den üblichen nächsten Schritt. Alles, was Gold kostet, steht in Worten auf dem Button.
+- **Die Karte** (`core/map.go`, `map.go`, Orte und Texte als `greenSpots` in `core/content.go`) ersetzt die Gebietsliste. Eine Karte zeigt auf einen Blick, wo man war und wohin es geht. Orte sind Gebiete, Städte (ein Bild mit einem Satz) und das Schiff.
+  - Antippen oder Steuerkreuz wählt einen Ort nur aus, der Held läuft hin (0,45 s, man muss nicht warten), und die Leiste beschreibt ihn. Der helle Button handelt: „Go“, „Visit“, „View“. Wer den gewählten Ort noch einmal antippt oder A drückt, geht ebenfalls hin.
+  - Der nächste Ort der Geschichte (`Profile.next`) ist markiert: das erste offene Gebiet, dessen Boss noch steht. Ändert er sich, ist er beim Öffnen schon gewählt. Neue Spieler brauchen deshalb nur den hellen Button.
+  - Der Weg ist Bild, keine Sperre: Gebiete öffnen sich weiter nach Rang, das Dach nach Teilen. Gesperrte sagen, was fehlt.
+  - Ein neuer Ort braucht 76 x 76 Pixel ohne Überlappung, das prüft `TestButtonsAreLargeEnough`. `Way` sind Biegungen des Wegs. Für eine zweite Welt fehlt noch der Wechsel mit L und R.
+  - Ansehen: `art/shots/map.js`.
 - Vorräte kauft man dort, wo sie fehlen: auf dem letzten Halt vor dem Gebiet, neben Start. Fehlen welche, ist der Kauf schon ausgewählt.
 - Neue Skills rüstet man direkt im geöffneten Booster-Pack aus. „Continue“ führt dorthin zurück, wo man vorher war.
 - Jeder Druck bekommt eine Antwort: Ein Hinweis oben sagt, was passiert ist, oder was fehlt und woher es kommt. Material und Gold kosten nur Buttons, auf denen der Preis steht.

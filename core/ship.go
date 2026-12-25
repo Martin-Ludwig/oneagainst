@@ -47,7 +47,7 @@ func PartByKey(key string) *Part {
 // Has reports whether the player has found the part. Nothing is saved for it,
 // because the challenge says the same.
 func (p *Profile) Has(part *Part) bool {
-	return slices.Contains(p.Challenges, part.Area+"/"+bossKey)
+	return p.beaten(part.Area)
 }
 
 // PartsFound is how many parts of the ship are back.
@@ -94,17 +94,19 @@ type Ship struct {
 	Heading string
 	Focus   *Part
 	game    *Game
+	back    func()
 }
 
-func (g *Game) showShip() {
-	s := &Ship{Heading: textShip, Focus: &Parts[0], game: g}
+// showShip shows the parts and goes on with back.
+func (g *Game) showShip(back func()) {
+	s := &Ship{Heading: textShip, Focus: &Parts[0], game: g, back: back}
 	for i := range Parts {
 		part, x, y := &Parts[i], int32(i%3), int32(i/3)
 		s.Buttons = append(s.Buttons, Button{
 			Label: part.Name, Area: Rect{16 + 206*x, 72 + 130*y, 196, 122}, Do: func() { s.choose(part) },
 		})
 	}
-	s.Buttons = append(s.Buttons, Button{Label: textBack, Area: Corner, Do: g.showTown})
+	s.Buttons = append(s.Buttons, Button{Label: textBack, Area: Corner, Do: back})
 	g.Screen = s
 }
 
@@ -124,7 +126,7 @@ func (s *Ship) choose(part *Part) {
 // Update handles one frame of input.
 func (s *Ship) Update(in Input, _ time.Duration) {
 	if in.Back {
-		s.game.showTown()
+		s.back()
 		return
 	}
 	s.press(in)
