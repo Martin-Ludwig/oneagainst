@@ -4,5 +4,5 @@
 
 - `../another.py`: Another mit allen Posen des Helden und vier eigenen, im Format der anderen Figuren.
 - `roof.py`: das Dach des Uhrturms in den fünf Ebenen eines Gebiets (`far`, `mid`, `ground`, `near`, `rays`).
-- `ship.py`: das Schiff mit und ohne seine Teile, dazu die sechs Teile aus Arc 1.
+- `../ship.py`: das Schiff mit und ohne seine Teile, dazu die sechs Teile aus Arc 1. Das ist seit Schritt 1 die Fassung im Spiel, mit größerem Schriftzug und Platz für Herd und Kojen.
 - `stage.py`: setzt Ebenen und Figuren so zusammen wie das Spiel.

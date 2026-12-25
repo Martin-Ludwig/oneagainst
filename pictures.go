@@ -14,7 +14,7 @@ import "oneagainst/core"
 // all others.
 var startPictures = append([]string{
 	"ui", "skills", "gear", "glow", "shadow", "ring", "star", "burst", "slash", "props", "vignette",
-	"hero", "hero_light", "hopper", "hopper_light",
+	"ship", "parts", "hero", "hero_light", "hopper", "hopper_light",
 }, meadow.pictures()...)
 
 // pictures are the layers of a scenery.

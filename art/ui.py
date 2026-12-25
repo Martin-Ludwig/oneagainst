@@ -55,6 +55,11 @@ def trophy(u, v):
     return abs(u) < .14 if v < .8 else abs(u) < (.34 if v < .88 else .62)
 def anvil(u, v):
     return (v < .4 and -.72 < u < 1) or (.04 < v < .3 and -1 - (v - .3) * .8 < u < 0) or (.4 <= v < .74 and abs(u - .1) < .32) or (v >= .74 and abs(u - .1) < .68)
+def ship(u, v):
+    if v < .34: return (-.95 < u < -.95 + (v + .06) * 1.3) or (math.hypot((u + .25) / .34, (v - .34) / .3) < 1)
+    if .5 < v < .72 and (-.35 < u < -.2 or -.05 < u < .1): return False
+    if v > .5 and .3 < u < .48: return False
+    return -.86 + abs(v - .62) * .3 < u < (.5 + (v - .34) * 2.2 if v < .56 else 1 - (v - .56) * 1.1)
 def check(u, v):
     y = 2 * v - 1; return abs(y - (u + .35 if u < -.25 else -u * 1.05 - .16) - .3) < .36
 
@@ -64,7 +69,7 @@ MARKS = [('steel', steel, 8, 13), ('steelBig', steel, 12, 22), ('venom', venom, 
          ('coin', coin, 11, 11), ('star', star, 11, 11), ('lock', lock, 15, 18), ('path', path, 16, 16),
          ('dummy', dummy, 15, 16), ('gear', gear, 16, 16), ('onward', onward, 11, 10), ('slots', slots, 18, 18),
          ('scout', scout, 16, 13), ('booster', booster, 22, 27),
-         ('trophy', trophy, 15, 16), ('check', check, 14, 12), ('anvil', anvil, 20, 15)]
+         ('trophy', trophy, 15, 16), ('check', check, 14, 12), ('anvil', anvil, 20, 15), ('ship', ship, 24, 15)]
 
 # Letters are five pixels wide, one hexadecimal pair for each of seven rows.
 FONT = dict(l.split(':', 1) for l in '''A:0E11111F111111 B:1E11111E11111E C:0E11101010110E D:1E11111111111E E:1F10101E10101F F:1F10101E101010 G:0E11101711110F
