@@ -3,12 +3,12 @@ module.exports = async ({shot, tap, wait, save, page}) => {
   const go = async (x, y) => { await tap(x, y); await wait(600); };
   const key = async (...names) => { for (const n of names) { await page.keyboard.press(n); await wait(350); } };
   await shot('new');
-  await go(460, 270); // explore
+  await go(460, 324); // explore
   await shot('new-areas');
   await go(110, 250);
   await shot('new-meadow');
   await save({rank: 3, xp: 90, gold: 65, supplies: 1, scouts: {fire: 2}, challenges: ['fire/burn', 'basic/boss'], imprints: {}});
-  await go(460, 270);
+  await go(460, 324);
   await go(320, 250); // cinder works
   await shot('touch-supplies');
   await go(320, 430); // buy

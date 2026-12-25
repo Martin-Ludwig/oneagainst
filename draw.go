@@ -27,6 +27,10 @@ func draw(g *core.Game, view *scene, h *hud) {
 		h.gemList(g, s, view)
 	case *core.Pack:
 		h.pack(g, s, view)
+	case *core.Ship:
+		h.ship(g, s, view)
+	case *core.Discovery:
+		h.found(g, s, view)
 	case *core.Menu:
 		switch s.Kind {
 		case core.Town:
@@ -72,14 +76,14 @@ func (h *hud) note(g *core.Game) {
 }
 
 // townMarks are the signs of the buttons in town.
-var townMarks = [...]string{"path", "steel", "dummy", "gear"}
+var townMarks = [...]string{"path", "steel", "anvil", "dummy", "gear"}
 
 func (h *hud) town(g *core.Game, m *core.Menu, view *scene) {
 	view.drawMenu(1, true)
 	h.shade()
 	p := &g.Profile
-	h.text("One", 306, 88, 4, 0, ivory)
-	h.text("Against", 306, 126, 7, 0, ivory)
+	h.drawShip(p)
+	h.aim(p)
 	h.wealth(g.Profile)
 
 	h.text("Rank "+strconv.Itoa(p.Rank), heroX, 308, 3, 0.5, ivory)
@@ -101,8 +105,8 @@ func (h *hud) town(g *core.Game, m *core.Menu, view *scene) {
 			box(x-3, y-3, w+6, height+6, ink)
 			box(x, y, w, height, ivory)
 			sign := marks[townMarks[i]]
-			h.stamp(rl.Rectangle{X: 1, Y: sign.row, Width: sign.w, Height: sign.h}, x+28, y+18, 4, 0, ink)
-			h.write(b.Label, x+112, y+36, 4, 0, 0, ink)
+			h.stamp(rl.Rectangle{X: 1, Y: sign.row, Width: sign.w, Height: sign.h}, x+28, y+8, 4, 0, ink)
+			h.write(b.Label, x+112, y+26, 4, 0, 0, ink)
 		case i < len(townMarks):
 			h.plate(core.Rect{X: b.Area.X + 3, Y: b.Area.Y, W: b.Area.W - 6, H: b.Area.H})
 			z := float32(3)
@@ -158,6 +162,15 @@ func (h *hud) areas(g *core.Game, m *core.Menu, view *scene) {
 		box(x-3, y-3, w+6, height+6, ink)
 		view.postcard(rl.Rectangle{X: x, Y: y, Width: w, Height: 206}, a.Place, dim)
 		box(x, y+206, w, height-206, rl.Color{R: 24, G: 18, B: 34, A: 255})
+		if part := core.PartOf(a.ID); part != nil { // what the ship needs from here
+			c := locked
+			if p.Has(part) {
+				c = gold
+			}
+			box(x, y+180, w, 26, with(ink, 0.7))
+			h.partSign(p, part, x+18, y+201, 1)
+			h.text(part.Name, x+34, y+186, 2, 0, c)
+		}
 		h.text(a.Place, mid, y+216, 2, 0.5, color)
 		if shut {
 			h.mark("lock", mid, y+130, 4, solid, locked)
