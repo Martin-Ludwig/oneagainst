@@ -132,14 +132,14 @@ func (h *hud) areas(g *core.Game, m *core.Menu, view *scene) {
 			h.text("Rank "+strconv.Itoa(a.Rank), mid, y+264, 3, 0.5, ivory)
 			continue
 		}
-		h.count("trophy", "Goals", fmt.Sprintf("%d/%d", p.ChallengesDone(a), len(a.Challenges)), x+12, y+240, w-24, gold)
+		h.count("trophy", "Goals", fmt.Sprintf("%d/%d", p.ChallengesDone(a), len(a.Challenges)), x+12, y+237, w-26, gold)
 		found, all := p.Found(a.Set)
-		h.count("slots", "Skills", fmt.Sprintf("%d/%d", found, all), x+12, y+261, w-24, hue(a.Color))
+		h.count("slots", "Skills", fmt.Sprintf("%d/%d", found, all), x+12, y+257, w-26, hue(a.Color))
 		cost := "Free"
 		if a.Supplies > 0 {
 			cost = strconv.Itoa(a.Supplies)
 		}
-		h.count("packSmall", "Costs", cost, x+12, y+282, w-24, amber)
+		h.count("packSmall", "Costs", cost, x+12, y+277, w-26, amber)
 	}
 
 	for _, b := range m.Buttons[len(m.Areas()):] {

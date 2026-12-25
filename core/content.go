@@ -111,6 +111,7 @@ var Gems = []Gem{
 	{Set: setByID("wild"), Stone: "Tiger's Eye", Text: "Bleed for %d seconds", Effect: Effect{Do: doApply, Status: Bleed, Amount: 3, To: byFoe}},
 	{Set: setByID("ritual"), Stone: "Moonstone", Text: "%d shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 1, To: bySelf}},
 	{Set: setByID("clockwork"), Stone: "Sapphire", Text: "Haste for %d seconds", Effect: Effect{Do: doApply, Status: Haste, Amount: 2, To: bySelf}},
+	{Set: setByID("neon"), Stone: "Opal", Text: "%d Cracked", Effect: Effect{Do: doApply, Status: Cracked, Amount: 1, To: byFoe}},
 }
 
 // stepNames are the words on the button of the workshop.
@@ -174,7 +175,7 @@ var (
 // rareSkills seldom come out of a pack while common ones are left: one
 // great move for each area but the first.
 var rareSkills = []string{
-	"fire_sunfall", "wild_croc", "ritual_howl", "clock_spring",
+	"fire_sunfall", "wild_croc", "ritual_howl", "clock_spring", "neon_rail",
 }
 
 // Pieces is what the hero wears, one piece for each skill of a loadout.
@@ -258,6 +259,13 @@ var allAreas = []Area{
 		{"time", winWithin(110 * time.Second)},
 		{"set", winWithSet("clockwork")},
 	}},
+	{Set: setByID("neon"), Supplies: 6, Rank: 5, Stages: 12, Gold: 16, Challenges: []Challenge{
+		{"boss", beatBoss("Mainframe")},
+		{"counter", movesInARow(150)},
+		{"time", winWithin(100 * time.Second)},
+		{"cracked", foeHas(5, Cracked, "Cracked")},
+		{"set", winWithSet("neon")},
+	}},
 	// From here on they wait for their scenery.
 	{Set: setByID("earth"), Supplies: 3, Rank: 3, Stages: 10, Gold: 12},
 	{Set: setByID("forest"), Supplies: 3, Rank: 3, Stages: 10, Gold: 12},
@@ -266,11 +274,10 @@ var allAreas = []Area{
 	{Set: setByID("illusion"), Supplies: 5, Rank: 5, Stages: 10, Gold: 16},
 	{Set: setByID("storm"), Supplies: 5, Rank: 5, Stages: 10, Gold: 16},
 	{Set: setByID("mesmer"), Supplies: 6, Rank: 6, Stages: 10, Gold: 18},
-	{Set: setByID("neon"), Supplies: 8, Rank: 7, Stages: 12, Gold: 20},
 }
 
 // Areas are the ones that can be explored.
-var Areas = allAreas[:5]
+var Areas = allAreas[:6]
 
 // Worlds group the areas. The names are preliminary, like all others.
 var Worlds = []World{

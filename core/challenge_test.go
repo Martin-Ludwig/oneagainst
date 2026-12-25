@@ -198,6 +198,11 @@ func TestChallengesAreFair(t *testing.T) {
 		{"clockwork", "stops", defaultLoadout, nil, 3},
 		{"clockwork", "time", defaultLoadout, nil, 10},
 		{"clockwork", "set", Loadout{"clock_gears", "clock_oil", "clock_pendulum", "clock_shell"}, nil, 10},
+		{"neon", "boss", defaultLoadout, nil, 15},
+		{"neon", "counter", defaultLoadout, nil, 5},
+		{"neon", "time", defaultLoadout, nil, 10},
+		{"neon", "cracked", Loadout{"neon_pistol", "neon_patch", "neon_rail", "neon_glitch"}, nil, 5},
+		{"neon", "set", Loadout{"neon_pistol", "neon_patch", "neon_rail", "neon_glitch"}, nil, 10},
 		{"ritual", "set", Loadout{"ritual_bell", "ritual_meal", "ritual_howl", "ritual_ward"}, nil, 10},
 	} {
 		t.Run(c.area+"/"+c.key, func(t *testing.T) {

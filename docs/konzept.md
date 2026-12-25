@@ -55,7 +55,7 @@ Im Doc offen, so umgesetzt:
 - **Passiv** wirkt ein Skill schon durch das Ausrüsten. Passives löst nie anderes Passives aus.
 - **Lange Kämpfe:** Nach 25 s wird der Gegner alle 5 s 15 % stärker.
 
-**Gebiete:** Jedes Set hat ein Gebiet. Spielbar sind Green Meadow (Basic), Cinder Works (Fire), Jungle (Wild), Graveyard (Ritual) und Midnight Tower (Clockwork). Die anderen acht stehen als Daten bereit (`allAreas`), ihnen fehlen Landschaft und Figuren.
+**Gebiete:** Jedes Set hat ein Gebiet. Spielbar sind Green Meadow (Basic), Cinder Works (Fire), Jungle (Wild), Graveyard (Ritual), Midnight Tower (Clockwork) und Neon Alley (Neon). Die anderen sieben stehen als Daten bereit (`allAreas`), ihnen fehlen Landschaft und Figuren.
 
 **Challenges:** Jedes Gebiet hat fünf, wie die Ziele eines Levels in Tony Hawk's Pro Skater. Man sieht sie vor dem Start und kann mehrere in einem Lauf schaffen.
 
@@ -64,7 +64,7 @@ Im Doc offen, so umgesetzt:
 - Die Regeln stehen in `core/challenge.go`, die Listen und Zahlen in `core/content.go`. Gespeichert wird der Schlüssel (`basic/poison`): Zahlen darf man ändern, Schlüssel nicht.
 - `go test ./core -run Fair -v` zeigt, wie oft simulierte Spieler jede Challenge schaffen, und schlägt an, wenn eine unmöglich ist oder nebenbei passiert.
 
-**Achievements:** Gehören zur Welt und laufen über viele Läufe. Die fünf spielbaren Gebiete sind die erste Welt, „Green World“ (Name vorläufig). Jedes gibt 3 Vorräte.
+**Achievements:** Gehören zur Welt und laufen über viele Läufe. Die sechs spielbaren Gebiete sind die erste Welt, „Green World“ (Name vorläufig). Jedes gibt 3 Vorräte.
 
 **Freischalten:** Ein gewonnener Lauf gibt nur Gold und Erfahrung. Skills finden die Scouts: Jedes Gebiet hat einen Auftrag mit drei Schritten. Ein gewonnener Lauf füllt einen, ein angeheuerter Scout für Gold auch (Preis: das Zehnfache des Goldes je Gegner, etwas weniger als ein Lauf einbringt). Ein fertiger Auftrag bringt ein Booster-Pack mit bis zu drei zufälligen Skills des Gebiets, die man noch nicht hat; danach beginnt er von vorn. Sind alle Skills gefunden, enthält das Pack nur noch Material. Bei Niederlage gibt es keinen Schritt. Seltene Skills (`rareSkills` in `core/content.go`, ein großer Zug je Gebiet außer dem ersten) zieht man fünfmal seltener als gewöhnliche. Außerdem liegt in jedem Pack Material (siehe „Edelsteine und Werkstatt“), aber nie Gold. Neue Spieler und alte Spielstände besitzen Blade, Blood, Poison, Kick, Quick Jab, Breather und Heavy Swing.
 
@@ -94,6 +94,7 @@ Im Doc offen, so umgesetzt:
 | Tiger's Eye | Jungle | 3 s Bleed | 6 s Bleed |
 | Moonstone | Graveyard | 1 Schild | 2 Schild |
 | Sapphire | Midnight Tower | 2 s Haste | 4 s Haste |
+| Opal | Neon Alley | 1 Cracked | 2 Cracked |
 
 - Jedes Booster-Pack enthält 3 Schrott (Scrap) und 1 Rohstein des Gebiets. Eine Fassung kostet 3 Schrott, ein Stein 2 Rohsteine. Einsetzen und Herausnehmen ist kostenlos, nichts geht verloren.
 - Die Steine nutzen dieselben Wirkungen wie die Skills (`core/gem.go`).
@@ -124,7 +125,7 @@ HD-2D: Pixel-Figuren in einem Diorama mit Tiefe, Licht und Partikeln, ohne Shade
 
 | Bedeutung | Anzeige |
 |---|---|
-| Leben | Zehn Blumen je Kämpfer und eine Zahl, bei den Gegnern der Cinder Works Flammen, im Jungle Hibiskus, auf dem Graveyard kalte Kerzen, die herunterbrennen, im Midnight Tower Zahnräder. Vergiftete sind grün |
+| Leben | Zehn Blumen je Kämpfer und eine Zahl, bei den Gegnern der Cinder Works Flammen, im Jungle Hibiskus, auf dem Graveyard kalte Kerzen, die herunterbrennen, im Midnight Tower Zahnräder, in der Neon Alley Blüten aus Leuchtröhren. Vergiftete sind grün |
 | Balken des Helden | Ring um den Gegner. Am Ende das Gate (Early Finish), zwei Punkte geben den Takt vor |
 | Button | Bild der nächsten Stufe. Dunkel mit leerem Kristall = zu wenig Kraft, dunkel mit Zahl = Abklingzeit, leuchtend = großer Zug bereit oder hilft gerade gegen einen |
 | Combo | Kleine Kästchen unter dem Bild, darunter läuft die Restzeit ab |
@@ -141,14 +142,14 @@ HD-2D: Pixel-Figuren in einem Diorama mit Tiefe, Licht und Partikeln, ohne Shade
 
 Offen:
 
-- Alle fünf Gebiete haben eigene Landschaft und Gegner: Green Meadow, Cinder Works, Jungle (Wasserfall, Augen im Dunkeln; Ape, Spider, Troll, Mantis), Graveyard (Vollmond, Nebel, Kapelle ohne Dach; Zombie, Ghoul, Phantom, Lich) und Midnight Tower (Uhrenkammer hinter dem großen Zifferblatt; Windup, Cuckoo Bird, Polisher, The Timekeeper). Nur die Trainingspuppe leiht sich noch den Hopper.
+- Alle sechs Gebiete haben eigene Landschaft und Gegner: Green Meadow, Cinder Works, Jungle (Wasserfall, Augen im Dunkeln; Ape, Spider, Troll, Mantis), Graveyard (Vollmond, Nebel, Kapelle ohne Dach; Zombie, Ghoul, Phantom, Lich), Midnight Tower (Uhrenkammer hinter dem großen Zifferblatt; Windup, Cuckoo Bird, Polisher, The Timekeeper) und Neon Alley (Regen, Leuchtreklamen, die sich in Pfützen spiegeln; Scrapcat, Doorman, Patchwork, Mainframe). Nur die Trainingspuppe leiht sich noch den Hopper.
 - Im Jungle bewegen sich auch Dinge in den Ebenen: Wasserfall und Augen im Dunkeln (`fall` und `eyes` in `world.go`, gezeichnet in `wildlife.go`).
 - Ein neues Gebiet braucht in `world.go` eine Zeile in `sceneries` und je Gegner eine in `looks`, dazu die Bilder `assets/<name>_far`, `_mid`, `_ground`, `_near`, `_rays` (und `_lava`, wenn der Boden glüht). Geladen wird immer nur, was das Gebiet braucht. Im Browser sind die Bilder eigene Dateien neben `app.wasm`: Der Start wartet nur auf `startPictures` (`pictures.go`), der Rest kommt im Hintergrund. Fehlt etwas, zeigt die Postkarte drei Punkte, ein Kampf wartet höchstens 8 Sekunden und beginnt sonst mit Wiese und Hopper als Ersatz.
 - The Timekeeper und Foundry Mother sind mit je rund 5 MB die größten Figuren im Texturspeicher. Zu viel für den RG 35? Zuerst Zwischenbilder streichen.
 - Auf dem RG 35 noch nicht getestet. Zu teuer? Zuerst `near` und `rays` weglassen.
 - Vorschlag: Gate schon ab 85 % statt 90 %. Beim Strike sind es heute 50 ms.
 
-Bilder neu erzeugen: `python3 art/build.py` (Figuren), `art/scene.py`, `art/scene_cinder.py`, `art/scene_jungle.py`, `art/scene_graveyard.py` und `art/scene_tower.py` (Landschaft), `art/ui.py` (Zeichen und Schrift), `art/gear.py` (Ausrüstung, Steine, Material), danach `gofmt -w atlas.go marks.go`. Eine Figur beim Zeichnen ansehen: `art/preview.py wick <Bild>`. Skill-Daten: `art/skilldata.py docs/skills/skills.json`. Skill-Bilder: `art/skills.py docs/skills/skills.json <Ordner>`, daraus `skills.png` nach `assets/` und `icons.go` ins Hauptverzeichnis.
+Bilder neu erzeugen: `python3 art/build.py` (alle Figuren, rund zwei Minuten; mit Namen dahinter nur diese), `art/scene.py`, `art/scene_cinder.py`, `art/scene_jungle.py`, `art/scene_graveyard.py`, `art/scene_tower.py` und `art/scene_neon.py` (Landschaft), `art/ui.py` (Zeichen und Schrift), `art/gear.py` (Ausrüstung, Steine, Material), danach `gofmt -w atlas.go marks.go`. Eine Figur beim Zeichnen ansehen: `art/preview.py wick <Bild>`. Skill-Daten: `art/skilldata.py docs/skills/skills.json`. Skill-Bilder: `art/skills.py docs/skills/skills.json <Ordner>`, daraus `skills.png` nach `assets/` und `icons.go` ins Hauptverzeichnis.
 
 ## Später
 

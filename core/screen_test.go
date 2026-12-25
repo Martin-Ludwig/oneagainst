@@ -56,7 +56,7 @@ func TestAreaListHasPages(t *testing.T) {
 		t.Error("turned before the first page")
 	}
 	g.Update(Input{Key: KeyR}, 0)
-	if a := g.Screen.(*Menu).Areas(); len(a) != 2 || a[1].Place != "Midnight Tower" {
+	if a := g.Screen.(*Menu).Areas(); len(a) != 3 || a[2].Place != "Neon Alley" {
 		t.Errorf("second page = %v", a)
 	}
 }

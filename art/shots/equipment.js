@@ -9,7 +9,7 @@ module.exports = async ({shot, tap, wait, save, page}) => {
   const go = async (x, y) => { await tap(x, y); await wait(700); };
   await save(old);
   await shot('town');
-  await go(210, 400); // equipment
+  await go(80, 425); // equipment
   for (const i of [0, 1, 2, 3]) { if (i) await go(146 + 141 * i, 130); await shot('piece-' + i); }
   await go(544, 325); // gems
   await shot('workshop');
@@ -22,7 +22,7 @@ module.exports = async ({shot, tap, wait, save, page}) => {
   const saved = JSON.parse(await page.evaluate(() => localStorage.getItem('oneagainst.save') || 'null')) || old;
   await save({...saved, imprints: {old_sword: ['basic_blade', 'basic_jab'], plain_amulet: ['basic_poison'], work_gloves: ['basic_blood'], dented_armor: ['basic_kick']},
     scrap: 7, loadout: ['basic_blade', 'basic_blood', 'basic_poison', 'basic_kick'], practice: ['neon_pistol', 'frost_bath', 'storm_eye', 'storm_kite']});
-  await go(210, 400);
+  await go(80, 425);
   await go(146, 130); // a second tap opens the piece
   await go(530, 130);
   await shot('price');
@@ -35,7 +35,7 @@ module.exports = async ({shot, tap, wait, save, page}) => {
   await shot('price-great');
   await go(36, 36);
   await go(36, 36);
-  await go(415, 400); // training
+  await go(400, 425); // training
   await shot('training');
   await go(170, 36);
   await go(569, 130);

@@ -24,13 +24,13 @@ Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, e
 | 6 | Glass Fair (Illusion) | – | frei |
 | 7 | Thunder Mast (Storm) | – | frei |
 | 8 | The Mute Opera (Mesmer) | – | frei |
-| 9 | Neon Alley (Neon) | Projekt | belegt 25.12., `claude/project-thread-msufk2` |
+| 9 | Neon Alley (Neon) | Projekt | fertig |
 | 10 | Test auf dem RG 35 | PC | frei |
 | 11 | Ungepushte Änderungen vom PC retten | PC | frei |
 | 12 | Balance und Gate | – | frei |
 | 13 | Kleinigkeiten im Kampfbild | – | frei |
 | 14 | Umbau auf Ausrüstung: Waffe, Handschuhe, Rüstung, Schmuck | Projekt | fertig in 0.16.0 |
-| 15 | Menüführung: Startmenü, Gebietsauswahl, Tasten für den RG 35 | Projekt | belegt 25.12., `claude/project-thread-lmb0dg` |
+| 15 | Menüführung: Startmenü, Gebietsauswahl, Tasten für den RG 35 | Projekt | fertig 25.12.2026, 0.18.0 |
 | 16 | Ausrüstung Stufe 2: nicht gefundene Skills in der Werkstatt herstellen (`docs/konzept.md`) | – | frei |
 | 17 | Ausrüstung Stufe 3: neue Stücke in Booster-Packs, zuerst ein Satz aus Cinder Works | – | frei |
 

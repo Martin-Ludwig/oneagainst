@@ -396,6 +396,8 @@ func TestTurtlesAreNotTheBest(t *testing.T) {
 		{"clock_gears", "basic_breather", "clock_pendulum", "basic_kick"},
 		{"clock_gears", "wild_bear", "clock_spring", "clock_cuckoo"},
 		{"fire_gloves", "fire_sear", "clock_pendulum", "basic_kick"},
+		{"neon_pistol", "neon_patch", "neon_rail", "neon_glitch"},
+		{"neon_pistol", "fire_sear", "neon_rail", "neon_drone"},
 	}
 	// The enemies hit much harder here, or everybody would win.
 	measure := func(l Loadout) (stages float64) {
