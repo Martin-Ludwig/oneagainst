@@ -82,11 +82,13 @@ def far():
 
 MIST = C('2a3868'), C('48649c')                          # near and far: the cold air of the night, the fighters are warm
 WOODEN = [hexc(c) for c in ('1c1428', '32223a', '523646', '7c5250', 'b08468')]
-MATS = clock.METAL | {'wood': (WOODEN, .1), 'rope': ([hexc(c) for c in ('2a2034', '56404c', '907058')], .1)}
+MATS = clock.METAL | {'stone': ([hexc(c) for c in ('1c1c34', '343858', '565c84', '8890b4', 'c8d4ec')], .2), 'wood': (WOODEN, .1), 'rope': ([hexc(c) for c in ('2a2034', '56404c', '907058')], .1)}
 PILLARS = [(16, .84), (632, .82), (104, .56), (556, .54), (164, .39), (504, .38), (202, .29), (468, .285)]      # two rows that run towards the dial
 WHEELS = [(64, 66, 62, .64, 'brass', 20, 4), (146, 26, 34, .47, 'steel', 14, 40), (38, 190, 40, .50, 'steel', 14, 9), (606, 62, 68, .62, 'brass', 22, 12), (524, 20, 34, .45, 'steel', 14, 30), (612, 188, 36, .48, 'copper', 13, 0)]
 WEIGHTS = [(182, 96, 11, .44), (224, 62, 8, .33), (446, 58, 8, .32), (486, 104, 11, .43)]
 CRATES = [(58, .70, 17, 15, 9), (594, .68, 19, 13, 9), (130, .47, 13, 10, 7), (540, .46, 12, 12, 7)]              # place, scale, half width, half height, clock on top
+
+PEDESTAL = [(320, .44)]                                   # under the dial, between the two who fight
 
 
 def misty(img, k):
@@ -135,9 +137,17 @@ def crate(a):
     c.cut(h - 3); return (x, k, k, False, misty(c.finish(MATS, front=1, ember=(120, 70, 20))[0], k), w / 2, h - 4)
 
 
+def pedestal(a):
+    """Nobody stands on it: the plate still waits for a name."""
+    x, k = a; w, h = 50, 46; c = Canvas(w, h, w / 2, 6, yaw=-14, pitch=12)
+    for y, r, q in ((1.6, 15, 1.6), (4.4, 12.5, 1.4), (15, 9, 10), (26, 11.5, 1.6), (28.6, 10, 1.2)): c.hull((0, y, 0), slab(r, q, r * .8, .8), 'stone')
+    c.hull((0, 15, 7.6), slab(5.6, 3.4, .6), 'brass'); c.hull((0, 15, 8.4), slab(4.2, 2.2, .4), 'black')
+    c.cut(h - 5); return (x, k, k, False, misty(c.finish(MATS, front=1)[0], k), w / 2, h - 6)
+
+
 def mid():
     with ProcessPoolExecutor() as ex:
-        jobs = [ex.submit(f, a) for f, l in ((pillar, PILLARS), (cogwheel, WHEELS), (weight, WEIGHTS), (crate, CRATES)) for a in l]
+        jobs = [ex.submit(f, a) for f, l in ((pillar, PILLARS), (cogwheel, WHEELS), (weight, WEIGHTS), (crate, CRATES), (pedestal, PEDESTAL)) for a in l]
         write('tower', [j.result() for j in jobs], 'scene_tower.py')
 
 

@@ -32,6 +32,7 @@ func (s *scene) draw(hero, foe *core.Fighter, progress float32) {
 	})
 	s.drawBackdrop(sky, land, progress)
 	s.drawTufts(land, true)
+	s.drawEarly(land)
 
 	hf, ff := s.picture(&s.hero, hero, foe), s.picture(&s.foe, foe, hero)
 	s.shade(&s.hero, hf, hero)
@@ -137,6 +138,21 @@ func (s *scene) drawBackdrop(sky, land rl.Color, progress float32) {
 			drawQuad(l.lava, whole(l.lava), corners, white(at(s.here.lava)*(0.78+0.22*sin(t*1.3))))
 		})
 	}
+}
+
+// drawEarly draws the Hopper that is in every place before the hero. It stays
+// at the edge and never says why.
+func (s *scene) drawEarly(land rl.Color) {
+	at := s.here.early
+	f := props["early"][[...]int{0, 0, 2, 0, 2, 0, 0, 0, 0, 3, 0, 0, 0, 0}[int(s.now.Seconds()*5)%14]]
+	x, y, _ := s.project(at.X, (at.Y-horizonY)/(groundY-horizonY))
+	drawAround(s.shadow, x, y, 44, 12, 0, white(0.7))
+	src := f.source()
+	if at.X > 320 { // it watches the fight
+		src.Width = -src.Width
+	}
+	w, h := f.W*pixel, f.H*pixel
+	rl.DrawTexturePro(s.props, src, rl.Rectangle{X: round(x - w/2), Y: round(y - h), Width: w, Height: h}, rl.Vector2{}, 0, land)
 }
 
 // tufts of grass or slag stand upright on the ground: place, kind and depth.

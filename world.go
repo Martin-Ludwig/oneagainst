@@ -24,8 +24,9 @@ type scenery struct {
 	bend   float32        // how far the wind moves that
 	stiff  [4]bool        // the kinds it does not move; some of them are mirrored
 	air    []weather
-	stands []stand // what stands in it at its own distance; _mid is the sheet of their pictures then
-	card   float32 // how far its postcard is moved, to show the best of it
+	stands []stand    // what stands in it at its own distance; _mid is the sheet of their pictures then
+	early  rl.Vector2 // where a very small Hopper has arrived before the hero
+	card   float32    // how far its postcard is moved, to show the best of it
 }
 
 // weather is something small that drifts through the air.
@@ -42,7 +43,7 @@ type weather struct {
 }
 
 var meadow = scenery{
-	layers: "meadow", light: [2]rl.Color{rl.White, rl.White},
+	layers: "meadow", early: rl.Vector2{X: 26, Y: 286}, light: [2]rl.Color{rl.White, rl.White},
 	day: [3][2]rl.Color{ // it starts in the morning and the boss comes at dusk
 		{{R: 255, G: 255, B: 255, A: 255}, {R: 255, G: 255, B: 255, A: 255}},
 		{{R: 255, G: 226, B: 176, A: 255}, {R: 255, G: 232, B: 196, A: 255}},
@@ -65,7 +66,7 @@ func (s scenery) under(sky, land rl.Color) scenery {
 var sceneries = map[string]scenery{
 	"Green Meadow": meadow,
 	"Cinder Works": {
-		layers: "cinder", light: [2]rl.Color{rl.White, rl.White},
+		layers: "cinder", early: rl.Vector2{X: 612, Y: 286}, light: [2]rl.Color{rl.White, rl.White},
 		day: [3][2]rl.Color{ // the smoke closes in, the fire below grows
 			{{R: 206, G: 202, B: 226, A: 255}, {R: 236, G: 230, B: 244, A: 255}},
 			{{R: 236, G: 214, B: 206, A: 255}, {R: 240, G: 220, B: 220, A: 255}},
@@ -82,7 +83,7 @@ var sceneries = map[string]scenery{
 		},
 	},
 	"Midnight Tower": {
-		layers: "tower", light: [2]rl.Color{rl.White, rl.White},
+		layers: "tower", early: rl.Vector2{X: 612, Y: 286}, light: [2]rl.Color{rl.White, rl.White},
 		day: [3][2]rl.Color{ // the moon moves on, and at the boss it is midnight
 			{{R: 255, G: 236, B: 226, A: 255}, {R: 255, G: 238, B: 226, A: 255}},
 			{{R: 236, G: 240, B: 255, A: 255}, {R: 236, G: 236, B: 252, A: 255}},
@@ -97,7 +98,7 @@ var sceneries = map[string]scenery{
 	},
 
 	"First Light": {
-		layers: "roof", light: [2]rl.Color{rl.White, rl.White},
+		layers: "roof", early: rl.Vector2{X: 24, Y: 286}, light: [2]rl.Color{rl.White, rl.White},
 		day: [3][2]rl.Color{ // the only morning, and it does not wait
 			{{R: 255, G: 255, B: 255, A: 255}, {R: 255, G: 255, B: 255, A: 255}},
 			{{R: 255, G: 255, B: 255, A: 255}, {R: 255, G: 255, B: 255, A: 255}},
@@ -112,7 +113,7 @@ var sceneries = map[string]scenery{
 	},
 
 	"Neon Alley": {
-		layers: "neon", light: [2]rl.Color{rl.White, rl.White},
+		layers: "neon", early: rl.Vector2{X: 24, Y: 286}, light: [2]rl.Color{rl.White, rl.White},
 		day: [3][2]rl.Color{ // the evening ends in blue, at the boss all signs turn red
 			{{R: 255, G: 240, B: 236, A: 255}, {R: 255, G: 244, B: 244, A: 255}},
 			{{R: 206, G: 214, B: 255, A: 255}, {R: 226, G: 230, B: 255, A: 255}},
@@ -130,7 +131,7 @@ var sceneries = map[string]scenery{
 	},
 
 	"Jungle": {
-		layers: "jungle", light: [2]rl.Color{rl.White, rl.White},
+		layers: "jungle", early: rl.Vector2{X: 614, Y: 286}, light: [2]rl.Color{rl.White, rl.White},
 		day: [3][2]rl.Color{ // a golden morning, a green noon, a dusk as red as a warning
 			{{R: 255, G: 250, B: 236, A: 255}, {R: 255, G: 250, B: 240, A: 255}},
 			{{R: 216, G: 246, B: 214, A: 255}, {R: 214, G: 238, B: 208, A: 255}},
@@ -153,7 +154,7 @@ var sceneries = map[string]scenery{
 	},
 
 	"Graveyard": {
-		layers: "graveyard", light: [2]rl.Color{rl.White, rl.White},
+		layers: "graveyard", early: rl.Vector2{X: 26, Y: 286}, light: [2]rl.Color{rl.White, rl.White},
 		day: [3][2]rl.Color{ // from the blue hour into a violet night
 			{{R: 222, G: 246, B: 255, A: 255}, {R: 240, G: 248, B: 255, A: 255}},
 			{{R: 232, G: 214, B: 255, A: 255}, {R: 238, G: 226, B: 255, A: 255}},
