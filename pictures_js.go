@@ -41,7 +41,7 @@ func awaitPictures() {
 func stock() {
 	for round := 0; ; round++ {
 		missing := false
-		for _, a := range core.Areas {
+		for _, a := range core.Places() {
 			names := picturesOf(a.Set)
 			fetch(names)
 			await(names)

@@ -19,6 +19,9 @@ func (p *Profile) Scouted(a Area) int {
 	return p.Scouts[a.ID]
 }
 
+// Scoutable reports whether there is something to find in the area.
+func (a Area) Scoutable() bool { return GemOf(a.ID) != nil }
+
 // canHire reports whether a scout is of use in a and the player can pay.
 func (g *Game) canHire(a Area) bool {
 	return g.Profile.Rank >= a.Rank && g.Profile.Gold >= ScoutPrice(a)

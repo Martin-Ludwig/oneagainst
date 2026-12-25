@@ -38,21 +38,6 @@ func TestRivalMirrorsTheHero(t *testing.T) {
 	}
 }
 
-func TestFinaleIsNotListedYet(t *testing.T) {
-	if slices.ContainsFunc(Areas, func(a Area) bool { return a.Mirror }) {
-		t.Skip("it is listed now, with its roof and its figure")
-	}
-	g := NewGame(Options{Store: &memStore{data: []byte(`{"rank":50}`)}})
-	for i := range Areas {
-		g.showAreas(i)
-		for _, b := range g.Screen.(*Menu).Buttons {
-			if b.Label == firstLight.Place {
-				t.Fatal("players can see the unfinished finale")
-			}
-		}
-	}
-}
-
 // Winning pays little, because it takes only one fight, and there is nothing to
 // find for scouts.
 func TestFinalePaysForOneFight(t *testing.T) {

@@ -24,13 +24,14 @@ type Game struct {
 	Screen  Screen
 	Profile Profile
 	Keys    bool // the player uses keys or a gamepad, so the selection matters
-	area    int  // the one played last, in Areas
+	area    int  // the one played last, in Places
 	item    int  // the one chosen last in town
 	note    string
 	noted   time.Duration // time left to show the note
 	options Options
 	rng     *rand.Rand
 	quit    bool
+	met     bool // the rival, since the game was opened
 }
 
 // NewGame loads the saved progress and returns a game that starts in town,

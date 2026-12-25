@@ -46,17 +46,19 @@ const (
 
 	// The ship and what is missing in it.
 	textFindParts = "Find %d parts to fly"
-	textRoof      = "All back. More to come" // until the roof opens: "Someone waits on the roof"
+	textRoof      = "Someone waits on the roof"
 	textFlies     = "It flies. More to come"
 	textPartCount = "%d of %d parts"
 	textHasPart   = "%s has it, %s"
 	textPartBack  = "%s is back in the ship"
+	textNeedParts = "Needs %d ship parts. The bosses have them"
 
 	HeroName = "Hero"
 
 	TextVictory  = "Victory"
 	TextDefeated = "Defeated"
 	TextRunLost  = "Run lost"
+	TextGotAway  = "%s got away"
 	TextEarly    = "Perfect"
 	TextTooEarly = "Too early"
 
@@ -238,6 +240,7 @@ type Area struct {
 	*Set
 	Supplies int // cost to enter
 	Rank     int // rank needed to enter
+	Parts    int // of the ship needed to enter
 	Stages   int
 	Gold     int  // per enemy
 	Mirror   bool // the boss fights with the skills of the hero
@@ -329,6 +332,15 @@ var prologue = []Slide{
 	{Key: "gong", Lines: []string{"The gong strikes. Then thirteen more times."}},
 	{Key: "landing", Lines: []string{"Ship: Good morning. Thirteen parts are missing.", "Six of them would make me fly."}},
 }
+
+// meeting comes before the first fight on the roof, epilogue after it is won.
+// What is written there is part of its pictures.
+var (
+	meeting = []Slide{
+		{Key: "roof", Lines: []string{"Another: Put them back. All six. Please.", "Hero: Who are you?"}},
+	}
+	epilogue = []Slide{{Key: "note", Lines: []string{"Another: You really never asked."}}, {Key: "takeoff"}, {Key: "notice"}}
+)
 
 // Worlds group the areas. The names are preliminary, like all others.
 var Worlds = []World{

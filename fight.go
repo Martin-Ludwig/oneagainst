@@ -579,7 +579,11 @@ func (h *hud) energy(f *core.Fighter) {
 func (h *hud) result(g *core.Game, r *core.Run) {
 	in := smooth(float32(r.Ended) / float32(500*time.Millisecond))
 	if r.Outcome == core.Won {
-		h.text(core.TextVictory, 320, 40, 9, 0.5, with(rl.White, in))
+		if r.Area.Mirror { // nobody has won
+			h.text(fmt.Sprintf(core.TextGotAway, r.Area.Boss.Name), 320, 52, 5, 0.5, with(rl.White, in))
+		} else {
+			h.text(core.TextVictory, 320, 40, 9, 0.5, with(rl.White, in))
+		}
 		h.text(core.Clock(r.Time), 320, 118, 3, 0.5, with(ivory, in))
 		for i, won := range [...]struct {
 			mark  string

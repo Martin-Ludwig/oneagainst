@@ -96,8 +96,20 @@ type World struct {
 	ID           string
 	Name         string
 	Areas        []Area
-	Finale       Area // no list shows it yet
+	Finale       Area // opens when the ship is complete
 	Achievements []Achievement
+}
+
+// places are the areas of the world and its finale.
+func (w *World) places() []Area { return append(slices.Clone(w.Areas), w.Finale) }
+
+// Places are all that can be explored, in the order of the list.
+func Places() []Area {
+	var all []Area
+	for i := range Worlds {
+		all = append(all, Worlds[i].places()...)
+	}
+	return all
 }
 
 // Achievement is a long goal in a world, collected over many runs.
@@ -132,19 +144,19 @@ func skillsFound(p *Profile, w *World) (have, all int) {
 }
 
 func challengesDone(p *Profile, w *World) (have, all int) {
-	for _, a := range w.Areas {
+	for _, a := range w.places() {
 		have, all = have+p.ChallengesDone(a), all+len(a.Challenges)
 	}
 	return have, all
 }
 
 func areasMastered(p *Profile, w *World) (have, all int) {
-	for _, a := range w.Areas {
+	for _, a := range w.places() {
 		if p.ChallengesDone(a) == len(a.Challenges) {
 			have++
 		}
 	}
-	return have, len(w.Areas)
+	return have, len(w.places())
 }
 
 // Progress returns how far the player is with an achievement of w.
@@ -243,7 +255,7 @@ func (r *Run) watch(cleared bool) {
 		if !p.Done(r.Area, c) && c.Goal.reached(r) {
 			p.Challenges = append(p.Challenges, r.Area.ID+"/"+c.Key)
 			if c.Key == bossKey {
-				r.part = PartOf(r.Area.ID)
+				r.first, r.part = true, PartOf(r.Area.ID)
 			}
 			p.Gold += r.Area.Reward()
 			r.News = append(r.News, News{Text: c.Goal.Text})

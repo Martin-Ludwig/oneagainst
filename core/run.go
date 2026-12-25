@@ -38,6 +38,7 @@ type Run struct {
 	pause    time.Duration
 	fleeAsks time.Duration // time left to confirm
 	game     *Game
+	first    bool  // the boss was never beaten before
 	part     *Part // of the ship, if this run brought it back
 
 	// For the challenges and achievements.
@@ -106,11 +107,14 @@ func (r *Run) flee() {
 // run brought is shown first.
 func (r *Run) leave() {
 	home := func() { r.game.openPack(func() { r.game.showBriefing(r.Area) }) }
-	if r.part != nil {
+	switch {
+	case r.part != nil:
 		r.game.showFound(r.part, home)
-		return
+	case r.first && r.Area.Mirror: // the ship leaves, and in town one sees it
+		r.game.showStory(epilogue, r.game.goHome)
+	default:
+		home()
 	}
-	home()
 }
 
 // Update handles one frame: input first, then time passes.
@@ -196,7 +200,7 @@ func (r *Run) cleared() {
 	points := r.Level - 1
 	xp := r.health / max(r.Area.Stages, fullRun)
 	p := &r.game.Profile
-	if GemOf(r.Area.ID) != nil { // otherwise there is nothing to find
+	if r.Area.Scoutable() {
 		r.Scouted = r.game.scout(r.Area)
 	}
 	p.Gold += r.gold

@@ -69,17 +69,17 @@ func TestWalkingAlongTheAreas(t *testing.T) {
 		m := g.Screen.(*Menu)
 		return m.Buttons[m.Selected].Label
 	}
-	for _, a := range Areas {
+	for _, a := range Places() {
 		if at() != a.Place {
 			t.Fatalf("at %q, want %q", at(), a.Place)
 		}
 		g.Update(Input{Right: true}, 0)
 	}
-	for range len(Areas) - 1 {
+	for range len(Places()) - 1 {
 		g.Update(Input{Left: true}, 0)
 	}
-	if at() != Areas[0].Place {
-		t.Errorf("back at %q, want %q", at(), Areas[0].Place)
+	if at() != Places()[0].Place {
+		t.Errorf("back at %q, want %q", at(), Places()[0].Place)
 	}
 }
 
@@ -135,7 +135,11 @@ func TestButtonsAreLargeEnough(t *testing.T) {
 	g.showAreas(0)
 	check("areas", g.Screen.(*Menu).ButtonList)
 	g.showAreas(len(Areas) - 1)
+	check("middle areas", g.Screen.(*Menu).ButtonList)
+	g.showAreas(len(Places()) - 1)
 	check("last areas", g.Screen.(*Menu).ButtonList)
+	g.showBriefing(firstLight)
+	check("briefing of the finale", g.Screen.(*Menu).ButtonList)
 	g.showBriefing(Areas[0])
 	check("free briefing", g.Screen.(*Menu).ButtonList)
 	g.showBriefing(Areas[1])

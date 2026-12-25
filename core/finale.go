@@ -12,7 +12,7 @@ var firstLight = Area{
 		ID: "dawn", Name: "First Light", Place: "First Light", Color: "#FFC46B", Spark: "#FFF1CF",
 		Boss: EnemyKind{ID: "another", Name: "Another", HP: rivalHP, Power: rivalPower, Pause: rivalPause},
 	},
-	Stages: 1, Gold: 8, Mirror: true,
+	Parts: len(Parts), Stages: 1, Gold: 8, Mirror: true,
 	Challenges: []Challenge{
 		{bossKey, Goal{"Face Another", (*Run).won}},
 		{"perfects", perfectsInARow(10)},
@@ -27,6 +27,17 @@ const (
 	rivalPower = 43                     // it reaches 50 only after 30 s; from there on even the smallest ticks hurt
 	rivalPause = 500 * time.Millisecond // long enough for slow players to answer
 )
+
+// enter starts a run. Before the first fight against the rival the two talk, but
+// only once as long as the game is open.
+func (g *Game) enter(a Area) {
+	if a.Mirror && !g.met && !g.Profile.Done(a, a.Challenges[0]) {
+		g.met = true
+		g.showStory(meeting, func() { g.startRun(a) })
+		return
+	}
+	g.startRun(a)
+}
 
 // opponent is the kind of the foe that waits on the stage of the run.
 func (r *Run) opponent() EnemyKind {
