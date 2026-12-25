@@ -45,6 +45,19 @@ module.exports = async ({shot, tap, wait, save, page}) => {
   await go(544, 294);
   await shot('smith-improved');
   await save({rank: 4, gold: 432, supplies: 3, scrap: 9, challenges: ['basic/boss', 'ritual/boss'], errands: [{key: 'hat', have: 10}, {key: 'bell'}, {key: 'rhythm', have: 47}], asked: 5});
+  // the end of a part of a tale, and what people say after the latest find
+  await save({rank: 4, gold: 432, supplies: 3, scrap: 9, challenges: ['ritual/boss', 'clockwork/boss'], told: ['stars'], errands: [{key: 'button', have: 20}, {key: 'moon'}, {key: 'rhythm', have: 47}], asked: 5});
+  await go(460, 324);
+  await go(180, 152);
+  await go(546, 436);
+  await shot('village-news');
+  await go(320, 200);
+  await shot('quests-tale');
+  await go(320, 140);
+  await shot('quests-thanks');
+  await go(320, 140);
+  await shot('quests-next');
+  await save({rank: 4, gold: 432, supplies: 3, scrap: 9, challenges: ['basic/boss', 'ritual/boss'], errands: [{key: 'hat', have: 10}, {key: 'bell'}, {key: 'rhythm', have: 47}], asked: 5});
   await key('ArrowDown', 'ArrowLeft');
   await shot('keys-town');
   await key('a');

@@ -15,10 +15,16 @@ type Spot struct {
 	At    Point   // its middle on the screen
 	Way   []Point // where the road from the spot before bends, it is round everywhere
 	Lines []string
-	Later []string // what is said in town once the finale of the world is won, if it changes
+	News  []Hearsay // what is said in town after something happened, instead of Lines
 	Stop  *Stop
 
 	Market bool // the town has people to go to
+}
+
+// Hearsay is what people say in a town.
+type Hearsay struct {
+	After string // the area whose boss was beaten, or allParts
+	Line  string
 }
 
 // Stop is a small thing beside the road that can be looked at once.

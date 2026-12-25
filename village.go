@@ -157,6 +157,7 @@ func (h *hud) shop(g *core.Game, s *core.Shop, view *scene) {
 	y := h.paragraph(good.Text, 16, 350, 2, 0, 420, rl.White)
 	if good.Gem != nil {
 		y = h.paragraph(good.Gem.Describe(0)+" in the weapon", 16, y+4, 2, 0, 420, locked)
+		y = h.paragraph(good.Gem.Talk, 16, y+4, 2, 0, 420, ivory)
 	}
 	h.text(fmt.Sprintf(core.TextHave, s.Have(good)), 16, y+8, 2, 0, gold)
 	if !s.Sells(good) {
@@ -196,6 +197,10 @@ func (h *hud) quests(g *core.Game, b *core.QuestBoard, view *scene) {
 			face, title, quiet = ivory, ink, rl.Color{R: 92, G: 78, B: 100, A: 255}
 		}
 		box(x, y, w, height, face)
+		if said := b.Thanks[i]; said != nil {
+			h.thanks(said, x, y, w)
+			continue
+		}
 		h.write(q.Who+": "+q.Line, x+16, y+12, 2, 0, 0, quiet)
 		h.write(q.Text, x+16, y+38, 3, 0, 0, title)
 
@@ -208,9 +213,41 @@ func (h *hud) quests(g *core.Game, b *core.QuestBoard, view *scene) {
 			box(x+18, y+84, round((wide-4)*float32(e.Have)/float32(q.Need)), 20, amber)
 			h.text(fmt.Sprintf("%d/%d", e.Have, q.Need), x+16+wide+14, y+87, 2, 0, ivory)
 		}
+		h.chapters(q, x+400, y+94, quiet, title)
 		h.reward(q, x+w-16, y+94, title)
 	}
 	h.selection(b.ButtonList)
+}
+
+// thanks is what somebody says after a part of a tale, on the card of the quest.
+func (h *hud) thanks(q *core.Quest, x, y, w float32) {
+	box(x, y, w, 124, amber)
+	h.write(q.Who, x+16, y+10, 2, 0, 0, ink)
+	at := y + 34
+	for _, line := range lines(q.Thanks, 3, w-32) {
+		h.write(line, x+16, at, 3, 0, 0, ink)
+		at += 26
+	}
+	h.write(core.TextNextQuest, x+16, y+98, 2, 0, 0, ink)
+	h.chapters(q, x+400, y+100, ink, ink)
+	h.reward(q, x+w-16, y+100, ink)
+}
+
+// chapters draws diamonds in a row around x, y, one for every part of a tale and filled up
+// to this one.
+func (h *hud) chapters(q *core.Quest, x, y float32, rest, done rl.Color) {
+	part, of := q.Part()
+	for i := range of {
+		c := rest
+		if i < part {
+			c = done
+		}
+		at := x + 22*(float32(i)-float32(of-1)/2)
+		diamond(at, y, 9, c)
+		if i >= part {
+			diamond(at, y, 5, ink)
+		}
+	}
 }
 
 // reward shows what a quest pays, up to x on the right, with its middle at y.

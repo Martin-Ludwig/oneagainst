@@ -11,6 +11,7 @@ import (
 type Gem struct {
 	*Set
 	Stone  string // its name
+	Talk   string // what the trader says about it
 	Text   string // what it does, with a %d for the amount
 	Effect Effect // of the gem in the weapon, elsewhere it works twice as much
 }

@@ -47,6 +47,7 @@ const (
 	TextSmith     = "Smith"
 	TextQuestDone = "Quest done"
 	TextReward    = "Take the reward"
+	TextNextQuest = "Next"
 	TextSupply    = "Supply"
 	TextScrap     = "Scrap"
 	TextImprove   = "Improve"
@@ -174,12 +175,12 @@ const (
 
 // Gems are the stones to be found, one for each area that can be explored.
 var Gems = []Gem{
-	{Set: setByID("basic"), Stone: "Amber", Text: "%d energy", Effect: Effect{Do: doGainEnergy, Amount: 1}},
-	{Set: setByID("fire"), Stone: "Ruby", Text: "%d burn", Effect: Effect{Do: doApply, Status: Burn, Amount: 1, To: byFoe}},
-	{Set: setByID("wild"), Stone: "Tiger's Eye", Text: "Bleed for %d seconds", Effect: Effect{Do: doApply, Status: Bleed, Amount: 3, To: byFoe}},
-	{Set: setByID("ritual"), Stone: "Moonstone", Text: "%d shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 1, To: bySelf}},
-	{Set: setByID("clockwork"), Stone: "Sapphire", Text: "Haste for %d seconds", Effect: Effect{Do: doApply, Status: Haste, Amount: 2, To: bySelf}},
-	{Set: setByID("neon"), Stone: "Opal", Text: "%d Cracked", Effect: Effect{Do: doApply, Status: Cracked, Amount: 1, To: byFoe}},
+	{Set: setByID("basic"), Stone: "Amber", Talk: "There is a fly in it. No extra charge.", Text: "%d energy", Effect: Effect{Do: doGainEnergy, Amount: 1}},
+	{Set: setByID("fire"), Stone: "Ruby", Talk: "Still warm. Not for pockets.", Text: "%d burn", Effect: Effect{Do: doApply, Status: Burn, Amount: 1, To: byFoe}},
+	{Set: setByID("wild"), Stone: "Tiger's Eye", Talk: "It blinked. No returns.", Text: "Bleed for %d seconds", Effect: Effect{Do: doApply, Status: Bleed, Amount: 3, To: byFoe}},
+	{Set: setByID("ritual"), Stone: "Moonstone", Talk: "The dead call it small change.", Text: "%d shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 1, To: bySelf}},
+	{Set: setByID("clockwork"), Stone: "Sapphire", Talk: "It ticks if you hold it close.", Text: "Haste for %d seconds", Effect: Effect{Do: doApply, Status: Haste, Amount: 2, To: bySelf}},
+	{Set: setByID("neon"), Stone: "Opal", Talk: "Every colour but the one you want.", Text: "%d Cracked", Effect: Effect{Do: doApply, Status: Cracked, Amount: 1, To: byFoe}},
 }
 
 // The rules of the bar combat.
@@ -252,23 +253,56 @@ var Pieces = [...]Piece{
 }
 
 // Improvements are the levels the smith can add to every piece.
-var Improvements = []Improvement{{Gold: 60, Scrap: 3}, {Gold: 120, Scrap: 5}, {Gold: 200, Scrap: 8}}
+var Improvements = []Improvement{
+	{Gold: 60, Scrap: 3, Talk: "Better. It listens now."},
+	{Gold: 120, Scrap: 5, Talk: "It knows your hand."},
+	{Gold: 200, Scrap: 8, Talk: "I cannot teach it more. You can."},
+}
 
 // Quests are what the people of the village ask for, one after the other. Those of
 // a shut area are left out until the next round.
 var Quests = []Quest{
-	{"hat", "Miller", "They ate my hat.", beatFoes(10, "basic"), Reward{Gold: 30, Scrap: 1}},
-	{"clean", "Lookout", "I like to watch clean work.", finishPerfect(25), Reward{Scrap: 3}},
-	{"loud", "Smith", "Big moves wake the baby.", stopMoves(5), Reward{Gold: 40}},
-	{"evening", "Miller", "One quiet evening. That is all I want.", winRuns(1, "basic"), Reward{Shards: 1, Gold: 20}},
-	{"road", "Trader", "Make the road safe and I will share.", beatFoes(20, ""), Reward{Supplies: 3}},
-	{"coal", "Smith", "Good coal burns there. So does everything else.", winRuns(1, "fire"), Reward{Shards: 1, Scrap: 2}},
-	{"fruit", "Trader", "My fruit grows there. So do teeth.", beatFoes(15, "wild"), Reward{Supplies: 4}},
-	{"rhythm", "Smith", "Iron wants rhythm. Show me yours.", finishPerfect(80), Reward{Scrap: 6}},
-	{"bell", "Lookout", "Someone rings a bell at night. We have no bell.", winRuns(1, "ritual"), Reward{Shards: 1, Gold: 60}},
-	{"late", "Miller", "My clock is wrong. Ask them why.", beatFoes(20, "clockwork"), Reward{Gold: 120}},
-	{"shadow", "Lookout", "I saw something big. Twice.", stopMoves(15), Reward{Gold: 70, Supplies: 2}},
-	{"light", "Lookout", "It never gets dark there. Turn it off.", winRuns(1, "neon"), Reward{Shards: 2}},
+	{"hat", "Miller", "They ate my hat.", beatFoes(10, "basic"), Reward{Gold: 30, Scrap: 1}, ""},
+	{"clean", "Lookout", "I like to watch clean work.", finishPerfect(25), Reward{Scrap: 3}, ""},
+	{"loud", "Smith", "Big moves wake the baby.", stopMoves(5), Reward{Gold: 40}, ""},
+	{"evening", "Miller", "One quiet evening. That is all I want.", winRuns(1, "basic"), Reward{Shards: 1, Gold: 20}, ""},
+	{"road", "Trader", "Make the road safe and I will share.", beatFoes(20, ""), Reward{Supplies: 3}, ""},
+	{"coal", "Smith", "Good coal burns there. So does everything else.", winRuns(1, "fire"), Reward{Shards: 1, Scrap: 2}, ""},
+	{"fruit", "Trader", "My fruit grows there. So do teeth.", beatFoes(15, "wild"), Reward{Supplies: 4}, ""},
+	{"rhythm", "Smith", "Iron wants rhythm. Show me yours.", finishPerfect(80), Reward{Scrap: 6}, ""},
+	{"bell", "Lookout", "Someone rings a bell at night. We have no bell.", winRuns(1, "ritual"), Reward{Shards: 1, Gold: 60}, ""},
+	{"late", "Miller", "My clock is wrong. Ask them why.", beatFoes(20, "clockwork"), Reward{Gold: 120}, ""},
+	{"shadow", "Lookout", "I saw something big. Twice.", stopMoves(15), Reward{Gold: 70, Supplies: 2}, ""},
+	{"light", "Lookout", "It never gets dark there. Turn it off.", winRuns(1, "neon"), Reward{Shards: 2}, ""},
+}
+
+// Tales are the stories the people of the village tell in their quests. The keys are
+// saved.
+var Tales = []Tale{
+	{
+		{"flour", "Miller", "Flour again. Nobody brought me grain.", beatFoes(15, "basic"), Reward{Gold: 30, Shards: 1}, "It is good flour. That worries me."},
+		{"soup", "Miller", "It turns faster when you fight. Fight softly.", stopMoves(8), Reward{Gold: 60}, "Better. My soup stayed in the bowl."},
+		{"minute", "Miller", "It stops a minute each night. Ask the clock.", beatFoes(25, "clockwork"), Reward{Gold: 100, Shards: 1}, "One minute to twelve. Of course."},
+		{"chair", "Miller", "Something hums under the floor. It likes you.", winRuns(3, ""), Reward{Gold: 120, Supplies: 4}, "I put a chair down there. In case."},
+	},
+	{
+		{"stars", "Lookout", "I watch the sky. You watch the ground.", beatFoes(25, ""), Reward{Gold: 50}, "Stars: all there. Moons: one. Hm."},
+		{"moon", "Lookout", "The dead are older. Ask them about the moon.", winRuns(1, "ritual"), Reward{Gold: 60, Shards: 1}, "Which one, they said? Ha. Which one."},
+		{"dial", "Lookout", "Find the old dial. Count what is painted there.", winRuns(1, "clockwork"), Reward{Gold: 80, Shards: 1}, "Painted over, but there. I am not mad."},
+		{"ladder", "Lookout", "Hold my ladder. Steady, like your blade.", finishPerfect(100), Reward{Gold: 150, Scrap: 4}, "I left its place free in my book."},
+	},
+	{
+		{"stayed", "Smith", "They closed the works. She stayed. I did not.", winRuns(1, "fire"), Reward{Gold: 40, Shards: 1}, "She is still warm? Good. Good."},
+		{"noise", "Smith", "Her little ones follow noise. So does mine.", beatFoes(20, "fire"), Reward{Scrap: 3, Shards: 1}, "I told the baby about them. It laughed."},
+		{"lid", "Smith", "I am making her a lid. Show me a clean edge.", finishPerfect(60), Reward{Scrap: 6}, "It fits. My hands remember her size."},
+		{"hum", "Smith", "Stop the loud ones. I want to hear her hum.", stopMoves(10), Reward{Gold: 120, Scrap: 4}, "Same tune I hum to the baby. Always was."},
+	},
+	{
+		{"candles", "Trader", "I say these candles come from a castle. True?", beatFoes(15, "ritual"), Reward{Gold: 60, Shards: 1}, "A chapel with no roof? I will say castle."},
+		{"green", "Trader", "Is it as green down there as I tell people?", winRuns(1, "wild"), Reward{Supplies: 4, Shards: 1}, "Greener? Now I have to start over."},
+		{"button", "Trader", "Somebody paid me with a button. Find the coat.", beatFoes(20, "neon"), Reward{Gold: 100, Shards: 1}, "Teal, you say. They bought two bowls. Took one."},
+		{"enormous", "Trader", "One day I will go myself. Make it safer first.", beatFoes(40, ""), Reward{Gold: 100, Supplies: 5}, "I went down one ladder. It was enormous."},
+	},
 }
 
 // trainingBonuses are the early finish bonuses the training button cycles through.
@@ -405,7 +439,10 @@ var (
 var greenSpots = []Spot{
 	{Key: shipSpot, Name: "Tiebreaker", At: Point{60, 326}},
 	{Key: "basic", At: Point{168, 338}},
-	{Key: "millstead", Name: "Millstead", At: Point{284, 322}, Lines: []string{"Miller: No wind today. It turns anyway."}},
+	{Key: "millstead", Name: "Millstead", At: Point{284, 322}, Lines: []string{"Miller: No wind today. It turns anyway."}, News: []Hearsay{
+		{"clockwork", "Miller: My clock is right again. I miss the extra minute."},
+		{"dawn", "Miller: The mill bowed when you flew over. Mills do not."},
+	}},
 	{Key: "bottle", Name: "Bottle", At: Point{348, 328}, Stop: &Stop{
 		Before: "fire", At: Point{374, 342}, Touch: Point{358, 332}, Supplies: 2,
 		Hint: "Something glitters by the road",
@@ -425,7 +462,18 @@ var greenSpots = []Spot{
 	}},
 	{Key: "highbough", Name: "Highbough", At: Point{180, 152}, Way: []Point{{224, 208}}, Market: true,
 		Lines: []string{"Lookout: At night you can see the lights of Midnight."},
-		Later: []string{"Lookout: Something big flew past. It was humming."}},
+		News: []Hearsay{
+			{"basic", "Trader: A door in a meadow? I would have sold it."},
+			{"fire", "Smith: You met her. Does she still hum?"},
+			{"wild", "Lookout: The jungle slept last night. So I could not."},
+			{"ritual", "Trader: The dead came by. They wanted pillows."},
+			{"clockwork", "Lookout: It is past midnight in Midnight. I wrote it down."},
+			{"neon", "Lookout: The lights went pale. They call it morning."},
+			{allParts, "Lookout: Someone stands on the tower roof. Waiting."},
+			{"dawn", "Lookout: Something big flew past. It was humming."},
+			{"dawn", "Smith: The baby waved at your ship. Or at a fly."},
+			{"dawn", "Trader: You can fly now? Bring me something true."},
+		}},
 	{Key: "stone", Name: "Old stone", At: Point{251, 125}, Stop: &Stop{
 		Before: "ritual", At: Point{266, 102}, Touch: Point{258, 125}, Gold: 40,
 		Hint: "There is a picture on the stone",

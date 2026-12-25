@@ -32,6 +32,7 @@ type Profile struct {
 	Levels  map[string]int `json:"levels,omitempty"`  // how often the smith improved every piece
 	Errands []Errand       `json:"errands,omitempty"` // the quests on the board
 	Asked   int            `json:"asked,omitempty"`   // where in Quests the next one comes from
+	Told    []string       `json:"told,omitempty"`    // the parts of tales that are done
 
 	Challenges   []string         `json:"challenges,omitempty"`   // reached, as area/key
 	Stops        []string         `json:"stops,omitempty"`        // on the map, where the player had a look

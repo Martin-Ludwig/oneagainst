@@ -1,6 +1,8 @@
 package main
 
 import (
+	"slices"
+	"strings"
 	"testing"
 
 	"oneagainst/core"
@@ -36,5 +38,45 @@ func TestStartPictures(t *testing.T) {
 		if !have(name) {
 			t.Errorf("no picture %s", name)
 		}
+	}
+}
+
+// Every word of the village fits in its place and has all its letters.
+func TestVillageTextsFit(t *testing.T) {
+	fits := func(s string, z, width float32, rows int) {
+		t.Helper()
+		if n := len(lines(s, z, width)); n > rows {
+			t.Errorf("%q needs %d lines", s, n)
+		}
+		for _, r := range strings.ToUpper(s) {
+			if _, ok := letters[r]; !ok && r != ' ' {
+				t.Errorf("%q: there is no %q", s, r)
+			}
+		}
+	}
+	quests := slices.Clone(core.Quests)
+	for _, tale := range core.Tales {
+		quests = append(quests, tale...)
+	}
+	for _, q := range quests {
+		fits(q.Who+": "+q.Line, 2, 592, 1)
+		fits(q.Text, 3, 592, 1)
+		fits(q.Thanks, 3, 592, 2)
+	}
+	for _, w := range core.Worlds {
+		for _, s := range w.Spots {
+			for _, line := range s.Lines {
+				fits(line, 2, 600, 1)
+			}
+			for _, n := range s.News {
+				fits(n.Line, 2, 600, 1)
+			}
+		}
+	}
+	for _, g := range core.Gems {
+		fits(g.Talk, 2, 420, 1)
+	}
+	for _, i := range core.Improvements {
+		fits(i.Talk, 2, 420, 1)
 	}
 }

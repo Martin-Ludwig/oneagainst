@@ -98,6 +98,10 @@ func TestQuestsCountAndPay(t *testing.T) {
 		t.Fatalf("%d quests", len(p.Errands))
 	}
 	first := p.Errands[0]
+	if part, _ := first.Quest().Part(); part != 0 {
+		t.Fatalf("the board starts with %+v", first)
+	}
+	p.Errands[1], p.Errands[2] = Errand{Key: "clean"}, Errand{Key: "loud"}
 	p.advance("fire", deed{foe: true})
 	if p.Errands[0].Have != 0 {
 		t.Error("foes of another area count")
@@ -130,7 +134,7 @@ func TestQuestsNeverRunOut(t *testing.T) {
 		p := &g.Profile
 		p.Rank = rank
 		seen := map[string]bool{}
-		for range 100 {
+		for turn := range 150 {
 			for i, e := range p.Errands {
 				q := e.Quest()
 				seen[q.Key] = true
@@ -141,17 +145,124 @@ func TestQuestsNeverRunOut(t *testing.T) {
 					t.Fatalf("rank %d: %q hangs there twice", rank, q.Text)
 				}
 			}
-			p.collect(0)
+			p.collect(turn % questsShown)
 		}
-		if rank == 9 && len(seen) != len(Quests) {
-			t.Errorf("only %d of %d quests are ever asked", len(seen), len(Quests))
+		if all := len(everyQuest()); rank == 9 && len(seen) != all {
+			t.Errorf("only %d of %d quests are ever asked", len(seen), all)
 		}
+	}
+}
+
+func everyQuest() []Quest {
+	all := slices.Clone(Quests)
+	for _, t := range Tales {
+		all = append(all, t...)
+	}
+	return all
+}
+
+// Every tale is told once, part after part, and an everyday quest always hangs
+// beside it.
+func TestTalesAreToldInOrder(t *testing.T) {
+	g := NewGame(Options{})
+	p := &g.Profile
+	p.Rank = 9
+	told := map[string]int{} // parts by who tells them
+	for turn := range 150 {
+		alone := 0
+		people := map[string]bool{}
+		for _, e := range p.Errands {
+			q := e.Quest()
+			part, _ := q.Part()
+			alone += one(part == 0)
+			if part > 0 && people[q.Who] {
+				t.Fatalf("%s tells two parts at once", q.Who)
+			}
+			people[q.Who] = people[q.Who] || part > 0
+		}
+		if alone == 0 {
+			t.Fatalf("only tales on the board: %+v", p.Errands)
+		}
+		q := p.collect(turn % questsShown)
+		if part, _ := q.Part(); part > 0 {
+			if part != told[q.Who]+1 {
+				t.Fatalf("%s tells part %d after part %d", q.Who, part, told[q.Who])
+			}
+			told[q.Who] = part
+		}
+	}
+	for _, tale := range Tales {
+		if told[tale[0].Who] != len(tale) {
+			t.Errorf("%s got to part %d", tale[0].Who, told[tale[0].Who])
+		}
+	}
+	if len(p.Told) != 4*len(Tales) {
+		t.Errorf("told %v", p.Told)
+	}
+}
+
+// The thanks for a part of a tale stay on the board until they are read, but the
+// reward is safe at once.
+func TestThanksWaitToBeRead(t *testing.T) {
+	g := atVillage(t, Profile{})
+	p := &g.Profile
+	q := &Tales[0][0]
+	p.Errands[1] = Errand{Key: q.Key, Have: q.Need}
+	tap(t, g, TextQuests)
+	b := g.Screen.(*QuestBoard)
+	tap(t, g, q.Text)
+	if b.Thanks[1] != q || p.Gold != q.Gold {
+		t.Fatalf("thanks %v, %d gold", b.Thanks[1], p.Gold)
+	}
+	wait(g, 10*noteShown)
+	tap(t, g, TextNextQuest)
+	if b.Thanks[1] != nil || p.Gold != q.Gold || b.Buttons[1].Label != p.Errands[1].Quest().Text {
+		t.Errorf("the next quest is not there: %+v", b.Buttons[1])
+	}
+}
+
+func TestPeopleTalkAboutTheLatest(t *testing.T) {
+	g := NewGame(Options{})
+	p, v := &g.Profile, village()
+	hear := func() string { return g.saying(v)[0] }
+	after := func(what string) (all []string) {
+		for _, n := range v.News {
+			if n.After == what {
+				all = append(all, n.Line)
+			}
+		}
+		return all
+	}
+	if hear() != v.Lines[0] {
+		t.Errorf("at the start: %q", hear())
+	}
+	for i, area := range []string{"fire", "basic", "neon", "wild", "ritual", "clockwork"} {
+		p.Challenges = append(p.Challenges, area+"/"+bossKey, area+"/time")
+		want := area
+		if i == len(Parts)-1 {
+			want = allParts
+		}
+		if all := after(want); len(all) != 1 || hear() != all[0] {
+			t.Errorf("after %s: %q", want, hear())
+		}
+	}
+	p.Challenges = append(p.Challenges, Worlds[0].Finale.ID+"/"+bossKey)
+	heard := map[string]bool{}
+	for foes := range 6 {
+		p.Tallies = map[string]Tally{Worlds[0].ID: {Foes: foes}}
+		heard[hear()] = true
+	}
+	if len(heard) != 3 {
+		t.Errorf("after the finale they say %v", heard)
 	}
 }
 
 func TestQuestsAreSound(t *testing.T) {
 	keys := map[string]bool{}
-	for _, q := range Quests {
+	for _, q := range everyQuest() {
+		if part, _ := q.Part(); (part > 0) != (q.Thanks != "") {
+			t.Errorf("%q: only parts of a tale end with thanks", q.Key)
+		}
 		if keys[q.Key] || q.Need < 1 || q.rewardText() == "" {
 			t.Errorf("%q is broken", q.Key)
 		}

@@ -49,8 +49,11 @@ func (p *Profile) ImprovePrice(slot int) (price Improvement, ok bool) {
 	return Improvements[level], true
 }
 
-// Improvement is the price of a level.
-type Improvement struct{ Gold, Scrap int }
+// Improvement is the price of a level and what the smith says about the work.
+type Improvement struct {
+	Gold, Scrap int
+	Talk        string
+}
 
 // fits reports whether s can be imprinted into the piece.
 func (p *Piece) fits(s *Skill) bool {
@@ -257,7 +260,7 @@ func (e *Equipment) improvement() Button {
 		p.Scrap -= price.Scrap
 		p.Levels[Pieces[e.Slot].ID]++
 		e.game.save()
-		e.game.tell(name + ": " + Pieces[e.Slot].Describe(p.Level(e.Slot)))
+		e.game.tell(TextSmith + ": " + price.Talk) // the piece itself shows what it can do now
 	}
 	return b
 }

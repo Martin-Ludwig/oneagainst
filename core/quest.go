@@ -15,7 +15,12 @@ type Quest struct {
 	Line string // why they ask
 	Task
 	Reward
+	Thanks string // what they say in the end, only in a tale
 }
+
+// Tale is a story in several quests by one person. One hangs on the board after the
+// other, and none of them comes back.
+type Tale []Quest
 
 // Task is what a quest asks for.
 type Task struct {
@@ -81,10 +86,38 @@ type Errand struct {
 
 // questByKey returns the quest with a key, nil if there is none.
 func questByKey(key string) *Quest {
-	if i := slices.IndexFunc(Quests, func(q Quest) bool { return q.Key == key }); i >= 0 {
+	if i := questIn(Quests, key); i >= 0 {
 		return &Quests[i]
 	}
+	if t, i := taleOf(key); t != nil {
+		return &t[i]
+	}
 	return nil
+}
+
+func questIn(all []Quest, key string) int {
+	return slices.IndexFunc(all, func(q Quest) bool { return q.Key == key })
+}
+
+// taleOf returns the tale a quest belongs to and its place there, nil if it stands
+// alone.
+func taleOf(key string) (Tale, int) {
+	for _, t := range Tales {
+		if i := questIn(t, key); i >= 0 {
+			return t, i
+		}
+	}
+	return nil, 0
+}
+
+// Part is the place of the quest in its tale, counted from 1, and how many parts the
+// tale has. A quest that stands alone is part 0 of 0.
+func (q *Quest) Part() (part, of int) {
+	t, i := taleOf(q.Key)
+	if t == nil {
+		return 0, 0
+	}
+	return i + 1, len(t)
 }
 
 // Quest is what the errand is about.
@@ -102,14 +135,45 @@ func (p *Profile) QuestsDone() int {
 	return n
 }
 
-// ask is the next quest for the board: the first one after the last that was
-// asked whose area is open. They come round again, so there is always one.
+// asks reports whether a quest can be done now.
+func (p *Profile) asks(q *Quest) bool { return q.Area == "" || p.MayEnter(areaByID(q.Area)) }
+
+// ask is the next quest for the board. As long as one hangs there that comes round
+// again, the others may be parts of tales.
 func (p *Profile) ask() Errand {
+	if slices.ContainsFunc(p.Errands, func(e Errand) bool { return questIn(Quests, e.Key) >= 0 }) {
+		if q := p.tell(); q != nil {
+			return Errand{Key: q.Key}
+		}
+	}
+	return p.again()
+}
+
+// tell is the next part of a tale, nil if there is none now. The tale that was told
+// least goes on first, so that everybody gets a word in.
+func (p *Profile) tell() *Quest {
+	var next *Quest
+	least := 0
+	for _, t := range Tales {
+		told := slices.IndexFunc(t, func(q Quest) bool { return !slices.Contains(p.Told, q.Key) })
+		if told < 0 || !p.asks(&t[told]) || slices.ContainsFunc(p.Errands, func(e Errand) bool { return e.Key == t[told].Key }) {
+			continue
+		}
+		if next == nil || told < least {
+			next, least = &t[told], told
+		}
+	}
+	return next
+}
+
+// again is the first quest after the last that was asked whose area is open. They
+// come round again, so there is always one.
+func (p *Profile) again() Errand {
 	for range Quests {
 		q := &Quests[p.Asked%len(Quests)]
 		p.Asked = (p.Asked + 1) % len(Quests)
 		hangs := slices.ContainsFunc(p.Errands, func(e Errand) bool { return e.Key == q.Key })
-		if !hangs && (q.Area == "" || p.MayEnter(areaByID(q.Area))) {
+		if !hangs && p.asks(q) {
 			return Errand{Key: q.Key}
 		}
 	}
@@ -168,15 +232,20 @@ func (p *Profile) collect(i int) *Quest {
 	if q.Shards > 0 {
 		p.Raw[q.Area] += q.Shards
 	}
-	p.Errands[i] = p.ask()
+	if q.Thanks != "" {
+		p.Told = append(p.Told, q.Key)
+	}
+	p.Errands = slices.Delete(p.Errands, i, i+1)
+	p.Errands = slices.Insert(p.Errands, i, p.ask())
 	return q
 }
 
 // QuestBoard is the screen with the quests. Its first buttons are the quests.
 type QuestBoard struct {
 	ButtonList
-	back func()
-	game *Game
+	Thanks [questsShown]*Quest // paid, and still there because of what is said in the end
+	back   func()
+	game   *Game
 }
 
 func (g *Game) showQuests(back func()) {
@@ -189,23 +258,35 @@ func (g *Game) showQuests(back func()) {
 func (b *QuestBoard) layout() {
 	b.Buttons = b.Buttons[:0]
 	for i := range b.game.Profile.Errands {
-		b.Buttons = append(b.Buttons, Button{
-			Label: b.game.Profile.Errands[i].Quest().Text, Area: Rect{8, 76 + 134*int32(i), 624, 130}, Do: func() { b.answer(i) },
-		})
+		label := b.game.Profile.Errands[i].Quest().Text
+		if b.Thanks[i] != nil {
+			label = TextNextQuest
+		}
+		b.Buttons = append(b.Buttons, Button{Label: label, Area: Rect{8, 76 + 134*int32(i), 624, 130}, Do: func() { b.answer(i) }})
 	}
 	b.Buttons = append(b.Buttons, Button{Label: textBack, Area: Corner, Do: b.back})
 }
 
-// answer takes the reward of a quest, or says that it is not done yet.
+// answer takes the reward of a quest, or says that it is not done yet. After the
+// thanks for a part of a tale the next quest shows up.
 func (b *QuestBoard) answer(i int) {
 	g := b.game
+	if b.Thanks[i] != nil {
+		b.Thanks[i] = nil
+		b.layout()
+		return
+	}
 	if e := &g.Profile.Errands[i]; !e.Done() {
 		g.tell(fmt.Sprintf(textNotDone, e.Have, e.Quest().Need))
 		return
 	}
 	q := g.Profile.collect(i)
 	g.save()
-	g.tell(fmt.Sprintf(textThanks, q.Who, q.rewardText()))
+	if q.Thanks != "" {
+		b.Thanks[i] = q
+	} else {
+		g.tell(fmt.Sprintf(textThanks, q.Who, q.rewardText()))
+	}
 	b.layout()
 }
 

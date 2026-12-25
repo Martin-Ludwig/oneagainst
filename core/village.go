@@ -3,6 +3,7 @@ package core
 import (
 	"fmt"
 	"slices"
+	"strings"
 	"time"
 )
 
@@ -33,10 +34,39 @@ func village() *Spot {
 	return nil
 }
 
-// saying is what one hears in a town.
+// allParts is what happened once every part of the ship is found.
+const allParts = "parts"
+
+// happened lists what the people have heard of, the latest first.
+func (p *Profile) happened() []string {
+	var all []string
+	if finale := Worlds[0].Finale.ID; p.beaten(finale) {
+		all = append(all, finale)
+	}
+	if p.PartsFound() == len(Parts) {
+		all = append(all, allParts)
+	}
+	for _, key := range slices.Backward(p.Challenges) { // they stand in the order they were reached
+		if area, boss := strings.CutSuffix(key, "/"+bossKey); boss {
+			all = append(all, area)
+		}
+	}
+	return all
+}
+
+// saying is what one hears in a town: about the latest that anybody there has
+// something to say about. If it is more than one thing, it changes with every foe.
 func (g *Game) saying(s *Spot) []string {
-	if s.Later != nil && g.Profile.beaten(Worlds[0].Finale.ID) {
-		return s.Later
+	for _, what := range g.Profile.happened() {
+		var lines []string
+		for _, n := range s.News {
+			if n.After == what {
+				lines = append(lines, n.Line)
+			}
+		}
+		if len(lines) > 0 {
+			return lines[g.Profile.Tallies[Worlds[0].ID].Foes%len(lines):][:1]
+		}
 	}
 	return s.Lines
 }
