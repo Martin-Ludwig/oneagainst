@@ -1,5 +1,5 @@
 """Turns the skill design into core/skills.json, which holds only what the
-game needs. Usage: python3 art/skilldata.py path/to/design/skills.json
+game needs. Usage: python3 art/skilldata.py docs/skills/skills.json
 """
 import json, os, sys
 

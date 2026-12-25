@@ -127,7 +127,7 @@ Offen:
 - Auf dem RG 35 noch nicht getestet. Zu teuer? Zuerst `near` und `rays` weglassen.
 - Vorschlag: Gate schon ab 85 % statt 90 %. Beim Strike sind es heute 50 ms.
 
-Bilder neu erzeugen: `python3 art/build.py` (Figuren), `art/scene.py`, `art/scene_cinder.py`, `art/scene_jungle.py`, `art/scene_graveyard.py` und `art/scene_tower.py` (Landschaft), `art/ui.py` (Zeichen und Schrift), `art/rings.py` (Ringe, Steine, Material), danach `gofmt -w atlas.go marks.go`. Eine Figur beim Zeichnen ansehen: `art/preview.py wick <Bild>`. Skill-Daten: `art/skilldata.py <Entwurf>`. Skill-Bilder: `art/skills.py <Entwurf> <Ordner>`, daraus `skills.png` nach `assets/` und `icons.go` ins Hauptverzeichnis.
+Bilder neu erzeugen: `python3 art/build.py` (Figuren), `art/scene.py`, `art/scene_cinder.py`, `art/scene_jungle.py`, `art/scene_graveyard.py` und `art/scene_tower.py` (Landschaft), `art/ui.py` (Zeichen und Schrift), `art/rings.py` (Ringe, Steine, Material), danach `gofmt -w atlas.go marks.go`. Eine Figur beim Zeichnen ansehen: `art/preview.py wick <Bild>`. Skill-Daten: `art/skilldata.py docs/skills/skills.json`. Skill-Bilder: `art/skills.py docs/skills/skills.json <Ordner>`, daraus `skills.png` nach `assets/` und `icons.go` ins Hauptverzeichnis.
 
 ## Später
 

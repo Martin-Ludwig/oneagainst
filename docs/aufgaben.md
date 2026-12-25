@@ -1,0 +1,97 @@
+# Aufgaben
+
+Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, einzelne Tasks und der PC. Sie sehen einander nicht, nur dieses Repo. Stand: 24.12.2026, live ist 0.14.0.
+
+## Wie parallele Sessions sich nicht in die Quere kommen
+
+1. **Zuerst holen:** `git fetch`, dann `dev` und diese Liste auf GitHub lesen, nicht die eigene alte Kopie.
+2. **Aufgabe belegen:** in der Tabelle „belegt“ mit Datum und Branch eintragen und nur diese Änderung sofort nach `dev` pushen. Ist sie schon belegt, eine andere nehmen oder Martin fragen.
+3. **Eigener Branch** je Aufgabe, von `origin/dev`. Neues in neue Dateien, gemeinsame Dateien nicht umsortieren oder neu formatieren.
+4. **Vor jedem Push** nach `dev` noch einmal holen und zusammenführen, danach alle Prüfungen laufen lassen. Nie mit Gewalt pushen.
+5. **Erzeugte Dateien** bei Konflikten nie von Hand mischen: erst die Skripte in `art/` zusammenführen, dann `python3 art/build.py` und `gofmt -w atlas.go` (`atlas.go`, `props.png`, Figuren).
+6. **Version** erst direkt vor dem Release erhöhen, auf die nächste freie nach `git fetch --tags`. Nach `main` nur, wenn Martin den Release verlangt.
+7. **Fertig:** Zeile auf „fertig“ setzen, `docs/konzept.md` anpassen.
+
+## Offen
+
+| Nr | Aufgabe | Wer | Stand |
+|---|---|---|---|
+| 1 | Bilder je Gebiet nachladen, kleinerer Start | – | frei |
+| 2 | Broken Quarry (Earth) | – | frei |
+| 3 | Mosswood (Forest) | – | frei |
+| 4 | Silent Lake (Frost) | – | frei |
+| 5 | Dusk Rooftops (Shadow) | – | frei |
+| 6 | Glass Fair (Illusion) | – | frei |
+| 7 | Thunder Mast (Storm) | – | frei |
+| 8 | The Mute Opera (Mesmer) | – | frei |
+| 9 | Neon Alley (Neon) | – | frei |
+| 10 | Test auf dem RG 35 | PC | frei |
+| 11 | Ungepushte Änderungen vom PC retten | PC | frei |
+| 12 | Balance und Gate | – | frei |
+| 13 | Kleinigkeiten im Kampfbild | – | frei |
+
+Höchstens zwei Gebiete gleichzeitig. Aufgabe 1 zuerst, denn jedes weitere Gebiet macht den Start sonst schwerer.
+
+### 1 Bilder nachladen
+
+Der Download liegt bei 4,3 MB gzip und wächst je Gebiet um rund 0,5 MB, weil alle Bilder per `go:embed` in `app.wasm` stecken (`sprite.go`).
+
+- Im Browser liegen die Bilder als eigene Dateien neben `app.wasm` und werden geholt, wenn ein Gebiet sie braucht. Für Desktop und RG 35 bleiben sie eingebettet. Die Trennung passt zu den Dateien `*_js.go` und `*_native.go`.
+- Beim Start nur Held, Wiese, Interface und Skill-Bilder. Postkarten und Gebiete zeigen kurz einen ruhigen Ladezustand statt zu ruckeln.
+- Offline muss weiter alles gehen: `web/build.sh` trägt jede Datei in `sw.js` ein. Prüfen, ob das Spiel startet, bevor der ganze Cache voll ist, und ob ein Update nur Geändertes neu lädt.
+- Fehlt ein Bild, weil das Netz weg ist, darf das Spiel nicht abstürzen.
+- Messen und hier eintragen: Größe beim ersten Start vorher und nachher.
+
+### 2 bis 9 Ein neues Gebiet
+
+Skills, Gegner und Werte stehen schon in `core/skills.json`. Es fehlen Bilder, Ziele, Edelstein und Balance. Aussehen von Gebiet und Gegnern, ihre Tricks und die Palette: `docs/skills/skills.json` (`sets[].area.look`, `enemies[].look`, `boss`), lesbar in `docs/skills/SKILLS.md`.
+
+| Gebiet | Set-Id | Gegner | Boss |
+|---|---|---|---|
+| Broken Quarry | `earth` | Pebbler, Mudling | Quarry King |
+| Mosswood | `forest` | Sprig, Bristle, Sporecap | Old Stag |
+| Silent Lake | `frost` | Snowhare, Ice Fisher, Frozen Sailor | Lake Queen |
+| Dusk Rooftops | `shadow` | Pickpocket, Soot Owl, Lamplighter | Night Mayor |
+| Glass Fair | `illusion` | Mirror Monkey, Card Shark, Ticket Man | Ringmaster |
+| Thunder Mast | `storm` | Sparkfly, Deckhand | Old Captain |
+| The Mute Opera | `mesmer` | Usher, Prompter, Understudy | The Diva |
+| Neon Alley | `neon` | Scrapcat, Doorman, Patchwork | Mainframe |
+
+Vorbild für den ganzen Ablauf ist der Commit bb2b828 (Midnight Tower), für Qualität und Technik der Bilder `art/mother.py`, `art/lich.py`, `art/mantis.py` und die `art/scene_*.py`.
+
+Fertig heißt:
+
+- Jeder Gegner hat eine eigene Silhouette und Bewegung, keine umgefärbte Figur. Beim Boss sieht man, dass ein großer Zug lädt.
+- Eigene Landschaft, eigene Partikel, eigene Lebensblume, Tageslauf bis zum Boss, auf der Postkarte sofort zu erkennen.
+- Füße auf y = 290, Held x = 185, Gegner x = 455, unter y = 330 ruhig und dunkel. Keine Shader, höchstens rund 450 KB neue Bilder.
+- In `content.go`: fünf Ziele, Rang und Vorräte, Platz in `allAreas`, `Areas` um eins länger. Dazu der Edelstein (`core/gem.go`, `art/rings.py`).
+- `go test ./core -run Balance -v`: für den guten Bot machbar, Boss 15 bis 45 s. Abweichungen in `TUNE` in `art/skilldata.py`, dann `python3 art/skilldata.py docs/skills/skills.json`.
+- Alle Gebiete mit `art/shots/areas.js` angesehen (Namen dort ergänzen).
+
+### 10 Test auf dem RG 35
+
+Bauen mit `devices/rg35/build.sh`, Anleitung in `devices/rg35/RG_35.md`. Spielen: Foundry Mother und The Timekeeper (je rund 5 MB Texturen), dann Mantis und Lich. Notieren: Bilder pro Sekunde, Ladezeit beim Betreten, Abstürze, ob jeder Bildschirm mit dem Gamepad geht, auch Ringe und Werkstatt. Ist es zu langsam, zuerst Nebel und große Lichter weglassen, dann die Ebenen `near` und `rays`, dann Zwischenbilder der Bosse.
+
+### 11 Änderungen vom PC retten
+
+Am 24.12. ist der PC abgestürzt, ungepushte Arbeit an einem alten Stand (0.4.1) liegt wohl noch dort. Erst auf einem eigenen Branch sichern, dann vergleichen, was davon heute noch fehlt. Seitdem ist fast alles umgebaut, deshalb Ideen übernehmen statt Dateien zu mischen.
+
+### 12 Balance und Gate
+
+- Das Gate öffnet bei 90 %, beim Strike sind das 50 ms. Vorschlag: 85 %. Im Browser zusätzlich rund 30 ms Nachsicht für Touch. Martin entscheidet nach dem Spielen.
+- Langsame Spieler schaffen Jungle und Graveyard in der Simulation selten.
+- Schwach beim Bot: Viper Kiss, Call Guests, Bone Pact, Barbed Edge.
+- Die acht Sets ohne Gebiet gibt es bisher nur im Training, sie sind kaum gespielt. Vor jedem neuen Gebiet dessen Skills prüfen.
+
+### 13 Kleinigkeiten im Kampfbild
+
+- Der Name eines Gegnerzugs überdeckt beim Auftritt den Namen des Gegners (Ape Roar) und berührt das kleine Bild daneben (First Guest).
+- Bei Bossen kreuzen Stab, Kelle, Fühler oder Sichel das Gate des Rings.
+- Die Trainingspuppe leiht sich noch den Hopper, ihr Zug „Slow Swing“ hat noch kein Bild.
+
+## Werkzeuge
+
+- **Bauen in der Cloud:** Ist `proxy.golang.org` gesperrt, hilft `export GOPROXY=direct`. Ohne DRM-Header geht `go build .` nicht, dann stattdessen `CGO_ENABLED=0 go vet .` und `GOOS=js GOARCH=wasm go vet .`.
+- **Ansehen:** `web/build.sh && node art/shots/shoot.js dist/web /tmp/shots art/shots/areas.js` spielt im Browser und macht Bilder. Ein eigener Ablauf ist eine kleine Datei wie `areas.js`.
+- **Skill-Entwurf:** `docs/skills/skills.json` ist die Quelle für `core/skills.json` und die Skill-Bilder. `validate.py` prüft ihn, `render.py` schreibt `SKILLS.md`. Zahlen, die im Spiel abweichen, stehen als `TUNE` in `art/skilldata.py`.
+- **Interface-Entwurf:** `docs/interface-entwurf.md` erklärt, warum Ring, Zeichen und Kristall so sind. In Teilen überholt, es gilt `docs/konzept.md`.

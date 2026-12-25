@@ -29,6 +29,7 @@ A small hero-vs-enemies game in Go 1.27 + raylib-go v0.63. Claude writes and imp
 
 ## Branches and versions
 
+- Several sessions work on this repository at once and see nothing of each other. Read `docs/aufgaben.md` on `origin/dev` first, claim a task there before you start and follow its rules.
 - Work on `dev`. Pushing `dev` builds nothing.
 - A release is a merge of `dev` into `main`: raise `core/VERSION` first. The push publishes GitHub Pages and tags `v<VERSION>`.
 - Merge to `main` only when the owner asks for a release.
