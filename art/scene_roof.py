@@ -22,7 +22,7 @@ EDGE = .50                      # the scale at which the roof ends
 def far():
     """The sky and the town. A row here is ten pixels further down than on the screen, a column forty to the right."""
     H = 300; yy, xx = np.mgrid[0:H, 0:W].astype(float); sx, sy = SUN[0] + 40, SUN[1] + 10; d = np.hypot((xx - sx) * .8, (yy - sy) * 1.15)
-    img = ramp(yy / H, [(0, '121a48'), (.22, '272c66'), (.42, '4a3a78'), (.58, '74487c'), (.70, '9c5c78'), (1, '6c4468')])
+    img = ramp(yy / H, [(0, '121a48'), (.22, '272c66'), (.42, '40326c'), (.58, '5c3a6a'), (.70, '7c4a68'), (1, '6c4468')])
     warm = np.exp(-(d / 98) ** 2); img = over(img, ramp(clamp(warm * 1.15), [(0, 'a05878'), (.4, 'e07c70'), (.72, 'ffb468'), (1, 'ffe8a8')]), clamp(warm * 1.5))
     r = np.random.default_rng(5)
     for _ in range(110):
@@ -56,7 +56,7 @@ SLATE = [hexc(c) for c in ('1c1634', '30284c', '4e4064', '7c6078', 'd8a088')]
 MATS = clock.METAL | {'slate': (SLATE, .2), 'patina': ([hexc(c) for c in ('10242e', '1e4448', '356860', '4c8878', '7cb49c')], .3)}
 
 
-def misty(img, k): return depth.misty(img, k, *MIST, C('181434'), C('b0a4c4'), .72, .7)
+def misty(img, k): return depth.misty(img, k, *MIST, C('161230'), C('a094b8'), .72, .7)
 
 
 def hung(c, x, k, ox, oy): return (x, k, k, False, misty(c.finish(MATS, front=1)[0], k), ox, oy)
