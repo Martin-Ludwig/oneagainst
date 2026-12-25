@@ -103,7 +103,7 @@ HD-2D: Pixel-Figuren in einem Diorama mit Tiefe, Licht und Partikeln, ohne Shade
 
 | Bedeutung | Anzeige |
 |---|---|
-| Leben | Zehn Blumen je Kämpfer und eine Zahl, bei den Gegnern der Cinder Works Flammen, im Midnight Tower Zahnräder. Vergiftete sind grün |
+| Leben | Zehn Blumen je Kämpfer und eine Zahl, bei den Gegnern der Cinder Works Flammen, im Jungle Hibiskus, auf dem Graveyard kalte Kerzen, die herunterbrennen, im Midnight Tower Zahnräder. Vergiftete sind grün |
 | Balken des Helden | Ring um den Gegner. Am Ende das Gate (Early Finish), zwei Punkte geben den Takt vor |
 | Button | Bild der nächsten Stufe. Dunkel mit leerem Kristall = zu wenig Kraft, dunkel mit Zahl = Abklingzeit, leuchtend = großer Zug bereit oder hilft gerade gegen einen |
 | Combo | Kleine Kästchen unter dem Bild, darunter läuft die Restzeit ab |
@@ -120,13 +120,14 @@ HD-2D: Pixel-Figuren in einem Diorama mit Tiefe, Licht und Partikeln, ohne Shade
 
 Offen:
 
-- Green Meadow, Cinder Works und Midnight Tower haben eigene Landschaft und Gegner. Jungle und Graveyard leihen sich noch die Wiese und ihre drei Figuren, nur anders gefärbt.
+- Alle fünf Gebiete haben eigene Landschaft und Gegner: Green Meadow, Cinder Works, Jungle (Wasserfall, Augen im Dunkeln; Ape, Spider, Troll, Mantis), Graveyard (Vollmond, Nebel, Kapelle ohne Dach; Zombie, Ghoul, Phantom, Lich) und Midnight Tower (Uhrenkammer hinter dem großen Zifferblatt; Windup, Cuckoo Bird, Polisher, The Timekeeper). Nur die Trainingspuppe leiht sich noch den Hopper.
+- Im Jungle bewegen sich auch Dinge in den Ebenen: Wasserfall und Augen im Dunkeln (`fall` und `eyes` in `world.go`, gezeichnet in `wildlife.go`).
 - Ein neues Gebiet braucht in `world.go` eine Zeile in `sceneries` und je Gegner eine in `looks`, dazu die Bilder `assets/<name>_far`, `_mid`, `_ground`, `_near`, `_rays` (und `_lava`, wenn der Boden glüht). Geladen wird immer nur, was das Gebiet braucht.
 - The Timekeeper und Foundry Mother sind mit je rund 5 MB die größten Figuren im Texturspeicher. Zu viel für den RG 35? Zuerst Zwischenbilder streichen.
 - Auf dem RG 35 noch nicht getestet. Zu teuer? Zuerst `near` und `rays` weglassen.
 - Vorschlag: Gate schon ab 85 % statt 90 %. Beim Strike sind es heute 50 ms.
 
-Bilder neu erzeugen: `python3 art/build.py` (Figuren), `art/scene.py`, `art/scene_cinder.py` und `art/scene_tower.py` (Landschaft), `art/ui.py` (Zeichen und Schrift), `art/rings.py` (Ringe, Steine, Material), danach `gofmt -w atlas.go marks.go`. Eine Figur beim Zeichnen ansehen: `art/preview.py wick <Bild>`. Skill-Daten: `art/skilldata.py <Entwurf>`. Skill-Bilder: `art/skills.py <Entwurf> <Ordner>`, daraus `skills.png` nach `assets/` und `icons.go` ins Hauptverzeichnis.
+Bilder neu erzeugen: `python3 art/build.py` (Figuren), `art/scene.py`, `art/scene_cinder.py`, `art/scene_jungle.py`, `art/scene_graveyard.py` und `art/scene_tower.py` (Landschaft), `art/ui.py` (Zeichen und Schrift), `art/rings.py` (Ringe, Steine, Material), danach `gofmt -w atlas.go marks.go`. Eine Figur beim Zeichnen ansehen: `art/preview.py wick <Bild>`. Skill-Daten: `art/skilldata.py <Entwurf>`. Skill-Bilder: `art/skills.py <Entwurf> <Ordner>`, daraus `skills.png` nach `assets/` und `icons.go` ins Hauptverzeichnis.
 
 ## Später
 

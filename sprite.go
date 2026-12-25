@@ -63,6 +63,7 @@ var standIns = map[string]string{
 	"stab": "slash", "kick": "slash", "draw": "wind",
 	"summon": "gather", "gather": "raise", "raise": "wind",
 	"erupt": "cast", "cast": "final", "final": "slash",
+	"call": "gather", "come": "cast",
 }
 
 func (f *figure) anim(name string) []frame {

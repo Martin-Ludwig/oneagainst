@@ -102,8 +102,10 @@ func (s *scene) drawBackdrop(sky, land rl.Color, progress float32) {
 		tint := rl.ColorLerp(rl.White, s.hushColor, s.hush)
 		breath := (0.85 + 0.15*sin(t*0.7)) * at(s.here.rays)
 		s.layer(l.rays, -s.sway*0.8, -10, 340, rl.Fade(tint, breath*(1-0.65*s.hush)))
+		s.drawFall(sky)
 	})
 	s.layer(l.mid, -s.sway*0.6, -6, 300, land)
+	s.drawEyes(progress)
 	const top, bottom = 226, 486
 	a, b := s.shiftAt(top), s.shiftAt(bottom)
 	corners := [4]rl.Vector2{
@@ -142,7 +144,13 @@ func (s *scene) drawTufts(land rl.Color, behind bool) {
 		}
 		x, w, h := g.x+s.shiftAt(g.y), f.W*pixel, f.H*pixel
 		bend = (bend + push) * s.here.bend
-		drawQuad(s.props, f.source(), [4]rl.Vector2{
+		src := f.source()
+		if s.here.stiff[g.kind] {
+			if bend = 0; int(g.x)%8 == 0 {
+				src.X, src.Width = src.X+src.Width, -src.Width
+			}
+		}
+		drawQuad(s.props, src, [4]rl.Vector2{
 			{X: x - w/2 + bend, Y: g.y - h}, {X: x - w/2, Y: g.y}, {X: x + w/2, Y: g.y}, {X: x + w/2 + bend, Y: g.y - h},
 		}, land)
 	}
@@ -218,7 +226,7 @@ func (s *scene) drawCompany(a *actor, f frame, state *core.Fighter) {
 	s.light(func() {
 		for i := range helpers {
 			angle := t*1.6 + float32(i)*2.1
-			hx, hy := x+cos(angle)*66, 176+sin(angle)*14+4*sin(t*3+float32(i))
+			hx, hy := x+cos(angle)*a.ring*0.75, 176+sin(angle)*14+4*sin(t*3+float32(i))
 			drawAround(s.glow, hx, hy, 46, 46, 0, rl.Fade(statusColors[core.Ally], 0.8))
 			drawAround(s.star, hx, hy, 26, 26, t*40, rl.White)
 		}
@@ -393,7 +401,7 @@ func (s *scene) drawMotes(glowing bool) {
 			continue
 		}
 		light := 0.28 + 0.22*sin(t*m.flicker+m.phase)
-		drawAround(s.glow, x, m.y, size, size, 0, rl.Fade(m.color, light*(1.3-s.hush*0.7)/max(m.depth, 0.8)))
+		drawAround(s.glow, x, m.y, size*max(m.flat, 1), size, 0, rl.Fade(m.color, light*(1.3-s.hush*0.7)/max(m.depth, 0.8)))
 	}
 }
 
