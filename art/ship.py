@@ -18,6 +18,7 @@ R = lambda *c: [hexc(x) for x in c]
 MATS = {
     'hull':  (R('2c2c48', '50547a', '7c86a6', 'b0bccc', 'eef4f4'), .3, .04),
     'plate': (R('262440', '444668', '6a7294', '9aa6bc', 'd4dee4'), .3),
+    'name':  (R('1c1c38', '2c3054', '3c4470', '54608c'), .1),
     'dark':  (R('0c0a18', '14101f', '1e182c', '2a2238'), .1),
     'room':  (R('3c2030', '6c3a38', 'a86444', 'e8a05c'), .1),
     'trim':  (R('4c2c30', '8c5834', 'c88c40', 'f0c868', 'fff4c0'), .5),
@@ -111,15 +112,15 @@ def ship(have=(), yaw=-14, turn=0., legs=True, words=True):
     for z in (-11, 11): c.tube([(118, 85, z), (149, 60, z)], [1.5], 'hull')
     c.tube([(114, 62, 30), (150, 62, 30)], [1.6], 'hull'); S((107, 66, 31), (8, 9, .9), 3, 'fire' if lit else 'off')
     # fin and stripe
-    c.hull((-80, 116, 0), [((0, 0, 1), 3), ((0, 0, -1), 3), ((0, -1, 0), 18), ((-.94, .34, 0), 20), ((.60, .80, 0), 17), ((1, 0, 0), 38)], 'coral')
+    c.hull((-80, 116, 0), [((0, 0, 1), 3), ((0, 0, -1), 3), ((0, -1, 0), 18), ((-.94, .34, 0), 20), ((.60, .80, 0), 11), ((1, 0, 0), 38)], 'coral')
     S((0, 99.6, 32.6), (80, 1.6, 2.4), 0, 'coral', T=rot('x', 0))
     # what is left of the words: on both sides of them a plate is gone
-    S((0, 84, 38.2), (84, 8, .6), 0, 'plate')
+    S((0, 84, 38.2), (84, 8, .6), 0, 'name')
     for x, w in ((-73.5, 9.5), (62, 21)) if words else ():
         S((x, 84, 38.8), (w, 7.4, .5), 0, 'dark')
         for dx in (-1, 1):
             for y in (78.6, 89.4): c.blob((x + dx * (w - 2), y, 39.6), .9, 'trim')
-    if words: paint(c, 'ONE AGAINST', (-61.5, 89.8, 39.6), hexc('fff4d8'), hexc('262440'))
+    if words: paint(c, 'ONE AGAINST', (-61.5, 89.8, 39.6), hexc('fff4d8'), hexc('14122a'))
     # the cabin of the bunks: somebody took them out through the wall and closed it again
     for x, m in ((-34, 'cloth1'), (4, 'cloth2')):
         port(x, 50, 12, 'plate', 38.2); port(x, 50, 9, 'fire' if 'bunks' in have else 'off')
@@ -139,7 +140,7 @@ def ship(have=(), yaw=-14, turn=0., legs=True, words=True):
     else:
         for y in (44, 64, 84): c.tube([(-106, y, 20), (-115, y + 6, 22)], [2], 'steel')
     c.hull((28, 106, 0), drum(3, 8, 12), 'iron')
-    if 'hearth' in have: c.tube([(28, 106, 0), (28, 126, 0), (32, 132, 0), (40, 133, 0)], [5], 'iron'); c.tube([(28, 114, 0), (28, 117, 0)], [6.4], 'trim')
+    if 'hearth' in have: c.tube([(28, 106, 0), (28, 121, 0), (32, 126, 0), (40, 127, 0)], [5], 'iron'); c.tube([(28, 114, 0), (28, 117, 0)], [6.4], 'trim')
     for x, d in ((22, -3), (34, 3)): c.tube([(x, 108, 5), (x + d, 115, 6)], [1.3], 'steel')
     c.hull((62, 106, 0), drum(3, 7, 12), 'iron'); c.tube([(57, 108, 4), (54, 115, 5)], [1.3], 'steel'); c.tube([(67, 108, 4), (70, 115, 5)], [1.3], 'steel')
     if 'scanner' in have:

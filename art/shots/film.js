@@ -56,7 +56,7 @@ server.listen(0, async () => {
     await page.mouse.up(); await run(20);
   };
   for (let i = 0; i < 40; i++) { await page.waitForTimeout(50); await run(1); }
-  await tap(460, 270); // explore
+  await tap(460, 324); // explore
   for (let i = 0; i < Math.floor(area / 3); i++) await tap(580, 435); // next page
   await tap(110 + area % 3 * 210, 250);
   await page.waitForTimeout(800);

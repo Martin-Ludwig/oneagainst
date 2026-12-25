@@ -96,6 +96,21 @@ var sceneries = map[string]scenery{
 		air: []weather{{count: 28, vx: -5, vy: 5, size: 4, color: rl.Color{R: 176, G: 208, B: 255, A: 255}, glows: true, flicker: 1.5}}, // dust in the moonlight
 	},
 
+	"First Light": {
+		layers: "roof", light: [2]rl.Color{rl.White, rl.White},
+		day: [3][2]rl.Color{ // the only morning, and it does not wait
+			{{R: 255, G: 255, B: 255, A: 255}, {R: 255, G: 255, B: 255, A: 255}},
+			{{R: 255, G: 255, B: 255, A: 255}, {R: 255, G: 255, B: 255, A: 255}},
+			{{R: 255, G: 255, B: 255, A: 255}, {R: 255, G: 255, B: 255, A: 255}},
+		},
+		night:  rl.Color{R: 70, G: 56, B: 104, A: 255},
+		rays:   [2]float32{0.8, 0.8},
+		flower: "cog", petals: [2]rl.Color{{R: 156, G: 236, B: 208, A: 255}, {R: 28, G: 116, B: 120, A: 255}},
+		bloom: rl.Color{R: 90, G: 210, B: 190, A: 255}, soul: rl.Color{R: 156, G: 236, B: 208, A: 255},
+		tufts: "parts", stiff: [4]bool{true, true, true, true}, stands: roofStands,
+		air: []weather{{count: 24, vx: -7, vy: -4, size: 4, color: rl.Color{R: 255, G: 204, B: 150, A: 255}, glows: true, flicker: 1.5}}, // dust in the first light
+	},
+
 	"Neon Alley": {
 		layers: "neon", light: [2]rl.Color{rl.White, rl.White},
 		day: [3][2]rl.Color{ // the evening ends in blue, at the boss all signs turn red
@@ -195,6 +210,8 @@ var looks = map[string]look{
 	"Cuckoo Bird":    {"cuckoo", rl.White},
 	"Polisher":       {"polisher", rl.White},
 	"The Timekeeper": {"keeper", rl.White},
+
+	"Another": {"another", rl.White},
 
 	"Scrapcat":  {"scrapcat", rl.White},
 	"Doorman":   {"doorman", rl.White},

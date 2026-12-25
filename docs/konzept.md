@@ -64,6 +64,14 @@ Im Doc offen, so umgesetzt:
 - Die Regeln stehen in `core/challenge.go`, die Listen und Zahlen in `core/content.go`. Gespeichert wird der Schlüssel (`basic/poison`): Zahlen darf man ändern, Schlüssel nicht.
 - `go test ./core -run Fair -v` zeigt, wie oft simulierte Spieler jede Challenge schaffen, und schlägt an, wenn eine unmöglich ist oder nebenbei passiert.
 
+**Das Schiff (seit 0.23.0):** Das Ziel des Spiels. Das Schiff steht kaputt in der Wiese, sechs Teile fehlen, jeder Boss hat eines (`core/ship.go`, Texte als `Parts` in `core/content.go`).
+
+- Ein Teil gilt als gefunden, wenn die Boss-Challenge des Gebiets geschafft ist (`fire/boss`). Gespeichert wird dafür nichts Eigenes, alte Spielstände haben ihre Teile sofort.
+- Der erste Sieg über einen Boss zeigt nach dem Ergebnis die Fundszene (`Discovery`): das Teil, ein Hinweis, eine Zeile Dialog. Danach kommt ein mögliches Booster-Pack.
+- „Ship“ zeigt alle sechs. Gefundene erzählen ihren Hinweis noch einmal, fehlende nennen Boss und Gebiet.
+- Gebiete öffnen sich nach Rang. Jeder Hinweis muss deshalb für sich allein verständlich sein.
+- `art/shots/ship.js` geht die Bildschirme durch.
+
 **Achievements:** Gehören zur Welt und laufen über viele Läufe. Die sechs spielbaren Gebiete sind die erste Welt, „Green World“ (Name vorläufig). Jedes gibt 3 Vorräte.
 
 **Freischalten:** Ein gewonnener Lauf gibt nur Gold und Erfahrung. Skills finden die Scouts: Jedes Gebiet hat einen Auftrag mit drei Schritten. Ein gewonnener Lauf füllt einen, ein angeheuerter Scout für Gold auch (Preis: das Zehnfache des Goldes je Gegner, etwas weniger als ein Lauf einbringt). Ein fertiger Auftrag bringt ein Booster-Pack mit bis zu drei zufälligen Skills des Gebiets, die man noch nicht hat; danach beginnt er von vorn. Sind alle Skills gefunden, enthält das Pack nur noch Material. Bei Niederlage gibt es keinen Schritt. Seltene Skills (`rareSkills` in `core/content.go`, ein großer Zug je Gebiet außer dem ersten) zieht man fünfmal seltener als gewöhnliche. Außerdem liegt in jedem Pack Material (siehe „Edelsteine“), aber nie Gold. Neue Spieler und alte Spielstände besitzen Blade, Blood, Poison, Kick, Quick Jab, Breather und Heavy Swing.
@@ -147,8 +155,10 @@ Offen:
 
 - Alle sechs Gebiete haben eigene Landschaft und Gegner: Green Meadow, Cinder Works, Jungle (Wasserfall, Augen im Dunkeln; Ape, Spider, Troll, Mantis), Graveyard (Vollmond, Nebel, Kapelle ohne Dach; Zombie, Ghoul, Phantom, Lich), Midnight Tower (Uhrenkammer hinter dem großen Zifferblatt; Windup, Cuckoo Bird, Polisher, The Timekeeper) und Neon Alley (Regen, Leuchtreklamen, die sich in Pfützen spiegeln; Scrapcat, Doorman, Patchwork, Mainframe). Nur die Trainingspuppe leiht sich noch den Hopper.
 - Im Jungle bewegen sich auch Dinge in den Ebenen: Wasserfall und Augen im Dunkeln (`fall` und `eyes` in `world.go`, gezeichnet in `wildlife.go`).
-- **Räumliche Tiefe** (seit 0.20.0, bisher Green Meadow und Midnight Tower): Bäume, Steine, Säulen und Zahnräder kommen aus demselben Renderer wie die Figuren und stehen jeder in eigener Entfernung (`stands` in `world.go`, `stands_<name>.go`, geschrieben von `art/depth.py`, gezeichnet in `depth.go`). `_mid` ist dann das Blatt mit ihren Bildern. Bei großen Treffern fährt die Kamera heran, statt das Bild zu vergrößern. Kein Shader.
+- **Räumliche Tiefe** (seit 0.20.0, bisher Green Meadow, Midnight Tower und First Light): Bäume, Steine, Säulen und Zahnräder kommen aus demselben Renderer wie die Figuren und stehen jeder in eigener Entfernung (`stands` in `world.go`, `stands_<name>.go`, geschrieben von `art/depth.py`, gezeichnet in `depth.go`). `_mid` ist dann das Blatt mit ihren Bildern. Bei großen Treffern fährt die Kamera heran, statt das Bild zu vergrößern. Kein Shader.
 - **Klarheit vor Details:** Hinter Kämpfern, Ring und Zahlen bleibt es ruhig, kühl und kontrastarm. Details gehören an die Ränder und in die Ferne, kräftige Farben und schwarze Umrisse den Kämpfern. Gemessen als Helligkeit L* von 0 bis 100: Die Figuren liegen im Schnitt bei 45 bis 65, deshalb soll es direkt hinter ihnen im Schnitt höchstens rund 40 sein, bei einer Streuung (`spread`) bis etwa 15 und einer Überschneidung (`overlap`) bis etwa 35 %. Helle Stellen (Himmel, Mond, Weg) gehören zwischen die Kämpfer. Dazu dunkelt `dim` in `diorama.go` überall etwas hinter den Figuren ab, und `keyLight` trifft nur sie. Messen: `art/shots/contrast.sh 0 4` (Nummern der Gebiete) und `art/contrast.py` (alle Figuren). Prüfen: Kampfbild in Graustufen und stark verkleinert ansehen.
+- **Das Schiff** (`art/ship.py`, `shipart.go`, `parts.go`): Rumpf und Teile sind einzelne Ausschnitte in `ship.png`, die übereinander gezeichnet werden, die sechs Teile allein stehen in `parts.png`. Der Schriftzug am Rumpf ist der Titel des Spiels. Links und rechts davon fehlt je eine Platte, die Halterung der Antenne auf dem Dach bleibt leer.
+- **First Light** (`art/scene_roof.py`): das Dach des Uhrturms mit der einzigen Morgensonne. Sie steht zwischen den Kämpfern, damit sie weder Figuren noch Ring überstrahlt. Wer die Animation `leap` hat, fällt nicht um, sondern springt vom Dach und lässt einen Zettel liegen (`leap.go`).
 - Ein neues Gebiet braucht in `world.go` eine Zeile in `sceneries` und je Gegner eine in `looks`, dazu die Bilder `assets/<name>_far`, `_mid`, `_ground`, `_near`, `_rays` (und `_lava`, wenn der Boden glüht). Geladen wird immer nur, was das Gebiet braucht. Im Browser sind die Bilder eigene Dateien neben `app.wasm`: Der Start wartet nur auf `startPictures` (`pictures.go`), der Rest kommt im Hintergrund. Fehlt etwas, zeigt die Postkarte drei Punkte, ein Kampf wartet höchstens 8 Sekunden und beginnt sonst mit Wiese und Hopper als Ersatz.
 - The Timekeeper und Foundry Mother sind mit je rund 5 MB die größten Figuren im Texturspeicher. Zu viel für den RG 35? Zuerst Zwischenbilder streichen.
 - Auf dem RG 35 noch nicht getestet. Zu teuer? Zuerst `near` und `rays` weglassen.
@@ -184,4 +194,5 @@ Bilder neu erzeugen: `python3 art/build.py` (alle Figuren, rund zwei Minuten; mi
 | Einprägen | `Imprints`, der Bildschirm dazu `Imprint` |
 | Edelstein, Fassung, Schrott, Splitter | `Gem`, `Sockets`, `Scrap`, `Raw`, der Bildschirm dazu `GemList` |
 | Auftrag der Scouts, Booster-Pack | `Scouts`, `Pack` |
+| Teil des Schiffs, Bildschirm, Fundszene | `Part`, `Ship`, `Discovery` |
 | Kämpfer (Held, Gegner, Puppe) | `Fighter`, Gegner mit eigenem Verhalten `Enemy` |

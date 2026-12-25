@@ -3,10 +3,10 @@
 package main
 
 // shipHull is the ship without its parts, from the point on the ground below its middle.
-var shipHull = frame{X: 1, Y: 1, W: 266, H: 143, Left: -108, Top: -142}
+var shipHull = frame{X: 1, Y: 1, W: 266, H: 137, Left: -108, Top: -136}
 
 // shipEarth is what it pushed up when it came down, from the same point.
-var shipEarth = frame{X: 1, Y: 241, W: 299, H: 11, Left: -150, Top: -5}
+var shipEarth = frame{X: 1, Y: 235, W: 299, H: 11, Left: -150, Top: -5}
 
 // shipOn is what each part changes on the hull, in the order to draw them.
 var shipOn = []struct {
@@ -14,11 +14,11 @@ var shipOn = []struct {
 	frame
 }{
 	{"engine", frame{X: 269, Y: 1, W: 49, H: 74, Left: -132, Top: -97}},
-	{"hearth", frame{X: 240, Y: 146, W: 26, H: 30, Left: 25, Top: -133}},
-	{"bunks", frame{X: 1, Y: 214, W: 58, H: 25, Left: -32, Top: -52}},
-	{"core", frame{X: 1, Y: 146, W: 188, H: 66, Left: -63, Top: -111}},
-	{"hatch", frame{X: 191, Y: 146, W: 47, H: 48, Left: 30, Top: -59}},
-	{"scanner", frame{X: 61, Y: 214, W: 37, H: 16, Left: 112, Top: -23}},
+	{"hearth", frame{X: 240, Y: 140, W: 25, H: 25, Left: 25, Top: -128}},
+	{"bunks", frame{X: 1, Y: 208, W: 58, H: 25, Left: -32, Top: -52}},
+	{"core", frame{X: 1, Y: 140, W: 188, H: 66, Left: -63, Top: -111}},
+	{"hatch", frame{X: 191, Y: 140, W: 47, H: 48, Left: 30, Top: -59}},
+	{"scanner", frame{X: 61, Y: 208, W: 37, H: 16, Left: 112, Top: -23}},
 }
 
 // shipParts are the parts by themselves, from the middle of their foot.
