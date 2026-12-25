@@ -44,6 +44,7 @@ Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, e
 | 26 | Haltepunkte auf den Wegen der Karte (`Spot.Stop` in `core/map.go`, `greenSpots`), Aussehen in `map.go` | Projekt, World Builder und UI Designer | fertig 25.12.2026, 0.27.0 |
 | 27 | Dorf in Highbough: Händler, Quests, Schmied (Ausrüstung zieht aus dem Startmenü dorthin, neu: Stücke verbessern). `core/village.go`, `core/quest.go`, `village.go`, `art/village.py`, Schild für Städte auf der Karte | Projekt, `claude/project-thread-6km57o` | fertig 25.12.2026, Schilder 0.28.0, Dorf 0.29.0 |
 | 28 | Mehr Inhalte fürs Dorf aus dem Story-Dokument: Quests, Zeilen (`core/content.go`, `core/quest.go`, `core/village.go`, `village.go`) | Projekt, `claude/project-thread-6km57o` | fertig 25.12.2026, 0.30.0 |
+| 29 | Ersten Akt polieren: Ergebnis eines Laufs (`fight.go`, `goals.go`, `core/run.go`), Hinweis zum nächsten Rang auf der Karte, kleine Fehler | Projekt, `claude/project-thread-odwmqx` | belegt 25.12.2026 |
 
 Höchstens zwei Gebiete gleichzeitig. Aufgabe 1 zuerst, denn jedes weitere Gebiet macht den Start sonst schwerer.
 
