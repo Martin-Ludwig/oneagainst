@@ -85,7 +85,7 @@ func TestAShutSpotSaysWhatItNeeds(t *testing.T) {
 	for _, label := range [...]string{textGo, "Graveyard"} {
 		g.note, g.noted = "", 0
 		tap(t, g, label)
-		if note, _ := g.Note(); note != "Opens at rank 3. Win to rank up" || at(t, g) != "ritual" {
+		if note, _ := g.Note(); note != "Opens at rank 3" || at(t, g) != "ritual" {
 			t.Errorf("%s: %q", label, note)
 		}
 	}

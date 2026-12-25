@@ -30,7 +30,7 @@ func (h *hud) briefing(g *core.Game, m *core.Menu, view *scene) {
 	h.heading(m)
 	h.wealth(g.Profile)
 	a, p := m.Area, &g.Profile
-	h.text("Challenges, each pays gold once", 18, 74, 2, 0, locked)
+	h.text("Challenges", 18, 74, 2, 0, locked)
 	for i, c := range a.Challenges {
 		y, done := 94+float32(i)*47, p.Done(a, c)
 		box(16, y, 608, 43, with(ink, 0.78))

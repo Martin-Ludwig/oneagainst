@@ -124,12 +124,12 @@ Farben: `#F2E8D5` `#FFA437` `#7BE35A` `#FF6AC1`
 | Skill | Slot | Zeit, Kraft | Text im Spiel |
 |---|---|---|---|
 | **Blade** | 1 Auto<br>3er-Combo | 0,5 / 0,5 / 0,875 s<br>Kraft +1 / +1 / +3 | Three cuts. The last one hits hard and gives 3 energy. |
-| **Quick Jab** | 1 Auto<br>Einzeln | 0,45 s<br>Kraft +1 | One fast punch. No combo to lose, but less energy. |
+| **Quick Jab** | 1 Auto<br>Einzeln | 0,45 s<br>Kraft +1 | One fast punch, but less energy. |
 | **Breather** | 2 Heilung<br>Einzeln | sofort<br>CD 14 s | Heal 18 and shake off one debuff. |
 | **Recovery** | 2 Heilung<br>Einzeln | 0,9 s<br>Kraft −2<br>CD 14 s | Heal 14, then 2 HP each second for 6 seconds.<br>*Passive: Heals 2 every 5 seconds.* |
 | **Blood** | 2 Heilung<br>Einzeln | 1 s<br>Kraft −4<br>CD 5 s | Hit for 8, heal 8 and make the foe bleed for 4 seconds.<br>*Next: A hit on a bleeding foe heals 10.* |
 | **Poison** | 3/4 Frei<br>Einzeln | 1 s<br>Kraft −5 | Give the foe 3 Poison and slow it for 2 seconds.<br>*Next: A hit does 2 more for each Poison.* |
-| **Kick** | 3/4 Frei<br>Einzeln | sofort<br>CD 8 s | Interrupts. The foe loses its move and is dazed. |
+| **Kick** | 3/4 Frei<br>Einzeln | sofort<br>CD 8 s | Interrupts and dazes the foe. |
 | **Guard** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −2<br>CD 9 s | Shield 16. Against a big move: 10 more and 2 energy. |
 | **Heavy Swing** | 3/4 Frei<br>Einzeln | 1 s<br>Kraft −4 | One huge blow for 28. Cracks the armour. |
 | **Big Shout** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −2<br>CD 10 s | Rage 3: your moves hit much harder for 8 seconds.<br>*Passive: Every fight starts with 1 Rage.* |
@@ -176,7 +176,7 @@ Farben: `#FF5A1F` `#FFB52E` `#7A1E12` `#2B1A1E`
 
 | Skill | Slot | Zeit, Kraft | Text im Spiel |
 |---|---|---|---|
-| **Ember Fists** | 1 Auto<br>2er-Combo | 0,55 / 0,65 s<br>Kraft +1 / +1 | Two burning punches. Each one adds 1 Burn.<br>*Passive: You deal 10% more damage to burning foes.* |
+| **Ember Fists** | 1 Auto<br>2er-Combo | 0,55 / 0,65 s<br>Kraft +1 / +1 | Two punches that each add 1 Burn.<br>*Passive: You deal 10% more damage to burning foes.* |
 | **Sear Shut** | 2 Heilung<br>Einzeln | 0,75 s<br>Kraft −2<br>CD 9 s | Heal 16. If the foe burns, heal 6 more. |
 | **Kindling** | 3/4 Frei<br>Einzeln | 0,9 s<br>Kraft −4 | Hit for 9 and add 3 Burn.<br>*Next: A hit adds 2 more Burn.* |
 | **Flashpoint** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −3<br>CD 7 s | Uses up all Burn: 6 damage per stack.<br>*Next: Embers stay: a hit adds 1 Burn.* |
@@ -223,7 +223,7 @@ Farben: `#E08A2E` `#7A4B2A` `#F4E3B2` `#B3261E`
 |---|---|---|---|
 | **Tiger Claw** | 1 Auto<br>3er-Combo, bleibt oben | 0,5 / 0,5 / 0,5 s<br>Kraft +1 / +1 / +1 | Gets stronger while you keep it up. Third hit bleeds. |
 | **Bear Hug** | 2 Heilung<br>Einzeln | 0,9 s<br>Kraft −3<br>CD 7 s | Squeeze for 12 and heal 14.<br>*Next: A hit cracks the armour of the foe.* |
-| **Two Wolves** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −5<br>CD 10 s | Call 2 wolves. They bite on their own. |
+| **Two Wolves** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −5<br>CD 10 s | Call 2 wolves. |
 | **Croc Bite** | 3/4 Frei<br>Einzeln | 0,8 s<br>Kraft −4 | Bite for 18. A bleeding foe takes 16 more.<br>*Next: A healing skill heals 8 more.* |
 | **Ape Roar** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −3<br>CD 9 s | Interrupts and gives you 2 Rage. |
 | **Viper Kiss** | 3/4 Frei<br>Einzeln | 0,4 s<br>Kraft −2 | Fast bite: 5 damage and 1 Poison. |
@@ -661,7 +661,7 @@ Farben: `#19F0E0` `#FF2E93` `#FFE14A` `#14122B`
 |---|---|---|---|
 | **Neon Pistol** | 1 Auto<br>Einzeln | 0,4 s<br>Kraft +1 | Very fast double shots. |
 | **Nano Patch** | 2 Heilung<br>Einzeln | sofort<br>Kraft −3<br>CD 10 s | Heal 15 at once.<br>*Passive: Heals 2 every 5 seconds.* |
-| **Drone Bay** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −5<br>CD 10 s | Launch 2 drones. They shoot on their own. |
+| **Drone Bay** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −5<br>CD 10 s | Launch 2 drones. |
 | **EMP** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −3<br>CD 9 s | Interrupts, removes a buff and steals 2 energy. |
 | **Redline** | 3/4 Frei<br>Einzeln | sofort<br>CD 12 s | Lose 5 HP. Haste for 5 seconds and 3 energy. |
 | **Rail Shot** | 3/4 Frei<br>Einzeln | 0,95 s<br>Kraft −5 | Hit for 23 and crack twice. With 10 energy: 8 more.<br>*Next: Still locked on: a hit cracks once more.* |

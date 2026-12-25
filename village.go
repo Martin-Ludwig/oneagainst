@@ -63,7 +63,7 @@ func (h *hud) village(g *core.Game, v *core.Village, view *scene) {
 	h.wealth(g.Profile)
 	h.paragraph(v.Line, 320, 66, 2, 0.5, 600, ivory)
 	done := g.Profile.QuestsDone()
-	for i, note := range [...]string{"Supplies and material", "Help people, get paid", "Equipment, only better"} {
+	for i, note := range [...]string{"Supplies and material", "Help people", "Better equipment"} {
 		b := v.Buttons[i]
 		x, w := float32(b.Area.X)+2, float32(b.Area.W)-4
 		mid, usual := x+w/2, i == 1
@@ -77,7 +77,7 @@ func (h *hud) village(g *core.Game, v *core.Village, view *scene) {
 		}
 		h.write(b.Label, mid, 388, 4, 0.5, 0, color)
 		if usual && done > 0 {
-			note = fmt.Sprintf("%d done, take your reward", done)
+			note = fmt.Sprintf("%d done", done)
 		}
 		y := float32(426)
 		for _, line := range lines(note, 2, w-20) {

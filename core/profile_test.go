@@ -26,7 +26,7 @@ func TestWaitsForTheNextRank(t *testing.T) {
 		t.Errorf("a new game says %q", got)
 	}
 	p.Challenges = []string{"basic/" + bossKey}
-	if got, want := p.Waits(), "Win again. Rank 2 opens more"; got != want {
+	if got, want := p.Waits(), "Rank 2 opens more"; got != want {
 		t.Errorf("after the first boss: %q, want %q", got, want)
 	}
 	p.Rank = 2

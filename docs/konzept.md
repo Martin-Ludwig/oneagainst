@@ -172,7 +172,7 @@ Im Doc offen, so umgesetzt:
   - Ansehen: `art/shots/map.js`.
 - Vorräte kauft man dort, wo sie fehlen: auf dem letzten Halt vor dem Gebiet, neben Start. Fehlen welche, ist der Kauf schon ausgewählt.
 - Neue Skills rüstet man direkt im geöffneten Booster-Pack aus. „Continue“ führt dorthin zurück, wo man vorher war.
-- Jeder Druck bekommt eine Antwort: Ein Hinweis oben sagt, was passiert ist, oder was fehlt und woher es kommt. Material und Gold kosten nur Buttons, auf denen der Preis steht.
+- Jeder Druck bekommt eine Antwort: Ein Hinweis oben sagt, was passiert ist oder was fehlt, in einem kurzen Satz ohne angehängte Erklärung (Vorgabe). Material und Gold kosten nur Buttons, auf denen der Preis steht.
 - Nach einem Lauf, gewonnen oder verloren, kommt man zu diesem Gebiet zurück. Nur nach dem ersten Sieg über einen Boss kommt die Karte, denn dort geht die Geschichte weiter.
 - Das Ergebnis zeigt den Rang mit seinem Fortschritt und was ein neuer Rang öffnet (`Profile.risen`). Sind alle offenen Bosse besiegt, sagt die Karte, welcher Rang weiterhilft (`Profile.Waits`).
 - „Buy“ vor einem Gebiet kauft auf einmal so viele Vorräte, wie fehlen. Reicht das Gold nicht, nennt Start das kostenlose Gebiet.

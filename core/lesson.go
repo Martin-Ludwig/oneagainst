@@ -161,19 +161,13 @@ func (p *Profile) View(s *Skill) *Skill {
 	return s
 }
 
-// Wakes says what the player has to do before s is of use, nothing if it is.
+// Wakes names the effect that s waits for, nothing if it is of use already.
 func (p *Profile) Wakes(s *Skill) string {
 	lacks := s.lacks(p.lore())
 	if len(lacks) == 0 {
 		return ""
 	}
-	name := lacks[0].Name()
-	for _, a := range teachers {
-		if a.Teaches == lacks[0] {
-			return fmt.Sprintf(textNeedEffect, name, a.Place)
-		}
-	}
-	return fmt.Sprintf(textEffectLater, name)
+	return fmt.Sprintf(textNeedEffect, lacks[0].Name())
 }
 
 // Waits reports whether nobody can reach the goal yet, because it is about an
