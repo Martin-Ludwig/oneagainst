@@ -55,6 +55,24 @@ Im Doc offen, so umgesetzt:
   - Passt der nächste Zug nicht, ist der Folgeeffekt weg. Ein verfehlter Zug verbraucht ihn nicht, das Ende des Kampfs schon. Zeitdruck gibt es keinen.
   - Derselbe Skill löst seinen eigenen Folgeeffekt nie ein, er erneuert ihn nur. Sonst wäre dreimal hintereinander wieder das Beste.
   - Es wartet immer nur einer. Gegner folgen denselben Regeln.
+- **Effekte kommen nach und nach (seit 0.34.0):** Am Anfang gibt es nur Schild. Der erste Sieg über einen Boss lehrt höchstens einen Effekt (`Area.Teaches`), danach erklärt ihn ein Bildschirm (`Lesson`). Grund: Wer alles gleichzeitig sieht, lernt nichts davon, und spätere Akte sollen noch etwas Neues haben.
+
+  | Boss in | bringt |
+  |---|---|
+  | Green Meadow | Poison (und den Skill Poison, den jeder bekommt) |
+  | Cinder Works | nichts |
+  | Jungle | Rage |
+  | Graveyard | Helpers |
+  | Midnight Tower | nichts |
+  | Neon Alley | Cracked |
+  | First Light | Burn, dazu den ersten Edelstein |
+
+  - Bleed, Slow, Weak, Blind, Hex, Regen, Haste, Veil, Decoy und Thorns lehrt noch niemand, sie warten auf spätere Akte. Ein neues Gebiet braucht dafür nur `Teaches` und einen Satz in `effectTexts`.
+  - Gespeichert wird nichts Eigenes: Was man kann, ergibt sich aus den besiegten Bossen (`core/lesson.go`).
+  - Skills, die auch ohne einen Effekt taugen, sind von Anfang an zu finden und tun nur den Rest (`sleepers` in `core/content.go`, mit eigenem Text). Lernt man den Effekt, können sie sofort mehr. Alle anderen warten („Not yet“) und liegen in keinem Pack.
+  - Gegner können, was der Held kann, und dazu, was ihr Boss lehrt. In den Cinder Works brennt es also erst, wenn man Burn kennt.
+  - Challenges zu einem unbekannten Effekt zeigen „Later“. Auch das Training bietet nur Bekanntes an.
+  - Alte Spielstände verlieren nichts: Gefundene Skills und Steine warten, bis ihr Effekt dran ist.
 - **Sofort-Skills** wirken neben dem Balken. Gegner laden sie 0,6 s, damit man sie kommen sieht.
 - **Große Züge** ersetzen den Finisher: Sie kündigen sich an und lassen sich unterbrechen, abblocken oder ins Leere locken.
 - **Passiv** wirkt ein Skill schon durch das Ausrüsten. Passives löst nie anderes Passives aus.
@@ -92,15 +110,15 @@ Im Doc offen, so umgesetzt:
 
 **Achievements:** Gehören zur Welt und laufen über viele Läufe. Die sechs spielbaren Gebiete sind die erste Welt, „Green World“ (Name vorläufig). Jedes gibt 3 Vorräte.
 
-**Freischalten:** Ein gewonnener Lauf gibt nur Gold und Erfahrung. Skills finden die Scouts: Jedes Gebiet hat einen Auftrag mit drei Schritten. Ein gewonnener Lauf füllt einen, ein angeheuerter Scout für Gold auch (Preis: das Zehnfache des Goldes je Gegner, etwas weniger als ein Lauf einbringt). Ein fertiger Auftrag bringt ein Booster-Pack mit bis zu drei zufälligen Skills des Gebiets, die man noch nicht hat; danach beginnt er von vorn. Sind alle Skills gefunden, enthält das Pack nur noch Material. Bei Niederlage gibt es keinen Schritt. Seltene Skills (`rareSkills` in `core/content.go`, ein großer Zug je Gebiet außer dem ersten) zieht man fünfmal seltener als gewöhnliche. Außerdem liegt in jedem Pack Material (siehe „Edelsteine“), aber nie Gold. Neue Spieler und alte Spielstände besitzen Blade, Blood, Poison, Kick, Quick Jab, Breather und Heavy Swing.
+**Freischalten:** Ein gewonnener Lauf gibt nur Gold und Erfahrung. Skills finden die Scouts: Jedes Gebiet hat einen Auftrag mit drei Schritten. Ein gewonnener Lauf füllt einen, ein angeheuerter Scout für Gold auch (Preis: das Zehnfache des Goldes je Gegner, etwas weniger als ein Lauf einbringt). Ein fertiger Auftrag bringt ein Booster-Pack mit bis zu drei zufälligen Skills des Gebiets, die man noch nicht hat; danach beginnt er von vorn. Sind alle Skills gefunden, enthält das Pack nur noch Material. Bei Niederlage gibt es keinen Schritt. Seltene Skills (`rareSkills` in `core/content.go`, ein großer Zug je Gebiet außer dem ersten) zieht man fünfmal seltener als gewöhnliche. Außerdem liegt in jedem Pack Material (siehe „Edelsteine“), aber nie Gold. Neue Spieler und alte Spielstände besitzen Blade, Breather, Heavy Swing, Kick und Quick Jab. Poison kommt mit dem ersten Boss dazu, Blood erst mit Bleed.
 
 **Ausrüstung und Einprägen (seit 0.16.0):** Skills kommen aus der Ausrüstung. Jedes Stück nimmt eine Art Skill auf und bringt eine kleine Eigenschaft mit, die immer wirkt und die der Schmied verstärkt. Reihenfolge wie die Knöpfe im Kampf:
 
 | Stück | Skills | Am Anfang | Eigenschaft |
 |---|---|---|---|
 | Waffe | Angriff | Old Sword mit Blade | Gate 5 % größer |
-| Handschuhe | Heilung | Work Gloves mit Blood | heilt 5 % mehr |
-| Schmuck | Elite: freie Skills mit einem großen Zug | Plain Amulet mit Poison | 5 % mehr Schaden |
+| Handschuhe | Heilung | Work Gloves mit Breather | heilt 5 % mehr |
+| Schmuck | Elite: freie Skills mit einem großen Zug | Plain Amulet mit Heavy Swing | 5 % mehr Schaden |
 | Rüstung | alle anderen freien Skills | Dented Armor mit Kick | 5 % weniger Schaden erlitten |
 
 - Elite oder nicht ergibt sich aus den Daten: Ein Zug mit `big` macht einen freien Skill zu Elite (`Skill.Kind`). Neue Skills brauchen keine Angabe.
@@ -111,7 +129,7 @@ Im Doc offen, so umgesetzt:
 - Die Eigenschaften helfen vor allem langsamen Spielern (Jungle vorher 4, jetzt 20 von 60 Läufen in der Simulation).
 - Geplant: Skills selbst herstellen (Stufe 2), neue Ausrüstung in den Booster-Packs (Stufe 3, zuerst ein Satz aus Cinder Works).
 
-**Edelsteine:** Jedes Stück kann einen Edelstein tragen. Der Stein wirkt, wenn man den Skill des Stücks benutzt: in der Waffe einfach und höchstens alle 4 s, in den anderen Stücken doppelt und höchstens alle 8 s. Ohne diese Pause gehörte jeder Stein in die Waffe.
+**Edelsteine (seit 0.34.0 erst ab dem zweiten Akt):** Der Sieg auf dem Dach bringt den ersten, Amber. Die anderen warten auf die Gebiete des zweiten Akts (`Gem.After` in `core/content.go`, leer heißt „noch nicht“). Vorher zeigt das Spiel keine Fassungen, Splitter braucht man nur für Elite-Skills. Jedes Stück kann einen Edelstein tragen. Der Stein wirkt, wenn man den Skill des Stücks benutzt: in der Waffe einfach und höchstens alle 4 s, in den anderen Stücken doppelt und höchstens alle 8 s. Ohne diese Pause gehörte jeder Stein in die Waffe.
 
 | Stein | Gebiet | In der Waffe | Sonst |
 |---|---|---|---|
@@ -137,7 +155,7 @@ Im Doc offen, so umgesetzt:
 - **Wo man die Ausrüstung ändert:** am Schiff und beim Schmied, nicht mehr im Startmenü. Ein neuer Skill lässt sich weiter direkt im geöffneten Pack anlegen.
 - Ansehen: `art/shots/village.js`. Bild: `art/village.py`.
 
-**Training:** eigenes Loadout mit allen 93 Skills und voller Kraft. Die Puppe holt alle 5 s langsam aus (Blutung für den Helden, Rage für sich), damit man Unterbrechen, Schutz, Reinigen und Entfernen ausprobieren kann.
+**Training:** eigenes Loadout mit allen Skills, deren Effekte man kennt, und voller Kraft. Die Puppe holt alle 5 s langsam aus (Blutung für den Helden, Rage für sich), damit man Unterbrechen, Schutz, Reinigen und Entfernen ausprobieren kann.
 
 **Menüs:** Startbildschirm, dann die Karte, dann der letzte Halt vor dem Gebiet, dann der Kampf. Zurück ist immer oben links und auf B.
 
@@ -161,6 +179,8 @@ Im Doc offen, so umgesetzt:
 - `node art/shots/shoot.js dist/web /tmp/shots art/shots/menus.js` geht alle Menüs durch, erst mit Tippen, dann mit Tasten.
 
 ### Balance
+
+- Seit 0.34.0 rechnen die Simulationen mit den Effekten, die man an der Stelle kennt. Mit den ersten Skills gewinnen durchschnittliche Spieler überall 60 von 60 Läufen, langsame 60, 60, 49, 35, 22 und 24. Kämpfe dauern im Schnitt 7 bis 8 s. Cinder Works ist ohne Burn das leichteste Gebiet und wird mit Burn deutlich schwerer. Graveyard, Midnight Tower und Neon Alley schlagen dafür rund 10 bis 15 % schwächer zu.
 
 - Mit den Folgeeffekten (0.33.0) wurden alle Gebiete neu gemessen: durchschnittliche Spieler gewinnen überall 60 von 60 Läufen, Kämpfe dauern im Schnitt 9 bis 10,5 s (vorher 9 bis 10 s). Zahlen in diesem Dokument zu Schmied, Ausrüstung und Finale stammen von davor.
 - `go test ./core -run Balance -v` spielt jedes Gebiet mit simulierten Spielern: Siege, Kampfdauer, Bosszeit.

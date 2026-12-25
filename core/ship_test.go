@@ -55,6 +55,12 @@ func TestAPartIsFoundOnce(t *testing.T) {
 		if _, ok := g.Screen.(*Story); ok { // some parts bring a visitor
 			g.Update(Input{Back: true}, 0)
 		}
+		if l, ok := g.Screen.(*Lesson); ok != (a.Teaches != noStatus) || ok && l.Status != a.Teaches {
+			t.Errorf("%s: %T, the boss teaches %q", a.Place, g.Screen, a.Teaches.Name())
+		} else if ok {
+			wait(g, continueAfter+frame)
+			tap(t, g, textContinue)
+		}
 		if _, ok := g.Screen.(*Map); !ok {
 			t.Fatalf("%s: does not lead to the map", part.Name)
 		}
@@ -78,8 +84,10 @@ func TestAPartComesBeforeThePack(t *testing.T) {
 	g.Profile.Scouts = map[string]int{"basic": ScoutSteps - 1}
 	beat(t, g, 0)
 	tap(t, g, textContinue)
-	wait(g, continueAfter+frame)
-	tap(t, g, textContinue)
+	for range 2 { // past the part and what the boss teaches
+		wait(g, continueAfter+frame)
+		tap(t, g, textContinue)
+	}
 	if _, ok := g.Screen.(*Pack); !ok {
 		t.Errorf("after the scene comes %T, want the pack", g.Screen)
 	}

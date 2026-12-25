@@ -68,13 +68,13 @@ func (s *Skill) weight() int {
 	return commonWeight
 }
 
-// fillPack draws skills of a set that the player does not own yet, the rare
-// ones last.
+// fillPack draws skills of a set that the player can use and does not own yet, the
+// rare ones last.
 func (g *Game) fillPack(set string) []string {
 	var left []*Skill
-	lots := 0
+	lots, l := 0, g.Profile.lore()
 	for _, s := range Skills {
-		if s.Set == set && !g.Profile.Owns(s.ID) {
+		if s.Set == set && !g.Profile.Owns(s.ID) && s.ready(l) {
 			left = append(left, s)
 			lots += s.weight()
 		}

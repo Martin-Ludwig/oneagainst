@@ -23,10 +23,11 @@ STRUCK = {'wild_bear'}
 # paths into the design.
 TUNE = {
     ('ape', 'power'): 32, ('spider', 'power'): 32, ('mantis', 'power'): 34,
-    # Their burn hurts on top of what they strike for.
-    ('wick', 'power'): 26, ('bellows', 'power'): 27, ('slagback', 'power'): 27, ('foundry_mother', 'power'): 31,
-    ('windup', 'power'): 42, ('cuckoo_bird', 'power'): 42, ('polisher', 'power'): 43, ('timekeeper', 'power'): 48,
-    ('scrapcat', 'power'): 46, ('doorman', 'power'): 49, ('patchwork', 'power'): 49, ('mainframe', 'power'): 55,
+    # They burn only once the hero knows Burn. Then it hurts on top of what they strike for.
+    ('wick', 'power'): 32, ('bellows', 'power'): 33, ('slagback', 'power'): 33, ('foundry_mother', 'power'): 37,
+    ('zombie', 'power'): 26, ('ghoul', 'power'): 26, ('phantom', 'power'): 26, ('lich', 'power'): 30,
+    ('windup', 'power'): 35, ('cuckoo_bird', 'power'): 35, ('polisher', 'power'): 36, ('timekeeper', 'power'): 41,
+    ('scrapcat', 'power'): 38, ('doorman', 'power'): 41, ('patchwork', 'power'): 41, ('mainframe', 'power'): 46,
     # HP carries over from fight to fight, so hiding was worth more than striking.
     # A shield mostly runs out before it is used up: only the time matters.
     ('wild_shell', 'cooldown'): 14,

@@ -152,8 +152,8 @@ func TestBriefingShowsAreasWithoutSupplies(t *testing.T) {
 }
 
 // Whoever saves up energy can stack the poison of three casts.
-func TestPoisonChallengeWorksWithTheFirstSkills(t *testing.T) {
-	hero, foe := newHero(defaultLoadout), newHero(defaultLoadout)
+func TestPoisonChallengeWorksWithTheBasicSkills(t *testing.T) {
+	hero, foe := newHero(classic), newHero(classic)
 	const poison = 2
 	hero.Energy = MaxEnergy
 	cast := func() {
@@ -185,6 +185,7 @@ func TestChallengesAreFair(t *testing.T) {
 		{"basic", "boss", defaultLoadout, nil, 25},
 		{"basic", "perfects", defaultLoadout, nil, 15},
 		{"basic", "stops", defaultLoadout, nil, 3},
+		{"basic", "poison", Loadout{"basic_blade", "basic_breather", "basic_poison", "basic_kick"}, nil, 1},
 		{"basic", "healthy", Loadout{"basic_blade", "basic_breather", "basic_heavy", "basic_kick"}, nil, 10},
 		{"fire", "boss", defaultLoadout, nil, 15},
 		{"fire", "burn", Loadout{"fire_gloves", "fire_sear", "fire_kindling", "fire_flash"}, nil, 10},
@@ -193,8 +194,8 @@ func TestChallengesAreFair(t *testing.T) {
 		{"fire", "time", defaultLoadout, nil, 10},
 		{"wild", "boss", defaultLoadout, nil, 15},
 		{"wild", "wolves", Loadout{"wild_claw", "wild_bear", "wild_croc", "wild_wolves"}, nil, 15},
-		{"wild", "counter", defaultLoadout, nil, 10},
-		{"wild", "unhurt", Loadout{"basic_blade", "wild_bear", "wild_croc", "wild_shell"}, nil, 1},
+		{"wild", "counter", Loadout{"basic_jab", "wild_bear", "wild_croc", "wild_roar"}, nil, 10},
+		{"wild", "unhurt", Loadout{"clock_gears", "wild_bear", "basic_heavy", "clock_shell"}, nil, 1},
 		{"wild", "noheal", Loadout{"wild_claw", "wild_bear", "wild_croc", "wild_shell"}, []func(*Run){noHeal}, 5},
 		{"ritual", "boss", defaultLoadout, nil, 15},
 		{"ritual", "perfects", defaultLoadout, nil, 5},
@@ -206,14 +207,14 @@ func TestChallengesAreFair(t *testing.T) {
 		{"clockwork", "time", defaultLoadout, nil, 10},
 		{"clockwork", "set", Loadout{"clock_gears", "clock_oil", "clock_pendulum", "clock_shell"}, nil, 10},
 		{"neon", "boss", defaultLoadout, nil, 15},
-		{"neon", "counter", defaultLoadout, nil, 5},
+		{"neon", "counter", Loadout{"neon_pistol", "neon_patch", "neon_rail", "neon_glitch"}, nil, 5},
 		{"neon", "time", defaultLoadout, nil, 10},
-		{"neon", "cracked", Loadout{"neon_pistol", "neon_patch", "neon_rail", "neon_glitch"}, nil, 5},
+		{"neon", "cracked", Loadout{"basic_blade", "wild_bear", "basic_heavy", "clock_shell"}, nil, 5},
 		{"neon", "set", Loadout{"neon_pistol", "neon_patch", "neon_rail", "neon_glitch"}, nil, 10},
 		{"dawn", "boss", defaultLoadout, nil, 25},
 		{"dawn", "perfects", defaultLoadout, nil, 5},
 		{"dawn", "noheal", Loadout{"wild_claw", "basic_breather", "wild_croc", "basic_kick"}, []func(*Run){noHeal}, 5},
-		{"dawn", "time", Loadout{"wild_claw", "basic_breather", "wild_croc", "basic_kick"}, nil, 10},
+		{"dawn", "time", defaultLoadout, nil, 10},
 		{"dawn", "healthy", defaultLoadout, nil, 5},
 		{"ritual", "set", Loadout{"ritual_bell", "ritual_meal", "ritual_howl", "ritual_ward"}, nil, 10},
 	} {
@@ -223,6 +224,9 @@ func TestChallengesAreFair(t *testing.T) {
 			area := areas[slices.IndexFunc(areas, func(a Area) bool { return a.ID == c.area })]
 			goal := area.Challenges[slices.IndexFunc(area.Challenges, func(x Challenge) bool { return x.Key == c.key })]
 			count := func(b bot, l Loadout, each ...func(*Run)) (done int) {
+				if c.key != bossKey { // whoever comes back knows everything
+					b.beaten = Places()
+				}
 				for seed := range uint64(runs) {
 					if b.run(area, l, seed, each...).game.Profile.Done(area, goal) {
 						done++

@@ -5,7 +5,24 @@ import (
 	"time"
 )
 
-// The order of the skills in the default loadout.
+// classic is a loadout whose skills have effects, for the tests of the rules.
+var classic = Loadout{"basic_blade", "basic_blood", "basic_poison", "basic_kick"}
+
+// wise is a game whose player has beaten every boss and knows all there is.
+func wise(store Store) *Game {
+	g := NewGame(Options{Store: store})
+	g.Profile.graduate()
+	return g
+}
+
+func (p *Profile) graduate() {
+	for _, a := range Places() {
+		p.Challenges = append(p.Challenges, a.ID+"/"+bossKey)
+	}
+	p.learn()
+}
+
+// The order of the skills in it.
 const (
 	attack = iota
 	blood
@@ -13,12 +30,12 @@ const (
 	kick
 )
 
-// blade and the others are the skills of the default loadout.
+// blade and the others are the skills of that loadout.
 var blade, bloodSkill, poisonSkill = SkillByID("basic_blade"), SkillByID("basic_blood"), SkillByID("basic_poison")
 
-// duel returns a hero with the default loadout and a foe who does nothing.
+// duel returns a hero with that loadout and a foe who does nothing.
 func duel(energy int) (hero, foe *Fighter) {
-	hero = &Fighter{HP: 50, MaxHP: 100, Power: 100, Energy: energy, Chains: equip(defaultLoadout[:])}
+	hero = &Fighter{HP: 50, MaxHP: 100, Power: 100, Energy: energy, Chains: equip(classic[:])}
 	return hero, &Fighter{HP: 1000, MaxHP: 1000, Power: 100, Chains: equip([]string{"basic_blade"})}
 }
 
@@ -211,7 +228,8 @@ func TestTrainingAutoRepeats(t *testing.T) {
 }
 
 func TestTrainingByTapAndBySkillKey(t *testing.T) {
-	g := NewGame(Options{})
+	g := wise(nil)
+	g.Profile.Practice = classic
 	tap(t, g, textTraining)
 	tr := g.Screen.(*Training)
 	tap(t, g, "Poison")
@@ -226,7 +244,7 @@ func TestTrainingByTapAndBySkillKey(t *testing.T) {
 }
 
 func TestLostMovesAreRemembered(t *testing.T) {
-	hero, foe := newHero(defaultLoadout), newHero(defaultLoadout)
+	hero, foe := newHero(classic), newHero(classic)
 	hero.press(0, &foe)
 	hero.advance(250*time.Millisecond, &foe)
 	hero.press(poison, &foe) // much too early

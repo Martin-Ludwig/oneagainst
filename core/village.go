@@ -109,16 +109,23 @@ type Good struct {
 }
 
 // goods are what the trader has: supplies, scrap and the shards of all areas.
-func goods() []Good {
+func (p *Profile) goods() []Good {
+	scrap := textScrapOnly
+	if p.HasGems() {
+		scrap = textScrapFor
+	}
 	all := []Good{
 		{Name: TextSupply, Price: SupplyPrice, Text: textSupplyFor},
-		{Name: TextScrap, Scrap: true, Price: ScrapPrice, Text: textScrapFor},
+		{Name: TextScrap, Scrap: true, Price: ScrapPrice, Text: scrap},
 	}
 	for i := range Areas {
 		a := &Areas[i]
 		if gem := GemOf(a.ID); gem != nil {
-			all = append(all, Good{Name: gem.Stone, Gem: gem, Price: a.Gold * shardPriceFactor, Area: a,
-				Text: fmt.Sprintf(textShardFor, CutPrice)})
+			text := textShardOnly
+			if p.Unlocked(gem) {
+				text = fmt.Sprintf(textShardFor, CutPrice)
+			}
+			all = append(all, Good{Name: gem.Stone, Gem: gem, Price: a.Gold * shardPriceFactor, Area: a, Text: text})
 		}
 	}
 	return all
@@ -135,7 +142,7 @@ type Shop struct {
 }
 
 func (g *Game) showShop(back func()) {
-	s := &Shop{Goods: goods(), back: back, game: g}
+	s := &Shop{Goods: g.Profile.goods(), back: back, game: g}
 	s.layout()
 	g.Screen = s
 }

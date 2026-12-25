@@ -12,9 +12,9 @@ var firstLight = Area{
 		ID: "dawn", Name: "First Light", Place: "First Light", Color: "#FFC46B", Spark: "#FFF1CF",
 		Boss: magpie,
 	},
-	Parts: len(Parts), Stages: 1, Gold: 8, Duel: true,
+	Parts: len(Parts), Stages: 1, Gold: 8, Duel: true, Teaches: Burn,
 	Challenges: []Challenge{
-		{bossKey, Goal{"Beat " + magpie.Name, (*Run).won}},
+		{bossKey, Goal{"Beat " + magpie.Name, (*Run).won, noStatus}},
 		{"perfects", perfectsInARow(10)},
 		{"noheal", winWithoutHealing()},
 		{"time", winWithin(20 * time.Second)},

@@ -64,6 +64,9 @@ func (g *Game) startRun(a Area) {
 func (r *Run) nextStage() {
 	r.Stage++
 	r.Enemy = newEnemy(r.opponent(), r.Stage, r.Stage == r.Area.Stages)
+	l := r.game.Profile.lore()
+	l[r.Area.Teaches] = true
+	r.Enemy.know(l)
 	r.Hero.begin(&r.Enemy.Fighter)
 	r.Enemy.begin(&r.Hero)
 	r.Intro = introShown
@@ -121,9 +124,18 @@ func (r *Run) leave() {
 	switch {
 	case r.part != nil:
 		g := r.game
-		g.showFound(r.part, func() { g.tellOnce(g.Profile.visits(), home) })
+		g.showFound(r.part, func() {
+			g.tellOnce(g.Profile.visits(), func() { g.showLessons(r.Area, home) })
+		})
 	case r.won() && r.Area.Duel && !r.game.Profile.saw(ending): // the ship leaves, and in town one sees it
-		r.game.tellOnce([]Scene{ending}, r.game.goHome)
+		g := r.game
+		g.tellOnce([]Scene{ending}, func() {
+			if r.first {
+				g.showLessons(r.Area, g.goHome)
+				return
+			}
+			g.goHome()
+		})
 	default:
 		home()
 	}

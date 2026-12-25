@@ -38,9 +38,13 @@ func (h *hud) briefing(g *core.Game, m *core.Menu, view *scene) {
 		color := ivory
 		if done {
 			color = gold
+		} else if c.Goal.Waits(p) {
+			color = locked
 		}
 		h.text(c.Goal.Text, 72, y+12, 3, 0, color)
-		if !done {
+		if !done && c.Goal.Waits(p) { // for an effect to be learned first
+			h.text(core.TextLater, 612, y+15, 2, 1, locked)
+		} else if !done {
 			reward := "+" + strconv.Itoa(a.Reward())
 			h.mark("coin", 612-textWidth(reward, 2)-16, y+32, 1, solid, gold)
 			h.text(reward, 612, y+15, 2, 1, ivory)

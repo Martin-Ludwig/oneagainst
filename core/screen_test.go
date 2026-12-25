@@ -114,6 +114,13 @@ func TestButtonsAreLargeEnough(t *testing.T) {
 	check("options", g.Screen.(*Menu).ButtonList)
 	g.showSkills(true, SkillByID("basic_kick"), g.showTown)
 	check("imprints in the training", g.Screen.(*SkillList).ButtonList)
+	g.showEquipment(false, 0, g.showTown)
+	check("equipment before there are gems", g.Screen.(*Equipment).ButtonList)
+	g.showSmith(0, g.showTown)
+	check("smith before there are gems", g.Screen.(*Equipment).ButtonList)
+	g.Profile.graduate()
+	g.showLesson(g.effectLesson(Burn), g.showTown)
+	check("lesson", g.Screen.(*Lesson).ButtonList)
 	g.Profile.Skills = append(g.Profile.Skills, "fire_gloves")
 	g.showSkills(false, SkillByID("fire_gloves"), g.showTown)
 	if m := g.Screen.(*SkillList); m.Action() < 0 {
@@ -134,7 +141,7 @@ func TestButtonsAreLargeEnough(t *testing.T) {
 	check("training", g.Screen.(*Training).ButtonList)
 	g.showGems(0, g.showTown)
 	check("gems", g.Screen.(*GemList).ButtonList)
-	g.Profile.Pack, g.Profile.Loot = []string{"fire_ash", "fire_haze", "fire_sear"}, "fire"
+	g.Profile.Pack, g.Profile.Loot = []string{"fire_ash", "fire_flash", "fire_sear"}, "fire"
 	g.goHome()
 	check("closed pack", g.Screen.(*Pack).ButtonList)
 	tap(t, g, textOpen)

@@ -94,7 +94,7 @@ func ImprintPrice(s *Skill) (scrap, raw int) {
 
 func (p *Profile) canImprint(s *Skill) bool {
 	scrap, raw := ImprintPrice(s)
-	return p.Owns(s.ID) && !p.Imprinted(s) && p.Scrap >= scrap && p.Raw[s.Set] >= raw
+	return p.Owns(s.ID) && s.ready(p.lore()) && !p.Imprinted(s) && p.Scrap >= scrap && p.Raw[s.Set] >= raw
 }
 
 // imprint pays for a skill and uses it from now on. The piece keeps all others.
@@ -133,8 +133,9 @@ func (p *Profile) mendEquipment() {
 	if p.Practice == (Loadout{}) {
 		p.Practice = p.Loadout
 	}
-	p.Loadout = p.Loadout.sorted(func(id string) bool { return p.Imprinted(SkillByID(id)) })
-	p.Practice = p.Practice.sorted(func(string) bool { return true })
+	l := p.lore() // a skill that waits is not lost, but its piece needs another one
+	p.Loadout = p.Loadout.sorted(func(id string) bool { s := SkillByID(id); return s.ready(l) && p.Imprinted(s) })
+	p.Practice = p.Practice.sorted(func(id string) bool { return SkillByID(id).ready(l) })
 
 	sockets := map[string]string{}
 	for id, gem := range p.Sockets {
@@ -150,9 +151,10 @@ func (p *Profile) mendEquipment() {
 }
 
 // hero returns the hero with a loadout in the equipment of the player: with its
-// traits and its gems.
+// traits and its gems, and with the effects that are known.
 func (p *Profile) hero(l Loadout) Fighter {
 	f := newHero(l)
+	f.know(p.lore())
 	for i := range f.Chains {
 		f.Chains[i].Gem = p.GemIn(i)
 		f.Traits = append(f.Traits, Pieces[i].trait(p.Level(i)))
@@ -201,11 +203,13 @@ func (e *Equipment) layout() {
 	e.Buttons = e.Buttons[:e.Skills]
 	skill, gem := actionArea, Rect{454, 280, 180, 92}
 	if e.Smith {
-		skill, gem = Rect{454, 334, 180, 72}, Rect{454, 407, 180, 72}
+		if e.game.Profile.HasGems() { // three buttons
+			skill, gem = Rect{454, 334, 180, 72}, Rect{454, 407, 180, 72}
+		}
 		e.Buttons = append(e.Buttons, e.improvement())
 	}
 	e.Buttons = append(e.Buttons, Button{Label: textSkill, Area: skill, Do: e.skills})
-	if !e.Practice { // the training uses the gems of the runs
+	if !e.Practice && e.game.Profile.HasGems() { // the training uses the gems of the runs
 		label := textAddGem
 		if e.game.Profile.GemIn(e.Slot) != nil {
 			label = textGem

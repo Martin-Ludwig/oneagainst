@@ -39,8 +39,8 @@ func TestLosingBringsNoStep(t *testing.T) {
 
 func TestFinishedTaskBringsAPack(t *testing.T) {
 	store := &memStore{}
-	g := NewGame(Options{Store: store})
-	for _, want := range []int{3, 3, 1} { // all seven of the fire set
+	g := wise(store)
+	for _, want := range []int{3, 3} { // all of the fire set but Heat Haze, which blinds
 		for range ScoutSteps {
 			beat(t, g, fire)
 		}
@@ -79,8 +79,8 @@ func TestFinishedTaskBringsAPack(t *testing.T) {
 		t.Fatalf("screen %T, want a pack with nothing but material", g.Screen)
 	}
 	tap(t, g, textOpen)
-	if p := g.Profile; p.Scrap != 4*scrapPerPack || p.Raw["fire"] != 4*rawPerPack {
-		t.Errorf("%d scrap, %d raw stones after four packs", p.Scrap, p.Raw["fire"])
+	if p := g.Profile; p.Scrap != 3*scrapPerPack || p.Raw["fire"] != 3*rawPerPack {
+		t.Errorf("%d scrap, %d raw stones after three packs", p.Scrap, p.Raw["fire"])
 	}
 	wait(g, packShown+frame)
 	tap(t, g, textContinue)
@@ -141,7 +141,7 @@ func TestRareSkillsComeSeldom(t *testing.T) {
 			t.Errorf("there is no skill %q", id)
 		}
 	}
-	g := NewGame(Options{})
+	g := wise(nil)
 	const packs = 2000
 	seen := map[string]int{}
 	for range packs {

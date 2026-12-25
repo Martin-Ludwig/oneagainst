@@ -15,10 +15,11 @@ import (
 // states are the words for how far the player has come with a skill.
 var states = [...]string{
 	core.Unfound: core.TextUnfound, core.Found: core.TextNew, core.Ready: core.TextReady, core.InUse: core.TextInUse,
+	core.Asleep: core.TextNotReady,
 }
 
 // stateColors go with them.
-var stateColors = [...]rl.Color{core.Unfound: locked, core.Found: good, core.Ready: ivory, core.InUse: gold}
+var stateColors = [...]rl.Color{core.Unfound: locked, core.Found: good, core.Ready: ivory, core.InUse: gold, core.Asleep: locked}
 
 // skillList is the screen for the skills of one piece of equipment.
 func (h *hud) skillList(g *core.Game, m *core.SkillList, view *scene) {
@@ -35,11 +36,11 @@ func (h *hud) skillList(g *core.Game, m *core.SkillList, view *scene) {
 		x, y := h.slab(m.Buttons[i].Area, s == m.Focus)
 		state := m.State(s)
 		c, tint, words := hue(s.Color), rl.White, ivory
-		if state == core.Unfound {
+		if state == core.Unfound || state == core.Asleep {
 			c, tint, words = rl.Color{R: 84, G: 76, B: 98, A: 255}, rl.Color{R: 70, G: 66, B: 84, A: 255}, locked
 		}
 		h.framed(s, 0, x+36, y+50, 48, 2, c, tint)
-		if state == core.Unfound {
+		if state == core.Unfound || state == core.Asleep {
 			h.mark("lock", x+36, y+62, 2, solid, ivory)
 		}
 		word, note := states[state], stateColors[state]
@@ -48,7 +49,7 @@ func (h *hud) skillList(g *core.Game, m *core.SkillList, view *scene) {
 		}
 		h.labels(s.Name, word, x, y, words, note)
 	}
-	h.describe(m.Focus, m.State(m.Focus), m.Action() >= 0)
+	h.describe(&g.Profile, m.Focus, m.State(m.Focus), m.Action() >= 0)
 	h.equipSkill(m.ButtonList, m.Loadout(), m.Focus, m.State(m.Focus))
 	h.selection(m.ButtonList)
 }
@@ -178,9 +179,10 @@ func (h *hud) panel() {
 	box(0, 292, screenWidth, screenHeight-292, with(ink, 0.88))
 }
 
-// describe says what a skill does. A button next to it needs some room.
-func (h *hud) describe(s *core.Skill, state core.Known, button bool) {
+// describe says what a skill does for the player now. A button next to it needs some room.
+func (h *hud) describe(p *core.Profile, s *core.Skill, state core.Known, button bool) {
 	h.panel()
+	s = p.View(s)
 	light := rl.ColorLerp(hue(s.Color), rl.White, 0.3)
 	h.text(s.Name, 16, 308, 4, 0, light)
 
@@ -221,11 +223,14 @@ func (h *hud) describe(s *core.Skill, state core.Known, button bool) {
 		h.mark("onward", 25, y+22, 2, solid, light)
 		h.paragraph(fmt.Sprintf(core.TextFollow, l.Text), 46, y+4, 2, 0, width-30, light)
 	}
-	if state == core.Unfound {
+	if state == core.Unfound || state == core.Asleep {
 		h.mark("lock", 27, 474, 1, solid, ivory)
 		where := fmt.Sprintf(core.TextFrom, setOf(s).Place)
 		if s.Rare() {
 			where = "Rare. " + where
+		}
+		if state == core.Asleep {
+			where = p.Wakes(s)
 		}
 		h.text(where, 46, 460, 2, 0, gold)
 		return

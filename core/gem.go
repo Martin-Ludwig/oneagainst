@@ -10,6 +10,7 @@ import (
 // Every area has its own, and its set gives the gem its id.
 type Gem struct {
 	*Set
+	After  string // the area whose boss has to be beaten before, empty if it is not there yet
 	Stone  string // its name
 	Talk   string // what the trader says about it
 	Text   string // what it does, with a %d for the amount
@@ -63,10 +64,31 @@ func (p *Profile) Open(slot int) bool {
 	return open
 }
 
-// GemIn is the gem in the piece of a slot, nil if there is none.
+// GemIn is the gem at work in the piece of a slot, nil if there is none. One that the
+// player got before gems were unlocked stays there and waits.
 func (p *Profile) GemIn(slot int) *Gem {
-	return GemOf(p.Sockets[Pieces[slot].ID])
+	if gem := GemOf(p.Sockets[Pieces[slot].ID]); gem != nil && p.Unlocked(gem) {
+		return gem
+	}
+	return nil
 }
+
+// Unlocked reports whether the player can use a gem.
+func (p *Profile) Unlocked(gem *Gem) bool { return gem.After != "" && p.beaten(gem.After) }
+
+// gems are those the player can use, none until the second act.
+func (p *Profile) gems() []*Gem {
+	var all []*Gem
+	for i := range Gems {
+		if p.Unlocked(&Gems[i]) {
+			all = append(all, &Gems[i])
+		}
+	}
+	return all
+}
+
+// HasGems reports whether there are gems for the player at all.
+func (p *Profile) HasGems() bool { return len(p.gems()) > 0 }
 
 // set puts a gem into the piece of a slot, or takes it out if it is nil.
 func (p *Profile) set(gem *Gem, slot int) {

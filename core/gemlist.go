@@ -14,6 +14,7 @@ type GemList struct {
 	Page  int
 	Cells []*Gem // the gems on the page, their buttons come first
 	Focus *Gem   // the one described
+	gems  []*Gem // all that the player can use
 	back  func()
 	game  *Game
 }
@@ -21,12 +22,12 @@ type GemList struct {
 // showGems opens the gems for the piece of a slot. It describes the one in there,
 // or else the first that the player can have.
 func (g *Game) showGems(slot int, back func()) {
-	m := &GemList{Slot: slot, back: back, game: g}
-	i := slices.IndexFunc(Gems, func(gem Gem) bool { return m.State(GemOf(gem.ID)) == InUse })
+	m := &GemList{Slot: slot, gems: g.Profile.gems(), back: back, game: g}
+	i := slices.IndexFunc(m.gems, func(gem *Gem) bool { return m.State(gem) == InUse })
 	if i < 0 {
-		i = max(slices.IndexFunc(Gems, func(gem Gem) bool { return m.State(GemOf(gem.ID)) != Unfound }), 0)
+		i = max(slices.IndexFunc(m.gems, func(gem *Gem) bool { return m.State(gem) != Unfound }), 0)
 	}
-	m.Page, m.Focus = i/cellsPerPage, &Gems[i]
+	m.Page, m.Focus = i/cellsPerPage, m.gems[i]
 	m.layout()
 	m.Selected = i % cellsPerPage
 	g.Screen = m
@@ -71,11 +72,11 @@ func (p *Profile) equipGem(gem *Gem, slot int) {
 }
 
 // Pages is the number of pages to look through.
-func (m *GemList) Pages() int { return pagesFor(len(Gems)) }
+func (m *GemList) Pages() int { return pagesFor(len(m.gems)) }
 
 func (m *GemList) turn(pages int) {
 	m.Page = (m.Page + pages + m.Pages()) % m.Pages()
-	m.Focus = &Gems[m.Page*cellsPerPage]
+	m.Focus = m.gems[m.Page*cellsPerPage]
 	m.layout()
 	m.Selected = 0
 }
@@ -98,8 +99,8 @@ func (m *GemList) do() {
 func (m *GemList) layout() {
 	m.Cells, m.Buttons = m.Cells[:0], m.Buttons[:0]
 	first := m.Page * cellsPerPage
-	for i := first; i < min(first+cellsPerPage, len(Gems)); i++ {
-		gem := &Gems[i]
+	for i := first; i < min(first+cellsPerPage, len(m.gems)); i++ {
+		gem := m.gems[i]
 		m.Cells = append(m.Cells, gem)
 		m.Buttons = append(m.Buttons, Button{Label: gem.Stone, Area: cellArea(i - first), Do: func() {
 			m.Focus = gem

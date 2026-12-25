@@ -89,6 +89,14 @@ func TestTheFinaleTellsItsStoryOnce(t *testing.T) {
 	tap(t, g, textStart) // they have met
 	fight(true)
 	slides(ending.Slides)
+	for _, want := range []string{"Burn", "Amber"} { // what the victory brings
+		l, ok := g.Screen.(*Lesson)
+		if !ok || l.Name != want {
+			t.Fatalf("%T instead of the lesson about %s", g.Screen, want)
+		}
+		wait(g, continueAfter+frame)
+		tap(t, g, textContinue)
+	}
 	if m, ok := g.Screen.(*Menu); !ok || m.Kind != Town {
 		t.Fatalf("the epilogue leads to %T", g.Screen)
 	}

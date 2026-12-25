@@ -60,6 +60,8 @@ const (
 	textSupplyFor = "Takes you into the areas."
 	textScrapFor  = "For new skills, for sockets and for the smith."
 	textShardFor  = "A shard. %d of them make a gem."
+	textShardOnly = "A shard. Great skills from there need one."
+	textScrapOnly = "For new skills and for the smith."
 	textBoughtOne = "%s bought, you have %d"
 	textNotDone   = "%d of %d done. Fight on, it counts by itself"
 	textThanks    = "%s says thanks: %s"
@@ -80,6 +82,14 @@ const (
 	textNeedRank      = "Opens at rank %d. Win to rank up"
 	textNeedSupply    = "Buy supplies first"
 	textNoSupply      = "Not enough gold for supplies. %s is free"
+
+	// Effects come one after the other.
+	textNeedEffect   = "Needs %s. The boss of %s has it"
+	textEffectLater  = "Needs %s. That comes later"
+	textEffectSkills = "Your skills can do more now"
+	textEffectPacks  = "Booster packs bring skills with it"
+	textFirstGem     = "A gem adds a small effect to a piece of your equipment."
+	textGemHint      = "Two shards make one, at the ship or at the smith"
 
 	// The ship and what is missing in it.
 	textFindParts = "Find %d parts to fly"
@@ -130,6 +140,10 @@ const (
 	TextReplaces    = "Replaces %s"
 	TextInPiece     = "In your %s now"
 	TextNoGem       = "No gem yet. A gem adds an effect"
+	TextNotReady    = "Not yet"
+	TextLater       = "Later"
+	TextNewEffect   = "New effect"
+	TextNewGems     = "Gems"
 	TextFrom        = "Booster packs from %s bring it"
 	TextShardsFrom  = "Shards: booster packs from %s"
 
@@ -189,9 +203,11 @@ const (
 	gemRestOther  = 8 * time.Second
 )
 
-// Gems are the stones to be found, one for each area that can be explored.
+// Gems are the stones, one for each area that can be explored. Their shards are
+// there from the start, but a gem can only be made once the boss of the area in After
+// is beaten. Those without one wait for the areas of the second act.
 var Gems = []Gem{
-	{Set: setByID("basic"), Stone: "Amber", Talk: "There is a fly in it. No extra charge.", Text: "%d energy", Effect: Effect{Do: doGainEnergy, Amount: 1}},
+	{Set: setByID("basic"), After: firstLight.ID, Stone: "Amber", Talk: "There is a fly in it. No extra charge.", Text: "%d energy", Effect: Effect{Do: doGainEnergy, Amount: 1}},
 	{Set: setByID("fire"), Stone: "Ruby", Talk: "Still warm. Not for pockets.", Text: "%d burn", Effect: Effect{Do: doApply, Status: Burn, Amount: 1, To: byFoe}},
 	{Set: setByID("wild"), Stone: "Tiger's Eye", Talk: "It blinked. No returns.", Text: "Bleed for %d seconds", Effect: Effect{Do: doApply, Status: Bleed, Amount: 3, To: byFoe}},
 	{Set: setByID("ritual"), Stone: "Moonstone", Talk: "The dead call it small change.", Text: "%d shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 1, To: bySelf}},
@@ -242,16 +258,62 @@ var statusRules = [statusCount]statusRule{
 	Ally:   {key: "ally", buff: true, clock: own, lasts: 10 * time.Second, most: 3, tick: 3, every: 2 * time.Second},
 }
 
+// firstEffects are known from the start. The others are taught by the bosses, see
+// Area.Teaches. Whatever nobody teaches waits for later acts: Bleed, Slow, Weak,
+// Blind, Hex, Regen, Haste, Veil, Decoy and Thorns.
+var firstEffects = []Status{Shield}
+
+var effectNames = [statusCount]string{
+	Poison: "Poison", Burn: "Burn", Bleed: "Bleed", Slow: "Slow", Weak: "Weak", Cracked: "Cracked", Blind: "Blind", Hex: "Hex",
+	Shield: "Shield", Regen: "Regen", Haste: "Haste", Rage: "Rage", Veil: "Veil", Decoy: "Decoy", Thorns: "Thorns", Ally: "Helpers",
+}
+
+// effectTexts explain the effects that are taught.
+var effectTexts = map[Status]string{
+	Poison:  "Hurts every second. The more Poison, the more it hurts.",
+	Rage:    "All your hits are harder for a while. It adds up.",
+	Ally:    "They stay for a while and strike on their own.",
+	Cracked: "The armour breaks. Every hit hurts the foe more.",
+	Burn:    "Hurts every second. New Burn keeps all of it alive.",
+}
+
+// sleeper is a skill that is of use before the player knows all of its effects.
+type sleeper struct {
+	Without []Status
+	Text    string // as long as one of them is missing, empty if nothing changes
+}
+
+// sleepers are those skills. All others wait until everything is known.
+var sleepers = map[string]sleeper{
+	"basic_poison": {[]Status{Slow}, "Give the foe 3 Poison."},
+	"basic_heavy":  {[]Status{Cracked}, "One huge blow for 28."},
+	"fire_sear":    {[]Status{Burn}, "Heal 16."},
+	"fire_sunfall": {[]Status{Burn}, "Call down a small sun for 34 damage."},
+	"fire_ash":     {[]Status{Thorns}, "Shield 14."},
+	"wild_claw":    {[]Status{Bleed}, "Gets stronger while you keep it up."},
+	"wild_wolves":  {[]Status{Bleed}, ""},
+	"wild_croc":    {[]Status{Bleed}, "Bite for 18."},
+	"wild_shell":   {[]Status{Thorns}, "Shield 16."},
+	"ritual_bell":  {[]Status{Ally}, "One slow toll."},
+	"ritual_meal":  {[]Status{Ally}, "Heal 18."},
+	"ritual_ward":  {[]Status{Weak}, "Hit for 6 and Shield 16."},
+	"clock_rewind": {[]Status{Haste}, "Heal 12. Cooldowns run 4 seconds shorter."},
+	"clock_shell":  {[]Status{Thorns}, "Shield 16."},
+	"neon_rail":    {[]Status{Cracked}, "Hit for 23. With 10 energy: 8 more."},
+	"neon_glitch":  {[]Status{Decoy}, "Hit for 12."},
+}
+
 // What goes first when only some can be removed.
 var (
 	cleanseOrder = []Status{Burn, Poison, Bleed, Hex, Cracked, Weak, Slow, Blind}
 	stripOrder   = []Status{Rage, Haste, Shield, Veil, Decoy, Thorns, Regen, Ally}
 )
 
-// What the hero starts out with, and what a new player owns besides.
+// What the hero starts out with, and what every player owns besides, as soon as its
+// effects are known.
 var (
-	defaultLoadout = Loadout{"basic_blade", "basic_blood", "basic_poison", "basic_kick"}
-	starterSkills  = []string{"basic_jab", "basic_breather", "basic_heavy"}
+	defaultLoadout = Loadout{"basic_blade", "basic_breather", "basic_heavy", "basic_kick"}
+	starterSkills  = []string{"basic_jab", "basic_blood", "basic_poison"}
 )
 
 // rareSkills seldom come out of a pack while common ones are left: one
@@ -355,8 +417,9 @@ type Area struct {
 	Rank     int // rank needed to enter
 	Parts    int // of the ship needed to enter
 	Stages   int
-	Gold     int  // per enemy
-	Duel     bool // only one fight, against somebody who gets away
+	Gold     int    // per enemy
+	Teaches  Status // the effect the player learns from the first victory, maybe none
+	Duel     bool   // only one fight, against somebody who gets away
 
 	Challenges []Challenge
 }
@@ -366,7 +429,7 @@ func (a Area) Reward() int { return a.Gold * challengeGold }
 
 // allAreas lists every area in the order they unlock.
 var allAreas = []Area{
-	{Set: setByID("basic"), Supplies: 0, Rank: 1, Stages: 8, Gold: 5, Challenges: []Challenge{
+	{Set: setByID("basic"), Teaches: Poison, Supplies: 0, Rank: 1, Stages: 8, Gold: 5, Challenges: []Challenge{
 		{"boss", beatBoss("Locust")},
 		{"perfects", perfectsInARow(5)},
 		{"poison", foeHas(9, Poison, "Poison")},
@@ -378,34 +441,34 @@ var allAreas = []Area{
 		{"burn", foeHas(5, Burn, "Burn")},
 		{"hit", hitFor(120)},
 		{"stops", stopBigMoves(5)},
-		{"time", winWithin(90 * time.Second)},
+		{"time", winWithin(65 * time.Second)},
 	}},
-	{Set: setByID("wild"), Supplies: 2, Rank: 2, Stages: 10, Gold: 8, Challenges: []Challenge{
+	{Set: setByID("wild"), Teaches: Rage, Supplies: 2, Rank: 2, Stages: 10, Gold: 8, Challenges: []Challenge{
 		{"boss", beatBoss("Mantis")},
 		{"wolves", heroHas(2, Ally, "Helpers")},
 		{"counter", movesInARow(80)},
 		{"unhurt", unhurtFight()},
 		{"noheal", winWithoutHealing()},
 	}},
-	{Set: setByID("ritual"), Supplies: 4, Rank: 3, Stages: 12, Gold: 12, Challenges: []Challenge{
+	{Set: setByID("ritual"), Teaches: Ally, Supplies: 4, Rank: 3, Stages: 12, Gold: 12, Challenges: []Challenge{
 		{"boss", beatBoss("Lich")},
 		{"perfects", perfectsInARow(15)},
 		{"helpers", heroHas(3, Ally, "Helpers")},
-		{"time", winWithin(100 * time.Second)},
+		{"time", winWithin(75 * time.Second)},
 		{"set", winWithSet("ritual")},
 	}},
 	{Set: setByID("clockwork"), Supplies: 5, Rank: 4, Stages: 12, Gold: 14, Challenges: []Challenge{
 		{"boss", beatBoss("The Timekeeper")},
 		{"perfects", perfectsInARow(18)},
-		{"stops", stopBigMoves(4)},
-		{"time", winWithin(110 * time.Second)},
+		{"stops", stopBigMoves(5)},
+		{"time", winWithin(75 * time.Second)},
 		{"set", winWithSet("clockwork")},
 	}},
-	{Set: setByID("neon"), Supplies: 6, Rank: 5, Stages: 12, Gold: 16, Challenges: []Challenge{
+	{Set: setByID("neon"), Teaches: Cracked, Supplies: 6, Rank: 5, Stages: 12, Gold: 16, Challenges: []Challenge{
 		{"boss", beatBoss("Mainframe")},
 		{"counter", movesInARow(150)},
-		{"time", winWithin(100 * time.Second)},
-		{"cracked", foeHas(5, Cracked, "Cracked")},
+		{"time", winWithin(75 * time.Second)},
+		{"cracked", winHealthy(75)}, // the key is older than the goal
 		{"set", winWithSet("neon")},
 	}},
 	// From here on they wait for their scenery.

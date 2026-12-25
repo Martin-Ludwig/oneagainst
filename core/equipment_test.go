@@ -30,8 +30,8 @@ func TestOldSaveGetsTheSkillsItKnows(t *testing.T) {
 	if p.Rank != 3 || p.Gold != 45 || !p.AutoAttack {
 		t.Errorf("profile = %+v, the old values are gone", p)
 	}
-	if p.Loadout != defaultLoadout || p.Practice != defaultLoadout || len(p.Skills) != 7 {
-		t.Errorf("loadout %v, %d skills; want the default and 7", p.Loadout, len(p.Skills))
+	if p.Loadout != defaultLoadout || p.Practice != defaultLoadout || len(p.Skills) != 5 {
+		t.Errorf("loadout %v, %d skills; want the default and 5", p.Loadout, len(p.Skills))
 	}
 	for _, id := range p.Skills {
 		if !p.Imprinted(SkillByID(id)) {
@@ -49,13 +49,13 @@ func TestLoadoutsAreSorted(t *testing.T) {
 	}{
 		{"as before", `["wild_claw","basic_breather","wild_croc","wild_roar"]`, Loadout{"wild_claw", "basic_breather", "wild_croc", "wild_roar"}},
 		{"traded", `["wild_claw","basic_breather","wild_roar","wild_croc"]`, Loadout{"wild_claw", "basic_breather", "wild_croc", "wild_roar"}},
-		{"two for the armor", `["basic_blade","basic_blood","wild_shell","wild_roar"]`, Loadout{"basic_blade", "basic_blood", "basic_poison", "wild_shell"}},
-		{"two great ones", `["basic_blade","basic_blood","wild_croc","basic_heavy"]`, Loadout{"basic_blade", "basic_blood", "wild_croc", "basic_kick"}},
-		{"a second attack and heal", `["wild_claw","basic_breather","basic_blood","fire_gloves"]`, Loadout{"wild_claw", "basic_breather", "basic_poison", "basic_kick"}},
+		{"two for the armor", `["basic_blade","basic_blood","wild_shell","wild_roar"]`, Loadout{"basic_blade", "basic_breather", "basic_heavy", "wild_shell"}},
+		{"two great ones", `["basic_blade","basic_blood","wild_croc","basic_heavy"]`, Loadout{"basic_blade", "basic_breather", "wild_croc", "basic_kick"}},
+		{"a second attack and heal", `["wild_claw","basic_breather","basic_blood","fire_gloves"]`, Loadout{"wild_claw", "basic_breather", "basic_heavy", "basic_kick"}},
 		{"not owned", `["neon_pistol","basic_blood","basic_poison","basic_kick"]`, defaultLoadout},
 		{"unknown", `["basic_blade","basic_blood","basic_spoon","basic_kick"]`, defaultLoadout},
 	} {
-		store := &memStore{data: []byte(`{"rank":1,` + skills + `,"loadout":` + tt.loadout + `}`)}
+		store := &memStore{data: []byte(`{"rank":1,"challenges":["wild/boss"],` + skills + `,"loadout":` + tt.loadout + `}`)}
 		if p := NewGame(Options{Store: store}).Profile; p.Loadout != tt.want {
 			t.Errorf("%s: loadout = %v, want %v", tt.name, p.Loadout, tt.want)
 		}
@@ -65,9 +65,9 @@ func TestLoadoutsAreSorted(t *testing.T) {
 // A socket was part of a skill once. Those in use move to the equipment, the
 // others are paid back, and no gem is lost.
 func TestOldSocketsMoveToTheEquipment(t *testing.T) {
-	store := &memStore{data: []byte(`{"rank":3,"scrap":1,"skills":["wild_shell","wild_roar"],
-		"loadout":["basic_blade","basic_blood","wild_shell","wild_roar"],"gems":{"basic":1,"fire":1},
-		"sockets":{"basic_blade":"basic","basic_blood":"","wild_roar":"fire","basic_jab":""}}`)}
+	store := &memStore{data: []byte(`{"rank":3,"scrap":1,"challenges":["basic/boss","fire/boss","wild/boss","ritual/boss","clockwork/boss","neon/boss","dawn/boss"],"skills":["wild_shell","wild_roar","basic_breather"],
+		"loadout":["basic_blade","basic_breather","wild_shell","wild_roar"],"gems":{"basic":1,"fire":1},
+		"sockets":{"basic_blade":"basic","basic_breather":"","wild_roar":"fire","basic_jab":""}}`)}
 	g := NewGame(Options{Store: store})
 	for range 2 { // and only once
 		p := &g.Profile
@@ -84,7 +84,7 @@ func TestOldSocketsMoveToTheEquipment(t *testing.T) {
 
 func TestImprinting(t *testing.T) {
 	store := &memStore{}
-	g := NewGame(Options{Store: store})
+	g := wise(store)
 	p := &g.Profile
 	p.Skills = append(p.Skills, "fire_gloves", "fire_sunfall")
 	claws, sun := SkillByID("fire_gloves"), SkillByID("fire_sunfall")
@@ -140,7 +140,7 @@ func TestChoosingSkills(t *testing.T) {
 	if g.Profile.Loadout[3] != "basic_kick" || m.Focus.ID != "basic_guard" || m.Action() >= 0 {
 		t.Errorf("loadout %v, focus %s; a locked skill is only described", g.Profile.Loadout, m.Focus.ID)
 	}
-	want := Loadout{"basic_jab", "basic_blood", "basic_poison", "basic_kick"}
+	want := Loadout{"basic_jab", "basic_breather", "basic_heavy", "basic_kick"}
 	if g.Profile.Loadout != want || NewGame(Options{Store: store}).Profile.Loadout != want {
 		t.Errorf("loadout = %v, want %v, saved as well", g.Profile.Loadout, want)
 	}
@@ -152,10 +152,11 @@ func TestChoosingSkills(t *testing.T) {
 	}
 }
 
-// Every skill that can be found or tried is on exactly one page, what the
+// Every skill that can be found or tried and whose effects are in the game is on exactly one page, what the
 // player has found first.
 func TestSkillPages(t *testing.T) {
-	g := NewGame(Options{})
+	g := wise(nil)
+	l := someday()
 	for _, practice := range []bool{false, true} {
 		seen := map[string]int{}
 		for i := range Pieces {
@@ -177,7 +178,7 @@ func TestSkillPages(t *testing.T) {
 		}
 		for _, s := range Skills {
 			want := 1
-			if !practice && !slices.ContainsFunc(Areas, func(a Area) bool { return a.ID == s.Set }) {
+			if !s.ready(l) || !practice && !slices.ContainsFunc(Areas, func(a Area) bool { return a.ID == s.Set }) {
 				want = 0
 			}
 			if seen[s.ID] != want {
@@ -220,7 +221,7 @@ func TestTraitsWork(t *testing.T) {
 
 // The chosen piece stays the same on the way to its skills or its gem and back.
 func TestEquipmentWithAGamepad(t *testing.T) {
-	g := NewGame(Options{})
+	g := wise(nil)
 	g.showEquipment(false, 0, g.showTown)
 	g.Update(Input{Right: true}, 0)
 	g.Update(Input{Right: true}, 0)
@@ -245,7 +246,7 @@ func TestEquipmentWithAGamepad(t *testing.T) {
 }
 
 func TestImprintingWithAGamepad(t *testing.T) {
-	g := NewGame(Options{})
+	g := wise(nil)
 	g.Profile.Skills = append(g.Profile.Skills, "fire_gloves")
 	g.Profile.Scrap = imprintScrap
 	g.showSkills(false, SkillByID("basic_blade"), g.showTown)

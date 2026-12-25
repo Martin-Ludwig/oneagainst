@@ -14,6 +14,7 @@ const (
 	Found         // costs something the first time
 	Ready         // can be used for free
 	InUse
+	Asleep // needs an effect that the player does not know yet
 )
 
 // SkillList is the screen with all skills that fit into one piece of equipment.
@@ -65,12 +66,15 @@ func pageButtons(pages int, turn func(pages int)) []Button {
 // showSkills opens the piece that takes s and describes s.
 func (g *Game) showSkills(practice bool, s *Skill, back func()) {
 	m := &SkillList{Slot: PieceFor(s), Practice: practice, back: back, game: g}
-	// What the player has found comes first.
+	// What the player has found comes first. Skills with effects from later acts are
+	// not there yet, unless the player found them before those were locked.
+	comes := someday()
 	var unfound []*Skill
 	for _, s := range Skills {
 		switch {
 		case !Pieces[m.Slot].fits(s):
-		case m.State(s) != Unfound:
+		case m.State(s) == Asleep && (practice || !g.Profile.Owns(s.ID) && !s.ready(comes)):
+		case m.State(s) != Unfound && m.State(s) != Asleep:
 			m.skills = append(m.skills, s)
 		case slices.ContainsFunc(Areas, func(a Area) bool { return a.ID == s.Set }):
 			unfound = append(unfound, s)
@@ -155,12 +159,14 @@ func (l *ButtonList) next(keys bool) {
 }
 
 // known is how far the player has come with a skill. In the training everything
-// is ready.
+// is ready whose effects are known.
 func (g *Game) known(s *Skill, practice bool) Known {
 	p := &g.Profile
 	switch {
 	case p.loadout(practice)[PieceFor(s)] == s.ID:
 		return InUse
+	case !s.ready(p.lore()):
+		return Asleep
 	case practice || p.Imprinted(s):
 		return Ready
 	case p.Owns(s.ID):

@@ -62,7 +62,7 @@ func (h *hud) pack(g *core.Game, p *core.Pack, view *scene) {
 		h.shine(float32(a.X+a.W/2), float32(a.Y+a.H/2), 400, 420, with(hue(s.Color), 0.8*(1-in)+0.25))
 		h.card(s, p.State(s), a, s == p.Focus)
 	}
-	h.describe(p.Focus, p.State(p.Focus), true)
+	h.describe(&g.Profile, p.Focus, p.State(p.Focus), true)
 	h.equipSkill(p.ButtonList, &g.Profile.Loadout, p.Focus, p.State(p.Focus))
 	if p.State(p.Focus) == core.InUse {
 		h.text(fmt.Sprintf(core.TextInPiece, core.Pieces[core.PieceFor(p.Focus)].Name), 16, 456, 2, 0, gold)

@@ -67,10 +67,12 @@ func (p *Profile) Owns(id string) bool {
 	return slices.Contains(p.Skills, id)
 }
 
-// Found is how many skills of a set the player owns, and how many there are.
+// Found is how many skills of a set the player owns, and how many there are. Those with
+// effects from later acts do not count.
 func (p *Profile) Found(set *Set) (owned, all int) {
+	comes := someday()
 	for _, s := range Skills {
-		if s.Set == set.ID {
+		if s.Set == set.ID && s.ready(comes) {
 			all++
 			if p.Owns(s.ID) {
 				owned++
@@ -85,11 +87,7 @@ func (p *Profile) Found(set *Set) (owned, all int) {
 func (p *Profile) mend() {
 	unknown := func(id string) bool { return SkillByID(id) == nil }
 	p.Skills = slices.DeleteFunc(p.Skills, unknown)
-	for _, id := range slices.Concat(defaultLoadout[:], starterSkills) {
-		if !p.Owns(id) {
-			p.Skills = append(p.Skills, id)
-		}
-	}
+	p.learn()
 	p.Pack = slices.DeleteFunc(p.Pack, func(id string) bool { return unknown(id) || p.Owns(id) })
 	if p.Loot == "" && len(p.Pack) > 0 { // from before there was material
 		p.Loot = SkillByID(p.Pack[0]).Set
@@ -97,6 +95,8 @@ func (p *Profile) mend() {
 	if GemOf(p.Loot) == nil {
 		p.Loot, p.Pack = "", nil
 	}
+	l := p.lore()
+	p.Pack = slices.DeleteFunc(p.Pack, func(id string) bool { return !SkillByID(id).ready(l) }) // to be found later
 	if p.Raw == nil {
 		p.Raw = map[string]int{}
 	}

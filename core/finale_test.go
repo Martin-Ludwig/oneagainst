@@ -133,7 +133,7 @@ func TestFinalePaysForOneFight(t *testing.T) {
 // found lists the skills of a kind that players can get.
 func found(kind string) (ids []string) {
 	for _, s := range Skills {
-		if s.Kind() == kind && slices.ContainsFunc(Areas, func(a Area) bool { return a.ID == s.Set }) {
+		if s.Kind() == kind && s.ready(knowing(func(id string) bool { return id != firstLight.ID })) && slices.ContainsFunc(Areas, func(a Area) bool { return a.ID == s.Set }) {
 			ids = append(ids, s.ID)
 		}
 	}
@@ -262,8 +262,10 @@ func TestFinaleIsNoShortcut(t *testing.T) {
 	neon := Areas[slices.IndexFunc(Areas, func(a Area) bool { return a.ID == "neon" })]
 	perMinute := func(a Area, l Loadout) (gold, xp float64) {
 		var took time.Duration
+		b := bots[2]
+		b.beaten = Places()
 		for seed := range uint64(12) {
-			r := bots[2].run(a, l, seed)
+			r := b.run(a, l, seed)
 			gold += float64(r.Gold)
 			xp += float64(r.XP)
 			took += r.Time + time.Duration(r.Stage-1)*stagePause

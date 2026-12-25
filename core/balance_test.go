@@ -20,6 +20,7 @@ type bot struct {
 	notices  time.Duration // until it does
 
 	sockets map[string]string // the gems in its equipment
+	beaten  []Area            // the bosses it has beaten, nil for those of all areas before
 
 	idle, seen time.Duration
 	plans      bool // to finish the running move early
@@ -231,12 +232,25 @@ type fights struct {
 	hp       int // left at the end, percent
 }
 
+// before are the areas that come before a.
+func before(a Area) []Area {
+	all := Places()
+	return all[:slices.IndexFunc(all, func(b Area) bool { return b.ID == a.ID })]
+}
+
 // run lets b play a whole area with the loadout. each is called in every frame
 // of a fight.
 func (b *bot) run(a Area, l Loadout, seed uint64, each ...func(r *Run)) *Run {
 	g := NewGame(Options{})
 	g.rng = rand.New(rand.NewPCG(seed, 1))
 	g.Profile.Supplies, g.Profile.Loadout, g.Profile.Sockets = a.Supplies, l, b.sockets
+	beaten := b.beaten
+	if beaten == nil {
+		beaten = before(a)
+	}
+	for _, a := range beaten {
+		g.Profile.Challenges = append(g.Profile.Challenges, a.ID+"/"+bossKey)
+	}
 	g.startRun(a)
 	r := g.Screen.(*Run)
 	b = b.fresh(seed)
@@ -335,7 +349,7 @@ func TestLoadouts(t *testing.T) {
 	var reachable []*Skill
 	for _, a := range Areas {
 		for _, s := range Skills {
-			if s.Set == a.ID {
+			if s.Set == a.ID && s.ready(someday()) {
 				reachable = append(reachable, s)
 			}
 		}
@@ -349,6 +363,7 @@ func TestLoadouts(t *testing.T) {
 		}
 	}
 	b, a := bots[1], tougher(Areas[len(Areas)-1], *harder)
+	b.beaten = Places() // so that every skill is of use
 	type score struct{ tries, wins, stages int }
 	type result struct {
 		l            Loadout
@@ -425,12 +440,14 @@ func TestTurtlesAreNotTheBest(t *testing.T) {
 		{"neon_pistol", "fire_sear", "neon_rail", "neon_drone"},
 	}
 	// The enemies hit much harder here, or everybody would win.
+	b := bots[1]
+	b.beaten = Places()
 	measure := func(l Loadout) (stages float64) {
 		var fighting time.Duration
 		wins, count := 0, 0
 		for _, a := range Areas {
 			for seed := range uint64(12) {
-				f := bots[1].explore(tougher(a, 140), l, seed)
+				f := b.explore(tougher(a, 140), l, seed)
 				stages += float64(f.stages) / float64(a.Stages)
 				count += f.stages
 				fighting += f.fighting

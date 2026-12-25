@@ -22,7 +22,7 @@ func (g *Game) showTraining() {
 		Hero: g.Profile.hero(g.Profile.Practice),
 		Dummy: Fighter{
 			Name: DummyName, HP: dummyHP, MaxHP: dummyHP, Power: 100, Energy: MaxEnergy,
-			Chains: []Chain{{Skill: &dummySwing}},
+			Chains: []Chain{{Skill: dummySwing.under(g.Profile.lore())}},
 		},
 		wait: dummyPause,
 		game: g,

@@ -100,7 +100,7 @@ func (h *hud) equipment(g *core.Game, e *core.Equipment, view *scene) {
 	p := &g.Profile
 	h.worn(p, e.Loadout(), e.Slot, e.Buttons)
 
-	piece, s := core.Pieces[e.Slot], core.SkillByID(e.Loadout()[e.Slot])
+	piece, s := core.Pieces[e.Slot], p.View(core.SkillByID(e.Loadout()[e.Slot]))
 	light := rl.ColorLerp(hue(s.Color), rl.White, 0.3)
 	box(0, 262, screenWidth, screenHeight-262, with(ink, 0.9))
 	h.text(piece.Name, 16, 272, 4, 0, ivory)
@@ -132,7 +132,7 @@ func (h *hud) equipment(g *core.Game, e *core.Equipment, view *scene) {
 	if gem := p.GemIn(e.Slot); gem != nil {
 		h.stone(gem, 42, max(y+16, 424), 1, rl.White)
 		h.paragraph(gem.Describe(e.Slot), 80, max(y+4, 412), 2, 0, 366, rl.ColorLerp(hue(gem.Color), rl.White, 0.3))
-	} else if !e.Practice {
+	} else if !e.Practice && p.HasGems() {
 		h.stone(nil, 42, max(y+16, 424), 1, rl.White)
 		h.paragraph(core.TextNoGem, 80, max(y+4, 412), 2, 0, 366, locked)
 	}

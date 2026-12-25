@@ -156,7 +156,9 @@ func (h *hud) shop(g *core.Game, s *core.Shop, view *scene) {
 	h.text(good.Name, 16, 308, 4, 0, light)
 	y := h.paragraph(good.Text, 16, 350, 2, 0, 420, rl.White)
 	if good.Gem != nil {
-		y = h.paragraph(good.Gem.Describe(0)+" in the weapon", 16, y+4, 2, 0, 420, locked)
+		if g.Profile.Unlocked(good.Gem) {
+			y = h.paragraph(good.Gem.Describe(0)+" in the weapon", 16, y+4, 2, 0, 420, locked)
+		}
 		y = h.paragraph(good.Gem.Talk, 16, y+4, 2, 0, 420, ivory)
 	}
 	h.text(fmt.Sprintf(core.TextHave, s.Have(good)), 16, y+8, 2, 0, gold)

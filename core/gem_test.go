@@ -1,6 +1,7 @@
 package core
 
 import (
+	"slices"
 	"testing"
 	"time"
 )
@@ -16,7 +17,7 @@ func TestEveryAreaHasAGem(t *testing.T) {
 // One press makes the gem, opens the socket and puts the gem in.
 func TestFromScrapToGem(t *testing.T) {
 	store := &memStore{data: []byte("{}")}
-	g := NewGame(Options{Store: store})
+	g := wise(store)
 	g.Profile.Scrap, g.Profile.Raw["basic"] = SocketPrice, CutPrice
 	tap(t, g, textShip)
 	tap(t, g, textEquipment)
@@ -50,7 +51,7 @@ func TestFromScrapToGem(t *testing.T) {
 
 // A gem is in one piece at a time, whatever skill that uses.
 func TestGemsStayInTheirPiece(t *testing.T) {
-	g := NewGame(Options{})
+	g := wise(nil)
 	p, amber := &g.Profile, &Gems[0]
 	p.Gems["basic"] = 1
 	p.set(amber, 0)
@@ -111,6 +112,7 @@ func TestGemBalance(t *testing.T) {
 	const runs = 24
 	measure := func(gems [4]string) float64 {
 		b := bots[1]
+		b.beaten = Places()
 		b.sockets = map[string]string{}
 		for i, piece := range Pieces {
 			b.sockets[piece.ID] = gems[i]
@@ -118,12 +120,17 @@ func TestGemBalance(t *testing.T) {
 		won := 0
 		for _, a := range Areas {
 			for seed := range uint64(runs) {
-				if b.explore(tougher(a, 130), defaultLoadout, seed).won {
+				if b.explore(tougher(a, 185), defaultLoadout, seed).won {
 					won++
 				}
 			}
 		}
 		return float64(100*won) / float64(runs*len(Areas))
+	}
+	all := slices.Clone(Gems)
+	defer func() { copy(Gems, all) }()
+	for i := range Gems { // those of the second act as well
+		Gems[i].After = firstLight.ID
 	}
 	won := measure([4]string{})
 	t.Logf("%.0f%% won without gems", won)

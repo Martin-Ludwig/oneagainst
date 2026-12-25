@@ -40,6 +40,8 @@ func draw(g *core.Game, view *scene, h *hud) {
 		h.story(s, view)
 	case *core.Discovery:
 		h.found(g, s, view)
+	case *core.Lesson:
+		h.lesson(g, s, view)
 	case *core.Menu:
 		switch s.Kind {
 		case core.Town:
