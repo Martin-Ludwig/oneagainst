@@ -59,6 +59,9 @@ func (s *scene) draw(hero, foe *core.Fighter, progress float32) {
 	}
 	first()
 	second()
+	if s.foe.leaps() && !foe.Alive() {
+		s.drawNote()
+	}
 	s.drawFlowers(&s.foe, foe)
 	s.drawFlowers(&s.hero, hero)
 	s.drawTufts(land, false)
@@ -203,11 +206,14 @@ func (a *actor) presence(f *core.Fighter) float32 {
 	if f.Alive() || a.dir > 0 {
 		return 1
 	}
+	if a.leaps() { // until it is behind the balustrade
+		return 1 - smooth(float32(a.dead-leapCrouch-leapFlight*4/5)/float32(leapFlight/5))
+	}
 	return 1 - smooth(float32(a.dead-450*time.Millisecond)/float32(400*time.Millisecond))
 }
 
 func (s *scene) drawActor(a *actor, f frame, state, foe *core.Fighter) {
-	x, fade := a.home+a.x-a.knock*a.dir, a.presence(state)
+	x, y, fade := a.home+a.x-a.knock*a.dir, groundY-a.up, a.presence(state)
 	if foe.Last.Reached() && state.Alive() {
 		hit := impactOf(foe.Last)
 		if age := foe.Last.Age - hit.freeze; age >= 0 && age < hit.shake {
@@ -218,26 +224,26 @@ func (s *scene) drawActor(a *actor, f frame, state, foe *core.Fighter) {
 	if state.Has(core.Veil) > 0 {
 		tint = rl.Color{R: 60, G: 50, B: 96, A: 255}
 	}
-	drawFrame(a.fig.base, f, x, groundY, with(tinted(a.tint, tint), fade))
+	drawFrame(a.fig.base, f, x, y, with(tinted(a.tint, tint), fade))
 
 	// The light twin answers to every light in the scene.
 	s.light(func() {
-		drawFrame(a.fig.light, f, x, groundY, rl.Fade(keyLight, 0.22*fade*(1-s.hush)))
+		drawFrame(a.fig.light, f, x, y, rl.Fade(keyLight, 0.22*fade*(1-s.hush)))
 		if n := state.Has(core.Rage); n > 0 && state.Alive() {
-			drawFrame(a.fig.light, f, x, groundY, rl.Fade(rl.Red, min(0.25+0.12*float32(n), 0.9)))
+			drawFrame(a.fig.light, f, x, y, rl.Fade(rl.Red, min(0.25+0.12*float32(n), 0.9)))
 		}
 		if state.Bar.Move != nil { // its own weapon
 			glow := 0.10 + 0.45*state.Bar.Progress()*state.Bar.Progress()
-			drawFrame(a.fig.light, f, x, groundY, rl.Fade(lightOf(state.Bar.Move), glow*(0.6+0.4*s.hush)))
+			drawFrame(a.fig.light, f, x, y, rl.Fade(lightOf(state.Bar.Move), glow*(0.6+0.4*s.hush)))
 		}
 		if m := foe.Bar.Move; m != nil && s.hush > 0.05 { // that of the other one
-			drawFrame(a.fig.light, f, x, groundY, rl.Fade(lightOf(m), s.hush*foe.Bar.Progress()*0.7))
+			drawFrame(a.fig.light, f, x, y, rl.Fade(lightOf(m), s.hush*foe.Bar.Progress()*0.7))
 		}
 		if s.flash > 0.02 {
-			drawFrame(a.fig.light, f, x, groundY, rl.Fade(s.flashOf, s.flash*0.85))
+			drawFrame(a.fig.light, f, x, y, rl.Fade(s.flashOf, s.flash*0.85))
 		}
 		if foe.Last.Reached() && foe.Last.Age < impactOf(foe.Last).freeze+30*time.Millisecond { // hit: all white for a moment
-			drawFrame(a.fig.base, f, x, groundY, rl.Fade(rl.ColorLerp(s.flashOf, rl.White, 0.4), 0.75))
+			drawFrame(a.fig.base, f, x, y, rl.Fade(rl.ColorLerp(s.flashOf, rl.White, 0.4), 0.75))
 		}
 	})
 }
