@@ -269,5 +269,5 @@ def light():
 
 
 if __name__ == '__main__':
-    todo = sys.argv[1:] or ['far', 'mid', 'ground', 'near', 'light']
+    todo = sys.argv[1:] or ['near', 'light']     # far, mid and ground come from scene_vale.py while its depth is tried out
     for t in todo: globals()[t]()

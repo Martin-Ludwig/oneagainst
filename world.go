@@ -24,6 +24,7 @@ type scenery struct {
 	bend   float32        // how far the wind moves that
 	stiff  [4]bool        // the kinds it does not move; some of them are mirrored
 	air    []weather
+	stands []stand // what stands in it at its own distance; _mid is the sheet of their pictures then
 	card   float32 // how far its postcard is moved, to show the best of it
 }
 
@@ -51,7 +52,7 @@ var meadow = scenery{
 	rays:   [2]float32{1, 1},
 	flower: "violet", petals: [2]rl.Color{{R: 232, G: 176, B: 255, A: 255}, {R: 168, G: 104, B: 216, A: 255}},
 	bloom: rl.White, soul: rl.Color{R: 255, G: 226, B: 140, A: 255},
-	tufts: "grass", bend: 1,
+	tufts: "grass", bend: 1, stands: meadowStands,
 	air: []weather{{count: 26, vx: -9, size: 6, color: rl.Color{R: 255, G: 232, B: 160, A: 255}, glows: true, flicker: 2}}, // pollen
 }
 

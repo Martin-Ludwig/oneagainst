@@ -41,6 +41,8 @@ type scene struct {
 	hush      float32       // 0 is a sunny day, 1 the moment before a finisher
 	hushColor rl.Color
 	sway      float32 // the camera moves around the line of the fight
+	rise      float32 // and up and down, where things stand at a distance
+	push      float32 // how far it has moved towards the fight there
 	flash     float32 // light of the last hit, fades fast
 	flashAt   rl.Vector2
 	flashOf   rl.Color
@@ -194,7 +196,12 @@ func (s *scene) layersOf(place *scenery) *layers {
 			fetch(names)
 			return nil
 		}
-		load := func(layer string) rl.Texture2D { return loadTexture(place.layers+"_"+layer, rl.FilterBilinear) }
+		load := func(layer string) rl.Texture2D {
+			if place.stands != nil && (layer == "far" || layer == "mid") {
+				return loadTexture(place.layers+"_"+layer, rl.FilterPoint)
+			}
+			return loadTexture(place.layers+"_"+layer, rl.FilterBilinear)
+		}
 		l = &layers{far: load("far"), mid: load("mid"), ground: load("ground"), near: load("near"), rays: load("rays")}
 		if place.lava[1] > 0 {
 			l.lava = load("lava")
@@ -288,7 +295,12 @@ func (s *scene) follow(hero, foe *core.Fighter, stage int) {
 	s.punch = approach(s.punch, 0, 5, dt)
 	s.blink = approach(s.blink, 0, 16, dt)
 	s.shake = approach(s.shake, 0, 9, dt)
-	s.sway = approach(s.sway, sin(float32(s.now.Seconds())*0.35)*5+(s.hero.x+s.foe.x)*0.05, 4, dt)
+	if t := float32(s.now.Seconds()); s.here.stands == nil {
+		s.sway = approach(s.sway, sin(t*0.35)*5+(s.hero.x+s.foe.x)*0.05, 4, dt)
+	} else {
+		s.sway = approach(s.sway, sin(t*0.35)*14+(s.hero.x+s.foe.x)*0.12, 4, dt)
+		s.rise = approach(s.rise, sin(t*0.23)*4-10*s.hush, 4, dt)
+	}
 
 	s.drift((1 - s.hush) * dt)
 	s.moveParticles(dt)
