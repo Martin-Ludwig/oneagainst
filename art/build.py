@@ -1,9 +1,10 @@
 """Renders all sprites, packs them into assets and writes atlas.go.
 
 python3 build.py          sprites and props
+python3 build.py wick     only these figures and the props; the rest of atlas.go stays
 python3 scene.py          layers of the diorama
 """
-import os
+import os, re, sys
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from PIL import Image
@@ -11,6 +12,7 @@ import cinder, clock, hero, hopper, wick, bellows, slagback, mother
 import windup, cuckoo, polisher, keeper
 import graveyard, zombie, ghoul, phantom, lich
 import ape, spider, troll, mantis, jungle_props
+import neon, scrapcat, doorman, patchwork, mainframe
 from raster import Canvas, crag, hexc, rot, slab
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -214,6 +216,36 @@ def hay(seed, w, h, n, heads=0):
     return img
 
 
+# ---- Neon Alley
+
+def tube(state):
+    """What the foes of the Neon Alley have for flowers: a tube bent into a blossom, then one that flickers, a stub, broken glass."""
+    rows = [
+        ["...oooo....", "..oPPPPo...", ".oPo..oPo..", "oPo.CC.oPo.", "oPo.CC.oPo.", ".oPo..oPo..", "..oPPPPo...", "...oPPo....", "....kk.....", "....k..g...", "..g.k.gg...", "...ggkg....", "..bbbbbb..."],
+        ["...........", "...oooo....", "..opppPo...", ".opo..opo..", ".opo..opo..", "..opo.opo..", "...oppo....", "....oo.....", "....kk.....", "....k..g...", "..g.k.gg...", "...ggkg....", "..bbbbbb..."],
+        ["...........", "...........", "...........", "...........", "...........", ".dd........", "d..d..d....", "...dppd....", "....kk.....", "....k......", "..g.k.g....", "...gkg.....", "..bbbbbb..."],
+        ["...........", "...........", "...........", "...........", "...........", "...........", "...........", "...........", "...........", "...k.......", "....k...w..", ".w.kk.w....", "..bbbbbb..."],
+    ][state]
+    return grid(rows, dict(o='a81468', P='ffb0dc', C='a0fff4', p='e03c90', d='54406c', k='5c6498', g='1c8c90', b='342a58', w='8cc8d8'))
+
+
+def litter(kind):
+    """What people drop: a can, a carton of noodles, a bottle with a puddle of light in it, a coil of cable."""
+    w, h = ((14, 13), (20, 20), (20, 12), (26, 11))[kind]; c = Canvas(w, h, w / 2, 1, yaw=26, pitch=14)
+    if kind == 0: c.hull((0, 4.6, 0), neon.drum(4.6, 3.4, 12), 'red'); c.hull((0, 9.4, 0), neon.drum(.5, 2.8, 12), 'steel'); c.hull((0, 4.6, 0), neon.drum(1.2, 3.7, 12), 'white')
+    if kind == 1:
+        c.hull((0, 5, 0), slab(5, 5, 4.4, .6), 'white', R=rot('y', 18)); c.hull((0, 5, .3), slab(2.6, 2.4, 4.5, .4), 'red', R=rot('y', 18))
+        for x in (-2, 1): c.tube([(x, 9, 0), (x + 3.4, 17, -1)], [.6], 'rust')
+        for x in (-3, 0, 3): c.blob((x, 10, 0), (2.2, 1.3, 2.4), 'noodle')
+    if kind == 2: c.tube([(-7, 2.6, 0), (2, 2.8, 0)], [2.8], 'teal'); c.tube([(2, 2.8, 0), (7.5, 3, 0)], [2.0, 1.1], 'teal'); c.hull((-2.5, 2.8, 0), neon.disc(2.0, 3.1, 12), 'white')
+    if kind == 3:
+        for r, y in ((8.4, 1.6), (7.0, 3.6), (8.0, 5.4)): c.tube([(r * np.cos(a), y, r * .7 * np.sin(a)) for a in np.linspace(0, 2 * np.pi, 21)], [1.3], 'rubber')
+        c.tube([(8, 2, 0), (11, 1.4, 2)], [1.2], 'rubber'); c.blob((11.4, 1.6, 2), 1.4, 'steel')
+    c.cut(h - 1); mats = {k: ([tuple(int(v * .72) for v in x) for x in m[0]], *m[1:]) for k, m in (neon.STREET | {
+        'red': (neon.R('4c1030', '98203c', 'e04848', 'ff9470'), .5), 'white': (neon.R('4c4470', '9088ac', 'd4cce0', 'ffffff'), .3), 'teal': (neon.R('0c3c4c', '1c7c80', '3cc4b0', 'b8fff0'), .7), 'noodle': (neon.R('8c5430', 'd89c48', 'ffdc88'), .2)}).items()}
+    return c.finish(mats, front=1, ember=neon.PINK)[0]
+
+
 def props():
     """All that stands upright on the ground, by name."""
     sets = {
@@ -223,6 +255,7 @@ def props():
         'grass': [tuft(1, 20, 13, 14, 0), tuft(2, 24, 16, 18, 1), tuft(3, 18, 10, 11, 0), tuft(4, 26, 18, 18, 2)],
         'slag': [stones(1, 22, 13, ((-4, 12, 3.0, -16, 0), (2, 7, 3.4, 12, 0), (6, 4, 2.6, 24, 0))), stones(23, 26, 19, ((-5, 10, 3.4, -18, 0), (1, 19, 3.8, 6, 1), (7, 7, 3, 22, 1))),
                  stones(40, 22, 7, ((-6, 3, 3, -10, 0), (1, 6, 3.4, 8, 0), (6, 3, 2.6, 0, 1))), chain(4, 20, 20)],
+        'tube': [tube(i) for i in range(4)], 'litter': [litter(i) for i in range(4)],
         'candle': [soul(i) for i in range(4)],
         'graves': [hay(3, 22, 13, 15, 3), grave(5, 30, 22, (('round', -4, 19, 6.2, -9, 14), ('candle', 7, 4, 1.5, 0, 0), ('candle', 10.5, 2.4, 1.4, 0, 0))), hay(8, 18, 9, 11, 2),
                    grave(9, 30, 27, (('broken', 5, 15, 5.6, 12, -16), ('pillar', -6, 22, 3.8, -5, 20)))],
@@ -236,7 +269,14 @@ def props():
     return {k: [next(at) for _ in s] for k, s in sets.items()}
 
 
+def drawn():
+    """The figures as atlas.go has them now."""
+    lines = open(os.path.join(HERE, '..', 'atlas.go')).read().split('// props stand')[0]
+    return dict(re.findall(r'^\t"(\w+)": \{\n(.*?)^\t\},$', lines, re.M | re.S))
+
+
 if __name__ == '__main__':
+    only = sys.argv[1:]; old = drawn() if only else {}
     go = ['// Code generated by art/build.py. DO NOT EDIT.', '', 'package main', '',
           '// atlas holds every frame of every figure. Offsets count sprite pixels from',
           '// the point between the feet; hilt, tip and off are where light gathers.',
@@ -245,9 +285,11 @@ if __name__ == '__main__':
         figs = [('hero', hero.frames(), hero.draw, hero.OX, hero.OY, hero.H)]
         for k in ('hopper', 'blue', 'locust'):
             w, h, ox, oy = hopper.KINDS[k]['size']; figs.append((k, hopper.frames(k), hopper.draw, ox, oy, h))
-        for m in (wick, bellows, slagback, mother, windup, cuckoo, polisher, keeper, zombie, ghoul, phantom, lich, ape, spider, troll, mantis):
+        for m in (wick, bellows, slagback, mother, windup, cuckoo, polisher, keeper, zombie, ghoul, phantom, lich, ape, spider, troll, mantis, scrapcat, doorman, patchwork, mainframe):
             w, h, ox, oy = m.SIZE; figs.append((m.__name__, m.frames(), m.draw, ox, oy, h))
         for name, fr, fn, ox, oy, h in figs:
+            if only and name not in only:
+                go += [f'\t"{name}": {{', old[name].rstrip('\n'), '\t},']; continue
             an = figure(name, fr, fn, ox, oy, h, ex)
             go.append(f'\t"{name}": {{')
             for a, fs in an.items():

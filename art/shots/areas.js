@@ -1,5 +1,5 @@
 // Starts a fight in every area: three to a page, in the order of the list.
-const areas = ['meadow', 'cinder', 'jungle', 'graveyard', 'tower'];
+const areas = ['meadow', 'cinder', 'jungle', 'graveyard', 'tower', 'neon'];
 
 module.exports = async ({shot, tap, wait, save}) => {
   await save({rank: 20, gold: 99, supplies: 200});

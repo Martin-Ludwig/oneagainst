@@ -397,7 +397,11 @@ func (s *scene) drawMotes(glowing bool) {
 				alpha = 0.3
 			}
 			w := max(int32(size/pixel), 1) * pixel
-			rl.DrawRectangle(int32(x/pixel)*pixel, int32(m.y/pixel)*pixel, w, max(w/2, pixel), rl.Fade(m.color, alpha))
+			h := max(w/2, pixel)
+			if m.streak > 0 {
+				w, h, alpha = pixel, int32(m.streak*(0.5+m.depth)), alpha*0.55
+			}
+			rl.DrawRectangle(int32(x/pixel)*pixel, int32(m.y/pixel)*pixel, w, h, rl.Fade(m.color, alpha))
 			continue
 		}
 		light := 0.28 + 0.22*sin(t*m.flicker+m.phase)

@@ -62,13 +62,13 @@ def draw(p):
         c.hull(f((gx, .3, off)), slab(1.0, y * .74, w, 1.2), 'dark', R=T)
         for a in (-.4, .3): c.blob(f((gx + .2, y * a, -z * .72)), 1.3, 'chrome')
         if p['off'] > .5: return
-        g = lambda u, vv: f((gx + 1.2, .3 + u * y * .7, off + vv * w)); s = (k + p['tv']) % 5; hot = p['hue'] == 'mg'
+        g = lambda u, vv: f((gx + 1.2, .3 + u * y * .7, off + vv * w)); tv = int(p['tv']); s = (k + tv) % 5; hot = p['hue'] == 'mg'
         c.hull(f((gx + .3, .3, off)), slab(1.0, y * .66, w * .9, .8), 'deep' if hot else 'night', R=T)
         one, two = ('mg1', 'mg2') if hot else (('cy1', 'cy2') if k % 2 else ('mg1', 'ye1'))
         if hot: c.tube([g(.6, 0), g(-.15, 0)], [1.3], one); c.blob(g(-.62, 0), 1.3, one)                      # all of them warn
         elif s == 0:
-            for i in range(4): c.tube([g(-.6, .66 - .44 * i), g(-.4 + (.9, .3, .7, .1)[(i + p['tv']) % 4], .66 - .44 * i)], [1.2], one)
-        elif s == 1: c.tube([g(.5 * np.sin(i * 1.35 + p['tv']), .8 - .2 * i) for i in range(9)], [.9], one)
+            for i in range(4): c.tube([g(-.6, .66 - .44 * i), g(-.4 + (.9, .3, .7, .1)[(i + tv) % 4], .66 - .44 * i)], [1.2], one)
+        elif s == 1: c.tube([g(.5 * np.sin(i * 1.35 + tv), .8 - .2 * i) for i in range(9)], [.9], one)
         elif s == 2:
             for i in (-.4, .4): c.blob(g(.32, i), 1.3, two)
             c.tube([g(-.15, .55), g(-.5, .2), g(-.5, -.2), g(-.15, -.55)], [.9], one)

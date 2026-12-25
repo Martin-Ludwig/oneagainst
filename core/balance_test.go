@@ -405,6 +405,8 @@ func TestTurtlesAreNotTheBest(t *testing.T) {
 		{"clock_gears", "basic_breather", "clock_pendulum", "basic_kick"},
 		{"clock_gears", "wild_bear", "clock_spring", "clock_cuckoo"},
 		{"fire_gloves", "fire_sear", "clock_pendulum", "basic_kick"},
+		{"neon_pistol", "neon_patch", "neon_glitch", "neon_rail"},
+		{"neon_pistol", "fire_sear", "neon_drone", "neon_rail"},
 		// Two attacks.
 		{"fire_gloves", "fire_sear", "wild_claw", "fire_flash"},
 		{"wild_claw", "wild_bear", "wild_croc", "basic_jab"},

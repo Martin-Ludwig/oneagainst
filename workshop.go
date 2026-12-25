@@ -14,10 +14,10 @@ import (
 const (
 	ringW, ringH = 80, 84
 	ringHole     = 36 // from the top to the middle of the hole
-	ringEmpty    = 5  // a socket without a gem
-	ringPlain    = 6  // no socket yet
-	ringEdge     = 7  // the white line around the chosen one
-	plainEdge    = 8  // the same without a socket
+	ringEmpty    = 6  // a socket without a gem
+	ringPlain    = 7  // no socket yet
+	ringEdge     = 8  // the white line around the chosen one
+	plainEdge    = 9  // the same without a socket
 	stoneCell    = 24
 )
 
@@ -47,7 +47,7 @@ func (h *hud) rough(gem *core.Gem, x, y, z float32, tint rl.Color) {
 }
 
 func (h *hud) scrap(x, y, z float32, tint rl.Color) {
-	h.piece(rl.Rectangle{X: 464, Y: 168, Width: stoneCell, Height: stoneCell}, x, y, z, tint)
+	h.piece(rl.Rectangle{X: 488, Y: 168, Width: stoneCell, Height: stoneCell}, x, y, z, tint)
 }
 
 // ringed draws a skill as a ring with the middle of its hole at x, y.
