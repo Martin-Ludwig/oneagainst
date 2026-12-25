@@ -62,6 +62,7 @@ func (s *scene) drawMeeting() {
 	sky, land := s.here.lit(1)
 	s.drawBackdrop(sky, land, 1)
 	s.drawTufts(land, true)
+	s.drawEarly(land)
 	for i, name := range [...]string{"hero", lookOf(area.Boss.Name).figure} {
 		fig, x := s.figure(name), [...]float32{heroX, foeX}[i]
 		f := loop(fig.anim("idle"), s.now, 130*time.Millisecond)

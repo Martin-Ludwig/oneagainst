@@ -104,7 +104,7 @@ def notice():
     def panel(x0, y0, x1, y1, col, cut=0):
         a = np.minimum(np.minimum(xx - x0, x1 - 2 - xx), np.minimum(yy - y0, y1 - 2 - yy)); e = np.minimum(xx - x0, x1 - 2 - xx) + np.minimum(yy - y0, y1 - 2 - yy); m = (a >= 0) & (e >= cut); s.a[m] = np.clip(hx(col) * (1 + .10 * ((xx - x0) / (x1 - x0) - .5))[..., None], 0, 1)[m]
         s.a[m & ((xx - x0 < 4) | (y1 - 2 - yy < 4))] *= .72; hi = m & ((x1 - 2 - xx < 4) | (yy - y0 < 4)); s.a[hi] = np.minimum(s.a[hi] * 1.16, 1)
-    panel(60, -10, 660, 500, '7c88a4'); panel(60, 28, 660, 48, 'd05848')
+    panel(60, -10, 660, 500, '7c88a4'); panel(60, 0, 660, 14, 'd05848')      # above the word Skip
     for x in (108, 540): panel(x, -10, x + 4, 500, '50547a')
     panel(172, 60, 484, 500, 'c88c40', 26); panel(188, 76, 468, 500, '94a0b8', 20); panel(262, 88, 394, 188, '50547a', 16); g = (xx >= 272) & (xx < 384) & (yy >= 98) & (yy < 178); s.a[g] = (hx('f0b468') * (1 - .25 * (yy - 98) / 80)[..., None])[g]
     keep = s.a.copy(); s.sprite(*champion('idle', 1), 318, 306, 4); s.a = np.where(g[..., None], s.a, keep); shine = g & (np.abs(xx + yy - 450) < 9); s.a[shine] = np.minimum(s.a[shine] + .22, 1)
