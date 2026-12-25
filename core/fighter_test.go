@@ -241,7 +241,7 @@ func TestTrainingByTapAndBySkillKey(t *testing.T) {
 	if tr.Dummy.Has(Poison) != 1 || tr.Hero.Energy != MaxEnergy-2 {
 		t.Fatalf("poison %d, energy %d; want 1, %d", tr.Dummy.Has(Poison), tr.Hero.Energy, MaxEnergy-2)
 	}
-	g.Update(Input{Skill: poison + 1}, frame)
+	g.Update(Input{Key: Key(poison + 1)}, frame)
 	if m := tr.Hero.Bar.Move; m == nil || m.Name != "Poison Cloud" {
 		t.Errorf("move = %v, want the poison cloud", m)
 	}

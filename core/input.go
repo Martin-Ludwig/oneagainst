@@ -4,11 +4,28 @@ package core
 // Every platform fills in only what it has: keys and gamepad use the
 // booleans, touch screens use Tap.
 type Input struct {
-	Prev, Next    bool
-	Confirm, Back bool
-	Skill         int    // skill pressed directly, 1 to 4, 0 for none
-	Tap           *Point // position on the 640x480 screen, nil if not tapped
+	Up, Down, Left, Right bool // move the selection
+	Confirm, Back         bool
+	Key                   Key    // the button of a skill or of a menu item
+	Tap                   *Point // position on the 640x480 screen, nil if not tapped
 }
+
+// moved reports whether the player moved the selection.
+func (in Input) moved() bool {
+	return in.Up || in.Down || in.Left || in.Right
+}
+
+// Key is one of the buttons besides the d-pad, A and B. In a fight each of them
+// is a skill, in a menu it is written on the item it triggers.
+type Key int
+
+const (
+	NoKey Key = iota
+	KeyL
+	KeyX
+	KeyY
+	KeyR
+)
 
 // Point is a position on the screen.
 type Point struct {

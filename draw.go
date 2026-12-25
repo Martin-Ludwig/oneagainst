@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"strconv"
 
 	"oneagainst/core"
@@ -10,6 +11,7 @@ import (
 
 // draw renders the current screen of the game.
 func draw(g *core.Game, view *scene, h *hud) {
+	h.keys = g.Keys
 	switch s := g.Screen.(type) {
 	case *core.Run:
 		drawRun(g, s, view, h)
@@ -36,62 +38,57 @@ func draw(g *core.Game, view *scene, h *hud) {
 		case core.Trophies:
 			h.trophies(g, s, view)
 		}
-		h.selection(g, s.ButtonList)
+		h.selection(s.ButtonList)
 	}
 }
 
-// townMarks are the signs of the buttons in town, the last one of the
-// workshop above the others.
-var townMarks = [...]string{"path", "slots", "dummy", "gear", "anvil"}
+// townMarks are the signs of the buttons in town.
+var townMarks = [...]string{"path", "slots", "anvil", "dummy", "gear"}
 
 func (h *hud) town(g *core.Game, m *core.Menu, view *scene) {
 	view.drawMenu(1, true)
 	h.shade()
-	p := g.Profile
-	h.text("One", 306, 112, 4, 0, ivory)
-	h.text("Against", 306, 150, 7, 0, ivory)
-	h.wealth(p)
+	p := &g.Profile
+	h.text("One", 306, 88, 4, 0, ivory)
+	h.text("Against", 306, 126, 7, 0, ivory)
+	h.wealth(g.Profile)
 
-	h.text("Rank "+strconv.Itoa(p.Rank), heroX, 311, 3, 0.5, ivory)
+	h.text("Rank "+strconv.Itoa(p.Rank), heroX, 308, 3, 0.5, ivory)
 	const steps = 10
 	for i := range steps {
-		x, c := 262+float32(i)*13, rl.Color{R: 109, G: 99, B: 120, A: 255}
+		x, c := heroX-63+float32(i)*13, rl.Color{R: 109, G: 99, B: 120, A: 255}
 		if i < p.XP*steps/p.NextRankXP() {
 			c = ivory
 		}
-		box(x-2, 315, 12, 12, ink)
-		box(x, 317, 8, 8, c)
+		box(x-2, 338, 12, 12, ink)
+		box(x, 340, 8, 8, c)
 	}
 
 	for i, b := range m.Buttons {
-		if i >= len(townMarks) {
-			h.text(b.Label, 16, 20, 2, 0, with(ivory, 0.8))
-			continue
+		x, y, w, height := float32(b.Area.X), float32(b.Area.Y), float32(b.Area.W), float32(b.Area.H)
+		switch {
+		case i == 0: // where the game goes on
+			h.shine(x+w/2, y+height/2, w*1.5, height*2.6, with(amber, 0.4+0.2*pulse(0.5)))
+			box(x-3, y-3, w+6, height+6, ink)
+			box(x, y, w, height, ivory)
+			sign := marks[townMarks[i]]
+			h.stamp(rl.Rectangle{X: 1, Y: sign.row, Width: sign.w, Height: sign.h}, x+28, y+18, 4, 0, ink)
+			h.write(b.Label, x+112, y+36, 4, 0, 0, ink)
+		case i < len(townMarks):
+			h.plate(core.Rect{X: b.Area.X + 3, Y: b.Area.Y, W: b.Area.W - 6, H: b.Area.H})
+			h.mark(townMarks[i], x+w/2, y+68, 3, solid, ivory)
+			h.text(b.Label, x+w/2, y+82, 2, 0.5, rl.White)
+		default:
+			h.text(b.Label, 14, 30, 2, 0, with(ivory, 0.8))
 		}
-		selected := g.Keys && i == m.Selected
-		if i == len(skillX) {
-			c := ivory
-			if selected {
-				c = amber
-			}
-			h.mark("anvil", 566, 288, 3, solid, c)
-			h.text(b.Label, 566, 300, 2, 0.5, rl.White)
-			continue
-		}
-		c, z, up := ivory, float32(4), float32(0)
-		if i == 0 {
-			c, z = amber, 5
-		}
-		if selected {
-			c, up = amber, 6
-		}
-		if i == 0 {
-			h.shine(skillX[i], 484, 170, 330, with(c, 0.6+0.3*pulse(2)))
-		}
-		box(skillX[i]-52, 474, 104, 4, c)
-		h.mark(townMarks[i], skillX[i], 434-up, z, solid, c)
-		h.text(b.Label, skillX[i], 448, 2, 0.5, rl.White)
 	}
+}
+
+// plate is the face of a button that is not the usual next step.
+func (h *hud) plate(a core.Rect) {
+	x, y, w, height := float32(a.X), float32(a.Y)+4, float32(a.W), float32(a.H)-8
+	box(x, y, w, height, rl.Color{R: 109, G: 99, B: 120, A: 255})
+	box(x+2, y+2, w-4, height-4, rl.Color{R: 34, G: 26, B: 46, A: 255})
 }
 
 // wealth shows gold and supplies in the top right corner.
@@ -113,18 +110,14 @@ func (h *hud) heading(m *core.Menu) {
 // areas shows every area as a window into it, three on a page.
 func (h *hud) areas(g *core.Game, m *core.Menu, view *scene) {
 	view.drawMenu(0.35, false)
-	h.leave(0.9)
-	// The name of the world leads to its achievements.
-	box(80, 6, 322, 60, with(ink, 0.75))
-	h.text(m.World.Name, 92, 25, 3, 0, ivory)
-	h.mark("trophy", 326, 52, 2, solid, gold)
-	h.text(strconv.Itoa(g.Profile.AchievementsEarned(m.World))+"/"+strconv.Itoa(len(m.World.Achievements)), 346, 29, 2, 0, ivory)
+	h.heading(m)
 	h.wealth(g.Profile)
+	p := &g.Profile
 	for i, a := range m.Areas() {
 		r := m.Buttons[i].Area
 		x, y, w, height := float32(r.X), float32(r.Y), float32(r.W), float32(r.H)
 		mid := x + w/2
-		shut := g.Profile.Rank < a.Rank
+		shut := p.Rank < a.Rank
 		dim, color := float32(1), rl.White
 		if shut {
 			dim, color = 0.3, locked
@@ -132,48 +125,45 @@ func (h *hud) areas(g *core.Game, m *core.Menu, view *scene) {
 		box(x-3, y-3, w+6, height+6, ink)
 		view.postcard(rl.Rectangle{X: x, Y: y, Width: w, Height: 206}, a.Place, dim)
 		box(x, y+206, w, height-206, rl.Color{R: 24, G: 18, B: 34, A: 255})
-		h.text(a.Place, mid, y+218, 2, 0.5, color)
-		h.trail(a.Stages, 0, mid, y+252, min(20, 170/float32(a.Stages)), 1)
+		h.text(a.Place, mid, y+216, 2, 0.5, color)
 		if shut {
-			h.mark("lock", mid, y+110, 4, solid, locked)
-			h.text("Rank "+strconv.Itoa(a.Rank), mid, y+132, 3, 0.5, ivory)
+			h.mark("lock", mid, y+130, 4, solid, locked)
+			h.text("Opens at", mid, y+242, 2, 0.5, locked)
+			h.text("Rank "+strconv.Itoa(a.Rank), mid, y+264, 3, 0.5, ivory)
 			continue
 		}
-		found, all := g.Profile.Found(a.Set)
-		h.mark("scout", mid-34, y+170, 1, solid, amber)
-		h.steps(g.Profile.Scouted(a), mid+14, y+158, 10, 1, false)
-		h.mark("slots", mid-74, y+197, 1, solid, hue(a.Color))
-		h.text(strconv.Itoa(found)+"/"+strconv.Itoa(all), mid-60, y+178, 2, 0, ivory)
-		h.mark("trophy", mid+32, y+196, 1, solid, gold)
-		h.text(strconv.Itoa(g.Profile.ChallengesDone(a))+"/"+strconv.Itoa(len(a.Challenges)), mid+44, y+178, 2, 0, ivory)
-		for j := range a.Supplies {
-			at := mid + (float32(j)-float32(a.Supplies-1)/2)*32
-			if j < g.Profile.Supplies {
-				h.mark("packSmall", at, y+302, 2, solid, amber)
-			} else {
-				h.mark("packSmall", at, y+302, 2, dotted, locked)
-			}
+		h.count("trophy", "Goals", fmt.Sprintf("%d/%d", p.ChallengesDone(a), len(a.Challenges)), x+12, y+240, w-24, gold)
+		found, all := p.Found(a.Set)
+		h.count("slots", "Skills", fmt.Sprintf("%d/%d", found, all), x+12, y+261, w-24, hue(a.Color))
+		cost := "Free"
+		if a.Supplies > 0 {
+			cost = strconv.Itoa(a.Supplies)
 		}
+		h.count("packSmall", "Costs", cost, x+12, y+282, w-24, amber)
 	}
 
-	buttons := m.Buttons[len(m.Areas()):]
-	for i, sign := range [...]string{"door", "", "onward"} {
-		if sign != "" && !buttons[i].Disabled {
-			a := buttons[i].Area
-			h.mark(sign, float32(a.X+a.W/2), float32(a.Y)+60, 4, solid, ivory)
+	for _, b := range m.Buttons[len(m.Areas()):] {
+		x, y := float32(b.Area.X), float32(b.Area.Y)
+		mid := x + float32(b.Area.W)/2
+		switch b.Key {
+		case core.KeyL:
+			h.mark("door", mid, y+62, 4, solid, ivory)
+		case core.KeyR:
+			h.mark("onward", mid, y+62, 4, solid, ivory)
+		case core.KeyY:
+			h.plate(b.Area)
+			h.mark("trophy", x+42, y+60, 2, solid, gold)
+			h.text(b.Label, x+76, y+20, 3, 0, ivory)
+			h.text(fmt.Sprintf("%d of %d earned", p.AchievementsEarned(m.World), len(m.World.Achievements)), x+76, y+52, 2, 0, locked)
 		}
 	}
-	buy := buttons[1]
-	c, coin, how := rl.White, gold, solid
-	if buy.Disabled {
-		c, coin, how = with(locked, 0.7), with(locked, 0.7), dotted
-	}
-	a := buy.Area
-	box(float32(a.X), float32(a.Y), float32(a.W), float32(a.H), with(ink, 0.8))
-	h.text("+1", 226, 426, 4, 0, c)
-	h.mark("packSmall", 298, 454, 3, how, with(amber, float32(c.A)/255))
-	h.mark("coin", 354, 452, 3, how, coin)
-	h.text(strconv.Itoa(core.SupplyPrice), 378, 426, 4, 0, c)
+}
+
+// count is a line with a sign, a word and how much there is of something.
+func (h *hud) count(sign, word, n string, x, y, w float32, c rl.Color) {
+	h.mark(sign, x+9, y+15, 1, solid, c)
+	h.text(word, x+24, y, 2, 0, locked)
+	h.text(n, x+w, y, 2, 1, ivory)
 }
 
 func (h *hud) options(g *core.Game, m *core.Menu, view *scene) {

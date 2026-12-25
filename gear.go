@@ -76,7 +76,11 @@ func (h *hud) worn(p *core.Profile, l *core.Loadout, chosen int, buttons []core.
 		} else {
 			box(x, y, w, height, with(ink, 0.45))
 		}
-		h.text(pieceNames[i], mid, y+10, 2, 0.5, ivory)
+		name := mid
+		if h.keys { // its key stands in the corner
+			name -= 14
+		}
+		h.text(pieceNames[i], name, y+10, 2, 0.5, ivory)
 		h.piece(i, mid, y+108, pixel)
 		s := core.SkillByID(id)
 		at := mid
@@ -117,7 +121,7 @@ func (h *hud) equipment(g *core.Game, e *core.Equipment, view *scene) {
 		}
 		h.action(b.Label, b.Area, i == 0)
 	}
-	h.selection(g, e.ButtonList)
+	h.selection(e.ButtonList)
 }
 
 // price is a button in words with what it costs below: scrap, and maybe raw

@@ -104,8 +104,16 @@ func TestBuyingSuppliesIsSaved(t *testing.T) {
 	store := &memStore{data: []byte(`{"rank":2,"gold":45}`)}
 	g := NewGame(Options{Store: store})
 	tap(t, g, textExplore)
+	tap(t, g, Areas[1].Place)
+	m := g.Screen.(*Menu)
+	if !m.Buttons[0].Disabled || m.Buttons[m.Selected].Label != textBuy {
+		t.Error("without supplies the next step should be to buy some")
+	}
 	tap(t, g, textBuy)
 	tap(t, g, textBuy)
+	if m = g.Screen.(*Menu); m.Buttons[m.Selected].Label != textStart || m.Buttons[0].Disabled {
+		t.Error("with enough supplies the next step should be to start")
+	}
 	tap(t, g, textBuy) // only 5 gold left
 	p := NewGame(Options{Store: store}).Profile
 	if p.Gold != 5 || p.Supplies != 2 {
@@ -157,7 +165,7 @@ func TestDoubleTapOnFleeStays(t *testing.T) {
 	g := NewGame(Options{})
 	startMeadow(t, g)
 	for range 2 {
-		g.Update(Input{Tap: &Point{corner.X + 30, corner.Y + 30}}, 0)
+		g.Update(Input{Tap: &Point{Corner.X + 30, Corner.Y + 30}}, 0)
 		wait(g, 100*time.Millisecond)
 	}
 	if _, ok := g.Screen.(*Run); !ok {
@@ -176,8 +184,8 @@ func TestResultIgnoresStrayTaps(t *testing.T) {
 	}
 	wait(g, continueAfter+frame)
 	tap(t, g, textContinue)
-	if _, ok := g.Screen.(*Menu); !ok {
-		t.Error("continue does not lead back to town")
+	if m, ok := g.Screen.(*Menu); !ok || m.Kind != Briefing || m.Area.ID != r.Area.ID {
+		t.Error("continue does not lead back to the area")
 	}
 }
 
@@ -186,7 +194,7 @@ func TestSelectionShowsOnlyForKeys(t *testing.T) {
 	if g.Keys {
 		t.Error("selection is shown before any key")
 	}
-	g.Update(Input{Next: true}, 0)
+	g.Update(Input{Right: true}, 0)
 	if !g.Keys {
 		t.Error("selection is hidden from a player with keys")
 	}

@@ -179,7 +179,10 @@ func (w *Workshop) do() {
 func (w *Workshop) layout() {
 	w.Buttons = w.Buttons[:0]
 	for i, piece := range Pieces {
-		w.Buttons = append(w.Buttons, Button{Label: piece.Name, Area: pieceSlot(i), Do: func() { w.choose(i) }})
+		w.Buttons = append(w.Buttons, Button{Label: piece.Name, Area: pieceSlot(i), Key: Key(i + 1), Do: func() {
+			w.choose(i)
+			w.Selected = i
+		}})
 	}
 	w.Skills = len(w.Buttons)
 	x := int32(0)
@@ -189,12 +192,15 @@ func (w *Workshop) layout() {
 		w.Buttons = append(w.Buttons, Button{Label: gem.Stone, Area: Rect{x, 256, width, 118}, Do: func() {
 			w.Focus = gem
 			w.layout()
+			if b := w.StepButton(); w.game.Keys && !w.Buttons[b].Disabled {
+				w.Selected = b // so that the next press does it
+			}
 		}})
 		x += width
 	}
 	w.Buttons = append(w.Buttons,
 		Button{Label: stepNames[w.Step()], Area: Rect{454, 384, 180, 92}, Disabled: !w.affordable(), Do: w.do},
-		Button{Label: textBack, Area: corner, Do: w.back},
+		Button{Label: textBack, Area: Corner, Do: w.back},
 	)
 }
 
@@ -205,4 +211,9 @@ func (w *Workshop) Update(in Input, _ time.Duration) {
 		return
 	}
 	w.press(in)
+	// Whoever walks along the gems with keys sees every one described.
+	if i := w.Selected - FirstGem; in.moved() && i >= 0 && i < len(Gems) {
+		w.Focus = &Gems[i]
+		w.layout()
+	}
 }

@@ -15,6 +15,7 @@ type Screen interface {
 // Options describes what the platform can do.
 type Options struct {
 	CanQuit bool  // false in the browser, where a game cannot close itself
+	Keys    bool  // the device has no touch screen, so the selection shows from the start
 	Store   Store // nil keeps progress only until the game closes
 }
 
@@ -23,6 +24,8 @@ type Game struct {
 	Screen  Screen
 	Profile Profile
 	Keys    bool // the player uses keys or a gamepad, so the selection matters
+	area    int  // the one played last, in Areas
+	item    int  // the one chosen last in town
 	options Options
 	rng     *rand.Rand
 	quit    bool
@@ -32,6 +35,7 @@ type Game struct {
 func NewGame(o Options) *Game {
 	g := &Game{
 		options: o,
+		Keys:    o.Keys,
 		Profile: loadProfile(o.Store),
 		rng:     rand.New(rand.NewPCG(rand.Uint64(), rand.Uint64())),
 	}
@@ -56,7 +60,7 @@ func (g *Game) Update(in Input, dt time.Duration) {
 	switch {
 	case in.Tap != nil:
 		g.Keys = false
-	case in.Prev || in.Next || in.Confirm:
+	case in.moved() || in.Confirm || in.Back || in.Key != NoKey:
 		g.Keys = true
 	}
 	g.Screen.Update(in, min(dt, maxStep))

@@ -43,6 +43,7 @@ type hud struct {
 	sheet, glow, skills, gear rl.Texture2D
 	hero, foe                 watch
 	greeting                  bool // the name of a new foe is shown
+	keys                      bool // the player has keys, so they are written on the buttons
 }
 
 func newHUD() *hud {
@@ -188,16 +189,53 @@ func (h *hud) corners(a core.Rect) {
 	}
 }
 
-// selection shows the selected button, but only to those who need it.
-func (h *hud) selection(g *core.Game, l core.ButtonList) {
-	if g.Keys && l.Selected < len(l.Buttons) {
+// keyNames are what is written on the buttons of the handheld.
+var keyNames = [...]string{core.KeyL: "L", core.KeyX: "X", core.KeyY: "Y", core.KeyR: "R"}
+
+// key draws a button of the handheld around x, y: a round one, or one of the two
+// on the shoulders.
+func (h *hud) key(name string, x, y float32) {
+	if name == "L" || name == "R" {
+		box(x-13, y-11, 26, 22, ink)
+		box(x-11, y-9, 22, 18, amber)
+	} else {
+		rl.DrawCircle(int32(x), int32(y), 13, ink)
+		rl.DrawCircle(int32(x), int32(y), 11, amber)
+	}
+	h.write(name, x+1, y-7, 2, 0.5, 0, ink)
+}
+
+// frame shows the selected button, but only to those who need it.
+func (h *hud) frame(l core.ButtonList) {
+	if h.keys && l.Selected < len(l.Buttons) {
 		h.corners(l.Buttons[l.Selected].Area)
+	}
+}
+
+// selection is the frame of a menu, where every button also shows its key. The
+// way back shows its own.
+func (h *hud) selection(l core.ButtonList) {
+	h.frame(l)
+	if !h.keys {
+		return
+	}
+	for i, b := range l.Buttons {
+		name := keyNames[b.Key]
+		if i == l.Selected && b.Area != core.Corner {
+			name = "A"
+		}
+		if name != "" && !b.Disabled {
+			h.key(name, float32(b.Area.X+b.Area.W)-18, float32(b.Area.Y)+20)
+		}
 	}
 }
 
 // leave is the way out in the top left corner.
 func (h *hud) leave(alpha float32) {
-	h.mark("door", 30, 42, 2, solid, with(ivory, alpha))
+	h.mark("door", 24, 42, 2, solid, with(ivory, alpha))
+	if h.keys {
+		h.key("B", 54, 32)
+	}
 }
 
 // trail shows the way through an area: one step per stage, the boss at the end.

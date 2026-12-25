@@ -1,6 +1,9 @@
 package core
 
-import "time"
+import (
+	"slices"
+	"time"
+)
 
 // MenuKind tells the menus apart.
 type MenuKind int
@@ -31,25 +34,39 @@ func (m *Menu) Update(in Input, _ time.Duration) {
 		m.back()
 		return
 	}
+	// Walking on at the edge of the areas turns the page.
+	if m.Kind == AreaList && m.Selected < len(m.Areas()) {
+		if in.Left && m.Selected == 0 {
+			in = Input{Key: KeyL}
+		} else if in.Right && m.Selected == len(m.Areas())-1 {
+			in = Input{Key: KeyR}
+		}
+	}
 	m.press(in)
 }
 
 func (g *Game) showTown() {
 	m := &Menu{Kind: Town, Heading: Title}
-	items := []Button{
-		{Label: textExplore, Do: func() { g.showAreas(0) }},
+	m.Buttons = []Button{
+		{Label: textExplore, Area: Rect{300, 218, 324, 100}, Do: func() { g.showAreas(g.area) }},
 		{Label: textEquipment, Do: func() { g.showEquipment(false, 0, g.showTown) }},
+		{Label: textWorkshop, Do: func() { g.showWorkshop(g.showTown) }},
 		{Label: textTraining, Do: g.showTraining},
 		{Label: textOptions, Do: g.showOptions},
 	}
-	for i := range items {
-		items[i].Area = skillSlot(i)
+	for i := range m.Buttons[1:] {
+		m.Buttons[i+1].Area = Rect{160 * int32(i), 368, 160, 112}
 	}
-	items = append(items, Button{Label: textWorkshop, Area: Rect{492, 218, 148, 106}, Do: func() { g.showWorkshop(g.showTown) }})
 	if g.options.CanQuit {
-		items = append(items, Button{Label: textQuit, Area: corner, Do: func() { g.quit = true }})
+		m.Buttons = append(m.Buttons, Button{Label: textQuit, Area: Corner, Do: func() { g.quit = true }})
 	}
-	m.Buttons = items
+	for i, b := range m.Buttons { // whoever comes back finds the same one selected
+		m.Buttons[i].Do = func() {
+			g.item = i
+			b.Do()
+		}
+	}
+	m.Selected = g.item
 	g.Screen = m
 }
 
@@ -62,62 +79,92 @@ func (m *Menu) Areas() []Area {
 	return Areas[first:min(first+areasPerPage, len(Areas))]
 }
 
-func (g *Game) showAreas(page int) {
+// Pages is the number of pages of the area list.
+func (m *Menu) Pages() int {
+	return (len(Areas) + areasPerPage - 1) / areasPerPage
+}
+
+// showAreas opens the page with an area, the index is that in Areas.
+func (g *Game) showAreas(selected int) {
+	page := selected / areasPerPage
 	m := &Menu{Kind: AreaList, Page: page, back: g.showTown}
 	m.World = WorldOf(m.Areas()[0])
 	m.Heading = m.World.Name
 	for i, a := range m.Areas() {
 		m.Buttons = append(m.Buttons, Button{
 			Label:    a.Place,
-			Area:     Rect{16 + int32(i)*206, 76, 196, 316},
+			Area:     Rect{16 + int32(i)*206, 76, 196, 306},
 			Disabled: g.Profile.Rank < a.Rank,
-			Do:       func() { g.showBriefing(a, page) },
+			Do:       func() { g.showBriefing(a) },
 		})
 	}
-	m.Buttons = append(m.Buttons,
-		Button{Label: textPrevious, Area: Rect{0, 400, 150, 80}, Disabled: page == 0, Do: func() { g.showAreas(page - 1) }},
-		Button{Label: textBuy, Area: Rect{190, 400, 260, 80}, Disabled: g.Profile.Gold < SupplyPrice, Do: g.buySupply},
-		Button{Label: textNext, Area: Rect{490, 400, 150, 80}, Disabled: (page+1)*areasPerPage >= len(Areas), Do: func() { g.showAreas(page + 1) }},
-		Button{Label: textBack, Area: corner, Do: g.showTown},
-		Button{Label: textTrophies, Area: Rect{76, 0, 330, 72}, Do: func() { g.showTrophies(m.World, page) }},
-	)
+	m.Buttons = append(m.Buttons, Button{Label: textTrophies, Area: Rect{124, 392, 392, 88}, Key: KeyY, Do: func() { g.showTrophies(m.World, selected) }})
+	if page > 0 {
+		m.Buttons = append(m.Buttons, Button{Label: textPrevious, Area: Rect{0, 392, 116, 88}, Key: KeyL, Do: func() { g.showAreas(page*areasPerPage - 1) }})
+	}
+	if page < m.Pages()-1 {
+		m.Buttons = append(m.Buttons, Button{Label: textNext, Area: Rect{524, 392, 116, 88}, Key: KeyR, Do: func() { g.showAreas((page + 1) * areasPerPage) }})
+	}
+	m.Buttons = append(m.Buttons, Button{Label: textBack, Area: Corner, Do: g.showTown})
+	m.Selected = selected % areasPerPage
 	g.Screen = m
 }
 
-// showBriefing lists the challenges of an area before the player enters it.
-func (g *Game) showBriefing(a Area, page int) {
-	back := func() { g.showAreas(page) }
+// showBriefing is the last stop before an area: its challenges, its scouts and
+// the supplies it takes.
+func (g *Game) showBriefing(a Area) {
+	g.area = max(slices.IndexFunc(Areas, func(b Area) bool { return b.ID == a.ID }), 0)
+	back := func() { g.showAreas(g.area) }
 	m := &Menu{Kind: Briefing, Heading: a.Place, Area: a, back: back}
+	// After a purchase the same button is ready for the next one.
+	again := func(key Key) {
+		g.showBriefing(a)
+		m := g.Screen.(*Menu)
+		if i := m.with(key); !m.Buttons[i].Disabled {
+			m.Selected = i
+		}
+	}
+	short := g.Profile.Supplies < a.Supplies
+	start := Rect{424, 380, 212, 96}
+	if a.Supplies == 0 {
+		start = Rect{214, 380, 422, 96}
+	}
 	m.Buttons = []Button{
-		{Label: textStart, Area: Rect{190, 392, 260, 88}, Disabled: g.Profile.Supplies < a.Supplies, Do: func() { g.startRun(a) }},
-		{Label: textHire, Area: Rect{456, 392, 184, 88}, Disabled: !g.canHire(a), Do: func() {
-			g.hire(a, func() {
-				g.showBriefing(a, page)
-				g.Screen.(*Menu).Selected = 1 // ready to hire the next one
-			})
+		{Label: textStart, Area: start, Disabled: short, Do: func() { g.startRun(a) }},
+		{Label: textHire, Area: Rect{4, 380, 200, 96}, Key: KeyY, Disabled: !g.canHire(a), Do: func() {
+			g.hire(a, func() { again(KeyY) })
 		}},
-		{Label: textBack, Area: corner, Do: back},
+		{Label: textBack, Area: Corner, Do: back},
+	}
+	if a.Supplies > 0 {
+		m.Buttons = append(m.Buttons, Button{Label: textBuy, Area: Rect{214, 380, 200, 96}, Key: KeyX, Disabled: g.Profile.Gold < SupplyPrice, Do: func() {
+			g.Profile.Gold -= SupplyPrice
+			g.Profile.Supplies++
+			g.save()
+			again(KeyX)
+			if g.Profile.Supplies == a.Supplies { // that was the last one missing
+				g.Screen.(*Menu).Selected = 0
+			}
+		}})
+		if i := m.with(KeyX); short && !m.Buttons[i].Disabled {
+			m.Selected = i
+		}
 	}
 	g.Screen = m
+}
+
+// with is the button that has a key.
+func (m *Menu) with(key Key) int {
+	return slices.IndexFunc(m.Buttons, func(b Button) bool { return b.Key == key })
 }
 
 // showTrophies lists the achievements of a world.
-func (g *Game) showTrophies(w *World, page int) {
-	back := func() { g.showAreas(page) }
+func (g *Game) showTrophies(w *World, area int) {
+	back := func() { g.showAreas(area) }
 	g.Screen = &Menu{
-		Kind: Trophies, Heading: w.Name, World: w, back: back,
-		ButtonList: ButtonList{Buttons: []Button{{Label: textBack, Area: corner, Do: back}}},
+		Kind: Trophies, Heading: textTrophies, World: w, back: back,
+		ButtonList: ButtonList{Buttons: []Button{{Label: textBack, Area: Corner, Do: back}}},
 	}
-}
-
-// buySupply works in the area list, where the player sees what is missing.
-func (g *Game) buySupply() {
-	g.Profile.Gold -= SupplyPrice
-	g.Profile.Supplies++
-	g.save()
-	old := g.Screen.(*Menu)
-	g.showAreas(old.Page)
-	g.Screen.(*Menu).Selected = old.Selected
 }
 
 func (g *Game) showOptions() {
@@ -141,7 +188,7 @@ func (g *Game) showOptions() {
 	m.Buttons = []Button{
 		{Label: "Attack: " + attack, Area: Rect{60, 150, 520, 96}, Do: toggle(&g.Profile.AutoAttack)},
 		{Label: "Sound: " + sound, Area: Rect{60, 270, 520, 96}, Do: toggle(&g.Profile.Sound)},
-		{Label: textBack, Area: corner, Do: g.showTown},
+		{Label: textBack, Area: Corner, Do: g.showTown},
 	}
 	g.Screen = m
 }

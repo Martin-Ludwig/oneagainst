@@ -137,14 +137,14 @@ func (m *Imprint) layout() {
 	}
 	if m.Pages() > 1 {
 		m.Buttons = append(m.Buttons,
-			Button{Label: textPrevious, Area: Rect{484, 0, 76, 76}, Do: func() { m.turn(-1) }},
-			Button{Label: textNext, Area: Rect{564, 0, 76, 76}, Do: func() { m.turn(1) }},
+			Button{Label: textPrevious, Area: Rect{484, 0, 76, 76}, Key: KeyL, Do: func() { m.turn(-1) }},
+			Button{Label: textNext, Area: Rect{564, 0, 76, 76}, Key: KeyR, Do: func() { m.turn(1) }},
 		)
 	}
 	if m.State(m.Focus) == Found {
 		m.Buttons = append(m.Buttons, Button{Label: textImprint, Area: Rect{454, 384, 180, 92}, Disabled: !m.game.Profile.canImprint(m.Focus), Do: m.imprint})
 	}
-	m.Buttons = append(m.Buttons, Button{Label: textBack, Area: corner, Do: m.back})
+	m.Buttons = append(m.Buttons, Button{Label: textBack, Area: Corner, Do: m.back})
 }
 
 // Update handles one frame of input.
@@ -153,13 +153,12 @@ func (m *Imprint) Update(in Input, _ time.Duration) {
 		m.back()
 		return
 	}
-	if in.Skill > 0 { // the button of another piece
-		m.open(SkillByID(m.Loadout()[in.Skill-1]))
-		return
-	}
 	m.press(in)
+	if in.Key == KeyL || in.Key == KeyR { // not on the arrow, but ready to choose
+		m.Selected = 0
+	}
 	// Whoever walks through the skills with keys wants to read before choosing.
-	if (in.Prev || in.Next) && m.Selected < len(m.Cells) && m.Focus != m.Cells[m.Selected] {
+	if in.moved() && m.Selected < len(m.Cells) && m.Focus != m.Cells[m.Selected] {
 		m.Focus = m.Cells[m.Selected]
 		m.layout()
 	}

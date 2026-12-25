@@ -84,12 +84,12 @@ func (r *Run) layout() {
 	if r.Outcome != Fighting {
 		r.ButtonList = ButtonList{Buttons: []Button{{
 			Label: textContinue, Area: Rect{170, 376, 300, 104},
-			Disabled: r.Ended < continueAfter, Do: r.game.goHome,
+			Disabled: r.Ended < continueAfter, Do: r.leave,
 		}}}
 		return
 	}
 	r.setSkills(&r.Hero, &r.Enemy.Fighter)
-	flee := Button{Label: textFlee, Area: corner, Do: r.flee}
+	flee := Button{Label: textFlee, Area: Corner, Do: r.flee}
 	if r.Fleeing() { // somewhere else, so that a double tap does not flee
 		flee.Label, flee.Area = textConfirm, Rect{210, 0, 220, 76}
 	}
@@ -102,7 +102,12 @@ func (r *Run) flee() {
 		r.fleeAsks = fleeConfirm
 		return
 	}
-	r.game.showTown()
+	r.leave()
+}
+
+// leave goes back to the area, where the next try is one press away.
+func (r *Run) leave() {
+	r.game.openPack(func() { r.game.showBriefing(r.Area) })
 }
 
 // Update handles one frame: input first, then time passes.

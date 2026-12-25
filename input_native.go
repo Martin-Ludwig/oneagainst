@@ -10,7 +10,10 @@ import (
 
 // Desktop and RG 35: keyboard and gamepad, plus the mouse as a stand-in for touch.
 
-const canQuit = true
+const (
+	canQuit = true
+	hasKeys = true
+)
 
 const gamepad = 0 // first connected gamepad
 
@@ -21,28 +24,25 @@ type binding struct {
 }
 
 var (
-	bindPrev = binding{
-		keys:    []int32{rl.KeyUp, rl.KeyLeft, rl.KeyW, rl.KeyA},
-		buttons: []int32{rl.GamepadButtonLeftFaceUp, rl.GamepadButtonLeftFaceLeft},
-	}
-	bindNext = binding{
-		keys:    []int32{rl.KeyDown, rl.KeyRight, rl.KeyS, rl.KeyD},
-		buttons: []int32{rl.GamepadButtonLeftFaceDown, rl.GamepadButtonLeftFaceRight},
-	}
+	bindUp      = binding{keys: []int32{rl.KeyUp}, buttons: []int32{rl.GamepadButtonLeftFaceUp}}
+	bindDown    = binding{keys: []int32{rl.KeyDown}, buttons: []int32{rl.GamepadButtonLeftFaceDown}}
+	bindLeft    = binding{keys: []int32{rl.KeyLeft}, buttons: []int32{rl.GamepadButtonLeftFaceLeft}}
+	bindRight   = binding{keys: []int32{rl.KeyRight}, buttons: []int32{rl.GamepadButtonLeftFaceRight}}
 	bindConfirm = binding{
-		keys:    []int32{rl.KeyEnter, rl.KeySpace},
+		keys:    []int32{rl.KeyEnter, rl.KeySpace, rl.KeyA},
 		buttons: []int32{rl.GamepadButtonRightFaceDown},
 	}
 	bindBack = binding{
-		keys:    []int32{rl.KeyEscape, rl.KeyBackspace},
+		keys:    []int32{rl.KeyEscape, rl.KeyBackspace, rl.KeyB},
 		buttons: []int32{rl.GamepadButtonRightFaceRight},
 	}
-	// Skills have their own buttons, selecting them first takes too long in a fight.
-	bindSkills = [...]binding{
-		{keys: []int32{rl.KeyOne}, buttons: []int32{rl.GamepadButtonLeftTrigger1}},
-		{keys: []int32{rl.KeyTwo}, buttons: []int32{rl.GamepadButtonRightFaceLeft}},
-		{keys: []int32{rl.KeyThree}, buttons: []int32{rl.GamepadButtonRightFaceUp}},
-		{keys: []int32{rl.KeyFour}, buttons: []int32{rl.GamepadButtonRightTrigger1}},
+	// Skills have their own buttons, selecting them first takes too long in a
+	// fight. On a keyboard the letters work too, because the screen shows them.
+	bindKeys = [...]binding{
+		core.KeyL: {keys: []int32{rl.KeyOne, rl.KeyL}, buttons: []int32{rl.GamepadButtonLeftTrigger1}},
+		core.KeyX: {keys: []int32{rl.KeyTwo, rl.KeyX}, buttons: []int32{rl.GamepadButtonRightFaceLeft}},
+		core.KeyY: {keys: []int32{rl.KeyThree, rl.KeyY}, buttons: []int32{rl.GamepadButtonRightFaceUp}},
+		core.KeyR: {keys: []int32{rl.KeyFour, rl.KeyR}, buttons: []int32{rl.GamepadButtonRightTrigger1}},
 	}
 )
 
@@ -66,14 +66,16 @@ func (b binding) pressed() bool {
 func newInputReader() func() core.Input {
 	return func() core.Input {
 		in := core.Input{
-			Prev:    bindPrev.pressed(),
-			Next:    bindNext.pressed(),
+			Up:      bindUp.pressed(),
+			Down:    bindDown.pressed(),
+			Left:    bindLeft.pressed(),
+			Right:   bindRight.pressed(),
 			Confirm: bindConfirm.pressed(),
 			Back:    bindBack.pressed(),
 		}
-		for i, b := range bindSkills {
+		for key, b := range bindKeys {
 			if b.pressed() {
-				in.Skill = i + 1
+				in.Key = core.Key(key)
 			}
 		}
 		if rl.IsMouseButtonPressed(rl.MouseButtonLeft) {

@@ -5,6 +5,7 @@ type Button struct {
 	Label    string
 	Area     Rect
 	Disabled bool
+	Key      Key // triggers it from anywhere on the screen
 	Do       func()
 }
 
@@ -12,7 +13,7 @@ type Button struct {
 type ButtonList struct {
 	Buttons  []Button
 	Selected int
-	Skills   int // so many of the first buttons are skills with their own keys
+	Skills   int // so many of the first buttons belong to the four skills
 }
 
 // setSkills makes the skills of hero the first buttons and drops all others.
@@ -21,7 +22,7 @@ func (l *ButtonList) setSkills(hero, foe *Fighter) {
 	l.Buttons = l.Buttons[:0]
 	for i := range hero.Chains {
 		l.Buttons = append(l.Buttons, Button{
-			Label: hero.Chains[i].Next().Name, Area: skillSlot(i), Do: func() { hero.press(i, foe) },
+			Label: hero.Chains[i].Next().Name, Area: skillSlot(i), Key: Key(i + 1), Do: func() { hero.press(i, foe) },
 		})
 	}
 	l.Skills = len(l.Buttons)
@@ -33,13 +34,18 @@ func skillSlot(i int) Rect {
 	return Rect{[...]int32{0, 148, 344, 492}[i], 330, 148, 150}
 }
 
-// corner is where every screen is left.
-var corner = Rect{0, 0, 72, 72}
+// Corner is where every screen is left.
+var Corner = Rect{0, 0, 72, 72}
 
 // press applies in to the list and runs the button that was activated.
 func (l *ButtonList) press(in Input) {
-	if in.Skill > 0 && in.Skill <= l.Skills {
-		l.Buttons[in.Skill-1].Do()
+	if in.Key != NoKey {
+		for _, b := range l.Buttons {
+			if b.Key == in.Key && !b.Disabled {
+				b.Do()
+				return
+			}
+		}
 		return
 	}
 	if in.Tap != nil {
@@ -52,15 +58,48 @@ func (l *ButtonList) press(in Input) {
 		}
 		return
 	}
-	if in.Prev && l.Selected > 0 {
-		l.Selected--
-	}
-	if in.Next && l.Selected < len(l.Buttons)-1 {
-		l.Selected++
-	}
+	l.move(in)
 	if in.Confirm {
 		l.activate()
 	}
+}
+
+// move selects the closest button in the direction of in and reports whether
+// there is one.
+func (l *ButtonList) move(in Input) bool {
+	if !in.moved() || l.Selected >= len(l.Buttons) {
+		return false
+	}
+	from, best, least := l.Buttons[l.Selected].Area, -1, int32(0)
+	for i, b := range l.Buttons {
+		if way, ok := in.distance(from, b.Area); ok && i != l.Selected && (best < 0 || way < least) {
+			best, least = i, way
+		}
+	}
+	if best < 0 {
+		return false
+	}
+	l.Selected = best
+	return true
+}
+
+// distance is how far b is from a in the direction of in. It is not ok if b lies
+// somewhere else. What is straight ahead counts as closer.
+func (in Input) distance(a, b Rect) (way int32, ok bool) {
+	if in.Up || in.Down { // the same as left and right, with the screen turned
+		a, b = Rect{a.Y, a.X, a.H, a.W}, Rect{b.Y, b.X, b.H, b.W}
+	}
+	if in.Left || in.Up {
+		a, b = b, a
+	}
+	const overlap = 8 // that much two neighbors may overlap
+	ahead := b.X - (a.X + a.W)
+	if ahead < -overlap {
+		return 0, false
+	}
+	aside := max(a.Y-(b.Y+b.H), b.Y-(a.Y+a.H), 0)
+	offset := (a.Y + a.H/2) - (b.Y + b.H/2)
+	return 10*max(ahead, 0) + 30*aside + max(offset, -offset), true
 }
 
 func (l *ButtonList) activate() {

@@ -56,5 +56,5 @@ func (h *hud) workshop(g *core.Game, w *core.Workshop, view *scene) {
 		raw = core.CutPrice
 	}
 	h.price(w.Buttons[w.StepButton()], scrap, raw, gem)
-	h.selection(g, w.ButtonList)
+	h.selection(w.ButtonList)
 }

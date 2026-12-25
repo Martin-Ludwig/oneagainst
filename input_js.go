@@ -6,15 +6,28 @@ import (
 	"oneagainst/core"
 )
 
-// Browser: touch only. The file name suffix _js builds it for the web alone.
+// Browser: touch, and on a computer the keys that stand for the buttons of the
+// handheld. The file name suffix _js builds it for the web alone.
 
-const canQuit = false
+const (
+	canQuit = false
+	hasKeys = false // until one is pressed
+)
+
+// keys are the inputs by the name the browser has for a key.
+var keys = map[string]core.Input{
+	"ArrowUp": {Up: true}, "ArrowDown": {Down: true}, "ArrowLeft": {Left: true}, "ArrowRight": {Right: true},
+	"Enter": {Confirm: true}, " ": {Confirm: true}, "a": {Confirm: true},
+	"Escape": {Back: true}, "Backspace": {Back: true}, "b": {Back: true},
+	"1": {Key: core.KeyL}, "2": {Key: core.KeyX}, "3": {Key: core.KeyY}, "4": {Key: core.KeyR},
+	"l": {Key: core.KeyL}, "x": {Key: core.KeyX}, "y": {Key: core.KeyY}, "r": {Key: core.KeyR},
+}
 
 // newInputReader returns a function that reads the input of the current frame.
 // It listens to the browser directly, so that a short tap between two frames
 // is not lost.
 func newInputReader() func() core.Input {
-	var taps []core.Point
+	var waiting []core.Input
 
 	document := js.Global().Get("document")
 	canvas := document.Call("getElementById", "canvas")
@@ -27,16 +40,29 @@ func newInputReader() func() core.Input {
 		if y >= 330 {
 			x, y = min(max(x, 0), screenWidth-1), min(y, screenHeight-1)
 		}
-		taps = append(taps, core.Point{X: int32(x), Y: int32(y)})
+		waiting = append(waiting, core.Input{Tap: &core.Point{X: int32(x), Y: int32(y)}})
+		return nil
+	}))
+
+	document.Call("addEventListener", "keydown", js.FuncOf(func(_ js.Value, args []js.Value) any {
+		e := args[0]
+		in, known := keys[e.Get("key").String()]
+		if !known || e.Get("ctrlKey").Bool() || e.Get("metaKey").Bool() || e.Get("altKey").Bool() {
+			return nil
+		}
+		e.Call("preventDefault")
+		if !e.Get("repeat").Bool() {
+			waiting = append(waiting, in)
+		}
 		return nil
 	}))
 
 	return func() core.Input {
-		if len(taps) == 0 {
+		if len(waiting) == 0 {
 			return core.Input{}
 		}
-		p := taps[0]
-		taps = taps[1:]
-		return core.Input{Tap: &p}
+		in := waiting[0]
+		waiting = waiting[1:]
+		return in
 	}
 }

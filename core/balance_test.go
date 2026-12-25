@@ -183,7 +183,7 @@ func (b *bot) play(f, foe *Fighter, dt time.Duration) Input {
 		b.seen = 0
 	}
 	if i := b.instant(f, foe); i >= 0 {
-		return Input{Skill: i + 1}
+		return Input{Key: Key(i + 1)}
 	}
 	if f.Bar.Move != nil {
 		b.idle = 0
@@ -194,7 +194,7 @@ func (b *bot) play(f, foe *Fighter, dt time.Duration) Input {
 		return Input{}
 	}
 	b.plans = b.rng.IntN(100) < b.early
-	return Input{Skill: b.next(f, foe) + 1}
+	return Input{Key: Key(b.next(f, foe) + 1)}
 }
 
 // fights counts what happened in one run.

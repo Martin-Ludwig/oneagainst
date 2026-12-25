@@ -51,13 +51,57 @@ func TestAreaListHasPages(t *testing.T) {
 	if len(m.Areas()) != 3 {
 		t.Errorf("%d areas on the first page, want 3", len(m.Areas()))
 	}
-	tap(t, g, textPrevious) // there is none
+	g.Update(Input{Key: KeyL}, 0) // there is none before
 	if g.Screen != Screen(m) {
 		t.Error("turned before the first page")
 	}
-	tap(t, g, textNext)
+	g.Update(Input{Key: KeyR}, 0)
 	if a := g.Screen.(*Menu).Areas(); len(a) != 2 || a[1].Place != "Midnight Tower" {
 		t.Errorf("second page = %v", a)
+	}
+}
+
+// The areas are one long row, whatever page they are on.
+func TestWalkingAlongTheAreas(t *testing.T) {
+	g := NewGame(Options{})
+	g.showAreas(0)
+	at := func() string {
+		m := g.Screen.(*Menu)
+		return m.Buttons[m.Selected].Label
+	}
+	for _, a := range Areas {
+		if at() != a.Place {
+			t.Fatalf("at %q, want %q", at(), a.Place)
+		}
+		g.Update(Input{Right: true}, 0)
+	}
+	for range len(Areas) - 1 {
+		g.Update(Input{Left: true}, 0)
+	}
+	if at() != Areas[0].Place {
+		t.Errorf("back at %q, want %q", at(), Areas[0].Place)
+	}
+}
+
+// reachable checks that the d-pad leads from the first button to all others.
+func reachable(t *testing.T, name string, l ButtonList) {
+	t.Helper()
+	seen, open := map[int]bool{0: true}, []int{0}
+	for len(open) > 0 {
+		from := open[0]
+		open = open[1:]
+		for _, in := range [...]Input{{Up: true}, {Down: true}, {Left: true}, {Right: true}} {
+			walk := ButtonList{Buttons: l.Buttons, Selected: from}
+			if walk.move(in) && !seen[walk.Selected] {
+				seen[walk.Selected] = true
+				open = append(open, walk.Selected)
+			}
+		}
+	}
+	for i, b := range l.Buttons {
+		if !seen[i] {
+			t.Errorf("%s: the d-pad does not reach %q", name, b.Label)
+		}
 	}
 }
 
@@ -66,6 +110,7 @@ func TestAreaListHasPages(t *testing.T) {
 func TestButtonsAreLargeEnough(t *testing.T) {
 	g := NewGame(Options{CanQuit: true})
 	check := func(name string, l ButtonList) {
+		reachable(t, name, l)
 		for i, b := range l.Buttons {
 			if b.Area.W < 72 || b.Area.H < 72 {
 				t.Errorf("%s: %q is only %d x %d", name, b.Label, b.Area.W, b.Area.H)
@@ -83,8 +128,14 @@ func TestButtonsAreLargeEnough(t *testing.T) {
 	check("town", g.Screen.(*Menu).ButtonList)
 	g.showAreas(0)
 	check("areas", g.Screen.(*Menu).ButtonList)
-	g.showBriefing(Areas[0], 0)
+	g.showAreas(len(Areas) - 1)
+	check("last areas", g.Screen.(*Menu).ButtonList)
+	g.showBriefing(Areas[0])
+	check("free briefing", g.Screen.(*Menu).ButtonList)
+	g.showBriefing(Areas[1])
 	check("briefing", g.Screen.(*Menu).ButtonList)
+	g.showTrophies(&Worlds[0], 0)
+	check("trophies", g.Screen.(*Menu).ButtonList)
 	g.showOptions()
 	check("options", g.Screen.(*Menu).ButtonList)
 	g.showImprint(true, SkillByID("basic_kick"), g.showTown)

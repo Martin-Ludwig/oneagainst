@@ -23,55 +23,78 @@ func (h *hud) tick(x, y float32, done bool) {
 	}
 }
 
-// briefing lists the challenges of an area before the player enters it.
+// briefing is the last stop before an area: its challenges, its scouts and what
+// it costs to enter.
 func (h *hud) briefing(g *core.Game, m *core.Menu, view *scene) {
 	view.drawMenu(0.3, false)
 	h.heading(m)
 	h.wealth(g.Profile)
-	a := m.Area
+	a, p := m.Area, &g.Profile
+	h.text("Goals, each pays gold once", 18, 74, 2, 0, locked)
 	for i, c := range a.Challenges {
-		y, done := 84+float32(i)*58, g.Profile.Done(a, c)
-		box(16, y, 608, 52, with(ink, 0.78))
-		h.tick(26, y+9, done)
+		y, done := 94+float32(i)*47, p.Done(a, c)
+		box(16, y, 608, 43, with(ink, 0.78))
+		h.tick(24, y+5, done)
 		color := ivory
 		if done {
 			color = gold
 		}
-		h.text(c.Goal.Text, 76, y+16, 3, 0, color)
+		h.text(c.Goal.Text, 72, y+12, 3, 0, color)
 		if !done {
-			h.mark("coin", 612-textWidth("+"+strconv.Itoa(a.Reward()), 2)-16, y+37, 1, solid, gold)
-			h.text("+"+strconv.Itoa(a.Reward()), 612, y+20, 2, 1, ivory)
+			reward := "+" + strconv.Itoa(a.Reward())
+			h.mark("coin", 612-textWidth(reward, 2)-16, y+32, 1, solid, gold)
+			h.text(reward, 612, y+15, 2, 1, ivory)
 		}
 	}
 
-	h.hire(g, a, m.Buttons[1])
+	// What the scouts are for.
+	box(16, 334, 608, 38, with(ink, 0.78))
+	h.mark("scout", 41, 366, 2, solid, amber)
+	h.text("3 wins or scouts bring a booster pack", 72, 346, 2, 0, ivory)
+	h.steps(p.Scouted(a), 574, 344, 18, 1, false)
+
+	for _, b := range m.Buttons {
+		switch b.Key {
+		case core.KeyY:
+			h.offer(b, core.ScoutPrice(a))
+		case core.KeyX:
+			h.offer(b, core.SupplyPrice)
+		}
+	}
 
 	start := m.Buttons[0]
 	r := start.Area
-	x, y, w, height := float32(r.X), float32(r.Y)+6, float32(r.W), float32(r.H)-12
+	x, y, w, height := float32(r.X), float32(r.Y)+4, float32(r.W), float32(r.H)-8
+	mid, face, c := x+w/2, ivory, ink
 	if start.Disabled {
-		box(x, y, w, height, with(ink, 0.8))
-	} else {
-		box(x, y, w, height, ivory)
+		face, c = rl.Color{R: 52, G: 44, B: 64, A: 255}, locked
 	}
-	mid := x + w/2
+	box(x, y, w, height, face)
 	if a.Supplies == 0 {
-		h.write(start.Label, mid, y+20, 5, 0.5, 0, ink)
+		h.write(start.Label, mid, y+27, 5, 0.5, 0, c)
 		return
 	}
-	// The price stands below the word, missing supplies are only dotted.
+	h.write(start.Label, mid, y+14, 4, 0.5, 0, c)
+	word := "Costs " + strconv.Itoa(a.Supplies)
 	if start.Disabled {
-		h.text(start.Label, mid, y+8, 4, 0.5, locked)
-	} else {
-		h.write(start.Label, mid, y+8, 4, 0.5, 0, ink)
+		word, c = "Needs "+strconv.Itoa(a.Supplies), bad
 	}
-	for j := range a.Supplies {
-		how, c := solid, amber
-		if j >= g.Profile.Supplies {
-			how, c = dotted, locked
-		}
-		h.mark("packSmall", mid+(float32(j)-float32(a.Supplies-1)/2)*32, y+68, 2, how, c)
+	h.write(word, mid-14, y+58, 2, 0.5, 0, c)
+	h.mark("packSmall", mid+textWidth(word, 2)/2+6, y+76, 2, solid, amber)
+}
+
+// offer is a button in words that spends gold.
+func (h *hud) offer(b core.Button, price int) {
+	h.plate(b.Area)
+	mid, y := float32(b.Area.X)+float32(b.Area.W)/2, float32(b.Area.Y)
+	c, coin := rl.White, gold
+	if b.Disabled {
+		c, coin = with(locked, 0.7), with(locked, 0.7)
 	}
+	text := strconv.Itoa(price)
+	h.text(b.Label, mid, y+20, 2, 0.5, c)
+	h.mark("coin", mid-textWidth(text, 3)/2-4, y+73, 2, solid, coin)
+	h.text(text, mid+14, y+52, 3, 0.5, c)
 }
 
 // trophies lists the achievements of a world and how far the player is.

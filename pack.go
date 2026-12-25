@@ -57,7 +57,7 @@ func (h *hud) pack(g *core.Game, p *core.Pack, view *scene) {
 			h.action(b.Label, b.Area, i == 1)
 		}
 	}
-	h.selection(g, p.ButtonList)
+	h.selection(p.ButtonList)
 }
 
 // card describes a skill on a card of its own.
@@ -107,19 +107,4 @@ func (h *hud) steps(done int, x, y, size, alpha float32, now bool) {
 		box(at-2, y-2, size+4, size+4, with(ink, alpha))
 		box(at, y, size, size, with(c, alpha))
 	}
-}
-
-// hire is the button that sends another scout for gold.
-func (h *hud) hire(g *core.Game, a core.Area, b core.Button) {
-	x, y, w, height := float32(b.Area.X), float32(b.Area.Y)+6, float32(b.Area.W), float32(b.Area.H)-12
-	box(x, y, w, height, with(ink, 0.8))
-	h.mark("scout", x+36, y+36, 2, solid, amber)
-	h.steps(g.Profile.Scouted(a), x+116, y+14, 18, 1, false)
-	c, coin, how := rl.White, gold, solid
-	if b.Disabled {
-		c, coin, how = with(locked, 0.7), with(locked, 0.7), dotted
-	}
-	h.text(b.Label, x+36, y+52, 2, 0.5, c)
-	h.mark("coin", x+88, y+69, 2, how, coin)
-	h.text(strconv.Itoa(core.ScoutPrice(a)), x+106, y+48, 3, 0, c)
 }

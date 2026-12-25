@@ -41,7 +41,7 @@ func (t *Training) layout() {
 	t.Buttons = append(t.Buttons,
 		Button{Label: textEquipment, Area: Rect{96, 0, 150, 72}, Do: func() { g.showEquipment(true, 0, g.showTraining) }},
 		Button{Label: fmt.Sprintf("%s +%d%%", textBonus, t.Hero.Gate), Area: Rect{490, 0, 150, 72}, Do: t.nextBonus},
-		Button{Label: textBack, Area: corner, Do: g.showTown},
+		Button{Label: textBack, Area: Corner, Do: g.showTown},
 	)
 }
 

@@ -101,7 +101,13 @@ Im Doc offen, so umgesetzt:
 
 **Training:** eigenes Loadout mit allen 93 Skills und voller Kraft. Die Puppe holt alle 5 s langsam aus (Blutung für den Helden, Rage für sich), damit man Unterbrechen, Schutz, Reinigen und Entfernen ausprobieren kann.
 
-**Vorräte** kauft man jetzt in der Gebietsliste.
+**Menüs:** Startbildschirm, dann Gebietsauswahl, dann der letzte Halt vor dem Gebiet, dann der Kampf. Zurück ist immer oben links und auf B.
+
+- Jeder Bildschirm hat einen hellen Button für den üblichen nächsten Schritt. Alles, was Gold kostet, steht in Worten auf dem Button.
+- Vorräte kauft man dort, wo sie fehlen: auf dem letzten Halt vor dem Gebiet, neben Start. Fehlen welche, ist der Kauf schon ausgewählt.
+- Nach einem Lauf, gewonnen oder verloren, kommt man zu diesem Gebiet zurück.
+- **Tasten (RG 35):** Steuerkreuz wählt den nächsten Button in dieser Richtung, A bestätigt, B geht zurück, L und R blättern, X und Y lösen den Button aus, auf dem sie stehen. Im Kampf und bei der Ausrüstung sind L, X, Y, R die vier Plätze. Die Tasten stehen auf den Buttons, sobald jemand Tasten benutzt, auf dem Handheld von Anfang an. `core/buttons.go`, `hud.go`.
+- `node art/shots/shoot.js dist/web /tmp/shots art/shots/menus.js` geht alle Menüs durch, erst mit Tippen, dann mit Tasten.
 
 ### Balance
 

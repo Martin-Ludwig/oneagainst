@@ -43,6 +43,9 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 		box(float32(a.X), 4, float32(a.W), float32(a.H)-8, with(ink, 0.88))
 		h.corners(core.Rect{X: a.X - 4, Y: 0, W: a.W + 8, H: a.H})
 		h.text(confirm.Label, 320, 24, 4, 0.5, ivory)
+		if h.keys {
+			h.key("B", float32(a.X+a.W), 14)
+		}
 	} else {
 		h.leave(0.6)
 		if show > 0 {
@@ -64,7 +67,7 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	if !r.Fleeing() {
 		h.headline(r)
 	}
-	h.selection(g, r.ButtonList)
+	h.frame(r.ButtonList)
 }
 
 // drawArrival is shown while the pictures of an area are on their way.
@@ -86,7 +89,7 @@ func drawTraining(g *core.Game, t *core.Training, view *scene, h *hud) {
 	h.text("Equipment", 140, 29, 2, 0, ivory)
 	h.text("Gate", 620, 16, 2, 1, ivory)
 	h.text(fmt.Sprintf("+%d%%", t.Hero.Gate), 620, 36, 3, 1, ivory)
-	h.selection(g, t.ButtonList)
+	h.frame(t.ButtonList)
 }
 
 // shade darkens the foreground, so that the buttons need no frames.
@@ -513,6 +516,10 @@ func (h *hud) skill(f, foe *core.Fighter, i int, x float32, names bool) {
 		}
 	}
 
+	if h.keys {
+		h.key(keyNames[i+1], left+86, top+8)
+	}
+
 	if gem := now.Gem; gem != nil {
 		q := float32(now.Sparkled) / float32(400*time.Millisecond)
 		if q > 0 {
@@ -601,6 +608,6 @@ func (h *hud) result(g *core.Game, r *core.Run) {
 	if b := r.Buttons[0]; !b.Disabled {
 		h.text(b.Label, 320, 416, 4, 0.5, rl.White)
 		box(268, 474, 104, 4, ivory)
-		h.selection(g, r.ButtonList)
+		h.selection(r.ButtonList)
 	}
 }

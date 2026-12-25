@@ -129,7 +129,9 @@ func TestChoosingSkills(t *testing.T) {
 	tap(t, g, textEquipment)
 	tap(t, g, textImprint)
 	tap(t, g, "Quick Jab")
-	g.Update(Input{Skill: 4}, 0)
+	g.Update(Input{Back: true}, 0)
+	g.Update(Input{Key: KeyR}, 0)
+	tap(t, g, textImprint)
 	m := g.Screen.(*Imprint)
 	tap(t, g, "Guard") // not found yet
 	if g.Profile.Loadout[3] != "basic_kick" || m.Focus.ID != "basic_guard" || m.PriceButton() >= 0 {
@@ -215,8 +217,8 @@ func TestTraitsWork(t *testing.T) {
 func TestEquipmentWithAGamepad(t *testing.T) {
 	g := NewGame(Options{})
 	g.showEquipment(false, 0, g.showTown)
-	g.Update(Input{Next: true}, 0)
-	g.Update(Input{Next: true}, 0)
+	g.Update(Input{Right: true}, 0)
+	g.Update(Input{Right: true}, 0)
 	g.Update(Input{Confirm: true}, 0)
 	if m, ok := g.Screen.(*Imprint); !ok || m.Slot != 2 {
 		t.Fatalf("screen %T, want the skills for the amulet", g.Screen)
@@ -243,7 +245,7 @@ func TestImprintingWithAGamepad(t *testing.T) {
 	g.showImprint(false, SkillByID("basic_blade"), g.showTown)
 	m := g.Screen.(*Imprint)
 	for m.Focus.ID != "fire_gloves" {
-		g.Update(Input{Next: true}, 0)
+		g.Update(Input{Right: true}, 0)
 	}
 	if g.Profile.Loadout != defaultLoadout {
 		t.Errorf("loadout %v; walking only describes", g.Profile.Loadout)

@@ -137,11 +137,11 @@ type Equipment struct {
 func (g *Game) showEquipment(practice bool, slot int, back func()) {
 	e := &Equipment{Practice: practice, back: back, game: g}
 	for i, piece := range Pieces {
-		e.Buttons = append(e.Buttons, Button{Label: piece.Name, Area: pieceSlot(i), Do: func() {
+		e.Buttons = append(e.Buttons, Button{Label: piece.Name, Area: pieceSlot(i), Key: Key(i + 1), Do: func() {
 			if e.Slot == i { // a second tap
 				e.change()
 			}
-			e.Slot = i
+			e.Slot, e.Selected = i, i
 		}})
 	}
 	e.Skills = len(e.Buttons)
@@ -153,7 +153,7 @@ func (g *Game) showEquipment(practice bool, slot int, back func()) {
 	if !practice {
 		e.Buttons = append(e.Buttons, Button{Label: textGems, Area: Rect{454, 280, 180, 92}, Do: e.gems})
 	}
-	e.Buttons = append(e.Buttons, Button{Label: textBack, Area: corner, Do: back})
+	e.Buttons = append(e.Buttons, Button{Label: textBack, Area: Corner, Do: back})
 	e.Slot, e.Selected = slot, slot
 	g.Screen = e
 }
@@ -198,7 +198,7 @@ func (e *Equipment) Update(in Input, _ time.Duration) {
 	}
 	e.press(in)
 	// Whoever walks along the pieces with keys sees every one described.
-	if (in.Prev || in.Next) && e.Selected < e.Skills {
+	if in.moved() && e.Selected < e.Skills {
 		e.Slot = e.Selected
 	}
 }

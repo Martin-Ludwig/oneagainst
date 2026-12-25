@@ -16,7 +16,9 @@ After the first visit it works offline.
 ## Controls
 
 Everything can be tapped. With keyboard or gamepad, select with arrows / D-pad, confirm with
-Enter / A and go back with Esc / B. In a fight, skills also have their own buttons:
+Enter / A and go back with Esc / B. The letters A, B, X, Y, L and R also work on a keyboard, in the
+browser as well. Once keys are used, every button shows its key. In menus L and R turn pages. In a
+fight, skills have their own buttons:
 
 | Slot | Keyboard | Gamepad |
 |---|---|---|

@@ -80,7 +80,7 @@ func (h *hud) imprint(g *core.Game, m *core.Imprint, view *scene) {
 		now := core.SkillByID(m.Loadout()[m.Slot])
 		h.text(fmt.Sprintf(core.TextKeeps, now.Name), 16, 456, 2, 0, gold)
 	}
-	h.selection(g, m.ButtonList)
+	h.selection(m.ButtonList)
 }
 
 // describe says what a skill does, in the lower part of the screen.
