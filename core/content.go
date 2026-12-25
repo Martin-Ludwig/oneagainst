@@ -45,7 +45,7 @@ const (
 
 	// The ship and what is missing in it.
 	textFindParts = "Find %d parts to fly"
-	textRoof      = "Someone waits on the roof"
+	textRoof      = "All back. More to come" // until the roof opens: "Someone waits on the roof"
 	textFlies     = "It flies. More to come"
 	textPartCount = "%d of %d parts"
 	textHasPart   = "%s has it, %s"
