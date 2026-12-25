@@ -2,6 +2,8 @@
 module.exports = async ({shot, tap, wait, save, page}) => {
   const go = async (x, y) => { await tap(x, y); await wait(600); };
   const key = async (...names) => { for (const n of names) { await page.keyboard.press(n); await wait(350); } };
+  await shot('story');
+  for (let i = 0; i < 3; i++) await go(320, 300);
   await shot('new');
   await go(460, 324); // explore
   await shot('new-areas');

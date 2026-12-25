@@ -32,6 +32,7 @@ const (
 	textTrophies  = "Achievements"
 	textConfirm   = "Give up?"
 	textShip      = "Ship"
+	textSkip      = "Skip"
 
 	// What a press did, or why it did nothing.
 	textEquipped   = "%s equipped"
@@ -45,7 +46,7 @@ const (
 
 	// The ship and what is missing in it.
 	textFindParts = "Find %d parts to fly"
-	textRoof      = "Someone waits on the roof"
+	textRoof      = "All back. More to come" // until the roof opens: "Someone waits on the roof"
 	textFlies     = "It flies. More to come"
 	textPartCount = "%d of %d parts"
 	textHasPart   = "%s has it, %s"
@@ -97,6 +98,7 @@ const (
 	introShown         = 1600 * time.Millisecond
 	levelUpShown       = 1400 * time.Millisecond
 	continueAfter      = 800 * time.Millisecond // so that no stray tap skips the result
+	slideAfter         = 400 * time.Millisecond // the same for the slides of the story
 	fleeConfirm        = 3 * time.Second
 	bossGoldFactor     = 5
 	fullRun            = 8  // so many fights pay all the rank XP, a shorter run less
@@ -318,6 +320,13 @@ var Parts = [...]Part{
 		Speaker: "The Timekeeper", Line: "I heard thirteen strokes. And a quiet one."},
 	{Key: "core", Area: "neon", Name: "Core", Clue: "Someone in a mask carried it here, gently.",
 		Speaker: "Mainframe", Line: "I see everything. Look up, to the roof."},
+}
+
+// prologue is what a new player sees first.
+var prologue = []Slide{
+	{Key: "case", Lines: []string{"Case 400. One against one, as always."}},
+	{Key: "gong", Lines: []string{"The gong strikes. Then thirteen more times."}},
+	{Key: "landing", Lines: []string{"Ship: Good morning. Thirteen parts are missing.", "Six of them would make me fly."}},
 }
 
 // Worlds group the areas. The names are preliminary, like all others.

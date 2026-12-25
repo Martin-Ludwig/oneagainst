@@ -4,6 +4,7 @@ module.exports = async ({shot, tap, wait, save, page}) => {
   const go = async (x, y) => { await tap(x, y); await wait(700); };
   const key = async (...names) => { for (const n of names) { await page.keyboard.press(n); await wait(350); } };
   const parts = (...ids) => ids.map(id => id + '/boss');
+  await go(580, 36); // skip the story
   await shot('ship-new');
   await go(240, 425);
   await shot('ship-none');

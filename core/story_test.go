@@ -1,0 +1,56 @@
+package core
+
+import "testing"
+
+// Only a game that was never saved begins with the story.
+func TestTheStoryBeginsOnce(t *testing.T) {
+	store := &memStore{}
+	g := NewGame(Options{Store: store})
+	s, ok := g.Screen.(*Story)
+	if !ok {
+		t.Fatalf("a new game begins with %T", g.Screen)
+	}
+	for i := range prologue {
+		if s.Now != i {
+			t.Fatalf("slide %d, want %d", s.Now, i)
+		}
+		g.Update(Input{Confirm: true}, 0) // too early
+		if s.Now != i {
+			t.Fatal("a stray press skips a slide")
+		}
+		wait(g, slideAfter+frame)
+		g.Update(Input{Tap: &Point{300, 300}}, 0)
+	}
+	if m, ok := g.Screen.(*Menu); !ok || m.Kind != Town {
+		t.Fatalf("the story leads to %T", g.Screen)
+	}
+	if _, ok := NewGame(Options{Store: store}).Screen.(*Menu); !ok {
+		t.Error("the story begins again")
+	}
+}
+
+func TestTheStoryCanBeSkipped(t *testing.T) {
+	for name, in := range map[string]Input{"back": {Back: true}, "tap": {Tap: &Point{600, 30}}} {
+		g := NewGame(Options{Store: &memStore{}})
+		g.Update(in, 0)
+		if _, ok := g.Screen.(*Menu); !ok {
+			t.Errorf("%s does not skip the story", name)
+		}
+	}
+}
+
+func TestOldGamesGoOnWithoutTheStory(t *testing.T) {
+	for _, data := range []string{`{"rank":3}`, `{}`, `broken`} {
+		if _, ok := NewGame(Options{Store: &memStore{data: []byte(data)}}).Screen.(*Menu); !ok {
+			t.Errorf("%s begins with the story", data)
+		}
+	}
+}
+
+func TestSlidesHaveAtMostTwoLines(t *testing.T) {
+	for _, s := range prologue {
+		if len(s.Lines) > 2 {
+			t.Errorf("%s has %d lines", s.Key, len(s.Lines))
+		}
+	}
+}

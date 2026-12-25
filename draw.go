@@ -29,6 +29,8 @@ func draw(g *core.Game, view *scene, h *hud) {
 		h.pack(g, s, view)
 	case *core.Ship:
 		h.ship(g, s, view)
+	case *core.Story:
+		h.story(s, view)
 	case *core.Discovery:
 		h.found(g, s, view)
 	case *core.Menu:

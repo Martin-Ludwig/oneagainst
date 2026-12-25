@@ -71,6 +71,15 @@ Im Doc offen, so umgesetzt:
 - Siege in der Simulation über alle 11.089 erreichbaren Loadouts: gut 100 % (21 s), durchschnittlich 99 % (28 s), langsam 74 % (40 s). Aussichtslos ist für gute Spieler keines, für durchschnittliche sechs, alle mit Parting Howl ohne Helfer und zwei Skills, die nur schützen. Nachmessen: `go test ./core -run Rival -search -v` (anderthalb Minuten).
 - Belohnung: 40 Gold und höchstens 12 Erfahrung, weil weniger als acht Kämpfe (`fullRun`) weniger Erfahrung zahlen. Keine Scouts, kein Pack. Je Minute bringt Neon Alley mehr, das hält ein Test fest.
 
+**Das Schiff (seit 0.23.0):** Das Ziel des Spiels. Das Schiff steht kaputt in der Wiese, sechs Teile fehlen, jeder Boss hat eines (`core/ship.go`, Texte als `Parts` in `core/content.go`).
+
+- Ein Teil gilt als gefunden, wenn die Boss-Challenge des Gebiets geschafft ist (`fire/boss`). Gespeichert wird dafür nichts Eigenes, alte Spielstände haben ihre Teile sofort.
+- Der erste Sieg über einen Boss zeigt nach dem Ergebnis die Fundszene (`Discovery`): das Teil, ein Hinweis, eine Zeile Dialog. Danach kommt ein mögliches Booster-Pack.
+- „Ship“ zeigt alle sechs. Gefundene erzählen ihren Hinweis noch einmal, fehlende nennen Boss und Gebiet.
+- Gebiete öffnen sich nach Rang. Jeder Hinweis muss deshalb für sich allein verständlich sein.
+- **Auftakt:** Nur ein ganz neues Spiel beginnt mit drei Standbildern (`core/story.go`, `prologue` in `core/content.go`, Bilder `assets/story_<Schlüssel>.png`). Jeder Druck blättert weiter, B oder „Skip“ überspringt alles.
+- `art/shots/ship.js` geht die Bildschirme durch.
+
 **Achievements:** Gehören zur Welt und laufen über viele Läufe. Die sechs spielbaren Gebiete sind die erste Welt, „Green World“ (Name vorläufig). Jedes gibt 3 Vorräte.
 
 **Freischalten:** Ein gewonnener Lauf gibt nur Gold und Erfahrung. Skills finden die Scouts: Jedes Gebiet hat einen Auftrag mit drei Schritten. Ein gewonnener Lauf füllt einen, ein angeheuerter Scout für Gold auch (Preis: das Zehnfache des Goldes je Gegner, etwas weniger als ein Lauf einbringt). Ein fertiger Auftrag bringt ein Booster-Pack mit bis zu drei zufälligen Skills des Gebiets, die man noch nicht hat; danach beginnt er von vorn. Sind alle Skills gefunden, enthält das Pack nur noch Material. Bei Niederlage gibt es keinen Schritt. Seltene Skills (`rareSkills` in `core/content.go`, ein großer Zug je Gebiet außer dem ersten) zieht man fünfmal seltener als gewöhnliche. Außerdem liegt in jedem Pack Material (siehe „Edelsteine“), aber nie Gold. Neue Spieler und alte Spielstände besitzen Blade, Blood, Poison, Kick, Quick Jab, Breather und Heavy Swing.
@@ -193,4 +202,5 @@ Bilder neu erzeugen: `python3 art/build.py` (alle Figuren, rund zwei Minuten; mi
 | Einprägen | `Imprints`, der Bildschirm dazu `Imprint` |
 | Edelstein, Fassung, Schrott, Splitter | `Gem`, `Sockets`, `Scrap`, `Raw`, der Bildschirm dazu `GemList` |
 | Auftrag der Scouts, Booster-Pack | `Scouts`, `Pack` |
+| Teil des Schiffs, Bildschirm, Fundszene | `Part`, `Ship`, `Discovery` |
 | Kämpfer (Held, Gegner, Puppe) | `Fighter`, Gegner mit eigenem Verhalten `Enemy` |
