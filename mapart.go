@@ -32,6 +32,15 @@ var mapFog = [...]rl.Rectangle{
 	{X: 0, Y: 227, Width: 66, Height: 34},
 }
 
+// mapFinds are the small things by the road.
+var mapFinds = map[string]rl.Rectangle{
+	"bottle": {X: 67, Y: 227, Width: 14, Height: 11},
+	"mould":  {X: 82, Y: 227, Width: 14, Height: 12},
+	"hopper": {X: 97, Y: 227, Width: 14, Height: 12},
+	"stone":  {X: 112, Y: 227, Width: 14, Height: 12},
+	"wall":   {X: 127, Y: 227, Width: 14, Height: 11},
+}
+
 // mapWay is the way through all places, for the one who walks it.
 var mapWay = [...]rl.Vector2{
 	{X: 30, Y: 163},
