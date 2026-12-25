@@ -122,7 +122,7 @@ Offen:
 
 - Alle fünf Gebiete haben eigene Landschaft und Gegner: Green Meadow, Cinder Works, Jungle (Wasserfall, Augen im Dunkeln; Ape, Spider, Troll, Mantis), Graveyard (Vollmond, Nebel, Kapelle ohne Dach; Zombie, Ghoul, Phantom, Lich) und Midnight Tower (Uhrenkammer hinter dem großen Zifferblatt; Windup, Cuckoo Bird, Polisher, The Timekeeper). Nur die Trainingspuppe leiht sich noch den Hopper.
 - Im Jungle bewegen sich auch Dinge in den Ebenen: Wasserfall und Augen im Dunkeln (`fall` und `eyes` in `world.go`, gezeichnet in `wildlife.go`).
-- Ein neues Gebiet braucht in `world.go` eine Zeile in `sceneries` und je Gegner eine in `looks`, dazu die Bilder `assets/<name>_far`, `_mid`, `_ground`, `_near`, `_rays` (und `_lava`, wenn der Boden glüht). Geladen wird immer nur, was das Gebiet braucht.
+- Ein neues Gebiet braucht in `world.go` eine Zeile in `sceneries` und je Gegner eine in `looks`, dazu die Bilder `assets/<name>_far`, `_mid`, `_ground`, `_near`, `_rays` (und `_lava`, wenn der Boden glüht). Geladen wird immer nur, was das Gebiet braucht. Im Browser sind die Bilder eigene Dateien neben `app.wasm`: Der Start wartet nur auf `startPictures` (`pictures.go`), der Rest kommt im Hintergrund. Fehlt etwas, zeigt die Postkarte drei Punkte, ein Kampf wartet höchstens 8 Sekunden und beginnt sonst mit Wiese und Hopper als Ersatz.
 - The Timekeeper und Foundry Mother sind mit je rund 5 MB die größten Figuren im Texturspeicher. Zu viel für den RG 35? Zuerst Zwischenbilder streichen.
 - Auf dem RG 35 noch nicht getestet. Zu teuer? Zuerst `near` und `rays` weglassen.
 - Vorschlag: Gate schon ab 85 % statt 90 %. Beim Strike sind es heute 50 ms.

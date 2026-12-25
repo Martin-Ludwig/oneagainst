@@ -67,6 +67,13 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	h.selection(g, r.ButtonList)
 }
 
+// drawArrival is shown while the pictures of an area are on their way.
+func drawArrival(r *core.Run, view *scene, h *hud) {
+	view.drawMenu(0.35, false)
+	h.text(r.Area.Place, 320, 190, 4, 0.5, ivory)
+	view.dots(320, 240, 1)
+}
+
 func drawTraining(g *core.Game, t *core.Training, view *scene, h *hud) {
 	view.visit(home())
 	view.follow(&t.Hero, &t.Dummy, -1)
