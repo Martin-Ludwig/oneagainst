@@ -1,0 +1,57 @@
+package core
+
+import "time"
+
+// Slide is a still of the story with at most two lines of text.
+type Slide struct {
+	Key   string // names its picture
+	Lines []string
+}
+
+// Story shows slides one after the other. Any press goes on, and whoever does
+// not want to see them skips them all.
+type Story struct {
+	ButtonList
+	Slides []Slide
+	Now    int
+	Age    time.Duration // of the slide
+	then   func()
+}
+
+// showStory shows slides and goes on with then.
+func (g *Game) showStory(slides []Slide, then func()) {
+	s := &Story{Slides: slides, then: then}
+	s.layout()
+	g.Screen = s
+}
+
+// Slide is the one to see now.
+func (s *Story) Slide() Slide { return s.Slides[s.Now] }
+
+func (s *Story) layout() {
+	s.Buttons = []Button{ // the whole screen goes on
+		{Label: textContinue, Area: Rect{0, 72, 640, 408}, Disabled: s.Age < slideAfter, Do: s.next},
+		{Label: textSkip, Area: Rect{528, 0, 112, 72}, Do: s.then},
+	}
+}
+
+func (s *Story) next() {
+	if s.Now+1 == len(s.Slides) {
+		s.then()
+		return
+	}
+	s.Now++
+	s.Age = 0
+	s.layout()
+}
+
+// Update handles one frame: input first, then time passes.
+func (s *Story) Update(in Input, dt time.Duration) {
+	if in.Back {
+		s.then()
+		return
+	}
+	s.press(in)
+	s.Age += dt
+	s.layout()
+}

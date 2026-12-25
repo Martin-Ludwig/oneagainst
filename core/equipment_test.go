@@ -125,7 +125,7 @@ func TestImprinting(t *testing.T) {
 }
 
 func TestChoosingSkills(t *testing.T) {
-	store := &memStore{}
+	store := &memStore{data: []byte("{}")}
 	g := NewGame(Options{Store: store})
 	tap(t, g, textEquipment)
 	tap(t, g, textSkill)

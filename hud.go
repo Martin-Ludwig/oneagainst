@@ -42,8 +42,10 @@ const (
 type hud struct {
 	sheet, glow, skills, gear, vessel, parts rl.Texture2D
 	hero, foe                                watch
-	greeting                                 bool // the name of a new foe is shown
-	keys                                     bool // the player has keys, so they are written on the buttons
+	stillThere                               rl.Texture2D // the last slide of the story
+	stillOf                                  string       // its name
+	greeting                                 bool         // the name of a new foe is shown
+	keys                                     bool         // the player has keys, so they are written on the buttons
 }
 
 func newHUD() *hud {

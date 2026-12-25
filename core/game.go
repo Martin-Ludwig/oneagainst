@@ -33,13 +33,21 @@ type Game struct {
 	quit    bool
 }
 
-// NewGame loads the saved progress and returns a game that starts in town.
+// NewGame loads the saved progress and returns a game that starts in town,
+// or with the story if there is none.
 func NewGame(o Options) *Game {
 	g := &Game{
 		options: o,
 		Keys:    o.Keys,
 		Profile: loadProfile(o.Store),
 		rng:     rand.New(rand.NewPCG(rand.Uint64(), rand.Uint64())),
+	}
+	if o.Store != nil && unsaved(o.Store) {
+		g.showStory(prologue, func() {
+			g.save()
+			g.goHome()
+		})
+		return g
 	}
 	g.goHome()
 	return g
