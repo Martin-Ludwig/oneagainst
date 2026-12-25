@@ -35,7 +35,7 @@ Höchstens zwei Gebiete gleichzeitig. Aufgabe 1 zuerst, denn jedes weitere Gebie
 
 ### 1 Bilder nachladen (fertig)
 
-Beim ersten Start lädt der Browser 2,8 MB statt 4,8 MB, bis das Spiel läuft (gzip, gemessen mit 0.15.0). Ein neues Gebiet macht den Start nicht mehr schwerer. Danach kommen die übrigen Bilder im Hintergrund, Gebiet für Gebiet, und zuletzt speichert der Service Worker alles für offline. Beim ersten Besuch wird nichts mehr doppelt geladen: 4,8 MB statt bis zu 9,6 MB. Ein Update lädt nur Dateien, deren Inhalt sich geändert hat.
+Beim ersten Start lädt der Browser 2,7 MB statt 4,8 MB, bis das Spiel läuft (gzip, gemessen mit 0.15.0). Ein neues Gebiet macht den Start nicht mehr schwerer. Danach kommen die übrigen Bilder im Hintergrund, Gebiet für Gebiet, und zuletzt speichert der Service Worker alles für offline. Beim ersten Besuch wird nichts mehr doppelt geladen: 4,8 MB statt bis zu 9,6 MB. Ein Update lädt nur Dateien, deren Inhalt sich geändert hat.
 
 Für ein neues Gebiet ist nichts Besonderes zu tun: Bilder nach `assets/`, Zeilen in `sceneries` und `looks` in `world.go`. `pictures.go` leitet daraus ab, was wann geladen wird, `go test .` findet fehlende Bilder. Klein bleiben müssen nur die Bilder in `startPictures`, also auch `props.png` und `skills.png`.
 
