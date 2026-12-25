@@ -30,7 +30,7 @@ func PieceFor(s *Skill) int {
 }
 
 // sorted returns the loadout with every skill in the piece it fits. What is not
-// usable gives way to the skill the piece came with. Until 0.14 there were two
+// usable gives way to the skill the piece came with. Until 0.15 there were two
 // free slots that took everything, there the first one that fits stays.
 func (l Loadout) sorted(usable func(id string) bool) Loadout {
 	out := defaultLoadout

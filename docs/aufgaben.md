@@ -1,6 +1,6 @@
 # Aufgaben
 
-Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, einzelne Tasks und der PC. Sie sehen einander nicht, nur dieses Repo. Stand: 25.12.2026, live ist 0.15.0.
+Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, einzelne Tasks und der PC. Sie sehen einander nicht, nur dieses Repo. Stand: 25.12.2026, live ist 0.16.0.
 
 ## Wie parallele Sessions sich nicht in die Quere kommen
 
@@ -16,7 +16,7 @@ Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, e
 
 | Nr | Aufgabe | Wer | Stand |
 |---|---|---|---|
-| 1 | Bilder je Gebiet nachladen, kleinerer Start | Projekt „One against“ | belegt 25.12.2026, `claude/project-thread-nxte59` |
+| 1 | Bilder je Gebiet nachladen, kleinerer Start | Projekt „One against“ | fertig 25.12.2026, 0.15.0 |
 | 2 | Broken Quarry (Earth) | – | frei |
 | 3 | Mosswood (Forest) | – | frei |
 | 4 | Silent Lake (Frost) | – | frei |
@@ -29,21 +29,18 @@ Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, e
 | 11 | Ungepushte Änderungen vom PC retten | PC | frei |
 | 12 | Balance und Gate | – | frei |
 | 13 | Kleinigkeiten im Kampfbild | – | frei |
-| 14 | Umbau auf Ausrüstung: Waffe, Handschuhe, Rüstung, Schmuck | Projekt | fertig in 0.15.0 |
-| 15 | Ausrüstung Stufe 2: nicht gefundene Skills in der Werkstatt herstellen (`docs/konzept.md`) | – | frei |
-| 16 | Ausrüstung Stufe 3: neue Stücke in Booster-Packs, zuerst ein Satz aus Cinder Works | – | frei |
+| 14 | Umbau auf Ausrüstung: Waffe, Handschuhe, Rüstung, Schmuck | Projekt | fertig in 0.16.0 |
+| 15 | Menüführung: Startmenü, Gebietsauswahl, Tasten für den RG 35 | Projekt | belegt 25.12., `claude/project-thread-lmb0dg` |
+| 16 | Ausrüstung Stufe 2: nicht gefundene Skills in der Werkstatt herstellen (`docs/konzept.md`) | – | frei |
+| 17 | Ausrüstung Stufe 3: neue Stücke in Booster-Packs, zuerst ein Satz aus Cinder Works | – | frei |
 
 Höchstens zwei Gebiete gleichzeitig. Aufgabe 1 zuerst, denn jedes weitere Gebiet macht den Start sonst schwerer.
 
-### 1 Bilder nachladen
+### 1 Bilder nachladen (fertig)
 
-Der Download liegt bei 4,3 MB gzip und wächst je Gebiet um rund 0,5 MB, weil alle Bilder per `go:embed` in `app.wasm` stecken (`sprite.go`).
+Beim ersten Start lädt der Browser 2,7 MB statt 4,8 MB, bis das Spiel läuft (gzip, gemessen mit 0.15.0). Ein neues Gebiet macht den Start nicht mehr schwerer. Danach kommen die übrigen Bilder im Hintergrund, Gebiet für Gebiet, und zuletzt speichert der Service Worker alles für offline. Beim ersten Besuch wird nichts mehr doppelt geladen: 4,8 MB statt bis zu 9,6 MB. Ein Update lädt nur Dateien, deren Inhalt sich geändert hat.
 
-- Im Browser liegen die Bilder als eigene Dateien neben `app.wasm` und werden geholt, wenn ein Gebiet sie braucht. Für Desktop und RG 35 bleiben sie eingebettet. Die Trennung passt zu den Dateien `*_js.go` und `*_native.go`.
-- Beim Start nur Held, Wiese, Interface und Skill-Bilder. Postkarten und Gebiete zeigen kurz einen ruhigen Ladezustand statt zu ruckeln.
-- Offline muss weiter alles gehen: `web/build.sh` trägt jede Datei in `sw.js` ein. Prüfen, ob das Spiel startet, bevor der ganze Cache voll ist, und ob ein Update nur Geändertes neu lädt.
-- Fehlt ein Bild, weil das Netz weg ist, darf das Spiel nicht abstürzen.
-- Messen und hier eintragen: Größe beim ersten Start vorher und nachher.
+Für ein neues Gebiet ist nichts Besonderes zu tun: Bilder nach `assets/`, Zeilen in `sceneries` und `looks` in `world.go`. `pictures.go` leitet daraus ab, was wann geladen wird, `go test .` findet fehlende Bilder. Klein bleiben müssen nur die Bilder in `startPictures`, also auch `props.png` und `skills.png`.
 
 ### 2 bis 9 Ein neues Gebiet
 
@@ -82,7 +79,7 @@ Am 24.12. ist der PC abgestürzt, ungepushte Arbeit an einem alten Stand (0.4.1)
 ### 12 Balance und Gate
 
 - Das Gate öffnet bei 90 %, beim Strike sind das 50 ms. Vorschlag: 85 %. Im Browser zusätzlich rund 30 ms Nachsicht für Touch. Martin entscheidet nach dem Spielen.
-- Langsame Spieler schaffen Jungle, Graveyard und Midnight Tower in der Simulation seit 0.15.0 in einem Drittel bis der Hälfte der Läufe.
+- Langsame Spieler schaffen Jungle, Graveyard und Midnight Tower in der Simulation seit 0.16.0 in einem Drittel bis der Hälfte der Läufe.
 - Schwach beim Bot: Viper Kiss, Call Guests, Bone Pact, Barbed Edge.
 - Die acht Sets ohne Gebiet gibt es bisher nur im Training, sie sind kaum gespielt. Vor jedem neuen Gebiet dessen Skills prüfen.
 

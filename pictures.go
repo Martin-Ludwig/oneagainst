@@ -1,0 +1,58 @@
+package main
+
+import "oneagainst/core"
+
+// This file says which pictures belong together. Every device answers these
+// questions about them, in pictures_native.go and pictures_js.go:
+//
+//	awaitPictures()  returns once those the game starts with are there
+//	picture(name)    the PNG file, or nil as long as it is not there
+//	fetch(names)     asks for those that are missing
+//	coming(names)    tells whether one of them is on its way
+
+// startPictures are needed for the town, the training and as stand-ins for
+// all others.
+var startPictures = append([]string{
+	"ui", "skills", "gear", "glow", "shadow", "ring", "star", "burst", "slash", "props", "vignette",
+	"hero", "hero_light", "hopper", "hopper_light",
+}, meadow.pictures()...)
+
+// pictures are the layers of a scenery.
+func (s scenery) pictures() []string {
+	names := []string{}
+	for _, layer := range [...]string{"far", "mid", "ground", "near", "rays"} {
+		names = append(names, s.layers+"_"+layer)
+	}
+	if s.lava[1] > 0 {
+		names = append(names, s.layers+"_lava")
+	}
+	return names
+}
+
+// figuresOf names everybody who lives in an area.
+func figuresOf(area *core.Set) []string {
+	names := []string{lookOf(area.Boss.Name).figure}
+	for _, e := range area.Enemies {
+		names = append(names, lookOf(e.Name).figure)
+	}
+	return names
+}
+
+// picturesOf are all pictures of an area.
+func picturesOf(area *core.Set) []string {
+	names := sceneryOf(area.Place).pictures()
+	for _, f := range figuresOf(area) {
+		names = append(names, f, f+"_light")
+	}
+	return names
+}
+
+// have tells whether all of these pictures are there.
+func have(names ...string) bool {
+	for _, name := range names {
+		if picture(name) == nil {
+			return false
+		}
+	}
+	return true
+}

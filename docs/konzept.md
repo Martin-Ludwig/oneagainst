@@ -68,7 +68,7 @@ Im Doc offen, so umgesetzt:
 
 **Freischalten:** Ein gewonnener Lauf gibt nur Gold und Erfahrung. Skills finden die Scouts: Jedes Gebiet hat einen Auftrag mit drei Schritten. Ein gewonnener Lauf füllt einen, ein angeheuerter Scout für Gold auch (Preis: das Zehnfache des Goldes je Gegner, etwas weniger als ein Lauf einbringt). Ein fertiger Auftrag bringt ein Booster-Pack mit bis zu drei zufälligen Skills des Gebiets, die man noch nicht hat; danach beginnt er von vorn. Sind alle Skills gefunden, enthält das Pack nur noch Material. Bei Niederlage gibt es keinen Schritt. Seltene Skills (`rareSkills` in `core/content.go`, ein großer Zug je Gebiet außer dem ersten) zieht man fünfmal seltener als gewöhnliche. Außerdem liegt in jedem Pack Material (siehe „Edelsteine und Werkstatt“), aber nie Gold. Neue Spieler und alte Spielstände besitzen Blade, Blood, Poison, Kick, Quick Jab, Breather und Heavy Swing.
 
-**Ausrüstung und Einprägen (seit 0.15.0):** Skills kommen aus der Ausrüstung. Jedes Stück nimmt eine Art Skill auf und bringt eine kleine Eigenschaft mit, die immer wirkt. Reihenfolge wie die Knöpfe im Kampf:
+**Ausrüstung und Einprägen (seit 0.16.0):** Skills kommen aus der Ausrüstung. Jedes Stück nimmt eine Art Skill auf und bringt eine kleine Eigenschaft mit, die immer wirkt. Reihenfolge wie die Knöpfe im Kampf:
 
 | Stück | Skills | Am Anfang | Eigenschaft |
 |---|---|---|---|
@@ -137,7 +137,7 @@ Offen:
 
 - Alle fünf Gebiete haben eigene Landschaft und Gegner: Green Meadow, Cinder Works, Jungle (Wasserfall, Augen im Dunkeln; Ape, Spider, Troll, Mantis), Graveyard (Vollmond, Nebel, Kapelle ohne Dach; Zombie, Ghoul, Phantom, Lich) und Midnight Tower (Uhrenkammer hinter dem großen Zifferblatt; Windup, Cuckoo Bird, Polisher, The Timekeeper). Nur die Trainingspuppe leiht sich noch den Hopper.
 - Im Jungle bewegen sich auch Dinge in den Ebenen: Wasserfall und Augen im Dunkeln (`fall` und `eyes` in `world.go`, gezeichnet in `wildlife.go`).
-- Ein neues Gebiet braucht in `world.go` eine Zeile in `sceneries` und je Gegner eine in `looks`, dazu die Bilder `assets/<name>_far`, `_mid`, `_ground`, `_near`, `_rays` (und `_lava`, wenn der Boden glüht). Geladen wird immer nur, was das Gebiet braucht.
+- Ein neues Gebiet braucht in `world.go` eine Zeile in `sceneries` und je Gegner eine in `looks`, dazu die Bilder `assets/<name>_far`, `_mid`, `_ground`, `_near`, `_rays` (und `_lava`, wenn der Boden glüht). Geladen wird immer nur, was das Gebiet braucht. Im Browser sind die Bilder eigene Dateien neben `app.wasm`: Der Start wartet nur auf `startPictures` (`pictures.go`), der Rest kommt im Hintergrund. Fehlt etwas, zeigt die Postkarte drei Punkte, ein Kampf wartet höchstens 8 Sekunden und beginnt sonst mit Wiese und Hopper als Ersatz.
 - The Timekeeper und Foundry Mother sind mit je rund 5 MB die größten Figuren im Texturspeicher. Zu viel für den RG 35? Zuerst Zwischenbilder streichen.
 - Auf dem RG 35 noch nicht getestet. Zu teuer? Zuerst `near` und `rays` weglassen.
 - Vorschlag: Gate schon ab 85 % statt 90 %. Beim Strike sind es heute 50 ms.

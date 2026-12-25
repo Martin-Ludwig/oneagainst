@@ -1,4 +1,4 @@
-// The equipment, the imprints and the workshop, with a game saved before 0.15.
+// The equipment, the imprints and the workshop, with a game saved before 0.16.
 const old = {
   rank: 4, gold: 900, supplies: 9, scrap: 7, raw: {basic: 2, fire: 1, wild: 3}, gems: {basic: 1, fire: 1, ritual: 1},
   skills: ['fire_gloves', 'fire_sunfall', 'wild_croc', 'ritual_ward', 'ritual_howl'],
