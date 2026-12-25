@@ -20,7 +20,7 @@ from raster import Canvas, crag, hexc
 from scene import C, W, blur, clamp, noise, over, ramp, save
 
 HAZE = C('f0dc98')
-MIST = C('6a9486'), C('b2c49a')                          # near and far: cooler and darker than the fighters, so that they and the numbers stand out
+MIST = C('24504c'), C('3c6c62')                          # near and far: behind the fighters lies the shade of the forest, they stand in the sun
 LEAF = [hexc(c) for c in ('143c40', '1e5648', '37784a', '689a48', 'a8bc50', 'ece27c')]
 BARK = [hexc(c) for c in ('241c2c', '40303a', '684a3e', '98704a', 'd8a868')]
 STONE = [hexc(c) for c in ('2c3444', '4a5460', '74807c', 'a4a890', 'dcd4a4')]
@@ -128,11 +128,13 @@ def far():
         ridge = base - amp * (noise(1, w, 90, 3, sd)[0] - .5) * 3; d = Y - ridge; slope = np.gradient(ridge)
         v = clamp(.62 + .25 * slope * 1.4 - d / 70 + .5 * (noise(h, w, 9, 3, sd + 3) - .5)); cols = np.array([C(c) for c in cs])
         img = np.where((d > 0)[..., None], over(cols[np.clip((v * 3).astype(int), 0, 2)], np.broadcast_to(HAZE, img.shape), np.full((h, w), mist)), img)
-    r = np.random.default_rng(5)                       # the forest at the far end
-    for x in range(-6, W + 10, 9):
-        x += r.integers(-3, 4); gap = np.exp(-((x - 386) / 46) ** 2); t = (13 + 9 * r.random()) * (1 - .8 * gap); d = ((X - x) / (6.5 + 2 * r.random())) ** 2 + ((Y - 219 + t * .6) / (t * .62)) ** 2; m = (d < 1) | ((abs(X - x) < 1.1) & (Y > 214) & (Y < 221))
-        v = .5 + .3 * (X - x) / 8 - .4 * (Y - 219 + t * .6) / t; cols = np.array([C(c) for c in ('5c9478', '7cac74', 'b4c478')]); img[m] = over(cols[np.clip((v * 3).astype(int), 0, 2)], np.broadcast_to(HAZE, img.shape), np.full((h, w), .22))[m]
-    img = over(img, np.broadcast_to(HAZE, img.shape), .5 * np.exp(-((Y - 220) / 12) ** 2)); img[Y > 220] = over(img, np.broadcast_to(C('b8c878'), img.shape), np.full((h, w), 1.))[Y > 220]
+    r = np.random.default_rng(5)     # the forest at the far end: a calm dark wall behind the fighters, open between them
+    for tall, tone, light in ((82, ('3c6e66', '467a6c', '588872'), .10), (54, ('2a5852', '326258', '3e7060'), 0)):
+        for x in range(-6, W + 14, 13):
+            x += r.integers(-4, 5); gap = np.exp(-((x - 356) / 40) ** 4); t = tall * (.86 + .28 * r.random()) * (1 - .86 * gap); wide = 15 * (1 - .5 * gap)
+            d = ((X - x) / wide) ** 2 + ((Y - 222 + t * .5) / (t * .5)) ** 2; m = (d < 1 - .35 * noise(h, w, 4, 2, abs(int(x)))) | ((abs(X - x) < wide * .8) & (Y > 222 - t * .5) & (Y < 224))
+            v = .42 + .26 * (X - x) / wide - .36 * (Y - 222 + t * .5) / t + .3 * (noise(h, w, 5, 2, 77) - .5); cols = np.array([C(c) for c in tone]); img[m] = over(cols[np.clip((v * 3).astype(int), 0, 2)], np.broadcast_to(HAZE, img.shape), np.full((h, w), light))[m]
+    open_ = np.exp(-((X - 356) / 60) ** 4); img = over(img, np.broadcast_to(HAZE, img.shape), .5 * np.exp(-((Y - 220) / 12) ** 2) * open_); img[Y > 220] = over(np.broadcast_to(C('3e6c56'), img.shape), np.broadcast_to(C('b8c878'), img.shape), open_ * .8)[Y > 220]
     save('meadow_far', clamp(img), np.ones((h, w)), colours=128)
 
 
@@ -176,7 +178,8 @@ def ground():
     img = np.kron(img, np.ones((2, 2, 1))); H = GH; yy = np.mgrid[0:H, 0:W][0].astype(float) + G0; k = (yy - HORIZON) / 78
     dark = np.interp(yy, [216, 300, 326, 350, 480], [1, 1, .70, .36, .13])[..., None]
     img = clamp(img * np.array([1.04, 1, .92]) * (dark + (1 - dark) * C('0c2030') * .55) + (1 - dark) * C('10242e') * .22)
-    img = over(img, np.broadcast_to(HAZE, img.shape), .62 * clamp(1 - k / .8) ** 1.3)
+    xs = np.mgrid[0:H, 0:W][1].astype(float); gap = np.exp(-((xs - 352) / (40 + 60 * k)) ** 4)     # the light comes through the opening and falls on the line of the fight
+    img = over(img, np.broadcast_to(C('2e5c4c'), img.shape), .85 * np.interp(yy, [216, 262, 284], [1, .72, 0]) * (1 - .8 * gap)); img = over(img, np.broadcast_to(HAZE, img.shape), .5 * clamp(1 - k / .8) ** 1.3 * gap)
     soft = np.interp(yy, [216, 278, 296], [.62, .55, 0])[..., None]; calm = np.kron(blur(img[::2, ::2], 1.6), np.ones((2, 2, 1))); img = img * (1 - soft) + calm * soft     # quiet grass behind the fighters
     lv = [img] + [blur(img, s) for s in (1.2, 2.6, 5)]; b = np.interp(yy, [216, 312, 330, 350, 480], [0, 0, .8, 2, 3])
     out = sum(l * clamp(1 - np.abs(b - i))[..., None] for i, l in enumerate(lv))

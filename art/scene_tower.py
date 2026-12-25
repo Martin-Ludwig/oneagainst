@@ -50,13 +50,13 @@ def far():
     r = np.random.default_rng(4)
     for _ in range(150):
         x, y = r.uniform(0, W), r.uniform(0, 170); img[(abs(xx - x) < 1.1) & (abs(yy - y) < 1.1)] = C('f0f8ff') * r.uniform(.6, 1)
-    mx, my = 418, 74; d = np.hypot(xx - mx, yy - my)
+    mx, my = 326, 78; d = np.hypot(xx - mx, yy - my)
     img = clamp(img + (np.exp(-(d / 95) ** 2) * .42 + np.exp(-(d / 46) ** 2) * .3)[..., None] * C('c8e4ff'))
     face = ramp(clamp(.72 + .5 * (noise(H, W, 20, 3, 8) - .5) + .1 * (xx - mx) / 34), [(0, 'c0cce0'), (.6, 'f4f4e4'), (1, 'fffdf0')])
     img = over(img, face, clamp((35 - d) / 1.5))
     cl = noise(H, W * 2, 90, 5, 13)[:, ::2]; k = clamp((cl - .50) * 5) * np.interp(yy, [30, 110, 190], [.25, .8, .2])
     img = over(img, ramp(clamp(.55 + .8 * (noise(H, W, 30, 3, 14) - .5)), [(0, '486cac'), (1, 'd4e4f4')]), k * .6)
-    img = town(img, xx, yy)
+    img = town(img, xx, yy) * .80       # the fighters are brighter than the window
     haze = np.exp(-((yy - 206) / 22) ** 2); img = over(img, np.broadcast_to(C('a8c8e8'), img.shape), haze * .30)
     # the wall around the dial: dark stone, a little light in its joints
     d = np.hypot(xx - cx, yy - cy); wall = d > R
