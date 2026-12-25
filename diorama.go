@@ -461,8 +461,8 @@ func (s *scene) drawParticles() {
 }
 
 // drawMenu is the meadow in the evening light, as bright as dim says. In town
-// the hero waits in it.
-func (s *scene) drawMenu(dim float32, waiting bool) {
+// the hero waits in it, in front of what behind draws.
+func (s *scene) drawMenu(dim float32, behind func()) {
 	s.now += time.Duration(rl.GetFrameTime() * float32(time.Second))
 	s.visit(home())
 	s.fights = nil // the next fight starts afresh
@@ -475,7 +475,8 @@ func (s *scene) drawMenu(dim float32, waiting bool) {
 	s.hush = 0
 	s.drawBackdrop(times(sky, grey), times(land, grey), 0.7)
 	s.drawTufts(times(land, grey), true)
-	if waiting {
+	if behind != nil {
+		behind()
 		f := loop(s.hero.fig.anim("idle"), s.now, 130*time.Millisecond)
 		drawAround(s.shadow, heroX-4, groundY+1, 120, 26, 0, white(0.75))
 		drawShadow(s.hero.fig.base, f, heroX, groundY, 0.46)

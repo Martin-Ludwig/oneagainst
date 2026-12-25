@@ -76,13 +76,13 @@ func (h *hud) note(g *core.Game) {
 }
 
 // townMarks are the signs of the buttons in town.
-var townMarks = [...]string{"path", "steel", "anvil", "dummy", "gear"}
+var townMarks = [...]string{"path", "steel", "ship", "dummy", "gear"}
 
 func (h *hud) town(g *core.Game, m *core.Menu, view *scene) {
-	view.drawMenu(1, true)
+	has := func(part string) bool { return g.Profile.Has(core.PartByKey(part)) }
+	view.drawMenu(1, func() { drawShip(h.vessel, 300, 286, has, rl.White) })
 	h.shade()
 	p := &g.Profile
-	h.drawShip(p)
 	h.aim(p)
 	h.wealth(g.Profile)
 
@@ -146,7 +146,7 @@ func (h *hud) heading(m *core.Menu) {
 
 // areas shows every area as a window into it, three on a page.
 func (h *hud) areas(g *core.Game, m *core.Menu, view *scene) {
-	view.drawMenu(0.35, false)
+	view.drawMenu(0.35, nil)
 	h.heading(m)
 	h.wealth(g.Profile)
 	p := &g.Profile
@@ -168,7 +168,7 @@ func (h *hud) areas(g *core.Game, m *core.Menu, view *scene) {
 				c = gold
 			}
 			box(x, y+180, w, 26, with(ink, 0.7))
-			h.partSign(p, part, x+18, y+201, 1)
+			h.partSign(p, part, x+18, y+204, 0.25)
 			h.text(part.Name, x+34, y+186, 2, 0, c)
 		}
 		h.text(a.Place, mid, y+216, 2, 0.5, color)
@@ -213,7 +213,7 @@ func (h *hud) count(sign, word, n string, x, y, w float32, c rl.Color) {
 }
 
 func (h *hud) options(g *core.Game, m *core.Menu, view *scene) {
-	view.drawMenu(0.45, false)
+	view.drawMenu(0.45, nil)
 	h.heading(m)
 	for i, o := range [...]struct {
 		name   string

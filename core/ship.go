@@ -33,6 +33,16 @@ func PartOf(area string) *Part {
 	return nil
 }
 
+// PartByKey returns the part with a key, nil if there is none.
+func PartByKey(key string) *Part {
+	for i := range Parts {
+		if Parts[i].Key == key {
+			return &Parts[i]
+		}
+	}
+	return nil
+}
+
 // Has reports whether the player has found the part. Nothing is saved for it,
 // because the challenge says the same.
 func (p *Profile) Has(part *Part) bool {

@@ -26,7 +26,7 @@ func (h *hud) tick(x, y float32, done bool) {
 // briefing is the last stop before an area: its challenges, its scouts and what
 // it costs to enter.
 func (h *hud) briefing(g *core.Game, m *core.Menu, view *scene) {
-	view.drawMenu(0.3, false)
+	view.drawMenu(0.3, nil)
 	h.heading(m)
 	h.wealth(g.Profile)
 	a, p := m.Area, &g.Profile
@@ -99,7 +99,7 @@ func (h *hud) offer(b core.Button, price int) {
 
 // trophies lists the achievements of a world and how far the player is.
 func (h *hud) trophies(g *core.Game, m *core.Menu, view *scene) {
-	view.drawMenu(0.3, false)
+	view.drawMenu(0.3, nil)
 	h.heading(m)
 	h.wealth(g.Profile)
 	for i, a := range m.World.Achievements {

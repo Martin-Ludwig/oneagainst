@@ -22,7 +22,7 @@ var stateColors = [...]rl.Color{core.Unfound: locked, core.Found: good, core.Rea
 
 // skillList is the screen for the skills of one piece of equipment.
 func (h *hud) skillList(g *core.Game, m *core.SkillList, view *scene) {
-	view.drawMenu(0.25, false)
+	view.drawMenu(0.25, nil)
 	h.listHead(m.Slot, m.Page, m.Pages(), m.ButtonList)
 	if !m.Practice { // the training costs nothing
 		var gem *core.Gem
@@ -71,7 +71,7 @@ func (h *hud) equipSkill(l core.ButtonList, now *core.Loadout, s *core.Skill, st
 
 // gemList is the screen for the gem of one piece of equipment.
 func (h *hud) gemList(g *core.Game, m *core.GemList, view *scene) {
-	view.drawMenu(0.25, false)
+	view.drawMenu(0.25, nil)
 	h.listHead(m.Slot, m.Page, m.Pages(), m.ButtonList)
 	p := &g.Profile
 	h.stock(p, m.Focus)
