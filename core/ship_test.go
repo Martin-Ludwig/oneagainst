@@ -1,0 +1,139 @@
+package core
+
+import (
+	"strings"
+	"testing"
+)
+
+func TestEveryAreaHasAPart(t *testing.T) {
+	seen := map[string]bool{}
+	for _, a := range Areas {
+		part := PartOf(a.ID)
+		if part == nil {
+			t.Fatalf("%s has no part", a.Set.Place)
+		}
+		if seen[part.Key] || part.Place().ID != a.ID {
+			t.Errorf("%s: wrong part %q", a.Set.Place, part.Key)
+		}
+		seen[part.Key] = true
+		if a.Challenges[0].Key != bossKey {
+			t.Errorf("%s: the first challenge is not the boss", a.Set.Place)
+		}
+		if part.Speaker != a.Boss.Name && part.Speaker != textShip {
+			t.Errorf("%s: %q does not live there", a.Set.Place, part.Speaker)
+		}
+	}
+	if len(seen) != len(Parts) {
+		t.Errorf("%d areas have a part, but there are %d", len(seen), len(Parts))
+	}
+}
+
+// Every scene comes after the first victory and never again.
+func TestAPartIsFoundOnce(t *testing.T) {
+	store := &memStore{}
+	g := NewGame(Options{Store: store})
+	for i, a := range Areas {
+		part := PartOf(a.ID)
+		if g.Profile.Has(part) {
+			t.Fatalf("%s is there before the boss is beaten", part.Name)
+		}
+		beat(t, g, i)
+		tap(t, g, textContinue)
+		f, ok := g.Screen.(*Discovery)
+		if !ok || f.Part != part {
+			t.Fatalf("%s: no scene after the first victory, but %T", part.Name, g.Screen)
+		}
+		if g.Profile.PartsFound() != i+1 {
+			t.Errorf("%d parts found, want %d", g.Profile.PartsFound(), i+1)
+		}
+		tap(t, g, textContinue) // too early, a stray tap must not skip it
+		if g.Screen != Screen(f) {
+			t.Fatal("a stray tap skips the scene")
+		}
+		wait(g, continueAfter+frame)
+		g.Update(Input{Back: true}, 0)
+		if m, ok := g.Screen.(*Menu); !ok || m.Kind != Briefing || m.Area.ID != a.ID {
+			t.Fatalf("%s: does not lead back to the area", part.Name)
+		}
+
+		g = NewGame(Options{Store: store}) // also not after a restart
+		if !g.Profile.Has(part) {
+			t.Errorf("%s got lost", part.Name)
+		}
+		beat(t, g, i)
+		tap(t, g, textContinue)
+		if _, ok := g.Screen.(*Discovery); ok {
+			t.Errorf("%s is found twice", part.Name)
+		}
+		g.Profile.Pack, g.Profile.Loot = nil, ""
+	}
+}
+
+// The scene comes before the pack of the scouts.
+func TestAPartComesBeforeThePack(t *testing.T) {
+	g := NewGame(Options{})
+	g.Profile.Scouts = map[string]int{"basic": ScoutSteps - 1}
+	beat(t, g, 0)
+	tap(t, g, textContinue)
+	wait(g, continueAfter+frame)
+	tap(t, g, textContinue)
+	if _, ok := g.Screen.(*Pack); !ok {
+		t.Errorf("after the scene comes %T, want the pack", g.Screen)
+	}
+}
+
+func TestALostRunBringsNoPart(t *testing.T) {
+	g := NewGame(Options{})
+	g.startRun(Areas[0])
+	r := g.Screen.(*Run)
+	r.Hero.HP = 0
+	wait(g, continueAfter+2*frame)
+	tap(t, g, textContinue)
+	if _, ok := g.Screen.(*Discovery); ok || g.Profile.PartsFound() != 0 {
+		t.Error("a lost run brings a part")
+	}
+}
+
+func TestAimFollowsTheParts(t *testing.T) {
+	p := Profile{}
+	for i := range Parts {
+		if want := "Find 6 parts to fly"; p.Aim() != want {
+			t.Errorf("with %s the aim is %q", p.PartCount(), p.Aim())
+		}
+		p.Challenges = append(p.Challenges, Parts[i].Area+"/boss")
+	}
+	if p.Aim() != textRoof {
+		t.Errorf("with all parts the aim is %q", p.Aim())
+	}
+	p.Challenges = append(p.Challenges, finaleDone)
+	if p.Aim() != textFlies {
+		t.Errorf("after the finale the aim is %q", p.Aim())
+	}
+}
+
+func TestShipDescribesTheParts(t *testing.T) {
+	g := NewGame(Options{})
+	g.Profile.Challenges = []string{"basic/boss"}
+	tap(t, g, textShip)
+	s := g.Screen.(*Ship)
+	g.Update(Input{Right: true}, 0)
+	if s.Focus.Key != "hearth" {
+		t.Errorf("the selection describes %s", s.Focus.Name)
+	}
+	g.Update(Input{Confirm: true}, 0)
+	if note, _ := g.Note(); !strings.Contains(note, "Foundry Mother has it, Cinder Works") {
+		t.Errorf("a missing part answers %q", note)
+	}
+	tap(t, g, "Hatch")
+	if s.Focus.Key != "hatch" {
+		t.Error("tapping does not choose")
+	}
+	tap(t, g, "Hatch")
+	if note, _ := g.Note(); note != "Hatch is back in the ship" {
+		t.Errorf("a part that is back answers %q", note)
+	}
+	g.Update(Input{Back: true}, 0)
+	if m, ok := g.Screen.(*Menu); !ok || m.Kind != Town {
+		t.Error("back does not lead to town")
+	}
+}

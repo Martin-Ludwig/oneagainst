@@ -31,6 +31,10 @@ func tap(t *testing.T, g *Game, label string) {
 		list = s.ButtonList
 	case *GemList:
 		list = s.ButtonList
+	case *Ship:
+		list = s.ButtonList
+	case *Discovery:
+		list = s.ButtonList
 	}
 	for _, b := range list.Buttons {
 		if b.Label == label {

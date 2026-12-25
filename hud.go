@@ -40,14 +40,15 @@ const (
 
 // hud draws the interface on top of the scene.
 type hud struct {
-	sheet, glow, skills, gear rl.Texture2D
-	hero, foe                 watch
-	greeting                  bool // the name of a new foe is shown
-	keys                      bool // the player has keys, so they are written on the buttons
+	sheet, glow, skills, gear, vessel, parts rl.Texture2D
+	hero, foe                                watch
+	greeting                                 bool // the name of a new foe is shown
+	keys                                     bool // the player has keys, so they are written on the buttons
 }
 
 func newHUD() *hud {
-	return &hud{sheet: loadTexture("ui", rl.FilterPoint), glow: loadTexture("glow", rl.FilterBilinear), skills: loadTexture("skills", rl.FilterPoint), gear: loadTexture("gear", rl.FilterPoint)}
+	return &hud{sheet: loadTexture("ui", rl.FilterPoint), glow: loadTexture("glow", rl.FilterBilinear), skills: loadTexture("skills", rl.FilterPoint), gear: loadTexture("gear", rl.FilterPoint),
+		vessel: loadTexture("ship", rl.FilterPoint), parts: loadTexture("parts", rl.FilterPoint)}
 }
 
 // pulse swings between 0 and 1, so many times a second.
