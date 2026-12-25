@@ -110,6 +110,12 @@ func loadProfile(s Store) Profile {
 	return p
 }
 
+// unsaved reports whether there is no saved game yet.
+func unsaved(s Store) bool {
+	data, _ := s.Load()
+	return len(data) == 0
+}
+
 func savedProfile(s Store) Profile {
 	fresh := Profile{Rank: 1}
 	if s == nil {

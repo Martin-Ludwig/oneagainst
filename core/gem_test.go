@@ -15,7 +15,7 @@ func TestEveryAreaHasAGem(t *testing.T) {
 
 // One press makes the gem, opens the socket and puts the gem in.
 func TestFromScrapToGem(t *testing.T) {
-	store := &memStore{}
+	store := &memStore{data: []byte("{}")}
 	g := NewGame(Options{Store: store})
 	g.Profile.Scrap, g.Profile.Raw["basic"] = SocketPrice, CutPrice
 	tap(t, g, textEquipment)
