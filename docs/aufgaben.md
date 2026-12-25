@@ -34,6 +34,7 @@ Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, e
 | 16 | Ausrüstung Stufe 2: nicht gefundene Skills in der Skill-Liste herstellen (`docs/konzept.md`) | – | frei |
 | 17 | Ausrüstung Stufe 3: neue Stücke in Booster-Packs, zuerst ein Satz aus Cinder Works | – | frei |
 | 18 | Ausrüstung, Beute und Edelsteine für neue Spieler verständlich machen (ein Bildschirm statt zwei) | Projekt | fertig 25.12.2026, 0.19.0 |
+| 19 | Mehr räumliche Tiefe in den Hintergründen: Prototyp für Green Meadow (`scene.go`, `diorama.go`), noch nicht veröffentlichen | Projekt | belegt 25.12.2026, `claude/project-thread-jjgz4j` |
 
 Höchstens zwei Gebiete gleichzeitig. Aufgabe 1 zuerst, denn jedes weitere Gebiet macht den Start sonst schwerer.
 
