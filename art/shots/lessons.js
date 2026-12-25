@@ -26,7 +26,5 @@ module.exports = async ({shot, tap, wait, save}) => {
   await shot('old-finds-last');
   await save({rank: 6, gold: 300, scrap: 9, raw: {basic: 2}, challenges: parts('basic', 'fire', 'wild', 'ritual', 'clockwork', 'neon', 'dawn')});
   await equipment();
-  await shot('equipment-gems');
-  await go(544, 325);
-  await shot('gems');
+  await shot('equipment-after-act-one');
 };

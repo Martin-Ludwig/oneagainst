@@ -118,6 +118,7 @@ func TestButtonsAreLargeEnough(t *testing.T) {
 	check("equipment before there are gems", g.Screen.(*Equipment).ButtonList)
 	g.showSmith(0, g.showTown)
 	check("smith before there are gems", g.Screen.(*Equipment).ButtonList)
+	openGems(t)
 	g.Profile.graduate()
 	g.showLesson(g.effectLesson(Burn), g.showTown)
 	check("lesson", g.Screen.(*Lesson).ButtonList)

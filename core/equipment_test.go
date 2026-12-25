@@ -65,6 +65,7 @@ func TestLoadoutsAreSorted(t *testing.T) {
 // A socket was part of a skill once. Those in use move to the equipment, the
 // others are paid back, and no gem is lost.
 func TestOldSocketsMoveToTheEquipment(t *testing.T) {
+	openGems(t)
 	store := &memStore{data: []byte(`{"rank":3,"scrap":1,"challenges":["basic/boss","fire/boss","wild/boss","ritual/boss","clockwork/boss","neon/boss","dawn/boss"],"skills":["wild_shell","wild_roar","basic_breather"],
 		"loadout":["basic_blade","basic_breather","wild_shell","wild_roar"],"gems":{"basic":1,"fire":1},
 		"sockets":{"basic_blade":"basic","basic_breather":"","wild_roar":"fire","basic_jab":""}}`)}
@@ -221,6 +222,7 @@ func TestTraitsWork(t *testing.T) {
 
 // The chosen piece stays the same on the way to its skills or its gem and back.
 func TestEquipmentWithAGamepad(t *testing.T) {
+	openGems(t)
 	g := wise(nil)
 	g.showEquipment(false, 0, g.showTown)
 	g.Update(Input{Right: true}, 0)

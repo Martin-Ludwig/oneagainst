@@ -6,6 +6,23 @@ import (
 	"time"
 )
 
+// openGems lets the last boss there is bring all gems, as later acts will do one by
+// one.
+func openGems(t *testing.T) {
+	all := slices.Clone(Gems)
+	t.Cleanup(func() { copy(Gems, all) })
+	for i := range Gems {
+		Gems[i].After = firstLight.ID
+	}
+}
+
+// The first act has no gem, not even at its end.
+func TestTheFirstActHasNoGems(t *testing.T) {
+	if g := wise(nil); g.Profile.HasGems() {
+		t.Error("there is a gem after the last boss of the first act")
+	}
+}
+
 func TestEveryAreaHasAGem(t *testing.T) {
 	for _, a := range Areas {
 		if GemOf(a.ID) == nil {
@@ -16,6 +33,7 @@ func TestEveryAreaHasAGem(t *testing.T) {
 
 // One press makes the gem, opens the socket and puts the gem in.
 func TestFromScrapToGem(t *testing.T) {
+	openGems(t)
 	store := &memStore{data: []byte("{}")}
 	g := wise(store)
 	g.Profile.Scrap, g.Profile.Raw["basic"] = SocketPrice, CutPrice
@@ -51,6 +69,7 @@ func TestFromScrapToGem(t *testing.T) {
 
 // A gem is in one piece at a time, whatever skill that uses.
 func TestGemsStayInTheirPiece(t *testing.T) {
+	openGems(t)
 	g := wise(nil)
 	p, amber := &g.Profile, &Gems[0]
 	p.Gems["basic"] = 1
@@ -127,11 +146,7 @@ func TestGemBalance(t *testing.T) {
 		}
 		return float64(100*won) / float64(runs*len(Areas))
 	}
-	all := slices.Clone(Gems)
-	defer func() { copy(Gems, all) }()
-	for i := range Gems { // those of the second act as well
-		Gems[i].After = firstLight.ID
-	}
+	openGems(t)
 	won := measure([4]string{})
 	t.Logf("%.0f%% won without gems", won)
 	for _, gem := range Gems {

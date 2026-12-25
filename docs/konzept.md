@@ -65,9 +65,10 @@ Im Doc offen, so umgesetzt:
   | Graveyard | Helpers |
   | Midnight Tower | nichts |
   | Neon Alley | Cracked |
-  | First Light | Burn, dazu den ersten Edelstein |
+  | First Light | Burn |
 
   - Bleed, Slow, Weak, Blind, Hex, Regen, Haste, Veil, Decoy und Thorns lehrt noch niemand, sie warten auf spätere Akte. Ein neues Gebiet braucht dafür nur `Teaches` und einen Satz in `effectTexts`.
+  - **Sparsam bleiben:** Geplant sind auf lange Sicht hunderte Akte in unterschiedlicher Länge. Zehn Effekte und sechs Edelsteine sind dafür wenig. Ein Akt bringt deshalb höchstens einen neuen Effekt oder einen Edelstein, viele Akte bringen keins von beiden und leben von neuen Gegnern, Skills und Kombinationen des Bekannten.
   - Gespeichert wird nichts Eigenes: Was man kann, ergibt sich aus den besiegten Bossen (`core/lesson.go`).
   - Skills, die auch ohne einen Effekt taugen, sind von Anfang an zu finden und tun nur den Rest (`sleepers` in `core/content.go`, mit eigenem Text). Lernt man den Effekt, können sie sofort mehr. Alle anderen warten („Not yet“) und liegen in keinem Pack.
   - Gegner können, was der Held kann, und dazu, was ihr Boss lehrt. In den Cinder Works brennt es also erst, wenn man Burn kennt.
@@ -129,7 +130,7 @@ Im Doc offen, so umgesetzt:
 - Die Eigenschaften helfen vor allem langsamen Spielern (Jungle vorher 4, jetzt 20 von 60 Läufen in der Simulation).
 - Geplant: Skills selbst herstellen (Stufe 2), neue Ausrüstung in den Booster-Packs (Stufe 3, zuerst ein Satz aus Cinder Works).
 
-**Edelsteine (seit 0.34.0 erst ab dem zweiten Akt):** Der Sieg auf dem Dach bringt den ersten, Amber. Die anderen warten auf die Gebiete des zweiten Akts (`Gem.After` in `core/content.go`, leer heißt „noch nicht“). Vorher zeigt das Spiel keine Fassungen, Splitter braucht man nur für Elite-Skills. Jedes Stück kann einen Edelstein tragen. Der Stein wirkt, wenn man den Skill des Stücks benutzt: in der Waffe einfach und höchstens alle 4 s, in den anderen Stücken doppelt und höchstens alle 8 s. Ohne diese Pause gehörte jeder Stein in die Waffe.
+**Edelsteine (seit 0.34.0 erst ab dem zweiten Akt):** Im ersten Akt gibt es keinen, auch nicht an seinem Ende (Vorgabe, 0.34.1). Danach kommen sie einzeln und mit großem Abstand (`Gem.After` in `core/content.go`, leer heißt „noch nicht“). Vorher zeigt das Spiel keine Fassungen, Splitter braucht man nur für Elite-Skills. Jedes Stück kann einen Edelstein tragen. Der Stein wirkt, wenn man den Skill des Stücks benutzt: in der Waffe einfach und höchstens alle 4 s, in den anderen Stücken doppelt und höchstens alle 8 s. Ohne diese Pause gehörte jeder Stein in die Waffe.
 
 | Stein | Gebiet | In der Waffe | Sonst |
 |---|---|---|---|

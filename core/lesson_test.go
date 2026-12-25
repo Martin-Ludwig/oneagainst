@@ -125,6 +125,7 @@ func TestOldFindsWait(t *testing.T) {
 	if !p.Owns(kindling.ID) || !p.Owns("neon_redline") || p.canImprint(kindling) {
 		t.Errorf("skills %v", p.Skills)
 	}
+	openGems(t)
 	p.graduate()
 	if g.known(kindling, false) != Ready || p.GemIn(0) != &Gems[0] {
 		t.Error("what was found does not come back")

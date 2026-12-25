@@ -205,9 +205,9 @@ const (
 
 // Gems are the stones, one for each area that can be explored. Their shards are
 // there from the start, but a gem can only be made once the boss of the area in After
-// is beaten. Those without one wait for the areas of the second act.
+// is beaten. Those without one wait for a later act, and the first act has none.
 var Gems = []Gem{
-	{Set: setByID("basic"), After: firstLight.ID, Stone: "Amber", Talk: "There is a fly in it. No extra charge.", Text: "%d energy", Effect: Effect{Do: doGainEnergy, Amount: 1}},
+	{Set: setByID("basic"), Stone: "Amber", Talk: "There is a fly in it. No extra charge.", Text: "%d energy", Effect: Effect{Do: doGainEnergy, Amount: 1}},
 	{Set: setByID("fire"), Stone: "Ruby", Talk: "Still warm. Not for pockets.", Text: "%d burn", Effect: Effect{Do: doApply, Status: Burn, Amount: 1, To: byFoe}},
 	{Set: setByID("wild"), Stone: "Tiger's Eye", Talk: "It blinked. No returns.", Text: "Bleed for %d seconds", Effect: Effect{Do: doApply, Status: Bleed, Amount: 3, To: byFoe}},
 	{Set: setByID("ritual"), Stone: "Moonstone", Talk: "The dead call it small change.", Text: "%d shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 1, To: bySelf}},
