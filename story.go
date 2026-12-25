@@ -12,6 +12,9 @@ import (
 // as the screen. Without it the words stand in front of the meadow.
 func (h *hud) story(s *core.Story, view *scene) {
 	slide := s.Slide()
+	for _, next := range s.Slides { // none of them keeps the player waiting
+		fetch([]string{"story_" + next.Key})
+	}
 	name := "story_" + slide.Key
 	if t, ok := h.still(name); ok {
 		view.now += time.Duration(rl.GetFrameTime() * float32(time.Second))
