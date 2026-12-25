@@ -208,7 +208,7 @@ func (s *scene) drawActor(a *actor, f frame, state, foe *core.Fighter) {
 	if state.Has(core.Veil) > 0 {
 		tint = rl.Color{R: 60, G: 50, B: 96, A: 255}
 	}
-	drawFrame(a.fig.base, f, x, groundY, with(tinted(a.tint, tint), fade))
+	s.drawBody(a.fig, f, x, groundY, with(tinted(a.tint, tint), fade))
 
 	// The light twin answers to every light in the scene.
 	s.light(func() {
@@ -468,7 +468,7 @@ func (s *scene) drawMenu(dim float32, waiting bool) {
 		f := loop(s.hero.fig.anim("idle"), s.now, 130*time.Millisecond)
 		drawAround(s.shadow, heroX-4, groundY+1, 120, 26, 0, white(0.75))
 		drawShadow(s.hero.fig.base, f, heroX, groundY, 0.46)
-		drawFrame(s.hero.fig.base, f, heroX, groundY, rl.White)
+		s.drawBody(s.hero.fig, f, heroX, groundY, rl.White)
 	}
 	s.light(func() { s.drawMotes(true) })
 	s.drawMotes(false)
