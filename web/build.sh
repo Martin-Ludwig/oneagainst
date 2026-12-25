@@ -9,7 +9,7 @@ OUT="$ROOT/dist/web"
 cd "$ROOT"
 
 rm -rf "$OUT"
-mkdir -p "$OUT/icons"
+mkdir -p "$OUT/icons" "$OUT/assets"
 
 GOOS=js GOARCH=wasm CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o "$OUT/app.wasm" .
 
@@ -22,11 +22,10 @@ cat "$(go env GOROOT)/lib/wasm/wasm_exec.js" > "$OUT/wasm_exec.js"
 
 cp web/index.html web/manifest.webmanifest "$OUT/"
 cp web/icons/*.png "$OUT/icons/"
+cp assets/*.png "$OUT/assets/"
 
-# Every file goes into the offline cache; the hash changes with any of them.
-FILES="$(cd "$OUT" && find . -type f | sort)"
-BUILD="$(cat core/VERSION)-$(cd "$OUT" && cat $FILES "$ROOT/web/sw.js" | sha256sum | cut -c1-8)"
-LIST="['./'$(printf '%s\n' $FILES | sed "s/.*/, '&'/" | tr -d '\n')]"
-sed -e "s|__BUILD__|$BUILD|" -e "s|__FILES__|$LIST|" web/sw.js > "$OUT/sw.js"
+# Every file goes into the offline cache under a hash of its content.
+LIST="$(cd "$OUT" && find . -type f | sort | sed 's|^\./||' | xargs sha256sum | sed -E "s/^(.{16})[^ ]* +(.*)/'\2': '\1',/" | tr '\n' ' ')"
+sed -e "s|__FILES__|{ $LIST}|" web/sw.js > "$OUT/sw.js"
 
-echo "built $BUILD -> ${OUT#"$ROOT"/}"
+echo "built $(cat core/VERSION) -> ${OUT#"$ROOT"/}"

@@ -1,14 +1,10 @@
 package main
 
 import (
-	"embed"
 	"time"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
-
-//go:embed assets
-var assets embed.FS
 
 // pixel is how many screen pixels one sprite pixel takes.
 const pixel = 2
@@ -32,10 +28,11 @@ type figure struct {
 	anims       map[string][]frame
 }
 
+// loadTexture loads a picture that is there, see have.
 func loadTexture(name string, filter rl.TextureFilterMode) rl.Texture2D {
-	data, err := assets.ReadFile("assets/" + name + ".png")
-	if err != nil {
-		panic(err) // embedded, so only a typo gets here
+	data := picture(name)
+	if data == nil {
+		panic("no picture " + name) // only a typo gets here
 	}
 	img := rl.LoadImageFromMemory(".png", data, int32(len(data)))
 	defer rl.UnloadImage(img)

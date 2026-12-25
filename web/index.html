@@ -31,7 +31,8 @@ canvas {
 <script type="module">
   import { run } from './raylib-go.js';
 
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  // Storing the game for offline use waits until the game has all its pictures.
+  addEventListener('stocked', () => navigator.serviceWorker?.register('sw.js'), { once: true });
   run({ wasm: 'app.wasm' });
 </script>
 </body>

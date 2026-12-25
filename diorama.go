@@ -65,7 +65,7 @@ func (s *scene) draw(hero, foe *core.Fighter, progress float32) {
 	})
 	s.drawMotes(false)
 	s.drawParticles()
-	s.layer(s.picturesOf(&s.here).near, s.sway*2.6, 292, 200, land)
+	s.layer(s.backdrop().near, s.sway*2.6, 292, 200, land)
 	rl.EndMode2D()
 
 	rl.BeginBlendMode(rl.BlendMultiplied)
@@ -95,7 +95,7 @@ func (s *scene) shiftAt(y float32) float32 {
 }
 
 func (s *scene) drawBackdrop(sky, land rl.Color, progress float32) {
-	l, t := s.picturesOf(&s.here), float32(s.now.Seconds())
+	l, t := s.backdrop(), float32(s.now.Seconds())
 	at := func(span [2]float32) float32 { return span[0] + (span[1]-span[0])*progress }
 	s.layer(l.far, -s.sway, -10, 310, sky)
 	s.light(func() {
@@ -447,13 +447,18 @@ func (s *scene) drawMenu(dim float32, waiting bool) {
 	s.light(func() { s.drawMotes(true) })
 	s.drawMotes(false)
 	s.drawTufts(times(land, grey), false)
-	s.layer(s.picturesOf(&s.here).near, s.sway*2.6, 292, 200, grey)
+	s.layer(s.backdrop().near, s.sway*2.6, 292, 200, grey)
 }
 
 // postcard shows a piece of an area in a frame.
 func (s *scene) postcard(r rl.Rectangle, area string, dim float32) {
 	place := sceneryOf(area)
-	l := s.picturesOf(&place)
+	l := s.layersOf(&place)
+	if l == nil { // on its way
+		rl.DrawRectangleRec(r, rl.Color{R: 24, G: 18, B: 34, A: 255})
+		s.dots(r.X+r.Width/2, r.Y+80, dim)
+		return
+	}
 	sky, land := place.lit(0.7)
 	grey := rl.ColorLerp(rl.Black, rl.White, dim)
 	sky, land = times(sky, grey), times(land, grey)
@@ -468,4 +473,12 @@ func (s *scene) postcard(r rl.Rectangle, area string, dim float32) {
 		s.light(func() { piece(l.lava, 168, 200, rl.Fade(grey, 0.9)) })
 	}
 	rl.EndScissorMode()
+}
+
+// dots say that something is on its way: a light that wanders over three.
+func (s *scene) dots(x, y, dim float32) {
+	for i := range 3 {
+		a := 0.25 + 0.6*max(0, sin(float32(s.now.Seconds())*4-float32(i)))
+		rl.DrawRectangleRec(rl.Rectangle{X: x - 26 + float32(i)*20, Y: y, Width: 12, Height: 12}, white(a*dim))
+	}
 }

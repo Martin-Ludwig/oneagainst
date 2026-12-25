@@ -3,6 +3,7 @@ package main
 import (
 	"math"
 	"math/rand/v2"
+	"slices"
 	"time"
 
 	"oneagainst/core"
@@ -28,6 +29,9 @@ type scene struct {
 	visits  *core.Set          // the area it is in, whose pictures are loaded
 	here    scenery            // what that looks like
 	figures map[string]*figure // the hero and all that live there
+	absent  []string           // those of them whose pictures are not there yet
+	begun   *core.Run          // the last fight that had its pictures or gave up on them
+	waited  time.Duration      // for them
 	layers  map[string]*layers // of this place, and of the postcards while they are shown
 
 	now       time.Duration
@@ -96,8 +100,8 @@ func newScene() *scene {
 		figures: map[string]*figure{}, layers: map[string]*layers{},
 	}
 	s.visit(home())
-	s.hero = actor{fig: s.figures["hero"], tint: rl.White, ring: ringOf("hero"), home: heroX, dir: 1, hp: 1}
-	s.foe = actor{fig: s.figures["hopper"], tint: rl.White, ring: ringOf("hopper"), home: foeX, dir: -1, hp: 1}
+	s.hero = actor{fig: s.figure("hero"), tint: rl.White, ring: ringOf("hero"), home: heroX, dir: 1, hp: 1}
+	s.foe = actor{fig: s.figure("hopper"), tint: rl.White, ring: ringOf("hopper"), home: foeX, dir: -1, hp: 1}
 	return s
 }
 
@@ -109,25 +113,19 @@ func home() *core.Set { return core.Areas[0].Set }
 func (s *scene) visit(area *core.Set) {
 	if s.visits == area {
 		s.forget(time.Second) // postcards
+		s.invite(s.absent)
 		return
 	}
 	s.visits, s.here, s.fights = area, sceneryOf(area.Place), nil
 
-	stay := map[string]bool{"hero": true, lookOf(area.Boss.Name).figure: true}
-	for _, e := range area.Enemies {
-		stay[lookOf(e.Name).figure] = true
-	}
+	stay := append(figuresOf(area), "hero")
 	for name, f := range s.figures {
-		if !stay[name] {
+		if !slices.Contains(stay, name) {
 			f.unload()
 			delete(s.figures, name)
 		}
 	}
-	for name := range stay {
-		if s.figures[name] == nil {
-			s.figures[name] = loadFigure(name)
-		}
-	}
+	s.invite(stay)
 	s.forget(0)
 
 	s.motes = s.motes[:0]
@@ -138,10 +136,64 @@ func (s *scene) visit(area *core.Set) {
 	}
 }
 
-// picturesOf returns the layers of a scenery and loads them if needed.
-func (s *scene) picturesOf(place *scenery) *layers {
+// invite loads the figures whose pictures are there and remembers the others.
+func (s *scene) invite(names []string) {
+	var absent []string
+	for _, name := range names {
+		switch {
+		case s.figures[name] != nil:
+		case have(name, name+"_light"):
+			s.figures[name] = loadFigure(name)
+		default:
+			absent = append(absent, name)
+		}
+	}
+	s.absent = absent
+}
+
+// figure returns a figure of this area. The Hopper plays those whose pictures
+// did not come.
+func (s *scene) figure(name string) *figure {
+	if f := s.figures[name]; f != nil {
+		return f
+	}
+	if s.figures["hopper"] == nil {
+		s.figures["hopper"] = loadFigure("hopper")
+	}
+	return s.figures["hopper"]
+}
+
+// patience is how long a fight waits for its pictures.
+const patience = 8 * time.Second
+
+// awaits tells whether a fight has to wait, because pictures of its area are
+// still on their way. If they do not come, it goes on with stand-ins.
+func (s *scene) awaits(g *core.Game) bool {
+	r, ok := g.Screen.(*core.Run)
+	if !ok || r == s.begun {
+		return false
+	}
+	names := picturesOf(r.Area.Set)
+	if !have(names...) && s.waited < patience {
+		fetch(names)
+		s.waited += time.Duration(rl.GetFrameTime() * float32(time.Second))
+		if coming(names) {
+			return true
+		}
+	}
+	s.begun, s.waited = r, 0
+	return false
+}
+
+// layersOf returns the layers of a scenery and loads them if needed. Without
+// its pictures it is nil.
+func (s *scene) layersOf(place *scenery) *layers {
 	l := s.layers[place.layers]
 	if l == nil {
+		if names := place.pictures(); !have(names...) {
+			fetch(names)
+			return nil
+		}
 		load := func(layer string) rl.Texture2D { return loadTexture(place.layers+"_"+layer, rl.FilterBilinear) }
 		l = &layers{far: load("far"), mid: load("mid"), ground: load("ground"), near: load("near"), rays: load("rays")}
 		if place.lava[1] > 0 {
@@ -151,6 +203,15 @@ func (s *scene) picturesOf(place *scenery) *layers {
 	}
 	l.seen = s.now
 	return l
+}
+
+// backdrop returns the layers of this place, or those of the meadow until its
+// own are there.
+func (s *scene) backdrop() *layers {
+	if l := s.layersOf(&s.here); l != nil {
+		return l
+	}
+	return s.layersOf(&meadow)
 }
 
 // forget lets go of the pictures of other places that nobody saw for a while.
@@ -196,7 +257,7 @@ func (s *scene) follow(hero, foe *core.Fighter, stage int) {
 	if s.stage != stage || s.fights != foe {
 		l := lookOf(foe.Name)
 		s.stage, s.fights = stage, foe
-		s.foe = actor{fig: s.figures[l.figure], tint: l.tint, ring: ringOf(l.figure), home: foeX, dir: -1, hp: 1, x: 190, flowers: 10}
+		s.foe = actor{fig: s.figure(l.figure), tint: l.tint, ring: ringOf(l.figure), home: foeX, dir: -1, hp: 1, x: 190, flowers: 10}
 	}
 	s.act(&s.hero, &s.foe, hero, foe, dt)
 	s.act(&s.foe, &s.hero, foe, hero, dt)

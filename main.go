@@ -14,6 +14,7 @@ const (
 )
 
 func main() {
+	awaitPictures()
 	rl.InitWindow(screenWidth, screenHeight, "One Against")
 	defer rl.CloseWindow()
 	rl.SetTargetFPS(60)
@@ -26,12 +27,19 @@ func main() {
 	view, hud := newScene(), newHUD()
 
 	for !rl.WindowShouldClose() && !g.Done() {
-		g.Update(input(), time.Duration(rl.GetFrameTime()*float32(time.Second)))
-		speaker.play(g)
+		in, waits := input(), view.awaits(g)
+		if !waits {
+			g.Update(in, time.Duration(rl.GetFrameTime()*float32(time.Second)))
+			speaker.play(g)
+		}
 
 		rl.BeginDrawing()
 		rl.ClearBackground(rl.Black)
-		draw(g, view, hud)
+		if waits {
+			drawArrival(g.Screen.(*core.Run), view, hud)
+		} else {
+			draw(g, view, hud)
+		}
 		rl.EndDrawing()
 	}
 }
