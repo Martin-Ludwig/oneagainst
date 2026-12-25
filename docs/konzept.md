@@ -64,6 +64,13 @@ Im Doc offen, so umgesetzt:
 - Die Regeln stehen in `core/challenge.go`, die Listen und Zahlen in `core/content.go`. Gespeichert wird der Schlüssel (`basic/poison`): Zahlen darf man ändern, Schlüssel nicht.
 - `go test ./core -run Fair -v` zeigt, wie oft simulierte Spieler jede Challenge schaffen, und schlägt an, wenn eine unmöglich ist oder nebenbei passiert.
 
+**Finale „First Light“ (Regeln fertig, noch in keiner Liste):** Ein einzelner Kampf auf dem Dach gegen Another (`core/finale.go`, hängt an `World.Finale`).
+
+- Another nimmt die vier Skills, mit denen der Held den Lauf beginnt (`Area.Mirror`). Edelsteine und die Eigenschaften der Ausrüstung hat nur der Held.
+- 352 Leben, 43 % Schaden, 0,5 s Pause zwischen zwei Zügen. Die Pause hilft langsamen Spielern mehr als weniger Leben. Ab 50 % Schaden wird es sprunghaft schwerer: Schaden wird gerundet, darunter macht 1 Burn eines Gegners 0 Schaden, ab da 1. Das gilt für alle Gegner.
+- Siege in der Simulation über alle 11.089 erreichbaren Loadouts: gut 100 % (21 s), durchschnittlich 99 % (28 s), langsam 74 % (40 s). Aussichtslos ist für gute Spieler keines, für durchschnittliche sechs, alle mit Parting Howl ohne Helfer und zwei Skills, die nur schützen. Nachmessen: `go test ./core -run Rival -search -v` (anderthalb Minuten).
+- Belohnung: 40 Gold und höchstens 12 Erfahrung, weil weniger als acht Kämpfe (`fullRun`) weniger Erfahrung zahlen. Keine Scouts, kein Pack. Je Minute bringt Neon Alley mehr, das hält ein Test fest.
+
 **Achievements:** Gehören zur Welt und laufen über viele Läufe. Die sechs spielbaren Gebiete sind die erste Welt, „Green World“ (Name vorläufig). Jedes gibt 3 Vorräte.
 
 **Freischalten:** Ein gewonnener Lauf gibt nur Gold und Erfahrung. Skills finden die Scouts: Jedes Gebiet hat einen Auftrag mit drei Schritten. Ein gewonnener Lauf füllt einen, ein angeheuerter Scout für Gold auch (Preis: das Zehnfache des Goldes je Gegner, etwas weniger als ein Lauf einbringt). Ein fertiger Auftrag bringt ein Booster-Pack mit bis zu drei zufälligen Skills des Gebiets, die man noch nicht hat; danach beginnt er von vorn. Sind alle Skills gefunden, enthält das Pack nur noch Material. Bei Niederlage gibt es keinen Schritt. Seltene Skills (`rareSkills` in `core/content.go`, ein großer Zug je Gebiet außer dem ersten) zieht man fünfmal seltener als gewöhnliche. Außerdem liegt in jedem Pack Material (siehe „Edelsteine“), aber nie Gold. Neue Spieler und alte Spielstände besitzen Blade, Blood, Poison, Kick, Quick Jab, Breather und Heavy Swing.

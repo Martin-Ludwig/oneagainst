@@ -14,7 +14,7 @@ var firstLight = Area{
 	},
 	Stages: 1, Gold: 8, Mirror: true,
 	Challenges: []Challenge{
-		{"boss", Goal{"Face Another", (*Run).won}},
+		{bossKey, Goal{"Face Another", (*Run).won}},
 		{"perfects", perfectsInARow(10)},
 		{"noheal", winWithoutHealing()},
 		{"time", winWithin(20 * time.Second)},
