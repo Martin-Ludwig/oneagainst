@@ -167,9 +167,8 @@ func (h *hud) areas(g *core.Game, m *core.Menu, view *scene) {
 			if p.Has(part) {
 				c = gold
 			}
-			box(x, y+180, w, 26, with(ink, 0.7))
-			h.partSign(p, part, x+18, y+204, 0.25)
-			h.text(part.Name, x+34, y+186, 2, 0, c)
+			h.partSign(p, part, x+146, y+200, 1)
+			h.text(part.Name, x+10, y+186, 2, 0, c)
 		}
 		h.text(a.Place, mid, y+216, 2, 0.5, color)
 		if shut {
