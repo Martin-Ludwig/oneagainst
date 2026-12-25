@@ -39,8 +39,61 @@ def mix(a, b, t):
     return out
 
 
-def draw(p):
-    c = Canvas(W, H, OX, OY, yaw=30, pitch=8)
+def scarf_tails(c, p, s0):
+    """The ends of the scarf behind the hero, blown to the back."""
+    w = p['wind']
+    for i, (ln, dr, zz, ph) in enumerate(((27, -3.5, 1.5, 0), (19, -13, -3, 1.7))):
+        pts = []
+        for t in np.linspace(0, 1, 12):
+            wave = np.sin(ph + w * 2 * np.pi - t * 5.2) * 2.7 * t
+            pts.append(s0 + np.array([-ln * t, dr * t * t + wave + 1.5 * np.sin(t * 3.1), zz * t]))
+        c.tube(pts, [2.0, 2.6, 3.0, 3.0, 2.4, 1.0], 'scarf')
+
+
+def scarf_wrap(c, neck, T):
+    c.blob(neck + T @ np.array([.3, .4, 0]), (6.2, 2.7, 6.4), 'scarf', R=T)
+    c.blob(neck + T @ np.array([1.0, 2.4, 0]), (5.2, 2.1, 5.4), 'scarf', R=T)
+
+
+def head(c, p, neck):
+    Hd = rot('z', -p['lean'] * .35 - p['nod'])
+    hc = neck + np.array([p['head'][0] + 1.0, 9.6 + p['head'][1], 0])
+    h = lambda v: hc + Hd @ np.array(v, float)
+    c.blob(hc, (8.0, 7.6, 7.6), 'skin', R=Hd)
+    c.blob(h((1.8, -3.2, 0)), (5.8, 4.4, 5.8), 'skin', R=Hd, new=False)
+    c.blob(h((-1.6, -.6, 7.2)), (1.7, 2.3, 1.2), 'skin', R=Hd)        # ear
+    c.blob(h((-2.4, 2.6, 0)), (8.4, 7.6, 8.6), 'hair', R=Hd)
+    c.blob(h((-4.4, -1.6, 0)), (5.6, 6.0, 7.4), 'hair', R=Hd, new=False)
+    spikes = [  # start, direction, length, thickness
+        ((3.5, 7.8, 3.5), (1, -.45, .45), 6.8, 2.9), ((4.5, 7.6, -1), (1, -.45, -.1), 6.5, 2.8),
+        ((1.0, 7.2, 6), (.35, -1, .45), 6.2, 2.7), ((2.5, 9, 1), (.75, .55, .2), 6.5, 3.0),
+        ((-2, 9.5, 2), (.1, 1, .2), 6, 3.2), ((-5.5, 8, 1), (-.8, .75, .1), 7.5, 3.4),
+        ((-8, 4, 2), (-1, .28, .1), 7.5, 3.4), ((-8, 0, 2.5), (-1, -.25, .1), 7, 3.3),
+        ((-6.5, -4, 3), (-.8, -.7, .15), 6, 3.0), ((-1.8, 2.5, 8), (-.15, -1, .15), 7, 2.4),
+    ]
+    for s, d, ln, th in spikes:
+        d = np.array(d, float); d /= np.linalg.norm(d)
+        s = np.array(s, float)
+        c.tube([h(s), h(s + d * ln * .55 + np.array([0, .5, 0])), h(s + d * ln)], [th, th * .75, .5], 'hair')
+
+    ink, white = hexc('241430'), hexc('ffffff')
+    e1, e2 = h((7.0, -.6, 3.4)), h((7.4, -.6, -2.6))
+    if p['eyes'] == 'open':
+        c.dot(e1, 2, 4, ink); c.dot(e1, 1, 1, white, dx=0, dy=-1)
+        c.dot(e2, 2, 4, ink); c.dot(e2, 1, 1, white, dx=0, dy=-1)
+    elif p['eyes'] == 'fierce':
+        for e, s in ((e1, 1), (e2, -1)):
+            c.dot(e, 2, 3, ink, dy=1); c.dot(e, 1, 1, white, dy=0)
+            c.dot(e, 3, 1, hexc('66303a'), dy=-2)
+    else:
+        for e in (e1, e2): c.dot(e, 3, 1, ink, dy=1)
+
+
+def draw(p, mats=MATS, tails=scarf_tails, wrap=scarf_wrap, head=head, left=False):
+    """Another wears the same coat and knows the same moves, so art/another.py brings its own tails, wrap and head.
+    left: looks to the left, with the sun still on the right."""
+    ox = W - OX if left else OX
+    c = Canvas(W, H, ox, OY, yaw=30, pitch=8, mirror=left)
     if p['body']:
         c.world = rot('z', p['body']); c.shift = np.array([0, p['body_y'], 0.])
     pel = np.array(p['pelvis'], float)
@@ -77,15 +130,7 @@ def draw(p):
     c.tube([at((5.0, 4.6, 1.5)), at((5.6, 8, 1.7)), at((5.0, 11 + b, 1.9))], [.75, .75, .75], 'trim')
 
     neck = at((.8, 16 + b, 0))
-    # scarf tails behind, blown to the back
-    w = p['wind']
-    s0 = at((-3.4, 15 + b, 2.4))
-    for i, (ln, dr, zz, ph) in enumerate(((27, -3.5, 1.5, 0), (19, -13, -3, 1.7))):
-        pts = []
-        for t in np.linspace(0, 1, 12):
-            wave = np.sin(ph + w * 2 * np.pi - t * 5.2) * 2.7 * t
-            pts.append(s0 + np.array([-ln * t, dr * t * t + wave + 1.5 * np.sin(t * 3.1), zz * t]))
-        c.tube(pts, [2.0, 2.6, 3.0, 3.0, 2.4, 1.0], 'scarf')
+    tails(c, p, at((-3.4, 15 + b, 2.4)))
 
     # arms: far arm first
     def arm(sh, hand, bend, near):
@@ -105,56 +150,22 @@ def draw(p):
     yaw, el, roll = p['blade']
     B = rot('z', el) @ rot('y', -yaw * .4) @ rot('x', roll)
     q = lambda v: hr + B @ np.array(v, float)
-    c.tube([q((-4.5, 0, 0)), q((2.2, 0, 0))], [1.2, 1.2], 'grip')
-    c.blob(q((-5.2, 0, 0)), 1.6, 'trim')
-    c.tube([q((2.6, 4.4, 0)), q((3.4, 0, 0)), q((2.6, -4.4, 0))], [1.2, 1.7, 1.2], 'trim')
-    prof = [(4, 2.0), (10, 2.7), (18, 3.6), (24, 3.1), (31, 0)]
-    c.new()
-    for (x0, r0), (x1, r1) in zip(prof, prof[1:]):
-        c.poly([q((x0, 0, .5)), q((x1, 0, .5)), q((x1, r1, 0)), q((x0, r0, 0))], 'steel', normal=np.array([.35, .75, .5]), new=False)
-    c.new()
-    for (x0, r0), (x1, r1) in zip(prof, prof[1:]):
-        c.poly([q((x0, 0, .5)), q((x1, 0, .5)), q((x1, -r1, 0)), q((x0, -r0, 0))], 'steel', normal=np.array([.1, .1, .9]), new=False)
+    if not p.get('unarmed'):
+        c.tube([q((-4.5, 0, 0)), q((2.2, 0, 0))], [1.2, 1.2], 'grip')
+        c.blob(q((-5.2, 0, 0)), 1.6, 'trim')
+        c.tube([q((2.6, 4.4, 0)), q((3.4, 0, 0)), q((2.6, -4.4, 0))], [1.2, 1.7, 1.2], 'trim')
+        prof = [(4, 2.0), (10, 2.7), (18, 3.6), (24, 3.1), (31, 0)]
+        c.new()
+        for (x0, r0), (x1, r1) in zip(prof, prof[1:]):
+            c.poly([q((x0, 0, .5)), q((x1, 0, .5)), q((x1, r1, 0)), q((x0, r0, 0))], 'steel', normal=np.array([.35, .75, .5]), new=False)
+        c.new()
+        for (x0, r0), (x1, r1) in zip(prof, prof[1:]):
+            c.poly([q((x0, 0, .5)), q((x1, 0, .5)), q((x1, -r1, 0)), q((x0, -r0, 0))], 'steel', normal=np.array([.1, .1, .9]), new=False)
 
-    # scarf wrap
-    N = T
-    c.blob(neck + N @ np.array([.3, .4, 0]), (6.2, 2.7, 6.4), 'scarf', R=T)
-    c.blob(neck + N @ np.array([1.0, 2.4, 0]), (5.2, 2.1, 5.4), 'scarf', R=T)
-
-    # head
-    Hd = rot('z', -p['lean'] * .35 - p['nod'])
-    hc = neck + np.array([p['head'][0] + 1.0, 9.6 + p['head'][1], 0])
-    h = lambda v: hc + Hd @ np.array(v, float)
-    c.blob(hc, (8.0, 7.6, 7.6), 'skin', R=Hd)
-    c.blob(h((1.8, -3.2, 0)), (5.8, 4.4, 5.8), 'skin', R=Hd, new=False)
-    c.blob(h((-1.6, -.6, 7.2)), (1.7, 2.3, 1.2), 'skin', R=Hd)        # ear
-    c.blob(h((-2.4, 2.6, 0)), (8.4, 7.6, 8.6), 'hair', R=Hd)
-    c.blob(h((-4.4, -1.6, 0)), (5.6, 6.0, 7.4), 'hair', R=Hd, new=False)
-    spikes = [  # start, direction, length, thickness
-        ((3.5, 7.8, 3.5), (1, -.45, .45), 6.8, 2.9), ((4.5, 7.6, -1), (1, -.45, -.1), 6.5, 2.8),
-        ((1.0, 7.2, 6), (.35, -1, .45), 6.2, 2.7), ((2.5, 9, 1), (.75, .55, .2), 6.5, 3.0),
-        ((-2, 9.5, 2), (.1, 1, .2), 6, 3.2), ((-5.5, 8, 1), (-.8, .75, .1), 7.5, 3.4),
-        ((-8, 4, 2), (-1, .28, .1), 7.5, 3.4), ((-8, 0, 2.5), (-1, -.25, .1), 7, 3.3),
-        ((-6.5, -4, 3), (-.8, -.7, .15), 6, 3.0), ((-1.8, 2.5, 8), (-.15, -1, .15), 7, 2.4),
-    ]
-    for s, d, ln, th in spikes:
-        d = np.array(d, float); d /= np.linalg.norm(d)
-        s = np.array(s, float)
-        c.tube([h(s), h(s + d * ln * .55 + np.array([0, .5, 0])), h(s + d * ln)], [th, th * .75, .5], 'hair')
-
-    ink, white = hexc('241430'), hexc('ffffff')
-    e1, e2 = h((7.0, -.6, 3.4)), h((7.4, -.6, -2.6))
-    if p['eyes'] == 'open':
-        c.dot(e1, 2, 4, ink); c.dot(e1, 1, 1, white, dx=0, dy=-1)
-        c.dot(e2, 2, 4, ink); c.dot(e2, 1, 1, white, dx=0, dy=-1)
-    elif p['eyes'] == 'fierce':
-        for e, s in ((e1, 1), (e2, -1)):
-            c.dot(e, 2, 3, ink, dy=1); c.dot(e, 1, 1, white, dy=0)
-            c.dot(e, 3, 1, hexc('66303a'), dy=-2)
-    else:
-        for e in (e1, e2): c.dot(e, 3, 1, ink, dy=1)
-    img, twin = c.finish(MATS, front=1)
-    ax = lambda v: [round(float(t), 1) for t in (lambda s: (s[0] - OX, s[1] - (H - OY)))(c.project(v))]
+    wrap(c, neck, T)
+    head(c, p, neck)
+    img, twin = c.finish(mats, front=-1 if left else 1)
+    ax = lambda v: [round(float(t), 1) for t in (lambda s: (s[0] - ox, s[1] - (H - OY)))(c.project(v))]
     return img, twin, dict(hilt=ax(q((4, 0, 0))), tip=ax(q((31, 0, 0))), off=ax(hr if False else np.array(p['handL'])))
 
 

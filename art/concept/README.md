@@ -1,0 +1,8 @@
+# Konzeptbilder
+
+`python3 art/concept/arc1.py <Ordner> [Bild ...]` zeichnet die Bilder zu Arc 1 der Story aus den Figuren und Ebenen des Spiels. Nichts davon ist im Spiel, was hineinkommt, entscheidet der Game Designer.
+
+- `../another.py`: Another mit allen Posen des Helden und vier eigenen, im Format der anderen Figuren.
+- `roof.py`: das Dach des Uhrturms in den fünf Ebenen eines Gebiets (`far`, `mid`, `ground`, `near`, `rays`).
+- `ship.py`: das Schiff mit und ohne seine Teile, dazu die sechs Teile aus Arc 1.
+- `stage.py`: setzt Ebenen und Figuren so zusammen wie das Spiel.
