@@ -36,6 +36,8 @@ func (s *scene) draw(hero, foe *core.Fighter, progress float32) {
 	hf, ff := s.picture(&s.hero, hero, foe), s.picture(&s.foe, foe, hero)
 	s.shade(&s.hero, hf, hero)
 	s.shade(&s.foe, ff, foe)
+	s.dim(&s.foe, foe)
+	s.dim(&s.hero, hero)
 
 	s.light(func() { // what charges a big move glows from behind
 		for _, a := range []*actor{&s.hero, &s.foe} {
@@ -188,6 +190,14 @@ func (s *scene) shade(a *actor, f frame, state *core.Fighter) {
 	drawShadow(a.fig.base, f, x, groundY, 0.46*fade*(1-0.5*s.hush))
 }
 
+// dim makes it darker behind a fighter, so that it stands out in every place.
+func (s *scene) dim(a *actor, state *core.Fighter) {
+	drawAround(s.shadow, a.home+a.x-a.knock*a.dir, 212, a.ring*2.8, 230, 0, white(0.38*a.presence(state)*(1-s.hush)))
+}
+
+// keyLight falls on the fighters only.
+var keyLight = rl.Color{R: 255, G: 244, B: 226, A: 255}
+
 // presence is how solid an actor is: a fallen foe fades away.
 func (a *actor) presence(f *core.Fighter) float32 {
 	if f.Alive() || a.dir > 0 {
@@ -212,6 +222,7 @@ func (s *scene) drawActor(a *actor, f frame, state, foe *core.Fighter) {
 
 	// The light twin answers to every light in the scene.
 	s.light(func() {
+		drawFrame(a.fig.light, f, x, groundY, rl.Fade(keyLight, 0.22*fade*(1-s.hush)))
 		if n := state.Has(core.Rage); n > 0 && state.Alive() {
 			drawFrame(a.fig.light, f, x, groundY, rl.Fade(rl.Red, min(0.25+0.12*float32(n), 0.9)))
 		}
