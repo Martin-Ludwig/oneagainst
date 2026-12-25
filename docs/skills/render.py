@@ -86,17 +86,14 @@ p("### Auslöser für Passives", "")
 table(["Auslöser", "Wann"], [[f"`{t['id']}`", t["rule"]] for t in V["triggers"]])
 p("### Bedingungen für Boni", "")
 table(["Bedingung", "Erfüllt, wenn"], [[f"`{c['id']}`", c["rule"]] for c in V["conditions"]])
+p("### Folgeeffekte", "",
+  "Skills, die Kraft kosten, haben keine Combo. Sie sind ein einzelner Zug und hinterlassen etwas: einen Zustand, einen Passive oder einen Folgeeffekt für den nächsten Zug eines anderen Skills.", "")
+table(["Wartet auf", "Welcher Zug ihn auslöst"], [[f"`{f['id']}`", f["rule"]] for f in V["follows"]])
 p("### Effekte", "")
 table(["Effekt", "Was er tut", "Stand"], [[f"`{e['id']}`", e["rule"], STAND[e["exists"]]] for e in V["effects"]])
 p("### Regeln", "", *("- " + t for t in R["text"]), "",
   "Cleanse entfernt in dieser Reihenfolge: " + ", ".join(NAME[i] for i in V["cleanseOrder"]) + ".",
-  "Strip: " + ", ".join(NAME[i] for i in V["stripOrder"]) + ".", "",
-  "### Was sich gegenüber heute ändert", "",
-  "- Blade und Kick bleiben genau gleich, ebenso Zeiten und Kosten von Poison und Blood.",
-  "- Plague macht 14 statt 12 je Stapel. Gift hat eine Grenze von 10 Stapeln.",
-  "- Blood ist jetzt der Heil-Slot: Life Drain 14 Schaden und 14 Heilung statt 12 und 12, danach 4 s Abklingzeit.",
-  "- Nach einem Unterbrechen ist man 4 s immun. Sonst könnten vier Unterbrecher einen Gegner einfrieren.",
-  "- Die Gegner im Jungle und auf dem Friedhof benutzen die neuen Sets.", "")
+  "Strip: " + ", ".join(NAME[i] for i in V["stripOrder"]) + ".", "")
 
 for t in D["sets"]:
     o = ORDER[t["id"]]
@@ -104,7 +101,8 @@ for t in D["sets"]:
     p(f"## {t['name']}", "", f"**{t['playstyle']}**", "", "Farben: " + " ".join(f"`{c}`" for c in t["palette"]), "")
     table(["Skill", "Slot", "Zeit, Kraft", "Text im Spiel"],
           [[f"**{s['name']}**", f"{SLOT[s['slot']]}<br>{shape(s)}", cost(s),
-            s["text"] + (f"<br>*Passive: {s['passive']['text']}*" if s["passive"] else "")] for s in mine])
+            s["text"] + (f"<br>*Passive: {s['passive']['text']}*" if s["passive"] else "")
+            + "".join(f"<br>*Next: {st['follow']['text']}*" for st in s["stages"] if st["follow"])] for s in mine])
     p("**Was man beim Treffer sieht**", "")
     for s in mine:
         if len(s["stages"]) == 1:
@@ -129,7 +127,7 @@ p("## Balance", "",
   f"- Heilung und Shield zusammen höchstens {str(B['maxSafePerSecond']).replace('.', ',')} pro Sekunde. Das ist die wichtigste Grenze: Gegner machen nur etwa 3 bis 6 Schaden pro Sekunde",
   "", "Daraus folgt: Heilung ist groß, aber etwa einmal pro Kampf. Alle Skills liegen im Rahmen (`balance.py`).", "",
   "Zusätzlich spielt ein simulierter Held ganze Läufe. Zur Eichung lief Blade, Blood, Poison und Kick auf der Green Meadow: 8,5 s je Kampf. Der Go-Test des heutigen Spiels misst dort 8,7 s.", "",
-  "Siege von 20 Läufen, durchschnittlicher Spieler:", "")
+  "Siege von 20 Läufen, durchschnittlicher Spieler (gemessen am ersten Entwurf, vor den Folgeeffekten; aktuelle Werte misst `go test ./core -run Balance -v`):", "")
 RUNS = [("Green Meadow", 20, 20), ("Cinder Works", 20, 20), ("Jungle", 16, 20), ("Broken Quarry", 16, 20), ("Mosswood", 19, 20), ("Graveyard", 19, 20),
         ("Silent Lake", 6, 20), ("Dusk Rooftops", 14, 20), ("Glass Fair", 9, 20), ("Thunder Mast", 20, 20), ("Midnight Tower", 1, 20), ("The Mute Opera", 9, 20), ("Neon Alley", 16, 17)]
 table(["Area", "Loadout von heute", "Loadout aus dem Set"], RUNS)

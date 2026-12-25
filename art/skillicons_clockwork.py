@@ -40,29 +40,7 @@ def f(c):
 def base(c, y=42): c.put(rect(9, y, 39, y + 5, 1.6), ramp('17232c 2f4858 4c6a74 8a9a94 c2c8b4'), 2); c.put(rect(13, y - 2.6, 35, y + .6, 1), BRASS, 1.4)
 
 
-@icon('clock_spring', 0)
-def f(c):
-    c.bg(B_CLOCK, 24, 22, 28, .5, seed=4)
-    base(c); coil(c, 15, 39, 3, 7, 3)
-    with at(24, 15): key(c, 1.)
-
-
-@icon('clock_spring', 1)
-def f(c):
-    c.bg(B_CLOCK, 24, 24, 32, .75, seed=5)
-    base(c); coil(c, 17, 39, 4, 9.6, 3.6)
-    with at(24, 16, 0, 1.08): key(c, .55)
-
-
-@icon('clock_spring', 2)
-def f(c):
-    c.bg(ramp('17161c 2a2026 4a2c26 7a4426 b0682c e09a3e ffcf6a ffefb8'), 24, 28, 36, .95, rays=8, seed=6)
-    c.halo(rect(12, 20, 36, 40), 'ffb04a', 9, .8)
-    base(c); coil(c, 20, 39.4, 5, 12.6, 4, HOT)
-    with at(24, 18, 0, 1.16): key(c, 1.)
-
-
-@icon('clock_spring', 3)
+@icon('clock_spring')
 def f(c):
     c.bg(ramp('2a2026 7a4426 b0682c e09a3e ffcf6a ffefb8 ffffff'), 24, 26, 38, 1.3, rays=14, seed=7)
     base(c, 43)
@@ -114,14 +92,7 @@ def pendulum(c, a, cols, r=10):
     c.put(rect(17, -2, 31, 4, 1.4), ramp('17232c 2f4858 4c6a74 8a9a94 c2c8b4'), 2)
 
 
-@icon('clock_pendulum', 0)
-def f(c):
-    c.bg(B_CLOCK, 14, 30, 32, .6, seed=10)
-    c.fire(arc(24, 1, 33, 92, 104, [0, 4]), ramp('4c6a74 7f8f80'), 2)
-    pendulum(c, 24, BRASS)
-
-
-@icon('clock_pendulum', 1)
+@icon('clock_pendulum')
 def f(c):
     c.bg(B_CLOCK, 34, 30, 38, 1., seed=11)
     for r, w in ((26, 4), (33, 9), (40, 4)): c.fire(arc(24, 1, r, 142, 72, [0, w * .6, w]), ramp('8a5a2a d99a3a ffd56e fff6c8'), 1.4, halo='ffcf62' if r == 33 else None, hr=5, hk=.5)

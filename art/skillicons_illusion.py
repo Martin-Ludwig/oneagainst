@@ -120,20 +120,7 @@ def card(c, x, y, a, face, sym, glow=None, back=False):
 C_RED, C_GREEN, C_BLACK = ramp('6a1020 a81c30 d8364a f06a70'), ramp('0f3a24 1f6a3a 2f9448 5cc070'), ramp('08060e 14101f 241c38 40346a')
 
 
-@icon('illusion_cards', 0)
-def f(c):
-    c.bg(B_ILLUSION, 24, 22, 30, .6, seed=7)
-    card(c, 24, 24, -6, C_RED, 'flame')
-
-
-@icon('illusion_cards', 1)
-def f(c):
-    c.bg(B_ILLUSION, 24, 22, 34, .85, seed=8)
-    card(c, 16, 23, -17, C_RED, 'flame')
-    card(c, 29, 25, 11, C_GREEN, 'drop')
-
-
-@icon('illusion_cards', 2)
+@icon('illusion_cards')
 def f(c):
     c.bg(B_ILLUSION, 26, 22, 38, 1.15, rays=10, seed=9)
     card(c, 12, 26, -32, C_RED, 'flame'); card(c, 21, 22, -12, C_GREEN, 'drop')

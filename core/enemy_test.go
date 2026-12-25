@@ -25,21 +25,22 @@ func fightBack(e *Enemy, hero *Fighter, d time.Duration) []string {
 
 var spitter = EnemyKind{Name: "Spider", HP: 100, Power: 40, Pause: 200 * time.Millisecond, Skills: []string{"basic_blade", "basic_poison"}}
 
-func TestEnemySavesUpForAChain(t *testing.T) {
+func TestEnemySavesUpForASkill(t *testing.T) {
 	hero := newHero(defaultLoadout)
 	e := newEnemy(spitter, 1, false)
+	e.Energy = 0
 	got := fightBack(&e, &hero, 6*time.Second)
-	want := []string{"Strike", "Stab", "Final Blow", "Poison", "Poison Cloud", "Plague"}
+	want := []string{"Strike", "Stab", "Final Blow", "Poison", "Strike"}
 	if len(got) < len(want) || !slices.Equal(got[:len(want)], want) {
 		t.Errorf("moves = %v, want %v first", got, want)
 	}
 }
 
-func TestInterruptedEnemyGivesUpTheChain(t *testing.T) {
+func TestInterruptedEnemyGivesUpTheSkill(t *testing.T) {
 	hero := newHero(defaultLoadout)
 	e := newEnemy(spitter, 1, false)
 	e.Energy = 10
-	for e.Bar.Move != &poisonSkill.Stages[2] {
+	for e.Bar.Move != &poisonSkill.Stages[0] {
 		fightBack(&e, &hero, frame)
 	}
 	hero.press(kick, &e.Fighter)
@@ -50,7 +51,7 @@ func TestInterruptedEnemyGivesUpTheChain(t *testing.T) {
 		t.Errorf("moves after the daze = %v, want the attack first", got)
 	}
 	if e.Energy < 5 {
-		t.Errorf("energy = %d, the interrupted finisher should not be paid", e.Energy)
+		t.Errorf("energy = %d, the interrupted poison should not be paid", e.Energy)
 	}
 }
 

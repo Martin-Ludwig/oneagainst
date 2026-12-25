@@ -99,13 +99,7 @@ def cross(c, r, w, col, gap=0., ticks=True):
             if ticks: c.flat(line([(-r * .7 - 5, -r * .7 - 1), (-r * .7 - 5, -r * .7 - 5), (-r * .7 - 1, -r * .7 - 5)], w, False), col, .36)
 
 
-@icon('neon_rail', 0)
-def f(c):
-    c.bg(B_NEON, 24, 24, 28, .5, seed=6); chip_grid(c)
-    cross(c, 14, 1.3, 'ff2e93'); c.flat(ring(24, 24, 7, 1.1), 'a01460', .36); c.flat(ell(24, 24, 1.4), 'ff8ac4', .4)
-
-
-@icon('neon_rail', 1)
+@icon('neon_rail')
 def f(c):
     c.bg(B_NEON, 24, 24, 40, 1.1, rays=12, seed=7)
     c.fire(line([(-3, 37), (24, 24), (51, 11)], [15, 13, 15], False), ramp('ff2e93 ff8ac4 ffe0f0 ffffff'), 1.5, halo='ff8ac4', hr=8, hk=.8)

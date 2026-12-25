@@ -109,6 +109,9 @@ func (s *Skill) check() error {
 	if s.Slot == Auto && (s.Cooldown > 0 || s.Instant() || s.cost() > 0) {
 		return errors.New("an auto attack is free and fills the bar")
 	}
+	if len(s.Stages) > 1 && s.cost() > 0 {
+		return errors.New("only a free skill has a combo")
+	}
 	if s.Slot == Heal && !slices.ContainsFunc(s.Stages, func(m Move) bool { return m.Heals() }) {
 		return errors.New("does not heal")
 	}
@@ -128,6 +131,11 @@ func (s *Skill) check() error {
 				return err
 			}
 		}
+		if m.Follow != nil {
+			if err := m.Follow.check(); err != nil {
+				return fmt.Errorf("follow-up: %w", err)
+			}
+		}
 	}
 	if p := s.Passive; p != nil {
 		triggers := []string{onAlways, onInterval, onFightStart, onAutoHit, onEarlyFinish, onHitTaken, onInterrupt, onLowHP}
@@ -145,6 +153,25 @@ func (s *Skill) check() error {
 		return checkEffects(p.Effects, p.Trigger == onAlways)
 	}
 	return nil
+}
+
+func (l *Follow) check() error {
+	if !slices.Contains([]string{byAny, byHit, byAuto, byHeal}, l.On) {
+		return fmt.Errorf("unknown move %q", l.On)
+	}
+	if l.Text == "" {
+		return errors.New("has no text")
+	}
+	// A move that does nothing to the foe cannot miss, and stays so.
+	if (l.On == byAny || l.On == byHeal) && slices.ContainsFunc(l.Effects, Effect.aims) {
+		return errors.New("only a hit can do something to the foe")
+	}
+	if l.If != nil {
+		if err := l.If.check(); err != nil {
+			return err
+		}
+	}
+	return checkEffects(l.Effects, false)
 }
 
 func checkEffects(effects []Effect, always bool) error {

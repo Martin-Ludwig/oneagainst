@@ -12,6 +12,7 @@ STATUS = {s["id"]: s for s in V["statuses"]}
 TRIGGERS = {t["id"] for t in V["triggers"]}
 CONDITIONS = {c["id"]: c["fields"] for c in V["conditions"]}
 EFFECTS = {e["id"]: e["fields"] for e in V["effects"]}
+FOLLOWS = {f["id"] for f in V["follows"]}
 MODES = {m["id"] for m in V["comboModes"]}
 SKILLS = {s["id"]: s for s in D["skills"]}
 SETS = {s["id"]: s for s in D["sets"]}
@@ -121,10 +122,12 @@ def check_skill(s):
         for e in p["effects"]:
             check_effect(w + " passive", e, p)
 
+    if len(s["stages"]) > 1 and any(st["energy"] < 0 for st in s["stages"]):
+        bad(w, "only a free skill has a combo")
     heals = damages = False
     for n, st in enumerate(s["stages"], 1):
         x = f"{w} stage {n}"
-        fields(x, st, "name", "chargeMs", "energy", "big", "effects", "bonus", "impact", "icon")
+        fields(x, st, "name", "chargeMs", "energy", "big", "effects", "bonus", "follow", "impact", "icon")
         text(x, st["name"], 14, True)
         text(x, st["impact"], 200)
         text(x, st["icon"], 200, True)
@@ -142,6 +145,24 @@ def check_skill(s):
             check_condition(x + " bonus", b["if"])
             for e in b["effects"]:
                 check_effect(x + " bonus", e)
+        f = st["follow"]
+        if f:
+            y = x + " follow"
+            fields(y, f, "on", "if", "effects", "text")
+            if f["on"] not in FOLLOWS:
+                bad(y, f"waits for the unknown move {f['on']}")
+            text(y, f["text"], 60, True)
+            if f["if"]:
+                check_condition(y, f["if"])
+            for e in f["effects"]:
+                check_effect(y, e)
+                if f["on"] in ("any", "heal") and (e["do"] not in ("heal", "gain_energy") and e.get("to") != "self"):
+                    bad(y, "only a hit can do something to the foe")
+        # Whoever pays gets something that lasts longer than the move.
+        lasting = ("apply", "interrupt", "speed_cooldowns")
+        if st["energy"] < 0 and not f and not s["passive"] and not any(
+                e["do"] in lasting for e in st["effects"] + [e for b in st["bonus"] for e in b["effects"]]):
+            bad(x, "costs energy and leaves nothing behind")
         heals |= any(e["do"] == "heal" for e in st["effects"])
         damages |= any(e["do"] == "damage" for e in st["effects"])
         if s["slot"] == "auto" and st["energy"] < 0:
@@ -171,8 +192,11 @@ def words(set_id):
             continue
         p = s["passive"]
         out.add("combo:" + s["combo"])
+        follows = [st["follow"] for st in s["stages"] if st["follow"]]
+        out |= {"follow:" + f["on"] for f in follows}
         effects = [e for st in s["stages"] for e in st["effects"] + [x for b in st["bonus"] for x in b["effects"]]]
-        conditions = [b["if"] for st in s["stages"] for b in st["bonus"]]
+        effects += [e for f in follows for e in f["effects"]]
+        conditions = [b["if"] for st in s["stages"] for b in st["bonus"]] + [f["if"] for f in follows if f["if"]]
         if p:
             out.add("trigger:" + p["trigger"])
             effects += p["effects"]
@@ -261,7 +285,7 @@ for o in D["buildOrder"]:
         bad(f"buildOrder {o['set']}", f"newVocabulary should be {sorted(new)}")
     known |= new
 every = {"status:" + i for i in STATUS} | {"trigger:" + i for i in TRIGGERS} | {"condition:" + i for i in CONDITIONS} \
-    | {"effect:" + i for i in EFFECTS} | {"combo:" + i for i in MODES} | {"stat:" + i for i in V["stats"]}
+    | {"effect:" + i for i in EFFECTS} | {"combo:" + i for i in MODES} | {"follow:" + i for i in FOLLOWS} | {"stat:" + i for i in V["stats"]}
 for i in sorted(every - known):
     bad("vocabulary", f"{i} is used by no skill")
 once("cleanseOrder", V["cleanseOrder"])

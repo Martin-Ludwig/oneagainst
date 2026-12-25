@@ -313,6 +313,24 @@
     ]
    }
   ],
+  "follows": [
+   {
+    "id": "hit",
+    "rule": "Ein Zug, der Schaden macht"
+   },
+   {
+    "id": "auto",
+    "rule": "Der Grundangriff"
+   },
+   {
+    "id": "heal",
+    "rule": "Der Heil-Skill"
+   },
+   {
+    "id": "any",
+    "rule": "Jeder Zug. Nur für Wirkungen auf einen selbst, damit ein Zug ohne Ziel nicht verfehlen kann"
+   }
+  ],
   "effects": [
    {
     "id": "damage",
@@ -419,7 +437,7 @@
   "comboModes": [
    {
     "id": "loop",
-    "rule": "Nach der letzten Stufe beginnt der Skill wieder vorn. Eine Stufe heißt: keine Combo."
+    "rule": "Nach der letzten Stufe beginnt der Skill wieder vorn. Eine Stufe heißt: keine Combo. Nur Skills, die nichts kosten, haben eine."
    },
    {
     "id": "hold",
@@ -471,6 +489,7 @@
   "text": [
    "Eine Stufe wirkt als Ganzes: zuerst werden alle Bedingungen und Stapel gelesen, dann laufen die Effekte in der Reihenfolge der Liste, danach die Boni.",
    "Die Combo bleibt nach jeder Stufe 2,5 s offen. Andere Skills dazwischen sind erlaubt, wie heute.",
+   "Ein Folgeeffekt wartet auf den nächsten Zug eines anderen Skills und kommt zu dessen Wirkung dazu. Passt der Zug nicht, ist er weg. Derselbe Skill erneuert ihn nur. Ein verfehlter Zug verbraucht ihn nicht, das Ende des Kampfs schon.",
    "Die Abklingzeit startet, wenn die Combo sich schließt: nach der letzten Stufe oder wenn das Zeitfenster abläuft.",
    "Schaden = (amount + per) x Power x (1 + Rage + Cracked + Passive, zusammen höchstens +100 %) x 1,5 bei Veil x 0,7 bei Weak. Einmal am Ende runden.",
    "Heilung und Shield hängen nicht von Power ab. Ticks, Hex, Thorns, Helfer und passiver Schaden zählen nur mit Power, gehen durch das Shield, verfehlen nie und lösen nichts aus.",
@@ -552,7 +571,8 @@
    "shield": 0.6,
    "decoy": 4,
    "ally": 6
-  }
+  },
+  "followWeight": 0.8
  },
  "buildOrder": [
   {
@@ -567,11 +587,11 @@
     "condition:has",
     "effect:apply",
     "effect:cleanse",
-    "effect:consume",
     "effect:damage",
     "effect:gain_energy",
     "effect:heal",
     "effect:interrupt",
+    "follow:hit",
     "status:bleed",
     "status:cracked",
     "status:poison",
@@ -592,6 +612,7 @@
    "stages": 10,
    "supplies": 2,
    "newVocabulary": [
+    "effect:consume",
     "effect:modify",
     "stat:damage",
     "status:blind",
@@ -610,6 +631,7 @@
    "supplies": 2,
    "newVocabulary": [
     "combo:hold",
+    "follow:heal",
     "status:ally"
    ],
    "why": "Der Dschungel ist schon im Spiel. Bringt Helfer und die Combo, die oben bleibt."
@@ -620,7 +642,9 @@
    "rank": 3,
    "stages": 10,
    "supplies": 3,
-   "newVocabulary": [],
+   "newVocabulary": [
+    "follow:any"
+   ],
    "why": "Braucht keine einzige neue Regel mehr, nur Daten und Bilder."
   },
   {
@@ -667,6 +691,7 @@
    "supplies": 4,
    "newVocabulary": [
     "condition:hp_below",
+    "follow:auto",
     "status:decoy",
     "status:veil"
    ],
@@ -747,16 +772,16 @@
     {
      "skills": [
       "basic_poison",
-      "basic_blood"
+      "fire_gloves"
      ],
-     "text": "Bloodletting trifft vergiftete Gegner härter"
+     "text": "Der erste Hieb nach Poison trifft je Stapel härter"
     },
     {
      "skills": [
       "basic_barbs",
       "basic_blood"
      ],
-     "text": "Der Dauerschnitt hält die Blutung zwischen den Ketten offen"
+     "text": "Barbed Edge hält die Wunde offen, so heilt der Treffer nach Blood sicher"
     },
     {
      "skills": [
@@ -810,7 +835,7 @@
      "basic_heavy"
     ],
     "look": "Große Heuschrecke mit Dornenarmen",
-    "trick": "Sammelt Kraft für Plague. Der Moment für Kick oder Guard"
+    "trick": "Sammelt Kraft für Poison. Der Moment für Kick oder Guard"
    }
   },
   {
@@ -875,7 +900,7 @@
       "fire_kindling"
      ],
      "look": "Wandelnder Blasebalg auf drei Beinen",
-     "trick": "Spark und Flare kündigen Bonfire an: vorher unterbrechen"
+     "trick": "Pumpt Kraft für Kindling: vorher unterbrechen, dann bleibt auch die Glut aus"
     },
     {
      "id": "slagback",
@@ -930,14 +955,14 @@
       "wild_roar",
       "shadow_knives"
      ],
-     "text": "Rage zählt für jede Messerstufe"
+     "text": "Rage zählt für jedes Messer"
     },
     {
      "skills": [
       "wild_viper",
       "basic_poison"
      ],
-     "text": "Schlangengift füttert Plague"
+     "text": "Schlangengift macht den Treffer nach Poison größer"
     }
    ],
    "area": {
@@ -1052,7 +1077,7 @@
       "earth_slide"
      ],
      "look": "Kiesel mit Armen und schlechter Laune",
-     "trick": "Der dritte Wurf ist der große. Bis dahin Kick aufheben"
+     "trick": "Der Steinschlag ist sein großer Zug. Bis dahin Kick aufheben"
     },
     {
      "id": "mudling",
@@ -1107,7 +1132,7 @@
       "forest_vine",
       "basic_poison"
      ],
-     "text": "Vine Lash legt das Gift für Plague vor"
+     "text": "Vine Lash legt Gift vor, der Treffer nach Poison zählt jeden Stapel"
     },
     {
      "skills": [
@@ -1159,7 +1184,7 @@
       "forest_spores"
      ],
      "look": "Pilz mit weitem Hut und kleinen Augen",
-     "trick": "Mehr Gift auf dem Helden macht Spore Burst stärker"
+     "trick": "Nach Spore Burst bringt sein nächster Treffer noch mehr Gift"
     }
    ],
    "boss": {
@@ -1194,7 +1219,7 @@
       "ritual_call",
       "ritual_howl"
      ],
-     "text": "Drei Gäste rufen, dann alle drei auf einmal"
+     "text": "Zwei Gäste rufen, mit einem Treffer den dritten, dann alle auf einmal"
     },
     {
      "skills": [
@@ -1228,7 +1253,7 @@
       "basic_poison"
      ],
      "look": "Schlurfender Toter mit grüner Haut",
-     "trick": "Langsam, aber Plague tut weh"
+     "trick": "Langsam, aber der Treffer nach Poison tut weh"
     },
     {
      "id": "ghoul",
@@ -1241,7 +1266,7 @@
       "basic_blood"
      ],
      "look": "Hagerer Leichenfresser mit Glocke",
-     "trick": "Life Drain unterbrechen, sonst dauert es ewig"
+     "trick": "Blood unterbrechen, sonst heilt auch sein nächster Treffer"
     },
     {
      "id": "phantom",
@@ -1296,7 +1321,7 @@
       "frost_pick",
       "basic_poison"
      ],
-     "text": "Poison Cloud bremst auch: Ice Pick wird stärker"
+     "text": "Poison bremst auch: Ice Pick wird stärker"
     },
     {
      "skills": [
@@ -1323,7 +1348,7 @@
       "frost_snowball"
      ],
      "look": "Weißer Hase mit Schal",
-     "trick": "Der Ball wächst mit jedem Wurf. Kette stören"
+     "trick": "Die Kugel kommt mit dem nächsten Treffer zurück. Früh unterbrechen"
     },
     {
      "id": "ice_fisher",
@@ -1486,7 +1511,7 @@
       "illusion_cards",
       "fire_flash"
      ],
-     "text": "Red Card gibt Glut für Flashpoint"
+     "text": "Card Trick gibt Glut für Flashpoint"
     },
     {
      "skills": [
@@ -1526,7 +1551,7 @@
       "illusion_cards"
      ],
      "look": "Hai im Frack mit Kartendeck",
-     "trick": "Rot, grün, schwarz: die schwarze Karte ist die große"
+     "trick": "Eine Karte fehlt noch: Grün kommt mit dem nächsten Treffer"
     },
     {
      "id": "ticket_man",
@@ -1636,7 +1661,7 @@
      "storm_kite"
     ],
     "look": "Kapitän mit Wolkenbart und Harpune",
-    "trick": "Blitzt dem Helden in den Finisher. Den dritten Blitz abwehren"
+    "trick": "Blitzt dem Helden in den großen Zug. Den Blitz abwehren"
    }
   },
   {
@@ -1655,7 +1680,7 @@
       "clock_spring",
       "clock_oil"
      ],
-     "text": "Aufgezogen und geölt: Release kommt öfter"
+     "text": "Oil Can holt Zeit, bis die Feder wieder gespannt ist"
     },
     {
      "skills": [
@@ -1689,7 +1714,7 @@
       "clock_spring"
      ],
      "look": "Blechsoldat mit Schlüssel im Rücken",
-     "trick": "Zieht sich dreimal auf. Nach dem dritten Klick muss die Abwehr sitzen"
+     "trick": "Lässt die Feder schnellen, und sie kommt zurück. Beide Male muss die Abwehr sitzen"
     },
     {
      "id": "cuckoo_bird",
@@ -1860,7 +1885,7 @@
       "neon_redline",
       "clock_spring"
      ],
-     "text": "Haste drückt die vier Stufen in kurze Zeit"
+     "text": "Haste und Rage zugleich: der Treffer danach sitzt"
     }
    ],
    "area": {
@@ -1922,7 +1947,7 @@
      "neon_rail"
     ],
     "look": "Turm aus Monitoren mit einem einzigen Auge",
-    "trick": "Lock On kündigt Rail Shot an. Danach zählt nur noch Abwehr"
+    "trick": "Rail Shot macht verwundbar. Danach zählt nur noch Abwehr"
    }
   }
  ],
@@ -1949,6 +1974,7 @@
       }
      ],
      "bonus": [],
+     "follow": null,
      "impact": "Schräger Schnitt über den Gegner, kleine Funken, er zuckt.",
      "icon": "A short sword raised at a slant, plain steel, one thin glint."
     },
@@ -1964,6 +1990,7 @@
       }
      ],
      "bonus": [],
+     "follow": null,
      "impact": "Gerader Stich, eine Lichtspitze tritt hinten aus dem Gegner.",
      "icon": "The same short sword thrust straight ahead, a sharp light line at its tip."
     },
@@ -1979,6 +2006,7 @@
       }
      ],
      "bonus": [],
+     "follow": null,
      "impact": "Der Schlag wirft den Gegner einen Schritt zurück, der Boden bebt, die Zahl ist doppelt so groß.",
      "icon": "The same sword coming down with both hands, blade glowing orange, a wide arc of light behind it."
     }
@@ -2006,6 +2034,7 @@
       }
      ],
      "bonus": [],
+     "follow": null,
      "impact": "Faust und weißer Stern am Kinn, der Kopf ruckt zurück.",
      "icon": "A bandaged fist punching towards the viewer, a small white star at the knuckles."
     }
@@ -2037,6 +2066,7 @@
       }
      ],
      "bonus": [],
+     "follow": null,
      "impact": "Der Held atmet sichtbar aus, Blumen zu seinen Füßen gehen auf, ein Debuff fällt als grauer Tropfen ab.",
      "icon": "An open hand on a chest, a soft white breath swirl rising from it."
     }
@@ -2081,6 +2111,7 @@
       }
      ],
      "bonus": [],
+     "follow": null,
      "impact": "Ein grüner Lichtkreis steigt am Helden hoch, danach öffnet sich jede Sekunde ein Blütenblatt.",
      "icon": "A white bandage roll with a glowing green leaf tucked under the wrap."
     }
@@ -2091,79 +2122,50 @@
    "set": "basic",
    "name": "Blood",
    "slot": "heal",
-   "text": "Cut, bleed, drain: the last stage hits for 14 and heals 14.",
+   "text": "Hit for 8, heal 8 and make the foe bleed for 4 seconds.",
    "passive": null,
-   "cooldown": 4,
+   "cooldown": 5,
    "combo": "loop",
    "stages": [
     {
-     "name": "Cut",
-     "chargeMs": 500,
-     "energy": -1,
-     "big": false,
-     "effects": [
-      {
-       "do": "damage",
-       "amount": 6
-      },
-      {
-       "do": "apply",
-       "status": "bleed",
-       "amount": 3,
-       "to": "foe"
-      }
-     ],
-     "bonus": [],
-     "impact": "Dünner roter Schnitt, einzelne Tropfen fallen im Takt der Blutung.",
-     "icon": "A small pink sickle with one drop at its tip."
-    },
-    {
-     "name": "Bloodletting",
-     "chargeMs": 625,
-     "energy": -2,
-     "big": false,
-     "effects": [
-      {
-       "do": "damage",
-       "amount": 10
-      }
-     ],
-     "bonus": [
-      {
-       "if": {
-        "is": "has",
-        "who": "foe",
-        "status": "poison",
-        "min": 1
-       },
-       "effects": [
-        {
-         "do": "damage",
-         "amount": 5
-        }
-       ]
-      }
-     ],
-     "impact": "Kreuzschnitt, rote Spritzer. Gegen Gift färben sie sich grün und die Zahl wächst.",
-     "icon": "The same sickle, larger, two crossed cuts behind it and three drops."
-    },
-    {
-     "name": "Life Drain",
+     "name": "Blood",
      "chargeMs": 1000,
-     "energy": -3,
+     "energy": -4,
      "big": true,
      "effects": [
       {
        "do": "damage",
-       "amount": 14
+       "amount": 8
       },
       {
        "do": "heal",
-       "amount": 14
+       "amount": 8
+      },
+      {
+       "do": "apply",
+       "status": "bleed",
+       "amount": 4,
+       "to": "foe"
       }
      ],
      "bonus": [],
-     "impact": "Ein roter Strahl zieht vom Gegner zum Helden, beide Zahlen erscheinen gleichzeitig.",
+     "follow": {
+      "on": "hit",
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "bleed",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 10
+       }
+      ],
+      "text": "A hit on a bleeding foe heals 10."
+     },
+     "impact": "Ein roter Schnitt, einzelne Tropfen fallen im Takt der Blutung. Der nächste Treffer zieht einen roten Strahl zum Helden.",
      "icon": "The same sickle, huge and glowing, a red stream curling from its edge into a heart shape."
     }
    ]
@@ -2173,74 +2175,53 @@
    "set": "basic",
    "name": "Poison",
    "slot": "free",
-   "text": "Stack poison, then Plague bursts for 14 per stack.",
+   "text": "Give the foe 3 Poison and slow it for 2 seconds.",
    "passive": null,
    "cooldown": 0,
    "combo": "loop",
    "stages": [
     {
      "name": "Poison",
-     "chargeMs": 625,
-     "energy": -2,
-     "big": false,
-     "effects": [
-      {
-       "do": "apply",
-       "status": "poison",
-       "amount": 1,
-       "to": "foe"
-      }
-     ],
-     "bonus": [],
-     "impact": "Ein grüner Tropfen platzt am Gegner, eine Blume wird grün.",
-     "icon": "One green drop with a pale highlight."
-    },
-    {
-     "name": "Poison Cloud",
-     "chargeMs": 625,
-     "energy": -3,
-     "big": false,
-     "effects": [
-      {
-       "do": "apply",
-       "status": "poison",
-       "amount": 2,
-       "to": "foe"
-      },
-      {
-       "do": "apply",
-       "status": "slow",
-       "amount": 3,
-       "to": "foe"
-      }
-     ],
-     "bonus": [],
-     "impact": "Grüne Wolke hüllt den Gegner ein, sein Ring läuft sichtbar zäher.",
-     "icon": "The same green drop, larger, dissolving into a round cloud."
-    },
-    {
-     "name": "Plague",
      "chargeMs": 1000,
      "energy": -5,
      "big": true,
      "effects": [
       {
-       "do": "damage",
-       "amount": 0,
-       "per": {
-        "who": "foe",
-        "status": "poison",
-        "amount": 14
-       }
+       "do": "apply",
+       "status": "poison",
+       "amount": 3,
+       "to": "foe"
       },
       {
-       "do": "consume",
-       "status": "poison",
-       "who": "foe"
+       "do": "apply",
+       "status": "slow",
+       "amount": 2,
+       "to": "foe"
       }
      ],
      "bonus": [],
-     "impact": "Alle grünen Blumen platzen nacheinander, eine Zahl je Stapel, dann die Summe groß.",
+     "follow": {
+      "on": "hit",
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "poison",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 0,
+        "per": {
+         "who": "foe",
+         "status": "poison",
+         "amount": 2
+        }
+       }
+      ],
+      "text": "A hit does 2 more for each Poison."
+     },
+     "impact": "Eine grüne Wolke hüllt den Gegner ein, drei Blumen werden grün. Der nächste Treffer lässt sie aufleuchten.",
      "icon": "The same drop, huge, cracked open with a skull shape of green light inside."
     }
    ]
@@ -2270,6 +2251,7 @@
       }
      ],
      "bonus": [],
+     "follow": null,
      "impact": "Der Ring des Gegners zerspringt, sein Zeichen fällt zu Boden, Sterne kreisen über ihm.",
      "icon": "A heavy boot seen from the side, kicking to the right, three short speed lines."
     }
@@ -2317,6 +2299,7 @@
        ]
       }
      ],
+     "follow": null,
      "impact": "Ein runder Schild klappt vor dem Helden auf. Der Treffer prallt mit einem Ton ab, die Schildzahl sinkt.",
      "icon": "A round wooden shield with an iron boss, held up frontally."
     }
@@ -2350,6 +2333,7 @@
       }
      ],
      "bonus": [],
+     "follow": null,
      "impact": "Kurzer Stillstand beim Treffer, der Gegner rutscht weit zurück, ein Riss bleibt auf ihm sichtbar.",
      "icon": "A big wooden mallet swung downwards, a crack splitting the ground under it."
     }
@@ -2392,6 +2376,7 @@
       }
      ],
      "bonus": [],
+     "follow": null,
      "impact": "Schallwelle vom Helden, das Gras legt sich flach, seine Klinge glüht rot.",
      "icon": "An open shouting mouth in profile, three red sound arcs leaving it."
     }
@@ -2447,6 +2432,7 @@
        ]
       }
      ],
+     "follow": null,
      "impact": "Die Klinge reißt rückwärts heraus. Blutet der Gegner, springt eine zweite, rote Zahl heraus.",
      "icon": "A blade with three hooked barbs along one edge, a drop on the middle hook."
     }
@@ -2497,6 +2483,7 @@
       }
      ],
      "bonus": [],
+     "follow": null,
      "impact": "Faustabdruck glimmt auf dem Gegner nach, eine Flamme mehr sitzt auf ihm.",
      "icon": "A leather glove clenched to a fist, small flames on the knuckles."
     },
@@ -2518,6 +2505,7 @@
       }
      ],
      "bonus": [],
+     "follow": null,
      "impact": "Zweiter Abdruck, die Flammen schlagen höher.",
      "icon": "The same burning glove, both fists crossed, flames reaching over the wrists."
     }
@@ -2566,6 +2554,7 @@
        ]
       }
      ],
+     "follow": null,
      "impact": "Funken fliegen vom Gegner zum Helden, eine Wunde schließt sich mit Zischen und Dampf.",
      "icon": "A glowing red iron rod pressed on a wound line, white steam curling up."
     }
@@ -2576,71 +2565,43 @@
    "set": "fire",
    "name": "Kindling",
    "slot": "free",
-   "text": "Spark, Flare, Bonfire. The last hits harder per Burn.",
+   "text": "Hit for 9 and add 3 Burn.",
    "passive": null,
    "cooldown": 0,
    "combo": "loop",
    "stages": [
     {
-     "name": "Spark",
-     "chargeMs": 500,
-     "energy": -1,
-     "big": false,
-     "effects": [
-      {
-       "do": "damage",
-       "amount": 5
-      },
-      {
-       "do": "apply",
-       "status": "burn",
-       "amount": 1,
-       "to": "foe"
-      }
-     ],
-     "bonus": [],
-     "impact": "Ein Funke springt über und bleibt als Flämmchen sitzen.",
-     "icon": "Two sticks crossed with one bright spark between them."
-    },
-    {
-     "name": "Flare",
-     "chargeMs": 500,
-     "energy": -2,
-     "big": false,
-     "effects": [
-      {
-       "do": "damage",
-       "amount": 6
-      },
-      {
-       "do": "apply",
-       "status": "burn",
-       "amount": 2,
-       "to": "foe"
-      }
-     ],
-     "bonus": [],
-     "impact": "Stichflamme vor dem Gegner, er weicht zurück.",
-     "icon": "The same crossed sticks burning, a tall flame."
-    },
-    {
-     "name": "Bonfire",
+     "name": "Kindling",
      "chargeMs": 900,
-     "energy": -3,
+     "energy": -4,
      "big": true,
      "effects": [
       {
        "do": "damage",
-       "amount": 17,
-       "per": {
-        "who": "foe",
-        "status": "burn",
-        "amount": 3
-       }
+       "amount": 9
+      },
+      {
+       "do": "apply",
+       "status": "burn",
+       "amount": 3,
+       "to": "foe"
       }
      ],
      "bonus": [],
-     "impact": "Eine Feuersäule verschluckt den Gegner, der ganze Bildschirm wird kurz orange.",
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "burn",
+        "amount": 2,
+        "to": "foe"
+       }
+      ],
+      "text": "A hit adds 2 more Burn."
+     },
+     "impact": "Eine Feuersäule verschluckt den Gegner, Glut bleibt am Boden liegen. Der nächste Treffer wirbelt sie auf.",
      "icon": "The same crossed sticks lost in a roaring bonfire that fills the frame."
     }
    ]
@@ -2677,6 +2638,19 @@
       }
      ],
      "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "burn",
+        "amount": 1,
+        "to": "foe"
+       }
+      ],
+      "text": "Embers stay: a hit adds 1 Burn."
+     },
      "impact": "Alle Flammen ziehen sich zu einem Punkt zusammen, dann Knall mit weißem Ring und einer großen Zahl.",
      "icon": "A single white-hot point with a perfect ring of fire bursting outwards."
     }
@@ -2716,6 +2690,7 @@
       }
      ],
      "bonus": [],
+     "follow": null,
      "impact": "Die Luft vor dem Gegner flimmert, sein nächster Hieb geht sichtbar neben dem Helden ins Leere.",
      "icon": "An eye behind three wavy orange lines of hot air."
     }
@@ -2749,6 +2724,7 @@
       }
      ],
      "bonus": [],
+     "follow": null,
      "impact": "Es wird dunkel, die Kugel fällt von oben ein, Einschlag mit Beben und brennendem Krater.",
      "icon": "A small burning sun falling at a slant with a short tail."
     }
@@ -2797,6 +2773,7 @@
       }
      ],
      "bonus": [],
+     "follow": null,
      "impact": "Asche wirbelt um den Helden und verdichtet sich zum Mantel, Angreifer bekommen Funken ab.",
      "icon": "A hooded grey cloak with a glowing orange hem."
     }
@@ -2824,6 +2801,7 @@
       }
      ],
      "bonus": [],
+     "follow": null,
      "impact": "Ein Kratzer.",
      "icon": "One orange claw mark."
     },
@@ -2839,6 +2817,7 @@
       }
      ],
      "bonus": [],
+     "follow": null,
      "impact": "Zwei Kratzer über Kreuz.",
      "icon": "A striped tiger paw with two claw marks."
     },
@@ -2860,6 +2839,7 @@
       }
      ],
      "bonus": [],
+     "follow": null,
      "impact": "Vier Kratzer reißen das Bild auf, ein Tigerkopf blitzt auf.",
      "icon": "The same striped paw, claws out, four burning claw marks."
     }
@@ -2870,7 +2850,7 @@
    "set": "wild",
    "name": "Bear Hug",
    "slot": "heal",
-   "text": "Squeeze for 12 and heal 16.",
+   "text": "Squeeze for 12 and heal 14.",
    "passive": null,
    "cooldown": 7,
    "combo": "loop",
@@ -2887,10 +2867,23 @@
       },
       {
        "do": "heal",
-       "amount": 16
+       "amount": 14
       }
      ],
      "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "cracked",
+        "amount": 1,
+        "to": "foe"
+       }
+      ],
+      "text": "A hit cracks the armour of the foe."
+     },
      "impact": "Zwei Bärentatzen schließen sich um den Gegner, er wird gedrückt, ein Herz springt heraus.",
      "icon": "A big brown bear head, arms closing around."
     }
@@ -2926,6 +2919,7 @@
       }
      ],
      "bonus": [],
+     "follow": null,
      "impact": "Zwei Wölfe springen ins Bild und schnappen abwechselnd zu.",
      "icon": "A howling wolf head in profile, a second one behind it."
     }
@@ -2936,7 +2930,7 @@
    "set": "wild",
    "name": "Croc Bite",
    "slot": "free",
-   "text": "Bite for 16. A bleeding foe takes 16 more.",
+   "text": "Bite for 18. A bleeding foe takes 16 more.",
    "passive": null,
    "cooldown": 0,
    "combo": "loop",
@@ -2949,7 +2943,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 16
+       "amount": 18
       }
      ],
      "bonus": [
@@ -2968,6 +2962,17 @@
        ]
       }
      ],
+     "follow": {
+      "on": "heal",
+      "if": null,
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 8
+       }
+      ],
+      "text": "A healing skill heals 8 more."
+     },
      "impact": "Ein Kiefer schnappt von unten und oben zu. Blutet der Gegner, schüttelt er ihn und die Zahl springt.",
      "icon": "Wide open crocodile jaws from the side."
     }
@@ -3004,6 +3009,7 @@
       }
      ],
      "bonus": [],
+     "follow": null,
      "impact": "Schallwelle mit Druck, der Ring des Gegners zerreißt, die Fäuste des Helden glühen.",
      "icon": "A gorilla beating its chest."
     }
@@ -3037,6 +3043,7 @@
       }
      ],
      "bonus": [],
+     "follow": null,
      "impact": "Kurzer grüner Blitz, zwei Einstiche bleiben sichtbar.",
      "icon": "A green viper head striking, two long fangs."
     }
@@ -3085,6 +3092,7 @@
       }
      ],
      "bonus": [],
+     "follow": null,
      "impact": "Ein Panzer klappt über den Helden, Treffer klingen hohl und prallen ab.",
      "icon": "A domed turtle shell from the front, two eyes peeking out."
     }
@@ -3112,6 +3120,7 @@
       }
      ],
      "bonus": [],
+     "follow": null,
      "impact": "Dumpfer Einschlag, Steinsplitter, der Gegner sackt ein.",
      "icon": "A square stone hammer head on a thick handle."
     },
@@ -3133,6 +3142,7 @@
       }
      ],
      "bonus": [],
+     "follow": null,
      "impact": "Der Hammer trifft den Boden, ein Riss läuft zum Gegner und an ihm hoch.",
      "icon": "The same stone hammer half buried in broken ground, cracks spreading."
     }
@@ -3170,6 +3180,7 @@
       }
      ],
      "bonus": [],
+     "follow": null,
      "impact": "Schlamm steigt am Helden hoch, trocknet und bröckelt samt Debuffs ab.",
      "icon": "A face covered in mud, eyes closed, relaxed."
     }
@@ -3212,6 +3223,7 @@
       }
      ],
      "bonus": [],
+     "follow": null,
      "impact": "Felsplatten klappen rund um den Helden hoch. Treffer schlagen Stücke heraus.",
      "icon": "Four thick rock slabs locked together like a wall."
     }
@@ -3222,61 +3234,48 @@
    "set": "earth",
    "name": "Rockslide",
    "slot": "free",
-   "text": "Pebbles, boulders, rockslide: three growing hits.",
+   "text": "Three rocks hit for 9 each and slow for 3 seconds.",
    "passive": null,
    "cooldown": 0,
    "combo": "loop",
    "stages": [
     {
-     "name": "Pebbles",
-     "chargeMs": 500,
-     "energy": -1,
-     "big": false,
-     "effects": [
-      {
-       "do": "damage",
-       "amount": 8
-      }
-     ],
-     "bonus": [],
-     "impact": "Drei Kiesel prasseln auf den Gegner.",
-     "icon": "Three small grey pebbles in flight."
-    },
-    {
-     "name": "Boulders",
-     "chargeMs": 700,
-     "energy": -2,
-     "big": false,
-     "effects": [
-      {
-       "do": "damage",
-       "amount": 7,
-       "hits": 2
-      }
-     ],
-     "bonus": [],
-     "impact": "Zwei Brocken schlagen nacheinander ein, zwei Zahlen.",
-     "icon": "Two large boulders in flight, dust behind them."
-    },
-    {
      "name": "Rockslide",
      "chargeMs": 1000,
-     "energy": -4,
+     "energy": -5,
      "big": true,
      "effects": [
       {
        "do": "damage",
-       "amount": 10,
+       "amount": 9,
        "hits": 3
       },
       {
        "do": "apply",
        "status": "slow",
-       "amount": 2,
+       "amount": 3,
        "to": "foe"
       }
      ],
      "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "slow",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "apply",
+        "status": "cracked",
+        "amount": 2,
+        "to": "foe"
+       }
+      ],
+      "text": "A hit on a slowed foe cracks its armour twice."
+     },
      "impact": "Der Hang kommt herunter: drei Einschläge mit Beben, der Gegner steckt bis zu den Knien im Geröll.",
      "icon": "A whole slope of huge rocks tumbling down, filling the frame."
     }
@@ -3313,6 +3312,7 @@
       }
      ],
      "bonus": [],
+     "follow": null,
      "impact": "Der ganze Bildschirm rüttelt, der Gegner verliert den Stand und sein Zeichen fällt.",
      "icon": "A foot stamping down, jagged shock waves running out on both sides."
     }
@@ -3323,7 +3323,7 @@
    "set": "earth",
    "name": "Shield Crash",
    "slot": "free",
-   "text": "Hit for 12 and throw your Shield: 1 more per point.",
+   "text": "Hit for 10 and throw your Shield: 1 more per point.",
    "passive": null,
    "cooldown": 4,
    "combo": "loop",
@@ -3336,7 +3336,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 12,
+       "amount": 10,
        "per": {
         "who": "self",
         "status": "shield",
@@ -3350,6 +3350,19 @@
       }
      ],
      "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 6,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives you Shield 6."
+     },
      "impact": "Der ganze Schild löst sich vom Helden und kracht als ein Block in den Gegner.",
      "icon": "A block of stone shaped like a shield, flying forwards with speed lines."
     }
@@ -3377,6 +3390,7 @@
       }
      ],
      "bonus": [],
+     "follow": null,
      "impact": "Eine Ranke peitscht quer durchs Bild, Blätter fliegen.",
      "icon": "A green vine curled into a whip, one leaf at its end."
     },
@@ -3398,6 +3412,7 @@
       }
      ],
      "bonus": [],
+     "follow": null,
      "impact": "Die Ranke wickelt sich um den Gegner und lässt einen grünen Dorn stecken.",
      "icon": "The same vine whip, thicker, covered with thorns that drip green."
     }
@@ -3431,6 +3446,7 @@
       }
      ],
      "bonus": [],
+     "follow": null,
      "impact": "Goldener Saft fließt von oben in den Helden, sein Umriss leuchtet nach.",
      "icon": "A wooden cup under a tree tap, golden sap flowing into it."
     }
@@ -3441,66 +3457,47 @@
    "set": "forest",
    "name": "Full Bloom",
    "slot": "heal",
-   "text": "Use it three times: each bloom heals more.",
+   "text": "Heal 18, then 2 HP each second for 4 seconds.",
    "passive": null,
    "cooldown": 17,
    "combo": "loop",
    "stages": [
     {
-     "name": "Bud",
-     "chargeMs": 500,
-     "energy": -1,
+     "name": "Full Bloom",
+     "chargeMs": 900,
+     "energy": -3,
      "big": false,
      "effects": [
       {
        "do": "heal",
-       "amount": 9
-      }
-     ],
-     "bonus": [],
-     "impact": "Eine Knospe wächst vor dem Helden aus dem Boden.",
-     "icon": "A closed green flower bud on a short stem."
-    },
-    {
-     "name": "Blossom",
-     "chargeMs": 550,
-     "energy": -2,
-     "big": false,
-     "effects": [
-      {
-       "do": "heal",
-       "amount": 11
+       "amount": 18
       },
       {
        "do": "apply",
        "status": "regen",
-       "amount": 2,
-       "to": "self"
-      }
-     ],
-     "bonus": [],
-     "impact": "Die Knospe springt auf, rosa Blätter wirbeln um ihn.",
-     "icon": "The same flower half open, pink petals."
-    },
-    {
-     "name": "Full Bloom",
-     "chargeMs": 700,
-     "energy": -2,
-     "big": false,
-     "effects": [
-      {
-       "do": "heal",
-       "amount": 16
-      },
-      {
-       "do": "apply",
-       "status": "thorns",
        "amount": 4,
        "to": "self"
       }
      ],
      "bonus": [],
-     "impact": "Eine mannshohe Blüte öffnet sich, eine Lichtwelle läuft über die Wiese, Dornen bleiben stehen.",
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 8
+       },
+       {
+        "do": "apply",
+        "status": "thorns",
+        "amount": 4,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill heals 8 and grows Thorns."
+     },
+     "impact": "Eine mannshohe Blüte öffnet sich, eine Lichtwelle läuft über die Wiese. Mit dem nächsten Zug wachsen Dornen.",
      "icon": "The same flower wide open, glowing, petals filling the frame, thorns on the stem."
     }
    ]
@@ -3536,6 +3533,7 @@
       }
      ],
      "bonus": [],
+     "follow": null,
      "impact": "Wurzeln schießen aus dem Boden und reißen den Gegner aus seinem Zug, sein Ring zerbricht.",
      "icon": "Three brown roots closing like a fist around an ankle."
     }
@@ -3584,6 +3582,7 @@
       }
      ],
      "bonus": [],
+     "follow": null,
      "impact": "Ranken wachsen um den Helden. Jeder Treffer auf ihn schickt eine Zahl zum Gegner zurück.",
      "icon": "A ring of thorny branches woven into a chest plate."
     }
@@ -3594,56 +3593,49 @@
    "set": "forest",
    "name": "Spore Burst",
    "slot": "free",
-   "text": "Poison twice. The burst hits for 4 more per stack.",
+   "text": "Hit for 6 and give the foe 2 Poison.",
    "passive": null,
    "cooldown": 0,
    "combo": "loop",
    "stages": [
     {
-     "name": "Spore Puff",
-     "chargeMs": 500,
-     "energy": -2,
-     "big": false,
-     "effects": [
-      {
-       "do": "damage",
-       "amount": 2
-      },
-      {
-       "do": "apply",
-       "status": "poison",
-       "amount": 1,
-       "to": "foe"
-      }
-     ],
-     "bonus": [],
-     "impact": "Kleine Staubwolke, ein grüner Punkt setzt sich fest.",
-     "icon": "A round mushroom letting out a small puff of spores."
-    },
-    {
      "name": "Spore Burst",
-     "chargeMs": 800,
-     "energy": -3,
+     "chargeMs": 900,
+     "energy": -4,
      "big": true,
      "effects": [
       {
        "do": "damage",
-       "amount": 8,
-       "per": {
-        "who": "foe",
-        "status": "poison",
-        "amount": 4
-       }
+       "amount": 6
       },
       {
        "do": "apply",
        "status": "poison",
-       "amount": 1,
+       "amount": 2,
        "to": "foe"
       }
      ],
      "bonus": [],
-     "impact": "Der Pilz platzt, grüne Wellen treffen den Gegner einmal je Stapel. Das Gift bleibt.",
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "poison",
+        "amount": 1,
+        "to": "foe"
+       },
+       {
+        "do": "apply",
+        "status": "slow",
+        "amount": 2,
+        "to": "foe"
+       }
+      ],
+      "text": "A hit adds 1 more Poison and slows the foe."
+     },
+     "impact": "Der Pilz platzt, grüne Wellen treffen den Gegner. Sporen bleiben in der Luft, bis der nächste Treffer sie aufwirbelt.",
      "icon": "The same mushroom, swollen and bursting, spores flying everywhere."
     }
    ]
@@ -3697,6 +3689,7 @@
        ]
       }
      ],
+     "follow": null,
      "impact": "Ein Baumstamm kippt quer durchs Bild auf den Gegner, Laub regnet, der Boden bebt.",
      "icon": "A massive oak trunk toppling to the right, roots in the air."
     }
@@ -3739,6 +3732,7 @@
        ]
       }
      ],
+     "follow": null,
      "impact": "Ein Klangring rollt über den Gegner, Helfer leuchten mit auf.",
      "icon": "A cracked bronze hand bell, one pale ring of sound."
     }
@@ -3776,6 +3770,7 @@
       }
      ],
      "bonus": [],
+     "follow": null,
      "impact": "Die Geister fliegen in den Helden, je Geist eine grüne Zahl.",
      "icon": "A bowl with a small smiling ghost rising from it like steam."
     }
@@ -3786,57 +3781,15 @@
    "set": "ritual",
    "name": "Call Guests",
    "slot": "free",
-   "text": "Each use costs 3 HP and calls a Helper, up to 3.",
+   "text": "Lose 3 HP and call 2 Helpers.",
    "passive": null,
    "cooldown": 0,
    "combo": "loop",
    "stages": [
     {
-     "name": "First Guest",
-     "chargeMs": 550,
-     "energy": -2,
-     "big": false,
-     "effects": [
-      {
-       "do": "lose_hp",
-       "amount": 3
-      },
-      {
-       "do": "apply",
-       "status": "ally",
-       "amount": 1,
-       "to": "self"
-      }
-     ],
-     "bonus": [],
-     "impact": "Ein türkises Licht steigt aus dem Boden und kreist um den Helden.",
-     "icon": "One pale turquoise ghost light with two dark eyes."
-    },
-    {
-     "name": "Second Guest",
-     "chargeMs": 550,
-     "energy": -2,
-     "big": false,
-     "effects": [
-      {
-       "do": "lose_hp",
-       "amount": 3
-      },
-      {
-       "do": "apply",
-       "status": "ally",
-       "amount": 1,
-       "to": "self"
-      }
-     ],
-     "bonus": [],
-     "impact": "Ein zweites Licht kommt dazu, beide drehen sich.",
-     "icon": "Two ghost lights circling each other."
-    },
-    {
-     "name": "Third Guest",
+     "name": "Call Guests",
      "chargeMs": 700,
-     "energy": -3,
+     "energy": -4,
      "big": false,
      "effects": [
       {
@@ -3844,19 +3797,28 @@
        "amount": 3
       },
       {
-       "do": "damage",
-       "amount": 14
-      },
-      {
        "do": "apply",
        "status": "ally",
-       "amount": 1,
+       "amount": 2,
        "to": "self"
       }
      ],
      "bonus": [],
-     "impact": "Das dritte Licht fährt erst durch den Gegner hindurch, dann reiht es sich ein.",
-     "icon": "Three ghost lights forming a crown, much brighter."
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "ally",
+        "amount": 1,
+        "to": "self"
+       }
+      ],
+      "text": "A hit calls a third Helper."
+     },
+     "impact": "Zwei türkise Lichter steigen aus dem Boden und kreisen um den Helden. Beim nächsten Treffer kommt ein drittes dazu.",
+     "icon": "Two ghost lights circling each other."
     }
    ]
   },
@@ -3892,6 +3854,7 @@
       }
      ],
      "bonus": [],
+     "follow": null,
      "impact": "Eine Blume des Helden verwelkt, fünf Splitter fliegen in den Kristall und füllen ihn.",
      "icon": "Two skeletal hands shaking."
     }
@@ -3902,7 +3865,7 @@
    "set": "ritual",
    "name": "Parting Howl",
    "slot": "free",
-   "text": "Uses up your Helpers: 14 damage for each.",
+   "text": "Hit for 6. Uses up your Helpers: 14 more for each.",
    "passive": null,
    "cooldown": 0,
    "combo": "loop",
@@ -3915,7 +3878,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 8,
+       "amount": 6,
        "per": {
         "who": "self",
         "status": "ally",
@@ -3929,6 +3892,19 @@
       }
      ],
      "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "ally",
+        "amount": 1,
+        "to": "self"
+       }
+      ],
+      "text": "A hit calls one Helper back."
+     },
      "impact": "Alle Geister rasen nacheinander durch den Gegner, je Geist ein Einschlag und eine Zahl.",
      "icon": "A ghost face stretched into a howling comet."
     }
@@ -3981,6 +3957,7 @@
       }
      ],
      "bonus": [],
+     "follow": null,
      "impact": "Ein Grabstein fährt vor dem Helden hoch, der Gegner wird blass und kleiner.",
      "icon": "A tombstone with a protective hand carved into it."
     }
@@ -4014,6 +3991,7 @@
       }
      ],
      "bonus": [],
+     "follow": null,
      "impact": "Der Deckel springt auf, zwei violette Zeichen kleben am Gegner und schlagen bei jedem seiner Züge zu.",
      "icon": "A clay urn with a screaming mouth, lid flying off."
     }
@@ -4056,6 +4034,7 @@
        ]
       }
      ],
+     "follow": null,
      "impact": "Eissplitter spritzen, auf gebremsten Gegnern bricht eine ganze Platte ab.",
      "icon": "A climbing axe made of blue ice."
     }
@@ -4089,6 +4068,7 @@
       }
      ],
      "bonus": [],
+     "follow": null,
      "impact": "Schneeblöcke stapeln sich um den Helden, innen glimmt warmes Licht.",
      "icon": "A small igloo with warm light in its door."
     }
@@ -4099,56 +4079,51 @@
    "set": "frost",
    "name": "Cold Breath",
    "slot": "free",
-   "text": "Slow, then a freezing gust: Slow and Weak.",
+   "text": "Hit for 9. Slow for 4 seconds and Weak for 2.",
    "passive": null,
    "cooldown": 0,
    "combo": "loop",
    "stages": [
     {
      "name": "Cold Breath",
-     "chargeMs": 500,
-     "energy": -1,
-     "big": false,
-     "effects": [
-      {
-       "do": "damage",
-       "amount": 6
-      },
-      {
-       "do": "apply",
-       "status": "slow",
-       "amount": 3,
-       "to": "foe"
-      }
-     ],
-     "bonus": [],
-     "impact": "Weißer Hauch, Reif auf dem Gegner, sein Ring wird blau und träge.",
-     "icon": "A small white puff of breath with one snowflake."
-    },
-    {
-     "name": "White Gust",
      "chargeMs": 750,
      "energy": -3,
      "big": false,
      "effects": [
       {
        "do": "damage",
-       "amount": 14
+       "amount": 9
       },
       {
        "do": "apply",
        "status": "slow",
-       "amount": 5,
+       "amount": 4,
        "to": "foe"
       },
       {
        "do": "apply",
        "status": "weak",
-       "amount": 3,
+       "amount": 2,
        "to": "foe"
       }
      ],
      "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "slow",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 7
+       }
+      ],
+      "text": "A hit on a slowed foe does 7 more."
+     },
      "impact": "Schneesturm quer durchs Bild, der Gegner stemmt sich dagegen und zittert.",
      "icon": "The same breath as a storm, many snowflakes, sharp streaks."
     }
@@ -4191,6 +4166,19 @@
        ]
       }
      ],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "slow",
+        "amount": 3,
+        "to": "foe"
+       }
+      ],
+      "text": "A hit slows the foe for 3 seconds."
+     },
      "impact": "Ein mannshoher Zapfen fällt von oben, bei Slow zerspringt der Gegner kurz in Eis und die Zahl ist riesig.",
      "icon": "One huge icicle pointing straight down."
     }
@@ -4227,6 +4215,7 @@
       }
      ],
      "bonus": [],
+     "follow": null,
      "impact": "Der Gegner steckt mitten in der Bewegung in einem Eiswürfel, der dann aufplatzt.",
      "icon": "A clear ice cube with a clawed hand frozen inside."
     }
@@ -4283,6 +4272,7 @@
       }
      ],
      "bonus": [],
+     "follow": null,
      "impact": "Eis wächst über die Brust des Helden, Kälte rollt über den Boden zum Gegner.",
      "icon": "A heart made of ice with a faint blue pulse."
     }
@@ -4293,71 +4283,20 @@
    "set": "frost",
    "name": "Snowball",
    "slot": "free",
-   "text": "Four throws, each one bigger than the last.",
+   "text": "A huge snowball: hit for 22 and slow for 2 seconds.",
    "passive": null,
    "cooldown": 0,
    "combo": "loop",
    "stages": [
     {
      "name": "Snowball",
-     "chargeMs": 400,
-     "energy": -1,
-     "big": false,
-     "effects": [
-      {
-       "do": "damage",
-       "amount": 7
-      }
-     ],
-     "bonus": [],
-     "impact": "Kleiner Ball, kleine Zahl, ein bisschen lächerlich.",
-     "icon": "One small snowball in a mitten."
-    },
-    {
-     "name": "Big Snowball",
-     "chargeMs": 450,
-     "energy": -1,
-     "big": false,
-     "effects": [
-      {
-       "do": "damage",
-       "amount": 9
-      }
-     ],
-     "bonus": [],
-     "impact": "Kopfgroßer Ball, der Gegner schüttelt sich.",
-     "icon": "A head-sized snowball."
-    },
-    {
-     "name": "Huge Snowball",
-     "chargeMs": 550,
-     "energy": -2,
-     "big": false,
-     "effects": [
-      {
-       "do": "damage",
-       "amount": 13
-      },
-      {
-       "do": "apply",
-       "status": "slow",
-       "amount": 2,
-       "to": "foe"
-      }
-     ],
-     "bonus": [],
-     "impact": "Der Ball ist so groß wie der Held.",
-     "icon": "A snowball as large as a man, rolling."
-    },
-    {
-     "name": "Rolling Hill",
-     "chargeMs": 800,
-     "energy": -3,
+     "chargeMs": 1000,
+     "energy": -4,
      "big": true,
      "effects": [
       {
        "do": "damage",
-       "amount": 26
+       "amount": 22
       },
       {
        "do": "apply",
@@ -4367,7 +4306,18 @@
       }
      ],
      "bonus": [],
-     "impact": "Eine Kugel rollt durchs ganze Bild, darin steckt ein Baum, der Gegner wird überrollt.",
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "It rolls back: a hit does 8 more."
+     },
+     "impact": "Eine Kugel rollt durchs ganze Bild, darin steckt ein Baum, der Gegner wird überrollt. Beim nächsten Treffer kommt sie zurück.",
      "icon": "A gigantic rolling snowball with a pine tree and a boot stuck in it."
     }
    ]
@@ -4409,6 +4359,7 @@
        ]
       }
      ],
+     "follow": null,
      "impact": "Feiner violetter Strich.",
      "icon": "One slim dagger, violet edge."
     },
@@ -4439,6 +4390,7 @@
        ]
       }
      ],
+     "follow": null,
      "impact": "Zweiter Strich kreuzt den ersten, das X steht kurz in der Luft.",
      "icon": "Two slim daggers crossed, violet glow where they meet."
     }
@@ -4485,6 +4437,19 @@
        ]
       }
      ],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "weak",
+        "amount": 3,
+        "to": "foe"
+       }
+      ],
+      "text": "A hit makes the foe Weak for 3 seconds."
+     },
      "impact": "Der Schatten des Gegners wird kürzer und fließt als dunkler Faden zum Helden.",
      "icon": "A black goblet with a thin crescent moon reflected in it."
     }
@@ -4520,6 +4485,7 @@
       }
      ],
      "bonus": [],
+     "follow": null,
      "impact": "Der Held wird zur Silhouette mit hellem Rand, neben ihm bleibt ein Schatten stehen.",
      "icon": "A footprint dissolving into violet smoke."
     }
@@ -4559,6 +4525,7 @@
       }
      ],
      "bonus": [],
+     "follow": null,
      "impact": "Glas splittert, dunkler Rauch um den Kopf des Gegners. Sein Hieb geht daneben, groß steht MISS da.",
      "icon": "A small round glass vial breaking, dark smoke pouring out."
     }
@@ -4569,7 +4536,7 @@
    "set": "shadow",
    "name": "Last Light",
    "slot": "free",
-   "text": "Hit for 22. Foes below 35% HP take 24 more.",
+   "text": "Hit for 20. Foes below 35% HP take 24 more.",
    "passive": null,
    "cooldown": 0,
    "combo": "loop",
@@ -4582,7 +4549,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 22
+       "amount": 20
       }
      ],
      "bonus": [
@@ -4600,6 +4567,17 @@
        ]
       }
      ],
+     "follow": {
+      "on": "auto",
+      "if": null,
+      "effects": [
+       {
+        "do": "gain_energy",
+        "amount": 2
+       }
+      ],
+      "text": "A basic attack gives 2 more energy."
+     },
      "impact": "Das Bild wird schwarz bis auf eine Laterne, ein einziger heller Schnitt. Ein Finale mit doppelter Zahl.",
      "icon": "A lantern cut in half by one clean bright slash."
     }
@@ -4646,6 +4624,7 @@
       }
      ],
      "bonus": [],
+     "follow": null,
      "impact": "Der Schatten des Helden wächst über den Boden und sticht von hinten zu.",
      "icon": "A small man casting a huge shadow that holds a knife."
     }
@@ -4656,57 +4635,38 @@
    "set": "shadow",
    "name": "Knife Fan",
    "slot": "free",
-   "text": "One knife, two knives, then three every time.",
+   "text": "Throw two knives for 4 each.",
    "passive": null,
    "cooldown": 0,
-   "combo": "hold",
+   "combo": "loop",
    "stages": [
     {
-     "name": "One Knife",
-     "chargeMs": 400,
-     "energy": -1,
-     "big": false,
-     "effects": [
-      {
-       "do": "damage",
-       "amount": 7
-      }
-     ],
-     "bonus": [],
-     "impact": "Ein Wurfmesser, eine Zahl.",
-     "icon": "One throwing knife pointing up."
-    },
-    {
-     "name": "Two Knives",
-     "chargeMs": 400,
+     "name": "Knife Fan",
+     "chargeMs": 450,
      "energy": -2,
      "big": false,
      "effects": [
       {
        "do": "damage",
-       "amount": 6,
+       "amount": 4,
        "hits": 2
       }
      ],
      "bonus": [],
-     "impact": "Zwei Messer, zwei Zahlen.",
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 4,
+        "hits": 2
+       }
+      ],
+      "text": "A hit brings two more knives, 4 each."
+     },
+     "impact": "Zwei Messer, zwei Zahlen. Zwei weitere schweben hinter dem Helden und fliegen beim nächsten Treffer.",
      "icon": "Two throwing knives spread like a V."
-    },
-    {
-     "name": "Three Knives",
-     "chargeMs": 450,
-     "energy": -3,
-     "big": false,
-     "effects": [
-      {
-       "do": "damage",
-       "amount": 6,
-       "hits": 3
-      }
-     ],
-     "bonus": [],
-     "impact": "Drei Messer stecken im Gegner und fallen erst nach einem Moment heraus.",
-     "icon": "Three throwing knives spread like a fan, violet glow."
     }
    ]
   },
@@ -4737,6 +4697,7 @@
       }
      ],
      "bonus": [],
+     "follow": null,
      "impact": "Scherbe fliegt, jedes Double wirft eine mit.",
      "icon": "One long triangular glass shard with rainbow edge."
     }
@@ -4769,6 +4730,17 @@
       }
      ],
      "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 6
+       }
+      ],
+      "text": "A hit does 6 more."
+     },
      "impact": "Der Held trinkt, alle Doubles trinken mit, je Double eine kleine grüne Zahl.",
      "icon": "A teacup and its perfect upside-down reflection."
     }
@@ -4804,6 +4776,7 @@
       }
      ],
      "bonus": [],
+     "follow": null,
      "impact": "Der Held teilt sich in drei. Ein Treffer lässt ein Double zersplittern statt ihn.",
      "icon": "Two identical running figures side by side, one see-through."
     }
@@ -4814,7 +4787,7 @@
    "set": "illusion",
    "name": "Falling Glass",
    "slot": "free",
-   "text": "Shatters your Decoys: 13 damage for each.",
+   "text": "Hit for 4. Shatters your Decoys: 13 more for each.",
    "passive": null,
    "cooldown": 0,
    "combo": "loop",
@@ -4827,7 +4800,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 6,
+       "amount": 4,
        "per": {
         "who": "self",
         "status": "decoy",
@@ -4841,6 +4814,19 @@
       }
      ],
      "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "decoy",
+        "amount": 1,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill leaves a Decoy."
+     },
      "impact": "Alle Doubles springen in den Gegner und zersplittern, je Double ein Knall und eine Zahl.",
      "icon": "A human outline breaking into falling glass pieces."
     }
@@ -4880,6 +4866,7 @@
       }
      ],
      "bonus": [],
+     "follow": null,
      "impact": "Eine Tür klappt vor dem Gegner auf, er schlägt hindurch und trifft nichts.",
      "icon": "A single crooked door standing open, stars behind it."
     }
@@ -4926,6 +4913,7 @@
       }
      ],
      "bonus": [],
+     "follow": null,
      "impact": "Ein riesiges Spiegelbild des Helden schlägt mit, nur eines der Bilder war echt.",
      "icon": "A giant shimmering copy of a hero looming over a small one."
     }
@@ -4936,20 +4924,20 @@
    "set": "illusion",
    "name": "Card Trick",
    "slot": "free",
-   "text": "Red burns, green poisons, black hits for 22.",
+   "text": "Black cuts for 14, red adds 2 Burn.",
    "passive": null,
    "cooldown": 0,
    "combo": "loop",
    "stages": [
     {
-     "name": "Red Card",
-     "chargeMs": 400,
-     "energy": -1,
-     "big": false,
+     "name": "Card Trick",
+     "chargeMs": 900,
+     "energy": -4,
+     "big": true,
      "effects": [
       {
        "do": "damage",
-       "amount": 3
+       "amount": 14
       },
       {
        "do": "apply",
@@ -4959,43 +4947,20 @@
       }
      ],
      "bonus": [],
-     "impact": "Rote Karte steckt im Gegner und fängt Feuer.",
-     "icon": "One red playing card with a flame symbol."
-    },
-    {
-     "name": "Green Card",
-     "chargeMs": 450,
-     "energy": -2,
-     "big": false,
-     "effects": [
-      {
-       "do": "damage",
-       "amount": 3
-      },
-      {
-       "do": "apply",
-       "status": "poison",
-       "amount": 1,
-       "to": "foe"
-      }
-     ],
-     "bonus": [],
-     "impact": "Grüne Karte zerfließt zu Gift.",
-     "icon": "Two cards, the front one green with a drop symbol."
-    },
-    {
-     "name": "Black Card",
-     "chargeMs": 800,
-     "energy": -3,
-     "big": true,
-     "effects": [
-      {
-       "do": "damage",
-       "amount": 22
-      }
-     ],
-     "bonus": [],
-     "impact": "Die schwarze Karte dreht sich riesig vor dem Gegner um, dann schneidet sie ihn durch.",
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "poison",
+        "amount": 1,
+        "to": "foe"
+       }
+      ],
+      "text": "Green comes with a hit: 1 Poison."
+     },
+     "impact": "Die schwarze Karte dreht sich riesig vor dem Gegner um und schneidet ihn, die rote fängt Feuer. Die grüne kommt mit dem nächsten Treffer.",
      "icon": "A fan of three cards, the front one black with a white star, glowing."
     }
    ]
@@ -5034,6 +4999,7 @@
        ]
       }
      ],
+     "follow": null,
      "impact": "Kleiner Blitz, früh beendet springt ein zweiter Bogen über.",
      "icon": "A fingertip with a tiny lightning bolt jumping off it."
     }
@@ -5079,6 +5045,7 @@
        ]
       }
      ],
+     "follow": null,
      "impact": "Goldener Regen nur über dem Helden, Blumen richten sich auf.",
      "icon": "A small golden cloud with five warm drops."
     }
@@ -5089,74 +5056,20 @@
    "set": "storm",
    "name": "Skysplitter",
    "slot": "free",
-   "text": "Three growing bolts. Finished early: 3 more each.",
+   "text": "Lightning for 25. Finished early: 5 more.",
    "passive": null,
    "cooldown": 0,
    "combo": "loop",
    "stages": [
     {
-     "name": "First Bolt",
-     "chargeMs": 400,
-     "energy": -1,
-     "big": false,
-     "effects": [
-      {
-       "do": "damage",
-       "amount": 6
-      }
-     ],
-     "bonus": [
-      {
-       "if": {
-        "is": "early"
-       },
-       "effects": [
-        {
-         "do": "damage",
-         "amount": 3
-        }
-       ]
-      }
-     ],
-     "impact": "Dünner Blitz von oben.",
-     "icon": "One thin lightning bolt."
-    },
-    {
-     "name": "Second Bolt",
-     "chargeMs": 400,
-     "energy": -2,
-     "big": false,
-     "effects": [
-      {
-       "do": "damage",
-       "amount": 10
-      }
-     ],
-     "bonus": [
-      {
-       "if": {
-        "is": "early"
-       },
-       "effects": [
-        {
-         "do": "damage",
-         "amount": 3
-        }
-       ]
-      }
-     ],
-     "impact": "Zwei Äste, der Himmel wird hell.",
-     "icon": "The same bolt, thicker and forked."
-    },
-    {
      "name": "Skysplitter",
-     "chargeMs": 850,
-     "energy": -4,
+     "chargeMs": 1000,
+     "energy": -5,
      "big": true,
      "effects": [
       {
        "do": "damage",
-       "amount": 28
+       "amount": 25
       }
      ],
      "bonus": [
@@ -5167,12 +5080,25 @@
        "effects": [
         {
          "do": "damage",
-         "amount": 3
+         "amount": 5
         }
        ]
       }
      ],
-     "impact": "Weißes Bild, dann ein Donnerschlag mit Beben, der Gegner raucht.",
+     "follow": {
+      "on": "hit",
+      "if": {
+       "is": "early"
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 10
+       }
+      ],
+      "text": "A hit finished early does 10 more."
+     },
+     "impact": "Weißes Bild, dann ein Donnerschlag mit Beben, der Gegner raucht und knistert noch.",
      "icon": "The same bolt as a massive white trunk splitting the sky."
     }
    ]
@@ -5226,6 +5152,7 @@
        ]
       }
      ],
+     "follow": null,
      "impact": "Ein Drachen steigt über dem Helden auf und zieht einen Blitz an. Der große Zug des Gegners fährt in ihn hinein und schlägt beim Gegner ein.",
      "icon": "A diamond-shaped kite with a small key on its string, struck by lightning."
     }
@@ -5259,6 +5186,7 @@
       }
      ],
      "bonus": [],
+     "follow": null,
      "impact": "Ein Segel bläht sich hinter dem Helden, Mantel und Gras wehen nach vorn, der Ring rast.",
      "icon": "A square ship sail blown full by the wind, three curling wind lines."
     }
@@ -5312,6 +5240,7 @@
        ]
       }
      ],
+     "follow": null,
      "impact": "Wolken drehen sich um den Gegner, in der Mitte steht er still, dann schlägt es ein.",
      "icon": "A spiral cloud with a calm bright eye in its centre."
     }
@@ -5339,6 +5268,7 @@
       }
      ],
      "bonus": [],
+     "follow": null,
      "impact": "Kleines Zahnrad klickt am Gegner, der Kristall füllt sich sichtbar.",
      "icon": "One small brass gear."
     },
@@ -5354,6 +5284,7 @@
       }
      ],
      "bonus": [],
+     "follow": null,
      "impact": "Ein großes Rad kracht hinein, kurzer Stillstand.",
      "icon": "The same small gear locked into a much bigger one, sparks between them."
     }
@@ -5385,6 +5316,7 @@
       }
      ],
      "bonus": [],
+     "follow": null,
      "impact": "Goldene Tropfen laufen über den Helden, die Uhren auf seinen Tasten springen vor.",
      "icon": "A brass oil can with a long spout, one golden drop."
     }
@@ -5395,75 +5327,41 @@
    "set": "clockwork",
    "name": "Wound Spring",
    "slot": "free",
-   "text": "Wind up three times for Rage, then let go for 34.",
+   "text": "Hit for 16 and gain 2 Rage.",
    "passive": null,
    "cooldown": 0,
    "combo": "loop",
    "stages": [
     {
-     "name": "First Turn",
-     "chargeMs": 350,
-     "energy": -1,
-     "big": false,
-     "effects": [
-      {
-       "do": "apply",
-       "status": "rage",
-       "amount": 1,
-       "to": "self"
-      }
-     ],
-     "bonus": [],
-     "impact": "Ein Klick, eine Feder am Helden spannt sich.",
-     "icon": "A loose brass spring with a winding key."
-    },
-    {
-     "name": "Second Turn",
-     "chargeMs": 350,
-     "energy": -1,
-     "big": false,
-     "effects": [
-      {
-       "do": "apply",
-       "status": "rage",
-       "amount": 1,
-       "to": "self"
-      }
-     ],
-     "bonus": [],
-     "impact": "Zweiter Klick, die Feder zittert.",
-     "icon": "The same spring, wound tighter."
-    },
-    {
-     "name": "Third Turn",
-     "chargeMs": 350,
-     "energy": -1,
-     "big": false,
-     "effects": [
-      {
-       "do": "apply",
-       "status": "rage",
-       "amount": 1,
-       "to": "self"
-      }
-     ],
-     "bonus": [],
-     "impact": "Dritter Klick, die Feder glüht, alles hält den Atem an.",
-     "icon": "The same spring, wound completely tight, glowing."
-    },
-    {
-     "name": "Release",
-     "chargeMs": 800,
-     "energy": -3,
+     "name": "Wound Spring",
+     "chargeMs": 1000,
+     "energy": -5,
      "big": true,
      "effects": [
       {
        "do": "damage",
-       "amount": 34
+       "amount": 16
+      },
+      {
+       "do": "apply",
+       "status": "rage",
+       "amount": 2,
+       "to": "self"
       }
      ],
      "bonus": [],
-     "impact": "Die Feder schnellt durchs ganze Bild, der Gegner fliegt an den Rand und zurück.",
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 10
+       }
+      ],
+      "text": "The spring snaps back: a hit does 10 more."
+     },
+     "impact": "Die Feder schnellt durchs ganze Bild, der Gegner fliegt an den Rand. Beim nächsten Treffer schnellt sie zurück.",
      "icon": "The same spring bursting open with white light."
     }
    ]
@@ -5504,6 +5402,7 @@
       }
      ],
      "bonus": [],
+     "follow": null,
      "impact": "Ein Holzvogel schießt an einer Feder aus dem Nichts, der Ring des Gegners bricht.",
      "icon": "A wooden cuckoo bird on a spring bursting out of a little door."
     }
@@ -5541,6 +5440,7 @@
       }
      ],
      "bonus": [],
+     "follow": null,
      "impact": "Alles läuft für einen Moment rückwärts, dann schnellt der Held vor.",
      "icon": "A pocket watch whose hands leave a backwards arrow."
     }
@@ -5551,39 +5451,35 @@
    "set": "clockwork",
    "name": "Pendulum",
    "slot": "free",
-   "text": "Swings left for 16, then right for 30.",
+   "text": "Swings for 20.",
    "passive": null,
    "cooldown": 0,
    "combo": "loop",
    "stages": [
     {
-     "name": "Left Swing",
-     "chargeMs": 750,
-     "energy": -2,
-     "big": false,
-     "effects": [
-      {
-       "do": "damage",
-       "amount": 16
-      }
-     ],
-     "bonus": [],
-     "impact": "Ein riesiges Pendel fegt von rechts nach links durch.",
-     "icon": "A round brass pendulum swinging to the left."
-    },
-    {
-     "name": "Right Swing",
+     "name": "Pendulum",
      "chargeMs": 950,
-     "energy": -3,
+     "energy": -4,
      "big": true,
      "effects": [
       {
        "do": "damage",
-       "amount": 30
+       "amount": 20
       }
      ],
      "bonus": [],
-     "impact": "Es kommt zurück, doppelt so schnell, der Gegner wird mitgerissen.",
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 13
+       }
+      ],
+      "text": "It swings back: a hit does 13 more."
+     },
+     "impact": "Ein riesiges Pendel fegt durchs Bild, der Gegner wird mitgerissen. Beim nächsten Treffer kommt es zurück.",
      "icon": "The same pendulum swinging to the right, glowing edge, long motion trail."
     }
    ]
@@ -5631,6 +5527,7 @@
       }
      ],
      "bonus": [],
+     "follow": null,
      "impact": "Messingplatten rasten eine nach der anderen ein, jeder Treffer schlägt Funken zurück.",
      "icon": "A brass breastplate with rivets and one gear in the middle."
     }
@@ -5658,6 +5555,7 @@
       }
      ],
      "bonus": [],
+     "follow": null,
      "impact": "Violette Schleife streift den Gegner.",
      "icon": "A violet ribbon whip in a loose loop."
     },
@@ -5673,6 +5571,7 @@
       }
      ],
      "bonus": [],
+     "follow": null,
      "impact": "Die Schleife zieht den Gegner einen halben Schritt heran.",
      "icon": "The same ribbon whip pulled tight in a straight line."
     },
@@ -5694,6 +5593,7 @@
       }
      ],
      "bonus": [],
+     "follow": null,
      "impact": "Das Band knotet sich um den Gegner, ein Zeichen bleibt haften.",
      "icon": "The same ribbon whip tied into a glowing knot."
     }
@@ -5725,6 +5625,7 @@
       }
      ],
      "bonus": [],
+     "follow": null,
      "impact": "Drei Punkte lösen sich vom Kopf des Gegners und wandern in den Kristall des Helden.",
      "icon": "A small glowing violet brain with a drinking straw stuck in it."
     }
@@ -5767,6 +5668,7 @@
        ]
       }
      ],
+     "follow": null,
      "impact": "Totale Stille: Farben weg für einen Moment, der Zug des Gegners fällt lautlos in Scherben.",
      "icon": "A finger laid on closed lips."
     }
@@ -5800,6 +5702,7 @@
       }
      ],
      "bonus": [],
+     "follow": null,
      "impact": "Drei Zeichen kreisen um den Gegner. Bei jedem seiner Züge platzt eines in seinem Gesicht.",
      "icon": "A mouth whose sound waves bend back into its own ear."
     }
@@ -5845,6 +5748,7 @@
        ]
       }
      ],
+     "follow": null,
      "impact": "Ein Scheinwerfer geht an. Im großen Zug erwischt, erstarrt der Gegner und die Zahl füllt das Bild.",
      "icon": "A single spotlight cone on a tiny trembling mask."
     }
@@ -5855,7 +5759,7 @@
    "set": "mesmer",
    "name": "Unpaid Debt",
    "slot": "free",
-   "text": "Hit for 16. Uses up all Hex: 10 more for each.",
+   "text": "Hit for 14. Uses up all Hex: 10 more for each.",
    "passive": null,
    "cooldown": 0,
    "combo": "loop",
@@ -5868,7 +5772,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 16,
+       "amount": 14,
        "per": {
         "who": "foe",
         "status": "hex",
@@ -5882,6 +5786,19 @@
       }
      ],
      "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "hex",
+        "amount": 1,
+        "to": "foe"
+       }
+      ],
+      "text": "A hit adds 1 Hex."
+     },
      "impact": "Alle Zeichen fliegen ab, drehen um und schlagen nacheinander ein.",
      "icon": "A long scroll of paper bursting into violet flame."
     }
@@ -5930,6 +5847,7 @@
       }
      ],
      "bonus": [],
+     "follow": null,
      "impact": "Zwei bleiche Hände klatschen um den Gegner, ein Buff zerplatzt wie Seifenblase.",
      "icon": "Two pale gloved hands clapping."
     }
@@ -5958,6 +5876,7 @@
       }
      ],
      "bonus": [],
+     "follow": null,
      "impact": "Zwei türkise Blitze, zwei kleine Zahlen schnell hintereinander.",
      "icon": "A stubby pistol in profile, two cyan pulses leaving the barrel."
     }
@@ -5996,6 +5915,7 @@
       }
      ],
      "bonus": [],
+     "follow": null,
      "impact": "Pixel setzen sich am Helden zusammen, ein türkiser Scan läuft einmal über ihn.",
      "icon": "A square plaster made of glowing cyan pixels."
     }
@@ -6025,6 +5945,7 @@
       }
      ],
      "bonus": [],
+     "follow": null,
      "impact": "Zwei Drohnen steigen neben dem Helden auf und feuern alle zwei Sekunden sichtbar auf den Gegner.",
      "icon": "A small round drone with one pink eye and two rotors."
     }
@@ -6063,6 +5984,7 @@
       }
      ],
      "bonus": [],
+     "follow": null,
      "impact": "Alles Licht geht kurz aus, der Ring des Gegners flackert und erlischt, zwei blaue Punkte fliegen zum Helden.",
      "icon": "A round grenade with a lightning crack and one expanding cyan ring."
     }
@@ -6100,6 +6022,7 @@
       }
      ],
      "bonus": [],
+     "follow": null,
      "impact": "Der Held zieht pinke Nachbilder, sein Ring läuft sichtbar schneller.",
      "icon": "A microchip glowing red hot, its pins smoking."
     }
@@ -6110,28 +6033,11 @@
    "set": "neon",
    "name": "Rail Shot",
    "slot": "free",
-   "text": "Lock on, then fire for 30. With 10 energy: 8 more.",
+   "text": "Hit for 23 and crack twice. With 10 energy: 8 more.",
    "passive": null,
    "cooldown": 0,
    "combo": "loop",
    "stages": [
-    {
-     "name": "Lock On",
-     "chargeMs": 500,
-     "energy": -1,
-     "big": false,
-     "effects": [
-      {
-       "do": "apply",
-       "status": "cracked",
-       "amount": 2,
-       "to": "foe"
-      }
-     ],
-     "bonus": [],
-     "impact": "Ein Fadenkreuz rastet auf dem Gegner ein und bleibt stehen.",
-     "icon": "A pink crosshair closing in, thin lines."
-    },
     {
      "name": "Rail Shot",
      "chargeMs": 950,
@@ -6140,7 +6046,13 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 30
+       "amount": 23
+      },
+      {
+       "do": "apply",
+       "status": "cracked",
+       "amount": 2,
+       "to": "foe"
       }
      ],
      "bonus": [
@@ -6157,7 +6069,20 @@
        ]
       }
      ],
-     "impact": "Ein Strahl über die ganze Bildbreite, danach glüht die Bahn nach und der Gegner steht einen Schritt weiter hinten.",
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "cracked",
+        "amount": 1,
+        "to": "foe"
+       }
+      ],
+      "text": "Still locked on: a hit cracks once more."
+     },
+     "impact": "Ein Strahl über die ganze Bildbreite, danach glüht die Bahn nach. Das Fadenkreuz bleibt bis zum nächsten Treffer stehen.",
      "icon": "The same crosshair, filled with a blinding white beam shooting through its centre."
     }
    ]
@@ -6209,6 +6134,7 @@
        ]
       }
      ],
+     "follow": null,
      "impact": "Das Bild des Gegners verrutscht in Streifen. Früh beendet bleibt ein flackerndes Ebenbild des Helden stehen.",
      "icon": "A human silhouette cut into three shifted horizontal strips."
     }

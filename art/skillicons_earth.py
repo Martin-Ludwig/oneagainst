@@ -70,25 +70,7 @@ def f(c):
     for p in ([(3, 3), (20, 2.6)], [(30, 3), (45, 3.6)], [(28, 29), (34, 33.6)], [(3, 28), (12, 31)]): c.flat(line(p, 1, False), 'f5e8c8', .4)
 
 
-@icon('earth_slide', 0)
-def f(c):
-    c.bg(B_EARTH, 32, 18, 32, .65, seed=5)
-    for x, y, r, s in ((15, 14, 5, 3), (34, 20, 6, 5), (18, 35, 6.6, 8)):
-        for k in (-2.4, 2.4): c.flat(line([(x - 12, y - 7 + k), (x - 2, y - 1 + k)], [0, 2], False), 'a5835a', .4)
-        rock(c, x, y, r, seed=s)
-
-
-@icon('earth_slide', 1)
-def f(c):
-    c.bg(B_EARTH, 30, 24, 36, .9, seed=6)
-    D = ramp('6a523c 8f7350 b9986a dcc08c')
-    c.put(puff((2, 10, 8), (11, 6, 6), (3, 22, 8), (12, 30, 7), (3, 38, 8), (18, 43, 6)), D, 5, out=None, v=.05)
-    c.put(puff((22, 4, 5), (14, 17, 5), (27, 45, 4)), D, 4, out=None)
-    rock(c, 17, 32, 12, seed=8); rock(c, 32, 16, 13.4, seed=3)
-    for x, y, r, s in ((40, 36, 2.6, 2), (34, 42, 2, 5), (45, 30, 1.6, 7)): rock(c, x, y, r, seed=s)
-
-
-@icon('earth_slide', 2)
+@icon('earth_slide')
 def f(c):
     c.bg(ramp('1a1210 33221a 5c3a24 95602f d18f42 f7c268 ffe9a8'), 38, 6, 40, 1.2, seed=7)
     D = ramp('7a5a3c a88458 d3b07a f0d8a4')

@@ -59,7 +59,7 @@ func TestChallengeOutlastsDefeat(t *testing.T) {
 	for range 2 {
 		g.startRun(area)
 		r := g.Screen.(*Run)
-		r.Enemy.give(Poison, 5, &r.Hero)
+		r.Enemy.give(Poison, 9, &r.Hero)
 		wait(g, 2*frame)
 		if n, _ := r.Headline(); g.Profile.Gold != area.Reward() || !g.Profile.Done(area, poison) {
 			t.Fatalf("gold %d, headline %v; want %d once", g.Profile.Gold, n, area.Reward())
@@ -151,7 +151,7 @@ func TestBriefingShowsAreasWithoutSupplies(t *testing.T) {
 	}
 }
 
-// Holding back the third stage lets the poison add up.
+// Whoever saves up energy can stack the poison of three casts.
 func TestPoisonChallengeWorksWithTheFirstSkills(t *testing.T) {
 	hero, foe := newHero(defaultLoadout), newHero(defaultLoadout)
 	const poison = 2
@@ -164,12 +164,9 @@ func TestPoisonChallengeWorksWithTheFirstSkills(t *testing.T) {
 	}
 	cast()
 	cast()
-	for hero.Chains[poison].Stage > 0 {
-		hero.advance(frame, &foe)
-	}
 	cast()
-	if n := foe.Has(Poison); n < 4 {
-		t.Errorf("%d stacks, want 4", n)
+	if n := foe.Has(Poison); n < 9 {
+		t.Errorf("%d stacks, want 9", n)
 	}
 }
 

@@ -270,6 +270,11 @@ func (h *hud) callout(f *core.Fighter, x, y, most float32) {
 		c := rl.ColorLerp(lightOf(l.Move), rl.White, 0.25)
 		c.A = out.A
 		h.text(l.Move.Name, x, y-z*3.5, z, 0.5, c)
+		if from := l.Followed; from != nil { // it got help from the move before
+			c := rl.ColorLerp(lightOf(from), rl.White, 0.25)
+			c.A = out.A
+			h.text(fmt.Sprintf(core.TextFollowed, from.Name), x-44, y+20, 3, 0, c) // beside the numbers
+		}
 	}
 }
 
@@ -444,6 +449,9 @@ func (h *hud) intent(d dial, f, hero *core.Fighter) {
 		h.framed(next.Skill, next.Stage, x, y, 32, 2, with(lightOf(next), alpha), with(rl.White, alpha))
 		h.pips(c.Skill, c.Stage, x, y+24, alpha)
 	}
+	if from := f.Waiting; from != nil && !h.greeting { // its next move gets help
+		h.framed(from.Skill, from.Stage, d.x+0.95*d.r+38, d.top-16, 22, 2, rl.White, rl.White)
+	}
 
 	if l := f.Lost; l.Move != nil && l.Age < 600*time.Millisecond { // it bursts
 		x, y := d.x, d.top-10
@@ -563,6 +571,11 @@ func (h *hud) skill(f, foe *core.Fighter, i int, x float32, names bool) {
 		h.key(keyNames[i+1], left+86, top+8)
 	}
 
+	if from := f.Follows(i, foe); from != nil && can { // the move before waits for this one
+		size := 30 + 4*pulse(2)
+		h.shine(left+14, top+82, 90, 90, with(lightOf(from), 0.7))
+		h.framed(from.Skill, from.Stage, left+14, top+82, size, 2, rl.White, rl.White)
+	}
 	if gem := now.Gem; gem != nil {
 		q := float32(now.Sparkled) / float32(400*time.Millisecond)
 		if q > 0 {

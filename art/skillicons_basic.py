@@ -73,24 +73,7 @@ def f(c):
     c.twinkle(38, 9, 3, 'ecffb4')
 
 
-@icon('basic_blood', 0)
-def f(c):
-    c.bg(B_PINK, 26, 18, 30, .55, seed=8)
-    with at(24, 23, 0, 1.0): sickle(c, 14)
-    droplet(c, 11, 32, 3.2, RED)
-
-
-@icon('basic_blood', 1)
-def f(c):
-    c.bg(B_PINK, 24, 20, 32, .8, seed=9)
-    c.glow(24, 21, 24, 'ff6ac1', .5)
-    for p, q in (((3, 9), (45, 43)), ((3, 45), (40, 5))): cut(c, p, q, 6, ramp('7d1230 d42440 ff6a6a ffd0c0'), .03, step=.9)
-    c.fig[:] = False
-    with at(26, 21, 0, 1.0): sickle(c, 18)
-    droplet(c, 8, 27, 2.8); droplet(c, 20, 41, 3.2); droplet(c, 6, 40, 2.4)
-
-
-@icon('basic_blood', 2)
+@icon('basic_blood')
 def f(c):
     c.bg(B_PINK, 25, 22, 34, 1.05, rays=7, seed=10)
     with at(25, 23, 8, 1.0): sickle(c, 21.5, ramp('a02a7c f763ae ffa3cf ffd6ea ffffff'), glow='ff8ad0', thin=.76)
@@ -101,25 +84,7 @@ def f(c):
     c.motes(9, 'ffd0ea ff6ac1', 4)
 
 
-@icon('basic_poison', 0)
-def f(c):
-    c.bg(B_GREEN, 24, 28, 28, .6, seed=11)
-    with at(24, 29): c.put(drop(10.5), GREEN, 8, gloss=.2)
-    c.flat(line([(18.5, 31), (18.6, 27), (21, 22.5)], [1, 2.4, 1]), 'f4ffd6', .4)
-
-
-@icon('basic_poison', 1)
-def f(c):
-    c.bg(B_GREEN, 24, 28, 32, .85, seed=12)
-    cl = ramp('123f33 1f6a3c 3c9a44 6cc552 a8e86a')
-    c.put(puff((8, 32, 8), (17, 38, 9), (31, 39, 9), (40, 31, 8), (24, 34, 12)), cl, 5, v=-.12)
-    with at(24, 26): c.put(drop(12), GREEN, 8, gloss=.25)
-    c.flat(line([(17.5, 27), (18, 22), (21, 17)], [1, 2.6, 1]), 'f4ffd6', .4)
-    c.put(puff((13, 41, 6), (24, 43, 7), (35, 41, 6), (5, 42, 4), (43, 42, 4)), cl, 4, v=.05)
-    c.put(ell(8, 20, 3), cl, 2); c.put(ell(41, 17, 2.4), cl, 2); c.put(ell(12, 12, 1.6), cl, 2)
-
-
-@icon('basic_poison', 2)
+@icon('basic_poison')
 def f(c):
     c.bg(B_GREEN, 24, 28, 34, 1.15, rays=8, seed=13)
     with at(24, 29): m = drop(16)

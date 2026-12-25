@@ -18,6 +18,8 @@ type Fighter struct {
 	Chains []Chain  // one per skill, the first is the auto attack
 	Traits []Effect // of the equipment, always at work
 
+	Waiting *Move // left a follow-up for the next move, nil if there is none
+
 	// Only for display.
 	Interrupted time.Duration // time left to show that a move was interrupted
 	Hits        []Hit
@@ -50,6 +52,7 @@ type Landing struct {
 	Resisted bool  // the foe cannot be interrupted again so soon
 	Damage   int   // of the move itself, before the shield
 	Blocked  int   // so much of it was taken by the shield
+	Followed *Move // the one whose follow-up it used, nil if there was none
 	Age      time.Duration
 }
 
@@ -131,6 +134,23 @@ func (f *Fighter) Ahead(i int) (energy int, chain Chain) {
 		}
 	}
 	return energy, chain
+}
+
+// Follows returns the move whose follow-up skill i would use if it is pressed
+// now, nil if there is none. Like for Ahead, a move that would be finished early
+// counts already.
+func (f *Fighter) Follows(i int, foe *Fighter) *Move {
+	from := f.Waiting
+	if f.Bar.InZone() && !f.atOnce(i) {
+		if from = nil; f.Bar.Move.Follow != nil {
+			from = f.Bar.Move
+		}
+	}
+	_, chain := f.Ahead(i)
+	if !foe.Alive() || !f.follows(from, chain.Next(), foe, true) {
+		return nil
+	}
+	return from
 }
 
 // atOnce reports whether skill i works without the bar.
@@ -262,7 +282,7 @@ func (f *Fighter) rest() {
 		c.Stage, c.left = 0, 0
 	}
 	f.states = [statusCount]state{}
-	f.steady = 0
+	f.steady, f.Waiting = 0, nil
 }
 
 // advance lets time pass: first for what works on the fighter, then for the bar.

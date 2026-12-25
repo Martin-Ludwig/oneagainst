@@ -168,19 +168,22 @@ func TestHeldComboRunsOut(t *testing.T) {
 
 func TestCooldownStartsWhenTheComboRunsOut(t *testing.T) {
 	hero, foe := duel(5)
-	use(hero, foe, blood)
-	if hero.Chains[blood].Cooldown != 0 {
+	s := moves(hit(1), hit(1))
+	s.Cooldown = 9 * time.Second
+	i := hero.with(s)
+	use(hero, foe, i)
+	if hero.Chains[i].Cooldown != 0 {
 		t.Fatal("cooldown in the middle of the combo")
 	}
 	pass(hero, foe, chainWindow)
-	if c := hero.Chains[blood]; c.Stage != 0 || c.Cooldown != c.Skill.Cooldown {
+	if c := hero.Chains[i]; c.Stage != 0 || c.Cooldown != c.Skill.Cooldown {
 		t.Errorf("stage %d, cooldown %v; want 0 and %v", c.Stage, c.Cooldown, c.Skill.Cooldown)
 	}
-	if hero.CanPress(blood) {
+	if hero.CanPress(i) {
 		t.Error("the skill can be used on cooldown")
 	}
-	hero.press(blood, foe)
-	if hero.Bar.Move != nil || hero.Chains[blood].Refused == 0 {
+	hero.press(i, foe)
+	if hero.Bar.Move != nil || hero.Chains[i].Refused == 0 {
 		t.Error("the press on cooldown was not refused")
 	}
 }

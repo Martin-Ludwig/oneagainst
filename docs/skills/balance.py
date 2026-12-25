@@ -69,7 +69,12 @@ def stage_value(st, auto=False):
     if auto:  # it comes again at once, so seconds of a status overlap
         v -= sum((e["amount"] - min(e["amount"], st["chargeMs"] / 1000)) * VAL[e["status"]] for e in st["effects"]
                  if e["do"] == "apply" and STATUS[e["status"]]["unit"] == "seconds")
-    return v + sum(BAL["bonusWeights"][b["if"]["is"]] * worth(e) for b in st["bonus"] for e in b["effects"])
+    v += sum(BAL["bonusWeights"][b["if"]["is"]] * worth(e) for b in st["bonus"] for e in b["effects"])
+    f = st["follow"]
+    if f:  # the skill itself mostly brings what the follow-up asks for
+        weight = BAL["bonusWeights"]["early"] if f["if"] and f["if"]["is"] == "early" else BAL["followWeight"]
+        v += weight * sum(worth(e) for e in f["effects"])
+    return v
 
 
 def raw(st, do):
@@ -152,6 +157,7 @@ class Fighter:
         self.tick = dict.fromkeys(STATUS, 0)
         self.poison, self.allies = [], []
         self.daze = self.steady = 0.0
+        self.waiting = None                     # the skill and the follow-up it left
         self.ready = [p["seconds"] if p["trigger"] == "interval" else 0.0 for p in self.passives]
         self.low = False
 
@@ -189,6 +195,14 @@ class Fighter:
     def factor(self, foe):
         up = min(self.n["rage"] * 6 + foe.n["cracked"] * 5 + self.modifier("damage", foe) + foe.modifier("damage_taken", self), 100)
         return (1 + up / 100) * (1.5 if self.n["veil"] else 1) * (.7 if self.n["weak"] else 1) * self.power / 100
+
+    def follows(self, s, st, foe, early):
+        """The effects that a stage of s gets from the follow-up of another skill."""
+        if not self.waiting or self.waiting[0] is s:
+            return []
+        f = self.waiting[1]
+        suits = {"hit": any(e["do"] == "damage" for e in st["effects"]), "any": True}.get(f["on"], s["slot"] == f["on"])
+        return f["effects"] if suits and (not f["if"] or self.test(f["if"], foe, early)) else []
 
     # -- changing
     def powered(self, x):
@@ -285,7 +299,7 @@ class Fighter:
     def land(self, i, foe, early=False):
         s, st = self.skills[i], self.next(i)
         # Everything is read before anything changes.
-        todo = st["effects"] + [e for b in st["bonus"] if self.test(b["if"], foe, early) for e in b["effects"]]
+        todo = st["effects"] + [e for b in st["bonus"] if self.test(b["if"], foe, early) for e in b["effects"]] + self.follows(s, st, foe, early)
         todo = [(e, e["per"]["amount"] * (foe if e["per"]["who"] == "foe" else self).has(e["per"]["status"]) if "per" in e else 0) for e in todo]
         aims = any(e["do"] in ("damage", "interrupt", "strip", "drain_energy") or e.get("to") == "foe" or e.get("who") == "foe" for e, _ in todo)
         hurts = any(e["do"] == "damage" for e, _ in todo)
@@ -301,6 +315,10 @@ class Fighter:
         if hurts and self.n["veil"]:
             self.drop("veil")
         hit = self.do(todo, foe, miss, factor=factor)
+        if st["follow"]:
+            self.waiting = s, st["follow"]
+        elif not miss:
+            self.waiting = None
         # The combo moves on.
         last = self.stage[i] == len(s["stages"]) - 1
         if not last:
@@ -456,6 +474,7 @@ class Hero(Fighter):
                 if c["is"] == "has" and have(c["who"], c["status"]) >= c["min"] or c["is"] == "early" and self.early > .5 \
                         or c["is"] not in ("has", "early") and self.test(c, foe, False):
                     todo += b["effects"]
+            todo += self.follows(s, st, foe, self.early > .5)
             for e in todo:
                 do = e["do"]
                 extra = e["per"]["amount"] * have(e["per"]["who"], e["per"]["status"]) if "per" in e else 0
@@ -496,9 +515,6 @@ class Hero(Fighter):
         return total, time
 
     def choose(self, foe):
-        for i, s in enumerate(self.skills):
-            if i and self.stage[i] and s["stages"][0]["chargeMs"] and s["combo"] == "loop" and self.energy >= -self.next(i)["energy"]:
-                return i
         best, top = 0, None
         for i, s in enumerate(self.skills):
             if self.cd[i] or self.energy < self.cost(i) or not s["stages"][0]["chargeMs"]:

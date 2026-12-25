@@ -60,7 +60,27 @@ func (f *Fighter) read(m *Move, foe *Fighter, early bool) []todo {
 			add(b.Effects)
 		}
 	}
+	if f.follows(f.Waiting, m, foe, early) {
+		add(f.Waiting.Follow.Effects)
+	}
 	return list
+}
+
+// follows reports whether m would get the follow-up that from has left.
+func (f *Fighter) follows(from, m *Move, foe *Fighter, early bool) bool {
+	return from != nil && from.Skill != m.Skill && from.Follow.suits(m) &&
+		(from.Follow.If == nil || f.holds(*from.Follow.If, foe, early))
+}
+
+// leave keeps the follow-up of m for the next move. The one that was waiting is
+// used up by now, or renewed. A miss does not count.
+func (f *Fighter) leave(m *Move, missed bool) {
+	switch {
+	case m.Follow != nil:
+		f.Waiting = m
+	case !missed:
+		f.Waiting = nil
+	}
 }
 
 // land makes the next move of skill i take effect.
@@ -69,6 +89,9 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 	m := chain.Next()
 	list, factor := f.read(m, foe, early), f.factor(foe)
 	l := Landing{Move: m, Early: early}
+	if f.follows(f.Waiting, m, foe, early) {
+		l.Followed = f.Waiting
+	}
 
 	aims := false
 	for _, t := range list {
@@ -111,6 +134,10 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 	if hit {
 		f.drop(Veil)
 	}
+	if l.Missed {
+		l.Followed = nil
+	}
+	f.leave(m, l.Missed)
 	chain.step()
 	f.Last = l
 	f.sparkle(i, foe, l.Missed)

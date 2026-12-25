@@ -110,6 +110,8 @@ const (
 	TextEarly    = "Perfect"
 	TextTooEarly = "Too early"
 
+	TextFollow      = "Next: %s"
+	TextFollowed    = "+ %s"
 	TextMissed      = "Miss"
 	TextBlocked     = "Blocked"
 	TextInterrupted = "Interrupted"
@@ -367,7 +369,7 @@ var allAreas = []Area{
 	{Set: setByID("basic"), Supplies: 0, Rank: 1, Stages: 8, Gold: 5, Challenges: []Challenge{
 		{"boss", beatBoss("Locust")},
 		{"perfects", perfectsInARow(5)},
-		{"poison", foeHas(4, Poison, "Poison")},
+		{"poison", foeHas(9, Poison, "Poison")},
 		{"stops", stopBigMoves(5)},
 		{"healthy", winHealthy(80)},
 	}},
@@ -375,7 +377,7 @@ var allAreas = []Area{
 		{"boss", beatBoss("Foundry Mother")},
 		{"burn", foeHas(5, Burn, "Burn")},
 		{"hit", hitFor(120)},
-		{"stops", stopBigMoves(7)},
+		{"stops", stopBigMoves(5)},
 		{"time", winWithin(90 * time.Second)},
 	}},
 	{Set: setByID("wild"), Supplies: 2, Rank: 2, Stages: 10, Gold: 8, Challenges: []Challenge{
@@ -394,8 +396,8 @@ var allAreas = []Area{
 	}},
 	{Set: setByID("clockwork"), Supplies: 5, Rank: 4, Stages: 12, Gold: 14, Challenges: []Challenge{
 		{"boss", beatBoss("The Timekeeper")},
-		{"perfects", perfectsInARow(20)},
-		{"stops", stopBigMoves(5)},
+		{"perfects", perfectsInARow(18)},
+		{"stops", stopBigMoves(4)},
 		{"time", winWithin(110 * time.Second)},
 		{"set", winWithSet("clockwork")},
 	}},

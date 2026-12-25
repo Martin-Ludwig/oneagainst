@@ -51,15 +51,7 @@ func (b *bot) value(f, foe *Fighter, i int) (total float64, energy int, takes ti
 	}
 	factor := f.factor(foe)
 	missing := float64(f.MaxHP - f.HP)
-	for _, m := range s.Stages[f.Chains[i].Stage:] {
-		takes += m.Time
-		energy += m.Energy
-		effects := m.Effects
-		for _, bonus := range m.Bonus {
-			if bonus.If.Is == isHas && have(bonus.If.Who == byFoe, bonus.If.Status) >= bonus.If.Min || bonus.If.Is != isHas && f.holds(bonus.If, foe, b.early > 50) {
-				effects = append(effects[:len(effects):len(effects)], bonus.Effects...)
-			}
-		}
+	tally := func(effects []Effect) (total float64) {
 		for _, e := range effects {
 			amount := e.Amount * max(e.Hits, 1)
 			if e.Per != nil {
@@ -130,6 +122,31 @@ func (b *bot) value(f, foe *Fighter, i int) (total float64, energy int, takes ti
 				}
 			}
 		}
+		return total
+	}
+	holds := func(c Condition) bool {
+		if c.Is == isHas {
+			return have(c.Who == byFoe, c.Status) >= c.Min
+		}
+		return f.holds(c, foe, b.early > 50)
+	}
+	for _, m := range s.Stages[f.Chains[i].Stage:] {
+		takes += m.Time
+		energy += m.Energy
+		effects := slices.Clone(m.Effects)
+		for _, bonus := range m.Bonus {
+			if holds(bonus.If) {
+				effects = append(effects, bonus.Effects...)
+			}
+		}
+		if f.follows(f.Waiting, &m, foe, b.early > 50) {
+			effects = append(effects, f.Waiting.Follow.Effects...)
+		}
+		total += tally(effects)
+		// What it leaves behind is worth less, because it takes another move.
+		if l := m.Follow; l != nil && (f.Waiting == nil || f.Waiting.Skill != s) && (l.If == nil || holds(*l.If)) {
+			total += 0.7 * tally(l.Effects)
+		}
 	}
 	if f.Energy < 11 {
 		total += 2.5 * float64(energy)
@@ -141,15 +158,10 @@ func (b *bot) value(f, foe *Fighter, i int) (total float64, energy int, takes ti
 
 // next picks a skill that fills the bar.
 func (b *bot) next(f, foe *Fighter) int {
-	for i, c := range f.Chains {
-		if i > 0 && c.Stage > 0 && !c.Skill.Hold && f.CanPress(i) {
-			return i
-		}
-	}
 	best, top := 0, 0.0
 	for i, c := range f.Chains {
 		total, energy, takes := b.value(f, foe, i)
-		if c.Skill.Instant() || c.Cooldown > 0 || f.Energy+energy < 0 && c.Stage == 0 || !f.CanPress(i) {
+		if c.Skill.Instant() || c.Cooldown > 0 || f.Energy+energy < 0 || !f.CanPress(i) {
 			continue
 		}
 		if v := total / takes.Seconds(); v > top {

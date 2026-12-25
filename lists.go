@@ -215,7 +215,11 @@ func (h *hud) describe(s *core.Skill, state core.Known, button bool) {
 	y := h.paragraph(s.Text, 16, 346, z, 0, width, rl.White)
 	if s.Passive != nil {
 		h.mark("star", 25, y+22, 2, solid, light)
-		h.paragraph(s.Passive.Text, 46, y+4, 2, 0, width-30, light)
+		y = h.paragraph(s.Passive.Text, 46, y+4, 2, 0, width-30, light)
+	}
+	if l := s.Stages[0].Follow; l != nil {
+		h.mark("onward", 25, y+22, 2, solid, light)
+		h.paragraph(fmt.Sprintf(core.TextFollow, l.Text), 46, y+4, 2, 0, width-30, light)
 	}
 	if state == core.Unfound {
 		h.mark("lock", 27, 474, 1, solid, ivory)

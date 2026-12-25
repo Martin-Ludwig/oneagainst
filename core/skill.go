@@ -6,7 +6,9 @@ import (
 )
 
 // Skill is a row of moves behind one button. With several stages it is a
-// combo: using it again within the chain window goes on to the next one.
+// combo: using it again within the chain window goes on to the next one. Only
+// skills that are free have combos. One that costs energy is a single move and
+// may leave a follow-up instead.
 type Skill struct {
 	ID       string
 	Set      string // the id of its set
@@ -53,6 +55,7 @@ type Move struct {
 	Cast    bool          // comes from the hand and not from the blade
 	Effects []Effect
 	Bonus   []Bonus
+	Follow  *Follow // nil if it leaves nothing for the next move
 
 	Skill *Skill `json:"-"`
 	Stage int    `json:"-"`
@@ -63,6 +66,24 @@ type Bonus struct {
 	If      Condition
 	Effects []Effect
 }
+
+// Follow is what a move leaves behind for the next move of another skill, which
+// does these effects on top of its own. The next move uses it up even if it does
+// not fit. The skill itself only renews it, so that nobody has to repeat it.
+type Follow struct {
+	On      string
+	If      *Condition // nil if there is none
+	Effects []Effect
+	Text    string
+}
+
+// The moves that a follow-up can wait for.
+const (
+	byAny  = "any"
+	byHit  = "hit"  // one that deals damage
+	byAuto = "auto" // the basic attack
+	byHeal = "heal" // the healing skill
+)
 
 // Effect is one thing that a move or a passive does.
 type Effect struct {
@@ -194,6 +215,22 @@ func (m *Move) Sells() bool {
 // Heals reports whether m brings back HP.
 func (m *Move) Heals() bool {
 	return m.does(func(e Effect) bool { return e.Do == doHeal })
+}
+
+// Hits reports whether m always deals damage.
+func (m *Move) Hits() bool {
+	return slices.ContainsFunc(m.Effects, func(e Effect) bool { return e.Do == doDamage })
+}
+
+// suits reports whether m is the kind of move that l waits for.
+func (l *Follow) suits(m *Move) bool {
+	switch l.On {
+	case byHit:
+		return m.Hits()
+	case byAuto, byHeal:
+		return m.Skill.Slot == l.On
+	}
+	return true
 }
 
 // Gives reports whether m puts the status on someone.

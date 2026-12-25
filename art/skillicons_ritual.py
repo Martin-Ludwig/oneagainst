@@ -43,13 +43,7 @@ def f(c):
     c.flat(line([(9, 41), (24, 43.4), (39, 41)], 1.5), 'e6e1cf', .4)
 
 
-@icon('ritual_call', 0)
-def f(c):
-    c.bg(B_RITUAL, 24, 26, 26, .55, seed=3)
-    with at(24, 28): wisp(c, 10, lean=.3, hk=.5)
-
-
-@icon('ritual_call', 1)
+@icon('ritual_call')
 def f(c):
     c.bg(B_RITUAL, 24, 24, 32, .8, seed=4)
     for a0 in (200, 20): c.fire(arc(24, 24, 18, a0, a0 + 120, [0, 2.4, 4, 5]), GHOST[:4], .9, halo='7fe0c3', hr=4, hk=.4)
@@ -58,18 +52,6 @@ def f(c):
     for x, y in ((14, 31), (34, 17)): # the eyes stay upright
         c.fire(ell(x, y + 1, 6.6), GHOST[3:], 2.4)
         for s in (-1, 1): c.flat(ell(x + s * 3, y + .4, 1.4, 2.2), DARK, .42)
-
-
-@icon('ritual_call', 2)
-def f(c):
-    c.bg(ramp('0c1015 141a26 35284e 4d3766 4a7a90 55b2a8 7fe0c3 c8fbe8'), 24, 26, 36, 1.05, rays=12, seed=5)
-    for x, y, r in ((9.6, 27, 9), (38.4, 27, 9), (24, 25, 12)): c.halo(ell(x, y, r), 'b8f5e0', 6, .6)
-    c.fire(line([(4, 39), (13, 43.4), (24, 45), (35, 43.4), (44, 39)], [1, 4.4, 5, 4.4, 1]), GHOST[2:], 1)
-    g = GHOST[1:] + [(255, 255, 255)]
-    with at(9.6, 28, -14): wisp(c, 8, g, lean=-.2, halo=None)
-    with at(38.4, 28, 14): wisp(c, 8, g, lean=.2, halo=None)
-    with at(24, 25): wisp(c, 11, g, halo=None, mouth=True)
-    for x, y in ((24, 2), (5, 10), (43, 10)): c.twinkle(x, y, 2, 'e8fff6')
 
 
 @icon('ritual_pact')

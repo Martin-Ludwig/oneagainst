@@ -57,29 +57,7 @@ def bloom_stem(c, y, thorns=False):
         for x, yy, a in ((22.6, 44, -80), (26.4, 41, 80), (26, 46.6, 80), (23, 38.6, -80)): thorn(c, x, yy, a, 6, 4, SPINE)
 
 
-@icon('forest_bloom', 0)
-def f(c):
-    c.bg(B_FOREST, 24, 22, 28, .6, seed=6)
-    bloom_stem(c, 28)
-    with at(23, 41, -60): leaf(c, 13, 7)
-    c.put(blob((24, 9), (24, 9), (28, 16), (30, 23), (27, 30), (21, 30), (18, 23), (20, 16)), PETAL, 5, v=-.06)
-    for s in (-1, 1): c.put(blob((24, 32), (24 + s * 8, 28), (24 + s * 7.6, 20), (24 + s * 3, 12.4), (24 + s * 3, 12.4), (24 + s * 3, 22)), VINE, 3)
-    c.put(blob((24, 32.6), (28, 27), (24, 17), (24, 17), (20, 27)), VINE, 3, v=.05)
-
-
-@icon('forest_bloom', 1)
-def f(c):
-    c.bg(B_FOREST, 24, 20, 32, .95, seed=7)
-    bloom_stem(c, 30)
-    with at(23, 42, -62): leaf(c, 16, 8)
-    with at(25.6, 42, 62): leaf(c, 15, 8)
-    for a, L, w, v in ((-24, 25, 13, -.16), (24, 25, 13, -.10), (0, 26, 14, -.05), (-46, 21, 13, 0), (46, 21, 13, .04), (0, 18, 15, .08)):
-        with at(24, 31, a): c.put(petal(w, L), PETAL, 5, v=v)
-    for a in (-52, 0, 52):
-        with at(24, 33, a): c.put(petal(8, 10, 2), VINE, 2.4)
-
-
-@icon('forest_bloom', 2)
+@icon('forest_bloom')
 def f(c):
     c.bg(ramp('14261c 2f572f 477a3a 6fa24a a7d65b d6ee92 f6ffd8'), 24, 21, 38, 1.2, rays=10, seed=8)
     bloom_stem(c, 30, True)
@@ -129,16 +107,7 @@ def shroom(c, k=1.):
     for x, y, r in ((-7.4, -3.4, 2.8), (1.6, -8.4, 3), (8.6, -2, 2.4), (0, 0, 1.9), (-1.8, -12, 1.3)): c.put(ell(x * k, y * k, r * k, r * .85 * k), CREAM, 1.8, out=None, v=.1)
 
 
-@icon('forest_spores', 0)
-def f(c):
-    c.bg(B_FOREST, 24, 16, 32, .7, seed=11)
-    c.put(rect(-2, 44, 50, 50), VINE, 2, v=-.1)
-    c.put(puff((24, 9, 5), (18, 7, 3.4), (30, 6, 3.6)), SPORE, 4)
-    for x, y in ((13, 11), (35, 11), (12, 4), (37, 3), (24, 1)): c.flat(ell(x, y, 1.2), 'c4e87a', .35)
-    with at(24, 26): shroom(c)
-
-
-@icon('forest_spores', 1)
+@icon('forest_spores')
 def f(c):
     c.bg(ramp('0c1614 1f3b25 477a3a 6fa24a a7d65b d6ee92 f8ffdc'), 24, 18, 38, 1.15, rays=11, seed=12)
     c.put(rect(-2, 45, 50, 50), VINE, 2, v=-.1)

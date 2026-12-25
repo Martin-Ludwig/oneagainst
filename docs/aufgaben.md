@@ -46,7 +46,7 @@ Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, e
 | 28 | Mehr Inhalte fürs Dorf aus dem Story-Dokument: Quests, Zeilen (`core/content.go`, `core/quest.go`, `core/village.go`, `village.go`) | Projekt, `claude/project-thread-6km57o` | fertig 25.12.2026, 0.30.0 |
 | 29 | Ersten Akt polieren: Ergebnis eines Laufs (`fight.go`, `goals.go`, `core/run.go`), Hinweis zum nächsten Rang auf der Karte, kleine Fehler | Projekt, `claude/project-thread-odwmqx` | fertig 25.12.2026, 0.31.0 |
 | 30 | Finale des ersten Akts umbauen (`core/finale.go`, `leap.go`, `story.go`, das Dach, `art/story.py`, Texte dazu). Achtung, Spoiler: Martin nichts davon verraten | Projekt, `claude/project-thread-cqmchu` | fertig 25.12.2026, 0.32.0 |
-| 31 | Skills mit Kosten verlieren die Kombo und geben einen Folgeeffekt (`docs/skills/skills.json`, `core/effect.go`, `core/skill.go`, `core/fighter.go`, Anzeige in `fight.go` und `lists.go`, Balance aller Gebiete) | Projekt, `claude/project-thread-hc9dfp` | belegt 25.12.2026 |
+| 31 | Skills mit Kosten verlieren die Kombo und geben einen Folgeeffekt (`docs/skills/skills.json`, `core/effect.go`, `core/skill.go`, `core/fighter.go`, Anzeige in `fight.go` und `lists.go`, Balance aller Gebiete) | Projekt, `claude/project-thread-hc9dfp` | fertig 25.12.2026, 0.33.0 |
 
 Höchstens zwei Gebiete gleichzeitig. Aufgabe 1 zuerst, denn jedes weitere Gebiet macht den Start sonst schwerer.
 
@@ -94,7 +94,7 @@ Am 24.12. ist der PC abgestürzt, ungepushte Arbeit an einem alten Stand (0.4.1)
 
 - Das Gate öffnet bei 90 %, beim Strike sind das 50 ms. Vorschlag: 85 %. Im Browser zusätzlich rund 30 ms Nachsicht für Touch. Martin entscheidet nach dem Spielen.
 - Langsame Spieler schaffen Jungle, Graveyard und Midnight Tower in der Simulation seit 0.16.0 in einem Drittel bis der Hälfte der Läufe.
-- Schwach beim Bot: Viper Kiss, Call Guests, Bone Pact, Barbed Edge.
+- Schwach beim Bot: Viper Kiss, Call Guests, Bone Pact, Barbed Edge, Redline.
 - Die acht Sets ohne Gebiet gibt es bisher nur im Training, sie sind kaum gespielt. Vor jedem neuen Gebiet dessen Skills prüfen.
 
 ### 13 Kleinigkeiten im Kampfbild

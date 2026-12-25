@@ -36,15 +36,7 @@ def f(c):
     c.glow(24, 44, 14, 'ff9c2a', .55)
 
 
-@icon('frost_breath', 0)
-def f(c):
-    c.bg(B_FROST, 20, 26, 30, .6, seed=3)
-    c.put(puff((12, 27, 6), (19, 23, 6.4), (20, 31, 5.4), (26, 27, 5)), SNOW, 6)
-    for p in ([(1, 27), (6, 27)], [(2, 32), (12, 35)], [(2, 22), (11, 18)]): c.flat(line(p, [.6, 2]), 'aed6f2', .4)
-    snowflake(c, 37, 20, 7.4, w=1.3)
-
-
-@icon('frost_breath', 1)
+@icon('frost_breath')
 def f(c):
     c.bg(B_FROST, 10, 24, 40, .95, seed=4)
     for y0, y1, w in ((9, 4, 3.6), (17, 14, 4), (25, 24, 5), (33, 35, 4), (42, 46, 3.6)): c.fire(line([(-2, 24 + (y0 - 24) * .5), (20, y0), (49, y1)], [w, w * .9, 0]), ramp('3272a8 94d4f7 ffffff'), .9)
@@ -108,36 +100,7 @@ def ball(c, x, y, r, dirt=False):
         c.flat(line([(px - 1.4, py), (px, py + 1), (px + 1.8, py + .4)], 1.1) & grow(m, -1.6), SNOW[1], .4)
 
 
-@icon('frost_snowball', 0)
-def f(c):
-    c.bg(B_FROST, 24, 18, 30, .6, seed=8)
-    with at(24, 32, 0, 1.1): mitten(c)
-    ball(c, 23, 22, 7)
-
-
-@icon('frost_snowball', 1)
-def f(c):
-    c.bg(B_FROST, 24, 18, 34, .8, seed=9)
-    for s in (-1, 1):
-        with at(24, 0, 0, sx=s): c.put(line([(20, 52), (17, 40)], [12, 11]), SNOW, 4, v=-.04)
-    ball(c, 24, 21, 15)
-    for s in (-1, 1):
-        with at(24, 0, 0, sx=s):
-            c.put(blob((21, 28), (22, 36), (18, 42), (9, 42), (5, 38), (7, 35), (14, 35), (17, 28)), RED, 4); c.put(line([(12, 34), (8, 29)], [6, 5]), RED, 2.6)
-
-
-@icon('frost_snowball', 2)
-def f(c):
-    c.bg(B_FROST, 30, 18, 38, .95, seed=10)
-    c.put(blob((-4, 40), (24, 40), (52, 34), (52, 52), (-4, 52)), SNOW, 4, v=-.1)
-    for p in ([(20, 6), (12, 9), (7, 17)], [(24, 1), (13, 3), (4, 11)]): c.flat(line(p, [0, 2, 1]), 'cdf2ff', .4)
-    ball(c, 30, 23, 18)
-    with at(8, 41, 0, 1.12): # the man who pushes it
-        c.flat(grow(man(0, 1.2, 3), 1), INK); c.put(man(0, 1.2, 3), RED, 2, v=.03); c.put(ell(1, -17.6, 2.8), SKIN, 2, out=None); c.flat(ell(.6, -19.4, 3, 1.6), CREAM[4], .4)
-    for x, y, r in ((44, 42, 2), (38, 44, 1.6), (17, 44, 1.6)): c.put(ell(x, y, r), SNOW, 1.4)
-
-
-@icon('frost_snowball', 3)
+@icon('frost_snowball')
 def f(c):
     c.bg(ramp('101c36 1f4a74 3272a8 5aa9e6 94d4f7 d8f6ff ffffff'), 24, 20, 40, 1.05, rays=10, seed=11)
     G = ramp('0f2b2b 1c5236 2f7a44 57a85a 9ad88a')

@@ -35,15 +35,6 @@ TUNE = {
     ('ritual_ward', 'cooldown'): 11,
     ('basic_breather', 'cooldown'): 17,
     # And paying with HP was worth less.
-    ('basic_blood', 'stages', 2, 'effects', 1, 'amount'): 18,
-    ('basic_blood', 'stages', 2, 'energy'): -2,
-    ('basic_blood', 'text'): 'Cut, bleed, drain: the last stage hits for 14 and heals 18.',
-    ('ritual_call', 'stages', 0, 'effects', 0, 'amount'): 2,
-    ('ritual_call', 'stages', 1, 'effects', 0, 'amount'): 2,
-    ('ritual_call', 'stages', 2, 'effects', 0, 'amount'): 2,
-    ('ritual_call', 'stages', 0, 'energy'): -1,
-    ('ritual_call', 'stages', 2, 'energy'): -2,
-    ('ritual_call', 'text'): 'Each use costs 2 HP and calls a Helper, up to 3.',
     ('ritual_pact', 'stages', 0, 'effects', 0, 'amount'): 5,
     ('ritual_pact', 'text'): 'Lose 5 HP. Gain 5 energy and 1 Rage.',
 }
@@ -59,6 +50,8 @@ def stage(s, st):
     out['effects'] = st['effects']
     if st['bonus']:
         out['bonus'] = st['bonus']
+    if st['follow']:
+        out['follow'] = {k: v for k, v in st['follow'].items() if v}
     return out
 
 

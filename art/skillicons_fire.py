@@ -54,24 +54,7 @@ def f(c):
     c.motes(7, 'ffcf4a ff6a1f', 2, (8, 30, 30, 46), behind=False)
 
 
-@icon('fire_kindling', 0)
-def f(c):
-    c.bg(B_FIRE, 24, 24, 24, .55, seed=4)
-    sticks(c, 34)
-    c.glow(24, 21, 14, 'ff8f24', .8)
-    c.flat(star(24, 21, 10, 2, 4), 'ffcf4a'); c.flat(star(24, 21, 6, 1.8, 4, -45), 'ffcf4a'); c.flat(ell(24, 21, 2.6), 'ffffff')
-    for x, y in ((15, 11), (34, 13), (31, 8), (13, 18)): c.px(x, y, 'ffee9a')
-
-
-@icon('fire_kindling', 1)
-def f(c):
-    c.bg(B_FIRE, 24, 24, 30, .9, seed=5)
-    sticks(c, 38)
-    with at(24, 39): c.fire(flames(32, 37, 3, 2, 2), E_FIRE, 1.6, up=.16, halo='ff5a1f', hr=6)
-    c.put(line([(9, 32.6), (19, 36)], 5), STICK, 2.4, v=.08, out=None); c.motes(6, 'ffcf4a fff3a6', 8, (6, 4, 42, 24))
-
-
-@icon('fire_kindling', 2)
+@icon('fire_kindling')
 def f(c):
     c.bg(B_FIRE, 24, 28, 40, 1.35, rays=10, seed=6)
     with at(24, 50): c.fire(flames(58, 50, 7, 11), ramp('b0281a e8481c ff7a22 ffa52e'), 1.9, up=.1)

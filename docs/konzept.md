@@ -49,7 +49,12 @@ Im Doc offen, so umgesetzt:
 93 Skills in 13 Sets. Jeder Skill ist reine Daten in `core/skills.json`; die Regeln dazu stehen in `core/effect.go` und `core/status.go`, die Zahlen der Zustände in `core/content.go`.
 
 - **Vier Skills, je einer in einem Ausrüstungsstück:** siehe „Ausrüstung und Einprägen“.
-- **Combo:** 1 bis 4 Stufen. Danach beginnt sie vorn, oder die letzte Stufe wiederholt sich. Die Abklingzeit startet, wenn sich die Combo schließt.
+- **Combo:** Nur Skills, die nichts kosten, haben mehrere Stufen (bis zu 3). Danach beginnt die Combo vorn, oder die letzte Stufe wiederholt sich.
+- **Folgeeffekte (seit 0.33.0):** Ein Skill, der Kraft kostet, ist ein einzelner starker Zug und hinterlässt etwas: einen Zustand, der länger hält, oder einen Folgeeffekt (`Follow` in `core/skill.go`). Früher lag das Beste erst in der letzten Stufe, deshalb fühlte sich alles andere falsch an.
+  - Der nächste Zug eines anderen Skills löst ihn ein und tut zusätzlich, was da steht. Er kann auf einen Treffer (`hit`), den Grundangriff (`auto`), eine Heilung (`heal`) oder alles (`any`) warten und eine Bedingung haben („A hit on a bleeding foe heals 10“).
+  - Passt der nächste Zug nicht, ist der Folgeeffekt weg. Ein verfehlter Zug verbraucht ihn nicht, das Ende des Kampfs schon. Zeitdruck gibt es keinen.
+  - Derselbe Skill löst seinen eigenen Folgeeffekt nie ein, er erneuert ihn nur. Sonst wäre dreimal hintereinander wieder das Beste.
+  - Es wartet immer nur einer. Gegner folgen denselben Regeln.
 - **Sofort-Skills** wirken neben dem Balken. Gegner laden sie 0,6 s, damit man sie kommen sieht.
 - **Große Züge** ersetzen den Finisher: Sie kündigen sich an und lassen sich unterbrechen, abblocken oder ins Leere locken.
 - **Passiv** wirkt ein Skill schon durch das Ausrüsten. Passives löst nie anderes Passives aus.
@@ -157,6 +162,7 @@ Im Doc offen, so umgesetzt:
 
 ### Balance
 
+- Mit den Folgeeffekten (0.33.0) wurden alle Gebiete neu gemessen: durchschnittliche Spieler gewinnen überall 60 von 60 Läufen, Kämpfe dauern im Schnitt 9 bis 10,5 s (vorher 9 bis 10 s). Zahlen in diesem Dokument zu Schmied, Ausrüstung und Finale stammen von davor.
 - `go test ./core -run Balance -v` spielt jedes Gebiet mit simulierten Spielern: Siege, Kampfdauer, Bosszeit.
 - `go test ./core -run Turtles -v` vergleicht Loadouts, die sich schützen, mit angreifenden.
 - `go test ./core -run Loadouts -search -v` probiert viele Loadouts und zeigt starke und schwache Skills.
@@ -175,6 +181,7 @@ HD-2D: Pixel-Figuren in einem Diorama mit Tiefe, Licht und Partikeln, ohne Shade
 | Balken des Helden | Ring um den Gegner. Am Ende das Gate (Early Finish), zwei Punkte geben den Takt vor |
 | Button | Bild der nächsten Stufe. Dunkel mit leerem Kristall = zu wenig Kraft, dunkel mit Zahl = Abklingzeit, leuchtend = großer Zug bereit oder hilft gerade gegen einen |
 | Combo | Kleine Kästchen unter dem Bild, darunter läuft die Restzeit ab |
+| Folgeeffekt | Kleines Bild des letzten Skills unten links auf jedem Button, der ihn jetzt einlösen würde. Danach steht unter dem Namen des Zugs „+ Blood“. Beim Gegner hängt das Bild über seiner Schulter |
 | Kraft | Kristall mit Zahl |
 | Zustände | Bis zu fünf Zeichen mit Zahl außen neben der Figur. Doubles, Helfer, Schild, Veil, Rage und Flammen sieht man auch an der Figur |
 | Zug des Gegners | Bild über seiner Schulter. Ein großer Zug fliegt mit Namen auf den Helden zu, es wird dunkel |
@@ -224,6 +231,7 @@ Bilder neu erzeugen: `python3 art/build.py` (alle Figuren, rund zwei Minuten; mi
 | Ziel in einem Gebiet | `Challenge`, was es verlangt `Goal`, was der Held dafür getan hat `Deeds` |
 | Gruppe von Gebieten | `World` mit `Achievement`, der Zähler dazu `Tally` |
 | Zustand (Buff, Debuff) | `Status` |
+| Folgeeffekt | `Follow`, der Zug, der ihn hinterlassen hat, `Fighter.Waiting` |
 | Thema mit Skills und Gebiet | `Set` |
 | Die vier gewählten Skills | `Loadout`, der Bildschirm dazu `Equipment`, die Auswahl `SkillList` |
 | Ausrüstungsstück, seine Eigenschaft | `Piece`, `Trait`, der Bildschirm dazu `Equipment` |

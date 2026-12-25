@@ -126,6 +126,9 @@ func (h *hud) equipment(g *core.Game, e *core.Equipment, view *scene) {
 	if s.Passive != nil {
 		y = h.paragraph(s.Passive.Text, 80, y+3, 2, 0, 366, light)
 	}
+	if l := s.Stages[0].Follow; l != nil {
+		y = h.paragraph(fmt.Sprintf(core.TextFollow, l.Text), 80, y+3, 2, 0, 366, light)
+	}
 	if gem := p.GemIn(e.Slot); gem != nil {
 		h.stone(gem, 42, max(y+16, 424), 1, rl.White)
 		h.paragraph(gem.Describe(e.Slot), 80, max(y+4, 412), 2, 0, 366, rl.ColorLerp(hue(gem.Color), rl.White, 0.3))

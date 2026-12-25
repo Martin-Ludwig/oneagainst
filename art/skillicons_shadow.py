@@ -125,22 +125,9 @@ def knife(c, L=34, hot=False):
     c.put(rect(-4, -1.6, 4, 1.2, .8), GILT, 1.2)
 
 
-@icon('shadow_knives', 0)
-def f(c):
-    c.bg(B_SHADOW, 24, 20, 30, .5, seed=8)
-    with at(24, 28, 0, 1.12): knife(c, 38)
-
-
-@icon('shadow_knives', 1)
+@icon('shadow_knives')
 def f(c):
     c.bg(B_SHADOW, 24, 18, 34, .75, seed=9)
     for x, a in ((16.6, -24), (31.4, 24)):
         with at(x, 29, a, 1.12): knife(c, 38)
 
-
-@icon('shadow_knives', 2)
-def f(c):
-    c.bg(B_SHADOW, 24, 18, 38, 1.05, rays=10, seed=10)
-    for x, y, a in ((14.6, 31, -36), (33.4, 31, 36), (24, 29, 0)):
-        with at(x, y, a, 1.1): knife(c, 38, True)
-    c.twinkle(24, 5, 4, 'c9c4f0'); c.motes(6, 'c9c4f0 9a8af0', 3)

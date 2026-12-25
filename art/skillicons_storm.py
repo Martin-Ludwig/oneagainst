@@ -33,20 +33,7 @@ def f(c):
     for x, y in ((10, 35), (17.4, 42), (24, 34.6), (31, 42), (38, 35)): droplet(c, x, y, 2.9, ramp('b0501c f08a3a ffc46a fff0b8 ffffff'))
 
 
-@icon('storm_bolt', 0)
-def f(c):
-    c.bg(B_STORM, 24, 24, 28, .55, seed=3)
-    c.fire(bolt([(31, 1), (20, 19), (28, 21), (17, 46)], 4.4), E_BOLT, .8, halo='6c7bff', hr=5, hk=.6)
-
-
-@icon('storm_bolt', 1)
-def f(c):
-    c.bg(B_STORM, 24, 24, 34, .85, seed=4)
-    c.fire(bolt([(26, 21), (36, 27), (34, 33), (43, 42)], 4.4), E_BOLT, .9, halo='6c7bff', hr=4, hk=.5); c.fire(bolt([(22, 18), (12, 20), (12, 27), (4, 33)], 3.6), E_BOLT, .9, halo='6c7bff', hr=4, hk=.5)
-    c.fire(bolt([(33, -1), (20, 19), (28, 21), (16, 47)], 8.4), E_BOLT, 1.1, halo='8a96ff', hr=7, hk=.8)
-
-
-@icon('storm_bolt', 2)
+@icon('storm_bolt')
 def f(c):
     c.bg(ramp('121832 1b2447 2c3a72 4655ac 6c7bff a5b4ff e8f0ff'), 24, 22, 40, 1.05, seed=5)
     cl = ramp('121832 1f2a58 34448a 5a6cd0 8a9aff')
