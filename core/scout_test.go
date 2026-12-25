@@ -15,6 +15,8 @@ func TestWinningPaysOnlyGoldAndXP(t *testing.T) {
 		t.Errorf("%d skills, %d steps; want no new skill and one step", len(g.Profile.Skills), g.Profile.Scouted(r.Area))
 	}
 	tap(t, g, textContinue)
+	wait(g, continueAfter+frame)
+	tap(t, g, textContinue) // past the part of the ship
 	if m, ok := g.Screen.(*Menu); !ok || m.Kind != Briefing {
 		t.Errorf("screen = %T, want the area", g.Screen)
 	}

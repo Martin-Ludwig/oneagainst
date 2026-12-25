@@ -38,6 +38,7 @@ type Run struct {
 	pause    time.Duration
 	fleeAsks time.Duration // time left to confirm
 	game     *Game
+	part     *Part // of the ship, if this run brought it back
 
 	// For the challenges and achievements.
 	flawless bool // a fight was won without losing HP
@@ -101,9 +102,15 @@ func (r *Run) flee() {
 	r.leave()
 }
 
-// leave goes back to the area, where the next try is one press away.
+// leave goes back to the area, where the next try is one press away. What the
+// run brought is shown first.
 func (r *Run) leave() {
-	r.game.openPack(func() { r.game.showBriefing(r.Area) })
+	home := func() { r.game.openPack(func() { r.game.showBriefing(r.Area) }) }
+	if r.part != nil {
+		r.game.showFound(r.part, home)
+		return
+	}
+	home()
 }
 
 // Update handles one frame: input first, then time passes.

@@ -72,7 +72,7 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 
 // drawArrival is shown while the pictures of an area are on their way.
 func drawArrival(r *core.Run, view *scene, h *hud) {
-	view.drawMenu(0.35, false)
+	view.drawMenu(0.35, nil)
 	h.text(r.Area.Place, 320, 190, 4, 0.5, ivory)
 	view.dots(320, 240, 1)
 }

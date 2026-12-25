@@ -3,7 +3,7 @@ const areas = ['meadow', 'cinder', 'jungle', 'graveyard', 'tower', 'neon'];
 
 module.exports = async ({shot, tap, wait, save}) => {
   await save({rank: 20, gold: 99, supplies: 200});
-  await tap(460, 270); // explore
+  await tap(460, 324); // explore
   await wait(600);
   for (const [i, name] of areas.entries()) {
     if (i && i % 3 === 0) { await tap(580, 435); await wait(500); } // next page

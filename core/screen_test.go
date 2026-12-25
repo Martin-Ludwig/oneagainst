@@ -126,6 +126,10 @@ func TestButtonsAreLargeEnough(t *testing.T) {
 		}
 	}
 	check("town", g.Screen.(*Menu).ButtonList)
+	g.showShip()
+	check("ship", g.Screen.(*Ship).ButtonList)
+	g.showFound(&Parts[0], g.showTown)
+	check("found part", g.Screen.(*Discovery).ButtonList)
 	g.showAreas(0)
 	check("areas", g.Screen.(*Menu).ButtonList)
 	g.showAreas(len(Areas) - 1)

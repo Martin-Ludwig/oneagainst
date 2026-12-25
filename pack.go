@@ -12,7 +12,7 @@ import (
 // pack shows a booster pack: closed, or with its skills coming out one after
 // the other.
 func (h *hud) pack(g *core.Game, p *core.Pack, view *scene) {
-	view.drawMenu(0.3, false)
+	view.drawMenu(0.3, nil)
 	set := p.Set
 	color := hue(set.Color)
 	if !p.Open {

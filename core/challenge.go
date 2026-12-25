@@ -242,6 +242,9 @@ func (r *Run) watch(cleared bool) {
 	for _, c := range r.Area.Challenges {
 		if !p.Done(r.Area, c) && c.Goal.reached(r) {
 			p.Challenges = append(p.Challenges, r.Area.ID+"/"+c.Key)
+			if c.Key == bossKey {
+				r.part = PartOf(r.Area.ID)
+			}
 			p.Gold += r.Area.Reward()
 			r.News = append(r.News, News{Text: c.Goal.Text})
 			fresh = true

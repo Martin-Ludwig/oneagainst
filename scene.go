@@ -72,6 +72,7 @@ type actor struct {
 	flowers int     // open ones, to notice when one falls
 	last    core.Landing
 	dead    time.Duration
+	up      float32 // above the ground, for one who leaps
 	entered time.Duration
 	poison  float32 // until the next bubble
 	burn    float32 // until the next flame
@@ -368,7 +369,7 @@ func (s *scene) act(a, other *actor, f, foe *core.Fighter, dt float32) {
 		a.flowers = n
 	}
 	if f.Alive() {
-		a.dead = 0
+		a.dead, a.up = 0, 0
 		a.poison -= dt * float32(min(f.Has(core.Poison), 5))
 		if f.Has(core.Poison) > 0 && a.poison <= 0 {
 			a.poison = 0.35
@@ -383,13 +384,16 @@ func (s *scene) act(a, other *actor, f, foe *core.Fighter, dt float32) {
 			s.add(particle{x: a.home + a.x + rand.Float32()*36 - 18, y: 250 - rand.Float32()*30, gravity: 420, life: 0.4, size: 4, color: rl.Color{R: 214, G: 28, B: 60, A: 255}})
 		}
 	} else {
-		if a.dead == 0 && a.dir < 0 {
+		if a.dead == 0 && a.dir < 0 && !a.leaps() {
 			for range 34 { // a foe goes back to where it came from
 				s.add(particle{x: a.home + rand.Float32()*110 - 55, y: 288 - rand.Float32()*70, vx: -12 - 30*rand.Float32(), vy: -20 - 60*rand.Float32(),
 					life: 0.7 + 0.9*rand.Float32(), size: 10 + 10*rand.Float32(), color: s.here.soul, glows: true})
 			}
 		}
 		a.dead += time.Duration(dt * float32(time.Second))
+		if a.leaps() {
+			a.x, a.up, _ = a.leap()
+		}
 	}
 }
 
@@ -512,6 +516,10 @@ func (a *actor) flower(i int) (x, y float32) {
 // picture picks the frame that shows what f is doing.
 func (s *scene) picture(a *actor, f, foe *core.Fighter) frame {
 	fig := a.fig
+	if !f.Alive() && a.leaps() {
+		_, _, f := a.leap()
+		return f
+	}
 	if !f.Alive() {
 		return at(fig.anim("down"), float32(a.dead)/float32(420*time.Millisecond))
 	}

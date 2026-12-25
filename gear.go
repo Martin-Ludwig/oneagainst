@@ -95,7 +95,7 @@ func (h *hud) worn(p *core.Profile, l *core.Loadout, chosen int, buttons []core.
 
 // equipment shows what the hero wears and what the chosen piece does.
 func (h *hud) equipment(g *core.Game, e *core.Equipment, view *scene) {
-	view.drawMenu(0.3, false)
+	view.drawMenu(0.3, nil)
 	p := &g.Profile
 	h.worn(p, e.Loadout(), e.Slot, e.Buttons)
 

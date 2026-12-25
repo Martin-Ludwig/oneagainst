@@ -49,13 +49,14 @@ func (m *Menu) Update(in Input, _ time.Duration) {
 func (g *Game) showTown() {
 	m := &Menu{Kind: Town, Heading: Title}
 	m.Buttons = []Button{
-		{Label: textExplore, Area: Rect{300, 218, 324, 100}, Do: func() { g.showAreas(g.area) }},
+		{Label: textExplore, Area: Rect{300, 284, 324, 80}, Do: func() { g.showAreas(g.area) }},
 		{Label: textEquipment, Do: func() { g.showEquipment(false, 0, g.showTown) }},
+		{Label: textShip, Do: g.showShip},
 		{Label: textTraining, Do: g.showTraining},
 		{Label: textOptions, Do: g.showOptions},
 	}
 	for i := range m.Buttons[1:] {
-		m.Buttons[i+1].Area = Rect{214 * int32(i), 368, 212, 112}
+		m.Buttons[i+1].Area = Rect{160 * int32(i), 368, 160, 112}
 	}
 	if g.options.CanQuit {
 		m.Buttons = append(m.Buttons, Button{Label: textQuit, Area: Corner, Do: func() { g.quit = true }})

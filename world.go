@@ -49,7 +49,7 @@ var meadow = scenery{
 		{{R: 236, G: 146, B: 128, A: 255}, {R: 206, G: 158, B: 168, A: 255}},
 	},
 	night:  rl.Color{R: 34, G: 44, B: 92, A: 255},
-	rays:   [2]float32{1, 1},
+	rays:   [2]float32{0.7, 0.7},
 	flower: "violet", petals: [2]rl.Color{{R: 232, G: 176, B: 255, A: 255}, {R: 168, G: 104, B: 216, A: 255}},
 	bloom: rl.White, soul: rl.Color{R: 255, G: 226, B: 140, A: 255},
 	tufts: "grass", bend: 1, stands: meadowStands,
@@ -94,6 +94,21 @@ var sceneries = map[string]scenery{
 		bloom: rl.Color{R: 255, G: 200, B: 100, A: 255}, soul: rl.Color{R: 150, G: 200, B: 255, A: 255},
 		tufts: "parts", stiff: [4]bool{true, true, true, true}, stands: towerStands,
 		air: []weather{{count: 28, vx: -5, vy: 5, size: 4, color: rl.Color{R: 176, G: 208, B: 255, A: 255}, glows: true, flicker: 1.5}}, // dust in the moonlight
+	},
+
+	"First Light": {
+		layers: "roof", light: [2]rl.Color{rl.White, rl.White},
+		day: [3][2]rl.Color{ // the only morning, and it does not wait
+			{{R: 255, G: 255, B: 255, A: 255}, {R: 255, G: 255, B: 255, A: 255}},
+			{{R: 255, G: 255, B: 255, A: 255}, {R: 255, G: 255, B: 255, A: 255}},
+			{{R: 255, G: 255, B: 255, A: 255}, {R: 255, G: 255, B: 255, A: 255}},
+		},
+		night:  rl.Color{R: 70, G: 56, B: 104, A: 255},
+		rays:   [2]float32{0.8, 0.8},
+		flower: "cog", petals: [2]rl.Color{{R: 156, G: 236, B: 208, A: 255}, {R: 28, G: 116, B: 120, A: 255}},
+		bloom: rl.Color{R: 90, G: 210, B: 190, A: 255}, soul: rl.Color{R: 156, G: 236, B: 208, A: 255},
+		tufts: "parts", stiff: [4]bool{true, true, true, true}, stands: roofStands,
+		air: []weather{{count: 24, vx: -7, vy: -4, size: 4, color: rl.Color{R: 255, G: 204, B: 150, A: 255}, glows: true, flicker: 1.5}}, // dust in the first light
 	},
 
 	"Neon Alley": {
@@ -195,6 +210,8 @@ var looks = map[string]look{
 	"Cuckoo Bird":    {"cuckoo", rl.White},
 	"Polisher":       {"polisher", rl.White},
 	"The Timekeeper": {"keeper", rl.White},
+
+	"Another": {"another", rl.White},
 
 	"Scrapcat":  {"scrapcat", rl.White},
 	"Doorman":   {"doorman", rl.White},

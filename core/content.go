@@ -31,6 +31,7 @@ const (
 	textStart     = "Start"
 	textTrophies  = "Achievements"
 	textConfirm   = "Give up?"
+	textShip      = "Ship"
 
 	// What a press did, or why it did nothing.
 	textEquipped   = "%s equipped"
@@ -41,6 +42,14 @@ const (
 	textNeedGold   = "You need %d gold. Win runs to earn it"
 	textNeedRank   = "Opens at rank %d. Win runs to rank up"
 	textNeedSupply = "Buy supplies first"
+
+	// The ship and what is missing in it.
+	textFindParts = "Find %d parts to fly"
+	textRoof      = "Someone waits on the roof"
+	textFlies     = "It flies. More to come"
+	textPartCount = "%d of %d parts"
+	textHasPart   = "%s has it, %s"
+	textPartBack  = "%s is back in the ship"
 
 	HeroName = "Hero"
 
@@ -293,6 +302,23 @@ var allAreas = []Area{
 
 // Areas are the ones that can be explored.
 var Areas = allAreas[:6]
+
+// Parts are what the ship needs to fly, in the order of the areas. The areas open
+// by rank, so every clue has to make sense on its own.
+var Parts = [...]Part{
+	{Key: "hatch", Area: "basic", Name: "Hatch", Clue: "Unlocked from the inside.",
+		Speaker: "Locust", Line: "My door. My meadow. My other meadow."},
+	{Key: "hearth", Area: "fire", Name: "Hearth", Clue: "Two bowls. Both used.",
+		Speaker: "Foundry Mother", Line: "Mind the little ones. They burn easily."},
+	{Key: "scanner", Area: "wild", Name: "Scanner", Clue: "A second trail. It smells like you.",
+		Speaker: "Mantis", Line: "Something is coming. It smells of paper."},
+	{Key: "bunks", Area: "ritual", Name: "Bunks", Clue: "Two bunks. One sign says ONE, one is scratched.",
+		Speaker: "Ship", Line: "Who slept there? That part of me is missing."},
+	{Key: "engine", Area: "clockwork", Name: "Engine", Clue: "The parts fell one by one. Nobody shot us down.",
+		Speaker: "The Timekeeper", Line: "I heard thirteen strokes. And a quiet one."},
+	{Key: "core", Area: "neon", Name: "Core", Clue: "Someone in a mask carried it here, gently.",
+		Speaker: "Mainframe", Line: "I see everything. Look up, to the roof."},
+}
 
 // Worlds group the areas. The names are preliminary, like all others.
 var Worlds = []World{
