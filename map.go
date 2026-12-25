@@ -23,9 +23,9 @@ func (h *hud) worldMap(g *core.Game, m *core.Map, view *scene) {
 		rl.DrawTexturePro(t, rl.Rectangle{Width: screenWidth / 2, Height: mapLand}, rl.Rectangle{Width: screenWidth, Height: mapHeight}, rl.Vector2{}, 0, calm)
 		h.openRoad(t, p, m, rl.Color{R: 236, G: 230, B: 236, A: 255})
 		h.mapLife(t, now)
-		for i, s := range m.Spots {
-			if p.Spot(s) == core.SpotShut {
-				fog(t, s.At, now+float32(i)*7)
+		for _, s := range m.Spots {
+			if p.Spot(s) == core.SpotShut { // what stands there lies in the dark
+				drawAround(view.shadow, float32(s.At.X), float32(s.At.Y)-14, 150, 130, 0, white(0.85))
 			}
 		}
 	} else {
@@ -109,14 +109,6 @@ func (h *hud) openRoad(t rl.Texture2D, p *core.Profile, m *core.Map, tint rl.Col
 		w, height := float32(max(a.X, b.X)/pixel+edge)-x, float32(max(a.Y, b.Y)/pixel+edge)-y
 		rl.DrawTexturePro(t, rl.Rectangle{X: x, Y: mapOpen + y, Width: w, Height: height},
 			rl.Rectangle{X: x * pixel, Y: y * pixel, Width: w * pixel, Height: height * pixel}, rl.Vector2{}, 0, tint)
-	}
-}
-
-// fog lies over a place that is still shut. What stands there shows through.
-func fog(t rl.Texture2D, at core.Point, now float32) {
-	x, y := float32(at.X), float32(at.Y)-14
-	for i, c := range [...]struct{ x, y, alpha float32 }{{-14, -20, 0.62}, {16, 0, 0.72}, {-8, 18, 0.82}} {
-		stampMap(t, mapFog[i%2], x+c.x+2*round(5*sin(now*0.5+float32(i)*2)), y+c.y, i == 1, white(c.alpha))
 	}
 }
 
