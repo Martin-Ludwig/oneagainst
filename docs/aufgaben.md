@@ -49,7 +49,7 @@ Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, e
 | 31 | Skills mit Kosten verlieren die Kombo und geben einen Folgeeffekt (`docs/skills/skills.json`, `core/effect.go`, `core/skill.go`, `core/fighter.go`, Anzeige in `fight.go` und `lists.go`, Balance aller Gebiete) | Projekt, `claude/project-thread-hc9dfp` | fertig 25.12.2026, 0.33.0 |
 | 32 | Debuffs, Buffs und Edelsteine nach und nach freischalten (`core/lesson.go`, `core/profile.go`, `core/gem.go`, `core/skill.go`, Texte in `docs/skills/skills.json`, Anzeigen dazu) | Projekt, `claude/project-thread-ft0yth` | fertig 25.12.2026, 0.34.0; ohne Edelstein am Ende von Akt 1 seit 0.34.1 |
 | 33 | Angehängte zweite Sätze aus Hinweisen, Menüs und Skill-Texten streichen (`core/content.go`, `docs/skills/skills.json`, `goals.go`, `village.go`) | Projekt, `claude/project-thread-66cabs` | fertig 25.12.2026, 0.34.2 |
-| 34 | Pause im Kampf: Button oben rechts, Start auf dem RG 35 (`core/run.go`, `core/input.go`, `fight.go`, `input_*.go`) | Projekt, `claude/project-thread-s8q3qw` | belegt 25.12.2026 |
+| 34 | Pause im Kampf: Button oben rechts, Start auf dem RG 35 (`core/run.go`, `core/input.go`, `fight.go`, `input_*.go`) | Projekt, `claude/project-thread-s8q3qw` | fertig 25.12.2026, 0.35.0 |
 
 Höchstens zwei Gebiete gleichzeitig. Aufgabe 1 zuerst, denn jedes weitere Gebiet macht den Start sonst schwerer.
 
