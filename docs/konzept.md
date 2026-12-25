@@ -212,6 +212,7 @@ HD-2D: Pixel-Figuren in einem Diorama mit Tiefe, Licht und Partikeln, ohne Shade
 - Licht und Funken haben die Farbe des Sets. Nichts hängt nur an der Farbe.
 - Namen der Züge stehen nur auf Rang 1 und im Training.
 - Aufgeben: Pfeil oben links, die Rückfrage kommt oben in der Mitte.
+- Pause: Button oben rechts, auf dem RG 35 Start, auf der Tastatur P. Kampf und Szene stehen still, bis man weitermacht (`Run.Paused`). Start und B führen zurück in den Kampf, „Give up“ beendet den Lauf ohne weitere Rückfrage.
 - „Points“ werden weiter gespeichert, aber erst wieder gezeigt, wenn man sie ausgeben kann.
 
 Offen:

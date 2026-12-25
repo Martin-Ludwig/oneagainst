@@ -32,6 +32,8 @@ const (
 	textStart     = "Start"
 	textTrophies  = "Achievements"
 	textConfirm   = "Give up?"
+	textPause     = "Pause"
+	textGiveUp    = "Give up"
 	textShip      = "Ship"
 	textSkip      = "Skip"
 	textGo        = "Go"
@@ -107,6 +109,7 @@ const (
 	textRankOpens = "Rank %d opens %s"
 	textWinOn     = "Win again. Rank %d opens more"
 
+	TextPaused   = "Paused"
 	TextVictory  = "Victory"
 	TextDefeated = "Defeated"
 	TextRunLost  = "Run lost"

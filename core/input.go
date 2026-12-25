@@ -6,6 +6,7 @@ package core
 type Input struct {
 	Up, Down, Left, Right bool // move the selection
 	Confirm, Back         bool
+	Pause                 bool   // stops a fight and goes on with it
 	Key                   Key    // the button of a skill or of a menu item
 	Tap                   *Point // position on the 640x480 screen, nil if not tapped
 }

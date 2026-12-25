@@ -35,6 +35,7 @@ type scene struct {
 	layers  map[string]*layers // of this place, and of the postcards while they are shown
 
 	now       time.Duration
+	still     bool // the fight is paused
 	pace      pace
 	hero, foe actor
 	stage     int
@@ -262,6 +263,9 @@ func (s *scene) dial() dial {
 func (s *scene) follow(hero, foe *core.Fighter, stage int) {
 	s.pace.tick(rl.GetFrameTime())
 	step := time.Duration(min(rl.GetFrameTime(), 0.1) * float32(time.Second))
+	if s.still {
+		step = 0
+	}
 	s.now += step
 	dt := float32(step.Seconds())
 

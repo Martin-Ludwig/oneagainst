@@ -17,6 +17,7 @@ var skillX = [...]float32{70, 207, 433, 570}
 func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	hero, foe := &r.Hero, &r.Enemy.Fighter
 	view.visit(r.Area.Set)
+	view.still = r.Paused
 	view.follow(hero, foe, r.Stage)
 	progress := float32(1) // the boss comes at dusk
 	if r.Area.Stages > 1 {
@@ -35,6 +36,11 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	}
 	h.greeting = r.Intro > 0
 	h.duel(view, hero, foe, r.Enemy.Overtime, g.Profile.Rank == 1)
+	if r.Paused {
+		h.paused(r)
+		return
+	}
+	h.pause(0.6)
 
 	// The way to the boss and the names show only while nothing else happens.
 	show := smooth(float32(r.Intro) / float32(400*time.Millisecond))
@@ -55,7 +61,7 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 		if show > 0 {
 			h.trail(r.Area.Stages, r.Stage, 320, 28, 22, show)
 			if r.Time > 0 { // for the challenges against the clock
-				h.text(core.Clock(r.Time), 620, 18, 3, 1, with(ivory, show))
+				h.text(core.Clock(r.Time), 578, 18, 3, 1, with(ivory, show))
 			}
 			if !r.Between() {
 				if r.Stage == 1 {
@@ -78,6 +84,30 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	h.frame(r.ButtonList)
 }
 
+// pause is the way to stop a fight, in the top right corner.
+func (h *hud) pause(alpha float32) {
+	for _, x := range [...]float32{595, 609} {
+		box(x-2, 20, 12, 24, with(ink, alpha))
+		box(x, 22, 8, 20, with(ivory, alpha))
+	}
+	if h.keys {
+		h.key(pauseKey, 602, 60)
+	}
+}
+
+// paused lies over a fight that stands still. How far it is stays visible.
+func (h *hud) paused(r *core.Run) {
+	box(0, 0, screenWidth, screenHeight, with(ink, 0.78))
+	h.trail(r.Area.Stages, r.Stage, 320, 28, 22, 1)
+	h.text(core.Clock(r.Time), 620, 18, 3, 1, ivory)
+	h.text(core.TextPaused, 320, 88, 7, 0.5, rl.White)
+	goOn, giveUp := r.Buttons[0], r.Buttons[1]
+	h.action(goOn.Label, goOn.Area, true)
+	h.plate(giveUp.Area)
+	h.text(giveUp.Label, 320, float32(giveUp.Area.Y+giveUp.Area.H/2)-10, 3, 0.5, ivory)
+	h.selection(r.ButtonList)
+}
+
 // morningShown is how long it is said that the morning is for sale.
 const morningShown = 2400 * time.Millisecond
 
@@ -93,6 +123,7 @@ func drawArrival(r *core.Run, view *scene, h *hud) {
 
 func drawTraining(g *core.Game, t *core.Training, view *scene, h *hud) {
 	view.visit(home())
+	view.still = false
 	view.follow(&t.Hero, &t.Dummy, -1)
 	view.draw(&t.Hero, &t.Dummy, 0.2)
 	h.shade()

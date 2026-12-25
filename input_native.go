@@ -13,6 +13,8 @@ import (
 const (
 	canQuit = true
 	hasKeys = true
+
+	pauseKey = "Start" // written on the button, on a keyboard it is P
 )
 
 const gamepad = 0 // first connected gamepad
@@ -36,6 +38,7 @@ var (
 		keys:    []int32{rl.KeyEscape, rl.KeyBackspace, rl.KeyB},
 		buttons: []int32{rl.GamepadButtonRightFaceRight},
 	}
+	bindPause = binding{keys: []int32{rl.KeyP}, buttons: []int32{rl.GamepadButtonMiddleRight}}
 	// Skills have their own buttons, selecting them first takes too long in a
 	// fight. On a keyboard the letters work too, because the screen shows them.
 	bindKeys = [...]binding{
@@ -72,6 +75,7 @@ func newInputReader() func() core.Input {
 			Right:   bindRight.pressed(),
 			Confirm: bindConfirm.pressed(),
 			Back:    bindBack.pressed(),
+			Pause:   bindPause.pressed(),
 		}
 		for key, b := range bindKeys {
 			if b.pressed() {

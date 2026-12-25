@@ -20,6 +20,7 @@ type Run struct {
 	Stage   int // 1 to Area.Stages
 	Level   int
 	Outcome Outcome
+	Paused  bool // time stands still until the player goes on
 
 	// Only for display.
 	Intro   time.Duration // time left to introduce the enemy
@@ -38,6 +39,7 @@ type Run struct {
 	health   int // sum of HP percent after each stage, becomes rank XP
 	pause    time.Duration
 	fleeAsks time.Duration // time left to confirm
+	chosen   int           // the button that was selected before the pause
 	game     *Game
 	first    bool  // the boss was never beaten before
 	part     *Part // of the ship, if this run brought it back
@@ -91,12 +93,34 @@ func (r *Run) layout() {
 		}}}
 		return
 	}
+	if r.Paused {
+		r.Buttons = []Button{
+			{Label: textContinue, Area: Rect{170, 176, 300, 100}, Do: r.togglePause},
+			{Label: textGiveUp, Area: Rect{170, 288, 300, 84}, Do: r.leave},
+		}
+		r.Skills = 0
+		return
+	}
 	r.setSkills(&r.Hero, &r.Enemy.Fighter)
 	flee := Button{Label: textFlee, Area: Corner, Do: r.flee}
 	if r.Fleeing() { // somewhere else, so that a double tap does not flee
 		flee.Label, flee.Area = textConfirm, Rect{210, 0, 220, 76}
 	}
-	r.Buttons = append(r.Buttons, flee)
+	r.Buttons = append(r.Buttons, Button{Label: textPause, Area: PauseCorner, Do: r.togglePause}, flee)
+}
+
+// togglePause stops the fight, or goes on with the same skill selected as before.
+func (r *Run) togglePause() {
+	r.Paused = !r.Paused
+	if !r.Paused {
+		r.Selected = r.chosen
+		return
+	}
+	r.chosen = r.Selected
+	if r.chosen >= r.Skills { // the button of the pause itself, which would only stop the fight again
+		r.chosen = 0
+	}
+	r.Selected, r.fleeAsks = 0, 0
 }
 
 // flee gives up the run. It asks once, so that a stray tap does no harm.
@@ -143,12 +167,20 @@ func (r *Run) leave() {
 
 // Update handles one frame: input first, then time passes.
 func (r *Run) Update(in Input, dt time.Duration) {
-	if in.Back && r.Outcome == Fighting {
+	paused := r.Paused
+	switch {
+	case in.Pause && r.Outcome == Fighting, in.Back && r.Paused:
+		r.togglePause()
+	case in.Back && r.Outcome == Fighting:
 		r.flee()
-	} else {
+	default:
 		r.press(in)
 	}
 	if r.game.Screen != Screen(r) {
+		return
+	}
+	if paused || r.Paused {
+		r.layout()
 		return
 	}
 	r.LevelUp = max(r.LevelUp-dt, 0)

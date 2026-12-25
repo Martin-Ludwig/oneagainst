@@ -40,6 +40,9 @@ func skillSlot(i int) Rect {
 // Corner is where every screen is left.
 var Corner = Rect{0, 0, 72, 72}
 
+// PauseCorner is where a fight is paused.
+var PauseCorner = Rect{568, 0, 72, 72}
+
 // press applies in to the list and runs the button that was activated.
 func (l *ButtonList) press(in Input) {
 	if in.Key != NoKey {

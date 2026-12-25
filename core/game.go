@@ -71,7 +71,7 @@ func (g *Game) Update(in Input, dt time.Duration) {
 	switch {
 	case in.Tap != nil:
 		g.Keys = false
-	case in.moved() || in.Confirm || in.Back || in.Key != NoKey:
+	case in.moved() || in.Confirm || in.Back || in.Pause || in.Key != NoKey:
 		g.Keys = true
 	}
 	g.noted = max(g.noted-dt, 0)

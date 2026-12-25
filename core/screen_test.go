@@ -152,4 +152,6 @@ func TestButtonsAreLargeEnough(t *testing.T) {
 	check("result", r.ButtonList)
 	g.startRun(Areas[0])
 	check("run", g.Screen.(*Run).ButtonList)
+	tap(t, g, textPause)
+	check("pause", g.Screen.(*Run).ButtonList)
 }

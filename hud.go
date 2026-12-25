@@ -228,12 +228,13 @@ func (h *hud) corners(a core.Rect) {
 // keyNames are what is written on the buttons of the handheld.
 var keyNames = [...]string{core.KeyL: "L", core.KeyX: "X", core.KeyY: "Y", core.KeyR: "R"}
 
-// key draws a button of the handheld around x, y: a round one, or one of the two
-// on the shoulders.
+// key draws a button of the handheld around x, y: a round one, or a flat one like
+// Start and the two on the shoulders.
 func (h *hud) key(name string, x, y float32) {
-	if name == "L" || name == "R" {
-		box(x-13, y-11, 26, 22, ink)
-		box(x-11, y-9, 22, 18, amber)
+	if len(name) > 1 || name == "L" || name == "R" {
+		w := max(textWidth(name, 2)+8, 22)
+		box(x-w/2-2, y-11, w+4, 22, ink)
+		box(x-w/2, y-9, w, 18, amber)
 	} else {
 		rl.DrawCircle(int32(x), int32(y), 13, ink)
 		rl.DrawCircle(int32(x), int32(y), 11, amber)

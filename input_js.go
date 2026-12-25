@@ -12,6 +12,8 @@ import (
 const (
 	canQuit = false
 	hasKeys = false // until one is pressed
+
+	pauseKey = "P" // written on the button
 )
 
 // keys are the inputs by the name the browser has for a key.
@@ -19,6 +21,7 @@ var keys = map[string]core.Input{
 	"ArrowUp": {Up: true}, "ArrowDown": {Down: true}, "ArrowLeft": {Left: true}, "ArrowRight": {Right: true},
 	"Enter": {Confirm: true}, " ": {Confirm: true}, "a": {Confirm: true},
 	"Escape": {Back: true}, "Backspace": {Back: true}, "b": {Back: true},
+	"p": {Pause: true},
 	"1": {Key: core.KeyL}, "2": {Key: core.KeyX}, "3": {Key: core.KeyY}, "4": {Key: core.KeyR},
 	"l": {Key: core.KeyL}, "x": {Key: core.KeyX}, "y": {Key: core.KeyY}, "r": {Key: core.KeyR},
 }
