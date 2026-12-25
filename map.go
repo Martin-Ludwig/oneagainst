@@ -137,6 +137,14 @@ func (h *hud) spot(p *core.Profile, m *core.Map, i int) {
 	x, y := float32(s.At.X), float32(s.At.Y)
 	top := y - 34
 	if s.Stop != nil {
+		if i != m.Focus { // the point where the hero halts
+			r, c := 5+2*pulse(0.6), ivory
+			if p.Spot(s) == core.SpotFound {
+				r, c = 4, locked
+			}
+			diamond(x, y, r+4, ink)
+			diamond(x, y, r, c)
+		}
 		h.find(m.World, s, p.Spot(s) == core.SpotFound)
 	}
 	if a := s.Area(); a != nil {

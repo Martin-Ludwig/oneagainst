@@ -128,6 +128,8 @@ Im Doc offen, so umgesetzt:
   - Antippen oder Steuerkreuz wählt einen Ort nur aus, der Held läuft hin (0,45 s, man muss nicht warten), und die Leiste beschreibt ihn. Der helle Button handelt: „Go“, „Visit“, „View“. Wer den gewählten Ort noch einmal antippt oder A drückt, geht ebenfalls hin.
   - Der nächste Ort der Geschichte (`Profile.next`) ist markiert: das erste offene Gebiet, dessen Boss noch steht. Ändert er sich, ist er beim Öffnen schon gewählt. Neue Spieler brauchen deshalb nur den hellen Button.
   - Das Schild eines offenen Gebiets hängt neben dem Ort und lässt sich ebenfalls antippen (`Spot.Sign`). Daneben getippt zählt der nächste Ort.
+  - **Haltepunkte** (`Spot.Stop`) liegen auf den Wegen, je Weg höchstens einer. „Look“ zeigt einen Satz und gibt einmal Gold oder Vorräte (gespeichert als `stops`). Sie sind freiwillig, und jeder erscheint erst mit dem Gebiet dahinter, damit neue Spieler nicht abgelenkt werden. Gesehene überspringt das Steuerkreuz. Bilder: `mapFinds`, ansehen mit `art/shots/stops.js`.
+  - Das Steuerkreuz folgt dem Weg (`Map.neighbor`), sonst wählt es den nächsten Ort in der Richtung.
   - Der Weg ist Bild, keine Sperre: Gebiete öffnen sich weiter nach Rang, das Dach nach Teilen. Gesperrte sagen, was fehlt.
   - Ein neuer Ort braucht 76 x 76 Pixel ohne Überlappung, das prüft `TestButtonsAreLargeEnough`. `Way` sind Biegungen des Wegs. Für eine zweite Welt fehlt noch der Wechsel mit L und R.
   - Ansehen: `art/shots/map.js`.

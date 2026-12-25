@@ -41,6 +41,7 @@ Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, e
 | 23 | Burn der Gegner macht keinen Schaden (Rundung), danach Cinder Works ausgleichen (`core/status.go`, `TUNE` in `art/skilldata.py`) | Projekt | fertig 25.12.2026, kommt mit 0.24.0 |
 | 24 | Karte der Green World, Bilder und Gestaltung: `art/map.py`, `assets/map_green.png`, `town_*`, Aussehen von `map.go` (Regeln und Veröffentlichung macht der Thread „Schiff und Teile-Funde“) | Projekt, UI Designer | fertig 25.12.2026 auf `dev` |
 | 25 | Karte der Green World, Regeln und Bedienung: `core/map.go`, `greenSpots` in `core/content.go`, einfache Fassung von `map.go`, danach Veröffentlichung | Projekt, World Builder | fertig 25.12.2026, 0.26.0. Ersetzt `showAreas` |
+| 26 | Haltepunkte auf den Wegen der Karte (`Spot.Stop` in `core/map.go`, `greenSpots`), Aussehen in `map.go` | Projekt, World Builder und UI Designer | Regeln fertig auf `dev` 25.12.2026, Aussehen in Arbeit |
 
 Höchstens zwei Gebiete gleichzeitig. Aufgabe 1 zuerst, denn jedes weitere Gebiet macht den Start sonst schwerer.
 
