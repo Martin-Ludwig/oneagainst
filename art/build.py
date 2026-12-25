@@ -252,6 +252,20 @@ def litter(kind):
     return c.finish(mats, front=1, ember=neon.PINK)[0]
 
 
+EARLY = [
+    "...............ll.", ".............ll...", "............l..ll.", "...........l.ll...", "...........ool....", "..oo......oGGoo...",
+    ".oGGo....oGgRRo...", ".oGGGoo..oGgRwo...", "..oGGGGoooGgRRo...", "oooGGGGGGogggoo...", "oLogGGGGGGggo.....", "oLLogggggggoLo....",
+    ".oLoddddddodoLo...", ".oLo.oLo.oLo.oo...", ".oLo.oLo.oLo......", ".oLLooLLooLLo.....", ".ooo.ooo.oooo....."]
+TWITCH = ["............l.....", "............l..l..", "............l.l...", "...........l.l...."]
+
+
+def early():
+    """The very small Hopper that is always there before the hero. It moves its feelers and blinks."""
+    pal = dict(o='241c2c', G='b4d450', g='7cac3c', d='4c7834', R='e83840', w='ffd8d0', L='e09838', l='b87028')
+    shut = [r.replace('RR', 'gg').replace('Rw', 'oo') for r in EARLY]
+    return [grid(g, pal) for g in (EARLY, EARLY, TWITCH + EARLY[4:], shut)]
+
+
 def props():
     """All that stands upright on the ground, by name."""
     sets = {
@@ -265,7 +279,7 @@ def props():
         'candle': [soul(i) for i in range(4)],
         'graves': [hay(3, 22, 13, 15, 3), grave(5, 30, 22, (('round', -4, 19, 6.2, -9, 14), ('candle', 7, 4, 1.5, 0, 0), ('candle', 10.5, 2.4, 1.4, 0, 0))), hay(8, 18, 9, 11, 2),
                    grave(9, 30, 27, (('broken', 5, 15, 5.6, 12, -16), ('pillar', -6, 22, 3.8, -5, 20)))],
-    } | jungle_props.sets()
+    } | jungle_props.sets() | {'early': early()}
     ims = [i for s in sets.values() for i in s]
     pos, H = pack([(i.shape[1], i.shape[0]) for i in ims], 128)
     sheet = np.zeros((H, 128, 4), np.uint8)
