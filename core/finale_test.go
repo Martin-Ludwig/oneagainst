@@ -12,29 +12,103 @@ func startFinale(g *Game) *Run {
 	return g.Screen.(*Run)
 }
 
-func TestRivalMirrorsTheHero(t *testing.T) {
-	g := NewGame(Options{})
-	l := Loadout{"fire_gloves", "wild_bear", "clock_spring", "neon_drone"}
-	g.Profile.Loadout = l
-	g.Profile.Sockets = map[string]string{Pieces[0].ID: "fire"}
-	r := startFinale(g)
+// called lets the foe start an auction and returns the skill that is up for sale.
+func called(t *testing.T, r *Run) int {
+	t.Helper()
+	r.Enemy.fighting = firstCall
 	for i, c := range r.Enemy.Chains {
-		if c.Skill.ID != l[i] {
-			t.Errorf("skill %d is %s, want %s", i, c.Skill.ID, l[i])
+		if c.Skill.Stages[0].Sells() {
+			r.Enemy.press(i, &r.Hero)
+			r.Enemy.call(&r.Hero, r.game.rng)
+			r.Enemy.Bar.Time = time.Hour // the test says when the hammer falls
 		}
-		if c.Gem != nil {
-			t.Errorf("%s has a gem, only the hero may", c.Skill.ID)
+	}
+	i := slices.IndexFunc(r.Hero.Chains, func(c Chain) bool { return c.Called })
+	if i < 1 {
+		t.Fatalf("skill %d is called", i)
+	}
+	return i
+}
+
+func TestMagpieSkillsAreSound(t *testing.T) {
+	for _, s := range magpieSkills {
+		if err := s.check(); err != nil {
+			t.Errorf("%s: %v", s.ID, err)
 		}
 	}
-	if len(r.Enemy.Chains) != len(l) || len(r.Enemy.Traits) > 0 || r.Hero.Chains[0].Gem == nil {
-		t.Errorf("%d skills, traits %v, hero's gem %v", len(r.Enemy.Chains), r.Enemy.Traits, r.Hero.Chains[0].Gem)
+}
+
+func TestACalledSkillIsKeptByUsingIt(t *testing.T) {
+	r := startFinale(NewGame(Options{}))
+	i := called(t, r)
+	if !r.Hero.Answers(i, &r.Enemy.Fighter) {
+		t.Error("the button does not show that it helps")
 	}
-	if r.Enemy.Name != "Another" || !r.Enemy.Boss {
-		t.Errorf("the foe is %q, boss %v", r.Enemy.Name, r.Enemy.Boss)
+	r.Hero.press(i, &r.Enemy.Fighter)
+	e := &r.Enemy
+	if e.Bar.Move != nil || !e.Lost.Kept || e.Interrupted == 0 || e.Has(Cracked) != keptBreaks || e.Chains[1].Cooldown == 0 {
+		t.Errorf("the auction goes on: %+v", e.Lost)
 	}
-	r.Hero.press(0, &r.Enemy.Fighter)
-	if r.Enemy.Bar.Move != nil {
-		t.Error("the two must not share their bars")
+	if c := r.Hero.Chains[i]; c.Called || c.Sold > 0 || r.Hero.Deeds.Kept != 1 {
+		t.Errorf("the skill is not free: %+v", c)
+	}
+}
+
+func TestACalledSkillIsSold(t *testing.T) {
+	g := NewGame(Options{})
+	r := startFinale(g)
+	i := called(t, r)
+	r.Enemy.Bar.Time = 2 * frame
+	wait(g, 4*frame)
+	if c := r.Hero.Chains[i]; c.Called || c.Sold == 0 || r.Hero.CanPress(i) || r.Enemy.Has(Shield) == 0 {
+		t.Errorf("not sold: %+v", c)
+	}
+	r.Enemy.Bar.Move, r.Enemy.wait, r.Hero.HP = nil, time.Hour, 100
+	wait(g, soldFor)
+	if r.Hero.Chains[i].Sold > 0 {
+		t.Error("the skill does not come back")
+	}
+}
+
+func TestAnInterruptEndsAnAuction(t *testing.T) {
+	g := NewGame(Options{})
+	r := startFinale(g)
+	i := called(t, r)
+	if !r.Enemy.interrupted() {
+		t.Fatal("it cannot be interrupted")
+	}
+	wait(g, 2*frame)
+	if c := r.Hero.Chains[i]; c.Called || c.Sold > 0 || r.Enemy.Lost.Kept {
+		t.Errorf("the tag is still there: %+v", c)
+	}
+}
+
+func TestNothingIsCalledThatCannotBeUsed(t *testing.T) {
+	r := startFinale(NewGame(Options{}))
+	for i := range r.Hero.Chains {
+		r.Hero.Chains[i].Cooldown = time.Second
+	}
+	r.Enemy.fighting = time.Minute
+	if len(r.Hero.lots()) > 0 || r.Enemy.sensible(magpieSkills[1], &r.Hero) {
+		t.Error("the foe calls a skill that the hero cannot use")
+	}
+}
+
+func TestTheMorningComesBack(t *testing.T) {
+	g := NewGame(Options{})
+	r := startFinale(g)
+	if r.Enemy.Morning() != 1 {
+		t.Error("the morning is gone from the start")
+	}
+	r.Enemy.HP = r.Enemy.MaxHP/2 - 1
+	wait(g, 2*frame)
+	if !r.Enemy.Late || r.Enemy.Morning() != 0 {
+		t.Errorf("late %v, morning %v", r.Enemy.Late, r.Enemy.Morning())
+	}
+	r.Hero.Deeds.Kept += DawnSteps
+	wait(g, 2*frame)
+	if r.Enemy.Morning() != 1 {
+		t.Errorf("morning %v", r.Enemy.Morning())
 	}
 }
 
@@ -66,9 +140,9 @@ func found(kind string) (ids []string) {
 	return ids
 }
 
-// mirrors are loadouts to face the rival with: all there are for the search,
+// manyLoadouts are those to win the finale with: all there are for the search,
 // otherwise some that have every skill in them several times.
-func mirrors(all bool) []Loadout {
+func manyLoadouts(all bool) []Loadout {
 	autos, heals, elites, supports := found(Auto), found(Heal), found(Elite), found(Support)
 	loadouts := []Loadout{defaultLoadout}
 	if !all {
@@ -91,7 +165,7 @@ func mirrors(all bool) []Loadout {
 	return loadouts
 }
 
-// duels lets b face the rival with every loadout, on all cores.
+// duels lets b fight the finale with every loadout, on all cores.
 func (b *bot) duels(loadouts []Loadout, seeds int) (wins []int, fighting time.Duration) {
 	wins = make([]int, len(loadouts))
 	times := make([]time.Duration, len(loadouts))
@@ -121,17 +195,28 @@ func (b *bot) duels(loadouts []Loadout, seeds int) (wins []int, fighting time.Du
 	return wins, fighting / time.Duration(len(loadouts)*seeds)
 }
 
-// The rival has the skills of the hero, so no choice of them may be hopeless
-// for a good player and hardly any for an average one. Slow players need a
-// chance as well. All loadouts there are:
-// go test ./core -run Rival -search -v
-func TestRivalIsBeatable(t *testing.T) {
-	seeds, loadouts := 4, mirrors(*search)
+// No choice of skills may be hopeless in the finale for a good player and hardly
+// any for an average one. Slow players need a chance as well, and so does whoever
+// never understands the auction. All loadouts there are:
+// go test ./core -run FinaleIsWinnable -search -v
+func TestFinaleIsWinnable(t *testing.T) {
+	seeds, loadouts := 4, manyLoadouts(*search)
 	if *search {
 		seeds = 2
 	}
 	for i, least := range []int{25, 80, 95} { // percent of the fights of all loadouts
 		b := bots[i]
+		b.heeds = 0
+		unaware, slower := b.duels(loadouts[:20], seeds)
+		n := 0
+		for _, w := range unaware {
+			n += w
+		}
+		t.Logf("%-8s won %3d%%, %.1f s, without heeding the auction", b.name, n*100/(20*seeds), slower.Seconds())
+		if n*100 < 20*seeds*least/2 {
+			t.Errorf("the %s player has no chance without keeping a skill", b.name)
+		}
+		b = bots[i]
 		wins, fighting := b.duels(loadouts, seeds)
 		sum := 0
 		var lost []Loadout

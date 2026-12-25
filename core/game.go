@@ -32,7 +32,6 @@ type Game struct {
 	options Options
 	rng     *rand.Rand
 	quit    bool
-	met     bool // the rival, since the game was opened
 }
 
 // NewGame loads the saved progress and returns a game that starts in town,

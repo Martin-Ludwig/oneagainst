@@ -101,6 +101,12 @@ const (
 	TextDefeated = "Defeated"
 	TextRunLost  = "Run lost"
 	TextGotAway  = "%s got away"
+	TextMoreLots = "Come back when you have more to sell."
+	TextOnce     = "Going once"
+	TextTwice    = "Going twice"
+	TextNoSale   = "No sale"
+	TextMorning  = "Lot 14. This morning."
+	TextLot      = "Lot %d"
 	TextEarly    = "Perfect"
 	TextTooEarly = "Too early"
 
@@ -332,7 +338,12 @@ var dummySwing = Skill{
 
 const dummyPause = 5 * time.Second
 
-func init() { dummySwing.link() }
+func init() {
+	dummySwing.link()
+	for _, s := range magpieSkills {
+		s.link()
+	}
+}
 
 // Area is a place to explore: a row of stages with a boss at the end. Its
 // name, its enemies and the skills to find there come from its set.
@@ -343,7 +354,7 @@ type Area struct {
 	Parts    int // of the ship needed to enter
 	Stages   int
 	Gold     int  // per enemy
-	Mirror   bool // the boss fights with the skills of the hero
+	Duel     bool // only one fight, against somebody who gets away
 
 	Challenges []Challenge
 }
@@ -433,14 +444,56 @@ var prologue = []Slide{
 	{Key: "landing", Lines: []string{"Ship: Good morning. Thirteen parts are missing.", "Six of them would make me fly."}},
 }
 
-// meeting comes before the first fight on the roof, epilogue after it is won.
-// What is written there is part of its pictures.
+// visits are how the hero gets to know the foe of the finale, long before it.
+var visits = []Scene{
+	{Key: "visit", Parts: 3, Slides: []Slide{{Key: "visit", Lines: []string{"Baron Magpie: Nice ship. What does it cost?", "Ship: We are broken, not for sale."}}}},
+	{Key: "shadow", Parts: 5, Slides: []Slide{{Key: "shadow", Lines: []string{"Baron Magpie: Take your time. I love complete sets."}}}},
+}
+
+// meeting comes before the first fight on the roof, ending after it is won. What is
+// written on the notice is part of its picture.
 var (
-	meeting = []Slide{
-		{Key: "roof", Lines: []string{"Another: Put them back. All six. Please.", "Hero: Who are you?"}},
-	}
-	epilogue = []Slide{{Key: "note", Lines: []string{"Another: You really never asked."}}, {Key: "takeoff"}, {Key: "notice"}}
+	meeting = Scene{Key: "magpie", Slides: []Slide{
+		{Key: "chairs", Lines: []string{"Baron Magpie: All six parts. How kind of you.", "Hero: They are mine."}},
+		{Key: "friend", Lines: []string{"Baron Magpie: Lot 13. One friend, hardly used.", "Another: Hello. I live next door."}},
+		{Key: "scarf", Lines: []string{"Baron Magpie: And the scarf. Name your price.", "Hero: Not for sale."}},
+	}}
+	ending = Scene{Key: "ending", Slides: []Slide{
+		{Key: "escape", Lines: []string{"Baron Magpie: Everything has a price. I can wait."}},
+		{Key: "bowl", Lines: []string{"Another: I cooked for two. You never asked."}},
+		{Key: "takeoff"}, {Key: "notice"},
+	}}
 )
+
+// The foe of the finale. A boss has bossHP percent of the HP.
+var magpie = EnemyKind{ID: "magpie", Name: "Baron Magpie", HP: 135, Power: 78, Pause: 500 * time.Millisecond, own: magpieSkills}
+
+const (
+	firstCall  = 3 * time.Second // until the first auction
+	soldFor    = 9 * time.Second
+	keptBreaks = 5 // Cracked for who did not get a skill
+	DawnSteps  = 3 // auctions to be stopped until the whole morning is back
+)
+
+// magpieSkills are what he does. Only the auction is a big move, so that nothing
+// else has to be watched for.
+var magpieSkills = []*Skill{
+	{ID: "magpie_gavel", Name: "Gavel", Slot: Auto, Color: "#F0C454", Spark: "#FFF4B8", Stages: []Move{
+		{Name: "Knock", Time: 600 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 6}}},
+		{Name: "Order", Time: 700 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 8}}},
+	}},
+	{ID: "magpie_auction", Name: "Auction", Slot: Free, Color: "#F0C454", Spark: "#FFFFFF", Cooldown: 7 * time.Second, Stages: []Move{
+		{Name: "Sold", Time: 3600 * time.Millisecond, Big: true, Cast: true, Effects: []Effect{{Do: doSell, Amount: 20}}},
+	}},
+	{ID: "magpie_shiny", Name: "Shiny", Slot: Free, Color: "#A884F0", Spark: "#E4D8FF", Cooldown: 8 * time.Second, Stages: []Move{
+		{Name: "Shiny", Time: 900 * time.Millisecond, Energy: -2, Cast: true, Effects: []Effect{{Do: doTake, Amount: 10}}},
+	}},
+	{ID: "magpie_print", Name: "Small Print", Slot: Free, Color: "#E8DCC0", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
+		{Name: "Small Print", Time: time.Second, Energy: -3, Cast: true, Effects: []Effect{
+			{Do: doDamage, Amount: 3, Hits: 4}, {Do: doApply, Status: Slow, Amount: 3, To: byFoe},
+		}},
+	}},
+}
 
 // greenSpots are the spots of Green World in the order of the road. An area is
 // open by its rank, not by the road.
@@ -448,8 +501,10 @@ var greenSpots = []Spot{
 	{Key: shipSpot, Name: "Tiebreaker", At: Point{60, 326}},
 	{Key: "basic", At: Point{168, 338}},
 	{Key: "millstead", Name: "Millstead", At: Point{284, 322}, Lines: []string{"Miller: No wind today. It turns anyway."}, News: []Hearsay{
+		{"fire", "Miller: A gentleman bought Tuesday. I said take it."},
 		{"clockwork", "Miller: My clock is right again. I miss the extra minute."},
 		{"dawn", "Miller: The mill bowed when you flew over. Mills do not."},
+		{"dawn", "Miller: It is Tuesday again. I had missed them."},
 	}},
 	{Key: "bottle", Name: "Bottle", At: Point{348, 328}, Stop: &Stop{
 		Before: "fire", At: Point{374, 342}, Touch: Point{358, 332}, Supplies: 2,
@@ -472,12 +527,14 @@ var greenSpots = []Spot{
 		Lines: []string{"Lookout: At night you can see the lights of Midnight."},
 		News: []Hearsay{
 			{"basic", "Trader: A door in a meadow? I would have sold it."},
+			{"basic", "Trader: A fat bird asked what my ladder costs."},
 			{"fire", "Smith: You met her. Does she still hum?"},
 			{"wild", "Lookout: The jungle slept last night. So I could not."},
 			{"ritual", "Trader: The dead came by. They wanted pillows."},
+			{"ritual", "Lookout: A bird sat on my telescope. It bowed."},
 			{"clockwork", "Lookout: It is past midnight in Midnight. I wrote it down."},
 			{"neon", "Lookout: The lights went pale. They call it morning."},
-			{allParts, "Lookout: Someone stands on the tower roof. Waiting."},
+			{allParts, "Lookout: Somebody put chairs on the tower roof."},
 			{"dawn", "Lookout: Something big flew past. It was humming."},
 			{"dawn", "Smith: The baby waved at your ship. Or at a fly."},
 			{"dawn", "Trader: You can fly now? Bring me something true."},
@@ -485,7 +542,7 @@ var greenSpots = []Spot{
 	{Key: "stone", Name: "Old stone", At: Point{251, 125}, Stop: &Stop{
 		Before: "ritual", At: Point{266, 102}, Touch: Point{258, 125}, Gold: 40,
 		Hint: "There is a picture on the stone",
-		Text: "Two moons. You look up and count one.",
+		Text: "Two moons. One has a price tag on it.",
 	}},
 	{Key: "ritual", At: Point{336, 108}},
 	{Key: "wall", Name: "Painted wall", At: Point{412, 140}, Stop: &Stop{

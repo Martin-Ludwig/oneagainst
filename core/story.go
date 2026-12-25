@@ -1,11 +1,56 @@
 package core
 
-import "time"
+import (
+	"slices"
+	"time"
+)
 
 // Slide is a still of the story with at most two lines of text.
 type Slide struct {
 	Key   string // names its picture
 	Lines []string
+}
+
+// Scene is a part of the story that is told once.
+type Scene struct {
+	Key    string // saved: never rename it
+	Parts  int    // of the ship that have to be found before
+	Slides []Slide
+}
+
+// saw reports whether the player has seen the scene.
+func (p *Profile) saw(s Scene) bool { return slices.Contains(p.Seen, s.Key) }
+
+// visits are those that are due by now.
+func (p *Profile) visits() []Scene {
+	var due []Scene
+	for _, s := range visits {
+		if p.PartsFound() >= s.Parts {
+			due = append(due, s)
+		}
+	}
+	return due
+}
+
+// tellOnce shows the scenes that are new to the player and goes on with then.
+func (g *Game) tellOnce(scenes []Scene, then func()) {
+	p := &g.Profile
+	scenes = slices.DeleteFunc(scenes, p.saw)
+	var slides []Slide
+	for _, s := range scenes {
+		slides = append(slides, s.Slides...)
+	}
+	if len(slides) == 0 {
+		then()
+		return
+	}
+	g.showStory(slides, func() {
+		for _, s := range scenes {
+			p.Seen = append(p.Seen, s.Key)
+		}
+		g.save()
+		then()
+	})
 }
 
 // Story shows slides one after the other. Any press goes on, and whoever does

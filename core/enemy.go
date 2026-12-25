@@ -2,6 +2,7 @@ package core
 
 import (
 	"math/rand/v2"
+	"slices"
 	"time"
 )
 
@@ -15,6 +16,12 @@ type Enemy struct {
 	shy      int           // the skill that was interrupted, 0 for none
 	plan     int           // the skill it saves up for, 0 for none
 	fighting time.Duration
+
+	Late  bool          // it lost half of its HP and sells the morning
+	Dawn  int           // so much of that the hero kept, up to DawnSteps
+	Since time.Duration // it is late
+	lot   int           // the skill it called last
+	kept  int           // the hero had kept so many
 }
 
 // newEnemy returns an enemy of the given kind as it appears on a stage.
@@ -29,7 +36,7 @@ func newEnemy(k EnemyKind, stage int, boss bool) Enemy {
 		Fighter: Fighter{
 			Name: k.Name, HP: hp, MaxHP: hp,
 			Power: k.Power + up*enemyPowerPerStage, Energy: startEnergy,
-			Chains: equip(k.Skills), announces: true,
+			Chains: append(equip(k.Skills), chainsOf(k.own)...), announces: true,
 		},
 		pause: k.Pause, wait: k.Pause,
 	}
@@ -39,6 +46,7 @@ func newEnemy(k EnemyKind, stage int, boss bool) Enemy {
 // moment and leaves that skill alone until it is steady again.
 func (e *Enemy) act(dt time.Duration, hero *Fighter, rng *rand.Rand) {
 	e.fighting += dt
+	e.bargain(dt, hero)
 	if e.fighting >= overtimeAfter {
 		e.fighting -= overtimeEvery
 		e.Power += e.Power * overtimePower / 100
@@ -56,6 +64,7 @@ func (e *Enemy) act(dt time.Duration, hero *Fighter, rng *rand.Rand) {
 		return
 	}
 	e.press(e.choose(hero, rng), hero)
+	e.call(hero, rng)
 	e.wait = e.pause
 }
 
@@ -77,6 +86,11 @@ func (e *Enemy) choose(hero *Fighter, rng *rand.Rand) int {
 			}
 		} else if e.sensible(c.Skill, hero) {
 			ready = append(ready, i)
+		}
+	}
+	for _, i := range ready { // an auction does not wait
+		if e.Chains[i].Skill.Stages[0].Sells() {
+			return i
 		}
 	}
 	planned := false
@@ -105,6 +119,12 @@ func (e *Enemy) sensible(s *Skill, hero *Fighter) bool {
 		return true
 	}
 	for _, effect := range s.Stages[0].Effects {
+		switch {
+		case effect.Do == doSell && (e.fighting < firstCall || len(hero.lots()) == 0):
+			return false
+		case effect.Do == doTake && !slices.ContainsFunc(stripOrder, func(s Status) bool { return hero.Has(s) > 0 }):
+			return false
+		}
 		if effect.Do != doConsume {
 			continue
 		}

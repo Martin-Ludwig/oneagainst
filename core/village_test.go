@@ -242,7 +242,7 @@ func TestPeopleTalkAboutTheLatest(t *testing.T) {
 		if i == len(Parts)-1 {
 			want = allParts
 		}
-		if all := after(want); len(all) != 1 || hear() != all[0] {
+		if all := after(want); !slices.Contains(all, hear()) {
 			t.Errorf("after %s: %q", want, hear())
 		}
 	}

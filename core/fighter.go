@@ -64,6 +64,7 @@ type Loss struct {
 	Broken   bool    // interrupted by the foe
 	Progress float32 // how far its bar was
 	Counter  int     // what the counter had reached
+	Kept     bool    // an auction, and the foe did not sell
 	Age      time.Duration
 }
 
@@ -106,13 +107,16 @@ func (f *Fighter) Answers(i int, foe *Fighter) bool {
 	}
 	m := f.Chains[i].Next()
 	inTime := m.Time < foe.Bar.Time-foe.Bar.Charged
+	if foe.Bar.Move.Sells() { // a shield does not help against that
+		return f.Chains[i].Called || inTime && (m.Interrupts() && foe.steady == 0 || m.Gives(Blind) || m.Gives(Decoy))
+	}
 	return inTime && (m.Interrupts() && foe.steady == 0 || m.Gives(Blind) || m.Gives(Decoy) || m.Gives(Shield))
 }
 
 // CanPress reports whether skill i can be used now.
 func (f *Fighter) CanPress(i int) bool {
 	energy, chain := f.Ahead(i)
-	return chain.Cooldown == 0 && energy+chain.Next().Energy >= 0
+	return chain.Cooldown == 0 && chain.Sold == 0 && energy+chain.Next().Energy >= 0
 }
 
 // Ahead returns the energy and the chain of skill i as they are when it is
@@ -148,6 +152,9 @@ func (f *Fighter) press(i int, foe *Fighter) {
 	if !f.CanPress(i) {
 		f.Chains[i].Refused = refusedShown
 		return
+	}
+	if f.Chains[i].Called {
+		f.keep(i, foe)
 	}
 	if f.atOnce(i) {
 		f.land(i, foe, false)

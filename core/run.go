@@ -120,9 +120,10 @@ func (r *Run) leave() {
 	}
 	switch {
 	case r.part != nil:
-		r.game.showFound(r.part, home)
-	case r.first && r.Area.Mirror: // the ship leaves, and in town one sees it
-		r.game.showStory(epilogue, r.game.goHome)
+		g := r.game
+		g.showFound(r.part, func() { g.tellOnce(g.Profile.visits(), home) })
+	case r.won() && r.Area.Duel && !r.game.Profile.saw(ending): // the ship leaves, and in town one sees it
+		r.game.tellOnce([]Scene{ending}, r.game.goHome)
 	default:
 		home()
 	}

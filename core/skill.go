@@ -89,6 +89,8 @@ const (
 	doGainEnergy     = "gain_energy"
 	doDrainEnergy    = "drain_energy"
 	doLoseHP         = "lose_hp"
+	doTake           = "take" // removes a buff from the foe and makes a shield of it
+	doSell           = "sell" // takes a called skill away and makes a shield of it
 	doSpeedCooldowns = "speed_cooldowns"
 	doModify         = "modify" // only for passives that always work
 )
@@ -184,6 +186,11 @@ func (m *Move) Aims() bool {
 	return m.does(Effect.aims)
 }
 
+// Sells reports whether m is an auction of a skill of the foe.
+func (m *Move) Sells() bool {
+	return m.does(func(e Effect) bool { return e.Do == doSell })
+}
+
 // Heals reports whether m brings back HP.
 func (m *Move) Heals() bool {
 	return m.does(func(e Effect) bool { return e.Do == doHeal })
@@ -205,7 +212,9 @@ type Chain struct {
 	Skill    *Skill
 	Stage    int // the next one
 	Cooldown time.Duration
-	Gem      *Gem // nil if none is set
+	Gem      *Gem          // nil if none is set
+	Called   bool          // it is up for sale, using it now keeps it
+	Sold     time.Duration // until it comes back
 
 	// Only for display.
 	Refused  time.Duration // time left to show that it could not be used
@@ -260,6 +269,7 @@ func (c *Chain) advance(dt time.Duration, charging bool) {
 // recover lets the cooldown and everything that is only shown run out.
 func (c *Chain) recover(dt time.Duration) {
 	c.Cooldown = max(c.Cooldown-dt, 0)
+	c.Sold = max(c.Sold-dt, 0)
 	c.Refused = max(c.Refused-dt, 0)
 	c.Fired = max(c.Fired-dt, 0)
 	c.Sparkled = max(c.Sparkled-dt, 0)

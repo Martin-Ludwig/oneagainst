@@ -1,6 +1,7 @@
 package core
 
 import (
+	"fmt"
 	"slices"
 	"testing"
 )
@@ -61,7 +62,7 @@ func TestTheFinaleTellsItsStoryOnce(t *testing.T) {
 	fight := func(win bool) {
 		t.Helper()
 		r, ok := g.Screen.(*Run)
-		if !ok || !r.Area.Mirror {
+		if !ok || !r.Area.Duel {
 			t.Fatalf("%T instead of the fight", g.Screen)
 		}
 		if win {
@@ -74,19 +75,20 @@ func TestTheFinaleTellsItsStoryOnce(t *testing.T) {
 	}
 	atTheRoof := func() {
 		t.Helper()
-		if m, ok := g.Screen.(*Menu); !ok || m.Kind != Briefing || !m.Area.Mirror {
+		if m, ok := g.Screen.(*Menu); !ok || m.Kind != Briefing || !m.Area.Duel {
 			t.Fatalf("%T instead of the briefing", g.Screen)
 		}
 	}
+	g.Profile.Seen = []string{"visit", "shadow"}
 	g.showBriefing(firstLight)
 	tap(t, g, textStart)
-	slides(meeting)
+	slides(meeting.Slides)
 	fight(false)
 	atTheRoof()
 
 	tap(t, g, textStart) // they have met
 	fight(true)
-	slides(epilogue)
+	slides(ending.Slides)
 	if m, ok := g.Screen.(*Menu); !ok || m.Kind != Town {
 		t.Fatalf("the epilogue leads to %T", g.Screen)
 	}
@@ -94,7 +96,6 @@ func TestTheFinaleTellsItsStoryOnce(t *testing.T) {
 		t.Errorf("the aim is still %q", g.Profile.Aim())
 	}
 
-	g.met = false // the game was closed
 	g.showBriefing(firstLight)
 	tap(t, g, textStart)
 	fight(true)
@@ -102,6 +103,61 @@ func TestTheFinaleTellsItsStoryOnce(t *testing.T) {
 	g.Update(Input{Back: true}, 0)
 	if m, ok := g.Screen.(*Map); !ok || m.Spot().Key != firstLight.ID {
 		t.Error("back does not lead to the roof on the map")
+	}
+}
+
+// Whoever had won the finale before it was new sees its pictures once, too.
+func TestOlderGamesSeeTheFinale(t *testing.T) {
+	store := &memStore{data: []byte(`{"rank":9,"challenges":["basic/boss","fire/boss","wild/boss","ritual/boss","clockwork/boss","neon/boss","dawn/boss"]}`)}
+	g := NewGame(Options{Store: store})
+	if !g.Profile.beaten(firstLight.ID) {
+		t.Fatal("the old victory is gone")
+	}
+	skip := func(first string) {
+		t.Helper()
+		s, ok := g.Screen.(*Story)
+		if !ok || s.Slide().Key != first {
+			t.Fatalf("%T instead of the scene %s", g.Screen, first)
+		}
+		tap(t, g, textSkip)
+	}
+	win := func() {
+		t.Helper()
+		g.Screen.(*Run).Enemy.HP = 0
+		wait(g, continueAfter+2*frame)
+		tap(t, g, textContinue)
+	}
+	g.enter(firstLight)
+	skip(meeting.Slides[0].Key) // no visits, for the ship flies already
+	win()
+	skip(ending.Slides[0].Key)
+	g = NewGame(Options{Store: store})
+	g.enter(firstLight)
+	win()
+	if m, ok := g.Screen.(*Menu); !ok || m.Kind != Briefing {
+		t.Errorf("%T, but all of it is known", g.Screen)
+	}
+}
+
+func TestVisitsComeWithTheParts(t *testing.T) {
+	due := func(parts int, seen ...string) (keys []string) {
+		g := complete(parts)
+		g.Profile.Seen = seen
+		g.tellOnce(g.Profile.visits(), func() {})
+		if s, ok := g.Screen.(*Story); ok {
+			for _, slide := range s.Slides {
+				keys = append(keys, slide.Key)
+			}
+		}
+		return keys
+	}
+	for _, c := range []struct {
+		got  []string
+		want string
+	}{{due(2), "[]"}, {due(3), "[visit]"}, {due(4, "visit"), "[]"}, {due(5, "visit"), "[shadow]"}, {due(5), "[visit shadow]"}} {
+		if fmt.Sprint(c.got) != c.want {
+			t.Errorf("%v, want %s", c.got, c.want)
+		}
 	}
 }
 

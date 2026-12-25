@@ -135,14 +135,15 @@ func (f *Fighter) use(s Status) {
 	}
 }
 
-// shed removes up to n statuses in the given order.
-func (f *Fighter) shed(n int, order []Status) {
+// shed removes up to n statuses in the given order and returns how many.
+func (f *Fighter) shed(n int, order []Status) (gone int) {
 	for _, s := range order {
-		if n > 0 && f.states[s].on() {
+		if gone < n && f.states[s].on() {
 			f.drop(s)
-			n--
+			gone++
 		}
 	}
+	return gone
 }
 
 func (st *state) on() bool {

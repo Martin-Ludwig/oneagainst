@@ -16,11 +16,14 @@ type bot struct {
 	reaction time.Duration // before pressing after the bar went empty
 	early    int           // percent of the moves it finishes early
 	answers  bool          // keeps its instants for the big moves of the enemy
+	heeds    int           // percent of the auctions in which it uses the called skill
+	notices  time.Duration // until it does
 
 	sockets map[string]string // the gems in its equipment
 
 	idle, seen time.Duration
 	plans      bool // to finish the running move early
+	keeps      bool // the called skill
 	rng        *rand.Rand
 }
 
@@ -180,7 +183,17 @@ func (b *bot) play(f, foe *Fighter, dt time.Duration) Input {
 	if foe.LoadsBig() {
 		b.seen += dt
 	} else {
-		b.seen = 0
+		b.seen, b.keeps = 0, false
+	}
+	if b.seen == dt && slices.ContainsFunc(f.Chains, func(c Chain) bool { return c.Called }) {
+		b.keeps = b.rng.IntN(100) < b.heeds
+	}
+	if b.keeps && b.seen > b.notices {
+		for i, c := range f.Chains {
+			if c.Called && f.CanPress(i) && (f.Bar.Move == nil || f.Bar.InZone() || foe.Bar.Progress() > 0.8) {
+				return Input{Key: Key(i + 1)}
+			}
+		}
 	}
 	if i := b.instant(f, foe); i >= 0 {
 		return Input{Key: Key(i + 1)}
@@ -243,9 +256,9 @@ func (b *bot) explore(a Area, l Loadout, seed uint64) fights {
 }
 
 var bots = []bot{
-	{name: "slow", reaction: 400 * time.Millisecond},
-	{name: "average", reaction: 200 * time.Millisecond, early: 30, answers: true},
-	{name: "good", reaction: 100 * time.Millisecond, early: 80, answers: true},
+	{name: "slow", reaction: 400 * time.Millisecond, heeds: 40, notices: 1500 * time.Millisecond},
+	{name: "average", reaction: 200 * time.Millisecond, early: 30, answers: true, heeds: 75, notices: 800 * time.Millisecond},
+	{name: "good", reaction: 100 * time.Millisecond, early: 80, answers: true, heeds: 95, notices: 400 * time.Millisecond},
 }
 
 // The areas must be winnable with the skills everyone starts out with, the

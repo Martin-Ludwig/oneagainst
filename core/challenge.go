@@ -28,6 +28,7 @@ type Deeds struct {
 	Hardest  int // damage of the hardest move
 	Heals    int // healing moves used
 	Hurt     int // HP lost
+	Kept     int // skills used while they were up for sale
 }
 
 // The goals a challenge can have. The text is made from the same number that

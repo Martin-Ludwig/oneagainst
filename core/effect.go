@@ -10,7 +10,7 @@ type todo struct {
 // aims reports whether e does something to the foe.
 func (e Effect) aims() bool {
 	switch e.Do {
-	case doDamage, doInterrupt, doStrip, doDrainEnergy:
+	case doDamage, doInterrupt, doStrip, doDrainEnergy, doTake, doSell:
 		return true
 	}
 	return e.To == byFoe || e.Who == byFoe
@@ -176,6 +176,14 @@ func (f *Fighter) do(t todo, foe *Fighter) {
 		f.shed(t.Amount, cleanseOrder)
 	case doStrip:
 		foe.shed(t.Amount, stripOrder)
+	case doTake:
+		if foe.shed(1, stripOrder) > 0 {
+			f.give(Shield, t.Amount, f)
+		}
+	case doSell:
+		if foe.sold() {
+			f.give(Shield, t.Amount, f)
+		}
 	case doGainEnergy:
 		f.Energy = addEnergy(f.Energy, t.Amount)
 	case doDrainEnergy:

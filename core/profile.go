@@ -38,6 +38,7 @@ type Profile struct {
 
 	Challenges   []string         `json:"challenges,omitempty"`   // reached, as area/key
 	Stops        []string         `json:"stops,omitempty"`        // on the map, where the player had a look
+	Seen         []string         `json:"seen,omitempty"`         // scenes of the story, by their keys
 	Achievements []string         `json:"achievements,omitempty"` // earned, as world/key
 	Tallies      map[string]Tally `json:"tallies,omitempty"`      // by world
 }
