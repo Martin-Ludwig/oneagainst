@@ -14,8 +14,9 @@ type Fighter struct {
 	Power  int // percent of the damage its moves do
 	Energy int
 	Bar    Bar
-	Gate   int     // percent the early finish zone is larger, besides its passives
-	Chains []Chain // one per skill, the first is the auto attack
+	Gate   int      // percent the early finish zone is larger, besides its passives
+	Chains []Chain  // one per skill, the first is the auto attack
+	Traits []Effect // of the equipment, always at work
 
 	// Only for display.
 	Interrupted time.Duration // time left to show that a move was interrupted
@@ -68,13 +69,9 @@ type Loss struct {
 
 // newHero returns the hero as a run or a training starts.
 func newHero(l Loadout) Fighter {
-	chains := equip(l[:])
-	for i := range chains {
-		chains[i].Side = SideHeal(chains[i].Skill, i)
-	}
 	return Fighter{
 		Name: HeroName, HP: heroHP, MaxHP: heroHP, Power: 100, Energy: startEnergy,
-		Chains: chains,
+		Chains: equip(l[:]),
 	}
 }
 

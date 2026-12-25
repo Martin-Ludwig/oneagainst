@@ -48,7 +48,7 @@ Im Doc offen, so umgesetzt:
 
 93 Skills in 13 Sets. Jeder Skill ist reine Daten in `core/skills.json`; die Regeln dazu stehen in `core/effect.go` und `core/status.go`, die Zahlen der Zustände in `core/content.go`.
 
-- **Vier Slots:** Angriff (kostet nichts), Heilung, zweimal frei. In die freien Slots passt alles, auch ein zweiter Angriff oder eine zweite Heilung. Eine Heilung heilt dort nur halb so viel, sonst wären drei Heilungen unschlagbar (Simulation: 48 von 48 Läufen gegen stärkere Gegner).
+- **Vier Skills, je einer in einem Ausrüstungsstück:** siehe „Ausrüstung und Einprägen“.
 - **Combo:** 1 bis 4 Stufen. Danach beginnt sie vorn, oder die letzte Stufe wiederholt sich. Die Abklingzeit startet, wenn sich die Combo schließt.
 - **Sofort-Skills** wirken neben dem Balken. Gegner laden sie 0,6 s, damit man sie kommen sieht.
 - **Große Züge** ersetzen den Finisher: Sie kündigen sich an und lassen sich unterbrechen, abblocken oder ins Leere locken.
@@ -68,9 +68,26 @@ Im Doc offen, so umgesetzt:
 
 **Freischalten:** Ein gewonnener Lauf gibt nur Gold und Erfahrung. Skills finden die Scouts: Jedes Gebiet hat einen Auftrag mit drei Schritten. Ein gewonnener Lauf füllt einen, ein angeheuerter Scout für Gold auch (Preis: das Zehnfache des Goldes je Gegner, etwas weniger als ein Lauf einbringt). Ein fertiger Auftrag bringt ein Booster-Pack mit bis zu drei zufälligen Skills des Gebiets, die man noch nicht hat; danach beginnt er von vorn. Sind alle Skills gefunden, enthält das Pack nur noch Material. Bei Niederlage gibt es keinen Schritt. Seltene Skills (`rareSkills` in `core/content.go`, ein großer Zug je Gebiet außer dem ersten) zieht man fünfmal seltener als gewöhnliche. Außerdem liegt in jedem Pack Material (siehe „Edelsteine und Werkstatt“), aber nie Gold. Neue Spieler und alte Spielstände besitzen Blade, Blood, Poison, Kick, Quick Jab, Breather und Heavy Swing.
 
-**Edelsteine und Werkstatt:** In der Geschichte steckt jeder Skill in einem Ring, im Spiel heißt er weiter Skill. Jeder Skill kann eine Fassung für einen Edelstein bekommen. Der Stein wirkt, wenn man den Skill benutzt: im Angriffsplatz einfach und höchstens alle 4 s, in den anderen Plätzen doppelt und höchstens alle 8 s. Ohne diese Pause gehörte jeder Stein an den Angriff.
+**Ausrüstung und Einprägen (seit 0.15.0):** Skills kommen aus der Ausrüstung. Jedes Stück nimmt eine Art Skill auf und bringt eine kleine Eigenschaft mit, die immer wirkt. Reihenfolge wie die Knöpfe im Kampf:
 
-| Stein | Gebiet | Im Angriff | Sonst |
+| Stück | Skills | Am Anfang | Eigenschaft |
+|---|---|---|---|
+| Waffe | Angriff | Old Sword mit Blade | Gate 5 % größer |
+| Handschuhe | Heilung | Work Gloves mit Blood | heilt 5 % mehr |
+| Schmuck | Elite: freie Skills mit einem großen Zug | Plain Amulet mit Poison | 5 % mehr Schaden |
+| Rüstung | alle anderen freien Skills | Dented Armor mit Kick | 5 % weniger Schaden erlitten |
+
+- Elite oder nicht ergibt sich aus den Daten: Ein Zug mit `big` macht einen freien Skill zu Elite (`Skill.Kind`). Neue Skills brauchen keine Angabe.
+- Dadurch hat man immer genau einen Angriff, eine Heilung, einen großen Zug und eine Unterstützung. Reine Schild- oder Heil-Loadouts gehen nicht mehr, die alte Regel „Heilung im freien Slot heilt halb“ ist weg.
+- **Einprägen:** Ein gefundener Skill muss einmal in sein Stück geprägt werden. Das kostet 2 Schrott, bei Elite dazu 1 Rohstein seines Gebiets. Das Stück merkt sich alle Prägungen, der Wechsel zurück kostet nichts.
+- „Equipment“ zeigt die vier Stücke (`core/equipment.go`), von dort geht es zum Einprägen (`core/imprint.go`) und zum Edelstein. Im Training ist alles frei.
+- **Alte Spielstände:** Alle gefundenen Skills sind gratis eingeprägt. Passen zwei Skills in dasselbe Stück, bleibt der erste, die Lücke füllt Poison oder Kick. Fassungen benutzter Skills wandern in das Stück, für die anderen gibt es 3 Schrott zurück.
+- Die Eigenschaften helfen vor allem langsamen Spielern (Jungle vorher 4, jetzt 20 von 60 Läufen in der Simulation).
+- Geplant: Skills in der Werkstatt selbst herstellen (Stufe 2), neue Ausrüstung in den Booster-Packs (Stufe 3, zuerst ein Satz aus Cinder Works).
+
+**Edelsteine und Werkstatt:** Jedes Stück kann eine Fassung für einen Edelstein bekommen. Der Stein wirkt, wenn man den Skill des Stücks benutzt: in der Waffe einfach und höchstens alle 4 s, in den anderen Stücken doppelt und höchstens alle 8 s. Ohne diese Pause gehörte jeder Stein in die Waffe.
+
+| Stein | Gebiet | In der Waffe | Sonst |
 |---|---|---|---|
 | Amber | Green Meadow | 1 Energie | 2 Energie |
 | Ruby | Cinder Works | 1 Burn | 2 Burn |
@@ -81,8 +98,6 @@ Im Doc offen, so umgesetzt:
 - Jedes Booster-Pack enthält 3 Schrott (Scrap) und 1 Rohstein des Gebiets. Eine Fassung kostet 3 Schrott, ein Stein 2 Rohsteine. Einsetzen und Herausnehmen ist kostenlos, nichts geht verloren.
 - Die Steine nutzen dieselben Wirkungen wie die Skills (`core/gem.go`).
 - `go test ./core -run GemBalance -v` zeigt, wie viel ein Stein gegen stärkere Gegner hilft. Der Mondstein ist einer der stärksten und kommt deshalb aus einem späten Gebiet.
-- „Skills“ zeigt die vier Skills als Ringe an einer Kette (`core/rings.go`). Von dort geht es zur Auswahl (Change) und zum Stein des Skills (Gems).
-- Geplant: Skills schmieden (selten mit Schiffsstahl), später Schmuck.
 
 **Training:** eigenes Loadout mit allen 93 Skills und voller Kraft. Die Puppe holt alle 5 s langsam aus (Blutung für den Helden, Rage für sich), damit man Unterbrechen, Schutz, Reinigen und Entfernen ausprobieren kann.
 
@@ -91,7 +106,7 @@ Im Doc offen, so umgesetzt:
 ### Balance
 
 - `go test ./core -run Balance -v` spielt jedes Gebiet mit simulierten Spielern: Siege, Kampfdauer, Bosszeit.
-- `go test ./core -run Turtles -v` vergleicht reine Schild-Loadouts mit angreifenden.
+- `go test ./core -run Turtles -v` vergleicht Loadouts, die sich schützen, mit angreifenden.
 - `go test ./core -run Loadouts -search -v` probiert viele Loadouts und zeigt starke und schwache Skills.
 - Bosse haben das 3,2-Fache ihres Lebens, weil der Held bis dahin mehrere Level gewonnen hat. So dauern sie 20 bis 40 s.
 - Abweichungen vom Skill-Entwurf stehen als `TUNE` in `art/skilldata.py`.
@@ -127,7 +142,7 @@ Offen:
 - Auf dem RG 35 noch nicht getestet. Zu teuer? Zuerst `near` und `rays` weglassen.
 - Vorschlag: Gate schon ab 85 % statt 90 %. Beim Strike sind es heute 50 ms.
 
-Bilder neu erzeugen: `python3 art/build.py` (Figuren), `art/scene.py`, `art/scene_cinder.py`, `art/scene_jungle.py`, `art/scene_graveyard.py` und `art/scene_tower.py` (Landschaft), `art/ui.py` (Zeichen und Schrift), `art/rings.py` (Ringe, Steine, Material), danach `gofmt -w atlas.go marks.go`. Eine Figur beim Zeichnen ansehen: `art/preview.py wick <Bild>`. Skill-Daten: `art/skilldata.py docs/skills/skills.json`. Skill-Bilder: `art/skills.py docs/skills/skills.json <Ordner>`, daraus `skills.png` nach `assets/` und `icons.go` ins Hauptverzeichnis.
+Bilder neu erzeugen: `python3 art/build.py` (Figuren), `art/scene.py`, `art/scene_cinder.py`, `art/scene_jungle.py`, `art/scene_graveyard.py` und `art/scene_tower.py` (Landschaft), `art/ui.py` (Zeichen und Schrift), `art/gear.py` (Ausrüstung, Steine, Material), danach `gofmt -w atlas.go marks.go`. Eine Figur beim Zeichnen ansehen: `art/preview.py wick <Bild>`. Skill-Daten: `art/skilldata.py docs/skills/skills.json`. Skill-Bilder: `art/skills.py docs/skills/skills.json <Ordner>`, daraus `skills.png` nach `assets/` und `icons.go` ins Hauptverzeichnis.
 
 ## Später
 
@@ -152,7 +167,9 @@ Bilder neu erzeugen: `python3 art/build.py` (Figuren), `art/scene.py`, `art/scen
 | Gruppe von Gebieten | `World` mit `Achievement`, der Zähler dazu `Tally` |
 | Zustand (Buff, Debuff) | `Status` |
 | Thema mit Skills und Gebiet | `Set` |
-| Die vier gewählten Skills | `Loadout`, der Bildschirm dazu `Picker` |
+| Die vier gewählten Skills | `Loadout` |
+| Ausrüstungsstück, seine Eigenschaft | `Piece`, `Trait`, der Bildschirm dazu `Equipment` |
+| Einprägen | `Imprints`, der Bildschirm dazu `Imprint` |
 | Edelstein, Fassung, Schrott, Rohstein | `Gem`, `Sockets`, `Scrap`, `Raw`, der Bildschirm dazu `Workshop` |
 | Auftrag der Scouts, Booster-Pack | `Scouts`, `Pack` |
 | Kämpfer (Held, Gegner, Puppe) | `Fighter`, Gegner mit eigenem Verhalten `Enemy` |

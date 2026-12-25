@@ -1,0 +1,150 @@
+package main
+
+import (
+	"strconv"
+
+	"oneagainst/core"
+
+	rl "github.com/gen2brain/raylib-go/raylib"
+)
+
+// The sheet with the equipment, painted by art/gear.py: the pieces, below them
+// cells for the empty socket, scrap and then the gems, cut and raw.
+const (
+	pieceW, pieceH = 78, 84
+	pieceApart     = 80
+	stoneCell      = 24
+	stoneRow       = 84
+	roughRow       = stoneRow + stoneCell
+)
+
+// pieceNames are the kinds of equipment, in the order of core.Pieces.
+var pieceNames = [...]string{"Weapon", "Gloves", "Jewelry", "Armor"}
+
+// part draws a part of the sheet around x, y, z times as large.
+func (h *hud) part(src rl.Rectangle, x, y, z float32, tint rl.Color) {
+	w, height := src.Width*z, src.Height*z
+	rl.DrawTexturePro(h.gear, src, rl.Rectangle{X: round(x - w/2), Y: round(y - height/2), Width: w, Height: height}, rl.Vector2{}, 0, tint)
+}
+
+// piece draws the equipment of a slot.
+func (h *hud) piece(slot int, x, y, z float32) {
+	h.part(rl.Rectangle{X: float32(slot * pieceApart), Width: pieceW, Height: pieceH}, x, y, z, rl.White)
+}
+
+func (h *hud) cell(column, row int, x, y, z float32, tint rl.Color) {
+	h.part(rl.Rectangle{X: float32(column * stoneCell), Y: float32(row), Width: stoneCell, Height: stoneCell}, x, y, z, tint)
+}
+
+// column is the place of a gem in the sheet, after the empty socket and scrap.
+func column(gem *core.Gem) int {
+	for i := range core.Gems {
+		if gem == &core.Gems[i] {
+			return i + 2
+		}
+	}
+	return 0
+}
+
+// stone draws a cut gem or an empty socket, rough a gem that is still raw.
+func (h *hud) stone(gem *core.Gem, x, y, z float32, tint rl.Color) {
+	h.cell(column(gem), stoneRow, x, y, z, tint)
+}
+
+func (h *hud) rough(gem *core.Gem, x, y, z float32, tint rl.Color) {
+	h.cell(column(gem), roughRow, x, y, z, tint)
+}
+
+func (h *hud) scrap(x, y, z float32, tint rl.Color) {
+	h.cell(1, stoneRow, x, y, z, tint)
+}
+
+// worn shows the four pieces side by side, each with its skill and its gem.
+func (h *hud) worn(p *core.Profile, l *core.Loadout, chosen int, buttons []core.Button) {
+	h.leave(0.9)
+	if l != &p.Practice { // the training costs nothing
+		h.scrap(38, 212, pixel, rl.White)
+		h.text(strconv.Itoa(p.Scrap), 38, 238, 2, 0.5, ivory)
+	}
+	for i, id := range l {
+		a := buttons[i].Area
+		x, y, w, height := float32(a.X)+2, float32(a.Y), float32(a.W)-4, float32(a.H)
+		mid := x + w/2
+		if i == chosen {
+			box(x, y, w, height, rl.White)
+			box(x+3, y+3, w-6, height-6, rl.Color{R: 78, G: 64, B: 92, A: 255})
+		} else {
+			box(x, y, w, height, with(ink, 0.45))
+		}
+		h.text(pieceNames[i], mid, y+10, 2, 0.5, ivory)
+		h.piece(i, mid, y+108, pixel)
+		s := core.SkillByID(id)
+		at := mid
+		if p.Open(i) {
+			at -= 16
+			h.stone(p.GemIn(i), mid+36, y+218, 1, rl.White)
+		}
+		h.framed(s, 0, at, y+218, 48, 2, hue(s.Color), rl.White)
+	}
+}
+
+// equipment shows what the hero wears and what the chosen piece does.
+func (h *hud) equipment(g *core.Game, e *core.Equipment, view *scene) {
+	view.drawMenu(0.3, false)
+	p := &g.Profile
+	h.worn(p, e.Loadout(), e.Slot, e.Buttons)
+
+	piece, s := core.Pieces[e.Slot], core.SkillByID(e.Loadout()[e.Slot])
+	light := rl.ColorLerp(hue(s.Color), rl.White, 0.3)
+	box(0, 262, screenWidth, screenHeight-262, with(ink, 0.9))
+	h.text(piece.Name, 16, 272, 4, 0, ivory)
+	h.text(piece.Text, 16, 308, 2, 0, gold)
+	h.framed(s, 0, 42, 366, 48, 2, hue(s.Color), rl.White)
+	h.text(s.Name, 80, 336, 3, 0, light)
+	y := h.paragraph(s.Text, 80, 364, 2, 0, 366, rl.White)
+	if s.Passive != nil {
+		y = h.paragraph(s.Passive.Text, 80, y+3, 2, 0, 366, light)
+	}
+	if gem := p.GemIn(e.Slot); gem != nil {
+		h.stone(gem, 42, max(y+16, 424), 1, rl.White)
+		h.paragraph(gem.Describe(e.Slot), 80, max(y+4, 412), 2, 0, 366, rl.ColorLerp(hue(gem.Color), rl.White, 0.3))
+	}
+	for i, b := range e.Buttons[e.Skills : len(e.Buttons)-1] {
+		if i > 0 {
+			a := b.Area
+			box(float32(a.X)-2, float32(a.Y)+4, float32(a.W)+4, float32(a.H)-8, locked)
+			box(float32(a.X), float32(a.Y)+6, float32(a.W), float32(a.H)-12, ink)
+		}
+		h.action(b.Label, b.Area, i == 0)
+	}
+	h.selection(g, e.ButtonList)
+}
+
+// price is a button in words with what it costs below: scrap, and maybe raw
+// stones of a gem.
+func (h *hud) price(b core.Button, scrap, raw int, gem *core.Gem) {
+	x, y := float32(b.Area.X)+float32(b.Area.W)/2, float32(b.Area.Y)
+	face, color, tint := ivory, ink, rl.White
+	if b.Disabled {
+		face, color, tint = rl.Color{R: 52, G: 44, B: 64, A: 255}, locked, rl.Color{R: 150, G: 144, B: 160, A: 255}
+	}
+	box(x-90, y+6, 180, float32(b.Area.H)-12, face)
+	if scrap == 0 && raw == 0 {
+		h.write(b.Label, x, y+36, 3, 0.5, 0, color)
+		return
+	}
+	h.write(b.Label, x, y+20, 3, 0.5, 0, color)
+	at := x - 20
+	if scrap > 0 && raw > 0 {
+		at -= 34
+	}
+	if scrap > 0 {
+		h.scrap(at, y+66, 1, tint)
+		h.write(strconv.Itoa(scrap), at+20, y+56, 3, 0, 0, color)
+		at += 68
+	}
+	if raw > 0 {
+		h.rough(gem, at, y+66, 1, tint)
+		h.write(strconv.Itoa(raw), at+20, y+56, 3, 0, 0, color)
+	}
+}

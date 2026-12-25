@@ -11,7 +11,7 @@ type Skill struct {
 	ID       string
 	Set      string // the id of its set
 	Name     string
-	Slot     string // where it can be equipped: Auto, Heal or Free
+	Slot     string // Auto, Heal or Free, see Kind
 	Text     string
 	Color    string        // like #FFA437
 	Spark    string        // the second color
@@ -21,12 +21,27 @@ type Skill struct {
 	Stages   []Move
 }
 
-// The kinds of slots in a loadout.
+// The kinds of skills. The data knows only the first three. Free ones are Elite
+// if they have a big move and Support otherwise, and belong into different
+// pieces of equipment.
 const (
-	Auto = "auto"
-	Heal = "heal"
-	Free = "free"
+	Auto    = "auto"
+	Heal    = "heal"
+	Free    = "free"
+	Elite   = "elite"
+	Support = "support"
 )
+
+// Kind is Auto, Heal, Elite or Support.
+func (s *Skill) Kind() string {
+	switch {
+	case s.Slot != Free:
+		return s.Slot
+	case slices.ContainsFunc(s.Stages, func(m Move) bool { return m.Big }):
+		return Elite
+	}
+	return Support
+}
 
 // Move is one stage of a skill. It is only data: a move does everything its
 // effects say, in this order.
@@ -190,7 +205,6 @@ type Chain struct {
 	Skill    *Skill
 	Stage    int // the next one
 	Cooldown time.Duration
-	Side     bool // a heal in a free slot, which works only half
 	Gem      *Gem // nil if none is set
 
 	// Only for display.

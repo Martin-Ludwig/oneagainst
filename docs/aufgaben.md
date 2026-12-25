@@ -1,6 +1,6 @@
 # Aufgaben
 
-Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, einzelne Tasks und der PC. Sie sehen einander nicht, nur dieses Repo. Stand: 24.12.2026, live ist 0.14.0.
+Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, einzelne Tasks und der PC. Sie sehen einander nicht, nur dieses Repo. Stand: 25.12.2026, live ist 0.15.0.
 
 ## Wie parallele Sessions sich nicht in die Quere kommen
 
@@ -29,7 +29,9 @@ Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, e
 | 11 | Ungepushte Änderungen vom PC retten | PC | frei |
 | 12 | Balance und Gate | – | frei |
 | 13 | Kleinigkeiten im Kampfbild | – | frei |
-| 14 | Umbau auf Ausrüstung: Waffe, Handschuhe, Rüstung, Schmuck | Projekt | belegt 25.12., `claude/project-thread-c3qazz` |
+| 14 | Umbau auf Ausrüstung: Waffe, Handschuhe, Rüstung, Schmuck | Projekt | fertig in 0.15.0 |
+| 15 | Ausrüstung Stufe 2: nicht gefundene Skills in der Werkstatt herstellen (`docs/konzept.md`) | – | frei |
+| 16 | Ausrüstung Stufe 3: neue Stücke in Booster-Packs, zuerst ein Satz aus Cinder Works | – | frei |
 
 Höchstens zwei Gebiete gleichzeitig. Aufgabe 1 zuerst, denn jedes weitere Gebiet macht den Start sonst schwerer.
 
@@ -65,13 +67,13 @@ Fertig heißt:
 - Jeder Gegner hat eine eigene Silhouette und Bewegung, keine umgefärbte Figur. Beim Boss sieht man, dass ein großer Zug lädt.
 - Eigene Landschaft, eigene Partikel, eigene Lebensblume, Tageslauf bis zum Boss, auf der Postkarte sofort zu erkennen.
 - Füße auf y = 290, Held x = 185, Gegner x = 455, unter y = 330 ruhig und dunkel. Keine Shader, höchstens rund 450 KB neue Bilder.
-- In `content.go`: fünf Ziele, Rang und Vorräte, Platz in `allAreas`, `Areas` um eins länger. Dazu der Edelstein (`core/gem.go`, `art/rings.py`).
+- In `content.go`: fünf Ziele, Rang und Vorräte, Platz in `allAreas`, `Areas` um eins länger. Dazu der Edelstein (`core/gem.go`, `art/gear.py`).
 - `go test ./core -run Balance -v`: für den guten Bot machbar, Boss 15 bis 45 s. Abweichungen in `TUNE` in `art/skilldata.py`, dann `python3 art/skilldata.py docs/skills/skills.json`.
 - Alle Gebiete mit `art/shots/areas.js` angesehen (Namen dort ergänzen).
 
 ### 10 Test auf dem RG 35
 
-Bauen mit `devices/rg35/build.sh`, Anleitung in `devices/rg35/RG_35.md`. Spielen: Foundry Mother und The Timekeeper (je rund 5 MB Texturen), dann Mantis und Lich. Notieren: Bilder pro Sekunde, Ladezeit beim Betreten, Abstürze, ob jeder Bildschirm mit dem Gamepad geht, auch Ringe und Werkstatt. Ist es zu langsam, zuerst Nebel und große Lichter weglassen, dann die Ebenen `near` und `rays`, dann Zwischenbilder der Bosse.
+Bauen mit `devices/rg35/build.sh`, Anleitung in `devices/rg35/RG_35.md`. Spielen: Foundry Mother und The Timekeeper (je rund 5 MB Texturen), dann Mantis und Lich. Notieren: Bilder pro Sekunde, Ladezeit beim Betreten, Abstürze, ob jeder Bildschirm mit dem Gamepad geht, auch Ausrüstung, Einprägen und Werkstatt. Ist es zu langsam, zuerst Nebel und große Lichter weglassen, dann die Ebenen `near` und `rays`, dann Zwischenbilder der Bosse.
 
 ### 11 Änderungen vom PC retten
 
@@ -80,7 +82,7 @@ Am 24.12. ist der PC abgestürzt, ungepushte Arbeit an einem alten Stand (0.4.1)
 ### 12 Balance und Gate
 
 - Das Gate öffnet bei 90 %, beim Strike sind das 50 ms. Vorschlag: 85 %. Im Browser zusätzlich rund 30 ms Nachsicht für Touch. Martin entscheidet nach dem Spielen.
-- Langsame Spieler schaffen Jungle und Graveyard in der Simulation selten.
+- Langsame Spieler schaffen Jungle, Graveyard und Midnight Tower in der Simulation seit 0.15.0 in einem Drittel bis der Hälfte der Läufe.
 - Schwach beim Bot: Viper Kiss, Call Guests, Bone Pact, Barbed Edge.
 - Die acht Sets ohne Gebiet gibt es bisher nur im Training, sie sind kaum gespielt. Vor jedem neuen Gebiet dessen Skills prüfen.
 

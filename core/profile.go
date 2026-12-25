@@ -3,7 +3,6 @@ package core
 import (
 	"encoding/json"
 	"log"
-	"maps"
 	"slices"
 )
 
@@ -15,19 +14,20 @@ type Profile struct {
 	Supplies   int            `json:"supplies"`
 	Points     int            `json:"points"` // talent points, spent on upgrades later
 	AutoAttack bool           `json:"autoAttack"`
-	Sound      bool           `json:"sound"`  // off unless the player turns it on
-	Skills     []string       `json:"skills"` // all that the player owns
-	Loadout    Loadout        `json:"loadout"`
+	Sound      bool           `json:"sound"`            // off unless the player turns it on
+	Skills     []string       `json:"skills"`           // all that the player owns
+	Loadout    Loadout        `json:"loadout"`          // in the order of Pieces
 	Practice   Loadout        `json:"practice"`         // the loadout of the training
 	Scouts     map[string]int `json:"scouts,omitempty"` // steps done of the task in an area, by its id
 	Pack       []string       `json:"finds,omitempty"`  // skills in a pack still closed; until 0.6 one to pick, hence the key
 
 	// Material and what the workshop made of it. A gem has the id of its set.
-	Loot    string            `json:"loot,omitempty"` // the set whose pack is still closed
-	Scrap   int               `json:"scrap,omitempty"`
-	Raw     map[string]int    `json:"raw,omitempty"`     // raw stones by gem
-	Gems    map[string]int    `json:"gems,omitempty"`    // cut ones, those in skills as well
-	Sockets map[string]string `json:"sockets,omitempty"` // the gem in every skill that has a socket, maybe none
+	Loot     string              `json:"loot,omitempty"` // the set whose pack is still closed
+	Scrap    int                 `json:"scrap,omitempty"`
+	Raw      map[string]int      `json:"raw,omitempty"`      // raw stones by gem
+	Gems     map[string]int      `json:"gems,omitempty"`     // cut ones, those in the equipment as well
+	Imprints map[string][]string `json:"imprints,omitempty"` // the skills in every piece
+	Sockets  map[string]string   `json:"sockets,omitempty"`  // the gem in every piece that has a socket, maybe none
 
 	Challenges   []string         `json:"challenges,omitempty"`   // reached, as area/key
 	Achievements []string         `json:"achievements,omitempty"` // earned, as world/key
@@ -58,6 +58,19 @@ func (p *Profile) Owns(id string) bool {
 	return slices.Contains(p.Skills, id)
 }
 
+// Found is how many skills of a set the player owns, and how many there are.
+func (p *Profile) Found(set *Set) (owned, all int) {
+	for _, s := range Skills {
+		if s.Set == set.ID {
+			all++
+			if p.Owns(s.ID) {
+				owned++
+			}
+		}
+	}
+	return owned, all
+}
+
 // mend fills in what older games did not save yet and drops skills that are
 // gone.
 func (p *Profile) mend() {
@@ -81,19 +94,10 @@ func (p *Profile) mend() {
 	if p.Gems == nil {
 		p.Gems = map[string]int{}
 	}
-	if p.Sockets == nil {
-		p.Sockets = map[string]string{}
-	}
-	maps.DeleteFunc(p.Sockets, func(id, _ string) bool { return unknown(id) })
 	if p.Tallies == nil {
 		p.Tallies = map[string]Tally{}
 	}
-	if !p.Loadout.valid() || slices.ContainsFunc(p.Loadout[:], func(id string) bool { return !p.Owns(id) }) {
-		p.Loadout = defaultLoadout
-	}
-	if !p.Practice.valid() {
-		p.Practice = p.Loadout
-	}
+	p.mendEquipment()
 	for i := range Worlds {
 		p.award(&Worlds[i]) // what older games had reached already
 	}

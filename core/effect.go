@@ -7,14 +7,6 @@ type todo struct {
 	passive bool // a small thing on the side
 }
 
-// half is what is left of a healing effect in a free slot.
-func (t todo) half() todo {
-	if t.Do == doHeal || t.Do == doApply && t.Status == Regen {
-		t.Amount, t.more = (t.Amount+1)/2, (t.more+1)/2
-	}
-	return t
-}
-
 // aims reports whether e does something to the foe.
 func (e Effect) aims() bool {
 	switch e.Do {
@@ -97,9 +89,6 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 	for _, t := range list {
 		if t.aims() && l.Missed {
 			continue
-		}
-		if chain.Side {
-			t = t.half()
 		}
 		switch t.Do {
 		case doDamage:
@@ -224,9 +213,15 @@ func (f *Fighter) trigger(when string, foe *Fighter) {
 	}
 }
 
-// modifier is the sum of what the passives of the fighter change all the time.
+// modifier is the sum of what the equipment and the passives of the fighter
+// change all the time.
 func (f *Fighter) modifier(stat string, foe *Fighter) int {
 	sum := 0
+	for _, e := range f.Traits {
+		if e.Stat == stat {
+			sum += e.Amount
+		}
+	}
 	for _, c := range f.Chains {
 		p := c.Skill.Passive
 		if p == nil || p.Trigger != onAlways || p.If != nil && !f.holds(*p.If, foe, false) {

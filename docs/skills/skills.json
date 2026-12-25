@@ -600,7 +600,7 @@
     "trigger:always",
     "trigger:hit_taken"
    ],
-   "why": "Größte Wirkung für wenig Regeln und Martins eigenes Beispiel (Fire Gloves)."
+   "why": "Größte Wirkung für wenig Regeln und Martins eigenes Beispiel (Ember Fists)."
   },
   {
    "step": 3,
@@ -2455,7 +2455,7 @@
   {
    "id": "fire_gloves",
    "set": "fire",
-   "name": "Fire Gloves",
+   "name": "Ember Fists",
    "slot": "auto",
    "text": "Two burning punches. Each one adds 1 Burn.",
    "passive": {

@@ -22,36 +22,35 @@ func TestWorkshopFromScrapToGem(t *testing.T) {
 	for _, step := range []Step{OpenSocket, CutGem, SetGem} {
 		tap(t, g, stepNames[step])
 	}
-	blade := defaultLoadout[0]
 	p := NewGame(Options{Store: store}).Profile
-	if gem := p.GemIn(blade); gem == nil || gem.Stone != "Amber" || p.Scrap != 0 || p.Raw["basic"] != 0 {
+	if gem := p.GemIn(0); gem == nil || gem.Stone != "Amber" || p.Scrap != 0 || p.Raw["basic"] != 0 {
 		t.Fatalf("gem %v, %d scrap, %d raw", gem, p.Scrap, p.Raw["basic"])
 	}
 	tap(t, g, stepNames[RemoveGem]) // costs nothing and loses nothing
-	if g.Profile.GemIn(blade) != nil || !g.Profile.Open(blade) || g.Profile.Spare(&Gems[0]) != 1 {
+	if g.Profile.GemIn(0) != nil || !g.Profile.Open(0) || g.Profile.Spare(&Gems[0]) != 1 {
 		t.Error("taking a gem out should give it back")
 	}
 	w := g.Screen.(*Workshop)
 	w.choose(1)
 	tap(t, g, stepNames[OpenSocket])
-	if g.Profile.Open(defaultLoadout[1]) || g.Profile.Scrap != 0 {
+	if g.Profile.Open(1) || g.Profile.Scrap != 0 {
 		t.Error("a socket without scrap")
 	}
 }
 
-// A gem in a skill that is not equipped can be used again, but never twice.
-func TestGemsMoveFromUnusedSkills(t *testing.T) {
+// A gem is in one piece at a time, whatever skill that uses.
+func TestGemsStayInTheirPiece(t *testing.T) {
 	g := NewGame(Options{})
-	p := &g.Profile
-	amber := &Gems[0]
+	p, amber := &g.Profile, &Gems[0]
 	p.Gems["basic"] = 1
-	p.Sockets = map[string]string{"basic_jab": "basic", "basic_blade": "", "basic_kick": ""}
-	if p.Spare(amber) != 1 {
-		t.Fatalf("%d spare, want the one in Quick Jab", p.Spare(amber))
+	p.set(amber, 0)
+	p.Loadout[0] = "basic_jab"
+	if p.Spare(amber) != 0 || p.hero(p.Loadout).Chains[0].Gem != amber {
+		t.Errorf("%d spare, sockets %v", p.Spare(amber), p.Sockets)
 	}
-	p.set(amber, "basic_blade")
-	if p.GemIn("basic_jab") != nil || p.GemIn("basic_blade") != amber || p.Spare(amber) != 0 {
-		t.Errorf("sockets %v", p.Sockets)
+	p.set(nil, 0)
+	if p.Spare(amber) != 1 || !p.Open(0) {
+		t.Errorf("%d spare, sockets %v", p.Spare(amber), p.Sockets)
 	}
 }
 
@@ -103,8 +102,8 @@ func TestGemBalance(t *testing.T) {
 	measure := func(gems [4]string) float64 {
 		b := bots[1]
 		b.sockets = map[string]string{}
-		for i, id := range defaultLoadout {
-			b.sockets[id] = gems[i]
+		for i, piece := range Pieces {
+			b.sockets[piece.ID] = gems[i]
 		}
 		won := 0
 		for _, a := range Areas {
@@ -119,16 +118,16 @@ func TestGemBalance(t *testing.T) {
 	won := measure([4]string{})
 	t.Logf("%.0f%% won without gems", won)
 	for _, gem := range Gems {
-		for slot, name := range []string{0: "attack", 2: "free"} {
+		for slot, name := range []string{0: "weapon", 2: "jewelry"} {
 			if name == "" {
 				continue
 			}
 			var gems [4]string
 			gems[slot] = gem.ID
 			more := measure(gems) - won
-			t.Logf("%-12s %-6s %+5.1f", gem.Stone, name, more)
+			t.Logf("%-12s %-7s %+5.1f", gem.Stone, name, more)
 			if more > 30 {
-				t.Errorf("%s in the %s skill wins %.0f points more", gem.Stone, name, more)
+				t.Errorf("%s in the %s wins %.0f points more", gem.Stone, name, more)
 			}
 		}
 	}

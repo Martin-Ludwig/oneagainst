@@ -131,7 +131,7 @@ func (p *Pack) layout() {
 		return
 	}
 	early := p.Age < packShown
-	try := Button{Label: textSkills, Area: Rect{50, 392, 260, 88}, Disabled: early, Do: p.equip}
+	try := Button{Label: textImprint, Area: Rect{50, 392, 260, 88}, Disabled: early, Do: p.equip}
 	if len(p.Skills) == 0 {
 		try.Label, try.Do = textWorkshop, func() { p.game.showWorkshop(p.back) }
 	}
@@ -156,12 +156,9 @@ func (p *Pack) open() {
 	p.layout()
 }
 
-// equip leads to the first new skill in the picker.
+// equip leads to the first new skill, ready to be imprinted.
 func (p *Pack) equip() {
-	s := p.Skills[0]
-	picker := p.game.showPicker(false, p.back)
-	picker.choose(slices.Index(slotKinds[:], s.Slot))
-	picker.look(s)
+	p.game.showImprint(false, p.Skills[0], p.back)
 }
 
 // Update handles one frame: input first, then time passes.

@@ -17,7 +17,7 @@ type bot struct {
 	early    int           // percent of the moves it finishes early
 	answers  bool          // keeps its instants for the big moves of the enemy
 
-	sockets map[string]string // the gems in its skills
+	sockets map[string]string // the gems in its equipment
 
 	idle, seen time.Duration
 	plans      bool // to finish the running move early
@@ -58,9 +58,6 @@ func (b *bot) value(f, foe *Fighter, i int) (total float64, energy int, takes ti
 			}
 		}
 		for _, e := range effects {
-			if f.Chains[i].Side {
-				e = todo{Effect: e}.half().Effect
-			}
 			amount := e.Amount * max(e.Hits, 1)
 			if e.Per != nil {
 				amount += e.Per.Amount * have(e.Per.Who == byFoe, e.Per.Status)
@@ -321,7 +318,7 @@ func TestLoadouts(t *testing.T) {
 	rng := rand.New(rand.NewPCG(5, 5))
 	pick := func(kind string) string {
 		for {
-			if s := reachable[rng.IntN(len(reachable))]; kind == Free || s.Slot == kind {
+			if s := reachable[rng.IntN(len(reachable))]; s.Kind() == kind {
 				return s.ID
 			}
 		}
@@ -336,10 +333,7 @@ func TestLoadouts(t *testing.T) {
 	var results []result
 	scores := map[string]*score{}
 	for range 2000 {
-		l := Loadout{pick(Auto), pick(Heal), pick(Free), pick(Free)}
-		if !l.valid() {
-			continue
-		}
+		l := Loadout{pick(Auto), pick(Heal), pick(Elite), pick(Support)}
 		wins, stages := 0, 0
 		fighting := time.Duration(0)
 		for seed := range uint64(4) {
@@ -366,7 +360,7 @@ func TestLoadouts(t *testing.T) {
 	}
 	for _, s := range reachable {
 		if c := scores[s.ID]; c != nil {
-			t.Logf("%-16s %-4s wins %3d%%, %4.1f stages", s.ID, s.Slot, c.wins*100/c.tries, float64(c.stages)/float64(c.tries))
+			t.Logf("%-16s %-7s wins %3d%%, %4.1f stages", s.ID, s.Kind(), c.wins*100/c.tries, float64(c.stages)/float64(c.tries))
 		}
 	}
 }
@@ -375,29 +369,26 @@ func TestLoadouts(t *testing.T) {
 // that also strike should get at least as far, and be faster.
 func TestTurtlesAreNotTheBest(t *testing.T) {
 	turtles := []Loadout{
-		{"basic_blade", "basic_breather", "wild_shell", "basic_guard"},
-		{"basic_blade", "basic_breather", "wild_shell", "fire_ash"},
-		{"basic_blade", "basic_breather", "wild_shell", "ritual_ward"},
-		{"basic_blade", "basic_recovery", "fire_ash", "ritual_ward"},
-		{"basic_blade", "basic_breather", "basic_guard", "ritual_ward"},
-		{"clock_gears", "clock_oil", "clock_shell", "basic_guard"},
-		{"basic_blade", "basic_breather", "clock_shell", "wild_shell"},
-		// Two or three heals.
-		{"basic_blade", "basic_breather", "basic_recovery", "basic_guard"},
-		{"basic_blade", "wild_bear", "basic_breather", "wild_shell"},
-		{"wild_claw", "wild_bear", "basic_breather", "basic_blood"},
-		{"fire_gloves", "fire_sear", "wild_bear", "fire_ash"},
-		{"ritual_bell", "wild_bear", "fire_sear", "basic_recovery"},
+		{"basic_blade", "basic_breather", "basic_poison", "wild_shell"},
+		{"basic_blade", "basic_breather", "basic_poison", "basic_guard"},
+		{"basic_blade", "basic_breather", "basic_poison", "ritual_ward"},
+		{"basic_blade", "basic_recovery", "basic_poison", "fire_ash"},
+		{"basic_blade", "basic_breather", "fire_kindling", "wild_shell"},
+		{"basic_blade", "wild_bear", "fire_kindling", "ritual_ward"},
+		{"clock_gears", "clock_oil", "clock_spring", "clock_shell"},
+		{"clock_gears", "clock_oil", "basic_poison", "basic_guard"},
+		{"wild_claw", "wild_bear", "wild_croc", "wild_shell"},
+		{"fire_gloves", "wild_bear", "fire_kindling", "fire_ash"},
+		{"ritual_bell", "basic_recovery", "ritual_howl", "ritual_ward"},
 	}
 	strikers := []Loadout{
 		{"wild_claw", "basic_breather", "wild_croc", "fire_haze"},
 		{"basic_blade", "wild_bear", "wild_croc", "basic_kick"},
 		{"fire_gloves", "basic_breather", "fire_sunfall", "wild_roar"},
-		{"ritual_bell", "ritual_meal", "wild_wolves", "ritual_howl"},
+		{"ritual_bell", "ritual_meal", "ritual_howl", "wild_wolves"},
 		{"fire_gloves", "fire_sear", "fire_kindling", "fire_flash"},
 		{"basic_blade", "basic_breather", "basic_heavy", "basic_kick"},
 		{"wild_claw", "basic_breather", "wild_croc", "basic_kick"},
-		{"basic_blade", "basic_breather", "basic_heavy", "fire_ash"},
 		{"basic_blade", "wild_bear", "basic_heavy", "basic_kick"},
 		{"basic_blade", "basic_blood", "basic_heavy", "basic_kick"},
 		{"basic_blade", "wild_bear", "fire_sunfall", "wild_roar"},
@@ -405,9 +396,6 @@ func TestTurtlesAreNotTheBest(t *testing.T) {
 		{"clock_gears", "basic_breather", "clock_pendulum", "basic_kick"},
 		{"clock_gears", "wild_bear", "clock_spring", "clock_cuckoo"},
 		{"fire_gloves", "fire_sear", "clock_pendulum", "basic_kick"},
-		// Two attacks.
-		{"fire_gloves", "fire_sear", "wild_claw", "fire_flash"},
-		{"wild_claw", "wild_bear", "wild_croc", "basic_jab"},
 	}
 	// The enemies hit much harder here, or everybody would win.
 	measure := func(l Loadout) (stages float64) {

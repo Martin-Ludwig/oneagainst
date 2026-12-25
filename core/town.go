@@ -38,7 +38,7 @@ func (g *Game) showTown() {
 	m := &Menu{Kind: Town, Heading: Title}
 	items := []Button{
 		{Label: textExplore, Do: func() { g.showAreas(0) }},
-		{Label: textSkills, Do: func() { g.showRings(false, 0, g.showTown) }},
+		{Label: textEquipment, Do: func() { g.showEquipment(false, 0, g.showTown) }},
 		{Label: textTraining, Do: g.showTraining},
 		{Label: textOptions, Do: g.showOptions},
 	}

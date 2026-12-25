@@ -178,7 +178,7 @@ Farben: `#FF5A1F` `#FFB52E` `#7A1E12` `#2B1A1E`
 
 | Skill | Slot | Zeit, Kraft | Text im Spiel |
 |---|---|---|---|
-| **Fire Gloves** | 1 Auto<br>2er-Combo | 0,55 / 0,65 s<br>Kraft +1 / +1 | Two burning punches. Each one adds 1 Burn.<br>*Passive: You deal 10% more damage to burning foes.* |
+| **Ember Fists** | 1 Auto<br>2er-Combo | 0,55 / 0,65 s<br>Kraft +1 / +1 | Two burning punches. Each one adds 1 Burn.<br>*Passive: You deal 10% more damage to burning foes.* |
 | **Sear Shut** | 2 Heilung<br>Einzeln | 0,75 s<br>Kraft −2<br>CD 9 s | Heal 16. If the foe burns, heal 6 more. |
 | **Kindling** | 3/4 Frei<br>3er-Combo | 0,5 / 0,5 / 0,9 s<br>Kraft −1 / −2 / −3 | Spark, Flare, Bonfire. The last hits harder per Burn. |
 | **Flashpoint** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −3<br>CD 7 s | Uses up all Burn: 6 damage per stack. |
@@ -188,7 +188,7 @@ Farben: `#FF5A1F` `#FFB52E` `#7A1E12` `#2B1A1E`
 
 **Was man beim Treffer sieht**
 
-- **Fire Gloves**
+- **Ember Fists**
   - *Hot Jab:* Faustabdruck glimmt auf dem Gegner nach, eine Flamme mehr sitzt auf ihm.
   - *Hot Cross:* Zweiter Abdruck, die Flammen schlagen höher.
 - **Sear Shut:** Funken fliegen vom Gegner zum Helden, eine Wunde schließt sich mit Zischen und Dampf.
@@ -203,7 +203,7 @@ Farben: `#FF5A1F` `#FFB52E` `#7A1E12` `#2B1A1E`
 
 **Synergien**
 
-- Fire Gloves + Flashpoint: Jeder Schlag legt Glut nach, Flashpoint kassiert sie
+- Ember Fists + Flashpoint: Jeder Schlag legt Glut nach, Flashpoint kassiert sie
 - Ash Cloak + Bedrock: Wer in den Stein schlägt, verbrennt sich
 - Flashpoint + Card Trick: Red Card zündet an, Flashpoint sprengt
 
@@ -213,10 +213,10 @@ Verlassene Gießerei am Rand eines Lavafelds, umgestürzte Schmelzkessel, orange
 
 | Gegner | Werte | Skills | Trick |
 |---|---|---|---|
-| **Wick**<br>Kleiner Kerzengeist mit Dochtfrisur | 90 Leben<br>32 % Power<br>0,55 s Pause | Fire Gloves | Brennt den Helden an. Lässt man ihn gewähren, wächst die Glut |
+| **Wick**<br>Kleiner Kerzengeist mit Dochtfrisur | 90 Leben<br>32 % Power<br>0,55 s Pause | Ember Fists | Brennt den Helden an. Lässt man ihn gewähren, wächst die Glut |
 | **Bellows**<br>Wandelnder Blasebalg auf drei Beinen | 120 Leben<br>34 % Power<br>0,7 s Pause | Quick Jab, Kindling | Spark und Flare kündigen Bonfire an: vorher unterbrechen |
 | **Slagback**<br>Schildkröte aus erstarrter Schlacke | 130 Leben<br>34 % Power<br>0,8 s Pause | Blade, Ash Cloak | Wer ihn schlägt, brennt. Große Einzeltreffer statt vieler kleiner |
-| Boss: **Foundry Mother**<br>Riesiger lebender Schmelzkessel mit Ofentür als Maul | 200 Leben<br>39 % Power<br>0,4 s Pause | Fire Gloves, Kindling, Flashpoint, Sunfall | Sammelt Glut für Flashpoint. Debuffs abschütteln, bevor sie zündet |
+| Boss: **Foundry Mother**<br>Riesiger lebender Schmelzkessel mit Ofentür als Maul | 200 Leben<br>39 % Power<br>0,4 s Pause | Ember Fists, Kindling, Flashpoint, Sunfall | Sammelt Glut für Flashpoint. Debuffs abschütteln, bevor sie zündet |
 
 ## Wild
 
@@ -788,7 +788,7 @@ Geordnet nach neuen Regeln: Jedes Set braucht möglichst wenig, was der Code noc
 | Nr. | Set und Area | Neu im Code | Warum jetzt |
 |---|---|---|---|
 | 1 | **Basic**<br>Green Meadow, Rang 1, 8 Ebenen | Grundlage: alles, was Basic nutzt | Zusammen mit Fire das erste Paket. Enthält Strike, Poison, Blood und Kick von heute, das Spiel bleibt also spielbar. |
-| 2 | **Fire**<br>Cinder Works, Rang 2, 10 Ebenen | `modify`, `damage`, Blind, Burn, Thorns, `always`, `hit_taken` | Größte Wirkung für wenig Regeln und Martins eigenes Beispiel (Fire Gloves). |
+| 2 | **Fire**<br>Cinder Works, Rang 2, 10 Ebenen | `modify`, `damage`, Blind, Burn, Thorns, `always`, `hit_taken` | Größte Wirkung für wenig Regeln und Martins eigenes Beispiel (Ember Fists). |
 | 3 | **Wild**<br>Jungle, Rang 2, 10 Ebenen | Combo bleibt oben, Helper | Der Dschungel ist schon im Spiel. Bringt Helfer und die Combo, die oben bleibt. |
 | 4 | **Earth**<br>Broken Quarry, Rang 3, 10 Ebenen | nichts | Braucht keine einzige neue Regel mehr, nur Daten und Bilder. |
 | 5 | **Forest**<br>Mosswood, Rang 3, 10 Ebenen | `healing` | Fast nur Daten. Gibt den ersten Durchhalte-Stil. |
