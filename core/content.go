@@ -40,10 +40,34 @@ const (
 
 	TextQuiet = "Safe place"
 
+	// The village.
+	textVillage   = "Village"
+	TextTrader    = "Trader"
+	TextQuests    = "Quests"
+	TextSmith     = "Smith"
+	TextQuestDone = "Quest done"
+	TextReward    = "Take the reward"
+	TextSupply    = "Supply"
+	TextScrap     = "Scrap"
+	TextImprove   = "Improve"
+	TextNextLevel = "Next: %s"
+	TextBest      = "As good as it gets"
+	TextHave      = "You have %d"
+	TextNotYet    = "Comes when %s is open"
+	textBuyThis   = "Buy"
+	textSupplyFor = "Takes you into the areas."
+	textScrapFor  = "For new skills, for sockets and for the smith."
+	textShardFor  = "A shard. %d of them make a gem."
+	textBoughtOne = "%s bought, you have %d"
+	textNotDone   = "%d of %d done. Fight on, it counts by itself"
+	textThanks    = "%s says thanks: %s"
+	textBest      = "%s is as good as it gets"
+	textNeedScrap = "You need %d scrap. The trader sells it"
+
 	// What a press did, or why it did nothing.
 	textEquipped      = "%s equipped"
 	textTakenOut      = "%s taken out, you keep it"
-	textTooLittle     = "Not enough material. Booster packs bring more"
+	textTooLittle     = "Not enough material. Packs and the trader have it"
 	textFoundGold     = "You found %d gold"
 	textFoundSupplies = "You found %d supplies"
 	textLooked        = "You took everything"
@@ -78,7 +102,7 @@ const (
 	TextPack        = "Booster pack"
 	TextNewSkills   = "New skills"
 	TextMaterial    = "Material"
-	TextMaterialFor = "Use it under Equipment, for skills and gems"
+	TextMaterialFor = "Use it at the ship or at the smith"
 	TextInSkill     = "When you use %s:"
 	TextInUse       = "In use"
 	TextReady       = "Ready"
@@ -98,6 +122,11 @@ const (
 
 const (
 	SupplyPrice = 20
+	ScrapPrice  = 20
+
+	shardPriceFactor = 10 // times the gold per enemy
+	improveStep      = 2  // percent for each level of a piece
+	questsShown      = 3
 
 	heroHP             = 100
 	heroHPPerLevel     = 10
@@ -216,10 +245,30 @@ var rareSkills = []string{
 
 // Pieces is what the hero wears, one piece for each skill of a loadout.
 var Pieces = [...]Piece{
-	{ID: "old_sword", Kind: Auto, Name: "Old Sword", Text: "Early finish 5% longer", Trait: Effect{Do: doModify, Stat: statGate, Amount: 5}},
-	{ID: "work_gloves", Kind: Heal, Name: "Work Gloves", Text: "Heals 5% more", Trait: Effect{Do: doModify, Stat: statHealing, Amount: 5}},
-	{ID: "plain_amulet", Kind: Elite, Name: "Plain Amulet", Text: "5% more damage", Trait: Effect{Do: doModify, Stat: statDamage, Amount: 5}},
-	{ID: "dented_armor", Kind: Support, Name: "Dented Armor", Text: "5% less damage taken", Trait: Effect{Do: doModify, Stat: statDamageTaken, Amount: -5}},
+	{ID: "old_sword", Kind: Auto, Name: "Old Sword", Text: "Early finish %d%% longer", Trait: Effect{Do: doModify, Stat: statGate, Amount: 5}},
+	{ID: "work_gloves", Kind: Heal, Name: "Work Gloves", Text: "Heals %d%% more", Trait: Effect{Do: doModify, Stat: statHealing, Amount: 5}},
+	{ID: "plain_amulet", Kind: Elite, Name: "Plain Amulet", Text: "%d%% more damage", Trait: Effect{Do: doModify, Stat: statDamage, Amount: 5}},
+	{ID: "dented_armor", Kind: Support, Name: "Dented Armor", Text: "%d%% less damage taken", Trait: Effect{Do: doModify, Stat: statDamageTaken, Amount: -5}},
+}
+
+// Improvements are the levels the smith can add to every piece.
+var Improvements = []Improvement{{Gold: 60, Scrap: 3}, {Gold: 120, Scrap: 5}, {Gold: 200, Scrap: 8}}
+
+// Quests are what the people of the village ask for, one after the other. Those of
+// a shut area are left out until the next round.
+var Quests = []Quest{
+	{"hat", "Miller", "They ate my hat.", beatFoes(10, "basic"), Reward{Gold: 30, Scrap: 1}},
+	{"clean", "Lookout", "I like to watch clean work.", finishPerfect(25), Reward{Scrap: 3}},
+	{"loud", "Smith", "Big moves wake the baby.", stopMoves(5), Reward{Gold: 40}},
+	{"evening", "Miller", "One quiet evening. That is all I want.", winRuns(1, "basic"), Reward{Shards: 1, Gold: 20}},
+	{"road", "Trader", "Make the road safe and I will share.", beatFoes(20, ""), Reward{Supplies: 3}},
+	{"coal", "Smith", "Good coal burns there. So does everything else.", winRuns(1, "fire"), Reward{Shards: 1, Scrap: 2}},
+	{"fruit", "Trader", "My fruit grows there. So do teeth.", beatFoes(15, "wild"), Reward{Supplies: 4}},
+	{"rhythm", "Smith", "Iron wants rhythm. Show me yours.", finishPerfect(80), Reward{Scrap: 6}},
+	{"bell", "Lookout", "Someone rings a bell at night. We have no bell.", winRuns(1, "ritual"), Reward{Shards: 1, Gold: 60}},
+	{"late", "Miller", "My clock is wrong. Ask them why.", beatFoes(20, "clockwork"), Reward{Gold: 120}},
+	{"shadow", "Lookout", "I saw something big. Twice.", stopMoves(15), Reward{Gold: 70, Supplies: 2}},
+	{"light", "Lookout", "It never gets dark there. Turn it off.", winRuns(1, "neon"), Reward{Shards: 2}},
 }
 
 // trainingBonuses are the early finish bonuses the training button cycles through.
@@ -374,7 +423,7 @@ var greenSpots = []Spot{
 		Hint: "Something small sits there",
 		Text: "It was here before you. It always is.",
 	}},
-	{Key: "highbough", Name: "Highbough", At: Point{180, 152}, Way: []Point{{224, 208}},
+	{Key: "highbough", Name: "Highbough", At: Point{180, 152}, Way: []Point{{224, 208}}, Market: true,
 		Lines: []string{"Lookout: At night you can see the lights of Midnight."},
 		Later: []string{"Lookout: Something big flew past. It was humming."}},
 	{Key: "stone", Name: "Old stone", At: Point{251, 125}, Stop: &Stop{
@@ -393,9 +442,16 @@ var greenSpots = []Spot{
 	{Key: "dawn", At: Point{556, 106}},
 }
 
+// greenPaths lead around the areas that may be shut: to the village from the start,
+// and to Midnight Tower, which opens before Neon Alley. art/map.py paints them.
+var greenPaths = []Path{
+	{From: "basic", To: "highbough", Way: []Point{{144, 280}, {132, 220}, {152, 184}}},
+	{From: "fire", To: "clockwork", Way: []Point{{500, 292}, {552, 252}}},
+}
+
 // Worlds group the areas. The names are preliminary, like all others.
 var Worlds = []World{
-	{ID: "green", Name: "Green World", Areas: Areas, Finale: firstLight, Spots: greenSpots, Achievements: []Achievement{
+	{ID: "green", Name: "Green World", Areas: Areas, Finale: firstLight, Spots: greenSpots, Paths: greenPaths, Achievements: []Achievement{
 		{Key: "foes", Name: "Pest Control", Text: "Defeat 250 foes", Need: 250, count: foesBeaten},
 		{Key: "perfects", Name: "Metronome", Text: "Finish 500 moves perfectly", Need: 500, count: perfectsDone},
 		{Key: "narrow", Name: "Close Call", Text: "Win a fight with 10 HP or less left", Need: 1, count: narrowWins},

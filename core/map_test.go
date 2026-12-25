@@ -147,18 +147,82 @@ func TestTheHeroWalksTheRoad(t *testing.T) {
 		t.Errorf("starts at %v, %v, walks %v", x, y, walks)
 	}
 	wait(g, walkTime+frame)
-	for i := range m.Spots {
+	g.Profile.Rank = 9
+	for i, s := range m.Spots {
+		if g.Profile.Spot(s) == SpotShut {
+			continue
+		}
 		m.focus(i)
 		wait(g, walkTime+frame)
-		x, y, walks, _ := m.Hero()
-		if at := m.Spot().At; apart(Point{int32(x + 0.5), int32(y + 0.5)}, at) > 1 || walks {
-			t.Errorf("%s: at %v, %v, walks %v", m.Spot().Key, x, y, walks)
+		if x, y, walks, _ := m.Hero(); x != float32(s.At.X) || y != float32(s.At.Y) || walks {
+			t.Errorf("%s: at %v, %v, walks %v", s.Key, x, y, walks)
 		}
 	}
 	m.focus(0)
 	wait(g, walkTime-2*frame) // the last bit from the meadow to the ship
 	if _, _, walks, left := m.Hero(); !walks || !left {
 		t.Errorf("walks %v, left %v", walks, left)
+	}
+}
+
+// The hero neither goes to a shut area nor through one, wherever they start.
+func TestTheHeroKeepsOutOfShutAreas(t *testing.T) {
+	for rank := 1; rank <= 5; rank++ {
+		g := NewGame(Options{})
+		g.Profile.Rank = rank
+		g.showMap("basic")
+		m := g.Screen.(*Map)
+		for from := range m.Spots {
+			for to, s := range m.Spots {
+				m.focus(from)
+				wait(g, walkTime/3) // also from half way
+				before := g.at
+				m.focus(to)
+				if g.Profile.Spot(s) == SpotShut {
+					if g.at != before || m.walk.to == s.Key && before != s.Key || at(t, g) != s.Key {
+						t.Fatalf("rank %d: the hero goes to %s", rank, s.Key)
+					}
+					continue
+				}
+				if way := m.walk.way; leaps(way) {
+					t.Fatalf("rank %d: a leap on the way from %s to %s: %v", rank, m.Spots[from].Key, s.Key, way)
+				}
+				for _, p := range m.walk.way {
+					for _, o := range m.Spots {
+						if g.Profile.Spot(o) == SpotShut && p == o.At {
+							t.Fatalf("rank %d: to %s through %s", rank, s.Key, o.Key)
+						}
+					}
+				}
+				if m.walk.to != s.Key || m.walk.way[len(m.walk.way)-1] != s.At {
+					t.Fatalf("rank %d: %s is not reached", rank, s.Key)
+				}
+			}
+		}
+	}
+}
+
+// leaps reports whether a way skips a piece of road.
+func leaps(way []Point) bool {
+	for k := range way[1:] {
+		if apart(way[k], way[k+1]) > 40 {
+			return true
+		}
+	}
+	return false
+}
+
+// Turning round on the way is no detour.
+func TestTheHeroTurnsRound(t *testing.T) {
+	g := NewGame(Options{})
+	g.showMap("basic")
+	m := g.Screen.(*Map)
+	wait(g, walkTime+frame)
+	m.focus(m.index("millstead"))
+	wait(g, walkTime/2)
+	m.focus(m.index("basic"))
+	if got := length(m.walk.way); got > 70 {
+		t.Errorf("%v pixels back", got)
 	}
 }
 

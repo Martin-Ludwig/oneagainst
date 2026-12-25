@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"strconv"
 
 	"oneagainst/core"
@@ -103,10 +104,25 @@ func (h *hud) equipment(g *core.Game, e *core.Equipment, view *scene) {
 	light := rl.ColorLerp(hue(s.Color), rl.White, 0.3)
 	box(0, 262, screenWidth, screenHeight-262, with(ink, 0.9))
 	h.text(piece.Name, 16, 272, 4, 0, ivory)
-	h.text(piece.Text, 16, 308, 2, 0, gold)
-	h.framed(s, 0, 42, 366, 48, 2, hue(s.Color), rl.White)
-	h.text(s.Name, 80, 336, 3, 0, light)
-	y := h.paragraph(s.Text, 80, 364, 2, 0, 366, rl.White)
+	h.text(piece.Describe(p.Level(e.Slot)), 16, 308, 2, 0, gold)
+	for i := range core.Improvements { // how good the piece is
+		x, c := 16+textWidth(piece.Name, 4)+22+float32(i)*18, rl.Color{R: 84, G: 76, B: 98, A: 255}
+		if i < p.Level(e.Slot) {
+			c = gold
+		}
+		diamond(x, 286, 9, ink)
+		diamond(x, 286, 7, c)
+	}
+	if e.Smith {
+		next := core.TextBest
+		if _, ok := p.ImprovePrice(e.Slot); ok {
+			next = fmt.Sprintf(core.TextNextLevel, piece.Describe(p.Level(e.Slot)+1))
+		}
+		h.text(next, 16, 326, 2, 0, good)
+	}
+	h.framed(s, 0, 42, 374, 48, 2, hue(s.Color), rl.White)
+	h.text(s.Name, 80, 346, 3, 0, light)
+	y := h.paragraph(s.Text, 80, 372, 2, 0, 366, rl.White)
 	if s.Passive != nil {
 		y = h.paragraph(s.Passive.Text, 80, y+3, 2, 0, 366, light)
 	}
@@ -118,6 +134,10 @@ func (h *hud) equipment(g *core.Game, e *core.Equipment, view *scene) {
 		h.paragraph(core.TextNoGem, 80, max(y+4, 412), 2, 0, 366, locked)
 	}
 	for i, b := range e.Buttons[e.Skills : len(e.Buttons)-1] {
+		if b.Label == core.TextImprove {
+			h.improve(p, e.Slot, b)
+			continue
+		}
 		if i > 0 {
 			a := b.Area
 			box(float32(a.X)-2, float32(a.Y)+4, float32(a.W)+4, float32(a.H)-8, locked)
@@ -126,6 +146,26 @@ func (h *hud) equipment(g *core.Game, e *core.Equipment, view *scene) {
 		h.action(b.Label, b.Area, i == 0)
 	}
 	h.selection(e.ButtonList)
+}
+
+// improve is the button of the smith with the price of the next level.
+func (h *hud) improve(p *core.Profile, slot int, b core.Button) {
+	x, y, w, height := float32(b.Area.X), float32(b.Area.Y)+6, float32(b.Area.W), float32(b.Area.H)-10
+	face, c, tint := ivory, ink, rl.White
+	if b.Disabled {
+		face, c, tint = rl.Color{R: 52, G: 44, B: 64, A: 255}, locked, rl.Color{R: 150, G: 144, B: 160, A: 255}
+	}
+	box(x, y, w, height, face)
+	price, ok := p.ImprovePrice(slot)
+	if !ok {
+		h.write(b.Label, x+w/2, y+height/2-10, 3, 0.5, 0, c)
+		return
+	}
+	h.write(b.Label, x+w/2, y+9, 3, 0.5, 0, c)
+	h.stampMark("coin", x+34, y+50, 2, c)
+	h.write(strconv.Itoa(price.Gold), x+50, y+43, 2, 0, 0, c)
+	h.scrap(x+112, y+50, 1, tint)
+	h.write(strconv.Itoa(price.Scrap), x+130, y+43, 2, 0, 0, c)
 }
 
 // price is a button in words with what it costs below: scrap, and maybe raw

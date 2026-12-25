@@ -1,6 +1,7 @@
 package core
 
 import (
+	"fmt"
 	"slices"
 	"time"
 )
@@ -15,9 +16,41 @@ type Piece struct {
 	ID    string
 	Kind  string // of the skills it takes
 	Name  string
-	Text  string // what the trait does
-	Trait Effect // always at work
+	Text  string // what the trait does, with a %d for the amount
+	Trait Effect // always at work, the smith makes it stronger
 }
+
+// trait is what the piece does after the smith improved it so many times.
+func (p *Piece) trait(level int) Effect {
+	e := p.Trait
+	if e.Amount < 0 {
+		level = -level
+	}
+	e.Amount += level * improveStep
+	return e
+}
+
+// Describe says what the trait does at a level.
+func (p *Piece) Describe(level int) string {
+	n := p.trait(level).Amount
+	return fmt.Sprintf(p.Text, max(n, -n))
+}
+
+// Level is how many times the piece in a slot was improved.
+func (p *Profile) Level(slot int) int { return p.Levels[Pieces[slot].ID] }
+
+// ImprovePrice is what the smith takes for the next level of the piece in a slot.
+// It is not ok if the piece is as good as it gets.
+func (p *Profile) ImprovePrice(slot int) (price Improvement, ok bool) {
+	level := p.Level(slot)
+	if level >= len(Improvements) {
+		return Improvement{}, false
+	}
+	return Improvements[level], true
+}
+
+// Improvement is the price of a level.
+type Improvement struct{ Gold, Scrap int }
 
 // fits reports whether s can be imprinted into the piece.
 func (p *Piece) fits(s *Skill) bool {
@@ -119,7 +152,7 @@ func (p *Profile) hero(l Loadout) Fighter {
 	f := newHero(l)
 	for i := range f.Chains {
 		f.Chains[i].Gem = p.GemIn(i)
-		f.Traits = append(f.Traits, Pieces[i].Trait)
+		f.Traits = append(f.Traits, Pieces[i].trait(p.Level(i)))
 	}
 	return f
 }
@@ -130,6 +163,7 @@ type Equipment struct {
 	ButtonList
 	Slot     int  // the one described
 	Practice bool // the loadout of the training
+	Smith    bool // is here and can improve the pieces
 	back     func()
 	game     *Game
 }
@@ -151,15 +185,29 @@ func (g *Game) showEquipment(practice bool, slot int, back func()) {
 	g.Screen = e
 }
 
+// showSmith is the equipment with the smith at hand.
+func (g *Game) showSmith(slot int, back func()) {
+	g.showEquipment(false, slot, back)
+	e := g.Screen.(*Equipment)
+	e.Smith = true
+	e.layout()
+}
+
 // layout adds the buttons for the chosen piece.
 func (e *Equipment) layout() {
-	e.Buttons = append(e.Buttons[:e.Skills], Button{Label: textSkill, Area: actionArea, Do: e.skills})
+	e.Buttons = e.Buttons[:e.Skills]
+	skill, gem := actionArea, Rect{454, 280, 180, 92}
+	if e.Smith {
+		skill, gem = Rect{454, 334, 180, 72}, Rect{454, 407, 180, 72}
+		e.Buttons = append(e.Buttons, e.improvement())
+	}
+	e.Buttons = append(e.Buttons, Button{Label: textSkill, Area: skill, Do: e.skills})
 	if !e.Practice { // the training uses the gems of the runs
 		label := textAddGem
 		if e.game.Profile.GemIn(e.Slot) != nil {
 			label = textGem
 		}
-		e.Buttons = append(e.Buttons, Button{Label: label, Area: Rect{454, 280, 180, 92}, Do: e.gems})
+		e.Buttons = append(e.Buttons, Button{Label: label, Area: gem, Do: e.gems})
 	}
 	e.Buttons = append(e.Buttons, Button{Label: textBack, Area: Corner, Do: e.back})
 }
@@ -183,7 +231,36 @@ func (p *Profile) loadout(practice bool) *Loadout {
 }
 
 // again shows the same piece after the player was elsewhere.
-func (e *Equipment) again() { e.game.showEquipment(e.Practice, e.Slot, e.back) }
+func (e *Equipment) again() {
+	if e.Smith {
+		e.game.showSmith(e.Slot, e.back)
+		return
+	}
+	e.game.showEquipment(e.Practice, e.Slot, e.back)
+}
+
+// improvement is the button of the smith.
+func (e *Equipment) improvement() Button {
+	p, name := &e.game.Profile, Pieces[e.Slot].Name
+	b := Button{Label: TextImprove, Area: Rect{454, 256, 180, 77}}
+	price, ok := p.ImprovePrice(e.Slot)
+	switch {
+	case !ok:
+		b.Disabled, b.Why = true, fmt.Sprintf(textBest, name)
+	case p.Gold < price.Gold:
+		b.Disabled, b.Why = true, fmt.Sprintf(textNeedGold, price.Gold)
+	case p.Scrap < price.Scrap:
+		b.Disabled, b.Why = true, fmt.Sprintf(textNeedScrap, price.Scrap)
+	}
+	b.Do = func() {
+		p.Gold -= price.Gold
+		p.Scrap -= price.Scrap
+		p.Levels[Pieces[e.Slot].ID]++
+		e.game.save()
+		e.game.tell(name + ": " + Pieces[e.Slot].Describe(p.Level(e.Slot)))
+	}
+	return b
+}
 
 func (e *Equipment) skills() {
 	e.game.showSkills(e.Practice, SkillByID(e.Loadout()[e.Slot]), e.again)

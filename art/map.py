@@ -21,6 +21,8 @@ PLACES = dict(ship=(30, 163), meadow=(84, 169), millstead=(142, 161), cinder=(22
 WAY = ['ship', 'meadow', 'millstead', 'cinder', 'jungle', 'highbough', 'graveyard', 'neon', 'tower']
 BEND = {('cinder', 'jungle'): [(204, 138)], ('jungle', 'highbough'): [(112, 104)], ('graveyard', 'neon'): [(206, 70)]}     # a point the way takes in between
 
+PATHS = [('meadow', (72, 140), (66, 110), (76, 92), 'highbough'), ('cinder', (250, 146), (276, 126), 'tower')]     # ways around what may be shut, greenPaths in core/content.go
+
 R = lambda *c: [hexc(x) for x in c]
 MATS = METAL | {
     'leaf': (R('1c4a3c', '2c6c48', '4c9448', '8cbc50', 'd8e078'), .1), 'deep': (R('123a3a', '1c5044', '2c6c48', '509050', '98c060'), .1),
@@ -63,6 +65,10 @@ def way():
     """The points of the way, from one place to the next."""
     p = [PLACES[WAY[0]]]
     for a, b in zip(WAY, WAY[1:]): p += BEND.get((a, b), []) + [PLACES[b]]
+    return curve(p)
+
+
+def curve(p):
     p = np.array([p[0]] + p + [p[-1]], float); out = []
     for a, b, c, d in zip(p, p[1:], p[2:], p[3:]):
         for t in np.linspace(0, 1, 40, endpoint=False): out.append(.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3))
@@ -192,7 +198,7 @@ def wreck():
 
 
 def paint(open_way=False):
-    yy, xx = np.mgrid[0:LAND, 0:W].astype(float); s = Map(); n, fine = noise(LAND, W, 60, 4, 3), noise(LAND, W, 7, 2, 8); path = way()
+    yy, xx = np.mgrid[0:LAND, 0:W].astype(float); s = Map(); n, fine = noise(LAND, W, 60, 4, 3), noise(LAND, W, 7, 2, 8); path = np.concatenate([way()] + [curve([PLACES.get(q, q) if isinstance(q, str) else q for q in p]) for p in PATHS])
     dp = np.min(np.hypot(xx[..., None] - path[::4, 0], yy[..., None] - path[::4, 1]), -1)
     land = 1 - np.maximum(np.abs((xx - 160) / 170) ** 3, np.abs((yy - 100) / 108) ** 3) + (n - .5) * 1.0
     land -= np.exp(-(((xx - 292) / 34) ** 2 + ((yy - 168) / 32) ** 2)) * 1.3 + np.exp(-(((xx - 22) / 30) ** 2 + ((yy - 98) / 26) ** 2)) * 1.1

@@ -22,7 +22,8 @@ module.exports = async ({shot, tap, wait, save, page}) => {
   await go(550, 36); // continue
   await shot('back-at-the-area');
   await go(36, 36); await go(36, 36);
-  await go(80, 425); // equipment
+  await go(80, 425); // ship
+  await go(529, 404); // equipment
   await shot('equipment');
   await go(544, 430);
   await shot('skills');

@@ -127,6 +127,7 @@ func TestImprinting(t *testing.T) {
 func TestChoosingSkills(t *testing.T) {
 	store := &memStore{data: []byte("{}")}
 	g := NewGame(Options{Store: store})
+	tap(t, g, textShip)
 	tap(t, g, textEquipment)
 	tap(t, g, textSkill)
 	tap(t, g, "Quick Jab")
@@ -144,6 +145,7 @@ func TestChoosingSkills(t *testing.T) {
 		t.Errorf("loadout = %v, want %v, saved as well", g.Profile.Loadout, want)
 	}
 	tap(t, g, textBack) // to the equipment
+	tap(t, g, textBack) // to the ship
 	tap(t, g, textBack)
 	if r := startMeadow(t, g); r.Hero.Chains[0].Skill.ID != "basic_jab" {
 		t.Error("the hero does not fight with the loadout")

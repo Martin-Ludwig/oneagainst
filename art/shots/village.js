@@ -1,0 +1,61 @@
+// The village: the way there, the trader, the quests and the smith, by tapping and
+// with the keys of the handheld.
+module.exports = async ({shot, tap, wait, save, page}) => {
+  const go = async (x, y, ms = 700) => { await tap(x, y); await wait(ms); };
+  const key = async (...names) => { for (const n of names) { await page.keyboard.press(n); await wait(350); } };
+  await save({rank: 1});
+  await shot('town');
+  await go(460, 324);
+  await go(336, 108); // shut: the hero stays
+  await shot('map-shut');
+  await tap(180, 152);
+  await wait(200);
+  await shot('map-walk');
+  await wait(500);
+  await shot('map-highbough');
+  await go(546, 436);
+  await shot('village-new');
+  await go(320, 200);
+  await shot('quests-new');
+  await save({rank: 4, gold: 432, supplies: 3, scrap: 9, raw: {basic: 2, fire: 1}, levels: {old_sword: 1},
+    errands: [{key: 'hat', have: 10}, {key: 'bell'}, {key: 'rhythm', have: 47}], asked: 5});
+  await shot('town-done');
+  await go(460, 324);
+  await go(180, 152);
+  await shot('map-done');
+  await go(546, 436);
+  await shot('village');
+  await go(320, 200);
+  await shot('quests');
+  await go(320, 140);
+  await shot('quests-paid');
+  await wait(2300);
+  await go(36, 36);
+  await go(100, 200);
+  await go(400, 130);
+  await shot('shop');
+  await go(544, 430);
+  await shot('shop-bought');
+  await go(560, 230);
+  await shot('shop-shut');
+  await wait(2300);
+  await go(36, 36);
+  await go(540, 200);
+  await shot('smith');
+  await go(544, 294);
+  await shot('smith-improved');
+  await save({rank: 4, gold: 432, supplies: 3, scrap: 9, challenges: ['basic/boss', 'ritual/boss'], errands: [{key: 'hat', have: 10}, {key: 'bell'}, {key: 'rhythm', have: 47}], asked: 5});
+  await key('ArrowDown', 'ArrowLeft');
+  await shot('keys-town');
+  await key('a');
+  await shot('keys-village');
+  await key('ArrowRight', 'a');
+  await shot('keys-smith');
+  await key('b', 'ArrowLeft', 'ArrowLeft', 'a', 'ArrowRight');
+  await shot('keys-shop');
+  await key('b', 'b', 'ArrowLeft', 'a');
+  await go(420, 260);
+  await shot('ship');
+  await go(520, 400);
+  await shot('ship-equipment');
+};

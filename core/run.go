@@ -45,6 +45,7 @@ type Run struct {
 	flawless bool // a fight was won without losing HP
 	hurt     int  // HP lost before this fight
 	perfects int  // already counted
+	stopped  int  // the same for big moves
 	narrow   bool // the last fight was a close one
 	told     int  // so many news were shown
 	newsAge  time.Duration

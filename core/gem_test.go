@@ -18,6 +18,7 @@ func TestFromScrapToGem(t *testing.T) {
 	store := &memStore{data: []byte("{}")}
 	g := NewGame(Options{Store: store})
 	g.Profile.Scrap, g.Profile.Raw["basic"] = SocketPrice, CutPrice
+	tap(t, g, textShip)
 	tap(t, g, textEquipment)
 	tap(t, g, textAddGem)
 	tap(t, g, "Amber") // only describes it

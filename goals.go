@@ -139,8 +139,11 @@ func (h *hud) headline(r *core.Run) {
 	const slide = 180 * time.Millisecond
 	in := min(smooth(float32(age)/float32(slide)), smooth(float32(core.NewsShown-age)/float32(slide)))
 	kind := core.TextChallenge
-	if n.World {
+	switch {
+	case n.World:
 		kind = core.TextAchievement
+	case n.Quest:
+		kind = core.TextQuestDone
 	}
 	width := max(textWidth(n.Text, 2), textWidth(kind, 2)) + 62
 	x, y := float32(78), 4-56*(1-in)

@@ -35,6 +35,12 @@ func tap(t *testing.T, g *Game, label string) {
 		list = s.ButtonList
 	case *Ship:
 		list = s.ButtonList
+	case *Village:
+		list = s.ButtonList
+	case *Shop:
+		list = s.ButtonList
+	case *QuestBoard:
+		list = s.ButtonList
 	case *Story:
 		list = s.ButtonList
 	case *Discovery:

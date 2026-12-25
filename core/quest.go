@@ -1,0 +1,219 @@
+package core
+
+import (
+	"fmt"
+	"slices"
+	"strings"
+	"time"
+)
+
+// Quest is something the people of the village ask for. It counts by itself
+// while the player fights, and whoever comes back gets the reward.
+type Quest struct {
+	Key  string // saved, never rename it
+	Who  string
+	Line string // why they ask
+	Task
+	Reward
+}
+
+// Task is what a quest asks for.
+type Task struct {
+	Text  string
+	Need  int
+	Area  string // where it has to be done, anywhere if it is empty
+	count func(d deed) int
+}
+
+// Reward is what a quest pays. The shards are those of its area.
+type Reward struct {
+	Gold, Supplies, Scrap, Shards int
+}
+
+// deed is what happened in one frame of a run.
+type deed struct {
+	foe, won          bool // one was beaten, the whole run was won
+	perfects, stopped int
+}
+
+func beatFoes(n int, area string) Task {
+	return Task{fmt.Sprintf("Defeat %d foes%s", n, in(area)), n, area, func(d deed) int { return one(d.foe) }}
+}
+
+func winRuns(n int, area string) Task {
+	return Task{fmt.Sprintf("Win %s%s", times(n, "run"), in(area)), n, area, func(d deed) int { return one(d.won) }}
+}
+
+func finishPerfect(n int) Task {
+	return Task{fmt.Sprintf("Finish %d moves perfectly", n), n, "", func(d deed) int { return d.perfects }}
+}
+
+func stopMoves(n int) Task {
+	return Task{fmt.Sprintf("Interrupt %d big moves", n), n, "", func(d deed) int { return d.stopped }}
+}
+
+func in(area string) string {
+	if area == "" {
+		return ""
+	}
+	return " in " + setByID(area).Place
+}
+
+func one(yes bool) int {
+	if yes {
+		return 1
+	}
+	return 0
+}
+
+func times(n int, word string) string {
+	if n == 1 {
+		return "a " + word
+	}
+	return fmt.Sprintf("%d %ss", n, word)
+}
+
+// Errand is a quest that hangs on the board and how much of it is done.
+type Errand struct {
+	Key  string `json:"key"`
+	Have int    `json:"have,omitempty"`
+}
+
+// questByKey returns the quest with a key, nil if there is none.
+func questByKey(key string) *Quest {
+	if i := slices.IndexFunc(Quests, func(q Quest) bool { return q.Key == key }); i >= 0 {
+		return &Quests[i]
+	}
+	return nil
+}
+
+// Quest is what the errand is about.
+func (e *Errand) Quest() *Quest { return questByKey(e.Key) }
+
+// Done reports whether the reward waits.
+func (e *Errand) Done() bool { return e.Have >= e.Quest().Need }
+
+// QuestsDone is how many rewards wait in the village.
+func (p *Profile) QuestsDone() int {
+	n := 0
+	for i := range p.Errands {
+		n += one(p.Errands[i].Done())
+	}
+	return n
+}
+
+// ask is the next quest for the board: the first one after the last that was
+// asked whose area is open. They come round again, so there is always one.
+func (p *Profile) ask() Errand {
+	for range Quests {
+		q := &Quests[p.Asked%len(Quests)]
+		p.Asked = (p.Asked + 1) % len(Quests)
+		hangs := slices.ContainsFunc(p.Errands, func(e Errand) bool { return e.Key == q.Key })
+		if !hangs && (q.Area == "" || p.MayEnter(areaByID(q.Area))) {
+			return Errand{Key: q.Key}
+		}
+	}
+	return Errand{Key: Quests[0].Key} // there are more than fit on the board
+}
+
+func areaByID(id string) Area {
+	return Areas[slices.IndexFunc(Areas, func(a Area) bool { return a.ID == id })]
+}
+
+// mendErrands fills the board and drops quests that are gone.
+func (p *Profile) mendErrands() {
+	p.Errands = slices.DeleteFunc(p.Errands, func(e Errand) bool { return e.Quest() == nil })
+	for len(p.Errands) < questsShown {
+		p.Errands = append(p.Errands, p.ask())
+	}
+}
+
+// advance counts a deed in an area and returns the quests that are done now.
+func (p *Profile) advance(area string, d deed) []*Quest {
+	var done []*Quest
+	for i := range p.Errands {
+		e := &p.Errands[i]
+		q := e.Quest()
+		if e.Done() || q.Area != "" && q.Area != area {
+			continue
+		}
+		e.Have = min(e.Have+q.count(d), q.Need)
+		if e.Done() {
+			done = append(done, q)
+		}
+	}
+	return done
+}
+
+// rewardText lists the reward in words.
+func (q *Quest) rewardText() string {
+	var all []string
+	for _, r := range [...]struct {
+		n    int
+		word string
+	}{{q.Gold, "gold"}, {q.Supplies, "supplies"}, {q.Scrap, "scrap"}, {q.Shards, "shards"}} {
+		if r.n > 0 {
+			all = append(all, fmt.Sprintf("%d %s", r.n, r.word))
+		}
+	}
+	return strings.Join(all, ", ")
+}
+
+// collect pays for an errand and hangs up the next one in its place.
+func (p *Profile) collect(i int) *Quest {
+	q := p.Errands[i].Quest()
+	p.Gold += q.Gold
+	p.Supplies += q.Supplies
+	p.Scrap += q.Scrap
+	if q.Shards > 0 {
+		p.Raw[q.Area] += q.Shards
+	}
+	p.Errands[i] = p.ask()
+	return q
+}
+
+// QuestBoard is the screen with the quests. Its first buttons are the quests.
+type QuestBoard struct {
+	ButtonList
+	back func()
+	game *Game
+}
+
+func (g *Game) showQuests(back func()) {
+	b := &QuestBoard{back: back, game: g}
+	b.layout()
+	b.Selected = max(slices.IndexFunc(g.Profile.Errands, func(e Errand) bool { return e.Done() }), 0)
+	g.Screen = b
+}
+
+func (b *QuestBoard) layout() {
+	b.Buttons = b.Buttons[:0]
+	for i := range b.game.Profile.Errands {
+		b.Buttons = append(b.Buttons, Button{
+			Label: b.game.Profile.Errands[i].Quest().Text, Area: Rect{8, 76 + 134*int32(i), 624, 130}, Do: func() { b.answer(i) },
+		})
+	}
+	b.Buttons = append(b.Buttons, Button{Label: textBack, Area: Corner, Do: b.back})
+}
+
+// answer takes the reward of a quest, or says that it is not done yet.
+func (b *QuestBoard) answer(i int) {
+	g := b.game
+	if e := &g.Profile.Errands[i]; !e.Done() {
+		g.tell(fmt.Sprintf(textNotDone, e.Have, e.Quest().Need))
+		return
+	}
+	q := g.Profile.collect(i)
+	g.save()
+	g.tell(fmt.Sprintf(textThanks, q.Who, q.rewardText()))
+	b.layout()
+}
+
+// Update handles one frame of input.
+func (b *QuestBoard) Update(in Input, _ time.Duration) {
+	if in.Back {
+		b.back()
+		return
+	}
+	b.press(in)
+}

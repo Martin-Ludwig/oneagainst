@@ -21,7 +21,7 @@ func (h *hud) worldMap(g *core.Game, m *core.Map, view *scene) {
 	if painted {
 		hush := rl.Color{R: 198, G: 194, B: 212, A: 255} // signs and hero come first
 		rl.DrawTexturePro(t, rl.Rectangle{Width: screenWidth / 2, Height: mapLand}, rl.Rectangle{Width: screenWidth, Height: mapHeight}, rl.Vector2{}, 0, hush)
-		h.openRoad(t, p, m, rl.Color{R: 236, G: 230, B: 236, A: 255})
+		h.openRoad(t, m, rl.Color{R: 236, G: 230, B: 236, A: 255})
 		h.mapLife(t, now)
 		for _, s := range m.Spots {
 			if p.Spot(s) == core.SpotShut { // what stands there lies in the dark
@@ -92,23 +92,16 @@ func (h *hud) mapLife(t rl.Texture2D, now float32) {
 
 // openRoad draws the pale road as far as one can go. The map itself only has the
 // dull one. The picture leaves out what stands in front of the road.
-func (h *hud) openRoad(t rl.Texture2D, p *core.Profile, m *core.Map, tint rl.Color) {
-	last := 0
-	for i, s := range m.Spots {
-		if (s.Area() != nil || s.Stop != nil) && p.Spot(s) != core.SpotShut {
-			last = i
+func (h *hud) openRoad(t rl.Texture2D, m *core.Map, tint rl.Color) {
+	for _, way := range m.Open() {
+		for k := range way[1:] {
+			a, b := way[k], way[k+1]
+			const edge = 6
+			x, y := float32(min(a.X, b.X)/pixel-edge), float32(min(a.Y, b.Y)/pixel-edge)
+			w, height := float32(max(a.X, b.X)/pixel+edge)-x, float32(max(a.Y, b.Y)/pixel+edge)-y
+			rl.DrawTexturePro(t, rl.Rectangle{X: x, Y: mapOpen + y, Width: w, Height: height},
+				rl.Rectangle{X: x * pixel, Y: y * pixel, Width: w * pixel, Height: height * pixel}, rl.Vector2{}, 0, tint)
 		}
-	}
-	for k := range m.Road[1:] {
-		a, b := m.Road[k], m.Road[k+1]
-		if a == m.Spots[last].At {
-			return
-		}
-		const edge = 6
-		x, y := float32(min(a.X, b.X)/pixel-edge), float32(min(a.Y, b.Y)/pixel-edge)
-		w, height := float32(max(a.X, b.X)/pixel+edge)-x, float32(max(a.Y, b.Y)/pixel+edge)-y
-		rl.DrawTexturePro(t, rl.Rectangle{X: x, Y: mapOpen + y, Width: w, Height: height},
-			rl.Rectangle{X: x * pixel, Y: y * pixel, Width: w * pixel, Height: height * pixel}, rl.Vector2{}, 0, tint)
 	}
 }
 
@@ -134,12 +127,14 @@ func (h *hud) spot(p *core.Profile, m *core.Map, i int) {
 	case s.Quiet():
 		pinTip(signX, signY+15)
 		h.quietSign(s, signX, signY, 17)
-	case state == core.SpotShut:
-		at := x
-		if i == m.Focus { // next to the hero
-			at += 38
+		if s.Market && p.QuestsDone() > 0 {
+			h.ready(signX+18, signY-14)
 		}
-		h.mark("lock", at, y+8, 2, solid, rl.Color{R: 206, G: 202, B: 226, A: 255})
+	case state == core.SpotShut:
+		if i == m.Focus { // the hero stays where they are
+			h.corners(core.Rect{X: s.At.X - 34, Y: s.At.Y - 40, W: 68, H: 60})
+		}
+		h.mark("lock", x, y+8, 2, solid, rl.Color{R: 206, G: 202, B: 226, A: 255})
 	default:
 		h.fightSign(signX, signY, 22, state == core.SpotFound)
 	}
@@ -267,7 +262,10 @@ func (h *hud) mapBar(p *core.Profile, m *core.Map) {
 	case s.Stop != nil:
 		h.paragraph(s.Stop.Hint, 18, 432, 2, 0, 350, amber)
 	case a == nil && s.Town():
-		h.text(core.TextQuiet, 18, 440, 2, 0, locked)
+		h.text(core.TextQuiet, 18, 434, 2, 0, locked)
+		if s.Market {
+			h.text(core.TextTrader+", "+core.TextQuests+", "+core.TextSmith, 18, 456, 2, 0, ivory)
+		}
 	case a == nil:
 		h.text(p.Aim(), 18, 432, 2, 0, locked)
 		h.text(p.PartCount(), 18, 454, 2, 0, gold)

@@ -26,6 +26,12 @@ func draw(g *core.Game, view *scene, h *hud) {
 		h.gemList(g, s, view)
 	case *core.Pack:
 		h.pack(g, s, view)
+	case *core.Village:
+		h.village(g, s, view)
+	case *core.Shop:
+		h.shop(g, s, view)
+	case *core.QuestBoard:
+		h.quests(g, s, view)
 	case *core.Ship:
 		h.ship(g, s, view)
 	case *core.Map:
@@ -77,7 +83,7 @@ func (h *hud) note(g *core.Game) {
 }
 
 // townMarks are the signs of the buttons in town.
-var townMarks = [...]string{"path", "steel", "ship", "dummy", "gear"}
+var townMarks = [...]string{"path", "ship", "house", "dummy", "gear"}
 
 func (h *hud) town(g *core.Game, m *core.Menu, view *scene) {
 	has := func(part string) bool { return g.Profile.Has(core.PartByKey(part)) }
@@ -110,11 +116,10 @@ func (h *hud) town(g *core.Game, m *core.Menu, view *scene) {
 			h.write(b.Label, x+112, y+26, 4, 0, 0, ink)
 		case i < len(townMarks):
 			h.plate(core.Rect{X: b.Area.X + 3, Y: b.Area.Y, W: b.Area.W - 6, H: b.Area.H})
-			z := float32(3)
-			if townMarks[i] == "steel" { // smaller than the others
-				z = 4
+			h.mark(townMarks[i], x+w/2, y+68, 3, solid, ivory)
+			if townMarks[i] == "house" && p.QuestsDone() > 0 {
+				h.ready(x+w/2+36, y+26)
 			}
-			h.mark(townMarks[i], x+w/2, y+68, z, solid, ivory)
 			h.text(b.Label, x+w/2, y+82, 2, 0.5, rl.White)
 		default:
 			h.text(b.Label, 14, 30, 2, 0, with(ivory, 0.8))

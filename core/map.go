@@ -17,6 +17,8 @@ type Spot struct {
 	Lines []string
 	Later []string // what is said in town once the finale of the world is won, if it changes
 	Stop  *Stop
+
+	Market bool // the town has people to go to
 }
 
 // Stop is a small thing beside the road that can be looked at once.
@@ -28,6 +30,13 @@ type Stop struct {
 	Text     string // what there is to see
 	Gold     int
 	Supplies int
+}
+
+// Path leads from one spot to another besides the road, so that nobody has to walk
+// through an area that is shut.
+type Path struct {
+	From, To string
+	Way      []Point // where it bends
 }
 
 const stopSize = 72
@@ -137,14 +146,22 @@ type Map struct {
 	Focus int     // the spot that is described
 	Next  *Spot   // where the story goes on, nil when it is over
 	Road  []Point // from the first spot to the last one
-	stops []int   // where on the road the spots of the world are
 	game  *Game
+	links []link
 	walk  walk
 }
 
-// walk is the way of the hero along the road, measured from its start.
+// link is a piece of road or a path between two spots.
+type link struct {
+	from, to string
+	way      []Point
+}
+
+// walk is the way of the hero from one spot to another.
 type walk struct {
-	from, to float32
+	from, to string
+	way      []Point // from where the hero turned to where they go
+	back     []Point // from there to where they came from
 	age      time.Duration
 }
 
@@ -160,7 +177,7 @@ func (g *Game) showMap(key string) {
 			m.World = &Worlds[i]
 		}
 	}
-	m.Road, m.stops = m.World.road()
+	m.Road, m.links = m.World.links()
 	m.Spots = g.Profile.spots(m.World)
 	m.Next = g.Profile.next(m.World)
 	if m.Next != nil && m.Next.Key != g.next {
@@ -168,9 +185,11 @@ func (g *Game) showMap(key string) {
 	}
 	m.Focus = max(m.index(key), 0)
 	m.Selected = m.Focus
-	start := m.along(max(m.index(g.at), 0)) // a new game starts at the ship
-	m.walk = walk{from: start, to: m.along(m.Focus)}
-	g.at = m.Spot().Key
+	if m.index(g.at) < 0 {
+		g.at = m.Spots[0].Key // a new game starts at the ship
+	}
+	m.walk = m.rest(g.at)
+	m.send()
 	m.layout()
 	g.Screen = m
 }
@@ -219,12 +238,10 @@ func (m *Map) action() Button {
 	case s.Stop != nil:
 		b.Label, b.Do = textLook, m.look
 		b.Disabled, b.Why = g.Profile.Spot(s) == SpotFound, textLooked
+	case s.Market:
+		b.Label, b.Do = textVisit, func() { g.showVillage(s, theBoard, back) }
 	case s.Town():
-		lines := s.Lines
-		if s.Later != nil && g.Profile.beaten(m.World.Finale.ID) {
-			lines = s.Later
-		}
-		b.Label, b.Do = textVisit, func() { g.showStory([]Slide{{Key: "town_" + s.Key, Lines: lines}}, back) }
+		b.Label, b.Do = textVisit, func() { g.showStory([]Slide{{Key: "town_" + s.Key, Lines: g.saying(s)}}, back) }
 	default:
 		b.Label, b.Do = textView, func() { g.showShip(back) }
 	}
@@ -247,7 +264,7 @@ func (m *Map) look() {
 	m.layout()
 }
 
-// choose describes a spot. Whoever presses the same one again wants to go there.
+// choose describes a spot, and the hero goes there if it is open. Whoever presses the same one again wants to go there.
 func (m *Map) choose(i int) {
 	if i == m.Focus {
 		m.do(m.Buttons[m.Action()])
@@ -317,9 +334,8 @@ func (m *Map) neighbor(in Input) int {
 }
 
 func (m *Map) focus(i int) {
-	m.walk = walk{from: m.walk.now(), to: m.along(i)}
 	m.Focus = i
-	m.game.at = m.Spot().Key
+	m.send()
 	m.layout()
 }
 
@@ -348,17 +364,141 @@ func (m *Map) Update(in Input, dt time.Duration) {
 	m.walk.age += dt
 }
 
-// now is how far along the road the hero is.
-func (w walk) now() float32 {
-	share := min(float32(w.age)/float32(walkTime), 1)
-	return w.from + (w.to-w.from)*share
+// send lets the hero walk to the spot that is described, unless it is shut.
+func (m *Map) send() {
+	s := m.Spot()
+	if m.game.Profile.Spot(s) == SpotShut {
+		return
+	}
+	m.game.at = s.Key
+	m.walk = m.route(s.Key)
+}
+
+// route is the walk to a spot from where the hero is now: on to where they
+// wanted to go or back to where they came from, whichever is shorter.
+func (m *Map) route(to string) walk {
+	k, _ := m.walk.now()
+	if k == len(m.walk.way)-1 {
+		m.walk = m.rest(m.walk.to)
+		k = 0
+	}
+	x, y, _, _ := m.Hero()
+	now := []Point{{int32(math.Round(float64(x))), int32(math.Round(float64(y)))}}
+	rest, back := join(now, m.walk.way[k+1:]), slices.Clone(m.walk.way[:k+1])
+	slices.Reverse(back)
+	back = join(now, back, m.walk.back)
+	ahead, behind := join(rest, m.between(m.walk.to, to)), join(back, m.between(m.walk.from, to))
+	if length(behind) < length(ahead) {
+		return walk{from: m.walk.to, to: to, way: behind, back: rest}
+	}
+	return walk{from: m.walk.from, to: to, way: ahead, back: back}
+}
+
+// rest is the end of any walk to a spot.
+func (m *Map) rest(at string) walk {
+	here := []Point{m.World.spot(at).At}
+	return walk{from: at, to: at, way: here, back: here}
+}
+
+// join puts ways together and leaves out what leads there and back again.
+func join(ways ...[]Point) []Point {
+	var out []Point
+	for _, p := range slices.Concat(ways...) {
+		switch n := len(out); {
+		case n > 0 && out[n-1] == p:
+		case n > 1 && out[n-2] == p:
+			out = out[:n-1]
+		default:
+			out = append(out, p)
+		}
+	}
+	return out
+}
+
+func length(way []Point) float32 {
+	sum := float32(0)
+	for k := range way[1:] {
+		sum += apart(way[k], way[k+1])
+	}
+	return sum
+}
+
+// between is the shortest way between two spots that does not lead through a shut
+// area. If there is none, it is the shortest of all.
+func (m *Map) between(from, to string) []Point {
+	if way := m.shortest(from, to, false); way != nil {
+		return way
+	}
+	return m.shortest(from, to, true)
+}
+
+func (m *Map) shortest(from, to string, through bool) []Point {
+	best := map[string][]Point{from: {m.World.spot(from).At}}
+	for open := []string{from}; len(open) > 0; open = open[1:] {
+		at := open[0]
+		if at != from && !through && m.shut(at) {
+			continue
+		}
+		for _, l := range m.links {
+			next, way := l.to, l.way
+			switch at {
+			case l.from:
+			case l.to:
+				next, way = l.from, slices.Clone(l.way)
+				slices.Reverse(way)
+			default:
+				continue
+			}
+			way = join(best[at], way)
+			if old, ok := best[next]; !ok || length(way) < length(old) {
+				best[next] = way
+				open = append(open, next)
+			}
+		}
+	}
+	return best[to]
+}
+
+func (m *Map) shut(key string) bool {
+	return m.game.Profile.Spot(m.World.spot(key)) == SpotShut
+}
+
+// Open are the pieces of road that one can walk already. A stop that is not there
+// yet leads to a shut area.
+func (m *Map) Open() [][]Point {
+	closed := func(key string) bool { return m.shut(key) || m.index(key) < 0 }
+	var open [][]Point
+	for _, l := range m.links {
+		if !closed(l.from) && !closed(l.to) {
+			open = append(open, l.way)
+		}
+	}
+	return open
 }
 
 // bends is how many straight pieces make up the road between two points.
 const bends = 8
 
-// road is a curve through all spots and the bends between them (Catmull-Rom),
-// and where on it the spots are.
+// curve is a round line through all points (Catmull-Rom).
+func curve(through []Point) []Point {
+	var line []Point
+	at := func(i int) Point { return through[min(max(i, 0), len(through)-1)] }
+	for i := range len(through) - 1 {
+		a, b, c, d := at(i-1), at(i), at(i+1), at(i+2)
+		for k := range bends {
+			t := float64(k) / bends
+			mix := func(a, b, c, d int32) int32 {
+				p, q, r, s := float64(a), float64(b), float64(c), float64(d)
+				return int32(math.Round((2*q + (r-p)*t + (2*p-5*q+4*r-s)*t*t + (3*q-p-3*r+s)*t*t*t) / 2))
+			}
+			line = append(line, Point{mix(a.X, b.X, c.X, d.X), mix(a.Y, b.Y, c.Y, d.Y)})
+		}
+	}
+	return append(line, at(len(through)-1))
+}
+
+// road is the line through all spots and the bends between them, and where on it
+// the spots are.
 func (w *World) road() (road []Point, stops []int) {
 	var through []Point
 	for i := range w.Spots {
@@ -369,19 +509,7 @@ func (w *World) road() (road []Point, stops []int) {
 		through = append(append(through, w.Spots[i].Way...), w.Spots[i].At)
 		stops = append(stops, (len(through)-1)*bends)
 	}
-	at := func(i int) Point { return through[min(max(i, 0), len(through)-1)] }
-	for i := range len(through) - 1 {
-		a, b, c, d := at(i-1), at(i), at(i+1), at(i+2)
-		for k := range bends {
-			t := float64(k) / bends
-			curve := func(a, b, c, d int32) int32 {
-				p, q, r, s := float64(a), float64(b), float64(c), float64(d)
-				return int32(math.Round((2*q + (r-p)*t + (2*p-5*q+4*r-s)*t*t + (3*q-p-3*r+s)*t*t*t) / 2))
-			}
-			road = append(road, Point{curve(a.X, b.X, c.X, d.X), curve(a.Y, b.Y, c.Y, d.Y)})
-		}
-	}
-	road = append(road, at(len(through)-1))
+	road = curve(through)
 	for i := range stops {
 		if stops[i] < 0 {
 			stops[i] = max(slices.Index(road, w.Spots[i].At), 0)
@@ -390,33 +518,48 @@ func (w *World) road() (road []Point, stops []int) {
 	return road, stops
 }
 
-// along is how far a spot is from the first one on the road.
-func (m *Map) along(i int) float32 {
-	way := float32(0)
-	for k := range m.stops[slices.IndexFunc(m.World.Spots, func(s Spot) bool { return s.Key == m.Spots[i].Key })] {
-		way += apart(m.Road[k], m.Road[k+1])
+// links cuts the road into pieces from spot to spot and adds the paths.
+func (w *World) links() (road []Point, links []link) {
+	road, stops := w.road()
+	for i := range w.Spots[1:] {
+		links = append(links, link{w.Spots[i].Key, w.Spots[i+1].Key, road[stops[i] : stops[i+1]+1]})
 	}
-	return way
+	for _, p := range w.Paths {
+		through := slices.Concat([]Point{w.spot(p.From).At}, p.Way, []Point{w.spot(p.To).At})
+		links = append(links, link{p.From, p.To, curve(through)})
+	}
+	return road, links
 }
 
 func apart(a, b Point) float32 {
 	return float32(math.Hypot(float64(b.X-a.X), float64(b.Y-a.Y)))
 }
 
+// now is the piece of the way where the hero is, and how much of it is behind
+// them.
+func (w walk) now() (k int, share float32) {
+	if w.age >= walkTime || len(w.way) < 2 {
+		return len(w.way) - 1, 0
+	}
+	gone := length(w.way) * float32(w.age) / float32(walkTime)
+	for k = range len(w.way) - 1 {
+		long := apart(w.way[k], w.way[k+1])
+		if gone < long {
+			return k, gone / long
+		}
+		gone -= long
+	}
+	return len(w.way) - 1, 0
+}
+
 // Hero is where the hero is on the screen, whether they walk, and whether that
 // is to the left.
 func (m *Map) Hero() (x, y float32, walks, left bool) {
-	now := m.walk.now()
-	walks = now != m.walk.to
-	for k := range m.Road[1:] {
-		a, b := m.Road[k], m.Road[k+1]
-		long := apart(a, b)
-		if now <= long || k == len(m.Road)-2 {
-			share := min(now/long, 1)
-			left = walks && (b.X < a.X) == (m.walk.to > m.walk.from)
-			return float32(a.X) + float32(b.X-a.X)*share, float32(a.Y) + float32(b.Y-a.Y)*share, walks, left
-		}
-		now -= long
+	k, share := m.walk.now()
+	a := m.walk.way[k]
+	if k == len(m.walk.way)-1 {
+		return float32(a.X), float32(a.Y), false, false
 	}
-	return 0, 0, false, false // no road is that short
+	b := m.walk.way[k+1]
+	return float32(a.X) + float32(b.X-a.X)*share, float32(a.Y) + float32(b.Y-a.Y)*share, true, b.X < a.X
 }

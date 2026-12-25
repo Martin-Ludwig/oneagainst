@@ -143,7 +143,7 @@ func (m *SkillList) Update(in Input, _ time.Duration) {
 // Action is the button that does something with what is described, or -1 if
 // there is nothing to do.
 func (l *ButtonList) Action() int {
-	return slices.IndexFunc(l.Buttons, func(b Button) bool { return b.Label == textEquip || b.Label == textTakeOut })
+	return slices.IndexFunc(l.Buttons, func(b Button) bool { return b.Label == textEquip || b.Label == textTakeOut || b.Label == textBuyThis })
 }
 
 // next selects that button after a choice with keys, so that the next press does

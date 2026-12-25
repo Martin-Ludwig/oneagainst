@@ -1,0 +1,232 @@
+package main
+
+import (
+	"fmt"
+	"strconv"
+	"time"
+
+	"oneagainst/core"
+
+	rl "github.com/gen2brain/raylib-go/raylib"
+)
+
+// villageBack is the village itself, as bright as dim says. The people stand below
+// its picture in the same file.
+func (h *hud) villageBack(s *core.Spot, view *scene, dim float32) {
+	view.now += time.Duration(rl.GetFrameTime() * float32(time.Second))
+	name := townOf(s)
+	t, ok := h.still(name)
+	if !ok {
+		view.drawMenu(0.3*dim, nil)
+		if coming([]string{name}) {
+			view.dots(320, 200, 1)
+		}
+		return
+	}
+	rl.DrawTexturePro(t, rl.Rectangle{Width: screenWidth / pixel, Height: screenHeight / pixel}, rl.Rectangle{Width: screenWidth, Height: screenHeight}, rl.Vector2{}, 0, rl.White)
+	now := float32(view.now.Seconds())
+	h.shine(584, 270, 150, 120, with(rl.Color{R: 255, G: 140, B: 60, A: 255}, 0.25+0.2*pulse(1.7)*pulse(0.6)))
+	for k := range 7 { // sparks out of the furnace
+		age := mod(now*0.5+float32(k)/7, 1)
+		x, y := 584+14*float32(k%3-1)-26*age, 262-90*age
+		box(round(x/2)*2, round(y/2)*2, 2, 2, with(gold, 1-age))
+	}
+	for i, x := range personAt {
+		h.person(t, i, x, view.now)
+	}
+	if dim < 1 {
+		box(0, 0, screenWidth, screenHeight, with(ink, 1-dim))
+	}
+}
+
+// person draws one of the people. They breathe: the upper half sinks a pixel.
+func (h *hud) person(t rl.Texture2D, i int, x float32, now time.Duration) {
+	const legs = 30 // rows that stand still
+	sink := float32(0)
+	if int(now/(450*time.Millisecond)+time.Duration(i))%3 == 0 {
+		sink = pixel
+	}
+	left, top := x-personW, float32(personFeet)-(personH-5)*pixel
+	at := float32(i * personW)
+	rl.DrawTexturePro(t, rl.Rectangle{X: at, Y: screenHeight/pixel + personH - legs, Width: personW, Height: legs},
+		rl.Rectangle{X: left, Y: top + (personH-legs)*pixel, Width: personW * pixel, Height: legs * pixel}, rl.Vector2{}, 0, rl.White)
+	rl.DrawTexturePro(t, rl.Rectangle{X: at, Y: screenHeight / pixel, Width: personW, Height: personH - legs},
+		rl.Rectangle{X: left, Y: top + sink, Width: personW * pixel, Height: (personH - legs) * pixel}, rl.Vector2{}, 0, rl.White)
+}
+
+// village shows the place with a sign for everybody one can go to.
+func (h *hud) village(g *core.Game, v *core.Village, view *scene) {
+	h.villageBack(v.Spot, view, 1)
+	rl.DrawRectangleGradientV(0, 0, screenWidth, 110, with(ink, 0.8), with(ink, 0))
+	h.leave(0.9)
+	h.text(v.Spot.Title(), 84, 24, 4, 0, ivory)
+	h.wealth(g.Profile)
+	h.paragraph(v.Line, 320, 66, 2, 0.5, 600, ivory)
+	done := g.Profile.QuestsDone()
+	for i, note := range [...]string{"Supplies and material", "Help people, get paid", "Equipment, only better"} {
+		b := v.Buttons[i]
+		x, w := float32(b.Area.X)+2, float32(b.Area.W)-4
+		mid, usual := x+w/2, i == 1
+		color, small := ivory, locked
+		if usual {
+			h.shine(mid, 420, 300, 170, with(amber, 0.25+0.15*pulse(0.5)))
+			box(x, 372, w, 100, ivory)
+			color, small = ink, ink
+		} else {
+			h.plate(core.Rect{X: int32(x), Y: 368, W: int32(w), H: 108})
+		}
+		h.write(b.Label, mid, 388, 4, 0.5, 0, color)
+		if usual && done > 0 {
+			note = fmt.Sprintf("%d done, take your reward", done)
+		}
+		y := float32(426)
+		for _, line := range lines(note, 2, w-20) {
+			h.write(line, mid, y, 2, 0.5, 0, small)
+			y += 20
+		}
+		if usual && done > 0 {
+			h.ready(x+w-12, 376)
+		}
+	}
+	for i, b := range v.Buttons[:3] { // the key stands on the sign, not in the sky
+		if h.keys && i == v.Selected {
+			h.corners(core.Rect{X: b.Area.X - 2, Y: 366, W: b.Area.W + 4, H: 112})
+			h.key("A", float32(b.Area.X+b.Area.W)-22, 392)
+		}
+	}
+	if v.Selected == 3 {
+		h.frame(v.ButtonList)
+	}
+}
+
+// ready is a small star around x, y: a reward waits.
+func (h *hud) ready(x, y float32) {
+	r := 12 + round(2*pulse(0.8))
+	rl.DrawCircleV(rl.Vector2{X: x, Y: y}, r+2, ink)
+	rl.DrawCircleV(rl.Vector2{X: x, Y: y}, r, amber)
+	h.stampMark("star", x+1, y+1, 1, ink)
+}
+
+// good draws what the trader sells around x, y.
+func (h *hud) good(good *core.Good, x, y float32, tint rl.Color) {
+	switch {
+	case good.Gem != nil:
+		h.rough(good.Gem, x, y, pixel, tint)
+	case good.Scrap:
+		h.scrap(x, y, pixel, tint)
+	default:
+		c := amber
+		if tint != rl.White {
+			c = locked
+		}
+		h.mark("pack", x, y+16, 2, solid, c)
+	}
+}
+
+// shop is what the trader sells.
+func (h *hud) shop(g *core.Game, s *core.Shop, view *scene) {
+	h.villageBack(g.Village(), view, 0.35)
+	h.leave(0.9)
+	h.text(core.TextTrader, 84, 24, 4, 0, ivory)
+	h.wealth(g.Profile)
+	for i := range s.Goods {
+		good := &s.Goods[i]
+		a := s.Buttons[i].Area
+		x, y := h.slab(a, i == s.Focus)
+		mid, tint, c := x+float32(a.W)/2, rl.White, ivory
+		if !s.Sells(good) {
+			tint, c = rl.Color{R: 70, G: 66, B: 84, A: 255}, locked
+		}
+		h.good(good, x+38, y+34, tint)
+		if s.Sells(good) {
+			h.mark("coin", x+84, y+42, 1, solid, gold)
+			h.text(strconv.Itoa(good.Price), x+96, y+27, 2, 0, ivory)
+		} else {
+			h.mark("lock", x+104, y+48, 1, solid, locked)
+		}
+		h.text(good.Name, mid, y+72, 2, 0.5, c)
+	}
+
+	good := &s.Goods[s.Focus]
+	h.panel()
+	light := ivory
+	if good.Gem != nil {
+		light = rl.ColorLerp(hue(good.Gem.Color), rl.White, 0.3)
+	}
+	h.text(good.Name, 16, 308, 4, 0, light)
+	y := h.paragraph(good.Text, 16, 350, 2, 0, 420, rl.White)
+	if good.Gem != nil {
+		y = h.paragraph(good.Gem.Describe(0)+" in the weapon", 16, y+4, 2, 0, 420, locked)
+	}
+	h.text(fmt.Sprintf(core.TextHave, s.Have(good)), 16, y+8, 2, 0, gold)
+	if !s.Sells(good) {
+		h.text(fmt.Sprintf(core.TextNotYet, good.Area.Place), 16, y+30, 2, 0, amber)
+	}
+	h.buy(s.Buttons[s.Action()], good.Price)
+	h.selection(s.ButtonList)
+}
+
+// buy is a button in words with a price in gold.
+func (h *hud) buy(b core.Button, price int) {
+	x, y, w, height := float32(b.Area.X), float32(b.Area.Y)+6, float32(b.Area.W), float32(b.Area.H)-12
+	face, c := ivory, ink
+	if b.Disabled {
+		face, c = rl.Color{R: 52, G: 44, B: 64, A: 255}, locked
+	}
+	box(x, y, w, height, face)
+	h.write(b.Label, x+w/2, y+14, 3, 0.5, 0, c)
+	text := strconv.Itoa(price)
+	at := x + w/2 - (textWidth(text, 3)+32)/2
+	h.stampMark("coin", at+11, y+58, 2, c)
+	h.write(text, at+32, y+48, 3, 0, 0, c)
+}
+
+// quests is the board with what people ask for.
+func (h *hud) quests(g *core.Game, b *core.QuestBoard, view *scene) {
+	h.villageBack(g.Village(), view, 0.35)
+	h.leave(0.9)
+	h.text(core.TextQuests, 84, 24, 4, 0, ivory)
+	h.wealth(g.Profile)
+	for i := range g.Profile.Errands {
+		e := &g.Profile.Errands[i]
+		q, a, done := e.Quest(), b.Buttons[i].Area, e.Done()
+		x, y, w, height := float32(a.X), float32(a.Y)+3, float32(a.W), float32(a.H)-6
+		face, title, quiet := with(ink, 0.8), ivory, locked
+		if done {
+			face, title, quiet = ivory, ink, rl.Color{R: 92, G: 78, B: 100, A: 255}
+		}
+		box(x, y, w, height, face)
+		h.write(q.Who+": "+q.Line, x+16, y+12, 2, 0, 0, quiet)
+		h.write(q.Text, x+16, y+38, 3, 0, 0, title)
+
+		if done {
+			h.write(core.TextReward, x+16, y+86, 3, 0, 0, ink)
+		} else { // how far it is
+			const wide = 250
+			box(x+16, y+82, wide, 24, rl.Color{R: 84, G: 76, B: 98, A: 255})
+			box(x+18, y+84, wide-4, 20, ink)
+			box(x+18, y+84, round((wide-4)*float32(e.Have)/float32(q.Need)), 20, amber)
+			h.text(fmt.Sprintf("%d/%d", e.Have, q.Need), x+16+wide+14, y+87, 2, 0, ivory)
+		}
+		h.reward(q, x+w-16, y+94, title)
+	}
+	h.selection(b.ButtonList)
+}
+
+// reward shows what a quest pays, up to x on the right, with its middle at y.
+func (h *hud) reward(q *core.Quest, x, y float32, c rl.Color) {
+	amount := func(n int, sign func(x float32)) {
+		if n == 0 {
+			return
+		}
+		text := strconv.Itoa(n)
+		h.write(text, x, y-10, 3, 1, 0, c)
+		x -= textWidth(text, 3) + 20
+		sign(x)
+		x -= 34
+	}
+	amount(q.Shards, func(x float32) { h.rough(core.GemOf(q.Area), x, y, 1, rl.White) })
+	amount(q.Scrap, func(x float32) { h.scrap(x, y, 1, rl.White) })
+	amount(q.Supplies, func(x float32) { h.mark("pack", x, y+16, 2, solid, amber) })
+	amount(q.Gold, func(x float32) { h.mark("coin", x, y+11, 2, solid, gold) })
+}

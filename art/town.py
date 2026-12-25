@@ -1,4 +1,4 @@
-"""Draws the towns: python3 art/town.py  writes assets/town_<name>.png
+"""Draws the towns with nothing to do (the village is in village.py): python3 art/town.py  writes assets/town_<name>.png
 
 Stills like those of the story, half as large as the screen and dark below y = 384 for the
 words. The sails of the mill turn, although there is no wind: they lie below the picture of Millstead,
@@ -12,7 +12,6 @@ from story import place, dark, champion
 from stage import Stage, hx
 from clock import drum
 from raster import Canvas, hexc, slab
-from scene import noise, ramp
 
 MATS = chart.MATS | {'skin': ([hexc(c) for c in ('6c3c3c', 'b06c54', 'e0a078', 'f8d0a0')], .1), 'flour': ([hexc(c) for c in ('6c6078', 'b0a4a8', 'e0d8cc', 'fffaf0')], .1),
                      'coat': ([hexc(c) for c in ('2c2444', '4c3c64', '7c5c80', 'b088a0')], .1), 'thatch': ([hexc(c) for c in ('54343c', '8c5c40', 'c08c50', 'e8c070', 'fce8a0')], .1)}
@@ -78,38 +77,12 @@ def millstead():
     stand(s, person('coat', 'flour'), 346, 312, shadow=.4); s.sprite(*champion('idle', 1), 222, 312, shadow=.4); dark(s, 336, 392, .13); return s
 
 
-def highbough():
-    s = Stage(); yy, xx = np.mgrid[0:480, 0:640].astype(float); yy, xx = yy // 2 * 2, xx // 2 * 2
-    s.a[:] = ramp(yy / 300, [(0, '1c2454'), (.4, '3c4888'), (.72, '9c6c98'), (.95, 'e89c80'), (1, 'f0b48c')]).clip(0, 1); r = np.random.default_rng(9)
-    for _ in range(60): x, y = int(r.uniform(0, 640)) // 2 * 2, int(r.uniform(0, 150)) // 2 * 2; s.a[y:y + 2, x:x + 2] = hx('dce8ff') * r.uniform(.55, 1)
-    lit = []
-    for i in range(46):                                                       # Midnight, far away: its windows are lit
-        x, w, h = int(r.uniform(330, 640)) // 2 * 2, int(r.integers(5, 12)) * 2, int(r.integers(8, 30)) * 2; m = (xx >= x) & (xx < x + w) & (yy > 268 - h) & (yy < 290); s.a[m] = hx('343464') * (.85 + .3 * r.random())
-        for _ in range(6): a, b = x + int(r.integers(1, max(w // 2 - 1, 2))) * 2, 268 - int(r.integers(1, h // 2)) * 2; lit.append((a, b))
-    for a, b in lit: s.a[b:b + 2, a:a + 2] = hx(('ffd078', 'ffd078', 'ff70b0', '60e8e0')[int(r.integers(4))])
-    m = (abs(xx - 500) < 13) & (yy > 156) & (yy < 290) | (abs(xx - 500) < (yy - 126) * .5) & (yy > 126) & (yy <= 156); s.a[m] = hx('2c2c5c'); s.a[np.hypot(xx - 499, yy - 176) < 9] = hx('d0ecff'); s.glow(500, 176, 70, 70, '90c8ff', .5); s.glow(480, 268, 330, 90, 'ff9c78', .35)
-    for k, (y0, col) in enumerate(((272, '2c4860'), (290, '22404c'), (312, '183440'))):       # the crowns of the forest below
-        n = noise(480, 640, 60 - 10 * k, 3, 30 + k)[:1].repeat(480, 0); m = yy > y0 - (n * 5 % 1 * 3 % 1 > 2) - 26 * np.abs(np.sin(xx / (34 - 6 * k) + k)) * (.6 + n); s.a[m] = hx(col)
-    c = Canvas(330, 210, 165, 40, yaw=0, pitch=9); c.tube([(-112, -60, -24), (-108, 170, -24)], [22, 17], 'bark')
-    for a, b in (((-108, 96, -24), (-40, 150, -20)), ((-108, 110, -24), (-160, 150, -20))): c.tube([a, b], [9, 5], 'bark', new=False)
-    c.hull((-50, 6, 4), slab(112, 3, 22), 'bark')
-    for x in range(-156, 62, 9): c.hull((x, 9.6, 4), slab(4, .9, 23, .4), 'wall')
-    for x in range(-20, 64, 20): c.hull((x, 22, -17), slab(1.6, 13, 1.6), 'bark')
-    c.tube([(-22, 32, -17), (62, 32, -17)], [1.6], 'bark'); c.tube([(-22, 22, -17), (62, 22, -17)], [1.1], 'bark'); c.tube([(20, 6, 4), (-90, -26, -10)], [3], 'bark')
-    img, ox, oy = done(c); s.sprite(img, ox, oy, 320, 318, tint=np.array([.86, .78, .9]))
-    stand(s, house(22, 28, 14, 'green', 22), 62, 296, shadow=.3, tint=np.array([.9, .84, .92])); s.glow(40, 250, 170, 140, 'ffc060', .3)
-    c = canvas(330, 90, 0)
-    for x, y, z, q in ((-150, 60, 0, 26), (-118, 70, -8, 30), (-80, 64, 0, 24), (-52, 74, -6, 20), (-160, 38, 8, 18), (-30, 68, 0, 13)): c.blob((x, y, z), (q, q * .7, q), 'deep')
-    img, ox, oy = done(c); m = img[..., 3] > 0; n = noise(*img.shape[:2], 7, 2, 5); img[m & (n > .56), :3] = (img[m & (n > .56), :3] * .78).astype(np.uint8); s.sprite(img, ox, oy, 320, 168, tint=np.array([.8, .84, .96]))
-    lit = np.array([.96, .88, .96]); stand(s, person('green', 'roof', True), 350, 300, shadow=.4, tint=lit); s.sprite(*champion('idle', 1), 236, 300, shadow=.4, tint=lit); dark(s, 336, 388, .14); return s
-
-
 def save(a, name, colours=128):
     path = f'{chart.ART}/../assets/{name}.png'; Image.fromarray(a).quantize(colours, dither=Image.Dither.NONE).save(path, optimize=True); print(name, os.path.getsize(path) // 1024, 'KB')
 
 
 if __name__ == '__main__':
-    for n in sys.argv[1:] or ('millstead', 'highbough'):
+    for n in sys.argv[1:] or ('millstead',):
         im = Image.fromarray((np.clip(globals()[n]().a, 0, 1) * 255).round().astype(np.uint8)).resize((320, 240), Image.BOX).convert('RGBA')
         if n == 'millstead':
             tall = Image.new('RGBA', (320, 440)); tall.paste(im); im = tall

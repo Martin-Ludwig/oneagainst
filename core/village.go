@@ -1,0 +1,182 @@
+package core
+
+import (
+	"fmt"
+	"slices"
+	"time"
+)
+
+// Village is a town with people to go to. Nobody fights here: one trades, one
+// knows what others ask for, one works on the equipment.
+type Village struct {
+	ButtonList
+	Spot *Spot
+	Line string // what one hears on the way in
+	back func()
+	game *Game
+}
+
+// The people of a village, in the order of its first buttons.
+const (
+	theTrader = iota
+	theBoard
+	theSmith
+)
+
+// village is the first spot of any world with a market. There is only one so far.
+func village() *Spot {
+	for i := range Worlds {
+		if k := slices.IndexFunc(Worlds[i].Spots, func(s Spot) bool { return s.Market }); k >= 0 {
+			return &Worlds[i].Spots[k]
+		}
+	}
+	return nil
+}
+
+// saying is what one hears in a town.
+func (g *Game) saying(s *Spot) []string {
+	if s.Later != nil && g.Profile.beaten(Worlds[0].Finale.ID) {
+		return s.Later
+	}
+	return s.Lines
+}
+
+// showVillage opens a village with one of its people selected and goes on with
+// back.
+func (g *Game) showVillage(s *Spot, who int, back func()) {
+	v := &Village{Spot: s, Line: g.saying(s)[0], back: back, game: g}
+	again := func(who int) func() { return func() { g.showVillage(s, who, back) } }
+	for i, b := range [...]Button{
+		theTrader: {Label: TextTrader, Do: func() { g.showShop(again(theTrader)) }},
+		theBoard:  {Label: TextQuests, Do: func() { g.showQuests(again(theBoard)) }},
+		theSmith:  {Label: TextSmith, Do: func() { g.showSmith(0, again(theSmith)) }},
+	} {
+		b.Area = Rect{4 + 212*int32(i), 84, 208, 392}
+		v.Buttons = append(v.Buttons, b)
+	}
+	v.Buttons = append(v.Buttons, Button{Label: textBack, Area: Corner, Do: back})
+	v.Selected = who
+	g.Screen = v
+}
+
+// Update handles one frame of input.
+func (v *Village) Update(in Input, _ time.Duration) {
+	if in.Back {
+		v.back()
+		return
+	}
+	v.press(in)
+}
+
+// Good is something the trader sells.
+type Good struct {
+	Name  string
+	Gem   *Gem // it is a shard of this one, nil for everything else
+	Scrap bool
+	Price int
+	Text  string
+	Area  *Area // has to be open first, nil if it is always there
+}
+
+// goods are what the trader has: supplies, scrap and the shards of all areas.
+func goods() []Good {
+	all := []Good{
+		{Name: TextSupply, Price: SupplyPrice, Text: textSupplyFor},
+		{Name: TextScrap, Scrap: true, Price: ScrapPrice, Text: textScrapFor},
+	}
+	for i := range Areas {
+		a := &Areas[i]
+		if gem := GemOf(a.ID); gem != nil {
+			all = append(all, Good{Name: gem.Stone, Gem: gem, Price: a.Gold * shardPriceFactor, Area: a,
+				Text: fmt.Sprintf(textShardFor, CutPrice)})
+		}
+	}
+	return all
+}
+
+// Shop is the screen of the trader. Choosing something only describes it, a
+// button of its own buys it.
+type Shop struct {
+	ButtonList
+	Goods []Good // their buttons come first
+	Focus int
+	back  func()
+	game  *Game
+}
+
+func (g *Game) showShop(back func()) {
+	s := &Shop{Goods: goods(), back: back, game: g}
+	s.layout()
+	g.Screen = s
+}
+
+// Have is how much of a good the player has.
+func (s *Shop) Have(good *Good) int {
+	p := &s.game.Profile
+	switch {
+	case good.Gem != nil:
+		return p.Raw[good.Gem.ID]
+	case good.Scrap:
+		return p.Scrap
+	}
+	return p.Supplies
+}
+
+// Sells reports whether the trader has a good already.
+func (s *Shop) Sells(good *Good) bool {
+	return good.Area == nil || s.game.Profile.MayEnter(*good.Area)
+}
+
+func (s *Shop) layout() {
+	s.Buttons = s.Buttons[:0]
+	for i := range s.Goods {
+		s.Buttons = append(s.Buttons, Button{
+			Label: s.Goods[i].Name, Area: Rect{4 + 159*int32(i%4), 80 + 104*int32(i/4), 155, 100}, Do: func() {
+				s.Focus = i
+				s.layout()
+				s.next(s.game.Keys)
+			},
+		})
+	}
+	good := &s.Goods[s.Focus]
+	b := Button{Label: textBuyThis, Area: actionArea, Do: func() { s.buy(good) }}
+	switch {
+	case !s.Sells(good):
+		b.Disabled, b.Why = true, fmt.Sprintf(TextNotYet, good.Area.Place)
+	case s.game.Profile.Gold < good.Price:
+		b.Disabled, b.Why = true, fmt.Sprintf(textNeedGold, good.Price)
+	}
+	s.Buttons = append(s.Buttons, b, Button{Label: textBack, Area: Corner, Do: s.back})
+}
+
+func (s *Shop) buy(good *Good) {
+	p := &s.game.Profile
+	p.Gold -= good.Price
+	switch {
+	case good.Gem != nil:
+		p.Raw[good.Gem.ID]++
+	case good.Scrap:
+		p.Scrap++
+	default:
+		p.Supplies++
+	}
+	s.game.save()
+	s.game.tell(fmt.Sprintf(textBoughtOne, good.Name, s.Have(good)))
+	s.layout()
+}
+
+// Update handles one frame of input.
+func (s *Shop) Update(in Input, _ time.Duration) {
+	if in.Back {
+		s.back()
+		return
+	}
+	s.press(in)
+	if in.moved() && s.Selected < len(s.Goods) && s.Focus != s.Selected {
+		s.Focus = s.Selected
+		s.layout()
+	}
+}
+
+// Village is the one whose people the player talks to.
+func (g *Game) Village() *Spot { return village() }

@@ -86,7 +86,7 @@ Im Doc offen, so umgesetzt:
 
 **Freischalten:** Ein gewonnener Lauf gibt nur Gold und Erfahrung. Skills finden die Scouts: Jedes Gebiet hat einen Auftrag mit drei Schritten. Ein gewonnener Lauf füllt einen, ein angeheuerter Scout für Gold auch (Preis: das Zehnfache des Goldes je Gegner, etwas weniger als ein Lauf einbringt). Ein fertiger Auftrag bringt ein Booster-Pack mit bis zu drei zufälligen Skills des Gebiets, die man noch nicht hat; danach beginnt er von vorn. Sind alle Skills gefunden, enthält das Pack nur noch Material. Bei Niederlage gibt es keinen Schritt. Seltene Skills (`rareSkills` in `core/content.go`, ein großer Zug je Gebiet außer dem ersten) zieht man fünfmal seltener als gewöhnliche. Außerdem liegt in jedem Pack Material (siehe „Edelsteine“), aber nie Gold. Neue Spieler und alte Spielstände besitzen Blade, Blood, Poison, Kick, Quick Jab, Breather und Heavy Swing.
 
-**Ausrüstung und Einprägen (seit 0.16.0):** Skills kommen aus der Ausrüstung. Jedes Stück nimmt eine Art Skill auf und bringt eine kleine Eigenschaft mit, die immer wirkt. Reihenfolge wie die Knöpfe im Kampf:
+**Ausrüstung und Einprägen (seit 0.16.0):** Skills kommen aus der Ausrüstung. Jedes Stück nimmt eine Art Skill auf und bringt eine kleine Eigenschaft mit, die immer wirkt und die der Schmied verstärkt. Reihenfolge wie die Knöpfe im Kampf:
 
 | Stück | Skills | Am Anfang | Eigenschaft |
 |---|---|---|---|
@@ -119,18 +119,26 @@ Im Doc offen, so umgesetzt:
 - Die Steine nutzen dieselben Wirkungen wie die Skills (`core/gem.go`).
 - `go test ./core -run GemBalance -v` zeigt, wie viel ein Stein gegen stärkere Gegner hilft. Der Mondstein ist einer der stärksten und kommt deshalb aus einem späten Gebiet.
 
+**Das Dorf (seit 0.29.0):** Highbough ist ein Ort ohne Kampf (`Spot.Market`, `core/village.go`, `core/quest.go`, gezeichnet in `village.go`). Man erreicht ihn von Anfang an, über die Karte oder über „Village“ im Startmenü.
+
+- **Händler:** Vorräte und Schrott für je 20 Gold, Splitter für das Zehnfache des Goldes je Gegner in ihrem Gebiet, sobald es offen ist. Skills verkauft er nicht, die bringen nur die Booster-Packs.
+- **Quests:** Drei hängen gleichzeitig am Brett (`Quests` in `core/content.go`). Niemand muss sie annehmen: Sie zählen im Kampf von selbst, auch in verlorenen Läufen. Die Belohnung holt man im Dorf ab, dann hängt dort die nächste. Ein Stern an Karte und Startmenü zeigt, dass eine wartet. Quests aus gesperrten Gebieten kommen erst später, nach der letzten geht es von vorn los. Schlüssel sind gespeichert, nie umbenennen.
+- **Schmied:** alles, was „Equipment“ kann, dazu „Improve“. Jedes Stück lässt sich dreimal verbessern, seine Eigenschaft steigt von 5 auf 7, 9 und 11 %. Preise: 60, 120 und 200 Gold mit 3, 5 und 8 Schrott (`Improvements`). In der Simulation hilft das den langsamen Spielern (Siege in 40 Läufen ohne, mit einer und mit drei Verbesserungen aller Stücke: Jungle 11, 23, 32, Midnight Tower 16, 29, 37, Neon Alley 5, 7, 19). Durchschnittliche gewinnen auch ohne.
+- **Wo man die Ausrüstung ändert:** am Schiff und beim Schmied, nicht mehr im Startmenü. Ein neuer Skill lässt sich weiter direkt im geöffneten Pack anlegen.
+- Ansehen: `art/shots/village.js`. Bild: `art/village.py`.
+
 **Training:** eigenes Loadout mit allen 93 Skills und voller Kraft. Die Puppe holt alle 5 s langsam aus (Blutung für den Helden, Rage für sich), damit man Unterbrechen, Schutz, Reinigen und Entfernen ausprobieren kann.
 
 **Menüs:** Startbildschirm, dann die Karte, dann der letzte Halt vor dem Gebiet, dann der Kampf. Zurück ist immer oben links und auf B.
 
 - Jeder Bildschirm hat einen hellen Button für den üblichen nächsten Schritt. Alles, was Gold kostet, steht in Worten auf dem Button.
 - **Die Karte** (`core/map.go`, `map.go`, Orte und Texte als `greenSpots` in `core/content.go`) ersetzt die Gebietsliste. Eine Karte zeigt auf einen Blick, wo man war und wohin es geht. Orte sind Gebiete, Städte (ein Bild mit einem Satz) und das Schiff.
-  - Antippen oder Steuerkreuz wählt einen Ort nur aus, der Held läuft hin (0,45 s, man muss nicht warten), und die Leiste beschreibt ihn. Der helle Button handelt: „Go“, „Visit“, „View“. Wer den gewählten Ort noch einmal antippt oder A drückt, geht ebenfalls hin.
+  - Antippen oder Steuerkreuz wählt einen Ort nur aus, der Held läuft hin (0,45 s, man muss nicht warten), und die Leiste beschreibt ihn. Bei einem gesperrten Ort bleibt der Held stehen, die Leiste sagt, was ihn öffnet. Der helle Button handelt: „Go“, „Visit“, „View“. Wer den gewählten Ort noch einmal antippt oder A drückt, geht ebenfalls hin.
   - Der nächste Ort der Geschichte (`Profile.next`) ist markiert: das erste offene Gebiet, dessen Boss noch steht. Ändert er sich, ist er beim Öffnen schon gewählt. Neue Spieler brauchen deshalb nur den hellen Button.
   - Das Schild eines offenen Gebiets hängt neben dem Ort und lässt sich ebenfalls antippen (`Spot.Sign`). Daneben getippt zählt der nächste Ort.
   - **Haltepunkte** (`Spot.Stop`) liegen auf den Wegen, je Weg höchstens einer. „Look“ zeigt einen Satz und gibt einmal Gold oder Vorräte (gespeichert als `stops`). Sie sind freiwillig, und jeder erscheint erst mit dem Gebiet dahinter, damit neue Spieler nicht abgelenkt werden. Gesehene überspringt das Steuerkreuz. Bilder: `mapFinds`, ansehen mit `art/shots/stops.js`.
   - Das Steuerkreuz folgt dem Weg (`Map.neighbor`), sonst wählt es den nächsten Ort in der Richtung.
-  - Der Weg ist Bild, keine Sperre: Gebiete öffnen sich weiter nach Rang, das Dach nach Teilen. Gesperrte sagen, was fehlt.
+  - Gebiete öffnen sich nach Rang, das Dach nach Teilen, nicht nach der Reihenfolge am Weg. Damit der Held nie durch ein gesperrtes Gebiet läuft, gibt es zwei Nebenwege (`greenPaths`, gemalt über `PATHS` in `art/map.py`): von der Wiese zum Dorf und von den Cinder Works zum Midnight Tower. Er nimmt den kürzesten offenen Weg (`Map.route`). Gesperrte sagen, was fehlt.
   - Ein neuer Ort braucht 76 x 76 Pixel ohne Überlappung, das prüft `TestButtonsAreLargeEnough`. `Way` sind Biegungen des Wegs. Für eine zweite Welt fehlt noch der Wechsel mit L und R.
   - Ansehen: `art/shots/map.js`.
 - Vorräte kauft man dort, wo sie fehlen: auf dem letzten Halt vor dem Gebiet, neben Start. Fehlen welche, ist der Kauf schon ausgewählt.
@@ -175,7 +183,7 @@ Offen:
 
 - Alle sechs Gebiete haben eigene Landschaft und Gegner: Green Meadow, Cinder Works, Jungle (Wasserfall, Augen im Dunkeln; Ape, Spider, Troll, Mantis), Graveyard (Vollmond, Nebel, Kapelle ohne Dach; Zombie, Ghoul, Phantom, Lich), Midnight Tower (Uhrenkammer hinter dem großen Zifferblatt; Windup, Cuckoo Bird, Polisher, The Timekeeper) und Neon Alley (Regen, Leuchtreklamen, die sich in Pfützen spiegeln; Scrapcat, Doorman, Patchwork, Mainframe). Nur die Trainingspuppe leiht sich noch den Hopper.
 - Im Jungle bewegen sich auch Dinge in den Ebenen: Wasserfall und Augen im Dunkeln (`fall` und `eyes` in `world.go`, gezeichnet in `wildlife.go`).
-- **Karte** (`art/map.py`, `map.go`): Erst stehen die Orte fest, darum herum wird gemalt. Jeder Ort hat ein Wahrzeichen und braucht keine Legende. Zwei Arten von Schildern, verschieden in Farbe und Form: orange und eckig mit gekreuzten Schwertern, wo gekämpft wird, blau und rund (Haus oder Schiff), wo es ruhig ist (`Spot.Quiet`). Haltepunkte sind helle Rauten. Gebiete haben drei Zustände: dunkel mit Schloss (gesperrt), Schwerter (offen), dazu ein Haken (geschafft). Dasselbe Schild steht unten in der Leiste vor dem Namen. Der Pfeil zeigt, wo die Geschichte weitergeht, der helle Sandweg (`openRoad`), wie weit man kommt, dahinter ist er dunkel, und der Held ist der Cursor. Städte: `art/town.py`.
+- **Karte** (`art/map.py`, `map.go`): Erst stehen die Orte fest, darum herum wird gemalt. Jeder Ort hat ein Wahrzeichen und braucht keine Legende. Zwei Arten von Schildern, verschieden in Farbe und Form: orange und eckig mit gekreuzten Schwertern, wo gekämpft wird, blau und rund (Haus oder Schiff), wo es ruhig ist (`Spot.Quiet`). Haltepunkte sind helle Rauten. Gebiete haben drei Zustände: dunkel mit Schloss (gesperrt), Schwerter (offen), dazu ein Haken (geschafft). Dasselbe Schild steht unten in der Leiste vor dem Namen. Der Pfeil zeigt, wo die Geschichte weitergeht, der helle Sandweg (`openRoad`), wie weit man kommt, dahinter ist er dunkel, und der Held ist der Cursor. Städte: `art/town.py`, das Dorf: `art/village.py`.
 - **Räumliche Tiefe** (seit 0.25.0 in allen Gebieten): Bäume, Steine, Säulen, Häuser und Zahnräder kommen aus demselben Renderer wie die Figuren und stehen jeder in eigener Entfernung (`stands` in `world.go`, `stands_<name>.go`, geschrieben von `art/depth.py`, gezeichnet in `depth.go`). `_mid` ist das Blatt mit ihren Bildern. Bei großen Treffern fährt die Kamera heran, statt das Bild zu vergrößern. Kein Shader. Die Wände der Neon Alley sind Pixel für Pixel in echter Perspektive gemalt (`house` in `art/scene_neon.py`).
 - **Klarheit vor Details:** Hinter Kämpfern, Ring und Zahlen bleibt es ruhig, kühl und kontrastarm. Details gehören an die Ränder und in die Ferne, kräftige Farben und schwarze Umrisse den Kämpfern. Gemessen als Helligkeit L* von 0 bis 100: Die Figuren liegen im Schnitt bei 45 bis 65, deshalb soll es direkt hinter ihnen im Schnitt höchstens rund 40 sein, bei einer Streuung (`spread`) bis etwa 15 und einer Überschneidung (`overlap`) bis etwa 35 %. Helle Stellen (Himmel, Mond, Weg) gehören zwischen die Kämpfer. Dazu dunkelt `dim` in `diorama.go` überall etwas hinter den Figuren ab, und `keyLight` trifft nur sie. Messen: `art/shots/contrast.sh 0 4` (Nummern der Gebiete) und `art/contrast.py` (alle Figuren). Prüfen: Kampfbild in Graustufen und stark verkleinert ansehen.
 - **Das Schiff** (`art/ship.py`, `shipart.go`, `parts.go`): Rumpf und Teile sind einzelne Ausschnitte in `ship.png`, die übereinander gezeichnet werden, die sechs Teile allein stehen in `parts.png`. Der Schriftzug am Rumpf ist der Titel des Spiels. Links und rechts davon fehlt je eine Platte, die Halterung der Antenne auf dem Dach bleibt leer.
@@ -214,6 +222,8 @@ Bilder neu erzeugen: `python3 art/build.py` (alle Figuren, rund zwei Minuten; mi
 | Ausrüstungsstück, seine Eigenschaft | `Piece`, `Trait`, der Bildschirm dazu `Equipment` |
 | Einprägen | `Imprints`, der Bildschirm dazu `Imprint` |
 | Edelstein, Fassung, Schrott, Splitter | `Gem`, `Sockets`, `Scrap`, `Raw`, der Bildschirm dazu `GemList` |
+| Dorf, Händler, Brett mit Quests | `Village`, `Shop` mit `Good`, `QuestBoard` |
+| Quest, eine am Brett, Verbesserung | `Quest`, `Errand`, `Improvement` |
 | Auftrag der Scouts, Booster-Pack | `Scouts`, `Pack` |
 | Teil des Schiffs, Bildschirm, Fundszene | `Part`, `Ship`, `Discovery` |
 | Kämpfer (Held, Gegner, Puppe) | `Fighter`, Gegner mit eigenem Verhalten `Enemy` |

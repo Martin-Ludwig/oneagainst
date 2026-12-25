@@ -88,7 +88,8 @@ func (p *Part) Whereabouts() string {
 	return fmt.Sprintf(textHasPart, a.Boss.Name, a.Set.Place)
 }
 
-// Ship is the screen that shows all parts and describes one of them.
+// Ship is the screen that shows all parts and describes one of them. The hero
+// lives here, so this is also where the equipment is.
 type Ship struct {
 	ButtonList
 	Heading string
@@ -106,7 +107,15 @@ func (g *Game) showShip(back func()) {
 			Label: part.Name, Area: Rect{16 + 206*x, 72 + 130*y, 196, 122}, Do: func() { s.choose(part) },
 		})
 	}
-	s.Buttons = append(s.Buttons, Button{Label: textBack, Area: Corner, Do: back})
+	s.Buttons = append(s.Buttons,
+		Button{Label: textEquipment, Area: Rect{434, 336, 190, 136}, Do: func() {
+			g.showEquipment(false, 0, func() {
+				g.showShip(back)
+				g.Screen.(*Ship).Selected = len(Parts)
+			})
+		}},
+		Button{Label: textBack, Area: Corner, Do: back},
+	)
 	g.Screen = s
 }
 

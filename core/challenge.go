@@ -97,6 +97,7 @@ type World struct {
 	Name         string
 	Areas        []Area
 	Spots        []Spot // on the map, in the order of the road
+	Paths        []Path // besides the road
 	Finale       Area   // opens when the ship is complete
 	Achievements []Achievement
 }
@@ -230,6 +231,7 @@ func (p *Profile) award(w *World) []string {
 type News struct {
 	Text  string
 	World bool // an achievement, not a challenge
+	Quest bool // one from the village
 }
 
 // watch looks for goals that were reached in this frame. cleared is whether an
@@ -241,8 +243,9 @@ func (r *Run) watch(cleared bool) {
 		return
 	}
 	tally := p.Tallies[world.ID]
-	tally.Perfects += r.Hero.Deeds.Perfects - r.perfects
-	r.perfects = r.Hero.Deeds.Perfects
+	d := deed{foe: cleared, won: r.won(), perfects: r.Hero.Deeds.Perfects - r.perfects, stopped: r.Hero.Deeds.Stopped - r.stopped}
+	tally.Perfects += d.perfects
+	r.perfects, r.stopped = r.Hero.Deeds.Perfects, r.Hero.Deeds.Stopped
 	if cleared {
 		tally.Foes++
 		if r.narrow {
@@ -262,6 +265,10 @@ func (r *Run) watch(cleared bool) {
 			r.News = append(r.News, News{Text: c.Goal.Text})
 			fresh = true
 		}
+	}
+	for _, q := range p.advance(r.Area.ID, d) {
+		r.News = append(r.News, News{Text: q.Text, Quest: true})
+		fresh = true
 	}
 	for _, name := range p.award(world) {
 		r.News = append(r.News, News{Text: name, World: true})

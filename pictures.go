@@ -26,11 +26,19 @@ func mapPictures() []string {
 		names = append(names, mapOf(w))
 		for j := range w.Spots {
 			if w.Spots[j].Town() {
-				names = append(names, "town_"+w.Spots[j].Key)
+				names = append(names, townOf(&w.Spots[j]))
 			}
 		}
 	}
 	return names
+}
+
+// townOf names the picture of a town.
+func townOf(s *core.Spot) string {
+	if s.Market {
+		return "village_" + s.Key
+	}
+	return "town_" + s.Key
 }
 
 func mapOf(w *core.World) string { return "map_" + w.ID }

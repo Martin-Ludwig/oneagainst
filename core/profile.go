@@ -29,6 +29,10 @@ type Profile struct {
 	Imprints map[string][]string `json:"imprints,omitempty"` // the skills in every piece
 	Sockets  map[string]string   `json:"sockets,omitempty"`  // the gem in every piece that has a socket, maybe none
 
+	Levels  map[string]int `json:"levels,omitempty"`  // how often the smith improved every piece
+	Errands []Errand       `json:"errands,omitempty"` // the quests on the board
+	Asked   int            `json:"asked,omitempty"`   // where in Quests the next one comes from
+
 	Challenges   []string         `json:"challenges,omitempty"`   // reached, as area/key
 	Stops        []string         `json:"stops,omitempty"`        // on the map, where the player had a look
 	Achievements []string         `json:"achievements,omitempty"` // earned, as world/key
@@ -95,10 +99,14 @@ func (p *Profile) mend() {
 	if p.Gems == nil {
 		p.Gems = map[string]int{}
 	}
+	if p.Levels == nil {
+		p.Levels = map[string]int{}
+	}
 	if p.Tallies == nil {
 		p.Tallies = map[string]Tally{}
 	}
 	p.mendEquipment()
+	p.mendErrands()
 	for i := range Worlds {
 		p.award(&Worlds[i]) // what older games had reached already
 	}

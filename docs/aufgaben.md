@@ -42,7 +42,7 @@ Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, e
 | 24 | Karte der Green World, Bilder und Gestaltung: `art/map.py`, `assets/map_green.png`, `town_*`, Aussehen von `map.go` (Regeln und Veröffentlichung macht der Thread „Schiff und Teile-Funde“) | Projekt, UI Designer | fertig 25.12.2026 auf `dev` |
 | 25 | Karte der Green World, Regeln und Bedienung: `core/map.go`, `greenSpots` in `core/content.go`, einfache Fassung von `map.go`, danach Veröffentlichung | Projekt, World Builder | fertig 25.12.2026, 0.26.0. Ersetzt `showAreas` |
 | 26 | Haltepunkte auf den Wegen der Karte (`Spot.Stop` in `core/map.go`, `greenSpots`), Aussehen in `map.go` | Projekt, World Builder und UI Designer | fertig 25.12.2026, 0.27.0 |
-| 27 | Dorf in Highbough: Händler, Quests, Schmied (Ausrüstung zieht aus dem Startmenü dorthin, neu: Stücke verbessern). `core/village.go`, `core/quest.go`, `village.go`, `art/village.py`, Schild für Städte auf der Karte | Projekt, `claude/project-thread-6km57o` | belegt 25.12.2026 |
+| 27 | Dorf in Highbough: Händler, Quests, Schmied (Ausrüstung zieht aus dem Startmenü dorthin, neu: Stücke verbessern). `core/village.go`, `core/quest.go`, `village.go`, `art/village.py`, Schild für Städte auf der Karte | Projekt, `claude/project-thread-6km57o` | fertig 25.12.2026, Schilder 0.28.0, Dorf 0.29.0 |
 
 Höchstens zwei Gebiete gleichzeitig. Aufgabe 1 zuerst, denn jedes weitere Gebiet macht den Start sonst schwerer.
 

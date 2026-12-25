@@ -101,7 +101,7 @@ func (h *hud) action(label string, a core.Rect, usual bool) {
 	}
 	box(x, y, w, height, face)
 	rows := lines(label, z, w-16)
-	if len(rows) > 1 {
+	if len(rows) > 1 || textWidth(label, z) > w-16 {
 		z = 3
 	}
 	at := y + height/2 - (float32(len(rows))*9-2)*z/2

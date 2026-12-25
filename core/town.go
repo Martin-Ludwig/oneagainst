@@ -40,8 +40,8 @@ func (g *Game) showTown() {
 	m := &Menu{Kind: Town, Heading: Title}
 	m.Buttons = []Button{
 		{Label: textExplore, Area: Rect{300, 284, 324, 80}, Do: func() { g.showMap(g.at) }},
-		{Label: textEquipment, Do: func() { g.showEquipment(false, 0, g.showTown) }},
 		{Label: textShip, Do: func() { g.showShip(g.showTown) }},
+		{Label: textVillage, Do: func() { g.showVillage(village(), theBoard, g.showTown) }},
 		{Label: textTraining, Do: g.showTraining},
 		{Label: textOptions, Do: g.showOptions},
 	}
