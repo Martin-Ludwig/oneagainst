@@ -198,7 +198,7 @@ func (s *Shop) buy(good *Good) {
 		p.Supplies++
 	}
 	s.game.save()
-	s.game.tell(fmt.Sprintf(textBoughtOne, good.Name, s.Have(good)))
+	s.game.tell(fmt.Sprintf(textBoughtOne, good.Name))
 	s.layout()
 }
 

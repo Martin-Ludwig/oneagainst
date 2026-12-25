@@ -30,7 +30,7 @@ func TestTheRoofOpensWithTheSixthPart(t *testing.T) {
 		if m, ok := g.Screen.(*Menu); (ok && m.Kind == Briefing) != (parts == len(Parts)) {
 			t.Errorf("with %d parts the roof is open: %v", parts, ok)
 		}
-		if note, _ := g.Note(); parts < len(Parts) && note != "Needs 6 ship parts. The bosses have them" {
+		if note, _ := g.Note(); parts < len(Parts) && note != "Needs 6 ship parts" {
 			t.Errorf("the closed roof answers %q", note)
 		}
 	}

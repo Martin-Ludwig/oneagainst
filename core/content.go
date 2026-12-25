@@ -59,53 +59,52 @@ const (
 	textBuyThis   = "Buy"
 	textSupplyFor = "Takes you into the areas."
 	textScrapFor  = "For new skills, for sockets and for the smith."
-	textShardFor  = "A shard. %d of them make a gem."
-	textShardOnly = "A shard. Great skills from there need one."
+	textShardFor  = "%d of them make a gem."
+	textShardOnly = "For great skills."
 	textScrapOnly = "For new skills and for the smith."
-	textBoughtOne = "%s bought, you have %d"
-	textNotDone   = "%d of %d done. Fight on, it counts by itself"
+	textBoughtOne = "%s bought"
+	textNotDone   = "%d of %d done"
 	textThanks    = "%s says thanks: %s"
 	textBest      = "%s is as good as it gets"
-	textNeedScrap = "You need %d scrap. The trader sells it"
+	textNeedScrap = "You need %d scrap"
 
 	// What a press did, or why it did nothing.
 	textEquipped      = "%s equipped"
-	textTakenOut      = "%s taken out, you keep it"
-	textTooLittle     = "Not enough material. Packs and the trader have it"
+	textTakenOut      = "%s taken out"
+	textTooLittle     = "Not enough material"
 	textFoundGold     = "You found %d gold"
 	textFoundSupplies = "You found %d supplies"
 	textLooked        = "You took everything"
 	textBought        = "1 supply bought"
 	textBoughtMore    = "%d supplies bought"
 	textScoutBack     = "Scout is back: %d of %d for a pack"
-	textNeedGold      = "You need %d gold. Win runs to earn it"
-	textNeedRank      = "Opens at rank %d. Win to rank up"
+	textNeedGold      = "You need %d gold"
+	textNeedRank      = "Opens at rank %d"
 	textNeedSupply    = "Buy supplies first"
-	textNoSupply      = "Not enough gold for supplies. %s is free"
+	textNoSupply      = "Only %s is free"
 
 	// Effects come one after the other.
-	textNeedEffect   = "Needs %s. The boss of %s has it"
-	textEffectLater  = "Needs %s. That comes later"
+	textNeedEffect   = "Needs %s"
 	textEffectSkills = "Your skills can do more now"
 	textEffectPacks  = "Booster packs bring skills with it"
 	textFirstGem     = "A gem adds a small effect to a piece of your equipment."
-	textGemHint      = "Two shards make one, at the ship or at the smith"
+	textGemHint      = "Two shards make one"
 
 	// The ship and what is missing in it.
 	textFindParts = "Find %d parts to fly"
 	textRoof      = "Someone waits on the roof"
-	textFlies     = "It flies. More to come"
+	textFlies     = "It flies"
 	textPartCount = "%d of %d parts"
 	textHasPart   = "%s has it, %s"
 	textPartBack  = "%s is back in the ship"
-	textNeedParts = "Needs %d ship parts. The bosses have them"
+	textNeedParts = "Needs %d ship parts"
 
 	HeroName = "Hero"
 
 	TextQuest     = "Quest"
 	textRankUp    = "You are rank %d now"
 	textRankOpens = "Rank %d opens %s"
-	textWinOn     = "Win again. Rank %d opens more"
+	textWinOn     = "Rank %d opens more"
 
 	TextVictory  = "Victory"
 	TextDefeated = "Defeated"
@@ -136,10 +135,10 @@ const (
 	TextNew         = "New"
 	TextUnfound     = "Not found"
 	TextCanMake     = "Can be made"
-	TextPayOnce     = "Pay once, then switch for free"
+	TextPayOnce     = "Pay once"
 	TextReplaces    = "Replaces %s"
 	TextInPiece     = "In your %s now"
-	TextNoGem       = "No gem yet. A gem adds an effect"
+	TextNoGem       = "No gem yet"
 	TextNotReady    = "Not yet"
 	TextLater       = "Later"
 	TextNewEffect   = "New effect"
@@ -207,9 +206,9 @@ const (
 // there from the start, but a gem can only be made once the boss of the area in After
 // is beaten. Those without one wait for a later act, and the first act has none.
 var Gems = []Gem{
-	{Set: setByID("basic"), Stone: "Amber", Talk: "There is a fly in it. No extra charge.", Text: "%d energy", Effect: Effect{Do: doGainEnergy, Amount: 1}},
-	{Set: setByID("fire"), Stone: "Ruby", Talk: "Still warm. Not for pockets.", Text: "%d burn", Effect: Effect{Do: doApply, Status: Burn, Amount: 1, To: byFoe}},
-	{Set: setByID("wild"), Stone: "Tiger's Eye", Talk: "It blinked. No returns.", Text: "Bleed for %d seconds", Effect: Effect{Do: doApply, Status: Bleed, Amount: 3, To: byFoe}},
+	{Set: setByID("basic"), Stone: "Amber", Talk: "There is a fly in it.", Text: "%d energy", Effect: Effect{Do: doGainEnergy, Amount: 1}},
+	{Set: setByID("fire"), Stone: "Ruby", Talk: "Still warm.", Text: "%d burn", Effect: Effect{Do: doApply, Status: Burn, Amount: 1, To: byFoe}},
+	{Set: setByID("wild"), Stone: "Tiger's Eye", Talk: "It blinked.", Text: "Bleed for %d seconds", Effect: Effect{Do: doApply, Status: Bleed, Amount: 3, To: byFoe}},
 	{Set: setByID("ritual"), Stone: "Moonstone", Talk: "The dead call it small change.", Text: "%d shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 1, To: bySelf}},
 	{Set: setByID("clockwork"), Stone: "Sapphire", Talk: "It ticks if you hold it close.", Text: "Haste for %d seconds", Effect: Effect{Do: doApply, Status: Haste, Amount: 2, To: bySelf}},
 	{Set: setByID("neon"), Stone: "Opal", Talk: "Every colour but the one you want.", Text: "%d Cracked", Effect: Effect{Do: doApply, Status: Cracked, Amount: 1, To: byFoe}},
@@ -270,11 +269,11 @@ var effectNames = [statusCount]string{
 
 // effectTexts explain the effects that are taught.
 var effectTexts = map[Status]string{
-	Poison:  "Hurts every second. The more Poison, the more it hurts.",
-	Rage:    "All your hits are harder for a while. It adds up.",
+	Poison:  "Each Poison hurts every second.",
+	Rage:    "Each Rage makes your hits harder for a while.",
 	Ally:    "They stay for a while and strike on their own.",
-	Cracked: "The armour breaks. Every hit hurts the foe more.",
-	Burn:    "Hurts every second. New Burn keeps all of it alive.",
+	Cracked: "Every hit hurts the foe more.",
+	Burn:    "Hurts every second, and new Burn makes it last.",
 }
 
 // sleeper is a skill that is of use before the player knows all of its effects.
