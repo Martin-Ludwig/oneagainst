@@ -8,18 +8,17 @@ Behind the fighters, the ring and the numbers it has to stay calm: details belon
 edges and into the distance, the strongest colours and the black outlines to the fighters.
 
 Writes meadow_far, meadow_ground and meadow_mid, the sheet of all that stands, to assets,
-and where they stand to stands.go.
+and where they stand to stands_meadow.go.
 """
-import os, sys
+import sys
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
-from PIL import Image
 from scipy.ndimage import gaussian_filter as gf
-from build import HERE, crop, pack, save as save_sprite
+import depth
+from depth import HORIZON, LINE, write
 from raster import Canvas, crag, hexc
 from scene import C, W, blur, clamp, noise, over, ramp, save
 
-HORIZON, LINE = 212, 290
 HAZE = C('f0dc98')
 MIST = C('6a9486'), C('b2c49a')                          # near and far: cooler and darker than the fighters, so that they and the numbers stand out
 LEAF = [hexc(c) for c in ('143c40', '1e5648', '37784a', '689a48', 'a8bc50', 'ece27c')]
@@ -42,13 +41,7 @@ def path(k):
 
 
 def misty(img, k):
-    """The air between: what is far takes on the colour of the light and loses its contrast, what is
-    close to the viewer stands in the shade. The fighters in between keep the strongest colours."""
-    c = img[..., :3] / 255.; t = .90 * clamp(1 - k / .90) ** .48; near = clamp((k - .58) / .2); mist = MIST[1] + (MIST[0] - MIST[1]) * clamp((k - .2) / .3)
-    c = np.maximum(c, C('16343c') * (1 - .3 * near))                                   # no black lines but those of the fighters
-    c = c * (1 - near * (1 - C('c0d8cc')))
-    grey = .18 * (1 - near); c = c.mean(-1, keepdims=True) * grey + c * (1 - grey)
-    out = img.copy(); out[..., :3] = np.clip((c * (1 - t) + mist * t) * 255, 0, 255) * (img[..., 3:] > 0); return out
+    return depth.misty(img, k, *MIST, C('16343c'), C('c0d8cc'))
 
 
 def leafy(c, seed, rough=1.5):
@@ -117,17 +110,7 @@ def fence(i):
 def stands(ex):
     jobs = [ex.submit(tree, t) for t in TREES] + [ex.submit(rock, t) for t in ROCKS]
     items = [s for j in jobs for s in j.result()] + [s for i in range(len(FENCE)) for s in fence(i)]
-    items.sort(key=lambda s: s[1])
-    boxes = [crop(s[4]) for s in items]; at, H = pack([(b[2] - b[0], b[3] - b[1]) for b in boxes], 512)
-    sheet = np.zeros((H, 512, 4), np.uint8); rows = []
-    for (x, k, foot, sways, img, ox, oy), b, (u, v) in zip(items, boxes, at):
-        w, h = b[2] - b[0], b[3] - b[1]; sheet[v:v + h, u:u + w] = img[b[1]:b[3], b[0]:b[2]]
-        rows.append(f'\t{{{u}, {v}, {w}, {h}, {round(b[0] - ox)}, {b[1] - oy}, {x:.0f}, {k:.3f}, {foot:.3f}, {str(sways).lower()}}},')
-    pal = Image.fromarray(sheet[..., :3]).quantize(250, dither=Image.Dither.NONE)
-    sheet[..., :3] = np.array(pal.convert('RGB')) * (sheet[..., 3:] > 0)
-    save_sprite(sheet, 'meadow_mid')
-    with open(os.path.join(HERE, '..', 'stands.go'), 'w') as f:
-        f.write('package main\n\n// Written by art/scene_meadow.py.\n\nvar meadowStands = []stand{\n' + '\n'.join(rows) + '\n}\n')
+    write('meadow', items, 'scene_meadow.py')
 
 
 def far():

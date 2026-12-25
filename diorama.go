@@ -151,6 +151,13 @@ func (s *scene) drawTufts(land rl.Color, behind bool) {
 		if behind != (g.y < groundY) {
 			continue
 		}
+		tint := land
+		if s.here.stands != nil && s.here.stiff[g.kind] { // litter leaves the fight alone
+			if abs(g.x-320) < 230 {
+				continue
+			}
+			tint = times(land, rl.Color{R: 160, G: 156, B: 184, A: 255})
+		}
 		f := props[s.here.tufts][g.kind]
 		bend := (sin(t*1.7+g.x*0.021)*3 - 2) * (1 - s.hush)
 		push := s.flash * 16 * max(0, 1-abs(g.x-s.flashAt.X)/260)
@@ -168,7 +175,7 @@ func (s *scene) drawTufts(land rl.Color, behind bool) {
 		}
 		drawQuad(s.props, src, [4]rl.Vector2{
 			{X: x - w/2 + bend, Y: y - h}, {X: x - w/2, Y: y}, {X: x + w/2, Y: y}, {X: x + w/2 + bend, Y: y - h},
-		}, land)
+		}, tint)
 	}
 }
 

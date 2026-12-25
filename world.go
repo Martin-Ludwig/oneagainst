@@ -92,7 +92,7 @@ var sceneries = map[string]scenery{
 		rays:   [2]float32{0.6, 1.2},
 		flower: "cog", petals: [2]rl.Color{{R: 252, G: 224, B: 128, A: 255}, {R: 154, G: 90, B: 44, A: 255}},
 		bloom: rl.Color{R: 255, G: 200, B: 100, A: 255}, soul: rl.Color{R: 150, G: 200, B: 255, A: 255},
-		tufts: "parts", stiff: [4]bool{true, true, true, true},
+		tufts: "parts", stiff: [4]bool{true, true, true, true}, stands: towerStands,
 		air: []weather{{count: 28, vx: -5, vy: 5, size: 4, color: rl.Color{R: 176, G: 208, B: 255, A: 255}, glows: true, flicker: 1.5}}, // dust in the moonlight
 	},
 
