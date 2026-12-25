@@ -1,12 +1,22 @@
-"""Paints the layers of the Graveyard: a full moon over crooked stones and a chapel without a roof."""
+"""Paints the layers of the Graveyard: a full moon behind a chapel without a roof, and crooked
+stones on both sides of the way that leads there.
+
+The moon, the windows and the way are the bright places. They lie between the two who fight,
+behind each of them the night stays dark and calm.
+"""
 import sys
+from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from scipy.ndimage import gaussian_filter as gf
 from scipy.spatial import cKDTree
-from scene import C, G0, GH, W, blur, clamp, noise, over, ramp, save
+import clock, depth
+from depth import HORIZON, write
+from raster import Canvas, hexc, rot, slab
+from scene import C, W, blur, clamp, noise, over, ramp, save
 from scene_cinder import Sheet
 
-MOON = (508, 66, 31)        # where it stands and how large it is, on the far layer
+G0, GH = 216, 270           # where the ground begins and how high its picture is
+MOON = (366, 88, 33)        # where it stands and how large it is, on the far layer
 SOUL = C('5cf0d8')
 NIGHT = [(0, '0c1030'), (.4, '1c2450'), (.7, '3a4880'), (1, '9cb4d8')]      # wood and iron close by
 HAZE = [(0, '3a4684'), (.5, '5868a4'), (1, 'a4b8dc')]                       # the same far away
@@ -55,106 +65,140 @@ def headstone(s, x, foot, w, h, lean, kind, cols, v=.34):
     s.put(m, ramp(clamp(face), cols))
 
 
-def arch(s, x, foot, w, h):
-    """The mask of a pointed window or door."""
-    d = abs(s.xx - x); t = foot - s.yy
-    return (t > 0) & (d < w) & ((t < h - w * 1.5) | (np.hypot(d + w * .9, t - (h - w * 1.5)) < w * 1.9))
-
-
 def far():
+    """A row here is ten pixels further down than on the screen, a column forty to the right."""
     H = 300; yy, xx = np.mgrid[0:H, 0:W].astype(float); mx, my, mr = MOON
-    img = ramp(yy / H, [(0, '182050'), (.22, '2a3a78'), (.45, '4c62a4'), (.62, '7c94c8'), (.76, 'a8bcdc'), (1, 'a0b4d8')])
+    img = ramp(yy / H, [(0, '10163c'), (.25, '1a2658'), (.5, '2c3c74'), (.68, '40548c'), (1, '3c4c80')])
     r = np.random.default_rng(3)
-    for _ in range(70):
-        x, y = r.integers(0, W), int(r.integers(2, 120)); img[y:y + 2, x:x + 2] = np.maximum(img[y:y + 2, x:x + 2], C('d8e4fc') * (.45 + .5 * r.random()))
+    for _ in range(80):
+        x, y = r.integers(0, W), int(r.integers(2, 130)); img[y:y + 2, x:x + 2] = np.maximum(img[y:y + 2, x:x + 2], C('d8e4fc') * (.35 + .4 * r.random()))
     d = np.hypot(xx - mx, yy - my)
-    img = clamp(img + np.exp(-(d / 34) ** 1.2)[..., None] * C('b8d0f0') * .50 + np.exp(-(d / 130) ** 2)[..., None] * C('6c8cd0') * .30)
+    img = clamp(img + np.exp(-(d / 40) ** 1.2)[..., None] * C('b8d0f0') * .46 + np.exp(-(d / 88) ** 2)[..., None] * C('6c8cd0') * .32)
     # clouds with silver edges, torn towards the left
     n = noise(H, W * 2, 90, 5, 11)[:, ::2] * .6 + noise(H * 3, W, 60, 4, 12)[::3] * .4; cl = clamp((n - .50) * 7) * clamp(1.25 - abs(yy - 92) / 88)
-    edge = clamp(np.exp(-(d / 110) ** 2) * 1.3 + .25) * clamp(1.2 - 1.1 * cl)
-    img = over(img, ramp(clamp(edge), [(0, '3c4a88'), (.5, '7488c0'), (1, 'e8f0f4')]), cl * .72)
+    edge = clamp(np.exp(-(d / 74) ** 2) * 1.3 + .10) * clamp(1.2 - 1.1 * cl)
+    img = over(img, ramp(clamp(edge), [(0, '222c5c'), (.5, '5868a4'), (1, 'e8f0f4')]), cl * .72)
     moon = ramp(clamp(.86 - 1.3 * clamp(noise(H, W, 19, 3, 5) - .50) - .10 * (xx - mx + my - yy < -14)), [(0, '8c9cc0'), (.6, 'd4dcdc'), (1, 'fffdec')])
-    img = over(img, moon, clamp(mr - d + .5) * (1 - .55 * cl * (yy > my + 4)))
-    # hill behind hill in the fog, with stones and trees on them
-    for i, (base, amp, c0, c1, sd, tint) in enumerate(((190, 26, '7088bc', 'a0b6dc', 21, '8098c8'), (208, 24, '5870a8', '98b0d8', 22, '6078b0'))):
-        ridge = base - amp * (noise(1, W, 130, 3, sd)[0] - .5) * 3
-        s = Sheet(H); cols = [(0, tint), (1, 'c0d4ec')]
+    img = over(img, moon, clamp(mr - d + .5) * (1 - .55 * cl * (yy > my + 8)))
+    # hill behind hill, with stones and trees on them, darker towards the edges
+    lit = np.exp(-((xx - mx) / 95) ** 2)
+    for i, (base, amp, c0, c1, sd) in enumerate(((196, 24, '34447c', '2c3a6c', 21), (212, 18, '28346a', '26325e', 22))):
+        ridge = base - amp * (noise(1, W, 130, 3, sd)[0] - .5) * 3; s = Sheet(H); cols = [(0, c0), (1, '6478b0')]
         for k in range(26):
             x = r.integers(4, W - 4); headstone(s, x, ridge[x] + 3, r.uniform(3, 5.5), r.uniform(9, 17), r.normal(0, 7), int(r.integers(0, 4)), cols, .10)
         for x in ((90, 262, 640) if i else (30, 196, 330, 604, 700)): tree(s, x, ridge[x] + 3, 3.4 + i, 22 + 8 * i, r.normal(0, 8), cols, 60 + x, 5, 22, .08)
-        img = over(img, s.img, s.al)
-        img = over(img, ramp(clamp((yy - ridge) / 46), [(0, c0), (1, c1)]), clamp((yy - ridge) / 2))
-        fog = np.exp(-((yy - base - 22) / 13) ** 2) * (.45 + .8 * (noise(H, W, 70, 3, sd + 5) - .3)); img = over(img, np.broadcast_to(C('b8cce8'), img.shape), clamp(fog) * .75)
-    save('graveyard_far', clamp(blur(img, 2.2)), scale=3, quant=3)
+        img = over(img, s.img, s.al); img = over(img, ramp(clamp((yy - ridge) / 46), [(0, c0), (1, c1)]), clamp((yy - ridge) / 2))
+        fog = np.exp(-((yy - base - 16) / 10) ** 2) * (.45 + .8 * (noise(H, W, 70, 3, sd + 5) - .3)) * (.25 + .75 * lit); img = over(img, np.broadcast_to(C('8098cc'), img.shape), clamp(fog) * .7)
+    img = blur(img, .8); img = np.concatenate([np.repeat(img[:1], 20, 0), img]); save('graveyard_far', clamp(img), np.ones(img.shape[:2]), scale=2, quant=5, colours=160)
 
 
-def chapel(s):
-    """Small, crooked and open to the sky; somebody still lights the candles."""
-    H = s.h; xx, yy = s.xx, s.yy; light = np.zeros((H, W)); n = noise(H, W, 9, 3, 71)
-    # rafters without a roof, seen against the sky; a few shingles are left
-    for i, x in enumerate(range(322, 418, 13)):
-        if i in (3,): limb(s, x, 190, x + 6, 172, 2.0, 1.8, STONE, .22); continue
-        limb(s, x, 190, x + 15, 144, 2.1, 1.8, STONE, .22)
-    limb(s, 336, 145, 372, 143.5, 2.3, 2.2, STONE, .3); limb(s, 384, 145, 424, 144, 2.2, 2.2, STONE, .3)
-    m = (yy > 143) & (yy < 190) & (xx > 318 + (190 - yy) * .33) & (xx < 352 + (190 - yy) * .1 + 9 * (noise(H, W, 8, 2, 72) - .5))
-    s.put(m, ramp(clamp(.20 + .22 * ((yy + 3 * (xx.astype(int) // 7 % 2)) % 9 < 2) + .3 * (n - .5)), STONE))
-    m = (xx > 318) & (xx < 424) & (yy > 188 + 5 * (noise(H, W, 14, 2, 73) - .5) * (xx > 356)) & (yy < 262)
-    block = (yy.astype(int) % 11 < 1) | ((xx.astype(int) + 9 * (yy.astype(int) // 11 % 2)) % 18 < 1)
-    s.put(m, ramp(clamp(.40 + .10 * (xx - 370) / 50 + .34 * (n - .5) - .13 * block + .25 * (yy < 191)), STONE))
-    # the tower
-    m = (abs(xx - 437) < 17 + 2 * (yy > 214)) & (yy > 118) & (yy < 262)
-    s.put(m, ramp(clamp(.40 + .30 * (xx - 437) / 17 + .34 * (n - .5) - .13 * block + .22 * (abs(yy - 122) < 2.5) + .2 * (abs(yy - 214) < 2) + .28 * (xx > 450)), STONE))
-    m = (yy > 60) & (yy < 119) & (abs(xx - 437 - (yy - 119) * -.03) < 21 * (clamp((yy - 60) / 59)) ** 1.15)
-    s.put(m, ramp(clamp(.24 + .42 * (xx - 437) / 20 + .10 * ((yy.astype(int) + 2 * (xx.astype(int) // 5 % 2)) % 8 < 2) + .2 * (n - .5)), STONE))
-    limb(s, 439, 62, 439, 44, .9, .8, STONE, .3); limb(s, 431, 50, 447, 50, .8, .8, STONE, .4)            # weathercock
-    for a, b, c, d, w in ((432, 45, 441, 44, 2.2), (440, 44, 445, 38, 1.6), (433, 45, 428, 39, 1.8)): limb(s, a, b, c, d, w, w * .7, STONE, .22)
-    # windows, a door and a bell in the tower
-    for x, f, w, h in ((348, 240, 7.5, 34), (374, 240, 7.5, 34), (400, 240, 7.5, 34), (437, 256, 8.5, 30), (437, 154, 8, 27)):
-        frame = arch(s, x, f + 1, w + 2.6, h + 4); s.put(frame, ramp(clamp(.62 + .3 * (xx - x) / w), STONE))
-        hole = arch(s, x, f, w, h); v = clamp((yy - f + h) / h); s.put(hole, ramp(v, [(0, '184c78'), (.5, '34a8b4'), (1, 'b8fff0')])); light = np.maximum(light, hole * (.35 + .65 * v))
-        if h > 28 and f < 250: s.put(hole & ((abs(xx - x) < .9) | (abs(yy - f + h * .45) < .9)), C('283468')); 
-    m = (abs(xx - 437) < 3 + 3.6 * clamp((yy - 134) / 12) ** 1.6) & (yy > 134) & (yy < 147); s.put(m, C('e0b060') * .75); light[m] = 0
-    # what the stones say when they fall
-    for x, y, q in ((330, 260, 6), (342, 261, 4), (412, 260, 5), (464, 260, 7), (474, 262, 4)): s.put((abs(xx - x) + abs(yy - y) * 1.2 < q), ramp(clamp(.4 + (xx - x) / q * .3), STONE))
-    return light
+R = lambda *c: [hexc(x) for x in c]
+MIST = C('1e2850'), C('2c3a6a')                          # near and far: the night between the stones
+BARK = R('12142c', '20244a', '343c68', '505c8c', '98acd0')
+MATS = clock.METAL | {
+    'stone': (R('20264e', '3a4474', '5c6a9c', '8c9cc4', 'd8e4ec'), .2), 'bark': (BARK, .1), 'moss': (R('1c3c4c', '2c5c5c', '4c8474', '88b494'), .1),
+    'roof': (R('181a38', '282e58', '3e4878', '6474a4', 'a8bcdc'), .2), 'soul': (R('24a8a8', '48d4c4', '80f0d8', 'b8fce8'), 'glow'), 'dusk': (R('103048', '1c5870', '2c8c98', '60ccc4'), 'glow'),
+}
+TREES = [(18, .86, 4), (632, .82, 23), (118, .50, 9), (548, .47, 12), (222, .30, 7), (446, .28, 15)]          # place, scale, seed
+STONES = [  # place, scale, kind, half width, height, how far it leans: large ones only at the edges
+    (72, .84, 0, 15, 42, -8), (584, .80, 1, 14, 46, 7), (110, .70, 3, 9, 50, 4), (626, .62, 0, 14, 36, -6), (40, .60, 2, 13, 34, 8), (560, .62, 2, 12, 28, -12), (150, .54, 1, 13, 38, -5),
+    (520, .50, 0, 13, 36, 9), (186, .43, 0, 13, 34, 9), (484, .42, 3, 9, 46, -4), (212, .38, 2, 12, 26, -10), (456, .36, 1, 13, 38, 6), (92, .40, 0, 13, 38, 5), (600, .40, 3, 9, 46, 5), (238, .32, 3, 9, 44, 5), (426, .31, 0, 13, 34, -8),
+    (170, .29, 1, 13, 38, 6), (500, .28, 0, 13, 36, 7), (134, .27, 0, 12, 34, -6), (540, .27, 2, 13, 30, 5), (268, .26, 0, 13, 34, -7), (392, .25, 1, 13, 38, 5), (60, .28, 2, 13, 34, -6), (640, .27, 1, 13, 36, 6)]
+FENCE = [.66, .55, .47, .41, .365, .33, .30, .275]          # posts of the fence on both sides of the way
+LAMPS = [(264, .44), (376, .44)]
 
 
-def fence(s, x0, x1, foot, seed, tall=30):
-    """Wrought iron with spikes; some bars are missing, some lean."""
-    r = np.random.default_rng(seed); bow = lambda x: foot + 3 * np.sin(x / 37 + seed) - 2
-    for x in np.arange(x0, x1, 9.):
-        if r.random() < .12: continue
-        l = r.normal(0, 1.2) + (6 if r.random() < .08 else 0); y = bow(x); h = tall + 3 * (int(x) // 9 % 2)
-        limb(s, x, y, x + l, y - h, 1.15, 1.0, NIGHT, .32); limb(s, x + l, y - h, x + l, y - h - 5, 1.9, .3, NIGHT, .45)
-    for k in (.30, .82):
-        xs = np.arange(x0, x1, 24.)
-        for a, b in zip(xs, xs[1:]): limb(s, a, bow(a) - tall * k, b, bow(b) - tall * k, 1.3, 1.3, NIGHT, .4)
-    for x in np.arange(x0 + 4, x1, 92.):
-        y = bow(x); limb(s, x, y + 2, x, y - tall - 5, 3.6, 3.4, NIGHT, .36); s.put(np.hypot(s.xx - x, s.yy - y + tall + 8) < 3.8, ramp(clamp(.45 + .3 * (s.xx - x) / 4), NIGHT))
+def misty(img, k): return depth.misty(img, k, *MIST, C('10163a'), C('9098c0'), .80, .6)
+
+
+def finish(c, x, k, ox, oy):
+    img = c.finish(MATS, front=1, ember=(20, 90, 90))[0]; out = misty(img, k)
+    lit = (img[..., :3][:, :, None] == np.array(MATS['soul'][0])).all(-1).any(-1); out[lit, :3] = img[lit, :3] * .5 + out[lit, :3] * .5      # a light shines through the night
+    return (x, k, k, False, out, ox, oy)
+
+
+def bare(a):
+    """A tree without leaves."""
+    x, k, seed = a; S = 150 * k; w, h = int(S * 1.5), int(S * 1.25); c = Canvas(w, h, w / 2, 3, yaw=0, pitch=5); r = np.random.default_rng(seed)
+    def grow(p, a, q, L, w0, d):
+        n = 3
+        for i in range(n):
+            a += r.normal(0, .20); q += r.normal(0, .2); e = p + L / n * np.array([np.sin(a), np.cos(a), np.sin(q) * .4]); c.tube([p, e], [w0, w0 * .88], 'bark', new=False, step=max(.6, w0 * .3)); p, w0 = e, w0 * .88
+            if i and d > 1 and r.random() < .5: grow(p, a + r.choice([-1, 1]) * r.uniform(.6, 1.2), q, L * .55, w0 * .45, d - 2)
+        if d <= 0 or w0 < .42: return
+        s = r.choice([-1, 1]); grow(p, a + s * r.uniform(.15, .5), q + .8, L * r.uniform(.72, .9), w0 * .80, d - 1); grow(p, a - s * r.uniform(.4, .9), q - .8, L * r.uniform(.6, .8), w0 * .58, d - 1)
+    t = S * .052; c.new(); grow(np.array([0, 0, 0.]), r.normal(0, .08), 0., S * .34, t, 6 if k > .4 else 4)
+    for d in (-1, .2, 1): c.tube([(0, t * 1.6, 0), (d * t * 1.6, t * .5, t * .7), (d * t * 2.7, -t * .3, t)], [t * .8, t * .5, t * .2], 'bark', new=False)
+    c.cut(h - 2); return finish(c, x, k, w / 2, h - 3)
+
+
+def stone(a):
+    """0 round, 1 pointed, 2 broken off, 3 a pillar with a ball."""
+    x, k, kind, wide, tall, lean = a; q = k; W_, T_ = wide * q, tall * q; w, h = int(W_ * 4) + 12, int(T_ * 1.5) + 12
+    c = Canvas(w, h, w / 2, 4, yaw=24 if x < 320 else -24, pitch=9); deep = max(5 * q, 1.4)
+    c.hull((0, 0, 0), slab(W_ * 1.25, 2.4 * q + .6, deep * 1.7), 'stone'); c.world = rot('z', lean)
+    if kind == 0:
+        c.hull((0, (T_ - W_) / 2, 0), slab(W_, (T_ - W_) / 2, deep), 'stone'); c.hull((0, T_ - W_, 0), clock.disc(deep, W_, 20), 'stone', R=rot('y', 90), new=False)
+    elif kind == 1: c.hull((0, T_ / 2, 0), slab(W_, T_ / 2, deep) + [((s * .7, .714, 0), T_ * .36 + W_ * .16) for s in (-1, 1)], 'stone')
+    elif kind == 2: c.hull((0, T_ / 2, 0), slab(W_, T_ / 2, deep) + [((-.34, .94, 0), T_ * .36), ((.62, .78, 0), T_ * .42)], 'stone')
+    else:
+        for y, r, z in ((.10, 1.2, .10), (.46, .62, .36), (.84, .95, .05)): c.hull((0, T_ * y, 0), slab(W_ * r, T_ * z, W_ * r, .3), 'stone')
+        c.blob((0, T_ * .89 + W_ * .6, 0), W_ * .62, 'stone')
+    if k > .5:
+        for y in (.62, .50, .38): c.hull((0, T_ * y, deep), slab(W_ * (.55 if y > .4 else .3), .5, .3), 'black')      # an inscription nobody can read any more
+    for i in (-.8, -.1, .7): c.blob((W_ * i, .6, deep), (W_ * .4, 1.4 + 2.2 * q, 2), 'moss')
+    c.cut(h - 3); return finish(c, x, k, w / 2, h - 4)
+
+
+def pointed(half, tall, thin):
+    """Planes of a pointed window that stands on its foot."""
+    return slab(half, tall / 2, thin) + [((s * .83, .56, 0), tall * .28 + half * .20) for s in (-1, 1)]
+
+
+def chapel(a):
+    """Small and open to the sky; somebody still lights the candles."""
+    x, k = a; q = k; w, h = 116, 104; ox = 70; c = Canvas(w, h, ox, 4, yaw=26, pitch=6)
+    c.hull((-34 * q, 34 * q, 0), slab(78 * q, 34 * q, 40 * q), 'stone')
+    c.hull((-82 * q, 68 * q, 0), slab(30 * q, 80 * q, 60 * q) + [((0, .70, s * .714), 30 * q) for s in (-1, 1)] + [((0, -1, 0), 0)], 'roof')     # what is left of the roof
+    for i in range(5):                                       # and rafters where it is gone
+        X = (-40 + 17 * i) * q
+        for s in (-1, 1): c.tube([(X, 68 * q, s * 40 * q), (X, 108 * q, 0)], [.75], 'roof')
+    c.tube([(-50 * q, 108 * q, 0), (32 * q, 108 * q, 0)], [.8], 'roof')
+    c.hull((66 * q, 82 * q, 0), slab(25 * q, 82 * q, 25 * q), 'stone')
+    for y in (76, 162): c.hull((66 * q, y * q, 0), slab(28 * q, 3 * q, 28 * q), 'stone')
+    c.hull((66 * q, 165 * q, 0), [((0, -1, 0), 0)] + [((s * .955, .296, 0), 26 * q) for s in (-1, 1)] + [((0, .296, s * .955), 26 * q) for s in (-1, 1)] + [((0, 1, 0), 90 * q)], 'roof')
+    c.tube([(66 * q, 244 * q, 0), (66 * q, 278 * q, 0)], [.6], 'brass'); T = c.toward(1); X = np.linalg.inv(c.V) @ np.array([1., 0, 0]); c.tube([X * -3 + (66 * q, 264 * q, 0), X * 3 + (66 * q, 264 * q, 0)], [.7], 'brass')
+    for X in (-88, -58, -28, 2): c.hull((X * q, 38 * q, 40 * q), pointed(8 * q, 40 * q, 1), 'soul')
+    c.hull((66 * q, 24 * q, 25 * q), pointed(11 * q, 46 * q, 1), 'soul'); c.hull((66 * q, 122 * q, 25 * q), pointed(9 * q, 40 * q, 1), 'soul')
+    c.cut(h - 3); return finish(c, x, k, ox, h - 4)
+
+
+def lamp(a):
+    """A lantern on a post, with one of the lights in it that never burn down."""
+    x, k = a; q = k; w, h = 24, int(66 * q) + 12; c = Canvas(w, h, w / 2, 3, yaw=20, pitch=8)
+    c.hull((0, 2 * q, 0), slab(7 * q, 3 * q, 7 * q), 'black'); c.tube([(0, 0, 0), (0, 44 * q, 0)], [1.1], 'black')
+    c.hull((0, 52 * q, 0), slab(5.5 * q, 7 * q, 5.5 * q), 'soul'); c.hull((0, 44 * q, 0), slab(7.5 * q, 1.4 * q, 7.5 * q), 'black'); c.hull((0, 60 * q, 0), [((0, -1, 0), 0)] + [((s * .7, .714, 0), 6 * q) for s in (-1, 1)] + [((0, .714, s * .7), 6 * q) for s in (-1, 1)], 'black')
+    c.cut(h - 2); return finish(c, x, k, w / 2, h - 3)
+
+
+def fence(a):
+    """The iron bars from one post to the next one, which is further away."""
+    side, i = a; k0, k1 = FENCE[i], FENCE[i + 1]; at = lambda k: 320 + side * 232 * k; img = np.zeros((64, 180, 4), np.uint8); ox, oy = 90, 58
+    def bar(x, y0, y1, tone, w=1): img[int(round(y1)):int(round(y0)) + 1, int(round(x)):int(round(x)) + w] = (*BARK[tone], 255)
+    for t in np.linspace(0, 1, 7)[:-1]:
+        k = 1 / (1 / k0 + (1 / k1 - 1 / k0) * t); x, y = ox + (at(k) - at(k0)) / 2, oy + (k - k0) * 39; tall = 34 * k
+        if t == 0: bar(x - 1, y, y - tall * 1.15, 1, 3); bar(x + 1, y, y - tall * 1.15, 3)
+        else: bar(x, y, y - tall * (1.06 if round(t * 6) % 2 else .96), 2 if k > .4 else 1)
+    for f in (.30, .84):
+        a_, b_ = (ox, oy - 34 * k0 * f), (ox + (at(k1) - at(k0)) / 2, oy + (k1 - k0) * 39 - 34 * k1 * f); n = int(abs(b_[0] - a_[0]) * 2) + 2
+        for t in np.linspace(0, 1, n): img[int(round(a_[1] + (b_[1] - a_[1]) * t)), int(round(a_[0] + (b_[0] - a_[0]) * t))] = (*BARK[2], 255)
+    return (at(k0), k0, k0, False, misty(img, k0), ox, oy)
 
 
 def mid():
-    H = 300; s = Sheet(H); yy, xx = s.yy, s.xx; r = np.random.default_rng(17)
-    light = chapel(s); s.img = over(s.img, np.broadcast_to(C('6478b0'), s.img.shape), .26 * (light < .1) * s.al)      # it is a little way off
-    for x, f, w, h, l, k in ((286, 258, 13, 38, -10, 0), (310, 260, 8, 22, 12, 1), (482, 258, 13, 40, 9, 0), (512, 260, 10, 24, -14, 2), (538, 258, 9, 44, 4, 3), (566, 260, 12, 30, 12, 0), (254, 259, 9, 44, -5, 3), (228, 260, 12, 30, 13, 0)):
-        headstone(s, x, f, w, h, l, k, STONE, .36)
-    fence(s, -6, 226, 258, 3); fence(s, 566, 730, 258, 5)
-    for x, f, w, h, l, k in ((196, 262, 13, 36, -9, 0), (164, 262, 10, 25, 7, 2), (24, 262, 14, 44, 6, 1), (592, 262, 13, 38, 8, 0), (624, 262, 10, 46, -4, 3), (706, 262, 15, 42, -7, 2)): headstone(s, x, f, w, h, l, k, STONE, .28)
-    # trees that frame it all; one twig reaches for the moon
-    tree(s, 78, 262, 17, 74, -5, NIGHT, 4, 7, 17, .26); tree(s, 664, 262, 18, 78, 4, NIGHT, 23, 7, 17, .30); tree(s, 134, 262, 6, 52, 9, NIGHT, 9, 6, 22, .28)
-    for x, y in ((226, 262), (328, 262), (470, 262), (574, 262), (120, 262)):            # dry grass at the foot of it
-        for _ in range(26):
-            a = x + r.normal(0, 16); limb(s, a, y, a + r.normal(-2, 5), y - r.uniform(6, 17), 1.0, .4, NIGHT, .42 + .3 * r.random())
-    a = gf(s.al, 1.5); img = clamp(blur(s.img * s.al[..., None], 1.5) / np.maximum(a, .02)[..., None])
-    halo = gf(light, 12) * 1.7 + gf(light, 4) * .5; img = clamp(img + halo[..., None] * SOUL * .55)
-    # fog between the stones
-    fog = clamp(np.exp(-((yy - 254) / 20) ** 2) * (.30 + 1.1 * (noise(H, W, 64, 4, 31) - .28))) * .85
-    img = over(img, np.broadcast_to(C('a4bce0'), img.shape), clamp(fog + (a < .3) * fog)); a = np.maximum(a, fog * .8)
-    # lights out of focus, on their way between the graves
-    for x, y, q, k in ((116, 196, 5, .8), (212, 176, 4, .7), (268, 208, 5.5, .8), (30, 150, 4, .5), (488, 200, 5, .8), (560, 176, 4, .7), (612, 152, 5, .6), (694, 196, 5, .7), (180, 128, 3, .5), (306, 168, 3, .6)):
-        d = np.hypot(xx - x, yy - y); disc = clamp(q - d + .5) * (.6 + .4 * clamp((d / q) ** 3)) * k; img = clamp(img + disc[..., None] * SOUL); a = np.maximum(a, disc)
-        g = np.exp(-(d / (q * 2.6)) ** 2) * k * .4; img = over(img, np.broadcast_to(SOUL, img.shape), g * (1 - .6 * a)); a = np.maximum(a, g * .8)
-    save('graveyard_mid', img, clamp(a) * clamp((262 - yy) / 12), scale=2, quant=8)
+    with ProcessPoolExecutor() as ex:
+        jobs = [ex.submit(f, a) for f, l in ((bare, TREES), (stone, STONES), (chapel, [(312, .30)]), (lamp, LAMPS), (fence, [(s, i) for s in (-1, 1) for i in range(len(FENCE) - 1)])) for a in l]
+        write('graveyard', [j.result() for j in jobs], 'scene_graveyard.py')
 
 
 def ground():
@@ -164,10 +208,12 @@ def ground():
     base, fine = noise(400, 1200, 60, 4, 51)[vi, ui], noise(400, 1200, 14, 3, 52)[vi, ui]
     G = np.array([C(c) for c in ('121a40', '1c2c54', '2a4264', '3e5e74', '5e8088', '8ca8a4')])
     E = np.array([C(c) for c in ('201c40', '363260', '565482', '7e80a8', 'aab0cc', 'dce4e4')])
-    moonlit = np.exp(-(((xx - 225) / 120) ** 2 + ((yy - line + 4) / 24) ** 2))
+    moonlit = np.exp(-(((xx - 180) / 62) ** 2 + ((yy - line + 4) / 24) ** 2))
     t = clamp(.34 + .9 * (base - .5) + .35 * (fine - .5) + .22 * moonlit); img = G[np.clip((t * 6).astype(int), 0, 5)]
     r = np.random.default_rng(6); wob = 11 * (noise(1, w, 50, 3, 55)[0] - .5)
     lane = np.exp(-np.abs((yy - line - .5 - wob * .7) / 6.8) ** 3) * clamp(1.15 - ((xx - w / 2) / (w * .48)) ** 6) * clamp(.10 + 1.6 * noise(h, w, 18, 3, 58))
+    k = (yy - yh) / 39; way = clamp((13 * k + 1.5 * (fine - .5) * 8 * k - abs(xx - w / 2)) / 1.5) * (k < .92)      # the way to the chapel
+    img[way > .5] = E[np.clip((clamp(.42 + .5 * (fine - .5) + .16 * moonlit) * 6).astype(int), 0, 4)][way > .5] * .86; lane = np.maximum(lane, way)
     for y in range(3, h):                                       # short, dry grass
         size = 1 + (y - yh) / 19
         for _ in range(int(w * .24)):
@@ -182,7 +228,7 @@ def ground():
     pts = np.stack([(gx + 10 * (np.arange(gy.shape[0]) % 2)[:, None] + r.normal(0, 4.2, gx.shape)).ravel() + w / 2, (gy + r.normal(0, .9, gy.shape)).ravel()], -1)
     q = np.stack([xx + 3 * (fine - .5), (yy - wob * .7)], -1).reshape(-1, 2) * (1, 3.0); dist, idx = cKDTree(pts * (1, 3.0)).query(q, k=2)
     gap = (dist[:, 1] - dist[:, 0]).reshape(h, w); cell = idx[:, 0].reshape(h, w); tone = r.random(len(pts))[cell]; there = r.random(len(pts))[cell] < .84
-    m = (lane > .34 + .20 * r.random((h, w))); et = clamp(.36 + .30 * (tone - .5) + .45 * (fine - .5) + .26 * moonlit)
+    m = (lane > .34 + .20 * r.random((h, w))) & (way < .5); et = clamp(.36 + .30 * (tone - .5) + .45 * (fine - .5) + .26 * moonlit)
     soil = np.clip((et * 6 - 1.2 + (r.random((h, w)) < .06)).astype(int), 0, 5); img[m] = E[soil[m]]
     flag = m & there & (gap > 2.4); up = clamp((pts[cell][..., 1] - (yy - wob * .7)) / 3)
     img[flag] = E[np.clip((et * 6 + .5 + 1.0 * (up > .55)).astype(int), 0, 5)][flag]; img[m & there & (gap <= 2.4)] = E[0] * .9
@@ -191,18 +237,19 @@ def ground():
         x, y = r.integers(4, w - 4), int(r.normal(line + 2, 11))
         if 2 < y < h - 2: img[y, x:x + 2] = C(r.choice(['7c5c80', '9c7088', '6c5880'])); img[y + 1, x] = C('2a2450')
     img = np.kron(img, np.ones((2, 2, 1))); H = GH; Y, X = np.mgrid[0:H, 0:W].astype(float); Y += G0
-    shade = np.interp(Y, [226, 300, 326, 350, 480], [1.06, 1.06, .72, .34, .12])[..., None]
+    shade = np.interp(Y, [226, 300, 326, 350, 480], [.68, .88, .68, .34, .12])[..., None]
     img = clamp(img * (shade + (1 - shade) * C('141a40') * .5) + (1 - shade) * C('0c1028') * .5)
-    fog = clamp(np.interp(Y, [226, 244, 268], [.72, .40, 0]) * (.6 + .9 * (noise(H, W, 60, 3, 62) - .2))); img = over(img, np.broadcast_to(C('9cb4dc'), img.shape), clamp(fog))
+    fog = clamp(np.interp(Y, [226, 244, 268], [.50, .28, 0]) * (.6 + .9 * (noise(H, W, 60, 3, 62) - .2))); img = over(img, np.broadcast_to(C('46588e'), img.shape), clamp(fog))
+    soft = np.interp(Y, [226, 278, 296], [.6, .5, 0])[..., None]; img = img * (1 - soft) + np.kron(blur(img[::2, ::2], 1.4), np.ones((2, 2, 1))) * soft      # calm behind the fighters
     lv = [img] + [blur(img, k) for k in (1.2, 2.6, 5, 9)]
-    focus = np.interp(Y, [226, 246, 264, 276, 308, 322, 345, 380, 480], [2.2, 1.4, .5, 0, 0, .7, 2, 3.2, 4])
-    save('graveyard_ground', clamp(sum(l * clamp(1 - np.abs(focus - i))[..., None] for i, l in enumerate(lv))), clamp((Y - 226) / 16), quant=5, colours=144)
+    focus = np.interp(Y, [226, 312, 330, 350, 480], [0, 0, .8, 2, 4])
+    save('graveyard_ground', clamp(sum(l * clamp(1 - np.abs(focus - i))[..., None] for i, l in enumerate(lv))), clamp((Y - 226) / 3), quant=5, colours=144)
 
 
 def lava():
     """Light only, half as large, added to the ground: the glow of the candles and the fog it hangs in."""
     w, h = W // 4, GH // 4; yy, xx = np.mgrid[0:h, 0:w].astype(float); x, y = xx * 4, yy * 4 + G0; v = np.zeros((h, w))
-    for a, b, k, q in ((126, 268, .8, 52), (270, 262, .7, 48), (372, 256, .7, 80), (478, 258, .8, 60), (560, 264, .7, 50), (642, 276, .8, 50), (52, 262, .7, 50), (40, 312, .45, 46), (674, 316, .45, 46)):
+    for a, b, k, q in ((126, 268, .8, 52), (304, 246, .6, 40), (416, 246, .6, 40), (360, 238, .25, 60), (560, 264, .7, 50), (642, 276, .8, 50), (52, 262, .7, 50), (40, 312, .45, 46), (674, 316, .45, 46)):
         v += k * (np.exp(-(((x - a) / q) ** 2 + ((y - b) / (q * .20)) ** 2)) * .55 + np.exp(-(((x - a) / (q * .3)) ** 2 + ((y - b) / (q * .08)) ** 2)) * .5)
     drift = clamp(noise(h * 5, w, 26, 4, 81)[::5] - .40) * 2.4 * np.interp(y, [226, 238, 262, 284, 300, 326], [.2, 1, .8, .32, .35, 0])
     img = v[..., None] * C('1c8c88') + drift[..., None] * C('5474b8') * .55
@@ -228,7 +275,7 @@ def rays():
     """Moonlight that falls through the fog."""
     h, w = 90, 180; yy, xx = np.mgrid[0:h, 0:w].astype(float); mx, my = MOON[0] / 4, (MOON[1]) / 3.78
     ang = np.degrees(np.arctan2(yy - my, xx - mx)); d = np.hypot(xx - mx, yy - my)
-    beam = sum(p * np.exp(-((ang - a) / q) ** 2) for a, q, p in ((68, 5, .7), (92, 6, .8), (113, 5, 1), (129, 4, .8), (143, 5, .9), (156, 3, .6)))
+    beam = sum(p * np.exp(-((ang - a) / q) ** 2) for a, q, p in ((38, 4, .6), (57, 5, .8), (76, 5, 1), (92, 5, .9), (109, 5, 1), (127, 5, .8), (145, 4, .6)))
     beam *= np.exp(-d / 62) * clamp((d - 7) / 10) * clamp((h - yy) / 34) * .62
     glow = np.exp(-(d / 13) ** 1.3) * .34 * clamp((d - 5.5) / 5)
     v = gf(beam, 1.2) + glow

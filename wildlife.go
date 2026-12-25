@@ -6,12 +6,9 @@ import rl "github.com/gen2brain/raylib-go/raylib"
 // falls far away, and eyes that watch the fight from the dark.
 
 // drawFall lets light run down a waterfall, and a cloud breathe at its foot.
-func (s *scene) drawFall(sky rl.Color) {
-	f := s.here.fall
-	if f.Height == 0 {
-		return
-	}
-	t, x := float32(s.now.Seconds()), f.X-s.sway
+func (s *scene) drawFall(f rl.Rectangle, sky rl.Color) {
+	t := float32(s.now.Seconds())
+	x, _, _ := s.project(f.X, 0)
 	const streaks = 9
 	for i := range streaks {
 		n := float32(i)
@@ -45,7 +42,8 @@ func (s *scene) drawEyes(progress float32) {
 		}
 		w := float32(8 + 2*((i+1)%2)) // some are closer
 		h := max(round(w*0.4*wide)*2, 2)
-		x, y := round((at.X-s.sway*0.6)/2)*2, at.Y+round(sin(t*0.5+n))*2
+		x, _, _ := s.project(at.X, 0.6)
+		x, y := round(x/2)*2, at.Y+round(sin(t*0.5+n))*2
 		for _, side := range [...]float32{-1, 1} {
 			left := x + side*(w/2+3) - w/2
 			rl.DrawRectangleRec(rl.Rectangle{X: left, Y: y - max(h-4, 2)/2, Width: w, Height: max(h-4, 2)}, c)

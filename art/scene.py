@@ -81,10 +81,6 @@ def crown(img, alpha, cx, cy, rx, ry, dark, mid, light, n, leaf, seed):
         img[y0:y1, x0:x1][m] = col[m]; alpha[y0:y1, x0:x1][m] = 1
 
 
-G0 = 226                    # screen y of the top of the ground layer in the other areas
-GH = 254
-
-
 # ---------------------------------------------------------------- near: dark blurred grass and a twig in front of the lens
 def near():
     H = 200
