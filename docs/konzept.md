@@ -67,8 +67,8 @@ Im Doc offen, so umgesetzt:
 **Finale „First Light“ (seit 0.24.0):** Ein einzelner Kampf auf dem Dach gegen Another (`core/finale.go`, hängt an `World.Finale`).
 
 - Another nimmt die vier Skills, mit denen der Held den Lauf beginnt (`Area.Mirror`). Edelsteine und die Eigenschaften der Ausrüstung hat nur der Held.
-- 352 Leben, 43 % Schaden, 0,5 s Pause zwischen zwei Zügen. Die Pause hilft langsamen Spielern mehr als weniger Leben. Ab 50 % Schaden wird es sprunghaft schwerer: Schaden wird gerundet, darunter macht 1 Burn eines Gegners 0 Schaden, ab da 1. Das gilt für alle Gegner.
-- Siege in der Simulation über alle 11.089 erreichbaren Loadouts: gut 100 % (21 s), durchschnittlich 99 % (28 s), langsam 74 % (40 s). Aussichtslos ist für gute Spieler keines, für durchschnittliche sechs, alle mit Parting Howl ohne Helfer und zwei Skills, die nur schützen. Nachmessen: `go test ./core -run Rival -search -v` (anderthalb Minuten).
+- 352 Leben, 40 % Schaden, 0,5 s Pause zwischen zwei Zügen. Die Pause hilft langsamen Spielern mehr als weniger Leben.
+- Siege in der Simulation über alle 11.089 erreichbaren Loadouts: gut 100 % (21 s), durchschnittlich 99 % (28 s), langsam 80 % (40 s). Aussichtslos ist für gute Spieler keines, für durchschnittliche vier, alle mit Neon Pistol und Parting Howl ohne Helfer. Nachmessen: `go test ./core -run Rival -search -v` (mehrere Minuten).
 - Belohnung: 40 Gold und höchstens 12 Erfahrung, weil weniger als acht Kämpfe (`fullRun`) weniger Erfahrung zahlen. Keine Scouts, kein Pack. Je Minute bringt Neon Alley mehr, das hält ein Test fest.
 - Es ist die siebte Karte der Gebietsliste (`Places` in `core/challenge.go`), von Anfang an zu sehen, und öffnet sich mit dem sechsten Teil statt mit einem Rang (`Area.Parts`, `MayEnter`). Seine Challenges zählen für die Achievements der Welt mit.
 - Vor dem ersten Kampf reden die beiden (`meeting`), nach dem ersten Sieg folgen drei Bilder (`epilogue`) und der Startbildschirm. Bei Wiederholungen entfällt beides. Das Ergebnis heißt immer „Another got away“.
@@ -136,6 +136,7 @@ Im Doc offen, so umgesetzt:
 - `go test ./core -run Balance -v` spielt jedes Gebiet mit simulierten Spielern: Siege, Kampfdauer, Bosszeit.
 - `go test ./core -run Turtles -v` vergleicht Loadouts, die sich schützen, mit angreifenden.
 - `go test ./core -run Loadouts -search -v` probiert viele Loadouts und zeigt starke und schwache Skills.
+- Burn wird in Hundertsteln gezählt (`owed` in `core/status.go`). Vorher rundete das Spiel jeden Tick, und Burn von Gegnern unter 50 % Schaden tat nichts. Dafür schlagen die Gegner der Cinder Works rund 20 % schwächer zu: Langsame Spieler gewinnen dort weiter gut 90 %.
 - Bosse haben das 3,2-Fache ihres Lebens, weil der Held bis dahin mehrere Level gewonnen hat. So dauern sie 20 bis 40 s.
 - Abweichungen vom Skill-Entwurf stehen als `TUNE` in `art/skilldata.py`.
 - Schilde laufen meist ab, bevor sie verbraucht sind. An ihnen dreht man deshalb über die Abklingzeit, nicht über die Punkte.

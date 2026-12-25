@@ -221,16 +221,12 @@ func TestStatusesEndWithTheFight(t *testing.T) {
 func TestBurnOfTheWeakAddsUp(t *testing.T) {
 	hero, foe := newHero(defaultLoadout), newHero(defaultLoadout)
 	foe.Power = 30
-	for range 10 {
-		hero.give(Burn, 1, &foe)
-		for range 60 {
-			hero.suffer(frame, &foe)
-		}
-		if hero.Has(Burn) > 1 {
-			hero.states[Burn].n = 1
-		}
+	hero.give(Burn, 1, &foe)
+	for range 605 { // a little more than ten seconds
+		hero.states[Burn].left = time.Second
+		hero.suffer(frame, &foe)
 	}
-	if lost := hero.MaxHP - hero.HP; lost < 2 || lost > 3 {
+	if lost := hero.MaxHP - hero.HP; lost != 3 {
 		t.Errorf("ten ticks of 0.3 took %d HP, want 3", lost)
 	}
 }
