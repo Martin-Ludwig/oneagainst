@@ -49,7 +49,7 @@ var meadow = scenery{
 		{{R: 236, G: 146, B: 128, A: 255}, {R: 206, G: 158, B: 168, A: 255}},
 	},
 	night:  rl.Color{R: 34, G: 44, B: 92, A: 255},
-	rays:   [2]float32{1, 1},
+	rays:   [2]float32{0.7, 0.7},
 	flower: "violet", petals: [2]rl.Color{{R: 232, G: 176, B: 255, A: 255}, {R: 168, G: 104, B: 216, A: 255}},
 	bloom: rl.White, soul: rl.Color{R: 255, G: 226, B: 140, A: 255},
 	tufts: "grass", bend: 1, stands: meadowStands,
