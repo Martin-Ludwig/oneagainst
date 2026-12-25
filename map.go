@@ -24,8 +24,8 @@ func (h *hud) worldMap(g *core.Game, m *core.Map, view *scene) {
 		rl.DrawTexturePro(t, rl.Rectangle{Width: screenWidth / 2, Height: mapLand}, rl.Rectangle{Width: screenWidth, Height: mapHeight}, rl.Vector2{}, 0, calm)
 		h.mapLife(t, now)
 		h.walked(p, m)
-		for i := range m.World.Spots {
-			if s := &m.World.Spots[i]; p.Spot(s) == core.SpotShut {
+		for i, s := range m.Spots {
+			if p.Spot(s) == core.SpotShut {
 				fog(t, s.At, now+float32(i)*7)
 			}
 		}
@@ -36,7 +36,7 @@ func (h *hud) worldMap(g *core.Game, m *core.Map, view *scene) {
 	}
 	focus := m.Spot().At
 	h.shine(float32(focus.X), float32(focus.Y), 150, 120, with(amber, 0.45))
-	for i := range m.World.Spots {
+	for i := range m.Spots {
 		h.spot(p, m, i)
 	}
 	if painted {
@@ -58,7 +58,7 @@ func (h *hud) worldMap(g *core.Game, m *core.Map, view *scene) {
 	h.mapBar(p, m)
 
 	l := m.ButtonList
-	if l.Selected < len(m.World.Spots) { // the hero shows which one, A does what the large button says
+	if l.Selected < len(m.Spots) { // the hero shows which one, A does what the large button says
 		if h.keys {
 			h.key("A", 620, 412)
 		}
@@ -94,12 +94,12 @@ func (h *hud) mapLife(t rl.Texture2D, now float32) {
 // walked marks the part of the road that is open.
 func (h *hud) walked(p *core.Profile, m *core.Map) {
 	last := 0
-	for i := range m.World.Spots {
-		if s := &m.World.Spots[i]; s.Area() != nil && p.Spot(s) != core.SpotShut {
+	for i, s := range m.Spots {
+		if s.Area() != nil && p.Spot(s) != core.SpotShut {
 			last = i
 		}
 	}
-	end, gone := m.World.Spots[last].At, float32(0)
+	end, gone := m.Spots[last].At, float32(0)
 	for k := range m.Road[1:] {
 		a, b := m.Road[k], m.Road[k+1]
 		if a == end {
@@ -108,7 +108,7 @@ func (h *hud) walked(p *core.Profile, m *core.Map) {
 		long := rl.Vector2Distance(rl.Vector2{X: float32(a.X), Y: float32(a.Y)}, rl.Vector2{X: float32(b.X), Y: float32(b.Y)})
 		for ; gone < long; gone += 14 {
 			x, y := float32(a.X)+float32(b.X-a.X)*gone/long, float32(a.Y)+float32(b.Y-a.Y)*gone/long
-			if slices.ContainsFunc(m.World.Spots, func(s core.Spot) bool { // what stands there stays free
+			if slices.ContainsFunc(m.Spots, func(s *core.Spot) bool { // what stands there stays free
 				return s.Area() != nil && abs(x-float32(s.At.X)) < 30 && abs(y-float32(s.At.Y)) < 26
 			}) {
 				continue
@@ -133,9 +133,12 @@ func fog(t rl.Texture2D, at core.Point, now float32) {
 // that its boss still has, and a check once the boss is beaten. Towns and the
 // ship need none, one sees what they are.
 func (h *hud) spot(p *core.Profile, m *core.Map, i int) {
-	s := &m.World.Spots[i]
+	s := m.Spots[i]
 	x, y := float32(s.At.X), float32(s.At.Y)
 	top := y - 34
+	if s.Stop != nil {
+		h.find(m.World, s, p.Spot(s) == core.SpotFound)
+	}
 	if a := s.Area(); a != nil {
 		switch p.Spot(s) {
 		case core.SpotShut:
@@ -158,6 +161,22 @@ func (h *hud) spot(p *core.Profile, m *core.Map, i int) {
 		half := textWidth(s.Title(), 2) / 2
 		h.text(s.Title(), min(max(x, half+6), 634-half), y+20, 2, 0.5, ivory)
 	}
+}
+
+// find shows what lies at a stop. Once it was looked at, it only stands there.
+func (h *hud) find(w *core.World, s *core.Spot, seen bool) {
+	x, y, tint := float32(s.Stop.At.X), float32(s.Stop.At.Y), rl.White
+	if seen {
+		tint = rl.Color{R: 150, G: 146, B: 170, A: 255}
+	} else {
+		h.shine(x, y, 70, 70, with(amber, 0.4+0.3*pulse(0.6)))
+	}
+	if t, ok := h.still(mapOf(w)); ok {
+		stampMap(t, mapFinds[s.Key], x, y, false, tint)
+		return
+	}
+	diamond(x, y, 9, ink)
+	diamond(x, y, 6, tint)
 }
 
 // prize shows what the boss of an open place still has, with its middle at x, y.
@@ -196,6 +215,10 @@ func (h *hud) mapBar(p *core.Profile, m *core.Map) {
 	s, a := m.Spot(), m.Spot().Area()
 	h.text(s.Title(), 18, 402, 3, 0, ivory)
 	switch {
+	case s.Stop != nil && p.Spot(s) == core.SpotFound:
+		h.paragraph(s.Stop.Text, 18, 432, 2, 0, 350, ivory)
+	case s.Stop != nil:
+		h.paragraph(s.Stop.Hint, 18, 432, 2, 0, 350, amber)
 	case a == nil && s.Town():
 		h.text("Town", 18, 440, 2, 0, locked)
 	case a == nil:

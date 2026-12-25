@@ -1,20 +1,36 @@
 package core
 
 import (
+	"fmt"
 	"math"
 	"slices"
 	"time"
 )
 
-// Spot is a place on the map of a world: an area, a town or the ship.
+// Spot is a place on the map of a world: an area, a town, the ship or a stop on
+// the way.
 type Spot struct {
 	Key   string  // the ID of its area, or a name of its own that also names the picture of a town
-	Name  string  // of a town or the ship, an area has its own
+	Name  string  // an area has its own
 	At    Point   // its middle on the screen
 	Way   []Point // where the road from the spot before bends, it is round everywhere
 	Lines []string
 	Later []string // what is said in town once the finale of the world is won, if it changes
+	Stop  *Stop
 }
+
+// Stop is a small thing beside the road that can be looked at once.
+type Stop struct {
+	Before   string // the area it leads to, it is there once that one is open
+	At       Point  // where it lies beside the road
+	Touch    Point  // the middle of its button, which has to keep away from its neighbors
+	Hint     string // before anybody looked
+	Text     string // what there is to see
+	Gold     int
+	Supplies int
+}
+
+const stopSize = 72
 
 // shipSpot is the key of the ship on every map.
 const shipSpot = "ship"
@@ -25,7 +41,7 @@ type SpotState int
 const (
 	SpotShut SpotState = iota
 	SpotOpen
-	SpotFound // its boss was beaten
+	SpotFound // its boss was beaten, or somebody had a look
 )
 
 // Area is what can be explored at the spot, nil in a town and at the ship.
@@ -56,6 +72,11 @@ func (p *Profile) beaten(area string) bool {
 // Spot tells what the map shows of a spot.
 func (p *Profile) Spot(s *Spot) SpotState {
 	switch a := s.Area(); {
+	case s.Stop != nil:
+		if slices.Contains(p.Stops, s.Key) {
+			return SpotFound
+		}
+		return SpotOpen
 	case a == nil:
 		return SpotOpen
 	case !p.MayEnter(*a):
@@ -64,6 +85,19 @@ func (p *Profile) Spot(s *Spot) SpotState {
 		return SpotFound
 	}
 	return SpotOpen
+}
+
+// spots are those of the world that are there. A stop shows up together with the
+// area it leads to.
+func (p *Profile) spots(w *World) []*Spot {
+	var there []*Spot
+	for i := range w.Spots {
+		s := &w.Spots[i]
+		if s.Stop == nil || p.Spot(w.spot(s.Stop.Before)) != SpotShut {
+			there = append(there, s)
+		}
+	}
+	return there
 }
 
 // next is where the story of a world goes on: the first open area whose boss
@@ -99,10 +133,11 @@ func (w *World) spot(key string) *Spot {
 type Map struct {
 	ButtonList
 	World *World
+	Spots []*Spot
 	Focus int     // the spot that is described
 	Next  *Spot   // where the story goes on, nil when it is over
 	Road  []Point // from the first spot to the last one
-	stops []int   // where on the road the spots are
+	stops []int   // where on the road the spots of the world are
 	game  *Game
 	walk  walk
 }
@@ -126,6 +161,7 @@ func (g *Game) showMap(key string) {
 		}
 	}
 	m.Road, m.stops = m.World.road()
+	m.Spots = g.Profile.spots(m.World)
 	m.Next = g.Profile.next(m.World)
 	if m.Next != nil && m.Next.Key != g.next {
 		g.next, key = m.Next.Key, m.Next.Key
@@ -140,23 +176,27 @@ func (g *Game) showMap(key string) {
 }
 
 func (m *Map) index(key string) int {
-	return slices.IndexFunc(m.World.Spots, func(s Spot) bool { return s.Key == key })
+	return slices.IndexFunc(m.Spots, func(s *Spot) bool { return s.Key == key })
 }
 
 // Spot is the one that is described.
-func (m *Map) Spot() *Spot { return &m.World.Spots[m.Focus] }
+func (m *Map) Spot() *Spot { return m.Spots[m.Focus] }
 
 const spotSize = 76
 
 func (m *Map) layout() {
 	m.Buttons = m.Buttons[:0]
-	for i := range m.World.Spots {
-		s := &m.World.Spots[i]
-		m.Buttons = append(m.Buttons, Button{
+	for i, s := range m.Spots {
+		b := Button{
 			Label: s.Title(),
 			Area:  Rect{s.At.X - spotSize/2, s.At.Y - spotSize/2, spotSize, spotSize},
 			Do:    func() { m.choose(i) },
-		})
+		}
+		if stop := s.Stop; stop != nil { // once it was looked at, the d-pad does not stop there again
+			b.Area = Rect{stop.Touch.X - stopSize/2, stop.Touch.Y - stopSize/2, stopSize, stopSize}
+			b.Passed = m.game.Profile.Spot(s) == SpotFound
+		}
+		m.Buttons = append(m.Buttons, b)
 	}
 	m.Buttons = append(m.Buttons, m.action(),
 		Button{Label: textTrophies, Area: Rect{380, 392, 72, 88}, Key: KeyY, Do: func() { m.game.showTrophies(m.World, m.Spot().Key) }},
@@ -165,7 +205,7 @@ func (m *Map) layout() {
 }
 
 // Action is the index of the large button.
-func (m *Map) Action() int { return len(m.World.Spots) }
+func (m *Map) Action() int { return len(m.Spots) }
 
 // action is what can be done at the spot.
 func (m *Map) action() Button {
@@ -176,6 +216,9 @@ func (m *Map) action() Button {
 	case a != nil:
 		b.Label, b.Do = textGo, func() { g.showBriefing(*a) }
 		b.Disabled, b.Why = !g.Profile.MayEnter(*a), a.Needs()
+	case s.Stop != nil:
+		b.Label, b.Do = textLook, m.look
+		b.Disabled, b.Why = g.Profile.Spot(s) == SpotFound, textLooked
 	case s.Town():
 		lines := s.Lines
 		if s.Later != nil && g.Profile.beaten(m.World.Finale.ID) {
@@ -186,6 +229,22 @@ func (m *Map) action() Button {
 		b.Label, b.Do = textView, func() { g.showShip(back) }
 	}
 	return b
+}
+
+// look takes what there is at a stop.
+func (m *Map) look() {
+	s, g := m.Spot(), m.game
+	p := &g.Profile
+	p.Stops = append(p.Stops, s.Key)
+	p.Gold += s.Stop.Gold
+	p.Supplies += s.Stop.Supplies
+	g.save()
+	if s.Stop.Gold > 0 {
+		g.tell(fmt.Sprintf(textFoundGold, s.Stop.Gold))
+	} else {
+		g.tell(fmt.Sprintf(textFoundSupplies, s.Stop.Supplies))
+	}
+	m.layout()
 }
 
 // choose describes a spot. Whoever presses the same one again wants to go there.
@@ -200,21 +259,53 @@ func (m *Map) choose(i int) {
 // Sign is where the sign of an open area hangs, beside the spot.
 func (s *Spot) Sign() Rect { return Rect{s.At.X + 22, s.At.Y - 52, 48, 48} }
 
-// spotAt is the spot that a tap means: the one whose sign was hit, or else the
-// closest one nearby. It is -1 if there is none.
+// spotAt is the spot that a tap means: the one whose sign or whose button was
+// hit, or else the closest one nearby. It is -1 if there is none.
 func (m *Map) spotAt(p Point) int {
-	for i := range m.World.Spots {
-		if s := &m.World.Spots[i]; s.Area() != nil && m.game.Profile.Spot(s) == SpotOpen && s.Sign().Contains(p) {
+	for i, s := range m.Spots {
+		if s.Area() != nil && m.game.Profile.Spot(s) == SpotOpen && s.Sign().Contains(p) {
+			return i
+		}
+	}
+	for i := range m.Spots {
+		if m.Buttons[i].Area.Contains(p) {
 			return i
 		}
 	}
 	best, least := -1, float32(70)
-	for i, s := range m.World.Spots {
+	for i, s := range m.Spots {
 		if way := apart(p, s.At); way < least {
 			best, least = i, way
 		}
 	}
 	return best
+}
+
+// neighbor is the spot next on the road, if that is where in points to. The
+// closest one on the screen could be on another part of the road. It is -1 if
+// there is none.
+func (m *Map) neighbor(in Input) int {
+	if !in.moved() || m.Selected != m.Focus {
+		return -1
+	}
+	for _, step := range [...]int{1, -1} {
+		i := m.Focus + step
+		for i >= 0 && i < len(m.Spots) && m.Buttons[i].Passed {
+			i += step
+		}
+		if i < 0 || i >= len(m.Spots) {
+			continue
+		}
+		x, y := m.Spots[i].At.X-m.Spot().At.X, m.Spots[i].At.Y-m.Spot().At.Y
+		if max(x, -x) >= max(y, -y) {
+			if in.Right && x > 0 || in.Left && x < 0 {
+				return i
+			}
+		} else if in.Down && y > 0 || in.Up && y < 0 {
+			return i
+		}
+	}
+	return -1
 }
 
 func (m *Map) focus(i int) {
@@ -235,8 +326,11 @@ func (m *Map) Update(in Input, dt time.Duration) {
 			m.Selected = i
 			m.choose(i)
 		}
-	} else if spots := len(m.World.Spots); in.Up && m.Selected >= spots && m.Buttons[m.Selected].Area != Corner {
+	} else if spots := len(m.Spots); in.Up && m.Selected >= spots && m.Buttons[m.Selected].Area != Corner {
 		m.Selected = m.Focus // from the bar back to the spot it describes
+	} else if i := m.neighbor(in); i >= 0 {
+		m.Selected = i
+		m.focus(i)
 	} else {
 		m.press(in)
 		if in.moved() && m.Selected < spots && m.Selected != m.Focus {
@@ -260,6 +354,10 @@ const bends = 8
 func (w *World) road() (road []Point, stops []int) {
 	var through []Point
 	for i := range w.Spots {
+		if w.Spots[i].Stop != nil { // it lies where the road leads anyway
+			stops = append(stops, -1)
+			continue
+		}
 		through = append(append(through, w.Spots[i].Way...), w.Spots[i].At)
 		stops = append(stops, (len(through)-1)*bends)
 	}
@@ -275,13 +373,19 @@ func (w *World) road() (road []Point, stops []int) {
 			road = append(road, Point{curve(a.X, b.X, c.X, d.X), curve(a.Y, b.Y, c.Y, d.Y)})
 		}
 	}
-	return append(road, at(len(through)-1)), stops
+	road = append(road, at(len(through)-1))
+	for i := range stops {
+		if stops[i] < 0 {
+			stops[i] = max(slices.Index(road, w.Spots[i].At), 0)
+		}
+	}
+	return road, stops
 }
 
-// along is how far the i-th spot is from the first one on the road.
+// along is how far a spot is from the first one on the road.
 func (m *Map) along(i int) float32 {
 	way := float32(0)
-	for k := range m.stops[i] {
+	for k := range m.stops[slices.IndexFunc(m.World.Spots, func(s Spot) bool { return s.Key == m.Spots[i].Key })] {
 		way += apart(m.Road[k], m.Road[k+1])
 	}
 	return way

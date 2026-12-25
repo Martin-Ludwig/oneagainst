@@ -30,6 +30,7 @@ type Profile struct {
 	Sockets  map[string]string   `json:"sockets,omitempty"`  // the gem in every piece that has a socket, maybe none
 
 	Challenges   []string         `json:"challenges,omitempty"`   // reached, as area/key
+	Stops        []string         `json:"stops,omitempty"`        // on the map, where the player had a look
 	Achievements []string         `json:"achievements,omitempty"` // earned, as world/key
 	Tallies      map[string]Tally `json:"tallies,omitempty"`      // by world
 }

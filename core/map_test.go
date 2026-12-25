@@ -1,6 +1,9 @@
 package core
 
-import "testing"
+import (
+	"slices"
+	"testing"
+)
 
 func at(t *testing.T, g *Game) string {
 	t.Helper()
@@ -18,7 +21,7 @@ func TestEveryAreaIsOnTheMap(t *testing.T) {
 		for j := range w.Spots {
 			if s := &w.Spots[j]; s.Area() != nil {
 				areas++
-			} else if s.Name == "" || (s.Key != shipSpot && !s.Town()) {
+			} else if s.Name == "" || (s.Stop == nil && s.Key != shipSpot && !s.Town()) {
 				t.Errorf("%s: %q is neither an area nor a town nor the ship", w.Name, s.Key)
 			}
 		}
@@ -144,7 +147,7 @@ func TestTheHeroWalksTheRoad(t *testing.T) {
 		t.Errorf("starts at %v, %v, walks %v", x, y, walks)
 	}
 	wait(g, walkTime+frame)
-	for i := range m.World.Spots {
+	for i := range m.Spots {
 		m.focus(i)
 		wait(g, walkTime+frame)
 		x, y, walks, _ := m.Hero()
@@ -187,6 +190,119 @@ func TestTappingTheSignOfAnArea(t *testing.T) {
 			g.Update(Input{Tap: &p}, 0)
 			if at(t, g) != s.Key {
 				t.Errorf("tapping %v leads to %s, want %s", p, at(t, g), s.Key)
+			}
+		}
+	}
+}
+
+func stops(w *World) []*Spot {
+	var all []*Spot
+	for i := range w.Spots {
+		if w.Spots[i].Stop != nil {
+			all = append(all, &w.Spots[i])
+		}
+	}
+	return all
+}
+
+func TestStopsLieOnTheRoadAndHoldSomething(t *testing.T) {
+	for i := range Worlds {
+		road, at := Worlds[i].road()
+		for _, s := range stops(&Worlds[i]) {
+			k := at[slices.IndexFunc(Worlds[i].Spots, func(o Spot) bool { return o.Key == s.Key })]
+			if road[k] != s.At {
+				t.Errorf("%s: %v is not on the road", s.Key, s.At)
+			}
+			if stop := s.Stop; (stop.Gold > 0) == (stop.Supplies > 0) || stop.Hint == "" || stop.Text == "" || Worlds[i].spot(stop.Before) == nil {
+				t.Errorf("%s: %+v", s.Key, *stop)
+			}
+		}
+	}
+}
+
+// A new player sees none, so that the way to the meadow is clear.
+func TestStopsShowUpWithTheAreaBehind(t *testing.T) {
+	w := &Worlds[0]
+	for rank, want := range map[int]int{1: 0, 2: 3, 3: 4, 4: 5} {
+		p := Profile{Rank: rank}
+		if got := len(p.spots(w)) - len(w.Spots) + len(stops(w)); got != want {
+			t.Errorf("rank %d: %d stops, want %d", rank, got, want)
+		}
+	}
+}
+
+func TestLookingPaysOnce(t *testing.T) {
+	store := &memStore{data: []byte(`{"rank":9}`)}
+	g := NewGame(Options{Store: store})
+	g.showMap("ship")
+	gold, supplies := 0, 0
+	for _, s := range stops(&Worlds[0]) {
+		gold, supplies = gold+s.Stop.Gold, supplies+s.Stop.Supplies
+		tap(t, g, s.Name)
+		if at(t, g) != s.Key {
+			t.Fatalf("at %q instead of %q", at(t, g), s.Key)
+		}
+		tap(t, g, textLook)
+		tap(t, g, textLook)
+		if note, _ := g.Note(); note != textLooked {
+			t.Errorf("%s: looking again says %q", s.Key, note)
+		}
+	}
+	if p := NewGame(Options{Store: store}).Profile; p.Gold != gold || p.Supplies != supplies {
+		t.Errorf("%d gold and %d supplies saved, want %d and %d", p.Gold, p.Supplies, gold, supplies)
+	}
+}
+
+// The d-pad halts at a stop only as long as there is something to see.
+func TestTheDPadPassesStopsThatWereSeen(t *testing.T) {
+	g := NewGame(Options{})
+	g.Profile.Rank = 2
+	g.next = "basic"
+	walk := func() string {
+		g.showMap("millstead")
+		g.Update(Input{Right: true}, 0)
+		return at(t, g)
+	}
+	if got := walk(); got != "bottle" {
+		t.Errorf("first at %q", got)
+	}
+	g.Update(Input{Confirm: true}, 0)
+	if got := walk(); got != "fire" {
+		t.Errorf("then at %q", got)
+	}
+}
+
+// The d-pad reaches every spot and the bar, whether the stops were seen or not.
+func TestTheDPadReachesTheWholeMap(t *testing.T) {
+	for _, seen := range [...]bool{false, true} {
+		g := NewGame(Options{})
+		g.Profile.Rank = 9
+		if seen {
+			for _, s := range stops(&Worlds[0]) {
+				g.Profile.Stops = append(g.Profile.Stops, s.Key)
+			}
+		}
+		g.showMap("ship")
+		m := g.Screen.(*Map)
+		reached, open := map[int]bool{0: true}, []int{0}
+		for len(open) > 0 {
+			from := open[0]
+			open = open[1:]
+			for _, in := range [...]Input{{Up: true}, {Down: true}, {Left: true}, {Right: true}} {
+				if from < len(m.Spots) {
+					m.focus(from)
+				}
+				m.Selected = from
+				g.Update(in, 0)
+				if !reached[m.Selected] {
+					reached[m.Selected] = true
+					open = append(open, m.Selected)
+				}
+			}
+		}
+		for i, b := range m.Buttons {
+			if reached[i] == b.Passed {
+				t.Errorf("seen %v: %q is reached: %v", seen, b.Label, reached[i])
 			}
 		}
 	}

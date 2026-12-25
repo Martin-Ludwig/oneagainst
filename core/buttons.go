@@ -7,6 +7,7 @@ type Button struct {
 	Disabled bool
 	Why      string // it is disabled, told to whoever presses it anyway
 	Key      Key    // triggers it from anywhere on the screen
+	Passed   bool   // the d-pad goes on to the next one
 	Do       func()
 }
 
@@ -74,7 +75,7 @@ func (l *ButtonList) move(in Input) bool {
 	}
 	from, best, least := l.Buttons[l.Selected].Area, -1, int32(0)
 	for i, b := range l.Buttons {
-		if way, ok := in.distance(from, b.Area); ok && i != l.Selected && (best < 0 || way < least) {
+		if way, ok := in.distance(from, b.Area); ok && i != l.Selected && !b.Passed && (best < 0 || way < least) {
 			best, least = i, way
 		}
 	}

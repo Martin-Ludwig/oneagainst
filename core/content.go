@@ -36,16 +36,20 @@ const (
 	textGo        = "Go"
 	textVisit     = "Visit"
 	textView      = "View"
+	textLook      = "Look"
 
 	// What a press did, or why it did nothing.
-	textEquipped   = "%s equipped"
-	textTakenOut   = "%s taken out, you keep it"
-	textTooLittle  = "Not enough material. Booster packs bring more"
-	textBought     = "1 supply bought"
-	textScoutBack  = "Scout is back: %d of %d for a pack"
-	textNeedGold   = "You need %d gold. Win runs to earn it"
-	textNeedRank   = "Opens at rank %d. Win runs to rank up"
-	textNeedSupply = "Buy supplies first"
+	textEquipped      = "%s equipped"
+	textTakenOut      = "%s taken out, you keep it"
+	textTooLittle     = "Not enough material. Booster packs bring more"
+	textFoundGold     = "You found %d gold"
+	textFoundSupplies = "You found %d supplies"
+	textLooked        = "You took everything"
+	textBought        = "1 supply bought"
+	textScoutBack     = "Scout is back: %d of %d for a pack"
+	textNeedGold      = "You need %d gold. Win runs to earn it"
+	textNeedRank      = "Opens at rank %d. Win runs to rank up"
+	textNeedSupply    = "Buy supplies first"
 
 	// The ship and what is missing in it.
 	textFindParts = "Find %d parts to fly"
@@ -351,12 +355,37 @@ var greenSpots = []Spot{
 	{Key: shipSpot, Name: "Tiebreaker", At: Point{60, 326}},
 	{Key: "basic", At: Point{168, 338}},
 	{Key: "millstead", Name: "Millstead", At: Point{284, 322}, Lines: []string{"Miller: No wind today. It turns anyway."}},
+	{Key: "bottle", Name: "Bottle", At: Point{348, 328}, Stop: &Stop{
+		Before: "fire", At: Point{374, 342}, Touch: Point{358, 332}, Supplies: 2,
+		Hint: "Something glitters by the road",
+		Text: "A letter: To the one with the red scarf. Not yet.",
+	}},
 	{Key: "fire", At: Point{440, 334}},
+	{Key: "mould", Name: "Old mould", At: Point{374, 254}, Stop: &Stop{
+		Before: "wild", At: Point{398, 244}, Touch: Point{382, 258}, Gold: 20,
+		Hint: "Somebody stands by the road",
+		Text: "Only a mould, as tall as you. It wears a scarf.",
+	}},
 	{Key: "wild", At: Point{306, 222}, Way: []Point{{408, 276}}},
+	{Key: "hopper", Name: "Tiny hopper", At: Point{232, 211}, Stop: &Stop{
+		Before: "wild", At: Point{208, 222}, Touch: Point{232, 226}, Supplies: 1,
+		Hint: "Something small sits there",
+		Text: "It was here before you. It always is.",
+	}},
 	{Key: "highbough", Name: "Highbough", At: Point{180, 152}, Way: []Point{{224, 208}},
 		Lines: []string{"Lookout: At night you can see the lights of Midnight."},
 		Later: []string{"Lookout: Something big flew past. It was humming."}},
+	{Key: "stone", Name: "Old stone", At: Point{251, 125}, Stop: &Stop{
+		Before: "ritual", At: Point{266, 102}, Touch: Point{258, 125}, Gold: 40,
+		Hint: "There is a picture on the stone",
+		Text: "Two moons. You look up and count one.",
+	}},
 	{Key: "ritual", At: Point{336, 108}},
+	{Key: "wall", Name: "Painted wall", At: Point{412, 140}, Stop: &Stop{
+		Before: "clockwork", At: Point{434, 128}, Touch: Point{442, 116}, Supplies: 3,
+		Hint: "The paint is still wet",
+		Text: "Missing: a bridge, a song, Tuesdays.",
+	}},
 	{Key: "neon", At: Point{466, 190}, Way: []Point{{412, 140}}},
 	{Key: "clockwork", At: Point{556, 200}},
 	{Key: "dawn", At: Point{556, 106}},

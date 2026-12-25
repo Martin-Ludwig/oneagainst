@@ -95,6 +95,11 @@ func TestButtonsAreLargeEnough(t *testing.T) {
 	check("found part", g.Screen.(*Discovery).ButtonList)
 	g.showMap("basic")
 	check("map", g.Screen.(*Map).ButtonList)
+	rank := g.Profile.Rank
+	g.Profile.Rank = 9
+	g.showMap("basic")
+	check("map with all stops", g.Screen.(*Map).ButtonList)
+	g.Profile.Rank = rank
 	g.showStory([]Slide{{Key: "town_millstead"}}, g.showTown)
 	check("visit", g.Screen.(*Story).ButtonList)
 	g.showBriefing(firstLight)
