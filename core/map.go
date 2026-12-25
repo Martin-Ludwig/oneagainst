@@ -256,14 +256,22 @@ func (m *Map) choose(i int) {
 	m.focus(i)
 }
 
-// Sign is where the sign of an open area hangs, beside the spot.
-func (s *Spot) Sign() Rect { return Rect{s.At.X + 22, s.At.Y - 52, 48, 48} }
+// Quiet reports whether nobody fights here: in a town and at the ship.
+func (s *Spot) Quiet() bool { return s.Area() == nil && s.Stop == nil }
+
+// Sign is where the sign of the spot is: beside an area, above a quiet place.
+func (s *Spot) Sign() Rect {
+	if s.Quiet() {
+		return Rect{s.At.X - 20, s.At.Y - 86, 40, 48}
+	}
+	return Rect{s.At.X + 22, s.At.Y - 52, 48, 48}
+}
 
 // spotAt is the spot that a tap means: the one whose sign or whose button was
 // hit, or else the closest one nearby. It is -1 if there is none.
 func (m *Map) spotAt(p Point) int {
 	for i, s := range m.Spots {
-		if s.Area() != nil && m.game.Profile.Spot(s) == SpotOpen && s.Sign().Contains(p) {
+		if s.Stop == nil && m.game.Profile.Spot(s) != SpotShut && s.Sign().Contains(p) {
 			return i
 		}
 	}

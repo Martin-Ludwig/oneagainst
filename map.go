@@ -19,8 +19,8 @@ func (h *hud) worldMap(g *core.Game, m *core.Map, view *scene) {
 	x, y, walks, left := m.Hero()
 	t, painted := h.still(mapOf(m.World))
 	if painted {
-		calm := rl.Color{R: 198, G: 194, B: 212, A: 255} // signs and hero come first
-		rl.DrawTexturePro(t, rl.Rectangle{Width: screenWidth / 2, Height: mapLand}, rl.Rectangle{Width: screenWidth, Height: mapHeight}, rl.Vector2{}, 0, calm)
+		hush := rl.Color{R: 198, G: 194, B: 212, A: 255} // signs and hero come first
+		rl.DrawTexturePro(t, rl.Rectangle{Width: screenWidth / 2, Height: mapLand}, rl.Rectangle{Width: screenWidth, Height: mapHeight}, rl.Vector2{}, 0, hush)
 		h.openRoad(t, p, m, rl.Color{R: 236, G: 230, B: 236, A: 255})
 		h.mapLife(t, now)
 		for _, s := range m.Spots {
@@ -112,39 +112,39 @@ func (h *hud) openRoad(t rl.Texture2D, p *core.Profile, m *core.Map, tint rl.Col
 	}
 }
 
-// spot is the sign of a place: a lock while it is shut, the part of the ship
-// that its boss still has, and a check once the boss is beaten. Towns and the
-// ship need none, one sees what they are.
+// calm is the color of the places where nobody fights. Their signs are round, those
+// of the fights are square, so that nothing depends on the color.
+var calm = rl.Color{R: 62, G: 132, B: 236, A: 255}
+
+// spot is the sign of a place: a lock while it is shut, crossed swords where one
+// fights, with a check once the boss is beaten, and a round pin where it is quiet.
 func (h *hud) spot(p *core.Profile, m *core.Map, i int) {
 	s := m.Spots[i]
 	x, y := float32(s.At.X), float32(s.At.Y)
-	top := y - 34
-	if s.Stop != nil {
-		if i != m.Focus && p.Spot(s) != core.SpotFound { // the hero halts here, a step larger than the others
-			r := 5 + round(pulse(0.6))
-			box(x-r-3, y-r-3, 2*r+6, 2*r+6, ink)
-			box(x-r, y-r, 2*r, 2*r, amber)
-			box(x-2, y-2, 4, 4, rl.White)
+	r := s.Sign()
+	signX, signY := float32(r.X+r.W/2), float32(r.Y+r.H/2)
+	switch state := p.Spot(s); {
+	case s.Stop != nil:
+		if i != m.Focus && state != core.SpotFound { // the hero halts here, a step larger than the others
+			r := 7 + round(pulse(0.6))
+			diamond(x, y, r+4, ink)
+			diamond(x, y, r, ivory)
 		}
-		h.find(m.World, s, p.Spot(s) == core.SpotFound)
-	}
-	if a := s.Area(); a != nil {
-		switch p.Spot(s) {
-		case core.SpotShut:
-			at := x
-			if i == m.Focus { // next to the hero
-				at += 38
-			}
-			h.mark("lock", at, y+8, 2, solid, rl.Color{R: 206, G: 202, B: 226, A: 255})
-		case core.SpotOpen:
-			r := s.Sign()
-			top = h.prize(core.PartOf(a.ID), float32(r.X+r.W/2), float32(r.Y+r.H/2))
-		case core.SpotFound:
-			h.mark("check", x+30, y-18, 2, solid, gold)
+		h.find(m.World, s, state == core.SpotFound)
+	case s.Quiet():
+		pinTip(signX, signY+15)
+		h.quietSign(s, signX, signY, 17)
+	case state == core.SpotShut:
+		at := x
+		if i == m.Focus { // next to the hero
+			at += 38
 		}
+		h.mark("lock", at, y+8, 2, solid, rl.Color{R: 206, G: 202, B: 226, A: 255})
+	default:
+		h.fightSign(signX, signY, 22, state == core.SpotFound)
 	}
 	if s == m.Next {
-		pointer(x+46, top-6+round(4*pulse(0.8)))
+		pointer(signX, signY-30+round(4*pulse(0.8)))
 	}
 	if i == m.Focus { // one name, so that none lies over another
 		half, below := textWidth(s.Title(), 2)/2, y+20
@@ -153,6 +153,51 @@ func (h *hud) spot(p *core.Profile, m *core.Map, i int) {
 		}
 		h.text(s.Title(), min(max(x, half+6), 634-half), below, 2, 0.5, ivory)
 	}
+}
+
+// fightSign is a square with crossed swords around x, y.
+func (h *hud) fightSign(x, y, r float32, beaten bool) {
+	box(x-r-2, y-r-2, 2*r+4, 2*r+4, ink)
+	box(x-r, y-r, 2*r, 2*r, amber)
+	z := float32(2)
+	if r < 20 {
+		z = 1
+	}
+	h.stampMark("swords", x, y, z, ink)
+	if beaten {
+		h.mark("check", x+r-2, y-r+14, 2, solid, gold)
+	}
+}
+
+// quietSign is a round sign around x, y with what the place is.
+func (h *hud) quietSign(s *core.Spot, x, y, r float32) {
+	rl.DrawCircleV(rl.Vector2{X: x, Y: y}, r+4, ink)
+	rl.DrawCircleV(rl.Vector2{X: x, Y: y}, r+2, rl.White)
+	rl.DrawCircleV(rl.Vector2{X: x, Y: y}, r, calm)
+	name := "ship"
+	if s.Town() {
+		name = "house"
+	}
+	h.stampMark(name, x, y, 1, rl.White)
+}
+
+// pinTip points from a round sign down to its place.
+func pinTip(x, y float32) {
+	for _, pass := range [...]struct {
+		grow float32
+		c    rl.Color
+	}{{2, ink}, {0, rl.White}} {
+		for k := range 6 {
+			half := float32(12-2*k) + pass.grow
+			box(x-half, y+float32(k)*2, 2*half, 2+pass.grow, pass.c)
+		}
+	}
+}
+
+// stampMark draws a mark with its middle at x, y and without an edge.
+func (h *hud) stampMark(name string, x, y, z float32, c rl.Color) {
+	m := marks[name]
+	h.stamp(rl.Rectangle{X: 1, Y: m.row, Width: m.w, Height: m.h}, round(x-m.w*z/2), round(y-m.h*z/2), z, 0, c)
 }
 
 // find shows what lies at a stop. Once it was looked at, it only stands there.
@@ -174,21 +219,6 @@ func (h *hud) find(w *core.World, s *core.Spot, seen bool) {
 	}
 	diamond(x, y, 9, ink)
 	diamond(x, y, 6, tint)
-}
-
-// prize shows what the boss of an open place still has, with its middle at x, y.
-// It returns where the sign ends above.
-func (h *hud) prize(part *core.Part, x, y float32) float32 {
-	const r = 22
-	box(x-r-2, y-r-2, 2*r+4, 2*r+4, ink)
-	box(x-r, y-r, 2*r, 2*r, amber)
-	box(x-r+3, y-r+3, 2*r-6, 2*r-6, rl.Color{R: 40, G: 32, B: 58, A: 255})
-	if part != nil {
-		drawPart(h.parts, part.Key, x, y+17, 0.4, rl.White)
-	} else {
-		h.mark("star", x+1, y+11, 2, solid, amber)
-	}
-	return y - r - 2
 }
 
 // twinkle is a small star at x, y that comes and goes.
@@ -221,14 +251,23 @@ func pointer(x, y float32) {
 func (h *hud) mapBar(p *core.Profile, m *core.Map) {
 	box(0, mapHeight, screenWidth, screenHeight-mapHeight, rl.Color{R: 24, G: 18, B: 34, A: 255})
 	s, a := m.Spot(), m.Spot().Area()
-	h.text(s.Title(), 18, 402, 3, 0, ivory)
+	title := float32(18)
+	switch { // the same sign as on the map
+	case s.Quiet():
+		h.quietSign(s, 34, 411, 12)
+		title = 58
+	case a != nil:
+		h.fightSign(32, 412, 12, false)
+		title = 54
+	}
+	h.text(s.Title(), title, 402, 3, 0, ivory)
 	switch {
 	case s.Stop != nil && p.Spot(s) == core.SpotFound:
 		h.paragraph(s.Stop.Text, 18, 432, 2, 0, 350, ivory)
 	case s.Stop != nil:
 		h.paragraph(s.Stop.Hint, 18, 432, 2, 0, 350, amber)
 	case a == nil && s.Town():
-		h.text("Town", 18, 440, 2, 0, locked)
+		h.text(core.TextQuiet, 18, 440, 2, 0, locked)
 	case a == nil:
 		h.text(p.Aim(), 18, 432, 2, 0, locked)
 		h.text(p.PartCount(), 18, 454, 2, 0, gold)

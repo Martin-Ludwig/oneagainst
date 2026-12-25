@@ -38,6 +38,8 @@ const (
 	textView      = "View"
 	textLook      = "Look"
 
+	TextQuiet = "Safe place"
+
 	// What a press did, or why it did nothing.
 	textEquipped      = "%s equipped"
 	textTakenOut      = "%s taken out, you keep it"

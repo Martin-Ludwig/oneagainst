@@ -60,6 +60,14 @@ def ship(u, v):
     if .5 < v < .72 and (-.35 < u < -.2 or -.05 < u < .1): return False
     if v > .5 and .3 < u < .48: return False
     return -.86 + abs(v - .62) * .3 < u < (.5 + (v - .34) * 2.2 if v < .56 else 1 - (v - .56) * 1.1)
+def swords(u, v):
+    y = 2 * v - 1
+    for x in (u, -u):
+        along, across = (x + y) / 2, (x - y) / 2
+        if abs(across) < .11 or .3 < along < .46 and abs(across) < .36: return True
+    return False
+def house(u, v):
+    return abs(u) < .12 + v * 1.75 if v < .5 else abs(u) < .74 and not (v > .64 and abs(u) < .2)
 def check(u, v):
     y = 2 * v - 1; return abs(y - (u + .35 if u < -.25 else -u * 1.05 - .16) - .3) < .36
 
@@ -69,7 +77,8 @@ MARKS = [('steel', steel, 8, 13), ('steelBig', steel, 12, 22), ('venom', venom, 
          ('coin', coin, 11, 11), ('star', star, 11, 11), ('lock', lock, 15, 18), ('path', path, 16, 16),
          ('dummy', dummy, 15, 16), ('gear', gear, 16, 16), ('onward', onward, 11, 10), ('slots', slots, 18, 18),
          ('scout', scout, 16, 13), ('booster', booster, 22, 27),
-         ('trophy', trophy, 15, 16), ('check', check, 14, 12), ('anvil', anvil, 20, 15), ('ship', ship, 24, 15)]
+         ('trophy', trophy, 15, 16), ('check', check, 14, 12), ('anvil', anvil, 20, 15), ('ship', ship, 24, 15),
+         ('swords', swords, 17, 17), ('house', house, 15, 14)]
 
 # Letters are five pixels wide, one hexadecimal pair for each of seven rows.
 FONT = dict(l.split(':', 1) for l in '''A:0E11111F111111 B:1E11111E11111E C:0E11101010110E D:1E11111111111E E:1F10101E10101F F:1F10101E101010 G:0E11101711110F
