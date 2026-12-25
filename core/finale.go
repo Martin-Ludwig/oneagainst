@@ -18,7 +18,7 @@ var firstLight = Area{
 		{"perfects", perfectsInARow(10)},
 		{"noheal", winWithoutHealing()},
 		{"time", winWithin(20 * time.Second)},
-		{"healthy", winHealthy(80)},
+		{"healthy", winHealthy(60)},
 	},
 }
 

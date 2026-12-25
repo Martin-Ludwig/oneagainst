@@ -135,6 +135,39 @@ func (h *hud) write(s string, x, y, z, align, edge float32, c rl.Color) {
 	}
 }
 
+// lot is a price tag that hangs from a cord, with its middle at x, y. swing moves
+// its lower end. Without a word it shows a coin.
+func (h *hud) lot(word string, x, y, swing, alpha float32) {
+	const tall = 44
+	z := float32(4)
+	if len(word) > 2 {
+		z = 2
+	}
+	wide := max(textWidth(word, z)+20, 38)
+	paper, edge := rl.Color{R: 252, G: 236, B: 192, A: 255}, rl.Color{R: 92, G: 52, B: 60, A: 255}
+	for row := float32(-14); row < tall+2; row += 2 {
+		at := round(x + swing*(row+14)/tall)
+		w := wide
+		switch { // the upper corners are cut
+		case row < -2:
+			box(at-1, y-tall/2+row, 2, 2, with(gold, alpha))
+			continue
+		case row < 12:
+			w -= 2 * (12 - max(row, 0))
+		}
+		box(at-w/2-2, y-tall/2+row, w+4, 2, with(edge, alpha))
+		if row >= 0 && row < tall {
+			box(at-w/2, y-tall/2+row, w, 2, with(paper, alpha))
+		}
+	}
+	box(round(x+swing*0.4)-2, y-tall/2+4, 4, 4, with(edge, alpha))
+	if word == "" {
+		h.mark("coin", x+swing*0.9, y+tall/2-5, 1.5, solid, with(rl.Color{R: 176, G: 104, B: 32, A: 255}, alpha))
+		return
+	}
+	h.write(word, x+swing*0.8, y+tall/2-8-z*7, z, 0.5, 0, with(edge, alpha))
+}
+
 // mark draws a sign centered on x with its foot at y.
 func (h *hud) mark(name string, x, y, z float32, how style, c rl.Color) {
 	m := marks[name]

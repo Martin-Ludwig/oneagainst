@@ -40,6 +40,7 @@ type scene struct {
 	stage     int
 	fights    *core.Fighter // with the stage it tells a new foe
 	hush      float32       // 0 is a sunny day, 1 the moment before a finisher
+	morning   float32       // how much of its colors the sky has, in a duel
 	hushColor rl.Color
 	sway      float32 // the camera moves around the line of the fight
 	rise      float32 // and up and down, where things stand at a distance
@@ -268,6 +269,7 @@ func (s *scene) follow(hero, foe *core.Fighter, stage int) {
 		l := lookOf(foe.Name)
 		s.stage, s.fights = stage, foe
 		s.foe = actor{fig: s.figure(l.figure), tint: l.tint, ring: ringOf(l.figure), home: foeX, dir: -1, hp: 1, x: 190, flowers: 10}
+		s.morning = 1
 	}
 	s.act(&s.hero, &s.foe, hero, foe, dt)
 	s.act(&s.foe, &s.hero, foe, hero, dt)

@@ -15,6 +15,11 @@ MATS = hero.MATS | {
     'coat':  (R('1c1830', '342e4c', '54506e', '848298', 'c8c8d4'), .2),               # the hero's coat without its blue
     'trim':  (R('30384c', '5c6c80', '94a8b4', 'd0e0e4', 'ffffff'), .5),
     'mask':  (R('6c5c74', 'a898a0', 'e0d2c8', 'fbf4e4', 'ffffff'), .3, .26),
+    'cord':  (R('6c4420', 'b07c38', 'e8bc60', 'fff0b0'), .5, .1),
+    'tag':   (R('7c6450', 'b09470', 'd8c090', 'f0deb0', 'fcf0cc'), .1, .1),
+    'bowl':  (R('4c5c94', '8c9cc8', 'd0d8ec', 'ffffff'), .5, .1),
+    'soup':  (R('8c4c24', 'd08838', 'f8c868'), .2, .2),
+    'steam': (R('d0c8dc', 'f0ecf4', 'ffffff'), 0, .4),
     'skin':  (R('1c1424', '32263a', '4c3c50', '6c586c'), .1),                          # gloves on both hands
 }
 SIZE = (W, H, W - OX, OY)
@@ -60,7 +65,34 @@ def head(c, p, neck):
 
 
 def draw(p):
-    return hero.draw(p, MATS, tails, wrap, head, left=True)
+    def dressed(c, neck, T):
+        wrap(c, neck, T)
+        if p.get('tied'): cord(c, p, neck - T @ np.array([0, 3.0, 0]), T)
+        if p.get('bowl'):                                    # soup for two, and it is still hot
+            at = np.array(p['handR'], float) * (1, 1, 0) + np.array([2.5, 2.6, 0])
+            c.blob(at, (5.6, 3.8, 6.0), 'bowl'); c.blob(at + (0, 2.4, 0), (5.2, 1.5, 5.6), 'soup')
+            for z, h in ((-2, 7), (1.6, 9)): c.tube([at + np.array([np.sin(j * 1.1 + z) * 1.1, 4.5 + j * h / 5, z]) for j in range(6)], [.8, .7, .3], 'steam')
+    return hero.draw(p, MATS, tails, dressed, head, left=True)
+
+
+def cord(c, p, chest, T):
+    """A golden cord around the arms, and a price tag round the neck."""
+    at = lambda v: chest + T @ np.array(v, float)
+    for y in (-9.4, -6.2, -3.0, .2): c.tube([at((8.2 * np.cos(a), y + .9 * np.sin(a), 10.2 * np.sin(a))) for a in np.linspace(-np.pi, np.pi, 25)], [1.15], 'cord')
+    c.poly([at(v) for v in ((9.6, -.6, 1.2), (9.6, -3.6, 4.2), (9.8, -11.0, 4.2), (9.8, -11.0, -3.4), (9.6, -3.6, -3.4))], 'tag', normal=(.6, .4, .6))
+    for y, w in ((-5.6, 4), (-8.4, 3)): c.dot(at((11, y, .4)), w, 1, hexc('8c70a0'))
+
+
+def small(p, k):
+    """The figure at k times its size, for one who stands further away."""
+    full = hero.Canvas
+
+    class Far(full):
+        def __init__(self, *a, **kw):
+            super().__init__(*a, **kw); self.world = np.eye(3) * k; self.stretched = True
+    hero.Canvas = Far
+    try: return draw(p)
+    finally: hero.Canvas = full
 
 
 def frames():
@@ -74,3 +106,15 @@ def frames():
     F['leap'] = [mix(idle, pose(pelvis=(-3, 12, 0), lean=18, footR=(-8, 0, 5), footL=(6, 0, -4), handR=(-6, 16, 10), blade=(0, -160, 0), flare=.8), .9), leap, leap | dict(wind=.6)]
     F['carry'] = [pose(pelvis=(-1, 19.2, 0), lean=-7, handR=(14, 25, 9), handL=(15, 25, -7), footR=(-6, 0, 4.5), footL=(7, 0, -4), wind=.3, nod=8) | dict(unarmed=True)]
     return F
+
+
+def stills():
+    """Poses only the pictures of the story and the roof need."""
+    bound = dict(unarmed=True, tied=True, handR=(2.5, 24, 8.5), handL=(3, 24, -8.5), elbowR=(-1, -.2, .8), elbowL=(-1, -.2, -.8), eyes='open')
+    seat = dict(pelvis=(-3, 13.5, 0), footR=(8, 0, 4.5), footL=(9, 0, -4), lean=-2)
+    return dict(
+        tied=pose(footR=(-3, 0, 4.5), footL=(3.5, 0, -4), pelvis=(0, 19.8, 0), lean=0, wind=.2) | bound,
+        tied_sit=pose(**seat, wind=.3, nod=-4) | bound | dict(handR=(12, 31, 10), handL=(6, 18, -9)),
+        bowl=pose(**seat, wind=.6, nod=4) | dict(unarmed=True, bowl=True, handR=(15, 23, 6), handL=(15, 23, -5), eyes='open'),
+        wave=pose(footR=(-3, 0, 4.5), footL=(3.5, 0, -4), pelvis=(0, 19.8, 0), lean=0, wind=.5, handR=(9, 41, 12), handL=(2, 18, -9)) | dict(unarmed=True, eyes='open'),
+    )

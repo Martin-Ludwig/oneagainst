@@ -7,7 +7,7 @@ import sys
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from scipy.ndimage import gaussian_filter as gf
-import clock, depth
+import another, clock, depth
 from depth import HORIZON, write
 from raster import Canvas, hexc, rot, slab
 from scene import C, W, blur, clamp, noise, over, ramp, save
@@ -53,7 +53,8 @@ def far():
 
 MIST = C('2c2450'), C('5c4070')                          # near and far: the last of the night
 SLATE = [hexc(c) for c in ('1c1634', '30284c', '4e4064', '7c6078', 'd8a088')]
-MATS = clock.METAL | {'slate': (SLATE, .2), 'patina': ([hexc(c) for c in ('10242e', '1e4448', '356860', '4c8878', '7cb49c')], .3)}
+MATS = clock.METAL | {'slate': (SLATE, .2), 'seat': ([hexc(c) for c in ('2c1a4c', '4c2e78', '7448a4', 'a478cc')], .2), 'gilt': ([hexc(c) for c in ('3a2230', '6c4438', 'a87448', 'e0b06c')], .4), 'hide': ([hexc(c) for c in ('24161c', '44282c', '6c4038', '98604c', 'c89070')], .2), 'strap': ([hexc(c) for c in ('2c1c18', '5c3c24', '94683c', 'd0a060')], .4),
+        'patina': ([hexc(c) for c in ('10242e', '1e4448', '356860', '4c8878', '7cb49c')], .3)}
 
 
 def misty(img, k): return depth.misty(img, k, *MIST, C('161230'), C('a094b8'), .72, .7)
@@ -96,13 +97,44 @@ def bell(a):
     return hung(c, x, k, w / 2, h - 4)
 
 
+def chair(a):
+    """One of many, all of them empty. They look at the case and not at the fight."""
+    x, k = a; q = k * .86; c = Canvas(40, 50, 20, 3, yaw=30, pitch=12)
+    for px in (-8, 8):
+        for pz in (-8, 8): c.tube([(px * q, 0, pz * q), (px * q, 16 * q, pz * q)], [1.1], 'gilt')
+    c.hull((0, 18 * q, 0), slab(9.5 * q, 2.4 * q, 9.5 * q, .5), 'seat')
+    for z in (-8, 8): c.tube([(-8 * q, 18 * q, z * q), (-11 * q, 42 * q, z * q)], [1.1], 'gilt')
+    c.hull((-10 * q, 36 * q, 0), slab(1.4 * q, 6 * q, 8.5 * q, .5), 'seat', R=rot('z', 7)); c.tube([(-11 * q, 43 * q, -8 * q), (-11 * q, 43 * q, 8 * q)], [1.2], 'gilt')
+    return hung(c, x, k, 20, 47)
+
+
+def case(a):
+    """The suitcase of the auctioneer on a folding stand. It is his desk."""
+    x, k = a; c = Canvas(56, 56, 28, 3, yaw=-14, pitch=12); q = k
+    for z in (-5, 5):
+        for s in (-1, 1): c.tube([(-13 * s * q, 0, z * q), (13 * s * q, 21 * q, z * q)], [1.2], 'gilt')
+    c.hull((0, 33 * q, 0), slab(21 * q, 12.5 * q, 6 * q, 2), 'hide')
+    for px in (-12, 12): c.hull((px * q, 33 * q, 0), slab(1.9 * q, 13 * q, 6.6 * q, .8), 'strap')
+    for px in (-20, 20):
+        for y in (22, 44): c.blob((px * q, y * q, 4.6 * q), 2.4 * q, 'brass')
+    c.tube([(-5 * q, 45.5 * q, 0), (-4 * q, 50 * q, 0), (4 * q, 50 * q, 0), (5 * q, 45.5 * q, 0)], [1.3], 'strap')
+    return hung(c, x, k, 28, 53)
+
+
+def friend(a):
+    x, k, size = a; img = another.small(another.stills()['tied'], size)[0]
+    return x, k, k, False, misty(img, .94), another.W - another.OX, another.H - another.OY
+
+
 RAILS = [x for x in range(-60, 720, 41) if not 520 < x < 575]                                # here a piece is missing: the way down
 POSTS = [(258, .505, 46, 0), (506, .51, 60, 0), (588, .51, 60, 0), (636, .60, 104, 1), (150, .505, 60, 0)]
+
+CHAIRS = [(x + 10 * i, k) for i, k in enumerate((.70, .58)) for x in (240, 268, 296)]
 
 
 def mid():
     with ProcessPoolExecutor() as ex:
-        jobs = [ex.submit(f, a) for f, l in ((rail, RAILS), (pinnacle, POSTS), (bell, [(46, .66)])) for a in l]
+        jobs = [ex.submit(f, a) for f, l in ((rail, RAILS), (pinnacle, POSTS), (bell, [(46, .66)]), (chair, CHAIRS), (case, [(338, .78)]), (friend, [(612, .72, .74)])) for a in l]
         write('roof', [j.result() for j in jobs], 'scene_roof.py')
 
 

@@ -59,7 +59,7 @@ func (s *scene) draw(hero, foe *core.Fighter, progress float32) {
 	first()
 	second()
 	if s.foe.leaps() && !foe.Alive() {
-		s.drawNote()
+		s.drawTickets()
 	}
 	s.drawFlowers(&s.foe, foe)
 	s.drawFlowers(&s.hero, hero)

@@ -45,7 +45,7 @@ Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, e
 | 27 | Dorf in Highbough: Händler, Quests, Schmied (Ausrüstung zieht aus dem Startmenü dorthin, neu: Stücke verbessern). `core/village.go`, `core/quest.go`, `village.go`, `art/village.py`, Schild für Städte auf der Karte | Projekt, `claude/project-thread-6km57o` | fertig 25.12.2026, Schilder 0.28.0, Dorf 0.29.0 |
 | 28 | Mehr Inhalte fürs Dorf aus dem Story-Dokument: Quests, Zeilen (`core/content.go`, `core/quest.go`, `core/village.go`, `village.go`) | Projekt, `claude/project-thread-6km57o` | fertig 25.12.2026, 0.30.0 |
 | 29 | Ersten Akt polieren: Ergebnis eines Laufs (`fight.go`, `goals.go`, `core/run.go`), Hinweis zum nächsten Rang auf der Karte, kleine Fehler | Projekt, `claude/project-thread-odwmqx` | fertig 25.12.2026, 0.31.0 |
-| 30 | Finale des ersten Akts umbauen (`core/finale.go`, `leap.go`, `story.go`, das Dach, `art/story.py`, Texte dazu). Achtung, Spoiler: Martin nichts davon verraten | Projekt, `claude/project-thread-cqmchu` | belegt 25.12.2026 |
+| 30 | Finale des ersten Akts umbauen (`core/finale.go`, `leap.go`, `story.go`, das Dach, `art/story.py`, Texte dazu). Achtung, Spoiler: Martin nichts davon verraten | Projekt, `claude/project-thread-cqmchu` | fertig 25.12.2026, 0.32.0 |
 
 Höchstens zwei Gebiete gleichzeitig. Aufgabe 1 zuerst, denn jedes weitere Gebiet macht den Start sonst schwerer.
 

@@ -9,12 +9,13 @@ from PIL import Image, ImageDraw, ImageFont
 import skillpaint as sp
 
 SETS = 'basic fire wild earth forest ritual frost shadow illusion storm clockwork mesmer neon'.split()
+EXTRA = [('magpie_gavel', 2), ('magpie_auction', 1), ('magpie_shiny', 1), ('magpie_print', 1)]    # of a single foe, not in the design
 COLS = 12
 
 
 def painters():
     out = {}
-    for s in SETS:
+    for s in [*SETS, 'magpie']:
         try: m = importlib.import_module('skillicons_' + s)
         except ModuleNotFoundError as e:
             if e.name != 'skillicons_' + s: raise
@@ -53,7 +54,7 @@ def main():
             ims = [paint(P, *q) for q in flat]
             contact([ims[i:i + 5] for i in range(0, len(ims), 5)], f'{out}/check-{s}.png', 4, True)
         return
-    order = [(s['id'], k) for s in d['sets'] for k in d['skills'] if k['set'] == s['id']]
+    order = [(s['id'], k) for s in d['sets'] for k in d['skills'] if k['set'] == s['id']] + [('magpie', {'id': k, 'stages': [None] * n}) for k, n in EXTRA]
     total = sum(len(k['stages']) for _, k in order)
     top = -(-total // COLS) * 48
     st = d['vocabulary']['statuses']
@@ -89,7 +90,7 @@ def main():
 def owner_sheet(d, groups, st, status, name):
     """All icons at 2x, grouped by set, skills separated by a gap."""
     F = ImageFont.load_default(size=16); per = 13; c = 100
-    names = {s['id']: s['name'] for s in d['sets']}
+    names = {s['id']: s['name'] for s in d['sets']} | {'magpie': 'Finale'}
     lines = []
     for s, rows in groups.items():
         lines.append(names[s]); cur, x = [], 0

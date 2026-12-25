@@ -22,6 +22,10 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	if r.Area.Stages > 1 {
 		progress = float32(r.Stage-1) / float32(r.Area.Stages-1)
 	}
+	if r.Area.Duel { // it is always the same hour, but the sky shows what the foe has sold of it
+		view.morning = approach(view.morning, r.Enemy.Morning(), 2.5, rl.GetFrameTime())
+		progress = view.morning
+	}
 	view.draw(hero, foe, progress)
 	h.shade()
 
@@ -66,11 +70,19 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	if r.LevelUp > 0 {
 		h.text("Level "+strconv.Itoa(r.Level), heroX, 84, 3, 0.5, with(rl.White, float32(r.LevelUp)/float32(400*time.Millisecond)))
 	}
-	if !r.Fleeing() {
+	if e := &r.Enemy; e.Late && e.Since < morningShown && !r.Fleeing() {
+		h.text(core.TextMorning, heroX, 54, 3*pop(e.Since), 0.5, with(gold, 4*(1-float32(e.Since)/float32(morningShown))))
+	} else if !r.Fleeing() {
 		h.headline(r)
 	}
 	h.frame(r.ButtonList)
 }
+
+// morningShown is how long it is said that the morning is for sale.
+const morningShown = 2400 * time.Millisecond
+
+// lotX is where the price tag hangs on a button, beside the HP above it.
+var lotX = [...]float32{0, 32, -34, -30}
 
 // drawArrival is shown while the pictures of an area are on their way.
 func drawArrival(r *core.Run, view *scene, h *hud) {
@@ -111,7 +123,7 @@ func (h *hud) duel(view *scene, hero, foe *core.Fighter, overtime int, names boo
 		d := view.dial()
 		h.ring(d, hero)
 		h.counter(d, hero)
-		h.intent(d, foe)
+		h.intent(d, foe, hero)
 		h.health(foe, foeX)
 		h.statuses(&h.foe, foe, foeX+max(122, d.r+16), 1)
 		if overtime > 0 {
@@ -235,6 +247,8 @@ func (h *hud) verdict(f, foe *core.Fighter, x float32) {
 	}
 	if l := foe.Lost; l.Broken && l.Age < shown {
 		say(core.TextInterrupted, l.Age, 146, 4, gold)
+	} else if l.Kept && l.Age < shown {
+		say(core.TextNoSale, l.Age, 146, 5, gold)
 	}
 }
 
@@ -380,15 +394,21 @@ func (h *hud) counter(d dial, f *core.Fighter) {
 
 // intent shows over the shoulder of the foe what it is loading and how far it is
 // in its combo. A big move comes flying at the hero: that is the moment to
-// interrupt it or to guard.
-func (h *hud) intent(d dial, f *core.Fighter) {
+// interrupt it or to guard. An auction flies at the skill that is for sale.
+func (h *hud) intent(d dial, f, hero *core.Fighter) {
 	c := f.Current()
 	if c == nil {
 		return
 	}
+	toX, toY := float32(heroX+18), float32(176)
+	for i, c := range hero.Chains {
+		if c.Called {
+			toX, toY = skillX[i]+lotX[i], skillY-skillSize/2-30
+		}
+	}
 	flight := func(p float32) (x, y float32) {
 		top := d.top - 14
-		return d.x + (heroX+18-d.x)*p, top + (176-top)*p*p*p - sin(p*math.Pi)*24
+		return d.x + (toX-d.x)*p, top + (toY-top)*p*p*p - sin(p*math.Pi)*24
 	}
 	m := f.Bar.Move
 	switch {
@@ -407,7 +427,13 @@ func (h *hud) intent(d dial, f *core.Fighter) {
 			color = rl.White
 		}
 		h.framed(m.Skill, m.Stage, x, y, 56, 4, color, rl.White)
-		h.text(m.Name, d.x, max(d.top-80, 6), 3, 0.5, rl.ColorLerp(lightOf(m), rl.White, 0.4))
+		name := m.Name
+		if m.Sells() {
+			if name = core.TextOnce; p >= 0.5 {
+				name = core.TextTwice
+			}
+		}
+		h.text(name, d.x, max(d.top-80, 6), 3, 0.5, rl.ColorLerp(lightOf(m), rl.White, 0.4))
 	case h.greeting: // its name is there
 	case m != nil && m.Skill.Slot != core.Auto || c.Stage > 0:
 		next, alpha := c.Next(), float32(1)
@@ -514,7 +540,9 @@ func (h *hud) skill(f, foe *core.Fighter, i int, x float32, names bool) {
 	h.framed(c.Skill, c.Stage, at, y, skillSize, edge, line, tint)
 	left, top := at-skillSize/2, y-skillSize/2
 
-	if c.Cooldown > 0 {
+	if now.Sold > 0 {
+		h.lot(strconv.Itoa(int((now.Sold+time.Second-1)/time.Second)), at, y-18, 0, 1)
+	} else if c.Cooldown > 0 {
 		share := 1 - float32(c.Cooldown)/float32(c.Skill.Cooldown)
 		h.pictureShare(c.Skill, c.Stage, at, y, skillSize, share, rl.Color{R: 190, G: 184, B: 200, A: 255})
 		h.text(strconv.Itoa(int((c.Cooldown+time.Second-1)/time.Second)), at, y-24, 7, 0.5, rl.White)
@@ -561,6 +589,10 @@ func (h *hud) skill(f, foe *core.Fighter, i int, x float32, names bool) {
 		box(x-54, 472, 108, 8, ink)
 		box(x-w/2, 474, w, 4, rl.White)
 	}
+	if now.Called { // it hangs over the edge and gets nervous
+		p := foe.Bar.Progress()
+		h.lot("", at+lotX[i], top-22, sin(float32(foe.Bar.Time.Seconds())*(7+4*float32(int(p*2))))*(5+5*p), 1)
+	}
 	if names {
 		h.text(next.Name, x, 456, 2, 0.5, ivory)
 	}
@@ -593,7 +625,7 @@ func (h *hud) energy(f *core.Fighter) {
 func (h *hud) result(g *core.Game, r *core.Run) {
 	in := smooth(float32(r.Ended) / float32(500*time.Millisecond))
 	if r.Outcome == core.Won {
-		if r.Area.Mirror { // nobody has won
+		if r.Area.Duel { // nobody has won
 			h.text(fmt.Sprintf(core.TextGotAway, r.Area.Boss.Name), 320, 52, 5, 0.5, with(rl.White, in))
 		} else {
 			h.text(core.TextVictory, 320, 40, 9, 0.5, with(rl.White, in))
@@ -621,7 +653,11 @@ func (h *hud) result(g *core.Game, r *core.Run) {
 		box(0, 0, screenWidth, screenHeight, with(rl.Color{R: 12, G: 8, B: 18, A: 170}, in))
 		h.text(core.TextDefeated, 320, 40, 7, 0.5, with(rl.Color{R: 207, G: 198, B: 214, A: 255}, in))
 		h.trail(r.Area.Stages, r.Stage, 320, 116, 22, in)
-		h.text(core.TextRunLost, 320, 346, 3, 0.5, with(rl.Color{R: 207, G: 198, B: 214, A: 255}, in))
+		last, z := core.TextRunLost, float32(3)
+		if r.Area.Duel { // the one who won has the last word
+			last, z = r.Area.Boss.Name+": "+core.TextMoreLots, 2
+		}
+		h.text(last, 320, 346, z, 0.5, with(rl.Color{R: 207, G: 198, B: 214, A: 255}, in))
 	}
 	// Goals reached on the way, also in a run that was lost.
 	first := float32(308)

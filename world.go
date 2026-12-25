@@ -98,15 +98,15 @@ var sceneries = map[string]scenery{
 
 	"First Light": {
 		layers: "roof", early: rl.Vector2{X: 24, Y: 286}, light: [2]rl.Color{rl.White, rl.White},
-		day: [3][2]rl.Color{ // the only morning, and it does not wait
-			{{R: 255, G: 255, B: 255, A: 255}, {R: 255, G: 255, B: 255, A: 255}},
-			{{R: 255, G: 255, B: 255, A: 255}, {R: 255, G: 255, B: 255, A: 255}},
+		day: [3][2]rl.Color{ // the only morning. Here it is not the way to the boss, but how much of it is sold
+			{{R: 96, G: 108, B: 150, A: 255}, {R: 140, G: 146, B: 186, A: 255}},
+			{{R: 178, G: 168, B: 192, A: 255}, {R: 196, G: 192, B: 214, A: 255}},
 			{{R: 255, G: 255, B: 255, A: 255}, {R: 255, G: 255, B: 255, A: 255}},
 		},
 		night:  rl.Color{R: 70, G: 56, B: 104, A: 255},
-		rays:   [2]float32{0.8, 0.8},
-		flower: "cog", petals: [2]rl.Color{{R: 156, G: 236, B: 208, A: 255}, {R: 28, G: 116, B: 120, A: 255}},
-		bloom: rl.Color{R: 90, G: 210, B: 190, A: 255}, soul: rl.Color{R: 156, G: 236, B: 208, A: 255},
+		rays:   [2]float32{0, 0.8},
+		flower: "cog", petals: [2]rl.Color{{R: 252, G: 224, B: 128, A: 255}, {R: 154, G: 92, B: 192, A: 255}},
+		bloom: rl.Color{R: 255, G: 200, B: 100, A: 255}, soul: rl.Color{R: 208, G: 152, B: 236, A: 255},
 		tufts: "parts", stiff: [4]bool{true, true, true, true}, stands: roofStands,
 		air: []weather{{count: 24, vx: -7, vy: -4, size: 4, color: rl.Color{R: 255, G: 204, B: 150, A: 255}, glows: true, flicker: 1.5}}, // dust in the first light
 	},
@@ -211,7 +211,7 @@ var looks = map[string]look{
 	"Polisher":       {"polisher", rl.White},
 	"The Timekeeper": {"keeper", rl.White},
 
-	"Another": {"another", rl.White},
+	"Baron Magpie": {"magpie", rl.White},
 
 	"Scrapcat":  {"scrapcat", rl.White},
 	"Doorman":   {"doorman", rl.White},
@@ -237,7 +237,7 @@ func lookOf(foe string) look {
 }
 
 // rings are the radii of the ring that fits around a large figure.
-var rings = map[string]float32{"locust": 108, "mother": 113, "lich": 113, "mantis": 106, "keeper": 118, "mainframe": 118}
+var rings = map[string]float32{"locust": 108, "mother": 113, "lich": 113, "mantis": 106, "keeper": 118, "mainframe": 118, "magpie": 108}
 
 func ringOf(figure string) float32 {
 	if r, ok := rings[figure]; ok {

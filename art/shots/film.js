@@ -23,8 +23,8 @@ server.listen(0, async () => {
   const browser = await playwright.chromium.launch({args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']});
   const page = await browser.newPage({viewport: {width: 640, height: 480}});
   page.on('pageerror', e => console.log('ERROR', e.message));
-  await page.addInitScript(() => {
-    localStorage.setItem('oneagainst.save', JSON.stringify({rank: 20, gold: 99, supplies: 200}));
+  await page.addInitScript(roof => {
+    localStorage.setItem('oneagainst.save', JSON.stringify({rank: 20, gold: 99, supplies: 200, ...roof}));
     let seed = 12345, now = 1000, queue = [], gl;
     crypto.getRandomValues = a => {
       const bytes = new Uint8Array(a.buffer, a.byteOffset, a.byteLength);
@@ -47,7 +47,7 @@ server.listen(0, async () => {
       for (const f of due) f(now);
       return keep && gl ? gl.canvas.toDataURL('image/png') : null;
     };
-  });
+  }, area == 6 ? {seen: ['visit', 'shadow', 'magpie'], challenges: ['basic', 'fire', 'wild', 'ritual', 'clockwork', 'neon'].map(id => id + '/boss')} : {});
   await page.goto(`http://127.0.0.1:${server.address().port}/`);
   const run = async n => { for (let i = 0; i < n; i++) await page.evaluate(() => step()); };
   const tap = async (x, y) => {

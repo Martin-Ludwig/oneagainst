@@ -52,6 +52,9 @@ func TestAPartIsFoundOnce(t *testing.T) {
 		}
 		wait(g, continueAfter+frame)
 		g.Update(Input{Back: true}, 0)
+		if _, ok := g.Screen.(*Story); ok { // some parts bring a visitor
+			g.Update(Input{Back: true}, 0)
+		}
 		if _, ok := g.Screen.(*Map); !ok {
 			t.Fatalf("%s: does not lead to the map", part.Name)
 		}
