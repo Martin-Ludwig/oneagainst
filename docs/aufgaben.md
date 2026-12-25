@@ -35,6 +35,7 @@ Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, e
 | 17 | Ausrüstung Stufe 3: neue Stücke in Booster-Packs, zuerst ein Satz aus Cinder Works | – | frei |
 | 18 | Ausrüstung, Beute und Edelsteine für neue Spieler verständlich machen (ein Bildschirm statt zwei) | Projekt | fertig 25.12.2026, 0.19.0 |
 | 19 | Mehr räumliche Tiefe in den Hintergründen (`depth.go`, `art/depth.py`, Vorbilder `art/scene_meadow.py` und `art/scene_tower.py`) | Projekt | Green Meadow fertig in 0.20.0, Midnight Tower in 0.21.0. Offen: Cinder Works, Jungle, Graveyard, Neon Alley, am besten erst nach dem Test auf dem RG 35 |
+| 20 | Arc 1: Schiff auf dem Startbildschirm, Bildschirm „Ship“, Fundszenen, Dach in der Gebietsliste, Auftakt und Ende (`core/ship.go`, `ship.go`) | Projekt, World Builder | belegt 25.12.2026, `claude/project-thread-8c3r7b`. Bilder dazu und der Kampf gegen Another laufen in eigenen Threads |
 
 Höchstens zwei Gebiete gleichzeitig. Aufgabe 1 zuerst, denn jedes weitere Gebiet macht den Start sonst schwerer.
 
