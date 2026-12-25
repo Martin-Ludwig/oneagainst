@@ -124,8 +124,8 @@ func (p *Profile) hero(l Loadout) Fighter {
 	return f
 }
 
-// Equipment is the screen that shows the four pieces and the skill in each.
-// From here the player goes on to its imprints or its gem.
+// Equipment is the screen that shows the four pieces, each with its skill and
+// its gem. Everything the player changes about them starts here.
 type Equipment struct {
 	ButtonList
 	Slot     int  // the one described
@@ -138,24 +138,30 @@ func (g *Game) showEquipment(practice bool, slot int, back func()) {
 	e := &Equipment{Practice: practice, back: back, game: g}
 	for i, piece := range Pieces {
 		e.Buttons = append(e.Buttons, Button{Label: piece.Name, Area: pieceSlot(i), Key: Key(i + 1), Do: func() {
-			if e.Slot == i { // a second tap
-				e.change()
+			if g.Keys && e.Slot == i { // a second press goes on to its skill
+				e.Selected = e.Skills
+				return
 			}
 			e.Slot, e.Selected = i, i
 		}})
 	}
 	e.Skills = len(e.Buttons)
-	label := textImprint
-	if practice { // there everything can be tried, and the gems are those of the runs
-		label = textChange
-	}
-	e.Buttons = append(e.Buttons, Button{Label: label, Area: Rect{454, 384, 180, 92}, Do: e.change})
-	if !practice {
-		e.Buttons = append(e.Buttons, Button{Label: textGems, Area: Rect{454, 280, 180, 92}, Do: e.gems})
-	}
-	e.Buttons = append(e.Buttons, Button{Label: textBack, Area: Corner, Do: back})
 	e.Slot, e.Selected = slot, slot
+	e.layout()
 	g.Screen = e
+}
+
+// layout adds the buttons for the chosen piece.
+func (e *Equipment) layout() {
+	e.Buttons = append(e.Buttons[:e.Skills], Button{Label: textSkill, Area: actionArea, Do: e.skills})
+	if !e.Practice { // the training uses the gems of the runs
+		label := textAddGem
+		if e.game.Profile.GemIn(e.Slot) != nil {
+			label = textGem
+		}
+		e.Buttons = append(e.Buttons, Button{Label: label, Area: Rect{454, 280, 180, 92}, Do: e.gems})
+	}
+	e.Buttons = append(e.Buttons, Button{Label: textBack, Area: Corner, Do: e.back})
 }
 
 // pieceSlot is the place of a piece on the screen. They lie in the same order as
@@ -179,16 +185,11 @@ func (p *Profile) loadout(practice bool) *Loadout {
 // again shows the same piece after the player was elsewhere.
 func (e *Equipment) again() { e.game.showEquipment(e.Practice, e.Slot, e.back) }
 
-func (e *Equipment) change() {
-	e.game.showImprint(e.Practice, SkillByID(e.Loadout()[e.Slot]), e.again)
+func (e *Equipment) skills() {
+	e.game.showSkills(e.Practice, SkillByID(e.Loadout()[e.Slot]), e.again)
 }
 
-func (e *Equipment) gems() {
-	e.game.showWorkshop(e.again)
-	w := e.game.Screen.(*Workshop)
-	w.choose(e.Slot)
-	w.Selected = e.Slot
-}
+func (e *Equipment) gems() { e.game.showGems(e.Slot, e.again) }
 
 // Update handles one frame of input.
 func (e *Equipment) Update(in Input, _ time.Duration) {
@@ -201,4 +202,5 @@ func (e *Equipment) Update(in Input, _ time.Duration) {
 	if in.moved() && e.Selected < e.Skills {
 		e.Slot = e.Selected
 	}
+	e.layout()
 }

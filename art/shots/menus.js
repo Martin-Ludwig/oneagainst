@@ -29,11 +29,11 @@ module.exports = async ({shot, tap, wait, save, page}) => {
   await shot('keys-achievements');
   await key('b', 'b', 'ArrowDown', 'ArrowLeft', 'ArrowLeft', 'a');
   await shot('keys-equipment');
-  await key('y', 'a');
-  await shot('keys-imprint');
-  await key('b', 'b', 'ArrowRight', 'a');
-  await shot('keys-workshop');
-  await key('b', 'ArrowRight', 'ArrowRight', 'a');
+  await key('y', 'a', 'a');
+  await shot('keys-skills');
+  await key('b', 'ArrowDown', 'ArrowRight', 'a');
+  await shot('keys-gems');
+  await key('b', 'b', 'ArrowRight', 'ArrowRight', 'a');
   await shot('keys-options');
   await key('b', 'ArrowUp', 'a', 'ArrowLeft', 'ArrowLeft', 'a', 'a');
   await wait(2500);

@@ -1,0 +1,194 @@
+package core
+
+import (
+	"fmt"
+	"slices"
+	"time"
+)
+
+// Known is how far the player has come with a skill or a gem.
+type Known int
+
+const (
+	Unfound Known = iota
+	Found         // costs something the first time
+	Ready         // can be used for free
+	InUse
+)
+
+// SkillList is the screen with all skills that fit into one piece of equipment.
+// Choosing one only describes it, a button of its own equips it.
+type SkillList struct {
+	ButtonList
+	Slot     int // of the piece
+	Page     int
+	Cells    []*Skill // the skills on the page, their buttons come first
+	Focus    *Skill   // the one described
+	Practice bool     // for the training, where the player may use everything
+
+	skills []*Skill // all that fit the piece
+	back   func()
+	game   *Game
+}
+
+// cellsPerPage is how many skills or gems are shown at once, in rows of
+// cellsPerRow.
+const (
+	cellsPerPage = 6
+	cellsPerRow  = 3
+)
+
+// cellArea is the place of the i-th skill or gem on a page.
+func cellArea(i int) Rect {
+	return Rect{4 + 212*int32(i%cellsPerRow), 80 + 104*int32(i/cellsPerRow), 208, 100}
+}
+
+// actionArea is where the button lies that does something with what is described.
+var actionArea = Rect{454, 384, 180, 92}
+
+// pagesFor is how many pages n skills or gems fill.
+func pagesFor(n int) int {
+	return (n + cellsPerPage - 1) / cellsPerPage
+}
+
+// pageButtons are the arrows of a list, if it has more than one page.
+func pageButtons(pages int, turn func(pages int)) []Button {
+	if pages < 2 {
+		return nil
+	}
+	return []Button{
+		{Label: textPrevious, Area: Rect{484, 0, 76, 76}, Key: KeyL, Do: func() { turn(-1) }},
+		{Label: textNext, Area: Rect{564, 0, 76, 76}, Key: KeyR, Do: func() { turn(1) }},
+	}
+}
+
+// showSkills opens the piece that takes s and describes s.
+func (g *Game) showSkills(practice bool, s *Skill, back func()) {
+	m := &SkillList{Slot: PieceFor(s), Practice: practice, back: back, game: g}
+	// What the player has found comes first.
+	var unfound []*Skill
+	for _, s := range Skills {
+		switch {
+		case !Pieces[m.Slot].fits(s):
+		case m.State(s) != Unfound:
+			m.skills = append(m.skills, s)
+		case slices.ContainsFunc(Areas, func(a Area) bool { return a.ID == s.Set }):
+			unfound = append(unfound, s)
+		}
+	}
+	m.skills = append(m.skills, unfound...)
+	i := max(slices.Index(m.skills, s), 0)
+	m.Page, m.Focus = i/cellsPerPage, m.skills[i]
+	m.layout()
+	m.Selected = i % cellsPerPage
+	g.Screen = m
+}
+
+// Loadout is the one the player works on.
+func (m *SkillList) Loadout() *Loadout {
+	return m.game.Profile.loadout(m.Practice)
+}
+
+// State is how far the player has come with s.
+func (m *SkillList) State(s *Skill) Known {
+	return m.game.known(s, m.Practice)
+}
+
+// Pages is the number of pages to look through.
+func (m *SkillList) Pages() int { return pagesFor(len(m.skills)) }
+
+func (m *SkillList) turn(pages int) {
+	m.Page = (m.Page + pages + m.Pages()) % m.Pages()
+	m.Focus = m.skills[m.Page*cellsPerPage]
+	m.layout()
+	m.Selected = 0
+}
+
+// layout rebuilds the buttons for the page and the skill described.
+func (m *SkillList) layout() {
+	first := m.Page * cellsPerPage
+	m.Cells = m.skills[first:min(first+cellsPerPage, len(m.skills))]
+	m.Buttons = m.Buttons[:0]
+	for i, s := range m.Cells {
+		m.Buttons = append(m.Buttons, Button{Label: s.Name, Area: cellArea(i), Do: func() {
+			m.Focus = s
+			m.layout()
+			m.next(m.game.Keys)
+		}})
+	}
+	if b, ok := m.game.equipButton(m.Focus, m.Practice, actionArea, func() {
+		m.layout()
+		m.Selected = slices.Index(m.Cells, m.Focus)
+	}); ok {
+		m.Buttons = append(m.Buttons, b)
+	}
+	m.Buttons = append(m.Buttons, pageButtons(m.Pages(), m.turn)...)
+	m.Buttons = append(m.Buttons, Button{Label: textBack, Area: Corner, Do: m.back})
+}
+
+// Update handles one frame of input.
+func (m *SkillList) Update(in Input, _ time.Duration) {
+	if in.Back {
+		m.back()
+		return
+	}
+	m.press(in)
+	// Whoever walks through the skills with keys wants to read before choosing.
+	if in.moved() && m.Selected < len(m.Cells) && m.Focus != m.Cells[m.Selected] {
+		m.Focus = m.Cells[m.Selected]
+		m.layout()
+	}
+}
+
+// Action is the button that does something with what is described, or -1 if
+// there is nothing to do.
+func (l *ButtonList) Action() int {
+	return slices.IndexFunc(l.Buttons, func(b Button) bool { return b.Label == textEquip || b.Label == textTakeOut })
+}
+
+// next selects that button after a choice with keys, so that the next press does
+// it.
+func (l *ButtonList) next(keys bool) {
+	if i := l.Action(); keys && i >= 0 && !l.Buttons[i].Disabled {
+		l.Selected = i
+	}
+}
+
+// known is how far the player has come with a skill. In the training everything
+// is ready.
+func (g *Game) known(s *Skill, practice bool) Known {
+	p := &g.Profile
+	switch {
+	case p.loadout(practice)[PieceFor(s)] == s.ID:
+		return InUse
+	case practice || p.Imprinted(s):
+		return Ready
+	case p.Owns(s.ID):
+		return Found
+	}
+	return Unfound
+}
+
+// equipButton puts a skill into its piece. The first time that costs material.
+// There is no button if the skill is in use or not found yet.
+func (g *Game) equipButton(s *Skill, practice bool, area Rect, then func()) (b Button, ok bool) {
+	state := g.known(s, practice)
+	if state != Found && state != Ready {
+		return Button{}, false
+	}
+	b = Button{Label: textEquip, Area: area}
+	if state == Found && !g.Profile.canImprint(s) {
+		b.Disabled, b.Why = true, textTooLittle
+	}
+	b.Do = func() {
+		if state == Found {
+			g.Profile.imprint(s)
+		} else {
+			g.Profile.loadout(practice)[PieceFor(s)] = s.ID
+		}
+		g.save()
+		g.tell(fmt.Sprintf(textEquipped, s.Name))
+		then()
+	}
+	return b, true
+}

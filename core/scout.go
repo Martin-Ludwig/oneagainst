@@ -1,6 +1,7 @@
 package core
 
 import (
+	"fmt"
 	"slices"
 	"time"
 )
@@ -27,7 +28,9 @@ func (g *Game) canHire(a Area) bool {
 // last step.
 func (g *Game) hire(a Area, back func()) {
 	g.Profile.Gold -= ScoutPrice(a)
-	g.scout(a)
+	if done := g.scout(a); done < ScoutSteps {
+		g.tell(fmt.Sprintf(textScoutBack, done, ScoutSteps))
+	}
 	g.save()
 	g.openPack(back)
 }
@@ -92,13 +95,14 @@ func (g *Game) fillPack(set string) []string {
 }
 
 // Pack is the screen of a booster pack: closed at first, then with everything
-// that was in it.
+// that was in it. New skills can be equipped right here.
 type Pack struct {
 	ButtonList
 	Set    *Set // where it comes from
 	Skills []*Skill
+	Focus  *Skill // the one described, nil if there are none
 	Scrap  int
-	Raw    int // stones of the set
+	Raw    int // shards of the gem of the set
 	Open   bool
 	Age    time.Duration // since it was opened, or shown as long as it is closed
 	back   func()
@@ -131,15 +135,31 @@ func (p *Pack) layout() {
 		return
 	}
 	early := p.Age < packShown
-	try := Button{Label: textImprint, Area: Rect{50, 392, 260, 88}, Disabled: early, Do: p.equip}
 	if len(p.Skills) == 0 {
-		try.Label, try.Do = textWorkshop, func() { p.game.showWorkshop(p.back) }
+		p.Buttons = []Button{{Label: textContinue, Area: Rect{190, 392, 260, 88}, Disabled: early, Do: p.back}}
+		return
 	}
-	p.Buttons = []Button{
-		try,
-		{Label: textContinue, Area: Rect{330, 392, 260, 88}, Disabled: early, Do: p.back},
+	p.Buttons = p.Buttons[:0]
+	left := 320 - 106*int32(len(p.Skills))
+	for i, s := range p.Skills {
+		p.Buttons = append(p.Buttons, Button{Label: s.Name, Area: Rect{left + 212*int32(i) + 2, 76, 208, 208}, Disabled: early, Do: func() {
+			p.Focus = s
+			p.layout()
+			p.next(p.game.Keys)
+		}})
+	}
+	p.Buttons = append(p.Buttons, Button{Label: textContinue, Area: Rect{464, 0, 176, 72}, Disabled: early, Do: p.back})
+	if b, ok := p.game.equipButton(p.Focus, false, actionArea, func() {
+		p.layout()
+		p.Selected = len(p.Skills) // on to the way out
+	}); ok {
+		b.Disabled = b.Disabled || early
+		p.Buttons = append(p.Buttons, b)
 	}
 }
+
+// State is how far the player has come with one of the skills.
+func (p *Pack) State(s *Skill) Known { return p.game.known(s, false) }
 
 // open gives the player what is in the pack. Until then it stays in the saved
 // game.
@@ -152,13 +172,11 @@ func (p *Pack) open() {
 		profile.award(&Worlds[i]) // for the one about skills
 	}
 	p.game.save()
-	p.Open, p.Age, p.Selected = true, 0, 1
+	p.Open, p.Age, p.Selected = true, 0, 0
+	if len(p.Skills) > 0 {
+		p.Focus = p.Skills[0]
+	}
 	p.layout()
-}
-
-// equip leads to the first new skill, ready to be imprinted.
-func (p *Pack) equip() {
-	p.game.showImprint(false, p.Skills[0], p.back)
 }
 
 // Update handles one frame: input first, then time passes.
@@ -168,6 +186,9 @@ func (p *Pack) Update(in Input, dt time.Duration) {
 		return
 	}
 	p.press(in)
+	if in.moved() && p.Selected < len(p.Skills) {
+		p.Focus = p.Skills[p.Selected]
+	}
 	p.Age += dt
 	p.layout()
 }

@@ -26,6 +26,8 @@ type Game struct {
 	Keys    bool // the player uses keys or a gamepad, so the selection matters
 	area    int  // the one played last, in Areas
 	item    int  // the one chosen last in town
+	note    string
+	noted   time.Duration // time left to show the note
 	options Options
 	rng     *rand.Rand
 	quit    bool
@@ -63,7 +65,27 @@ func (g *Game) Update(in Input, dt time.Duration) {
 	case in.moved() || in.Confirm || in.Back || in.Key != NoKey:
 		g.Keys = true
 	}
-	g.Screen.Update(in, min(dt, maxStep))
+	g.noted = max(g.noted-dt, 0)
+	screen := g.Screen
+	screen.Update(in, min(dt, maxStep))
+	if l, ok := screen.(interface{ refusal() string }); ok {
+		if why := l.refusal(); why != "" {
+			g.tell(why)
+		}
+	}
+}
+
+// tell shows a note about what the last press did, so that nobody has to guess.
+func (g *Game) tell(note string) {
+	g.note, g.noted = note, noteShown
+}
+
+// Note is what there is to tell, empty most of the time, and for how much longer.
+func (g *Game) Note() (text string, left time.Duration) {
+	if g.noted == 0 {
+		return "", 0
+	}
+	return g.note, g.noted
 }
 
 // Done reports whether the player asked to quit.

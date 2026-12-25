@@ -13,28 +13,37 @@ func TestEveryAreaHasAGem(t *testing.T) {
 	}
 }
 
-func TestWorkshopFromScrapToGem(t *testing.T) {
+// One press makes the gem, opens the socket and puts the gem in.
+func TestFromScrapToGem(t *testing.T) {
 	store := &memStore{}
 	g := NewGame(Options{Store: store})
 	g.Profile.Scrap, g.Profile.Raw["basic"] = SocketPrice, CutPrice
-	g.showTown()
-	tap(t, g, textWorkshop)
-	for _, step := range []Step{OpenSocket, CutGem, SetGem} {
-		tap(t, g, stepNames[step])
+	tap(t, g, textEquipment)
+	tap(t, g, textAddGem)
+	tap(t, g, "Amber") // only describes it
+	if g.Profile.GemIn(0) != nil || g.Profile.Scrap != SocketPrice {
+		t.Fatal("looking at a gem already paid for it")
 	}
+	tap(t, g, textEquip)
 	p := NewGame(Options{Store: store}).Profile
 	if gem := p.GemIn(0); gem == nil || gem.Stone != "Amber" || p.Scrap != 0 || p.Raw["basic"] != 0 {
 		t.Fatalf("gem %v, %d scrap, %d raw", gem, p.Scrap, p.Raw["basic"])
 	}
-	tap(t, g, stepNames[RemoveGem]) // costs nothing and loses nothing
+	tap(t, g, textTakeOut) // costs nothing and loses nothing
 	if g.Profile.GemIn(0) != nil || !g.Profile.Open(0) || g.Profile.Spare(&Gems[0]) != 1 {
 		t.Error("taking a gem out should give it back")
 	}
-	w := g.Screen.(*Workshop)
-	w.choose(1)
-	tap(t, g, stepNames[OpenSocket])
-	if g.Profile.Open(1) || g.Profile.Scrap != 0 {
+	if scrap, raw := g.Profile.GemPrice(&Gems[0], 0); scrap != 0 || raw != 0 {
+		t.Errorf("putting it back costs %d scrap and %d shards", scrap, raw)
+	}
+	g.showGems(1, g.showTown)
+	tap(t, g, "Amber")
+	tap(t, g, textEquip) // the gloves have no socket, and there is no scrap left
+	if g.Profile.GemIn(1) != nil || g.Profile.Scrap != 0 {
 		t.Error("a socket without scrap")
+	}
+	if note, _ := g.Note(); note != textTooLittle {
+		t.Errorf("note %q does not say why nothing happened", note)
 	}
 }
 

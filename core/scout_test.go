@@ -1,9 +1,6 @@
 package core
 
-import (
-	"slices"
-	"testing"
-)
+import "testing"
 
 const fire = 1 // an area with seven skills, none of which a new player owns
 
@@ -79,9 +76,9 @@ func TestFinishedTaskBringsAPack(t *testing.T) {
 		t.Errorf("%d scrap, %d raw stones after four packs", p.Scrap, p.Raw["fire"])
 	}
 	wait(g, packShown+frame)
-	tap(t, g, textWorkshop)
-	if _, ok := g.Screen.(*Workshop); !ok {
-		t.Errorf("screen %T, want the workshop", g.Screen)
+	tap(t, g, textContinue)
+	if m, ok := g.Screen.(*Menu); !ok || m.Kind != Town {
+		t.Errorf("screen %T, want the town", g.Screen)
 	}
 }
 
@@ -106,9 +103,20 @@ func TestHiringFinishesATask(t *testing.T) {
 	}
 	g.Update(Input{Confirm: true}, 0) // with a gamepad
 	wait(g, packShown+frame)
-	tap(t, g, textImprint)
-	if s, ok := g.Screen.(*Imprint); !ok || !slices.Contains(p.Skills, s.Focus) || s.State(s.Focus) != Found {
-		t.Errorf("screen %T, want a new skill to imprint", g.Screen)
+	s := p.Focus
+	if p.State(s) != Found {
+		t.Fatalf("%s is not new", s.Name)
+	}
+	g.Update(Input{Confirm: true}, 0) // on to the button
+	g.Profile.Raw[a.ID] = 1
+	g.Profile.Scrap = imprintScrap
+	g.Update(Input{Confirm: true}, 0)
+	if g.Screen != Screen(p) || p.State(s) != InUse || g.Profile.Scrap != 0 {
+		t.Errorf("screen %T, %d scrap; want the skill equipped without leaving the pack", g.Screen, g.Profile.Scrap)
+	}
+	g.Update(Input{Confirm: true}, 0) // the way out comes next
+	if back != ScoutSteps {
+		t.Errorf("screen %T, want the one from before the pack", g.Screen)
 	}
 }
 

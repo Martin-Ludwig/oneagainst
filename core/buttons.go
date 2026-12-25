@@ -5,7 +5,8 @@ type Button struct {
 	Label    string
 	Area     Rect
 	Disabled bool
-	Key      Key // triggers it from anywhere on the screen
+	Why      string // it is disabled, told to whoever presses it anyway
+	Key      Key    // triggers it from anywhere on the screen
 	Do       func()
 }
 
@@ -13,7 +14,8 @@ type Button struct {
 type ButtonList struct {
 	Buttons  []Button
 	Selected int
-	Skills   int // so many of the first buttons belong to the four skills
+	Skills   int    // so many of the first buttons belong to the four skills
+	refused  string // why the last press did nothing
 }
 
 // setSkills makes the skills of hero the first buttons and drops all others.
@@ -41,8 +43,8 @@ var Corner = Rect{0, 0, 72, 72}
 func (l *ButtonList) press(in Input) {
 	if in.Key != NoKey {
 		for _, b := range l.Buttons {
-			if b.Key == in.Key && !b.Disabled {
-				b.Do()
+			if b.Key == in.Key {
+				l.do(b)
 				return
 			}
 		}
@@ -103,7 +105,22 @@ func (in Input) distance(a, b Rect) (way int32, ok bool) {
 }
 
 func (l *ButtonList) activate() {
-	if l.Selected < len(l.Buttons) && !l.Buttons[l.Selected].Disabled {
-		l.Buttons[l.Selected].Do()
+	if l.Selected < len(l.Buttons) {
+		l.do(l.Buttons[l.Selected])
 	}
+}
+
+func (l *ButtonList) do(b Button) {
+	if b.Disabled {
+		l.refused = b.Why
+		return
+	}
+	b.Do()
+}
+
+// refusal is why the last press did nothing, once.
+func (l *ButtonList) refusal() string {
+	why := l.refused
+	l.refused = ""
+	return why
 }

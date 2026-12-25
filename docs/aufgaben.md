@@ -31,9 +31,9 @@ Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, e
 | 13 | Kleinigkeiten im Kampfbild | – | frei |
 | 14 | Umbau auf Ausrüstung: Waffe, Handschuhe, Rüstung, Schmuck | Projekt | fertig in 0.16.0 |
 | 15 | Menüführung: Startmenü, Gebietsauswahl, Tasten für den RG 35 | Projekt | fertig 25.12.2026, 0.18.0 |
-| 16 | Ausrüstung Stufe 2: nicht gefundene Skills in der Werkstatt herstellen (`docs/konzept.md`) | – | frei |
+| 16 | Ausrüstung Stufe 2: nicht gefundene Skills in der Skill-Liste herstellen (`docs/konzept.md`) | – | frei |
 | 17 | Ausrüstung Stufe 3: neue Stücke in Booster-Packs, zuerst ein Satz aus Cinder Works | – | frei |
-| 18 | Ausrüstung, Beute und Edelsteine für neue Spieler verständlich machen (ein Bildschirm statt zwei) | Projekt | belegt 25.12., `claude/project-thread-lmb0dg` |
+| 18 | Ausrüstung, Beute und Edelsteine für neue Spieler verständlich machen (ein Bildschirm statt zwei) | Projekt | fertig 25.12.2026, 0.19.0 |
 
 Höchstens zwei Gebiete gleichzeitig. Aufgabe 1 zuerst, denn jedes weitere Gebiet macht den Start sonst schwerer.
 
@@ -71,7 +71,7 @@ Fertig heißt:
 
 ### 10 Test auf dem RG 35
 
-Bauen mit `devices/rg35/build.sh`, Anleitung in `devices/rg35/RG_35.md`. Spielen: Foundry Mother und The Timekeeper (je rund 5 MB Texturen), dann Mantis und Lich. Notieren: Bilder pro Sekunde, Ladezeit beim Betreten, Abstürze, ob jeder Bildschirm mit dem Gamepad geht, auch Ausrüstung, Einprägen und Werkstatt. Ist es zu langsam, zuerst Nebel und große Lichter weglassen, dann die Ebenen `near` und `rays`, dann Zwischenbilder der Bosse.
+Bauen mit `devices/rg35/build.sh`, Anleitung in `devices/rg35/RG_35.md`. Spielen: Foundry Mother und The Timekeeper (je rund 5 MB Texturen), dann Mantis und Lich. Notieren: Bilder pro Sekunde, Ladezeit beim Betreten, Abstürze, ob jeder Bildschirm mit dem Gamepad geht, auch Ausrüstung, Skill-Liste und Edelsteine. Ist es zu langsam, zuerst Nebel und große Lichter weglassen, dann die Ebenen `near` und `rays`, dann Zwischenbilder der Bosse.
 
 ### 11 Änderungen vom PC retten
 

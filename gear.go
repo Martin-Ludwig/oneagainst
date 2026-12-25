@@ -63,8 +63,9 @@ func (h *hud) scrap(x, y, z float32, tint rl.Color) {
 func (h *hud) worn(p *core.Profile, l *core.Loadout, chosen int, buttons []core.Button) {
 	h.leave(0.9)
 	if l != &p.Practice { // the training costs nothing
-		h.scrap(38, 212, pixel, rl.White)
-		h.text(strconv.Itoa(p.Scrap), 38, 238, 2, 0.5, ivory)
+		h.scrap(38, 198, pixel, rl.White)
+		h.text(strconv.Itoa(p.Scrap), 38, 224, 2, 0.5, ivory)
+		h.text("Scrap", 38, 242, 2, 0.5, locked)
 	}
 	for i, id := range l {
 		a := buttons[i].Area
@@ -84,7 +85,7 @@ func (h *hud) worn(p *core.Profile, l *core.Loadout, chosen int, buttons []core.
 		h.piece(i, mid, y+108, pixel)
 		s := core.SkillByID(id)
 		at := mid
-		if p.Open(i) {
+		if p.GemIn(i) != nil {
 			at -= 16
 			h.stone(p.GemIn(i), mid+36, y+218, 1, rl.White)
 		}
@@ -112,6 +113,9 @@ func (h *hud) equipment(g *core.Game, e *core.Equipment, view *scene) {
 	if gem := p.GemIn(e.Slot); gem != nil {
 		h.stone(gem, 42, max(y+16, 424), 1, rl.White)
 		h.paragraph(gem.Describe(e.Slot), 80, max(y+4, 412), 2, 0, 366, rl.ColorLerp(hue(gem.Color), rl.White, 0.3))
+	} else if !e.Practice {
+		h.stone(nil, 42, max(y+16, 424), 1, rl.White)
+		h.paragraph(core.TextNoGem, 80, max(y+4, 412), 2, 0, 366, locked)
 	}
 	for i, b := range e.Buttons[e.Skills : len(e.Buttons)-1] {
 		if i > 0 {

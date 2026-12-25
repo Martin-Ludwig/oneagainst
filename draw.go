@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"strconv"
+	"time"
 
 	"oneagainst/core"
 
@@ -12,6 +13,7 @@ import (
 // draw renders the current screen of the game.
 func draw(g *core.Game, view *scene, h *hud) {
 	h.keys = g.Keys
+	defer h.note(g)
 	switch s := g.Screen.(type) {
 	case *core.Run:
 		drawRun(g, s, view, h)
@@ -19,10 +21,10 @@ func draw(g *core.Game, view *scene, h *hud) {
 		drawTraining(g, s, view, h)
 	case *core.Equipment:
 		h.equipment(g, s, view)
-	case *core.Imprint:
-		h.imprint(g, s, view)
-	case *core.Workshop:
-		h.workshop(g, s, view)
+	case *core.SkillList:
+		h.skillList(g, s, view)
+	case *core.GemList:
+		h.gemList(g, s, view)
 	case *core.Pack:
 		h.pack(g, s, view)
 	case *core.Menu:
@@ -42,8 +44,35 @@ func draw(g *core.Game, view *scene, h *hud) {
 	}
 }
 
+// note tells what the last press did, or why it did nothing. A fight speaks for
+// itself.
+func (h *hud) note(g *core.Game) {
+	text, left := g.Note()
+	switch g.Screen.(type) {
+	case *core.Run, *core.Training:
+		return
+	}
+	if text == "" {
+		return
+	}
+	x, w := float32(76), float32(384)       // over the headline, so that it hides nothing that matters
+	if _, ok := g.Screen.(*core.Pack); ok { // there is no way back in the corner
+		x, w = 8, 448
+	}
+	in := smooth(float32(left) / float32(200*time.Millisecond))
+	rows := lines(text, 2, w-24)
+	y := -64 * (1 - in)
+	box(x-3, y, w+6, 67, gold)
+	box(x, y, w, 64, ink)
+	at := y + 25 - float32(len(rows)-1)*10
+	for _, row := range rows {
+		h.text(row, x+w/2, at, 2, 0.5, rl.White)
+		at += 20
+	}
+}
+
 // townMarks are the signs of the buttons in town.
-var townMarks = [...]string{"path", "slots", "anvil", "dummy", "gear"}
+var townMarks = [...]string{"path", "steel", "dummy", "gear"}
 
 func (h *hud) town(g *core.Game, m *core.Menu, view *scene) {
 	view.drawMenu(1, true)
@@ -76,7 +105,11 @@ func (h *hud) town(g *core.Game, m *core.Menu, view *scene) {
 			h.write(b.Label, x+112, y+36, 4, 0, 0, ink)
 		case i < len(townMarks):
 			h.plate(core.Rect{X: b.Area.X + 3, Y: b.Area.Y, W: b.Area.W - 6, H: b.Area.H})
-			h.mark(townMarks[i], x+w/2, y+68, 3, solid, ivory)
+			z := float32(3)
+			if townMarks[i] == "steel" { // smaller than the others
+				z = 4
+			}
+			h.mark(townMarks[i], x+w/2, y+68, z, solid, ivory)
 			h.text(b.Label, x+w/2, y+82, 2, 0.5, rl.White)
 		default:
 			h.text(b.Label, 14, 30, 2, 0, with(ivory, 0.8))

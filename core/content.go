@@ -13,10 +13,11 @@ const (
 	textBonus     = "Bonus"
 	DummyName     = "Dummy"
 	textEquipment = "Equipment"
-	textImprint   = "Imprint"
-	textWorkshop  = "Workshop"
-	textChange    = "Change"
-	textGems      = "Gems"
+	textSkill     = "Change skill"
+	textGem       = "Change gem"
+	textAddGem    = "Add gem"
+	textEquip     = "Equip"
+	textTakeOut   = "Take out"
 	textOptions   = "Options"
 	textQuit      = "Quit"
 	textBack      = "Back"
@@ -30,6 +31,16 @@ const (
 	textStart     = "Start"
 	textTrophies  = "Achievements"
 	textConfirm   = "Give up?"
+
+	// What a press did, or why it did nothing.
+	textEquipped   = "%s equipped"
+	textTakenOut   = "%s taken out, you keep it"
+	textTooLittle  = "Not enough material. Booster packs bring more"
+	textBought     = "1 supply bought"
+	textScoutBack  = "Scout is back: %d of %d for a pack"
+	textNeedGold   = "You need %d gold. Win runs to earn it"
+	textNeedRank   = "Opens at rank %d. Win runs to rank up"
+	textNeedSupply = "Buy supplies first"
 
 	HeroName = "Hero"
 
@@ -46,15 +57,19 @@ const (
 	TextPack        = "Booster pack"
 	TextNewSkills   = "New skills"
 	TextMaterial    = "Material"
-	TextNeedsSocket = "%s needs a socket first"
-	TextInSkill     = "When you use %s"
+	TextMaterialFor = "Use it under Equipment, for skills and gems"
+	TextInSkill     = "When you use %s:"
 	TextInUse       = "In use"
-	TextImprinted   = "Imprinted"
-	TextFound       = "Known"
+	TextReady       = "Ready"
+	TextNew         = "New"
 	TextUnfound     = "Not found"
-	TextKeeps       = "%s stays, change back for free"
-	TextRawFrom     = "Scouts bring it raw from %s"
-	TextRare        = "Rare"
+	TextCanMake     = "Can be made"
+	TextPayOnce     = "Pay once, then switch for free"
+	TextReplaces    = "Replaces %s"
+	TextInPiece     = "In your %s now"
+	TextNoGem       = "No gem yet. A gem adds an effect"
+	TextFrom        = "Booster packs from %s bring it"
+	TextShardsFrom  = "Shards: booster packs from %s"
 
 	TextChallenge   = "Challenge"
 	TextAchievement = "Achievement"
@@ -83,8 +98,9 @@ const (
 	SocketPrice        = 3 // scrap
 	CutPrice           = 2 // raw stones
 	imprintScrap       = 2
-	imprintRaw         = 1                      // for a great skill
-	commonWeight       = 5                      // so many times more often than a rare skill is a common one drawn
+	imprintRaw         = 1 // for a great skill
+	commonWeight       = 5 // so many times more often than a rare skill is a common one drawn
+	noteShown          = 2200 * time.Millisecond
 	packShown          = 900 * time.Millisecond // until everything has come out
 	enemyHPPerStage    = 10
 	enemyPowerPerStage = 1
@@ -113,9 +129,6 @@ var Gems = []Gem{
 	{Set: setByID("clockwork"), Stone: "Sapphire", Text: "Haste for %d seconds", Effect: Effect{Do: doApply, Status: Haste, Amount: 2, To: bySelf}},
 	{Set: setByID("neon"), Stone: "Opal", Text: "%d Cracked", Effect: Effect{Do: doApply, Status: Cracked, Amount: 1, To: byFoe}},
 }
-
-// stepNames are the words on the button of the workshop.
-var stepNames = [...]string{OpenSocket: "Open", CutGem: "Cut", SetGem: "Set", RemoveGem: "Remove"}
 
 // The rules of the bar combat.
 const (

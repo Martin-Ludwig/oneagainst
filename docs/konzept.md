@@ -66,7 +66,7 @@ Im Doc offen, so umgesetzt:
 
 **Achievements:** Gehören zur Welt und laufen über viele Läufe. Die sechs spielbaren Gebiete sind die erste Welt, „Green World“ (Name vorläufig). Jedes gibt 3 Vorräte.
 
-**Freischalten:** Ein gewonnener Lauf gibt nur Gold und Erfahrung. Skills finden die Scouts: Jedes Gebiet hat einen Auftrag mit drei Schritten. Ein gewonnener Lauf füllt einen, ein angeheuerter Scout für Gold auch (Preis: das Zehnfache des Goldes je Gegner, etwas weniger als ein Lauf einbringt). Ein fertiger Auftrag bringt ein Booster-Pack mit bis zu drei zufälligen Skills des Gebiets, die man noch nicht hat; danach beginnt er von vorn. Sind alle Skills gefunden, enthält das Pack nur noch Material. Bei Niederlage gibt es keinen Schritt. Seltene Skills (`rareSkills` in `core/content.go`, ein großer Zug je Gebiet außer dem ersten) zieht man fünfmal seltener als gewöhnliche. Außerdem liegt in jedem Pack Material (siehe „Edelsteine und Werkstatt“), aber nie Gold. Neue Spieler und alte Spielstände besitzen Blade, Blood, Poison, Kick, Quick Jab, Breather und Heavy Swing.
+**Freischalten:** Ein gewonnener Lauf gibt nur Gold und Erfahrung. Skills finden die Scouts: Jedes Gebiet hat einen Auftrag mit drei Schritten. Ein gewonnener Lauf füllt einen, ein angeheuerter Scout für Gold auch (Preis: das Zehnfache des Goldes je Gegner, etwas weniger als ein Lauf einbringt). Ein fertiger Auftrag bringt ein Booster-Pack mit bis zu drei zufälligen Skills des Gebiets, die man noch nicht hat; danach beginnt er von vorn. Sind alle Skills gefunden, enthält das Pack nur noch Material. Bei Niederlage gibt es keinen Schritt. Seltene Skills (`rareSkills` in `core/content.go`, ein großer Zug je Gebiet außer dem ersten) zieht man fünfmal seltener als gewöhnliche. Außerdem liegt in jedem Pack Material (siehe „Edelsteine“), aber nie Gold. Neue Spieler und alte Spielstände besitzen Blade, Blood, Poison, Kick, Quick Jab, Breather und Heavy Swing.
 
 **Ausrüstung und Einprägen (seit 0.16.0):** Skills kommen aus der Ausrüstung. Jedes Stück nimmt eine Art Skill auf und bringt eine kleine Eigenschaft mit, die immer wirkt. Reihenfolge wie die Knöpfe im Kampf:
 
@@ -79,13 +79,13 @@ Im Doc offen, so umgesetzt:
 
 - Elite oder nicht ergibt sich aus den Daten: Ein Zug mit `big` macht einen freien Skill zu Elite (`Skill.Kind`). Neue Skills brauchen keine Angabe.
 - Dadurch hat man immer genau einen Angriff, eine Heilung, einen großen Zug und eine Unterstützung. Reine Schild- oder Heil-Loadouts gehen nicht mehr, die alte Regel „Heilung im freien Slot heilt halb“ ist weg.
-- **Einprägen:** Ein gefundener Skill muss einmal in sein Stück geprägt werden. Das kostet 2 Schrott, bei Elite dazu 1 Rohstein seines Gebiets. Das Stück merkt sich alle Prägungen, der Wechsel zurück kostet nichts.
-- „Equipment“ zeigt die vier Stücke (`core/equipment.go`), von dort geht es zum Einprägen (`core/imprint.go`) und zum Edelstein. Im Training ist alles frei.
+- **Einprägen (im Spiel „Equip“):** Einen gefundenen Skill zum ersten Mal auszurüsten kostet 2 Schrott, bei Elite dazu 1 Splitter seines Gebiets. Das Stück merkt sich alle Skills, der Wechsel zurück kostet nichts. Das Wort „Imprint“ steht nirgends im Spiel, weil neue Spieler es nicht verstanden haben.
+- „Equipment“ zeigt die vier Stücke (`core/equipment.go`) und ist der einzige Ort für alles, was man trägt: „Change skill“ (`core/skilllist.go`) und „Add gem“ (`core/gemlist.go`). Beide Listen funktionieren gleich: Antippen beschreibt nur, der Button „Equip“ handelt und nennt den Preis. Im Training ist alles frei.
 - **Alte Spielstände:** Alle gefundenen Skills sind gratis eingeprägt. Passen zwei Skills in dasselbe Stück, bleibt der erste, die Lücke füllt Poison oder Kick. Fassungen benutzter Skills wandern in das Stück, für die anderen gibt es 3 Schrott zurück.
 - Die Eigenschaften helfen vor allem langsamen Spielern (Jungle vorher 4, jetzt 20 von 60 Läufen in der Simulation).
-- Geplant: Skills in der Werkstatt selbst herstellen (Stufe 2), neue Ausrüstung in den Booster-Packs (Stufe 3, zuerst ein Satz aus Cinder Works).
+- Geplant: Skills selbst herstellen (Stufe 2), neue Ausrüstung in den Booster-Packs (Stufe 3, zuerst ein Satz aus Cinder Works).
 
-**Edelsteine und Werkstatt:** Jedes Stück kann eine Fassung für einen Edelstein bekommen. Der Stein wirkt, wenn man den Skill des Stücks benutzt: in der Waffe einfach und höchstens alle 4 s, in den anderen Stücken doppelt und höchstens alle 8 s. Ohne diese Pause gehörte jeder Stein in die Waffe.
+**Edelsteine:** Jedes Stück kann einen Edelstein tragen. Der Stein wirkt, wenn man den Skill des Stücks benutzt: in der Waffe einfach und höchstens alle 4 s, in den anderen Stücken doppelt und höchstens alle 8 s. Ohne diese Pause gehörte jeder Stein in die Waffe.
 
 | Stein | Gebiet | In der Waffe | Sonst |
 |---|---|---|---|
@@ -96,7 +96,8 @@ Im Doc offen, so umgesetzt:
 | Sapphire | Midnight Tower | 2 s Haste | 4 s Haste |
 | Opal | Neon Alley | 1 Cracked | 2 Cracked |
 
-- Jedes Booster-Pack enthält 3 Schrott (Scrap) und 1 Rohstein des Gebiets. Eine Fassung kostet 3 Schrott, ein Stein 2 Rohsteine. Einsetzen und Herausnehmen ist kostenlos, nichts geht verloren.
+- Jedes Booster-Pack enthält 3 Schrott (Scrap) und 1 Splitter (Shard) des Gebiets. Ein Stein kostet 2 Splitter, der erste Stein in einem Stück dazu 3 Schrott für die Fassung. „Equip“ erledigt alles in einem Schritt. Wechseln und Herausnehmen ist kostenlos, nichts geht verloren.
+- Eine eigene Werkstatt gibt es nicht mehr: Sie sah aus wie die Ausrüstung und verlangte drei Schritte für einen Stein. Das Herstellen von Skills (Stufe 2) gehört in die Skill-Liste, zu den Skills mit „Not found“.
 - Die Steine nutzen dieselben Wirkungen wie die Skills (`core/gem.go`).
 - `go test ./core -run GemBalance -v` zeigt, wie viel ein Stein gegen stärkere Gegner hilft. Der Mondstein ist einer der stärksten und kommt deshalb aus einem späten Gebiet.
 
@@ -106,6 +107,8 @@ Im Doc offen, so umgesetzt:
 
 - Jeder Bildschirm hat einen hellen Button für den üblichen nächsten Schritt. Alles, was Gold kostet, steht in Worten auf dem Button.
 - Vorräte kauft man dort, wo sie fehlen: auf dem letzten Halt vor dem Gebiet, neben Start. Fehlen welche, ist der Kauf schon ausgewählt.
+- Neue Skills rüstet man direkt im geöffneten Booster-Pack aus. „Continue“ führt dorthin zurück, wo man vorher war.
+- Jeder Druck bekommt eine Antwort: Ein Hinweis oben sagt, was passiert ist, oder was fehlt und woher es kommt. Material und Gold kosten nur Buttons, auf denen der Preis steht.
 - Nach einem Lauf, gewonnen oder verloren, kommt man zu diesem Gebiet zurück.
 - **Tasten (RG 35):** Steuerkreuz wählt den nächsten Button in dieser Richtung, A bestätigt, B geht zurück, L und R blättern, X und Y lösen den Button aus, auf dem sie stehen. Im Kampf und bei der Ausrüstung sind L, X, Y, R die vier Plätze. Die Tasten stehen auf den Buttons, sobald jemand Tasten benutzt, auf dem Handheld von Anfang an. `core/buttons.go`, `hud.go`.
 - `node art/shots/shoot.js dist/web /tmp/shots art/shots/menus.js` geht alle Menüs durch, erst mit Tippen, dann mit Tasten.
@@ -174,9 +177,9 @@ Bilder neu erzeugen: `python3 art/build.py` (alle Figuren, rund zwei Minuten; mi
 | Gruppe von Gebieten | `World` mit `Achievement`, der Zähler dazu `Tally` |
 | Zustand (Buff, Debuff) | `Status` |
 | Thema mit Skills und Gebiet | `Set` |
-| Die vier gewählten Skills | `Loadout` |
+| Die vier gewählten Skills | `Loadout`, der Bildschirm dazu `Equipment`, die Auswahl `SkillList` |
 | Ausrüstungsstück, seine Eigenschaft | `Piece`, `Trait`, der Bildschirm dazu `Equipment` |
 | Einprägen | `Imprints`, der Bildschirm dazu `Imprint` |
-| Edelstein, Fassung, Schrott, Rohstein | `Gem`, `Sockets`, `Scrap`, `Raw`, der Bildschirm dazu `Workshop` |
+| Edelstein, Fassung, Schrott, Splitter | `Gem`, `Sockets`, `Scrap`, `Raw`, der Bildschirm dazu `GemList` |
 | Auftrag der Scouts, Booster-Pack | `Scouts`, `Pack` |
 | Kämpfer (Held, Gegner, Puppe) | `Fighter`, Gegner mit eigenem Verhalten `Enemy` |

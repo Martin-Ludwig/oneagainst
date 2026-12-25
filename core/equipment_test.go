@@ -90,31 +90,32 @@ func TestImprinting(t *testing.T) {
 	claws, sun := SkillByID("fire_gloves"), SkillByID("fire_sunfall")
 	p.Scrap = 2*imprintScrap - 1
 
-	g.showImprint(false, claws, g.showTown)
+	g.showSkills(false, claws, g.showTown)
 	tap(t, g, claws.Name) // knowing it is not enough
 	if p.Loadout[0] != "basic_blade" {
 		t.Fatalf("loadout %v before imprinting", p.Loadout)
 	}
-	tap(t, g, textImprint)
+	tap(t, g, textEquip)
 	if p.Loadout[0] != claws.ID || p.Scrap != imprintScrap-1 {
 		t.Errorf("loadout %v, %d scrap", p.Loadout, p.Scrap)
 	}
-	tap(t, g, "Blade") // the sword remembers both
-	tap(t, g, claws.Name)
-	tap(t, g, "Blade")
+	for _, name := range []string{"Blade", claws.Name, "Blade"} { // the sword remembers both
+		tap(t, g, name)
+		tap(t, g, textEquip)
+	}
 	if p.Loadout[0] != "basic_blade" || p.Scrap != imprintScrap-1 || !p.Imprinted(claws) {
 		t.Errorf("loadout %v, %d scrap; changing back is free", p.Loadout, p.Scrap)
 	}
 
 	p.Scrap = imprintScrap
-	g.showImprint(false, sun, g.showTown)
-	tap(t, g, textImprint)
+	g.showSkills(false, sun, g.showTown)
+	tap(t, g, textEquip)
 	if p.Imprinted(sun) {
 		t.Error("a great skill needs a raw stone")
 	}
 	p.Raw["fire"] = imprintRaw
-	g.showImprint(false, sun, g.showTown)
-	tap(t, g, textImprint)
+	g.showSkills(false, sun, g.showTown)
+	tap(t, g, textEquip)
 	if p.Loadout[2] != sun.ID || p.Scrap != 0 || p.Raw["fire"] != 0 {
 		t.Errorf("loadout %v, %d scrap, raw %v", p.Loadout, p.Scrap, p.Raw)
 	}
@@ -127,14 +128,15 @@ func TestChoosingSkills(t *testing.T) {
 	store := &memStore{}
 	g := NewGame(Options{Store: store})
 	tap(t, g, textEquipment)
-	tap(t, g, textImprint)
+	tap(t, g, textSkill)
 	tap(t, g, "Quick Jab")
+	tap(t, g, textEquip)
 	g.Update(Input{Back: true}, 0)
 	g.Update(Input{Key: KeyR}, 0)
-	tap(t, g, textImprint)
-	m := g.Screen.(*Imprint)
+	tap(t, g, textSkill)
+	m := g.Screen.(*SkillList)
 	tap(t, g, "Guard") // not found yet
-	if g.Profile.Loadout[3] != "basic_kick" || m.Focus.ID != "basic_guard" || m.PriceButton() >= 0 {
+	if g.Profile.Loadout[3] != "basic_kick" || m.Focus.ID != "basic_guard" || m.Action() >= 0 {
 		t.Errorf("loadout %v, focus %s; a locked skill is only described", g.Profile.Loadout, m.Focus.ID)
 	}
 	want := Loadout{"basic_jab", "basic_blood", "basic_poison", "basic_kick"}
@@ -150,13 +152,13 @@ func TestChoosingSkills(t *testing.T) {
 
 // Every skill that can be found or tried is on exactly one page, what the
 // player has found first.
-func TestImprintPages(t *testing.T) {
+func TestSkillPages(t *testing.T) {
 	g := NewGame(Options{})
 	for _, practice := range []bool{false, true} {
 		seen := map[string]int{}
 		for i := range Pieces {
-			g.showImprint(practice, SkillByID(defaultLoadout[i]), g.showTown)
-			m := g.Screen.(*Imprint)
+			g.showSkills(practice, SkillByID(defaultLoadout[i]), g.showTown)
+			m := g.Screen.(*SkillList)
 			unfound := false
 			for range m.Pages() {
 				for _, s := range m.Cells {
@@ -187,11 +189,12 @@ func TestTrainingHasALoadoutOfItsOwn(t *testing.T) {
 	g := NewGame(Options{})
 	tap(t, g, textTraining)
 	tap(t, g, textEquipment)
-	tap(t, g, textChange)
-	for !slices.Contains(g.Screen.(*Imprint).Cells, SkillByID("neon_pistol")) {
+	tap(t, g, textSkill)
+	for !slices.Contains(g.Screen.(*SkillList).Cells, SkillByID("neon_pistol")) {
 		tap(t, g, textNext)
 	}
 	tap(t, g, "Neon Pistol")
+	tap(t, g, textEquip)
 	tap(t, g, textBack) // to the equipment
 	tap(t, g, textBack)
 	tr, ok := g.Screen.(*Training)
@@ -219,13 +222,14 @@ func TestEquipmentWithAGamepad(t *testing.T) {
 	g.showEquipment(false, 0, g.showTown)
 	g.Update(Input{Right: true}, 0)
 	g.Update(Input{Right: true}, 0)
+	g.Update(Input{Confirm: true}, 0) // on to the button
 	g.Update(Input{Confirm: true}, 0)
-	if m, ok := g.Screen.(*Imprint); !ok || m.Slot != 2 {
+	if m, ok := g.Screen.(*SkillList); !ok || m.Slot != 2 {
 		t.Fatalf("screen %T, want the skills for the amulet", g.Screen)
 	}
 	g.Update(Input{Back: true}, 0)
-	tap(t, g, textGems)
-	if w, ok := g.Screen.(*Workshop); !ok || w.Slot != 2 {
+	tap(t, g, textAddGem)
+	if w, ok := g.Screen.(*GemList); !ok || w.Slot != 2 {
 		t.Fatalf("screen %T, want the gem of the amulet", g.Screen)
 	}
 	g.Update(Input{Back: true}, 0)
@@ -242,8 +246,8 @@ func TestImprintingWithAGamepad(t *testing.T) {
 	g := NewGame(Options{})
 	g.Profile.Skills = append(g.Profile.Skills, "fire_gloves")
 	g.Profile.Scrap = imprintScrap
-	g.showImprint(false, SkillByID("basic_blade"), g.showTown)
-	m := g.Screen.(*Imprint)
+	g.showSkills(false, SkillByID("basic_blade"), g.showTown)
+	m := g.Screen.(*SkillList)
 	for m.Focus.ID != "fire_gloves" {
 		g.Update(Input{Right: true}, 0)
 	}

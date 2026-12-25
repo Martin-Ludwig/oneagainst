@@ -1,6 +1,7 @@
 package core
 
 import (
+	"fmt"
 	"slices"
 	"time"
 )
@@ -50,12 +51,11 @@ func (g *Game) showTown() {
 	m.Buttons = []Button{
 		{Label: textExplore, Area: Rect{300, 218, 324, 100}, Do: func() { g.showAreas(g.area) }},
 		{Label: textEquipment, Do: func() { g.showEquipment(false, 0, g.showTown) }},
-		{Label: textWorkshop, Do: func() { g.showWorkshop(g.showTown) }},
 		{Label: textTraining, Do: g.showTraining},
 		{Label: textOptions, Do: g.showOptions},
 	}
 	for i := range m.Buttons[1:] {
-		m.Buttons[i+1].Area = Rect{160 * int32(i), 368, 160, 112}
+		m.Buttons[i+1].Area = Rect{214 * int32(i), 368, 212, 112}
 	}
 	if g.options.CanQuit {
 		m.Buttons = append(m.Buttons, Button{Label: textQuit, Area: Corner, Do: func() { g.quit = true }})
@@ -95,6 +95,7 @@ func (g *Game) showAreas(selected int) {
 			Label:    a.Place,
 			Area:     Rect{16 + int32(i)*206, 76, 196, 306},
 			Disabled: g.Profile.Rank < a.Rank,
+			Why:      fmt.Sprintf(textNeedRank, a.Rank),
 			Do:       func() { g.showBriefing(a) },
 		})
 	}
@@ -130,17 +131,18 @@ func (g *Game) showBriefing(a Area) {
 		start = Rect{214, 380, 422, 96}
 	}
 	m.Buttons = []Button{
-		{Label: textStart, Area: start, Disabled: short, Do: func() { g.startRun(a) }},
-		{Label: textHire, Area: Rect{4, 380, 200, 96}, Key: KeyY, Disabled: !g.canHire(a), Do: func() {
+		{Label: textStart, Area: start, Disabled: short, Why: textNeedSupply, Do: func() { g.startRun(a) }},
+		{Label: textHire, Area: Rect{4, 380, 200, 96}, Key: KeyY, Disabled: !g.canHire(a), Why: fmt.Sprintf(textNeedGold, ScoutPrice(a)), Do: func() {
 			g.hire(a, func() { again(KeyY) })
 		}},
 		{Label: textBack, Area: Corner, Do: back},
 	}
 	if a.Supplies > 0 {
-		m.Buttons = append(m.Buttons, Button{Label: textBuy, Area: Rect{214, 380, 200, 96}, Key: KeyX, Disabled: g.Profile.Gold < SupplyPrice, Do: func() {
+		m.Buttons = append(m.Buttons, Button{Label: textBuy, Area: Rect{214, 380, 200, 96}, Key: KeyX, Disabled: g.Profile.Gold < SupplyPrice, Why: fmt.Sprintf(textNeedGold, SupplyPrice), Do: func() {
 			g.Profile.Gold -= SupplyPrice
 			g.Profile.Supplies++
 			g.save()
+			g.tell(textBought)
 			again(KeyX)
 			if g.Profile.Supplies == a.Supplies { // that was the last one missing
 				g.Screen.(*Menu).Selected = 0
