@@ -9,14 +9,14 @@ Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, e
 3. **Eigener Branch** je Aufgabe, von `origin/dev`. Neues in neue Dateien, gemeinsame Dateien nicht umsortieren oder neu formatieren.
 4. **Vor jedem Push** nach `dev` noch einmal holen und zusammenführen, danach alle Prüfungen laufen lassen. Nie mit Gewalt pushen.
 5. **Erzeugte Dateien** bei Konflikten nie von Hand mischen: erst die Skripte in `art/` zusammenführen, dann `python3 art/build.py` und `gofmt -w atlas.go` (`atlas.go`, `props.png`, Figuren).
-6. **Version** erst direkt vor dem Release erhöhen, auf die nächste freie nach `git fetch --tags`. Nach `main` nur, wenn Martin den Release verlangt.
+6. **Version** erst direkt vor dem Release erhöhen, auf die nächste freie nach `git fetch --tags`. Fertige und geprüfte Features dürfen ohne Rückfrage nach `dev` und `main`.
 7. **Fertig:** Zeile auf „fertig“ setzen, `docs/konzept.md` anpassen.
 
 ## Offen
 
 | Nr | Aufgabe | Wer | Stand |
 |---|---|---|---|
-| 1 | Bilder je Gebiet nachladen, kleinerer Start | – | frei |
+| 1 | Bilder je Gebiet nachladen, kleinerer Start | Projekt „One against“ | belegt 25.12.2026, `claude/project-thread-nxte59` |
 | 2 | Broken Quarry (Earth) | – | frei |
 | 3 | Mosswood (Forest) | – | frei |
 | 4 | Silent Lake (Frost) | – | frei |
