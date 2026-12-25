@@ -298,8 +298,8 @@ func (s *scene) follow(hero, foe *core.Fighter, stage int) {
 	if t := float32(s.now.Seconds()); s.here.stands == nil {
 		s.sway = approach(s.sway, sin(t*0.35)*5+(s.hero.x+s.foe.x)*0.05, 4, dt)
 	} else {
-		s.sway = approach(s.sway, sin(t*0.35)*14+(s.hero.x+s.foe.x)*0.12, 4, dt)
-		s.rise = approach(s.rise, sin(t*0.23)*4-10*s.hush, 4, dt)
+		s.sway = approach(s.sway, sin(t*0.35)*9+(s.hero.x+s.foe.x)*0.1, 4, dt)
+		s.rise = approach(s.rise, sin(t*0.23)*3-10*s.hush, 4, dt)
 	}
 
 	s.drift((1 - s.hush) * dt)

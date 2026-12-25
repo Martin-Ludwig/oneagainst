@@ -1,8 +1,12 @@
-"""Paints the Green Meadow with real depth: a prototype.
+"""Paints the Green Meadow with real depth.
 
 Everything that stands in it is built and lit by the renderer of the figures, so
 both share light, outline and pixel size. Each thing is painted for its own
 distance, given by its scale: 1 on the line of the fight, 0 on the horizon.
+
+Behind the fighters, the ring and the numbers it has to stay calm: details belong to the
+edges and into the distance, the strongest colours and the black outlines to the fighters.
+
 Writes meadow_far, meadow_ground and meadow_mid, the sheet of all that stands, to assets,
 and where they stand to stands.go.
 """
@@ -17,7 +21,7 @@ from scene import C, W, blur, clamp, noise, over, ramp, save
 
 HORIZON, LINE = 212, 290
 HAZE = C('f0dc98')
-MIST = C('dcc88c')                                       # what stands in it stays a little darker, so that names and numbers can be read
+MIST = C('6a9486'), C('b2c49a')                          # near and far: cooler and darker than the fighters, so that they and the numbers stand out
 LEAF = [hexc(c) for c in ('143c40', '1e5648', '37784a', '689a48', 'a8bc50', 'ece27c')]
 BARK = [hexc(c) for c in ('241c2c', '40303a', '684a3e', '98704a', 'd8a868')]
 STONE = [hexc(c) for c in ('2c3444', '4a5460', '74807c', 'a4a890', 'dcd4a4')]
@@ -26,7 +30,7 @@ MATS = {'leaf': (LEAF, .2), 'bark': (BARK, .3), 'stone': (STONE, .3), 'moss': (M
 
 # what stands where: kind, x on the screen, scale, seed
 TREES = [(34, .80, 1), (622, .76, 2), (142, .55, 3), (566, .52, 4), (212, .38, 5), (502, .37, 6), (254, .27, 7), (446, .265, 8), (282, .19, 9), (408, .19, 10), (76, .33, 11), (596, .31, 12), (8, .24, 13), (660, .22, 14)]
-ROCKS = [(196, .66, 21, 15, 11), (222, .70, 22, 7, 6), (424, .60, 23, 12, 13), (404, .45, 24, 8, 7), (570, .86, 25, 12, 9), (98, .84, 26, 9, 7)]
+ROCKS = [(306, .50, 21, 10, 8), (324, .46, 22, 5, 4), (20, .66, 23, 15, 13), (652, .62, 24, 13, 11), (590, .86, 25, 12, 9), (84, .84, 26, 9, 7)]     # none behind a fighter
 FENCE = [.70, .55, .45, .38, .325, .285, .25, .222, .20]     # posts with the same distance between them
 TREE = 330                   # height of a tree on the line of the fight
 
@@ -40,17 +44,17 @@ def path(k):
 def misty(img, k):
     """The air between: what is far takes on the colour of the light and loses its contrast, what is
     close to the viewer stands in the shade. The fighters in between keep the strongest colours."""
-    c = img[..., :3] / 255.; t = .86 * clamp(1 - k / .92) ** .9; near = clamp((k - .5) / .3)
+    c = img[..., :3] / 255.; t = .90 * clamp(1 - k / .90) ** .48; near = clamp((k - .58) / .2); mist = MIST[1] + (MIST[0] - MIST[1]) * clamp((k - .2) / .3)
     c = np.maximum(c, C('16343c') * (1 - .3 * near))                                   # no black lines but those of the fighters
     c = c * (1 - near * (1 - C('c0d8cc')))
     grey = .18 * (1 - near); c = c.mean(-1, keepdims=True) * grey + c * (1 - grey)
-    out = img.copy(); out[..., :3] = np.clip((c * (1 - t) + MIST * t) * 255, 0, 255) * (img[..., 3:] > 0); return out
+    out = img.copy(); out[..., :3] = np.clip((c * (1 - t) + mist * t) * 255, 0, 255) * (img[..., 3:] > 0); return out
 
 
-def leafy(c, seed):
+def leafy(c, seed, rough=1.5):
     """Roughens the round shapes, so that they read as leaves."""
     H, W_ = c.m.shape; m = c.m == c.names.index('leaf')
-    for i in range(3): c.n[..., i][m] += 1.5 * (noise(H, W_, 9, 2, seed * 7 + i) - .5)[m]
+    for i in range(3): c.n[..., i][m] += rough * (noise(H, W_, 9, 2, seed * 7 + i) - .5)[m]
     c.n /= np.linalg.norm(c.n, axis=-1, keepdims=True) + 1e-9
     edge = gf((c.m >= 0) * 1., 5); c.m[m & (edge < .40 + .42 * noise(H, W_, 9, 2, seed + 90))] = -1
 
@@ -75,7 +79,7 @@ def tree(args):
         else:
             for x_, y, z, q in sorted(blobs, key=lambda b: b[2]):
                 if (z > 0) == (part == 'front'): c.blob((x_, y, z), (q * 1.12, q * .92, q), 'leaf')
-            leafy(c, seed + (part == 'front') * 40)
+            leafy(c, seed + (part == 'front') * 40, 1.5 if k > .7 else .8)
         mats = dict(MATS)
         if part == 'back': mats['leaf'] = (LEAF, .1, -.24)
         img = c.finish(mats, front=1)[0]; out.append((x, k * {'back': .955, 'trunk': 1, 'front': 1.05}[part], k, part != 'trunk', misty(img, k), w / 2, h - 3))
@@ -123,7 +127,7 @@ def stands(ex):
     sheet[..., :3] = np.array(pal.convert('RGB')) * (sheet[..., 3:] > 0)
     save_sprite(sheet, 'meadow_mid')
     with open(os.path.join(HERE, '..', 'stands.go'), 'w') as f:
-        f.write('package main\n\n// Written by art/scene_vale.py.\n\nvar meadowStands = []stand{\n' + '\n'.join(rows) + '\n}\n')
+        f.write('package main\n\n// Written by art/scene_meadow.py.\n\nvar meadowStands = []stand{\n' + '\n'.join(rows) + '\n}\n')
 
 
 def far():
@@ -190,6 +194,7 @@ def ground():
     dark = np.interp(yy, [216, 300, 326, 350, 480], [1, 1, .70, .36, .13])[..., None]
     img = clamp(img * np.array([1.04, 1, .92]) * (dark + (1 - dark) * C('0c2030') * .55) + (1 - dark) * C('10242e') * .22)
     img = over(img, np.broadcast_to(HAZE, img.shape), .62 * clamp(1 - k / .8) ** 1.3)
+    soft = np.interp(yy, [216, 278, 296], [.62, .55, 0])[..., None]; calm = np.kron(blur(img[::2, ::2], 1.6), np.ones((2, 2, 1))); img = img * (1 - soft) + calm * soft     # quiet grass behind the fighters
     lv = [img] + [blur(img, s) for s in (1.2, 2.6, 5)]; b = np.interp(yy, [216, 312, 330, 350, 480], [0, 0, .8, 2, 3])
     out = sum(l * clamp(1 - np.abs(b - i))[..., None] for i, l in enumerate(lv))
     save('meadow_ground', clamp(out), clamp((yy - G0 + 1) / 6), quant=6, colours=200)

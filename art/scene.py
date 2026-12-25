@@ -1,4 +1,5 @@
-"""Paints the layers of the Green Meadow diorama into assets.
+"""What the scripts of all sceneries share, and the lights of the diorama. The Green Meadow
+itself is painted by scene_meadow.py, only its near layer and its rays come from here.
 
 What is out of focus is painted sharp, blurred here and stored small: enlarging
 it with a linear filter costs the game nothing and looks like lens blur.
@@ -80,135 +81,8 @@ def crown(img, alpha, cx, cy, rx, ry, dark, mid, light, n, leaf, seed):
         img[y0:y1, x0:x1][m] = col[m]; alpha[y0:y1, x0:x1][m] = 1
 
 
-# ---------------------------------------------------------------- far: sky, hills, forest edge
-def far():
-    H = 300
-    yy, xx = np.mgrid[0:H, 0:W].astype(float)
-    img = ramp(yy / H, [(0, '2f6c90'), (.26, '5fa3ae'), (.5, 'bccfa0'), (.72, 'f6d890'), (1, 'f8dc98')])
-    sun = np.exp(-(((xx - 560) / 190) ** 2 + ((yy - 95) / 120) ** 2))
-    img = img + sun[..., None] * C('ffc870') * .34
-    cl = noise(H, W, 110, 5, 3); cl = clamp((cl - .50) * 5) * clamp(1.15 - yy / 190)
-    img = over(img, ramp(clamp(.25 + noise(H, W, 40, 3, 4)), [(0, 'c9d8d0'), (1, 'fff6dc')]), cl * .75)
-    for i, (base, amp, c0, c1, sd) in enumerate(((176, 34, '8fc0b0', 'cfe0ae', 11), (196, 30, '5d9f8c', 'a9cc86', 12))):
-        ridge = base - amp * (noise(1, W, 160, 3, sd)[0] - .5) * 3
-        m = clamp((yy - ridge) / 2)
-        img = over(img, ramp(clamp((yy - ridge) / 60), [(0, c0), (1, c1)]), m)
-    al = np.zeros((H, W)); t = img.copy()
-    r = np.random.default_rng(5)
-    for i in range(26):
-        x = i * 30 + r.integers(-12, 12); s = 26 + r.random() * 22
-        gap = np.exp(-((x - 420) / 120) ** 2)      # a clearing where the light comes in
-        crown(t, al, x, 206 - s * .75 * (1 - .55 * gap), s, s * (1.0 - .35 * gap), C('2c6a64'), C('5fa070'), C('d8dc84'), 60, 8, 20 + i)
-    al[222:] = 0
-    img = over(img, t, al)
-    haze = np.exp(-((yy - 214) / 26) ** 2)
-    img = over(img, np.broadcast_to(C('f0d890'), img.shape), haze * .40)
-    al = np.zeros((H, W)); t = img.copy()        # a nearer, darker row that opens towards the light
-    for i in range(30):
-        x = i * 26 + r.integers(-10, 10); gap = np.exp(-((x - 385) / 105) ** 2)
-        s = (34 + r.random() * 26) * (1 - .62 * gap)
-        crown(t, al, x, 214 - s * .8, s, s, C('173f4a'), C('2f6e5c'), C('a8bc5c'), 70, 8, 70 + i)
-        tr = (np.abs(xx - x - 3) < 3) & (yy > 214 - s * .4) & (yy < 232); t[tr] = C('1c3440'); al[tr] = 1
-    img = over(img, t, al)
-    haze = np.exp(-((yy - 226) / 18) ** 2) + .5 * np.exp(-(((xx - 405) / 150) ** 2 + ((yy - 205) / 40) ** 2))
-    img = over(img, np.broadcast_to(C('f8dc8c'), img.shape), clamp(haze * .55))
-    img = blur(img, 4.2)
-    save('meadow_far', clamp(img), scale=4)
-
-
-# ---------------------------------------------------------------- mid: framing trees, bushes, bokeh
-def mid():
-    H = 300
-    img = np.zeros((H, W, 3)); al = np.zeros((H, W)); yy, xx = np.mgrid[0:H, 0:W].astype(float)
-    r = np.random.default_rng(9)
-    def trunk(x, w, top, lean):
-        c = x + lean * (H - yy) / H + 5 * np.sin(yy / 31 + x)
-        ww = w * (1 + .9 * clamp((yy - 215) / 50) ** 2) * (1 - .25 * (250 - yy) / 250)
-        d = (xx - c) / ww; m = (abs(d) < 1) & (yy > top) & (yy < 262)
-        v = clamp(.32 + .42 * d + .22 * (noise(H, W, 9, 2, int(x)) - .5))
-        img[m] = ramp(v, [(0, '1c2a34'), (.45, '4a4444'), (.8, '9a7650'), (1, 'f0c878')])[m]; al[m] = 1
-    trunk(58, 17, 0, 26); trunk(152, 9, 20, -18); trunk(664, 19, 0, -30); trunk(566, 8, 30, 16)
-    pal = (C('123c42'), C('2f7050'), C('c4d060'))
-    for i, (x, y, rx, ry, n, lf) in enumerate(((40, 30, 120, 62, 330, 13), (160, 18, 96, 40, 200, 12), (690, 26, 120, 66, 330, 13), (570, 10, 100, 36, 180, 12),
-                                               (30, 236, 60, 30, 130, 10), (130, 244, 46, 20, 90, 9), (690, 236, 66, 32, 140, 10), (596, 246, 44, 18, 80, 9),
-                                               (250, 250, 40, 11, 60, 7), (470, 251, 48, 11, 70, 7), (360, 254, 60, 8, 60, 6))):
-        crown(img, al, x, y, rx, ry, *pal, n, lf, 40 + i)
-    for i in range(70):
-        left = r.random() < .5
-        x = r.uniform(-10, 235) if left else r.uniform(495, 730); e = clamp(1 - (x / 235 if left else (730 - x) / 235)); y = 52 + 44 * e + r.normal(0, 8)
-        crown(img, al, x, y, 7 + 9 * r.random(), 9 + 10 * r.random(), *pal, 9, 6, 200 + i)
-    a = gf(al, 2.6); pre = blur(img * al[..., None], 2.6) / np.maximum(a, .02)[..., None]
-    img = clamp(pre)
-    # bokeh discs where the sun breaks through the leaves
-    for i in range(46):
-        side = r.random() < .55
-        x = r.normal(660, 60) if side else r.normal(90, 70); y = abs(r.normal(38, 34)); s = 3 + 6 * r.random()
-        d = np.hypot(xx - x, yy - y); disc = clamp((s - d) + .5) * (.55 + .45 * clamp((d / s) ** 3)) * (.18 + .4 * r.random()) * clamp(a * 1.4)
-        img = clamp(img + disc[..., None] * C('ffe69a') * .9)
-    fade = clamp((262 - yy) / 14)
-    save('meadow_mid', img, clamp(a) * fade, scale=2, quant=4)
-
-
-# ---------------------------------------------------------------- ground: drawn as pixel art, then focused at the line of the fight
-G0 = 226                    # screen y of the top of this layer
+G0 = 226                    # screen y of the top of the ground layer in the other areas
 GH = 254
-
-
-def ground():
-    w, h = W // 2, GH // 2      # two screen pixels each
-    yh = (212 - G0) / 2
-    yy, xx = np.mgrid[0:h, 0:w].astype(float)
-    d = 40 / (yy - yh + 1e-3)                                   # distance
-    u, v = (xx - w / 2) * d, d
-    n = noise(400, 1200, 60, 4, 21); n2 = noise(400, 1200, 14, 3, 22)
-    ui, vi = np.clip((u * 3.2 + 600).astype(int), 0, 1199), np.clip((v * 38).astype(int), 0, 399)
-    base = n[vi, ui]; fine = n2[vi, ui]
-    line = (290 - G0) / 2
-    # trodden earth where they fight
-    wob = 5.5 * (noise(1, w, 50, 3, 5)[0] - .5) * 2
-    lane = np.exp(-np.abs((yy - line - .5 - wob * .8) / 6.4) ** 3) * clamp(1.15 - ((xx - w / 2) / (w * .47)) ** 6)
-    lane *= clamp(-.10 + 1.75 * noise(h, w, 16, 3, 8))
-    t = clamp(.46 + .9 * (base - .5) + .35 * (fine - .5))
-    grass = ['143a3a', '1f5440', '347044', '5a9040', '8fb044', 'cfd068']
-    earth = ['3c3230', '5c4436', '84603e', 'b0844e', 'd8b06c', 'f4d898']
-    G = np.array([C(c) for c in grass]); E = np.array([C(c) for c in earth])
-    sunlit = np.exp(-(((xx - 215) / 100) ** 2 + ((yy - line + 5) / 24) ** 2))
-    dap = clamp((noise(h, w, 26, 2, 31) - .52) * 5) * .16
-    t = clamp(t + .26 * sunlit + dap - .10)
-    img = G[np.clip((t * 6).astype(int), 0, 5)]
-    # blades, row by row from back to front
-    r = np.random.default_rng(3)
-    for y in range(3, h):
-        size = 1 + (y - yh) / 17
-        for _ in range(int(w * .34)):
-            x = r.integers(0, w)
-            if r.random() < lane[y, x] * 1.5: continue
-            k = int(np.clip(t[y, x] * 6 + r.normal(.35, .9), 0, 5)); L = int(size * (.7 + .8 * r.random()) + .5); s = r.choice([-1, 0, 0, 1])
-            for j in range(L):
-                X, Y = x + (s if j > L * .5 else 0), y - j
-                if 0 <= X < w and 0 <= Y: img[Y, X] = G[min(k + (1 if j >= L - 1 else 0), 5)] * (.78 + .22 * j / max(L - 1, 1))
-    et = clamp(.52 + .5 * (fine - .5) + .30 * sunlit + dap * 1.5)
-    ei = E[np.clip((et * 6 + (r.random((h, w)) < .05) * 1 - (r.random((h, w)) < .05) * 1).astype(int), 0, 5)]
-    m = lane > .42 + .22 * r.random((h, w))
-    img[m] = ei[m]
-    for _ in range(26):                                          # pebbles
-        x, y = r.integers(4, w - 4), int(r.normal(line, 4.5))
-        if lane[y, x] > .35: img[y, x:x + 2] = E[4]; img[y + 1, x:x + 2] = E[1]
-    img = np.kron(img, np.ones((2, 2, 1)))
-    H = GH; yy, xx = np.mgrid[0:H, 0:W].astype(float); yy += G0
-    # light: warm in the middle, the foreground falls into shade and leaves room for controls
-    img = img * (1 + .10 * np.exp(-(((xx - 430) / 210) ** 2 + ((yy - 280) / 34) ** 2)))[..., None] * np.array([1.04, 1, .92])
-    shade = np.interp(yy, [226, 300, 326, 350, 480], [1, 1, .70, .36, .13])
-    tint = C('ffffff') * shade[..., None] + (1 - shade[..., None]) * C('0c2030') * .55
-    img = clamp(img * tint + (1 - shade[..., None]) * C('10242e') * .22)
-    haze = np.interp(yy, [226, 256], [.42, 0]); img = over(img, np.broadcast_to(C('ecd088'), img.shape), haze)
-    # tilt-shift
-    lv = [img] + [blur(img, s) for s in (1.2, 2.6, 5, 9)]
-    b = np.interp(yy, [226, 246, 264, 276, 308, 322, 345, 380, 480], [2.2, 1.4, .5, 0, 0, .7, 2, 3.2, 4])
-    out = np.zeros_like(img)
-    for i in range(5): out += lv[i] * clamp(1 - np.abs(b - i))[..., None]
-    a = clamp((yy - 226) / 16)
-    save('meadow_ground', clamp(out), a, quant=6)
 
 
 # ---------------------------------------------------------------- near: dark blurred grass and a twig in front of the lens
@@ -269,5 +143,5 @@ def light():
 
 
 if __name__ == '__main__':
-    todo = sys.argv[1:] or ['near', 'light']     # far, mid and ground come from scene_vale.py while its depth is tried out
+    todo = sys.argv[1:] or ['near', 'light']
     for t in todo: globals()[t]()
