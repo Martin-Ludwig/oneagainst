@@ -1,14 +1,23 @@
-"""Paints the layers of the Jungle: a hollow under old trees, a waterfall far behind."""
+"""Paints the layers of the Jungle: a hollow under old trees, a waterfall far behind.
+
+The light falls on the water between the two who fight. Behind each of them is the shade of the
+forest, and what grows large and close stands at the edges.
+"""
 import sys
+from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from scipy.ndimage import gaussian_filter as gf
 from scipy.spatial import cKDTree
-from scene import C, G0, GH, W, blur, clamp, crown, noise, over, ramp, save
+import depth
+from depth import HORIZON, write
+from raster import Canvas, crag, hexc
+from scene import C, W, blur, clamp, crown, noise, over, ramp, save
 from scene_cinder import Sheet
+
+G0, GH = 216, 270           # where the ground begins and how high its picture is
 
 BARK = [(0, '0a1218'), (.35, '1c2628'), (.6, '3c3c30'), (.82, '7c6a40'), (1, 'f0cc78')]
 LEAF = [(0, '071a1c'), (.30, '0e3432'), (.55, '1c5a40'), (.78, '4c9040'), (1, 'd4dc6c')]
-DEEP = [(0, '06141a'), (.5, '0c2a2c'), (1, '1c4c3c')]
 
 
 def leaf(s, x, y, ang, L, wd, cols, bend=0., gain=1., slits=0, seed=0):
@@ -25,20 +34,6 @@ def leaf(s, x, y, ang, L, wd, cols, bend=0., gain=1., slits=0, seed=0):
     t = t - .20 * (v < 0) * (ux > 0) - .20 * (v > 0) * (ux < 0)
     rib = (abs(v) < .06 + .8 / wd) & (u < .96); t = np.where(rib, t + .26, t)
     s.put(m, ramp(clamp(t * gain), cols))
-
-
-def vine(s, pts, w, cols, leaves=0, seed=0):
-    """A liana through pts, with leaves hanging from it."""
-    r = np.random.default_rng(seed); P = np.array(pts, float); t = np.linspace(0, 1, 260); n = len(P) - 1
-    from math import comb
-    q = sum(comb(n, i) * (t ** i * (1 - t) ** (n - i))[:, None] * P[i] for i in range(n + 1))
-    for i, (x, y) in enumerate(q):
-        x0, x1, y0, y1 = int(max(x - w - 1, 0)), int(min(x + w + 2, W)), int(max(y - w - 1, 0)), int(min(y + w + 2, s.h))
-        if x1 <= x0 or y1 <= y0: continue
-        dx, dy = s.xx[y0:y1, x0:x1] - x, s.yy[y0:y1, x0:x1] - y; m = np.hypot(dx, dy) < w
-        s.img[y0:y1, x0:x1][m] = ramp(clamp(.42 + .28 * (dx - dy) / w + .14 * np.sin(i * .55)), cols)[m]; s.al[y0:y1, x0:x1][m] = 1
-    for _ in range(leaves):
-        x, y = q[r.integers(6, 254)]; leaf(s, x, y, -90 + r.normal(0, 40), 9 + 9 * r.random(), 3.4 + 2 * r.random(), LEAF, gain=.7 + .6 * r.random(), seed=int(r.integers(99)))
 
 
 def far():
@@ -75,46 +70,101 @@ def far():
             for y in np.arange(base, base - s0 * 1.9, -26): crown(t, al, x + r.normal(0, 6), y, 24, 20, C(dark), C(mid), C(light) if y < base - s0 else C(mid) * .6 + C(light) * .4, 26, lf, seed + i * 7 + int(y))
         img = over(img, t, al)
     haze = np.exp(-((yy - 226) / 16) ** 2) + .6 * np.exp(-(((xx - 372) / 130) ** 2 + ((yy - 206) / 34) ** 2)); img = over(img, np.broadcast_to(C('fbe090'), img.shape), clamp(haze * .34))
-    save('jungle_far', clamp(blur(img, 2.4)), scale=4, quant=3)
+    shade = clamp((abs(xx - 368) - 44) / 80)[..., None] * np.interp(yy, [0, 60, 150], [.42, .76, .90])[..., None]      # behind the fighters it is dark
+    img = img * (1 - shade) + (C('0e2c30') + img * .16) * shade; img = blur(img, .8); img = np.concatenate([np.repeat(img[:1], 20, 0), img]); save('jungle_far', clamp(img), np.ones(img.shape[:2]), scale=2, quant=5, colours=160)
+
+
+MIST = C('0c2428'), C('1c4640')                          # near and far: the shade, and the damp light in it
+R = lambda *c: [hexc(x) for x in c]
+MATS = {'leaf': (R('0c2c30', '16443c', '266444', '4c8c44', '94b44c', 'e4dc74'), .2), 'blade': (R('0c3034', '144c40', '247048', '48983c', '9cc048', 'e8e47c'), .2), 'bark': (R('16161e', '2c2828', '4c4030', '786040', 'd0a868'), .2),
+        'moss': (R('14383a', '2a5c40', '548044', '98a850'), .1), 'stone': (R('20303a', '3a4c50', '5c7068', '8c9c80', 'ccd0a0'), .2)}
+GIANTS = [(40, .90, 1), (606, .86, 2), (134, .56, 3), (524, .54, 4), (206, .40, 5), (446, .39, 6), (250, .28, 7), (404, .275, 8)]
+BUSHES = [(86, .60, 1, 60, 74), (566, .60, 2, 58, 72), (10, .70, 3, 60, 90), (636, .68, 4, 56, 84), (176, .44, 5, 60, 66), (480, .43, 6, 62, 64), (226, .33, 7, 60, 60), (424, .32, 8, 60, 62), (120, .38, 9, 70, 96), (530, .37, 10, 70, 92), (268, .235, 11, 54, 50), (388, .23, 12, 54, 50)]
+PLANTS = [(6, .88, 1, 6, 80), (632, .88, 2, 6, 78), (84, .80, 3, 7, 50), (566, .78, 4, 7, 52), (150, .52, 5, 6, 40), (500, .50, 6, 6, 40), (288, .30, 7, 6, 36), (366, .30, 8, 6, 34)]
+VINES = [(96, .84, 120), (150, .70, 74), (560, .82, 104), (506, .68, 84), (228, .46, 62), (420, .46, 52), (16, .80, 160), (628, .78, 140)]
+
+
+def finish(c, x, k, ox, oy, sways=False):
+    img = c.finish(MATS, front=1)[0]; return (x, k, k, sways, depth.misty(img, k, *MIST, C('0a1e24'), C('74948c'), .80, .62), ox, oy)
+
+
+def rough(c, seed, much=1.3):
+    """Roughens the round shapes, so that they read as leaves."""
+    H, W_ = c.m.shape; m = c.m == c.names.index('leaf')
+    for i in range(3): c.n[..., i][m] += much * (noise(H, W_, 9, 2, seed * 7 + i) - .5)[m]
+    c.n /= np.linalg.norm(c.n, axis=-1, keepdims=True) + 1e-9; edge = gf((c.m >= 0) * 1., 5); c.m[m & (edge < .40 + .42 * noise(H, W_, 9, 2, seed + 90))] = -1
+
+
+def blade(c, foot, a, L, wide, side=0., droop=.6, mat='blade'):
+    """A huge leaf that rises in direction a (0 is up) and bends down under its own weight."""
+    a0 = a; p = np.array(foot, float); n = 9; rim = []
+    for i in range(n + 1):
+        u = i / n; rim.append((p.copy(), a, wide * np.sin(np.pi * min(u ** .75 * .96 + .04, 1)) ** .8)); a += np.sign(a0 if a0 else 1) * droop * 1.6 / n * (.4 + u); p = p + L / n * np.array([np.sin(a), np.cos(a), side])
+    c.new(); keep = c.parts
+    for s in (-1, 1):
+        for (p0, a0_, w0), (p1, a1, w1) in zip(rim, rim[1:]):
+            o0, o1 = np.array([np.cos(a0_), -np.sin(a0_), .35]) * s * w0, np.array([np.cos(a1), -np.sin(a1), .35]) * s * w1
+            c.poly([p0, p0 + o0, p1 + o1, p1], mat, normal=(.55 * s * np.cos(a1) - .2, .75 - .5 * s * np.sin(a1) * np.sign(a1), .5), new=False)
+    c.parts = keep; c.tube([q[0] + c.toward(.6) for q in rim], [max(wide * .10, .5), .4], mat, new=True)
+
+
+def giant(a):
+    """The foot of an old tree with roots like walls. Its crown is somewhere above."""
+    x, k, seed = a; r = np.random.default_rng(seed); h = int((HORIZON + 78 * k + 34) / 2); q = k; w = int(150 * q) + 10; c = Canvas(w, h, w / 2, 3, yaw=0, pitch=6); t = 15 * q; lean = r.normal(0, 5) * q + (-6 if x < 320 else 6) * q
+    c.tube([(0, 0, 0), (lean * .2, 60 * q, 0), (lean, h, 0)], [t * 1.25, t * .95, t * .82, t * .80, t * .78], 'bark', step=max(.6, t * .12))
+    for i, d in enumerate((-1.7, -.8, .75, 1.8)):
+        c.tube([(d * t * .35, (52 - 9 * abs(d)) * q, t * .5), (d * t * .8, 22 * q, t * .8), (d * t * 1.9, 0, t * 1.2)], [t * .22, t * .32, t * .22], 'bark', step=max(.6, t * .1))
+    for i in range(5): y = r.uniform(.05, .8) * h; c.blob((lean * y / h + r.uniform(-.7, .5) * t, y, t * .72), (t * .5, t * r.uniform(.3, .7), t * .4), 'moss')
+    side = 1 if x < 320 else -1
+    c.tube([(lean * .5 + side * t * .3, h * .52, t), (lean + side * t * 1.0, h * .7, t * .8), (lean + side * t * .2, h * .9, t)], [max(1.6 * q, .6)], 'bark')
+    c.cut(h - 2); return finish(c, x, k, w / 2, h - 3)
+
+
+def bush(a):
+    x, k, seed, wide, tall = a; W_, T_ = wide * k, tall * k; w, h = int(W_ * 2.6) + 8, int(T_ * 1.5) + 8; c = Canvas(w, h, w / 2, 3, yaw=0, pitch=8); r = np.random.default_rng(seed)
+    for i in range(20): u = r.uniform(-1, 1); q = W_ * r.uniform(.20, .32); c.blob((W_ * u * .85, T_ * (1 - .8 * u * u) * r.uniform(.1, .92), W_ * r.uniform(-.3, .4)), (q * 1.1, q * .9, q), 'leaf')
+    rough(c, seed, 1.5 if k > .5 else .9); c.cut(h - 2); return finish(c, x, k, w / 2, h - 3, True)
+
+
+def plant(a):
+    x, k, seed, n, L = a; L *= k; w, h = int(L * 2.5) + 10, int(L * 1.35) + 8; c = Canvas(w, h, w / 2, 3, yaw=0, pitch=8); r = np.random.default_rng(seed)
+    for i in np.argsort(-abs(np.linspace(-1, 1, n)))[::-1]: u = np.linspace(-1, 1, n)[i]; blade(c, (u * 2 * k, 0, 0), u * 1.15 + r.normal(0, .08), L * r.uniform(.8, 1.1) * (1 - .15 * abs(u)), L * .15, .15 + .3 * abs(u), .55 + .4 * abs(u))
+    c.cut(h - 2); return finish(c, x, k, w / 2, h - 3, True)
+
+
+def palm(a):
+    x, k, seed, tall, lean = a; T_ = tall * k; w, h = int(150 * k) + 12, int(T_ + 60 * k) + 8; c = Canvas(w, h, w / 2, 3, yaw=0, pitch=6); X = lean * k
+    c.tube([(0, 0, 0), (X * .25, T_ * .5, 0), (X, T_, 0)], [4.4 * k, 3 * k, 2.6 * k], 'bark')
+    for i, u in enumerate((-2.2, 2.1, -1.6, 1.5, -1.0, .95, -.45, .4)): blade(c, (X, T_, 0), u, 52 * k, 5.5 * k, .2 * (-1) ** i, .9)
+    c.cut(h - 2); return finish(c, x, k, w / 2, h - 3)
+
+
+def vine(a):
+    """It hangs from above; a few leaves grow on it."""
+    x, k, y = a; h = int((y + 34) / 2); w = 30; c = Canvas(w, h, w / 2, 8, yaw=0, pitch=0); r = np.random.default_rng(int(x))
+    X = lambda t: 2.4 * np.sin(t * 5 + x); c.tube([(X(t), t * h, 0) for t in np.linspace(0, 1, 9)], [.9 * k + .2], 'bark')
+    for i in range(int(h / 9)): t = r.uniform(0, .9); s = r.choice([-1, 1]); blade(c, (X(t), t * h, 1), s * 2.0, 8 * k, 2.2 * k, .2, .5)
+    blade(c, (X(0), 1, 1), 3.0, 9 * k, 2.6 * k, .1, .1); return (x, k, k, False, finish(c, x, k, 0, 0)[4], w / 2, h - 8 + (HORIZON + 78 * k - y) / 2)
+
+
+def log(a):
+    """An old trunk that lies in the light."""
+    x, k = a; q = k; w, h = int(120 * q) + 12, int(40 * q) + 10; c = Canvas(w, h, w / 2, 4, yaw=0, pitch=12)
+    c.tube([(-48 * q, 9 * q, 0), (0, 10 * q, 2), (48 * q, 8 * q, 0)], [9 * q, 10 * q, 7 * q], 'bark'); r = np.random.default_rng(3)
+    for i in range(9): c.blob((r.uniform(-44, 40) * q, 16 * q, 4 * q), (9 * q, 4 * q, 7 * q), 'moss')
+    c.tube([(20 * q, 14 * q, 0), (30 * q, 30 * q, 0)], [2.4 * q, 1.4 * q], 'bark'); c.cut(h - 3); return finish(c, x, k, w / 2, h - 4)
+
+
+def stone(a):
+    x, k, seed, wide, tall = a; w, h = int(wide * k * 3) + 6, int(tall * k * 3) + 6; c = Canvas(w, h, w / 2, 3, yaw=20, pitch=10); c.hull((0, tall * k * .6, 0), crag(seed, wide * k, tall * k, wide * k * .8, 14, .2), 'stone')
+    for i in range(3): c.blob((wide * k * (-.6 + .5 * i), tall * k * 1.2, wide * k * .3), (wide * k * .4, tall * k * .3, wide * k * .4), 'moss')
+    c.cut(h - 2); return finish(c, x, k, w / 2, h - 3)
 
 
 def mid():
-    H = 300; s = Sheet(H); yy, xx = s.yy, s.xx; r = np.random.default_rng(9)
-    al = np.zeros((H, W)); t = np.zeros((H, W, 3))
-    P = (C('06181c'), C('0f3834'), C('2c6a3c'))
-    # darkness between the trunks, for those who watch
-    for i, (x, y, rx, ry, n) in enumerate(((20, 190, 90, 70, 200), (132, 206, 60, 52, 110), (700, 190, 90, 74, 200), (596, 206, 56, 50, 110), (228, 240, 44, 18, 40), (508, 242, 44, 16, 40))): crown(t, al, x, y, rx, ry, *P, n, 13, 700 + i)
-    s.img, s.al = t, al
-    def giant(x, w, lean, seed):
-        s.post(x, w, -5, 262, BARK, lean=lean, flare=.55)
-        for k, (dx, hh) in enumerate(((-1.9, 74), (-1.0, 50), (.9, 56), (2.0, 84))):       # roots like walls
-            q = clamp((yy - (262 - hh)) / hh); c = x + lean * (262 - yy) / 100 + dx * w * (.35 + 1.0 * q ** 2.2); m = (abs(xx - c) < 4 + 6 * q) & (q > 0) & (yy < 262)
-            s.put(m, ramp(clamp(.34 + .36 * (xx - c) / (4 + 6 * q) + .3 * (noise(H, W, 11, 3, seed + k) - .5)), BARK))
-        moss = (s.al > 0) & (abs(xx - x - lean * (262 - yy) / 100) < w) & (noise(H, W, 26, 3, seed + 9) > .56) ; s.img[moss] = ramp(clamp(.35 + .5 * (xx - x + w) / (2 * w) + .3 * (noise(H, W, 5, 2, seed) - .5)), LEAF)[moss]
-    s.post(196, 7, -5, 252, BARK, lean=-3, flare=.7); s.post(548, 8, -5, 252, BARK, lean=4, flare=.7)
-    giant(60, 27, 6, 11); giant(668, 31, -7, 12)
-    # an old trunk that lies in the light
-    c = 236 - .06 * (xx - 330) + 2 * np.sin(xx / 19); d = (yy - c) / (13 - .022 * (xx - 262)); m = (abs(d) < 1) & (xx > 262 - 6 * (1 - d * d)) & (xx < 446 + 6 * np.sin(yy))
-    s.put(m, ramp(clamp(.52 - .30 * d + .3 * (noise(H, W * 1, 9, 3, 21) - .5)), BARK)); mm = m & (d < -.15 + .9 * (noise(H, W, 18, 3, 22) - .5)); s.img[mm] = ramp(clamp(.62 - .30 * d + .4 * (noise(H, W, 5, 2, 23) - .5)), LEAF)[mm]
-    # lianas
-    vine(s, [(70, 8), (190, 130), (330, -6)], 3.0, BARK, 9, 1); vine(s, [(196, 20), (150, 150), (74, 60)], 2.2, BARK, 6, 2)
-    vine(s, [(420, -8), (540, 118), (660, 20)], 3.2, BARK, 9, 3); vine(s, [(548, 30), (610, 130), (672, 84)], 2.2, BARK, 5, 4)
-    for x, y1, sd in ((116, 128, 5), (232, 78, 6), (250, 104, 7), (500, 92, 8), (600, 122, 9), (482, 62, 10), (20, 150, 11), (712, 140, 12)):
-        vine(s, [(x, -6), (x + 7, y1 * .5), (x - 4, y1)], 1.7, BARK, 5, sd)
-        leaf(s, x - 4, y1, -96, 15, 5, LEAF, gain=1.1, seed=sd)
-    # leaves as large as boats
-    for i, (x, y, a, L, w, b, g, k) in enumerate((
-            (-8, 96, 14, 128, 25, -.5, .86, 9), (-10, 150, -14, 122, 24, -.4, 1.05, 8), (-6, 40, -20, 150, 27, -.4, .80, 0), (30, 262, 62, 104, 20, -.5, .92, 8), (6, 262, 38, 120, 20, -.6, .70, 0), (92, 262, 74, 74, 15, -.5, .80, 7), (140, 262, 48, 62, 12, -.6, .96, 0),
-            (728, 90, 166, 134, 26, .5, 1.22, 9), (730, 146, 196, 124, 24, .4, .84, 8), (728, 34, 200, 156, 28, .4, .94, 0), (690, 262, 118, 108, 21, .5, 1.25, 8), (716, 262, 142, 120, 20, .6, .80, 0), (622, 262, 104, 76, 15, .5, .96, 7), (578, 262, 134, 60, 12, .6, 1.08, 0),
-            (110, -14, -58, 86, 18, .2, 1.1, 0), (170, -16, -80, 66, 15, .2, .84, 7), (238, -16, -66, 58, 13, .1, .90, 0), (318, -14, -84, 40, 11, .1, 1.0, 0), (410, -14, -100, 42, 11, .1, 1.04, 0), (470, -14, -112, 62, 14, .1, 1.0, 0), (546, -16, -98, 74, 16, .2, .98, 7), (612, -14, -122, 88, 18, .2, .90, 0))):
-        leaf(s, x, y, a, L, w, LEAF, b, g, k, i)
-    for x, n, L, g in ((204, 7, 40, .8), (236, 6, 30, 1.0), (474, 6, 32, 1.05), (516, 7, 42, .95), (300, 5, 20, 1.0), (420, 5, 22, 1.1)):           # ferns at their feet
-        for i in range(n): leaf(s, x, 262, 20 + 140 * (i + .5) / n, L * (.8 + .3 * r.random()), 5, LEAF, .3, g * (.8 + .4 * r.random()), 9, i)
-    a = gf(s.al, 2.0); img = clamp(blur(s.img * s.al[..., None], 2.0) / np.maximum(a, .02)[..., None])
-    for i in range(40):        # the sun comes through in drops
-        side = r.random() < .6; x = r.normal(640, 56) if side else r.normal(150, 70); y = abs(r.normal(46, 40)); q = 2.5 + 5 * r.random()
-        d = np.hypot(xx - x, yy - y); disc = clamp(q - d + .5) * (.55 + .45 * clamp((d / q) ** 3)) * (.15 + .4 * r.random()) * clamp(a * 1.4); img = clamp(img + disc[..., None] * C('ffdc78'))
-    save('jungle_mid', img, clamp(a) * clamp((262 - yy) / 14), scale=2, quant=9)
+    with ProcessPoolExecutor() as ex:
+        jobs = [ex.submit(f, a) for f, l in ((giant, GIANTS), (bush, BUSHES), (plant, PLANTS), (vine, VINES), (log, [(330, .40)]), (stone, [(556, .68, 5, 20, 13), (108, .70, 6, 18, 11)]), (palm, [(286, .24, 1, 120, -22), (376, .25, 2, 130, 18), (170, .34, 3, 150, 24), (482, .33, 4, 160, -26)])) for a in l]
+        write('jungle', [j.result() for j in jobs], 'scene_jungle.py')
 
 
 def ground():
@@ -155,12 +205,13 @@ def ground():
             X, Y = x + np.cos(a) * j * L, y + np.sin(a) * j * L * .30 + abs(j) * .4
             if 0 <= int(X) < w and 0 <= int(Y) < h - 1: img[int(Y), int(X)] = clamp(c * (1.15 if j > 0 else .8)); img[int(Y) + 1, int(X)] *= .6
     img = np.kron(img, np.ones((2, 2, 1))); H = GH; Y, X = np.mgrid[0:H, 0:W].astype(float); Y += G0
-    shade = np.interp(Y, [226, 300, 326, 350, 480], [1, 1, .62, .30, .11])[..., None]; side = (1 - .42 * clamp((abs(X - 372) - 150) / 190))[..., None]
+    shade = np.interp(Y, [226, 262, 300, 326, 350, 480], [.72, .74, 1, .62, .30, .11])[..., None]; side = (1 - .42 * clamp((abs(X - 372) - 150) / 190))[..., None]
     img = clamp(img * side * np.array([1.06, 1, .86]) * (shade + (1 - shade) * C('0c2424') * .5) + (1 - shade) * C('08181a') * .4)
-    img = over(img, np.broadcast_to(C('e0c070'), img.shape), np.interp(Y, [226, 254], [.42, 0]) * np.exp(-((X - 372) / 260) ** 2))
-    focus = np.interp(Y, [226, 246, 264, 276, 308, 322, 345, 380, 480], [2.2, 1.4, .5, 0, 0, .7, 2, 3.2, 4]); lv = [img] + [blur(img, q) for q in (1.2, 2.6, 5, 9)]
+    img = over(img, np.broadcast_to(C('e0c070'), img.shape), np.interp(Y, [226, 254], [.42, 0]) * np.exp(-((X - 366) / 70) ** 2))
+    soft = np.interp(Y, [226, 278, 296], [.6, .5, 0])[..., None]; img = img * (1 - soft) + np.kron(blur(img[::2, ::2], 1.4), np.ones((2, 2, 1))) * soft      # calm behind the fighters
+    focus = np.interp(Y, [226, 312, 330, 350, 480], [0, 0, .8, 2, 4]); lv = [img] + [blur(img, q) for q in (1.2, 2.6, 5, 9)]
     out = sum(l * clamp(1 - np.abs(focus - i))[..., None] for i, l in enumerate(lv))
-    save('jungle_ground', clamp(out), clamp((Y - 226) / 16), quant=4, colours=96)
+    save('jungle_ground', clamp(out), clamp((Y - 226) / 3), quant=4, colours=96)
 
 
 def lava():

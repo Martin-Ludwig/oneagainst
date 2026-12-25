@@ -35,6 +35,7 @@ type scene struct {
 	layers  map[string]*layers // of this place, and of the postcards while they are shown
 
 	now       time.Duration
+	pace      pace
 	hero, foe actor
 	stage     int
 	fights    *core.Fighter // with the stage it tells a new foe
@@ -198,7 +199,7 @@ func (s *scene) layersOf(place *scenery) *layers {
 			return nil
 		}
 		load := func(layer string) rl.Texture2D {
-			if place.stands != nil && (layer == "far" || layer == "mid") {
+			if layer == "far" || layer == "mid" { // in the pixels of the fighters
 				return loadTexture(place.layers+"_"+layer, rl.FilterPoint)
 			}
 			return loadTexture(place.layers+"_"+layer, rl.FilterBilinear)
@@ -258,6 +259,7 @@ func (s *scene) dial() dial {
 
 // follow lets the scene catch up with the fight.
 func (s *scene) follow(hero, foe *core.Fighter, stage int) {
+	s.pace.tick(rl.GetFrameTime())
 	step := time.Duration(min(rl.GetFrameTime(), 0.1) * float32(time.Second))
 	s.now += step
 	dt := float32(step.Seconds())
@@ -296,12 +298,9 @@ func (s *scene) follow(hero, foe *core.Fighter, stage int) {
 	s.punch = approach(s.punch, 0, 5, dt)
 	s.blink = approach(s.blink, 0, 16, dt)
 	s.shake = approach(s.shake, 0, 9, dt)
-	if t := float32(s.now.Seconds()); s.here.stands == nil {
-		s.sway = approach(s.sway, sin(t*0.35)*5+(s.hero.x+s.foe.x)*0.05, 4, dt)
-	} else {
-		s.sway = approach(s.sway, sin(t*0.35)*9+(s.hero.x+s.foe.x)*0.1, 4, dt)
-		s.rise = approach(s.rise, sin(t*0.23)*3-10*s.hush, 4, dt)
-	}
+	t := float32(s.now.Seconds())
+	s.sway = approach(s.sway, sin(t*0.35)*9+(s.hero.x+s.foe.x)*0.1, 4, dt)
+	s.rise = approach(s.rise, sin(t*0.23)*3-10*s.hush, 4, dt)
 
 	s.drift((1 - s.hush) * dt)
 	s.moveParticles(dt)

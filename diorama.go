@@ -23,9 +23,7 @@ func (s *scene) draw(hero, foe *core.Fighter, progress float32) {
 
 	t := float32(s.now.Seconds())
 	zoom := 1.015 + 0.05*s.punch + 0.02*s.hush
-	if s.push = 0; s.here.stands != nil {
-		s.push = zoom - 1
-	}
+	s.push = zoom - 1
 	rl.BeginMode2D(rl.Camera2D{
 		Offset: rl.Vector2{X: 320 + s.shake*sin(t*71), Y: groundY + s.shake*0.6*sin(t*53)},
 		Target: rl.Vector2{X: 320, Y: groundY}, Zoom: zoom,
@@ -74,7 +72,9 @@ func (s *scene) draw(hero, foe *core.Fighter, progress float32) {
 	})
 	s.drawMotes(false)
 	s.drawParticles()
-	s.layer(s.backdrop().near, s.sway*2.6, 292, 200, land)
+	if s.pace.less == 0 {
+		s.layer(s.backdrop().near, s.sway*2.6, 292, 200, land)
+	}
 	rl.EndMode2D()
 
 	rl.BeginBlendMode(rl.BlendMultiplied)
@@ -100,44 +100,26 @@ func (s *scene) layer(t rl.Texture2D, shift, y, h float32, tint rl.Color) {
 // shiftAt is how far the ground moves at height y when the camera sways. The
 // line of the fight never moves.
 func (s *scene) shiftAt(y float32) float32 {
-	if s.here.stands != nil { // only what tells the life still asks, and that stays near its number
-		return s.sway / 3 * (y - groundY) / (groundY - horizonY)
-	}
-	return s.sway * (y - groundY) / (groundY - horizonY)
+	return s.sway / 3 * (y - groundY) / (groundY - horizonY)
 }
 
 func (s *scene) drawBackdrop(sky, land rl.Color, progress float32) {
-	l, t := s.backdrop(), float32(s.now.Seconds())
+	place, t := &s.here, float32(s.now.Seconds())
+	if s.layersOf(place) == nil { // not there yet
+		place = &meadow
+	}
 	at := func(span [2]float32) float32 { return span[0] + (span[1]-span[0])*progress }
-	if s.here.stands != nil && s.layersOf(&s.here) != nil {
-		s.drawDepth(l, &s.here, sky, land, func() {
-			s.light(func() {
-				tint := rl.ColorLerp(rl.White, s.hushColor, s.hush)
-				s.layer(l.rays, -s.sway*0.7, -10, 340, rl.Fade(tint, (0.85+0.15*sin(t*0.7))*at(s.here.rays)*(1-0.65*s.hush)))
-			})
-		})
-		return
-	}
-	s.layer(l.far, -s.sway, -10, 310, sky)
-	s.light(func() {
-		tint := rl.ColorLerp(rl.White, s.hushColor, s.hush)
-		breath := (0.85 + 0.15*sin(t*0.7)) * at(s.here.rays)
-		s.layer(l.rays, -s.sway*0.8, -10, 340, rl.Fade(tint, breath*(1-0.65*s.hush)))
-		s.drawFall(sky)
-	})
-	s.layer(l.mid, -s.sway*0.6, -6, 300, land)
-	s.drawEyes(progress)
-	const top, bottom = 226, 486
-	a, b := s.shiftAt(top), s.shiftAt(bottom)
-	corners := [4]rl.Vector2{
-		{X: a - margin, Y: top}, {X: b - margin, Y: bottom}, {X: b + screenWidth + margin, Y: bottom}, {X: a + screenWidth + margin, Y: top},
-	}
-	drawQuad(l.ground, whole(l.ground), corners, land)
-	if l.lava.ID > 0 { // it pulses slowly
+	l := s.layersOf(place)
+	s.drawDepth(l, place, sky, land, white(at(place.lava)*(0.78+0.22*sin(t*1.3))), func() {
+		if s.pace.less > 1 {
+			return
+		}
 		s.light(func() {
-			drawQuad(l.lava, whole(l.lava), corners, white(at(s.here.lava)*(0.78+0.22*sin(t*1.3))))
+			tint := rl.ColorLerp(rl.White, s.hushColor, s.hush)
+			s.layer(l.rays, -s.sway*0.7, -10, 340, rl.Fade(tint, (0.85+0.15*sin(t*0.7))*at(place.rays)*(1-0.65*s.hush)))
 		})
-	}
+	})
+	s.drawEyes(progress)
 }
 
 // drawEarly draws the Hopper that is in every place before the hero. It stays
@@ -173,7 +155,7 @@ func (s *scene) drawTufts(land rl.Color, behind bool) {
 			continue
 		}
 		tint := land
-		if s.here.stands != nil && s.here.stiff[g.kind] { // litter leaves the fight alone
+		if s.here.stiff[g.kind] { // litter leaves the fight alone
 			if abs(g.x-320) < 230 {
 				continue
 			}
@@ -439,7 +421,7 @@ func (s *scene) drawFlowers(a *actor, f *core.Fighter) {
 func (s *scene) drawMotes(glowing bool) {
 	t := float32(s.now.Seconds())
 	for _, m := range s.motes {
-		if m.glows != glowing {
+		if m.glows != glowing || m.size >= 40 && s.pace.less > 1 { // mist costs the most
 			continue
 		}
 		size := m.size * (0.8 + 1.2*m.depth)
@@ -488,10 +470,7 @@ func (s *scene) drawMenu(dim float32, behind func()) {
 	s.now += time.Duration(rl.GetFrameTime() * float32(time.Second))
 	s.visit(home())
 	s.fights = nil // the next fight starts afresh
-	s.sway, s.push = sin(float32(s.now.Seconds())*0.35)*6, 0
-	if s.here.stands != nil {
-		s.sway, s.rise = s.sway*2.3, sin(float32(s.now.Seconds())*0.23)*4
-	}
+	s.sway, s.rise, s.push = sin(float32(s.now.Seconds())*0.35)*14, sin(float32(s.now.Seconds())*0.23)*4, 0
 	sky, land := s.here.lit(0.7)
 	grey := rl.ColorLerp(rl.Black, rl.White, dim)
 	s.hush = 0
@@ -523,24 +502,11 @@ func (s *scene) postcard(r rl.Rectangle, area string, dim float32) {
 	grey := rl.ColorLerp(rl.Black, rl.White, dim)
 	sky, land = times(sky, grey), times(land, grey)
 	rl.BeginScissorMode(int32(r.X), int32(r.Y), int32(r.Width), int32(r.Height))
-	piece := func(t rl.Texture2D, y, h float32, tint rl.Color) {
-		rl.DrawTexturePro(t, whole(t), rl.Rectangle{X: r.X - 210 + place.card, Y: r.Y + y, Width: 720, Height: h}, rl.Vector2{}, 0, tint)
-	}
-	if place.stands != nil {
-		rl.BeginMode2D(rl.Camera2D{Offset: rl.Vector2{X: r.X - 170 + place.card, Y: r.Y - 48}, Zoom: 1})
-		still := *s // seen by a camera that does not move
-		still.sway, still.rise, still.push, still.flash, still.hush = 0, 0, 0, 0, 0
-		still.drawDepth(l, &place, sky, land, func() {})
-		rl.EndMode2D()
-		rl.EndScissorMode()
-		return
-	}
-	piece(l.far, -20, 250, sky)
-	piece(l.mid, -20, 245, land)
-	piece(l.ground, 168, 200, land)
-	if l.lava.ID > 0 {
-		s.light(func() { piece(l.lava, 168, 200, rl.Fade(grey, 0.9)) })
-	}
+	rl.BeginMode2D(rl.Camera2D{Offset: rl.Vector2{X: r.X - 170, Y: r.Y - 48}, Zoom: 1})
+	still := *s // seen by a camera that does not move
+	still.sway, still.rise, still.push, still.flash, still.hush = 0, 0, 0, 0, 0
+	still.drawDepth(l, &place, sky, land, rl.Fade(grey, 0.9*place.lava[0]), func() {})
+	rl.EndMode2D()
 	rl.EndScissorMode()
 }
 
