@@ -13,7 +13,7 @@ import "oneagainst/core"
 // startPictures are needed for the town, the training and as stand-ins for
 // all others.
 var startPictures = append([]string{
-	"ui", "skills", "rings", "glow", "shadow", "ring", "star", "burst", "slash", "props", "vignette",
+	"ui", "skills", "gear", "glow", "shadow", "ring", "star", "burst", "slash", "props", "vignette",
 	"hero", "hero_light", "hopper", "hopper_light",
 }, meadow.pictures()...)
 

@@ -83,7 +83,7 @@ func drawTraining(g *core.Game, t *core.Training, view *scene, h *hud) {
 	h.duel(view, &t.Hero, &t.Dummy, 0, true)
 	h.leave(0.9)
 	h.mark("slots", 114, 52, 2, solid, amber)
-	h.text("Skills", 140, 29, 2, 0, ivory)
+	h.text("Equipment", 140, 29, 2, 0, ivory)
 	h.text("Gate", 620, 16, 2, 1, ivory)
 	h.text(fmt.Sprintf("+%d%%", t.Hero.Gate), 620, 36, 3, 1, ivory)
 	h.selection(g, t.ButtonList)

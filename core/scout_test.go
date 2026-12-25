@@ -106,9 +106,9 @@ func TestHiringFinishesATask(t *testing.T) {
 	}
 	g.Update(Input{Confirm: true}, 0) // with a gamepad
 	wait(g, packShown+frame)
-	tap(t, g, textSkills)
-	if s, ok := g.Screen.(*Picker); !ok || !slices.Contains(p.Skills, s.Focus) || !g.Profile.Owns(s.Focus.ID) {
-		t.Errorf("screen %T, want a new skill in the picker", g.Screen)
+	tap(t, g, textImprint)
+	if s, ok := g.Screen.(*Imprint); !ok || !slices.Contains(p.Skills, s.Focus) || s.State(s.Focus) != Found {
+		t.Errorf("screen %T, want a new skill to imprint", g.Screen)
 	}
 }
 

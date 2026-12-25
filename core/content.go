@@ -8,27 +8,28 @@ import "time"
 const (
 	Title = "ONE AGAINST"
 
-	textExplore  = "Explore"
-	textTraining = "Training"
-	textBonus    = "Bonus"
-	DummyName    = "Dummy"
-	textSkills   = "Skills"
-	textWorkshop = "Workshop"
-	textChange   = "Change"
-	textGems     = "Gems"
-	textOptions  = "Options"
-	textQuit     = "Quit"
-	textBack     = "Back"
-	textPrevious = "Previous"
-	textNext     = "Next"
-	textOpen     = "Open"
-	textHire     = "Hire"
-	textBuy      = "Buy 1"
-	textContinue = "Continue"
-	textFlee     = "Flee"
-	textStart    = "Start"
-	textTrophies = "Achievements"
-	textConfirm  = "Give up?"
+	textExplore   = "Explore"
+	textTraining  = "Training"
+	textBonus     = "Bonus"
+	DummyName     = "Dummy"
+	textEquipment = "Equipment"
+	textImprint   = "Imprint"
+	textWorkshop  = "Workshop"
+	textChange    = "Change"
+	textGems      = "Gems"
+	textOptions   = "Options"
+	textQuit      = "Quit"
+	textBack      = "Back"
+	textPrevious  = "Previous"
+	textNext      = "Next"
+	textOpen      = "Open"
+	textHire      = "Hire"
+	textBuy       = "Buy 1"
+	textContinue  = "Continue"
+	textFlee      = "Flee"
+	textStart     = "Start"
+	textTrophies  = "Achievements"
+	textConfirm   = "Give up?"
 
 	HeroName = "Hero"
 
@@ -47,7 +48,11 @@ const (
 	TextMaterial    = "Material"
 	TextNeedsSocket = "%s needs a socket first"
 	TextInSkill     = "When you use %s"
-	TextScrap       = "Scrap"
+	TextInUse       = "In use"
+	TextImprinted   = "Imprinted"
+	TextFound       = "Known"
+	TextUnfound     = "Not found"
+	TextKeeps       = "%s stays, change back for free"
 	TextRawFrom     = "Scouts bring it raw from %s"
 	TextRare        = "Rare"
 
@@ -74,9 +79,11 @@ const (
 	scoutPriceFactor   = 10 // times the gold per enemy, a little less than a run brings
 	skillsPerPack      = 3
 	scrapPerPack       = 3
-	rawPerPack         = 1                      // of the area's own stone
-	SocketPrice        = 3                      // scrap
-	CutPrice           = 2                      // raw stones
+	rawPerPack         = 1 // of the area's own stone
+	SocketPrice        = 3 // scrap
+	CutPrice           = 2 // raw stones
+	imprintScrap       = 2
+	imprintRaw         = 1                      // for a great skill
 	commonWeight       = 5                      // so many times more often than a rare skill is a common one drawn
 	packShown          = 900 * time.Millisecond // until everything has come out
 	enemyHPPerStage    = 10
@@ -171,9 +178,13 @@ var rareSkills = []string{
 	"fire_sunfall", "wild_croc", "ritual_howl", "clock_spring", "neon_rail",
 }
 
-// slotKinds is what fits into the four slots of a loadout. Free slots take
-// everything, another attack or heal as well.
-var slotKinds = [...]string{Auto, Heal, Free, Free}
+// Pieces is what the hero wears, one piece for each skill of a loadout.
+var Pieces = [...]Piece{
+	{ID: "old_sword", Kind: Auto, Name: "Old Sword", Text: "Early finish 5% longer", Trait: Effect{Do: doModify, Stat: statGate, Amount: 5}},
+	{ID: "work_gloves", Kind: Heal, Name: "Work Gloves", Text: "Heals 5% more", Trait: Effect{Do: doModify, Stat: statHealing, Amount: 5}},
+	{ID: "plain_amulet", Kind: Elite, Name: "Plain Amulet", Text: "5% more damage", Trait: Effect{Do: doModify, Stat: statDamage, Amount: 5}},
+	{ID: "dented_armor", Kind: Support, Name: "Dented Armor", Text: "5% less damage taken", Trait: Effect{Do: doModify, Stat: statDamageTaken, Amount: -5}},
+}
 
 // trainingBonuses are the early finish bonuses the training button cycles through.
 var trainingBonuses = []int{0, 10, 30, 90}
@@ -223,8 +234,8 @@ var allAreas = []Area{
 	{Set: setByID("fire"), Supplies: 2, Rank: 2, Stages: 10, Gold: 8, Challenges: []Challenge{
 		{"boss", beatBoss("Foundry Mother")},
 		{"burn", foeHas(5, Burn, "Burn")},
-		{"hit", hitFor(115)},
-		{"stops", stopBigMoves(8)},
+		{"hit", hitFor(120)},
+		{"stops", stopBigMoves(7)},
 		{"time", winWithin(90 * time.Second)},
 	}},
 	{Set: setByID("wild"), Supplies: 2, Rank: 2, Stages: 10, Gold: 8, Challenges: []Challenge{
@@ -251,7 +262,7 @@ var allAreas = []Area{
 	{Set: setByID("neon"), Supplies: 6, Rank: 5, Stages: 12, Gold: 16, Challenges: []Challenge{
 		{"boss", beatBoss("Mainframe")},
 		{"counter", movesInARow(150)},
-		{"unhurt", unhurtFight()},
+		{"time", winWithin(100 * time.Second)},
 		{"cracked", foeHas(5, Cracked, "Cracked")},
 		{"set", winWithSet("neon")},
 	}},
