@@ -109,6 +109,13 @@ func (h *hud) statuses(w *watch, f *core.Fighter, x, side float32) {
 	}
 	step := time.Duration(rl.GetFrameTime() * float32(time.Second))
 	foot, shown := float32(322), 0
+	for i := range f.Chains { // the powers that last until the fight ends
+		if c := &f.Chains[i]; c.On && shown < statusesShown {
+			shown++
+			h.framed(c.Skill, 0, x, foot-16, 24*pop(sinceOn(f, c)), 2, hue(c.Skill.Color), rl.White)
+			foot -= 36
+		}
+	}
 	for i, s := range statusOrder {
 		n := f.Has(s)
 		if n > w.had[i] {
@@ -131,6 +138,14 @@ func (h *hud) statuses(w *watch, f *core.Fighter, x, side float32) {
 		}
 		foot -= 36
 	}
+}
+
+// sinceOn is how long ago the power of c began, or long enough.
+func sinceOn(f *core.Fighter, c *core.Chain) time.Duration {
+	if l := f.Last; l.TurnedOn && l.Move.Skill == c.Skill {
+		return l.Age
+	}
+	return time.Second
 }
 
 // status draws the sign of a status with its center at x, y.

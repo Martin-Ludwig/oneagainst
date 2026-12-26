@@ -150,7 +150,7 @@ func TestPoisonAndBleeding(t *testing.T) {
 	foe.HP = 1000
 	use(hero, foe, blood)
 	pass(hero, foe, 4*time.Second)
-	if want := 1000 - 8 - 8; foe.HP != want || foe.Has(Bleed) > 0 {
+	if want := 1000 - 10 - 8; foe.HP != want || foe.Has(Bleed) > 0 {
 		t.Errorf("after bleeding: HP %d, bleeding %v; want %d, false", foe.HP, foe.Has(Bleed) > 0, want)
 	}
 }
@@ -163,8 +163,8 @@ func TestFirstCombo(t *testing.T) {
 	use(hero, foe, poison)
 	pass(hero, foe, reaction)
 	use(hero, foe, attack)
-	if l := hero.Last; l.Damage != 5+3*2 || l.Followed != &poisonSkill.Stages[0] {
-		t.Errorf("last = %+v, want 11 damage with the help of poison", l)
+	if l := hero.Last; l.Damage != 5+3*3 || l.Followed != &poisonSkill.Stages[0] {
+		t.Errorf("last = %+v, want 14 damage with the help of poison", l)
 	}
 	pass(hero, foe, reaction)
 	use(hero, foe, attack)

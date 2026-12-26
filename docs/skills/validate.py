@@ -93,7 +93,7 @@ def check_effect(where, e, passive=None):
 
 def check_skill(s):
     w = s.get("id", "?")
-    fields(w, s, "id", "set", "name", "slot", "text", "passive", "cooldown", "combo", "stages")
+    fields(w, s, "id", "set", "name", "slot", "text", "passive", "lasting", "cooldown", "combo", "stages")
     if not re.fullmatch(r"[a-z]+_[a-z]+", w):
         bad(w, "id is set_word")
     if s["set"] not in SETS:
@@ -110,17 +110,23 @@ def check_skill(s):
     if s["combo"] == "hold" and (s["cooldown"] or len(s["stages"]) < 2):
         bad(w, "hold needs two stages and no cooldown")
 
-    p = s["passive"]
-    if p:
-        fields(w + " passive", p, "trigger", "seconds", "if", "effects", "text")
+    for kind in ("passive", "lasting"):
+        p, y = s[kind], f"{w} {kind}"
+        if not p:
+            continue
+        fields(y, p, "trigger", "seconds", "if", "effects", "text")
         if p["trigger"] not in TRIGGERS:
             bad(w, f"unknown trigger {p['trigger']}")
-        text(w + " passive", p["text"], 70, True)
-        number(w + " passive", p["seconds"], 1 if p["trigger"] == "interval" else 0)
+        text(y, p["text"], 70, True)
+        number(y, p["seconds"], 1 if p["trigger"] == "interval" else 0)
         if p["if"]:
-            check_condition(w + " passive", p["if"])
+            check_condition(y, p["if"])
         for e in p["effects"]:
-            check_effect(w + " passive", e, p)
+            check_effect(y, e, p)
+    if s["lasting"] and (s["slot"] == "auto" or s["lasting"]["trigger"] == "fight_start"):
+        bad(w, "a lasting power needs a moment when it starts")
+    if s["lasting"] and any(st["follow"] for st in s["stages"]):
+        bad(w, "leaves a follow-up or a lasting power, not both")
 
     if len(s["stages"]) > 1 and any(st["energy"] < 0 for st in s["stages"]):
         bad(w, "only a free skill has a combo")
@@ -160,7 +166,7 @@ def check_skill(s):
                     bad(y, "only a hit can do something to the foe")
         # Whoever pays gets something that lasts longer than the move.
         lasting = ("apply", "interrupt", "speed_cooldowns")
-        if st["energy"] < 0 and not f and not s["passive"] and not any(
+        if st["energy"] < 0 and not f and not s["passive"] and not s["lasting"] and not any(
                 e["do"] in lasting for e in st["effects"] + [e for b in st["bonus"] for e in b["effects"]]):
             bad(x, "costs energy and leaves nothing behind")
         heals |= any(e["do"] == "heal" for e in st["effects"])
@@ -190,14 +196,13 @@ def words(set_id):
     for s in D["skills"]:
         if s["set"] != set_id:
             continue
-        p = s["passive"]
         out.add("combo:" + s["combo"])
         follows = [st["follow"] for st in s["stages"] if st["follow"]]
         out |= {"follow:" + f["on"] for f in follows}
         effects = [e for st in s["stages"] for e in st["effects"] + [x for b in st["bonus"] for x in b["effects"]]]
         effects += [e for f in follows for e in f["effects"]]
         conditions = [b["if"] for st in s["stages"] for b in st["bonus"]] + [f["if"] for f in follows if f["if"]]
-        if p:
+        for p in filter(None, (s["passive"], s["lasting"])):
             out.add("trigger:" + p["trigger"])
             effects += p["effects"]
             conditions += [p["if"]] if p["if"] else []
@@ -252,8 +257,8 @@ def check_set(t):
         slots = [SKILLS[i]["slot"] for i in k["skills"] if i in SKILLS]
         if not slots or slots[0] != "auto" or slots.count("auto") != 1 or len(slots) > 4:
             bad(x, "one auto attack first, four skills at most")
-        if not 80 <= k["hp"] <= 250:
-            bad(x, "HP outside 80 to 250")
+        if not 80 <= k["hp"] <= 300:
+            bad(x, "HP outside 80 to 300")
     if len([i for i in seen if i in SKILLS and SKILLS[i]["set"] == t["id"]]) < 3 and t["id"] != "basic":
         bad(w, "its enemies show fewer than three of its skills")
 

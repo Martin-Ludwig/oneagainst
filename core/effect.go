@@ -1,5 +1,7 @@
 package core
 
+import "time"
+
 // todo is an effect with everything read that it depends on.
 type todo struct {
 	Effect
@@ -138,6 +140,10 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 		l.Followed = nil
 	}
 	f.leave(m, l.Missed)
+	if !l.Missed {
+		l.TurnedOn = !chain.On && m.Skill.Lasting != nil
+		chain.turnOn()
+	}
 	chain.step()
 	f.Last = l
 	f.sparkle(i, foe, l.Missed)
@@ -233,23 +239,33 @@ func (f *Fighter) speedUp(i, seconds int) {
 	}
 }
 
-// trigger lets every passive work that waits for this moment.
+// trigger lets every passive and lasting power work that waits for this moment.
 func (f *Fighter) trigger(when string, foe *Fighter) {
 	for i := range f.Chains {
 		c := &f.Chains[i]
-		p := c.Skill.Passive
-		if p == nil || p.Trigger != when || c.rest > 0 || p.If != nil && !f.holds(*p.If, foe, false) {
-			continue
+		work := func(p *Passive, rest *time.Duration) {
+			if p == nil || p.Trigger != when || *rest > 0 || !f.allows(p, foe) {
+				return
+			}
+			*rest, c.Fired = p.Seconds, firedShown
+			for _, e := range p.Effects {
+				f.do(todo{Effect: e, passive: true}, foe)
+			}
 		}
-		c.rest, c.Fired = p.Seconds, firedShown
-		for _, e := range p.Effects {
-			f.do(todo{Effect: e, passive: true}, foe)
+		work(c.Skill.Passive, &c.rest)
+		if c.On {
+			work(c.Skill.Lasting, &c.onRest)
 		}
 	}
 }
 
-// modifier is the sum of what the equipment and the passives of the fighter
-// change all the time.
+// allows reports whether the condition of p holds, if it has one.
+func (f *Fighter) allows(p *Passive, foe *Fighter) bool {
+	return p.If == nil || f.holds(*p.If, foe, false)
+}
+
+// modifier is the sum of what the equipment, the passives and the lasting powers of
+// the fighter change all the time.
 func (f *Fighter) modifier(stat string, foe *Fighter) int {
 	sum := 0
 	for _, e := range f.Traits {
@@ -257,15 +273,20 @@ func (f *Fighter) modifier(stat string, foe *Fighter) int {
 			sum += e.Amount
 		}
 	}
-	for _, c := range f.Chains {
-		p := c.Skill.Passive
-		if p == nil || p.Trigger != onAlways || p.If != nil && !f.holds(*p.If, foe, false) {
-			continue
+	add := func(p *Passive) {
+		if p == nil || p.Trigger != onAlways || !f.allows(p, foe) {
+			return
 		}
 		for _, e := range p.Effects {
 			if e.Stat == stat {
 				sum += e.Amount
 			}
+		}
+	}
+	for _, c := range f.Chains {
+		add(c.Skill.Passive)
+		if c.On {
+			add(c.Skill.Lasting)
 		}
 	}
 	return sum

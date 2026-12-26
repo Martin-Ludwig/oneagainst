@@ -8,7 +8,8 @@ import (
 // Skill is a row of moves behind one button. With several stages it is a
 // combo: using it again within the chain window goes on to the next one. Only
 // skills that are free have combos. One that costs energy is a single move and
-// may leave a follow-up instead.
+// may leave something behind instead: a follow-up, or a power for the rest of the
+// fight.
 type Skill struct {
 	ID       string
 	Set      string // the id of its set
@@ -20,6 +21,7 @@ type Skill struct {
 	Cooldown time.Duration // starts when the combo closes
 	Hold     bool          // the last stage repeats, instead of the first one following it
 	Passive  *Passive      // nil if it has none
+	Lasting  *Passive      // works from the first use to the end of the fight, nil if it has none
 	Stages   []Move
 }
 
@@ -155,7 +157,8 @@ const (
 	isEnergy     = "energy" // at least so much before paying
 )
 
-// Passive is what a skill does just by being equipped.
+// Passive is what a skill does just by being equipped, or as its Lasting after it
+// was used once.
 type Passive struct {
 	Trigger string
 	Seconds time.Duration // the interval, or the least time between two times
@@ -250,6 +253,7 @@ type Chain struct {
 	Stage    int // the next one
 	Cooldown time.Duration
 	Gem      *Gem          // nil if none is set
+	On       bool          // its lasting power works until the fight ends
 	Called   bool          // it is up for sale, using it now keeps it
 	Sold     time.Duration // until it comes back
 
@@ -260,6 +264,7 @@ type Chain struct {
 
 	left    time.Duration // until an open combo starts over
 	rest    time.Duration // until the passive can work again
+	onRest  time.Duration // the same for the lasting power
 	gemRest time.Duration // the same for the gem
 }
 
@@ -271,6 +276,18 @@ func (c *Chain) Next() *Move {
 // Remaining is the share of time left to continue an open combo, from 1 to 0.
 func (c *Chain) Remaining() float32 {
 	return float32(c.left) / float32(chainWindow)
+}
+
+// turnOn starts the lasting power. Using the skill again adds nothing to it, so
+// that nobody has to repeat it.
+func (c *Chain) turnOn() {
+	if c.Skill.Lasting == nil || c.On {
+		return
+	}
+	c.On, c.onRest = true, 0
+	if c.Skill.Lasting.Trigger == onInterval {
+		c.onRest = c.Skill.Lasting.Seconds
+	}
 }
 
 // step moves on after the next move took effect.

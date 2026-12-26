@@ -80,6 +80,7 @@ type actor struct {
 	poison  float32 // until the next bubble
 	burn    float32 // until the next flame
 	dazed   time.Duration
+	pricked time.Duration // age of the latest small hit
 }
 
 // mote is a grain that drifts through the light.
@@ -348,6 +349,18 @@ func (s *scene) act(a, other *actor, f, foe *core.Fighter, dt float32) {
 	}
 	a.dazed = f.Interrupted
 
+	// What works on the side is seen where it hits.
+	pricked := core.HitShown
+	for _, h := range f.Hits {
+		if h.Tick && h.HP < 0 && h.Age >= 0 && statusColors[h.By] == (rl.Color{}) {
+			pricked = min(pricked, h.Age)
+		}
+	}
+	if pricked < a.pricked {
+		s.sparks(rl.Vector2{X: a.home + a.x, Y: 226}, -a.dir, rl.Color{R: 255, G: 226, B: 150, A: 255}, 7)
+	}
+	a.pricked = pricked
+
 	// It creeps closer while the bar fills, strikes and jumps back.
 	target := float32(0)
 	if m := f.Bar.Move; m != nil && f.Alive() && f.Bar.Progress() > 0.72 && !m.Cast {
@@ -426,14 +439,22 @@ func (s *scene) landed(a, other *actor, f, foe *core.Fighter) {
 	switch {
 	case !l.Reached():
 		n = 22
-	case m.Big && !hold:
-		s.flash, s.shake, s.punch, s.blink, other.knock, n = 1, 12, 1.5, 0.5, 38, 40
-	case m.Interrupts():
-		s.shake, s.punch, other.knock, n = 8, 0.7, 30, 24
 	case hold:
 		s.shake, other.knock = 4, 6
 	default:
-		s.shake, other.knock = 5, 16
+		w := weightOf(l)
+		s.flash, s.shake, s.punch, s.blink = 0.7+0.3*w, 3+11*w, 1.7*w*w, 0.6*w*w
+		other.knock, n = 10+34*w, 14+int(30*w)
+	}
+	if from := l.Followed; from != nil { // the light of the move before bursts with it
+		s.sparks(at, a.dir, lightOf(from), 14)
+	}
+	if l.TurnedOn { // it takes hold of the one who has it now
+		for i := range 30 {
+			angle := float32(i) / 30 * 2 * math.Pi
+			s.add(particle{x: a.home + a.x + cos(angle)*58, y: groundY - 4 + sin(angle)*10, vy: -90 - 120*rand.Float32(),
+				life: 0.6 + 0.4*rand.Float32(), size: 8 + 10*rand.Float32(), color: rl.ColorLerp(c, spark, float32(i%2)), glows: true})
+		}
 	}
 	if l.Blocked > 0 {
 		c = rl.Color{R: 150, G: 200, B: 255, A: 255} // splinters of the shield
@@ -464,6 +485,15 @@ func (s *scene) landed(a, other *actor, f, foe *core.Fighter) {
 			s.add(particle{x: at.X + rand.Float32()*50 - 25, y: at.Y + rand.Float32()*60 - 30, vx: rand.Float32()*160 - 80, vy: -120 * rand.Float32(),
 				life: 0.55 + 0.35*rand.Float32(), size: 16, color: c, glows: true, home: a})
 		}
+	}
+}
+
+// sparks fly from where something was hit.
+func (s *scene) sparks(at rl.Vector2, dir float32, c rl.Color, n int) {
+	for range n {
+		angle, speed := rand.Float32()*2*math.Pi, 90+200*rand.Float32()
+		s.add(particle{x: at.X, y: at.Y, vx: cos(angle)*speed + 60*dir, vy: sin(angle)*speed - 60, gravity: 420,
+			life: 0.3 + 0.3*rand.Float32(), size: 10, color: c, glows: true})
 	}
 }
 
@@ -599,8 +629,19 @@ type impact struct {
 }
 
 func impactOf(l core.Landing) impact {
-	if l.Move.Big {
-		return impact{120 * time.Millisecond, 350 * time.Millisecond, 9}
+	w := weightOf(l)
+	ms := func(light, heavy float32) time.Duration {
+		return time.Duration(light+(heavy-light)*w) * time.Millisecond
 	}
-	return impact{50 * time.Millisecond, 150 * time.Millisecond, 4}
+	return impact{ms(40, 150), ms(140, 380), 3 + 8*w}
+}
+
+// weightOf is how heavy a move feels, from 0 to 1: by its damage, together with
+// what a follow-up added to it.
+func weightOf(l core.Landing) float32 {
+	w := min(float32(l.Damage)/40, 1)
+	if l.Move.Big || l.Move.Interrupts() {
+		w = max(w, 0.5)
+	}
+	return w
 }

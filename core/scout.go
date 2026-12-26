@@ -201,7 +201,7 @@ func (p *Pack) layout() {
 	p.Buttons = p.Buttons[:0]
 	left := 320 - 106*int32(len(p.Cards))
 	for i, c := range p.Cards {
-		p.Buttons = append(p.Buttons, Button{Label: c.Name, Area: Rect{left + 212*int32(i) + 2, 60, 208, 196}, Disabled: early, Do: func() {
+		p.Buttons = append(p.Buttons, Button{Label: c.Name, Area: Rect{left + 212*int32(i) + 2, 72, 208, 184}, Disabled: early, Do: func() {
 			p.Focus = i
 			p.layout()
 			p.next(p.game.Keys)

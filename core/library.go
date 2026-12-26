@@ -89,8 +89,10 @@ func loadSkills(data []byte) ([]*Set, []*Skill, error) {
 // prepare turns the numbers of the file into times and links the moves.
 func (s *Skill) prepare() {
 	s.Cooldown *= time.Second
-	if s.Passive != nil {
-		s.Passive.Seconds *= time.Second
+	for _, p := range []*Passive{s.Passive, s.Lasting} {
+		if p != nil {
+			p.Seconds *= time.Second
+		}
 	}
 	for i := range s.Stages {
 		s.Stages[i].Time *= time.Millisecond
@@ -137,22 +139,44 @@ func (s *Skill) check() error {
 			}
 		}
 	}
-	if p := s.Passive; p != nil {
-		triggers := []string{onAlways, onInterval, onFightStart, onAutoHit, onEarlyFinish, onHitTaken, onInterrupt, onLowHP}
-		if !slices.Contains(triggers, p.Trigger) {
-			return fmt.Errorf("unknown trigger %q", p.Trigger)
+	if s.Passive != nil {
+		if err := s.Passive.check(); err != nil {
+			return fmt.Errorf("passive: %w", err)
 		}
-		if p.Trigger == onInterval && p.Seconds == 0 {
-			return errors.New("an interval needs seconds")
+	}
+	if p := s.Lasting; p != nil {
+		switch {
+		case s.Slot == Auto:
+			return errors.New("a basic attack would always have its lasting power")
+		case slices.ContainsFunc(s.Stages, func(m Move) bool { return m.Follow != nil }):
+			return errors.New("leaves a follow-up or a lasting power, not both")
+		case p.Trigger == onFightStart:
+			return errors.New("the fight has started long before a lasting power")
 		}
-		if p.If != nil {
-			if err := p.If.check(); err != nil {
-				return err
-			}
+		if err := p.check(); err != nil {
+			return fmt.Errorf("lasting: %w", err)
 		}
-		return checkEffects(p.Effects, p.Trigger == onAlways)
 	}
 	return nil
+}
+
+func (p *Passive) check() error {
+	triggers := []string{onAlways, onInterval, onFightStart, onAutoHit, onEarlyFinish, onHitTaken, onInterrupt, onLowHP}
+	if !slices.Contains(triggers, p.Trigger) {
+		return fmt.Errorf("unknown trigger %q", p.Trigger)
+	}
+	if p.Text == "" {
+		return errors.New("has no text")
+	}
+	if p.Trigger == onInterval && p.Seconds == 0 {
+		return errors.New("an interval needs seconds")
+	}
+	if p.If != nil {
+		if err := p.If.check(); err != nil {
+			return err
+		}
+	}
+	return checkEffects(p.Effects, p.Trigger == onAlways)
 }
 
 func (l *Follow) check() error {

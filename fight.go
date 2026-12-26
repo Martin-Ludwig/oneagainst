@@ -305,6 +305,8 @@ func (h *hud) callout(f *core.Fighter, x, y, most float32) {
 			c := rl.ColorLerp(lightOf(from), rl.White, 0.25)
 			c.A = out.A
 			h.text(fmt.Sprintf(core.TextFollowed, from.Name), x-44, y+20, 3, 0, c) // beside the numbers
+		} else if l.TurnedOn {
+			h.text(core.TextTurnedOn, x, y+20, 2, 0.5, with(rl.White, float32(c.A)/255))
 		}
 	}
 }
@@ -606,6 +608,10 @@ func (h *hud) skill(f, foe *core.Fighter, i int, x float32, names bool) {
 		size := 30 + 4*pulse(2)
 		h.shine(left+14, top+82, 90, 90, with(lightOf(from), 0.7))
 		h.framed(from.Skill, from.Stage, left+14, top+82, size, 2, rl.White, rl.White)
+	}
+	if now.On { // its power lasts until the fight ends
+		h.shine(at, top+94, 130, 60, with(color, 0.6+0.2*pulse(1)))
+		h.mark("star", at, top+102, 2, solid, rl.White)
 	}
 	if gem := now.Gem; gem != nil {
 		q := float32(now.Sparkled) / float32(400*time.Millisecond)

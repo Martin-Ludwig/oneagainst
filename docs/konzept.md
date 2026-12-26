@@ -51,10 +51,14 @@ Im Doc offen, so umgesetzt:
 - **Vier Skills, je einer in einem Ausrüstungsstück:** siehe „Ausrüstung und Einprägen“.
 - **Combo:** Nur Skills, die nichts kosten, haben mehrere Stufen (bis zu 3). Danach beginnt die Combo vorn, oder die letzte Stufe wiederholt sich.
 - **Folgeeffekte (seit 0.33.0):** Ein Skill, der Kraft kostet, ist ein einzelner starker Zug und hinterlässt etwas: einen Zustand, der länger hält, oder einen Folgeeffekt (`Follow` in `core/skill.go`). Früher lag das Beste erst in der letzten Stufe, deshalb fühlte sich alles andere falsch an.
-  - Der nächste Zug eines anderen Skills löst ihn ein und tut zusätzlich, was da steht. Er kann auf einen Treffer (`hit`), den Grundangriff (`auto`), eine Heilung (`heal`) oder alles (`any`) warten und eine Bedingung haben („A hit on a bleeding foe heals 10“).
+  - Der nächste Zug eines anderen Skills löst ihn ein und tut zusätzlich, was da steht. Er kann auf einen Treffer (`hit`), den Grundangriff (`auto`), eine Heilung (`heal`) oder alles (`any`) warten und eine Bedingung haben („A hit on a bleeding foe heals 12“).
   - Passt der nächste Zug nicht, ist der Folgeeffekt weg. Ein verfehlter Zug verbraucht ihn nicht, das Ende des Kampfs schon. Zeitdruck gibt es keinen.
   - Derselbe Skill löst seinen eigenen Folgeeffekt nie ein, er erneuert ihn nur. Sonst wäre dreimal hintereinander wieder das Beste.
   - Es wartet immer nur einer. Gegner folgen denselben Regeln.
+- **Dauerwirkungen (seit 0.38.0):** Statt eines Folgeeffekts kann ein Skill eine Wirkung hinterlassen, die bis zum Ende des Kampfs bleibt (`Lasting` in `core/skill.go`, gebaut wie ein `Passive`). Grund: Im ersten Akt fehlen die meisten Zustände noch, und viele Skills waren dort nur eine Zahl.
+  - Sie beginnt, wenn der Skill zum ersten Mal wirkt. Noch einmal benutzen verstärkt sie nicht, sonst wäre wieder dreimal hintereinander das Beste. Ein verfehlter Zug schaltet sie nicht ein.
+  - Ein Skill hinterlässt einen Folgeeffekt oder eine Dauerwirkung, nie beides. Grundangriffe haben keine.
+  - Jeder Skill, den man ohne gelernte Effekte benutzen kann, hinterlässt schon etwas oder hat eine passive Wirkung (`TestSkillsLeaveSomethingFromTheStart`). Dafür nur Schaden, Heilung, Kraft und Prozente nehmen, keinen neuen Zustand.
 - **Effekte kommen nach und nach (seit 0.34.0):** Am Anfang gibt es nur Schild. Der erste Sieg über einen Boss lehrt höchstens einen Effekt (`Area.Teaches`), danach erklärt ihn ein Bildschirm (`Lesson`). Grund: Wer alles gleichzeitig sieht, lernt nichts davon, und spätere Akte sollen noch etwas Neues haben.
 
   | Boss in | bringt |
@@ -93,7 +97,8 @@ Im Doc offen, so umgesetzt:
 - **Auktion:** ein großer Zug von 3,6 s. Zu Beginn hängt ein Preisschild an einem Skill, der gerade einsetzbar ist, nie am Autoangriff und möglichst nicht zweimal am selben. Wer ihn vor dem Hammer benutzt, behält ihn („No sale“): Der Zug bricht ab, der Baron ist benommen und bekommt 5 Cracked. Sonst ist der Skill 9 s weg („Sold“), und der Baron bekommt 20 Schild. Unterbrechen hilft wie bei jedem großen Zug. Einen neuen Knopf braucht es nicht.
 - **Halbe Leben:** Er versteigert den Morgen, der Himmel verliert seine Farbe, und die Auktionen kommen doppelt so schnell. Jedes „No sale“ bringt ein Drittel der Farbe zurück (`Enemy.Morning`), der Sieg alles.
 - Seine Skills (`magpieSkills`) stehen in `core/content.go` und nicht in `skills.json`, weil niemand sie finden kann. Neu sind die Wirkungen `sell` und `take` (nimmt Schild und gute Wirkungen).
-- 432 Leben, 78 % Schaden, 0,5 s Pause zwischen zwei Zügen.
+- 592 Leben, 66 % Schaden, 0,5 s Pause zwischen zwei Zügen.
+- Seit 0.38.0 gewinnen in der Stichprobe von 69 Loadouts gute und durchschnittliche Spieler immer (22 s und 29 s), langsame 84 % (45 s). Davor galt:
 - Siege in der Simulation über alle 11.089 erreichbaren Loadouts: gut 99 % (24 s), durchschnittlich 99 % (31 s), langsam 68 % (45 s), mit den ersten Skills 38 von 40. Wer das Preisschild nie beachtet, gewinnt auch: gut 97 %, langsam 42 %. Aussichtslos ist für gute Spieler kein Loadout, für durchschnittliche sieben, alle mit Neon Pistol und Parting Howl ohne Helfer. Nachmessen: `go test ./core -run FinaleIsWinnable -search -v` (rund 8 Minuten).
 - Belohnung: 40 Gold und höchstens 12 Erfahrung, weil weniger als acht Kämpfe (`fullRun`) weniger Erfahrung zahlen. Keine Scouts, kein Pack. Je Minute bringt Neon Alley mehr, das hält ein Test fest.
 - Es ist der letzte Ort auf der Karte, von Anfang an zu sehen, und öffnet sich mit dem sechsten Teil statt mit einem Rang (`Area.Parts`, `MayEnter`). Seine Challenges zählen für die Achievements der Welt mit.
@@ -191,7 +196,8 @@ Im Doc offen, so umgesetzt:
 
 ### Balance
 
-- Seit 0.34.0 rechnen die Simulationen mit den Effekten, die man an der Stelle kennt. Mit den ersten Skills gewinnen durchschnittliche Spieler überall 60 von 60 Läufen, langsame 60, 60, 49, 35, 22 und 24. Kämpfe dauern im Schnitt 7 bis 8 s. Cinder Works ist ohne Burn das leichteste Gebiet und wird mit Burn deutlich schwerer. Graveyard, Midnight Tower und Neon Alley schlagen dafür rund 10 bis 15 % schwächer zu.
+- Seit 0.38.0 sind fast alle Skills stärker und die Gegner haben rund ein Viertel mehr Leben, damit ein Kampf so lange dauert wie vorher (im Schnitt 7 bis 8 s). Die Gegner schlagen ab dem Jungle etwas schwächer zu, weil auch ihre Skills stärker wurden. Mit den ersten Skills gewinnen durchschnittliche Spieler überall 60 von 60 Läufen, langsame 60, 59, 37, 30, 27 und 22.
+- Seit 0.34.0 rechnen die Simulationen mit den Effekten, die man an der Stelle kennt. Cinder Works ist ohne Burn das leichteste Gebiet und wird mit Burn deutlich schwerer. Graveyard, Midnight Tower und Neon Alley schlagen dafür rund 10 bis 15 % schwächer zu.
 
 - Mit den Folgeeffekten (0.33.0) wurden alle Gebiete neu gemessen: durchschnittliche Spieler gewinnen überall 60 von 60 Läufen, Kämpfe dauern im Schnitt 9 bis 10,5 s (vorher 9 bis 10 s). Zahlen in diesem Dokument zu Schmied, Ausrüstung und Finale stammen von davor.
 - `go test ./core -run Balance -v` spielt jedes Gebiet mit simulierten Spielern: Siege, Kampfdauer, Bosszeit.
@@ -213,6 +219,8 @@ HD-2D: Pixel-Figuren in einem Diorama mit Tiefe, Licht und Partikeln, ohne Shade
 | Button | Bild der nächsten Stufe. Dunkel mit leerem Kristall = zu wenig Kraft, dunkel mit Zahl = Abklingzeit, leuchtend = großer Zug bereit oder hilft gerade gegen einen |
 | Combo | Kleine Kästchen unter dem Bild, darunter läuft die Restzeit ab |
 | Folgeeffekt | Kleines Bild des letzten Skills unten links auf jedem Button, der ihn jetzt einlösen würde. Danach steht unter dem Namen des Zugs „+ Blood“. Beim Gegner hängt das Bild über seiner Schulter |
+| Dauerwirkung | Stern unter dem Bild auf dem Button und kleines Bild des Skills außen neben der Figur, bis der Kampf endet. Beim Einschalten steht „For this fight“ unter dem Namen des Zugs |
+| Wucht eines Treffers | Stillstand, Rückstoß, Beben, Licht und Tonhöhe wachsen mit dem Schaden (`weightOf` in `scene.go`) |
 | Kraft | Kristall mit Zahl |
 | Zustände | Bis zu fünf Zeichen mit Zahl außen neben der Figur. Doubles, Helfer, Schild, Veil, Rage und Flammen sieht man auch an der Figur |
 | Zug des Gegners | Bild über seiner Schulter. Ein großer Zug fliegt mit Namen auf den Helden zu, es wird dunkel |
@@ -264,6 +272,7 @@ Bilder neu erzeugen: `python3 art/build.py` (alle Figuren, rund zwei Minuten; mi
 | Gruppe von Gebieten | `World` mit `Achievement`, der Zähler dazu `Tally` |
 | Zustand (Buff, Debuff) | `Status` |
 | Folgeeffekt | `Follow`, der Zug, der ihn hinterlassen hat, `Fighter.Waiting` |
+| Dauerwirkung | `Lasting`, ob sie an ist `Chain.On` |
 | Thema mit Skills und Gebiet | `Set` |
 | Die vier gewählten Skills | `Loadout`, der Bildschirm dazu `Equipment`, die Auswahl `SkillList` |
 | Ausrüstungsstück, seine Eigenschaft | `Piece`, `Trait`, der Bildschirm dazu `Equipment` |

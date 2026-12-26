@@ -490,6 +490,7 @@
    "Eine Stufe wirkt als Ganzes: zuerst werden alle Bedingungen und Stapel gelesen, dann laufen die Effekte in der Reihenfolge der Liste, danach die Boni.",
    "Die Combo bleibt nach jeder Stufe 2,5 s offen. Andere Skills dazwischen sind erlaubt, wie heute.",
    "Ein Folgeeffekt wartet auf den nächsten Zug eines anderen Skills und kommt zu dessen Wirkung dazu. Passt der Zug nicht, ist er weg. Derselbe Skill erneuert ihn nur. Ein verfehlter Zug verbraucht ihn nicht, das Ende des Kampfs schon.",
+   "Eine Dauerwirkung (lasting) beginnt, wenn der Skill zum ersten Mal wirkt, und hält bis zum Ende des Kampfs. Noch einmal benutzen verstärkt sie nicht. Ein Skill hinterlässt einen Folgeeffekt oder eine Dauerwirkung, nie beides.",
    "Die Abklingzeit startet, wenn die Combo sich schließt: nach der letzten Stufe oder wenn das Zeitfenster abläuft.",
    "Schaden = (amount + per) x Power x (1 + Rage + Cracked + Passive, zusammen höchstens +100 %) x 1,5 bei Veil x 0,7 bei Weak. Einmal am Ende runden.",
    "Heilung und Shield hängen nicht von Power ab. Ticks, Hex, Thorns, Helfer und passiver Schaden zählen nur mit Power, gehen durch das Shield, verfehlen nie und lösen nichts aus.",
@@ -513,11 +514,11 @@
    ],
    "heal": [
     0.7,
-    1.3
+    1.5
    ],
    "free": [
     0.75,
-    1.3
+    2.1
    ]
   },
   "maxPassivePerSecond": 2.0,
@@ -572,7 +573,8 @@
    "decoy": 4,
    "ally": 6
   },
-  "followWeight": 0.8
+  "followWeight": 0.8,
+  "lastingSeconds": 6
  },
  "buildOrder": [
   {
@@ -583,6 +585,7 @@
    "supplies": 0,
    "newVocabulary": [
     "combo:loop",
+    "condition:early",
     "condition:foe_big_move",
     "condition:has",
     "effect:apply",
@@ -591,7 +594,10 @@
     "effect:gain_energy",
     "effect:heal",
     "effect:interrupt",
+    "effect:modify",
     "follow:hit",
+    "stat:damage",
+    "stat:healing",
     "status:bleed",
     "status:cracked",
     "status:poison",
@@ -599,6 +605,7 @@
     "status:regen",
     "status:shield",
     "status:slow",
+    "trigger:always",
     "trigger:auto_hit",
     "trigger:fight_start",
     "trigger:interval"
@@ -613,12 +620,10 @@
    "supplies": 2,
    "newVocabulary": [
     "effect:consume",
-    "effect:modify",
-    "stat:damage",
+    "follow:auto",
     "status:blind",
     "status:burn",
     "status:thorns",
-    "trigger:always",
     "trigger:hit_taken"
    ],
    "why": "Größte Wirkung für wenig Regeln und Martins eigenes Beispiel (Ember Fists)."
@@ -632,6 +637,7 @@
    "newVocabulary": [
     "combo:hold",
     "follow:heal",
+    "stat:damage_taken",
     "status:ally"
    ],
    "why": "Der Dschungel ist schon im Spiel. Bringt Helfer und die Combo, die oben bleibt."
@@ -653,9 +659,7 @@
    "rank": 3,
    "stages": 10,
    "supplies": 3,
-   "newVocabulary": [
-    "stat:healing"
-   ],
+   "newVocabulary": [],
    "why": "Fast nur Daten. Gibt den ersten Durchhalte-Stil."
   },
   {
@@ -678,9 +682,7 @@
    "rank": 4,
    "stages": 10,
    "supplies": 4,
-   "newVocabulary": [
-    "stat:damage_taken"
-   ],
+   "newVocabulary": [],
    "why": "Nur ein neuer Passiv-Wert. Guter Gegenpol zu Fire."
   },
   {
@@ -691,7 +693,6 @@
    "supplies": 4,
    "newVocabulary": [
     "condition:hp_below",
-    "follow:auto",
     "status:decoy",
     "status:veil"
    ],
@@ -715,7 +716,6 @@
    "stages": 10,
    "supplies": 5,
    "newVocabulary": [
-    "condition:early",
     "stat:gate",
     "trigger:early_finish"
    ],
@@ -800,7 +800,7 @@
     {
      "id": "hopper",
      "name": "Hopper",
-     "hp": 80,
+     "hp": 100,
      "power": 25,
      "pauseMs": 700,
      "skills": [
@@ -812,7 +812,7 @@
     {
      "id": "blue_hopper",
      "name": "Blue Hopper",
-     "hp": 100,
+     "hp": 125,
      "power": 30,
      "pauseMs": 600,
      "skills": [
@@ -826,7 +826,7 @@
    "boss": {
     "id": "locust",
     "name": "Locust",
-    "hp": 150,
+    "hp": 190,
     "power": 30,
     "pauseMs": 400,
     "skills": [
@@ -880,7 +880,7 @@
     {
      "id": "wick",
      "name": "Wick",
-     "hp": 90,
+     "hp": 115,
      "power": 32,
      "pauseMs": 550,
      "skills": [
@@ -892,7 +892,7 @@
     {
      "id": "bellows",
      "name": "Bellows",
-     "hp": 120,
+     "hp": 150,
      "power": 34,
      "pauseMs": 700,
      "skills": [
@@ -905,7 +905,7 @@
     {
      "id": "slagback",
      "name": "Slagback",
-     "hp": 130,
+     "hp": 165,
      "power": 34,
      "pauseMs": 800,
      "skills": [
@@ -919,7 +919,7 @@
    "boss": {
     "id": "foundry_mother",
     "name": "Foundry Mother",
-    "hp": 200,
+    "hp": 250,
     "power": 39,
     "pauseMs": 400,
     "skills": [
@@ -974,7 +974,7 @@
     {
      "id": "ape",
      "name": "Ape",
-     "hp": 100,
+     "hp": 120,
      "power": 34,
      "pauseMs": 550,
      "skills": [
@@ -987,7 +987,7 @@
     {
      "id": "spider",
      "name": "Spider",
-     "hp": 100,
+     "hp": 120,
      "power": 34,
      "pauseMs": 550,
      "skills": [
@@ -1000,7 +1000,7 @@
     {
      "id": "troll",
      "name": "Troll",
-     "hp": 130,
+     "hp": 155,
      "power": 43,
      "pauseMs": 900,
      "skills": [
@@ -1014,7 +1014,7 @@
    "boss": {
     "id": "mantis",
     "name": "Mantis",
-    "hp": 200,
+    "hp": 240,
     "power": 41,
     "pauseMs": 350,
     "skills": [
@@ -1069,7 +1069,7 @@
     {
      "id": "pebbler",
      "name": "Pebbler",
-     "hp": 100,
+     "hp": 120,
      "power": 42,
      "pauseMs": 600,
      "skills": [
@@ -1082,7 +1082,7 @@
     {
      "id": "mudling",
      "name": "Mudling",
-     "hp": 130,
+     "hp": 155,
      "power": 42,
      "pauseMs": 750,
      "skills": [
@@ -1096,7 +1096,7 @@
    "boss": {
     "id": "quarry_king",
     "name": "Quarry King",
-    "hp": 230,
+    "hp": 275,
     "power": 51,
     "pauseMs": 600,
     "skills": [
@@ -1151,7 +1151,7 @@
     {
      "id": "sprig",
      "name": "Sprig",
-     "hp": 90,
+     "hp": 110,
      "power": 39,
      "pauseMs": 600,
      "skills": [
@@ -1163,7 +1163,7 @@
     {
      "id": "bristle",
      "name": "Bristle",
-     "hp": 120,
+     "hp": 145,
      "power": 42,
      "pauseMs": 750,
      "skills": [
@@ -1176,7 +1176,7 @@
     {
      "id": "sporecap",
      "name": "Sporecap",
-     "hp": 110,
+     "hp": 130,
      "power": 42,
      "pauseMs": 600,
      "skills": [
@@ -1190,7 +1190,7 @@
    "boss": {
     "id": "old_stag",
     "name": "Old Stag",
-    "hp": 210,
+    "hp": 250,
     "power": 48,
     "pauseMs": 450,
     "skills": [
@@ -1245,7 +1245,7 @@
     {
      "id": "zombie",
      "name": "Zombie",
-     "hp": 120,
+     "hp": 150,
      "power": 28,
      "pauseMs": 650,
      "skills": [
@@ -1258,7 +1258,7 @@
     {
      "id": "ghoul",
      "name": "Ghoul",
-     "hp": 120,
+     "hp": 150,
      "power": 28,
      "pauseMs": 550,
      "skills": [
@@ -1271,7 +1271,7 @@
     {
      "id": "phantom",
      "name": "Phantom",
-     "hp": 120,
+     "hp": 150,
      "power": 28,
      "pauseMs": 550,
      "skills": [
@@ -1285,7 +1285,7 @@
    "boss": {
     "id": "lich",
     "name": "Lich",
-    "hp": 230,
+    "hp": 290,
     "power": 32,
     "pauseMs": 300,
     "skills": [
@@ -1340,7 +1340,7 @@
     {
      "id": "snowhare",
      "name": "Snowhare",
-     "hp": 90,
+     "hp": 110,
      "power": 36,
      "pauseMs": 450,
      "skills": [
@@ -1353,7 +1353,7 @@
     {
      "id": "ice_fisher",
      "name": "Ice Fisher",
-     "hp": 120,
+     "hp": 145,
      "power": 39,
      "pauseMs": 700,
      "skills": [
@@ -1366,7 +1366,7 @@
     {
      "id": "frozen_sailor",
      "name": "Frozen Sailor",
-     "hp": 130,
+     "hp": 155,
      "power": 40,
      "pauseMs": 700,
      "skills": [
@@ -1380,7 +1380,7 @@
    "boss": {
     "id": "lake_queen",
     "name": "Lake Queen",
-    "hp": 210,
+    "hp": 250,
     "power": 46,
     "pauseMs": 450,
     "skills": [
@@ -1435,7 +1435,7 @@
     {
      "id": "pickpocket",
      "name": "Pickpocket",
-     "hp": 90,
+     "hp": 110,
      "power": 41,
      "pauseMs": 450,
      "skills": [
@@ -1448,7 +1448,7 @@
     {
      "id": "soot_owl",
      "name": "Soot Owl",
-     "hp": 110,
+     "hp": 130,
      "power": 44,
      "pauseMs": 600,
      "skills": [
@@ -1461,7 +1461,7 @@
     {
      "id": "lamplighter",
      "name": "Lamplighter",
-     "hp": 120,
+     "hp": 145,
      "power": 45,
      "pauseMs": 600,
      "skills": [
@@ -1475,7 +1475,7 @@
    "boss": {
     "id": "night_mayor",
     "name": "Night Mayor",
-    "hp": 200,
+    "hp": 240,
     "power": 51,
     "pauseMs": 350,
     "skills": [
@@ -1530,7 +1530,7 @@
     {
      "id": "mirror_monkey",
      "name": "Mirror Monkey",
-     "hp": 90,
+     "hp": 110,
      "power": 41,
      "pauseMs": 500,
      "skills": [
@@ -1543,7 +1543,7 @@
     {
      "id": "card_shark",
      "name": "Card Shark",
-     "hp": 110,
+     "hp": 130,
      "power": 44,
      "pauseMs": 550,
      "skills": [
@@ -1556,7 +1556,7 @@
     {
      "id": "ticket_man",
      "name": "Ticket Man",
-     "hp": 120,
+     "hp": 145,
      "power": 44,
      "pauseMs": 650,
      "skills": [
@@ -1570,7 +1570,7 @@
    "boss": {
     "id": "ringmaster",
     "name": "Ringmaster",
-    "hp": 200,
+    "hp": 240,
     "power": 49,
     "pauseMs": 400,
     "skills": [
@@ -1625,7 +1625,7 @@
     {
      "id": "sparkfly",
      "name": "Sparkfly",
-     "hp": 85,
+     "hp": 100,
      "power": 49,
      "pauseMs": 400,
      "skills": [
@@ -1637,7 +1637,7 @@
     {
      "id": "deckhand",
      "name": "Deckhand",
-     "hp": 120,
+     "hp": 145,
      "power": 52,
      "pauseMs": 600,
      "skills": [
@@ -1651,7 +1651,7 @@
    "boss": {
     "id": "old_captain",
     "name": "Old Captain",
-    "hp": 210,
+    "hp": 250,
     "power": 60,
     "pauseMs": 400,
     "skills": [
@@ -1706,7 +1706,7 @@
     {
      "id": "windup",
      "name": "Windup",
-     "hp": 100,
+     "hp": 125,
      "power": 46,
      "pauseMs": 600,
      "skills": [
@@ -1719,7 +1719,7 @@
     {
      "id": "cuckoo_bird",
      "name": "Cuckoo Bird",
-     "hp": 100,
+     "hp": 125,
      "power": 46,
      "pauseMs": 550,
      "skills": [
@@ -1732,7 +1732,7 @@
     {
      "id": "polisher",
      "name": "Polisher",
-     "hp": 120,
+     "hp": 150,
      "power": 48,
      "pauseMs": 650,
      "skills": [
@@ -1747,7 +1747,7 @@
    "boss": {
     "id": "timekeeper",
     "name": "The Timekeeper",
-    "hp": 220,
+    "hp": 275,
     "power": 56,
     "pauseMs": 400,
     "skills": [
@@ -1802,7 +1802,7 @@
     {
      "id": "usher",
      "name": "Usher",
-     "hp": 100,
+     "hp": 120,
      "power": 41,
      "pauseMs": 550,
      "skills": [
@@ -1814,7 +1814,7 @@
     {
      "id": "prompter",
      "name": "Prompter",
-     "hp": 110,
+     "hp": 130,
      "power": 42,
      "pauseMs": 550,
      "skills": [
@@ -1828,7 +1828,7 @@
     {
      "id": "understudy",
      "name": "Understudy",
-     "hp": 120,
+     "hp": 145,
      "power": 43,
      "pauseMs": 650,
      "skills": [
@@ -1842,7 +1842,7 @@
    "boss": {
     "id": "diva",
     "name": "The Diva",
-    "hp": 210,
+    "hp": 250,
     "power": 49,
     "pauseMs": 400,
     "skills": [
@@ -1897,7 +1897,7 @@
     {
      "id": "scrapcat",
      "name": "Scrapcat",
-     "hp": 90,
+     "hp": 115,
      "power": 42,
      "pauseMs": 400,
      "skills": [
@@ -1909,7 +1909,7 @@
     {
      "id": "doorman",
      "name": "Doorman",
-     "hp": 130,
+     "hp": 165,
      "power": 45,
      "pauseMs": 700,
      "skills": [
@@ -1922,7 +1922,7 @@
     {
      "id": "patchwork",
      "name": "Patchwork",
-     "hp": 110,
+     "hp": 140,
      "power": 45,
      "pauseMs": 550,
      "skills": [
@@ -1937,7 +1937,7 @@
    "boss": {
     "id": "mainframe",
     "name": "Mainframe",
-    "hp": 210,
+    "hp": 265,
     "power": 51,
     "pauseMs": 350,
     "skills": [
@@ -1959,6 +1959,7 @@
    "slot": "auto",
    "text": "Three cuts. The last one hits hard and gives 3 energy.",
    "passive": null,
+   "lasting": null,
    "cooldown": 0,
    "combo": "loop",
    "stages": [
@@ -2017,8 +2018,9 @@
    "set": "basic",
    "name": "Quick Jab",
    "slot": "auto",
-   "text": "One fast punch, but less energy.",
+   "text": "One fast punch. Finished early: 3 more damage.",
    "passive": null,
+   "lasting": null,
    "cooldown": 0,
    "combo": "loop",
    "stages": [
@@ -2033,7 +2035,19 @@
        "amount": 5
       }
      ],
-     "bonus": [],
+     "bonus": [
+      {
+       "if": {
+        "is": "early"
+       },
+       "effects": [
+        {
+         "do": "damage",
+         "amount": 3
+        }
+       ]
+      }
+     ],
      "follow": null,
      "impact": "Faust und weißer Stern am Kinn, der Kopf ruckt zurück.",
      "icon": "A bandaged fist punching towards the viewer, a small white star at the knuckles."
@@ -2047,6 +2061,7 @@
    "slot": "heal",
    "text": "Heal 18 and shake off one debuff.",
    "passive": null,
+   "lasting": null,
    "cooldown": 14,
    "combo": "loop",
    "stages": [
@@ -2066,7 +2081,17 @@
       }
      ],
      "bonus": [],
-     "follow": null,
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 6
+       }
+      ],
+      "text": "A hit does 6 more."
+     },
      "impact": "Der Held atmet sichtbar aus, Blumen zu seinen Füßen gehen auf, ein Debuff fällt als grauer Tropfen ab.",
      "icon": "An open hand on a chest, a soft white breath swirl rising from it."
     }
@@ -2089,6 +2114,19 @@
      }
     ],
     "text": "Heals 2 every 5 seconds."
+   },
+   "lasting": {
+    "trigger": "always",
+    "seconds": 0,
+    "if": null,
+    "effects": [
+     {
+      "do": "modify",
+      "stat": "healing",
+      "amount": 20
+     }
+    ],
+    "text": "All your healing is 20% stronger."
    },
    "cooldown": 14,
    "combo": "loop",
@@ -2122,8 +2160,9 @@
    "set": "basic",
    "name": "Blood",
    "slot": "heal",
-   "text": "Hit for 8, heal 8 and make the foe bleed for 4 seconds.",
+   "text": "Hit for 10, heal 12 and make the foe bleed for 4 s.",
    "passive": null,
+   "lasting": null,
    "cooldown": 5,
    "combo": "loop",
    "stages": [
@@ -2135,11 +2174,11 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 8
+       "amount": 10
       },
       {
        "do": "heal",
-       "amount": 8
+       "amount": 12
       },
       {
        "do": "apply",
@@ -2160,10 +2199,10 @@
       "effects": [
        {
         "do": "heal",
-        "amount": 10
+        "amount": 12
        }
       ],
-      "text": "A hit on a bleeding foe heals 10."
+      "text": "A hit on a bleeding foe heals 12."
      },
      "impact": "Ein roter Schnitt, einzelne Tropfen fallen im Takt der Blutung. Der nächste Treffer zieht einen roten Strahl zum Helden.",
      "icon": "The same sickle, huge and glowing, a red stream curling from its edge into a heart shape."
@@ -2177,6 +2216,7 @@
    "slot": "free",
    "text": "Give the foe 3 Poison and slow it for 2 seconds.",
    "passive": null,
+   "lasting": null,
    "cooldown": 0,
    "combo": "loop",
    "stages": [
@@ -2215,11 +2255,11 @@
         "per": {
          "who": "foe",
          "status": "poison",
-         "amount": 2
+         "amount": 3
         }
        }
       ],
-      "text": "A hit does 2 more for each Poison."
+      "text": "A hit does 3 more for each Poison."
      },
      "impact": "Eine grüne Wolke hüllt den Gegner ein, drei Blumen werden grün. Der nächste Treffer lässt sie aufleuchten.",
      "icon": "The same drop, huge, cracked open with a skull shape of green light inside."
@@ -2233,6 +2273,7 @@
    "slot": "free",
    "text": "Interrupts and dazes the foe.",
    "passive": null,
+   "lasting": null,
    "cooldown": 8,
    "combo": "loop",
    "stages": [
@@ -2251,7 +2292,17 @@
       }
      ],
      "bonus": [],
-     "follow": null,
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "A hit does 8 more."
+     },
      "impact": "Der Ring des Gegners zerspringt, sein Zeichen fällt zu Boden, Sterne kreisen über ihm.",
      "icon": "A heavy boot seen from the side, kicking to the right, three short speed lines."
     }
@@ -2264,6 +2315,7 @@
    "slot": "free",
    "text": "Shield 16. Against a big move: 10 more and 2 energy.",
    "passive": null,
+   "lasting": null,
    "cooldown": 9,
    "combo": "loop",
    "stages": [
@@ -2299,7 +2351,17 @@
        ]
       }
      ],
-     "follow": null,
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 10
+       }
+      ],
+      "text": "A hit does 10 more."
+     },
      "impact": "Ein runder Schild klappt vor dem Helden auf. Der Treffer prallt mit einem Ton ab, die Schildzahl sinkt.",
      "icon": "A round wooden shield with an iron boss, held up frontally."
     }
@@ -2310,8 +2372,20 @@
    "set": "basic",
    "name": "Heavy Swing",
    "slot": "free",
-   "text": "One huge blow for 28. Cracks the armour.",
+   "text": "One huge blow for 30. Cracks the armour.",
    "passive": null,
+   "lasting": {
+    "trigger": "auto_hit",
+    "seconds": 0,
+    "if": null,
+    "effects": [
+     {
+      "do": "damage",
+      "amount": 3
+     }
+    ],
+    "text": "Basic attacks do 3 more."
+   },
    "cooldown": 0,
    "combo": "loop",
    "stages": [
@@ -2323,7 +2397,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 28
+       "amount": 30
       },
       {
        "do": "apply",
@@ -2359,6 +2433,19 @@
     ],
     "text": "Every fight starts with 1 Rage."
    },
+   "lasting": {
+    "trigger": "always",
+    "seconds": 0,
+    "if": null,
+    "effects": [
+     {
+      "do": "modify",
+      "stat": "damage",
+      "amount": 15
+     }
+    ],
+    "text": "You deal 15% more damage."
+   },
    "cooldown": 10,
    "combo": "loop",
    "stages": [
@@ -2387,7 +2474,7 @@
    "set": "basic",
    "name": "Barbed Edge",
    "slot": "free",
-   "text": "Hit for 7. A bleeding foe takes 7 more.",
+   "text": "Hit for 10. A bleeding foe takes 10 more.",
    "passive": {
     "trigger": "auto_hit",
     "seconds": 0,
@@ -2402,6 +2489,7 @@
     ],
     "text": "Auto attacks make the foe bleed for 2 seconds."
    },
+   "lasting": null,
    "cooldown": 0,
    "combo": "loop",
    "stages": [
@@ -2413,7 +2501,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 7
+       "amount": 10
       }
      ],
      "bonus": [
@@ -2427,7 +2515,7 @@
        "effects": [
         {
          "do": "damage",
-         "amount": 7
+         "amount": 10
         }
        ]
       }
@@ -2462,6 +2550,7 @@
     ],
     "text": "You deal 10% more damage to burning foes."
    },
+   "lasting": null,
    "cooldown": 0,
    "combo": "loop",
    "stages": [
@@ -2516,8 +2605,9 @@
    "set": "fire",
    "name": "Sear Shut",
    "slot": "heal",
-   "text": "Heal 16. If the foe burns, heal 6 more.",
+   "text": "Heal 18. If the foe burns, heal 6 more.",
    "passive": null,
+   "lasting": null,
    "cooldown": 9,
    "combo": "loop",
    "stages": [
@@ -2529,7 +2619,7 @@
      "effects": [
       {
        "do": "heal",
-       "amount": 16
+       "amount": 18
       },
       {
        "do": "apply",
@@ -2554,7 +2644,17 @@
        ]
       }
      ],
-     "follow": null,
+     "follow": {
+      "on": "auto",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 10
+       }
+      ],
+      "text": "A basic attack hits for 10 more."
+     },
      "impact": "Funken fliegen vom Gegner zum Helden, eine Wunde schließt sich mit Zischen und Dampf.",
      "icon": "A glowing red iron rod pressed on a wound line, white steam curling up."
     }
@@ -2565,8 +2665,9 @@
    "set": "fire",
    "name": "Kindling",
    "slot": "free",
-   "text": "Hit for 9 and add 3 Burn.",
+   "text": "Hit for 12 and add 3 Burn.",
    "passive": null,
+   "lasting": null,
    "cooldown": 0,
    "combo": "loop",
    "stages": [
@@ -2578,7 +2679,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 9
+       "amount": 12
       },
       {
        "do": "apply",
@@ -2613,6 +2714,7 @@
    "slot": "free",
    "text": "Uses up all Burn: 6 damage per stack.",
    "passive": null,
+   "lasting": null,
    "cooldown": 7,
    "combo": "loop",
    "stages": [
@@ -2663,6 +2765,7 @@
    "slot": "free",
    "text": "The next move of the foe misses. It also burns.",
    "passive": null,
+   "lasting": null,
    "cooldown": 10,
    "combo": "loop",
    "stages": [
@@ -2690,7 +2793,17 @@
       }
      ],
      "bonus": [],
-     "follow": null,
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "A hit does 8 more."
+     },
      "impact": "Die Luft vor dem Gegner flimmert, sein nächster Hieb geht sichtbar neben dem Helden ins Leere.",
      "icon": "An eye behind three wavy orange lines of hot air."
     }
@@ -2701,8 +2814,20 @@
    "set": "fire",
    "name": "Sunfall",
    "slot": "free",
-   "text": "Call down a small sun for 34 damage and 2 Burn.",
+   "text": "Call down a small sun for 42 damage and 2 Burn.",
    "passive": null,
+   "lasting": {
+    "trigger": "interval",
+    "seconds": 2,
+    "if": null,
+    "effects": [
+     {
+      "do": "damage",
+      "amount": 4
+     }
+    ],
+    "text": "The sun hits for 4 every 2 seconds."
+   },
    "cooldown": 0,
    "combo": "loop",
    "stages": [
@@ -2714,7 +2839,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 34
+       "amount": 42
       },
       {
        "do": "apply",
@@ -2735,7 +2860,7 @@
    "set": "fire",
    "name": "Ash Cloak",
    "slot": "free",
-   "text": "Shield 14 and Thorns for 4 seconds.",
+   "text": "Shield 18 and Thorns for 4 seconds.",
    "passive": {
     "trigger": "hit_taken",
     "seconds": 2,
@@ -2750,6 +2875,18 @@
     ],
     "text": "Whoever hits you gets 1 Burn."
    },
+   "lasting": {
+    "trigger": "hit_taken",
+    "seconds": 1,
+    "if": null,
+    "effects": [
+     {
+      "do": "damage",
+      "amount": 6
+     }
+    ],
+    "text": "Whoever hits you takes 6."
+   },
    "cooldown": 9,
    "combo": "loop",
    "stages": [
@@ -2762,7 +2899,7 @@
       {
        "do": "apply",
        "status": "shield",
-       "amount": 14,
+       "amount": 18,
        "to": "self"
       },
       {
@@ -2786,6 +2923,7 @@
    "slot": "auto",
    "text": "Gets stronger while you keep it up. Third hit bleeds.",
    "passive": null,
+   "lasting": null,
    "cooldown": 0,
    "combo": "hold",
    "stages": [
@@ -2797,7 +2935,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 4
+       "amount": 5
       }
      ],
      "bonus": [],
@@ -2813,7 +2951,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 5
+       "amount": 6
       }
      ],
      "bonus": [],
@@ -2829,7 +2967,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 6
+       "amount": 7
       },
       {
        "do": "apply",
@@ -2850,8 +2988,9 @@
    "set": "wild",
    "name": "Bear Hug",
    "slot": "heal",
-   "text": "Squeeze for 12 and heal 14.",
+   "text": "Squeeze for 14 and heal 15.",
    "passive": null,
+   "lasting": null,
    "cooldown": 7,
    "combo": "loop",
    "stages": [
@@ -2863,11 +3002,11 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 12
+       "amount": 14
       },
       {
        "do": "heal",
-       "amount": 14
+       "amount": 15
       }
      ],
      "bonus": [],
@@ -2876,13 +3015,11 @@
       "if": null,
       "effects": [
        {
-        "do": "apply",
-        "status": "cracked",
-        "amount": 1,
-        "to": "foe"
+        "do": "damage",
+        "amount": 8
        }
       ],
-      "text": "A hit cracks the armour of the foe."
+      "text": "A hit does 8 more."
      },
      "impact": "Zwei Bärentatzen schließen sich um den Gegner, er wird gedrückt, ein Herz springt heraus.",
      "icon": "A big brown bear head, arms closing around."
@@ -2896,6 +3033,18 @@
    "slot": "free",
    "text": "Call 2 wolves.",
    "passive": null,
+   "lasting": {
+    "trigger": "interval",
+    "seconds": 2,
+    "if": null,
+    "effects": [
+     {
+      "do": "damage",
+      "amount": 3
+     }
+    ],
+    "text": "The pack bites for 3 every 2 seconds."
+   },
    "cooldown": 10,
    "combo": "loop",
    "stages": [
@@ -2930,8 +3079,9 @@
    "set": "wild",
    "name": "Croc Bite",
    "slot": "free",
-   "text": "Bite for 18. A bleeding foe takes 16 more.",
+   "text": "Bite for 24. A bleeding foe takes 14 more.",
    "passive": null,
+   "lasting": null,
    "cooldown": 0,
    "combo": "loop",
    "stages": [
@@ -2943,7 +3093,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 18
+       "amount": 24
       }
      ],
      "bonus": [
@@ -2968,10 +3118,10 @@
       "effects": [
        {
         "do": "heal",
-        "amount": 8
+        "amount": 10
        }
       ],
-      "text": "A healing skill heals 8 more."
+      "text": "A heal gives 10 more."
      },
      "impact": "Ein Kiefer schnappt von unten und oben zu. Blutet der Gegner, schüttelt er ihn und die Zahl springt.",
      "icon": "Wide open crocodile jaws from the side."
@@ -2985,6 +3135,19 @@
    "slot": "free",
    "text": "Interrupts and gives you 2 Rage.",
    "passive": null,
+   "lasting": {
+    "trigger": "always",
+    "seconds": 0,
+    "if": null,
+    "effects": [
+     {
+      "do": "modify",
+      "stat": "damage_taken",
+      "amount": -12
+     }
+    ],
+    "text": "You take 12% less damage."
+   },
    "cooldown": 9,
    "combo": "loop",
    "stages": [
@@ -3005,7 +3168,7 @@
       },
       {
        "do": "damage",
-       "amount": 3
+       "amount": 6
       }
      ],
      "bonus": [],
@@ -3020,8 +3183,22 @@
    "set": "wild",
    "name": "Viper Kiss",
    "slot": "free",
-   "text": "Fast bite: 5 damage and 1 Poison.",
+   "text": "Fast bite: 8 damage and 1 Poison.",
    "passive": null,
+   "lasting": {
+    "trigger": "auto_hit",
+    "seconds": 5,
+    "if": null,
+    "effects": [
+     {
+      "do": "apply",
+      "status": "poison",
+      "amount": 1,
+      "to": "foe"
+     }
+    ],
+    "text": "Basic attacks add 1 Poison, every 5 seconds."
+   },
    "cooldown": 0,
    "combo": "loop",
    "stages": [
@@ -3033,7 +3210,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 5
+       "amount": 8
       },
       {
        "do": "apply",
@@ -3054,7 +3231,7 @@
    "set": "wild",
    "name": "Turtle Shell",
    "slot": "free",
-   "text": "Shield 16 and Thorns for 3 seconds.",
+   "text": "Shield 18 and Thorns for 3 seconds.",
    "passive": {
     "trigger": "hit_taken",
     "seconds": 6,
@@ -3069,6 +3246,7 @@
     ],
     "text": "When hit, gain Shield 3, every 6 seconds."
    },
+   "lasting": null,
    "cooldown": 10,
    "combo": "loop",
    "stages": [
@@ -3081,7 +3259,7 @@
       {
        "do": "apply",
        "status": "shield",
-       "amount": 16,
+       "amount": 18,
        "to": "self"
       },
       {
@@ -3092,7 +3270,17 @@
       }
      ],
      "bonus": [],
-     "follow": null,
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 12
+       }
+      ],
+      "text": "A hit does 12 more."
+     },
      "impact": "Ein Panzer klappt über den Helden, Treffer klingen hohl und prallen ab.",
      "icon": "A domed turtle shell from the front, two eyes peeking out."
     }
@@ -3105,6 +3293,7 @@
    "slot": "auto",
    "text": "Two slow, heavy blows. The second cracks armour.",
    "passive": null,
+   "lasting": null,
    "cooldown": 0,
    "combo": "loop",
    "stages": [
@@ -3155,6 +3344,19 @@
    "slot": "heal",
    "text": "Heal 18, wash off two debuffs, Shield 8.",
    "passive": null,
+   "lasting": {
+    "trigger": "always",
+    "seconds": 0,
+    "if": null,
+    "effects": [
+     {
+      "do": "modify",
+      "stat": "damage_taken",
+      "amount": -10
+     }
+    ],
+    "text": "You take 10% less damage."
+   },
    "cooldown": 12,
    "combo": "loop",
    "stages": [
@@ -3206,6 +3408,7 @@
     ],
     "text": "Shield 3 every 8 seconds."
    },
+   "lasting": null,
    "cooldown": 14,
    "combo": "loop",
    "stages": [
@@ -3236,6 +3439,7 @@
    "slot": "free",
    "text": "Three rocks hit for 9 each and slow for 3 seconds.",
    "passive": null,
+   "lasting": null,
    "cooldown": 0,
    "combo": "loop",
    "stages": [
@@ -3288,6 +3492,7 @@
    "slot": "free",
    "text": "Interrupts, hits for 14 and cracks armour.",
    "passive": null,
+   "lasting": null,
    "cooldown": 5,
    "combo": "loop",
    "stages": [
@@ -3312,7 +3517,17 @@
       }
      ],
      "bonus": [],
-     "follow": null,
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 10
+       }
+      ],
+      "text": "A hit does 10 more."
+     },
      "impact": "Der ganze Bildschirm rüttelt, der Gegner verliert den Stand und sein Zeichen fällt.",
      "icon": "A foot stamping down, jagged shock waves running out on both sides."
     }
@@ -3325,6 +3540,7 @@
    "slot": "free",
    "text": "Hit for 10 and throw your Shield: 1 more per point.",
    "passive": null,
+   "lasting": null,
    "cooldown": 4,
    "combo": "loop",
    "stages": [
@@ -3375,6 +3591,7 @@
    "slot": "auto",
    "text": "Two lashes. The second leaves 1 Poison.",
    "passive": null,
+   "lasting": null,
    "cooldown": 0,
    "combo": "loop",
    "stages": [
@@ -3425,6 +3642,19 @@
    "slot": "heal",
    "text": "Heal 14, then 2 HP each second for 5 seconds.",
    "passive": null,
+   "lasting": {
+    "trigger": "always",
+    "seconds": 0,
+    "if": null,
+    "effects": [
+     {
+      "do": "modify",
+      "stat": "healing",
+      "amount": 20
+     }
+    ],
+    "text": "All your healing is 20% stronger."
+   },
    "cooldown": 11,
    "combo": "loop",
    "stages": [
@@ -3459,6 +3689,7 @@
    "slot": "heal",
    "text": "Heal 18, then 2 HP each second for 4 seconds.",
    "passive": null,
+   "lasting": null,
    "cooldown": 17,
    "combo": "loop",
    "stages": [
@@ -3509,6 +3740,7 @@
    "slot": "free",
    "text": "Interrupts, hits for 9 and slows for 4 seconds.",
    "passive": null,
+   "lasting": null,
    "cooldown": 6,
    "combo": "loop",
    "stages": [
@@ -3533,7 +3765,17 @@
       }
      ],
      "bonus": [],
-     "follow": null,
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 10
+       }
+      ],
+      "text": "A hit does 10 more."
+     },
      "impact": "Wurzeln schießen aus dem Boden und reißen den Gegner aus seinem Zug, sein Ring zerbricht.",
      "icon": "Three brown roots closing like a fist around an ankle."
     }
@@ -3559,6 +3801,7 @@
     ],
     "text": "Grows 1 second of Thorns every 4 seconds."
    },
+   "lasting": null,
    "cooldown": 10,
    "combo": "loop",
    "stages": [
@@ -3595,6 +3838,7 @@
    "slot": "free",
    "text": "Hit for 6 and give the foe 2 Poison.",
    "passive": null,
+   "lasting": null,
    "cooldown": 0,
    "combo": "loop",
    "stages": [
@@ -3659,6 +3903,7 @@
     ],
     "text": "All your healing is 15% stronger."
    },
+   "lasting": null,
    "cooldown": 0,
    "combo": "loop",
    "stages": [
@@ -3702,6 +3947,7 @@
    "slot": "auto",
    "text": "One slow toll. With a Helper at your side: 3 more.",
    "passive": null,
+   "lasting": null,
    "cooldown": 0,
    "combo": "loop",
    "stages": [
@@ -3713,7 +3959,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 8
+       "amount": 9
       }
      ],
      "bonus": [
@@ -3745,6 +3991,7 @@
    "slot": "heal",
    "text": "Heal 18. Uses up your Helpers: 7 more for each.",
    "passive": null,
+   "lasting": null,
    "cooldown": 14,
    "combo": "loop",
    "stages": [
@@ -3770,7 +4017,17 @@
       }
      ],
      "bonus": [],
-     "follow": null,
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "gain_energy",
+        "amount": 3
+       }
+      ],
+      "text": "Any move gives 3 energy more."
+     },
      "impact": "Die Geister fliegen in den Helden, je Geist eine grüne Zahl.",
      "icon": "A bowl with a small smiling ghost rising from it like steam."
     }
@@ -3783,13 +4040,27 @@
    "slot": "free",
    "text": "Lose 3 HP and call 2 Helpers.",
    "passive": null,
+   "lasting": {
+    "trigger": "interval",
+    "seconds": 4,
+    "if": null,
+    "effects": [
+     {
+      "do": "apply",
+      "status": "ally",
+      "amount": 1,
+      "to": "self"
+     }
+    ],
+    "text": "A new Helper comes every 4 seconds."
+   },
    "cooldown": 0,
    "combo": "loop",
    "stages": [
     {
      "name": "Call Guests",
      "chargeMs": 700,
-     "energy": -4,
+     "energy": -3,
      "big": false,
      "effects": [
       {
@@ -3804,19 +4075,7 @@
       }
      ],
      "bonus": [],
-     "follow": {
-      "on": "hit",
-      "if": null,
-      "effects": [
-       {
-        "do": "apply",
-        "status": "ally",
-        "amount": 1,
-        "to": "self"
-       }
-      ],
-      "text": "A hit calls a third Helper."
-     },
+     "follow": null,
      "impact": "Zwei türkise Lichter steigen aus dem Boden und kreisen um den Helden. Beim nächsten Treffer kommt ein drittes dazu.",
      "icon": "Two ghost lights circling each other."
     }
@@ -3827,8 +4086,21 @@
    "set": "ritual",
    "name": "Bone Pact",
    "slot": "free",
-   "text": "Lose 8 HP. Gain 5 energy and 1 Rage.",
+   "text": "Lose 5 HP. Gain 5 energy and 1 Rage.",
    "passive": null,
+   "lasting": {
+    "trigger": "always",
+    "seconds": 0,
+    "if": null,
+    "effects": [
+     {
+      "do": "modify",
+      "stat": "damage",
+      "amount": 20
+     }
+    ],
+    "text": "You deal 20% more damage."
+   },
    "cooldown": 9,
    "combo": "loop",
    "stages": [
@@ -3865,8 +4137,9 @@
    "set": "ritual",
    "name": "Parting Howl",
    "slot": "free",
-   "text": "Hit for 6. Uses up your Helpers: 14 more for each.",
+   "text": "Hit for 12. Uses up your Helpers: 14 more for each.",
    "passive": null,
+   "lasting": null,
    "cooldown": 0,
    "combo": "loop",
    "stages": [
@@ -3878,7 +4151,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 6,
+       "amount": 12,
        "per": {
         "who": "self",
         "status": "ally",
@@ -3915,7 +4188,7 @@
    "set": "ritual",
    "name": "Grave Ward",
    "slot": "free",
-   "text": "Hit for 6, Weak for 4 seconds and Shield 16.",
+   "text": "Hit for 10, Weak for 4 seconds and Shield 16.",
    "passive": {
     "trigger": "low_hp",
     "seconds": 0,
@@ -3930,6 +4203,7 @@
     ],
     "text": "Below 30% HP, once per fight: Shield 16."
    },
+   "lasting": null,
    "cooldown": 9,
    "combo": "loop",
    "stages": [
@@ -3941,7 +4215,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 6
+       "amount": 10
       },
       {
        "do": "apply",
@@ -3957,7 +4231,17 @@
       }
      ],
      "bonus": [],
-     "follow": null,
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 6
+       }
+      ],
+      "text": "A hit heals 6."
+     },
      "impact": "Ein Grabstein fährt vor dem Helden hoch, der Gegner wird blass und kleiner.",
      "icon": "A tombstone with a protective hand carved into it."
     }
@@ -3970,6 +4254,20 @@
    "slot": "free",
    "text": "Hit for 8 and add 2 Hex: the foe hurts itself.",
    "passive": null,
+   "lasting": {
+    "trigger": "interval",
+    "seconds": 5,
+    "if": null,
+    "effects": [
+     {
+      "do": "apply",
+      "status": "hex",
+      "amount": 1,
+      "to": "foe"
+     }
+    ],
+    "text": "The urn adds 1 Hex every 5 seconds."
+   },
    "cooldown": 0,
    "combo": "loop",
    "stages": [
@@ -4004,6 +4302,7 @@
    "slot": "auto",
    "text": "One solid hit. A slowed foe takes 3 more.",
    "passive": null,
+   "lasting": null,
    "cooldown": 0,
    "combo": "loop",
    "stages": [
@@ -4047,6 +4346,19 @@
    "slot": "heal",
    "text": "Rest inside: heal 24 and Shield 12.",
    "passive": null,
+   "lasting": {
+    "trigger": "always",
+    "seconds": 0,
+    "if": null,
+    "effects": [
+     {
+      "do": "modify",
+      "stat": "damage_taken",
+      "amount": -10
+     }
+    ],
+    "text": "You take 10% less damage."
+   },
    "cooldown": 16,
    "combo": "loop",
    "stages": [
@@ -4081,6 +4393,7 @@
    "slot": "free",
    "text": "Hit for 9. Slow for 4 seconds and Weak for 2.",
    "passive": null,
+   "lasting": null,
    "cooldown": 0,
    "combo": "loop",
    "stages": [
@@ -4136,6 +4449,7 @@
    "slot": "free",
    "text": "Hit for 20. A slowed foe takes 14 more.",
    "passive": null,
+   "lasting": null,
    "cooldown": 0,
    "combo": "loop",
    "stages": [
@@ -4191,6 +4505,7 @@
    "slot": "free",
    "text": "Interrupts, hits for 6 and slows for 5 seconds.",
    "passive": null,
+   "lasting": null,
    "cooldown": 9,
    "combo": "loop",
    "stages": [
@@ -4215,7 +4530,17 @@
       }
      ],
      "bonus": [],
-     "follow": null,
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 10
+       }
+      ],
+      "text": "A hit does 10 more."
+     },
      "impact": "Der Gegner steckt mitten in der Bewegung in einem Eiswürfel, der dann aufplatzt.",
      "icon": "A clear ice cube with a clawed hand frozen inside."
     }
@@ -4245,6 +4570,7 @@
     ],
     "text": "Slowed foes deal 10% less damage to you."
    },
+   "lasting": null,
    "cooldown": 9,
    "combo": "loop",
    "stages": [
@@ -4285,6 +4611,7 @@
    "slot": "free",
    "text": "A huge snowball: hit for 22 and slow for 2 seconds.",
    "passive": null,
+   "lasting": null,
    "cooldown": 0,
    "combo": "loop",
    "stages": [
@@ -4329,6 +4656,7 @@
    "slot": "auto",
    "text": "Two quick cuts. A blinded foe takes 3 more.",
    "passive": null,
+   "lasting": null,
    "cooldown": 0,
    "combo": "loop",
    "stages": [
@@ -4403,6 +4731,7 @@
    "slot": "heal",
    "text": "Hit for 10 and heal 12. From Veil: heal 6 more.",
    "passive": null,
+   "lasting": null,
    "cooldown": 6,
    "combo": "loop",
    "stages": [
@@ -4462,6 +4791,7 @@
    "slot": "free",
    "text": "Veil and a Decoy: next hit +50%, next foe hit misses.",
    "passive": null,
+   "lasting": null,
    "cooldown": 6,
    "combo": "loop",
    "stages": [
@@ -4498,6 +4828,7 @@
    "slot": "free",
    "text": "Hit for 10. The next foe move misses. Weak for 3 s.",
    "passive": null,
+   "lasting": null,
    "cooldown": 5,
    "combo": "loop",
    "stages": [
@@ -4525,7 +4856,17 @@
       }
      ],
      "bonus": [],
-     "follow": null,
+     "follow": {
+      "on": "auto",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "A basic attack hits for 8 more."
+     },
      "impact": "Glas splittert, dunkler Rauch um den Kopf des Gegners. Sein Hieb geht daneben, groß steht MISS da.",
      "icon": "A small round glass vial breaking, dark smoke pouring out."
     }
@@ -4538,6 +4879,7 @@
    "slot": "free",
    "text": "Hit for 20. Foes below 35% HP take 24 more.",
    "passive": null,
+   "lasting": null,
    "cooldown": 0,
    "combo": "loop",
    "stages": [
@@ -4603,6 +4945,7 @@
     ],
     "text": "Every fight starts with Veil."
    },
+   "lasting": null,
    "cooldown": 0,
    "combo": "loop",
    "stages": [
@@ -4637,6 +4980,7 @@
    "slot": "free",
    "text": "Throw two knives for 4 each.",
    "passive": null,
+   "lasting": null,
    "cooldown": 0,
    "combo": "loop",
    "stages": [
@@ -4677,6 +5021,7 @@
    "slot": "auto",
    "text": "One quick throw. 2 more damage per Decoy you have.",
    "passive": null,
+   "lasting": null,
    "cooldown": 0,
    "combo": "loop",
    "stages": [
@@ -4710,6 +5055,7 @@
    "slot": "heal",
    "text": "Heal 15 and 4 more per Decoy. They stay.",
    "passive": null,
+   "lasting": null,
    "cooldown": 9,
    "combo": "loop",
    "stages": [
@@ -4753,6 +5099,7 @@
    "slot": "free",
    "text": "2 Decoys and Haste for 3 seconds.",
    "passive": null,
+   "lasting": null,
    "cooldown": 9,
    "combo": "loop",
    "stages": [
@@ -4789,6 +5136,7 @@
    "slot": "free",
    "text": "Hit for 4. Shatters your Decoys: 13 more for each.",
    "passive": null,
+   "lasting": null,
    "cooldown": 0,
    "combo": "loop",
    "stages": [
@@ -4839,6 +5187,7 @@
    "slot": "free",
    "text": "Hit for 8. The next foe move misses. Cracks armour.",
    "passive": null,
+   "lasting": null,
    "cooldown": 4,
    "combo": "loop",
    "stages": [
@@ -4866,7 +5215,17 @@
       }
      ],
      "bonus": [],
-     "follow": null,
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "A hit does 8 more."
+     },
      "impact": "Eine Tür klappt vor dem Gegner auf, er schlägt hindurch und trifft nichts.",
      "icon": "A single crooked door standing open, stars behind it."
     }
@@ -4892,6 +5251,7 @@
     ],
     "text": "Leaves a Decoy every 8 seconds."
    },
+   "lasting": null,
    "cooldown": 0,
    "combo": "loop",
    "stages": [
@@ -4926,6 +5286,7 @@
    "slot": "free",
    "text": "Black cuts for 14, red adds 2 Burn.",
    "passive": null,
+   "lasting": null,
    "cooldown": 0,
    "combo": "loop",
    "stages": [
@@ -4972,6 +5333,7 @@
    "slot": "auto",
    "text": "One quick jolt. Finished early: 2 more damage.",
    "passive": null,
+   "lasting": null,
    "cooldown": 0,
    "combo": "loop",
    "stages": [
@@ -5012,6 +5374,19 @@
    "slot": "heal",
    "text": "Heal 8 and Regen 5. Finished early: heal 6 more.",
    "passive": null,
+   "lasting": {
+    "trigger": "always",
+    "seconds": 0,
+    "if": null,
+    "effects": [
+     {
+      "do": "modify",
+      "stat": "gate",
+      "amount": 5
+     }
+    ],
+    "text": "The early finish zone is 5% larger."
+   },
    "cooldown": 9,
    "combo": "loop",
    "stages": [
@@ -5058,6 +5433,7 @@
    "slot": "free",
    "text": "Lightning for 25. Finished early: 5 more.",
    "passive": null,
+   "lasting": null,
    "cooldown": 0,
    "combo": "loop",
    "stages": [
@@ -5122,6 +5498,7 @@
     ],
     "text": "Your early finish zone is 5% larger."
    },
+   "lasting": null,
    "cooldown": 9,
    "combo": "loop",
    "stages": [
@@ -5165,6 +5542,18 @@
    "slot": "free",
    "text": "Haste for 5 seconds and shake off one debuff.",
    "passive": null,
+   "lasting": {
+    "trigger": "early_finish",
+    "seconds": 2,
+    "if": null,
+    "effects": [
+     {
+      "do": "damage",
+      "amount": 4
+     }
+    ],
+    "text": "An early finish hits for 4, every 2 seconds."
+   },
    "cooldown": 10,
    "combo": "loop",
    "stages": [
@@ -5210,6 +5599,7 @@
     ],
     "text": "Early finish zaps for 3, every 2 seconds."
    },
+   "lasting": null,
    "cooldown": 0,
    "combo": "loop",
    "stages": [
@@ -5253,6 +5643,7 @@
    "slot": "auto",
    "text": "Tick gives 2 energy, Tock hits for 10.",
    "passive": null,
+   "lasting": null,
    "cooldown": 0,
    "combo": "loop",
    "stages": [
@@ -5295,8 +5686,21 @@
    "set": "clockwork",
    "name": "Oil Can",
    "slot": "heal",
-   "text": "Heal 12. Other cooldowns run 2 seconds shorter.",
+   "text": "Heal 14. Other cooldowns run 2 seconds shorter.",
    "passive": null,
+   "lasting": {
+    "trigger": "always",
+    "seconds": 0,
+    "if": null,
+    "effects": [
+     {
+      "do": "modify",
+      "stat": "gate",
+      "amount": 5
+     }
+    ],
+    "text": "The early finish zone is 5% larger."
+   },
    "cooldown": 8,
    "combo": "loop",
    "stages": [
@@ -5308,7 +5712,7 @@
      "effects": [
       {
        "do": "heal",
-       "amount": 12
+       "amount": 14
       },
       {
        "do": "speed_cooldowns",
@@ -5327,8 +5731,9 @@
    "set": "clockwork",
    "name": "Wound Spring",
    "slot": "free",
-   "text": "Hit for 16 and gain 2 Rage.",
+   "text": "Hit for 20 and gain 2 Rage.",
    "passive": null,
+   "lasting": null,
    "cooldown": 0,
    "combo": "loop",
    "stages": [
@@ -5340,7 +5745,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 16
+       "amount": 20
       },
       {
        "do": "apply",
@@ -5356,10 +5761,10 @@
       "effects": [
        {
         "do": "damage",
-        "amount": 10
+        "amount": 14
        }
       ],
-      "text": "The spring snaps back: a hit does 10 more."
+      "text": "A hit does 14 more."
      },
      "impact": "Die Feder schnellt durchs ganze Bild, der Gegner fliegt an den Rand. Beim nächsten Treffer schnellt sie zurück.",
      "icon": "The same spring bursting open with white light."
@@ -5371,7 +5776,7 @@
    "set": "clockwork",
    "name": "Cuckoo",
    "slot": "free",
-   "text": "Interrupts and hits for 5.",
+   "text": "Interrupts and hits for 7.",
    "passive": {
     "trigger": "interval",
     "seconds": 6,
@@ -5384,6 +5789,7 @@
     ],
     "text": "A small bird pecks for 4 every 6 seconds."
    },
+   "lasting": null,
    "cooldown": 8,
    "combo": "loop",
    "stages": [
@@ -5395,14 +5801,24 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 5
+       "amount": 7
       },
       {
        "do": "interrupt"
       }
      ],
      "bonus": [],
-     "follow": null,
+     "follow": {
+      "on": "auto",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "A basic attack hits for 8 more."
+     },
      "impact": "Ein Holzvogel schießt an einer Feder aus dem Nichts, der Ring des Gegners bricht.",
      "icon": "A wooden cuckoo bird on a spring bursting out of a little door."
     }
@@ -5413,8 +5829,9 @@
    "set": "clockwork",
    "name": "Turn Back",
    "slot": "free",
-   "text": "Heal 12, cooldowns run 4 seconds shorter, Haste 4.",
+   "text": "Heal 14, cooldowns run 4 seconds shorter, Haste 4.",
    "passive": null,
+   "lasting": null,
    "cooldown": 12,
    "combo": "loop",
    "stages": [
@@ -5426,7 +5843,7 @@
      "effects": [
       {
        "do": "heal",
-       "amount": 12
+       "amount": 14
       },
       {
        "do": "speed_cooldowns",
@@ -5440,7 +5857,17 @@
       }
      ],
      "bonus": [],
-     "follow": null,
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "gain_energy",
+        "amount": 3
+       }
+      ],
+      "text": "Any move gives 3 energy more."
+     },
      "impact": "Alles läuft für einen Moment rückwärts, dann schnellt der Held vor.",
      "icon": "A pocket watch whose hands leave a backwards arrow."
     }
@@ -5451,8 +5878,9 @@
    "set": "clockwork",
    "name": "Pendulum",
    "slot": "free",
-   "text": "Swings for 20.",
+   "text": "Swings for 22.",
    "passive": null,
+   "lasting": null,
    "cooldown": 0,
    "combo": "loop",
    "stages": [
@@ -5464,7 +5892,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 20
+       "amount": 22
       }
      ],
      "bonus": [],
@@ -5474,10 +5902,10 @@
       "effects": [
        {
         "do": "damage",
-        "amount": 13
+        "amount": 18
        }
       ],
-      "text": "It swings back: a hit does 13 more."
+      "text": "A hit does 18 more."
      },
      "impact": "Ein riesiges Pendel fegt durchs Bild, der Gegner wird mitgerissen. Beim nächsten Treffer kommt es zurück.",
      "icon": "The same pendulum swinging to the right, glowing edge, long motion trail."
@@ -5489,7 +5917,7 @@
    "set": "clockwork",
    "name": "Brass Shell",
    "slot": "free",
-   "text": "Shield 16 and Thorns for 3 seconds.",
+   "text": "Shield 18 and Thorns for 3 seconds.",
    "passive": {
     "trigger": "fight_start",
     "seconds": 0,
@@ -5504,6 +5932,7 @@
     ],
     "text": "Every fight starts with Shield 10."
    },
+   "lasting": null,
    "cooldown": 10,
    "combo": "loop",
    "stages": [
@@ -5516,7 +5945,7 @@
       {
        "do": "apply",
        "status": "shield",
-       "amount": 16,
+       "amount": 18,
        "to": "self"
       },
       {
@@ -5527,7 +5956,17 @@
       }
      ],
      "bonus": [],
-     "follow": null,
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "A hit does 8 more."
+     },
      "impact": "Messingplatten rasten eine nach der anderen ein, jeder Treffer schlägt Funken zurück.",
      "icon": "A brass breastplate with rivets and one gear in the middle."
     }
@@ -5540,6 +5979,7 @@
    "slot": "auto",
    "text": "Three lashes. The last one adds 1 Hex.",
    "passive": null,
+   "lasting": null,
    "cooldown": 0,
    "combo": "loop",
    "stages": [
@@ -5606,6 +6046,7 @@
    "slot": "heal",
    "text": "Steal 3 energy and heal 18.",
    "passive": null,
+   "lasting": null,
    "cooldown": 10,
    "combo": "loop",
    "stages": [
@@ -5638,6 +6079,7 @@
    "slot": "free",
    "text": "Interrupts. Stopping a big move gives 4 energy.",
    "passive": null,
+   "lasting": null,
    "cooldown": 8,
    "combo": "loop",
    "stages": [
@@ -5668,7 +6110,17 @@
        ]
       }
      ],
-     "follow": null,
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 10
+       }
+      ],
+      "text": "A hit does 10 more."
+     },
      "impact": "Totale Stille: Farben weg für einen Moment, der Zug des Gegners fällt lautlos in Scherben.",
      "icon": "A finger laid on closed lips."
     }
@@ -5681,6 +6133,20 @@
    "slot": "free",
    "text": "3 Hex: each foe move costs it 6 HP.",
    "passive": null,
+   "lasting": {
+    "trigger": "interval",
+    "seconds": 5,
+    "if": null,
+    "effects": [
+     {
+      "do": "apply",
+      "status": "hex",
+      "amount": 1,
+      "to": "foe"
+     }
+    ],
+    "text": "The echo adds 1 Hex every 5 seconds."
+   },
    "cooldown": 0,
    "combo": "loop",
    "stages": [
@@ -5715,6 +6181,19 @@
    "slot": "free",
    "text": "Hit for 10. During a big move: 24 more and Weak.",
    "passive": null,
+   "lasting": {
+    "trigger": "always",
+    "seconds": 0,
+    "if": null,
+    "effects": [
+     {
+      "do": "modify",
+      "stat": "damage",
+      "amount": 10
+     }
+    ],
+    "text": "You deal 10% more damage."
+   },
    "cooldown": 0,
    "combo": "loop",
    "stages": [
@@ -5761,6 +6240,7 @@
    "slot": "free",
    "text": "Hit for 14. Uses up all Hex: 10 more for each.",
    "passive": null,
+   "lasting": null,
    "cooldown": 0,
    "combo": "loop",
    "stages": [
@@ -5822,6 +6302,7 @@
     ],
     "text": "Interrupting a foe gives you 3 energy."
    },
+   "lasting": null,
    "cooldown": 0,
    "combo": "loop",
    "stages": [
@@ -5860,6 +6341,7 @@
    "slot": "auto",
    "text": "Very fast double shots.",
    "passive": null,
+   "lasting": null,
    "cooldown": 0,
    "combo": "loop",
    "stages": [
@@ -5887,7 +6369,7 @@
    "set": "neon",
    "name": "Nano Patch",
    "slot": "heal",
-   "text": "Heal 15 at once.",
+   "text": "Heal 17 at once.",
    "passive": {
     "trigger": "interval",
     "seconds": 5,
@@ -5900,6 +6382,7 @@
     ],
     "text": "Heals 2 every 5 seconds."
    },
+   "lasting": null,
    "cooldown": 10,
    "combo": "loop",
    "stages": [
@@ -5911,11 +6394,21 @@
      "effects": [
       {
        "do": "heal",
-       "amount": 15
+       "amount": 17
       }
      ],
      "bonus": [],
-     "follow": null,
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 6
+       }
+      ],
+      "text": "A hit does 6 more."
+     },
      "impact": "Pixel setzen sich am Helden zusammen, ein türkiser Scan läuft einmal über ihn.",
      "icon": "A square plaster made of glowing cyan pixels."
     }
@@ -5928,6 +6421,18 @@
    "slot": "free",
    "text": "Launch 2 drones.",
    "passive": null,
+   "lasting": {
+    "trigger": "interval",
+    "seconds": 2,
+    "if": null,
+    "effects": [
+     {
+      "do": "damage",
+      "amount": 3
+     }
+    ],
+    "text": "The bay fires for 3 every 2 seconds."
+   },
    "cooldown": 10,
    "combo": "loop",
    "stages": [
@@ -5958,6 +6463,7 @@
    "slot": "free",
    "text": "Interrupts, removes a buff and steals 2 energy.",
    "passive": null,
+   "lasting": null,
    "cooldown": 9,
    "combo": "loop",
    "stages": [
@@ -5969,7 +6475,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 4
+       "amount": 8
       },
       {
        "do": "interrupt"
@@ -5984,7 +6490,17 @@
       }
      ],
      "bonus": [],
-     "follow": null,
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 10
+       }
+      ],
+      "text": "A hit does 10 more."
+     },
      "impact": "Alles Licht geht kurz aus, der Ring des Gegners flackert und erlischt, zwei blaue Punkte fliegen zum Helden.",
      "icon": "A round grenade with a lightning crack and one expanding cyan ring."
     }
@@ -5997,6 +6513,19 @@
    "slot": "free",
    "text": "Lose 5 HP. Haste for 5 seconds and 3 energy.",
    "passive": null,
+   "lasting": {
+    "trigger": "always",
+    "seconds": 0,
+    "if": null,
+    "effects": [
+     {
+      "do": "modify",
+      "stat": "damage",
+      "amount": 15
+     }
+    ],
+    "text": "You deal 15% more damage."
+   },
    "cooldown": 12,
    "combo": "loop",
    "stages": [
@@ -6033,8 +6562,9 @@
    "set": "neon",
    "name": "Rail Shot",
    "slot": "free",
-   "text": "Hit for 23 and crack twice. With 10 energy: 8 more.",
+   "text": "Hit for 28 and crack twice. With 10 energy: 10 more.",
    "passive": null,
+   "lasting": null,
    "cooldown": 0,
    "combo": "loop",
    "stages": [
@@ -6046,7 +6576,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 23
+       "amount": 28
       },
       {
        "do": "apply",
@@ -6064,23 +6594,21 @@
        "effects": [
         {
          "do": "damage",
-         "amount": 8
+         "amount": 10
         }
        ]
       }
      ],
      "follow": {
-      "on": "hit",
+      "on": "auto",
       "if": null,
       "effects": [
        {
-        "do": "apply",
-        "status": "cracked",
-        "amount": 1,
-        "to": "foe"
+        "do": "damage",
+        "amount": 12
        }
       ],
-      "text": "Still locked on: a hit cracks once more."
+      "text": "A basic attack hits for 12 more."
      },
      "impact": "Ein Strahl über die ganze Bildbreite, danach glüht die Bahn nach. Das Fadenkreuz bleibt bis zum nächsten Treffer stehen.",
      "icon": "The same crosshair, filled with a blinding white beam shooting through its centre."
@@ -6092,7 +6620,7 @@
    "set": "neon",
    "name": "Glitch",
    "slot": "free",
-   "text": "Hit for 12. Finished early: also a Decoy.",
+   "text": "Hit for 14. Finished early: also a Decoy.",
    "passive": {
     "trigger": "early_finish",
     "seconds": 3,
@@ -6105,6 +6633,7 @@
     ],
     "text": "Early finish gives 1 energy, every 3 seconds."
    },
+   "lasting": null,
    "cooldown": 4,
    "combo": "loop",
    "stages": [
@@ -6116,7 +6645,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 12
+       "amount": 14
       }
      ],
      "bonus": [
