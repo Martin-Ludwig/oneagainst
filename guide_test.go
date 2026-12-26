@@ -1,7 +1,6 @@
 package main
 
 import (
-	"strings"
 	"testing"
 
 	"oneagainst/core"
@@ -15,8 +14,8 @@ func TestGuideFits(t *testing.T) {
 			t.Errorf("%s has no sign", c.Name)
 		}
 		for _, e := range c.Entries {
-			for _, r := range strings.ToUpper(e.Name + e.Text) {
-				if _, ok := letters[r]; !ok && r != ' ' {
+			for _, r := range e.Name + e.Text {
+				if _, ok := faces[0].letters[r]; !ok && r != ' ' {
 					t.Errorf("%q: there is no %q", e.Text, r)
 				}
 			}
