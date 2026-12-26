@@ -150,11 +150,11 @@ def small():
 
 
 JOBS = dict(people=people, clothes=clothes, world=world, small=small, rooms=rooms, rest=rest, cups=cups, house=house, foes=foes, shapes=shapes)
-SCENES = ('wide', 'fog', 'stuck', 'tiptoe', 'tea', 'hop', 'draught', 'through', 'kitchen', 'letter', 'bedside')
+SCENES = ('wide', 'fog', 'stuck', 'tiptoe', 'tea', 'hop', 'draught', 'through', 'kitchen', 'letter', 'bedside', 'bedside_after', 'board_')
 
 
 def scene(n):
-    import story_view; getattr(story_view, n)().save(f'{OUT}/szene-{n}.png', 2)
+    import story_view; getattr(story_view, n)().save(f'{OUT}/szene-{n.strip("_").replace("_", "-")}.png', 2)
 
 
 def run(n): scene(n) if n in SCENES else JOBS[n]()

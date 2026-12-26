@@ -67,7 +67,7 @@ def flat_crate():
 
 
 def number(open_=None):
-    """One narrow house, and no light in it. open_: False, somebody lives there and has lit the lamps. True: its windows are open at the front and at the back, and one looks through it into the sky."""
+    """One narrow house, and no light in it. open_: False, somebody lives there and has lit the lamps. True: its windows are open at the front and at the back, and the daylight falls through it."""
     c = canvas(28, 44, 26); c.hull((0, 9, 0), slab(4.4, 9, 4), 'plaster'); roof(c, 0, 18, 0, 5.4, 5, 6, 'tiles'); c.hull((0, 3.4, 4.2), slab(1.5, 3.4, .4), 'shawl'); [c.hull((x, y, 4.2), slab(1.1, 1.3, .4), 'soot') for x, y in ((-2.2, 10), (2.2, 10), (0, 15))]; c.hull((8, 4, 4), slab(.5, 4, .5), 'wood'); c.hull((8, 8.6, 4), slab(2, 1.5, 1.2), 'sun')
     if open_ is not None:
         [c.hull((x, y, 4.5), slab(1.1, 1.3, .4), 'view' if open_ else 'air') for x, y in ((-2.2, 10), (2.2, 10), (0, 15))]
@@ -142,9 +142,7 @@ def paint(open_way=True, oven=False, echo=False, picnic=0, view=None):
         for i, (x, y, w, h) in enumerate(banks):
             q = ((xx - x) / w) ** 2 + ((yy - y - 1.4 * np.sin(xx / 4 + i)) / h) ** 2 + .5 * (fine - .5); m = q < 1; s.a[m] = s.a[m] * .22 + rgb('ece8f0') / 255 * .78; e = m & (yy < y - .3 * h + 1.6 * np.sin(xx / 3.1 + i)); s.a[e] = s.a[e] * .4 + .6
     if view is False: fog(((86, 147, 18, 6), (136, 144, 22, 6), (110, 137, 22, 7), (76, 156, 10, 4), (148, 154, 11, 4))); s.put(number(False), 112, 160, 0); s.put(flat_crate(), 138, 172, .4)     # it lies on both sides of the house and never in front of its face
-    if view:                                                                                                                                          # the fog has moved aside, and between its banks one looks into the sky. Far away in it there is one white dot
-        m = ((xx - 112) / 25) ** 2 + ((yy - 139) / 13) ** 2 < 1; k = np.clip((yy - 127) / 17, 0, 1); s.a[m] = (rgb('58a8e0') / 255 * (1 - k[..., None]) + rgb('fff0c8') / 255 * k[..., None])[m]; e = m & (yy > 142 - 1.8 * np.cos(xx / 4)); s.a[e] = rgb('8cb4bc') / 255; e = m & (yy > 146 - 1.6 * np.cos(xx / 5 + 1)); s.a[e] = rgb('6c9c84') / 255; s.a[139:141, 124:126] = 1
-        fog(((88, 139, 10, 9), (137, 140, 11, 9), (92, 128, 9, 5), (129, 127, 8, 4), (112, 125, 13, 3.4), (84, 150, 14, 4), (140, 151, 15, 4), (112, 151, 26, 3))); s.put(number(True), 112, 160, 0)
+    if view: s.put(number(True), 112, 160, 0)                                                                                                          # the fog is gone, and the open windows are bright
     evening = np.interp(yy + (xx - 160) * .12, [0, LAND], [1.0, .80])[..., None]; s.a = s.a * evening * np.array([1.0, .93, .95])
     for x, y in ((92, 104), (212, 110), (40, 108), (140, 120)): s.glow(x, y, 15, 'ffc070', .40)
     s.glow(60, 100, 26, 'ffb860', .30 if not oven else .50); s.glow(158, 106, 30, 'ffc880', .22)

@@ -131,14 +131,23 @@ def through():
     s.a = s.a.astype(np.float32); big(s, tau('hurt', 1, eyes='open'), 96, 412, 3); big(s, riva('rest', 1, nod=-10), 190, 412, 3); big(s, of(lodger, 'look', 1), 500, 410, 3); s.vignette(); dark(s, 412, 440, .2); return s
 
 
-def bedside():
-    """A bed at a window, in the middle of the night. Far below somebody stands at a lantern."""
-    s = wall((420,), out=far_away(True)); night = np.array([.42, .44, .72], np.float32); yy, xx = grid(); w = (np.abs(xx - 420) < 62) & (np.abs(yy - 146) < 92); keep = s.a.copy(); s.a *= night; s.a[w] = keep[w] * np.array([.62, .58, .86], np.float32); s.glow(446, 190, 50, 50, 'ffd880', .9); X, Y = 432, 204; s.a = s.a.astype(np.float32); small_(s, X - 10, Y + 12); rect(s, X + 12, Y - 8, X + 14, Y + 12, '2c2440'); rect(s, X + 10, Y - 14, X + 16, Y - 8, 'fff0b0'); s.a = s.a.astype(np.float32)
+def night_fog():
+    """The window at night while the fog is still there: a piece of the path, a lantern, and nothing else."""
+    s = Stage(); yy, xx = grid(); n, f = noise(480, 640, 60, 4, 15), noise(480, 640, 6, 2, 9); s.a[:] = ramp(np.clip((yy - 110) / 200 + .5 * (n - .5), 0, 1), [(0, '6c74a4'), (.5, '8c90b8'), (1, 'a8a8c4')])
+    e = 270 + 5 * np.sin(xx / 40) + 12 * (n - .5); k = np.clip((yy - e) / 30, 0, 1)[..., None]; k = np.round(k * 5) / 5; land = hx('54648c') * (.9 + .25 * f)[..., None]; c = 416 + 16 * np.sin((yy - 262) / 13); land = np.where((np.abs(xx - c) < 4 + (yy - 262) * .16)[..., None], hx('c4b4b0') * (.9 + .2 * f)[..., None], land); s.a = (s.a * (1 - k) + land * k).astype(np.float32); return s
+
+
+def bedside(after=False):
+    """A bed at a window, in the middle of the night. Below there are the path and a lantern. after: the view is back, and somebody small stands at the lantern."""
+    s = wall((420,), out=far_away(True) if after else night_fog()); night = np.array([.42, .44, .72], np.float32); yy, xx = grid(); w = (np.abs(xx - 420) < 62) & (np.abs(yy - 146) < 92); keep = s.a.copy(); s.a *= night; s.a[w] = keep[w] * np.array([.62, .58, .86], np.float32); s.glow(446, 190, 50, 50, 'ffd880', .9 if after else .5); X, Y = 432, 204; s.a = s.a.astype(np.float32); after and small_(s, X - 10, Y + 12); rect(s, X + 12, Y - 8, X + 14, Y + 12, '2c2440'); rect(s, X + 10, Y - 14, X + 16, Y - 8, 'fff0b0'); s.a = s.a.astype(np.float32); after or s.glow(446, 192, 90, 80, 'ffd890', .22)
     def bed(c):
         c.hull((0, 12, 0), slab(44, 3, 16), 'bake'); [c.hull((x, h, 0), slab(1.8, h, 16.6, .6), 'bake') for x, h in ((-45, 17), (45, 12))]; c.hull((0, 17.6, 0), slab(43, 3.4, 15, 1.4), 'cream'); c.blob((-32, 23.6, 0), (9, 4.4, 12), 'white'); c.hull((10, 21.6, .4), slab(33, 2.8, 16, 1.6), 'mint')
         for i in range(8): [c.hull((-19 + 8 * i, 21.6, z), slab(3.6, 3, 3.4, .6), ('mustard', 'cream', 'dust2', 'mint')[(i + j) % 4]) for j, z in enumerate((-12.4, -5.2, 2, 9.2, 14))]
         c.hull((-27, 2, 24), slab(5, 1, 2.4, .6), 'mint'); c.hull((-15, 2, 23), slab(5, 1, 2.4, .6), 'mint')
     big(s, prop(120, 60, bed, 10, 16, 10), 236, 404, 3, tint=np.array([.60, .60, .88], np.float32)); big(s, riva('rest', 1, nod=6), 520, 412, 3, True, tint=np.array([.74, .72, .94], np.float32)); s.glow(420, 200, 420, 420, '8c9cff', .12); s.vignette(); dark(s, 412, 440, .2); return s
+
+
+def bedside_after(): return bedside(True)
 
 
 # ---------------------------------------------------------------- the end
@@ -151,12 +160,39 @@ def tea():
     s.vignette(); dark(s, 412, 440, .2); return s
 
 
+def shelf(seed):
+    """What a kitchen of many lodgers has: a cup for everyone, and no two alike."""
+    def paint(c):
+        for y in (0, 20): c.hull((0, y, 0), slab(26, 1.1, 5, .4), 'bake'); [c.tube([(x, y - 1, 3), (x, y - 5, -3)], [.8], 'bake') for x in (-20, 20)]
+        for i, m in enumerate(('mint', 'mustard', 'cream', 'door', 'shutter')): sh.cup(c, (-19 + 9.4 * i, 1.2, 0), 1.3 + .2 * (i % 2), m, False)
+        sh.pot(c, (-12, 21, 0), 1.1, 'cream'); c.hull((6, 25, 0), drum(4, 3.6, 12), 'glass'); c.hull((6, 29.4, 0), drum(.8, 3.9, 12), 'mustard'); c.hull((17, 24, 0), drum(3, 4, 12), 'shutter'); c.hull((17, 27.4, 0), drum(.7, 4.3, 12), 'cream')
+    return prop(64, 48, paint, 14, 12, 8)
+
+
+def table(things):
+    return prop(110, 60, lambda c: (c.hull((0, 21, 0), slab(36, 1.6, 13, .6), 'bake'), [c.hull((x, 10, z), slab(2, 10, 2), 'bake') for x in (-31, 31) for z in (-9, 9)], things(c)), 6, 14, 8)
+
+
 def kitchen():
-    """The view has found a place where people sit down. It hangs over the table, and Riva has put her board below it, so that somebody small can stand on it."""
+    """The kitchen of Number 44. On its way through the house the view has got caught here, over the table, where people sit down. It takes so much room that the hills of the wallpaper have become smaller."""
+    s = wall(()); img = np.zeros((sh.H, sh.W, 3)); sh.paper(img, np.ones((sh.H, sh.W), bool), -10, '7cac9c', '5c8c84', 'b4d4b8', 23, 15); s.a[:268] = img[:268, 40:680]; yy, xx = grid(); n = noise(480, 640, 34, 3, 12)
+    d = (np.abs(xx - 330) / 214) ** 3.4 + (np.abs(yy - 140 - 8 * np.sin(xx / 70)) / 104) ** 3.4 + .55 * (n - .5); v = np.roll(far_away().a, (-54, -30), (0, 1))
+    for r, c in ((1.16, 'a4d0c4'), (1.06, 'fffcf0')): s.a[d < r] = s.a[d < r] * .35 + hx(c) * .65
+    s.a[d < .97] = v[d < .97]; s.a = s.a.astype(np.float32); big(s, shelf(1), 54, 178, 2); s.glow(330, 250, 460, 260, 'e0f4ff', .12)
+    big(s, table(lambda c: (sh.pot(c, (-3, 22.4, 0), 1.5), [sh.cup(c, (x, 22.4, z), 1.3, m) for x, z, m in ((-26, 3, 'mint'), (-15, 6, 'cream'), (13, 5, 'mustard'), (26, -2, 'mint'))])), 354, 408, 3)
+    big(s, of(lodger, 'look', 1), 560, 412, 3); big(s, tau('rest', 1, nod=-10), 82, 412, 3); big(s, riva('rest', 1, nod=-12), 184, 412, 3); s.vignette(); dark(s, 414, 440, .2); return s
+
+
+def board_():
+    """On board, later. The board leans at the window with an open knothole, and the two find out whether it is long enough for a table."""
     import board, galley
-    s = galley.kitchen(np.roll(far_away().a, (-52, -112), (0, 1))); s.glow(galley.WINDOW[0], galley.WINDOW[1] + 60, 360, 300, 'd8f0ff', .07); c = Canvas(60, 100, 30, 10, yaw=-24, pitch=8); board.board(c); big(s, (c.finish(MATS | board.MATS, front=1)[0], 30, 90), 478, 372, 2, tint=np.array([.82, .78, .86], np.float32))
-    big(s, prop(110, 60, lambda c: (c.hull((0, 21, 0), slab(36, 1.6, 13, .6), 'bake'), [c.hull((x, 10, z), slab(2, 10, 2), 'bake') for x in (-31, 31) for z in (-9, 9)], sh.pot(c, (-3, 22.4, 0), 1.3), [sh.cup(c, (x, 22.4, z), 1.3, m) for x, z, m in ((-22, 3, 'mint'), (14, 4, 'mustard'), (26, -2, 'mint'))]), 6, 14, 8), 316, 408, 3)
-    big(s, of(lodger, 'look', 1, cup=0.), 560, 412, 3); big(s, tau('rest', 1, nod=-10), 70, 412, 3); big(s, riva('rest', 1, nod=-12), 164, 412, 3); s.vignette(); dark(s, 414, 440, .2); return s
+    s = galley.kitchen(); T = rot('z', 5); c = Canvas(60, 100, 30, 10, yaw=-14, pitch=8); board.board(c, T=T, cork=False); big(s, (c.finish(MATS | board.MATS, front=1)[0], 30, 90), 252, 372, 2, tint=np.array([.86, .82, .90], np.float32))
+    cork = lambda c: c.hull((0, 2.4, 0), drum(2.4, 3.2, 14, 2.6), 'cork'); im = Canvas(16, 14, 8, 4, yaw=0, pitch=14); cork(im)
+    big(s, table(lambda c: None), 322, 408, 3); big(s, (im.finish(MATS | board.MATS, front=1)[0], 8, 10), 292, 340, 3)
+    big(s, tau('rest', 1, nod=12, handR=(19, 25, 5)), 146, 412, 3); big(s, riva('rest', 1, nod=14, handL=(17, 25, -4)), 502, 412, 3, True)
+    x0, x1, y = 200, 448, 316
+    for x in range(x0, x1, 2): t = (x - x0) / (x1 - x0); q = 2 * int((y + 10 * np.sin(np.pi * t)) // 2); rect(s, x, q - 2, x + 2, q + 8, '4c3460'); rect(s, x, q, x + 2, q + 6, 'e8fcf0'); (x - x0) % 12 == 0 and rect(s, x, q, x + 2, q + (6 if (x - x0) % 60 == 0 else 2), '4c3460')      # the tape
+    s.a = s.a.astype(np.float32); s.vignette(); dark(s, 414, 440, .2); return s
 
 
 def mail():
@@ -182,4 +218,4 @@ def letter():
     s.a = s.a.astype(np.float32); s.vignette(); dark(s, 420, 446, .25); return s
 
 
-ALL = ('wide', 'fog', 'stuck', 'tiptoe', 'tea', 'hop', 'draught', 'through', 'kitchen', 'letter', 'bedside')
+ALL = ('wide', 'fog', 'stuck', 'tiptoe', 'tea', 'hop', 'draught', 'through', 'kitchen', 'letter', 'bedside', 'bedside_after', 'board_')
