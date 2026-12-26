@@ -28,7 +28,7 @@ const (
 	clothSlips  = 6 * time.Second        // unless somebody pulls
 	clothSpills = 500 * time.Millisecond // until all post lands at once
 
-	trailDries  = 4 * time.Second
+	trailDries  = 2 * time.Second
 	giftComes   = time.Second // after it was announced
 	augustBurns = 4
 	laughWaits  = 1500 * time.Millisecond
@@ -197,7 +197,7 @@ var lastCollection = Area{
 	Words: []string{"Emil: What lands on him twice dries his trail."}, // the rest was said before the fight
 	Challenges: []Challenge{
 		{bossKey, Goal{textRing, func(r *Run) bool { return r.Hero.Deeds.Rang }, noStatus}},
-		{"dry", Goal{"Dry his trail 3 times", func(r *Run) bool { return r.Hero.Deeds.Dried >= 3 }, noStatus}},
+		{"dry", Goal{"Dry his trail 5 times", func(r *Run) bool { return r.Hero.Deeds.Dried >= 5 }, noStatus}},
 		{"noheal", winWithoutHealing()},
 		{"time", winWithin(40 * time.Second)},
 	},

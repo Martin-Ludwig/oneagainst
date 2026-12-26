@@ -38,7 +38,7 @@ func TestTheOvenGetsHotAndCoolsDown(t *testing.T) {
 	}
 
 	striker(r, Move{Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 1, Hits: 3}}})
-	if strike(r, 0, false); o.Heat != OvenHeat {
+	if strike(r, shoes, false); o.Heat != OvenHeat {
 		t.Error("it cools down with its door shut")
 	}
 	loads(foe, "oven_steam", time.Second)
@@ -47,19 +47,19 @@ func TestTheOvenGetsHotAndCoolsDown(t *testing.T) {
 	if o.Open != OvenOpen {
 		t.Fatal("the door stays shut")
 	}
-	if strike(r, 0, false); o.Heat != OvenHeat-1 {
+	if strike(r, shoes, false); o.Heat != OvenHeat-1 {
 		t.Errorf("three hits of one move leave %v", o.Heat)
 	}
 	striker(r, Move{Energy: -1, Effects: []Effect{{Do: doDamage, Amount: 1}}})
 	for range 9 {
 		hero.Energy = 9
-		strike(r, 0, false)
+		strike(r, shoes, false)
 	}
 	if o.Heat != 0 || hero.Deeds.Cooled != 1 {
 		t.Errorf("heat %v, cooled down %d times", o.Heat, hero.Deeds.Cooled)
 	}
 	o.vent()
-	if strike(r, 0, false); o.Heat != 0 {
+	if strike(r, shoes, false); o.Heat != 0 {
 		t.Errorf("colder than cold: %v", o.Heat)
 	}
 }
@@ -68,7 +68,7 @@ func TestAnInterruptedOvenStaysShut(t *testing.T) {
 	r := started(onTheRounds(), roundsAreas[0])
 	striker(r, Move{Energy: -2, Effects: []Effect{{Do: doInterrupt}}})
 	loads(&r.Enemy, "oven_steam", time.Second)
-	if strike(r, 0, false); r.Enemy.Bar.Move != nil || r.Enemy.Oven.Open > 0 {
+	if strike(r, shoes, false); r.Enemy.Bar.Move != nil || r.Enemy.Oven.Open > 0 {
 		t.Error("the door opens")
 	}
 }
@@ -125,7 +125,7 @@ func TestTheEchoGivesBackTheLastMove(t *testing.T) {
 	hero, foe := &r.Hero, &r.Enemy
 	for _, n := range []int{10, 100} {
 		striker(r, Move{Energy: 1, Effects: []Effect{{Do: doDamage, Amount: n}}})
-		strike(r, 0, false)
+		strike(r, shoes, false)
 	}
 	said := hero.Last.Damage
 	after(t, r)
@@ -148,7 +148,7 @@ func TestTheEchoHealsAndShieldsItself(t *testing.T) {
 	before := foe.HP
 	striker(r, Move{Energy: 1, Cast: true, Effects: []Effect{{Do: doHeal, Amount: 50}, {Do: doApply, Status: Shield, Amount: 20, To: bySelf}, {Do: doApply, Status: Slow, Amount: 3, To: byFoe}}})
 	foe.drop(Slow)
-	strike(r, 0, false)
+	strike(r, shoes, false)
 	after(t, r)
 	if foe.HP != before+15 || foe.Has(Shield) != 6 || r.Hero.HP != 9999 || r.Hero.Has(Slow) > 0 {
 		t.Errorf("%d HP more, shield %d, hero %d HP", foe.HP-before, foe.Has(Shield), r.Hero.HP)
@@ -168,7 +168,7 @@ func TestBelowHalfItRemembersTwo(t *testing.T) {
 	r.Enemy.HP = 1000
 	for _, n := range []int{10, 100, 200} {
 		striker(r, Move{Energy: 1, Effects: []Effect{{Do: doDamage, Amount: n}}})
-		strike(r, 0, false)
+		strike(r, shoes, false)
 	}
 	after(t, r)
 	first := r.Enemy.Ears.Last.Damage
@@ -182,9 +182,9 @@ func TestBelowHalfItRemembersTwo(t *testing.T) {
 func TestTheFightEndsWithAnAnswerOnItsWay(t *testing.T) {
 	r := listening(t)
 	striker(r, Move{Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 50}}})
-	strike(r, 0, false)
+	strike(r, shoes, false)
 	r.Enemy.HP = 1
-	strike(r, 0, false)
+	strike(r, shoes, false)
 	hp := r.Hero.HP
 	wait(r.game, 4*time.Second)
 	if r.Outcome != Won || r.Hero.HP < hp {
@@ -195,7 +195,7 @@ func TestTheFightEndsWithAnAnswerOnItsWay(t *testing.T) {
 func TestAnAnswerCanEndTheFight(t *testing.T) {
 	r := listening(t)
 	striker(r, Move{Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 100}}})
-	strike(r, 0, false)
+	strike(r, shoes, false)
 	r.Enemy.wait = time.Hour
 	r.Hero.Chains, r.Hero.Tireless = r.Hero.Chains[:1], false
 	r.Hero.HP = 1

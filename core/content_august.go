@@ -26,7 +26,7 @@ const (
 	stitchHolds  = 13
 	knitStitches = 3
 
-	LidSteps      = 16
+	LidSteps      = 12
 	gustEvery     = 6 * time.Second
 	gustHurtsHero = 3
 	gustHurtsFoe  = 8
@@ -139,7 +139,7 @@ var augustAreas = []Area{
 		"The Lifeguard: Rule 3, careless guests melt children.",
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Lifeguard")},
-		{"whistle", Goal{"Land 5 moves right after a whistle", func(r *Run) bool { return r.Hero.Deeds.Cued >= 5 }, noStatus}},
+		{"whistle", Goal{"Land 4 moves right after a whistle", func(r *Run) bool { return r.Hero.Deeds.Cued >= 4 }, noStatus}},
 		{"perfects", perfectsInARow(14)},
 		{"healthy", winHealthy(60)},
 		{"time", winWithin(85 * time.Second)},

@@ -98,7 +98,7 @@ func TestTheKingLifts(t *testing.T) {
 		if load, fell := e.Carries(); load != c.load || fell {
 			t.Errorf("%s: he holds %v, fell %v", c.name, load, fell)
 		}
-		strike(r, 0, false)
+		strike(r, shoes, false)
 		left := e.HP
 		wait(r.game, 2*frame)
 		load, fell := e.Carries()

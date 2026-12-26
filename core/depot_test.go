@@ -55,8 +55,8 @@ func TestTheSignFillsAndStays(t *testing.T) {
 		t.Fatalf("%+v at the ring, she is here: %v", r.Ring, r.Hero.Duo)
 	}
 	r.Enemy.MaxHP, r.Enemy.HP = 9999, 9999
-	strike(r, 0, false)
-	strike(r, 0, true)
+	strike(r, shoes, false)
+	strike(r, shoes, true)
 	wait(g, 2*frame)
 	if r.Ring.Points != 3 {
 		t.Errorf("%d points for a plain and a perfect move", r.Ring.Points)
@@ -172,11 +172,11 @@ func TestTapeTearsOrGivesWay(t *testing.T) {
 	if i < 1 || r.Hero.CanPress(i) {
 		t.Fatalf("skill %d is taped", i)
 	}
-	strike(r, 0, true)
+	strike(r, shoes, true)
 	if r.Hero.CanPress(i) {
 		t.Error("one perfect move is enough")
 	}
-	strike(r, 0, true)
+	strike(r, shoes, true)
 	if !r.Hero.CanPress(i) {
 		t.Error("two are not enough")
 	}
@@ -193,7 +193,7 @@ func TestNumberSevenGetsTheHerd(t *testing.T) {
 	r.Hero.Deeds.Landed = 40 // of the foes before
 	r.Enemy.house(frame, &r.Hero, g.rng)
 	for range HerdRuns - 1 {
-		strike(r, 0, false)
+		strike(r, shoes, false)
 	}
 	r.Enemy.house(frame, &r.Hero, g.rng)
 	if r.Enemy.Herd.Count != HerdRuns-1 || r.Hero.HP != r.Hero.MaxHP {
@@ -224,7 +224,7 @@ func TestOffTheBarrel(t *testing.T) {
 	if got := r.Hero.factor(&r.Enemy.Fighter); got != plain*aloftHits {
 		t.Errorf("aloft %v, want %v", got, plain*aloftHits)
 	}
-	strike(r, 0, false)
+	strike(r, shoes, false)
 	if r.Hero.Deeds.Aloft != 1 {
 		t.Error("the hit does not count")
 	}
@@ -252,12 +252,12 @@ func TestEmptyDrawersStayEmpty(t *testing.T) {
 // Whoever was perfect last laughs along.
 func TestTheLaughterOfATown(t *testing.T) {
 	r := started(beforeTheDrawer(), lowestDrawer)
-	strike(r, 0, true)
+	strike(r, shoes, true)
 	r.Enemy.land(3, &r.Hero, false)
 	if r.Hero.Has(Rage) != 3 || r.Enemy.Has(Rage) != 0 {
 		t.Errorf("%d for the hero, %d for him", r.Hero.Has(Rage), r.Enemy.Has(Rage))
 	}
-	strike(r, 0, false)
+	strike(r, shoes, false)
 	r.Enemy.land(3, &r.Hero, false)
 	if r.Enemy.Has(Rage) != 3 {
 		t.Error("he does not laugh")

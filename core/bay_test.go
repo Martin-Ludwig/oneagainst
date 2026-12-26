@@ -48,11 +48,11 @@ func TestWetPaintComesOff(t *testing.T) {
 	r := coated(t)
 	hero := &r.Hero
 	striker(r, Move{Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 1, Hits: 3}}})
-	if strike(r, 0, false); hero.HP != 5000+rubHeals || hero.Deeds.Rubbed != 1 {
+	if strike(r, shoes, false); hero.HP != 5000+rubHeals || hero.Deeds.Rubbed != 1 {
 		t.Errorf("three hits of one move: %d HP, %d times", hero.HP, hero.Deeds.Rubbed)
 	}
 	r.Enemy.Paint.Wet = 0
-	if strike(r, 0, false); hero.HP != 5000+rubHeals || hero.Deeds.Rubbed != 1 {
+	if strike(r, shoes, false); hero.HP != 5000+rubHeals || hero.Deeds.Rubbed != 1 {
 		t.Error("dry paint comes off")
 	}
 }
@@ -61,7 +61,7 @@ func TestAnInterruptedPainterStaysDry(t *testing.T) {
 	r := started(atMarrowBay(), bayAreas[0])
 	striker(r, Move{Energy: -2, Effects: []Effect{{Do: doInterrupt}}})
 	loads(&r.Enemy, "painter_coat", time.Second)
-	if strike(r, 0, false); r.Enemy.Bar.Move != nil || r.Enemy.Paint.Wet > 0 {
+	if strike(r, shoes, false); r.Enemy.Bar.Move != nil || r.Enemy.Paint.Wet > 0 {
 		t.Error("he is wet")
 	}
 }
@@ -90,7 +90,7 @@ func TestOnlyABigMoveLowersTheFlag(t *testing.T) {
 		if c.blind {
 			r.Hero.give(Blind, 1, &r.Enemy.Fighter)
 		}
-		strike(r, 0, false)
+		strike(r, shoes, false)
 		if down := r.Enemy.Flag.Down > 0; down != c.want || r.Hero.Deeds.Lowered != one(c.want) {
 			t.Errorf("%s: down %v, want %v", name, down, c.want)
 		}
@@ -108,7 +108,7 @@ func TestTheFlagHealsUntilItIsDown(t *testing.T) {
 		t.Errorf("%d HP after two seconds", e.HP)
 	}
 	striker(r, Move{Energy: -1, Big: true, Effects: []Effect{{Do: doInterrupt}}})
-	strike(r, 0, false)
+	strike(r, shoes, false)
 	if after := e.factor(hero); after >= before {
 		t.Errorf("he hits as hard as before: %v", after)
 	}
@@ -117,7 +117,7 @@ func TestTheFlagHealsUntilItIsDown(t *testing.T) {
 		e.fly(50*time.Millisecond, hero)
 	}
 	left := e.Flag.Down
-	strike(r, 0, false)
+	strike(r, shoes, false)
 	if e.HP != hp || e.Flag.Down != left || hero.Deeds.Lowered != 1 {
 		t.Errorf("%d HP more, %v left, lowered %d times", e.HP-hp, e.Flag.Down, hero.Deeds.Lowered)
 	}
@@ -138,7 +138,7 @@ func TestTheWaveGoesToWhoeverHitLast(t *testing.T) {
 		}
 	}
 	striker(r, Move{Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 1}}})
-	strike(r, 0, false)
+	strike(r, shoes, false)
 	wave()
 	if hero.HP < 5000+waveHeals || hero.Deeds.Waves != 1 || hero.Deeds.Heals != 0 {
 		t.Errorf("hero at %d HP after %d waves, %d healing moves", hero.HP, hero.Deeds.Waves, hero.Deeds.Heals)
@@ -156,7 +156,7 @@ func TestAWaveCannotUndoTheLastHit(t *testing.T) {
 	r := onTheQuay()
 	r.Enemy.HP, r.Enemy.Slosh.Since = 1, WaveEvery-frame
 	striker(r, Move{Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 5}}})
-	strike(r, 0, false)
+	strike(r, shoes, false)
 	wait(r.game, 4*time.Second)
 	if r.Outcome != Won || r.Enemy.Alive() {
 		t.Errorf("outcome %v, he has %d HP", r.Outcome, r.Enemy.HP)
@@ -203,8 +203,8 @@ func TestTheFenceCountsMoves(t *testing.T) {
 	r := started(g, bayAreas[1])
 	r.Enemy.MaxHP, r.Enemy.HP = 9999, 9999
 	striker(r, Move{Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 1}}})
-	strike(r, 0, false)
-	strike(r, 0, true)
+	strike(r, shoes, false)
+	strike(r, shoes, true)
 	r.watch(false)
 	r.watch(false)
 	if p.Host["fence"] != 3 {
