@@ -166,6 +166,7 @@ Dazu gehören Bilder: die Karte (ein Maler wie `art/map_dusk.py`, angemeldet in 
 - Gezeichnet in `art/hero.py` und `art/partner.py` auf demselben Gerüst (`art/rig.py`). Neue Kleidung heißt: andere Farben in `MATS` und andere Teile in `dress`. Rot bleibt immer dabei. Tau trägt zwei Patronen im Haar. Vorgaben für Riva: Hand statt Kanonenarm, keine Brille, kein Scannen, keine Lichtfäden, keine lose Kette.
 - Neue Kleidung kommt mit einer Szene der Geschichte (`outfits` in `core/content.go`) und ist eine eigene Figur, zum Beispiel `hero_dusk` aus `art/hero.py`. `scene.wear` zieht sie an, sobald ihre Bilder da sind.
 - `art/shots/duo.js` geht es durch.
+- **App-Icon** (`art/icon.py`, schreibt `web/icons/`): beide vor der Morgensonne, dahinter das rote Tuch. Es benutzt dieselben Figuren, nach einer neuen Kleidung also neu erzeugen. `icon-maskable.png` hat mehr Rand, weil Android daraus Kreise und andere Formen schneidet. Ansehen: `python3 art/icon.py <Bild>`.
 
 **Ausrüstung und Einprägen (seit 0.16.0):** Skills kommen aus der Ausrüstung. Jedes Stück nimmt eine Art Skill auf und bringt eine kleine Eigenschaft mit, die immer wirkt und die der Schmied verstärkt. Reihenfolge wie die Knöpfe im Kampf:
 
