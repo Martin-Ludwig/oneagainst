@@ -1,6 +1,9 @@
 package core
 
-import "testing"
+import (
+	"errors"
+	"testing"
+)
 
 func TestRisenTellsWhatOpens(t *testing.T) {
 	for _, test := range []struct {
@@ -47,5 +50,33 @@ func TestOldExperienceIsEnough(t *testing.T) {
 	p := NewGame(Options{Store: &memStore{data: []byte(`{"rank":1,"xp":140}`)}}).Profile
 	if p.Rank != 2 || p.XP != 140-rankXPBase {
 		t.Errorf("rank %d with %d XP", p.Rank, p.XP)
+	}
+}
+
+// brokenStore has a saved game that cannot be read just now.
+type brokenStore struct{ memStore }
+
+func (*brokenStore) Load() ([]byte, error) { return nil, errors.New("the card does not answer") }
+
+func TestNothingIsSavedOverWhatCannotBeRead(t *testing.T) {
+	store := &brokenStore{memStore{data: []byte(`{"rank":7}`)}}
+	g := NewGame(Options{Store: store})
+	if text, _ := g.Note(); text != textCannotLoad {
+		t.Errorf("the player reads %q", text)
+	}
+	wait(g, slideAfter+frame)
+	g.Update(Input{Back: true}, frame) // past the story
+	g.save()
+	if string(store.data) != `{"rank":7}` {
+		t.Errorf("the saved game became %s", store.data)
+	}
+}
+
+func TestAnUnreadableGameIsPutAside(t *testing.T) {
+	store := &memStore{data: []byte(`{"rank":`)}
+	g := NewGame(Options{Store: store})
+	g.save()
+	if string(store.aside) != `{"rank":` || len(store.data) < 9 {
+		t.Errorf("aside %q, saved %q", store.aside, store.data)
 	}
 }

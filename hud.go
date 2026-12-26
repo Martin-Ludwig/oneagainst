@@ -183,16 +183,6 @@ func (h *hud) mark(name string, x, y, z float32, how style, c rl.Color) {
 	h.stamp(src, left, top, z, min(z, 3), c)
 }
 
-// level draws a sign that is filled from below up to the given share.
-func (h *hud) level(name string, x, y, z, share float32, c rl.Color) {
-	h.mark(name, x, y, z, line, c)
-	m := marks[name]
-	left, top := round(x-m.w*z/2), round(y-m.h*z)
-	h.stamp(rl.Rectangle{X: 1, Y: m.row, Width: m.w, Height: m.h}, left, top, z, 0, with(c, 0.3))
-	full := round(m.h * min(max(share, 0), 1))
-	h.stamp(rl.Rectangle{X: 1, Y: m.row + m.h - full, Width: m.w, Height: full}, left, top+(m.h-full)*z, z, 0, c)
-}
-
 // shine is a soft light behind something that calls for attention.
 func (h *hud) shine(x, y, w, height float32, c rl.Color) {
 	rl.BeginBlendMode(rl.BlendAdditive)

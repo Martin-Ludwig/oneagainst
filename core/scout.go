@@ -44,9 +44,6 @@ func (g *Game) hire(a Area, back func()) {
 // found, because a pack always holds material.
 func (g *Game) scout(a Area) int {
 	p := &g.Profile
-	if p.Scouts == nil {
-		p.Scouts = map[string]int{}
-	}
 	p.Scouts[a.ID]++
 	done := p.Scouts[a.ID]
 	if done >= ScoutSteps {

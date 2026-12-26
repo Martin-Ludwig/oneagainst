@@ -63,9 +63,8 @@ const (
 
 // Area is what can be explored at the spot, nil in a town and at the ship.
 func (s *Spot) Area() *Area {
-	all := Places()
-	if i := slices.IndexFunc(all, func(a Area) bool { return a.ID == s.Key }); i >= 0 {
-		return &all[i]
+	if i := slices.IndexFunc(teachers, func(a Area) bool { return a.ID == s.Key }); i >= 0 {
+		return &teachers[i]
 	}
 	return nil
 }

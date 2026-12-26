@@ -102,9 +102,7 @@ func (p *Profile) PartCount() string {
 }
 
 // Place is the area where the part is.
-func (p *Part) Place() Area {
-	return Areas[slices.IndexFunc(Areas, func(a Area) bool { return a.ID == p.Area })]
-}
+func (p *Part) Place() Area { return areaByID(p.Area) }
 
 // Whereabouts says who has the part as long as it is missing.
 func (p *Part) Whereabouts() string {

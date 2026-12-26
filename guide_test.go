@@ -58,6 +58,7 @@ type saved string
 
 func (s saved) Load() ([]byte, error) { return []byte(s), nil }
 func (s saved) Save([]byte) error     { return nil }
+func (s saved) Aside([]byte) error    { return nil }
 
 // chaptersOf opens the guide in a saved game.
 func chaptersOf(t *testing.T, game string) []core.Chapter {

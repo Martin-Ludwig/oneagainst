@@ -1,6 +1,7 @@
 package main
 
 import (
+	"strings"
 	"syscall/js"
 
 	"oneagainst/core"
@@ -49,7 +50,11 @@ func newInputReader() func() core.Input {
 
 	document.Call("addEventListener", "keydown", js.FuncOf(func(_ js.Value, args []js.Value) any {
 		e := args[0]
-		in, known := keys[e.Get("key").String()]
+		key := e.Get("key").String()
+		if len(key) == 1 { // caps lock may be on
+			key = strings.ToLower(key)
+		}
+		in, known := keys[key]
 		if !known || e.Get("ctrlKey").Bool() || e.Get("metaKey").Bool() || e.Get("altKey").Bool() {
 			return nil
 		}

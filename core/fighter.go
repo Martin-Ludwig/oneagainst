@@ -120,11 +120,16 @@ func (f *Fighter) Answers(i int, foe *Fighter) bool {
 		return false
 	}
 	m := f.Chains[i].Next()
-	inTime := m.Time < foe.Bar.Time-foe.Bar.Charged
-	if foe.Bar.Move.Sells() || foe.Bar.Move.Kept() { // a shield does not help against that
-		return f.Chains[i].Called || inTime && (m.Interrupts() && foe.steady == 0 || m.Gives(Blind) || m.Gives(Decoy))
+	big := foe.Bar.Move
+	if f.Chains[i].Called && big.Sells() {
+		return true
 	}
-	return inTime && (m.Interrupts() && foe.steady == 0 || m.Gives(Blind) || m.Gives(Decoy) || m.Gives(Shield))
+	if m.Time >= foe.Bar.Time-foe.Bar.Charged { // too late
+		return false
+	}
+	return m.Interrupts() && foe.steady == 0 ||
+		big.Aims() && (m.Gives(Blind) || m.Gives(Decoy)) || // whatever does not aim cannot miss
+		!big.Sells() && !big.Rewinds() && m.Gives(Shield)
 }
 
 // CanPress reports whether skill i can be used now.

@@ -9,10 +9,11 @@ import (
 
 const frame = time.Second / 60
 
-type memStore struct{ data []byte }
+type memStore struct{ data, aside []byte }
 
 func (m *memStore) Load() ([]byte, error) { return m.data, nil }
 func (m *memStore) Save(d []byte) error   { m.data = d; return nil }
+func (m *memStore) Aside(d []byte) error  { m.aside = d; return nil }
 
 // tap taps the button with the given label.
 func tap(t *testing.T, g *Game, label string) {
@@ -165,6 +166,20 @@ func TestDefeatLosesTheRun(t *testing.T) {
 	}
 	if p := g.Profile; p.Gold != 0 || p.Points != 0 || p.XP != 0 {
 		t.Errorf("profile after defeat = %+v, want nothing gained", p)
+	}
+}
+
+// Whoever falls does not strike back, not even with poison that was due.
+func TestTheLastHitWins(t *testing.T) {
+	g, r := atBoss(t, "basic")
+	r.Enemy.HP, r.Hero.HP = 1, 1
+	r.Hero.press(0, &r.Enemy.Fighter)
+	r.Hero.Bar.Charged = r.Hero.Bar.Time - 1
+	r.Hero.give(Poison, 1, &r.Enemy.Fighter)
+	r.Hero.states[Poison].stacks[0].since = time.Second - 1
+	g.Update(Input{Key: KeyL}, frame)
+	if r.Outcome != Won {
+		t.Errorf("outcome %v with %d HP against %d, want a victory", r.Outcome, r.Hero.HP, r.Enemy.HP)
 	}
 }
 

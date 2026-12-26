@@ -168,6 +168,7 @@ const (
 	textWinOn     = "Rank %d opens more"
 
 	TextResetWarning = "This cannot be undone"
+	textCannotLoad   = "The saved game cannot be read"
 
 	TextPaused     = "Paused"
 	TextVictory    = "Victory"

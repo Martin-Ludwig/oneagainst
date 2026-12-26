@@ -54,3 +54,19 @@ func TestSlidesHaveAtMostTwoLines(t *testing.T) {
 		}
 	}
 }
+
+// A second press of B right after a screen must not take away a scene for good.
+func TestNoStrayPressSkipsAScene(t *testing.T) {
+	for name, in := range map[string]Input{"B": {Back: true}, "Skip": {Tap: &Point{600, 20}}} {
+		g, past := NewGame(Options{}), false
+		g.showStory(prologue, func() { past = true })
+		g.Update(in, frame)
+		if past {
+			t.Errorf("%s skips a story that nobody saw", name)
+		}
+		wait(g, slideAfter+frame)
+		if g.Update(in, frame); !past {
+			t.Errorf("%s does not skip it later", name)
+		}
+	}
+}

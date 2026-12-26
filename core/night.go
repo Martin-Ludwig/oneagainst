@@ -19,9 +19,6 @@ func (p *Profile) tonight(a Area) *Night {
 	if len(all) == 0 || !p.beaten(a.ID) {
 		return nil
 	}
-	if p.Nights == nil {
-		p.Nights = map[string]int{}
-	}
 	i := p.Nights[a.ID] % (len(all) + 1)
 	p.Nights[a.ID] = i + 1
 	if i == len(all) {

@@ -236,8 +236,9 @@ func (a *Achievement) Progress(p *Profile, w *World) (have, need int) {
 // WorldOf returns the world that an area belongs to.
 func WorldOf(a Area) *World {
 	for i := range Worlds {
-		if slices.ContainsFunc(Worlds[i].places(), func(b Area) bool { return b.ID == a.ID }) {
-			return &Worlds[i]
+		w := &Worlds[i]
+		if w.Finale.Set != nil && w.Finale.ID == a.ID || slices.ContainsFunc(w.Areas, func(b Area) bool { return b.ID == a.ID }) {
+			return w
 		}
 	}
 	return nil
@@ -356,6 +357,9 @@ func (r *Run) watch(cleared bool) {
 		if s := r.game.bossLoot(r.Area); s != nil {
 			r.News = append(r.News, News{Text: s.Name, Loot: true})
 		}
+	}
+	if !fresh && d == (deed{}) && r.Outcome == Fighting { // nothing below counts anything else, and it is too much for every frame
+		return
 	}
 	for _, q := range p.advance(r.Area.ID, d) {
 		r.News = append(r.News, News{Text: q.Text, Quest: true})

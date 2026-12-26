@@ -279,14 +279,6 @@ func (s *scene) drawCompany(a *actor, f frame, state *core.Fighter) {
 	})
 }
 
-// onGrass takes green out of a warm light, which the grass would add again.
-func onGrass(c rl.Color) rl.Color {
-	if c.R > c.G {
-		c.G = uint8(int(c.G) * 6 / 10)
-	}
-	return c
-}
-
 // drawCharge lets light run along the blade as the bar fills, or gathers it in
 // the free hand. A star at the tip says: now.
 func (s *scene) drawCharge(a *actor, f frame, state *core.Fighter) {

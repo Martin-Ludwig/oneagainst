@@ -2,6 +2,7 @@ package core
 
 import (
 	"slices"
+	"strings"
 	"testing"
 	"time"
 )
@@ -160,6 +161,16 @@ func TestGemBalance(t *testing.T) {
 			t.Logf("%-12s %-7s %+5.1f", gem.Stone, name, more)
 			if more > 30 {
 				t.Errorf("%s in the %s wins %.0f points more", gem.Stone, name, more)
+			}
+		}
+	}
+}
+
+func TestEveryGemDescribesItself(t *testing.T) {
+	for i := range Gems {
+		for slot := range Pieces {
+			if text := Gems[i].Describe(slot); strings.Contains(text, "%") {
+				t.Errorf("%s: %q", Gems[i].Stone, text)
 			}
 		}
 	}

@@ -3,6 +3,7 @@ package core
 import (
 	"fmt"
 	"slices"
+	"strings"
 	"time"
 )
 
@@ -15,7 +16,7 @@ type Gem struct {
 	Price  int    // in favours
 	Stone  string // its name
 	Talk   string // what the trader says about it
-	Text   string // what it does, with a %d for the amount
+	Text   string // what it does, with a %d for the amount if that matters
 	Effect Effect // of the gem in the weapon, elsewhere it works twice as much
 }
 
@@ -43,7 +44,11 @@ func (g *Gem) power(slot int) (Effect, time.Duration) {
 // Describe says what the gem does in the piece of a slot.
 func (g *Gem) Describe(slot int) string {
 	e, rest := g.power(slot)
-	return fmt.Sprintf(g.Text, e.Amount) + fmt.Sprintf(", every %d seconds", int(rest.Seconds()))
+	text := g.Text
+	if strings.Contains(text, "%d") {
+		text = fmt.Sprintf(text, e.Amount)
+	}
+	return fmt.Sprintf("%s, every %d seconds", text, int(rest.Seconds()))
 }
 
 // sparkle lets the gem of skill i work after a move, if it does not rest.
