@@ -21,6 +21,8 @@ type Fighter struct {
 	Tide   *Tide   // that both fight in, nil anywhere but on the world that has them
 	Stamps *Stamps // the rules on the floor, the same way
 
+	Weather *Weather // of the free map, nil anywhere else
+
 	Mirrored bool // its buttons stand the other way round
 
 	Duo           bool  // the hero fights with a partner, see Hers

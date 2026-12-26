@@ -2,6 +2,7 @@ package main
 
 import (
 	"cmp"
+	"fmt"
 	"math"
 	"slices"
 	"strconv"
@@ -12,8 +13,8 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
-// The free roam prototype: the map from above with everybody on it, and what the
-// player needs to know on top.
+// The free roam: the map from above with everybody on it, what the player needs to know
+// on top, and the screen before a trip.
 
 // walker is the size of a picture in the sheet of the walking heroes, made by
 // art/walk.py, and the point between the feet in it.
@@ -64,8 +65,13 @@ func (h *hud) roaming(g *core.Game, r *core.Roam, view *scene) {
 		rl.Rectangle{Width: screenWidth, Height: screenHeight}, rl.Vector2{}, 0, rl.White)
 	h.blades(r, x, y)
 	h.folk(g, r, x, y)
+	h.sky(r.Weather())
 	if r.Outcome != core.Fighting {
 		h.roamed(r)
+		return
+	}
+	if r.Speaking() {
+		h.spoken(r.Words)
 		return
 	}
 	if r.Opened == 0 {
@@ -108,6 +114,50 @@ func (h *hud) blades(r *core.Roam, x, y float32) {
 	}
 }
 
+// sky is what the weather does to the light and the air above the map.
+func (h *hud) sky(w *core.Weather) {
+	now := float32(rl.GetTime())
+	drift := func(n int, vx, vy float32, grain func(i int, x, y float32)) {
+		for i := range n {
+			f := float32(i)
+			x := float32(math.Mod(float64(f*97+vx*now*(0.8+0.05*float32(i%9))), screenWidth+40))
+			y := float32(math.Mod(float64(f*61+vy*now*(0.8+0.05*float32(i%7))), screenHeight+40))
+			if x < 0 {
+				x += screenWidth + 40
+			}
+			if y < 0 {
+				y += screenHeight + 40
+			}
+			grain(i, round(x-20), round(y-20))
+		}
+	}
+	switch w.Key {
+	case "rain":
+		box(0, 0, screenWidth, screenHeight, rl.Color{R: 20, G: 40, B: 84, A: 70})
+		drift(70, -90, 620, func(i int, x, y float32) { box(x, y, 2, 14, rl.Color{R: 176, G: 208, B: 255, A: 110}) })
+	case "drought":
+		box(0, 0, screenWidth, screenHeight, rl.Color{R: 255, G: 150, B: 40, A: 34})
+		drift(34, 60, -26, func(i int, x, y float32) { box(x, y, 4, 2, rl.Color{R: 255, G: 226, B: 160, A: 130}) })
+	case "moon":
+		box(0, 0, screenWidth, screenHeight, rl.Color{R: 26, G: 22, B: 84, A: 96})
+		drift(26, 8, -10, func(i int, x, y float32) {
+			box(x, y, 2+2*float32(i%2), 2+2*float32(i%2), with(rl.Color{R: 214, G: 224, B: 255, A: 255}, 0.2+0.5*abs(sin(now+float32(i)))))
+		})
+	}
+}
+
+// spoken shows a line of whoever talks, over the map.
+func (h *hud) spoken(w core.Words) {
+	const top = 340
+	box(0, top, screenWidth, screenHeight-top, with(ink, 0.9))
+	box(0, top, screenWidth, 2, with(gold, 0.7))
+	in := smooth(float32(w.Age) / float32(200*time.Millisecond))
+	who, line := w.Line()
+	h.text(who, 28, top+16, 3, 0, voiceColor(who, ivory))
+	h.paragraph(line, 28, top+54, 3, 0, 584, with(ivory, in))
+	h.mark("onward", 610, 466+3*pulse(0.7), 2, solid, with(ivory, in))
+}
+
 // folk draws the heroes and everything that stands on the map, from the back to
 // the front.
 func (h *hud) folk(g *core.Game, r *core.Roam, x, y float32) {
@@ -119,9 +169,6 @@ func (h *hud) folk(g *core.Game, r *core.Roam, x, y float32) {
 	var figures []string
 	for i := range r.Spots {
 		s := &r.Spots[i]
-		if !r.Seen(s) {
-			continue
-		}
 		sx, sy := float32(s.At.X)*core.TileSize+16-x, float32(s.At.Y)*core.TileSize+26-y
 		if s.Wide {
 			sx += core.TileSize / 2
@@ -129,24 +176,29 @@ func (h *hud) folk(g *core.Game, r *core.Roam, x, y float32) {
 		if sx < -80 || sx > screenWidth+80 || sy < -20 || sy > screenHeight+120 {
 			continue
 		}
-		foe := s.Kind == core.Guard || s.Kind == core.Champion || s.Kind == core.Fort && r.Phase == core.AtLastFoe
-		if foe {
-			figures = append(figures, lookOf(s.Foe.Name).figure)
+		who := s.Who
+		if s.Kind == core.Guard || s.Kind == core.Fort && r.Phase == core.AtLastFoe {
+			who = s.Foe.Name
+		}
+		stands := who != "" && s.Kind != core.Thing
+		if stands {
+			figures = append(figures, lookOf(who).figure)
 		}
 		all = append(all, one{sy, func() {
 			switch {
-			case foe:
-				h.stands(s.Foe.Name, sx, sy)
+			case stands:
+				h.stands(who, sx, sy)
 			case s.Kind == core.Campfire:
 				h.campfire(sx, sy, !s.Done)
 			case s.Kind == core.Find:
 				h.shine(sx, sy-10, 60+20*pulse(0.7), 60+20*pulse(0.7), with(gold, 0.5))
 				h.mark("packSmall", sx, sy, 2, solid, amber)
-			case r.Phase == core.AtChest:
+			case s.Kind == core.Fort && r.Phase == core.AtChest:
 				h.chest(sx, sy, r.Opened)
-			case s.Kind == core.Candle:
-				h.candle(sx, sy, s.Done)
-			case s.Kind == core.Thicket: // only its grass is there
+			case s.Kind == core.Thing:
+				h.lost(s.Who, sx, sy)
+			case s.Kind == core.Door:
+				h.gateway(sx, sy)
 			default:
 				h.board(sx, sy, r.Phase == core.AtBoard)
 			}
@@ -291,21 +343,49 @@ func (h *hud) chest(x, foot float32, opened time.Duration) {
 	}
 }
 
-// candle stands on its own wax and waits to be lit.
-func (h *hud) candle(x, foot float32, lit bool) {
-	x, foot = round(x), round(foot)
-	box(x-9, foot-6, 18, 6, ink)
-	box(x-7, foot-6, 14, 4, ivory)
-	box(x-5, foot-24, 10, 20, ink)
-	box(x-3, foot-22, 6, 18, ivory)
-	box(x+1, foot-22, 2, 18, locked)
-	box(x-1, foot-26, 2, 4, ink)
-	if lit {
-		h.shine(x, foot-30, 120+16*pulse(1.9), 120+16*pulse(1.9), with(amber, 0.6))
-		tall := 8 + 2*round(pulse(3))
-		box(x-3, foot-26-tall, 6, tall, amber)
-		box(x-1, foot-26-tall/2, 2, tall/2, rl.White)
+// lost is something that lies around and waits to be picked up.
+func (h *hud) lost(thing string, x, foot float32) {
+	x, foot = round(x), round(foot-2-4*pulse(0.8))
+	h.shine(x, foot-10, 70+16*pulse(0.8), 70+16*pulse(0.8), with(gold, 0.6))
+	switch thing {
+	case "stone": // with a flower on it
+		box(x-12, foot-14, 24, 14, ink)
+		box(x-8, foot-18, 16, 18, ink)
+		box(x-10, foot-12, 20, 10, rl.Color{R: 150, G: 158, B: 176, A: 255})
+		box(x-6, foot-16, 12, 14, rl.Color{R: 190, G: 198, B: 212, A: 255})
+		box(x-2, foot-14, 4, 10, rl.Color{R: 240, G: 90, B: 110, A: 255})
+		box(x-4, foot-12, 8, 6, rl.Color{R: 240, G: 90, B: 110, A: 255})
+		box(x-2, foot-10, 4, 2, gold)
+	case "button":
+		box(x-8, foot-20, 16, 20, ink)
+		box(x-10, foot-18, 20, 16, ink)
+		box(x-8, foot-16, 16, 12, ivory)
+		box(x-6, foot-18, 12, 16, ivory)
+		for _, d := range [...][2]float32{{-4, -14}, {2, -14}, {-4, -8}, {2, -8}} {
+			box(x+d[0], foot+d[1], 2, 2, ink)
+		}
+	case "letter": // of tubes that still glow
+		c := rl.Color{R: 255, G: 110, B: 214, A: 255}
+		box(x-10, foot-24, 20, 26, ink)
+		box(x-6, foot-22, 4, 20, c)
+		box(x-2, foot-22, 8, 4, c)
+		box(x-2, foot-14, 6, 4, c)
+		box(x-2, foot-6, 8, 4, c)
 	}
+}
+
+// gateway is a door that stands there without a house.
+func (h *hud) gateway(x, foot float32) {
+	x, foot = round(x), round(foot)
+	frame, wood := rl.Color{R: 214, G: 226, B: 160, A: 255}, rl.Color{R: 96, G: 156, B: 84, A: 255}
+	h.shine(x, foot-24, 110, 110, with(gold, 0.3+0.2*pulse(0.6)))
+	box(x-18, foot-54, 36, 54, ink)
+	box(x-16, foot-52, 32, 52, frame)
+	box(x-12, foot-48, 24, 48, ink)
+	box(x-10, foot-46, 20, 46, wood)
+	box(x-8, foot-42, 7, 16, with(ink, 0.35))
+	box(x+1, foot-42, 7, 16, with(ink, 0.35))
+	box(x+4, foot-22, 4, 4, gold)
 }
 
 // thumb shows the stick under the finger, as long as it is on the picture.
@@ -329,19 +409,9 @@ func (h *hud) roamHUD(r *core.Roam, x, y float32) {
 			h.pointer(float32(at.X)*core.TileSize+16-x, float32(at.Y)*core.TileSize+8-y)
 		}
 	}
-	if r.Asking > 0 {
-		a := core.Rect{X: 210, Y: 0, W: 220, H: 76}
-		box(float32(a.X), 4, float32(a.W), float32(a.H)-8, with(ink, 0.88))
-		h.corners(core.Rect{X: a.X - 4, Y: 0, W: a.W + 8, H: a.H})
-		h.text(r.Buttons[len(r.Buttons)-1].Label, 320, 24, 4, 0.5, ivory)
-		if h.keys {
-			h.key("B", float32(a.X+a.W), 14)
-		}
-	} else {
-		h.leave(0.9)
-		h.text(r.Goal(), 320, 12, 2, 0.5, ivory)
-		h.life(r, 320, 36)
-	}
+	h.leave(0.9)
+	h.text(r.Goal(), 320, 12, 2, 0.5, ivory)
+	h.life(r, 320, 36)
 	h.mark("path", 602, 50, 2, solid, ivory)
 	if h.keys {
 		h.key("X", 602, 66)
@@ -352,8 +422,12 @@ func (h *hud) roamHUD(r *core.Roam, x, y float32) {
 	}
 	if r.Offers() {
 		b := r.Buttons[0]
-		if s := r.Beside(); s != nil && b.Label == core.TextFightFoe {
-			h.text(s.Foe.Name, 320, 368, 3, 0.5, ivory)
+		if s := r.Beside(); s != nil {
+			name := s.Who
+			if b.Label == core.TextFightFoe {
+				name = s.Foe.Name
+			}
+			h.text(name, 320, 364, 3, 0.5, ivory)
 		}
 		h.action(b.Label, b.Area, !b.Disabled)
 		if h.keys {
@@ -367,7 +441,11 @@ func aim(r *core.Roam) string {
 	if r.Phase != core.OnQuests {
 		return r.Goal()
 	}
-	done, all := r.QuestsDone()
+	return aimOf(r.Trip)
+}
+
+func aimOf(t *core.Trip) string {
+	done, all := t.QuestsDone()
 	return "Quests " + strconv.Itoa(done) + "/" + strconv.Itoa(all)
 }
 
@@ -383,9 +461,10 @@ func (h *hud) life(r *core.Roam, x, y float32) {
 	box(x-w/2, y, round(w*float32(r.HP)/float32(r.MaxHP)), 14, c)
 	h.text(strconv.Itoa(r.HP), x, y, 2, 0.5, rl.White)
 	h.text("Level "+strconv.Itoa(r.Level), x-w/2-14, y, 2, 1, ivory)
-	for i := range 3 {
+	burn, fires := r.Fires()
+	for i := range fires {
 		c := amber
-		if i >= r.Fires() {
+		if i >= burn {
 			c = hollow
 		}
 		at := x + w/2 + 24 + float32(i)*20
@@ -447,11 +526,16 @@ func (h *hud) wholeMap(g *core.Game, r *core.Roam) {
 	for i := range r.Spots {
 		s := &r.Spots[i]
 		x, y := place(s.At)
-		if s.Kind == core.Campfire && !s.Done {
+		switch {
+		case s.Kind == core.Campfire && !s.Done:
 			h.campfire(x, y+6, true)
-		}
-		if s.Kind == core.Guard && !s.Done {
+		case s.Kind == core.Guard:
 			h.mark("lock", x+scale/2, y+12, 1.5, solid, ivory)
+		case s.Kind == core.Thing:
+			diamond(x, y, 8, ink)
+			diamond(x, y, 5, gold)
+		case s.Kind == core.Door:
+			h.mark("door", x, y+12, 1.5, solid, ivory)
 		}
 	}
 	for _, at := range r.Aims() {
@@ -467,25 +551,113 @@ func (h *hud) wholeMap(g *core.Game, r *core.Roam) {
 
 	rl.DrawRectangleGradientV(0, 0, screenWidth, 84, with(ink, 0.8), with(ink, 0))
 	h.leave(0.9)
-	h.text(aim(r), 320, 24, 3, 0.5, ivory)
+	h.text(aim(r), 320, 12, 3, 0.5, ivory)
+	if w := r.Weather(); r.Phase != core.OnQuests {
+		h.text(w.Name+": "+w.Text, 320, 48, 2, 0.5, gold)
+		return
+	}
+	// Who wants what, below each other, where the map has only trees.
+	box(0, 416, screenWidth, 64, with(ink, 0.7))
+	for i := range r.Jobs {
+		c := ivory
+		if r.Jobs[i].Step == core.JobDone {
+			c = locked
+		}
+		h.text(r.Jobs[i].Text(), 320, 420+float32(i)*20, 2, 0.5, c)
+	}
 }
 
 // roamed is the end of the trip.
 func (h *hud) roamed(r *core.Roam) {
-	box(0, 0, screenWidth, screenHeight, with(ink, 0.78))
-	head := core.TextRoamWon
+	box(0, 0, screenWidth, screenHeight, with(ink, 0.82))
+	facts := fmt.Sprintf("%s   %d foes   Level %d", core.Clock(r.Time), r.Beaten, r.Level)
 	if r.Outcome == core.Lost {
-		head = core.TextRoamLost
-	}
-	h.text(head, 320, 84, 6, 0.5, rl.White)
-	for i, line := range [...][2]string{
-		{"Time", core.Clock(r.Time)}, {"Foes", strconv.Itoa(r.Beaten)}, {"Level", strconv.Itoa(r.Level)},
-	} {
-		y := 184 + float32(i)*44
-		h.text(line[0], 300, y, 3, 1, locked)
-		h.text(line[1], 340, y, 3, 0, ivory)
+		h.text(core.TextRoamLost, 320, 110, 6, 0.5, rl.White)
+		h.text(facts, 320, 200, 3, 0.5, ivory)
+		h.text(core.TextRoamKept, 320, 250, 2, 0.5, locked)
+	} else {
+		h.haul(r.Haul, facts)
 	}
 	h.action(r.Buttons[0].Label, r.Buttons[0].Area, true)
-	h.action(r.Buttons[1].Label, r.Buttons[1].Area, false)
 	h.selection(r.ButtonList)
+}
+
+// haul lists what was in the chest.
+func (h *hud) haul(l core.Haul, facts string) {
+	h.text(core.TextRoamWon, 320, 24, 6, 0.5, rl.White)
+	h.text(facts, 320, 88, 2, 0.5, locked)
+	for i, t := range [...][2]string{
+		{strconv.Itoa(l.Gold), "Gold"}, {strconv.Itoa(l.Scrap), "Scrap"}, {strconv.Itoa(l.Tins), "Lunch tins"}, {strconv.Itoa(l.XP), "Rank XP"},
+	} {
+		x := 24 + float32(i)*150
+		box(x, 124, 142, 80, with(rl.White, 0.08))
+		h.text("+"+t[0], x+71, 134, 4, 0.5, gold)
+		h.text(t[1], x+71, 176, 2, 0.5, ivory)
+	}
+	if l.RankUp != "" {
+		h.text(l.RankUp, 320, 216, 2, 0.5, gold)
+	}
+	switch s := l.Skill; {
+	case s != nil:
+		h.shine(320, 312, 640, 220, with(gold, 0.35+0.15*pulse(0.7)))
+		box(24, 248, 592, 124, ink)
+		box(26, 250, 588, 120, rl.Color{R: 78, G: 64, B: 92, A: 255})
+		h.framed(s, 0, 84, 310, 80, 3, hue(s.Color), rl.White)
+		h.text(s.Name, 142, 262, 4, 0, rl.ColorLerp(hue(s.Color), rl.White, 0.3))
+		h.paragraph(core.TextUnlockAt, 142, 308, 2, 0, 460, ivory)
+	case l.Chance > 0:
+		h.text(fmt.Sprintf(core.TextNextChance, l.Chance), 320, 296, 2, 0.5, ivory)
+	default:
+		h.text(core.TextChestAll, 320, 296, 2, 0.5, ivory)
+	}
+}
+
+// acresGate is where a trip begins: the weather, its rule and what the chest may hold.
+func (h *hud) acresGate(g *core.Game, m *core.AcresGate, view *scene) {
+	view.drawMenu(0.35, nil)
+	h.sky(m.Weather)
+	box(0, 0, screenWidth, screenHeight, with(ink, 0.5))
+	h.leave(0.9)
+	h.text(core.RoamName, 320, 20, 5, 0.5, rl.White)
+	last := len(m.Buttons) - 1
+	skills := 0
+	if m.Trip == nil {
+		skills = len(core.Weathers)
+		for i := range skills {
+			b, w := m.Buttons[i], &core.Weathers[i]
+			x, y := h.slab(b.Area, w == m.Weather)
+			h.text(b.Label, x+float32(b.Area.W)/2, y+24, 3, 0.5, ivory)
+		}
+		h.text(m.Weather.Text, 320, 156, 2, 0.5, gold)
+	} else {
+		h.text(m.Weather.Name+": "+m.Weather.Text, 320, 88, 2, 0.5, gold)
+		h.text(fmt.Sprintf("Level %d   %s", m.Trip.Level, aimOf(m.Trip)), 320, 130, 3, 0.5, ivory)
+	}
+	for i, id := range m.Weather.Skills {
+		s := g.Profile.View(core.SkillByID(id))
+		a := m.Buttons[skills+i].Area
+		x, y := h.slab(a, false)
+		h.framed(s, 0, x+36, y+36, 48, 2, hue(s.Color), rl.White)
+		h.paragraph(s.Name, x+70, y+22, 3, 0, float32(a.W)-104, rl.ColorLerp(hue(s.Color), rl.White, 0.3))
+		below := h.paragraph(s.Text, x+12, y+68, 2, 0, float32(a.W)-24, ivory)
+		if s.Passive != nil {
+			h.mark("star", x+19, below+20, 1.5, solid, gold)
+			h.paragraph(s.Passive.Text, x+34, below+2, 2, 0, float32(a.W)-46, gold)
+		}
+		if g.Profile.Owns(id) {
+			h.mark("star", x+float32(a.W)-20, y+30, 2, solid, gold)
+		} else {
+			h.infoSign(x+float32(a.W)-20, y+22, 12)
+		}
+	}
+	luck := core.TextChestAll
+	if m.Chance > 0 {
+		luck = fmt.Sprintf(core.TextChestLuck, m.Chance)
+	}
+	h.text(luck, 320, 354, 2, 0.5, ivory)
+	if m.Trip != nil {
+		h.action(m.Buttons[last-1].Label, m.Buttons[last-1].Area, false)
+	}
+	h.action(m.Buttons[last].Label, m.Buttons[last].Area, true)
+	h.selection(m.ButtonList)
 }

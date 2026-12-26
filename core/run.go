@@ -108,7 +108,7 @@ func (r *Run) nextStage() {
 
 // meet leaves a new enemy only what is known here.
 func (r *Run) meet() {
-	r.Enemy.Tide = r.Tide
+	r.Enemy.Tide, r.Enemy.Weather = r.Tide, r.Hero.Weather
 	r.lay()
 	l := r.game.Profile.lore()
 	if !l[Burn] {
@@ -347,9 +347,11 @@ func (r *Run) advance(dt time.Duration) {
 
 	switch {
 	case !hero.Alive():
-		r.Outcome = Lost
+		if r.Outcome = Lost; r.roam != nil {
+			break
+		}
 		r.game.Profile.Defeats++
-		if r.roam == nil && r.Stage == r.Area.Stages && r.Area.Scoutable() { // whoever got to the boss has not come for nothing
+		if r.Stage == r.Area.Stages && r.Area.Scoutable() { // whoever got to the boss has not come for nothing
 			r.Scouted = r.game.scout(r.Area)
 		}
 		r.game.save()
@@ -366,6 +368,10 @@ func (r *Run) advance(dt time.Duration) {
 	case enemy.mirrors && enemy.halved():
 		enemy.mirrors, hero.Mirrored = false, true
 		r.say(textMirrored)
+	}
+	if r.roam != nil && r.Outcome == Fighting && r.roam.halted(r) {
+		r.roam.beat(r)
+		r.Outcome = Won
 	}
 	r.watch(!enemy.Alive() && r.aside == nil)
 }
