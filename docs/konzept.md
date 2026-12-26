@@ -213,6 +213,7 @@ Im Doc offen, so umgesetzt:
 
 ### Balance
 
+- Seit 0.43.1 kommt jeder Rang einen Lauf früher (Vorgabe): Rang 2 kostet 65 statt 150 Erfahrung, jeder weitere wie bisher 125 mehr. Durchschnittliche Spieler brauchen für den ersten Akt 14 statt 18 Läufe und kämpfen 18 statt 23 Minuten, langsame 21 statt 25 Läufe und 40 statt 48 Minuten. Skills finden sie bis dahin gut 6 statt gut 8. Alte Spielstände steigen beim Laden auf, wenn ihre Erfahrung schon reicht.
 - Seit 0.43.0 ist die Kurve glatter. Siege mit den ersten Skills in 60 Läufen, langsame Spieler: 60, 53, 48, 46, 27, 22 (vorher 60, 59, 37, 30, 27, 22). Durchschnittliche gewinnen weiter überall. Der ganze Akt dauert für sie wie vorher 18 Läufe, für langsame 25 statt 38, und davon gehen 5 statt 17 verloren (`go test ./core -run Pace -search -v`).
 - Solange man Burn nicht kennt, schlagen die Gegner der Cinder Works 30 % härter zu (`Area.Cold`), weil ihre Skills ohne Burn schwach sind.
 - Seit 0.38.0 sind fast alle Skills stärker und die Gegner haben rund ein Viertel mehr Leben, damit ein Kampf so lange dauert wie vorher (im Schnitt 7 bis 8 s). Die Gegner schlagen ab dem Jungle etwas schwächer zu, weil auch ihre Skills stärker wurden. Mit den ersten Skills gewinnen durchschnittliche Spieler überall 60 von 60 Läufen, langsame 60, 59, 37, 30, 27 und 22.

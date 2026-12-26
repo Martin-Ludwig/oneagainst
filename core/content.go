@@ -231,7 +231,7 @@ const (
 	AchievementReward  = 3   // supplies
 	narrowHP           = 10  // or less left makes a fight a close one
 	NewsShown          = 2400 * time.Millisecond
-	rankXPBase         = 150
+	rankXPBase         = 65 // one good run
 	rankXPPerRank      = 125
 	rankXPMax          = 1050
 )
