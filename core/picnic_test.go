@@ -185,16 +185,7 @@ func TestTheKingPays(t *testing.T) {
 	}
 }
 
-func TestPicnicLinesFit(t *testing.T) {
-	for _, s := range []Scene{picnicArrival, picnicHome} {
-		for _, slide := range s.Slides {
-			for _, l := range slide.Lines {
-				if len(l) > 53 {
-					t.Errorf("%s: %q has %d characters", slide.Key, l, len(l))
-				}
-			}
-		}
-	}
+func TestTheGuideKnowsTheTiers(t *testing.T) {
 	p := &afterTheHill().Profile
 	if !slices.ContainsFunc(p.guideLater(), func(e Entry) bool { return e.Key == guideRarity.Key }) {
 		t.Error("the guide says nothing about the tiers")

@@ -2,13 +2,11 @@ package core
 
 import (
 	"slices"
-	"strings"
 	"testing"
 	"time"
 )
 
-// Every boss that has something of the hero says why. A line fits on two rows, and
-// somebody says it.
+// Every boss that has something of the hero says why, and somebody says it.
 func TestWordsAreWellFormed(t *testing.T) {
 	for _, a := range Places() {
 		lines := slices.DeleteFunc(slices.Clone(a.Words), func(l string) bool { return Words{Lines: []string{l}}.Button() != "" })
@@ -16,9 +14,7 @@ func TestWordsAreWellFormed(t *testing.T) {
 			t.Errorf("%s: %d lines keep the player waiting", a.Place, len(lines))
 		}
 		for _, line := range lines {
-			who, said, ok := strings.Cut(line, ": ")
-			helps := WorldOf(a).Helped && slices.ContainsFunc(Helpers[:], func(h Helper) bool { return h.Name == who })
-			if !ok || said == "" || who != HeroName && who != PartnerName && who != textShip && who != "Emil" && !strings.HasPrefix(strings.TrimPrefix(a.Boss.Name, "The "), who) && !strings.HasPrefix(a.Boss.Name, who) && !helps {
+			if Speaker(line) == "" {
 				t.Errorf("%s: %q, but who says it?", a.Place, line)
 			}
 		}

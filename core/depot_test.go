@@ -378,11 +378,11 @@ func TestSmallThingsAreRemembered(t *testing.T) {
 		s := p.feast().Slides
 		return s[slices.IndexFunc(s, func(s Slide) bool { return s.Key == "recipe" })].Lines
 	}
-	if len(lines()) != 1 {
+	if len(lines()) != 2 {
 		t.Errorf("%q without an answer", lines())
 	}
 	p.Answers = []string{answer("window", PartnerName)}
-	if l := lines(); len(l) != 2 || !strings.HasPrefix(l[1], PartnerName) {
+	if l := lines(); len(l) != 3 || !strings.HasPrefix(l[2], PartnerName) {
 		t.Errorf("%q", l)
 	}
 }

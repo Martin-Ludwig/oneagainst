@@ -7,20 +7,35 @@ import "time"
 // additions whose Last is true. The fifteenth act ends with secondShip instead.
 var (
 	afterRoof = Scene{Key: "after_bidder", Slides: []Slide{
-		{Key: "after_bidder", Lines: []string{"Baron Magpie: Bidder 1 wanted all thirteen parts.", "Baron Magpie: He pays well, and he never sits down."}},
+		{Key: "after_bidder", Lines: []string{
+			"Baron Magpie: Bidder 1 wanted all thirteen parts.",
+			"Baron Magpie: I kept him a chair in the front row, with a cushion.",
+			"Baron Magpie: He pays well, and he never sits down.",
+		}},
 	}}
 	afterDusk = Scene{Key: "after_successor", Slides: []Slide{
-		{Key: "after_successor", Lines: []string{"The letter begins: To my successor in the red scarf.", "Three bottles are ready, and none has gone yet."}},
+		{Key: "after_successor", Lines: []string{
+			"Far away, a letter lies on a table. It begins: To my successor in the red scarf.",
+			"Three bottles are ready, and none has gone yet.",
+		}},
 	}}
 	afterLow = Scene{Key: "after_meadow", Slides: []Slide{
-		{Key: "after_meadow_square", Lines: []string{"Hopper: Excuse me, we live on this meadow.", "Polite voice: Not on this square."}},
+		{Key: "after_meadow_square", Lines: []string{
+			"Hopper: Excuse me, we live on this meadow.",
+			"Polite voice: Not on this square.",
+			"Hopper: And on that one?",
+			"Polite voice: Until Thursday.",
+		}},
 	}}
 	// Nothing is said here.
 	afterCase = Scene{Key: "after_practice", Slides: []Slide{
 		{Key: "after_practice", Stands: 2 * time.Second},
 	}}
 	afterDepot = Scene{Key: "after_unstamped", Slides: []Slide{
-		{Key: "after_unstamped", Lines: []string{"Postmaster Snail: One moon, one dream and one sea.", "Postmaster Snail: And nobody has stamped any of them."}},
+		{Key: "after_unstamped", Lines: []string{
+			"Postmaster Snail: One moon, one dream and one sea.",
+			"Postmaster Snail: Sent off. Received. Unpacked, even. And nobody has stamped any of them.",
+		}},
 	}}
 	afterAugust = Scene{Key: "after_letter", Slides: []Slide{
 		{Key: "after_oldest_letter", Lines: []string{"One letter in his bag is older than all the rest.", "Postmaster Snail: Tomorrow, then."}},

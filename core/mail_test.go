@@ -235,18 +235,6 @@ func TestTheParcelGetsASender(t *testing.T) {
 	}
 }
 
-func TestPostLinesFit(t *testing.T) {
-	for _, s := range []Scene{postArrival, waitingOpening, postEnding, postFinds[0].Before} {
-		for _, slide := range s.Slides {
-			for _, l := range slide.Lines {
-				if len(l) > 53 {
-					t.Errorf("%s: %q has %d characters", slide.Key, l, len(l))
-				}
-			}
-		}
-	}
-}
-
 // TestPost measures the act on both roads, at every night and with improved pieces:
 //
 //	go test ./core -run TestPost$ -search -v

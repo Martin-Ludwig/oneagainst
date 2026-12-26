@@ -66,6 +66,7 @@ func (h *hud) chat(t *core.Talk) {
 		return
 	}
 	box(0, 0, screenWidth, screenHeight, with(ink, 0.35))
+	box(456, 0, screenWidth-456, 64, with(ink, 0.92)) // the purse stands there
 	h.say(t.Words)
 	h.skip(1)
 }

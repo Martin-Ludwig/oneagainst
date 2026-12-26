@@ -98,11 +98,13 @@ var roundsAreas = []Area{
 		Supplies: 9, Stages: 10, Gold: 31, Opening: ovenArrival, Guests: []EnemyKind{
 			kindOf("fire", "bellows").strong(31), kindOf("fire", "toast").strong(31),
 		}, Words: []string{
-			"The Old Oven: 399 cases I waited, it was fine.",
-			"The Old Oven: Now I stand in the rain behind a new one.",
-			"Riva: He's getting awfully hot.",
+			"The Old Oven: 399 cases I waited. Every evening I thought, tomorrow they will light me. It was fine.",
+			"Tau: And now you're standing in the rain.",
+			"The Old Oven: Behind the new one. He is very shiny. He has a little window. It is fine.",
+			"Riva: He's getting awfully hot, Tau.",
+			"The Old Oven: I only steam. I have a hundred loaves in me that nobody asked for.",
+			"The Old Oven: They would all like to come out at once. Please step back.",
 			"Tau: Then let's cool him down before he bursts.",
-			"The Old Oven: It is fine, I only steam, step back.",
 		}, Challenges: []Challenge{
 			{"boss", beatBoss("Old Oven")},
 			{"cool", coolDown(3, "the Old Oven")},
@@ -115,7 +117,11 @@ var roundsAreas = []Area{
 			kindOf("earth", "pebbler").strong(28), kindOf("shadow", "soot_owl").strong(28),
 		}, Words: []string{
 			"The Echo: What others say, I say, what others say.",
-			"Tau: An old yes is stuck in here, may we have it?",
+			"Tau: Good evening. An old yes is stuck in here, and there's a man who'd like to hear it. May we have it?",
+			"The Echo: May we have it, may we have it. They all want what the others said.",
+			"The Echo: All my life the last word, and it was never mine.",
+			"Riva: What would you say, if you could go first?",
+			"The Echo: Go first?",
 			"The Echo: I answer nobody until I have been first.",
 			"Riva: Then you start, we answer.",
 		}, Challenges: []Challenge{
@@ -214,51 +220,138 @@ var roundsAchievements = []Achievement{
 
 var roundsFinds = []Part{
 	{Key: "holder", Area: "kitchen", Name: "Pot holder", Clue: "On the pot holder: For the good one.",
-		Lines: []string{"The Old Oven: It is fine, I have no home, it is fine."}},
+		Lines: []string{
+			"The Old Oven: It is fine, I have no home, it is fine.",
+			"Tau: You said that twice.",
+			"The Old Oven: The second one was for me.",
+		}},
 	{Key: "cloth", Area: "crystal", Name: "Rustling cloth", Clue: "It rustles a moment after you move it.",
-		Lines: []string{"The Echo: You listened, you listened to me first."}},
+		Lines: []string{
+			"The Echo: You listened, you listened to me first.",
+			"Tau: What does it feel like?",
+			"The Echo: Quiet. Before it, it is quiet. I never knew that.",
+		}},
 }
 
 // The openings bring a crate home, and neither of them is wanted there.
 var (
 	ovenArrival = Scene{Key: "oven", Slides: []Slide{
-		{Key: "oven_deck", Lines: []string{"Ship: This is the oven from your very first case.", "Tau: Two bakers wanted it, and one of them won."}},
-		{Key: "oven_shelf", Lines: []string{"Ship: Then the Claimant kept it as a fee.", "Riva: So nobody's baked with it since."}},
-		{Key: "bakers", Lines: []string{"Baker: Take it away again, please.", "Baker: We only stopped fighting when it was gone."}},
-		{Key: "wedding", Lines: []string{"Other baker: He means he was wrong.", "Baker: I mean we got married."}},
-		{Key: "courtyard", Lines: []string{"Old Oven: Is this home?", "Riva: It used to be."}},
-		{Key: "dough", Lines: []string{"Baker: My kitchen's fighting over ovens now.", "Tau: Let us through, we just want to talk."}},
+		{Key: "oven_deck", Lines: []string{
+			"Ship: This is the oven from your very first case. Two bakers, one oven, light rain.",
+			"Tau: I remember the rain. Both of them wanted it, and one of them won.",
+		}},
+		{Key: "oven_shelf", Lines: []string{
+			"Riva: So he's been baking with it?",
+			"Ship: The Claimant kept it as a fee. It has stood on a shelf since, first on the left.",
+			"Riva: So nobody's baked with it at all.",
+		}},
+		{Key: "bakers", Lines: []string{
+			"Baker: Oh no. Take it away again, please.",
+			"Tau: But it's yours. You won it.",
+			"Baker: We shouted at each other for three years over that oven. We only stopped when it was gone.",
+		}},
+		{Key: "wedding", Lines: []string{
+			"Other baker: He means he was wrong.",
+			"Baker: I mean we got married.",
+			"Other baker: Because he was wrong.",
+		}},
+		{Key: "courtyard", Lines: []string{
+			"Old Oven: Is this home?",
+			"Riva: It used to be.",
+			"Old Oven: It is fine. It has a new gutter.",
+		}},
+		{Key: "dough", Lines: []string{
+			"Something heavy falls over in the kitchen.",
+			"Baker: That's the dough. My kitchen's fighting over ovens now, old one or new one.",
+			"Tau: Let us through, we just want to talk.",
+		}},
 	}}
 	echoArrival = Scene{Key: "echo", Slides: []Slide{
-		{Key: "cave", Lines: []string{"Ship: Nobody ever gets an answer in these caves.", "Ship: They lost their echo in Case 233."}},
-		{Key: "empty", Beaten: "kitchen", Lines: []string{"The crate is open, and nothing falls out.", "Riva: Hello?"}},
-		{Key: "bridge", Lines: []string{"Echo: Yes, I would love to marry you.", "Old woman: That is my own voice from years ago."}},
-		{Key: "railing", Lines: []string{"Old woman: He asked me from the hill up there.", "Old woman: I said yes, but no echo ever came."}},
-		{Key: "uphill", Beaten: "kitchen", Lines: []string{"Riva: He never heard it, not without an echo.", "Tau: Then let's bring it back so he can."}},
-		{Key: "loud", Lines: []string{"Old woman: It is shy and only answers to noise.", "Tau: We can be very loud."}},
+		{Key: "cave", Lines: []string{
+			"Ship: Nobody ever gets an answer in these caves. They lost their echo in Case 233.",
+			"Tau: Who fights over an echo?",
+			"Ship: A choir and a man with a headache.",
+		}},
+		{Key: "empty", Beaten: "kitchen", Lines: []string{
+			"The crate is open, and nothing falls out.",
+			"Riva: Hello?",
+			"Tau: Perhaps it's shy.",
+		}},
+		{Key: "bridge", Lines: []string{
+			"Echo: Yes, I would love to marry you.",
+			"Tau: Pardon?",
+			"Old woman: That is my own voice. That is me, and I was young.",
+		}},
+		{Key: "railing", Lines: []string{
+			"Old woman: He asked me from the hill up there. We always talked like that, and the echo carried it over.",
+			"Old woman: I said yes, and I said it loudly. But no echo ever came. That was the morning after your case.",
+		}},
+		{Key: "uphill", Beaten: "kitchen", Lines: []string{
+			"Riva: So he never heard it.",
+			"Tau: He's been thinking all these years that you said nothing?",
+			"Old woman: He was always very polite. He would not have asked twice.",
+			"Tau: Then let's bring it back so he can hear.",
+		}},
+		{Key: "loud", Lines: []string{
+			"Old woman: It is shy. It hides in the crystal, and it only answers to noise.",
+			"Tau: We can be very loud.",
+			"Riva: He can. You should hear him do the dishes.",
+		}},
 	}}
 )
 
 // Both crates find a home, but only one of them where it came from.
 var (
 	ovenHome = Scene{Key: "oven_home", After: "kitchen", Slides: []Slide{
-		{Key: "window", Lines: []string{"Tau: Would you like to have him back?", "Baker: No, and she even agrees with me."}},
-		{Key: "pot", Lines: []string{"Tau: Would you like to live with them?", "Old Oven: Yes, very much."}},
-		{Key: "yardwall", Beaten: "crystal", Lines: []string{"Riva: They both told you the truth.", "Tau: Then I don't know what to do."}},
-		{Key: "cheeks", Lines: []string{"Bellows: Who here is cold?"}},
-		{Key: "warm", Beaten: "crystal", Lines: []string{"Nana Flake: August sleeps on Mondays, so he can stay.", "Old Oven: They stand very close to me, it is fine."}},
+		{Key: "window", Lines: []string{
+			"Tau: Would you like to have him back?",
+			"Baker: No.",
+			"Other baker: No. We'd be shouting again by Tuesday, and I'd win.",
+			"Baker: And she even agrees with me.",
+		}},
+		{Key: "pot", Lines: []string{
+			"Tau: And you? Would you like to live with them?",
+			"Old Oven: Yes, very much.",
+		}},
+		{Key: "yardwall", Beaten: "crystal", Lines: []string{
+			"Riva: They both told you the truth.",
+			"Tau: They say no, and he says yes, and nobody's wrong. Then I don't know what to do.",
+			"Riva: Me neither. Move over, the wall's dry here.",
+		}},
+		{Key: "cheeks", Lines: []string{
+			"Bellows: Who here is cold?",
+			"Tau: Nobody. Well.",
+			"Riva: Whitecap.",
+		}},
+		{Key: "warm", Beaten: "crystal", Lines: []string{
+			"Nana Flake: August sleeps on Mondays, so he can stay. They've got nowhere to warm their mittens.",
+			"Tau: How is it?",
+			"Old Oven: They stand very close to me, all sixty. One of them has asked for bread. It is fine.",
+			"Tau: Really fine?",
+			"Old Oven: Yes.",
+		}},
 		{Key: "sled", Lines: []string{"Baker: We visit him every Sunday.", "Other baker: Every second Sunday, and he likes mine."}},
 		{Key: "case1", Lines: []string{"Case 1, one oven.", "Returned to somebody else."}},
 	}}
 	echoHome = Scene{Key: "echo_home", After: "crystal", Slides: []Slide{
-		{Key: "bench44", Beaten: "kitchen", Lines: []string{"Tau: You waited all this time?", "Old man: I thought no answer was an answer."}},
+		{Key: "bench44", Beaten: "kitchen", Lines: []string{
+			"Tau: You waited all this time?",
+			"Old man: I thought no answer was an answer. But I left the light on, in case she wanted to change it.",
+		}},
 		{Key: "hills", Lines: []string{"Old man: Would you like to marry me?", "Echo: Would you like to marry me?"}},
 		{Key: "answer", Lines: []string{"Old woman: Yes, I would love to.", "Echo: Yes, I would love to."}},
-		{Key: "answer", Lines: []string{"Old woman: You thanked us all, and no echo came."}},
+		{Key: "answer", Lines: []string{
+			"Old woman: You stood down there that day, with your scarf. You thanked us all, and no echo came.",
+			"Tau: I thought that I'd said it too quietly.",
+		}},
 		{Key: "lantern"},
-		{Key: "ask_echo", Beaten: "kitchen", Lines: []string{"Tau: What would you like to say first?"}, Button: "Ask the echo"},
+		{Key: "ask_echo", Beaten: "kitchen", Lines: []string{"Tau: You carried everybody's words, all these years. What would you like to say first?"}, Button: "Ask the echo"},
 		{Key: "ask_echo", Beaten: "kitchen", Stands: 2 * time.Second},
-		{Key: "ask_echo", Beaten: "kitchen", Lines: []string{"Echo: Good evening, how are you?"}},
+		{Key: "ask_echo", Beaten: "kitchen", Lines: []string{
+			"Echo: Good evening, how are you?",
+			"Tau: Very well, thank you. How are you?",
+			"Echo: Nobody has ever asked me that second.",
+		}},
 		{Key: "case233", Lines: []string{"Case 233, one echo.", "Returned, returned."}},
 	}}
 	roundsVisits = []Scene{ovenHome, echoHome}
@@ -269,8 +362,13 @@ var (
 var deliveries = []Scene{
 	{Key: "ironing", Slides: []Slide{{Key: "ironing", Beaten: "crystal"}}},
 	{Key: "wall", Slides: []Slide{
-		{Key: "unpacked", Lines: []string{"Tau: Soup recipes?", "Riva: No, that parcel, and I know what's in it."}},
-		{Key: "unpacked", Lines: []string{"Riva: It's the wall between your room and mine."}},
+		{Key: "unpacked", Lines: []string{
+			"Tau: Soup recipes?",
+			"Riva: No. That parcel, the one with my name on it. And I know what's in it.",
+			"Tau: You haven't opened it.",
+			"Riva: I knocked on it.",
+		}},
+		{Key: "unpacked", Lines: []string{"Riva: It's the wall between your room and mine. One board of it."}},
 	}},
 }
 
@@ -287,7 +385,7 @@ func (p *Profile) delivered() int {
 var rounds = World{
 	ID: "rounds", Name: "The Rounds", Areas: slices.Concat(roundsAreas, picnicAreas, houseAreas), Spots: roundsSpots,
 	After: "thaw", Rank: 16, Arrival: Scene{Key: "rounds", Slides: []Slide{
-		{Key: "crates", Lines: []string{"Emil: Which one first, if I may ask?"}},
+		{Key: "crates", Lines: []string{"Emil: Two are ready, one warm, one very quiet. Which one first, if I may ask?"}},
 	}},
 	Table: "hatchlight", Blanket: halfABlanket, Host: slices.Concat(picnicTale, houseTale), Aims: Aims{
 		Fly:  "Two crates are next",
@@ -300,10 +398,23 @@ var rounds = World{
 // roundsEvenings and roundsMornings are what is said on board on the rounds.
 var (
 	roundsEvenings = []lineOfDay{
-		{Key: "act7_loaves", World: "rounds", Lines: []string{"Riva: The bakers sent two loaves, one from each."}, When: lostAt("oven", "kitchen")},
+		{Key: "act7_loaves", World: "rounds", Lines: []string{
+			"Riva: The bakers sent two loaves, one from each.",
+			"Tau: Which one do we eat first?",
+			"Riva: Both. At the same time. And we never tell them.",
+		}, When: lostAt("oven", "kitchen")},
 		{Key: "act8_night", World: "rounds", Lines: []string{"Ship: Somebody down there still says good night."}, When: lostAt("echo", "crystal")},
-		{Key: "act7_asked", World: "rounds", Lines: []string{"Tau: I never asked them what the oven was for.", "Riva: You were busy bowing."}, When: told("oven")},
-		{Key: "act7_mother", World: "rounds", Lines: []string{"Riva: The Foundry Mother wrote to the oven.", "Tau: She calls him Sir."}, When: since("kitchen")},
+		{Key: "act7_asked", World: "rounds", Lines: []string{
+			"Tau: I never asked them what the oven was for.",
+			"Riva: You were busy bowing.",
+			"Tau: You were there too.",
+			"Riva: I was busy being a knight with a squeaky knee.",
+		}, When: told("oven")},
+		{Key: "act7_mother", World: "rounds", Lines: []string{
+			"Riva: The Foundry Mother wrote to the oven.",
+			"Tau: She calls him Sir.",
+			"Riva: He's read it aloud eleven times.",
+		}, When: since("kitchen")},
 		{Key: "act8_twice", World: "rounds", Lines: []string{"Tau: Good night.", "Ship: Good night, good night."}, When: since("crystal")},
 		{Key: "act8_waved", World: "rounds", Lines: []string{"Riva: Waved at the cave today.", "Tau: Did it wave back?"}, When: told("echo")},
 	}

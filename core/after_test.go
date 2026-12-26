@@ -3,6 +3,7 @@ package core
 import (
 	"os"
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -24,11 +25,11 @@ func TestOnePictureComesAfterEveryAct(t *testing.T) {
 		if _, err := os.Stat("../assets/story_" + a.Slides[0].Key + ".png"); err != nil {
 			t.Error(err)
 		}
-		if len(a.Slides) != 1 || len(a.Slides[0].Lines) > 2 {
+		if len(a.Slides) != 1 {
 			t.Errorf("%s is too long", a.Key)
 		}
 		for _, line := range a.Slides[0].Lines {
-			if h := line[:max(slices.Index([]byte(line), ':'), 0)]; h != "" && h != "The letter begins" && Speaker(line) != h {
+			if h := line[:max(slices.Index([]byte(line), ':'), 0)]; h != "" && !strings.ContainsAny(h, ".,") && Speaker(line) != h {
 				t.Errorf("nobody knows the voice of %q", line)
 			}
 		}

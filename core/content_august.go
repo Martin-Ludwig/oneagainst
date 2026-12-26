@@ -102,11 +102,14 @@ var augustAreas = []Area{
 	{Set: setByID("doors"), After: "drawer", Forks: snowForks("Emil: Sorry, the drifted road has better parcels.", 3, 6, 8), Supplies: 9, Stages: 10, Gold: 30, Opening: doorsOpening, Guests: []EnemyKind{
 		kindOf("frost", "snowhare").strong(30), kindOf("fire", "wick").strong(31), kindOf("frost", "penguin").strong(30),
 	}, Words: []string{
-		"Sir Shovel: Hear ye, I clear this road for guests.",
-		"Tau: We just need to bring a crate to town.",
-		"Sir Shovel: Alas, your boots are ruining my road.",
-		"Riva: If we win, can we pass?",
-		"Sir Shovel: It is the custom to greet thus.",
+		"Sir Shovel: Hear ye, hear ye. This road is swept from end to end, for the guests.",
+		"Tau: When are they coming?",
+		"Sir Shovel: They wrote that they would come when it is warm.",
+		"Sir Shovel: I have swept it every morning since. There shall be no footprint on it before theirs.",
+		"Riva: How long have you been sweeping?",
+		"Sir Shovel: Alas, I have worn out four handles.",
+		"Tau: We just need to bring a crate to town. We'd walk at the very edge.",
+		"Sir Shovel: With those boots? It is the custom to greet a stranger thus.",
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Sir Shovel")},
 		{"drifted", onlyDrifted()},
@@ -117,11 +120,14 @@ var augustAreas = []Area{
 	{Set: setByID("noses"), After: "doors", Quest: "nose", Forks: snowForks("Emil: That drift over there smells of lunch.", 2, 6, 9), Supplies: 9, Stages: 10, Gold: 30, Opening: nosesOpening, Guests: []EnemyKind{
 		kindOf("frost", "ice_fisher").strong(29), kindOf("frost", "snowhare").strong(30),
 	}, Words: []string{
-		"The Nose Dealer: I sell noses to snow folk, for ten.",
+		"The Nose Dealer: Noses. Straight ones, crooked ones, one with a view. I sell them to snow folk, for ten.",
+		"The Nose Dealer: You're the two with the crate. Since yesterday I've sold sixty. They keep dropping off.",
+		"Tau: Then it's good for business.",
+		"The Nose Dealer: Look closely at a face without a nose, friend.",
 		"The Nose Dealer: Your August would melt them all.",
-		"Tau: You're right, we never asked you.",
+		"Tau: You're right. We never asked you.",
 		"Riva: So tell us where it'd be safe.",
-		"The Nose Dealer: Win, and you get a name, for free.",
+		"The Nose Dealer: Do I look like I give things away? Win, and you get a name. For free. Don't tell anyone.",
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Nose Dealer")},
 		{"hungry", Goal{"Stop 2 bites of the Nose Dealer", func(r *Run) bool { return r.Hero.Deeds.Bites >= 2 }, noStatus}},
@@ -132,11 +138,16 @@ var augustAreas = []Area{
 	{Set: setByID("july"), After: "noses", Quest: "footprints", Forks: snowForks("Emil: Sorry, a parcel got lost in the deep snow.", 4, 6, 8), Supplies: 9, Stages: 10, Gold: 30, Opening: julyOpening, Guests: []EnemyKind{
 		kindOf("noses", "sunshade"), kindOf("frost", "frozen_sailor").strong(30), kindOf("earth", "pebbler").strong(31),
 	}, Words: []string{
-		"The Lifeguard: Rule 2, nobody slips while I watch.",
-		"Riva: We need a place that can hold a summer.",
-		"The Lifeguard: There is one, and I guard the key.",
-		"Tau: Why can't we have it?",
+		"The Lifeguard: Rule 1, no running. Rule 2, nobody slips while I watch.",
+		"Tau: We'll walk.",
+		"Riva: We need a place that can hold a summer. That glass house looks as if it could.",
+		"The Lifeguard: It can. I guard the key.",
+		"Tau: Then may we have it?",
+		"The Lifeguard: A cart came here once with a stove. They only wanted to see if it worked.",
 		"The Lifeguard: Rule 3, careless guests melt children.",
+		"Tau: Did they?",
+		"The Lifeguard: One boy lost an ear. He says it's quieter now.",
+		"The Lifeguard: Since then I have thirteen rules, and nobody gets past the second.",
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Lifeguard")},
 		{"whistle", Goal{"Land 5 moves right after a whistle", func(r *Run) bool { return r.Hero.Deeds.Cued >= 5 }, noStatus}},
@@ -207,10 +218,22 @@ func init() { maps.Copy(nights, augustNights) }
 
 // augustTale is told by three who hang their notes on the promenade.
 var augustTale = Tale{
-	{"nose", "Little one", "Please bring me a nose that stays on.", walkForks(9, "doors"), Reward{Gold: 280, Supplies: 5}, nil, []string{"Little one: Is it crooked? I love it!"}},
-	{"footprints", "Sir Shovel", "Clear the market path, guests may come.", beatFoes(20, "noses"), Reward{Gold: 300, Supplies: 5}, nil, []string{"Sir Shovel: Hear ye, a guest came, and what fine footprints!"}},
-	{"towel", "The Lifeguard", "Rule 7, no towels left lying about in July.", haltThem(20, "july"), Reward{Gold: 320, Supplies: 5}, nil, []string{"The Lifeguard: Rule 7 was broken by me, how embarrassing."}},
-	{"scarf", "Nana Flake", "Ask who still needs a scarf in this heat.", winRuns(1, "kitchen"), Reward{Gold: 340, Supplies: 5}, nil, []string{"Nana Flake: All my lambs said yes, and the oven too."}},
+	{"nose", "Little one", "Please bring me a nose that stays on.", walkForks(9, "doors"), Reward{Gold: 280, Supplies: 5}, []string{
+		"Little one: My nose fell off again! I sneezed, and it went down the hill, and it was my good one!",
+		"Little one: Please bring me a nose that stays on.",
+	}, []string{"Little one: Is it crooked? I love it! Everyone else's is straight!"}},
+	{"footprints", "Sir Shovel", "Clear the market path, guests may come.", beatFoes(20, "noses"), Reward{Gold: 300, Supplies: 5}, []string{
+		"Sir Shovel: Hear ye. Clear the market path, for guests may come. They wrote so themselves.",
+		"Sir Shovel: I would do it, but I am guarding two footprints.",
+	}, []string{"Sir Shovel: Hear ye, a guest came. Small, with a bag, and what fine footprints."}},
+	{"towel", "The Lifeguard", "Rule 7, no towels left lying about in July.", haltThem(20, "july"), Reward{Gold: 320, Supplies: 5}, []string{
+		"The Lifeguard: Rule 7, no towels left lying about in July.",
+		"The Lifeguard: I have found nine this week. Put a stop to it, before one of them slips.",
+	}, []string{"The Lifeguard: The towel with the anchor was mine. Rule 7 was broken by me, how embarrassing."}},
+	{"scarf", "Nana Flake", "Ask who still needs a scarf in this heat.", winRuns(1, "kitchen"), Reward{Gold: 340, Supplies: 5}, []string{
+		"Nana Flake: That oven of yours sits in the sun all day and says it's fine. I know that kind of fine.",
+		"Nana Flake: Ask who still needs a scarf in this heat, lamb.",
+	}, []string{"Nana Flake: All my lambs said yes, and the oven too. It's got a tassel now."}},
 }
 
 // augustSpots lead from the ship along the promenade over the hills to the beach and
@@ -270,13 +293,25 @@ var augustAchievements = []Achievement{
 // every area ends with a hope. Only the last one ends with the lid.
 var augustFinds = []Part{
 	{Key: "postcards", Area: "doors", Name: "Postcards", Clue: "On every card: We will come back when it is warm.",
-		Lines:  []string{"Sir Shovel: Pass, honoured guests, the first in years."},
+		Lines: []string{
+			"Sir Shovel: Pass, honoured guests, the first in years.",
+			"Tau: But we've ruined your road.",
+			"Sir Shovel: Behold, footprints. Two pairs. I shall sweep around them.",
+		},
 		Before: Scene{Key: "stamp1", Slides: []Slide{{Key: "stamp1", Lines: []string{"The first stamp falls into the snow."}}}}},
 	{Key: "mitten", Area: "noses", Name: "Red mitten", Clue: "It bought noses for the little ones.",
-		Lines:  []string{"The Nose Dealer: Ask the Lifeguard about a warm house."},
+		Lines: []string{
+			"The Nose Dealer: Ask the Lifeguard about a warm house.",
+			"Tau: What do we owe you?",
+			"The Nose Dealer: Nothing, and stop looking at my mitten.",
+		},
 		Before: Scene{Key: "stamp2", Slides: []Slide{{Key: "stamp2", Lines: []string{"The second stamp comes off with a small pop."}}}}},
 	{Key: "glasskey", Area: "july", Name: "Glass key", Clue: "Rule 13: Somebody has to stay with the snow people.",
-		Lines: []string{"The Lifeguard: Rule 13 says careful guests get the key."}},
+		Lines: []string{
+			"The Lifeguard: Rule 13 says careful guests get the key.",
+			"Tau: Has anybody ever got as far as rule 13?",
+			"The Lifeguard: I had to look it up.",
+		}},
 }
 
 var augustVisits = []Scene{
@@ -286,48 +321,135 @@ var augustVisits = []Scene{
 // The openings say who waits there and what the two want from them.
 var (
 	doorsOpening = Scene{Key: "doorsteps", Slides: []Slide{
-		{Key: "doorsteps", Lines: []string{"Little one: The road goes through all our doors.", "Little one: We wrestle hello here, do you?"}},
+		{Key: "doorsteps", Lines: []string{
+			"Little one: The road goes through all our doors. In at the front, out at the back!",
+			"Tau: Doesn't that bother anyone?",
+			"Little one: No, that's how we see each other. We wrestle hello here, do you?",
+		}},
 	}}
 	nosesOpening = Scene{Key: "carrots", Slides: []Slide{
-		{Key: "carrots", Lines: []string{"Little one: The Nose Dealer knows every house here.", "Riva: Let's ask which one's warm."}},
+		{Key: "carrots", Lines: []string{
+			"Little one: The Nose Dealer knows every house here. He's been in all of them, with his tray.",
+			"Riva: Let's ask which one's warm.",
+			"Little one: He'll want a carrot for it. He always says he doesn't.",
+		}},
 	}}
 	julyOpening = Scene{Key: "beach", Slides: []Slide{
-		{Key: "beach", Lines: []string{"Little one: It has been July here for years.", "Riva: That glass house is green inside."}},
+		{Key: "beach", Lines: []string{
+			"Little one: It has been July here for years. We're not allowed closer than this line.",
+			"Tau: Who drew the line?",
+			"Little one: The Lifeguard. He moves it when we grow!",
+			"Riva: That glass house is green inside.",
+		}},
 	}}
 )
 
 var (
 	// augustArrival ends with a crate that nobody may open.
 	augustArrival = Scene{Key: "august", Slides: []Slide{
-		{Key: "shelf_emil", Lines: []string{"Ship: Whatever the 399 cases took is in the Depot.", "Emil: I know every shelf, if that's any help."}},
-		{Key: "calendar", Lines: []string{"Ship: This crate holds one whole August.", "Ship: Without it, Whitecap has only had winter."}},
-		{Key: "waving", Lines: []string{"Little one: You're the first visitors we ever had.", "Tau: We brought you your summer back."}},
-		{Key: "waving", Lines: []string{"Little one: What's a summer?"}, Button: "Open the crate"},
-		{Key: "nose", Lines: []string{"A warm wind comes out, and a cricket sings.", "Little one: My nose is on the floor."}},
-		{Key: "crate", Lines: []string{"Riva: Nobody here is made for a summer.", "Riva: We should've asked first."}},
-		{Key: "post_bell", Lines: []string{"Postmaster Snail: Delivery was late by one day, once.", "Emil is gone, and one drawer is not quite shut."}},
-		{Key: "stamps", Lines: []string{"Postmaster Snail: Stamped parcels may not leave town.", "Postmaster Snail: Three stamps will hold the lid."}},
-		{Key: "drop", Lines: []string{"Riva: These stamps can't take the heat.", "Tau: Then August needs a warm house before they fall."}},
+		{Key: "shelf_emil", Lines: []string{
+			"Ship: Whatever the 399 cases took is in the Depot. Somebody ought to bring it back.",
+			"Emil: I know every shelf, if that's any help. I had rather a lot of time.",
+			"Riva: Where do we start?",
+			"Emil: Sorry, may I? This one's warm.",
+		}},
+		{Key: "calendar", Lines: []string{
+			"Ship: This crate holds one whole August. Thirty-one days, slightly used.",
+			"Ship: Without it, Whitecap has only had winter.",
+		}},
+		{Key: "waving", Lines: []string{
+			"Little one: You're the first visitors we ever had!",
+			"Tau: We brought you your summer back.",
+		}},
+		{Key: "waving", Lines: []string{
+			"Little one: What's a summer?",
+			"Tau: It's when it's warm, and there are crickets, and you can lie in the grass.",
+			"Little one: What's grass?",
+		}, Button: "Open the crate"},
+		{Key: "nose", Lines: []string{
+			"A warm wind comes out, and a cricket sings.",
+			"Little one: That tickles. Why is it tickling?",
+			"Little one: My nose is on the floor.",
+		}},
+		{Key: "crate", Lines: []string{
+			"Tau: Shut it. Shut it, quickly.",
+			"Riva: It won't shut, the hinge is off.",
+			"Riva: They're made of snow, Tau. Nobody here is made for a summer.",
+			"Tau: I was so sure they'd be pleased.",
+			"Riva: We should've asked first.",
+		}},
+		{Key: "post_bell", Lines: []string{
+			"Postmaster Snail: Good day. Summer, one, ahead of the season.",
+			"Postmaster Snail: Delivery was late by one day, once. Never early.",
+			"Emil is gone, and one drawer is not quite shut.",
+		}},
+		{Key: "stamps", Lines: []string{
+			"Postmaster Snail: Stamped parcels may not leave town. Nor may what is inside them.",
+			"Postmaster Snail: Three stamps will hold the lid. For a while.",
+		}},
+		{Key: "drop", Lines: []string{
+			"Riva: These stamps can't take the heat. Give it a day, and the first one's off.",
+			"Tau: And then?",
+			"Riva: Then it's August in here.",
+			"Tau: So it needs a warm house, before they fall.",
+		}},
 	}}
 	// boardParcel comes after the first run there. What is in it, a later act tells.
 	boardParcel = Scene{Key: "board", Slides: []Slide{
-		{Key: "board", Lines: []string{"Tau: There's a parcel here for you.", "Riva: That can wait, the summer can't."}},
+		{Key: "board", Lines: []string{
+			"Tau: There's a parcel here for you.",
+			"Riva: Is there a name on it?",
+			"Tau: Only yours.",
+			"Riva: That can wait, the summer can't.",
+		}},
 	}}
 	// wetMarket comes before the first fight there.
 	wetMarket = Scene{Key: "wet", Slides: []Slide{
-		{Key: "wet", Lines: []string{"Nana Flake: Such a nice person, such a terrible box.", "Nana Flake: That box will melt every child here."}},
-		{Key: "wet", Lines: []string{"Tau: We know a house where it could stay.", "Nana Flake: Not past the children, not with that lid."}},
-		{Key: "wet", Lines: []string{"Riva: Then help us close it.", "Nana Flake: First I stop whoever brought it."}},
+		{Key: "wet", Lines: []string{
+			"Nana Flake: Such a nice person, such a terrible box. That box will melt every child here, lamb.",
+			"Tau: I know. We didn't ask, and I'm sorry.",
+			"Nana Flake: I've knitted for all of them. Sixty scarves, and not one of them has ever been too warm.",
+		}},
+		{Key: "wet", Lines: []string{
+			"Tau: We know a house where it could stay. It's glass, and it's got a key.",
+			"Nana Flake: And how would you get it there? Through the market, past the children, with that lid?",
+		}},
+		{Key: "wet", Lines: []string{
+			"Riva: Then help us close it.",
+			"Nana Flake: First I stop whoever brought it. Then I put the kettle on.",
+		}},
 	}}
 	glassEnding = Scene{Key: "glass", Slides: []Slide{
-		{Key: "ask", Lines: []string{"Tau: Would you like to have an August?"}, Button: "Hold out the mitten"},
+		{Key: "ask", Lines: []string{
+			"Tau: I should have started with this.",
+			"Tau: Would you like to have an August?",
+		}, Button: "Hold out the mitten"},
 		{Key: "mittens", Lines: []string{"Nana Flake: A small one, please, and behind glass."}},
-		{Key: "glass", Lines: []string{"August moves into the glass house.", "Little one: Now I can wave at the summer."}},
-		{Key: "letters", Lines: []string{"Ship: I wrote to everybody on the postcards."}},
-		{Key: "visitors", Lines: []string{"Visitor: You stayed the whole time.", "Nana Flake: It was only a very long July."}},
-		{Key: "snail_note", Lines: []string{"Postmaster Snail: Not as it was, so not delivered.", "Tau: But look how happy they are."}},
-		{Key: "snail_leaves", Lines: []string{"Postmaster Snail: The form has no box for that."}},
-		{Key: "patch", Lines: []string{"Nana Flake: You bowed nicely, lamb, then came winter.", "Nana Flake: One red stitch, so I know you again."}},
+		{Key: "glass", Lines: []string{
+			"August moves into the glass house. The palm tree gets a neighbour, and the cricket gets a flower pot.",
+			"Little one: Now I can wave at the summer!",
+			"Little one: It waved back. Or that was the wind.",
+		}},
+		{Key: "letters", Lines: []string{"Ship: I wrote to everybody on the postcards. I said that it is warm now, in one place, on six days a week."}},
+		{Key: "visitors", Lines: []string{
+			"Visitor: You stayed the whole time.",
+			"Nana Flake: It was only a very long July.",
+			"Visitor: You've gone all white.",
+			"Nana Flake: So have you, lamb.",
+		}},
+		{Key: "snail_note", Lines: []string{
+			"Postmaster Snail: One August. Not as it was, so not delivered.",
+			"Tau: But look how happy they are.",
+		}},
+		{Key: "snail_leaves", Lines: []string{
+			"Postmaster Snail: The form has no box for that.",
+			"He looks for one for quite a while.",
+		}},
+		{Key: "patch", Lines: []string{
+			"Nana Flake: You bowed nicely, lamb, back then in the ring. And then came winter.",
+			"Tau: I didn't know.",
+			"Nana Flake: I could see that. Hold still. One red stitch, so I know you again.",
+		}},
 		{Key: "case101", Lines: []string{"Case 101, one August.", "Returned, behind glass."}},
 	}}
 )
@@ -348,12 +470,33 @@ var august = World{
 var (
 	augustEvenings = []lineOfDay{
 		{Key: "act6_socks", World: "august", Lines: []string{"Riva: Your socks are on the crate, nice and warm."}, When: func(p *Profile) bool { return p.LostInARow > 0 && !p.beaten("thaw") }},
-		{Key: "act6_supper", World: "august", Lines: []string{"Emil: I have never had supper before midnight.", "Riva: Then have it twice today."}},
-		{Key: "act6_vest", World: "august", Lines: []string{"Emil: This vest has a pocket for every address.", "Riva: And for every screw."}},
-		{Key: "act6_warm", World: "august", Lines: []string{"Riva: A little one asked me what warm is.", "Tau: When somebody keeps a seat for you."}, When: since("doors")},
+		{Key: "act6_supper", World: "august", Lines: []string{
+			"Emil: I have never had supper before midnight. In the drawer it was always rather late.",
+			"Riva: Then have it twice today.",
+			"Emil: May I?",
+		}},
+		{Key: "act6_vest", World: "august", Lines: []string{
+			"Emil: This vest has a pocket for every address.",
+			"Riva: And for every screw.",
+			"Emil: Sorry, I think I've just posted one of your screws.",
+		}},
+		{Key: "act6_warm", World: "august", Lines: []string{
+			"Riva: A little one asked me what warm is.",
+			"Tau: What did you say?",
+			"Riva: Said I'd ask you.",
+			"Tau: When somebody keeps a seat for you.",
+		}, When: since("doors")},
 		{Key: "act6_bread", World: "august", Lines: []string{"Riva: I wrote NOT A PARCEL on the bread.", "Emil: I had already found a shelf for it."}, When: since("noses")},
-		{Key: "act6_bell", World: "august", Lines: []string{"Emil: A bell rang, sorry, I hid in my drawer.", "Tau: That was the soup."}, When: since("july")},
-		{Key: "act6_asked", World: "august", Lines: []string{"Riva: You asked her before you did anything.", "Tau: It was harder than the fight."}, When: since("thaw")},
+		{Key: "act6_bell", World: "august", Lines: []string{
+			"Emil: A bell rang, sorry, I hid in my drawer.",
+			"Tau: That was the soup.",
+			"Emil: The soup has a bell?",
+			"Riva: Since Tuesday. Didn't think it through.",
+		}, When: since("july")},
+		{Key: "act6_asked", World: "august", Lines: []string{
+			"Riva: You asked her before you did anything.",
+			"Tau: It was harder than the fight. In a fight I know what comes next.",
+		}, When: since("thaw")},
 	}
 	augustMornings = []lineOfDay{
 		{Key: "morning_snowball", World: "august", Lines: []string{"Little one: There's a gift snowball in your fridge."}},

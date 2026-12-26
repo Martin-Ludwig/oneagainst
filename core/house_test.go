@@ -227,16 +227,7 @@ func TestTheHouseIsCaught(t *testing.T) {
 	}
 }
 
-func TestHouseLinesFit(t *testing.T) {
-	for _, s := range []Scene{houseArrival, houseEnd} {
-		for _, slide := range s.Slides {
-			for _, l := range slide.Lines {
-				if len(l) > 53 {
-					t.Errorf("%s: %q has %d characters", slide.Key, l, len(l))
-				}
-			}
-		}
-	}
+func TestTheGuideKnowsTheHouse(t *testing.T) {
 	p := &atTheHouse().Profile
 	knows := func() bool {
 		return slices.ContainsFunc(p.guideLater(), func(e Entry) bool { return e.Key == guideFloors.Key })

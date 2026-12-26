@@ -97,7 +97,9 @@ func TestVillageTextsFit(t *testing.T) {
 	}
 	for _, w := range core.Worlds {
 		for _, s := range w.Spots {
-			fits(s.Lines[0], 2, 600, 2) // it stays above the people
+			if len(s.Lines) > 0 {
+				fits(s.Lines[0], 2, 600, 2) // it stays above the people
+			}
 			for _, n := range s.News {
 				fits(n.Lines[0], 2, 600, 2)
 			}

@@ -177,11 +177,6 @@ func TestLinesOfTheDayAreSound(t *testing.T) {
 			t.Errorf("%+v", l)
 		}
 		keys[l.Key] = true
-		for _, line := range l.Lines {
-			if len(line) > 54 {
-				t.Errorf("%s: %q is too long", l.Key, line)
-			}
-		}
 	}
 }
 

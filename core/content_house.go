@@ -66,11 +66,14 @@ var (
 var houseAreas = []Area{
 	{Set: setByID("house"), After: "jokes", Rank: 20, Crooked: true, Forks: Forks{Before: []int{2, 6, 8}, Names: [2]string{"Front stairs", "Back stairs"}, Line: "Lodger: Good biscuits, up the back stairs."},
 		Supplies: 9, Stages: 10, Gold: 35, Opening: houseArrival, Guests: []EnemyKind{phantomLodger, cuckooLodger}, Words: []string{
-			"Number 44: I stand in the way, they say, tea?",
-			"Tau: The view behind you is coming back.",
-			"Number 44: Then I shall be torn down, more tea?",
+			"Number 44: I am told that I stand in the way. Tea?",
+			"Tau: Thank you, yes. It's only that the view behind you is coming back.",
+			"Number 44: Then I shall be torn down. One hears of such things. More tea?",
+			"Tau: I haven't finished this one.",
+			"Number 44: I have five floors and nineteen lodgers.",
+			"Number 44: One of them is always asleep. I have never once slammed a door at night.",
 			"Riva: If you fall, I'll catch you.",
-			"Number 44: Nobody catches five floors, please go.",
+			"Number 44: Nobody catches five floors, my dear. Please go, before I tremble. It is bad for the cups.",
 		}, Challenges: []Challenge{
 			{"boss", beatBoss("Number 44")},
 			{"catch", catchHouse(2)},
@@ -104,29 +107,68 @@ var houseNights = map[string][]Night{
 
 // houseTale is what the lodgers ask for as soon as the two have arrived.
 var houseTale = Tale{
-	{"cups", TextLodger, "A cup for everybody, once the scuffle is over?", beatFoes(28, "house"), Reward{Gold: 400, Supplies: 6}, nil, []string{"Twenty-eight cups, would you like one too?"}},
+	{"cups", TextLodger, "A cup for everybody, once the scuffle is over?", beatFoes(28, "house"), Reward{Gold: 400, Supplies: 6}, []string{
+		"Lodger: There'll be a bit of a scuffle on the stairs, I expect. There always is, before tea.",
+		"Lodger: A cup for everybody, once the scuffle is over? They come out thirsty.",
+	}, []string{
+		"Lodger: Twenty-eight cups, would you like one too? It's only a little chipped.",
+	}},
 }
 
 var houseFinds = []Part{
 	{Key: "wallpaper", Area: "house", Name: "Wallpaper", Clue: "On the roll: Hills, washable.",
-		Lines: []string{"Number 44: You caught me, would you stay for tea?"}},
+		Lines: []string{
+			"Number 44: You caught me.",
+			"Riva: Bit heavy on the left.",
+			"Number 44: That is the piano. Would you stay for tea?",
+		}},
 }
 
 var (
 	houseArrival = Scene{Key: "view", Slides: []Slide{
-		{Key: "flatcrate", Lines: []string{"Emil: Sorry, I can see right through this crate.", "Ship: That is a view, a hill lost it in Case 44."}},
-		{Key: "housefog", Lines: []string{"Lodger: Only fog here back then, good for building.", "Lodger: Have a look at my wallpaper, hills all over."}},
-		{Key: "stuck", Lines: []string{"Tau: The view belongs exactly where the house is.", "Riva: And the house has lodgers."}},
-		{Key: "tiptoe", Lines: []string{"Lodger: It heard you, it's nervous, biscuit?", "Riva: Then let's go up and talk to it."}},
+		{Key: "flatcrate", Lines: []string{
+			"Emil: Sorry, I can see right through this crate.",
+			"Ship: That is a view. A hill lost it in Case 44.",
+			"Riva: How do you pack a view?",
+			"Emil: Upright, please.",
+		}},
+		{Key: "housefog", Lines: []string{
+			"Lodger: Only fog here back then. Good for building, fog, nobody complains about what you're blocking.",
+			"Lodger: Have a look at my wallpaper, hills all over. Hung it myself. I always wondered what was out there.",
+		}},
+		{Key: "stuck", Lines: []string{
+			"Tau: The view belongs exactly where the house is.",
+			"Riva: And the house has lodgers.",
+			"Tau: How many?",
+			"Riva: All of them, by the look of the washing.",
+		}},
+		{Key: "tiptoe", Lines: []string{
+			"Lodger: Shh. It heard you. It's nervous, it's been told that it's in the way. Biscuit?",
+			"Riva: Then let's go up and talk to it.",
+		}},
 	}}
 	// houseEnd waits for the boss and for the cups.
 	houseEnd = Scene{Key: "view_home", Slides: []Slide{
-		{Key: "teatime", Lines: []string{"Tau: One of them has to move.", "Number 44: I have never moved, would you like tea?"}},
+		{Key: "teatime", Lines: []string{
+			"Tau: One of them has to move.",
+			"Number 44: I have never moved. Would you like tea?",
+			"Riva: That's my fourth cup.",
+		}},
 		{Key: "windowhop"},
-		{Key: "draught", Lines: []string{"Riva: It just went through.", "Tau: Then the view can do that as well."}, Button: textOpenWindows},
+		{Key: "draught", Lines: []string{
+			"A curtain moves, and one of the hats is gone.",
+			"Riva: It just went through. In at the back, out at the front.",
+			"Tau: Then the view can do that as well.",
+		}, Button: textOpenWindows},
 		{Key: "through"},
-		{Key: "viewkitchen", Lines: []string{"Lodger: Smaller wallpaper, that'll do me nicely."}},
-		{Key: "viewkitchen", Lines: []string{"Tau: I won this view and never came to see it.", "Lodger: Have the good chair, it faces the view."}},
+		{Key: "viewkitchen", Lines: []string{
+			"Lodger: Would you look at that. All of it. Even the bit behind the stove.",
+			"Lodger: Smaller wallpaper, that'll do me nicely.",
+		}},
+		{Key: "viewkitchen", Lines: []string{
+			"Tau: I won this view and never came to see it.",
+			"Lodger: Have the good chair, it faces the view. No, no, sit. I've got every morning.",
+		}},
 		{Key: "snailletter"},
 		{Key: "viewboard", Lines: []string{"Riva: So people really do leave windows open."}},
 		{Key: "case44", Lines: []string{"Case 44, one view.", "Returned, now with kitchen."}},
@@ -137,8 +179,16 @@ var (
 var (
 	houseEvenings = []lineOfDay{
 		{Key: "act12_teapot", World: "rounds", Lines: []string{"Riva: The teapot insisted on coming along."}, When: lostAt("view", "house")},
-		{Key: "act12_roof", World: "rounds", Lines: []string{"Riva: What could you see from the roof?", "Tau: Our ship, and the light was on."}, When: since("house")},
-		{Key: "act12_cupboard", World: "rounds", Lines: []string{"Emil: The house gave me a key to a cupboard.", "Riva: That's a very kind cupboard."}, When: since("house")},
+		{Key: "act12_roof", World: "rounds", Lines: []string{
+			"Riva: What could you see from the roof?",
+			"Tau: The whole valley. A river, two villages, a lot of washing. And our ship, a long way down.",
+			"Tau: The light was on.",
+		}, When: since("house")},
+		{Key: "act12_cupboard", World: "rounds", Lines: []string{
+			"Emil: The house gave me a key to a cupboard.",
+			"Riva: That's a very kind cupboard.",
+			"Emil: It says I may come whenever I like. And that I don't have to be in it.",
+		}, When: since("house")},
 	}
 	houseMornings = []lineOfDay{
 		{Key: "morning_tea", World: "rounds", Lines: []string{"Lodger: Tea's on its way up, mind the steam."}, When: since("house")},

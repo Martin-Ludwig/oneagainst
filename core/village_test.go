@@ -177,7 +177,8 @@ func TestQuestsCountAndPay(t *testing.T) {
 	}
 	tap(t, g, TextQuests)
 	b := g.Screen.(*QuestBoard)
-	tap(t, g, b.Buttons[1].Label) // not done yet
+	tap(t, g, b.Buttons[1].Label) // not done yet, but they tell why they ask
+	b.Talk.Lines = nil
 	if p.Gold != 0 {
 		t.Error("a quest pays before it is done")
 	}
@@ -341,6 +342,11 @@ func TestQuestsAreSound(t *testing.T) {
 	for _, q := range everyQuest() {
 		if part, _ := q.Part(); part > 0 && len(q.Thanks) == 0 {
 			t.Errorf("%q: a part of a tale ends without thanks", q.Key)
+		}
+		for _, line := range slices.Concat(q.Asks, q.Thanks) {
+			if Speaker(line) == "" {
+				t.Errorf("%q: nobody says %q", q.Key, line)
+			}
 		}
 		if keys[q.Key] || q.Need < 1 || q.rewardText() == "" {
 			t.Errorf("%q is broken", q.Key)
