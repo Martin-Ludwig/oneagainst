@@ -45,13 +45,16 @@ var shipParts = map[string]frame{
 	"keel":      {X: 1, Y: 275, W: 101, H: 78, Left: -52, Top: -73},
 	"cooling":   {X: 58, Y: 355, W: 65, H: 65, Left: -32, Top: -60},
 	"antenna":   {X: 74, Y: 98, W: 42, H: 89, Left: -23, Top: -86},
-	"meadow":    {X: 92, Y: 426, W: 44, H: 30, Left: -31, Top: -25},
-	"red":       {X: 55, Y: 426, W: 35, H: 50, Left: -18, Top: -47},
-	"file":      {X: 138, Y: 426, W: 48, H: 28, Left: -24, Top: -23},
+	"meadow":    {X: 53, Y: 489, W: 44, H: 30, Left: -31, Top: -25},
+	"red":       {X: 174, Y: 426, W: 35, H: 50, Left: -18, Top: -47},
+	"file":      {X: 99, Y: 489, W: 48, H: 28, Left: -24, Top: -23},
 	"moon":      {X: 186, Y: 275, W: 56, H: 73, Left: -28, Top: -68},
-	"dream":     {X: 1, Y: 426, W: 52, H: 57, Left: -26, Top: -52},
+	"dream":     {X: 58, Y: 426, W: 52, H: 57, Left: -26, Top: -52},
 	"sea":       {X: 125, Y: 355, W: 54, H: 65, Left: -27, Top: -57},
+	"postcards": {X: 112, Y: 426, W: 60, H: 56, Left: -28, Top: -48},
+	"mitten":    {X: 181, Y: 355, W: 53, H: 63, Left: -29, Top: -56},
+	"glasskey":  {X: 1, Y: 489, W: 50, H: 46, Left: -24, Top: -49},
 }
 
 // carrier is Another with the core, from between the feet.
-var carrier = frame{X: 181, Y: 355, W: 55, H: 61, Left: -25, Top: -59}
+var carrier = frame{X: 1, Y: 426, W: 55, H: 61, Left: -25, Top: -59}
