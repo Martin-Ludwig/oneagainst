@@ -11,6 +11,7 @@ import (
 //   - One sends its little ones first. They are fought one after the other, and
 //     then it is back as it was.
 //   - One turns back the time for both with a big move that can be interrupted.
+//   - One falls asleep and heals until a hard hit wakes it.
 
 // Twist is said when it happens.
 type Twist struct {
@@ -49,6 +50,19 @@ func (r *Run) nextLittle() {
 	r.meet()
 	r.Enemy.begin(&r.Hero)
 	r.Intro = introShown
+}
+
+// nap lets the boss sleep while time passes: it does nothing and gets better, until the
+// hero does enough damage with one move or it has slept long enough.
+func (e *Enemy) nap(dt time.Duration, hero *Fighter) {
+	if l := hero.Last; l.Reached() && l.Age < e.Asleep && l.Damage >= NapHit || e.Asleep >= napLongest {
+		e.Asleep, e.wait = 0, e.pause
+		return
+	}
+	before := e.Asleep / napEvery
+	if e.Asleep += dt; e.Asleep/napEvery > before {
+		e.change(Hit{HP: e.MaxHP * napHeals / 100, Tick: true})
+	}
 }
 
 // moment is how much HP both had at some time.

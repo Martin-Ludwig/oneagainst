@@ -170,9 +170,9 @@ func (r *Run) leave() {
 		g.showFound(r.part, func() {
 			g.tellOnce(g.Profile.visits(), func() { g.showLessons(r.Area, home) })
 		})
-	case r.won() && r.Area.Duel && !r.game.Profile.saw(ending): // the ship leaves, and in town one sees it
+	case r.won() && r.Area.Duel && !r.game.Profile.saw(WorldOf(r.Area).Ending): // the ship leaves, and in town one sees it
 		g := r.game
-		g.tellOnce([]Scene{ending}, func() {
+		g.tellOnce([]Scene{WorldOf(r.Area).Ending}, func() {
 			if r.first {
 				g.showLessons(r.Area, g.goHome)
 				return
@@ -257,6 +257,10 @@ func (r *Run) advance(dt time.Duration) {
 		r.cleared()
 	case len(enemy.little) > 0 && enemy.halved():
 		r.callLittle()
+	case enemy.naps && enemy.halved():
+		enemy.naps, enemy.Asleep = false, dt
+		enemy.Bar.Move = nil
+		r.say(textNap)
 	}
 	r.watch(!enemy.Alive() && r.aside == nil)
 }

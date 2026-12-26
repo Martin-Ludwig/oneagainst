@@ -19,11 +19,13 @@ type Spot struct {
 	Stop  *Stop
 
 	Market bool // the town has people to go to
+	Host   bool // the one lives here whose quests open the areas of the world
+	Soon   bool // nobody can go there before a later version
 }
 
 // Hearsay is what people say in a town.
 type Hearsay struct {
-	After string // the area whose boss was beaten, or allParts
+	After string // the area whose boss was beaten, or allParts of a world
 	Line  string
 }
 
@@ -87,6 +89,8 @@ func (p *Profile) beaten(area string) bool {
 // Spot tells what the map shows of a spot.
 func (p *Profile) Spot(s *Spot) SpotState {
 	switch a := s.Area(); {
+	case s.Soon:
+		return SpotShut
 	case s.Stop != nil:
 		if slices.Contains(p.Stops, s.Key) {
 			return SpotFound
@@ -115,24 +119,52 @@ func (p *Profile) spots(w *World) []*Spot {
 	return there
 }
 
-// next is where the story of a world goes on: the first open area whose boss
-// is unbeaten. If all of them wait for a higher rank, it is the hardest one that
-// is open. It is nil once the finale is won.
+// next is where the story of a world goes on: the host whom the player has not met yet,
+// then the first open area whose boss is unbeaten. If there is none, it is where the
+// quest of the host leads, or the hardest area that is open. It is the ship once the
+// finale is won and there is another world to fly to, and nil if nothing is left.
 func (p *Profile) next(w *World) *Spot {
-	if p.beaten(w.Finale.ID) {
+	if p.won(w) {
+		if ahead := p.Ahead(); ahead != nil && ahead.After == w.Finale.ID {
+			return &w.Spots[0]
+		}
 		return nil
 	}
-	id := ""
+	host := w.HostTown()
+	if host != nil && !slices.Contains(p.Stops, host.Key) {
+		return host
+	}
+	id, left := "", false
 	for _, a := range w.places() {
 		if !p.MayEnter(a) {
 			continue
 		}
 		id = a.ID
-		if !p.beaten(a.ID) {
+		if left = !p.beaten(a.ID); left {
 			break
 		}
 	}
+	if left {
+		return w.spot(id)
+	}
+	if e := p.hosts(w); e != nil {
+		if e.Done() {
+			return host
+		}
+		return w.spot(e.Quest().Area)
+	}
+	if w.Finale.Set == nil { // what follows comes with a later version
+		return nil
+	}
 	return w.spot(id)
+}
+
+// HostTown is the town of the one whose quests open the areas, nil if there is none.
+func (w *World) HostTown() *Spot {
+	if i := slices.IndexFunc(w.Spots, func(s Spot) bool { return s.Host }); i >= 0 {
+		return &w.Spots[i]
+	}
+	return nil
 }
 
 // spot is the one with a key, nil if there is none.
@@ -177,7 +209,7 @@ const walkTime = 450 * time.Millisecond
 // showMap opens the map with a spot. Whenever the story goes on somewhere else
 // than before, it is that spot instead, so that nobody has to look for it.
 func (g *Game) showMap(key string) {
-	m := &Map{World: &Worlds[0], game: g}
+	m := &Map{World: g.Profile.Here(), game: g}
 	for i := range Worlds {
 		if Worlds[i].spot(key) != nil {
 			m.World = &Worlds[i]
@@ -227,6 +259,18 @@ func (m *Map) layout() {
 		Button{Label: textTrophies, Area: Rect{380, 392, 72, 88}, Key: KeyY, Do: func() { m.game.showTrophies(m.World, m.Spot().Key) }},
 		Button{Label: textBack, Area: Corner, Do: m.game.showTown},
 	)
+	m.Buttons = append(m.Buttons, m.game.worldButton(m.World, func(w *World) {
+		key := w.Spots[0].Key
+		if next := m.game.Profile.next(w); next != nil {
+			key = next.Key
+		}
+		m.game.showMap(key)
+	})...)
+}
+
+// fly leads to a world for the first time.
+func (g *Game) fly(w *World) {
+	g.tellOnce([]Scene{w.Arrival}, func() { g.showMap(w.Spots[0].Key) })
 }
 
 // Action is the index of the large button.
@@ -237,15 +281,21 @@ func (m *Map) action() Button {
 	s, g := m.Spot(), m.game
 	b := Button{Area: Rect{456, 392, 184, 88}}
 	back := func() { g.showMap(s.Key) }
-	switch a := s.Area(); {
+	switch a, ahead := s.Area(), g.Profile.Ahead(); {
+	case s.Soon:
+		b.Label, b.Disabled, b.Why = textGo, true, TextMoreToCome
 	case a != nil:
 		b.Label, b.Do = textGo, func() { g.showBriefing(*a) }
-		b.Disabled, b.Why = !g.Profile.MayEnter(*a), a.Needs()
+		b.Disabled, b.Why = !g.Profile.MayEnter(*a), g.Profile.Needs(*a)
 	case s.Stop != nil:
 		b.Label, b.Do = textLook, m.look
 		b.Disabled, b.Why = g.Profile.Spot(s) == SpotFound, textLooked
 	case s.Market:
 		b.Label, b.Do = textVisit, func() { g.showVillage(s, theBoard, back) }
+	case s.Host:
+		b.Label, b.Do = textVisit, func() { g.meet(m.World, back) }
+	case s == &m.World.Spots[0] && ahead != nil:
+		b.Label, b.Do = textFly, func() { g.fly(ahead) }
 	case s.Town():
 		b.Label, b.Do = textVisit, func() { g.showStory([]Slide{{Key: "town_" + s.Key, Lines: g.saying(s)}}, back) }
 	default:
@@ -280,7 +330,7 @@ func (m *Map) choose(i int) {
 }
 
 // Quiet reports whether nobody fights here: in a town and at the ship.
-func (s *Spot) Quiet() bool { return s.Area() == nil && s.Stop == nil }
+func (s *Spot) Quiet() bool { return s.Area() == nil && s.Stop == nil && !s.Soon }
 
 // Sign is where the sign of the spot is: beside an area, above a quiet place.
 func (s *Spot) Sign() Rect {
@@ -351,12 +401,13 @@ func (m *Map) Update(in Input, dt time.Duration) {
 		m.game.showTown()
 		return
 	}
-	if bar := m.Buttons[m.Action()].Area.Y; in.Tap != nil && in.Tap.Y < bar && !Corner.Contains(*in.Tap) {
+	title := slices.IndexFunc(m.Buttons, func(b Button) bool { return b.Area == worldArea })
+	if bar := m.Buttons[m.Action()].Area.Y; in.Tap != nil && in.Tap.Y < bar && !Corner.Contains(*in.Tap) && (title < 0 || !worldArea.Contains(*in.Tap)) {
 		if i := m.spotAt(*in.Tap); i >= 0 {
 			m.Selected = i
 			m.choose(i)
 		}
-	} else if spots := len(m.Spots); in.Up && m.Selected >= spots && m.Buttons[m.Selected].Area != Corner {
+	} else if spots := len(m.Spots); in.Up && m.Selected >= spots && m.Buttons[m.Selected].Area != Corner && m.Selected != title {
 		m.Selected = m.Focus // from the bar back to the spot it describes
 	} else if i := m.neighbor(in); i >= 0 {
 		m.Selected = i

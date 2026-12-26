@@ -138,9 +138,13 @@ func (h *hud) equipment(g *core.Game, e *core.Equipment, view *scene) {
 	if gem := p.GemIn(e.Slot); gem != nil {
 		h.stone(gem, 42, max(y+16, 424), 1, rl.White)
 		h.paragraph(gem.Describe(e.Slot), 80, max(y+4, 412), 2, 0, 366, rl.ColorLerp(hue(gem.Color), rl.White, 0.3))
-	} else if !e.Practice && p.HasGems() {
+	} else if !e.Practice && (p.HasGems() || p.ForSale() != nil) {
 		h.stone(nil, 42, max(y+16, 424), 1, rl.White)
-		h.paragraph(core.TextNoGem, 80, max(y+4, 412), 2, 0, 366, locked)
+		text := core.TextNoGem
+		if p.ForSale() != nil {
+			text = core.TextStoneWaits
+		}
+		h.paragraph(text, 80, max(y+4, 412), 2, 0, 366, locked)
 	}
 	for i, b := range e.Buttons[e.Skills : len(e.Buttons)-2] {
 		if b.Label == core.TextImprove {

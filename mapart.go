@@ -5,14 +5,14 @@ package main
 import rl "github.com/gen2brain/raylib-go/raylib"
 
 // The map is painted half as large as it is shown. The pictures that move on it
-// lie below it in the same file.
+// lie below it in the same file, on every map in the same places.
 const mapLand = 196
 
 // mapOpen is where the way begins that is open, as large as the map.
 const mapOpen = 267
 
-// mapSails are the sails of the windmill, a quarter turn; they turn around their middle at mapMill.
-var mapSails = [...]rl.Rectangle{
+// mapTurns are what turns on a map, a quarter turn: a windmill or a big wheel.
+var mapTurns = [...]rl.Rectangle{
 	{X: 0, Y: 197, Width: 28, Height: 28},
 	{X: 29, Y: 197, Width: 28, Height: 28},
 	{X: 58, Y: 197, Width: 28, Height: 28},
@@ -21,7 +21,11 @@ var mapSails = [...]rl.Rectangle{
 	{X: 145, Y: 197, Width: 28, Height: 28},
 }
 
-var mapMill = rl.Vector2{X: 171, Y: 129}
+// mapAxles are where their middles are.
+var mapAxles = map[string]rl.Vector2{
+	"green": {X: 171, Y: 129},
+	"dusk":  {X: 100, Y: 63},
+}
 
 // mapHero is the hero, small.
 var mapHero = [...]rl.Rectangle{
@@ -31,110 +35,22 @@ var mapHero = [...]rl.Rectangle{
 
 // mapFinds are the small things by the road.
 var mapFinds = map[string]rl.Rectangle{
-	"bottle": {X: 222, Y: 197, Width: 14, Height: 11},
-	"mould":  {X: 237, Y: 197, Width: 14, Height: 12},
-	"hopper": {X: 252, Y: 197, Width: 14, Height: 12},
-	"stone":  {X: 267, Y: 197, Width: 14, Height: 12},
-	"wall":   {X: 282, Y: 197, Width: 14, Height: 11},
+	"bottle":  {X: 222, Y: 197, Width: 14, Height: 11},
+	"mould":   {X: 237, Y: 197, Width: 14, Height: 12},
+	"hopper":  {X: 252, Y: 197, Width: 14, Height: 12},
+	"stone":   {X: 267, Y: 197, Width: 14, Height: 12},
+	"wall":    {X: 282, Y: 197, Width: 14, Height: 11},
+	"pillow":  {X: 222, Y: 197, Width: 14, Height: 10},
+	"chimney": {X: 237, Y: 197, Width: 14, Height: 10},
 }
 
 // mapFresh are the same as long as nobody looked at them.
 var mapFresh = map[string]rl.Rectangle{
-	"bottle": {X: 297, Y: 197, Width: 16, Height: 13},
-	"mould":  {X: 0, Y: 232, Width: 16, Height: 14},
-	"hopper": {X: 17, Y: 232, Width: 16, Height: 14},
-	"stone":  {X: 34, Y: 232, Width: 16, Height: 14},
-	"wall":   {X: 51, Y: 232, Width: 16, Height: 13},
-}
-
-// mapWay is the way through all places, for the one who walks it.
-var mapWay = [...]rl.Vector2{
-	{X: 30, Y: 163},
-	{X: 34, Y: 164},
-	{X: 40, Y: 164},
-	{X: 46, Y: 165},
-	{X: 53, Y: 166},
-	{X: 61, Y: 168},
-	{X: 69, Y: 168},
-	{X: 77, Y: 169},
-	{X: 84, Y: 169},
-	{X: 91, Y: 169},
-	{X: 98, Y: 168},
-	{X: 105, Y: 166},
-	{X: 112, Y: 165},
-	{X: 119, Y: 164},
-	{X: 126, Y: 162},
-	{X: 134, Y: 161},
-	{X: 142, Y: 161},
-	{X: 151, Y: 161},
-	{X: 162, Y: 162},
-	{X: 174, Y: 164},
-	{X: 186, Y: 165},
-	{X: 197, Y: 167},
-	{X: 207, Y: 168},
-	{X: 215, Y: 168},
-	{X: 220, Y: 167},
-	{X: 223, Y: 165},
-	{X: 223, Y: 162},
-	{X: 222, Y: 159},
-	{X: 220, Y: 155},
-	{X: 217, Y: 150},
-	{X: 213, Y: 146},
-	{X: 208, Y: 142},
-	{X: 204, Y: 138},
-	{X: 199, Y: 134},
-	{X: 193, Y: 131},
-	{X: 187, Y: 127},
-	{X: 180, Y: 123},
-	{X: 173, Y: 120},
-	{X: 166, Y: 116},
-	{X: 159, Y: 113},
-	{X: 153, Y: 111},
-	{X: 147, Y: 109},
-	{X: 142, Y: 108},
-	{X: 136, Y: 108},
-	{X: 131, Y: 108},
-	{X: 126, Y: 107},
-	{X: 121, Y: 107},
-	{X: 116, Y: 106},
-	{X: 112, Y: 104},
-	{X: 108, Y: 101},
-	{X: 103, Y: 98},
-	{X: 98, Y: 95},
-	{X: 94, Y: 91},
-	{X: 90, Y: 87},
-	{X: 88, Y: 83},
-	{X: 88, Y: 79},
-	{X: 90, Y: 76},
-	{X: 95, Y: 73},
-	{X: 103, Y: 69},
-	{X: 114, Y: 66},
-	{X: 125, Y: 62},
-	{X: 137, Y: 59},
-	{X: 149, Y: 57},
-	{X: 159, Y: 55},
-	{X: 168, Y: 54},
-	{X: 175, Y: 54},
-	{X: 181, Y: 55},
-	{X: 186, Y: 57},
-	{X: 190, Y: 59},
-	{X: 194, Y: 62},
-	{X: 198, Y: 64},
-	{X: 202, Y: 67},
-	{X: 206, Y: 70},
-	{X: 210, Y: 73},
-	{X: 213, Y: 76},
-	{X: 216, Y: 80},
-	{X: 219, Y: 83},
-	{X: 222, Y: 87},
-	{X: 225, Y: 90},
-	{X: 229, Y: 93},
-	{X: 233, Y: 95},
-	{X: 238, Y: 97},
-	{X: 244, Y: 98},
-	{X: 251, Y: 99},
-	{X: 257, Y: 99},
-	{X: 264, Y: 99},
-	{X: 269, Y: 100},
-	{X: 274, Y: 100},
+	"bottle":  {X: 297, Y: 197, Width: 16, Height: 13},
+	"mould":   {X: 0, Y: 232, Width: 16, Height: 14},
+	"hopper":  {X: 17, Y: 232, Width: 16, Height: 14},
+	"stone":   {X: 34, Y: 232, Width: 16, Height: 14},
+	"wall":    {X: 51, Y: 232, Width: 16, Height: 13},
+	"pillow":  {X: 252, Y: 197, Width: 16, Height: 12},
+	"chimney": {X: 269, Y: 197, Width: 16, Height: 12},
 }

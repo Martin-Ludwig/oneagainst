@@ -14,6 +14,7 @@ import graveyard, zombie, ghoul, phantom, lich
 import ape, spider, troll, mantis, jungle_props
 import neon, scrapcat, doorman, patchwork, mainframe
 import magpie
+import pickpocket, sootowl, lamplighter, nightmayor
 from raster import Canvas, crag, hexc, rot, slab
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -252,6 +253,35 @@ def litter(kind):
     return c.finish(mats, front=1, ember=neon.PINK)[0]
 
 
+# ---- Dusk Rooftops
+
+def lamp(state):
+    """What the foes of the Dusk Rooftops have for flowers: a small lamp that burns down until everybody sleeps."""
+    rows = [
+        ["....ooo....", "...okkko...", "..okkkkko..", "..oYyyyYo..", "..oyWWWyo..", "..oyWWWyo..", "..oyWWWyo..", "..oYyyyYo..", "..okkkkko..", "...ookoo...", ".....k.....", "....sss....", "...sssss..."],
+        ["....ooo....", "...okkko...", "..okkkkko..", "..odyyydo..", "..odyWydo..", "..odyWydo..", "..oddyddo..", "..odddddo..", "..okkkkko..", "...ookoo...", ".....k.....", "....sss....", "...sssss..."],
+        ["...........", "...........", "....ooo....", "...okkko...", "..okkkkko..", "..onnnnno..", "..onnynno..", "..onnynno..", "..okkkkko..", "...ookoo...", ".....k.....", "....sss....", "...sssss..."],
+        ["...........", "...........", "...........", "...........", "...........", "...........", ".....g.....", "....g......", ".....g.....", "...........", ".....k.....", "....sss....", "...sssss..."],
+    ][state]
+    return grid(rows, dict(o='2a1838', k='6c4c7c', Y='ffc868', y='ffb048', W='fff4c0', d='b06c48', n='342850', s='54406c', g='9484b4'))
+
+
+def roofs(kind):
+    """What stands on the tiles: a pillow, a pot with lavender, a chimney cap, a slipper."""
+    w, h = ((26, 14), (18, 19), (16, 16), (20, 10))[kind]; c = Canvas(w, h, w / 2, 1, yaw=26, pitch=14)
+    if kind == 0:
+        c.blob((0, 4.4, 0), (8.6, 4, 6.4), 'pillow')
+        for x, z in ((-8, -5), (8, -5), (-8, 5), (8, 5)): c.blob((x, 4, z), 1.9, 'pillow', new=False)
+        c.tube([(-3, 8.2, 3), (3, 8.2, 3)], [.5], 'patch')
+    if kind == 1:
+        c.hull((0, 3.4, 0), clock.drum(3.4, 4.6, 12, 3.4), 'clay')
+        for i in range(7): a = i * .9; c.tube([(0, 6, 0), (3 * np.cos(a), 11 + i % 3, 3 * np.sin(a)), (4.6 * np.cos(a) - 1, 14 + i % 3, 4 * np.sin(a))], [.7, 1.2, .8], 'bloom' if i % 2 else 'leaf', new=i % 3 == 0)
+    if kind == 2: c.hull((0, 5, 0), clock.drum(5, 3.6, 12, 3.2), 'clay'); c.hull((0, 10.6, 0), clock.drum(.9, 4.8, 12), 'clay'); c.tube([(0, 11, 0), (0, 12, 0)], [2.8], 'dark')
+    if kind == 3: c.blob((0, 1.8, 0), (7, 1.8, 3.4), 'patch'); c.blob((3, 3.6, 0), (4.4, 3, 3.6), 'patch', new=False); c.blob((4.4, 6.6, 0), 1.8, 'pillow')
+    c.cut(h - 1); return c.finish({'pillow': (clock.R('3c3860', '6c6890', '9c98b8', 'ccc8d8'), .1), 'patch': (clock.R('401c50', '68307c', '944c9c', 'c078b8'), .1), 'clay': (clock.R('341c34', '5c3444', '8c5450', 'b87c64'), .1),
+        'bloom': (clock.R('402870', '6844a0', '9870c8', 'c8a4e4'), .1), 'leaf': (clock.R('143038', '205048', '387458', '609868'), .1), 'dark': (clock.R('100c1c', '1c1630'), 0)}, front=1)[0]
+
+
 EARLY = [
     "...............ll.", ".............ll...", "............l..ll.", "...........l.ll...", "...........ool....", "..oo......oGGoo...",
     ".oGGo....oGgRRo...", ".oGGGoo..oGgRwo...", "..oGGGGoooGgRRo...", "oooGGGGGGogggoo...", "oLogGGGGGGggo.....", "oLLogggggggoLo....",
@@ -276,6 +306,7 @@ def props():
         'slag': [stones(1, 22, 13, ((-4, 12, 3.0, -16, 0), (2, 7, 3.4, 12, 0), (6, 4, 2.6, 24, 0))), stones(23, 26, 19, ((-5, 10, 3.4, -18, 0), (1, 19, 3.8, 6, 1), (7, 7, 3, 22, 1))),
                  stones(40, 22, 7, ((-6, 3, 3, -10, 0), (1, 6, 3.4, 8, 0), (6, 3, 2.6, 0, 1))), chain(4, 20, 20)],
         'tube': [tube(i) for i in range(4)], 'litter': [litter(i) for i in range(4)],
+        'lamp': [lamp(i) for i in range(4)], 'roofs': [roofs(i) for i in range(4)],
         'candle': [soul(i) for i in range(4)],
         'graves': [hay(3, 22, 13, 15, 3), grave(5, 30, 22, (('round', -4, 19, 6.2, -9, 14), ('candle', 7, 4, 1.5, 0, 0), ('candle', 10.5, 2.4, 1.4, 0, 0))), hay(8, 18, 9, 11, 2),
                    grave(9, 30, 27, (('broken', 5, 15, 5.6, 12, -16), ('pillar', -6, 22, 3.8, -5, 20)))],
@@ -305,7 +336,8 @@ if __name__ == '__main__':
         figs = [('hero', hero.frames(), hero.draw, hero.OX, hero.OY, hero.H)]
         for k in ('hopper', 'blue', 'locust'):
             w, h, ox, oy = hopper.KINDS[k]['size']; figs.append((k, hopper.frames(k), hopper.draw, ox, oy, h))
-        for m in (wick, bellows, slagback, mother, windup, cuckoo, polisher, keeper, zombie, ghoul, phantom, lich, ape, spider, troll, mantis, scrapcat, doorman, patchwork, mainframe, magpie):
+        for m in (wick, bellows, slagback, mother, windup, cuckoo, polisher, keeper, zombie, ghoul, phantom, lich, ape, spider, troll, mantis, scrapcat, doorman, patchwork, mainframe, magpie,
+                  pickpocket, sootowl, lamplighter, nightmayor):
             w, h, ox, oy = m.SIZE; figs.append((m.__name__, m.frames(), m.draw, ox, oy, h))
         for name, fr, fn, ox, oy, h in figs:
             if only and name not in only:

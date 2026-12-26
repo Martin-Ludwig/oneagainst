@@ -22,7 +22,7 @@ func (h *hud) worldMap(g *core.Game, m *core.Map, view *scene) {
 		hush := rl.Color{R: 198, G: 194, B: 212, A: 255} // signs and hero come first
 		rl.DrawTexturePro(t, rl.Rectangle{Width: screenWidth / 2, Height: mapLand}, rl.Rectangle{Width: screenWidth, Height: mapHeight}, rl.Vector2{}, 0, hush)
 		h.openRoad(t, m, rl.Color{R: 236, G: 230, B: 236, A: 255})
-		h.mapLife(t, now)
+		h.mapLife(t, m.World, now)
 		for _, s := range m.Spots {
 			if p.Spot(s) == core.SpotShut { // what stands there lies in the dark
 				drawAround(view.shadow, float32(s.At.X), float32(s.At.Y)-14, 150, 130, 0, white(0.85))
@@ -62,7 +62,7 @@ func (h *hud) worldMap(g *core.Game, m *core.Map, view *scene) {
 		}
 		h.text(fmt.Sprintf(core.TextComplete, done), 84, 46, 2, 0, c)
 	}
-	h.text(m.World.Name, 84, name, 4, 0, ivory)
+	h.title(m.ButtonList, m.World.Name, name)
 	h.wealth(g.Profile)
 	h.mapBar(p, m)
 
@@ -85,19 +85,52 @@ func stampMap(t rl.Texture2D, src rl.Rectangle, x, y float32, left bool, tint rl
 	rl.DrawTexturePro(t, src, rl.Rectangle{X: round(x - w/2), Y: round(y - height/2), Width: w, Height: height}, rl.Vector2{}, 0, tint)
 }
 
-// mapLife is what moves on the map: the sails, although there is no wind, the
-// smoke of the foundry and the signs of Neon Alley.
-func (h *hud) mapLife(t rl.Texture2D, now float32) {
-	stampMap(t, mapSails[int(now*6)%len(mapSails)], mapMill.X*pixel, mapMill.Y*pixel, false, rl.White)
-	for _, top := range [...]rl.Vector2{{X: 430, Y: 248}, {X: 454, Y: 236}} {
+// mapLives are what moves on the maps: the smoke rises from these chimneys, and these
+// lights glow. Every world has something that turns, see mapAxles.
+var mapLives = map[string]struct {
+	smoke  []rl.Vector2
+	drift  float32 // where the wind takes it
+	lights []mapLight
+}{
+	"green": {
+		smoke: []rl.Vector2{{X: 430, Y: 248}, {X: 454, Y: 236}}, drift: 22,
+		lights: []mapLight{
+			{440, 176, 110, 0.7, rl.Color{R: 255, G: 70, B: 170, A: 255}},
+			{482, 146, 90, 0.45, rl.Color{R: 60, G: 230, B: 220, A: 255}},
+		},
+	},
+	"dusk": {
+		smoke: []rl.Vector2{{X: 354, Y: 112}, {X: 408, Y: 126}}, drift: -34,
+		lights: []mapLight{
+			{200, 126, 130, 0.5, rl.Color{R: 255, G: 130, B: 190, A: 255}},
+			{446, 96, 110, 0.35, rl.Color{R: 200, G: 150, B: 255, A: 255}},
+			{126, 290, 80, 0.6, rl.Color{R: 255, G: 200, B: 110, A: 255}},
+		},
+	},
+}
+
+type mapLight struct {
+	x, y, wide float32
+	beat       float64
+	color      rl.Color
+}
+
+// mapLife draws what moves on the map. The mill turns although there is no wind.
+func (h *hud) mapLife(t rl.Texture2D, w *core.World, now float32) {
+	if at, ok := mapAxles[w.ID]; ok {
+		stampMap(t, mapTurns[int(now*6)%len(mapTurns)], at.X*pixel, at.Y*pixel, false, rl.White)
+	}
+	life := mapLives[w.ID]
+	for _, top := range life.smoke {
 		for k := range 4 {
 			age := mod(now*0.28+float32(k)/4+top.X, 1)
 			size := 8 + 2*round(6*age)
-			box(round((top.X+22*age-size/2)/2)*2, round((top.Y-46*age-size/2)/2)*2, size, size, with(rl.Color{R: 176, G: 164, B: 180, A: 255}, 0.55*(1-age)))
+			box(round((top.X+life.drift*age-size/2)/2)*2, round((top.Y-46*age-size/2)/2)*2, size, size, with(rl.Color{R: 176, G: 164, B: 180, A: 255}, 0.55*(1-age)))
 		}
 	}
-	h.shine(440, 176, 110, 110, with(rl.Color{R: 255, G: 70, B: 170, A: 255}, 0.16+0.12*pulse(0.7)))
-	h.shine(482, 146, 90, 90, with(rl.Color{R: 60, G: 230, B: 220, A: 255}, 0.12+0.12*pulse(0.45)))
+	for _, l := range life.lights {
+		h.shine(l.x, l.y, l.wide, l.wide, with(l.color, 0.14+0.12*pulse(l.beat)))
+	}
 }
 
 // openRoad draws the pale road as far as one can go. The map itself only has the
@@ -137,7 +170,7 @@ func (h *hud) spot(p *core.Profile, m *core.Map, i int) {
 	case s.Quiet():
 		pinTip(signX, signY+15)
 		h.quietSign(s, signX, signY, 17)
-		if s.Market && p.QuestsDone() > 0 {
+		if p.Rewards(m.World, s) {
 			h.ready(signX+18, signY-14)
 		}
 	case state == core.SpotShut:
@@ -283,23 +316,27 @@ func (h *hud) mapBar(p *core.Profile, m *core.Map) {
 		h.paragraph(s.Stop.Text, 18, 432, 2, 0, 350, ivory)
 	case s.Stop != nil:
 		h.paragraph(s.Stop.Hint, 18, 432, 2, 0, 350, amber)
+	case s.Soon:
+		h.paragraph(core.TextMoreToCome, 18, 432, 2, 0, 350, amber)
 	case a == nil && s.Town():
 		h.text(core.TextQuiet, 18, 434, 2, 0, locked)
 		if s.Market {
 			h.text(core.TextTrader+", "+core.TextQuests+", "+core.TextSmith, 18, 456, 2, 0, ivory)
+		} else if s.Host {
+			h.text(core.TextQuests, 18, 456, 2, 0, ivory)
 		}
 	case a == nil:
 		h.text(p.Aim(), 18, 432, 2, 0, locked)
 		h.text(p.PartCount(), 18, 454, 2, 0, gold)
 	case !p.MayEnter(*a):
-		h.paragraph(a.Needs(), 18, 432, 2, 0, 350, amber)
+		h.paragraph(p.Needs(*a), 18, 432, 2, 0, 350, amber)
 	default:
 		if part := core.PartOf(a.ID); part != nil {
 			word, c := "The boss has: ", amber
 			if p.Has(part) {
 				word, c = "Found: ", gold
 			}
-			if waits := p.Waits(); s == m.Next && waits != "" {
+			if waits := p.Waits(m.World); s == m.Next && waits != "" {
 				h.text(waits, 18, 432, 2, 0, amber)
 			} else {
 				h.text(word+part.Name, 18, 432, 2, 0, c)

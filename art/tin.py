@@ -100,6 +100,7 @@ LIDS = {
     'ritual': ('2a2438 40384e 5a5068 766c84 968ca2 c4bccc', TIN),
     'clockwork': ('121638 1c2658 2c3c80 4258a4 6c86c8 a8c0ec', BRASS),
     'neon': ('120e26 1e183a 2e2452 40326c 5c4a8c 9080bc', R('84145c c01e78 ff2e93 ff62b0 ff9ad0 ffe0f4')),
+    'shadow': ('141030 221a48 382a68 58408c 8464b0 b89cd4', R('4c2834 8c4c30 d09038 f8cc58 fff8c0 ffffff')),
     '': ('2a2c34 444850 646a72 868e94 aab2b4 dce2e0', TIN),
 }
 
@@ -152,10 +153,15 @@ def bolt(u, v):
     return '1a1436', [(seg(u, v, (0, 0), (0, .1), 12.4) & ~seg(u, v, (0, 0), (0, .1), 11.2), '19f0e0'), (m, 'ff2e93'), (m & (u > .5 - v * .42), 'ff9ad0')]
 
 
+def nightcap(u, v):
+    cap = (v < 4) & (v > -11 + .05 * (u + 1) ** 2) & (abs(u - v * .1) < 10.5); tail = seg(u, v, (6, -6), (12, 3), 4, 2)
+    return '3c2a5c', [(cap | tail, '9450bc'), (cap & (u < -4), '64308c'), (tail & (v > -1), '64308c'), (oval(u, v, 12, 6, 2.8, 2.8), 'f4ecff'), (seg(u, v, (-9, 5), (9, 5), 2.8), 'ece8f0'), (seg(u, v, (-9, 7), (9, 7), .8), '9088b0')]
+
+
 def smile(u, v): return 'e6d8ba', [(oval(u, v, -4, -3, 1.8, 2.4) | oval(u, v, 4, -3, 1.8, 2.4), '3a2a44')]
 
 
-STICKERS = {'basic': hopper, 'fire': flame, 'wild': paw, 'ritual': bell, 'clockwork': cog, 'neon': bolt, '': smile}
+STICKERS = {'basic': hopper, 'fire': flame, 'wild': paw, 'ritual': bell, 'clockwork': cog, 'neon': bolt, 'shadow': nightcap, '': smile}
 
 
 def lid(name):

@@ -107,8 +107,32 @@ func taleOf(key string) (Tale, int) {
 			return t, i
 		}
 	}
+	for i := range Worlds {
+		if k := questIn(Worlds[i].Host, key); k >= 0 {
+			return Worlds[i].Host, k
+		}
+	}
 	return nil, 0
 }
+
+// hosts is the quest that opens the next area of a world, nil if there is none or not
+// yet. It counts from the moment its area is open, whether the player has read it or not.
+func (p *Profile) hosts(w *World) *Errand {
+	for _, q := range w.Host {
+		if slices.Contains(p.Told, q.Key) {
+			continue
+		}
+		if !p.asks(&q) {
+			return nil
+		}
+		return &Errand{Key: q.Key, Have: p.Host[q.Key]}
+	}
+	return nil
+}
+
+// Favoured reports whether quests pay a favour besides, which is known from the first
+// flight on.
+func (p *Profile) Favoured() bool { return len(p.worlds()) > 1 }
 
 // Part is the place of the quest in its tale, counted from 1, and how many parts the
 // tale has. A quest that stands alone is part 0 of 0.
@@ -133,6 +157,17 @@ func (p *Profile) QuestsDone() int {
 		n += one(p.Errands[i].Done())
 	}
 	return n
+}
+
+// HostDone reports whether the reward of the host of a world waits.
+func (p *Profile) HostDone(w *World) bool {
+	e := p.hosts(w)
+	return e != nil && e.Done()
+}
+
+// Rewards reports whether somebody at the spot has a reward for the player.
+func (p *Profile) Rewards(w *World, s *Spot) bool {
+	return s.Host && p.HostDone(w) || (s.Host || s.Market) && p.QuestsDone() > 0
 }
 
 // asks reports whether a quest can be done now.
@@ -195,6 +230,15 @@ func (p *Profile) mendErrands() {
 // advance counts a deed in an area and returns the quests that are done now.
 func (p *Profile) advance(area string, d deed) []*Quest {
 	var done []*Quest
+	for i := range Worlds {
+		if e := p.hosts(&Worlds[i]); e != nil && !e.Done() && e.Quest().Area == area {
+			q := e.Quest()
+			p.Host[q.Key] = min(e.Have+q.count(d), q.Need)
+			if p.Host[q.Key] == q.Need {
+				done = append(done, q)
+			}
+		}
+	}
 	for i := range p.Errands {
 		e := &p.Errands[i]
 		q := e.Quest()
@@ -226,6 +270,17 @@ func (q *Quest) rewardText() string {
 // collect pays for an errand and hangs up the next one in its place.
 func (p *Profile) collect(i int) *Quest {
 	q := p.Errands[i].Quest()
+	p.pay(q)
+	p.Errands = slices.Delete(p.Errands, i, i+1)
+	p.Errands = slices.Insert(p.Errands, i, p.ask())
+	return q
+}
+
+// pay hands out the reward of a quest.
+func (p *Profile) pay(q *Quest) {
+	if p.Favoured() {
+		p.Favours++
+	}
 	p.Gold += q.Gold
 	p.Supplies += q.Supplies
 	p.Scrap += q.Scrap
@@ -235,55 +290,103 @@ func (p *Profile) collect(i int) *Quest {
 	if q.Thanks != "" {
 		p.Told = append(p.Told, q.Key)
 	}
-	p.Errands = slices.Delete(p.Errands, i, i+1)
-	p.Errands = slices.Insert(p.Errands, i, p.ask())
-	return q
 }
 
-// QuestBoard is the screen with the quests. Its first buttons are the quests.
+// QuestBoard is the screen with the quests. Its first buttons are the quests. At a host
+// their own comes first, if there is one.
 type QuestBoard struct {
 	ButtonList
-	Thanks [questsShown]*Quest // paid, and still there because of what is said in the end
+	World  *World // of the host, nil in the village
+	Line   string // what the host says
+	Rows   []QuestRow
 	back   func()
 	game   *Game
+	thanks []*Quest // by row, paid and still there because of what is said in the end
 }
 
-func (g *Game) showQuests(back func()) {
-	b := &QuestBoard{back: back, game: g}
+// QuestRow is a quest on the board.
+type QuestRow struct {
+	Errand
+	Host   bool   // it opens the next area
+	Thanks *Quest // paid, and this is what is said in the end
+	place  int    // among the errands
+}
+
+func (g *Game) showQuests(back func()) { g.showBoard(nil, back) }
+
+// meet leads to the host of a world: first to their town, then to the board.
+func (g *Game) meet(w *World, back func()) {
+	s := w.HostTown()
+	g.showStory([]Slide{{Key: "town_" + s.Key, Lines: g.saying(s)}}, func() {
+		if p := &g.Profile; !slices.Contains(p.Stops, s.Key) {
+			p.Stops = append(p.Stops, s.Key)
+			g.save()
+		}
+		g.showBoard(w, back)
+	})
+}
+
+func (g *Game) showBoard(w *World, back func()) {
+	b := &QuestBoard{World: w, back: back, game: g, thanks: make([]*Quest, questsShown+1)}
+	if w != nil {
+		b.Line = g.saying(w.HostTown())[0]
+	}
 	b.layout()
-	b.Selected = max(slices.IndexFunc(g.Profile.Errands, func(e Errand) bool { return e.Done() }), 0)
+	b.Selected = max(slices.IndexFunc(b.Rows, func(r QuestRow) bool { return r.Done() }), 0)
 	g.Screen = b
 }
 
 func (b *QuestBoard) layout() {
-	b.Buttons = b.Buttons[:0]
-	for i := range b.game.Profile.Errands {
-		label := b.game.Profile.Errands[i].Quest().Text
-		if b.Thanks[i] != nil {
+	p := &b.game.Profile
+	b.Rows, b.Buttons = b.Rows[:0], b.Buttons[:0]
+	if b.World != nil {
+		if q := b.thanks[questsShown]; q != nil {
+			b.Rows = append(b.Rows, QuestRow{Errand: Errand{Key: q.Key, Have: q.Need}, Host: true, Thanks: q})
+		} else if e := p.hosts(b.World); e != nil {
+			b.Rows = append(b.Rows, QuestRow{Errand: *e, Host: true})
+		}
+	}
+	for i, e := range p.Errands {
+		b.Rows = append(b.Rows, QuestRow{Errand: e, Thanks: b.thanks[i], place: i})
+	}
+	tall := int32(402) / int32(len(b.Rows))
+	for i := range b.Rows {
+		label := b.Rows[i].Quest().Text
+		if b.Rows[i].Thanks != nil {
 			label = TextNextQuest
 		}
-		b.Buttons = append(b.Buttons, Button{Label: label, Area: Rect{8, 76 + 134*int32(i), 624, 130}, Do: func() { b.answer(i) }})
+		b.Buttons = append(b.Buttons, Button{Label: label, Area: Rect{8, 76 + tall*int32(i), 624, tall - 4}, Do: func() { b.answer(b.Rows[i]) }})
 	}
 	b.Buttons = append(b.Buttons, Button{Label: textBack, Area: Corner, Do: b.back})
+	b.Selected = min(b.Selected, len(b.Buttons)-1)
 }
 
 // answer takes the reward of a quest, or says that it is not done yet. After the
 // thanks for a part of a tale the next quest shows up.
-func (b *QuestBoard) answer(i int) {
-	g := b.game
-	if b.Thanks[i] != nil {
-		b.Thanks[i] = nil
+func (b *QuestBoard) answer(r QuestRow) {
+	g, slot := b.game, r.place
+	if r.Host {
+		slot = questsShown
+	}
+	if r.Thanks != nil {
+		b.thanks[slot] = nil
 		b.layout()
 		return
 	}
-	if e := &g.Profile.Errands[i]; !e.Done() {
-		g.tell(fmt.Sprintf(textNotDone, e.Have, e.Quest().Need))
+	q := r.Quest()
+	if !r.Done() {
+		g.tell(fmt.Sprintf(textNotDone, r.Have, q.Need))
 		return
 	}
-	q := g.Profile.collect(i)
+	if r.Host {
+		g.Profile.pay(q)
+		delete(g.Profile.Host, q.Key)
+	} else {
+		g.Profile.collect(r.place)
+	}
 	g.save()
 	if q.Thanks != "" {
-		b.Thanks[i] = q
+		b.thanks[slot] = q
 	} else {
 		g.tell(fmt.Sprintf(textThanks, q.Who, q.rewardText()))
 	}

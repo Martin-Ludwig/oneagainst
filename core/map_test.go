@@ -21,7 +21,7 @@ func TestEveryAreaIsOnTheMap(t *testing.T) {
 		for j := range w.Spots {
 			if s := &w.Spots[j]; s.Area() != nil {
 				areas++
-			} else if s.Name == "" || (s.Stop == nil && s.Key != shipSpot && !s.Town()) {
+			} else if s.Name == "" || (s.Stop == nil && j > 0 && !s.Soon && !s.Town()) {
 				t.Errorf("%s: %q is neither an area nor a town nor the ship", w.Name, s.Key)
 			}
 		}
@@ -105,7 +105,7 @@ func TestTheMapShowsWhereTheStoryGoesOn(t *testing.T) {
 		{9, []string{"wild", "neon"}, "basic"},
 		{4, []string{"basic", "fire", "wild", "ritual"}, "clockwork"},
 		{1, []string{"basic", "fire", "wild", "ritual", "clockwork", "neon"}, "dawn"},
-		{9, []string{"basic", "fire", "wild", "ritual", "clockwork", "neon", "dawn"}, ""},
+		{9, []string{"basic", "fire", "wild", "ritual", "clockwork", "neon", "dawn"}, shipSpot},
 	}
 	for _, test := range tests {
 		p := Profile{Rank: test.rank}

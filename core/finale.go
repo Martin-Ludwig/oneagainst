@@ -12,7 +12,7 @@ var firstLight = Area{
 		ID: "dawn", Name: "First Light", Place: "First Light", Color: "#FFC46B", Spark: "#FFF1CF",
 		Boss: magpie,
 	},
-	Parts: len(Parts), Stages: 1, Gold: 8, Duel: true, Teaches: Burn,
+	Parts: 6, Stages: 1, Gold: 8, Duel: true, Teaches: Burn,
 	Challenges: []Challenge{
 		{bossKey, Goal{"Beat " + magpie.Name, (*Run).won, noStatus}},
 		{"perfects", perfectsInARow(10)},
@@ -34,7 +34,7 @@ func (g *Game) enter(a Area) {
 	if !g.Profile.beaten(a.ID) {
 		scenes = g.Profile.visits()
 	}
-	g.tellOnce(append(scenes, meeting), start)
+	g.tellOnce(append(scenes, WorldOf(a).Meeting), start)
 }
 
 // opponent is the kind of the foe that waits on the stage of the run.

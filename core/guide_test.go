@@ -21,8 +21,10 @@ func TestGuideKeepsSecrets(t *testing.T) {
 	g := NewGame(Options{})
 	var secrets []string
 	for _, w := range Worlds {
-		secrets = append(secrets, w.Finale.Place, w.Finale.Boss.Name)
-		for _, a := range w.Areas {
+		if w.Finale.Set != nil {
+			secrets = append(secrets, w.Finale.Place)
+		}
+		for _, a := range w.places() {
 			secrets = append(secrets, a.Boss.Name)
 			for _, k := range a.Enemies {
 				secrets = append(secrets, k.Name)

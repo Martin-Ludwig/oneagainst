@@ -16,10 +16,10 @@ func complete(parts int) *Game {
 }
 
 func TestTheRoofOpensWithTheSixthPart(t *testing.T) {
-	for parts := range len(Parts) + 1 {
+	for parts := range firstLight.Parts + 1 {
 		g := complete(parts)
 		g.Profile.Rank = 50 // which does not help
-		if parts == len(Parts) {
+		if parts == firstLight.Parts {
 			g.Profile.Rank = 1 // and is not needed
 		}
 		g.showMap("ship")
@@ -27,17 +27,17 @@ func TestTheRoofOpensWithTheSixthPart(t *testing.T) {
 			tap(t, g, firstLight.Place)
 		}
 		tap(t, g, textGo)
-		if m, ok := g.Screen.(*Menu); (ok && m.Kind == Briefing) != (parts == len(Parts)) {
+		if m, ok := g.Screen.(*Menu); (ok && m.Kind == Briefing) != (parts == firstLight.Parts) {
 			t.Errorf("with %d parts the roof is open: %v", parts, ok)
 		}
-		if note, _ := g.Note(); parts < len(Parts) && note != "Needs 6 ship parts" {
+		if note, _ := g.Note(); parts < firstLight.Parts && note != "Needs 6 ship parts" {
 			t.Errorf("the closed roof answers %q", note)
 		}
 	}
 }
 
 func TestTheRoofHasNoScouts(t *testing.T) {
-	g := complete(len(Parts))
+	g := complete(firstLight.Parts)
 	g.Profile.Gold = 1000
 	g.showBriefing(firstLight)
 	if i := g.Screen.(*Menu).with(KeyY); i >= 0 {
@@ -47,7 +47,7 @@ func TestTheRoofHasNoScouts(t *testing.T) {
 
 // The talk comes before the first fight, the epilogue after the first victory.
 func TestTheFinaleTellsItsStoryOnce(t *testing.T) {
-	g := complete(len(Parts))
+	g := complete(firstLight.Parts)
 	slides := func(want []Slide) {
 		t.Helper()
 		for i := range want {
@@ -100,7 +100,7 @@ func TestTheFinaleTellsItsStoryOnce(t *testing.T) {
 	if m, ok := g.Screen.(*Menu); !ok || m.Kind != Town {
 		t.Fatalf("the epilogue leads to %T", g.Screen)
 	}
-	if g.Profile.Aim() != textFlies {
+	if g.Profile.Aim() != Worlds[1].Aims.Fly {
 		t.Errorf("the aim is still %q", g.Profile.Aim())
 	}
 
@@ -109,8 +109,8 @@ func TestTheFinaleTellsItsStoryOnce(t *testing.T) {
 	fight(true)
 	atTheRoof()
 	g.Update(Input{Back: true}, 0)
-	if m, ok := g.Screen.(*Map); !ok || m.Spot().Key != firstLight.ID {
-		t.Error("back does not lead to the roof on the map")
+	if m, ok := g.Screen.(*Map); !ok || m.Spot().Key != shipSpot {
+		t.Error("the map does not show that the ship flies")
 	}
 }
 
@@ -172,7 +172,7 @@ func TestVisitsComeWithTheParts(t *testing.T) {
 func TestEveryChallengeOfTheWorldCounts(t *testing.T) {
 	w := &Worlds[0]
 	i := slices.IndexFunc(w.Achievements, func(a Achievement) bool { return a.Key == "challenges" })
-	if _, need := w.Achievements[i].Progress(&Profile{}, w); need != 5*len(Places()) {
-		t.Errorf("%q needs %d, want %d", w.Achievements[i].Text, need, 5*len(Places()))
+	if _, need := w.Achievements[i].Progress(&Profile{}, w); need != 5*len(w.places()) {
+		t.Errorf("%q needs %d, want %d", w.Achievements[i].Text, need, 5*len(w.places()))
 	}
 }
