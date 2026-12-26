@@ -21,6 +21,7 @@ import sprig, bristle, sporecap, oldstag, pebbler, mudling, quarryking, snowhare
 import dandelion, gnome, toast, sloth, rabbit, brick, penguin, weathercock
 import tapemeasure, clip, paperstack, surveyor, surveyor_short, beige, archivist, cabinet, inspector, desk
 import depot_props, crate, label, rolling_ladder, packer, stocktaker, stopper, claimant, emil
+import winter_props, letterbox, sunshade, peppermill, beachball, sirshovel, nosedealer, lifeguard, nanaflake
 from raster import Canvas, crag, hexc, rot, slab
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -375,7 +376,7 @@ def props():
         'candle': [soul(i) for i in range(4)],
         'graves': [hay(3, 22, 13, 15, 3), grave(5, 30, 22, (('round', -4, 19, 6.2, -9, 14), ('candle', 7, 4, 1.5, 0, 0), ('candle', 10.5, 2.4, 1.4, 0, 0))), hay(8, 18, 9, 11, 2),
                    grave(9, 30, 27, (('broken', 5, 15, 5.6, 12, -16), ('pillar', -6, 22, 3.8, -5, 20)))],
-    } | jungle_props.sets() | shore.sets() | desk.sets() | depot_props.sets() | {'early': early()}
+    } | jungle_props.sets() | shore.sets() | desk.sets() | depot_props.sets() | winter_props.sets() | {'early': early()}
     ims = [i for s in sets.values() for i in s]
     pos, H = pack([(i.shape[1], i.shape[0]) for i in ims], 128)
     sheet = np.zeros((H, 128, 4), np.uint8)
@@ -399,8 +400,8 @@ if __name__ == '__main__':
           'var atlas = map[string]map[string][]frame{']
     with ProcessPoolExecutor(4) as ex:
         figs = [(m.__name__, m.frames(), m.draw, m.OX, m.OY, m.H) for m in (hero, partner)]
-        figs[1:1] = [(f'hero_{k}', hero.frames(), getattr(hero, f'draw_{k}'), hero.OX, hero.OY, hero.H) for k in ('dusk', 'daybreak', 'low', 'splinter', 'salt', 'brush', 'double', 'patch', 'sewn')]
-        figs[-1:-1] = [(f'partner_{k}', partner.frames(), getattr(partner, f'draw_{k}'), partner.OX, partner.OY, partner.H) for k in ('court', 'plain')]
+        figs[1:1] = [(f'hero_{k}', hero.frames(), getattr(hero, f'draw_{k}'), hero.OX, hero.OY, hero.H) for k in ('dusk', 'daybreak', 'low', 'splinter', 'salt', 'brush', 'double', 'patch', 'sewn', 'spade', 'knit')]
+        figs[-1:-1] = [(f'partner_{k}', partner.frames(), getattr(partner, f'draw_{k}'), partner.OX, partner.OY, partner.H) for k in ('court', 'plain', 'vest')]
         for k in ('hopper', 'blue', 'locust'):
             w, h, ox, oy = hopper.KINDS[k]['size']; figs.append((k, hopper.frames(k), hopper.draw, ox, oy, h))
         for m in (wick, bellows, slagback, mother, windup, cuckoo, polisher, keeper, zombie, ghoul, phantom, lich, ape, spider, troll, mantis, scrapcat, doorman, patchwork, mainframe, magpie, gavel,
@@ -409,12 +410,14 @@ if __name__ == '__main__':
                   sprig, bristle, sporecap, oldstag, pebbler, mudling, quarryking, snowhare, icefisher, frozensailor, lakequeen, sparkfly, deckhand, oldcaptain, puddle,
                   tapemeasure, clip, paperstack, surveyor, surveyor_short, beige, archivist, cabinet, inspector,
                   dandelion, gnome, toast, sloth, rabbit, brick, penguin, weathercock,
-                  crate, label, rolling_ladder, stocktaker, emil):
+                  crate, label, rolling_ladder, stocktaker, emil,
+                  letterbox, sunshade, peppermill, beachball, sirshovel, lifeguard, nanaflake):
             w, h, ox, oy = m.SIZE; figs.append((m.__name__, m.frames(), m.draw, ox, oy, h))
         # those who change while one fights them: as they come, and then every other state under its number
         states = [(packer, '' if n == 4 else f'_{n}', packer.frames(), dict(wrap=n)) for n in range(4, -1, -1)]
         states += [(stopper, '', stopper.frames(), {}), (stopper, '_leak', stopper.frames(leak=2.), {})]
         states += [(claimant, '' if n == 5 else f'_{n - 1}', claimant.frames(n), dict(size=n, gone=tuple(range(5 - n)))) for n in range(5, 0, -1)]
+        states += [(nosedealer, '' if n == 5 else f'_{n}', nosedealer.frames(n), {}) for n in range(5, -1, -1)]
         for m, state, frames, kw in states:
             w, h, ox, oy = m.SIZE; figs.append((m.__name__ + state, frames, partial(m.draw, **kw), ox, oy, h))
         for name, fr, fn, ox, oy, h in figs:

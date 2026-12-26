@@ -73,7 +73,6 @@ func (r *Run) shut(dt time.Duration) {
 	}
 	l.Steps = LidSteps
 	hero.rest()
-	foe.floor, foe.HP = 0, 0
 	r.cleared()
 	r.watch(true)
 }

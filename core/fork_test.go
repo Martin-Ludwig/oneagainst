@@ -82,7 +82,8 @@ func TestForksOfARun(t *testing.T) {
 func TestDriftedFoeIsStronger(t *testing.T) {
 	r := atFork(t, NewGame(Options{}), forked())
 	drifted := r.Fork.Roads[1].Foe
-	plain := kindOf(r.Area.ID, drifted.ID)
+	kinds := slices.Concat(r.Area.Enemies, r.Area.Guests)
+	plain := kinds[slices.IndexFunc(kinds, func(k EnemyKind) bool { return k.ID == drifted.ID })]
 	if drifted.HP != plain.HP*driftedHP/100 || drifted.Power != plain.Power*driftedPower/100 {
 		t.Errorf("%d HP and power %d, usually %d and %d", drifted.HP, drifted.Power, plain.HP, plain.Power)
 	}
