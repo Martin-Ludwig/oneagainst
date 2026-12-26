@@ -6,6 +6,7 @@ import cv2
 from model import FLIP, Model, V, record, rot, unit
 import craft
 from people import cast, riva, tau
+from clock import disc
 from raster import slab
 from sets import *
 from trace import screen
@@ -252,6 +253,10 @@ def minute(W, H, spp):
     for i in range(12): q = i * np.pi / 6; L = 15 if i % 3 == 0 else 8; box(sc, C + V(np.sin(q), np.cos(q), 0) * (R0 * .93 - L / 2) + V(0, 0, 10), (3 if i % 3 == 0 else 1.8, L / 2, 1), WD, .5, T=rot('z', -30 * i), ink=1)
     for ang, L, w in ((-6, 92, 3.4), (-30.5, 62, 5)): T = rot('z', -ang); box(sc, C + T @ V(0, L * .42, 14 + w), (w, L * .56, 1.4), ('100c20', '241c38', '403454', '685878'), 1, T=T, ink=1)
     m = Model(); m.mats.update(clock.METAL); clock.gear(m, V(-196, 120, -190), np.eye(3), 62, 22, 0, 'brass', 'copper', 7); clock.gear(m, V(-128, 214, -184), np.eye(3), 38, 14, 8, 'copper', 'brass', 6); clock.gear(m, V(198, 190, -186), np.eye(3), 52, 18, 4, 'copper', 'brass', 7); clock.gear(m, V(228, 92, -180), np.eye(3), 56, 20, 0, 'brass', 'copper', 7); clock.gear(m, V(-236, 24, -176), np.eye(3), 44, 16, 0, 'copper', 'brass', 6)
+    m.mats.update(craft.MATS)
+    for (x, y, z), r, w in (((-196, 120, -190), 62, 7), ((-128, 214, -184), 38, 6), ((198, 190, -186), 52, 7), ((228, 92, -180), 56, 7), ((-236, 24, -176), 44, 6)):          # ribs, rings and screws on the wheels
+        p = V(x - np.sign(x) * w, y, z); at = lambda q: V(0, np.cos(q), np.sin(q)); craft.ringof(m, p, r * .80, 2.2, 'copper', craft.SIDE); craft.ringof(m, p, r * .36, 2.4, 'trim', craft.SIDE)
+        for i in range(6): d, e = at(i * np.pi / 3 + r), at(i * np.pi / 3 + r + .52); m.tube([p + d * r * .38, p + d * r * .79], [2.6, 1.8], 'copper'); m.hull(p + e * r * .58, disc(1, r * .13, 18), 'dark'); m.blob(p + e * r * .885, 1.7, 'bare'); m.blob(p + e * r * .27, 1.5, 'bare')
     m.tube([V(-196, 120, -260), V(-196, 120, -170)], [9], 'brass'); m.tube([V(198, 190, -260), V(198, 190, -170)], [8], 'brass'); m.put(sc, ink=1, grain=.2)
     for x in (-88, 92): tube(sc, [(x, 330, -120), (x, 150, -120)], [.9], BR, 8); tube(sc, [(x, 150, -120), (x, 112, -120)], [8.5], BR, 24, ink=1)
     sc.light((0, 146, -170), 'ffe0a0', 2.3, 34, 170)
