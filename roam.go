@@ -68,7 +68,10 @@ func (h *hud) roaming(g *core.Game, r *core.Roam, view *scene) {
 		h.roamed(r)
 		return
 	}
-	h.roamHUD(r, x, y)
+	if r.Opened == 0 {
+		h.roamHUD(r, x, y)
+		h.thumb(r.Thumb())
+	}
 	if r.Burst > 0 {
 		h.burst(r)
 	}
@@ -140,7 +143,10 @@ func (h *hud) folk(g *core.Game, r *core.Roam, x, y float32) {
 				h.shine(sx, sy-10, 60+20*pulse(0.7), 60+20*pulse(0.7), with(gold, 0.5))
 				h.mark("packSmall", sx, sy, 2, solid, amber)
 			case r.Phase == core.AtChest:
-				h.chest(sx, sy)
+				h.chest(sx, sy, r.Opened)
+			case s.Kind == core.Candle:
+				h.candle(sx, sy, s.Done)
+			case s.Kind == core.Thicket: // only its grass is there
 			default:
 				h.board(sx, sy, r.Phase == core.AtBoard)
 			}
@@ -234,17 +240,84 @@ func (h *hud) board(x, foot float32, fresh bool) {
 	}
 }
 
-func (h *hud) chest(x, foot float32) {
+// chestSize is a cell in the sheet made by art/chest.py, with the middle of the floor.
+var chestSize = struct{ w, h, x, y float32 }{112, 112, 56, 94}
+
+// chest stands there shut, and opens in opened.
+func (h *hud) chest(x, foot float32, opened time.Duration) {
 	x, foot = round(x), round(foot)
-	h.shine(x, foot-14, 130+20*pulse(0.6), 100, with(gold, 0.6))
-	wood, dark := rl.Color{R: 168, G: 100, B: 58, A: 255}, rl.Color{R: 74, G: 40, B: 40, A: 255}
-	box(x-24, foot-32, 48, 32, dark)
-	box(x-22, foot-30, 44, 12, wood)
-	box(x-22, foot-16, 44, 14, wood)
-	for _, band := range [...]float32{-22, -2, 18} {
-		box(x+band, foot-30, 4, 28, gold)
+	t := float32(opened) / float32(time.Second)
+	lift := smooth((t - 0.35) / 0.55) // it shakes first
+	if opened > 0 && t < 0.35 {
+		x += round(2 * sin(t*70))
 	}
-	box(x-4, foot-20, 8, 8, gold)
+	h.shine(x, foot-22, 190+30*pulse(0.6)+190*lift, 120+150*lift, with(gold, 0.45+0.4*lift))
+	rl.DrawEllipse(int32(x), int32(foot-4), 42, 15, with(ink, 0.45))
+	sheet := h.roam["chest"]
+	frames := float32(sheet.Width) / chestSize.w
+	at := float32(int(lift * (frames - 1)))
+	rl.DrawTexturePro(sheet, rl.Rectangle{X: at * chestSize.w, Width: chestSize.w, Height: chestSize.h},
+		rl.Rectangle{X: x - chestSize.x, Y: foot - chestSize.y, Width: chestSize.w, Height: chestSize.h}, rl.Vector2{}, 0, rl.White)
+	if lift == 0 { // a glint wanders over it now and then
+		if g := float32(math.Mod(rl.GetTime(), 2.6)); g < 0.5 {
+			h.shine(x-26+g*100, foot-34, 34*sin(g*2*rl.Pi), 34*sin(g*2*rl.Pi), rl.White)
+		}
+		return
+	}
+	// Light comes out of it, and everything that glitters.
+	rl.BeginBlendMode(rl.BlendAdditive)
+	for i := range 7 {
+		turn := (float32(i)-3)*0.27 + 0.06*sin(t*2+float32(i))
+		long, wide := 250*lift, 0.05+0.03*sin(t*3+float32(i)*2)
+		tip := func(a float32) rl.Vector2 { return rl.Vector2{X: x + sin(a)*long, Y: foot - 40 - cos(a)*long} }
+		rl.DrawTriangle(tip(turn+wide), tip(turn-wide), rl.Vector2{X: x, Y: foot - 34}, with(gold, 0.22*lift))
+	}
+	rl.EndBlendMode()
+	for i := range 26 {
+		f := float32(i)
+		age := t - 0.6 - 0.035*f
+		if age <= 0 {
+			continue
+		}
+		px := x + sin(f*2.4)*(18+70*age)
+		py := foot - 44 - (150+40*sin(f*1.7))*age + 170*age*age
+		if py > foot+18 {
+			continue
+		}
+		c := [...]rl.Color{gold, amber, rl.White}[i%3]
+		size := float32(4 + 2*(i%2))
+		box(round(px)-1, round(py)-1, size+2, size+2, ink)
+		box(round(px), round(py), size, size, c)
+	}
+}
+
+// candle stands on its own wax and waits to be lit.
+func (h *hud) candle(x, foot float32, lit bool) {
+	x, foot = round(x), round(foot)
+	box(x-9, foot-6, 18, 6, ink)
+	box(x-7, foot-6, 14, 4, ivory)
+	box(x-5, foot-24, 10, 20, ink)
+	box(x-3, foot-22, 6, 18, ivory)
+	box(x+1, foot-22, 2, 18, locked)
+	box(x-1, foot-26, 2, 4, ink)
+	if lit {
+		h.shine(x, foot-30, 120+16*pulse(1.9), 120+16*pulse(1.9), with(amber, 0.6))
+		tall := 8 + 2*round(pulse(3))
+		box(x-3, foot-26-tall, 6, tall, amber)
+		box(x-1, foot-26-tall/2, 2, tall/2, rl.White)
+	}
+}
+
+// thumb shows the stick under the finger, as long as it is on the picture.
+func (h *hud) thumb(s *core.Stick) {
+	if s == nil {
+		return
+	}
+	x, y := float32(s.From.X), float32(s.From.Y)
+	at := rl.Vector2{X: x, Y: y}
+	rl.DrawCircleV(at, core.StickReach+8, with(ink, 0.3))
+	rl.DrawRing(at, core.StickReach+4, core.StickReach+8, 0, 360, 40, with(ivory, 0.6))
+	rl.DrawCircleV(rl.Vector2{X: float32(s.To.X), Y: float32(s.To.Y)}, 20, with(ivory, 0.6))
 }
 
 // roamHUD is what lies over the map while the hero walks.
@@ -266,7 +339,7 @@ func (h *hud) roamHUD(r *core.Roam, x, y float32) {
 		}
 	} else {
 		h.leave(0.9)
-		h.text(goal(r), 320, 12, 2, 0.5, ivory)
+		h.text(r.Goal(), 320, 12, 2, 0.5, ivory)
 		h.life(r, 320, 36)
 	}
 	h.mark("path", 602, 50, 2, solid, ivory)
@@ -289,13 +362,13 @@ func (h *hud) roamHUD(r *core.Roam, x, y float32) {
 	}
 }
 
-// goal is the next step, with how much of it is done.
-func goal(r *core.Roam) string {
+// aim is what the large map has as its headline.
+func aim(r *core.Roam) string {
 	if r.Phase != core.OnQuests {
 		return r.Goal()
 	}
 	done, all := r.QuestsDone()
-	return r.Goal() + " " + strconv.Itoa(done) + "/" + strconv.Itoa(all)
+	return "Quests " + strconv.Itoa(done) + "/" + strconv.Itoa(all)
 }
 
 // life is a bar with the HP, and the level beside it.
@@ -394,7 +467,7 @@ func (h *hud) wholeMap(g *core.Game, r *core.Roam) {
 
 	rl.DrawRectangleGradientV(0, 0, screenWidth, 84, with(ink, 0.8), with(ink, 0))
 	h.leave(0.9)
-	h.text(goal(r), 320, 24, 3, 0.5, ivory)
+	h.text(aim(r), 320, 24, 3, 0.5, ivory)
 }
 
 // roamed is the end of the trip.

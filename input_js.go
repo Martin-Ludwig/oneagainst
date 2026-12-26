@@ -45,26 +45,29 @@ func newInputReader() func() core.Input {
 			return nil
 		}))
 	}
-	place := func(e js.Value) *core.Point {
+	// raw is where a finger is, also beside the picture.
+	raw := func(e js.Value) core.Point {
 		rect := canvas.Call("getBoundingClientRect") // the canvas is scaled by CSS
 		x := (e.Get("clientX").Float() - rect.Get("left").Float()) * screenWidth / rect.Get("width").Float()
 		y := (e.Get("clientY").Float() - rect.Get("top").Float()) * screenHeight / rect.Get("height").Float()
-		// The borders beside and below the picture belong to the buttons there.
-		if y >= 330 {
-			x, y = min(max(x, 0), screenWidth-1), min(y, screenHeight-1)
-		}
-		return &core.Point{X: int32(x), Y: int32(y)}
+		return core.Point{X: int32(x), Y: int32(y)}
 	}
 	listen(document, "pointerdown", func(e js.Value) {
-		at := place(e)
-		waiting = append(waiting, core.Input{Tap: at})
+		at := raw(e)
+		tap := at
+		// The borders beside and below the picture belong to the buttons there.
+		if tap.Y >= 330 {
+			tap.X, tap.Y = min(max(tap.X, 0), screenWidth-1), min(tap.Y, screenHeight-1)
+		}
+		waiting = append(waiting, core.Input{Tap: &tap})
 		if finger == nil {
-			finger, pointer = at, e.Get("pointerId").Int()
+			finger, pointer = &at, e.Get("pointerId").Int()
 		}
 	})
 	listen(document, "pointermove", func(e js.Value) {
 		if finger != nil && e.Get("pointerId").Int() == pointer {
-			finger = place(e)
+			at := raw(e)
+			finger = &at
 		}
 	})
 	for _, event := range [...]string{"pointerup", "pointercancel"} {
