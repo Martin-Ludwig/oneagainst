@@ -33,7 +33,7 @@ if __name__ == '__main__':
     for x, a, t in ((130, him('shoot'), 'schießt'), (380, him('stab'), 'sticht zu'), (640, him('rest'), 'Dolch steckt'), (850, her('shoot'), 'Hand'), (1030, her('block'), 'Schild'), (1210, her('whip'), 'Arm als Kette'), (1480, her('rest'), 'zu Hause')):
         put(S, a[0], x, 880, 3); d.text((x, 910), t, font=font, fill=(255, 244, 220, 255), anchor='ma')
     for x, a in ((280, him('idle')), (560, him('shoot')), (1000, her('idle')), (1240, her('whip'))): put(S, a[0], x, 1200, 3, True)
-    S.convert('RGB').save(f'{OUT}/duo-8.png')
+    S.convert('RGB').save(f'{OUT}/duo-9.png')
     S = Image.new('RGB', (1290, 490), PALE[:3])
     for i, im in enumerate((fight('meadow', 'hopper', him('shoot'), her('idle'), 'gun', True), fight('graveyard', 'zombie', her('whip'), him('idle')), fight('cinder', 'wick', him('stab'), her('idle')), fight('jungle', 'ape', her('block'), him('idle')))): S.paste(im, (i % 2 * 650, i // 2 * 250))
-    S.save(f'{OUT}/duo-8-im-kampf.png')
+    S.save(f'{OUT}/duo-9-im-kampf.png')

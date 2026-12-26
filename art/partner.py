@@ -64,10 +64,10 @@ def machine_arm(s):
     s.hands[1] = hand; s.fist = q(18)
     if p.get('open'):                                               # her fingers are stretched and their tips glow
         c.hull(q(15.0), slab(3.2, 4.4, 4.2, 1.6), 'iron', R=B)
-        for y, deg, long in ((4.2, 24, 11.4), (1.5, 9, 13.8), (-1.3, -6, 13.6), (-4.0, -20, 11.2)):
+        for y, deg, long in ((4.0, 8, 12.8), (1.4, 1, 14.0), (-1.3, -7, 13.0), (-3.9, -16, 10.4)):
             a = np.radians(deg); u = V(np.cos(a), np.sin(a), 0); m = V(17.4, y, 1.6) + u * long * .5; t = m + (rot('z', -deg * .55) @ u) * long * .62
             c.tube([q(16.6, y, 1.6), q(*m), q(*t)], [1.7, 1.45, 1.1], 'fist'); c.blob(q(*m), 1.6, 'dark'); c.blob(q(*t), 1.7, 'lamp')
-        c.tube([q(13.6, -3.6, 4), q(16.6, -6.6, 5.4), q(20.0, -7.4, 5.4)], [1.7, 1.5, 1.2], 'plate'); s.fist = q(28)
+        c.tube([q(13.0, 3.8, 4), q(15.6, 8.0, 5.0), q(19.4, 10.4, 5.0)], [1.9, 1.7, 1.3], 'fist'); s.fist = q(28)
     else:
         c.hull(q(15.4), slab(3.0, 4.8, 4.6, 1.6), 'iron', R=B); c.hull(q(19.6), slab(2.4, 5.2, 4.6, 1.4), 'fist', R=B)          # back of the hand, then the fingers bent over
         c.tube([q(14.0, 4.6, 3.6), q(17.8, 5.4, 5.0)], [1.9, 1.6], 'plate')                                                       # thumb

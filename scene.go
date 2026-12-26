@@ -603,7 +603,7 @@ func (a *actor) strike(m *core.Move) string {
 		return "come"
 	case m.Cast:
 		return "cast"
-	case m.Interrupts():
+	case m.Interrupts() && (!a.hers() || m.Skill.ID == "basic_kick"):
 		return "kick"
 	case m.Big:
 		return "final"

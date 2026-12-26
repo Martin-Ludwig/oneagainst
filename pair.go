@@ -118,7 +118,7 @@ func (a *actor) jumps(m *core.Move) bool { return !m.Cast && !a.shoots(m) && !a.
 // reach is the share of the way to the foe that m takes. Her arm is long.
 func (a *actor) reach(m *core.Move) float32 {
 	if a.hers() && a.strike(m) == "stab" {
-		return 0.6
+		return 0.8
 	}
 	return 1
 }
