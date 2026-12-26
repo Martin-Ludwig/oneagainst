@@ -283,12 +283,12 @@ def earth():
 
 
 def carrier():
-    """What Mainframe saw: Another, who carries the core through the rain. Gently, with both hands."""
+    """What Mainframe saw: Another, who carries the core through the rain. Gently, with one arm behind it and one in front."""
     import another
-    hold = another.draw(another.frames()['carry'][0])[0]; f = another.W - another.OX, another.H - another.OY; img = np.zeros((130, 130, 4), np.uint8); y, x = 118 - f[1], 80 - f[0]
+    p = another.frames()['carry'][0]; hold = another.draw(p)[0]; f = another.W - another.OX, another.H - another.OY; img = np.zeros((130, 130, 4), np.uint8); y, x = 118 - f[1], 80 - f[0]
     def lay(p, y, x): q = img[y:y + p.shape[0], x:x + p.shape[1]]; m = p[:q.shape[0], :q.shape[1], 3] > 0; q[m] = p[:q.shape[0], :q.shape[1]][m]
-    lay(hold, y, x); small = finish(core())[::2, ::2]; lay(small, 118 - 14 - small.shape[0] + 4, 61 - small.shape[1] // 2)
-    hand = hold.copy(); hand[:f[1] - 32] = 0; hand[f[1] - 18:] = 0; hand[:, f[0] - 9:] = 0; lay(hand, y, x)
+    lay(hold, y, x); small = finish(core())[::2, ::2]; lay(small, 118 - 14 - small.shape[0] + 4, 65 - small.shape[1] // 2)
+    lay(another.near_arm(p), y, x)
     return img
 
 
