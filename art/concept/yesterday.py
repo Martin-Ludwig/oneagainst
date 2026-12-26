@@ -1,0 +1,211 @@
+"""Concept drawings of the fourteenth act (SPOILER for Martin): python3 art/concept/yesterday.py <folder> [picture ...]"""
+import os, sys
+from concurrent.futures import ProcessPoolExecutor
+import numpy as np
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from stage import *
+from august import line_up
+import hero, partner
+OUT = sys.argv[1] if len(sys.argv) > 1 else '/tmp/yes'
+BACK = 'dce0ec'
+
+
+def of(name, an='idle', i=1, **kw):
+    m = __import__(name); return m.draw(m.frames()[an][i] | kw)[0], m.OX, m.H - m.OY
+
+
+def tau(an='idle', i=1, look='child', **kw):
+    p = dict(hero.stills(), **{k: v[min(i, len(v) - 1)] for k, v in hero.frames().items()})[an]; return getattr(hero, 'draw_' + look)(p | kw)[0], hero.OX, hero.H - hero.OY
+
+
+def riva(an='idle', i=1, look='child', **kw):
+    p = dict(partner.stills(), **{k: v[min(i, len(v) - 1)] for k, v in partner.frames().items()})[an]; return getattr(partner, 'draw_' + look)(p | kw)[0], partner.OX, partner.H - partner.OY
+
+
+def line(name, rows, **kw): line_up(f'{OUT}/{name}.png', rows, back=BACK, **kw)
+
+
+def children():
+    line('tau-und-riva', [[('Tau, big', tau(look='spade')), ('Tau', tau()), ('Tau, no weapons', tau('rest', bare=True)), ('Riva', riva()), ('Mask up', riva('rest', mask='up', tool=False)), ('Riva, big', riva(look='parcel'))]], k=3, width=1700)
+
+
+def moves(who, F, name):
+    N = list(F); rows = [N[i:i + 7] for i in range(0, len(N), 7)]
+    line(name, [[(n.replace('_', ' ').capitalize(), who(n, len(F[n]) // 2)) for n in r] for r in rows], width=1700)
+
+
+def tau_moves(): moves(tau, hero.frames(), 'tau-posen')
+def riva_moves(): moves(riva, partner.frames(), 'riva-posen')
+
+
+def bosses():
+    P = __import__('postsnail'); s = lambda n, i=0: (P.draw(P.fight()[n][i])[0], P.OX, P.H - P.OY)
+    line('night-mayor', [[(t, of('nightboy', *q)) for t, *q in r] for r in ((('Awake', 'idle', 1), ('Torch, drawn', 'wind', 2), ('Torch', 'slash', 0), ('Not Tired, drawn', 'raise', 3), ('Not Tired', 'final', 1)), (('Yawns', 'yawn', 1), ('Naps', 'nap', 1), ('Hit', 'hurt', 0), ('Beaten', 'down', 3), ('Falls asleep', 'down', 1)))], width=1300)
+    line('quarry-prince', [[(t, of('quarryprince', *q)) for t, *q in r] for r in ((('Calm', 'idle', 1), ('Shovel, drawn', 'wind', 2), ('Shovel', 'slash', 0), ('Bucket, drawn', 'raise', 3), ('Bucket', 'final', 1)), (('Builds', 'build', 1), ('Tower stands', 'build', 3), ('Looks after it', 'stare', 1), ('Hit', 'hurt', 0), ('Beaten', 'down', 3)))], width=1400)
+    line('tablecloth', [[(t, of('tablecloth', *q)) for t, *q in r] for r in ((('Calm', 'idle', 1), ('Fold, drawn', 'wind', 2), ('Fold', 'slash', 0), ('Smooth Out, drawn', 'raise', 3), ('Smooth Out', 'final', 1)), (('Pulled away', 'pulled', 0), ('Every glass stands', 'pulled', 2), ('Hit, it clinks', 'hurt', 0), ('Beaten', 'down', 1), ('Folded', 'down', 3)))], width=1500)
+    line('postmaster-snail', [[(t, s(*q)) for t, *q in r] for r in ((('Trail wet', 'idle', 1), ('Trail dry', 'dry', 1), ('Postmark, drawn', 'wind', 2), ('Postmark', 'slash', 1)), (('Mail Sack, drawn', 'raise', 3), ('Mail Sack', 'final', 1), ('Hit', 'hurt', 0), ('One August', 'fetch_august', 1)), (('One laugh', 'fetch_laugh', 1), ('One blue', 'fetch_blue', 1), ('Closed', 'shut'), ('Somebody rings', 'ring')), (('A crack', 'crack', 0), ('Wider', 'crack', 2), ('Without his cap', 'bare', 1)))], width=1500)
+    line('gross-und-klein', [[('Night Mayor', of('nightmayor')), ('aged seven', of('nightboy')), ('Quarry King', of('quarryking')), ('aged six', of('quarryprince')), ('Tau', tau()), ('Riva', riva())]], width=1300)
+
+
+def foes():
+    row = lambda n, big, q: [(t, of(n, *a)) for t, *a in q] + ([(big, of(n, big=1.))] if big else [])
+    line('gegner', [row('kite', 'Highest Kite', (('Kite', 'idle', 1), ('Dives', 'slash', 0), ('Throws its reel', 'stab', 0), ('Hit', 'hurt', 0), ('Beaten', 'down', 2))), row('deckchair', None, (('Deck Chair', 'idle', 1), ('Inviting', 'wind', 2), ('Snaps', 'slash', 0), ('Guard', 'guard', 2), ('Hit', 'hurt', 0), ('Beaten', 'down', 2))),
+        row('napkin', 'Proudest Swan', (('Napkin', 'idle', 1), ('Pecks', 'slash', 0), ('Guard', 'guard', 2), ('Hit', 'hurt', 0), ('Beaten', 'down', 2))), row('hopperegg', 'Fastest Egg', (('Hopper, an egg', 'idle', 1), ('Ducks', 'wind', 2), ('Jumps', 'slash', 0), ('Hit', 'hurt', 0), ('Beaten', 'down', 2)))], width=1500)
+
+
+def shapes():
+    """Black outlines: who is new, and who stands beside them."""
+    B = lambda q: (np.where(q[0][..., 3:] > 200, 255, 0).astype(np.uint8) * np.ones(4, np.uint8), *q[1:])
+    line('silhouetten', [[(t, B(of(*q))) for t, *q in r] for r in ((('Kite', 'kite'), ('Hopper, an egg', 'hopperegg'), ('Letterbox', 'letterbox'), ('Weathercock', 'weathercock'), ('Paper Plane', 'paperplane')), (('Deck Chair', 'deckchair'), ('Custard Pie', 'custardpie'), ('Drip', 'drip'), ('Beach Ball', 'beachball')),
+        (('Napkin', 'napkin'), ('Sleepwalker', 'sleepwalker'), ('Lamplighter', 'lamplighter'), ('Toast', 'toast')), (('Night Mayor', 'nightboy'), ('Quarry Prince', 'quarryprince'), ('Tablecloth', 'tablecloth'), ('Postmaster Snail', 'postsnail')))] + [[('Tau', B(tau())), ('Riva', B(riva())), ('Tau, big', B(tau(look='spade'))), ('Riva, big', B(riva(look='parcel')))]], black=True, width=1500)
+
+
+# ---------------------------------------------------------------- signs in the fight
+
+OURS, HIS, INK = 'ffe9a8', 'a9b8ff', '181122'
+ENVELOPE = ['wwwwwwwww', 'ww     ww', 'w w   w w', 'w  www  w', 'w       w', 'wwwwwwwww']
+MOON = ['   www   ', '  www    ', ' www     ', ' www     ', ' wwww   w', '  wwwwww ', '   wwww  ']
+BELL = ['      ww      ', '    wwwwww    ', '   wwwwwwww   ', '   wwwwwwww   ', '   wwwwwwww   ', '  wwwwwwwwww  ', '  wwwwwwwwww  ', ' wwwwwwwwwwww ', 'wwwwwwwwwwwwww', '     wwww     ', '      ww      ']
+
+
+def bar(s, x, y, w, share, col='78d488', h=6):
+    x, y, w = int(x), int(y), int(w); s.a[y - 2:y + h + 2, x - 2:x + w + 2] = hx(INK); s.a[y:y + h, x:x + w] = hx('4a3a4e'); s.a[y:y + h, x:x + int(w * share) // 2 * 2] = hx(col)
+
+
+def tiny(s, rows, x, y, col, k=2, ink=INK):
+    """One color, one letter each, with a dark rim."""
+    x, y = int(x), int(y)
+    for c, d in ((ink, 1), (col, 0)):
+        for j, row in enumerate(rows):
+            for i, q in enumerate(row):
+                if q == 'w': s.a[max(y + (j - d) * k, 0):y + (j + 1 + d) * k, max(x + (i - d) * k, 0):x + (i + 1 + d) * k] = hx(c)
+
+
+def postmark(ours, share, cloth=False):
+    """Open post on the floor, 24 by 14 pixels: a round mark for ours, an angular one for his. The rim closes within five seconds, and a notch points at whom it goes to."""
+    h, w = 14, 26; yy, xx = np.mgrid[0:h, 0:w].astype(float); x, y = xx - 12.5, (yy - 6.5) * 1.75
+    if ours: d = np.hypot(x, y) - 10.4; an = (np.degrees(np.arctan2(x, -y)) + 360) % 360 / 360
+    else:                                                          # once around the edge, from the middle of its upper side
+        d = np.maximum(np.abs(x), np.abs(y)) - 10.2; e = 10.2; X, Y = np.clip(x, -e, e), np.clip(y, -e, e); an = np.select([(np.abs(y) >= np.abs(x)) & (y < 0), (np.abs(x) > np.abs(y)) & (x > 0), (np.abs(y) >= np.abs(x)) & (y > 0)], [(X / (8 * e)) % 1, .125 + (Y + e) / (8 * e), .375 + (e - X) / (8 * e)], .625 + (e - Y) / (8 * e))
+    col = OURS if ours else HIS; a = np.zeros((h, w, 4), np.float32); rim, body = np.abs(d) < 1.05, d < -1; m = (d < 1.05); e = m.copy()
+    tip = (np.abs(y) < 3.4 - 1.2 * (np.abs(x) - 10.4)) & (np.abs(x) > 10.4) & ((x > 0) == ours); m |= tip; e = m.copy()
+    for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)): e |= np.roll(m, (dy, dx), (0, 1))
+    a[e] = (*hx(INK), 1); a[body] = (*(hx(col) * .30 + hx(INK) * .5), .86); a[rim & (an >= share)] = (*(hx(col) * .45 + hx(INK) * .3), 1); a[(rim & (an < share)) | tip] = (*hx(col), 1)
+    if cloth: k = ((xx // 3 + yy // 3) % 2 < 1) & e; a[k] = (*hx('d4e8f0'), 1); a[~k & e] = a[~k & e] * (.45, .5, .6, 1)
+    if cloth: a[4:10, 8:17] = (*hx(INK), 1)
+    for j, row in enumerate(ENVELOPE):
+        for i, q in enumerate(row):
+            if q == 'w': a[j + 4, i + 8] = (*hx(col), 1)
+    return a
+
+
+def post(s, x, y, ours, shares, more=0, k=2, cloth=False):
+    """Up to three marks side by side. What goes beyond that is a small number."""
+    for i, v in enumerate(shares): im = np.kron(postmark(ours, v, cloth), np.ones((k, k, 1), np.float32)); s.paint(im, int(x + (1 if ours else -1) * 27 * k * i - 13 * k), y)
+    if more: s.text(f'+{more}', int(x + (1 if ours else -1) * 27 * k * (len(shares) - .15)), y + 3 * k, OURS if ours else HIS, 2, middle=True)
+
+
+def arrives(s, x, y, text, ours):
+    """The second delivery hits: the mark has jumped up and lands, and its number carries an envelope."""
+    c = OURS if ours else HIS; s.text(text, x - 10, y, c, 3, middle=True); tiny(s, ENVELOPE, int(x + 14), y + 2, c)
+
+
+def moons(s, x, y, n):
+    for i in range(3): tiny(s, MOON, int(x + (i - 1) * 28 - 9), y, 'fff0b0' if i < n else '6a6288')
+
+
+def water(s, share):
+    """The line of water at the lower edge of the ring. It climbs for eight seconds and then runs over."""
+    top = int(334 - 66 * share); yy, xx = np.mgrid[0:480, 0:640]; q = top + 2 * np.round(2.4 * np.sin(xx // 2 * 2 / 26) + 1.4 * np.sin(xx // 2 * 2 / 11 + 1)); m = (yy >= q) & (yy < 336)
+    s.a[m] = s.a[m] * .42 + hx('2c78b8') * .58; s.a[(yy >= q) & (yy < q + 4)] = hx('f4fcff'); k = (yy >= q + 10) & (yy < q + 12) & ((xx // 2 * 2 + 30) % 74 < 26) & (yy < 336); s.a[k] = hx('a4d8f0')
+
+
+def spread(s):
+    """The tablecloth over the ring: a cloth in the light of a lamp, and what waits below it shows as bumps."""
+    yy, xx = np.mgrid[0:240, 0:320] * 2.; v = (yy - 252) / 84; half = 232 + 66 * v; u = (xx - 320) / half; fold = 3 * np.sin(u * 19) * v; m = (np.abs(u) < 1 + .012 * np.sin(v * 22)) & (v > 0) & (v < 1 + .05 * np.sin(u * 24)); i, j = np.floor((u + 1) * 7 + .02 * fold), np.floor(v * 5)
+    col = np.where((((i % 2) + (j % 2)) == 0)[..., None], hx('f4ecdc'), np.where((((i % 2) + (j % 2)) == 2)[..., None], hx('3c6c98'), hx('98bcd0'))); light = 1 - .18 * (np.sin(u * 31 + 2 * v) > .55) + 0 * u
+    for x, y in ((258, 280), (312, 280), (372, 304)):               # a mark below it
+        d = np.hypot((xx - x) / 30, (yy - y) / 13); light = light + .22 * ((d < 1) & (yy < y - 3)) - .24 * ((d < 1) & (yy > y + 5)) - .5 * (np.abs(d - 1) < .05)
+    up = lambda q: np.kron(q, np.ones((2, 2) + (1,) * (q.ndim - 2), q.dtype)); M = up(m); s.a[M] = up(np.clip(col * light[..., None], 0, 1).astype(np.float32))[M]
+    e = up(m & ~(np.roll(m, 1, 0) & np.roll(m, -1, 0) & np.roll(m, 1, 1) & np.roll(m, -1, 1))); s.a[e] = hx('fffcf4')
+
+
+def glasses(s, x, y, tipped=False):
+    """Three glasses at the edge say: pull this with care."""
+    for i in range(3):
+        rows = ['wwwwwww', 'w     w', 'wwwwwww', ' wwwww ', '  www  ', '   w   ', '   w   ', ' wwwww ']
+        if tipped and i == 1: rows = ['        ', '        ', '        ', 'w  wwwww', 'w wwww w', 'wwwwww w', 'w wwww w', 'w  wwwww']
+        tiny(s, rows, x + 26 * i, y - (3 if not tipped and i == 1 else 0) * 0, 'e0c8ff')
+
+
+def sign(s, kind, x, y, cloth=False):
+    import skillstatus; im = np.asarray(skillstatus.status(kind)).astype(np.float32) / 255
+    if cloth: yy, xx = np.mgrid[0:im.shape[0], 0:im.shape[1]]; k = ((xx // 3 + yy // 3) % 2 < 1) & (im[..., 3] > 0); im = im.copy(); im[k] = (*hx('d4e8f0'), 1); im[~k, :3] *= .55
+    s.paint(np.kron(im, np.ones((2, 2, 1), np.float32)), x, y)
+
+
+def bell(s, x=20, y=384, w=600, h=86, on=True):
+    """The last button: as wide as all four skills, and nothing else can be pressed."""
+    s.a[y:y + h, x:x + w] = hx('fff0c0' if on else '6c5c50'); s.a[y + 4:y + h - 4, x + 4:x + w - 4] = hx('5c3c28'); s.a[y + 4:y + 40, x + 4:x + w - 4] = hx('74503a'); tiny(s, BELL, x + 152, y + 22, 'ffd860', 4); s.text('Ring the bell', x + 236, y + 32, 'fff4d8', 4)
+
+
+def scene(place, far=None):
+    import story; s = story.place(place, rays=.3); s.a = s.a.astype(np.float32); return s
+
+
+STAND = dict(lane='july', noon='beach', supper='square', closing='hall')                     # until the places of this act are painted, others stand in for them
+
+
+def moment(place, foe, title, him=None, her=None, flip=False, before=None):
+    import story; s = scene(place if os.path.exists(f'{ASSETS}/{place}_ground.png') else STAND[place]); before and before(s)
+    s.sprite(*(her or riva()), 112, 282, 2, shadow=.3); s.sprite(*(him or tau()), 184, 290, 2, shadow=.3); s.sprite(*foe, 456, 290, 2, shadow=.3); s.a = s.a.astype(np.float32); s.text(title, 455, 32, 'ffd08a', 3, middle=True); return s
+
+
+def finish(s, hp, foe, buttons=True):
+    s.a[336:] *= .25; bar(s, 135, 304, 100, hp / 100); s.text(str(hp), 185, 318, middle=True); bar(s, 405, 304, 100, foe[0]); s.text(str(foe[1]), 455, 316, middle=True)
+    for x in (20, 156, 384, 526) if buttons else (): s.a[384:470, x:x + 94] = hx('2c2440')
+    return s
+
+
+GREY = np.array([.3, .59, .11], np.float32)
+def grey(a): return np.repeat((a @ GREY)[..., None], 3, -1)
+
+
+def fight():
+    """Six moments, each in color and in grey."""
+    P = __import__('postsnail'); snail = lambda n, i=0: (P.draw(P.fight()[n][i])[0], P.OX, P.H - P.OY); a = []
+    s = moment('lane', of('kite'), 'Kite'); finish(s, 92, (.8, 88)); post(s, 262, 262, True, (.86, .5, .16), 1); post(s, 366, 292, False, (.4,)); a.append(s)
+    s = moment('lane', of('nightboy', 'yawn', 1), 'Night Mayor', tau('shoot')); finish(s, 84, (.62, 236)); post(s, 262, 262, True, (.3,)); post(s, 366, 292, False, (.7,)); moons(s, 455, 336, 2); arrives(s, 440, 128, '6', True); a.append(s)
+    s = moment('noon', of('quarryprince', 'build', 3), 'Quarry Prince', None, riva('guard')); water(s, .55); finish(s, 77, (.55, 160)); post(s, 262, 262, True, (.62, .2)); post(s, 366, 292, False, (.8,)); a.append(s)
+    s = moment('supper', of('tablecloth', 'final', 1), 'Tablecloth', before=spread); finish(s, 70, (.5, 185)); post(s, 258, 266, True, (.7, .4), cloth=True); post(s, 372, 292, False, (.5,), cloth=True); sign(s, 'burn', 60, 292, True); sign(s, 'regen', 514, 292, True); glasses(s, 282, 344); a.append(s)
+    s = moment('closing', snail('fetch_blue', 1), 'Postmaster Snail', tau('aim')); finish(s, 58, (.55, 171)); post(s, 262, 262, True, (.9,)); post(s, 352, 292, False, (.6, .3)); a.append(s)
+    s = moment('closing', snail('shut'), 'Closed', tau('rest', bare=True), riva('rest', mask='up', tool=False)); s.a[336:] *= .25; bell(s); a.append(s)
+    s = Stage(1280, 480 * len(a)); s.a = np.concatenate([np.concatenate([q.a, grey(q.a)], 1) for q in a], 0).astype(np.float32); s.save(f'{OUT}/anzeigen-kampf.png', 1)
+
+
+def dials():
+    """The same signs alone and large, in color and in grey."""
+    s = Stage(1280, 1240); s.a[:] = hx('5c5478'); s.a = s.a.astype(np.float32); cap = lambda t, x, y: s.text(t, x, y, 'f0dcc8', 2, None, True)
+    for i, v in enumerate((0., .3, .65, 1.)): post(s, 110 + 130 * i, 30, True, (v,), k=4); post(s, 760 + 130 * i, 30, False, (v,), k=4)
+    cap('Our post: round, points to the right', 300, 104); cap('Their post: angular, points to the left', 950, 104)
+    post(s, 90, 150, True, (.9, .6, .2), 2); post(s, 420, 150, False, (.9, .6, .2), 2); cap('In the size of the game', 260, 190); arrives(s, 700, 140, '14', True); arrives(s, 860, 140, '9', False); arrives(s, 1020, 140, '+7', True); cap('A second delivery arrives', 860, 190)
+    for i in range(4): moons(s, 130 + 130 * i, 240, i)
+    cap('Yawns', 320, 270); glasses(s, 760, 236); glasses(s, 940, 236, True); cap('Pulled with care, pulled too fast', 880, 270)
+    c = __import__('quarryprince'); from raster import Canvas
+    for i, v in enumerate((1., .66, .33, 0.)): k = Canvas(80, 80, 40, 10, yaw=36, pitch=9); k.world = np.eye(3) * 1.2; k.stretched = True; c.tower(k, np.zeros(3), v); s.sprite(k.finish(c.MATS, front=-1)[0], 40, 70, 110 + 140 * i, 440, 2)
+    cap('The tower loses a storey with each third', 320, 462)
+    P = __import__('postsnail')
+    for i, n in enumerate(P.SIGNS): k = Canvas(60, 50, 30, 20, yaw=30, pitch=9, mirror=True); P.parcel(k, np.zeros(3), np.eye(3), n); s.sprite(k.finish(P.MATS, front=-1)[0], 30, 30, 760 + 130 * i, 400, 3); cap(('August', 'Laugh', 'Blue')[i], 760 + 130 * i, 462)
+    bell(s, 340, 510); s.a[620:1240] = grey(s.a[:620]); s.a = s.a.astype(np.float32); s.save(f'{OUT}/anzeigen.png', 1)
+
+
+JOBS = dict(children=children, tau_moves=tau_moves, riva_moves=riva_moves, bosses=bosses, foes=foes, shapes=shapes, fight=fight, dials=dials)
+SCENES = {}
+
+
+def one(n): (JOBS | SCENES)[n]()
+
+
+if __name__ == '__main__':
+    os.makedirs(OUT, exist_ok=True); L = sys.argv[2:] or list(JOBS | SCENES)
+    with ProcessPoolExecutor(4) as ex: list(ex.map(one, L))

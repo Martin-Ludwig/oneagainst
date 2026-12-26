@@ -113,6 +113,23 @@ def spade(s, hand, deg):
     return q(4, 0), q(22, 0)
 
 
+def popgun(s, hand, deg):
+    """The pistol of a child: carved out of one piece of wood, painted, with a cork on a string in front."""
+    c, B = s.c, rot('z', deg); q = lambda x, y, z=0: hand + B @ V(x, y, z)
+    c.tube([q(.6, 2.6), q(-1.4, -2.4), q(-4.0, -6.4)], [2.1, 2.2, 2.6], 'wood'); c.hull(q(3.2, 4.8), slab(5.4, 2.7, 2.4, 1.0), 'wood', R=B); c.tube([q(7.4, 2.6), q(6.6, -1.2), q(2.4, -1.4)], [.9], 'string')
+    c.tube([q(8, 5.4), q(19, 5.4)], [2.5, 2.3], 'paint'); c.tube([q(18, 5.4), q(20.4, 5.4)], [3.0], 'wood'); c.tube([q(20, 5.4), q(24.4, 5.6)], [2.1, 2.7], 'cork'); c.blob(q(3.2, 5.2, 2.4), 1.5, 'lamp')
+    n = 9; [s.line(q(9 + 13 * a, 2.6 - 5 * np.sin(np.pi * a), 1), q(9 + 13 * (a + 1 / n), 2.6 - 5 * np.sin(np.pi * (a + 1 / n)), 1), hexc('f8ecc8')) for a in np.arange(n) / n]
+    return q(25, 5.6)
+
+
+def stick(s, hand, deg):
+    """The dagger of a child: two laths and a lot of string, blunt on purpose."""
+    c, B = s.c, rot('z', deg); q = lambda x, y, z=0: hand + B @ V(x, y, z)
+    c.tube([q(-6, 0), q(3, 0)], [1.6], 'wood'); c.hull(q(13, 0), slab(10, 2.6, .9, .7), 'lath', R=B); c.hull(q(23.4, 0), slab(2.2, 1.7, .9, .8), 'lath', R=B, new=False); c.hull(q(3.6, 0, .6), slab(1.4, 6, 1.4, .4), 'wood', R=B)
+    c.tube([q(2, 2.4, 1.6), q(5.4, -2.4, 2)], [.7], 'string'); c.tube([q(2, -2.4, 1.6), q(5.4, 2.4, 2)], [.7], 'string'); s.line(q(8, .4, 1.4), q(19, .4, 1.4), hexc('a47c50'))
+    return q(4, 0), q(25, 0)
+
+
 def fingers(s, side):
     """Three short lines tell the fist from a ball."""
     c, hand, r = s.c, s.hands[side], s.b['fist']; d = s.Tw @ V(1, 0, 0); f = np.linalg.inv(c.V)
@@ -120,15 +137,16 @@ def fingers(s, side):
     for y in (1.3, -.6): s.line(look(.2, y), look(2.4, y - .3), hexc('381a1c'))
 
 
-def cartridges(c, at):
-    """Two cartridges of the pistol, kept in his hair."""
-    for x, y in ((4.2, 7.6), (8.6, 5.2)): c.tube([at(x, y, 13.4 - x * .35), at(x + 1.8, y + 3.6, 12.6 - x * .35)], [1.7], 'trim'); c.tube([at(x + 2.0, y + 4.2, 12.4 - x * .35), at(x + 3.0, y + 6.2, 11.6 - x * .35)], [1.6, .6], 'edge')
+def cartridges(c, at, case='trim', tip='edge'):
+    """Two cartridges of the pistol, kept in his hair. As a child he keeps two crayons there."""
+    for x, y in ((4.2, 7.6), (8.6, 5.2)): c.tube([at(x, y, 13.4 - x * .35), at(x + 1.8, y + 3.6, 12.6 - x * .35)], [1.7], case); c.tube([at(x + 2.0, y + 4.2, 12.4 - x * .35), at(x + 3.0, y + 6.2, 11.6 - x * .35)], [1.6, .6], tip)
 
 
 def dress(s):
     c, p = s.c, s.p
-    low = p.get('low')
-    if p.get('cloth') == 'short': s.tails(((14, -5, 2, 0, [2.6, 3.4, 3.8, 3.0, .9]), (10, -9, -2, 1.7, [2.4, 3.0, 2.8, .8]), (15, -1, 4, .5, [2.2, 2.4, 1.6, .5])), s.at((-4.2, 13.6, 2.4)))       # torn, with threads that hang
+    low, child = p.get('low'), p.get('child')
+    if child: s.train(((15, 1, 0, [2.6, 3.6, 4.2, 4.0, 3.4, 1.4]), (8, -4, 1.7, [2.4, 3.2, 3.4, 2.8, 1.2])), s.at((-4.0, s.b['torso'] - 1.4, 2.0)))       # it has not grown, he has shrunk
+    elif p.get('cloth') == 'short': s.tails(((14, -5, 2, 0, [2.6, 3.4, 3.8, 3.0, .9]), (10, -9, -2, 1.7, [2.4, 3.0, 2.8, .8]), (15, -1, 4, .5, [2.2, 2.4, 1.6, .5])), s.at((-4.2, 13.6, 2.4)))       # torn, with threads that hang
     elif p.get('cloth') == 'double': s.tails(((45, -9, 2, 0, [2.6, 3.6, 4.2, 4.2, 4.0, 3.4, 1.4]), (37, -21, -3, 1.7, [2.4, 3.2, 3.8, 3.8, 3.2, 1.2])), s.at((-4.2, 13.6, 2.4)))   # with her half sewn on
     elif p.get('cloth') == 'half':                                  # his half, and a hem in the color of her thread
         for (ln, dr, zz, ph, rs) in ((23, -4, 2, 0, [2.6, 3.4, 4.0, 3.6, 2.4]), (16, -11, -3, 1.7, [2.4, 3.0, 3.2, 1.8])):
@@ -139,23 +157,25 @@ def dress(s):
         for (ln, dr, zz, ph), n in (((31, -3, 2, 0), 5), ((21, -14, -3, 1.7), 3)) if p['cloth'] == 'sewn' else (((45, -9, 2, 0), 5), ((37, -21, -3, 1.7), 4)):
             q = lambda t, y, x=0: s.at((-4.2, 13.6, 2.4)) + V(-ln * t + x, dr * t * t + np.sin(ph + p['wind'] * 2 * np.pi - t * 5.2) * 2.7 * t * min(1.6, ln / 26) + 1.5 * np.sin(t * 3.1) + y, zz * t + 3.4)
             for i in range(-n + 2, n - 1): x = .5 * i * (-1) ** i; s.line(q(.5, 1.6 * i, x - 1.4), q(.5, 1.6 * i + .8, x + 1.6), hexc('90ecd4'))
-    s.legs('pants', 'boot', 'trim', high=.36)
+    if child: s.shorts('pants', 'skin', 'sock', 'boot', 'plaster')
+    else: s.legs('pants', 'boot', 'trim', high=.36)
     long = p.get('long')
     if long: s.skirt('coat', 'lining', length=13, wide=9.0, tail=5, inner='lining')
+    elif child: s.skirt('coat', 'coat', length=4.6, wide=5.6, tail=1)
     else: s.skirt('coat', 'coat', length=5 if low else 8, wide=6.6, tail=1 if low else 3)
     s.trunk('coat', belt='grip', buckle='trim')
     if low:                                                         # one wide stripe around the jersey
         for y in (7.2, 9.0): c.tube([s.at((5.9 * np.cos(a), y, 6.5 * np.sin(a))) for a in np.linspace(0, 2 * np.pi, 21)], [1.0], 'stripe', new=False)
     c.new()                                                                              # the shirt between the open sides of the coat
-    for y0, y1, w in () if low else ((4, 8, 2.0), (8, 12.6, 2.9)): c.poly([s.at(v) for v in ((5.6, y0, w + .6), (6.9, y1, w + 1), (6.9, y1, -w), (5.6, y0, -w + .4))], 'shirt', normal=(.5, .4, .6), new=False)
+    for y0, y1, w in () if low or child else ((4, 8, 2.0), (8, 12.6, 2.9)): c.poly([s.at(v) for v in ((5.6, y0, w + .6), (6.9, y1, w + 1), (6.9, y1, -w), (5.6, y0, -w + .4))], 'shirt', normal=(.5, .4, .6), new=False)
     left = s.arm(-1, 'coat', 'skin', 'skin', 'shirt', roll=.16, wrap=.3); right = s.arm(1, 'coat', 'skin', 'skin', 'shirt', roll=.16, wrap=.3); fingers(s, 1); fingers(s, -1)
     if long and not p.get('patch'):                                # mended many times
         at = s.sh[1] + s.Tw @ V(1.0, .6, 3.0); c.blob(at, (2.9, 2.7, 1.6), 'patch', R=s.Tw)
         for x, y in ((-2.6, 1.6), (0, 2.8), (2.6, 1.4), (2.2, -1.8), (-2.2, -1.8)): s.line(at + s.Tw @ V(x * .8, y * .8, 1.4), at + s.Tw @ V(x * 1.4, y * 1.4, .8), hexc('90ecd4'))
     if p.get('patch'):
         s.elbow = ik(s.sh[1], right, s.b['arm'], s.b['arm'], p['elbowR'])[0]; patches(s)
-    s.off = left if p.get('bare') else pistol(s, left, p['aim']); s.hilt = s.tip = right
-    if not p.get('sheathed'): s.hilt, s.tip = spade(s, right, p['blade'][1]) if p.get('spade') else brush(s, right, p['blade'][1]) if low == 'court' else dagger(s, right, p['blade'][1], p.get('glass'))
+    s.off = left if p.get('bare') else popgun(s, left, p['aim']) if child else pistol(s, left, p['aim']); s.hilt = s.tip = right
+    if not p.get('sheathed'): s.hilt, s.tip = stick(s, right, p['blade'][1]) if child else spade(s, right, p['blade'][1]) if p.get('spade') else brush(s, right, p['blade'][1]) if low == 'court' else dagger(s, right, p['blade'][1], p.get('glass'))
     if p.get('patch') and not p.get('sheathed') and not p.get('spade'):                    # it remembers more than it lets on
         B = rot('z', p['blade'][1]); [s.line(right + B @ V(x, 3.0 - .1 * abs(x - 12), .9), right + B @ V(x + .6, 1.8, .9), hexc('20243c')) for x in (10, 15, 19)]; s.line(right + B @ V(4.6, -1.6, .9), right + B @ V(6.6, 1.6, .9), hexc('34b0a8'))
     if low == 'head': c.blob(s.neck + s.T @ V(.2, -.6, 0), (5.6, 2.2, 6.0), 'stripe', R=s.T)
@@ -164,17 +184,17 @@ def dress(s):
     h = s.skull(); Hd = s.Hd; w = np.sin(p['wind'] * 2 * np.pi) * .4
     c.blob(h((1.6, .2, 0)), (7.6, 7.4, 7.4), 'skin', R=Hd); c.blob(h((3.4, -3.6, 0)), (5.6, 4.0, 5.8), 'skin', R=Hd, new=False)
     c.blob(h((9.4, -1.6, .6)), (1.6, 1.7, 1.9), 'skin', R=Hd, new=False)
-    c.tube([h((4.6, -7.0, 3.6)), h((8.2, -6.6, 1.4)), h((8.0, -6.8, -1.6))], [1.5, 1.7, 1.2], 'hair')                 # a short beard on the chin
+    if not child: c.tube([h((4.6, -7.0, 3.6)), h((8.2, -6.6, 1.4)), h((8.0, -6.8, -1.6))], [1.5, 1.7, 1.2], 'hair')                 # a short beard on the chin
     o = V(-4.6 - w, 7.2, 0); c.blob(h(o), (12.6, 12.0, 12.2), 'hair', R=Hd)                                           # one round cloud, all of it small curls
     for i in range(80):
         y = 1 - 2 * (i + .5) / 80; a = i * 2.399963; n = V(np.sqrt(1 - y * y) * np.cos(a), y, np.sqrt(1 - y * y) * np.sin(a))
         if n[0] < .5 or y > .1: c.blob(h(o + n * (11.8, 11.4, 11.4)), 3.0, 'hair', new=False)
-    cartridges(c, lambda *v: h(o + V(*v)))
+    cartridges(c, lambda *v: h(o + V(*v)), *(('paint', 'lath') if child else ()))
     if low == 'head':                                               # the cloth holds the hair, with a knot at the back
         band = [h(o + V(12.2 * np.cos(a), 1.6 + 4.6 * np.cos(a) - .8, 12.6 * np.sin(a))) for a in np.linspace(0, 2 * np.pi, 25)]
         c.tube(band, [2.7], 'scarf'); k = h(o + V(-12.6, -4, 2)); c.blob(k, 2.8, 'scarf'); u = np.sin(p['wind'] * 2 * np.pi)
         for y, l in ((4, 25), (-4, 18)): c.tube([k, k + V(-l * .4, y * .5 + 2 * u, 2), k + V(-l * .75, y + 1 - 2.4 * u, 3), k + V(-l, y * 1.3 - 2 + 2 * u, 3)], [2.0, 3.2, 3.0, .9], 'scarf')
-    c.blob(h((-1.4, -2.2, 7.0)), (1.8, 2.4, 1.4), 'skin', R=Hd); c.blob(h((-1.4, -5.4, 7.8)), 1.3, 'trim')
+    c.blob(h((-1.4, -2.2, 7.0)), (1.8, 2.4, 1.4), 'skin', R=Hd); child or c.blob(h((-1.4, -5.4, 7.8)), 1.3, 'trim')
     s.face(h((6.6, .2, 4.6)), h((9.2, .2, -2.8)), hexc('2c1420'), hexc('1c1018'))
 
 
@@ -198,6 +218,12 @@ def draw_holder(p): return rig.render(p | dict(long=True, patch=True, cloth='hal
 def draw_skies(p): return rig.render(p | dict(long=True, patch=True, cloth='half', spade=True, knitted=True, holder=True, skies=True), BUILD, PATCH | {'pad': (R('8c6450', 'c4987c', 'f0d4a8', 'fff0d0'), .1, .1), 'scorch': (R('201418', '3c2428', '5c3c34'), 0, 0), 'blue': (R('1c50c0', '2468d8', '2c80ec', '50a0f8'), 0, 0), 'almost': (R('58425a', '765f76', '8a7888', 'a79fa0'), 0, 0)}, dress)
 def draw_picnic(p): return rig.render(p | dict(long=True, patch=True, cloth='half', spade=True, knitted=True, holder=True, skies=True, picnic=True), BUILD, PATCH | {'linen': (R('b87890', 'e0b4bc', 'fce8e0', 'fffaf0'), 0, .1), 'pad': (R('8c6450', 'c4987c', 'f0d4a8', 'fff0d0'), .1, .1), 'scorch': (R('201418', '3c2428', '5c3c34'), 0, 0), 'blue': (R('1c50c0', '2468d8', '2c80ec', '50a0f8'), 0, 0), 'almost': (R('58425a', '765f76', '8a7888', 'a79fa0'), 0, 0)}, dress)
 def draw_tent(p): return rig.render(p | dict(long=True, patch=True, cloth='half', spade=True, knitted=True, holder=True, skies=True, picnic=True, tent=True), BUILD, PATCH | {'canvas': (R('a89070', 'd8c8a0', 'fcf0d4', 'fffcf0'), 0, .1), 'linen': (R('b87890', 'e0b4bc', 'fce8e0', 'fffaf0'), 0, .1), 'pad': (R('8c6450', 'c4987c', 'f0d4a8', 'fff0d0'), .1, .1), 'scorch': (R('201418', '3c2428', '5c3c34'), 0, 0), 'blue': (R('1c50c0', '2468d8', '2c80ec', '50a0f8'), 0, 0), 'almost': (R('58425a', '765f76', '8a7888', 'a79fa0'), 0, 0)}, dress)
+# For Yesterday: seven or eight years old. The coat is new and has not met anybody yet, the red cloth reaches the ground.
+CHILD = BUILD | dict(leg=6.6, thigh=3.5, shin=3.1, hip=2.7, foot=1.05, torso=10.6, waist=(4.3, 4.4), chest=(4.7, 5.0), sho=5.4, sho_y=8.8, arm=6.2, upper=2.9, fore=2.4, fist=2.8, stance=.8, lean=0, head_x=.8, head_y=8.4, size=.84)
+SMALL = MATS | {'sock': (R('8c8c98', 'c4c8cc', 'f0f0e8', 'ffffff'), .1, .1), 'plaster': (R('b08868', 'e4c49c', 'fce8c8'), 0, .2), 'string': (R('b49c78', 'e4d4a8', 'fff4d4'), 0, .1), 'cork': (R('845434', 'b88454', 'e0b47c', 'f8d8a8'), .1, .1), 'paint': (R('14505c', '1c8084', '40b4a8', '98e4cc'), .3, .1), 'lath': (R('8c6440', 'c49c64', 'ecd090', 'fff0c4'), .15, .1), 'boot': (R('2c1820', '543028', '8c5438', 'c08c5c'), .3, .05)}
+
+
+def draw_child(p): return rig.render(p | dict(child=True), CHILD, SMALL, dress)
 def draw_daybreak(p): return rig.render(p | dict(long=True, glass=True), BUILD, DAYBREAK, dress)
 
 
