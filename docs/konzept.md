@@ -294,6 +294,12 @@ Offen:
 
 Bilder neu erzeugen: `python3 art/build.py` (alle Figuren, rund zwei Minuten; mit Namen dahinter nur diese), `art/tin.py` (Brotdose, Nieten, Scrap Parts), `art/scene.py`, `art/scene_meadow.py`, `art/scene_cinder.py`, `art/scene_jungle.py`, `art/scene_graveyard.py`, `art/scene_tower.py` und `art/scene_neon.py` (Landschaft), `art/ui.py` (Zeichen und Schrift), `art/gear.py` (Ausrüstung, Steine, Material), danach `gofmt -w atlas.go marks.go`. Eine Figur beim Zeichnen ansehen: `art/preview.py wick <Bild>`. Skill-Daten: `art/skilldata.py docs/skills/skills.json`. Skill-Bilder: `art/skills.py docs/skills/skills.json <Ordner>`, daraus `skills.png` nach `assets/` und `icons.go` ins Hauptverzeichnis.
 
+## Prototypen
+
+Unter Options > Prototypes liegt, was nur ausprobiert werden soll.
+
+**Free roam: Unsold Acres (`core/roam.go`, `roam.go`, Zahlen am Ende von `core/content.go`):** Tau läuft auf einer Karte aus 60 x 45 Feldern, Riva folgt nach dem ersten Finale. Im hohen Gras kommen nach 3 bis 7 Schritten drei Gegner, zweimal je Wiese. Ablauf: Wächter eines Tors besiegen, im Fort die Quests nehmen, drei markierte Gegner besiegen, letzter Kampf im Fort, Truhe. Leben bleibt zwischen den Kämpfen, drei Lagerfeuer heilen einmal oder retten nach einer Niederlage. Der Lauf spielt mit einer Kopie des Spielstands (`Game.showRoam`), gespeichert wird nichts, und die Truhe ist noch leer. Karte und Felder kommen aus `art/acres.py`, die laufenden Figuren aus `art/walk.py`. Simuliert mit den Start-Skills gewinnt ein durchschnittlicher Spieler immer, ein langsamer jeden vierten Lauf (`go test ./core -run RoamBalance -search -v`).
+
 ## Später
 
 - Karten beim Levelaufstieg, Talente.

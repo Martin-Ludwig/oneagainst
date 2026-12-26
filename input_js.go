@@ -30,12 +30,21 @@ var keys = map[string]core.Input{
 // It listens to the browser directly, so that a short tap between two frames
 // is not lost.
 func newInputReader() func() core.Input {
-	var waiting []core.Input
-
+	var (
+		waiting []core.Input
+		held    core.Pad
+		finger  *core.Point
+		pointer = -1 // the finger that came first
+	)
 	document := js.Global().Get("document")
 	canvas := document.Call("getElementById", "canvas")
-	document.Call("addEventListener", "pointerdown", js.FuncOf(func(_ js.Value, args []js.Value) any {
-		e := args[0]
+	listen := func(target js.Value, event string, do func(e js.Value)) {
+		target.Call("addEventListener", event, js.FuncOf(func(_ js.Value, args []js.Value) any {
+			do(args[0])
+			return nil
+		}))
+	}
+	place := func(e js.Value) *core.Point {
 		rect := canvas.Call("getBoundingClientRect") // the canvas is scaled by CSS
 		x := (e.Get("clientX").Float() - rect.Get("left").Float()) * screenWidth / rect.Get("width").Float()
 		y := (e.Get("clientY").Float() - rect.Get("top").Float()) * screenHeight / rect.Get("height").Float()
@@ -43,29 +52,54 @@ func newInputReader() func() core.Input {
 		if y >= 330 {
 			x, y = min(max(x, 0), screenWidth-1), min(y, screenHeight-1)
 		}
-		waiting = append(waiting, core.Input{Tap: &core.Point{X: int32(x), Y: int32(y)}})
-		return nil
-	}))
+		return &core.Point{X: int32(x), Y: int32(y)}
+	}
+	listen(document, "pointerdown", func(e js.Value) {
+		at := place(e)
+		waiting = append(waiting, core.Input{Tap: at})
+		if finger == nil {
+			finger, pointer = at, e.Get("pointerId").Int()
+		}
+	})
+	listen(document, "pointermove", func(e js.Value) {
+		if finger != nil && e.Get("pointerId").Int() == pointer {
+			finger = place(e)
+		}
+	})
+	for _, event := range [...]string{"pointerup", "pointercancel"} {
+		listen(document, event, func(e js.Value) {
+			if e.Get("pointerId").Int() == pointer {
+				finger, pointer = nil, -1
+			}
+		})
+	}
 
-	document.Call("addEventListener", "keydown", js.FuncOf(func(_ js.Value, args []js.Value) any {
-		e := args[0]
+	hold := func(in core.Input, down bool) {
+		held.Up = held.Up && !in.Up || in.Up && down
+		held.Down = held.Down && !in.Down || in.Down && down
+		held.Left = held.Left && !in.Left || in.Left && down
+		held.Right = held.Right && !in.Right || in.Right && down
+	}
+	listen(document, "keydown", func(e js.Value) {
 		in, known := keys[e.Get("key").String()]
 		if !known || e.Get("ctrlKey").Bool() || e.Get("metaKey").Bool() || e.Get("altKey").Bool() {
-			return nil
+			return
 		}
 		e.Call("preventDefault")
 		if !e.Get("repeat").Bool() {
 			waiting = append(waiting, in)
+			hold(in, true)
 		}
-		return nil
-	}))
+	})
+	listen(document, "keyup", func(e js.Value) { hold(keys[e.Get("key").String()], false) })
+	listen(js.Global(), "blur", func(js.Value) { held, finger, pointer = core.Pad{}, nil, -1 }) // nobody tells when it ends
 
 	return func() core.Input {
-		if len(waiting) == 0 {
-			return core.Input{}
+		var in core.Input
+		if len(waiting) > 0 {
+			in, waiting = waiting[0], waiting[1:]
 		}
-		in := waiting[0]
-		waiting = waiting[1:]
+		in.Held, in.Touch = held, finger
 		return in
 	}
 }
