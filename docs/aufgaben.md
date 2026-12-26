@@ -17,12 +17,12 @@ Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, e
 | Nr | Aufgabe | Wer | Stand |
 |---|---|---|---|
 | 1 | Bilder je Gebiet nachladen, kleinerer Start | Projekt „One against“ | fertig 25.12.2026, 0.15.0 |
-| 2 | Broken Quarry (Earth) | – | frei |
-| 3 | Mosswood (Forest) | – | frei |
-| 4 | Silent Lake (Frost) | – | frei |
+| 2 | Broken Quarry (Earth) | Projekt, `claude/project-thread-uy3cpc` | belegt 26.12.2026, siehe 58 |
+| 3 | Mosswood (Forest) | Projekt, `claude/project-thread-uy3cpc` | belegt 26.12.2026, siehe 58 |
+| 4 | Silent Lake (Frost) | Projekt, `claude/project-thread-uy3cpc` | belegt 26.12.2026, siehe 58 |
 | 5 | Dusk Rooftops (Shadow) | Projekt, `claude/project-thread-27rl5v` | belegt 26.12.2026, siehe 44 |
 | 6 | Glass Fair (Illusion) | Projekt, `claude/project-thread-27rl5v` | belegt 26.12.2026, nach 5 |
-| 7 | Thunder Mast (Storm) | – | frei |
+| 7 | Thunder Mast (Storm) | Projekt, `claude/project-thread-uy3cpc` | belegt 26.12.2026, siehe 58 |
 | 8 | The Mute Opera (Mesmer) | Projekt, `claude/project-thread-27rl5v` | belegt 26.12.2026, nach 6 |
 | 9 | Neon Alley (Neon) | Projekt | fertig |
 | 10 | Test auf dem RG 35 | PC | frei |
@@ -73,6 +73,7 @@ Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, e
 | 55 | App-Icon mit Tau und Riva statt des Platzhalters (neu: `art/icon.py`; `web/icons/`, `web/manifest.webmanifest`, `web/index.html`) | Projekt, `claude/project-thread-ufux7z` | fertig 26.12.2026, 0.50.1 |
 | 56 | Artwork zur Story: Zeichenwerkzeug und 14 große Bilder zu Akt 1, nichts davon im Spiel (neu: `art/artwork/`) | Projekt, `claude/project-thread-i66saf` | fertig 26.12.2026, ohne Release |
 | 57 | Dialog vor jedem Boss: wer das ist, warum er unser Teil hat, warum gekämpft wird (neu: `core/words.go`; `core/run.go`, `fight.go`, Gebiete von Akt 1 in `core/content.go`). Gilt auch für Akt 2, dort nur Texte | Projekt, `claude/project-thread-odwmqx` | belegt 26.12.2026 |
+| 58 | Dritter Akt, Schritt für Schritt (Achtung, Spoiler: Martin nichts davon verraten): dritte Welt, eine neue Kampfregel, vier Gebiete, Loadouts, Finale (neu: `core/tide.go`, `core/preset.go`; `core/content.go`, `core/run.go`, `core/fighter.go`, `core/quest.go`, `fight.go`, `world.go`, `art/`). Nimmt 2, 3, 4 und 7 mit | Projekt, `claude/project-thread-uy3cpc` | belegt 26.12.2026 |
 
 Höchstens zwei Gebiete gleichzeitig. Aufgabe 1 zuerst, denn jedes weitere Gebiet macht den Start sonst schwerer.
 
