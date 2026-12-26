@@ -76,6 +76,7 @@ Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, e
 | 58 | Dritter Akt, Schritt für Schritt (Achtung, Spoiler: Martin nichts davon verraten): dritte Welt, eine neue Kampfregel, vier Gebiete, Loadouts, Finale (neu: `core/tide.go`, `core/preset.go`; `core/content.go`, `core/run.go`, `core/fighter.go`, `core/quest.go`, `fight.go`, `world.go`, `art/`). Nimmt 2, 3, 4 und 7 mit | Projekt, `claude/project-thread-uy3cpc` | belegt 26.12.2026 |
 | 59 | In Dialogen hat der Name vor dem Doppelpunkt eine Farbe: Riva orange, Tau hellbraun, alle anderen blau (neu: `core/voice.go`; `voices` in `core/content.go`, `write` in `hud.go`) | Projekt, `claude/project-thread-sv9x8l` | fertig 26.12.2026, 0.54.0 |
 | 60 | Free roam nach Martins Test: Stick unter dem Daumen, Truhe (`art/chest.py`), Quests, die kein starker Gegner sind | Projekt, `claude/project-thread-5zdwoe` | fertig 26.12.2026 |
+| 61 | Geöffnete Dose zeigt neue Skills nur noch, ohne „Pay once“ und „Equip“, mit Hinweis auf das Schiff | Projekt, `claude/project-thread-5zdwoe` | fertig 26.12.2026, 0.55.1 |
 
 Höchstens zwei Gebiete gleichzeitig. Aufgabe 1 zuerst, denn jedes weitere Gebiet macht den Start sonst schwerer.
 
