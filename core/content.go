@@ -166,7 +166,7 @@ const (
 	TextNewEffect   = "New effect"
 	TextNewGems     = "Gems"
 	TextFrom        = "Booster packs from %s bring it"
-	TextFromBoss    = "Rare. %s drops it"
+	TextFromBoss    = "%s drops it"
 	TextShardsFrom  = "Shards: booster packs from %s"
 
 	TextChallenge   = "Challenge"
