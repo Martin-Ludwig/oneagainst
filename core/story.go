@@ -22,11 +22,16 @@ type Scene struct {
 }
 
 // saw reports whether the player has seen the scene.
-func (p *Profile) saw(s Scene) bool { return slices.Contains(p.Seen, s.Key) }
+func (p *Profile) saw(s Scene) bool { return p.has(s.Key) }
+
+func (p *Profile) has(scene string) bool { return slices.Contains(p.Seen, scene) }
 
 // Duo reports whether both heroes fight. Until the first finale has shown who the
 // other one is, he fights alone and uses all four pieces.
 func (p *Profile) Duo() bool { return p.saw(ending) }
+
+// alone is the opposite of Duo.
+func (p *Profile) alone() bool { return !p.Duo() }
 
 // outfit is what one of the two got in a scene.
 type outfit struct {
@@ -73,14 +78,18 @@ func (p *Profile) visits() []Scene {
 	return due
 }
 
+// untold are those of the scenes that are new to the player and no part of another one of them.
+func (p *Profile) untold(scenes []Scene) []Scene {
+	return slices.DeleteFunc(slices.Clone(scenes), func(s Scene) bool {
+		told := func(other Scene) bool { return other.Tells == s.Key && !p.saw(other) }
+		return p.saw(s) || slices.ContainsFunc(scenes, told)
+	})
+}
+
 // tellOnce shows the scenes that are new to the player and goes on with then.
 func (g *Game) tellOnce(scenes []Scene, then func()) {
 	p := &g.Profile
-	all := slices.Clone(scenes)
-	scenes = slices.DeleteFunc(scenes, func(s Scene) bool {
-		told := func(other Scene) bool { return other.Tells == s.Key && !p.saw(other) }
-		return p.saw(s) || slices.ContainsFunc(all, told)
-	})
+	scenes = p.untold(scenes)
 	var slides []Slide
 	for _, s := range scenes {
 		slides = append(slides, s.Slides...)

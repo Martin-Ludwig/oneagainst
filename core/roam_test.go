@@ -360,6 +360,7 @@ func TestTripIsSaved(t *testing.T) {
 	r.plead(Job{Zone: 0, Step: JobOpen}, Job{Zone: 1}, Job{Zone: 2, Chapter: 2, Step: JobOpen})
 	things := r.things(&r.Jobs[0])
 	r.Jobs[0].Got, r.Jobs[0].Have = slices.Clone(things[:2]), 2 // one more may lie on the way
+	r.arrange()
 	r.HP, r.Level = 33, 4
 	send(t, g, r, Point{24, 41})
 	g.Update(Input{Back: true}, frame)

@@ -44,6 +44,8 @@ type scene struct {
 	pace      pace
 	hero, foe actor
 	pair      pair
+	greeting  core.Shake
+	moment    core.Moment
 	stage     int
 	fights    *core.Fighter // with the stage it tells a new foe
 	floor     func()        // draws what lies on the ground between the fighters, maybe nil

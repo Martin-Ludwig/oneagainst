@@ -36,7 +36,10 @@ func (s *scene) draw(hero, foe *core.Fighter, progress float32) {
 	}
 
 	hf, ff := s.picture(&s.hero, hero, foe), s.picture(&s.foe, foe, hero)
-	s.shade(&s.hero, hf, hero)
+	greets, rests := s.greeting.On(), s.moment.Shown() && s.moment.Gesture == core.Rest
+	if !greets && !rests {
+		s.shade(&s.hero, hf, hero)
+	}
 	s.shade(&s.foe, ff, foe)
 	s.dim(&s.foe, foe)
 	s.dim(&s.hero, hero)
@@ -53,11 +56,22 @@ func (s *scene) draw(hero, foe *core.Fighter, progress float32) {
 			}
 		}
 	})
-	s.drawMate(hero)
+	switch {
+	case greets:
+		s.drawGreeting(s.greeting)
+	case rests:
+		s.drawRest()
+	default:
+		s.drawMate(hero)
+	}
 	s.drawCabinet(foe)
 	s.drawCompany(&s.foe, ff, foe)
 	s.drawCompany(&s.hero, hf, hero)
-	first, second := func() { s.drawActor(&s.foe, ff, foe, hero) }, func() { s.drawActor(&s.hero, hf, hero, foe) }
+	first, second := func() { s.drawActor(&s.foe, ff, foe, hero) }, func() {
+		if !greets && !rests {
+			s.drawActor(&s.hero, hf, hero, foe)
+		}
+	}
 	if s.foe.last.Move != nil && s.foe.last.Age < s.hero.last.Age {
 		first, second = second, first // the one who strikes is in front
 	}
@@ -193,7 +207,7 @@ func abs(v float32) float32 { return max(v, -v) }
 func (s *scene) shade(a *actor, f frame, state *core.Fighter) {
 	x, fade := a.home+a.x-a.knock*a.dir, a.presence(state)
 	drawAround(s.shadow, x-4*a.dir, groundY+1, 120, 26, 0, white(0.75*fade))
-	drawShadow(a.fig.base, f, x, groundY, 0.46*fade*(1-0.5*s.hush))
+	drawShadow(a.fig.base, f, x, groundY, 1, 0.46*fade*(1-0.5*s.hush))
 }
 
 // dim makes it darker behind a fighter, so that it stands out in every place.

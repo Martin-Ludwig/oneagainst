@@ -156,6 +156,8 @@ type World struct {
 	Arrival Scene  // told on the first flight
 	Meeting Scene  // before the first fight of the finale
 	Ending  Scene  // after it is won
+	Table   string // the picture of an evening on board, while it is the last world the ship flew to
+	Blanket Slide  // instead of it after lostInARow lost runs
 	Tides   bool   // all its fights have them, see Tide
 	Serving int    // the number on its board in the beginning, 0 if it has none
 	Host    Tale   // the quests of one person that open the areas one after the other

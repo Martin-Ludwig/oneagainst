@@ -41,6 +41,9 @@ type Run struct {
 	Twist Twist // the surprise of the boss
 	Words Words // before the fight with the boss
 
+	Shake  Shake  // before the first fight
+	Moment Moment // what the heroes do for each other in this fight
+
 	Time time.Duration // spent fighting
 
 	xp       int // towards the next level
@@ -74,9 +77,11 @@ type Run struct {
 
 func (g *Game) startRun(a Area) {
 	g.Profile.Supplies -= a.Supplies
+	g.Profile.Day.Spent += a.Supplies
 	night := g.Profile.tonight(a)
 	g.save()
 	r := &Run{Area: a, Night: night, Level: 1, Hero: g.Profile.hero(g.Profile.Loadout), game: g}
+	r.Shake = g.Profile.shake()
 	r.open()
 }
 
@@ -91,7 +96,7 @@ func (r *Run) open() {
 	r.nextStage()
 	if a.Hall {
 		r.Hall = &Hall{}
-		r.Hero.PartnerSleeps = true
+		r.Hero.PartnerSleeps, r.Shake = true, Shake{}
 		r.Enemy.floor = r.Enemy.MaxHP * tiredAt / 100
 		r.say(textBeLoud)
 	}
@@ -109,7 +114,7 @@ func (r *Run) nextStage() {
 	r.meet()
 	r.Hero.begin(&r.Enemy.Fighter)
 	r.Enemy.begin(&r.Hero)
-	r.Intro = introShown
+	r.Intro, r.Moment = introShown, Moment{}
 	r.speak()
 }
 
@@ -230,23 +235,21 @@ func (r *Run) leave() {
 		r.rush.after(r)
 		return
 	}
-	home := func() {
-		r.game.openPack(func() {
-			if r.first {
-				r.game.showMap(r.Area.ID)
-				return
-			}
-			r.game.showBriefing(r.Area)
-		})
+	g := r.game
+	area := func() {
+		if r.first {
+			g.showMap(r.Area.ID)
+			return
+		}
+		g.showBriefing(r.Area)
 	}
+	home := func() { g.openPack(area) } // after a scene the evening can wait
 	switch {
 	case r.part != nil:
-		g := r.game
 		g.showFound(r.part, func() {
-			g.tellOnce(g.Profile.visits(), func() { g.showLessons(r.Area, home) })
+			g.tellOnce(append(g.Profile.afterwards(), g.Profile.visits()...), func() { g.showLessons(r.Area, home) })
 		})
 	case r.won() && r.Area.Duel && !r.game.Profile.saw(WorldOf(r.Area).Ending): // the ship leaves, and in town one sees it
-		g := r.game
 		g.tellOnce([]Scene{WorldOf(r.Area).Ending}, func() {
 			if r.first {
 				g.showLessons(r.Area, g.goHome)
@@ -254,8 +257,10 @@ func (r *Run) leave() {
 			}
 			g.goHome()
 		})
+	case r.Outcome != Fighting && len(g.Profile.untold(g.Profile.afterwards())) > 0:
+		g.tellOnce(g.Profile.afterwards(), home)
 	default:
-		home()
+		g.openPack(func() { g.nightfall(area) })
 	}
 }
 
@@ -264,6 +269,13 @@ func (r *Run) Update(in Input, dt time.Duration) {
 	if r.Speaking() {
 		r.talk(in, dt)
 		return
+	}
+	if r.Shake.On() {
+		if !in.pressed() && !in.moved() && !in.Pause {
+			r.Shake.Age += dt
+			return
+		}
+		r.Shake.Age = r.Shake.Lasts // and the press counts
 	}
 	paused := r.Paused
 	switch {
@@ -283,6 +295,7 @@ func (r *Run) Update(in Input, dt time.Duration) {
 	}
 	r.LevelUp = max(r.LevelUp-dt, 0)
 	r.Twist.Age += dt
+	r.Moment.Age += dt
 	r.tell(dt)
 	if r.Outcome != Fighting {
 		r.Ended += dt
@@ -331,6 +344,7 @@ func (r *Run) advance(dt time.Duration) {
 		}
 	}
 
+	low := hero.HP*4 < hero.MaxHP
 	// The hero acts first; whoever falls does not strike back.
 	r.game.autoAttack(hero, &enemy.Fighter)
 	if enemy.Alive() { // an early finish may have beaten it, then nothing hurts the hero any more
@@ -357,12 +371,13 @@ func (r *Run) advance(dt time.Duration) {
 		r.listen(dt)
 	}
 
+	r.react(low, dt)
 	switch {
 	case !hero.Alive():
 		if r.Outcome = Lost; r.Passes() {
 			break
 		}
-		r.game.Profile.Defeats++
+		r.game.Profile.ended(false)
 		if r.Stage == r.Area.Stages && r.Area.Scoutable() { // whoever got to the boss has not come for nothing
 			r.Scouted = r.game.scout(r.Area)
 		}
@@ -425,6 +440,7 @@ func (r *Run) cleared() {
 	points := r.Level - 1
 	xp := r.health / max(r.Area.Stages, fullRun)
 	p := &r.game.Profile
+	p.ended(true)
 	if r.Area.Scoutable() {
 		r.Scouted = r.game.scout(r.Area)
 	}

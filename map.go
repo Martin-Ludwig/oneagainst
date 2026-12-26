@@ -12,6 +12,18 @@ import (
 
 const mapHeight = 392 // the bar below tells about the chosen spot
 
+// daytime shows how many trips are left until the night, with the last sign ending at x.
+func (h *hud) daytime(d core.Day, x, y float32) {
+	h.mark("moon", x-11, y, 2, solid, rl.Color{R: 170, G: 190, B: 255, A: 255})
+	for i := range core.TripsPerDay {
+		c := amber
+		if i >= core.TripsPerDay-d.Trips {
+			c = with(ivory, 0.4)
+		}
+		h.mark("sun", x-44-float32(i)*31, y, 2, solid, c)
+	}
+}
+
 // worldMap shows a world with its road, its spots and the hero on the way.
 func (h *hud) worldMap(g *core.Game, m *core.Map, view *scene) {
 	view.now += time.Duration(rl.GetFrameTime() * float32(time.Second))
@@ -90,6 +102,7 @@ func (h *hud) worldMap(g *core.Game, m *core.Map, view *scene) {
 	}
 	h.title(m.ButtonList, m.World.Name, name)
 	h.wealth(g.Profile)
+	h.daytime(p.Day, 620, 80)
 	h.mapBar(p, m)
 
 	l := m.ButtonList
