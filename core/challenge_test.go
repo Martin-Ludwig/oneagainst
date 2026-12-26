@@ -333,6 +333,9 @@ func TestCompletionOfAWorld(t *testing.T) {
 	if n := p.Completion(w); n != 100 {
 		t.Errorf("%d%% with everything, want 100", n)
 	}
+	if have, all := p.SkillsFound(w); have != all || all == 0 {
+		t.Errorf("%d of %d skills with everything", have, all)
+	}
 }
 
 // Whatever a later world teaches does not make an earlier one incomplete.

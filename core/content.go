@@ -38,7 +38,7 @@ const (
 	textFlee      = "Flee"
 	textStart     = "Start"
 	textTrophies  = "Achievements"
-	TextComplete  = "%d%% complete"
+	TextComplete  = "%d%% done"
 	textConfirm   = "Give up?"
 	textPause     = "Pause"
 	textGiveUp    = "Give up"
