@@ -126,6 +126,7 @@ func (m *SkillList) layout() {
 	}); ok {
 		m.Buttons = append(m.Buttons, b)
 	}
+	m.Buttons = append(m.Buttons, m.game.infoButton(m.Focus))
 	m.Buttons = append(m.Buttons, pageButtons(m.Pages(), m.turn)...)
 	m.Buttons = append(m.Buttons, Button{Label: textBack, Area: Corner, Do: m.back})
 }

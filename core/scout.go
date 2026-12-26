@@ -159,6 +159,9 @@ func (p *Pack) layout() {
 		b.Disabled = b.Disabled || early
 		p.Buttons = append(p.Buttons, b)
 	}
+	info := p.game.infoButton(p.Focus)
+	info.Disabled = early
+	p.Buttons = append(p.Buttons, info)
 }
 
 // State is how far the player has come with one of the skills.
