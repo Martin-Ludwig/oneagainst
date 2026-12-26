@@ -12,7 +12,7 @@ Writes assets/chart.png and chartart.go. Like on the maps a pixel is two of the 
 import os, sys
 import numpy as np
 from PIL import Image
-import build, map as green, map_august as august, map_depot as depot, map_dusk as dusk, map_low as low, map_rounds as rounds, ship
+import build, map as green, map_august as august, map_bay as bay_map, map_depot as depot, map_dusk as dusk, map_low as low, map_rounds as rounds, ship
 from raster import SUN, Canvas, crag, hexc, rot
 from scene import noise
 
@@ -218,7 +218,16 @@ def parcel():
     return img
 
 
-PLANETS = dict(august=whitecap, rounds=parcel, depot=the_depot, green=green_world, dusk=long_dusk, low=low_tide)
+def two_skies():
+    """A planet that nobody has finished. Half of it is still paper with a few lines of ink, the other half has got a color that is found nowhere else."""
+    s = Ball(33, 97); s.free = True; e = s.x + .22 * np.sin(s.y * 5) + .10 * np.sin(s.y * 13 + 1) - .04; left = s.on & (e < 0); s.paint(s.on, ('58425a', '765f76', '92808e', 'a79fa0', 'b2bfa8')); keep = s.a.copy(); s.paint(s.on, ('dcd0c0', 'ece4d2', 'f6f0e2', 'fffcf4')); s.a[~left] = keep[~left]; s.a[s.on & (np.abs(e) < .035), :3] = rgb('40304a') / 255
+    for y in np.arange(-.8, .95, .17): m = left & (np.abs(s.y - y - .035 * np.abs(np.sin(s.x * 15 + y * 9))) < .018) & (np.sin(s.x * 6 + y * 23) > -.1); s.a[m, :3] = rgb('6c6068') / 255
+    s.light(); a = bay_map; s.put(a, lambda: a.lighthouse(1, None), -.42, .62, .62); s.put(a, a.boat, -.62, -.34, .62); s.put(a, lambda: a.flag(True), .50, .70, .56)
+    for i, (x, y) in enumerate(((.92, .30), (.70, .22), (.44, .10), (.84, -.12), (.58, -.20), (.30, -.34), (.66, -.52))): s.put(a, lambda i=i: a.casita(4.4, 5 + i % 3, ('bay almost', 'bay pale', 'bay deep')[i % 3], ('bay deep', 'bay almost', 'bay pale')[i % 3], i), x, y, .74)
+    return s.finish('e8e0f0')
+
+
+PLANETS = dict(bay=two_skies, august=whitecap, rounds=parcel, depot=the_depot, green=green_world, dusk=long_dusk, low=low_tide)
 
 
 # ---- what nobody knows yet, and everything small

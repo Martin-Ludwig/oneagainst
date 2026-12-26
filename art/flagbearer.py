@@ -1,6 +1,6 @@
 """The Flag Bearer: a flamingo that went grey when the blue was lost, for pink needs it. The town gave it a flag, and it has stood under it on one leg ever since.
 
-flag, 1 to 0: up, or on the ground. It is larger than its bearer. pink: one feather, at the very end of the story."""
+flag, 1 to 0: up, or on the ground. It blows behind the bird, so that all of it is seen above the fight. pink: one feather, at the very end of the story."""
 from bay import BAY
 from snow import *
 
@@ -14,21 +14,21 @@ def draw(p):
     foot = V(0, 2 + air, 2); knee = V(-3, 25, 3) + o * .5; c.tube([at(0, -4, 3), knee, foot], [2.2, 1.6, 1.4], 'legs'); c.blob(knee, 2.5, 'legs', new=False); [c.tube([foot, foot + (8 * np.cos(a), -1, 8 * np.sin(a))], [1.5, .9], 'legs', new=a == 0) for a in (0, .7, -.7, 3.1)]
     c.tube([at(2, -4, -4), at(15, -9, -5), at(3, -17, -5)], [2.2, 1.7, 1.4], 'legs'); c.tube([at(3, -17, -5), at(-2, -20, -5)], [1.6, .8], 'legs')
     # the pole and its flag, held out in front, the cloth blows back over its bearer
-    a = np.radians(90 - 101 * (1 - u) ** 1.2 - p['lean'] * .5); P = V(np.cos(a), np.sin(a), 0); grip = V(32 - 5 * (1 - u), 60 - 32 * (1 - u), 10) + o; low_ = grip - P * (56 * u + 14 * (1 - u) + 0); tip = grip + P * 122; tip[1] = max(tip[1], 5)
+    a = np.radians(90 - 101 * (1 - u) ** 1.2 - p['lean'] * .5); P = V(np.cos(a), np.sin(a), 0); grip = V(32 - 5 * (1 - u), 60 - 32 * (1 - u), 10) + o; low_ = grip - P * (56 * u + 16 * (1 - u)); tip = grip + P * 57; tip[1] = max(tip[1], 5)
     c.tube([low_, grip, tip], [1.7, 1.6, 1.4], 'pole'); c.blob(tip, 3.2, 'lit'); c.tube([tip, tip + P * 6], [1.6, .5], 'lit')
-    n, m = 24, 14; LONG, TALL = 104, 62; wave = lambda i, j: 5.4 * np.sin(i * .48 - t - j * .14) * (i / n) ** .7
+    n, m = 24, 14; LONG, TALL = 84, 42; wave = lambda i, j: 5.4 * np.sin(i * .48 - t - j * .14) * (i / n) ** .7
     def pt(i, j):                                                                                        # i along the cloth, j down from the tip
-        up = tip - P * (4 + TALL * j / m) + V(-LONG * i / n * (.97 + .03 * np.cos(t)), -9 * (i / n) ** 1.5 + .5 * wave(i, j), wave(i, j))
+        up = tip - P * (4 + TALL * j / m) + V(-LONG * i / n * (.97 + .03 * np.cos(t)), -9 * (i / n) ** 1.5 + .5 * wave(i, j), wave(i, j) - 26 * min(1, 2.4 * i / n))
         s = i / n; g = tip - P * (4 + TALL * j / m); hang = max(g[1], 2) * (1 - min(1, 2.6 * s)); g = g + V(-22 * s + 4 * np.sin(j * .9 + 7 * s) * min(1, 3 * s), 0, 6 * np.sin(3 * s) + 34 * s ** 1.4); g[1] = hang + (3 + 11 * np.sin(5.2 * s + .55 * j) ** 2 * (1 - s)) * min(1, 3 * s) + 1.4
         return lerp(g, up, np.clip(u, 0, 1)) - (0, 0, 30 * np.sin(np.pi * u) * min(1, 3 * i / n) if 0 < u < 1 else 0)            # on its way it swings behind the bird
     for i in range(n):
         for j in range(m):
             q = [pt(i, j), pt(i + 1, j), pt(i + 1, j + 1), pt(i, j + 1)]; N = np.cross(q[1] - q[0], q[3] - q[0]); N = N / (np.linalg.norm(N) + 1e-6); N = N * np.sign(N[2] + .01) + (0, .3, .1); mat = 'hem' if j in (0, m - 1) or i == n - 1 else 'cloth'
             c.poly(q, mat, normal=N, new=(i, j) == (0, 0))
-    for x in np.arange(-34, 34.1, .45):                                                                   # half a sun over two waves
-        for y in np.arange(-22, 20.1, .45):
-            r_ = np.hypot(x, y); ray = 15 < r_ < 20 and y < -1.6 and abs((np.degrees(np.arctan2(-y, x)) + 11) % 30 - 15) < 5.4; w_ = any(abs(y - y0 - 1.5 * np.sin(x / 2.6 + y0)) < 1.3 and abs(x) < l for y0, l in ((5, 31), (12, 23)))
-            if r_ < 12 and y < 0 or ray or w_: c.mark(pt(n * (x + 52) / LONG, m * (y + 31) / TALL) + (0, 0, .8), BAY['pale'][0][4 if ray or w_ else 5], 5)
+    for x in np.arange(-24, 24.1, .4):                                                                   # half a sun over two waves
+        for y in np.arange(-15, 14.1, .4):
+            r_ = np.hypot(x, y); ray = 10.6 < r_ < 14.4 and y < -1.2 and abs((np.degrees(np.arctan2(-y, x)) + 11) % 30 - 15) < 5.4; w_ = any(abs(y - y0 - 1.5 * np.sin(x / 2.6 + y0)) < 1.1 and abs(x) < l for y0, l in ((3.6, 22), (8.6, 16)))
+            if r_ < 8.4 and y < 0 or ray or w_: c.mark(pt(n * (x + 56) / LONG, m * (y + 22) / TALL) + (0, 0, .8), BAY['pale'][0][4 if ray or w_ else 5], 5)
     for j in (0, 6, 12): c.tube([pt(0, j + .5), pt(0, j + .5) + P * .1 + V(2.6, 0, 0)], [.8], 'rope')
     for x in (5, 17): q = pt(x, 11.6); [c.mark(q + V(k * 1.5, (-1) ** k, 1.6), 2, 6) for k in range(-3, 4)]                                                    # mended more than once
     for k in range(5): c.tube([at(-12, 2 + 2 * k, (k - 2) * 2.4), at(-25 - 2 * (k % 2), -6 + 3 * k, (k - 2) * 3)], [2.8, 1.2], 'dim' if k % 2 else 'grey')

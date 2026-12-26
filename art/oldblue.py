@@ -22,15 +22,16 @@ def draw(p):
     c.hull(V(-8 + o[0], 1.6, 0), [((0, 1, 0), 1.6), ((0, -1, 0), 2)] + [((np.cos(a), 0, np.sin(a) * 2.6) / np.hypot(np.cos(a), np.sin(a) * 2.6), 80 * np.hypot(np.cos(a), np.sin(a)) / np.hypot(np.cos(a), np.sin(a) * 2.6)) for a in np.arange(24) * .2618], 'mid')
     H0 = 34 * (1 - .8 * calm) * (1 + .5 * rise)
     for i, zz in enumerate(np.linspace(-24, 24, 9)):
-        w = np.sqrt(1 - (zz / 30) ** 2); b = spine(.62) + V(0, girth(.62) * .8 * w, zz); m1 = b + V(16, H0 * w, 0); m2 = b + V(40, H0 * 1.06 * w, 0); e = b + V(55 + 3 * np.sin(t + i), H0 * .42 * w + 3 * np.sin(i * 1.7 + t), 0)
+        w = np.sqrt(1 - (zz / 30) ** 2); b = spine(.62) + V(0, girth(.62) * .8 * w, zz); m1 = b + V(16, H0 * w, 0); m2 = b + V(40, H0 * 1.06 * w, 0); e = b + V(47 + 3 * np.sin(t + i), H0 * .42 * w + 3 * np.sin(i * 1.7 + t), 0)
         c.tube(bezier([b - V(24, 6, 0), m1, m2, e], 11), [5, 5.4, 4.6, 3.2], 'mid' if i % 2 else 'deepb', new=True); c.blob(e, (5, 4.4, 4), 'foam'); c.blob(e + V(2, -5, 1.4), 2.8, 'foam', new=False)
         r = np.random.default_rng(i + int(p['phase'] * 6)); [c.blob(e + V(r.uniform(0, 13), r.uniform(-13, 7), r.uniform(-4, 4)), r.uniform(1, 2), 'foam') for _ in range(2 + 2 * (rise > .3))]
     F = rot('y', -26 + p['turn']); ey = spine(.90) + V(0, 4, 0); g = girth(.90); h = lambda *v: ey + F @ V(*v)
     eo = {'shut': 0, 'wide': 1.15, 'fierce': .8, 'tired': .55}.get(p['eyes'], .9); k = h(g * .86, 4, 11)
-    if eo: c.blob(k, (4.4, 9 * eo, 9.4), 'white2', R=F); c.blob(k + F @ V(2.6, -.4, 1.2), (3, 7.2 * min(eo, 1), 6.4), 'iris', R=F); c.blob(k + F @ V(5, 2.8 * eo, -1.4), (1.2, 1.9, 1.9), 'white2', R=F)
+    if eo: c.blob(k, (4.4, 9 * eo, 9.4), 'white2', R=F); c.blob(k + F @ V(2.6, -1.4, .2), (3, 6.8 * min(eo, 1), 6), 'iris', R=F); c.blob(k + F @ V(5, 2.8 * eo, -1.4), (1.2, 1.9, 1.9), 'white2', R=F)
     else: c.tube([k + F @ V(3, -1 - 2.4 * np.sin(a), 8.6 * np.cos(a)) for a in np.linspace(0, np.pi, 11)], [1.4], 'iris')
-    lid = (7 + (0 if p['eyes'] != 'fierce' else -2)); c.tube([k + F @ V(2, lid + (9 if p['eyes'] != 'fierce' else 0), -7), k + F @ V(3.6, lid + 7.4 - 3 * (p['eyes'] == 'fierce'), 1), k + F @ V(1.4, lid + 2 + 3 * (p['eyes'] == 'fierce'), 10)], [2.4], 'deepb')                      # its brow is a small wave as well
-    m = 4 * p['mouth']; c.tube([h(g * .97, -11.6, 3), h(g * .95, -10.6 - m * .4, 8), h(g * .86, -12, 14)], [1, 1.3 + m * .4, 1.2, .5], 'iris')
+    if eo and not calm: c.tube([k + F @ V(-1, 15.5 + 3.4 * np.sin(a) + 2.2 * np.cos(a), -7.5 * np.cos(a) + 3) for a in np.linspace(.35, 2.8, 9)], [.7, 1.5, 1.9, 1.5, .7], 'deepb')                          # a round brow high over the eye, never a straight line on it: that would make him angry
+    if not calm: d = k + F @ V(-3, 4 - 3 * np.sin(t), 17); c.tube([d + V(0, 5, 0), d], [.5, 2.2], 'foam')                                                  # it would like to apologise
+    m = p['mouth']; c.blob(h(g * .93, -10.6, 9), (1.4, 1.3 + 2.6 * m, 2.6 + 1.2 * m), 'iris', R=F)                                   # a small round "oh"
     for s in (-1, 1): b = spine(.62) + V(0, -10, 25 * s); c.tube([b, b + V(-8, -13 + 6 * rise, 10 * s), b + V(-20, -17 + 12 * rise, 13 * s)], [7, 5.6, 2], 'deepb')
     for i in range(34):                                                                                    # it stands in its own spray
         r = np.random.default_rng(i); a = r.uniform(0, 6.283); x = 80 * np.cos(a) - 8; c.blob(V(x + o[0], 2 + abs(1.6 * np.sin(t + i)), 30 * np.sin(a)), (r.uniform(5, 9), r.uniform(1.6, 3), r.uniform(4, 7)), 'foam' if i % 3 else 'belly', new=i % 2 == 0)
@@ -44,6 +45,6 @@ def V(*v): return np.array(v, float)
 
 
 def frames(size=1.):
-    P = lambda **k: REST | dict(size=size) | k; I = [P(phase=i / 6, eyes='shut' if i == 5 else 'open', squash=1 + .015 * np.sin(i * 1.05)) for i in range(6)]; go, back = sheet(I[0], mix); a = P(lean=-16, pos=(-7, 0, 0), rise=.5, eyes='fierce'); b = P(lean=22, pos=(12, 0, 0), rise=.1, mouth=.8, eyes='fierce'); F = dict(idle=I, wind=go(a)); F['slash'] = [b, b | dict(rise=0)] + back(b)
-    w = P(rise=1., squash=1.08, lean=-8, spout=1., eyes='fierce'); F['raise'] = go(w); F['final'] = [P(lean=26, rise=.2, mouth=1., eyes='fierce', pos=(14, 0, 0), squash=.92)] * 2 + back(b); g = P(spout=.6, eyes='shut', glow=.6); F['gather'] = [mix(I[0], g, k) | dict(eyes='shut') for k in (.4, .7, 1, 1)]; F['cast'] = [P(spout=1., mouth=.6)] * 2 + back(P(spout=.6))
+    P = lambda **k: REST | dict(size=size) | k; I = [P(phase=i / 6, eyes='shut' if i == 5 else 'open', squash=1 + .015 * np.sin(i * 1.05)) for i in range(6)]; go, back = sheet(I[0], mix); a = P(lean=-16, pos=(-7, 0, 0), rise=.5, eyes='wide'); b = P(lean=22, pos=(12, 0, 0), rise=.1, mouth=.8, eyes='wide'); F = dict(idle=I, wind=go(a)); F['slash'] = [b, b | dict(rise=0)] + back(b)
+    w = P(rise=1., squash=1.08, lean=-8, spout=1., eyes='wide'); F['raise'] = go(w); F['final'] = [P(lean=26, rise=.2, mouth=1., eyes='wide', pos=(14, 0, 0), squash=.92)] * 2 + back(b); g = P(spout=.6, eyes='shut', glow=.6); F['gather'] = [mix(I[0], g, k) | dict(eyes='shut') for k in (.4, .7, 1, 1)]; F['cast'] = [P(spout=1., mouth=.6)] * 2 + back(P(spout=.6))
     hurt = P(lean=-20, pos=(-10, 0, 0), eyes='shut', mouth=.8); F['hurt'] = [hurt, mix(hurt, I[0], .5) | dict(eyes='shut')]; d = P(calm=1., eyes='shut'); F['down'] = [mix(I[0], d, .5) | dict(eyes='shut'), d, d | dict(sleep=.1), d | dict(sleep=.5)]; return F

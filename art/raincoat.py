@@ -6,7 +6,7 @@ from snow import *
 
 COAT = R('6c4418', 'ac7820', 'e4ac30', 'fcd458', 'fff0a0')
 MATS = WINTER | BAY | {'coat': (COAT, .4, .02), 'seam': (R('54300c', '8c5c18', 'c08c28'), .1), 'boot': (R('2c3428', '4c5c3c', '748858', 'a8b880'), .6, .05), 'sole': (R('201c20', '40383c', '645c5c'), .1), 'gap': (R('120c18', '1c1424', '2c2034'), 0), 'look': (R('ffe890', 'fffce0'), 'glow'), 'toggle': (R('5c3828', '94644c', 'ccA078'.lower()), .3)}
-TOWN = MATS | {'coat': BAY['almost'], 'seam': BAY['deep'], 'boot': BAY['deep']}
+TOWN = MATS | {'coat': (R('4c3850', '765f76', '96848f', 'b4a8ac', 'd0ccc4', 'e4ecd8'), .2, .06), 'seam': BAY['deep'], 'boot': BAY['deep']}
 SIZE = W, H, OX, OY = 156, 132, 82, 12
 REST = BASE | dict(handN=(11, 26, 18), handF=(16, 27, -15), lean=3, town=0)
 

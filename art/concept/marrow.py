@@ -102,7 +102,7 @@ def fight(place_, foe, hard=False, blue=None):
     if blue is not None:
         t = story.place(place_, sky=(1, 1, 1), land=(1, 1, 1), rays=0., far='skies_blue_far'); w = story.place(place_, sky=(1, 1, 1), land=(1, 1, 1), rays=0., show=lambda x, k: False, far='skies_blue_far'); same = (np.abs(t.a - w.a).max(-1) < .01) & (np.arange(480)[:, None] < 226); t.a = np.where(same[..., None], t.a, bluer(t.a))
         s.a = tide_over(s.a, bluer(t.a), blue)
-    foe = (runny(foe[0]), *foe[1:]) if place_ == 'town' and hard else foe; at = 480 if blue is not None else 452
+    foe = (runny(foe[0]), *foe[1:]) if place_ == 'town' and hard else foe; at = 512 if blue == 560 else 484 if blue is not None else 452
     for q, x, y in ((her(), 118, 282), (hero_(), 200, 290), (foe, at, 290)):
         if place_ == 'beach' and hard: knee(s, q, x, y)
         else: s.sprite(*q, x, y, 2, shadow=.32 if q[0].shape[1] < 200 and q[0].shape[0] < 170 else None)
@@ -127,15 +127,43 @@ def area(name, place_, rows):
     a = [fight(place_, *q[:2], **(q[2] if len(q) > 2 else {})).a for q in rows]; g = lambda q: np.repeat((q @ np.array([.3, .59, .11], np.float32))[..., None], 3, -1); s = Stage(640 * len(a), 960); s.a = np.concatenate([np.concatenate(a, 1), np.concatenate([g(q) for q in a], 1)], 0); s.save(f'{OUT}/ort-{name}.png', 1)
 
 
+def tilt(s, side):
+    """The sign for his wave: the edge of the water in front of everybody runs to the side that it will heal next, 1 to the right."""
+    h, w = 240, 320; Y, X = np.mgrid[:h, :w] * 2.; u = np.clip(X / 640 if side > 0 else 1 - X / 640, 0, 1); top = 321 - 29 * u ** 1.7 + 2.4 * np.sin(X / 19) * (1 - u * .4); n = noise(h, w, 7, 2, 21); d = Y - top; up = lambda m: np.kron(m, np.ones((2, 2))) > 0; body = up((d > 0) & (Y < 334)); s.a[body] = s.a[body] * .28 + (np.kron(ramp(np.clip(d / 34, 0, 1), [(0, '9cdcff'), (.25, '50a8fc'), (1, '1c50c0')]), np.ones((2, 2, 1))) * .72)[body]
+    for m, c in (((d > -2.4) & (d < 2 + 7 * u ** 2 * (n > .46)), 'f4fcff'), ((np.abs(d - 10 - 3 * np.sin(X / 13)) < 1.1) & (n > .42), 'c0ecff')): s.a[up(m)] = hx(c)
+    r = np.random.default_rng(4)
+    for i in range(26): q = r.uniform(.62, 1) ; x = int(q * 640 if side > 0 else (1 - q) * 640) // 2 * 2; y = int(316 - 29 * q ** 1.7 - r.uniform(4, 40)) // 2 * 2; z = 2 * int(r.integers(1, 4)); s.a[y:y + z, x:x + z] = hx(('f4fcff', '9cdcff', '9cf07c')[i % 3])
+    return s
+
+
+def wave():
+    a = [tilt(fight('skies', of('oldblue', size=.8), False, blue=330), k).a for k in (-1, 1)]; s = Stage(1280, 480); s.a = np.concatenate(a, 1); s.save(f'{OUT}/ort-welle.png', 1)
+
+
+def poles(): area('fahne', 'town', [(of('flagbearer'), False), (of('flagbearer', 'drop', 2), False), (of('flagbearer', 'pull', 3), False)])
+def drops(): b = lambda *a, **k: of('drip', *a, **k); line_up(f'{OUT}/drip.png', [[('holds on', b()), ('drinks tea', b('tea', 2)), ('charges', b('wind', 3)), ('kicks', b('slash', 0)), ('is hit', b('hurt', 0)), ('lets go', b('down', 1)), ('was not bad at all', b('down', 2))]], back=BACK, width=1900)
+
+
 def beach(): area('strand', 'beach', [(of('drip'), False), (of('lightpainter', wet=1.), False), (of('raincoat'), True)])
 def town(): area('stadt', 'town', [(of('raincoat', town=1), False), (of('flagbearer'), False), (of('paintpot', full=1.), True)])
 def finale(): area('finale', 'skies', [(of('oldblue'), False, dict(blue=560)), (of('oldblue', 'wind', 3, size=.8), False, dict(blue=330)), (of('oldblue', 'down', 3, size=.62), False, dict(blue=60))])
 
 
+def world():
+    """The map in its five states."""
+    import map_bay
+    s = Stage(1280, 1176); done = dict(painter=True, bearer=True)
+    for i, w in enumerate((dict(), dict(painter=True), done | dict(step=1), done | dict(end='morning'), done | dict(end='evening'))): m = np.kron(map_bay.paint(**w), np.ones((2, 2, 1))); s.a[392 * (i // 2):392 * (i // 2) + 392, 640 * (i % 2):640 * (i % 2) + 640] = m[:392, :640]
+    import chart
+    s.a[784:, 640:] = hx('100e2c')
+    if 'bay' in chart.PLANETS: p = chart.PLANETS['bay'](); s.sprite(p, p.shape[1] // 2, p.shape[0], 960, 1170, 3)
+    s.save(f'{OUT}/karte-planet.png', 1)
+
+
 def clamp_(v): return np.clip(v, 0, 1)
 
 
-JOBS = dict(colour=colour, figures=figures, moves=moves, painter=painter, bearer=bearer, shapes=shapes, whale=whale, beach=beach, town=town, finale=finale)
+JOBS = dict(colour=colour, figures=figures, moves=moves, painter=painter, bearer=bearer, shapes=shapes, whale=whale, beach=beach, town=town, finale=finale, wave=wave, poles=poles, drops=drops, world=world)
 
 
 def run(n): JOBS[n]()
