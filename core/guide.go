@@ -158,6 +158,9 @@ func (p *Profile) guideLater() []Entry {
 	if p.has(twiceKey) {
 		texts = append(texts, guideTwice)
 	}
+	if p.has(pullKey) {
+		texts = append(texts, guidePull)
+	}
 	if p.Rarity() {
 		texts = append(texts, guideRarity)
 	}
@@ -206,6 +209,8 @@ func (p *Profile) guideSkills() []Entry {
 				case !s.ready(comes): // for later worlds
 				case !s.ready(l):
 					all = append(all, Entry{}.hide(textHiddenAsleep))
+				case given[s.ID] != "":
+					all = append(all, Entry{}.hide(given[s.ID]))
 				case s.Rare():
 					all = append(all, Entry{}.hide(fmt.Sprintf(textHiddenRare, a.Place)))
 				default:

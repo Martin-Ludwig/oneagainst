@@ -209,7 +209,7 @@ func (p *Profile) wishIn(area string) *Errand {
 // only after the first victory.
 func (p *Profile) asked(area string) bool {
 	s := sequelTo(area)
-	return s == nil || p.beaten(area) || s.Wish != ""
+	return s == nil || p.beaten(area) || s.Wish != "" || s.Search != "" && p.saw(s.area().Midway.Scene)
 }
 
 // Favoured reports whether quests pay a favour besides, which is known from the first

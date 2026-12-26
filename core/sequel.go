@@ -16,6 +16,10 @@ type Sequel struct {
 	// Only where whoever lives there asks for something at once, and the end waits for it.
 	Wish string // the aim while the boss is beaten and the wish is not done
 	Home Scene  // the end
+
+	Gentle bool   // the end does not wait for any wish
+	Search string // the aim until the scene in the middle of its first run was told, and
+	Found  string // after that
 }
 
 // area is the one that the act is about.
@@ -28,7 +32,7 @@ func (p *Profile) ends(s *Sequel) bool {
 
 // granted reports whether nobody who lives in an area of a sequel has a wish left.
 func (p *Profile) granted(area string) bool {
-	return !slices.ContainsFunc(worldByID(sequelTo(area).World).Host, func(q Quest) bool { return q.Area == area && !slices.Contains(p.Told, q.Key) })
+	return sequelTo(area).Gentle || !slices.ContainsFunc(worldByID(sequelTo(area).World).Host, func(q Quest) bool { return q.Area == area && !slices.Contains(p.Told, q.Key) })
 }
 
 func worldByID(id string) *World {

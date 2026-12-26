@@ -48,6 +48,17 @@ func (r *Run) speak() {
 	if r.Enemy.Boss && !slices.Contains(r.game.Profile.Seen, wordsKey(r.Area)) {
 		r.Words = Words{Lines: r.Area.Words, key: wordsKey(r.Area)}
 	}
+	if r.hails() {
+		r.Words = Words{Lines: r.Area.Hails, key: hailsKey(r.Area)}
+	}
+}
+
+// hailsKey is the same as wordsKey for what the first foe says.
+func hailsKey(a Area) string { return "hails/" + a.ID }
+
+// hails reports whether the first foe of the area has something to say, once.
+func (r *Run) hails() bool {
+	return r.Stage == 1 && len(r.Area.Hails) > 0 && !r.Passes() && !r.game.Profile.has(hailsKey(r.Area))
 }
 
 // Speaking reports whether the fight waits for the end of the words.

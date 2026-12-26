@@ -1,0 +1,195 @@
+package core
+
+import (
+	"maps"
+	"time"
+)
+
+// All names, texts and numbers of the act between the second and the third saga: somebody
+// has fallen asleep in a boat. It takes place under the map of Low Tide. Its rule is in
+// pull.go, content.go puts it together with the others.
+
+const (
+	pullFirst  = 4 * time.Second // after the beginning of a run
+	pullEvery  = 8 * time.Second
+	pullLast   = 4 * time.Second // the same once her hem is empty
+	pullDrifts = time.Second
+	pullHolds  = 4 * time.Second // after a move of hers
+	grassLies  = time.Second     // before it comes
+
+	tuckAfter    = 2 * time.Second // the pull, then comes her big move
+	tuckGentle   = 0.5             // of its damage if the pull got only her
+	costumeHolds = 10              // percent of her HP
+	helmetKeeps  = 8               // damage of the first hit
+	beardHeals   = 3               // percent of her HP
+	beardEvery   = 3 * time.Second
+	plumesFast   = 15 // percent that her bar runs faster
+
+	textGrass       = "Tau: The grass lies down before it pulls."
+	textThatHand    = "Tau: I know that hand, hold on."
+	textComeAlong   = "Undertow: Come along, it is all downhill."
+	textHoldingOn   = "Undertow: You are holding on to each other."
+	textTryBeard    = "Undertow: Try this one, it has a beard."
+	textHemEmpty    = "Undertow: My hem is empty, please do not go."
+	TextSomeoneHand = "Somebody's Hand"
+	TextSomeoneArm  = "Somebody's Shield"
+	TextOldCobalt   = "Old Cobalt"
+
+	pullKey  = "pull"  // the player knows what the grass means
+	holdKey  = "holds" // and the chain
+	bowlName = "bowl"  // the question about the bowl, saved with its answer
+)
+
+// costumesAt are the percents of her HP at which she takes the next one.
+var costumesAt = [...]int{66, 55, 44}
+
+var guidePull = guideText{"pull", "The pull", "On The Quiet Shelf a pull comes every 8 seconds, and whoever it takes loads nothing for 1 second. A move from gloves or armor holds on for 4 seconds."}
+
+var undertowSkills = []*Skill{
+	{ID: "undertow_fold", Name: "Fold", Slot: Auto, Color: "#6C9CE8", Spark: "#E8FCFF", Stages: []Move{
+		{Name: "Fold", Time: 850 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
+	}},
+	{ID: "undertow_tuck", Name: "Tuck In", Slot: Free, Color: "#8CB4FC", Spark: "#FFFFFF", Stages: []Move{
+		{Name: "Tuck In", Time: 1400 * time.Millisecond, Big: true, Effects: []Effect{{Do: doDamage, Amount: 20}}},
+	}},
+}
+
+func init() {
+	for _, s := range undertowSkills {
+		s.link()
+	}
+	boss := &setByID("shelf").Boss
+	boss.folds, boss.Skills, boss.own = true, nil, undertowSkills
+	maps.Copy(nights, shelfNights)
+}
+
+// warmSailor has drifted out to sea and likes it here.
+var warmSailor = kindOf("frost", "frozen_sailor").strong(34)
+
+// shelfAreas lie in Low Tide, see sequels.
+var shelfAreas = []Area{
+	{Set: setByID("shelf"), After: "closing", Rank: 23, Pulls: true, FirstTin: true,
+		Supplies: 9, Stages: 9, Gold: 38, Opening: shelfArrival, Midway: Midway{After: 4, Scene: shelfFound}, Guests: []EnemyKind{warmSailor}, Hails: []string{
+			"Drifter: Just passing through.",
+			"Tau: Have you seen a boat?",
+			"Drifter: Nine years ago, or a minute, it was snoring.",
+		}, Words: []string{
+			"Undertow: I carry whoever is too tired to swim.",
+			"Riva: That was nice, for one night.",
+			"Undertow: Then stay, and I will fold your faces.",
+			"Tau: She can sleep at home, we have a bed.",
+			"Undertow: Everyone drifts off, so I hold on tight.",
+		}, Challenges: []Challenge{
+			{"boss", beatBoss("The Undertow")},
+			{"hold", holdOn(4)},
+			{"perfects", perfectsInARow(12)},
+			{"healthy", winHealthy(90)},
+			{"unhurt", unhurtFight()},
+		}},
+}
+
+// holdOn counts over all runs.
+func holdOn(n int) Goal {
+	return Goal{"Hold on through 4 pulls", func(r *Run) bool { return r.game.Profile.Holds >= n }, noStatus}
+}
+
+// shelfNights are what else goes on there.
+var shelfNights = map[string][]Night{
+	"shelf": {
+		{
+			Name:     "Nobody at home",
+			Foes:     []EnemyKind{kindOf("shelf", "empty_shell"), kindOf("shelf", "empty_shell"), kindOf("shelf", "drifter"), warmSailor},
+			Champion: kindOf("shelf", "empty_shell").as("Emptiest Shell", 110, "basic_blade", "shelf_tight", "basic_heavy"),
+		},
+		{
+			Name:     "Just passing through",
+			Foes:     []EnemyKind{kindOf("shelf", "drifter"), kindOf("shelf", "drifter"), kindOf("shelf", "tangle"), kindOf("shelf", "empty_shell")},
+			Champion: kindOf("shelf", "drifter").as("Longest Visit", 145, "basic_jab", "shelf_broth", "basic_kick"),
+		},
+	},
+}
+
+// beatHer counts the same as winRuns in the words of somebody who sends his regards.
+func beatHer(area string) Task {
+	t := winRuns(1, area)
+	t.Text = "Beat " + setByID(area).Boss.Name
+	return t
+}
+
+// shelfTale is what two of them ask for. Neither holds up the end.
+var shelfTale = Tale{
+	{"old_shells", TextOldCobalt, "Tell my old shells I said hello.", beatFoes(8, "shelf"), Reward{Gold: 400, Supplies: 6}, "Did the small one behave, she never did."},
+	{"left_boot", "Old Captain", "Please ask her for my left boot.", beatHer("shelf"), Reward{Gold: 400, Scrap: 3}, "It is wet, but it is mine."},
+}
+
+var shelfFinds = []Part{
+	{Key: "buttonshell", Area: "shelf", Name: "Button-sized shell", Clue: "Somebody small walked out of it at the front.",
+		Speaker: TextOldCobalt, Line: "That was me at nine, and I was awful.",
+		Before: Scene{Key: "folded", Slides: []Slide{
+			{Key: "folded", Lines: []string{"Undertow: Come and visit, and bring your boots."}},
+			{Key: "wave", Lines: []string{"Riva: We come on Sundays, and we go home again."}},
+		}}},
+}
+
+var (
+	shelfArrival = Scene{Key: "spare_bowl", Slides: []Slide{
+		{Key: "spare_bowl", Lines: []string{"Riva: Whose is this one?", "Tau: Yours, you eat from it every day."}},
+		{Key: "spare_bowl", Lines: []string{"Riva: Oh, of course."}},
+		{Key: "rinse"},
+		{Key: "dark_window", Lines: []string{"Riva: After 399 costumes, which one is this?"}},
+		{Key: "note", Lines: []string{"Note: Gone to see the sea, back before breakfast."}},
+		{Key: "snore", Lines: []string{"Tau: She is asleep, and the sea has not noticed."}},
+		{Key: "bucket", Lines: []string{"Ship: Wear the bucket, it makes me feel better."}, Button: "After her"},
+		{Key: "bucket_on"},
+	}}
+	// shelfFound comes in the middle of the first run. From then on both are there.
+	shelfFound = Scene{Key: "found_her", Slides: []Slide{
+		{Key: "found", Lines: []string{"Riva: I dozed off, is it breakfast yet?"}},
+		{Key: "introduce", Lines: []string{"Old Cobalt: These are mine, I am introducing her."}},
+		{Key: "four", Button: "Go on", Looks: []Look{
+			{"Small", "Old Cobalt: I kept a pebble in this one."},
+			{"Dented", "Old Cobalt: That was a boat, and I was right."},
+			{"Pretty", "Old Cobalt: Everybody liked me best in that one."},
+			{"Big", "Old Cobalt: I left it on Tuesday, it is still warm."},
+		}},
+		{Key: "along", Lines: []string{"Riva: Which one is you?", "Old Cobalt: None, dear, I am the one who walked out."}},
+		{Key: "empty_bowl", Lines: []string{"Riva: I had 399 of them.", "Old Cobalt: Then you are very good at walking."}},
+		{Key: "blue", Lines: []string{"Old Cobalt: Blue, like mine, so you will fit in here.", "Tau: She fits in upstairs, too."}},
+		{Key: "hold_on", Button: "Hold on"},
+	}}
+	// shelfHome is the breakfast. It waits for nothing but the victory.
+	shelfHome = Scene{Key: "shelf_home", Gives: "shelf_plate", Slides: []Slide{
+		{Key: "ashore"},
+		{Key: "ashore_near"},
+		{Key: "his_coat"},
+		{Key: "her_name", Asks: bowlName, Choices: []string{"Riva", "Mine", "Not yet"}},
+		{Key: "her_name", After: bowlName},
+		{Key: "brim", Lines: []string{"Riva: I am not quite back yet.", "Tau: No hurry, the soup is not good anyway."}},
+		{Key: "same_laugh"},
+		{Key: "shelf_logbook", Lines: []string{"No case, one bowl,", "and everybody up for breakfast."}},
+	}}
+	// secondShip comes in the morning after the next night and leads on to the third saga.
+	secondShip = Scene{Key: "another_morning", Slides: []Slide{
+		{Key: "another_morning", Lines: []string{"Agreeable: You are right, whatever it is."}},
+	}}
+)
+
+// twoSpoons is the evening after a lost run as long as she is out at sea.
+var twoSpoons = Slide{Key: "homely", Lines: []string{"Tau: I left the lamp on, and set out two spoons."}}
+
+// shelfEvenings and shelfMornings are what is said on board afterwards.
+var (
+	shelfEvenings = []lineOfDay{
+		{Key: "act15_sand", World: "low", Lines: []string{"Riva: There is sand in the soup again.", "Tau: It is very well travelled sand."}, When: lostAt(shelfFound.Key, "shelf")},
+	}
+	shelfMornings = []lineOfDay{
+		{Key: "morning_biscuit", World: "low", Lines: []string{"Old Captain: Sea biscuit, it has outlived two boats."}, When: since("shelf")},
+	}
+)
+
+// Astray reports whether she is out at sea and nobody has found her yet. Nothing on board
+// may show her then.
+func (p *Profile) Astray() bool { return p.saw(shelfArrival) && !p.saw(shelfFound) }
+
+// Together reports whether both are on board, or side by side on the way.
+func (p *Profile) Together() bool { return p.Duo() && !p.Astray() }

@@ -76,6 +76,10 @@ type Fighter struct {
 	Sand      *Sand         // nil if it does not build towers
 	Cloth     *Cloth        // nil if it is none
 	Trail     *Trail        // nil if it does not leave one
+	Pull      *Pull         // that the heroes hold on in, nil anywhere but on the sea floor
+	Drift     time.Duration // left in which the pull carries it along, and its bar stands still
+	Hem       *Hem          // nil if it has none
+	Strange   bool          // her pieces work, but nobody has found her yet
 }
 
 // Hit is a change of HP that is still shown.
@@ -307,6 +311,7 @@ func (f *Fighter) hurt(damage, hits int) (blocked int) {
 		left -= part
 		torn := f.Paper.tear(part)
 		torn += f.Sand.hold(part - torn)
+		torn += f.Hem.swallow(part - torn)
 		part -= torn
 		blocked += torn
 		f.change(Hit{HP: -part})
@@ -333,7 +338,12 @@ func (f *Fighter) change(h Hit) {
 	if f.Safe && h.HP < 0 {
 		return
 	}
-	f.HP = max(min(f.HP+h.HP, f.MaxHP), f.floor)
+	worn := h.HP < 0 && f.Hem.Wearing()
+	if worn {
+		f.Hem.wear(-h.HP)
+	} else {
+		f.HP = max(min(f.HP+h.HP, f.MaxHP), f.floor)
+	}
 	f.Ends.take(-h.HP)
 	f.Deeds.Hurt += max(-h.HP, 0)
 	if n := len(f.Hits); n > 0 && f.Hits[n-1].Tick == h.Tick && f.Hits[n-1].Age <= 0 {
@@ -365,7 +375,7 @@ func (f *Fighter) rest() {
 	}
 	f.states = [statusCount]state{}
 	f.steady, f.Waiting, f.before = 0, nil, nil
-	f.Covered = false
+	f.Covered, f.Drift = false, 0
 }
 
 // advance lets time pass: first for what works on the fighter, then for the bar.
@@ -375,6 +385,9 @@ func (f *Fighter) advance(dt time.Duration, foe *Fighter) {
 	f.Swift = max(f.Swift-dt, 0)
 	f.Bar.Bonus = f.Gate + f.modifier(statGate, foe)
 	speed := f.speed(f.Bar.Move)
+	if f.Drift > 0 {
+		f.Drift, speed = max(f.Drift-dt, 0), 0
+	}
 	f.suffer(dt, foe)
 	if !f.Alive() || !foe.Alive() {
 		return

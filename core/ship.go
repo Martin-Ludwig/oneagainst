@@ -93,6 +93,10 @@ func (p *Profile) Aim() string {
 			return s.Wish
 		case p.beaten(s.Area):
 			return s.Done
+		case s.Search != "" && !p.saw(s.area().Midway.Scene):
+			return s.Search
+		case s.Found != "":
+			return s.Found
 		}
 		return s.Aim
 	}

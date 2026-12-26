@@ -62,6 +62,7 @@ type EnemyKind struct {
 	covers    bool        // for a boss: it lies down on everything, see Cloth
 	crawls    bool        // for a boss: he leaves a trail, see Trail
 	sloshes   bool        // for a boss: waves come out of it, see Slosh
+	folds     bool        // for a boss: she wears what lies in her hem, see Hem
 	answer    *Skill      // for a boss: what it answers a big move of the hero with, unless it loads one itself
 }
 

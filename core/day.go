@@ -3,6 +3,7 @@ package core
 import (
 	"fmt"
 	"slices"
+	"strings"
 )
 
 // Day is how far the day of the heroes is. It passes with their trips, never with the
@@ -30,6 +31,12 @@ type lineOfDay struct {
 
 // evening is what to see before the night.
 func (p *Profile) evening() Slide {
+	if p.Astray() {
+		if p.LostInARow > 0 {
+			return twoSpoons
+		}
+		return lightLeftOn
+	}
 	if p.Gone() {
 		if p.LostInARow == lostInARow && p.saw(depotArrival) {
 			return emptyBunk
@@ -67,7 +74,7 @@ func (p *Profile) lineOf(all []lineOfDay) *lineOfDay {
 	var fit []*lineOfDay
 	for _, world := range [...]string{here, ""} {
 		for i := range all {
-			if l := &all[i]; l.World == world && l.Averse == averse && (l.When == nil || l.When(p)) {
+			if l := &all[i]; l.World == world && l.Averse == averse && !(p.Astray() && l.names(PartnerName)) && (l.When == nil || l.When(p)) {
 				fit = append(fit, l)
 			}
 		}
@@ -98,13 +105,26 @@ func (g *Game) nightfall(then func()) {
 	}
 	evening, morning := p.evening(), p.lineOf(mornings)
 	table := "basket"
-	if p.Duo() { // by now there are curtains
+	if p.Together() { // by now there are curtains
 		table = "basket_two"
 	}
 	p.Supplies += found
 	p.Day = Day{}
 	g.save()
-	g.showStory([]Slide{evening, {Key: table, Lines: append(slices.Clone(morning.Lines), basket)}}, then)
+	g.showStory([]Slide{evening, {Key: table, Lines: append(slices.Clone(morning.Lines), basket)}}, func() { g.tellOnce(p.wakes(), then) })
+}
+
+// wakes are the scenes that begin with a morning.
+func (p *Profile) wakes() []Scene {
+	if p.saw(shelfHome) {
+		return []Scene{secondShip}
+	}
+	return nil
+}
+
+// names reports whether somebody says something there or is spoken of.
+func (l *lineOfDay) names(who string) bool {
+	return slices.ContainsFunc(l.Lines, func(line string) bool { return strings.Contains(line, who) })
 }
 
 // ended counts a run that was won or lost.

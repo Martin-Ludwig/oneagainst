@@ -14,7 +14,7 @@ func caseClosed() *Game {
 	p.Rank = Worlds[3].Rank
 	for i := range Worlds[:4] {
 		w := &Worlds[i]
-		for _, a := range w.Areas {
+		for _, a := range w.first() {
 			p.Challenges = append(p.Challenges, a.ID+"/"+bossKey)
 		}
 		if i < 3 {

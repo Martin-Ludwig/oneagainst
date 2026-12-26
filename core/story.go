@@ -18,8 +18,12 @@ type Slide struct {
 	Choices []string      // instead of the two: three things to choose from
 	After   string        // the key of such a question. The answer is added to the name of the picture
 	Beaten  string        // an area: once its boss is beaten, the picture is another one, with "_too" in its name
+	Looks   []Look        // things to look at as often as one likes, each with a line of its own
 	Stands  time.Duration // it cannot be left before, for what has to be quiet
 }
+
+// Look is one of several things in a still, and what is said about it.
+type Look struct{ Label, Line string }
 
 // answer is how a question and what was pressed are saved.
 func answer(asks, label string) string { return asks + "/" + strings.ToLower(label) }
@@ -49,7 +53,11 @@ func (p *Profile) told(s Slide) Slide {
 		if a == "" {
 			a = firstAnswers[s.After]
 		}
-		s.Key += "_" + a
+		if a == "" { // it will be asked in a moment, see decide
+			return s
+		}
+		s.Key += "_" + strings.ReplaceAll(a, " ", "_")
+		s.After = ""
 	}
 	if s.Beaten != "" && p.beaten(s.Beaten) {
 		s.Key += "_too"
@@ -64,6 +72,7 @@ type Scene struct {
 	Slides []Slide
 	After  string // the area whose boss has to be beaten before, maybe none
 	Tells  string // the key of another scene that is a part of it
+	Gives  string // a skill that the player gets with it, maybe none
 }
 
 // saw reports whether the player has seen the scene.
@@ -165,10 +174,46 @@ func (g *Game) tellOnce(scenes []Scene, then func()) {
 			if s.Tells != "" && !slices.Contains(p.Seen, s.Tells) {
 				p.Seen = append(p.Seen, s.Tells)
 			}
+			p.receive(s.Gives)
 		}
 		g.save()
 		then()
 	})
+}
+
+// receive hands out a skill that lies in no tin, imprinted already.
+func (p *Profile) receive(id string) {
+	if id == "" || p.Owns(id) {
+		return
+	}
+	p.Skills = append(p.Skills, id)
+	if p.Imprints != nil {
+		piece := Pieces[PieceFor(SkillByID(id))].ID
+		p.Imprints[piece] = append(p.Imprints[piece], id)
+	}
+}
+
+// Midway is a scene that waits in the middle of a run, once. The time of the fight stands
+// still for it.
+type Midway struct {
+	After int // so many fights
+	Scene Scene
+}
+
+// meets tells the scene in the middle of the run if it is time for it, and goes on with
+// the next fight. What was told counts, even if the run is lost afterwards.
+func (r *Run) meets() bool {
+	g, m := r.game, r.Area.Midway
+	if m.After == 0 || r.Stage != m.After || r.Passes() || g.Profile.saw(m.Scene) {
+		return false
+	}
+	g.tellOnce([]Scene{m.Scene}, func() {
+		r.Hero.Duo, r.Hero.Strange = g.Profile.Duo(), false
+		r.nextStage()
+		r.layout()
+		g.Screen = r
+	})
+	return true
 }
 
 // Story shows slides one after the other. Any press goes on, and whoever does
@@ -203,6 +248,14 @@ func (s *Story) layout() {
 		for i, label := range slide.Choices {
 			s.Buttons = append(s.Buttons, Button{Label: label, Area: choiceAreas[i], Disabled: early, Do: func() { s.decide(label) }})
 		}
+		return
+	}
+	if len(slide.Looks) > 0 {
+		s.Buttons = nil
+		for i, look := range slide.Looks {
+			s.Buttons = append(s.Buttons, Button{Label: look.Label, Area: Rect{10 + 157*int32(i), 250, 148, 72}, Disabled: early, Do: func() { s.Slides[s.Now].Lines = []string{look.Line} }})
+		}
+		s.Buttons = append(s.Buttons, Button{Label: slide.Button, Area: Rect{10, 332, 620, 72}, Disabled: early, Do: s.next})
 		return
 	}
 	if slide.Button != "" {
@@ -240,6 +293,10 @@ func (s *Story) decide(label string) {
 	if slide.Asks != "" && s.game.Profile.Answered(slide.Asks) == "" {
 		s.game.Profile.Answers = append(s.game.Profile.Answers, answer(slide.Asks, label))
 		s.game.save()
+		for i := range s.Slides[s.Now+1:] {
+			later := &s.Slides[s.Now+1+i]
+			*later = s.game.Profile.told(*later)
+		}
 	}
 	if label == slide.Other && len(slide.Reply) > 0 {
 		slide.Lines, slide.Other = slide.Reply, ""
@@ -271,12 +328,16 @@ func (s *Story) next() {
 		return
 	}
 	s.Now++
-	s.Age = 0
+	s.Age, s.Selected = 0, 0
 	s.layout()
 }
 
 // Update handles one frame: input first, then time passes.
 func (s *Story) Update(in Input, dt time.Duration) {
+	if in.Back && !s.early() && len(s.Slide().Looks) > 0 {
+		s.next()
+		return
+	}
 	if in.Back && !s.early() {
 		s.skip()
 		return

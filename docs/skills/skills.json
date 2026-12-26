@@ -953,6 +953,15 @@
    "supplies": 9,
    "newVocabulary": [],
    "why": "Vierzehnter Akt, drittes Gebiet: nur Daten."
+  },
+  {
+   "step": 36,
+   "set": "shelf",
+   "rank": 23,
+   "stages": 9,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Fünfzehnter Akt: nur Daten."
   }
  ],
  "sets": [
@@ -3844,6 +3853,102 @@
     ],
     "look": "Ein kariertes Tischtuch mit einem Gesicht aus Falten",
     "trick": "Liegt es über allem, zieht ein teurer Zug es weg, perfekt bleibt jedes Glas stehen"
+   }
+  },
+  {
+   "id": "shelf",
+   "name": "Shelf",
+   "playstyle": "Festhalten und loslassen: jeder teure Zug lässt etwas für den nächsten zurück.",
+   "palette": [
+    "#4C7CF0",
+    "#D8F4C8",
+    "#6CAC88",
+    "#0C1430"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "shelf_tight",
+      "shelf_anchor"
+     ],
+     "text": "Erst festhalten, dann trifft der Anker härter"
+    },
+    {
+     "skills": [
+      "shelf_anchor",
+      "waiting_knot"
+     ],
+     "text": "Der Knoten bremst, der Anker trifft den Langsamen"
+    },
+    {
+     "skills": [
+      "shelf_plate",
+      "house_nightcap"
+     ],
+     "text": "Zweimal Regen, der sich addiert"
+    }
+   ],
+   "area": {
+    "id": "quiet_shelf",
+    "name": "The Quiet Shelf",
+    "look": "Der Meeresgrund vor Low Tide: blau, langsam, Seegras in Reihen und leere Panzer in allen Größen."
+   },
+   "enemies": [
+    {
+     "id": "tangle",
+     "name": "Tangle",
+     "hp": 125,
+     "power": 35,
+     "pauseMs": 600,
+     "skills": [
+      "basic_blade",
+      "basic_guard"
+     ],
+     "look": "Seegras, das jemanden zum Festhalten gefunden hat",
+     "trick": "Mit Schild: Geduld"
+    },
+    {
+     "id": "empty_shell",
+     "name": "Empty Shell",
+     "hp": 125,
+     "power": 35,
+     "pauseMs": 700,
+     "skills": [
+      "basic_blade",
+      "basic_heavy"
+     ],
+     "look": "Ein leerer Panzer, der sich benimmt, als wäre jemand darin",
+     "trick": "Langsam und zäh"
+    },
+    {
+     "id": "drifter",
+     "name": "Drifter",
+     "hp": 105,
+     "power": 35,
+     "pauseMs": 500,
+     "skills": [
+      "basic_jab",
+      "basic_kick"
+     ],
+     "look": "Eine Qualle mit Koffer",
+     "trick": "Schnell und dünn"
+    }
+   ],
+   "guests": [
+    "frozen_sailor"
+   ],
+   "boss": {
+    "id": "undertow",
+    "name": "The Undertow",
+    "hp": 250,
+    "power": 44,
+    "pauseMs": 450,
+    "skills": [
+     "basic_jab",
+     "basic_heavy"
+    ],
+    "look": "Ein langer Umhang ohne jemanden darin, im Saum alles, was sie je mitgenommen hat",
+    "trick": "Nach jedem Sog kommt ihr großer Zug: vorher festhalten, dann trifft er halb so stark"
    }
   }
  ],
@@ -14175,6 +14280,276 @@
      },
      "impact": "Eine Prise Salz rieselt, und überall knistert es.",
      "icon": "A small salt shaker, grains falling from it."
+    }
+   ]
+  },
+  {
+   "id": "shelf_clam",
+   "set": "shelf",
+   "name": "Razor Clam",
+   "slot": "auto",
+   "text": "Snaps twice, 6 and 12.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Razor Clam",
+     "chargeMs": 450,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 6
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Eine schmale Muschel schnappt zu.",
+     "icon": "A narrow razor clam, half open."
+    },
+    {
+     "name": "Snap Shut",
+     "chargeMs": 750,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 12
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Die Muschel klappt weit auf und schnappt noch einmal zu.",
+     "icon": "The razor clam snaps shut with a pearl inside."
+    }
+   ]
+  },
+  {
+   "id": "shelf_broth",
+   "set": "shelf",
+   "name": "Kelp Broth",
+   "slot": "heal",
+   "text": "Heal 20. Remove 1 debuff.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 10,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Kelp Broth",
+     "chargeMs": 800,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 20
+      },
+      {
+       "do": "cleanse",
+       "amount": 1
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 7
+       }
+      ],
+      "text": "Any other skill heals 7."
+     },
+     "impact": "Eine Schüssel Tangbrühe dampft auch unter Wasser.",
+     "icon": "A steaming bowl of green broth with a leaf of kelp."
+    }
+   ]
+  },
+  {
+   "id": "shelf_nap",
+   "set": "shelf",
+   "name": "Boat Nap",
+   "slot": "heal",
+   "text": "Heal 30.",
+   "passive": null,
+   "lasting": {
+    "trigger": "interval",
+    "seconds": 4,
+    "if": null,
+    "effects": [
+     {
+      "do": "gain_energy",
+      "amount": 1
+     }
+    ],
+    "text": "1 energy every 4 seconds."
+   },
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Boat Nap",
+     "chargeMs": 900,
+     "energy": -1,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 30
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein kleines Boot schaukelt, und ein Z steigt auf.",
+     "icon": "A small rowing boat with a pillow and a Z."
+    }
+   ]
+  },
+  {
+   "id": "shelf_anchor",
+   "set": "shelf",
+   "name": "Anchor Drop",
+   "slot": "free",
+   "text": "Hit for 40.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Anchor Drop",
+     "chargeMs": 1300,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 40
+      }
+     ],
+     "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "slow",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 10
+       }
+      ],
+      "text": "If the foe is slowed, 10 more damage."
+     },
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 10
+       }
+      ],
+      "text": "A hit does 10 more."
+     },
+     "impact": "Ein Anker sinkt erst langsam und kommt dann sehr plötzlich an.",
+     "icon": "A heavy anchor falling on a chain."
+    }
+   ]
+  },
+  {
+   "id": "shelf_tight",
+   "set": "shelf",
+   "name": "Hold Tight",
+   "slot": "free",
+   "text": "Hit for 12. Shield 10.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 7,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Hold Tight",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 12
+      },
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 10,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 10
+       }
+      ],
+      "text": "A hit does 10 more."
+     },
+     "impact": "Eine blaue Kette legt sich um alles und zieht fest.",
+     "icon": "A closed blue chain link held by a metal hand."
+    }
+   ]
+  },
+  {
+   "id": "shelf_plate",
+   "set": "shelf",
+   "name": "Molted Plate",
+   "slot": "free",
+   "text": "Shield 30.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 10,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Molted Plate",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 30,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "regen",
+        "amount": 6,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Regen for 6 seconds."
+     },
+     "impact": "Blauschwarze Schalen legen sich wie Ziegel davor.",
+     "icon": "A blue black breastplate made of overlapping shells."
     }
    ]
   }

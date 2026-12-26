@@ -126,6 +126,10 @@ func newEnemy(k EnemyKind, stage int, boss bool) Enemy {
 		e.Cloth = &Cloth{}
 	case k.crawls:
 		e.Trail = &Trail{}
+	case k.folds:
+		e.Hem = &Hem{Since: time.Hour}
+		e.Chains[tuckMove].Empty = true // or she would choose it
+		e.floor = e.mark()
 	case k.laughs:
 		e.Temper = &Temper{need: laughNeeds, laughs: true}
 	}
@@ -141,6 +145,9 @@ func newEnemy(k EnemyKind, stage int, boss bool) Enemy {
 func (e *Enemy) act(dt time.Duration, hero *Fighter, rng *rand.Rand) {
 	if e.Post != nil && e.repeat(dt, hero) {
 		return
+	}
+	if e.Hem != nil {
+		e.dress(dt)
 	}
 	e.house(dt, hero, rng)
 	if e.Oven != nil {
@@ -214,6 +221,9 @@ func (e *Enemy) act(dt time.Duration, hero *Fighter, rng *rand.Rand) {
 	}
 	if e.Bar.Move != nil {
 		e.hold(dt, hero)
+		return
+	}
+	if e.Drift > 0 { // it does not get to do anything
 		return
 	}
 	e.wait -= dt

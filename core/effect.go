@@ -209,6 +209,7 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 		f.send(m, l.Damage, healed, shielded)
 		foe.Cloth.feel(m, early)
 		foe.Trail.feel()
+		f.Pull.hold(m)
 		d.Costly += one(m.Energy < 0)
 		if aims {
 			f.touched(m, foe)
@@ -428,5 +429,5 @@ func (f *Fighter) factor(foe *Fighter) float64 {
 			product *= seatedHits
 		}
 	}
-	return product * f.turn() * f.Oven.heat() * f.Flag.courage() * f.Temper.loud() * f.House.weight() * foe.Temper.sore() * foe.Sleepy.sore()
+	return product * f.turn() * f.Oven.heat() * f.Flag.courage() * f.Temper.loud() * f.House.weight() * foe.Temper.sore() * foe.Sleepy.sore() * f.Hem.gentle(f.charging)
 }

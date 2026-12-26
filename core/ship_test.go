@@ -19,7 +19,7 @@ func TestEveryAreaHasAPart(t *testing.T) {
 		if a.Challenges[0].Key != bossKey {
 			t.Errorf("%s: the first challenge is not the boss", a.Set.Place)
 		}
-		if !strings.Contains(a.Boss.Name, part.Speaker) && part.Speaker != textShip {
+		if !strings.Contains(a.Boss.Name, part.Speaker) && part.Speaker != textShip && neighbors[a.ID] != part.Speaker {
 			t.Errorf("%s: %q does not live there", a.Set.Place, part.Speaker)
 		}
 	}
@@ -56,10 +56,11 @@ func TestAPartIsFoundOnce(t *testing.T) {
 		}
 		wait(g, continueAfter+frame)
 		g.Update(Input{Back: true}, 0)
-		for range 5 { // some parts bring a visitor, and some of them wait for a deed or for silence
+		for range 12 { // some parts bring a visitor, and some of them wait for a deed or for silence
 			if s, ok := g.Screen.(*Story); ok {
 				wait(g, max(slideAfter, s.Slide().Stands)+frame)
-				g.Update(Input{Back: s.Slide().Button == "", Confirm: s.Slide().Button != ""}, 0)
+				deed := s.Slide().Button != "" || len(s.Slide().Choices) > 0
+				g.Update(Input{Back: !deed, Confirm: deed}, 0)
 			}
 		}
 		if l, ok := g.Screen.(*Lesson); ok != (a.Teaches != noStatus) || ok && l.Status != a.Teaches {
@@ -68,8 +69,11 @@ func TestAPartIsFoundOnce(t *testing.T) {
 			wait(g, continueAfter+frame)
 			tap(t, g, textContinue)
 		}
+		if _, ok := g.Screen.(*Pack); ok && a.FirstTin {
+			continue
+		}
 		if _, ok := g.Screen.(*Map); !ok {
-			t.Fatalf("%s: does not lead to the map", part.Name)
+			t.Fatalf("%s: does not lead to the map, but to %T", part.Name, g.Screen)
 		}
 
 		g = NewGame(Options{Store: store}) // also not after a restart
