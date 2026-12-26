@@ -14,7 +14,7 @@ func draw(g *core.Game, view *scene, h *hud) {
 	h.keys = g.Keys
 	view.dress(&g.Profile)
 	switch g.Screen.(type) {
-	case *core.Guide, *core.Roam:
+	case *core.Guide, *core.Roam, *core.Rush:
 	default:
 		h.keepPortraits(nil)
 	}
@@ -68,6 +68,8 @@ func draw(g *core.Game, view *scene, h *hud) {
 		h.lesson(g, s, view)
 	case *core.Roam:
 		h.roaming(g, s, view)
+	case *core.Rush:
+		h.rush(g, s, view)
 	case *core.AcresGate:
 		h.acresGate(g, s, view)
 	case *core.Menu:
@@ -287,10 +289,12 @@ func (h *hud) choice(b core.Button, bright bool) {
 func (h *hud) prototypes(m *core.Menu, view *scene) {
 	view.drawMenu(0.45, nil)
 	h.heading(m)
-	h.plate(m.Buttons[0].Area)
-	c := ivory
-	if m.Buttons[0].Disabled {
-		c = locked
+	for _, b := range m.Buttons[:len(m.Buttons)-1] {
+		c := ivory
+		if b.Disabled {
+			c = locked
+		}
+		h.plate(b.Area)
+		h.text(b.Label, 320, float32(b.Area.Y)+38, 3, 0.5, c)
 	}
-	h.text(m.Buttons[0].Label, 320, float32(m.Buttons[0].Area.Y)+38, 3, 0.5, c)
 }

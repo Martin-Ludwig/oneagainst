@@ -353,6 +353,15 @@ Offen:
 
 Bilder neu erzeugen: `python3 art/build.py` (alle Figuren, rund zwei Minuten; mit Namen dahinter nur diese), `art/tin.py` (Brotdose, Nieten, Scrap Parts), `art/scene.py`, `art/scene_meadow.py`, `art/scene_cinder.py`, `art/scene_jungle.py`, `art/scene_graveyard.py`, `art/scene_tower.py` und `art/scene_neon.py` (Landschaft), `art/ui.py` (Zeichen), `art/font.py` (Schrift: EB Garamond aus `art/fonts`, kleine Größen im kräftigeren Schnitt), `art/gear.py` (Ausrüstung, Steine, Material), danach `gofmt -w atlas.go marks.go letters.go`. Eine Figur beim Zeichnen ansehen: `art/preview.py wick <Bild>`. Skill-Daten: `art/skilldata.py docs/skills/skills.json`. Skill-Bilder: `art/skills.py docs/skills/skills.json <Ordner>`, daraus `skills.png` nach `assets/` und `icons.go` ins Hauptverzeichnis.
 
+## Boss Rush
+
+Der Lohn für einen Akt, in dem nichts mehr offen ist (`core/rush.go`, `rush.go`). Der Eingang steht bei den Achievements eines Akts, sobald das Finale gewonnen ist, und öffnet bei 100 % (`Profile.Completion`). Einmal offen bleibt er offen, auch wenn später Skills dazukommen (`Profile.Rushes`).
+
+- Alle Bosse des Akts samt Finale nacheinander, jeder an seinem Ort und mit seinen Regeln, mit einem Lebensbalken. Start auf Level 7, nach jedem Boss kommen 40 % des Lebens zurück.
+- Gespeichert wird die beste Zeit. Der erste Sieg zahlt 500 Gold und ein Abzeichen auf der Karte. Der Eintritt kostet nichts.
+- Unter Options > Prototypes lässt sich der Boss Rush des ersten Akts nach dessen Finale ausprobieren, ohne Zeit und Gold.
+- Simuliert (`go test ./core -run RushBalance -search -v`, Start-Skills): Durchschnittliche Spieler gewinnen fast immer, langsame kommen bis zum zweiten Boss. Ein Sieg im ersten Akt dauert gemessen rund drei Minuten.
+
 ## Prototypen
 
 Unter Options > Prototypes liegt, was ausprobiert werden soll, bevor es seinen Platz im Spiel bekommt.

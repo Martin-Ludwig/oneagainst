@@ -6,6 +6,7 @@ import (
 	"log"
 	"slices"
 	"strings"
+	"time"
 )
 
 // Profile is everything that stays between runs.
@@ -54,6 +55,9 @@ type Profile struct {
 	Met          []string         `json:"met,omitempty"`          // foes, by their ids
 	Achievements []string         `json:"achievements,omitempty"` // earned, as world/key
 	Tallies      map[string]Tally `json:"tallies,omitempty"`      // by world
+
+	// Rushes are the worlds that were once complete, with the best time against all bosses.
+	Rushes map[string]time.Duration `json:"rushes,omitempty"`
 
 	Acres Acres `json:"acres,omitzero"` // the free roam
 
@@ -139,6 +143,9 @@ func (p *Profile) mend() {
 		if *m == nil {
 			*m = map[string]int{}
 		}
+	}
+	if p.Rushes == nil {
+		p.Rushes = map[string]time.Duration{}
 	}
 	if p.Tallies == nil {
 		p.Tallies = map[string]Tally{}
