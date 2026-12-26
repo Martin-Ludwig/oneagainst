@@ -30,9 +30,9 @@ func (h *hud) talkAt(top float32, line string, letters int, all bool) {
 	box(8, top+4, screenWidth-16, height-8, rl.Color{R: 26, G: 19, B: 37, A: 255})
 	if who != "" {
 		w := textWidth(who, talkSize) + 28
-		box(18, top-22, w+4, 36, ink)
-		box(20, top-20, w, 32, voiceColor(who, ivory))
-		h.write(who, 34, top-14, talkSize, 0, 0, ink)
+		box(18, top-26, w+4, 40, ink)
+		box(20, top-24, w, 36, voiceColor(who, ivory))
+		h.write(who, 34, top-19, talkSize, 0, 0, ink)
 	}
 	y := top + 26
 	for _, row := range lines(what, talkSize, talkWide) {

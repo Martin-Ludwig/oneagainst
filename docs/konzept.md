@@ -135,7 +135,7 @@ Im Doc offen, so umgesetzt:
 **Das Schiff (seit 0.23.0):** Das Ziel des Spiels. Das Schiff steht kaputt in der Wiese, sechs Teile fehlen, jeder Boss hat eines (`core/ship.go`, Texte als `Parts` in `core/content.go`).
 
 - Ein Teil gilt als gefunden, wenn die Boss-Challenge des Gebiets geschafft ist (`fire/boss`). Gespeichert wird dafür nichts Eigenes, alte Spielstände haben ihre Teile sofort.
-- Der erste Sieg über einen Boss zeigt nach dem Ergebnis die Fundszene (`Discovery`): das Teil, ein Hinweis, eine Zeile Dialog. Danach kommt ein mögliches Booster-Pack.
+- Der erste Sieg über einen Boss zeigt nach dem Ergebnis die Fundszene (`Discovery`): das Teil, ein Hinweis, danach ein kurzes Gespräch im Textfenster. Danach kommt ein mögliches Booster-Pack.
 - „Ship“ zeigt alle sechs. Gefundene erzählen ihren Hinweis noch einmal, fehlende nennen Boss und Gebiet.
 - Gebiete öffnen sich nach Rang. Jeder Hinweis muss deshalb für sich allein verständlich sein.
 - **Auftakt:** Nur ein ganz neues Spiel beginnt mit fünf Standbildern (`core/story.go`, `prologue` in `core/content.go`, Bilder `assets/story_<Schlüssel>.png`). Jeder Druck blättert weiter, B oder „Skip“ überspringt alles. Hat sich der Auftakt stark geändert, bekommt `prologueKey` eine neue Nummer, dann sehen ihn alte Spielstände einmal nach dem Titelbild.
