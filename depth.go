@@ -53,6 +53,8 @@ func (s *scene) drawDepth(l *layers, place *scenery, sky, land, embers rl.Color,
 	}
 	if s.drifted && l.rough.ID > 0 {
 		s.drawGround(l.rough, land)
+	} else if s.again && l.twice.ID > 0 {
+		s.drawGround(l.twice, land)
 	} else {
 		s.drawGround(l.ground, land)
 	}

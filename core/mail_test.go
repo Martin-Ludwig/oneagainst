@@ -205,8 +205,8 @@ func TestTheParcelWaitsForTheDoor(t *testing.T) {
 			s.press(Input{Tap: middle(s.Buttons[0].Area)})
 		}
 	}
-	if p.Answered(closedKey) != "the cinnamon one" || !noted() || !p.won(&post) || p.home() != nil || p.Aim() != post.Aims.Done {
-		t.Errorf("answer %q, note %v, aim %q", p.Answered(closedKey), noted(), p.Aim())
+	if p.Answered(closedKey) != "the cinnamon one" || !noted() || !p.won(&post) || p.home() != nil {
+		t.Errorf("answer %q, note %v", p.Answered(closedKey), noted())
 	}
 	if his, hers := p.Outfits(); hers != "partner_parcel" || his == "" {
 		t.Errorf("Riva wears %s", hers)
@@ -251,11 +251,16 @@ func TestPostLinesFit(t *testing.T) {
 //
 //	go test ./core -run TestPost$ -search -v
 func TestPost(t *testing.T) {
+	measure(t, postAreas)
+}
+
+// measure plays areas on both roads, at every night and with improved pieces.
+func measure(t *testing.T, areas []Area) {
 	if !*search {
 		t.Skip("only with -search")
 	}
 	const runs = 180
-	for _, a := range postAreas {
+	for _, a := range areas {
 		for _, geared := range []bool{false, true} {
 			for _, b := range bots {
 				for _, drifts := range []bool{false, true} {

@@ -42,6 +42,8 @@ type Run struct {
 	Lid    *Lid    // on the crate, nil anywhere but in the finale on the market
 	Hall   *Hall   // the audience, nil anywhere but in the opera at night
 
+	theirs *Post // what the foes have sent, nil anywhere but where everything lands twice
+
 	Turn  int   // grows whenever another enemy steps up within a stage
 	Twist Twist // the surprise of the boss
 	Words Words // before the fight with the boss
@@ -89,6 +91,7 @@ type Run struct {
 	bossStops int  // big moves of the boss that were interrupted
 	hints     bool // the tides still have to be explained
 	merry     int  // and for the cheerful foes
+	costly    int  // and for the costly moves
 	mood      Mood // in which the last foe left
 	narrow    bool // the last fight was a close one
 	told      int  // so many news were shown
@@ -119,6 +122,9 @@ func (r *Run) open() {
 		r.Hero.Tide = r.Tide
 		r.hints = !g.Profile.beaten(w.Areas[0].ID)
 	}
+	if w := WorldOf(a); w != nil && w.Twice {
+		r.Hero.Post, r.theirs = &Post{Since: time.Hour}, &Post{Since: time.Hour}
+	}
 	r.Hero.Watched = r.Hero.Duo && a.Alone
 	r.Hero.Duo = r.Hero.Duo && !a.Alone && !a.Rescue
 	r.Ring = g.Profile.newRing(a)
@@ -138,6 +144,9 @@ func (r *Run) open() {
 	}
 	if a.Rescue {
 		r.Enemy.floor = r.Enemy.MaxHP * endsAt / 100
+	}
+	if r.Enemy.Trail != nil {
+		r.Enemy.floor = r.Enemy.MaxHP / 3
 	}
 	r.layout()
 	g.Screen = r
@@ -160,6 +169,7 @@ func (r *Run) nextStage() {
 // meet leaves a new enemy only what is known here.
 func (r *Run) meet() {
 	r.Hero.Whistle = r.Enemy.Whistle
+	r.Enemy.Post = r.theirs
 	r.Enemy.Tide, r.Enemy.Weather = r.Tide, r.Hero.Weather
 	r.lay()
 	l := r.game.Profile.lore()
@@ -221,9 +231,12 @@ func (r *Run) layout() {
 		}
 		return
 	}
-	if r.Forking() {
+	switch t := r.Enemy.Trail; {
+	case r.Forking():
 		r.forkButtons()
-	} else {
+	case t != nil && t.Closed:
+		r.Buttons, r.Skills = []Button{{Label: textRing, Area: BellArea, Disabled: !t.Opens(), Do: r.ring}}, 0
+	default:
 		r.setSkills(&r.Hero, &r.Enemy.Fighter)
 	}
 	if h := r.Hall; h != nil {
@@ -408,9 +421,18 @@ func (r *Run) advance(dt time.Duration) {
 		r.say(textMoods)
 	}
 
+	if hero.Post != nil && len(hero.Post.Open) > 0 && !r.game.Profile.has(twiceKey) {
+		r.game.Profile.Seen = append(r.game.Profile.Seen, twiceKey)
+		r.say(textTwice)
+	}
+
 	r.explain()
 	if r.Lid != nil && r.Lid.Open {
 		r.shut(dt)
+		return
+	}
+	if enemy.Trail != nil && enemy.Trail.Closed {
+		r.close(dt)
 		return
 	}
 	low := hero.HP*4 < hero.MaxHP

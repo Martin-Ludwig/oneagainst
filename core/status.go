@@ -88,8 +88,16 @@ type stack struct {
 	since time.Duration
 }
 
-// Has is how much of a status is on the fighter: stacks, seconds or points.
+// Has is how much of a status works on the fighter: stacks, seconds or points.
 func (f *Fighter) Has(s Status) int {
+	if f.Covered {
+		return 0
+	}
+	return f.Carries(s)
+}
+
+// Carries is the same for a status that may lie under the tablecloth and wait.
+func (f *Fighter) Carries(s Status) int {
 	st := &f.states[s]
 	switch statusRules[s].clock {
 	case timed:

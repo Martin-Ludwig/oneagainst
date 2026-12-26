@@ -34,6 +34,8 @@ def draw(p):
     near, _, _ = f.arm(1, (0, 24 + up, 12), 22, 22, [2.4, 2.1], 'drop')
     if p['tea'] > 0: g = near + V(2, 1, 1); c.hull(g, drum(3.2, 4, 12, 4.6), 'pale'); c.hull(g + V(0, 3.1, 0), drum(.3, 3.8, 12), 'timber'); c.tube([g + V(3.8, 1.6, 0), g + V(6.8, .6, 0), g + V(3.8, -1.6, 0)], [.8], 'pale'); [c.tube([g + V(k, 5, 0), g + V(k + 1, 8, 0), g + V(k, 11, 0)], [.6], 'white') for k in (-1.4, 1.6)]
     c.blob(near, 3.2, 'drop'); [c.tube([near + V(1.6, d, 1.4), near + V(-.4, d - .3, 3)], [1], 'drop', new=True) for d in (-1.4, .6)]
+    if p.get('big') and not loose:                                 # Same Drip: the one before it still hangs on the same thread, and the one before that
+        for u, r in ((.42, 5), (.62, 3.6), (.78, 2.6)): m = lerp(end, top, u); c.blob(m + (0, -r, 0), (r, r, r), 'drop'); c.tube([m + (0, -r * .4, 0), m + (0, r * 1.4, 0)], [r * .8, .8], 'drop', new=False); [c.dot(m + (r, -r, r * .4 * s), 1, 2 if r > 4 else 1, (28, 18, 48)) for s in (-1, 1)]
     if p['glow'] > 0: [c.blob(q(24 * np.cos(i * .9 + p['glow']), 20 + 16 * np.sin(i * 1.7), 18 * np.sin(i * .9)), 1 + p['glow'], 'white') for i in range(8)]
     if p['sleep'] >= 0: sleepy(c, h(8, 26, 8), p['sleep'])
     return f.finish(MATS, near, near, far, ember=hexc('fff4d8'))

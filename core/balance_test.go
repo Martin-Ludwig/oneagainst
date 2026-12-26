@@ -322,7 +322,7 @@ func (b *bot) press(r *Run) Input {
 		r.take(one(b.drifts))
 		return Input{}
 	}
-	if r.Speaking() {
+	if r.Speaking() || r.Enemy.Trail.Opens() {
 		return Input{Confirm: true}
 	}
 	in := b.play(&r.Hero, &r.Enemy.Fighter, frame)

@@ -57,6 +57,12 @@ type Deeds struct {
 	Spilled    int // and times it was not
 	Derailed   int // times Night Mail was thrown off the rails
 	Ends       int // of the string at which a move was stopped, one bit each
+	Costly     int // moves that landed and cost energy
+	Naps       int // of the Night Mayor when he was small
+	Towers     int // of sand that a wave took
+	Glasses    int // times the tablecloth was pulled off without a crash
+	Dried      int // times the trail was dried
+	Rang       bool
 	Loud       int // perfects, interruptions, big moves that landed and follow-ups used
 }
 
@@ -68,6 +74,7 @@ func beatBoss(name string) Goal {
 	if !slices.ContainsFunc([]string{"King Ant", "Miss ", "Sir ", "Number ", "Night Mail"}, named) {
 		name = "the " + strings.TrimPrefix(name, "The ")
 	}
+	name, _, _ = strings.Cut(name, ",") // nobody has to say how old he is
 	return Goal{"Beat " + name, (*Run).won, noStatus}
 }
 
@@ -179,6 +186,7 @@ type World struct {
 	Table   string // the picture of an evening on board, while it is the last world the ship flew to
 	Blanket Slide  // instead of it after lostInARow lost runs
 	Tides   bool   // all its fights have them, see Tide
+	Twice   bool   // every costly move lands again there, see Post
 	Helped  bool   // somebody stands at the ring in all its fights, see Ring
 	Serving int    // the number on its board in the beginning, 0 if it has none
 	Host    Tale   // the quests of one person that open the areas one after the other
@@ -480,13 +488,13 @@ func (r *Run) watch(cleared bool) {
 	tally := p.Tallies[world.ID]
 	p.Cooled += r.Hero.Deeds.Cooled - r.cooled
 	r.cooled = r.Hero.Deeds.Cooled
-	d := deed{foe: cleared, won: r.won(), perfects: r.Hero.Deeds.Perfects - r.perfects, stopped: r.Hero.Deeds.Stopped - r.stopped, loud: r.Hero.Deeds.Loud - r.loud, knocks: r.Hero.Deeds.Knocks - r.knocks, broken: r.Hero.Deeds.Broken - r.broken, points: r.Hero.Deeds.Landed + r.Hero.Deeds.Clean - r.points, forks: r.walked, cheered: r.Hero.Deeds.Cheered - r.merry}
+	d := deed{foe: cleared, won: r.won(), perfects: r.Hero.Deeds.Perfects - r.perfects, stopped: r.Hero.Deeds.Stopped - r.stopped, loud: r.Hero.Deeds.Loud - r.loud, knocks: r.Hero.Deeds.Knocks - r.knocks, broken: r.Hero.Deeds.Broken - r.broken, points: r.Hero.Deeds.Landed + r.Hero.Deeds.Clean - r.points, forks: r.walked, cheered: r.Hero.Deeds.Cheered - r.merry, costly: r.Hero.Deeds.Costly - r.costly}
 	if r.Enemy.Boss {
 		r.bossStops += d.stopped
 	}
 	tally.Perfects += d.perfects
 	r.points += d.points
-	r.perfects, r.stopped, r.loud, r.knocks, r.broken, r.merry, r.walked = r.Hero.Deeds.Perfects, r.Hero.Deeds.Stopped, r.Hero.Deeds.Loud, r.Hero.Deeds.Knocks, r.Hero.Deeds.Broken, r.Hero.Deeds.Cheered, 0
+	r.perfects, r.stopped, r.loud, r.knocks, r.broken, r.merry, r.costly, r.walked = r.Hero.Deeds.Perfects, r.Hero.Deeds.Stopped, r.Hero.Deeds.Loud, r.Hero.Deeds.Knocks, r.Hero.Deeds.Broken, r.Hero.Deeds.Cheered, r.Hero.Deeds.Costly, 0
 	if cleared {
 		tally.Foes++
 		if r.narrow {

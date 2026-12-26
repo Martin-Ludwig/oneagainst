@@ -57,7 +57,9 @@ type scene struct {
 	crate     *core.Lid    // stands between them, maybe not
 	boss      bool         // stands there now
 	sour      bool         // the foe was annoyed in the last frame
-	fallen    float32      // how far a foe is that falls over in the middle of it
+	fallen    float32      // how far a foe is that falls over in the middle of it, or that goes into his house
+	sand      *core.Sand   // what is built there, nil if nobody builds
+	again     bool         // they have been here before
 	drifted   bool         // the foe comes from the harder road of a fork
 	tea       *core.House  // the one that may spill it, nil if nothing falls here
 	tilt      float32      // how far the room leans, 1 is towards the heroes and -1 away from them
@@ -85,6 +87,7 @@ type scene struct {
 // layers are the pictures of a scenery.
 type layers struct {
 	far, home, mid, ground, near, rays, lava rl.Texture2D  // home is the sky of a place that was freed
+	twice                                    rl.Texture2D  // the ground with the trail of the heroes on it as well
 	rough, blades                            rl.Texture2D  // the ground of the harder road, and what grows in front of the fighters
 	blue                                     rl.Texture2D  // a second sky
 	cloud                                    rl.Texture2D  // what giggles in the sky until the boss comes
@@ -253,6 +256,9 @@ func (s *scene) layersOf(place *scenery) *layers {
 		if place.cloud != "" {
 			l.cloud = loadTexture(place.cloud, rl.FilterPoint)
 		}
+		if place.twice {
+			l.twice = loadTexture(place.layers+"_two_ground", rl.FilterBilinear)
+		}
 		if place.freed {
 			l.home = loadTexture(place.layers+"_home_far", rl.FilterPoint)
 		}
@@ -278,7 +284,7 @@ func (s *scene) forget(after time.Duration) {
 		if slices.Contains(rooms, name) || s.now-l.seen < after {
 			continue
 		}
-		for _, t := range [...]rl.Texture2D{l.far, l.home, l.mid, l.ground, l.near, l.rays, l.lava, l.rough, l.cloud, l.blades, l.blue} {
+		for _, t := range [...]rl.Texture2D{l.far, l.home, l.mid, l.ground, l.near, l.rays, l.lava, l.rough, l.cloud, l.blades, l.blue, l.twice} {
 			if t.ID > 0 {
 				rl.UnloadTexture(t)
 			}
@@ -645,8 +651,8 @@ func (s *scene) picture(a *actor, f, foe *core.Fighter) frame {
 	if s.nap && a == &s.foe {
 		return loop(fig.anim("nap"), s.now, 320*time.Millisecond)
 	}
-	if s.pose == "fallen" && a == &s.foe {
-		return at(fig.anim("fallen"), s.fallen)
+	if (s.pose == "fallen" || s.pose == "hide") && a == &s.foe {
+		return at(fig.anim(s.pose), s.fallen)
 	}
 	if anim := fig.anims[s.pose]; a == &s.foe && anim != nil {
 		if s.pose == "raise" {

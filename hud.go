@@ -54,6 +54,7 @@ const (
 type hud struct {
 	sheet, font, glow, skills, gear, vessel, parts, tin rl.Texture2D
 	hero, foe                                           watch
+	closed                                              bool                    // the foe is in his house and there is only a bell
 	cups                                                rl.Texture2D            // of the house that falls
 	stillThere                                          rl.Texture2D            // the last slide of the story
 	galley                                              rl.Texture2D            // the souvenirs in the galley

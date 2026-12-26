@@ -12,7 +12,7 @@ Writes assets/chart.png and chartart.go. Like on the maps a pixel is two of the 
 import os, sys
 import numpy as np
 from PIL import Image
-import build, map as green, map_august as august, map_bay as bay_map, map_depot as depot, map_dusk as dusk, map_guffaw as fair, map_low as low, map_post as office, map_rounds as rounds, ship
+import build, map as green, map_august as august, map_bay as bay_map, map_depot as depot, map_dusk as dusk, map_guffaw as fair, map_low as low, map_post as office, map_rounds as rounds, map_yesterday as cards, ship
 from raster import SUN, Canvas, crag, hexc, rot
 from scene import noise
 
@@ -250,7 +250,22 @@ def envelope():
     return s.finish('fff0d0')
 
 
-PLANETS = dict(post=envelope, guffaw=guffaw, bay=two_skies, august=whitecap, rounds=parcel, depot=the_depot, green=green_world, dusk=long_dusk, low=low_tide)
+def postcards(over=False):
+    """A planet that somebody has stuck together from postcards. On each of them it is another hour, and a trail of silver ties them up like a parcel. over: it has rained."""
+    s = Ball(33, 117); s.free = True; z = np.sqrt(np.clip(1 - s.d ** 2, 0, 1)); lon = np.arctan2(s.x, z + 1e-6) + .10 + .10 * s.y; lat = np.arcsin(np.clip(s.y, -1, 1)) - .10 + .06 * s.x
+    for card, pal in ((( -1, 1), ('5c9c54', '80bc60', 'acd474', 'd8ec94')), ((1, 1), ('1458b8', '1c80dc', '34b0e8', '74dcec')), ((1, -1), ('443c74', '64508c', '8c6c98', 'b88ca0')), ((-1, -1), ('b87470', 'd8947c', 'f0b888', 'fcd8a4'))): m = (lon * card[0] >= 0) & (lat * card[1] >= 0); s.paint(s.on & m, pal)
+    m = s.on & (lon > 0) & (lat > 0) & (lat < .30 + .10 * np.sin(lon * 5)); s.a[m, :3] = rgb('f8dca0') / 255; m = s.on & (lon < 0) & (lat > 0) & (np.abs(lon + .52 + .12 * np.sin(lat * 6)) < .10); s.a[m, :3] = rgb('f0d0a0') / 255
+    m = s.on & (np.hypot(lon - .62, (lat + .50) * 1.2) < .30); s.a[m, :3] = rgb('d8a48c') / 255; m = s.on & (np.hypot(lon - .62, (lat + .50) * 1.2) < .14); s.a[m, :3] = rgb('fce8b8') / 255
+    if over: t = np.clip((s.high - .48) * 7, 0, .85)[..., None]; s.a[s.on, :3] = (s.a[..., :3] * (1 - t) + rgb('f8f4e8') / 255 * t)[s.on]
+    seam = np.minimum(np.abs(lon), np.abs(lat)); along = np.where(np.abs(lon) < np.abs(lat), lat, lon); m = s.on & (seam < .070 + .022 * np.sin(along * 34)); s.a[m, :3] = rgb('fffaec') / 255; m = s.on & (seam < .016); s.a[m, :3] = rgb('b8a4b4') / 255
+    q = lat + .34 * np.sin(lon * 1.7 + .5) + .06; m = s.on & (np.abs(q) < .085); s.a[m, :3] = rgb('6c5c84') / 255; m = s.on & (np.abs(q) < .055); s.a[m, :3] = rgb('f0f4ff') / 255
+    s.light(); a = cards; s.put(a, lambda: a.office(over), .04, .99, .54); s.put(bay_map, lambda: bay_map.lighthouse(-.9, None), .74, .66, .50); s.put(a, a.gate, -.72, .69, .56); s.put(a, lambda: a.hut('y navy'), .93, .34, .62)
+    for i, (x, y) in enumerate(((-.94, .30), (-.99, .02))): s.put(green, lambda i=i: green.house(('y butter', 'y mint')[i], 'y tile'), x, y, .56)
+    for i, (x, y) in enumerate(((.98, -.10), (.93, -.36))): s.put(green, lambda i=i: green.house(('y wall', 'y butter')[i], 'y teal'), x, y, .56)
+    s.put(green, lambda: green.tree(1, 'y leaf'), -.86, .50, .56); return s.finish('fff0d8')
+
+
+PLANETS = dict(yesterday=postcards, yesterday_1=lambda: postcards(True), post=envelope, guffaw=guffaw, bay=two_skies, august=whitecap, rounds=parcel, depot=the_depot, green=green_world, dusk=long_dusk, low=low_tide)
 
 
 # ---- what nobody knows yet, and everything small

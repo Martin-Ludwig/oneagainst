@@ -35,10 +35,12 @@ GEMS = {'amber': ramp('7a3208', 'c8641a', 'ffa437', 'ffd070', 'fff3c4'), 'ruby':
         'rose': ramp('6c3c5c', 'b87494', 'f0b0c0', 'ffdce0', 'ffffff'), 'jasper': ramp('381c18', '703820', 'ac6830', 'dca45c', 'f8dca0'),
         'fluorite': ramp('20504c', '3c8c80', '78c8ac', 'b8f0cc', 'ffffff'),
         'malachite': ramp('0c3c34', '146450', '2c9c74', '70d0a0', 'd8fce4'), 'jade': ramp('34604c', '5c9474', '88bc90', 'b4dcac', 'e8fcdc'),
+        'turquoise': ramp('0c4454', '18808c', '34b4b4', '5cc8c0', '90e4d8'), 'larimar': ramp('2c6ca4', '58a4d4', '74bce4', '9cd4f0', 'd4f0fc'),
+        'spinel': ramp('28104c', '5c2488', '9844c0', 'b868dc', 'e0a4f4'),
         'none': ramp('1c1626', '282036', '342a46', '443858', '5a4c70')}
 MATS = dict(champion.MATS, groove=(ramp('2c3454', '4c5a80', '7484a8'), .2), silver=(ramp('3c3a54', '6a6a8a', 'a4a6c0', 'd8dae6', 'ffffff'), .6),
             leather=(ramp('2c1620', '56282c', '8a4634', 'b86c44', 'e0a068'), .2), cloth=(ramp('161c40', '243666', '34568f', '4f84ba', '94c8e2'), .15))
-MATS |= {name: (colors, .7) for name, colors in GEMS.items()}
+MATS |= {name: (colors, {'turquoise': .35, 'larimar': .35, 'spinel': .8}.get(name, .7)) for name, colors in GEMS.items()}
 circle = lambda n: np.linspace(0, 2 * np.pi, n)
 
 def stone(c, gem, cy, z, w, h):
@@ -201,7 +203,15 @@ def polished(img):
     """Many hands have held the jade, and no edge on it is sharp."""
     img = img.copy(); a = img[..., :3].astype(float); m = (img[..., 3] > 0) & (a.sum(-1) > 150); near = sum(np.roll(a, d, x) for d in (-1, 1) for x in (0, 1)) / 4
     img[m, :3] = (a * .4 + near * .6)[m].astype(np.uint8); return img
-GROWN = dict(fluorite=banded, malachite=ringed, jade=polished)
+def veined(img):
+    """Turquoise keeps the dark veins of its rock."""
+    img = img.copy(); yy, xx = np.mgrid[0:img.shape[0], 0:img.shape[1]].astype(float); m = (img[..., 3] > 0) & (img[..., :3].astype(int).sum(-1) > 150)
+    img[m & ((np.abs(yy - 9 - .5 * (xx - 6) - 1.6 * np.sin(xx)) < .55) | (np.abs(xx - 13 - .4 * (yy - 12) - 1.4 * np.sin(yy * .9)) < .5)), :3] = (76, 60, 60); return img
+def rippled(img):
+    """On larimar lies the light from the bottom of the sea."""
+    img = img.copy(); yy, xx = np.mgrid[0:img.shape[0], 0:img.shape[1]].astype(float); w = np.sin(xx * .9 + 1.5 * np.sin(yy * .7)) + np.sin(yy * 1.1 + 1.4 * np.sin(xx * .6 + 1))
+    m = (img[..., 3] > 0) & (img[..., :3].astype(int).sum(-1) > 150) & (np.abs(w) < .26); img[m, :3] = (img[m, :3] * .2 + 204).astype(np.uint8); return img
+GROWN = dict(turquoise=veined, larimar=rippled, fluorite=banded, malachite=ringed, jade=polished)
 for i, gem in enumerate(list(GEMS)[:-1]):
     grown = GROWN.get(gem, lambda img: img)
     put(grown(cut(gem)), 48 + i * 24, 84)

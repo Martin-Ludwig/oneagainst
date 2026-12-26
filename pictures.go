@@ -50,7 +50,7 @@ func townOf(s *core.Spot) string {
 }
 
 // changingMaps are the worlds whose map looks different after everything that was brought back.
-var changingMaps = []string{"depot", "august", openMap, coast, serious, waitingRoom}
+var changingMaps = []string{"depot", "august", openMap, coast, serious, waitingRoom, blotted}
 
 // openMap is the one of them where the order is free: its pictures count in bits, and a
 // town of ants shows up when the story leads back there, and later there is fog around a
@@ -67,6 +67,9 @@ const serious = "guffaw"
 
 // waitingRoom is the world where people queue until somebody has read the note to them.
 const waitingRoom = "postoffice"
+
+// blotted is the world that is glued together from postcards, until it rains on them.
+const blotted = "yesterday"
 
 // laughs reports whether it can.
 func laughs(w *core.World, p *core.Profile) bool { return p.Freed(w) == len(w.Areas) }
@@ -102,7 +105,7 @@ func mapOf(w *core.World, p *core.Profile) string {
 		}
 		return name
 	}
-	if w.ID == waitingRoom {
+	if w.ID == waitingRoom || w.ID == blotted {
 		if p.Over(w) {
 			name += "_1"
 		}
@@ -128,7 +131,7 @@ func mapsOf(w *core.World) []string {
 		if w.ID == coast {
 			last = core.CoastLooks
 		}
-		if w.ID == serious || w.ID == waitingRoom {
+		if w.ID == serious || w.ID == waitingRoom || w.ID == blotted {
 			last = 1
 		}
 		for i := range last {
@@ -146,6 +149,9 @@ func (s scenery) pictures() []string {
 	}
 	if s.lava[1] > 0 {
 		names = append(names, s.layers+"_lava")
+	}
+	if s.twice {
+		names = append(names, s.layers+"_two_ground")
 	}
 	if s.freed {
 		names = append(names, s.layers+"_home_far")
@@ -179,16 +185,17 @@ func (s scenery) pictures() []string {
 // extras are the other figures of a boss: what it looks like in another form, or what
 // belongs to it.
 var extras = map[string][]string{"The Surveyor": {"surveyor_short"}, "The Archivist": {"cabinet"},
-	"The Packer":             {"packer_3", "packer_2", "packer_1", "packer_0"},
-	"The Stopper":            {"stopper_leak"},
-	"The Claimant":           {"claimant_3", "claimant_2", "claimant_1", "claimant_0"},
-	"The Nose Dealer":        {"nosedealer_4", "nosedealer_3", "nosedealer_2", "nosedealer_1", "nosedealer_0"},
-	"Nana Flake":             {"summerbox"},
-	"The Lighthouse Painter": {"lightpainter_1", "lightpainter_2", "lightpainter_3", "lightpainter_4"},
-	"The Flag Bearer":        {"flagbearer_3", "flagbearer_2", "flagbearer_1", "flagbearer_0"},
-	"Old Blue":               {"oldblue_1", "oldblue_2"},
-	"The String":             {"thestring_quick", "thestring_slow"},
-	"The Old Oven":           {"oven_1", "oven_2", "oven_3", "oven_4"},
+	"The Packer":              {"packer_3", "packer_2", "packer_1", "packer_0"},
+	"The Stopper":             {"stopper_leak"},
+	"The Claimant":            {"claimant_3", "claimant_2", "claimant_1", "claimant_0"},
+	"The Nose Dealer":         {"nosedealer_4", "nosedealer_3", "nosedealer_2", "nosedealer_1", "nosedealer_0"},
+	"Nana Flake":              {"summerbox"},
+	"The Lighthouse Painter":  {"lightpainter_1", "lightpainter_2", "lightpainter_3", "lightpainter_4"},
+	"The Flag Bearer":         {"flagbearer_3", "flagbearer_2", "flagbearer_1", "flagbearer_0"},
+	"Old Blue":                {"oldblue_1", "oldblue_2"},
+	"The String":              {"thestring_quick", "thestring_slow"},
+	"Quarry Prince, aged six": {"sandtower"},
+	"The Old Oven":            {"oven_1", "oven_2", "oven_3", "oven_4"},
 }
 
 // figuresOf names everybody who lives in an area.
@@ -213,6 +220,11 @@ func picturesOf(area *core.Set) []string {
 	names := sceneryOf(area.Place).pictures()
 	for _, f := range figuresOf(area) {
 		names = append(names, f, f+"_light")
+	}
+	if core.LandsTwice(area) {
+		for _, k := range kids {
+			names = append(names, k, k+"_light")
+		}
 	}
 	return names
 }
