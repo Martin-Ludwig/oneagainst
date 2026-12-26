@@ -130,7 +130,7 @@ func (p *Profile) next(w *World) *Spot {
 		}
 		return nil
 	}
-	host := w.host()
+	host := w.HostTown()
 	if host != nil && !slices.Contains(p.Stops, host.Key) {
 		return host
 	}
@@ -159,8 +159,8 @@ func (p *Profile) next(w *World) *Spot {
 	return w.spot(id)
 }
 
-// host is the town of the one whose quests open the areas, nil if there is none.
-func (w *World) host() *Spot {
+// HostTown is the town of the one whose quests open the areas, nil if there is none.
+func (w *World) HostTown() *Spot {
 	if i := slices.IndexFunc(w.Spots, func(s Spot) bool { return s.Host }); i >= 0 {
 		return &w.Spots[i]
 	}
@@ -283,7 +283,7 @@ func (m *Map) action() Button {
 	back := func() { g.showMap(s.Key) }
 	switch a, ahead := s.Area(), g.Profile.Ahead(); {
 	case s.Soon:
-		b.Label, b.Disabled, b.Why = textGo, true, textMoreToCome
+		b.Label, b.Disabled, b.Why = textGo, true, TextMoreToCome
 	case a != nil:
 		b.Label, b.Do = textGo, func() { g.showBriefing(*a) }
 		b.Disabled, b.Why = !g.Profile.MayEnter(*a), g.Profile.Needs(*a)

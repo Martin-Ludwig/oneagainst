@@ -14,20 +14,19 @@ import (
 func (h *hud) aim(p *core.Profile) {
 	rl.DrawRectangleGradientV(0, 0, screenWidth, 44, with(ink, 0.75), with(ink, 0))
 	h.text(p.Aim(), 84, 10, 2, 0, ivory)
-	if p.PartsFound() < len(core.Parts) {
-		h.text(p.PartCount(), 84+textWidth(p.Aim(), 2)+18, 10, 2, 0, gold)
+	if x := 84 + textWidth(p.Aim(), 2) + 18; !p.Complete() {
+		h.text(p.PartCount(), x, 10, 2, 0, gold)
 	}
 }
 
-// ship shows the six parts and what is known about the chosen one.
+// ship shows the parts of a world and what is known about the chosen one.
 func (h *hud) ship(g *core.Game, s *core.Ship, view *scene) {
 	view.drawMenu(0.3, nil)
 	p := &g.Profile
 	h.leave(0.9)
-	h.text(s.Heading, 84, 24, 4, 0, ivory)
+	h.title(s.ButtonList, s.Heading, 24)
 	h.text(p.PartCount(), 620, 28, 3, 1, gold)
-	for i := range core.Parts {
-		part := &core.Parts[i]
+	for i, part := range s.Parts {
 		x, y := h.slab(s.Buttons[i].Area, part == s.Focus)
 		color, word, how := locked, "Missing", locked
 		if p.Has(part) {
@@ -39,7 +38,7 @@ func (h *hud) ship(g *core.Game, s *core.Ship, view *scene) {
 		h.text(word, x+110, y+66, 2, 0, how)
 	}
 	h.tale(p, s.Focus)
-	h.action(s.Buttons[len(core.Parts)].Label, s.Buttons[len(core.Parts)].Area, true)
+	h.action(s.Buttons[len(s.Parts)].Label, s.Buttons[len(s.Parts)].Area, true)
 	h.selection(s.ButtonList)
 }
 

@@ -81,9 +81,14 @@ func (p *Profile) Aim() string {
 	case missing:
 		return w.Aims.Find
 	case w.Finale.Set == nil:
-		return textMoreToCome
+		return TextMoreToCome
 	}
 	return w.Aims.Fight
+}
+
+// Complete reports whether PartCount has nothing left to count.
+func (p *Profile) Complete() bool {
+	return p.Here() == &Worlds[0] && p.PartsFound() >= len(Worlds[0].parts())
 }
 
 // PartCount says how many parts are back, like "2 of 6 parts". In the first world only

@@ -62,7 +62,7 @@ func (h *hud) worldMap(g *core.Game, m *core.Map, view *scene) {
 		}
 		h.text(fmt.Sprintf(core.TextComplete, done), 84, 46, 2, 0, c)
 	}
-	h.text(m.World.Name, 84, name, 4, 0, ivory)
+	h.title(m.ButtonList, m.World.Name, name)
 	h.wealth(g.Profile)
 	h.mapBar(p, m)
 
@@ -137,7 +137,7 @@ func (h *hud) spot(p *core.Profile, m *core.Map, i int) {
 	case s.Quiet():
 		pinTip(signX, signY+15)
 		h.quietSign(s, signX, signY, 17)
-		if s.Market && p.QuestsDone() > 0 {
+		if p.Rewards(m.World, s) {
 			h.ready(signX+18, signY-14)
 		}
 	case state == core.SpotShut:
@@ -283,23 +283,27 @@ func (h *hud) mapBar(p *core.Profile, m *core.Map) {
 		h.paragraph(s.Stop.Text, 18, 432, 2, 0, 350, ivory)
 	case s.Stop != nil:
 		h.paragraph(s.Stop.Hint, 18, 432, 2, 0, 350, amber)
+	case s.Soon:
+		h.paragraph(core.TextMoreToCome, 18, 432, 2, 0, 350, amber)
 	case a == nil && s.Town():
 		h.text(core.TextQuiet, 18, 434, 2, 0, locked)
 		if s.Market {
 			h.text(core.TextTrader+", "+core.TextQuests+", "+core.TextSmith, 18, 456, 2, 0, ivory)
+		} else if s.Host {
+			h.text(core.TextQuests, 18, 456, 2, 0, ivory)
 		}
 	case a == nil:
 		h.text(p.Aim(), 18, 432, 2, 0, locked)
 		h.text(p.PartCount(), 18, 454, 2, 0, gold)
 	case !p.MayEnter(*a):
-		h.paragraph(a.Needs(), 18, 432, 2, 0, 350, amber)
+		h.paragraph(p.Needs(*a), 18, 432, 2, 0, 350, amber)
 	default:
 		if part := core.PartOf(a.ID); part != nil {
 			word, c := "The boss has: ", amber
 			if p.Has(part) {
 				word, c = "Found: ", gold
 			}
-			if waits := p.Waits(); s == m.Next && waits != "" {
+			if waits := p.Waits(m.World); s == m.Next && waits != "" {
 				h.text(waits, 18, 432, 2, 0, amber)
 			} else {
 				h.text(word+part.Name, 18, 432, 2, 0, c)

@@ -33,7 +33,7 @@ TUNE = {
     # Blind, Veil and Decoy are not known yet, so the thieves of the night do without them.
     ('pickpocket', 'skills'): ['shadow_dagger', 'shadow_knives'], ('soot_owl', 'skills'): ['basic_jab', 'shadow_smoke'],
     ('night_mayor', 'skills'): ['shadow_dagger', 'shadow_knives', 'shadow_sip', 'shadow_end'],
-    ('pickpocket', 'power'): 31, ('soot_owl', 'power'): 32, ('lamplighter', 'power'): 32, ('night_mayor', 'power'): 34, ('night_mayor', 'hp'): 255,
+    ('pickpocket', 'power'): 30, ('soot_owl', 'power'): 31, ('lamplighter', 'power'): 31, ('night_mayor', 'power'): 32, ('night_mayor', 'hp'): 265,
     ('scrapcat', 'power'): 31, ('doorman', 'power'): 33, ('patchwork', 'power'): 33, ('mainframe', 'power'): 36,
     # HP carries over from fight to fight, so hiding was worth more than striking.
     # A shield mostly runs out before it is used up: only the time matters.

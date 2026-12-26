@@ -184,55 +184,82 @@ func (h *hud) buy(b core.Button, price int) {
 	h.write(text, at+32, y+48, 3, 0, 0, c)
 }
 
-// quests is the board with what people ask for.
+// quests is the board with what people ask for. In a town with a host theirs comes first,
+// and then all four rows are lower.
 func (h *hud) quests(g *core.Game, b *core.QuestBoard, view *scene) {
-	h.villageBack(g.Village(), view, 0.35)
+	if b.World == nil {
+		h.villageBack(g.Village(), view, 0.35)
+	} else {
+		h.townBack(b.World.HostTown(), view, 0.35)
+	}
 	h.leave(0.9)
 	h.text(core.TextQuests, 84, 24, 4, 0, ivory)
 	h.wealth(g.Profile)
-	for i := range g.Profile.Errands {
-		e := &g.Profile.Errands[i]
-		q, a, done := e.Quest(), b.Buttons[i].Area, e.Done()
-		x, y, w, height := float32(a.X), float32(a.Y)+3, float32(a.W), float32(a.H)-6
+	for i := range b.Rows {
+		row, a := &b.Rows[i], b.Buttons[i].Area
+		e, q, done := row.Errand, row.Quest(), row.Done()
+		x, y, w, height := float32(a.X), float32(a.Y), float32(a.W), float32(a.H)
+		tight := height < 120
 		face, title, quiet := with(ink, 0.8), ivory, locked
 		if done {
 			face, title, quiet = ivory, ink, rl.Color{R: 92, G: 78, B: 100, A: 255}
 		}
 		box(x, y, w, height, face)
-		if said := b.Thanks[i]; said != nil {
-			h.thanks(said, x, y, w)
+		if row.Host {
+			box(x, y, 6, height, gold)
+		}
+		if said := row.Thanks; said != nil {
+			h.thanks(g, said, x, y, w, height)
 			continue
 		}
-		h.write(q.Who+": "+q.Line, x+16, y+12, 2, 0, 0, quiet)
-		h.write(q.Text, x+16, y+38, 3, 0, 0, title)
-
+		at := [...]float32{y + 14, y + 40, y + 88} // the lines on the card
+		if tight {
+			at = [...]float32{y + 9, y + 30, y + 64}
+		}
+		h.write(q.Who+": "+q.Line, x+16, at[0], 2, 0, 0, quiet)
+		h.write(q.Text, x+16, at[1], 3, 0, 0, title)
 		if done {
-			h.write(core.TextReward, x+16, y+86, 3, 0, 0, ink)
+			h.write(core.TextReward, x+16, at[2], 3, 0, 0, ink)
 		} else { // how far it is
 			const wide = 250
-			box(x+16, y+82, wide, 24, rl.Color{R: 84, G: 76, B: 98, A: 255})
-			box(x+18, y+84, wide-4, 20, ink)
-			box(x+18, y+84, round((wide-4)*float32(e.Have)/float32(q.Need)), 20, amber)
-			h.text(fmt.Sprintf("%d/%d", e.Have, q.Need), x+16+wide+14, y+87, 2, 0, ivory)
+			box(x+16, at[2]-3, wide, 24, rl.Color{R: 84, G: 76, B: 98, A: 255})
+			box(x+18, at[2]-1, wide-4, 20, ink)
+			box(x+18, at[2]-1, round((wide-4)*float32(e.Have)/float32(q.Need)), 20, amber)
+			h.text(fmt.Sprintf("%d/%d", e.Have, q.Need), x+16+wide+14, at[2]+2, 2, 0, ivory)
 		}
-		h.chapters(q, x+400, y+94, quiet, title)
-		h.reward(q, x+w-16, y+94, title)
+		h.chapters(q, x+400, at[2]+9, quiet, title)
+		h.reward(g, q, x+w-16, at[2]+9, title)
 	}
 	h.selection(b.ButtonList)
 }
 
-// thanks is what somebody says after a part of a tale, on the card of the quest.
-func (h *hud) thanks(q *core.Quest, x, y, w float32) {
-	box(x, y, w, 124, amber)
-	h.write(q.Who, x+16, y+10, 2, 0, 0, ink)
-	at := y + 34
-	for _, line := range lines(q.Thanks, 3, w-32) {
-		h.write(line, x+16, at, 3, 0, 0, ink)
-		at += 26
+// townBack is the picture of a town without people to go to.
+func (h *hud) townBack(s *core.Spot, view *scene, dim float32) {
+	t, ok := h.still(townOf(s))
+	if !ok {
+		view.drawMenu(0.3*dim, nil)
+		return
 	}
-	h.write(core.TextNextQuest, x+16, y+98, 2, 0, 0, ink)
-	h.chapters(q, x+400, y+100, ink, ink)
-	h.reward(q, x+w-16, y+100, ink)
+	rl.DrawTexturePro(t, rl.Rectangle{Width: screenWidth / pixel, Height: screenHeight / pixel}, rl.Rectangle{Width: screenWidth, Height: screenHeight}, rl.Vector2{}, 0, rl.White)
+	box(0, 0, screenWidth, screenHeight, with(ink, 1-dim))
+}
+
+// thanks is what somebody says after a part of a tale, on the card of the quest.
+func (h *hud) thanks(g *core.Game, q *core.Quest, x, y, w, height float32) {
+	box(x, y, w, height, amber)
+	size, step, at := float32(3), float32(26), y+36
+	if height < 120 {
+		size, step, at = 2, 20, y+30
+	}
+	h.write(q.Who, x+16, y+10, 2, 0, 0, ink)
+	for _, line := range lines(q.Thanks, size, w-32) {
+		h.write(line, x+16, at, size, 0, 0, ink)
+		at += step
+	}
+	low := y + height - 28
+	h.write(core.TextNextQuest, x+16, low, 2, 0, 0, ink)
+	h.chapters(q, x+400, low+2, ink, ink)
+	h.reward(g, q, x+w-16, low+2, ink)
 }
 
 // chapters draws diamonds in a row around x, y, one for every part of a tale and filled up
@@ -253,7 +280,7 @@ func (h *hud) chapters(q *core.Quest, x, y float32, rest, done rl.Color) {
 }
 
 // reward shows what a quest pays, up to x on the right, with its middle at y.
-func (h *hud) reward(q *core.Quest, x, y float32, c rl.Color) {
+func (h *hud) reward(g *core.Game, q *core.Quest, x, y float32, c rl.Color) {
 	amount := func(n int, sign func(x float32)) {
 		if n == 0 {
 			return
@@ -263,6 +290,9 @@ func (h *hud) reward(q *core.Quest, x, y float32, c rl.Color) {
 		x -= textWidth(text, 3) + 20
 		sign(x)
 		x -= 34
+	}
+	if g.Profile.Favoured() {
+		amount(1, func(x float32) { h.mark("ribbon", x, y+13, 2, solid, favour) })
 	}
 	amount(q.Shards, func(x float32) { h.rough(core.GemOf(q.Area), x, y, 1, rl.White) })
 	amount(q.Scrap, func(x float32) { h.scrap(x, y, 1, rl.White) })

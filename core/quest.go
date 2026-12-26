@@ -165,6 +165,11 @@ func (p *Profile) HostDone(w *World) bool {
 	return e != nil && e.Done()
 }
 
+// Rewards reports whether somebody at the spot has a reward for the player.
+func (p *Profile) Rewards(w *World, s *Spot) bool {
+	return s.Host && p.HostDone(w) || (s.Host || s.Market) && p.QuestsDone() > 0
+}
+
 // asks reports whether a quest can be done now.
 func (p *Profile) asks(q *Quest) bool { return q.Area == "" || p.MayEnter(areaByID(q.Area)) }
 
@@ -311,7 +316,7 @@ func (g *Game) showQuests(back func()) { g.showBoard(nil, back) }
 
 // meet leads to the host of a world: first to their town, then to the board.
 func (g *Game) meet(w *World, back func()) {
-	s := w.host()
+	s := w.HostTown()
 	g.showStory([]Slide{{Key: "town_" + s.Key, Lines: g.saying(s)}}, func() {
 		if p := &g.Profile; !slices.Contains(p.Stops, s.Key) {
 			p.Stops = append(p.Stops, s.Key)
@@ -324,7 +329,7 @@ func (g *Game) meet(w *World, back func()) {
 func (g *Game) showBoard(w *World, back func()) {
 	b := &QuestBoard{World: w, back: back, game: g, thanks: make([]*Quest, questsShown+1)}
 	if w != nil {
-		b.Line = g.saying(w.host())[0]
+		b.Line = g.saying(w.HostTown())[0]
 	}
 	b.layout()
 	b.Selected = max(slices.IndexFunc(b.Rows, func(r QuestRow) bool { return r.Done() }), 0)
