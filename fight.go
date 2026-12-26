@@ -493,7 +493,7 @@ func (h *hud) intent(d dial, f, hero *core.Fighter) {
 				name = core.TextTwice
 			}
 		}
-		h.text(name, d.x, max(d.top-80, 6), 3, 0.5, rl.ColorLerp(lightOf(m), rl.White, 0.4))
+		h.text(name, d.x, max(d.top-80, 18), 3, 0.5, rl.ColorLerp(lightOf(m), rl.White, 0.4))
 	case h.greeting: // its name is there
 	case m != nil && m.Skill.Slot != core.Auto || c.Stage > 0:
 		next, alpha := c.Next(), float32(1)

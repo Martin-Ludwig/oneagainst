@@ -39,7 +39,7 @@ TUNE = {
     ('mirror_monkey', 'power'): 31, ('card_shark', 'power'): 27, ('ticket_man', 'power'): 31, ('ringmaster', 'power'): 32, ('ringmaster', 'hp'): 310,
     # The opera does without Hex and Slow.
     ('usher', 'skills'): ['mesmer_whip', 'basic_kick'], ('prompter', 'skills'): ['basic_jab', 'mesmer_hush', 'mesmer_sip'], ('diva', 'skills'): ['mesmer_whip', 'mesmer_hush', 'mesmer_sip', 'mesmer_fright'],
-    ('usher', 'power'): 33, ('prompter', 'power'): 33, ('understudy', 'power'): 31, ('diva', 'power'): 34, ('diva', 'hp'): 290,
+    ('usher', 'power'): 31, ('prompter', 'power'): 31, ('understudy', 'power'): 28, ('diva', 'power'): 32, ('diva', 'hp'): 285,
     ('scrapcat', 'power'): 31, ('doorman', 'power'): 33, ('patchwork', 'power'): 33, ('mainframe', 'power'): 36,
     # What it leaves behind is a Decoy, which nobody knows for a long time.
     ('illusion_mirage', 'stages', 0, 'follow'): {'on': 'hit', 'effects': [{'do': 'damage', 'amount': 10}], 'text': 'A hit does 10 more.'},

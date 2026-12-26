@@ -3,7 +3,7 @@
 Everything here is lit from both sides: the desert glows on the left, the ice shines on the
 right. The bell, the snoring and the fair have lost their sound, which is an empty bubble."""
 import numpy as np
-import dusk, hopper, map as chart, nightmayor, ship
+import dusk, hero, hopper, map as chart, nightmayor, ship
 import map_dusk  # noqa: F401  its materials
 from clock import drum
 from raster import Canvas, hexc, rot, slab
@@ -208,6 +208,66 @@ def tucked():
     stand(s, done(c), 246, 344, 3); dark(s, 346, 394, .12); return s
 
 
+def tau(pose, draw=hero.draw_dusk): return draw(pose)[0], hero.OX, hero.H - hero.OY
+
+
+def coat():
+    """The wind comes over from the ice, and she has a coat that was always too long for her."""
+    s = quay(sky(.4), 300, 236); r = np.random.default_rng(8)
+    for _ in range(46):                                                                         # the wind
+        x, y, w = int(r.uniform(0, 640)) // 4 * 4, int(r.uniform(20, 380)) // 4 * 4, int(r.uniform(20, 90)); s.a[y:y + 4 if r.random() < .3 else y + 2, x:x + w] = s.a[y:y + 4 if r.random() < .3 else y + 2, x:x + w][:1] * .55 + .42
+    big(s, tau(hero.frames()['rest'][2] | dict(bare=True)), 232, 392, 4); big(s, riva('away'), 470, 392, 4); dark(s, 356, 398, .12); return s
+
+
+def daybreak():
+    """A dagger of glass on a cushion, between mirrors that show the cushion alone."""
+    s = soften(place('fair', rays=.5), 2.4); s.a *= np.array([.6, .54, .76], np.float32); s.glow(320, 190, 420, 300, 'ffa860', .5)
+    def cushion(k, full=True):
+        c = Canvas(110, 70, 55, 14, yaw=0, pitch=16); c.blob((0, 8, 0), (40, 10, 18), 'hush')
+        for x in (-1, 1):
+            for z in (-1, 1): c.blob((x * 38, 9, z * 12), 5, 'hush', new=False); c.blob((x * 43, 9, z * 14), 3, 'brass')
+        stand(s, done(c), 320 if full else k, 372 if full else 300, 4 if full else 1)
+    for x in (92, 548):
+        c = Canvas(90, 130, 45, 6, yaw=0, pitch=4); c.blob((0, 66, 0), (32, 54, 4), 'brass'); c.blob((0, 66, 3), (27, 48, 3), 'glassy'); stand(s, c.finish(MATS | {'glassy': ([hexc(q) for q in ('1c2050', '2c3c74', '4c6c9c', '88b0cc')], .8)}, front=1)[0:1] + (c.ox, c.h - c.oy), x, 380, 2); cushion(x, False)
+    cushion(0); c = Canvas(120, 44, 40, 22, yaw=0, pitch=0); at = lambda x, y, z=0: np.array((x, y, z), float)
+    c.tube([at(-26, 0), at(-8, 0)], [3.6, 3.2], 'plank'); c.blob(at(-29, 0), 5, 'brass'); c.tube([at(0, 14), at(-5, 8), at(-5, -8), at(0, -14)], [2, 3.4, 3.4, 2], 'brass')
+    prof = [(-3, 6), (16, 10.5), (36, 9.6), (54, 6), (69, .8)]
+    for side, mat in ((1, 'dawn'), (-1, 'glass')):
+        c.new()
+        for (x0, r0), (x1, r1) in zip(prof, prof[1:]): c.poly([at(x0, 0, 1), at(x1, 0, 1), at(x1, side * r1), at(x0, side * r0)], mat, normal=(.2, .4, .8), new=False)
+    stand(s, (c.finish(MATS | hero.DAYBREAK, front=1)[0], c.ox, c.h - c.oy), 262, 300, 4); dark(s, 356, 398, .1); return s
+
+
+def encore():
+    """She has sung, at last, and hands out what is left of the evening."""
+    s = soften(place('opera', rays=.6), 1.6); i, ox, oy = figure('diva', 'idle'); big(s, (i, ox, oy), 330, 446, 3); s.glow(320, 160, 420, 360, 'ffe0b0', .22); dark(s, 352, 396, .12); return s
+
+
+def wheel():
+    """The highest cabin of a big wheel that stands still, and two who have the whole evening for themselves."""
+    s = sky(.9, 28); yy, xx = np.mgrid[0:480, 0:640].astype(float); yy, xx = yy // 2 * 2, xx // 2 * 2
+    r = np.random.default_rng(21); lamps = [(r.uniform(0, 640), 322 + r.uniform(0, 1) ** 1.4 * 120, r.integers(4)) for _ in range(90)]       # the lamps of the fair, far below
+    m = yy > 300 + 6 * np.sin(xx / 60) + 4 * np.sin(xx / 23); s.a[m] = ramp((yy - 300) / 130, [(0, '4c3468'), (1, '1c1638')])[m]
+    for x in range(14, 640, 58):                                                                # and its tents
+        w = 20 + x * 7 % 13; y = 322 + x * 5 % 47; t = (yy - y + w) / w; k = (t > 0) & (t < 1.5) & (np.abs(xx - x) < np.minimum(t, 1) * w); c = hx(('a0487c', '38688c', '8c6c50')[x // 58 % 3]); s.a[k] = np.where(((xx - x) // 8 % 2 == 0)[..., None], c, c * .62)[k]
+    for x, y, q in lamps: s.a[int(y) // 2 * 2:int(y) // 2 * 2 + 4, int(x) // 2 * 2:int(x) // 2 * 2 + 4] = hx(('ffd080', 'ff90b8', '88e0f8', 'fff0c0')[q])
+    d = np.hypot(xx - 322, yy - 860); ang = np.arctan2(yy - 860, xx - 322)                        # the rim they hang from
+    for q, w in ((790, 7), (742, 4)): s.a[np.abs(d - q) < w + 3] = hx('1c1638'); s.a[np.abs(d - q) < w] = hx('6c5498'); s.a[np.abs(d - q - w * .5) < w * .3] = hx('b894c8')
+    for i in range(-5, 6):
+        t = -np.pi / 2 + i * .085; x, y = 322 + 766 * np.cos(t), 860 + 766 * np.sin(t); g = np.hypot(xx - x, yy - y); s.a[g < 9] = hx('1c1638'); s.a[g < 6] = hx(('ffd080', 'ff90b8', '88e0f8')[i % 3]); s.glow(x, y, 60, 60, ('ffd080', 'ff90b8', '88e0f8')[i % 3], .3)
+    s.a = np.clip(s.a, 0, 1).astype(np.float32); s.glow(150, 230, 460, 260, 'ff9860', .22)
+    back = Canvas(180, 130, 90, 6, yaw=0, pitch=8)                                              # the back of the cabin and its roof
+    for x in (-66, 66): back.tube([(x, 10, 0), (x, 92, 0)], [2.6], 'brass')
+    back.tube([(0, 124, 0), (0, 96, 0)], [3], 'iron'); back.blob((0, 96, 0), (76, 13, 22), 'rose')
+    for x in range(-60, 61, 24): back.blob((x, 89, 17), (12, 5, 6), 'pillow' if x // 24 % 2 else 'rose', new=x == -60)
+    back.hull((0, 18, -14), slab(66, 18, 2), 'plum')
+    stand(s, done(back), 322, 392, 3); i, w, h = hero.draw_dusk(hero.stills()['sit'])[0], hero.OX, hero.H - hero.OY
+    big(s, (i, w, h), 212, 372, 3); big(s, riva('floss'), 436, 372, 3, True)
+    front = Canvas(180, 70, 90, 6, yaw=0, pitch=8); front.hull((0, 11, 16), slab(72, 12, 3, 5), 'rose'); front.hull((0, 24, 16), slab(74, 2.4, 4, 1), 'brass')
+    for x in range(-54, 55, 27): front.blob((x, 11, 19.4), (4, 4, 1.2), 'brass')
+    stand(s, done(front), 322, 396, 3); dark(s, 372, 404, .16); return s
+
+
 def steps():
     """She leans on a lamp of the fair and holds out a jar that is still empty."""
     s = soften(place('fair', rays=.4), 2.4); s.a *= np.array([.66, .62, .82], np.float32); c = Canvas(40, 150, 20, 6, yaw=20, pitch=6); c.hull((0, 4, 0), drum(4, 9, 14), 'plum'); c.tube([(0, 4, 0), (0, 126, 0)], [3], 'brass'); c.blob((0, 134, 0), 9, 'lamp'); c.hull((0, 143, 0), drum(1.4, 8, 14), 'plum')
@@ -256,4 +316,4 @@ def jars():
     dark(s, 348, 396, .12); return s
 
 
-ALL = ('evening', 'breakfast', 'harbour', 'bell', 'tucked', 'steps', 'costume', 'jars')
+ALL = ('evening', 'breakfast', 'harbour', 'bell', 'coat', 'tucked', 'wheel', 'daybreak', 'steps', 'encore', 'costume', 'jars')

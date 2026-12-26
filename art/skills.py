@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw, ImageFont
 import skillpaint as sp
 
 SETS = 'basic fire wild earth forest ritual frost shadow illusion storm clockwork mesmer neon'.split()
-EXTRA = [('magpie_gavel', 2), ('magpie_auction', 1), ('magpie_shiny', 1), ('magpie_print', 1)]    # of a single foe, not in the design
+EXTRA = [('magpie_gavel', 2), ('magpie_auction', 1), ('magpie_shiny', 1), ('magpie_print', 1), ('diva_note', 1)]    # of a single foe, not in the design
 COLS = 12
 
 

@@ -394,6 +394,7 @@ if __name__ == '__main__':
           'var atlas = map[string]map[string][]frame{']
     with ProcessPoolExecutor(2) as ex:
         figs = [(m.__name__, m.frames(), m.draw, m.OX, m.OY, m.H) for m in (hero, partner)]
+        figs[1:1] = [('hero_dusk', hero.frames(), hero.draw_dusk, hero.OX, hero.OY, hero.H), ('hero_daybreak', hero.frames(), hero.draw_daybreak, hero.OX, hero.OY, hero.H)]
         for k in ('hopper', 'blue', 'locust'):
             w, h, ox, oy = hopper.KINDS[k]['size']; figs.append((k, hopper.frames(k), hopper.draw, ox, oy, h))
         for m in (wick, bellows, slagback, mother, windup, cuckoo, polisher, keeper, zombie, ghoul, phantom, lich, ape, spider, troll, mantis, scrapcat, doorman, patchwork, mainframe, magpie,

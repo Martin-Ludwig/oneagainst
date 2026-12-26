@@ -772,12 +772,22 @@ var visits = []Scene{
 	{Key: "shadow", Parts: 5, Slides: []Slide{{Key: "shadow", Lines: []string{"Baron Magpie: One more part makes a complete set."}}}},
 	{Key: "tucked", Parts: 7, Slides: []Slide{{Key: "tucked"}, {Key: "breakfast", Lines: []string{"Riva: You start things and I finish them."}}}},
 	{Key: "steps", Parts: 8, Slides: []Slide{
+		{Key: "daybreak", Lines: []string{"Ringmaster: The only thing here with no reflection.", "Ringmaster: Come back and I will teach you my mirrors."}},
+		{Key: "wheel", Lines: []string{"Riva: It was always me, even with the horns.", "Tau: I liked the horns."}},
 		{Key: "steps", Lines: []string{"Madame Hush: Such loud steps, dear.", "Madame Hush: May I have them?"}},
 	}},
 	{Key: "bunks", Parts: 9, Slides: []Slide{
+		{Key: "encore", Lines: []string{"The Diva: You lost Case 212 to someone in this costume.", "The Diva: Come back and I will teach you silence."}},
 		{Key: "costume", Lines: []string{"Ship: I am sorry that I made you strangers."}},
 		{Key: "jars"},
 	}},
+}
+
+// outfits are what Tau wears once a scene was told, the last one counts. Each has a
+// figure of its own.
+var outfits = []outfit{
+	{scene: "dusk", figure: "hero_dusk"},
+	{scene: "steps", figure: "hero_daybreak"},
 }
 
 // duskArrival is the first flight to Long Dusk.
@@ -785,6 +795,7 @@ var duskArrival = Scene{Key: "dusk", Slides: []Slide{
 	{Key: "evening", Lines: []string{"Ship: Three of my parts fell on Long Dusk.", "Ship: It is always evening there and never night."}},
 	{Key: "breakfast", Lines: []string{"Tau: My 399 opponents all fought alike.", "Riva: More soup?"}},
 	{Key: "breakfast", Lines: []string{"Riva: Whoever loses a case loses what it was about."}},
+	{Key: "coat", Lines: []string{"Riva: My old coat was always too long for me.", "Riva: Please do not ask about the shoulder."}},
 	{Key: "harbour", Lines: []string{"Harbour Master: Back already for the usual room?", "Riva: I have never seen this woman."}},
 	{Key: "bell", Lines: []string{"Harbour Master: My bell has stopped ringing."}},
 }}
@@ -938,7 +949,7 @@ var nights = map[string][]Night{
 		{
 			Name:     "Dress rehearsal",
 			Foes:     []EnemyKind{kindOf("mesmer", "understudy"), kindOf("mesmer", "prompter")},
-			Champion: kindOf("mesmer", "understudy").as("First Understudy", 135, "basic_blade", "mesmer_fright", "basic_kick"),
+			Champion: kindOf("mesmer", "understudy").as("First Understudy", 105, "basic_blade", "mesmer_fright"),
 		},
 		{
 			Name:     "Late entrance",
