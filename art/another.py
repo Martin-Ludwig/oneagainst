@@ -4,8 +4,8 @@ All poses are those of the hero, so every skill the player wears can be fought b
 stays hidden, and so does everything that would tell who is behind the mask.
 """
 import numpy as np
-import hero
-from hero import OX, OY, W, H, mix, pose
+import champion as hero
+from champion import OX, OY, W, H, mix, pose
 from raster import hexc, rot
 
 R = lambda *c: [hexc(x) for x in c]

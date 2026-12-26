@@ -8,7 +8,7 @@ gems the raw ones. The places are repeated in gear.go.
 import os
 import numpy as np
 from PIL import Image
-import hero
+import champion
 from raster import Canvas, hexc, slab
 from tin import cube
 
@@ -19,7 +19,7 @@ GEMS = {'amber': ramp('7a3208', 'c8641a', 'ffa437', 'ffd070', 'fff3c4'), 'ruby':
         'sapphire': ramp('101c5c', '2444b0', '4a80f0', '90c0ff', 'e8f6ff'),
         'opal': ramp('4c2a78', '9a5cc8', 'f08cc8', '9cf0e4', 'ffffff'),
         'none': ramp('1c1626', '282036', '342a46', '443858', '5a4c70')}
-MATS = dict(hero.MATS, silver=(ramp('3c3a54', '6a6a8a', 'a4a6c0', 'd8dae6', 'ffffff'), .6),
+MATS = dict(champion.MATS, silver=(ramp('3c3a54', '6a6a8a', 'a4a6c0', 'd8dae6', 'ffffff'), .6),
             leather=(ramp('2c1620', '56282c', '8a4634', 'b86c44', 'e0a068'), .2), cloth=(ramp('161c40', '243666', '34568f', '4f84ba', '94c8e2'), .15))
 MATS |= {name: (colors, .7) for name, colors in GEMS.items()}
 circle = lambda n: np.linspace(0, 2 * np.pi, n)
