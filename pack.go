@@ -30,12 +30,13 @@ func (h *hud) pack(g *core.Game, p *core.Pack, view *scene) {
 
 	c := p.Cards[p.Focus]
 	s, state := c.Skill, p.State(c.Skill)
-	h.describe(&g.Profile, s, state, true)
-	h.equipSkill(p.ButtonList, &g.Profile.Loadout, s, state)
-	if state == core.InUse {
-		h.text(fmt.Sprintf(core.TextInPiece, core.Pieces[core.PieceFor(s)].Name), 16, 436, 2, 0, gold)
-	}
-	if c.Parts > 0 && state != core.Found { // else its price stands there
+	h.describe(&g.Profile, s, state, false)
+	switch {
+	case state == core.InUse:
+		h.text(fmt.Sprintf(core.TextInPiece, core.Pieces[core.PieceFor(s)].Name), 16, 456, 2, 0, gold)
+	case state == core.Found:
+		h.text(core.TextUnlockAt, 16, 456, 2, 0, gold)
+	case c.Parts > 0:
 		h.text(core.TextKnown, 16, 456, 2, 0, amber)
 	}
 	b := p.Buttons[len(p.Cards)]

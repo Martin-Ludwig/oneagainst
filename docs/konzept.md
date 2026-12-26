@@ -231,7 +231,7 @@ Dazu gehören Bilder: die Karte (ein Maler wie `art/map_dusk.py`, angemeldet in 
 - **Geschichten (seit 0.30.0):** `Tales` in `core/content.go` sind Quests, die zusammengehören. Jede Person erzählt eine, Teil für Teil und nur einmal (`Profile.Told`). Eine der drei Quests am Brett ist immer eine alltägliche, daneben hängen höchstens zwei Teile. Als Nächstes kommt, wer bisher am wenigsten erzählt hat. Rauten auf der Karte zeigen den Teil. Am Ende eines Teils steht statt der Quest ein Dank (`Quest.Thanks`), bis man ihn wegdrückt, die Belohnung ist da schon gespeichert.
 - **Gerede:** Was man beim Hereinkommen hört (`Spot.News`), richtet sich nach dem letzten Erfolg, zu dem dort jemand etwas zu sagen hat. Gibt es mehrere Sätze, wechseln sie mit jedem besiegten Gegner. `TestVillageTextsFit` prüft, ob alle Texte des Dorfs passen.
 - **Schmied:** alles, was „Equipment“ kann, dazu „Improve“. Jedes Stück lässt sich dreimal verbessern, seine Eigenschaft steigt von 5 auf 7, 9 und 11 %. Preise: 60, 120 und 200 Gold mit 3, 5 und 8 Schrott (`Improvements`). In der Simulation hilft das den langsamen Spielern (Siege in 40 Läufen ohne, mit einer und mit drei Verbesserungen aller Stücke: Jungle 11, 23, 32, Midnight Tower 16, 29, 37, Neon Alley 5, 7, 19). Durchschnittliche gewinnen auch ohne.
-- **Wo man die Ausrüstung ändert:** am Schiff und beim Schmied, nicht mehr im Startmenü. Ein neuer Skill lässt sich weiter direkt im geöffneten Pack anlegen.
+- **Wo man die Ausrüstung ändert:** am Schiff und beim Schmied, nicht mehr im Startmenü. Eine geöffnete Dose zeigt neue Skills nur und sagt, wo man sie freischaltet und anlegt.
 - Ansehen: `art/shots/village.js`. Bild: `art/village.py`.
 
 **Training:** eigenes Loadout mit allen Skills, deren Effekte man kennt, und voller Kraft. Die Puppe holt alle 5 s langsam aus (Blutung für den Helden, Rage für sich), damit man Unterbrechen, Schutz, Reinigen und Entfernen ausprobieren kann.
@@ -249,7 +249,7 @@ Dazu gehören Bilder: die Karte (ein Maler wie `art/map_dusk.py`, angemeldet in 
   - Ein neuer Ort braucht 76 x 76 Pixel ohne Überlappung, das prüft `TestButtonsAreLargeEnough`. `Way` sind Biegungen des Wegs. Zwischen den Welten blättert man mit L und R oder den Pfeilen am Titel, sobald eine zweite erreicht ist (`Profile.worlds`).
   - Ansehen: `art/shots/map.js`.
 - Vorräte kauft man dort, wo sie fehlen: auf dem letzten Halt vor dem Gebiet, neben Start. Fehlen welche, ist der Kauf schon ausgewählt.
-- Neue Skills rüstet man direkt im geöffneten Booster-Pack aus. „Continue“ führt dorthin zurück, wo man vorher war.
+- „Continue“ im geöffneten Booster-Pack führt dorthin zurück, wo man vorher war.
 - Jeder Druck bekommt eine Antwort: Ein Hinweis oben sagt, was passiert ist oder was fehlt, in einem kurzen Satz ohne angehängte Erklärung (Vorgabe). Material und Gold kosten nur Buttons, auf denen der Preis steht.
 - Nach einem Lauf, gewonnen oder verloren, kommt man zu diesem Gebiet zurück. Nur nach dem ersten Sieg über einen Boss kommt die Karte, denn dort geht die Geschichte weiter.
 - Das Ergebnis zeigt den Rang mit seinem Fortschritt und was ein neuer Rang öffnet (`Profile.risen`). Sind alle offenen Bosse besiegt, sagt die Karte, welcher Rang weiterhilft (`Profile.Waits`).

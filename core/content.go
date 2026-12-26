@@ -235,6 +235,7 @@ const (
 	textScout       = "Scout"
 	TextRareSkill   = "Rare skill"
 	TextMaterialFor = "Use it at the ship or at the smith"
+	TextUnlockAt    = "Unlock and equip it at your ship"
 	TextInSkill     = "When you use %s:"
 	TextInUse       = "In use"
 	TextReady       = "Ready"
