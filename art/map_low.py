@@ -132,7 +132,18 @@ def floe(seed): c = canvas(24, 26); c.hull((0, 4, 0), drum(4, 4.4, 5, 1.4), 'fro
 def stones(seed): c = canvas(20, 16); [c.hull((x, r * .8, 0), crag(seed + i, r, r * .8, r), 'stone' if i % 2 else 'chalk') for i, (x, r) in enumerate(((-4, 3), (1, 2.4), (5, 1.7)))]; return done(c)
 
 
-def paint(open_way=False):
+SHELF = (74, 166)                                  # where the rowing boat lies, and below it The Quiet Shelf
+
+
+def dinghy():
+    """A rowing boat with a lantern at its bow, tied to nothing."""
+    c = canvas(34, 34, 22)
+    for k in range(3):
+        for z in (-1, 1): w = .55 + .2 * k; c.tube([(-10, 1.6 + 1.9 * k, 0), (-6, .6 + 1.8 * k, 4.4 * w * z), (5, .6 + 1.8 * k, 4.4 * w * z), (11, 1.8 + 2.2 * k, 0)], [1.3], ('plank', 'plank', 'hull')[k], new=k == 2)
+    c.hull((-2, 4, 0), slab(1.4, .5, 3.8), 'chalk'); c.tube([(10, 5, 0), (10.6, 15, 0), (7.6, 16, 0)], [.7], 'plank'); c.blob((7.4, 12.6, 0), (1.9, 2.5, 1.9), 'lamp'); return done(c)
+
+
+def paint(open_way=False, shelf=False):
     yy, xx = np.mgrid[0:LAND, 0:W].astype(float); s = Map(); n, fine = noise(LAND, W, 60, 4, 23), noise(LAND, W, 7, 2, 28); path = way(); dp = np.min(np.hypot(xx[..., None] - path[::4, 0], yy[..., None] - path[::4, 1]), -1)
     pick = lambda pal, v: np.array([hexc(c) for c in pal], float)[np.clip(v.astype(int), 0, len(pal) - 1)] / 255
     # the floor lies in the middle, the old shore rises around it in two steps
@@ -149,6 +160,11 @@ def paint(open_way=False):
     for m, col in ((top, '7c5c58'), (top | step, 'a88870')):                                                                   # the edge of each step, higher where one looks at it
         e = ~m & (np.roll(m, 1, 0) | np.roll(m, 2, 0) | np.roll(m, 3, 0)); e[:4] = False; s.a[e] = rgb(col) / 255; q = m & (np.roll(~m, 1, 0) | np.roll(~m, -1, 0) | np.roll(~m, 1, 1) | np.roll(~m, -1, 1)); s.a[q] = np.minimum(s.a[q] * 1.22 + .04, 1)
     pool = np.hypot((xx - 151) / 21, (yy - 141) / 9) + (fine - .5) * .3 < 1; s.a[pool] = rgb('70bcd4') / 255; rim = pool & np.roll(~pool, 1, 0); s.a[rim] = rgb('c8f4f4') / 255
+    if shelf:                                                                                                                 # where the sea has come back, and a way down to it
+        q = np.hypot((xx - SHELF[0]) / 32, (yy - SHELF[1]) / 15) + (n - .5) * .8 + (fine - .5) * .16; s.a[q < 1.16] = rgb('e4c898') / 255; s.a[q < 1.02] = rgb('e8fcf8') / 255
+        for a, c in ((.97, '78ccd4'), (.80, '4ca4c4'), (.58, '3478ac'), (.36, '245490')): s.a[q < a] = rgb(c) / 255
+        s.a[(q < .9) & (np.sin(yy * 1.6 + 2.2 * np.sin(xx / 7)) > .93) & (np.sin(xx / 4.4 + yy) > .1)] = rgb('b8ecf0') / 255; lane = curve([(46, 104), (40, 122), (44, 138), (56, 154)])
+        for r_, c in ((4.2, '8c7058'), (2.8, 'fff0c4')): s.a[(np.hypot(xx - lane[:, 0][:, None, None], (yy - lane[:, 1][:, None, None]) * 1.25).min(0) < r_) & (q > 1.02)] = rgb(c) / 255
     sand, dull = ('fff0c4', 'e4d4f4') if open_way else ('c0ac8c', '5c547c')
     for r, c in ((5.2, '8c7058'), (3.7, sand)):
         m = np.hypot(xx - path[:, 0][:, None, None], (yy - path[:, 1][:, None, None]) * 1.25).min(0) < r; col = np.broadcast_to(rgb(c) / 255, s.a.shape).copy(); col[kind == 4] = rgb('241c40' if r > 4 else dull) / 255; s.a[m] = col[m]
@@ -159,6 +175,7 @@ def paint(open_way=False):
         (226, 46, basin(1)), (250, 54, basin(2, .9)), (204, 48, basin(3, .8)), (246, 34, basin(4, .7)), (262, 40, crane(.9)), (204, 34, crane(.7)), (296, 92, frozen()), (264, 98, boat('frozen', .8, 20, False)), (151, 136, tub()))]
     for i, (x, y, h) in enumerate(((204, 136, 26), (232, 132, 32), (218, 126, 36), (246, 150, 22), (192, 148, 20))): T += [(x, y, mast(h, i != 3), 0)]
     for i, (x, y, q) in enumerate(((206, 138, .8), (234, 136, .8), (220, 130, .9), (246, 154, .7), (190, 152, .6), (238, 168, .9), (212, 170, .8))): T.append((x, y, cloud(i, q), .3))
+    if shelf: T += [(SHELF[0] + 2, SHELF[1] + 2, dinghy(), .1)] + [(x, y, weed(i), .3) for i, (x, y) in enumerate(((45, 176), (103, 160), (98, 178)))]
     r = np.random.default_rng(7); pts = []; things = ([weed(i) for i in range(3)] + [coral(1), coral(2), stones(3)], [tree(i, 'deep', .9) for i in range(3)] + [tree(5, 'leaf', .8), anchor()], [stones(i) for i in range(3)] + [basin(7, .45)], [floe(i) for i in range(2)] + [tree(8, 'enamel', .7)], [cloud(i + 9, .4) for i in range(2)], [stones(2), coral(4), weed(4)])
     groups = noise(LAND, W, 46, 2, 40); clear = dict(shore=20, drydock=24, forest=13, earth=20, frost=16, storm=17, bath=24)
     for _ in range(9000):
@@ -166,6 +183,7 @@ def paint(open_way=False):
         if .0 < deep[y, x] < .26 or dp[y, x] < 9 or any(dp[max(y - q, 0), x] < 8 for q in (6, 12, 18)) or any(np.hypot(x - a, (y - 4 - b) * 1.1) < clear[q] for q, (a, b) in PLACES.items()) or any(np.hypot(x - a, (y - b) * 1.4) < {1: 9, 4: 20, 0: 12}.get(k, 16) for a, b in pts) or k == 0 and deep[y, x] >= .02 and groups[y, x] < .60 or any(np.hypot(x - q[0], (y - q[1]) * 1.3) < 14 for q in T if q not in pts and q[3] == .4) or any(np.hypot(x - a, y - b) < 15 for a, b in ((127, 104), (182, 50), (270, 64), (266, 152))): continue
         pts.append((x, y)); T.append((x, y, tree(int(r.integers(9)), 'leaf', .8) if deep[y, x] < .02 else things[k][int(r.integers(len(things[k])))], .35))
     for x, y in ((226, 142), (196, 128)): T.append((x + 14, y - 14, bolt(), 0))
+    if shelf: T = [t for t in T if np.hypot((t[0] - SHELF[0]) / 40, (t[1] - SHELF[1]) / 20) > 1 or t[3] in (.1, .3)]            # what used to grow there has moved
     for x, y, t, d in sorted(T, key=lambda t: t[1]): s.put(t, x, y, d)
     warm = np.clip(1 - xx / 240, 0, 1)[..., None]; chill = np.clip((xx - 170) / 150, 0, 1)[..., None]; s.a = np.clip(s.a * (.96 + warm * np.array([.10, .02, -.08]) + chill * np.array([-.10, -.02, .06])), 0, 1)
     for x, y, q, c, k in ((16, 28, 40, 'fff0a0', .4), (90, 88, 34, 'ffc870', .2), (151, 128, 26, 'd0f8ff', .24), (222, 130, 34, 'b0a0ff', .2), (290, 84, 30, 'a0ffe8', .14)): s.glow(x, y, q, c, k)

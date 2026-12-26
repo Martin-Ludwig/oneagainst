@@ -1,5 +1,5 @@
 """Concept drawings of the fifteenth act (SPOILER for Martin): python3 art/concept/shelf.py <folder> [picture ...]"""
-import os, sys
+import functools, os, sys
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -156,12 +156,39 @@ def dials():
     a = np.kron(s.a[:220], np.ones((3, 3, 1), np.float32)); a = np.concatenate([a, grey(a)], 0); q = Stage(*a.shape[1::-1]); q.a = a.astype(np.float32); q.save(f'{OUT}/anzeigen.png', 1)
 
 
-JOBS = dict(boss=boss, places=places, cobalt=cobalt, foes=foes, shapes=shapes, clothes=clothes, fight=fight, dials=dials)
+def world():
+    """Low Tide before and after somebody has rowed off."""
+    import map_low as m
+    a = [np.kron(m.paint(True, o), np.ones((2, 2, 1))) for o in (False, True)]; s = Stage(1280, 392); s.a = np.concatenate(a, 1).astype(np.float32); s.save(f'{OUT}/karte.png', 2)
 
 
-def one(n): JOBS[n]()
+def small():
+    """What one finds, and what the lid looks like."""
+    import gear, tin, story_shelf as S
+    from gear import ramp
+    from PIL import Image
+    s = Stage(1380, 560); s.a[:] = hx('3c3454'); s.a = s.a.astype(np.float32); cap = lambda t, x, y: s.text(t, x, y, 'f0dcc8', 2, None, True); put = lambda im, x, y, k: s.paint(np.kron(im.astype(np.float32) / 255, np.ones((k, k, 1), np.float32)), x, y)
+    put(np.asarray(Image.fromarray(tin.lid('shelf')).resize((450, 189), 0)), 20, 20, 1); cap('the tin of The Quiet Shelf', 240, 222)
+    gear.MATS |= {'linarite': (ramp('08103c', '101c78', '1c38bc', '3c68e4', '8cb4fc'), .9), 'copper': (ramp('2c4c44', '4c7c68', '6cac88', 'a4d8a8', 'd8f4c8'), .2)}
+    for f, x, y, k in ((gear.cut, 520, 40, 8), (gear.raw, 720, 40, 5)):
+        a, b = f('linarite').copy(), f('copper'); yy, xx = np.mgrid[0:a.shape[0], 0:a.shape[1]]; m = (a[..., 3] > 0) & (a[..., :3].sum(-1) > 110) & (yy > a.shape[0] * .54 + 1.6 * np.sin(xx * .9) + .24 * xx - 2); a[m, :3] = b[m, :3]; put(a, x, y, k); put(a, x + 60 if f is gear.raw else x + 200, 164, 2)            # deep blue that has grown on green copper
+    cap('Linarite', 680, 222)
+    n = S.made(44, 26, lambda c: S.button_shell(c, (6, 1, 0), .5), 0, 12, 5)[0]; put(n, 930, 60, 8); put(n, 1290, 150, 1); cap('Button-sized shell', 1110, 280)
+    for i, (t, im) in enumerate((('soup pot', S.made(40, 34, S.kettle, 0, 10, 4)[0]), ('lantern', S.made(28, 34, S.lantern, 0, 6, 4)[0]), ('bucket', S.made(44, 52, S.pail, 0, 10, 6)[0]), ('towel', S.made(40, 44, lambda c: S.towel(c, (0, 30, 0)), 0, 6, 4)[0]), ('her bowl', S.made(44, 30, lambda c: S.full(c), 0, 16, 5)[0]))): put(im, 40 + 260 * i, 500 - 4 * im.shape[0], 4); cap(t, 40 + 260 * i + im.shape[1] * 2, 526)
+    s.a = s.a.astype(np.float32); s.save(f'{OUT}/kleines.png', 1)
+
+
+def still(n, *a, name=None):
+    import story_shelf; getattr(story_shelf, n)(*a).save(f'{OUT}/szene-{name or n}.png', 2)
+
+
+SCENES = {n: functools.partial(still, n) for n in __import__('story_shelf').ALL} | {n: functools.partial(still, *a, name=n) for n, a in dict(bucket_on=('bucket', True), four_buttons=('four', True), ashore_near=('ashore', 1), her_name_riva=('her_name', 'Riva'), her_name_mine=('her_name', 'Mine'), her_name_not_yet=('her_name', 'Not yet')).items()}
+JOBS = dict(world=world, small=small, boss=boss, places=places, cobalt=cobalt, foes=foes, shapes=shapes, clothes=clothes, fight=fight, dials=dials)
+
+
+def one(n): (JOBS | SCENES)[n]()
 
 
 if __name__ == '__main__':
-    os.makedirs(OUT, exist_ok=True); L = sys.argv[2:] or list(JOBS)
+    os.makedirs(OUT, exist_ok=True); L = sys.argv[2:] or list(JOBS | SCENES)
     with ProcessPoolExecutor(4) as ex: list(ex.map(one, L))

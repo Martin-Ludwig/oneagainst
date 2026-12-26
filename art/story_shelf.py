@@ -258,10 +258,10 @@ def chained(s, x, y, k=3, to=None):
     from raster import crag
     from partner import links
     def paint(c):
-        c.hull((0, 11, 0), crag(4, 17, 13, 13), 'pail'); [links(c, [np.array([17.4 * np.cos(a), 9 + 4.4 * j + 1.6 * np.sin(a * 2), 14.6 * np.sin(a)]) for a in np.linspace(-.3, 3.5, 26)], 4.6) for j in range(2)]
+        c.hull((0, 7, 0), crag(4, 24, 9, 15, rough=.34), 'arm2'); c.hull((-7, 13, -2), crag(8, 12, 8, 10, rough=.34), 'arm2', new=False); [links(c, [np.array([(23 - 2 * j) * np.cos(a), 5.4 + 4.6 * j + 1.6 * np.sin(a * 2), 16 * np.sin(a)]) for a in np.linspace(-.3, 3.5, 26)], 4.6) for j in range(2)]
     if to:
         X, Y = (to[0] - x) / k, (y - to[1]) / k; r = lambda c: links(c, bezier([(-15 if X < 0 else 15, 10, 8), (X * .4, 0, 8), (X * .7, 1, 8), (X, Y, 8)], 30), 4.6); w = int(abs(X)) + 30; big(s, made(2 * w, 80, r, 0, 6, 14), x, y, k); f32(s)
-    shade(s, x, y - 2, 20 * k); big(s, made(50, 40, paint, 0, 12, 6), x, y, k, tint=COLD); f32(s)
+    shade(s, x, y - 2, 20 * k); big(s, made(64, 40, paint, 0, 12, 6), x, y, k, tint=COLD); f32(s)
 
 
 def cobalt(pose='idle', i=0, **kw): return oldcobalt.draw(oldcobalt.frames()[pose][i] | kw)[0], oldcobalt.OX, oldcobalt.H - oldcobalt.OY
@@ -348,7 +348,7 @@ def blue():
 
 def hold_on():
     """She has put the pot away. Her chain has been round that stone all the time, so nothing would have carried her off."""
-    s = down(lambda x, k: k < .4, .80, (470, 220)); beached(s, 548, 262, 2); chained(s, 580, 352, 3, (420, 352)); shade(s, 246, 352, 34, .2); big(s, made(40, 34, kettle, 0, 12, 4), 246, 356, 3); f32(s)
+    s = down(lambda x, k: k < .4, .80, (470, 220)); beached(s, 548, 262, 2); chained(s, 566, 352, 3, (420, 352)); shade(s, 246, 352, 34, .2); big(s, made(40, 34, kettle, 0, 12, 4), 246, 356, 3); f32(s)
     shade(s, 352, 380, 88); big(s, seated('sit', 0, nod=-10, eyes='open', lean=2, handL=(26, 25, 2), handR=(-13, 15, 12), elbowR=(-1, .2, .5)), 352, 388, 5, True); f32(s); shade(s, 92, 384, 88); big(s, tau('rest', 1, look='sail', nod=8, lean=10, handR=(25, 25, 9), eyes='open'), 92, 392, 5, tint=COLD); f32(s); s.vignette(); dark(s, 392, 436, .2); return s
 
 
@@ -433,7 +433,7 @@ def her_name(word=''):
     """Wet hair, his coat, and her bowl upside down before her. She writes on it what is true today."""
     s = soften(room_(lamp=.5), 3.2); s.a = np.minimum(s.a * np.array([1.0, .92, .84], np.float32), 1); f32(s); s.glow(252, 150, 260, 220, 'ffd8a0', .5); f32(s); rect(s, 0, 262, 640, 480, 'b47c50'); rect(s, 0, 262, 640, 270, 'e4b07c'); rect(s, 0, 270, 640, 274, '805040'); r = np.random.default_rng(3)
     for i in range(70): x, y, l = r.integers(0, 640), r.integers(282, 480), r.integers(20, 120); rect(s, x, y, x + l, y + 2, 'a06c48' if i % 2 else 'c89060')
-    f32(s); big(s, wrapped(nod=12), 118, 424, 6); f32(s); size = dict(Mine=25, Riva=26).get(word, 19); foot_up(s, 396, 236, 146, word, size, 9)
+    f32(s); big(s, wrapped(nod=12), 118, 424, 6); f32(s); size = dict(Mine=25, Riva=26).get(word, 17); foot_up(s, 396, 236, 146, word, size, 9)
     def pen(c): c.tube([(0, 0, 0), (26, 9, 0)], [1.8], 'paint'); c.tube([(0, 0, 0), (-4, -1.5, 0)], [1.5, .3], 'bake'); c.blob((27, 9.4, 0), 1.8, 'brass')
     big(s, made(70, 26, pen, 0, 0, 8), 520 if word else 484, 214 if not word else 330, 3); f32(s); s.vignette(); dark(s, 440, 470, .4); return s
 
@@ -458,4 +458,27 @@ def same_laugh():
     where = eye(wrapped(eyes='open', nod=-8)[0]); look = mouth(wrapped(eyes='shut', nod=-8), 2., where); s = window(True, look, look); rect(s, 216, 414, 640, 480, 'a06c48'); rect(s, 216, 414, 640, 422, 'e4b07c'); rect(s, 216, 422, 640, 426, '805040'); f32(s); big(s, made(44, 44, lambda c: full(c), 0, 16, 6), 312, 424, 3); f32(s); steam(s, (300, 330), (322, 318)); f32(s); s.vignette(); dark(s, 434, 470, .3); return s
 
 
-ALL = ('spare_bowl', 'rinse', 'dark_window', 'note', 'snore', 'bucket', 'found', 'introduce', 'four', 'along', 'empty_bowl', 'blue', 'hold_on', 'folded', 'wave', 'ashore', 'his_coat', 'her_name', 'brim', 'same_laugh')
+# ---------------------------------------------------------------- what stays
+
+def button_shell(c, o=(0, 0, 0), S=.3, cord=0):
+    """The smallest one of all. Somebody has walked out of it at the front, and it was certainly in a hurry."""
+    o = np.array(o, float); husk(c, o, S, 'husk', -24)
+    if cord: c.tube([o + (1, 21 * S, 0), o + (.4, 21 * S + 3, 0), o + (0, 21 * S + cord, 0)], [.6], 'cream'); c.blob(o + (.6, 21 * S + 1, 0), 1.1, 'cream')
+
+
+def above_bunk():
+    """It hangs above her bunk now. The bunk is made, and her slippers stand where they belong."""
+    s = Stage(); yy, xx = grid(); n, f = noise(480, 640, 70, 3, 5), noise(480, 640, 5, 2, 9); s.a[:] = hx('5c6084') * (.92 + .10 * (f - .5) + .24 * (n - .5) - .16 * yy / 480)[..., None]
+    for x in (70, 466): rect(s, x, 0, x + 4, 480, '34344c'); rect(s, x + 4, 0, x + 6, 480, '8c8cac')
+    for x in range(90, 640, 52): [rect(s, x, y, x + 4, y + 4, 'a0a4c0') for y in (24, 300)]
+    rect(s, 0, 366, 640, 480, '5c4450'); [rect(s, 0, y, 640, y + 2, '483440') for y in (366, 384, 410, 446)]; f32(s)
+    def bunk(c):
+        c.hull((0, 12, 0), slab(46, 3, 13), 'bake'); [c.hull((x, 15, 0), slab(2, 15, 13), 'bake') for x in (-46, 46)]; [c.tube([(-46 + 92 * (k > 0), 31, z), (-46 + 92 * (k > 0), 33, z)], [2.4], 'brass') for k in (-1, 1) for z in (-11, 11)]; c.hull((0, 17, 0), slab(44, 3, 12, 1), 'cream')
+        for i in range(12): x = -16 + 5 * i; c.tube([(x, 21, -11), (x + .6, 22 + .6 * (i % 2), 0), (x, 21, 12), (x - .6, 13 + (i % 3), 15)], [2.8], ('quilt', 'yarn', 'quilt', 'cream', 'paint')[i % 5], new=i % 2 == 0)
+        c.blob((-34, 23, 0), (8, 3.6, 10), 'china'); slipper(c, (-6, 0, 22), rot('y', -20)); slipper(c, (8, 0, 23), rot('y', -26))
+    big(s, made(130, 60, bunk, 10, 14, 12), 300, 408, 4); q = made(44, 60, lambda c: button_shell(c, (2, 6, 0), .34, 26), 0, 8, 4); big(s, q, 262, 224, 3); rect(s, 262, 98, 270, 106, 'e4b048'); rect(s, 262, 98, 270, 100, 'fff0b0'); f32(s)
+    def lamp(c): c.hull((0, 1.4, 0), drum(1.4, 6, 14), 'tin'); c.tube([(0, 2, 0), (0, 14, 0)], [1], 'tin'); c.hull((0, 18, 0), drum(5, 8, 16, 4.6), 'yarn'); c.blob((0, 12.6, 0), 2.6, 'flame')
+    rect(s, 500, 250, 620, 258, 'c89058'); rect(s, 500, 256, 620, 260, '5c3c34'); big(s, made(30, 40, lamp, 0, 8, 6), 560, 252, 4); s.glow(550, 200, 460, 380, 'ffc878', .5); s.glow(262, 196, 130, 110, 'ffe8b8', .26); s.vignette(); dark(s, 420, 456, .22); return s
+
+
+ALL = ('spare_bowl', 'rinse', 'dark_window', 'note', 'snore', 'bucket', 'found', 'introduce', 'four', 'along', 'empty_bowl', 'blue', 'hold_on', 'folded', 'wave', 'ashore', 'his_coat', 'her_name', 'brim', 'same_laugh', 'above_bunk')
