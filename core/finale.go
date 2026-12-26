@@ -47,6 +47,16 @@ func (g *Game) enter(a Area) {
 // Foes are all who may wait before the boss.
 func (a Area) Foes() []EnemyKind { return slices.Concat(a.Enemies, a.Guests) }
 
+// FoesOf are all who live in the area of a set, those from elsewhere as well.
+func FoesOf(s *Set) []EnemyKind {
+	for _, a := range allAreas {
+		if a.Set == s {
+			return a.Foes()
+		}
+	}
+	return s.Enemies
+}
+
 // opponent is the kind of the foe that waits on the stage of the run.
 func (r *Run) opponent() EnemyKind {
 	if r.roam != nil {

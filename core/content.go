@@ -235,6 +235,8 @@ const (
 	TextBlocked     = "Blocked"
 	TextInterrupted = "Interrupted"
 	TextResisted    = "Immune"
+	TextBounced     = "Bounced off"
+	TextHidden      = "?"
 	TextPack        = "Lunch tin"
 	TextDouble      = "+%d scrap parts"
 	TextKnown       = "Your gear knows this one already."
@@ -1291,7 +1293,7 @@ const (
 	cabinetOpen  = 3500 * time.Millisecond
 	cabinetHits  = 50
 
-	objectionShown = 1100 * time.Millisecond
+	ObjectionShown = 1100 * time.Millisecond
 )
 
 var ruleTexts = [ruleCount]struct{ name, text string }{

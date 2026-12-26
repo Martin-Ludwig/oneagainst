@@ -33,7 +33,9 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 		view.morning = approach(view.morning, r.Enemy.Morning(), 2.5, rl.GetFrameTime())
 		progress = view.morning
 	}
+	view.floor = func() { h.stamped(r.Stamps) }
 	view.draw(hero, foe, progress)
+	view.floor = nil
 	h.shade()
 
 	if r.Outcome != core.Fighting && r.Roams() {
@@ -59,6 +61,7 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	if view.here.crowd == "buckets" {
 		view.buckets(r)
 	}
+	h.hidden = r.Enemy.Hides()
 	h.duel(view, hero, foe, r.Enemy.Overtime, g.Profile.Rank == 1)
 	if r.Hall != nil {
 		h.quiet(r.Hall)
@@ -213,7 +216,7 @@ func drawTraining(g *core.Game, t *core.Training, view *scene, h *hud) {
 	view.follow(&t.Hero, &t.Dummy, -1)
 	view.draw(&t.Hero, &t.Dummy, 0.2)
 	h.shade()
-	h.greeting, h.gallery = false, false
+	h.greeting, h.gallery, h.hidden = false, false, false
 	h.duel(view, &t.Hero, &t.Dummy, 0, true)
 	h.leave(0.9)
 	h.mark("steelBig", 114, 58, 2, solid, amber)
@@ -240,6 +243,7 @@ func (h *hud) duel(view *scene, hero, foe *core.Fighter, overtime int, names boo
 		d := view.dial()
 		h.ring(d, hero)
 		h.tide(hero)
+		h.ruling(hero.Stamps)
 		h.counter(d, hero)
 		h.intent(d, foe, hero)
 		h.health(foe, foeX)
@@ -359,6 +363,8 @@ func (h *hud) verdict(f, foe *core.Fighter, x float32) {
 	if l := f.Last; l.Move != nil && l.Age < shown {
 		blue := rl.Color{R: 160, G: 208, B: 255, A: 255}
 		switch {
+		case l.Bounced:
+			say(core.TextBounced, l.Age, 178, 4, blue)
 		case l.Missed:
 			say(core.TextMissed, l.Age, 178, 5, rl.White)
 		case l.Resisted:
@@ -619,7 +625,11 @@ func (h *hud) intent(d dial, f, hero *core.Fighter) {
 		if pulse(4) > 0.5 {
 			color = rl.White
 		}
-		h.framed(m.Skill, m.Stage, x, y, 56, 4, color, rl.White)
+		if h.hidden {
+			h.unknown(x, y, 56, color)
+		} else {
+			h.framed(m.Skill, m.Stage, x, y, 56, 4, color, rl.White)
+		}
 		if f.LandsLow() { // it will hit harder
 			h.mark("anchor", x+30, y+38, 2, solid, lowWater)
 		}
@@ -629,6 +639,9 @@ func (h *hud) intent(d dial, f, hero *core.Fighter) {
 				name = core.TextTwice
 			}
 		}
+		if h.hidden {
+			name = core.TextHidden
+		}
 		h.text(name, d.x, max(d.top-80, 18), 3, 0.5, rl.ColorLerp(lightOf(m), rl.White, 0.4))
 	case h.greeting: // its name is there
 	case m != nil && m.Skill.Slot != core.Auto || c.Stage > 0:
@@ -637,6 +650,10 @@ func (h *hud) intent(d dial, f, hero *core.Fighter) {
 			alpha = 0.35 + 0.65*min(c.Remaining()*2, 1)
 		}
 		x, y := d.x+0.95*d.r, d.top-16
+		if h.hidden {
+			h.unknown(x, y, 32, with(ivory, alpha))
+			break
+		}
 		h.framed(next.Skill, next.Stage, x, y, 32, 2, with(lightOf(next), alpha), with(rl.White, alpha))
 		h.pips(c.Skill, c.Stage, x, y+24, alpha)
 	}
@@ -755,7 +772,7 @@ func (h *hud) skill(f, foe *core.Fighter, i int, x float32, names bool, view *sc
 		h.lot(strconv.Itoa(int((now.Sold+time.Second-1)/time.Second)), at, y-18, 0, 1)
 	} else if cools {
 		h.text(strconv.Itoa(int((c.Cooldown+time.Second-1)/time.Second)), at, y-24, 7, 0.5, rl.White)
-	} else if cost := -next.Energy; cost > 0 {
+	} else if cost := -f.Price(next); cost > 0 {
 		cx, cy := left+13, top+13
 		diamond(cx, cy, 21, ink)
 		if energy >= cost {
@@ -772,6 +789,9 @@ func (h *hud) skill(f, foe *core.Fighter, i int, x float32, names bool, view *sc
 		h.key(keyNames[i+1], left+86, top+8)
 	}
 
+	for n, rule := range f.Rules(i) {
+		h.seal(rule, at+float32(n)*30, top+4, 13, 1)
+	}
 	if from := f.Follows(i, foe); from != nil && can { // the move before waits for this one
 		size := 30 + 4*pulse(2)
 		h.shine(left+14, top+82, 90, 90, with(lightOf(from), 0.7))

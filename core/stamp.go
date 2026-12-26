@@ -16,6 +16,9 @@ const (
 	ruleCount
 )
 
+// Name is what stands on the stamp.
+func (r Rule) Name() string { return ruleTexts[r].name }
+
 // Stamp is one rule on the floor.
 type Stamp struct {
 	Rule  Rule
@@ -115,7 +118,7 @@ func (f *Fighter) object(m *Move) {
 	if i < 0 {
 		return
 	}
-	s.Lifted, s.Objected = s.Active[i].Rule, objectionShown
+	s.Lifted, s.Objected = s.Active[i].Rule, ObjectionShown
 	s.Active = slices.Delete(s.Active, i, i+1)
 	f.Deeds.Objections++
 }

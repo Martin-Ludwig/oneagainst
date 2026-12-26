@@ -46,6 +46,7 @@ type scene struct {
 	pair      pair
 	stage     int
 	fights    *core.Fighter // with the stage it tells a new foe
+	floor     func()        // draws what lies on the ground between the fighters, maybe nil
 	hush      float32       // 0 is a sunny day, 1 the moment before a finisher
 	morning   float32       // how much of its colors the sky has, in a duel
 	hushColor rl.Color
@@ -285,6 +286,7 @@ func (s *scene) follow(hero, foe *core.Fighter, stage int) {
 	s.changePlaces(hero, dt)
 	s.act(&s.hero, &s.foe, hero, foe, dt)
 	s.act(&s.foe, &s.hero, foe, hero, dt)
+	s.takeForm(foe)
 
 	// The day holds its breath while a big move is charging.
 	target := float32(0)
