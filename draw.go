@@ -55,6 +55,8 @@ func draw(g *core.Game, view *scene, h *hud) {
 		h.ship(g, s, view)
 	case *core.Map:
 		h.worldMap(g, s, view)
+	case *core.Chart:
+		h.chart(g, s, view)
 	case *core.Opening:
 		view.pair.both = g.Profile.Duo()
 		h.opening(s, view)

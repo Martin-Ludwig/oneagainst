@@ -170,26 +170,32 @@ const (
 	TextMoreToCome = "The way goes on in the next update"
 	textFly        = "Fly"
 	textOtherWorld = "Other world"
-	TextFavours    = "Favours"
-	TextStoneWaits = "The trader in Highbough has a stone"
-	textNap        = "Night Mayor: Five more minutes, please."
-	textNote       = "The Diva: I can hold this note all night."
-	textBeLoud     = "Riva: Perfects and big moves are loud."
-	textRivaAsleep = "Riva is asleep"
-	textRivaAwake  = "Riva: I was only resting my good arm."
-	textYawn       = "Madame Hush: I am not tired at all."
-	TextLetSleep   = "Let her sleep"
-	TextGoodNight  = "Good night"
-	textAlmost     = "Madame Hush: Almost."
-	textMirrored   = "Ringmaster: Your left is my right."
-	textTides      = "High tide is fast and low tide hits harder."
-	textWaits      = "Old Stag: This tree waits for low tide."
-	textDrifts     = "Quarry King: My blocks drift at high tide."
-	textKiteSwings = "Old Captain: Swing big and my kite swings back."
-	textKiteRests  = "Old Captain: My kite rests while my beard glows."
-	TextHighTide   = "High tide"
-	TextLowTide    = "Low tide"
-	TextAsleep     = "Hit for %d to wake him"
+
+	// The star chart.
+	textChart       = "Star chart"
+	textNextRegion  = "Next page"
+	textLand        = "Land"
+	textAfterFinale = "After the finale of %s"
+	TextFavours     = "Favours"
+	TextStoneWaits  = "The trader in Highbough has a stone"
+	textNap         = "Night Mayor: Five more minutes, please."
+	textNote        = "The Diva: I can hold this note all night."
+	textBeLoud      = "Riva: Perfects and big moves are loud."
+	textRivaAsleep  = "Riva is asleep"
+	textRivaAwake   = "Riva: I was only resting my good arm."
+	textYawn        = "Madame Hush: I am not tired at all."
+	TextLetSleep    = "Let her sleep"
+	TextGoodNight   = "Good night"
+	textAlmost      = "Madame Hush: Almost."
+	textMirrored    = "Ringmaster: Your left is my right."
+	textTides       = "High tide is fast and low tide hits harder."
+	textWaits       = "Old Stag: This tree waits for low tide."
+	textDrifts      = "Quarry King: My blocks drift at high tide."
+	textKiteSwings  = "Old Captain: Swing big and my kite swings back."
+	textKiteRests   = "Old Captain: My kite rests while my beard glows."
+	TextHighTide    = "High tide"
+	TextLowTide     = "Low tide"
+	TextAsleep      = "Hit for %d to wake him"
 
 	HeroName    = "Tau"
 	PartnerName = "Riva" // only after the first finale, see Profile.Duo
@@ -486,6 +492,7 @@ var guideTravel = []guideText{
 // These come only when they matter.
 var (
 	guideDuo     = guideText{"duo", "Duo", "Weapon and jewelry are his, gloves and armor are hers."}
+	guideChart   = guideText{"chart", "Star chart", "The name of a world on its map leads to the chart, and so does the ship."}
 	guideNights  = guideText{"nights", "Another night", "Some areas change from trip to trip once their boss is beaten."}
 	guideFavours = guideText{"favours", "Favours", "Every quest pays one. The trader in Highbough sells for them what no gold can buy."}
 	guideLoud    = guideText{"loud", "Loud moves", "A perfect, an interruption, a big move that hits and a follow-up that is used."}
@@ -1660,4 +1667,32 @@ var roamSpots = []RoamSpot{
 	{Kind: Find, At: Point{34, 37}},
 	{Kind: Find, At: Point{57, 11}},
 	{Kind: Find, At: Point{50, 42}},
+}
+
+// Regions are the pages of the star chart. A site gets its world as soon as that one is in
+// Worlds, and its planet gets a picture from art/chart.py.
+var Regions = []Region{
+	{Name: "Home Stars", Planets: []Planet{
+		{Key: "green", At: Point{132, 254}, Veil: "large"},
+		{Key: "dusk", At: Point{370, 164}, Veil: "plain"},
+		{Key: "low", At: Point{540, 246}, Veil: "large"},
+		{At: Point{372, 336}, Veil: "ring"},
+	}, Sites: []Site{
+		{World: "green", Planet: 0, At: Point{-40, 8}},
+		{World: "dusk", Planet: 1},
+		{World: "low", Planet: 2},
+		{World: "case", Planet: 0, At: Point{42, 8}},
+		{Planet: 3},
+	}},
+	{Name: "Far Stars", Planets: []Planet{
+		{At: Point{72, 306}, Veil: "small"},
+		{At: Point{152, 186}, Veil: "moon"},
+		{At: Point{238, 312}, Veil: "small"},
+		{At: Point{312, 150}, Veil: "small"},
+		{At: Point{352, 270}, Veil: "ring"},
+		{At: Point{456, 336}, Veil: "small"},
+		{At: Point{436, 166}, Veil: "moon"},
+		{At: Point{548, 246}, Veil: "small"},
+		{At: Point{580, 126}, Veil: "small"},
+	}, Sites: []Site{{Planet: 0}, {Planet: 1}, {Planet: 2}, {Planet: 3}, {Planet: 4}, {Planet: 5}, {Planet: 6}, {Planet: 7}, {Planet: 8}}},
 }

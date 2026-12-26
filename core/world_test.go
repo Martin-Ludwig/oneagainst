@@ -34,6 +34,7 @@ func TestTheShipFliesToTheNextWorld(t *testing.T) {
 	}
 	g.Profile.Seen = append(g.Profile.Seen, ending.Key, unmasking.Key) // told on the roof
 	press(textFly)
+	press(textLand)
 	for range duskArrival.Slides {
 		press(textContinue)
 	}
@@ -106,23 +107,6 @@ func TestOldGamesCanFly(t *testing.T) {
 		tap(t, g, textExplore)
 		if at(t, g) != want {
 			t.Errorf("%s: at %q, want %q", data, at(t, g), want)
-		}
-	}
-}
-
-func TestBothWorldsCanBeSeen(t *testing.T) {
-	g := landed(t)
-	g.showMap("")
-	if m := g.Screen.(*Map); m.World != &Worlds[0] || slices.ContainsFunc(m.Buttons, func(b Button) bool { return b.Area == worldArea }) {
-		t.Error("there is another world before the first flight")
-	}
-	g.Profile.Seen = append(g.Profile.Seen, "dusk")
-	g.showMap("")
-	for _, press := range []Input{{Key: KeyR}, {Key: KeyL}, {Tap: &Point{150, 30}}} {
-		before := g.Screen.(*Map).World
-		g.Update(press, 0)
-		if g.Screen.(*Map).World == before {
-			t.Errorf("%+v shows no other world", press)
 		}
 	}
 }
