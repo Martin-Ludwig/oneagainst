@@ -204,8 +204,8 @@ def dress(s):
         for i in (-1, 1): c.hull(s.sh[i] + s.Tw @ V(0, 1.6, 1.2 * i), slab(4.6, 2.6, 5.4, 1.6), 'suit', R=s.Tw)
     if not worn: hold(s, left + s.T @ V(*((3.4, -7.6, 1.0) if child else (2.0, 0, 1.0))), -12)
     if p.get('bowl'):                                              # soup for two, and it is still hot
-        g = V(*p['handR']) * (1, 1, 0) + V(3.5, 8.4, 2.0); c.blob(g, (6.6, 4.6, 7.0), 'enamel'); c.blob(g + V(0, 2.6, 0), (6.0, 1.7, 6.4), 'soup')
-        for z, k in ((-4, 7), (3.4, 10)): c.tube([g + V(np.sin(j * 1.1 + z) * 1.3 + z * .4, 4.8 + j * k / 5, z) for j in range(6)], [1.3, 1.1, .6], 'steam')
+        g = V(*p['handR']) * (1, 1, 0) + V(3.5, 8.4, 2.0); c.blob(g, (6.6, 4.6, 7.0), 'enamel'); c.blob(g + V(0, 2.6, 0), (6.0, 1.7, 6.4), 'plate' if p['bowl'] == 'empty' else 'soup')
+        for z, k in () if p['bowl'] == 'empty' else ((-4, 7), (3.4, 10)): c.tube([g + V(np.sin(j * 1.1 + z) * 1.3 + z * .4, 4.8 + j * k / 5, z) for j in range(6)], [1.3, 1.1, .6], 'steam')
     if p.get('floss'):                                             # sugar as large as her head
         g = left + V(1.5, 2, 1); c.tube([g + V(-1, -5, 0), g + V(2, 10, 0)], [1.1], 'trim'); c.new()
         for x, y, z, r in ((2, 13, 0, 5.4), (-2.4, 17, 1, 5.6), (6, 17.4, 0, 5.4), (1.8, 19, 2, 6.4), (2.4, 24, 0, 5), (-.6, 22.4, 1, 4.4)): c.blob(g + V(x, y, z), r, 'floss', new=False)
