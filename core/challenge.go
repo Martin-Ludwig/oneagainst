@@ -132,6 +132,7 @@ type World struct {
 	Achievements []Achievement
 
 	After   string // the finale that opens the way there, empty for the first world
+	Rank    int    // it takes this rank as well
 	Arrival Scene  // told on the first flight
 	Meeting Scene  // before the first fight of the finale
 	Ending  Scene  // after it is won
@@ -187,6 +188,32 @@ func (p *Profile) Ahead() *World {
 		}
 	}
 	return nil
+}
+
+// MayFly reports whether the rank is high enough for a world. Whoever was there once may
+// always come back.
+func (p *Profile) MayFly(w *World) bool { return p.Rank >= w.Rank || p.Arrived(w) }
+
+// shutAhead is the world after w if only the rank is missing for it, else nil.
+func (p *Profile) shutAhead(w *World) *World {
+	if ahead := p.Ahead(); ahead != nil && p.won(w) && ahead.After == w.Finale.ID && !p.MayFly(ahead) {
+		return ahead
+	}
+	return nil
+}
+
+// catchUp lifts the rank of a game from before worlds had one, so that nothing closes
+// that was open.
+func (p *Profile) catchUp() {
+	if p.Ranked {
+		return
+	}
+	p.Ranked = true
+	for i := range Worlds {
+		if w := &Worlds[i]; p.Rank < w.Rank && (p.beaten(w.After) || p.Arrived(w)) {
+			p.Rank, p.XP = w.Rank, 0
+		}
+	}
 }
 
 // Places are all that can be explored, in the order of the list.

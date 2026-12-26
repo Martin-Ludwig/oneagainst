@@ -109,7 +109,7 @@ func TestALostRunBringsNoPart(t *testing.T) {
 }
 
 func TestAimFollowsTheParts(t *testing.T) {
-	p := Profile{}
+	p := Profile{Rank: Worlds[1].Rank}
 	for i := range firstLight.Parts {
 		if want := "Find 6 parts to fly"; p.Aim() != want {
 			t.Errorf("with %s the aim is %q", p.PartCount(), p.Aim())

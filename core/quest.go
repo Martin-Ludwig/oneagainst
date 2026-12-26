@@ -36,6 +36,16 @@ type Reward struct {
 	Gold, Supplies, Scrap, Shards int
 }
 
+// XP is the rank experience for the quest.
+func (q *Quest) XP() int {
+	for i := range Worlds {
+		if questIn(Worlds[i].Host, q.Key) >= 0 {
+			return hostXP
+		}
+	}
+	return questXP
+}
+
 // deed is what happened in one frame of a run.
 type deed struct {
 	foe, won          bool // one was beaten, the whole run was won
@@ -294,6 +304,7 @@ func (p *Profile) pay(q *Quest) {
 	if p.Favoured() {
 		p.Favours++
 	}
+	p.addXP(q.XP())
 	p.Gold += q.Gold
 	p.Supplies += q.Supplies
 	p.Scrap += q.Scrap
@@ -391,6 +402,7 @@ func (b *QuestBoard) answer(r QuestRow) {
 		g.tell(fmt.Sprintf(textNotDone, r.Have, q.Need))
 		return
 	}
+	rank := g.Profile.Rank
 	if r.Host {
 		g.Profile.pay(q)
 		delete(g.Profile.Host, q.Key)
@@ -402,6 +414,9 @@ func (b *QuestBoard) answer(r QuestRow) {
 		b.thanks[slot] = q
 	} else {
 		g.tell(fmt.Sprintf(textThanks, q.Who, q.rewardText()))
+	}
+	if up := g.Profile.risen(rank); up != "" { // that matters more
+		g.tell(up)
 	}
 	b.layout()
 }

@@ -487,7 +487,7 @@ def pencil(img, far, W, H):
 def cover(W, H, spp):
     """The cover of the first act, drawn flat like a poster: all bosses round the ship, Tau and Riva in front."""
     import hopper, keeper, lich, magpie, mainframe, mantis, mother as fm
-    back = flat(W, H); sc = Scene(); I = lambda m, a, i=0: m.frames()[a][i]; k = W / 2560
+    back = flat(W, H); sc = Scene(); I = lambda m, a, i=0: m.frames()[a][i]
     stand(sc, magpie, I(magpie, 'idle', 1), (-4, 136, -160), False, 30, 1.5)
     stand(sc, hopper, None, (-172, 170, -60), False, 30, .88, call=lambda: hopper.draw(hopper.frames('locust')['idle'][1]), mats=hopper.KINDS['locust']['mats'])
     stand(sc, mantis, I(mantis, 'idle', 1), (-190, 64, 0), False, 34, .95); stand(sc, fm, I(fm, 'idle', 1) | dict(lids=.1), (-176, -30, 70), False, 34, 1.22)
@@ -495,6 +495,12 @@ def cover(W, H, spp):
     put_ship(sc, (0, 56, -40), -24, .92, T=rot('z', 7))
     tau(lean=-2, pelvis=(0, 19.8, 0), footR=(-5, 0, 6), footL=(4, 0, -5), handR=(-2.5, 20.5, 12.5), elbowR=(-1, .1, 1.2), dirR=(1, -.2, -.6), handL=(6, 34, -13), hold='gun', aim=66, twist=6, nod=2, mouth='grin', wind=.4).put(sc, (-36, -14, 130), -58, 1.42)
     riva(lean=-1, pelvis=(0, 19.6, 0), footR=(-4, 0, 5.5), footL=(5, 0, -5), handR=(10, 36, 12), elbowR=(.2, -1, .8), dirR=(0, 1, 0), handL=(-1, 20, -12.5), elbowL=(-1, .1, -1.2), dirL=(1, -.2, .6), worn=True, nod=3, mouth='smile', wind=.4, flare=.45, tail_up=.35).put(sc, (30, -14, 126), -116, 1.42)
+    return poster(back, sc, spp)
+
+
+def poster(back, sc, spp):
+    """Prints a cover: the figures of the scene cut out and hatched by pen, on a painted ground."""
+    H, W = back.shape[:2]; k = W / 2560
     eye, at, fov = (0, 118, 1150), (0, 118, 0), 24; img, far, sh = shoot(sc, back, eye, at, fov, spp, sun=(-.45, .62, .75), sun_col=(1.6, 1.5, 1.3), sun_soft=.0, sky=(.72, .74, .86), ground=(.74, .68, .72), amb=.62, ao=9, rim_col=(0, 0, 0), line=3.8, cel=1.)
     fig, rim, ink, drop = pencil(img, far, W, H); img = np.clip(img + sh * .1, 0, 1); img = cv2.bilateralFilter(img, 0, .10, 3.2 * k); L = img.mean(-1); g = L[..., None]; img = np.clip(g + (img - g) * 1.22, 0, 1)
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); j = lambda s, seed: cv2.resize(np.random.default_rng(seed).random((max(int(H / (s * k)), 2), max(int(W / (s * k)), 2)), np.float32), (W, H), interpolation=cv2.INTER_CUBIC) - .5

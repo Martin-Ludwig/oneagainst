@@ -78,6 +78,7 @@ Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, e
 | 60 | Free roam nach Martins Test: Stick unter dem Daumen, Truhe (`art/chest.py`), Quests, die kein starker Gegner sind | Projekt, `claude/project-thread-5zdwoe` | fertig 26.12.2026 |
 | 61 | Geöffnete Dose zeigt neue Skills nur noch, ohne „Pay once“ und „Equip“, mit Hinweis auf das Schiff | Projekt, `claude/project-thread-5zdwoe` | fertig 26.12.2026, 0.55.1 |
 | 62 | Vierter Akt, Schritt für Schritt (Achtung, Spoiler: Martin nichts davon verraten): eine neue Kampfregel, neues Skill-Set, drei Gebiete; das Finale wird gebaut, aber erst mit dem fünften Akt geöffnet (neu: `core/stamp.go`; `core/content.go`, `core/run.go`, `core/fighter.go`, `docs/skills/skills.json`, `fight.go`, `world.go`, `art/`) | Projekt, `claude/project-thread-ilnfuv` | belegt 26.12.2026 |
+| 63 | Rang öffnet jeden Akt (zusätzlich zum Finale davor), Quests und die Truhe geben Rang-Erfahrung (`core/content.go`, `core/profile.go`, `core/challenge.go`, `core/map.go`, `core/quest.go`, `village.go`, `map.go`) | Projekt, `claude/project-thread-gdzu5n` | fertig 26.12.2026, 0.57.0. Neue Welten brauchen `World.Rank`, empfohlen 11 für Akt 4 und 13 für Akt 5 |
 
 Höchstens zwei Gebiete gleichzeitig. Aufgabe 1 zuerst, denn jedes weitere Gebiet macht den Start sonst schwerer.
 

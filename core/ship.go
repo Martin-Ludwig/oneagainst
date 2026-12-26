@@ -74,6 +74,8 @@ func (p *Profile) Aim() string {
 	w := p.Here()
 	missing := slices.ContainsFunc(w.parts(), func(part *Part) bool { return !p.Has(part) })
 	switch ahead := p.Ahead(); {
+	case p.shutAhead(w) != nil:
+		return fmt.Sprintf(textRankOpens, ahead.Rank, ahead.Name)
 	case p.won(w) && ahead != nil:
 		return ahead.Aims.Fly
 	case p.won(w):
