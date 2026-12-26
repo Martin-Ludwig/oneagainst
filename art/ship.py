@@ -7,7 +7,7 @@ What broke off was unscrewed, not torn: every mount is empty and clean, its clam
 hull, a stripe of coral and a piece of the ring that glows. In the game the hull is one picture, and what a part changes on
 it lies on top as a picture of its own.
 """
-import os, re, sys
+import os, sys
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from PIL import Image
@@ -39,18 +39,24 @@ MATS = {
 }
 SPILL = hexc('e8a860')
 
-_ui = np.asarray(Image.open(os.path.join(HERE, '../assets/ui.png')).convert('RGBA'))[..., 3]
-_src = open(os.path.join(HERE, '../marks.go')).read()
-LETTERS = {chr(int(a)): tuple(map(int, b)) for a, *b in re.findall(r'(\d+):\s*\{(\d+), (\d+), (\d+)\}', _src)}
+# The small letters painted on things. They are five pixels wide, one hexadecimal pair for each of seven rows.
+FONT = dict(l.split(':', 1) for l in '''A:0E11111F111111 B:1E11111E11111E C:0E11101010110E D:1E11111111111E E:1F10101E10101F F:1F10101E101010 G:0E11101711110F
+H:1111111F111111 I:0E04040404040E J:0702020202120C K:11121418141211 L:1010101010101F M:111B1515111111 N:11111915131111 O:0E11111111110E
+P:1E11111E101010 Q:0E11111115120D R:1E11111E141211 S:0F10100E01011E T:1F040404040404 U:1111111111110E V:11111111110A04 W:1111111515150A
+X:11110A040A1111 Y:11110A04040404 Z:1F01020408101F 0:0E11111111110E 1:040C040404040E 2:0E11010204081F 3:1F02040201110E 4:02060A121F0202
+5:1F101E0101110E 6:0608101E11110E 7:1F010204080808 8:0E11110E11110E 9:0E11110F01020C +:0004041F040400 -:0000001F000000 ?:0E110102040004
+.:0000000000000C ,:00000000000408  ':04040800000000 %:18190204081303 /:01020204080810 &:0C12140815120D'''.split())
+FONT[':'] = '00000C000C0000'
 
 
 def glyphs(s):
-    """The pixels of a line in the font of the game, and how wide it is."""
+    """The pixels of a line in small letters, and how wide it is."""
     out, x = [], 0
     for ch in s.upper():
-        if ch not in LETTERS: x += 4; continue
-        gx, gy, w = LETTERS[ch]; ys, xs = np.nonzero(_ui[gy:gy + 7, gx:gx + w] > 100)
-        out += [(x + int(a), int(b)) for a, b in zip(xs, ys)]; x += w + 1
+        if ch not in FONT: x += 4; continue
+        bits = np.array([[int(FONT[ch][i * 2:i * 2 + 2], 16) >> (4 - b) & 1 for b in range(5)] for i in range(7)], bool)
+        used = np.where(bits.any(0))[0]; ys, xs = np.nonzero(bits)
+        out += [(x + int(a - used[0]), int(b)) for a, b in zip(xs, ys)]; x += int(used[-1] - used[0]) + 2
     return out, x - 1
 
 
@@ -151,7 +157,28 @@ def ship(have=(), yaw=-14, turn=0., legs=True, words=True):
         c.tube([(-88, 34, 44), (-52, 34, 44)], [6.4], 'night'); c.blob((-89, 34, 44), (1, 5, 5), 'coral')
         for x in (-80, -60): c.tube([(x - 1, 34, 44), (x + 1, 34, 44)], [7.2], 'trim')
         for x, y in ((-86, 37), (-72, 33), (-66, 38), (-54, 35)): c.dot((x, y, 51), 1, 1, hexc('fff4d8'))
+    if 'projector' in have:                                              # clamped on beside it, and it always finds a wall
+        c.hull((-24, 34, 45), slab(9, 6.4, 4, 2), 'plate'); c.hull((-24, 34, 49), slab(9.4, 1.2, .8), 'coral'); T = rot('y', -90)
+        c.hull((-28, 34, 51), disc(2, 5.4, 16), 'trim', R=T); c.hull((-28, 34, 53.4), disc(.8, 3.8, 16), 'cold', R=T)
+        for x, r in ((-19, 5.2), (-29, 4.2)): c.hull((x, 43.4, 45), disc(1.2, r, 16), 'iron', R=T); c.hull((x, 43.4, 46.6), disc(.6, r * .4, 10), 'pink', R=T)
+    if 'voice' in have:                                                  # a horn on the roof, and a scarf so that it does not catch a cold
+        horn(c, np.array([62, 108, 0.]), np.eye(3), .62)
     return c
+
+
+def horn(c, at, T, k):
+    """The horn that the ship speaks with, on a bent neck. It opens to the right and to the front."""
+    g = lambda *v: at + T @ (np.array(v, float) * k); c.hull(g(0, 0, 0), drum(4 * k, 11 * k, 16), 'iron')
+    c.tube([g(0, 2, 0), g(0, 16, 0), g(4, 25, 1), g(12, 29, 3)], [4.6 * k, 4 * k, 4 * k, 5 * k], 'trim')
+    D = T @ rot('y', -24) @ rot('z', 14)
+    for r0, r1, x0, x1, m in ((5, 8, 12, 22, 'trim'), (8, 14, 22, 32, 'coral'), (14, 22, 32, 38, 'coral')):
+        n = 14
+        for i in range(n):
+            a, b = i * 2 * np.pi / n, (i + 1) * 2 * np.pi / n; p = lambda x, r, t: g(0, 26, 2) + D @ (np.array([x - 8, r * np.sin(t), r * np.cos(t)]) * k); u = (a + b) / 2
+            c.poly([p(x0, r0, a), p(x0, r0, b), p(x1, r1, b), p(x1, r1, a)], m, normal=D @ np.array([-.3, np.sin(u), np.cos(u)]), new=i == 0)
+    e = g(0, 26, 2) + D @ (np.array([28, 0, 0]) * k); c.hull(e, disc(1.2 * k, 21 * k, 20), 'dark', R=D); c.blob(e + D @ np.array([2 * k, 0, 0]), (3 * k, 6 * k, 6 * k), 'trim', R=D)
+    for i in range(20): t = i * np.pi / 10; c.blob(e + D @ (np.array([3, 22 * np.sin(t), 22 * np.cos(t)]) * k), 2.2 * k, 'trim', new=i % 5 == 0)
+    c.tube([g(-6, 12, 2), g(0, 10.6, 6), g(6, 12, 2), g(0, 13.4, -5), g(-6, 12, 2)], [2.8 * k], 'pink'); c.tube([g(4, 11, 5), g(8, 4, 8), g(7, -2, 9)], [2.6 * k, 2.2 * k], 'pink')
 
 
 # ---- the parts, each on a canvas of its own, standing on the ground
@@ -268,7 +295,32 @@ def cloak():
     return c
 
 
-PARTS = dict(hatch=hatch, hearth=hearth, scanner=scanner, bunks=bunks, engine=engine, core=core, cloak=cloak)
+def projector():
+    """It throws pictures of people. The reels are full, and every picture has the same outline."""
+    c = Canvas(110, 104, 50, 8, yaw=30, pitch=10)
+    for a in (-100, 20, 140): c.tube([(0, 30, 0), (20 * np.cos(np.radians(a)), 1.6, 18 * np.sin(np.radians(a)))], [2.6, 1.8], 'iron')
+    c.hull((0, 31, 0), drum(2.6, 9, 14), 'trim'); T = rot('z', 6); at = lambda *v: np.array([0, 46, 0]) + T @ np.array(v, float)
+    c.hull(at(0, 0, 0), slab(20, 12, 10, 4), 'hull', R=T); c.hull(at(0, -5, 0), slab(20.5, 1.6, 10.5, 4), 'coral', R=T)
+    c.hull(at(23, 0, 0), disc(5, 7.6, 18), 'iron', R=T); c.hull(at(29, 0, 0), disc(2, 9.4, 18), 'trim', R=T); c.hull(at(31.4, 0, 0), disc(.8, 7, 18), 'cold', R=T)
+    for x, y, r in ((-13, 22, 11.4), (11, 20, 9)):                                           # the reels, one nearly empty
+        D = T @ rot('y', -90); m = at(x, y, 3); c.hull(m, disc(2.6, r, 20), 'plate', R=D); c.hull(m + (0, 0, 2.8), disc(.8, r * .84, 20), 'dark', R=D)
+        for a in range(0, 360, 72): c.blob(m + D @ rot('x', a) @ np.array([3.8, r * .54, 0]), (r * .2, r * .2, .6), 'pink')
+        c.blob(m + (0, 0, 4), (2, 2, 1.4), 'trim')
+    c.tube([at(-24, 20, 4), at(-23, 4, 9), at(-10, 2, 11), at(6, 4, 11), at(19, 18, 4)], [.9], 'dark')
+    for i in range(4): c.hull(at(-14 + 9 * i, 2.6, 10.6), slab(3, 3.4, .5, .8), 'cold', R=T); c.blob(at(-14 + 9 * i, 2, 11.4), (1.2, 1.8, .4), 'dark'); c.blob(at(-14 + 9 * i, 4.6, 11.4), (.9, .9, .4), 'dark')
+    c.tube([at(-20, -2, 8), at(-27, -4, 10), at(-27, -9, 11)], [1.3], 'steel'); c.blob(at(-27, -10, 11), 2.4, 'coral')
+    arc(c, at(23, 0, 0), 12, 30, 150, T @ rot('y', 90))
+    return c
+
+
+def voice():
+    """What the ship speaks with. Somebody has knitted a scarf for it, against the draught on the stage."""
+    c = Canvas(110, 104, 38, 8, yaw=4, pitch=9); c.hull((0, 5, 0), slab(17, 5, 14, 3), 'hull'); c.hull((0, 9.6, 0), slab(17.4, 1.2, 14.4, 2), 'coral'); horn(c, np.array([0, 14, 0.]), np.eye(3), 1.22)
+    for x in (-9, 0, 9): c.hull((x, 5, 14.4), disc(.6, 2, 10), 'cold', R=rot('y', -90))
+    arc(c, (0, 24, 0), 15, 200, 340, rot('x', -90)); return c
+
+
+PARTS = dict(hatch=hatch, hearth=hearth, scanner=scanner, bunks=bunks, engine=engine, core=core, cloak=cloak, projector=projector, voice=voice)
 
 
 def finish(c, ember=SPILL):
@@ -276,7 +328,7 @@ def finish(c, ember=SPILL):
 
 
 ORDER = ('engine', 'hearth', 'bunks', 'core', 'hatch', 'scanner')       # the way they are laid on the hull
-ALL = (*ORDER, 'cloak')                                                # with those of later acts
+ALL = (*ORDER, 'cloak', 'projector', 'voice')                                              # with those of later acts
 TURN, ROW = -2.5, 158                                                 # it lies a little on its nose, and in the ground below this row
 
 

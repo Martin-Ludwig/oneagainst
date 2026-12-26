@@ -17,7 +17,7 @@ import (
 // startPictures are needed for the town, the training and as stand-ins for
 // all others.
 var startPictures = append([]string{
-	"ui", "skills", "gear", "glow", "shadow", "ring", "star", "burst", "slash", "props", "vignette",
+	"ui", "font", "skills", "gear", "glow", "shadow", "ring", "star", "burst", "slash", "props", "vignette",
 	"ship", "parts", "tin", "hero", "hero_light", "partner", "partner_light", "hopper", "hopper_light",
 }, meadow.pictures()...)
 
@@ -36,6 +36,9 @@ func mapPictures() []string {
 	}
 	return names
 }
+
+// roamPictures are the free map and the heroes on it.
+var roamPictures = []string{"acres", "walkers"}
 
 // townOf names the picture of a town.
 func townOf(s *core.Spot) string {

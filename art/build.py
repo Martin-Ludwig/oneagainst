@@ -15,6 +15,7 @@ import ape, spider, troll, mantis, jungle_props
 import neon, scrapcat, doorman, patchwork, mainframe
 import magpie
 import pickpocket, sootowl, lamplighter, nightmayor
+import monkey, cardshark, ticketman, ringmaster, usher, prompter, understudy, diva
 from raster import Canvas, crag, hexc, rot, slab
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -282,6 +283,63 @@ def roofs(kind):
         'bloom': (clock.R('402870', '6844a0', '9870c8', 'c8a4e4'), .1), 'leaf': (clock.R('143038', '205048', '387458', '609868'), .1), 'dark': (clock.R('100c1c', '1c1630'), 0)}, front=1)[0]
 
 
+# ---- Glass Fair
+
+def floss(state):
+    """What the foes of the Glass Fair have for flowers: candy floss, until somebody has eaten it."""
+    rows = [
+        ["....ooo....", "..oopppoo..", ".oplWlpppo.", ".oplllpppo.", "oplllppppdo", "oppllpppddo", ".oppppppdo.", ".oodpppdoo.", "...oodoo...", ".....k.....", ".....k.....", ".....k.....", "....sss...."],
+        ["...........", "....oo.....", "..oopploo..", ".oplllppo..", ".oplllpppo.", "opplpppddo.", ".oppppddo..", "..oodddo...", "....ookk...", ".....k.....", ".....k.....", ".....k.....", "....sss...."],
+        ["...........", "...........", "...........", "...........", "....ooo....", "...oplpo...", "...oppdo...", "....odo....", ".....k.....", ".....k.....", ".....k.....", ".....k.....", "....sss...."],
+        ["...........", "...........", "...........", "...........", "...........", "...........", "...........", "...........", "......k....", ".....k.....", ".....k.....", ".....k.....", "....sss...."],
+    ][state]
+    return grid(rows, dict(o='4c1c4c', p='f090c8', l='ffc4e4', W='ffffff', d='b85c98', k='ecd8c4', s='54406c'))
+
+
+def fairground(kind):
+    """What lies about at the Glass Fair: popcorn, a splinter, a duck from the pond, a prize ball."""
+    w, h = ((18, 18), (20, 15), (18, 14), (15, 13))[kind]; c = Canvas(w, h, w / 2, 1, yaw=26, pitch=14)
+    if kind == 0:
+        for i in range(6): a = i * np.pi / 3; c.hull((0, 4.4, 0), [((np.cos(a), -.28, np.sin(a)), 3.6), ((np.cos(a + .52), -.28, np.sin(a + .52)), 3.7), ((0, 1, 0), 4.4), ((0, -1, 0), 4.4), ((1, 0, 0), 5.4), ((-1, 0, 0), 5.4), ((0, 0, 1), 5.4), ((0, 0, -1), 5.4)], 'rose', new=i == 0)
+        for x, y, z in ((-2.6, 10, 1), (2, 10.4, 2), (0, 12.6, 0), (3, 9.6, -2), (-1, 10, 3.6)): c.blob((x, y, z), 2.3, 'corn')
+    if kind == 1:
+        for x, y, r, a in ((-4, 4, 2.6, 18), (2, 6, 3, -8), (6, 3, 2, -30)): c.hull((x, y, 0), crag(int(x) + 9, r, y, r, 12, .1), 'glass', R=rot('z', a))
+    if kind == 2: c.blob((-1, 3.4, 0), (5.6, 3.4, 4), 'duck'); c.blob((4, 8, 0), 3, 'duck', new=False); c.tube([(6.6, 7.6, 0), (8.4, 7.2, 0)], [1.2, .8], 'beak'); c.blob((-6, 5, 0), (1.6, 1.4, 1.4), 'duck', new=False); c.dot((5.6, 8.8, 2.6), 1, 1, hexc('1c1030'))
+    if kind == 3:
+        c.blob((0, 5.2, 0), 5.2, 'glass'); c.tube([(5.2 * np.cos(t), 5.2 + 2.2 * np.sin(t), 5.2 * np.sin(t)) for t in np.linspace(0, 6.3, 16)], [1], 'rose')
+    c.cut(h - 1); return c.finish({'rose': (clock.R('401c44', '7c3060', 'b45080', 'e490ac'), .1), 'corn': (clock.R('6c5c80', 'a898ac', 'd8ccc8', 'f8f0e0'), .1), 'glass': (clock.R('1c2c58', '34608c', '64a0c0', 'b8ecf4'), .9),
+        'duck': (clock.R('5c3440', '9c6440', 'd09c4c', 'f0cc74'), .2), 'beak': (clock.R('7c2c34', 'c0503c', 'e88050'), .1)}, front=1)[0]
+
+
+# ---- The Mute Opera
+
+def thrown(state):
+    """What the foes of the Mute Opera have for flowers: a rose from the last evening with applause."""
+    rows = [
+        ["...ooooo...", "..oppplpo..", ".oplldplpo.", ".opldWdlpo.", ".opplldlpo.", ".odppppddo.", "..odddddo..", "...ooooo...", ".gg..k.....", "..ggk......", "....kgg....", "....k.gg...", "....kk....."],
+        ["...........", "...oooo....", "..opplpo...", ".oplldlpo..", ".opldlppo..", ".odpppddo..", "..odddoo...", "...oooo....", ".gg..k.....", "..ggk......", "....kgg....", "....k......", "....kk....."],
+        ["...........", "...........", "...........", "...ooo.....", "..oplpo....", "..odpdo....", "...odo.....", "....ook....", ".....k.....", "...gk......", "..g.k......", "....k..oo..", "....kkopdo."],
+        ["...........", "...........", "...........", "...........", "...........", "...........", "...........", "...........", "...........", "....k......", "....k......", "....k..oo..", ".oo.kkopdo."],
+    ][state]
+    return grid(rows, dict(o='3c1038', p='c060e8', l='e8a4ff', W='ffffff', d='7c34a8', k='4c7c58', g='6ca468'))
+
+
+def stage(kind):
+    """What lies about on the stage: glasses to see better, a programme, a mask, a candle from the rehearsal."""
+    w, h = ((22, 13), (18, 13), (18, 13), (13, 18))[kind]; c = Canvas(w, h, w / 2, 1, yaw=26, pitch=16)
+    if kind == 0:
+        for z in (-3.4, 3.4): c.tube([(-5, 3.6, z), (0, 3.6, z), (6, 3.8, z)], [2.2, 2.6, 3.4], 'gold'); c.hull((8.4, 3.8, z), clock.disc(.9, 2.8, 12), 'glass')
+        c.tube([(0, 4, -3), (0, 4, 3)], [1], 'rose')
+    if kind == 1: c.poly([(-7, .6, -4), (0, 3, -4), (0, 3, 5), (-7, .6, 5)], 'paper', normal=(-.3, .9, .3)); c.poly([(0, 3, -4), (7, 6, -3), (7, 6, 6), (0, 3, 5)], 'paper', normal=(-.5, .8, .3)); c.tube([(2, 4.6, -1), (5, 5.8, -1)], [.6], 'rose'); c.tube([(2, 4.6, 2), (5, 5.8, 2)], [.6], 'rose')
+    if kind == 2:
+        c.blob((0, 5, 0), (5.4, 5.6, 2.4), 'paper', R=rot('z', -24) @ rot('x', -20))
+        for x in (-1.6, 2): c.dot((x, 6.4 - .3 * x, 3), 2, 1, hexc('1c1030'))
+        c.tube([(-1.8, 3, 3), (.6, 2, 3.2), (2.6, 3.4, 3)], [.7], 'rose')
+    if kind == 3: c.hull((0, 1.4, 0), clock.drum(1.4, 4.6, 12), 'gold'); c.tube([(0, 2, 0), (0, 9.4, 0)], [2], 'paper'); c.tube([(0, 10, 0), (.4, 13, 0)], [1.5, .5], 'fire')
+    c.cut(h - 1); return c.finish({'gold': (clock.R('4c2838', '8c5840', 'c89450', 'f4d48c'), .4), 'glass': (clock.R('1c2c58', '34608c', '64a0c0', 'b8ecf4'), .9), 'rose': (clock.R('401438', '7c2850', 'b84868', 'e48c94'), .1),
+        'paper': (clock.R('5c5078', '9c90ac', 'd4c8d0', 'f8f0e8'), .1), 'fire': (clock.R('ffb050', 'ffe890', 'ffffff'), 'glow')}, front=1)[0]
+
+
 EARLY = [
     "...............ll.", ".............ll...", "............l..ll.", "...........l.ll...", "...........ool....", "..oo......oGGoo...",
     ".oGGo....oGgRRo...", ".oGGGoo..oGgRwo...", "..oGGGGoooGgRRo...", "oooGGGGGGogggoo...", "oLogGGGGGGggo.....", "oLLogggggggoLo....",
@@ -307,6 +365,8 @@ def props():
                  stones(40, 22, 7, ((-6, 3, 3, -10, 0), (1, 6, 3.4, 8, 0), (6, 3, 2.6, 0, 1))), chain(4, 20, 20)],
         'tube': [tube(i) for i in range(4)], 'litter': [litter(i) for i in range(4)],
         'lamp': [lamp(i) for i in range(4)], 'roofs': [roofs(i) for i in range(4)],
+        'floss': [floss(i) for i in range(4)], 'fair': [fairground(i) for i in range(4)],
+        'rose': [thrown(i) for i in range(4)], 'stage': [stage(i) for i in range(4)],
         'candle': [soul(i) for i in range(4)],
         'graves': [hay(3, 22, 13, 15, 3), grave(5, 30, 22, (('round', -4, 19, 6.2, -9, 14), ('candle', 7, 4, 1.5, 0, 0), ('candle', 10.5, 2.4, 1.4, 0, 0))), hay(8, 18, 9, 11, 2),
                    grave(9, 30, 27, (('broken', 5, 15, 5.6, 12, -16), ('pillar', -6, 22, 3.8, -5, 20)))],
@@ -334,10 +394,12 @@ if __name__ == '__main__':
           'var atlas = map[string]map[string][]frame{']
     with ProcessPoolExecutor(2) as ex:
         figs = [(m.__name__, m.frames(), m.draw, m.OX, m.OY, m.H) for m in (hero, partner)]
+        figs[1:1] = [('hero_dusk', hero.frames(), hero.draw_dusk, hero.OX, hero.OY, hero.H), ('hero_daybreak', hero.frames(), hero.draw_daybreak, hero.OX, hero.OY, hero.H)]
         for k in ('hopper', 'blue', 'locust'):
             w, h, ox, oy = hopper.KINDS[k]['size']; figs.append((k, hopper.frames(k), hopper.draw, ox, oy, h))
         for m in (wick, bellows, slagback, mother, windup, cuckoo, polisher, keeper, zombie, ghoul, phantom, lich, ape, spider, troll, mantis, scrapcat, doorman, patchwork, mainframe, magpie,
-                  pickpocket, sootowl, lamplighter, nightmayor):
+                  pickpocket, sootowl, lamplighter, nightmayor,
+                  monkey, cardshark, ticketman, ringmaster, usher, prompter, understudy, diva):
             w, h, ox, oy = m.SIZE; figs.append((m.__name__, m.frames(), m.draw, ox, oy, h))
         for name, fr, fn, ox, oy, h in figs:
             if only and name not in only:

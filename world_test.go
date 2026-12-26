@@ -2,7 +2,6 @@ package main
 
 import (
 	"slices"
-	"strings"
 	"testing"
 
 	"oneagainst/core"
@@ -50,6 +49,19 @@ func TestStartPictures(t *testing.T) {
 	}
 }
 
+// What Tau wears comes from the scenes the player has seen.
+func TestOutfitsHavePictures(t *testing.T) {
+	var p core.Profile
+	for scene, want := range map[string]string{"": "hero", "dusk": "hero_dusk", "steps": "hero_daybreak"} {
+		if p.Seen = []string{"dusk", scene}; scene == "" {
+			p.Seen = nil
+		}
+		if got := p.Outfit(); got != want || !have(got, got+"_light") || atlas[got]["idle"] == nil {
+			t.Errorf("after %q Tau wears %s, want %s", scene, got, want)
+		}
+	}
+}
+
 // Every word of the village fits in its place and has all its letters.
 func TestVillageTextsFit(t *testing.T) {
 	fits := func(s string, z, width float32, rows int) {
@@ -57,8 +69,8 @@ func TestVillageTextsFit(t *testing.T) {
 		if n := len(lines(s, z, width)); n > rows {
 			t.Errorf("%q needs %d lines", s, n)
 		}
-		for _, r := range strings.ToUpper(s) {
-			if _, ok := letters[r]; !ok && r != ' ' {
+		for _, r := range s {
+			if _, ok := faces[0].letters[r]; !ok && r != ' ' {
 				t.Errorf("%q: there is no %q", s, r)
 			}
 		}

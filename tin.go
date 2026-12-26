@@ -150,7 +150,7 @@ func (h *hud) notches(p *core.Pack, top float32) {
 		h.tinSign(scrapParts[(i*3+1)%len(scrapParts)], x, y, pixel, rl.White)
 	}
 	if len(plan.Hops) > 0 && now >= plan.Hops[0].At {
-		h.paragraph(core.TextTenParts, 236, 6, 2, 0, 185, amber)
+		h.paragraph(core.TextTenParts, 236, 6, 2, 0, 165, amber)
 	}
 	pressed := plan.Pressed(now)
 	if pressed == 0 {

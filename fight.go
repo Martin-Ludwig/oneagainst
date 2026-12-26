@@ -33,6 +33,14 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	view.draw(hero, foe, progress)
 	h.shade()
 
+	if r.Outcome != core.Fighting && r.Roams() {
+		text, z := core.TextVictory, float32(7)
+		if r.Outcome == core.Lost {
+			text = core.TextDefeated
+		}
+		h.text(text, 320, 60, z*pop(r.Ended), 0.5, rl.White)
+		return
+	}
 	if r.Outcome != core.Fighting {
 		h.result(g, r)
 		return
@@ -193,13 +201,14 @@ func (h *hud) duel(view *scene, hero, foe *core.Fighter, overtime int, names boo
 		}
 	}
 	for i := range hero.Chains {
-		h.skill(hero, foe, i, skillX[i], names)
+		at := hero.Place(i)
+		h.skill(hero, foe, i, skillX[at], names)
 		if hero.Duo { // leans on the edge of what belongs to it, beside the HP
 			tint := rl.White
 			if !hero.CanPress(i) && !hero.Charging(i) {
 				tint = rl.Color{R: 130, G: 124, B: 146, A: 255}
 			}
-			view.drawHead(core.Pieces[i].Hers, skillX[i]+headX[i], skillY-skillSize/2+5, tint)
+			view.drawHead(core.Pieces[i].Hers, skillX[at]+headX[at], skillY-skillSize/2+5, tint)
 		}
 	}
 	h.energy(hero)
@@ -492,7 +501,7 @@ func (h *hud) intent(d dial, f, hero *core.Fighter) {
 				name = core.TextTwice
 			}
 		}
-		h.text(name, d.x, max(d.top-80, 6), 3, 0.5, rl.ColorLerp(lightOf(m), rl.White, 0.4))
+		h.text(name, d.x, max(d.top-80, 18), 3, 0.5, rl.ColorLerp(lightOf(m), rl.White, 0.4))
 	case h.greeting: // its name is there
 	case m != nil && m.Skill.Slot != core.Auto || c.Stage > 0:
 		next, alpha := c.Next(), float32(1)

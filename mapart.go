@@ -46,8 +46,9 @@ var mapFinds = map[string]rl.Rectangle{
 	"hopper":  {X: 0, Y: 232, Width: 14, Height: 12},
 	"stone":   {X: 15, Y: 232, Width: 14, Height: 12},
 	"wall":    {X: 30, Y: 232, Width: 14, Height: 11},
-	"pillow":  {X: 285, Y: 197, Width: 14, Height: 10},
-	"chimney": {X: 300, Y: 197, Width: 14, Height: 10},
+	"gondola": {X: 285, Y: 197, Width: 14, Height: 10},
+	"pillow":  {X: 300, Y: 197, Width: 14, Height: 10},
+	"chimney": {X: 0, Y: 232, Width: 14, Height: 10},
 }
 
 // mapFresh are the same as long as nobody looked at them.
@@ -57,6 +58,7 @@ var mapFresh = map[string]rl.Rectangle{
 	"hopper":  {X: 79, Y: 232, Width: 16, Height: 14},
 	"stone":   {X: 96, Y: 232, Width: 16, Height: 14},
 	"wall":    {X: 113, Y: 232, Width: 16, Height: 13},
-	"pillow":  {X: 0, Y: 232, Width: 16, Height: 12},
-	"chimney": {X: 17, Y: 232, Width: 16, Height: 12},
+	"gondola": {X: 15, Y: 232, Width: 16, Height: 12},
+	"pillow":  {X: 32, Y: 232, Width: 16, Height: 12},
+	"chimney": {X: 49, Y: 232, Width: 16, Height: 12},
 }
