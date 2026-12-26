@@ -25,7 +25,10 @@ const (
 // light, weather and movement. It never changes the state.
 type scene struct {
 	glow, shadow, ring, star, slash, burst, props, vignette rl.Texture2D
-	crowd                                                   rl.Texture2D // of the finale in the opera, once it was needed
+	crowd                                                   rl.Texture2D // of a finale, once it was needed
+	crowdOf                                                 string       // its name
+	filled                                                  int          // how many buckets are full
+	hop                                                     float32      // from 1 to 0 after the last one was filled
 
 	visits  *core.Set          // the area it is in, whose pictures are loaded
 	here    scenery            // what that looks like
@@ -449,6 +452,9 @@ func (s *scene) landed(a, other *actor, f, foe *core.Fighter) {
 		w := weightOf(l)
 		s.flash, s.shake, s.punch, s.blink = 0.7+0.3*w, 3+11*w, 1.7*w*w, 0.6*w*w
 		other.knock, n = 10+34*w, 14+int(30*w)
+		if l.Heavy { // the ground feels it at low tide
+			s.shake += 7
+		}
 	}
 	if from := l.Followed; from != nil { // the light of the move before bursts with it
 		s.sparks(at, a.dir, lightOf(from), 14)

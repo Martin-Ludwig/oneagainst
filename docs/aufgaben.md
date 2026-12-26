@@ -17,12 +17,12 @@ Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, e
 | Nr | Aufgabe | Wer | Stand |
 |---|---|---|---|
 | 1 | Bilder je Gebiet nachladen, kleinerer Start | Projekt „One against“ | fertig 25.12.2026, 0.15.0 |
-| 2 | Broken Quarry (Earth) | Projekt, `claude/project-thread-uy3cpc` | belegt 26.12.2026, siehe 58 |
-| 3 | Mosswood (Forest) | Projekt, `claude/project-thread-uy3cpc` | belegt 26.12.2026, siehe 58 |
-| 4 | Silent Lake (Frost) | Projekt, `claude/project-thread-uy3cpc` | belegt 26.12.2026, siehe 58 |
+| 2 | Broken Quarry (Earth) | Projekt, `claude/project-thread-uy3cpc` | fertig 26.12.2026, 0.56.0 |
+| 3 | Mosswood (Forest) | Projekt, `claude/project-thread-uy3cpc` | fertig 26.12.2026, 0.56.0 |
+| 4 | Silent Lake (Frost) | Projekt, `claude/project-thread-uy3cpc` | fertig 26.12.2026, 0.56.0 |
 | 5 | Dusk Rooftops (Shadow) | Projekt, `claude/project-thread-27rl5v` | belegt 26.12.2026, siehe 44 |
 | 6 | Glass Fair (Illusion) | Projekt, `claude/project-thread-27rl5v` | belegt 26.12.2026, nach 5 |
-| 7 | Thunder Mast (Storm) | Projekt, `claude/project-thread-uy3cpc` | belegt 26.12.2026, siehe 58 |
+| 7 | Thunder Mast (Storm) | Projekt, `claude/project-thread-uy3cpc` | fertig 26.12.2026, 0.56.0 |
 | 8 | The Mute Opera (Mesmer) | Projekt, `claude/project-thread-27rl5v` | belegt 26.12.2026, nach 6 |
 | 9 | Neon Alley (Neon) | Projekt | fertig |
 | 10 | Test auf dem RG 35 | PC | frei |
@@ -73,8 +73,11 @@ Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, e
 | 55 | App-Icon mit Tau und Riva statt des Platzhalters (neu: `art/icon.py`; `web/icons/`, `web/manifest.webmanifest`, `web/index.html`) | Projekt, `claude/project-thread-ufux7z` | fertig 26.12.2026, 0.50.1 |
 | 56 | Artwork zur Story: Zeichenwerkzeug und 14 große Bilder zu Akt 1, nichts davon im Spiel (neu: `art/artwork/`) | Projekt, `claude/project-thread-i66saf` | fertig 26.12.2026. Dazu Standbild `takeoff` ohne die Bosse, 0.54.1 |
 | 57 | Dialog vor jedem Boss: wer das ist, warum er unser Teil hat, warum gekämpft wird (neu: `core/words.go`; `core/run.go`, `fight.go`, Gebiete von Akt 1 in `core/content.go`). Dazu der neue Prolog | Projekt, `claude/project-thread-odwmqx` | fertig 26.12.2026, 0.53.0 |
-| 58 | Dritter Akt, Schritt für Schritt (Achtung, Spoiler: Martin nichts davon verraten): dritte Welt, eine neue Kampfregel, vier Gebiete, Loadouts, Finale (neu: `core/tide.go`, `core/preset.go`; `core/content.go`, `core/run.go`, `core/fighter.go`, `core/quest.go`, `fight.go`, `world.go`, `art/`). Nimmt 2, 3, 4 und 7 mit | Projekt, `claude/project-thread-uy3cpc` | belegt 26.12.2026 |
+| 58 | Dritter Akt, Schritt für Schritt (Achtung, Spoiler: Martin nichts davon verraten): dritte Welt, eine neue Kampfregel, vier Gebiete, Loadouts, Finale (neu: `core/tide.go`, `core/preset.go`; `core/content.go`, `core/run.go`, `core/fighter.go`, `core/quest.go`, `fight.go`, `world.go`, `art/`). Nimmt 2, 3, 4 und 7 mit | Projekt, `claude/project-thread-uy3cpc` | fertig 26.12.2026, 0.56.0 |
 | 59 | In Dialogen hat der Name vor dem Doppelpunkt eine Farbe: Riva orange, Tau hellbraun, alle anderen blau (neu: `core/voice.go`; `voices` in `core/content.go`, `write` in `hud.go`) | Projekt, `claude/project-thread-sv9x8l` | fertig 26.12.2026, 0.54.0 |
+| 60 | Free roam nach Martins Test: Stick unter dem Daumen, Truhe (`art/chest.py`), Quests, die kein starker Gegner sind | Projekt, `claude/project-thread-5zdwoe` | fertig 26.12.2026 |
+| 61 | Geöffnete Dose zeigt neue Skills nur noch, ohne „Pay once“ und „Equip“, mit Hinweis auf das Schiff | Projekt, `claude/project-thread-5zdwoe` | fertig 26.12.2026, 0.55.1 |
+| 62 | Vierter Akt, Schritt für Schritt (Achtung, Spoiler: Martin nichts davon verraten): eine neue Kampfregel, neues Skill-Set, drei Gebiete; das Finale wird gebaut, aber erst mit dem fünften Akt geöffnet (neu: `core/stamp.go`; `core/content.go`, `core/run.go`, `core/fighter.go`, `docs/skills/skills.json`, `fight.go`, `world.go`, `art/`) | Projekt, `claude/project-thread-ilnfuv` | belegt 26.12.2026 |
 
 Höchstens zwei Gebiete gleichzeitig. Aufgabe 1 zuerst, denn jedes weitere Gebiet macht den Start sonst schwerer.
 

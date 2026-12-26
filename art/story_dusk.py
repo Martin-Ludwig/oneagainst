@@ -395,7 +395,7 @@ def notes():
 
 def hull():
     """The plate is back in its place, and the red cloth is whole again, sewn with turquoise."""
-    s = sky(.8, 20); s.a = s.a.astype(np.float32); s = quay(s, 300, 240); c = ship.ship(ship.ALL, yaw=-10, legs=False, name=True)
+    s = sky(.8, 20); s.a = s.a.astype(np.float32); s = quay(s, 300, 240); c = ship.ship(ship.ALL[:9], yaw=-10, legs=False, name=True)
     s.glow(320, 150, 640, 330, 'ffb070', .24); s.sprite(ship.finish(c), 150, 162, 338, 356, 2)
     big(s, tau(hero.frames()['rest'][2], hero.draw_daybreak), 74, 396, 3); big(s, riva('away'), 566, 396, 3, True)
     for i in range(6): x, y = 6 + 6 * i, 266 + (i % 2) * 6; s.a[y:y + 3, x:x + 6] = hx('58e0d0')          # the seam in the cloth

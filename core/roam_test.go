@@ -24,7 +24,7 @@ func send(t *testing.T, g *Game, r *Roam, to Point) {
 		if run, ok := g.Screen.(*Run); ok {
 			run.Enemy.HP = 0
 		} else if !r.Moving() && r.Burst == 0 {
-			if r.path = r.route(to, 0); len(r.path) == 0 {
+			if r.path = r.route(to); len(r.path) == 0 {
 				return
 			}
 		}
@@ -68,7 +68,7 @@ func TestAcres(t *testing.T) {
 	}
 	_, r := roaming(t)
 	reaches := func(to Point) bool {
-		path := r.route(to, 0)
+		path := r.route(to)
 		return len(path) > 0 && away(path[len(path)-1], to) <= 2
 	}
 	for _, s := range r.Spots {
@@ -101,8 +101,13 @@ func TestRoamFromStartToChest(t *testing.T) {
 	g.Update(Input{Back: true}, frame) // the map
 	for i := range r.Spots {
 		if s := &r.Spots[i]; s.On {
-			send(t, g, r, s.At)
-			act(t, g, r, map[SpotKind]string{Champion: TextFightFoe, Find: textOpen}[s.Kind])
+			for s.Kind == Thicket && !s.Done {
+				send(t, g, r, r.grass(s.At))
+			}
+			if s.Kind != Thicket {
+				send(t, g, r, s.At)
+				act(t, g, r, map[SpotKind]string{Champion: TextFightFoe, Candle: textLight, Find: textOpen}[s.Kind])
+			}
 			if !s.Done {
 				t.Errorf("%v is not done", s.At)
 			}
@@ -111,10 +116,11 @@ func TestRoamFromStartToChest(t *testing.T) {
 	send(t, g, r, Point{31, 21})
 	act(t, g, r, TextFightFoe)
 	act(t, g, r, textOpen)
+	wait(g, ChestOpens)
 	if r.Outcome != Won {
 		t.Error("the trip does not end")
 	}
-	if want := 1 + r.Beaten/foesPerLevel + roamQuests + 1; r.Level != want {
+	if want := 1 + r.Beaten/foesPerLevel + questsPerTrip + 1; r.Level != want {
 		t.Errorf("level %d, want %d", r.Level, want)
 	}
 	if !reflect.DeepEqual(before, g.Profile.copied()) {
@@ -157,22 +163,34 @@ func TestRoamInput(t *testing.T) {
 	if r.At.X >= at.X-3 {
 		t.Errorf("one second to the left leads from %v to %v", at, r.At)
 	}
-	x, y := r.Camera()
-	hx, hy := r.Spot()
-	finger := &Point{int32(hx-x) + 4*TileSize, int32(hy - y)}
+	// The thumb may come down beside the picture. It pulls the hero along.
+	thumb := &Point{-60, 300}
 	at = r.At
-	g.Update(Input{Tap: finger, Touch: finger}, frame)
+	g.Update(Input{Tap: thumb, Touch: thumb}, frame)
 	for range 60 {
-		g.Update(Input{Touch: finger}, frame)
+		g.Update(Input{Touch: &Point{thumb.X + 90, thumb.Y + 10}}, frame)
 	}
 	if r.At.X <= at.X+3 {
-		t.Errorf("following the finger leads from %v to %v", at, r.At)
+		t.Errorf("pulling to the right leads from %v to %v", at, r.At)
 	}
-	wait(g, 2*time.Second)
+	g.Update(Input{Touch: &Point{thumb.X + 20, thumb.Y + 10}}, frame) // the stick came along
+	if p := r.Thumb().pad(); p != (Pad{Left: true}) {
+		t.Errorf("turning back is %+v", p)
+	}
+	wait(g, time.Second)
 	at = r.At
 	wait(g, time.Second)
-	if r.At != at {
-		t.Error("the hero walks on without a finger")
+	if r.At != at || r.Thumb() != nil {
+		t.Error("the hero walks on without a thumb")
+	}
+	// A short tap names a place.
+	x, y := r.Camera()
+	hx, hy := r.Spot()
+	place := &Point{int32(hx-x) - 4*TileSize, int32(hy - y)}
+	g.Update(Input{Tap: place, Touch: place}, frame)
+	wait(g, 2*time.Second)
+	if r.At != (Point{at.X - 4, at.Y}) {
+		t.Errorf("a tap leads from %v to %v", at, r.At)
 	}
 	g.Update(Input{Back: true}, frame)
 	g.Update(Input{Back: true}, frame)
@@ -198,7 +216,7 @@ func TestGrassKeepsCount(t *testing.T) {
 				steps = 0
 			}
 		} else if len(r.path) == 0 {
-			r.path = r.route(Point{20 + rand.Int32N(4), 36 + rand.Int32N(3)}, 0)
+			r.path = r.route(Point{20 + rand.Int32N(4), 36 + rand.Int32N(3)})
 		}
 		fighting = ok
 		was := r.Moving()
@@ -262,6 +280,15 @@ func TestRoamBalance(t *testing.T) {
 	}
 }
 
+// grass is any tile in the field around a place.
+func (r *Roam) grass(at Point) Point {
+	for {
+		if p := (Point{r.own.rng.Int32N(RoamW), r.own.rng.Int32N(RoamH)}); FieldAt(p) == FieldAt(at) && p != r.At {
+			return p
+		}
+	}
+}
+
 // next is what a simple player does on the map.
 func (r *Roam) next() Input {
 	var to *RoamSpot
@@ -271,8 +298,8 @@ func (r *Roam) next() Input {
 		switch s.Kind {
 		case Guard:
 			use = r.Phase == AtGate
-		case Champion:
-			use = r.Seen(s)
+		case Champion, Candle, Thicket:
+			use = r.Seen(s) && !s.Done
 		case Fort:
 			use = r.Phase != AtGate && r.Phase != OnQuests
 		case Campfire:
@@ -285,6 +312,10 @@ func (r *Roam) next() Input {
 	if r.near() == to && r.Offers() {
 		return Input{Confirm: true}
 	}
-	r.path = r.route(to.At, 0)
+	if to.Kind == Thicket && FieldAt(r.At) == FieldAt(to.At) {
+		r.path = r.route(r.grass(to.At))
+		return Input{}
+	}
+	r.path = r.route(to.At)
 	return Input{}
 }

@@ -21,6 +21,8 @@ GEMS = {'amber': ramp('7a3208', 'c8641a', 'ffa437', 'ffd070', 'fff3c4'), 'ruby':
         'onyx': ramp('0e0c1c', '241e3c', '483c70', '8c7cc0', 'e8e0ff'),
         'glass': ramp('184860', '2c88a0', '6cd8e4', 'f8b4dc', 'ffffff'),
         'amethyst': ramp('34105c', '6c28a8', 'b455e6', 'dc9cfc', 'fcecff'),
+        'moss': ramp('12342c', '2c6c48', '6cb45c', 'c4e8b0', 'f4fff0'), 'flint': ramp('1c1c28', '3c3c50', '6c6c84', 'a8a4b4', 'ffe0a0'),
+        'aqua': ramp('14506c', '2c98b4', '68dce0', 'b8f8f4', 'ffffff'), 'topaz': ramp('7c4c0c', 'd09418', 'ffdc3c', 'fff4a0', 'ffffff'),
         'none': ramp('1c1626', '282036', '342a46', '443858', '5a4c70')}
 MATS = dict(champion.MATS, groove=(ramp('2c3454', '4c5a80', '7484a8'), .2), silver=(ramp('3c3a54', '6a6a8a', 'a4a6c0', 'd8dae6', 'ffffff'), .6),
             leather=(ramp('2c1620', '56282c', '8a4634', 'b86c44', 'e0a068'), .2), cloth=(ramp('161c40', '243666', '34568f', '4f84ba', '94c8e2'), .15))

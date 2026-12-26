@@ -37,6 +37,10 @@ func draw(g *core.Game, view *scene, h *hud) {
 		h.info(s, view)
 	case *core.Guide:
 		h.guide(g, s, view)
+	case *core.Rack:
+		h.rack(g, s, view)
+	case *core.Names:
+		h.names(s, view)
 	case *core.GemList:
 		h.gemList(g, s, view)
 	case *core.Pack:

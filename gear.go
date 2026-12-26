@@ -154,6 +154,12 @@ func (h *hud) equipment(g *core.Game, e *core.Equipment, view *scene) {
 			h.improve(p, e.Slot, b)
 			continue
 		}
+		if b.Label == core.TextLoadouts {
+			mid := float32(b.Area.X + b.Area.W/2)
+			h.mark("hook", mid, float32(b.Area.Y)+58, 3, solid, ivory)
+			h.text(b.Label, mid, float32(b.Area.Y)+66, 1.8, 0.5, ivory)
+			continue
+		}
 		if i > 0 {
 			a := b.Area
 			box(float32(a.X)-2, float32(a.Y)+4, float32(a.W)+4, float32(a.H)-8, locked)

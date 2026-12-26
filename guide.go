@@ -15,6 +15,7 @@ var guideMarks = map[string]string{
 	"trip": "path", "rank": "star", "gold": "coin", "supplies": "packSmall", "gear": "anvil", "scouts": "scout", "tins": "pack",
 	"scrap": "gear", "shards": "slots", "trader": "coin", "quests": "house", "smith": "anvil", "challenges": "trophy",
 	"achievements": "trophy", "parts": "ship", "nights": "path", "gems": "slots", "favours": "ribbon", "loud": "star",
+	"tides": "wave", "hooks": "hook",
 }
 
 // guide is the manual: its chapters, or the entries of one of them.

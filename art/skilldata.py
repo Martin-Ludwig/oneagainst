@@ -44,6 +44,15 @@ TUNE = {
     # What it leaves behind is a Decoy, which nobody knows for a long time.
     ('illusion_mirage', 'stages', 0, 'follow'): {'on': 'hit', 'effects': [{'do': 'damage', 'amount': 10}], 'text': 'A hit does 10 more.'},
     ('mesmer_sip', 'stages', 0, 'follow'): {'on': 'hit', 'effects': [{'do': 'damage', 'amount': 6}], 'text': 'A hit does 6 more.'},
+    # The forest does without Regen, Thorns and Slow, the quarry without Slow.
+    ('forest_bloom', 'stages', 0, 'follow'): {'on': 'any', 'effects': [{'do': 'heal', 'amount': 8}], 'text': 'Any other skill heals 8.'},
+    ('earth_slide', 'stages', 0, 'follow'): {'on': 'hit', 'effects': [{'do': 'apply', 'status': 'shield', 'amount': 8, 'to': 'self'}], 'text': 'A hit gives you Shield 8.'},
+    # The deckhand does without Haste. The captain keeps his kite for big moves (EnemyKind.answer).
+    ('deckhand', 'skills'): ['basic_blade', 'basic_heavy'], ('old_captain', 'skills'): ['storm_spark', 'storm_rain', 'storm_bolt'],
+    ('sprig', 'power'): 30, ('bristle', 'power'): 32, ('sporecap', 'power'): 32, ('old_stag', 'power'): 37, ('old_stag', 'hp'): 295,
+    ('pebbler', 'power'): 31, ('mudling', 'power'): 31, ('quarry_king', 'power'): 37, ('quarry_king', 'hp'): 290,
+    ('snowhare', 'power'): 26, ('ice_fisher', 'power'): 28, ('frozen_sailor', 'power'): 28, ('lake_queen', 'power'): 33, ('lake_queen', 'hp'): 262,
+    ('sparkfly', 'power'): 30, ('deckhand', 'power'): 30, ('old_captain', 'power'): 34, ('old_captain', 'hp'): 275,
     # HP carries over from fight to fight, so hiding was worth more than striking.
     # A shield mostly runs out before it is used up: only the time matters.
     ('wild_shell', 'cooldown'): 14,

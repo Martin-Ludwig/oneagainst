@@ -7,8 +7,9 @@ import (
 
 // Slide is a still of the story with at most two lines of text.
 type Slide struct {
-	Key   string // names its picture
-	Lines []string
+	Key    string // names its picture
+	Lines  []string
+	Button string // what the player does to go on, maybe nothing
 }
 
 // Scene is a part of the story that is told once.
@@ -108,14 +109,35 @@ func (g *Game) showStory(slides []Slide, then func()) {
 func (s *Story) Slide() Slide { return s.Slides[s.Now] }
 
 func (s *Story) layout() {
+	if label := s.Slide().Button; label != "" {
+		s.Buttons = []Button{{Label: label, Area: deedArea, Disabled: s.Age < slideAfter, Do: s.next}}
+		return
+	}
 	if len(s.Slides) == 1 { // there is nothing to skip
 		s.Buttons = []Button{{Label: textContinue, Area: Rect{0, 0, 640, 480}, Disabled: s.Age < slideAfter, Do: s.next}}
 		return
 	}
 	s.Buttons = []Button{ // the whole screen goes on
 		{Label: textContinue, Area: Rect{0, 72, 640, 408}, Disabled: s.Age < slideAfter, Do: s.next},
-		{Label: textSkip, Area: Rect{528, 0, 112, 72}, Disabled: s.Age < slideAfter, Do: s.then},
+		{Label: textSkip, Area: Rect{528, 0, 112, 72}, Disabled: s.Age < slideAfter, Do: s.skip},
 	}
+}
+
+// deedArea is where the button for a deed lies that a story waits for.
+var deedArea = Rect{150, 392, 340, 76}
+
+// skip goes to the end, or to the next thing that the player has to do.
+func (s *Story) skip() {
+	for i, slide := range s.Slides[s.Now:] {
+		if slide.Button != "" {
+			if i > 0 {
+				s.Now, s.Age = s.Now+i, 0
+			}
+			s.layout()
+			return
+		}
+	}
+	s.then()
 }
 
 func (s *Story) next() {
@@ -131,7 +153,7 @@ func (s *Story) next() {
 // Update handles one frame: input first, then time passes.
 func (s *Story) Update(in Input, dt time.Duration) {
 	if in.Back && s.Age >= slideAfter {
-		s.then()
+		s.skip()
 		return
 	}
 	s.press(in)

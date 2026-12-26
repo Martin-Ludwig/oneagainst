@@ -52,9 +52,11 @@ func TestAPartIsFoundOnce(t *testing.T) {
 		}
 		wait(g, continueAfter+frame)
 		g.Update(Input{Back: true}, 0)
-		if _, ok := g.Screen.(*Story); ok { // some parts bring a visitor
-			wait(g, slideAfter+frame)
-			g.Update(Input{Back: true}, 0)
+		for range 3 { // some parts bring a visitor, and some of them wait for a deed
+			if s, ok := g.Screen.(*Story); ok {
+				wait(g, slideAfter+frame)
+				g.Update(Input{Back: s.Slide().Button == "", Confirm: s.Slide().Button != ""}, 0)
+			}
 		}
 		if l, ok := g.Screen.(*Lesson); ok != (a.Teaches != noStatus) || ok && l.Status != a.Teaches {
 			t.Errorf("%s: %T, the boss teaches %q", a.Place, g.Screen, a.Teaches.Name())

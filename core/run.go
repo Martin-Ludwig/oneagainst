@@ -33,6 +33,7 @@ type Run struct {
 	Scouted int           // steps done of the task of the scouts, 0 if it has none
 	News    []News        // goals reached in this run
 
+	Tide *Tide // nil anywhere but on the world that has them
 	Hall *Hall // the audience, nil anywhere but in the opera at night
 
 	Turn  int   // grows whenever another enemy steps up within a stage
@@ -55,14 +56,17 @@ type Run struct {
 	roam     *Roam       // the trip over the free map that this fight belongs to
 
 	// For the challenges and achievements.
-	flawless bool // a fight was won without losing HP
-	hurt     int  // HP lost before this fight
-	perfects int  // already counted
-	stopped  int  // the same for big moves
-	loud     int  // and for all that was loud
-	narrow   bool // the last fight was a close one
-	told     int  // so many news were shown
-	newsAge  time.Duration
+	flawless  bool // a fight was won without losing HP
+	hurt      int  // HP lost before this fight
+	perfects  int  // already counted
+	stopped   int  // the same for big moves
+	loud      int  // and for all that was loud
+	knocks    int  // and for the hits at low tide
+	bossStops int  // big moves of the boss that were interrupted
+	hints     bool // the tides still have to be explained
+	narrow    bool // the last fight was a close one
+	told      int  // so many news were shown
+	newsAge   time.Duration
 }
 
 func (g *Game) startRun(a Area) {
@@ -70,6 +74,11 @@ func (g *Game) startRun(a Area) {
 	night := g.Profile.tonight(a)
 	g.save()
 	r := &Run{Area: a, Night: night, Level: 1, Hero: g.Profile.hero(g.Profile.Loadout), game: g}
+	if w := WorldOf(a); w != nil && w.Tides {
+		r.Tide = newTide()
+		r.Hero.Tide = r.Tide
+		r.hints = !g.Profile.beaten(w.Areas[0].ID)
+	}
 	r.nextStage()
 	if a.Hall {
 		r.Hall = &Hall{}
@@ -97,6 +106,7 @@ func (r *Run) nextStage() {
 
 // meet leaves a new enemy only what is known here.
 func (r *Run) meet() {
+	r.Enemy.Tide = r.Tide
 	l := r.game.Profile.lore()
 	if !l[Burn] {
 		r.Enemy.Power += r.Enemy.Power * r.Area.Cold / 100
@@ -141,9 +151,13 @@ func (r *Run) layout() {
 	}
 	if r.Speaking() {
 		r.Skills = 0
+		if label := r.Words.Button(); label != "" {
+			r.Buttons = []Button{{Label: label, Area: deedArea, Disabled: r.Words.Age < slideAfter, Do: r.hear}}
+			return
+		}
 		r.Buttons = []Button{
 			{Label: textContinue, Area: Rect{0, 72, 640, 408}, Disabled: r.Words.Age < slideAfter, Do: r.hear},
-			{Label: textSkip, Area: Rect{528, 0, 112, 72}, Disabled: r.Words.Age < slideAfter, Do: r.heard},
+			{Label: textSkip, Area: Rect{528, 0, 112, 72}, Disabled: r.Words.Age < slideAfter, Do: r.skip},
 		}
 		return
 	}
@@ -293,6 +307,13 @@ func (r *Run) advance(dt time.Duration) {
 	}
 	r.Intro = max(r.Intro-dt, 0)
 	r.Time += dt
+	if r.Tide != nil {
+		r.Tide.pass(dt)
+		if r.hints && r.Intro == 0 {
+			r.hints = false
+			r.say(textTides)
+		}
+	}
 
 	// The hero acts first; whoever falls does not strike back.
 	r.game.autoAttack(hero, &enemy.Fighter)
@@ -310,6 +331,10 @@ func (r *Run) advance(dt time.Duration) {
 			}
 		}
 		enemy.advance(dt, hero)
+		if line := enemy.line; line != "" {
+			r.say(line)
+			enemy.line = ""
+		}
 	}
 
 	if r.Hall != nil && hero.Alive() {
@@ -319,6 +344,8 @@ func (r *Run) advance(dt time.Duration) {
 	switch {
 	case !hero.Alive():
 		r.Outcome = Lost
+		r.game.Profile.Defeats++
+		r.game.save()
 	case !enemy.Alive() && r.aside != nil: // the fight goes on
 		r.pause = littlePause
 	case !enemy.Alive():

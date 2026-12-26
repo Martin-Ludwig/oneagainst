@@ -36,6 +36,10 @@ func tap(t *testing.T, g *Game, label string) {
 		list = s.ButtonList
 	case *Guide:
 		list = s.ButtonList
+	case *Rack:
+		list = s.ButtonList
+	case *Names:
+		list = s.ButtonList
 	case *GemList:
 		list = s.ButtonList
 	case *Ship:
@@ -158,7 +162,8 @@ func TestWithoutGoldTheFirstAreaIsNamed(t *testing.T) {
 }
 
 func TestDefeatLosesTheRun(t *testing.T) {
-	g := NewGame(Options{})
+	store := &memStore{data: []byte(`{"rank":1}`)}
+	g := NewGame(Options{Store: store})
 	r := startMeadow(t, g)
 	r.gold, r.Level = 30, 3
 	r.Hero.HP = 1
@@ -168,6 +173,9 @@ func TestDefeatLosesTheRun(t *testing.T) {
 	}
 	if p := g.Profile; p.Gold != 0 || p.Points != 0 || p.XP != 0 {
 		t.Errorf("profile after defeat = %+v, want nothing gained", p)
+	}
+	if n := NewGame(Options{Store: store}).Profile.Defeats; n != 1 {
+		t.Errorf("%d defeats are saved, want 1", n)
 	}
 }
 

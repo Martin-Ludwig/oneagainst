@@ -31,6 +31,8 @@ MATS = {
     'pillow': (R('6c5c74', 'a898a0', 'e0d2c8', 'fbf4e4'), .2, .1),
     'night': (R('0c1030', '182050', '283878', '4458ac', '7c8cd8'), .25, .03),
     'wood':  (R('2c1824', '54303a', '8a5444', 'c08860', 'ecc490'), .2),
+    'leaf':  (R('143c38', '2c6c44', '5ca04c', 'a8d060', 'ecf8a0'), .1),
+    'ice':   (R('3464a8', '64a4dc', 'a4dcf8', 'e4fcff', 'ffffff'), .8),
     'ring':  (R('ffb840', 'ffe07c', 'fff6c8', 'ffffff'), 'glow'),
     'fire':  (R('d83820', 'ff7c2c', 'ffc850', 'fff4b0'), 'glow'),
     'cold':  (R('2c7cd8', '54b8f4', 'a4ecff', 'ffffff'), 'glow'),
@@ -167,6 +169,15 @@ def ship(have=(), yaw=-14, turn=0., legs=True, words=True, name=False):
         for x, r in ((-19, 5.2), (-29, 4.2)): c.hull((x, 43.4, 45), disc(1.2, r, 16), 'iron', R=T); c.hull((x, 43.4, 46.6), disc(.6, r * .4, 10), 'pink', R=T)
     if 'voice' in have:                                                  # a horn on the roof, and a scarf so that it does not catch a cold
         horn(c, np.array([62, 108, 0.]), np.eye(3), .62)
+    if 'garden' in have: plants(c, np.array([47, 102, 22.]), .54)          # on the roof beside the chimney, where it is warm
+    if 'keel' in have:                                                   # good wood from end to end
+        c.tube([(-78, 12, 14), (-20, 10, 16), (60, 11, 16), (108, 18, 14), (134, 34, 8)], [4.4, 4.8, 4.8, 4, 2.4], 'wood')
+        for x in (-60, -10, 40, 88): c.tube([(x, 10, 15), (x + 3, 14 + (x > 80) * 2, 16)], [6], 'trim')
+    if 'cooling' in have:
+        S((-74, 58, 42), (14, 11, 3.4), 2, 'plate')
+        for i in range(5): c.hull((-84 + 5 * i, 58, 46.4), slab(1.1, 8.6, 1.6, .4), 'ice')
+        c.tube([(-58, 62, 43), (-52, 66, 43), (-52, 74, 42)], [1.6], 'steel')
+    if 'antenna' in have: dish(c, np.array([90, 98, 0.]), .44)
     return c
 
 
@@ -324,7 +335,55 @@ def voice():
     arc(c, (0, 24, 0), 15, 200, 340, rot('x', -90)); return c
 
 
-PARTS = dict(hatch=hatch, hearth=hearth, scanner=scanner, bunks=bunks, engine=engine, core=core, cloak=cloak, projector=projector, voice=voice)
+def plants(c, at, k):
+    """A bed of herbs, a small tree and a bench under it."""
+    p = lambda *v: at + k * np.array(v, float)
+    c.hull(p(0, 4, 0), slab(30 * k, 5 * k, 15 * k, 2 * k), 'wood'); c.hull(p(0, 8.4, 0), slab(31 * k, 1.4 * k, 16 * k, 1.4 * k), 'trim'); c.hull(p(0, 9.6, 0), slab(28 * k, 1 * k, 13 * k), 'iron')
+    c.tube([p(-15, 9, -3), p(-14, 24, -3), p(-17, 36, -3)], [3 * k, 2 * k], 'wood')
+    for x, y, z, r in ((-16, 42, -3, 11), (-25, 36, 0, 8), (-7, 37, 0, 8.4), (-15, 50, -4, 7)): c.blob(p(x, y, z), r * k, 'leaf')
+    for x, y in ((-22, 38), (-10, 44), (-4, 34)): c.blob(p(x, y, 8), 2 * k, 'coral')
+    for i in range(6): c.tube([p(1 + 5 * i, 10, 8 - 3 * (i % 2)), p(1 + 5 * i + (i % 2) * 2, 18 + 3 * (i % 3), 8)], [2 * k, .8 * k], 'leaf'); c.blob(p(1 + 5 * i + (i % 2) * 2, 19 + 3 * (i % 3), 8), 1.7 * k, ('coral', 'ring', 'pillow')[i % 3])
+    c.hull(p(13, 17, -6), slab(11 * k, 1.2 * k, 4 * k), 'wood'); c.hull(p(13, 24, -9), slab(11 * k, 3 * k, 1 * k), 'wood')
+    for x in (4, 22): c.tube([p(x, 9, -4), p(x, 17, -4)], [1.3 * k], 'iron')
+
+
+def garden():
+    c = Canvas(100, 92, 52, 10, yaw=-20, pitch=12); plants(c, np.array([0, 0, 0.]), 1.15); arc(c, (-16, 48, -3), 19, 20, 150); return c
+
+
+def keel():
+    """A long bow of old wood on two trestles, and words are cut into it."""
+    c = Canvas(118, 82, 56, 8, yaw=-18, pitch=10)
+    for x in (-26, 22): 
+        for z in (-8, 8): c.tube([(x - 5, 1, z), (x, 20, 0)], [2], 'iron'); c.tube([(x + 5, 1, z), (x, 20, 0)], [2], 'iron')
+    c.tube([(-44, 25, 0), (-20, 23, 0), (14, 24, 0), (34, 32, 0), (46, 50, 0), (49, 64, 0)], [6, 6.6, 6.6, 6, 4.6, 2.6], 'wood')
+    for x in (-34, -8, 18): c.tube([(x - 1.6, 24, 0), (x + 1.6, 24, 0)], [8], 'trim')
+    for i in range(5): c.tube([(-29 + 4 * i, 26, 7), (-27.4 + 4 * i, 22.6, 7)], [.8], 'iron')
+    c.blob((49, 66, 0), 4, 'coral'); arc(c, (30, 30, 0), 18, 10, 90); return c
+
+
+def cooling():
+    """A box with ribs of ice. It is so cold that it wears a small cap of snow."""
+    c = Canvas(100, 92, 48, 8, yaw=-28, pitch=11); c.hull((0, 4, 0), slab(25, 4, 16, 2), 'iron'); c.hull((0, 30, 0), slab(23, 22, 13, 4), 'hull'); c.hull((0, 12, 0), slab(23.6, 1.6, 13.6, 3), 'coral')
+    for i in range(6): c.hull((-15 + 6 * i, 32, 14.4), slab(1.7, 15, 2.4, .8), 'ice')
+    for i in range(5): c.tube([(-14 + 7 * i, 16, 15), (-14 + 7 * i, 9 - 3 * (i % 2), 15.4)], [1.6, .4], 'ice')
+    for x, r in ((-14, 7), (-3, 8), (9, 7.4), (18, 5)): c.blob((x, 53, 0), (r, 4.6, 10), 'pillow')
+    c.tube([(23, 38, 0), (33, 38, 2), (33, 16, 4), (24, 14, 4)], [2.6], 'steel'); c.blob((33, 28, 3), 3.6, 'cold'); arc(c, (0, 30, 0), 27, 100, 200); return c
+
+
+def dish(c, at, k):
+    p = lambda *v: at + k * np.array(v, float); T = rot('z', 34) @ rot('y', -30)
+    c.hull(p(0, 4, 0), drum(4 * k, 13 * k, 16), 'iron'); c.tube([p(0, 6, 0), p(0, 62, 0)], [2.6 * k, 1.8 * k], 'steel')
+    for y, w in ((30, 9), (42, 7)): c.tube([p(-w, y, 0), p(w, y, 0)], [1.3 * k], 'trim'); c.blob(p(-w, y, 0), 2 * k, 'coral'); c.blob(p(w, y, 0), 2 * k, 'coral')
+    m = p(0, 62, 0)
+    for r, x, mat in ((9, 0, 'plate'), (15, 3, 'hull'), (20, 7, 'hull'), (21, 9.4, 'coral')): c.hull(m + T @ np.array([x * k, 0, 0]), disc(2.2 * k, r * k, 20), mat, R=T)
+    c.hull(m + T @ np.array([12 * k, 0, 0]), disc(.8 * k, 18 * k, 20), 'plate', R=T); c.tube([m + T @ np.array([12 * k, 0, 0]), m + T @ np.array([27 * k, 0, 0])], [1.5 * k], 'trim'); c.blob(m + T @ np.array([28 * k, 0, 0]), 3.6 * k, 'cold')
+
+
+def antenna(): c = Canvas(100, 104, 44, 8, yaw=20, pitch=9); dish(c, np.array([0, 0, 0.]), 1.); arc(c, (0, 14, 0), 16, 0, 180, rot('x', -90)); return c
+
+
+PARTS = dict(garden=garden, keel=keel, cooling=cooling, antenna=antenna, hatch=hatch, hearth=hearth, scanner=scanner, bunks=bunks, engine=engine, core=core, cloak=cloak, projector=projector, voice=voice)
 
 
 def finish(c, ember=SPILL):
@@ -332,7 +391,7 @@ def finish(c, ember=SPILL):
 
 
 ORDER = ('engine', 'hearth', 'bunks', 'core', 'hatch', 'scanner')       # the way they are laid on the hull
-ALL = (*ORDER, 'cloak', 'projector', 'voice')                                              # with those of later acts
+ALL = (*ORDER, 'cloak', 'projector', 'voice', 'garden', 'keel', 'cooling', 'antenna')                                              # with those of later acts
 TURN, ROW = -2.5, 158                                                 # it lies a little on its nose, and in the ground below this row
 
 

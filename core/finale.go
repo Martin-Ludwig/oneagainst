@@ -1,6 +1,9 @@
 package core
 
-import "time"
+import (
+	"fmt"
+	"time"
+)
 
 // The finale of a world is a single fight that the story leads to. Its area belongs
 // to no set of the skill data: there is nothing to find in it, so scouts have no
@@ -79,3 +82,23 @@ var goodNight = Area{
 func wakeAll() Goal {
 	return Goal{"Wake all in 8 seconds", func(r *Run) bool { return r.Hall != nil && r.Hall.Awake() == HallSeats && r.Time <= 8*time.Second }, noStatus}
 }
+
+// bathTime is the lowest place of the sea that is gone, and the tub that stands there.
+var bathTime = Area{
+	Set: &Set{
+		ID: "bath", Name: "Bath Time", Place: "Bath Time", Color: "#4AB8E8", Spark: "#D8F8FF",
+		Boss: puddle,
+	},
+	Parts: 13, Quest: "lamp", Stages: 1, Gold: 8, Duel: true,
+	Challenges: []Challenge{
+		{bossKey, Goal{"Beat " + puddle.Name, (*Run).won, noStatus}},
+		{"buckets", Goal{fmt.Sprintf("Fill all %d buckets in 10 seconds", TubBuckets), func(r *Run) bool { return r.Buckets() == TubBuckets && r.Time <= 10*time.Second }, noStatus}},
+		{"water", stopBoss(2, "Interrupt High Water twice")},
+		{"noheal", winWithoutHealing()},
+		{"time", winWithin(20 * time.Second)},
+	},
+}
+
+// Buckets are how many the town has filled from the tub: one for every big move that
+// hits. They change nothing in the fight.
+func (r *Run) Buckets() int { return min(r.Hero.Deeds.Big, TubBuckets) }

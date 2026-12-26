@@ -18,6 +18,8 @@ type Fighter struct {
 	Chains []Chain  // one per skill, the first is the auto attack
 	Traits []Effect // of the equipment, always at work
 
+	Tide *Tide // that both fight in, nil anywhere but on the world that has them
+
 	Mirrored bool // its buttons stand the other way round
 
 	Duo           bool  // the hero fights with a partner, see Hers
@@ -39,6 +41,8 @@ type Fighter struct {
 	steady    time.Duration // until it can be interrupted again
 	wasLow    bool          // the passives that wait for low HP have worked
 	announces bool          // shows its instant skills in the bar first
+	drifts    bool          // its shield is loose at high tide, and it is slow at low tide
+	even      bool          // no tide changes how long its big moves take
 }
 
 // Hit is a change of HP that is still shown.
@@ -56,6 +60,7 @@ type Landing struct {
 	Early    bool  // the player finished it early
 	Missed   bool  // blinded, or it met a decoy
 	Resisted bool  // the foe cannot be interrupted again so soon
+	Heavy    bool  // a big move that landed at low tide
 	Damage   int   // of the move itself, before the shield
 	Blocked  int   // so much of it was taken by the shield
 	Followed *Move // the one whose follow-up it used, nil if there was none
@@ -242,7 +247,7 @@ func (f *Fighter) powered(damage int) int {
 // hurt is a hit by a move, shown as several numbers. The shield takes it first;
 // it returns how much of it.
 func (f *Fighter) hurt(damage, hits int) (blocked int) {
-	if shield := f.Has(Shield); shield > 0 {
+	if shield := f.Has(Shield); shield > 0 && !f.adrift() {
 		blocked = min(shield, damage)
 		if f.states[Shield].n -= blocked; f.states[Shield].n == 0 {
 			f.drop(Shield)
@@ -311,13 +316,7 @@ func (f *Fighter) advance(dt time.Duration, foe *Fighter) {
 	f.recover(dt)
 	f.steady = max(f.steady-dt, 0)
 	f.Bar.Bonus = f.Gate + f.modifier(statGate, foe)
-	speed := time.Duration(100)
-	if f.Has(Slow) > 0 {
-		speed = speed * time.Duration(100-statusRules[Slow].amount) / 100
-	}
-	if f.Has(Haste) > 0 {
-		speed = speed * time.Duration(100+statusRules[Haste].amount) / 100
-	}
+	speed := f.speed(f.Bar.Move)
 	f.suffer(dt, foe)
 	if !f.Alive() || !foe.Alive() {
 		return

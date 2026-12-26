@@ -106,6 +106,11 @@ var skillIcons = map[string][]cell{
 	"hush_dust":       {{144, 432}},
 	"hush_may":        {{192, 432}},
 	"hush_lullaby":    {{240, 432}},
+	"captain_kite":    {{288, 432}},
+	"puddle_duck":     {{336, 432}},
+	"puddle_bubbles":  {{384, 432}},
+	"puddle_spoon":    {{432, 432}},
+	"puddle_water":    {{480, 432}},
 }
 
 // statusIcons holds the 16x16 cell of every status in the atlas, by status id.

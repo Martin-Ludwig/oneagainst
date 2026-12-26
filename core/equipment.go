@@ -190,6 +190,10 @@ func (g *Game) showEquipment(practice bool, slot int, back func()) {
 	e.Slot, e.Selected = slot, slot
 	e.layout()
 	g.Screen = e
+	if e.Hooks() && !slices.Contains(g.Profile.Heard, "hooks") {
+		g.Profile.Heard = append(g.Profile.Heard, "hooks")
+		g.tell(textHooks)
+	}
 }
 
 // showSmith is the equipment with the smith at hand.
@@ -218,10 +222,18 @@ func (e *Equipment) layout() {
 		}
 		e.Buttons = append(e.Buttons, Button{Label: label, Area: gem, Do: e.gems})
 	}
+	if e.Hooks() {
+		e.Buttons = append(e.Buttons, Button{Label: TextLoadouts, Area: Rect{0, 74, 76, 100}, Key: KeyR, Do: func() {
+			e.game.showRack(e.Practice, 0, e.again)
+		}})
+	}
 	info := e.game.infoButton(SkillByID(e.Loadout()[e.Slot]))
 	info.Area, info.Key = Rect{6, 344, 72, 72}, NoKey // on the picture of the skill, the keys are the pieces
 	e.Buttons = append(e.Buttons, Button{Label: textBack, Area: Corner, Do: e.back}, info)
 }
+
+// Hooks reports whether there is a button for the loadouts. The smith has no use for it.
+func (e *Equipment) Hooks() bool { return !e.Smith && e.game.Profile.Presetting() }
 
 // pieceSlot is the place of a piece on the screen. They lie in the same order as
 // the buttons of a fight.

@@ -103,7 +103,24 @@ const (
 	textNeedScrap = "You need %d scrap"
 
 	// What a press did, or why it did nothing.
-	textEquipped      = "%s equipped"
+	textEquipped = "%s equipped"
+
+	TextLoadouts      = "Loadouts"
+	TextEmptyHook     = "Empty hook"
+	TextIsOn          = "Equipped"
+	TextNoNames       = "No free name"
+	TextNowNamed      = "Now: %s"
+	textKeep          = "Save"
+	textLoadIt        = "Load"
+	textRename        = "Rename"
+	textDelete        = "Delete"
+	textReallyDelete  = "Really delete?"
+	textKept          = "%s saved"
+	textDeleted       = "%s deleted"
+	textRenamed       = "Its name is %s now"
+	textIsOn          = "This loadout is equipped"
+	textKeepAtHome    = "You can save loadouts outside the training"
+	textHooks         = "Save four skills under one name"
 	textTakenOut      = "%s taken out"
 	textTooLittle     = "Not enough material"
 	textFoundGold     = "You found %d gold"
@@ -165,10 +182,17 @@ const (
 	TextGoodNight  = "Good night"
 	textAlmost     = "Madame Hush: Almost."
 	textMirrored   = "Ringmaster: Your left is my right."
+	textTides      = "High tide is fast and low tide hits harder."
+	textWaits      = "Old Stag: This tree waits for low tide."
+	textDrifts     = "Quarry King: My blocks drift at high tide."
+	textKiteSwings = "Old Captain: Swing big and my kite swings back."
+	textKiteRests  = "Old Captain: My kite rests while my beard glows."
+	TextHighTide   = "High tide"
+	TextLowTide    = "Low tide"
 	TextAsleep     = "Hit for %d to wake him"
 
 	HeroName    = "Tau"
-	PartnerName = "Riva"
+	PartnerName = "Riva" // only after the first finale, see Profile.Duo
 
 	TextQuest     = "Quest"
 	textRankUp    = "You are rank %d now"
@@ -211,6 +235,7 @@ const (
 	textScout       = "Scout"
 	TextRareSkill   = "Rare skill"
 	TextMaterialFor = "Use it at the ship or at the smith"
+	TextUnlockAt    = "Unlock and equip it at your ship"
 	TextInSkill     = "When you use %s:"
 	TextInUse       = "In use"
 	TextReady       = "Ready"
@@ -304,6 +329,10 @@ var Gems = []Gem{
 	{Set: setByID("shadow"), Stone: "Onyx", Talk: "It is only easy to find in the light.", Text: "Veil for your next hit", Effect: Effect{Do: doApply, Status: Veil, Amount: 1, To: bySelf}},
 	{Set: setByID("illusion"), Stone: "Desert Glass", Talk: "It was sand until somebody got cross.", Text: "Regen for %d second", Effect: Effect{Do: doApply, Status: Regen, Amount: 1, To: bySelf}},
 	{Set: setByID("mesmer"), Stone: "Amethyst", Talk: "The loudest colour they allow.", Text: "Steal %d energy", Effect: Effect{Do: doDrainEnergy, Amount: 1}},
+	{Set: setByID("forest"), Stone: "Moss Agate", Talk: "It was a pebble with a garden.", Text: "%d poison", Effect: Effect{Do: doApply, Status: Poison, Amount: 1, To: byFoe}},
+	{Set: setByID("earth"), Stone: "Flint", Talk: "It sparks when you are late.", Text: "Weak for %d seconds", Effect: Effect{Do: doApply, Status: Weak, Amount: 2, To: byFoe}},
+	{Set: setByID("frost"), Stone: "Aquamarine", Talk: "Hide it from the Admiral.", Text: "Slow for %d seconds", Effect: Effect{Do: doApply, Status: Slow, Amount: 2, To: byFoe}},
+	{Set: setByID("storm"), Stone: "Topaz", Talk: "It hums before it rains.", Text: "%d rage", Effect: Effect{Do: doApply, Status: Rage, Amount: 1, To: bySelf}},
 }
 
 // The rules of the bar combat.
@@ -350,7 +379,7 @@ var statusRules = [statusCount]statusRule{
 }
 
 // firstEffects are known from the start. The others are taught by the bosses, see
-// Area.Teaches. Whatever nobody teaches waits for later acts: Bleed, Slow, Weak,
+// Area.Teaches. Whatever nobody teaches waits for later acts: Bleed, Weak,
 // Blind, Hex, Regen, Haste, Veil, Decoy and Thorns.
 var firstEffects = []Status{Shield}
 
@@ -366,6 +395,7 @@ var effectTexts = map[Status]string{
 	Ally:    "They stay for a while and strike on their own.",
 	Cracked: "Every hit hurts the foe more.",
 	Burn:    "Hurts every second, and new Burn makes it last.",
+	Slow:    "Everything the foe does takes longer.",
 }
 
 // statusTexts say exactly what a status does, for the info about a skill. The
@@ -455,8 +485,16 @@ var (
 	guideNights  = guideText{"nights", "Another night", "Some areas change from trip to trip once their boss is beaten."}
 	guideFavours = guideText{"favours", "Favours", "Every quest pays one. The trader in Highbough sells for them what no gold can buy."}
 	guideLoud    = guideText{"loud", "Loud moves", "A perfect, an interruption, a big move that hits and a follow-up that is used."}
+	guideTides   = guideText{"tides", "Tides", "At high tide all bars load faster, and at low tide big moves hit harder."}
+	guideHooks   = guideText{"hooks", "Loadouts", "A hook in the ship holds four skills under one name."}
 	guideGems    = guideText{"gems", "Gems", fmt.Sprintf("%d shards of a kind make a gem, which adds a small effect to a piece of equipment.", CutPrice)}
 )
+
+// NameTabs are where the names for loadouts come from.
+var NameTabs = [...]string{"In this loadout", "Skills", "Effects"}
+
+// hooksAfter is the area whose boss has to be beaten before loadouts can be saved.
+const hooksAfter = "earth"
 
 // sleeper is a skill that is of use before the player knows all of its effects.
 type sleeper struct {
@@ -494,6 +532,18 @@ var sleepers = map[string]sleeper{
 	"mesmer_whip":   {[]Status{Hex}, "Three lashes."},
 	"mesmer_fright": {[]Status{Weak}, "Hit for 10. During a big move: 24 more."},
 	"mesmer_calm":   {[]Status{Slow}, "Hit for 8 and remove a buff."},
+
+	"forest_sap":   {[]Status{Regen}, "Heal 14."},
+	"forest_bloom": {[]Status{Regen}, "Heal 18."},
+	"forest_roots": {[]Status{Slow}, "Interrupts and hits for 9."},
+	"forest_oak":   {[]Status{Regen}, "A tree falls for 28."},
+
+	"earth_slide": {[]Status{Slow}, "Three rocks hit for 9 each."},
+
+	"frost_breath": {[]Status{Weak}, "Hit for 9. Slow for 4 seconds."},
+
+	"storm_rain": {[]Status{Regen}, "Heal 8. Finished early: heal 6 more."},
+	"storm_eye":  {[]Status{Haste}, "Hit for 17."},
 }
 
 // What goes first when only some can be removed.
@@ -532,6 +582,10 @@ var scoutLines = map[string]string{
 	"shadow":    "Somebody had tucked the tin in.",
 	"illusion":  "I saw three of me carry this tin.",
 	"mesmer":    "I put it down as quietly as I could.",
+	"forest":    "A tree handed me the tin and shook my hand.",
+	"earth":     "The tin was filed under medium pebbles.",
+	"frost":     "I had to skate back twice for the lid.",
+	"storm":     "The tin tickles when you hold both rivets.",
 }
 
 // packLots is the loot table of the booster packs: how many lots a skill of each kind
@@ -546,6 +600,7 @@ var rareSkills = []string{
 	"fire_sunfall", "wild_croc", "ritual_howl", "clock_spring", "neon_rail", "shadow_end",
 	"illusion_mirage",
 	"mesmer_fright",
+	"forest_oak", "earth_crash", "frost_icicle", "storm_bolt",
 }
 
 // Pieces is what the heroes wear, one piece for each skill of a loadout.
@@ -581,6 +636,9 @@ var Quests = []Quest{
 	{"pillows", "Trader", "I cannot sell pillows to the sleepless.", winRuns(1, "shadow"), Reward{Gold: 90}, ""},
 	{"sand", "Smith", "I want to know how they melt sand.", beatFoes(20, "illusion"), Reward{Scrap: 4}, ""},
 	{"quiet", "Miller", "My clock is quieter since you went there.", winRuns(1, "mesmer"), Reward{Shards: 1}, ""},
+	{"umbrellas", "Trader", "I would like to sell umbrellas again.", winRuns(1, "storm"), Reward{Gold: 100}, ""},
+	{"waves", "Smith", "Bring me iron that remembers waves.", beatFoes(20, "earth"), Reward{Scrap: 5}, ""},
+	{"tide", "Miller", "Does the tide move mills as well?", winRuns(1, "forest"), Reward{Shards: 1}, ""},
 }
 
 // Tales are the stories the people of the village tell in their quests. The keys are
@@ -633,12 +691,15 @@ const dummyPause = 5 * time.Second
 
 func init() {
 	dummySwing.link()
-	for _, s := range slices.Concat(magpieSkills, keeperSkills, divaSkills, hushSkills) {
+	for _, s := range slices.Concat(magpieSkills, keeperSkills, divaSkills, hushSkills, puddleSkills, []*Skill{captainKite}) {
 		s.link()
 	}
 	setByID("clockwork").Boss.own = keeperSkills
 	setByID("mesmer").Boss.own = divaSkills
 	setByID("shadow").Boss.naps = true
+	setByID("forest").Boss.waits = "forest_oak"
+	setByID("earth").Boss.drifts = true
+	setByID("storm").Boss.answer = captainKite
 	setByID("illusion").Boss.mirrors = true
 	setByID("fire").Boss.little = []EnemyKind{littleWick, littleWick}
 }
@@ -768,18 +829,67 @@ var allAreas = []Area{
 		{"burn", foeHas(6, Burn, "Burn")},
 		{"time", winWithin(80 * time.Second)},
 	}},
-	// From here on they wait for their scenery.
-	{Set: setByID("earth"), Supplies: 3, Rank: 3, Stages: 10, Gold: 12},
-	{Set: setByID("forest"), Supplies: 3, Rank: 3, Stages: 10, Gold: 12},
-	{Set: setByID("frost"), Supplies: 4, Rank: 4, Stages: 10, Gold: 14},
-	{Set: setByID("storm"), Supplies: 5, Rank: 5, Stages: 10, Gold: 16},
+	{Set: setByID("forest"), After: "hush", Supplies: 7, Stages: 10, Gold: 20, Words: []string{
+		"Ship: My garden fell here and became a forest.",
+		"Old Stag: I lay alone on the sea floor for years.",
+		"Old Stag: Now I have roots, leaves and company.",
+		"Riva: We take the garden, and every tree can stay.",
+		"Old Stag: That is what people say before they dig.",
+	}, Challenges: []Challenge{
+		{"boss", beatBoss("Old Stag")},
+		{"light", perfectsAtHighTide(20)},
+		{"stops", stopBigMoves(4)},
+		{"time", winWithin(60 * time.Second)},
+		{"set", winWithSet("forest")},
+	}},
+	{Set: setByID("earth"), Parts: 10, Quest: "nets", Supplies: 7, Stages: 10, Gold: 21, Words: []string{
+		"Ship: My keel is the arm of that crane.",
+		"Quarry King: I dig harbours, so the sea comes back.",
+		"Quarry King: With this arm I dig twice as fast.",
+		"Tau: You have forty-one harbours already.",
+		"Quarry King: Then the next one must be right.",
+	}, Challenges: []Challenge{
+		{"boss", beatBoss("Quarry King")},
+		{"heavy", bigHitsAtLowTide(12)},
+		{"healthy", winHealthy(75)},
+		{"unhurt", unhurtFight()},
+		{"set", winWithSet("earth")},
+	}},
+	{Set: setByID("frost"), Teaches: Slow, Parts: 11, Quest: "dinner", Supplies: 8, Stages: 12, Gold: 22, Words: []string{
+		"Ship: My cooling froze the last water of this sea.",
+		"Lake Queen: I guard it, there is no other water.",
+		"Lake Queen: Without the ice it dries up too.",
+		"Riva: Our ship runs too hot without the cooling.",
+		"Lake Queen: Then I must ask you to leave, politely.",
+	}, Challenges: []Challenge{
+		{"boss", beatBoss("Lake Queen")},
+		{"cold", beatSlowed()},
+		{"perfects", perfectsInARow(14)},
+		{"noheal", winWithoutHealing()},
+		{"set", winWithSet("frost")},
+	}},
+	{Set: setByID("storm"), Parts: 12, Quest: "ferry", Supplies: 8, Stages: 12, Gold: 23, Words: []string{
+		"Ship: My antenna sits on top of his mast.",
+		"Old Captain: I hear the lost sea in it at night.",
+		"Old Captain: Without it I would never hear it again.",
+		"Tau: Without it our ship hears nobody.",
+		"> Take it off",
+		"Old Captain: Show me what my scarf has learned.",
+	}, Challenges: []Challenge{
+		{"boss", beatBoss("Old Captain")},
+		{"three", stopBoss(3, "Interrupt 3 lightnings")},
+		{"counter", movesInARow(150)},
+		{"time", winWithin(75 * time.Second)},
+		{"set", winWithSet("storm")},
+	}},
 }
 
 // Areas are the ones that can be explored, world after world.
 var (
 	greenAreas = allAreas[:6:6]
 	duskAreas  = allAreas[6:9:9]
-	Areas      = allAreas[:9:9]
+	lowAreas   = allAreas[9:13:13]
+	Areas      = allAreas[:13:13]
 )
 
 // Parts are what the ship needs, in the order of the areas. Those of the first world
@@ -806,11 +916,20 @@ var Parts = [...]Part{
 		Log: "Log: One ticket without a destination."},
 	{Key: "voice", Area: "mesmer", Name: "Voice", Clue: "The voice of your ship sings: I knew them both.",
 		Speaker: "Ship", Line: "I told each of you that you were alone."},
+	{Key: "garden", Area: "forest", Name: "Garden", Clue: "Cut into the garden bench: For the next one in red.",
+		Speaker: "Old Stag", Line: "You kept your word, every tree stands."},
+	{Key: "keel", Area: "earth", Name: "Keel", Clue: "Cut into the keel: Hung up the scarf and went to sea.",
+		Speaker: "Quarry King", Line: "Nobody ever told me to stop."},
+	{Key: "cooling", Area: "frost", Name: "Cooling", Clue: "On her side: The captain waits on the highest mast.",
+		Speaker: "Lake Queen", Line: "May I rock a little when the ice melts?"},
+	{Key: "antenna", Area: "storm", Name: "Antenna", Clue: "The antenna picks up waves from very far away.",
+		Speaker: "Old Captain", Line: "You were very good that day."},
 }
 
 // voices are all who speak and are neither a foe nor somebody with a quest. Their names
 // have a color in front of what they say, see Speaker.
-var voices = []string{HeroName, PartnerName, textShip, TextTrader, TextSmith, textScout, "Another", "Baron Magpie", "Children", "Harbour Master", "Lookout", "Madame Hush", "Miller"}
+var voices = []string{HeroName, PartnerName, textShip, TextTrader, TextSmith, textScout, "Another", "Baron Magpie", "Children", "Harbour Master", "Lookout", "Madame Hush", "Miller",
+	"Admiral Puddle", "Choir Leader", "Keeper", "Swimmer"}
 
 // prologueKey is how it is saved that the prologue was seen. When the prologue has
 // changed so much that old players should see it once more, it gets another number.
@@ -845,6 +964,23 @@ var visits = []Scene{
 		{Key: "encore", Lines: []string{"The Diva: The ship may talk by day, I sing at night.", "The Diva: Come back and I will teach you silence."}},
 		{Key: "costume", Lines: []string{"The Diva: Riva beat you in this one, in Case 212.", "Ship: I am sorry that I made you strangers."}},
 		{Key: "jars", Lines: []string{"Behind the stage every stolen sound sits in a jar.", "On each label: Property of Madame Hush."}},
+	}},
+	{Key: "bench", Parts: 10, Slides: []Slide{
+		{Key: "bench", Lines: []string{"Old Stag: I was a ship before I was a wood.", "Ship: Good evening, colleague."}},
+		{Key: "bench", Lines: []string{"Riva: Did you ever read what you won?", "Tau: It said: water, assorted."}},
+	}},
+	{Key: "deep", Parts: 11, Slides: []Slide{
+		{Key: "deep", Lines: []string{"Quarry King: Is it deep enough?", "Tau: It is deep enough."}},
+		{Key: "deep", Lines: []string{"Quarry King: Is this how you sit down?", "Ship: I lie still now, so your loadouts stay sorted."}},
+		{Key: "gulls", Lines: []string{"Admiral Puddle: Somebody here is hiding a cup of tea."}},
+	}},
+	{Key: "chairs", Parts: 13, Slides: []Slide{
+		{Key: "nest", Lines: []string{"Old Captain: You bowed like that in Case 288, too."}, Button: "Say it"},
+		{Key: "nest", Lines: []string{"Tau: I won your sea for somebody else.", "Old Captain: You were very good that day."}},
+		{Key: "nest", Lines: []string{"Tau: I never asked what the case was about.", "Old Captain: I never asked either, so I stopped."}},
+		{Key: "halves", Lines: []string{"Two halves of red cloth fit together at the cut.", "Old Captain: It was one scarf when I wore it."}},
+		{Key: "choir", Lines: []string{"The ship sends the sound of the sea to the town.", "The choir leaves a gap, and a wave fills it."}},
+		{Key: "choir", Lines: []string{"Old Captain: My opponent always hummed too.", "Old Captain: The Admiral used to live in my bucket."}},
 	}},
 }
 
@@ -885,11 +1021,46 @@ var (
 	}}
 )
 
+// lowArrival is the first flight to Low Tide.
+var lowArrival = Scene{Key: "low", Slides: []Slide{
+	{Key: "seabed", Lines: []string{"Ship: My last four parts fell on Low Tide.", "Ship: There was a sea on this map."}},
+	{Key: "lighthouse", Lines: []string{"Keeper: We had a sea here until we lost it in a case.", "Keeper: Only its tides are left, and they lift boats."}},
+	{Key: "helmet", Lines: []string{"Keeper: Our champion wore this helmet in Case 288.", "Riva: I have no idea whose helmet that is."}},
+	{Key: "headscarf", Lines: []string{"Riva: Hold still, hats are polite here.", "Keeper: And take this jersey, it knows the wind."}},
+	{Key: "soup", Lines: []string{"Keeper: The Admiral takes everything that is wet.", "Admiral Puddle: That soup is mine now."}},
+}}
+
+// bathMeeting comes before the first fight in the tub, bathEnding after it is won.
+var (
+	bathMeeting = Scene{Key: "bath", Slides: []Slide{
+		{Key: "tub", Lines: []string{"Everybody has brought a bucket.", "Keeper: His tub holds all that is left of our sea."}},
+		{Key: "tub", Lines: []string{"Admiral Puddle: You won our sea in Case 288.", "Admiral Puddle: Nobody takes this last bit from me."}},
+		{Key: "tub", Lines: []string{"Riva: It dries up in there, a little every day.", "Tau: I took your sea, so I will bring it back."}},
+	}}
+	bathEnding = Scene{Key: "basin", Slides: []Slide{
+		{Key: "plug", Lines: []string{"Admiral Puddle: It gets smaller whenever I look.", "Swimmer: Basin 41 is deep and we would all guard it."}},
+		{Key: "plug", Lines: []string{"Admiral Puddle: Will somebody watch it at night?"}, Button: "Hold out a cup"},
+		{Key: "swim", Lines: []string{"The plug goes pop.", "Swimmer: It is much wetter than the lawn."}},
+		{Key: "swim", Lines: []string{"Everybody takes off their hats.", "Choir Leader: I am still cross, and I am allowed to be."}},
+		{Key: "jetty", Lines: []string{"Keeper: We knew who you were on the first day.", "Tau: Why did you not say so?"}},
+		{Key: "jetty", Lines: []string{"Keeper: You looked like you wanted to do it yourself."}},
+		{Key: "lamp", Lines: []string{"Old Captain: You hummed before every gong.", "Keeper: And you bowed before every fight."}},
+		{Key: "turtle", Lines: []string{"The hill in basin 7 is a turtle, and she is awake."}},
+		{Key: "whole", Lines: []string{"Ship: All thirteen parts are back.", "Ship: The ring has switched itself on."}},
+		{Key: "notice3"},
+		{Key: "whole", Lines: []string{"Riva: Case 400 is about the Green World.", "Riva: If nobody comes, the Claimant gets it all."}},
+		{Key: "whole", Lines: []string{"Tau: Then we go home."}},
+	}}
+)
+
 // outfits are what Tau wears once a scene was told, the last one counts. Each has a
 // figure of its own.
 var outfits = []outfit{
 	{scene: "tucked", figure: "hero_dusk"},
 	{scene: "steps", figure: "hero_daybreak"},
+	{scene: "low", figure: "hero_low"},
+	{scene: "bench", figure: "hero_splinter"},
+	{scene: "chairs", figure: "hero_salt"},
 }
 
 // duskArrival is the first flight to Long Dusk.
@@ -958,6 +1129,19 @@ var magpieSkills = []*Skill{
 	}},
 }
 
+// The tides, see Tide.
+const (
+	tideLasts = 5 * time.Second
+	tideWarns = time.Second
+	tideFast  = 25 // percent on all bars at high tide
+	tideHeavy = 50 // percent on the damage of big moves at low tide
+	driftSlow = 20 // percent off the bar of who drifts, at low tide
+	bigKnock  = 3
+
+	TubBuckets = 8
+	rainPower  = 38 // of the Blue Hopper that came for the rain
+)
+
 // The surprises of the bosses, see twist.go.
 const (
 	TwistShown  = 2400 * time.Millisecond
@@ -986,6 +1170,11 @@ var divaSkills = []*Skill{
 		{Name: "Held Note", Time: 6 * time.Second, Big: true, Cast: true, Effects: []Effect{{Do: doHold, Amount: 2}, {Do: doDamage, Amount: 30}}},
 	}},
 }
+
+// captainKite is how the Old Captain answers a big move. The player can find a kite like it.
+var captainKite = &Skill{ID: "captain_kite", Name: "Storm Kite", Slot: Free, Color: "#6C7BFF", Spark: "#FFE74A", Cooldown: 4 * time.Second, Stages: []Move{
+	{Name: "Storm Kite", Time: 500 * time.Millisecond, Cast: true, Effects: []Effect{{Do: doDamage, Amount: 6}, {Do: doInterrupt}}},
+}}
 
 // The numbers of the finale in the opera, see Hall.
 const (
@@ -1025,6 +1214,25 @@ var hushSkills = []*Skill{
 	}},
 	{ID: "hush_lullaby", Name: "Lullaby", Slot: Free, Color: "#8CA8FF", Spark: "#FFFFFF", Cooldown: 8 * time.Second, Stages: []Move{
 		{Name: "Lullaby", Time: 2200 * time.Millisecond, Energy: -4, Big: true, Cast: true, Effects: []Effect{{Do: doDamage, Amount: 24}}},
+	}},
+}
+
+// puddle holds the tides himself.
+var puddle = EnemyKind{ID: "puddle", Name: "Admiral Puddle", HP: 200, Power: 50, Pause: 500 * time.Millisecond, own: puddleSkills}
+
+// puddleSkills are what a very small admiral throws out of a very large tub.
+var puddleSkills = []*Skill{
+	{ID: "puddle_duck", Name: "Rubber Duck", Slot: Auto, Color: "#FFD84A", Spark: "#FFF6C8", Stages: []Move{
+		{Name: "Rubber Duck", Time: 700 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 7}}},
+	}},
+	{ID: "puddle_bubbles", Name: "Bubbles", Slot: Free, Color: "#F0B8E8", Spark: "#FFFFFF", Cooldown: 8 * time.Second, Stages: []Move{
+		{Name: "Bubbles", Time: 900 * time.Millisecond, Energy: -2, Cast: true, Effects: []Effect{{Do: doApply, Status: Shield, Amount: 14, To: bySelf}}},
+	}},
+	{ID: "puddle_spoon", Name: "Teaspoon", Slot: Free, Color: "#D8E4F0", Spark: "#FFFFFF", Cooldown: 7 * time.Second, Stages: []Move{
+		{Name: "Teaspoon", Time: 900 * time.Millisecond, Energy: -2, Effects: []Effect{{Do: doDamage, Amount: 6}, {Do: doDrainEnergy, Amount: 1}}},
+	}},
+	{ID: "puddle_water", Name: "High Water", Slot: Free, Color: "#4AB8E8", Spark: "#D8F8FF", Cooldown: 7 * time.Second, Stages: []Move{
+		{Name: "High Water", Time: 2200 * time.Millisecond, Big: true, Cast: true, Effects: []Effect{{Do: doDamage, Amount: 22}, {Do: doFlood}}},
 	}},
 }
 
@@ -1101,6 +1309,54 @@ var nights = map[string][]Night{
 			Champion: kindOf("mesmer", "usher").as("Head Usher", 135, "mesmer_whip", "mesmer_calm", "basic_heavy"),
 		},
 	},
+	"forest": {
+		{
+			Name:     "Hug day",
+			Foes:     []EnemyKind{kindOf("forest", "bristle"), kindOf("forest", "bristle"), kindOf("forest", "sprig")},
+			Champion: kindOf("forest", "bristle").as("Biggest Hug", 135, "basic_jab", "forest_bramble", "basic_heavy"),
+		},
+		{
+			Name:     "Hat parade",
+			Foes:     []EnemyKind{kindOf("forest", "sporecap"), kindOf("forest", "sprig")},
+			Champion: kindOf("forest", "sporecap").as("Tallest Hat", 140, "forest_vine", "forest_spores", "forest_sap"),
+		},
+	},
+	"earth": {
+		{
+			Name:     "Pebble count",
+			Foes:     []EnemyKind{kindOf("earth", "pebbler"), kindOf("earth", "pebbler"), kindOf("earth", "mudling")},
+			Champion: kindOf("earth", "pebbler").as("Largest Pebble", 130, "earth_maul", "earth_slide"),
+		},
+		{
+			Name:     "Mud hour",
+			Foes:     []EnemyKind{kindOf("earth", "mudling")},
+			Champion: kindOf("earth", "mudling").as("Wettest Mudling", 130, "basic_blade", "earth_mud", "earth_quake"),
+		},
+	},
+	"frost": {
+		{
+			Name:     "Snowball match",
+			Foes:     []EnemyKind{kindOf("frost", "snowhare"), kindOf("frost", "snowhare"), kindOf("frost", "frozen_sailor")},
+			Champion: kindOf("frost", "snowhare").as("Hare Referee", 150, "basic_jab", "frost_snowball", "frost_cube"),
+		},
+		{
+			Name:     "Boot season",
+			Foes:     []EnemyKind{kindOf("frost", "ice_fisher"), kindOf("frost", "snowhare"), kindOf("frost", "frozen_sailor")},
+			Champion: kindOf("frost", "ice_fisher").as("Boot Breeder", 115, "frost_pick", "frost_snowball"),
+		},
+	},
+	"storm": {
+		{
+			Name:     "Rain trip",
+			Foes:     []EnemyKind{kindOf("basic", "blue_hopper").strong(rainPower), kindOf("storm", "sparkfly")},
+			Champion: kindOf("basic", "blue_hopper").strong(rainPower).as("Rain Tourist", 150, "basic_jab", "basic_guard", "storm_rain"),
+		},
+		{
+			Name:     "Sail drill",
+			Foes:     []EnemyKind{kindOf("storm", "deckhand"), kindOf("storm", "sparkfly")},
+			Champion: kindOf("storm", "deckhand").as("First Mate", 125, "basic_blade", "basic_heavy", "storm_rain"),
+		},
+	},
 }
 
 // greenSpots are the spots of Green World in the order of the road. An area is
@@ -1115,6 +1371,11 @@ var greenSpots = []Spot{
 		{"illusion", "Miller: Did you bring candy floss for the mill?"},
 		{"mesmer", "Miller: A song came by and the mill turned slower."},
 		{"hush", "Miller: I slept until the soup was cold."},
+		{"forest", "Miller: You have leaves in your headscarf."},
+		{"earth", "Miller: I heard a king took his first evening off."},
+		{"frost", "Miller: You brought the cold in with you."},
+		{"storm", "Miller: The wind smells of salt this morning."},
+		{"bath", "Miller: They say a whole town took off its hats."},
 		{"dawn", "Miller: I waved from the mill when you flew over."},
 		{"dawn", "Miller: I am glad that it is Tuesday again."},
 	}},
@@ -1151,6 +1412,11 @@ var greenSpots = []Spot{
 			{"illusion", "Smith: Somebody out there melts sand better than me."},
 			{"mesmer", "Trader: I heard a song and gave a fair price."},
 			{"hush", "Lookout: I hear snoring from the third star."},
+			{"forest", "Lookout: I see a forest where the map is blue."},
+			{"earth", "Smith: Forty-one basins and not one nail."},
+			{"frost", "Trader: Ice is a hard thing to keep in stock."},
+			{"storm", "Lookout: I hear waves and I live on a hill."},
+			{"bath", "Trader: Somebody ordered a bucket for a crab."},
 			{"dawn", "Lookout: I saw your ship fly past the moon."},
 			{"dawn", "Smith: The baby waved at your ship."},
 			{"dawn", "Trader: Bring me something rare when you fly."},
@@ -1214,6 +1480,60 @@ var duskSpots = []Spot{
 	{Key: "hush", At: Point{524, 196}, Way: []Point{{502, 158}}},
 }
 
+// lowSpots are the spots of Low Tide, where a sea used to be. The road starts at the
+// lighthouse on the old shore and ends at the lowest point.
+var lowSpots = []Spot{
+	{Key: "shore", Name: "Tiebreaker", At: Point{76, 178}},
+	{Key: "drydock", Name: "Drydock", At: Point{178, 200}, Host: true, Lines: []string{"Keeper: The boats still lift at high tide."}, News: []Hearsay{
+		{"forest", "Keeper: There is a forest where I learned to swim."},
+		{"earth", "Keeper: We dug forty-one harbours for nine boats."},
+		{"frost", "Keeper: He took it all with a teaspoon."},
+		{"storm", "Keeper: He never once looked down at my lamp."},
+		{"bath", "Swimmer: It is much wetter than the lawn."},
+	}},
+	{Key: "board", Name: "Notice board", At: Point{237, 187}, Stop: &Stop{
+		Before: "forest", At: Point{252, 204}, Touch: Point{254, 212}, Gold: 60,
+		Hint: "Many notes hang on top of each other",
+		Text: "Lost: one sea, blue, very large.",
+		More: []string{
+			"Swimming lessons are on the lawn.",
+			"The choir still sings the wave parts.",
+			"Report every puddle to the Admiral.",
+			"Wanted: the champion with the red scarf.",
+			"Below, in pencil: We only want to ask why.",
+		},
+	}},
+	{Key: "forest", At: Point{300, 146}, Way: []Point{{237, 187}}},
+	{Key: "basin", Name: "Basin 41", At: Point{366, 112}, Stop: &Stop{
+		Before: "earth", At: Point{404, 152}, Touch: Point{384, 140}, Supplies: 3,
+		Hint: "It is very deep and very clean",
+		Text: "Your pebble goes clack.",
+		More: []string{"Your pebble lands on a freshly swept floor.", "Swimmer: I bring it one cup of water every day."},
+	}},
+	{Key: "earth", At: Point{452, 122}, Way: []Point{{366, 112}}},
+	{Key: "corner", Name: "Clear ice", At: Point{528, 142}, Stop: &Stop{
+		Before: "frost", At: Point{546, 126}, Touch: Point{532, 130}, Gold: 100,
+		Hint: "Something is under the ice",
+		Text: "Under the ice a boot stands very straight.",
+		More: []string{
+			"Under the ice a brass helmet shines in the ring.",
+			"Under the ice someone in a red scarf is bowing.",
+			"Under the ice nobody in the crowd is clapping.",
+			"Tau: I thought they were quiet out of respect.",
+			"Riva: Come inside, it is only ice.",
+		},
+	}},
+	{Key: "frost", At: Point{560, 214}, Way: []Point{{528, 142}}},
+	{Key: "bottles", Name: "Three bottles", At: Point{520, 292}, Stop: &Stop{
+		Before: "storm", At: Point{538, 306}, Touch: Point{526, 298}, Supplies: 4,
+		Hint: "They hang in the ropes",
+		Text: "To my successor: The stove needs a kick.",
+		More: []string{"To my successor: Nobody tells you that you may stop.", "To my successor: Climb up, I have a second chair."},
+	}},
+	{Key: "storm", At: Point{436, 290}, Way: []Point{{520, 292}}},
+	{Key: "bath", At: Point{302, 284}},
+}
+
 // Worlds group the areas. The names are preliminary, like all others.
 var Worlds = []World{
 	{ID: "green", Name: "Green World", Areas: greenAreas, Finale: firstLight, Spots: greenSpots, Paths: greenPaths, Meeting: meeting, Ending: ending, Aims: Aims{
@@ -1245,6 +1565,24 @@ var Worlds = []World{
 		{Key: "skills", Name: "Full Pillowcase", Text: "Find every skill of this world", count: skillsFound},
 		{Key: "challenges", Name: "Wide Awake", Text: "Finish every challenge of this world", count: challengesDone},
 	}},
+	{ID: "low", Name: "Low Tide", Areas: lowAreas, Finale: bathTime, Spots: lowSpots, After: "hush", Arrival: lowArrival, Meeting: bathMeeting, Ending: bathEnding, Tides: true, Host: Tale{
+		{"nets", "Keeper", "Look whether the forest has any water.", beatFoes(30, "forest"), Reward{Gold: 120, Supplies: 4}, "It has none, but my old nets are full of birds."},
+		{"dinner", "Keeper", "Knock at low tide and say dinner is ready.", knock(90, "earth"), Reward{Gold: 140, Supplies: 4}, "He asked me what dinner is."},
+		{"ferry", "Keeper", "See how my old ferry is doing in the ice.", beatFoes(30, "frost"), Reward{Gold: 160, Supplies: 5}, "She is well, and she still looks elegant."},
+		{"lamp", "Keeper", "Somebody lives up there above the clouds.", beatFoes(30, "storm"), Reward{Gold: 180, Supplies: 5}, "So he is at home, and I will clean the lamp."},
+	}, Aims: Aims{
+		Fly:   "Fly to Low Tide",
+		Find:  "Find 4 parts on Low Tide",
+		Fight: "Give the town a bit of its sea",
+		Done:  "All parts are back",
+	}, Achievements: []Achievement{
+		{Key: "foes", Name: "Hats Off", Text: "Make 250 foes tip their hats", Need: 250, count: foesBeaten},
+		{Key: "perfects", Name: "Tide Table", Text: "Finish 500 moves perfectly on Low Tide", Need: 500, count: perfectsDone},
+		{Key: "narrow", Name: "Almost Dry", Text: "Win a fight with 10 HP or less left", Need: 1, count: narrowWins},
+		{Key: "master", Name: "Harbour Regular", Text: "Finish all challenges of one area", Need: 1, count: areasMastered},
+		{Key: "skills", Name: "Full Tackle Box", Text: "Find every skill of this world", count: skillsFound},
+		{Key: "challenges", Name: "High Water Mark", Text: "Finish every challenge of this world", count: challengesDone},
+	}},
 }
 
 // The free roam prototype, see roam.go.
@@ -1263,6 +1601,8 @@ const (
 	textWokeUp     = "You wake up at a campfire"
 	textTakeQuests = "Take quests"
 	textQuestsOpen = "Three quests are open"
+	textLight      = "Light"
+	textLit        = "Candle %d of %d"
 	textQuestWon   = "Quest done, level up"
 	textFoundTin   = "Somebody's lunch, level up"
 	TextRoamWon    = "Chest open"
@@ -1272,10 +1612,12 @@ const (
 
 const (
 	stepTime       = 185 * time.Millisecond // for one tile
-	holdAfter      = 250 * time.Millisecond // a finger that stays down longer leads the way
+	stickRests     = 14                     // pixels around the middle of the stick in which nobody walks
+	StickReach     = 44
+	ChestOpens     = 2200 * time.Millisecond
 	BurstShown     = 700 * time.Millisecond
 	backAfter      = 1100 * time.Millisecond // from the end of a fight to the map
-	roamQuests     = 3
+	questsPerTrip  = 3
 	groupsPerField = 2
 	foesPerGroup   = 3
 	foesPerLevel   = 8
@@ -1291,17 +1633,22 @@ var roamStart = Point{27, 41}
 var roamZones = map[byte]string{'g': "ritual", 'n': "neon", 'c': "fire", 'm': "basic"}
 
 var roamGoals = [...]string{
-	AtGate: "Get into the fort", AtBoard: "Read the board in the fort", OnQuests: "Beat the marked foes",
+	AtGate: "Get into the fort", AtBoard: "Read the board in the fort",
 	AtLastFoe: "Someone is in the fort", AtChest: "Open the chest",
 }
+
+// RoamQuests are what the board asks for. A spot names the one it belongs to, from 1.
+var RoamQuests = [...]string{"Light the candles", "Beat Patchwork", "Beat Slagback", "Clear the tall grass"}
 
 var roamSpots = []RoamSpot{
 	{Kind: Guard, At: Point{28, 28}, Wide: true, Set: "basic", Foe: setByID("basic").Boss.grown(150, 125)},
 	{Kind: Guard, At: Point{32, 15}, Wide: true, Set: "neon", Foe: kindOf("neon", "doorman").grown(130, 110)},
-	{Kind: Champion, At: Point{9, 9}, Set: "ritual", Foe: kindOf("ritual", "phantom").grown(260, 170)},
-	{Kind: Champion, At: Point{45, 4}, Set: "neon", Foe: kindOf("neon", "patchwork").grown(260, 150)},
-	{Kind: Champion, At: Point{54, 27}, Set: "fire", Foe: kindOf("fire", "slagback").grown(240, 160)},
-	{Kind: Champion, At: Point{10, 36}, Set: "basic", Foe: kindOf("basic", "blue_hopper").grown(300, 170)},
+	{Kind: Candle, Quest: 1, At: Point{9, 9}},
+	{Kind: Candle, Quest: 1, At: Point{16, 5}},
+	{Kind: Candle, Quest: 1, At: Point{15, 14}},
+	{Kind: Champion, Quest: 2, At: Point{45, 4}, Set: "neon", Foe: kindOf("neon", "patchwork").grown(260, 150)},
+	{Kind: Champion, Quest: 3, At: Point{54, 27}, Set: "fire", Foe: kindOf("fire", "slagback").grown(240, 160)},
+	{Kind: Thicket, Quest: 4, At: Point{14, 30}},
 	{Kind: Fort, At: Point{31, 21}, Set: "clockwork", Foe: setByID("clockwork").Boss.grown(300, 160)},
 	{Kind: Campfire, At: Point{19, 24}},
 	{Kind: Campfire, At: Point{43, 24}},

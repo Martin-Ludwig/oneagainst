@@ -36,6 +36,7 @@ type Profile struct {
 	Imprints   map[string][]string `json:"imprints,omitempty"` // the skills in every piece
 	Sockets    map[string]string   `json:"sockets,omitempty"`  // the gem in every piece that has a socket, maybe none
 
+	Presets []Preset       `json:"presets,omitempty"` // loadouts with a name, one for every hook
 	Levels  map[string]int `json:"levels,omitempty"`  // how often the smith improved every piece
 	Errands []Errand       `json:"errands,omitempty"` // the quests on the board
 	Asked   int            `json:"asked,omitempty"`   // where in Quests the next one comes from
@@ -55,6 +56,7 @@ type Profile struct {
 	// What is only counted so far.
 	Boosters  int `json:"boosters,omitempty"`  // packs opened
 	DummyHits int `json:"dummyHits,omitempty"` // moves of the hero that reached the dummy in the training
+	Defeats   int `json:"defeats,omitempty"`   // runs lost, without those that were given up
 }
 
 // Store keeps the saved game. Every platform brings its own. Empty data is the
@@ -125,6 +127,7 @@ func (p *Profile) mend() {
 		p.Tallies = map[string]Tally{}
 	}
 	p.mendEquipment()
+	p.mendPresets()
 	p.mendErrands()
 	for i := range Worlds {
 		p.award(&Worlds[i]) // what older games had reached already

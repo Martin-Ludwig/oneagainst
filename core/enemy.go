@@ -25,6 +25,10 @@ type Enemy struct {
 
 	Asleep  time.Duration // for how long it has been napping, 0 while it is awake
 	naps    bool          // it still will, once half of its HP is gone
+	waits   string        // the skill that is kept for the low tide
+	answer  string        // the skill that answers big moves
+	line    string        // what it says about its own rule, for the run to show
+	said    []string      // what it has said already
 	mirrors bool          // it still turns the hero around, at the same moment
 
 	little      []EnemyKind // those it sends once half of its HP is gone
@@ -39,15 +43,21 @@ func newEnemy(k EnemyKind, stage int, boss bool) Enemy {
 	if boss {
 		hp = hp * bossHP / 100
 	}
-	return Enemy{
+	e := Enemy{
 		Boss: boss,
 		Fighter: Fighter{
 			Name: k.Name, HP: hp, MaxHP: hp,
 			Power: k.Power + up*enemyPowerPerStage, Energy: startEnergy,
 			Chains: append(equip(k.Skills), chainsOf(k.own)...), announces: true,
 		},
-		pause: k.Pause, wait: k.Pause, little: k.little, naps: k.naps, mirrors: k.mirrors,
+		pause: k.Pause, wait: k.Pause, little: k.little, naps: k.naps, mirrors: k.mirrors, waits: k.waits,
 	}
+	e.drifts = k.drifts
+	if k.answer != nil {
+		e.answer, e.even = k.answer.ID, true
+		e.Chains = append(e.Chains, Chain{Skill: k.answer})
+	}
+	return e
 }
 
 // act starts the next move after a pause. An interrupted enemy is dazed for a
@@ -67,6 +77,12 @@ func (e *Enemy) act(dt time.Duration, hero *Fighter, rng *rand.Rand) {
 	}
 	if e.Interrupted > 0 {
 		e.shy, e.plan, e.wait = e.charging, 0, e.pause
+		return
+	}
+	if e.Adrift() {
+		e.remark(textDrifts)
+	}
+	if e.replies(hero) {
 		return
 	}
 	if e.Bar.Move != nil {
@@ -91,7 +107,7 @@ func (e *Enemy) choose(hero *Fighter, rng *rand.Rand) int {
 	}
 	var ready []int
 	for i, c := range e.Chains {
-		if i == 0 || i == e.shy || c.Cooldown > 0 {
+		if i == 0 || i == e.shy || c.Cooldown > 0 || c.Skill.ID == e.answer {
 			continue
 		}
 		if c.Stage > 0 {
@@ -102,8 +118,17 @@ func (e *Enemy) choose(hero *Fighter, rng *rand.Rand) int {
 			ready = append(ready, i)
 		}
 	}
+	if e.waits != "" && e.halved() { // it comes as soon as it hits at low tide, and not before
+		if i := slices.IndexFunc(ready, func(i int) bool { return e.Chains[i].Skill.ID == e.waits }); i >= 0 {
+			if e.CanPress(ready[i]) && e.wouldLandLow(e.Chains[ready[i]].Next()) {
+				return ready[i]
+			}
+			e.remark(textWaits)
+			ready = slices.Delete(ready, i, i+1)
+		}
+	}
 	for _, i := range ready { // an auction does not wait, and neither does what was kept
-		if m := &e.Chains[i].Skill.Stages[0]; m.Sells() || m.Kept() {
+		if m := &e.Chains[i].Skill.Stages[0]; m.Sells() || m.Kept() || m.Floods() && e.low() {
 			return i
 		}
 	}
