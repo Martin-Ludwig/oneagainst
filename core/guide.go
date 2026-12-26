@@ -119,6 +119,9 @@ func (p *Profile) guideLater() []Entry {
 	if p.Duo() {
 		texts = append(texts, guideDuo)
 	}
+	if p.Flies() {
+		texts = append(texts, guideChart)
+	}
 	if len(p.Nights) > 0 {
 		texts = append(texts, guideNights)
 	}
