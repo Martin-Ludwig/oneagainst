@@ -13,7 +13,8 @@ type Spot struct {
 	Key   string  // the ID of its area, or a name of its own that also names the picture of a town
 	Name  string  // an area has its own
 	At    Point   // its middle on the screen
-	Way   []Point // where the road from the spot before bends, it is round everywhere
+	From  string  // where the road to it begins, if that is not the spot before
+	Way   []Point // where that road bends, it is round everywhere
 	Lines []string
 	News  []Hearsay // what is said in town after something happened, instead of Lines
 	Stop  *Stop
@@ -39,6 +40,8 @@ type Stop struct {
 	More     []string // what comes after it, with every further look
 	Gold     int
 	Supplies int
+	Listen   bool   // one has to be quiet there before anything is to be heard
+	Later    string // comes last of all, once the player has been to the area
 }
 
 // Path leads from one spot to another besides the road, so that nobody has to walk
@@ -152,10 +155,12 @@ func (p *Profile) next(w *World) *Spot {
 		return w.spot(w.Areas[len(w.Areas)-1].ID)
 	}
 	if p.won(w) {
-		if ahead := p.Ahead(); ahead != nil && ahead.After == w.Finale.ID {
+		if ahead := p.Ahead(); ahead != nil && ahead.After == w.End() {
 			return &w.Spots[0]
 		}
-		return nil
+		if w.Finale.Set != nil {
+			return nil
+		}
 	}
 	host := w.HostTown()
 	if host != nil && !slices.Contains(p.Stops, host.Key) {
@@ -208,10 +213,11 @@ type Map struct {
 	ButtonList
 	World  *World
 	Spots  []*Spot
-	Focus  int     // the spot that is described
-	Next   *Spot   // where the story goes on, nil when it is over
-	Turned int     // how much more there is to see at the stop was looked at
-	Road   []Point // from the first spot to the last one
+	Focus  int           // the spot that is described
+	Next   *Spot         // where the story goes on, nil when it is over
+	Quiet  time.Duration // left until something is to be heard at the stop
+	Turned int           // how much more there is to see at the stop was looked at
+	Road   []Point       // from the first spot to the last one
 	game   *Game
 	links  []link
 	walk   walk
@@ -323,7 +329,13 @@ func (m *Map) action() Button {
 		b.Disabled, b.Why = !g.Profile.MayEnter(*a), g.Profile.Needs(*a)
 	case s.Stop != nil:
 		b.Label, b.Do = textLook, m.look
-		b.Disabled, b.Why = g.Profile.Spot(s) == SpotFound && m.Turned >= len(s.Stop.More), textLooked
+		b.Disabled, b.Why = g.Profile.Spot(s) == SpotFound && m.Turned >= len(m.more(s)), textLooked
+		switch {
+		case m.Quiet > 0:
+			b.Label, b.Disabled, b.Why = textListen, true, textShh
+		case s.Stop.Listen && !b.Disabled && g.Profile.Spot(s) != SpotFound:
+			b.Label = textListen
+		}
 	case s.Market:
 		b.Label, b.Do = textVisit, func() { g.showVillage(s, theBoard, back) }
 	case s.Host:
@@ -345,12 +357,34 @@ func (m *Map) Sight() string {
 	case m.game.Profile.Spot(s) != SpotFound:
 		return s.Stop.Hint
 	case m.Turned > 0:
-		return s.Stop.More[m.Turned-1]
+		return m.more(s)[m.Turned-1]
 	}
 	return s.Stop.Text
 }
 
-// look takes what there is at a stop. Whoever looks again sees the next thing.
+// more is what there is to see at a stop for whoever looks again.
+func (m *Map) more(s *Spot) []string {
+	if a := m.World.spot(s.Stop.Before).Area(); s.Stop.Later != "" && m.game.Profile.saw(a.Opening) {
+		return append(slices.Clone(s.Stop.More), s.Stop.Later)
+	}
+	return s.Stop.More
+}
+
+// hear pays for listening at the last place that an area asks for.
+func (m *Map) hear(s *Spot) {
+	g, a := m.game, m.World.spot(s.Stop.Before).Area()
+	p := &g.Profile
+	for _, c := range a.Challenges {
+		if c.Key == a.Instead && !p.Done(*a, c) && c.Goal.reached(&Run{Area: *a, game: g}) {
+			p.Challenges = append(p.Challenges, a.ID+"/"+c.Key)
+			p.Gold += a.Reward()
+			g.tell(fmt.Sprintf(textAllHeard, a.Reward()))
+		}
+	}
+}
+
+// look takes what there is at a stop, after a moment if one has to listen there. Whoever
+// looks again sees the next thing.
 func (m *Map) look() {
 	s, g := m.Spot(), m.game
 	p := &g.Profile
@@ -359,15 +393,24 @@ func (m *Map) look() {
 		m.layout()
 		return
 	}
+	if s.Stop.Listen && m.Quiet == 0 {
+		m.Quiet = listenTime
+		m.layout()
+		return
+	}
+	m.Quiet = 0
 	p.Stops = append(p.Stops, s.Key)
 	p.Gold += s.Stop.Gold
 	p.Supplies += s.Stop.Supplies
-	g.save()
 	if s.Stop.Gold > 0 {
 		g.tell(fmt.Sprintf(textFoundGold, s.Stop.Gold))
 	} else {
 		g.tell(fmt.Sprintf(textFoundSupplies, s.Stop.Supplies))
 	}
+	if s.Stop.Listen {
+		m.hear(s)
+	}
+	g.save()
 	m.layout()
 }
 
@@ -441,7 +484,7 @@ func (m *Map) neighbor(in Input) int {
 }
 
 func (m *Map) focus(i int) {
-	m.Focus, m.Turned = i, 0
+	m.Focus, m.Turned, m.Quiet = i, 0, 0
 	m.send()
 	m.layout()
 }
@@ -470,6 +513,12 @@ func (m *Map) Update(in Input, dt time.Duration) {
 		}
 	}
 	m.walk.age += dt
+	if m.Quiet > 0 {
+		if m.Quiet = m.Quiet - dt; m.Quiet <= 0 {
+			m.Quiet = -1 // it is time
+			m.look()
+		}
+	}
 }
 
 // send lets the hero walk to the spot that is described, unless it is shut.
@@ -605,32 +654,48 @@ func curve(through []Point) []Point {
 	return append(line, at(len(through)-1))
 }
 
-// road is the line through all spots and the bends between them, and where on it
-// the spots are.
-func (w *World) road() (road []Point, stops []int) {
-	var through []Point
+// road is the line through all spots and the bends between them. Where it begins anew at
+// an earlier spot, there is another line behind the first one. stops says where on it the
+// spots are, and starts where the way to each of them begins.
+func (w *World) road() (road []Point, stops, starts []int) {
+	var through []Point // the points of the line that is laid now
+	begin := 0
 	for i := range w.Spots {
+		if from := w.Spots[i].From; from != "" {
+			road = append(road, curve(through)...)
+			begin, through = len(road), []Point{w.spot(from).At}
+			starts = append(starts, begin)
+		} else {
+			starts = append(starts, -1)
+		}
 		if w.Spots[i].Stop != nil { // it lies where the road leads anyway
 			stops = append(stops, -1)
 			continue
 		}
 		through = append(append(through, w.Spots[i].Way...), w.Spots[i].At)
-		stops = append(stops, (len(through)-1)*bends)
+		stops = append(stops, begin+(len(through)-1)*bends)
 	}
-	road = curve(through)
+	road = append(road, curve(through)...)
 	for i := range stops {
 		if stops[i] < 0 {
 			stops[i] = max(slices.Index(road, w.Spots[i].At), 0)
 		}
+		if starts[i] < 0 && i > 0 {
+			starts[i] = stops[i-1]
+		}
 	}
-	return road, stops
+	return road, stops, starts
 }
 
 // links cuts the road into pieces from spot to spot and adds the paths.
 func (w *World) links() (road []Point, links []link) {
-	road, stops := w.road()
-	for i := range w.Spots[1:] {
-		links = append(links, link{w.Spots[i].Key, w.Spots[i+1].Key, road[stops[i] : stops[i+1]+1]})
+	road, stops, starts := w.road()
+	for i, s := range w.Spots[1:] {
+		from := s.From
+		if from == "" {
+			from = w.Spots[i].Key
+		}
+		links = append(links, link{from, s.Key, road[starts[i+1] : stops[i+1]+1]})
 	}
 	for _, p := range w.Paths {
 		through := slices.Concat([]Point{w.spot(p.From).At}, p.Way, []Point{w.spot(p.To).At})

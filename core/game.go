@@ -140,5 +140,6 @@ func (g *Game) Done() bool {
 }
 
 func (g *Game) save() {
+	g.Profile.finish()
 	saveProfile(g.options.Store, g.Profile)
 }

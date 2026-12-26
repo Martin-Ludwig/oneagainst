@@ -208,6 +208,7 @@ var augustTale = Tale{
 	{"nose", "Little one", "Please bring me a nose that stays on.", walkForks(9, "doors"), Reward{Gold: 280, Supplies: 5}, "It is crooked and I love it."},
 	{"footprints", "Sir Shovel", "Clear the market path, guests may come.", beatFoes(20, "noses"), Reward{Gold: 300, Supplies: 5}, "One came, and left very fine footprints."},
 	{"towel", "The Lifeguard", "Somebody left a towel here in July.", haltThem(20, "july"), Reward{Gold: 320, Supplies: 5}, "It was mine, how embarrassing."},
+	{"scarf", "Nana Flake", "Ask who still needs a scarf in this heat.", winRuns(1, "kitchen"), Reward{Gold: 340, Supplies: 5}, "Everybody said yes, even the oven."},
 }
 
 // augustSpots lead from the ship along the promenade over the hills to the beach and
@@ -219,6 +220,8 @@ var augustSpots = []Spot{
 		{"noses", "Little one: I have a spare nose for Sundays now."},
 		{"july", "Little one: What does a palm tree do all day?"},
 		{"thaw", "Nana Flake: Come in, but close the door behind you."},
+		{"kitchen", "Little one: He is warm, and we are careful."},
+		{"crystal", "Nana Flake: I told a cave to dress warmly."},
 	}},
 	{Key: "doormat", Name: "Doormat", At: Point{184, 252}, Stop: &Stop{
 		Before: "doors", At: Point{220, 252}, Touch: Point{228, 246}, Gold: 70,
