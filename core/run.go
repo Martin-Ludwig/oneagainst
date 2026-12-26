@@ -28,6 +28,7 @@ type Run struct {
 	LevelUp time.Duration // time left to show a new level
 	Ended   time.Duration // since the outcome is known
 	Gold    int           // won
+	Pays    int           // what the last foe paid
 	XP      int           // won
 	Crumbs  int           // Star Crumbs that the boss had
 	RankUp  string        // what the new rank brings, empty if there is none
@@ -87,6 +88,8 @@ type Run struct {
 	points    int  // and for all moves that landed
 	bossStops int  // big moves of the boss that were interrupted
 	hints     bool // the tides still have to be explained
+	merry     int  // and for the cheerful foes
+	mood      Mood // in which the last foe left
 	narrow    bool // the last fight was a close one
 	told      int  // so many news were shown
 	newsAge   time.Duration
@@ -167,6 +170,7 @@ func (r *Run) meet() {
 		l[r.Area.Teaches] = true
 	}
 	r.Enemy.know(l)
+	r.soothe()
 }
 
 // Between reports whether the run pauses between two enemies.
@@ -398,6 +402,10 @@ func (r *Run) advance(dt time.Duration) {
 			r.say(textTides)
 		}
 	}
+	if r.Area.Moody && r.Stage == 1 && r.Intro == 0 && !r.game.Profile.has(moodsKey) {
+		r.game.Profile.Seen = append(r.game.Profile.Seen, moodsKey)
+		r.say(textMoods)
+	}
 
 	if r.Lid != nil && r.Lid.Open {
 		r.shut(dt)
@@ -505,8 +513,11 @@ func (r *Run) cleared() {
 
 	r.passed()
 
+	if r.Pays = r.Area.Gold; r.cheered() {
+		r.Pays *= gladPays
+	}
 	if r.Stage < r.Area.Stages {
-		r.gold += r.Area.Gold
+		r.gold += r.Pays
 		r.pause = stagePause
 		return
 	}

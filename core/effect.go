@@ -202,8 +202,10 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 		f.cued()
 		d.Cooled += one(foe.Oven.cool(m))
 		foe.Ears.hear(m, l.Damage, healed, shielded)
+		foe.Asking.hear(m)
 		if aims {
 			f.touched(m, foe)
+			foe.Temper.feel(m, early, l.Damage)
 		}
 		if early {
 			d.Clean++
@@ -419,5 +421,5 @@ func (f *Fighter) factor(foe *Fighter) float64 {
 			product *= seatedHits
 		}
 	}
-	return product * f.turn() * f.Oven.heat() * f.Flag.courage()
+	return product * f.turn() * f.Oven.heat() * f.Flag.courage() * f.Temper.loud() * foe.Temper.sore()
 }

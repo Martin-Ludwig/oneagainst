@@ -50,6 +50,9 @@ type Deeds struct {
 	Lowered    int // times the flag came down
 	Waves      int // that healed the fighter
 	Baskets    int // that came down on the king who carried them
+	Answers    int // that the Straight Man got
+	Cheered    int // foes beaten in a good mood
+	Merry      int // the same in a row
 	Loud       int // perfects, interruptions, big moves that landed and follow-ups used
 }
 
@@ -472,13 +475,13 @@ func (r *Run) watch(cleared bool) {
 	tally := p.Tallies[world.ID]
 	p.Cooled += r.Hero.Deeds.Cooled - r.cooled
 	r.cooled = r.Hero.Deeds.Cooled
-	d := deed{foe: cleared, won: r.won(), perfects: r.Hero.Deeds.Perfects - r.perfects, stopped: r.Hero.Deeds.Stopped - r.stopped, loud: r.Hero.Deeds.Loud - r.loud, knocks: r.Hero.Deeds.Knocks - r.knocks, broken: r.Hero.Deeds.Broken - r.broken, points: r.Hero.Deeds.Landed + r.Hero.Deeds.Clean - r.points, forks: r.walked}
+	d := deed{foe: cleared, won: r.won(), perfects: r.Hero.Deeds.Perfects - r.perfects, stopped: r.Hero.Deeds.Stopped - r.stopped, loud: r.Hero.Deeds.Loud - r.loud, knocks: r.Hero.Deeds.Knocks - r.knocks, broken: r.Hero.Deeds.Broken - r.broken, points: r.Hero.Deeds.Landed + r.Hero.Deeds.Clean - r.points, forks: r.walked, cheered: r.Hero.Deeds.Cheered - r.merry}
 	if r.Enemy.Boss {
 		r.bossStops += d.stopped
 	}
 	tally.Perfects += d.perfects
 	r.points += d.points
-	r.perfects, r.stopped, r.loud, r.knocks, r.broken, r.walked = r.Hero.Deeds.Perfects, r.Hero.Deeds.Stopped, r.Hero.Deeds.Loud, r.Hero.Deeds.Knocks, r.Hero.Deeds.Broken, 0
+	r.perfects, r.stopped, r.loud, r.knocks, r.broken, r.merry, r.walked = r.Hero.Deeds.Perfects, r.Hero.Deeds.Stopped, r.Hero.Deeds.Loud, r.Hero.Deeds.Knocks, r.Hero.Deeds.Broken, r.Hero.Deeds.Cheered, 0
 	if cleared {
 		tally.Foes++
 		if r.narrow {
