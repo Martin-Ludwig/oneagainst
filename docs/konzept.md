@@ -104,6 +104,7 @@ Im Doc offen, so umgesetzt:
 
 **Nächte (seit 0.43.0):** Wer nach dem ersten Sieg über den Boss in ein Gebiet zurückkommt, trifft dort etwas anderes an (`core/night.go`, Listen als `nights` in `core/content.go`). Bisher haben Graveyard und Midnight Tower je drei, weil dort die meisten Wiederholungen anfallen: der Rang öffnet erst danach das nächste Gebiet.
 
+- **Abwechslung (seit 0.67.0):** Jedes Gebiet hat mindestens vier verschiedene Gegner, jede Nacht mindestens drei, und nie kommt derselbe zweimal hintereinander (`Run.another`). Gäste aus anderen Gebieten stehen in `Area.Guests` und haben dort eigene Kraft (`strong`). Ein Test zählt nach.
 - Eine Nacht hat einen Namen, eigene Gegner (auch Gäste aus anderen Gebieten, wo es passt) und auf halbem Weg einen Champion mit mehr Leben und anderen Skills. Zahl der Kämpfe, Gold und Boss bleiben gleich, damit Tempo und Wirtschaft gleich bleiben.
 - Sie wechseln sich ab, nach der letzten kommt einmal der gewöhnliche Lauf (`Profile.Nights`). Der erste Besuch ist immer gewöhnlich.
 - `TestNightsAreFair` prüft, dass jede ungefähr so gut zu gewinnen ist wie ein gewöhnlicher Lauf.
@@ -181,7 +182,7 @@ Dazu gehören Bilder: die Karte (ein Maler wie `art/map_dusk.py`, angemeldet in 
 - `Profile.Gone` sagt, dass Riva fort ist, in allen Welten und auf allen Bildern. `Profile.Duo` fragt danach. Die fünfte Welt muss sie dort zurückholen.
 - **Antworten:** Eine Folie kann zwei Knöpfe haben (`Slide.Button`, `Slide.Other`). Mit `Asks` wird die erste Antwort gespeichert (`Profile.Answers`), und eine spätere Folie mit `After` zeigt das passende Bild. `Reply` antwortet, bevor es weitergeht, und `Stands` hält eine stille Folie fest. Die erste Frage ist, wer am Fenster schläft (`window`).
 - Gemessen im Finale: Langsame, durchschnittliche und gute Spieler gewinnen je 40 von 40, in 42, 29 und 23 s.
-- **Bilder:** Landschaften `art/scene_case.py`, Dinge am Rand `art/desk.py`, Karte `art/map_case.py`, Standbilder `art/story_case.py` und `art/story_verdict.py`, blasse Gäste `art/grey.py` (nach jedem Neubau von `scrapcat` oder `patchwork` noch einmal laufen lassen). `CASE=<Teil> node art/shots/shoot.js dist/web /tmp/shots art/shots/case.js` geht alles durch.
+- **Bilder:** Landschaften `art/scene_case.py`, Dinge am Rand `art/desk.py`, Karte `art/map_case.py`, Standbilder `art/story_case.py` und `art/story_verdict.py`, blasse Gäste `art/grey.py` (nach jedem Neubau von `scrapcat`, `patchwork` oder `doorman` noch einmal laufen lassen). `CASE=<Teil> node art/shots/shoot.js dist/web /tmp/shots art/shots/case.js` geht alles durch.
 
 **Schlafen:** Gegner der zweiten Welt fallen nicht um, sie schlafen ein (Animation `nap`). Der Night Mayor schläft bei halben HP kurz ein, und ein Treffer mit genug Schaden weckt ihn (`NapHit`, `core/twist.go`).
 

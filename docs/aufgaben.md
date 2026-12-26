@@ -84,7 +84,7 @@ Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, e
 | 65 | Skills ausbalancieren, Zusammenspiel verschiedener Skills stärken: Simulation aller Builds, danach Werte (neu: `core/builds_test.go`; `docs/skills/skills.json`, `TUNE` in `art/skilldata.py`, `core/skills.json`; bei Bedarf `core/effect.go`, `core/skill.go`). Bei Konflikten in `core/skills.json` neu erzeugen, nicht mischen | Projekt, `claude/project-thread-80q4km` | fertig 26.12.2026, 0.65.0 |
 | 66 | Sternenkarte: Das Schiff fliegt von Planet zu Planet, statt die Welten durchzuschalten (neu: `core/chart.go`, `chart.go`, `art/chart.py`; kleine Haken in `core/map.go`, `core/content.go`, `pictures.go`, `draw.go`, `core/guide.go`). Jede Welt in `Worlds` braucht danach einen Platz in `Regions`, ein Test meldet fehlende | Projekt, `claude/project-thread-f9252l` | fertig 26.12.2026, 0.60.0 |
 | 68 | Chance auf den seltenen Skill vor dem Start zeigen, Scout-Schritt auch für eine Niederlage beim Boss (`core/scout.go`, `core/run.go`, `goals.go`, `fight.go`) | Projekt, `claude/project-thread-ebxf33` | fertig 26.12.2026, 0.59.0 |
-| 69 | Mehr verschiedene Gegner: jedes Gebiet hat mindestens vier, jede Nacht mindestens drei, nie zweimal derselbe hintereinander. Acht neue Figuren (neu: `art/dandelion.py`, `gnome.py`, `toast.py`, `sloth.py`, `rabbit.py`, `brick.py`, `penguin.py`, `weathercock.py`), Gäste aus anderen Gebieten (`Guests` und `nights` in `core/content.go`, `core/finale.go`, `world.go`, `docs/skills/skills.json`) | Projekt, `claude/project-thread-f9252l` | belegt 26.12.2026 |
+| 69 | Mehr verschiedene Gegner: jedes Gebiet hat mindestens vier, jede Nacht mindestens drei, nie zweimal derselbe hintereinander. Acht neue Figuren (neu: `art/dandelion.py`, `gnome.py`, `toast.py`, `sloth.py`, `rabbit.py`, `brick.py`, `penguin.py`, `weathercock.py`), Gäste aus anderen Gebieten (`Guests` und `nights` in `core/content.go`, `core/finale.go`, `world.go`, `docs/skills/skills.json`) | Projekt, `claude/project-thread-f9252l` | fertig 26.12.2026, 0.67.0 |
 | 70 | Fünfter Akt, das Ende der ersten Saga (Achtung, Spoiler: Martin nichts davon verraten): fünfte Welt, eine neue Kampfregel, neues Skill-Set, Gebiete, Finale; öffnet dabei das Finale des vierten Akts (`core/content.go`, `core/finale.go`, `core/run.go`, `docs/skills/skills.json`, `fight.go`, `world.go`, `art/`) | Projekt, `claude/project-thread-v8fm66` | belegt 26.12.2026 |
 
 Höchstens zwei Gebiete gleichzeitig. Aufgabe 1 zuerst, denn jedes weitere Gebiet macht den Start sonst schwerer.
@@ -101,12 +101,12 @@ Skills, Gegner und Werte stehen schon in `core/skills.json`. Es fehlen Bilder, Z
 
 | Gebiet | Set-Id | Gegner | Boss |
 |---|---|---|---|
-| Broken Quarry | `earth` | Pebbler, Mudling | Quarry King |
+| Broken Quarry | `earth` | Pebbler, Mudling, Brick | Quarry King |
 | Mosswood | `forest` | Sprig, Bristle, Sporecap | Old Stag |
-| Silent Lake | `frost` | Snowhare, Ice Fisher, Frozen Sailor | Lake Queen |
+| Silent Lake | `frost` | Snowhare, Ice Fisher, Frozen Sailor, Penguin | Lake Queen |
 | Dusk Rooftops | `shadow` | Pickpocket, Soot Owl, Lamplighter | Night Mayor |
-| Glass Fair | `illusion` | Mirror Monkey, Card Shark, Ticket Man | Ringmaster |
-| Thunder Mast | `storm` | Sparkfly, Deckhand | Old Captain |
+| Glass Fair | `illusion` | Mirror Monkey, Card Shark, Ticket Man, Rabbit in a Hat | Ringmaster |
+| Thunder Mast | `storm` | Sparkfly, Deckhand, Weathercock | Old Captain |
 | The Mute Opera | `mesmer` | Usher, Prompter, Understudy | The Diva |
 | Neon Alley | `neon` | Scrapcat, Doorman, Patchwork | Mainframe |
 

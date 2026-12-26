@@ -418,13 +418,16 @@ type look struct {
 }
 
 var looks = map[string]look{
-	"Hopper":      {"hopper", rl.White},
-	"Blue Hopper": {"blue", rl.White},
-	"Locust":      {"locust", rl.White},
+	"Hopper":       {"hopper", rl.White},
+	"Blue Hopper":  {"blue", rl.White},
+	"Locust":       {"locust", rl.White},
+	"Dandelion":    {"dandelion", rl.White},
+	"Garden Gnome": {"gnome", rl.White},
 
 	"Wick":           {"wick", rl.White},
 	"Bellows":        {"bellows", rl.White},
 	"Slagback":       {"slagback", rl.White},
+	"Toast":          {"toast", rl.White},
 	"Foundry Mother": {"mother", rl.White},
 
 	"Windup":         {"windup", rl.White},
@@ -456,12 +459,13 @@ var looks = map[string]look{
 	"Captain Hoot":      {"sootowl", rl.Color{R: 255, G: 214, B: 150, A: 255}},
 	"Master Pickpocket": {"pickpocket", rl.Color{R: 255, G: 196, B: 214, A: 255}},
 
-	"Mirror Monkey":  {"monkey", rl.White},
-	"Card Shark":     {"cardshark", rl.White},
-	"Ticket Man":     {"ticketman", rl.White},
-	"Ringmaster":     {"ringmaster", rl.White},
-	"House Shark":    {"cardshark", rl.Color{R: 255, G: 206, B: 150, A: 255}},
-	"Seventh Monkey": {"monkey", rl.Color{R: 255, G: 190, B: 226, A: 255}},
+	"Mirror Monkey":   {"monkey", rl.White},
+	"Card Shark":      {"cardshark", rl.White},
+	"Ticket Man":      {"ticketman", rl.White},
+	"Rabbit in a Hat": {"rabbit", rl.White},
+	"Ringmaster":      {"ringmaster", rl.White},
+	"House Shark":     {"cardshark", rl.Color{R: 255, G: 206, B: 150, A: 255}},
+	"Seventh Monkey":  {"monkey", rl.Color{R: 255, G: 190, B: 226, A: 255}},
 
 	"Usher":            {"usher", rl.White},
 	"Prompter":         {"prompter", rl.White},
@@ -479,6 +483,7 @@ var looks = map[string]look{
 	"Ape":    {"ape", rl.White},
 	"Spider": {"spider", rl.White},
 	"Troll":  {"troll", rl.White},
+	"Sloth":  {"sloth", rl.White},
 	"Mantis": {"mantis", rl.White},
 
 	"Zombie":  {"zombie", rl.White},
@@ -495,6 +500,7 @@ var looks = map[string]look{
 
 	"Pebbler":         {"pebbler", rl.White},
 	"Mudling":         {"mudling", rl.White},
+	"Brick":           {"brick", rl.White},
 	"Quarry King":     {"quarryking", rl.White},
 	"Largest Pebble":  {"pebbler", rl.Color{R: 255, G: 210, B: 160, A: 255}},
 	"Wettest Mudling": {"mudling", rl.Color{R: 160, G: 210, B: 255, A: 255}},
@@ -502,12 +508,14 @@ var looks = map[string]look{
 	"Snowhare":      {"snowhare", rl.White},
 	"Ice Fisher":    {"icefisher", rl.White},
 	"Frozen Sailor": {"frozensailor", rl.White},
+	"Penguin":       {"penguin", rl.White},
 	"Lake Queen":    {"lakequeen", rl.White},
 	"Hare Referee":  {"snowhare", rl.Color{R: 255, G: 200, B: 220, A: 255}},
 	"Boot Breeder":  {"icefisher", rl.Color{R: 180, G: 230, B: 190, A: 255}},
 
 	"Sparkfly":     {"sparkfly", rl.White},
 	"Deckhand":     {"deckhand", rl.White},
+	"Weathercock":  {"weathercock", rl.White},
 	"Old Captain":  {"oldcaptain", rl.White},
 	"Rain Tourist": {"blue", rl.Color{R: 200, G: 255, B: 210, A: 255}},
 	"First Mate":   {"deckhand", rl.Color{R: 255, G: 200, B: 160, A: 255}},
@@ -530,7 +538,7 @@ var looks = map[string]look{
 }
 
 // greys are the figures that art/grey.py has paled, for the place that lost its colors.
-var greys = []string{"scrapcat", "patchwork"}
+var greys = []string{"scrapcat", "patchwork", "doorman"}
 
 func init() {
 	for _, name := range greys {

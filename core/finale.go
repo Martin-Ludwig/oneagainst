@@ -57,6 +57,15 @@ func FoesOf(s *Set) []EnemyKind {
 	return s.Enemies
 }
 
+// another picks one of the foes, but nobody twice in a row.
+func (r *Run) another(foes []EnemyKind) EnemyKind {
+	others := slices.DeleteFunc(slices.Clone(foes), func(k EnemyKind) bool { return k.Name == r.Enemy.Name })
+	if len(others) == 0 {
+		others = foes
+	}
+	return others[r.game.rng.IntN(len(others))]
+}
+
 // opponent is the kind of the foe that waits on the stage of the run.
 func (r *Run) opponent() EnemyKind {
 	if r.roam != nil {
@@ -68,11 +77,10 @@ func (r *Run) opponent() EnemyKind {
 	case r.Stage == r.Area.Stages/2:
 		return n.Champion
 	default:
-		return n.Foes[r.game.rng.IntN(len(n.Foes))]
+		return r.another(n.Foes)
 	}
 	if r.Stage < r.Area.Stages {
-		foes := r.Area.Foes()
-		return foes[r.game.rng.IntN(len(foes))]
+		return r.another(r.Area.Foes())
 	}
 	return r.Area.Boss
 }

@@ -1,6 +1,6 @@
 # The Adventures of Tau & Riva: Skills
 
-113 Skills in 16 Sets, 127 Stufen (so viele Bilder), 55 Gegner. Alles baut auf denselben 16 Zuständen auf, deshalb bleibt jeder Skill reine Datei.
+113 Skills in 16 Sets, 127 Stufen (so viele Bilder), 63 Gegner. Alles baut auf denselben 16 Zuständen auf, deshalb bleibt jeder Skill reine Datei.
 
 Als Erstes bauen: **Basic + Fire**. Die Reihenfolge danach steht am Ende.
 
@@ -167,6 +167,8 @@ Lichtung im Abendlicht mit hohem Gras und Blumen, Sonnenstrahlen fallen schräg 
 |---|---|---|---|
 | **Hopper**<br>Grüner Grashüpfer auf den Hinterbeinen | 100 Leben<br>25 % Power<br>0,7 s Pause | Blade | Nur Angriffe mit langen Pausen: zum Lernen des Takts |
 | **Blue Hopper**<br>Blauer Hüpfer mit Blattschild | 125 Leben<br>30 % Power<br>0,6 s Pause | Quick Jab, Guard | Schützt sich kurz. Große Treffer erst nach dem Schild |
+| **Dandelion**<br>Pusteblume mit Gesicht, hält vor jedem Windstoß die Luft an | 95 Leben<br>24 % Power<br>0,9 s Pause | Quick Jab, Heavy Swing | Wartet lange und schlägt dann groß zu: unterbrechen |
+| **Garden Gnome**<br>Gartenzwerg mit Spaten, bewegt sich nur, wenn keiner hinsieht | 110 Leben<br>24 % Power<br>0,7 s Pause | Blade, Breather | Holt einmal tief Luft und heilt sich: vorher Druck machen |
 | Boss: **Locust**<br>Große Heuschrecke mit Dornenarmen | 190 Leben<br>30 % Power<br>0,4 s Pause | Blade, Poison, Heavy Swing | Sammelt Kraft für Poison. Der Moment für Kick oder Guard |
 
 ## Fire
@@ -214,6 +216,7 @@ Verlassene Gießerei am Rand eines Lavafelds, umgestürzte Schmelzkessel, orange
 | **Wick**<br>Kleiner Kerzengeist mit Dochtfrisur | 115 Leben<br>32 % Power<br>0,55 s Pause | Ember Fists | Brennt den Helden an. Lässt man ihn gewähren, wächst die Glut |
 | **Bellows**<br>Wandelnder Blasebalg auf drei Beinen | 150 Leben<br>34 % Power<br>0,7 s Pause | Quick Jab, Kindling | Pumpt Kraft für Kindling: vorher unterbrechen, dann bleibt auch die Glut aus |
 | **Slagback**<br>Schildkröte aus erstarrter Schlacke | 165 Leben<br>34 % Power<br>0,8 s Pause | Blade, Ash Cloak | Wer ihn schlägt, brennt. Große Einzeltreffer statt vieler kleiner |
+| **Toast**<br>Scheibe Toast mit Butter, springt immer eine Sekunde zu früh | 100 Leben<br>28 % Power<br>0,45 s Pause | Ember Fists, Kindling | Schnell, hält aber wenig aus |
 | Boss: **Foundry Mother**<br>Riesiger lebender Schmelzkessel mit Ofentür als Maul | 250 Leben<br>39 % Power<br>0,4 s Pause | Ember Fists, Kindling, Flashpoint, Sunfall | Sammelt Glut für Flashpoint. Debuffs abschütteln, bevor sie zündet |
 
 ## Wild
@@ -264,6 +267,7 @@ Dichter Dschungel am Morgen, Lianen, große Blätter und ein ferner Wasserfall. 
 | **Ape**<br>Grauer Affe mit breiter Brust | 120 Leben<br>34 % Power<br>0,55 s Pause | Quick Jab, Ape Roar | Trommelt sich stark und stört dabei den Ring des Helden |
 | **Spider**<br>Haarige Spinne mit Giftzähnen | 120 Leben<br>34 % Power<br>0,55 s Pause | Blade, Viper Kiss | Beißt schnell und oft. Gift abschütteln |
 | **Troll**<br>Dicker Troll mit Schildkrötenpanzer | 155 Leben<br>43 % Power<br>0,9 s Pause | Blade, Turtle Shell | Lange Pausen, dicker Panzer. Während der Pause groß zuschlagen |
+| **Sloth**<br>Faultier mit sehr langen Armen, schläft im Kampf ein | 140 Leben<br>33 % Power<br>1,3 s Pause | Blade, Croc Bite | Sehr lange Pausen, sehr harte Bisse |
 | Boss: **Mantis**<br>Riesige Gottesanbeterin mit Sichelarmen | 240 Leben<br>41 % Power<br>0,35 s Pause | Tiger Claw, Croc Bite, Two Wolves, Ape Roar | Wer blutet, wird gebissen. Blutung abschütteln oder Croc Bite unterbrechen |
 
 ## Earth
@@ -308,6 +312,7 @@ Aufgegebener Steinbruch in Ocker und Grau, Holzkräne über tiefen Terrassen. St
 |---|---|---|---|
 | **Pebbler**<br>Kiesel mit Armen und schlechter Laune | 120 Leben<br>42 % Power<br>0,6 s Pause | Quick Jab, Rockslide | Der Steinschlag ist sein großer Zug. Bis dahin Kick aufheben |
 | **Mudling**<br>Schlammklumpen mit zwei Augen | 155 Leben<br>42 % Power<br>0,75 s Pause | Blade, Mud Bath | Heilt sich langsam. Mud Bath unterbrechen |
+| **Brick**<br>Ziegel mit Dach und Schornstein, sucht sein Haus | 145 Leben<br>31 % Power<br>0,7 s Pause | Quick Jab, Heavy Foot | Macht Cracked. Danach nur noch abwehren |
 | Boss: **Quarry King**<br>Golem aus Quadern mit einem Kran als Arm | 275 Leben<br>51 % Power<br>0,6 s Pause | Stone Maul, Bedrock, Shield Crash, Heavy Foot | Sein Schild wird zur Waffe. Schild zerschlagen, bevor er ihn wirft |
 
 ## Forest
@@ -443,6 +448,7 @@ Zugefrorener See in blauer Stunde, alte Schiffe stecken schräg im Eis. Nordlich
 | **Snowhare**<br>Weißer Hase mit Schal | 110 Leben<br>36 % Power<br>0,45 s Pause | Quick Jab, Snowball | Die Kugel kommt mit dem nächsten Treffer zurück. Früh unterbrechen |
 | **Ice Fisher**<br>Vermummter Angler mit Laterne | 145 Leben<br>39 % Power<br>0,7 s Pause | Ice Pick, Cold Breath | Bremst den Helden. Sofort-Skills sind davon nicht betroffen |
 | **Frozen Sailor**<br>Matrose im Eisblock | 155 Leben<br>40 % Power<br>0,7 s Pause | Blade, Igloo | Baut sich ein Iglu. Unterbrechen oder das Schild zerschlagen |
+| **Penguin**<br>Pinguin mit Schaufel, räumt Wege, wo keiner geht | 135 Leben<br>29 % Power<br>0,8 s Pause | Blade, Cold Heart | Selten, aber schwer. Die Pausen nutzen |
 | Boss: **Lake Queen**<br>Eiskönigin, halb Schiff, halb Frau | 250 Leben<br>46 % Power<br>0,45 s Pause | Ice Pick, Cold Breath, Icicle Drop, Cold Heart | Verlangsamt und lässt dann Icicle Drop fallen. Die lange Ladezeit ist das Fenster |
 
 ## Shadow
@@ -531,6 +537,7 @@ Nächtlicher Jahrmarkt aus Spiegeln und buntem Glas, ein stillstehendes Riesenra
 | **Mirror Monkey**<br>Affe mit Spiegelfell | 110 Leben<br>41 % Power<br>0,5 s Pause | Glass Shard, Body Double | Erst die Doubles mit billigen Hieben wegschlagen |
 | **Card Shark**<br>Hai im Frack mit Kartendeck | 130 Leben<br>44 % Power<br>0,55 s Pause | Quick Jab, Card Trick | Eine Karte fehlt noch: Grün kommt mit dem nächsten Treffer |
 | **Ticket Man**<br>Kassierer mit drehbarem Kopf | 145 Leben<br>44 % Power<br>0,65 s Pause | Blade, Wrong Door | Schickt den nächsten Zug ins Leere. Keinen Finisher verschwenden |
+| **Rabbit in a Hat**<br>Kaninchen in einem Zylinder, will nicht heraus | 120 Leben<br>27 % Power<br>0,55 s Pause | Quick Jab, Grand Mirage | Spart auf den großen Trick: unterbrechen |
 | Boss: **Ringmaster**<br>Zirkusdirektor aus Glas mit fünf Spiegelbildern | 240 Leben<br>49 % Power<br>0,4 s Pause | Glass Shard, Mirror Tea, Falling Glass, Grand Mirage | Seine Doubles sind Schutz und Munition. Klein treffen, dann groß |
 
 ## Storm
@@ -571,6 +578,7 @@ Schiffsmasten und Blitzableiter ragen aus einem Wolkenmeer, dazwischen Hängebr�
 |---|---|---|---|
 | **Sparkfly**<br>Libelle mit glühendem Hinterteil | 100 Leben<br>49 % Power<br>0,4 s Pause | Static Touch | Schnell und nervös. Einmal unterbrechen nimmt ihr den Schwung |
 | **Deckhand**<br>Matrose mit geblähtem Mantel | 145 Leben<br>52 % Power<br>0,6 s Pause | Blade, Full Sail | Unter Haste kommen seine Züge schneller. Slow hebt das fast auf |
+| **Weathercock**<br>Wetterhahn, der nie weiß, wohin, und das selbstbewusst | 120 Leben<br>26 % Power<br>0,5 s Pause | Static Touch, Storm Kite | Unterbricht große Züge. Klein bleiben |
 | Boss: **Old Captain**<br>Kapitän mit Wolkenbart und Harpune | 250 Leben<br>60 % Power<br>0,4 s Pause | Static Touch, Warm Rain, Skysplitter, Storm Kite | Blitzt dem Helden in den großen Zug. Den Blitz abwehren |
 
 ## Clockwork
