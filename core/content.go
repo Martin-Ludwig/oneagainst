@@ -685,7 +685,7 @@ var scoutLines = map[string]string{
 	"lane":      "The tin was bigger than me this time.",
 	"noon":      "I find this tin every noon.",
 	"supper":    "It was under the table, next to a snail.",
-	"shelf":     "I looked under the lid, and it is cheese.",
+	"shelf":     "There was cheese under the lid.",
 	"plot":      "Both neighbours insisted that I take it.",
 	"hedge":     "I rang, and the tin was put outside.",
 	"hall":      "They voted that I had found it already.",
@@ -762,7 +762,7 @@ var Quests = []Quest{
 	{"ticks", "Inspector Stamp", "Everything that goes home gets a tick.", beatFoes(20, "parcel"), Reward{Scrap: 6}, ""},
 	{"look", "Trader", "I won't sell it, just let me look.", winRuns(1, "mail"), Reward{Gold: 120}, ""},
 	{"lamplight", "Keeper", "Two buckets for the lighthouse, please.", winRuns(1, "freight"), Reward{Shards: 1}, ""},
-	{"floor", "Lookout", "Light on floor thirteen, and there's no such floor.", winRuns(1, "office"), Reward{Shards: 1}, ""},
+	{"floor", "Lookout", "Light on floor thirteen, which does not exist.", winRuns(1, "office"), Reward{Shards: 1}, ""},
 }
 
 // halfway is what somebody says in the fight once half of a quest is done.
@@ -2002,7 +2002,7 @@ var greenSpots = []Spot{
 		{"mail", "Miller: Dreamed of flour, woke up to snow."},
 		{"freight", "Miller: Even my well's gone salty today."},
 		{"drawer", "Miller: Two bowls of soup, as you always say."},
-		{"noses", "Miller: Forty carrots ordered, and no horse."},
+		{"noses", "Miller: Who orders forty carrots without a horse?"},
 		{"crystal", "Miller: I said hello, the hill said it back."},
 		{"dawn", "Miller: Waved when you flew over, then I dozed."},
 		{"dawn", "Miller: Tuesday again, I've missed it."},
@@ -2313,7 +2313,7 @@ var Worlds = []World{
 		{Key: "challenges", Name: "High Water Mark", Text: "Finish every challenge of this world", count: challengesDone},
 	}},
 	{ID: "case", Name: "Case 400", Areas: caseAreas, Finale: nowServing, Spots: caseSpots, After: "bath", Rank: 11, Arrival: caseArrival, Meeting: caseMeeting, Ending: verdict, Table: "court", Blanket: halfABlanket, Serving: 397, Host: Tale{
-		{"shade", "Miller", "Please find out where my shade went.", beatFoes(20, "square"), Reward{Gold: 200, Supplies: 5}, "Rolled up with the meadow, and still cool."},
+		{"shade", "Miller", "Please find out where my shade went.", beatFoes(20, "square"), Reward{Gold: 200, Supplies: 5}, "It's still cool from being rolled up."},
 		{"blanket", "Smith", "Baby only sleeps in a red blanket.", beatFoes(20, "alley"), Reward{Gold: 220, Supplies: 5}, "Baby's asleep, whisper."},
 		{"numbers", "Lookout", "They're numbering my stars, stop them.", stopThem(20, "office"), Reward{Gold: 240, Supplies: 5}, "Numbers crossed out, stars greeted."},
 	}, Aims: Aims{
@@ -2462,7 +2462,7 @@ var (
 	}
 	roamBoard = []string{"Board: The chest opens for whoever helps three neighbours."}
 	roamLast  = []string{
-		"The Old Gavel: Last lot of the day, and no bids so far.",
+		"The Old Gavel: Last lot of the day! Any bids?",
 		"Riva: Is that hammer running an auction?",
 		"The Old Gavel: One chest! I hit everybody who does not bid.",
 	}

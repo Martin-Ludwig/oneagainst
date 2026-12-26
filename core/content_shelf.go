@@ -72,13 +72,13 @@ var shelfAreas = []Area{
 		Supplies: 9, Stages: 9, Gold: 38, Opening: shelfArrival, Midway: Midway{After: 4, Scene: shelfFound}, Guests: []EnemyKind{warmSailor}, Hails: []string{
 			"Drifter: Just passing through.",
 			"Tau: Have you seen a boat?",
-			"Drifter: Nine years ago, or a minute, it was snoring.",
+			"Drifter: One came by snoring, some year or other.",
 		}, Words: []string{
 			"Undertow: I carry whoever is too tired to swim.",
 			"Riva: That was nice, for one night.",
-			"Undertow: Then stay, and I will fold your faces.",
+			"Undertow: Stay a while, I will fold your faces.",
 			"Tau: She can sleep at home, we've got a bed.",
-			"Undertow: Everyone drifts off, so I hold on tight.",
+			"Undertow: Everyone drifts off, let me hold you.",
 		}, Challenges: []Challenge{
 			{"boss", beatBoss("The Undertow")},
 			{"hold", holdOn(4)},
@@ -118,15 +118,15 @@ func beatHer(area string) Task {
 
 // shelfTale is what two of them ask for. Neither holds up the end.
 var shelfTale = Tale{
-	{"old_shells", TextOldCobalt, "Tell my old shells I said hello.", beatFoes(8, "shelf"), Reward{Gold: 400, Supplies: 6}, "Did the small one behave, she never did."},
-	{"left_boot", "Old Captain", "Please ask her for my left boot.", beatHer("shelf"), Reward{Gold: 400, Scrap: 3}, "It is wet, but it is mine."},
+	{"old_shells", TextOldCobalt, "Tell my old shells I said hello.", beatFoes(8, "shelf"), Reward{Gold: 400, Supplies: 6}, "The small one never behaved, did she wave?"},
+	{"left_boot", "Old Captain", "My left boot, the sea has it, ask her.", beatHer("shelf"), Reward{Gold: 400, Scrap: 3}, "Wet she is, and mine she is."},
 }
 
 var shelfFinds = []Part{
 	{Key: "buttonshell", Area: "shelf", Name: "Button-sized shell", Clue: "Somebody small walked out of it at the front.",
-		Speaker: TextOldCobalt, Line: "That was me at nine, and I was awful.",
+		Speaker: TextOldCobalt, Line: "I moved out of that one at nine, dear.",
 		Before: Scene{Key: "folded", Slides: []Slide{
-			{Key: "shelf_folded", Lines: []string{"Undertow: Come and visit, and bring your boots."}},
+			{Key: "shelf_folded", Lines: []string{"Undertow: Come and visit, any night you like."}},
 			{Key: "shelf_wave", Lines: []string{"Riva: We'll come on Sundays, and go home again."}},
 		}}},
 }
@@ -148,13 +148,13 @@ var (
 		{Key: "shelf_introduce", Lines: []string{"Old Cobalt: These are mine, I am introducing her."}},
 		{Key: "shelf_four", Button: "Go on", Looks: []Look{
 			{"Small", "Old Cobalt: I kept a pebble in this one."},
-			{"Dented", "Old Cobalt: That was a boat, and I was right."},
+			{"Dented", "Old Cobalt: That was a boat, I wore it well."},
 			{"Pretty", "Old Cobalt: Everybody liked me best in that one."},
 			{"Big", "Old Cobalt: I left it on Tuesday, it is still warm."},
 		}},
 		{Key: "shelf_along", Lines: []string{"Riva: Which one is you?", "Old Cobalt: None, dear, I am the one who walked out."}},
 		{Key: "shelf_empty_bowl", Lines: []string{"Riva: I had 399 of them.", "Old Cobalt: Then you are very good at walking."}},
-		{Key: "shelf_blue", Lines: []string{"Old Cobalt: Blue, like mine, so you will fit in here.", "Tau: She fits in upstairs, too."}},
+		{Key: "shelf_blue", Lines: []string{"Old Cobalt: Blue like mine, you will fit in here.", "Tau: She fits in upstairs, too."}},
 		{Key: "shelf_hold_on", Button: "Hold on"},
 	}}
 	// shelfHome is the breakfast. It waits for nothing but the victory.
