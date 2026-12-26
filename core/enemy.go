@@ -35,6 +35,13 @@ type Enemy struct {
 	stamps   stampPlan     // its own rules, empty if it goes by those of the area
 	inspects bool          // it runs out of ink in the end
 
+	Dozes time.Duration // time left asleep, because of a helper
+	Herd  *Herd         // nil if it does not count
+	taped bool          // it has taped a skill of the hero
+	tapes bool          // it is about to
+	seen  int           // of its own moves that landed, for its rule
+	told  int           // and of its empty drawers
+
 	little      []EnemyKind // those it sends once half of its HP is gone
 	past        []moment    // the last seconds, the oldest first
 	sinceMoment time.Duration
@@ -64,6 +71,14 @@ func newEnemy(k EnemyKind, stage int, boss bool) Enemy {
 	if k.files {
 		e.Cabinet = &Cabinet{shut: cabinetShut}
 	}
+	switch {
+	case k.wraps:
+		e.Paper = &Paper{Layers: paperLayers}
+	case k.counts:
+		e.Herd = &Herd{landed: -1}
+	case k.sits:
+		e.Barrel = &Barrel{}
+	}
 	if k.answer != nil {
 		e.answer, e.even = k.answer.ID, true
 		e.Chains = append(e.Chains, Chain{Skill: k.answer})
@@ -74,8 +89,12 @@ func newEnemy(k EnemyKind, stage int, boss bool) Enemy {
 // act starts the next move after a pause. An interrupted enemy is dazed for a
 // moment and leaves that skill alone until it is steady again.
 func (e *Enemy) act(dt time.Duration, hero *Fighter, rng *rand.Rand) {
+	e.house(dt, hero, rng)
 	if e.Asleep > 0 {
 		e.nap(dt, hero)
+		return
+	}
+	if e.Dozes = max(e.Dozes-dt, 0); e.Dozes > 0 {
 		return
 	}
 	e.fighting += dt
@@ -124,7 +143,7 @@ func (e *Enemy) choose(hero *Fighter, rng *rand.Rand) int {
 	}
 	var ready []int
 	for i, c := range e.Chains {
-		if i == 0 || i == e.shy || c.Cooldown > 0 || c.Skill.ID == e.answer {
+		if i == 0 || i == e.shy || c.Cooldown > 0 || c.Empty || c.Skill.ID == e.answer {
 			continue
 		}
 		if c.Stage > 0 {

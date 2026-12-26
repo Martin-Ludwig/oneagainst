@@ -71,6 +71,9 @@ func (p *Profile) PartsFound() int {
 
 // Aim is what the player is after in the whole game.
 func (p *Profile) Aim() string {
+	if step := p.home(); step != nil {
+		return step.Aim
+	}
 	w := p.Here()
 	missing := slices.ContainsFunc(w.parts(), func(part *Part) bool { return !p.Has(part) })
 	switch ahead := p.Ahead(); {
@@ -160,6 +163,9 @@ func (g *Game) showParts(w *World, back func()) {
 		}},
 		Button{Label: textBack, Area: Corner, Do: back},
 	)
+	if p := &g.Profile; w == p.Here() && p.Gone() && len(w.parts()) <= 3 { // there is room for it
+		s.Buttons = append(s.Buttons, Button{Label: TextBowl, Area: BowlArea, Do: g.warm})
+	}
 	s.Buttons = append(s.Buttons, g.worldButton(w, func(other *World) { g.showParts(other, back) })...)
 	g.Screen = s
 }
@@ -178,6 +184,9 @@ func (g *Game) worldButton(w *World, show func(*World)) []Button {
 		{Label: textOtherWorld, Key: KeyL, Passed: true, Do: turn(-1)},
 	}
 }
+
+// BowlArea is where the second bowl stands while somebody is gone.
+var BowlArea = Rect{16, 202, 196, 122}
 
 // worldArea is where the name of a world stands.
 var worldArea = Rect{76, 0, 236, 72}

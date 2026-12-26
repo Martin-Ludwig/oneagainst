@@ -10,6 +10,10 @@ type Shake struct {
 	Lasts  time.Duration // no longer than this, 0 if there is none
 	Arm    bool          // she keeps her cloth in the arm and touches that
 	Averse bool          // they look into different directions
+	Alone  bool          // he holds out his fist and nobody is there
+	Helped bool          // this once a helper is
+	Twice  bool          // both fists meet twice, since she had to practise alone
+	Firm   bool          // no press ends it
 }
 
 // On reports whether they still greet each other.
@@ -18,12 +22,16 @@ func (s Shake) On() bool { return s.Age < s.Lasts }
 // shake is how they greet each other by now. There is nobody to greet before the first
 // finale. A later act adds its own way here.
 func (p *Profile) shake() Shake {
-	if !p.Duo() {
+	switch {
+	case !p.met():
 		return Shake{}
+	case p.Gone():
+		return Shake{Lasts: shakeLasts, Alone: true}
 	}
 	return Shake{
 		Lasts:  shakeLasts,
 		Arm:    p.saw(lowArrival) && !p.saw(bathEnding),
 		Averse: p.saw(quarrel) && !p.saw(promise),
+		Twice:  p.Returned(),
 	}
 }

@@ -256,8 +256,8 @@ def check_set(t):
             bad(w, "a synergy without a skill of the set")
     if t["id"] != "basic" and not any(SKILLS[i]["set"] != t["id"] for y in t["synergies"] for i in y["skills"] if i in SKILLS):
         bad(w, "no synergy with another set")
-    if not 2 <= len(t["enemies"]) + len(guests) <= 3:
-        bad(w, "needs 2 or 3 enemies")
+    if not 2 <= len(t["enemies"]) + len(guests) <= 5:
+        bad(w, "needs 2 to 5 enemies")
     seen = set()
     for k in t["enemies"] + [t["boss"]]:
         x = f"{w} enemy {k.get('id')}"

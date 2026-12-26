@@ -30,6 +30,12 @@ type lineOfDay struct {
 // evening is what to see before the night.
 func (p *Profile) evening() Slide {
 	if p.Gone() {
+		if p.LostInARow == lostInARow && p.saw(depotArrival) {
+			return emptyBunk
+		}
+		if s, ok := p.helperAtHome(); ok {
+			return s
+		}
 		return lightLeftOn
 	}
 	w := p.Here()

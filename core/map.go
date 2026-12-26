@@ -125,6 +125,12 @@ func (p *Profile) spots(w *World) []*Spot {
 // finale is won and there is another world to fly to, the hardest area as long as that
 // world needs a higher rank, and nil if nothing is left.
 func (p *Profile) next(w *World) *Spot {
+	if step := p.home(); step != nil {
+		if s := w.spot(step.Spot); s != nil {
+			return s
+		}
+		return &w.Spots[0]
+	}
 	if p.shutAhead(w) != nil {
 		return w.spot(w.Areas[len(w.Areas)-1].ID)
 	}
@@ -290,6 +296,9 @@ func (m *Map) action() Button {
 	b := Button{Area: Rect{456, 392, 184, 88}}
 	back := func() { g.showMap(s.Key) }
 	switch a := s.Area(); {
+	case g.Profile.Calls(s):
+		step := g.Profile.home()
+		b.Label, b.Do = step.Label, func() { g.tellOnce([]Scene{step.Scene(&g.Profile)}, back) }
 	case s.Soon:
 		b.Label, b.Disabled, b.Why = textGo, true, TextMoreToCome
 	case a != nil:

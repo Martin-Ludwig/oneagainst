@@ -315,6 +315,9 @@ func (b *bot) run(a Area, l Loadout, seed uint64, each ...func(r *Run)) *Run {
 
 // press is what the player does in one frame of a run.
 func (b *bot) press(r *Run) Input {
+	if r.Speaking() {
+		return Input{Confirm: true}
+	}
 	in := b.play(&r.Hero, &r.Enemy.Fighter, frame)
 	if r.Hall != nil && r.Hall.Tired && (r.Hall.Almost > 0 || b.knows) { // it has understood
 		return Input{}

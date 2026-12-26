@@ -142,7 +142,9 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 			hit = true
 			damage := int(float64(t.Amount*max(t.Hits, 1)+t.more)*factor + 0.5)
 			l.Damage += damage
+			whole := foe.layers()
 			l.Blocked += foe.hurt(damage, max(t.Hits, 1))
+			f.Deeds.Torn += whole - foe.layers()
 		case doInterrupt:
 			if foe.interrupted() {
 				broke = true
@@ -176,8 +178,18 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 
 	d := &f.Deeds
 	d.Hardest = max(d.Hardest, l.Damage)
+	if !l.Missed {
+		d.Landed++
+		if early {
+			d.Clean++
+		}
+		if hit && foe.Barrel != nil && foe.Barrel.Aloft > 0 {
+			d.Aloft++
+		}
+	}
 	if early {
 		f.object(m)
+		f.peel()
 		d.Perfects++
 		d.Streak++
 	} else if !f.atOnce(i) {
@@ -277,6 +289,8 @@ func (f *Fighter) do(t todo, foe *Fighter) {
 		}
 	case doRewind:
 		f.rewind(foe)
+	case doLaugh:
+		f.laugh(foe, t.Amount)
 	case doGainEnergy:
 		f.Energy = addEnergy(f.Energy, t.Amount)
 	case doDrainEnergy:
@@ -372,6 +386,13 @@ func (f *Fighter) factor(foe *Fighter) float64 {
 	}
 	if f.Has(Weak) > 0 {
 		product = product * float64(100-percent(Weak)) / 100
+	}
+	if s := foe.Barrel; s != nil {
+		if s.Aloft > 0 {
+			product *= aloftHits
+		} else {
+			product *= seatedHits
+		}
 	}
 	return product
 }

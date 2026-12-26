@@ -62,8 +62,8 @@ func (p *Profile) has(scene string) bool { return slices.Contains(p.Seen, scene)
 // met reports whether the first finale has shown who the other one is.
 func (p *Profile) met() bool { return p.saw(ending) }
 
-// Gone reports whether she has left. The next act has to bring her back here.
-func (p *Profile) Gone() bool { return p.saw(verdict) }
+// Gone reports whether she has left. The end of the next act brings her back.
+func (p *Profile) Gone() bool { return p.saw(verdict) && !p.Returned() }
 
 // Duo reports whether both heroes fight. While he is alone he uses all four pieces.
 // Everything that shows or names her goes by this.

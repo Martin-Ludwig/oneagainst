@@ -35,14 +35,16 @@ type Run struct {
 
 	Tide   *Tide   // nil anywhere but on the world that has them
 	Stamps *Stamps // nil anywhere but where rules are stamped
+	Ring   *Ring   // the helpers beside it, nil anywhere but in the last world of the first saga
 	Hall   *Hall   // the audience, nil anywhere but in the opera at night
 
 	Turn  int   // grows whenever another enemy steps up within a stage
 	Twist Twist // the surprise of the boss
 	Words Words // before the fight with the boss
 
-	Shake  Shake  // before the first fight
-	Moment Moment // what the heroes do for each other in this fight
+	Shake    Shake  // before the first fight
+	Returned bool   // she is back, in the finale of the first saga
+	Moment   Moment // what the heroes do for each other in this fight
 
 	Time time.Duration // spent fighting
 
@@ -82,6 +84,11 @@ func (g *Game) startRun(a Area) {
 	g.save()
 	r := &Run{Area: a, Night: night, Level: 1, Hero: g.Profile.hero(g.Profile.Loadout), game: g}
 	r.Shake = g.Profile.shake()
+	if p := &g.Profile; a.Search && r.Shake.Alone && !p.has(bumpKey) {
+		r.Shake.Helped = true
+		p.Seen = append(p.Seen, bumpKey)
+		g.save()
+	}
 	r.open()
 }
 
@@ -94,13 +101,20 @@ func (r *Run) open() {
 		r.hints = !g.Profile.beaten(w.Areas[0].ID)
 	}
 	r.Hero.Watched = r.Hero.Duo && a.Alone
-	r.Hero.Duo = r.Hero.Duo && !a.Alone
+	r.Hero.Duo = r.Hero.Duo && !a.Alone && !a.Rescue
+	r.Ring = g.Profile.newRing(a)
+	if r.Ring != nil && a.Rescue {
+		r.Shake = Shake{}
+	}
 	r.nextStage()
 	if a.Hall {
 		r.Hall = &Hall{}
 		r.Hero.PartnerSleeps, r.Shake = true, Shake{}
 		r.Enemy.floor = r.Enemy.MaxHP * tiredAt / 100
 		r.say(textBeLoud)
+	}
+	if a.Rescue {
+		r.Enemy.floor = r.Enemy.MaxHP * endsAt / 100
 	}
 	r.layout()
 	g.Screen = r
@@ -253,6 +267,10 @@ func (r *Run) leave() {
 		})
 	case r.won() && r.Area.Duel && !r.game.Profile.saw(WorldOf(r.Area).Ending): // the ship leaves, and in town one sees it
 		g.tellOnce([]Scene{WorldOf(r.Area).Ending}, func() {
+			if step := g.Profile.home(); step != nil {
+				g.showMap(step.Spot)
+				return
+			}
 			if r.first {
 				g.showLessons(r.Area, g.goHome)
 				return
@@ -273,7 +291,7 @@ func (r *Run) Update(in Input, dt time.Duration) {
 		return
 	}
 	if r.Shake.On() {
-		if !in.pressed() && !in.moved() && !in.Pause {
+		if r.Shake.Firm || !in.pressed() && !in.moved() && !in.Pause {
 			r.Shake.Age += dt
 			return
 		}
@@ -372,6 +390,9 @@ func (r *Run) advance(dt time.Duration) {
 	if r.Hall != nil && hero.Alive() {
 		r.listen(dt)
 	}
+	if r.Ring != nil {
+		r.cheer(dt)
+	}
 
 	r.react(low, dt)
 	switch {
@@ -380,6 +401,7 @@ func (r *Run) advance(dt time.Duration) {
 			break
 		}
 		r.game.Profile.ended(false)
+		r.aided()
 		if r.Stage == r.Area.Stages && r.Area.Scoutable() { // whoever got to the boss has not come for nothing
 			r.Scouted = r.game.scout(r.Area)
 		}
@@ -406,6 +428,9 @@ func (r *Run) advance(dt time.Duration) {
 		r.rush.watch(r)
 	}
 	r.watch(!enemy.Alive() && r.aside == nil)
+	if r.Outcome == Fighting {
+		r.rescue()
+	}
 }
 
 // cleared rewards a fallen enemy and moves on, or ends the run after the boss.
@@ -414,6 +439,7 @@ func (r *Run) cleared() {
 		r.pause, r.Outcome = 0, Won
 		return
 	}
+	r.game.Profile.Aided = ""
 	if r.roam != nil {
 		r.roam.beat(r)
 		if r.pause = stagePause; r.Stage == r.Area.Stages {
