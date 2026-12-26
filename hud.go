@@ -21,6 +21,11 @@ var (
 	amber = rl.Color{R: 255, G: 165, B: 58, A: 255}
 	good  = rl.Color{R: 150, G: 255, B: 150, A: 255}
 	bad   = rl.Color{R: 255, G: 120, B: 110, A: 255}
+
+	shut   = rl.Color{R: 52, G: 44, B: 64, A: 255}   // a button that does nothing now
+	veiled = rl.Color{R: 84, G: 76, B: 98, A: 255}   // what is not there yet
+	groove = rl.Color{R: 109, G: 99, B: 120, A: 255} // under a bar of progress
+	hollow = rl.Color{R: 74, G: 58, B: 78, A: 255}   // where HP are gone
 )
 
 // mark is a sign in the sheet.
@@ -222,16 +227,6 @@ func (h *hud) mark(name string, x, y, z float32, how style, c rl.Color) {
 	h.stamp(src, left, top, z, min(z, 3), c)
 }
 
-// level draws a sign that is filled from below up to the given share.
-func (h *hud) level(name string, x, y, z, share float32, c rl.Color) {
-	h.mark(name, x, y, z, line, c)
-	m := marks[name]
-	left, top := round(x-m.w*z/2), round(y-m.h*z)
-	h.stamp(rl.Rectangle{X: 1, Y: m.row, Width: m.w, Height: m.h}, left, top, z, 0, with(c, 0.3))
-	full := round(m.h * min(max(share, 0), 1))
-	h.stamp(rl.Rectangle{X: 1, Y: m.row + m.h - full, Width: m.w, Height: full}, left, top+(m.h-full)*z, z, 0, c)
-}
-
 // shine is a soft light behind something that calls for attention.
 func (h *hud) shine(x, y, w, height float32, c rl.Color) {
 	rl.BeginBlendMode(rl.BlendAdditive)
@@ -319,7 +314,7 @@ func (h *hud) leave(alpha float32) {
 func (h *hud) trail(stages, now int, x, y, gap float32, alpha float32) {
 	left := x - float32(stages-1)*gap/2
 	for i := 1; i <= stages; i++ {
-		cx, r, c := left+float32(i-1)*gap, float32(4), rl.Color{R: 109, G: 99, B: 120, A: 255}
+		cx, r, c := left+float32(i-1)*gap, float32(4), groove
 		if i <= now {
 			c = ivory
 		}

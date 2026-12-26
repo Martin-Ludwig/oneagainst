@@ -254,7 +254,9 @@ func (r *Run) advance(dt time.Duration) {
 
 	// The hero acts first; whoever falls does not strike back.
 	r.game.autoAttack(hero, &enemy.Fighter)
-	hero.advance(dt, &enemy.Fighter)
+	if enemy.Alive() { // an early finish may have beaten it, then nothing hurts the hero any more
+		hero.advance(dt, &enemy.Fighter)
+	}
 	if enemy.Alive() && hero.Alive() {
 		enemy.act(dt, hero, r.game.rng)
 		if m := enemy.Bar.Move; m != nil && enemy.Bar.Charged == 0 {
@@ -279,8 +281,7 @@ func (r *Run) advance(dt time.Duration) {
 	case len(enemy.little) > 0 && enemy.halved():
 		r.callLittle()
 	case enemy.naps && enemy.halved():
-		enemy.naps, enemy.Asleep = false, dt
-		enemy.Bar.Move = nil
+		enemy.fallAsleep()
 		r.say(textNap)
 	case enemy.mirrors && enemy.halved():
 		enemy.mirrors, hero.Mirrored = false, true

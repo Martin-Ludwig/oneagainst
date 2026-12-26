@@ -1,6 +1,7 @@
 package main
 
 import (
+	"strings"
 	"syscall/js"
 
 	"oneagainst/core"
@@ -74,6 +75,14 @@ func newInputReader() func() core.Input {
 		})
 	}
 
+	pressed := func(e js.Value) (in core.Input, known bool) {
+		key := e.Get("key").String()
+		if len(key) == 1 { // caps lock may be on
+			key = strings.ToLower(key)
+		}
+		in, known = keys[key]
+		return in, known
+	}
 	hold := func(in core.Input, down bool) {
 		held.Up = held.Up && !in.Up || in.Up && down
 		held.Down = held.Down && !in.Down || in.Down && down
@@ -81,7 +90,7 @@ func newInputReader() func() core.Input {
 		held.Right = held.Right && !in.Right || in.Right && down
 	}
 	listen(document, "keydown", func(e js.Value) {
-		in, known := keys[e.Get("key").String()]
+		in, known := pressed(e)
 		if !known || e.Get("ctrlKey").Bool() || e.Get("metaKey").Bool() || e.Get("altKey").Bool() {
 			return
 		}
@@ -91,7 +100,10 @@ func newInputReader() func() core.Input {
 			hold(in, true)
 		}
 	})
-	listen(document, "keyup", func(e js.Value) { hold(keys[e.Get("key").String()], false) })
+	listen(document, "keyup", func(e js.Value) {
+		in, _ := pressed(e)
+		hold(in, false)
+	})
 	listen(js.Global(), "blur", func(js.Value) { held, finger, pointer = core.Pad{}, nil, -1 }) // nobody tells when it ends
 
 	return func() core.Input {

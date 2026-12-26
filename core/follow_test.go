@@ -149,3 +149,15 @@ func TestPaidSkillsAreSingleMoves(t *testing.T) {
 		}
 	}
 }
+
+// A miss leaves nothing and takes nothing away.
+func TestAMissKeepsWhatWaits(t *testing.T) {
+	first, second := &Move{Follow: &Follow{}}, &Move{Follow: &Follow{}}
+	f := Fighter{Waiting: first}
+	if f.leave(second, true); f.Waiting != first {
+		t.Error("a miss left its follow-up")
+	}
+	if f.leave(second, false); f.Waiting != second {
+		t.Error("a hit did not")
+	}
+}

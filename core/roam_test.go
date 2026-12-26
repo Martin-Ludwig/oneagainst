@@ -133,7 +133,7 @@ func TestRoamDefeat(t *testing.T) {
 		send(t, g, r, Point{28, 28})
 		g.Update(Input{}, frame)
 		g.Update(Input{Confirm: true}, frame)
-		wait(g, burstShown+2*frame)
+		wait(g, BurstShown+2*frame)
 		g.Screen.(*Run).Hero.HP = 0
 		wait(g, backAfter+4*frame)
 		if g.Screen != Screen(r) {

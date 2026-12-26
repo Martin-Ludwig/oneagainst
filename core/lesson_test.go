@@ -150,3 +150,13 @@ func TestGoalsWaitForTheirEffect(t *testing.T) {
 		}
 	}
 }
+
+// Every place says what it needs, also one that waits for a finale.
+func TestEveryPlaceSaysWhatItNeeds(t *testing.T) {
+	p := newProfile()
+	for _, a := range Places() {
+		if p.Needs(a) == "" {
+			t.Errorf("%s says nothing", a.Place)
+		}
+	}
+}

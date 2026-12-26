@@ -23,9 +23,13 @@ func (browserStore) Load() (data []byte, err error) {
 	return []byte(v.String()), nil
 }
 
-func (browserStore) Save(data []byte) (err error) {
+func (browserStore) Save(data []byte) error { return store(saveKey, data) }
+
+func (browserStore) Aside(data []byte) error { return store(saveKey+".unreadable", data) }
+
+func store(key string, data []byte) (err error) {
 	defer recoverJS(&err)
-	js.Global().Get("localStorage").Call("setItem", saveKey, string(data))
+	js.Global().Get("localStorage").Call("setItem", key, string(data))
 	return nil
 }
 

@@ -82,6 +82,26 @@ func TestMidnightTurnsBack(t *testing.T) {
 	}
 }
 
+// Frames never take the same time. The hit that puts the boss to sleep is no reason to
+// wake up again, however long the next frame is.
+func TestTheNapOutlastsItsHit(t *testing.T) {
+	g, r := atBoss(t, "shadow")
+	r.Hero.HP, r.Hero.MaxHP = 5000, 5000
+	r.Enemy.HP = r.Enemy.MaxHP/2 - 1
+	r.Hero.Last = Landing{Move: &SkillByID("basic_blade").Stages[0], Damage: NapHit}
+	for i := range 60 {
+		g.Update(Input{}, frame-time.Duration(i%7)*time.Millisecond)
+		if r.Enemy.Asleep == 0 {
+			t.Fatalf("awake after %d frames", i)
+		}
+	}
+	r.Hero.Last = Landing{Move: &SkillByID("basic_blade").Stages[0], Damage: NapHit}
+	wait(g, 2*frame)
+	if r.Enemy.Asleep > 0 {
+		t.Error("a hard hit does not wake it")
+	}
+}
+
 func TestNightsTakeTurns(t *testing.T) {
 	for id, all := range nights {
 		g := NewGame(Options{})

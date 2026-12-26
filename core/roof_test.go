@@ -128,6 +128,7 @@ func TestOlderGamesSeeTheFinale(t *testing.T) {
 		if !ok || s.Slide().Key != first {
 			t.Fatalf("%T instead of the scene %s", g.Screen, first)
 		}
+		wait(g, slideAfter+frame)
 		g.Update(Input{Back: true}, 0)
 	}
 	win := func() {

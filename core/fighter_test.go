@@ -31,7 +31,7 @@ const (
 )
 
 // blade and the others are the skills of that loadout.
-var blade, bloodSkill, poisonSkill = SkillByID("basic_blade"), SkillByID("basic_blood"), SkillByID("basic_poison")
+var blade, poisonSkill = SkillByID("basic_blade"), SkillByID("basic_poison")
 
 // duel returns a hero with that loadout and a foe who does nothing.
 func duel(energy int) (hero, foe *Fighter) {

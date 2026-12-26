@@ -75,12 +75,13 @@ func (f *Fighter) follows(from, m *Move, foe *Fighter, early bool) bool {
 }
 
 // leave keeps the follow-up of m for the next move. The one that was waiting is
-// used up by now, or renewed. A miss does not count.
+// used up by now, or renewed. A miss changes nothing.
 func (f *Fighter) leave(m *Move, missed bool) {
 	switch {
+	case missed:
 	case m.Follow != nil:
 		f.Waiting = m
-	case !missed:
+	default:
 		f.Waiting = nil
 	}
 }

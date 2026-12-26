@@ -114,7 +114,7 @@ func (h *hud) equipment(g *core.Game, e *core.Equipment, view *scene) {
 	h.text(piece.Name, 16, 267, 4, 0, ivory)
 	h.text(piece.Describe(p.Level(e.Slot)), 16, 309, 2, 0, gold)
 	for i := range core.Improvements { // how good the piece is
-		x, c := 16+textWidth(piece.Name, 4)+22+float32(i)*18, rl.Color{R: 84, G: 76, B: 98, A: 255}
+		x, c := 16+textWidth(piece.Name, 4)+22+float32(i)*18, veiled
 		if i < p.Level(e.Slot) {
 			c = gold
 		}
@@ -169,7 +169,7 @@ func (h *hud) improve(p *core.Profile, slot int, b core.Button) {
 	x, y, w, height := float32(b.Area.X), float32(b.Area.Y)+6, float32(b.Area.W), float32(b.Area.H)-10
 	face, c, tint := ivory, ink, rl.White
 	if b.Disabled {
-		face, c, tint = rl.Color{R: 52, G: 44, B: 64, A: 255}, locked, rl.Color{R: 150, G: 144, B: 160, A: 255}
+		face, c, tint = shut, locked, rl.Color{R: 150, G: 144, B: 160, A: 255}
 	}
 	box(x, y, w, height, face)
 	price, ok := p.ImprovePrice(slot)
@@ -190,7 +190,7 @@ func (h *hud) price(b core.Button, scrap, raw int, gem *core.Gem) {
 	x, y := float32(b.Area.X)+float32(b.Area.W)/2, float32(b.Area.Y)
 	face, color, tint := ivory, ink, rl.White
 	if b.Disabled {
-		face, color, tint = rl.Color{R: 52, G: 44, B: 64, A: 255}, locked, rl.Color{R: 150, G: 144, B: 160, A: 255}
+		face, color, tint = shut, locked, rl.Color{R: 150, G: 144, B: 160, A: 255}
 	}
 	box(x-90, y+6, 180, float32(b.Area.H)-12, face)
 	if scrap == 0 && raw == 0 {

@@ -18,10 +18,10 @@ func TestResetStartsOver(t *testing.T) {
 	g, store := played(t)
 	tap(t, g, textReset)
 	tap(t, g, textErase)
-	if !unsaved(store) {
+	if len(store.data) > 0 {
 		t.Error("the saved game is still there")
 	}
-	want := loadProfile(nil)
+	want := newProfile()
 	want.AutoAttack = true // an option, not progress
 	if !reflect.DeepEqual(g.Profile, want) {
 		t.Errorf("left over: %+v", g.Profile)
@@ -29,6 +29,7 @@ func TestResetStartsOver(t *testing.T) {
 	if _, ok := g.Screen.(*Story); !ok {
 		t.Fatalf("a new game begins with %T", g.Screen)
 	}
+	wait(g, slideAfter+frame)
 	g.Update(Input{Back: true}, 0) // skips the story
 	p := NewGame(Options{Store: store}).Profile
 	if p.Rank != 1 || p.Gold != 0 || !p.AutoAttack {
@@ -49,7 +50,7 @@ func TestResetAsksFirst(t *testing.T) {
 			t.Fatal("nobody asks")
 		}
 		press(g)
-		if m, ok := g.Screen.(*Menu); !ok || m.Kind != OptionList || g.Profile.Rank != 7 || unsaved(store) {
+		if m, ok := g.Screen.(*Menu); !ok || m.Kind != OptionList || g.Profile.Rank != 7 || len(store.data) == 0 {
 			t.Errorf("%s does not lead back to the options with everything kept", name)
 		}
 	}

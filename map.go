@@ -389,7 +389,7 @@ func (h *hud) mapBar(p *core.Profile, m *core.Map) {
 	x, y, w, height := float32(b.Area.X), float32(b.Area.Y)+4, float32(b.Area.W)-4, float32(b.Area.H)-8
 	face, c := ivory, ink
 	if b.Disabled {
-		face, c = rl.Color{R: 52, G: 44, B: 64, A: 255}, locked
+		face, c = shut, locked
 	}
 	box(x, y, w, height, face)
 	h.write(b.Label, x+w/2, y+24, 4, 0.5, 0, c)

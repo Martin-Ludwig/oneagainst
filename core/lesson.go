@@ -11,8 +11,9 @@ import (
 // some skills sleep and do only the rest of what they can, all others wait. The foes
 // of an area know the effect that is taught there, and otherwise as much as the hero.
 
-// teachers are all places where a boss can teach something. It is filled by init,
-// because the achievements of the worlds count skills and so depend on it.
+// teachers are all places where a boss can teach something, which is every place there
+// is. What runs in every frame looks here, since Places makes a new list. It is filled by
+// init, because the achievements of the worlds count skills and so depend on it.
 var teachers []Area
 
 func init() { teachers = Places() }
