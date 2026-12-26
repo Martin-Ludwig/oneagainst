@@ -75,6 +75,7 @@ type scene struct {
 // layers are the pictures of a scenery.
 type layers struct {
 	far, home, mid, ground, near, rays, lava rl.Texture2D  // home is the sky of a place that was freed
+	rough                                    rl.Texture2D  // the ground of the harder road
 	seen                                     time.Duration // when they were drawn last
 }
 
@@ -228,6 +229,9 @@ func (s *scene) layersOf(place *scenery) *layers {
 		if place.lava[1] > 0 {
 			l.lava = load("lava")
 		}
+		if place.drift.ground != "" {
+			l.rough = loadTexture(place.drift.ground, rl.FilterBilinear)
+		}
 		if place.freed {
 			l.home = loadTexture(place.layers+"_home_far", rl.FilterPoint)
 		}
@@ -252,7 +256,7 @@ func (s *scene) forget(after time.Duration) {
 		if name == s.here.layers || s.now-l.seen < after {
 			continue
 		}
-		for _, t := range [...]rl.Texture2D{l.far, l.home, l.mid, l.ground, l.near, l.rays, l.lava} {
+		for _, t := range [...]rl.Texture2D{l.far, l.home, l.mid, l.ground, l.near, l.rays, l.lava, l.rough} {
 			if t.ID > 0 {
 				rl.UnloadTexture(t)
 			}
@@ -622,6 +626,8 @@ func (s *scene) picture(a *actor, f, foe *core.Fighter) frame {
 // strike names the animation of the move that just landed.
 func (a *actor) strike(m *core.Move) string {
 	switch {
+	case m.Skill.ID == "oven_loaf": // it jumps out of the pipe
+		return "loaf"
 	case a.shoots(m):
 		return "shoot"
 	case a.guards(m):

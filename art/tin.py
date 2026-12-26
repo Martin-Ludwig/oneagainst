@@ -116,6 +116,8 @@ LIDS = {
     'doors': ('1c2c5c 345094 5c84c8 90b4e8 c4dcfc f4fcff', BRASS),
     'noses': ('4c2418 843c1c c86428 f09040 ffbc70 ffe8c4', R('28204c 4c4080 7c6cb4 a89cd8 d4ccf0 f8f4ff')),
     'july': ('0c3c4c 146478 2898a8 58c8cc 9ce8e0 e4fff8', R('7c5418 c08c28 f0c448 ffe488 fff8cc ffffff')),
+    'kitchen': ('5c4438 947860 ccb48c ecdcb4 fcf4d8 ffffff', R('5c1c10 944018 d07028 f0a048 ffcc80 fff0cc')),
+    'crystal': ('241848 402c78 6448ac 947cdc c4b4f8 ece4ff', R('0c4450 188088 40bcb8 8cecdc d8fff4 ffffff')),
     '': ('2a2c34 444850 646a72 868e94 aab2b4 dce2e0', TIN),
 }
 
@@ -268,7 +270,19 @@ def shade(u, v):
     return 'fcd860', [((abs(u) < .9) & (v > 0) & (v < 13), '7c5440'), (roof, 'f8f4e8'), (roof & (np.floor(a * 3.4 + .5) % 2 == 0), '34a8b4'), (oval(u, v, 0, -8.4, 7, 3), 'ffffff'), (oval(u, v, 0, 13, 9, 2.4), 'fff8d8')]
 
 
-STICKERS = {'doors': doorway, 'noses': nose, 'july': shade, 'parcel': tentacle, 'mail': asleep, 'freight': barrel, 'square': ruler, 'alley': bucket, 'office': stamped, 'basic': hopper, 'fire': flame, 'wild': paw, 'ritual': bell, 'clockwork': cog, 'neon': bolt, 'shadow': nightcap, 'illusion': mask, 'mesmer': bubble, 'forest': mushroom, 'earth': shovel, 'frost': flake, 'storm': umbrella, '': smile}
+def two_loaves(u, v):
+    """Two loaves that lean against each other, and nobody says which one is better."""
+    side = lambda s: ((u * s - 5.6 - v * .12) / 6.4) ** 2 + ((v - 1) / 9.6) ** 2 < 1; a, b = side(-1), side(1); cut = lambda s: np.logical_or.reduce([seg(u, v, (s * 3.4, y + 1.6), (s * 8.4, y - 1), .9) for y in (-4, 0, 4)])
+    return '3c8c88', [(seg(u, v, (-11, 11), (11, 11), 1.6), 'fff4e0'), (a, 'e8a850'), (a & (u < -9), 'b87030'), (cut(-1) & a, 'fff0c0'), (b, 'c88038'), (b & (u > 9), '945020'), (cut(1) & b, 'ffe4a8')]
+
+
+def tuned(u, v):
+    """A crystal that hums."""
+    k = abs(u) + np.maximum(0, -v - 5) * .8 + np.maximum(0, v - 5) * .8; m = k < 5.6; r = np.hypot(u, v); hum = ((abs(r - 11.4) < .8) | (abs(r - 8.6) < .7)) & (abs(v) < abs(u) * .9)
+    return '3c2c74', [(hum, '80e8dc'), (m, '58d0c8'), (m & (u > 0), 'c8fff4'), (m & (u < -2.8), '2494a0')]
+
+
+STICKERS = {'kitchen': two_loaves, 'crystal': tuned, 'doors': doorway, 'noses': nose, 'july': shade, 'parcel': tentacle, 'mail': asleep, 'freight': barrel, 'square': ruler, 'alley': bucket, 'office': stamped, 'basic': hopper, 'fire': flame, 'wild': paw, 'ritual': bell, 'clockwork': cog, 'neon': bolt, 'shadow': nightcap, 'illusion': mask, 'mesmer': bubble, 'forest': mushroom, 'earth': shovel, 'frost': flake, 'storm': umbrella, '': smile}
 
 
 def lid(name):

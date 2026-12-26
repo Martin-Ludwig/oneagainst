@@ -50,7 +50,7 @@ def draw(p):
 def frames():
     P = lambda **kw: pose(REST, **kw); idle = [P(phase=i / 6, open=.40 + .05 * np.sin(i * 1.047), pos=(0, 1.6 * np.sin(i * 1.047), 0), ears=.04 + .04 * np.cos(i * 1.047)) for i in range(6)]; first = idle[0]; go, back = sheet(first, mix)
     up = P(open=.02, wide=.62, ears=1., nod=-4, pos=(3, 1, 0)); loud = P(open=1.12, wide=1.08, shout=1., ears=.12, pos=(8, 0, 0), nod=4); wide = P(open=1., ears=.1)
-    F = dict(idle=idle, listen=[mix(first, up, .4), mix(first, up, .8)] + [up | dict(phase=i / 6, ring=i / 5, pos=(3, 1 + np.sin(i), 0)) for i in range(6)], hold=[wide | dict(phase=i / 6, open=.98 + .04 * np.sin(i * 1.047), hold=1.) for i in range(6)])
+    F = dict(idle=idle, rise=[mix(first, up, .4), mix(first, up, .8)], listen=[up | dict(phase=i / 6, ring=i / 5, pos=(3, 1 + np.sin(i), 0)) for i in range(6)], hold=[wide | dict(phase=i / 6, open=.98 + .04 * np.sin(i * 1.047), hold=1.) for i in range(6)])
     F['two'] = [f_ | dict(hold=2., wide=1.34, open=.94) for f_ in F['hold']]
     a = P(open=.08, wide=.8, pos=(-10, 2, 0), nod=-10, ears=.3); F['wind'] = go(a); F['slash'] = [loud | dict(pos=(12, 0, 0)), loud | dict(pos=(14, -1, 0), shout=.7)] + back(loud, shout=0)
     F['gather'] = go(P(open=.05, wide=.7, ears=.5, nod=-14, pos=(-6, 3, 0))); F['cast'] = [loud, loud | dict(phase=.4)] + back(loud, shout=0)

@@ -53,6 +53,10 @@ func (h *hud) hosted(r *core.Run) {
 	switch e := &r.Enemy; {
 	case r.Lid != nil && r.Lid.Open:
 		h.august(r.Lid)
+	case e.Oven != nil:
+		h.thermometer(e.Oven)
+	case e.Ears != nil:
+		h.ears(e.Ears)
 	case e.Heaps:
 		if share, fell := e.Pile(); share > 0 {
 			h.heaped(share, fell, e.Shaky(&r.Hero))
@@ -268,12 +272,15 @@ func (s *scene) drawCrate() {
 }
 
 // drawDrift lies in front of a foe from the harder road.
-func (s *scene) drawDrift(foe *core.Fighter) {
+func (s *scene) drawDrift(foe, hero *core.Fighter) {
 	d, a := s.here.drift, &s.foe
 	if d.light.A == 0 {
 		return
 	}
 	x, fade := a.home+a.x-a.knock*a.dir, a.presence(foe)
+	if d.ground != "" {
+		d.splashed(a.fig.base, s.picture(a, foe, hero), x, groundY, fade)
+	}
 	d.heap(x, groundY+7, a.ring*1.7, 20, fade)
 	d.fall(x, groundY, a.ring*2, a.ring*2, fade)
 }
@@ -298,6 +305,9 @@ func (d drift) heap(x, y, wide, high, alpha float32) {
 
 // fall is what is in the air around it.
 func (d drift) fall(x, y, wide, high, alpha float32) {
+	if d.speed == 0 {
+		return
+	}
 	t := float32(rl.GetTime())
 	for i := range 16 {
 		k := float32(i)

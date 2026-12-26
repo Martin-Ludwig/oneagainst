@@ -106,6 +106,18 @@ func (p *Profile) Freed(w *World) int {
 	return n
 }
 
+// Homes says for every area of a world, with one bit each, whether it was won once. That is
+// for a map that looks different depending on which of them it was.
+func (p *Profile) Homes(w *World) int {
+	n := 0
+	for i, a := range w.Areas {
+		if p.beaten(a.ID) {
+			n |= 1 << i
+		}
+	}
+	return n
+}
+
 // Spot tells what the map shows of a spot.
 func (p *Profile) Spot(s *Spot) SpotState {
 	switch a := s.Area(); {

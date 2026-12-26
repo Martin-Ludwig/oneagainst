@@ -43,7 +43,7 @@ func TestTheOvenGetsHotAndCoolsDown(t *testing.T) {
 	loads(foe, "oven_steam", time.Second)
 	foe.Bar.Move = nil
 	foe.land(foe.charging, hero, false)
-	if o.Open != ovenOpen {
+	if o.Open != OvenOpen {
 		t.Fatal("the door stays shut")
 	}
 	if strike(r, 0, false); o.Heat != OvenHeat-1 {

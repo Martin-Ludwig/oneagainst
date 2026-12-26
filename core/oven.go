@@ -31,7 +31,7 @@ func (o *Oven) glow(dt time.Duration) {
 }
 
 // vent opens the door.
-func (o *Oven) vent() { o.Open, o.cooled = ovenOpen, 0 }
+func (o *Oven) vent() { o.Open, o.cooled = OvenOpen, 0 }
 
 // cool takes away heat for a move that landed, however often it hit. It reports whether
 // that was the one that made the pause worth it.
