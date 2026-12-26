@@ -786,7 +786,7 @@ var allAreas = []Area{
 		{"boss", beatBoss("Locust")},
 		{"perfects", perfectsInARow(5)},
 		{"poison", foeHas(9, Poison, "Poison")},
-		{"stops", stopBigMoves(5)},
+		{"stops", stopBigMoves(6)},
 		{"healthy", winHealthy(80)},
 	}},
 	{Set: setByID("fire"), Cold: 30, Supplies: 2, Rank: 2, Stages: 10, Gold: 8, Words: []string{
@@ -837,7 +837,7 @@ var allAreas = []Area{
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("The Timekeeper")},
 		{"perfects", perfectsInARow(14)},
-		{"stops", stopBigMoves(5)},
+		{"stops", stopBigMoves(6)},
 		{"time", winWithin(75 * time.Second)},
 		{"set", winWithSet("clockwork")},
 	}},
