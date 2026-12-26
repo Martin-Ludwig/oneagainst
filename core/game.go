@@ -18,6 +18,11 @@ type Options struct {
 	CanQuit bool  // false in the browser, where a game cannot close itself
 	Keys    bool  // the device has no touch screen, so the selection shows from the start
 	Store   Store // nil keeps progress only until the game closes
+
+	// Only the browser has these two: whether a newer version is ready, and what
+	// starts it. The running game is lost with that, the saved one is not.
+	Newer func() bool
+	Renew func()
 }
 
 // Game owns the state that lives across screens.
@@ -112,6 +117,7 @@ func (g *Game) Update(in Input, dt time.Duration) {
 		g.Keys = true
 	}
 	g.noted = max(g.noted-dt, 0)
+	g.offerUpdate()
 	screen := g.Screen
 	screen.Update(in, min(dt, maxStep))
 	if l, ok := screen.(interface{ refusal() string }); ok {

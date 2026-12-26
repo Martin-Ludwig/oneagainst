@@ -168,6 +168,9 @@ func (h *hud) town(g *core.Game, m *core.Menu, view *scene) {
 				h.ready(x+w/2+36, y+26)
 			}
 			h.text(b.Label, x+w/2, y+82, 2, 0.5, rl.White)
+		case b.Area == core.UpdateArea:
+			h.plate(b.Area)
+			h.text(b.Label, x+w/2, y+height/2-10, 3, 0.5, amber)
 		default:
 			h.text(b.Label, 14, 30, 2, 0, with(ivory, 0.8))
 		}

@@ -26,6 +26,7 @@ cp assets/*.png "$OUT/assets/"
 
 # Every file goes into the offline cache under a hash of its content.
 LIST="$(cd "$OUT" && find . -type f | sort | sed 's|^\./||' | xargs sha256sum | sed -E "s/^(.{16})[^ ]* +(.*)/'\2': '\1',/" | tr '\n' ' ')"
-sed -e "s|__FILES__|{ $LIST}|" web/sw.js > "$OUT/sw.js"
+START="$(cd "$OUT" && { find . -type f ! -path './assets/*' ! -name sw.js; sed 's|.*|./assets/&.png|' "$ROOT/web/start.txt"; } | sort | sed "s|^\./\(.*\)|'\1',|" | tr '\n' ' ')"
+sed -e "s|__FILES__|{ $LIST}|" -e "s|__START__|[ $START]|" web/sw.js > "$OUT/sw.js"
 
 echo "built $(cat core/VERSION) -> ${OUT#"$ROOT"/}"
