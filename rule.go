@@ -135,6 +135,10 @@ func formOf(r *core.Run) string {
 		return "_0"
 	case e.Nibbles && e.Carrots < core.CarrotsAtFirst:
 		return "_" + strconv.Itoa(e.Carrots)
+	case e.Oven != nil:
+		if n := (e.Oven.Strokes()*heatForms + core.OvenHeat/2) / core.OvenHeat; n > 0 {
+			return "_" + strconv.Itoa(n)
+		}
 	case e.Drawers() && e.Size() < core.DrawerSizes:
 		return "_" + strconv.Itoa(e.Size())
 	}
@@ -155,6 +159,8 @@ func poseOf(r *core.Run) string {
 		return "push"
 	case e.Heaps || e.Nibbles || e.Whistle != nil || r.Lid != nil:
 		return hostPose(r)
+	case e.Oven != nil || e.Ears != nil:
+		return roundsPose(e)
 	case e.Bar.Move != nil:
 		return pulls[e.Bar.Move.Skill.ID]
 	}

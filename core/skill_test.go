@@ -9,8 +9,8 @@ import (
 // Every skill of the game has to follow the rules. loadSkills checks them, a
 // broken file would already have stopped the game.
 func TestSkillsAreComplete(t *testing.T) {
-	if len(Sets) != 22 || len(Skills) != 139 {
-		t.Errorf("%d sets and %d skills, want 22 and 139", len(Sets), len(Skills))
+	if len(Sets) != 24 || len(Skills) != 149 {
+		t.Errorf("%d sets and %d skills, want 24 and 149", len(Sets), len(Skills))
 	}
 	ids := map[string]bool{}
 	for _, s := range Skills {
@@ -43,7 +43,7 @@ func TestSkillsAreComplete(t *testing.T) {
 func TestEnemiesFightWithRealSkills(t *testing.T) {
 	for _, set := range Sets {
 		for _, k := range append(set.Enemies[:len(set.Enemies):len(set.Enemies)], set.Boss) {
-			if k.HP <= 0 || k.Power <= 0 || k.Pause <= 0 || len(k.Skills) == 0 || len(k.Skills) > 4 {
+			if k.HP <= 0 || k.Power <= 0 || k.Pause <= 0 || len(k.Skills)+len(k.own) == 0 || len(k.Skills) > 4 {
 				t.Errorf("%s has strange numbers", k.ID)
 				continue
 			}

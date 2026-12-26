@@ -95,6 +95,12 @@ func newEnemy(k EnemyKind, stage int, boss bool) Enemy {
 	if k.whistles {
 		e.Whistle = &Whistle{}
 	}
+	if k.heats {
+		e.Oven = &Oven{}
+	}
+	if k.echoes {
+		e.Ears, e.wait = &Ears{}, 0
+	}
 	if k.answer != nil {
 		e.answer, e.even = k.answer.ID, true
 		e.Chains = append(e.Chains, Chain{Skill: k.answer})
@@ -106,6 +112,18 @@ func newEnemy(k EnemyKind, stage int, boss bool) Enemy {
 // moment and leaves that skill alone until it is steady again.
 func (e *Enemy) act(dt time.Duration, hero *Fighter, rng *rand.Rand) {
 	e.house(dt, hero, rng)
+	if e.Oven != nil {
+		e.Oven.glow(dt)
+		if e.halved() {
+			e.remark(textSmellsGood)
+		}
+	}
+	if e.Ears != nil {
+		e.listen(dt, hero)
+		if !hero.Alive() {
+			return
+		}
+	}
 	if e.Whistle != nil {
 		e.Whistle.pass(dt)
 	}
@@ -159,6 +177,10 @@ func (e *Enemy) act(dt time.Duration, hero *Fighter, rng *rand.Rand) {
 func (e *Enemy) choose(hero *Fighter, rng *rand.Rand) int {
 	if e.steady == 0 {
 		e.shy = 0
+	}
+	if e.Ears.opens() {
+		e.Ears.began = true
+		return firstMove
 	}
 	var ready []int
 	for i, c := range e.Chains {

@@ -47,6 +47,8 @@ type EnemyKind struct {
 	nibbles   bool        // for a boss: it has carrots in its coat
 	whistles  bool        // for a boss: it says whose turn it is
 	knits     bool        // for a boss: its shield grows, and may become a scarf
+	heats     bool        // for a boss: it gets hotter all the time, see Oven
+	echoes    bool        // for a boss: it gives back what it hears, see Ears
 	answer    *Skill      // for a boss: what it answers a big move of the hero with, unless it loads one itself
 }
 

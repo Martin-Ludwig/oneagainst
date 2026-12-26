@@ -205,6 +205,16 @@ Dazu gehören Bilder: die Karte (ein Maler wie `art/map_dusk.py`, angemeldet in 
 - **Bilder:** Landschaften `art/scene_august.py`, Dinge am Rand `art/winter_props.py`, Karte `art/map_august.py` (vier Stände wie im Depot), Standbilder `art/story_august.py`. Reines Weiß gehört den Figuren, Schnee am Boden ist hellblau, sonst verschwinden sie darin.
 - **Ansehen:** `AUGUST=<Teil> node art/shots/shoot.js dist/web /tmp/shots art/shots/august.js` geht alles durch.
 
+**Die siebte Welt (Achtung, verrät den siebten und achten Akt):** Zwei Akte in einer kleinen Welt. Alle Namen, Texte und Zahlen stehen in `core/content_rounds.go`, die Regeln der beiden Bosse in `core/oven.go` und `core/echo.go`, gezeichnet in `rounds.go`.
+
+- **Freie Reihenfolge:** Beide Gebiete sind sofort offen. Was Tau und Riva schon tragen, hängt deshalb von der Reihenfolge ab: `Slide.Beaten` nennt ein Gebiet, nach dessen Boss ein Bild mit „_too“ im Namen gilt, und die Karte hat für jede Lieferung ein eigenes Bild (`Profile.Homes`).
+- **Welt ohne Finale:** Sie gilt als geschafft, sobald alle offenen Gebiete geschafft sind. Das wird gespeichert, damit spätere Gebiete sie nicht wieder schließen.
+- **Der Ofen** wird mit jeder Sekunde heißer und trifft damit stärker. Nach seinem großen Zug steht die Klappe offen, und jeder Treffer kühlt ihn. Das Thermometer steht am rechten Rand.
+- **Das Echo** lauscht alle 6 s für 2 s. Der letzte Zug aus dieser Zeit kommt schwächer zurück, sein Zeichen steht bis dahin im Mund. Ab halben HP merkt es sich zwei.
+- **Stellen zum Horchen** sind Halte am Weg, die erst zwei Sekunden still bleiben (`rippling` in `map.go`).
+- Gemessen, Siege langsamer Spieler von 60 auf den leichten Wegen: 54 bis 60, auf den schweren 32 und 51. Durchschnittliche und gute gewinnen alle. Die Welt dauert zwei Läufe, wenn man nur die Geschichte spielt, und niemand muss für Rang 16 üben.
+- **Bilder:** Landschaften `art/scene_rounds.py`, Karte `art/map_rounds.py`, Standbilder `art/story_rounds.py`. **Ansehen:** `ROUNDS=<Teil> node art/shots/shoot.js dist/web /tmp/shots art/shots/rounds.js`.
+
 **Schlafen:** Gegner der zweiten Welt fallen nicht um, sie schlafen ein (Animation `nap`). Der Night Mayor schläft bei halben HP kurz ein, und ein Treffer mit genug Schaden weckt ihn (`NapHit`, `core/twist.go`).
 
 **Fortschritt einer Welt (seit 0.41.0):** Ist das Finale geschafft, steht auf der Karte unter dem Namen der Welt, wie viel Prozent man hat (`Profile.Completion`). Daneben stehen Achievements und Skills einzeln, wie „3/6“. Die eine Hälfte der Prozente sind die gefundenen Skills der Welt, die andere ihre Achievements, jedes so weit, wie es gekommen ist. Die Challenges zählen dadurch über „Nothing Left“ mit. Es wird abgerundet, 100 % heißt also wirklich alles. Skills mit Effekten aus späteren Welten zählen nicht (`World.lore`), damit eine fertige Welt fertig bleibt.

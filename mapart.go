@@ -70,6 +70,7 @@ var mapFinds = map[string]rl.Rectangle{
 	"towels":  {X: 300, Y: 197, Width: 14, Height: 11},
 	"parlour": {X: 0, Y: 232, Width: 14, Height: 11},
 	"silver":  {X: 15, Y: 232, Width: 14, Height: 11},
+	"signs":   {X: 285, Y: 197, Width: 14, Height: 11},
 }
 
 // mapFresh are the same as long as nobody looked at them.
@@ -99,4 +100,5 @@ var mapFresh = map[string]rl.Rectangle{
 	"towels":  {X: 47, Y: 232, Width: 16, Height: 13},
 	"parlour": {X: 64, Y: 232, Width: 16, Height: 13},
 	"silver":  {X: 81, Y: 232, Width: 16, Height: 13},
+	"signs":   {X: 300, Y: 197, Width: 16, Height: 13},
 }

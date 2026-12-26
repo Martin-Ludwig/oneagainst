@@ -56,9 +56,9 @@ func TestAPartIsFoundOnce(t *testing.T) {
 		}
 		wait(g, continueAfter+frame)
 		g.Update(Input{Back: true}, 0)
-		for range 3 { // some parts bring a visitor, and some of them wait for a deed
+		for range 5 { // some parts bring a visitor, and some of them wait for a deed or for silence
 			if s, ok := g.Screen.(*Story); ok {
-				wait(g, slideAfter+frame)
+				wait(g, max(slideAfter, s.Slide().Stands)+frame)
 				g.Update(Input{Back: s.Slide().Button == "", Confirm: s.Slide().Button != ""}, 0)
 			}
 		}

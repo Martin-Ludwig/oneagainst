@@ -253,8 +253,11 @@ func (p *Profile) Unreached(s *Site) string {
 // where the player is. It is empty if there is more in between.
 func (p *Profile) Before(s *Site) string {
 	w := s.Where()
-	if w == nil || p.Site(s) != SiteDark || p.Here().Finale.ID != w.After {
+	if w == nil || p.Site(s) != SiteDark || p.Here().End() != w.After {
 		return ""
+	}
+	if p.Here().Finale.Set == nil {
+		return fmt.Sprintf(textAfterWorld, p.Here().Name)
 	}
 	return fmt.Sprintf(textAfterFinale, p.Here().Name)
 }

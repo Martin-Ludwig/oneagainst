@@ -12,7 +12,7 @@ Writes assets/chart.png and chartart.go. Like on the maps a pixel is two of the 
 import os, sys
 import numpy as np
 from PIL import Image
-import build, map as green, map_august as august, map_depot as depot, map_dusk as dusk, map_low as low, ship
+import build, map as green, map_august as august, map_depot as depot, map_dusk as dusk, map_low as low, map_rounds as rounds, ship
 from raster import SUN, Canvas, crag, hexc, rot
 from scene import noise
 
@@ -59,6 +59,8 @@ def grain(p, size, seed):
 class Ball:
     """A planet of radius r. a holds its picture, its middle is at m, m."""
 
+    free = False                                                        # True: the line around the ball does not cross what stands on its rim
+
     def __init__(s, r, seed):
         s.r, s.m = r, r + 30; q = 2 * s.m; yy, xx = np.mgrid[0:q, 0:q] + .5; s.x, s.y = (xx - s.m) / r, -(yy - s.m) / r
         d = np.hypot(s.x, s.y); s.on = d < 1; s.d = d; z = np.sqrt(np.clip(1 - d * d, 0, 1)); s.n = np.stack([s.x, s.y, z], -1)
@@ -84,7 +86,7 @@ class Ball:
         rim = s.on & (s.d > 1 - 1.6 / s.r) & (s.n[..., :2] @ SUN[:2] > .25); s.a[rim, :3] = np.clip(s.a[rim, :3] * .6 + .42 * k, 0, 1)
 
     def air(s, c):
-        out = ~s.on & (s.d < 1 + 1.2 / s.r); s.a[out] = (*(rgb('120e24') / 255), 1)
+        out = ~s.on & (s.d < 1 + 1.2 / s.r) & ~(s.free & (s.a[..., 3] > 0)); s.a[out] = (*(rgb('120e24') / 255), 1)
         side = (s.x * SUN[0] + s.y * SUN[1]) / np.maximum(s.d, .1)
         for lo, hi, a in ((1.2, 2.6, .50), (2.6, 4.4, .24)):
             m = (s.a[..., 3] == 0) & (s.d < 1 + hi / s.r) & (s.d >= 1 + lo / s.r) & (side > .1); s.a[m] = (*(rgb(c) / 255), a)
@@ -198,7 +200,25 @@ def whitecap():
     return s.finish('e8f4ff')
 
 
-PLANETS = dict(august=whitecap, depot=the_depot, green=green_world, dusk=long_dusk, low=low_tide)
+BOW = ('.ooo.....ooo.', 'olmmo...ommlo', 'omoomo.omoomo', 'omoommommoomo', 'ommmmolommmmo', '.ooomdmdmooo.', '...omoooomo..', '..odo...odmo.', '..oo.....ooo.')
+
+
+def parcel():
+    """A small world tied up like a parcel: its two roads cross, and where they meet there is a bow."""
+    s = Ball(33, 91); s.free = True; s.paint(s.on, ('4c7058', '6c8c5c', '98a864', 'c4b870', 'e8d490')); w = s.on & (s.high < .36); s.paint(w, ('3c6c9c', '5890b4', '88bccc')); s.edge(w, '3c5048'); z = np.sqrt(np.clip(1 - s.d ** 2, 0, 1))
+    for q in (np.abs(s.x - .10 - .30 * z), np.abs(s.y + .06 - .34 * z)):
+        for r, c in ((.085, '4c3c48'), (.062, 'e0c094')): s.a[s.on & (q < r), :3] = rgb(c) / 255
+        s.a[s.on & (q < .012) & (np.floor((s.x + s.y) * 12) % 2 == 0), :3] = rgb('8c6c5c') / 255
+    s.light(); a = rounds; s.put(a, lambda: a.bakery(True), -.44, .20, .56); s.put(a, lambda: a.cave(True), .66, .02, .40); s.put(a, a.checkered, .05, .99, .52); s.put(a, a.number, -.40, -.46, .62); s.put(a, lambda: a.hill(True), .72, .66, .5)
+    for i, (x, y) in enumerate(((-.90, .42), (-.97, -.10), (-.66, .74), (.02, -.80), (.52, -.66), (-.74, -.62))): s.put(a, lambda i=i: a.tree(i, ('grove', 'autumn')[i % 2]), x, y, .62)
+    img = s.finish('ffe0b0'); y, x = s.m - 17, s.m + 5
+    for j, row in enumerate(BOW):
+        for i, q in enumerate(row):
+            if q != '.': img[y + j, x + i] = (*rgb(dict(o='3c2434', d='b87420', m='f0b838', l='fff0a0')[q]), 255)
+    return img
+
+
+PLANETS = dict(august=whitecap, rounds=parcel, depot=the_depot, green=green_world, dusk=long_dusk, low=low_tide)
 
 
 # ---- what nobody knows yet, and everything small

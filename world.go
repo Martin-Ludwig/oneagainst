@@ -41,7 +41,9 @@ type scenery struct {
 // more of it is in the air. Without colors it cannot be seen.
 type drift struct {
 	light, dark rl.Color // where the light falls on it, and in the shade
-	speed       float32  // of what is in the air, in pixels per second; less than 0 rises
+	speed       float32  // of what is in the air, in pixels per second; less than 0 rises, 0 is nothing
+	ground      string   // the picture of another floor, whose dirt also sticks to the foe
+	dims        rl.Color // the light on everything, where the harder road is a dark one
 }
 
 // snowed is the drift of every place where it snows.
@@ -504,6 +506,40 @@ var sceneries = map[string]scenery{
 			{count: 18, vx: 6, vy: -12, size: 4, color: rl.Color{R: 255, G: 226, B: 140, A: 255}, glows: true, flicker: 1.4}, // summer
 		},
 	},
+	"Crumbly Corner": {
+		layers: "corner", early: rl.Vector2{X: 26, Y: 286}, light: [2]rl.Color{rl.White, rl.White},
+		day: [3][2]rl.Color{ // the evening goes on, and the rain does not
+			{{R: 255, G: 252, B: 250, A: 255}, {R: 255, G: 252, B: 250, A: 255}},
+			{{R: 236, G: 232, B: 246, A: 255}, {R: 240, G: 236, B: 248, A: 255}},
+			{{R: 212, G: 212, B: 242, A: 255}, {R: 226, G: 224, B: 246, A: 255}},
+		},
+		night:  rl.Color{R: 40, G: 48, B: 104, A: 255},
+		rays:   [2]float32{0.5, 0.8},
+		flower: "match", petals: [2]rl.Color{{R: 255, G: 224, B: 160, A: 255}, {R: 240, G: 160, B: 80, A: 255}},
+		bloom: rl.Color{R: 255, G: 190, B: 110, A: 255}, soul: rl.Color{R: 255, G: 240, B: 214, A: 255},
+		tufts: "slag", stiff: [4]bool{true, true, true, true}, stands: cornerStands,
+		drift: drift{light: rl.Color{R: 176, G: 134, B: 108, A: 255}, dark: rl.Color{R: 116, G: 78, B: 66, A: 255}, ground: "corner_mud_ground"},
+		air: []weather{
+			{count: 54, vx: -40, vy: 330, size: 1.6, color: rl.Color{R: 190, G: 212, B: 246, A: 255}, streak: 12},
+		},
+	},
+	"Singing Caves": {
+		layers: "caves", early: rl.Vector2{X: 614, Y: 286}, light: [2]rl.Color{rl.White, rl.White},
+		day: [3][2]rl.Color{ // the further in, the more it shines
+			{{R: 230, G: 226, B: 246, A: 255}, {R: 236, G: 232, B: 250, A: 255}},
+			{{R: 240, G: 240, B: 252, A: 255}, {R: 242, G: 240, B: 252, A: 255}},
+			{{R: 255, G: 255, B: 255, A: 255}, {R: 255, G: 255, B: 255, A: 255}},
+		},
+		night:  rl.Color{R: 52, G: 48, B: 112, A: 255},
+		rays:   [2]float32{0.6, 1},
+		flower: "lolly", petals: [2]rl.Color{{R: 150, G: 244, B: 228, A: 255}, {R: 196, G: 176, B: 244, A: 255}},
+		bloom: rl.Color{R: 120, G: 216, B: 208, A: 255}, soul: rl.Color{R: 200, G: 250, B: 240, A: 255},
+		tufts: "slag", stiff: [4]bool{true, true, true, true}, stands: cavesStands,
+		drift: drift{dims: rl.Color{R: 128, G: 122, B: 168, A: 255}},
+		air: []weather{
+			{count: 18, vx: 3, vy: -5, size: 5, color: rl.Color{R: 150, G: 244, B: 228, A: 255}, glows: true, flicker: 1.3}, // dust that hangs there
+		},
+	},
 	"The Lowest Drawer": {
 		layers: "drawer", freed: true, early: rl.Vector2{X: 24, Y: 286}, light: [2]rl.Color{rl.White, rl.White},
 		day: [3][2]rl.Color{ // it gets lighter with every drawer that is empty
@@ -691,6 +727,16 @@ var looks = map[string]look{
 	"Lightest Sleeper":      {"sootowl", rl.Color{R: 224, G: 206, B: 255, A: 255}},
 	"Leakiest Crate":        {"crate", rl.Color{R: 176, G: 226, B: 255, A: 255}},
 	"Permanent Clip":        {"clip", rl.Color{R: 255, G: 190, B: 190, A: 255}},
+	"Dumpling":              {"dumpling", rl.White},
+	"Whisk":                 {"whisk", rl.White},
+	"The Old Oven":          {"oven", rl.White},
+	"Glimmer":               {"glimmer", rl.White},
+	"Tuner Bat":             {"tunerbat", rl.White},
+	"The Echo":              {"echo", rl.White},
+	"Unfilled Dumpling":     {"dumpling_empty", rl.White},
+	"Hopeful Bellows":       {"bellows", rl.Color{R: 255, G: 222, B: 170, A: 255}},
+	"Most Precious Glimmer": {"glimmer", rl.Color{R: 255, G: 200, B: 226, A: 255}},
+	"Sleepless Tuner":       {"tunerbat", rl.Color{R: 190, G: 232, B: 255, A: 255}},
 	"Letterbox":             {"letterbox", rl.White},
 	"Sunshade":              {"sunshade", rl.White},
 	"Pepper Mill":           {"peppermill", rl.White},
@@ -736,11 +782,14 @@ func lookOf(foe string) look {
 var rings = map[string]float32{"locust": 108, "mother": 113, "lich": 113, "mantis": 106, "keeper": 118, "mainframe": 118, "magpie": 108, "nightmayor": 113, "ringmaster": 113, "diva": 113, "hush": 113, "oldstag": 113, "quarryking": 118, "lakequeen": 113, "oldcaptain": 108, "puddle": 118,
 	"surveyor": 113, "surveyor_short": 100, "beige": 113, "archivist": 113, "inspector": 118, "gavel": 100,
 	"packer": 118, "stocktaker": 113, "stopper": 118, "claimant": 118, "claimant_3": 118, "claimant_2": 113, "claimant_1": 100,
-	"sirshovel": 113, "lifeguard": 113, "nanaflake": 118}
+	"sirshovel": 113, "echo": 113, "lifeguard": 113, "nanaflake": 118}
 
 func ringOf(figure string) float32 {
-	if strings.HasPrefix(figure, "nosedealer") {
+	switch {
+	case strings.HasPrefix(figure, "nosedealer"):
 		return 113
+	case strings.HasPrefix(figure, "oven"):
+		return 118
 	}
 	if r, ok := rings[figure]; ok {
 		return r

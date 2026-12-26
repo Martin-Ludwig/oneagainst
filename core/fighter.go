@@ -60,6 +60,8 @@ type Fighter struct {
 	Whistle   *Whistle      // whose turn it is, nil if nobody blows one
 	Scarf     bool          // the next attack on it misses
 	Safe      bool          // nothing hurts it any more
+	Oven      *Oven         // nil if it does not burn
+	Ears      *Ears         // nil if it does not listen
 }
 
 // Hit is a change of HP that is still shown.

@@ -45,7 +45,11 @@ func (s *scene) drawDepth(l *layers, place *scenery, sky, land, embers rl.Color,
 	if place.fall.Height > 0 {
 		s.light(func() { s.drawFall(place.fall, sky) })
 	}
-	s.drawGround(l.ground, land)
+	if s.drifted && l.rough.ID > 0 {
+		s.drawGround(l.rough, land)
+	} else {
+		s.drawGround(l.ground, land)
+	}
 	if l.lava.ID > 0 && s.pace.less == 0 {
 		s.light(func() { s.drawGround(l.lava, embers) })
 	}

@@ -135,6 +135,7 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 	}
 
 	f.Energy = addEnergy(f.Energy, f.Price(m))
+	healed, shielded := 0, 0
 	hit, broke, slowed := false, false, foe.Has(Slow) > 0
 	for _, t := range list {
 		if t.aims() && l.Missed {
@@ -157,6 +158,12 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 		case doSpeedCooldowns:
 			f.speedUp(i, t.Seconds)
 		default:
+			switch {
+			case t.Do == doHeal:
+				healed += t.Amount + t.more
+			case t.Do == doApply && t.Status == Shield && t.To != byFoe:
+				shielded += t.Amount
+			}
 			f.do(t, foe)
 		}
 	}
@@ -181,12 +188,17 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 	chain.step()
 	f.Last = l
 	f.sparkle(i, foe, l.Missed)
+	if f.Oven != nil && m.Skill.Vents {
+		f.Oven.vent()
+	}
 
 	d := &f.Deeds
 	d.Hardest = max(d.Hardest, l.Damage)
 	if !l.Missed {
 		d.Landed++
 		f.cued()
+		d.Cooled += one(foe.Oven.cool(m))
+		foe.Ears.hear(m, l.Damage, healed, shielded)
 		if early {
 			d.Clean++
 		}
@@ -401,5 +413,5 @@ func (f *Fighter) factor(foe *Fighter) float64 {
 			product *= seatedHits
 		}
 	}
-	return product * f.turn()
+	return product * f.turn() * f.Oven.heat()
 }

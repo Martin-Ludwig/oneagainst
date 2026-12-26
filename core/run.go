@@ -82,6 +82,7 @@ type Run struct {
 	loud      int  // and for all that was loud
 	knocks    int  // and for the hits at low tide
 	broken    int  // and for all interruptions
+	cooled    int  // and for the oven
 	bossStops int  // big moves of the boss that were interrupted
 	hints     bool // the tides still have to be explained
 	narrow    bool // the last fight was a close one
