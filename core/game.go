@@ -64,9 +64,15 @@ func NewGame(o Options) *Game {
 
 // begin tells how it all started. The game is saved from then on.
 func (g *Game) begin() {
+	g.showPrologue(g.goHome)
+}
+
+// showPrologue shows the prologue, remembers that and goes on with then.
+func (g *Game) showPrologue(then func()) {
 	g.showStory(prologue, func() {
+		g.Profile.Seen = append(g.Profile.Seen, prologueKey)
 		g.save()
-		g.goHome()
+		then()
 	})
 }
 

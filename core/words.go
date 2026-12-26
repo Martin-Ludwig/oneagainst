@@ -1,0 +1,67 @@
+package core
+
+import (
+	"slices"
+	"strings"
+	"time"
+)
+
+// Words are what a boss and the hero say to each other before they fight for the
+// first time: who that is, why the boss has what the hero needs, and why it is not
+// simply given back. The time stands still, and every press brings the next line.
+type Words struct {
+	Lines []string // those still to come, with who says them
+	Age   time.Duration
+}
+
+// wordsKey is how it is saved that the words of an area were heard.
+func wordsKey(a Area) string { return "words/" + a.ID }
+
+// speak starts the words of the boss if they are new to the player.
+func (r *Run) speak() {
+	if r.Enemy.Boss && !slices.Contains(r.game.Profile.Seen, wordsKey(r.Area)) {
+		r.Words = Words{Lines: r.Area.Words}
+	}
+}
+
+// Speaking reports whether the fight waits for the end of the words.
+func (r *Run) Speaking() bool { return len(r.Words.Lines) > 0 }
+
+// Line is what is being said, and by whom.
+func (w Words) Line() (who, line string) {
+	who, line, _ = strings.Cut(w.Lines[0], ": ")
+	return who, line
+}
+
+// hear goes on to the next line, and after the last to the fight.
+func (r *Run) hear() {
+	r.Words = Words{Lines: r.Words.Lines[1:]}
+	if !r.Speaking() {
+		r.heard()
+	}
+}
+
+// heard ends the words, so that they do not come again.
+func (r *Run) heard() {
+	r.Words = Words{}
+	r.Selected, r.Intro = 0, introShown
+	r.game.Profile.Seen = append(r.game.Profile.Seen, wordsKey(r.Area))
+	r.game.save()
+}
+
+// talk handles one frame while somebody speaks.
+func (r *Run) talk(in Input, dt time.Duration) {
+	if in.Back {
+		if r.Words.Age >= slideAfter { // a stray press must not take them away for good
+			r.heard()
+		}
+	} else {
+		if in.Pause || in.Key != NoKey { // whatever is pressed, it goes on
+			in = Input{Confirm: true}
+			r.Selected = 0
+		}
+		r.press(in)
+	}
+	r.Words.Age += dt
+	r.layout()
+}

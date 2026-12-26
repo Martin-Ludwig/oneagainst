@@ -1,6 +1,9 @@
 package core
 
-import "time"
+import (
+	"slices"
+	"time"
+)
 
 // Opening shows the title when the game starts. Any press goes on.
 type Opening struct {
@@ -9,8 +12,13 @@ type Opening struct {
 	next Screen
 }
 
-// Open puts the title in front of the first screen.
+// Open puts the title in front of the first screen. Who has only seen an older
+// prologue gets the new one in between, once.
 func (g *Game) Open() {
+	first := g.Screen
+	if _, telling := first.(*Story); !telling && !slices.Contains(g.Profile.Seen, prologueKey) {
+		g.showPrologue(func() { g.Screen = first })
+	}
 	g.Screen = &Opening{game: g, next: g.Screen}
 }
 

@@ -128,7 +128,8 @@ Im Doc offen, so umgesetzt:
 - Der erste Sieg über einen Boss zeigt nach dem Ergebnis die Fundszene (`Discovery`): das Teil, ein Hinweis, eine Zeile Dialog. Danach kommt ein mögliches Booster-Pack.
 - „Ship“ zeigt alle sechs. Gefundene erzählen ihren Hinweis noch einmal, fehlende nennen Boss und Gebiet.
 - Gebiete öffnen sich nach Rang. Jeder Hinweis muss deshalb für sich allein verständlich sein.
-- **Auftakt:** Nur ein ganz neues Spiel beginnt mit drei Standbildern (`core/story.go`, `prologue` in `core/content.go`, Bilder `assets/story_<Schlüssel>.png`). Jeder Druck blättert weiter, B oder „Skip“ überspringt alles.
+- **Auftakt:** Nur ein ganz neues Spiel beginnt mit fünf Standbildern (`core/story.go`, `prologue` in `core/content.go`, Bilder `assets/story_<Schlüssel>.png`). Jeder Druck blättert weiter, B oder „Skip“ überspringt alles. Hat sich der Auftakt stark geändert, bekommt `prologueKey` eine neue Nummer, dann sehen ihn alte Spielstände einmal nach dem Titelbild.
+- **Worte vor dem Boss:** Vor dem ersten Kampf gegen einen Boss sagen er, das Schiff und Tau in höchstens fünf Zeilen, wer das ist, warum er das Teil hat und warum er es nicht hergibt (`Area.Words` in `core/content.go`, `core/words.go`, gezeichnet in `fight.go`). Die Zeit steht dabei still, danach kommen sie nicht wieder. Rätsel dürfen offen bleiben, der Grund für einen Kampf nicht.
 - `art/shots/ship.js` geht die Bildschirme durch.
 
 **Achievements:** Gehören zur Welt und laufen über viele Läufe. Die sechs spielbaren Gebiete sind die erste Welt, „Green World“ (Name vorläufig). Jedes gibt 3 Vorräte.
