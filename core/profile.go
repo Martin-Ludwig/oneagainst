@@ -99,6 +99,7 @@ func (p *Profile) found(set *Set, comes lore) (owned, all int) {
 func (p *Profile) mend() {
 	unknown := func(id string) bool { return SkillByID(id) == nil }
 	p.Skills = slices.DeleteFunc(p.Skills, unknown)
+	p.addXP(0) // the ranks may have become cheaper
 	p.learn()
 	p.Pack = slices.DeleteFunc(p.Pack, unknown)
 	if p.Loot == "" && len(p.Pack) > 0 { // from before there was material
