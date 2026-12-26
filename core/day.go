@@ -29,6 +29,9 @@ type lineOfDay struct {
 
 // evening is what to see before the night.
 func (p *Profile) evening() Slide {
+	if p.Gone() {
+		return lightLeftOn
+	}
 	w := p.Here()
 	if p.LostInARow == lostInARow && !p.shake().Averse {
 		if w == &Worlds[0] && p.Duo() {

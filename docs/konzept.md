@@ -176,8 +176,12 @@ Dazu gehören Bilder: die Karte (ein Maler wie `art/map_dusk.py`, angemeldet in 
 - Jeder Boss hat eine Eigenheit: gestreckt trifft mehr, zusammengezogen trifft weniger (`Fighter.Form`); wiederholte Skills prallen ab (`mimics`); ein Schrank steht nach einer Unterbrechung offen (`Fighter.Cabinet`).
 - Gemessen, Siege langsamer Spieler von 60: 50, 53 und 50. Durchschnittliche und gute gewinnen alle.
 - `Profile.Outfits` nennt die Kleidung für beide Figuren, neue Kleidung hängt an einer gesehenen Szene (`outfits` in `core/content.go`).
-- Das Finale fehlt noch, sein Platz auf der Karte ist mit `Spot.Soon` zu. Es kommt zusammen mit der fünften Welt.
-- **Bilder:** Landschaften `art/scene_case.py`, Dinge am Rand `art/desk.py`, Karte `art/map_case.py`, Standbilder `art/story_case.py`, blasse Gäste `art/grey.py` (nach jedem Neubau von `scrapcat` oder `patchwork` noch einmal laufen lassen). `CASE=<Teil> node art/shots/shoot.js dist/web /tmp/shots art/shots/case.js` geht alles durch.
+- **Das Finale** (`core/finale.go`) ist fertig, aber zu: Sein Platz auf der Karte ist mit `Spot.Soon` gesperrt, bis die fünfte Welt da ist, denn nach ihm fehlt Riva. `PREVIEW=1 web/build.sh` öffnet es zum Ansehen (`preview`), in den Tests macht es `withRing`. Wer die fünfte Welt baut, trägt Finale, Treffen und Ende fest in `Worlds` ein und löscht den Schalter.
+- `Area.Alone`: Tau kämpft allein und macht alle vier Züge, Riva schaut zu (`Hero.Watched`). `Area.Won` und `Area.Lost` ersetzen die Worte am Ende. Die Menge am Rand hüpft bei jedem Einspruch (`ring.go`).
+- `Profile.Gone` sagt, dass Riva fort ist, in allen Welten und auf allen Bildern. `Profile.Duo` fragt danach. Die fünfte Welt muss sie dort zurückholen.
+- **Antworten:** Eine Folie kann zwei Knöpfe haben (`Slide.Button`, `Slide.Other`). Mit `Asks` wird die erste Antwort gespeichert (`Profile.Answers`), und eine spätere Folie mit `After` zeigt das passende Bild. `Reply` antwortet, bevor es weitergeht, und `Stands` hält eine stille Folie fest. Die erste Frage ist, wer am Fenster schläft (`window`).
+- Gemessen im Finale: Langsame, durchschnittliche und gute Spieler gewinnen je 40 von 40, in 42, 29 und 23 s.
+- **Bilder:** Landschaften `art/scene_case.py`, Dinge am Rand `art/desk.py`, Karte `art/map_case.py`, Standbilder `art/story_case.py` und `art/story_verdict.py`, blasse Gäste `art/grey.py` (nach jedem Neubau von `scrapcat` oder `patchwork` noch einmal laufen lassen). `CASE=<Teil> node art/shots/shoot.js dist/web /tmp/shots art/shots/case.js` geht alles durch.
 
 **Schlafen:** Gegner der zweiten Welt fallen nicht um, sie schlafen ein (Animation `nap`). Der Night Mayor schläft bei halben HP kurz ein, und ein Treffer mit genug Schaden weckt ihn (`NapHit`, `core/twist.go`).
 

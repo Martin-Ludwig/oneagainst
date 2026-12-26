@@ -29,6 +29,7 @@ type scenery struct {
 	bend   float32        // how far the wind moves that
 	stiff  [4]bool        // the kinds it does not move; some of them are mirrored
 	air    []weather
+	cheers int        // so many of the stands from the back are people who jump for joy
 	stands []stand    // what stands in it at its own distance; _mid is the sheet of their pictures
 	early  rl.Vector2 // where a very small Hopper has arrived before the hero
 }
@@ -296,6 +297,20 @@ var sceneries = map[string]scenery{
 		bloom: rl.White, soul: rl.Color{R: 214, G: 236, B: 255, A: 255},
 		tufts: "packed", stiff: [4]bool{true, true, true, true}, stands: squareStands,
 		air: []weather{{count: 24, vx: -14, vy: -3, size: 3, color: rl.Color{R: 255, G: 255, B: 250, A: 255}}}, // seeds of the dandelions
+	},
+	"Now Serving 400": {
+		crowd: "bigstamp", layers: "ring", early: rl.Vector2{X: 24, Y: 286}, light: [2]rl.Color{rl.White, rl.White},
+		day: [3][2]rl.Color{ // the evening on which the story began
+			{{R: 255, G: 255, B: 255, A: 255}, {R: 255, G: 244, B: 240, A: 255}},
+			{{R: 255, G: 255, B: 255, A: 255}, {R: 255, G: 244, B: 240, A: 255}},
+			{{R: 255, G: 255, B: 255, A: 255}, {R: 255, G: 244, B: 240, A: 255}},
+		},
+		night:  rl.Color{R: 48, G: 40, B: 92, A: 255},
+		rays:   [2]float32{0.4, 0.4},
+		flower: "signal", petals: [2]rl.Color{{R: 255, G: 224, B: 150, A: 255}, {R: 224, G: 96, B: 96, A: 255}},
+		bloom: rl.Color{R: 255, G: 224, B: 160, A: 255}, soul: rl.Color{R: 214, G: 226, B: 255, A: 255},
+		tufts: "grass", bend: 1, cheers: 20, stands: ringStands,
+		air: []weather{{count: 22, vx: -7, size: 5, color: rl.Color{R: 255, G: 216, B: 140, A: 255}, glows: true, flicker: 2}}, // fireflies
 	},
 	"Grey Alley": {
 		layers: "alley", early: rl.Vector2{X: 612, Y: 286}, light: [2]rl.Color{rl.White, rl.White},

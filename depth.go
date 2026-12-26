@@ -80,10 +80,13 @@ func (s *scene) drawGround(t rl.Texture2D, tint rl.Color) {
 
 func (s *scene) drawStands(sheet rl.Texture2D, stands []stand, tint rl.Color) {
 	t := float32(s.now.Seconds())
-	for _, o := range stands {
+	for i, o := range stands {
 		x, _, size := s.project(o.x, o.k)
 		_, y, _ := s.project(o.x, o.foot)
 		p := pixel * size
+		if s.cheer > 0 && s.here.cheers > 0 && o.h < 48 {
+			y -= max(sin(t*15+float32(i)*1.9), 0) * 22 * o.k * min(s.cheer*2, 1)
+		}
 		left, top := round(x+o.left*p), round(y+o.top*p)
 		w, h := o.w*p, o.h*p
 		bend := float32(0)
