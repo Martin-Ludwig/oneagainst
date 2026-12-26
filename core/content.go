@@ -28,6 +28,7 @@ const (
 	textErase     = "Delete saved game"
 	textCancel    = "Cancel"
 	textQuit      = "Quit"
+	textUpdate    = "Update"
 	textBack      = "Back"
 	textPrevious  = "Previous"
 	textNext      = "Next"

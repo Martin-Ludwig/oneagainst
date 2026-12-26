@@ -32,8 +32,58 @@ canvas {
 <script type="module">
   import { run } from './raylib-go.js';
 
-  // Storing the game for offline use waits until the game has all its pictures.
-  addEventListener('stocked', () => navigator.serviceWorker?.register('sw.js'), { once: true });
+  // The game runs from the store of the service worker (sw.js). A new version is loaded
+  // beside it. Until the game runs the page takes it over at once, after that the game
+  // decides: it reads `newer` and calls `renew` (update_js.go).
+  const worker = navigator.serviceWorker;
+  const controlled = Boolean(worker?.controller);
+  let registration, playing = false, reloading = false;
+  let asked = false; // by this page, another tab may do it as well
+  window.newer = false;
+
+  window.renew = () => {
+    if (reloading || asked) return;
+    asked = Boolean(registration?.waiting);
+    if (asked) registration.waiting.postMessage('take over'); // leads to controllerchange
+    else reload();
+  };
+  function reload() {
+    reloading = true;
+    location.reload();
+  }
+  function found() {
+    window.newer = true;
+    if (!playing) window.renew();
+  }
+
+  async function keepFresh() {
+    registration = await worker.register('sw.js');
+    const follow = (next) => next?.addEventListener('statechange', () => {
+      if (next.state === 'installed' && worker.controller) found();
+    });
+    registration.addEventListener('updatefound', () => follow(registration.installing));
+    follow(registration.installing);
+    if (registration.waiting && worker.controller) found();
+    const look = () => registration.update().catch(() => {}); // offline, or a release is on its way
+    look();
+    setInterval(look, 5 * 60 * 1000);
+    document.addEventListener('visibilitychange', () => document.hidden || look());
+  }
+
+  if (worker) {
+    if (controlled) {
+      worker.addEventListener('controllerchange', () => {
+        if (asked || !playing) reload();
+        else window.newer = true;
+      });
+      keepFresh().catch(console.warn);
+    }
+    addEventListener('playing', () => {
+      playing = true;
+      if (!controlled) keepFresh().catch(console.warn); // the first visit loads the game first
+    }, { once: true });
+    addEventListener('stocked', async () => (await worker.ready).active.postMessage('stock'), { once: true });
+  }
   run({ wasm: 'app.wasm' });
 </script>
 </body>

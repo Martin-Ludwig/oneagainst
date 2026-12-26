@@ -33,11 +33,12 @@ func awaitPictures() {
 		}
 		await(startPictures)
 	}
+	js.Global().Call("dispatchEvent", js.Global().Get("Event").New("playing"))
 	go stock()
 }
 
 // stock gets the pictures of all areas, one area after the other. After the
-// first round the page may store the game for offline use, see index.html.
+// first round the page stores whatever is still missing for offline use, see index.html.
 func stock() {
 	for round := 0; ; round++ {
 		maps := append(mapPictures(), roamPictures...) // while they do not exist, others stand in
