@@ -41,14 +41,24 @@ func NewGame(o Options) *Game {
 	g := &Game{
 		options: o,
 		Keys:    o.Keys,
-		Profile: loadProfile(o.Store),
+		Profile: newProfile(),
 		rng:     rand.New(rand.NewPCG(rand.Uint64(), rand.Uint64())),
 	}
-	if o.Store != nil && unsaved(o.Store) {
-		g.begin()
+	if o.Store == nil {
+		g.goHome()
 		return g
 	}
-	g.goHome()
+	p, found, err := loadProfile(o.Store)
+	if err != nil {
+		log.Printf("loading the game, nothing will be saved: %v", err)
+		g.options.Store = nil
+		g.tell(textCannotLoad)
+	}
+	if g.Profile = p; found {
+		g.goHome()
+	} else {
+		g.begin()
+	}
 	return g
 }
 
@@ -63,7 +73,7 @@ func (g *Game) begin() {
 // reset deletes the saved game and starts over. The options are no progress, so
 // they stay.
 func (g *Game) reset() {
-	fresh := loadProfile(nil)
+	fresh := newProfile()
 	fresh.AutoAttack, fresh.Sound = g.Profile.AutoAttack, g.Profile.Sound
 	g.Profile = fresh
 	g.at, g.next, g.item = "", "", 0

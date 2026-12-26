@@ -7,7 +7,7 @@ What broke off was unscrewed, not torn: every mount is empty and clean, its clam
 hull, a stripe of coral and a piece of the ring that glows. In the game the hull is one picture, and what a part changes on
 it lies on top as a picture of its own.
 """
-import os, re, sys
+import os, sys
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from PIL import Image
@@ -39,18 +39,24 @@ MATS = {
 }
 SPILL = hexc('e8a860')
 
-_ui = np.asarray(Image.open(os.path.join(HERE, '../assets/ui.png')).convert('RGBA'))[..., 3]
-_src = open(os.path.join(HERE, '../marks.go')).read()
-LETTERS = {chr(int(a)): tuple(map(int, b)) for a, *b in re.findall(r'(\d+):\s*\{(\d+), (\d+), (\d+)\}', _src)}
+# The small letters painted on things. They are five pixels wide, one hexadecimal pair for each of seven rows.
+FONT = dict(l.split(':', 1) for l in '''A:0E11111F111111 B:1E11111E11111E C:0E11101010110E D:1E11111111111E E:1F10101E10101F F:1F10101E101010 G:0E11101711110F
+H:1111111F111111 I:0E04040404040E J:0702020202120C K:11121418141211 L:1010101010101F M:111B1515111111 N:11111915131111 O:0E11111111110E
+P:1E11111E101010 Q:0E11111115120D R:1E11111E141211 S:0F10100E01011E T:1F040404040404 U:1111111111110E V:11111111110A04 W:1111111515150A
+X:11110A040A1111 Y:11110A04040404 Z:1F01020408101F 0:0E11111111110E 1:040C040404040E 2:0E11010204081F 3:1F02040201110E 4:02060A121F0202
+5:1F101E0101110E 6:0608101E11110E 7:1F010204080808 8:0E11110E11110E 9:0E11110F01020C +:0004041F040400 -:0000001F000000 ?:0E110102040004
+.:0000000000000C ,:00000000000408  ':04040800000000 %:18190204081303 /:01020204080810 &:0C12140815120D'''.split())
+FONT[':'] = '00000C000C0000'
 
 
 def glyphs(s):
-    """The pixels of a line in the font of the game, and how wide it is."""
+    """The pixels of a line in small letters, and how wide it is."""
     out, x = [], 0
     for ch in s.upper():
-        if ch not in LETTERS: x += 4; continue
-        gx, gy, w = LETTERS[ch]; ys, xs = np.nonzero(_ui[gy:gy + 7, gx:gx + w] > 100)
-        out += [(x + int(a), int(b)) for a, b in zip(xs, ys)]; x += w + 1
+        if ch not in FONT: x += 4; continue
+        bits = np.array([[int(FONT[ch][i * 2:i * 2 + 2], 16) >> (4 - b) & 1 for b in range(5)] for i in range(7)], bool)
+        used = np.where(bits.any(0))[0]; ys, xs = np.nonzero(bits)
+        out += [(x + int(a - used[0]), int(b)) for a, b in zip(xs, ys)]; x += int(used[-1] - used[0]) + 2
     return out, x - 1
 
 

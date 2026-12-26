@@ -17,9 +17,6 @@ var guideMarks = map[string]string{
 	"achievements": "trophy", "parts": "ship", "nights": "path", "gems": "slots", "favours": "ribbon", "loud": "star",
 }
 
-// veiled is behind the shape of a foe that is still hidden.
-var veiled = rl.Color{R: 84, G: 76, B: 98, A: 255}
-
 // guide is the manual: its chapters, or the entries of one of them.
 func (h *hud) guide(g *core.Game, m *core.Guide, view *scene) {
 	view.drawMenu(0.25, nil)
@@ -56,8 +53,8 @@ func (h *hud) chapterList(m *core.Guide) {
 }
 
 func (h *hud) chapter(g *core.Game, m *core.Guide) {
-	h.text(m.Open.Name, 84, 16, 4, 0, ivory)
-	h.uncovered(m.Open, 84, 52)
+	h.text(m.Open.Name, 84, 12, 4, 0, ivory)
+	h.uncovered(m.Open, 84, 54)
 	h.pager(m.Page, m.Pages(), m.ButtonList)
 
 	var figures []string
@@ -129,7 +126,7 @@ func (h *hud) entry(p *core.Profile, e *core.Entry) {
 	if c, ok := statusColors[e.Status]; ok {
 		color = c
 	}
-	h.text(e.Name, 16, 308, 4, 0, color)
+	h.text(e.Name, 16, 304, 4, 0, color)
 	if !e.Known {
 		if e.Foe != nil {
 			h.portrait(e, 556, 474, 150, 172)
@@ -140,19 +137,19 @@ func (h *hud) entry(p *core.Profile, e *core.Entry) {
 	switch {
 	case e.Foe != nil:
 		h.portrait(e, 556, 474, 150, 172)
-		h.text(e.Text, 16, 346, 2, 0, rl.White)
+		h.text(e.Text, 16, 348, 2, 0, rl.White)
 		h.moves(e.Skills, 404)
 	case e.Status != 0:
-		h.paragraph(e.Text, 16, 346, 2, 0, 600, rl.White)
+		h.paragraph(e.Text, 16, 348, 2, 0, 600, rl.White)
 		if len(e.Skills) > 0 {
 			h.text(core.TextHaveIt, 16, 392, 2, 0, locked)
 			h.skillRow(e.Skills, 12, 438)
 		}
 	case e.Area != nil:
-		h.paragraph(e.Text, 16, 346, 3, 0, 600, rl.White)
+		h.paragraph(e.Text, 16, 350, 3, 0, 600, rl.White)
 		h.tallies(p, e.Area)
 	default:
-		h.paragraph(e.Text, 16, 346, 3, 0, 600, rl.White)
+		h.paragraph(e.Text, 16, 350, 3, 0, 600, rl.White)
 	}
 }
 

@@ -114,7 +114,7 @@ func (s *Story) layout() {
 	}
 	s.Buttons = []Button{ // the whole screen goes on
 		{Label: textContinue, Area: Rect{0, 72, 640, 408}, Disabled: s.Age < slideAfter, Do: s.next},
-		{Label: textSkip, Area: Rect{528, 0, 112, 72}, Do: s.then},
+		{Label: textSkip, Area: Rect{528, 0, 112, 72}, Disabled: s.Age < slideAfter, Do: s.then},
 	}
 }
 
@@ -130,7 +130,7 @@ func (s *Story) next() {
 
 // Update handles one frame: input first, then time passes.
 func (s *Story) Update(in Input, dt time.Duration) {
-	if in.Back {
+	if in.Back && s.Age >= slideAfter {
 		s.then()
 		return
 	}

@@ -2,7 +2,6 @@ package main
 
 import (
 	"slices"
-	"strings"
 	"testing"
 
 	"oneagainst/core"
@@ -70,8 +69,8 @@ func TestVillageTextsFit(t *testing.T) {
 		if n := len(lines(s, z, width)); n > rows {
 			t.Errorf("%q needs %d lines", s, n)
 		}
-		for _, r := range strings.ToUpper(s) {
-			if _, ok := letters[r]; !ok && r != ' ' {
+		for _, r := range s {
+			if _, ok := faces[0].letters[r]; !ok && r != ' ' {
 				t.Errorf("%q: there is no %q", s, r)
 			}
 		}

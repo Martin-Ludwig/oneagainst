@@ -453,7 +453,7 @@ func (k EnemyKind) grown(hp, power int) EnemyKind {
 // meet begins a fight after a short moment.
 func (r *Roam) meet(set *Set, foes []EnemyKind, won func()) {
 	r.set, r.foes, r.won = set, foes, won
-	r.path, r.holds, r.Burst = nil, false, burstShown
+	r.path, r.holds, r.Burst = nil, false, BurstShown
 }
 
 func (r *Roam) begin() {

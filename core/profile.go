@@ -58,10 +58,11 @@ type Profile struct {
 }
 
 // Store keeps the saved game. Every platform brings its own. Empty data is the
-// same as no saved game.
+// same as no saved game, and that is no error.
 type Store interface {
 	Load() ([]byte, error)
 	Save([]byte) error
+	Aside([]byte) error // keeps data that cannot be read, so that saving does not destroy it
 }
 
 // NextRankXP is the experience needed to leave the current rank.
@@ -115,20 +116,10 @@ func (p *Profile) mend() {
 	}
 	l := p.lore()
 	p.Pack = slices.DeleteFunc(p.Pack, func(id string) bool { return !SkillByID(id).ready(l) }) // to be found later
-	if p.Raw == nil {
-		p.Raw = map[string]int{}
-	}
-	if p.Hunts == nil {
-		p.Hunts = map[string]int{}
-	}
-	if p.Gems == nil {
-		p.Gems = map[string]int{}
-	}
-	if p.Levels == nil {
-		p.Levels = map[string]int{}
-	}
-	if p.Host == nil {
-		p.Host = map[string]int{}
+	for _, m := range [...]*map[string]int{&p.Scouts, &p.Hunts, &p.Nights, &p.Raw, &p.Gems, &p.Levels, &p.Host} {
+		if *m == nil {
+			*m = map[string]int{}
+		}
 	}
 	if p.Tallies == nil {
 		p.Tallies = map[string]Tally{}
@@ -140,34 +131,28 @@ func (p *Profile) mend() {
 	}
 }
 
-// loadProfile returns the saved profile, or a new one if there is none.
-func loadProfile(s Store) Profile {
-	p := savedProfile(s)
+// newProfile is the one of a new game.
+func newProfile() Profile {
+	p := Profile{Rank: 1}
 	p.mend()
 	return p
 }
 
-// unsaved reports whether there is no saved game yet.
-func unsaved(s Store) bool {
-	data, _ := s.Load()
-	return len(data) == 0
-}
-
-func savedProfile(s Store) Profile {
-	fresh := Profile{Rank: 1}
-	if s == nil {
-		return fresh
-	}
+// loadProfile returns the saved profile, or a new one and false if there is none. An
+// unreadable one is put aside, and a new one takes its place. After an error there may still be a saved game, and
+// nothing must be saved over it.
+func loadProfile(s Store) (p Profile, found bool, err error) {
 	data, err := s.Load()
 	if err != nil || len(data) == 0 {
-		return fresh
+		return newProfile(), false, err
 	}
-	p := fresh
-	if err := json.Unmarshal(data, &p); err != nil {
-		log.Printf("saved game is unreadable, starting over: %v", err)
-		return fresh
+	p = Profile{Rank: 1}
+	if bad := json.Unmarshal(data, &p); bad != nil {
+		log.Printf("saved game is unreadable, starting over: %v", bad)
+		return newProfile(), true, s.Aside(data)
 	}
-	return p
+	p.mend()
+	return p, true, nil
 }
 
 func saveProfile(s Store, p Profile) {

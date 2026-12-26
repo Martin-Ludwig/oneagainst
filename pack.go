@@ -57,10 +57,10 @@ func (h *hud) action(label string, a core.Rect, usual bool) {
 	if len(rows) > 1 || textWidth(label, z) > w-16 {
 		z = 3
 	}
-	at := y + height/2 - (float32(len(rows))*9-2)*z/2
+	at := y + height/2 - (float32(len(rows))*10-3)*z/2
 	for _, row := range rows {
 		h.write(row, x+w/2, at, z, 0.5, edge, c)
-		at += 9 * z
+		at += 10 * z
 	}
 }
 

@@ -222,8 +222,9 @@ func (p *Profile) again() Errand {
 	return Errand{Key: Quests[0].Key} // there are more than fit on the board
 }
 
+// areaByID returns an area or a finale. There has to be one.
 func areaByID(id string) Area {
-	return Areas[slices.IndexFunc(Areas, func(a Area) bool { return a.ID == id })]
+	return teachers[slices.IndexFunc(teachers, func(a Area) bool { return a.ID == id })]
 }
 
 // mendErrands fills the board and drops quests that are gone.

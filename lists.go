@@ -37,7 +37,7 @@ func (h *hud) skillList(g *core.Game, m *core.SkillList, view *scene) {
 		state := m.State(s)
 		c, tint, words := hue(s.Color), rl.White, ivory
 		if state == core.Unfound || state == core.Asleep {
-			c, tint, words = rl.Color{R: 84, G: 76, B: 98, A: 255}, rl.Color{R: 70, G: 66, B: 84, A: 255}, locked
+			c, tint, words = veiled, rl.Color{R: 70, G: 66, B: 84, A: 255}, locked
 		}
 		h.framed(s, 0, x+36, y+50, 48, 2, c, tint)
 		if state == core.Unfound || state == core.Asleep {
@@ -93,7 +93,7 @@ func (h *hud) gemList(g *core.Game, m *core.GemList, view *scene) {
 
 	gem, state := m.Focus, m.State(m.Focus)
 	h.panel()
-	h.text(gem.Stone, 16, 308, 4, 0, rl.ColorLerp(hue(gem.Color), rl.White, 0.3))
+	h.text(gem.Stone, 16, 304, 4, 0, rl.ColorLerp(hue(gem.Color), rl.White, 0.3))
 	h.text(fmt.Sprintf(core.TextInSkill, core.SkillByID(p.Loadout[m.Slot]).Name), 16, 346, 2, 0, locked)
 	h.paragraph(gem.Describe(m.Slot), 16, 368, 2, 0, 420, rl.White)
 	b := m.Buttons[m.Action()]
@@ -194,7 +194,7 @@ func (h *hud) describe(p *core.Profile, s *core.Skill, state core.Known, button 
 	if h.keys { // the key stands next to the sign
 		left = 80
 	}
-	h.text(s.Name, left, 308, 4, 0, light)
+	h.text(s.Name, left, 304, 4, 0, light)
 
 	// Its price on the right: energy for all stages and the cooldown.
 	x := float32(620)
@@ -224,7 +224,7 @@ func (h *hud) describe(p *core.Profile, s *core.Skill, state core.Known, button 
 	if button {
 		z, width = 2, 420
 	}
-	h.effects(s, 346, z, width)
+	h.effects(s, 349, z, width)
 	if state == core.Unfound || state == core.Asleep {
 		h.mark("lock", 27, 474, 1, solid, ivory)
 		where := fmt.Sprintf(core.TextFrom, setOf(s).Place)

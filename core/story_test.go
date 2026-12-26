@@ -32,6 +32,7 @@ func TestTheStoryBeginsOnce(t *testing.T) {
 func TestTheStoryCanBeSkipped(t *testing.T) {
 	for name, in := range map[string]Input{"back": {Back: true}, "tap": {Tap: &Point{600, 30}}} {
 		g := NewGame(Options{Store: &memStore{}})
+		wait(g, slideAfter+frame)
 		g.Update(in, 0)
 		if _, ok := g.Screen.(*Menu); !ok {
 			t.Errorf("%s does not skip the story", name)
@@ -51,6 +52,22 @@ func TestSlidesHaveAtMostTwoLines(t *testing.T) {
 	for _, s := range prologue {
 		if len(s.Lines) > 2 {
 			t.Errorf("%s has %d lines", s.Key, len(s.Lines))
+		}
+	}
+}
+
+// A second press of B right after a screen must not take away a scene for good.
+func TestNoStrayPressSkipsAScene(t *testing.T) {
+	for name, in := range map[string]Input{"B": {Back: true}, "Skip": {Tap: &Point{600, 20}}} {
+		g, past := NewGame(Options{}), false
+		g.showStory(prologue, func() { past = true })
+		g.Update(in, frame)
+		if past {
+			t.Errorf("%s skips a story that nobody saw", name)
+		}
+		wait(g, slideAfter+frame)
+		if g.Update(in, frame); !past {
+			t.Errorf("%s does not skip it later", name)
 		}
 	}
 }

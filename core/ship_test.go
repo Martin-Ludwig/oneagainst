@@ -53,6 +53,7 @@ func TestAPartIsFoundOnce(t *testing.T) {
 		wait(g, continueAfter+frame)
 		g.Update(Input{Back: true}, 0)
 		if _, ok := g.Screen.(*Story); ok { // some parts bring a visitor
+			wait(g, slideAfter+frame)
 			g.Update(Input{Back: true}, 0)
 		}
 		if l, ok := g.Screen.(*Lesson); ok != (a.Teaches != noStatus) || ok && l.Status != a.Teaches {

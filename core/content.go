@@ -175,6 +175,7 @@ const (
 	textWinOn     = "Rank %d opens more"
 
 	TextResetWarning = "This cannot be undone"
+	textCannotLoad   = "The saved game cannot be read"
 
 	TextPaused     = "Paused"
 	TextVictory    = "Victory"
@@ -1221,8 +1222,7 @@ const (
 const (
 	stepTime       = 185 * time.Millisecond // for one tile
 	holdAfter      = 250 * time.Millisecond // a finger that stays down longer leads the way
-	burstShown     = 700 * time.Millisecond
-	BurstShown     = burstShown
+	BurstShown     = 700 * time.Millisecond
 	backAfter      = 1100 * time.Millisecond // from the end of a fight to the map
 	roamQuests     = 3
 	groupsPerField = 2

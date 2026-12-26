@@ -1,7 +1,6 @@
 package main
 
 import (
-	"strings"
 	"testing"
 
 	"oneagainst/core"
@@ -15,8 +14,8 @@ func TestGuideFits(t *testing.T) {
 			t.Errorf("%s has no sign", c.Name)
 		}
 		for _, e := range c.Entries {
-			for _, r := range strings.ToUpper(e.Name + e.Text) {
-				if _, ok := letters[r]; !ok && r != ' ' {
+			for _, r := range e.Name + e.Text {
+				if _, ok := faces[0].letters[r]; !ok && r != ' ' {
 					t.Errorf("%q: there is no %q", e.Text, r)
 				}
 			}
@@ -58,6 +57,7 @@ type saved string
 
 func (s saved) Load() ([]byte, error) { return []byte(s), nil }
 func (s saved) Save([]byte) error     { return nil }
+func (s saved) Aside([]byte) error    { return nil }
 
 // chaptersOf opens the guide in a saved game.
 func chaptersOf(t *testing.T, game string) []core.Chapter {

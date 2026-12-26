@@ -54,6 +54,13 @@ func (r *Run) nextLittle() {
 	r.Intro = introShown
 }
 
+// fallAsleep starts the nap. No time has passed in it yet, so that the hit that caused it
+// is older and does not wake the boss again.
+func (e *Enemy) fallAsleep() {
+	e.naps, e.Asleep = false, 1
+	e.Bar.Move = nil
+}
+
 // nap lets the boss sleep while time passes: it does nothing and gets better, until the
 // hero does enough damage with one move or it has slept long enough.
 func (e *Enemy) nap(dt time.Duration, hero *Fighter) {

@@ -158,7 +158,7 @@ func (h *hud) rank(p *core.Profile, x, y, z, alpha float32, c rl.Color) {
 	edge := 4 * (z - 1)
 	gap := edge + 5
 	for i := range steps {
-		left, fill := x-(steps*gap-5)/2+float32(i)*gap, rl.Color{R: 109, G: 99, B: 120, A: 255}
+		left, fill := x-(steps*gap-5)/2+float32(i)*gap, groove
 		if i < p.XP*steps/p.NextRankXP() {
 			fill = c
 		}
@@ -170,7 +170,7 @@ func (h *hud) rank(p *core.Profile, x, y, z, alpha float32, c rl.Color) {
 // plate is the face of a button that is not the usual next step.
 func (h *hud) plate(a core.Rect) {
 	x, y, w, height := float32(a.X), float32(a.Y)+4, float32(a.W), float32(a.H)-8
-	box(x, y, w, height, rl.Color{R: 109, G: 99, B: 120, A: 255})
+	box(x, y, w, height, groove)
 	box(x+2, y+2, w-4, height-4, rl.Color{R: 34, G: 26, B: 46, A: 255})
 }
 

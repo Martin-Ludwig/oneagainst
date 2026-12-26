@@ -390,7 +390,7 @@ func (h *hud) ring(d dial, f *core.Fighter) {
 		d.arc(d.r, 0, 1, 2, with(ivory, 0.5))
 	}
 
-	alpha, fill := float32(1), rl.Color{R: 74, G: 58, B: 78, A: 255}
+	alpha, fill := float32(1), hollow
 	if m == nil {
 		alpha = 0.6
 	}
@@ -616,7 +616,7 @@ func (h *hud) skill(f, foe *core.Fighter, i int, x float32, names bool) {
 			line = rl.White
 		}
 	case !can:
-		line = rl.Color{R: 84, G: 76, B: 98, A: 255}
+		line = veiled
 	}
 	dim := rl.Color{R: 104, G: 98, B: 118, A: 255}
 	tint := rl.White
