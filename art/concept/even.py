@@ -116,17 +116,99 @@ def put(s, rows, x, y, k, ink=False):
 STAND = 'evenplot'
 
 
-def moment(foe, title, n, ring, hp, him=None, her=None, big=False, clapped=1, ghost=False, top=74, place=None):
-    """A second in a fight. n: how many hands clap. clapped: which button has earned them."""
-    import story; s = story.place(place or STAND, rays=.3); s.a = s.a.astype(np.float32); ringed(s, 455, 200, ring, 118 if top < 100 else 96, 'ff7a50' if big else 'ffa437')
-    s.sprite(*(her or riva()), 112, 282, 2, shadow=.3); s.sprite(*(him or tau()), 184, 290, 2, shadow=.3); s.sprite(*foe, 456, 290, 2, shadow=.3); s.a = s.a.astype(np.float32); s.text(title, 455, 26, 'ffd08a', 3, middle=True); finish(s, hp[0], hp[1:])
-    n and clap(s, 455, top, n, phase=n % 2); n and clap(s, (20, 156, 384, 526)[clapped] + 47, 400, n, False, phase=n % 2, shake=n > 2); return s
+# One hand for every nod, as it stands on a button: raised and with its fingers apart, so that three of them are three at a glance.
+HAND = ('  w w w ', '  w w ww', 'w w w ww', 'w wwwwww', 'wwwwwwww', ' wwwwww ', ' wwwwww ', '  cccc  ', '  cccc  ')
+
+
+def one_hand(s, x, y, i, phase=0, shake=False):
+    """The hand with number i, its middle at x, y. They swing one after the other, three shake."""
+    up = (i + phase) % 2; rows = [r[::-1] for r in HAND] if up else list(HAND); rows = [r.replace('w', 'wd'[i % 2]).replace('c', 'ce'[i % 2]) for r in rows]; X, Y = int(x - 8) // 2 * 2 + (2 * (1 - 2 * up) if shake else 0), int(y - 9) // 2 * 2 - 2 * up
+    for dx, dy in ((-2, 0), (2, 0), (0, -2), (0, 2)): put(s, rows, X + dx, Y + dy, 2, True)
+    put(s, rows, X, Y, 2)
+
+
+SKILLS = (('basic_blade', 0, False, '64b4ff', 'Blade'), ('picnic_sandwich', 2, True, '78d488', 'Sandwich'), ('picnic_basket', 5, False, 'ffb84c', 'Basket'), ('kitchen_lid', 2, True, 'b48cf0', 'Pot Lid'))
+CENTERS = (70, 207, 433, 570)
+
+
+@functools.cache
+def sheet(name): return picture(name)
+
+
+def cut(name, x, y, w, h): return sheet(name)[y:y + h, x:x + w]
+
+
+def diamond(s, x, y, r, col): yy, xx = np.mgrid[0:s.h, 0:s.w]; s.a[np.abs(xx - x) + np.abs(yy - y) <= r] = hx(col)
+
+
+def button(s, i, n=0, phase=0, key='', used=0., x=None, y=388):
+    """A real button of the game: picture, cost, key and the head of whoever does it, at the places of fight.go. n: how many hands. used: the share that is still cooling down."""
+    import re; name, cost, hers, col, label = SKILLS[i]; x = CENTERS[i] if x is None else x; u, v = map(int, re.search(rf'"{name}": +{{{{(\d+), (\d+)}}', open(os.path.join(os.path.dirname(ASSETS), 'icons.go')).read()).groups()); L, T = x - 48, y - 48
+    s.a[T - 5:T + 101, L - 5:L + 101] = hx(INK); s.a[T - 3:T + 99, L - 3:L + 99] = hx('5c5670' if used else col); p = np.kron(cut('skills', u, v, 48, 48), np.ones((2, 2, 1), np.float32)); s.a[T:T + 96, L:L + 96] = hx('2c2440'); s.paint(p, L, T, tint=np.array(hx('686276') if used else (1, 1, 1)))
+    if cost and not used: diamond(s, L + 13, T + 13, 21, INK); diamond(s, L + 13, T + 13, 18, '3c8cf0'); s.text(str(cost), L + 14, T + 3, 'ffffff', 3, middle=True)
+    if key: s.a[T - 2:T + 18, L + 76:L + 96] = hx(INK); s.text(key, L + 87, T + 1, 'e8e0d0', 2, middle=True)
+    s.paint(cut('gear', 328 + 40 * hers, 0, 32, 30), L + 82, T + 81); s.text(label, x, 452 + y - 388, 'f4ecdc', 2, middle=True)
+    for j in range(n): one_hand(s, x - 5 + (j - (n - 1) / 2) * (20 if n < 4 else 17), T + 82, j, phase, n > 2)
+
+
+def moment(foe, title, n, ring, hp, him=None, her=None, big=False, clapped=1, ghost=False, top=74, place=None, far=None, extra=None, two=None):
+    """A second in a fight. n: how many hands clap. clapped: which button has earned them. two: the shares of two bars in place of the ring."""
+    import story; s = story.place(place or STAND, rays=.3, far=far); s.a = s.a.astype(np.float32)
+    if two is None: ringed(s, 455, 200, ring, 118 if top < 100 else 96, 'ff7a50' if big else 'ffa437')
+    extra and extra(s, False); s.sprite(*(her or riva()), 112, 282, 2, shadow=.3); s.sprite(*(him or tau(look='fork')), 184, 290, 2, shadow=.3); s.sprite(*foe, 456, 290, 2, shadow=.3); s.a = s.a.astype(np.float32); s.text(title, 455, 26, 'ffd08a', 3, middle=True); finish(s, hp[0], hp[1:], False)
+    for i in range(4): button(s, i, n if i == clapped else 0, n % 2, 'YXAB'[i])
+    n and clap(s, 455, top, n, phase=n % 2); extra and extra(s, True); return s
+
+
+def sheet_of(a, name): q = np.concatenate([x.a for x in a], 1); q = np.concatenate([q, grey(q)], 0); s = Stage(*q.shape[1::-1]); s.a = q.astype(np.float32); s.save(f'{OUT}/{name}.png', 1)
 
 
 def fight():
     """One after the other: nothing yet, one, three, and what happens at the fourth. Below the same in grey."""
-    T = functools.partial(of, 'topiary'); a = [moment(T(), 'Fan', 0, .3, (92, .9, 306)), moment(T('slash'), 'Fan', 1, 1., (85, .8, 272), him=tau('hurt', 0)), moment(T('tea'), 'Pour', 3, .55, (85, .6, 204), her=riva('slash', 0)), moment(T('ovation', 3), 'Standing Ovation', 0, .7, (85, .55, 187), big=True)]
-    q = np.concatenate([x.a for x in a], 1); q = np.concatenate([q, grey(q)], 0); s = Stage(*q.shape[1::-1]); s.a = q.astype(np.float32); s.save(f'{OUT}/anzeigen-klatschen.png', 1)
+    T = functools.partial(of, 'topiary'); sheet_of([moment(T(), 'Fan', 0, .3, (92, .9, 306)), moment(T('slash'), 'Fan', 1, 1., (85, .8, 272), him=tau('hurt', 0, look='fork')), moment(T('tea'), 'Pour', 3, .55, (85, .6, 204), her=riva('slash', 0)), moment(T('ovation', 3), 'Standing Ovation', 0, .7, (85, .55, 187), big=True)], 'anzeigen-klatschen')
+
+
+def ballot(s, x, y, state):
+    """One of three little cards. state: 0 empty, 1 half a cross, 2 a cross: one more no."""
+    s.a[y - 2:y + 20, x - 2:x + 18] = hx(INK); s.a[y:y + 18, x:x + 16] = hx('fff8e4' if state else 'b8b0c4'); s.a[y + 2:y + 4, x + 2:x + 14] = hx('8cc8b8' if state else '9c94ac')
+    for k in range(5): q = lambda i: (slice(y + 6 + 2 * k, y + 8 + 2 * k), slice(x + 3 + 2 * i, x + 6 + 2 * i)); state and s.a.__setitem__(q(k), hx('3c3078')); state > 1 and s.a.__setitem__(q(4 - k), hx('3c3078'))
+
+
+def head_of(s, j, x, y):
+    """The head of one of the Twins, cut out of the figure, so that nobody has to learn a sign."""
+    im = of('twins', 'idle', 0)[0]; X, Y, w, h = TWIN[j]; s.paint(im[Y:Y + h, X:X + w].astype(np.float32) / 255, x, y)
+
+
+TWIN = ((87, 47, 30, 25), (137, 48, 29, 24))
+
+
+def pair(s, front):
+    """Two bars, one over the other, each with the head of the one whom it belongs to. The upper one is a blow, the lower one a sleeve around both."""
+    if not front: return
+    for j, (share, col) in enumerate(((.45, 'ffa437'), (.8, '7cb8f4'))): bar(s, 400, 56 + 28 * j, 136, share, col, 8); head_of(s, j, 364, 47 + 27 * j)
+
+
+def bosses():
+    """The Twins with two bars, Madam Speaker who counts, and both halves of the finale."""
+    import nextdoor as N
+    def votes(s, front): front and [ballot(s, 486 + 22 * i, 312, (2, 1, 0)[i]) for i in range(3)]
+
+    def sides(helps, sign):
+        def extra(s, front):
+            if front: return
+            for j, (who, x) in enumerate((('one', 14), ('other', 622))): s.sprite(*N.draw(who, 'arm' if j == helps else 'stand'), x, 276, 2, flip=j == 1, shadow=.3)
+            if sign: x, y = ((66, 118), (574, 112))[helps]; s.glow(x, y + 8, 70, 70, 'fff0b0', .6); s.a = s.a.astype(np.float32); tiny(s, sign, x - 10, y, 'fffbe8')
+        return extra
+    shield = (' wwwwwwww ', ' wwwwwwww ', ' wwwwwwww ', ' wwwwwwww ', '  wwwwww  ', '   wwww   ', '    ww    '); haste = ('ww  ww    ', ' ww  ww   ', '  ww  ww  ', '   ww  ww ', '  ww  ww  ', ' ww  ww   ', 'ww  ww    ')
+    sheet_of([moment(of('twins', 'wrapped', 0), 'The Twins', 1, 0, (78, .8, 250), two=1, extra=pair, place='evenstreet', top=126), moment(of('speaker', 'raise', 3), 'Motion Carried', 2, .6, (66, .7, 220), big=True, place='evenhall', far='evenhall_votes_far', extra=votes, clapped=2),
+              moment(of('thenod', 'idle', 1), 'Bob', 4, .4, (70, .6, 170), place='evenbed', extra=sides(0, shield)), moment(of('thenod', 'crook2', 0), 'Full Agreement', 1, .8, (61, .24, 70), big=True, place='evenbed', extra=sides(1, haste), clapped=3)], 'anzeigen-bosse')
+
+
+def knobs():
+    """The button three times larger: nothing, one, two and three hands, and below in grey."""
+    s = Stage(560, 160); s.a[:] = hx('241c34'); s.a = s.a.astype(np.float32)
+    for n in range(4): button(s, 1 + (n > 1), n, n % 2, 'X' if n < 2 else 'A', x=70 + 140 * n, y=64)
+    a = np.concatenate([s.a, grey(s.a)], 0); q = Stage(560 * 3, 320 * 3); q.a = np.kron(a, np.ones((3, 3, 1), np.float32)); q.save(f'{OUT}/knopf.png', 1)
 
 
 PLACES = dict(garten=(('evenplot', 'turnip', None), ('evenplot_wild', 'clipper', None)), strasse=(('evenstreet', 'ringer', None), ('evenback', 'yesbird', None)), saal=(('evenhall', 'raisedhand', None), ('evenhall', 'speaker', 'evenhall_votes_far'), ('evenrail', 'raisedhand', None), ('evenrail', 'paperstack', 'evenrail_votes_far')), finale=(('evenbed', 'thenod', None),))
@@ -143,15 +225,26 @@ def dials():
     """The hands in their real size and three times larger, in color and in grey."""
     s = Stage(620, 150); s.a[:] = hx('3c6c60'); s.a = s.a.astype(np.float32)
     for i in range(4): clap(s, (40, 130, 280, 500)[i], 30, i + 1, phase=i % 2)
-    for i in range(3): s.a[62:124, 10 + 110 * i:104 + 110 * i] = hx('2c2440'); clap(s, 57 + 110 * i, 78, i + 1, False, phase=i % 2, shake=i == 2)
+    for i in range(3): [one_hand(s, 60 + 130 * i + 24 * (j - i / 2), 100, j, i % 2, i == 2) for j in range(i + 1)]
     a = np.concatenate([s.a, grey(s.a)], 0); q = Stage(620 * 3, 300 * 3); q.a = np.kron(a, np.ones((3, 3, 1), np.float32)); q.save(f'{OUT}/haende.png', 1)
+
+
+def clothes():
+    """The Guest Robe in every pose of a fight, the fork, and what lies behind them of the red cloth."""
+    r = functools.partial(riva, look='robe'); f = functools.partial(tau, look='fork'); calm = dict(sheathed=True, bare=True)
+    line_up(f'{OUT}/kleidung.png', [[('Guest Robe', r()), ('strike, start', r('wind', 3)), ('strike', r('slash', 1)), ('chain', r('stab', 1)), ('shot', r('cast', 0)), ('shield', r('guard', 1)), ('big', r('final', 1))], [('hit', r('hurt', 0)), ('kick', r('kick', 0)), ('down', r('down', 3)), ('rest', r('rest')), ('on a chair', r('sit')), ('Tau, only on board', tau('sit', look='robe')), ('and standing', tau('rest', look='robe', **calm))],
+        [('Garden Fork', f()), ('strike, start', f('wind', 3)), ('strike', f('slash', 1)), ('stab', f('stab', 1)), ('big', f('final', 1)), ('shot', f('shoot', 0)), ('hit', f('hurt', 0))], [('cloth, ironed', f('rest', ironed=True, **calm)), ('and a moment later', f('rest', **calm)), ('patch of the act', tau('rest', look='glove', **calm)), ('patch in a fight', tau(look='glove'))]], k=3, back=BACK, width=3700)
+
+
+def neighbors():
+    import nextdoor as N; L = ('stand', 'paper', 'show', 'hush', 'point', 'shout', 'arm', 'bowl', 'ladle'); line_up(f'{OUT}/nachbarn.png', [[({'stand': name, 'hush': 'hand before the mouth', 'arm': 'helps', 'point': 'the fence'}.get(d, d), N.draw(who, d)) for d in L] for who, name in (('one', 'Neighbour'), ('other', 'Other neighbour'))], k=3, back=BACK, width=3700)
 
 
 def still(n, *a, name=None): import story_evenfield; getattr(story_evenfield, n)(*a).save(f'{OUT}/szene-{name or n}.png', 2)
 
 
 SCENES = {}
-JOBS = dict(ships=ships, topiary=topiary, dials=dials, fight=fight, foes=foes, twins=twins, speaker=speaker, nod=nod, known=known, shapes=shapes) | {f'ort_{n}': functools.partial(place, n) for n in PLACES}
+JOBS = dict(bosses=bosses, knobs=knobs, clothes=clothes, neighbors=neighbors, ships=ships, topiary=topiary, dials=dials, fight=fight, foes=foes, twins=twins, speaker=speaker, nod=nod, known=known, shapes=shapes) | {f'ort_{n}': functools.partial(place, n) for n in PLACES}
 
 
 def one(n): (JOBS | SCENES)[n]()
