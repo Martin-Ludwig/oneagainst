@@ -33,6 +33,8 @@ type Run struct {
 	Scouted int           // steps done of the task of the scouts, 0 if it has none
 	News    []News        // goals reached in this run
 
+	Hall *Hall // the audience, nil anywhere but in the opera at night
+
 	Turn  int   // grows whenever another enemy steps up within a stage
 	Twist Twist // the surprise of the boss
 
@@ -55,6 +57,7 @@ type Run struct {
 	hurt     int  // HP lost before this fight
 	perfects int  // already counted
 	stopped  int  // the same for big moves
+	loud     int  // and for all that was loud
 	narrow   bool // the last fight was a close one
 	told     int  // so many news were shown
 	newsAge  time.Duration
@@ -66,6 +69,12 @@ func (g *Game) startRun(a Area) {
 	g.save()
 	r := &Run{Area: a, Night: night, Level: 1, Hero: g.Profile.hero(g.Profile.Loadout), game: g}
 	r.nextStage()
+	if a.Hall {
+		r.Hall = &Hall{}
+		r.Hero.PartnerSleeps = true
+		r.Enemy.floor = r.Enemy.MaxHP * tiredAt / 100
+		r.say(textBeLoud)
+	}
 	r.layout()
 	g.Screen = r
 }
@@ -121,6 +130,21 @@ func (r *Run) layout() {
 		return
 	}
 	r.setSkills(&r.Hero, &r.Enemy.Fighter)
+	if h := r.Hall; h != nil {
+		for i := range r.Buttons {
+			press := r.Buttons[i].Do
+			r.Buttons[i].Do = func() {
+				switch {
+				case h.Tired:
+					r.disturb()
+					return
+				case r.Hero.PartnerSleeps && Pieces[i].Hers:
+					r.say(textRivaAsleep)
+				}
+				press()
+			}
+		}
+	}
 	flee := Button{Label: textFlee, Area: Corner, Do: r.flee}
 	if r.Fleeing() { // somewhere else, so that a double tap does not flee
 		flee.Label, flee.Area = textConfirm, Rect{210, 0, 220, 76}
@@ -233,6 +257,10 @@ func (r *Run) advance(dt time.Duration) {
 		return
 	}
 
+	if r.Hall != nil && r.Hall.Tired {
+		r.settle(dt)
+		return
+	}
 	r.Intro = max(r.Intro-dt, 0)
 	r.Time += dt
 
@@ -250,6 +278,10 @@ func (r *Run) advance(dt time.Duration) {
 			}
 		}
 		enemy.advance(dt, hero)
+	}
+
+	if r.Hall != nil && hero.Alive() {
+		r.listen(dt)
 	}
 
 	switch {

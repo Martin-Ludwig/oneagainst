@@ -52,3 +52,24 @@ func (r *Run) opponent() EnemyKind {
 	}
 	return r.Area.Boss
 }
+
+// goodNight is the opera when the whole town sleeps in it.
+var goodNight = Area{
+	Set: &Set{
+		ID: "hush", Name: "The Long Good Night", Place: "The Long Good Night", Color: "#8CA8FF", Spark: "#FFFFFF",
+		Boss: hush,
+	},
+	Parts: 9, Quest: "slippers", Stages: 1, Gold: 8, Duel: true, Hall: true,
+	Challenges: []Challenge{
+		{bossKey, Goal{"Put " + hush.Name + " to sleep", (*Run).won, noStatus}},
+		{"hall", wakeAll()},
+		{"almost", Goal{"Win without an Almost", func(r *Run) bool { return r.won() && r.Hall != nil && r.Hall.Almost == 0 }, noStatus}},
+		{"noheal", winWithoutHealing()},
+		{"time", winWithin(20 * time.Second)},
+	},
+}
+
+// wakeAll asks for a hall in which nobody sleeps, by the noise of the hero alone.
+func wakeAll() Goal {
+	return Goal{"Wake the whole hall in 8 seconds", func(r *Run) bool { return r.Hall != nil && r.Hall.Awake() == HallSeats && r.Time <= 8*time.Second }, noStatus}
+}

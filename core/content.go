@@ -149,7 +149,7 @@ const (
 	textNeedFinale = "Not before %s"
 	textNeedQuest  = "%s needs a favour"
 	textHostWaits  = "%s has something for you"
-	textHostWants  = "%s: %d of %d foes"
+	textHostWants  = "%s: %d of %d %s"
 	TextMoreToCome = "The way goes on in the next update"
 	textFly        = "Fly"
 	textOtherWorld = "Other world"
@@ -157,6 +157,11 @@ const (
 	TextStoneWaits = "The trader in Highbough has a stone"
 	textNap        = "Night Mayor: Five more minutes, please."
 	textNote       = "The Diva: I can hold this note all night."
+	textBeLoud     = "Riva: Be loud, Tau, and wake them all."
+	textRivaAsleep = "Riva is asleep"
+	textRivaAwake  = "Riva: I was only resting my good arm."
+	textYawn       = "Madame Hush: I am not tired at all."
+	textAlmost     = "Madame Hush: Almost."
 	textMirrored   = "Ringmaster: Your left is my right."
 	TextAsleep     = "Hit for %d to wake him"
 
@@ -289,7 +294,7 @@ var Gems = []Gem{
 	{Set: setByID("basic"), Stone: "Amber", Talk: "There is a fly in it.", Text: "%d energy", Effect: Effect{Do: doGainEnergy, Amount: 1}},
 	{Set: setByID("fire"), Stone: "Ruby", Talk: "Still warm.", Text: "%d burn", Effect: Effect{Do: doApply, Status: Burn, Amount: 1, To: byFoe}},
 	{Set: setByID("wild"), Stone: "Tiger's Eye", Talk: "It blinked.", Text: "Bleed for %d seconds", Effect: Effect{Do: doApply, Status: Bleed, Amount: 3, To: byFoe}},
-	{Set: setByID("ritual"), Quest: "thieves", Price: 5, Stone: "Moonstone", Talk: "The dead call it small change.", Text: "%d shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 1, To: bySelf}},
+	{Set: setByID("ritual"), Quest: "thieves", Price: 3, Stone: "Moonstone", Talk: "The dead call it small change.", Text: "%d shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 1, To: bySelf}},
 	{Set: setByID("clockwork"), Stone: "Sapphire", Talk: "It ticks if you hold it close.", Text: "Haste for %d seconds", Effect: Effect{Do: doApply, Status: Haste, Amount: 2, To: bySelf}},
 	{Set: setByID("neon"), Stone: "Opal", Talk: "Every colour but the one you want.", Text: "%d Cracked", Effect: Effect{Do: doApply, Status: Cracked, Amount: 1, To: byFoe}},
 	{Set: setByID("shadow"), Stone: "Onyx", Talk: "It is only easy to find in the light.", Text: "Veil for your next hit", Effect: Effect{Do: doApply, Status: Veil, Amount: 1, To: bySelf}},
@@ -623,7 +628,7 @@ const dummyPause = 5 * time.Second
 
 func init() {
 	dummySwing.link()
-	for _, s := range slices.Concat(magpieSkills, keeperSkills, divaSkills) {
+	for _, s := range slices.Concat(magpieSkills, keeperSkills, divaSkills, hushSkills) {
 		s.link()
 	}
 	setByID("clockwork").Boss.own = keeperSkills
@@ -647,6 +652,7 @@ type Area struct {
 	Cold     int    // so much percent harder the foes strike until the player knows Burn
 	Teaches  Status // the effect the player learns from the first victory, maybe none
 	Duel     bool   // only one fight, against somebody who gets away
+	Hall     bool   // it is fought before an audience, see Hall
 
 	Challenges []Challenge
 }
@@ -701,13 +707,13 @@ var allAreas = []Area{
 	{Set: setByID("shadow"), After: "dawn", Supplies: 6, Stages: 12, Gold: 17, Challenges: []Challenge{
 		{"boss", beatBoss("Night Mayor")},
 		{"unhurt", unhurtFight()},
-		{"perfects", perfectsInARow(20)},
+		{"perfects", perfectsInARow(15)},
 		{"time", winWithin(75 * time.Second)},
 		{"set", winWithSet("shadow")},
 	}},
 	{Set: setByID("illusion"), Parts: 7, Quest: "thieves", Supplies: 7, Stages: 12, Gold: 18, Challenges: []Challenge{
 		{"boss", beatBoss("Ringmaster")},
-		{"hit", hitFor(150)},
+		{"hit", hitFor(130)},
 		{"interrupt", stopBigMoves(6)},
 		{"counter", movesInARow(150)},
 		{"set", winWithSet("illusion")},
@@ -715,8 +721,8 @@ var allAreas = []Area{
 	{Set: setByID("mesmer"), Parts: 8, Quest: "laughter", Supplies: 7, Stages: 12, Gold: 19, Challenges: []Challenge{
 		{"boss", beatBoss("The Diva")},
 		{"noheal", winWithoutHealing()},
-		{"healthy", winHealthy(75)},
-		{"burn", foeHas(8, Burn, "Burn")},
+		{"healthy", winHealthy(60)},
+		{"burn", foeHas(6, Burn, "Burn")},
 		{"time", winWithin(80 * time.Second)},
 	}},
 	// From here on they wait for their scenery.
@@ -751,7 +757,7 @@ var Parts = [...]Part{
 		Speaker: "Mainframe", Line: "The one with the mask is on the tower roof."},
 	{Key: "cloak", Area: "shadow", Name: "Cloak", Clue: "Somebody rented a night after almost every case.",
 		Speaker: "Night Mayor", Line: "I gave everyone eight hours except me.",
-		Log: "Log: No night was rented after case 17."},
+	},
 	{Key: "projector", Area: "illusion", Name: "Projector", Clue: "One person wore the costumes of all 399 opponents.",
 		Speaker: "Ringmaster", Line: "That hurt, so it must be me.",
 		Log: "Log: One ticket without a destination."},
@@ -770,10 +776,11 @@ var prologue = []Slide{
 var visits = []Scene{
 	{Key: "visit", Parts: 3, Slides: []Slide{{Key: "visit", Lines: []string{"Baron Magpie: I would love to auction this ship.", "Ship: We are broken, not for sale."}}}},
 	{Key: "shadow", Parts: 5, Slides: []Slide{{Key: "shadow", Lines: []string{"Baron Magpie: One more part makes a complete set."}}}},
-	{Key: "tucked", Parts: 7, Slides: []Slide{{Key: "tucked"}, {Key: "breakfast", Lines: []string{"Riva: You start things and I finish them."}}}},
+	{Key: "tucked", Parts: 7, Slides: []Slide{{Key: "tucked"}, {Key: "coat", Lines: []string{"Riva: My old coat was always too long for me.", "Riva: Please do not ask about the shoulder."}}, {Key: "breakfast", Lines: []string{"Riva: You start things and I finish them."}}}},
 	{Key: "steps", Parts: 8, Slides: []Slide{
 		{Key: "daybreak", Lines: []string{"Ringmaster: The only thing here with no reflection.", "Ringmaster: Come back and I will teach you my mirrors."}},
 		{Key: "wheel", Lines: []string{"Riva: It was always me, even with the horns.", "Tau: I liked the horns."}},
+		{Key: "wheel", Lines: []string{"Tau: Did the ship know?", "Riva: It has no voice yet."}},
 		{Key: "steps", Lines: []string{"Madame Hush: Such loud steps, dear.", "Madame Hush: May I have them?"}},
 	}},
 	{Key: "bunks", Parts: 9, Slides: []Slide{
@@ -783,10 +790,28 @@ var visits = []Scene{
 	}},
 }
 
+// lullaby comes before the first fight in the sleeping opera, twoBowls after it is won.
+var (
+	lullaby = Scene{Key: "lullaby", Slides: []Slide{
+		{Key: "asleep", Lines: []string{"Harbour Master: The whole town went to the opera."}},
+		{Key: "moth", Lines: []string{"Madame Hush: It is after ten, so this is mine.", "Tau: I lost that case, so I will fix it."}},
+		{Key: "moth", Lines: []string{"Madame Hush: Nobody has to be tired again.", "Tau: Nobody gets to laugh again, either."}},
+	}}
+	twoBowls = Scene{Key: "bowls", Slides: []Slide{
+		{Key: "snore", Lines: []string{"Usher: I liked it better before, to be honest."}},
+		{Key: "receipt", Lines: []string{"Riva: Bidder 1 is called the Claimant.", "Tau: Who is that?"}},
+		{Key: "receipt", Lines: []string{"Riva: The one who started most of our cases."}},
+		{Key: "notes", Lines: []string{"Harbour Master: Back to the usual room, then.", "Riva: I kept a note for every case we fought."}},
+		{Key: "hull"},
+		{Key: "second", Lines: []string{"Riva: The last parts are on Low Tide, like Case 288.", "Tau: I won that one."}},
+		{Key: "second", Lines: []string{"Riva: Yes."}},
+	}}
+)
+
 // outfits are what Tau wears once a scene was told, the last one counts. Each has a
 // figure of its own.
 var outfits = []outfit{
-	{scene: "dusk", figure: "hero_dusk"},
+	{scene: "tucked", figure: "hero_dusk"},
 	{scene: "steps", figure: "hero_daybreak"},
 }
 
@@ -795,7 +820,6 @@ var duskArrival = Scene{Key: "dusk", Slides: []Slide{
 	{Key: "evening", Lines: []string{"Ship: Three of my parts fell on Long Dusk.", "Ship: It is always evening there and never night."}},
 	{Key: "breakfast", Lines: []string{"Tau: My 399 opponents all fought alike.", "Riva: More soup?"}},
 	{Key: "breakfast", Lines: []string{"Riva: Whoever loses a case loses what it was about."}},
-	{Key: "coat", Lines: []string{"Riva: My old coat was always too long for me.", "Riva: Please do not ask about the shoulder."}},
 	{Key: "harbour", Lines: []string{"Harbour Master: Back already for the usual room?", "Riva: I have never seen this woman."}},
 	{Key: "bell", Lines: []string{"Harbour Master: My bell has stopped ringing."}},
 }}
@@ -881,6 +905,46 @@ var keeperSkills = []*Skill{
 var divaSkills = []*Skill{
 	{ID: "diva_note", Name: "Held Note", Slot: Free, Color: "#E08CFF", Spark: "#FFFFFF", Cooldown: 14 * time.Second, Stages: []Move{
 		{Name: "Held Note", Time: 6 * time.Second, Big: true, Cast: true, Effects: []Effect{{Do: doHold, Amount: 2}, {Do: doDamage, Amount: 30}}},
+	}},
+}
+
+// The numbers of the finale in the opera, see Hall.
+const (
+	HallSeats       = 10
+	cheerEvery      = 12 * time.Second // each who is awake throws a pillow
+	pillowDamage    = 5
+	lullabyPutsDown = 4
+	jarWakes        = 2
+	potFallsAfter   = 10 * time.Second // and wakes the partner at the latest
+	tiredAt         = 10               // percent of her HP
+	stillFor        = 2 * time.Second
+	disturbAfter    = 500 * time.Millisecond // the last hit often comes in the middle of a press
+	hintAfter       = 8 * time.Second
+)
+
+// jarsBreakAt is the percentage of her HP at which a jar breaks, and textJars what
+// comes out of it.
+var (
+	jarsBreakAt = [...]int{50, 35, 20}
+	textJars    = [...]string{"The bell of the harbour rings again", "The laughter of the fair is back", "A tiny hopper chirps"}
+)
+
+// hush cannot be beaten, she falls asleep.
+var hush = EnemyKind{ID: "hush", Name: "Madame Hush", HP: 215, Power: 40, Pause: 450 * time.Millisecond, own: hushSkills}
+
+// hushSkills take something away, as politely as she can.
+var hushSkills = []*Skill{
+	{ID: "hush_slipper", Name: "Slipper", Slot: Auto, Color: "#C8B4F0", Spark: "#FFFFFF", Stages: []Move{
+		{Name: "Slipper", Time: 600 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
+	}},
+	{ID: "hush_dust", Name: "Moth Dust", Slot: Free, Color: "#E8D8A8", Spark: "#FFF8E0", Cooldown: 5 * time.Second, Stages: []Move{
+		{Name: "Moth Dust", Time: 700 * time.Millisecond, Energy: -2, Cast: true, Effects: []Effect{{Do: doDamage, Amount: 8}, {Do: doDrainEnergy, Amount: 2}}},
+	}},
+	{ID: "hush_may", Name: "May I", Slot: Free, Color: "#F0A8C8", Spark: "#FFE8F0", Cooldown: 8 * time.Second, Stages: []Move{
+		{Name: "May I", Time: 600 * time.Millisecond, Energy: -2, Cast: true, Effects: []Effect{{Do: doDamage, Amount: 6}, {Do: doStrip, Amount: 1}}},
+	}},
+	{ID: "hush_lullaby", Name: "Lullaby", Slot: Free, Color: "#8CA8FF", Spark: "#FFFFFF", Cooldown: 8 * time.Second, Stages: []Move{
+		{Name: "Lullaby", Time: 2200 * time.Millisecond, Energy: -4, Big: true, Cast: true, Effects: []Effect{{Do: doDamage, Amount: 24}}},
 	}},
 }
 
@@ -1050,7 +1114,7 @@ var duskSpots = []Spot{
 	{Key: "chimney", Name: "Chimney", At: Point{300, 164}, Stop: &Stop{
 		Before: "shadow", At: Point{320, 146}, Touch: Point{300, 160}, Supplies: 3,
 		Hint: "Something is odd about it",
-		Text: "This shadow points the wrong way.",
+		Text: "Somebody has painted a shadow on this chimney.",
 	}},
 	{Key: "illusion", At: Point{170, 150}, Way: []Point{{300, 164}}},
 	{Key: "gondola", Name: "Big wheel", At: Point{260, 96}, Stop: &Stop{
@@ -1059,6 +1123,12 @@ var duskSpots = []Spot{
 		Text: "Children: We laugh, but nothing comes out.",
 	}},
 	{Key: "mesmer", At: Point{446, 128}, Way: []Point{{260, 96}, {352, 92}}},
+	{Key: "jar", Name: "Jar", At: Point{486, 96}, Stop: &Stop{
+		Before: "hush", At: Point{470, 84}, Touch: Point{484, 92}, Gold: 100,
+		Hint: "Something small moves in it",
+		Text: "On the jar: Doorbell, small.",
+	}},
+	{Key: "hush", At: Point{516, 62}, Way: []Point{{486, 96}}},
 }
 
 // Worlds group the areas. The names are preliminary, like all others.
@@ -1075,17 +1145,21 @@ var Worlds = []World{
 		{Key: "skills", Name: "Collector", Text: "Find every skill of this world", count: skillsFound},
 		{Key: "challenges", Name: "Nothing Left", Text: "Finish every challenge of this world", count: challengesDone},
 	}},
-	{ID: "dusk", Name: "Long Dusk", Areas: duskAreas, Spots: duskSpots, After: "dawn", Arrival: duskArrival, Host: Tale{
+	{ID: "dusk", Name: "Long Dusk", Areas: duskAreas, Finale: goodNight, Spots: duskSpots, After: "dawn", Arrival: duskArrival, Meeting: lullaby, Ending: twoBowls, Host: Tale{
 		{"thieves", "Harbour Master", "I miss the thieves on my roof at night.", beatFoes(30, "shadow"), Reward{Gold: 100, Supplies: 4}, "They fell asleep in my hammock, so I made pancakes."},
 		{"laughter", "Harbour Master", "Ask the fair where my bell went.", beatFoes(30, "illusion"), Reward{Gold: 120, Supplies: 4}, "The children drew me somebody in slippers."},
-		{"slippers", "Harbour Master", "Somebody at the opera has my bell.", beatFoes(30, "mesmer"), Reward{Gold: 140, Supplies: 4}, "Somebody put my bell in a jam jar with a label."},
+		{"slippers", "Harbour Master", "My bell answers perfects and big moves.", beLoud(150, "mesmer"), Reward{Gold: 140, Supplies: 4}, "Somebody put my bell in a jam jar with a label."},
 	}, Aims: Aims{
-		Fly:  "Fly to Long Dusk",
-		Find: "Bring back the sounds",
+		Fly:   "Fly to Long Dusk",
+		Find:  "Find 3 parts on Long Dusk",
+		Fight: "Wake the opera",
+		Done:  "Four parts left",
 	}, Achievements: []Achievement{
 		{Key: "foes", Name: "Lullaby", Text: "Put 250 foes to sleep", Need: 250, count: foesBeaten},
 		{Key: "perfects", Name: "Night Shift", Text: "Finish 500 moves perfectly on Long Dusk", Need: 500, count: perfectsDone},
 		{Key: "narrow", Name: "Eyes Half Closed", Text: "Win a fight with 10 HP or less left", Need: 1, count: narrowWins},
 		{Key: "master", Name: "Regular Guest", Text: "Finish all challenges of one area", Need: 1, count: areasMastered},
+		{Key: "skills", Name: "Full Pillowcase", Text: "Find every skill of this world", count: skillsFound},
+		{Key: "challenges", Name: "Wide Awake", Text: "Finish every challenge of this world", count: challengesDone},
 	}},
 }

@@ -10,7 +10,7 @@ import (
 
 // goalAreas are all places with challenges, listed or not.
 func goalAreas() []Area {
-	return append(slices.Clone(Areas), firstLight)
+	return append(slices.Clone(Areas), firstLight, goodNight)
 }
 
 func TestChallengesAreWellFormed(t *testing.T) {
@@ -21,6 +21,9 @@ func TestChallengesAreWellFormed(t *testing.T) {
 		first := "Beat the " + strings.TrimPrefix(a.Boss.Name, "The ")
 		if a.Duel { // a name of its own
 			first = "Beat " + a.Boss.Name
+		}
+		if a.Hall {
+			first = "Put " + a.Boss.Name + " to sleep"
 		}
 		if a.Challenges[0].Goal.Text != first {
 			t.Errorf("%s: %q, but the boss is %s", a.Place, a.Challenges[0].Goal.Text, a.Boss.Name)
@@ -218,6 +221,26 @@ func TestChallengesAreFair(t *testing.T) {
 		{"dawn", "time", defaultLoadout, nil, 10},
 		{"dawn", "healthy", defaultLoadout, nil, 5},
 		{"ritual", "set", Loadout{"ritual_bell", "ritual_meal", "ritual_howl", "ritual_ward"}, nil, 10},
+		{"shadow", "boss", defaultLoadout, nil, 15},
+		{"shadow", "unhurt", Loadout{"clock_gears", "wild_bear", "basic_heavy", "clock_shell"}, nil, 15},
+		{"shadow", "perfects", defaultLoadout, nil, 5},
+		{"shadow", "time", defaultLoadout, nil, 10},
+		{"shadow", "set", Loadout{"shadow_dagger", "shadow_sip", "shadow_end", "shadow_smoke"}, nil, 10},
+		{"illusion", "boss", defaultLoadout, nil, 15},
+		{"illusion", "hit", Loadout{"fire_gloves", "fire_sear", "fire_kindling", "fire_flash"}, nil, 5},
+		{"illusion", "interrupt", Loadout{"basic_jab", "basic_breather", "basic_poison", "basic_kick"}, nil, 12},
+		{"illusion", "counter", Loadout{"neon_pistol", "ritual_meal", "basic_poison", "wild_wolves"}, nil, 10},
+		{"illusion", "set", Loadout{"illusion_shard", "illusion_tea", "illusion_mirage", "illusion_door"}, nil, 10},
+		{"mesmer", "boss", defaultLoadout, nil, 15},
+		{"mesmer", "noheal", Loadout{"wild_claw", "wild_bear", "wild_croc", "wild_shell"}, []func(*Run){noHeal}, 5},
+		{"mesmer", "healthy", Loadout{"basic_blade", "basic_breather", "basic_heavy", "basic_kick"}, nil, 5},
+		{"mesmer", "burn", Loadout{"fire_gloves", "fire_sear", "fire_kindling", "fire_flash"}, nil, 10},
+		{"mesmer", "time", defaultLoadout, nil, 10},
+		{"hush", "boss", defaultLoadout, nil, 25},
+		{"hush", "hall", defaultLoadout, nil, 10},
+		{"hush", "almost", defaultLoadout, nil, 25},
+		{"hush", "noheal", Loadout{"wild_claw", "basic_breather", "wild_croc", "basic_kick"}, []func(*Run){noHeal}, 10},
+		{"hush", "time", defaultLoadout, nil, 10},
 	} {
 		t.Run(c.area+"/"+c.key, func(t *testing.T) {
 			t.Parallel()
@@ -227,8 +250,9 @@ func TestChallengesAreFair(t *testing.T) {
 			count := func(b bot, l Loadout, each ...func(*Run)) (done int) {
 				if c.key != bossKey { // whoever comes back knows everything
 					b.beaten = Places()
+					b.knows = b.name == "good"
 				}
-				b.saves = b.name == "good" && c.key == "stops" // goes for it
+				b.saves = b.name == "good" && (c.key == "stops" || c.key == "interrupt") // goes for it
 				for seed := range uint64(runs) {
 					if b.run(area, l, seed, each...).game.Profile.Done(area, goal) {
 						done++

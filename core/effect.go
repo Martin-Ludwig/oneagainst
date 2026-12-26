@@ -162,6 +162,14 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 	if broke && foe.Lost.Move.Big {
 		d.Stopped++
 	}
+	if m.Big && !l.Missed {
+		d.Big++
+	}
+	for _, loud := range [...]bool{early, broke, m.Big && !l.Missed, l.Followed != nil} {
+		if loud {
+			d.Loud++
+		}
+	}
 
 	// Whoever falls does not strike back.
 	if hit && foe.Alive() {

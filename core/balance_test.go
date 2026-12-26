@@ -22,6 +22,7 @@ type bot struct {
 
 	sockets map[string]string // the gems in its equipment
 	beaten  []Area            // the bosses it has beaten, nil for those of all areas before
+	knows   bool              // how the finale in the opera ends
 
 	idle, seen time.Duration
 	plans      bool // to finish the running move early
@@ -287,7 +288,11 @@ func (b *bot) run(a Area, l Loadout, seed uint64, each ...func(r *Run)) *Run {
 				f(r)
 			}
 		}
-		g.Update(b.play(&r.Hero, &r.Enemy.Fighter, frame), frame)
+		in := b.play(&r.Hero, &r.Enemy.Fighter, frame)
+		if r.Hall != nil && r.Hall.Tired && (r.Hall.Almost > 0 || b.knows) { // it has understood
+			in = Input{}
+		}
+		g.Update(in, frame)
 	}
 	return r
 }
