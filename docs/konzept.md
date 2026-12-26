@@ -319,6 +319,7 @@ Dazu gehören Bilder: die Karte (ein Maler wie `art/map_dusk.py`, angemeldet in 
 - **Begrüßung** (`core/shake.go`, `greet.go`): Vor jedem Lauf treffen sich zwei Fäuste, dann berührt jeder sein rotes Tuch. Das dauert 0,8 Sekunden, die Zeit des Kampfs steht still, und jeder Druck beendet es und zählt schon. Nach dem Streit in Akt 3 schauen sie dabei weg. Ein späterer Akt ändert die Begrüßung in `Profile.shake`.
 - **Gesten** (`core/gesture.go`): höchstens eine je Kampf, nur zu sehen, ohne Wirkung. Heilt Riva im letzten Moment, fasst Tau an sein Tuch. Fängt ein Schild einen großen Zug ab, atmet er auf. Gewinnt sein großer Zug, hebt sie den Daumen. War es knapp, setzen sich beide Rücken an Rücken.
 - **Nachgereichte Szenen** (`core/late.go`): Bekommt ein Akt später eine Szene dazu, steht sie in `additions`. Wer den Akt schon kennt, sieht sie beim nächsten Start einmal, mit einer Zeile davor, die sagt, wann das war.
+- **Szene nach dem Akt** (`core/content_after.go`, seit 0.81.0): Nach dem letzten Bild jedes Akts kommt noch eines, das Tau und Riva nicht sehen und das eine Frage aufwirft. „Skip“ im Ende davor überspringt es nicht, ein Druck beendet es. Es steht mit `Last` in `additions`, deshalb bekommt es auch, wer den Akt schon kennt. Akt 15 hat dafür `secondShip`.
 
 **Tag und Nacht (Martins Idee):** Ein Tag vergeht mit den Läufen, nicht mit der Uhr (`core/day.go`).
 

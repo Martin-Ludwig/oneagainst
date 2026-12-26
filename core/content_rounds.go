@@ -35,7 +35,7 @@ const (
 	textShh      = "Shh"
 	textAllHeard = "Challenge done, %d gold"
 
-	textSmellsGood = "The Old Oven: Can you smell that, it is me."
+	textSmellsGood = "The Old Oven: That smell, it is fine, it is only me."
 	textTwoAtOnce  = "The Echo: Now I remember two at once."
 )
 
@@ -98,11 +98,11 @@ var roundsAreas = []Area{
 		Supplies: 9, Stages: 10, Gold: 31, Opening: ovenArrival, Guests: []EnemyKind{
 			kindOf("fire", "bellows").strong(31), kindOf("fire", "toast").strong(31),
 		}, Words: []string{
-			"The Old Oven: I waited 399 cases to come home.",
+			"The Old Oven: 399 cases I waited, it was fine.",
 			"The Old Oven: Now I stand in the rain behind a new one.",
-			"Riva: He is getting very hot.",
-			"Tau: Then we cool him down before he bursts.",
-			"The Old Oven: I am letting off steam, so step back.",
+			"Riva: He's getting awfully hot.",
+			"Tau: Then let's cool him down before he bursts.",
+			"The Old Oven: It is fine, I only steam, step back.",
 		}, Challenges: []Challenge{
 			{"boss", beatBoss("Old Oven")},
 			{"cool", coolDown(3, "the Old Oven")},
@@ -115,9 +115,9 @@ var roundsAreas = []Area{
 			kindOf("earth", "pebbler").strong(28), kindOf("shadow", "soot_owl").strong(28),
 		}, Words: []string{
 			"The Echo: I only ever repeat what others say.",
-			"Tau: An old yes is still in here, please pass it on.",
+			"Tau: An old yes is stuck in here, may we have it?",
 			"The Echo: I answer nobody until I have been first.",
-			"Riva: Then you start, and we answer you.",
+			"Riva: Then you start, we answer.",
 		}, Challenges: []Challenge{
 			{"boss", beatBoss("Echo")},
 			{"listen", listenAt("entrance", "water", "deep")},
@@ -223,11 +223,11 @@ var roundsFinds = []Part{
 var (
 	ovenArrival = Scene{Key: "oven", Slides: []Slide{
 		{Key: "oven_deck", Lines: []string{"Ship: This is the oven from your very first case.", "Tau: Two bakers wanted it, and one of them won."}},
-		{Key: "oven_shelf", Lines: []string{"Ship: Then the Claimant kept it as a fee.", "Riva: So nobody ever baked with it again."}},
-		{Key: "bakers", Lines: []string{"Baker: Please take it away again.", "Baker: We only stopped fighting when it was gone."}},
-		{Key: "wedding", Lines: []string{"Other baker: He means that he was wrong.", "Baker: I mean that we got married."}},
+		{Key: "oven_shelf", Lines: []string{"Ship: Then the Claimant kept it as a fee.", "Riva: So nobody's baked with it since."}},
+		{Key: "bakers", Lines: []string{"Baker: Take it away again, please.", "Baker: We only stopped fighting when it was gone."}},
+		{Key: "wedding", Lines: []string{"Other baker: He means he was wrong.", "Baker: I mean we got married."}},
 		{Key: "courtyard", Lines: []string{"Old Oven: Is this home?", "Riva: It used to be."}},
-		{Key: "dough", Lines: []string{"Baker: Now my kitchen fights over which oven is best.", "Tau: Let us through, we only want to talk to him."}},
+		{Key: "dough", Lines: []string{"Baker: My kitchen's fighting over ovens now.", "Tau: Let us through, we just want to talk."}},
 	}}
 	echoArrival = Scene{Key: "echo", Slides: []Slide{
 		{Key: "cave", Lines: []string{"Ship: Nobody ever gets an answer in these caves.", "Ship: They lost their echo in Case 233."}},
@@ -242,11 +242,11 @@ var (
 // Both crates find a home, but only one of them where it came from.
 var (
 	ovenHome = Scene{Key: "oven_home", After: "kitchen", Slides: []Slide{
-		{Key: "window", Lines: []string{"Tau: Would you like to have him back?", "Baker: No, and for once she agrees with me."}},
+		{Key: "window", Lines: []string{"Tau: Would you like to have him back?", "Baker: No, and for once she agrees."}},
 		{Key: "pot", Lines: []string{"Tau: Would you like to live with them?", "Old Oven: Yes, very much."}},
-		{Key: "yardwall", Beaten: "crystal", Lines: []string{"Riva: They both told you the truth.", "Tau: Then I do not know what to do."}},
+		{Key: "yardwall", Beaten: "crystal", Lines: []string{"Riva: They both told you the truth.", "Tau: Then I don't know what to do."}},
 		{Key: "cheeks", Lines: []string{"Bellows: Who here is cold?"}},
-		{Key: "warm", Beaten: "crystal", Lines: []string{"Nana Flake: August sleeps on Mondays, so he can stay.", "Old Oven: They all stand very close to me."}},
+		{Key: "warm", Beaten: "crystal", Lines: []string{"Nana Flake: August sleeps on Mondays, so he can stay.", "Old Oven: They stand very close to me, it is fine."}},
 		{Key: "sled", Lines: []string{"Baker: We visit him every Sunday.", "Other baker: He likes mine better."}},
 		{Key: "case1", Lines: []string{"Case 1, one oven.", "Returned to somebody else."}},
 	}}
@@ -269,8 +269,8 @@ var (
 var deliveries = []Scene{
 	{Key: "ironing", Slides: []Slide{{Key: "ironing", Beaten: "crystal"}}},
 	{Key: "wall", Slides: []Slide{
-		{Key: "unpacked", Lines: []string{"Tau: Soup recipes?", "Riva: No, that parcel, and I know what is in it."}},
-		{Key: "unpacked", Lines: []string{"Riva: It is the wall between your room and mine."}},
+		{Key: "unpacked", Lines: []string{"Tau: Soup recipes?", "Riva: No, that parcel, and I know what's in it."}},
+		{Key: "unpacked", Lines: []string{"Riva: It's the wall between your room and mine."}},
 	}},
 }
 
@@ -287,7 +287,7 @@ func (p *Profile) delivered() int {
 var rounds = World{
 	ID: "rounds", Name: "The Rounds", Areas: slices.Concat(roundsAreas, picnicAreas, houseAreas), Spots: roundsSpots,
 	After: "thaw", Rank: 16, Arrival: Scene{Key: "rounds", Slides: []Slide{
-		{Key: "crates", Lines: []string{"Emil: Which one shall we take first?"}},
+		{Key: "crates", Lines: []string{"Emil: Which one first, if I may ask?"}},
 	}},
 	Table: "hatchlight", Blanket: halfABlanket, Host: slices.Concat(picnicTale, houseTale), Aims: Aims{
 		Fly:  "Two crates are next",
@@ -305,7 +305,7 @@ var (
 		{Key: "act7_asked", World: "rounds", Lines: []string{"Tau: I never asked them what the oven was for.", "Riva: You were busy bowing."}, When: told("oven")},
 		{Key: "act7_mother", World: "rounds", Lines: []string{"Riva: The Foundry Mother wrote to the oven.", "Tau: She calls him Sir."}, When: since("kitchen")},
 		{Key: "act8_twice", World: "rounds", Lines: []string{"Tau: Good night.", "Ship: Good night, good night."}, When: since("crystal")},
-		{Key: "act8_waved", World: "rounds", Lines: []string{"Riva: I waved at the cave today.", "Tau: Did it wave back?"}, When: told("echo")},
+		{Key: "act8_waved", World: "rounds", Lines: []string{"Riva: Waved at the cave today.", "Tau: Did it wave back?"}, When: told("echo")},
 	}
 	roundsMornings = []lineOfDay{
 		{Key: "morning_burned", World: "rounds", Lines: []string{"Other baker: These are the loaves that he burned."}, When: since("kitchen")},

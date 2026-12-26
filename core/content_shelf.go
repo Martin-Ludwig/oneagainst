@@ -77,7 +77,7 @@ var shelfAreas = []Area{
 			"Undertow: I carry whoever is too tired to swim.",
 			"Riva: That was nice, for one night.",
 			"Undertow: Then stay, and I will fold your faces.",
-			"Tau: She can sleep at home, we have a bed.",
+			"Tau: She can sleep at home, we've got a bed.",
 			"Undertow: Everyone drifts off, so I hold on tight.",
 		}, Challenges: []Challenge{
 			{"boss", beatBoss("The Undertow")},
@@ -127,7 +127,7 @@ var shelfFinds = []Part{
 		Speaker: TextOldCobalt, Line: "That was me at nine, and I was awful.",
 		Before: Scene{Key: "folded", Slides: []Slide{
 			{Key: "shelf_folded", Lines: []string{"Undertow: Come and visit, and bring your boots."}},
-			{Key: "shelf_wave", Lines: []string{"Riva: We come on Sundays, and we go home again."}},
+			{Key: "shelf_wave", Lines: []string{"Riva: We'll come on Sundays, and go home again."}},
 		}}},
 }
 
@@ -138,13 +138,13 @@ var (
 		{Key: "shelf_rinse"},
 		{Key: "shelf_dark_window", Lines: []string{"Riva: After 399 costumes, which one is this?"}},
 		{Key: "shelf_note", Lines: []string{"Note: Gone to see the sea, back before breakfast."}},
-		{Key: "shelf_snore", Lines: []string{"Tau: She is asleep, and the sea has not noticed."}},
+		{Key: "shelf_snore", Lines: []string{"Tau: She's asleep, and the sea has not noticed."}},
 		{Key: "shelf_bucket", Lines: []string{"Ship: Wear the bucket, it makes me feel better."}, Button: "After her"},
 		{Key: "shelf_bucket_on"},
 	}}
 	// shelfFound comes in the middle of the first run. From then on both are there.
 	shelfFound = Scene{Key: "found_her", Slides: []Slide{
-		{Key: "shelf_found", Lines: []string{"Riva: I dozed off, is it breakfast yet?"}},
+		{Key: "shelf_found", Lines: []string{"Riva: Must've dozed off, is it breakfast?"}},
 		{Key: "shelf_introduce", Lines: []string{"Old Cobalt: These are mine, I am introducing her."}},
 		{Key: "shelf_four", Button: "Go on", Looks: []Look{
 			{"Small", "Old Cobalt: I kept a pebble in this one."},
@@ -164,7 +164,7 @@ var (
 		{Key: "shelf_his_coat"},
 		{Key: "shelf_her_name", Asks: bowlName, Choices: []string{"Riva", "Mine", "Not yet"}},
 		{Key: "shelf_her_name", After: bowlName},
-		{Key: "shelf_brim", Lines: []string{"Riva: I am not quite back yet.", "Tau: No hurry, the soup is not good anyway."}},
+		{Key: "shelf_brim", Lines: []string{"Riva: Not quite back yet.", "Tau: No hurry, the soup isn't good anyway."}},
 		{Key: "shelf_same_laugh"},
 		{Key: "shelf_logbook", Lines: []string{"No case, one bowl,", "and everybody up for breakfast."}},
 	}}
@@ -180,7 +180,7 @@ var twoSpoons = Slide{Key: "homely", Lines: []string{"Tau: I left the lamp on, a
 // shelfEvenings and shelfMornings are what is said on board afterwards.
 var (
 	shelfEvenings = []lineOfDay{
-		{Key: "act15_sand", World: "low", Lines: []string{"Riva: There is sand in the soup again.", "Tau: It is very well travelled sand."}, When: lostAt(shelfFound.Key, "shelf")},
+		{Key: "act15_sand", World: "low", Lines: []string{"Riva: Sand in the soup again.", "Tau: It's very well travelled sand."}, When: lostAt(shelfFound.Key, "shelf")},
 	}
 	shelfMornings = []lineOfDay{
 		{Key: "morning_biscuit", World: "low", Lines: []string{"Old Captain: Sea biscuit, it has outlived two boats."}, When: since("shelf")},

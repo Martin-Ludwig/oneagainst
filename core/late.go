@@ -1,5 +1,7 @@
 package core
 
+import "slices"
+
 // A version can add something to a part of the story that a player already knows. It is
 // told once, when the game starts the next time.
 
@@ -8,6 +10,26 @@ type addition struct {
 	Scene
 	In   string // the key of that other one: whoever saw it has missed the scene
 	Lead string // tells whoever sees it late when that was
+	Last bool   // it comes right after the last slide of that other one
+}
+
+// withLast puts behind each scene what comes after the end of its act. "Skip" does not
+// jump over that, because it is new to whoever skips the end.
+func (p *Profile) withLast(scenes []Scene) []Scene {
+	var all []Scene
+	for _, s := range scenes {
+		all = append(all, s)
+		for _, a := range additions {
+			if !a.Last || a.In != s.Key || p.saw(a.Scene) {
+				continue
+			}
+			last := a.Scene
+			last.Slides = slices.Clone(last.Slides)
+			last.Slides[0].Stands = max(last.Slides[0].Stands, lastAfter)
+			all = append(all, last)
+		}
+	}
+	return all
 }
 
 // late are the slides for whoever sees the scene afterwards.
@@ -19,7 +41,7 @@ func (a addition) late() Scene {
 		s.Slides = append([]Slide{first}, s.Slides[1:]...)
 		return s
 	}
-	first.Lines = []string{a.Lead}
+	first.Lines, first.Stands = []string{a.Lead}, 0
 	s.Slides = append([]Slide{first}, s.Slides...)
 	return s
 }

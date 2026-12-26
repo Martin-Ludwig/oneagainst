@@ -157,7 +157,7 @@ func (p *Profile) untold(scenes []Scene) []Scene {
 // tellOnce shows the scenes that are new to the player and goes on with then.
 func (g *Game) tellOnce(scenes []Scene, then func()) {
 	p := &g.Profile
-	scenes = p.untold(scenes)
+	scenes = p.withLast(p.untold(scenes))
 	var slides []Slide
 	for _, s := range scenes {
 		for _, slide := range s.Slides {
