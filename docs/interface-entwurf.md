@@ -1,4 +1,4 @@
-# One Against: Interface-Konzept „Licht und Zeichen“
+# The Adventures of Tau & Riva: Interface-Konzept „Licht und Zeichen“
 
 **Zwei Regeln: Licht ist Leben, Zeichen sind Aktionen.** Jeder Kämpfer steht in einem Lichtkreis, der mit den Lebenspunkten schrumpft. Jede Aktion ist ein Zeichen (Klinge = Steel, Tropfen = Venom, Sichel = Blood), klein für einen Zug, groß für den Finisher. Dieselben Zeichen stehen auf den Buttons, laufen im Ring und kommen vom Gegner geflogen. Unten wird gehandelt, oben links verlassen, der Rest ist Szene.
 
@@ -55,7 +55,7 @@ Abgelehnt: Button und Kristall wackeln 300 ms. Auswahl per Steuerkreuz: vier wei
 
 - **Kampf:** Zahlen, Gegnername, Gebietsname (erste Ebene), LEVEL n, GIVE UP?
 - **Rang 1 und Training:** Namen der Züge, GATE +n%
-- **Menüs:** ONE AGAINST, EXPLORE, SUPPLIES, TRAINING, OPTIONS, RANK n, Gebietsnamen, ATTACK TAP/AUTO, SOUND OFF/ON, Version, QUIT (nur Desktop, oben links)
+- **Menüs:** THE ADVENTURES OF TAU & RIVA, EXPLORE, SUPPLIES, TRAINING, OPTIONS, RANK n, Gebietsnamen, ATTACK TAP/AUTO, SOUND OFF/ON, Version, QUIT (nur Desktop, oben links)
 - **Ende:** VICTORY, DEFEATED, RUN LOST, CONTINUE
 
 „Points“ entfällt, bis man sie ausgeben kann.

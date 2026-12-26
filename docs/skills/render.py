@@ -49,7 +49,7 @@ def shape(s):
     return f"{n}er-Combo" + (", bleibt oben" if s["combo"] == "hold" else "")
 
 
-p("# One Against: Skills", "",
+p("# The Adventures of Tau & Riva: Skills", "",
   f"{len(D['skills'])} Skills in {len(D['sets'])} Sets, {STAGES} Stufen (so viele Bilder), {sum(len(t['enemies']) + 1 for t in D['sets'])} Gegner. "
   "Alles baut auf denselben 16 Zuständen auf, deshalb bleibt jeder Skill reine Datei.", "",
   "Als Erstes bauen: **Basic + Fire**. Die Reihenfolge danach steht am Ende.", "",
