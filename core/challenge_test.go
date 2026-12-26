@@ -40,6 +40,12 @@ func TestChallengesAreWellFormed(t *testing.T) {
 		if a.ID == "house" {
 			first = "Beat Number 44"
 		}
+		if a.ID == "lane" || a.ID == "noon" { // how old they are is another matter
+			first, _, _ = strings.Cut(first, ",")
+		}
+		if a.ID == lastCollection.ID {
+			first = textRing // nobody beats him either
+		}
 		if a.ID == twoSkies.ID {
 			first = "Calm Old Blue down" // nobody beats a sky
 		}
@@ -271,6 +277,15 @@ func TestChallengesAreFair(t *testing.T) {
 		{"skies", "noheal", Loadout{"wild_claw", "basic_breather", "wild_croc", "basic_kick"}, []func(*Run){noHeal}, 5},
 		{"skies", "healthy", defaultLoadout, nil, 5},
 		{"skies", "time", defaultLoadout, nil, 5},
+		{"lane", "excuses", Loadout{"lane_rope", "lane_scrape", "lane_kart", "lane_catapult"}, nil, 5},
+		{"lane", "perfects", defaultLoadout, nil, 5},
+		{"lane", "healthy", defaultLoadout, nil, 5},
+		{"noon", "perfects", defaultLoadout, nil, 5},
+		{"noon", "noheal", Loadout{"wild_claw", "wild_bear", "wild_croc", "wild_shell"}, []func(*Run){noHeal}, 5},
+		{"noon", "time", defaultLoadout, nil, 5},
+		{"supper", "glasses", defaultLoadout, nil, 5},
+		{"supper", "perfects", defaultLoadout, nil, 5},
+		{"supper", "healthy", defaultLoadout, nil, 5},
 	} {
 		t.Run(c.area+"/"+c.key, func(t *testing.T) {
 			t.Parallel()

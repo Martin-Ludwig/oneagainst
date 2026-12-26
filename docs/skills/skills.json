@@ -926,6 +926,33 @@
    "supplies": 9,
    "newVocabulary": [],
    "why": "Dreizehnter Akt, zweites Gebiet: Eile für andere Skills."
+  },
+  {
+   "step": 33,
+   "set": "lane",
+   "rank": 22,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Vierzehnter Akt, erstes Gebiet: nur Daten."
+  },
+  {
+   "step": 34,
+   "set": "noon",
+   "rank": 22,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Vierzehnter Akt, zweites Gebiet: nur Daten."
+  },
+  {
+   "step": 35,
+   "set": "supper",
+   "rank": 22,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Vierzehnter Akt, drittes Gebiet: nur Daten."
   }
  ],
  "sets": [
@@ -3601,6 +3628,222 @@
     ],
     "look": "Eine Schnur mit zwei Enden, die das Paket zuhält",
     "trick": "Zwei Enden: getroffen wird das, das gerade ausholt"
+   }
+  },
+  {
+   "id": "lane",
+   "name": "Lane",
+   "playstyle": "Wild wie ein Nachmittag ohne Aufsicht: Wut sammeln, dann die Seifenkiste.",
+   "palette": [
+    "#F0B45C",
+    "#FFF4C8",
+    "#5C9CC8",
+    "#20162C"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "lane_promise",
+      "lane_kart"
+     ],
+     "text": "Das Versprechen gibt die Wut, die Seifenkiste nutzt sie"
+    },
+    {
+     "skills": [
+      "lane_catapult",
+      "lane_scrape"
+     ],
+     "text": "Der Stein macht den nächsten Treffer stärker, und der heilt"
+    },
+    {
+     "skills": [
+      "lane_promise",
+      "storm_bolt"
+     ],
+     "text": "Wut aus dem Versprechen hilft auch dem großen Blitz"
+    }
+   ],
+   "area": {
+    "id": "short_trousers_lane",
+    "name": "Short Trousers Lane",
+    "look": "Eine Straße im August, mit der ganzen Aussicht am Ende und einer silbernen Spur."
+   },
+   "enemies": [
+    {
+     "id": "kite",
+     "name": "Kite",
+     "hp": 110,
+     "power": 44,
+     "pauseMs": 500,
+     "skills": [
+      "basic_jab",
+      "basic_kick"
+     ],
+     "look": "Ein Drachen mit Gesicht, der an einer losen Schnur hängt",
+     "trick": "Kurze Pausen: mit kurzen Zügen kontern"
+    }
+   ],
+   "guests": [
+    "letterbox",
+    "hopper",
+    "weathercock"
+   ],
+   "boss": {
+    "id": "small_mayor",
+    "name": "Night Mayor, aged seven",
+    "hp": 380,
+    "power": 62,
+    "pauseMs": 450,
+    "skills": [
+     "basic_jab",
+     "basic_heavy"
+    ],
+    "look": "Ein Junge mit Laken, zu großem Hut und Taschenlampe",
+    "trick": "Jede zweite Zustellung lässt ihn gähnen, nach drei schläft er kurz ein"
+   }
+  },
+  {
+   "id": "noon",
+   "name": "Noon",
+   "playstyle": "Ein Tag am Meer: Schatten suchen, trinken, und dann eine Burg bauen.",
+   "palette": [
+    "#4CB4D8",
+    "#FFF8D0",
+    "#F0C878",
+    "#20162C"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "noon_hat",
+      "noon_castle"
+     ],
+     "text": "Unter dem Schild vom Hut hält man mehr aus, und die Burg legt nach"
+    },
+    {
+     "skills": [
+      "noon_lemonade",
+      "waiting_chair"
+     ],
+     "text": "Regen bringt Energie, und der Stuhl macht ihn stärker"
+    },
+    {
+     "skills": [
+      "noon_splash",
+      "mail_return"
+     ],
+     "text": "Ein nasser Gegner ist langsam genug für den großen Zug"
+    }
+   ],
+   "area": {
+    "id": "the_blue_noon",
+    "name": "The Blue Noon",
+    "look": "Eine Bucht am Mittag, zu blau und zu still, mit einer Welle, die immer dieselbe ist."
+   },
+   "enemies": [
+    {
+     "id": "deck_chair",
+     "name": "Deck Chair",
+     "hp": 145,
+     "power": 39,
+     "pauseMs": 700,
+     "skills": [
+      "basic_blade",
+      "basic_guard"
+     ],
+     "look": "Ein Liegestuhl, der zuklappt, sobald jemand sitzt",
+     "trick": "Zäh, mit Schild: Geduld"
+    }
+   ],
+   "guests": [
+    "custard_pie",
+    "drip",
+    "beach_ball"
+   ],
+   "boss": {
+    "id": "small_prince",
+    "name": "Quarry Prince, aged six",
+    "hp": 290,
+    "power": 47,
+    "pauseMs": 450,
+    "skills": [
+     "basic_jab",
+     "basic_heavy"
+    ],
+    "look": "Ein kleiner Junge mit Schaufel, Eimer und zu großer Krone",
+    "trick": "Die Welle nimmt alles mit: den Turm stehen lassen, dann schaut er ihm nach"
+   }
+  },
+  {
+   "id": "supper",
+   "name": "Supper",
+   "playstyle": "Ein Abend mit vielen: Helfer rufen, salzen, und jeder bekommt noch etwas.",
+   "palette": [
+    "#A884D8",
+    "#FFF0D8",
+    "#7CC0A8",
+    "#20162C"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "supper_salt",
+      "supper_ten"
+     ],
+     "text": "Gesalzen trifft der lange Tisch härter"
+    },
+    {
+     "skills": [
+      "supper_ten",
+      "waiting_line"
+     ],
+     "text": "Viele Helfer am selben Tisch"
+    },
+    {
+     "skills": [
+      "supper_swan",
+      "post_cart"
+     ],
+     "text": "Der Schwan gibt die Eile, der Wagen nutzt sie"
+    }
+   ],
+   "area": {
+    "id": "supper_square",
+    "name": "Supper Square",
+    "look": "Ein Dorfplatz am Abend mit Lichterketten und einem runden Tisch in der Mitte."
+   },
+   "enemies": [
+    {
+     "id": "napkin",
+     "name": "Napkin",
+     "hp": 115,
+     "power": 36,
+     "pauseMs": 500,
+     "skills": [
+      "basic_jab",
+      "basic_guard"
+     ],
+     "look": "Eine gefaltete Serviette, die sich für einen Schwan hält",
+     "trick": "Mit Schild: Geduld"
+    }
+   ],
+   "guests": [
+    "sleepwalker",
+    "lamplighter",
+    "toast"
+   ],
+   "boss": {
+    "id": "tablecloth",
+    "name": "The Tablecloth",
+    "hp": 370,
+    "power": 50,
+    "pauseMs": 450,
+    "skills": [
+     "basic_jab",
+     "basic_heavy"
+    ],
+    "look": "Ein kariertes Tischtuch mit einem Gesicht aus Falten",
+    "trick": "Liegt es über allem, zieht ein teurer Zug es weg, perfekt bleibt jedes Glas stehen"
    }
   }
  ],
@@ -13196,6 +13439,742 @@
      "follow": null,
      "impact": "Drei Wartende treten vor, jeder mit einer Nummer.",
      "icon": "Three small figures in a row behind a rope, each with a number."
+    }
+   ]
+  },
+  {
+   "id": "lane_rope",
+   "set": "lane",
+   "name": "Skipping Rope",
+   "slot": "auto",
+   "text": "Three quick skips and a jump, 2, 3, 3 and 9.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Skipping Rope",
+     "chargeMs": 300,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 2
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein Seil schnippt vorbei.",
+     "icon": "A skipping rope swinging in a low arc, two wooden handles."
+    },
+    {
+     "name": "Second Skip",
+     "chargeMs": 300,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 3
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Das Seil kommt von der anderen Seite.",
+     "icon": "The rope swinging back, a second arc."
+    },
+    {
+     "name": "Third Skip",
+     "chargeMs": 300,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 3
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Schneller, zwei Bögen auf einmal.",
+     "icon": "Two crossed arcs of rope."
+    },
+    {
+     "name": "Double Jump",
+     "chargeMs": 650,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 9
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Das Seil knallt auf den Boden.",
+     "icon": "A high loop of rope with sparks where it hits the ground."
+    }
+   ]
+  },
+  {
+   "id": "lane_scrape",
+   "set": "lane",
+   "name": "Scraped Knee",
+   "slot": "heal",
+   "text": "Heal 23.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Scraped Knee",
+     "chargeMs": 700,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 23
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 6
+       }
+      ],
+      "text": "A hit heals 6."
+     },
+     "impact": "Ein Pflaster klebt, und schon geht es weiter.",
+     "icon": "A crossed pair of plasters with a small star."
+    }
+   ]
+  },
+  {
+   "id": "lane_kart",
+   "set": "lane",
+   "name": "Go-Kart",
+   "slot": "free",
+   "text": "Roll over the foe for 32.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Go-Kart",
+     "chargeMs": 1300,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 32
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 6
+       }
+      ],
+      "text": "A hit does 6 more."
+     },
+     "impact": "Eine Seifenkiste rollt klappernd durch den Gegner.",
+     "icon": "A wooden soapbox cart racing downhill, one wheel wobbling.",
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "self",
+       "status": "rage",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 10
+       }
+      ],
+      "text": "With Rage on you, 10 more damage."
+     }
+    }
+   ]
+  },
+  {
+   "id": "lane_catapult",
+   "set": "lane",
+   "name": "Catapult",
+   "slot": "free",
+   "text": "Hit for 16 and interrupt.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 8,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Catapult",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 16
+      },
+      {
+       "do": "interrupt"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 7
+       }
+      ],
+      "text": "A hit does 7 more."
+     },
+     "impact": "Ein Kiesel trifft genau den Finger, der zeigen will.",
+     "icon": "A forked catapult with a stretched band and a pebble."
+    }
+   ]
+  },
+  {
+   "id": "lane_promise",
+   "set": "lane",
+   "name": "Pinky Promise",
+   "slot": "free",
+   "text": "Shield 17 and 2 Rage.",
+   "passive": null,
+   "lasting": {
+    "trigger": "interval",
+    "seconds": 6,
+    "if": null,
+    "effects": [
+     {
+      "do": "apply",
+      "status": "rage",
+      "amount": 1,
+      "to": "self"
+     }
+    ],
+    "text": "Every 6 seconds 1 Rage."
+   },
+   "cooldown": 10,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Pinky Promise",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 17,
+       "to": "self"
+      },
+      {
+       "do": "apply",
+       "status": "rage",
+       "amount": 2,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Zwei kleine Finger haken sich ein, ein goldener Ring aus Licht.",
+     "icon": "Two little fingers hooked together, a small glow around them."
+    }
+   ]
+  },
+  {
+   "id": "noon_shovel",
+   "set": "noon",
+   "name": "Toy Shovel",
+   "slot": "auto",
+   "text": "A scoop, then the whole shovel, 5 and 15.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Toy Shovel",
+     "chargeMs": 400,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 5
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Eine Handvoll Sand fliegt.",
+     "icon": "A small tin shovel with a wooden handle."
+    },
+    {
+     "name": "Whole Shovel",
+     "chargeMs": 900,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 15
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Die Schaufel klatscht flach auf.",
+     "icon": "The shovel swung from above, sand flying off it."
+    }
+   ]
+  },
+  {
+   "id": "noon_lemonade",
+   "set": "noon",
+   "name": "Cold Lemonade",
+   "slot": "heal",
+   "text": "Heal 21 and Regen for 5 seconds.",
+   "passive": null,
+   "lasting": {
+    "trigger": "interval",
+    "seconds": 4,
+    "if": {
+     "is": "has",
+     "who": "self",
+     "status": "regen",
+     "min": 1
+    },
+    "effects": [
+     {
+      "do": "gain_energy",
+      "amount": 1
+     }
+    ],
+    "text": "Regen also gives 1 energy every 4 seconds."
+   },
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Cold Lemonade",
+     "chargeMs": 800,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 21
+      },
+      {
+       "do": "apply",
+       "status": "regen",
+       "amount": 5,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein kaltes Glas, Tropfen laufen daran herunter.",
+     "icon": "A tall glass of lemonade with a straw and a slice of lemon."
+    }
+   ]
+  },
+  {
+   "id": "noon_castle",
+   "set": "noon",
+   "name": "Sandcastle",
+   "slot": "free",
+   "text": "Hit for 17. Shield 10.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Sandcastle",
+     "chargeMs": 1100,
+     "energy": -5,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 17
+      },
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 10,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 5,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 5."
+     },
+     "impact": "Eine Burg wächst aus dem Boden und kippt nach vorn.",
+     "icon": "A sandcastle with three towers and a small flag."
+    }
+   ]
+  },
+  {
+   "id": "noon_splash",
+   "set": "noon",
+   "name": "Splash",
+   "slot": "free",
+   "text": "Hit for 18. Slow for 3 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 8,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Splash",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 18
+      },
+      {
+       "do": "apply",
+       "status": "slow",
+       "amount": 3,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 7
+       }
+      ],
+      "text": "A hit does 7 more."
+     },
+     "impact": "Eine Welle aus einem Eimer klatscht über den Gegner.",
+     "icon": "A bucket tipping over, a curl of water leaping out of it."
+    }
+   ]
+  },
+  {
+   "id": "noon_hat",
+   "set": "noon",
+   "name": "Sun Hat",
+   "slot": "free",
+   "text": "Shield 16. Remove 1 debuff.",
+   "passive": null,
+   "lasting": {
+    "trigger": "always",
+    "seconds": 0,
+    "if": {
+     "is": "has",
+     "who": "self",
+     "status": "shield",
+     "min": 1
+    },
+    "effects": [
+     {
+      "do": "modify",
+      "stat": "damage_taken",
+      "amount": -10
+     }
+    ],
+    "text": "While you have a Shield, take 10% less damage."
+   },
+   "cooldown": 10,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Sun Hat",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 16,
+       "to": "self"
+      },
+      {
+       "do": "cleanse",
+       "amount": 1
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein breiter Hut wirft Schatten, und darunter ist alles ruhig.",
+     "icon": "A wide straw hat with a ribbon, its shadow below."
+    }
+   ]
+  },
+  {
+   "id": "supper_knife",
+   "set": "supper",
+   "name": "Bread Knife",
+   "slot": "auto",
+   "text": "Two thin slices and a thick one, 5, 5 and 13.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Bread Knife",
+     "chargeMs": 350,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 5
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein dünner Schnitt mit Krümeln.",
+     "icon": "A long bread knife with a wavy edge."
+    },
+    {
+     "name": "Second Slice",
+     "chargeMs": 350,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 5
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Noch ein dünner Schnitt.",
+     "icon": "The knife and one slice of bread."
+    },
+    {
+     "name": "Thick Slice",
+     "chargeMs": 800,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 13
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Das Messer fällt durch den ganzen Laib.",
+     "icon": "A loaf cut in two, crumbs flying."
+    }
+   ]
+  },
+  {
+   "id": "supper_bowl",
+   "set": "supper",
+   "name": "Second Bowl",
+   "slot": "heal",
+   "text": "Heal 28.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 12,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Second Bowl",
+     "chargeMs": 900,
+     "energy": -3,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 28
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 6
+       }
+      ],
+      "text": "Any other skill heals 6."
+     },
+     "impact": "Eine zweite Schüssel dampft, und niemand fragt, für wen.",
+     "icon": "Two stacked soup bowls, steam rising from the upper one."
+    }
+   ]
+  },
+  {
+   "id": "supper_ten",
+   "set": "supper",
+   "name": "Table for Ten",
+   "slot": "free",
+   "text": "Hit for 28. Call 1 Helper.",
+   "passive": null,
+   "lasting": {
+    "trigger": "interval",
+    "seconds": 8,
+    "if": null,
+    "effects": [
+     {
+      "do": "apply",
+      "status": "ally",
+      "amount": 1,
+      "to": "self"
+     }
+    ],
+    "text": "A new Helper comes every 8 seconds."
+   },
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Table for Ten",
+     "chargeMs": 1400,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 28
+      },
+      {
+       "do": "apply",
+       "status": "ally",
+       "amount": 1,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein langer Tisch schiebt sich durch den Gegner, und jemand setzt sich dazu.",
+     "icon": "A long table seen from its end, many chairs on both sides."
+    }
+   ]
+  },
+  {
+   "id": "supper_swan",
+   "set": "supper",
+   "name": "Folded Swan",
+   "slot": "free",
+   "text": "Hit for 16. Haste for 3 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Folded Swan",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 16
+      },
+      {
+       "do": "apply",
+       "status": "haste",
+       "amount": 3,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "A hit does 8 more."
+     },
+     "impact": "Ein Schwan aus Stoff gleitet durch den Gegner.",
+     "icon": "A napkin folded into a swan, its neck raised."
+    }
+   ]
+  },
+  {
+   "id": "supper_salt",
+   "set": "supper",
+   "name": "Pass the Salt",
+   "slot": "free",
+   "text": "4 Cracked.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Pass the Salt",
+     "chargeMs": 400,
+     "energy": -1,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "cracked",
+       "amount": 4,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "gain_energy",
+        "amount": 1
+       }
+      ],
+      "text": "Any other skill gives 1 energy back."
+     },
+     "impact": "Eine Prise Salz rieselt, und überall knistert es.",
+     "icon": "A small salt shaker, grains falling from it."
     }
    ]
   }

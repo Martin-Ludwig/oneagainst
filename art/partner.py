@@ -74,9 +74,33 @@ def drum(r, half, n=8):
     return [((1, 0, 0), half), ((-1, 0, 0), half)] + [((0, np.cos(a), np.sin(a)), r) for a in (np.arange(n) + .5) * 2 * np.pi / n]
 
 
+def lid(s, at, turn=0, back=False):
+    """The shield of a child: the lid of the large soup pot, with a string to hold it by."""
+    c = s.c; B = s.T @ rot('y', turn); f = B @ V(-1.0 if back else 1.0, 0, 0)
+    c.blob(at, (1.8, 9.6, 9.6), 'rim', R=B); c.blob(at + f * .9, (2.6, 8.2, 8.2), 'lid', R=B); c.blob(at + f * 2.4, (2.2, 4.8, 4.8), 'lid', R=B, new=False); c.blob(at + f * 5.6, (1.6, 2.8, 2.8), 'knob', R=B); c.tube([at + f * 3, at + f * 5], [1.3], 'knob')
+    for a in np.arange(12) * np.pi / 6: q = at + f * 2.9 + B @ V(0, 6.6 * np.cos(a), 6.6 * np.sin(a)); s.line(q, q, hexc('e8f0fc'))
+    q = at + f * 1.6 + B @ V(0, -7.6, 3.2); c.blob(q, (1.4, 1.5, 1.9), 'rim', R=B)                                                                                            # here it once fell down
+
+
+def cardboard(s, h):
+    """The mask of a child, out of the lid of a box: two holes, one line in crayon, and string around the head. mask: on, up or off."""
+    c, up = s.c, s.p.get('mask', 'on') == 'up'; Hd = s.Hd @ rot('y', -30); K = Hd @ rot('z', 62) if up else Hd; o = h((3.2, 12.4, 1.6)) if up else h((11.8, -1.6, 1.8)); q = lambda x, y, z: o + K @ V(x, y, z)
+    line = lambda a, b, col: s.line(q(*a), q(*b), hexc(col)); P = [(-6.6, 6.6), (6.6, 7.2), (8.4, 1.5), (6.0, -6.6), (0, -8.8), (-5.8, -6.2), (-7.8, 1.2)]
+    c.new(); bow = lambda z: -.075 * z * z
+    for x, m in ((0, 'rind'), (.9, 'card')):
+        for (z0, y0), (z1, y1) in zip(P, P[1:] + P[:1]): c.poly([q(x, 0, 0), q(x + bow(z0), y0, z0), q(x + bow(z1), y1, z1)], m, normal=(1, .15, .25 + .05 * (z0 + z1)), new=False)
+    for y in np.arange(-7, 6.6, 1.2): line((1.5, y, .2), (1.5, y + .5, .2), '3c5cb0')                                                                                       # she has drawn one line, like on the large one
+    for z, w in ((3.7, 4), (-3.5, 3)): e = q(1.4 + bow(z), 1.1, z); c.dot(e, w + 1, 5, hexc('4c2c1c')); c.dot(e, w, 4, rig.WHITE) if s.p['eyes'] != 'shut' else None; c.dot(e, 2, 4 if s.p['eyes'] != 'fierce' else 3, hexc('184850'), dx=1 if w == 4 else 0) if s.p['eyes'] != 'shut' else c.dot(e, w, 1, hexc('fcccA0'.lower()), dy=1)
+    for z in (-7.0, 7.2): c.blob(q(bow(z) + .6, 1.4, z), 1.0, 'string')
+    if not up: c.tube([q(bow(7.2), 1.4, 7.2), h((1.5, 1.8, 9.2)), h((-5, 3.4, 8.4)), h((-9.6, 4.4, 2))], [.75], 'string')
+
+
 def cape(s):
     """It falls from the shoulders and swings."""
-    c, p = s.c, s.p; w = p['wind'] * 2 * np.pi; fl = p['flare']; top = s.at((-2.6, 12.8, 0)); c.new()
+    c, p = s.c, s.p; w = p['wind'] * 2 * np.pi; fl = p['flare']
+    if p.get('child'):                                              # it was cut for somebody else, and reaches the ground
+        top = s.at((-2.4, s.b['torso'] - 1.6, 0)); s.train([(10 + 1.2 * abs(z), z * .9, z * .3, [2.4, 2.9, 3.0, 2.8, 2.4]) for z in (-6, -4, -2, 0, 2, 4, 6)], top); return
+    top = s.at((-2.6, 12.8, 0)); c.new()
     for z in np.linspace(-8, 0 if p.get('vest') else 7, 9):
         c.tube([top + V(-(17 + 6 * fl) * t - 1.4 * np.sin(w - 4 * t + z * .2) * t, -(19 - 7 * fl) * t ** 1.3 + 1.6 * np.sin(w - 5 * t) * t, z * (.6 + .6 * t)) for t in np.linspace(0, 1, 9)], [2.4, 2.6, 2.4], 'scarf', new=False)
         if p.get('vest'): q = [top + V(-(17 + 6 * fl) * t - 1.4 * np.sin(w - 4 * t + z * .2) * t - 1, -(19 - 7 * fl) * t ** 1.3 + 1.6 * np.sin(w - 5 * t) * t, z * (.6 + .6 * t) + 2) for t in (.86, .97)]; s.line(q[0], q[1], hexc('90ecd4'))
@@ -92,11 +116,13 @@ def shield(s, at, turn=0, back=False):
 
 def machine_arm(s):
     """Four parts with a clear edge each: shoulder plate, dark joint, forearm, and a hand of steel. For a whip the forearm comes apart into links."""
-    c, p = s.c, s.p; sh = s.sh[1] + s.Tw @ V(0, .4, 1.8); el, hand = ik(sh, s.hands[1], 8.4, 11.0, p['elbowR'])
+    c, p = s.c, s.p; sh = s.sh[1] + s.Tw @ V(0, .4, 1.8); el, hand = ik(sh, s.hands[1], *((7.0, 8.4) if p.get('child') else (8.4, 11.0)), p['elbowR'])
     d = (hand - el) / np.linalg.norm(hand - el); side = np.cross(V(0, 0, 1), d); side /= np.linalg.norm(side) + 1e-6; B = np.stack([d, side, np.cross(d, side)], 1)
     at = [el]; q = lambda x, y=0, z=0: at[0] + B @ V(x, y, z); dark = hexc('242c44')
     c.tube([sh, el], [2.2], 'dark'); c.tube([lerp(sh, el, .5) + V(0, 0, 1), lerp(sh, el, .9) + V(0, 0, 1)], [1.5], 'iron')          # a piston on the joint
-    c.blob(sh + s.Tw @ V(-.2, 1.4, .8), (5.4, 4.8, 4.6), 'plate', R=s.Tw); c.blob(sh + s.Tw @ V(.2, .6, 5.2), (1.5, 1.5, .8), 'trim', R=s.Tw)
+    if p.get('child'):                                              # a small box, tied on
+        c.hull(sh + s.Tw @ V(-.2, .8, .8), slab(4.8, 3.9, 4.0, .5), 'plate', R=s.Tw); [s.line(sh + s.Tw @ V(x, 4.6, 5.2), sh + s.Tw @ V(x, -2.6, 5.2), hexc('fff0c4')) for x in (-1.2,)]; s.line(sh + s.Tw @ V(-4.6, 1, 5.2), sh + s.Tw @ V(4.4, 1, 5.2), hexc('fff0c4'))
+    else: c.blob(sh + s.Tw @ V(-.2, 1.4, .8), (5.4, 4.8, 4.6), 'plate', R=s.Tw); c.blob(sh + s.Tw @ V(.2, .6, 5.2), (1.5, 1.5, .8), 'trim', R=s.Tw)
     c.blob(el, 3.5, 'iron')
     if p.get('whip') is None:
         c.tube([q(1), q(10)], [3.2], 'dark')
@@ -125,8 +151,10 @@ def machine_arm(s):
 def dress(s):
     c, p = s.c, s.p; worn = p.get('worn')
     if not p.get('plain'): cape(s)
-    if worn: shield(s, s.at((-6.8, 7.4, .5)), 8, back=True)
-    s.legs('pants', 'boot', 'dark', high=.42)
+    child = p.get('child'); hold = lid if child else shield
+    if worn: hold(s, s.at((-6.8, 5.4 if child else 7.4, .5)), 8, back=True)
+    if child: s.shorts('pants', 'skin', 'sock', 'boot')
+    else: s.legs('pants', 'boot', 'dark', high=.42)
     court = p.get('court')
     if court: s.skirt('suit', 'suit', length=5, wide=6.4, tail=1)
     if p.get('vest'): s.skirt('vest', 'vest', length=11, wide=8.8, tail=2)
@@ -137,13 +165,13 @@ def dress(s):
         c.tube([s.at((w + 1.8, 12, 0)), s.at((w + 1.6, 7, .2)), s.at((w + .8, 3.6, .3))], [.9, 1.5, .6], 'tie')
         for y in (3, 6.4, 9.8): s.line(s.at((w + .9, y, 4.6)), s.at((w + .9, y, 5.2)), hexc('ffd878'))
         c.new()
-    for y in () if court or p.get('vest') else np.linspace(3.6, 8.6, 5): c.blob(s.at((.5, y, 0)), (w + .1, 1.6, 4.4), 'pants', R=s.Tw, new=False)
-    for z in () if court or p.get('vest') else (3.2, -3.2): c.tube([s.at((w, 9, z)), s.at((w - .6, 12.4, z * 1.1)), s.at((-1, 13.6, z * 1.2))], [1.1], 'pants', new=False)
+    for y in () if court or p.get('vest') else np.linspace(2.6, 5.4, 4) if child else np.linspace(3.6, 8.6, 5): c.blob(s.at((.5, y, 0)), (w + .1, 1.6, 4.4), 'pants', R=s.Tw, new=False)
+    for z in () if court or p.get('vest') else (3.2, -3.2): c.tube([s.at((w, 6 if child else 9, z)), s.at((w - .6, 8.6 if child else 12.4, z * 1.1)), s.at((-1, 9.4 if child else 13.6, z * 1.2))], [1.1], 'pants', new=False)
     if p.get('vest'): c.poly([s.at(v) for v in ((w + .4, 7, .8), (w + 1.1, 12.8, 3), (w + 1.1, 12.8, -3), (w + .4, 7, -.8))], 'shirt', normal=(.5, .4, .6)); c.tube([s.at((-3.6, 13.4, 5)), s.at((-6.6, 12, 0)), s.at((-3.6, 13.4, -5))], [2.2], 'vest'); c.blob(s.at((-3.4, 8, 1.4)), (4.6, 6.6, 6.4), 'vest', R=s.Tw); pockets(s); p.get('cave') and rustling(s); p.get('hills') and wallpaper(s)
     left = s.arm(-1, 'suit' if court else 'shirt', 'skin', 'skin', 'shirt' if court else None, roll=.86 if court else .2, wrap=.3)
     if court:                                                       # shoulders of somebody else
         for i in (-1, 1): c.hull(s.sh[i] + s.Tw @ V(0, 1.6, 1.2 * i), slab(4.6, 2.6, 5.4, 1.6), 'suit', R=s.Tw)
-    if not worn: shield(s, left + s.T @ V(2.0, 0, 1.0), -12)
+    if not worn: hold(s, left + s.T @ V(*((3.4, -7.6, 1.0) if child else (2.0, 0, 1.0))), -12)
     if p.get('bowl'):                                              # soup for two, and it is still hot
         g = V(*p['handR']) * (1, 1, 0) + V(3.5, 8.4, 2.0); c.blob(g, (6.6, 4.6, 7.0), 'enamel'); c.blob(g + V(0, 2.6, 0), (6.0, 1.7, 6.4), 'soup')
         for z, k in ((-4, 7), (3.4, 10)): c.tube([g + V(np.sin(j * 1.1 + z) * 1.3 + z * .4, 4.8 + j * k / 5, z) for j in range(6)], [1.3, 1.1, .6], 'steam')
@@ -163,7 +191,8 @@ def dress(s):
     c.tube([h((2.4, 8.4, 5.4)), h((5.0, 3.4, 7.4)), h((3.4, -3.8, 7.6))], [2.4, 2.4, .6], 'hair', new=False)                # a strand in front of the ear
     c.tube([h((-3.0, 10.6, 2.0)), h((4.4, 10.2, 3.4)), h((9.4, 5.6, 4.4)), h((9.2, 2.4, 5.4))], [2.0, 3.0, 2.6, .5], 'hair', new=False)      # her fringe falls to one side
     c.tube([h((-2.0, 10.6, -2.0)), h((5.4, 9.8, -2.0)), h((10.6, 5.0, -1.6)), h((11.4, 2.6, -.6))], [2.0, 2.8, 2.2, .4], 'hair', new=False)
-    s.face(h((6.6, -.2, 4.8)), h((8.8, -.2, -2.8)), hexc('184850'), hexc('8c5020'), lash=True)
+    if child and p.get('mask', 'on') != 'off': cardboard(s, h)
+    if not child or p.get('mask', 'on') != 'on': s.face(h((6.6, -.2, 4.8)), h((8.8, -.2, -2.8)), hexc('184850'), hexc('8c5020'), lash=True)
 
 
 def draw(p): return rig.render(p, BUILD, MATS, dress)
@@ -171,6 +200,14 @@ def draw_vest(p): return rig.render(p | dict(vest=True), BUILD, VEST, dress)
 def draw_cave(p): return rig.render(p | dict(vest=True, cave=True), BUILD, VEST | {'silk': (R('44388c', '6c68c0', '94a8e0', 'b8e8ec', 'f4ffff'), .6, .1)}, dress)
 def draw_hills(p): return rig.render(p | dict(vest=True, cave=True, hills=True), BUILD, VEST | {'silk': (R('44388c', '6c68c0', '94a8e0', 'b8e8ec', 'f4ffff'), .6, .1), 'paper': (R('7cac9c', '9cccb0', 'c8e8c8', 'e8fce0'), 0, .1)}, dress)
 def draw_parcel(p): return rig.render(p | dict(vest=True, cave=True, hills=True, parcelled=True), BUILD, VEST | {'kraft': (R('54341c', '80502c', 'ac7840', 'd09c5c'), 0, .1), 'string': (R('d8c8a8', 'f4e8c8', 'fff8e4', 'ffffff'), 0, .1), 'silk': (R('44388c', '6c68c0', '94a8e0', 'b8e8ec', 'f4ffff'), .6, .1), 'paper': (R('7cac9c', '9cccb0', 'c8e8c8', 'e8fce0'), 0, .1)}, dress)
+# For Yesterday: the arm and the mask are cardboard and string, and the chain is made of paper.
+CHILD = BUILD | dict(leg=6.6, thigh=3.5, shin=3.0, hip=2.8, foot=1.05, torso=10.4, waist=(4.1, 4.1), chest=(4.6, 4.8), sho=5.4, sho_y=8.6, arm=6.4, upper=2.7, fore=2.4, fist=2.6, stance=.84, lean=1, head_x=1.0, head_y=8.2, size=.84)
+CARD = R('4c2c24', '744634', '98664a', 'bc8c68', 'dcb890')
+SMALL = MATS | {'plate': (CARD, .05, .08), 'iron': (CARD[:4], 0, .0), 'fist': (CARD[1:], .05, .1), 'dark': (R('8c7454', 'c4ac80', 'f0dcb0'), 0, .1), 'lamp': (R('b08018', 'f0c040', 'fff0a0'), .3, .2), 'teal': (R('14505c', '1c8084', '40b4a8', '98e4cc'), .1, .1), 'card': (R('a898a0', 'e0d2c8', 'fbf4e4', 'ffffff'), 0, .2), 'rind': (CARD[1:], 0, .1), 'string': (R('b49c78', 'f0e0b8', 'fff8e0'), 0, .2),
+    'lid': (R('0c1434', '18285c', '284488', '4870b4', '88acdc'), .3, -.02), 'rim': (R('5c2c18', '98502c', 'd08448', 'f4bc7c'), .4, .05), 'knob': (R('241c2c', '443c50', '746c84', 'b4acc0'), .5, .05), 'sock': (R('3c7c74', '64b49c', 'a4e0bc', 'dcfce4'), .1, .1), 'boot': (R('4c3418', '8c6424', 'd0a03c', 'f4d47c'), .4, .05)}
+
+
+def draw_child(p): return rig.render(p | dict(child=True), CHILD, SMALL, dress)
 def draw_court(p): return rig.render(p | dict(court=True), BUILD, COURT, dress)
 def draw_plain(p): return rig.render(p | dict(court=True, plain=True), BUILD, COURT, dress)      # her red cloth is on his scarf now
 

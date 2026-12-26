@@ -111,6 +111,11 @@ func (h *hud) planet(t rl.Texture2D, painted bool, p *core.Profile, c *core.Char
 		return
 	}
 	f, ok := chartPlanets[planet.Key]
+	for i := range core.Worlds {
+		if w := &core.Worlds[i]; w.ID == blotted && planet.Key == blotted && p.Over(w) { // it has rained
+			f = chartPlanets[blotted+"_1"]
+		}
+	}
 	if !known || !ok {
 		sky(t, chartVeils[planet.Veil], x, y, false, rl.White)
 		return

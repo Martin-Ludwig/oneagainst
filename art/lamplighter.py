@@ -54,6 +54,9 @@ def draw(p):
     c.tube([g((-a, 0, 0)), g((L - a, 0, 0))], [1.7], 'pole'); c.hull(g((L - a + 1, 0, 0)), disc(1.2, 3.4, 10), 'gold', R=D)
     side = -1 if np.cos(np.radians(p['pole'])) > -.1 else 1
     c.tube(bezier([g((L - a - 5, 0, 0)), g((L - a + 1, 9 * side, 0)), g((L - a - 3, 11 * side, 0))], 6), [1.2], 'gold'); top = g((L - a - 5, 11 * side, 0)); c.hull(top, drum(4.4, 6, 12, 1.6), 'gold', R=D @ rot('z', -90)); c.blob(g((L - a + 4, 0, 0)), 2.4, 'gold')
+    if p.get('big'):                                                # First Lamplighter: once he lit them
+        for r, y, m in ((3.4, 1, 'lamp'), (2.2, 5, 'air')): c.blob(g((L - a + 4 + y, 0, 0)), (r, r * 1.3, r), m)
+        for i in range(8): v = i * .785; o_ = g((L - a + 6, 0, 0)); c.tube([o_ + np.array([np.cos(v), np.sin(v), 0]) * 7, o_ + np.array([np.cos(v), np.sin(v), 0]) * 9.4], [.7], 'air')
     if p['blow'] > 0:
         m = h((15, -7, 0)); u = p['blow']; r = np.random.default_rng(2)
         for i in range(5): y, z = (i - 2) * 3.4, 5 * (r.random() - .5); q = 6 + 16 * u + 4 * r.random(); c.tube([m + F @ np.array([q * .35, y * .4, z]), m + F @ np.array([q, y * (.6 + u * .7), z])], [.5, 1.2, .4], 'air')

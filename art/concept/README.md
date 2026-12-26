@@ -14,3 +14,4 @@
 - `laugh.py`: die Bilder zum elften Akt (Achtung, Spoiler: Martin nichts davon zeigen). Es braucht die Ebenen aus `python3 art/scene_guffaw.py`, die erst beim Einbau eingecheckt werden. Die Notizen dazu liegen ebenfalls im Projektordner.
 - `view.py`: die Bilder zum zwölften Akt (Achtung, Spoiler: Martin nichts davon zeigen). Es braucht die Ebenen aus `python3 art/scene_house.py`, die erst beim Einbau eingecheckt werden. Die Notizen dazu liegen ebenfalls im Projektordner.
 - `post.py`: die Bilder zum dreizehnten Akt (Achtung, Spoiler: Martin nichts davon zeigen). Es braucht die Ebenen aus `python3 art/scene_post.py`, die erst beim Einbau eingecheckt werden. Die Notizen dazu liegen ebenfalls im Projektordner.
+- `yesterday.py`: die Bilder zum vierzehnten Akt (Achtung, Spoiler: Martin nichts davon zeigen). Es braucht die Ebenen aus `python3 art/scene_yesterday.py`, die erst beim Einbau eingecheckt werden. Die Notizen dazu liegen ebenfalls im Projektordner.

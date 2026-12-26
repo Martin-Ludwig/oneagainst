@@ -18,7 +18,7 @@ func (h *hud) fork(r *core.Run) {
 	f := r.Fork
 	in := smooth(float32(f.Age) / float32(200*time.Millisecond))
 	box(0, 0, screenWidth, screenHeight, with(ink, 0.72*in))
-	h.keepPortraits([]string{lookOf(f.Roads[0].Foe.Name).figure, lookOf(f.Roads[1].Foe.Name).figure})
+	h.keepPortraits([]string{lookIn(r.Area.Place, f.Roads[0].Foe.Name).figure, lookIn(r.Area.Place, f.Roads[1].Foe.Name).figure})
 	if r.Paused {
 		h.paused(r)
 		return
@@ -52,7 +52,7 @@ func (h *hud) road(r *core.Run, road *core.Road, b core.Button, in float32) {
 	if road.Drifted && r.Fork.First {
 		h.text(core.TextStronger, x, y+54, 2, 0.5, with(ivory, in))
 	}
-	h.portrait(&core.Entry{Known: true, Foe: &road.Foe}, x, y+220, 280, 144)
+	h.portraitOf(lookIn(r.Area.Place, road.Foe.Name), true, x, y+220, 280, 144)
 	if d := sceneryOf(r.Area.Place).drift; road.Drifted && d.dark.A > 0 {
 		d.heap(x, y+223, 200, 26, in)
 		d.fall(x, y+222, 220, 120, in)

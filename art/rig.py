@@ -22,7 +22,7 @@ def mix(a, b, t):
 
 
 BUILD = dict(leg=9, thigh=4.1, shin=3.3, foot=1., hip=3.3, torso=16, waist=(4.9, 4.9), chest=(5.3, 5.3), chest_y=.72, sho=6.2, sho_y=13.2, arm=7.6,
-             upper=3.4, fore=2.7, fist=2.7, neck=0, stance=1., lean=0, stoop=0, head_x=1.0, head_y=9.6, blade=1.)
+             upper=3.4, fore=2.7, fist=2.7, neck=0, stance=1., lean=0, stoop=0, head_x=1.0, head_y=9.6, blade=1., size=1.)
 
 
 class Rig:
@@ -69,6 +69,17 @@ class Rig:
             c.tube([base + F @ V(-1.4, 2.3, 0), base + F @ V(3.8 * q, 1.9, 0)], [2.5, 2.1 + .4 * (q - 1)], boot, new=False)
             if cuff: c.tube([lerp(knee, ankle, high - .02), lerp(knee, ankle, high + .06)], [b['shin'] * 1.24] * 2, cuff)
 
+    def shorts(s, mat, skin, sock, boot, cuff=None):
+        """The legs of a child: trousers down to the knee, a bare knee, socks of two heights and shoes. cuff: a plaster on one knee."""
+        c, p, b = s.c, s.p, s.b
+        for foot, side, toe, high in ((p['footL'], -1, p['toeL'], .5), (p['footR'], 1, p['toeR'], .74)):
+            f = V(*foot) * (b['stance'], b['leg'] / 9, 1); F = rot('z', toe); hip = s.pel + V(0, -.5, b['hip'] * side); ankle = f + F @ V(-.8, 3.6, 0)
+            knee, ankle = ik(hip, ankle, b['leg'], b['leg'], (1, .15, .12 * side))
+            c.tube([hip, lerp(hip, knee, .5), lerp(hip, knee, .74)], [b['thigh'], b['thigh'] * 1.1, b['thigh'] * 1.16], mat); c.tube([lerp(hip, knee, .6), knee, ankle], [b['shin'] * .8, b['shin'] * .86, b['shin'] * .7], skin)
+            c.tube([lerp(knee, ankle, high), ankle], [b['shin'] * .94, b['shin'] * .86], sock); c.tube([lerp(knee, ankle, high - .04), lerp(knee, ankle, high + .1)], [b['shin'] * 1.06] * 2, sock)
+            if cuff and side > 0: q = knee + V(b['shin'] * .62, 0, b['shin'] * .5); c.blob(q, (1.1, 1.3, 1.5), cuff, R=rot('y', -40))
+            base = ankle - F @ V(-.8, 3.6, 0); c.tube([base + F @ V(-1.4, 2.3, 0), base + F @ V(3.8 * b['foot'], 1.9, 0)], [2.7, 2.4 + .4 * (b['foot'] - 1)], boot)
+
     def trunk(s, mat, belt='grip', buckle='trim'):
         c, b = s.c, s.b; t = b['torso'] / 16; (w, wz), (ch, cz) = b['waist'], b['chest']
         for k in np.linspace(0, 1, 9):
@@ -104,6 +115,15 @@ class Rig:
                 pts.append(start + V(-ln * t, dr * t * t + wave + 1.5 * np.sin(t * 3.1), zz * t))
             s.c.tube(pts, radii, mat)
 
+    def train(s, ends, start, mat='scarf'):
+        """Cloth that is too long for whoever wears it: it falls to the ground and is pulled along there."""
+        w = s.p['wind'] * 2 * np.pi; fl = s.p['flare']
+        for ln, zz, ph, radii in ends:
+            pts = []
+            for t in np.linspace(0, 1, 18):
+                y = start[1] * (1 - min(t / .68, 1) ** (1.5 + fl)) + fl * 7 * t; pts.append(V(start[0] - ln * t ** 1.4 - 1.2 * np.sin(w - 5 * t + ph) * t, max(y + 1.2 * np.sin(w + ph - 6 * t) * t, radii[min(int(t * len(radii)), len(radii) - 1)] * .5), start[2] + zz * t))
+            s.c.tube(pts, radii, mat)
+
     def skull(s, k=1.):
         """Returns the way from head coordinates to the figure. k makes the head larger."""
         b, p = s.b, s.p; s.Hd = rot('z', -s.lean * .35 - p['nod'])
@@ -134,7 +154,7 @@ class Rig:
 
 def render(p, build, mats, dress):
     """dress draws somebody on the rig and sets where light gathers: hilt, tip and off."""
-    c = Canvas(W, H, OX, OY, yaw=30, pitch=8); c.world = np.eye(3) * SIZE_UP; c.stretched = True; s = Rig(c, p, BUILD | build); dress(s); s.draw_lines()
+    b = BUILD | build; c = Canvas(W, H, OX, OY, yaw=30, pitch=8); c.world = np.eye(3) * SIZE_UP * b['size']; c.stretched = True; s = Rig(c, p, b); dress(s); s.draw_lines()
     img, twin = c.finish(MATS | mats, front=1, crisp=True)
     at = lambda v: (lambda q: [round(float(q[0] - OX), 1), round(float(q[1] - (H - OY)), 1)])(c.project(v))
     return img, twin, dict(hilt=at(s.hilt), tip=at(s.tip), off=at(s.off))

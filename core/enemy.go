@@ -118,6 +118,14 @@ func newEnemy(k EnemyKind, stage int, boss bool) Enemy {
 		e.Rails = &Rails{At: -1}
 	case k.ends:
 		e.Ends = newEnds(hp)
+	case k.sleepy:
+		e.Sleepy = &Sleepy{Since: time.Hour}
+	case k.builds:
+		e.Sand = &Sand{Fell: time.Hour}
+	case k.covers:
+		e.Cloth = &Cloth{}
+	case k.crawls:
+		e.Trail = &Trail{}
 	case k.laughs:
 		e.Temper = &Temper{need: laughNeeds, laughs: true}
 	}
@@ -131,6 +139,9 @@ func newEnemy(k EnemyKind, stage int, boss bool) Enemy {
 // act starts the next move after a pause. An interrupted enemy is dazed for a
 // moment and leaves that skill alone until it is steady again.
 func (e *Enemy) act(dt time.Duration, hero *Fighter, rng *rand.Rand) {
+	if e.Post != nil && e.repeat(dt, hero) {
+		return
+	}
 	e.house(dt, hero, rng)
 	if e.Oven != nil {
 		e.Oven.glow(dt)

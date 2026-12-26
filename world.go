@@ -23,6 +23,7 @@ type scenery struct {
 	fall   rl.Rectangle   // water that falls far away, with X in its middle
 	eyes   []rl.Vector2   // where something looks out of the dark, the bold ones first
 	blue   string         // the picture of a second sky that comes in from the right
+	twice  bool           // the ground looks different from the second trip on, <layers>_two_ground
 	freed  bool           // there is a second sky for the time after it was won, <layers>_home_far
 	flower string         // stands for the life of a foe
 	petals [2]rl.Color    // that fall from it
@@ -750,6 +751,42 @@ func init() { // the post office is round, warm and a little tired
 	sceneries["Waiting Room"], sceneries["Queue"] = wait, queue
 }
 
+func init() { // Yesterday is as it is remembered: too beautiful to be true
+	lane := scenery{
+		layers: "lane", twice: true, early: rl.Vector2{X: 26, Y: 286}, light: [2]rl.Color{rl.White, rl.White},
+		day: [3][2]rl.Color{ // no hour passes there
+			{rl.White, rl.White},
+			{rl.White, rl.White},
+			{{R: 255, G: 246, B: 232, A: 255}, {R: 255, G: 248, B: 236, A: 255}},
+		},
+		night:  rl.Color{R: 60, G: 72, B: 128, A: 255},
+		rays:   [2]float32{0.5, 0.7},
+		flower: "ticket", petals: [2]rl.Color{{R: 255, G: 240, B: 200, A: 255}, {R: 128, G: 196, B: 224, A: 255}},
+		bloom: rl.Color{R: 255, G: 240, B: 190, A: 255}, soul: rl.Color{R: 232, G: 240, B: 255, A: 255},
+		stands: laneStands, stairs: "Shady",
+		air: []weather{{count: 16, vx: -5, vy: -3, size: 4, color: rl.Color{R: 255, G: 246, B: 208, A: 255}, glows: true, flicker: 1.2}}, // dust in the sun
+	}
+	shady := lane
+	shady.layers, shady.stands, shady.stairs, shady.early = "shady", shadyStands, "", rl.Vector2{X: 614, Y: 286}
+	noon := lane
+	noon.layers, noon.stands, noon.stairs = "noon", noonStands, "Wet Sand"
+	noon.air = []weather{{count: 14, vx: -8, vy: -2, size: 3, color: rl.Color{R: 255, G: 255, B: 255, A: 255}, glows: true, flicker: 2}} // spray
+	wet := noon
+	wet.layers, wet.stands, wet.stairs = "wet", wetStands, ""
+	supper := lane
+	supper.layers, supper.stands, supper.stairs, supper.early = "supper", supperStands, "Kitchen", rl.Vector2{X: 616, Y: 286}
+	supper.night = rl.Color{R: 48, G: 40, B: 96, A: 255}
+	supper.air = []weather{{count: 18, vx: -3, vy: -5, size: 4, color: rl.Color{R: 255, G: 214, B: 140, A: 255}, glows: true, flicker: 1.6}} // what the lamps attract
+	kitchen := supper
+	kitchen.layers, kitchen.stands, kitchen.stairs, kitchen.early = "kitchen", kitchenStands, "", rl.Vector2{X: 26, Y: 286}
+	closing := supper
+	closing.layers, closing.stands, closing.stairs, closing.early = "closing", closingStands, "", rl.Vector2{X: 616, Y: 286}
+	sceneries["Short Trousers Lane"], sceneries["Shady"] = lane, shady
+	sceneries["The Blue Noon"], sceneries["Wet Sand"] = noon, wet
+	sceneries["Supper Square"], sceneries["Kitchen"] = supper, kitchen
+	sceneries["The Last Collection"] = closing
+}
+
 func sceneryOf(area string) scenery {
 	if s, ok := sceneries[area]; ok {
 		return s
@@ -879,91 +916,104 @@ var looks = map[string]look{
 
 	"Admiral Puddle": {"puddle", rl.White},
 
-	"Tape Measure":           {"tapemeasure", rl.White},
-	"Clip":                   {"clip", rl.White},
-	"The Surveyor":           {"surveyor", rl.White},
-	"Paper Stack":            {"paperstack", rl.White},
-	"Miss Beige":             {"beige", rl.White},
-	"Squib":                  {"squib", rl.White},
-	"Custard Pie":            {"custardpie", rl.White},
-	"The Straight Man":       {"straightman", rl.White},
-	"Highest Pie":            {"custardpie_big", rl.White},
-	"Most Serious Monkey":    {"monkey", rl.Color{R: 200, G: 212, B: 255, A: 255}},
-	"Old Joke":               {"oldjoke", rl.White},
-	"The Old Laugh":          {"oldlaugh", rl.White},
-	"Oldest Joke":            {"oldjoke_big", rl.White},
-	"Giggling Shark":         {"cardshark", rl.Color{R: 255, G: 226, B: 170, A: 255}},
-	"The Archivist":          {"archivist", rl.White},
-	"Inspector Stamp":        {"inspector", rl.White},
-	"Overpacked Hopper":      {"hopper", rl.Color{R: 255, G: 220, B: 160, A: 255}},
-	"Longest Tape":           {"tapemeasure", rl.Color{R: 255, G: 190, B: 190, A: 255}},
-	"Chief Suspect":          {"scrapcat", rl.Color{R: 210, G: 210, B: 220, A: 255}},
-	"Dampest Stack":          {"paperstack", rl.Color{R: 176, G: 208, B: 255, A: 255}},
-	"Tallest Stack":          {"paperstack", rl.Color{R: 255, G: 226, B: 170, A: 255}},
-	"Crate":                  {"crate", rl.White},
-	"Label":                  {"label", rl.White},
-	"Rolling Ladder":         {"rolling_ladder", rl.White},
-	"The Packer":             {"packer", rl.White},
-	"The Stocktaker":         {"stocktaker", rl.White},
-	"The Stopper":            {"stopper", rl.White},
-	"The Claimant":           {"claimant", rl.White},
-	"Unopened Since Monday":  {"crate", rl.Color{R: 255, G: 206, B: 190, A: 255}},
-	"Lightest Sleeper":       {"sootowl", rl.Color{R: 224, G: 206, B: 255, A: 255}},
-	"Leakiest Crate":         {"crate", rl.Color{R: 176, G: 226, B: 255, A: 255}},
-	"Permanent Clip":         {"clip", rl.Color{R: 255, G: 190, B: 190, A: 255}},
-	"Dumpling":               {"dumpling", rl.White},
-	"Whisk":                  {"whisk", rl.White},
-	"The Old Oven":           {"oven", rl.White},
-	"Glimmer":                {"glimmer", rl.White},
-	"Tuner Bat":              {"tunerbat", rl.White},
-	"The Echo":               {"echo", rl.White},
-	"Unfilled Dumpling":      {"dumpling_empty", rl.White},
-	"Hopeful Bellows":        {"bellows", rl.Color{R: 255, G: 222, B: 170, A: 255}},
-	"Most Precious Glimmer":  {"glimmer", rl.Color{R: 255, G: 200, B: 226, A: 255}},
-	"Sleepless Tuner":        {"tunerbat", rl.Color{R: 190, G: 232, B: 255, A: 255}},
-	"Crumb Guard":            {"crumbguard", rl.White},
-	"Sugar Porter":           {"sugarporter", rl.White},
-	"King Ant the Heavy":     {"kingant", rl.White},
-	"Doormat":                {"doormat", rl.White},
-	"Sleepwalker":            {"sleepwalker", rl.White},
-	"Number 44":              {"number44", rl.White},
-	"Most Welcome Mat":       {"doormat_big", rl.White},
-	"Deepest Sleeper":        {"sleepwalker_big", rl.White},
-	"Heaviest Crumb":         {"crumbguard_big", rl.White},
-	"Boldest Gnome":          {"gnome", rl.Color{R: 255, G: 222, B: 170, A: 255}},
-	"Paper Plane":            {"paperplane", rl.White},
-	"Glue Bug":               {"gluebug", rl.White},
-	"Night Mail":             {"nightmail", rl.White},
-	"Fragile":                {"fragile", rl.White},
-	"The String":             {"thestring", rl.White},
-	"Longest Flight":         {"paperplane_big", rl.White},
-	"Stickiest Bug":          {"gluebug_big", rl.White},
-	"Most Fragile":           {"fragile_big", rl.White},
-	"Tenth Understudy":       {"understudy", rl.Color{R: 200, G: 226, B: 255, A: 255}},
-	"Letterbox":              {"letterbox", rl.White},
-	"Sunshade":               {"sunshade", rl.White},
-	"Pepper Mill":            {"peppermill", rl.White},
-	"Beach Ball":             {"beachball", rl.White},
-	"Sir Shovel":             {"sirshovel", rl.White},
-	"The Nose Dealer":        {"nosedealer", rl.White},
-	"The Lifeguard":          {"lifeguard", rl.White},
-	"Nana Flake":             {"nanaflake", rl.White},
-	"Fullest Letterbox":      {"letterbox", rl.Color{R: 255, G: 222, B: 170, A: 255}},
-	"Most Polite Wick":       {"wick", rl.Color{R: 196, G: 232, B: 255, A: 255}},
-	"Loudest Sneeze":         {"peppermill", rl.Color{R: 255, G: 190, B: 176, A: 255}},
-	"Widest Sunshade":        {"sunshade", rl.Color{R: 226, G: 206, B: 255, A: 255}},
-	"Highest Ball":           {"beachball", rl.Color{R: 255, G: 224, B: 160, A: 255}},
-	"Sailor on Holiday":      {"frozensailor", rl.Color{R: 255, G: 226, B: 190, A: 255}},
-	"Drip":                   {"drip", rl.White},
-	"Raincoat":               {"raincoat", rl.White},
-	"Paint Pot":              {"paintpot", rl.White},
-	"The Lighthouse Painter": {"lightpainter", rl.White},
-	"The Flag Bearer":        {"flagbearer", rl.White},
-	"Old Blue":               {"oldblue", rl.White},
-	"Bravest Drip":           {"drip", rl.Color{R: 255, G: 222, B: 190, A: 255}},
-	"Famous Hopper":          {"blue", rl.Color{R: 255, G: 236, B: 200, A: 255}},
-	"Fullest Paint Pot":      {"paintpot_full", rl.White},
-	"Parade Raincoat":        {"raincoat", rl.Color{R: 255, G: 226, B: 206, A: 255}},
+	"Tape Measure":            {"tapemeasure", rl.White},
+	"Clip":                    {"clip", rl.White},
+	"The Surveyor":            {"surveyor", rl.White},
+	"Paper Stack":             {"paperstack", rl.White},
+	"Miss Beige":              {"beige", rl.White},
+	"Squib":                   {"squib", rl.White},
+	"Custard Pie":             {"custardpie", rl.White},
+	"The Straight Man":        {"straightman", rl.White},
+	"Highest Pie":             {"custardpie_big", rl.White},
+	"Most Serious Monkey":     {"monkey", rl.Color{R: 200, G: 212, B: 255, A: 255}},
+	"Old Joke":                {"oldjoke", rl.White},
+	"The Old Laugh":           {"oldlaugh", rl.White},
+	"Oldest Joke":             {"oldjoke_big", rl.White},
+	"Giggling Shark":          {"cardshark", rl.Color{R: 255, G: 226, B: 170, A: 255}},
+	"The Archivist":           {"archivist", rl.White},
+	"Inspector Stamp":         {"inspector", rl.White},
+	"Overpacked Hopper":       {"hopper", rl.Color{R: 255, G: 220, B: 160, A: 255}},
+	"Longest Tape":            {"tapemeasure", rl.Color{R: 255, G: 190, B: 190, A: 255}},
+	"Chief Suspect":           {"scrapcat", rl.Color{R: 210, G: 210, B: 220, A: 255}},
+	"Dampest Stack":           {"paperstack", rl.Color{R: 176, G: 208, B: 255, A: 255}},
+	"Tallest Stack":           {"paperstack", rl.Color{R: 255, G: 226, B: 170, A: 255}},
+	"Crate":                   {"crate", rl.White},
+	"Label":                   {"label", rl.White},
+	"Rolling Ladder":          {"rolling_ladder", rl.White},
+	"The Packer":              {"packer", rl.White},
+	"The Stocktaker":          {"stocktaker", rl.White},
+	"The Stopper":             {"stopper", rl.White},
+	"The Claimant":            {"claimant", rl.White},
+	"Unopened Since Monday":   {"crate", rl.Color{R: 255, G: 206, B: 190, A: 255}},
+	"Lightest Sleeper":        {"sootowl", rl.Color{R: 224, G: 206, B: 255, A: 255}},
+	"Leakiest Crate":          {"crate", rl.Color{R: 176, G: 226, B: 255, A: 255}},
+	"Permanent Clip":          {"clip", rl.Color{R: 255, G: 190, B: 190, A: 255}},
+	"Dumpling":                {"dumpling", rl.White},
+	"Whisk":                   {"whisk", rl.White},
+	"The Old Oven":            {"oven", rl.White},
+	"Glimmer":                 {"glimmer", rl.White},
+	"Tuner Bat":               {"tunerbat", rl.White},
+	"The Echo":                {"echo", rl.White},
+	"Unfilled Dumpling":       {"dumpling_empty", rl.White},
+	"Hopeful Bellows":         {"bellows", rl.Color{R: 255, G: 222, B: 170, A: 255}},
+	"Most Precious Glimmer":   {"glimmer", rl.Color{R: 255, G: 200, B: 226, A: 255}},
+	"Sleepless Tuner":         {"tunerbat", rl.Color{R: 190, G: 232, B: 255, A: 255}},
+	"Crumb Guard":             {"crumbguard", rl.White},
+	"Sugar Porter":            {"sugarporter", rl.White},
+	"King Ant the Heavy":      {"kingant", rl.White},
+	"Doormat":                 {"doormat", rl.White},
+	"Sleepwalker":             {"sleepwalker", rl.White},
+	"Number 44":               {"number44", rl.White},
+	"Most Welcome Mat":        {"doormat_big", rl.White},
+	"Deepest Sleeper":         {"sleepwalker_big", rl.White},
+	"Heaviest Crumb":          {"crumbguard_big", rl.White},
+	"Boldest Gnome":           {"gnome", rl.Color{R: 255, G: 222, B: 170, A: 255}},
+	"Paper Plane":             {"paperplane", rl.White},
+	"Glue Bug":                {"gluebug", rl.White},
+	"Night Mail":              {"nightmail", rl.White},
+	"Fragile":                 {"fragile", rl.White},
+	"The String":              {"thestring", rl.White},
+	"Longest Flight":          {"paperplane_big", rl.White},
+	"Stickiest Bug":           {"gluebug_big", rl.White},
+	"Most Fragile":            {"fragile_big", rl.White},
+	"Tenth Understudy":        {"understudy", rl.Color{R: 200, G: 226, B: 255, A: 255}},
+	"Letterbox":               {"letterbox", rl.White},
+	"Kite":                    {"kite", rl.White},
+	"Deck Chair":              {"deckchair", rl.White},
+	"Napkin":                  {"napkin", rl.White},
+	"Night Mayor, aged seven": {"nightboy", rl.White},
+	"Quarry Prince, aged six": {"quarryprince", rl.White},
+	"The Tablecloth":          {"tablecloth", rl.White},
+	"Postmaster Snail":        {"postsnail", rl.White},
+	"Highest Kite":            {"kite_big", rl.White},
+	"Fastest Egg":             {"hopperegg_big", rl.White},
+	"Same Drip":               {"drip_big", rl.White},
+	"First Pie":               {"custardpie_big", rl.White},
+	"Proudest Swan":           {"napkin_big", rl.White},
+	"First Lamplighter":       {"lamplighter_big", rl.White},
+	"Sunshade":                {"sunshade", rl.White},
+	"Pepper Mill":             {"peppermill", rl.White},
+	"Beach Ball":              {"beachball", rl.White},
+	"Sir Shovel":              {"sirshovel", rl.White},
+	"The Nose Dealer":         {"nosedealer", rl.White},
+	"The Lifeguard":           {"lifeguard", rl.White},
+	"Nana Flake":              {"nanaflake", rl.White},
+	"Fullest Letterbox":       {"letterbox", rl.Color{R: 255, G: 222, B: 170, A: 255}},
+	"Most Polite Wick":        {"wick", rl.Color{R: 196, G: 232, B: 255, A: 255}},
+	"Loudest Sneeze":          {"peppermill", rl.Color{R: 255, G: 190, B: 176, A: 255}},
+	"Widest Sunshade":         {"sunshade", rl.Color{R: 226, G: 206, B: 255, A: 255}},
+	"Highest Ball":            {"beachball", rl.Color{R: 255, G: 224, B: 160, A: 255}},
+	"Sailor on Holiday":       {"frozensailor", rl.Color{R: 255, G: 226, B: 190, A: 255}},
+	"Drip":                    {"drip", rl.White},
+	"Raincoat":                {"raincoat", rl.White},
+	"Paint Pot":               {"paintpot", rl.White},
+	"The Lighthouse Painter":  {"lightpainter", rl.White},
+	"The Flag Bearer":         {"flagbearer", rl.White},
+	"Old Blue":                {"oldblue", rl.White},
+	"Bravest Drip":            {"drip", rl.Color{R: 255, G: 222, B: 190, A: 255}},
+	"Famous Hopper":           {"blue", rl.Color{R: 255, G: 236, B: 200, A: 255}},
+	"Fullest Paint Pot":       {"paintpot_full", rl.White},
+	"Parade Raincoat":         {"raincoat", rl.Color{R: 255, G: 226, B: 206, A: 255}},
 }
 
 // greys are the figures that art/grey.py has paled, for the place that lost its colors.
@@ -980,6 +1030,9 @@ func lookIn(place, foe string) look {
 	l := lookOf(foe)
 	if place == "Grey Alley" && slices.Contains(greys, l.figure) {
 		l.figure += "_grey"
+	}
+	if foe == "Hopper" && place == "Short Trousers Lane" { // it was still an egg
+		l.figure = "hopperegg"
 	}
 	if place == "Almost Town" { // it has painted whoever lives there
 		switch l.figure {
@@ -1007,6 +1060,7 @@ var rings = map[string]float32{"locust": 108, "mother": 113, "lich": 113, "manti
 	"surveyor": 113, "surveyor_short": 100, "beige": 113, "archivist": 113, "inspector": 118, "gavel": 100,
 	"packer": 118, "stocktaker": 113, "stopper": 118, "claimant": 118, "claimant_3": 118, "claimant_2": 113, "claimant_1": 100,
 	"sirshovel": 113, "echo": 113, "kingant": 118, "number44": 118, "lifeguard": 113, "nanaflake": 118,
+	"nightboy": 100, "quarryprince": 104, "tablecloth": 113, "postsnail": 118,
 	"nightmail": 100, "thestring": 100, "thestring_quick": 100, "thestring_slow": 100}
 
 func ringOf(figure string) float32 {
