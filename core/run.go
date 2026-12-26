@@ -420,8 +420,8 @@ func (r *Run) advance(dt time.Duration) {
 		r.game.Profile.Seen = append(r.game.Profile.Seen, moodsKey)
 		r.say(textMoods)
 	}
-
-	if hero.Post != nil && len(hero.Post.Open) > 0 && !r.game.Profile.has(twiceKey) {
+	// A move that ends the fight explains nothing: the result is read there.
+	if hero.Post != nil && len(hero.Post.Open) > 0 && r.Enemy.Alive() && r.Intro == 0 && !r.game.Profile.has(twiceKey) {
 		r.game.Profile.Seen = append(r.game.Profile.Seen, twiceKey)
 		r.say(textTwice)
 	}
