@@ -53,6 +53,12 @@ def foes():
         row('napkin', 'Proudest Swan', (('Napkin', 'idle', 1), ('Pecks', 'slash', 0), ('Guard', 'guard', 2), ('Hit', 'hurt', 0), ('Beaten', 'down', 2))), row('hopperegg', 'Fastest Egg', (('Hopper, an egg', 'idle', 1), ('Ducks', 'wind', 2), ('Jumps', 'slash', 0), ('Hit', 'hurt', 0), ('Beaten', 'down', 2)))], width=1500)
 
 
+def known():
+    """Who comes from an earlier act, and what their leaders wear."""
+    line('alte-bekannte', [[(t, of(*q)) if len(q) < 4 else (t, of(q[0], q[1], q[2], **q[3])) for t, *q in r] for r in ((('Letterbox', 'letterbox'), ('Weathercock', 'weathercock'), ('Custard Pie', 'custardpie'), ('First Pie', 'custardpie', 'idle', 1, dict(big=1.)), ('Beach Ball', 'beachball')), (('Drip', 'drip'), ('Same Drip', 'drip', 'idle', 1, dict(big=1.)), ('Lamplighter', 'lamplighter'), ('First Lamplighter', 'lamplighter', 'idle', 1, dict(big=1.)), ('Toast', 'toast')),
+        (('Sleepwalker', 'sleepwalker'), ('Strikes', 'sleepwalker', 'slash', 0), ('Big move', 'sleepwalker', 'final', 1), ('Hit', 'sleepwalker', 'hurt', 0), ('Beaten', 'sleepwalker', 'down', 2)))], width=1500)
+
+
 def shapes():
     """Black outlines: who is new, and who stands beside them."""
     B = lambda q: (np.where(q[0][..., 3:] > 200, 255, 0).astype(np.uint8) * np.ones(4, np.uint8), *q[1:])
@@ -66,6 +72,12 @@ OURS, HIS, INK = 'ffe9a8', 'a9b8ff', '181122'
 ENVELOPE = ['wwwwwwwww', 'ww     ww', 'w w   w w', 'w  www  w', 'w       w', 'wwwwwwwww']
 MOON = ['   www   ', '  www    ', ' www     ', ' www     ', ' wwww   w', '  wwwwww ', '   wwww  ']
 BELL = ['      ww      ', '    wwwwww    ', '   wwwwwwww   ', '   wwwwwwww   ', '   wwwwwwww   ', '  wwwwwwwwww  ', '  wwwwwwwwww  ', ' wwwwwwwwwwww ', 'wwwwwwwwwwwwww', '     wwww     ', '      ww      ']
+
+
+def ringed(s, x, y, share, r=96, col='ffa437'):
+    """The ring around the foe that says how far its move is."""
+    yy, xx = np.mgrid[0:240, 0:320] * 2.; d = np.hypot(xx - x, yy - y); an = (np.degrees(np.arctan2(xx - x, y - yy)) + 360) % 360 / 360; up = lambda q: np.kron(q, np.ones((2, 2))) > 0
+    s.a[up(np.abs(d - r) < 5.6)] = hx(INK); s.a[up((np.abs(d - r) < 3) & (an < share))] = hx(col); s.a[up((np.abs(d - r) < 1.2) & (an >= share))] = hx('8c84a0')
 
 
 def bar(s, x, y, w, share, col='78d488', h=6):
@@ -156,8 +168,8 @@ def scene(place, far=None):
 STAND = dict(lane='july', noon='beach', supper='square', closing='hall')                     # until the places of this act are painted, others stand in for them
 
 
-def moment(place, foe, title, him=None, her=None, flip=False, before=None):
-    import story; s = scene(place if os.path.exists(f'{ASSETS}/{place}_ground.png') else STAND[place]); before and before(s)
+def moment(place, foe, title, him=None, her=None, before=None, ring=None):
+    import story; s = scene(place if os.path.exists(f'{ASSETS}/{place}_ground.png') else STAND[place]); before and before(s); ring and ringed(s, 455, 200, *ring)
     s.sprite(*(her or riva()), 112, 282, 2, shadow=.3); s.sprite(*(him or tau()), 184, 290, 2, shadow=.3); s.sprite(*foe, 456, 290, 2, shadow=.3); s.a = s.a.astype(np.float32); s.text(title, 455, 32, 'ffd08a', 3, middle=True); return s
 
 
@@ -172,13 +184,14 @@ def grey(a): return np.repeat((a @ GREY)[..., None], 3, -1)
 
 
 def fight():
-    """Six moments, each in color and in grey."""
+    """Seven moments, each in color and in grey."""
     P = __import__('postsnail'); snail = lambda n, i=0: (P.draw(P.fight()[n][i])[0], P.OX, P.H - P.OY); a = []
-    s = moment('lane', of('kite'), 'Kite'); finish(s, 92, (.8, 88)); post(s, 262, 262, True, (.86, .5, .16), 1); post(s, 366, 292, False, (.4,)); a.append(s)
-    s = moment('lane', of('nightboy', 'yawn', 1), 'Night Mayor', tau('shoot')); finish(s, 84, (.62, 236)); post(s, 262, 262, True, (.3,)); post(s, 366, 292, False, (.7,)); moons(s, 455, 336, 2); arrives(s, 440, 128, '6', True); a.append(s)
-    s = moment('noon', of('quarryprince', 'build', 3), 'Quarry Prince', None, riva('guard')); water(s, .55); finish(s, 77, (.55, 160)); post(s, 262, 262, True, (.62, .2)); post(s, 366, 292, False, (.8,)); a.append(s)
-    s = moment('supper', of('tablecloth', 'final', 1), 'Tablecloth', before=spread); finish(s, 70, (.5, 185)); post(s, 258, 266, True, (.7, .4), cloth=True); post(s, 372, 292, False, (.5,), cloth=True); sign(s, 'burn', 60, 292, True); sign(s, 'regen', 514, 292, True); glasses(s, 282, 344); a.append(s)
-    s = moment('closing', snail('fetch_blue', 1), 'Postmaster Snail', tau('aim')); finish(s, 58, (.55, 171)); post(s, 262, 262, True, (.9,)); post(s, 352, 292, False, (.6, .3)); a.append(s)
+    s = moment('lane', of('kite'), 'Kick', ring=(.35,)); finish(s, 92, (.8, 88)); post(s, 262, 262, True, (.86, .5, .16), 1); post(s, 366, 292, False, (.4,)); a.append(s)
+    s = moment('lane', of('nightboy', 'yawn', 1), 'Yawn', tau('shoot'), ring=(.2,)); finish(s, 84, (.62, 236)); post(s, 262, 262, True, (.3,)); post(s, 366, 292, False, (.7,)); moons(s, 455, 336, 2); arrives(s, 440, 128, '6', True); a.append(s)
+    s = moment('noon', of('quarryprince', 'build', 3), 'Shovel', None, riva('guard'), ring=(.6,)); water(s, .55); finish(s, 77, (.55, 160)); post(s, 262, 262, True, (.62, .2)); post(s, 366, 292, False, (.8,)); a.append(s)
+    s = moment('supper', of('tablecloth', 'final', 1), 'Smooth Out', before=spread, ring=(.8, 108, 'ff7a50')); finish(s, 70, (.5, 185)); post(s, 258, 266, True, (.7, .4), cloth=True); post(s, 372, 292, False, (.5,), cloth=True); sign(s, 'burn', 60, 292, True); sign(s, 'regen', 514, 292, True); glasses(s, 282, 344); a.append(s)
+    s = moment('closing', snail('wind', 1), 'Postmark', tau('aim'), ring=(.5, 118)); finish(s, 58, (.55, 171)); post(s, 262, 262, True, (.9,)); post(s, 352, 292, False, (.6, .3)); a.append(s)
+    s = moment('closing', snail('dry', 1), 'Mail Sack', tau('shoot'), ring=(.7, 118, 'ff7a50')); finish(s, 52, (.42, 130)); post(s, 262, 262, True, (.3,)); post(s, 352, 292, False, (.8,)); arrives(s, 330, 150, '9', True); a.append(s)
     s = moment('closing', snail('shut'), 'Closed', tau('rest', bare=True), riva('rest', mask='up', tool=False)); s.a[336:] *= .25; bell(s); a.append(s)
     s = Stage(1280, 480 * len(a)); s.a = np.concatenate([np.concatenate([q.a, grey(q.a)], 1) for q in a], 0).astype(np.float32); s.save(f'{OUT}/anzeigen-kampf.png', 1)
 
@@ -199,7 +212,7 @@ def dials():
     bell(s, 340, 510); s.a[620:1240] = grey(s.a[:620]); s.a = s.a.astype(np.float32); s.save(f'{OUT}/anzeigen.png', 1)
 
 
-JOBS = dict(children=children, tau_moves=tau_moves, riva_moves=riva_moves, bosses=bosses, foes=foes, shapes=shapes, fight=fight, dials=dials)
+JOBS = dict(children=children, tau_moves=tau_moves, riva_moves=riva_moves, bosses=bosses, foes=foes, known=known, shapes=shapes, fight=fight, dials=dials)
 SCENES = {}
 
 

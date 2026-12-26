@@ -77,9 +77,9 @@ def drum(r, half, n=8):
 def lid(s, at, turn=0, back=False):
     """The shield of a child: the lid of the large soup pot, with a string to hold it by."""
     c = s.c; B = s.T @ rot('y', turn); f = B @ V(-1.0 if back else 1.0, 0, 0)
-    c.blob(at, (1.8, 11, 11), 'rim', R=B); c.blob(at + f * .9, (2.6, 9.6, 9.6), 'lid', R=B); c.blob(at + f * 2.4, (2.2, 5.4, 5.4), 'lid', R=B, new=False); c.blob(at + f * 5.6, (1.6, 2.8, 2.8), 'knob', R=B); c.tube([at + f * 3, at + f * 5], [1.3], 'knob')
-    for a in np.arange(12) * np.pi / 6: q = at + f * 2.9 + B @ V(0, 7.6 * np.cos(a), 7.6 * np.sin(a)); s.line(q, q, hexc('e8f0fc'))
-    q = at + f * 1.6 + B @ V(0, -8.8, 3.6); c.blob(q, (1.4, 1.5, 1.9), 'rim', R=B)                                                                                            # here it once fell down
+    c.blob(at, (1.8, 9.6, 9.6), 'rim', R=B); c.blob(at + f * .9, (2.6, 8.2, 8.2), 'lid', R=B); c.blob(at + f * 2.4, (2.2, 4.8, 4.8), 'lid', R=B, new=False); c.blob(at + f * 5.6, (1.6, 2.8, 2.8), 'knob', R=B); c.tube([at + f * 3, at + f * 5], [1.3], 'knob')
+    for a in np.arange(12) * np.pi / 6: q = at + f * 2.9 + B @ V(0, 6.6 * np.cos(a), 6.6 * np.sin(a)); s.line(q, q, hexc('e8f0fc'))
+    q = at + f * 1.6 + B @ V(0, -7.6, 3.2); c.blob(q, (1.4, 1.5, 1.9), 'rim', R=B)                                                                                            # here it once fell down
 
 
 def cardboard(s, h):
@@ -171,7 +171,7 @@ def dress(s):
     left = s.arm(-1, 'suit' if court else 'shirt', 'skin', 'skin', 'shirt' if court else None, roll=.86 if court else .2, wrap=.3)
     if court:                                                       # shoulders of somebody else
         for i in (-1, 1): c.hull(s.sh[i] + s.Tw @ V(0, 1.6, 1.2 * i), slab(4.6, 2.6, 5.4, 1.6), 'suit', R=s.Tw)
-    if not worn: hold(s, left + s.T @ V(2.0, -3.4 if child else 0, 1.0), -12)
+    if not worn: hold(s, left + s.T @ V(*((3.4, -7.6, 1.0) if child else (2.0, 0, 1.0))), -12)
     if p.get('bowl'):                                              # soup for two, and it is still hot
         g = V(*p['handR']) * (1, 1, 0) + V(3.5, 8.4, 2.0); c.blob(g, (6.6, 4.6, 7.0), 'enamel'); c.blob(g + V(0, 2.6, 0), (6.0, 1.7, 6.4), 'soup')
         for z, k in ((-4, 7), (3.4, 10)): c.tube([g + V(np.sin(j * 1.1 + z) * 1.3 + z * .4, 4.8 + j * k / 5, z) for j in range(6)], [1.3, 1.1, .6], 'steam')
@@ -204,7 +204,7 @@ def draw_parcel(p): return rig.render(p | dict(vest=True, cave=True, hills=True,
 CHILD = BUILD | dict(leg=6.6, thigh=3.5, shin=3.0, hip=2.8, foot=1.05, torso=10.4, waist=(4.1, 4.1), chest=(4.6, 4.8), sho=5.4, sho_y=8.6, arm=6.4, upper=2.7, fore=2.4, fist=2.6, stance=.84, lean=1, head_x=1.0, head_y=8.2, size=.84)
 CARD = R('4c2c24', '744634', '98664a', 'bc8c68', 'dcb890')
 SMALL = MATS | {'plate': (CARD, .05, .08), 'iron': (CARD[:4], 0, .0), 'fist': (CARD[1:], .05, .1), 'dark': (R('8c7454', 'c4ac80', 'f0dcb0'), 0, .1), 'lamp': (R('b08018', 'f0c040', 'fff0a0'), .3, .2), 'teal': (R('14505c', '1c8084', '40b4a8', '98e4cc'), .1, .1), 'card': (R('a898a0', 'e0d2c8', 'fbf4e4', 'ffffff'), 0, .2), 'rind': (CARD[1:], 0, .1), 'string': (R('b49c78', 'f0e0b8', 'fff8e0'), 0, .2),
-    'lid': (R('1c3064', '2c5098', '4c80cc', '8cb8ec', 'd4e8ff'), .4, .04), 'rim': (R('8890a8', 'c8d0e0', 'f4f8ff', 'ffffff'), .4, .1), 'knob': (R('241c2c', '443c50', '746c84', 'b4acc0'), .5, .05), 'sock': (R('3c7c74', '64b49c', 'a4e0bc', 'dcfce4'), .1, .1), 'boot': (R('4c3418', '8c6424', 'd0a03c', 'f4d47c'), .4, .05)}
+    'lid': (R('0c1434', '18285c', '284488', '4870b4', '88acdc'), .3, -.02), 'rim': (R('5c2c18', '98502c', 'd08448', 'f4bc7c'), .4, .05), 'knob': (R('241c2c', '443c50', '746c84', 'b4acc0'), .5, .05), 'sock': (R('3c7c74', '64b49c', 'a4e0bc', 'dcfce4'), .1, .1), 'boot': (R('4c3418', '8c6424', 'd0a03c', 'f4d47c'), .4, .05)}
 
 
 def draw_child(p): return rig.render(p | dict(child=True), CHILD, SMALL, dress)

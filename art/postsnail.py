@@ -5,7 +5,7 @@ hide: he goes into his house, door: how far it is open, cap: on, off or none, wa
 from snow import *
 
 MATS = WINTER | {'slime': (R('4c4468', '74688c', 'a094b4', 'd0c4d8', 'fcf4ff'), .7, .02), 'tile': (R('2c3464', '445490', '6c80b8', 'a0b4dc', 'dce8f8'), .3, .05), 'plaster': (R('7c6064', 'b89c8c', 'e8d4b0', 'fff4d4'), .1, .08),
-    'wettrail': (R('5c78b0', '8cb4dc', 'c4e4f8', 'f4feff', 'ffffff'), .9, .1), 'drytrail': (R('68647c', '908ca0', 'b0acb8', 'c8c4c8'), 0, .02), 'beam': (R('3c2430', '744440', 'b07c58', 'dcb484'), .15, .05), 'sack': (R('4c3c2c', '846848', 'b89868', 'e0c890', 'fff0c8'), .05, .06), 'kraft': (R('54341c', '80502c', 'ac7840', 'd09c5c', 'f0cc90'), .05, .08), 'string': (R('d8c8a8', 'f4e8c8', 'ffffff'), 0, .1)}
+    'wettrail': (R('5c78b0', '8cb4dc', 'c4e4f8', 'f4feff', 'ffffff'), .9, .1), 'drytrail': (R('2c2438', '443850', '5c4c60', '786878'), 0, 0), 'gleam': (R('a4dcf8', 'dcf6ff', 'ffffff'), 'glow'), 'spark': (R('ffffff', 'ffffff'), 'glow'), 'crack': (R('100c18', '181020'), 0, 0), 'dullslime': (R('3c3650', '5c5470', '7c7490', '9c94ac', 'bcb4c8'), .1, .0), 'beam': (R('3c2430', '744440', 'b07c58', 'dcb484'), .15, .05), 'sack': (R('4c3c2c', '846848', 'b89868', 'e0c890', 'fff0c8'), .05, .06), 'kraft': (R('54341c', '80502c', 'ac7840', 'd09c5c', 'f0cc90'), .05, .08), 'string': (R('d8c8a8', 'f4e8c8', 'ffffff'), 0, .1)}
 SIGNS = dict(august=['  o  ', 'o   o', ' ooo ', 'ooooo', ' ooo ', 'o   o', '  o  '], laugh=['o     o', 'ooooooo', 'o ooo o', ' ooooo ', '  ooo  '], blue=['       ', ' oo   o', 'o  o o ', '    o  ', ' oo   o', 'o  o o ', '    o  '])
 SIZE = W, H, OX, OY = 216, 176, 124, 14
 
@@ -43,16 +43,17 @@ def parcel(c, o, T, kind):
 
 def draw(p):
     f = Figure(BASE | dict(lean=0) | p, SIZE, 1., yaw=30, pitch=9); c, T = f.c, f.T; t = f.p['phase'] * 6.283; at = lambda *v: T @ np.array(v, float); creep = .8 * np.sin(t)
-    P = f.p; hide, trail, warm = P.get('hide', 0), P.get('trail'), P.get('warm'); house = lambda x, y, z=0: at(-10 + x, 14 - 11 * hide + y, z)
+    P = f.p; hide, trail, warm = P.get('hide', 0), P.get('trail'), P.get('warm'); skin = 'dullslime' if trail == 'dry' else 'slime'; house = lambda x, y, z=0: at(-10 + x, 14 - 11 * hide + y, z)
     c.hull(at(-6, .6, 0), slab(66, .5, 21 if trail else 13, 4), dict(wet='wettrail', dry='drytrail').get(trail, 'ice'), R=T)                                                                # the silver trail
-    if trail == 'wet':                                              # points of light wander along it
-        for i in range(16): x = -64 + (i * 23 + 34 * P['phase']) % 116; z = 15 + 3.6 * np.sin(i * 2.1); [c.mark(at(x + j, 1.4, z), hexc('ffffff'), 3) for j in (0, 1, 2)]; c.mark(at(x + 1, 1.4, z - 1.4), hexc('ffffff'), 3); c.mark(at(x + 1, 1.4, z + 1.4), hexc('ffffff'), 3)
-    if trail == 'dry':
-        for i in range(11): x = -62 + 11 * i; [c.mark(at(x + j + 2 * (j % 2), 1.4, 20 - 2.2 * j), hexc('585468'), 3) for j in range(6)]
-    if hide < 1: c.tube([at(-50, 3, 0), at(-28, 5, 0), at(4, 6, 0), at(34 + creep, 6, 0)], [3, 9, 11, 9], 'slime'); c.tube([at(28, 6, 0), at(41 + creep, 13, 0), at(43 + creep, 24, 0)], [9, 8, 7.4], 'slime', new=False); [line(c, at(x, 1.4, 11), at(x + 3, 6, 11.4), -1) for x in range(-36, 34, 9)]
+    if trail == 'wet':                                              # a broad pale rim, and large points of light that wander along it
+        for z in (-1, 1): c.tube([at(x, 1.6, 21 * z) for x in (-66, -20, 20, 54)], [1.7], 'gleam', new=False)
+        for i in range(7): x = -60 + (i * 37 + 34 * P['phase']) % 112; z = 16 + 2.6 * np.sin(i * 2.1); c.tube([at(x - 5, 1.8, z), at(x + 5, 1.8, z)], [1.], 'spark', new=False); c.tube([at(x, 1.8, z - 4), at(x, 1.8, z + 4)], [1.], 'spark', new=False)
+    if trail == 'dry':                                              # dark, dull and broken into plates
+        for i in range(12): x = -66 + 11 * i; c.tube([at(x, 1.4, 21), at(x + 3, 1.4, 17), at(x - 1, 1.4, 13), at(x + 3, 1.4, 8)], [.7], 'crack', new=False); c.tube([at(x + 3, 1.4, 17), at(x + 9, 1.4, 15.6)], [.6], 'crack', new=False); i % 3 == 0 and c.hull(at(x + 5, 1.6, 20), slab(3.4, .9, 2, .3), 'drytrail', R=T @ rot('z', 12))
+    if hide < 1: c.tube([at(-50, 3, 0), at(-28, 5, 0), at(4, 6, 0), at(34 + creep, 6, 0)], [3, 9, 11, 9], skin); c.tube([at(28, 6, 0), at(41 + creep, 13, 0), at(43 + creep, 24, 0)], [9, 8, 7.4], skin, new=False); [line(c, at(x, 1.4, 11), at(x + 3, 6, 11.4), -1) for x in range(-36, 34, 9)]
     hd = at(44 + creep, 28, 0)
-    if hide < 1: c.blob(hd, (9.4, 8.6, 9), 'slime')
-    for s in (-1, 1) if hide < 1 else (): e = hd + at(5, 8.4, 6 * s); c.tube([hd + at(2, 5, 4 * s), e], [2, 1.6], 'slime'); c.blob(e, (2.6, 3.4, 3), 'white', R=T); eye(c, e + at(2.8, 0, 0), P.get('look', 'tired'), 3, 4)
+    if hide < 1: c.blob(hd, (9.4, 8.6, 9), skin)
+    for s in (-1, 1) if hide < 1 else (): e = hd + at(5, 8.4, 6 * s); c.tube([hd + at(2, 5, 4 * s), e], [2, 1.6], skin); c.blob(e, (2.6, 3.4, 3), 'white', R=T); eye(c, e + at(2.8, 0, 0), P.get('look', 'tired'), 3, 4)
     for s in (-1, 1) if hide < 1 else (): c.tube([hd + at(8, -3, 1.4 * s), hd + at(11, -4.6, 5 * s)], [1.8, .8], 'snow')                                    # a moustache, combed
     # the house: a shell that somebody has lived in for a very long time
     q = house; c.hull(q(0, 14), slab(24, 14, 17, 2), 'plaster', R=T); c.hull(q(0, 1.6), slab(26, 2, 19, .8), 'edge', R=T)
