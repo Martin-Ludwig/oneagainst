@@ -135,7 +135,7 @@ func TestAStoneForFavours(t *testing.T) {
 	if p.ForSale() != nil {
 		t.Error("the stone is there before the first quest of the host")
 	}
-	p.Told, p.Favours = []string{"thieves"}, 4
+	p.Told, p.Favours = []string{"thieves"}, 2
 	stone := func() (Good, bool) {
 		for _, good := range p.goods() {
 			if good.Cut {
@@ -152,9 +152,9 @@ func TestAStoneForFavours(t *testing.T) {
 	tap(t, g, good.Name)
 	tap(t, g, textBuyThis)
 	if len(p.Bought) > 0 {
-		t.Error("four favours are enough")
+		t.Error("two favours are enough")
 	}
-	p.Favours = 6
+	p.Favours = 4
 	g.showShop(func() {})
 	tap(t, g, good.Name)
 	tap(t, g, textBuyThis)

@@ -20,8 +20,9 @@ type Fighter struct {
 
 	Mirrored bool // its buttons stand the other way round
 
-	Duo     bool  // the hero fights with a partner, see Hers
-	Waiting *Move // left a follow-up for the next move, nil if there is none
+	Duo           bool  // the hero fights with a partner, see Hers
+	PartnerSleeps bool  // so nobody can use her pieces
+	Waiting       *Move // left a follow-up for the next move, nil if there is none
 
 	// Only for display.
 	Interrupted time.Duration // time left to show that a move was interrupted
@@ -32,6 +33,7 @@ type Fighter struct {
 	Deeds Deeds
 
 	states    [statusCount]state
+	floor     int           // HP that nothing takes away
 	charging  int           // the chain whose move is in the bar, or was the last one there
 	earlier   int           // HP some seconds ago, as long as the enemy remembers
 	steady    time.Duration // until it can be interrupted again
@@ -134,6 +136,9 @@ func (f *Fighter) Answers(i int, foe *Fighter) bool {
 
 // CanPress reports whether skill i can be used now.
 func (f *Fighter) CanPress(i int) bool {
+	if f.PartnerSleeps && Pieces[i].Hers {
+		return false
+	}
 	energy, chain := f.Ahead(i)
 	return chain.Cooldown == 0 && chain.Sold == 0 && energy+chain.Next().Energy >= 0
 }
@@ -268,7 +273,7 @@ func (f *Fighter) change(h Hit) {
 	if h.HP == 0 {
 		return
 	}
-	f.HP = max(min(f.HP+h.HP, f.MaxHP), 0)
+	f.HP = max(min(f.HP+h.HP, f.MaxHP), f.floor)
 	f.Deeds.Hurt += max(-h.HP, 0)
 	if n := len(f.Hits); n > 0 && f.Hits[n-1].Tick == h.Tick && f.Hits[n-1].Age <= 0 {
 		h.Nth, h.Age = f.Hits[n-1].Nth+1, f.Hits[n-1].Age-hitsApart

@@ -52,7 +52,7 @@ func TestStartPictures(t *testing.T) {
 // What Tau wears comes from the scenes the player has seen.
 func TestOutfitsHavePictures(t *testing.T) {
 	var p core.Profile
-	for scene, want := range map[string]string{"": "hero", "dusk": "hero_dusk", "steps": "hero_daybreak"} {
+	for scene, want := range map[string]string{"": "hero", "tucked": "hero_dusk", "steps": "hero_daybreak"} {
 		if p.Seen = []string{"dusk", scene}; scene == "" {
 			p.Seen = nil
 		}

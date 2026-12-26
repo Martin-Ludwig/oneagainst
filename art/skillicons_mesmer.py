@@ -139,3 +139,48 @@ def f(c):
     note = ell(16, 35, 8, 6.4, -20) | line([(22.4, 34), (22.4, 7)], 3.4, False) | blob((21, 6), (32, 11), (38, 20), (33, 29), (33, 20), (28, 16), (21, 15))
     c.halo(note, 'ff9ad5', 9, .9); c.put(note, ramp('6a2596 b455e6 dc8cf8 ffc4ea fff0fa ffffff'), 3, sharp=True, v=.08)
     c.twinkle(39, 8, 5, 'fff0fa'); c.motes(9, 'ffffff ffc4ea', 21, big=.2)
+
+
+B_HUSH = ramp('0e1030 1a1c48 2c2c68 443c88 6858a8 9480c8 c4b4e8')
+SOFT = ramp('6858a0 a498cc d4cce8 f4eef8 ffffff')
+
+
+@icon('hush_slipper')
+def f(c):
+    c.bg(B_HUSH, 30, 20, 36, 1., rays=9, seed=31)
+    for x, y, k in ((6, 14, .3), (3, 22, .45), (7, 31, .3)): c.flat(line([(x, y), (x + 11, y - 1)], 1.6), 'e4dcff', k)
+    with at(27, 25, -24, 1.1):
+        c.put(blob((-14, 6), (-14, 1), (-6, 0), (2, -7), (12, -6), (16, 1), (14, 7), (0, 8.6)), PINK, 4, v=.05); c.flat(blob((-12, 2), (-5, 1.6), (0, -2), (-4, 5), (-11, 5)), '5a1444', .6)
+        for x, y, r in ((8, -7, 4.4), (4, -8, 3), (11.4, -6, 3)): c.put(ell(x, y, r), SOFT, 1.6)
+        c.flat(line([(-13, 7.4), (0, 9.4), (14, 7.6)], 1.4), 'ffd8ec', .6)
+    c.twinkle(39, 11, 4, 'ffffff')
+
+
+@icon('hush_dust')
+def f(c):
+    c.bg(B_HUSH, 22, 26, 36, 1., seed=32)
+    with at(22, 23):
+        for s in (-1, 1):
+            c.put(blob((0, -4), (s * 8, -14), (s * 17, -13), (s * 17, -3), (s * 9, 4), (0, 3)), ramp('2c2468 4c3c98 7864c4 b0a0e8 e8e0ff'), 3); c.put(blob((0, 2), (s * 9, 4), (s * 12, 11), (s * 6, 15), (0, 7)), ramp('2c2468 4c3c98 7864c4 b0a0e8 e8e0ff'), 2.4)
+            c.flat(ring(s * 11, -7, 3.6, 1.4), 'ffe8a0', .7); c.flat(line([(s * 1, -8), (s * 5, -15)], 1), 'f4eef8', .7)
+        c.put(ell(0, 0, 3, 8), SOFT, 2)
+    c.motes(26, 'ffe8a0 fff8e0 ffd070', 33, big=.3); c.twinkle(35, 37, 5, 'fff0b0')
+
+
+@icon('hush_may')
+def f(c):
+    c.bg(B_HUSH, 24, 15, 34, 1.05, rays=10, seed=34)
+    c.halo(ell(24, 13, 7), 'ffe08c', 9, .9); c.put(blob((24, 5), (26.4, 10.4), (32, 11), (27.8, 14.8), (29, 20.4), (24, 17.4), (19, 20.4), (20.2, 14.8), (16, 11), (21.6, 10.4)), GOLD, 2)
+    with at(17, 36, 40, .9): open_hand(c, SOFT, .8, cuff=PINK)
+    with at(33, 37, -38, .8): open_hand(c, SOFT, .6, cuff=PINK)
+
+
+@icon('hush_lullaby')
+def f(c):
+    c.bg(B_HUSH, 24, 22, 38, 1.1, seed=35)
+    for r, k in ((22, .22), (17, .36), (12, .5)): c.flat(ring(24, 25, r, 1.5), 'c8b8ff', k)
+    lid = ramp('2c2468 4c3c98 7864c4 b0a0e8 e8e0ff')
+    with at(24, 24):
+        for x in (-11, -5.6, 0, 5.6, 11): c.put(line([(x * .92, 6 - abs(x) * .3), (x * 1.24, 14 - abs(x) * .42)], 2, False), SOFT, 1)
+        c.put(blob((-16, 1), (-9, -8), (0, -11), (9, -8), (16, 1), (8, 7), (0, 8.6), (-8, 7)), lid, 5); c.flat(blob((-16, 1), (-8, 5), (0, 6), (8, 5), (16, 1), (8, 7.4), (0, 9), (-8, 7.4)), '1a1448', .8)
+    for x, y, z in ((33, 13, 5), (40, 6, 3.4)): c.flat(line([(x, y), (x + z, y), (x, y + z), (x + z, y + z)], 1.5, False), 'ffffff', .95)

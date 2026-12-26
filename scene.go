@@ -25,6 +25,7 @@ const (
 // light, weather and movement. It never changes the state.
 type scene struct {
 	glow, shadow, ring, star, slash, burst, props, vignette rl.Texture2D
+	crowd                                                   rl.Texture2D // of the finale in the opera, once it was needed
 
 	visits  *core.Set          // the area it is in, whose pictures are loaded
 	here    scenery            // what that looks like

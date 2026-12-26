@@ -63,6 +63,9 @@ func TestFinishedTaskBringsAPack(t *testing.T) {
 			t.Errorf("%s is still missing after the pack", c.Name)
 		}
 	}
+	if g.Profile.Boosters != 1 {
+		t.Errorf("%d packs counted, want 1", g.Profile.Boosters)
+	}
 	if g.Profile.Scrap != scrapPerPack || g.Profile.Raw["fire"] != rawPerPack {
 		t.Errorf("%d scrap, %d raw stones after a pack", g.Profile.Scrap, g.Profile.Raw["fire"])
 	}

@@ -26,6 +26,7 @@ type Tale []Quest
 type Task struct {
 	Text  string
 	Need  int
+	What  string // is counted, for the map
 	Area  string // where it has to be done, anywhere if it is empty
 	count func(d deed) int
 }
@@ -39,22 +40,28 @@ type Reward struct {
 type deed struct {
 	foe, won          bool // one was beaten, the whole run was won
 	perfects, stopped int
+	loud              int // see Deeds
 }
 
 func beatFoes(n int, area string) Task {
-	return Task{fmt.Sprintf("Defeat %d foes%s", n, in(area)), n, area, func(d deed) int { return one(d.foe) }}
+	return Task{fmt.Sprintf("Defeat %d foes%s", n, in(area)), n, "foes", area, func(d deed) int { return one(d.foe) }}
 }
 
 func winRuns(n int, area string) Task {
-	return Task{fmt.Sprintf("Win %s%s", times(n, "run"), in(area)), n, area, func(d deed) int { return one(d.won) }}
+	return Task{fmt.Sprintf("Win %s%s", times(n, "run"), in(area)), n, "runs", area, func(d deed) int { return one(d.won) }}
 }
 
 func finishPerfect(n int) Task {
-	return Task{fmt.Sprintf("Finish %d moves perfectly", n), n, "", func(d deed) int { return d.perfects }}
+	return Task{fmt.Sprintf("Finish %d moves perfectly", n), n, "perfects", "", func(d deed) int { return d.perfects }}
 }
 
 func stopMoves(n int) Task {
-	return Task{fmt.Sprintf("Interrupt %d big moves", n), n, "", func(d deed) int { return d.stopped }}
+	return Task{fmt.Sprintf("Interrupt %d big moves", n), n, "moves", "", func(d deed) int { return d.stopped }}
+}
+
+// beLoud counts what wakes the audience of the finale, see Hall.
+func beLoud(n int, area string) Task {
+	return Task{fmt.Sprintf("%d perfects or big moves%s", n, in(area)), n, "loud moves", area, func(d deed) int { return d.loud }}
 }
 
 func in(area string) string {
