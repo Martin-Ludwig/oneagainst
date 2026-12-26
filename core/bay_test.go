@@ -241,3 +241,23 @@ func TestBayLinesFit(t *testing.T) {
 		}
 	}
 }
+
+func TestTheSkyIsForEverybody(t *testing.T) {
+	const runs = 60
+	for i, least := range []int{48, 57, 57} {
+		b := &bots[i]
+		won, hp, waves := 0, 0, 0
+		var fight time.Duration
+		for seed := range uint64(runs) {
+			r := b.run(twoSkies, defaultLoadout, seed)
+			won += one(r.Outcome == Won)
+			hp += r.Hero.HP * 100 / r.Hero.MaxHP
+			waves += r.Hero.Deeds.Waves
+			fight += r.Time
+		}
+		t.Logf("%-8s won %d of %d in %.1f s with %d%% HP left, %.1f waves", b.name, won, runs, fight.Seconds()/runs, hp/runs, float64(waves)/runs)
+		if won < least {
+			t.Errorf("the %s player won only %d", b.name, won)
+		}
+	}
+}

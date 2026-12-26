@@ -1129,12 +1129,12 @@ Farben: `#B7A6C4` `#F6F1E4` `#5E8FB0` `#26222E`
 
 | Skill | Slot | Zeit, Kraft | Text im Spiel |
 |---|---|---|---|
-| **Wet Slap** | 1 Auto<br>2er-Combo | 0,6 / 0,8 s<br>Kraft +1 / +1 | Two wet slaps, 6 and then 9. |
-| **Tea Break** | 2 Heilung<br>Einzeln | 0,8 s<br>Kraft −2<br>CD 10 s | Heal 10, then 2 HP each second for 4 seconds.<br>*Next: A hit gives 1 energy.* |
-| **High Wave** | 3/4 Frei<br>Einzeln | 1,1 s<br>Kraft −5 | A wave breaks for 26.<br>*Next: It runs back: a hit does 10 more.* |
+| **Wet Slap** | 1 Auto<br>2er-Combo | 0,6 / 0,7 s<br>Kraft +1 / +1 | Two wet slaps, 7 and then 11. |
+| **Tea Break** | 2 Heilung<br>Einzeln | 0,8 s<br>Kraft −2<br>CD 9 s | Heal 16, then 2 HP each second for 5 seconds.<br>*Next: A hit gives 1 energy.* |
+| **High Wave** | 3/4 Frei<br>Einzeln | 1,1 s<br>Kraft −5 | A wave breaks for 29.<br>*Next: It runs back: a hit does 10 more.* |
 | **Sand Wall** | 3/4 Frei<br>Einzeln | 0,5 s<br>Kraft −3<br>CD 9 s | Shield 20.<br>*Next: Any other skill gives you Shield 6.* |
 | **Driftwood** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −2<br>CD 10 s | Shield 8. Regen for 4 seconds.<br>*Next: A hit does 5 more.* |
-| **Undertow** | 3/4 Frei<br>Einzeln | 0,4 s<br>Kraft −2<br>CD 5 s | Hit for 6. Slow for 3 seconds.<br>*Link: With Regen on you, 6 more damage.*<br>*Next: A hit gives 1 energy.* |
+| **Undertow** | 3/4 Frei<br>Einzeln | 0,4 s<br>Kraft −2<br>CD 5 s | Hit for 12. Slow for 3 seconds.<br>*Link: With Regen on you, 6 more damage.*<br>*Next: A hit gives 1 energy.* |
 
 **Was man beim Treffer sieht**
 
@@ -1171,11 +1171,11 @@ Farben: `#A98BB6` `#FFE2B0` `#6E8C7C` `#26222E`
 | Skill | Slot | Zeit, Kraft | Text im Spiel |
 |---|---|---|---|
 | **Broad Brush** | 1 Auto<br>Einzeln | 0,7 s<br>Kraft +1 | One broad stroke for 9.<br>*Link: With Regen on you, 3 more damage.* |
-| **Touch Up** | 2 Heilung<br>Einzeln | 0,9 s<br>Kraft −2<br>CD 11 s | Heal 16.<br>*This fight: An early finish gives Shield 3, once a second.* |
+| **Touch Up** | 2 Heilung<br>Einzeln | 0,9 s<br>Kraft −2<br>CD 11 s | Heal 21.<br>*This fight: An early finish gives Shield 3, once a second.* |
 | **Forty Tins** | 3/4 Frei<br>Einzeln | 1,2 s<br>Kraft −5 | Forty tins fall for 24. Slow for 3 seconds.<br>*Next: A hit gives Regen for 3 seconds.* |
 | **Primer** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −2<br>CD 9 s | Shield 12.<br>*Next: A hit does 7 more.* |
 | **Masking Tape** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −3<br>CD 9 s | Interrupts.<br>*Next: A hit gives you Shield 8.* |
-| **Palette Knife** | 3/4 Frei<br>Einzeln | 0,5 s<br>Kraft −2<br>CD 4 s | Hit for 9.<br>*Link: A slowed foe takes 6 more.*<br>*Next: Any other skill gives 1 energy.* |
+| **Palette Knife** | 3/4 Frei<br>Einzeln | 0,5 s<br>Kraft −2<br>CD 4 s | Hit for 13.<br>*Link: A slowed foe takes 6 more.*<br>*Next: Any other skill gives 1 energy.* |
 
 **Was man beim Treffer sieht**
 
