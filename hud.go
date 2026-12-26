@@ -42,14 +42,15 @@ const (
 type hud struct {
 	sheet, glow, skills, gear, vessel, parts, tin rl.Texture2D
 	hero, foe                                     watch
-	stillThere                                    rl.Texture2D // the last slide of the story
-	stillOf                                       string       // its name
-	greeting                                      bool         // the name of a new foe is shown
-	keys                                          bool         // the player has keys, so they are written on the buttons
+	stillThere                                    rl.Texture2D            // the last slide of the story
+	stillOf                                       string                  // its name
+	portraits                                     map[string]rl.Texture2D // of the foes on a page of the guide
+	greeting                                      bool                    // the name of a new foe is shown
+	keys                                          bool                    // the player has keys, so they are written on the buttons
 }
 
 func newHUD() *hud {
-	return &hud{sheet: loadTexture("ui", rl.FilterPoint), glow: loadTexture("glow", rl.FilterBilinear), skills: loadTexture("skills", rl.FilterPoint), gear: loadTexture("gear", rl.FilterPoint),
+	return &hud{portraits: map[string]rl.Texture2D{}, sheet: loadTexture("ui", rl.FilterPoint), glow: loadTexture("glow", rl.FilterBilinear), skills: loadTexture("skills", rl.FilterPoint), gear: loadTexture("gear", rl.FilterPoint),
 		vessel: loadTexture("ship", rl.FilterPoint), parts: loadTexture("parts", rl.FilterPoint), tin: loadTexture("tin", rl.FilterPoint)}
 }
 

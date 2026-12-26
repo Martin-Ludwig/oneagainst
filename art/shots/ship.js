@@ -20,6 +20,6 @@ module.exports = async ({shot, tap, wait, save, page}) => {
   await go(460, 324);
   await shot('ship-areas');
   await save({rank: 9, challenges: parts('basic', 'fire', 'wild', 'ritual', 'clockwork', 'neon')});
-  await key('ArrowDown', 'ArrowLeft', 'a', 'ArrowRight', 'ArrowDown');
+  await key('ArrowDown', 'ArrowLeft', 'ArrowLeft', 'ArrowLeft', 'a', 'ArrowRight', 'ArrowDown');
   await shot('ship-keys');
 };

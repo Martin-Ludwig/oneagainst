@@ -51,6 +51,26 @@ const (
 
 	TextQuiet = "Safe place"
 
+	// The guide.
+	textGuide        = "Guide"
+	textGuideFights  = "Fights"
+	textGuideEffects = "Effects"
+	textGuideSkills  = "Skills"
+	textGuideFoes    = "Foes"
+	textGuideAreas   = "Areas"
+	textGuideTravel  = "Travel"
+	textUnknown      = "???"
+	textHiddenEffect = "A boss teaches it"
+	textHiddenAsleep = "Comes with a new effect"
+	textHiddenRare   = "The boss of %s drops it"
+	textHiddenFoe    = "Lives in %s"
+	textFoe          = "Lives in %s, %d HP or more"
+	textBoss         = "Boss of %s, %d HP"
+	textTaught       = "The boss taught you %s"
+	textAreaBeaten   = "You beat the boss"
+	textAreaOpen     = "The boss still waits for you"
+	TextHaveIt       = "Your skills with it"
+
 	// The village.
 	textVillage   = "Village"
 	TextTrader    = "Trader"
@@ -363,6 +383,58 @@ var termTexts = map[string]struct{ name, text string }{
 	termEnergy:    {"Energy", fmt.Sprintf("Pays for skills. You can hold %d.", MaxEnergy)},
 	termCooldown:  {"Cooldown", "The time until you can use a skill again."},
 }
+
+// guideText is an entry of the guide that everybody can read: the key of its sign and
+// what it says. The words of termTexts need only their key.
+type guideText struct{ Key, Name, Text string }
+
+// guideFights explain a fight, in the order in which one gets to know it.
+var guideFights = []guideText{
+	{"ring", "Ring", "It fills while your move loads, and the move lands when it is full."},
+	{Key: termEarly},
+	{"tooearly", "Too early", "If you press before the marked end of the ring, the move that loads is lost."},
+	{"health", "Health", "Each of the ten flowers is a tenth of your HP."},
+	{"basic", "Basic attack", "It is free, and every move of it gives energy."},
+	{Key: termEnergy},
+	{Key: termCooldown},
+	{Key: termCombo},
+	{Key: termBig},
+	{Key: termInterrupt},
+	{Key: termFollow},
+	{Key: termPassive},
+	{Key: termLasting},
+	{Key: termBuff},
+	{Key: termDebuff},
+	{"counter", "Counter", "It counts your moves in a row, and an early finish counts twice."},
+	{"level", "Level", "You grow stronger with every level until the trip ends."},
+	{"overtime", "Long fights", fmt.Sprintf("After %v seconds the foe hits harder and harder.", overtimeAfter.Seconds())},
+}
+
+// guideTravel explain everything around the fights.
+var guideTravel = []guideText{
+	{"trip", "Trip", "You keep the gold and the experience of a trip only if you beat the boss."},
+	{"rank", "Rank", "Every trip you win brings experience, and new ranks open new areas."},
+	{"gold", "Gold", "It pays for supplies, for scouts and for the people of the village."},
+	{"supplies", "Supplies", "A trip into any area but the first one costs some."},
+	{"gear", "Equipment", "Each of the four pieces holds one skill and helps you a little."},
+	{"scouts", "Scouts", fmt.Sprintf("%d trips won or scouts hired in an area bring a lunch tin.", ScoutSteps)},
+	{"tins", "Lunch tins", fmt.Sprintf("Each one holds %d skills, %d scrap and a shard.", skillsPerPack, scrapPerPack)},
+	{"scrap", "Scrap", fmt.Sprintf("It puts new skills into your equipment, and %d scrap parts make one.", PartsPerScrap)},
+	{"shards", "Shards", "You need one to equip a great skill."},
+	{"trader", "Trader", "Sells supplies and scrap, and buys the scrap you can spare."},
+	{"quests", "Quests", "The people of the village ask for help and pay for it."},
+	{"smith", "Smith", "Makes your equipment better for gold and scrap."},
+	{"challenges", "Challenges", "Each one that you finish pays gold."},
+	{"achievements", "Achievements", "They count over all trips and pay supplies."},
+	{"parts", "Ship parts", "The bosses have what the ship needs to fly."},
+}
+
+// These come only when they matter.
+var (
+	guideNights  = guideText{"nights", "Another night", "Some areas change from trip to trip once their boss is beaten."}
+	guideFavours = guideText{"favours", "Favours", "Every quest pays one. The trader in Highbough sells for them what no gold can buy."}
+	guideGems    = guideText{"gems", "Gems", fmt.Sprintf("%d shards of a kind make a gem, which adds a small effect to a piece of equipment.", CutPrice)}
+)
 
 // sleeper is a skill that is of use before the player knows all of its effects.
 type sleeper struct {

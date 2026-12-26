@@ -26,13 +26,13 @@ module.exports = async ({shot, tap, wait, save, page}) => {
   await shot('keys-ready');
   await key('b', 'y');
   await shot('keys-achievements');
-  await key('b', 'b', 'ArrowDown', 'ArrowLeft', 'ArrowLeft', 'a', 'ArrowDown', 'ArrowDown', 'ArrowRight', 'ArrowRight', 'a');
+  await key('b', 'b', 'ArrowDown', 'ArrowLeft', 'ArrowLeft', 'ArrowLeft', 'a', 'ArrowDown', 'ArrowDown', 'ArrowRight', 'ArrowRight', 'a');
   await shot('keys-equipment');
   await key('y', 'a', 'a');
   await shot('keys-skills');
   await key('b', 'ArrowDown', 'ArrowRight', 'a');
   await shot('keys-gems');
-  await key('b', 'b', 'b', 'ArrowRight', 'ArrowRight', 'ArrowRight', 'a');
+  await key('b', 'b', 'b', 'ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowRight', 'a');
   await shot('keys-options');
   await key('b', 'ArrowUp', 'a', 'ArrowLeft', 'ArrowLeft', 'a', 'a'); // back along the road to the meadow
   await wait(2500);

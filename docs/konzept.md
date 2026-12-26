@@ -250,6 +250,7 @@ HD-2D: Pixel-Figuren in einem Diorama mit Tiefe, Licht und Partikeln, ohne Shade
 
 - Licht und Funken haben die Farbe des Sets. Nichts hängt nur an der Farbe.
 - Namen der Züge stehen nur auf Rang 1 und im Training.
+- **Handbuch** („Guide“ im Hauptmenü, `core/guide.go`, `guide.go`): sechs Kapitel. Fights und Travel erklären die Regeln und sind von Anfang an offen. Effects, Skills, Foes und Areas füllen sich beim Spielen. Verdecktes heißt „???“ und sagt nur, wie man es aufdeckt, ein Gegner ist bis zur ersten Begegnung ein Schatten (`Profile.Met`). Das Finale, spätere Welten und Edelsteine stehen erst darin, wenn es so weit ist.
 - Aufgeben: Pfeil oben links, die Rückfrage kommt oben in der Mitte.
 - Pause: Button oben rechts, auf dem RG 35 Start, auf der Tastatur P. Kampf und Szene stehen still, bis man weitermacht (`Run.Paused`). Start und B führen zurück in den Kampf, „Give up“ beendet den Lauf ohne weitere Rückfrage.
 - „Points“ werden weiter gespeichert, aber erst wieder gezeigt, wenn man sie ausgeben kann.

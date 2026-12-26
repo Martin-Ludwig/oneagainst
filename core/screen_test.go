@@ -110,6 +110,14 @@ func TestButtonsAreLargeEnough(t *testing.T) {
 	check("briefing", g.Screen.(*Menu).ButtonList)
 	g.showTrophies(&Worlds[0], "basic")
 	check("trophies", g.Screen.(*Menu).ButtonList)
+	g.showGuide()
+	check("guide", g.Screen.(*Guide).ButtonList)
+	for i := range g.guide() {
+		m := g.Screen.(*Guide)
+		m.open(&m.Chapters[i])
+		check("guide: "+m.Open.Name, m.ButtonList)
+		m.back()
+	}
 	g.showOptions()
 	check("options", g.Screen.(*Menu).ButtonList)
 	g.askReset()
