@@ -51,6 +51,7 @@ func (g *Game) showTown() {
 		m.Buttons = append(m.Buttons, Button{Label: label, Do: do})
 	}
 	add("path", textExplore, func() { g.showMap(g.at) })
+	add("tunic", textEquipment, func() { g.showEquipment(0, g.showTown) })
 	add("ship", textShip, func() { g.showShip(g.showTown) })
 	if g.Profile.InVillage() {
 		add("house", textVillage, func() { g.showVillage(village(), theBoard, g.showTown) })
@@ -112,7 +113,7 @@ func endName(end string) string {
 func (g *Game) showBriefing(a Area) {
 	back := func() { g.showMap(a.ID) }
 	m := &Menu{Kind: Briefing, Heading: a.Place, Area: a, back: back}
-	// After a purchase the same button is ready for the next one.
+	// Whoever comes back or buys something finds the same button selected.
 	again := func(key Key) {
 		g.showBriefing(a)
 		m := g.Screen.(*Menu)
@@ -124,19 +125,25 @@ func (g *Game) showBriefing(a Area) {
 	if missing := a.Supplies - g.Profile.Supplies; g.Profile.Gold < missing*SupplyPrice { // the way out
 		why = fmt.Sprintf(textNoSupply, Areas[0].Place)
 	}
-	start := Rect{424, 380, 212, 96}
+	// The row at the bottom: equipment, a scout, supplies and the way in, which takes the
+	// room of whatever is missing.
+	row := [...]Rect{{4, 380, 146, 96}, {154, 380, 136, 96}, {294, 380, 136, 96}}
+	start := Rect{434, 380, 202, 96}
 	if a.Supplies == 0 {
-		start = Rect{214, 380, 422, 96}
+		start = Rect{294, 380, 342, 96}
 	}
 	if !a.Scoutable() {
-		start = Rect{4, 380, 632, 96}
+		start = Rect{154, 380, 482, 96}
 	}
 	m.Buttons = []Button{
 		{Label: textStart, Area: start, Disabled: short, Why: why, Do: func() { g.enter(a) }},
 		{Label: textBack, Area: Corner, Do: back},
+		{Label: textEquipment, Area: row[0], Key: KeyL, Do: func() {
+			g.showEquipment(0, func() { again(KeyL) })
+		}},
 	}
 	if a.Scoutable() {
-		m.Buttons = append(m.Buttons, Button{Label: textHire, Area: Rect{4, 380, 200, 96}, Key: KeyY, Disabled: !g.canHire(a), Why: fmt.Sprintf(textNeedGold, ScoutPrice(a)), Do: func() {
+		m.Buttons = append(m.Buttons, Button{Label: textHire, Area: row[1], Key: KeyY, Disabled: !g.canHire(a), Why: fmt.Sprintf(textNeedGold, ScoutPrice(a)), Do: func() {
 			g.hire(a, func() { again(KeyY) })
 		}})
 	}
@@ -154,7 +161,7 @@ func (g *Game) showBriefing(a Area) {
 		if n > 1 {
 			label = fmt.Sprintf(textBuyMore, n)
 		}
-		m.Buttons = append(m.Buttons, Button{Label: label, Area: Rect{214, 380, 200, 96}, Key: KeyX, Disabled: g.Profile.Gold < SupplyPrice, Why: fmt.Sprintf(textNeedGold, SupplyPrice), Do: func() {
+		m.Buttons = append(m.Buttons, Button{Label: label, Area: row[2], Key: KeyX, Disabled: g.Profile.Gold < SupplyPrice, Why: fmt.Sprintf(textNeedGold, SupplyPrice), Do: func() {
 			g.Profile.Gold -= n * SupplyPrice
 			g.Profile.Supplies += n
 			g.save()

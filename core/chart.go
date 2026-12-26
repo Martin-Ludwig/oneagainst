@@ -230,7 +230,7 @@ func (c *Chart) layout() {
 		})
 	}
 	c.Buttons = append(c.Buttons, c.action(),
-		Button{Label: textShip, Area: Rect{380, 392, 72, 88}, Key: KeyX, Do: func() { g.showShip(func() { g.showChart(c.from) }) }},
+		Button{Label: textEquipment, Area: Rect{380, 392, 72, 88}, Key: KeyX, Do: func() { g.showEquipment(0, func() { g.showChart(c.from) }) }},
 		Button{Label: textBack, Area: Corner, Do: c.back},
 		Button{Label: textNextRegion, Area: worldArea, Key: KeyR, Do: func() { c.page(1) }},
 		Button{Label: textNextRegion, Key: KeyL, Passed: true, Do: func() { c.page(-1) }},

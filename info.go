@@ -17,7 +17,7 @@ const (
 // termMarks are the signs of the words that are no status.
 var termMarks = map[string]string{
 	"combo": "swords", "follow": "onward", "link": "hook", "passive": "star", "lasting": "onward", "interrupt": "kick", "early": "check",
-	"big": "steelBig", "debuff": "venom", "buff": "steel", "energy": "", "cooldown": "slow",
+	"big": "steelBig", "debuff": "venom", "buff": "steel", "energy": "", "cooldown": "recharge", "load": "cast",
 }
 
 // info explains a skill and below it all the words it uses.
@@ -31,7 +31,12 @@ func (h *hud) info(m *core.Info, view *scene) {
 	h.pager(m.Page, m.Pages(), m.ButtonList)
 
 	box(0, 76, screenWidth, screenHeight-76, with(ink, 0.88))
-	h.text(m.Facts, 16, 88, 2, 0, gold)
+	x := float32(16)
+	for _, f := range m.Facts { // the signs that stand alone elsewhere are explained here
+		h.costSign(termMarks[f.Key], s.Energy() > 0, x+costSign/2, 95, ivory)
+		h.text(f.Text, x+22, 88, 2, 0, gold)
+		x += 22 + textWidth(f.Text, 2) + 26
+	}
 	z := float32(3)
 	if len(m.Terms) > 3 { // the table needs the room
 		z = 2

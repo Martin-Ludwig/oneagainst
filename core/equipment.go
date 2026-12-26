@@ -258,7 +258,7 @@ func (e *Equipment) Hooks() bool { return !e.Smith && e.game.Profile.Presetting(
 // pieceSlot is the place of a piece on the screen. They lie in the same order as
 // the buttons of a fight, behind the weapon.
 func pieceSlot(i int) Rect {
-	return Rect{78 + 112*int32(places[i]+1), 4, 112, 250}
+	return Rect{78 + 112*int32(PlaceOf(i)), 4, 112, 250}
 }
 
 // Loadout is the one shown.
