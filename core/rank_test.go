@@ -21,10 +21,9 @@ func TestAWorldNeedsARank(t *testing.T) {
 	if got := p.next(&Worlds[0]).Key; got != "neon" {
 		t.Errorf("it goes on at %q", got)
 	}
-	g.showMap(shipSpot)
-	m := g.Screen.(*Map)
-	m.focus(m.index(shipSpot))
-	if b := m.Buttons[m.Action()]; !b.Disabled || b.Why != fmt.Sprintf(textNeedRank, w.Rank) {
+	g.showChart(&Worlds[0])
+	c := g.Screen.(*Chart)
+	if b := c.Buttons[c.Action()]; c.Site().World != w.ID || !b.Disabled || b.Why != fmt.Sprintf(textNeedRank, w.Rank) {
 		t.Errorf("%q: %v, %q", b.Label, b.Disabled, b.Why)
 	}
 

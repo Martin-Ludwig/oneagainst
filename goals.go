@@ -32,6 +32,11 @@ func (h *hud) briefing(g *core.Game, m *core.Menu, view *scene) {
 	h.wealth(g.Profile)
 	a, p := m.Area, &g.Profile
 	h.text("Challenges", 18, 74, 2, 0, locked)
+	if n := p.RareChance(a); n > 0 { // what the next victory over the boss may bring
+		text := fmt.Sprintf(core.TextRareChance, n)
+		h.mark("star", 612-textWidth(text, 2)-16, 90, 1, solid, amber)
+		h.text(text, 612, 74, 2, 1, ivory)
+	}
 	for i, c := range a.Challenges {
 		y, done := 94+float32(i)*47, p.Done(a, c)
 		box(16, y, 608, 43, with(ink, 0.78))
@@ -55,7 +60,7 @@ func (h *hud) briefing(g *core.Game, m *core.Menu, view *scene) {
 	if a.Scoutable() { // what the scouts are for
 		box(16, 334, 608, 38, with(ink, 0.78))
 		h.mark("scout", 41, 366, 2, solid, amber)
-		h.text("3 wins or scouts bring a lunch tin", 72, 346, 2, 0, ivory)
+		h.text("3 boss fights or scouts bring a lunch tin", 72, 346, 2, 0, ivory)
 		h.steps(p.Scouted(a), 574, 344, 18, 1, false)
 	}
 

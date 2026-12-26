@@ -246,6 +246,7 @@ const (
 	textFirstTin    = "A move done a thousand times stays in the metal."
 	textScout       = "Scout"
 	TextRareSkill   = "Rare skill"
+	TextRareChance  = "Rare skill %d%%"
 	TextMaterialFor = "Use it at the ship or at the smith"
 	TextUnlockAt    = "Unlock and equip it at your ship"
 	TextInSkill     = "When you use %s:"
@@ -486,7 +487,7 @@ var guideTravel = []guideText{
 	{"gold", "Gold", "It pays for supplies, for scouts and for the people of the village."},
 	{"supplies", "Supplies", "A trip into any area but the first one costs some."},
 	{"gear", "Equipment", "Each of the four pieces holds one skill and helps you a little."},
-	{"scouts", "Scouts", fmt.Sprintf("%d trips won or scouts hired in an area bring a lunch tin.", ScoutSteps)},
+	{"scouts", "Scouts", fmt.Sprintf("%d boss fights or hired scouts in an area bring a lunch tin.", ScoutSteps)},
 	{"tins", "Lunch tins", fmt.Sprintf("Each one holds %d skills, %d scrap and a shard.", skillsPerPack, scrapPerPack)},
 	{"scrap", "Scrap", fmt.Sprintf("It puts new skills into your equipment, and %d scrap parts make one.", PartsPerScrap)},
 	{"shards", "Shards", "You need one to equip a great skill."},
@@ -1969,4 +1970,42 @@ var roamSpots = []RoamSpot{
 	{Kind: Find, At: Point{34, 37}},
 	{Kind: Find, At: Point{57, 11}},
 	{Kind: Find, At: Point{50, 42}},
+}
+
+// The star chart.
+const (
+	textChart       = "Star chart"
+	textNextRegion  = "Next page"
+	textLand        = "Land"
+	textAfterFinale = "After the finale of %s"
+)
+
+var guideChart = guideText{"chart", "Star chart", "The name of a world on its map leads to the chart, and so does the ship."}
+
+// Regions are the pages of the star chart. A site gets its world as soon as that one is in
+// Worlds, and its planet gets a picture from art/chart.py.
+var Regions = []Region{
+	{Name: "Home Stars", Planets: []Planet{
+		{Key: "green", At: Point{132, 254}, Veil: "large"},
+		{Key: "dusk", At: Point{370, 164}, Veil: "plain"},
+		{Key: "low", At: Point{540, 246}, Veil: "large"},
+		{At: Point{372, 336}, Veil: "ring"},
+	}, Sites: []Site{
+		{World: "green", Planet: 0, At: Point{-40, 8}},
+		{World: "dusk", Planet: 1},
+		{World: "low", Planet: 2},
+		{World: "case", Planet: 0, At: Point{42, 8}},
+		{Planet: 3},
+	}},
+	{Name: "Far Stars", Planets: []Planet{
+		{At: Point{72, 306}, Veil: "small"},
+		{At: Point{152, 186}, Veil: "moon"},
+		{At: Point{238, 312}, Veil: "small"},
+		{At: Point{312, 150}, Veil: "small"},
+		{At: Point{352, 270}, Veil: "ring"},
+		{At: Point{456, 336}, Veil: "small"},
+		{At: Point{436, 166}, Veil: "moon"},
+		{At: Point{548, 246}, Veil: "small"},
+		{At: Point{580, 126}, Veil: "small"},
+	}, Sites: []Site{{Planet: 0}, {Planet: 1}, {Planet: 2}, {Planet: 3}, {Planet: 4}, {Planet: 5}, {Planet: 6}, {Planet: 7}, {Planet: 8}}},
 }

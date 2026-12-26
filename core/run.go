@@ -351,6 +351,9 @@ func (r *Run) advance(dt time.Duration) {
 	case !hero.Alive():
 		r.Outcome = Lost
 		r.game.Profile.Defeats++
+		if r.roam == nil && r.Stage == r.Area.Stages && r.Area.Scoutable() { // whoever got to the boss has not come for nothing
+			r.Scouted = r.game.scout(r.Area)
+		}
 		r.game.save()
 	case !enemy.Alive() && r.aside != nil: // the fight goes on
 		r.pause = littlePause

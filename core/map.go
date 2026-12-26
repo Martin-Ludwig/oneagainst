@@ -264,13 +264,12 @@ func (m *Map) layout() {
 		Button{Label: textTrophies, Area: Rect{380, 392, 72, 88}, Key: KeyY, Do: func() { m.game.showTrophies(m.World, m.Spot().Key) }},
 		Button{Label: textBack, Area: Corner, Do: m.game.showTown},
 	)
-	m.Buttons = append(m.Buttons, m.game.worldButton(m.World, func(w *World) {
-		key := w.Spots[0].Key
-		if next := m.game.Profile.next(w); next != nil {
-			key = next.Key
-		}
-		m.game.showMap(key)
-	})...)
+	if chart := func() { m.game.showChart(m.World) }; m.game.Profile.Flies() {
+		m.Buttons = append(m.Buttons,
+			Button{Label: textChart, Area: worldArea, Key: KeyR, Do: chart},
+			Button{Label: textChart, Key: KeyL, Passed: true, Do: chart},
+		)
+	}
 }
 
 // fly leads to a world for the first time.
@@ -290,7 +289,7 @@ func (m *Map) action() Button {
 	s, g := m.Spot(), m.game
 	b := Button{Area: Rect{456, 392, 184, 88}}
 	back := func() { g.showMap(s.Key) }
-	switch a, ahead := s.Area(), g.Profile.Ahead(); {
+	switch a := s.Area(); {
 	case s.Soon:
 		b.Label, b.Disabled, b.Why = textGo, true, TextMoreToCome
 	case a != nil:
@@ -303,9 +302,8 @@ func (m *Map) action() Button {
 		b.Label, b.Do = textVisit, func() { g.showVillage(s, theBoard, back) }
 	case s.Host:
 		b.Label, b.Do = textVisit, func() { g.meet(m.World, back) }
-	case s == &m.World.Spots[0] && ahead != nil:
-		b.Label, b.Do = textFly, func() { g.fly(ahead) }
-		b.Disabled, b.Why = !g.Profile.MayFly(ahead), fmt.Sprintf(textNeedRank, ahead.Rank)
+	case s == &m.World.Spots[0] && g.Profile.Flies():
+		b.Label, b.Do = textFly, func() { g.showChart(m.World) }
 	case s.Town():
 		b.Label, b.Do = textVisit, func() { g.showStory([]Slide{{Key: "town_" + s.Key, Lines: g.saying(s)}}, back) }
 	default:
