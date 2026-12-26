@@ -95,7 +95,11 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 	if m.Big && low {
 		factor = factor * (100 + tideHeavy) / 100
 	}
-	l := Landing{Move: m, Early: early, Heavy: m.Big && low}
+	repeated := f.repeats(*chain)
+	chain.repeated, f.before = repeated, m.Skill
+	share := f.stamped(m, repeated)
+	factor = factor * float64(share) / 100
+	l := Landing{Move: m, Early: early, Heavy: m.Big && low, Share: share}
 	if f.follows(f.Waiting, m, foe, early) {
 		l.Followed = f.Waiting
 	}
@@ -112,9 +116,11 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 	case foe.Has(Decoy) > 0:
 		foe.use(Decoy)
 		l.Missed = true
+	case foe.mimics && repeated && f.ruled(NoRepeats):
+		l.Missed, l.Bounced = true, true
 	}
 
-	f.Energy = addEnergy(f.Energy, m.Energy)
+	f.Energy = addEnergy(f.Energy, f.Price(m))
 	hit, broke, slowed := false, false, foe.Has(Slow) > 0
 	for _, t := range list {
 		if t.aims() && l.Missed {
@@ -140,6 +146,9 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 	}
 	if hit {
 		f.drop(Veil)
+		if foe.mimics {
+			foe.Coat = m.Skill.Color
+		}
 	}
 	if l.Missed {
 		l.Followed = nil
@@ -156,6 +165,7 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 	d := &f.Deeds
 	d.Hardest = max(d.Hardest, l.Damage)
 	if early {
+		f.object(m)
 		d.Perfects++
 		d.Streak++
 	} else if !f.atOnce(i) {
@@ -164,8 +174,14 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 	if m.Heals() || m.Skill.Slot == Heal {
 		d.Heals++
 	}
-	if broke && foe.Lost.Move.Big {
-		d.Stopped++
+	if broke {
+		d.Broken++
+		if foe.Lost.Move.Big {
+			d.Stopped++
+		}
+	}
+	if l.Bounced {
+		d.Bounced++
 	}
 	if m.Big && !l.Missed {
 		d.Big++
@@ -329,6 +345,15 @@ func (f *Fighter) factor(foe *Fighter) float64 {
 	percent := func(s Status) int { return statusRules[s].amount }
 	more := f.Has(Rage)*percent(Rage) + foe.Has(Cracked)*percent(Cracked) +
 		f.modifier(statDamage, foe) + foe.modifier(statDamageTaken, f)
+	if f.Form > 0 {
+		more += stretchHits
+	}
+	if foe.Form < 0 {
+		more -= stretchHolds
+	}
+	if foe.Cabinet != nil && foe.Cabinet.Open > 0 {
+		more += cabinetHits
+	}
 	product := float64(f.Power) * float64(100+min(more, maxMore)) / 100 / 100
 	if f.Has(Veil) > 0 {
 		product = product * float64(100+percent(Veil)) / 100

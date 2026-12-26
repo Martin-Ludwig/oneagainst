@@ -16,7 +16,8 @@ CAST = set('''fire_kindling fire_flash fire_haze fire_sunfall wild_roar ritual_b
     earth_slide forest_spores forest_roots forest_oak frost_breath frost_icicle frost_cube frost_snowball frost_heart
     shadow_smoke illusion_shard illusion_glass illusion_door illusion_mirage illusion_cards
     storm_bolt storm_kite storm_eye clock_cuckoo mesmer_hush mesmer_echo mesmer_debt mesmer_calm
-    neon_pistol neon_emp neon_rail neon_glitch'''.split())
+    neon_pistol neon_emp neon_rail neon_glitch
+    square_weight alley_print office_staple office_form office_stamp'''.split())
 STRUCK = {'wild_bear'}
 
 # Numbers that the simulation in core/balance_test.go asked to change, as
@@ -53,6 +54,8 @@ TUNE = {
     ('pebbler', 'power'): 31, ('mudling', 'power'): 31, ('quarry_king', 'power'): 37, ('quarry_king', 'hp'): 290,
     ('snowhare', 'power'): 26, ('ice_fisher', 'power'): 28, ('frozen_sailor', 'power'): 28, ('lake_queen', 'power'): 33, ('lake_queen', 'hp'): 262,
     ('sparkfly', 'power'): 30, ('deckhand', 'power'): 30, ('old_captain', 'power'): 34, ('old_captain', 'hp'): 275,
+    # The bailiffs strike like the foes of the areas before them.
+    ('tape_measure', 'power'): 21, ('clip', 'power'): 28, ('surveyor', 'power'): 25, ('surveyor', 'hp'): 180, ('paper_stack', 'power'): 39, ('miss_beige', 'power'): 64, ('archivist', 'power'): 49,
     # HP carries over from fight to fight, so hiding was worth more than striking.
     # A shield mostly runs out before it is used up: only the time matters.
     ('wild_shell', 'cooldown'): 14,

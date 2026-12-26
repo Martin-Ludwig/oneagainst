@@ -60,6 +60,7 @@ type hud struct {
 	roam                                                map[string]rl.Texture2D // the free map while it is played
 	gallery                                             bool                    // an audience sits above the fight
 	greeting                                            bool                    // the name of a new foe is shown
+	hidden                                              bool                    // the foe does not let anybody see what it loads
 	keys                                                bool                    // the player has keys, so they are written on the buttons
 }
 
