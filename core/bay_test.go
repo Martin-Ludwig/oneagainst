@@ -261,3 +261,23 @@ func TestTheSkyIsForEverybody(t *testing.T) {
 		}
 	}
 }
+
+// The map of the coast follows the story, and its last evening is not blue.
+func TestCoastLooks(t *testing.T) {
+	p := Profile{Trips: map[string]int{}}
+	see := func(want int) {
+		t.Helper()
+		if got := p.Coast(); got != want || got > CoastLooks {
+			t.Errorf("the coast looks like %d, want %d", got, want)
+		}
+	}
+	see(0)
+	p.Trips["shore"] = lineRises
+	see(1)
+	for i, place := range []string{"shore", "paint", "skies"} {
+		p.Challenges = append(p.Challenges, place+"/"+bossKey)
+		see(2 + i)
+	}
+	p.Day.Trips = TripsPerDay - 1
+	see(5)
+}

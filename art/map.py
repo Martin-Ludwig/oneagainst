@@ -261,7 +261,7 @@ SHADES = dict(o='241c2c', G='4ca890', W='c8f4e0', P='f4e4b8', b='a87048', I='989
 
 def find(name, rows):
     """A small thing by the road, in half of the pixels of the screen."""
-    other = dict(hopper=dict(G='b4d450', g='7cac3c'), wall=dict(P='ff58a8'), folder=dict(G='549074', g='2c6054', W='f8fcff', k='8c94a8'), last=dict(k='241c44', P='f0ecf4', B='5c4c94', W='ffffff'), sign=dict(P='fcf4e0', k='3c3454', g='8492a8'), flat=dict(P='f4e8cc', B='7c5480', C='d8a868', c='9c6c44'), doormat=dict(b='b48454', B='8c5c40', P='f8ecd0'), towels=dict(W='fffaf0', S='ffd868', G='58c0c0', Y='f49cb4'), parlour=dict(W='e8f4ff', F='f08838', Y='ffd070', P='f0c078', b='c08848'), silver=dict(S='b8c8e4', W='ffffff'), signs=dict(P='f8ecd0', F='f0b850', b='8c6048')).get(name, {}); img = np.zeros((len(rows), len(rows[0]), 4), np.uint8)
+    other = dict(hopper=dict(G='b4d450', g='7cac3c'), wall=dict(P='ff58a8'), folder=dict(G='549074', g='2c6054', W='f8fcff', k='8c94a8'), last=dict(k='241c44', P='f0ecf4', B='5c4c94', W='ffffff'), sign=dict(P='fcf4e0', k='3c3454', g='8492a8'), flat=dict(P='f4e8cc', B='7c5480', C='d8a868', c='9c6c44'), doormat=dict(b='b48454', B='8c5c40', P='f8ecd0'), towels=dict(W='fffaf0', S='ffd868', G='58c0c0', Y='f49cb4'), parlour=dict(W='e8f4ff', F='f08838', Y='ffd070', P='f0c078', b='c08848'), silver=dict(S='b8c8e4', W='ffffff'), signs=dict(P='f8ecd0', F='f0b850', b='8c6048'), paintline=dict(P='fffaf0', A='8a7888', W='b8aab4', F='ffc860'), paintshop=dict(P='f4ead8', A='8a7888', W='c8ccb8', S='b0b4c0'), beachtowel=dict(P='fffaf0', A='8a7888', I='c0a878')).get(name, {}); img = np.zeros((len(rows), len(rows[0]), 4), np.uint8)
     for y, row in enumerate(rows):
         for x, c in enumerate(row):
             if c != '.': img[y, x] = (*hexc((SHADES | other)[c]), 255)
@@ -298,9 +298,9 @@ def sheet(world, paint, turning, finds):
 
 
 def main(*worlds):
-    import map_august, map_case, map_depot, map_dusk, map_low, map_rounds
+    import map_august, map_bay, map_case, map_depot, map_dusk, map_low, map_rounds
     made = dict(green=(paint, sails, FINDS), dusk=(map_dusk.paint, map_dusk.wheel, map_dusk.FINDS), low=(map_low.paint, map_low.wheel, map_low.FINDS), case=(map_case.paint, map_case.wheel, map_case.FINDS), depot=(map_depot.paint, map_depot.wheel, map_depot.FINDS), august=(map_august.paint, map_august.wheel, map_august.FINDS),
-                rounds=(map_rounds.paint, sails, map_rounds.FINDS))                # nothing turns there, but the sheets are all alike
+                rounds=(map_rounds.paint, sails, map_rounds.FINDS), bay=(map_bay.paint, sails, map_bay.FINDS))                # nothing turns there, but the sheets are all alike
     places = {}                                                                # the same for every map, whether it is painted or not
     for world, (land, turning, finds) in made.items():
         at = sheet(world, land, turning, finds) if not worlds or world in worlds else way_of(np.zeros((OPEN + LAND, W, 4), np.uint8), *[np.zeros((LAND, W, 3))] * 2, small(turning, finds)); places[world] = at
@@ -310,6 +310,8 @@ def main(*worlds):
         for won in range(1, 5): sheet(f'august_{won}', lambda o: map_august.paint(o, max(3 - won, 0), won == 4), map_august.wheel, map_august.FINDS)
     if not worlds or 'rounds' in worlds:                                       # there the order is free: one bit for every crate that is home
         for home in range(1, 4): sheet(f'rounds_{home}', lambda o: map_rounds.paint(o, oven=bool(home & 1), echo=bool(home & 2)), sails, map_rounds.FINDS)
+    if not worlds or 'bay' in worlds:                                          # see bayMap in pictures.go: the line climbs, the painter and the flag give in, and then there are two skies
+        for i, now in enumerate((dict(step=1), dict(painter=True, step=1), dict(painter=True, step=1, bearer=True), dict(painter=True, bearer=True, end='morning'), dict(painter=True, bearer=True, end='evening'))): sheet(f'bay_{i + 1}', lambda o: map_bay.paint(o, **now), sails, map_bay.FINDS)
     if any(p[:10] != places['green'][:10] for p in places.values()): sys.exit('what turns has another size on one of the maps')
     at = places['green']; box = lambda b: '{X: %d, Y: %d, Width: %d, Height: %d}' % b; n = lambda w: len(made[w][2])
     rects = lambda first: [f'\t"{name}": {box(b)},' for w in made for name, b in zip(made[w][2], places[w][10 + first * n(w):][:n(w)])]

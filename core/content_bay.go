@@ -305,3 +305,24 @@ var (
 		{Key: "morning_painted", World: "bay", Lines: []string{"Mayor: We painted your breakfast, it is safe."}},
 	}
 )
+
+// CoastLooks are the pictures that the map of the coast has besides the first one.
+const CoastLooks = 5
+
+// Coast says which of them fits: the line on the lighthouse climbs, the painter and the
+// flag give in, and in the end mornings are blue and evenings are not.
+func (p *Profile) Coast() int {
+	switch {
+	case p.beaten("skies") && p.Day.Trips == TripsPerDay-1:
+		return 5
+	case p.beaten("skies"):
+		return 4
+	case p.beaten("paint"):
+		return 3
+	case p.beaten("shore"):
+		return 2
+	case p.Trips["shore"] >= lineRises:
+		return 1
+	}
+	return 0
+}

@@ -116,7 +116,7 @@ def postcap():
 
 def pinkfeather():
     """It has been grey for years. One feather has remembered."""
-    s = morning(lambda x, k: k < .6); f = flagbearer.frames()['salute'][1]; big(s, (flagbearer.draw(f | dict(pink=1))[0], flagbearer.OX, flagbearer.H - flagbearer.OY), 270, 396, 3); s.vignette(); dark(s, 394, 424, .16); return s
+    s = morning(lambda x, k: k < .6); f = flagbearer.frames()['idle'][1]; big(s, (flagbearer.draw(f | dict(pink=1, eyes='open'))[0], flagbearer.OX, flagbearer.H - flagbearer.OY), 270, 396, 3); s.vignette(); dark(s, 394, 424, .16); return s
 
 
 def notepad():
@@ -128,7 +128,7 @@ def notepad():
 def case150():
     """One page of the log book: it came home, and only for the mornings."""
     import story_rounds
-    return story_rounds.page(soften(rail(), 5), 'Case 150', 'One blue', lambda s: big(s, whale('down', 3, size=.62), 276, 300, 1), 'Returned')
+    return story_rounds.page(soften(rail(), 5), 'Case 150', 'One blue', lambda s: big(s, whale('down', 1, size=.62), 262, 300, 1), 'Returned')
 
 
 def lid():
@@ -213,7 +213,7 @@ def rail_before(): return rail('blue')
 
 def town_townsteps():
     """Where the Mayor stands and minds the paint."""
-    s = place('town', rays=.4, show=lambda x, k: k < .7); c = Canvas(60, 90, 30, 6, yaw=18, pitch=8); bay.ladder(c, (12, 0, 4), (2, 66, -8)); bay.bucket(c, -14, 0, 4, 1.4); big(s, done(c), 178, 330, 3); big(s, bayfolk.draw('stand'), 380, 336, 3, True); dark(s, 344, 400, .16); return s
+    s = place('town', rays=.4, show=lambda x, k: k < .7); c = Canvas(60, 40, 30, 6, yaw=0, pitch=12); bay.bucket(c, -8, 0, 4, 1.4); bay.bucket(c, 8, 0, -2, 1.2); big(s, done(c), 236, 332, 3); big(s, bayfolk.draw('stand'), 380, 336, 3, True); dark(s, 344, 400, .16); return s
 
 
 NAMES = dict(handlid='lid', sitdown='no', bluerun='runs', bluelook='face', skystroke='stroke', railblue='rail_before', railalmost='rail', parcelbench='bench')

@@ -38,9 +38,12 @@ func (s *scene) drawDepth(l *layers, place *scenery, sky, land, embers rl.Color,
 		far = l.home
 	}
 	x, y, size := s.project(-margin, 0)
-	rl.DrawTexturePro(far, whole(far), rl.Rectangle{
-		X: x, Y: y + (skyTop-horizonY)*size, Width: (screenWidth + 2*margin) * size, Height: float32(l.far.Height) * pixel * size,
-	}, rl.Vector2{}, 0, sky)
+	above := rl.Rectangle{X: x, Y: y + (skyTop-horizonY)*size, Width: (screenWidth + 2*margin) * size, Height: float32(l.far.Height) * pixel * size}
+	rl.DrawTexturePro(far, whole(far), above, rl.Vector2{}, 0, sky)
+	both := l.blue.ID > 0 && s.slosh != nil
+	if both {
+		s.drawBlue(l, above, sky)
+	}
 
 	if place.fall.Height > 0 {
 		s.light(func() { s.drawFall(place.fall, sky) })
@@ -54,6 +57,9 @@ func (s *scene) drawDepth(l *layers, place *scenery, sky, land, embers rl.Color,
 		s.light(func() { s.drawGround(l.lava, embers) })
 	}
 
+	if both {
+		s.drawSurf(land)
+	}
 	const near = 0.45
 	n := 0
 	for n < len(place.stands) && place.stands[n].k < near {
