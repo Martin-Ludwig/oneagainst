@@ -99,6 +99,7 @@ Im Doc offen, so umgesetzt:
 
 **Nächte (seit 0.43.0):** Wer nach dem ersten Sieg über den Boss in ein Gebiet zurückkommt, trifft dort etwas anderes an (`core/night.go`, Listen als `nights` in `core/content.go`). Bisher haben Graveyard und Midnight Tower je drei, weil dort die meisten Wiederholungen anfallen: der Rang öffnet erst danach das nächste Gebiet.
 
+- **Abwechslung (seit 0.63.0):** Jedes Gebiet hat mindestens vier verschiedene Gegner, jede Nacht mindestens drei, und nie kommt derselbe zweimal hintereinander (`Run.another`). Gäste aus anderen Gebieten stehen in `Area.Guests` und haben dort eigene Kraft (`strong`). Ein Test zählt nach.
 - Eine Nacht hat einen Namen, eigene Gegner (auch Gäste aus anderen Gebieten, wo es passt) und auf halbem Weg einen Champion mit mehr Leben und anderen Skills. Zahl der Kämpfe, Gold und Boss bleiben gleich, damit Tempo und Wirtschaft gleich bleiben.
 - Sie wechseln sich ab, nach der letzten kommt einmal der gewöhnliche Lauf (`Profile.Nights`). Der erste Besuch ist immer gewöhnlich.
 - `TestNightsAreFair` prüft, dass jede ungefähr so gut zu gewinnen ist wie ein gewöhnlicher Lauf.
@@ -172,7 +173,7 @@ Dazu gehören Bilder: die Karte (ein Maler wie `art/map_dusk.py`, angemeldet in 
 - Gemessen, Siege langsamer Spieler von 60: 50, 53 und 50. Durchschnittliche und gute gewinnen alle.
 - `Profile.Outfits` nennt die Kleidung für beide Figuren, neue Kleidung hängt an einer gesehenen Szene (`outfits` in `core/content.go`).
 - Das Finale fehlt noch, sein Platz auf der Karte ist mit `Spot.Soon` zu. Es kommt zusammen mit der fünften Welt.
-- **Bilder:** Landschaften `art/scene_case.py`, Dinge am Rand `art/desk.py`, Karte `art/map_case.py`, Standbilder `art/story_case.py`, blasse Gäste `art/grey.py` (nach jedem Neubau von `scrapcat` oder `patchwork` noch einmal laufen lassen). `CASE=<Teil> node art/shots/shoot.js dist/web /tmp/shots art/shots/case.js` geht alles durch.
+- **Bilder:** Landschaften `art/scene_case.py`, Dinge am Rand `art/desk.py`, Karte `art/map_case.py`, Standbilder `art/story_case.py`, blasse Gäste `art/grey.py` (nach jedem Neubau von `scrapcat`, `patchwork` oder `doorman` noch einmal laufen lassen). `CASE=<Teil> node art/shots/shoot.js dist/web /tmp/shots art/shots/case.js` geht alles durch.
 
 **Schlafen:** Gegner der zweiten Welt fallen nicht um, sie schlafen ein (Animation `nap`). Der Night Mayor schläft bei halben HP kurz ein, und ein Treffer mit genug Schaden weckt ihn (`NapHit`, `core/twist.go`).
 
@@ -193,7 +194,7 @@ Dazu gehören Bilder: die Karte (ein Maler wie `art/map_dusk.py`, angemeldet in 
 
 - Waffe und Schmuck gehören Tau, Handschuhe und Rüstung Riva (`Piece.Hers`, `Fighter.Hers`). Leben, Kraft, Ring und alle Zahlen sind gemeinsam und unverändert, deshalb gilt die Balance weiter.
 - Bis zum ersten Sieg im Finale ist Tau allein und macht alle vier Züge (`Profile.Duo`). Danach nimmt Another die Maske ab (Szene `unmasking`), und vor dem nächsten Kampf erklärt ein Bild die Regel (Szene `partners`). Wer das Finale schon kannte, sieht beides beim nächsten Aufbruch einmal (`introductions`).
-- `pair.go` zeigt es: Wer am Zug ist, tritt nach vorn, der andere wartet dahinter. Köpfe rechts unten auf den Knöpfen und an der Ausrüstung sagen, wem etwas gehört. Tau schießt bei den Zügen in `shots`, sonst kämpft er mit dem Dolch. Riva hebt den Schild bei allem, was den Gegner nicht trifft, sonst zerlegt sich ihr Unterarm in Kettenglieder und schlägt zu, oder sie streckt die Hand aus.
+- `pair.go` zeigt es: Wer am Zug ist, tritt nach vorn, der andere wartet dahinter. Köpfe auf der rechten unteren Ecke der Knöpfe (gezeichnet in `art/gear.py`) und an der Ausrüstung sagen, wem etwas gehört. Tau schießt bei den Zügen in `shots`, sonst kämpft er mit dem Dolch. Riva hebt den Schild bei allem, was den Gegner nicht trifft, sonst zerlegt sich ihr Unterarm in Kettenglieder und schlägt zu, oder sie streckt die Hand aus.
 - **Begrüßung** (`core/shake.go`, `greet.go`): Vor jedem Lauf treffen sich zwei Fäuste, dann berührt jeder sein rotes Tuch. Das dauert 0,8 Sekunden, die Zeit des Kampfs steht still, und jeder Druck beendet es und zählt schon. Nach dem Streit in Akt 3 schauen sie dabei weg. Ein späterer Akt ändert die Begrüßung in `Profile.shake`.
 - **Gesten** (`core/gesture.go`): höchstens eine je Kampf, nur zu sehen, ohne Wirkung. Heilt Riva im letzten Moment, fasst Tau an sein Tuch. Fängt ein Schild einen großen Zug ab, atmet er auf. Gewinnt sein großer Zug, hebt sie den Daumen. War es knapp, setzen sich beide Rücken an Rücken.
 - **Nachgereichte Szenen** (`core/late.go`): Bekommt ein Akt später eine Szene dazu, steht sie in `additions`. Wer den Akt schon kennt, sieht sie beim nächsten Start einmal, mit einer Zeile davor, die sagt, wann das war.

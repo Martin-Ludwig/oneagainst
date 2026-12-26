@@ -1,6 +1,6 @@
 # The Adventures of Tau & Riva: Skills
 
-107 Skills in 16 Sets, 120 Stufen (so viele Bilder), 55 Gegner. Alles baut auf denselben 16 Zuständen auf, deshalb bleibt jeder Skill reine Datei.
+113 Skills in 16 Sets, 127 Stufen (so viele Bilder), 63 Gegner. Alles baut auf denselben 16 Zuständen auf, deshalb bleibt jeder Skill reine Datei.
 
 Als Erstes bauen: **Basic + Fire**. Die Reihenfolge danach steht am Ende.
 
@@ -10,13 +10,13 @@ Diese Datei entsteht aus `skills.json` (`python3 render.py`). Dort ändern, hier
 
 | Slot | Regel | Auswahl |
 |---|---|---|
-| 1 | Autoangriff. Kostet nie etwas, gibt Kraft | 17 |
-| 2 | Heilt immer, manchmal mit Schaden. Kosten frei | 19 |
-| 3 und 4 | Alles andere | 71 |
+| 1 | Autoangriff. Kostet nie etwas, gibt Kraft | 19 |
+| 2 | Heilt immer, manchmal mit Schaden. Kosten frei | 20 |
+| 3 und 4 | Alles andere | 74 |
 
-- **Combo:** denselben Skill mehrmals hintereinander benutzen. 98 Skills haben keine, 5 haben zwei Stufen, 4 haben drei oder vier.
+- **Combo:** denselben Skill mehrmals hintereinander benutzen. 103 Skills haben keine, 6 haben zwei Stufen, 4 haben drei oder vier.
 - **Bleibt oben:** die letzte Stufe wiederholt sich, solange man dranbleibt.
-- **Passiv:** 20 Skills wirken schon dadurch, dass sie ausgerüstet sind, und haben trotzdem einen Knopf.
+- **Passiv:** 24 Skills wirken schon dadurch, dass sie ausgerüstet sind, und haben trotzdem einen Knopf.
 - **Sofort:** 27 Skills laufen ohne Balken, dafür mit Abklingzeit (CD).
 
 ## Vokabular
@@ -167,6 +167,8 @@ Lichtung im Abendlicht mit hohem Gras und Blumen, Sonnenstrahlen fallen schräg 
 |---|---|---|---|
 | **Hopper**<br>Grüner Grashüpfer auf den Hinterbeinen | 100 Leben<br>25 % Power<br>0,7 s Pause | Blade | Nur Angriffe mit langen Pausen: zum Lernen des Takts |
 | **Blue Hopper**<br>Blauer Hüpfer mit Blattschild | 125 Leben<br>30 % Power<br>0,6 s Pause | Quick Jab, Guard | Schützt sich kurz. Große Treffer erst nach dem Schild |
+| **Dandelion**<br>Pusteblume mit Gesicht, hält vor jedem Windstoß die Luft an | 95 Leben<br>24 % Power<br>0,9 s Pause | Quick Jab, Heavy Swing | Wartet lange und schlägt dann groß zu: unterbrechen |
+| **Garden Gnome**<br>Gartenzwerg mit Spaten, bewegt sich nur, wenn keiner hinsieht | 110 Leben<br>24 % Power<br>0,7 s Pause | Blade, Kick | Tritt gern dazwischen: kurze Züge sind sicherer |
 | Boss: **Locust**<br>Große Heuschrecke mit Dornenarmen | 190 Leben<br>30 % Power<br>0,4 s Pause | Blade, Poison, Heavy Swing | Sammelt Kraft für Poison. Der Moment für Kick oder Guard |
 
 ## Fire
@@ -184,6 +186,7 @@ Farben: `#FF5A1F` `#FFB52E` `#7A1E12` `#2B1A1E`
 | **Heat Haze** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −3<br>CD 10 s | The next move of the foe misses. It also burns.<br>*Next: A hit does 8 more.* |
 | **Sunfall** | 3/4 Frei<br>Einzeln | 1,25 s<br>Kraft −6 | Call down a small sun for 42 damage and 2 Burn.<br>*This fight: The sun hits for 4 every 2 seconds.* |
 | **Ash Cloak** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −3<br>CD 9 s | Shield 18 and Thorns for 4 seconds.<br>*Passive: Whoever hits you gets 1 Burn.*<br>*This fight: Whoever hits you takes 6.* |
+| **Bonfire** | 3/4 Frei<br>Einzeln | 1,1 s<br>Kraft −5 | Hit for 20, and 6 more for each Burn.<br>*Passive: Basic attacks add 1 Burn, every 2 seconds.* |
 
 **Was man beim Treffer sieht**
 
@@ -196,6 +199,7 @@ Farben: `#FF5A1F` `#FFB52E` `#7A1E12` `#2B1A1E`
 - **Heat Haze:** Die Luft vor dem Gegner flimmert, sein nächster Hieb geht sichtbar neben dem Helden ins Leere.
 - **Sunfall:** Es wird dunkel, die Kugel fällt von oben ein, Einschlag mit Beben und brennendem Krater.
 - **Ash Cloak:** Asche wirbelt um den Helden und verdichtet sich zum Mantel, Angreifer bekommen Funken ab.
+- **Bonfire:** Ein Holzstoß flammt unter dem Gegner auf und brennt weiter.
 
 **Synergien**
 
@@ -212,6 +216,7 @@ Verlassene Gießerei am Rand eines Lavafelds, umgestürzte Schmelzkessel, orange
 | **Wick**<br>Kleiner Kerzengeist mit Dochtfrisur | 115 Leben<br>32 % Power<br>0,55 s Pause | Ember Fists | Brennt den Helden an. Lässt man ihn gewähren, wächst die Glut |
 | **Bellows**<br>Wandelnder Blasebalg auf drei Beinen | 150 Leben<br>34 % Power<br>0,7 s Pause | Quick Jab, Kindling | Pumpt Kraft für Kindling: vorher unterbrechen, dann bleibt auch die Glut aus |
 | **Slagback**<br>Schildkröte aus erstarrter Schlacke | 165 Leben<br>34 % Power<br>0,8 s Pause | Blade, Ash Cloak | Wer ihn schlägt, brennt. Große Einzeltreffer statt vieler kleiner |
+| **Toast**<br>Scheibe Toast mit Butter, springt immer eine Sekunde zu früh | 100 Leben<br>28 % Power<br>0,45 s Pause | Ember Fists, Kindling | Schnell, hält aber wenig aus |
 | Boss: **Foundry Mother**<br>Riesiger lebender Schmelzkessel mit Ofentür als Maul | 250 Leben<br>39 % Power<br>0,4 s Pause | Ember Fists, Kindling, Flashpoint, Sunfall | Sammelt Glut für Flashpoint. Debuffs abschütteln, bevor sie zündet |
 
 ## Wild
@@ -229,6 +234,7 @@ Farben: `#E08A2E` `#7A4B2A` `#F4E3B2` `#B3261E`
 | **Ape Roar** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −3<br>CD 9 s | Interrupts and gives you 2 Rage.<br>*This fight: You take 12% less damage.* |
 | **Viper Kiss** | 3/4 Frei<br>Einzeln | 0,4 s<br>Kraft −2 | Fast bite: 8 damage and 1 Poison.<br>*This fight: Basic attacks add 1 Poison, every 5 seconds.* |
 | **Turtle Shell** | 3/4 Frei<br>Einzeln | 0,45 s<br>Kraft −2<br>CD 10 s | Shield 18 and Thorns for 3 seconds.<br>*Passive: When hit, gain Shield 3, every 6 seconds.*<br>*Next: A hit does 12 more.* |
+| **Last Straw** | 1 Auto<br>2er-Combo | 0,5 / 0,6 s<br>Kraft +1 / +2 | Two hits. The second one gives 2 energy.<br>*Passive: You deal 60% more damage below 40% HP.* |
 
 **Was man beim Treffer sieht**
 
@@ -242,6 +248,9 @@ Farben: `#E08A2E` `#7A4B2A` `#F4E3B2` `#B3261E`
 - **Ape Roar:** Schallwelle mit Druck, der Ring des Gegners zerreißt, die Fäuste des Helden glühen.
 - **Viper Kiss:** Kurzer grüner Blitz, zwei Einstiche bleiben sichtbar.
 - **Turtle Shell:** Ein Panzer klappt über den Helden, Treffer klingen hohl und prallen ab.
+- **Last Straw**
+  - *First Straw:* Schneller Hieb mit einem Halm.
+  - *Last Straw:* Der Halm bricht, der Gegner auch fast.
 
 **Synergien**
 
@@ -258,6 +267,7 @@ Dichter Dschungel am Morgen, Lianen, große Blätter und ein ferner Wasserfall. 
 | **Ape**<br>Grauer Affe mit breiter Brust | 120 Leben<br>34 % Power<br>0,55 s Pause | Quick Jab, Ape Roar | Trommelt sich stark und stört dabei den Ring des Helden |
 | **Spider**<br>Haarige Spinne mit Giftzähnen | 120 Leben<br>34 % Power<br>0,55 s Pause | Blade, Viper Kiss | Beißt schnell und oft. Gift abschütteln |
 | **Troll**<br>Dicker Troll mit Schildkrötenpanzer | 155 Leben<br>43 % Power<br>0,9 s Pause | Blade, Turtle Shell | Lange Pausen, dicker Panzer. Während der Pause groß zuschlagen |
+| **Sloth**<br>Faultier mit sehr langen Armen, schläft im Kampf ein | 140 Leben<br>33 % Power<br>1,3 s Pause | Blade, Croc Bite | Sehr lange Pausen, sehr harte Bisse |
 | Boss: **Mantis**<br>Riesige Gottesanbeterin mit Sichelarmen | 240 Leben<br>41 % Power<br>0,35 s Pause | Tiger Claw, Croc Bite, Two Wolves, Ape Roar | Wer blutet, wird gebissen. Blutung abschütteln oder Croc Bite unterbrechen |
 
 ## Earth
@@ -274,6 +284,7 @@ Farben: `#B98A4E` `#7D7F86` `#4A3A2E` `#E9D3A3`
 | **Rockslide** | 3/4 Frei<br>Einzeln | 1 s<br>Kraft −5 | Three rocks hit for 9 each and slow for 3 seconds.<br>*Next: A hit on a slowed foe cracks its armour twice.* |
 | **Heavy Foot** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −3<br>CD 5 s | Interrupts, hits for 14 and cracks armour.<br>*Next: A hit does 10 more.* |
 | **Shield Crash** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −2<br>CD 4 s | Hit for 10 and throw your Shield: 1 more per point.<br>*Next: Any other skill gives you Shield 6.* |
+| **Shield Ram** | 3/4 Frei<br>Einzeln | 0,7 s<br>Kraft −3<br>CD 6 s | Hit for 6, and 1 more for each point of Shield.<br>*Passive: Every hit you take gives you Shield 3.* |
 
 **Was man beim Treffer sieht**
 
@@ -285,6 +296,7 @@ Farben: `#B98A4E` `#7D7F86` `#4A3A2E` `#E9D3A3`
 - **Rockslide:** Der Hang kommt herunter: drei Einschläge mit Beben, der Gegner steckt bis zu den Knien im Geröll.
 - **Heavy Foot:** Der ganze Bildschirm rüttelt, der Gegner verliert den Stand und sein Zeichen fällt.
 - **Shield Crash:** Der ganze Schild löst sich vom Helden und kracht als ein Block in den Gegner.
+- **Shield Ram:** Der Schild voran, der Gegner rutscht einen Schritt zurück.
 
 **Synergien**
 
@@ -300,6 +312,7 @@ Aufgegebener Steinbruch in Ocker und Grau, Holzkräne über tiefen Terrassen. St
 |---|---|---|---|
 | **Pebbler**<br>Kiesel mit Armen und schlechter Laune | 120 Leben<br>42 % Power<br>0,6 s Pause | Quick Jab, Rockslide | Der Steinschlag ist sein großer Zug. Bis dahin Kick aufheben |
 | **Mudling**<br>Schlammklumpen mit zwei Augen | 155 Leben<br>42 % Power<br>0,75 s Pause | Blade, Mud Bath | Heilt sich langsam. Mud Bath unterbrechen |
+| **Brick**<br>Ziegel mit Dach und Schornstein, sucht sein Haus | 145 Leben<br>31 % Power<br>0,7 s Pause | Quick Jab, Heavy Foot | Macht Cracked. Danach nur noch abwehren |
 | Boss: **Quarry King**<br>Golem aus Quadern mit einem Kran als Arm | 275 Leben<br>51 % Power<br>0,6 s Pause | Stone Maul, Bedrock, Shield Crash, Heavy Foot | Sein Schild wird zur Waffe. Schild zerschlagen, bevor er ihn wirft |
 
 ## Forest
@@ -317,6 +330,7 @@ Farben: `#3F7D3A` `#A7D65B` `#6B4A2B` `#E8F2C2`
 | **Bramble Coat** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −2<br>CD 10 s | Thorns for 6 seconds and Shield 10.<br>*Passive: Grows 1 second of Thorns every 4 seconds.* |
 | **Spore Burst** | 3/4 Frei<br>Einzeln | 0,9 s<br>Kraft −4 | Hit for 6 and give the foe 2 Poison.<br>*Next: A hit adds 1 more Poison and slows the foe.* |
 | **Old Oak** | 3/4 Frei<br>Einzeln | 1,2 s<br>Kraft −5 | A tree falls for 28. With Regen on you: 10 more.<br>*Passive: All your healing is 15% stronger.* |
+| **Drip** | 1 Auto<br>Einzeln | 0,6 s<br>Kraft +1 | Hit for 2, and 1 more for each Poison. Adds 1 Poison. |
 
 **Was man beim Treffer sieht**
 
@@ -329,6 +343,7 @@ Farben: `#3F7D3A` `#A7D65B` `#6B4A2B` `#E8F2C2`
 - **Bramble Coat:** Ranken wachsen um den Helden. Jeder Treffer auf ihn schickt eine Zahl zum Gegner zurück.
 - **Spore Burst:** Der Pilz platzt, grüne Wellen treffen den Gegner. Sporen bleiben in der Luft, bis der nächste Treffer sie aufwirbelt.
 - **Old Oak:** Ein Baumstamm kippt quer durchs Bild auf den Gegner, Laub regnet, der Boden bebt.
+- **Drip:** Ein einzelner Tropfen fällt und zischt.
 
 **Synergien**
 
@@ -362,6 +377,7 @@ Farben: `#7FE0C3` `#E6E1CF` `#5B3A6B` `#1D2A2E`
 | **Parting Howl** | 3/4 Frei<br>Einzeln | 0,9 s<br>Kraft −3 | Hit for 12. Uses up your Helpers: 14 more for each.<br>*Next: A hit calls one Helper back.* |
 | **Grave Ward** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −3<br>CD 9 s | Hit for 10, Weak for 4 seconds and Shield 16.<br>*Passive: Below 30% HP, once per fight: Shield 16.*<br>*Next: A hit heals 6.* |
 | **Wailing Urn** | 3/4 Frei<br>Einzeln | 0,7 s<br>Kraft −3 | Hit for 8 and add 2 Hex: the foe hurts itself.<br>*This fight: The urn adds 1 Hex every 5 seconds.* |
+| **Full House** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −3<br>CD 7 s | Hit for 8, and 8 more for each Helper. Call 2 more. |
 
 **Was man beim Treffer sieht**
 
@@ -372,6 +388,7 @@ Farben: `#7FE0C3` `#E6E1CF` `#5B3A6B` `#1D2A2E`
 - **Parting Howl:** Alle Geister rasen nacheinander durch den Gegner, je Geist ein Einschlag und eine Zahl.
 - **Grave Ward:** Ein Grabstein fährt vor dem Helden hoch, der Gegner wird blass und kleiner.
 - **Wailing Urn:** Der Deckel springt auf, zwei violette Zeichen kleben am Gegner und schlagen bei jedem seiner Züge zu.
+- **Full House:** Alle Helfer springen zugleich los.
 
 **Synergien**
 
@@ -431,6 +448,7 @@ Zugefrorener See in blauer Stunde, alte Schiffe stecken schräg im Eis. Nordlich
 | **Snowhare**<br>Weißer Hase mit Schal | 110 Leben<br>36 % Power<br>0,45 s Pause | Quick Jab, Snowball | Die Kugel kommt mit dem nächsten Treffer zurück. Früh unterbrechen |
 | **Ice Fisher**<br>Vermummter Angler mit Laterne | 145 Leben<br>39 % Power<br>0,7 s Pause | Ice Pick, Cold Breath | Bremst den Helden. Sofort-Skills sind davon nicht betroffen |
 | **Frozen Sailor**<br>Matrose im Eisblock | 155 Leben<br>40 % Power<br>0,7 s Pause | Blade, Igloo | Baut sich ein Iglu. Unterbrechen oder das Schild zerschlagen |
+| **Penguin**<br>Pinguin mit Schaufel, räumt Wege, wo keiner geht | 135 Leben<br>29 % Power<br>0,8 s Pause | Blade, Cold Heart | Selten, aber schwer. Die Pausen nutzen |
 | Boss: **Lake Queen**<br>Eiskönigin, halb Schiff, halb Frau | 250 Leben<br>46 % Power<br>0,45 s Pause | Ice Pick, Cold Breath, Icicle Drop, Cold Heart | Verlangsamt und lässt dann Icicle Drop fallen. Die lange Ladezeit ist das Fenster |
 
 ## Shadow
@@ -519,6 +537,7 @@ Nächtlicher Jahrmarkt aus Spiegeln und buntem Glas, ein stillstehendes Riesenra
 | **Mirror Monkey**<br>Affe mit Spiegelfell | 110 Leben<br>41 % Power<br>0,5 s Pause | Glass Shard, Body Double | Erst die Doubles mit billigen Hieben wegschlagen |
 | **Card Shark**<br>Hai im Frack mit Kartendeck | 130 Leben<br>44 % Power<br>0,55 s Pause | Quick Jab, Card Trick | Eine Karte fehlt noch: Grün kommt mit dem nächsten Treffer |
 | **Ticket Man**<br>Kassierer mit drehbarem Kopf | 145 Leben<br>44 % Power<br>0,65 s Pause | Blade, Wrong Door | Schickt den nächsten Zug ins Leere. Keinen Finisher verschwenden |
+| **Rabbit in a Hat**<br>Kaninchen in einem Zylinder, will nicht heraus | 120 Leben<br>27 % Power<br>0,55 s Pause | Quick Jab, Grand Mirage | Spart auf den großen Trick: unterbrechen |
 | Boss: **Ringmaster**<br>Zirkusdirektor aus Glas mit fünf Spiegelbildern | 240 Leben<br>49 % Power<br>0,4 s Pause | Glass Shard, Mirror Tea, Falling Glass, Grand Mirage | Seine Doubles sind Schutz und Munition. Klein treffen, dann groß |
 
 ## Storm
@@ -559,6 +578,7 @@ Schiffsmasten und Blitzableiter ragen aus einem Wolkenmeer, dazwischen Hängebr�
 |---|---|---|---|
 | **Sparkfly**<br>Libelle mit glühendem Hinterteil | 100 Leben<br>49 % Power<br>0,4 s Pause | Static Touch | Schnell und nervös. Einmal unterbrechen nimmt ihr den Schwung |
 | **Deckhand**<br>Matrose mit geblähtem Mantel | 145 Leben<br>52 % Power<br>0,6 s Pause | Blade, Full Sail | Unter Haste kommen seine Züge schneller. Slow hebt das fast auf |
+| **Weathercock**<br>Wetterhahn, der nie weiß, wohin, und das selbstbewusst | 120 Leben<br>26 % Power<br>0,5 s Pause | Static Touch, Storm Kite | Unterbricht große Züge. Klein bleiben |
 | Boss: **Old Captain**<br>Kapitän mit Wolkenbart und Harpune | 250 Leben<br>60 % Power<br>0,4 s Pause | Static Touch, Warm Rain, Skysplitter, Storm Kite | Blitzt dem Helden in den großen Zug. Den Blitz abwehren |
 
 ## Clockwork
@@ -576,6 +596,7 @@ Farben: `#D9A441` `#8C5A2B` `#2F4858` `#F5EBD0`
 | **Turn Back** | 3/4 Frei<br>Einzeln | 0,65 s<br>Kraft −3<br>CD 12 s | Heal 14, cooldowns run 4 seconds shorter, Haste 4.<br>*Next: Any move gives 3 energy more.* |
 | **Pendulum** | 3/4 Frei<br>Einzeln | 0,95 s<br>Kraft −4 | Swings for 22.<br>*Next: A hit does 18 more.* |
 | **Brass Shell** | 3/4 Frei<br>Einzeln | 0,5 s<br>Kraft −2<br>CD 10 s | Shield 18 and Thorns for 3 seconds.<br>*Passive: Every fight starts with Shield 10.*<br>*Next: A hit does 8 more.* |
+| **Steady Hands** | 2 Heilung<br>Einzeln | 0,7 s<br>Kraft −2<br>CD 9 s | Heal 14.<br>*Passive: Every Perfect heals 4.* |
 
 **Was man beim Treffer sieht**
 
@@ -588,6 +609,7 @@ Farben: `#D9A441` `#8C5A2B` `#2F4858` `#F5EBD0`
 - **Turn Back:** Alles läuft für einen Moment rückwärts, dann schnellt der Held vor.
 - **Pendulum:** Ein riesiges Pendel fegt durchs Bild, der Gegner wird mitgerissen. Beim nächsten Treffer kommt es zurück.
 - **Brass Shell:** Messingplatten rasten eine nach der anderen ein, jeder Treffer schlägt Funken zurück.
+- **Steady Hands:** Zwei Hände werden ganz ruhig, ein leises Ticken, dann ein warmes Licht.
 
 **Synergien**
 
@@ -860,12 +882,12 @@ Geordnet nach neuen Regeln: Jedes Set braucht möglichst wenig, was der Code noc
 |---|---|---|---|
 | 1 | **Basic**<br>Green Meadow, Rang 1, 8 Ebenen | Grundlage: alles, was Basic nutzt | Zusammen mit Fire das erste Paket. Enthält Strike, Poison, Blood und Kick von heute, das Spiel bleibt also spielbar. |
 | 2 | **Fire**<br>Cinder Works, Rang 2, 10 Ebenen | `consume`, `auto`, Blind, Burn, Thorns, `hit_taken` | Größte Wirkung für wenig Regeln und Martins eigenes Beispiel (Ember Fists). |
-| 3 | **Wild**<br>Jungle, Rang 2, 10 Ebenen | Combo bleibt oben, `heal`, `damage_taken`, Helper | Der Dschungel ist schon im Spiel. Bringt Helfer und die Combo, die oben bleibt. |
+| 3 | **Wild**<br>Jungle, Rang 2, 10 Ebenen | Combo bleibt oben, `hp_below`, `heal`, `damage_taken`, Helper | Der Dschungel ist schon im Spiel. Bringt Helfer und die Combo, die oben bleibt. |
 | 4 | **Earth**<br>Broken Quarry, Rang 3, 10 Ebenen | `any` | Braucht keine einzige neue Regel mehr, nur Daten und Bilder. |
 | 5 | **Forest**<br>Mosswood, Rang 3, 10 Ebenen | nichts | Fast nur Daten. Gibt den ersten Durchhalte-Stil. |
 | 6 | **Ritual**<br>Graveyard, Rang 3, 12 Ebenen | `lose_hp`, Hex, Weak, `low_hp` | Der Friedhof ist schon im Spiel. Helfer sind seit Wild da, jetzt kann man sie opfern. |
 | 7 | **Frost**<br>Silent Lake, Rang 4, 10 Ebenen | nichts | Nur ein neuer Passiv-Wert. Guter Gegenpol zu Fire. |
-| 8 | **Shadow**<br>Dusk Rooftops, Rang 4, 10 Ebenen | `hp_below`, Decoy, Veil | Bringt Decoy und Veil. |
+| 8 | **Shadow**<br>Dusk Rooftops, Rang 4, 10 Ebenen | Decoy, Veil | Bringt Decoy und Veil. |
 | 9 | **Illusion**<br>Glass Fair, Rang 5, 10 Ebenen | Haste | Baut auf Decoy auf, dazu Haste. |
 | 10 | **Storm**<br>Thunder Mast, Rang 5, 10 Ebenen | `gate`, `early_finish` | Nutzt das Timing. Lohnt sich erst, wenn Spieler das Gate beherrschen. |
 | 11 | **Clockwork**<br>Midnight Tower, Rang 6, 10 Ebenen | `speed_cooldowns` | Braucht mehrere Skills mit Abklingzeit im Bestand, damit sich das Kürzen lohnt. |
