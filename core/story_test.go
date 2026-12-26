@@ -32,6 +32,7 @@ func TestTheStoryBeginsOnce(t *testing.T) {
 func TestTheStoryCanBeSkipped(t *testing.T) {
 	for name, in := range map[string]Input{"back": {Back: true}, "tap": {Tap: &Point{600, 30}}} {
 		g := NewGame(Options{Store: &memStore{}})
+		wait(g, slideAfter+frame)
 		g.Update(in, 0)
 		if _, ok := g.Screen.(*Menu); !ok {
 			t.Errorf("%s does not skip the story", name)

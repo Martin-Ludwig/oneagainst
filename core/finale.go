@@ -39,6 +39,9 @@ func (g *Game) enter(a Area) {
 
 // opponent is the kind of the foe that waits on the stage of the run.
 func (r *Run) opponent() EnemyKind {
+	if r.roam != nil {
+		return r.roam.foes[r.Stage-1]
+	}
 	switch n := r.Night; {
 	case r.Stage == r.Area.Stages:
 	case n == nil:

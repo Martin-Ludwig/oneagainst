@@ -323,6 +323,9 @@ type News struct {
 // watch looks for goals that were reached in this frame. cleared is whether an
 // enemy fell.
 func (r *Run) watch(cleared bool) {
+	if r.roam != nil {
+		return
+	}
 	p := &r.game.Profile
 	world := WorldOf(r.Area)
 	if world == nil {
