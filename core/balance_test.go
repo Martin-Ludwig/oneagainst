@@ -174,6 +174,8 @@ func lasts(p *Passive, f, foe *Fighter) (total float64) {
 		switch e.Do {
 		case doDamage:
 			one = float64(e.Amount*f.Power) / 100
+		case doHeal:
+			one = float64(e.Amount)
 		case doApply:
 			one = worth[e.Status] * float64(e.Amount)
 		case doModify:

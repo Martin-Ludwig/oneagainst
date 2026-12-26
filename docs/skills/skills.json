@@ -10050,7 +10050,7 @@
    "set": "kitchen",
    "name": "Second Helping",
    "slot": "heal",
-   "text": "Heal 20.",
+   "text": "Heal 24.",
    "passive": null,
    "lasting": null,
    "cooldown": 12,
@@ -10059,12 +10059,12 @@
     {
      "name": "Second Helping",
      "chargeMs": 1000,
-     "energy": -3,
+     "energy": -2,
      "big": false,
      "effects": [
       {
        "do": "heal",
-       "amount": 20
+       "amount": 24
       }
      ],
      "bonus": [],
@@ -10074,10 +10074,10 @@
       "effects": [
        {
         "do": "heal",
-        "amount": 6
+        "amount": 9
        }
       ],
-      "text": "A hit heals 6."
+      "text": "A hit heals 9."
      },
      "impact": "Eine zweite Schüssel dampft in den Händen, warmes Licht steigt auf.",
      "icon": "A full bowl with a second bowl under it, steam above."
@@ -10177,7 +10177,7 @@
    "set": "kitchen",
    "name": "Leftovers",
    "slot": "free",
-   "text": "Gain 1 Rage.",
+   "text": "Gain 2 Rage.",
    "passive": null,
    "lasting": {
     "trigger": "interval",
@@ -10186,10 +10186,10 @@
     "effects": [
      {
       "do": "heal",
-      "amount": 2
+      "amount": 3
      }
     ],
-    "text": "Heals 2 every 4 seconds."
+    "text": "Heals 3 every 4 seconds."
    },
    "cooldown": 10,
    "combo": "loop",
@@ -10203,7 +10203,7 @@
       {
        "do": "apply",
        "status": "rage",
-       "amount": 1,
+       "amount": 2,
        "to": "self"
       }
      ],
@@ -10279,21 +10279,21 @@
    "set": "crystal",
    "name": "Salt Bath",
    "slot": "heal",
-   "text": "Heal 18.",
+   "text": "Heal 25.",
    "passive": null,
    "lasting": null,
-   "cooldown": 11,
+   "cooldown": 10,
    "combo": "loop",
    "stages": [
     {
      "name": "Salt Bath",
-     "chargeMs": 1000,
+     "chargeMs": 900,
      "energy": -2,
      "big": false,
      "effects": [
       {
        "do": "heal",
-       "amount": 18
+       "amount": 25
       }
      ],
      "bonus": [],
@@ -10359,7 +10359,7 @@
    "set": "crystal",
    "name": "Tuning Fork",
    "slot": "free",
-   "text": "Hit for 6 and crack its armour.",
+   "text": "Hit for 11 and crack its armour.",
    "passive": null,
    "lasting": null,
    "cooldown": 4,
@@ -10368,12 +10368,12 @@
     {
      "name": "Tuning Fork",
      "chargeMs": 400,
-     "energy": -2,
+     "energy": -1,
      "big": false,
      "effects": [
       {
        "do": "damage",
-       "amount": 6
+       "amount": 11
       },
       {
        "do": "apply",
@@ -10389,10 +10389,10 @@
       "effects": [
        {
         "do": "gain_energy",
-        "amount": 1
+        "amount": 2
        }
       ],
-      "text": "Any other skill gives 1 energy."
+      "text": "Any other skill gives 2 energy."
      },
      "impact": "Die Gabel summt, Ringe laufen durch den Gegner.",
      "icon": "A tuning fork with two rings of sound.",

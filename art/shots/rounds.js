@@ -10,7 +10,7 @@ module.exports = async ({shot, tap, wait, save}) => {
   const part = process.env.ROUNDS || 'map', done = (process.env.DONE || '').split(',').filter(Boolean);
   let n = 0;
   const see = () => shot(`rounds-${part}-${String(n++).padStart(2, '0')}`);
-  const story = async times => { for (let i = 0; i < times; i++) { await wait(1300); await see(); await tap(320, 200); } };
+  const story = async (times, x = 320, y = 200) => { for (let i = 0; i < times; i++) { await wait(1300); await see(); await tap(x, y); } };
   await save({
     rank: 40, gold: 2500, supplies: 90, scrap: 30, host: {}, met: [], heard: ['tides'],
     skills: ['basic_jab', 'basic_blade', 'basic_heavy', 'basic_guard', 'basic_kick', 'storm_rain', 'earth_maul', 'frost_snowball', 'forest_vine', 'neon_uppercut'],
@@ -28,4 +28,5 @@ module.exports = async ({shot, tap, wait, save}) => {
   await tap(530, 430); await wait(1600); await see();
   await story(+process.env.LINES || 0);
   for (let i = 0; i < (+process.env.HITS || 60); i++) { if (process.env.ROAD) await tap(process.env.ROAD === 'hard' ? 480 : 160, 250); await tap([70, 207, 433, 570][[0, 2, 0, 1, 0, 3][i % 6]], 400); await wait(300); if (i % 2) await see(); }
+  if (process.env.AFTER) { await wait(1500); await tap(320, 436); await wait(1500); await see(); await tap(540, 428); await story(+process.env.AFTER, 320, 436); }
 };
