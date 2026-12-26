@@ -4,32 +4,44 @@ import champion, rig
 from rig import OX, OY, SIZE, W, H, R, V, mix, pose
 from raster import hexc, rot, slab
 
-BUILD = dict(leg=10.4, thigh=3.7, shin=3.2, hip=2.9, foot=1.2, torso=15, waist=(4.2, 4.2), chest=(5.4, 6.2), sho=7.0, sho_y=12.6, arm=8.6, upper=3.0, fore=2.6, fist=3.0, stance=1.05, lean=-3, head_x=1.0, head_y=9.4)
+BUILD = dict(leg=10.4, thigh=3.7, shin=3.2, hip=2.9, foot=1.2, torso=15, waist=(4.2, 4.2), chest=(5.4, 6.2), sho=7.0, sho_y=12.6, arm=8.6, upper=3.1, fore=2.5, fist=3.2, stance=1.05, lean=-3, head_x=1.0, head_y=9.4)
 MATS = {
     'skin': (R('241018', '42201f', '663427', '8a4e32', 'bc7a4c'), .3, .26), 'hair': (R('100a18', '1e1622', '30242e', '48363e', '685056'), .1, .0), 'flash': (R('b0a4b4', 'e4dce0', 'ffffff'), .1, .2),
     'coat': (R('182454', '24488c', '3478c8', '58a4ec', 'a8dcff'), .15, .04), 'shirt': (R('78686c', 'b4a49c', 'e8dcc4', 'fffaec'), .1, .1), 'pants': (R('1c1a30', '302e4c', '484868', '686a88', '9498b0'), .1),
-    'gun': (R('20243c', '3c4460', '64708c', '98a8bc', 'dce8f0'), .5, .04), 'lamp': (R('d05020', 'ff9838', 'ffd878', 'fff8d8'), 'glow'),
+    'gun': (R('1c2036', '343c58', '525e80', '7c8cac', 'b4c4d8'), .5, .0), 'wood': (R('34161c', '6c3020', 'a4542c', 'd8884c'), .3), 'edge': (R('8c9cb8', 'c4d4e4', 'f0f8ff', 'ffffff'), .3, .2), 'lamp': (R('d05020', 'ff9838', 'ffd878', 'fff8d8'), 'glow'),
 }
 
 
 def pistol(s, hand, deg):
-    """Short and heavy: a slanted grip, a thick barrel above the hand, and a light that shows it is loaded."""
-    c, B = s.c, rot('z', deg); q = lambda *v: hand + B @ V(*v)
-    c.tube([q(-3.4, -5.2, 0), q(-.6, 1.4, 0)], [2.0, 2.2], 'grip')
-    c.hull(q(4.2, 4.6, 0), slab(8.2, 2.7, 2.5, 1.2), 'gun', R=B)
-    c.hull(q(12.6, 4.6, 0), slab(1.7, 3.6, 3.2, 1.2), 'trim', R=B)
-    c.blob(q(1.4, 4.8, 2.4), (3.2, 1.5, 1.2), 'lamp', R=B)
-    return q(15, 4.6, 0)
+    """A curved grip, a lock with a hammer, a drum of light and a long barrel: four parts that one can tell apart."""
+    c, B = s.c, rot('z', deg); q = lambda x, y, z=0: hand + B @ V(x, y, z)
+    c.tube([q(.6, 2.6), q(-1.4, -2.4), q(-4.4, -7.2)], [2.1, 2.2, 2.6], 'wood'); c.blob(q(-4.9, -8.0), (2.9, 1.5, 2.7), 'trim', R=B)
+    c.tube([q(7.4, 2.6), q(7.0, -1.2), q(3.6, -2.2), q(1.4, -.6)], [.95], 'trim')                 # guard of the trigger
+    c.hull(q(2.2, 4.8), slab(4.6, 2.5, 2.3, 1.0), 'gun', R=B)
+    c.tube([q(-1.8, 6.0), q(-3.2, 8.6), q(-5.6, 9.6)], [1.4, 1.2, 1.1], 'steel')                   # hammer
+    c.hull(q(15, 5.4), slab(8.6, 1.9, 1.8, .8), 'gun', R=B); c.hull(q(15, 7.4), slab(8.2, .7, .8), 'steel', R=B)
+    c.hull(q(23.2, 5.6), slab(1.2, 2.7, 2.5, .8), 'trim', R=B); c.blob(q(6.0, 4.6, .8), (2.4, 2.7, 2.8), 'lamp', R=B)
+    s.line(q(9.6, 4.6, 2.2), q(21.4, 4.6, 2.2), hexc('20243c'))
+    return q(25, 5.6)
 
 
 def dagger(s, hand, deg):
+    """A broad leaf with an edge that shines and a groove, a guard with two horns and a pommel."""
     c, B = s.c, rot('z', deg); q = lambda x, y, z=0: hand + B @ V(x, y, z)
-    c.tube([q(-4.4, 0), q(2.4, 0)], [1.5, 1.4], 'grip'); c.blob(q(-5, 0), 1.7, 'trim'); c.tube([q(3, 4.2), q(3, -4.2)], [1.4], 'trim')
-    prof = [(3.6, 2.4), (14, 2.8), (22, 0)]
-    for side, n in ((1, (.35, .75, .5)), (-1, (.1, .1, .9))):
+    c.tube([q(-5.2, 0), q(2.8, 0)], [1.5, 1.4], 'wood'); c.blob(q(-6.0, 0), 2.1, 'trim'); c.tube([q(5.0, 5.4), q(3.4, 3.4), q(3.2, 0), q(3.4, -3.4), q(5.0, -5.4)], [.9, 1.4, 1.6, 1.4, .9], 'trim')
+    prof = [(4.4, 2.3), (12, 3.5), (18, 2.9), (26, 0)]
+    for side, mat in ((1, 'edge'), (-1, 'steel')):
         c.new()
-        for (x0, r0), (x1, r1) in zip(prof, prof[1:]): c.poly([q(x0, 0, .5), q(x1, 0, .5), q(x1, side * r1), q(x0, side * r0)], 'steel', normal=V(*n), new=False)
-    return q(4, 0), q(22, 0)
+        for (x0, r0), (x1, r1) in zip(prof, prof[1:]): c.poly([q(x0, 0, .5), q(x1, 0, .5), q(x1, side * r1), q(x0, side * r0)], mat, normal=V(.2, .4, .8), new=False)
+    s.line(q(6, 0, .8), q(19, 0, .8), hexc('4c5a80'))
+    return q(4, 0), q(26, 0)
+
+
+def fingers(s, side):
+    """Three short lines tell the fist from a ball."""
+    c, hand, r = s.c, s.hands[side], s.b['fist']; d = s.Tw @ V(1, 0, 0); f = np.linalg.inv(c.V)
+    look = lambda x, y: hand + f @ V(x, y, r * 1.02) / 1.1
+    for y in (1.3, -.6): s.line(look(.2, y), look(2.4, y - .3), hexc('381a1c'))
 
 
 def dress(s):
@@ -40,7 +52,7 @@ def dress(s):
     s.trunk('coat', belt='grip', buckle='trim')
     c.new()                                                                              # the shirt between the open sides of the coat
     for y0, y1, w in ((4, 8, 2.0), (8, 12.6, 2.9)): c.poly([s.at(v) for v in ((5.6, y0, w + .6), (6.9, y1, w + 1), (6.9, y1, -w), (5.6, y0, -w + .4))], 'shirt', normal=(.5, .4, .6), new=False)
-    left = s.arm(-1, 'coat', 'skin', 'skin', None, roll=.5, wrap=.6); right = s.arm(1, 'coat', 'skin', 'skin', None, roll=.5, wrap=.6)
+    left = s.arm(-1, 'coat', 'skin', 'skin', 'shirt', roll=.16, wrap=.3); right = s.arm(1, 'coat', 'skin', 'skin', 'shirt', roll=.16, wrap=.3); fingers(s, 1); fingers(s, -1)
     s.off = pistol(s, left, p['aim']); s.hilt = s.tip = right
     if not p.get('sheathed'): s.hilt, s.tip = dagger(s, right, p['blade'][1])
     c.blob(s.neck + s.T @ V(.2, -.4, 0), (6.8, 3.0, 7.2), 'scarf', R=s.T); c.blob(s.neck + s.T @ V(1.0, 1.8, 0), (5.8, 2.2, 6.0), 'scarf', R=s.T, new=False)

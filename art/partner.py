@@ -2,14 +2,14 @@
 import numpy as np
 import champion, rig
 from rig import INK, OX, OY, SIZE, W, H, R, V, mix, pose
-from raster import hexc, ik, rot, slab
+from raster import hexc, ik, lerp, rot, slab
 
 BUILD = dict(leg=9.2, thigh=4.1, shin=3.3, hip=3.3, foot=1.2, torso=14.4, waist=(4.0, 4.0), chest=(5.0, 5.6), sho=6.6, sho_y=12.0, arm=8.0, upper=2.8, fore=2.5, fist=2.8, stance=1.1, lean=2, head_x=1.4, head_y=9.2)
 MATS = {
     'skin': (R('743c3c', 'b06850', 'e09c70', 'fcccA0'.lower(), 'ffecc8'), .2, .16), 'hair': (R('6c3818', 'a8642c', 'e0a040', 'fcd468', 'fff4b0'), .4, .04),
     'shirt': (R('78686c', 'b4a49c', 'e8dcc4', 'fffaec'), .1, .1), 'pants': (R('241c44', '3c3068', '5c4c94', '8474bc', 'b8acdc'), .1, .04),
-    'dark': (R('141424', '24283c', '3c445c', '64708c'), .4), 'teal': (R('0c4450', '18747c', '34b0a8', '90ecd4'), .3, .04), 'lamp': (R('1c9c98', '48e0cc', 'a8fce8', 'f8fffc'), 'glow'),
-    'link': (R('6a3a24', 'b87830', 'f0bc4c', 'fff0a8'), .5, .1), 'iron': (R('242840', '3e4864', '64748c', '94a8bc', 'dce8f0'), .5),
+    'fist': (R('56648a', '8494b4', 'b4c2d6', 'dce6f0', 'ffffff'), .3, .1), 'plate': (R('38425e', '5c6a8c', '8c9cb8', 'c0ccdc', 'f4f8ff'), .3, -.02), 'dark': (R('141424', '24283c', '3c445c', '64708c'), .4), 'teal': (R('0c4450', '18747c', '34b0a8', '90ecd4'), .3, .04), 'lamp': (R('1c9c98', '48e0cc', 'a8fce8', 'f8fffc'), 'glow'),
+    'link': (R('6a3a24', 'b87830', 'f0bc4c', 'fff0a8'), .5, .1), 'iron': (R('2a3048', '46526e', '6c7e9a', '98acc4', 'd4e2f0'), .5, .05),
 }
 
 
@@ -34,26 +34,33 @@ def cape(s):
 
 
 def shield(s, at, turn=0, back=False):
-    """A hatch of the ship: a thick rim, a clean face and one window."""
+    """A hatch of the ship: a rim with bolts, a clean plate and one window."""
     c = s.c; B = s.T @ rot('y', turn); f = B @ V(-1.0 if back else 1.0, 0, 0)
-    c.blob(at, (2.4, 11.4, 11.4), 'trim', R=B); c.blob(at + f, (2.6, 8.8, 8.8), 'iron', R=B); c.blob(at + f * 2.5, (1.7, 4.2, 4.2), 'dark', R=B); c.blob(at + f * 3.0, (1.7, 3.0, 3.0), 'lamp', R=B)
+    c.blob(at, (2.4, 12, 12), 'trim', R=B); c.blob(at + f * .8, (2.6, 9.2, 9.2), 'iron', R=B); c.blob(at + f * 2.5, (1.7, 4.8, 4.8), 'trim', R=B); c.blob(at + f * 3.1, (1.7, 3.5, 3.5), 'lamp', R=B)
+    for a in np.arange(8) * np.pi / 4: p = at + f * 2.0 + B @ V(0, 10.4 * np.cos(a), 10.4 * np.sin(a)); s.line(p, p, hexc('6c3c1c'))
+    for a in np.arange(4) * np.pi / 2 + np.pi / 4: s.line(at + f * 3.2 + B @ V(0, 5.8 * np.cos(a), 5.8 * np.sin(a)), at + f * 2.6 + B @ V(0, 8.2 * np.cos(a), 8.2 * np.sin(a)), hexc('4c5878'))
 
 
-def machine_arm(s):
-    """Shoulder plate, thin joint, then a heavy forearm with a fist as large as her head."""
-    c, p = s.c, s.p; sh = s.sh[1] + s.Tw @ V(0, .4, 1.6); el, hand = ik(sh, s.hands[1], 7.6, 11.0, p['elbowR'])
+def machine_arm(s, coils):
+    """Four parts with a clear edge each: shoulder plate, dark joint, forearm with the chain around it, and a hand of steel."""
+    c, p = s.c, s.p; sh = s.sh[1] + s.Tw @ V(0, .4, 1.8); el, hand = ik(sh, s.hands[1], 8.4, 11.0, p['elbowR'])
     d = (hand - el) / np.linalg.norm(hand - el); side = np.cross(V(0, 0, 1), d); side /= np.linalg.norm(side) + 1e-6; B = np.stack([d, side, np.cross(d, side)], 1)
-    q = lambda x, y=0, z=0: el + B @ V(x, y, z)
-    c.tube([sh, el], [2.3], 'dark'); c.blob(sh + s.Tw @ V(-.2, 1.2, .6), (5.0, 4.4, 4.4), 'iron', R=s.Tw)
-    c.blob(el, 3.0, 'trim')
-    c.hull(q(6.2), drum(5.2, 4.8), 'iron', R=B); c.hull(q(9.8), drum(6.1, 1.6), 'teal', R=B); c.hull(q(2.4), drum(5.7, .9), 'trim', R=B)
-    s.hands[1] = hand; s.fist = q(17)
+    q = lambda x, y=0, z=0: el + B @ V(x, y, z); dark = hexc('242c44')
+    c.tube([sh, el], [2.2], 'dark'); c.tube([lerp(sh, el, .5) + V(0, 0, 1), lerp(sh, el, .9) + V(0, 0, 1)], [1.5], 'iron')          # a piston on the joint
+    c.blob(sh + s.Tw @ V(-.2, 1.4, .8), (5.4, 4.8, 4.6), 'plate', R=s.Tw); c.blob(sh + s.Tw @ V(.2, .6, 5.2), (1.5, 1.5, .8), 'trim', R=s.Tw)
+    c.blob(el, 3.5, 'iron')
+    c.hull(q(5.6), drum(4.5, 4.8), 'plate', R=B)
+    if coils:
+        for x in (2.0, 7.0): c.tube([q(x + 1.6 * np.cos(a), 5.0 * np.cos(a), 5.0 * np.sin(a)) for a in np.linspace(0, 2 * np.pi, 21)], [1.15], 'link')
+    c.hull(q(11.2), drum(5.7, 1.5), 'teal', R=B)
+    s.hands[1] = hand; s.fist = q(18)
     if p.get('open'):                                               # the hand folds away and an eye of light comes out
-        c.hull(q(13.4), drum(4.2, 2.6), 'dark', R=B); c.hull(q(16.6), drum(5.6, 1.4), 'trim', R=B); c.blob(q(17.6), (2.4, 4.4, 4.4), 'lamp', R=B); s.fist = q(20)
+        c.hull(q(14.4), drum(4.2, 2.4), 'dark', R=B); c.hull(q(17.8), drum(6.0, 1.6), 'trim', R=B); c.blob(q(19), (2.4, 4.7, 4.7), 'lamp', R=B); s.fist = q(22)
     else:
-        c.hull(q(14.4), slab(3.4, 4.4, 4.6, 1.6), 'dark', R=B)
-        for y in (3.6, 0, -3.6): c.tube([q(14.2, y, 4.4), q(18.4, y, 4.2), q(18.8, y, -1)], [1.7, 1.9, 1.7], 'iron')      # knuckles one below the other
-        c.tube([q(12.6, 5.0, 3), q(16.6, 5.6, 5.2)], [1.9, 1.6], 'iron')
+        c.hull(q(15.4), slab(3.0, 4.8, 4.6, 1.6), 'iron', R=B); c.hull(q(19.6), slab(2.4, 5.2, 4.6, 1.4), 'fist', R=B)          # back of the hand, then the fingers bent over
+        c.tube([q(14.0, 4.6, 3.6), q(17.8, 5.4, 5.0)], [1.9, 1.6], 'plate')                                                       # thumb
+        look = c.toward(1); look = look / np.linalg.norm(look)
+        for y in (2.4, -.2, -2.8): s.line(q(18.0, y) + look * 5.4, q(22.4, y) + look * 5.4, dark)
     return q, d
 
 
@@ -71,12 +78,9 @@ def dress(s):
     if p.get('tool'):
         g = left + V(1, 1, 1); c.tube([g + V(-1.4, -3, 0), g + V(3.4, 7, 0)], [1.3], 'steel')
         for z in (-1, 1): c.tube([g + V(3.4, 7, 0), g + V(4 + 2.2 * z, 10.4 - 1.0 * z, 0)], [1.6], 'steel')
-    q, d = machine_arm(s); s.off = s.tip = s.fist; s.hilt = q(4)
+    q, d = machine_arm(s, not worn and not p.get('open') and p.get('whip') is None); s.off = s.tip = s.fist; s.hilt = q(4)
     if worn: chain(c, [s.at((w * np.cos(a) * 1.25 + .6, 8.4 - 4.6 * np.sin(a), 8.2 * np.sin(a))) for a in np.linspace(-1.2, 1.5, 14)])
-    elif p.get('open'): chain(c, [s.at((5.6 * np.cos(t), 2.4 - 7 * np.sin(np.pi * (t + .5) / 2.6), 6.8)) for t in np.linspace(-.5, 2.1, 16)])     # out of the way, at her belt
-    elif p.get('whip') is None:                                    # it hangs from the wrist to the elbow in one large bow
-        a, b = q(15, 0, 4), s.at((-1.5, 2.4, 6.5)); chain(c, [a + (b - a) * t + V(-7 * np.sin(np.pi * t), -5 * np.sin(np.pi * t), 1.5) for t in np.linspace(0, 1, 16)])
-    else:
+    elif p.get('whip') is not None:
         k = p['whip']; a = s.fist; pts = [a + V(40 * k * t, 8 * np.sin(t * 7) * (1 - t) * k - 16 * (1 - k) * t, 0) for t in np.linspace(0, 1, 30)]; chain(c, pts)
         e = pts[-1]; c.tube([e, e + V(4, 4, 0), e + V(8.5, 1, 0), e + V(7, -4, 0)], [2.0, 1.8, .7], 'steel'); s.tip = e
     c.blob(s.neck + s.T @ V(-.4, -1.0, 0), (6.6, 2.8, 7.2), 'scarf', R=s.T); c.blob(s.neck + s.T @ V(5.4, -1.6, 2.2), 1.9, 'trim')
@@ -94,7 +98,7 @@ def dress(s):
 def draw(p): return rig.render(p, BUILD, MATS, dress)
 
 
-IDLE = pose(handR=(8, 19.5, 12), handL=(17, 27, -6), footR=(-7.5, 0, 4.5), footL=(7, 0, -4), elbowR=(-1, -.2, .6))
+IDLE = pose(handR=(9.5, 22.5, 13), handL=(22, 30, -6), footR=(-7.5, 0, 4.5), footL=(7, 0, -4), elbowR=(-1, -.2, .6))
 
 
 def poses():

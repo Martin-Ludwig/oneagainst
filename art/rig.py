@@ -38,13 +38,22 @@ class Rig:
         old = V(*p['pelvis']); To = rot('z', -p['lean']) @ rot('y', p['twist'])
         s.bob = p['bob']
         s.neck = s.at((.8, b['torso'] + s.bob, 0)) + s.U @ V(0, b['neck'], 0)
-        s.hands, s.sh = {}, {}
+        s.hands, s.sh, s.marks = {}, {}, []
         for side, name in ((-1, 'handL'), (1, 'handR')):
             was = old + To @ V(.1, 13.2, 6.2 * side)
             sh = s.at((.1, b['sho_y'] + s.bob, b['sho'] * side))
             s.sh[side] = sh; s.hands[side] = sh + (V(*p[name]) + V(0, s.bob * .6, 0) - was) * (b['arm'] / 7.6)
 
     def at(s, v): return s.pel + s.Tw @ V(*v)
+
+    def line(s, a, b, color):
+        """One pixel wide from a to b, as far as nothing lies in front of it. Lines are drawn last."""
+        n = max(int(np.linalg.norm(s.c.view(b) - s.c.view(a)) * 1.5), 1); s.marks += [(lerp(a, b, i / n), color) for i in range(n + 1)]
+
+    def draw_lines(s):
+        for p, color in s.marks:
+            x, y = s.c.project(p); X, Y = int(np.floor(x)), int(np.floor(y)); k = 4
+            if 0 <= X < W and 0 <= Y < H and s.c.z[Y * k + 2, X * k + 2] < s.c.view(p)[2] + .8: s.c.dots.append((X, Y, 1, 1, color))
 
     def legs(s, mat, boot, cuff=None, high=.28, shin=None):
         c, p, b = s.c, s.p, s.b
@@ -125,7 +134,7 @@ class Rig:
 
 def render(p, build, mats, dress):
     """dress draws somebody on the rig and sets where light gathers: hilt, tip and off."""
-    c = Canvas(W, H, OX, OY, yaw=30, pitch=8); c.world = np.eye(3) * SIZE_UP; c.stretched = True; s = Rig(c, p, BUILD | build); dress(s)
-    img, twin = c.finish(MATS | mats, front=1)
+    c = Canvas(W, H, OX, OY, yaw=30, pitch=8); c.world = np.eye(3) * SIZE_UP; c.stretched = True; s = Rig(c, p, BUILD | build); dress(s); s.draw_lines()
+    img, twin = c.finish(MATS | mats, front=1, crisp=True)
     at = lambda v: (lambda q: [round(float(q[0] - OX), 1), round(float(q[1] - (H - OY)), 1)])(c.project(v))
     return img, twin, dict(hilt=at(s.hilt), tip=at(s.tip), off=at(s.off))

@@ -33,10 +33,10 @@ if __name__ == '__main__':
     BACK, PALE = (74, 64, 82, 255), (226, 216, 208, 255); font = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 20)
     S = Image.new('RGBA', (1600, 1230), BACK); d = ImageDraw.Draw(S); d.rectangle((0, 960, 1600, 1230), fill=PALE)
     put(S, him('idle')[0], 420, 540, 6); put(S, her('idle')[0], 1180, 540, 6)
-    for x, a, t in ((130, him('shoot'), 'schießt'), (380, him('stab'), 'sticht zu'), (640, him('rest'), 'Dolch steckt'), (850, her('shoot'), 'Arm als Kanone'), (1040, her('block'), 'Schild'), (1210, her('whip'), 'Kette'), (1480, her('rest'), 'Kette umgehängt')):
+    for x, a, t in ((130, him('shoot'), 'schießt'), (380, him('stab'), 'sticht zu'), (640, him('rest'), 'Dolch steckt'), (850, her('shoot'), 'Arm als Kanone'), (1030, her('block'), 'Schild'), (1210, her('whip'), 'Kette'), (1480, her('rest'), 'Kette umgehängt')):
         put(S, a[0], x, 880, 3); d.text((x, 910), t, font=font, fill=(255, 244, 220, 255), anchor='ma')
     for x, a in ((280, him('idle')), (560, him('shoot')), (1000, her('idle')), (1240, her('whip'))): put(S, a[0], x, 1200, 3, True)
-    S.convert('RGB').save(f'{OUT}/duo-2.png')
+    S.convert('RGB').save(f'{OUT}/duo-3.png')
     S = Image.new('RGB', (1290, 490), PALE[:3])
     for i, im in enumerate((fight('meadow', 'hopper', him('shoot'), her('idle'), 'gun', True), fight('graveyard', 'zombie', her('shoot'), him('idle'), 'scan'), fight('cinder', 'wick', him('stab'), her('idle')), fight('jungle', 'ape', her('block'), him('idle')))): S.paste(im, (i % 2 * 650, i // 2 * 250))
-    S.save(f'{OUT}/duo-2-im-kampf.png')
+    S.save(f'{OUT}/duo-3-im-kampf.png')
