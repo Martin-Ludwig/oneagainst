@@ -13,7 +13,7 @@ MATS = STREET | {
 }
 W, H, OX, OY = 172, 128, 92, 12
 SIZE = (W, H, OX, OY)
-BASE = dict(pos=(0, 0, 0), lean=4, twist=0, handN=(27, 34, 25), handF=(25, 38, -22), pole=82.0, grip=20.0, rope=0.0, nod=0, turn=0, eyes='open',
+BASE = dict(pos=(0, 0, 0), lean=4, twist=0, handN=(-9, 36, 43), handF=(28, 40, -22), pole=90.0, grip=20.0, rope=0.0, nod=0, turn=0, eyes='open',
             footN=(-3, 0, 11), footF=(5, 0, -10), body=0, shift=(0, 0, 0), fly=0.0, spin=0.0, bright=0.0, phase=0.0, free=0.0)
 
 
@@ -53,15 +53,12 @@ def draw(p):
     c.blob(tw((-3, 34, 0)), (13.5, 10, 20.5), 'coat', R=T)
     c.hull(tw((-1, 10, 0)), drum(1.6, 18.4, 14), 'black', R=T); c.hull(tw((16.6, 10, 0)), slab(1.6, 3.0, 4.0, .8), 'brass', R=T)
     c.hull(tw((13.2, 25, 0)), slab(1.6, 11, 6.4, .8), 'black', R=T)
-    for y in (17, 23, 29): c.blob(tw((15.2, y, -3.4)), 1.3, 'brass')
-    c.tube([tw((14.8, 35, 6.0)), tw((15.8, 14, 6.6))], [1.3], 'mg1'); c.tube([tw((14.8, 35, -6.0)), tw((15.8, 14, -6.6))], [1.3], 'mg0')
-    c.tube([tw((6.5 + 6.5 * np.cos(a), 39 - 1.6 * np.cos(a), 15 * np.sin(a))) for a in np.linspace(0, 2 * np.pi, 21)], [4.4], 'fur')    # a collar of fake fur
+    c.tube([tw((4.5 + 9.5 * np.cos(a), 37 - 2.4 * np.cos(a), 16.5 * np.sin(a))) for a in np.linspace(0, 2 * np.pi, 21)], [4.4], 'fur')    # a collar of fake fur
 
     # hardly a neck, hardly a face, but a visor
-    F = T @ rot('y', -24 + p['turn']) @ rot('z', -p['nod']); hd = tw((5.5, 48, 0)); h = lambda v: hd + F @ np.array(v, float)
+    F = T @ rot('y', -24 + p['turn']) @ rot('z', -p['nod']); hd = tw((6.5, 51, 0)); h = lambda v: hd + F @ np.array(v, float)
     c.hull(h((0, -3, 0)), slab(8.2, 6.4, 8.2, 3.6), 'skin', R=F); c.blob(h((-.5, 3, 0)), (8.8, 8.2, 8.8), 'skin', R=F)
     c.hull(h((3.2, -7.0, 0)), slab(6.4, 3.4, 7.0, 2.4), 'skin', R=F)
-    c.tube([h((-7, 6.5, 0)), h((-2, 11.0, 0)), h((4, 10.4, 0))], [1.8, 2.8, 1.6], 'fur')         # what is left of his hair
     c.hull(h((3.0, 2.0, 0)), slab(7.8, 4.0, 9.8, 1.8), 'black', R=F)
     if p['eyes'] == 'shut': c.hull(h((10.6, 1.4, 0)), slab(.6, .6, 8.2, .1), 'mg0', R=F)
     else:
@@ -69,7 +66,7 @@ def draw(p):
         c.hull(h((10.6, 2.0, 0)), slab(.7, 2.4, 8.4, .4), 'mg1', R=F); c.hull(h((3.6, 2.0, 9.6)), slab(6.4, 1.6, .7, .3), 'mg0', R=F)
         q = 0 if f else 5.5 * np.sin(2 * np.pi * p['phase']); c.hull(h((11.4, 2.0, q)), slab(.6, 2.4 if f else 1.6, 6.6 if f else 2.4, .3), 'mg2', R=F)
     c.dot(h((10, -7.4, .5)), 5, 1, hexc('3c1430'))
-    c.blob(h((-1, -.5, 9.4)), (2.4, 2.6, 1.4), 'chrome'); c.tube(bezier([h((-1, -2, 10)), h((-4, -9, 11)), tw((-2, 34, 13))], 6), [.8], 'chrome')
+    c.blob(h((-1, -.5, 9.4)), (2.4, 2.6, 1.4), 'chrome')
 
     # the pole of the rope that nobody gets past
     a = p['pole']; near = arm(p['handN'], 1); D = rot('z', a); g = lambda v: near + D @ np.array(v, float); k = p['grip']; L = 45
@@ -92,7 +89,7 @@ def frames():
     F = {'idle': []}
     for i in range(6):                                        # he breathes, and that is all he does
         t = i / 6; s, k = np.sin(2 * np.pi * t), np.cos(2 * np.pi * t)
-        F['idle'].append(pose(pos=(0, .8 * s, 0), lean=4 + s, handN=(27, 34 + s, 25), handF=(25 + k, 38 + s, -22), pole=82 + 1.5 * s, rope=.05 + .06 * k, phase=t, nod=2 * k))
+        F['idle'].append(pose(pos=(0, .8 * s, 0), lean=4 + s, handN=(-9, 36 + s, 43), handF=(28 + k, 40 + s, -22), pole=90 + 1.5 * s, rope=.05 + .06 * k, phase=t, nod=2 * k))
     idle = F['idle'][0]; go, back = sheet(idle, mix)
     a = pose(pos=(-6, 0, 0), lean=-10, twist=-26, handN=(-20, 58, 24), pole=-38, grip=24, handF=(30, 44, -16), footN=(-12, 0, 11), eyes='fierce', rope=.3)
     F['wind'] = go(a)

@@ -10,7 +10,6 @@ MATS = STREET | {
     'mustard': (R('4c2828', '8c5028', 'd08c30', 'f8c850', 'fff0a8'), .3),
     'tights': (R('10102c', '20204c', '383c74', '6068a8', 'a4b0e0'), .3),
     'boot':  (R('2c1430', '5c2444', 'a03c54', 'e06c68', 'ffb8a0'), .5),
-    'wire1': (R('0c3048', '146878', '20a4a8', '58dcd0', 'c8fff0'), .5),
     'wire2': (R('400c44', '801c68', 'c83088', 'f868a8', 'ffc8e0'), .5),
 }
 W, H, OX, OY = 158, 122, 80, 12
@@ -18,7 +17,10 @@ SIZE = (W, H, OX, OY)
 BASE = dict(pos=(0, 0, 0), lean=6, twist=0, handN=(17, 35, 13), handF=(21, 39, -10), footN=(-5, 0, 7), footF=(6, 0, -6), nod=0, turn=0, eyes='open', jaw=0.0,
             hair=0.0, rise=0.0, reach=0.0, wave=0.0, screen=1.0, key=0.0, charge=0.0, shot=0.0, body=0, shift=(0, 0, 0), phase=0.0)
 # where each strand starts on her head and how it falls: height, side, length, color
-STRANDS = [(8.5, -4, 30, 'wire2'), (5, -7.5, 27, 'wire1'), (9.6, 0, 34, 'wire1'), (1, -5, 25, 'wire2'), (8.5, 4, 32, 'wire2'), (1.5, 5.5, 28, 'wire1'), (5.5, 7.8, 29, 'wire2')]
+STRANDS = [(8.5, -4, 30, 'wire2'), (9.6, 0, 34, 'wire2'), (2, -6, 26, 'wire2'), (8.5, 4, 32, 'wire2'), (3.5, 7.2, 28, 'wire2')]
+
+
+BIG = 1.18      # her head, so that the face can be read in a fight
 
 
 def pose(**kw): return make(BASE, **kw)
@@ -35,53 +37,50 @@ def draw(p):
         foot = np.array(foot, float); hip = at((0, 0, 4.4 * s)); k, e = ik(hip, foot + (-1, 6, 0), 13, 12, (1, .2, .25 * s))
         c.tube([hip, k], [4.4, 3.2], 'tights'); c.tube([k, e], [3.1, 2.6], 'tights')
         c.tube([lerp(k, e, .45), e], [3.8, 4.0], 'boot'); c.hull(foot + (2, 3.0, 0), slab(6.4, 3.0, 4.0, 1.8), 'boot'); c.hull(foot + (2, .9, 0), slab(6.8, 1.1, 4.4, .4), 'cy1' if s > 0 else 'cy0')
-        c.blob(k + (1.6, 0, 0), (2.4, 3.0, 3.0), 'mustard' if s > 0 else 'jade')
 
     def arm(hand, s):
         sh = tw((0, 18, 9.5 * s)); hand = o + B @ (np.array(hand, float) - (0, 28, 0)); el, hand = ik(sh, hand, 12, 12.5, (-.5, -.8, .5 * s)); d = (hand - el) / (np.linalg.norm(hand - el) + 1e-6)
-        a, b = ('plum', 'mustard') if s > 0 else ('jade', 'jade')
+        a, b = ('jade', 'jade') if s > 0 else ('mustard', 'mustard')
         c.blob(sh, (5.0, 4.8, 4.6), a); c.tube([sh, el], [4.6, 4.4], a); c.tube([el, lerp(el, hand, .72)], [4.4, 5.2], b); c.tube([lerp(el, hand, .72), lerp(el, hand, .78)], [5.4], 'black')
         c.blob(hand + d, (2.9, 2.7, 2.7), 'skin')
         return hand, d
     fh, fd = arm(p['handF'], -1)
     c.tube([fh + fd * 2, fh + fd * 5.5], [1.4, 1.0], 'skin')
 
-    F = T @ rot('y', -24 + p['turn']) @ rot('z', -p['nod']); hd = tw((3.5, 33, 0)); h = lambda v: hd + F @ np.array(v, float)
+    F = T @ rot('y', -24 + p['turn']) @ rot('z', -p['nod']); hd = tw((3.5, 34.5, 0)); h = lambda v: hd + F @ np.array(v, float) * BIG
     ends = []
     def strands(front):                                       # her hair knows what she wants before she does
         for i, (y, z, L, mat) in enumerate(STRANDS):
-            if (i >= 4) != front: continue
+            if (i >= 3) != front: continue
             root = h((-5.5 + .25 * y, y, z)); w = np.sin(2 * np.pi * p['wave'] + i * 1.7); sd = z / 8
             fall = [root, root + (-9, 5 + 1.2 * w, 2 * sd), root + (-14 - 2 * w, -L * .5, 5 * sd), root + (-9 - 3.0 * w - i % 3 * 2.4, -L, 7 * sd)]
             up = [root, root + (-12, 9, 3 * sd), root + (-17 + 2 * w - i % 4 * 2, 13 + 3 * i, 9 * sd), root + (-6 + 4 * w - i * 1.2, 15 + 3.4 * i, 12 * sd)]
             out = [root, root + (-10, 13 + i, 3 * sd), root + (12, 23 + 2 * i, 8 * sd), root + (27 + (i * 5) % 9, 3 + 3.4 * (i - 3), 9 * sd)]
             q = [lerp(lerp(a, b, p['rise']), k, p['reach']) for a, b, k in zip(fall, up, out)]
-            s = bezier(q, 13); c.tube(s, [1.9, 1.8, 1.6], mat); d = s[-1] - s[-2]; d /= np.linalg.norm(d) + 1e-6
-            c.tube([s[-1], s[-1] + d * 2.4], [2.4], 'black'); tip = s[-1] + d * 4.6; hue = 'cy' if mat == 'wire1' else 'mg'
+            s = bezier(q, 13); c.tube(s, [2.8, 2.6, 2.0], mat); d = s[-1] - s[-2]; d /= np.linalg.norm(d) + 1e-6
+            c.tube([s[-1], s[-1] + d * 2.4], [2.4], 'black'); tip = s[-1] + d * 4.6; hue = 'cy'
             if p['charge'] > 0: orb(c, tip, 1.5 + 1.7 * p['charge'], hue)
-            else: c.blob(tip, 1.3, 'chrome')
+            else: c.blob(tip, 1.8, 'cy1')
             ends.append(tip)
     strands(False)
 
-    # a jacket sewn from five others
+    # a jacket and the sleeve of another one
     c.hull(tw((0, 1, 0)), drum(3.4, 6.6, 12), 'tights', R=T)
-    c.hull(tw((-.5, 11, 0)), slab(6.8, 9.2, 9.2, 3.4), 'jade', R=T)
-    c.hull(tw((6.2, 13, -4.6)), slab(.9, 6.0, 3.6, .4), 'mustard', R=T); c.hull(tw((6.0, 6.0, 4.8)), slab(.9, 3.6, 3.6, .4), 'plum', R=T); c.hull(tw((-1, 13, 9.2)), slab(4.0, 4.6, .8, .4), 'mustard', R=T); c.hull(tw((0, 5, 9.0)), slab(5.4, 2.4, .8, .4), 'boot', R=T)
-    for y in (5, 9, 13, 17): c.dot(tw((7.4, y, .4)), 1, 2, hexc('c8f8f0'))
+    c.hull(tw((-.5, 11, 0)), slab(6.8, 9.2, 9.2, 3.4), 'mustard', R=T)
+    c.hull(tw((6.2, 7, -3.6)), slab(.9, 4.0, 4.0, .4), 'plum', R=T)                           # one patch is enough
     c.hull(tw((-.4, 1.8, 0)), drum(1.3, 9.4, 12), 'black', R=T)
     c.tube([tw((.5 + 5.6 * np.cos(a), 21.4 - np.cos(a), 6.8 * np.sin(a))) for a in np.linspace(0, 2 * np.pi, 17)], [2.6], 'plum')
     c.tube([tw((1, 21, 0)), hd + (0, -5, 0)], [2.8], 'skin')
 
-    c.blob(h((-1.4, 2.4, 0)), (8.8, 9.0, 9.2), 'black', R=F)                                 # shaved, except for the sockets
-    c.blob(h((1.2, .2, 0)), (8.4, 8.6, 8.2), 'skin', R=F); c.blob(h((4.4, -4.6, 0)), (4.6, 3.6, 4.6), 'skin', R=F)
-    c.tube([h((7.0, 7.6, 6)), h((8.8, 8.0, 1)), h((7.6, 8.2, -6))], [2.4, 2.9, 2.0], 'wire2')
-    for z, g in ((4.6, 3.7), (-4.3, 3.5)): c.hull(h((8.0, 8.2, z)), disc(1.7, g, 12), 'black', R=F); c.hull(h((9.2, 8.2, z)), disc(1.2, g - 1.1, 12), 'cy1', R=F); c.dot(h((10.6, 9.0, z)), 1, 1, hexc('ffffff'))
+    c.blob(h((-1.4, 2.4, 0)), np.array((8.8, 9.0, 9.2)) * BIG, 'black', R=F)                                 # shaved, except for the sockets
+    c.blob(h((1.2, .2, 0)), np.array((8.4, 8.6, 8.2)) * BIG, 'skin', R=F); c.blob(h((4.4, -4.6, 0)), np.array((4.6, 3.6, 4.6)) * BIG, 'skin', R=F)
+    c.tube(bezier([h((3, 8.4, 7.4)), h((8.6, 9.6, 5)), h((8.4, 9.2, -5)), h((3, 8.4, -7.4))], 9), [2.2, 2.6, 2.2], 'wire2')
     ink = hexc('28103c')
     for z in (4.4, -3.6):
         q = h((9.0, .8, z))
         if p['eyes'] == 'shut': c.dot(q, 4, 1, ink); continue
-        c.dot(q, 3, 4, ink); c.dot(q, 1, 2, hexc('50f0e0'), dy=1)
-        if p['eyes'] == 'fierce': c.dot(q, 4, 1, ink, dy=-3, dx=-1 if z > 0 else 0)
+        c.dot(q, 4, 5, ink); c.dot(q, 2, 3, hexc('50f0e0'), dy=1)
+        if p['eyes'] == 'fierce': c.dot(q, 5, 1, ink, dy=-4, dx=-1 if z > 0 else 0)
     c.dot(h((8.8, -4.8, .4)), 3, 1 + int(2 * p['jaw']), hexc('8c2444')); c.dot(h((7.2, -2, 6.6)), 2, 1, hexc('f08078'))
     c.blob(h((0, -.5, 8.4)), (2.2, 2.6, 1.2), 'mustard')
     strands(True)
