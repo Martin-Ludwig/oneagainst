@@ -69,7 +69,7 @@ func (h *hud) tale(p *core.Profile, part *core.Part) {
 	}
 	h.text(part.Name, 32, 344, 3, 0, gold)
 	y := h.paragraph(part.Clue, 32, 374, 2, 0, wide, ivory)
-	y = h.paragraph(part.Speaker+": "+part.Line, 32, y+3, 2, 0, wide, rl.ColorLerp(ivory, locked, 0.4))
+	y = h.paragraph(part.Lines[len(part.Lines)-1], 32, y+3, 2, 0, wide, rl.ColorLerp(ivory, locked, 0.4))
 	h.text(part.Log, 32, y+3, 2, 0, locked)
 }
 
@@ -99,12 +99,16 @@ func (h *hud) found(g *core.Game, d *core.Discovery, view *scene) {
 		h.lot(fmt.Sprintf(core.TextLot, p.PartsFound()), heroX+80, 222, sin(float32(view.now.Seconds())*1.6)*3, in)
 	}
 
+	if d.Talk.Speaking() {
+		h.say(d.Talk.Words)
+		h.skip(1)
+		return
+	}
 	box(0, 326, screenWidth, 154, with(ink, 0.9))
 	box(0, 326, screenWidth, 3, gold)
 	h.text(part.Name, 20, 342, 4, 0, gold)
 	h.text(p.PartCount(), 620, 348, 3, 1, ivory)
-	y := h.paragraph(part.Clue, 20, 384, 2, 0, 420, rl.White)
-	h.paragraph(part.Speaker+": "+part.Line, 20, y+6, 2, 0, 420, rl.ColorLerp(ivory, locked, 0.4))
+	h.paragraph(part.Clue, 20, 384, 2, 0, 420, rl.White)
 	if b := d.Buttons[0]; !b.Disabled {
 		r := b.Area
 		box(float32(r.X)+2, float32(r.Y)+4, float32(r.W)-10, float32(r.H)-12, ivory)

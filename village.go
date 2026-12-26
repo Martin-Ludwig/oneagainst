@@ -61,7 +61,9 @@ func (h *hud) village(g *core.Game, v *core.Village, view *scene) {
 	h.leave(0.9)
 	h.text(v.Spot.Title(), 84, 24, 4, 0, ivory)
 	h.purse(g.Profile)
-	h.paragraph(v.Line, 320, 66, 2, 0.5, 600, ivory)
+	if !v.Talk.Speaking() {
+		h.paragraph(v.Line, 320, 66, 2, 0.5, 600, ivory)
+	}
 	done := g.Profile.QuestsDone()
 	for i, note := range [...]string{"Supplies and material", "Help people", "Better equipment"} {
 		b := v.Buttons[i]
@@ -97,6 +99,7 @@ func (h *hud) village(g *core.Game, v *core.Village, view *scene) {
 	if v.Selected == 3 {
 		h.frame(v.ButtonList)
 	}
+	h.chat(&v.Talk)
 }
 
 // ready is a small star around x, y: a reward waits.
@@ -218,13 +221,10 @@ func (h *hud) quests(g *core.Game, b *core.QuestBoard, view *scene) {
 	for i := range b.Rows {
 		row, a := &b.Rows[i], b.Buttons[i].Area
 		x, y, w, height := float32(a.X), float32(a.Y), float32(a.W), float32(a.H)
-		if said := row.Thanks; said != nil {
-			h.thanks(g, said, x, y, w, height)
-			continue
-		}
 		h.request(g, &row.Errand, row.Host, x, y, w, height)
 	}
 	h.selection(b.ButtonList)
+	h.chat(&b.Talk)
 }
 
 // request is the card with what somebody asks for and how far it is.
@@ -267,24 +267,6 @@ func (h *hud) townBack(s *core.Spot, view *scene, dim float32) {
 	}
 	rl.DrawTexturePro(t, rl.Rectangle{Width: screenWidth / pixel, Height: screenHeight / pixel}, rl.Rectangle{Width: screenWidth, Height: screenHeight}, rl.Vector2{}, 0, rl.White)
 	box(0, 0, screenWidth, screenHeight, with(ink, 1-dim))
-}
-
-// thanks is what somebody says after a part of a tale, on the card of the quest.
-func (h *hud) thanks(g *core.Game, q *core.Quest, x, y, w, height float32) {
-	box(x, y, w, height, amber)
-	size, step, at := float32(3), float32(26), y+36
-	if height < 120 {
-		size, step, at = 2, 20, y+30
-	}
-	h.write(q.Who, x+16, y+10, 2, 0, 0, voiceColor(q.Who, ink))
-	for _, line := range lines(q.Thanks, size, w-32) {
-		h.write(line, x+16, at, size, 0, 0, ink)
-		at += step
-	}
-	low := y + height - 28
-	h.write(core.TextNextQuest, x+16, low, 2, 0, 0, ink)
-	h.chapters(q, x+w-16, y+19, ink, ink)
-	h.reward(g, q, x+w-16, low+2, ink)
 }
 
 // chapters draws diamonds in a row up to x, one for every part of a tale and filled up

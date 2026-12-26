@@ -55,7 +55,7 @@ func TestTheFinaleTellsItsStoryOnce(t *testing.T) {
 			if !ok || s.Slide().Key != want[i].Key {
 				t.Fatalf("%T instead of slide %s", g.Screen, want[i].Key)
 			}
-			wait(g, max(slideAfter, s.Slide().Stands)+frame)
+			hearOut(g)
 			tap(t, g, textContinue)
 		}
 	}

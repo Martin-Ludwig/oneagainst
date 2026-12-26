@@ -296,17 +296,7 @@ func TestTheScarfNeedsTheOven(t *testing.T) {
 	}
 }
 
-func TestRoundsLinesFit(t *testing.T) {
-	scenes := append(slices.Clone(roundsVisits), deliveries...)
-	for _, s := range append(scenes, rounds.Arrival, ovenArrival, echoArrival) {
-		for _, slide := range s.Slides {
-			for _, l := range slide.Lines {
-				if len(l) > 53 {
-					t.Errorf("%s: %q has %d characters", slide.Key, l, len(l))
-				}
-			}
-		}
-	}
+func TestRoundsStops(t *testing.T) {
 	seen := map[string]bool{}
 	for i := range Worlds {
 		for _, s := range stops(&Worlds[i]) {

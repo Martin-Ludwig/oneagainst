@@ -22,6 +22,8 @@ func TestWinningPaysOnlyGoldAndXP(t *testing.T) {
 	tap(t, g, textContinue)
 	wait(g, continueAfter+frame)
 	tap(t, g, textContinue) // past the part of the ship
+	wait(g, slideAfter+frame)
+	g.Update(Input{Back: true}, 0) // and what the boss says
 	pastStory(t, g)
 	if _, ok := g.Screen.(*Map); !ok {
 		t.Errorf("screen = %T, want the map after the first victory", g.Screen)

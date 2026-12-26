@@ -177,7 +177,8 @@ func TestQuestsCountAndPay(t *testing.T) {
 	}
 	tap(t, g, TextQuests)
 	b := g.Screen.(*QuestBoard)
-	tap(t, g, b.Buttons[1].Label) // not done yet
+	tap(t, g, b.Buttons[1].Label) // not done yet, but they tell why they ask
+	b.Talk.Lines = nil
 	if p.Gold != 0 {
 		t.Error("a quest pays before it is done")
 	}
@@ -278,8 +279,7 @@ func TestTalesAreToldInOrder(t *testing.T) {
 	}
 }
 
-// The thanks for a part of a tale stay on the board until they are read, but the
-// reward is safe at once.
+// The thanks for a part of a tale wait until they are read, but the reward is safe at once.
 func TestThanksWaitToBeRead(t *testing.T) {
 	g := atVillage(t, Profile{})
 	p := &g.Profile
@@ -288,12 +288,12 @@ func TestThanksWaitToBeRead(t *testing.T) {
 	tap(t, g, TextQuests)
 	b := g.Screen.(*QuestBoard)
 	tap(t, g, q.Text)
-	if b.Rows[1].Thanks != q || p.Gold != q.Gold {
-		t.Fatalf("thanks %v, %d gold", b.Rows[1].Thanks, p.Gold)
+	if !slices.Equal(b.Talk.Lines, q.Thanks) || p.Gold != q.Gold {
+		t.Fatalf("thanks %v, %d gold", b.Talk.Lines, p.Gold)
 	}
 	wait(g, 10*noteShown)
-	tap(t, g, TextNextQuest)
-	if b.Rows[1].Thanks != nil || p.Gold != q.Gold || b.Buttons[1].Label != p.Errands[1].Quest().Text {
+	g.Update(Input{Back: true}, 0)
+	if b.Talk.Speaking() || p.Gold != q.Gold || b.Buttons[1].Label != p.Errands[1].Quest().Text {
 		t.Errorf("the next quest is not there: %+v", b.Buttons[1])
 	}
 }
@@ -301,11 +301,14 @@ func TestThanksWaitToBeRead(t *testing.T) {
 func TestPeopleTalkAboutTheLatest(t *testing.T) {
 	g := NewGame(Options{})
 	p, v := &g.Profile, village()
-	hear := func() string { return g.saying(v)[0] }
+	hear := func() string {
+		_, lines := g.saying(v)
+		return lines[0]
+	}
 	after := func(what string) (all []string) {
 		for _, n := range v.News {
 			if n.After == what {
-				all = append(all, n.Line)
+				all = append(all, n.Lines[0])
 			}
 		}
 		return all
@@ -337,8 +340,13 @@ func TestPeopleTalkAboutTheLatest(t *testing.T) {
 func TestQuestsAreSound(t *testing.T) {
 	keys := map[string]bool{}
 	for _, q := range everyQuest() {
-		if part, _ := q.Part(); (part > 0) != (q.Thanks != "") {
-			t.Errorf("%q: only parts of a tale end with thanks", q.Key)
+		if part, _ := q.Part(); part > 0 && len(q.Thanks) == 0 {
+			t.Errorf("%q: a part of a tale ends without thanks", q.Key)
+		}
+		for _, line := range slices.Concat(q.Asks, q.Thanks) {
+			if Speaker(line) == "" {
+				t.Errorf("%q: nobody says %q", q.Key, line)
+			}
 		}
 		if keys[q.Key] || q.Need < 1 || q.rewardText() == "" {
 			t.Errorf("%q is broken", q.Key)
