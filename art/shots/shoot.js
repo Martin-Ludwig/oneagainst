@@ -30,7 +30,9 @@ server.listen(0, async () => {
   page.on('console', m => /error|panic/i.test(m.text()) && console.log(m.text()));
   await page.goto(`http://127.0.0.1:${server.address().port}/`);
   const wait = ms => page.waitForTimeout(ms);
-  await wait(4000);
+  await wait(3500);
+  await page.mouse.click(320, 240); // past the title
+  await wait(500);
   await require(path.resolve(flow))({
     page, wait,
     shot: name => page.screenshot({path: `${out}/${name}.png`}),
@@ -39,6 +41,8 @@ server.listen(0, async () => {
       await page.evaluate(v => localStorage.setItem('oneagainst.save', v), JSON.stringify(profile));
       await page.reload();
       await wait(3500);
+      await page.mouse.click(320, 240);
+      await wait(300);
     },
   });
   await browser.close();

@@ -60,6 +60,7 @@ server.listen(0, async () => {
     await page.mouse.up(); await run(20);
   };
   for (let i = 0; i < 40; i++) { await page.waitForTimeout(50); await run(1); }
+  await tap(320, 240); // past the title
   await tap(460, 324); // explore
   await tap(...(area > 6 ? [204, 306] : [284, 322])); // a town, because a chosen spot opens when it is tapped again
   await tap(...[[168, 338], [440, 334], [306, 222], [336, 108], [556, 200], [466, 190], [556, 106], [362, 214]][area]);

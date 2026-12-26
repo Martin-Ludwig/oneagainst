@@ -1,4 +1,4 @@
-# One Against - A Hero vs Enemy Game
+# The Adventures of Tau & Riva
 
 Play in the browser (touch): https://martin-ludwig.github.io/oneagainst/
 

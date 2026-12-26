@@ -43,6 +43,8 @@ func draw(g *core.Game, view *scene, h *hud) {
 		h.ship(g, s, view)
 	case *core.Map:
 		h.worldMap(g, s, view)
+	case *core.Opening:
+		h.opening(s, view)
 	case *core.Story:
 		h.story(s, view)
 	case *core.Discovery:

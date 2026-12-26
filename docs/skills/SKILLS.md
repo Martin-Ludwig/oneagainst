@@ -1,4 +1,4 @@
-# One Against: Skills
+# The Adventures of Tau & Riva: Skills
 
 93 Skills in 13 Sets, 104 Stufen (so viele Bilder), 49 Gegner. Alles baut auf denselben 16 Zuständen auf, deshalb bleibt jeder Skill reine Datei.
 
