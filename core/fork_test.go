@@ -29,6 +29,9 @@ func atFork(t *testing.T, g *Game, a Area) *Run {
 // toFork beats everybody until the next fork or the end of the run.
 func toFork(r *Run) {
 	for !r.Forking() && r.Outcome == Fighting {
+		if r.Speaking() {
+			r.skip()
+		}
 		if !r.Between() {
 			r.Enemy.HP = 0
 		}

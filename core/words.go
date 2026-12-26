@@ -56,9 +56,10 @@ func (r *Run) speak() {
 // hailsKey is the same as wordsKey for what the first foe says.
 func hailsKey(a Area) string { return "hails/" + a.ID }
 
-// hails reports whether the first foe of the area has something to say, once.
+// hails reports whether the first foe of the area has something to say: once, and only
+// to those who are new there.
 func (r *Run) hails() bool {
-	return r.Stage == 1 && len(r.Area.Hails) > 0 && !r.Passes() && !r.game.Profile.has(hailsKey(r.Area))
+	return r.Stage == 1 && len(r.Area.Hails) > 0 && !r.Passes() && !r.game.Profile.has(hailsKey(r.Area)) && !r.game.Profile.beaten(r.Area.ID)
 }
 
 // Speaking reports whether the fight waits for the end of the words.

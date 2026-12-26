@@ -73,8 +73,12 @@ var (
 
 // postAreas are the hall with a thousand shelves and the room where everybody waits.
 var postAreas = []Area{
-	{Set: setByID("post"), Teaches: Haste, Forks: Forks{Before: []int{3, 6, 8}, Names: [2]string{"Stairs", "Slide"}, Line: "On the sign: Stairs for letters, slide for parcels."},
-		Supplies: 9, Stages: 10, Gold: 36, Guests: []EnemyKind{ticketGuest, letterboxGuest}, Words: []string{
+	{Set: setByID("post"), Teaches: Haste, Forks: Forks{Before: []int{2, 6, 8}, Names: [2]string{"Stairs", "Slide"}, Line: "On the sign: Stairs for letters, slide for parcels."},
+		Supplies: 9, Stages: 10, Gold: 36, Guests: []EnemyKind{ticketGuest, letterboxGuest}, Hails: []string{
+			"Paper Plane: Let me through, I am urgent.",
+			"Riva: Where do you have to go?",
+			"Paper Plane: Nobody wrote it on me.",
+		}, Words: []string{
 			"Night Mail: No parcel leaves without a name.",
 			"Tau: We want to know who it belongs to.",
 			"Night Mail: The rule says it goes back on the shelf.",
@@ -87,7 +91,7 @@ var postAreas = []Area{
 			{"perfects", perfectsInARow(14)},
 			{"healthy", winHealthy(60)},
 		}},
-	{Set: setByID("waiting"), After: "post", Quest: "flying", Forks: Forks{Before: []int{3, 6, 8}, Names: [2]string{"Aisle", "Queue"}, Line: "Tau: The aisle is quick, but the queue tells stories."},
+	{Set: setByID("waiting"), After: "post", Quest: "flying", Forks: Forks{Before: []int{3, 7, 8}, Names: [2]string{"Aisle", "Queue"}, Line: "Tau: The aisle is quick, but the queue tells stories."},
 		Supplies: 9, Stages: 10, Gold: 36, Opening: waitingOpening, Guests: []EnemyKind{waitingPlane, understudy, stackGuest}, Words: []string{
 			"The String: I hold this parcel shut.",
 			"Riva: Everybody here says it is theirs.",
@@ -148,7 +152,10 @@ var postTale = Tale{
 // postSpots lie around the shell of the snail and before the room with the queue.
 var postSpots = []Spot{
 	{Key: "folds", Name: "Tiebreaker", At: Point{86, 320}},
-	{Key: "counter", Name: "Counter 1", At: Point{244, 308}, Host: true, Lines: []string{"Inspector Stamp: I am only here to hold the door."}},
+	{Key: "counter", Name: "Counter 1", At: Point{244, 308}, Host: true, Lines: []string{"Inspector Stamp: I am only here to hold the door."}, News: []Hearsay{
+		{"post", "Inspector Stamp: The mail has slowed down, so have I."},
+		{"waiting", "The Archivist: I read my post before I eat it."},
+	}},
 	{Key: "blank", Name: "Empty parcel", At: Point{264, 252}, Stop: &Stop{
 		Before: "post", At: Point{286, 244}, Touch: Point{300, 244}, Gold: 130,
 		Hint: "An empty parcel lies on the counter",

@@ -2461,7 +2461,21 @@
     "name": "Room 101",
     "look": "Ein Büro ohne Ende: gleiche Topfpflanzen, gleiche Lampen, Schränke bis zur Decke und eine Uhr kurz vor Feierabend."
    },
-   "enemies": [],
+   "enemies": [
+    {
+     "id": "water_cooler",
+     "name": "Water Cooler",
+     "hp": 150,
+     "power": 34,
+     "pauseMs": 700,
+     "skills": [
+      "office_staple",
+      "office_decaf"
+     ],
+     "look": "Ein Wasserspender mit großer blauer Flasche, in der es blubbert, und einem Pappbecher in der Hand",
+     "trick": "Trinkt sich gesund, solange man ihn plaudern lässt"
+    }
+   ],
    "guests": [
     "clip",
     "paper_stack",

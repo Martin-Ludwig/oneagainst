@@ -100,7 +100,11 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 		view.approved(foe)
 	}
 	h.hidden = r.Enemy.Hides()
-	h.crowded = r.Twist.Shown() && textWidth(r.Twist.Text, 2) > 290
+	wide := float32(290)
+	if r.Ring != nil {
+		wide = 232
+	}
+	h.crowded = r.Twist.Shown() && textWidth(r.Twist.Text, 2) > wide
 	h.duel(view, hero, foe, r.Enemy.Overtime, g.Profile.Rank == 1)
 	if r.Hall != nil {
 		h.quiet(r.Hall)
@@ -160,11 +164,16 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	if e := &r.Enemy; e.Late && e.Since < morningShown && !r.Fleeing() {
 		h.text(core.TextMorning, heroX, 54, 3*pop(e.Since), 0.5, with(gold, 4*(1-float32(e.Since)/float32(morningShown))))
 	} else if t := r.Twist; t.Shown() && !r.Fleeing() {
-		z, c := 2*pop(t.Age), with(gold, 4*(1-float32(t.Age)/float32(core.TwistShown)))
-		if wide := 302 - edge; textWidth(t.Text, 2) > wide { // the right half belongs to the calls of the foe
-			h.paragraph(t.Text, max(heroX, edge+wide/2), under, 2, 0.5, wide, c)
+		show := 4 * (1 - float32(t.Age)/float32(core.TwistShown))
+		z, c, wide := 2*pop(t.Age), with(gold, show), 302-edge
+		if textWidth(t.Text, 2) > wide { // the right half belongs to the calls of the foe
+			x := max(heroX, edge+wide/2)
+			h.backing(lines(t.Text, 2, wide), x, under, show)
+			h.paragraph(t.Text, x, under, 2, 0.5, wide, c)
 		} else {
-			h.text(t.Text, max(onLeft(t.Text, z), textWidth(t.Text, z)/2+edge), under, z, 0.5, c)
+			x := max(onLeft(t.Text, 2), textWidth(t.Text, 2)/2+edge)
+			h.backing([]string{t.Text}, x, under, show)
+			h.text(t.Text, x, under, z, 0.5, c)
 		}
 	} else if r.Enemy.Asleep > 0 && !r.Fleeing() {
 		hint := fmt.Sprintf(core.TextAsleep, core.NapHit)
@@ -205,6 +214,15 @@ func (h *hud) words(r *core.Run) {
 		h.key("B", 624, 36)
 	}
 	h.mark("onward", 610, 466+3*pulse(0.7), 2, solid, with(ivory, in))
+}
+
+// backing is a dark plate behind lines of size 2 around x, where the sky may be bright.
+func (h *hud) backing(lines []string, x, y, alpha float32) {
+	var width float32
+	for _, line := range lines {
+		width = max(width, textWidth(line, 2))
+	}
+	box(x-width/2-8, y-5, width+16, float32(20*len(lines))+10, with(ink, min(alpha, 1)*0.72))
 }
 
 // deed is the only button there is when the story waits for the player.
@@ -500,7 +518,10 @@ func (h *hud) callout(f *core.Fighter, x, y, most float32) {
 func (h *hud) timing(text string, age time.Duration, c rl.Color) {
 	foot := float32(108)
 	if h.crowded { // two lines are said above
-		foot = 122
+		foot = 130
+		if h.gallery {
+			foot = 140
+		}
 	}
 	z := 3 * pop(age)
 	h.text(text, heroX, foot-z*7, z, 0.5, c)

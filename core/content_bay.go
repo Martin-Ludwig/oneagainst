@@ -3,7 +3,6 @@ package core
 import (
 	"fmt"
 	"maps"
-	"strings"
 	"time"
 )
 
@@ -90,13 +89,13 @@ func init() {
 	maps.Copy(nights, bayNights)
 }
 
-func bayForks(easy, hard string) Forks {
-	return Forks{Before: []int{3, 6, 8}, Names: [2]string{easy, hard}, Line: "Emil: The " + strings.ToLower(hard) + " road has the better parcels."}
+func bayForks(easy, hard, line string, before ...int) Forks {
+	return Forks{Before: before, Names: [2]string{easy, hard}, Line: line}
 }
 
 // bayAreas lead past those who guard the color of the town.
 var bayAreas = []Area{
-	{Set: setByID("shore"), After: "rounds", Teaches: Regen, Unspoiled: true, Forks: bayForks("Shallow", "Deep"),
+	{Set: setByID("shore"), After: "rounds", Teaches: Regen, Unspoiled: true, Forks: bayForks("Shallow", "Deep", "Emil: Parcels sink, so look where it is deep.", 3, 7, 9),
 		Supplies: 9, Stages: 10, Gold: 32, Opening: shoreOpening, Guests: []EnemyKind{
 			kindOf("basic", "blue_hopper").strong(36), kindOf("storm", "weathercock").strong(36),
 		}, Words: []string{
@@ -112,7 +111,7 @@ var bayAreas = []Area{
 			{"healthy", winHealthy(90)},
 			{"time", winWithin(65 * time.Second)},
 		}},
-	{Set: setByID("paint"), After: "shore", Quest: "ripples", Forks: bayForks("Dry", "Wet"),
+	{Set: setByID("paint"), After: "shore", Quest: "ripples", Forks: bayForks("Dry", "Wet", "Emil: Fresh paint sticks to every parcel.", 3, 7, 8),
 		Supplies: 9, Stages: 10, Gold: 33, Opening: paintOpening, Guests: []EnemyKind{
 			raincoat.strong(35), kindOf("neon", "patchwork").strong(35), kindOf("basic", "gnome").strong(35),
 		}, Words: []string{
@@ -203,7 +202,12 @@ var bayTale = Tale{
 // baySpots lie around the steps, from where every road begins.
 var baySpots = []Spot{
 	{Key: "quay", Name: "Tiebreaker", At: Point{88, 316}},
-	{Key: "townsteps", Name: "Town Steps", At: Point{300, 244}, Way: []Point{{168, 284}, {232, 272}}, Host: true, Lines: []string{"Mayor: Mind the paint, it is always a little wet."}},
+	{Key: "townsteps", Name: "Town Steps", At: Point{300, 244}, Way: []Point{{168, 284}, {232, 272}}, Host: true, Lines: []string{"Mayor: Mind the paint, it is always a little wet."}, News: []Hearsay{
+		{"shore", "Mayor: Our painter says that you have steady hands."},
+		{"paint", "Mayor: The flag waved at me, so I waved back."},
+		{"skies", "Mayor: On blue mornings I need a second coffee."},
+		{"closing", "Flag Bearer: Two feathers now, please keep it quiet."},
+	}},
 	{Key: "paintline", Name: "Paint line", At: Point{212, 156}, Stop: &Stop{
 		Before: "shore", At: Point{132, 168}, Touch: Point{114, 174}, Supplies: 4,
 		Hint:  "There is a line on the lighthouse",
@@ -272,6 +276,7 @@ var (
 	bayEnding = Scene{Key: "twoskies", Slides: []Slide{
 		{Key: "bluelook", Lines: []string{"Painter: So that is what you look like."}},
 		{Key: "skystroke", Lines: []string{"Painter: Mornings can be blue and evenings Almost.", "Old Blue: Mornings are enough for me."}},
+		{Key: "skystroke", Lines: []string{"Mayor: You won our sky, and you never looked up.", "Tau: I am looking now."}},
 		{Key: "pinkfeather", Lines: []string{"Flag Bearer: One feather is pink again, do not stare."}},
 		{Key: "notepad", Lines: []string{"Postmaster Snail: They said no, and I deliver anyway.", "Riva: Next time, please listen to the no."}},
 		{Key: "railblue", Lines: []string{"Riva: You asked, they said no, and you were kind.", "Tau: I did not know what to do next."}},

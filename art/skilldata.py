@@ -57,6 +57,8 @@ TUNE = {
     ('sparkfly', 'power'): 25, ('deckhand', 'power'): 28, ('old_captain', 'power'): 29, ('old_captain', 'hp'): 286,
     # The bailiffs strike like the foes of the areas before them.
     ('tape_measure', 'power'): 21, ('clip', 'power'): 28, ('surveyor', 'power'): 25, ('surveyor', 'hp'): 180, ('paper_stack', 'power'): 39, ('miss_beige', 'power'): 64, ('archivist', 'power'): 49,
+    # In the depot the last blow of the boss decided, and only slow players lost to it.
+    ('packer', 'power'): 30, ('stopper', 'power'): 28,
     # HP carries over from fight to fight, so hiding was worth more than striking.
     # A shield mostly runs out before it is used up: only the time matters.
     ('wild_shell', 'cooldown'): 14,

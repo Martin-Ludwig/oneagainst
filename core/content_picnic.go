@@ -68,7 +68,7 @@ func init() {
 
 // picnicAreas lie in The Rounds, see sequels.
 var picnicAreas = []Area{
-	{Set: setByID("picnic"), After: "skies", Rank: 18, Forks: Forks{Before: []int{3, 6, 8}, Names: [2]string{"Short grass", "Tall grass"}, Line: "Emil: The tall grass has the better parcels."},
+	{Set: setByID("picnic"), After: "skies", Rank: 18, Forks: Forks{Before: []int{4, 7, 9}, Names: [2]string{"Short grass", "Tall grass"}, Line: "Emil: I dropped half of the post in the tall grass."},
 		Supplies: 9, Stages: 10, Gold: 33, Opening: picnicArrival, Guests: []EnemyKind{
 			kindOf("basic", "gnome").strong(41), kindOf("basic", "hopper").strong(43),
 		}, Words: []string{
