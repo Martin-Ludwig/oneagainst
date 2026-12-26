@@ -60,7 +60,22 @@ func (h *hud) worldMap(g *core.Game, m *core.Map, view *scene) {
 		if done == 100 {
 			c = gold
 		}
-		h.text(fmt.Sprintf(core.TextComplete, done), 84, 46, 2, 0, c)
+		text := fmt.Sprintf(core.TextComplete, done)
+		h.text(text, 84, 46, 2, 0, c)
+		x := 84 + textWidth(text, 2) + 26
+		count := func(sign string, have, all int) { // gold once nothing of it is missing
+			c := ivory
+			if have == all {
+				c = gold
+			}
+			text := fmt.Sprintf("%d/%d", have, all)
+			h.mark(sign, x, 61, 1, solid, c)
+			h.text(text, x+13, 46, 2, 0, c)
+			x += 13 + textWidth(text, 2) + 20
+		}
+		count("trophy", p.AchievementsEarned(m.World), len(m.World.Achievements))
+		found, all := p.SkillsFound(m.World)
+		count("slots", found, all)
 	}
 	h.title(m.ButtonList, m.World.Name, name)
 	h.wealth(g.Profile)
