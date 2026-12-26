@@ -213,6 +213,14 @@ var looks = map[string]look{
 
 	"Baron Magpie": {"magpie", rl.White},
 
+	"Little Wick":   {"wick", rl.White},
+	"Oldest Zombie": {"zombie", rl.Color{R: 190, G: 220, B: 255, A: 255}},
+	"Crypt Spider":  {"spider", rl.Color{R: 200, G: 190, B: 255, A: 255}},
+	"Choir Phantom": {"phantom", rl.Color{R: 255, G: 214, B: 170, A: 255}},
+	"Drum Major":    {"windup", rl.Color{R: 255, G: 214, B: 140, A: 255}},
+	"Noon Cuckoo":   {"cuckoo", rl.Color{R: 255, G: 214, B: 140, A: 255}},
+	"Foreman":       {"polisher", rl.Color{R: 255, G: 190, B: 170, A: 255}},
+
 	"Scrapcat":  {"scrapcat", rl.White},
 	"Doorman":   {"doorman", rl.White},
 	"Patchwork": {"patchwork", rl.White},

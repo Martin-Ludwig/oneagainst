@@ -15,6 +15,7 @@ const (
 type Run struct {
 	ButtonList
 	Area    Area
+	Night   *Night // what is going on there, nil on a plain trip
 	Hero    Fighter
 	Enemy   Enemy
 	Stage   int // 1 to Area.Stages
@@ -32,6 +33,9 @@ type Run struct {
 	Scouted int           // steps done of the task of the scouts, 0 if it has none
 	News    []News        // goals reached in this run
 
+	Turn  int   // grows whenever another enemy steps up within a stage
+	Twist Twist // the surprise of the boss
+
 	Time time.Duration // spent fighting
 
 	xp       int // towards the next level
@@ -41,8 +45,10 @@ type Run struct {
 	fleeAsks time.Duration // time left to confirm
 	chosen   int           // the button that was selected before the pause
 	game     *Game
-	first    bool  // the boss was never beaten before
-	part     *Part // of the ship, if this run brought it back
+	first    bool        // the boss was never beaten before
+	aside    *Enemy      // the boss, while its little ones fight
+	little   []EnemyKind // those that still come
+	part     *Part       // of the ship, if this run brought it back
 
 	// For the challenges and achievements.
 	flawless bool // a fight was won without losing HP
@@ -56,8 +62,9 @@ type Run struct {
 
 func (g *Game) startRun(a Area) {
 	g.Profile.Supplies -= a.Supplies
+	night := g.Profile.tonight(a)
 	g.save()
-	r := &Run{Area: a, Level: 1, Hero: g.Profile.hero(g.Profile.Loadout), game: g}
+	r := &Run{Area: a, Night: night, Level: 1, Hero: g.Profile.hero(g.Profile.Loadout), game: g}
 	r.nextStage()
 	r.layout()
 	g.Screen = r
@@ -66,12 +73,20 @@ func (g *Game) startRun(a Area) {
 func (r *Run) nextStage() {
 	r.Stage++
 	r.Enemy = newEnemy(r.opponent(), r.Stage, r.Stage == r.Area.Stages)
-	l := r.game.Profile.lore()
-	l[r.Area.Teaches] = true
-	r.Enemy.know(l)
+	r.meet()
 	r.Hero.begin(&r.Enemy.Fighter)
 	r.Enemy.begin(&r.Hero)
 	r.Intro = introShown
+}
+
+// meet leaves a new enemy only what is known here.
+func (r *Run) meet() {
+	l := r.game.Profile.lore()
+	if !l[Burn] {
+		r.Enemy.Power += r.Enemy.Power * r.Area.Cold / 100
+	}
+	l[r.Area.Teaches] = true
+	r.Enemy.know(l)
 }
 
 // Between reports whether the run pauses between two enemies.
@@ -184,6 +199,7 @@ func (r *Run) Update(in Input, dt time.Duration) {
 		return
 	}
 	r.LevelUp = max(r.LevelUp-dt, 0)
+	r.Twist.Age += dt
 	r.tell(dt)
 	if r.Outcome != Fighting {
 		r.Ended += dt
@@ -204,7 +220,11 @@ func (r *Run) advance(dt time.Duration) {
 		enemy.recover(dt)
 		r.pause -= dt
 		if r.pause <= 0 {
-			r.nextStage()
+			if r.aside != nil {
+				r.nextLittle()
+			} else {
+				r.nextStage()
+			}
 		}
 		return
 	}
@@ -217,17 +237,24 @@ func (r *Run) advance(dt time.Duration) {
 	hero.advance(dt, &enemy.Fighter)
 	if enemy.Alive() && hero.Alive() {
 		enemy.act(dt, hero, r.game.rng)
+		if m := enemy.Bar.Move; m != nil && m.Rewinds() && enemy.Bar.Charged == 0 {
+			r.say(textMidnight)
+		}
 		enemy.advance(dt, hero)
 	}
 
 	switch {
 	case !hero.Alive():
 		r.Outcome = Lost
+	case !enemy.Alive() && r.aside != nil: // the fight goes on
+		r.pause = littlePause
 	case !enemy.Alive():
 		hero.rest()
 		r.cleared()
+	case len(enemy.little) > 0 && enemy.halved():
+		r.callLittle()
 	}
-	r.watch(!enemy.Alive())
+	r.watch(!enemy.Alive() && r.aside == nil)
 }
 
 // cleared rewards a fallen enemy and moves on, or ends the run after the boss.

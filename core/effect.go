@@ -217,6 +217,8 @@ func (f *Fighter) do(t todo, foe *Fighter) {
 		if foe.sold() {
 			f.give(Shield, t.Amount, f)
 		}
+	case doRewind:
+		f.rewind(foe)
 	case doGainEnergy:
 		f.Energy = addEnergy(f.Energy, t.Amount)
 	case doDrainEnergy:

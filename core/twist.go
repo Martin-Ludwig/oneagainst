@@ -1,0 +1,75 @@
+package core
+
+import (
+	"slices"
+	"time"
+)
+
+// A twist is what a boss keeps for the moment when half of its HP is gone, so that
+// its fight is like no other. It needs no effect that has to be learned:
+//
+//   - One sends its little ones first. They are fought one after the other, and
+//     then it is back as it was.
+//   - One turns back the time for both with a big move that can be interrupted.
+
+// Twist is said when it happens.
+type Twist struct {
+	Text string
+	Age  time.Duration
+}
+
+// say shows the text of a twist.
+func (r *Run) say(text string) { r.Twist = Twist{Text: text} }
+
+// Shown reports whether the text is still to be read.
+func (t Twist) Shown() bool { return t.Text != "" && t.Age < TwistShown }
+
+// halved reports whether the enemy has lost half of its HP.
+func (e *Enemy) halved() bool { return e.Alive() && e.HP*2 < e.MaxHP }
+
+// callLittle lets the boss step aside for its little ones, once.
+func (r *Run) callLittle() {
+	boss := r.Enemy
+	r.little, boss.little = boss.little, nil
+	r.aside = &boss
+	r.say(textLittleOnes)
+	r.nextLittle()
+}
+
+// nextLittle brings the next of the little ones, or the boss once all are beaten.
+func (r *Run) nextLittle() {
+	r.Turn++
+	if len(r.little) == 0 {
+		r.Enemy, r.aside = *r.aside, nil
+		r.Enemy.wait = r.Enemy.pause
+		return
+	}
+	r.Enemy = newEnemy(r.little[0], 1, false)
+	r.little = r.little[1:]
+	r.meet()
+	r.Enemy.begin(&r.Hero)
+	r.Intro = introShown
+}
+
+// moment is how much HP both had at some time.
+type moment struct{ enemy, hero int }
+
+// remember writes down the HP of both, as far back as time can be turned.
+func (e *Enemy) remember(dt time.Duration, hero *Fighter) {
+	if e.sinceMoment += dt; len(e.past) > 0 && e.sinceMoment < momentEvery {
+		return
+	}
+	e.sinceMoment = 0
+	e.past = append(e.past, moment{e.HP, hero.HP})
+	if most := int(turnsBack/momentEvery) + 1; len(e.past) > most {
+		e.past = slices.Delete(e.past, 0, len(e.past)-most)
+	}
+	e.earlier, hero.earlier = e.past[0].enemy, e.past[0].hero
+}
+
+// rewind gives both the HP they had some time ago.
+func (f *Fighter) rewind(foe *Fighter) {
+	for _, who := range []*Fighter{f, foe} {
+		who.change(Hit{HP: who.earlier - who.HP, Tick: true})
+	}
+}

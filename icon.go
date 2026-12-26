@@ -57,7 +57,7 @@ func (h *hud) picture(s *core.Skill, stage int, x, y, size float32, tint rl.Colo
 // pictureShare draws only the lower part of the icon, from below up to share.
 func (h *hud) pictureShare(s *core.Skill, stage int, x, y, size, share float32, tint rl.Color) {
 	left, top, cut := round(x-size/2), round(y-size/2), round(size*(1-share))
-	cells := skillIcons[s.ID]
+	cells := skillIcons[iconOf(s)]
 	if len(cells) == 0 {
 		box(left, top+cut, size, size-cut, tinted(hue(s.Color), tint))
 		if share == 1 {
@@ -159,4 +159,12 @@ func (h *hud) status(s core.Status, x, y, size float32, tint rl.Color) {
 	left, top := round(x-size/2), round(y-size/2)
 	rl.DrawTexturePro(h.skills, src, rl.Rectangle{X: left + 2, Y: top + 2, Width: size, Height: size}, rl.Vector2{}, 0, with(ink, float32(tint.A)/255))
 	rl.DrawTexturePro(h.skills, src, rl.Rectangle{X: left, Y: top, Width: size, Height: size}, rl.Vector2{}, 0, tint)
+}
+
+// iconOf names the picture of a skill. The Timekeeper borrows one of his own set.
+func iconOf(s *core.Skill) string {
+	if s.ID == "keeper_midnight" {
+		return "clock_rewind"
+	}
+	return s.ID
 }

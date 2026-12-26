@@ -1,6 +1,10 @@
 package main
 
-import "oneagainst/core"
+import (
+	"slices"
+
+	"oneagainst/core"
+)
 
 // This file says which pictures belong together. Every device answers these
 // questions about them, in pictures_native.go and pictures_js.go:
@@ -60,6 +64,13 @@ func figuresOf(area *core.Set) []string {
 	names := []string{lookOf(area.Boss.Name).figure}
 	for _, e := range area.Enemies {
 		names = append(names, lookOf(e.Name).figure)
+	}
+	for _, n := range core.NightsOf(area) {
+		for _, e := range append([]core.EnemyKind{n.Champion}, n.Foes...) {
+			if f := lookOf(e.Name).figure; !slices.Contains(names, f) {
+				names = append(names, f)
+			}
+		}
 	}
 	return names
 }

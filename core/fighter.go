@@ -30,6 +30,7 @@ type Fighter struct {
 
 	states    [statusCount]state
 	charging  int           // the chain whose move is in the bar, or was the last one there
+	earlier   int           // HP some seconds ago, as long as the enemy remembers
 	steady    time.Duration // until it can be interrupted again
 	wasLow    bool          // the passives that wait for low HP have worked
 	announces bool          // shows its instant skills in the bar first
@@ -111,7 +112,7 @@ func (f *Fighter) Answers(i int, foe *Fighter) bool {
 	}
 	m := f.Chains[i].Next()
 	inTime := m.Time < foe.Bar.Time-foe.Bar.Charged
-	if foe.Bar.Move.Sells() { // a shield does not help against that
+	if foe.Bar.Move.Sells() || foe.Bar.Move.Rewinds() { // a shield does not help against that
 		return f.Chains[i].Called || inTime && (m.Interrupts() && foe.steady == 0 || m.Gives(Blind) || m.Gives(Decoy))
 	}
 	return inTime && (m.Interrupts() && foe.steady == 0 || m.Gives(Blind) || m.Gives(Decoy) || m.Gives(Shield))

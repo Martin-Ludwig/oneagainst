@@ -112,8 +112,9 @@ const (
 	doGainEnergy     = "gain_energy"
 	doDrainEnergy    = "drain_energy"
 	doLoseHP         = "lose_hp"
-	doTake           = "take" // removes a buff from the foe and makes a shield of it
-	doSell           = "sell" // takes a called skill away and makes a shield of it
+	doTake           = "take"   // removes a buff from the foe and makes a shield of it
+	doSell           = "sell"   // takes a called skill away and makes a shield of it
+	doRewind         = "rewind" // gives both the HP they had some seconds ago
 	doSpeedCooldowns = "speed_cooldowns"
 	doModify         = "modify" // only for passives that always work
 )
@@ -213,6 +214,11 @@ func (m *Move) Aims() bool {
 // Sells reports whether m is an auction of a skill of the foe.
 func (m *Move) Sells() bool {
 	return m.does(func(e Effect) bool { return e.Do == doSell })
+}
+
+// Rewinds reports whether m turns back the time.
+func (m *Move) Rewinds() bool {
+	return m.does(func(e Effect) bool { return e.Do == doRewind })
 }
 
 // Heals reports whether m brings back HP.

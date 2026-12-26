@@ -15,7 +15,7 @@ func TestEveryAreaIsPainted(t *testing.T) {
 		if !ok {
 			t.Errorf("%s has no scenery", a.Place)
 		}
-		for _, e := range append([]core.EnemyKind{a.Boss}, a.Enemies...) {
+		for _, e := range peopleOf(a.Set) {
 			l, ok := looks[e.Name]
 			if !ok || atlas[l.figure]["idle"] == nil || atlas[l.figure]["slash"] == nil {
 				t.Errorf("%s: %s has no figure", a.Place, e.Name)
@@ -30,6 +30,15 @@ func TestEveryAreaIsPainted(t *testing.T) {
 			t.Errorf("%s: no %s or %s among the props", a.Place, s.flower, s.tufts)
 		}
 	}
+}
+
+// peopleOf are all who can be met in an area.
+func peopleOf(set *core.Set) []core.EnemyKind {
+	all := append([]core.EnemyKind{set.Boss}, set.Enemies...)
+	for _, n := range core.NightsOf(set) {
+		all = append(append(all, n.Champion), n.Foes...)
+	}
+	return all
 }
 
 // Without one of these the browser version would never start.

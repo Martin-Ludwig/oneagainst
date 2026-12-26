@@ -18,8 +18,8 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	hero, foe := &r.Hero, &r.Enemy.Fighter
 	view.visit(r.Area.Set)
 	view.still = r.Paused
-	view.follow(hero, foe, r.Stage)
-	progress := float32(1) // the boss comes at dusk
+	view.follow(hero, foe, r.Stage*10+r.Turn) // every enemy steps up anew
+	progress := float32(1)                    // the boss comes at dusk
 	if r.Area.Stages > 1 {
 		progress = float32(r.Stage-1) / float32(r.Area.Stages-1)
 	}
@@ -66,6 +66,9 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 			if !r.Between() {
 				if r.Stage == 1 {
 					h.text(r.Area.Place, heroX, 52, 3, 0.5, with(ivory, show)) // the foe has its name on the other side
+					if r.Night != nil {
+						h.text(r.Night.Name, heroX, 78, 2, 0.5, with(gold, show))
+					}
 				}
 				if !calls(foe) || foe.Last.Age > calloutShown { // its first move is named in the same place
 					h.text(foe.Name, foeX, max(view.dial().top-46, 43), 3, 0.5, with(ivory, show))
@@ -78,6 +81,8 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	}
 	if e := &r.Enemy; e.Late && e.Since < morningShown && !r.Fleeing() {
 		h.text(core.TextMorning, heroX, 54, 3*pop(e.Since), 0.5, with(gold, 4*(1-float32(e.Since)/float32(morningShown))))
+	} else if t := r.Twist; t.Shown() && !r.Fleeing() {
+		h.text(t.Text, heroX, 58, 2*pop(t.Age), 0.5, with(gold, 4*(1-float32(t.Age)/float32(core.TwistShown))))
 	} else if !r.Fleeing() {
 		h.headline(r)
 	}

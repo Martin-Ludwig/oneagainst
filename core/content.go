@@ -2,6 +2,7 @@ package core
 
 import (
 	"fmt"
+	"slices"
 	"time"
 )
 
@@ -128,19 +129,21 @@ const (
 
 	TextResetWarning = "This cannot be undone"
 
-	TextPaused   = "Paused"
-	TextVictory  = "Victory"
-	TextDefeated = "Defeated"
-	TextRunLost  = "Run lost"
-	TextGotAway  = "%s got away"
-	TextMoreLots = "Come back when you have more to sell."
-	TextOnce     = "Going once"
-	TextTwice    = "Going twice"
-	TextNoSale   = "No sale"
-	TextMorning  = "Lot 14: this morning"
-	TextLot      = "Lot %d"
-	TextEarly    = "Perfect"
-	TextTooEarly = "Too early"
+	TextPaused     = "Paused"
+	TextVictory    = "Victory"
+	TextDefeated   = "Defeated"
+	TextRunLost    = "Run lost"
+	TextGotAway    = "%s got away"
+	TextMoreLots   = "Come back when you have more to sell."
+	TextOnce       = "Going once"
+	TextTwice      = "Going twice"
+	TextNoSale     = "No sale"
+	TextMorning    = "Lot 14: this morning"
+	textLittleOnes = "She sends the little ones"
+	textMidnight   = "Midnight turns back 8 seconds"
+	TextLot        = "Lot %d"
+	TextEarly      = "Perfect"
+	TextTooEarly   = "Too early"
 
 	TextFollow      = "Next: %s"
 	TextLasting     = "This fight: %s"
@@ -196,6 +199,7 @@ const (
 	startEnergy        = 5
 	MaxEnergy          = 15
 	stagePause         = time.Second
+	littlePause        = 700 * time.Millisecond // until the next of the little ones
 	introShown         = 1600 * time.Millisecond
 	levelUpShown       = 1400 * time.Millisecond
 	continueAfter      = 800 * time.Millisecond // so that no stray tap skips the result
@@ -501,9 +505,11 @@ const dummyPause = 5 * time.Second
 
 func init() {
 	dummySwing.link()
-	for _, s := range magpieSkills {
+	for _, s := range slices.Concat(magpieSkills, keeperSkills) {
 		s.link()
 	}
+	setByID("clockwork").Boss.own = keeperSkills
+	setByID("fire").Boss.little = []EnemyKind{littleWick, littleWick}
 }
 
 // Area is a place to explore: a row of stages with a boss at the end. Its
@@ -515,6 +521,7 @@ type Area struct {
 	Parts    int // of the ship needed to enter
 	Stages   int
 	Gold     int    // per enemy
+	Cold     int    // so much percent harder the foes strike until the player knows Burn
 	Teaches  Status // the effect the player learns from the first victory, maybe none
 	Duel     bool   // only one fight, against somebody who gets away
 
@@ -533,7 +540,7 @@ var allAreas = []Area{
 		{"stops", stopBigMoves(5)},
 		{"healthy", winHealthy(80)},
 	}},
-	{Set: setByID("fire"), Supplies: 2, Rank: 2, Stages: 10, Gold: 8, Challenges: []Challenge{
+	{Set: setByID("fire"), Cold: 30, Supplies: 2, Rank: 2, Stages: 10, Gold: 8, Challenges: []Challenge{
 		{"boss", beatBoss("Foundry Mother")},
 		{"burn", foeHas(5, Burn, "Burn")},
 		{"hit", hitFor(120)},
@@ -655,6 +662,62 @@ var magpieSkills = []*Skill{
 			{Do: doDamage, Amount: 3, Hits: 4}, {Do: doApply, Status: Slow, Amount: 3, To: byFoe},
 		}},
 	}},
+}
+
+// The surprises of two bosses, see twist.go.
+const (
+	TwistShown  = 2400 * time.Millisecond
+	turnsBack   = 8 * time.Second
+	momentEvery = 500 * time.Millisecond
+)
+
+// littleWick comes out of the Foundry Mother, twice.
+var littleWick = EnemyKind{ID: "little_wick", Name: "Little Wick", HP: 70, Power: 34, Pause: 350 * time.Millisecond, Skills: []string{"fire_gloves"}}
+
+// keeperSkills are what only the Timekeeper can do.
+var keeperSkills = []*Skill{
+	{ID: "keeper_midnight", Name: "Midnight", Slot: Free, Color: "#D9A441", Spark: "#F5EBD0", Cooldown: 14 * time.Second, Stages: []Move{
+		{Name: "Midnight", Time: 3 * time.Second, Big: true, Cast: true, Effects: []Effect{{Do: doRewind, Amount: 8}}},
+	}},
+}
+
+// nights are what else can be going on in an area, by its id. The two that players
+// come back to most have some, with guests from other areas where they fit.
+var nights = map[string][]Night{
+	"ritual": {
+		{
+			Name:     "Zombie walk",
+			Foes:     []EnemyKind{kindOf("ritual", "zombie").strong(20), kindOf("ritual", "zombie").strong(20), kindOf("ritual", "phantom")},
+			Champion: kindOf("ritual", "zombie").strong(20).as("Oldest Zombie", 130, "basic_blade", "basic_poison", "basic_heavy"),
+		},
+		{
+			Name:     "Spider night",
+			Foes:     []EnemyKind{kindOf("wild", "spider").strong(18), kindOf("ritual", "phantom")},
+			Champion: kindOf("wild", "spider").strong(18).as("Crypt Spider", 160, "wild_claw", "wild_viper", "wild_shell"),
+		},
+		{
+			Name:     "Bell choir",
+			Foes:     []EnemyKind{kindOf("ritual", "ghoul"), kindOf("ritual", "phantom")},
+			Champion: kindOf("ritual", "phantom").as("Choir Phantom", 130, "ritual_bell", "ritual_call", "ritual_howl"),
+		},
+	},
+	"clockwork": {
+		{
+			Name:     "Toy parade",
+			Foes:     []EnemyKind{kindOf("clockwork", "windup").strong(20), kindOf("clockwork", "windup").strong(20), kindOf("clockwork", "polisher")},
+			Champion: kindOf("clockwork", "windup").strong(18).as("Drum Major", 150, "clock_gears", "clock_spring", "clock_pendulum"),
+		},
+		{
+			Name:     "Cuckoo hour",
+			Foes:     []EnemyKind{kindOf("clockwork", "cuckoo_bird"), kindOf("clockwork", "cuckoo_bird"), kindOf("clockwork", "polisher")},
+			Champion: kindOf("clockwork", "cuckoo_bird").as("Noon Cuckoo", 150, "basic_jab", "clock_cuckoo", "clock_spring"),
+		},
+		{
+			Name:     "Boiler shift",
+			Foes:     []EnemyKind{kindOf("fire", "bellows").strong(27), kindOf("clockwork", "polisher")},
+			Champion: kindOf("clockwork", "polisher").as("Foreman", 130, "clock_gears", "clock_shell", "clock_pendulum"),
+		},
+	},
 }
 
 // greenSpots are the spots of Green World in the order of the road. An area is

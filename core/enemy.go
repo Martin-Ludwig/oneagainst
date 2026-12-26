@@ -22,6 +22,10 @@ type Enemy struct {
 	Since time.Duration // it is late
 	lot   int           // the skill it called last
 	kept  int           // the hero had kept so many
+
+	little      []EnemyKind // those it sends once half of its HP is gone
+	past        []moment    // the last seconds, the oldest first
+	sinceMoment time.Duration
 }
 
 // newEnemy returns an enemy of the given kind as it appears on a stage.
@@ -38,7 +42,7 @@ func newEnemy(k EnemyKind, stage int, boss bool) Enemy {
 			Power: k.Power + up*enemyPowerPerStage, Energy: startEnergy,
 			Chains: append(equip(k.Skills), chainsOf(k.own)...), announces: true,
 		},
-		pause: k.Pause, wait: k.Pause,
+		pause: k.Pause, wait: k.Pause, little: k.little,
 	}
 }
 
@@ -47,6 +51,7 @@ func newEnemy(k EnemyKind, stage int, boss bool) Enemy {
 func (e *Enemy) act(dt time.Duration, hero *Fighter, rng *rand.Rand) {
 	e.fighting += dt
 	e.bargain(dt, hero)
+	e.remember(dt, hero)
 	if e.fighting >= overtimeAfter {
 		e.fighting -= overtimeEvery
 		e.Power += e.Power * overtimePower / 100
@@ -88,8 +93,8 @@ func (e *Enemy) choose(hero *Fighter, rng *rand.Rand) int {
 			ready = append(ready, i)
 		}
 	}
-	for _, i := range ready { // an auction does not wait
-		if e.Chains[i].Skill.Stages[0].Sells() {
+	for _, i := range ready { // an auction does not wait, and neither does midnight
+		if m := &e.Chains[i].Skill.Stages[0]; m.Sells() || m.Rewinds() {
 			return i
 		}
 	}
@@ -123,6 +128,9 @@ func (e *Enemy) sensible(s *Skill, hero *Fighter) bool {
 		case effect.Do == doSell && (e.fighting < firstCall || len(hero.lots()) == 0):
 			return false
 		case effect.Do == doTake && !slices.ContainsFunc(stripOrder, func(s Status) bool { return hero.Has(s) > 0 }):
+			return false
+		}
+		if effect.Do == doRewind && !e.halved() {
 			return false
 		}
 		if effect.Do != doConsume {

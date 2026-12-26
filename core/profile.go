@@ -27,6 +27,8 @@ type Profile struct {
 	Loot  string         `json:"loot,omitempty"` // the set whose pack is still closed
 	Scrap int            `json:"scrap,omitempty"`
 	Hunts map[string]int `json:"hunts,omitempty"` // victories over a boss that still has its rare skill, by area
+	// Nights are the trips to an area since its boss was beaten, see tonight.
+	Nights map[string]int `json:"nights,omitempty"`
 	// ScrapParts are what is left of doubles, always fewer than make a scrap.
 	ScrapParts int                 `json:"scrapParts,omitempty"`
 	Raw        map[string]int      `json:"raw,omitempty"`      // raw stones by gem

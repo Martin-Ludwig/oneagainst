@@ -22,11 +22,14 @@ STRUCK = {'wild_bear'}
 # Numbers that the simulation in core/balance_test.go asked to change, as
 # paths into the design.
 TUNE = {
-    ('ape', 'power'): 24, ('spider', 'power'): 24, ('mantis', 'power'): 25,
-    # They burn only once the hero knows Burn. Then it hurts on top of what they strike for.
-    ('wick', 'power'): 29, ('bellows', 'power'): 30, ('slagback', 'power'): 30, ('foundry_mother', 'power'): 33,
-    ('zombie', 'power'): 24, ('ghoul', 'power'): 24, ('phantom', 'power'): 24, ('lich', 'power'): 27,
-    ('windup', 'power'): 27, ('cuckoo_bird', 'power'): 27, ('polisher', 'power'): 27, ('timekeeper', 'power'): 29,
+    ('ape', 'power'): 23, ('spider', 'power'): 23, ('troll', 'power'): 40, ('mantis', 'power'): 25,
+    # They burn only once the hero knows Burn. Then it hurts on top of what they strike for,
+    # and until then they strike harder (Area.Cold).
+    ('wick', 'power'): 28, ('bellows', 'power'): 29, ('slagback', 'power'): 29, ('foundry_mother', 'power'): 31,
+    # A part of these two fights belongs to their surprise, see core/twist.go.
+    ('foundry_mother', 'hp'): 225, ('timekeeper', 'hp'): 245,
+    ('zombie', 'power'): 22, ('ghoul', 'power'): 24, ('phantom', 'power'): 24, ('lich', 'power'): 26,
+    ('windup', 'power'): 27, ('cuckoo_bird', 'power'): 27, ('polisher', 'power'): 27, ('timekeeper', 'power'): 28,
     ('scrapcat', 'power'): 31, ('doorman', 'power'): 33, ('patchwork', 'power'): 33, ('mainframe', 'power'): 36,
     # HP carries over from fight to fight, so hiding was worth more than striking.
     # A shield mostly runs out before it is used up: only the time matters.
