@@ -3,7 +3,7 @@
 ALMOST is the colour that the town made up instead: a dull grey plum, and only where the light falls straight on it a shimmer of green, like rain.
 No other place has it. PAPER is what nobody has painted yet: warm white and thin ink, never the cold blue shade of snow."""
 import numpy as np
-from raster import hexc, rot, slab
+from raster import Canvas, hexc, rot, slab
 from clock import drum
 
 R = lambda *cs: [hexc(c) for c in cs]
@@ -57,3 +57,16 @@ def ladder(c, a, b, wide=2.4, mat='timber'):
 
 def bucket(c, x, y, z, s=1., full='wet'):
     c.hull((x, y + 3.4 * s, z), drum(3.4 * s, 2.9 * s, 12, 3.6 * s), 'tin'); c.hull((x, y + 6.8 * s, z), drum(.4 * s, 3.4 * s, 12), full); c.tube([(x - 3.6 * s, y + 6.4 * s, z), (x - 2 * s, y + 10 * s, z + 1), (x + 2 * s, y + 10 * s, z + 1), (x + 3.6 * s, y + 6.4 * s, z)], [.5 * s], 'ink'); c.tube([(x + 2.4 * s, y + 6.4 * s, z + 2.6 * s), (x + 2.6 * s, y + 3 * s, z + 3.2 * s)], [.8 * s, .5 * s], full)
+
+
+def coast(kind):
+    """What lies about at the coast: grass that a pen has drawn, an open tin, a shell, two pebbles."""
+    c = Canvas(*((22, 18), (20, 17), (18, 12), (22, 10))[kind], (11, 10, 9, 11)[kind], 2, yaw=20, pitch=14)
+    if kind == 0: [c.tube([(x, 0, 0), (x + l * .3, 7 + abs(l), 0), (x + l, 12 - abs(l) * .4, 0)], [1, .5], 'ink', new=False) for x, l in ((-4, -4), (-1.6, -1), (1.4, 1.6), (4, 4.6))]
+    if kind == 1: c.hull((0, 5, 0), drum(5, 4.8, 14), 'tin'); c.hull((0, 4.6, 0), drum(2.6, 5.1, 14), 'paper'); c.hull((0, 10.2, 0), drum(.6, 4.2, 14), 'wet'); drips(c, -3, 3, 9.6, 5.2, 4, 2, 4)
+    if kind == 2: [c.tube([(0, 1, 2), (6 * np.cos(a), 1 + 6 * np.sin(a), 0)], [1.1, 1.9], 'pale' if i % 2 else 'paper', new=i == 0) for i, a in enumerate(np.radians(30 + 30 * np.arange(5)))]
+    if kind == 3: c.blob((-4, 2.2, 0), (4.6, 2.6, 3.4), 'almost'); c.blob((4.4, 1.6, 2), (3.4, 2, 2.6), 'pale')
+    return c.finish(BAY, front=1)[0]
+
+
+def sets(): return {'coast': [coast(i) for i in range(4)]}

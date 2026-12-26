@@ -24,7 +24,7 @@ import depot_props, crate, label, rolling_ladder, packer, stocktaker, stopper, c
 import winter_props, letterbox, sunshade, peppermill, beachball, sirshovel, nosedealer, lifeguard, nanaflake, summerbox
 import dumpling, whisk, glimmer, tunerbat, oven, echo
 import crumbguard, sugarporter, kingant
-import drip, raincoat, paintpot, lightpainter, flagbearer, oldblue
+import bay, drip, raincoat, paintpot, lightpainter, flagbearer, oldblue
 from raster import Canvas, crag, hexc, rot, slab
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -379,7 +379,7 @@ def props():
         'candle': [soul(i) for i in range(4)],
         'graves': [hay(3, 22, 13, 15, 3), grave(5, 30, 22, (('round', -4, 19, 6.2, -9, 14), ('candle', 7, 4, 1.5, 0, 0), ('candle', 10.5, 2.4, 1.4, 0, 0))), hay(8, 18, 9, 11, 2),
                    grave(9, 30, 27, (('broken', 5, 15, 5.6, 12, -16), ('pillar', -6, 22, 3.8, -5, 20)))],
-    } | jungle_props.sets() | shore.sets() | desk.sets() | depot_props.sets() | winter_props.sets() | {'early': early()}
+    } | jungle_props.sets() | shore.sets() | desk.sets() | depot_props.sets() | winter_props.sets() | bay.sets() | {'early': early()}
     ims = [i for s in sets.values() for i in s]
     pos, H = pack([(i.shape[1], i.shape[0]) for i in ims], 128)
     sheet = np.zeros((H, 128, 4), np.uint8)

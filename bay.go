@@ -68,8 +68,8 @@ func (h *hud) wetPaint(p *core.Paint) {
 		}
 	}
 	drop(2, ink)
-	drop(0, plum)
-	box(tokenX-5*z, tokenY-1*z, 3*z, 9*z, sheen)
+	drop(0, rl.ColorLerp(plum, sheen, 0.45))
+	box(tokenX-5*z, tokenY-1*z, 3*z, 9*z, rl.White)
 }
 
 // pole shows whether the flag is up. While the hero is about to bring it down it shines.
@@ -93,6 +93,27 @@ func (h *hud) pole(e *core.Enemy, hero *core.Fighter) {
 		box(x, y+dy-1, 4, 18, ink)
 		box(x, y+dy+1, 4, 14, c)
 	}
+}
+
+// wave says who gets the next one: whoever hit last. The ring fills until it comes.
+func (h *hud) wave(w *core.Slosh) {
+	c, dir := azure, float32(1)
+	if w.Hero {
+		c, dir = greens, -1
+	}
+	h.around(w.Near(), c, false)
+	if w.Near() > 0.75 { // now it matters
+		h.shine(tokenX, tokenY, 150, 150, with(c, 0.35+0.3*pulse(3)))
+	}
+	const z = 2
+	m := marks["wave"]
+	h.mark("wave", tokenX, tokenY-9, z, solid, foam)
+	y := tokenY + m.h*z/2 - 2
+	for i := range 6 { // an arrow
+		half := float32(6-i) * 1.5
+		box(tokenX+dir*(4+float32(2*i))-1, y-half, 2, 2*half, c)
+	}
+	box(tokenX-dir*5-7, y-2, 14, 4, c)
 }
 
 // washed lets paint run over the head and the shoulders of a figure. Like the mud it takes
@@ -147,6 +168,9 @@ func (s *scene) wade(land rl.Color) {
 // borders are where the two skies meet while the blue one is wide, smaller and small.
 var borders = [...]float32{560, 330, 60}
 
+// berths are where he lies then: the wider he is, the further away, or he would cover the hero.
+var berths = [...]float32{512, 484, foeX}
+
 // border is the edge between them at a height, uneven like wet paint.
 func (s *scene) border(y float32) float32 {
 	t := float32(s.now.Seconds())
@@ -192,10 +216,10 @@ func (s *scene) drawTilt() {
 		return
 	}
 	t := float32(s.now.Seconds())
-	high := 14 + 40*w.Near()*w.Near()
+	high := 20 + 50*w.Near()*w.Near()
 	lean := s.lean
 	if after := float32(w.Since) / float32(700*time.Millisecond); w.Waves > 0 && after < 1 {
-		high = 14 + 74*(1-smooth(after))
+		high = 20 + 74*(1-smooth(after))
 		lean = 1
 		if w.Mine {
 			lean = -1

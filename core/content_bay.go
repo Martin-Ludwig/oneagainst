@@ -107,7 +107,7 @@ var bayAreas = []Area{
 			"The Lighthouse Painter: Not while I can hold a brush.",
 		}, Challenges: []Challenge{
 			{"boss", Goal{"Beat the Painter", (*Run).won, noStatus}},
-			{"dry", rubPaint(7, "the Painter")},
+			{"dry", rubPaint(7, "Painter")},
 			{"perfects", perfectsInARow(12)},
 			{"healthy", winHealthy(90)},
 			{"time", winWithin(65 * time.Second)},
@@ -131,7 +131,7 @@ var bayAreas = []Area{
 }
 
 func rubPaint(n int, name string) Goal {
-	return Goal{fmt.Sprintf("Hit %s %d times while he is wet", name, n), func(r *Run) bool { return r.Hero.Deeds.Rubbed >= n }, noStatus}
+	return Goal{fmt.Sprintf("Hit the wet %s %d times", name, n), func(r *Run) bool { return r.Hero.Deeds.Rubbed >= n }, noStatus}
 }
 
 func lowerFlag(n int) Goal {
