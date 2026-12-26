@@ -101,6 +101,14 @@ func newEnemy(k EnemyKind, stage int, boss bool) Enemy {
 	if k.echoes {
 		e.Ears, e.wait = &Ears{}, 0
 	}
+	switch {
+	case k.paints:
+		e.Paint = &Paint{Rubbed: time.Hour}
+	case k.flies:
+		e.Flag = &Flag{}
+	case k.sloshes:
+		e.Slosh = &Slosh{}
+	}
 	if k.answer != nil {
 		e.answer, e.even = k.answer.ID, true
 		e.Chains = append(e.Chains, Chain{Skill: k.answer})
@@ -123,6 +131,14 @@ func (e *Enemy) act(dt time.Duration, hero *Fighter, rng *rand.Rand) {
 		if !hero.Alive() {
 			return
 		}
+	}
+	switch {
+	case e.Paint != nil:
+		e.dry(dt, hero)
+	case e.Flag != nil:
+		e.fly(dt, hero)
+	case e.Slosh != nil:
+		e.slosh(dt, hero)
 	}
 	if e.Whistle != nil {
 		e.Whistle.pass(dt)

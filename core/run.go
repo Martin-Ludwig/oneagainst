@@ -83,6 +83,7 @@ type Run struct {
 	knocks    int  // and for the hits at low tide
 	broken    int  // and for all interruptions
 	cooled    int  // and for the oven
+	points    int  // and for all moves that landed
 	bossStops int  // big moves of the boss that were interrupted
 	hints     bool // the tides still have to be explained
 	narrow    bool // the last fight was a close one
@@ -93,6 +94,7 @@ type Run struct {
 func (g *Game) startRun(a Area) {
 	g.Profile.Supplies -= a.Supplies
 	g.Profile.Day.Spent += a.Supplies
+	g.Profile.Trips[a.ID]++
 	night := g.Profile.tonight(a)
 	g.save()
 	r := &Run{Area: a, Night: night, Level: 1, Hero: g.Profile.hero(g.Profile.Loadout), game: g}
@@ -160,7 +162,9 @@ func (r *Run) meet() {
 	if !l[Burn] {
 		r.Enemy.Power += r.Enemy.Power * r.Area.Cold / 100
 	}
-	l[r.Area.Teaches] = true
+	if !r.Area.Unspoiled {
+		l[r.Area.Teaches] = true
+	}
 	r.Enemy.know(l)
 }
 

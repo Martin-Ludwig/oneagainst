@@ -28,6 +28,12 @@ func TestChallengesAreWellFormed(t *testing.T) {
 		if a.Lid {
 			first = "Shut the lid" // she cannot be beaten
 		}
+		if a.ID == "shore" {
+			first = "Beat the Painter" // the whole name is too long for the briefing
+		}
+		if a.ID == twoSkies.ID {
+			first = "Calm Old Blue down" // nobody beats a sky
+		}
 		if a.Challenges[0].Goal.Text != first {
 			t.Errorf("%s: %q, but the boss is %s", a.Place, a.Challenges[0].Goal.Text, a.Boss.Name)
 		}

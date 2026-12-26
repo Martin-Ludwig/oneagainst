@@ -854,6 +854,24 @@
    "supplies": 9,
    "newVocabulary": [],
    "why": "Achter Akt: nur Daten."
+  },
+  {
+   "step": 25,
+   "set": "shore",
+   "rank": 17,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Neunter Akt, erstes Gebiet: nur Daten."
+  },
+  {
+   "step": 26,
+   "set": "paint",
+   "rank": 17,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Neunter Akt, zweites Gebiet: nur Daten."
   }
  ],
  "sets": [
@@ -2906,6 +2924,149 @@
     ],
     "look": "Ein offener Mund aus Staubringen, zwei Ohren aus Kristall",
     "trick": "Der letzte Zug, den es hört, kommt schwächer zurück"
+   }
+  },
+  {
+   "id": "shore",
+   "name": "Shore",
+   "playstyle": "Ruhig und nass: heilen über Zeit, und dann kommt die Welle.",
+   "palette": [
+    "#B7A6C4",
+    "#F6F1E4",
+    "#5E8FB0",
+    "#26222E"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "shore_undertow",
+      "shore_tea"
+     ],
+     "text": "Die Teepause bringt Regen, und damit zieht der Sog härter"
+    },
+    {
+     "skills": [
+      "shore_driftwood",
+      "forest_oak"
+     ],
+     "text": "Jede Quelle für Regen macht die Eiche stärker"
+    }
+   ],
+   "area": {
+    "id": "white_beach",
+    "name": "The White Beach",
+    "look": "Papier mit dünnen Tuschelinien, warmweiß, ohne Himmel und ohne Schatten."
+   },
+   "enemies": [
+    {
+     "id": "drip",
+     "name": "Drip",
+     "hp": 105,
+     "power": 36,
+     "pauseMs": 500,
+     "skills": [
+      "basic_blade",
+      "shore_tea"
+     ],
+     "look": "Ein Wassertropfen, der sich mit beiden Händen an einem Faden festhält",
+     "trick": "Heilt sich: den großen Zug bereithalten"
+    },
+    {
+     "id": "raincoat",
+     "name": "Raincoat",
+     "hp": 130,
+     "power": 36,
+     "pauseMs": 650,
+     "skills": [
+      "basic_jab",
+      "basic_guard"
+     ],
+     "look": "Ein leerer Regenmantel mit Kapuze über zwei Stiefeln",
+     "trick": "Steht hinter einem Schild: warten, bis er weg ist"
+    }
+   ],
+   "guests": [
+    "blue_hopper",
+    "weathercock"
+   ],
+   "boss": {
+    "id": "light_painter",
+    "name": "The Lighthouse Painter",
+    "hp": 275,
+    "power": 46,
+    "pauseMs": 450,
+    "skills": [
+     "shore_slap",
+     "shore_wave"
+    ],
+    "look": "Ein geduckter Storch mit Eimer und Leiter, der sich selbst anstreicht",
+    "trick": "Nass heilt er sich, aber jeder Treffer färbt ab"
+   }
+  },
+  {
+   "id": "paint",
+   "name": "Paint",
+   "playstyle": "Genau und geduldig: grundieren, abkleben, dann der breite Strich.",
+   "palette": [
+    "#A98BB6",
+    "#FFE2B0",
+    "#6E8C7C",
+    "#26222E"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "paint_knife",
+      "paint_tins"
+     ],
+     "text": "Die Dosen machen langsam, und das Messer trifft Langsame härter"
+    },
+    {
+     "skills": [
+      "paint_brush",
+      "shore_tea"
+     ],
+     "text": "Mit Regen wird der Pinsel stärker"
+    }
+   ],
+   "area": {
+    "id": "almost_town",
+    "name": "Almost Town",
+    "look": "Alles in stumpfem Pflaumengrau, nur die Fenster leuchten warm."
+   },
+   "enemies": [
+    {
+     "id": "paint_pot",
+     "name": "Paint Pot",
+     "hp": 135,
+     "power": 35,
+     "pauseMs": 600,
+     "skills": [
+      "paint_brush",
+      "paint_tins"
+     ],
+     "look": "Ein Eimer mit Henkel, aus dem ein Pinsel ragt",
+     "trick": "Der große Zug macht langsam: unterbrechen"
+    }
+   ],
+   "guests": [
+    "raincoat",
+    "patchwork",
+    "gnome"
+   ],
+   "boss": {
+    "id": "flag_bearer",
+    "name": "The Flag Bearer",
+    "hp": 275,
+    "power": 42,
+    "pauseMs": 450,
+    "skills": [
+     "paint_brush",
+     "paint_tins",
+     "paint_primer"
+    ],
+    "look": "Ein senkrechter Flamingo auf einem Bein unter einer zu großen Fahne",
+    "trick": "Oben heilt die Fahne ihn, ein großer Zug senkt sie"
    }
   }
  ],
@@ -10453,6 +10614,553 @@
      "follow": null,
      "impact": "Ein Ruf läuft als Ring um die beiden und bleibt dort.",
      "icon": "An open mouth and a ring that comes back to it."
+    }
+   ]
+  },
+  {
+   "id": "shore_slap",
+   "set": "shore",
+   "name": "Wet Slap",
+   "slot": "auto",
+   "text": "Two wet slaps, 6 and then 9.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Wet Slap",
+     "chargeMs": 600,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 6
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein nasses Tuch klatscht auf den Gegner, Tropfen fliegen.",
+     "icon": "A wet towel swung from the left, drops flying off its end."
+    },
+    {
+     "name": "Back Again",
+     "chargeMs": 800,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 9
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Das Tuch kommt von der anderen Seite zurück und klatscht lauter.",
+     "icon": "The same towel coming back from the right, with a bigger splash."
+    }
+   ]
+  },
+  {
+   "id": "shore_tea",
+   "set": "shore",
+   "name": "Tea Break",
+   "slot": "heal",
+   "text": "Heal 10, then 2 HP each second for 4 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 10,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Tea Break",
+     "chargeMs": 800,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 10
+      },
+      {
+       "do": "apply",
+       "status": "regen",
+       "amount": 4,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "gain_energy",
+        "amount": 1
+       }
+      ],
+      "text": "A hit gives 1 energy."
+     },
+     "impact": "Eine Tasse dampft in den Händen, danach steigt jede Sekunde ein grüner Tropfen auf.",
+     "icon": "A steaming tea cup on a saucer."
+    }
+   ]
+  },
+  {
+   "id": "shore_wave",
+   "set": "shore",
+   "name": "High Wave",
+   "slot": "free",
+   "text": "A wave breaks for 26.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "High Wave",
+     "chargeMs": 1100,
+     "energy": -5,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 26
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 10
+       }
+      ],
+      "text": "It runs back: a hit does 10 more."
+     },
+     "impact": "Eine Welle aus Tuschelinien bäumt sich auf, bricht über den Gegner und läuft zurück.",
+     "icon": "A tall curling wave drawn in ink lines, foam on its crest."
+    }
+   ]
+  },
+  {
+   "id": "shore_wall",
+   "set": "shore",
+   "name": "Sand Wall",
+   "slot": "free",
+   "text": "Shield 20.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Sand Wall",
+     "chargeMs": 500,
+     "energy": -3,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 20,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 6,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives you Shield 6."
+     },
+     "impact": "Eine Mauer aus nassem Sand mit Zinnen wächst vor den beiden hoch.",
+     "icon": "A sand castle wall with battlements and a small bucket."
+    }
+   ]
+  },
+  {
+   "id": "shore_driftwood",
+   "set": "shore",
+   "name": "Driftwood",
+   "slot": "free",
+   "text": "Shield 8. Regen for 4 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 10,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Driftwood",
+     "chargeMs": 0,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 8,
+       "to": "self"
+      },
+      {
+       "do": "apply",
+       "status": "regen",
+       "amount": 4,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 5
+       }
+      ],
+      "text": "A hit does 5 more."
+     },
+     "impact": "Ein Stück Treibholz schiebt sich davor, ein grünes Blatt sitzt noch daran.",
+     "icon": "A smooth bleached branch with one green leaf on it."
+    }
+   ]
+  },
+  {
+   "id": "shore_undertow",
+   "set": "shore",
+   "name": "Undertow",
+   "slot": "free",
+   "text": "Hit for 6. Slow for 3 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 5,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Undertow",
+     "chargeMs": 400,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 6
+      },
+      {
+       "do": "apply",
+       "status": "slow",
+       "amount": 3,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "gain_energy",
+        "amount": 1
+       }
+      ],
+      "text": "A hit gives 1 energy."
+     },
+     "impact": "Das Wasser zieht dem Gegner die Füße weg.",
+     "icon": "A swirl of water pulling at a boot.",
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "self",
+       "status": "regen",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 6
+       }
+      ],
+      "text": "With Regen on you, 6 more damage."
+     }
+    }
+   ]
+  },
+  {
+   "id": "paint_brush",
+   "set": "paint",
+   "name": "Broad Brush",
+   "slot": "auto",
+   "text": "One broad stroke for 9.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Broad Brush",
+     "chargeMs": 700,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 9
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein breiter Pinsel zieht einen dicken Strich über den Gegner.",
+     "icon": "A wide flat paint brush with a thick stroke behind it.",
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "self",
+       "status": "regen",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 3
+       }
+      ],
+      "text": "With Regen on you, 3 more damage."
+     }
+    }
+   ]
+  },
+  {
+   "id": "paint_touch",
+   "set": "paint",
+   "name": "Touch Up",
+   "slot": "heal",
+   "text": "Heal 16.",
+   "passive": null,
+   "lasting": {
+    "trigger": "early_finish",
+    "seconds": 1,
+    "if": null,
+    "effects": [
+     {
+      "do": "apply",
+      "status": "shield",
+      "amount": 3,
+      "to": "self"
+     }
+    ],
+    "text": "An early finish gives Shield 3, once a second."
+   },
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Touch Up",
+     "chargeMs": 900,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 16
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein kleiner Pinsel bessert die Schrammen aus, danach glänzt der Umriss.",
+     "icon": "A small fine brush touching up a scratch."
+    }
+   ]
+  },
+  {
+   "id": "paint_tins",
+   "set": "paint",
+   "name": "Forty Tins",
+   "slot": "free",
+   "text": "Forty tins fall for 24. Slow for 3 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Forty Tins",
+     "chargeMs": 1200,
+     "energy": -5,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 24
+      },
+      {
+       "do": "apply",
+       "status": "slow",
+       "amount": 3,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "regen",
+        "amount": 3,
+        "to": "self"
+       }
+      ],
+      "text": "A hit gives Regen for 3 seconds."
+     },
+     "impact": "Ein Turm aus Farbdosen kippt um und rollt über den Gegner.",
+     "icon": "A tall stack of paint tins toppling over."
+    }
+   ]
+  },
+  {
+   "id": "paint_primer",
+   "set": "paint",
+   "name": "Primer",
+   "slot": "free",
+   "text": "Shield 12.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Primer",
+     "chargeMs": 0,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 12,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 7
+       }
+      ],
+      "text": "A hit does 7 more."
+     },
+     "impact": "Eine helle Grundierung legt sich über die beiden.",
+     "icon": "A paint roller leaving a pale even coat."
+    }
+   ]
+  },
+  {
+   "id": "paint_tape",
+   "set": "paint",
+   "name": "Masking Tape",
+   "slot": "free",
+   "text": "Interrupts.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Masking Tape",
+     "chargeMs": 0,
+     "energy": -3,
+     "big": false,
+     "effects": [
+      {
+       "do": "interrupt"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 8,
+        "to": "self"
+       }
+      ],
+      "text": "A hit gives you Shield 8."
+     },
+     "impact": "Ein Streifen Klebeband hält fest, was der Gegner gerade tut.",
+     "icon": "A roll of masking tape with a long strip pulled off."
+    }
+   ]
+  },
+  {
+   "id": "paint_knife",
+   "set": "paint",
+   "name": "Palette Knife",
+   "slot": "free",
+   "text": "Hit for 9.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 4,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Palette Knife",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 9
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "gain_energy",
+        "amount": 1
+       }
+      ],
+      "text": "Any other skill gives 1 energy."
+     },
+     "impact": "Eine biegsame Klinge schabt einmal quer.",
+     "icon": "A palette knife with a dab of paint on its blade.",
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "slow",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 6
+       }
+      ],
+      "text": "A slowed foe takes 6 more."
+     }
     }
    ]
   }
