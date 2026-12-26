@@ -10,9 +10,9 @@ import (
 // first time: who that is, why the boss has what the hero needs, and why it is not
 // simply given back. The time stands still, and every press brings the next line.
 type Words struct {
-	Lines []string // those still to come, with who says them
-	Age   time.Duration
-	key   string // how it is saved that they were heard
+	Lines []string      // those still to come, with who says them
+	Age   time.Duration // of the first of them
+	key   string        // how it is saved that they were heard
 }
 
 // Button is what the player has to do before it goes on, or empty.
@@ -29,6 +29,13 @@ func (w Words) Button() string {
 
 // next goes on to the line after this one.
 func (w *Words) next() { *w = Words{Lines: w.Lines[1:], key: w.key} }
+
+// onward shows the rest of a line, or goes on to the next one.
+func (w *Words) onward() {
+	if w.Button() != "" || !rush(w.Lines[0], &w.Age) {
+		w.next()
+	}
+}
 
 // skip ends the words, or goes to what the player has to do.
 func (r *Run) skip() {
@@ -65,15 +72,9 @@ func (r *Run) hails() bool {
 // Speaking reports whether the fight waits for the end of the words.
 func (r *Run) Speaking() bool { return len(r.Words.Lines) > 0 }
 
-// Line is what is being said, and by whom.
-func (w Words) Line() (who, line string) {
-	who, line, _ = strings.Cut(w.Lines[0], ": ")
-	return who, line
-}
-
-// hear goes on to the next line, and after the last to the fight.
+// hear goes on, and after the last line to the fight.
 func (r *Run) hear() {
-	r.Words.next()
+	r.Words.onward()
 	if !r.Speaking() {
 		r.heard()
 	}

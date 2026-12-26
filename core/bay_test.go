@@ -230,18 +230,6 @@ func TestTheLineRises(t *testing.T) {
 	}
 }
 
-func TestBayLinesFit(t *testing.T) {
-	for _, s := range []Scene{bayArrival, shoreOpening, paintOpening, saidNo, bayEnding} {
-		for _, slide := range s.Slides {
-			for _, l := range slide.Lines {
-				if len(l) > 53 {
-					t.Errorf("%s: %q has %d characters", slide.Key, l, len(l))
-				}
-			}
-		}
-	}
-}
-
 func TestTheSkyIsForEverybody(t *testing.T) {
 	const runs = 60
 	for i, least := range []int{48, 57, 57} {

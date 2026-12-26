@@ -19,7 +19,7 @@ func TestTheStoryBeginsOnce(t *testing.T) {
 		if s.Now != i {
 			t.Fatal("a stray press skips a slide")
 		}
-		wait(g, slideAfter+frame)
+		hearOut(g)
 		g.Update(Input{Tap: &Point{300, 300}}, 0)
 	}
 	if m, ok := g.Screen.(*Menu); !ok || m.Kind != Town {
@@ -46,14 +46,6 @@ func TestOldGamesGoOnWithoutTheStory(t *testing.T) {
 	for _, data := range []string{`{"rank":3}`, `{}`, `broken`} {
 		if _, ok := NewGame(Options{Store: &memStore{data: []byte(data)}}).Screen.(*Menu); !ok {
 			t.Errorf("%s begins with the story", data)
-		}
-	}
-}
-
-func TestSlidesHaveAtMostTwoLines(t *testing.T) {
-	for _, s := range prologue {
-		if len(s.Lines) > 2 {
-			t.Errorf("%s has %d lines", s.Key, len(s.Lines))
 		}
 	}
 }

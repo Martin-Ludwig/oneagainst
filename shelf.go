@@ -225,7 +225,7 @@ func (h *hud) clothed(e *core.Hem) {
 
 // looks draws the things of a still that can be looked at, and what is said about the one
 // that was.
-func (h *hud) looks(s *core.Story, in float32) {
+func (h *hud) looks(s *core.Story) {
 	last := len(s.Buttons) - 1
 	for i, b := range s.Buttons {
 		if i == last && !h.keys {
@@ -238,10 +238,9 @@ func (h *hud) looks(s *core.Story, in float32) {
 		b := s.Buttons[max(s.Selected, 0)].Area
 		h.key("A", float32(b.X+b.W), float32(b.Y+8))
 	}
-	y := float32(52)
-	for _, line := range s.Slide().Lines {
-		box(0, y-18, screenWidth, 52, with(ink, 0.72))
-		y = h.paragraph(line, 320, y, 2, 0.5, 600, with(ivory, in)) + 8
+	if line := s.Saying(); line != "" {
+		letters, _ := core.Heard(line, s.Spoken)
+		h.talkAt(44, line, letters, false)
 	}
 }
 

@@ -248,7 +248,7 @@ func (r *Run) layout() {
 		}
 		r.Buttons = []Button{
 			{Label: textContinue, Area: Rect{0, 72, 640, 408}, Disabled: r.Words.Age < slideAfter, Do: r.hear},
-			{Label: textSkip, Area: Rect{528, 0, 112, 72}, Disabled: r.Words.Age < slideAfter, Do: r.skip},
+			{Label: TextSkip, Area: Rect{528, 0, 112, 72}, Disabled: r.Words.Age < slideAfter, Do: r.skip},
 		}
 		return
 	}

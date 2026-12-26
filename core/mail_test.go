@@ -223,7 +223,7 @@ func TestTheParcelGetsASender(t *testing.T) {
 	m := g.Screen.(*Map)
 	m.Focus = m.index("blank")
 	m.look()
-	wait(g, slideAfter+3*frame)
+	hearOut(g)
 	s := g.Screen.(*Story)
 	s.press(Input{Tap: middle(s.Buttons[1].Area)})
 	m = g.Screen.(*Map)
@@ -232,18 +232,6 @@ func TestTheParcelGetsASender(t *testing.T) {
 	}
 	if len(p.Answers) != 1 {
 		t.Errorf("%v", p.Answers)
-	}
-}
-
-func TestPostLinesFit(t *testing.T) {
-	for _, s := range []Scene{postArrival, waitingOpening, postEnding, postFinds[0].Before} {
-		for _, slide := range s.Slides {
-			for _, l := range slide.Lines {
-				if len(l) > 53 {
-					t.Errorf("%s: %q has %d characters", slide.Key, l, len(l))
-				}
-			}
-		}
 	}
 }
 

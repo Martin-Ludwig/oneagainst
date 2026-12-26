@@ -15,7 +15,8 @@ type Quest struct {
 	Line string // why they ask
 	Task
 	Reward
-	Thanks string // what they say in the end, only in a tale
+	Asks   []string // what they tell about it if the player asks, maybe nothing
+	Thanks []string // what they say in the end, always in a tale
 }
 
 // Tale is a story in several quests by one person. One hangs on the board after the
@@ -389,7 +390,7 @@ func (p *Profile) pay(q *Quest) {
 	if q.Shards > 0 {
 		p.Raw[q.Area] += q.Shards
 	}
-	if q.Thanks != "" {
+	if t, _ := taleOf(q.Key); t != nil {
 		p.Told = append(p.Told, q.Key)
 	}
 }
@@ -398,20 +399,18 @@ func (p *Profile) pay(q *Quest) {
 // their own comes first, if there is one.
 type QuestBoard struct {
 	ButtonList
-	World  *World // of the host, nil in the village
-	Line   string // what the host says
-	Rows   []QuestRow
-	back   func()
-	game   *Game
-	thanks []*Quest // by row, paid and still there because of what is said in the end
+	World *World // of the host, nil in the village
+	Rows  []QuestRow
+	Talk  Talk // with whoever has a quest
+	back  func()
+	game  *Game
 }
 
 // QuestRow is a quest on the board.
 type QuestRow struct {
 	Errand
-	Host   bool   // it opens the next area
-	Thanks *Quest // paid, and this is what is said in the end
-	place  int    // among the errands
+	Host  bool // it opens the next area
+	place int  // among the errands
 }
 
 func (g *Game) showQuests(back func()) { g.showBoard(nil, back) }
@@ -419,7 +418,7 @@ func (g *Game) showQuests(back func()) { g.showBoard(nil, back) }
 // meet leads to the host of a world: first to their town, then to the board.
 func (g *Game) meet(w *World, back func()) {
 	s := w.HostTown()
-	g.showStory([]Slide{{Key: "town_" + s.Key, Lines: g.saying(s)}}, func() {
+	g.showStory([]Slide{{Key: "town_" + s.Key, Lines: g.hears(s)}}, func() {
 		if p := &g.Profile; !slices.Contains(p.Stops, s.Key) {
 			p.Stops = append(p.Stops, s.Key)
 			g.save()
@@ -429,10 +428,7 @@ func (g *Game) meet(w *World, back func()) {
 }
 
 func (g *Game) showBoard(w *World, back func()) {
-	b := &QuestBoard{World: w, back: back, game: g, thanks: make([]*Quest, questsShown+1)}
-	if w != nil {
-		b.Line = g.saying(w.HostTown())[0]
-	}
+	b := &QuestBoard{World: w, back: back, game: g}
 	b.layout()
 	b.Selected = max(slices.IndexFunc(b.Rows, func(r QuestRow) bool { return r.Done() }), 0)
 	g.Screen = b
@@ -442,41 +438,30 @@ func (b *QuestBoard) layout() {
 	p := &b.game.Profile
 	b.Rows, b.Buttons = b.Rows[:0], b.Buttons[:0]
 	if b.World != nil {
-		if q := b.thanks[questsShown]; q != nil {
-			b.Rows = append(b.Rows, QuestRow{Errand: Errand{Key: q.Key, Have: q.Need}, Host: true, Thanks: q})
-		} else if e := p.hosts(b.World); e != nil {
+		if e := p.hosts(b.World); e != nil {
 			b.Rows = append(b.Rows, QuestRow{Errand: *e, Host: true})
 		}
 	}
 	for i, e := range p.Errands {
-		b.Rows = append(b.Rows, QuestRow{Errand: e, Thanks: b.thanks[i], place: i})
+		b.Rows = append(b.Rows, QuestRow{Errand: e, place: i})
 	}
 	tall := int32(402) / int32(len(b.Rows))
 	for i := range b.Rows {
-		label := b.Rows[i].Quest().Text
-		if b.Rows[i].Thanks != nil {
-			label = TextNextQuest
-		}
-		b.Buttons = append(b.Buttons, Button{Label: label, Area: Rect{8, 76 + tall*int32(i), 624, tall - 4}, Do: func() { b.answer(b.Rows[i]) }})
+		b.Buttons = append(b.Buttons, Button{Label: b.Rows[i].Quest().Text, Area: Rect{8, 76 + tall*int32(i), 624, tall - 4}, Do: func() { b.answer(b.Rows[i]) }})
 	}
 	b.Buttons = append(b.Buttons, Button{Label: textBack, Area: Corner, Do: b.back})
 	b.Selected = min(b.Selected, len(b.Buttons)-1)
 }
 
-// answer takes the reward of a quest, or says that it is not done yet. After the
-// thanks for a part of a tale the next quest shows up.
+// answer takes the reward of a quest, or lets whoever asks tell more about it. The next
+// quest shows up after the thanks.
 func (b *QuestBoard) answer(r QuestRow) {
-	g, slot := b.game, r.place
-	if r.Host {
-		slot = questsShown
-	}
-	if r.Thanks != nil {
-		b.thanks[slot] = nil
-		b.layout()
-		return
-	}
-	q := r.Quest()
+	g, q := b.game, r.Quest()
 	if !r.Done() {
+		if len(q.Asks) > 0 {
+			b.Talk.say(q.Asks, func() {})
+			return
+		}
 		g.tell(fmt.Sprintf(textNotDone, r.Have, q.Need))
 		return
 	}
@@ -488,19 +473,23 @@ func (b *QuestBoard) answer(r QuestRow) {
 		g.Profile.collect(r.place)
 	}
 	g.save()
-	if q.Thanks != "" {
-		b.thanks[slot] = q
-	} else {
-		g.tell(fmt.Sprintf(textThanks, q.Who, q.rewardText()))
-	}
+	g.tell(fmt.Sprintf(textThanks, q.Who, q.rewardText()))
 	if up := g.Profile.risen(rank); up != "" { // that matters more
 		g.tell(up)
+	}
+	if len(q.Thanks) > 0 {
+		b.Talk.say(q.Thanks, b.layout)
+		return
 	}
 	b.layout()
 }
 
 // Update handles one frame of input.
-func (b *QuestBoard) Update(in Input, _ time.Duration) {
+func (b *QuestBoard) Update(in Input, dt time.Duration) {
+	if b.Talk.Speaking() {
+		b.Talk.listen(in, dt)
+		return
+	}
 	if in.Back {
 		b.back()
 		return
