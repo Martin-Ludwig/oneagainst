@@ -124,3 +124,43 @@ func TestBothWorldsCanBeSeen(t *testing.T) {
 		}
 	}
 }
+
+// The first gem of the game is a stone the trader gives for favours, once.
+func TestAStoneForFavours(t *testing.T) {
+	g := landed(t)
+	p := &g.Profile
+	p.Seen = append(p.Seen, "dusk")
+	p.mend()
+	if p.ForSale() != nil {
+		t.Error("the stone is there before the first quest of the host")
+	}
+	p.Told, p.Favours = []string{"thieves"}, 4
+	stone := func() (Good, bool) {
+		for _, good := range p.goods() {
+			if good.Cut {
+				return good, true
+			}
+		}
+		return Good{}, false
+	}
+	good, ok := stone()
+	if !ok || good.Name != "Moonstone" {
+		t.Fatalf("no stone for sale: %+v", good)
+	}
+	g.showShop(func() {})
+	tap(t, g, good.Name)
+	tap(t, g, textBuyThis)
+	if len(p.Bought) > 0 {
+		t.Error("four favours are enough")
+	}
+	p.Favours = 6
+	g.showShop(func() {})
+	tap(t, g, good.Name)
+	tap(t, g, textBuyThis)
+	if _, ok := g.Screen.(*Lesson); !ok || p.Favours != 1 || !p.HasGems() || p.Spare(GemOf("ritual")) != 1 {
+		t.Errorf("%T, %d favours, %+v", g.Screen, p.Favours, p.Gems)
+	}
+	if _, ok := stone(); ok {
+		t.Error("it is sold twice")
+	}
+}

@@ -82,6 +82,9 @@ func (g *Game) saying(s *Spot) []string {
 // back.
 func (g *Game) showVillage(s *Spot, who int, back func()) {
 	v := &Village{Spot: s, Line: g.saying(s)[0], back: back, game: g}
+	if g.Profile.ForSale() != nil {
+		v.Line = textStoneForSale
+	}
 	again := func(who int) func() { return func() { g.showVillage(s, who, back) } }
 	for i, b := range [...]Button{
 		theTrader: {Label: TextTrader, Do: func() { g.showShop(again(theTrader)) }},
@@ -109,8 +112,9 @@ func (v *Village) Update(in Input, _ time.Duration) {
 type Good struct {
 	Name  string
 	Gem   *Gem // it is a shard of this one, nil for everything else
+	Cut   bool // not a shard but the stone itself, for favours
 	Scrap bool
-	Price int
+	Price int // in gold, or in favours for a stone
 	Text  string
 }
 
@@ -124,6 +128,9 @@ func (p *Profile) goods() []Good {
 	all := []Good{
 		{Name: TextSupply, Price: SupplyPrice, Text: textSupplyFor},
 		{Name: TextScrap, Scrap: true, Price: ScrapPrice, Text: scrap},
+	}
+	if gem := p.ForSale(); gem != nil {
+		all = append(all, Good{Name: gem.Stone, Gem: gem, Cut: true, Price: gem.Price, Text: textFirstGem})
 	}
 	for i := range Areas {
 		a := &Areas[i]
@@ -154,6 +161,8 @@ func (g *Game) showShop(back func()) {
 func (s *Shop) Have(good *Good) int {
 	p := &s.game.Profile
 	switch {
+	case good.Cut:
+		return p.Gems[good.Gem.ID]
 	case good.Gem != nil:
 		return p.Raw[good.Gem.ID]
 	case good.Scrap:
@@ -185,9 +194,14 @@ func (s *Shop) layout() {
 		}})
 	}
 	good := &s.Goods[s.Focus]
-	s.Buttons = append(s.Buttons, Button{
+	buy := Button{
 		Label: textBuyThis, Area: actionArea, Disabled: p.Gold < good.Price, Why: fmt.Sprintf(textNeedGold, good.Price), Do: func() { s.buy(good) },
-	})
+	}
+	if good.Cut {
+		buy.Disabled, buy.Why = p.Favours < good.Price, fmt.Sprintf(textNeedFavours, good.Price)
+		buy.Do = func() { s.trade(good.Gem) }
+	}
+	s.Buttons = append(s.Buttons, buy)
 	if good.Scrap {
 		s.Buttons = append(s.Buttons, Button{
 			Label: TextSell, Area: Rect{454, 292, 180, 92}, Key: KeyX, Disabled: p.Scrap == 0, Why: textNoneLeft, Do: s.sell,
@@ -204,6 +218,17 @@ func (s *Shop) sell() {
 	s.game.save()
 	s.game.tell(fmt.Sprintf(textSoldOne, TextScrap))
 	s.layout()
+}
+
+// trade gives favours for the first stone of a kind and explains it.
+func (s *Shop) trade(gem *Gem) {
+	p := &s.game.Profile
+	p.Favours -= gem.Price
+	p.Bought = append(p.Bought, gem.ID)
+	p.Gems[gem.ID]++
+	s.game.save()
+	s.game.tell(textStoneSold)
+	s.game.showLesson(&Lesson{Gem: gem, Name: gem.Stone, Text: textFirstGem, Hint: textStoneHint}, func() { s.game.showShop(s.back) })
 }
 
 func (s *Shop) buy(good *Good) {

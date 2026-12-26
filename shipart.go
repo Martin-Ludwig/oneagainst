@@ -18,18 +18,20 @@ var shipOn = []struct {
 	{"bunks", frame{X: 1, Y: 208, W: 58, H: 25, Left: -32, Top: -52}},
 	{"core", frame{X: 1, Y: 140, W: 188, H: 66, Left: -63, Top: -111}},
 	{"hatch", frame{X: 191, Y: 140, W: 47, H: 48, Left: 30, Top: -59}},
-	{"scanner", frame{X: 61, Y: 208, W: 37, H: 16, Left: 112, Top: -23}},
+	{"scanner", frame{X: 112, Y: 208, W: 37, H: 16, Left: 112, Top: -23}},
+	{"cloak", frame{X: 61, Y: 208, W: 49, H: 20, Left: -80, Top: -33}},
 }
 
 // shipParts are the parts by themselves, from the middle of their foot.
 var shipParts = map[string]frame{
-	"engine":  {X: 85, Y: 98, W: 68, H: 79, Left: -42, Top: -74},
+	"engine":  {X: 158, Y: 98, W: 68, H: 79, Left: -42, Top: -74},
 	"hearth":  {X: 97, Y: 1, W: 68, H: 92, Left: -34, Top: -86},
 	"bunks":   {X: 1, Y: 1, W: 94, H: 95, Left: -47, Top: -87},
 	"core":    {X: 167, Y: 1, W: 42, H: 90, Left: -21, Top: -86},
-	"hatch":   {X: 1, Y: 98, W: 82, H: 84, Left: -45, Top: -80},
-	"scanner": {X: 155, Y: 98, W: 55, H: 69, Left: -28, Top: -67},
+	"hatch":   {X: 74, Y: 98, W: 82, H: 84, Left: -45, Top: -80},
+	"scanner": {X: 1, Y: 189, W: 55, H: 69, Left: -28, Top: -67},
+	"cloak":   {X: 1, Y: 98, W: 71, H: 89, Left: -35, Top: -84},
 }
 
 // carrier is Another with the core, from between the feet.
-var carrier = frame{X: 1, Y: 184, W: 55, H: 61, Left: -25, Top: -59}
+var carrier = frame{X: 58, Y: 189, W: 55, H: 61, Left: -25, Top: -59}

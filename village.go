@@ -110,6 +110,8 @@ func (h *hud) ready(x, y float32) {
 // good draws what the trader sells around x, y.
 func (h *hud) good(good *core.Good, x, y float32) {
 	switch {
+	case good.Cut:
+		h.stone(good.Gem, x, y, pixel, rl.White)
 	case good.Gem != nil:
 		h.rough(good.Gem, x, y, pixel, rl.White)
 	case good.Scrap:
@@ -134,13 +136,21 @@ func (h *hud) shop(g *core.Game, s *core.Shop, view *scene) {
 			h.good(good, mid, y+58)
 			price := strconv.Itoa(good.Price)
 			left := mid - (textWidth(price, 3)+30)/2
-			h.mark("coin", left+10, y+121, 2, solid, gold)
+			if good.Cut {
+				h.mark("ribbon", left+8, y+123, 2, solid, favour)
+			} else {
+				h.mark("coin", left+10, y+121, 2, solid, gold)
+			}
 			h.text(price, left+30, y+100, 3, 0, ivory)
 			h.text(good.Name, mid, y+154, 3, 0.5, ivory)
 			continue
 		}
 		h.good(good, x+38, y+34)
-		h.mark("coin", x+84, y+42, 1, solid, gold)
+		if good.Cut {
+			h.mark("ribbon", x+82, y+43, 1, solid, favour)
+		} else {
+			h.mark("coin", x+84, y+42, 1, solid, gold)
+		}
 		h.text(strconv.Itoa(good.Price), x+96, y+27, 2, 0, ivory)
 		h.text(good.Name, mid, y+72, 2, 0.5, ivory)
 	}
@@ -160,16 +170,18 @@ func (h *hud) shop(g *core.Game, s *core.Shop, view *scene) {
 	h.text(fmt.Sprintf(core.TextHave, s.Have(good)), 16, y+8, 2, 0, gold)
 	for _, b := range s.Buttons[len(s.Goods) : len(s.Buttons)-1] {
 		if b.Label == core.TextSell {
-			h.trade(b, core.ScrapSale, false)
+			h.trade(b, "coin", core.ScrapSale, false)
+		} else if good.Cut {
+			h.trade(b, "ribbon", good.Price, true)
 		} else {
-			h.trade(b, good.Price, true)
+			h.trade(b, "coin", good.Price, true)
 		}
 	}
 	h.selection(s.ButtonList)
 }
 
-// trade is a button in words with a price in gold, bright if it is the usual one.
-func (h *hud) trade(b core.Button, price int, usual bool) {
+// trade is a button in words with a price in gold or favours, bright if it is the usual one.
+func (h *hud) trade(b core.Button, sign string, price int, usual bool) {
 	x, y, w, height := float32(b.Area.X), float32(b.Area.Y)+6, float32(b.Area.W), float32(b.Area.H)-12
 	face, c := ivory, ink
 	if !usual {
@@ -183,7 +195,7 @@ func (h *hud) trade(b core.Button, price int, usual bool) {
 	h.write(b.Label, x+w/2, y+14, 3, 0.5, 0, c)
 	text := strconv.Itoa(price)
 	at := x + w/2 - (textWidth(text, 3)+32)/2
-	h.stampMark("coin", at+11, y+58, 2, c)
+	h.stampMark(sign, at+11, y+58, 2, c)
 	h.write(text, at+32, y+48, 3, 0, 0, c)
 }
 

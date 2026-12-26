@@ -131,6 +131,10 @@ const (
 	textEffectPacks  = "Lunch tins bring skills with it"
 	textFirstGem     = "A gem adds a small effect to a piece of your equipment."
 	textGemHint      = "Two shards make one"
+	textStoneHint    = "Set it into a piece under Equipment"
+	textStoneForSale = "Trader: Now I sell stones for favours."
+	textStoneSold    = "Trader: I can invent a price but not a favour."
+	textNeedFavours  = "You need %d favours, every quest pays one"
 
 	// The ship and what is missing in it.
 	textPartCount = "%d of %d parts"
@@ -734,7 +738,6 @@ var duskArrival = Scene{Key: "dusk", Slides: []Slide{
 	{Key: "breakfast", Lines: []string{"Another: Whoever loses a case loses what it was about."}},
 	{Key: "harbour", Lines: []string{"Harbour Master: Back already for the usual room?", "Another: I have never seen this woman."}},
 	{Key: "bell", Lines: []string{"Harbour Master: My bell has stopped ringing."}},
-	{Key: "coat", Lines: []string{"Another: Please do not ask about the shoulder."}},
 }}
 
 // meeting comes before the first fight on the roof, ending after it is won. What is
