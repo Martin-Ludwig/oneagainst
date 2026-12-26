@@ -72,6 +72,7 @@ Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, e
 | 54 | Code-Review, Fehlersuche und Aufräumen im ganzen Code. Zuerst das, woran niemand arbeitet: `core/` ohne `run.go`, `input.go`, `town.go` und Inhalte, dann `web/`, Speichern, Eingabe. Dateien aus 44, 52 und 53 zuletzt und nur mit kleinen Änderungen | Projekt, `claude/project-thread-mpee2a` | belegt 26.12.2026 |
 | 55 | App-Icon mit Tau und Riva statt des Platzhalters (neu: `art/icon.py`; `web/icons/`, `web/manifest.webmanifest`, `web/index.html`) | Projekt, `claude/project-thread-ufux7z` | fertig 26.12.2026, 0.50.1 |
 | 56 | Artwork zur Story: Zeichenwerkzeug und 14 große Bilder zu Akt 1, nichts davon im Spiel (neu: `art/artwork/`) | Projekt, `claude/project-thread-i66saf` | fertig 26.12.2026, ohne Release |
+| 57 | Dialog vor jedem Boss: wer das ist, warum er unser Teil hat, warum gekämpft wird (neu: `core/words.go`; `core/run.go`, `fight.go`, Gebiete von Akt 1 in `core/content.go`). Gilt auch für Akt 2, dort nur Texte | Projekt, `claude/project-thread-odwmqx` | belegt 26.12.2026 |
 
 Höchstens zwei Gebiete gleichzeitig. Aufgabe 1 zuerst, denn jedes weitere Gebiet macht den Start sonst schwerer.
 
