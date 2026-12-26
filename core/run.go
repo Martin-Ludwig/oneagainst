@@ -81,6 +81,8 @@ func (g *Game) startRun(a Area) {
 		r.Hero.Tide = r.Tide
 		r.hints = !g.Profile.beaten(w.Areas[0].ID)
 	}
+	r.Hero.Watched = r.Hero.Duo && a.Alone
+	r.Hero.Duo = r.Hero.Duo && !a.Alone
 	r.nextStage()
 	if a.Hall {
 		r.Hall = &Hall{}

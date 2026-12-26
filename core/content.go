@@ -195,6 +195,7 @@ const (
 	textHouseRules = "Inspector Stamp: House rules apply to both of us."
 	textTwoRules   = "Inspector Stamp: The second rule is on page two."
 	textDry        = "An empty stamp makes no rule."
+	textGone       = "There is a clean square where your friend sat."
 	TextObjection  = "Objection"
 	TextHighTide   = "High tide"
 	TextLowTide    = "Low tide"
@@ -724,7 +725,7 @@ const dummyPause = 5 * time.Second
 
 func init() {
 	dummySwing.link()
-	for _, s := range slices.Concat(magpieSkills, keeperSkills, divaSkills, hushSkills, puddleSkills, []*Skill{captainKite}) {
+	for _, s := range slices.Concat(magpieSkills, keeperSkills, divaSkills, hushSkills, puddleSkills, stampSkills, []*Skill{captainKite}) {
 		s.link()
 	}
 	setByID("clockwork").Boss.own = keeperSkills
@@ -754,6 +755,9 @@ type Area struct {
 	Gold     int         // per enemy
 	Cold     int         // so much percent harder the foes strike until the player knows Burn
 	Teaches  Status      // the effect the player learns from the first victory, maybe none
+	Won      string      // what is written over a victory instead of the usual words
+	Lost     string      // the same for a defeat
+	Alone    bool        // one champion for each side: his partner only watches
 	Duel     bool        // only one fight, against somebody who gets away
 	Hall     bool        // it is fought before an audience, see Hall
 	Guests   []EnemyKind // old friends from other areas who fight here as well
@@ -1086,6 +1090,7 @@ var caseVisits = []Scene{
 		{Key: "footprint", Lines: []string{"Inspector Stamp: This foot is not registered."}},
 		{Key: "bunk", Lines: []string{"Riva: Why is there a hopper in my bunk?", "Tau: It asked, and I said yes."}},
 		{Key: "bunk", Lines: []string{"Tau: I like it when somebody asks me."}},
+		{Key: "bunk", Lines: []string{"Who sleeps at the window?"}, Button: HeroName, Other: PartnerName, Asks: "window"},
 	}},
 	{Key: "tipped", After: "alley", Slides: []Slide{
 		{Key: "bucket", Lines: []string{"All the red of Midnight is in the last bucket."}, Button: "Tip it over"},
@@ -1193,6 +1198,33 @@ var (
 		{Key: "whole", Lines: []string{"Tau: Then we go home."}},
 	}}
 )
+
+// caseMeeting is the evening and the morning before the fight for the Green World, verdict
+// what comes after it.
+var (
+	caseMeeting = Scene{Key: "sewing", Slides: []Slide{
+		{Key: "sewing", Lines: []string{"Tau: You could sew that tomorrow.", "Riva: I would like to finish it tonight."}},
+		{Key: "gloves", Lines: []string{"Riva: Take my gloves, this one is a case."}},
+		{Key: "fists"},
+		{Key: "gong400", Lines: []string{"Ship: Case 400, two sides and one champion each."}},
+	}}
+	verdict = Scene{Key: "verdict", Slides: []Slide{
+		{Key: "won400", Lines: []string{"Inspector Stamp: The Green World owns itself again."}},
+		{Key: "sign", Lines: []string{"Inspector Stamp: Please sign here, here and here."}, Button: "Sign", Other: "Read it first",
+			Reply: []string{"The last line is tiny and mentions a fee.", "Riva: Please sign, the soup is getting cold."}},
+		{Key: "fee", Lines: []string{"Inspector Stamp: The fee is whoever did not fight.", "Inspector Stamp: I should have read that part aloud."}},
+		{Key: "torn", Lines: []string{"Tau: You knew.", "Riva: The soup is on the stove."}},
+		{Key: "gap", Stands: 2 * time.Second},
+		{Key: "supper", Stands: 2 * time.Second},
+		{Key: "notice4"},
+		{Key: "button", Lines: []string{"Baron Magpie: I know where Bidder 1 keeps his things.", "Tau: What does it cost?"}},
+		{Key: "button", Lines: []string{"Baron Magpie: Nothing, and I do not know why."}},
+		{Key: "light", After: "window", Stands: 2 * time.Second},
+	}}
+)
+
+// firstAnswers are what counts for those who never saw a question, by its key.
+var firstAnswers = map[string]string{"window": "riva"}
 
 // outfits are what the two wear once a scene was told, the last one counts. Each has
 // a figure of its own.
@@ -1403,6 +1435,23 @@ var puddleSkills = []*Skill{
 	}},
 	{ID: "puddle_water", Name: "High Water", Slot: Free, Color: "#4AB8E8", Spark: "#D8F8FF", Cooldown: 7 * time.Second, Stages: []Move{
 		{Name: "High Water", Time: 2200 * time.Millisecond, Big: true, Cast: true, Effects: []Effect{{Do: doDamage, Amount: 22}, {Do: doFlood}}},
+	}},
+}
+
+// inspector stamps all three rules, see inspect.
+var inspector = EnemyKind{ID: "inspector", Name: "Inspector Stamp", HP: 180, Power: 50, Pause: 500 * time.Millisecond, own: stampSkills,
+	stamps: stampPlan{rules: []Rule{SmallSteps, NoRepeats, PleaseWait}, lasts: 8 * time.Second, rest: 3 * time.Second}}
+
+// stampSkills are what somebody does who fights strictly by the book.
+var stampSkills = []*Skill{
+	{ID: "stamp_tick", Name: "Tick", Slot: Auto, Color: "#C8D0F0", Spark: "#FFFFFF", Stages: []Move{
+		{Name: "Tick", Time: 700 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 8}}},
+	}},
+	{ID: "stamp_umbrella", Name: "Umbrella", Slot: Free, Color: "#7484B8", Spark: "#E0E8FF", Cooldown: 8 * time.Second, Stages: []Move{
+		{Name: "Umbrella", Time: 900 * time.Millisecond, Energy: -2, Cast: true, Effects: []Effect{{Do: doApply, Status: Shield, Amount: 16, To: bySelf}}},
+	}},
+	{ID: "stamp_approved", Name: "Approved", Slot: Free, Color: "#E0484C", Spark: "#FFD8B0", Cooldown: 6 * time.Second, Stages: []Move{
+		{Name: "Approved", Time: 2600 * time.Millisecond, Energy: -4, Big: true, Cast: true, Effects: []Effect{{Do: doDamage, Amount: 30}}},
 	}},
 }
 
@@ -1838,7 +1887,7 @@ var Worlds = []World{
 		Fly:   "Fly home to the Green World",
 		Find:  "Get back 3 things they took",
 		Fight: "Win Case 400",
-		Done:  "Case 400 is closed",
+		Done:  "The queue has stopped talking",
 	}, Achievements: []Achievement{
 		{Key: "foes", Name: "Next, Please", Text: "Beat 250 foes in the queue", Need: 250, count: foesBeaten},
 		{Key: "perfects", Name: "Many Objections", Text: "Finish 500 moves perfectly in Case 400", Need: 500, count: perfectsDone},

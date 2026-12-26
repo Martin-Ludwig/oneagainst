@@ -2,8 +2,9 @@
 // land (the flight and its story, map and town), square, alley, office (stories, words and a fight), more (tins, stops, the board).
 const before = ['basic', 'fire', 'wild', 'ritual', 'clockwork', 'neon', 'dawn', 'shadow', 'illusion', 'mesmer', 'hush', 'forest', 'earth', 'frost', 'storm', 'bath'];
 const seen = ['prologue/2', 'visit', 'shadow', 'magpie', 'ending', 'mask', 'duo', 'dusk', 'mayor', 'six', 'aria', 'tucked', 'steps', 'bunks', 'lullaby', 'bowls', 'low', 'bench', 'deep', 'chairs', 'bath', 'tide', 'dock'];
-const places = {square: [336, 318], alley: [500, 238], office: [520, 122]};
-const scenes = ['rollout', 'tipped', 'sandwich'], tale = ['shade', 'blanket', 'numbers'], order = Object.keys(places);
+const places = {ring: [318, 132], square: [336, 318], alley: [500, 238], office: [520, 122]};
+// ring and end need PREVIEW=1 web/build.sh.
+const scenes = ['rollout', 'tipped', 'sandwich'], tale = ['shade', 'blanket', 'numbers'], order = ['square', 'alley', 'office'];
 
 module.exports = async ({shot, tap, wait, save, page}) => {
   const part = process.env.CASE || 'land';
@@ -25,14 +26,14 @@ module.exports = async ({shot, tap, wait, save, page}) => {
     await profile(1, {met: ['last', 'tree'], materials: {}});
     await see(); await tap(460, 324); await wait(900); await see(); await tap(250, 300); await wait(700); await see(); await tap(546, 436); await wait(900); await see();
   } else {
-    await profile(order.indexOf(part));
+    await profile(part === 'ring' ? 3 : order.indexOf(part));
     await see();
     await tap(460, 324);
     await wait(900); await see();
     await tap(...places[part]); await wait(700); await see();
     await tap(546, 436); await wait(1200); await see();
     await tap(530, 430); await wait(1600); await see();
-    await story(3);
+    await story(part === 'ring' ? 10 : 3);
     for (let i = 0; i < 40; i++) { await tap([70, 207, 433, 570][[0, 2, 0, 1, 0, 3][i % 6]], 400); await wait(330); await see(); }
   }
 };

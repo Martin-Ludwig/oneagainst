@@ -24,6 +24,7 @@ type Fighter struct {
 	Mirrored bool // its buttons stand the other way round
 
 	Duo           bool  // the hero fights with a partner, see Hers
+	Watched       bool  // she stands by and does nothing, because this is a case
 	PartnerSleeps bool  // so nobody can use her pieces
 	Waiting       *Move // left a follow-up for the next move, nil if there is none
 
