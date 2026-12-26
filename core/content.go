@@ -653,12 +653,13 @@ type Area struct {
 	After    string // the area whose boss has to be beaten before, maybe none
 	Quest    string // the quest of the host that has to be done before, maybe none
 	Stages   int
-	Gold     int    // per enemy
-	Cold     int    // so much percent harder the foes strike until the player knows Burn
-	Teaches  Status // the effect the player learns from the first victory, maybe none
-	Duel     bool   // only one fight, against somebody who gets away
-	Hall     bool   // it is fought before an audience, see Hall
-	Opening  Scene  // before the first trip: who waits there and what the fight is about, maybe none
+	Gold     int      // per enemy
+	Cold     int      // so much percent harder the foes strike until the player knows Burn
+	Teaches  Status   // the effect the player learns from the first victory, maybe none
+	Duel     bool     // only one fight, against somebody who gets away
+	Hall     bool     // it is fought before an audience, see Hall
+	Opening  Scene    // before the first trip: who waits there and what the fight is about, maybe none
+	Words    []string // what is said before the first fight with the boss, one line for every press
 
 	Challenges []Challenge
 }
@@ -668,42 +669,78 @@ func (a Area) Reward() int { return a.Gold * challengeGold }
 
 // allAreas lists every area in the order they unlock.
 var allAreas = []Area{
-	{Set: setByID("basic"), Teaches: Poison, Supplies: 0, Rank: 1, Stages: 8, Gold: 5, Challenges: []Challenge{
+	{Set: setByID("basic"), Teaches: Poison, Supplies: 0, Rank: 1, Stages: 8, Gold: 5, Words: []string{
+		"Ship: That door is my hatch, it fell on her meadow.",
+		"Locust: I found it, so it is my door now.",
+		"Locust: Behind it is an even bigger meadow.",
+		"Tau: Behind it is my ship, and it needs a door.",
+		"Locust: Then you have to win it from me.",
+	}, Challenges: []Challenge{
 		{"boss", beatBoss("Locust")},
 		{"perfects", perfectsInARow(5)},
 		{"poison", foeHas(9, Poison, "Poison")},
 		{"stops", stopBigMoves(5)},
 		{"healthy", winHealthy(80)},
 	}},
-	{Set: setByID("fire"), Cold: 30, Supplies: 2, Rank: 2, Stages: 10, Gold: 8, Challenges: []Challenge{
+	{Set: setByID("fire"), Cold: 30, Supplies: 2, Rank: 2, Stages: 10, Gold: 8, Words: []string{
+		"Ship: The fire inside her is my hearth.",
+		"Foundry Mother: It fell down my chimney.",
+		"Foundry Mother: Now it keeps my little ones warm.",
+		"Tau: Without it my ship cannot fly.",
+		"Foundry Mother: Then you must get past me.",
+	}, Challenges: []Challenge{
 		{"boss", beatBoss("Foundry Mother")},
 		{"burn", foeHas(5, Burn, "Burn")},
 		{"hit", hitFor(120)},
 		{"stops", stopBigMoves(7)},
 		{"time", winWithin(65 * time.Second)},
 	}},
-	{Set: setByID("wild"), Teaches: Rage, Supplies: 2, Rank: 2, Stages: 10, Gold: 8, Challenges: []Challenge{
+	{Set: setByID("wild"), Teaches: Rage, Supplies: 2, Rank: 2, Stages: 10, Gold: 8, Words: []string{
+		"Ship: She has swallowed my scanner.",
+		"Mantis: Now I smell the whole jungle, all night long.",
+		"Mantis: Nobody sneaks up on me with it.",
+		"Tau: Without it my ship flies blind.",
+		"Mantis: A big bird wanted it too, and I said no.",
+	}, Challenges: []Challenge{
 		{"boss", beatBoss("Mantis")},
 		{"wolves", heroHas(2, Ally, "Helpers")},
 		{"counter", movesInARow(80)},
 		{"unhurt", unhurtFight()},
 		{"noheal", winWithoutHealing()},
 	}},
-	{Set: setByID("ritual"), Teaches: Ally, Supplies: 4, Rank: 3, Stages: 12, Gold: 12, Challenges: []Challenge{
+	{Set: setByID("ritual"), Teaches: Ally, Supplies: 4, Rank: 3, Stages: 12, Gold: 12, Words: []string{
+		"Ship: Those are the bunks from my cabin.",
+		"Lich: My dead had no bed for a hundred years.",
+		"Lich: Now they stand in line to lie down once.",
+		"Tau: I would like to lie down too.",
+		"Lich: Then beat me and skip the line.",
+	}, Challenges: []Challenge{
 		{"boss", beatBoss("Lich")},
 		{"perfects", perfectsInARow(12)},
 		{"helpers", heroHas(3, Ally, "Helpers")},
 		{"time", winWithin(75 * time.Second)},
 		{"set", winWithSet("ritual")},
 	}},
-	{Set: setByID("clockwork"), Supplies: 5, Rank: 4, Stages: 12, Gold: 14, Challenges: []Challenge{
+	{Set: setByID("clockwork"), Supplies: 5, Rank: 4, Stages: 12, Gold: 14, Words: []string{
+		"Ship: My engine is stuck in his big clock.",
+		"The Timekeeper: The clock struck and things fell.",
+		"The Timekeeper: So I stopped it with your engine.",
+		"Tau: Those things were parts of my ship.",
+		"The Timekeeper: Nothing falls while I hold it.",
+	}, Challenges: []Challenge{
 		{"boss", beatBoss("The Timekeeper")},
 		{"perfects", perfectsInARow(14)},
 		{"stops", stopBigMoves(5)},
 		{"time", winWithin(75 * time.Second)},
 		{"set", winWithSet("clockwork")},
 	}},
-	{Set: setByID("neon"), Teaches: Cracked, Supplies: 6, Rank: 5, Stages: 12, Gold: 16, Challenges: []Challenge{
+	{Set: setByID("neon"), Teaches: Cracked, Supplies: 6, Rank: 5, Stages: 12, Gold: 16, Words: []string{
+		"Ship: My core lights every sign in this street.",
+		"Mainframe: Somebody left it at our door in the rain.",
+		"Mainframe: Without it we sit in the dark.",
+		"Tau: Without it my ship stays on the ground.",
+		"Mainframe: Then one of us loses the light tonight.",
+	}, Challenges: []Challenge{
 		{"boss", beatBoss("Mainframe")},
 		{"counter", movesInARow(150)},
 		{"time", winWithin(75 * time.Second)},
@@ -748,23 +785,23 @@ var (
 // Parts are what the ship needs, in the order of the areas. Those of the first world
 // open by rank, so every clue has to make sense on its own.
 var Parts = [...]Part{
-	{Key: "hatch", Area: "basic", Name: "Hatch", Clue: "Somebody on board unlocked it.",
-		Speaker: "Locust", Line: "My door, my meadow and my other meadow."},
+	{Key: "hatch", Area: "basic", Name: "Hatch", Clue: "It was unlocked from inside, and not by you.",
+		Speaker: "Locust", Line: "Take it, but let me look out sometimes."},
 	{Key: "hearth", Area: "fire", Name: "Hearth", Clue: "You live alone, but two bowls were used.",
-		Speaker: "Foundry Mother", Line: "The little ones burn easily."},
+		Speaker: "Foundry Mother", Line: "Leave us one flame, then take it."},
 	{Key: "scanner", Area: "wild", Name: "Scanner", Clue: "A second trail leads away from your ship.",
-		Speaker: "Mantis", Line: "A big bird has asked me for this twice."},
+		Speaker: "Mantis", Line: "Now it is quiet, and I can sleep."},
 	{Key: "bunks", Area: "ritual", Name: "Bunks", Clue: "One bunk is yours, and somebody sleeps in the other.",
-		Speaker: "Ship", Line: "I forgot who sleeps there.",
+		Speaker: "Ship", Line: "I would rather not say who sleeps there.",
 		Log: "Log: Case 400 ended without a winner."},
-	{Key: "engine", Area: "clockwork", Name: "Engine", Clue: "Nobody shot us down, the parts fell one by one.",
-		Speaker: "The Timekeeper", Line: "Each stroke of the gong cost one part."},
+	{Key: "engine", Area: "clockwork", Name: "Engine", Clue: "Nobody shot us down, somebody loosened every part.",
+		Speaker: "The Timekeeper", Line: "It struck twelve and nothing fell."},
 	{Key: "core", Area: "neon", Name: "Core", Clue: "The other champion carried it here, gently.",
-		Speaker: "Mainframe", Line: "The one with the mask is on the tower roof."},
-	{Key: "cloak", Area: "shadow", Name: "Cloak", Clue: "One guest rented a night after almost every case.",
+		Speaker: "Mainframe", Line: "The masked one is on the tower roof."},
+	{Key: "cloak", Area: "shadow", Name: "Cloak", Clue: "One guest rented a night after most cases.",
 		Speaker: "Night Mayor", Line: "I gave everyone eight hours except me.",
 	},
-	{Key: "projector", Area: "illusion", Name: "Projector", Clue: "One person wore the costumes of all 399 opponents.",
+	{Key: "projector", Area: "illusion", Name: "Projector", Clue: "One person wore the costumes of all 399 foes.",
 		Speaker: "Ringmaster", Line: "That hurt, so I must be the real one.",
 		Log: "Log: One ticket without a destination."},
 	{Key: "voice", Area: "mesmer", Name: "Voice", Clue: "The voice of your ship sings: I knew them both.",
@@ -775,17 +812,23 @@ var Parts = [...]Part{
 // have a color in front of what they say, see Speaker.
 var voices = []string{HeroName, PartnerName, textShip, TextTrader, TextSmith, textScout, "Another", "Baron Magpie", "Children", "Harbour Master", "Lookout", "Madame Hush", "Miller"}
 
+// prologueKey is how it is saved that the prologue was seen. When the prologue has
+// changed so much that old players should see it once more, it gets another number.
+const prologueKey = "prologue/2"
+
 // prologue is what a new player sees first.
 var prologue = []Slide{
-	{Key: "case", Lines: []string{"Two worlds argue, so each sends one champion.", "You are a champion, and this is your Case 400."}},
-	{Key: "gong", Lines: []string{"The other champion lowers the sword.", "With every gong, your ship loses a part."}},
-	{Key: "landing", Lines: []string{"Ship: Good morning Tau, thirteen parts are missing.", "Ship: Bring me six of them and I can fly again."}},
+	{Key: "case", Lines: []string{"When two worlds quarrel, they do not go to war.", "Each sends one champion, and the winner is right."}},
+	{Key: "tiebreaker", Lines: []string{"You are Tau, and you fight such cases for a living.", "This is your 400th fight, so it is called Case 400."}},
+	{Key: "gong", Lines: []string{"This time the other champion refuses to fight.", "A gong sounds, and your ship falls apart."}},
+	{Key: "landing", Lines: []string{"Ship: Good morning Tau, thirteen parts are missing.", "Ship: Six fell down here, with those I can fly."}},
+	{Key: "carried", Lines: []string{"Ship: People found them and use them already.", "Ship: A fight decides who keeps a part."}},
 }
 
 // visits are how the hero gets to know the foe of the finale, long before it.
 var visits = []Scene{
 	{Key: "visit", Parts: 3, Slides: []Slide{{Key: "visit", Lines: []string{"Baron Magpie: I would love to auction this ship.", "Ship: We are broken, not for sale."}}}},
-	{Key: "shadow", Parts: 5, Slides: []Slide{{Key: "shadow", Lines: []string{"Baron Magpie: One more part makes a complete set."}}}},
+	{Key: "shadow", Parts: 5, Slides: []Slide{{Key: "shadow", Lines: []string{"Baron Magpie: One more part and it flies, then I sell."}}}},
 	{Key: "parked", Parts: 7, Slides: []Slide{{Key: "parked", Lines: []string{"Ship: I will park here, my shadow is dark enough.", "Night Mayor: Then even I can sleep for once."}}}},
 	{Key: "tucked", Parts: 7, Slides: []Slide{
 		{Key: "tucked", Lines: []string{"Somebody in slippers tucks the Mayor in.", "She puts his snoring in a jar and takes it."}},
@@ -809,7 +852,7 @@ var visits = []Scene{
 var (
 	mayorOpening = Scene{Key: "mayor", Slides: []Slide{
 		{Key: "mayor", Lines: []string{"Ship: My cloak can make a whole ship vanish.", "Ship: The Night Mayor cuts it into nights for rent."}},
-		{Key: "mayor", Lines: []string{"Night Mayor: Without it nobody here can sleep.", "Tau: Without it anybody can find our ship."}},
+		{Key: "mayor", Lines: []string{"Night Mayor: Without it nobody here can sleep.", "Tau: Without it the Baron finds our ship again."}},
 	}}
 	sixOpening = Scene{Key: "six", Slides: []Slide{
 		{Key: "six", Lines: []string{"Ship: My projector can show any person you miss.", "Ship: The Ringmaster has five copies of himself now."}},
@@ -817,8 +860,8 @@ var (
 	}}
 	ariaOpening = Scene{Key: "aria", Slides: []Slide{
 		{Key: "aria", Lines: []string{"Ship: My real voice fell into the opera.", "Ship: The Diva sings with it every evening."}},
-		{Key: "aria", Lines: []string{"The Diva: Our neighbour wanted quiet after ten.", "The Diva: You fought for us in Case 212 and lost."}},
-		{Key: "aria", Lines: []string{"The Diva: My own voice has been forbidden since.", "The Diva: This one is borrowed, so I keep it."}},
+		{Key: "aria", Lines: []string{"The Diva: A neighbour wanted quiet after ten.", "The Diva: You fought for us in Case 212 and lost."}},
+		{Key: "aria", Lines: []string{"The Diva: My own voice has been forbidden since.", "The Diva: This voice is not mine, so I may use it."}},
 	}}
 )
 
@@ -832,7 +875,8 @@ var (
 	}}
 	twoBowls = Scene{Key: "bowls", Slides: []Slide{
 		{Key: "snore", Lines: []string{"Riva: She sleeps, and all the sounds are free.", "Harbour Master: She snores louder than my bell."}},
-		{Key: "receipt", Lines: []string{"She had sold her dream, so she could not sleep.", "On the receipt: Buyer: Bidder 1."}},
+		{Key: "snore", Lines: []string{"Tau: Nobody will ask for quiet after ten again.", "The Diva: Then I may sing with my own voice."}},
+		{Key: "receipt", Lines: []string{"She had sold her sleep at an auction.", "On the receipt: Buyer: Bidder 1."}},
 		{Key: "receipt", Lines: []string{"Riva: Bidder 1 is called the Claimant.", "Riva: The Claimant started most of our cases."}},
 		{Key: "notes", Lines: []string{"Riva: This is the room I rented after each case.", "Riva: I kept a note for every case we fought."}},
 		{Key: "hull", Lines: []string{"Riva: This sign gave me the name for my mask.", "Tau: It belongs on our ship."}},
@@ -861,14 +905,16 @@ var duskArrival = Scene{Key: "dusk", Slides: []Slide{
 // written on the notice is part of its picture.
 var (
 	meeting = Scene{Key: "magpie", Slides: []Slide{
-		{Key: "chairs", Lines: []string{"Baron Magpie: Tonight I auction your six ship parts.", "Tau: They are mine."}},
+		{Key: "chairs", Lines: []string{"Baron Magpie: Tonight I auction your ship.", "Tau: It is not yours."}},
+		{Key: "chairs", Lines: []string{"Baron Magpie: Whatever falls from the sky is for sale."}},
 		{Key: "friend", Lines: []string{"Baron Magpie: Lot 13 is your opponent from Case 400.", "Another: Hello, I sleep in the other bunk."}},
 		{Key: "scarf", Lines: []string{"Baron Magpie: And what does the scarf cost?", "Tau: Not for sale."}},
 	}}
 	ending = Scene{Key: "ending", Tells: unmasking.Key, Slides: slices.Concat([]Slide{
 		{Key: "escape", Lines: []string{"Baron Magpie: I can wait until you name a price."}},
 	}, unmasking.Slides, []Slide{
-		{Key: "bowl", Lines: []string{"Riva: I took the ship apart to stop the sale.", "Riva: I always cooked for two, you never asked."}},
+		{Key: "bowl", Lines: []string{"Riva: He can only sell a ship that flies.", "Riva: So I was the one who took it apart."}},
+		{Key: "bowl", Lines: []string{"Riva: I dropped each part where it was needed.", "Riva: I always cooked for two, you never asked."}},
 		{Key: "takeoff", Lines: []string{"Ship: I can fly, and seven parts are still missing.", "Ship: Case 400 has no winner, so it is not over."}}, {Key: "notice"},
 	})}
 	// unmasking is a part of the ending. Whoever had seen that before it was new sees it

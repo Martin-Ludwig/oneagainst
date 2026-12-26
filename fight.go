@@ -48,6 +48,10 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 		h.result(g, r)
 		return
 	}
+	if r.Speaking() {
+		h.words(r)
+		return
+	}
 	h.greeting, h.gallery = r.Intro > 0, r.Hall != nil
 	if r.Hall != nil {
 		view.audience(r.Hall, h)
@@ -115,6 +119,27 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 		h.headline(r)
 	}
 	h.frame(r.ButtonList)
+}
+
+// words are said before the fight, on the side of who says them.
+func (h *hud) words(r *core.Run) {
+	const top = 318
+	box(0, top, screenWidth, screenHeight-top, with(ink, 0.9))
+	box(0, top, screenWidth, 2, with(gold, 0.7))
+	in := smooth(float32(r.Words.Age) / float32(200*time.Millisecond))
+	who, line := r.Words.Line()
+	color := gold
+	if who == core.HeroName {
+		color = rl.Color{R: 255, G: 132, B: 110, A: 255}
+	}
+	h.text(who, 28, top+16, 3, 0, color)
+	h.paragraph(line, 28, top+54, 3, 0, 584, with(ivory, in))
+	skip := r.Buttons[1]
+	h.text(skip.Label, 580, 28, 2, 0.5, with(ivory, 0.8))
+	if h.keys {
+		h.key("B", 624, 36)
+	}
+	h.mark("onward", 610, 466+3*pulse(0.7), 2, solid, with(ivory, in))
 }
 
 // onLeft is the middle of a line above the hero that does not leave the screen.

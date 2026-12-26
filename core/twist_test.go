@@ -16,6 +16,9 @@ func atBoss(t *testing.T, id string) (*Game, *Run) {
 			r := g.Screen.(*Run)
 			r.Stage = a.Stages - 1
 			r.nextStage()
+			if r.Speaking() {
+				r.heard()
+			}
 			return g, r
 		}
 	}

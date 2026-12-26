@@ -37,6 +37,7 @@ type Run struct {
 
 	Turn  int   // grows whenever another enemy steps up within a stage
 	Twist Twist // the surprise of the boss
+	Words Words // before the fight with the boss
 
 	Time time.Duration // spent fighting
 
@@ -91,6 +92,7 @@ func (r *Run) nextStage() {
 	r.Hero.begin(&r.Enemy.Fighter)
 	r.Enemy.begin(&r.Hero)
 	r.Intro = introShown
+	r.speak()
 }
 
 // meet leaves a new enemy only what is known here.
@@ -135,6 +137,14 @@ func (r *Run) layout() {
 			{Label: textGiveUp, Area: Rect{170, 288, 300, 84}, Do: r.leave},
 		}
 		r.Skills = 0
+		return
+	}
+	if r.Speaking() {
+		r.Skills = 0
+		r.Buttons = []Button{
+			{Label: textContinue, Area: Rect{0, 72, 640, 408}, Disabled: r.Words.Age < slideAfter, Do: r.hear},
+			{Label: textSkip, Area: Rect{528, 0, 112, 72}, Disabled: r.Words.Age < slideAfter, Do: r.heard},
+		}
 		return
 	}
 	r.setSkills(&r.Hero, &r.Enemy.Fighter)
@@ -222,6 +232,10 @@ func (r *Run) leave() {
 
 // Update handles one frame: input first, then time passes.
 func (r *Run) Update(in Input, dt time.Duration) {
+	if r.Speaking() {
+		r.talk(in, dt)
+		return
+	}
 	paused := r.Paused
 	switch {
 	case in.Pause && r.Outcome == Fighting, in.Back && r.Paused:
