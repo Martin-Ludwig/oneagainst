@@ -66,8 +66,11 @@ def draw(p, size=5, gone=()):
                 for a in np.arange(9) * .698 + t * .2: d = U * np.cos(a) + V * np.sin(a); c.tube([m + d * 8.6 * e, m + d * (12 if int(a * 10) % 2 else 14) * e], [1.7, .7], 'heat')
             if k == 1: c.blob(m, 2.4 * e, 'tone'); [ring(c, m, U, V, r0 * e + .8 * np.sin(t + r0), 1.1, 'tone', 25) for r0 in (6, 10, 14)]       # what somebody called, and it comes back
             if k == 2:                                                                                                         # how a whole town laughed: open mouths and paper streamers
-                for x, y, r0 in ((-7, 0, 4.6), (4, 5, 5.4), (9, -4, 3.8)): b = m + (U * x + V * y) * e; c.tube([b + (U * np.cos(a) + V * np.sin(a)) * r0 * e for a in np.linspace(np.pi, 2 * np.pi, 9)] + [b + U * r0 * e, b - U * r0 * e], [1.3], 'mirth')
-                for i in range(8): a = i * .8 + t * .3; b = m + (U * np.cos(a) * 14 + V * (np.sin(a) * 11 + 2)) * e; c.hull(b, slab(1.6, 1.1, .4, .1), ('yellow', 'teal', 'rose', 'white')[i % 4], R=rot('z', i * 50))
+                for x, y, r0 in ((-10, 13, 11.5), (13, 23, 9)):
+                    b = m + near_ * 2 + (U * x + V * (y + np.sin(t * 2 + x))) * e; bow = [b + (U * np.cos(a) + V * np.sin(a) * .95) * r0 * e for a in np.linspace(np.pi, 2 * np.pi, 11)]; front_ = near_ * .06
+                    c.poly(bow, 'maw'); c.poly([b + front_ + U * u * r0 * e + V * v * r0 * e for u, v in ((-.86, -.04), (.86, -.04), (.74, -.30), (-.74, -.30))], 'white')
+                    c.poly([b + front_ + (U * np.cos(a) * .52 + V * (np.sin(a) * .26 - .66)) * r0 * e for a in np.linspace(0, 2 * np.pi, 9)], 'rose'); c.tube(bow + [bow[0]], [1.7], 'mirth')
+                for i in range(8): a = i * .8 + t * .3; b = m + near_ * 2 + (U * np.cos(a) * 20 + V * (np.sin(a) * 16 + 12)) * e; c.hull(b, slab(1.6, 1.1, .4, .1), ('yellow', 'teal', 'rose', 'white')[i % 4], R=rot('z', i * 50))
         front(c, q, K, w, rh * .44, 'plum' if size > 3 else 'edge', depth=2)
         for z in (-w * .55, w * .55): c.blob(q((4.6, rh * .1, z)), 1.4, KIND[k])
     side = lambda y, x: at((x, y, Z))                                                                                          # his sides are shelves with crates in them, his back was an aisle
