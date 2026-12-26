@@ -112,7 +112,7 @@ var shelfNights = map[string][]Night{
 // beatHer counts the same as winRuns in the words of somebody who sends his regards.
 func beatHer(area string) Task {
 	t := winRuns(1, area)
-	t.Text = "Beat " + setByID(area).Boss.Name
+	t.Text = beatBoss(setByID(area).Boss.Name).Text
 	return t
 }
 

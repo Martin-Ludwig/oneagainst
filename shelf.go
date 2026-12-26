@@ -69,6 +69,11 @@ func (s *scene) flows(r *core.Run) {
 	s.pull = r.Pull
 	s.late = r.Area.Midway.After > 0 && r.Stage > r.Area.Midway.After
 	s.shed(r.Enemy.Hem)
+	if r.Area.Midway.After == r.Stage { // the pictures of the scene are there when it begins
+		for _, slide := range r.Area.Midway.Scene.Slides {
+			fetch([]string{pictureOf(slide)})
+		}
+	}
 }
 
 // shed lets the cloth of a costume fly away when it falls.
@@ -108,7 +113,9 @@ func drawGhosts(fig *figure, f frame, x, y, off float32) {
 
 // unseen reports whether the move is one of hers while nobody knows whose it is. Tau only
 // watches then.
-func unseen(f *core.Fighter, m *core.Move) bool { return f.Strange && m != nil && f.Hers(m) }
+func unseen(f *core.Fighter, m *core.Move) bool {
+	return f.Strange && m != nil && core.Pieces[core.PieceFor(m.Skill)].Hers
+}
 
 // drawSomebody lets a chain or a shield come in from the edge for those moves, and in the
 // end the whole chain lies between her hand and the light.
@@ -131,7 +138,7 @@ func (s *scene) drawSomebody(hero *core.Fighter, front bool) {
 	}
 	name, y := "hand", float32(222)
 	if front {
-		name, y = "shield", 226
+		name, y = "plate", 226
 	}
 	share := hero.Bar.Progress() * 0.55
 	if m == hero.Last.Move && hero.Bar.Move != m || hero.Last.Move == m && hero.Last.Age < 220*time.Millisecond {

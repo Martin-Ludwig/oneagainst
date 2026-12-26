@@ -1,6 +1,6 @@
 # The Adventures of Tau & Riva: Skills
 
-208 Skills in 35 Sets, 245 Stufen (so viele Bilder), 109 Gegner. Alles baut auf denselben 16 Zuständen auf, deshalb bleibt jeder Skill reine Datei.
+214 Skills in 36 Sets, 252 Stufen (so viele Bilder), 113 Gegner. Alles baut auf denselben 16 Zuständen auf, deshalb bleibt jeder Skill reine Datei.
 
 Als Erstes bauen: **Basic + Fire**. Die Reihenfolge danach steht am Ende.
 
@@ -10,11 +10,11 @@ Diese Datei entsteht aus `skills.json` (`python3 render.py`). Dort ändern, hier
 
 | Slot | Regel | Auswahl |
 |---|---|---|
-| 1 | Autoangriff. Kostet nie etwas, gibt Kraft | 38 |
-| 2 | Heilt immer, manchmal mit Schaden. Kosten frei | 39 |
-| 3 und 4 | Alles andere | 131 |
+| 1 | Autoangriff. Kostet nie etwas, gibt Kraft | 39 |
+| 2 | Heilt immer, manchmal mit Schaden. Kosten frei | 41 |
+| 3 und 4 | Alles andere | 134 |
 
-- **Combo:** denselben Skill mehrmals hintereinander benutzen. 184 Skills haben keine, 12 haben zwei Stufen, 12 haben drei oder vier.
+- **Combo:** denselben Skill mehrmals hintereinander benutzen. 189 Skills haben keine, 13 haben zwei Stufen, 12 haben drei oder vier.
 - **Bleibt oben:** die letzte Stufe wiederholt sich, solange man dranbleibt.
 - **Passiv:** 24 Skills wirken schon dadurch, dass sie ausgerüstet sind, und haben trotzdem einen Knopf.
 - **Sofort:** 42 Skills laufen ohne Balken, dafür mit Abklingzeit (CD).
@@ -1564,6 +1564,49 @@ Ein Dorfplatz am Abend mit Lichterketten und einem runden Tisch in der Mitte.
 | **Napkin**<br>Eine gefaltete Serviette, die sich für einen Schwan hält | 115 Leben<br>36 % Power<br>0,5 s Pause | Quick Jab, Guard | Mit Schild: Geduld |
 | Boss: **The Tablecloth**<br>Ein kariertes Tischtuch mit einem Gesicht aus Falten | 370 Leben<br>50 % Power<br>0,45 s Pause | Quick Jab, Heavy Swing | Liegt es über allem, zieht ein teurer Zug es weg, perfekt bleibt jedes Glas stehen |
 
+## Shelf
+
+**Festhalten und loslassen: jeder teure Zug lässt etwas für den nächsten zurück.**
+
+Farben: `#4C7CF0` `#D8F4C8` `#6CAC88` `#0C1430`
+
+| Skill | Slot | Zeit, Kraft | Text im Spiel |
+|---|---|---|---|
+| **Razor Clam** | 1 Auto<br>2er-Combo | 0,45 / 0,75 s<br>Kraft +1 / +1 | Snaps twice, 6 and 12. |
+| **Kelp Broth** | 2 Heilung<br>Einzeln | 0,8 s<br>Kraft −2<br>CD 10 s | Heal 20. Remove 1 debuff.<br>*Next: Any other skill heals 7.* |
+| **Boat Nap** | 2 Heilung<br>Einzeln | 0,9 s<br>Kraft −1<br>CD 11 s | Heal 30.<br>*This fight: 1 energy every 4 seconds.* |
+| **Anchor Drop** | 3/4 Frei<br>Einzeln | 1,3 s<br>Kraft −6 | Hit for 40.<br>*Link: If the foe is slowed, 10 more damage.*<br>*Next: A hit does 10 more.* |
+| **Hold Tight** | 3/4 Frei<br>Einzeln | 0,5 s<br>Kraft −2<br>CD 7 s | Hit for 12. Shield 10.<br>*Next: A hit does 10 more.* |
+| **Molted Plate** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −2<br>CD 10 s | Shield 30.<br>*Next: Any other skill gives Regen for 6 seconds.* |
+
+**Was man beim Treffer sieht**
+
+- **Razor Clam**
+  - *Razor Clam:* Eine schmale Muschel schnappt zu.
+  - *Snap Shut:* Die Muschel klappt weit auf und schnappt noch einmal zu.
+- **Kelp Broth:** Eine Schüssel Tangbrühe dampft auch unter Wasser.
+- **Boat Nap:** Ein kleines Boot schaukelt, und ein Z steigt auf.
+- **Anchor Drop:** Ein Anker sinkt erst langsam und kommt dann sehr plötzlich an.
+- **Hold Tight:** Eine blaue Kette legt sich um alles und zieht fest.
+- **Molted Plate:** Blauschwarze Schalen legen sich wie Ziegel davor.
+
+**Synergien**
+
+- Hold Tight + Anchor Drop: Erst festhalten, dann trifft der Anker härter
+- Anchor Drop + Double Knot: Der Knoten bremst, der Anker trifft den Langsamen
+- Molted Plate + Nightcap: Zweimal Regen, der sich addiert
+
+### Area: The Quiet Shelf
+
+Der Meeresgrund vor Low Tide: blau, langsam, Seegras in Reihen und leere Panzer in allen Größen.
+
+| Gegner | Werte | Skills | Trick |
+|---|---|---|---|
+| **Tangle**<br>Seegras, das jemanden zum Festhalten gefunden hat | 125 Leben<br>35 % Power<br>0,6 s Pause | Blade, Guard | Mit Schild: Geduld |
+| **Empty Shell**<br>Ein leerer Panzer, der sich benimmt, als wäre jemand darin | 125 Leben<br>35 % Power<br>0,7 s Pause | Blade, Heavy Swing | Langsam und zäh |
+| **Drifter**<br>Eine Qualle mit Koffer | 105 Leben<br>35 % Power<br>0,5 s Pause | Quick Jab, Kick | Schnell und dünn |
+| Boss: **The Undertow**<br>Ein langer Umhang ohne jemanden darin, im Saum alles, was sie je mitgenommen hat | 250 Leben<br>44 % Power<br>0,45 s Pause | Quick Jab, Heavy Swing | Nach jedem Sog kommt ihr großer Zug: vorher festhalten, dann trifft er halb so stark |
+
 ## Balance
 
 Rechengröße: 1 Punkt = 1 Schaden. Ein Skill darf wert sein:
@@ -1653,6 +1696,7 @@ Geordnet nach neuen Regeln: Jedes Set braucht möglichst wenig, was der Code noc
 | 33 | **Lane**<br>Short Trousers Lane, Rang 22, 10 Ebenen | nichts | Vierzehnter Akt, erstes Gebiet: nur Daten. |
 | 34 | **Noon**<br>The Blue Noon, Rang 22, 10 Ebenen | nichts | Vierzehnter Akt, zweites Gebiet: nur Daten. |
 | 35 | **Supper**<br>Supper Square, Rang 22, 10 Ebenen | nichts | Vierzehnter Akt, drittes Gebiet: nur Daten. |
+| 36 | **Shelf**<br>The Quiet Shelf, Rang 23, 9 Ebenen | nichts | Fünfzehnter Akt: nur Daten. |
 
 ## Noch offen
 

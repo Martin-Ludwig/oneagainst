@@ -44,7 +44,7 @@ FW, FH, FOX, FOY = 372, 176, 6, 54
 def frames():
     """hand and shield: how far it comes out, held: how the chain hangs in the end."""
     reach = [dict(what='draw', reach=r, phase=.2 * i, sag=1 - .5 * r) for i, r in enumerate((.12, .34, .56, .76))]
-    return dict(hand=[q | dict(kind='hand') for q in reach], shield=[dict(what='draw', kind='shield', reach=r, phase=.1 * i, sag=.5) for i, r in enumerate((.10, .28, .42, .44))],
+    return dict(hand=[q | dict(kind='hand') for q in reach], plate=[dict(what='draw', kind='shield', reach=r, phase=.1 * i, sag=.5) for i, r in enumerate((.10, .28, .42, .44))],
                 held=[dict(what='held', w=344, sag=s, phase=p, turn=16) for s, p in ((10, 0), (8, .33), (9, .66))])
 
 
