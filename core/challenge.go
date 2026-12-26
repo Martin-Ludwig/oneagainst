@@ -238,6 +238,7 @@ type News struct {
 	Text  string
 	World bool // an achievement, not a challenge
 	Quest bool // one from the village
+	Loot  bool // the rare skill of the boss
 }
 
 // watch looks for goals that were reached in this frame. cleared is whether an
@@ -271,6 +272,11 @@ func (r *Run) watch(cleared bool) {
 			p.Gold += r.Area.Reward()
 			r.News = append(r.News, News{Text: c.Goal.Text})
 			fresh = true
+		}
+	}
+	if r.won() {
+		if s := r.game.bossLoot(r.Area); s != nil {
+			r.News = append(r.News, News{Text: s.Name, Loot: true})
 		}
 	}
 	for _, q := range p.advance(r.Area.ID, d) {

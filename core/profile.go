@@ -24,12 +24,15 @@ type Profile struct {
 	Pack       []string       `json:"finds,omitempty"`  // skills in a pack still closed; until 0.6 one to pick, hence the key
 
 	// Material and what the workshop made of it. A gem has the id of its set.
-	Loot     string              `json:"loot,omitempty"` // the set whose pack is still closed
-	Scrap    int                 `json:"scrap,omitempty"`
-	Raw      map[string]int      `json:"raw,omitempty"`      // raw stones by gem
-	Gems     map[string]int      `json:"gems,omitempty"`     // cut ones, those in the equipment as well
-	Imprints map[string][]string `json:"imprints,omitempty"` // the skills in every piece
-	Sockets  map[string]string   `json:"sockets,omitempty"`  // the gem in every piece that has a socket, maybe none
+	Loot  string         `json:"loot,omitempty"` // the set whose pack is still closed
+	Scrap int            `json:"scrap,omitempty"`
+	Hunts map[string]int `json:"hunts,omitempty"` // victories over a boss that still has its rare skill, by area
+	// ScrapParts are what is left of doubles, always fewer than make a scrap.
+	ScrapParts int                 `json:"scrapParts,omitempty"`
+	Raw        map[string]int      `json:"raw,omitempty"`      // raw stones by gem
+	Gems       map[string]int      `json:"gems,omitempty"`     // cut ones, those in the equipment as well
+	Imprints   map[string][]string `json:"imprints,omitempty"` // the skills in every piece
+	Sockets    map[string]string   `json:"sockets,omitempty"`  // the gem in every piece that has a socket, maybe none
 
 	Levels  map[string]int `json:"levels,omitempty"`  // how often the smith improved every piece
 	Errands []Errand       `json:"errands,omitempty"` // the quests on the board
@@ -88,7 +91,7 @@ func (p *Profile) mend() {
 	unknown := func(id string) bool { return SkillByID(id) == nil }
 	p.Skills = slices.DeleteFunc(p.Skills, unknown)
 	p.learn()
-	p.Pack = slices.DeleteFunc(p.Pack, func(id string) bool { return unknown(id) || p.Owns(id) })
+	p.Pack = slices.DeleteFunc(p.Pack, unknown)
 	if p.Loot == "" && len(p.Pack) > 0 { // from before there was material
 		p.Loot = SkillByID(p.Pack[0]).Set
 	}
@@ -99,6 +102,9 @@ func (p *Profile) mend() {
 	p.Pack = slices.DeleteFunc(p.Pack, func(id string) bool { return !SkillByID(id).ready(l) }) // to be found later
 	if p.Raw == nil {
 		p.Raw = map[string]int{}
+	}
+	if p.Hunts == nil {
+		p.Hunts = map[string]int{}
 	}
 	if p.Gems == nil {
 		p.Gems = map[string]int{}

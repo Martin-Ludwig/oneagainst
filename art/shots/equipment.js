@@ -7,7 +7,8 @@ module.exports = async ({shot, tap, wait, save, page}) => {
   await save(mine);
   await shot('town');
   await go(460, 324);
-  await go(320, 250); // cinder works
+  await go(485, 305); // cinder works
+  await go(546, 436);
   await go(100, 430, 500); // hire a scout
   await shot('hired');
   await go(100, 430);
@@ -42,7 +43,10 @@ module.exports = async ({shot, tap, wait, save, page}) => {
   await save({...mine, loot: 'fire'});
   await go(320, 430);
   await shot('pack-material');
-  await save({...mine, loot: 'fire', finds: ['fire_gloves', 'fire_ash', 'fire_sunfall']});
+  await save({...mine, loot: 'fire', scrapParts: 6, skills: ['fire_sear'], finds: ['fire_sear', 'fire_ash']});
+  await go(320, 430);
+  await shot('pack-double');
+  await save({...mine, loot: 'fire', finds: ['fire_ash', 'fire_ash']});
   await key('a');
   await wait(1500);
   await shot('keys-pack');

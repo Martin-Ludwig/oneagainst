@@ -55,61 +55,109 @@ func (g *Game) scout(a Area) int {
 	return done
 }
 
-// Rare reports whether scouts seldom find s.
+// Rare reports whether s comes from the boss of its area and never from a pack.
 func (s *Skill) Rare() bool {
 	return slices.Contains(rareSkills, s.ID)
 }
 
-// weight is how many lots a skill has when a pack is filled.
-func (s *Skill) weight() int {
-	if s.Rare() {
-		return 1
+// lots is how many lots a skill has when a pack is filled, none if it is in no pack.
+func (p *Profile) lots(s *Skill, l lore) int {
+	n := packLots[s.Kind()]
+	switch {
+	case s.Rare() || !s.ready(l):
+		return 0
+	case slices.Contains(defaultLoadout[:], s.ID) || slices.Contains(starterSkills, s.ID):
+		return starterLot
+	case !p.Owns(s.ID):
+		return n * newFactor
 	}
-	return commonWeight
+	return n
 }
 
-// fillPack draws skills of a set that the player can use and does not own yet, the
-// rare ones last.
+// fillPack draws skills of a set that the player can use. They may be doubles, even
+// of each other.
 func (g *Game) fillPack(set string) []string {
-	var left []*Skill
-	lots, l := 0, g.Profile.lore()
-	for _, s := range Skills {
-		if s.Set == set && !g.Profile.Owns(s.ID) && s.ready(l) {
-			left = append(left, s)
-			lots += s.weight()
+	var pack []string
+	l := g.Profile.lore()
+	for range skillsPerPack {
+		all := 0
+		for _, s := range Skills {
+			if s.Set == set {
+				all += g.Profile.lots(s, l)
+			}
+		}
+		if all == 0 {
+			break
+		}
+		lot := g.rng.IntN(all)
+		for _, s := range Skills {
+			if s.Set != set {
+				continue
+			}
+			if lot -= g.Profile.lots(s, l); lot < 0 {
+				pack = append(pack, s.ID)
+				break
+			}
 		}
 	}
-	var common, rare []string
-	for range min(len(left), skillsPerPack) {
-		lot, i := g.rng.IntN(lots), 0
-		for ; lot >= left[i].weight(); i++ {
-			lot -= left[i].weight()
+	return pack
+}
+
+// bossLoot counts a victory over the boss of a and returns the rare skill if it
+// dropped it. The chance grows with every victory, so nobody waits forever.
+func (g *Game) bossLoot(a Area) *Skill {
+	p := &g.Profile
+	l := p.lore()
+	for _, id := range rareSkills {
+		s := SkillByID(id)
+		if s.Set != a.ID || p.Owns(id) || !s.ready(l) {
+			continue
 		}
-		s := left[i]
-		left = slices.Delete(left, i, i+1)
-		lots -= s.weight()
-		if s.Rare() {
-			rare = append(rare, s.ID)
-		} else {
-			common = append(common, s.ID)
+		p.Hunts[a.ID]++
+		if g.rng.IntN(100) >= p.Hunts[a.ID]*bossLootStep {
+			return nil
 		}
+		delete(p.Hunts, a.ID)
+		p.Skills = append(p.Skills, id)
+		return s
 	}
-	return append(common, rare...)
+	return nil
+}
+
+// addParts adds scrap parts and makes scrap of them as soon as there are enough. It
+// returns how much.
+func (p *Profile) addParts(n int) (scrap int) {
+	p.ScrapParts += n
+	scrap = p.ScrapParts / PartsPerScrap
+	p.ScrapParts %= PartsPerScrap
+	p.Scrap += scrap
+	return scrap
 }
 
 // Pack is the screen of a booster pack: closed at first, then with everything
 // that was in it. New skills can be equipped right here.
 type Pack struct {
 	ButtonList
-	Set    *Set // where it comes from
-	Skills []*Skill
-	Focus  *Skill // the one described, nil if there are none
-	Scrap  int
-	Raw    int // shards of the gem of the set
-	Open   bool
-	Age    time.Duration // since it was opened, or shown as long as it is closed
-	back   func()
-	game   *Game
+	Set   *Set // where it comes from
+	Cards []Card
+	Focus int // the card described
+	Scrap int
+	Raw   int // shards of the gem of the set
+	Open  bool
+	Age   time.Duration // since it was opened, or shown as long as it is closed
+
+	// The scrap parts of the player before and after the pack was opened, and the
+	// scrap that was made of them on the way.
+	PartsBefore, PartsNow, PartsScrap int
+
+	back func()
+	game *Game
+}
+
+// Card is one skill in a pack.
+type Card struct {
+	*Skill
+	Parts int // what a double turned into, 0 for a new skill
 }
 
 // openPack shows the pack that waits to be opened, if there is one, and goes on
@@ -119,9 +167,10 @@ func (g *Game) openPack(back func()) {
 		back()
 		return
 	}
-	p := &Pack{Set: setByID(g.Profile.Loot), Scrap: scrapPerPack, Raw: rawPerPack, back: back, game: g}
+	parts := g.Profile.ScrapParts
+	p := &Pack{Set: setByID(g.Profile.Loot), Scrap: scrapPerPack, Raw: rawPerPack, PartsBefore: parts, PartsNow: parts, back: back, game: g}
 	for _, id := range g.Profile.Pack {
-		p.Skills = append(p.Skills, SkillByID(id))
+		p.Cards = append(p.Cards, Card{Skill: SkillByID(id)})
 	}
 	p.layout()
 	g.Screen = p
@@ -138,23 +187,23 @@ func (p *Pack) layout() {
 		return
 	}
 	early := p.Age < packShown
-	if len(p.Skills) == 0 {
+	if len(p.Cards) == 0 {
 		p.Buttons = []Button{{Label: textContinue, Area: Rect{190, 392, 260, 88}, Disabled: early, Do: p.back}}
 		return
 	}
 	p.Buttons = p.Buttons[:0]
-	left := 320 - 106*int32(len(p.Skills))
-	for i, s := range p.Skills {
-		p.Buttons = append(p.Buttons, Button{Label: s.Name, Area: Rect{left + 212*int32(i) + 2, 76, 208, 208}, Disabled: early, Do: func() {
-			p.Focus = s
+	left := 320 - 106*int32(len(p.Cards))
+	for i, c := range p.Cards {
+		p.Buttons = append(p.Buttons, Button{Label: c.Name, Area: Rect{left + 212*int32(i) + 2, 76, 208, 208}, Disabled: early, Do: func() {
+			p.Focus = i
 			p.layout()
 			p.next(p.game.Keys)
 		}})
 	}
 	p.Buttons = append(p.Buttons, Button{Label: textContinue, Area: Rect{464, 0, 176, 72}, Disabled: early, Do: p.back})
-	if b, ok := p.game.equipButton(p.Focus, false, actionArea, func() {
+	if b, ok := p.game.equipButton(p.Cards[p.Focus].Skill, false, actionArea, func() {
 		p.layout()
-		p.Selected = len(p.Skills) // on to the way out
+		p.Selected = len(p.Cards) // on to the way out
 	}); ok {
 		b.Disabled = b.Disabled || early
 		p.Buttons = append(p.Buttons, b)
@@ -168,7 +217,16 @@ func (p *Pack) State(s *Skill) Known { return p.game.known(s, false) }
 // game.
 func (p *Pack) open() {
 	profile := &p.game.Profile
-	profile.Skills = append(profile.Skills, profile.Pack...)
+	for i := range p.Cards {
+		c := &p.Cards[i]
+		if !profile.Owns(c.ID) {
+			profile.Skills = append(profile.Skills, c.ID)
+			continue
+		}
+		c.Parts = doubleParts + p.game.rng.IntN(doublePartsMost-doubleParts+1)
+		p.PartsScrap += profile.addParts(c.Parts)
+	}
+	p.PartsNow = profile.ScrapParts
 	profile.gather(profile.Loot)
 	profile.Pack, profile.Loot = nil, ""
 	for i := range Worlds {
@@ -176,9 +234,7 @@ func (p *Pack) open() {
 	}
 	p.game.save()
 	p.Open, p.Age, p.Selected = true, 0, 0
-	if len(p.Skills) > 0 {
-		p.Focus = p.Skills[0]
-	}
+	p.Focus = max(slices.IndexFunc(p.Cards, func(c Card) bool { return c.Parts == 0 }), 0) // a new one first
 	p.layout()
 }
 
@@ -189,8 +245,8 @@ func (p *Pack) Update(in Input, dt time.Duration) {
 		return
 	}
 	p.press(in)
-	if in.moved() && p.Selected < len(p.Skills) {
-		p.Focus = p.Skills[p.Selected]
+	if in.moved() && p.Selected < len(p.Cards) {
+		p.Focus = p.Selected
 	}
 	p.Age += dt
 	p.layout()

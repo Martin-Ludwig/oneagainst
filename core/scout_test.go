@@ -1,6 +1,10 @@
 package core
 
-import "testing"
+import (
+	"math/rand/v2"
+	"slices"
+	"testing"
+)
 
 const fire = 1 // an area with seven skills, none of which a new player owns
 
@@ -40,52 +44,71 @@ func TestLosingBringsNoStep(t *testing.T) {
 func TestFinishedTaskBringsAPack(t *testing.T) {
 	store := &memStore{}
 	g := wise(store)
-	for _, want := range []int{3, 3} { // all of the fire set but Heat Haze, which blinds
-		for range ScoutSteps {
-			beat(t, g, fire)
-		}
-		if g.Profile.Scouted(Areas[fire]) != 0 {
-			t.Error("the next task does not start afresh")
-		}
-		g = NewGame(Options{Store: store}) // closing the game must not lose the pack
-		p, ok := g.Screen.(*Pack)
-		if !ok || len(p.Skills) != want {
-			t.Fatalf("screen %T, want a pack of %d", g.Screen, want)
-		}
-		before, _ := g.Profile.Found(Areas[fire].Set)
-		g.Update(Input{Back: true}, frame) // a closed pack cannot be skipped
-		tap(t, g, textOpen)
-		if now, _ := g.Profile.Found(Areas[fire].Set); now != before+want {
-			t.Errorf("%d skills after the pack, want %d", now, before+want)
-		}
-		tap(t, g, textContinue) // too early, the skills still come out
-		if g.Screen != Screen(p) {
-			t.Fatal("the new skills were gone at once")
-		}
-		wait(g, packShown+frame)
-		tap(t, g, textContinue)
-		if len(NewGame(Options{Store: store}).Profile.Pack) != 0 {
-			t.Error("the pack can be opened twice")
-		}
-	}
 	for range ScoutSteps {
 		beat(t, g, fire)
 	}
-	if p, ok := g.Screen.(*Pack); ok || g.Profile.Loot != "fire" {
-		t.Fatalf("screen %T %v, loot %q; want a pack waiting", g.Screen, p, g.Profile.Loot)
+	if g.Profile.Scouted(Areas[fire]) != 0 {
+		t.Error("the next task does not start afresh")
 	}
-	g = NewGame(Options{Store: store})
-	if p, ok := g.Screen.(*Pack); !ok || len(p.Skills) != 0 {
-		t.Fatalf("screen %T, want a pack with nothing but material", g.Screen)
+	g = NewGame(Options{Store: store}) // closing the game must not lose the pack
+	p, ok := g.Screen.(*Pack)
+	if !ok || len(p.Cards) != skillsPerPack {
+		t.Fatalf("screen %T, want a pack of %d", g.Screen, skillsPerPack)
 	}
+	g.Update(Input{Back: true}, frame) // a closed pack cannot be skipped
 	tap(t, g, textOpen)
-	if p := g.Profile; p.Scrap != 3*scrapPerPack || p.Raw["fire"] != 3*rawPerPack {
-		t.Errorf("%d scrap, %d raw stones after three packs", p.Scrap, p.Raw["fire"])
+	for _, c := range p.Cards {
+		if !g.Profile.Owns(c.ID) {
+			t.Errorf("%s is still missing after the pack", c.Name)
+		}
+	}
+	if g.Profile.Scrap != scrapPerPack || g.Profile.Raw["fire"] != rawPerPack {
+		t.Errorf("%d scrap, %d raw stones after a pack", g.Profile.Scrap, g.Profile.Raw["fire"])
+	}
+	tap(t, g, textContinue) // too early, the skills still come out
+	if g.Screen != Screen(p) {
+		t.Fatal("the new skills were gone at once")
 	}
 	wait(g, packShown+frame)
 	tap(t, g, textContinue)
 	if m, ok := g.Screen.(*Menu); !ok || m.Kind != Town {
 		t.Errorf("screen %T, want the town", g.Screen)
+	}
+	if p := NewGame(Options{Store: store}).Profile; len(p.Pack) != 0 || p.Loot != "" {
+		t.Error("the pack can be opened twice")
+	}
+}
+
+func TestDoublesTurnIntoScrap(t *testing.T) {
+	for seed := range uint64(50) {
+		store := &memStore{}
+		g := wise(store)
+		g.rng = rand.New(rand.NewPCG(seed, 1))
+		g.Profile.Skills = append(g.Profile.Skills, "fire_ash")
+		g.Profile.ScrapParts = 9
+		g.Profile.Loot, g.Profile.Pack = "fire", []string{"fire_ash", "fire_sear", "fire_sear"}
+		g.save()
+		g = NewGame(Options{Store: store}) // doubles must outlast the loading
+		p := g.Screen.(*Pack)
+		tap(t, g, textOpen)
+		sum := p.PartsBefore
+		for i, double := range []bool{true, false, true} {
+			parts := p.Cards[i].Parts
+			sum += parts
+			if double && (parts < doubleParts || parts > doublePartsMost) || !double && parts != 0 {
+				t.Errorf("card %d gave %d parts", i, parts)
+			}
+		}
+		if p.Focus != 1 {
+			t.Errorf("card %d is described, want the new one", p.Focus)
+		}
+		profile := NewGame(Options{Store: store}).Profile
+		if p.PartsBefore != 9 || p.PartsScrap != sum/PartsPerScrap || p.PartsNow != sum%PartsPerScrap {
+			t.Errorf("%d parts became %d scrap and %d parts", sum, p.PartsScrap, p.PartsNow)
+		}
+		if profile.ScrapParts != p.PartsNow || profile.Scrap != scrapPerPack+p.PartsScrap {
+			t.Errorf("saved are %d scrap and %d parts", profile.Scrap, profile.ScrapParts)
+		}
 	}
 }
 
@@ -110,7 +133,7 @@ func TestHiringFinishesATask(t *testing.T) {
 	}
 	g.Update(Input{Confirm: true}, 0) // with a gamepad
 	wait(g, packShown+frame)
-	s := p.Focus
+	s := p.Cards[p.Focus].Skill
 	if p.State(s) != Found {
 		t.Fatalf("%s is not new", s.Name)
 	}
@@ -135,21 +158,66 @@ func TestScoutsNeedTheRank(t *testing.T) {
 	}
 }
 
-func TestRareSkillsComeSeldom(t *testing.T) {
+func TestPacksFollowTheLootTable(t *testing.T) {
+	g := wise(nil)
+	const packs = 4000
+	count := func() map[string]int {
+		seen := map[string]int{}
+		for range packs {
+			for _, id := range g.fillPack("fire") {
+				seen[id]++
+			}
+		}
+		return seen
+	}
+	seen := count()
+	if n := seen["fire_sunfall"] + seen["fire_haze"]; n != 0 {
+		t.Errorf("%d skills in the packs that must not be there", n)
+	}
+	if great, plain := seen["fire_kindling"], seen["fire_flash"]; great == 0 || great*3 > plain*2 {
+		t.Errorf("a great skill came %d times, a plain one %d times", great, plain)
+	}
+	g.Profile.Skills = append(g.Profile.Skills, "fire_flash")
+	if double, fresh := count()["fire_flash"], seen["fire_flash"]; double == 0 || double*3 > fresh*2 {
+		t.Errorf("a skill came %d times as a double and %d times before", double, fresh)
+	}
+	if n := len(NewGame(Options{}).fillPack("basic")); n != skillsPerPack {
+		t.Errorf("%d skills in the first pack of a new player", n)
+	}
+}
+
+func TestBossesDropTheirRareSkill(t *testing.T) {
 	for _, id := range rareSkills {
 		if SkillByID(id) == nil {
 			t.Errorf("there is no skill %q", id)
 		}
 	}
-	g := wise(nil)
-	const packs = 2000
-	seen := map[string]int{}
-	for range packs {
-		for _, id := range g.fillPack("fire") {
-			seen[id]++
+	const longest = 100 / bossLootStep
+	for seed := range uint64(100) {
+		g := wise(nil)
+		g.rng = rand.New(rand.NewPCG(seed, 1))
+		wins := 1
+		for ; g.bossLoot(Areas[fire]) == nil && wins <= longest; wins++ {
+		}
+		if wins > longest || !g.Profile.Owns("fire_sunfall") {
+			t.Errorf("no rare skill after %d victories", wins)
+		}
+		if g.bossLoot(Areas[fire]) != nil {
+			t.Error("the boss dropped its rare skill twice")
 		}
 	}
-	if rare, common := seen["fire_sunfall"], seen["fire_ash"]; rare == 0 || rare*2 > common {
-		t.Errorf("in %d packs the rare skill came %d times, a common one %d times", packs, rare, common)
+	g := wise(nil)
+	g.Profile.Hunts["fire"] = longest // now it is certain
+	r := beat(t, g, fire)
+	if !slices.ContainsFunc(r.News, func(n News) bool { return n.Loot && n.Text == "Sunfall" }) {
+		t.Errorf("news = %v, want the rare skill", r.News)
+	}
+}
+
+func TestRareSkillsWaitForTheirEffect(t *testing.T) {
+	g := NewGame(Options{})
+	g.Profile.Hunts["ritual"] = 100
+	if s := g.bossLoot(Areas[3]); s != nil {
+		t.Errorf("%s came before its effect", s.Name)
 	}
 }

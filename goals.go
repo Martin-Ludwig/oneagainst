@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"slices"
 	"strconv"
 	"time"
 
@@ -161,6 +162,8 @@ func (h *hud) headline(r *core.Run) {
 		kind = core.TextAchievement
 	case n.Quest:
 		kind = core.TextQuestDone
+	case n.Loot:
+		kind = core.TextRareSkill
 	}
 	width := max(textWidth(n.Text, 2), textWidth(kind, 2)) + 62
 	x, y := float32(78), 4-56*(1-in)
@@ -180,9 +183,12 @@ func (h *hud) reached(r *core.Run, y, alpha float32) {
 		rows = append(rows, row{"star", r.RankUp})
 	}
 	for _, n := range r.News {
-		if n.Quest { // a challenge can ask for the same
+		switch {
+		case n.Loot: // before the goals, of which some may not fit
+			rows = slices.Insert(rows, min(len(rows), 1), row{"star", core.TextRareSkill + ": " + n.Text})
+		case n.Quest: // a challenge can ask for the same
 			rows = append(rows, row{"house", core.TextQuest + ": " + n.Text})
-		} else {
+		default:
 			rows = append(rows, row{"trophy", n.Text})
 		}
 	}

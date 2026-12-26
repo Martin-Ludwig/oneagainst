@@ -227,7 +227,7 @@ func (h *hud) describe(p *core.Profile, s *core.Skill, state core.Known, button 
 		h.mark("lock", 27, 474, 1, solid, ivory)
 		where := fmt.Sprintf(core.TextFrom, setOf(s).Place)
 		if s.Rare() {
-			where = "Rare. " + where
+			where = fmt.Sprintf(core.TextFromBoss, setOf(s).Boss.Name)
 		}
 		if state == core.Asleep {
 			where = p.Wakes(s)
