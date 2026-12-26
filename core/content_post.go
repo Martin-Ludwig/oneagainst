@@ -18,7 +18,7 @@ const (
 
 	textFaster    = "Night Mail: Faster, faster, but I do brake in bends."
 	textInTheBend = "Riva: Then a costly move in the bend tips him over."
-	textHoldOn    = "Night Mail: Next stop, please hold on to your hat."
+	textHoldOn    = "Night Mail: Next stop, hold your hat, hold your hat."
 	textWhichEnd  = "String: Whichever end swings is the one you hit."
 	textForgotten = "Riva: And the end we forget gets faster."
 	textOtherEnd  = "String: My other end says hello, I think."
@@ -79,11 +79,11 @@ var postAreas = []Area{
 			"Riva: Where do you have to go?",
 			"Paper Plane: Nobody wrote it on me.",
 		}, Words: []string{
-			"Night Mail: No parcel leaves without a name.",
-			"Tau: We want to know who it belongs to.",
-			"Night Mail: The rule says it goes back on the shelf.",
-			"Riva: It waited there long enough.",
-			"Night Mail: Then catch me before I file it.",
+			"Night Mail: No name, no parcel, no no no.",
+			"Tau: We want to find out whose it is.",
+			"Night Mail: Rule says shelf, so shelf, quick.",
+			"Riva: It's waited there long enough.",
+			"Night Mail: Catch me then, quick, before I file it.",
 		}, Challenges: []Challenge{
 			{"boss", beatBoss("Night Mail")},
 			{"curve", derail(2)},
@@ -94,9 +94,9 @@ var postAreas = []Area{
 	{Set: setByID("waiting"), After: "post", Quest: "flying", Forks: Forks{Before: []int{3, 7, 8}, Names: [2]string{"Aisle", "Queue"}, Line: "Tau: The aisle is quick, but the queue tells stories."},
 		Supplies: 9, Stages: 10, Gold: 36, Opening: waitingOpening, Guests: []EnemyKind{waitingPlane, understudy, stackGuest}, Words: []string{
 			"The String: I hold this parcel shut.",
-			"Riva: Everybody here says it is theirs.",
+			"Riva: Everybody here says it's theirs.",
 			"The String: They all want it, but nobody will share it.",
-			"Tau: We will open it for everybody.",
+			"Tau: We'll open it for everybody.",
 			"The String: Once I am untied, I am only a bit of string.",
 		}, Challenges: []Challenge{
 			{"boss", beatBoss("String")},
@@ -167,7 +167,7 @@ var postSpots = []Spot{
 		Before: "waiting", At: Point{392, 268}, Touch: Point{392, 268}, Supplies: 4,
 		Hint: "A machine prints numbers",
 		Text: "Tau: It gave me number 400.",
-		More: []string{"Riva: Put it back, we have had that one."},
+		More: []string{"Riva: Put it back, we've had that one."},
 	}},
 	{Key: "waiting", From: "post", At: Point{480, 184}, Way: []Point{{300, 224}, {392, 248}, {472, 232}}},
 	{Key: "note", Name: "The note", At: Point{480, 184}, Stop: &Stop{
@@ -199,23 +199,23 @@ var postFinds = []Part{
 
 var (
 	postArrival = Scene{Key: "postoffice", Slides: []Slide{
-		{Key: "post_shelf", Lines: []string{"Emil: This one has no case and no name.", "Emil: I do not know where it came from."}},
+		{Key: "post_shelf", Lines: []string{"Emil: This one has no case and no name.", "Emil: Sorry, I don't know where it came from."}},
 		{Key: "post_hands", Lines: []string{"Tau: Does anybody know who this is for?", "Everybody: That one is for me."}},
-		{Key: "post_house", Lines: []string{"Riva: The post office must have written it down.", "Emil: I will wait on the ship, I have to dust."}},
+		{Key: "post_house", Lines: []string{"Riva: The post office must have written it down.", "Emil: I'll wait on the ship, I have to dust."}},
 		{Key: "post_slide", Lines: []string{"Paper Plane: Nobody gets past the shelves in here.", "Tau: Then we take the slide."}},
 	}}
 	waitingOpening = Scene{Key: "waiting_room", Slides: []Slide{
 		{Key: "post_full", Lines: []string{"Everybody in here is waiting for this parcel.", "Riva: The room gets longer with every guest."}},
 		{Key: "post_full", Lines: []string{"Quarry King: Somebody forgot to tell me to go home.", "Scrapcat: I was called a cat in an unkind way."}},
-		{Key: "post_full", Lines: []string{"Miss Beige: They laughed, and nobody said a word.", "Baron Magpie: I came for someone else, please go on."}},
+		{Key: "post_full", Lines: []string{"Miss Beige: They laughed, and nobody said a word.", "Baron Magpie: I am here for a friend, do go on."}},
 	}}
 	// postEnding waits for the boss and for the wish of the one who holds the door.
 	postEnding = Scene{Key: "for_everybody", Slides: []Slide{
-		{Key: "post_closer", Lines: []string{"Tau: It is for everybody, so everybody looks."}, Button: textOpenIt},
+		{Key: "post_closer", Lines: []string{"Tau: It's for everybody, so everybody looks."}, Button: textOpenIt},
 		{Key: "post_undone"},
 		{Key: "post_note"},
-		{Key: "post_silent", Lines: []string{"Quarry King: So it was for me.", "Miss Beige: No, dear, it was for me."}},
-		{Key: "post_again", Lines: []string{"Tau: Who wrote it?", "Riva: I think that is why it has no name."}},
+		{Key: "post_silent", Lines: []string{"Quarry King: So it was for me.", "Miss Beige: Oh no, I rather think it was mine."}},
+		{Key: "post_again", Lines: []string{"Tau: Who wrote it?", "Riva: I think that's why there's no name on it."}},
 		{Key: "post_wall"},
 		{Key: "post_parcels", Lines: []string{"Riva: Which one stays closed for good?"}, Choices: []string{"The soft one", "The rattling one", "The cinnamon one"}, Asks: closedKey},
 		{Key: "post_logbook", Lines: []string{"No case, one apology.", "Delivered to everybody."}},
@@ -237,10 +237,10 @@ var post = World{
 var (
 	postEvenings = []lineOfDay{
 		{Key: "act13_cake", World: "postoffice", Lines: []string{"Tau: A cake came without a name on it.", "Riva: Then we cut it for everybody."}, When: lostAt("postoffice", "waiting")},
-		{Key: "act13_inside", World: "postoffice", Lines: []string{"Emil: What does a post office smell like inside?", "Tau: Would you like to come along next time?"}, When: since("post")},
+		{Key: "act13_inside", World: "postoffice", Lines: []string{"Emil: May I ask what a post office smells like?", "Tau: Would you like to come along next time?"}, When: since("post")},
 		{Key: "act13_said", World: "postoffice", Lines: []string{"Riva: Did anybody ever say it to you?", "Tau: You did, and I was not even cross."}, When: told("for_everybody")},
 	}
 	postMornings = []lineOfDay{
-		{Key: "morning_mail", World: "postoffice", Lines: []string{"Night Mail: Your breakfast, it was never lost."}, When: since("post")},
+		{Key: "morning_mail", World: "postoffice", Lines: []string{"Night Mail: Breakfast, quick, it was never lost."}, When: since("post")},
 	}
 )

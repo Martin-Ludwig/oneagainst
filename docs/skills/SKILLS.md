@@ -124,17 +124,17 @@ Farben: `#F2E8D5` `#FFA437` `#7BE35A` `#FF6AC1`
 
 | Skill | Slot | Zeit, Kraft | Text im Spiel |
 |---|---|---|---|
-| **Blade** | 1 Auto<br>3er-Combo | 0,5 / 0,5 / 0,875 s<br>Kraft +1 / +1 / +3 | Three hits. The last one hits hard and gives 3 energy. |
-| **Quick Jab** | 1 Auto<br>Einzeln | 0,45 s<br>Kraft +1 | One fast punch. Finished early: 3 more damage. |
+| **Blade** | 1 Auto<br>3er-Combo | 0,5 / 0,5 / 0,875 s<br>Kraft +1 / +1 / +3 | Three hits, and the hard last one gives 3 energy. |
+| **Quick Jab** | 1 Auto<br>Einzeln | 0,45 s<br>Kraft +1 | One fast punch, 3 stronger if finished early. |
 | **Breather** | 2 Heilung<br>Einzeln | sofort<br>CD 14 s | Heal 20 and shake off one debuff.<br>*Next: A hit does 6 more.* |
 | **Recovery** | 2 Heilung<br>Einzeln | 0,9 s<br>Kraft −2<br>CD 14 s | Heal 14, then 2 HP each second for 6 seconds.<br>*Passive: Heals 2 every 5 seconds.*<br>*This fight: All your healing is 20% stronger.* |
 | **Blood** | 2 Heilung<br>Einzeln | 1 s<br>Kraft −4<br>CD 5 s | Hit for 10, heal 12 and make the foe bleed for 4 s.<br>*Next: A hit on a bleeding foe heals 12.* |
 | **Poison** | 3/4 Frei<br>Einzeln | 1 s<br>Kraft −4 | Give the foe 3 Poison and slow it for 2 seconds.<br>*Next: A hit does 3 more for each Poison.* |
 | **Kick** | 3/4 Frei<br>Einzeln | sofort<br>CD 8 s | Interrupts and dazes the foe.<br>*Next: A hit does 8 more.* |
-| **Guard** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −2<br>CD 9 s | Shield 16. Against a big move: 10 more and 2 energy.<br>*Next: A hit does 10 more.* |
-| **Heavy Swing** | 3/4 Frei<br>Einzeln | 1 s<br>Kraft −4 | One huge blow for 30. Cracks the armour.<br>*This fight: Basic attacks do 3 more.* |
-| **Big Shout** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −1<br>CD 10 s | Rage 3: your moves hit much harder for 8 seconds.<br>*Passive: Every fight starts with 1 Rage.*<br>*This fight: You deal 15% more damage.* |
-| **Barbed Edge** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −3 | Hit for 10. A bleeding foe takes 10 more.<br>*Passive: Auto attacks make the foe bleed for 2 seconds.* |
+| **Guard** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −2<br>CD 9 s | Shield 16, or 26 with 2 energy against a big move.<br>*Next: A hit does 10 more.* |
+| **Heavy Swing** | 3/4 Frei<br>Einzeln | 1 s<br>Kraft −4 | One huge blow for 30 that cracks the armour.<br>*This fight: Basic attacks do 3 more.* |
+| **Big Shout** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −1<br>CD 10 s | Gain 3 Rage and hit much harder for 8 seconds.<br>*Passive: Every fight starts with 1 Rage.*<br>*This fight: You deal 15% more damage.* |
+| **Barbed Edge** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −3 | Hit for 10, or for 20 if the foe bleeds.<br>*Passive: Auto attacks make the foe bleed for 2 seconds.* |
 
 **Was man beim Treffer sieht**
 
@@ -180,10 +180,10 @@ Farben: `#FF5A1F` `#FFB52E` `#7A1E12` `#2B1A1E`
 | Skill | Slot | Zeit, Kraft | Text im Spiel |
 |---|---|---|---|
 | **Ember Fists** | 1 Auto<br>2er-Combo | 0,55 / 0,65 s<br>Kraft +1 / +1 | Two punches that each add 1 Burn.<br>*Passive: You deal 10% more damage to burning foes.* |
-| **Sear Shut** | 2 Heilung<br>Einzeln | 0,75 s<br>Kraft −2<br>CD 9 s | Heal 18. If the foe burns, heal 6 more.<br>*Next: A basic attack hits for 10 more.* |
+| **Sear Shut** | 2 Heilung<br>Einzeln | 0,75 s<br>Kraft −2<br>CD 9 s | Heal 18, or 24 if the foe burns.<br>*Next: A basic attack hits for 10 more.* |
 | **Kindling** | 3/4 Frei<br>Einzeln | 0,9 s<br>Kraft −4 | Hit for 14 and add 3 Burn.<br>*Link: A poisoned foe takes 8 more.*<br>*Next: A hit adds 2 more Burn.* |
-| **Flashpoint** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −2<br>CD 7 s | Uses up all Burn: 9 damage per stack.<br>*Link: Interrupts at 3 Burn.*<br>*Next: Embers stay: a hit adds 1 Burn.* |
-| **Heat Haze** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −3<br>CD 10 s | The next move of the foe misses. It also burns.<br>*Next: A hit does 8 more.* |
+| **Flashpoint** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −2<br>CD 7 s | Uses up all Burn and does 9 damage for each.<br>*Link: Interrupts at 3 Burn.*<br>*Next: The embers stay, so a hit adds 1 Burn.* |
+| **Heat Haze** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −3<br>CD 10 s | The foe burns, and its next move misses.<br>*Next: A hit does 8 more.* |
 | **Sunfall** | 3/4 Frei<br>Einzeln | 1,25 s<br>Kraft −6 | Call down a small sun for 42 damage and 2 Burn.<br>*This fight: The sun hits for 4 every 2 seconds.* |
 | **Ash Cloak** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −3<br>CD 9 s | Shield 16 and Thorns for 4 seconds.<br>*Passive: Whoever hits you gets 1 Burn.*<br>*This fight: Whoever hits you takes 6.* |
 | **Bonfire** | 3/4 Frei<br>Einzeln | 1,1 s<br>Kraft −5 | Hit for 20, and 6 more for each Burn.<br>*Passive: Basic attacks add 1 Burn, every 2 seconds.* |
@@ -227,14 +227,14 @@ Farben: `#E08A2E` `#7A4B2A` `#F4E3B2` `#B3261E`
 
 | Skill | Slot | Zeit, Kraft | Text im Spiel |
 |---|---|---|---|
-| **Tiger Claw** | 1 Auto<br>3er-Combo, bleibt oben | 0,5 / 0,5 / 0,5 s<br>Kraft +1 / +1 / +1 | Gets stronger while you keep it up. Third hit bleeds. |
-| **Bear Hug** | 2 Heilung<br>Einzeln | 0,9 s<br>Kraft −3<br>CD 7 s | Squeeze for 14 and heal 15.<br>*Link: If the foe is poisoned, heal 6 more.*<br>*Next: A hit does 8 more.* |
+| **Tiger Claw** | 1 Auto<br>3er-Combo, bleibt oben | 0,5 / 0,5 / 0,5 s<br>Kraft +1 / +1 / +1 | Three claws, each stronger, and the third one bleeds. |
+| **Bear Hug** | 2 Heilung<br>Einzeln | 0,9 s<br>Kraft −3<br>CD 7 s | Squeeze for 14 and heal 15.<br>*Link: On a poisoned foe you heal 6 more.*<br>*Next: A hit does 8 more.* |
 | **Two Wolves** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −3<br>CD 10 s | Call 2 wolves.<br>*This fight: The pack bites for 3 every 2 seconds.* |
-| **Croc Bite** | 3/4 Frei<br>Einzeln | 0,8 s<br>Kraft −4 | Bite for 26. A bleeding foe takes 16 more.<br>*Link: With Rage you bite for 10 more.*<br>*Next: A heal gives 10 more.* |
+| **Croc Bite** | 3/4 Frei<br>Einzeln | 0,8 s<br>Kraft −4 | Bite for 26, or for 42 if the foe bleeds.<br>*Link: With Rage you bite for 10 more.*<br>*Next: A heal gives 10 more.* |
 | **Ape Roar** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −3<br>CD 9 s | Interrupts and gives you 2 Rage.<br>*This fight: You take 12% less damage.* |
-| **Viper Kiss** | 3/4 Frei<br>Einzeln | 0,4 s<br>Kraft −2 | Fast bite: 8 damage and 1 Poison.<br>*This fight: Basic attacks add 1 Poison, every 5 seconds.*<br>*Link: At 3 Poison on the foe it heals you for 3.* |
+| **Viper Kiss** | 3/4 Frei<br>Einzeln | 0,4 s<br>Kraft −2 | A fast bite for 8 that adds 1 Poison.<br>*This fight: Basic attacks add 1 Poison, every 5 seconds.*<br>*Link: At 3 Poison on the foe it heals you for 3.* |
 | **Turtle Shell** | 3/4 Frei<br>Einzeln | 0,45 s<br>Kraft −2<br>CD 10 s | Shield 16 and Thorns for 3 seconds.<br>*Passive: When hit, gain Shield 3, every 6 seconds.*<br>*Next: A hit does 12 more.* |
-| **Last Straw** | 1 Auto<br>2er-Combo | 0,5 / 0,6 s<br>Kraft +1 / +2 | Two hits. The second one gives 2 energy.<br>*Passive: You deal 60% more damage below 40% HP.* |
+| **Last Straw** | 1 Auto<br>2er-Combo | 0,5 / 0,6 s<br>Kraft +1 / +2 | Two hits, and the second one gives 2 energy.<br>*Passive: You deal 60% more damage below 40% HP.* |
 
 **Was man beim Treffer sieht**
 
@@ -278,12 +278,12 @@ Farben: `#B98A4E` `#7D7F86` `#4A3A2E` `#E9D3A3`
 
 | Skill | Slot | Zeit, Kraft | Text im Spiel |
 |---|---|---|---|
-| **Stone Maul** | 1 Auto<br>2er-Combo | 0,9 / 1,1 s<br>Kraft +2 / +2 | Two slow, heavy blows. The second cracks armour. |
-| **Mud Bath** | 2 Heilung<br>Einzeln | 1,1 s<br>Kraft −2<br>CD 12 s | Heal 18, wash off two debuffs, Shield 10.<br>*This fight: You take 10% less damage.* |
+| **Stone Maul** | 1 Auto<br>2er-Combo | 0,9 / 1,1 s<br>Kraft +2 / +2 | Two slow, heavy blows that end in cracked armour. |
+| **Mud Bath** | 2 Heilung<br>Einzeln | 1,1 s<br>Kraft −2<br>CD 12 s | Heal 18, wash off two debuffs and gain Shield 10.<br>*This fight: You take 10% less damage.* |
 | **Bedrock** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −3<br>CD 14 s | Shield 22.<br>*Passive: Shield 3 every 8 seconds.* |
 | **Rockslide** | 3/4 Frei<br>Einzeln | 1 s<br>Kraft −5 | Three rocks hit for 9 each and slow for 3 seconds.<br>*Next: A hit on a slowed foe cracks its armour twice.* |
 | **Heavy Foot** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −3<br>CD 5 s | Interrupts, hits for 16 and cracks armour.<br>*Next: A hit does 10 more.* |
-| **Shield Crash** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −2<br>CD 4 s | Hit for 16 and throw your Shield: 1 more per point.<br>*Next: Any other skill gives you Shield 6.* |
+| **Shield Crash** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −2<br>CD 4 s | Hit for 16 and 1 more for each point of Shield.<br>*Next: Any other skill gives you Shield 6.* |
 | **Shield Ram** | 3/4 Frei<br>Einzeln | 0,7 s<br>Kraft −3<br>CD 6 s | Hit for 6, and 1 more for each point of Shield.<br>*Passive: Every hit you take gives you Shield 3.* |
 
 **Was man beim Treffer sieht**
@@ -323,14 +323,14 @@ Farben: `#3F7D3A` `#A7D65B` `#6B4A2B` `#E8F2C2`
 
 | Skill | Slot | Zeit, Kraft | Text im Spiel |
 |---|---|---|---|
-| **Vine Lash** | 1 Auto<br>2er-Combo | 0,55 / 0,7 s<br>Kraft +1 / +1 | Two lashes. The second leaves 1 Poison. |
-| **Sap Drink** | 2 Heilung<br>Einzeln | 0,8 s<br>CD 9 s | Heal 20, then 2 HP each second for 3 seconds.<br>*This fight: All your healing is 20% stronger.*<br>*Link: With a Shield, heal 6 more.* |
+| **Vine Lash** | 1 Auto<br>2er-Combo | 0,55 / 0,7 s<br>Kraft +1 / +1 | Two lashes that leave 1 Poison. |
+| **Sap Drink** | 2 Heilung<br>Einzeln | 0,8 s<br>CD 9 s | Heal 20, then 2 HP each second for 3 seconds.<br>*This fight: All your healing is 20% stronger.*<br>*Link: With a Shield you heal 6 more.* |
 | **Full Bloom** | 2 Heilung<br>Einzeln | 0,9 s<br>Kraft −1<br>CD 14 s | Heal 22, then 2 HP each second for 3 seconds.<br>*Next: Any other skill heals 8 and grows Thorns.* |
 | **Root Grip** | 3/4 Frei<br>Einzeln | 0,5 s<br>Kraft −3<br>CD 6 s | Interrupts, hits for 14 and slows for 4 seconds.<br>*Next: A hit does 10 more.* |
 | **Bramble Coat** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −2<br>CD 10 s | Thorns for 6 seconds and Shield 10.<br>*Passive: Grows 1 second of Thorns every 4 seconds.* |
 | **Spore Burst** | 3/4 Frei<br>Einzeln | 0,9 s<br>Kraft −4 | Hit for 10 and give the foe 2 Poison.<br>*Next: A hit adds 1 more Poison and slows the foe.* |
-| **Old Oak** | 3/4 Frei<br>Einzeln | 1,2 s<br>Kraft −5 | A tree falls for 28. With Regen on you: 10 more.<br>*Passive: All your healing is 15% stronger.* |
-| **Drip** | 1 Auto<br>Einzeln | 0,6 s<br>Kraft +1 | Hit for 2, and 1 more for each Poison. Adds 1 Poison. |
+| **Old Oak** | 3/4 Frei<br>Einzeln | 1,2 s<br>Kraft −5 | A tree falls for 28, or for 38 with Regen on you.<br>*Passive: All your healing is 15% stronger.* |
+| **Drip** | 1 Auto<br>Einzeln | 0,6 s<br>Kraft +1 | Hit for 2 and 1 more for each Poison, then add 1. |
 
 **Was man beim Treffer sieht**
 
@@ -370,14 +370,14 @@ Farben: `#7FE0C3` `#E6E1CF` `#5B3A6B` `#1D2A2E`
 
 | Skill | Slot | Zeit, Kraft | Text im Spiel |
 |---|---|---|---|
-| **Grave Bell** | 1 Auto<br>Einzeln | 0,8 s<br>Kraft +2 | One slow toll. With a Helper at your side: 3 more. |
-| **Spirit Meal** | 2 Heilung<br>Einzeln | 0,7 s<br>CD 12 s | Heal 20. Uses up your Helpers: 9 more for each.<br>*Next: Any move gives 3 energy more.* |
+| **Grave Bell** | 1 Auto<br>Einzeln | 0,8 s<br>Kraft +2 | One slow toll, 3 stronger with a Helper beside you. |
+| **Spirit Meal** | 2 Heilung<br>Einzeln | 0,7 s<br>CD 12 s | Heal 20 and 9 more for each Helper, who then leaves.<br>*Next: Any move gives 3 energy more.* |
 | **Call Guests** | 3/4 Frei<br>Einzeln | 0,7 s<br>Kraft −2 | Lose 3 HP and call 2 Helpers.<br>*This fight: A new Helper comes every 4 seconds.* |
-| **Bone Pact** | 3/4 Frei<br>Einzeln | sofort<br>CD 9 s | Lose 5 HP. Gain 5 energy and 1 Rage.<br>*This fight: You deal 20% more damage.*<br>*Link: With Rage you also get Shield 10.* |
-| **Parting Howl** | 3/4 Frei<br>Einzeln | 0,9 s<br>Kraft −3 | Hit for 15. Uses up your Helpers: 14 more for each.<br>*Next: A hit calls one Helper back.* |
-| **Grave Ward** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −3<br>CD 9 s | Hit for 10, Weak for 4 seconds and Shield 16.<br>*Passive: Below 30% HP, once per fight: Shield 16.*<br>*Next: A hit heals 4.* |
-| **Wailing Urn** | 3/4 Frei<br>Einzeln | 0,7 s<br>Kraft −3 | Hit for 8 and add 2 Hex: the foe hurts itself.<br>*This fight: The urn adds 1 Hex every 5 seconds.* |
-| **Full House** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −3<br>CD 7 s | Hit for 8, and 8 more for each Helper. Call 2 more. |
+| **Bone Pact** | 3/4 Frei<br>Einzeln | sofort<br>CD 9 s | Lose 3 HP to gain 5 energy and 2 Rage.<br>*This fight: You deal 20% more damage.*<br>*Link: With Rage you also get Shield 10.* |
+| **Parting Howl** | 3/4 Frei<br>Einzeln | 0,9 s<br>Kraft −3 | Hit for 15 and 14 more for each Helper, who then leaves.<br>*Next: A hit calls one Helper back.* |
+| **Grave Ward** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −3<br>CD 9 s | Hit for 10, Weak for 4 seconds and Shield 16.<br>*Passive: Once per fight, below 30% HP, you gain Shield 16.*<br>*Next: A hit heals 4.* |
+| **Wailing Urn** | 3/4 Frei<br>Einzeln | 0,7 s<br>Kraft −3 | Hit for 8 and add 2 Hex.<br>*This fight: The urn adds 1 Hex every 5 seconds.* |
+| **Full House** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −3<br>CD 7 s | Hit for 8 and 8 more for each Helper, then call 2. |
 
 **Was man beim Treffer sieht**
 
@@ -415,13 +415,13 @@ Farben: `#BFEFFF` `#5AA9E6` `#1F3A5F` `#FFFFFF`
 
 | Skill | Slot | Zeit, Kraft | Text im Spiel |
 |---|---|---|---|
-| **Ice Pick** | 1 Auto<br>Einzeln | 0,65 s<br>Kraft +1 | One solid hit. A slowed foe takes 3 more. |
-| **Igloo** | 2 Heilung<br>Einzeln | 1,2 s<br>CD 16 s | Rest inside: heal 24 and Shield 12.<br>*This fight: You take 10% less damage.* |
-| **Cold Breath** | 3/4 Frei<br>Einzeln | 0,75 s<br>Kraft −3<br>CD 6 s | Hit for 14. Slow for 4 seconds and Weak for 2.<br>*Next: A hit gives you Shield 8.* |
-| **Icicle Drop** | 3/4 Frei<br>Einzeln | 0,9 s<br>Kraft −4 | Hit for 20. A slowed foe takes 14 more.<br>*Next: A hit slows the foe for 3 seconds.* |
+| **Ice Pick** | 1 Auto<br>Einzeln | 0,65 s<br>Kraft +1 | One solid hit, 3 stronger on a slowed foe. |
+| **Igloo** | 2 Heilung<br>Einzeln | 1,2 s<br>CD 16 s | Rest inside, heal 24 and gain Shield 12.<br>*This fight: You take 10% less damage.* |
+| **Cold Breath** | 3/4 Frei<br>Einzeln | 0,75 s<br>Kraft −3<br>CD 6 s | Hit for 17, slow for 4 seconds and weaken for 2.<br>*Next: A hit gives you Shield 8.* |
+| **Icicle Drop** | 3/4 Frei<br>Einzeln | 0,9 s<br>Kraft −4 | Hit for 20, or for 34 if the foe is slowed.<br>*Next: A hit slows the foe for 3 seconds.* |
 | **Ice Cube** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −3<br>CD 9 s | Interrupts, hits for 6 and slows for 5 seconds.<br>*Next: A hit does 10 more.* |
 | **Cold Heart** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −3<br>CD 9 s | Hit for 6, Shield 18 and Slow for 4 seconds.<br>*Passive: Slowed foes deal 10% less damage to you.* |
-| **Snowball** | 3/4 Frei<br>Einzeln | 1 s<br>Kraft −4 | A huge snowball: hit for 22 and slow for 2 seconds.<br>*Next: It rolls back: a hit does 8 more.* |
+| **Snowball** | 3/4 Frei<br>Einzeln | 1 s<br>Kraft −4 | A huge snowball hits for 22 and slows for 2 seconds.<br>*Next: It rolls back with a hit and does 8 more.* |
 
 **Was man beim Treffer sieht**
 
@@ -459,13 +459,13 @@ Farben: `#2A2340` `#6D5BD0` `#C9C4F0` `#F2C14E`
 
 | Skill | Slot | Zeit, Kraft | Text im Spiel |
 |---|---|---|---|
-| **Twin Daggers** | 1 Auto<br>2er-Combo | 0,4 / 0,4 s<br>Kraft +1 / +1 | Two quick cuts. A blinded foe takes 3 more. |
-| **Night Sip** | 2 Heilung<br>Einzeln | 0,6 s<br>Kraft −2<br>CD 8 s | Hit for 10 and heal 12. From Veil: heal 6 more.<br>*Next: A hit heals 4 more.* |
-| **Lost Step** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −2<br>CD 6 s | Veil and a Decoy: next hit +50%, next foe hit misses. |
-| **Smoke Vial** | 3/4 Frei<br>Einzeln | 0,5 s<br>Kraft −2<br>CD 5 s | Hit for 10. The next foe move misses. Weak for 3 s.<br>*Next: A basic attack hits for 8 more.* |
-| **Last Light** | 3/4 Frei<br>Einzeln | 0,9 s<br>Kraft −5 | Hit for 20. Foes below 35% HP take 24 more.<br>*Next: A basic attack gives 2 more energy.* |
+| **Twin Daggers** | 1 Auto<br>2er-Combo | 0,4 / 0,4 s<br>Kraft +1 / +1 | Two quick cuts, each 3 stronger on a blinded foe. |
+| **Night Sip** | 2 Heilung<br>Einzeln | 0,6 s<br>Kraft −2<br>CD 8 s | Hit for 10 and heal 12, or 18 out of a Veil.<br>*Next: A hit heals 4 more.* |
+| **Lost Step** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −2<br>CD 6 s | Your next hit does 50% more, and the foe's next one misses. |
+| **Smoke Vial** | 3/4 Frei<br>Einzeln | 0,5 s<br>Kraft −2<br>CD 5 s | Hit for 10, blind the foe and weaken it for 3 s.<br>*Next: A basic attack hits for 8 more.* |
+| **Last Light** | 3/4 Frei<br>Einzeln | 0,9 s<br>Kraft −5 | Hit for 20, or for 44 if the foe is below 35% HP.<br>*Next: A basic attack gives 2 more energy.* |
 | **Long Shadow** | 3/4 Frei<br>Einzeln | 0,7 s<br>Kraft −3 | Hit for 13 and make the foe bleed for 4 seconds.<br>*Passive: Every fight starts with Veil.* |
-| **Knife Fan** | 3/4 Frei<br>Einzeln | 0,45 s<br>Kraft −2 | Throw two knives for 6 each.<br>*Link: If the foe is poisoned, heal 5.*<br>*Next: A hit brings two more knives, 6 each.* |
+| **Knife Fan** | 3/4 Frei<br>Einzeln | 0,45 s<br>Kraft −2 | Throw two knives for 6 each.<br>*Link: On a poisoned foe you heal 5.*<br>*Next: A hit brings two more knives, 6 each.* |
 
 **Was man beim Treffer sieht**
 
@@ -504,13 +504,13 @@ Farben: `#8FE8FF` `#FF8AD8` `#FFF3B0` `#37306B`
 
 | Skill | Slot | Zeit, Kraft | Text im Spiel |
 |---|---|---|---|
-| **Glass Shard** | 1 Auto<br>Einzeln | 0,55 s<br>Kraft +1 | One quick throw. 2 more damage per Decoy you have.<br>*Link: A cracked foe takes 3 more.* |
-| **Mirror Tea** | 2 Heilung<br>Einzeln | 0,7 s<br>Kraft −2<br>CD 9 s | Heal 19 and 4 more per Decoy. They stay.<br>*Next: A hit does 6 more.* |
+| **Glass Shard** | 1 Auto<br>Einzeln | 0,55 s<br>Kraft +1 | One quick throw, 2 stronger for each Decoy you have.<br>*Link: A cracked foe takes 3 more.* |
+| **Mirror Tea** | 2 Heilung<br>Einzeln | 0,7 s<br>Kraft −2<br>CD 9 s | Heal 19 and 4 more for each Decoy you keep.<br>*Next: A hit does 6 more.* |
 | **Body Double** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −3<br>CD 9 s | 2 Decoys and Haste for 3 seconds. |
-| **Falling Glass** | 3/4 Frei<br>Einzeln | 0,55 s<br>Kraft −3 | Hit for 4. Shatters your Decoys: 13 more for each.<br>*Next: Any other skill leaves a Decoy.* |
-| **Wrong Door** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −3<br>CD 4 s | Hit for 18. The next foe move misses. Cracks armour.<br>*Next: A hit gives you Shield 8.* |
+| **Falling Glass** | 3/4 Frei<br>Einzeln | 0,55 s<br>Kraft −3 | Shatter your Decoys to hit for 4, plus 13 for each.<br>*Next: Any other skill leaves a Decoy.* |
+| **Wrong Door** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −3<br>CD 4 s | Hit for 18, blind the foe and crack its armour.<br>*Next: A hit gives you Shield 8.* |
 | **Grand Mirage** | 3/4 Frei<br>Einzeln | 1 s<br>Kraft −5 | Hit for 24 and leave a Decoy behind.<br>*Passive: Leaves a Decoy every 8 seconds.* |
-| **Card Trick** | 3/4 Frei<br>Einzeln | 0,9 s<br>Kraft −4 | Black cuts for 14, red adds 2 Burn.<br>*Next: Green comes with a hit: 1 Poison.* |
+| **Card Trick** | 3/4 Frei<br>Einzeln | 0,9 s<br>Kraft −4 | Black cuts for 14, red adds 2 Burn.<br>*Next: A hit brings green and adds 1 Poison.* |
 
 **Was man beim Treffer sieht**
 
@@ -548,12 +548,12 @@ Farben: `#FFE74A` `#6C7BFF` `#1B2447` `#E8F0FF`
 
 | Skill | Slot | Zeit, Kraft | Text im Spiel |
 |---|---|---|---|
-| **Static Touch** | 1 Auto<br>Einzeln | 0,45 s<br>Kraft +1 | One quick jolt. Finished early: 2 more damage. |
-| **Warm Rain** | 2 Heilung<br>Einzeln | 0,6 s<br>Kraft −1<br>CD 9 s | Heal 18 and Regen 3. Finished early: heal 6 more.<br>*This fight: The early finish zone is 5% larger.* |
-| **Skysplitter** | 3/4 Frei<br>Einzeln | 1 s<br>Kraft −5 | Lightning for 25. Finished early: 5 more.<br>*Link: A slowed foe takes 8 more.*<br>*Next: A hit finished early does 10 more.* |
-| **Storm Kite** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −2<br>CD 9 s | Hit for 8. During a big move: interrupt and 8 more.<br>*Passive: Your early finish zone is 5% larger.* |
+| **Static Touch** | 1 Auto<br>Einzeln | 0,45 s<br>Kraft +1 | One quick jolt, 2 stronger if finished early. |
+| **Warm Rain** | 2 Heilung<br>Einzeln | 0,6 s<br>Kraft −1<br>CD 9 s | Regen for 3 seconds and heal 18, or 24 if finished early.<br>*This fight: The early finish zone is 5% larger.* |
+| **Skysplitter** | 3/4 Frei<br>Einzeln | 1 s<br>Kraft −5 | Lightning for 25, or for 30 if finished early.<br>*Link: A slowed foe takes 8 more.*<br>*Next: A hit finished early does 10 more.* |
+| **Storm Kite** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −2<br>CD 9 s | Hit for 8, or interrupt a big move and hit for 16.<br>*Passive: Your early finish zone is 5% larger.* |
 | **Full Sail** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −2<br>CD 10 s | Haste for 5 seconds and shake off one debuff.<br>*This fight: An early finish hits for 4, every 2 seconds.* |
-| **Storm Eye** | 3/4 Frei<br>Einzeln | 0,8 s<br>Kraft −4 | Hit for 20. With Haste on you: 10 more.<br>*Passive: Early finish zaps for 3, every 2 seconds.* |
+| **Storm Eye** | 3/4 Frei<br>Einzeln | 0,8 s<br>Kraft −4 | Hit for 20, or for 30 with Haste on you.<br>*Passive: Early finish zaps for 3, every 2 seconds.* |
 
 **Was man beim Treffer sieht**
 
@@ -590,10 +590,10 @@ Farben: `#D9A441` `#8C5A2B` `#2F4858` `#F5EBD0`
 | Skill | Slot | Zeit, Kraft | Text im Spiel |
 |---|---|---|---|
 | **Tick Tock** | 1 Auto<br>2er-Combo | 0,45 / 0,65 s<br>Kraft +2 / +1 | Tick gives 2 energy, Tock hits for 10. |
-| **Oil Can** | 2 Heilung<br>Einzeln | sofort<br>Kraft −2<br>CD 8 s | Heal 14. Other cooldowns run 2 seconds shorter.<br>*This fight: The early finish zone is 5% larger.*<br>*Link: A burning foe takes 10 damage.* |
+| **Oil Can** | 2 Heilung<br>Einzeln | sofort<br>Kraft −2<br>CD 8 s | Heal 14 and take 2 seconds off the other cooldowns.<br>*This fight: The early finish zone is 5% larger.*<br>*Link: A burning foe takes 10 damage.* |
 | **Wound Spring** | 3/4 Frei<br>Einzeln | 1 s<br>Kraft −5 | Hit for 20 and gain 2 Rage.<br>*Next: A hit does 14 more.* |
 | **Cuckoo** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −2<br>CD 8 s | Interrupts and hits for 7.<br>*Passive: A small bird pecks for 4 every 6 seconds.*<br>*Next: A basic attack hits for 8 more.* |
-| **Turn Back** | 3/4 Frei<br>Einzeln | 0,65 s<br>Kraft −3<br>CD 12 s | Heal 14, cooldowns run 4 seconds shorter, Haste 4.<br>*Next: Any move gives 3 energy more.* |
+| **Turn Back** | 3/4 Frei<br>Einzeln | 0,65 s<br>Kraft −3<br>CD 12 s | Heal 14, gain Haste for 4 seconds and cut cooldowns by 4.<br>*Next: Any move gives 3 energy more.* |
 | **Pendulum** | 3/4 Frei<br>Einzeln | 0,95 s<br>Kraft −4 | Swings for 22.<br>*Next: A hit does 18 more.* |
 | **Brass Shell** | 3/4 Frei<br>Einzeln | 0,5 s<br>Kraft −3<br>CD 12 s | Shield 16 and Thorns for 3 seconds.<br>*Passive: Every fight starts with Shield 6.*<br>*Next: A hit does 8 more.* |
 | **Steady Hands** | 2 Heilung<br>Einzeln | 0,7 s<br>Kraft −2<br>CD 9 s | Heal 14.<br>*Passive: Every Perfect heals 4.* |
@@ -636,13 +636,13 @@ Farben: `#B455E6` `#FF9AD5` `#3A1550` `#F6E7FF`
 
 | Skill | Slot | Zeit, Kraft | Text im Spiel |
 |---|---|---|---|
-| **Violet Whip** | 1 Auto<br>3er-Combo | 0,5 / 0,5 / 0,75 s<br>Kraft +1 / +1 / +2 | Three lashes. The last one adds 1 Hex.<br>*Link: With Rage the last lash does 5 more.* |
+| **Violet Whip** | 1 Auto<br>3er-Combo | 0,5 / 0,5 / 0,75 s<br>Kraft +1 / +1 / +2 | Three lashes that add 1 Hex.<br>*Link: With Rage the last lash does 5 more.* |
 | **Mind Sip** | 2 Heilung<br>Einzeln | 0,75 s<br>CD 10 s | Steal 3 energy and heal 18. |
-| **Hush** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −2<br>CD 9 s | Interrupts. Stopping a big move gives 4 energy.<br>*Next: A hit does 10 more.* |
-| **Bad Echo** | 3/4 Frei<br>Einzeln | 0,65 s<br>Kraft −3 | 3 Hex: each foe move costs it 6 HP.<br>*This fight: The echo adds 1 Hex every 5 seconds.* |
-| **Stage Fright** | 3/4 Frei<br>Einzeln | 0,5 s<br>Kraft −3 | Hit for 19. During a big move: 24 more and Weak.<br>*This fight: You deal 10% more damage.*<br>*Link: Interrupts a burning foe and heals 4.* |
-| **Unpaid Debt** | 3/4 Frei<br>Einzeln | 0,9 s<br>Kraft −4 | Hit for 14. Uses up all Hex: 10 more for each.<br>*Next: A hit adds 1 Hex.* |
-| **Cold Applause** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −2<br>CD 6 s | Hit for 17, remove a buff, slow for 4 seconds.<br>*Passive: Interrupting a foe gives you 3 energy.*<br>*Next: A hit heals 5.* |
+| **Hush** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −2<br>CD 9 s | Interrupts, and stopping a big move gives 4 energy.<br>*Next: A hit does 10 more.* |
+| **Bad Echo** | 3/4 Frei<br>Einzeln | 0,65 s<br>Kraft −3 | Put 3 Hex on the foe, so its moves cost it HP.<br>*This fight: The echo adds 1 Hex every 5 seconds.* |
+| **Stage Fright** | 3/4 Frei<br>Einzeln | 0,5 s<br>Kraft −3 | Hit for 19, or during a big move for 43 and Weak.<br>*This fight: You deal 10% more damage.*<br>*Link: Interrupts a burning foe and heals 4.* |
+| **Unpaid Debt** | 3/4 Frei<br>Einzeln | 0,9 s<br>Kraft −4 | Hit for 14 and 10 more for each Hex, which is used up.<br>*Next: A hit adds 1 Hex.* |
+| **Cold Applause** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −2<br>CD 6 s | Hit for 17, remove a buff and slow for 4 seconds.<br>*Passive: Interrupting a foe gives you 3 energy.*<br>*Next: A hit heals 5.* |
 
 **Was man beim Treffer sieht**
 
@@ -686,9 +686,9 @@ Farben: `#19F0E0` `#FF2E93` `#FFE14A` `#14122B`
 | **Nano Patch** | 2 Heilung<br>Einzeln | sofort<br>Kraft −3<br>CD 12 s | Heal 17 at once.<br>*Passive: Heals 2 every 5 seconds.*<br>*Next: A hit does 6 more.* |
 | **Drone Bay** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −3<br>CD 10 s | Launch 2 drones.<br>*This fight: The bay fires for 3 every 2 seconds.* |
 | **EMP** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −3<br>CD 9 s | Interrupts, removes a buff and steals 2 energy.<br>*Next: A hit does 10 more.* |
-| **Redline** | 3/4 Frei<br>Einzeln | sofort<br>CD 12 s | Lose 5 HP. Haste for 5 seconds and 3 energy.<br>*This fight: You deal 15% more damage.* |
-| **Rail Shot** | 3/4 Frei<br>Einzeln | 0,95 s<br>Kraft −5 | Hit for 28 and crack twice. With 10 energy: 10 more.<br>*Next: A basic attack hits for 12 more.* |
-| **Glitch** | 3/4 Frei<br>Einzeln | 0,45 s<br>Kraft −2<br>CD 4 s | Hit for 21. Finished early: also a Decoy.<br>*Passive: Early finish gives 1 energy, every 3 seconds.*<br>*Link: A cracked foe takes 6 more and gives you Shield 8.* |
+| **Redline** | 3/4 Frei<br>Einzeln | sofort<br>CD 12 s | Lose 5 HP to gain 3 energy and Haste for 5 seconds.<br>*This fight: You deal 15% more damage.* |
+| **Rail Shot** | 3/4 Frei<br>Einzeln | 0,95 s<br>Kraft −5 | Hit for 28 and crack twice, for 38 if you hold 10 energy.<br>*Next: A basic attack hits for 12 more.* |
+| **Glitch** | 3/4 Frei<br>Einzeln | 0,45 s<br>Kraft −2<br>CD 4 s | Hit for 21, and leave a Decoy if finished early.<br>*Passive: Early finish gives 1 energy, every 3 seconds.*<br>*Link: A cracked foe takes 6 more and gives you Shield 8.* |
 
 **Was man beim Treffer sieht**
 
@@ -729,7 +729,7 @@ Farben: `#F2B632` `#E8483C` `#FFF3D0` `#3A2A1C`
 | **Lunch Break** | 2 Heilung<br>Einzeln | 1,1 s<br>Kraft +2<br>CD 13 s | Heal 26 and gain 2 energy.<br>*Next: A hit does 6 more.* |
 | **Hard Hat** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −2<br>CD 9 s | Shield 18 at once.<br>*Next: A hit does 8 more.* |
 | **Paper Weight** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −3 | Drop 14 on the foe and crack its armour.<br>*Next: A hit does 6 more.* |
-| **Measured Blow** | 3/4 Frei<br>Einzeln | 0,95 s<br>Kraft −4 | Hit for 24. Finished early: 8 more.<br>*Next: A basic attack hits for 8 more.* |
+| **Measured Blow** | 3/4 Frei<br>Einzeln | 0,95 s<br>Kraft −4 | Hit for 24, or for 32 if finished early.<br>*Next: A basic attack hits for 8 more.* |
 
 **Was man beim Treffer sieht**
 
@@ -762,10 +762,10 @@ Farben: `#D8443C` `#8C8494` `#FFD0A8` `#2A2430`
 
 | Skill | Slot | Zeit, Kraft | Text im Spiel |
 |---|---|---|---|
-| **Wet Paint** | 1 Auto<br>3er-Combo | 0,5 / 0,5 / 0,6 s<br>Kraft +1 / +1 / +2 | Three strokes. The last one gives 2 energy. |
+| **Wet Paint** | 1 Auto<br>3er-Combo | 0,5 / 0,5 / 0,6 s<br>Kraft +1 / +1 / +2 | Three strokes, and the last one gives 2 energy. |
 | **Warm Blanket** | 2 Heilung<br>Einzeln | 0,8 s<br>Kraft −2<br>CD 12 s | Heal 18 and Shield 10.<br>*Next: A hit heals 6.* |
 | **Queue Number** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −2<br>CD 8 s | Shield 14 and slow the foe for 4 seconds.<br>*Next: A hit does 6 more.* |
-| **Fine Print** | 3/4 Frei<br>Einzeln | 0,9 s<br>Kraft −4 | Hit for 24. Nobody has read the rest.<br>*Next: A hit does 10 more.* |
+| **Fine Print** | 3/4 Frei<br>Einzeln | 0,9 s<br>Kraft −4 | Hit for 24 with what nobody has read.<br>*Next: A hit does 10 more.* |
 
 **Was man beim Treffer sieht**
 
@@ -873,9 +873,9 @@ Farben: `#8C7CD8` `#FFE0A0` `#F0ECFF` `#1E1838`
 | Skill | Slot | Zeit, Kraft | Text im Spiel |
 |---|---|---|---|
 | **Counting Sheep** | 1 Auto<br>3er-Combo | 0,45 / 0,45 / 0,65 s<br>Kraft +1 / +1 / +1 | The third sheep jumps the hardest. |
-| **Warm Milk** | 2 Heilung<br>Einzeln | sofort<br>Kraft −3<br>CD 12 s | Heal 14 and Shield 8 at once.<br>*Link: If the foe is cracked, heal 5 more.*<br>*Next: Any other skill gives 1 energy.* |
-| **Address Label** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −2<br>CD 5 s | Hit for 5. Cracks armour.<br>*Link: With a Shield it cracks once more.* |
-| **Back to Sender** | 3/4 Frei<br>Einzeln | 1 s<br>Kraft −4 | Hit for 14. During a big move: 20 more.<br>*Next: A hit gives 2 energy.* |
+| **Warm Milk** | 2 Heilung<br>Einzeln | sofort<br>Kraft −3<br>CD 12 s | Heal 14 and Shield 8 at once.<br>*Link: On a cracked foe you heal 5 more.*<br>*Next: Any other skill gives 1 energy.* |
+| **Address Label** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −2<br>CD 5 s | Hit for 5 and crack the armour.<br>*Link: With a Shield it cracks once more.* |
+| **Back to Sender** | 3/4 Frei<br>Einzeln | 1 s<br>Kraft −4 | Hit for 14, or for 34 during a big move.<br>*Next: A hit gives 2 energy.* |
 
 **Was man beim Treffer sieht**
 
@@ -910,9 +910,9 @@ Farben: `#2CA0B8` `#D8FFF4` `#E8A048` `#0C2838`
 | Skill | Slot | Zeit, Kraft | Text im Spiel |
 |---|---|---|---|
 | **Boat Hook** | 1 Auto<br>2er-Combo | 0,7 / 0,7 s<br>Kraft +1 / +2 | A pull and a push. |
-| **Message Bottle** | 2 Heilung<br>Einzeln | 0,6 s<br>Kraft −2<br>CD 12 s | Heal 17.<br>*Link: With Rage, heal 6 more.*<br>*Next: The basic attack does 8 more.* |
-| **Shortcut** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −3<br>CD 10 s | Shield 10. Cooldowns run 5 seconds shorter.<br>*Next: Any other skill gives 1 energy.* |
-| **Express** | 3/4 Frei<br>Einzeln | 0,8 s<br>Kraft −4 | Hit for 17 and gain 1 Rage.<br>*Link: With a Shield, 1 more Rage.* |
+| **Message Bottle** | 2 Heilung<br>Einzeln | 0,6 s<br>Kraft −2<br>CD 12 s | Heal 17.<br>*Link: With Rage you heal 6 more.*<br>*Next: The basic attack does 8 more.* |
+| **Shortcut** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −3<br>CD 10 s | Shield 10, and cooldowns run 5 seconds shorter.<br>*Next: Any other skill gives 1 energy.* |
+| **Express** | 3/4 Frei<br>Einzeln | 0,8 s<br>Kraft −4 | Hit for 17 and gain 1 Rage.<br>*Link: With a Shield you gain 1 more Rage.* |
 
 **Was man beim Treffer sieht**
 
@@ -947,8 +947,8 @@ Farben: `#7C9CE0` `#F8FCFF` `#E8B848` `#24305C`
 |---|---|---|---|
 | **Hand Shovel** | 1 Auto<br>Einzeln | 0,9 s<br>Kraft +2 | A small shovel with a long swing. |
 | **Soup to Go** | 2 Heilung<br>Einzeln | 0,8 s<br>Kraft −2<br>CD 10 s | Heal 20.<br>*Next: Any other skill gives Shield 9.* |
-| **Snow Load** | 3/4 Frei<br>Einzeln | 1,2 s<br>Kraft −5 | Hit for 24. Slow for 3 seconds.<br>*Link: If the foe is slow, 8 more damage.*<br>*Next: A hit does 8 more.* |
-| **Knock Knock** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −2<br>CD 9 s | Interrupts and dazes the foe.<br>*Link: If the foe is cracked, hit for 8.*<br>*Next: A hit gives 2 energy.* |
+| **Snow Load** | 3/4 Frei<br>Einzeln | 1,2 s<br>Kraft −5 | Hit for 24 and slow for 3 seconds.<br>*Link: A slowed foe takes 8 more.*<br>*Next: A hit does 8 more.* |
+| **Knock Knock** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −2<br>CD 9 s | Interrupts and dazes the foe.<br>*Link: A cracked foe takes 8 damage.*<br>*Next: A hit gives 2 energy.* |
 | **Doormat** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −2<br>CD 9 s | Shield 22.<br>*This fight: Whoever hits you is slow for 2 seconds, every 4 seconds.* |
 
 **Was man beim Treffer sieht**
@@ -981,10 +981,10 @@ Farben: `#F08838` `#FFE8C0` `#78A848` `#4C2C40`
 
 | Skill | Slot | Zeit, Kraft | Text im Spiel |
 |---|---|---|---|
-| **Price Tag** | 1 Auto<br>Einzeln | 0,45 s<br>Kraft +1 | One quick flick.<br>*Link: With Rage, 3 more damage.* |
+| **Price Tag** | 1 Auto<br>Einzeln | 0,45 s<br>Kraft +1 | One quick flick.<br>*Link: With Rage you hit for 3 more.* |
 | **Carrot** | 2 Heilung<br>Einzeln | sofort<br>Kraft −2<br>CD 12 s | Heal 15 at once.<br>*Next: A hit gives 1 Rage.* |
-| **Crate Drop** | 3/4 Frei<br>Einzeln | 1,1 s<br>Kraft −5 | Hit for 22. Cracks armour.<br>*Next: A hit does 10 more.* |
-| **Pepper** | 3/4 Frei<br>Einzeln | 0,5 s<br>Kraft −2<br>CD 5 s | Hit for 12.<br>*Link: If the foe burns, hit for 8 more.*<br>*Next: Any other skill gives 2 energy.* |
+| **Crate Drop** | 3/4 Frei<br>Einzeln | 1,1 s<br>Kraft −5 | Hit for 22 and crack the armour.<br>*Next: A hit does 10 more.* |
+| **Pepper** | 3/4 Frei<br>Einzeln | 0,5 s<br>Kraft −2<br>CD 5 s | Hit for 12.<br>*Link: A burning foe takes 8 more.*<br>*Next: Any other skill gives 2 energy.* |
 | **Haggle** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −2<br>CD 8 s | Shield 10 and 1 Rage at once.<br>*Next: A hit does 5 more.* |
 
 **Was man beim Treffer sieht**
@@ -1021,7 +1021,7 @@ Farben: `#40B8D0` `#FFF4C8` `#F07C9C` `#143C5C`
 | **Volley** | 1 Auto<br>2er-Combo | 0,5 / 0,8 s<br>Kraft +1 / +1 | A pass and a smash. |
 | **Ice Cream** | 2 Heilung<br>Einzeln | 1 s<br>Kraft −2<br>CD 12 s | Heal 18 and Shield 6.<br>*This fight: You take 10% less damage.* |
 | **Belly Flop** | 3/4 Frei<br>Einzeln | 1,3 s<br>Kraft −6 | One wide splash for 34.<br>*Next: A hit gives Shield 10.* |
-| **Towel Snap** | 3/4 Frei<br>Einzeln | 0,3 s<br>Kraft −2<br>CD 4 s | Hit for 9. Slow for 3 seconds.<br>*Next: A hit does 6 more.* |
+| **Towel Snap** | 3/4 Frei<br>Einzeln | 0,3 s<br>Kraft −2<br>CD 4 s | Hit for 9 and slow for 3 seconds.<br>*Next: A hit does 6 more.* |
 
 **Was man beim Treffer sieht**
 
@@ -1093,7 +1093,7 @@ Farben: `#9C7CE0` `#C8FFF4` `#38B0A8` `#181430`
 |---|---|---|---|
 | **Chisel** | 1 Auto<br>2er-Combo | 0,5 / 0,8 s<br>Kraft +1 / +1 | A tap for 5 and a blow for 10.<br>*Link: A cracked foe takes 3 more.* |
 | **Salt Bath** | 2 Heilung<br>Einzeln | 0,9 s<br>Kraft −2<br>CD 10 s | Heal 25.<br>*Next: A hit slows the foe for 3 seconds.* |
-| **Geode** | 3/4 Frei<br>Einzeln | 1 s<br>Kraft −4 | Throw it at the foe for 17.<br>*Next: It opens: a hit does 14 more.* |
+| **Geode** | 3/4 Frei<br>Einzeln | 1 s<br>Kraft −4 | Throw it at the foe for 17.<br>*Next: It opens with a hit and does 14 more.* |
 | **Tuning Fork** | 3/4 Frei<br>Einzeln | 0,4 s<br>Kraft −1<br>CD 4 s | Hit for 11 and crack its armour.<br>*Link: A slowed foe takes 6 more.*<br>*Next: Any other skill gives 2 energy.* |
 | **Call Back** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −3<br>CD 10 s | Shield 8 at once.<br>*This fight: An early finish hits for 3.* |
 
@@ -1132,10 +1132,10 @@ Farben: `#B7A6C4` `#F6F1E4` `#5E8FB0` `#26222E`
 |---|---|---|---|
 | **Wet Slap** | 1 Auto<br>2er-Combo | 0,6 / 0,7 s<br>Kraft +1 / +1 | Two wet slaps, 7 and then 11. |
 | **Tea Break** | 2 Heilung<br>Einzeln | 0,8 s<br>Kraft −2<br>CD 9 s | Heal 16, then 2 HP each second for 5 seconds.<br>*Next: A hit gives 1 energy.* |
-| **High Wave** | 3/4 Frei<br>Einzeln | 1,1 s<br>Kraft −5 | A wave breaks for 29.<br>*Next: It runs back: a hit does 10 more.* |
+| **High Wave** | 3/4 Frei<br>Einzeln | 1,1 s<br>Kraft −5 | A wave breaks for 29.<br>*Next: It runs back with a hit and does 10 more.* |
 | **Sand Wall** | 3/4 Frei<br>Einzeln | 0,5 s<br>Kraft −3<br>CD 9 s | Shield 20.<br>*Next: Any other skill gives you Shield 6.* |
-| **Driftwood** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −2<br>CD 10 s | Shield 8. Regen for 4 seconds.<br>*Next: A hit does 5 more.* |
-| **Undertow** | 3/4 Frei<br>Einzeln | 0,4 s<br>Kraft −2<br>CD 5 s | Hit for 12. Slow for 3 seconds.<br>*Link: With Regen on you, 6 more damage.*<br>*Next: A hit gives 1 energy.* |
+| **Driftwood** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −2<br>CD 10 s | Shield 8 and Regen for 4 seconds.<br>*Next: A hit does 5 more.* |
+| **Undertow** | 3/4 Frei<br>Einzeln | 0,4 s<br>Kraft −2<br>CD 5 s | Hit for 12 and slow for 3 seconds.<br>*Link: With Regen you hit for 6 more.*<br>*Next: A hit gives 1 energy.* |
 
 **Was man beim Treffer sieht**
 
@@ -1171,9 +1171,9 @@ Farben: `#A98BB6` `#FFE2B0` `#6E8C7C` `#26222E`
 
 | Skill | Slot | Zeit, Kraft | Text im Spiel |
 |---|---|---|---|
-| **Broad Brush** | 1 Auto<br>Einzeln | 0,7 s<br>Kraft +1 | One broad stroke for 9.<br>*Link: With Regen on you, 3 more damage.* |
+| **Broad Brush** | 1 Auto<br>Einzeln | 0,7 s<br>Kraft +1 | One broad stroke for 9.<br>*Link: With Regen you hit for 3 more.* |
 | **Touch Up** | 2 Heilung<br>Einzeln | 0,9 s<br>Kraft −2<br>CD 11 s | Heal 21.<br>*This fight: An early finish gives Shield 3, once a second.* |
-| **Forty Tins** | 3/4 Frei<br>Einzeln | 1,2 s<br>Kraft −5 | Forty tins fall for 24. Slow for 3 seconds.<br>*Next: A hit gives Regen for 3 seconds.* |
+| **Forty Tins** | 3/4 Frei<br>Einzeln | 1,2 s<br>Kraft −5 | Forty tins fall for 24 and slow for 3 seconds.<br>*Next: A hit gives Regen for 3 seconds.* |
 | **Primer** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −2<br>CD 9 s | Shield 12.<br>*Next: A hit does 7 more.* |
 | **Masking Tape** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −3<br>CD 9 s | Interrupts.<br>*Next: A hit gives you Shield 8.* |
 | **Palette Knife** | 3/4 Frei<br>Einzeln | 0,5 s<br>Kraft −2<br>CD 4 s | Hit for 13.<br>*Link: A slowed foe takes 6 more.*<br>*Next: Any other skill gives 1 energy.* |
@@ -1210,9 +1210,9 @@ Farben: `#F0C870` `#FFF4D0` `#F0B4C0` `#241830`
 | Skill | Slot | Zeit, Kraft | Text im Spiel |
 |---|---|---|---|
 | **Crumb Throw** | 1 Auto<br>3er-Combo | 0,3 / 0,3 / 0,65 s<br>Kraft +1 / +1 / +1 | Two small crumbs and a large one, 3, 3 and 8. |
-| **Jam Sandwich** | 2 Heilung<br>Einzeln | 0,7 s<br>Kraft −1<br>CD 11 s | Heal 22. Regen for 4 seconds.<br>*Link: If the foe is slow, heal 6 more.* |
-| **Picnic Basket** | 3/4 Frei<br>Einzeln | 1,3 s<br>Kraft −6 | The whole basket lands for 28.<br>*Link: With a Shield, 10 more damage.*<br>*Next: Any other skill heals 6.* |
-| **Jam Jar** | 3/4 Frei<br>Einzeln | 0,5 s<br>Kraft −2<br>CD 7 s | Hit for 14. Slow for 3 seconds.<br>*This fight: An early finish slows the foe for 1 second.* |
+| **Jam Sandwich** | 2 Heilung<br>Einzeln | 0,7 s<br>Kraft −1<br>CD 11 s | Heal 22 and Regen for 4 seconds.<br>*Link: On a slowed foe you heal 6 more.* |
+| **Picnic Basket** | 3/4 Frei<br>Einzeln | 1,3 s<br>Kraft −6 | The whole basket lands for 28.<br>*Link: With a Shield you hit for 10 more.*<br>*Next: Any other skill heals 6.* |
+| **Jam Jar** | 3/4 Frei<br>Einzeln | 0,5 s<br>Kraft −2<br>CD 7 s | Hit for 14 and slow for 3 seconds.<br>*This fight: An early finish slows the foe for 1 second.* |
 | **Ant Line** | 3/4 Frei<br>Einzeln | 0,8 s<br>Kraft −3<br>CD 8 s | Call 3 Helpers.<br>*Next: Any other skill gives 2 energy.* |
 | **Paper Crown** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −2<br>CD 10 s | Shield 14.<br>*This fight: All your healing is 20% stronger.* |
 
@@ -1253,8 +1253,8 @@ Farben: `#F0C44C` `#FFF4D0` `#7CD8B8` `#241830`
 | Skill | Slot | Zeit, Kraft | Text im Spiel |
 |---|---|---|---|
 | **Juggling Pins** | 1 Auto<br>3er-Combo | 0,35 / 0,35 / 0,6 s<br>Kraft +1 / +1 / +1 | Three pins, 4, 4 and 9. |
-| **Popcorn** | 2 Heilung<br>Einzeln | 0,8 s<br>Kraft −2<br>CD 9 s | Heal 17. Regen for 5 seconds.<br>*Next: Any other skill gives 2 energy.* |
-| **Cannonball** | 3/4 Frei<br>Einzeln | 1,3 s<br>Kraft −6 | Somebody flies out of the cannon for 36.<br>*Link: If the foe is Cracked, 8 more damage.*<br>*Next: A hit gives the foe 2 Cracked.* |
+| **Popcorn** | 2 Heilung<br>Einzeln | 0,8 s<br>Kraft −2<br>CD 9 s | Heal 17 and Regen for 5 seconds.<br>*Next: Any other skill gives 2 energy.* |
+| **Cannonball** | 3/4 Frei<br>Einzeln | 1,3 s<br>Kraft −6 | Somebody flies out of the cannon for 36.<br>*Link: A cracked foe takes 8 more.*<br>*Next: A hit gives the foe 2 Cracked.* |
 | **Drum Roll** | 3/4 Frei<br>Einzeln | 0,5 s<br>Kraft −1<br>CD 8 s | Gain 3 Rage.<br>*Next: A hit does 20 more.* |
 | **Big Shoes** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −2<br>CD 10 s | Shield 18.<br>*This fight: You take 10% less damage.* |
 
@@ -1294,9 +1294,9 @@ Farben: `#A898E0` `#F4ECFF` `#F0C44C` `#241830`
 | Skill | Slot | Zeit, Kraft | Text im Spiel |
 |---|---|---|---|
 | **Slow Clap** | 1 Auto<br>Einzeln | 1 s<br>Kraft +2 | One slow clap for 12, and it gives 2 energy. |
-| **Long Beard** | 2 Heilung<br>Einzeln | 0,9 s<br>Kraft −2<br>CD 9 s | Heal 16. Shield 12.<br>*This fight: Heals 2 every 3 seconds.* |
-| **Bad Pun** | 3/4 Frei<br>Einzeln | 1,1 s<br>Kraft −5 | Hit for 22 and 3 Poison.<br>*Next: A hit does 8 more.* |
-| **Honk** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −2<br>CD 9 s | Interrupts at once.<br>*Next: Any other skill gives 8 Shield.* |
+| **Long Beard** | 2 Heilung<br>Einzeln | 0,9 s<br>Kraft −2<br>CD 9 s | Heal 16 and gain Shield 12.<br>*This fight: Heals 2 every 3 seconds.* |
+| **Bad Pun** | 3/4 Frei<br>Einzeln | 1,1 s<br>Kraft −5 | Hit for 22 and add 3 Poison.<br>*Next: A hit does 8 more.* |
+| **Honk** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −2<br>CD 9 s | Interrupts at once.<br>*Next: Any other skill gives Shield 8.* |
 | **Rude Cushion** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −2<br>CD 10 s | Shield 16.<br>*This fight: Whoever hits you gets 1 Poison, every 3 seconds.* |
 
 **Was man beim Treffer sieht**
@@ -1332,8 +1332,8 @@ Farben: `#98D8C4` `#FFF0D0` `#A07CC4` `#241C38`
 |---|---|---|---|
 | **Doorbell** | 1 Auto<br>3er-Combo | 0,4 / 0,4 / 0,7 s<br>Kraft +1 / +1 / +1 | Rings twice and then for long, 4, 4 and 10. |
 | **Teapot** | 2 Heilung<br>Einzeln | 0,8 s<br>Kraft −2<br>CD 9 s | Heal 22.<br>*Next: Any other skill heals 8.* |
-| **Door Slam** | 3/4 Frei<br>Einzeln | 1,3 s<br>Kraft −6 | A door slams for 32.<br>*Link: With a Shield, 8 more damage.*<br>*Next: Any other skill gives Shield 8.* |
-| **Spare Key** | 3/4 Frei<br>Einzeln | 0,5 s<br>Kraft −2<br>CD 6 s | Hit for 16 and 1 Cracked.<br>*Next: A hit does 12 more.* |
+| **Door Slam** | 3/4 Frei<br>Einzeln | 1,3 s<br>Kraft −6 | A door slams for 32.<br>*Link: With a Shield you hit for 8 more.*<br>*Next: Any other skill gives Shield 8.* |
+| **Spare Key** | 3/4 Frei<br>Einzeln | 0,5 s<br>Kraft −2<br>CD 6 s | Hit for 16 and add 1 Cracked.<br>*Next: A hit does 12 more.* |
 | **Umbrella Stand** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −2<br>CD 10 s | Shield 18.<br>*This fight: An early finish gives Shield 2.* |
 | **Nightcap** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −2<br>CD 9 s | Regen for 7 seconds.<br>*This fight: Heals 3 every 4 seconds.* |
 
@@ -1375,7 +1375,7 @@ Farben: `#B8C060` `#F8F8D4` `#98A840` `#20162C`
 |---|---|---|---|
 | **Paper Cut** | 1 Auto<br>3er-Combo | 0,3 / 0,3 / 0,65 s<br>Kraft +1 / +1 / +1 | Three quick cuts, 4, 4 and 10. |
 | **Sealing Wax** | 2 Heilung<br>Einzeln | 0,8 s<br>Kraft −2<br>CD 10 s | Heal 18 and Shield 6.<br>*Next: Any other skill heals 5.* |
-| **Runaway Cart** | 3/4 Frei<br>Einzeln | 1,3 s<br>Kraft −6 | A cart runs down for 33.<br>*Link: With Haste on you, 10 more damage.*<br>*Next: A hit does 6 more.* |
+| **Runaway Cart** | 3/4 Frei<br>Einzeln | 1,3 s<br>Kraft −6 | A cart runs down for 33.<br>*Link: With Haste you hit for 10 more.*<br>*Next: A hit does 6 more.* |
 | **Post Horn** | 3/4 Frei<br>Einzeln | 0,4 s<br>Kraft −1<br>CD 9 s | Haste for 6 seconds.<br>*Next: A hit does 10 more.* |
 | **Air Mail** | 3/4 Frei<br>Einzeln | 0,5 s<br>Kraft −2<br>CD 6 s | Hit for 16.<br>*This fight: An early finish gives Haste for 2 seconds, every 3 seconds.* |
 
@@ -1416,7 +1416,7 @@ Farben: `#58A898` `#FFF0D0` `#D09C78` `#20162C`
 |---|---|---|---|
 | **Loose End** | 1 Auto<br>2er-Combo | 0,4 / 0,9 s<br>Kraft +1 / +1 | A flick, then the whole rope, 5 and 13. |
 | **Waiting Chair** | 2 Heilung<br>Einzeln | 0,8 s<br>Kraft −2<br>CD 9 s | Heal 18 and Regen for 5 seconds.<br>*This fight: All your healing is 15% stronger.* |
-| **Double Knot** | 3/4 Frei<br>Einzeln | 1,1 s<br>Kraft −5 | Hit for 22. Slow for 3 seconds.<br>*Next: A hit does 8 more.* |
+| **Double Knot** | 3/4 Frei<br>Einzeln | 1,1 s<br>Kraft −5 | Hit for 22 and slow for 3 seconds.<br>*Next: A hit does 8 more.* |
 | **Doorstop** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −2<br>CD 9 s | Shield 18.<br>*Next: Any other skill gives Haste for 4 seconds.* |
 | **Long Queue** | 3/4 Frei<br>Einzeln | 0,8 s<br>Kraft −3<br>CD 9 s | Call 3 Helpers.<br>*This fight: A new Helper comes every 5 seconds.* |
 
@@ -1455,9 +1455,9 @@ Farben: `#F0B45C` `#FFF4C8` `#5C9CC8` `#20162C`
 |---|---|---|---|
 | **Skipping Rope** | 1 Auto<br>4er-Combo | 0,3 / 0,3 / 0,3 / 0,65 s<br>Kraft +1 / +1 / +1 / +1 | Three quick skips and a jump, 2, 3, 3 and 9. |
 | **Scraped Knee** | 2 Heilung<br>Einzeln | 0,7 s<br>Kraft −2<br>CD 11 s | Heal 23.<br>*Next: A hit heals 6.* |
-| **Go-Kart** | 3/4 Frei<br>Einzeln | 1,3 s<br>Kraft −6 | Roll over the foe for 32.<br>*Link: With Rage on you, 10 more damage.*<br>*Next: A hit does 6 more.* |
+| **Go-Kart** | 3/4 Frei<br>Einzeln | 1,3 s<br>Kraft −6 | Roll over the foe for 32.<br>*Link: With Rage you hit for 10 more.*<br>*Next: A hit does 6 more.* |
 | **Catapult** | 3/4 Frei<br>Einzeln | 0,5 s<br>Kraft −2<br>CD 8 s | Hit for 16 and interrupt.<br>*Next: A hit does 7 more.* |
-| **Pinky Promise** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −2<br>CD 10 s | Shield 17 and 2 Rage.<br>*This fight: Every 6 seconds 1 Rage.* |
+| **Pinky Promise** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −2<br>CD 10 s | Shield 17 and 2 Rage.<br>*This fight: You gain 1 Rage every 6 seconds.* |
 
 **Was man beim Treffer sieht**
 
@@ -1496,9 +1496,9 @@ Farben: `#4CB4D8` `#FFF8D0` `#F0C878` `#20162C`
 |---|---|---|---|
 | **Toy Shovel** | 1 Auto<br>2er-Combo | 0,4 / 0,9 s<br>Kraft +1 / +1 | A scoop, then the whole shovel, 5 and 15. |
 | **Cold Lemonade** | 2 Heilung<br>Einzeln | 0,8 s<br>Kraft −2<br>CD 11 s | Heal 21 and Regen for 5 seconds.<br>*This fight: Regen also gives 1 energy every 4 seconds.* |
-| **Sandcastle** | 3/4 Frei<br>Einzeln | 1,1 s<br>Kraft −5 | Hit for 17. Shield 10.<br>*Next: Any other skill gives Shield 5.* |
-| **Splash** | 3/4 Frei<br>Einzeln | 0,5 s<br>Kraft −2<br>CD 8 s | Hit for 18. Slow for 3 seconds.<br>*Next: A hit does 7 more.* |
-| **Sun Hat** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −2<br>CD 10 s | Shield 16. Remove 1 debuff.<br>*This fight: While you have a Shield, take 10% less damage.* |
+| **Sandcastle** | 3/4 Frei<br>Einzeln | 1,1 s<br>Kraft −5 | Hit for 17 and gain Shield 10.<br>*Next: Any other skill gives Shield 5.* |
+| **Splash** | 3/4 Frei<br>Einzeln | 0,5 s<br>Kraft −2<br>CD 8 s | Hit for 18 and slow for 3 seconds.<br>*Next: A hit does 7 more.* |
+| **Sun Hat** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −2<br>CD 10 s | Shield 16 and shake off one debuff.<br>*This fight: Behind a Shield you take 10% less damage.* |
 
 **Was man beim Treffer sieht**
 
@@ -1535,9 +1535,9 @@ Farben: `#A884D8` `#FFF0D8` `#7CC0A8` `#20162C`
 |---|---|---|---|
 | **Bread Knife** | 1 Auto<br>3er-Combo | 0,35 / 0,35 / 0,8 s<br>Kraft +1 / +1 / +1 | Two thin slices and a thick one, 5, 5 and 13. |
 | **Second Bowl** | 2 Heilung<br>Einzeln | 0,9 s<br>Kraft −3<br>CD 12 s | Heal 28.<br>*Next: Any other skill heals 6.* |
-| **Table for Ten** | 3/4 Frei<br>Einzeln | 1,4 s<br>Kraft −6 | Hit for 28. Call 1 Helper.<br>*This fight: A new Helper comes every 8 seconds.* |
-| **Folded Swan** | 3/4 Frei<br>Einzeln | 0,5 s<br>Kraft −2<br>CD 9 s | Hit for 16. Haste for 3 seconds.<br>*Next: A hit does 8 more.* |
-| **Pass the Salt** | 3/4 Frei<br>Einzeln | 0,4 s<br>Kraft −1<br>CD 9 s | 4 Cracked.<br>*Next: Any other skill gives 1 energy back.* |
+| **Table for Ten** | 3/4 Frei<br>Einzeln | 1,4 s<br>Kraft −6 | Hit for 28 and call 1 Helper.<br>*This fight: A new Helper comes every 8 seconds.* |
+| **Folded Swan** | 3/4 Frei<br>Einzeln | 0,5 s<br>Kraft −2<br>CD 9 s | Hit for 16 and gain Haste for 3 seconds.<br>*Next: A hit does 8 more.* |
+| **Pass the Salt** | 3/4 Frei<br>Einzeln | 0,4 s<br>Kraft −1<br>CD 9 s | Put 4 Cracked on the foe.<br>*Next: Any other skill gives 1 energy.* |
 
 **Was man beim Treffer sieht**
 
@@ -1574,10 +1574,10 @@ Farben: `#4C7CF0` `#D8F4C8` `#6CAC88` `#0C1430`
 | Skill | Slot | Zeit, Kraft | Text im Spiel |
 |---|---|---|---|
 | **Razor Clam** | 1 Auto<br>2er-Combo | 0,45 / 0,75 s<br>Kraft +1 / +1 | Snaps twice, 6 and 12. |
-| **Kelp Broth** | 2 Heilung<br>Einzeln | 0,8 s<br>Kraft −2<br>CD 10 s | Heal 20. Remove 1 debuff.<br>*Next: Any other skill heals 7.* |
-| **Boat Nap** | 2 Heilung<br>Einzeln | 0,9 s<br>Kraft −1<br>CD 11 s | Heal 30.<br>*This fight: 1 energy every 4 seconds.* |
-| **Anchor Drop** | 3/4 Frei<br>Einzeln | 1,3 s<br>Kraft −6 | Hit for 40.<br>*Link: If the foe is slowed, 10 more damage.*<br>*Next: A hit does 10 more.* |
-| **Hold Tight** | 3/4 Frei<br>Einzeln | 0,5 s<br>Kraft −2<br>CD 7 s | Hit for 12. Shield 10.<br>*Next: A hit does 10 more.* |
+| **Kelp Broth** | 2 Heilung<br>Einzeln | 0,8 s<br>Kraft −2<br>CD 10 s | Heal 20 and shake off one debuff.<br>*Next: Any other skill heals 7.* |
+| **Boat Nap** | 2 Heilung<br>Einzeln | 0,9 s<br>Kraft −1<br>CD 11 s | Heal 30.<br>*This fight: You gain 1 energy every 4 seconds.* |
+| **Anchor Drop** | 3/4 Frei<br>Einzeln | 1,3 s<br>Kraft −6 | Hit for 40.<br>*Link: A slowed foe takes 10 more.*<br>*Next: A hit does 10 more.* |
+| **Hold Tight** | 3/4 Frei<br>Einzeln | 0,5 s<br>Kraft −2<br>CD 7 s | Hit for 12 and gain Shield 10.<br>*Next: A hit does 10 more.* |
 | **Molted Plate** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −2<br>CD 10 s | Shield 30.<br>*Next: Any other skill gives Regen for 6 seconds.* |
 
 **Was man beim Treffer sieht**
@@ -1617,10 +1617,10 @@ Farben: `#6C9C48` `#F4E4B8` `#A878A8` `#22301C`
 | Skill | Slot | Zeit, Kraft | Text im Spiel |
 |---|---|---|---|
 | **Garden Fork** | 1 Auto<br>3er-Combo | 0,4 / 0,4 / 0,85 s<br>Kraft +1 / +1 / +1 | Digs three times, 5, 5 and 13. |
-| **Compost Tea** | 2 Heilung<br>Einzeln | 0,8 s<br>Kraft −2<br>CD 11 s | Heal 23. Remove 1 debuff.<br>*Next: A hit gives 2 Poison.* |
-| **Prize Turnip** | 3/4 Frei<br>Einzeln | 1,3 s<br>Kraft −6 | Hit for 32.<br>*Link: If the foe is poisoned, 10 more damage.*<br>*Next: Any other skill heals 6.* |
-| **Row of Beans** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −2<br>CD 10 s | Shield 16.<br>*This fight: 1 Poison every 5 seconds.* |
-| **Guest Robe** | 3/4 Frei<br>Einzeln | 0,7 s<br>Kraft −2<br>CD 11 s | Shield 14. Regen for 4 seconds.<br>*This fight: You take 8% less damage.* |
+| **Compost Tea** | 2 Heilung<br>Einzeln | 0,8 s<br>Kraft −2<br>CD 11 s | Heal 23 and shake off one debuff.<br>*Next: A hit gives 2 Poison.* |
+| **Prize Turnip** | 3/4 Frei<br>Einzeln | 1,3 s<br>Kraft −6 | Hit for 32.<br>*Link: A poisoned foe takes 10 more.*<br>*Next: Any other skill heals 6.* |
+| **Row of Beans** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −2<br>CD 10 s | Shield 16.<br>*This fight: The foe gets 1 Poison every 5 seconds.* |
+| **Guest Robe** | 3/4 Frei<br>Einzeln | 0,7 s<br>Kraft −2<br>CD 11 s | Shield 14 and Regen for 4 seconds.<br>*This fight: You take 8% less damage.* |
 
 **Was man beim Treffer sieht**
 
@@ -1658,10 +1658,10 @@ Farben: `#8CB4D8` `#FCF4E0` `#5C8C5C` `#26304C`
 | Skill | Slot | Zeit, Kraft | Text im Spiel |
 |---|---|---|---|
 | **Long Shears** | 1 Auto<br>2er-Combo | 0,35 / 0,8 s<br>Kraft +1 / +1 | Snips twice, 4 and 13. |
-| **Borrowed Sugar** | 2 Heilung<br>Einzeln | 0,7 s<br>Kraft −2<br>CD 11 s | Heal 25.<br>*Next: Any other skill gives 1 energy back.* |
-| **Shared Sweater** | 3/4 Frei<br>Einzeln | 1,1 s<br>Kraft −5 | Hit for 20. Shield 12.<br>*Next: Any other skill gives Shield 6.* |
-| **Hedge Trim** | 3/4 Frei<br>Einzeln | 0,5 s<br>Kraft −2<br>CD 8 s | Hit for 19. Remove 1 buff.<br>*Next: A hit does 7 more.* |
-| **Good Fence** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −2<br>CD 10 s | Shield 16. Slow for 3 seconds.<br>*Next: A hit does 6 more.* |
+| **Borrowed Sugar** | 2 Heilung<br>Einzeln | 0,7 s<br>Kraft −2<br>CD 11 s | Heal 25.<br>*Next: Any other skill gives 1 energy.* |
+| **Shared Sweater** | 3/4 Frei<br>Einzeln | 1,1 s<br>Kraft −5 | Hit for 20 and gain Shield 12.<br>*Next: Any other skill gives Shield 6.* |
+| **Hedge Trim** | 3/4 Frei<br>Einzeln | 0,5 s<br>Kraft −2<br>CD 8 s | Hit for 19 and remove a buff.<br>*Next: A hit does 7 more.* |
+| **Good Fence** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −2<br>CD 10 s | Shield 16 and slow the foe for 3 seconds.<br>*Next: A hit does 6 more.* |
 
 **Was man beim Treffer sieht**
 
@@ -1698,10 +1698,10 @@ Farben: `#D8B45C` `#FCF4E0` `#8C6C9C` `#2C2438`
 | Skill | Slot | Zeit, Kraft | Text im Spiel |
 |---|---|---|---|
 | **Little Mallet** | 1 Auto<br>2er-Combo | 0,45 / 0,9 s<br>Kraft +1 / +1 | Knocks twice, 5 and 15. |
-| **Fresh Air** | 2 Heilung<br>Einzeln | 0,9 s<br>Kraft −3<br>CD 12 s | Heal 26. Remove 2 debuffs.<br>*Next: Any other skill heals 6.* |
-| **Counter Vote** | 3/4 Frei<br>Einzeln | 1,4 s<br>Kraft −6 | Hit for 30. Interrupts.<br>*Next: A hit does 8 more.* |
-| **Point of Order** | 3/4 Frei<br>Einzeln | 0,4 s<br>Kraft −1<br>CD 8 s | Hit for 8. Interrupts.<br>*Next: A hit does 6 more.* |
-| **Show of Hands** | 3/4 Frei<br>Einzeln | 0,8 s<br>Kraft −3<br>CD 10 s | 2 helpers.<br>*This fight: 1 Rage every 6 seconds.* |
+| **Fresh Air** | 2 Heilung<br>Einzeln | 0,9 s<br>Kraft −3<br>CD 12 s | Heal 26 and shake off two debuffs.<br>*Next: Any other skill heals 6.* |
+| **Counter Vote** | 3/4 Frei<br>Einzeln | 1,4 s<br>Kraft −6 | Interrupts and hits for 30.<br>*Next: A hit does 8 more.* |
+| **Point of Order** | 3/4 Frei<br>Einzeln | 0,4 s<br>Kraft −1<br>CD 8 s | Interrupts and hits for 8.<br>*Next: A hit does 6 more.* |
+| **Show of Hands** | 3/4 Frei<br>Einzeln | 0,8 s<br>Kraft −3<br>CD 10 s | Call 2 Helpers.<br>*This fight: You gain 1 Rage every 6 seconds.* |
 
 **Was man beim Treffer sieht**
 
