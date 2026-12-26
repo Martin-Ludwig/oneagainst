@@ -74,9 +74,11 @@ func (h *hud) scrap(x, y, z float32, tint rl.Color) {
 }
 
 // worn shows the four pieces side by side, each with its skill and its gem.
-func (h *hud) worn(view *scene, p *core.Profile, l *core.Loadout, chosen int, buttons []core.Button) {
+func (h *hud) worn(view *scene, p *core.Profile, l *core.Loadout, chosen int, buttons []core.Button, raise *core.Raising, smith bool) {
 	h.leave(0.9)
-	if l != &p.Practice { // the training costs nothing
+	if smith && p.Rarity() {
+		h.purseOfSmith(p)
+	} else if l != &p.Practice { // the training costs nothing
 		h.scrap(38, 198, pixel, rl.White)
 		h.text(strconv.Itoa(p.Scrap), 38, 224, 2, 0.5, ivory)
 		h.text("Scrap", 38, 242, 2, 0.5, locked)
@@ -97,6 +99,11 @@ func (h *hud) worn(view *scene, p *core.Profile, l *core.Loadout, chosen int, bu
 		}
 		h.text(pieceNames[i], name, y+10, 2, 0.5, ivory)
 		h.piece(i, mid, y+108, pixel)
+		if raise != nil && raise.Slot == i {
+			defer h.hammered(raise, p.Tier(i), mid, y+108)
+		} else {
+			tierFrame(framedPiece(mid, y+108), p.Tier(i), 1)
+		}
 		if p.Duo() {
 			view.drawHead(core.Pieces[i].Hers, x+24, y+height-4, rl.White)
 		}
@@ -114,8 +121,8 @@ func (h *hud) worn(view *scene, p *core.Profile, l *core.Loadout, chosen int, bu
 func (h *hud) equipment(g *core.Game, e *core.Equipment, view *scene) {
 	view.drawMenu(0.3, nil)
 	p := &g.Profile
-	h.worn(view, p, e.Loadout(), e.Slot, e.Buttons)
-	if e.Smith { // he also takes gold
+	h.worn(view, p, e.Loadout(), e.Slot, e.Buttons, e.Raise, e.Smith)
+	if e.Smith && !p.Rarity() { // he also takes gold
 		h.mark("coin", 38, 126, 3, solid, gold)
 		h.text(strconv.Itoa(p.Gold), 38, 132, 2, 0.5, ivory)
 		h.text("Gold", 38, 150, 2, 0.5, locked)
@@ -125,7 +132,14 @@ func (h *hud) equipment(g *core.Game, e *core.Equipment, view *scene) {
 	light := rl.ColorLerp(hue(s.Color), rl.White, 0.3)
 	box(0, 262, screenWidth, screenHeight-262, with(ink, 0.9))
 	h.text(piece.Name, 16, 267, 4, 0, ivory)
-	h.text(piece.Describe(p.Level(e.Slot)), 16, 309, 2, 0, gold)
+	trait := piece.Describe(p.Level(e.Slot), p.Tier(e.Slot))
+	if e.Raise != nil {
+		trait = fmt.Sprintf(piece.Text, e.Raise.Value())
+	}
+	h.text(trait, 16, 309, 2, 0, gold)
+	if x := 16 + textWidth(piece.Name, 4) + 22 + float32(len(core.Improvements))*18; p.Tier(e.Slot) > 0 && e.Raise == nil {
+		h.text(p.TierName(e.Slot), x, 274, 2, 0, iron[4])
+	}
 	for i := range core.Improvements { // how good the piece is
 		x, c := 16+textWidth(piece.Name, 4)+22+float32(i)*18, veiled
 		if i < p.Level(e.Slot) {
@@ -137,7 +151,11 @@ func (h *hud) equipment(g *core.Game, e *core.Equipment, view *scene) {
 	if e.Smith {
 		next := core.TextBest
 		if _, ok := p.ImprovePrice(e.Slot); ok {
-			next = fmt.Sprintf(core.TextNextLevel, piece.Describe(p.Level(e.Slot)+1))
+			level, tier := p.Level(e.Slot)+1, p.Tier(e.Slot)
+			if p.Raises(e.Slot) {
+				level, tier = level-1, tier+1
+			}
+			next = fmt.Sprintf(core.TextNextLevel, piece.Describe(level, tier))
 		}
 		h.text(next, 16, 329, 2, 0, good)
 	}
@@ -166,7 +184,7 @@ func (h *hud) equipment(g *core.Game, e *core.Equipment, view *scene) {
 		h.paragraph(text, 80, max(y+4, 412), 2, 0, 366, locked)
 	}
 	for i, b := range e.Buttons[e.Skills : len(e.Buttons)-2] {
-		if b.Label == core.TextImprove {
+		if b.Label == core.TextImprove || b.Label == core.TextRaise {
 			h.improve(p, e.Slot, b)
 			continue
 		}
@@ -200,6 +218,10 @@ func (h *hud) improve(p *core.Profile, slot int, b core.Button) {
 		return
 	}
 	h.write(b.Label, x+w/2, y+9, 3, 0.5, 0, c)
+	if price.Crumbs > 0 {
+		h.tierPrice(p, price, x, y+50, c, tint)
+		return
+	}
 	h.stampMark("coin", x+34, y+50, 2, c)
 	h.write(strconv.Itoa(price.Gold), x+50, y+43, 2, 0, 0, c)
 	h.scrap(x+112, y+50, 1, tint)

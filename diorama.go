@@ -187,6 +187,9 @@ var tufts = [...]struct {
 
 // drawTufts lets the wind and the pressure of a hit bend the grass.
 func (s *scene) drawTufts(land rl.Color, behind bool) {
+	if s.here.tufts == "" {
+		return
+	}
 	t := float32(s.now.Seconds())
 	for _, g := range tufts {
 		if behind != (g.y < groundY) {

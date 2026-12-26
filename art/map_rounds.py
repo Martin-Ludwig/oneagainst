@@ -135,4 +135,5 @@ def paint(open_way=True, oven=False, echo=False, picnic=0):
 
 
 # Two signs at one door. Where one can listen, the game draws the rings.
-FINDS = dict(signs=("...oooooooo...", "..oPPPkPPPPo..", ".oPPkkkPPPPo..", "..oPPPkPPPPo..", "...ooooooooo..", "...ooooooooo..", "..oFFFFkFFFFo.", "..oFFFkkkFFFo.", "...ooooooooo..", ".....obbo.....", "......oo......"))
+FINDS = dict(signs=("...oooooooo...", "..oPPPkPPPPo..", ".oPPkkkPPPPo..", "..oPPPkPPPPo..", "...ooooooooo..", "...ooooooooo..", "..oFFFFkFFFFo.", "..oFFFkkkFFFo.", "...ooooooooo..", ".....obbo.....", "......oo......"),
+             mainstreet=(".ooooooooooo..", "oPPPPPPPPPPPo.", "oPkkPkkkPkPPo.", "oPPPPPPPPPPPo.", ".ooooooooooo..", "...obo.obo....", "...obo.obo....", ".oFobo.oboFFo.", "oFFFoo.oooFFFo", ".ooo......ooo."))

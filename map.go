@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"slices"
 	"strconv"
 	"time"
 
@@ -269,6 +270,12 @@ func (h *hud) spot(p *core.Profile, m *core.Map, i int) {
 		h.mark("lock", x, y+8, 2, solid, rl.Color{R: 206, G: 202, B: 226, A: 255})
 	default:
 		h.fightSign(signX, signY, 22, state == core.SpotFound)
+		if p.Rewards(m.World, s) {
+			h.ready(signX-20, signY-16)
+		} else if a := s.Area(); a != nil && p.CrumbWaits(a) {
+			rl.DrawCircleV(rl.Vector2{X: signX - 20, Y: signY - 16}, 15, ink)
+			h.crumb(signX-20, signY-16, 1, rl.White)
+		}
 	}
 	if s == m.Next {
 		pointer(signX, signY-30+round(4*pulse(0.8)))
@@ -466,6 +473,13 @@ func (h *hud) mapBar(p *core.Profile, m *core.Map) {
 	h.plate(b.Area)
 	h.mark("trophy", float32(b.Area.X)+36, float32(b.Area.Y)+66, 3, solid, gold)
 
+	if i := slices.IndexFunc(m.Buttons, func(b core.Button) bool { return b.Label == core.TextAnts }); i >= 0 {
+		b := m.Buttons[i].Area
+		h.plate(b)
+		mid := float32(b.X + b.W/2)
+		h.crumb(mid, float32(b.Y)+34, 1.5, rl.White)
+		h.text(core.TextAnts, mid, float32(b.Y)+62, 2, 0.5, ivory)
+	}
 	b = m.Buttons[m.Action()]
 	x, y, w, height := float32(b.Area.X), float32(b.Area.Y)+4, float32(b.Area.W)-4, float32(b.Area.H)-8
 	face, c := ivory, ink
@@ -473,7 +487,11 @@ func (h *hud) mapBar(p *core.Profile, m *core.Map) {
 		face, c = shut, locked
 	}
 	box(x, y, w, height, face)
-	h.write(b.Label, x+w/2, y+24, 4, 0.5, 0, c)
+	if z := float32(4); textWidth(b.Label, z) > w-12 {
+		h.write(b.Label, x+w/2, y+28, 3, 0.5, 0, c)
+	} else {
+		h.write(b.Label, x+w/2, y+24, z, 0.5, 0, c)
+	}
 }
 
 // drawHero draws a figure in the size of the map.

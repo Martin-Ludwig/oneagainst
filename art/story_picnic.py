@@ -186,4 +186,45 @@ def gift():
     s.a = s.a.astype(np.float32); big(s, tau('rest', 1, nod=16, handR=(17, 20, 9), handL=(17, 20, -4), elbowR=(0, -1, .4), lean=8), 172, 396, 5); big(s, ant('star', 1), 404, 398, 5); s.glow(404, 170, 300, 240, 'fff0a0', .16); big(s, folk(crumbguard, 'idle', 3), 586, 404, 2); s.vignette(); dark(s, 402, 436, .2); return s
 
 
-ALL = ('wait', 'beside', 'tag', 'stain', 'town', 'kings', 'rises', 'halves', 'fold', 'gift')
+def gate():
+    """The first one who lives there stands in the way with a crumb in front of him, and the town behind him looks on."""
+    s = soften(place('hill', rays=.4, show=lambda x, k: k < .7), 1.); big(s, folk(crumbguard, 'idle', 2), 590, 372, 2, True); big(s, folk(sugarporter, 'idle', 1), 330, 366, 2, True); big(s, tau('rest', 1), 86, 392, 4); big(s, riva('rest', 1), 206, 392, 4); big(s, folk(crumbguard, 'guard', 2), 500, 396, 4, True); s.vignette(); dark(s, 402, 436, .2); return s
+
+
+def on_anvil():
+    """In the forge of Highbough: a heap of them on the anvil, and next to it the smallest hammer that the smith has."""
+    s = Stage(); yy, xx = grid(); n = noise(480, 640, 60, 3, 3); s.a[:] = hx('38243c') * (.75 + .5 * n)[..., None]
+    for j in range(12):                                                                                                      # bricks, and the fire is on the left
+        for i in range(-1, 11): x, y = 70 * i + 35 * (j % 2), 36 * j - 10; k = .8 + .3 * np.sin(i * 7.3 + j * 3.1) ** 2; rect(s, x + 2, y + 2, x + 68, y + 34, '4c3048'); s.a[max(y + 2, 0):y + 34, max(x + 2, 0):max(x + 68, 0)] *= k
+    s.a = s.a.astype(np.float32); s.glow(20, 300, 640, 560, 'ff8838', .75)
+    mats = MATS | {'iron': (R('181828', '34384c', '5c6880', '94a8bc', 'dcecf4'), .5, .04), 'log': (R('2c1820', '54303c', '845040', 'b07c50'), .1, .05)}
+    def paint(c):
+        c.hull((0, 9, 0), drum(9, 17, 14), 'log'); [ring_(c, y) for y in (4, 14)]
+        c.hull((0, 21, 0), slab(12, 3, 8, .6), 'iron'); c.hull((0, 27, 0), slab(7, 4, 5), 'iron'); c.hull((0, 35, 0), slab(22, 4.4, 8, .6), 'iron'); c.tube([(-22, 36, 0), (-32, 37, 0), (-41, 38, 0)], [4, 2.8, .7], 'iron')
+        r = np.random.default_rng(4)
+        for i, (x, y, z) in enumerate(((-12, 43, 2), (-3, 43, 4), (6, 43, 3), (-8, 43, -4), (2, 43, -4), (-7, 50, 1), (2, 50, 0), (-3, 56.5, 0))): starcrumb(c, (x, y, z), .62)
+        c.tube([(19, 40, 4), (19, 58, 2)], [1.1], 'log'); c.hull((19, 60, 2), slab(4.4, 2.2, 2.2, .4), 'iron')
+    def ring_(c, y): c.tube([(17.6 * np.cos(a), y, 17.6 * np.sin(a)) for a in np.linspace(0, 6.283, 25)], [.9], 'iron')
+    c = Canvas(110, 84, 55, 8, yaw=16, pitch=12); paint(c); s.glow(308, 190, 330, 250, 'ffe890', .34); big(s, done(c, mats), 330, 412, 5); s.glow(300, 176, 190, 140, 'fff4c0', .22)
+    for i in range(18): r = np.random.default_rng(i); x, y = r.uniform(20, 420), r.uniform(60, 380); rect(s, x, y, x + 4, y + 4, ('ffd070', 'ff9c48')[i % 2])
+    s.a = s.a.astype(np.float32); s.vignette(); dark(s, 400, 440, .16); return s
+
+
+def case88():
+    """A page of the log book. Two letters have grown."""
+    from story_rounds import page
+    return page(soften(view(True), 5), 'Case 88', 'One kingdom', lambda s: big(s, oldking.draw('heart', eyes='open'), 252, 306, 1), 'Returned')
+
+
+def longarm():
+    """Breakfast. The bread stands at her end of the table, and nobody gets up."""
+    from galley import kitchen
+    from story_home import board, bowl_, seat, steam
+    s = kitchen(place('meadow').a, .3); reach = dict(handR=(27, 25, 9), elbowR=(0, -1, .3), lean=12, nod=4)
+    def things(c): bowl_(c, -21, crack=True); bowl_(c, 24)
+    seat(s, tau('sit', draw=hero.draw_picnic, **reach), 168, False); seat(s, riva('sit'), 548, True); board(s, things); big(s, prop(40, 24, lambda c: (c.blob((0, 5, 0), (13, 5.4, 6), 'loaf'), [c.tube([(x - 1.6, 9.6, 2), (x + 1.6, 9, 5)], [.8], 'crust') for x in (-6, -1, 4)]), 0, 14, 4), 324, 292, 4); steam(s, (238, 214), (418, 214)); s.glow(322, 210, 420, 260, 'ffc080', .14); dark(s, 344, 392, .1); return s
+
+
+# The stills carry the keys of their slides.
+NAMES = dict(kingwaits='wait', kingbench='beside', kinglabel='tag', kingstain='stain', anttown='town', antgate='gate', twokings='kings', kingrises='rises', twohalves='halves', clothfold='fold', stargift='gift', staranvil='on_anvil')
+ALL = (*NAMES, 'case88', 'longarm')

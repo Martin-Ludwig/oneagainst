@@ -29,6 +29,7 @@ type Run struct {
 	Ended   time.Duration // since the outcome is known
 	Gold    int           // won
 	XP      int           // won
+	Crumbs  int           // Star Crumbs that the boss had
 	RankUp  string        // what the new rank brings, empty if there is none
 	Scouted int           // steps done of the task of the scouts, 0 if it has none
 	Scrap   int           // from the parcels
@@ -521,6 +522,7 @@ func (r *Run) cleared() {
 	r.deliver()
 	p.Gold += r.gold
 	p.Points += points
+	r.Crumbs = p.boast(&r.Area)
 	rank := p.Rank
 	p.addXP(xp)
 	r.RankUp = p.risen(rank)

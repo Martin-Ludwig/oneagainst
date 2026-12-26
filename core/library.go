@@ -51,6 +51,7 @@ type EnemyKind struct {
 	echoes    bool        // for a boss: it gives back what it hears, see Ears
 	paints    bool        // for a boss: it paints itself, see Paint
 	flies     bool        // for a boss: a flag flies over it, see Flag
+	lifts     bool        // for a boss: he lifts heavier and heavier loads, see picnic.go
 	sloshes   bool        // for a boss: waves come out of it, see Slosh
 	answer    *Skill      // for a boss: what it answers a big move of the hero with, unless it loads one itself
 }

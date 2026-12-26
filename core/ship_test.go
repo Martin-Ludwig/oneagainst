@@ -19,7 +19,7 @@ func TestEveryAreaHasAPart(t *testing.T) {
 		if a.Challenges[0].Key != bossKey {
 			t.Errorf("%s: the first challenge is not the boss", a.Set.Place)
 		}
-		if part.Speaker != a.Boss.Name && part.Speaker != textShip {
+		if !strings.HasPrefix(a.Boss.Name, part.Speaker) && part.Speaker != textShip {
 			t.Errorf("%s: %q does not live there", a.Set.Place, part.Speaker)
 		}
 	}

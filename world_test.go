@@ -32,7 +32,7 @@ func TestEveryAreaIsPainted(t *testing.T) {
 				t.Errorf("%s: no picture %s", a.Place, name)
 			}
 		}
-		if props[s.flower][0].W == 0 || props[s.tufts][0].W == 0 {
+		if props[s.flower][0].W == 0 || s.tufts != "" && props[s.tufts][0].W == 0 {
 			t.Errorf("%s: no %s or %s among the props", a.Place, s.flower, s.tufts)
 		}
 	}
@@ -111,5 +111,17 @@ func TestVillageTextsFit(t *testing.T) {
 	}
 	for _, i := range core.Improvements {
 		fits(i.Talk, 2, 420, 1)
+	}
+}
+
+// Whoever has a shield raises it before a blow, whoever has a pistol aims it, see
+// actor.hers and actor.shoots.
+func TestPosesComeInPairs(t *testing.T) {
+	for name, anims := range atlas {
+		for pose, before := range map[string]string{"guard": "shield", "shoot": "aim"} {
+			if (anims[pose] != nil) != (anims[before] != nil) {
+				t.Errorf("%s has only one of %s and %s", name, before, pose)
+			}
+		}
 	}
 }
