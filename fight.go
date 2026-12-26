@@ -899,6 +899,10 @@ func (h *hud) result(g *core.Game, r *core.Run) {
 		if r.Area.Stages > 1 {
 			h.trail(r.Area.Stages, r.Stage, 320, 116, 22, in)
 		}
+		if r.Scouted > 0 {
+			h.mark("scout", 266, 306, 2, solid, with(amber, in))
+			h.steps(r.Scouted, 340, 284, 18, in, true)
+		}
 		last, z := core.TextRunLost, float32(3)
 		if r.Area.Duel && !r.Area.Hall { // the one who won has the last word
 			last, z = r.Area.Boss.Name+": "+core.TextMoreLots, 2
