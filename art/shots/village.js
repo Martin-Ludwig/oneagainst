@@ -58,7 +58,7 @@ module.exports = async ({shot, tap, wait, save, page}) => {
   await go(320, 140);
   await shot('quests-next');
   await save({rank: 4, gold: 432, supplies: 3, scrap: 9, challenges: ['basic/boss', 'ritual/boss'], errands: [{key: 'hat', have: 10}, {key: 'bell'}, {key: 'rhythm', have: 47}], asked: 5});
-  await key('ArrowDown', 'ArrowLeft');
+  await key('ArrowDown', 'ArrowLeft', 'ArrowLeft');
   await shot('keys-town');
   await key('a');
   await shot('keys-village');

@@ -58,20 +58,27 @@ func (h *hud) term(t core.Term, y float32) {
 		if c, ok := statusColors[t.Status]; ok {
 			color = c
 		}
-	} else if sign := termMarks[t.Key]; sign == "" { // energy is a crystal everywhere
-		diamond(x, y+mid, 17, ink)
-		diamond(x, y+mid, 14, force)
 	} else {
-		m := marks[sign]
-		z := float32(2)
-		if m.h > 17 {
-			z = 1
-		}
-		h.mark(sign, x, y+mid+m.h*z/2, z, solid, ivory)
+		h.sign(termMarks[t.Key], x, y+mid, 2, ivory)
 	}
 	h.text(name, termName, y, 2, 0, color)
 	h.text(t.Most, termName, y+20, 2, 0, locked)
 	h.paragraph(t.Text, termText, y, 2, 0, termWidth, rl.White)
+}
+
+// sign draws a mark with its middle at x, y, a large one smaller. Without a name it is
+// energy, which is a crystal everywhere.
+func (h *hud) sign(name string, x, y, z float32, c rl.Color) {
+	if name == "" {
+		diamond(x, y, 7*z+3, ink)
+		diamond(x, y, 7*z, force)
+		return
+	}
+	m := marks[name]
+	if m.h > 17 || m.w > 19 && z > 2 {
+		z--
+	}
+	h.mark(name, x, y+m.h*z/2, z, solid, c)
 }
 
 // infoSign is an i in a circle around x, y: there is more to read.

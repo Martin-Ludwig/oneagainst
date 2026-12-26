@@ -12,6 +12,9 @@ import (
 // draw renders the current screen of the game.
 func draw(g *core.Game, view *scene, h *hud) {
 	h.keys = g.Keys
+	if _, ok := g.Screen.(*core.Guide); !ok {
+		h.keepPortraits(nil)
+	}
 	defer h.note(g)
 	switch s := g.Screen.(type) {
 	case *core.Run:
@@ -24,6 +27,8 @@ func draw(g *core.Game, view *scene, h *hud) {
 		h.skillList(g, s, view)
 	case *core.Info:
 		h.info(s, view)
+	case *core.Guide:
+		h.guide(g, s, view)
 	case *core.GemList:
 		h.gemList(g, s, view)
 	case *core.Pack:
@@ -89,7 +94,7 @@ func (h *hud) note(g *core.Game) {
 }
 
 // townMarks are the signs of the buttons in town.
-var townMarks = [...]string{"path", "ship", "house", "dummy", "gear"}
+var townMarks = [...]string{"path", "ship", "house", "dummy", "book", "gear"}
 
 func (h *hud) town(g *core.Game, m *core.Menu, view *scene) {
 	has := func(part string) bool { return g.Profile.Has(core.PartByKey(part)) }

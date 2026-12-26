@@ -44,10 +44,11 @@ func (g *Game) showTown() {
 		{Label: textShip, Do: func() { g.showShip(g.showTown) }},
 		{Label: textVillage, Do: func() { g.showVillage(village(), theBoard, g.showTown) }},
 		{Label: textTraining, Do: g.showTraining},
+		{Label: textGuide, Do: g.showGuide},
 		{Label: textOptions, Do: g.showOptions},
 	}
 	for i := range m.Buttons[1:] {
-		m.Buttons[i+1].Area = Rect{160 * int32(i), 368, 160, 112}
+		m.Buttons[i+1].Area = Rect{128 * int32(i), 368, 128, 112}
 	}
 	if g.options.CanQuit {
 		m.Buttons = append(m.Buttons, Button{Label: textQuit, Area: Corner, Do: func() { g.quit = true }})

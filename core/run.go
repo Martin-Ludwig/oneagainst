@@ -72,7 +72,11 @@ func (g *Game) startRun(a Area) {
 
 func (r *Run) nextStage() {
 	r.Stage++
-	r.Enemy = newEnemy(r.opponent(), r.Stage, r.Stage == r.Area.Stages)
+	foe := r.opponent()
+	r.Enemy = newEnemy(foe, r.Stage, r.Stage == r.Area.Stages)
+	if r.game.Profile.addFoe(foe.ID) {
+		r.game.save()
+	}
 	r.meet()
 	r.Hero.begin(&r.Enemy.Fighter)
 	r.Enemy.begin(&r.Hero)

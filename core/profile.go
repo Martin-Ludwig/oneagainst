@@ -45,6 +45,7 @@ type Profile struct {
 	Stops        []string         `json:"stops,omitempty"`        // on the map, where the player had a look
 	Heard        []string         `json:"heard,omitempty"`        // lines about lunch tins that come only once, by their keys
 	Seen         []string         `json:"seen,omitempty"`         // scenes of the story, by their keys
+	Met          []string         `json:"met,omitempty"`          // foes, by their ids
 	Achievements []string         `json:"achievements,omitempty"` // earned, as world/key
 	Tallies      map[string]Tally `json:"tallies,omitempty"`      // by world
 }
