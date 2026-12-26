@@ -101,6 +101,7 @@ var skillIcons = map[string][]cell{
 	"magpie_auction":  {{480, 384}},
 	"magpie_shiny":    {{528, 384}},
 	"magpie_print":    {{0, 432}},
+	"diva_note":       {{48, 432}},
 }
 
 // statusIcons holds the 16x16 cell of every status in the atlas, by status id.

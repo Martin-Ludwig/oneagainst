@@ -16,9 +16,30 @@ const apart = 100
 
 type pair struct {
 	him, her *figure
+	wears    string  // the figure of him
 	both     bool    // before the first finale he is alone
 	hers     bool    // she is in front
 	x        float32 // of the one behind, from its place
+}
+
+// wear gives him other clothes as soon as their pictures are there.
+func (s *scene) wear(outfit string) {
+	p := &s.pair
+	if outfit == p.wears {
+		return
+	}
+	if !have(outfit, outfit+"_light") {
+		fetch([]string{outfit, outfit + "_light"})
+		return
+	}
+	old := p.him
+	delete(s.figures, p.wears)
+	p.wears, p.him = outfit, loadFigure(outfit)
+	s.figures[outfit] = p.him
+	if s.hero.fig == old {
+		s.hero.fig = p.him
+	}
+	old.unload()
 }
 
 // changePlaces lets the one step forward whose move is on.

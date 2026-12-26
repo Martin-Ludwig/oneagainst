@@ -3,7 +3,7 @@
 Everything here is lit from both sides: the desert glows on the left, the ice shines on the
 right. The bell, the snoring and the fair have lost their sound, which is an empty bubble."""
 import numpy as np
-import dusk, hopper, map as chart, nightmayor, ship
+import dusk, hero, hopper, map as chart, nightmayor, ship
 import map_dusk  # noqa: F401  its materials
 from clock import drum
 from raster import Canvas, hexc, rot, slab
@@ -176,8 +176,27 @@ def hush():
     c.tube([(-26, 66, -6), (-46, 54, 0), (-60, 50, 4)], [7, 6, 5], 'fuzz'); dusk.nightcap(c, (0, 109, 0), rot('z', 4), 16, .8, 'cap', 1.4); return done(c)
 
 
-def jar(k=1.):
-    c = Canvas(40, 46, 20, 5, yaw=20, pitch=10); c.hull((0, 13, 0), drum(12, 10, 14), 'jar'); c.hull((0, 27, 0), drum(2.4, 8, 14), 'plum'); c.hull((0, 10, 10), slab(5, 3.4, .5), 'pillow'); return done(c)
+def madame():
+    """She leans on whatever is there. A pillow with feelers, and nobody was ever as polite."""
+    c = Canvas(190, 176, 92, 8, yaw=-20, pitch=6); T = rot('z', 9); at = lambda x, y, z=0: T @ np.array([x, y, z], float)
+    for x in (-1, 1): c.blob(at(x * 34, 44, -8), (27, 40, 7), 'hush', R=T @ rot('z', x * 14)); c.blob(at(x * 25, 72, -6), (24, 26, 7), 'hush', R=T @ rot('z', x * -20), new=False); c.blob(at(x * 41, 52, 0), (9, 10, 2), 'fuzz', R=T)
+    c.blob(at(0, 38), (33, 36, 25), 'pillow', R=T)                                              # soft, with a corner at every end
+    for x in (-1, 1): c.blob(at(x * 27, 9, 6), (9, 8, 8), 'pillow', R=T, new=False); c.blob(at(x * 27, 66, 4), (8, 7, 7), 'pillow', R=T, new=False)
+    c.tube([at(-29, 12, 14), at(-10, 8, 25), at(12, 8, 25), at(29, 12, 14)], [1.4], 'rose'); c.tube([at(0, 14, 25.4), at(0, 38, 26), at(0, 58, 21)], [.9], 'rose')
+    for y in (22, 36, 50): c.blob(at(0, y, 26 - abs(y - 34) * .12), 2.4, 'rose')
+    for i in range(13): a = np.pi * i / 12; c.blob(at(24 * np.cos(a), 71 + 2 * np.sin(i * 2.3), 18 * np.sin(a)), 8, 'fuzz', new=False)
+    F = T @ rot('z', 8); hd = at(2, 92, 3); h = lambda x, y, z: hd + F @ np.array([x, y, z], float); c.blob(hd, (22, 19, 18), 'fuzz', R=F); c.blob(h(0, -2, 7), (17, 14, 13), 'face', R=F)
+    for x in (-1, 1):
+        c.tube([h(8 * x, 15, 2), h(19 * x, 31, 4), h(35 * x, 36, 4)], [1.4], 'hush')
+        for k in np.linspace(.12, 1, 10): p = h(x * (8 + 27 * k), 15 + 18 * min(k * 1.7, 1) + 4 * k, 4); c.tube([p, p + F @ np.array([x * 5, -9 + 5 * k, 0])], [1.3], 'fuzz', new=False); c.tube([p, p + F @ np.array([x * 1, 7 - 3 * k, 0])], [1.1], 'fuzz', new=False)
+        c.blob(h(10.4 * x, -6, 15.6), (3.6, 2.4, 2), 'blush', R=F, new=False); c.blob(h(6.6 * x, 1.6, 17.6), (4.4, 3.6, 2.4), 'pillow', R=F); c.dot(h(6.6 * x, .4, 20), 4, 3, hexc('3a2050')); c.dot(h(6.6 * x, 3.4, 20), 9, 3, hexc('a08cb0')); c.dot(h(6.6 * x, 1.6, 20), 9, 1, hexc('4c3c64'))
+    c.blob(h(0, -3.4, 20), (2, 1.6, 1.4), 'blush', R=F)
+    for x, y in ((-2, 0), (-1, 1), (0, 1), (1, 1), (2, 0)): c.dot(h(0, -8.6, 19.4), 1, 1, hexc('8c3450'), dx=x, dy=y)
+    c.tube([at(-26, 56, 8), at(-44, 48, 20), at(-52, 60, 26)], [8, 6.4, 5], 'fuzz'); c.tube([at(27, 58, 8), at(44, 62, 10), at(56, 74, 8)], [8, 6.4, 5], 'fuzz'); return done(c)
+
+
+def jar(k=1., full=True):
+    c = Canvas(40, 46, 20, 5, yaw=20, pitch=10); c.hull((0, 13, 0), drum(12, 10, 14), 'jar' if full else 'ice'); c.hull((0, 27, 0), drum(2.4, 8, 14), 'plum'); c.hull((0, 10, 10), slab(5, 3.4, .5), 'pillow'); return done(c)
 
 
 def tucked():
@@ -189,4 +208,112 @@ def tucked():
     stand(s, done(c), 246, 344, 3); dark(s, 346, 394, .12); return s
 
 
-ALL = ('evening', 'breakfast', 'harbour', 'bell', 'tucked')
+def tau(pose, draw=hero.draw_dusk): return draw(pose)[0], hero.OX, hero.H - hero.OY
+
+
+def coat():
+    """The wind comes over from the ice, and she has a coat that was always too long for her."""
+    s = quay(sky(.4), 300, 236); r = np.random.default_rng(8)
+    for _ in range(46):                                                                         # the wind
+        x, y, w = int(r.uniform(0, 640)) // 4 * 4, int(r.uniform(20, 380)) // 4 * 4, int(r.uniform(20, 90)); s.a[y:y + 4 if r.random() < .3 else y + 2, x:x + w] = s.a[y:y + 4 if r.random() < .3 else y + 2, x:x + w][:1] * .55 + .42
+    big(s, tau(hero.frames()['rest'][2] | dict(bare=True)), 232, 392, 4); big(s, riva('away'), 470, 392, 4); dark(s, 356, 398, .12); return s
+
+
+def daybreak():
+    """A dagger of glass on a cushion, between mirrors that show the cushion alone."""
+    s = soften(place('fair', rays=.5), 2.4); s.a *= np.array([.6, .54, .76], np.float32); s.glow(320, 190, 420, 300, 'ffa860', .5)
+    def cushion(k, full=True):
+        c = Canvas(110, 70, 55, 14, yaw=0, pitch=16); c.blob((0, 8, 0), (40, 10, 18), 'hush')
+        for x in (-1, 1):
+            for z in (-1, 1): c.blob((x * 38, 9, z * 12), 5, 'hush', new=False); c.blob((x * 43, 9, z * 14), 3, 'brass')
+        stand(s, done(c), 320 if full else k, 372 if full else 300, 4 if full else 1)
+    for x in (92, 548):
+        c = Canvas(90, 130, 45, 6, yaw=0, pitch=4); c.blob((0, 66, 0), (32, 54, 4), 'brass'); c.blob((0, 66, 3), (27, 48, 3), 'glassy'); stand(s, c.finish(MATS | {'glassy': ([hexc(q) for q in ('1c2050', '2c3c74', '4c6c9c', '88b0cc')], .8)}, front=1)[0:1] + (c.ox, c.h - c.oy), x, 380, 2); cushion(x, False)
+    cushion(0); c = Canvas(120, 44, 40, 22, yaw=0, pitch=0); at = lambda x, y, z=0: np.array((x, y, z), float)
+    c.tube([at(-26, 0), at(-8, 0)], [3.6, 3.2], 'plank'); c.blob(at(-29, 0), 5, 'brass'); c.tube([at(0, 14), at(-5, 8), at(-5, -8), at(0, -14)], [2, 3.4, 3.4, 2], 'brass')
+    prof = [(-3, 6), (16, 10.5), (36, 9.6), (54, 6), (69, .8)]
+    for side, mat in ((1, 'dawn'), (-1, 'glass')):
+        c.new()
+        for (x0, r0), (x1, r1) in zip(prof, prof[1:]): c.poly([at(x0, 0, 1), at(x1, 0, 1), at(x1, side * r1), at(x0, side * r0)], mat, normal=(.2, .4, .8), new=False)
+    stand(s, (c.finish(MATS | hero.DAYBREAK, front=1)[0], c.ox, c.h - c.oy), 262, 300, 4); dark(s, 356, 398, .1); return s
+
+
+def encore():
+    """She has sung, at last, and hands out what is left of the evening."""
+    s = soften(place('opera', rays=.6), 1.6); i, ox, oy = figure('diva', 'idle'); big(s, (i, ox, oy), 330, 446, 3); s.glow(320, 160, 420, 360, 'ffe0b0', .22); dark(s, 352, 396, .12); return s
+
+
+def wheel():
+    """The highest cabin of a big wheel that stands still, and two who have the whole evening for themselves."""
+    s = sky(.9, 28); yy, xx = np.mgrid[0:480, 0:640].astype(float); yy, xx = yy // 2 * 2, xx // 2 * 2
+    r = np.random.default_rng(21); lamps = [(r.uniform(0, 640), 322 + r.uniform(0, 1) ** 1.4 * 120, r.integers(4)) for _ in range(90)]       # the lamps of the fair, far below
+    m = yy > 300 + 6 * np.sin(xx / 60) + 4 * np.sin(xx / 23); s.a[m] = ramp((yy - 300) / 130, [(0, '4c3468'), (1, '1c1638')])[m]
+    for x in range(14, 640, 58):                                                                # and its tents
+        w = 20 + x * 7 % 13; y = 322 + x * 5 % 47; t = (yy - y + w) / w; k = (t > 0) & (t < 1.5) & (np.abs(xx - x) < np.minimum(t, 1) * w); c = hx(('a0487c', '38688c', '8c6c50')[x // 58 % 3]); s.a[k] = np.where(((xx - x) // 8 % 2 == 0)[..., None], c, c * .62)[k]
+    for x, y, q in lamps: s.a[int(y) // 2 * 2:int(y) // 2 * 2 + 4, int(x) // 2 * 2:int(x) // 2 * 2 + 4] = hx(('ffd080', 'ff90b8', '88e0f8', 'fff0c0')[q])
+    d = np.hypot(xx - 322, yy - 860); ang = np.arctan2(yy - 860, xx - 322)                        # the rim they hang from
+    for q, w in ((790, 7), (742, 4)): s.a[np.abs(d - q) < w + 3] = hx('1c1638'); s.a[np.abs(d - q) < w] = hx('6c5498'); s.a[np.abs(d - q - w * .5) < w * .3] = hx('b894c8')
+    for i in range(-5, 6):
+        t = -np.pi / 2 + i * .085; x, y = 322 + 766 * np.cos(t), 860 + 766 * np.sin(t); g = np.hypot(xx - x, yy - y); s.a[g < 9] = hx('1c1638'); s.a[g < 6] = hx(('ffd080', 'ff90b8', '88e0f8')[i % 3]); s.glow(x, y, 60, 60, ('ffd080', 'ff90b8', '88e0f8')[i % 3], .3)
+    s.a = np.clip(s.a, 0, 1).astype(np.float32); s.glow(150, 230, 460, 260, 'ff9860', .22)
+    back = Canvas(180, 130, 90, 6, yaw=0, pitch=8)                                              # the back of the cabin and its roof
+    for x in (-66, 66): back.tube([(x, 10, 0), (x, 92, 0)], [2.6], 'brass')
+    back.tube([(0, 124, 0), (0, 96, 0)], [3], 'iron'); back.blob((0, 96, 0), (76, 13, 22), 'rose')
+    for x in range(-60, 61, 24): back.blob((x, 89, 17), (12, 5, 6), 'pillow' if x // 24 % 2 else 'rose', new=x == -60)
+    back.hull((0, 18, -14), slab(66, 18, 2), 'plum')
+    stand(s, done(back), 322, 392, 3); i, w, h = hero.draw_dusk(hero.stills()['sit'])[0], hero.OX, hero.H - hero.OY
+    big(s, (i, w, h), 212, 372, 3); big(s, riva('floss'), 436, 372, 3, True)
+    front = Canvas(180, 70, 90, 6, yaw=0, pitch=8); front.hull((0, 11, 16), slab(72, 12, 3, 5), 'rose'); front.hull((0, 24, 16), slab(74, 2.4, 4, 1), 'brass')
+    for x in range(-54, 55, 27): front.blob((x, 11, 19.4), (4, 4, 1.2), 'brass')
+    stand(s, done(front), 322, 396, 3); dark(s, 372, 404, .16); return s
+
+
+def steps():
+    """She leans on a lamp of the fair and holds out a jar that is still empty."""
+    s = soften(place('fair', rays=.4), 2.4); s.a *= np.array([.66, .62, .82], np.float32); c = Canvas(40, 150, 20, 6, yaw=20, pitch=6); c.hull((0, 4, 0), drum(4, 9, 14), 'plum'); c.tube([(0, 4, 0), (0, 126, 0)], [3], 'brass'); c.blob((0, 134, 0), 9, 'lamp'); c.hull((0, 143, 0), drum(1.4, 8, 14), 'plum')
+    stand(s, done(c), 452, 372, 3); s.glow(452, 14, 420, 420, 'ffd090', .4); big(s, madame(), 316, 408, 3); stand(s, jar(1., False), 160, 258, 3); dark(s, 344, 394, .12); return s
+
+
+def costume():
+    """The two bunks of the ship. In one hangs what somebody wore for Case 212, and it was sewn by hand."""
+    s = Stage(); yy, xx = np.mgrid[0:480, 0:640].astype(float); yy, xx = yy // 2 * 2, xx // 2 * 2; n = noise(480, 640, 60, 3, 9); s.a[:] = ramp(np.clip(.62 - yy / 900 + .16 * (n - .5) - .3 * np.abs(xx / 640 - .42), 0, 1), [(0, '141230'), (.5, '34386c'), (1, '6c7cac')])
+    for x in range(-30, 640, 134): s.a[:, max(x, 0):max(x + 3, 0)] = hx('1c1c44'); s.a[:, max(x + 3, 0):max(x + 5, 0)] *= 1.25
+    for x in range(-14, 640, 134):
+        for y in (30, 170, 310): m = np.hypot(xx - x, yy - y) < 5; s.a[m] = hx('8494bc')
+    d = np.hypot(xx - 540, yy - 120); s.a[d < 66] = hx('c89850'); sk = ramp((yy - 60) / 120, [(0, '3c2c6c'), (.6, 'b06088'), (1, 'f8b070')]); s.a[d < 54] = sk[d < 54]; s.a[(np.hypot(xx - 560, yy - 100) < 12)] = hx('fff0c0')
+    c = Canvas(200, 170, 100, 6, yaw=-24, pitch=10)                    # two bunks, and both of them are made
+    for x in (-84, 84):
+        for z in (-26, 26): c.hull((x, 74, z), slab(4, 74, 4, 1), 'plank')
+    for y, m in ((22, 'rose'), (92, 'navy')): c.hull((0, y, 0), slab(84, 4, 27, 1), 'plank'); c.hull((0, y + 8, 0), slab(80, 5, 25, 3), 'pillow'); c.hull((14, y + 12, 1), slab(66, 5, 26, 3), m); c.blob((-60, y + 17, 0), (16, 7, 18), 'pillow'); c.hull((-46, y + 14, 1), slab(6, 5, 26.4, 3), 'pillow')
+    stand(s, done(c), 214, 412, 2, shadow=.4)
+    c = Canvas(110, 150, 55, 6, yaw=16, pitch=6); at = lambda *v: np.array(v, float)      # a coat with nobody in it
+    c.tube([at(0, 144, 0), at(3, 141, 0), at(3, 136, 0), at(0, 132, 0)], [1.3], 'iron'); c.tube([at(-26, 118, 0), at(0, 131, 0), at(26, 118, 0)], [2.2], 'plank')
+    c.hull((0, 74, 0), drum(12, 27, 16, 23), 'hush'); c.hull((0, 98, 0), slab(20, 22, 10, 7), 'hush', new=False)
+    for i in range(9): a = (i - 4) * .36; c.tube([at(17 * np.sin(a), 84, 11 * np.cos(a)), at(27 * np.sin(a), 46 + 3 * (i % 2), 17 * np.cos(a))], [5, 7], 'hush' if i % 2 else 'rose')
+    for x in (-1, 1): c.tube([at(20 * x, 114, 0), at(33 * x, 92, 3), at(34 * x, 66, 6)], [8, 7.4, 8.6], 'hush'); c.tube([at(34 * x, 67, 6), at(34 * x, 60, 6)], [9.4], 'pillow'); c.blob(at(34 * x, 53, 6), (5, 7, 4), 'pillow')
+    for y in (84, 94, 104, 114): c.blob(at(0, y, 11), 2.6, 'brass')
+    for i in range(11): a = i * np.pi / 10; c.blob(at(19 * np.cos(a), 119, 13 * np.sin(a)), (6, 4, 6), 'pillow', new=i % 2 == 0)
+    stand(s, done(c), 494, 470, 3, shadow=.4); s.glow(494, 210, 380, 420, 'ffd090', .28)
+    s.a[290:338, 556:618] = hx('3a2a4c'); s.a[293:335, 559:615] = hx('f8f0dc'); s.text('212', 587, 304, '3a2a4c', 2, None, True); s.a[268:292, 586:589] = hx('f8f0dc'); dark(s, 344, 394, .12); return s
+
+
+def jars():
+    """Behind the stage: everything that has gone quiet, in jars, with a label on each. In one of them somebody hops."""
+    s = Stage(); yy, xx = np.mgrid[0:480, 0:640].astype(float); yy, xx = yy // 2 * 2, xx // 2 * 2; n = noise(480, 640, 40, 3, 19); s.a[:] = ramp(np.clip(.5 + .3 * (n - .5) - .5 * np.abs(xx / 640 - .5), 0, 1), [(0, '120a24'), (.6, '34204c'), (1, '54386c')])
+    r = np.random.default_rng(12); kinds = [('jar', 'ffd070'), ('mint', '70e8c8'), ('berry', 'ff90d0'), ('blue', '80b8ff')]
+    mats = MATS | {'mint': ([hexc(c) for c in ('1c6058', '40b098', '8cf0d4', 'e0fff4')], 'glow'), 'berry': ([hexc(c) for c in ('742860', 'd05ca0', 'ffa0d8', 'ffe4f8')], 'glow'), 'blue': ([hexc(c) for c in ('28407c', '5080d0', '98c4ff', 'e8f4ff')], 'glow')}
+    def glass(m, w, h):
+        c = Canvas(60, 74, 30, 5, yaw=20, pitch=10); c.hull((0, h / 2, 0), drum(h / 2, w, 14, w), m); c.hull((0, h + 2, 0), drum(2.6, w * .84, 14), 'plum'); c.hull((0, h * .42, w - .6), slab(w * .5, h * .16, .5), 'pillow'); return done(c, mats)
+    for q, y in enumerate((112, 226, 344)):
+        x = 30 + 12 * q
+        while x < 630:
+            w, h = r.uniform(9, 13), r.uniform(20, 33); m, g = kinds[int(r.integers(4))]
+            if not (q == 1 and 236 < x < 404): stand(s, glass(m, w, h), x, y, 2, tint=np.array([.74, .70, .80])); s.glow(x, y - h, 90, 90, g, .13)
+            x += w * 4 + r.uniform(8, 22)
+        s.a[y:y + 14] = hx('6c4454'); s.a[y:y + 3] = hx('b8846c'); s.a[y + 14:y + 26] *= .55
+    s.glow(320, 176, 330, 260, 'ffe8a0', .55); c = Canvas(60, 74, 30, 5, yaw=20, pitch=10); c.hull((0, 2, 0), drum(2, 19, 16), 'ice'); c.hull((0, 45, 0), drum(3, 16, 16), 'plum'); stand(s, done(c), 320, 226, 2.0 and 2)
+    m = (np.abs(xx - 320) < 38) & (yy > 138) & (yy < 222); s.a[m] = s.a[m] * .5 + hx('c8f0e8') * .34; tiny(s, 316, 208); m = m & ((np.abs(xx - 288) < 4) | (np.abs(xx - 350) < 2)); s.a[m] = np.clip(s.a[m] + .35, 0, 1); bubble(s, 338, 158, .30, -1)
+    dark(s, 348, 396, .12); return s
+
+
+ALL = ('evening', 'breakfast', 'harbour', 'bell', 'coat', 'tucked', 'wheel', 'daybreak', 'steps', 'encore', 'costume', 'jars')

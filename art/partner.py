@@ -8,7 +8,7 @@ BUILD = dict(leg=9.2, thigh=4.1, shin=3.3, hip=3.3, foot=1.2, torso=14.4, waist=
 MATS = {
     'skin': (R('743c3c', 'b06850', 'e09c70', 'fcccA0'.lower(), 'ffecc8'), .2, .16), 'hair': (R('6c3818', 'a8642c', 'e0a040', 'fcd468', 'fff4b0'), .4, .04),
     'shirt': (R('78686c', 'b4a49c', 'e8dcc4', 'fffaec'), .1, .1), 'pants': (R('241c44', '3c3068', '5c4c94', '8474bc', 'b8acdc'), .1, .04),
-    'enamel': (R('4c5c94', '8c9cc8', 'd0d8ec', 'ffffff'), .5, .1), 'soup': (R('8c4c24', 'd08838', 'f8c868'), .2, .2), 'steam': (R('d0c8dc', 'f0ecf4', 'ffffff'), 0, .4),
+    'enamel': (R('4c5c94', '8c9cc8', 'd0d8ec', 'ffffff'), .5, .1), 'soup': (R('8c4c24', 'd08838', 'f8c868'), .2, .2), 'floss': (R('a04c84', 'd878ac', 'f8a8cc', 'ffd4e4', 'fff0f4'), .1, .1), 'steam': (R('d0c8dc', 'f0ecf4', 'ffffff'), 0, .4),
     'fist': (R('56648a', '8494b4', 'b4c2d6', 'dce6f0', 'ffffff'), .3, .1), 'plate': (R('38425e', '5c6a8c', '8c9cb8', 'c0ccdc', 'f4f8ff'), .3, -.02), 'dark': (R('141424', '24283c', '3c445c', '64708c'), .4), 'teal': (R('0c4450', '18747c', '34b0a8', '90ecd4'), .3, .04), 'lamp': (R('1c9c98', '48e0cc', 'a8fce8', 'f8fffc'), 'glow'),
     'iron': (R('2a3048', '46526e', '6c7e9a', '98acc4', 'd4e2f0'), .5, .05),
 }
@@ -90,6 +90,9 @@ def dress(s):
     if p.get('bowl'):                                              # soup for two, and it is still hot
         g = V(*p['handR']) * (1, 1, 0) + V(3.5, 8.4, 2.0); c.blob(g, (6.6, 4.6, 7.0), 'enamel'); c.blob(g + V(0, 2.6, 0), (6.0, 1.7, 6.4), 'soup')
         for z, k in ((-4, 7), (3.4, 10)): c.tube([g + V(np.sin(j * 1.1 + z) * 1.3 + z * .4, 4.8 + j * k / 5, z) for j in range(6)], [1.3, 1.1, .6], 'steam')
+    if p.get('floss'):                                             # sugar as large as her head
+        g = left + V(1.5, 2, 1); c.tube([g + V(-1, -5, 0), g + V(2, 10, 0)], [1.1], 'trim'); c.new()
+        for x, y, z, r in ((2, 13, 0, 5.4), (-2.4, 17, 1, 5.6), (6, 17.4, 0, 5.4), (1.8, 19, 2, 6.4), (2.4, 24, 0, 5), (-.6, 22.4, 1, 4.4)): c.blob(g + V(x, y, z), r, 'floss', new=False)
     if p.get('tool'):
         g = left + V(1, 1, 1); c.tube([g + V(-1.4, -3, 0), g + V(3.4, 7, 0)], [1.3], 'steel')
         for z in (-1, 1): c.tube([g + V(3.4, 7, 0), g + V(4 + 2.2 * z, 10.4 - 1.0 * z, 0)], [1.6], 'steel')
@@ -127,6 +130,7 @@ def stills():
     seat = dict(pelvis=(-3, 13.5, 0), footR=(8, 0, 4.5), footL=(9, 0, -4), lean=-2, worn=True)
     return dict(sit=pose(wind=.3, nod=2) | seat | dict(handR=(10, 20, 11), handL=(9, 19, -8), elbowR=(-1, -.2, .6)),
                 bowl=pose(wind=.6, nod=6) | seat | dict(bowl=True, handR=(13, 22, 9), handL=(13, 22, -6), elbowR=(-.6, -1, .6)),
+                floss=pose(wind=.4, nod=-2) | seat | dict(floss=True, handR=(9, 19, 11), handL=(15, 26, -3), elbowR=(-1, -.2, .6)),
                 away=pose(lean=0, pelvis=(0, 19.6, 0), nod=-6, handR=(3, 18, 12), handL=(-1, 19, -8), elbowR=(-1, -.2, .6), footR=(-3.5, 0, 4.5), footL=(4, 0, -4), wind=.5, worn=True))
 
 

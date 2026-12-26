@@ -130,3 +130,12 @@ def f(c):
         for x in (-3.4, 0, 3.4): c.flat(line([(x, 0), (x * 1.1, 6)], 1.1), PALE[1], .4)
         c.put(ell(0, 14, 1.6), GOLD, 1.2)
     for p, q in (((24, 9), (24, 2)), ((17, 9), (13, 3)), ((31, 9), (36, 3))): c.flat(line([p, q], [2.4, .8]), 'ffe0fa', .4)
+
+
+@icon('diva_note')
+def f(c):
+    c.bg(B_MESMER, 24, 22, 38, 1.05, rays=12, seed=21)
+    for r, k in ((21, .25), (16, .4)): c.flat(ring(23, 24, r, 1.6), 'ffc4ea', k)
+    note = ell(16, 35, 8, 6.4, -20) | line([(22.4, 34), (22.4, 7)], 3.4, False) | blob((21, 6), (32, 11), (38, 20), (33, 29), (33, 20), (28, 16), (21, 15))
+    c.halo(note, 'ff9ad5', 9, .9); c.put(note, ramp('6a2596 b455e6 dc8cf8 ffc4ea fff0fa ffffff'), 3, sharp=True, v=.08)
+    c.twinkle(39, 8, 5, 'fff0fa'); c.motes(9, 'ffffff ffc4ea', 21, big=.2)
