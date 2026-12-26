@@ -5,6 +5,7 @@ from raster import mix
 WATER = ('1c3c74', '2c5c98', '4c88bc', '80b8dc', 'c8ecf8')
 MATS = FAIR | {'deep': (R('183464', '244c84', '3870a4', '5c98c4', '94c8e4'), .15, .05), 'water': (R(*WATER), .2, .05), 'pale': (R('4478ac', '6ca4cc', '9cccE4', 'ccecf4', 'f8ffff'), .2, .05), 'mist': (R('6494bc', '94c0d8', 'c4e4ec', 'ecfcfc', 'ffffff'), .15, .06),
     'foam': (R('90b4d0', 'c8e0ec', 'f4fcfc', 'ffffff', 'ffffff'), .1, .12), 'lining': (R('b87c84', 'e0a898', 'f8d0b4', 'ffe8cc', 'fffaec'), .05, .02), 'night': (R('ffe4b0', 'fff4d4', 'fffcf0'), 'glow'), 'pearl': (R('c8dcec', 'f4fcff', 'ffffff'), .9, .1),
+    'rubber': (R('9c6010', 'dc9c1c', 'fccc3c', 'fff080', 'fffcd8'), .7, .05), 'clog': (R('6c3c24', 'a86c3c', 'd8a060', 'f4d098', 'fff0d0'), .2, .06),
     'brass': (R('5c3410', '9c6418', 'd89c30', 'f8cc60', 'fff4b8'), .9, .05), 'pane': (R('14284c', '1c3c64', '2c5c84', '5c9cb8'), .9, .02), 'shoe': (R('38202c', '644030', '946444', 'bc8c60'), .3, .06), 'buoy': (R('8c5c10', 'd09820', 'f8cc48', 'fff0a0'), .4, .08), 'tub': (R('1c4c54', '2c7c7c', '54b0a4', '94dcc8', 'dcfcec'), .7, .06), 'enamel': (R('7c84a4', 'b8c0d4', 'e8ecf4', 'ffffff'), .8, .08),
     'plumea': (R('3c2c68', '644c98', '9478c8', 'c4acec', 'f0e4ff'), .2, .06), 'plumeb': (R('145058', '24848c', '58bcb8', 'a4e8dc', 'e8fff8'), .3, .06), 'fish': (R('b06818', 'f0a830', 'fcd868', 'fff4b8'), .3, .1)}
 SIZE = W, H, OX, OY = 268, 176, 136, 16
@@ -62,12 +63,21 @@ def draw(p):
     return f.finish(MATS, near, near + V_(5, 0, 0), far)
 
 
+def welly(c, o, T):
+    """One yellow boot of rubber."""
+    g = lambda x, y, z=0.: o + T @ np.array([x, y, z], float); c.tube([g(0, 12), g(0, 2)], [3.8, 3.2], 'rubber'); c.tube([g(0, 0), g(7, -.4)], [3.2, 3], 'rubber', new=False); c.tube([g(-3, -2.6), g(9.6, -2.6)], [1.2], 'pane'); c.hull(g(0, 13), drum(1, 4.2, 12), 'buoy', R=T); c.hull(g(0, 13.8), drum(.4, 3, 12), 'pane', R=T)
+
+
+def clog(c, o, T):
+    """One wooden shoe, painted by hand."""
+    g = lambda x, y, z=0.: o + T @ np.array([x, y, z], float); c.tube([g(-6, 1), g(1, 1), g(7, .6), g(11, 3.6)], [3.6, 4, 3.4, 1], 'clog'); c.blob(g(-3, 4), (4.4, 1.6, 2.8), 'pane', R=T); c.blob(g(5.6, 3), (1.6, 1.4, 1.6), 'mint'); c.hull(g(-4, -2.4), slab(2, 1.4, 3, .3), 'clog', R=T)
+
+
 def hem(c, o, D, t, k):
     """What lies in the folds. All of it is folded or at least put down with care."""
     g = lambda x, y, z: o + np.array([x - 22 * D, y, z], float)
     bathtub(c, g(-47, 5 + .8 * np.sin(t), 33), rot('y', 14) @ rot('z', 5))
-    for x, z, T in ((14, 27, 10), (4, 34, -14)):                                                                                                      # a pair of boots that waits beside each other
-        B = rot('y', T); q = g(x, 4.5, z); c.tube([q + (0, 10, 0), q + (0, 2, 0)], [3.4, 3], 'shoe'); c.tube([q + (0, 0, 0), q + B @ np.array([6, -.6, 0])], [3, 2.7], 'shoe', new=False); c.hull(q + (0, 10.6, 0), drum(1.2, 3.8, 12), 'cream')
+    welly(c, g(13, 3.6, 28), rot('y', 24)); clog(c, g(-1, 3.4, 37), rot('y', -30) @ rot('z', 8))                                                       # two single shoes that have never met
     q = g(-14, 12, 35); c.blob(q, (6, 7, 6), 'buoy'); c.hull(q, drum(1.6, 6.3, 16), 'cream'); c.tube([q + (0, 6, 0), q + (1, 13, 0)], [1.4], 'iron' if 'iron' in MATS else 'tin'); c.blob(q + (1, 14, 0), 2.2, 'night')
     q = g(27, 8, 12); c.blob(q, (4.6, 5.4, 4.6), 'mint'); c.hull(q, drum(1.3, 4.9, 14), 'cream'); c.blob(q + (0, 6, 0), 1.6, 'brass')
     for i, (x, y, z, a) in enumerate(((-29, 13, 31, 12), (-25, 17, 30, -16), (22, 6, 24, 24))): T = rot('y', 8) @ rot('z', a); e = g(x, y, z); c.hull(e, slab(5.6, 3.8, .5, .2), 'cream', R=T); c.tube([e + T @ np.array(v, float) for v in ((-5, 3.4, .9), (0, -.4, .9), (5, 3.4, .9))], [.5], 'suit')
@@ -116,7 +126,7 @@ def pile(f, p):
     for i in range(16): a = 2 * np.pi * i / 16; s, q = np.sin(a), np.cos(a); c.tube(bezier([h + T @ np.array([3, 13 * s, 14 * q]), h + T @ np.array([-5, 14 * s, 15 * q]), h + T @ np.array([-13, 9 * s - 3, 12 * q]), h + (-22, -4, 10 * q)], 9), [2.4, 4, 3.6, 2.6], ('water', 'pale', 'mist', 'water')[i % 4])
     c.hull(h + T @ np.array([.6, 0, 0]), disc(1.2, 13.6, 22), 'lining', R=T); [c.blob(h + T @ np.array([4, 14 * np.sin(a), 14.6 * np.cos(a)]), 2.5, 'foam') for a in np.arange(18) * .349]; c.blob(h + T @ np.array([1.6, 0, 0]), (1.4, 5, 5), 'night', R=T)
     for s in (-1, 1): a = o + np.array([-14, 28, 15 * s]); b = o + np.array([24, 28, 12 * s]); c.tube(bezier([a, lerp(a, b, .5) + (0, 5, 5 * s), b], 9), [5, 5, 4.6], 'pale'); [c.blob(b + (1, 4 * np.cos(q), 4 * np.sin(q)), 2, 'foam') for q in np.arange(7) * .9]
-    for x, B in ((44, 6), (54, -10)): R_ = rot('y', B); q = o + np.array([x, 3, 18]); c.tube([q + (0, 10, 0), q + (0, 2, 0)], [3.4, 3], 'shoe'); c.tube([q, q + R_ @ np.array([6, -.6, 0])], [3, 2.7], 'shoe', new=False); c.hull(q + (0, 10.6, 0), drum(1.2, 3.8, 12), 'cream')           # they are for whoever comes to visit
+    welly(c, o + (52, 4, 16), rot('y', 30) @ rot('z', 90))                                                                                            # it has fallen out and nobody minds
     if p['sleep'] >= 0: sleepy(c, h + (6, 14, 8), p['sleep'])
     return f.finish(MATS, h, h + (3, 0, 0), h)
 

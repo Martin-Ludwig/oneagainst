@@ -12,17 +12,18 @@ import sys
 import numpy as np
 import scene_low as low
 from clock import drum
+from husk import HUSK, husk
 from raster import bezier, crag, hexc, rot, slab
 from scene import C, W, blur, clamp, noise, over, ramp
 from scene_low import H, XX, YY, finish, glow
 from snow import R
 
 low.SCRIPT = 'scene_shelf.py'
-low.SEA = {**low.SEA,
+low.SEA = {**low.SEA, **HUSK,
     'blade': (R('0c2c3c', '18505c', '2c8078', '5cb490', 'a8e4b4'), .15, .06), 'blade2': (R('10304c', '1c4c68', '307888', '58a8a4', '98dcc4'), .15, .06), 'tipped': (R('2c5c5c', '509480', '94cc94', 'd4f0b0'), .15, .05),
-    'husk': (R('141c30', '283854', '44607c', '7090a0', 'b4ccc8'), .5, .05), 'husk2': (R('2c2434', '54444c', '846c60', 'b49c7c', 'e4d4a8'), .4, .05), 'husk3': (R('241c3c', '443864', '6c5c90', 'a090b8', 'd8d0e4'), .5, .05), 'gaze': (R('2c5ca4', '58a0dc', 'c0f0ff'), .9, .1), 'hollow': (R('0c1020', '141c30', '202c44'), .1, 0),
+    
     'reef': (R('2c2c50', '484c74', '6c7498', '98a4b8', 'ccd8dc'), .1, .06), 'fan': (R('4c3468', '7c5494', 'b080bc', 'd8b0d8', 'f4e0f0'), .1, .06), 'peach': (R('8c5c5c', 'c48c74', 'ecbc94', 'fce4c0'), .1, .06), 'hop': (R('2c3424', '4c6026', '86982a', 'c4c63e', 'f6ee88'), .3, .04), 'hopleg': (R('4c2418', '80401e', 'bc6c26', 'e8a03c'), .3, .04), 'warm': (R('ffc860', 'ffe8a0', 'fffbe0'), 'glow')}
-LAMP = 346
+LAMP = 315
 STATES = ('shelf', 'shelf_lit', 'shelf_top')
 
 
@@ -49,6 +50,7 @@ def far(place='shelf'):
         n = noise(H * 3, W, 120, 4, seed)[H:H + 1] - .5; side = np.abs(XX - 360) / 360; top = base - amp * side ** 1.6 * 1.7 - n * 30; m = YY > top; v = clamp(1 - (YY - top) / 40)[..., None]; g = noise(H, W, 9, 3, seed)[..., None] - .5; img = over(img, C(col) * (.80 + .26 * v + .22 * g), low.soft(YY - top, 2))
     low.ship(img, 594, 196, 1.15, C(near[0]) * .82, 12, 2)
     m = (YY > 74) & (YY < 86); x0 = 176; hull = (np.hypot((XX - x0) / 34, (YY - 68) / 13) < 1) & (YY > 68); k == 0 and img.__setitem__(hull, C('0c2c60'))              # somebody's rowing boat was up here a moment ago
+    if k == 2: w = clamp((XX - 372) / 110); w = (w * w * (3 - 2 * w) * clamp((YY - 34) / 70) * .66)[..., None]; img = img * (1 - w) + (img * C('4c8cac') + C('0c2c50') * .5) * w      # it is deeper behind her, and therefore she shines
     r = np.random.default_rng(5 + k)
     for i in range(3):                                                                                                               # jellyfish that are just passing through
         x, y, s = ((128, 96, 1.2), (520, 66, .9), (636, 116, 1.4))[i]; d = np.hypot((XX - x) / (11 * s), (YY - y) / (9 * s)); m = (d < 1) & (YY < y + 2); img[m] = (img * .45 + C('dcecfc') * .5)[m]; e = (np.abs(d - 1) < .12) & (YY < y + 2); img[e] = C('f0fcff')
@@ -57,7 +59,7 @@ def far(place='shelf'):
     for i in range(14): x = 300 + 11 * i + 5 * np.sin(i * 2.2); y = 126 + 9 * np.sin(i * 1.7); m = (np.hypot((XX - x) / 3.6, (YY - y) / 1.5) < 1) | ((XX > x + 2.6) & (XX < x + 6) & (np.abs(YY - y) < (XX - x - 2) * .5)); img[m] = C(near[0]) * .8
     # and the rows
     rows(img, 214, 30, 15, far_[0], far_[1], 11); rows(img, 222, 44, 23, near[0], near[1], 12)
-    if k == 1: glow(img, 344, 196, 90, 'ffd080', .30)
+    if k == 1: glow(img, 315, 196, 90, 'ffd080', .30)
     finish(img, place, .7, .14)
 
 
@@ -87,29 +89,6 @@ def shell(size, mat='husk', turn=0, seed=1, dent=False):
     """An empty shell of Old Cobalt: a helmet that has got a stick, and at the front the slit through which she has left."""
     def paint(c): husk(c, (22 * size, 7 * size, 0), size, mat, turn, dent)
     return int(104 * size) + 12, int(52 * size) + 10, 28, 18, paint, None
-
-
-def husk(c, o, S, mat='husk', turn=0, dent=False, tail=True, empty=True, sting=0.):
-    """The armour of a horseshoe crab: a helmet, a smaller plate with teeth on its rim, and a long stick. empty: the slit in front is open."""
-    T = rot('y', turn); g = lambda x, y, z=0.: np.array(o, float) + T @ np.array([x, y, z], float) * S; n, m = 34, 9
-
-    def rim(q): x, z = np.cos(q), np.sin(q); return (21 * x if x > 0 else 13 * x - 9 * abs(z) ** 3, 21 * z * (1 - .06 * max(-x, 0)))       # round in front, two horns behind
-    P = [[(lambda a, b, y: g(a, y, b))(rim(q)[0] * np.cos(e) - 1.5 * np.sin(e), rim(q)[1] * np.cos(e), 2 + 21 * np.sin(e)) for q in np.linspace(-np.pi, np.pi, n + 1)] for e in np.linspace(0, np.pi / 2, m + 1)]; c.new()
-    for i in range(m):
-        for k in range(n): a, b, d, e = P[i][k], P[i][k + 1], P[i + 1][k + 1], P[i + 1][k]; N = ((a + b + d + e) / 4 - g(-1, 1)) * (1, .8, 1); N = N / np.linalg.norm(N); c.poly([a, b, d], mat, normal=N, new=False); c.poly([a, d, e], mat, normal=N, new=False)
-    q = np.linspace(-2.9, 2.9, 27); c.tube([g(rim(a)[0], 1.8, rim(a)[1]) for a in q], [1.7 * S], mat)                         # the thick rim
-    c.tube([g(16, 13), g(4, 23.4), g(-9, 19)], [.9 * S, 1.5 * S, 1.1 * S], mat); [c.tube([g(13, 11.6, 9.4 * s), g(2, 18.4, 11.8 * s), g(-10, 13, 12.6 * s)], [.8 * S, 1.5 * S, .9 * S], mat) for s in (-1, 1)]      # three ridges
-    for s in (-1, 1): c.blob(g(4, 16.6, 14.4 * s), 2.2 * S, 'hollow' if empty else 'gaze')
-    hinge = [g(-11, 14 * np.sqrt(max(0, 1 - (z / 14.4) ** 2)) + 1, z) for z in np.linspace(-14, 14, 13)]; c.tube(hinge, [1.6 * S], 'hollow')
-    c.new(); R0 = [(-11, 14.4, 13), (-17, 14.8, 12), (-24, 11.6, 9), (-31, 6.4, 5)]
-    for (x0, w0, h0), (x1, w1, h1) in zip(R0, R0[1:]):
-        for z0, z1 in zip(np.linspace(-1, 1, 9), np.linspace(-1, 1, 9)[1:]):
-            f = lambda x, w, h, z: g(x, 1.4 + h * np.sqrt(max(0, 1 - z * z)), w * z); a, b, d, e = f(x0, w0, h0, z0), f(x0, w0, h0, z1), f(x1, w1, h1, z1), f(x1, w1, h1, z0); N = T @ np.array([-.25, 1., (z0 + z1) * .8]); N /= np.linalg.norm(N); c.poly([a, b, d], mat, normal=N, new=False); c.poly([a, d, e], mat, normal=N, new=False)
-    for x, w, h in R0[1:]: c.tube([g(x, 1.6 + h * np.sqrt(max(0, 1 - z * z)), w * z) for z in np.linspace(-1, 1, 11)], [.9 * S], mat)
-    for i in range(5): t = i / 4; [c.tube([g(-15 - 4 * i, 2.4, (14.6 - 7.4 * t) * s), g(-20 - 4.2 * i, 1.8, (19.6 - 8 * t) * s)], [1.3 * S, .4 * S], mat) for s in (-1, 1)]
-    if tail: c.tube([g(-31, 4), g(-46, 6 + 10 * sting), g(-68, 3 + 34 * sting)], [2.1 * S, 1.5 * S, .5 * S], mat)
-    if empty: c.tube([g(20.4 * np.cos(a), 3.6, 19.6 * np.sin(a)) for a in np.linspace(-.9, .9, 11)], [1.5 * S], 'hollow')       # it has split in front: this is where one walks out
-    if dent: [c.blob(g(3 + dx, 21.6 - dy, 6 + dz), (r * S, 1.4 * S, r * .8 * S), 'hollow') for dx, dy, dz, r in ((0, 0, 0, 4.2),)]; c.tube([g(7, 21.6, 1), g(11, 18, 5), g(9, 17, 10)], [.7 * S], 'hollow')
 
 
 def reef(seed, lie=0):
@@ -146,7 +125,7 @@ def anchor(seed):
 
 def stands(lit, lie):
     return [(shell, 34, .98, 1.15, 'husk', -20), (grass, 20, .74, 1, lie), (grass, 128, .72, 2, lie), (reef, 676, .96, 1, lie), (grass, 716, .74, 3, lie), (anchor, 566, .60, 2), (grass, 640, .62, 2, lie), (shell, 168, .56, .62, 'husk3', 12, 1, True),
-        (grass, 70, .50, 5, lie), (grass, 212, .44, 12, lie), (grass, 290, .46, 6, lie, True), (grass, 500, .44, 7, lie), (shell, 566, .42, .8, 'husk2', -24), (reef, 640, .44, 5, lie), (grass, 132, .38, 8, lie), (shell, 244, .40, .42, 'husk2', 20), (shell, 386, .40, .28, 'husk', -10), (shell, 332, .37, .18, 'husk3', 16), (grass, 598, .34, 9, lie), (grass, 440, .32, 10, lie), (grass, 262, .30, 11, lie)] + ([(lamp, LAMP, .84, .72)] if lit == 1 else [])
+        (grass, 70, .50, 5, lie), (grass, 212, .44, 12, lie), (grass, 272, .46, 6, lie, True), (grass, 500, .44, 7, lie), (shell, 566, .42, .8, 'husk2', -24), (reef, 640, .44, 5, lie), (grass, 132, .38, 8, lie), (shell, 244, .40, .42, 'husk2', 20), (shell, 366, .40, .28, 'husk', -10), (shell, 332, .37, .18, 'husk3', 16), (grass, 598, .34, 9, lie), (grass, 440, .32, 10, lie), (grass, 262, .30, 11, lie)] + ([(lamp, LAMP, .84, .72)] if lit == 1 else [])
 
 
 AIR = dict(shelf=('2c74a4', '58a8c0', '0c2450', '6c9cc4'), shelf_lit=('5ca8c4', '98d4d4', '18406c', '94bccc'), shelf_top=('90d8dc', 'c8f4e8', '2c6c8c', 'b0dce0'))
@@ -165,7 +144,8 @@ def floor(g, place):
     n = np.abs(np.sin(u / 21 + 2.2 * np.sin(v / 27)) + np.sin(v / 19 + 2 * np.sin(u / 33 + 1))); m = n < (.07, .09, .15)[k]; img[m] = img[m] * .72 + C('d8fff0') * (.12, .18, .30)[k]                                     # the net of light from above
     r = np.random.default_rng(7)
     for i in range(34): x, y, s = r.uniform(-230, 230), 40 + 210 * r.random() ** 1.4, r.uniform(1.4, 3); q = np.hypot((u - x) / s, (v - y) / s * .8); m = q < 1; img[m] = C(('d8e8ec', 'c8b0d4', 'f0d8b4')[i % 3]) * (.72 + .14 * k); m = (q >= 1) & (q < 1.35); img[m] *= .7                      # shells like buttons
-    if k == 1: w = np.exp(-(((u + 8) / 80) ** 2 + ((v - 230) / 80) ** 2))[..., None]; img = img * (1 + .3 * w) + C('ffc070') * .20 * w
+    if k == 1: w = np.exp(-(((u + 14) / 80) ** 2 + ((v - 230) / 80) ** 2))[..., None]; img = img * (1 + .3 * w) + C('ffc070') * .20 * w
+    if k == 2: w = np.clip((g['xx'] * 2 - 350) / 90, 0, 1) * np.exp(-(((v - 170) / 150) ** 2)); w = (w * .62)[..., None]; img = img * (1 - w) + img * C('5c94a4') * w        # calmer under her hem
     if PULL:
         for i in range(26):
             y = 34 + 9.6 * i; x0 = r.uniform(-260, 0); L = r.uniform(110, 260); q = (u - x0) / L; m = (np.abs(v - y - 5 * np.sin(u / 60 + i)) < (1.5 + .012 * y) * np.clip(1 - np.abs(2 * q - 1), 0, 1) ** .5) & (q > 0) & (q < 1); img[m] = C(cs[4]) * 1.12 if i % 3 else C(cs[0]) * .8
