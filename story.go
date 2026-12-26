@@ -42,6 +42,11 @@ func (h *hud) story(s *core.Story, p *core.Profile, view *scene) {
 	if len(slide.Looks) > 0 { // said above, there are buttons below
 		lines = nil
 	}
+	if len(lines) > 0 { // many pictures are bright where the words stand
+		top := int32(y) - 44
+		rl.DrawRectangleGradientV(0, top, screenWidth, 64, with(ink, 0), with(ink, 0.72*in))
+		rl.DrawRectangle(0, top+64, screenWidth, screenHeight-top-64, with(ink, 0.72*in))
+	}
 	for _, line := range lines {
 		y = h.paragraph(line, 320, y, 2, 0.5, 600, with(ivory, in)) + 8
 	}

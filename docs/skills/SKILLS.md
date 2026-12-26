@@ -1,6 +1,6 @@
 # The Adventures of Tau & Riva: Skills
 
-229 Skills in 39 Sets, 271 Stufen (so viele Bilder), 121 Gegner. Alles baut auf denselben 16 Zuständen auf, deshalb bleibt jeder Skill reine Datei.
+229 Skills in 39 Sets, 271 Stufen (so viele Bilder), 122 Gegner. Alles baut auf denselben 16 Zuständen auf, deshalb bleibt jeder Skill reine Datei.
 
 Als Erstes bauen: **Basic + Fire**. Die Reihenfolge danach steht am Ende.
 
@@ -824,6 +824,7 @@ Ein Büro ohne Ende: gleiche Topfpflanzen, gleiche Lampen, Schränke bis zur Dec
 
 | Gegner | Werte | Skills | Trick |
 |---|---|---|---|
+| **Water Cooler**<br>Ein Wasserspender mit großer blauer Flasche, in der es blubbert, und einem Pappbecher in der Hand | 150 Leben<br>34 % Power<br>0,7 s Pause | Stapler, Decaf | Trinkt sich gesund, solange man ihn plaudern lässt |
 | Boss: **The Archivist**<br>Hamster mit Ärmelschonern und vollen Backen | 245 Leben<br>38 % Power<br>0,5 s Pause | Stapler, Decaf, Wrong Form, Big Stamp | Der offene Schrank ist seine Schwäche |
 
 ## Parcels

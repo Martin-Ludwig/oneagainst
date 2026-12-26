@@ -971,28 +971,50 @@ var homeAreas = []Area{
 		{"cracked", winHealthy(75)}, // the key is older than the goal
 		{"set", winWithSet("neon")},
 	}},
-	{Set: setByID("shadow"), Opening: mayorOpening, After: "dawn", Supplies: 6, Stages: 12, Gold: 17, Guests: []EnemyKind{kindOf("neon", "scrapcat").strong(30)}, Challenges: []Challenge{
+	{Set: setByID("shadow"), Opening: mayorOpening, After: "dawn", Supplies: 6, Stages: 12, Gold: 17, Guests: []EnemyKind{kindOf("neon", "scrapcat").strong(30)}, Words: []string{
+		"Night Mayor: You ring very late, or very early.",
+		"Riva: You cut up our cloak and rent it out.",
+		"Night Mayor: A night for everyone who cannot sleep.",
+		"Tau: The Baron finds our ship without it.",
+		"Night Mayor: Then he must find it, my town needs rest.",
+	}, Challenges: []Challenge{
 		{"boss", beatBoss("Night Mayor")},
 		{"unhurt", unhurtFight()},
 		{"perfects", perfectsInARow(15)},
 		{"time", winWithin(75 * time.Second)},
 		{"set", winWithSet("shadow")},
 	}},
-	{Set: setByID("illusion"), Opening: sixOpening, Parts: 7, Quest: "thieves", Supplies: 7, Stages: 12, Gold: 18, Guests: []EnemyKind{kindOf("clockwork", "windup").strong(21)}, Challenges: []Challenge{
+	{Set: setByID("illusion"), Opening: sixOpening, Parts: 7, Quest: "thieves", Supplies: 7, Stages: 12, Gold: 18, Guests: []EnemyKind{kindOf("clockwork", "windup").strong(21)}, Words: []string{
+		"Ringmaster: Five of us stand here, and one is real.",
+		"Tau: Our projector made the other four.",
+		"Ringmaster: It also remembers which one I am.",
+		"Riva: So look it up and give it back.",
+		"Ringmaster: I am afraid that it is not me.",
+	}, Challenges: []Challenge{
 		{"boss", beatBoss("Ringmaster")},
 		{"hit", hitFor(130)},
 		{"interrupt", stopBigMoves(6)},
 		{"counter", movesInARow(150)},
 		{"set", winWithSet("illusion")},
 	}},
-	{Set: setByID("mesmer"), Opening: ariaOpening, Parts: 8, Quest: "laughter", Supplies: 7, Stages: 12, Gold: 19, Guests: []EnemyKind{kindOf("ritual", "phantom").strong(24)}, Challenges: []Challenge{
+	{Set: setByID("mesmer"), Opening: ariaOpening, Parts: 8, Quest: "laughter", Supplies: 7, Stages: 12, Gold: 19, Guests: []EnemyKind{kindOf("ritual", "phantom").strong(24)}, Words: []string{
+		"The Diva: Tonight I sing until somebody stops me.",
+		"Tau: You sing with the voice of our ship.",
+		"The Diva: Mine is forbidden, so what else is left?",
+		"Riva: Yours, it was never gone.",
+		"The Diva: Then win, and I will have to use it.",
+	}, Challenges: []Challenge{
 		{"boss", beatBoss("The Diva")},
 		{"noheal", winWithoutHealing()},
 		{"healthy", winHealthy(60)},
 		{"burn", foeHas(6, Burn, "Burn")},
 		{"time", winWithin(80 * time.Second)},
 	}},
-	{Set: setByID("forest"), After: "hush", Supplies: 7, Stages: 10, Gold: 20, Guests: []EnemyKind{kindOf("wild", "spider").strong(27)}, Words: []string{
+	{Set: setByID("forest"), After: "hush", Supplies: 7, Stages: 10, Gold: 20, Guests: []EnemyKind{kindOf("wild", "spider").strong(27)}, Hails: []string{
+		"Sporecap: Wipe your feet, this forest is new.",
+		"Riva: It grew out of our ship.",
+		"Sporecap: Then you should know where the mat is.",
+	}, Words: []string{
 		"Ship: My garden fell here and became a forest.",
 		"Old Stag: I lay alone on the sea floor for years.",
 		"Old Stag: Now I have roots, leaves and company.",
@@ -1005,7 +1027,11 @@ var homeAreas = []Area{
 		{"time", winWithin(60 * time.Second)},
 		{"set", winWithSet("forest")},
 	}},
-	{Set: setByID("earth"), Parts: 10, Quest: "nets", Supplies: 7, Stages: 10, Gold: 21, Guests: []EnemyKind{kindOf("wild", "troll").strong(30)}, Words: []string{
+	{Set: setByID("earth"), Parts: 10, Quest: "nets", Supplies: 7, Stages: 10, Gold: 21, Guests: []EnemyKind{kindOf("wild", "troll").strong(30)}, Hails: []string{
+		"Pebbler: Halt, you are standing in my collection.",
+		"Tau: These are all the same stone.",
+		"Pebbler: A thief would say exactly that.",
+	}, Words: []string{
 		"Ship: My keel is the arm of that crane.",
 		"Quarry King: I dig harbours, so the sea comes back.",
 		"Quarry King: With this arm I dig twice as fast.",
@@ -1018,7 +1044,11 @@ var homeAreas = []Area{
 		{"unhurt", unhurtFight()},
 		{"set", winWithSet("earth")},
 	}},
-	{Set: setByID("frost"), Teaches: Slow, Parts: 11, Quest: "dinner", Supplies: 8, Stages: 12, Gold: 22, Words: []string{
+	{Set: setByID("frost"), Teaches: Slow, Parts: 11, Quest: "dinner", Supplies: 8, Stages: 12, Gold: 22, Hails: []string{
+		"Ice Fisher: Not so loud, something is biting.",
+		"Tau: What do you catch here?",
+		"Ice Fisher: Boots, but only left ones.",
+	}, Words: []string{
 		"Ship: My cooling froze the last water of this sea.",
 		"Lake Queen: This is our last water, my ice guards it.",
 		"Riva: Our ship runs too hot without the cooling.",
@@ -1031,7 +1061,11 @@ var homeAreas = []Area{
 		{"noheal", winWithoutHealing()},
 		{"set", winWithSet("frost")},
 	}},
-	{Set: setByID("storm"), Parts: 12, Quest: "ferry", Supplies: 8, Stages: 12, Gold: 23, Guests: []EnemyKind{kindOf("basic", "blue_hopper").strong(rainPower)}, Words: []string{
+	{Set: setByID("storm"), Parts: 12, Quest: "ferry", Supplies: 8, Stages: 12, Gold: 23, Guests: []EnemyKind{kindOf("basic", "blue_hopper").strong(rainPower)}, Hails: []string{
+		"Deckhand: All aboard, we sail when the sea is back.",
+		"Riva: And if it never comes back?",
+		"Deckhand: Then we are only very early.",
+	}, Words: []string{
 		"Ship: My antenna sits on top of his mast.",
 		"Old Captain: I hear the lost sea in it at night.",
 		"Old Captain: Without it I would never hear it again.",
@@ -1077,6 +1111,10 @@ var homeAreas = []Area{
 	}},
 	{Set: setByID("office"), After: "alley", Quest: "blanket", Supplies: 8, Stages: 10, Gold: 26, Rules: []Rule{PleaseWait}, Opening: officeOpening, Guests: []EnemyKind{
 		kindOf("square", "clip"), kindOf("alley", "paper_stack"), kindOf("clockwork", "polisher").strong(30), kindOf("illusion", "ticket_man").strong(22),
+	}, Hails: []string{
+		"Water Cooler: Have you heard about the Archivist?",
+		"Riva: No, and we are in a hurry.",
+		"Water Cooler: He eats lunch with the cabinets.",
 	}, Words: []string{
 		"Riva: Without his file they cannot call our number.",
 		"Tau: You have gone very quiet.",
@@ -1166,7 +1204,7 @@ const prologueKey = "prologue/2"
 
 // prologue is what a new player sees first.
 var prologue = []Slide{
-	{Key: "case", Lines: []string{"When two worlds quarrel, they do not go to war.", "Each sends one champion, and the winner is right."}},
+	{Key: "case", Lines: []string{"When two sides quarrel, they do not go to war.", "Each sends one champion, and the winner is right."}},
 	{Key: "tiebreaker", Lines: []string{"You are Tau, and you fight such cases for a living.", "This is your 400th fight, so it is called Case 400."}},
 	{Key: "gong", Lines: []string{"This time the other champion refuses to fight.", "A gong sounds, and your ship falls apart."}},
 	{Key: "landing", Lines: []string{"Ship: Good morning Tau, thirteen parts are missing.", "Ship: Six fell down here, with those I can fly."}},
@@ -1293,6 +1331,7 @@ var evenings = append([]lineOfDay{
 	{Key: "act3_receipt", World: "low", Lines: []string{"Riva: He gave me a receipt for the soup.", "Tau: Is it at least a tidy one?"}},
 	{Key: "act3_middle", World: "low", Lines: []string{"Tau: The pot is exactly in the middle now.", "Riva: I measured it twice."}, When: told(promise.Key), Picture: "promise"},
 	{Key: "lawn", World: "low", Lines: []string{"Riva: Pia swam three lengths of the lawn today."}},
+	{Key: "act3_caseone", World: "low", Lines: []string{"Tau: Did the captain have a Case 1 as well?", "Ship: Every champion starts again at Case 1."}, When: since("storm")},
 	{Key: "act3_bow", World: "low", Lines: []string{"Tau: I always bow before a fight.", "Riva: That was always my favourite part."}},
 	{Key: "act3_tree", World: "low", Lines: []string{"Tau: It followed me home.", "Riva: Trees do not follow people, Tau."}, When: since("forest")},
 	{Key: "act3_float", World: "low", Lines: []string{"Tau: My soup is floating above the bowl.", "Riva: Then hold the bowl higher."}},
@@ -1912,12 +1951,12 @@ var nights = map[string][]Night{
 	"office": {
 		{
 			Name:     "Late shift",
-			Foes:     []EnemyKind{kindOf("alley", "paper_stack"), kindOf("alley", "paper_stack"), kindOf("clockwork", "polisher").strong(30), kindOf("illusion", "ticket_man").strong(22)},
+			Foes:     []EnemyKind{kindOf("alley", "paper_stack"), kindOf("office", "water_cooler"), kindOf("clockwork", "polisher").strong(30), kindOf("illusion", "ticket_man").strong(22)},
 			Champion: kindOf("alley", "paper_stack").as("Tallest Stack", 130, "alley_paint", "office_form", "office_decaf"),
 		},
 		{
 			Name:     "Lunch break",
-			Foes:     []EnemyKind{kindOf("alley", "paper_stack"), kindOf("square", "clip"), kindOf("illusion", "ticket_man").strong(22)},
+			Foes:     []EnemyKind{kindOf("office", "water_cooler"), kindOf("office", "water_cooler"), kindOf("alley", "paper_stack"), kindOf("square", "clip")},
 			Champion: kindOf("square", "clip").as("Permanent Clip", 100, "office_staple", "office_cabinet", "square_blow"),
 		},
 	},
@@ -2046,12 +2085,14 @@ var duskSpots = []Spot{
 		{"illusion", "Harbour Master: The thief lives at the opera."},
 		{"mesmer", "Harbour Master: The town fell asleep in the opera."},
 		{"hush", "Harbour Master: Do you hear my bell again?"},
+		{"hush", "Ringmaster: Only one of me came to work today."},
 		{"hush", "Usher: I liked it better before, to be honest."},
 		{"square", "Night Mayor: Nobody measures an evening here."},
 		{"alley", "Ringmaster: I would have paid to see her tail."},
 		{"office", "Night Mayor: The letter S sounds comfortable."},
 		{"parcel", "Night Mayor: The other moon says hello to ours."},
 		{"mail", "Ringmaster: She smiled at my tent."},
+		{"jokes", "The Diva: They laugh in the right places now."},
 		{"freight", "Night Mayor: Somebody sent us a wave."},
 		{"drawer", "Harbour Master: The usual room, or are you home now?"},
 		{"doors", "Harbour Master: You left snow on my stairs."},
@@ -2105,6 +2146,8 @@ var lowSpots = []Spot{
 		{"parcel", "Keeper: The tide pulls twice as hard tonight."},
 		{"mail", "Swimmer: I dreamed that the lawn was wet."},
 		{"freight", "Quarry King: I wrote the date very neatly."},
+		{"freight", "Lake Queen: The sea is back, so I may melt a bit."},
+		{"freight", "Old Stag: I am a ship again, on Sundays."},
 		{"drawer", "Swimmer: I swam to the edge and back, twice."},
 		{"doors", "Keeper: Half of my lamp has a white hat."},
 		{"noses", "Swimmer: I tried a carrot, it does not float."},

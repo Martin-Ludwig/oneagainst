@@ -34,6 +34,7 @@ func TestTheTideTurns(t *testing.T) {
 func TestTheTideRunsOnlyInFights(t *testing.T) {
 	g := NewGame(Options{})
 	a := lowAreas[0]
+	a.Hails = nil
 	g.Profile.Supplies = a.Supplies
 	g.startRun(a)
 	r := g.Screen.(*Run)
@@ -218,7 +219,7 @@ func TestAStoryWaitsForADeed(t *testing.T) {
 func TestWordsWaitForADeed(t *testing.T) {
 	g := NewGame(Options{})
 	a := lowAreas[3]
-	a.Stages = 1
+	a.Stages, a.Hails = 1, nil
 	g.startRun(a)
 	r := g.Screen.(*Run)
 	wait(g, slideAfter+frame)

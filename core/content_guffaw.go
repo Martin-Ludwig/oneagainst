@@ -2,7 +2,6 @@ package core
 
 import (
 	"maps"
-	"strings"
 	"time"
 )
 
@@ -64,8 +63,8 @@ func init() {
 	maps.Copy(nights, guffawNights)
 }
 
-func guffawForks(easy, hard string) Forks {
-	return Forks{Before: []int{3, 6, 8}, Names: [2]string{easy, hard}, Line: "Emil: The " + strings.ToLower(hard) + " road has the better parcels."}
+func guffawForks(easy, hard, line string, before ...int) Forks {
+	return Forks{Before: before, Names: [2]string{easy, hard}, Line: line}
 }
 
 // The guests from the fair on Long Dusk. They laugh there.
@@ -79,7 +78,7 @@ var (
 
 // guffawAreas are the fair on which nobody laughs and the alley where the laugh hides.
 var guffawAreas = []Area{
-	{Set: setByID("fair"), After: "picnic", Moody: true, Forks: guffawForks("Quiet", "Crowded"),
+	{Set: setByID("fair"), After: "picnic", Moody: true, Forks: guffawForks("Quiet", "Crowded", "Emil: In a crowd somebody always drops a parcel.", 4, 6, 9),
 		Supplies: 9, Stages: 10, Gold: 34, Opening: fairOpening, Guests: []EnemyKind{seriousMonkey, hatRabbit}, Words: []string{
 			"The Straight Man: I begin a joke and nobody ends it.",
 			"The Straight Man: My partner left, and I need an answer.",
@@ -93,7 +92,7 @@ var guffawAreas = []Area{
 			{"perfects", perfectsInARow(12)},
 			{"healthy", winHealthy(60)},
 		}},
-	{Set: setByID("jokes"), After: "fair", Quest: "pies", Moody: true, Forks: guffawForks("Wide", "Narrow"),
+	{Set: setByID("jokes"), After: "fair", Quest: "pies", Moody: true, Forks: guffawForks("Wide", "Narrow", "Emil: The big parcels got stuck in the narrow lane.", 2, 3, 8),
 		Supplies: 9, Stages: 10, Gold: 34, Opening: jokesOpening, Guests: []EnemyKind{squib, cardShark, ticketMan}, Words: []string{
 			"The Old Laugh: I am the laugh this town lost.",
 			"Tau: Good, the town is waiting for you.",
@@ -161,7 +160,10 @@ var guffawTale = Tale{
 // guffawSpots lie between the ticket booth and the alley with the hats.
 var guffawSpots = []Spot{
 	{Key: "lawn", Name: "Tiebreaker", At: Point{86, 316}},
-	{Key: "booth", Name: "Ticket Booth", At: Point{236, 292}, Host: true, Lines: []string{"Clown: Please enjoy yourself, but quietly."}},
+	{Key: "booth", Name: "Ticket Booth", At: Point{236, 292}, Host: true, Lines: []string{"Clown: Please enjoy yourself, but quietly."}, News: []Hearsay{
+		{"fair", "Clown: He told me half a joke, that is a start."},
+		{"jokes", "Clown: Please enjoy yourself, and do it loudly."},
+	}},
 	{Key: "coaster", Name: "Roller coaster", At: Point{212, 232}, Stop: &Stop{
 		Before: "fair", At: Point{178, 236}, Touch: Point{162, 234}, Supplies: 4,
 		Hint:  "Everybody on it is reading",
@@ -207,7 +209,7 @@ var (
 
 var (
 	guffawArrival = Scene{Key: "guffaw", Slides: []Slide{
-		{Key: "giggle", Lines: []string{"Ship: This crate holds the laugh of a whole town.", "Ship: Guffaw lost it in Case 351."}},
+		{Key: "giggle", Lines: []string{"Ship: This crate laughed at my landing.", "Ship: It is the laugh that Guffaw lost in Case 351."}},
 		{Key: "straight", Lines: []string{"Tau: Would you like to have your laugh back?", "Clown: Yes, please, we would enjoy that."}},
 		{Key: "escapes", Lines: []string{"Tau: This time I asked first.", "Riva: You did, and now it is running away."}},
 		{Key: "hatcloud", Lines: []string{"Clown: It is laughing at our hair, not at our jokes.", "Clown: Here every quarrel ends in a pie fight."}},
@@ -220,6 +222,7 @@ var (
 		{Key: "waits", Stands: 2 * time.Second},
 		{Key: "bang", Lines: []string{"Squib: Was that me?"}},
 		{Key: "everybody", Lines: []string{"Clown: That is not our old laugh.", "Riva: No, this one is new."}},
+		{Key: "everybody", Lines: []string{"Clown: You were the champion who never laughed.", "Tau: I should have asked what it was about."}},
 		{Key: "firstrow", Lines: []string{"Old Laugh: Then I am free, is this seat taken?"}},
 		{Key: "door", Lines: []string{"Straight Man: Why did the soup cross the ring?", "Giggles: I know how that joke ends."}},
 		{Key: "case351", Lines: []string{"Case 351, one laugh.", "Returned, slightly used."}},

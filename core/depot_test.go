@@ -33,7 +33,7 @@ func beforeTheDrawer() *Game {
 
 // started is a run whose first foe is the boss, without any words before.
 func started(g *Game, a Area) *Run {
-	a.Stages, a.Words = 1, nil
+	a.Stages, a.Words, a.Hails = 1, nil, nil
 	g.startRun(a)
 	r := g.Screen.(*Run)
 	r.Shake.Lasts = 0
@@ -47,6 +47,7 @@ func strike(r *Run, i int, early bool) { r.Hero.land(i, &r.Enemy.Fighter, early)
 func TestTheSignFillsAndStays(t *testing.T) {
 	g := inTheDepot()
 	a := depotAreas[0]
+	a.Hails = nil
 	g.startRun(a)
 	r := g.Screen.(*Run)
 	r.Shake.Lasts = 0

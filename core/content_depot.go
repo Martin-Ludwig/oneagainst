@@ -163,6 +163,10 @@ func init() {
 var depotAreas = []Area{
 	{Set: setByID("parcel"), After: "ring", Supplies: 9, Stages: 10, Gold: 27, Guests: []EnemyKind{
 		kindOf("mail", "label"), kindOf("shadow", "pickpocket").strong(30), kindOf("square", "clip").strong(30),
+	}, Hails: []string{
+		"Crate: Nobody has ever opened me.",
+		"Tau: Do you want me to?",
+		"Crate: No, but it is nice to be asked.",
 	}, Words: []string{
 		"Baron Magpie: That is the moon I sold.",
 		"The Packer: I wrapped it, so it can never break.",
@@ -178,6 +182,10 @@ var depotAreas = []Area{
 	}},
 	{Set: setByID("mail"), After: "parcel", Quest: "refund", Supplies: 9, Stages: 10, Gold: 28, Guests: []EnemyKind{
 		kindOf("freight", "rolling_ladder"), kindOf("shadow", "soot_owl").strong(33), kindOf("shadow", "lamplighter").strong(33),
+	}, Hails: []string{
+		"Label: Hold still, you have no address.",
+		"Tau: I live where Riva lives.",
+		"Label: That does not fit on me.",
 	}, Words: []string{
 		"Madame Hush: My dream is on one of these shelves.",
 		"The Stocktaker: Nothing leaves until I counted it.",
@@ -192,7 +200,11 @@ var depotAreas = []Area{
 		{"noheal", winWithoutHealing()},
 	}},
 	{Set: setByID("freight"), After: "mail", Quest: "awake", Search: true, Supplies: 9, Stages: 12, Gold: 29, Guests: []EnemyKind{
-		kindOf("parcel", "crate"), kindOf("storm", "deckhand").strong(37), kindOf("frost", "frozen_sailor").strong(33),
+		kindOf("parcel", "crate"), kindOf("storm", "deckhand").strong(33), kindOf("frost", "frozen_sailor").strong(33),
+	}, Hails: []string{
+		"Rolling Ladder: Out of the way, I am needed on top.",
+		"Tau: Who needs you?",
+		"Rolling Ladder: Nobody yet, but I want to be there.",
 	}, Words: []string{
 		"Admiral Puddle: My sea is in that barrel.",
 		"The Stopper: I am the plug, it is my duty to sit.",
@@ -240,16 +252,28 @@ var depotNights = map[string][]Night{
 		Name:     "Shy boxes",
 		Foes:     []EnemyKind{kindOf("parcel", "crate"), kindOf("parcel", "crate"), kindOf("mail", "label"), kindOf("square", "clip").strong(30)},
 		Champion: kindOf("parcel", "crate").as("Unopened Since Monday", 130, "parcel_opener", "parcel_wrap", "parcel_heavy", "parcel_care"),
+	}, {
+		Name:     "Moving day",
+		Foes:     []EnemyKind{kindOf("freight", "rolling_ladder").strong(31), kindOf("square", "clip").strong(30), kindOf("square", "clip").strong(30), kindOf("mail", "label")},
+		Champion: kindOf("square", "clip").strong(30).as("Overstretched Clip", 135, "parcel_opener", "parcel_wrap", "parcel_care"),
 	}},
 	"mail": {{
 		Name:     "Light sleepers",
 		Foes:     []EnemyKind{kindOf("shadow", "soot_owl").strong(33), kindOf("mail", "label"), kindOf("shadow", "lamplighter").strong(33)},
 		Champion: kindOf("shadow", "soot_owl").strong(33).as("Lightest Sleeper", 145, "basic_jab", "shadow_smoke", "mail_return"),
+	}, {
+		Name:     "Wrong address",
+		Foes:     []EnemyKind{kindOf("mail", "label"), kindOf("mail", "label"), kindOf("freight", "rolling_ladder"), kindOf("shadow", "pickpocket").strong(30)},
+		Champion: kindOf("mail", "label").as("Stickiest Label", 150, "mail_sheep", "mail_milk", "mail_label"),
 	}},
 	"freight": {{
 		Name:     "Leak hour",
 		Foes:     []EnemyKind{kindOf("parcel", "crate"), kindOf("parcel", "crate"), kindOf("storm", "deckhand").strong(37), kindOf("frost", "frozen_sailor").strong(33)},
 		Champion: kindOf("parcel", "crate").as("Leakiest Crate", 135, "freight_hook", "freight_bottle", "freight_express"),
+	}, {
+		Name:     "Rush hour",
+		Foes:     []EnemyKind{kindOf("freight", "rolling_ladder").strong(30), kindOf("freight", "rolling_ladder").strong(30), kindOf("mail", "label"), kindOf("parcel", "crate")},
+		Champion: kindOf("freight", "rolling_ladder").strong(30).as("Longest Ladder", 115, "freight_hook", "freight_short", "freight_express"),
 	}},
 }
 

@@ -131,14 +131,18 @@ var (
 	hallDoorbell  = kindOf("hedge", "doorbell").strong(31)
 )
 
-func evenForks(easy, hard, line string) Forks {
-	return Forks{Before: []int{3, 6, 8}, Names: [2]string{easy, hard}, Line: line}
+func evenForks(before []int, easy, hard, line string) Forks {
+	return Forks{Before: before, Names: [2]string{easy, hard}, Line: line}
 }
 
 // evenAreas are where nobody has said no for a year.
 var evenAreas = []Area{
-	{Set: setByID("plot"), Forks: evenForks("Mowed", "Overgrown", "Turnip: Nobody mows where the good parcels are."),
-		Supplies: 9, Stages: 10, Gold: 38, Guests: []EnemyKind{plotHopper, plotGnome}, Words: []string{
+	{Set: setByID("plot"), Forks: evenForks([]int{2, 4, 8}, "Mowed", "Overgrown", "Turnip: Nobody mows where the good parcels are."),
+		Supplies: 9, Stages: 10, Gold: 38, Guests: []EnemyKind{plotHopper, plotGnome}, Hails: []string{
+			"Turnip: Nobody may come in, both sides said so.",
+			"Tau: And who looks after you?",
+			"Turnip: The rain, it never asked.",
+		}, Words: []string{
 			"Topiary: Both neighbours cut me as they liked.",
 			"Topiary: I am a peacock here and a teapot there.",
 			"Riva: We want to see what grows behind you.",
@@ -151,8 +155,12 @@ var evenAreas = []Area{
 			{"perfects", perfectsInARow(14)},
 			{"healthy", winHealthy(85)},
 		}},
-	{Set: setByID("hedge"), After: "plot", Quest: "tidy_garden", Forks: evenForks("Front Doors", "Back Doors", "Doorbell: Good parcels go to the back, it is quieter."),
-		Supplies: 9, Stages: 10, Gold: 38, Guests: []EnemyKind{streetMonkey, streetClipper}, Words: []string{
+	{Set: setByID("hedge"), After: "plot", Quest: "tidy_garden", Forks: evenForks([]int{3, 6, 9}, "Front Doors", "Back Doors", "Doorbell: Good parcels go to the back, it is quieter."),
+		Supplies: 9, Stages: 10, Gold: 38, Guests: []EnemyKind{streetMonkey, streetClipper}, Hails: []string{
+			"Yes-Bird: Yes.",
+			"Tau: We have not asked anything yet.",
+			"Yes-Bird: Yes.",
+		}, Words: []string{
 			"Twins: We share one sweater and one opinion.",
 			"Tau: Does your paper say the garden is yours?",
 			"Twins: We would rather not talk about it.",
@@ -165,8 +173,12 @@ var evenAreas = []Area{
 			{"perfects", perfectsInARow(14)},
 			{"time", winWithin(time.Minute)},
 		}},
-	{Set: setByID("hall"), After: "hedge", Quest: "ring_once", Forks: evenForks("Floor", "Balcony", "Raised Hand: All in favour of the balcony parcels?"),
-		Supplies: 9, Stages: 10, Gold: 38, Guests: []EnemyKind{hallYesBird, hallPaper, hallDoorbell}, Words: []string{
+	{Set: setByID("hall"), After: "hedge", Quest: "ring_once", Forks: evenForks([]int{2, 7, 9}, "Floor", "Balcony", "Raised Hand: All in favour of the balcony parcels?"),
+		Supplies: 9, Stages: 10, Gold: 38, Guests: []EnemyKind{hallYesBird, hallPaper, hallDoorbell}, Hails: []string{
+			"Raised Hand: I am in favour.",
+			"Riva: In favour of what?",
+			"Raised Hand: They tell us at the end.",
+		}, Words: []string{
 			"Madam Speaker: Every law passes here, even bad ones.",
 			"Riva: Somebody gave the garden away twice.",
 			"Madam Speaker: We all voted for it, as always.",
@@ -278,7 +290,10 @@ var evenSpots = []Spot{
 		Text:  "Yours, it says on both sides.",
 		Later: "Somebody has crossed out both sides.", When: since("gate"),
 	}},
-	{Key: "fence", Name: "The Fence", At: Point{432, 320}, Way: []Point{{184, 348}, {320, 344}}, Host: true, Lines: []string{"Neighbour: It is his fence.", "Other neighbour: It is his fence."}},
+	{Key: "fence", Name: "The Fence", At: Point{432, 320}, Way: []Point{{184, 348}, {320, 344}}, Host: true, Lines: []string{"Neighbour: It is his fence.", "Other neighbour: It is his fence."}, News: []Hearsay{
+		{"gate", "The Surveyor: That fence is crooked, how lovely."},
+		{"gate", "Madam Speaker: The noes have it, and so do I."},
+	}},
 	{Key: "plot", From: "evenship", At: Point{320, 320}, Way: []Point{{184, 348}}},
 	{Key: "curtain", Name: "Window", At: Point{224, 280}, Stop: &Stop{
 		Before: "hedge", At: Point{256, 262}, Touch: Point{256, 262}, Supplies: 5,
@@ -340,7 +355,7 @@ var (
 		{Key: "even_both_smile", Lines: []string{"Tau: Why does nobody go in?", "Neighbour: It would be rude, it is also his."}},
 		{Key: "even_at_the_gate", Lines: []string{"Riva: They have not said a word since she left."}, Button: "Open the gate"},
 		{Key: "even_my_foot", Lines: []string{"Turnip: That was my foot."}},
-		{Key: "even_hush", Lines: []string{"Riva: Somebody here is angry, that is a good sign.", "Emil: Only in the ring are they allowed to be angry."}},
+		{Key: "even_hush", Lines: []string{"Riva: Somebody here is angry, that is a good sign.", "Emil: Only in a fight are they allowed to be angry."}},
 	}}
 	evenMeeting = Scene{Key: "second_gate", Slides: []Slide{
 		{Key: "even_settled", Lines: []string{"Tau: Your papers are the same, please read them.", "Neighbour: She said it is settled, so it is settled."}},
