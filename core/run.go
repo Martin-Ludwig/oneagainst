@@ -402,6 +402,9 @@ func (r *Run) advance(dt time.Duration) {
 		r.roam.beat(r)
 		r.Outcome = Won
 	}
+	if r.rush != nil {
+		r.rush.watch(r)
+	}
 	r.watch(!enemy.Alive() && r.aside == nil)
 }
 

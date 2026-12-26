@@ -2057,7 +2057,6 @@ var Worlds = []World{
 // The boss rush, see rush.go.
 const (
 	TextRush       = "Boss Rush"
-	TextRushRules  = "%d bosses, and %d %% HP back after each"
 	TextRushBest   = "Best time %s"
 	textRushTrial  = "Boss Rush of the first act"
 	textRushShut   = "Opens at 100 % of this act"
@@ -2065,12 +2064,20 @@ const (
 	textRushLost   = "%s stopped you"
 	textRushFirst  = "All bosses beaten, %d gold"
 	textRushRecord = "A new best time"
+	TextRushHeals  = "%d %% HP back after each boss"
 	textRushWon    = "All bosses beaten"
+	textTired      = "%s rests until half HP"
 
 	rushLevel = 7
-	RushHeals = 40 // percent of all HP after every boss
-	RushGold  = 500
+	RushGold  = 500 // for the first win under every rule
 )
+
+// RushRules are the choice before all bosses in a row.
+var RushRules = [...]RushRule{
+	{Name: "Plain", Text: "All bosses in a row", Heals: 40},
+	{Key: "tired", Name: "Tired Arms", Text: "Your most used skill rests until the next boss is at half HP", Heals: 60, Tires: true},
+	{Key: "nerves", Name: "Calm Nerves", Text: "Every Perfect heals 4 HP", Perfect: 4},
+}
 
 // The free roam, see roam.go and trip.go.
 const (
