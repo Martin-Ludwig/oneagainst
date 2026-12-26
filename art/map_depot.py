@@ -97,8 +97,8 @@ def last(open_):
 
 def wheel(turn):
     """A roll of tape as large as a mill. It turns whenever somebody packs, so always."""
-    c = canvas(44, 44, 0); c.pitch = 0; K = rot('z', turn); at = np.array([0, 14, 0])
-    c.tube([at + (9 * np.cos(a), 9 * np.sin(a), 0) for a in np.linspace(0, 6.3, 25)], [3], 'tape'); c.tube([at + (5.4 * np.cos(a), 5.4 * np.sin(a), 1.4) for a in np.linspace(0, 6.3, 17)], [1], 'core')
+    c = Canvas(28, 28, 14, 14, yaw=0, pitch=0); K = rot('z', turn); at = np.zeros(3)                       # as large as on every other map
+    c.tube([at + (8.4 * np.cos(a), 8.4 * np.sin(a), 0) for a in np.linspace(0, 6.3, 25)], [3], 'tape'); c.tube([at + (5.4 * np.cos(a), 5.4 * np.sin(a), 1.4) for a in np.linspace(0, 6.3, 17)], [1], 'core')
     for i in range(3): c.tube([at, at + K @ rot('z', 120 * i) @ np.array([5, 0, 1.])], [.8], 'bark')
     return c.finish(MATS, front=1)[0]
 

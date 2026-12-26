@@ -60,7 +60,7 @@ func TestStartPictures(t *testing.T) {
 func TestOutfitsHavePictures(t *testing.T) {
 	var p core.Profile
 	for scene, want := range map[string]string{"": "hero", "tipped": "hero_brush", "case": "partner_court", "sewing": "partner_plain", "verdict": "hero_brush", "depot": "hero_patch", "feast": "hero_sewn", "tucked": "hero_dusk", "steps": "hero_daybreak",
-		"low": "hero_low", "bench": "hero_splinter", "chairs": "hero_salt"} {
+		"august": "hero_spade", "glass": "hero_knit", "low": "hero_low", "bench": "hero_splinter", "chairs": "hero_salt"} {
 		if p.Seen = []string{"dusk", scene}; scene == "" {
 			p.Seen = nil
 		}

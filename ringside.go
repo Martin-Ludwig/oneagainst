@@ -110,6 +110,8 @@ func (h *hud) ringside(r *core.Run) {
 		h.bung(e.Barrel)
 	case e.Drawers():
 		h.drawers(e)
+	default:
+		h.hosted(r)
 	}
 }
 

@@ -17,7 +17,8 @@ var skillX = [...]float32{70, 207, 433, 570}
 func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	hero, foe := &r.Hero, &r.Enemy.Fighter
 	view.visit(r.Area.Set)
-	view.beside = r.Ring
+	view.beside, view.crate = r.Ring, r.Lid
+	view.drifted = r.Road != nil && r.Road.Drifted
 	view.still, view.nap = r.Paused, r.Enemy.Asleep > 0 || r.Enemy.Dozes > 0 || r.Hall != nil && r.Hall.Tired
 	view.freed = g.Profile.Beaten(r.Area.Set)
 	view.form, view.pose = formOf(r), poseOf(r)
@@ -40,7 +41,10 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 		view.morning = approach(view.morning, r.Enemy.Morning(), 2.5, rl.GetFrameTime())
 		progress = view.morning
 	}
-	view.floor = func() { h.stamped(r.Stamps) }
+	view.floor = func() {
+		h.stamped(r.Stamps)
+		towel(r.Enemy.Whistle)
+	}
 	view.gladly(r)
 	view.draw(hero, foe, progress)
 	view.floor = nil
@@ -239,6 +243,7 @@ func drawTraining(g *core.Game, t *core.Training, view *scene, h *hud) {
 	view.visit(home())
 	view.still, view.greeting, view.moment, view.beside = false, core.Shake{}, core.Moment{}, nil
 	view.freed, view.form, view.pose = false, "", ""
+	view.crate, view.drifted = nil, false
 	view.follow(&t.Hero, &t.Dummy, -1)
 	view.draw(&t.Hero, &t.Dummy, 0.2)
 	h.shade()
@@ -322,7 +327,7 @@ func (h *hud) danger() {
 
 // health shows the HP between the flowers.
 func (h *hud) health(f *core.Fighter, x float32) {
-	if !f.Alive() {
+	if !f.Alive() || f.Safe { // nobody can lose any more
 		return
 	}
 	z, y, c := float32(3), float32(311), ivory

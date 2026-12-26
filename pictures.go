@@ -49,13 +49,13 @@ func townOf(s *core.Spot) string {
 	return "town_" + s.Key
 }
 
-// changingMap is the world whose map looks different after everything that was brought back.
-const changingMap = "depot"
+// changingMaps are the worlds whose map looks different after everything that was brought back.
+var changingMaps = []string{"depot", "august"}
 
 // mapOf names the map of a world as it looks now.
 func mapOf(w *core.World, p *core.Profile) string {
 	name := "map_" + w.ID
-	if n := p.Freed(w); w.ID == changingMap && n > 0 {
+	if n := p.Freed(w); slices.Contains(changingMaps, w.ID) && n > 0 {
 		name += "_" + strconv.Itoa(n)
 	}
 	return name
@@ -64,7 +64,7 @@ func mapOf(w *core.World, p *core.Profile) string {
 // mapsOf names all maps of a world.
 func mapsOf(w *core.World) []string {
 	names := []string{"map_" + w.ID}
-	if w.ID == changingMap {
+	if slices.Contains(changingMaps, w.ID) {
 		for i := range w.Areas {
 			names = append(names, "map_"+w.ID+"_"+strconv.Itoa(i+1))
 		}
@@ -94,9 +94,11 @@ func (s scenery) pictures() []string {
 // extras are the other figures of a boss: what it looks like in another form, or what
 // belongs to it.
 var extras = map[string][]string{"The Surveyor": {"surveyor_short"}, "The Archivist": {"cabinet"},
-	"The Packer":   {"packer_3", "packer_2", "packer_1", "packer_0"},
-	"The Stopper":  {"stopper_leak"},
-	"The Claimant": {"claimant_3", "claimant_2", "claimant_1", "claimant_0"},
+	"The Packer":      {"packer_3", "packer_2", "packer_1", "packer_0"},
+	"The Stopper":     {"stopper_leak"},
+	"The Claimant":    {"claimant_3", "claimant_2", "claimant_1", "claimant_0"},
+	"The Nose Dealer": {"nosedealer_4", "nosedealer_3", "nosedealer_2", "nosedealer_1", "nosedealer_0"},
+	"Nana Flake":      {"summerbox"},
 }
 
 // figuresOf names everybody who lives in an area.

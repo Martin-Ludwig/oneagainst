@@ -2,6 +2,7 @@ package main
 
 import (
 	"slices"
+	"strings"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
@@ -33,7 +34,18 @@ type scenery struct {
 	cheers int        // so many of the stands from the back are people who jump for joy
 	stands []stand    // what stands in it at its own distance; _mid is the sheet of their pictures
 	early  rl.Vector2 // where a very small Hopper has arrived before the hero
+	drift  drift      // what lies on the harder road of a fork
 }
+
+// drift shows that a foe comes from the harder road: something lies around its feet, and
+// more of it is in the air. Without colors it cannot be seen.
+type drift struct {
+	light, dark rl.Color // where the light falls on it, and in the shade
+	speed       float32  // of what is in the air, in pixels per second; less than 0 rises
+}
+
+// snowed is the drift of every place where it snows.
+var snowed = drift{light: rl.Color{R: 246, G: 250, B: 255, A: 255}, dark: rl.Color{R: 142, G: 170, B: 222, A: 255}, speed: 58}
 
 // weather is something small that drifts through the air.
 type weather struct {
@@ -426,6 +438,72 @@ var sceneries = map[string]scenery{
 			{count: 10, vx: -4, vy: -10, size: 4, color: rl.Color{R: 176, G: 244, B: 240, A: 255}, glows: true, flicker: 1.4}, // bubbles
 		},
 	},
+	"Doorstep Pass": {
+		layers: "doors", early: rl.Vector2{X: 26, Y: 286}, light: [2]rl.Color{rl.White, rl.White},
+		day: [3][2]rl.Color{ // the lamps beside the doors go on
+			{{R: 255, G: 252, B: 246, A: 255}, {R: 250, G: 250, B: 255, A: 255}},
+			{{R: 240, G: 240, B: 250, A: 255}, {R: 238, G: 242, B: 255, A: 255}},
+			{{R: 222, G: 216, B: 240, A: 255}, {R: 222, G: 226, B: 250, A: 255}},
+		},
+		night:  rl.Color{R: 40, G: 56, B: 112, A: 255},
+		rays:   [2]float32{0.6, 0.8},
+		flower: "lolly", petals: [2]rl.Color{{R: 255, G: 200, B: 120, A: 255}, {R: 150, G: 226, B: 220, A: 255}},
+		bloom: rl.Color{R: 255, G: 226, B: 170, A: 255}, soul: rl.Color{R: 255, G: 244, B: 216, A: 255},
+		tufts: "beach", stiff: [4]bool{true, true, true, true}, stands: doorsStands, drift: snowed,
+		air: []weather{
+			{count: 40, vx: -11, vy: 20, size: 2.6, color: rl.Color{R: 246, G: 251, B: 255, A: 255}}, // it always snows a little
+		},
+	},
+	"Carrot Market": {
+		layers: "market", early: rl.Vector2{X: 614, Y: 286}, light: [2]rl.Color{rl.White, rl.White},
+		day: [3][2]rl.Color{ // the market is open until the last nose is sold
+			{{R: 255, G: 252, B: 244, A: 255}, {R: 252, G: 250, B: 252, A: 255}},
+			{{R: 255, G: 240, B: 228, A: 255}, {R: 246, G: 240, B: 248, A: 255}},
+			{{R: 246, G: 216, B: 214, A: 255}, {R: 232, G: 220, B: 240, A: 255}},
+		},
+		night:  rl.Color{R: 48, G: 52, B: 104, A: 255},
+		rays:   [2]float32{0.6, 0.9},
+		flower: "lolly", petals: [2]rl.Color{{R: 255, G: 200, B: 120, A: 255}, {R: 150, G: 226, B: 220, A: 255}},
+		bloom: rl.Color{R: 255, G: 214, B: 160, A: 255}, soul: rl.Color{R: 255, G: 240, B: 214, A: 255},
+		tufts: "beach", stiff: [4]bool{true, true, true, true}, stands: marketStands, drift: snowed,
+		air: []weather{
+			{count: 40, vx: -11, vy: 20, size: 2.6, color: rl.Color{R: 246, G: 251, B: 255, A: 255}}, // it always snows a little
+		},
+	},
+	"The Last of July": {
+		layers: "july", early: rl.Vector2{X: 26, Y: 286}, light: [2]rl.Color{rl.White, rl.White},
+		day: [3][2]rl.Color{ // for them it is still July
+			{{R: 255, G: 255, B: 250, A: 255}, {R: 250, G: 252, B: 255, A: 255}},
+			{{R: 250, G: 244, B: 240, A: 255}, {R: 242, G: 244, B: 252, A: 255}},
+			{{R: 244, G: 226, B: 222, A: 255}, {R: 230, G: 230, B: 248, A: 255}},
+		},
+		night:  rl.Color{R: 36, G: 60, B: 116, A: 255},
+		rays:   [2]float32{0.7, 0.9},
+		flower: "lolly", petals: [2]rl.Color{{R: 255, G: 200, B: 120, A: 255}, {R: 150, G: 226, B: 220, A: 255}},
+		bloom: rl.Color{R: 255, G: 232, B: 168, A: 255}, soul: rl.Color{R: 255, G: 246, B: 220, A: 255},
+		tufts: "beach", stiff: [4]bool{true, true, true, true}, stands: julyStands, drift: snowed,
+		air: []weather{
+			{count: 40, vx: -11, vy: 20, size: 2.6, color: rl.Color{R: 246, G: 251, B: 255, A: 255}},                       // it always snows a little
+			{count: 8, vx: 5, vy: -4, size: 5, color: rl.Color{R: 255, G: 240, B: 180, A: 255}, glows: true, flicker: 1.2}, // the lamps on the beach
+		},
+	},
+	"The First of August": {
+		layers: "thaw", early: rl.Vector2{X: 614, Y: 286}, light: [2]rl.Color{rl.White, rl.White},
+		day: [3][2]rl.Color{ // it gets warmer from hit to hit
+			{{R: 255, G: 246, B: 232, A: 255}, {R: 250, G: 244, B: 244, A: 255}},
+			{{R: 255, G: 240, B: 216, A: 255}, {R: 250, G: 238, B: 232, A: 255}},
+			{{R: 255, G: 232, B: 196, A: 255}, {R: 250, G: 230, B: 216, A: 255}},
+		},
+		night:  rl.Color{R: 74, G: 52, B: 84, A: 255},
+		rays:   [2]float32{0.8, 1},
+		flower: "lolly", petals: [2]rl.Color{{R: 255, G: 200, B: 120, A: 255}, {R: 150, G: 226, B: 220, A: 255}},
+		bloom: rl.Color{R: 255, G: 222, B: 150, A: 255}, soul: rl.Color{R: 255, G: 240, B: 200, A: 255},
+		tufts: "beach", stiff: [4]bool{true, true, true, true}, stands: thawStands, drift: snowed,
+		air: []weather{
+			{count: 24, vx: -2, vy: 120, size: 1.6, color: rl.Color{R: 214, G: 238, B: 255, A: 255}, streak: 6},              // everything drips
+			{count: 18, vx: 6, vy: -12, size: 4, color: rl.Color{R: 255, G: 226, B: 140, A: 255}, glows: true, flicker: 1.4}, // summer
+		},
+	},
 	"The Lowest Drawer": {
 		layers: "drawer", freed: true, early: rl.Vector2{X: 24, Y: 286}, light: [2]rl.Color{rl.White, rl.White},
 		day: [3][2]rl.Color{ // it gets lighter with every drawer that is empty
@@ -613,6 +691,20 @@ var looks = map[string]look{
 	"Lightest Sleeper":      {"sootowl", rl.Color{R: 224, G: 206, B: 255, A: 255}},
 	"Leakiest Crate":        {"crate", rl.Color{R: 176, G: 226, B: 255, A: 255}},
 	"Permanent Clip":        {"clip", rl.Color{R: 255, G: 190, B: 190, A: 255}},
+	"Letterbox":             {"letterbox", rl.White},
+	"Sunshade":              {"sunshade", rl.White},
+	"Pepper Mill":           {"peppermill", rl.White},
+	"Beach Ball":            {"beachball", rl.White},
+	"Sir Shovel":            {"sirshovel", rl.White},
+	"The Nose Dealer":       {"nosedealer", rl.White},
+	"The Lifeguard":         {"lifeguard", rl.White},
+	"Nana Flake":            {"nanaflake", rl.White},
+	"Fullest Letterbox":     {"letterbox", rl.Color{R: 255, G: 222, B: 170, A: 255}},
+	"Most Polite Wick":      {"wick", rl.Color{R: 196, G: 232, B: 255, A: 255}},
+	"Loudest Sneeze":        {"peppermill", rl.Color{R: 255, G: 190, B: 176, A: 255}},
+	"Widest Sunshade":       {"sunshade", rl.Color{R: 226, G: 206, B: 255, A: 255}},
+	"Highest Ball":          {"beachball", rl.Color{R: 255, G: 224, B: 160, A: 255}},
+	"Sailor on Holiday":     {"frozensailor", rl.Color{R: 255, G: 226, B: 190, A: 255}},
 }
 
 // greys are the figures that art/grey.py has paled, for the place that lost its colors.
@@ -643,9 +735,13 @@ func lookOf(foe string) look {
 // rings are the radii of the ring that fits around a large figure.
 var rings = map[string]float32{"locust": 108, "mother": 113, "lich": 113, "mantis": 106, "keeper": 118, "mainframe": 118, "magpie": 108, "nightmayor": 113, "ringmaster": 113, "diva": 113, "hush": 113, "oldstag": 113, "quarryking": 118, "lakequeen": 113, "oldcaptain": 108, "puddle": 118,
 	"surveyor": 113, "surveyor_short": 100, "beige": 113, "archivist": 113, "inspector": 118, "gavel": 100,
-	"packer": 118, "stocktaker": 113, "stopper": 118, "claimant": 118, "claimant_3": 118, "claimant_2": 113, "claimant_1": 100}
+	"packer": 118, "stocktaker": 113, "stopper": 118, "claimant": 118, "claimant_3": 118, "claimant_2": 113, "claimant_1": 100,
+	"sirshovel": 113, "lifeguard": 113, "nanaflake": 118}
 
 func ringOf(figure string) float32 {
+	if strings.HasPrefix(figure, "nosedealer") {
+		return 113
+	}
 	if r, ok := rings[figure]; ok {
 		return r
 	}

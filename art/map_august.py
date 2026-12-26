@@ -131,7 +131,7 @@ def paint(open_way=False, stamps=3, glass=False):
     cols = ('sun', 'aqua', 'candy', 'grass', 'coat', 'post', 'cream', 'wool')
     for i in range(9): q = i / 8; T.append((60 + 88 * q, 74 - 40 * q + 5 * np.sin(i * 1.7), door(cols[i % 8], 1.0 - .55 * q, -20), .4))                         # every colour, as far as the hills
     for i, (x, y) in enumerate(((78, 92), (118, 88), (56, 88))): T.append((x, y, door(cols[(i * 3 + 1) % 8], .95, -28), .4))
-    T += [(168, 90, stall('wool', 1), .4), (204, 92, stall('shawl', 2), .4), (152, 112, stall('aqua', 3), .4), (224, 116, stall('shawl', 4), .4), (186, 84, lamp(), .2), (164, 128, lamp(), .2), (216, 134, lamp(), .2), (130, 146, parlour(), .4), (196, 142, person(1), .4)]
+    T += [(168, 90, stall('wool', 1), .4), (204, 92, stall('shawl', 2), .4), (152, 112, stall('aqua', 3), .4), (224, 116, stall('shawl', 4), .4), (186, 84, lamp(), .2), (164, 128, lamp(), .2), (216, 134, lamp(), .2), (AXLE[0], AXLE[1] + 15, stick(), .3), (130, 146, parlour(), .4), (196, 142, person(1), .4)]
     T += [(290, 82, glasshouse(glass), .4), (252, 128, shade('aqua', 1), .4), (300, 114, shade('candy', 2), .4), (238, 158, shade('sun', 3), .4), (252, 88, slide(), .3), (278, 128, caught(), .2)] + [(x, y, hut(m_), .4) for x, y, m_ in ((246, 118, 'candy'), (258, 114, 'sun'), (308, 98, 'aqua'))]
     T += [(x, y, person(w, .3), .4) for x, y, w in ((96, 144, 0), (106, 146, 2), (115, 143, 4), (174, 118, 3), (206, 110, 5), (110, 98, 1))] + [(28, 108, snail_mark(), .3)]
     fr = np.random.default_rng(7); pts = []
@@ -147,12 +147,28 @@ def paint(open_way=False, stamps=3, glass=False):
     top = np.clip(1 - yy / 30, 0, 1)[..., None] * .7; s.a = s.a * (1 - top) + np.array([.86, .90, .97]) * top; return s.a
 
 
+AXLE = (118, 106)
+
+
+def wheel(turn):
+    """A pinwheel from the beach. Somebody stuck it into the snow, and it still turns."""
+    c = Canvas(28, 28, 14, 14, yaw=12, pitch=6); a = np.radians(turn * 90 / 90)
+    for i in range(4):
+        q = a + i * np.pi / 2; d, n = np.array([np.cos(q), np.sin(q), 0]), np.array([-np.sin(q), np.cos(q), 0]); c.poly([d * .5, d * 9.5, d * 6.5 + n * 5.5], ('sun', 'aqua')[i % 2], normal=(.2, .5 - .2 * (i % 2), .8), new=True)
+    c.blob((0, 0, 1), 1.7, 'brass'); return c.finish(WINTER, front=1)[0]
+
+
+def stick():
+    c = canvas(12, 26, 0); c.tube([(0, 0, 0), (0, 15, 0)], [.8], 'wood'); c.blob((0, .6, 0), (4, 1.6, 3), 'snow'); return done(c)
+
+
 def gauss2(a):
     from scipy.ndimage import gaussian_filter
     return gaussian_filter(a, 3)
 
 
-FINDS = dict(
-    postcards=("..............", "...oooooooooo.", "...obbbbbbbbo.", ".ooooooooobbo.", ".oWWWWWWWobbo.", ".oWbbbbSWobbo.", ".oWbSbbbWobbo.", ".oWYYYYYWoooo.", ".oWYYYYYWo....", ".ooooooooo....", ".............."),
-    mitten=("....oooo......", "...oRRRRo.....", "...oRRRRo.oo..", "...oRRRRooRRo.", "...oRRRRoRRRo.", "...oRRRRRRRo..", "...oRRRRRRo...", "...oRRRRRo....", "...oWWWWWo....", "...oWWWWWo....", "....ooooo....."),
-    key=("..............", "..oooo........", ".oGGGGo.......", ".oGooGooooooo.", ".oGooGGGGGGGo.", ".oGGGGooGoGGo.", "..oooo.oGoGo..", ".......oo.o...", "....ooooo.....", "...oGGLGGo....", "....ooooo....."))
+FINDS = dict(                                                                  # what lies by the road, looked at once
+    doormat=("..............", ".oooooooooooo.", "obBbBbBbBbBbo.", "oBbbbbbbbbbBo.", "obbPbPbPbPbbo.", "oBbPPbbPPbbBo.", "obbPbPbPbPbbo.", "oBbbbbbbbbbBo.", "obBbBbBbBbBbo.", ".oooooooooooo.", ".............."),
+    towels=("..............", "...oooooooo...", "..oWWWWWWWWo..", "..oSSSSSSSSo..", ".oooooooooooo.", ".oWWWWWWWWWWo.", ".oGGGGGGGGGGo.", "oooooooooooooo", "oWWWWWWWWWWWWo", "oYYYYYYYYYYYYo", ".oooooooooooo."),
+    parlour=("....W....W....", ".....W....W...", "....W....W....", "...oooooooo...", "..oFFYYFFYFo..", "..oooooooooo..", "...oPbPbPbo...", "....oPbPbo....", ".....oPbo.....", "......oo......", ".............."),
+    silver=("..............", "..............", ".........oooo.", ".....ooooSWSo.", "...ooSSWWSooo.", "..oSSWSoooo...", ".oSWSoo...W...", ".oSSo....WWW..", ".oSWSoo...W...", "..ooSSSo......", "....oooo......"))
