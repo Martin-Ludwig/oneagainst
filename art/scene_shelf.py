@@ -22,6 +22,7 @@ low.SEA = {**low.SEA,
     'blade': (R('0c2c3c', '18505c', '2c8078', '5cb490', 'a8e4b4'), .15, .06), 'blade2': (R('10304c', '1c4c68', '307888', '58a8a4', '98dcc4'), .15, .06), 'tipped': (R('2c5c5c', '509480', '94cc94', 'd4f0b0'), .15, .05),
     'husk': (R('141c30', '283854', '44607c', '7090a0', 'b4ccc8'), .5, .05), 'husk2': (R('2c2434', '54444c', '846c60', 'b49c7c', 'e4d4a8'), .4, .05), 'husk3': (R('241c3c', '443864', '6c5c90', 'a090b8', 'd8d0e4'), .5, .05), 'gaze': (R('2c5ca4', '58a0dc', 'c0f0ff'), .9, .1), 'hollow': (R('0c1020', '141c30', '202c44'), .1, 0),
     'reef': (R('2c2c50', '484c74', '6c7498', '98a4b8', 'ccd8dc'), .1, .06), 'fan': (R('4c3468', '7c5494', 'b080bc', 'd8b0d8', 'f4e0f0'), .1, .06), 'peach': (R('8c5c5c', 'c48c74', 'ecbc94', 'fce4c0'), .1, .06), 'hop': (R('2c3424', '4c6026', '86982a', 'c4c63e', 'f6ee88'), .3, .04), 'hopleg': (R('4c2418', '80401e', 'bc6c26', 'e8a03c'), .3, .04), 'warm': (R('ffc860', 'ffe8a0', 'fffbe0'), 'glow')}
+LAMP = 346
 STATES = ('shelf', 'shelf_lit', 'shelf_top')
 
 
@@ -123,12 +124,14 @@ def reef(seed, lie=0):
     return 72, 48, 20, 8, paint, None
 
 
-def lamp(seed):
+def lamp(size):
     """Her lantern. It stands on a stone, for somebody has thought of whoever comes after her."""
     def paint(c):
-        c.hull((0, 6, 0), crag(5, 13, 8, 11), 'reef'); c.hull((6, 3, 5), crag(8, 9, 5, 7), 'reef'); y = 14; c.hull((0, y, 0), drum(1, 5.4, 14), 'gold'); c.blob((0, y + 7, 0), (4, 5.4, 4), 'warm'); [c.tube([(5 * np.cos(a), y, 5 * np.sin(a)), (5 * np.cos(a), y + 13, 5 * np.sin(a))], [.7], 'gold') for a in np.arange(5) * 1.257 + .3]
-        c.hull((0, y + 14.6, 0), drum(1.8, 5.8, 14, 2), 'gold'); c.tube([(-4, y + 16, 0), (0, y + 23, 0), (4, y + 16, 0)], [.8], 'gold')
-    return 40, 44, 20, 9, paint, (150, 110, 50)
+        S = size; y = 12 * S; post = lambda a: [(5 * S * np.cos(a), y, 5 * S * np.sin(a)), (5 * S * np.cos(a), y + 13 * S, 5 * S * np.sin(a))]
+        c.hull((0, 5 * S, 0), crag(5, 12 * S, 7 * S, 9 * S), 'reef'); c.hull((8 * S, 2 * S, 4 * S), crag(8, 7 * S, 4 * S, 6 * S), 'reef'); c.hull((0, y, 0), drum(1, 5.4 * S, 14), 'gold')
+        c.blob((0, y + 7 * S, 0), (4 * S, 5.4 * S, 4 * S), 'warm'); [c.tube(post(a), [.7], 'gold') for a in np.arange(5) * 1.257 + .3]
+        c.hull((0, y + 14.6 * S, 0), drum(1.8, 5.8 * S, 14, 2 * S), 'gold'); c.tube([(-4 * S, y + 16 * S, 0), (0, y + 23 * S, 0), (4 * S, y + 16 * S, 0)], [.8], 'gold')
+    return 34, 40, 17, 10, paint, (150, 110, 50)
 
 
 def anchor(seed):
@@ -142,8 +145,8 @@ def anchor(seed):
 
 
 def stands(lit, lie):
-    return [(shell, 34, .98, 1.15, 'husk', -20), (grass, 20, .74, 1, lie), (grass, 128, .72, 2, lie), (reef, 676, .96, 1, lie), (grass, 716, .74, 3, lie), (anchor, 566, .60, 2), (grass, 640, .62, 2, lie, True), (shell, 168, .56, .62, 'husk3', 12, 1, True),
-        (grass, 70, .50, 5, lie), (grass, 212, .44, 6, lie), (grass, 500, .44, 7, lie), (shell, 566, .42, .8, 'husk2', -24), (reef, 640, .44, 5, lie), (grass, 132, .38, 8, lie), (shell, 262, .40, .42, 'husk2', 20), (shell, 300, .38, .28, 'husk', -10), (shell, 332, .37, .18, 'husk3', 16), (grass, 598, .34, 9, lie), (grass, 440, .32, 10, lie), (grass, 262, .30, 11, lie)] + ([(lamp, 344, .48, 1)] if lit == 1 else [])
+    return [(shell, 34, .98, 1.15, 'husk', -20), (grass, 20, .74, 1, lie), (grass, 128, .72, 2, lie), (reef, 676, .96, 1, lie), (grass, 716, .74, 3, lie), (anchor, 566, .60, 2), (grass, 640, .62, 2, lie), (shell, 168, .56, .62, 'husk3', 12, 1, True),
+        (grass, 70, .50, 5, lie), (grass, 212, .44, 12, lie), (grass, 290, .46, 6, lie, True), (grass, 500, .44, 7, lie), (shell, 566, .42, .8, 'husk2', -24), (reef, 640, .44, 5, lie), (grass, 132, .38, 8, lie), (shell, 244, .40, .42, 'husk2', 20), (shell, 386, .40, .28, 'husk', -10), (shell, 332, .37, .18, 'husk3', 16), (grass, 598, .34, 9, lie), (grass, 440, .32, 10, lie), (grass, 262, .30, 11, lie)] + ([(lamp, LAMP, .84, .72)] if lit == 1 else [])
 
 
 AIR = dict(shelf=('2c74a4', '58a8c0', '0c2450', '6c9cc4'), shelf_lit=('5ca8c4', '98d4d4', '18406c', '94bccc'), shelf_top=('90d8dc', 'c8f4e8', '2c6c8c', 'b0dce0'))
@@ -190,7 +193,18 @@ def ground(place):
     for PULL, name in ((True, place + '_pull'), (False, place)): low.PLACES[name] = keep; low.FLOORS[name] = low.FLOORS[place]; low.ground(name)
 
 
-def mid(place): low.mid(place); low.mid(place + '_low')
+def light(img):
+    """The lantern is lit: its glass is the brightest spot of the layer, and a warm ring lies around it."""
+    a = img.astype(np.float32) / 255; h, w = a.shape[:2]; yy, xx = np.mgrid[0:h, 0:w]; al = a[..., 3]; col = a[..., :3]
+    brass = (al > .5) & (col[..., 0] > col[..., 2] * 1.05); y, x = (np.nonzero(brass)[0].mean() + 1, np.nonzero(brass)[1].mean()); q = np.hypot(xx - x, yy - y)
+    col[brass] = clamp(col[brass] * (1.5, 1.3, 1)); glass = (((xx - x) / 3.2) ** 2 + ((yy - y) / 4.6) ** 2 < 1) & (al > .5); col[glass] = C('ffdc88'); col[((xx - x) / 1.8) ** 2 + ((yy - y - 1) / 2.8) ** 2 < 1] = C('fffce8')
+    k = np.round(.6 * np.exp(-(q / 14) ** 2) * 9) / 9 * ~glass * (q < w / 2 - 1) * (yy > 0); out = k + al * (1 - k); a[..., :3] = (C('ffc468') * k[..., None] + col * (al * (1 - k))[..., None]) / np.maximum(out, 1e-6)[..., None]; a[..., 3] = out; return (clamp(a) * 255).astype(np.uint8)
+
+
+def mid(place):
+    write = low.write; low.write = lambda n, L, script: write(n, [(*t[:4], light(t[4]), *t[5:]) if t[0] == LAMP else t for t in L], script)
+    try: low.mid(place); low.mid(place + '_low')
+    finally: low.write = write
 
 
 if __name__ == '__main__':
