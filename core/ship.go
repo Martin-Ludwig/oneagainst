@@ -9,15 +9,13 @@ import (
 // Part is something the ship has lost, or something else that was taken away. The boss of an area has it until it is
 // beaten for the first time.
 type Part struct {
-	Key     string // also names its picture
-	Area    string // the id of the area where it is
-	Name    string
-	Clue    string // what it tells about the crash
-	Speaker string // who says the line when it is found
-	Line    string
-	Talk    []string // the whole conversation with whoever had it, instead of the line
-	Log     string   // what the ship writes down about its boss, for whoever reads on
-	Before  Scene    // what is told before anybody looks at it, maybe nothing
+	Key    string // also names its picture
+	Area   string // the id of the area where it is
+	Name   string
+	Clue   string   // what it tells about the crash
+	Lines  []string // what is said when it is found, the last one also stands on the ship
+	Log    string   // what the ship writes down about its boss, for whoever reads on
+	Before Scene    // what is told before anybody looks at it, maybe nothing
 }
 
 // bossKey is the challenge to beat the boss, the first one of every area.
@@ -273,11 +271,7 @@ func (f *Discovery) layout() {
 
 // speak lets the one who had the part say something, and then it goes on.
 func (f *Discovery) speak() {
-	lines := f.Part.Talk
-	if len(lines) == 0 {
-		lines = []string{f.Part.Speaker + ": " + f.Part.Line}
-	}
-	f.Talk.say(lines, f.back)
+	f.Talk.say(f.Part.Lines, f.back)
 }
 
 // Update handles one frame: input first, then time passes.

@@ -26,6 +26,7 @@ func TestTheShipFliesToTheNextWorld(t *testing.T) {
 	press := func(label string) {
 		t.Helper()
 		wait(g, continueAfter+frame)
+		hearOut(g)
 		tap(t, g, label)
 	}
 	press(textExplore)

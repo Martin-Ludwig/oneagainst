@@ -245,9 +245,9 @@ var yesterdayNights = map[string][]Night{
 
 // yesterdayTale is what those ask for who want somebody back.
 var yesterdayTale = Tale{
-	{"supper_ready", "Little one", "Will you tell the big people it's supper?", beatFoes(20, "lane"), Reward{Gold: 420, Supplies: 6}, nil, []string{"Why are the big people so small?"}},
-	{"august_hat", "Nana Flake", "My August is in there, lambs, without a hat!", landCostly(60, "noon"), Reward{Gold: 440, Supplies: 6}, nil, []string{"Home again, a bit sunburnt, the poor lamb."}},
-	{"free_chair", "Emil", "Please keep the chair next to me free.", winFights(15, "supper"), Reward{Gold: 460, Supplies: 6}, nil, []string{"Still free, I checked, thank you."}},
+	{"supper_ready", "Little one", "Will you tell the big people it's supper?", beatFoes(20, "lane"), Reward{Gold: 420, Supplies: 6}, nil, []string{"Little one: Why are the big people so small?"}},
+	{"august_hat", "Nana Flake", "My August is in there, lambs, without a hat!", landCostly(60, "noon"), Reward{Gold: 440, Supplies: 6}, nil, []string{"Nana Flake: Home again, a bit sunburnt, the poor lamb."}},
+	{"free_chair", "Emil", "Please keep the chair next to me free.", winFights(15, "supper"), Reward{Gold: 460, Supplies: 6}, nil, []string{"Emil: Still free, I checked, thank you."}},
 }
 
 // yesterdaySpots lie on four postcards, and the road is a silver trail.
@@ -289,12 +289,12 @@ var yesterdayAchievements = []Achievement{
 
 var yesterdayFinds = []Part{
 	{Key: "torch", Area: "lane", Name: "Torch", Clue: "Night Mayor: Who is Eventide?",
-		Speaker: "Night Mayor", Line: "I'm tired now... take me home, please."},
+		Lines: []string{"Night Mayor: I'm tired now... take me home, please."}},
 	{Key: "calendar", Area: "noon", Name: "Calendar with one page", Clue: "On the page: The day before the first case ever.",
-		Speaker: "Quarry Prince", Line: "Take me along, I want a tomorrow!",
+		Lines:  []string{"Quarry Prince: Take me along, I want a tomorrow!"},
 		Before: Scene{Key: "one_page", Slides: []Slide{{Key: "past_lastpage", Lines: []string{"It was lying under the sand."}}}}},
 	{Key: "blotting", Area: "supper", Name: "Blotting paper", Clue: "Emil, back then: I hope he says yes.",
-		Speaker: "Tablecloth", Line: "Up you get, dears, but one chair stays free."},
+		Lines: []string{"Tablecloth: Up you get, dears, but one chair stays free."}},
 }
 
 // yesterdayVisits come after the finds.

@@ -279,9 +279,9 @@ var depotNights = map[string][]Night{
 
 // depotTale is told by those who help at the ring.
 var depotTale = Tale{
-	{"refund", "Baron Magpie", "There's a receipt in there for me, I'd pay well.", beatFoes(20, "parcel"), Reward{Gold: 260, Supplies: 5}, nil, []string{"One button paid, one button returned, how odd."}},
-	{"awake", "Madame Hush", "Be loud, dear, I have to stay awake.", loudTimes(60, "mail"), Reward{Gold: 280, Supplies: 5}, nil, []string{"I heard every step, dear, and did not mind."}},
-	{"boxes", "Admiral Puddle", "Count the boxes for me, dear crew.", beatFoes(20, "freight"), Reward{Gold: 300, Supplies: 5}, nil, []string{"That many, crew, and I guarded one bath tub."}},
+	{"refund", "Baron Magpie", "There's a receipt in there for me, I'd pay well.", beatFoes(20, "parcel"), Reward{Gold: 260, Supplies: 5}, nil, []string{"Baron Magpie: One button paid, one button returned, how odd."}},
+	{"awake", "Madame Hush", "Be loud, dear, I have to stay awake.", loudTimes(60, "mail"), Reward{Gold: 280, Supplies: 5}, nil, []string{"Madame Hush: I heard every step, dear, and did not mind."}},
+	{"boxes", "Admiral Puddle", "Count the boxes for me, dear crew.", beatFoes(20, "freight"), Reward{Gold: 300, Supplies: 5}, nil, []string{"Admiral Puddle: That many, crew, and I guarded one bath tub."}},
 }
 
 // depotSpots lead from the ship through the door and down the aisles to the letter A.
@@ -341,11 +341,11 @@ var depotAchievements = []Achievement{
 // depotFinds go home, one from every aisle.
 var depotFinds = []Part{
 	{Key: "moon", Area: "parcel", Name: "Second Moon", Clue: "On every crate: Taken by right, never opened.",
-		Speaker: "The Packer", Line: "Ah, hold it by the ribbon, please."},
+		Lines: []string{"The Packer: Ah, hold it by the ribbon, please."}},
 	{Key: "dream", Area: "mail", Name: "Dream", Clue: "The oldest crate: One seat at a table, lost.",
-		Speaker: "The Stocktaker", Line: "Ninety-nine is the furthest I ever got."},
+		Lines: []string{"The Stocktaker: Ninety-nine is the furthest I ever got."}},
 	{Key: "sea", Area: "freight", Name: "Sea", Clue: "The first form: The loser gives up everything.",
-		Speaker: "The Stopper", Line: "My. Legs. Fell. Asleep. Years. Ago."},
+		Lines: []string{"The Stopper: My. Legs. Fell. Asleep. Years. Ago."}},
 }
 
 // depotVisits give back what was found.

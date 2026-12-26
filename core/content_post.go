@@ -145,8 +145,8 @@ var postNights = map[string][]Night{
 
 // postTale is what the two ask for who work there.
 var postTale = Tale{
-	{"flying", "Night Mail", "Letters still flying, bring them, quick quick.", beatFoes(20, "post"), Reward{Gold: 380, Supplies: 5}, nil, []string{"Landed, landed, all landed, thank you."}},
-	{"door", "Inspector Stamp", "I quit, and now I would like to hold a door.", beatFoes(20, "waiting"), Reward{Gold: 400, Supplies: 6}, nil, []string{"I counted 40 people, and one said hello."}},
+	{"flying", "Night Mail", "Letters still flying, bring them, quick quick.", beatFoes(20, "post"), Reward{Gold: 380, Supplies: 5}, nil, []string{"Night Mail: Landed, landed, all landed, thank you."}},
+	{"door", "Inspector Stamp", "I quit, and now I would like to hold a door.", beatFoes(20, "waiting"), Reward{Gold: 400, Supplies: 6}, nil, []string{"Inspector Stamp: I counted 40 people, and one said hello."}},
 }
 
 // postSpots lie around the shell of the snail and before the room with the queue.
@@ -189,12 +189,12 @@ var postAchievements = []Achievement{
 
 var postFinds = []Part{
 	{Key: "key", Area: "post", Name: "Small key", Clue: "Night Mail: One letter, one, he can't sort it.",
-		Speaker: "Night Mail", Line: "No name, never had one, ask around, quick.",
+		Lines: []string{"Night Mail: No name, never had one, ask around, quick."},
 		Before: Scene{Key: "five", Slides: []Slide{
 			{Key: "post_five", Lines: []string{"On the shelf: Five to six.", "Night Mail: That one's his, empty, always empty."}},
 		}}},
 	{Key: "nameless", Area: "waiting", Name: "The parcel", Clue: "Emil: This one has no case and no name.",
-		Speaker: "The String", Line: "Open me at both ends, with everybody watching."},
+		Lines: []string{"The String: Open me at both ends, with everybody watching."}},
 }
 
 var (

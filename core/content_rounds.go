@@ -214,9 +214,9 @@ var roundsAchievements = []Achievement{
 
 var roundsFinds = []Part{
 	{Key: "holder", Area: "kitchen", Name: "Pot holder", Clue: "On the pot holder: For the good one.",
-		Speaker: "The Old Oven", Line: "It is fine, I have no home, it is fine."},
+		Lines: []string{"The Old Oven: It is fine, I have no home, it is fine."}},
 	{Key: "cloth", Area: "crystal", Name: "Rustling cloth", Clue: "It rustles a moment after you move it.",
-		Speaker: "The Echo", Line: "You listened, you listened to me first."},
+		Lines: []string{"The Echo: You listened, you listened to me first."}},
 }
 
 // The openings bring a crate home, and neither of them is wanted there.

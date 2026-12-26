@@ -207,10 +207,10 @@ func init() { maps.Copy(nights, augustNights) }
 
 // augustTale is told by three who hang their notes on the promenade.
 var augustTale = Tale{
-	{"nose", "Little one", "Please bring me a nose that stays on.", walkForks(9, "doors"), Reward{Gold: 280, Supplies: 5}, nil, []string{"Is it crooked? I love it!"}},
-	{"footprints", "Sir Shovel", "Clear the market path, guests may come.", beatFoes(20, "noses"), Reward{Gold: 300, Supplies: 5}, nil, []string{"Hear ye, a guest came, and what fine footprints!"}},
-	{"towel", "The Lifeguard", "Rule 7, no towels left lying about in July.", haltThem(20, "july"), Reward{Gold: 320, Supplies: 5}, nil, []string{"Rule 7 was broken by me, how embarrassing."}},
-	{"scarf", "Nana Flake", "Ask who still needs a scarf in this heat.", winRuns(1, "kitchen"), Reward{Gold: 340, Supplies: 5}, nil, []string{"All my lambs said yes, and the oven too."}},
+	{"nose", "Little one", "Please bring me a nose that stays on.", walkForks(9, "doors"), Reward{Gold: 280, Supplies: 5}, nil, []string{"Little one: Is it crooked? I love it!"}},
+	{"footprints", "Sir Shovel", "Clear the market path, guests may come.", beatFoes(20, "noses"), Reward{Gold: 300, Supplies: 5}, nil, []string{"Sir Shovel: Hear ye, a guest came, and what fine footprints!"}},
+	{"towel", "The Lifeguard", "Rule 7, no towels left lying about in July.", haltThem(20, "july"), Reward{Gold: 320, Supplies: 5}, nil, []string{"The Lifeguard: Rule 7 was broken by me, how embarrassing."}},
+	{"scarf", "Nana Flake", "Ask who still needs a scarf in this heat.", winRuns(1, "kitchen"), Reward{Gold: 340, Supplies: 5}, nil, []string{"Nana Flake: All my lambs said yes, and the oven too."}},
 }
 
 // augustSpots lead from the ship along the promenade over the hills to the beach and
@@ -270,13 +270,13 @@ var augustAchievements = []Achievement{
 // every area ends with a hope. Only the last one ends with the lid.
 var augustFinds = []Part{
 	{Key: "postcards", Area: "doors", Name: "Postcards", Clue: "On every card: We will come back when it is warm.",
-		Speaker: "Sir Shovel", Line: "Pass, honoured guests, the first in years.",
+		Lines:  []string{"Sir Shovel: Pass, honoured guests, the first in years."},
 		Before: Scene{Key: "stamp1", Slides: []Slide{{Key: "stamp1", Lines: []string{"The first stamp falls into the snow."}}}}},
 	{Key: "mitten", Area: "noses", Name: "Red mitten", Clue: "It bought noses for the little ones.",
-		Speaker: "The Nose Dealer", Line: "Ask the Lifeguard about a warm house.",
+		Lines:  []string{"The Nose Dealer: Ask the Lifeguard about a warm house."},
 		Before: Scene{Key: "stamp2", Slides: []Slide{{Key: "stamp2", Lines: []string{"The second stamp comes off with a small pop."}}}}},
 	{Key: "glasskey", Area: "july", Name: "Glass key", Clue: "Rule 13: Somebody has to stay with the snow people.",
-		Speaker: "The Lifeguard", Line: "Rule 13 says careful guests get the key."},
+		Lines: []string{"The Lifeguard: Rule 13 says careful guests get the key."}},
 }
 
 var augustVisits = []Scene{

@@ -69,7 +69,7 @@ func (h *hud) tale(p *core.Profile, part *core.Part) {
 	}
 	h.text(part.Name, 32, 344, 3, 0, gold)
 	y := h.paragraph(part.Clue, 32, 374, 2, 0, wide, ivory)
-	y = h.paragraph(part.Speaker+": "+part.Line, 32, y+3, 2, 0, wide, rl.ColorLerp(ivory, locked, 0.4))
+	y = h.paragraph(part.Lines[len(part.Lines)-1], 32, y+3, 2, 0, wide, rl.ColorLerp(ivory, locked, 0.4))
 	h.text(part.Log, 32, y+3, 2, 0, locked)
 }
 

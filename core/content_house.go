@@ -109,7 +109,7 @@ var houseTale = Tale{
 
 var houseFinds = []Part{
 	{Key: "wallpaper", Area: "house", Name: "Wallpaper", Clue: "On the roll: Hills, washable.",
-		Speaker: "Number 44", Line: "You caught me, would you stay for tea?"},
+		Lines: []string{"Number 44: You caught me, would you stay for tea?"}},
 }
 
 var (

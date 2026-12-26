@@ -19,8 +19,11 @@ func TestEveryAreaHasAPart(t *testing.T) {
 		if a.Challenges[0].Key != bossKey {
 			t.Errorf("%s: the first challenge is not the boss", a.Set.Place)
 		}
-		if !strings.Contains(a.Boss.Name, part.Speaker) && part.Speaker != textShip && neighbors[a.ID] != part.Speaker {
-			t.Errorf("%s: %q does not live there", a.Set.Place, part.Speaker)
+		if !slices.ContainsFunc(part.Lines, func(l string) bool {
+			who, _ := Said(l)
+			return who != "" && (strings.Contains(a.Boss.Name, who) || who == textShip || neighbors[a.ID] == who)
+		}) {
+			t.Errorf("%s: nobody who lives there says anything", a.Set.Place)
 		}
 	}
 	if len(seen) != len(finds) {
@@ -98,6 +101,8 @@ func TestAPartComesBeforeThePack(t *testing.T) {
 	tap(t, g, textContinue)
 	wait(g, continueAfter+frame)
 	tap(t, g, textContinue) // past the part
+	wait(g, slideAfter+frame)
+	g.Update(Input{Back: true}, 0) // and what the boss says
 	pastStory(t, g)
 	wait(g, continueAfter+frame)
 	tap(t, g, textContinue) // and what the boss teaches

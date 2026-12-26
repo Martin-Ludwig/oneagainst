@@ -153,8 +153,8 @@ var guffawNights = map[string][]Night{
 
 // guffawTale is what the town asks for.
 var guffawTale = Tale{
-	{"pies", "Clown", "Sorry, could you test all the pies, please?", beatFoes(20, "fair"), Reward{Gold: 360, Supplies: 5}, nil, []string{"They all fly beautifully, thank you, sorry."}},
-	{"smile", "Straight Man", "If you could make them happy, I might...", beatCheerful(10), Reward{Gold: 380, Supplies: 5}, nil, []string{"I nearly smiled, so please don't..."}},
+	{"pies", "Clown", "Sorry, could you test all the pies, please?", beatFoes(20, "fair"), Reward{Gold: 360, Supplies: 5}, nil, []string{"Clown: They all fly beautifully, thank you, sorry."}},
+	{"smile", "Straight Man", "If you could make them happy, I might...", beatCheerful(10), Reward{Gold: 380, Supplies: 5}, nil, []string{"Straight Man: I nearly smiled, so please don't..."}},
 }
 
 // guffawSpots lie between the ticket booth and the alley with the hats.
@@ -192,9 +192,9 @@ var guffawAchievements = []Achievement{
 
 var guffawFinds = []Part{
 	{Key: "poster", Area: "fair", Name: "Old poster", Clue: "Straight Man: She always had the second half.",
-		Speaker: "The Straight Man", Line: "Not funny, but at last an..."},
+		Lines: []string{"The Straight Man: Not funny, but at last an..."}},
 	{Key: "laugh", Area: "jokes", Name: "The laugh", Clue: "On its crate: Please keep dry.",
-		Speaker: "The Old Laugh", Line: "In my day they knew all my jokes."},
+		Lines: []string{"The Old Laugh: In my day they knew all my jokes."}},
 }
 
 // The openings say who waits there and what the two want from them.

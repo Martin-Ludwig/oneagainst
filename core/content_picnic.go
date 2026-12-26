@@ -123,12 +123,12 @@ var sequels = []Sequel{
 
 // picnicTale is what the new neighbour of the old king asks for in the end.
 var picnicTale = Tale{
-	{"halfhill", "King Ant", "Fourteen of us still camp on his half.", beatFoes(14, "picnic"), Reward{Gold: 360, Supplies: 5}, nil, []string{"All of us moved, and the jam too."}},
+	{"halfhill", "King Ant", "Fourteen of us still camp on his half.", beatFoes(14, "picnic"), Reward{Gold: 360, Supplies: 5}, nil, []string{"King Ant: All of us moved, and the jam too."}},
 }
 
 var picnicFinds = []Part{
 	{Key: "papercrown", Area: "picnic", Name: "Paper crown", Clue: "On the inside: One size fits all kings.",
-		Speaker: "King Ant", Line: "Good, now we and the crumbs read his label."},
+		Lines: []string{"King Ant: Good, now we and the crumbs read his label."}},
 }
 
 var (

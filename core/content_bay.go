@@ -195,8 +195,8 @@ var bayNights = map[string][]Night{
 
 // bayTale is told on the steps of the town.
 var bayTale = Tale{
-	{"ripples", "Mayor", "Find out whether our waves are still there.", beatFoes(20, "shore"), Reward{Gold: 320, Supplies: 5}, nil, []string{"We counted twelve waves, all say good morning."}},
-	{"fence", "Mayor", "We need the fence done before the paint dries.", collectPoints(300, "paint"), Reward{Gold: 340, Supplies: 5}, nil, []string{"Still wet, but we voted that it's finished."}},
+	{"ripples", "Mayor", "Find out whether our waves are still there.", beatFoes(20, "shore"), Reward{Gold: 320, Supplies: 5}, nil, []string{"Mayor: We counted twelve waves, all say good morning."}},
+	{"fence", "Mayor", "We need the fence done before the paint dries.", collectPoints(300, "paint"), Reward{Gold: 340, Supplies: 5}, nil, []string{"Mayor: Still wet, but we voted that it's finished."}},
 }
 
 // baySpots lie around the steps, from where every road begins.
@@ -243,9 +243,9 @@ var bayAchievements = []Achievement{
 
 var bayFinds = []Part{
 	{Key: "sketchbook", Area: "shore", Name: "Sketchbook", Clue: "In the sketchbook: I forget a little more each year.",
-		Speaker: "The Lighthouse Painter", Line: "Ask the town first, I would say in green."},
+		Lines: []string{"The Lighthouse Painter: Ask the town first, I would say in green."}},
 	{Key: "feather", Area: "paint", Name: "Grey feather", Clue: "Flag Bearer: This was pink once.",
-		Speaker: "The Flag Bearer", Line: "To the Mayor, whom you should ask nicely."},
+		Lines: []string{"The Flag Bearer: To the Mayor, whom you should ask nicely."}},
 }
 
 // The openings say who waits there and what the two want from them.

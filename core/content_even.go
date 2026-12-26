@@ -271,9 +271,9 @@ var evenNights = map[string][]Night{
 
 // evenTale is what those ask for who would never complain.
 var evenTale = Tale{
-	{"tidy_garden", "Neighbour", "Tidy my garden, he mustn't know.", beatFoes(20, "plot"), Reward{Gold: 480, Supplies: 6}, nil, []string{"I'm to thank you, and I'm not to know for what."}},
-	{"ring_once", "Doorbell", "One ring would be nice, not that I'd ask.", landCostly(50, "hedge"), Reward{Gold: 500, Supplies: 6}, nil, []string{"Lovely, if a little loud."}},
-	{"somebody_wins", "Madam Speaker", "Show them that one can win against somebody.", winFights(15, "hall"), Reward{Gold: 520, Supplies: 6}, nil, []string{"Three members disagreed over lunch, noted."}},
+	{"tidy_garden", "Neighbour", "Tidy my garden, he mustn't know.", beatFoes(20, "plot"), Reward{Gold: 480, Supplies: 6}, nil, []string{"Neighbour: I'm to thank you, and I'm not to know for what."}},
+	{"ring_once", "Doorbell", "One ring would be nice, not that I'd ask.", landCostly(50, "hedge"), Reward{Gold: 500, Supplies: 6}, nil, []string{"Doorbell: Lovely, if a little loud."}},
+	{"somebody_wins", "Madam Speaker", "Show them that one can win against somebody.", winFights(15, "hall"), Reward{Gold: 520, Supplies: 6}, nil, []string{"Madam Speaker: Three members disagreed over lunch, noted."}},
 }
 
 // wentTo reports whether there was a trip to the area already.
@@ -324,11 +324,11 @@ var evenAchievements = []Achievement{
 
 var evenFinds = []Part{
 	{Key: "deed_left", Area: "plot", Name: "Garden paper", Clue: "On the paper: The garden is yours alone.",
-		Speaker: "Topiary", Line: "Look, each of them has a paper."},
+		Lines: []string{"Topiary: Look, each of them has a paper."}},
 	{Key: "deed_right", Area: "hedge", Name: "Garden paper", Clue: "On the paper: The garden is yours alone.",
-		Speaker: "Twins", Line: "We never told each other."},
+		Lines: []string{"Twins: We never told each other."}},
 	{Key: "old_ballot", Area: "hall", Name: "Old ballot", Clue: "On the ballot: No.",
-		Speaker: "Madam Speaker", Line: "At last somebody said no to me."},
+		Lines: []string{"Madam Speaker: At last somebody said no to me."}},
 }
 
 // evenVisits come after the finds.

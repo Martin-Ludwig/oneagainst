@@ -61,14 +61,15 @@ func TestATalkEnds(t *testing.T) {
 		if !c.Speaking() {
 			t.Fatal("it is over too early")
 		}
-		c.listen(Input{Confirm: true}, frame)
-		c.listen(Input{}, slideAfter)
+		if c.listen(Input{Confirm: true}, frame); c.Speaking() {
+			c.listen(Input{}, slideAfter)
+		}
 	}
 	if c.Speaking() || over != 1 {
 		t.Errorf("over %d times", over)
 	}
 	begin()
-	c.listen(Input{}, slideAfter)
+	c.listen(Input{}, slideAfter+frame)
 	if c.listen(Input{Back: true}, frame); c.Speaking() || over != 2 {
 		t.Error("B does not end it")
 	}
