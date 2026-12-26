@@ -382,6 +382,7 @@ func (p *Profile) award(w *World) []string {
 			names = append(names, a.Name)
 		}
 	}
+	p.openRush(w)
 	return names
 }
 
@@ -396,7 +397,7 @@ type News struct {
 // watch looks for goals that were reached in this frame. cleared is whether an
 // enemy fell.
 func (r *Run) watch(cleared bool) {
-	if r.roam != nil {
+	if r.Passes() {
 		return
 	}
 	p := &r.game.Profile

@@ -1851,6 +1851,24 @@ var Worlds = []World{
 	}},
 }
 
+// The boss rush, see rush.go.
+const (
+	TextRush       = "Boss Rush"
+	TextRushRules  = "%d bosses, and %d %% HP back after each"
+	TextRushBest   = "Best time %s"
+	textRushTrial  = "Boss Rush of the first act"
+	textRushShut   = "Opens at 100 % of this act"
+	textAgain      = "Again"
+	textRushLost   = "%s stopped you"
+	textRushFirst  = "All bosses beaten, %d gold"
+	textRushRecord = "A new best time"
+	textRushWon    = "All bosses beaten"
+
+	rushLevel = 7
+	RushHeals = 40 // percent of all HP after every boss
+	RushGold  = 500
+)
+
 // The free roam, see roam.go and trip.go.
 const (
 	textPrototypes = "Prototypes"
