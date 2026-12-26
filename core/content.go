@@ -303,6 +303,7 @@ const (
 	introShown         = 1600 * time.Millisecond
 	levelUpShown       = 1400 * time.Millisecond
 	continueAfter      = 800 * time.Millisecond // so that no stray tap skips the result
+	lastAfter          = time.Second            // the picture after the end of an act stays so long
 	slideAfter         = 400 * time.Millisecond // the same for the slides of the story
 	fleeConfirm        = 3 * time.Second
 	shakeLasts         = 800 * time.Millisecond
@@ -1158,7 +1159,8 @@ var voices = []string{HeroName, PartnerName, textShip, TextTrader, TextSmith, te
 	"Everybody", "Night Mail", "String", "Quarry King", "Scrapcat", "Miss Beige",
 	"Emil, back then", "Night Mayor", "Quarry Prince", "Tablecloth", "Agreeable",
 	"Undertow", "Note", TextOldCobalt,
-	"Neighbour", "Other neighbour", "Topiary", "Twins"}
+	"Neighbour", "Other neighbour", "Topiary", "Twins",
+	"Polite voice"}
 
 // prologueKey is how it is saved that the prologue was seen. When the prologue has
 // changed so much that old players should see it once more, it gets another number.
@@ -1249,16 +1251,31 @@ var (
 
 // additions are in the order of the story.
 var additions = []addition{
-	{firstFist, ending.Key, "This was after your first trip."},
-	{firstShake, partners.Key, "This was before your first trip with Riva."},
-	{whomToShow, sixOpening.Key, "Ship: My projector can show any person you miss."},
-	{nextDoor, twoBowls.Key, "This was the room that Riva had rented."},
-	{quarrel, "deep", "This was the evening after the quarry."},
-	{oneEvening, chairs, "This was on the evening after you beat the Lake Queen."},
+	{Scene: firstFist, In: ending.Key, Lead: "This was after your first trip."},
+	{Scene: afterRoof, In: ending.Key, Lead: "This was on the roof, after everybody had left.", Last: true},
+	{Scene: firstShake, In: partners.Key, Lead: "This was before your first trip with Riva."},
+	{Scene: whomToShow, In: sixOpening.Key, Lead: "Ship: My projector can show any person you miss."},
+	{Scene: nextDoor, In: twoBowls.Key, Lead: "This was the room that Riva had rented."},
+	{Scene: afterDusk, In: twoBowls.Key, Lead: "This was far away, when Madame Hush fell asleep.", Last: true},
+	{Scene: quarrel, In: "deep", Lead: "This was the evening after the quarry."},
+	{Scene: oneEvening, In: chairs, Lead: "This was on the evening after you beat the Lake Queen."},
+	{Scene: afterLow, In: bathEnding.Key, Lead: "This was at home, while you were on Low Tide.", Last: true},
+	{Scene: afterCase, In: verdict.Key, Lead: "This was somewhere dark, after Case 400.", Last: true},
+	{Scene: afterDepot, In: feastKey, Lead: "This was at the Depot, after you had left.", Last: true},
+	{Scene: afterAugust, In: glassEnding.Key, Lead: "This was the night after August moved in.", Last: true},
+	{Scene: afterCrate, In: deliveries[0].Key, Lead: "This was the night after your first crate.", Last: true},
+	{Scene: afterEcho, In: deliveries[1].Key, Lead: "This was at the cave, a few nights later.", Last: true},
+	{Scene: afterBay, In: bayEnding.Key, Lead: "This was in the graveyard, after Case 150.", Last: true},
+	{Scene: afterPicnic, In: picnicHome.Key, Lead: "This was on board, the night after the picnic.", Last: true},
+	{Scene: afterGuffaw, In: guffawEnding.Key, Lead: "This was outside the ship, after Case 351.", Last: true},
+	{Scene: afterHouse, In: houseEnd.Key, Lead: "This was on the hill, after you had left.", Last: true},
+	{Scene: afterPost, In: postEnding.Key, Lead: "This was in Whitecap, after you opened the parcel.", Last: true},
+	{Scene: afterLetter, In: yesterdayEnding.Key, Lead: "This was on deck, after the last letter.", Last: true},
+	{Scene: afterEven, In: evenEnding.Key, Lead: "This was at Cinder Works, after you left Evenfield.", Last: true},
 }
 
 // lateMakeUp waits for a run after a late quarrel, see afterwards.
-var lateMakeUp = addition{promise, chairs, "This was a few evenings later."}
+var lateMakeUp = addition{Scene: promise, In: chairs, Lead: "This was a few evenings later."}
 
 // evenings are what is said on board before the night, in the order in which it comes: those
 // of the world first, then those that fit anywhere. See day.go.
