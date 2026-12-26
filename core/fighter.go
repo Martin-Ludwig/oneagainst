@@ -20,6 +20,7 @@ type Fighter struct {
 
 	Mirrored bool // its buttons stand the other way round
 
+	Duo     bool  // the hero fights with a partner, see Hers
 	Waiting *Move // left a follow-up for the next move, nil if there is none
 
 	// Only for display.
@@ -81,6 +82,12 @@ func newHero(l Loadout) Fighter {
 		Name: HeroName, HP: heroHP, MaxHP: heroHP, Power: 100, Energy: startEnergy,
 		Chains: equip(l[:]),
 	}
+}
+
+// Hers reports whether the partner of the hero makes the move. Both share everything
+// else, so only the piece that holds the skill decides who steps forward.
+func (f *Fighter) Hers(m *Move) bool {
+	return f.Duo && m != nil && Pieces[PieceFor(m.Skill)].Hers
 }
 
 // Alive reports whether the fighter can still fight.

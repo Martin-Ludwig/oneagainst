@@ -15,6 +15,7 @@ type Loadout [4]string
 type Piece struct {
 	ID    string
 	Kind  string // of the skills it takes
+	Hers  bool   // it belongs to the partner of the hero
 	Name  string
 	Text  string // what the trait does, with a %d for the amount
 	Trait Effect // always at work, the smith makes it stronger
@@ -155,6 +156,7 @@ func (p *Profile) mendEquipment() {
 func (p *Profile) hero(l Loadout) Fighter {
 	f := newHero(l)
 	f.know(p.lore())
+	f.Duo = p.Duo()
 	for i := range f.Chains {
 		f.Chains[i].Gem = p.GemIn(i)
 		f.Traits = append(f.Traits, Pieces[i].trait(p.Level(i)))

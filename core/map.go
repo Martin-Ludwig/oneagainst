@@ -270,7 +270,11 @@ func (m *Map) layout() {
 
 // fly leads to a world for the first time.
 func (g *Game) fly(w *World) {
-	g.tellOnce([]Scene{w.Arrival}, func() { g.showMap(w.Spots[0].Key) })
+	var scenes []Scene
+	if w.After == firstLight.ID { // nobody may miss who comes along
+		scenes = []Scene{ending, unmasking}
+	}
+	g.tellOnce(append(scenes, w.Arrival), func() { g.showMap(w.Spots[0].Key) })
 }
 
 // Action is the index of the large button.

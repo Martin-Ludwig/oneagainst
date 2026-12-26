@@ -50,6 +50,7 @@ func (s *scene) draw(hero, foe *core.Fighter, progress float32) {
 			}
 		}
 	})
+	s.drawMate(hero)
 	s.drawCompany(&s.foe, ff, foe)
 	s.drawCompany(&s.hero, hf, hero)
 	first, second := func() { s.drawActor(&s.foe, ff, foe, hero) }, func() { s.drawActor(&s.hero, hf, hero, foe) }
@@ -296,7 +297,7 @@ func (s *scene) drawCharge(a *actor, f frame, state *core.Fighter) {
 	c, p := lightOf(m), state.Bar.Progress()
 	x, y := a.home+a.x, float32(groundY)
 	tx, ty := x+f.TipX*pixel, y+f.TipY*pixel
-	if m.Cast {
+	if m.Cast || a.shoots(m) {
 		tx, ty = x+f.OffX*pixel, y+f.OffY*pixel
 		size := 20 + 74*p + 6*sin(float32(s.now.Seconds())*24)
 		drawAround(s.glow, tx, ty, size, size, 0, rl.Fade(c, 0.5+0.5*p))
@@ -349,6 +350,8 @@ func (s *scene) drawImpact() {
 				size := (34 + 46*t) * q
 				drawAround(s.glow, from+(p.X-from)*t, 232-26*sin(t*3.14), size, size, 0, rl.Fade(rl.ColorLerp(c, rl.White, 0.35), q))
 			}
+		} else if a.shoots(l.Move) {
+			s.drawShot(a, p, age, c)
 		} else {
 			q := smooth(1 - age/0.22)
 			angle := -50 + age*420
@@ -375,7 +378,10 @@ func (s *scene) drawImpact() {
 // drawFlowers shows the life of a fighter: ten flowers, each a tenth of it.
 // They wilt one after the other, and poison colors those it will take next.
 func (s *scene) drawFlowers(a *actor, f *core.Fighter) {
-	grown := 1 - smooth(a.x*-a.dir/150) // they grow when a new foe arrives
+	grown := float32(1)
+	if a.dir < 0 { // they grow when a new foe arrives
+		grown = 1 - smooth(a.x/150)
+	}
 	if grown <= 0 {
 		return
 	}
@@ -478,10 +484,7 @@ func (s *scene) drawMenu(dim float32, behind func()) {
 	s.drawTufts(times(land, grey), true)
 	if behind != nil {
 		behind()
-		f := loop(s.hero.fig.anim("idle"), s.now, 130*time.Millisecond)
-		drawAround(s.shadow, heroX-4, groundY+1, 120, 26, 0, white(0.75))
-		drawShadow(s.hero.fig.base, f, heroX, groundY, 0.46)
-		drawFrame(s.hero.fig.base, f, heroX, groundY, rl.White)
+		s.drawResting()
 	}
 	s.light(func() { s.drawMotes(true) })
 	s.drawMotes(false)

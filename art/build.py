@@ -8,7 +8,7 @@ import os, re, sys
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from PIL import Image
-import cinder, clock, hero, hopper, wick, bellows, slagback, mother
+import cinder, clock, hero, partner, hopper, wick, bellows, slagback, mother
 import windup, cuckoo, polisher, keeper
 import graveyard, zombie, ghoul, phantom, lich
 import ape, spider, troll, mantis, jungle_props
@@ -393,7 +393,7 @@ if __name__ == '__main__':
           '// the point between the feet; hilt, tip and off are where light gathers.',
           'var atlas = map[string]map[string][]frame{']
     with ProcessPoolExecutor(2) as ex:
-        figs = [('hero', hero.frames(), hero.draw, hero.OX, hero.OY, hero.H)]
+        figs = [(m.__name__, m.frames(), m.draw, m.OX, m.OY, m.H) for m in (hero, partner)]
         for k in ('hopper', 'blue', 'locust'):
             w, h, ox, oy = hopper.KINDS[k]['size']; figs.append((k, hopper.frames(k), hopper.draw, ox, oy, h))
         for m in (wick, bellows, slagback, mother, windup, cuckoo, polisher, keeper, zombie, ghoul, phantom, lich, ape, spider, troll, mantis, scrapcat, doorman, patchwork, mainframe, magpie,

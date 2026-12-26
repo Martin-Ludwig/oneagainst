@@ -124,7 +124,7 @@ Farben: `#F2E8D5` `#FFA437` `#7BE35A` `#FF6AC1`
 
 | Skill | Slot | Zeit, Kraft | Text im Spiel |
 |---|---|---|---|
-| **Blade** | 1 Auto<br>3er-Combo | 0,5 / 0,5 / 0,875 s<br>Kraft +1 / +1 / +3 | Three cuts. The last one hits hard and gives 3 energy. |
+| **Blade** | 1 Auto<br>3er-Combo | 0,5 / 0,5 / 0,875 s<br>Kraft +1 / +1 / +3 | Three hits. The last one hits hard and gives 3 energy. |
 | **Quick Jab** | 1 Auto<br>Einzeln | 0,45 s<br>Kraft +1 | One fast punch. Finished early: 3 more damage. |
 | **Breather** | 2 Heilung<br>Einzeln | sofort<br>CD 14 s | Heal 18 and shake off one debuff.<br>*Next: A hit does 6 more.* |
 | **Recovery** | 2 Heilung<br>Einzeln | 0,9 s<br>Kraft −2<br>CD 14 s | Heal 14, then 2 HP each second for 6 seconds.<br>*Passive: Heals 2 every 5 seconds.*<br>*This fight: All your healing is 20% stronger.* |
@@ -140,7 +140,7 @@ Farben: `#F2E8D5` `#FFA437` `#7BE35A` `#FF6AC1`
 
 - **Blade**
   - *Strike:* Schräger Schnitt über den Gegner, kleine Funken, er zuckt.
-  - *Stab:* Gerader Stich, eine Lichtspitze tritt hinten aus dem Gegner.
+  - *Snap:* Gerader Stich, eine Lichtspitze tritt hinten aus dem Gegner.
   - *Final Blow:* Der Schlag wirft den Gegner einen Schritt zurück, der Boden bebt, die Zahl ist doppelt so groß.
 - **Quick Jab:** Faust und weißer Stern am Kinn, der Kopf ruckt zurück.
 - **Breather:** Der Held atmet sichtbar aus, Blumen zu seinen Füßen gehen auf, ein Debuff fällt als grauer Tropfen ab.

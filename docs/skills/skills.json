@@ -1957,7 +1957,7 @@
    "set": "basic",
    "name": "Blade",
    "slot": "auto",
-   "text": "Three cuts. The last one hits hard and gives 3 energy.",
+   "text": "Three hits. The last one hits hard and gives 3 energy.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -1980,7 +1980,7 @@
      "icon": "A short sword raised at a slant, plain steel, one thin glint."
     },
     {
-     "name": "Stab",
+     "name": "Snap",
      "chargeMs": 500,
      "energy": 1,
      "big": false,

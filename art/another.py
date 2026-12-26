@@ -4,8 +4,8 @@ All poses are those of the hero, so every skill the player wears can be fought b
 stays hidden, and so does everything that would tell who is behind the mask.
 """
 import numpy as np
-import hero
-from hero import OX, OY, W, H, mix, pose
+import champion as hero
+from champion import OX, OY, W, H, mix, pose
 from raster import hexc, rot
 
 R = lambda *c: [hexc(x) for x in c]
@@ -121,6 +121,7 @@ def stills():
     return dict(
         tied=pose(footR=(-3, 0, 4.5), footL=(3.5, 0, -4), pelvis=(0, 19.8, 0), lean=0, wind=.2) | bound,
         tied_sit=pose(**seat, wind=.3, nod=-4) | bound | dict(handR=(12, 31, 10), handL=(6, 18, -9)),
+        sit=pose(**seat, wind=.3, nod=-2) | dict(unarmed=True, handR=(11, 20, 9), handL=(9, 19, -8), eyes='open'),
         bowl=pose(**seat, wind=.6, nod=4) | dict(unarmed=True, bowl=True, handR=(15, 23, 6), handL=(15, 23, -5), eyes='open'),
         wave=pose(footR=(-3, 0, 4.5), footL=(3.5, 0, -4), pelvis=(0, 19.8, 0), lean=0, wind=.5, handR=(9, 41, 12), handL=(2, 18, -9)) | dict(unarmed=True, eyes='open'),
     )

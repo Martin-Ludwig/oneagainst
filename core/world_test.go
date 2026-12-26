@@ -31,6 +31,7 @@ func TestTheShipFliesToTheNextWorld(t *testing.T) {
 	if at(t, g) != shipSpot {
 		t.Fatalf("the story goes on at %q", at(t, g))
 	}
+	g.Profile.Seen = append(g.Profile.Seen, ending.Key, unmasking.Key) // told on the roof
 	press(textFly)
 	for range duskArrival.Slides {
 		press(textContinue)

@@ -39,6 +39,7 @@ type scene struct {
 	nap       bool // the foe sleeps in the middle of it
 	pace      pace
 	hero, foe actor
+	pair      pair
 	stage     int
 	fights    *core.Fighter // with the stage it tells a new foe
 	hush      float32       // 0 is a sunny day, 1 the moment before a finisher
@@ -109,6 +110,7 @@ func newScene() *scene {
 	}
 	s.visit(home())
 	s.hero = actor{fig: s.figure("hero"), tint: rl.White, ring: ringOf("hero"), home: heroX, dir: 1, hp: 1}
+	s.pair = pair{him: s.figure("hero"), her: s.figure("partner")}
 	s.foe = actor{fig: s.figure("hopper"), tint: rl.White, ring: ringOf("hopper"), home: foeX, dir: -1, hp: 1}
 	return s
 }
@@ -126,7 +128,7 @@ func (s *scene) visit(area *core.Set) {
 	}
 	s.visits, s.here, s.fights = area, sceneryOf(area.Place), nil
 
-	stay := append(figuresOf(area), "hero")
+	stay := append(figuresOf(area), "hero", "partner")
 	for name, f := range s.figures {
 		if !slices.Contains(stay, name) {
 			f.unload()
@@ -277,6 +279,7 @@ func (s *scene) follow(hero, foe *core.Fighter, stage int) {
 		s.foe = actor{fig: s.figure(l.figure), tint: l.tint, ring: ringOf(l.figure), home: foeX, dir: -1, hp: 1, x: 190, flowers: 10}
 		s.morning = 1
 	}
+	s.changePlaces(hero, dt)
 	s.act(&s.hero, &s.foe, hero, foe, dt)
 	s.act(&s.foe, &s.hero, foe, hero, dt)
 
@@ -364,15 +367,15 @@ func (s *scene) act(a, other *actor, f, foe *core.Fighter, dt float32) {
 
 	// It creeps closer while the bar fills, strikes and jumps back.
 	target := float32(0)
-	if m := f.Bar.Move; m != nil && f.Alive() && f.Bar.Progress() > 0.72 && !m.Cast {
+	if m := f.Bar.Move; m != nil && f.Alive() && f.Bar.Progress() > 0.72 && a.jumps(m) {
 		target = 40 * smooth((f.Bar.Progress()-0.72)/0.28)
 	}
 	hold := 110 * time.Millisecond
 	if f.Last.Move != nil && f.Last.Move.Big {
 		hold = 260 * time.Millisecond
 	}
-	if f.Alive() && f.Last.Move != nil && f.Last.Age < hold && !f.Last.Move.Cast {
-		target = max(lungeFar-other.x*other.dir, 20)
+	if f.Alive() && f.Last.Move != nil && f.Last.Age < hold && a.jumps(f.Last.Move) {
+		target = max(lungeFar-other.x*other.dir, 20) * a.reach(f.Last.Move)
 		a.x = approach(a.x, target*a.dir, 45, dt)
 	} else {
 		a.x = approach(a.x, target*a.dir, 13, dt)
@@ -560,7 +563,7 @@ func (s *scene) picture(a *actor, f, foe *core.Fighter) frame {
 		return at(fig.anim("down"), float32(a.dead)/float32(420*time.Millisecond))
 	}
 	if f.Last.Move != nil && (foe.Last.Move == nil || f.Last.Age <= foe.Last.Age) {
-		name, step := strike(f), 65*time.Millisecond
+		name, step := a.strike(f.Last.Move), 65*time.Millisecond
 		if f.Last.Move.Big {
 			step = 100 * time.Millisecond
 		}
@@ -582,26 +585,29 @@ func (s *scene) picture(a *actor, f, foe *core.Fighter) frame {
 		return loop(fig.anim("nap"), s.now, 320*time.Millisecond)
 	}
 	if m := f.Bar.Move; m != nil {
-		return at(fig.anim(windUp(m)), f.Bar.Progress()*1.05)
+		return at(fig.anim(a.windUp(m)), f.Bar.Progress()*1.05)
 	}
 	return loop(fig.anim("idle"), s.now, 130*time.Millisecond)
 }
 
 // strike names the animation of the move that just landed.
-func strike(f *core.Fighter) string {
-	m := f.Last.Move
+func (a *actor) strike(m *core.Move) string {
 	switch {
+	case a.shoots(m):
+		return "shoot"
+	case a.guards(m):
+		return "guard"
 	case m.Cast && m.Big:
 		return "erupt"
 	case m.Cast && m.Gives(core.Ally):
 		return "come"
 	case m.Cast:
 		return "cast"
-	case m.Interrupts():
+	case m.Interrupts() && (!a.hers() || m.Skill.ID == "basic_kick"):
 		return "kick"
 	case m.Big:
 		return "final"
-	case m.Stage%2 == 1:
+	case m.Stage%2 == 1 || a.hers():
 		return "stab"
 	}
 	return "slash"
@@ -609,8 +615,12 @@ func strike(f *core.Fighter) string {
 
 // windUp names the animation while m is charging, so that the pose alone tells
 // what is coming.
-func windUp(m *core.Move) string {
+func (a *actor) windUp(m *core.Move) string {
 	switch {
+	case a.shoots(m):
+		return "aim"
+	case a.guards(m):
+		return "shield"
 	case m.Cast && m.Big:
 		return "summon"
 	case m.Cast && m.Gives(core.Ally):
@@ -619,7 +629,7 @@ func windUp(m *core.Move) string {
 		return "gather"
 	case m.Big:
 		return "raise"
-	case m.Stage%2 == 1:
+	case m.Stage%2 == 1 || a.hers():
 		return "draw"
 	}
 	return "wind"

@@ -8,7 +8,7 @@ gems the raw ones. The places are repeated in gear.go.
 import os
 import numpy as np
 from PIL import Image
-import hero
+import champion
 from raster import Canvas, hexc, slab
 from tin import cube
 
@@ -22,7 +22,7 @@ GEMS = {'amber': ramp('7a3208', 'c8641a', 'ffa437', 'ffd070', 'fff3c4'), 'ruby':
         'glass': ramp('184860', '2c88a0', '6cd8e4', 'f8b4dc', 'ffffff'),
         'amethyst': ramp('34105c', '6c28a8', 'b455e6', 'dc9cfc', 'fcecff'),
         'none': ramp('1c1626', '282036', '342a46', '443858', '5a4c70')}
-MATS = dict(hero.MATS, silver=(ramp('3c3a54', '6a6a8a', 'a4a6c0', 'd8dae6', 'ffffff'), .6),
+MATS = dict(champion.MATS, groove=(ramp('2c3454', '4c5a80', '7484a8'), .2), silver=(ramp('3c3a54', '6a6a8a', 'a4a6c0', 'd8dae6', 'ffffff'), .6),
             leather=(ramp('2c1620', '56282c', '8a4634', 'b86c44', 'e0a068'), .2), cloth=(ramp('161c40', '243666', '34568f', '4f84ba', '94c8e2'), .15))
 MATS |= {name: (colors, .7) for name, colors in GEMS.items()}
 circle = lambda n: np.linspace(0, 2 * np.pi, n)
@@ -41,17 +41,19 @@ def stone(c, gem, cy, z, w, h):
         for y in range(-5, 6): c.dot((0, cy + y, z + 5), 2 if abs(y) < 4 else 1, 1, hexc('2a100c'))
 
 def weapon():
-    """A sword from the lower left to the upper right."""
+    """A dagger from the lower left to the upper right: a broad leaf with a groove, horns and a pommel."""
     c = Canvas(78, 84, 39, 42, yaw=0, pitch=0)
     a = np.radians(-45)
-    at = lambda x, y, z: (x * np.cos(a) - y * np.sin(a), x * np.sin(a) + y * np.cos(a), z)  # y runs along the blade
+    at = lambda x, y, z=0: (x * np.cos(a) - y * np.sin(a), x * np.sin(a) + y * np.cos(a), z)  # y runs along the blade
+    prof = [(-10, 5.4), (8, 8.8), (20, 7.4), (42, 0)]
     for s in (-1, 1):
-        c.poly([at(0, -12, 3), at(s * 5, -12, 0), at(s * 5, 34, 0), at(0, 44, 2)], 'steel', normal=(s * .8 + .2, .5 if s < 0 else -.2, .5))
-    c.tube([at(-13, -14, 2), at(0, -12, 4), at(13, -14, 2)], [2.6, 3.4, 2.6], 'trim')
-    for s in (-1, 1): c.blob(at(s * 14, -14, 2), 3.4, 'trim')
-    c.tube([at(0, -15, 1), at(0, -30, 1)], [2.8, 2.6], 'grip')
-    for k in range(4): c.tube([at(-2.6, -18 - k * 3.4, 3), at(2.6, -19.6 - k * 3.4, 3)], [.8, .8], 'leather')
-    c.blob(at(0, -34, 2), 4.6, 'trim')
+        c.new()
+        for (y0, w0), (y1, w1) in zip(prof, prof[1:]): c.poly([at(s * w0, y0, 0), at(0, y0, 2), at(0, y1, 2)] + [at(s * w1, y1, 0)] * (w1 > 0), 'steel', normal=(s * .8 + .2, .5 if s < 0 else -.2, .5), new=False)
+    c.tube([at(0, -7, 3), at(0, 24, 3)], [1.5, .8], 'groove')
+    c.tube([at(-15, -7, 2), at(-9, -12, 3), at(0, -12.6, 4), at(9, -12, 3), at(15, -7, 2)], [1.6, 2.8, 3.6, 2.8, 1.6], 'trim')
+    c.tube([at(0, -15, 1), at(0, -29, 1)], [3.2, 2.9], 'grip')
+    for k in range(4): c.tube([at(-3, -18 - k * 3.4, 3), at(3, -19.6 - k * 3.4, 3)], [.8, .8], 'leather')
+    c.blob(at(0, -33, 2), 5, 'trim')
     return c.finish(MATS, 1)[0]
 
 def gloves():

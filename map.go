@@ -41,9 +41,17 @@ func (h *hud) worldMap(g *core.Game, m *core.Map, view *scene) {
 	h.spotName(p, m)
 	if painted {
 		drawAround(view.shadow, x, y+12, 56, 18, 0, rl.White)
-		step := mapHero[0]
+		i := 0
 		if walks && int(now*10)%2 == 0 || !walks && int(now*2)%2 == 0 {
-			step = mapHero[1]
+			i = 1
+		}
+		step, side := mapHero[i], float32(26)
+		if left {
+			side = -side
+		}
+		if p.Duo() { // right behind him
+			with := mapPartner[1-i]
+			stampMap(t, with, x-side, y+13-with.Height, left, rl.White)
 		}
 		if walks {
 			y -= 4 * pulse(5)

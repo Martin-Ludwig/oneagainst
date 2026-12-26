@@ -106,6 +106,7 @@ func TestTheFinaleTellsItsStoryOnce(t *testing.T) {
 
 	g.showBriefing(firstLight)
 	tap(t, g, textStart)
+	slides(partners.Slides) // this time she fights, too
 	fight(true)
 	atTheRoof()
 	g.Update(Input{Back: true}, 0)
@@ -127,7 +128,7 @@ func TestOlderGamesSeeTheFinale(t *testing.T) {
 		if !ok || s.Slide().Key != first {
 			t.Fatalf("%T instead of the scene %s", g.Screen, first)
 		}
-		tap(t, g, textSkip)
+		g.Update(Input{Back: true}, 0)
 	}
 	win := func() {
 		t.Helper()
@@ -141,6 +142,7 @@ func TestOlderGamesSeeTheFinale(t *testing.T) {
 	skip(ending.Slides[0].Key)
 	g = NewGame(Options{Store: store})
 	g.enter(firstLight)
+	skip(partners.Slides[0].Key)
 	win()
 	if m, ok := g.Screen.(*Menu); !ok || m.Kind != Briefing {
 		t.Errorf("%T, but all of it is known", g.Screen)
