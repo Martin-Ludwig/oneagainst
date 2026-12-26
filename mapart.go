@@ -51,9 +51,9 @@ var mapPartner = [...]rl.Rectangle{
 var mapFinds = map[string]rl.Rectangle{
 	"bottle":     {X: 285, Y: 197, Width: 14, Height: 11},
 	"mould":      {X: 300, Y: 197, Width: 14, Height: 12},
-	"hopper":     {X: 0, Y: 232, Width: 14, Height: 12},
-	"stone":      {X: 15, Y: 232, Width: 14, Height: 12},
-	"wall":       {X: 30, Y: 232, Width: 14, Height: 11},
+	"hopper":     {X: 0, Y: 232, Width: 28, Height: 12},
+	"stone":      {X: 29, Y: 232, Width: 14, Height: 12},
+	"wall":       {X: 44, Y: 232, Width: 14, Height: 11},
 	"gondola":    {X: 285, Y: 197, Width: 14, Height: 10},
 	"pillow":     {X: 300, Y: 197, Width: 14, Height: 10},
 	"chimney":    {X: 0, Y: 232, Width: 14, Height: 10},
@@ -96,11 +96,11 @@ var mapFinds = map[string]rl.Rectangle{
 
 // mapFresh are the same as long as nobody looked at them.
 var mapFresh = map[string]rl.Rectangle{
-	"bottle":     {X: 45, Y: 232, Width: 16, Height: 13},
-	"mould":      {X: 62, Y: 232, Width: 16, Height: 14},
-	"hopper":     {X: 79, Y: 232, Width: 16, Height: 14},
-	"stone":      {X: 96, Y: 232, Width: 16, Height: 14},
-	"wall":       {X: 113, Y: 232, Width: 16, Height: 13},
+	"bottle":     {X: 59, Y: 232, Width: 16, Height: 13},
+	"mould":      {X: 76, Y: 232, Width: 16, Height: 14},
+	"hopper":     {X: 93, Y: 232, Width: 30, Height: 14},
+	"stone":      {X: 124, Y: 232, Width: 16, Height: 14},
+	"wall":       {X: 141, Y: 232, Width: 16, Height: 13},
 	"gondola":    {X: 30, Y: 232, Width: 16, Height: 12},
 	"pillow":     {X: 47, Y: 232, Width: 16, Height: 12},
 	"chimney":    {X: 64, Y: 232, Width: 16, Height: 12},
