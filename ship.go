@@ -43,7 +43,11 @@ func (h *hud) ship(g *core.Game, s *core.Ship, view *scene) {
 		if textWidth(part.Name, 2) > 88 {
 			name = y + 24
 		}
-		h.paragraph(part.Name, x+102, name, 2, 0, 88, color)
+		left := x + 102
+		for _, line := range lines(part.Name, 2, 88) { // a long word begins above the sign
+			left = min(left, x+190-textWidth(line, 2))
+		}
+		h.paragraph(part.Name, left, name, 2, 0, 88, color)
 		h.text(word, x+102, y+66, 2, 0, how)
 	}
 	if at := len(s.Parts) + 2; at < len(s.Buttons) && s.Buttons[at].Label == core.TextBowl {

@@ -215,6 +215,17 @@ Dazu gehören Bilder: die Karte (ein Maler wie `art/map_dusk.py`, angemeldet in 
 - Gemessen, Siege langsamer Spieler von 60 auf den leichten Wegen: 54 bis 60, auf den schweren 32 und 51. Durchschnittliche und gute gewinnen alle. Die Welt dauert zwei Läufe, wenn man nur die Geschichte spielt, und niemand muss für Rang 16 üben.
 - **Bilder:** Landschaften `art/scene_rounds.py`, Karte `art/map_rounds.py`, Standbilder `art/story_rounds.py`. **Ansehen:** `ROUNDS=<Teil> node art/shots/shoot.js dist/web /tmp/shots art/shots/rounds.js`.
 
+**Die achte Welt (Achtung, verrät den neunten Akt):** Marrow Bay, zwei Gebiete und ein Finale. Alle Namen, Texte und Zahlen stehen in `core/content_bay.go`, die Regeln der Bosse in `core/bay.go`, gezeichnet in `bay.go`.
+
+- **Regen** ist der Effekt dieser Welt, der erste Boss bringt ihn bei. Damit wachen auch ältere Skills auf, die darauf gewartet haben.
+- **Der Painter** streicht sich selbst mit nasser Farbe, die ihn heilt. Jeder Treffer wischt etwas davon ab, deshalb helfen viele kleine Treffer mehr als ein großer. Der Tropfen neben ihm steht, solange die Farbe nass ist.
+- **Der Flag Bearer** wird umso stärker, je höher seine Flagge hängt. Ein großer Zug holt sie herunter.
+- **Old Blue** ist zu groß für die Bucht: In festem Takt kommt eine Welle und heilt den, der zuletzt getroffen hat. Das Zeichen in der Mitte zeigt mit einem Ring, wann sie kommt, und mit einem Pfeil, zu wem.
+- **Die Küste verändert sich:** `Profile.Coast` sagt, wie weit, von 0 bis `CoastLooks`. Die Karte hat für jede Stufe ein Bild, und nach dem Finale hängt sie von der Tageszeit ab.
+- **Schwere Wege:** am Strand tiefes Wasser, in der Stadt frische Farbe, im Finale das ferne Blau (`scenery.drift`).
+- Gemessen: Die Welt dauert 5 bis 6,5 Läufe, niemand muss für Rang 17 üben, und auch langsame Spieler gewinnen das Finale.
+- **Bilder:** Landschaften `art/scene_bay.py`, Karte `art/map_bay.py`, Standbilder `art/story_bay.py`, Dinge am Boden `art/bay.py`, Symbole `art/skillicons_shore.py` und `art/skillicons_paint.py`. **Ansehen:** `BAY=<Teil> node art/shots/shoot.js dist/web /tmp/shots art/shots/bay.js`.
+
 **Schlafen:** Gegner der zweiten Welt fallen nicht um, sie schlafen ein (Animation `nap`). Der Night Mayor schläft bei halben HP kurz ein, und ein Treffer mit genug Schaden weckt ihn (`NapHit`, `core/twist.go`).
 
 **Fortschritt einer Welt (seit 0.41.0):** Ist das Finale geschafft, steht auf der Karte unter dem Namen der Welt, wie viel Prozent man hat (`Profile.Completion`). Daneben stehen Achievements und Skills einzeln, wie „3/6“. Die eine Hälfte der Prozente sind die gefundenen Skills der Welt, die andere ihre Achievements, jedes so weit, wie es gekommen ist. Die Challenges zählen dadurch über „Nothing Left“ mit. Es wird abgerundet, 100 % heißt also wirklich alles. Skills mit Effekten aus späteren Welten zählen nicht (`World.lore`), damit eine fertige Welt fertig bleibt.
