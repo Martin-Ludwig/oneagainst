@@ -33,8 +33,9 @@ type Run struct {
 	Scouted int           // steps done of the task of the scouts, 0 if it has none
 	News    []News        // goals reached in this run
 
-	Tide *Tide // nil anywhere but on the world that has them
-	Hall *Hall // the audience, nil anywhere but in the opera at night
+	Tide   *Tide   // nil anywhere but on the world that has them
+	Stamps *Stamps // nil anywhere but where rules are stamped
+	Hall   *Hall   // the audience, nil anywhere but in the opera at night
 
 	Turn  int   // grows whenever another enemy steps up within a stage
 	Twist Twist // the surprise of the boss
@@ -62,6 +63,7 @@ type Run struct {
 	stopped   int  // the same for big moves
 	loud      int  // and for all that was loud
 	knocks    int  // and for the hits at low tide
+	broken    int  // and for all interruptions
 	bossStops int  // big moves of the boss that were interrupted
 	hints     bool // the tides still have to be explained
 	narrow    bool // the last fight was a close one
@@ -107,6 +109,7 @@ func (r *Run) nextStage() {
 // meet leaves a new enemy only what is known here.
 func (r *Run) meet() {
 	r.Enemy.Tide, r.Enemy.Weather = r.Tide, r.Hero.Weather
+	r.lay()
 	l := r.game.Profile.lore()
 	if !l[Burn] {
 		r.Enemy.Power += r.Enemy.Power * r.Area.Cold / 100
@@ -307,6 +310,7 @@ func (r *Run) advance(dt time.Duration) {
 	}
 	r.Intro = max(r.Intro-dt, 0)
 	r.Time += dt
+	r.stamp(dt)
 	if r.Tide != nil {
 		r.Tide.pass(dt)
 		if r.hints && r.Intro == 0 {
@@ -343,10 +347,14 @@ func (r *Run) advance(dt time.Duration) {
 
 	switch {
 	case !hero.Alive():
-		if r.Outcome = Lost; r.roam == nil {
-			r.game.Profile.Defeats++
-			r.game.save()
+		if r.Outcome = Lost; r.roam != nil {
+			break
 		}
+		r.game.Profile.Defeats++
+		if r.Stage == r.Area.Stages && r.Area.Scoutable() { // whoever got to the boss has not come for nothing
+			r.Scouted = r.game.scout(r.Area)
+		}
+		r.game.save()
 	case !enemy.Alive() && r.aside != nil: // the fight goes on
 		r.pause = littlePause
 	case !enemy.Alive():

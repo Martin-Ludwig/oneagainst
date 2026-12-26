@@ -107,6 +107,9 @@ LIDS = {
     'earth': ('38241c 5c3c28 8c6040 b88c5c dcb888 f8e4c0', R('6c2020 a83830 e0583c ff9068 ffc8a0 fff0e0')),
     'frost': ('14285c 24488c 4478bc 7cb0e0 b4dcf4 ecfcff', TIN),
     'storm': ('14143c 28285c 444484 6c6cb0 a4a0d8 dcd8f8', R('6c4c0c a87c14 e8b828 ffe04c fff49c ffffff')),
+    'square': ('3c3410 6c5c18 a88c24 dcb838 f4dc6c fff8c0', R('5c1820 94282c d43840 f8705c ffc0a8 fff0e8')),
+    'alley': ('2c2830 48424c 6c6470 948c94 bcb4b4 e8e0d8', R('5c1018 a01c24 e03038 ff6858 ffb09c ffece0')),
+    'office': ('0c2428 183c3c 2c6054 549074 9ccca0 dcf4d0', BRASS),
     '': ('2a2c34 444850 646a72 868e94 aab2b4 dce2e0', TIN),
 }
 
@@ -202,7 +205,27 @@ def umbrella(u, v):
 def smile(u, v): return 'e6d8ba', [(oval(u, v, -4, -3, 1.8, 2.4) | oval(u, v, 4, -3, 1.8, 2.4), '3a2a44')]
 
 
-STICKERS = {'basic': hopper, 'fire': flame, 'wild': paw, 'ritual': bell, 'clockwork': cog, 'neon': bolt, 'shadow': nightcap, 'illusion': mask, 'mesmer': bubble, 'forest': mushroom, 'earth': shovel, 'frost': flake, 'storm': umbrella, '': smile}
+def ruler(u, v):
+    """A folding rule bent into a square."""
+    fold = [((-9, 9), (-9, -8)), ((-9, -8), (8, -8)), ((8, -8), (8, 5))]; m = np.zeros(u.shape, bool); t = m.copy()
+    for (a, b), (c, d) in fold: m |= seg(u, v, (a, b), (c, d), 2.6)
+    for i in range(-7, 9, 4): t |= (abs(u + 9.6) < 1.6) & (abs(v - i) < .6) | (abs(v + 8.6) < 1.6) & (abs(u - i) < .6) | (abs(u - 7.4) < 1.6) & (abs(v - i) < .6) & (v < 5)
+    return 'a8d878', [(m, 'ffd84c'), (t & m, '4c2c18'), (oval(u, v, -9, -8, 1.5, 1.5) | oval(u, v, 8, -8, 1.5, 1.5), 'c03030')]
+
+
+def bucket(u, v):
+    """The last red, and it drips."""
+    pail = (abs(u) < 9 - (v + 3) * .16) & (v > -3) & (v < 11); hoop = (abs(np.hypot(u / 9, (v + 3) / 9) - 1) < .1) & (v < -3); run = pail & ((abs(u + 5) < 1.6) & (v < 5) | (abs(u - 1) < 1.8) & (v < 8) | (abs(u - 6) < 1.4) & (v < 2))
+    return 'd8d4d0', [(hoop, '606070'), (pail, '888c9c'), (pail & (u < -5), '646878'), (oval(u, v, 0, -3, 9, 2.8), 'd8303c'), (run, 'd8303c'), (oval(u, v, -3, -3.4, 3, .9), 'ff8c78')]
+
+
+def stamped(u, v):
+    """A round stamp, a little crooked."""
+    r = np.hypot(u, v); y = v + .25 * u; box = (abs(u) < 11.4) & (abs(y) < 4)
+    return 'f4ecd0', [((r < 12) & (r > 10) | (r < 8.6) & (r > 7.6), 'c83040'), (box, 'f4ecd0'), (box & ((abs(y) > 2.8) | (abs(u) > 10.2)), 'c83040'), ((abs(y) < 1.2) & (abs(u) < 8.4) & ((u + 40) % 4 < 2.6), 'c83040')]
+
+
+STICKERS = {'square': ruler, 'alley': bucket, 'office': stamped, 'basic': hopper, 'fire': flame, 'wild': paw, 'ritual': bell, 'clockwork': cog, 'neon': bolt, 'shadow': nightcap, 'illusion': mask, 'mesmer': bubble, 'forest': mushroom, 'earth': shovel, 'frost': flake, 'storm': umbrella, '': smile}
 
 
 def lid(name):

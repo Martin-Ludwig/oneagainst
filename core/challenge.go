@@ -23,26 +23,32 @@ type Goal struct {
 
 // Deeds counts what a fighter did that challenges ask for.
 type Deeds struct {
-	Perfects int // moves finished early
-	Streak   int // of them in a row
-	Stopped  int // big moves of the foe that were interrupted
-	Hardest  int // damage of the hardest move
-	Heals    int // healing moves used
-	Hurt     int // HP lost
-	Kept     int // skills used while they were up for sale
-	Big      int // big moves that landed
-	Light    int // moves finished early at high tide
-	Heavy    int // big moves that hurt the foe at low tide
-	Knocks   int // hits at low tide, a big move counts as bigKnock of them
-	Cold     int // slowed foes beaten by a big move
-	Loud     int // perfects, interruptions, big moves that landed and follow-ups used
+	Perfects   int // moves finished early
+	Streak     int // of them in a row
+	Stopped    int // big moves of the foe that were interrupted
+	Hardest    int // damage of the hardest move
+	Heals      int // healing moves used
+	Hurt       int // HP lost
+	Kept       int // skills used while they were up for sale
+	Big        int // big moves that landed
+	Light      int // moves finished early at high tide
+	Heavy      int // big moves that hurt the foe at low tide
+	Knocks     int // hits at low tide, a big move counts as bigKnock of them
+	Cold       int // slowed foes beaten by a big move
+	Objections int // rules lifted by finishing a costly move early
+	Broken     int // moves of the foe that were interrupted
+	Bounced    int // moves that did nothing to a foe who knew them
+	Loud       int // perfects, interruptions, big moves that landed and follow-ups used
 }
 
 // The goals a challenge can have. The text is made from the same number that
 // is checked, so the two cannot differ.
 
 func beatBoss(name string) Goal {
-	return Goal{"Beat the " + strings.TrimPrefix(name, "The "), (*Run).won, noStatus}
+	if !strings.HasPrefix(name, "Miss ") {
+		name = "the " + strings.TrimPrefix(name, "The ")
+	}
+	return Goal{"Beat " + name, (*Run).won, noStatus}
 }
 
 func perfectsInARow(n int) Goal {
@@ -110,6 +116,20 @@ func beatSlowed() Goal {
 	return Goal{"Beat a slowed foe with a big hit", func(r *Run) bool { return r.Hero.Deeds.Cold > 0 }, Slow}
 }
 
+// liftRules asks for objections, see Stamps.
+func liftRules(n int) Goal {
+	return Goal{fmt.Sprintf("Lift %d rules with an objection", n), func(r *Run) bool { return r.Hero.Deeds.Objections >= n }, noStatus}
+}
+
+// winUnder asks to beat the boss while a rule holds.
+func winUnder(rule Rule) Goal {
+	return Goal{fmt.Sprintf("Win while %q holds", ruleTexts[rule].name), func(r *Run) bool { return r.won() && r.Hero.ruled(rule) }, noStatus}
+}
+
+func withoutBounce(boss string) Goal {
+	return Goal{"No skill bounces off " + boss, func(r *Run) bool { return r.won() && r.Hero.Deeds.Bounced == 0 }, noStatus}
+}
+
 // stopBoss counts only the big moves of the boss.
 func stopBoss(n int, text string) Goal {
 	return Goal{text, func(r *Run) bool { return r.bossStops >= n }, noStatus}
@@ -137,6 +157,7 @@ type World struct {
 	Meeting Scene  // before the first fight of the finale
 	Ending  Scene  // after it is won
 	Tides   bool   // all its fights have them, see Tide
+	Serving int    // the number on its board in the beginning, 0 if it has none
 	Host    Tale   // the quests of one person that open the areas one after the other
 	Aims    Aims
 }
@@ -384,12 +405,12 @@ func (r *Run) watch(cleared bool) {
 		return
 	}
 	tally := p.Tallies[world.ID]
-	d := deed{foe: cleared, won: r.won(), perfects: r.Hero.Deeds.Perfects - r.perfects, stopped: r.Hero.Deeds.Stopped - r.stopped, loud: r.Hero.Deeds.Loud - r.loud, knocks: r.Hero.Deeds.Knocks - r.knocks}
+	d := deed{foe: cleared, won: r.won(), perfects: r.Hero.Deeds.Perfects - r.perfects, stopped: r.Hero.Deeds.Stopped - r.stopped, loud: r.Hero.Deeds.Loud - r.loud, knocks: r.Hero.Deeds.Knocks - r.knocks, broken: r.Hero.Deeds.Broken - r.broken}
 	if r.Enemy.Boss {
 		r.bossStops += d.stopped
 	}
 	tally.Perfects += d.perfects
-	r.perfects, r.stopped, r.loud, r.knocks = r.Hero.Deeds.Perfects, r.Hero.Deeds.Stopped, r.Hero.Deeds.Loud, r.Hero.Deeds.Knocks
+	r.perfects, r.stopped, r.loud, r.knocks, r.broken = r.Hero.Deeds.Perfects, r.Hero.Deeds.Stopped, r.Hero.Deeds.Loud, r.Hero.Deeds.Knocks, r.Hero.Deeds.Broken
 	if cleared {
 		tally.Foes++
 		if r.narrow {
@@ -419,9 +440,13 @@ func (r *Run) watch(cleared bool) {
 	if !fresh && d == (deed{}) && r.Outcome == Fighting { // nothing below counts anything else, and it is too much for every frame
 		return
 	}
+	half := p.halves(r.Area.ID)
 	for _, q := range p.advance(r.Area.ID, d) {
 		r.News = append(r.News, News{Text: q.Text, Quest: true})
 		fresh = true
+	}
+	if line := p.halves(r.Area.ID); line != half && line != "" && !r.Enemy.Boss {
+		r.say(line)
 	}
 	for _, name := range p.award(world) {
 		r.News = append(r.News, News{Text: name, World: true})

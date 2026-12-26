@@ -18,7 +18,8 @@ type Fighter struct {
 	Chains []Chain  // one per skill, the first is the auto attack
 	Traits []Effect // of the equipment, always at work
 
-	Tide *Tide // that both fight in, nil anywhere but on the world that has them
+	Tide   *Tide   // that both fight in, nil anywhere but on the world that has them
+	Stamps *Stamps // the rules on the floor, the same way
 
 	Weather *Weather // of the free map, nil anywhere else
 
@@ -45,6 +46,11 @@ type Fighter struct {
 	announces bool          // shows its instant skills in the bar first
 	drifts    bool          // its shield is loose at high tide, and it is slow at low tide
 	even      bool          // no tide changes how long its big moves take
+	before    *Skill        // that landed last
+	Form      int           // 1 stretched, -1 pulled together, 0 for whoever does neither
+	Coat      string        // the color of the skill that hurt it last, if it takes them on
+	mimics    bool          // so a repeated skill does nothing to it as long as that is a rule
+	Cabinet   *Cabinet      // nil if it has none
 }
 
 // Hit is a change of HP that is still shown.
@@ -60,7 +66,9 @@ type Hit struct {
 type Landing struct {
 	Move     *Move // nil if there was none
 	Early    bool  // the player finished it early
-	Missed   bool  // blinded, or it met a decoy
+	Missed   bool  // blinded, or it met a decoy, or it bounced
+	Bounced  bool  // off a foe that knows this skill already
+	Share    int   // percent of the damage that the rules on the floor have left
 	Resisted bool  // the foe cannot be interrupted again so soon
 	Heavy    bool  // a big move that landed at low tide
 	Damage   int   // of the move itself, before the shield
@@ -147,7 +155,7 @@ func (f *Fighter) CanPress(i int) bool {
 		return false
 	}
 	energy, chain := f.Ahead(i)
-	return chain.Cooldown == 0 && chain.Sold == 0 && energy+chain.Next().Energy >= 0
+	return chain.Cooldown == 0 && chain.Sold == 0 && energy+f.Price(chain.Next()) >= 0
 }
 
 // Ahead returns the energy and the chain of skill i as they are when it is
@@ -156,7 +164,7 @@ func (f *Fighter) CanPress(i int) bool {
 func (f *Fighter) Ahead(i int) (energy int, chain Chain) {
 	energy, chain = f.Energy, f.Chains[i]
 	if f.Bar.InZone() && !f.atOnce(i) {
-		energy = addEnergy(energy, f.Bar.Move.Energy)
+		energy = addEnergy(energy, f.Price(f.Bar.Move))
 		if i == f.charging {
 			chain.step()
 		}
@@ -310,7 +318,7 @@ func (f *Fighter) rest() {
 		c.Stage, c.left, c.On = 0, 0, false
 	}
 	f.states = [statusCount]state{}
-	f.steady, f.Waiting = 0, nil
+	f.steady, f.Waiting, f.before = 0, nil, nil
 }
 
 // advance lets time pass: first for what works on the fighter, then for the bar.

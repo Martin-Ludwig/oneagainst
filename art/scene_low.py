@@ -19,6 +19,8 @@ from scene_cinder import Sheet
 from tide import SEA as BASE, leaf, ring
 
 SEA = BASE | {'deepleaf': (R('0c3830', '1c5c44', '3c8854', '78b464'), .1, .1)}
+SCRIPT = 'scene_low.py'                         # scene_case.py paints with these tools too and fills the tables with its own places
+FLOORS, FRONTS = {}, {}
 
 G0, GH, H = 216, 270, 300                       # where the ground begins, how high its picture is, and that of the sky
 YY, XX = np.mgrid[0:H, 0:W].astype(float)
@@ -291,7 +293,7 @@ PLACES = {   # near and far air, darkest tone, tone in the shade, then what stan
 def mid(place):
     near, away, dark, shade, all_ = PLACES[place]
     with ProcessPoolExecutor(3) as ex: done = [j.result() for j in [ex.submit(thing, fn, a) for fn, *a in all_]]
-    write(place, [(x, k, k, False, depth.misty(img, k, C(near), C(away), C(dark), C(shade), .80, .62), ox, oy) for x, k, img, ox, oy in done], 'scene_low.py')
+    write(place, [(x, k, k, False, depth.misty(img, k, C(near), C(away), C(dark), C(shade), .80, .62), ox, oy) for x, k, img, ox, oy in done], SCRIPT)
 
 
 # ---------------------------------------------------------------- the ground
@@ -303,7 +305,8 @@ def ground(place):
 
     def tiles(size, deep, shift=0.):
         row = np.floor(v / deep); a = u / size + shift * (row % 2); col = np.floor(a); return r.random((500, 300))[row.astype(int) % 500, (col.astype(int) + 150) % 300], np.minimum(a - col, 1 - a + col) * size / d, np.minimum(v / deep - row, 1 - v / deep + row) * deep / d * 1.4, row, col
-    if place == 'moss':
+    if place in FLOORS: img = FLOORS[place](locals())
+    elif place == 'moss':
         img = pick(.18 + .5 * fine + .3 * (big - .5) + .24 * pool, '14342c', '1c4c38', '2c6844', '448450', '70a45c', 'a8c874'); sand = clamp((mid_ - .56) * 7); s = pick(.3 + .5 * fine + .2 * pool, '3c4434', '5c5c40', '84784c', 'b49c64'); img = np.where(sand[..., None] > .5, s, img)
         for i in range(7): c = -70 + 24 * i + 8 * np.sin(v / 40 + i * 2) + v * .05 * (i - 3); q = np.abs(u - c) / (2.8 + np.sin(i)); m = q < 1; img[m] = pick(.35 + .5 * (1 - q) + .2 * fine, '20241c', '3c3828', '5c5038', '84704c')[m]     # roots
     elif place == 'quarry':
@@ -332,9 +335,15 @@ def ground(place):
 
 # ---------------------------------------------------------------- in front of the lens, and the light
 
+NEAR = {'moss': ('0c2c28', '2c5c40'), 'quarry': ('2c2038', '6c5060'), 'lake': ('10244c', '4c7ca4'), 'mast': ('100c20', '3c3050'), 'bath': ('2c1c38', '6c4c5c')}
+# color, where the light comes from, the first angle and the step to the next
+RAYS = {'moss': ('e8ffb0', 96, -30, 50, 11), 'quarry': ('ffe0a0', 176, 18, 130, 7), 'lake': ('90ffe0', 90, -40, 40, 13), 'mast': ('ffc090', 4, 40, -20, 8), 'bath': ('fff0b0', 20, 30, -14, 8)}
+
+
 def near(place):
-    s = Sheet(200); r = np.random.default_rng(12); a, b = {'moss': ('0c2c28', '2c5c40'), 'quarry': ('2c2038', '6c5060'), 'lake': ('10244c', '4c7ca4'), 'mast': ('100c20', '3c3050'), 'bath': ('2c1c38', '6c4c5c')}[place]
-    if place in ('moss', 'bath'):                                                                                                                  # weed that grows on both sides
+    s = Sheet(200); r = np.random.default_rng(12); a, b = NEAR[place]
+    if place in FRONTS: FRONTS[place](s, r, a, b)
+    elif place in ('moss', 'bath'):                                                                                                                  # weed that grows on both sides
         for i in range(260):
             x = r.random() * W; e = abs(x - W / 2) / (W / 2)
             if r.random() > .06 + .9 * e ** 2: continue
@@ -348,9 +357,9 @@ def near(place):
 
 
 def rays(place):
-    h, w = 90, 180; yy, xx = np.mgrid[0:h, 0:w].astype(float); v = np.zeros((h, w)); col, sx, sy = {'moss': ('e8ffb0', 96, -30), 'quarry': ('ffe0a0', 176, 18), 'lake': ('90ffe0', 90, -40), 'mast': ('ffc090', 4, 40), 'bath': ('fff0b0', 20, 30)}[place]
+    h, w = 90, 180; yy, xx = np.mgrid[0:h, 0:w].astype(float); v = np.zeros((h, w)); col, sx, sy, first, step = RAYS[place]
     ang = np.degrees(np.arctan2(yy - sy, xx - sx)); r = np.random.default_rng(3)
-    for i in range(8): a0 = {'moss': 50, 'quarry': 130, 'lake': 40, 'mast': -20, 'bath': -14}[place] + i * {'moss': 11, 'lake': 13}.get(place, 8 if place != 'quarry' else 7); v += r.uniform(.4, 1) * np.exp(-((ang - a0) / r.uniform(1.6, 3.4)) ** 2)
+    for i in range(8): a0 = first + i * step; v += r.uniform(.4, 1) * np.exp(-((ang - a0) / r.uniform(1.6, 3.4)) ** 2)
     v *= np.exp(-np.hypot(xx - sx, yy - sy) / 110) * clamp((h - yy) / 34); save(place + '_rays', np.broadcast_to(C(col), (h, w, 3)) * 1., clamp(gf(v, 1.1) * .55))
 
 
