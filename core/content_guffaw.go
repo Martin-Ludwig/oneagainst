@@ -80,11 +80,11 @@ var (
 var guffawAreas = []Area{
 	{Set: setByID("fair"), After: "picnic", Moody: true, Forks: guffawForks("Quiet", "Crowded", "Emil: In a crowd somebody always drops a parcel.", 4, 6, 9),
 		Supplies: 9, Stages: 10, Gold: 34, Opening: fairOpening, Guests: []EnemyKind{seriousMonkey, hatRabbit}, Words: []string{
-			"The Straight Man: I begin a joke and nobody ends it.",
-			"The Straight Man: My partner left, and I need an answer.",
+			"The Straight Man: I begin a joke, and nobody...",
+			"The Straight Man: My partner left, and since then...",
 			"Tau: Riva, do you know a good one?",
 			"Riva: Only the one about your cooking.",
-			"The Straight Man: Answer me, and I tell you where it hides.",
+			"The Straight Man: End it, and I show you where it...",
 		}, Challenges: []Challenge{
 			{"boss", beatBoss("Straight Man")},
 			{"answer", answerHim(3)},
@@ -94,10 +94,10 @@ var guffawAreas = []Area{
 		}},
 	{Set: setByID("jokes"), After: "fair", Quest: "pies", Moody: true, Forks: guffawForks("Wide", "Narrow", "Emil: The big parcels got stuck in the narrow lane.", 2, 3, 8),
 		Supplies: 9, Stages: 10, Gold: 34, Opening: jokesOpening, Guests: []EnemyKind{squib, cardShark, ticketMan}, Words: []string{
-			"The Old Laugh: I am the laugh this town lost.",
-			"Tau: Good, the town is waiting for you.",
-			"The Old Laugh: They do not get a single joke of mine.",
-			"Riva: So you laugh at their hats.",
+			"The Old Laugh: In my day I was this town's laugh.",
+			"Tau: Good, they're all waiting for you.",
+			"The Old Laugh: Not one joke of mine do they get.",
+			"Riva: So you laugh at their hats instead.",
 			"The Old Laugh: I laugh until they laugh along.",
 		}, Challenges: []Challenge{
 			{"boss", beatBoss("Old Laugh")},
@@ -161,7 +161,7 @@ var guffawTale = Tale{
 var guffawSpots = []Spot{
 	{Key: "lawn", Name: "Tiebreaker", At: Point{86, 316}},
 	{Key: "booth", Name: "Ticket Booth", At: Point{236, 292}, Host: true, Lines: []string{"Clown: Please enjoy yourself, but quietly."}, News: []Hearsay{
-		{"fair", "Clown: He told me half a joke, that is a start."},
+		{"fair", "Clown: He told me half a joke, that's a start."},
 		{"jokes", "Clown: Please enjoy yourself, and do it loudly."},
 	}},
 	{Key: "coaster", Name: "Roller coaster", At: Point{212, 232}, Stop: &Stop{
@@ -200,7 +200,7 @@ var guffawFinds = []Part{
 // The openings say who waits there and what the two want from them.
 var (
 	fairOpening = Scene{Key: "never_off", Slides: []Slide{
-		{Key: "never_off", Lines: []string{"Squib: I am a firecracker, and I have never gone off.", "Riva: There is no hurry."}},
+		{Key: "never_off", Lines: []string{"Squib: I am a firecracker, and I have never gone off.", "Riva: There's no hurry."}},
 	}}
 	jokesOpening = Scene{Key: "know_this", Slides: []Slide{
 		{Key: "know_this", Lines: []string{"Old Joke: Stop me if you know this one.", "Tau: I know this one."}},
@@ -211,8 +211,8 @@ var (
 	guffawArrival = Scene{Key: "guffaw", Slides: []Slide{
 		{Key: "giggle", Lines: []string{"Ship: This crate laughed at my landing.", "Ship: It is the laugh that Guffaw lost in Case 351."}},
 		{Key: "straight", Lines: []string{"Tau: Would you like to have your laugh back?", "Clown: Yes, please, we would enjoy that."}},
-		{Key: "escapes", Lines: []string{"Tau: This time I asked first.", "Riva: You did, and now it is running away."}},
-		{Key: "hatcloud", Lines: []string{"Clown: It is laughing at our hair, not at our jokes.", "Clown: Here every quarrel ends in a pie fight."}},
+		{Key: "escapes", Lines: []string{"Tau: This time I asked first.", "Riva: You did, and now it's running away."}},
+		{Key: "hatcloud", Lines: []string{"Clown: It's laughing at our hair, not at our jokes.", "Clown: Here every quarrel ends in a pie fight."}},
 		{Key: "tent", Lines: []string{"Clown: Ask the Straight Man, he waits for it as well."}},
 	}}
 	// guffawEnding tells the joke about the king to its end, and the one about the soup never.
@@ -221,13 +221,13 @@ var (
 		{Key: "waits", Lines: []string{"Old Laugh: He wanted to be on time."}},
 		{Key: "waits", Stands: 2 * time.Second},
 		{Key: "bang", Lines: []string{"Squib: Was that me?"}},
-		{Key: "everybody", Lines: []string{"Clown: That is not our old laugh.", "Riva: No, this one is new."}},
+		{Key: "everybody", Lines: []string{"Clown: That's not our old laugh.", "Riva: No, this one's new."}},
 		{Key: "everybody", Lines: []string{"Clown: You were the champion who never laughed.", "Tau: I should have asked what it was about."}},
-		{Key: "firstrow", Lines: []string{"Old Laugh: Then I am free, is this seat taken?"}},
+		{Key: "firstrow", Lines: []string{"Old Laugh: Then I am free, is that seat taken?"}},
 		{Key: "door", Lines: []string{"Straight Man: Why did the soup cross the ring?", "Giggles: I know how that joke ends."}},
 		{Key: "case351", Lines: []string{"Case 351, one laugh.", "Returned, slightly used."}},
-		{Key: "cork", Lines: []string{"Tau: There is a cork in this wall.", "Riva: I did not want my light to wake you."}},
-		{Key: "cork", Lines: []string{"Riva: I told you that I never dared to knock.", "Tau: You could have pulled the cork."}},
+		{Key: "cork", Lines: []string{"Tau: There's a cork in this wall.", "Riva: Didn't want my light to wake you."}},
+		{Key: "cork", Lines: []string{"Riva: I told you I never dared to knock.", "Tau: You could have pulled the cork."}},
 	}}
 	guffawVisits = []Scene{guffawEnding}
 )
@@ -248,9 +248,9 @@ var (
 	guffawEvenings = []lineOfDay{
 		{Key: "act11_ceiling", World: "guffaw", Lines: []string{"Tau: Why is there pie on the ceiling?", "Riva: They wanted to thank me."}, When: func(p *Profile) bool { return p.LostInARow > 0 && !p.beaten("jokes") }},
 		{Key: "act11_soup", World: "guffaw", Lines: []string{"Tau: Why did the soup cross the ring?", "Riva: Because you left the lid off."}, When: since("jokes")},
-		{Key: "act11_king", World: "guffaw", Lines: []string{"Emil: I do not understand the joke about the king.", "Riva: Nobody does, that is why it is old."}, When: since("jokes")},
+		{Key: "act11_king", World: "guffaw", Lines: []string{"Emil: Sorry, I don't get the king joke.", "Riva: Nobody does, that's why it's old."}, When: since("jokes")},
 	}
 	guffawMornings = []lineOfDay{
-		{Key: "morning_pie", World: "guffaw", Lines: []string{"Clown: We threw you breakfast, it is on the hatch."}},
+		{Key: "morning_pie", World: "guffaw", Lines: []string{"Clown: We threw you breakfast, it's on the hatch."}},
 	}
 )

@@ -41,16 +41,16 @@ const (
 	nodsKey  = "nods"
 	risenKey = "risen"
 
-	textTheyClap    = "Emil: They clap louder when you repeat yourself."
+	textTheyClap    = "Emil: Sorry, they clap louder when you repeat."
 	textTooMuch     = "Riva: That was too much applause."
 	textIAmBoth     = "Topiary: I am both at once, please do not look."
 	textThisSleeve  = "Twins: This sleeve is mine, and so is that one."
 	textWasThatANo  = "Madam Speaker: Was that a no, did I hear a no?"
 	textTakeAShield = "Neighbour: Take a shield, it worked for my beans."
-	textHurryUp     = "Other neighbour: Hurry up, that is how I grow peas."
+	textHurryUp     = "Other neighbour: Hurry up, that's how I grow peas."
 	textYesYes      = "The Nod: Yes, yes, of course, and also yes."
-	textOnlyNods    = "Riva: He only nods at what he has seen before."
-	textThinkAbout  = "Tau: I would like to think about it."
+	textOnlyNods    = "Riva: He only nods at what he's seen before."
+	textThinkAbout  = "Tau: I'd like to think about it."
 )
 
 // nodsBetter are the percents of his HP that the last boss gets back for what he has seen
@@ -145,9 +145,9 @@ var evenAreas = []Area{
 		}, Words: []string{
 			"Topiary: Both neighbours cut me as they liked.",
 			"Topiary: I am a peacock here and a teapot there.",
-			"Riva: We want to see what grows behind you.",
+			"Riva: We want to see what's behind you.",
 			"Topiary: Nobody may go in, it would be rude.",
-			"Tau: Then we will be rude.",
+			"Tau: Then we'll be rude.",
 		}, Challenges: []Challenge{
 			{"boss", beatBoss("Topiary")},
 			{"nods", switchInTime(5)},
@@ -180,10 +180,10 @@ var evenAreas = []Area{
 			"Raised Hand: They tell us at the end.",
 		}, Words: []string{
 			"Madam Speaker: Every law passes here, even bad ones.",
-			"Riva: Somebody gave the garden away twice.",
+			"Riva: The garden's been given away twice.",
 			"Madam Speaker: We all voted for it, as always.",
-			"Tau: Did nobody say no?",
-			"Madam Speaker: I wait for that, so convince me.",
+			"Tau: Didn't anyone say no?",
+			"Madam Speaker: I wait for that, any objections?",
 		}, Challenges: []Challenge{
 			{"boss", beatBoss("Madam Speaker")},
 			{"no", voteNo(5)},
@@ -215,11 +215,11 @@ var secondGate = Area{
 	},
 	After: "hall", Quest: "somebody_wins", Stages: 1, Gold: 14, Duel: true,
 	Words: []string{
-		"The Nod: The ship sent me to keep it quiet here.",
+		"The Nod: Yes, I was sent to keep it quiet.",
 		"Tau: They should talk about the garden.",
-		"The Nod: You are right, and nobody should talk.",
-		"Riva: He agrees even faster than you do, Tau.",
-		"The Nod: I nod until everybody is calm again.",
+		"The Nod: Yes, very right, so nobody should.",
+		"Riva: He agrees even faster than you, Tau.",
+		"The Nod: Yes, and I nod until all is calm.",
 	},
 	Challenges: []Challenge{
 		{bossKey, beatBoss("Nod")},
@@ -290,7 +290,7 @@ var evenSpots = []Spot{
 		Text:  "Yours, it says on both sides.",
 		Later: "Somebody has crossed out both sides.", When: since("gate"),
 	}},
-	{Key: "fence", Name: "The Fence", At: Point{432, 320}, Way: []Point{{184, 348}, {320, 344}}, Host: true, Lines: []string{"Neighbour: It is his fence.", "Other neighbour: It is his fence."}, News: []Hearsay{
+	{Key: "fence", Name: "The Fence", At: Point{432, 320}, Way: []Point{{184, 348}, {320, 344}}, Host: true, Lines: []string{"Neighbour: It's his fence.", "Other neighbour: It's his fence."}, News: []Hearsay{
 		{"gate", "The Surveyor: That fence is crooked, how lovely."},
 		{"gate", "Madam Speaker: The noes have it, and so do I."},
 	}},
@@ -338,7 +338,7 @@ var evenVisits = []Scene{
 	}},
 	{Key: "both_papers", After: "hedge", Slides: []Slide{
 		{Key: "even_papers_apart", Button: "Put them side by side"},
-		{Key: "even_papers", Lines: []string{"Tau: They say the same thing to two people.", "Riva: So each of them thinks the other one is polite."}},
+		{Key: "even_papers", Lines: []string{"Tau: They say the same thing to two people.", "Riva: So each thinks the other one's polite."}},
 	}},
 	{Key: "the_day_before", After: "hall", Slides: []Slide{
 		{Key: "even_ballot", Lines: []string{"Madam Speaker: That is from the day before she came."}},
@@ -348,24 +348,24 @@ var evenVisits = []Scene{
 var (
 	evenArrival = Scene{Key: "evenfield", Slides: []Slide{
 		{Key: "even_side_by_side", Lines: []string{"Agreeable: You look well, sister, a little square.", "Ship: I do not have a sister."}},
-		{Key: "even_leans", Lines: []string{"Agreeable: You are right.", "Emil: She agreed with that very fast."}},
-		{Key: "even_inside", Lines: []string{"Agreeable: When two quarrel, I say both are right.", "Tau: That is very kind of you."}},
-		{Key: "even_cupboard", Lines: []string{"Riva: Nothing squeaks here, I looked everywhere."}},
+		{Key: "even_leans", Lines: []string{"Agreeable: You are right.", "Emil: She agreed very fast, if I may say so."}},
+		{Key: "even_inside", Lines: []string{"Agreeable: When two quarrel, I say both are right.", "Tau: That's very kind of you."}},
+		{Key: "even_cupboard", Lines: []string{"Riva: Nothing squeaks here, I've looked."}},
 		{Key: "even_overgrown", Lines: []string{"Agreeable: Two neighbours fought over it for years.", "Agreeable: I gave it to both, and now it is quiet."}},
-		{Key: "even_both_smile", Lines: []string{"Tau: Why does nobody go in?", "Neighbour: It would be rude, it is also his."}},
-		{Key: "even_at_the_gate", Lines: []string{"Riva: They have not said a word since she left."}, Button: "Open the gate"},
+		{Key: "even_both_smile", Lines: []string{"Tau: Why does nobody go in?", "Neighbour: It would be rude, it's also his."}},
+		{Key: "even_at_the_gate", Lines: []string{"Riva: Not a word between them since she left."}, Button: "Open the gate"},
 		{Key: "even_my_foot", Lines: []string{"Turnip: That was my foot."}},
-		{Key: "even_hush", Lines: []string{"Riva: Somebody here is angry, that is a good sign.", "Emil: Only in a fight are they allowed to be angry."}},
+		{Key: "even_hush", Lines: []string{"Riva: There's an angry person here, good sign.", "Emil: They may only be angry in a fight, I think."}},
 	}}
 	evenMeeting = Scene{Key: "second_gate", Slides: []Slide{
-		{Key: "even_settled", Lines: []string{"Tau: Your papers are the same, please read them.", "Neighbour: She said it is settled, so it is settled."}},
+		{Key: "even_settled", Lines: []string{"Tau: Your papers are the same, please read them.", "Neighbour: She said it's settled, so it's settled."}},
 		{Key: "even_envoy", Lines: []string{"Agreeable: Please do not raise your voices.", "Agreeable: He will nod until you feel better."}},
 	}}
 	evenEnding = Scene{Key: "first_row", Slides: []Slide{
 		{Key: "even_silence", Stands: 2 * time.Second},
-		{Key: "even_too_far", Lines: []string{"Neighbour: That fence is too far to the left.", "Other neighbour: It is not, and it never was."}},
+		{Key: "even_too_far", Lines: []string{"Neighbour: That fence is too far to the left.", "Other neighbour: It's not, and it never was."}},
 		{Key: "even_windows", Lines: []string{"Neighbour: Your beans were always crooked.", "Other neighbour: You looked at my beans?"}},
-		{Key: "even_soup", Lines: []string{"Tau: Did they decide anything?", "Riva: No, and they want to go on tomorrow."}},
+		{Key: "even_soup", Lines: []string{"Tau: Did they decide anything?", "Riva: No, and they're going on tomorrow."}},
 		{Key: "even_crooked", Lines: []string{"Agreeable: They were so quiet when I left.", "Ship: I can hear them from up here, it is nice."}},
 		{Key: "even_same_note", Lines: []string{"Emil: You two hum the same note.", "Ship: Ships hum, it means nothing."}},
 		{Key: "even_logbook", Lines: []string{"One garden, two owners.", "Still being discussed."}},
@@ -388,14 +388,14 @@ var evenfield = World{
 // after the first trip, because the whole saga goes on with it.
 var (
 	evenEvenings = []lineOfDay{
-		{Key: "act16_towels", World: "evenfield", Lines: []string{"Riva: Her towels are so soft that nothing dries."}, When: func(p *Profile) bool { return p.LostInARow > 0 && !p.beaten("gate") }},
+		{Key: "act16_towels", World: "evenfield", Lines: []string{"Riva: Her towels are so soft, nothing dries."}, When: func(p *Profile) bool { return p.LostInARow > 0 && !p.beaten("gate") }},
 		{Key: "act16_soup", World: "evenfield", Lines: []string{"Tau: This is very good soup.", "Riva: You said that before you had a spoon."}, Soon: true},
-		{Key: "act16_chocolate", World: "evenfield", Lines: []string{"Emil: She put a chocolate on my pillow.", "Ship: I could put a screw on your pillow."}, When: until("gate")},
+		{Key: "act16_chocolate", World: "evenfield", Lines: []string{"Emil: She left a chocolate on my pillow, may I?", "Ship: I could put a screw on your pillow."}, When: until("gate")},
 		{Key: "act16_doors", World: "evenfield", Lines: []string{"Riva: Her doors close without a sound.", "Tau: How do you know when somebody comes home?"}},
-		{Key: "act16_shouting", World: "evenfield", Lines: []string{"Tau: They were still shouting when we left.", "Riva: It sounded like a kitchen."}, When: since("gate")},
+		{Key: "act16_shouting", World: "evenfield", Lines: []string{"Tau: They were still shouting when we left.", "Riva: Sounded like a kitchen."}, When: since("gate")},
 	}
 	evenMornings = []lineOfDay{
 		{Key: "morning_fair", World: "evenfield", Lines: []string{"Agreeable: I sent some of everything, to be fair."}},
-		{Key: "morning_beans", World: "evenfield", Lines: []string{"Neighbour: Here are beans, and they are straight."}},
+		{Key: "morning_beans", World: "evenfield", Lines: []string{"Neighbour: Here are beans, and they're straight."}},
 	}
 )
