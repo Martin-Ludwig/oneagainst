@@ -44,7 +44,7 @@ func costs(s *core.Skill) []cost {
 const (
 	costSign = 13
 	costGap  = 3
-	costNext = 6
+	costNext = 8
 )
 
 // costWidth is how wide the row of costs is.
