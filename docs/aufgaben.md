@@ -68,6 +68,9 @@ Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, e
 | 50 | Achievements und Skills einzeln neben den Prozenten auf der Karte (`map.go`, `core/challenge.go`) | Projekt, `claude/project-thread-4gb7yw` | fertig 26.12.2026, 0.46.1 |
 | 51 | Neuer Titel „The Adventures of Tau & Riva“: Titelbild beim Start (neu: `core/title.go`, `title.go`), Zeichen & in der Schrift (`art/ui.py`), Name der Web-App, Doku. Schriftzug am Schiff und Speicherort bleiben | Projekt, `claude/project-thread-uji0qh` | fertig 26.12.2026, 0.47.0 |
 | 52 | Prototyp „Free roam: Unsold Acres“ unter Options > Prototypes: laufen, Zufallskämpfe im Gras, eigener Spielstand bleibt unberührt (neu: `core/roam.go`, `core/prototype.go`, `roam.go`, `art/acres.py`, `art/walk.py`; kleine Haken in `core/run.go`, `core/input.go`, `input_*.go`, `core/town.go`, `draw.go`) | Projekt, `claude/project-thread-5zdwoe` | fertig 26.12.2026, 0.49.0 |
+| 53 | Neue Schrift mit Klein- und Großbuchstaben (neu: `art/font.py`, `art/fonts/`, `letters.go`, `assets/font.png`; `hud.go`, `art/ui.py`, `art/ship.py`, kleine Abstände in den Bildschirmen) | Projekt, `claude/project-thread-sv9x8l` | belegt 26.12.2026 |
+| 54 | Code-Review, Fehlersuche und Aufräumen im ganzen Code. Zuerst das, woran niemand arbeitet: `core/` ohne `run.go`, `input.go`, `town.go` und Inhalte, dann `web/`, Speichern, Eingabe. Dateien aus 44, 52 und 53 zuletzt und nur mit kleinen Änderungen | Projekt, `claude/project-thread-mpee2a` | belegt 26.12.2026 |
+| 55 | App-Icon mit Tau und Riva statt des Platzhalters (neu: `art/icon.py`; `web/icons/`, `web/manifest.webmanifest`, `web/index.html`) | Projekt, `claude/project-thread-ufux7z` | belegt 26.12.2026 |
 
 Höchstens zwei Gebiete gleichzeitig. Aufgabe 1 zuerst, denn jedes weitere Gebiet macht den Start sonst schwerer.
 
