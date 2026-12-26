@@ -100,11 +100,11 @@ var bayAreas = []Area{
 		Supplies: 9, Stages: 10, Gold: 32, Opening: shoreOpening, Guests: []EnemyKind{
 			kindOf("basic", "blue_hopper").strong(36), kindOf("storm", "weathercock").strong(36),
 		}, Words: []string{
-			"Painter: I paint this tower in Almost, my own colour.",
+			"The Lighthouse Painter: I paint this tower in Almost, my own colour.",
 			"Tau: We are bringing back the real blue.",
-			"Painter: Then nobody needs my colour anymore.",
+			"The Lighthouse Painter: Then nobody needs my colour anymore.",
 			"Riva: The town can still decide.",
-			"Painter: Not while I can hold a brush.",
+			"The Lighthouse Painter: Not while I can hold a brush.",
 		}, Challenges: []Challenge{
 			{"boss", Goal{"Beat the Painter", (*Run).won, noStatus}},
 			{"dry", rubPaint(5, "the Painter")},
@@ -116,11 +116,11 @@ var bayAreas = []Area{
 		Supplies: 9, Stages: 10, Gold: 33, Opening: paintOpening, Guests: []EnemyKind{
 			raincoat.strong(35), kindOf("neon", "patchwork").strong(35), kindOf("basic", "gnome").strong(35),
 		}, Words: []string{
-			"Flag Bearer: I lost my pink when the blue went away.",
+			"The Flag Bearer: I lost my pink when the blue went away.",
 			"Tau: Then you should be glad it is back.",
 			"Riva: Would you give your scarf back, Tau?",
-			"Flag Bearer: This flag took me in when I was grey.",
-			"Flag Bearer: You pass when this flag comes down.",
+			"The Flag Bearer: This flag took me in when I was grey.",
+			"The Flag Bearer: You pass when this flag comes down.",
 		}, Challenges: []Challenge{
 			{"boss", beatBoss("Flag Bearer")},
 			{"flag", lowerFlag(3)},
