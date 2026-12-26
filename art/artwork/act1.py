@@ -4,6 +4,7 @@ import numpy as np
 from PIL import Image
 import cv2
 from model import FLIP, Model, V, record, rot, unit
+import craft
 from people import cast, riva, tau
 from raster import slab
 from sets import *
@@ -27,20 +28,11 @@ def letters(c, s, at, color, shade):
         x += len(rows[0]) + 2
 
 
-def shipmodel(have, words=True, turn=0., legs=False):
-    import ship; old, ship.paint = ship.paint, letters
-    try: return record(ship, lambda: ship.ship(have, turn=turn, legs=legs, words=words)), ship
-    finally: ship.paint = old
+def put_ship(sc, at, yaw=0., k=1.3, have=craft.small.ORDER, words=True, T=None):
+    m = craft.craft(have, letters if words else None); m.put(sc, at, yaw, k, T=T, tag='ship'); return m
 
 
-def put_ship(sc, at, yaw=0., k=1.3, have=None, words=True, turn=0., T=None):
-    m, ship = shipmodel(ship_order() if have is None else have, words, turn); m.mats.update(ship.MATS); m.put(sc, at, yaw, k, T=T, tag='ship'); return m
-
-
-def ship_order(): import ship; return ship.ORDER
-
-
-def cover(W, H, spp):
+def morning(W, H, spp):
     """Tau and Riva on a hill in the morning, their ship behind them."""
     sky = Sky(W, H, [(0, '3c78c0'), (.35, '74b4dc'), (.62, 'f0dcb8'), (.8, 'ffd890'), (1, 'ffe8b8')]).glow(.70, .33, .30, 'ffe8a0', .9).glow(.70, .33, .10, 'fff8e0', .9)
     for a in ((.14, .24, .46, .17, 11), (.93, .27, .34, .14, 5), (.50, .34, .28, .07, 8), (.30, .36, .2, .05, 3), (.80, .10, .22, .05, 21)): sky.cloud(*a[:4], 'fffaf0', 'fce0c8', 'b4b8dc', (.6, -.8), a[4])
@@ -50,7 +42,7 @@ def cover(W, H, spp):
     p = scatter(150000, (-900, 900), (-900, 135), 1, 1.8, near); blades(sc, hill, p, 6.5, 1.1, bend=(2.4, 0)); flowers(sc, hill, scatter(420, (-420, 420), (-420, 120), 3, 1.5, near), k=1.1)
     for i, (x, z, t) in enumerate(((-330, -330, 260), (-460, -520, 300), (430, -420, 280), (600, -640, 320), (-700, -800, 330), (180, -980, 260), (-160, -1050, 250))): tree(sc, (x, hill(V(x), V(z))[0] - 4, z), t, t * .78, i, leaves=9000, size=6 if t < 300 else 7)
     for i, (x, z) in enumerate(((-250, -190), (300, -240), (-560, -300), (520, -330))): bush(sc, (x, hill(V(x), V(z))[0], z), 34, i + 20)
-    put_ship(sc, (200, 66, -600), -18, 1.3, turn=5)
+    put_ship(sc, (200, 66, -600), -18, 1.3, T=rot('z', 5))
     tau(lean=-2, pelvis=(0, 19.8, 0), footR=(-5, 0, 6), footL=(4, 0, -5), handR=(-2.5, 20.5, 12.5), elbowR=(-1, .1, 1.2), dirR=(1, -.2, -.6), handL=(6, 33, -13), hold='gun', aim=68, twist=6, nod=3, mouth='grin', wind=.15).put(sc, (-50, hill(V(-50), V(30))[0], 30), -62)
     riva(lean=-1, pelvis=(0, 19.6, 0), footR=(-4, 0, 5.5), footL=(5, 0, -5), handR=(9, 33, 11), elbowR=(.2, -1, .8), dirR=(0, 1, 0), handL=(-1, 20, -12.5), elbowL=(-1, .1, -1.2), dirL=(1, -.2, .6), worn=True, nod=4, mouth='smile', wind=.4, flare=.25, tail_up=.25).put(sc, (6, hill(V(6), V(26))[0], 26), -112)
     eye, at, fov = (0, 24, 262), (14, 56, 0), 48; img, far, sh = shoot(sc, sky.a, eye, at, fov, spp, lens=.35, focus=234, sun=(.72, .62, -.12), sun_col=(1.35, 1.15, .8), sky=(.60, .74, 1.), ground=(.6, .62, .42), amb=.72, rim=(.75, .5, -.6), rim_col=(1.3, 1.05, .65), fog=.0011, fog_from=260, fog_col='f4e4c4', fog_max=.8)
@@ -80,7 +72,7 @@ def case(W, H, spp):
     blades(sc, land, scatter(90000, (-620, 620), (-620, 300), 1, 1.6, keep), 6., 1.1, mats=NIGHT); flowers(sc, land, scatter(160, (-300, 300), (-250, 230), 3, 1.4, keep), ('a8c8f0', 'c8a8f0', 'f0f0ff'))
     night_trees(sc, land, ((-330, -210, 260), (-470, -80, 300), (350, -230, 270), (480, -100, 290), (-210, -420, 260), (230, -440, 250), (-620, -330, 320), (640, -360, 320), (20, -560, 260)))
     ring(sc, (0, 2.5, 0), 128, height=land, w=2.4); [sc.light((128 * np.cos(q), 5, 128 * np.sin(q)), 'ffc868', .34, 4, 42) for q in np.arange(10) * .6283]
-    put_ship(sc, (10, 150, -190), -12, 1.25, words=False, turn=3); sc.light((10, 128, -120), 'ffe0a0', 1.5, 10, 130)
+    put_ship(sc, (10, 150, -190), -12, 1.25, words=False, T=rot('z', 3)); sc.light((10, 128, -120), 'ffe0a0', 1.5, 10, 130)
     tau(footR=(-9, 0, 5), footL=(8, 0, -5), pelvis=(-1, 17.6, 0), lean=4, handR=(-9, 21, 13), blade=(0, -40, 0), handL=(16, 30, -6), aim=6, elbowR=(-1, .1, .4), eyes='fierce', wind=.2).put(sc, (-74, 0, 34), -14, 1.12)
     F = another.frames(); stand(sc, another, F['idle'][2], (80, 0, 14), True, 30, 1.25)
     eye, at, fov = (-24, 66, 350), (2, 74, 0), 54; img, far, sh = shoot(sc, sky.a, eye, at, fov, spp, lens=.3, focus=300, sun=(.55, .7, -.45), sun_col=(.42, .52, .95), sky=(.40, .50, 1.), ground=(.3, .3, .5), amb=.50, rim=(.6, .6, -.7), rim_col=(.55, .75, 1.3), fog=.0011, fog_from=330, fog_col='34408c', fog_max=.8)
@@ -97,10 +89,10 @@ def strokes(W, H, spp):
     sc = Scene(); land = lambda x, z: 10 * np.sin(x / 210 + 1) * np.cos(z / 180) + 14 * np.exp(-((x + 112) / 130) ** 2 - ((z - 60) / 120) ** 2)
     ground(sc, land, x=(-2200, 2200), z=(-2600, 330), mat=NIGHT[0], power=1.4); blades(sc, land, scatter(90000, (-800, 800), (-900, 300), 1, 2., lambda x, z: np.abs(x) < 420 - z), 7, 1.2, mats=NIGHT)
     night_trees(sc, land, ((-560, -420, 230), (-420, -700, 230), (520, -520, 250), (700, -400, 280), (330, -900, 230), (-760, -300, 280), (60, -1100, 220)))
-    put_ship(sc, (30, 285, -330), -20, 1.25, have=(), words=False, turn=-9); sc.light((30, 300, -240), 'ffb860', 1.4, 10, 110)
+    put_ship(sc, (30, 285, -330), -20, 1.25, have=(), words=False, T=rot('z', -9)); sc.light((30, 300, -240), 'ffb860', 1.4, 10, 110)
     fall = (('hatch', (232, 60, 40), 1.0, 28), ('hearth', (-250, 150, -160), 1.0, -30), ('scanner', (120, 100, -120), 1.0, 60), ('bunks', (330, 190, -190), 1.1, 24), ('engine', (-120, 235, -240), 1.0, 40), ('core', (-20, 130, -60), 1.0, -18)); marks = []
     for n, at, k, turn in fall:
-        m = record(ship, ship.PARTS[n]); m.mats.update(ship.MATS); mid = V(0, 38, 0); T = rot('z', turn) @ rot('x', 14); m.put(sc, V(*at) - T @ mid * k, 0, k, T=T, tag='ship'); marks.append(at); sc.light(V(*at) + (0, 8, 30), 'ffc070', .5, 6, 40)
+        m = craft.dressed(n); mid = V(0, 38, 0); T = rot('z', turn) @ rot('x', 14); m.put(sc, V(*at) - T @ mid * k, 0, k, T=T, tag='ship'); marks.append(at); sc.light(V(*at) + (0, 8, 30), 'ffc070', .5, 6, 40)
     ring(sc, (-112, 17, 66), 58, w=1., cut=13); sc.light((-112, 30, 66), 'ffc868', .8, 8, 50)
     y = 14; tau(**STAND | dict(nod=-26), handR=(-2, 19, 12), handL=(5, 20, -12), hold='none', wind=.3).put(sc, (-140, y, 84), 62, .9); F = another.frames(); stand(sc, another, F['wait'][0] | dict(nod=-20, unarmed=True), (-84, y, 72), False, -58, .98)
     eye, at, fov = (0, 46, 420), (20, 150, 0), 66; img, far, sh = shoot(sc, sky.a, eye, at, fov, spp, sun=(-.6, .7, -.25), sun_col=(.50, .56, 1.0), sky=(.42, .46, 1.), ground=(.4, .3, .5), amb=.52, rim=(-.6, .5, -.7), rim_col=(.7, .8, 1.35), fog=.0008, fog_from=400, fog_col='4a3c84', fog_max=.8)
@@ -127,7 +119,7 @@ def landing(W, H, spp):
     for i, (x, z, t) in enumerate(((-420, -330, 280), (-640, -230, 330), (430, -330, 300), (620, -230, 330), (240, -480, 270), (-200, -560, 260))): tree(sc, (x, land(V(x), V(z))[0] - 4, z), t, t * .8, i + 3, leaf=('28284c', '40503c', '848444', 'e0ac4c', 'ffe08c'), size=6)
     g = np.random.default_rng(6)
     for i in range(34): x = g.uniform(-270, 270); rock(sc, (x, land(V(x), V(4))[0], -6 - x * .05 + g.normal(0, 9)), g.uniform(3, 9), i, ('2c1c30', '54323c', '8c5644', 'c88858', 'f4c07c'))
-    put_ship(sc, (6, -20, -96), -12, 1.32, have=(), turn=-3.5); sc.light((70, 44, -30), 'ffa050', 1.0, 6, 46)
+    put_ship(sc, (6, -20, -96), -12, 1.32, have=(), T=rot('z', -3.5)); sc.light((70, 44, -30), 'ffa050', 1.0, 6, 46)
     for i in range(13): q = 118 + i * 4.6; h = land(V(q), V(44))[0]; tube(sc, [(q, h + .5, 44), (q, h + 5, 44)], [.7], ('505878', '8c98b4', 'd8e0ec', 'ffffff'), ink=1); tube(sc, [(q, h + 5, 44), (q, h + 6.2, 44)], [1.5], ('505878', '8c98b4', 'd8e0ec', 'ffffff'), ink=1)
     tau(**STAND, handR=(1, 19, 12), handL=(6, 20, -11), hold='gun', aim=-66, wind=.35, nod=-10, tails=((36, 6, 3, 0., 4.4), (25, -8, -4, 1.9, 3.8))).put(sc, (92, land(V(92), V(66))[0], 66), 142, 1.05)
     eye, at, fov = (24, 40, 335), (24, 70, 0), 56; img, far, sh = shoot(sc, sky.a, eye, at, fov, spp, lens=.5, focus=240, sun=(-.80, .38, .42), sun_col=(1.45, .95, .55), sky=(.62, .58, 1.), ground=(.7, .5, .5), amb=.62, rim=(-.8, .4, -.5), rim_col=(1.4, .9, .5), fog=.0010, fog_from=330, fog_col='f8a878', fog_max=.8)
@@ -144,7 +136,7 @@ def door(W, H, spp):
     blades(sc, land, scatter(140000, (-800, 800), (-800, 200), 1, 1.9, lambda x, z: np.abs(x) < 300 - z), 7.5, 1.1); flowers(sc, land, scatter(620, (-420, 420), (-420, 190), 3, 1.4), k=1.15)
     for i, (x, z, t) in enumerate(((-430, -330, 280), (-640, -230, 330), (450, -380, 300), (640, -260, 330), (150, -620, 270), (-190, -660, 260))): tree(sc, (x, y(x, z) - 4, z), t, t * .8, i + 3, size=6)
     for i, (x, z) in enumerate(((-260, -120), (270, -160), (-330, 20))): bush(sc, (x, y(x, z), z), 30, i)
-    m = record(ship, ship.hatch); m.mats.update(ship.MATS); m.put(sc, (-10, y(0, 0) - 2, 0), -16, 1.32, tag='ship')
+    m = craft.dressed('hatch'); m.put(sc, (-10, y(0, 0) - 2, 0), -16, 1.32, tag='ship')
     J = lambda pitch, **k: hopper.pose(pos=(4, 9, 0), pitch=pitch, armN=(24, 40, 9), armF=(26, 43, -6), clawN=50, clawF=60, jaw=2.5, wing=.7, footN=(-13, 4, 8), footF=(-9, 5, -8), midN=(16, 15, 8), midF=(20, 17, -7), body=0, **k)
     for kind, x, h, z, p in (('hopper', -88, 10, 60, J(-22)), ('blue', -58, 50, 10, J(-14)), ('hopper', -8, 44, 6, J(4)), ('blue', 33, 16, 74, J(24))): stand(sc, hopper, None, (x, y(x, z) + h, z), False, 26, .8, call=lambda: hopper.draw((kind, p)), mats=hopper.KINDS[kind]['mats'])
     stand(sc, hopper, None, (140, y(140, -20), -20), True, 34, 1.3, call=lambda: hopper.draw(hopper.frames('locust')['idle'][1]), mats=hopper.KINDS['locust']['mats'])
@@ -180,7 +172,7 @@ def mother(W, H, spp):
     for x0 in (-190, -110, 118, 205):                                                       # chains
         for q in range(22): a = q % 2 * 90; m = Model(); m.mats['c'] = (IRONWALL, .4); m.tube([V(x0 + 3 * np.cos(b) * (q % 2 == 0), 250 - q * 7.4 + 5 * np.sin(b), -120 + 3 * np.cos(b) * (q % 2)) for b in np.linspace(0, 6.283, 14)], [1.1], 'c', sides=8); m.put(sc, ink=0)
     stand(sc, fm, fm.frames()['idle'][2] | dict(door=.62, lids=.25, handN=(30, 26, 44)), (34, 1, -70), True, 40, 1.65); sc.light((6, 50, 20), 'ff9a48', 2.0, 9, 70)
-    m = record(ship, ship.hearth); m.mats.update(ship.MATS); m.put(sc, (-82, 1, -20), 14, 1.0, tag='ship'); sc.light((-76, 24, 16), 'ffb050', 1.0, 5, 50)
+    m = craft.dressed('hearth'); m.put(sc, (-82, 1, -20), 14, 1.0, tag='ship'); sc.light((-76, 24, 16), 'ffb050', 1.0, 5, 50)
     F = wick.frames()
     for i, (x0, z0, k, left) in enumerate(((-140, 26, .92, 0), (-44, 44, 1.0, 1), (-104, 66, .86, 0), (12, 76, .95, 0), (70, 70, .84, 1), (122, 26, .95, 1), (150, 74, 1.0, 1))): stand(sc, wick, F['idle'][i % len(F['idle'])] | dict(eyes='shut' if i in (3, 6) else 'open'), (x0, 1, z0), bool(left), 34, k); sc.light((x0, 58 * k, z0 + 5), 'ffb860', .42, 3, 30)
     eye, at, fov = (-6, 62, 350), (0, 62, 0), 52; img, far, sh = shoot(sc, plate, eye, at, fov, spp, lens=.4, focus=330, sun=(-.4, .8, .5), sun_col=(.34, .28, .50), sky=(.55, .42, .75), ground=(.9, .45, .3), amb=.42, rim=(.3, .4, -.8), rim_col=(1.4, .65, .3), fog=.0016, fog_from=330, fog_col='7c3028', fog_max=.8)
@@ -209,7 +201,7 @@ def sleeper(W, H, spp):
     for i in range(16): x, z = g.uniform(-380, 380), g.uniform(-300, -40); s = g.uniform(20, 50); tube(sc, [(x, 330, z), (x + s * .3, 200, z), (x + s, 130 + g.uniform(0, 60), z)], [1.6, 1.3, .7], L, 8); [leaf(sc, V(x + s * .3 * t, 330 - 150 * t, z), g.uniform(0, 6), 14, 4, L, -.6) for t in np.linspace(.1, 1, 9)]
     for a, b, c in ((-300, 200, 70), (300, 210, 80)): [leaf(sc, V(a + np.sign(a) * 30, b + 46 * j - 60, c + 90), np.pi * (a > 0) + g.uniform(-.7, .7), 120, 30, ('08182c', '0c2a34', '144038', '28604c'), .5) for j in range(4)]
     P = mantis.frames()['idle'][0] | dict(eyes='shut', nod=30, tilt=20, head=(3, -7), lean=4, pos=(0, -17, 0), armN=(-66, 40, -100), armF=(-58, 44, -96), wing=0.); lid = mantis.MATS['jade']; stand(sc, mantis, P, (16, ht(0, -30) - 1, -34), True, 36, 1.55, mats={'eye': lid, 'gaze': lid})
-    m = record(ship, ship.scanner); m.mats.update(ship.MATS); m.put(sc, (-92, ht(-92, 60), 60), 22, .8, tag='ship'); sc.light((-74, ht(-92, 60) + 40, 80), '54b8f4', .7, 5, 34)
+    m = craft.dressed('scanner'); m.put(sc, (-92, ht(-92, 60), 60), 22, .8, tag='ship'); sc.light((-74, ht(-92, 60) + 40, 80), '54b8f4', .7, 5, 34)
     for i, (x, h, q) in enumerate(((-44, 112, 3.4), (-56, 124, 4.8), (-73, 139, 6.6))): T = rot('z', 8 - 12 * i); tube(sc, [V(x, h, 20) + T @ V(u * q, v * q, 0) for u, v in ((-1, 1), (1, 1), (-1, -1), (1, -1))][:2], [q * .17], ZZ, 10, ink=1); tube(sc, [V(x, h, 20) + T @ V(q, q, 0), V(x, h, 20) + T @ V(-q, -q, 0)], [q * .17], ZZ, 10, ink=1); tube(sc, [V(x, h, 20) + T @ V(-q, -q, 0), V(x, h, 20) + T @ V(q, -q, 0)], [q * .17], ZZ, 10, ink=1)
     tau(**STAND | dict(pelvis=(0, 15, 0), lean=12), knees=(1, .1, 0), handR=(17, 38, 6), dirR=(-.2, 1, 0), elbowR=(.6, -1, .6), handL=(20, 20, -8), hold='none', mouth='smile', wind=.1, eyes='open').put(sc, (-134, ht(-134, 48), 48), -30, 1.12)
     eye, at, fov = (-8, 54, 330), (-8, 72, 0), 56; img, far, sh = shoot(sc, sky.a, eye, at, fov, spp, lens=.5, focus=330, sun=(.35, .85, -.30), sun_col=(1.0, 1.15, .75), sun_soft=.05, sky=(.42, .72, .85), ground=(.35, .6, .45), amb=.62, rim=(.4, .75, -.5), rim_col=(1.0, 1.25, .75), fog=.0018, fog_from=310, fog_col='6cb098', fog_max=.88)
@@ -239,7 +231,7 @@ def guests(W, H, spp):
     for i in range(26): rock(sc, (g.choice([-1, 1]) * g.uniform(140, 205), 0, g.uniform(-300, 90)), g.uniform(4, 13), i, ST)
     cl = lambda x, y0, z, h: (tube(sc, [(x, y0, z), (x, y0 + h, z)], [1.9], ('9c8c84', 'd8c8a8', 'f8f0d0', 'fffbe8'), 10), sc.ellipsoids([V(x, y0 + h + 3.4, z)], [np.diag([1.3, 3.2, 1.3])], sc.material('candle', ('ff9828', 'ffd050', 'fff4b0', 'ffffff'), 0, 0, 1.2), ink=0), sc.light((x, y0 + h + 6, z + 3), 'ffb860', .26, 2, 34))
     for x, y0, z, h in ((-98, 2, 34, 9), (-91, 2, 40, 14), (-106, 2, 42, 6), (96, 2, 60, 12), (104, 2, 54, 7), (60, 2, -150, 14), (-60, 2, -160, 12), (-12, 2, 90, 8)): cl(x, y0, z, h)
-    m = record(ship, ship.bunks); m.mats.update(ship.MATS); m.put(sc, (-22, 1, -40), 14, 1.45, tag='ship'); sc.light((-22, 130, 20), 'ffd890', 1.0, 10, 80)
+    m = craft.dressed('bunks'); m.put(sc, (-22, 1, -40), 14, 1.45, tag='ship'); sc.light((-22, 130, 20), 'ffd890', 1.0, 10, 80)
     Z = zombie.frames()['idle']; q = ghoul.frames()['idle'] if 'idle' in ghoul.frames() else None
     lying = record(zombie, lambda: zombie.draw(Z[0] | dict(eyes='shut', lean=0, tilt=0, nod=0, handN=(9, 24, 6), handF=(9, 27, -4), jaw=.1))); lying.mats.update(zombie.MATS); lying.put(sc, V(46, 99, -36), 14, .95, T=rot('z', 90), tag='zombie')
     stand(sc, lich, lich.frames()['idle'][1], (106, 1, -4), True, 40, 1.4); sc.light((72, 66, 40), '6cf0d8', .7, 5, 50)
@@ -263,7 +255,7 @@ def minute(W, H, spp):
     m.tube([V(-196, 120, -260), V(-196, 120, -170)], [9], 'brass'); m.tube([V(198, 190, -260), V(198, 190, -170)], [8], 'brass'); m.put(sc, ink=1, grain=.2)
     for x in (-88, 92): tube(sc, [(x, 330, -120), (x, 150, -120)], [.9], BR, 8); tube(sc, [(x, 150, -120), (x, 112, -120)], [8.5], BR, 24, ink=1)
     sc.light((0, 146, -170), 'ffe0a0', 2.3, 34, 170)
-    m = record(ship, ship.engine); m.mats.update(ship.MATS); m.put(sc, (112, 1, -30), -152, 1.25, tag='ship'); sc.light((84, 56, 14), '54b8f4', 1.1, 7, 46)
+    m = craft.dressed('engine'); m.put(sc, (112, 1, -30), -152, 1.25, tag='ship'); sc.light((84, 56, 14), '54b8f4', 1.1, 7, 46)
     stand(sc, keeper, keeper.frames()['idle'][1] | dict(minute=354., hour=329.), (6, 1, -28), True, 38, 1.55); sc.light((-24, 70, 46), 'fff0d0', .45, 8, 50)
     tau(**STAND, handR=(2, 20, 12), handL=(8, 24, -11), hold='gun', aim=-52, wind=.2, nod=-14, mouth='flat').put(sc, (-122, 1, 44), -10, 1.12)
     paper(sc, 34, (-90, 0, -90, 130), 5, 1.2)
@@ -296,7 +288,7 @@ def rain(W, H, spp):
             for zz in (3.8, -3.8): glowtube(sc, [V(xx + a * 9.5, y0 + b * (long - 3), mid + zz) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1), (-1, -1))], N[c], .95); [glowtube(sc, sign(int(g.integers(5)), V(xx, y0 + q * (long - 12) , mid + zz), 5.4), N['pcvgy'[g.integers(5)]], .95) for q in (-.8, 0, .8)]
             sc.light((xx, y0, mid + 16), N[c][1], .55, 8, 60); box(sc, (face - s * 1, 22, mid), (2, 20, d * .45), N[c][:3], 1, glow=True) if i % 3 == 1 else None; z -= 2 * d
     for z0, y0 in ((-40, 176), (-240, 214), (-420, 190)): tube(sc, [(-170, y0 + 20, z0), (0, y0, z0), (170, y0 + 26, z0)], [.8], WL, 6); [(sc.ellipsoids([V(x, y0 + 4 + abs(x) * .06, z0)], [np.diag([6, 8, 6])], sc.material('lampion', ('d83820', 'ff7c3c', 'ffc070', 'ffe8b0'), 0, 0, 1.), ink=1), sc.light((x, y0 - 6, z0 + 6), 'ff9850', .3, 5, 40)) for x in (-110, -58, -4, 52, 106)]
-    F = another.frames()['carry'][0]; at_ = V(-16, 0, 60); stand(sc, another, F, at_, False, 40, 1.55); m = record(ship, ship.core); m.mats.update(ship.MATS); T = rot('y', -40); m.put(sc, at_ + T @ V(16.2, 18, 1) * 1.55, -30, .62, T=rot('z', -6), tag='ship'); sc.light(at_ + T @ V(36, 36, 14) * 1.5, 'ff7cc8', 1.7, 8, 50)
+    F = another.frames()['carry'][0]; at_ = V(-16, 0, 60); stand(sc, another, F, at_, False, 40, 1.55); m = craft.dressed('core'); T = rot('y', -40); m.put(sc, at_ + T @ V(16.2, 18, 1) * 1.55, -30, .62, T=rot('z', -6), tag='ship'); sc.light(at_ + T @ V(36, 36, 14) * 1.5, 'ff7cc8', 1.7, 8, 50)
     eye, at, fov = (0, 34, 270), (0, 66, 0), 54; img, far, sh = shoot(sc, sky.a, eye, at, fov, spp, lens=.5, focus=212, sun=(.2, .9, .4), sun_col=(.22, .24, .48), sky=(.45, .42, 1.), ground=(.55, .35, .7), amb=.40, rim=(-.5, .5, -.7), rim_col=(.5, 1.0, 1.35), fog=.0020, fog_from=280, fog_col='4c2c78', fog_max=.85)
     l = np.zeros((H, W), np.float32); k = W / 2560
     for _ in range(1500): x, y, q = g.uniform(-.1, 1.05) * W, g.uniform(-.1, 1) * H, g.uniform(.3, 1); cv2.line(l, (int(x), int(y)), (int(x + 14 * q * k), int(y + 90 * q * k)), float(q * .5), max(int(2.4 * q * k), 1), cv2.LINE_AA)
@@ -432,27 +424,83 @@ def soup(W, H, spp):
 
 
 def takeoff(W, H, spp):
-    """The ship flies, and everybody came to wave."""
-    import ghoul, keeper, lich, mainframe, mantis, mother as fm, wick, hopper
-    sky = Sky(W, H, [(0, '3478c8'), (.4, '78bce0'), (.72, 'ffd8c0'), (1, 'ffe4b0')]).glow(.16, .36, .30, 'ffe8a8', 1.).disc(.16, .33, .032, 'fffbe4')
-    for q in ((.84, .23, .5, .16, 7), (.12, .20, .40, .10, 4), (.52, .33, .36, .08, 12), (.40, .06, .3, .04, 15)): sky.cloud(*q[:4], 'fffaf0', 'fcd4c4', 'a4a8d4', (-.7, -.3), q[4])
-    sky.range(.43, .03, '90b8c4', 8, .2, 'f8dcc0').range(.455, .025, '5c9484', 3, .1, 'd0c8a0', spiky=.005)
-    sc = Scene(); land = lambda x, z: 5 * np.sin(x / 120 + .5) * np.cos(z / 100); y = lambda x, z: land(V(x), V(z))[0]; ground(sc, land, x=(-1500, 1500), z=(-1800, 300), power=1.4); blades(sc, land, scatter(130000, (-900, 900), (-800, 260), 1, 1.9, lambda x, z: np.abs(x) < 380 - z), 7.5, 1.1, bend=(3.4, .5)); flowers(sc, land, scatter(420, (-480, 480), (-420, 250), 3, 1.4), k=1.1)
-    for i, (x, z, t) in enumerate(((-560, -330, 280), (-760, -230, 330), (560, -380, 300), (760, -260, 330), (330, -700, 270), (-330, -700, 260))): tree(sc, (x, y(x, z) - 4, z), t, t * .8, i + 3, size=6)
-    T = rot('z', 7); S = V(20, 158, -210); k = 1.4; import ship; put_ship(sc, S, -16, k, have=[p for p in ship.ORDER], T=T); on = lambda v: S + rot('y', -16) @ T @ V(*v) * k
-    for q in (44, 64, 84): sc.light(on((-150, q, 0)), '54b8f4', .5, 12, 80)
-    P = on((-47, 127, 4)); Q = on((-17, 128, 4)); tau(**STAND, handR=(3, 48, 13), elbowR=(-.2, -.5, 1), dirR=(-.1, 1, .1), curlR=.05, spreadR=.8, handL=(4, 20, -12), hold='none', mouth='open', wind=.3, nod=-2).put(sc, P, -74, 1.12)
-    riva(**STAND, handR=(5, 47, 14), elbowR=(-.2, -.5, 1), dirR=(.1, 1, .1), open=True, handL=(2, 20, -12), worn=True, mouth='grin', flare=.35, tail_up=.35, wind=.3).put(sc, Q, -100, 1.12)
-    I = lambda m, i=0: m.frames()['idle'][i]
-    stand(sc, fm, I(fm, 1) | dict(door=.5, lids=.1), (-218, y(-218, 20), 20), False, 30, 1.12); stand(sc, mantis, I(mantis, 1), (-92, y(-92, -10), -30), False, 30, 1.12); stand(sc, lich, I(lich, 1) | dict(lean=22, nod=14), (18, y(18, 50), 44), False, 34, 1.02); stand(sc, keeper, I(keeper, 1), (116, y(116, 20), 10), True, 34, 1.1); stand(sc, mainframe, I(mainframe, 1), (224, y(224, 30), 24), True, 34, 1.02); F = wick.frames()['idle']
-    for i, (x, z, s) in enumerate(((-150, 92, .74), (-108, 110, .8), (-64, 96, .72))): stand(sc, wick, F[i + 1], (x, y(x, z), z), False, 34, s)
-    for kind, x, z in (('hopper', 84, 108), ('blue', 152, 104)): stand(sc, hopper, None, (x, y(x, z) + 6, z), True, 34, .66, call=lambda: hopper.draw(hopper.frames(kind)['raise'][3]), mats=hopper.KINDS[kind]['mats'])
-    stand(sc, ghoul, I(ghoul, 1), (290, y(290, 70), 72), True, 30, .9)
-    eye, at, fov = (0, 44, 440), (4, 134, 0), 66; img, far, sh = shoot(sc, sky.a, eye, at, fov, spp, lens=.3, focus=400, sun=(-.75, .55, .30), sun_col=(1.45, 1.15, .78), sky=(.60, .72, 1.), ground=(.62, .62, .42), amb=.70, rim=(-.7, .5, -.6), rim_col=(1.2, .95, .6), fog=.0007, fog_from=420, fog_col='f0dcc8', fog_max=.8)
-    return specks(finish(img, far, sh, .5, (W * .16, W * .33, .45, 'ffe0a0'), vig=.28), 90, (0, .4, 1, 1), 'fff4c0', (1.5, 5), 8, .5)
+    """The ship flies again. In the meadow only the furrow is left, and the wind of the start goes through the grass."""
+    sky = Sky(W, H, [(0, '3478c8'), (.38, '78bce0'), (.68, 'ffd8c0'), (1, 'ffe4b0')]).glow(.14, .52, .30, 'ffe8a8', 1.).disc(.14, .50, .030, 'fffbe4')
+    for q in ((.86, .30, .5, .16, 7), (.10, .24, .40, .10, 4), (.50, .10, .36, .06, 12), (.62, .56, .40, .07, 15)): sky.cloud(*q[:4], 'fffaf0', 'fcd4c4', 'a4a8d4', (-.7, -.3), q[4])
+    sky.range(.515, .03, '90b8c4', 8, .2, 'f8dcc0').range(.53, .02, '5c9484', 3, .1, 'd0c8a0', spiky=.004)
+    sc = Scene(); furrow = lambda x, z: np.exp(-((z + 150 + x * .12) / 46) ** 2) * np.clip((250 - x) / 70, 0, 1) * np.clip((x + 1000) / 200, 0, 1)
+    land = lambda x, z: 5 * np.sin(x / 130) * np.cos(z / 110) - 13 * furrow(x, z); y = lambda x, z: land(V(x), V(z))[0]; clear = lambda x, z: furrow(x, z) < .3; soil = ('2c1c30', '54323c', '8c5644', 'c88858', 'f4c07c')
+    ground(sc, land, x=(-2200, 2200), z=(-2600, 330), power=1.4, n=(420, 260)); ground(sc, lambda x, z: np.where(clear(x, z), land(x, z) - 3, land(x, z) + 1.2), x=(-1000, 330), z=(-300, 40), mat=soil, n=(420, 160), grain=.6)
+    blades(sc, land, scatter(150000, (-900, 900), (-1000, 330), 1, 1.9, lambda x, z: clear(x, z) & (np.abs(x) < 460 - z)), 7.5, 1.1, bend=(5.5, 1)); flowers(sc, land, scatter(420, (-480, 480), (-420, 300), 3, 1.4, clear), k=1.1); g = np.random.default_rng(6)
+    for i in range(46): x = g.uniform(-420, 240); rock(sc, (x, y(x, -100 - x * .12), -98 - x * .12 + g.normal(0, 8)), g.uniform(3, 9), i, soil)
+    for i, (x, z, t) in enumerate(((-560, -430, 250), (-760, -330, 300), (620, -430, 270), (800, -330, 300), (380, -900, 270), (-330, -900, 260), (60, -1200, 270))): tree(sc, (x, y(x, z) - 4, z), t, t * .8, i + 3, size=6)
+    T = rot('z', 11); S = V(-4, 50, -60); k = 1.14; put_ship(sc, S, -20, k, T=T); on = lambda *v: S + rot('y', -20) @ T @ V(*v) * k
+    sc.light(on(-150, 63, 10), '54b8f4', 1.2, 12, 90); sc.light(on(-32, 109, 60), 'ffc868', .5, 8, 40)
+    tau(**STAND, handR=(3, 48, 13), elbowR=(-.2, -.5, 1), dirR=(-.1, 1, .1), curlR=.05, spreadR=.8, handL=(4, 20, -12), hold='none', mouth='open', wind=.5, nod=-2).put(sc, on(47, 105, 7), -66, .98)
+    riva(**STAND, handR=(9, 27, 12), elbowR=(-.2, -.5, 1), dirR=(.8, .1, 0), handL=(2, 20, -12), worn=True, mouth='grin', flare=.45, tail_up=.35, wind=.5).put(sc, on(68, 105, 8), -96, .98)
+    eye, at, fov = (0, 112, 420), (4, 124, 0), 58; img, far, sh = shoot(sc, sky.a, eye, at, fov, spp, lens=.3, focus=420, sun=(-.72, .50, .42), sun_col=(1.45, 1.15, .78), sky=(.60, .72, 1.), ground=(.70, .66, .46), amb=.72, rim=(-.7, .5, -.6), rim_col=(1.2, .95, .6), fog=.0007, fog_from=480, fog_col='f0dcc8', fog_max=.8)
+    a, b = (np.array(screen(on(*v), eye, at, fov, W, H)[:2]) for v in ((-134, 63, 0), (-330, 40, 0))); s = np.zeros((H, W, 3), np.float32)                                             # what the engine blows out
+    for q in np.linspace(0, 1, 160): p = a + (b - a) * q; cv2.circle(s, (int(p[0]), int(p[1])), int((46 + 60 * q) * W / 2560), [float(v) * (1 - q) ** 1.6 for v in hx('7cd0ff')], -1, cv2.LINE_AA)
+    s = cv2.GaussianBlur(s, (0, 0), 16 * W / 2560); img = img + s * .8 * (1.1 - np.clip(img, 0, 1))
+    img = finish(img, far, sh, .5, (W * .14, W * .28, .45, 'ffe0a0'), vig=.28); return specks(img, 90, (0, .5, 1, 1), 'ffe8c0', (2, 5), 8, .5, drift=(4, -1))
 
 
-PICTURES = dict(cover=cover, case=case, strokes=strokes, landing=landing, door=door, mother=mother, sleeper=sleeper, guests=guests, minute=minute, rain=rain, auction=auction, unmask=unmask, soup=soup, takeoff=takeoff)
+def flat(W, H):
+    """The painted ground of the cover: seven fields that open from the middle like a fan, one for every boss."""
+    k = W / 2560; a = np.zeros((H, W, 3), np.float32); C = np.array([.5 * W, .56 * H]); col = lambda h: [float(q) for q in hx(h)]; far = lambda d: C + 2 * W * V(np.cos(np.radians(d)), -np.sin(np.radians(d)))
+    def poly(p, h, a_=None): cv2.fillPoly(a if a_ is None else a_, [np.round(np.array(p) * 8).astype(np.int32)], col(h) if isinstance(h, str) else h, cv2.LINE_AA, 3)
+    fields = ((-90, 196, 'e8622c', 'c83c28'), (196, 158, '3c8c50', '28704c'), (158, 118, '8cc4d8', 'f4e0a0'), (118, 62, 'f8b848', 'f08c3c'), (62, 22, '5c3498', '40247c'), (22, -16, '3c68a8', '2c4c88'), (-16, -90, '3c3c7c', '2a2860'))
+    for i, (d0, d1, c0, c1) in enumerate(fields):
+        d0 = 270 if i == 0 else d0; n = max(int(abs(d1 - d0) / 7), 2); e = np.linspace(d0, d1, n + 1)
+        for j in range(n): poly([C, far(e[j]), far(e[j + 1])], c0 if j % 2 else c1)
+    g = np.random.default_rng(5); xy = lambda x, y: V(x * W, y * H)
+    def spot(p, r, h): cv2.circle(a, tuple(int(q * 8) for q in p), int(r * k * 8), col(h), -1, cv2.LINE_AA, 3)
+    for x in np.linspace(0, .42, 15): h = g.uniform(.10, .24); poly([xy(x - .02, 1.02), xy(x - .012, 1 - h * .5), xy(x + .004, 1 - h), xy(x + .010, 1 - h * .55), xy(x + .022, 1.02)], ('f89038', 'fcc050')[int(g.integers(2))])          # fire
+    for i in range(13):                                                                        # leaves of the jungle
+        p = xy(g.uniform(-.01, .10), g.uniform(.40, .72)); d = g.uniform(-60, 60); u = V(np.cos(np.radians(d)), np.sin(np.radians(d))); v = V(-u[1], u[0]); L = g.uniform(120, 230) * k; poly([p + u * L * t + v * L * .20 * np.sin(np.pi * t) for t in np.linspace(0, 1, 14)] + [p + u * L * t - v * L * .20 * np.sin(np.pi * t) for t in np.linspace(1, 0, 14)], ('4ca858', '1c5444', '74c058')[i % 3]); cv2.line(a, tuple(int(q) for q in p), tuple(int(q) for q in p + u * L * .9), col('184838'), max(int(5 * k), 1), cv2.LINE_AA)
+    for x, y, r in ((.06, .10, 70), (.095, .075, 95), (.135, .10, 76), (.255, .055, 60), (.29, .035, 80), (.325, .06, 56)): spot(xy(x, y), r, 'fff8ec')           # clouds over the meadow
+    poly([xy(.03, .10), xy(.17, .10), xy(.17, .148), xy(.03, .148)], 'fff8ec'); poly([xy(.235, .05), xy(.345, .05), xy(.345, .085), xy(.235, .085)], 'fff8ec')
+    spot(xy(.5, .24), 420, 'fcd878'); spot(xy(.5, .24), 350, 'fff0b8')                         # the first sun on the roof
+    for x, y, d in ((.37, .10, 20), (.41, .28, -25), (.63, .09, -16), (.60, .30, 30), (.355, .23, 40), (.655, .22, 8)):                                           # price tags
+        T = rot('z', d)[:2, :2]; q = lambda u, v: xy(x, y) + T @ V(u, v) * k; poly([q(-34, 56), q(34, 56), q(34, -34), q(14, -58), q(-14, -58), q(-34, -34)], '7c2c38'); poly([q(-29, 51), q(29, 51), q(29, -31), q(12, -52), q(-12, -52), q(-29, -31)], 'fff4d8'); spot(q(0, -36), 7, '7c2c38'); [cv2.line(a, tuple(int(v) for v in q(-17, v0)), tuple(int(v) for v in q(17, v0)), col('7c2c38'), max(int(7 * k), 1), cv2.LINE_AA) for v0 in (-6, 12, 30)]
+    for x, y, w, h, c, m in ((.735, .13, 62, 190, 'ff5cb8', 0), (.965, .16, 66, 210, '54e0f4', 1), (.79, .05, 50, 130, 'fcd468', 2), (.93, .03, 54, 120, 'ff8c5c', 0)):   # signs of the alley
+        p = xy(x, y); b = V(w, h) * k; cv2.rectangle(a, tuple(int(q) for q in p - b), tuple(int(q) for q in p + b), col('1c1440'), -1); cv2.rectangle(a, tuple(int(q) for q in p - b), tuple(int(q) for q in p + b), col(c), max(int(9 * k), 1), cv2.LINE_AA)
+        for s in (-.55, 0, .55): z = p + V(0, s * b[1]); L = b[0] * .5; (cv2.circle(a, tuple(int(q) for q in z), int(L), col(c), max(int(8 * k), 1), cv2.LINE_AA) if (s > 0) ^ (m == 1) else cv2.polylines(a, [np.round([z + V(q * L, L * .5 * np.sin(q * 5)) for q in np.linspace(-1, 1, 20)]).astype(np.int32)], False, col(c), max(int(8 * k), 1), cv2.LINE_AA))
+    for x, y, r, n, c in ((.985, .47, 170, 14, 'd8a048'), (.80, .60, 100, 10, 'b87838'), (.955, .72, 84, 9, 'e8c068')):                                             # gears
+        p = xy(x, y); poly([p + r * k * (1 + .14 * (i // 2 % 2)) * V(np.cos(i * np.pi / 2 / n + .4), np.sin(i * np.pi / 2 / n + .4)) for i in range(4 * n)], c); spot(p, r * .62, '2c4c88'); spot(p, r * .26, c); [cv2.line(a, tuple(int(q) for q in p + V(np.cos(d), np.sin(d)) * r * k * .7), tuple(int(q) for q in p - V(np.cos(d), np.sin(d)) * r * k * .7), col(c), max(int(r * .13 * k), 1), cv2.LINE_AA) for d in (.3, 1.35, 2.4)]
+    spot(xy(.70, .86), 150, 'fff4d0'); spot(xy(.690, .845), 26, 'e8d8b0'); spot(xy(.712, .88), 18, 'e8d8b0')
+    for x, h in ((.60, .10), (.655, .14), (.72, .09), (.965, .15), (.99, .1)): poly([xy(x - .020, 1.02), xy(x - .020, 1 - h)] + [xy(x + .020 * np.sin(q), 1 - h - .035 * np.cos(q)) for q in np.linspace(-1.57, 1.57, 12)] + [xy(x + .020, 1.02)], '191838')      # stones
+    return a
+
+
+def pencil(img, far, W, H):
+    """Turns the picture into a print: every group cut out with a light edge, shadows hatched by pen, lines that tremble, paper."""
+    k = W / 2560; fig = cv2.GaussianBlur((far < 5e4).astype(np.float32), (0, 0), 1.2 * k); fat = lambda r: cv2.GaussianBlur(cv2.dilate(fig, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (int(2 * r * k) | 1,) * 2)), (0, 0), 1.4 * k)[..., None]
+    sh = np.roll(fat(13), (int(14 * k), int(-14 * k)), (0, 1)); return fig[..., None], fat(12), fat(4), sh
+
+
+def cover(W, H, spp):
+    """The cover of the first act, drawn flat like a poster: all bosses round the ship, Tau and Riva in front."""
+    import hopper, keeper, lich, magpie, mainframe, mantis, mother as fm
+    back = flat(W, H); sc = Scene(); I = lambda m, a, i=0: m.frames()[a][i]; k = W / 2560
+    stand(sc, magpie, I(magpie, 'idle', 1), (-4, 136, -160), False, 30, 1.5)
+    stand(sc, hopper, None, (-184, 158, -60), False, 30, 1.0, call=lambda: hopper.draw(hopper.frames('locust')['idle'][1]), mats=hopper.KINDS['locust']['mats'])
+    stand(sc, mantis, I(mantis, 'idle', 1), (-190, 72, 0), False, 34, .98); stand(sc, fm, I(fm, 'idle', 1) | dict(lids=.1), (-176, -30, 70), False, 34, 1.22)
+    stand(sc, mainframe, I(mainframe, 'idle', 1), (178, 146, -60), True, 34, .86); stand(sc, keeper, I(keeper, 'idle', 1), (184, 44, 0), True, 34, .82); stand(sc, lich, I(lich, 'cast', 0), (164, -30, 70), True, 34, 1.12)
+    put_ship(sc, (0, 56, -40), -24, .92, T=rot('z', 7))
+    tau(lean=-2, pelvis=(0, 19.8, 0), footR=(-5, 0, 6), footL=(4, 0, -5), handR=(-2.5, 20.5, 12.5), elbowR=(-1, .1, 1.2), dirR=(1, -.2, -.6), handL=(6, 34, -13), hold='gun', aim=66, twist=6, nod=2, mouth='grin', wind=.4).put(sc, (-36, -14, 130), -58, 1.42)
+    riva(lean=-1, pelvis=(0, 19.6, 0), footR=(-4, 0, 5.5), footL=(5, 0, -5), handR=(10, 36, 12), elbowR=(.2, -1, .8), dirR=(0, 1, 0), handL=(-1, 20, -12.5), elbowL=(-1, .1, -1.2), dirL=(1, -.2, .6), worn=True, nod=3, mouth='smile', wind=.4, flare=.45, tail_up=.35).put(sc, (30, -14, 126), -116, 1.42)
+    eye, at, fov = (0, 118, 1150), (0, 118, 0), 24; img, far, sh = shoot(sc, back, eye, at, fov, spp, sun=(-.45, .62, .75), sun_col=(1.6, 1.5, 1.3), sun_soft=.0, sky=(.72, .74, .86), ground=(.74, .68, .72), amb=.62, ao=9, rim_col=(0, 0, 0), line=3.8, cel=1.)
+    fig, rim, ink, drop = pencil(img, far, W, H); img = np.clip(img + sh * .1, 0, 1); img = cv2.bilateralFilter(img, 0, .10, 3.2 * k); L = img.mean(-1); g = L[..., None]; img = np.clip(g + (img - g) * 1.22, 0, 1)
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); j = lambda s, seed: cv2.resize(np.random.default_rng(seed).random((max(int(H / (s * k)), 2), max(int(W / (s * k)), 2)), np.float32), (W, H), interpolation=cv2.INTER_CUBIC) - .5
+    d = cv2.GaussianBlur(L, (0, 0), 5 * k); u = (xx + yy) / k + j(60, 3) * 16; v = (xx - yy) / k + j(60, 4) * 16; pen = lambda q, w: np.clip((np.abs(((q / 13) % 1) - .5) * -2 + w) * 5, 0, 1); hatch = np.clip(pen(u, .42) * np.clip((.40 - d) * 9, 0, 1) + pen(v, .36) * np.clip((.24 - d) * 9, 0, 1), 0, 1) * (d > .10); img = img * (1 - .42 * (hatch * fig[..., 0])[..., None])
+    ground_ = back * (1 - .55 * np.clip(drop, 0, 1)); paint = ground_ * (1 - rim) + hx('fff6e0').astype(np.float32) * rim; paint = paint * (1 - ink) + hx('1a1026').astype(np.float32) * ink; img = paint * (1 - fig) + img * fig
+    tone = np.clip(.5 + 1.2 * j(5, 7), 0, 1)[..., None] * .05 + j(220, 8)[..., None] * .06; img = img * (1 - tone * 1.2) + .012 * j(2.2, 9)[..., None]
+    img = cv2.remap(img.astype(np.float32), xx + (j(26, 11) * 3.4 + j(120, 13) * 5) * k, yy + (j(26, 12) * 3.4 + j(120, 14) * 5) * k, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    m = np.minimum(np.minimum(xx, W - 1 - xx), np.minimum(yy, H - 1 - yy)) / k + j(40, 15) * 5; e = np.clip((m - 34) / 2, 0, 1)[..., None]; return img * e + hx('fff6e0').astype(np.float32) * (1 - e)
+
+
+PICTURES = dict(cover=cover, case=case, strokes=strokes, landing=landing, door=door, mother=mother, sleeper=sleeper, guests=guests, minute=minute, rain=rain, auction=auction, unmask=unmask, soup=soup, takeoff=takeoff, morning=morning)
 
 
 def main():
