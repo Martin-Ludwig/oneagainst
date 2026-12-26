@@ -26,7 +26,7 @@ module.exports = async ({shot, tap, wait, save, page}) => {
   await shot('keys-ready');
   await key('b', 'y');
   await shot('keys-achievements');
-  await key('b', 'b', 'ArrowDown', 'ArrowLeft', 'ArrowLeft', 'ArrowLeft', 'a', 'ArrowDown', 'ArrowDown', 'ArrowRight', 'ArrowRight', 'a');
+  await key('b', 'b', 'ArrowDown', 'ArrowLeft', 'ArrowLeft', 'ArrowLeft', 'a');
   await shot('keys-equipment');
   await key('y', 'a', 'a');
   await shot('keys-skills');
