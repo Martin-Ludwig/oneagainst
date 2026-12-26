@@ -114,6 +114,8 @@ func TestButtonsAreLargeEnough(t *testing.T) {
 	check("options", g.Screen.(*Menu).ButtonList)
 	g.showSkills(true, SkillByID("basic_kick"), g.showTown)
 	check("imprints in the training", g.Screen.(*SkillList).ButtonList)
+	g.showInfo(SkillByID("shadow_step"), g.showTown)
+	check("info", g.Screen.(*Info).ButtonList)
 	g.showEquipment(false, 0, g.showTown)
 	check("equipment before there are gems", g.Screen.(*Equipment).ButtonList)
 	g.showSmith(0, g.showTown)

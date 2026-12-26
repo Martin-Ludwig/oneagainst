@@ -53,7 +53,7 @@ Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, e
 | 35 | Dialoge und Quest-Texte: angehängte zweite Sätze streichen oder in den ersten aufnehmen (nur Texte in `core/content.go`) | Projekt, `claude/project-thread-66cabs` | fertig 25.12.2026, 0.35.1 |
 | 36 | Booster neu gestalten: Illustration und Öffnen-Bildschirm (`pack.go`, `art/`, Anzeige der Scrap Parts). Regeln in `core/` macht der Thread „Booster auf 2 Skills umstellen“ | Projekt, `claude/project-thread-xqxqqi` | belegt 26.12.2026 |
 | 37 | Skills mit mehr Wirkung: Kraft für den Rest des Kampfes, längere Buffs, mehr Folgeeffekte, spürbarere Treffer, Balance (`docs/skills/skills.json`, `core/effect.go`, `core/skill.go`, `core/fighter.go`, `core/skills.json`, `fight.go`, `juice`) | Projekt, `claude/project-thread-hc9dfp` | belegt 26.12.2026 |
-| 38 | Info-Ansicht für Skills: erklärt den Skill und automatisch alle seine Effekte, erreichbar aus Skill-Liste, Ausrüstung und Booster (neu: `core/info.go`, `info.go`; je eine Zeile in `core/skilllist.go`, `core/equipment.go`, `core/scout.go`, `describe` in `lists.go`) | Projekt, `claude/project-thread-8vmzfo` | belegt 26.12.2026 |
+| 38 | Info-Ansicht für Skills: erklärt den Skill und automatisch alle seine Effekte, erreichbar aus Skill-Liste, Ausrüstung und Booster (neu: `core/info.go`, `info.go`; je eine Zeile in `core/skilllist.go`, `core/equipment.go`, `core/scout.go`, `describe` in `lists.go`) | Projekt, `claude/project-thread-8vmzfo` | fertig 26.12.2026, 0.36.0 |
 
 Höchstens zwei Gebiete gleichzeitig. Aufgabe 1 zuerst, denn jedes weitere Gebiet macht den Start sonst schwerer.
 
