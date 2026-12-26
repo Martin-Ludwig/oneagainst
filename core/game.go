@@ -55,7 +55,7 @@ func NewGame(o Options) *Game {
 		g.tell(textCannotLoad)
 	}
 	if g.Profile = p; found {
-		g.goHome()
+		g.resume()
 	} else {
 		g.begin()
 	}

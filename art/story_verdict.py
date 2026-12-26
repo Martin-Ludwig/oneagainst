@@ -3,12 +3,17 @@
 The pictures of the ending get emptier one by one. Two of them have no words at all."""
 import numpy as np
 import hero
+import partner
 from clock import R, drum
-from raster import Canvas, slab
+from raster import Canvas, rot, slab
 from scene import noise, ramp
 from stage import *
 from story import baron, big, dark, place
-from story_case import INK, MATS, RED, chair, done, galley, grid, hole, part, riva, sheet, stand, tau
+import story_low
+from story_case import INK, MATS, RED, bag, chair, done, galley, grid, hole, part, riva, sheet, stand, tau
+from story_depot import MATS as DEPOT, mitt
+from story_dusk import kitchen
+from story_home import board, bowl_, pot, steam
 from story_low import soften
 
 CLOTH = ('5c1428', '94202c', 'c8303a', 'e04c44')
@@ -16,6 +21,14 @@ FOLK = lambda x, k: k > .8 or k < .3                                            
 
 
 def brush(pose='rest', i=1): return tau(pose, i, hero.draw_brush)
+
+
+def double(pose='rest', i=1): return tau(pose, i, hero.draw_double)
+
+
+def plain(pose='rest', i=1):
+    """She wears nothing red any more, her half is sewn to his."""
+    return riva(pose, i, partner.draw_plain)
 
 
 def evening(show=lambda x, k: True): return place('ring', rays=.5, show=show)
@@ -38,26 +51,25 @@ def cloth(s, points, w=15, gap=None, seam=None):
 
 def sewing():
     """In the middle of the night, by the light of the hearth."""
-    s = galley(430); stand(s, part('hearth'), 566, 392, 2); s.glow(560, 330, 420, 320, 'ff9848', .40); big(s, riva('sit'), 330, 392, 4, True); big(s, brush(), 104, 392, 3); cloth(s, ((250, 318), (300, 388), (400, 330), (470, 392)), 14, seam=.46)
+    s = galley(430); stand(s, part('hearth'), 566, 392, 2); s.glow(560, 330, 420, 320, 'ff9848', .40); big(s, riva('sit'), 330, 392, 4, True); big(s, brush(), 104, 392, 3); cloth(s, ((250, 318), (300, 388), (400, 330), (470, 392)), 14, seam=.46); bag(s, 470, 402)
     for t in np.linspace(0, 1, 60): x, y = int(362 + 46 * t) // 2 * 2, int(346 - 74 * t + 26 * np.sin(t * 3.1)) // 2 * 2; s.a[y:y + 2, x:x + 2] = hx('7ce0d0')
     dark(s, 364, 404, .14); return s
 
 
 def gloves():
     """She holds them out to him, and the morning is bright."""
-    s = soften(place('square', rays=.8, show=lambda x, k: k < .3 or k > .8), 3); s.glow(330, 170, 480, 380, 'fff0cc', .26); big(s, brush(), 160, 392, 4); big(s, riva('rest'), 492, 392, 4, True)
-    c = Canvas(100, 84, 50, 30, yaw=0, pitch=6)
-    for z, dy in ((-5, 4), (5, 0)):
-        c.tube([(18, dy, z), (4, dy + 2, z)], [8.4, 6.6], 'gray'); c.tube([(20, dy, z), (15, dy, z)], [9.6], 'brass'); c.blob((-6, dy + 3, z), (8, 7, 6), 'gray')
-        for k in range(4): c.tube([(-10, dy + 8 - 4 * k, z + 1), (-20, dy + 7 - 4 * k, z + 1)], [2.2, 1.8], 'gray')
-    im, ox, oy = done(c); s.sprite(im, ox, oy, 338, 262, 3); dark(s, 356, 398, .12); return s
+    s = soften(place('square', rays=.8, show=lambda x, k: k < .3 or k > .8), 3); s.glow(330, 170, 480, 380, 'fff0cc', .26); big(s, double(), 160, 392, 4); big(s, plain(), 492, 392, 4, True)
+    c = Canvas(90, 90, 45, 36, yaw=0, pitch=6)
+    for z, dy, turn in ((-9, 7, 70), (9, -8, 96)): mitt(c, (17, dy, z), rot('z', turn), .8)
+    c.tube([(20, 7, -6), (27, 3, 4), (25, -3, 8), (20, -8, 9)], [1.1], 'thread')                                    # a bit of string keeps the two together
+    im, ox, oy = c.finish(DEPOT, front=1)[0], c.ox, c.h - c.oy; s.sprite(im, ox, oy, 334, 256, 3); dark(s, 356, 398, .12); return s
 
 
 def fists():
     """Fist against fist. Hers stays there a moment longer."""
-    s = soften(place('square', rays=.8, show=lambda x, k: k < .2), 6); s.glow(320, 200, 420, 360, 'fff4d8', .34); mats = MATS | {'dusky': (R('341c20', '5c3428', '8c5438', 'b87c50', 'd8a474'), 0), 'sleeve': (R('142c5c', '24508c', '3c7cb8', '7cb0dc'), .1), 'steel': (R('343c54', '5c6c84', '94a8b8', 'd0dce0', 'ffffff'), .1)}
+    s = soften(place('square', rays=.8, show=lambda x, k: k < .2), 6); s.glow(320, 200, 420, 360, 'fff4d8', .34); mats = MATS | {'dusky': (R('341c20', '5c3428', '8c5438', 'b87c50', 'd8a474'), 0), 'sleeve': (R('0c4450', '18747c', '34b0a8', '90ecd4'), .1), 'steel': (R('343c54', '5c6c84', '94a8b8', 'd0dce0', 'ffffff'), .1)}
     c = Canvas(320, 150, 160, 74, yaw=0, pitch=0)
-    c.tube([(-160, -26, 0), (-78, -7, 0)], [30, 22], 'sleeve'); c.tube([(-86, -9, 0), (-72, -6, 0)], [25], 'cream'); c.tube([(-72, -6, 0), (-46, -1, 0)], [15, 16], 'dusky'); c.blob((-29, 1, 0), (23, 22, 17), 'dusky')
+    c.tube([(-160, -26, 0), (-78, -7, 0)], [30, 22], 'sleeve'); c.tube([(-86, -9, 0), (-72, -6, 0)], [25], 'cream'); c.tube([(-124, -17.4, 0), (-108, -13.6, 0)], [27, 25.4], 'cream'); c.tube([(-72, -6, 0), (-46, -1, 0)], [15, 16], 'dusky'); c.blob((-29, 1, 0), (23, 22, 17), 'dusky')
     for k in range(4): c.blob((-12, 15 - 9.6 * k, 8), (10, 5.4, 9), 'dusky', new=False)
     c.tube([(-34, 16, 12), (-20, 10, 18)], [6, 5], 'dusky')
     c.tube([(160, -24, 0), (84, -7, 0)], [29, 21], 'steel'); c.tube([(92, -9, 0), (80, -6, 0)], [24], 'brass'); c.tube([(80, -6, 0), (50, -1, 0)], [14, 15], 'steel'); c.blob((33, 1, 0), (22, 22, 17), 'steel')
@@ -70,12 +82,12 @@ def fists():
 
 def gong400():
     """The same evening as on the first day. Only the chair on the other side is empty."""
-    s = evening(); chair(s, 470, 318, 2); s.sprite(*brush(), 176, 316, 2, shadow=.3); s.sprite(*riva(), 104, 312, 2, shadow=.3); dark(s, 344, 392, .12); return s
+    s = evening(); chair(s, 470, 318, 2); s.sprite(*plain(), 78, 312, 2, shadow=.3); s.sprite(*double(), 196, 316, 2, shadow=.3); dark(s, 344, 392, .12); return s
 
 
 def won400():
     """He sits in the grass and puts his hat right."""
-    s = evening(); s.sprite(*figure('inspector', 'down', 1), 440, 330, 2, shadow=.3); s.sprite(*brush('raise', 3), 190, 320, 2, shadow=.3); s.sprite(*riva(), 108, 314, 2, shadow=.3); r = np.random.default_rng(4)
+    s = evening(); s.sprite(*figure('inspector', 'down', 1), 440, 330, 2, shadow=.3); s.sprite(*plain(), 84, 314, 2, shadow=.3); s.sprite(*double('raise', 3), 206, 320, 2, shadow=.3); r = np.random.default_rng(4)
     for _ in range(90): x, y = int(r.uniform(0, 636)) // 4 * 4, int(r.uniform(0, 300)) // 4 * 4; s.a[y:y + 4, x:x + int(r.integers(1, 3)) * 4] = hx(('ffe090', 'f0f4f0', 'e8646c', '8cb4d8')[int(r.integers(4))])
     dark(s, 350, 392, .12); return s
 
@@ -101,7 +113,7 @@ def fee():
 
 def torn():
     """It gives way at the seam that she sewed last night."""
-    s = soften(evening(FOLK), 4); s.a *= np.array([.86, .82, .94], np.float32); big(s, brush(), 112, 392, 4); keep = s.a.copy(); big(s, riva('away'), 536, 392, 4, True); s.a = keep * .28 + s.a * .72; cloth(s, ((158, 218), (250, 268), (380, 190), (496, 232)), 14, gap=(.47, .56), seam=(.455, .575))
+    s = soften(evening(FOLK), 4); s.a *= np.array([.86, .82, .94], np.float32); big(s, brush(), 112, 392, 4); keep = s.a.copy(); big(s, plain('away'), 536, 392, 4, True); s.a = keep * .28 + s.a * .72; cloth(s, ((158, 218), (250, 268), (380, 200), (490, 268)), 14, gap=(.47, .56), seam=(.455, .575))
     for t in np.linspace(0, 1, 70): x, y = int(312 + 40 * t) // 2 * 2, int(232 + 18 * np.sin(t * 9) + 20 * t) // 2 * 2; s.a[y:y + 2, x:x + 2] = hx('7ce0d0')
     dark(s, 356, 398, .12); return s
 
@@ -113,14 +125,9 @@ def gap():
 
 def served():
     """Two bowls, both full and both still warm."""
-    s = galley(320); c = Canvas(150, 80, 75, 6, yaw=0, pitch=10); c.hull((0, 30, 0), slab(62, 2.4, 17), 'wood')
-    for x in (-52, 52): c.hull((x, 14, 0), slab(2.6, 14, 12), 'bark')
-    for x in (-28, 28): c.hull((x, 36, 4), drum(4, 7, 18, 11), 'white'); c.hull((x, 40.6, 4), drum(.6, 9.8, 18), 'wood')
-    stand(s, done(c), 320, 396, 3)
-    for x0 in (236, 404):
-        for k in (-10, 8):
-            for t in np.linspace(0, 1, 80): x, y = int(x0 + k + 7 * np.sin(t * 7 + k)) // 2 * 2, int(256 - 74 * t) // 2 * 2; s.a[y:y + 4, x:x + 2] = s.a[y:y + 4, x:x + 2] * (.45 + .5 * t) + hx('fff0e0') * (.5 - .5 * t)
-    s.glow(320, 250, 420, 300, 'ffc880', .16); dark(s, 372, 404, .14); return s
+    s = kitchen(story_low.sky().a, .4)
+    def things(c): bowl_(c, -21); bowl_(c, 21); pot(c, 0)
+    board(s, things); steam(s, (322, 178), (238, 214), (406, 214)); s.glow(322, 210, 420, 260, 'ffc080', .2); dark(s, 344, 392, .1); return s
 
 
 def notice4():

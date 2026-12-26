@@ -29,7 +29,7 @@ func (h *hud) worldMap(g *core.Game, m *core.Map, view *scene) {
 	view.now += time.Duration(rl.GetFrameTime() * float32(time.Second))
 	p, now := &g.Profile, float32(view.now.Seconds())
 	x, y, walks, left := m.Hero()
-	t, painted := h.still(mapOf(m.World))
+	t, painted := h.still(mapOf(m.World, p))
 	if painted {
 		hush := rl.Color{R: 198, G: 194, B: 212, A: 255} // signs and hero come first
 		rl.DrawTexturePro(t, rl.Rectangle{Width: screenWidth / 2, Height: mapLand}, rl.Rectangle{Width: screenWidth, Height: mapHeight}, rl.Vector2{}, 0, hush)
@@ -49,6 +49,11 @@ func (h *hud) worldMap(g *core.Game, m *core.Map, view *scene) {
 	h.shine(float32(focus.X), float32(focus.Y), 150, 120, with(amber, 0.45))
 	for i := range m.Spots {
 		h.spot(p, m, i)
+	}
+	for _, s := range m.Spots {
+		if p.Calls(s) { // somebody blinks with a lamp
+			h.shine(float32(s.At.X), float32(s.At.Y)-16, 190, 190, with(gold, 0.15+0.75*float32(int(now*2)%2)))
+		}
 	}
 	h.spotName(p, m)
 	if painted {
@@ -144,6 +149,13 @@ var mapLives = map[string]struct {
 			{482, 146, 90, 0.45, rl.Color{R: 60, G: 230, B: 220, A: 255}},
 		},
 	},
+	"depot": { // the lamp of the door, what shines in the aisles and the last drawer
+		lights: []mapLight{
+			{330, 140, 150, 0.4, rl.Color{R: 255, G: 240, B: 180, A: 255}},
+			{552, 130, 120, 0.5, rl.Color{R: 255, G: 180, B: 210, A: 255}},
+			{244, 298, 70, 0.7, rl.Color{R: 255, G: 210, B: 120, A: 255}},
+		},
+	},
 	"dusk": {
 		smoke: []rl.Vector2{{X: 354, Y: 112}, {X: 408, Y: 126}}, drift: -34,
 		lights: []mapLight{
@@ -219,7 +231,7 @@ func (h *hud) spot(p *core.Profile, m *core.Map, i int) {
 			diamond(x, y, r+4, ink)
 			diamond(x, y, r, ivory)
 		}
-		h.find(m.World, s, state == core.SpotFound)
+		h.find(m.World, p, s, state == core.SpotFound)
 	case s.Quiet():
 		pinTip(signX, signY+15)
 		h.quietSign(s, signX, signY, 17)
@@ -304,14 +316,14 @@ func (h *hud) stampMark(name string, x, y, z float32, c rl.Color) {
 }
 
 // find shows what lies at a stop. Once it was looked at, it only stands there.
-func (h *hud) find(w *core.World, s *core.Spot, seen bool) {
+func (h *hud) find(w *core.World, p *core.Profile, s *core.Spot, seen bool) {
 	x, y, tint := float32(s.Stop.At.X), float32(s.Stop.At.Y), rl.White
 	if seen {
 		tint = rl.Color{R: 128, G: 124, B: 150, A: 255} // as dark as the land
 	} else {
 		h.shine(x, y, 70, 70, with(amber, 0.4+0.3*pulse(0.6)))
 	}
-	if t, ok := h.still(mapOf(w)); ok {
+	if t, ok := h.still(mapOf(w, p)); ok {
 		if seen {
 			stampMap(t, mapFinds[s.Key], x, y, false, tint)
 			return

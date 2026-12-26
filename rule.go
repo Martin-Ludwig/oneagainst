@@ -1,6 +1,7 @@
 package main
 
 import (
+	"strconv"
 	"time"
 
 	"oneagainst/core"
@@ -121,16 +122,48 @@ func (h *hud) unknown(x, y, size float32, c rl.Color) {
 	h.text(core.TextHidden, x, y-z*3.5, z, 0.5, with(ivory, alpha))
 }
 
-// takeForm changes the figure of a foe that stretches and pulls together.
+// formOf names the form that a foe has taken: it follows the name of its figure.
+func formOf(r *core.Run) string {
+	switch e := &r.Enemy; {
+	case e.Form < 0: // it stretches and pulls together
+		return "_short"
+	case e.Paper != nil && e.Boss && e.Paper.Layers < core.PaperLayers:
+		return "_" + strconv.Itoa(e.Paper.Layers)
+	case e.Barrel != nil && e.HP*2 < e.MaxHP: // the barrel has a leak
+		return "_leak"
+	case r.Area.Rescue && r.Outcome == core.Won:
+		return "_0"
+	case e.Drawers() && e.Size() < core.DrawerSizes:
+		return "_" + strconv.Itoa(e.Size())
+	}
+	return ""
+}
+
+// pulls are the poses for the drawers.
+var pulls = map[string]string{"claimant_august": "pull_a", "claimant_echo": "pull_e", "claimant_laugh": "pull_l"}
+
+// poseOf names what a foe does that others do not.
+func poseOf(r *core.Run) string {
+	switch e := &r.Enemy; {
+	case r.Area.Rescue && r.Outcome == core.Won:
+		return "home"
+	case e.Barrel != nil && e.Barrel.Aloft > 0:
+		return "air"
+	case e.Bar.Move != nil:
+		return pulls[e.Bar.Move.Skill.ID]
+	}
+	return ""
+}
+
+// takeForm changes the figure of a foe with several forms.
 func (s *scene) takeForm(foe *core.Fighter) {
-	if foe.Form == 0 {
-		return
+	name := lookIn(s.visits.Place, foe.Name).figure
+	if s.figures[name+s.form] != nil {
+		name += s.form
 	}
-	name := lookOf(foe.Name).figure
-	if short := name + "_short"; foe.Form < 0 && s.figures[short] != nil {
-		name = short
+	if fig := s.figure(name); fig != s.foe.fig {
+		s.foe.fig, s.foe.ring = fig, ringOf(name)
 	}
-	s.foe.fig = s.figure(name)
 }
 
 // drawCabinet is where the Archivist files what is wrong with him.

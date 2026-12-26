@@ -3,7 +3,6 @@
 const before = ['basic', 'fire', 'wild', 'ritual', 'clockwork', 'neon', 'dawn', 'shadow', 'illusion', 'mesmer', 'hush', 'forest', 'earth', 'frost', 'storm', 'bath'];
 const seen = ['prologue/2', 'visit', 'shadow', 'magpie', 'ending', 'mask', 'duo', 'dusk', 'mayor', 'six', 'aria', 'tucked', 'steps', 'bunks', 'lullaby', 'bowls', 'low', 'bench', 'deep', 'chairs', 'bath', 'tide', 'dock', 'fist', 'nudge', 'whom', 'room', 'quarrel', 'promise'];
 const places = {ring: [318, 132], square: [336, 318], alley: [500, 238], office: [520, 122]};
-// ring and end need PREVIEW=1 web/build.sh.
 const scenes = ['rollout', 'tipped', 'sandwich'], tale = ['shade', 'blanket', 'numbers'], order = ['square', 'alley', 'office'];
 
 module.exports = async ({shot, tap, wait, save, page}) => {

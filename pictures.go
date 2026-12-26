@@ -2,6 +2,7 @@ package main
 
 import (
 	"slices"
+	"strconv"
 
 	"oneagainst/core"
 )
@@ -27,7 +28,7 @@ func mapPictures() []string {
 	names := []string{"chart"}
 	for i := range core.Worlds {
 		w := &core.Worlds[i]
-		names = append(names, mapOf(w))
+		names = append(names, mapsOf(w)...)
 		for j := range w.Spots {
 			if w.Spots[j].Town() {
 				names = append(names, townOf(&w.Spots[j]))
@@ -48,7 +49,29 @@ func townOf(s *core.Spot) string {
 	return "town_" + s.Key
 }
 
-func mapOf(w *core.World) string { return "map_" + w.ID }
+// changingMap is the world whose map looks different after everything that was brought back.
+const changingMap = "depot"
+
+// mapOf names the map of a world as it looks now.
+func mapOf(w *core.World, p *core.Profile) string {
+	name := "map_" + w.ID
+	if n := p.Freed(w); w.ID == changingMap && n > 0 {
+		name += "_" + strconv.Itoa(n)
+	}
+	return name
+}
+
+// mapsOf names all maps of a world.
+func mapsOf(w *core.World) []string {
+	names := []string{"map_" + w.ID}
+	if w.ID == changingMap {
+		for i := range w.Areas {
+			names = append(names, "map_"+w.ID+"_"+strconv.Itoa(i+1))
+		}
+		names = append(names, "map_"+w.ID+"_"+strconv.Itoa(len(w.Areas)+1))
+	}
+	return names
+}
 
 // pictures are the layers of a scenery.
 func (s scenery) pictures() []string {
@@ -59,6 +82,9 @@ func (s scenery) pictures() []string {
 	if s.lava[1] > 0 {
 		names = append(names, s.layers+"_lava")
 	}
+	if s.freed {
+		names = append(names, s.layers+"_home_far")
+	}
 	if s.crowd != "" {
 		names = append(names, s.crowd)
 	}
@@ -67,7 +93,11 @@ func (s scenery) pictures() []string {
 
 // extras are the other figures of a boss: what it looks like in another form, or what
 // belongs to it.
-var extras = map[string][]string{"The Surveyor": {"surveyor_short"}, "The Archivist": {"cabinet"}}
+var extras = map[string][]string{"The Surveyor": {"surveyor_short"}, "The Archivist": {"cabinet"},
+	"The Packer":   {"packer_3", "packer_2", "packer_1", "packer_0"},
+	"The Stopper":  {"stopper_leak"},
+	"The Claimant": {"claimant_3", "claimant_2", "claimant_1", "claimant_0"},
+}
 
 // figuresOf names everybody who lives in an area.
 func figuresOf(area *core.Set) []string {

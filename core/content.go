@@ -2,6 +2,7 @@ package core
 
 import (
 	"fmt"
+	"maps"
 	"slices"
 	"time"
 )
@@ -305,6 +306,7 @@ const (
 	slideAfter         = 400 * time.Millisecond // the same for the slides of the story
 	fleeConfirm        = 3 * time.Second
 	shakeLasts         = 800 * time.Millisecond
+	shakeTwice         = 960 * time.Millisecond // where the fists meet twice
 	gestureShown       = time.Second
 	lostInARow         = 3 // brings the rare evening
 	TripsPerDay        = 3 // then the heroes sleep
@@ -371,6 +373,9 @@ var Gems = []Gem{
 	{Set: setByID("square"), Stone: "Chalk", Talk: "It draws a line and then forgets it.", Text: "%d damage", Effect: Effect{Do: doDamage, Amount: 3}},
 	{Set: setByID("alley"), Stone: "Carnelian", Talk: "It was the last red one in stock.", Text: "%d Rage", Effect: Effect{Do: doApply, Status: Rage, Amount: 1, To: bySelf}},
 	{Set: setByID("office"), Stone: "Slate", Talk: "Every mistake wipes off.", Text: "Shake off %d debuffs", Effect: Effect{Do: doCleanse, Amount: 1}},
+	{Set: setByID("parcel"), Stone: "Selenite", Talk: "The moon left it as a tip.", Text: "%d shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 2, To: bySelf}},
+	{Set: setByID("mail"), Stone: "Lapis", Talk: "You remember it better at night.", Text: "%d Cracked", Effect: Effect{Do: doApply, Status: Cracked, Amount: 1, To: byFoe}},
+	{Set: setByID("freight"), Stone: "Pearl", Talk: "The oyster wants it to have a good home.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
 }
 
 // The rules of the bar combat.
@@ -528,6 +533,7 @@ var (
 	guideLoud    = guideText{"loud", "Loud moves", "A perfect, an interruption, a big move that hits and a follow-up that is used."}
 	guideTides   = guideText{"tides", "Tides", "At high tide all bars load faster, and at low tide big moves hit harder."}
 	guideStamps  = guideText{"stamps", "Stamped rules", "A rule on the floor holds for both. To lift it, finish a move early that costs energy."}
+	guideRing    = guideText{"helpers", "Helpers at the ring", "Every move that lands fills the sign beside you, a perfect one twice. When it is full, your helper acts."}
 	guideHooks   = guideText{"hooks", "Loadouts", "A hook in the ship holds four skills under one name."}
 	guideForks   = guideText{"forks", "Forks", "A drifted road has a stronger foe and more loot."}
 	guideGems    = guideText{"gems", "Gems", fmt.Sprintf("%d shards of a kind make a gem, which adds a small effect to a piece of equipment.", CutPrice)}
@@ -632,6 +638,9 @@ var scoutLines = map[string]string{
 	"square":    "They wanted to stamp the tin, so I ran.",
 	"alley":     "The tin is red under the paint.",
 	"office":    "I had to sign for my own tin.",
+	"parcel":    "It was the only box with a dent.",
+	"mail":      "I dreamed of a tin and woke up with one.",
+	"freight":   "It floated up to me and burped.",
 }
 
 // packLots is the loot table of the booster packs: how many lots a skill of each kind
@@ -648,6 +657,7 @@ var rareSkills = []string{
 	"mesmer_fright",
 	"forest_oak", "earth_crash", "frost_icicle", "storm_bolt",
 	"square_blow", "alley_print", "office_stamp",
+	"parcel_heavy", "mail_return", "freight_express",
 }
 
 // Pieces is what the heroes wear, one piece for each skill of a loadout.
@@ -688,6 +698,9 @@ var Quests = []Quest{
 	{"tide", "Miller", "Does the tide move mills as well?", winRuns(1, "forest"), Reward{Shards: 1}, ""},
 	{"receipts", "Trader", "They want a receipt for every joke I sold.", beatFoes(20, "alley"), Reward{Scrap: 5}, ""},
 	{"stand", "Miller", "Somebody has to stand on the meadow.", winRuns(1, "square"), Reward{Gold: 110}, ""},
+	{"ticks", "Inspector Stamp", "I tick off everything that goes home.", beatFoes(20, "parcel"), Reward{Scrap: 6}, ""},
+	{"look", "Trader", "I will not sell it, I only want to look.", winRuns(1, "mail"), Reward{Gold: 120}, ""},
+	{"lamplight", "Keeper", "Bring some home for the lighthouse.", winRuns(1, "freight"), Reward{Shards: 1}, ""},
 	{"floor", "Lookout", "I can see a light on a floor that is not there.", winRuns(1, "office"), Reward{Shards: 1}, ""},
 }
 
@@ -696,6 +709,9 @@ var halfway = map[string]string{
 	"shade":   "Hopper: I packed the grass, but not the smell.",
 	"blanket": "Patchwork: Is this a heart or a potato?",
 	"numbers": "The clock says five to five, as it did before.",
+	"refund":  "Crate: Something in me is still ticking.",
+	"awake":   "Soot Owl: Somebody here dreams of me.",
+	"boxes":   "The crates have started to slosh in time.",
 }
 
 // Tales are the stories the people of the village tell in their quests. The keys are
@@ -748,7 +764,7 @@ const dummyPause = 5 * time.Second
 
 func init() {
 	dummySwing.link()
-	for _, s := range slices.Concat(magpieSkills, keeperSkills, divaSkills, hushSkills, puddleSkills, stampSkills, gavelSkills, []*Skill{captainKite}) {
+	for _, s := range slices.Concat(magpieSkills, keeperSkills, divaSkills, hushSkills, puddleSkills, stampSkills, gavelSkills, claimantSkills, []*Skill{captainKite}) {
 		s.link()
 	}
 	setByID("clockwork").Boss.own = keeperSkills
@@ -783,6 +799,8 @@ type Area struct {
 	Alone    bool        // one champion for each side: his partner only watches
 	Duel     bool        // only one fight, against somebody who gets away
 	Hall     bool        // it is fought before an audience, see Hall
+	Rescue   bool        // the finale of the first saga, see rescue
+	Search   bool        // one box has to be found before the first trip
 	Guests   []EnemyKind // old friends from other areas who fight here as well
 	Rules    []Rule      // that are stamped on the floor there, see Stamps
 	Forks    Forks       // where the road splits, see Fork
@@ -796,7 +814,10 @@ type Area struct {
 func (a Area) Reward() int { return a.Gold * challengeGold }
 
 // allAreas lists every area in the order they unlock.
-var allAreas = []Area{
+var allAreas = slices.Concat(homeAreas, depotAreas)
+
+// homeAreas are those of the first four worlds.
+var homeAreas = []Area{
 	{Set: setByID("basic"), Teaches: Poison, Supplies: 0, Rank: 1, Stages: 8, Gold: 5, Words: []string{
 		"Ship: That door is my hatch, it fell on her meadow.",
 		"Locust: I found it, so it is my door now.",
@@ -1002,12 +1023,12 @@ var (
 	duskAreas  = allAreas[6:9:9]
 	lowAreas   = allAreas[9:13:13]
 	caseAreas  = allAreas[13:16:16]
-	Areas      = allAreas[:16:16]
+	Areas      = allAreas[:19:19]
 )
 
 // finds are what the bosses give back, in the order of the areas. Those of the first world
 // open by rank, so every clue has to make sense on its own.
-var finds = [...]Part{
+var finds = append([]Part{
 	{Key: "hatch", Area: "basic", Name: "Hatch", Clue: "It was unlocked from inside, and not by you.",
 		Speaker: "Locust", Line: "Take it, but let me look out sometimes."},
 	{Key: "hearth", Area: "fire", Name: "Hearth", Clue: "You live alone, but two bowls were used.",
@@ -1043,16 +1064,16 @@ var finds = [...]Part{
 		Speaker: "Miss Beige", Line: "Nobody laughs at you when you are beige."},
 	{Key: "file", Area: "office", Name: "File", Clue: "Page 13, the fee: This page has been removed.",
 		Speaker: "The Archivist", Line: "I had it in my left cheek, it is a bit damp."},
-}
+}, depotFinds...)
 
 // Parts are those of them that the ship needs.
 var Parts = finds[:shipParts:shipParts]
 
 // voices are all who speak and are neither a foe nor somebody with a quest. Their names
 // have a color in front of what they say, see Speaker.
-var voices = []string{HeroName, PartnerName, textShip, TextTrader, TextSmith, textScout, "Another", "Baron Magpie", "Children", "Harbour Master", "Lookout", "Emil", "Madame Hush", "Miller",
+var voices = []string{HeroName, PartnerName, textShip, TextTrader, TextSmith, textScout, "Another", "Baron Magpie", "Children", "Harbour Master", "Lookout", "Madame Hush", "Miller",
 	"Admiral Puddle", "Choir Leader", "Keeper", "Swimmer", "Inspector Stamp",
-	"Sign", "Board", "The Old Gavel", "Grandpa Hopper", "Full Bellows", "Oldest Zombie"}
+	"Emil", "Old man", "Sign", "Board", "The Old Gavel", "Grandpa Hopper", "Full Bellows", "Oldest Zombie"}
 
 // prologueKey is how it is saved that the prologue was seen. When the prologue has
 // changed so much that old players should see it once more, it gets another number.
@@ -1205,9 +1226,9 @@ var evenings = []lineOfDay{
 	{Key: "act4_cake", World: "case", Lines: []string{"Riva: The queue saved us two pieces of cake."}, When: (*Profile).settled},
 	{Key: "act4_fridge", World: "case", Lines: []string{"Tau: Who put a form in the fridge?", "Riva: It asked to stay cool."}, When: (*Profile).settled},
 	{Key: "act4_nothing", World: "case", Lines: []string{"Riva: Move over, I also want to look at nothing."}, When: (*Profile).settled},
-	{Key: "act4_days", World: "case", Lines: []string{"Tau: You made enough soup for a week.", "Riva: Then nobody has to cook tomorrow."}, When: told("sandwich")},
-	{Key: "act4_key", World: "case", Lines: []string{"Riva: Where do we keep the spare key?", "Tau: In the pot, as always."}, When: told("sandwich")},
-	{Key: "act4_quiet", World: "case", Lines: []string{"Ship: You are both very quiet tonight.", "Riva: I am counting the spoons."}, When: told("sandwich")},
+	{Key: "act4_days", World: "case", Lines: []string{"Tau: You made enough soup for a week.", "Riva: Then nobody has to cook tomorrow."}, When: (*Profile).secretive},
+	{Key: "act4_key", World: "case", Lines: []string{"Riva: Where do we keep the spare key?", "Tau: In the pot, as always."}, When: (*Profile).secretive},
+	{Key: "act4_quiet", World: "case", Lines: []string{"Ship: You are both very quiet tonight.", "Riva: I am counting the spoons."}, When: (*Profile).secretive},
 	{Key: "soup", Lines: []string{"Riva: I made soup, and it is mostly successful."}, When: (*Profile).settled, Picture: "breakfast"},
 	{Key: "any_bowl", Lines: []string{"Riva: There is a crack in your bowl.", "Tau: That is how I know it is mine."}, When: (*Profile).settled},
 	{Key: "any_scarf", Lines: []string{"Riva: Your scarf is fraying at one end.", "Tau: So is yours, at the same end."}, When: (*Profile).settled},
@@ -1248,7 +1269,10 @@ var halfABlanket = Slide{Key: "doze"}
 var lightLeftOn = Slide{Key: "homely", Lines: []string{"Ship: I left the light on for both of you."}}
 
 // settled is when any of the usual evenings fits: she is on board, and nothing is on her mind.
-func (p *Profile) settled() bool { return p.Duo() && !p.has("sandwich") }
+func (p *Profile) settled() bool { return p.Duo() && (!p.has("sandwich") || p.Returned()) }
+
+// secretive is when she keeps something from him.
+func (p *Profile) secretive() bool { return p.has("sandwich") && !p.Returned() }
 
 // told, since and until say when a line fits.
 func told(scene string) func(*Profile) bool { return func(p *Profile) bool { return p.has(scene) } }
@@ -1257,8 +1281,8 @@ func until(area string) func(*Profile) bool {
 	return func(p *Profile) bool { return !p.beaten(area) }
 }
 
-// caseVisits come after the finds of the fourth act, each after the boss of its area.
-var caseVisits = []Scene{
+// caseVisits come after the finds of the fourth act and of the one after it, each after the boss of its area.
+var caseVisits = append([]Scene{
 	{Key: "rollout", After: "square", Slides: []Slide{
 		{Key: "rollout", Lines: []string{"The meadow does not quite fit and lies askew.", "Tau: It looks right to me."}},
 		{Key: "plan", Lines: []string{"Riva: I had to win this world for the Claimant.", "Riva: So I lowered my sword instead."}},
@@ -1281,7 +1305,7 @@ var caseVisits = []Scene{
 		{Key: "stove", Lines: []string{"Tau: What was on page 13?", "Riva: Soup recipes, mostly."}},
 		{Key: "stove", Lines: []string{"Tau: Can we cook one of them?", "Riva: I would like that very much."}},
 	}},
-}
+}, depotVisits...)
 
 // The openings of the areas say who waits there, what they want and why there is a fight.
 var (
@@ -1413,6 +1437,12 @@ var outfits = []outfit{
 	{scene: chairs, figure: "hero_salt"},
 	{scene: "case", figure: "partner_court", hers: true},
 	{scene: "tipped", figure: "hero_brush"},
+	{scene: "sewing", figure: "hero_double"}, // her half of the red cloth is sewn to his
+	{scene: "sewing", figure: "partner_plain", hers: true},
+	{scene: "verdict", figure: "hero_brush"},
+	{scene: "depot", figure: "hero_patch"},
+	{scene: "depot", figure: "partner_court", hers: true},
+	{scene: feastKey, figure: "hero_sewn"},
 }
 
 // duskArrival is the first flight to Long Dusk.
@@ -1791,6 +1821,8 @@ var nights = map[string][]Night{
 	},
 }
 
+func init() { maps.Copy(nights, depotNights) }
+
 // greenSpots are the spots of Green World in the order of the road. An area is
 // open by its rank, not by the road.
 var greenSpots = []Spot{
@@ -1808,6 +1840,10 @@ var greenSpots = []Spot{
 		{"frost", "Miller: You brought the cold in with you."},
 		{"storm", "Miller: The wind smells of salt this morning."},
 		{"bath", "Miller: They say a whole town took off its hats."},
+		{"parcel", "Miller: Now I have two moons and one mill."},
+		{"mail", "Miller: I dreamed of flour, and it was snowing."},
+		{"freight", "Miller: Even my well tastes of salt today."},
+		{"drawer", "Miller: Two bowls of soup, as you always say."},
 		{"dawn", "Miller: I waved from the mill when you flew over."},
 		{"dawn", "Miller: I am glad that it is Tuesday again."},
 	}},
@@ -1849,6 +1885,11 @@ var greenSpots = []Spot{
 			{"frost", "Trader: Ice is a hard thing to keep in stock."},
 			{"storm", "Lookout: I hear waves and I live on a hill."},
 			{"bath", "Trader: Somebody ordered a bucket for a crab."},
+			{"parcel", "Lookout: There are two moons and I need more paper."},
+			{"mail", "Smith: The baby counted to two today."},
+			{"freight", "Trader: Low Tide needs a new name now."},
+			{"drawer", "Smith: The baby shook my hand, but twice."},
+			{"drawer", "Lookout: No ring has lit up all night."},
 			{"dawn", "Lookout: I saw your ship fly past the moon."},
 			{"dawn", "Smith: The baby waved at your ship."},
 			{"dawn", "Trader: Bring me something rare when you fly."},
@@ -1889,6 +1930,10 @@ var duskSpots = []Spot{
 		{"square", "Night Mayor: Nobody measures an evening here."},
 		{"alley", "Ringmaster: I would have paid to see her tail."},
 		{"office", "Night Mayor: The letter S sounds comfortable."},
+		{"parcel", "Night Mayor: The other moon says hello to ours."},
+		{"mail", "Ringmaster: She smiled at my tent."},
+		{"freight", "Night Mayor: Somebody sent us a wave."},
+		{"drawer", "Harbour Master: The usual room, or are you home now?"},
 	}},
 	{Key: "pillow", Name: "Roof pillow", At: Point{282, 262}, Stop: &Stop{
 		Before: "shadow", At: Point{306, 276}, Touch: Point{290, 268}, Gold: 60,
@@ -1930,6 +1975,10 @@ var lowSpots = []Spot{
 		{"square", "Swimmer: Is a lawn still a lawn when it is rolled up?"},
 		{"alley", "Keeper: Our lamp turned red for a minute."},
 		{"office", "Quarry King: A sandwich is a good reason."},
+		{"parcel", "Keeper: The tide pulls twice as hard tonight."},
+		{"mail", "Swimmer: I dreamed that the lawn was wet."},
+		{"freight", "Quarry King: I wrote the date very neatly."},
+		{"drawer", "Swimmer: I swam to the edge and back, twice."},
 	}},
 	{Key: "board", Name: "Notice board", At: Point{237, 187}, Stop: &Stop{
 		Before: "forest", At: Point{252, 204}, Touch: Point{254, 212}, Gold: 60,
@@ -1984,6 +2033,8 @@ var caseSpots = []Spot{
 		{"alley", "Locust: They measured my door and gave it a grade."},
 		{"alley", "Smith: The baby hides her red blanket at night."},
 		{"office", "Baron Magpie: I have come to like this place in line."},
+		{"parcel", "Lookout: The board is dark, but we still stand here."},
+		{"drawer", "Smith: We only queue for soup now."},
 	}},
 	{Key: "last", Name: "Baron Magpie", At: Point{250, 300}, Stop: &Stop{
 		Before: "square", At: Point{238, 330}, Touch: Point{244, 318}, Gold: 100,
@@ -2005,7 +2056,7 @@ var caseSpots = []Spot{
 		Text: "On a file: King, name to follow.",
 	}},
 	{Key: "office", At: Point{520, 122}, Way: []Point{{558, 180}}},
-	{Key: "ring", Name: "Now Serving 400", At: Point{318, 132}, Way: []Point{{430, 92}}, Soon: true},
+	{Key: "ring", Name: "Now Serving 400", At: Point{318, 132}, Way: []Point{{430, 92}}},
 }
 
 // Worlds group the areas. The names are preliminary, like all others.
@@ -2057,8 +2108,7 @@ var Worlds = []World{
 		{Key: "skills", Name: "Full Tackle Box", Text: "Find every skill of this world", count: skillsFound},
 		{Key: "challenges", Name: "High Water Mark", Text: "Finish every challenge of this world", count: challengesDone},
 	}},
-	// The finale of this world is nowServing. It opens together with the act after it.
-	{ID: "case", Name: "Case 400", Areas: caseAreas, Spots: caseSpots, After: "bath", Rank: 11, Arrival: caseArrival, Table: "court", Blanket: halfABlanket, Serving: 397, Host: Tale{
+	{ID: "case", Name: "Case 400", Areas: caseAreas, Finale: nowServing, Spots: caseSpots, After: "bath", Rank: 11, Arrival: caseArrival, Meeting: caseMeeting, Ending: verdict, Table: "court", Blanket: halfABlanket, Serving: 397, Host: Tale{
 		{"shade", "Miller", "Please find out where my shade went.", beatFoes(20, "square"), Reward{Gold: 200, Supplies: 5}, "It was rolled up with the meadow and is still cool."},
 		{"blanket", "Smith", "The baby only sleeps in a red blanket.", beatFoes(20, "alley"), Reward{Gold: 220, Supplies: 5}, "The baby is asleep, so I am whispering this."},
 		{"numbers", "Lookout", "Stop them before they number more.", stopThem(20, "office"), Reward{Gold: 240, Supplies: 5}, "I have crossed out the numbers and said hello."},
@@ -2075,6 +2125,7 @@ var Worlds = []World{
 		{Key: "skills", Name: "Complete Records", Text: "Find every skill of Case 400", count: skillsFound},
 		{Key: "challenges", Name: "Nothing to Declare", Text: "Finish every challenge of Case 400", count: challengesDone},
 	}},
+	depot,
 }
 
 // The boss rush, see rush.go.
@@ -2286,16 +2337,16 @@ var guideChart = guideText{"chart", "Star chart", "The name of a world on its ma
 // Worlds, and its planet gets a picture from art/chart.py.
 var Regions = []Region{
 	{Name: "Home Stars", Planets: []Planet{
-		{Key: "green", At: Point{132, 254}, Veil: "large"},
-		{Key: "dusk", At: Point{370, 164}, Veil: "plain"},
-		{Key: "low", At: Point{540, 246}, Veil: "large"},
-		{At: Point{372, 336}, Veil: "ring"},
+		{Key: "green", At: Point{122, 256}, Veil: "large"},
+		{Key: "dusk", At: Point{312, 162}, Veil: "plain"},
+		{Key: "low", At: Point{542, 192}, Veil: "large"},
+		{Key: "depot", At: Point{416, 290}, Veil: "ring"},
 	}, Sites: []Site{
 		{World: "green", Planet: 0, At: Point{-40, 8}},
 		{World: "dusk", Planet: 1},
 		{World: "low", Planet: 2},
 		{World: "case", Planet: 0, At: Point{42, 8}},
-		{Planet: 3},
+		{World: "depot", Planet: 3},
 	}},
 	{Name: "Far Stars", Planets: []Planet{
 		{At: Point{72, 306}, Veil: "small"},

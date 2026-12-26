@@ -12,9 +12,10 @@ import (
 // one helped. The rules say when, see core/shake.go and core/gesture.go.
 
 const (
-	fistsMeet = 140 * time.Millisecond // since the greeting began
-	fistsPart = 440 * time.Millisecond
-	aside     = 15 // how much further they stand apart to meet behind their backs
+	fistsMeet  = 140 * time.Millisecond // since the greeting began
+	fistsPart  = 440 * time.Millisecond
+	fistsAgain = 240 * time.Millisecond // since they met first, for those who do it twice
+	aside      = 15                     // how much further they stand apart to meet behind their backs
 )
 
 // stand draws one of the two. dir is 1 for one who looks to the right.
@@ -32,6 +33,13 @@ func (s *scene) stand(fig *figure, f frame, x, y, dir float32) {
 
 // drawGreeting lets their fists meet, and then each of them touches the red cloth.
 func (s *scene) drawGreeting(g core.Shake) {
+	if g.Twice && g.Age >= fistsAgain {
+		g.Age -= fistsAgain
+	}
+	if g.Alone {
+		s.drawLonely(g)
+		return
+	}
 	him, her, apiece := "fist", "fist", float32(0)
 	left, right := float32(1), float32(-1) // where she looks, and he
 	if g.Averse {
@@ -48,7 +56,14 @@ func (s *scene) drawGreeting(g core.Shake) {
 	s.stand(s.pair.her, at(s.pair.her.anim(her), share), heroX-apart-apiece, groundY-6, left)
 	s.stand(s.pair.him, at(s.pair.him.anim(him), share), heroX+apiece, groundY, right)
 
-	if age := float32((g.Age - fistsMeet).Seconds()); age >= 0 && g.Age < fistsPart {
+	if g.Age < fistsPart {
+		s.spark(g.Age - fistsMeet)
+	}
+}
+
+// spark is the light between two fists, after the time since they met.
+func (s *scene) spark(since time.Duration) {
+	if age := float32(since.Seconds()); age >= 0 {
 		k := max(1-age/0.28, 0)
 		s.light(func() {
 			drawAround(s.glow, heroX-41, groundY-58, 90*k, 90*k, 0, rl.Color{R: 255, G: 190, B: 100, A: 255})

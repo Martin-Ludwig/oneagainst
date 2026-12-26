@@ -21,6 +21,7 @@ type scenery struct {
 	lava   [2]float32     // the same for the glow in the ground; without it there is no _lava
 	fall   rl.Rectangle   // water that falls far away, with X in its middle
 	eyes   []rl.Vector2   // where something looks out of the dark, the bold ones first
+	freed  bool           // there is a second sky for the time after it was won, <layers>_home_far
 	flower string         // stands for the life of a foe
 	petals [2]rl.Color    // that fall from it
 	bloom  rl.Color       // the light around it
@@ -374,6 +375,73 @@ var sceneries = map[string]scenery{
 			{count: 6, vx: -26, size: 80, color: rl.Color{R: 96, G: 92, B: 144, A: 255}, glows: true, flicker: 0.5, low: 240, flat: 3}, // the cloud itself
 		},
 	},
+	"The Moon Aisle": {
+		layers: "moonaisle", freed: true, early: rl.Vector2{X: 26, Y: 286}, light: [2]rl.Color{rl.White, rl.White},
+		day: [3][2]rl.Color{ // nobody has turned the lamps on, the moon has to do
+			{{R: 255, G: 252, B: 244, A: 255}, {R: 250, G: 250, B: 252, A: 255}},
+			{{R: 236, G: 238, B: 248, A: 255}, {R: 236, G: 238, B: 248, A: 255}},
+			{{R: 214, G: 222, B: 246, A: 255}, {R: 220, G: 226, B: 246, A: 255}},
+		},
+		night:  rl.Color{R: 40, G: 48, B: 84, A: 255},
+		rays:   [2]float32{0.7, 0.9},
+		flower: "ticket", petals: [2]rl.Color{{R: 255, G: 244, B: 208, A: 255}, {R: 214, G: 180, B: 130, A: 255}},
+		bloom: rl.Color{R: 255, G: 240, B: 190, A: 255}, soul: rl.Color{R: 255, G: 244, B: 200, A: 255},
+		tufts: "stock", stiff: [4]bool{true, true, true, true}, stands: moonaisleStands,
+		air: []weather{
+			{count: 20, vx: -3, vy: 3, size: 3, color: rl.Color{R: 255, G: 250, B: 226, A: 255}, glows: true, flicker: 1.4}, // dust in the moonlight
+			{count: 8, vx: -10, vy: 11, size: 3, color: rl.Color{R: 220, G: 176, B: 120, A: 255}},                           // shreds of brown paper
+		},
+	},
+	"The Dream Aisle": {
+		layers: "dreamaisle", freed: true, early: rl.Vector2{X: 614, Y: 286}, light: [2]rl.Color{rl.White, rl.White},
+		day: [3][2]rl.Color{ // it gets later without anybody going to bed
+			{{R: 255, G: 246, B: 255, A: 255}, {R: 250, G: 246, B: 255, A: 255}},
+			{{R: 244, G: 232, B: 252, A: 255}, {R: 240, G: 232, B: 252, A: 255}},
+			{{R: 222, G: 208, B: 246, A: 255}, {R: 224, G: 212, B: 246, A: 255}},
+		},
+		night:  rl.Color{R: 44, G: 34, B: 80, A: 255},
+		rays:   [2]float32{0.6, 0.9},
+		flower: "ticket", petals: [2]rl.Color{{R: 255, G: 244, B: 208, A: 255}, {R: 214, G: 180, B: 130, A: 255}},
+		bloom: rl.Color{R: 255, G: 214, B: 190, A: 255}, soul: rl.Color{R: 232, G: 208, B: 255, A: 255},
+		tufts: "stock", stiff: [4]bool{true, true, true, true}, stands: dreamaisleStands,
+		air: []weather{
+			{count: 16, vx: -3, vy: -5, size: 5, color: rl.Color{R: 255, G: 206, B: 214, A: 255}, glows: true, flicker: 1.4}, // dreams that found a gap in their lid
+			{count: 12, vx: -6, vy: 4, size: 3, color: rl.Color{R: 250, G: 248, B: 255, A: 255}},                             // tufts of wool
+		},
+	},
+	"The Sea Cellar": {
+		layers: "cellar", freed: true, early: rl.Vector2{X: 26, Y: 286}, light: [2]rl.Color{rl.White, rl.White},
+		day: [3][2]rl.Color{ // the further down, the more it smells of salt
+			{{R: 246, G: 255, B: 255, A: 255}, {R: 246, G: 255, B: 255, A: 255}},
+			{{R: 226, G: 244, B: 248, A: 255}, {R: 228, G: 244, B: 248, A: 255}},
+			{{R: 204, G: 230, B: 240, A: 255}, {R: 208, G: 230, B: 238, A: 255}},
+		},
+		night:  rl.Color{R: 18, G: 44, B: 72, A: 255},
+		rays:   [2]float32{0.5, 0.8},
+		flower: "ticket", petals: [2]rl.Color{{R: 255, G: 244, B: 208, A: 255}, {R: 214, G: 180, B: 130, A: 255}},
+		bloom: rl.Color{R: 150, G: 236, B: 236, A: 255}, soul: rl.Color{R: 180, G: 250, B: 244, A: 255},
+		tufts: "stock", stiff: [4]bool{true, true, true, true}, stands: cellarStands,
+		air: []weather{
+			{count: 26, vx: -2, vy: 96, size: 1.6, color: rl.Color{R: 170, G: 232, B: 240, A: 255}, streak: 6},                // it drips from the vaults
+			{count: 10, vx: -4, vy: -10, size: 4, color: rl.Color{R: 176, G: 244, B: 240, A: 255}, glows: true, flicker: 1.4}, // bubbles
+		},
+	},
+	"The Lowest Drawer": {
+		layers: "drawer", freed: true, early: rl.Vector2{X: 24, Y: 286}, light: [2]rl.Color{rl.White, rl.White},
+		day: [3][2]rl.Color{ // it gets lighter with every drawer that is empty
+			{{R: 226, G: 228, B: 250, A: 255}, {R: 234, G: 234, B: 250, A: 255}},
+			{{R: 238, G: 234, B: 246, A: 255}, {R: 244, G: 238, B: 244, A: 255}},
+			{{R: 255, G: 246, B: 232, A: 255}, {R: 255, G: 246, B: 234, A: 255}},
+		},
+		night:  rl.Color{R: 22, G: 24, B: 54, A: 255},
+		rays:   [2]float32{0.4, 1},
+		flower: "ticket", petals: [2]rl.Color{{R: 255, G: 244, B: 208, A: 255}, {R: 214, G: 180, B: 130, A: 255}},
+		bloom: rl.Color{R: 255, G: 216, B: 150, A: 255}, soul: rl.Color{R: 255, G: 232, B: 180, A: 255},
+		tufts: "stock", stiff: [4]bool{true, true, true, true}, stands: drawerStands,
+		air: []weather{
+			{count: 22, vx: -3, vy: -4, size: 4, color: rl.Color{R: 255, G: 222, B: 150, A: 255}, glows: true, flicker: 1.4}, // what shines out of the last drawer
+		},
+	},
 	"Bath Time": {
 		crowd: "buckets", layers: "bath", early: rl.Vector2{X: 26, Y: 286}, light: [2]rl.Color{rl.White, rl.White},
 		day: [3][2]rl.Color{ // it gets lighter with everything that comes back
@@ -522,19 +590,29 @@ var looks = map[string]look{
 
 	"Admiral Puddle": {"puddle", rl.White},
 
-	"Tape Measure":      {"tapemeasure", rl.White},
-	"Clip":              {"clip", rl.White},
-	"The Surveyor":      {"surveyor", rl.White},
-	"Paper Stack":       {"paperstack", rl.White},
-	"Miss Beige":        {"beige", rl.White},
-	"The Archivist":     {"archivist", rl.White},
-	"Inspector Stamp":   {"inspector", rl.White},
-	"Overpacked Hopper": {"hopper", rl.Color{R: 255, G: 220, B: 160, A: 255}},
-	"Longest Tape":      {"tapemeasure", rl.Color{R: 255, G: 190, B: 190, A: 255}},
-	"Chief Suspect":     {"scrapcat", rl.Color{R: 210, G: 210, B: 220, A: 255}},
-	"Dampest Stack":     {"paperstack", rl.Color{R: 176, G: 208, B: 255, A: 255}},
-	"Tallest Stack":     {"paperstack", rl.Color{R: 255, G: 226, B: 170, A: 255}},
-	"Permanent Clip":    {"clip", rl.Color{R: 255, G: 190, B: 190, A: 255}},
+	"Tape Measure":          {"tapemeasure", rl.White},
+	"Clip":                  {"clip", rl.White},
+	"The Surveyor":          {"surveyor", rl.White},
+	"Paper Stack":           {"paperstack", rl.White},
+	"Miss Beige":            {"beige", rl.White},
+	"The Archivist":         {"archivist", rl.White},
+	"Inspector Stamp":       {"inspector", rl.White},
+	"Overpacked Hopper":     {"hopper", rl.Color{R: 255, G: 220, B: 160, A: 255}},
+	"Longest Tape":          {"tapemeasure", rl.Color{R: 255, G: 190, B: 190, A: 255}},
+	"Chief Suspect":         {"scrapcat", rl.Color{R: 210, G: 210, B: 220, A: 255}},
+	"Dampest Stack":         {"paperstack", rl.Color{R: 176, G: 208, B: 255, A: 255}},
+	"Tallest Stack":         {"paperstack", rl.Color{R: 255, G: 226, B: 170, A: 255}},
+	"Crate":                 {"crate", rl.White},
+	"Label":                 {"label", rl.White},
+	"Rolling Ladder":        {"rolling_ladder", rl.White},
+	"The Packer":            {"packer", rl.White},
+	"The Stocktaker":        {"stocktaker", rl.White},
+	"The Stopper":           {"stopper", rl.White},
+	"The Claimant":          {"claimant", rl.White},
+	"Unopened Since Monday": {"crate", rl.Color{R: 255, G: 206, B: 190, A: 255}},
+	"Lightest Sleeper":      {"sootowl", rl.Color{R: 224, G: 206, B: 255, A: 255}},
+	"Leakiest Crate":        {"crate", rl.Color{R: 176, G: 226, B: 255, A: 255}},
+	"Permanent Clip":        {"clip", rl.Color{R: 255, G: 190, B: 190, A: 255}},
 }
 
 // greys are the figures that art/grey.py has paled, for the place that lost its colors.
@@ -564,7 +642,8 @@ func lookOf(foe string) look {
 
 // rings are the radii of the ring that fits around a large figure.
 var rings = map[string]float32{"locust": 108, "mother": 113, "lich": 113, "mantis": 106, "keeper": 118, "mainframe": 118, "magpie": 108, "nightmayor": 113, "ringmaster": 113, "diva": 113, "hush": 113, "oldstag": 113, "quarryking": 118, "lakequeen": 113, "oldcaptain": 108, "puddle": 118,
-	"surveyor": 113, "surveyor_short": 100, "beige": 113, "archivist": 113, "inspector": 118, "gavel": 100}
+	"surveyor": 113, "surveyor_short": 100, "beige": 113, "archivist": 113, "inspector": 118, "gavel": 100,
+	"packer": 118, "stocktaker": 113, "stopper": 118, "claimant": 118, "claimant_3": 118, "claimant_2": 113, "claimant_1": 100}
 
 func ringOf(figure string) float32 {
 	if r, ok := rings[figure]; ok {

@@ -38,6 +38,11 @@ type Deeds struct {
 	Objections int // rules lifted by finishing a costly move early
 	Broken     int // moves of the foe that were interrupted
 	Bounced    int // moves that did nothing to a foe who knew them
+	Landed     int // moves that did not miss
+	Clean      int // of them finished early
+	Torn       int // layers of paper
+	Trampled   int // times the herd ran over the fighter
+	Aloft      int // hits on a foe who was off its seat
 	Loud       int // perfects, interruptions, big moves that landed and follow-ups used
 }
 
@@ -159,6 +164,7 @@ type World struct {
 	Table   string // the picture of an evening on board, while it is the last world the ship flew to
 	Blanket Slide  // instead of it after lostInARow lost runs
 	Tides   bool   // all its fights have them, see Tide
+	Helped  bool   // somebody stands at the ring in all its fights, see Ring
 	Serving int    // the number on its board in the beginning, 0 if it has none
 	Host    Tale   // the quests of one person that open the areas one after the other
 	Aims    Aims

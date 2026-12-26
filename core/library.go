@@ -40,6 +40,9 @@ type EnemyKind struct {
 	mimics    bool        // for a boss: it knows the skill that hurt it last, and hides what it loads once half of its HP is gone
 	files     bool        // for a boss: it puts its debuffs into a cabinet
 	stamps    stampPlan   // for a boss: its own rules instead of those of the area
+	wraps     bool        // for a boss: it has layers of paper around it
+	counts    bool        // for a boss: it counts all moves, see Herd
+	sits      bool        // for a boss: it is hard to hurt as long as it sits
 	answer    *Skill      // for a boss: what it answers a big move of the hero with, unless it loads one itself
 }
 

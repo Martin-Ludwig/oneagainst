@@ -27,6 +27,7 @@ var mapAxles = map[string]rl.Vector2{
 	"dusk":  {X: 100, Y: 63},
 	"low":   {X: 60, Y: 107},
 	"case":  {X: 113, Y: 93},
+	"depot": {X: 150, Y: 60},
 }
 
 // mapHero is the hero, small.
@@ -59,6 +60,11 @@ var mapFinds = map[string]rl.Rectangle{
 	"last":    {X: 285, Y: 197, Width: 14, Height: 12},
 	"tree":    {X: 300, Y: 197, Width: 14, Height: 11},
 	"folder":  {X: 0, Y: 232, Width: 14, Height: 11},
+	"sign":    {X: 79, Y: 232, Width: 14, Height: 11},
+	"note1":   {X: 94, Y: 232, Width: 14, Height: 11},
+	"flat":    {X: 109, Y: 232, Width: 14, Height: 11},
+	"note2":   {X: 124, Y: 232, Width: 14, Height: 11},
+	"note3":   {X: 139, Y: 232, Width: 14, Height: 11},
 }
 
 // mapFresh are the same as long as nobody looked at them.
@@ -79,4 +85,9 @@ var mapFresh = map[string]rl.Rectangle{
 	"last":    {X: 15, Y: 232, Width: 16, Height: 14},
 	"tree":    {X: 32, Y: 232, Width: 16, Height: 13},
 	"folder":  {X: 49, Y: 232, Width: 16, Height: 13},
+	"sign":    {X: 154, Y: 232, Width: 16, Height: 13},
+	"note1":   {X: 171, Y: 232, Width: 16, Height: 13},
+	"flat":    {X: 188, Y: 232, Width: 16, Height: 13},
+	"note2":   {X: 205, Y: 232, Width: 16, Height: 13},
+	"note3":   {X: 222, Y: 232, Width: 16, Height: 13},
 }

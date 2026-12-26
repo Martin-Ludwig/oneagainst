@@ -51,6 +51,9 @@ func (f *Fighter) speedAt(m *Move, high bool) time.Duration {
 	if f.Has(Haste) > 0 {
 		speed = speed * (100 + statusRules[Haste].amount) / 100
 	}
+	if f.Swift > 0 {
+		speed = speed * (100 + tideFast) / 100
+	}
 	switch {
 	case f.even && m != nil && m.Big: // the tide does not touch it
 	case high:

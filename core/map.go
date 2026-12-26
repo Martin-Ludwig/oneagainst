@@ -86,6 +86,23 @@ func (p *Profile) beaten(area string) bool {
 	return slices.Contains(p.Challenges, area+"/"+bossKey)
 }
 
+// Beaten reports whether an area was won once.
+func (p *Profile) Beaten(a *Set) bool { return p.beaten(a.ID) }
+
+// Freed counts the areas of a world that were won once, with its finale.
+func (p *Profile) Freed(w *World) int {
+	n := 0
+	for _, a := range w.Areas {
+		if p.beaten(a.ID) {
+			n++
+		}
+	}
+	if w.Finale.Set != nil && p.beaten(w.Finale.ID) {
+		n++
+	}
+	return n
+}
+
 // Spot tells what the map shows of a spot.
 func (p *Profile) Spot(s *Spot) SpotState {
 	switch a := s.Area(); {
@@ -125,6 +142,12 @@ func (p *Profile) spots(w *World) []*Spot {
 // finale is won and there is another world to fly to, the hardest area as long as that
 // world needs a higher rank, and nil if nothing is left.
 func (p *Profile) next(w *World) *Spot {
+	if step := p.home(); step != nil {
+		if s := w.spot(step.Spot); s != nil {
+			return s
+		}
+		return &w.Spots[0]
+	}
 	if p.shutAhead(w) != nil {
 		return w.spot(w.Areas[len(w.Areas)-1].ID)
 	}
@@ -290,6 +313,9 @@ func (m *Map) action() Button {
 	b := Button{Area: Rect{456, 392, 184, 88}}
 	back := func() { g.showMap(s.Key) }
 	switch a := s.Area(); {
+	case g.Profile.Calls(s):
+		step := g.Profile.home()
+		b.Label, b.Do = step.Label, func() { g.tellOnce([]Scene{step.Scene(&g.Profile)}, back) }
 	case s.Soon:
 		b.Label, b.Disabled, b.Why = textGo, true, TextMoreToCome
 	case a != nil:
