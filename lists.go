@@ -214,11 +214,11 @@ func (h *hud) describe(p *core.Profile, s *core.Skill, state core.Known, button 
 		x -= 40
 	}
 
-	z, width := float32(3), float32(600)
+	width := float32(600)
 	if button {
-		z, width = 2, 420
+		width = 420
 	}
-	h.effects(s, 349, z, width)
+	h.effects(s, 349, width)
 	if state == core.Unfound || state == core.Asleep {
 		h.mark("lock", 27, 474, 1, solid, ivory)
 		where := fmt.Sprintf(core.TextFrom, setOf(s).Place)
@@ -267,10 +267,10 @@ func linkOf(s *core.Skill) *core.Link {
 }
 
 // effects writes what a skill does, then its link, its passive and what it leaves behind, each with
-// a sign. It returns the next y.
-func (h *hud) effects(s *core.Skill, y, z, width float32) float32 {
+// a sign. All of it has the same size on every screen. It returns the next y.
+func (h *hud) effects(s *core.Skill, y, width float32) float32 {
 	light := rl.ColorLerp(hue(s.Color), rl.White, 0.3)
-	y = h.paragraph(s.Text, 16, y, z, 0, width, rl.White)
+	y = h.paragraph(s.Text, 16, y, 2, 0, width, rl.White)
 	if k := linkOf(s); k != nil {
 		h.status(k.If.Status, 27, y+13, 22, rl.White)
 		y = h.paragraph(fmt.Sprintf(core.TextLink, k.Text), 46, y+4, 2, 0, width-30, light)
