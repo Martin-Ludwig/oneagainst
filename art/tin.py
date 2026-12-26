@@ -121,6 +121,11 @@ LIDS = {
     'picnic': ('7c4460 a86484 d08ca0 ecb0bc f8ccd0 fff0ec', R('5c3418 8c5c28 c08c40 e4bc68 f8e0a0 fffce0')),
     'shore': ('746878 a4989c d0c4b8 ece2d0 faf4e6 ffffff', R('30243a 4c3a50 6c586c 94828e bcb0b2 e4ecd8')),
     'paint': ('30243a 4c3a50 6a566c 8a7888 aea0aa d8dccc', BRASS),
+    'lane': ('7c4824 b07038 dca054 f4c880 fce4b0 fff8e0', R('1c3c64 2c6494 58a0cc 98d0e8 d8f4fc ffffff')),
+    'noon': ('0c4c60 187890 34a4b4 70ccd0 b0e8e4 ecfffc', R('8c6c40 bc9c60 e4cc90 f8ecc0 fffce4 ffffff')),
+    'supper': ('30204c 4c3470 6c4c94 947cb8 c0b0dc ece4fc', R('6c4418 a87428 dca840 f8d478 fff4c0 ffffff')),
+    'post': ('343c20 5c6834 88943c b8c060 dce094 f8f8d4', R('5c5060 a09098 dcd0c4 f8f0dc fffcf4 ffffff')),
+    'queue': ('7c4c3c a87058 d09c78 ecc498 fce0bc fff8e4', R('1c4850 2c7470 58a898 98d4bc d4f4e0 ffffff')),
     'house': ('3c2854 5c4080 8468a8 b098cc d8c8e8 f8f0ff', R('6c5438 a88454 dcbc84 f4e0b0 fff4d8 ffffff')),
     'fair': ('5c4014 94681c cc9830 ecc458 fce494 fffcdc', R('184a50 34807c 6cc0a8 b4ecd0 f4fff0 ffffff')),
     'jokes': ('34305c 544c84 8078b0 aca4d0 d4cce8 f8f4ff', R('5c3a14 9c6a20 d8a02c f8cc58 fff4b8 ffffff')),
@@ -327,7 +332,42 @@ def tiptoe(u, v):
         (seg(u, v, (-4.6, 8.6), (-5.4, 12.4), 1.1) | seg(u, v, (1.8, 8.6), (1.4, 12.4), 1.1), 'dcb878'), (oval(u, v, -6.6, 13, 2.4, 1.1) | oval(u, v, .2, 13, 2.4, 1.1), '2c7078'), (seg(u, v, (4.4, -11), (4.6, -14.6), 1.1), '8c7c90')]
 
 
-STICKERS = {'house': tiptoe, 'fair': top_tent, 'jokes': straight_face, 'picnic': carrier, 'shore': almost_there, 'paint': brushed, 'kitchen': two_loaves, 'crystal': tuned, 'doors': doorway, 'noses': nose, 'july': shade, 'parcel': tentacle, 'mail': asleep, 'freight': barrel, 'square': ruler, 'alley': bucket, 'office': stamped, 'basic': hopper, 'fire': flame, 'wild': paw, 'ritual': bell, 'clockwork': cog, 'neon': bolt, 'shadow': nightcap, 'illusion': mask, 'mesmer': bubble, 'forest': mushroom, 'earth': shovel, 'frost': flake, 'storm': umbrella, '': smile}
+def on_its_way(u, v):
+    """A paper plane, and behind it the way it has taken."""
+    P = [(-12, 9), (-8, 11), (-3.6, 9.4), (-3, 5), (-6.4, 4.4), (-6, 8), (-1, 7)]; trail = np.logical_or.reduce([seg(u, v, (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t), (a[0] + (b[0] - a[0]) * (t + .3), a[1] + (b[1] - a[1]) * (t + .3)), .6) for a, b in zip(P, P[1:]) for t in (.1, .6)])
+    def inside(*q):
+        m = np.ones(np.shape(u), bool)
+        for (a, b), (c, d) in zip(q, q[1:] + q[:1]): m &= (c - a) * (v - b) - (d - b) * (u - a) >= 0
+        return m
+    wing, keel, near = inside((-9, -8), (12, -6), (-4, 1)), inside((-4, 1), (12, -6), (-2, 6)), inside((-4, 1), (12, -6), (2, 9))
+    return '6ca4c8', [(trail, 'fff4d8'), (keel, '8ca4c8'), (near, 'd4e0f0'), (wing, 'ffffff'), (seg(u, v, (-4, 1), (12, -6), .5), '5c7ca8'), (oval(u, v, 2.4, -4.6, 1, 1.2), '24264a')]
+
+
+def still_free(u, v):
+    """A chair, and nobody sits on it, because somebody might be about to come back."""
+    wood = ((abs(u + 5) < 1.2) & (v > -12) & (v < 12)) | ((abs(u - 6.4) < 1.2) & (v > 1) & (v < 12)); back_ = np.logical_or.reduce([(abs(v - y) < 1.1) & (abs(u + 5) < 2.6) for y in (-10, -6.4)]); seat = (abs(v - .8) < 1.6) & (u > -6.6) & (u < 8.4); rug = oval(u, v, .8, 12.2, 11.4, 2.2)
+    return '8cc0ac', [(rug, 'f4e4b8'), (wood | back_, '6c4430'), (seat, 'e0a850'), (seat & (v < 0), 'fcdc94'), ((abs(u - 1.6) < 3.4) & (v > -6.4) & (v < -1), 'fffcf4'), ((abs(u - 1.6) < 2.2) & (abs(v + 4.6) < .5), '6c5c78'), ((abs(u - 1.2) < 1.8) & (abs(v + 2.8) < .5), '6c5c78')]
+
+
+def on_the_wire(u, v):
+    """A kite that has come as far as the wire over the street and says that it was meant to."""
+    a, b = (u - v) / 1.4142 - 1, (u + v) / 1.4142 + 3; kite = (abs(a) + abs(b) * .74 < 8.4); tail = np.logical_or.reduce([seg(u, v, p, q, .6) for p, q in (((5, 6), (3, 9)), ((3, 9), (6, 11)), ((6, 11), (4, 13)))]); bow = oval(u, v, 3.4, 9, 2.2, 1.2) | oval(u, v, 6, 11.6, 2.2, 1.2); cloud = oval(u, v, -7, 8, 5, 2.4) | oval(u, v, -5, 6.4, 3, 2.4)
+    return '6cb4d8', [(cloud, 'fffcf0'), (abs(v + 1.4 - .012 * u * u) < .7, '34486c'), (tail, 'fff4d8'), (bow, 'f0a040'), (kite, 'fcd46c'), (kite & (a * b > 0), 'f09c50'), (kite & ((abs(a) < .5) | (abs(b) < .5)), '8c5030')]
+
+
+def high_noon(u, v):
+    """The sun, right above, and a small castle that has about one minute left."""
+    sun = oval(u, v, 0, -7, 4.6, 4.6); r, t = np.hypot(u, v + 7), np.arctan2(v + 7, u); rays = (r > 6) & (r < 8.6) & (np.cos(8 * t) > .4); sand = v > 9; tower = ((abs(u + 4) < 2.4) | (abs(u - 5) < 2.4)) & (v > 1.6) & (v < 10) | (abs(u) < 5) & (v > 5) & (v < 10); teeth = ((abs(u + 5.6) < .9) | (abs(u + 2.4) < .9) | (abs(u - 3.4) < .9) | (abs(u - 6.6) < .9)) & (v > -.2) & (v < 2); wave = (abs(v - 10.4 - 1.1 * np.sin(u * .9)) < 1.2)
+    return '58bcd0', [(rays, 'fff0a0'), (sun, 'fcd048'), (oval(u, v, -1.4, -8.4, 1.6, 1.4), 'fff8d0'), (sand, 'f4d8a0'), (tower | teeth, 'dca860'), (tower & (((u + 4) > .6) & (u < 0) | (u > 5.6)), 'b88048'), (oval(u, v, .4, 9, 1.4, 2.4), '6c4838'), (wave, 'ecfcf8')]
+
+
+def still_warm(u, v):
+    """A bowl with a spoon in it. Whoever it is for may come at six or a little later."""
+    bowl = oval(u, v, 0, 2, 10.4, 9) & (v > 2); rim = oval(u, v, 0, 2, 10.6, 2.6); soup = oval(u, v, 0, 2, 8.8, 1.7); steam = np.logical_or.reduce([(abs(u - x - 1.1 * np.sin(v * .8 + x)) < .7) & (v > a) & (v < -1) for x, a in ((-4, -9), (.4, -11.6), (4.6, -8))]); foot = (abs(u) < 4) & (v > 10) & (v < 12.4); spoon = seg(u, v, (4, 2), (10.6, -7), 1)
+    return '4c3c78', [(steam, 'd8ccf0'), (foot, 'c89c70'), (bowl, 'f4e4c8'), (bowl & (u > 3), 'd8bc9c'), (bowl & (abs(v - 6) < .8), '58a0a4'), (rim, 'fffaf0'), (soup, 'f0b860'), (spoon, 'dce4f0')]
+
+
+STICKERS = {'lane': on_the_wire, 'noon': high_noon, 'supper': still_warm, 'post': on_its_way, 'queue': still_free, 'house': tiptoe, 'fair': top_tent, 'jokes': straight_face, 'picnic': carrier, 'shore': almost_there, 'paint': brushed, 'kitchen': two_loaves, 'crystal': tuned, 'doors': doorway, 'noses': nose, 'july': shade, 'parcel': tentacle, 'mail': asleep, 'freight': barrel, 'square': ruler, 'alley': bucket, 'office': stamped, 'basic': hopper, 'fire': flame, 'wild': paw, 'ritual': bell, 'clockwork': cog, 'neon': bolt, 'shadow': nightcap, 'illusion': mask, 'mesmer': bubble, 'forest': mushroom, 'earth': shovel, 'frost': flake, 'storm': umbrella, '': smile}
 
 
 def lid(name):
