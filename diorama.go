@@ -258,9 +258,13 @@ func (s *scene) halo(a *actor, state *core.Fighter) {
 // keyLight falls on the fighters only.
 var keyLight = rl.Color{R: 255, G: 244, B: 226, A: 255}
 
+// stays says that somebody who is beaten remains where they are: they only
+// stand straight again.
+func (a *actor) stays() bool { return a.fig.anims["straight"] != nil }
+
 // presence is how solid an actor is: a fallen foe fades away.
 func (a *actor) presence(f *core.Fighter) float32 {
-	if f.Alive() || a.dir > 0 {
+	if f.Alive() || a.dir > 0 || a.stays() {
 		return 1
 	}
 	if a.leaps() { // until it is behind the balustrade
@@ -280,6 +284,9 @@ func (s *scene) drawActor(a *actor, f frame, state, foe *core.Fighter) {
 	tint := rl.ColorLerp(rl.White, rl.Color{R: 150, G: 150, B: 196, A: 255}, s.hush*0.8)
 	if state.Has(core.Veil) > 0 {
 		tint = rl.Color{R: 60, G: 50, B: 96, A: 255}
+	}
+	if a.stays() && !state.Alive() { // the reward is written in front of it
+		tint = rl.ColorLerp(tint, rl.Color{R: 78, G: 72, B: 112, A: 255}, smooth(float32(a.dead-900*time.Millisecond)/float32(400*time.Millisecond)))
 	}
 	drawFrame(a.fig.base, f, x, y, with(tinted(a.tint, tint), fade))
 

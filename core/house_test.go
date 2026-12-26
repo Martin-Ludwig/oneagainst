@@ -36,6 +36,10 @@ func TestTheWayToTheHouse(t *testing.T) {
 	if step := p.home(); step == nil || step.Spot != "house" || p.Aim() != "Bring back a view" || p.MayEnter(house) || p.Spot(spot) != SpotOpen {
 		t.Fatalf("step %+v, aim %q", step, p.Aim())
 	}
+	g.showChart(worldByID("guffaw"))
+	if c := g.Screen.(*Chart); c.Site().World != "rounds" {
+		t.Errorf("the ship flies to %q", c.Site().World)
+	}
 	p.Seen = append(p.Seen, houseArrival.Key)
 	if !p.MayEnter(house) || p.wishIn("house") == nil || p.Aim() != "Bring back a view" {
 		t.Errorf("after the arrival: wish %v, aim %q", p.wishIn("house"), p.Aim())

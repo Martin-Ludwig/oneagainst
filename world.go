@@ -705,7 +705,7 @@ func init() { // light falls into the rooms of the house alike
 		flower: "ticket", petals: [2]rl.Color{{R: 152, G: 216, B: 196, A: 255}, {R: 255, G: 240, B: 208, A: 255}},
 		bloom: rl.Color{R: 255, G: 226, B: 170, A: 255}, soul: rl.Color{R: 255, G: 240, B: 208, A: 255},
 		stands: parlourStands, stairs: "Back stairs", yard: "Before Number 44",
-		hangs: []hanging{{lampHangs, 308, -6}, {hillsHang, 204, 70}, {teaHangs, 590, 56}},
+		hangs: []hanging{{lampHangs, 308, -6}, {hillsHang, 204, 92}, {teaHangs, 590, 56}},
 		air: []weather{
 			{count: 18, vx: -3, vy: -5, size: 3, color: rl.Color{R: 255, G: 236, B: 196, A: 255}, glows: true, flicker: 1.2}, // dust in the light, steam of the tea
 		},

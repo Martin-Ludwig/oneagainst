@@ -449,6 +449,8 @@ func (h *hud) mapBar(p *core.Profile, m *core.Map) {
 	case a == nil:
 		h.text(p.Aim(), 18, 432, 2, 0, locked)
 		h.text(p.PartCount(), 18, 454, 2, 0, gold)
+	case p.Calls(s): // the story comes first
+		h.text(p.Aim(), 18, 432, 2, 0, amber)
 	case !p.MayEnter(*a):
 		h.paragraph(p.Needs(*a), 18, 432, 2, 0, 350, amber)
 	default:

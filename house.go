@@ -14,7 +14,6 @@ const (
 	leanAngle = 4  // degrees that a crooked room turns around the line of the fight
 	hangAngle = 15 // degrees that what hangs in it is out of line, painted by art/house.py
 
-	cupX, cupY   = 346, 272                // its middle, beside the HP of the house
 	cupW, cupH   = 24, 22                  // as painted
 	cupTop       = 218                     // where the four of them are in the picture
 	caughtShown  = 900 * time.Millisecond  // how long one sees that it was caught
@@ -100,18 +99,18 @@ func housePose(e *core.Enemy) string {
 // falls, the ring around it is the time that is left to catch it.
 func (h *hud) cup(house *core.House) {
 	filling := min(int(house.Full()*4), 2)
-	x, y := float32(cupX), float32(cupY)
+	x, y := float32(tokenX), float32(tokenY)
+	if !house.Falling() {
+		h.around(house.Full(), teaLight, false)
+	}
 	switch {
 	case house.Falling():
 		filling = 3
 		x += 2 * round(1.4*sin(float32(rl.GetTime())*40))
-		h.shine(cupX, cupY, 170, 170, with(gold, 0.45+0.35*pulse(3)))
-		middle := rl.Vector2{X: cupX, Y: cupY}
-		rl.DrawRing(middle, 35, 45, 0, 360, 40, with(ink, 0.85))
-		rl.DrawRing(middle, 37, 43, -90, -90+360*house.Left(), 40, rl.ColorLerp(gold, rl.White, pulse(3)))
+		h.around(house.Left(), gold, true)
 	case house.Fell && house.Caught && house.Since < caughtShown: // the heroes get it
 		q := smooth(float32(house.Since) / float32(caughtShown) * 1.4)
-		x, y = cupX+(heroX+40-cupX)*q, cupY-20*q-90*sin(q*3.1416)
+		x, y = tokenX+(heroX+40-tokenX)*q, tokenY-70*sin(q*3.1416)
 		filling = 2
 	}
 	h.teacup(filling, x, y, 1)
