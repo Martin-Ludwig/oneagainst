@@ -148,7 +148,7 @@ func TestPaperTearsLayerByLayer(t *testing.T) {
 	f := &r.Enemy.Fighter
 	hp := f.HP
 	f.hurt(100, 1)
-	if f.Paper.Layers != paperLayers-1 || hp-f.HP != 100-paperHolds {
+	if f.Paper.Layers != PaperLayers-1 || hp-f.HP != 100-paperHolds {
 		t.Errorf("%d layers, %d HP lost", f.Paper.Layers, hp-f.HP)
 	}
 	f.hurt(9, 3)
@@ -157,7 +157,7 @@ func TestPaperTearsLayerByLayer(t *testing.T) {
 	}
 	f.HP = f.MaxHP // so that nothing gets taped
 	r.Enemy.house(wrapsAfter, &r.Hero, r.game.rng)
-	if f.Paper.Layers != paperLayers {
+	if f.Paper.Layers != PaperLayers {
 		t.Error("she does not wrap herself again")
 	}
 }
@@ -191,11 +191,11 @@ func TestNumberSevenGetsTheHerd(t *testing.T) {
 	r := started(g, depotAreas[1])
 	r.Hero.Deeds.Landed = 40 // of the foes before
 	r.Enemy.house(frame, &r.Hero, g.rng)
-	for range herdRuns - 1 {
+	for range HerdRuns - 1 {
 		strike(r, 0, false)
 	}
 	r.Enemy.house(frame, &r.Hero, g.rng)
-	if r.Enemy.Herd.Count != herdRuns-1 || r.Hero.HP != r.Hero.MaxHP {
+	if r.Enemy.Herd.Count != HerdRuns-1 || r.Hero.HP != r.Hero.MaxHP {
 		t.Fatalf("%+v", *r.Enemy.Herd)
 	}
 	hp := r.Enemy.HP
@@ -206,7 +206,7 @@ func TestNumberSevenGetsTheHerd(t *testing.T) {
 	}
 	r.Enemy.HP = r.Enemy.MaxHP/2 - 1
 	r.Enemy.house(frame, &r.Hero, g.rng)
-	if r.Enemy.Herd.Says() != herdRuns {
+	if r.Enemy.Herd.Says() != HerdRuns {
 		t.Errorf("backwards it begins with %d", r.Enemy.Herd.Says())
 	}
 }

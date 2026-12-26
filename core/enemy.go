@@ -73,7 +73,7 @@ func newEnemy(k EnemyKind, stage int, boss bool) Enemy {
 	}
 	switch {
 	case k.wraps:
-		e.Paper = &Paper{Layers: paperLayers}
+		e.Paper = &Paper{Layers: PaperLayers}
 	case k.counts:
 		e.Herd = &Herd{landed: -1}
 	case k.sits:

@@ -15,12 +15,12 @@ const (
 	swiftLasts  = 5 * time.Second
 	HelpShown   = 700 * time.Millisecond
 
-	paperLayers = 4
+	PaperLayers = 4
 	paperHolds  = 14              // damage that a layer takes at most
 	wrapsAfter  = 7 * time.Second // since the last layer was torn
 	tapeHolds   = 8 * time.Second
 	tapeStrips  = 2 // perfect moves that tear it
-	herdRuns    = 7 // the move that brings the herd
+	HerdRuns    = 7 // the move that brings the herd
 	herdHurts   = 14
 	seatedHits  = 0.5
 	aloftHits   = 2.0
@@ -201,7 +201,7 @@ var depotAreas = []Area{
 		"The Stopper: Then you have to get me off this barrel.",
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Stopper")},
-		{"aloft", Goal{"Hit the Stopper 3 times off his barrel", func(r *Run) bool { return r.Hero.Deeds.Aloft >= 3 }, noStatus}},
+		{"aloft", Goal{"Hit him off his barrel 3 times", func(r *Run) bool { return r.Hero.Deeds.Aloft >= 3 }, noStatus}},
 		{"time", winWithin(80 * time.Second)},
 		{"unhurt", unhurtFight()},
 		{"set", winWithSet("freight")},

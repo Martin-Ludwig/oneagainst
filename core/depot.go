@@ -61,7 +61,7 @@ type Herd struct {
 // Says is the number that is called next to the ring.
 func (h *Herd) Says() int {
 	if h.Down {
-		return herdRuns - h.Count
+		return HerdRuns - h.Count
 	}
 	return h.Count
 }
@@ -92,7 +92,7 @@ func (e *Enemy) house(dt time.Duration, hero *Fighter, rng *rand.Rand) {
 	if p := e.Paper; p != nil {
 		if p.Layers == 0 {
 			if p.Bare += dt; p.Bare >= wrapsAfter {
-				p.Layers = paperLayers
+				p.Layers = PaperLayers
 				e.tapes = half
 			}
 		}
@@ -154,7 +154,7 @@ func (e *Enemy) count(h *Herd, half bool, dt time.Duration, hero *Fighter) {
 	mine, theirs := e.Deeds.Landed-e.seen, hero.Deeds.Landed-h.landed
 	e.seen, h.landed = e.Deeds.Landed, hero.Deeds.Landed
 	for i := range theirs + mine {
-		if h.Count++; h.Count < herdRuns {
+		if h.Count++; h.Count < HerdRuns {
 			continue
 		}
 		h.Count, h.Since, h.Hero = 0, 0, i < theirs

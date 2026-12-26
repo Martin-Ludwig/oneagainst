@@ -168,6 +168,9 @@ func (g *Game) showSearch(then func()) {
 	g.Screen = s
 }
 
+// At is the box that is looked for.
+func (s *BoxSearch) At() int { return s.right }
+
 func (s *BoxSearch) layout() {
 	s.Buttons = s.Buttons[:0]
 	if s.Found {

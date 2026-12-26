@@ -62,6 +62,7 @@ func (s *scene) draw(hero, foe *core.Fighter, progress float32) {
 	case rests:
 		s.drawRest()
 	default:
+		s.drawHelper(s.beside)
 		s.drawMate(hero)
 	}
 	s.drawCabinet(foe)

@@ -28,10 +28,14 @@ func (p *Profile) shake() Shake {
 	case p.Gone():
 		return Shake{Lasts: shakeLasts, Alone: true}
 	}
-	return Shake{
+	s := Shake{
 		Lasts:  shakeLasts,
 		Arm:    p.saw(lowArrival) && !p.saw(bathEnding),
 		Averse: p.saw(quarrel) && !p.saw(promise),
 		Twice:  p.Returned(),
 	}
+	if s.Twice {
+		s.Lasts = shakeTwice
+	}
+	return s
 }

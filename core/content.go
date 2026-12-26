@@ -298,6 +298,7 @@ const (
 	slideAfter         = 400 * time.Millisecond // the same for the slides of the story
 	fleeConfirm        = 3 * time.Second
 	shakeLasts         = 800 * time.Millisecond
+	shakeTwice         = 960 * time.Millisecond // where the fists meet twice
 	gestureShown       = time.Second
 	lostInARow         = 3 // brings the rare evening
 	TripsPerDay        = 3 // then the heroes sleep

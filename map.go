@@ -50,6 +50,11 @@ func (h *hud) worldMap(g *core.Game, m *core.Map, view *scene) {
 	for i := range m.Spots {
 		h.spot(p, m, i)
 	}
+	for _, s := range m.Spots {
+		if p.Calls(s) { // somebody blinks with a lamp
+			h.shine(float32(s.At.X), float32(s.At.Y)-16, 190, 190, with(gold, 0.15+0.75*float32(int(now*2)%2)))
+		}
+	}
 	h.spotName(p, m)
 	if painted {
 		drawAround(view.shadow, x, y+12, 56, 18, 0, rl.White)

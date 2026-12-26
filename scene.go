@@ -46,6 +46,7 @@ type scene struct {
 	hero, foe actor
 	pair      pair
 	greeting  core.Shake
+	beside    *core.Ring // who stands beside the fight, maybe nobody
 	moment    core.Moment
 	stage     int
 	fights    *core.Fighter // with the stage it tells a new foe
