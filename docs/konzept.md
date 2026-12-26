@@ -73,8 +73,9 @@ Im Doc offen, so umgesetzt:
   | Midnight Tower | nichts |
   | Neon Alley | Cracked |
   | First Light | Burn |
+  | Silent Lake (dritte Welt) | Slow |
 
-  - Bleed, Slow, Weak, Blind, Hex, Regen, Haste, Veil, Decoy und Thorns lehrt noch niemand, sie warten auf spätere Akte. Ein neues Gebiet braucht dafür nur `Teaches` und einen Satz in `effectTexts`.
+  - Bleed, Weak, Blind, Hex, Regen, Haste, Veil, Decoy und Thorns lehrt noch niemand, sie warten auf spätere Akte. Ein neues Gebiet braucht dafür nur `Teaches` und einen Satz in `effectTexts`.
   - **Sparsam bleiben:** Geplant sind auf lange Sicht hunderte Akte in unterschiedlicher Länge. Zehn Effekte und sechs Edelsteine sind dafür wenig. Ein Akt bringt deshalb höchstens einen neuen Effekt oder einen Edelstein, viele Akte bringen keins von beiden und leben von neuen Gegnern, Skills und Kombinationen des Bekannten.
   - Gespeichert wird nichts Eigenes: Was man kann, ergibt sich aus den besiegten Bossen (`core/lesson.go`).
   - Skills, die auch ohne einen Effekt taugen, sind von Anfang an zu finden und tun nur den Rest (`sleepers` in `core/content.go`, mit eigenem Text). Lernt man den Effekt, können sie sofort mehr. Alle anderen warten („Not yet“) und liegen in keinem Pack.
@@ -86,7 +87,7 @@ Im Doc offen, so umgesetzt:
 - **Passiv** wirkt ein Skill schon durch das Ausrüsten. Passives löst nie anderes Passives aus.
 - **Lange Kämpfe:** Nach 25 s wird der Gegner alle 5 s 15 % stärker.
 
-**Gebiete:** Jedes Set hat ein Gebiet. Spielbar sind Green Meadow (Basic), Cinder Works (Fire), Jungle (Wild), Graveyard (Ritual), Midnight Tower (Clockwork) und Neon Alley (Neon). Die anderen sieben stehen als Daten bereit (`allAreas`), ihnen fehlen Landschaft und Figuren.
+**Gebiete:** Jedes Set hat ein Gebiet. Spielbar sind Green Meadow (Basic), Cinder Works (Fire), Jungle (Wild), Graveyard (Ritual), Midnight Tower (Clockwork) und Neon Alley (Neon), in der zweiten Welt Dusk Rooftops (Shadow), Glass Fair (Illusion) und The Mute Opera (Mesmer), in der dritten Mosswood (Forest), Broken Quarry (Earth), Silent Lake (Frost) und Thunder Mast (Storm).
 
 **Challenges:** Jedes Gebiet hat fünf, wie die Ziele eines Levels in Tony Hawk's Pro Skater. Man sieht sie vor dem Start und kann mehrere in einem Lauf schaffen.
 
@@ -154,6 +155,16 @@ Dazu gehören Bilder: die Karte (ein Maler wie `art/map_dusk.py`, angemeldet in 
 - Unter 10 % ist sie müde. Dann gewinnt, wer zwei Sekunden nichts drückt, jeder Druck beginnt die Zeit von vorn. Nach acht Sekunden verblassen die Skills und „Let her sleep“ erscheint.
 - Gemessen: 33 s langsam, 24 s durchschnittlich, 20 s gut, alle gewinnen 60 von 60.
 - Danach steht der ganze Name auf dem Schiff (`Profile.Named`).
+
+**Gezeiten (Achtung, ab hier verrät es die dritte Welt):** `World.Tides` schaltet eine Uhr ein (`core/tide.go`), die Flut und Ebbe abwechselt, für beide Kämpfer gleich. Bei Flut laden alle Balken schneller, bei Ebbe treffen große Züge härter (`tideHeavy`). Es zählt der Moment, in dem der Zug landet: Eine Marke im Ring zeigt, wann es umschlägt. Die Uhr läuft nur im Kampf und über die Gegner hinweg weiter. Jeder Boss geht anders damit um (`waits`, `drifts` und die Drachen des Captains, in `core/library.go`).
+
+**Loadouts:** Ab dem Sieg über den zweiten Boss der dritten Welt (`hooksAfter`) hält „Loadouts“ unter Equipment sechsmal vier Skills fest (`core/preset.go`, `rack.go`): speichern, laden, umbenennen, löschen. Namen werden aus Skills und Effekten gewählt, weil das RG 35 keine Tastatur hat. Gespeichert wird der Schlüssel des Namens.
+
+**Tat in einer Szene (`Slide.Button`):** Eine Seite kann auf einen Knopf warten, der etwas tut („Say it“). „Skip“ hält dort an. **Mehr zu lesen (`Stop.More`):** Ein Haltepunkt zeigt bei jedem „Look“ den nächsten Satz.
+
+**Finale der dritten Welt:** Jeder große Zug, der trifft, füllt einen von acht Eimern (`TubBuckets`, `tub.go`, Bilder aus `art/buckets.py`). Gemessen: 23 s durchschnittlich, 18 s gut, langsame Spieler gewinnen 40 von 40.
+
+**Bilder der dritten Welt:** Landschaften `art/scene_low.py` mit Material aus `art/tide.py` und Dingen am Rand aus `art/shore.py`, Karte `art/map_low.py`, Standbilder `art/story_low.py`, Symbole des Finales `art/skillicons_puddle.py`. `LOW=<Teil> node art/shots/shoot.js dist/web /tmp/shots art/shots/low.js` geht alles durch.
 
 **Schlafen:** Gegner der zweiten Welt fallen nicht um, sie schlafen ein (Animation `nap`). Der Night Mayor schläft bei halben HP kurz ein, und ein Treffer mit genug Schaden weckt ihn (`NapHit`, `core/twist.go`).
 

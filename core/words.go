@@ -14,6 +14,28 @@ type Words struct {
 	Age   time.Duration
 }
 
+// Button is what the player has to do before it goes on, or empty.
+func (w Words) Button() string {
+	if len(w.Lines) == 0 {
+		return ""
+	}
+	label, ok := strings.CutPrefix(w.Lines[0], "> ")
+	if !ok {
+		return ""
+	}
+	return label
+}
+
+// skip ends the words, or goes to what the player has to do.
+func (r *Run) skip() {
+	for r.Speaking() && r.Words.Button() == "" {
+		r.Words = Words{Lines: r.Words.Lines[1:]}
+	}
+	if !r.Speaking() {
+		r.heard()
+	}
+}
+
 // wordsKey is how it is saved that the words of an area were heard.
 func wordsKey(a Area) string { return "words/" + a.ID }
 
@@ -53,7 +75,7 @@ func (r *Run) heard() {
 func (r *Run) talk(in Input, dt time.Duration) {
 	if in.Back {
 		if r.Words.Age >= slideAfter { // a stray press must not take them away for good
-			r.heard()
+			r.skip()
 		}
 	} else {
 		if in.Pause || in.Key != NoKey { // whatever is pressed, it goes on

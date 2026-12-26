@@ -75,6 +75,20 @@ def book(u, v):
 def check(u, v):
     y = 2 * v - 1; return abs(y - (u + .35 if u < -.25 else -u * 1.05 - .16) - .3) < .36
 
+def wave(u, v):  # two waves, one below the other
+    crest = lambda at: abs(v - at - .11 * math.sin((u + 1) * math.pi * 1.5)) < .1
+    return crest(.22) or crest(.78)
+def anchor(u, v):
+    if v < .26: return .3 < math.hypot(u / .42, (v - .13) / .13) * .7 < .75
+    if abs(u) < .13: return True
+    if .3 < v < .4: return abs(u) < .5
+    r = math.hypot(u, (v - .52) / .46)
+    return v > .56 and .68 < r < 1 or .5 < v < .72 and abs(abs(u) - .82) < .3 - (.72 - v) * .9
+def hook(u, v):  # what coats and loadouts hang on
+    if v < .16: return abs(u) < .5
+    if v < .62: return abs(u) < .16
+    return .5 < math.hypot((u + .32) / .62, (v - .66) / .3) < 1.05 and (v > .66 or u > 0)
+
 MARKS = [('steel', steel, 8, 13), ('steelBig', steel, 12, 22), ('venom', venom, 8, 13), ('venomBig', venom, 12, 22),
          ('blood', blood, 8, 13), ('bloodBig', blood, 12, 22), ('kick', kick, 18, 17), ('slow', slow, 7, 11),
          ('door', door, 11, 10), ('pack', pack, 14, 16), ('packSmall', pack, 11, 12), ('packHuge', pack, 22, 26),
@@ -82,7 +96,8 @@ MARKS = [('steel', steel, 8, 13), ('steelBig', steel, 12, 22), ('venom', venom, 
          ('dummy', dummy, 15, 16), ('gear', gear, 16, 16), ('onward', onward, 11, 10), ('slots', slots, 18, 18),
          ('scout', scout, 16, 13),
          ('trophy', trophy, 15, 16), ('check', check, 14, 12), ('anvil', anvil, 20, 15), ('ship', ship, 24, 15),
-         ('swords', swords, 17, 17), ('house', house, 15, 14), ('book', book, 19, 15), ('ribbon', ribbon, 17, 15)]
+         ('swords', swords, 17, 17), ('house', house, 15, 14), ('book', book, 19, 15), ('ribbon', ribbon, 17, 15),
+         ('wave', wave, 16, 12), ('anchor', anchor, 15, 16), ('hook', hook, 13, 17)]
 
 CELL, W = 28, 28 * 3
 rows = len(MARKS)

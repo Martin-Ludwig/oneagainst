@@ -9,13 +9,14 @@ from PIL import Image, ImageDraw, ImageFont
 import skillpaint as sp
 
 SETS = 'basic fire wild earth forest ritual frost shadow illusion storm clockwork mesmer neon'.split()
-EXTRA = [('magpie_gavel', 2), ('magpie_auction', 1), ('magpie_shiny', 1), ('magpie_print', 1), ('diva_note', 1), ('hush_slipper', 1), ('hush_dust', 1), ('hush_may', 1), ('hush_lullaby', 1)]    # of a single foe, not in the design
+EXTRA = [('magpie_gavel', 2), ('magpie_auction', 1), ('magpie_shiny', 1), ('magpie_print', 1), ('diva_note', 1), ('hush_slipper', 1), ('hush_dust', 1), ('hush_may', 1), ('hush_lullaby', 1),
+         ('captain_kite', 1), ('puddle_duck', 1), ('puddle_bubbles', 1), ('puddle_spoon', 1), ('puddle_water', 1)]    # of a single foe, not in the design
 COLS = 12
 
 
 def painters():
     out = {}
-    for s in [*SETS, 'magpie']:
+    for s in [*SETS, 'magpie', 'puddle']:
         try: m = importlib.import_module('skillicons_' + s)
         except ModuleNotFoundError as e:
             if e.name != 'skillicons_' + s: raise

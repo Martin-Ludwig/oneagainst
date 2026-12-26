@@ -94,9 +94,9 @@ def landing():
 
 def carried():
     """People found the parts and take them home, while he is still looking for the door."""
-    s = place('meadow', **DUSK, rays=.6); tint = np.array([1, .90, .88]); parts = np.asarray(Image.open(f'{ASSETS}/parts.png').convert('RGBA'))
-    for (x0, y0, x1, y1), x, y in (((72, 97, 158, 183), 256, 238), ((137, 186, 193, 260), 416, 238), ((97, 0, 166, 95), 556, 268)):      # hatch, scanner and hearth
-        img = parts[y0:y1, x0:x1]; s.sprite(img, img.shape[1] // 2, img.shape[0], x, y, 1, tint=tint)
+    s = place('meadow', **DUSK, rays=.6); tint = np.array([1, .90, .88])
+    for part, x, y in (('hatch', 256, 238), ('scanner', 416, 238), ('hearth', 556, 268)):
+        img = ship.one(part); v, u = np.where(img[..., 3] > 0); img = img[v.min():v.max() + 1, u.min():u.max() + 1]; s.sprite(img, img.shape[1] // 2, img.shape[0], x, y, 1, tint=tint)
     for name, x, y, n in (('locust', 268, 318, 0), ('mantis', 420, 316, 0), ('wick', 536, 324, 0), ('wick', 576, 324, 2)): s.sprite(*figure(name, 'idle', n), x, y, 1, True, shadow=.4, tint=tint)
     i, ox, oy = champion('rest', 1); s.sprite(i, ox, oy, 96, 330, 2, shadow=.4, tint=tint); dark(s, 340, 390); return s
 
@@ -274,14 +274,14 @@ ALL = ('case', 'tiebreaker', 'gong', 'landing', 'carried', 'visit', 'shadow', 'c
 
 
 def one(n):
-    import story_dusk
-    paint = getattr(story_dusk, NAMES.get(n, n)) if n in story_dusk.ALL else globals()[NAMES.get(n, n)]
+    import story_dusk, story_low
+    paint = next((getattr(m, NAMES.get(n, n)) for m in (story_dusk, story_low) if n in m.ALL), None) or globals()[NAMES.get(n, n)]
     im = Image.fromarray((np.clip(paint().a, 0, 1) * 255).round().astype(np.uint8))
     if n not in SIZES: im = im.resize((320, 240), Image.BOX)
     im.quantize(256 if n in SIZES else 128, method=1 if n in SIZES else 0, dither=Image.Dither.NONE).save(f'{ART}/../assets/story_{n}.png', optimize=True); return n, os.path.getsize(f'{ART}/../assets/story_{n}.png') // 1024
 
 
 if __name__ == '__main__':
-    import story_dusk
+    import story_dusk, story_low
     with ProcessPoolExecutor(4) as ex:
-        for n, kb in ex.map(one, sys.argv[1:] or ALL + story_dusk.ALL): print(n, kb, 'KB')
+        for n, kb in ex.map(one, sys.argv[1:] or ALL + story_dusk.ALL + story_low.ALL): print(n, kb, 'KB')

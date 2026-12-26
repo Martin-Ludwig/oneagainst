@@ -9,7 +9,11 @@ import (
 
 // A figure that is missing in the atlas would stop the game at the first fight.
 func TestEveryAreaIsPainted(t *testing.T) {
-	for _, a := range core.Areas {
+	places := slices.Clone(core.Areas)
+	for _, w := range core.Worlds {
+		places = append(places, w.Finale)
+	}
+	for _, a := range places {
 		s, ok := sceneries[a.Place]
 		if !ok {
 			t.Errorf("%s has no scenery", a.Place)
@@ -52,7 +56,8 @@ func TestStartPictures(t *testing.T) {
 // What Tau wears comes from the scenes the player has seen.
 func TestOutfitsHavePictures(t *testing.T) {
 	var p core.Profile
-	for scene, want := range map[string]string{"": "hero", "tucked": "hero_dusk", "steps": "hero_daybreak"} {
+	for scene, want := range map[string]string{"": "hero", "tucked": "hero_dusk", "steps": "hero_daybreak",
+		"low": "hero_low", "bench": "hero_splinter", "chairs": "hero_salt"} {
 		if p.Seen = []string{"dusk", scene}; scene == "" {
 			p.Seen = nil
 		}

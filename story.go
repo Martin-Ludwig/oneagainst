@@ -33,10 +33,17 @@ func (h *hud) story(s *core.Story, view *scene) {
 	}
 	in := smooth(float32(s.Age) / float32(300*time.Millisecond))
 	y := float32(384)
+	if slide.Button != "" { // it takes the place of the words
+		y = 346
+	}
 	for _, line := range slide.Lines {
 		y = h.paragraph(line, 320, y, 2, 0.5, 600, with(ivory, in)) + 8
 	}
 
+	if slide.Button != "" {
+		h.deed(s.Buttons[0])
+		return
+	}
 	if len(s.Buttons) > 1 {
 		h.text(s.Buttons[1].Label, 580, 28, 2, 0.5, with(ivory, 0.8))
 		if h.keys {

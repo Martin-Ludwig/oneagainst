@@ -6,7 +6,7 @@ package main
 var shipHull = frame{X: 1, Y: 1, W: 266, H: 137, Left: -108, Top: -136}
 
 // shipEarth is what it pushed up when it came down, from the same point.
-var shipEarth = frame{X: 1, Y: 257, W: 299, H: 11, Left: -150, Top: -5}
+var shipEarth = frame{X: 1, Y: 292, W: 299, H: 11, Left: -150, Top: -5}
 
 // shipOn is what each part changes on the hull, in the order to draw them, and the plate with the
 // rest of the name.
@@ -15,29 +15,37 @@ var shipOn = []struct {
 	frame
 }{
 	{"engine", frame{X: 269, Y: 1, W: 49, H: 74, Left: -132, Top: -97}},
-	{"hearth", frame{X: 275, Y: 140, W: 25, H: 25, Left: 25, Top: -128}},
-	{"bunks", frame{X: 1, Y: 208, W: 58, H: 25, Left: -32, Top: -52}},
+	{"hearth", frame{X: 83, Y: 208, W: 25, H: 25, Left: 25, Top: -128}},
+	{"bunks", frame{X: 110, Y: 208, W: 58, H: 25, Left: -32, Top: -52}},
 	{"core", frame{X: 1, Y: 140, W: 188, H: 66, Left: -63, Top: -111}},
 	{"hatch", frame{X: 191, Y: 140, W: 47, H: 48, Left: 30, Top: -59}},
-	{"scanner", frame{X: 52, Y: 235, W: 37, H: 16, Left: 112, Top: -23}},
-	{"cloak", frame{X: 1, Y: 235, W: 49, H: 20, Left: -80, Top: -33}},
-	{"projector", frame{X: 61, Y: 208, W: 25, H: 25, Left: -24, Top: -39}},
-	{"voice", frame{X: 240, Y: 140, W: 33, H: 39, Left: 57, Top: -137}},
-	{"name", frame{X: 88, Y: 208, W: 182, H: 25, Left: -79, Top: -84}},
+	{"scanner", frame{X: 201, Y: 272, W: 37, H: 16, Left: 112, Top: -23}},
+	{"cloak", frame{X: 185, Y: 245, W: 49, H: 20, Left: -80, Top: -33}},
+	{"projector", frame{X: 170, Y: 208, W: 25, H: 25, Left: -24, Top: -39}},
+	{"voice", frame{X: 261, Y: 140, W: 33, H: 39, Left: 57, Top: -137}},
+	{"garden", frame{X: 1, Y: 208, W: 38, H: 35, Left: 36, Top: -126}},
+	{"keel", frame{X: 1, Y: 272, W: 198, H: 18, Left: -77, Top: -17}},
+	{"cooling", frame{X: 41, Y: 208, W: 40, H: 35, Left: -75, Top: -67}},
+	{"antenna", frame{X: 240, Y: 140, W: 19, H: 41, Left: 86, Top: -131}},
+	{"name", frame{X: 1, Y: 245, W: 182, H: 25, Left: -79, Top: -84}},
 }
 
 // shipParts are the parts by themselves, from the middle of their foot.
 var shipParts = map[string]frame{
-	"engine":    {X: 67, Y: 189, W: 68, H: 79, Left: -42, Top: -74},
+	"engine":    {X: 138, Y: 189, W: 68, H: 79, Left: -42, Top: -74},
 	"hearth":    {X: 97, Y: 1, W: 68, H: 92, Left: -34, Top: -86},
 	"bunks":     {X: 1, Y: 1, W: 94, H: 95, Left: -47, Top: -87},
 	"core":      {X: 167, Y: 1, W: 42, H: 90, Left: -21, Top: -86},
-	"hatch":     {X: 74, Y: 98, W: 82, H: 84, Left: -45, Top: -80},
-	"scanner":   {X: 137, Y: 189, W: 55, H: 69, Left: -28, Top: -67},
+	"hatch":     {X: 118, Y: 98, W: 82, H: 84, Left: -45, Top: -80},
+	"scanner":   {X: 186, Y: 275, W: 55, H: 69, Left: -28, Top: -67},
 	"cloak":     {X: 1, Y: 98, W: 71, H: 89, Left: -35, Top: -84},
-	"projector": {X: 1, Y: 189, W: 64, H: 83, Left: -36, Top: -79},
-	"voice":     {X: 158, Y: 98, W: 69, H: 84, Left: -36, Top: -81},
+	"projector": {X: 72, Y: 189, W: 64, H: 83, Left: -36, Top: -79},
+	"voice":     {X: 1, Y: 189, W: 69, H: 84, Left: -36, Top: -81},
+	"garden":    {X: 104, Y: 275, W: 80, H: 74, Left: -38, Top: -69},
+	"keel":      {X: 1, Y: 275, W: 101, H: 78, Left: -52, Top: -73},
+	"cooling":   {X: 1, Y: 355, W: 65, H: 65, Left: -32, Top: -60},
+	"antenna":   {X: 74, Y: 98, W: 42, H: 89, Left: -23, Top: -86},
 }
 
 // carrier is Another with the core, from between the feet.
-var carrier = frame{X: 194, Y: 189, W: 55, H: 61, Left: -25, Top: -59}
+var carrier = frame{X: 68, Y: 355, W: 55, H: 61, Left: -25, Top: -59}
