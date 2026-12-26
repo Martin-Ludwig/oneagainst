@@ -7,8 +7,7 @@ from shelf import grey
 import story_after as A
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else '/tmp/after'
-ACT = {n: i + 1 for i, n in enumerate(A.ALL)}
-if 'flat' in ACT: ACT['flat'] = 16                                    # the fifteenth act has its scene already
+SCENES = tuple(A.NAMES.values()); ACT = {n: i + 1 for i, n in enumerate(SCENES)}; ACT['flat'] = 16                                    # the fifteenth act has its scene already
 
 
 def one(n):
@@ -17,4 +16,4 @@ def one(n):
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
-    with ProcessPoolExecutor(4) as ex: list(ex.map(one, sys.argv[2:] or A.ALL))
+    with ProcessPoolExecutor(4) as ex: list(ex.map(one, sys.argv[2:] or SCENES))
