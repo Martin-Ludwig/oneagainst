@@ -458,10 +458,9 @@ def beside():
     s = galley(); big(s, mouse('stand', 0, turn=16, nod=-8, handN=(13, 16, 5)), 196, 346, 3, True); big(s, snail('bare', 0, trail=None), 446, 340, 2); big(s, table(17, at=-11, knot=8), 326, 420, 3); steam(s, (294, 226)); f32(s); big(s, tau('sit', 0, nod=-2), 66, 418, 4); big(s, riva('sit', 0, nod=2), 586, 420, 4, True); s.glow(320, 250, 460, 280, 'ffc880', .22); s.vignette(); dark(s, 426, 454, .16); return s
 
 
-def arrived():
-    """For the first time none of them leads out again."""
-    s = galley(); yy, xx = grid(); y0 = 330; f = noise(480, 640, 4, 2, 6); m = yy >= y0; z = 1 / np.clip((yy - y0 + 26) / 150, .1, 2); b = np.floor((xx - 320) * z / 60 + 40); s.a[m] = (hx('6c4c4c') * (1.16 - .10 * (b % 2) + .12 * (f - .5) - .3 * clip((yy - y0) / 150))[..., None])[m]; e = m & (np.abs(((xx - 320) * z / 60 + 40) % 1) < .04); s.a[e] = hx('3c2834'); rect(s, 0, y0 - 6, 640, y0, '3c2834'); f32(s)
-    s.glow(330, 370, 660, 160, 'ffc880', .2)
+def doorway(s):
+    """The door of the ship, wide open, and the end of the evening behind it."""
+    yy, xx = grid()
     x0, y0_, x1, y1 = 34, 92, 170, 366; rect(s, x0 - 12, y0_ - 12, x1 + 12, y1, '34344c'); rect(s, x0 - 8, y0_ - 8, x1 + 8, y1, '8c94ac'); rect(s, x0 - 8, y0_ - 8, x1 + 8, y0_ - 4, 'c8d0dc'); rect(s, x0 - 2, y0_ - 2, x1 + 2, y1, '3c405c')
     night = (xx >= x0) & (xx < x1) & (yy >= y0_) & (yy < y1); t = clip((yy - y0_) / 200); s.a[night] = ramp(t, [(0, '181c48'), (.55, '34407c'), (.85, '7c6ca4'), (1, 'd8a0a0')])[night]                                      # outside: the end of the evening over the hills
     r = np.random.default_rng(12)
@@ -474,10 +473,31 @@ def arrived():
     m = leaf & ~e & (xx > x1 + 14) & (xx < x1 + 41) & (((yy > 122) & (yy < 206)) | ((yy > 226) & (yy < 346))); s.a[m] = hx('5c6480'); m &= (xx < x1 + 17); s.a[m] = hx('4c5270')
     for px, py in ((x1 + 11, 104), (x1 + 43, 100), (x1 + 11, 216), (x1 + 43, 216), (x1 + 11, 360), (x1 + 43, 370)): rect(s, px, py, px + 3, py + 3, 'b8c0d0')
     rect(s, x1 + 38, 214, x1 + 48, 224, 'e4b048'); rect(s, x1 + 38, 214, x1 + 48, 217, 'fff0b0'); f32(s)
+
+
+def arrived():
+    """For the first time none of them leads out again."""
+    s = galley(); yy, xx = grid(); y0 = 330; f = noise(480, 640, 4, 2, 6); m = yy >= y0; z = 1 / np.clip((yy - y0 + 26) / 150, .1, 2); b = np.floor((xx - 320) * z / 60 + 40); s.a[m] = (hx('6c4c4c') * (1.16 - .10 * (b % 2) + .12 * (f - .5) - .3 * clip((yy - y0) / 150))[..., None])[m]; e = m & (np.abs(((xx - 320) * z / 60 + 40) % 1) < .04); s.a[e] = hx('3c2834'); rect(s, 0, y0 - 6, 640, y0, '3c2834'); f32(s)
+    s.glow(330, 370, 660, 160, 'ffc880', .2)
+    doorway(s)
     def matt(c): c.hull((0, .8, 0), slab(20, .8, 9, .4), 'crust'); [c.hull((x, 1.8, 0), slab(1, .3, 8), 'bake') for x in np.arange(-16, 17, 5)]
     silver(s, [(100, 372), (230, 440), (330, 372), (470, 398)], 17, 26, .86); big(s, made(50, 26, matt, 0, 20, 8), 102, 396, 3); big(s, made(50, 40, low_chair, -24, 14, 6), 486, 398, 4); s.glow(486, 370, 210, 130, 'ffe0a8', .34)
     def mop(c): c.tube([(0, 6, 0), (4, 66, -3)], [1.2], 'bake'); [c.tube([(0, 8, 0), (-6 + 2 * i, 4, 3), (-8 + 2.7 * i, 0, 5)], [1.4], 'white', new=i % 2 == 0) for i in range(7)]
     big(s, made(34, 78, mop, 0, 6, 4), 600, 386, 3); f32(s); s.vignette(); dark(s, 430, 458, .2); return s
+
+
+def ask_first():
+    """The wall beside the door. Emil has written on it, because it cannot be torn off."""
+    s = Stage(); yy, xx = grid(); n, f = noise(480, 640, 70, 3, 5), noise(480, 640, 5, 2, 9); s.a[:] = hx('686c8c') * (.92 + .10 * (f - .5) + .24 * (n - .5) - .10 * yy / 480)[..., None]
+    for x in (236, 612): m = np.abs(xx - x) < 2; s.a[m] = hx('343850'); m = (xx > x + 1) & (xx < x + 4); s.a[m] = hx('8c94b0')
+    for y in (62, 316): m = np.abs(yy - y) < 2; s.a[m] = hx('343850'); m = (yy > y + 1) & (yy < y + 4); s.a[m] = hx('8c94b0')
+    for x in range(252, 612, 42):
+        for y in (76, 302): rect(s, x, y, x + 4, y + 4, 'a8b0c8'); rect(s, x, y + 4, x + 4, y + 6, '40445c')
+    r = np.random.default_rng(7)
+    for _ in range(9): x, y, l = r.integers(250, 580), r.integers(90, 290), r.integers(8, 26); rect(s, x, y, x + l, y + 2, '787c9c')                        # it has been flown for a while
+    m = yy > 366; s.a[m] = (hx('6c4c4c') * (1.06 - .10 * (np.floor(((xx - 320) * 150 / np.maximum(yy - 330, 20)) / 60) % 2) + .12 * (f - .5) - .3 * clip((yy - 366) / 110))[..., None])[m]; rect(s, 0, 360, 640, 366, '3c2834'); f32(s); doorway(s)
+    write(s, 'Please ask first,', 254, 180, 18, '34406c', 31, k=5); write(s, 'Please ask first,', 254, 178, 18, 'f8f0dc', 31, k=4); write(s, 'then deliver.', 262, 252, 18, '34406c', 32, k=5); write(s, 'then deliver.', 262, 250, 18, 'f8f0dc', 32, k=4)
+    s.glow(420, 200, 320, 200, 'ffe0a8', .18); f32(s); s.vignette(); dark(s, 430, 460, .25); return s
 
 
 def another_morning():
@@ -488,4 +508,4 @@ def another_morning():
     f32(s); big(s, tau('rest', 1), 250, 410, 3); big(s, riva('rest', 1), 336, 412, 3); s.vignette(); dark(s, 420, 450, .2); return s
 
 
-ALL = ('glasshouse', 'gate', 'keeper', 'smaller', 'twodoors', 'wall', 'peep', 'then', 'lastpage', 'posted', 'five', 'pocket', 'crack', 'envelope', 'six', 'letter', 'reverse', 'rain', 'apart', 'inlay', 'beside', 'arrived', 'another_morning')
+ALL = ('glasshouse', 'gate', 'keeper', 'smaller', 'twodoors', 'wall', 'peep', 'then', 'lastpage', 'posted', 'five', 'pocket', 'crack', 'envelope', 'six', 'letter', 'reverse', 'rain', 'apart', 'inlay', 'beside', 'arrived', 'ask_first', 'another_morning')

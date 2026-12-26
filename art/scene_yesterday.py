@@ -132,7 +132,7 @@ def bunting(img, x0, x1, y0, sag, bulbs=True, n=16, seed=1):
 def far_supper(name='supper'):
     img = sky((0, '34387c'), (.25, '6c5ca4'), (.45, 'c484ac'), (.6, 'f8b48c'), (.72, 'ffdc98'), (1, 'ffe4a8')); stars(img, 60, 100, 4); glow(img, 360, 190, 200, 'ffd890', .28)
     for x, y, s in ((150, 96, .7), (330, 74, .42), (520, 96, .7)): puff(img, x, y, s, 'fcb8a4', '8c6ca8', .85)
-    m = np.hypot(XX - 596, YY - 44) < 13; m &= np.hypot(XX - 590, YY - 41) > 12; img[m] = C('fff8dc')
+    m = np.hypot(XX - 330, YY - 44) < 13; m &= np.hypot(XX - 324, YY - 41) > 12; img[m] = C('fff8dc')
     hills(img, ((196, 10, '7c6c9c', 'a884a8'), (208, 8, '5c5c88', '9c7898')), 31)
     walls = ('e8bc98', 'dca898', 'f0cca0', 'c8a4b0', 'e0c4a8'); roofs = ('5c4a80', '4c5c84', '6c4c74', '705c74')
     fronts = [(8, 62, 92), (74, 70, 74), (148, 56, 96), (208, 50, 70), (466, 54, 74), (522, 62, 98), (588, 66, 78), (656, 64, 94)]
