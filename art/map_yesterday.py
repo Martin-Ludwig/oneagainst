@@ -63,6 +63,17 @@ def hut(m): c = canvas(18, 24, 18); [c.hull((-3 + 1.5 * i, 5, 0), slab(.75, 5, 3
 def pillar(): c = canvas(14, 20, 14); c.hull((0, 5, 0), drum(5, 2.2, 12), 'y gold'); c.hull((0, 10.6, 0), drum(.8, 2.8, 12, 1.6), 'y gold'); c.hull((0, 7.6, 2.2), slab(1.4, .4, .4), 'y iron'); return done(c)
 
 
+AXLE = (276, 40)                                                                     # the big wheel turns here as well, in those days it still did
+
+
+def wheel(turn): return fair.wheel(turn + 20)
+
+
+FINDS = dict(timetable=("..oooooooooo..", "..oBBBBBBBBo..", "..oWWWWWWWWo..", "..oWkkWWkkWo..", "..oWWWWWWWWo..", "..oWkkWWkkWo..", "..oWWWWWWWWo..", "..oooooooooo..", "......oo......", "......oo......", ".....oooo....."),
+             flag=("......oo......", "......oYYo....", "......oYYYYo..", "......oYYo....", "......oo......", "....oooooo....", "...oGGGGGGo...", "...oGGooGGo...", "..oGGGooGGGo..", ".oGGGGGGGGGGo.", ".oooooooooooo."),
+             freshpaint=("..oooooooooo..", "..oWWWWWWWWo..", "..oWkkkkkkWo..", "..oWWWWWWWWo..", "..oWkkkkWWWo..", "..oWWWWWWWWo..", "..oooooooooo..", "...oo....oo...", "...oo....oo...", "...oo....oo...", ".............."))
+
+
 def way(): p = [PLACES['ship']]; [p.extend(BEND.get(k, []) + [PLACES[k[1]]]) for k in zip(WAY, WAY[1:])]; return curve(p)
 
 
@@ -107,7 +118,7 @@ def paint(open_way=True, over=False, trail=True):
     T += [(x, y, H(w, t, q), .4) for x, y, w, t, q in ((206, 134, 'y butter', 'y tile', 30), (222, 128, 'y wall', 'y teal', 20), (258, 126, 'y wall', 'y tile', -20), (274, 132, 'y butter', 'y teal', -30), (284, 148, 'y mint', 'y tile', -40), (196, 150, 'y mint', 'y tile', 40))] + [(214, 164, lantern(), .2), (268, 164, lantern(), .2), (240, 130, lantern(), .2), (240, 152, table(not over), .4)]
     T += [(152, 144, office(over), .4), (132, 162, pillar(), .3), (174, 162, lantern(), .2), (130, 134, tree(4, 'y leaf', .7), .3), (176, 136, tree(5, 'y leaf', .7), .3)]
     for x, y, t, k in sorted(T, key=lambda t: t[1]): s.put(t, x, y, k)
-    w = fair.wheel(20); x, y = 276 - 14, 40 - 14; k = w[..., 3] > 0; s.a[y:y + 28, x:x + 28][k] = w[..., :3][k] / 255
+    w = fair.wheel(20); x, y = AXLE[0] - 14, AXLE[1] - 14; k = w[..., 3] > 0; s.a[y:y + 28, x:x + 28][k] = w[..., :3][k] / 255
     for x, y in ((214, 150), (268, 150), (240, 116), (206, 130), (274, 128)): s.glow(x, y, 15, 'ffc864', .34)
     s.glow(240, 146, 30, 'ffd888', .22); s.glow(150, 134, 26, 'ffd888', .14); s.glow(52, 134, 16, 'fff4d0', .30)
     if over and trail:                                                                                                               # rain: the colours run a few pixels and here and there the paper comes through

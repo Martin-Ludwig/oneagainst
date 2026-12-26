@@ -285,7 +285,7 @@ def still(n):
 
 
 JOBS = dict(clothes=clothes, small=small, places=places, world=world, children=children, tau_moves=tau_moves, riva_moves=riva_moves, bosses=bosses, foes=foes, known=known, shapes=shapes, fight=fight, dials=dials)
-SCENES = {n: functools.partial(still, n) for n in __import__('story_yesterday').ALL}
+SCENES = {n: functools.partial(still, n) for n in __import__('story_yesterday').NAMES.values()} | {'another_morning': functools.partial(still, 'another_morning')}
 
 
 def one(n): (JOBS | SCENES)[n]()

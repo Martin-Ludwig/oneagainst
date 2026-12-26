@@ -354,14 +354,10 @@ var (
 		{Key: "past_ask_first"},
 		{Key: "post_logbook", Lines: []string{"No case, one letter.", "Delivered on time."}},
 	}}
-	// secondShip is there in the morning after the end.
-	secondShip = Scene{Key: "second_ship", After: "closing", Slides: []Slide{
-		{Key: "past_another_morning", Lines: []string{"Agreeable: You are right, whatever it is."}},
-	}}
 )
 
 // dawns are told in the morning, once what they wait for has happened.
-var dawns = []Scene{secondShip}
+var dawns []Scene
 
 // yesterday is the whole world.
 var yesterday = World{

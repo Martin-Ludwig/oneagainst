@@ -1,7 +1,7 @@
 """Key scenes of Yesterday, painted by art/concept/yesterday.py and meant as drafts for its stills."""
 import numpy as np
 from PIL import Image
-import board as plank, emil, hero, map_yesterday, nanaflake, partner, postsnail, scene_yesterday as sy, ship, thestring
+import board as plank, emil, hero, hopperegg, map_yesterday, nanaflake, nightboy, partner, postsnail, quarryprince, scene_yesterday as sy, ship, thestring
 from clock import drum
 from guffaw import ring
 from raster import Canvas, bezier, hexc, rot, slab
@@ -508,4 +508,20 @@ def another_morning():
     f32(s); big(s, tau('rest', 1), 250, 410, 3); big(s, riva('rest', 1), 336, 412, 3); s.vignette(); dark(s, 420, 450, .2); return s
 
 
-ALL = ('glasshouse', 'gate', 'keeper', 'smaller', 'twodoors', 'wall', 'peep', 'then', 'lastpage', 'posted', 'five', 'pocket', 'crack', 'envelope', 'six', 'letter', 'reverse', 'rain', 'apart', 'inlay', 'beside', 'arrived', 'ask_first', 'another_morning')
+def lane():
+    """He is seven, he stands in the middle of the road, and he does not want to go to bed."""
+    s = place('lane', rays=.6); f32(s); s.glow(320, 200, 640, 420, 'fff0c0', .12); N, H_ = nightboy.frames(), hopperegg.frames()
+    big(s, (nightboy.draw(pick(N, 'idle', 1))[0], nightboy.OX, nightboy.H - nightboy.OY), 446, 404, 3, True); big(s, (hopperegg.draw(pick(H_, 'idle', 1))[0], hopperegg.OX, hopperegg.H - hopperegg.OY), 300, 410, 2, True)
+    big(s, girl('rest', 1, nod=-6), 96, 410, 3); big(s, boy('rest', 1, nod=-6), 192, 406, 3); f32(s); s.vignette(); dark(s, 420, 450, .2); return s
+
+
+def noon():
+    """The sea is blue again, and somebody small has been digging in front of it for hours."""
+    s = place('noon', rays=.6); f32(s); s.glow(320, 160, 640, 380, 'fff8d8', .12); Q = quarryprince.frames()
+    big(s, (quarryprince.draw(pick(Q, 'build', 1))[0], quarryprince.OX, quarryprince.H - quarryprince.OY), 440, 404, 3, True)
+    big(s, boy('rest', 1, nod=-4), 104, 408, 3); big(s, girl('rest', 1, nod=-6, mask='up'), 206, 404, 3); f32(s); s.vignette(); dark(s, 420, 450, .2); return s
+
+
+ALL = ('glasshouse', 'gate', 'keeper', 'smaller', 'twodoors', 'wall', 'peep', 'then', 'lastpage', 'posted', 'five', 'pocket', 'crack', 'envelope', 'six', 'letter', 'reverse', 'rain', 'apart', 'inlay', 'beside', 'arrived', 'ask_first', 'another_morning', 'lane', 'noon')
+NAMES = {'past_' + n: n for n in ALL if n != 'another_morning'}                                               # in the game they are called after the place they belong to. The other morning comes with the next act
+ALL = tuple(NAMES)

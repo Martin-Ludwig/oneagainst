@@ -265,7 +265,7 @@ def postcards(over=False):
     s.put(green, lambda: green.tree(1, 'y leaf'), -.86, .50, .56); return s.finish('fff0d8')
 
 
-PLANETS = dict(yesterday=postcards, post=envelope, guffaw=guffaw, bay=two_skies, august=whitecap, rounds=parcel, depot=the_depot, green=green_world, dusk=long_dusk, low=low_tide)
+PLANETS = dict(yesterday=postcards, yesterday_1=lambda: postcards(True), post=envelope, guffaw=guffaw, bay=two_skies, august=whitecap, rounds=parcel, depot=the_depot, green=green_world, dusk=long_dusk, low=low_tide)
 
 
 # ---- what nobody knows yet, and everything small
