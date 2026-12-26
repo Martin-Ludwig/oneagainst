@@ -48,8 +48,9 @@ def person(c, o, F, seed=0, s=1., sit=False, what='', laugh=False):
     if not sit: [c.tube([g(1.7 * k * w, y0 + 1), g(1.8 * k * w, .8)], [1.5 * w * s, 1.2 * s], 'suit') for k in (-1, 1)]; [c.blob(g(1.9 * k * w, .7, 1), (1.4 * s, .8 * s, 2 * s), 'black', R=F) for k in (-1, 1)]
     c.hull(g(0, y0 + 4.4 * t), drum(4.6 * t * s, 4.2 * w * s, 12, 3.2 * w * s), coat, R=F); c.blob(g(0, y0 + 8.6 * t), (3.5 * w * s, 1.8 * s, 2.8 * w * s), coat, R=F, new=False); hd = g(0, y0 + 13.4 * t)
     c.blob(hd, (3.3 * s, 3.5 * s, 3.2 * s), 'face', R=F); f = hd + F @ np.array([0, 0, 3.4 * s])
-    if s > .7: stamp(c, f, ['# #', '   ', '###'] if not laugh else ['#   #', '     ', '#####', ' ### '], 3)
-    hat(c, hd + F @ np.array([0, 2.2 * s, 0]), (1, 0, 2, 5, 3, 4)[(seed * 5) % 6], HATS[(seed * 3 + 1) % 7], .86 * s, R=F, band='cream')
+    if s > 2: stamp(c, f, [' ##    ## ', '#  #  #  #', '          ', ' ######## ', '  #*##*#  ', '   ####   '] if laugh else ['##    ##', '##    ##', '##    ##', '        ', '        ', ' ###### '], 4)
+    elif s > .7: stamp(c, f, ['# #', '   ', '###'] if not laugh else ['#   #', '     ', '#####', ' ### '], 3)
+    hat(c, hd + F @ np.array([0, (2.2 + (4 if laugh and seed % 2 else 0)) * s, 0]), (1, 0, 2, 5, 3, 4)[(seed * 5) % 6], HATS[(seed * 3 + 1) % 7], .86 * s, R=F, band='cream')
     if what == 'paper': paper(c, g(0, y0 + 7.4 * t, 5), F, s)
     elif what == 'case': c.hull(g(5.4 * w, 5 * t, 0), slab(.9 * s, 2.4 * s, 3 * s, .4 * s), 'bake', R=F); c.tube([g(3.6 * w, y0 + 8 * t), g(5.2 * w, 8.4 * t, .6)], [1.2 * s], coat)
     else: [c.tube([g(3.4 * k * w, y0 + 8 * t), g(4.4 * k * w, y0 + 3.4 * t, .8), g(3 * k * w, y0 + .8, 1.6)], [1.3 * s, 1.1 * s], coat) for k in (-1, 1)]
@@ -294,9 +295,9 @@ def crowd():
 
 
 def lines():
-    """The other road of the lanes: hats on lines between the houses. They hang above the fight and leave the middle free."""
+    """The other road of the lanes: hats on lines between the houses. They hang above the fight and leave room for the names of both moves."""
     w, h = 360, 80; c = Canvas(w, h, w / 2, h, yaw=0, pitch=-4); g = np.random.default_rng(8)
-    for j, (y0, y1, sag, at) in enumerate(((-2, -5, 12, (-168, -134, -104, 118, 170)), (-24, 6, 16, (-172, -146, -118, -88, -60, -30, 0)), (6, -30, 14, (112, 134, 156, 178)))):
+    for j, (y0, y1, sag, at) in enumerate(((-2, -5, 12, (-168, -134, 122, 170)), (-24, 6, 16, (-172, -146, -120, 0)), (6, -30, 14, (120, 140, 160, 178)))):
         y = lambda x: y0 + (y1 - y0) * (x + 184) / 368 - sag * (1 - (x / 184) ** 2); c.tube([(x, y(x), -6. * j) for x in np.linspace(-184, 184, 93)], [.6], 'cream')
         for i, x in enumerate(at):                                                                             # pegged at the crown, and they dry after thirty years in a box
             k = (0, 1, 5, 0, 2, 4, 1)[(i + 2 * j) % 7]; s = 2.1 if j else 1.7; T = rot('z', g.normal(0, 7)) @ rot('x', -16); q = np.array([x, y(x) - 7.6 * s * (1 if k == 0 else .72), 4 - 6. * j]); hat(c, q, k, HATS[(i * 3 + j) % 7], s, R=T, band='cream'); [c.tube([(x + d, y(x) + 1.4, 6), (x + d, y(x) - 2.4, 6)], [.7], 'butter') for d in (-1.6, 1.6)]

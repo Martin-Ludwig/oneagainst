@@ -50,6 +50,9 @@ def patches(s):
             for j in range(-3, 4):
                 if ((i + 4) // 2 + (j + 4) // 2) % 2: s.line(q(i, j), q(i + .4, j), hexc('f08ca8'))
         for i, j in ((0, -1), (1, -1), (-1, 0), (0, 0), (1, 0), (2, 0), (0, 1), (1, 1), (1, -2)): s.line(q(i, j, 2.2), q(i + .4, j, 2.2), hexc('643088'))
+    if s.p.get('tent'):                                              # a piece of circus tent, on the free corner of the tail. It squeaks when he walks
+        o = s.pel + V(-9.2 * (1 + .2 * fl), -12.6, 5.6); n = V(-.45, .05, 1.) / 1.1; u = V(1, 0, .45) / 1.1; one(o, n, 3.9, 3.5, 'canvas', -8, np.eye(3))
+        for x in (-1.9, 1.5): s.line(o + n * 1.8 + u * x + V(0, -3, 0), o + n * 1.8 + u * x + V(0, 3, 0), hexc('c88c1c'))
     for t, m, a in ((.45, 'moss', 20), (1.35, 'night', -10)):
         el = s.elbow; at = lerp(s.sh[1], el, t) if t < 1 else lerp(el, s.hands[1], t - 1); o = at + s.Tw @ V(.4, .4, 2.4)
         if t < 1 and s.p.get('knitted'):                             # white wool from Whitecap, and a single red stitch in it
@@ -194,6 +197,7 @@ def draw_knit(p): return rig.render(p | dict(long=True, patch=True, cloth='half'
 def draw_holder(p): return rig.render(p | dict(long=True, patch=True, cloth='half', spade=True, knitted=True, holder=True), BUILD, PATCH | {'pad': (R('8c6450', 'c4987c', 'f0d4a8', 'fff0d0'), .1, .1), 'scorch': (R('201418', '3c2428', '5c3c34'), 0, 0)}, dress)
 def draw_skies(p): return rig.render(p | dict(long=True, patch=True, cloth='half', spade=True, knitted=True, holder=True, skies=True), BUILD, PATCH | {'pad': (R('8c6450', 'c4987c', 'f0d4a8', 'fff0d0'), .1, .1), 'scorch': (R('201418', '3c2428', '5c3c34'), 0, 0), 'blue': (R('1c50c0', '2468d8', '2c80ec', '50a0f8'), 0, 0), 'almost': (R('58425a', '765f76', '8a7888', 'a79fa0'), 0, 0)}, dress)
 def draw_picnic(p): return rig.render(p | dict(long=True, patch=True, cloth='half', spade=True, knitted=True, holder=True, skies=True, picnic=True), BUILD, PATCH | {'linen': (R('b87890', 'e0b4bc', 'fce8e0', 'fffaf0'), 0, .1), 'pad': (R('8c6450', 'c4987c', 'f0d4a8', 'fff0d0'), .1, .1), 'scorch': (R('201418', '3c2428', '5c3c34'), 0, 0), 'blue': (R('1c50c0', '2468d8', '2c80ec', '50a0f8'), 0, 0), 'almost': (R('58425a', '765f76', '8a7888', 'a79fa0'), 0, 0)}, dress)
+def draw_tent(p): return rig.render(p | dict(long=True, patch=True, cloth='half', spade=True, knitted=True, holder=True, skies=True, picnic=True, tent=True), BUILD, PATCH | {'canvas': (R('a89070', 'd8c8a0', 'fcf0d4', 'fffcf0'), 0, .1), 'linen': (R('b87890', 'e0b4bc', 'fce8e0', 'fffaf0'), 0, .1), 'pad': (R('8c6450', 'c4987c', 'f0d4a8', 'fff0d0'), .1, .1), 'scorch': (R('201418', '3c2428', '5c3c34'), 0, 0), 'blue': (R('1c50c0', '2468d8', '2c80ec', '50a0f8'), 0, 0), 'almost': (R('58425a', '765f76', '8a7888', 'a79fa0'), 0, 0)}, dress)
 def draw_daybreak(p): return rig.render(p | dict(long=True, glass=True), BUILD, DAYBREAK, dress)
 
 

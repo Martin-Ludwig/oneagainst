@@ -12,7 +12,7 @@ Writes assets/chart.png and chartart.go. Like on the maps a pixel is two of the 
 import os, sys
 import numpy as np
 from PIL import Image
-import build, map as green, map_august as august, map_bay as bay_map, map_depot as depot, map_dusk as dusk, map_low as low, map_rounds as rounds, ship
+import build, map as green, map_august as august, map_bay as bay_map, map_depot as depot, map_dusk as dusk, map_guffaw as fair, map_low as low, map_rounds as rounds, ship
 from raster import SUN, Canvas, crag, hexc, rot
 from scene import noise
 
@@ -227,7 +227,18 @@ def two_skies():
     return s.finish('e8e0f0')
 
 
-PLANETS = dict(bay=two_skies, august=whitecap, rounds=parcel, depot=the_depot, green=green_world, dusk=long_dusk, low=low_tide)
+def guffaw():
+    """A planet striped like a circus ball, with a face: two round ponds, and a road for a mouth that does not know yet whether it may smile. The tent sits on it like a party hat."""
+    s = Ball(33, 103); s.free = True; lon = np.arctan2(s.x, np.sqrt(np.clip(1 - s.d ** 2, 0, 1)) + 1e-6); up = np.clip((s.y + 1) / 2, 0, 1); k = np.floor((lon + .24 * (up - .5) + 3.1416) / .5236).astype(int)
+    s.paint(s.on, ('58986c', '78b478', '9ccc80', 'c0e08c')); s.paint(s.on & (k % 2 == 0), ('c89838', 'e0b84c', 'f4d46c', 'fce89c'))
+    for x in (-.34, .30): m = np.hypot(s.x - x, (s.y - .16) * .86) < .125; s.a[s.on & (np.hypot(s.x - x, (s.y - .16) * .86) < .165), :3] = rgb('f8f0d0') / 255; s.a[m, :3] = rgb('3c6c94') / 255; s.a[m & (s.y > .2) & (s.x < x), :3] = rgb('b4ecf0') / 255
+    q = s.y + .30 - np.where(s.x > .1, .55 * (s.x - .1) ** 1.6 if False else .62 * np.clip(s.x - .1, 0, 1) ** 1.4, 0); m = np.abs(s.x + .02) < .44; s.a[s.on & m & (np.abs(q) < .062), :3] = rgb('5c4c60') / 255; s.a[s.on & m & (np.abs(q) < .034), :3] = rgb('fff4d0') / 255
+    s.light(); a = fair; s.put(a, lambda: a.tent(1.), -.06, .99, .62); s.put(a, lambda: a.shop(0), .80, .60, .74); s.put(a, lambda: a.shop(3), .97, .22, .70); s.put(a, lambda: a.tent(.62, 'g mint'), -.74, .66, .72); s.put(a, lambda: a.stall('g plume'), -.97, .16, .8)
+    for i, (x, y) in enumerate(((-.62, -.62), (.66, -.66), (.06, -.90), (-.86, -.34), (.88, -.30))): s.put(a, lambda i=i: a.tree(i), x, y, .62)
+    return s.finish('fff0c0')
+
+
+PLANETS = dict(guffaw=guffaw, bay=two_skies, august=whitecap, rounds=parcel, depot=the_depot, green=green_world, dusk=long_dusk, low=low_tide)
 
 
 # ---- what nobody knows yet, and everything small

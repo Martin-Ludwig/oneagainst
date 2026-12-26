@@ -121,6 +121,8 @@ LIDS = {
     'crystal': ('241848 402c78 6448ac 947cdc c4b4f8 ece4ff', R('0c4450 188088 40bcb8 8cecdc d8fff4 ffffff')),
     'shore': ('746878 a4989c d0c4b8 ece2d0 faf4e6 ffffff', R('30243a 4c3a50 6c586c 94828e bcb0b2 e4ecd8')),
     'paint': ('30243a 4c3a50 6a566c 8a7888 aea0aa d8dccc', BRASS),
+    'fair': ('5c4014 94681c cc9830 ecc458 fce494 fffcdc', R('184a50 34807c 6cc0a8 b4ecd0 f4fff0 ffffff')),
+    'jokes': ('34305c 544c84 8078b0 aca4d0 d4cce8 f8f4ff', R('5c3a14 9c6a20 d8a02c f8cc58 fff4b8 ffffff')),
     '': ('2a2c34 444850 646a72 868e94 aab2b4 dce2e0', TIN),
 }
 
@@ -305,7 +307,19 @@ def brushed(u, v):
     return 'f0e4d0', [*((r, '806a82') for r in run), (s, '806a82'), (seg(u, v, (-9, -1), (8, -5.6), 1), 'c8ccb8')]
 
 
-STICKERS = {'picnic': carrier, 'shore': almost_there, 'paint': brushed, 'kitchen': two_loaves, 'crystal': tuned, 'doors': doorway, 'noses': nose, 'july': shade, 'parcel': tentacle, 'mail': asleep, 'freight': barrel, 'square': ruler, 'alley': bucket, 'office': stamped, 'basic': hopper, 'fire': flame, 'wild': paw, 'ritual': bell, 'clockwork': cog, 'neon': bolt, 'shadow': nightcap, 'illusion': mask, 'mesmer': bubble, 'forest': mushroom, 'earth': shovel, 'frost': flake, 'storm': umbrella, '': smile}
+def top_tent(u, v):
+    """A tent like an office: a number stands above its door."""
+    roof = (v > -11) & (v < 0) & (abs(u) < 1 + (v + 11) * .98); wall = (v >= 0) & (v < 10) & (abs(u) < 10); k = np.floor((u / np.where(roof, np.maximum(.09 * (v + 12), .1), 1) + 60) / (2.2)) if False else np.floor((u / np.where(roof, np.maximum((v + 11.6) / 11.6, .06), 1) + 11) / 3.1)
+    return 'a8dcd0', [(roof | wall, 'fff4d8'), ((roof | wall) & (k % 2 == 0), 'd89c28'), ((abs(v) < .9) & (abs(u) < 12), '34807c'), ((v > 1) & (v < 10) & (abs(u) < 2.6 * np.sqrt(np.clip((v - 1) / 9, 0, 1)) + .4), '24264a'), (seg(u, v, (0, -11), (0, -14), .6), '24264a'), ((v < -11.6) & (v > -14) & (u > 0) & (u < 5 - 2 * abs(v + 12.8)), '34807c'), (v > 10, '78b464')]
+
+
+def straight_face(u, v):
+    """Glasses, a nose and a moustache. Who wears them, says the lid, is not to be laughed at."""
+    r = lambda x: np.hypot(u - x, v + 4); rim = (abs(r(-6.4) - 4.6) < 1) | (abs(r(6.4) - 4.6) < 1) | ((abs(v + 5) < .9) & (abs(u) < 2.4)); m = lambda s: ((u * s - 4.6) / 6) ** 2 + ((v - 7.4 + abs(u) * .12) / 2.6) ** 2 < 1; brow = lambda s: seg(u, v, (3 * s, -11.4), (10 * s, -11), 1.2)
+    return 'f8d060', [((r(-6.4) < 4.6) | (r(6.4) < 4.6), 'fffcf4'), (oval(u, v, -5.4, -3.6, 1.6, 2) | oval(u, v, 7.4, -3.6, 1.6, 2), '24264a'), (rim, '24264a'), (oval(u, v, 0, 1.6, 3, 5), 'f0b480'), (oval(u, v, -1, 1, .9, 2.4), 'fce0b4'), (m(-1) | m(1), '6c4024'), (brow(-1) | brow(1), '6c4024'), (seg(u, v, (-4, 11.6), (4, 11.6), .7), '24264a')]
+
+
+STICKERS = {'fair': top_tent, 'jokes': straight_face, 'picnic': carrier, 'shore': almost_there, 'paint': brushed, 'kitchen': two_loaves, 'crystal': tuned, 'doors': doorway, 'noses': nose, 'july': shade, 'parcel': tentacle, 'mail': asleep, 'freight': barrel, 'square': ruler, 'alley': bucket, 'office': stamped, 'basic': hopper, 'fire': flame, 'wild': paw, 'ritual': bell, 'clockwork': cog, 'neon': bolt, 'shadow': nightcap, 'illusion': mask, 'mesmer': bubble, 'forest': mushroom, 'earth': shovel, 'frost': flake, 'storm': umbrella, '': smile}
 
 
 def lid(name):
