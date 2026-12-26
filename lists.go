@@ -231,6 +231,9 @@ func (h *hud) describe(p *core.Profile, s *core.Skill, state core.Known, button 
 		if s.Rare() {
 			where = fmt.Sprintf(core.TextFromBoss, setOf(s).Boss.Name)
 		}
+		if s.ChestSkill() {
+			where = core.TextFromChest
+		}
 		if state == core.Asleep {
 			where = p.Wakes(s)
 		}
