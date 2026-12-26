@@ -1,7 +1,8 @@
 """Paints the layers of the Dusk Rooftops: roofs as round as pillows, and an evening that never ends.
 
 The desert glows on the left, the ice shines on the right. Where they fight it stays calm and dark,
-and the wind always blows to the left, from the ice to the desert.
+and the wind always blows to the left, from the ice to the desert. The Night Mayor cuts nights out of
+the sky and hires them out: they hang on a line, and the day looks in where they were.
 """
 import sys
 from concurrent.futures import ProcessPoolExecutor
@@ -21,7 +22,8 @@ def pillow(xx, yy, x, top, w, h):
     return np.abs((xx - x) / w) ** 2.6 + np.abs((yy - top - h) / h) ** 2.2
 
 
-def far():
+def evening():
+    """The sky and the town far away, still in one piece."""
     H = 300; yy, xx = np.mgrid[0:H, 0:W].astype(float); side = xx / W
     warm = ramp(yy / H, [(0, '1c1844'), (.28, '40265c'), (.50, '78365e'), (.66, 'c0604c'), (.74, 'f09c50'), (1, 'a04c50')])
     cold = ramp(yy / H, [(0, '141a46'), (.28, '242c64'), (.50, '40407c'), (.66, '6c749c'), (.74, '94b0c4'), (1, '505c88')])
@@ -48,7 +50,33 @@ def far():
             for d in (-.4, .05, .5):
                 if r.random() < light * .5: wx, wy = x + d * w, top + h * 2 + 6; img[((xx - wx) / 2.4) ** 2 + ((yy - wy) / 3) ** 2 < 1] = C('ffc070') * r.uniform(.7, 1)
     haze = np.exp(-((yy - 226) / 16) ** 2); img = over(img, over(np.broadcast_to(C('c87060'), img.shape), np.broadcast_to(C('6c84ac'), img.shape), k), haze * .26)
-    img = blur(img, .8); img = np.concatenate([np.repeat(img[:1], 20, 0), img]); save('dusk_far', clamp(img), np.ones(img.shape[:2]), scale=2, quant=5, colours=160)
+    img = blur(img, .8); return clamp(np.concatenate([np.repeat(img[:1], 20, 0), img]))
+
+
+CUTS = [(108, 54, 56, 40), (268, 58, 46, 34), (530, 58, 36, 44)]            # left, top, width and height on the screen: over the heads of those who fight and beside them
+NIGHTS = [(112, 24, 30), (262, 22, 26), (308, 26, 28), (536, 24, 30)]       # middle, width, height
+
+
+def cut(img):
+    """What the Night Mayor does all day. Everything lies on pixels as big as those of the picture in the game."""
+    img = img.copy(); H = len(img); yy, xx = np.mgrid[0:H, 0:W]; yy, xx = yy // 2 * 2 - 30, xx // 2 * 2 - 40; r = np.random.default_rng(12)
+    for x, y, w, h in CUTS:
+        glow = np.exp(-(np.maximum(np.abs(xx - x - w / 2) - w / 2, 0) ** 2 + np.maximum(np.abs(yy - y - h / 2) - h / 2, 0) ** 2) / 260); img = clamp(img + glow[..., None] * .16 * C('ff9c60'))
+        m = (xx >= x) & (xx < x + w) & (yy >= y) & (yy < y + h); img[m] = ramp((yy - y) / h, [(0, 'd87c60'), (.5, 'e89c70'), (1, 'f4c08c')])[m]
+        img[m & ((yy < y + 4) | (xx < x + 4))] = C('8c4c64')                                                # the sky is as thick as a blanket
+        img[(xx >= x - 2) & (xx < x + w + 2) & (yy >= y - 2) & (yy < y + h + 2) & ~m] = C('1c1640')
+    x, y, w, h = CUTS[1]; k = (yy - y - h) / 18; m = (k >= 0) & (k < 1) & (xx >= x + 6 * k) & (xx < x + w + 8 * k); img[m] = C('242a70'); img[m & ((k < .12) | (k > .88))] = C('5868b4')           # this one still hangs by its lower edge
+    line = lambda x: 100 + 26 * (1 - ((x - 320) / 250) ** 2); at = np.round(line(xx) / 2) * 2; img[(yy == at) & (xx > 60) & (xx < 580)] = C('8c7898')
+    for x, w, h in NIGHTS:
+        y = np.round(line(x) / 2) * 2; m = (np.abs(xx + 1 - x) < w / 2) & (yy >= y) & (yy < y + h + 2 * np.round(np.sin(xx / 5))); fold = np.sin((xx - x) / w * 9)
+        rim = (np.abs(xx + 1 - x) < w / 2 + 2) & (yy >= y - 2) & (yy < y + h + 2 + 2 * np.round(np.sin(xx / 5))); img[rim] = C('5868b4'); img[m] = np.where(fold[..., None] > .5, C('26307c'), C('161c54'))[m]
+        for _ in range(5): u, v = int(x + r.uniform(-.38, .3) * w) // 2 * 2, int(y + r.uniform(.2, .8) * h) // 2 * 2; img[(xx == u) & (yy == v)] = C('f4ecd0')
+        for q in (-.32, .32): img[(xx == int(x + q * w) // 2 * 2) & (abs(yy - y) <= 4)] = C('ecc490')          # pegs
+        u, v = int(x + w * .26) // 2 * 2, int(y + h) // 2 * 2; img[(xx >= u) & (xx < u + 12) & (yy >= v) & (yy < v + 10)] = C('f0dcb0'); img[(xx >= u + 2) & (xx < u + 10) & ((yy == v + 4))] = C('70405c')      # what it costs
+    return img
+
+
+def far(): img = cut(evening()); save('dusk_far', img, np.ones(img.shape[:2]), scale=2, quant=5, colours=200)
 
 
 MIST = C('3a2450'), C('6c4468')                          # near and far

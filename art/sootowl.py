@@ -4,8 +4,8 @@ from dusk import GLOW, INK, R, SOFT, axes, nightcap, pose as make, sheet, sleepy
 from raster import Canvas, bezier, hexc, lerp, mix, rot
 
 MATS = SOFT | {
-    'soot':   (R('140f22', '2a2140', '463a62', '6e6090', 'a89cc8'), .1, .05),
-    'wing':   (R('100c1c', '201a34', '362c50', '584c78', '9488b8'), .1, .04),
+    'soot':   (R('140f22', '2c2444', '50446e', '8c7eb0', 'd8ccec'), .1, .05),
+    'wing':   (R('100c1c', '241d3a', '40365e', '786a9c', 'c8bce4'), .1, .04),
     'ash':    (R('544c68', '84799a', 'b8adc4', 'e4dce8', 'ffffff'), .1, .06),
     'iris':   (R('e07820', 'ffb030', 'ffe070', 'fff8c8'), 'glow'),
     'beak':   (R('78301c', 'c06020', 'f8a028', 'ffd860', 'fff8b8'), .5),

@@ -1864,6 +1864,7 @@ var duskSpots = []Spot{
 		{"illusion", "Harbour Master: The thief lives at the opera."},
 		{"mesmer", "Harbour Master: The town fell asleep in the opera."},
 		{"hush", "Harbour Master: Do you hear my bell again?"},
+		{"hush", "Usher: I liked it better before, to be honest."},
 		{"square", "Night Mayor: Nobody measures an evening here."},
 		{"alley", "Ringmaster: I would have paid to see her tail."},
 		{"office", "Night Mayor: The letter S sounds comfortable."},
