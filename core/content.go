@@ -728,15 +728,15 @@ var prologue = []Slide{
 var visits = []Scene{
 	{Key: "visit", Parts: 3, Slides: []Slide{{Key: "visit", Lines: []string{"Baron Magpie: I would love to auction this ship.", "Ship: We are broken, not for sale."}}}},
 	{Key: "shadow", Parts: 5, Slides: []Slide{{Key: "shadow", Lines: []string{"Baron Magpie: One more part makes a complete set."}}}},
-	{Key: "tucked", Parts: 7, Slides: []Slide{{Key: "tucked"}, {Key: "breakfast", Lines: []string{"Another: You start things and I finish them."}}}},
+	{Key: "tucked", Parts: 7, Slides: []Slide{{Key: "tucked"}, {Key: "breakfast", Lines: []string{"Riva: You start things and I finish them."}}}},
 }
 
 // duskArrival is the first flight to Long Dusk.
 var duskArrival = Scene{Key: "dusk", Slides: []Slide{
 	{Key: "evening", Lines: []string{"Ship: Three of my parts fell on Long Dusk.", "Ship: It is always evening there and never night."}},
-	{Key: "breakfast", Lines: []string{"Hero: My 399 opponents all fought alike.", "Another: More soup?"}},
-	{Key: "breakfast", Lines: []string{"Another: Whoever loses a case loses what it was about."}},
-	{Key: "harbour", Lines: []string{"Harbour Master: Back already for the usual room?", "Another: I have never seen this woman."}},
+	{Key: "breakfast", Lines: []string{"Tau: My 399 opponents all fought alike.", "Riva: More soup?"}},
+	{Key: "breakfast", Lines: []string{"Riva: Whoever loses a case loses what it was about."}},
+	{Key: "harbour", Lines: []string{"Harbour Master: Back already for the usual room?", "Riva: I have never seen this woman."}},
 	{Key: "bell", Lines: []string{"Harbour Master: My bell has stopped ringing."}},
 }}
 
