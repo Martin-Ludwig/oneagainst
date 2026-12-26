@@ -147,7 +147,7 @@ var yesterdayAreas = []Area{
 			{"excuses", putToSleep(2)},
 			{"drifted", onlyRoad("Take only the shady way")},
 			{"perfects", perfectsInARow(14)},
-			{"healthy", winHealthy(60)},
+			{"healthy", winHealthy(90)},
 		}},
 	{Set: setByID("noon"), After: "lane", Quest: "supper_ready", Forks: yesterdayForks("Dry Sand", "Wet Sand", "Riva"),
 		Supplies: 9, Stages: 10, Gold: 38, Opening: noonOpening, Guests: []EnemyKind{freshPie, fallingDrip, loopingBall}, Words: []string{
@@ -161,7 +161,7 @@ var yesterdayAreas = []Area{
 			{"wave", loseTowers(2)},
 			{"perfects", perfectsInARow(14)},
 			{"noheal", winWithoutHealing()},
-			{"time", winWithin(75 * time.Second)},
+			{"time", winWithin(time.Minute)},
 		}},
 	{Set: setByID("supper"), After: "noon", Quest: "august_hat", Forks: yesterdayForks("Garden", "Kitchen", "Emil"),
 		Supplies: 9, Stages: 10, Gold: 38, Opening: supperOpening, Guests: []EnemyKind{oldSleepwalker, oldLamplighter, lateToast}, Words: []string{
@@ -172,15 +172,15 @@ var yesterdayAreas = []Area{
 			"Riva: One perfect costly pull, and no glass falls.",
 		}, Challenges: []Challenge{
 			{"boss", beatBoss("Tablecloth")},
-			{"glasses", Goal{"Pull the Tablecloth off without a crash", func(r *Run) bool { return r.Hero.Deeds.Glasses > 0 }, noStatus}},
+			{"glasses", Goal{"Let every glass stand", func(r *Run) bool { return r.Hero.Deeds.Glasses > 0 }, noStatus}},
 			{"drifted", onlyRoad("Take only the kitchen way")},
 			{"perfects", perfectsInARow(16)},
-			{"healthy", winHealthy(60)},
+			{"healthy", winHealthy(80)},
 		}},
 }
 
 func putToSleep(n int) Goal {
-	return Goal{"Put the Night Mayor to sleep twice", func(r *Run) bool { return r.Hero.Deeds.Naps >= n }, noStatus}
+	return Goal{"Put him to sleep twice", func(r *Run) bool { return r.Hero.Deeds.Naps >= n }, noStatus}
 }
 
 func loseTowers(n int) Goal {
@@ -352,7 +352,7 @@ var (
 		{Key: "past_beside", Lines: []string{"Emil: I kept the seat free.", "Postmaster Snail: I wiped my foot."}},
 		{Key: "past_arrived", Lines: []string{"Riva: Somebody should mop that.", "Tau: Tomorrow."}},
 		{Key: "past_ask_first"},
-		{Key: "post_logbook", Lines: []string{"No case, one letter.", "Delivered on time."}},
+		{Key: "past_logbook", Lines: []string{"No case, one letter.", "Delivered on time."}},
 	}}
 )
 
@@ -362,9 +362,9 @@ var yesterday = World{
 	After: "postoffice", Rank: 22, Arrival: yesterdayArrival, Meeting: fiveToSix, Ending: yesterdayEnding,
 	Table: "hatchlight", Blanket: halfABlanket, Host: yesterdayTale, Aims: Aims{
 		Fly:   "Fly to Yesterday",
-		Find:  "Bring everybody home",
+		Find:  "Bring them home",
 		Fight: "Ring at the Postmaster's door",
-		Done:  "The letter has arrived",
+		Done:  "Delivered on time",
 	}, Achievements: yesterdayAchievements,
 }
 

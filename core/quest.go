@@ -95,7 +95,7 @@ func winFights(n int, area string) Task {
 }
 
 func landCostly(n int, area string) Task {
-	return Task{fmt.Sprintf("Land %d costly moves%s", n, in(area)), n, "moves", area, func(d deed) int { return d.costly }}
+	return Task{fmt.Sprintf("%d costly moves%s", n, in(area)), n, "moves", area, func(d deed) int { return d.costly }}
 }
 
 // knock counts what hits at low tide.

@@ -540,6 +540,13 @@ def busstop():
     big(s, girl('rest', 1, nod=-4, mask='up'), 112, 404, 3); big(s, boy('rest', 1, nod=-4), 206, 402, 3); f32(s); s.vignette(); dark(s, 416, 446, .2); return s
 
 
-ALL = ('glasshouse', 'gate', 'keeper', 'smaller', 'twodoors', 'wall', 'peep', 'then', 'lastpage', 'posted', 'five', 'pocket', 'crack', 'envelope', 'six', 'letter', 'reverse', 'rain', 'apart', 'inlay', 'beside', 'arrived', 'ask_first', 'another_morning', 'lane', 'noon')
+def logbook():
+    """The page of the log book with the letter that was no case either."""
+    from story_post import note_
+    from story_rounds import page
+    return page(soften(place('closing', rays=.4), 5), 'No case', 'One letter', lambda s: note_(s, 196, 146, 326, 268, ('To the one', 'who always', 'brings', 'the post.'), 8, 27, 174, '34509c'), 'On time')
+
+
+ALL = ('glasshouse', 'gate', 'keeper', 'smaller', 'twodoors', 'wall', 'peep', 'then', 'lastpage', 'posted', 'five', 'pocket', 'crack', 'envelope', 'six', 'letter', 'reverse', 'rain', 'apart', 'inlay', 'beside', 'arrived', 'ask_first', 'another_morning', 'lane', 'noon', 'logbook')
 NAMES = {'past_' + n: n for n in ALL if n != 'another_morning'}                                               # in the game they are called after the place they belong to. The other morning comes with the next act
 ALL = tuple(NAMES)

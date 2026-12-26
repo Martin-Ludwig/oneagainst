@@ -319,3 +319,8 @@ func TestBellEndsTheFight(t *testing.T) {
 		t.Error("the bell does not end it")
 	}
 }
+
+// TestYesterday measures the act like [TestPost]:
+//
+//	go test ./core -run TestYesterday$ -search -v
+func TestYesterday(t *testing.T) { measure(t, yesterdayAreas) }

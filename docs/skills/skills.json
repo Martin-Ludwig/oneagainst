@@ -3764,7 +3764,7 @@
     "id": "small_prince",
     "name": "Quarry Prince, aged six",
     "hp": 290,
-    "power": 52,
+    "power": 47,
     "pauseMs": 450,
     "skills": [
      "basic_jab",

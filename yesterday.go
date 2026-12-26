@@ -173,7 +173,7 @@ func shapePost(ours bool) (s postShape) {
 // draw paints a sign with the middle of its upper edge at x, y. The rim closes with share.
 // Below the cloth one only sees where it is.
 func (s *postShape) draw(x, y, share float32, c rl.Color, covered bool) {
-	dull := rl.ColorLerp(c, ink, 0.55)
+	dull := rl.ColorLerp(c, ink, 0.45)
 	color := func(i, j int) rl.Color {
 		p := s[j][i]
 		if p.part == outside {
@@ -221,7 +221,7 @@ func (h *hud) posts(hero, foe *core.Fighter) {
 		dir    float32
 		c      rl.Color
 		target float32
-	}{{hero, &ourPost, 262, 262, 1, oursPost, foeX}, {foe, &hisPosts, 366, 292, -1, hisPost, heroX}} {
+	}{{hero, &ourPost, 262, 230, 1, oursPost, foeX}, {foe, &hisPosts, 366, 260, -1, hisPost, heroX}} {
 		p := side.f.Post
 		if p == nil {
 			continue
@@ -360,7 +360,7 @@ func checker(x, y, size float32) {
 
 // yesterdays draws the sign of these bosses between the two.
 func (h *hud) yesterdays(r *core.Run) {
-	const y = 214 // above the post
+	const y = 200 // above the post
 	switch e := &r.Enemy; {
 	case e.Sleepy != nil:
 		for i := range core.YawnsToNap {
@@ -389,23 +389,30 @@ func (h *hud) yesterdays(r *core.Run) {
 		h.bell(r)
 	case e.Trail != nil:
 		if gift, share := e.Trail.Announced(); gift != core.NoGift {
-			h.around(share, hisPost, false)
-			h.gift(gift, ivory)
+			h.gift(gift, share, hisPost, ivory)
 		} else if left := e.Trail.Laughing(); left > 0 { // a hit answers it
-			h.around(left, bad, true)
-			h.gift(core.OneLaugh, gold)
+			h.shine(tokenX, giftY, 150, 150, with(gold, 0.4+0.3*pulse(3)))
+			h.gift(core.OneLaugh, left, rl.ColorLerp(gold, rl.White, pulse(3)), gold)
 		}
 	}
 }
 
-func (h *hud) gift(g core.Gift, c rl.Color) {
+// giftY is the middle of the sign of a parcel, above the post.
+const giftY = 190
+
+// gift shows what the Postmaster fetches, in a ring that closes with share.
+func (h *hud) gift(g core.Gift, share float32, edge, c rl.Color) {
+	at := rl.Vector2{X: tokenX, Y: giftY}
+	rl.DrawCircleV(at, tokenR+6, with(ink, 0.88))
+	rl.DrawRing(at, tokenR+1, tokenR+3, 0, 360, 40, with(locked, 0.6))
+	rl.DrawRing(at, tokenR+1, tokenR+6, -90, -90+360*min(share, 1), 40, edge)
 	switch g {
 	case core.OneAugust:
-		sketch(sun[:], tokenX-11, tokenY-11, c)
+		sketch(sun[:], tokenX-11, giftY-11, c)
 	case core.OneLaugh:
-		sketch(mouth[:], tokenX-11, tokenY-7, c)
+		sketch(mouth[:], tokenX-11, giftY-7, c)
 	case core.OneBlue:
-		h.mark("wave", tokenX, tokenY+10, 2, solid, c)
+		h.mark("wave", tokenX, giftY+10, 2, solid, c)
 	}
 }
 

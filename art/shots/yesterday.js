@@ -26,7 +26,7 @@ module.exports = async ({shot, tap, wait, save, page}) => {
   await see();
   for (const t of JSON.parse(process.env.TAPS || '[]')) await go(...t);
   if (!process.env.HITS) return;
-  const down = process.env.PAD ? i => page.keyboard.press(['1', '2', '3', '4'][i]) : i => tap([70, 207, 433, 570][i], 400);
+  const down = process.env.PAD ? i => page.keyboard.press(['1', '2', '3', '4'][i]) : i => tap([70, 207, 433, 570][i], 365); // above the last button
   const order = process.env.KEYS || '020103';
   for (let i = 0; i < +process.env.HITS; i++) {
     if (i % 6 === 0) await tap(process.env.ROAD === 'hard' ? 480 : 160, 250);

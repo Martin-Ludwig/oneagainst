@@ -1,6 +1,6 @@
 # The Adventures of Tau & Riva: Skills
 
-193 Skills in 32 Sets, 224 Stufen (so viele Bilder), 103 Gegner. Alles baut auf denselben 16 Zuständen auf, deshalb bleibt jeder Skill reine Datei.
+208 Skills in 35 Sets, 245 Stufen (so viele Bilder), 109 Gegner. Alles baut auf denselben 16 Zuständen auf, deshalb bleibt jeder Skill reine Datei.
 
 Als Erstes bauen: **Basic + Fire**. Die Reihenfolge danach steht am Ende.
 
@@ -10,11 +10,11 @@ Diese Datei entsteht aus `skills.json` (`python3 render.py`). Dort ändern, hier
 
 | Slot | Regel | Auswahl |
 |---|---|---|
-| 1 | Autoangriff. Kostet nie etwas, gibt Kraft | 35 |
-| 2 | Heilt immer, manchmal mit Schaden. Kosten frei | 36 |
-| 3 und 4 | Alles andere | 122 |
+| 1 | Autoangriff. Kostet nie etwas, gibt Kraft | 38 |
+| 2 | Heilt immer, manchmal mit Schaden. Kosten frei | 39 |
+| 3 und 4 | Alles andere | 131 |
 
-- **Combo:** denselben Skill mehrmals hintereinander benutzen. 172 Skills haben keine, 11 haben zwei Stufen, 10 haben drei oder vier.
+- **Combo:** denselben Skill mehrmals hintereinander benutzen. 184 Skills haben keine, 12 haben zwei Stufen, 12 haben drei oder vier.
 - **Bleibt oben:** die letzte Stufe wiederholt sich, solange man dranbleibt.
 - **Passiv:** 24 Skills wirken schon dadurch, dass sie ausgerüstet sind, und haben trotzdem einen Knopf.
 - **Sofort:** 42 Skills laufen ohne Balken, dafür mit Abklingzeit (CD).
@@ -1372,11 +1372,11 @@ Farben: `#B8C060` `#F8F8D4` `#98A840` `#20162C`
 
 | Skill | Slot | Zeit, Kraft | Text im Spiel |
 |---|---|---|---|
-| **Paper Cut** | 1 Auto<br>3er-Combo | 0,3 / 0,3 / 0,65 s<br>Kraft +1 / +1 / +1 | Three quick cuts, 3, 3 and 9. |
-| **Sealing Wax** | 2 Heilung<br>Einzeln | 0,8 s<br>Kraft −2<br>CD 11 s | Heal 16 and Shield 6.<br>*Next: Any other skill heals 5.* |
-| **Runaway Cart** | 3/4 Frei<br>Einzeln | 1,3 s<br>Kraft −6 | A cart runs down for 26.<br>*Link: With Haste on you, 10 more damage.*<br>*Next: A hit does 6 more.* |
-| **Post Horn** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −2<br>CD 10 s | Haste for 4 seconds.<br>*Next: A hit does 6 more.* |
-| **Air Mail** | 3/4 Frei<br>Einzeln | 0,5 s<br>Kraft −2<br>CD 9 s | Hit for 10.<br>*This fight: An early finish gives Haste for 1 second, every 3 seconds.* |
+| **Paper Cut** | 1 Auto<br>3er-Combo | 0,3 / 0,3 / 0,65 s<br>Kraft +1 / +1 / +1 | Three quick cuts, 4, 4 and 10. |
+| **Sealing Wax** | 2 Heilung<br>Einzeln | 0,8 s<br>Kraft −2<br>CD 10 s | Heal 18 and Shield 6.<br>*Next: Any other skill heals 5.* |
+| **Runaway Cart** | 3/4 Frei<br>Einzeln | 1,3 s<br>Kraft −6 | A cart runs down for 33.<br>*Link: With Haste on you, 10 more damage.*<br>*Next: A hit does 6 more.* |
+| **Post Horn** | 3/4 Frei<br>Einzeln | 0,4 s<br>Kraft −1<br>CD 9 s | Haste for 6 seconds.<br>*Next: A hit does 10 more.* |
+| **Air Mail** | 3/4 Frei<br>Einzeln | 0,5 s<br>Kraft −2<br>CD 6 s | Hit for 16.<br>*This fight: An early finish gives Haste for 2 seconds, every 3 seconds.* |
 
 **Was man beim Treffer sieht**
 
@@ -1413,11 +1413,11 @@ Farben: `#58A898` `#FFF0D0` `#D09C78` `#20162C`
 
 | Skill | Slot | Zeit, Kraft | Text im Spiel |
 |---|---|---|---|
-| **Loose End** | 1 Auto<br>2er-Combo | 0,4 / 0,9 s<br>Kraft +1 / +1 | A flick, then the whole rope, 4 and 12. |
-| **Waiting Chair** | 2 Heilung<br>Einzeln | 1 s<br>Kraft −2<br>CD 11 s | Heal 12 and Regen for 5 seconds.<br>*This fight: All your healing is 15% stronger.* |
+| **Loose End** | 1 Auto<br>2er-Combo | 0,4 / 0,9 s<br>Kraft +1 / +1 | A flick, then the whole rope, 5 and 13. |
+| **Waiting Chair** | 2 Heilung<br>Einzeln | 0,8 s<br>Kraft −2<br>CD 9 s | Heal 18 and Regen for 5 seconds.<br>*This fight: All your healing is 15% stronger.* |
 | **Double Knot** | 3/4 Frei<br>Einzeln | 1,1 s<br>Kraft −5 | Hit for 22. Slow for 3 seconds.<br>*Next: A hit does 8 more.* |
-| **Doorstop** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −2<br>CD 10 s | Shield 16.<br>*Next: Any other skill gives Haste for 2 seconds.* |
-| **Long Queue** | 3/4 Frei<br>Einzeln | 0,8 s<br>Kraft −3<br>CD 9 s | Call 3 Helpers.<br>*This fight: A new Helper comes every 6 seconds.* |
+| **Doorstop** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −2<br>CD 9 s | Shield 18.<br>*Next: Any other skill gives Haste for 4 seconds.* |
+| **Long Queue** | 3/4 Frei<br>Einzeln | 0,8 s<br>Kraft −3<br>CD 9 s | Call 3 Helpers.<br>*This fight: A new Helper comes every 5 seconds.* |
 
 **Was man beim Treffer sieht**
 
@@ -1443,6 +1443,126 @@ Ein warmer runder Raum mit Stühlen, Seilen und Koffern, in dem alle auf dasselb
 |---|---|---|---|
 | **Fragile**<br>Eine Kiste mit der Aufschrift FRAGILE, die sich selbst hält | 140 Leben<br>36 % Power<br>0,7 s Pause | Blade, Guard | Mit Schild: Geduld |
 | Boss: **The String**<br>Eine Schnur mit zwei Enden, die das Paket zuhält | 310 Leben<br>36 % Power<br>0,45 s Pause | Quick Jab, Heavy Swing | Zwei Enden: getroffen wird das, das gerade ausholt |
+
+## Lane
+
+**Wild wie ein Nachmittag ohne Aufsicht: Wut sammeln, dann die Seifenkiste.**
+
+Farben: `#F0B45C` `#FFF4C8` `#5C9CC8` `#20162C`
+
+| Skill | Slot | Zeit, Kraft | Text im Spiel |
+|---|---|---|---|
+| **Skipping Rope** | 1 Auto<br>4er-Combo | 0,3 / 0,3 / 0,3 / 0,65 s<br>Kraft +1 / +1 / +1 / +1 | Three quick skips and a jump, 2, 3, 3 and 9. |
+| **Scraped Knee** | 2 Heilung<br>Einzeln | 0,7 s<br>Kraft −2<br>CD 11 s | Heal 23.<br>*Next: A hit heals 6.* |
+| **Go-Kart** | 3/4 Frei<br>Einzeln | 1,3 s<br>Kraft −6 | Roll over the foe for 32.<br>*Link: With Rage on you, 10 more damage.*<br>*Next: A hit does 6 more.* |
+| **Catapult** | 3/4 Frei<br>Einzeln | 0,5 s<br>Kraft −2<br>CD 8 s | Hit for 16 and interrupt.<br>*Next: A hit does 7 more.* |
+| **Pinky Promise** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −2<br>CD 10 s | Shield 17 and 2 Rage.<br>*This fight: Every 6 seconds 1 Rage.* |
+
+**Was man beim Treffer sieht**
+
+- **Skipping Rope**
+  - *Skipping Rope:* Ein Seil schnippt vorbei.
+  - *Second Skip:* Das Seil kommt von der anderen Seite.
+  - *Third Skip:* Schneller, zwei Bögen auf einmal.
+  - *Double Jump:* Das Seil knallt auf den Boden.
+- **Scraped Knee:** Ein Pflaster klebt, und schon geht es weiter.
+- **Go-Kart:** Eine Seifenkiste rollt klappernd durch den Gegner.
+- **Catapult:** Ein Kiesel trifft genau den Finger, der zeigen will.
+- **Pinky Promise:** Zwei kleine Finger haken sich ein, ein goldener Ring aus Licht.
+
+**Synergien**
+
+- Pinky Promise + Go-Kart: Das Versprechen gibt die Wut, die Seifenkiste nutzt sie
+- Catapult + Scraped Knee: Der Stein macht den nächsten Treffer stärker, und der heilt
+- Pinky Promise + Skysplitter: Wut aus dem Versprechen hilft auch dem großen Blitz
+
+### Area: Short Trousers Lane
+
+Eine Straße im August, mit der ganzen Aussicht am Ende und einer silbernen Spur.
+
+| Gegner | Werte | Skills | Trick |
+|---|---|---|---|
+| **Kite**<br>Ein Drachen mit Gesicht, der an einer losen Schnur hängt | 110 Leben<br>44 % Power<br>0,5 s Pause | Quick Jab, Kick | Kurze Pausen: mit kurzen Zügen kontern |
+| Boss: **Night Mayor, aged seven**<br>Ein Junge mit Laken, zu großem Hut und Taschenlampe | 380 Leben<br>62 % Power<br>0,45 s Pause | Quick Jab, Heavy Swing | Jede zweite Zustellung lässt ihn gähnen, nach drei schläft er kurz ein |
+
+## Noon
+
+**Ein Tag am Meer: Schatten suchen, trinken, und dann eine Burg bauen.**
+
+Farben: `#4CB4D8` `#FFF8D0` `#F0C878` `#20162C`
+
+| Skill | Slot | Zeit, Kraft | Text im Spiel |
+|---|---|---|---|
+| **Toy Shovel** | 1 Auto<br>2er-Combo | 0,4 / 0,9 s<br>Kraft +1 / +1 | A scoop, then the whole shovel, 5 and 15. |
+| **Cold Lemonade** | 2 Heilung<br>Einzeln | 0,8 s<br>Kraft −2<br>CD 11 s | Heal 21 and Regen for 5 seconds.<br>*This fight: Regen also gives 1 energy every 4 seconds.* |
+| **Sandcastle** | 3/4 Frei<br>Einzeln | 1,1 s<br>Kraft −5 | Hit for 17. Shield 10.<br>*Next: Any other skill gives Shield 5.* |
+| **Splash** | 3/4 Frei<br>Einzeln | 0,5 s<br>Kraft −2<br>CD 8 s | Hit for 18. Slow for 3 seconds.<br>*Next: A hit does 7 more.* |
+| **Sun Hat** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −2<br>CD 10 s | Shield 16. Remove 1 debuff.<br>*This fight: While you have a Shield, take 10% less damage.* |
+
+**Was man beim Treffer sieht**
+
+- **Toy Shovel**
+  - *Toy Shovel:* Eine Handvoll Sand fliegt.
+  - *Whole Shovel:* Die Schaufel klatscht flach auf.
+- **Cold Lemonade:** Ein kaltes Glas, Tropfen laufen daran herunter.
+- **Sandcastle:** Eine Burg wächst aus dem Boden und kippt nach vorn.
+- **Splash:** Eine Welle aus einem Eimer klatscht über den Gegner.
+- **Sun Hat:** Ein breiter Hut wirft Schatten, und darunter ist alles ruhig.
+
+**Synergien**
+
+- Sun Hat + Sandcastle: Unter dem Schild vom Hut hält man mehr aus, und die Burg legt nach
+- Cold Lemonade + Waiting Chair: Regen bringt Energie, und der Stuhl macht ihn stärker
+- Splash + Back to Sender: Ein nasser Gegner ist langsam genug für den großen Zug
+
+### Area: The Blue Noon
+
+Eine Bucht am Mittag, zu blau und zu still, mit einer Welle, die immer dieselbe ist.
+
+| Gegner | Werte | Skills | Trick |
+|---|---|---|---|
+| **Deck Chair**<br>Ein Liegestuhl, der zuklappt, sobald jemand sitzt | 145 Leben<br>39 % Power<br>0,7 s Pause | Blade, Guard | Zäh, mit Schild: Geduld |
+| Boss: **Quarry Prince, aged six**<br>Ein kleiner Junge mit Schaufel, Eimer und zu großer Krone | 290 Leben<br>47 % Power<br>0,45 s Pause | Quick Jab, Heavy Swing | Die Welle nimmt alles mit: den Turm stehen lassen, dann schaut er ihm nach |
+
+## Supper
+
+**Ein Abend mit vielen: Helfer rufen, salzen, und jeder bekommt noch etwas.**
+
+Farben: `#A884D8` `#FFF0D8` `#7CC0A8` `#20162C`
+
+| Skill | Slot | Zeit, Kraft | Text im Spiel |
+|---|---|---|---|
+| **Bread Knife** | 1 Auto<br>3er-Combo | 0,35 / 0,35 / 0,8 s<br>Kraft +1 / +1 / +1 | Two thin slices and a thick one, 5, 5 and 13. |
+| **Second Bowl** | 2 Heilung<br>Einzeln | 0,9 s<br>Kraft −3<br>CD 12 s | Heal 28.<br>*Next: Any other skill heals 6.* |
+| **Table for Ten** | 3/4 Frei<br>Einzeln | 1,4 s<br>Kraft −6 | Hit for 28. Call 1 Helper.<br>*This fight: A new Helper comes every 8 seconds.* |
+| **Folded Swan** | 3/4 Frei<br>Einzeln | 0,5 s<br>Kraft −2<br>CD 9 s | Hit for 16. Haste for 3 seconds.<br>*Next: A hit does 8 more.* |
+| **Pass the Salt** | 3/4 Frei<br>Einzeln | 0,4 s<br>Kraft −1<br>CD 9 s | 4 Cracked.<br>*Next: Any other skill gives 1 energy back.* |
+
+**Was man beim Treffer sieht**
+
+- **Bread Knife**
+  - *Bread Knife:* Ein dünner Schnitt mit Krümeln.
+  - *Second Slice:* Noch ein dünner Schnitt.
+  - *Thick Slice:* Das Messer fällt durch den ganzen Laib.
+- **Second Bowl:** Eine zweite Schüssel dampft, und niemand fragt, für wen.
+- **Table for Ten:** Ein langer Tisch schiebt sich durch den Gegner, und jemand setzt sich dazu.
+- **Folded Swan:** Ein Schwan aus Stoff gleitet durch den Gegner.
+- **Pass the Salt:** Eine Prise Salz rieselt, und überall knistert es.
+
+**Synergien**
+
+- Pass the Salt + Table for Ten: Gesalzen trifft der lange Tisch härter
+- Table for Ten + Long Queue: Viele Helfer am selben Tisch
+- Folded Swan + Runaway Cart: Der Schwan gibt die Eile, der Wagen nutzt sie
+
+### Area: Supper Square
+
+Ein Dorfplatz am Abend mit Lichterketten und einem runden Tisch in der Mitte.
+
+| Gegner | Werte | Skills | Trick |
+|---|---|---|---|
+| **Napkin**<br>Eine gefaltete Serviette, die sich für einen Schwan hält | 115 Leben<br>36 % Power<br>0,5 s Pause | Quick Jab, Guard | Mit Schild: Geduld |
+| Boss: **The Tablecloth**<br>Ein kariertes Tischtuch mit einem Gesicht aus Falten | 370 Leben<br>50 % Power<br>0,45 s Pause | Quick Jab, Heavy Swing | Liegt es über allem, zieht ein teurer Zug es weg, perfekt bleibt jedes Glas stehen |
 
 ## Balance
 
@@ -1530,6 +1650,9 @@ Geordnet nach neuen Regeln: Jedes Set braucht möglichst wenig, was der Code noc
 | 30 | **House**<br>Number 44, Rang 20, 10 Ebenen | nichts | Zwölfter Akt: nur Daten. |
 | 31 | **Post**<br>Sorting Hall, Rang 21, 10 Ebenen | nichts | Dreizehnter Akt, erstes Gebiet: der Boss lehrt Haste. |
 | 32 | **Waiting**<br>Waiting Room, Rang 21, 10 Ebenen | nichts | Dreizehnter Akt, zweites Gebiet: Eile für andere Skills. |
+| 33 | **Lane**<br>Short Trousers Lane, Rang 22, 10 Ebenen | nichts | Vierzehnter Akt, erstes Gebiet: nur Daten. |
+| 34 | **Noon**<br>The Blue Noon, Rang 22, 10 Ebenen | nichts | Vierzehnter Akt, zweites Gebiet: nur Daten. |
+| 35 | **Supper**<br>Supper Square, Rang 22, 10 Ebenen | nichts | Vierzehnter Akt, drittes Gebiet: nur Daten. |
 
 ## Noch offen
 

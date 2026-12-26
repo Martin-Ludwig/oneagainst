@@ -251,11 +251,16 @@ func TestPostLinesFit(t *testing.T) {
 //
 //	go test ./core -run TestPost$ -search -v
 func TestPost(t *testing.T) {
+	measure(t, postAreas)
+}
+
+// measure plays areas on both roads, at every night and with improved pieces.
+func measure(t *testing.T, areas []Area) {
 	if !*search {
 		t.Skip("only with -search")
 	}
 	const runs = 180
-	for _, a := range postAreas {
+	for _, a := range areas {
 		for _, geared := range []bool{false, true} {
 			for _, b := range bots {
 				for _, drifts := range []bool{false, true} {
