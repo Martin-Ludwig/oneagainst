@@ -51,6 +51,7 @@ type deed struct {
 	foe, won          bool // one was beaten, the whole run was won
 	perfects, stopped int
 	loud, knocks      int // see Deeds
+	broken            int // moves of the foe that were interrupted
 }
 
 func beatFoes(n int, area string) Task {
@@ -77,6 +78,12 @@ func beLoud(n int, area string) Task {
 // knock counts what hits at low tide.
 func knock(n int, area string) Task {
 	return Task{fmt.Sprintf("Knock %d times at low tide", n), n, "knocks", area, func(d deed) int { return d.knocks }}
+}
+
+// stopThem counts whoever is beaten, for that stops them as well, and an interruption
+// as stopWorth of them.
+func stopThem(n int, area string) Task {
+	return Task{fmt.Sprintf("Stop %d moves%s", n, in(area)), n, "moves", area, func(d deed) int { return one(d.foe) + stopWorth*d.broken }}
 }
 
 func in(area string) string {
@@ -274,6 +281,17 @@ func (p *Profile) advance(area string, d deed) []*Quest {
 		}
 	}
 	return done
+}
+
+// halves is what somebody says because half of the host's quest in an area is done, empty
+// if it is not or if nobody has anything to say.
+func (p *Profile) halves(area string) string {
+	for i := range Worlds {
+		if e := p.hosts(&Worlds[i]); e != nil && e.Quest().Area == area && e.Have*2 >= e.Quest().Need {
+			return halfway[e.Key]
+		}
+	}
+	return ""
 }
 
 // rewardText lists the reward in words.

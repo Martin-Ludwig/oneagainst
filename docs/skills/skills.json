@@ -755,6 +755,33 @@
     "condition:energy"
    ],
    "why": "Meiste Sonderregeln, größter optischer Sprung. Gutes Finale."
+  },
+  {
+   "step": 14,
+   "set": "square",
+   "rank": 8,
+   "stages": 10,
+   "supplies": 8,
+   "newVocabulary": [],
+   "why": "Vierter Akt, erstes Gebiet: nur Daten."
+  },
+  {
+   "step": 15,
+   "set": "alley",
+   "rank": 8,
+   "stages": 10,
+   "supplies": 8,
+   "newVocabulary": [],
+   "why": "Vierter Akt, zweites Gebiet: nur Daten."
+  },
+  {
+   "step": 16,
+   "set": "office",
+   "rank": 8,
+   "stages": 10,
+   "supplies": 8,
+   "newVocabulary": [],
+   "why": "Vierter Akt, drittes Gebiet: nur Daten."
   }
  ],
  "sets": [
@@ -1948,6 +1975,201 @@
     ],
     "look": "Turm aus Monitoren mit einem einzigen Auge",
     "trick": "Rail Shot macht verwundbar. Danach zählt nur noch Abwehr"
+   }
+  },
+  {
+   "id": "square",
+   "name": "Survey",
+   "playstyle": "Genau und geduldig: ein kräftiger Grundzug, ein Helm und ein Hieb, der sich frühes Beenden merkt.",
+   "palette": [
+    "#F2B632",
+    "#E8483C",
+    "#FFF3D0",
+    "#3A2A1C"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "square_weight",
+      "square_blow"
+     ],
+     "text": "Erst knacken, dann sitzt der gemessene Hieb"
+    },
+    {
+     "skills": [
+      "square_pen",
+      "basic_heavy"
+     ],
+     "text": "Der starke Grundzug bezahlt den großen Hieb schnell"
+    }
+   ],
+   "area": {
+    "id": "clean_square",
+    "name": "The Clean Square",
+    "look": "Die Wiese aus dem ersten Gebiet, aus der ein großes Quadrat fehlt. Darunter kariertes Papier, am Rand Koffer und Zollstöcke."
+   },
+   "enemies": [
+    {
+     "id": "tape_measure",
+     "name": "Tape Measure",
+     "hp": 115,
+     "power": 34,
+     "pauseMs": 500,
+     "skills": [
+      "square_pen",
+      "square_weight"
+     ],
+     "look": "Ein Maßband auf zwei Beinen, die Zunge ist das Band",
+     "trick": "Misst ungefragt nach und knackt die Rüstung"
+    },
+    {
+     "id": "clip",
+     "name": "Clip",
+     "hp": 125,
+     "power": 34,
+     "pauseMs": 600,
+     "skills": [
+      "square_pen",
+      "square_hat"
+     ],
+     "look": "Eine große Büroklammer mit Augenbrauen",
+     "trick": "Setzt sich den Helm auf, sobald es ernst wird"
+    }
+   ],
+   "guests": [
+    "hopper"
+   ],
+   "boss": {
+    "id": "surveyor",
+    "name": "The Surveyor",
+    "hp": 235,
+    "power": 38,
+    "pauseMs": 500,
+    "skills": [
+     "square_pen",
+     "square_weight",
+     "square_blow"
+    ],
+    "look": "Spannerraupe mit Bauhelm",
+    "trick": "Gestreckt trifft er härter, zusammengezogen hält er mehr aus"
+   }
+  },
+  {
+   "id": "alley",
+   "name": "Paint",
+   "playstyle": "Farbe und Papier: eine leise Combo, Wärme und viel Kleingedrucktes.",
+   "palette": [
+    "#D8443C",
+    "#8C8494",
+    "#FFD0A8",
+    "#2A2430"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "alley_print",
+      "alley_paint"
+     ],
+     "text": "Das Kleingedruckte wirkt nach, und die drei Striche nutzen es sofort aus"
+    },
+    {
+     "skills": [
+      "alley_ticket",
+      "frost_icicle"
+     ],
+     "text": "Wer wartet, ist langsam, und der Eiszapfen trifft härter"
+    }
+   ],
+   "area": {
+    "id": "grey_alley",
+    "name": "Grey Alley",
+    "look": "Die Neongasse, aber ohne jedes Rot: graue Schilder, Ampeln mit zwei Lichtern und viele Farbeimer."
+   },
+   "enemies": [
+    {
+     "id": "paper_stack",
+     "name": "Paper Stack",
+     "hp": 145,
+     "power": 34,
+     "pauseMs": 600,
+     "skills": [
+      "alley_paint",
+      "alley_ticket"
+     ],
+     "look": "Ein wackliger Stapel Papier mit einem Gummiband",
+     "trick": "Zieht eine Nummer und lässt dich warten"
+    }
+   ],
+   "guests": [
+    "scrapcat",
+    "patchwork"
+   ],
+   "boss": {
+    "id": "miss_beige",
+    "name": "Miss Beige",
+    "hp": 240,
+    "power": 38,
+    "pauseMs": 450,
+    "skills": [
+     "alley_paint",
+     "alley_blanket",
+     "alley_print"
+    ],
+    "look": "Chamäleon in einem beigen Mantel",
+    "trick": "Sie kennt den Skill, der sie zuletzt traf"
+   }
+  },
+  {
+   "id": "office",
+   "name": "Office",
+   "playstyle": "Ordnung: ablegen, warten lassen und einmal sehr laut stempeln.",
+   "palette": [
+    "#4C8C7C",
+    "#F0DCA8",
+    "#C8503C",
+    "#1E2A28"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "office_form",
+      "office_stamp"
+     ],
+     "text": "Das falsche Formular schafft Zeit für den Stempel"
+    },
+    {
+     "skills": [
+      "office_stamp",
+      "frost_cube"
+     ],
+     "text": "Beide bremsen, der Gegner kommt kaum zum Zug"
+    }
+   ],
+   "area": {
+    "id": "room_101",
+    "name": "Room 101",
+    "look": "Ein Büro ohne Ende: gleiche Topfpflanzen, gleiche Lampen, Schränke bis zur Decke und eine Uhr kurz vor Feierabend."
+   },
+   "enemies": [],
+   "guests": [
+    "clip",
+    "paper_stack",
+    "polisher"
+   ],
+   "boss": {
+    "id": "archivist",
+    "name": "The Archivist",
+    "hp": 245,
+    "power": 38,
+    "pauseMs": 500,
+    "skills": [
+     "office_staple",
+     "office_decaf",
+     "office_form",
+     "office_stamp"
+    ],
+    "look": "Hamster mit Ärmelschonern und vollen Backen",
+    "trick": "Der offene Schrank ist seine Schwäche"
    }
   }
  ],
@@ -6664,6 +6886,606 @@
      "follow": null,
      "impact": "Das Bild des Gegners verrutscht in Streifen. Früh beendet bleibt ein flackerndes Ebenbild des Helden stehen.",
      "icon": "A human silhouette cut into three shifted horizontal strips."
+    }
+   ]
+  },
+  {
+   "id": "square_pen",
+   "set": "square",
+   "name": "Red Pen",
+   "slot": "auto",
+   "text": "Strike out one line for 9.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Red Pen",
+     "chargeMs": 700,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 9
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein roter Strich geht quer durch den Gegner, wie durch einen Fehler im Heft.",
+     "icon": "A red fountain pen that has just drawn one thick line."
+    }
+   ]
+  },
+  {
+   "id": "square_lunch",
+   "set": "square",
+   "name": "Lunch Break",
+   "slot": "heal",
+   "text": "Heal 26 and gain 2 energy.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 13,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Lunch Break",
+     "chargeMs": 1100,
+     "energy": 2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 26
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 6
+       }
+      ],
+      "text": "A hit does 6 more."
+     },
+     "impact": "Der Held beißt in ein Brot, und für einen Moment ist es ganz ruhig.",
+     "icon": "A sandwich on an open lunch box."
+    }
+   ]
+  },
+  {
+   "id": "square_hat",
+   "set": "square",
+   "name": "Hard Hat",
+   "slot": "free",
+   "text": "Shield 18 at once.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Hard Hat",
+     "chargeMs": 0,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 18,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "A hit does 8 more."
+     },
+     "impact": "Ein gelber Helm klappt über dem Helden zu, und es macht klonk.",
+     "icon": "A yellow hard hat with a shine on it."
+    }
+   ]
+  },
+  {
+   "id": "square_weight",
+   "set": "square",
+   "name": "Paper Weight",
+   "slot": "free",
+   "text": "Drop 14 on the foe and crack its armour.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Paper Weight",
+     "chargeMs": 600,
+     "energy": -3,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 14
+      },
+      {
+       "do": "apply",
+       "status": "cracked",
+       "amount": 1,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 6
+       }
+      ],
+      "text": "A hit does 6 more."
+     },
+     "impact": "Ein Briefbeschwerer fällt senkrecht herunter, unter ihm springt der Boden.",
+     "icon": "A heavy glass paper weight above a small crack."
+    }
+   ]
+  },
+  {
+   "id": "square_blow",
+   "set": "square",
+   "name": "Measured Blow",
+   "slot": "free",
+   "text": "Hit for 24. Finished early: 8 more.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Measured Blow",
+     "chargeMs": 950,
+     "energy": -4,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 24
+      }
+     ],
+     "bonus": [
+      {
+       "if": {
+        "is": "early"
+       },
+       "effects": [
+        {
+         "do": "damage",
+         "amount": 8
+        }
+       ]
+      }
+     ],
+     "follow": {
+      "on": "auto",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "A basic attack hits for 8 more."
+     },
+     "impact": "Eine Maßlinie legt sich an den Gegner, dann sitzt der Hieb genau auf dem Strich.",
+     "icon": "A blade that follows a folding ruler."
+    }
+   ]
+  },
+  {
+   "id": "alley_paint",
+   "set": "alley",
+   "name": "Wet Paint",
+   "slot": "auto",
+   "text": "Three strokes. The last one gives 2 energy.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Wet Paint",
+     "chargeMs": 500,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 4
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein breiter roter Strich klatscht auf den Gegner.",
+     "icon": "A broad brush with a short red stroke."
+    },
+    {
+     "name": "Second Coat",
+     "chargeMs": 500,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 5
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Der zweite Strich kreuzt den ersten.",
+     "icon": "Two crossed strokes of red paint."
+    },
+    {
+     "name": "Last Coat",
+     "chargeMs": 600,
+     "energy": 2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 8
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein ganzer Schwung Farbe, es tropft noch eine Weile.",
+     "icon": "A big splash of red paint with drops."
+    }
+   ]
+  },
+  {
+   "id": "alley_blanket",
+   "set": "alley",
+   "name": "Warm Blanket",
+   "slot": "heal",
+   "text": "Heal 18 and Shield 10.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 12,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Warm Blanket",
+     "chargeMs": 800,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 18
+      },
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 10,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 6
+       }
+      ],
+      "text": "A hit heals 6."
+     },
+     "impact": "Eine rote Decke legt sich um beide Schultern.",
+     "icon": "A folded red blanket with one turned corner."
+    }
+   ]
+  },
+  {
+   "id": "alley_ticket",
+   "set": "alley",
+   "name": "Queue Number",
+   "slot": "free",
+   "text": "Shield 14 and slow the foe for 4 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 8,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Queue Number",
+     "chargeMs": 0,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 14,
+       "to": "self"
+      },
+      {
+       "do": "apply",
+       "status": "slow",
+       "amount": 4,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 6
+       }
+      ],
+      "text": "A hit does 6 more."
+     },
+     "impact": "Dem Gegner klebt ein Zettel mit einer Nummer an der Stirn, und er wartet.",
+     "icon": "A paper ticket with a number and a torn edge."
+    }
+   ]
+  },
+  {
+   "id": "alley_print",
+   "set": "alley",
+   "name": "Fine Print",
+   "slot": "free",
+   "text": "Hit for 24. Nobody has read the rest.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Fine Print",
+     "chargeMs": 900,
+     "energy": -4,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 24
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 10
+       }
+      ],
+      "text": "A hit does 10 more."
+     },
+     "impact": "Viele winzige Zeilen wickeln sich um den Gegner und ziehen sich zu.",
+     "icon": "A magnifying glass over tiny lines of text."
+    }
+   ]
+  },
+  {
+   "id": "office_staple",
+   "set": "office",
+   "name": "Stapler",
+   "slot": "auto",
+   "text": "Two staples for 5 each.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Stapler",
+     "chargeMs": 600,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 5,
+       "hits": 2
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Klack, klack, zwei helle Klammern stecken im Gegner.",
+     "icon": "An open stapler with two staples in the air."
+    }
+   ]
+  },
+  {
+   "id": "office_decaf",
+   "set": "office",
+   "name": "Decaf",
+   "slot": "heal",
+   "text": "Heal 15 at once.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 12,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Decaf",
+     "chargeMs": 0,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 15
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "gain_energy",
+        "amount": 2
+       }
+      ],
+      "text": "Any other skill gives 2 energy."
+     },
+     "impact": "Der Held trinkt einen Schluck aus einem Pappbecher, Dampf steigt auf.",
+     "icon": "A paper cup with a lid and a curl of steam."
+    }
+   ]
+  },
+  {
+   "id": "office_form",
+   "set": "office",
+   "name": "Wrong Form",
+   "slot": "free",
+   "text": "Interrupts and slows for 4 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Wrong Form",
+     "chargeMs": 0,
+     "energy": -3,
+     "big": false,
+     "effects": [
+      {
+       "do": "interrupt"
+      },
+      {
+       "do": "apply",
+       "status": "slow",
+       "amount": 4,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "gain_energy",
+        "amount": 2
+       }
+      ],
+      "text": "A hit gives 2 energy."
+     },
+     "impact": "Dem Gegner flattert ein Formular vor die Augen, es ist das falsche.",
+     "icon": "A paper form with a large red cross on it."
+    }
+   ]
+  },
+  {
+   "id": "office_cabinet",
+   "set": "office",
+   "name": "Filing Cabinet",
+   "slot": "free",
+   "text": "Shield 20 and file away one debuff.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Filing Cabinet",
+     "chargeMs": 700,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 20,
+       "to": "self"
+      },
+      {
+       "do": "cleanse",
+       "amount": 1
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 6
+       }
+      ],
+      "text": "A hit does 6 more."
+     },
+     "impact": "Ein Schrank schiebt sich vor den Helden, eine Schublade geht auf und wieder zu.",
+     "icon": "A steel filing cabinet with one drawer open."
+    }
+   ]
+  },
+  {
+   "id": "office_stamp",
+   "set": "office",
+   "name": "Big Stamp",
+   "slot": "free",
+   "text": "Stamp for 32 and slow the foe for 4 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Big Stamp",
+     "chargeMs": 1100,
+     "energy": -5,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 32
+      },
+      {
+       "do": "apply",
+       "status": "slow",
+       "amount": 4,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "A hit does 8 more."
+     },
+     "impact": "Ein Schatten wächst über dem Gegner, dann knallt ein Stempel herunter und lässt einen Kreis auf dem Boden.",
+     "icon": "A huge rubber stamp falling, with a round ink mark below."
     }
    ]
   }

@@ -23,6 +23,8 @@ GEMS = {'amber': ramp('7a3208', 'c8641a', 'ffa437', 'ffd070', 'fff3c4'), 'ruby':
         'amethyst': ramp('34105c', '6c28a8', 'b455e6', 'dc9cfc', 'fcecff'),
         'moss': ramp('12342c', '2c6c48', '6cb45c', 'c4e8b0', 'f4fff0'), 'flint': ramp('1c1c28', '3c3c50', '6c6c84', 'a8a4b4', 'ffe0a0'),
         'aqua': ramp('14506c', '2c98b4', '68dce0', 'b8f8f4', 'ffffff'), 'topaz': ramp('7c4c0c', 'd09418', 'ffdc3c', 'fff4a0', 'ffffff'),
+        'chalk': ramp('6c7088', 'a8b0c0', 'dce4ec', 'f8fcff', 'ffffff'), 'carnelian': ramp('5c1814', 'a83420', 'e46838', 'ffa468', 'ffe0c0'),
+        'slate': ramp('141c2c', '2c3c54', '50688c', '88a4c4', 'd4e8f8'),
         'none': ramp('1c1626', '282036', '342a46', '443858', '5a4c70')}
 MATS = dict(champion.MATS, groove=(ramp('2c3454', '4c5a80', '7484a8'), .2), silver=(ramp('3c3a54', '6a6a8a', 'a4a6c0', 'd8dae6', 'ffffff'), .6),
             leather=(ramp('2c1620', '56282c', '8a4634', 'b86c44', 'e0a068'), .2), cloth=(ramp('161c40', '243666', '34568f', '4f84ba', '94c8e2'), .15))
@@ -117,7 +119,7 @@ def raw(gem):
         c.poly([(x, -2, h + 1), (x + 3.5, 0, h), (x + lean, h, h)], gem, normal=(.8, -.2, .4), new=False)
     return c.finish(MATS, 1)[0]
 
-sheet = np.zeros((132, 360, 4), np.uint8)
+sheet = np.zeros((132, 24 * (len(GEMS) + 1), 4), np.uint8)
 def put(img, x, y): sheet[y:y + img.shape[0], x:x + img.shape[1]] = img
 for i, piece in enumerate((weapon, gloves, amulet, armor)): put(piece(), i * 80, 0)
 put(cut('none'), 0, 84)

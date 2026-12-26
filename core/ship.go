@@ -6,7 +6,7 @@ import (
 	"time"
 )
 
-// Part is something the ship has lost. The boss of an area has it until it is
+// Part is something the ship has lost, or something else that was taken away. The boss of an area has it until it is
 // beaten for the first time.
 type Part struct {
 	Key     string // also names its picture
@@ -24,9 +24,9 @@ const bossKey = "boss"
 // parts are those that lie in a world.
 func (w *World) parts() []*Part {
 	var all []*Part
-	for i := range Parts {
-		if slices.ContainsFunc(w.Areas, func(a Area) bool { return a.ID == Parts[i].Area }) {
-			all = append(all, &Parts[i])
+	for i := range finds {
+		if slices.ContainsFunc(w.Areas, func(a Area) bool { return a.ID == finds[i].Area }) {
+			all = append(all, &finds[i])
 		}
 	}
 	return all
@@ -34,9 +34,9 @@ func (w *World) parts() []*Part {
 
 // PartOf is the part to be found in an area, nil if there is none.
 func PartOf(area string) *Part {
-	for i := range Parts {
-		if Parts[i].Area == area {
-			return &Parts[i]
+	for i := range finds {
+		if finds[i].Area == area {
+			return &finds[i]
 		}
 	}
 	return nil
@@ -44,9 +44,9 @@ func PartOf(area string) *Part {
 
 // PartByKey returns the part with a key, nil if there is none.
 func PartByKey(key string) *Part {
-	for i := range Parts {
-		if Parts[i].Key == key {
-			return &Parts[i]
+	for i := range finds {
+		if finds[i].Key == key {
+			return &finds[i]
 		}
 	}
 	return nil
@@ -88,6 +88,18 @@ func (p *Profile) Aim() string {
 	return w.Aims.Fight
 }
 
+// Serving is the number on the board of a world that counts its cases, 0 if it has none.
+// It goes up when a find is back and the quest about it is done as well.
+func (p *Profile) Serving(w *World) int {
+	n := w.Serving
+	for _, q := range w.Host {
+		if n > 0 && p.beaten(q.Area) && slices.Contains(p.Told, q.Key) {
+			n++
+		}
+	}
+	return n
+}
+
 // Complete reports whether PartCount has nothing left to count.
 func (p *Profile) Complete() bool {
 	return p.Here() == &Worlds[0] && p.PartsFound() >= len(Worlds[0].parts())
@@ -96,6 +108,9 @@ func (p *Profile) Complete() bool {
 // PartCount says how many parts are back, like "2 of 6 parts". In the first world only
 // those count that it takes to fly at all.
 func (p *Profile) PartCount() string {
+	if w := p.Here(); w.Serving > 0 {
+		return fmt.Sprintf(textServing, p.Serving(w))
+	}
 	all := shipParts
 	if p.Here() == &Worlds[0] {
 		all = len(Worlds[0].parts())

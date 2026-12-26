@@ -2,6 +2,7 @@ package main
 
 import (
 	"slices"
+	"strings"
 	"testing"
 
 	"oneagainst/core"
@@ -11,7 +12,9 @@ import (
 func TestEveryAreaIsPainted(t *testing.T) {
 	places := slices.Clone(core.Areas)
 	for _, w := range core.Worlds {
-		places = append(places, w.Finale)
+		if w.Finale.Set != nil { // some come later
+			places = append(places, w.Finale)
+		}
 	}
 	for _, a := range places {
 		s, ok := sceneries[a.Place]
@@ -53,16 +56,20 @@ func TestStartPictures(t *testing.T) {
 	}
 }
 
-// What Tau wears comes from the scenes the player has seen.
+// What the two wear comes from the scenes the player has seen.
 func TestOutfitsHavePictures(t *testing.T) {
 	var p core.Profile
-	for scene, want := range map[string]string{"": "hero", "tucked": "hero_dusk", "steps": "hero_daybreak",
+	for scene, want := range map[string]string{"": "hero", "tipped": "hero_brush", "case": "partner_court", "tucked": "hero_dusk", "steps": "hero_daybreak",
 		"low": "hero_low", "bench": "hero_splinter", "chairs": "hero_salt"} {
 		if p.Seen = []string{"dusk", scene}; scene == "" {
 			p.Seen = nil
 		}
-		if got := p.Outfit(); got != want || !have(got, got+"_light") || atlas[got]["idle"] == nil {
-			t.Errorf("after %q Tau wears %s, want %s", scene, got, want)
+		got, hers := p.Outfits()
+		if strings.HasPrefix(want, "partner") {
+			got = hers
+		}
+		if got != want || !have(got, got+"_light") || atlas[got]["idle"] == nil {
+			t.Errorf("after %q the outfit is %s, want %s", scene, got, want)
 		}
 	}
 }
