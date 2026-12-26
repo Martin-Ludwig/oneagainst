@@ -3,7 +3,7 @@
 Here the light comes from two sides again, but it is the evening on the left and the lamp of a
 lighthouse on the right. There is no water in any of them, until the plug goes pop."""
 import numpy as np
-import hero, map as chart, scene_low, ship, tide
+import hero, map as chart, scene_low, ship, tide, townsfolk
 from clock import R, disc, drum
 from raster import Canvas, bezier, crag, hexc, rot, slab
 from scene import noise, ramp
@@ -11,7 +11,9 @@ from stage import *
 from story import big, dark, place, riva
 from tide import leaf
 
-MATS = scene_low.SEA | {'face': (R('b06c5c', 'e0a080', 'f8d0a8', 'ffe8c8'), .1), 'blush': (R('d87870', 'f09888', 'f8b0a0'), .1), 'silver': (R('5c5474', '9490ac', 'ccc8d8', 'ffffff'), .1),
+MATS = scene_low.SEA | townsfolk.MATS | {'hide': (R('2c4c40', '4c7c54', '80a868', 'b4cc88', 'e0e8b0'), .05), 'hide2': (R('1c342c', '2c4c40', '4c7c54', '6c9860', '80a868'), 0), 'plate7': (R('4c3430', '7c5440', 'a87c54', 'd0a870', 'f0d498'), .1), 'plate8': (R('6c4838', '9c7048', 'c89860', 'e8c484', 'fce8b0'), .1), 'moss': (R('1c4034', '2c5c3c', '4c8444', '80ac50', 'b4d068'), .05),
+        'cloth': (R('5c1028', '8c1c30', 'b82c38', 'dc4c44', 'f47c60'), 0), 'hem': (R('701828', '9c2834', 'cc4440', 'f07858', 'ffb088'), 0), 'plate': (R('4c4c68', '8488a4', 'c0c8d8', 'f0f4f8', 'ffffff'), .6), 'steel': (R('343450', '5c6480', '949cb4', 'd0d8e4'), .5), 'joint': (R('28283c', '44465c', '6c7088', 'a0a8bc'), .3),
+        'face': (R('b06c5c', 'e0a080', 'f8d0a8', 'ffe8c8'), .1), 'blush': (R('d87870', 'f09888', 'f8b0a0'), .1), 'silver': (R('5c5474', '9490ac', 'ccc8d8', 'ffffff'), .1),
                        'scarf': (R('5c1428', '94202c', 'c8303a', 'e04c44', 'f47c60'), 0), 'brown': (R('3c1c1c', '6c3a2c', '9c5c40', 'c88860'), .1), 'turq': (R('0f4650', '1c7478', '3cb0a4', '9cecd0'), .1), 'brass': (R('4c2838', '8c5834', 'd09840', 'f8d470', 'fff8d0'), .6), 'pane': (R('ffe07c', 'fff6c8', 'ffffff'), 'glow')}
 HF = hero.frames(); EVE = np.array([1., .93, .95])
 
@@ -42,31 +44,14 @@ def grass(s, y0, near=1.):
     haze = (np.clip(1 - d * 3, 0, 1) * .55 * m)[..., None]; s.a = (s.a * (1 - haze) + hx('e0a090') * haze).astype(np.float32); return s
 
 
-def folk(coat='navy', hat='gold', prop=None, S=1., hair='silver', yaw=32, look='calm', hatless=False):
-    """Somebody from Drydock, large. Everybody here wears a hat, the pictures say when they take it off."""
-    W, H = int(84 * S) + 30, int(96 * S) + 20; c = Canvas(W, H, W / 2, 6, yaw=yaw, pitch=8); f = lambda *v: np.array(v, float) * S
-    for x in (-6, 6): c.blob(f(x, 3, 5), f(4.4, 3, 6.6), 'dark')
-    c.hull(f(0, 17, 0), drum(13 * S, 16 * S, 18, 11 * S), coat); c.blob(f(0, 29, 0), f(12, 9, 11), coat, new=False); c.hull(f(0, 5.6, 0), drum(1.4 * S, 16.4 * S, 18), 'cream')
-    for y in (14, 21, 28): c.blob(f(0, y, 14.6 - (y - 14) * .28), 1.3 * S, 'brass')
-    c.blob(f(0, 47, 0), f(12, 11.2, 11.4), 'face'); c.blob(f(0, 44.4, 11.4), f(2.4, 2.2, 2.2), 'face', new=False)
-    for x in (-1, 1):
-        c.blob(f(7 * x, 43, 8), f(2.8, 2, 2), 'blush', new=False); c.blob(f(10.6 * x, 47, -1), f(3.6, 7.6, 7), hair)
-        if look == 'shut': c.dot(f(4.4 * x, 47.6, 11), 4, 1, hexc('241c2c'))
-        else: c.dot(f(4.4 * x, 48, 11), 2, 4, hexc('241c2c')); c.dot(f(4.4 * x, 48, 11), 1, 1, hexc('ffffff'), dy=-1)
-        if look == 'cross': c.tube([f(2 * x, 51.6, 11.6), f(6.6 * x, 53.8, 10)], [1.1 * S], hair)
-    c.dot(f(0, 40, 11), 5 if look == 'sing' else 4, 5 if look == 'sing' else 1, hexc('8c3444'))
-    c.blob(f(0, 53, -3), f(12.4, 7.6, 10.4), hair)
-    if not hatless:
-        c.hull(f(0, 56.4, 0), drum(1.2 * S, 18 * S if hat != 'navy' else 14 * S, 20, 16 * S if hat != 'navy' else 13 * S), hat); c.hull(f(0, 61, 0), drum(4.6 * S, 11.6 * S, 18, 9 * S), hat, new=False); c.hull(f(0, 58.6, 0), drum(1.3 * S, 11.9 * S, 18), 'red' if hat != 'red' else 'cream')
-    hands = {None: ((13, 14, 9), (-13, 14, 9)), 'lamp': ((22, 38, 12), (-13, 14, 9)), 'bucket': ((9, 19, 17), (-9, 19, 17)), 'point': ((12, 15, 9), (-26, 40, 8)), 'hat': ((8, 24, 15), (-8, 24, 15)), 'up': ((15, 60, 4), (-15, 60, 4)), 'jersey': ((14, 28, 16), (-14, 28, 16)), 'cup': ((12, 27, 17), (6, 25, 18))}[prop]
-    for x, h in zip((1, -1), hands): c.tube([f(11 * x, 33, 1), f(15 * x, 25 if h[1] < 34 else 36, 7), f(*h)], [4.2 * S, 3.4 * S], coat); c.blob(f(*h), 3.4 * S, 'skin')
-    if prop == 'lamp': c.tube([f(22, 42, 13), f(22, 36, 13)], [.9 * S], 'dark'); c.hull(f(22, 35, 13), drum(1 * S, 4 * S, 10, 2 * S), 'brass'); c.blob(f(22, 30, 13), 4 * S, 'pane'); c.hull(f(22, 25, 13), drum(1 * S, 4 * S, 10), 'brass')
-    if prop == 'bucket': c.hull(f(0, 13, 19), drum(6 * S, 6.6 * S, 14, 8.4 * S), 'red'); c.hull(f(0, 19.4, 19), drum(.7 * S, 8 * S, 14), 'ice')
-    if prop == 'hat': c.hull(f(0, 22, 18), drum(1 * S, 15 * S, 18), hat); c.hull(f(0, 17.4, 18), drum(4 * S, 8 * S, 16, 10 * S), hat, new=False); c.hull(f(0, 20.6, 18), drum(1 * S, 10.6 * S, 16), 'red')
-    if prop == 'cup': c.hull(f(9, 29, 19), drum(3.4 * S, 3 * S, 12, 4 * S), 'cream'); c.hull(f(9, 32.4, 19), drum(.5 * S, 3.6 * S, 12), 'ice')
-    if prop == 'jersey':
-        for k in range(6): c.tube([f(-12, 27 - 3.6 * k, 19), f(12, 27 - 3.6 * k, 19)], [2.2 * S], 'turq' if k % 2 else 'white', new=True)
-    return done(c)
+def folk(*a, **kw): return done(townsfolk.folk(*a, **kw))
+
+
+# who stands in a row, so that nobody looks like the one beside
+KINDS = (('round', 'pail'), ('tall', 'net'), ('bent', 'rope'), ('round', 'buoy'), ('tall', 'rope'), ('bent', 'net'), ('round', 'scarf'), ('tall', 'pail'))
+
+
+def kind(i): b, g = KINDS[i % len(KINDS)]; return dict(build=b, gear=g)
 
 
 def child(prop='bucket', k=1., wet=False):
@@ -84,7 +69,7 @@ def child(prop='bucket', k=1., wet=False):
     return done(c)
 
 
-def keeper(prop='lamp', look='calm', **kw): return folk('navy', 'gold', prop, look=look, hair='silver', **kw)
+def keeper(prop='lamp', look='calm', **kw): return folk('oil', 'gold', prop, look=look, hair='silver', build='tall', gear=None if prop == 'lamp' else 'lamp', **kw)
 
 
 def boathouse(k=0, yaw=26):
@@ -142,7 +127,7 @@ def pool(s, x, y, w, h, still=1.):
 def town_drydock():
     s = grass(sky(16), 246); stand(s, tower(), 74, 290, 1, tint=EVE); beam(s, 74, 116, .10, .06, .4)
     for x, y, k, a in ((206, 268, 0, 26), (330, 262, 1, -24), (560, 276, 2, -26), (452, 262, 0, 24)): stand(s, boathouse(k, a), x, y, 1, tint=EVE * .92, shadow=.3)
-    stand(s, keeper(), 262, 330, 1, shadow=.35); stand(s, child('bucket'), 326, 334, 1, shadow=.35); stand(s, folk('red', 'cream', None, 1., 'bark'), 470, 328, 1, True, shadow=.35); gull(s, 420, 90); gull(s, 474, 62); dark(s, 344, 392, .13); return s
+    stand(s, keeper(), 262, 330, 1, shadow=.35); stand(s, child('bucket'), 326, 334, 1, shadow=.35); stand(s, folk('red', 'cream', None, 1., 'bark', build='bent', gear='net'), 470, 328, 1, True, shadow=.35); gull(s, 420, 90); gull(s, 474, 62); dark(s, 344, 392, .13); return s
 
 
 def seabed():
@@ -173,7 +158,14 @@ def helmet():
     for x in (-28, 28):
         for z in (-16, 16): c.tube([(x, 24, z), (x, 94, z)], [1], 'brass')
     c.hull((0, 96, 0), slab(31, 1.8, 19, 1), 'brass'); stand(s, done(c), 324, 384, 3); yy, xx = grid(); m = (np.abs(xx - 324) < 90) & (yy > 104) & (yy < 306); q = m & (np.abs(xx + yy * .6 - 400) < 12); s.a[q] = np.minimum(s.a[q] + .16, 1)
-    big(s, keeper('point'), 104, 408, 4, True); big(s, riva('away'), 560, 400, 4); dark(s, 352, 398, .12); return s
+    c = Canvas(90, 60, 45, 6, yaw=0, pitch=14)                          # somebody still comes by every day
+    for x, q in ((-24, 0), (2, 1), (26, 0)):
+        c.hull((x, 5, 6), drum(5, 4, 12, 5.4), ('white', 'turq')[q])
+        for i, a in enumerate((-.75, .05, .8)):
+            e = np.array([x + 11 * np.sin(a), 14 + 11 * np.cos(a) + (i == 1) * 4, 9 + 2 * i]); m = ('coral', 'gold', 'white')[(i + q) % 3]; c.tube([(x, 9, 6), e], [1], 'leaf'); c.blob(e - (0, 6, 1), (3.4, 1.5, 1), 'leaf')
+            for t in np.arange(5) * 1.257: c.blob(e + (3.7 * np.sin(t), 3.7 * np.cos(t), 0), (2.7, 2.7, 1.3), m, new=t == 0)
+            c.blob(e + (0, 0, 1.6), 1.9, 'brass' if m != 'gold' else 'bark')
+    stand(s, done(c), 324, 412, 3); big(s, keeper('point'), 104, 408, 4, True); big(s, riva('away'), 560, 400, 4); dark(s, 352, 398, .12); return s
 
 
 def headscarf():
@@ -242,35 +234,96 @@ def nest():
     stand(s, done(c), 320, 402, 3); dark(s, 334, 390, .12); return s
 
 
+def half(side, edge):
+    """Woven cloth that hangs from a hand: long folds run away from it, and threads stand out where it was torn."""
+    c = Canvas(200, 150, 100, 62, yaw=0, pitch=0); rows, cols = 30, 34; hand = np.array([side * 50, 17.])
+    def at(i, j):
+        t, v = j / (cols - 1), i / (rows - 1); y = 46 - 92 * v; x = side * edge(y) + side * t * (62 + 7 * np.sin(v * 3 + .4)); y -= 15 * np.sin(np.pi * min(abs(x - hand[0]) / 70, 1)) * (1 - v) * .8 - 3 * np.sin(x * .09 + side) * v; return x, y
+    def fold(x, y): d = np.array([x, y]) - hand; a = np.arctan2(d[0] * side, -d[1]); return np.cos(a * 9 + .5) * min(np.hypot(*d) / 26, 1)
+    for i in range(rows - 1):
+        for j in range(cols - 1):
+            p = [at(i, j), at(i, j + 1), at(i + 1, j + 1), at(i + 1, j)]; mx, my = np.mean(p, 0); s = fold(mx, my); weave = .10 * ((i + j) % 2) - .05; rim = i == rows - 2 or i == 0
+            c.poly([(x, y, 3 * fold(x, y)) for x, y in p], 'cloth' if not rim else 'hem', normal=(-.75 * s + weave, .28 + weave, .75), new=i == 0 and j == 0)
+    for y in np.arange(-42, 36, 3.1): x = side * edge(y); c.tube([(x + side * 1, y, 1), (x - side * (1.6 + 1.6 * abs(np.sin(y * 1.9))), y - 1.1, 1.4)], [.5], 'hem', new=False)
+    return c
+
+
 def halves():
-    """Two hands and two pieces of red cloth, and the edges fit."""
-    s = soften(sky(60, .4, 'mast'), 4); s.a *= np.array([.7, .64, .8], np.float32); s.glow(320, 200, 620, 420, 'ffb880', .5)
-    def half(side):
-        c = Canvas(170, 130, 85, 40, yaw=0, pitch=0); cut = [(side * (3 + 5 * ((i % 2) * 2 - 1) * (.6 + .4 * np.sin(i * 2.1)) * (1 if side > 0 else 1)), 56 - 9 * i) for i in range(11)]
-        for i in range(10):
-            (x0, y0), (x1, y1) = cut[i], cut[i + 1]
-            for j in range(9):
-                f = lambda x, y, t: (x + side * (66 * t), y - 10 * t * t + 5 * np.sin(t * 7 + y * .05), 5 * np.sin(t * 6 + y * .06)); a, b = j / 9, (j + 1) / 9; c.poly([f(x0, y0, a), f(x0, y0, b), f(x1, y1, b), f(x1, y1, a)], 'scarf', normal=(-side * .7 * np.cos((a + b) * 3.4 + y0 * .05), .1, .6), new=False)
-        return c
-    for side, x in ((-1, 300), (1, 340)):
-        c = half(side); c.tube([(side * 92, -34, 8), (side * 70, -14, 9), (side * 54, 4, 10)], [11, 9], 'navy' if side > 0 else 'turq'); c.tube([(side * 60, -4, 10), (side * 55, 2, 10)], [10], 'gold' if side > 0 else 'white'); c.blob((side * 46, 10, 11), (9, 8, 7), 'brown' if side < 0 else 'skin')
-        for i in range(4): c.tube([(side * 42, 16 - 5 * i, 13), (side * 33, 17 - 5 * i, 14)], [2.7], 'brown' if side < 0 else 'skin', new=True)
-        stand(s, done(c), x, 262, 3)
+    """His hand and hers, and two pieces of red cloth: what one of them lacks at the edge stands out at the other."""
+    s = soften(sky(60, .4, 'mast'), 4); s.a *= np.array([.62, .58, .74], np.float32); s.glow(320, 200, 620, 420, 'ffb880', .42); tear = lambda y: 5.5 * np.sin(y * .10 + .6) + 3 * np.sin(y * .27) + 1.4 * np.sin(y * .71)
+    for side, x in ((-1, 286), (1, 354)):
+        c = half(side, lambda y: side * tear(y)); wrist, arm = np.array([side * 66, 8, 12.]), np.array([side * 96, -26, 10.])
+        if side < 0: c.tube([arm, wrist], [11, 8.6], 'turq'); c.tube([wrist - (4, 4, 0), wrist], [9.6], 'white'); hand = 'brown'
+        else:
+            c.tube([arm, wrist], [10, 8], 'plate'); hand = 'plate'
+            for k in (.12, .42, .72): p = arm + (wrist - arm) * k; c.tube([p, p + (wrist - arm) * .07], [11 - 2 * k], 'steel')
+            c.blob(wrist, (8.4, 8.4, 8), 'joint'); c.blob(arm + (wrist - arm) * .5 + (0, 2, 10), 2.4, 'turq')
+        c.blob((side * 54, 16, 13), (9.4, 8.6, 7), hand)
+        for i in range(4):
+            y = 22.5 - 4.9 * i; c.tube([(side * 50, y, 17), (side * 41, y + .8, 17.6)], [2.8], hand, new=True); c.tube([(side * 41, y + .8, 17.6), (side * 35, y - .6, 14)], [2.5], hand, new=side > 0)
+            if side > 0: c.blob((side * 41, y + .8, 18.4), 2.5, 'joint')
+        c.tube([(side * 55, 24, 15), (side * 46, 30, 14)], [3, 2.6], hand)
+        stand(s, done(c), x, 226, 3)
     dark(s, 356, 398, .12); return s
+
+
+def shore(water):
+    """The lake where she fought: the same place in both pictures, so that everybody sees what is gone."""
+    s = place('lake', rays=.35 if water else .1, show=lambda x, k: k < .47 or k > .55 and x < 100)
+    s.a *= np.array([1.06, .84, .86] if water else [1.05, .98, .92], np.float32); s.a = np.minimum(s.a + hx('e08870' if water else 'c8a8a0') * np.interp(np.arange(480), [60, 236, 260], [0, .42 if water else .30, .1])[:, None, None], 1).astype(np.float32); return s
+
+
+def afloat(s, who, x, y, k, line):
+    """Somebody whose lower part is below the line."""
+    keep = s.a.copy(); big(s, who, x, y, k); s.a[line:] = keep[line:]
+
+
+def thaw():
+    """For one evening there is a lake. She rocks on it, the sailor is on land, and the hare has found a wave."""
+    s = shore(True); yy, xx = grid(); pool(s, 320, 320, 262, 76); lap = ((xx - 320) / 262) ** 2 + ((yy - 320) / 76) ** 2; queen = person('lakequeen', 'idle', 0); img, ox, oy = queen
+    under = s.a.copy(); s.sprite(img[::-1], ox, img.shape[0] - oy, 326, 290, 3, tint=np.array([.62, .6, .95], np.float32), alpha=.42); out = (lap > .97) | (yy < 312); s.a[out] = under[out]; afloat(s, queen, 326, 334, 3, 312)
+    for y, w, c in ((310, 112, 'fff8f0'), (318, 90, 'd8c8e8'), (326, 128, 'a8a8d8'), (338, 70, '90a0d8')):    # rings in the water around her
+        for x in range(326 - w, 326 + w, 2):
+            if np.sin(x * .16 + y) > -.35 or y == 310: s.a[y:y + 2, x:x + 2] = hx(c)
+    s.glow(326, 210, 620, 300, 'ffb888', .30); stand(s, person('frozensailor', 'idle', 0), 74, 306, 2, True, shadow=.35)
+    for j in range(22):                                                                                   # a wave as high as a hare, and it leans over
+        t = j / 21; x = 508 + 2 * j; top = 306 - int(36 * t ** 1.6) // 2 * 2; s.a[top:308, x:x + 2] = hx('4c84c4'); s.a[top:top + 4, x:x + 2] = hx('a8e0f0'); s.a[306:308, x:x + 2] = hx('f4fcff')
+    for x, y, w in ((534, 268, 16), (526, 270, 12), (522, 274, 8), (520, 280, 6), (522, 286, 4), (538, 264, 10)): s.a[y:y + 6, x:x + w] = hx('f4fcff')
+    for x, y in ((514, 262), (524, 256), (540, 254), (510, 282)): s.a[y:y + 4, x:x + 4] = hx('d8f4ff')
+    stand(s, person('snowhare', 'idle', 1), 592, 316, 2, shadow=.3); dark(s, 356, 398, .13); s.a = s.a.astype(np.float32); return s
+
+
+def mud():
+    """The next morning. The tracks of a tub lead away, and beside them lies a teaspoon."""
+    s = shore(False); yy, xx = grid(); lap = ((xx - 320) / 262) ** 2 + ((yy - 320) / 76) ** 2; n, f = noise(480, 640, 60, 4, 21), noise(480, 640, 9, 2, 22); m = lap < 1; v = np.clip(.46 + (n - .5) * .9 + (f - .5) * .4 + .10 * np.sin(yy / 4 + 5 * n), 0, 1)
+    s.a[(lap < 1.05) & ~m] = hx('b89c94'); s.a[m] = ramp(v, [(0, '4c3440'), (.45, '7c5450'), (.8, 'a47c6c'), (1, 'ccA494'.lower())])[m]
+    for x, y, w, h in ((150, 352, 34, 5), (336, 264, 26, 4), (500, 300, 24, 4), (404, 372, 40, 5)): q = ((xx - x) / w) ** 2 + ((yy - y) / h) ** 2 < 1; s.a[q] = hx('9c98bc'); q &= yy < y; s.a[q] = hx('c4bcd4')
+    way = lambda t: (360 + 116 * t + 24 * np.sin(t * 4.4), 352 - 98 * t ** .72, 1 - .68 * t)                    # of the tub, from the middle up to the edge
+    for t in np.linspace(0, 1, 300):
+        x, y, k = way(t)
+        for e in (-1, 1): X, Y = int(x + e * 30 * k) // 2 * 2, int(y + e * 3 * k) // 2 * 2; w = max(int(11 * k) // 2 * 2, 2); s.a[Y:Y + 4, X:X + w] = hx('2c1824'); s.a[Y:Y + 4, X - 2:X] = hx('d8b4a0')
+    for i in range(12):
+        x, y, k = way(i / 11.5); h = int(9 * k) // 2 * 2
+        for e in (-1, 1): X, Y = int(x + e * 48 * k) // 2 * 2, int(y) // 2 * 2; s.a[Y:Y + h // 2 + 2, X:X + h + 2] = hx('3c2430'); [s.a.__setitem__((slice(Y - 4, Y), slice(X + j, X + j + 2)), hx('3c2430')) for j in range(0, h + 2, 4)]
+    r = np.random.default_rng(4)
+    for _ in range(34): x, y, k = way(r.uniform(0, .95)); X, Y, q = int(x + r.normal(0, 16 * k)) // 2 * 2, int(y + r.normal(0, 4)) // 2 * 2, max(int(8 * k * r.uniform(.4, 1)) // 2 * 2, 2); s.a[Y:Y + q, X:X + q] = hx('d8e4f8'); s.a[Y:Y + 2, X:X + 2] = hx('ffffff')   # and foam
+    s.a = s.a.astype(np.float32); afloat(s, person('lakequeen', 'idle', 0), 208, 350, 3, 330)
+    for x in range(94, 326, 2): h = int(4 + 4 * np.sin(x * .13) + 3 * np.sin(x * .31)) // 2 * 2; s.a[326 - h:334, x:x + 2] = hx('5c3c44'); s.a[326 - h:328 - h, x:x + 2] = hx('a47c6c')
+    big(s, keeper('point'), 588, 370, 3); c = Canvas(60, 40, 30, 14, yaw=0, pitch=10); c.tube([(-14, 5, 0), (8, 1, 0)], [1.3], 'silver'); c.blob((-18, 6, 0), (5.4, 3.4, 1.8), 'silver', R=rot('z', -10)); stand(s, done(c), 462, 350, 2); dark(s, 358, 398, .13); return s
 
 
 def choir():
     """On the lawn, before the lighthouse, and for the first time somebody sings the gap."""
     s = grass(sky(10), 262); s.a *= np.array([.74, .72, .94], np.float32); stand(s, tower(), 560, 330, 2, tint=EVE * .9); beam(s, 560, -10, 2.6, .1, .3)
-    for i, (co, h, ha) in enumerate((('red', 'cream', 'bark'), ('turq', 'red', 'silver'), ('coral', 'navy', 'bark'), ('navy', 'cream', 'silver'), ('red', 'gold', 'bark'))): stand(s, folk(co, h, None, 1., ha, 26, 'sing' if i != 2 else 'shut'), 150 + 82 * i, 330 - (i % 2) * 14, 2, tint=EVE * (.9 if i % 2 else 1))
-    stand(s, folk('dark', 'red', 'up', 1., 'silver', -34), 56, 392, 3); wave_bubble(s, 300, 118, 1.5); dark(s, 352, 398, .12); return s
+    for i, (co, h, ha) in enumerate((('red', 'cream', 'bark'), ('turq', 'red', 'silver'), ('leaf', 'navy', 'bark'), ('navy', 'cream', 'silver'), ('red', 'gold', 'bark'))): stand(s, folk(co, h, None, 1., ha, 26, 'sing' if i != 2 else 'shut', **kind(i)), 150 + 82 * i, 330 - (i % 2) * 14, 2, tint=EVE * (.9 if i % 2 else 1))
+    stand(s, folk('dark', 'red', 'up', 1., 'silver', -34, build='bent', gear='fork'), 56, 392, 3); wave_bubble(s, 300, 118, 1.5); dark(s, 352, 398, .12); return s
 
 
 def crowd(s, y, hats=True, skip=()):
     coats = ('red', 'turq', 'navy', 'coral', 'leaf', 'navy', 'red', 'turq'); hat = ('cream', 'red', 'gold', 'navy', 'cream', 'red', 'gold', 'navy')
     for i in range(8):
         if i in skip: continue
-        stand(s, folk(coats[i], hat[i], 'bucket' if hats else 'hat', 1., ('bark', 'silver')[i % 2], -30 if i < 4 else 30, hatless=not hats), 40 + 80 * i, y - 8 * (i % 2), 1, tint=EVE * .94, shadow=.3)
+        stand(s, folk(coats[i], hat[i], 'bucket' if hats else 'hat', 1., ('bark', 'silver')[i % 2], -30 if i < 4 else 30, hatless=not hats, **kind(i) | dict(gear='scarf' if i % 3 == 0 else None)), 40 + 80 * i, y - 8 * (i % 2), 1, tint=EVE * .94, shadow=.3)
 
 
 def tub():
@@ -301,7 +354,7 @@ def seaside(s, y=290):
 
 def jetty():
     """Two who look at a sea as large as a swimming bath."""
-    s = sky(10); s.a[:] *= np.array([.9, .86, 1.], np.float32); seaside(s, 300); s.glow(130, 170, 420, 300, 'ffc890', .25); big(s, tau('sit', draw=hero.draw_salt), 392, 320, 3, True); keep = s.a.copy(); big(s, folk('navy', 'gold', None, .92), 250, 330, 3, True); s.a[300:] = keep[300:]; s.glow(320, 130, 300, 200, 'ffe8b0', .1); dark(s, 356, 398, .14); return s
+    s = sky(10); s.a[:] *= np.array([.9, .86, 1.], np.float32); seaside(s, 300); s.glow(130, 170, 420, 300, 'ffc890', .25); big(s, tau('sit', draw=hero.draw_salt), 392, 320, 3, True); big(s, keeper(None, sit=True), 250, 320, 3, True); s.glow(320, 130, 300, 200, 'ffe8b0', .1); dark(s, 356, 398, .14); return s
 
 
 def lamp():
@@ -317,16 +370,34 @@ def lamp():
 
 
 def turtle():
-    """A hill with a wood and a town at its foot, and it has opened one eye."""
-    s = grass(sky(4), 268); c = Canvas(200, 130, 88, 8, yaw=22, pitch=8); c.blob((0, 6, 0), (64, 56, 46), 'mud'); r = np.random.default_rng(6)
-    for i in range(46):
-        a, b = r.uniform(0, 6.28), r.uniform(.25, 1.35); p = np.array([64 * np.cos(a) * np.cos(b), 6 + 56 * np.sin(b), 46 * np.sin(a) * np.cos(b)]); c.blob(p, r.uniform(8, 12), 'leaf' if i % 4 else 'fresh', new=i % 2 == 0)
-    for x, z, h in ((-22, 16, 16), (4, 20, 20), (28, 10, 15), (-4, -4, 18)): c.tube([(x, 50, z), (x, 56 + h, z)], [2.4], 'bark'); c.blob((x, 62 + h, z), (9, 8, 9), 'leaf')
-    c.tube([(48, 16, 18), (70, 22, 24)], [17, 15], 'fresh'); c.blob((82, 26, 28), (21, 18, 17), 'fresh'); c.blob((92, 18, 34), (11, 8, 9), 'fresh', new=False); e = np.array([86, 33, 44.]); c.blob(e, (5.4, 5.4, 2), 'white'); c.dot(e + (1, 0, 3), 4, 5, hexc('241c2c')); c.dot(e + (1, 0, 3), 1, 1, hexc('ffffff'), dx=-1, dy=-1); c.dot((92, 15, 44), 9, 1, hexc('1c4438'))
-    for x, z in ((-46, 40), (34, 44)): c.blob((x, 5, z), (18, 9, 11), 'fresh')
-    stand(s, done(c), 196, 356, 3, shadow=.3)
-    for x, k in ((530, 0), (606, 2)): stand(s, boathouse(k, -26), x, 296, 1, tint=EVE * .92)
-    for i, x in enumerate((548, 582, 616)): stand(s, folk(('red', 'navy', 'turq')[i], ('cream', 'gold', 'red')[i], None, 1., 'bark', 30), x, 356, 1, shadow=.3)
+    """A hill with a wood and a jetty on it, and it has opened one eye."""
+    s = grass(sky(4), 268); c = Canvas(230, 140, 100, 14, yaw=22, pitch=8); RX, RY, RZ = 66, 54, 48; dome = lambda a, b, k=1.: np.array([RX * np.cos(a) * np.cos(b), 12 + RY * np.sin(b), RZ * np.sin(a) * np.cos(b)]) * (k, 1 if k == 1 else k, k)
+    c.blob((0, 12, 0), (RX - 3, RY - 3, RZ - 3), 'moss'); r = np.random.default_rng(6)
+    for b, n, off, big_ in ((.18, 12, 0, 1.), (.62, 9, .3, 1.02), (1.04, 5, .1, 1.)):                        # large plates, with moss in the joints
+        for i in range(n):
+            a = off + i * 2 * np.pi / n; w, t = 2 * np.pi / n * .43, .20 * big_
+            for q, m, k in ((1., 'mud', 1.03), (.66, 'plate7', 1.055), (.34, 'plate8', 1.075)): c.poly([dome(a + w * q * x, b + t * q * y, k) for x, y in ((-1, -.55), (-.62, -1), (.62, -1), (1, -.55), (1, .55), (.62, 1), (-.62, 1), (-1, .55))], m, new=q == 1)
+    for q, m, h in ((22, 'mud', 1.5), (15, 'plate7', 2.6), (8, 'plate8', 3.4)): c.hull((0, 12 + RY - 1, 0), drum(h, q + 3, 7, q), m)
+    for i in range(16): t = i / 15 * 2 * np.pi; c.blob((RX * 1.04 * np.cos(t), 13, RZ * 1.04 * np.sin(t)), (8.6, 4.4, 7), 'mud', new=i % 2 == 0)
+    for i in range(30): a, b = r.uniform(0, 6.28), r.uniform(.05, 1.4); c.blob(dome(a, b, 1.04), (r.uniform(2, 4.6), 1.8, r.uniform(2, 4)), 'moss' if i % 3 else 'fresh')
+    for x, z, h in ((-30, 12, 15), (-8, 20, 21), (-18, -8, 22)): y = 12 + RY * (1 - (x / RX) ** 2 - (z / RZ) ** 2) ** .5; c.tube([(x, y - 3, z), (x, y + h, z)], [2.4], 'bark'); c.blob((x, y + h + 5, z), (9.6, 8, 9), 'leaf'); c.blob((x - 4, y + h + 9, z + 3), (6, 5, 5.6), 'fresh', new=False)
+    # a jetty that somebody once built on a hill beside the water, and the lamp at its end
+    for x in (12, 26, 40): c.tube([(x, 40, 24), (x, 63, 24)], [1.6], 'wood'); c.tube([(x, 34, 36), (x, 63, 36)], [1.6], 'wood')
+    for i in range(12): c.hull((6 + 4 * i, 63.6, 30), slab(1.7, 1, 9, .3), 'wood' if i % 3 else 'bark', new=True)
+    c.tube([(50, 62, 36), (50, 80, 36), (55, 81, 36)], [1.2], 'bark'); c.blob((55, 75, 36), (3.6, 4.2, 3.6), 'pane'); c.hull((55, 79.6, 36), drum(.8, 3.6, 10, 1.6), 'brass'); c.hull((55, 70.6, 36), drum(.8, 3.4, 10), 'brass')
+    # neck, head and feet
+    c.tube([(50, 18, 20), (70, 24, 25), (80, 30, 28)], [17, 14.6, 13.6], 'hide')
+    for i in range(4): t = i / 3; e = np.array([60 + 14 * t, 22 + 6 * t, 23 + 4 * t]); c.tube([e + (2, 14.6 - t, 4), e + (6, 2, 15.4 - t), e + (4, -11, 9)], [1.7], 'hide2')
+    c.blob((92, 38, 32), (20, 16.4, 16), 'hide'); c.blob((104, 31, 38), (11.4, 8.6, 9.6), 'hide', new=False); c.tube([(84, 24, 42), (98, 24.6, 47.6), (112, 28, 43)], [1.2], 'hide2')
+    e = np.array([97, 41, 45.4]); c.blob(e, (7.4, 6.6, 3), 'white'); c.dot(e + (1, -1.4, 4), 6, 8, hexc('2c2430')); c.dot(e + (1, -1.4, 4), 2, 3, hexc('ffffff'), dx=-2, dy=-2)
+    c.blob(e + (-1, 6.8, .6), (9.6, 4.4, 4.2), 'hide', R=rot('z', 10)); c.tube([e + (-8, -4, 2), e + (0, -7.4, 3.4), e + (7, -4.6, 2)], [1], 'hide2'); c.dot((112, 36, 42), 2, 2, hexc('1c3c30'))
+    for x, z in ((-46, 42), (36, 48)):
+        c.blob((x, 6, z), (18, 9.6, 12), 'hide')
+        for i in range(3): c.blob((x + 11 + i * .6, 2.4, z + 3 + 4.6 * i - 4), (3.4, 2.4, 2.2), 'white')
+    c.cut(c.h - c.oy + 4); stand(s, done(c), 214, 356, 3, shadow=.3); r = np.random.default_rng(8)
+    for x in range(0, 420, 6): h = int(r.uniform(4, 16)) // 2 * 2; s.a[372 - h:378, x:x + 4] = hx(('3c6450', '54805c', '2c5044')[int(r.integers(3))])
+    for x, k in ((572, 0),): stand(s, boathouse(k, -26), x, 292, 1, tint=EVE * .92)
+    for i, x in enumerate((556, 588, 620)): stand(s, folk(('red', 'navy', 'turq')[i], ('cream', 'gold', 'red')[i], None, 1., 'bark', 30, **kind(i)), x, 356, 1, shadow=.3)
     dark(s, 356, 398, .13); return s
 
 
@@ -353,4 +424,4 @@ def notice3():
     d = np.hypot(xx - 430, yy - 280); s.a[(np.abs(d - 34) < 2.4) | (np.abs(d - 27) < 1.4)] = hx('c83848'); s.text('400', 430, 274, 'c83848', 2, None, True); d = np.hypot(xx - mid, yy - y0 - 6); s.a[d < 8] = hx('c83848'); s.a[np.hypot(xx - mid - 2, yy - y0 - 3) < 3] = hx('ffb0a0'); s.a = s.a.astype(np.float32); return s
 
 
-ALL = ('seabed', 'lighthouse', 'helmet', 'headscarf', 'soup', 'bench', 'deep', 'gulls', 'nest', 'halves', 'choir', 'tub', 'plug', 'swim', 'jetty', 'lamp', 'turtle', 'whole', 'notice3')
+ALL = ('seabed', 'lighthouse', 'helmet', 'headscarf', 'soup', 'bench', 'deep', 'gulls', 'nest', 'halves', 'thaw', 'mud', 'choir', 'tub', 'plug', 'swim', 'jetty', 'lamp', 'turtle', 'whole', 'notice3')

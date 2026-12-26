@@ -42,15 +42,15 @@ def far():
     # sand that melted once: waves of glass
     for q, (y0, a, b) in enumerate(((206, 'f0a050', '84405c'), (218, 'a85464', '4c2c5c'))):
         dune = y0 - 8 * np.sin(xx / 53 + 2 * q) - 4 * np.sin(xx / 19 + q); m = clamp((yy - dune) / 1.5) * clamp((330 - 80 * q - xx) / 120); img = over(img, ramp(clamp((yy - dune) / 24), [(0, 'fff0b8'), (.10, a), (1, b)]), m * .9)
-    # the big wheel. Nobody rides, so it stands still
-    cx, cy, R = 574, 116, 92; d = np.hypot(xx - cx, yy - cy); ang = np.arctan2(yy - cy, xx - cx); steel = C('2c2458'); edge = C('6c5498')
+    # the big wheel. Nobody rides, so it stands still. It fills the gap between those who fight, as dim as the sky
+    cx, cy, R = 336, 128, 78; d = np.hypot(xx - cx, yy - cy); ang = np.arctan2(yy - cy, xx - cx); steel = C('2a2254'); edge = C('5c4888')
     for f in (-1, 1): leg = abs(xx - cx - f * (yy - cy) * .42) < 3; img[leg & (yy > cy) & (yy < 262)] = steel
     spoke = (d < R) & (abs(((ang / (np.pi / 6)) + .5) % 1 - .5) * d * (np.pi / 6) < .9); img[spoke] = steel * 1.25
     for q, w in ((R, 2.2), (R - 12, 1.3), (R * .42, 1.2)): img[abs(d - q) < w] = steel * 1.3; img[(abs(d - q + w * .6) < .7) & (ang < -.3) & (ang > -2.6)] = edge
     img[d < 9] = steel * 1.6; img[d < 5] = C('d09050')
     for i in range(12):
-        t = i * np.pi / 6; gx, gy = cx + R * np.cos(t), cy + R * np.sin(t) + 9; c = C(('8c3c70', '30688c', '8c6c40')[i % 3]); cab = (np.abs((xx - gx) / 8) ** 3 + np.abs((yy - gy) / 7) ** 3) < 1; img[cab] = c; img[cab & (yy < gy - 1) & (yy > gy - 5)] = C('1c1c44'); img[(abs(xx - gx) < 9) & (abs(yy - gy + 7) < 1.4)] = c * 1.5
-        lx, ly = cx + (R - 6) * np.cos(t + .26), cy + (R - 6) * np.sin(t + .26); g = np.exp(-((xx - lx) ** 2 + (yy - ly) ** 2) / 9); img = over(img, np.broadcast_to(C(LAMPS[i % 3]), img.shape), g * .85)
+        t = i * np.pi / 6; gx, gy = cx + R * np.cos(t), cy + R * np.sin(t) + 9; c = C(('74346a', '2c5878', '745a44')[i % 3]); cab = (np.abs((xx - gx) / 8) ** 3 + np.abs((yy - gy) / 7) ** 3) < 1; img[cab] = c; img[cab & (yy < gy - 1) & (yy > gy - 5)] = C('1c1c44'); img[(abs(xx - gx) < 9) & (abs(yy - gy + 7) < 1.4)] = c * 1.5
+        lx, ly = cx + (R - 6) * np.cos(t + .26), cy + (R - 6) * np.sin(t + .26); g = np.exp(-((xx - lx) ** 2 + (yy - ly) ** 2) / 9); img = over(img, np.broadcast_to(C(LAMPS[i % 3]), img.shape), g * .55)
     for x, top, w, base, a, b in ((232, 176, 34, 224, '442c60', '342450'), (392, 170, 38, 226, '34305c', '28244c'), (300, 186, 26, 226, '3c2858', '2c2048'), (474, 178, 32, 226, '3c2c60', '2c2450')): tent(img, xx, yy, x, top, w, base, a, b)
     for x, top, w, base, a, b in ((70, 92, 92, 206, '9c3c6c', 'c89478'), (160, 146, 50, 222, '2c6480', '6c5480'), (520, 150, 46, 226, '74346c', '54487c'), (626, 128, 60, 220, '285c80', '6c5c88')): tent(img, xx, yy, x, top, w, base, a, b, .06)
     # strings of lamps, low at the sides and high in the middle

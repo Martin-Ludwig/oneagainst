@@ -1083,6 +1083,7 @@ var visits = []Scene{
 		{Key: "deep", Lines: []string{"Quarry King: Is this how you sit down?", "Ship: I lie still now, so your loadouts stay sorted."}},
 		{Key: "gulls", Lines: []string{"Admiral Puddle: Somebody here is hiding a cup of tea."}},
 	}, quarrel.Slides)},
+	oneEvening,
 	{Key: chairs, Parts: 13, Tells: promise.Key, Slides: slices.Concat([]Slide{
 		{Key: "nest", Lines: []string{"Old Captain: You bowed like that in Case 288, too."}, Button: "Say it"},
 		{Key: "nest", Lines: []string{"Tau: I won your sea for somebody else.", "Old Captain: You were very good that day."}},
@@ -1112,6 +1113,11 @@ var (
 	nextDoor = Scene{Key: "room", Slides: []Slide{
 		{Key: "room", Lines: []string{"Riva: I slept next door and never dared to knock.", "Tau: I would have opened."}},
 	}}
+	// oneEvening says what became of the lake, and whom to look for after its last guard.
+	oneEvening = Scene{Key: "evening_lake", Parts: 12, Slides: []Slide{
+		{Key: "thaw", Lines: []string{"The ice melts, and for one evening there is a lake."}},
+		{Key: "mud", Lines: []string{"Keeper: The Admiral took it all with a teaspoon.", "Lake Queen: It was an evening worth the mud."}},
+	}}
 	// In the quarrel both are right, so it does not end on the same evening.
 	quarrel = Scene{Key: "quarrel", Slides: []Slide{
 		{Key: "quarrel", Lines: []string{"Tau: You knew what I won here, all this time.", "Riva: You were so proud of that day."}},
@@ -1128,6 +1134,7 @@ var additions = []addition{
 	{whomToShow, sixOpening.Key, "Ship: My projector can show any person you miss."},
 	{nextDoor, twoBowls.Key, "This was the room that Riva had rented."},
 	{quarrel, "deep", "This was the evening after the quarry."},
+	{oneEvening, chairs, "This was on the evening after you beat the Lake Queen."},
 }
 
 // lateMakeUp waits for a run after a late quarrel, see afterwards.
@@ -1864,6 +1871,7 @@ var duskSpots = []Spot{
 		{"illusion", "Harbour Master: The thief lives at the opera."},
 		{"mesmer", "Harbour Master: The town fell asleep in the opera."},
 		{"hush", "Harbour Master: Do you hear my bell again?"},
+		{"hush", "Usher: I liked it better before, to be honest."},
 		{"square", "Night Mayor: Nobody measures an evening here."},
 		{"alley", "Ringmaster: I would have paid to see her tail."},
 		{"office", "Night Mayor: The letter S sounds comfortable."},
@@ -1901,7 +1909,8 @@ var lowSpots = []Spot{
 	{Key: "drydock", Name: "Drydock", At: Point{178, 200}, Host: true, Lines: []string{"Keeper: The boats still lift at high tide."}, News: []Hearsay{
 		{"forest", "Keeper: There is a forest where I learned to swim."},
 		{"earth", "Keeper: We dug forty-one harbours for nine boats."},
-		{"frost", "Keeper: He took it all with a teaspoon."},
+		{"earth", "Swimmer: The hill was further left yesterday."},
+		{"frost", "Keeper: I still count the spoons every evening."},
 		{"storm", "Keeper: He never once looked down at my lamp."},
 		{"bath", "Swimmer: It is much wetter than the lawn."},
 		{"square", "Swimmer: Is a lawn still a lawn when it is rolled up?"},
