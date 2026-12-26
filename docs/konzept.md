@@ -14,7 +14,7 @@ Neue Akte entstehen nach dem [Bauplan für Akte](https://claude.ai/artifact/Rngm
 - Erfahrung ist der dauerhafte Fortschritt. Zusätzlich gibt es im Dungeon eine Stufe.
 
 - Das erste Gebiet kostet keine Vorräte.
-- Bei Niederlage ist alles aus dem Lauf verloren.
+- Bei Niederlage sind Gold und Erfahrung des Laufs verloren. Wer den Boss erreicht hat, bekommt trotzdem einen Schritt im Scout-Auftrag.
 - Talentpunkte bleiben und kommen aus dem Level.
 
 ## In 0.2.0 umgesetzt (Startwerte, noch abzustimmen)
@@ -170,7 +170,7 @@ Dazu gehören Bilder: die Karte (ein Maler wie `art/map_dusk.py`, angemeldet in 
 
 **Fortschritt einer Welt (seit 0.41.0):** Ist das Finale geschafft, steht auf der Karte unter dem Namen der Welt, wie viel Prozent man hat (`Profile.Completion`). Daneben stehen Achievements und Skills einzeln, wie „3/6“. Die eine Hälfte der Prozente sind die gefundenen Skills der Welt, die andere ihre Achievements, jedes so weit, wie es gekommen ist. Die Challenges zählen dadurch über „Nothing Left“ mit. Es wird abgerundet, 100 % heißt also wirklich alles. Skills mit Effekten aus späteren Welten zählen nicht (`World.lore`), damit eine fertige Welt fertig bleibt.
 
-**Freischalten:** Ein gewonnener Lauf gibt nur Gold und Erfahrung. Skills finden die Scouts: Jedes Gebiet hat einen Auftrag mit drei Schritten. Ein gewonnener Lauf füllt einen, ein angeheuerter Scout für Gold auch (Preis: das Zehnfache des Goldes je Gegner, etwas weniger als ein Lauf einbringt). Ein fertiger Auftrag bringt ein Booster-Pack mit zwei Skills des Gebiets, danach beginnt er von vorn. Bei Niederlage gibt es keinen Schritt. Außerdem liegt in jedem Pack Material (siehe „Edelsteine“), aber nie Gold. Neue Spieler und alte Spielstände besitzen Blade, Breather, Heavy Swing, Kick und Quick Jab. Poison kommt mit dem ersten Boss dazu, Blood erst mit Bleed.
+**Freischalten:** Ein gewonnener Lauf gibt nur Gold und Erfahrung. Skills finden die Scouts: Jedes Gebiet hat einen Auftrag mit drei Schritten. Jeder Kampf gegen den Boss füllt einen, gewonnen oder verloren, ein angeheuerter Scout für Gold auch (Preis: das Zehnfache des Goldes je Gegner, etwas weniger als ein Lauf einbringt). Ein fertiger Auftrag bringt ein Booster-Pack mit zwei Skills des Gebiets, danach beginnt er von vorn. Wer vor dem Boss verliert oder flieht, bekommt keinen Schritt. Seit 0.58.0 zählt auch der verlorene Kampf: Simulierte langsame Spieler finden dadurch über alle Akte 25 statt 17 Skills (mit Quests 21 statt 12) und spielen höchstens 10 statt 11 Läufe ohne Neues (mit Quests 6 statt 10). Für alle anderen ändert sich nichts. Außerdem liegt in jedem Pack Material (siehe „Edelsteine“), aber nie Gold. Neue Spieler und alte Spielstände besitzen Blade, Breather, Heavy Swing, Kick und Quick Jab. Poison kommt mit dem ersten Boss dazu, Blood erst mit Bleed.
 
 **Booster-Packs (Vorgabe, seit 0.37.0):** Zwei Skills je Pack, beide einzeln aus einer Loottable gezogen (`core/scout.go`, Zahlen in `core/content.go`).
 
@@ -178,7 +178,7 @@ Dazu gehören Bilder: die Karte (ein Maler wie `art/map_dusk.py`, angemeldet in 
 - **Doppelte** werden beim Öffnen zu 4 bis 7 Scrap Parts. 10 Scrap Parts werden sofort zu 1 Schrott, der Rest bleibt gespeichert (`Profile.ScrapParts`).
 - **Aussehen (seit 0.39.0):** Im Spiel heißt das Pack „Lunch tin“: Metall merkt sich, was es oft tut, ein Skill steckt in einer Niete, und die Scouts sammeln abgesprungene Nieten in ihrer Brotdose. „Rivet“ ist nur ein Wort für das Bild, die Skills heißen weiter Skills. Deckel und Aufkleber zeigen das Gebiet (`art/tin.py`, Sprüche der Scouts als `scoutLines` in `core/content.go`, jeder kommt einmal). Ein neues Gebiet braucht dort eine Zeile in `LIDS` und einen Aufkleber, sonst bekommt es einen schlichten Deckel.
 - **Öffnen:** `core/tin.go` plant den Ablauf (Nieten drehen sich, fallen um, Doppelte zerspringen, Parts hüpfen in zehn Kerben), `tin.go` zeichnet ihn. Beschreibung und Knöpfe kommen erst, wenn alles liegt. Ein zweiter Druck springt ans Ende.
-- **Seltene Skills** (`rareSkills`, ein großer Zug je Gebiet außer dem ersten) liegen in keinem Pack. Der Boss des Gebiets lässt sie fallen: beim ersten Sieg mit 10 %, mit jedem weiteren 10 % mehr, spätestens also beim zehnten (`Profile.Hunts`). Im Schnitt dauert das knapp vier Siege. Fehlt ein Effekt dafür, zählen die Siege noch nicht.
+- **Seltene Skills** (`rareSkills`, ein großer Zug je Gebiet außer dem ersten) liegen in keinem Pack. Der Boss des Gebiets lässt sie fallen: beim ersten Sieg mit 10 %, mit jedem weiteren 10 % mehr, spätestens also beim zehnten (`Profile.Hunts`). Im Schnitt dauert das knapp vier Siege. Die Chance des nächsten Siegs steht vor dem Start oben rechts („Rare skill 30%“, `Profile.RareChance`), damit man die Jagd sieht. Fehlt ein Effekt dafür, zählen die Siege noch nicht.
 - **Gemessen** (Simulation, nur gewonnene Läufe, ohne angeheuerte Scouts): Die Hälfte der Skills eines Gebiets hat man nach 4 bis 6 Siegen (vorher 3 bis 6), alle nach 12 bis 16 (vorher 6 bis 9). Schrott gibt es 1,1 statt 1,0 je Sieg. Der erste Akt dauert gleich lang, weil der Rang ihn bestimmt: ein durchschnittlicher Spieler braucht 17 Läufe und findet dabei gut 8 statt knapp 10 Skills.
 
 **Die zwei Helden (seit 0.48.0; Achtung, verrät das Ende von Akt 1):** Tau und Riva stehen beide im Kampf. Es gibt keinen Knopf zum Wechseln, der Skill entscheidet.
