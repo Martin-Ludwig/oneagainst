@@ -41,6 +41,9 @@ def patches(s):
     fl = s.p['flare']
     for x, y, z, out, w, h, m, a in ((2.6, -3.4, 6.4, (.4, 0, 1), 3.2, 3.2, 'moss', 8), (-3.2, -4.4, 6.6, (-.3, 0, 1), 3.0, 3.4, 'plum', -6), (.6, -9.4, 8.0, (.1, 0, 1), 3.6, 2.8, 'sun', -8)):
         k = (2 - y) / 13; one(s.pel + V(x * (1 + .2 * fl) - 1.4 * k - 2.2 * k * fl, y + 1.2 * k * fl, z * (1 + .16 * fl)), out, w, h, m, a, np.eye(3))
+    if s.p.get('holder'):                                            # quilted, with a loop, and scorched at one corner
+        v = V(-4.6 * (1 + .2 * fl) - 1.4, -7.6, 8.4); n = np.array([-.35, 0, 1.]) / 1.06; one(s.pel + v, n, 4.4, 4.4, 'pad', 6, np.eye(3)); o = s.pel + v + n * 1.8; u = np.array([1, 0, .35]) / 1.06; q = lambda x, y: o + u * x + V(0, y, 0)
+        [s.line(q(x, -3.6), q(x, 3.6), hexc('b48c68')) for x in (-1.6, 1.6)]; [s.line(q(-3.6, y), q(3.6, y), hexc('b48c68')) for y in (-1.6, 1.6)]; c.blob(q(3, -3.2) - n * .7, (2.3, 2.2, 1.2), 'scorch'); c.tube([q(-4, 4), q(-5.4, 6.4), q(-3, 5)], [.7], 'pad')
     for t, m, a in ((.45, 'moss', 20), (1.35, 'night', -10)):
         el = s.elbow; at = lerp(s.sh[1], el, t) if t < 1 else lerp(el, s.hands[1], t - 1); o = at + s.Tw @ V(.4, .4, 2.4)
         if t < 1 and s.p.get('knitted'):                             # white wool from Whitecap, and a single red stitch in it
@@ -177,6 +180,7 @@ def draw_patch(p): return rig.render(p | dict(long=True, patch=True, cloth='shor
 def draw_sewn(p): return rig.render(p | dict(long=True, patch=True, cloth='sewn'), BUILD, PATCH, dress)
 def draw_spade(p): return rig.render(p | dict(long=True, patch=True, cloth='half', spade=True), BUILD, PATCH, dress)
 def draw_knit(p): return rig.render(p | dict(long=True, patch=True, cloth='half', spade=True, knitted=True), BUILD, PATCH, dress)
+def draw_holder(p): return rig.render(p | dict(long=True, patch=True, cloth='half', spade=True, knitted=True, holder=True), BUILD, PATCH | {'pad': (R('8c6450', 'c4987c', 'f0d4a8', 'fff0d0'), .1, .1), 'scorch': (R('201418', '3c2428', '5c3c34'), 0, 0)}, dress)
 def draw_daybreak(p): return rig.render(p | dict(long=True, glass=True), BUILD, DAYBREAK, dress)
 
 

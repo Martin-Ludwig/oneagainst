@@ -21,6 +21,14 @@ COURT = MATS | {'suit': (R('10142c', '20284c', '384474', '5c6ca0', '98a8d0'), .1
 VEST = MATS | {'vest': (R('143c34', '24604c', '3c9068', '74c088', 'c0ecb0'), .1, .05), 'pocket': (R('5c4438', '94705c', 'c8a47c', 'f0d8a8'), .1, .08), 'letter': (R('a89890', 'e0d0b8', 'fff4dc', 'ffffff'), 0, .2)}
 
 
+def rustling(s):
+    """A piece of stuff from the caves on her hip. It moves a moment after everything else: rustle says how far behind it is."""
+    c = s.c; w = np.sin((s.p['wind'] - .25) * 2 * np.pi); a = np.radians(96); o = s.pel + s.T @ V(9.6 * np.cos(a) - 1, -1.4, 9.8 * np.sin(a)); q = lambda x, y: o + s.T @ V(x + 1.2 * w * (y / 8) ** 2, -y, 1.4 + .10 * y + .5 * np.sin(y * .9 + 3 * w))
+    for i, (x0, x1) in enumerate(((-4.6, -1.5), (-1.7, 1.7), (1.5, 4.8))): [c.poly([q(x0, y), q(x1, y), q(x1, y + 2.3), q(x0, y + 2.3)], 'silk', normal=(.5 * (i - 1) + .5 * np.sin(y + 3 * w), .3, 1), new=y == 0) for y in (0, 2, 4, 6, 8, 10)]
+    [s.line(q(x, .3) + V(0, 0, .8), q(x, 1.3) + V(0, 0, .8), hexc('90ecd4')) for x in (-4, -2, 0, 2, 4)]
+    if s.p.get('rustle'): [c.tube([q(-7.2 - 2.4 * k, 2 + y) for y in np.linspace(-1.5 * k, 5 + 1.5 * k, 5)], [.3, .9, .3], 'silk') for k in range(2)]
+
+
 def pockets(s):
     """Three large ones on her side and one on her back, and a screw or a letter looks out of each."""
     c = s.c
@@ -114,7 +122,7 @@ def dress(s):
         c.new()
     for y in () if court or p.get('vest') else np.linspace(3.6, 8.6, 5): c.blob(s.at((.5, y, 0)), (w + .1, 1.6, 4.4), 'pants', R=s.Tw, new=False)
     for z in () if court or p.get('vest') else (3.2, -3.2): c.tube([s.at((w, 9, z)), s.at((w - .6, 12.4, z * 1.1)), s.at((-1, 13.6, z * 1.2))], [1.1], 'pants', new=False)
-    if p.get('vest'): c.poly([s.at(v) for v in ((w + .4, 7, .8), (w + 1.1, 12.8, 3), (w + 1.1, 12.8, -3), (w + .4, 7, -.8))], 'shirt', normal=(.5, .4, .6)); c.tube([s.at((-3.6, 13.4, 5)), s.at((-6.6, 12, 0)), s.at((-3.6, 13.4, -5))], [2.2], 'vest'); c.blob(s.at((-3.4, 8, 1.4)), (4.6, 6.6, 6.4), 'vest', R=s.Tw); pockets(s)
+    if p.get('vest'): c.poly([s.at(v) for v in ((w + .4, 7, .8), (w + 1.1, 12.8, 3), (w + 1.1, 12.8, -3), (w + .4, 7, -.8))], 'shirt', normal=(.5, .4, .6)); c.tube([s.at((-3.6, 13.4, 5)), s.at((-6.6, 12, 0)), s.at((-3.6, 13.4, -5))], [2.2], 'vest'); c.blob(s.at((-3.4, 8, 1.4)), (4.6, 6.6, 6.4), 'vest', R=s.Tw); pockets(s); p.get('cave') and rustling(s)
     left = s.arm(-1, 'suit' if court else 'shirt', 'skin', 'skin', 'shirt' if court else None, roll=.86 if court else .2, wrap=.3)
     if court:                                                       # shoulders of somebody else
         for i in (-1, 1): c.hull(s.sh[i] + s.Tw @ V(0, 1.6, 1.2 * i), slab(4.6, 2.6, 5.4, 1.6), 'suit', R=s.Tw)
@@ -143,6 +151,7 @@ def dress(s):
 
 def draw(p): return rig.render(p, BUILD, MATS, dress)
 def draw_vest(p): return rig.render(p | dict(vest=True), BUILD, VEST, dress)
+def draw_cave(p): return rig.render(p | dict(vest=True, cave=True), BUILD, VEST | {'silk': (R('44388c', '6c68c0', '94a8e0', 'b8e8ec', 'f4ffff'), .6, .1)}, dress)
 def draw_court(p): return rig.render(p | dict(court=True), BUILD, COURT, dress)
 
 
