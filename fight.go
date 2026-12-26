@@ -23,6 +23,7 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	view.freed = g.Profile.Beaten(r.Area.Set)
 	view.form, view.pose = formOf(r), poseOf(r)
 	view.boss = r.Enemy.Boss
+	view.nodder, view.voting = r.Enemy.Nodder, r.Enemy.Voting()
 	view.flows(r)
 	view.soured(r.Enemy.Temper)
 	view.slant(r.Enemy.House)
@@ -105,6 +106,7 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 		h.quiet(r.Hall)
 	}
 	h.ringside(r)
+	h.twoOfThem(view, &r.Enemy)
 	h.mood(r)
 	if r.Paused {
 		h.paused(r)
@@ -301,6 +303,7 @@ func (h *hud) duel(view *scene, hero, foe *core.Fighter, overtime int, names boo
 		h.tide(hero)
 		h.ruling(hero.Stamps)
 		h.counter(d, hero)
+		h.applause(d, hero, foe)
 		h.intent(d, foe, hero)
 		h.health(foe, foeX)
 		h.clothed(foe.Hem)
@@ -885,6 +888,7 @@ func (h *hud) skill(f, foe *core.Fighter, i int, x float32, names bool) {
 		h.shine(at, top+94, 130, 60, with(color, 0.6+0.2*pulse(1)))
 		h.mark("star", at, top+102, 2, solid, rl.White)
 	}
+	h.nodded(f, foe, i, at, top)
 	if gem := now.Gem; gem != nil {
 		q := float32(now.Sparkled) / float32(400*time.Millisecond)
 		low := top + 84

@@ -28,7 +28,7 @@ import doormat, sleepwalker, number44
 import custardpie, oldjoke, oldlaugh, squib, straightman
 import paperplane, gluebug, fragile, nightmail, thestring
 import nightboy, quarryprince, sandtower, tablecloth, postsnail, kite, deckchair, napkin, hopperegg
-import undertow, tangle, emptyshell, drifter, somebody, clipper, raisedhand, ringer, speaker, thenod, topiary, turnip, twins, yesbird
+import undertow, tangle, emptyshell, drifter, somebody, clipper, raisedhand, ringer, nextdoor, speaker, thenod, topiary, turnip, twins, yesbird
 import bay, drip, raincoat, paintpot, lightpainter, flagbearer, oldblue
 from raster import Canvas, crag, hexc, rot, slab
 
@@ -460,6 +460,7 @@ if __name__ == '__main__':
             w, h, ox, oy = m.SIZE; figs.append((m.__name__ + state, frames, partial(m.draw, **kw), ox, oy, h))
         figs.append(('somebody', somebody.frames(), somebody.framed, somebody.FOX, somebody.FOY, somebody.FH))
         figs.append(('summerbox', summerbox.frames(), summerbox.framed, summerbox.OX, summerbox.OY, summerbox.H + 40))
+        for name, who in (('neighbour', 'one'), ('neighbour_tall', 'other')): figs.append((name, dict(idle=[dict(nod=b) for b in (0, 1.5, 3, 1.5)], cast=[dict(does='arm')]), partial(nextdoor.figure, who), nextdoor.OX, nextdoor.OY, nextdoor.H))
         for name, fr, fn, ox, oy, h in figs:
             if only and name not in only:
                 go += [f'\t"{name}": {{', old[name].rstrip('\n'), '\t},']; continue

@@ -88,6 +88,8 @@ func (h *hud) hosted(r *core.Run) {
 		h.cup(e.House)
 	case e.Temper != nil && e.Boss:
 		h.tempered(e.Temper)
+	case e.Votes != nil || e.Nodder != nil:
+		h.agreed(r)
 	case r.Lid != nil:
 		h.knitted(e)
 	}

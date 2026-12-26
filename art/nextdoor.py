@@ -66,6 +66,12 @@ POSES = dict(stand={}, paper=dict(paper=True, handR=(13, 27, 6), elbowR=(0, -1, 
              arm=dict(far_long=1.8, handL=(22, 58, -10), far='open', elbowL=(1, -.8, -.6), lean=-3, nod=-6, mouth=True), bowl=dict(bowl=True, handR=(12, 25, 4), handL=(13, 24, -6), elbowR=(-.4, -1, .5), eyes='shut'), ladle=dict(ladle=True, handR=(17, 27, 8), elbowR=(0, -1, .4), nod=6, lean=5), gate=dict(handR=(17, 26, 8), elbowR=(-.2, -1, .4)))
 
 
+def figure(who, p):
+    """The same for the game: with its light and the places where light gathers."""
+    p = dict(p); b, skin, hair, apron = WHO[who]
+    return rig.render(STAND | POSES[p.pop('does', 'stand')] | dict(who=who) | p, dict(b), MATS | dict(skin=(skin, .1, .34), hair=(hair, .1, .08), apron=(apron, .1, .08)), dress)
+
+
 def draw(who='one', does='stand', **kw):
     b, skin, hair, apron = WHO[who]
     return rig.render(STAND | POSES[does] | dict(who=who) | kw, dict(b), MATS | dict(skin=(skin, .1, .34), hair=(hair, .1, .08), apron=(apron, .1, .08)), dress)[0], OX, H - OY

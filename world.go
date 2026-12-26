@@ -23,6 +23,7 @@ type scenery struct {
 	fall   rl.Rectangle   // water that falls far away, with X in its middle
 	eyes   []rl.Vector2   // where something looks out of the dark, the bold ones first
 	blue   string         // the picture of a second sky that comes in from the right
+	votes  bool           // everybody there raises a hand now and then, <layers>_votes_far
 	twice  bool           // the ground looks different from the second trip on, <layers>_two_ground
 	freed  bool           // there is a second sky for the time after it was won, <layers>_home_far
 	flower string         // stands for the life of a foe
@@ -815,6 +816,42 @@ func init() { // the shelf is blue and still, and somebody has left a light on
 	sceneries["The Quiet Shelf"], sceneries["Shelf with a lamp"], sceneries["Edge of the shelf"] = shelf, lamp, edge
 }
 
+func init() { // Evenfield is tidy, and whatever stands on one side stands on the other one as well
+	plot := scenery{
+		layers: "evenplot", early: rl.Vector2{X: 320, Y: 286}, light: [2]rl.Color{rl.White, rl.White},
+		day: [3][2]rl.Color{
+			{rl.White, rl.White},
+			{rl.White, rl.White},
+			{{R: 255, G: 244, B: 226, A: 255}, {R: 255, G: 246, B: 230, A: 255}},
+		},
+		night:  rl.Color{R: 56, G: 64, B: 124, A: 255},
+		rays:   [2]float32{0.4, 0.55},
+		flower: "ticket", petals: [2]rl.Color{{R: 255, G: 250, B: 232, A: 255}, {R: 140, G: 204, B: 180, A: 255}},
+		bloom: rl.Color{R: 232, G: 248, B: 220, A: 255}, soul: rl.Color{R: 240, G: 252, B: 236, A: 255},
+		stands: evenplotStands, stairs: "Overgrown",
+		air: []weather{{count: 16, vx: -6, vy: 3, size: 4, color: rl.Color{R: 255, G: 252, B: 236, A: 255}, flicker: 1}}, // petals of the arches
+	}
+	wild := plot
+	wild.layers, wild.stands, wild.stairs, wild.early = "evenplot_wild", evenplot_wildStands, "", rl.Vector2{}
+	street := plot
+	street.layers, street.stands, street.stairs, street.early = "evenstreet", evenstreetStands, "Back Doors", rl.Vector2{}
+	back := street
+	back.layers, back.stands, back.stairs = "evenback", evenbackStands, ""
+	floor := plot
+	floor.layers, floor.stands, floor.stairs, floor.votes, floor.early = "evenhall", evenhallStands, "Balcony", true, rl.Vector2{}
+	floor.night = rl.Color{R: 60, G: 44, B: 104, A: 255}
+	floor.air = []weather{{count: 14, vx: -3, vy: -4, size: 3, color: rl.Color{R: 255, G: 240, B: 208, A: 255}, glows: true, flicker: 1.2}} // dust that nobody mentions
+	rail := floor
+	rail.layers, rail.stands, rail.stairs = "evenrail", evenrailStands, ""
+	bed := plot
+	bed.layers, bed.stands, bed.stairs, bed.early = "evenbed", evenbedStands, "", rl.Vector2{}
+	bed.night = rl.Color{R: 60, G: 48, B: 108, A: 255}
+	sceneries["The Shared Garden"], sceneries["Overgrown"] = plot, wild
+	sceneries["Hedge Street"], sceneries["Back Doors"] = street, back
+	sceneries["The Quiet Parliament"], sceneries["Balcony"] = floor, rail
+	sceneries["The Second Gate"] = bed
+}
+
 func sceneryOf(area string) scenery {
 	if s, ok := sceneries[area]; ok {
 		return s
@@ -1012,6 +1049,15 @@ var looks = map[string]look{
 	"Night Mayor, aged seven": {"nightboy", rl.White},
 	"Quarry Prince, aged six": {"quarryprince", rl.White},
 	"The Tablecloth":          {"tablecloth", rl.White},
+	"Hedge Clipper":           {"clipper", rl.White},
+	"Turnip":                  {"turnip", rl.White},
+	"Yes-Bird":                {"yesbird", rl.White},
+	"Doorbell":                {"ringer", rl.White},
+	"Raised Hand":             {"raisedhand", rl.White},
+	"The Topiary":             {"topiary", rl.White},
+	"The Twins Next Door":     {"twins", rl.White},
+	"Madam Speaker":           {"speaker", rl.White},
+	"The Nod":                 {"thenod", rl.White},
 	"Tangle":                  {"tangle", rl.White},
 	"Empty Shell":             {"emptyshell", rl.White},
 	"Drifter":                 {"drifter", rl.White},
@@ -1095,7 +1141,7 @@ var rings = map[string]float32{"locust": 108, "mother": 113, "lich": 113, "manti
 	"packer": 118, "stocktaker": 113, "stopper": 118, "claimant": 118, "claimant_3": 118, "claimant_2": 113, "claimant_1": 100,
 	"sirshovel": 113, "echo": 113, "kingant": 118, "number44": 118, "lifeguard": 113, "nanaflake": 118,
 	"nightboy": 100, "quarryprince": 104, "tablecloth": 113, "postsnail": 118,
-	"nightmail": 100, "thestring": 100, "thestring_quick": 100, "thestring_slow": 100}
+	"topiary": 113, "twins": 113, "speaker": 113, "thenod": 118, "nightmail": 100, "thestring": 100, "thestring_quick": 100, "thestring_slow": 100}
 
 func ringOf(figure string) float32 {
 	switch {

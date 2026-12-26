@@ -89,6 +89,7 @@ func (s *scene) draw(hero, foe *core.Fighter, progress float32) {
 	}
 	s.drawCabinet(foe)
 	s.drawTower()
+	s.drawNeighbours()
 	s.drawCrate()
 	s.drawCompany(&s.foe, ff, foe)
 	s.drawCompany(&s.hero, hf, hero)

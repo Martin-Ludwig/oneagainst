@@ -63,6 +63,9 @@ func (f *Fighter) patience() int {
 	return nodsToRise
 }
 
+// NodsCount is how many nods foe can stand: with one more it gets up.
+func NodsCount(foe *Fighter) int { return foe.patience() - 1 }
+
 // Agree reports whether everybody nods where the skills of s live.
 func Agree(s *Set) bool {
 	w := WorldOf(Area{Set: s})
@@ -158,6 +161,9 @@ type Hedge struct {
 }
 
 func (h *Hedge) turns() bool { return h.Shape == Turning || h.Shape == TurningBack }
+
+// Turned is how far it is on its way to the other side, from 0 to 1.
+func (h *Hedge) Turned() float32 { return min(float32(h.Clock)/float32(hedgeTurns), 0.99) }
 
 func (h *Hedge) still() bool { return h != nil && (h.Stuck > 0 || h.turns()) }
 
