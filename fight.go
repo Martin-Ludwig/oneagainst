@@ -38,6 +38,7 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 		progress = view.morning
 	}
 	view.floor = func() { h.stamped(r.Stamps) }
+	view.gladly(r)
 	view.draw(hero, foe, progress)
 	view.floor = nil
 	h.shade()
@@ -62,8 +63,11 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	if r.Hall != nil {
 		view.audience(r.Hall, h)
 	}
-	if view.here.crowd == "buckets" {
+	switch view.here.crowd {
+	case "buckets":
 		view.buckets(r)
+	case "bigstamp":
+		view.approved(foe)
 	}
 	h.hidden = r.Enemy.Hides()
 	h.duel(view, hero, foe, r.Enemy.Overtime, g.Profile.Rank == 1)
@@ -864,7 +868,9 @@ func (h *hud) energy(f *core.Fighter) {
 func (h *hud) result(g *core.Game, r *core.Run) {
 	in := smooth(float32(r.Ended) / float32(500*time.Millisecond))
 	if r.Outcome == core.Won {
-		if r.Area.Hall {
+		if r.Area.Won != "" {
+			h.text(r.Area.Won, 320, 52, 5, 0.5, with(rl.White, in))
+		} else if r.Area.Hall {
 			h.text(core.TextGoodNight, 320, 48, 7, 0.5, with(rl.White, in))
 		} else if r.Area.Duel { // nobody has won
 			h.text(fmt.Sprintf(core.TextGotAway, r.Area.Boss.Name), 320, 52, 5, 0.5, with(rl.White, in))
@@ -903,6 +909,9 @@ func (h *hud) result(g *core.Game, r *core.Run) {
 		last, z := core.TextRunLost, float32(3)
 		if r.Area.Duel && !r.Area.Hall { // the one who won has the last word
 			last, z = r.Area.Boss.Name+": "+core.TextMoreLots, 2
+		}
+		if r.Area.Lost != "" {
+			last, z = r.Area.Lost, 2
 		}
 		h.text(last, 320, 346, z, 0.5, with(rl.Color{R: 207, G: 198, B: 214, A: 255}, in))
 	}

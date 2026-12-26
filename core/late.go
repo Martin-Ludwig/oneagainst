@@ -39,7 +39,7 @@ func (p *Profile) missed() []Scene {
 // all, and the end of the quarrel for whoever had finished that act before there was one,
 // so that a run lies between the two.
 func (p *Profile) afterwards() []Scene {
-	if !p.Duo() {
+	if p.alone() {
 		return []Scene{firstFist}
 	}
 	if p.saw(quarrel) && p.has(chairs) {
