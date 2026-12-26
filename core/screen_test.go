@@ -36,6 +36,9 @@ func beat(t *testing.T, g *Game, area int) *Run {
 	r := g.Screen.(*Run)
 	r.Stage = r.Area.Stages - 1
 	r.nextStage()
+	if r.Speaking() {
+		r.heard()
+	}
 	r.Enemy.HP = 0
 	wait(g, continueAfter+2*frame)
 	if r.Outcome != Won {

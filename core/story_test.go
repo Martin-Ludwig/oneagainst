@@ -56,6 +56,27 @@ func TestSlidesHaveAtMostTwoLines(t *testing.T) {
 	}
 }
 
+// Whoever knows only an older prologue sees the new one once, behind the title.
+func TestOldPlayersSeeTheNewPrologueOnce(t *testing.T) {
+	store := &memStore{data: []byte(`{"rank":3}`)}
+	for _, want := range []bool{true, false} {
+		g := NewGame(Options{Store: store})
+		g.Open()
+		g.Update(Input{Confirm: true}, 0)
+		_, told := g.Screen.(*Story)
+		if told != want {
+			t.Fatalf("prologue %v, want %v", told, want)
+		}
+		if told {
+			wait(g, slideAfter+frame)
+			g.Update(Input{Back: true}, 0)
+			if _, still := g.Screen.(*Story); still || g.Profile.Rank != 3 {
+				t.Errorf("%T with rank %d after it", g.Screen, g.Profile.Rank)
+			}
+		}
+	}
+}
+
 // A second press of B right after a screen must not take away a scene for good.
 func TestNoStrayPressSkipsAScene(t *testing.T) {
 	for name, in := range map[string]Input{"B": {Back: true}, "Skip": {Tap: &Point{600, 20}}} {

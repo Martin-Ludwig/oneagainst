@@ -8,7 +8,7 @@ func TestTitleComesFirst(t *testing.T) {
 	for name, in := range map[string]Input{
 		"tap": {Tap: &Point{320, 240}}, "A": {Confirm: true}, "B": {Back: true}, "start": {Pause: true}, "X": {Key: KeyX},
 	} {
-		for _, store := range []Store{nil, &memStore{}} {
+		for _, store := range []Store{&memStore{data: []byte(`{"seen":["` + prologueKey + `"]}`)}, &memStore{}} {
 			g := NewGame(Options{Store: store})
 			first := g.Screen
 			g.Open()

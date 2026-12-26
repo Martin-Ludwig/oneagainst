@@ -68,6 +68,13 @@ def case():
     s.sprite(*champion('wind', 3), 186, 290, shadow=.3, tint=warm); s.sprite(*masked('lower', 2), 454, 290, shadow=.3, tint=warm); dark(s); return s
 
 
+def tiebreaker():
+    """The ship stands in the meadow with the ring in front of it, and its champion is ready."""
+    s = place('meadow', sky=(.62, .58, .86), land=(.60, .58, .80), rays=.3); c = ship.ship(ship.ORDER, turn=ship.TURN, legs=False, words=False); c.cut(ship.ROW); tint = np.array([.86, .84, .98])
+    s.sprite(ship.finish(c), 150, ship.ROW, 330, 268, tint=tint); s.sprite(ship.earth(), 150, 10, 330, 268, tint=tint); s.glow(96, 190, 150, 170, '54b8f4', .4); ring(s, .8)
+    s.sprite(*champion('wind', 3), 320, 306, shadow=.3, tint=np.array([1, .95, .92])); dark(s); return s
+
+
 def gong():
     s = night((), (.46, .48, .70)); ring(s, .55, 13)
     for k in range(13):                                                # thirteen strokes, thirteen parts, each as far from the next
@@ -83,6 +90,15 @@ def landing():
     s = place('meadow', **DUSK, rays=.6); c = ship.ship((), turn=ship.TURN, legs=False, words=False); c.cut(ship.ROW); tint = np.array([1, .88, .88])
     s.sprite(ship.finish(c), 150, ship.ROW, 300, 286, tint=tint); s.sprite(ship.earth(), 150, 10, 300, 286, tint=tint); s.glow(396, 214, 120, 150, 'ffb060', .3)
     s.sprite(*champion('rest', 1), 500, 296, flip=True, shadow=.4, tint=np.array([1, .92, .90])); dark(s); return s
+
+
+def carried():
+    """People found the parts and take them home, while he is still looking for the door."""
+    s = place('meadow', **DUSK, rays=.6); tint = np.array([1, .90, .88]); parts = np.asarray(Image.open(f'{ASSETS}/parts.png').convert('RGBA'))
+    for (x0, y0, x1, y1), x, y in (((72, 97, 158, 183), 256, 238), ((137, 186, 193, 260), 416, 238), ((97, 0, 166, 95), 556, 268)):      # hatch, scanner and hearth
+        img = parts[y0:y1, x0:x1]; s.sprite(img, img.shape[1] // 2, img.shape[0], x, y, 1, tint=tint)
+    for name, x, y, n in (('locust', 268, 318, 0), ('mantis', 420, 316, 0), ('wick', 536, 324, 0), ('wick', 576, 324, 2)): s.sprite(*figure(name, 'idle', n), x, y, 1, True, shadow=.4, tint=tint)
+    i, ox, oy = champion('rest', 1); s.sprite(i, ox, oy, 96, 330, 2, shadow=.4, tint=tint); dark(s, 340, 390); return s
 
 
 def visit():
@@ -254,9 +270,9 @@ def notice():
     d = np.hypot(xx - 396, yy - 408); s.a[(abs(d - 36) < 2.4) | (abs(d - 28) < 1.4)] = hx('c83848'); s.text('400', 396, 402, 'c83848', 2, None, True); s.a[190:212, 314:342] = hx('e8dca0'); return s
 
 
-SIZES = dict(takeoff=1)                                                 # the others are half as large
+SIZES = dict(takeoff=1, carried=1)                                                 # the others are half as large
 NAMES = dict(friend='friend_', bell='bell_', moth='moth_')                              # the figure or the thing has the name already
-ALL = ('case', 'gong', 'landing', 'visit', 'shadow', 'chairs', 'friend', 'scarf', 'escape', 'mask', 'duo', 'bowl', 'takeoff', 'notice')
+ALL = ('case', 'tiebreaker', 'gong', 'landing', 'carried', 'visit', 'shadow', 'chairs', 'friend', 'scarf', 'escape', 'mask', 'duo', 'bowl', 'takeoff', 'notice')
 
 
 def one(n):
