@@ -65,6 +65,12 @@ func (h *hud) hosted(r *core.Run) {
 		h.carrots(e, e.Shaky(&r.Hero))
 	case e.Whistle != nil:
 		h.whistle(e.Whistle)
+	case e.Paint != nil:
+		h.wetPaint(e.Paint)
+	case e.Flag != nil:
+		h.pole(e, &r.Hero)
+	case e.Slosh != nil:
+		h.wave(e.Slosh)
 	case r.Lid != nil:
 		h.knitted(e)
 	}
@@ -278,6 +284,10 @@ func (s *scene) drawDrift(foe, hero *core.Fighter) {
 		return
 	}
 	x, fade := a.home+a.x-a.knock*a.dir, a.presence(foe)
+	if d.runs {
+		d.washed(a.fig.base, s.picture(a, foe, hero), x, groundY, fade)
+		return
+	}
 	if d.ground != "" {
 		d.splashed(a.fig.base, s.picture(a, foe, hero), x, groundY, fade)
 	}

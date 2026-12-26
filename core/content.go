@@ -381,6 +381,8 @@ var Gems = []Gem{
 	{Set: setByID("july"), Stone: "Citrine", Talk: "A bit of July got stuck in it.", Text: "%d burn", Effect: Effect{Do: doApply, Status: Burn, Amount: 1, To: byFoe}},
 	{Set: setByID("kitchen"), Stone: "Sunstone", Talk: "It stood next to an oven for years.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
 	{Set: setByID("crystal"), Stone: "Agate", Talk: "Hold it to your ear and be patient.", Text: "Haste for %d seconds", Effect: Effect{Do: doApply, Status: Haste, Amount: 2, To: bySelf}},
+	{Set: setByID("shore"), Stone: "Milk Quartz", Talk: "White outside, and it will not say more.", Text: "Regen for %d second", Effect: Effect{Do: doApply, Status: Regen, Amount: 1, To: bySelf}},
+	{Set: setByID("paint"), Stone: "Tanzanite", Talk: "Blue, or not, ask me tomorrow.", Text: "%d shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 2, To: bySelf}},
 }
 
 // The rules of the bar combat.
@@ -444,6 +446,7 @@ var effectTexts = map[Status]string{
 	Cracked: "Every hit hurts the foe more.",
 	Burn:    "Hurts every second, and new Burn makes it last.",
 	Slow:    "Everything the foe does takes longer.",
+	Regen:   "You heal a little every second.",
 }
 
 // statusTexts say exactly what a status does, for the info about a skill. The
@@ -598,6 +601,9 @@ var sleepers = map[string]sleeper{
 
 	"storm_rain": {[]Status{Regen}, "Heal 18. Finished early: heal 6 more."},
 	"storm_eye":  {[]Status{Haste}, "Hit for 20."},
+
+	"shore_tea":       {[]Status{Regen}, "Heal 16."},
+	"shore_driftwood": {[]Status{Regen}, "Shield 8."},
 }
 
 // What goes first when only some can be removed.
@@ -651,6 +657,8 @@ var scoutLines = map[string]string{
 	"july":      "A seal watched me the whole time.",
 	"kitchen":   "Both bakers say the tin was theirs.",
 	"crystal":   "I called for a tin, and one rolled out.",
+	"shore":     "I found the tin because it was not white.",
+	"paint":     "I have no word for the colour of this tin.",
 }
 
 // packLots is the loot table of the booster packs: how many lots a skill of each kind
@@ -670,6 +678,7 @@ var rareSkills = []string{
 	"parcel_heavy", "mail_return", "freight_express",
 	"doors_load", "noses_drop", "july_flop",
 	"kitchen_iron", "crystal_geode",
+	"shore_wave", "paint_tins",
 }
 
 // Pieces is what the heroes wear, one piece for each skill of a loadout.
@@ -801,29 +810,30 @@ func init() {
 // name, its enemies and the skills to find there come from its set.
 type Area struct {
 	*Set
-	Supplies int    // cost to enter
-	Rank     int    // rank needed to enter
-	Parts    int    // of the ship needed to enter
-	After    string // the area whose boss has to be beaten before, maybe none
-	Quest    string // the quest of the host that has to be done before, maybe none
-	Stages   int
-	Gold     int         // per enemy
-	Cold     int         // so much percent harder the foes strike until the player knows Burn
-	Teaches  Status      // the effect the player learns from the first victory, maybe none
-	Instead  string      // the key of a challenge that opens what comes next as well as the boss does, maybe none
-	Won      string      // what is written over a victory instead of the usual words
-	Lost     string      // the same for a defeat
-	Alone    bool        // one champion for each side: his partner only watches
-	Duel     bool        // only one fight, against somebody who gets away
-	Hall     bool        // it is fought before an audience, see Hall
-	Rescue   bool        // the finale of the first saga, see rescue
-	Lid      bool        // the finale on the market, see Lid
-	Search   bool        // one box has to be found before the first trip
-	Guests   []EnemyKind // old friends from other areas who fight here as well
-	Rules    []Rule      // that are stamped on the floor there, see Stamps
-	Forks    Forks       // where the road splits, see Fork
-	Opening  Scene       // before the first trip: who waits there and what the fight is about, maybe none
-	Words    []string    // what is said before the first fight with the boss, one line for every press
+	Supplies  int    // cost to enter
+	Rank      int    // rank needed to enter
+	Parts     int    // of the ship needed to enter
+	After     string // the area whose boss has to be beaten before, maybe none
+	Quest     string // the quest of the host that has to be done before, maybe none
+	Stages    int
+	Gold      int         // per enemy
+	Cold      int         // so much percent harder the foes strike until the player knows Burn
+	Teaches   Status      // the effect the player learns from the first victory, maybe none
+	Unspoiled bool        // and its foes do without it until then
+	Instead   string      // the key of a challenge that opens what comes next as well as the boss does, maybe none
+	Won       string      // what is written over a victory instead of the usual words
+	Lost      string      // the same for a defeat
+	Alone     bool        // one champion for each side: his partner only watches
+	Duel      bool        // only one fight, against somebody who gets away
+	Hall      bool        // it is fought before an audience, see Hall
+	Rescue    bool        // the finale of the first saga, see rescue
+	Lid       bool        // the finale on the market, see Lid
+	Search    bool        // one box has to be found before the first trip
+	Guests    []EnemyKind // old friends from other areas who fight here as well
+	Rules     []Rule      // that are stamped on the floor there, see Stamps
+	Forks     Forks       // where the road splits, see Fork
+	Opening   Scene       // before the first trip: who waits there and what the fight is about, maybe none
+	Words     []string    // what is said before the first fight with the boss, one line for every press
 
 	Challenges []Challenge
 }
@@ -832,7 +842,7 @@ type Area struct {
 func (a Area) Reward() int { return a.Gold * challengeGold }
 
 // allAreas lists every area in the order they unlock.
-var allAreas = slices.Concat(homeAreas, depotAreas, augustAreas, roundsAreas)
+var allAreas = slices.Concat(homeAreas, depotAreas, augustAreas, roundsAreas, bayAreas)
 
 // homeAreas are those of the first four worlds.
 var homeAreas = []Area{
@@ -1041,7 +1051,7 @@ var (
 	duskAreas  = allAreas[6:9:9]
 	lowAreas   = allAreas[9:13:13]
 	caseAreas  = allAreas[13:16:16]
-	Areas      = allAreas[:24:24]
+	Areas      = allAreas[:26:26]
 )
 
 // finds are what the bosses give back, in the order of the areas. Those of the first world
@@ -1082,7 +1092,7 @@ var finds = slices.Concat([]Part{
 		Speaker: "Miss Beige", Line: "Nobody laughs at you when you are beige."},
 	{Key: "file", Area: "office", Name: "File", Clue: "Page 13, the fee: This page has been removed.",
 		Speaker: "The Archivist", Line: "I had it in my left cheek, it is a bit damp."},
-}, depotFinds, augustFinds, roundsFinds)
+}, depotFinds, augustFinds, roundsFinds, bayFinds)
 
 // Parts are those of them that the ship needs.
 var Parts = finds[:shipParts:shipParts]
@@ -1093,7 +1103,8 @@ var voices = []string{HeroName, PartnerName, textShip, TextTrader, TextSmith, te
 	"Admiral Puddle", "Choir Leader", "Keeper", "Swimmer", "Inspector Stamp",
 	"Emil", "Old man", "Sign", "Board", "The Old Gavel", "Grandpa Hopper", "Full Bellows", "Oldest Zombie",
 	"Little one", "Postmaster Snail", "Visitor",
-	"Baker", "Other baker", "Old Oven", "Echo", "Old woman"}
+	"Baker", "Other baker", "Old Oven", "Echo", "Old woman",
+	"Mayor", "Painter", "Flag Bearer"}
 
 // prologueKey is how it is saved that the prologue was seen. When the prologue has
 // changed so much that old players should see it once more, it gets another number.
@@ -1265,7 +1276,7 @@ var evenings = append([]lineOfDay{
 	{Key: "any_jar", Lines: []string{"Tau: Can your arm open this jar?", "Riva: It can, but the jar has to ask."}, When: (*Profile).settled},
 	{Key: "any_socks", Lines: []string{"Tau: My socks were not broken.", "Riva: One of them looked a little thoughtful."}, When: (*Profile).settled},
 	{Key: "any_dishes", Lines: []string{"Tau: I will do the dishes today.", "Riva: You said the same on Tuesday."}, When: (*Profile).settled},
-}, slices.Concat(augustEvenings, roundsEvenings)...)
+}, slices.Concat(augustEvenings, roundsEvenings, bayEvenings)...)
 
 // mornings say where the supplies come from.
 var mornings = append([]lineOfDay{
@@ -1280,7 +1291,7 @@ var mornings = append([]lineOfDay{
 	{Key: "morning_clock", Lines: []string{"Riva: I mended a clock, and they paid in food."}, When: (*Profile).settled},
 	{Key: "morning_thanks", Lines: []string{"Tau: Somebody I said yes to says thank you."}},
 	{Key: "morning_cold", Lines: []string{"Ship: This stood in front of both of your doors."}, Averse: true},
-}, slices.Concat(augustMornings, roundsMornings)...)
+}, slices.Concat(augustMornings, roundsMornings, bayMornings)...)
 
 // halfABlanket is what the two of them look like after lostInARow lost runs.
 var halfABlanket = Slide{Key: "doze"}
@@ -1468,6 +1479,7 @@ var outfits = []outfit{
 	{scene: "glass", figure: "hero_knit"},
 	{scene: ovenHome.Key, figure: "hero_holder"},
 	{scene: echoHome.Key, figure: "partner_cave", hers: true},
+	{scene: bayEnding.Key, figure: "hero_skies"},
 }
 
 // duskArrival is the first flight to Long Dusk.
@@ -1921,6 +1933,8 @@ var greenSpots = []Spot{
 			{"july", "Smith: The baby blows a whistle now."},
 			{"thaw", "Lookout: One white star has a green dot."},
 			{"kitchen", "Smith: I have never met an oven with feelings."},
+			{"shore", "Lookout: One star has no colour, or a new one."},
+			{"skies", "Trader: I sold a tin of Almost as nearly full."},
 			{"dawn", "Lookout: I saw your ship fly past the moon."},
 			{"dawn", "Smith: The baby waved at your ship."},
 			{"dawn", "Trader: Bring me something rare when you fly."},
@@ -1969,6 +1983,7 @@ var duskSpots = []Spot{
 		{"noses", "Ringmaster: My clowns want real noses now."},
 		{"july", "Night Mayor: A whole July in one night, how rude."},
 		{"thaw", "Harbour Master: Somebody rented a room for a tan."},
+		{"skies", "Night Mayor: I always said that stripe was Almost."},
 	}},
 	{Key: "pillow", Name: "Roof pillow", At: Point{282, 262}, Stop: &Stop{
 		Before: "shadow", At: Point{306, 276}, Touch: Point{290, 268}, Gold: 60,
@@ -1999,7 +2014,7 @@ var duskSpots = []Spot{
 // lowSpots are the spots of Low Tide, where a sea used to be. The road starts at the
 // lighthouse on the old shore and ends at the lowest point.
 var lowSpots = []Spot{
-	{Key: "shore", Name: "Tiebreaker", At: Point{76, 178}},
+	{Key: "lowshore", Name: "Tiebreaker", At: Point{76, 178}},
 	{Key: "drydock", Name: "Drydock", At: Point{178, 200}, Host: true, Lines: []string{"Keeper: The boats still lift at high tide."}, News: []Hearsay{
 		{"forest", "Keeper: There is a forest where I learned to swim."},
 		{"earth", "Keeper: We dug forty-one harbours for nine boats."},
@@ -2167,6 +2182,7 @@ var Worlds = []World{
 	depot,
 	august,
 	rounds,
+	bay,
 }
 
 // The boss rush, see rush.go.
@@ -2393,12 +2409,12 @@ var Regions = []Region{
 	{Name: "Far Stars", Planets: []Planet{
 		{Key: "august", At: Point{72, 306}, Veil: "small"},
 		{Key: "rounds", At: Point{152, 186}, Veil: "moon"},
-		{At: Point{238, 312}, Veil: "small"},
+		{Key: "bay", At: Point{238, 312}, Veil: "small"},
 		{At: Point{312, 150}, Veil: "small"},
 		{At: Point{352, 270}, Veil: "ring"},
 		{At: Point{456, 336}, Veil: "small"},
 		{At: Point{436, 166}, Veil: "moon"},
 		{At: Point{548, 246}, Veil: "small"},
 		{At: Point{580, 126}, Veil: "small"},
-	}, Sites: []Site{{World: "august", Planet: 0}, {World: "rounds", Planet: 1}, {Planet: 2}, {Planet: 3}, {Planet: 4}, {Planet: 5}, {Planet: 6}, {Planet: 7}, {Planet: 8}}},
+	}, Sites: []Site{{World: "august", Planet: 0}, {World: "rounds", Planet: 1}, {World: "bay", Planet: 2}, {Planet: 3}, {Planet: 4}, {Planet: 5}, {Planet: 6}, {Planet: 7}, {Planet: 8}}},
 }

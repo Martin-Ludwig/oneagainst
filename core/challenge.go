@@ -46,6 +46,9 @@ type Deeds struct {
 	Bites      int // carrots that were knocked out of a paw
 	Cued       int // moves that landed right after the whistle
 	Cooled     int // times the oven was cooled down well
+	Rubbed     int // moves that landed on wet paint
+	Lowered    int // times the flag came down
+	Waves      int // that healed the fighter
 	Loud       int // perfects, interruptions, big moves that landed and follow-ups used
 }
 
@@ -460,11 +463,12 @@ func (r *Run) watch(cleared bool) {
 	tally := p.Tallies[world.ID]
 	p.Cooled += r.Hero.Deeds.Cooled - r.cooled
 	r.cooled = r.Hero.Deeds.Cooled
-	d := deed{foe: cleared, won: r.won(), perfects: r.Hero.Deeds.Perfects - r.perfects, stopped: r.Hero.Deeds.Stopped - r.stopped, loud: r.Hero.Deeds.Loud - r.loud, knocks: r.Hero.Deeds.Knocks - r.knocks, broken: r.Hero.Deeds.Broken - r.broken, forks: r.walked}
+	d := deed{foe: cleared, won: r.won(), perfects: r.Hero.Deeds.Perfects - r.perfects, stopped: r.Hero.Deeds.Stopped - r.stopped, loud: r.Hero.Deeds.Loud - r.loud, knocks: r.Hero.Deeds.Knocks - r.knocks, broken: r.Hero.Deeds.Broken - r.broken, points: r.Hero.Deeds.Landed + r.Hero.Deeds.Clean - r.points, forks: r.walked}
 	if r.Enemy.Boss {
 		r.bossStops += d.stopped
 	}
 	tally.Perfects += d.perfects
+	r.points += d.points
 	r.perfects, r.stopped, r.loud, r.knocks, r.broken, r.walked = r.Hero.Deeds.Perfects, r.Hero.Deeds.Stopped, r.Hero.Deeds.Loud, r.Hero.Deeds.Knocks, r.Hero.Deeds.Broken, 0
 	if cleared {
 		tally.Foes++

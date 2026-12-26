@@ -40,11 +40,14 @@ type scene struct {
 	layers  map[string]*layers // of this place, and of the postcards while they are shown
 
 	now       time.Duration
-	still     bool   // the fight is paused
-	freed     bool   // what was kept here has gone home
-	form      string // how the foe looks now, see formOf
-	pose      string // what it does as long as it neither strikes nor is hurt
-	nap       bool   // the foe sleeps in the middle of it
+	still     bool        // the fight is paused
+	freed     bool        // what was kept here has gone home
+	slosh     *core.Slosh // the bay is too small for the foe, maybe not
+	tide      float32     // where the second sky begins
+	lean      float32     // to which side the water runs, from -1 to 1
+	form      string      // how the foe looks now, see formOf
+	pose      string      // what it does as long as it neither strikes nor is hurt
+	nap       bool        // the foe sleeps in the middle of it
 	pace      pace
 	hero, foe actor
 	pair      pair
@@ -76,6 +79,7 @@ type scene struct {
 type layers struct {
 	far, home, mid, ground, near, rays, lava rl.Texture2D  // home is the sky of a place that was freed
 	rough                                    rl.Texture2D  // the ground of the harder road
+	blue                                     rl.Texture2D  // a second sky
 	seen                                     time.Duration // when they were drawn last
 }
 
@@ -232,6 +236,9 @@ func (s *scene) layersOf(place *scenery) *layers {
 		if place.drift.ground != "" {
 			l.rough = loadTexture(place.drift.ground, rl.FilterBilinear)
 		}
+		if place.blue != "" {
+			l.blue = loadTexture(place.blue, rl.FilterPoint)
+		}
 		if place.freed {
 			l.home = loadTexture(place.layers+"_home_far", rl.FilterPoint)
 		}
@@ -256,7 +263,7 @@ func (s *scene) forget(after time.Duration) {
 		if name == s.here.layers || s.now-l.seen < after {
 			continue
 		}
-		for _, t := range [...]rl.Texture2D{l.far, l.home, l.mid, l.ground, l.near, l.rays, l.lava, l.rough} {
+		for _, t := range [...]rl.Texture2D{l.far, l.home, l.mid, l.ground, l.near, l.rays, l.lava, l.rough, l.blue} {
 			if t.ID > 0 {
 				rl.UnloadTexture(t)
 			}
@@ -297,9 +304,17 @@ func (s *scene) follow(hero, foe *core.Fighter, stage int) {
 		l := lookIn(s.visits.Place, foe.Name)
 		s.stage, s.fights = stage, foe
 		s.foe = actor{fig: s.figure(l.figure), tint: l.tint, ring: ringOf(l.figure), home: foeX, dir: -1, hp: 1, x: 190, flowers: 10}
-		s.morning = 1
+		s.morning, s.tide, s.lean = 1, borders[0], 0
 	}
 	s.changePlaces(hero, dt)
+	if w := s.slosh; w != nil {
+		side := float32(1)
+		if w.Hero {
+			side = -1
+		}
+		s.foe.home = approach(s.foe.home, berths[min(w.Small, len(berths)-1)], 3, dt)
+		s.tide, s.lean = approach(s.tide, borders[min(w.Small, len(borders)-1)], 1.5, dt), approach(s.lean, side, 6, dt)
+	}
 	s.act(&s.hero, &s.foe, hero, foe, dt)
 	s.act(&s.foe, &s.hero, foe, hero, dt)
 	s.takeForm(foe)

@@ -22,6 +22,7 @@ type scenery struct {
 	lava   [2]float32     // the same for the glow in the ground; without it there is no _lava
 	fall   rl.Rectangle   // water that falls far away, with X in its middle
 	eyes   []rl.Vector2   // where something looks out of the dark, the bold ones first
+	blue   string         // the picture of a second sky that comes in from the right
 	freed  bool           // there is a second sky for the time after it was won, <layers>_home_far
 	flower string         // stands for the life of a foe
 	petals [2]rl.Color    // that fall from it
@@ -44,6 +45,8 @@ type drift struct {
 	speed       float32  // of what is in the air, in pixels per second; less than 0 rises, 0 is nothing
 	ground      string   // the picture of another floor, whose dirt also sticks to the foe
 	dims        rl.Color // the light on everything, where the harder road is a dark one
+	runs        bool     // it runs over the head of the foe instead
+	deep        bool     // everybody stands in it up to the knees
 }
 
 // snowed is the drift of every place where it snows.
@@ -540,6 +543,56 @@ var sceneries = map[string]scenery{
 			{count: 18, vx: 3, vy: -5, size: 5, color: rl.Color{R: 150, G: 244, B: 228, A: 255}, glows: true, flicker: 1.3}, // dust that hangs there
 		},
 	},
+	"The White Beach": {
+		layers: "beach", early: rl.Vector2{X: 614, Y: 286}, light: [2]rl.Color{rl.White, rl.White},
+		day: [3][2]rl.Color{ // paper has no evening, it only gets a little warmer
+			{{R: 255, G: 255, B: 255, A: 255}, {R: 255, G: 255, B: 255, A: 255}},
+			{{R: 255, G: 250, B: 242, A: 255}, {R: 255, G: 250, B: 244, A: 255}},
+			{{R: 252, G: 240, B: 226, A: 255}, {R: 250, G: 240, B: 230, A: 255}},
+		},
+		night:  rl.Color{R: 96, G: 78, B: 104, A: 255},
+		rays:   [2]float32{0.2, 0.35},
+		flower: "ticket", petals: [2]rl.Color{{R: 255, G: 250, B: 240, A: 255}, {R: 176, G: 164, B: 168, A: 255}},
+		bloom: rl.Color{R: 255, G: 236, B: 206, A: 255}, soul: rl.Color{R: 255, G: 250, B: 236, A: 255},
+		tufts: "coast", stiff: [4]bool{true, true, true, true}, stands: beachStands,
+		drift: drift{light: rl.Color{R: 255, G: 250, B: 240, A: 255}, dark: rl.Color{R: 150, G: 138, B: 146, A: 255}, ground: "beach_deep_ground", deep: true},
+		air: []weather{
+			{count: 12, vx: -9, vy: 5, size: 2, color: rl.Color{R: 150, G: 138, B: 146, A: 255}}, // specks of ink
+		},
+	},
+	"Almost Town": {
+		layers: "town", early: rl.Vector2{X: 26, Y: 286}, light: [2]rl.Color{rl.White, rl.White},
+		day: [3][2]rl.Color{
+			{{R: 255, G: 255, B: 255, A: 255}, {R: 255, G: 255, B: 255, A: 255}},
+			{{R: 246, G: 240, B: 246, A: 255}, {R: 246, G: 242, B: 248, A: 255}},
+			{{R: 232, G: 222, B: 236, A: 255}, {R: 234, G: 226, B: 238, A: 255}},
+		},
+		night:  rl.Color{R: 60, G: 44, B: 84, A: 255},
+		rays:   [2]float32{0.35, 0.5},
+		flower: "lamp", petals: [2]rl.Color{{R: 255, G: 226, B: 176, A: 255}, {R: 176, G: 150, B: 180, A: 255}},
+		bloom: rl.Color{R: 255, G: 210, B: 150, A: 255}, soul: rl.Color{R: 255, G: 236, B: 206, A: 255},
+		tufts: "coast", stiff: [4]bool{true, true, true, true}, stands: townStands,
+		drift: drift{light: rl.Color{R: 176, G: 160, B: 178, A: 255}, dark: rl.Color{R: 108, G: 86, B: 112, A: 255}, ground: "town_wet_ground", runs: true},
+		air: []weather{
+			{count: 16, vx: 4, vy: -7, size: 4, color: rl.Color{R: 255, G: 214, B: 150, A: 255}, glows: true, flicker: 1.2}, // from the windows
+		},
+	},
+	"Two Skies": {
+		layers: "skies", blue: "skies_blue_far", early: rl.Vector2{X: 26, Y: 286}, light: [2]rl.Color{rl.White, rl.White},
+		day: [3][2]rl.Color{
+			{{R: 255, G: 255, B: 255, A: 255}, {R: 255, G: 255, B: 255, A: 255}},
+			{{R: 255, G: 255, B: 255, A: 255}, {R: 255, G: 255, B: 255, A: 255}},
+			{{R: 255, G: 255, B: 255, A: 255}, {R: 255, G: 255, B: 255, A: 255}},
+		},
+		night:  rl.Color{R: 52, G: 56, B: 116, A: 255},
+		rays:   [2]float32{0.3, 0.3},
+		flower: "bubble", petals: [2]rl.Color{{R: 244, G: 252, B: 255, A: 255}, {R: 100, G: 180, B: 252, A: 255}},
+		bloom: rl.Color{R: 160, G: 214, B: 255, A: 255}, soul: rl.Color{R: 228, G: 248, B: 255, A: 255},
+		tufts: "coast", stiff: [4]bool{true, true, true, true}, stands: skiesStands,
+		air: []weather{
+			{count: 22, vx: -30, vy: -8, size: 2.4, color: rl.Color{R: 214, G: 238, B: 255, A: 255}}, // spray
+		},
+	},
 	"The Lowest Drawer": {
 		layers: "drawer", freed: true, early: rl.Vector2{X: 24, Y: 286}, light: [2]rl.Color{rl.White, rl.White},
 		day: [3][2]rl.Color{ // it gets lighter with every drawer that is empty
@@ -704,53 +757,63 @@ var looks = map[string]look{
 
 	"Admiral Puddle": {"puddle", rl.White},
 
-	"Tape Measure":          {"tapemeasure", rl.White},
-	"Clip":                  {"clip", rl.White},
-	"The Surveyor":          {"surveyor", rl.White},
-	"Paper Stack":           {"paperstack", rl.White},
-	"Miss Beige":            {"beige", rl.White},
-	"The Archivist":         {"archivist", rl.White},
-	"Inspector Stamp":       {"inspector", rl.White},
-	"Overpacked Hopper":     {"hopper", rl.Color{R: 255, G: 220, B: 160, A: 255}},
-	"Longest Tape":          {"tapemeasure", rl.Color{R: 255, G: 190, B: 190, A: 255}},
-	"Chief Suspect":         {"scrapcat", rl.Color{R: 210, G: 210, B: 220, A: 255}},
-	"Dampest Stack":         {"paperstack", rl.Color{R: 176, G: 208, B: 255, A: 255}},
-	"Tallest Stack":         {"paperstack", rl.Color{R: 255, G: 226, B: 170, A: 255}},
-	"Crate":                 {"crate", rl.White},
-	"Label":                 {"label", rl.White},
-	"Rolling Ladder":        {"rolling_ladder", rl.White},
-	"The Packer":            {"packer", rl.White},
-	"The Stocktaker":        {"stocktaker", rl.White},
-	"The Stopper":           {"stopper", rl.White},
-	"The Claimant":          {"claimant", rl.White},
-	"Unopened Since Monday": {"crate", rl.Color{R: 255, G: 206, B: 190, A: 255}},
-	"Lightest Sleeper":      {"sootowl", rl.Color{R: 224, G: 206, B: 255, A: 255}},
-	"Leakiest Crate":        {"crate", rl.Color{R: 176, G: 226, B: 255, A: 255}},
-	"Permanent Clip":        {"clip", rl.Color{R: 255, G: 190, B: 190, A: 255}},
-	"Dumpling":              {"dumpling", rl.White},
-	"Whisk":                 {"whisk", rl.White},
-	"The Old Oven":          {"oven", rl.White},
-	"Glimmer":               {"glimmer", rl.White},
-	"Tuner Bat":             {"tunerbat", rl.White},
-	"The Echo":              {"echo", rl.White},
-	"Unfilled Dumpling":     {"dumpling_empty", rl.White},
-	"Hopeful Bellows":       {"bellows", rl.Color{R: 255, G: 222, B: 170, A: 255}},
-	"Most Precious Glimmer": {"glimmer", rl.Color{R: 255, G: 200, B: 226, A: 255}},
-	"Sleepless Tuner":       {"tunerbat", rl.Color{R: 190, G: 232, B: 255, A: 255}},
-	"Letterbox":             {"letterbox", rl.White},
-	"Sunshade":              {"sunshade", rl.White},
-	"Pepper Mill":           {"peppermill", rl.White},
-	"Beach Ball":            {"beachball", rl.White},
-	"Sir Shovel":            {"sirshovel", rl.White},
-	"The Nose Dealer":       {"nosedealer", rl.White},
-	"The Lifeguard":         {"lifeguard", rl.White},
-	"Nana Flake":            {"nanaflake", rl.White},
-	"Fullest Letterbox":     {"letterbox", rl.Color{R: 255, G: 222, B: 170, A: 255}},
-	"Most Polite Wick":      {"wick", rl.Color{R: 196, G: 232, B: 255, A: 255}},
-	"Loudest Sneeze":        {"peppermill", rl.Color{R: 255, G: 190, B: 176, A: 255}},
-	"Widest Sunshade":       {"sunshade", rl.Color{R: 226, G: 206, B: 255, A: 255}},
-	"Highest Ball":          {"beachball", rl.Color{R: 255, G: 224, B: 160, A: 255}},
-	"Sailor on Holiday":     {"frozensailor", rl.Color{R: 255, G: 226, B: 190, A: 255}},
+	"Tape Measure":           {"tapemeasure", rl.White},
+	"Clip":                   {"clip", rl.White},
+	"The Surveyor":           {"surveyor", rl.White},
+	"Paper Stack":            {"paperstack", rl.White},
+	"Miss Beige":             {"beige", rl.White},
+	"The Archivist":          {"archivist", rl.White},
+	"Inspector Stamp":        {"inspector", rl.White},
+	"Overpacked Hopper":      {"hopper", rl.Color{R: 255, G: 220, B: 160, A: 255}},
+	"Longest Tape":           {"tapemeasure", rl.Color{R: 255, G: 190, B: 190, A: 255}},
+	"Chief Suspect":          {"scrapcat", rl.Color{R: 210, G: 210, B: 220, A: 255}},
+	"Dampest Stack":          {"paperstack", rl.Color{R: 176, G: 208, B: 255, A: 255}},
+	"Tallest Stack":          {"paperstack", rl.Color{R: 255, G: 226, B: 170, A: 255}},
+	"Crate":                  {"crate", rl.White},
+	"Label":                  {"label", rl.White},
+	"Rolling Ladder":         {"rolling_ladder", rl.White},
+	"The Packer":             {"packer", rl.White},
+	"The Stocktaker":         {"stocktaker", rl.White},
+	"The Stopper":            {"stopper", rl.White},
+	"The Claimant":           {"claimant", rl.White},
+	"Unopened Since Monday":  {"crate", rl.Color{R: 255, G: 206, B: 190, A: 255}},
+	"Lightest Sleeper":       {"sootowl", rl.Color{R: 224, G: 206, B: 255, A: 255}},
+	"Leakiest Crate":         {"crate", rl.Color{R: 176, G: 226, B: 255, A: 255}},
+	"Permanent Clip":         {"clip", rl.Color{R: 255, G: 190, B: 190, A: 255}},
+	"Dumpling":               {"dumpling", rl.White},
+	"Whisk":                  {"whisk", rl.White},
+	"The Old Oven":           {"oven", rl.White},
+	"Glimmer":                {"glimmer", rl.White},
+	"Tuner Bat":              {"tunerbat", rl.White},
+	"The Echo":               {"echo", rl.White},
+	"Unfilled Dumpling":      {"dumpling_empty", rl.White},
+	"Hopeful Bellows":        {"bellows", rl.Color{R: 255, G: 222, B: 170, A: 255}},
+	"Most Precious Glimmer":  {"glimmer", rl.Color{R: 255, G: 200, B: 226, A: 255}},
+	"Sleepless Tuner":        {"tunerbat", rl.Color{R: 190, G: 232, B: 255, A: 255}},
+	"Drip":                   {"drip", rl.White},
+	"Raincoat":               {"raincoat", rl.White},
+	"Paint Pot":              {"paintpot", rl.White},
+	"The Lighthouse Painter": {"lightpainter", rl.White},
+	"The Flag Bearer":        {"flagbearer", rl.White},
+	"Old Blue":               {"oldblue", rl.White},
+	"Bravest Drip":           {"drip", rl.Color{R: 255, G: 222, B: 190, A: 255}},
+	"Famous Hopper":          {"blue", rl.Color{R: 255, G: 236, B: 200, A: 255}},
+	"Fullest Paint Pot":      {"paintpot_full", rl.White},
+	"Parade Raincoat":        {"raincoat", rl.Color{R: 255, G: 226, B: 206, A: 255}},
+	"Letterbox":              {"letterbox", rl.White},
+	"Sunshade":               {"sunshade", rl.White},
+	"Pepper Mill":            {"peppermill", rl.White},
+	"Beach Ball":             {"beachball", rl.White},
+	"Sir Shovel":             {"sirshovel", rl.White},
+	"The Nose Dealer":        {"nosedealer", rl.White},
+	"The Lifeguard":          {"lifeguard", rl.White},
+	"Nana Flake":             {"nanaflake", rl.White},
+	"Fullest Letterbox":      {"letterbox", rl.Color{R: 255, G: 222, B: 170, A: 255}},
+	"Most Polite Wick":       {"wick", rl.Color{R: 196, G: 232, B: 255, A: 255}},
+	"Loudest Sneeze":         {"peppermill", rl.Color{R: 255, G: 190, B: 176, A: 255}},
+	"Widest Sunshade":        {"sunshade", rl.Color{R: 226, G: 206, B: 255, A: 255}},
+	"Highest Ball":           {"beachball", rl.Color{R: 255, G: 224, B: 160, A: 255}},
+	"Sailor on Holiday":      {"frozensailor", rl.Color{R: 255, G: 226, B: 190, A: 255}},
 }
 
 // greys are the figures that art/grey.py has paled, for the place that lost its colors.
@@ -767,6 +830,17 @@ func lookIn(place, foe string) look {
 	l := lookOf(foe)
 	if place == "Grey Alley" && slices.Contains(greys, l.figure) {
 		l.figure += "_grey"
+	}
+	if place == "Almost Town" { // it has painted whoever lives there
+		switch l.figure {
+		case "raincoat":
+			l.figure = "raincoat_town"
+			if l.tint == rl.White { // or the light on it would make it white
+				l.tint = rl.Color{R: 210, G: 194, B: 214, A: 255}
+			}
+		case "patchwork":
+			l = look{"patchwork_grey", rl.Color{R: 226, G: 204, B: 226, A: 255}}
+		}
 	}
 	return l
 }
@@ -788,7 +862,9 @@ func ringOf(figure string) float32 {
 	switch {
 	case strings.HasPrefix(figure, "nosedealer"):
 		return 113
-	case strings.HasPrefix(figure, "oven"):
+	case strings.HasPrefix(figure, "lightpainter"):
+		return 113
+	case strings.HasPrefix(figure, "oven"), strings.HasPrefix(figure, "flagbearer"), strings.HasPrefix(figure, "oldblue"):
 		return 118
 	}
 	if r, ok := rings[figure]; ok {

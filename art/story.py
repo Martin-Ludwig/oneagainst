@@ -28,7 +28,9 @@ def solid(a): a[..., 3] = np.where(a[..., 3] > 110, 255, 0); return a
 
 def place(name, sky=(1, 1, 1), land=(1, 1, 1), rays=0., show=lambda x, k: True, far=None):
     """A scenery whose things stand at their own distance, as depth.go shows it while nothing moves."""
-    s = Stage(); s.a[:] = 0; far = np.kron(np.asarray(Image.open(f'{ASSETS}/{name}_far.png').convert('RGBA')).astype(np.float32) / 255, np.ones((2, 2, 1), np.float32)) if far is None else far; s.paint(far, -40, -30, tint=np.array(sky, np.float32))
+    s = Stage(); s.a[:] = 0
+    if far is None or isinstance(far, str): far = np.kron(np.asarray(Image.open(f'{ASSETS}/{far or name + "_far"}.png').convert('RGBA')).astype(np.float32) / 255, np.ones((2, 2, 1), np.float32))
+    s.paint(far, -40, -30, tint=np.array(sky, np.float32))
     s.layer(name + '_ground', 216, 270, tint=np.array(land, np.float32)); sheet = picture(name + '_mid'); lit = False
     for row in re.findall(r'^\t\{(.*)\},$', open(f'{ART}/../stands_{name}.go').read(), re.M):
         u, v, w, h, left, top, x, k, foot = [float(q) for q in row.split(',')[:9]]
@@ -274,14 +276,14 @@ ALL = ('case', 'tiebreaker', 'gong', 'landing', 'carried', 'visit', 'shadow', 'c
 
 
 def one(n):
-    import story_august, story_case, story_dusk, story_home, story_low, story_refund, story_rounds, story_verdict
-    paint = next((getattr(m, getattr(m, 'NAMES', NAMES).get(n, n)) for m in (story_dusk, story_low, story_home, story_case, story_verdict, story_refund, story_august, story_rounds) if n in m.ALL), None) or globals()[NAMES.get(n, n)]
+    import story_august, story_bay, story_case, story_dusk, story_home, story_low, story_refund, story_rounds, story_verdict
+    paint = next((getattr(m, getattr(m, 'NAMES', NAMES).get(n, n)) for m in (story_dusk, story_low, story_home, story_case, story_verdict, story_refund, story_august, story_rounds, story_bay) if n in m.ALL), None) or globals()[NAMES.get(n, n)]
     im = Image.fromarray((np.clip(paint().a, 0, 1) * 255).round().astype(np.uint8))
     if n not in SIZES: im = im.resize((320, 240), Image.BOX)
     rich = n in SIZES or n in story_home.ALL or n in ('breakfast', 'patch'); im.quantize(256 if rich else 128, method=1 if rich else 0, dither=Image.Dither.NONE).save(f'{ART}/../assets/story_{n}.png', optimize=True); return n, os.path.getsize(f'{ART}/../assets/story_{n}.png') // 1024
 
 
 if __name__ == '__main__':
-    import story_august, story_case, story_dusk, story_home, story_low, story_refund, story_rounds, story_verdict
+    import story_august, story_bay, story_case, story_dusk, story_home, story_low, story_refund, story_rounds, story_verdict
     with ProcessPoolExecutor(4) as ex:
-        for n, kb in ex.map(one, sys.argv[1:] or ALL + story_dusk.ALL + story_low.ALL + story_home.ALL + story_case.ALL + story_verdict.ALL + story_refund.ALL + story_august.ALL + story_rounds.ALL): print(n, kb, 'KB')
+        for n, kb in ex.map(one, sys.argv[1:] or ALL + story_dusk.ALL + story_low.ALL + story_home.ALL + story_case.ALL + story_verdict.ALL + story_refund.ALL + story_august.ALL + story_rounds.ALL + story_bay.ALL): print(n, kb, 'KB')

@@ -90,9 +90,12 @@ func (s *scene) draw(hero, foe *core.Fighter, progress float32) {
 	}
 	first()
 	second()
-	if s.drifted {
+	if s.drifted && s.here.drift.deep {
+		s.wade(land)
+	} else if s.drifted {
 		s.drawDrift(foe, hero)
 	}
+	s.drawTilt()
 	if s.foe.leaps() && !foe.Alive() {
 		s.drawTickets()
 	}

@@ -40,8 +40,9 @@ type Stop struct {
 	More     []string // what comes after it, with every further look
 	Gold     int
 	Supplies int
-	Listen   bool   // one has to be quiet there before anything is to be heard
-	Later    string // comes last of all, once the player has been to the area
+	Listen   bool                // one has to be quiet there before anything is to be heard
+	Later    string              // comes last of all, once the player has been to the area
+	When     func(*Profile) bool // instead of that, if it is not nil
 }
 
 // Path leads from one spot to another besides the road, so that nobody has to walk
@@ -376,7 +377,12 @@ func (m *Map) Sight() string {
 
 // more is what there is to see at a stop for whoever looks again.
 func (m *Map) more(s *Spot) []string {
-	if a := m.World.spot(s.Stop.Before).Area(); s.Stop.Later != "" && m.game.Profile.saw(a.Opening) {
+	p := &m.game.Profile
+	when := s.Stop.When
+	if when == nil {
+		when = told(m.World.spot(s.Stop.Before).Area().Opening.Key)
+	}
+	if s.Stop.Later != "" && when(p) {
 		return append(slices.Clone(s.Stop.More), s.Stop.Later)
 	}
 	return s.Stop.More

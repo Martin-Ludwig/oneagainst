@@ -52,6 +52,7 @@ type deed struct {
 	perfects, stopped int
 	loud, knocks      int // see Deeds
 	broken            int // moves of the foe that were interrupted
+	points            int // moves that landed, and a perfect one twice
 	forks             int // points for the roads, see Road.points
 }
 
