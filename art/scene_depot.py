@@ -82,12 +82,12 @@ def parcel(img, x, y, r, light=1.):
 def far_moonaisle(home=False):
     mist = C('d0d8e4') if not home else C('dce4f4'); img = sky((0, 'a8b4c8'), (.5, 'd0d8e4'), (.6, 'e4e8ec'), (1, 'a0a8b8')) if not home else sky((0, '34509c'), (.34, '7c98d4'), (.6, 'e0e4f4'), (1, 'a0b0d0'))
     if home: low.stars(img, 60, 120); glow(img, 360, 84, 120, 'e8f0ff', .35)
-    s = walls(1.35, 5.2, .44, 3); c = boxed(s, GREYS); moonlight = np.exp(-(np.hypot(XX - 360, YY - 86) / 150) ** 2)[..., None]; c = c * (.74 + .46 * moonlight) + moonlight * C('fff0c0' if not home else 'c8dcff') * .10; c = join(s, c, mist, 30, .8)
+    s = walls(1.35, 5.2, .44, 3); c = boxed(s, GREYS); moonlight = np.exp(-(np.hypot(XX - 360, YY - 98) / 150) ** 2)[..., None]; c = c * (.74 + .46 * moonlight) + moonlight * C('fff0c0' if not home else 'c8dcff') * .10; c = join(s, c, mist, 30, .8)
     floor(img, mist, '8c98ac'); img = np.where(s['wall'][..., None], c, img)
     for x, y, a in ((250, 150, 1), (470, 150, -1)):                                                               # ladders that run along the shelves
         for q in (-3.4, 3.4): img[(np.abs(XX - x - q - (YY - y) * .10 * a) < 1.1) & (YY > y - 74) & (YY < y + 58)] = C('d8b078') * .9
         img[(np.abs(XX - x - (YY - y) * .10 * a) < 3.6) & (YY > y - 74) & (YY < y + 56) & (YY % 8 < 1.6)] = C('b08858')
-    if not home: parcel(img, 360, 84, 50)
+    if not home: parcel(img, 360, 98, 48)
     else:                                                                                                          # it is gone, and a bit of its light has stayed in every shelf
         q = np.abs(YY - 26 - 7 * np.sin((XX - 300) / 13) - (XX - 360) * .10); img[(q < 1.5) & (np.abs(XX - 360) < 46)] = C('2ca49c')
     cloth(img, -9); finish(img, 'moonaisle' + '_home' * home, 1.1, .14)
@@ -142,7 +142,8 @@ def far_drawer(home=False):
     for y in (62, 104, 150): x = VX + 6 * np.sin(y / 40) - 9; d = np.hypot(XX - x, YY - y); img[d < 9] = C('6c3c28'); img[d < 7.6] = C('d89c48'); img[(d < 7.6) & (XX - x + y - YY > 5)] = C('fce08c'); img[(d < 3.4)] = C('b07434'); [img.__setitem__((np.hypot(XX - x - q, YY - y) < 1), C('4c2828')) for q in (-1.8, 1.8)]
     m = YY > 192 + 3 * np.sin(XX / 27); img[m] = ramp(clamp((YY - 192) / 60), [(0, '1c2440'), (1, '4c5c7c')])[m]
     ax, ay = 210, 112                                                                                             # A, and next to it an empty shelf where somebody sat
-    p = np.hypot((XX - ax), (YY - ay)); img[p < 25] = C('8c5c30'); img[p < 23] = C('f8f0dc'); q = np.abs(XX - ax) - (YY - ay + 13) * .40; img[(np.abs(q) < 2.3) & (np.abs(YY - ay) < 13)] = C('3c3454'); img[(np.abs(YY - ay - 4) < 1.7) & (np.abs(XX - ax) < 6)] = C('3c3454')
+    for dx in (-15, 15): img[(np.abs(XX - ax - dx) < 1) & (YY > ay - 34) & (YY < ay - 18)] = C('c8d2dc')                # a plate as on every other shelf, on two short chains
+    w_, h_ = np.abs(XX - ax), np.abs(YY - ay); img[(w_ < 24) & (h_ < 19)] = C('5c6880'); img[(w_ < 22) & (h_ < 17)] = C('a4b0c0'); img[(w_ < 19) & (h_ < 14.6)] = C('f8f0dc');  q = np.abs(XX - ax) - (YY - ay + 13) * .40; img[(np.abs(q) < 2.3) & (np.abs(YY - ay) < 11)] = C('3c3454'); img[(np.abs(YY - ay - 4) < 1.7) & (np.abs(XX - ax) < 6)] = C('3c3454')
     finish(img, 'drawer' + '_home' * home, 1.2, .26)
 
 

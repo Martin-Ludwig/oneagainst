@@ -75,7 +75,22 @@ def area(name):
     g = lambda q: np.repeat((q @ np.array([.3, .59, .11], np.float32))[..., None], 3, -1); s = Stage(1280, 960); s.a = np.concatenate([np.concatenate([a, b], 1), np.concatenate([g(a), g(b)], 1)], 0); s.save(f'{OUT}/ort-{name}.png', 1)
 
 
-JOBS = dict(figures=figures, shapes=shapes, bosses=bosses, giant=giant, coat=coat)
+def world():
+    """The map before and after each of the three returns and at the end, and the planet beside those that are known."""
+    import chart, map_depot
+    s = Stage(1280, 784); ways = [np.kron(map_depot.paint(True, k), np.ones((2, 2, 1))) for k in (0, 1, 2, 4)]
+    for i, m in enumerate(ways): s.a[392 * (i // 2):392 * (i // 2) + 392, 640 * (i % 2):640 * (i % 2) + 640] = m[:392, :640]
+    s.save(f'{OUT}/karte.png', 1); s = Stage(1280, 420); s.a[:] = hx('100e2c'); x = 20
+    for k in ('green', 'low', 'depot'): q = chart.PLANETS[k](); s.sprite(q, 0, q.shape[0], x, 400, 3); x += 3 * q.shape[1] - 20
+    s.save(f'{OUT}/planet.png', 1)
+
+
+def scenes():
+    import story_depot
+    for n in story_depot.ALL: getattr(story_depot, n)().save(f'{OUT}/szene-{n}.png', 1)
+
+
+JOBS = dict(figures=figures, shapes=shapes, bosses=bosses, giant=giant, coat=coat, world=world, scenes=scenes)
 
 
 def run(n): JOBS[n]() if n in JOBS else area(n)

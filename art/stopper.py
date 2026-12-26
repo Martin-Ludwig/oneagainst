@@ -53,7 +53,7 @@ def draw(p):
         c.blob(h((16, -4, 7 * s)), (11, 9.4, 9.6), 'cream', R=F)                                                              # two cheeks for the bristles, in place of a moustache
         for i, (y, z) in enumerate(((-1, 12), (-5, 13.6), (-9, 12.6))): line(c, h((24 - i, y, (6 + i) * s)), h((22, y - 4, (13 + z * .4) * s)), hexc('6c4c50')); c.tube([h((22, y, 11 * s)), h((20, y - 5, (z + 9) * s))], [.7], 'soot')
         for y, z in ((-1, 5), (-4, 9), (-6, 4)): c.mark(h((26.6, y, z * s)), hexc('6c4c50'))
-        tk = [h((18, -11, 6.4 * s)), h((22, -20, 7 * s)), h((22, -29, 6.6 * s))]; c.tube(tk, [3.4, 3, 2.2], 'tusk'); d = tk[2] - tk[1]; d /= np.linalg.norm(d); c.tube([tk[2] - d, tk[2] + d * 6.4], [4.4, 5.2], 'cork'); [c.mark(tk[2] + d * k + np.array([3, 0, z]), -1) for k, z in ((1, 3), (3, 1), (4, 4))]    # the corks
+        tk = [h((20, -10, 7.4 * s)), h((27, -18, 11 * s)), h((29, -27, 13 * s))]; c.tube(tk, [3.8, 3.4, 2.6], 'tusk'); d = tk[2] - tk[1]; d /= np.linalg.norm(d); c.tube([tk[2] - d, tk[2] + d * 8], [4.8, 6.4], 'bung'); [c.mark(tk[2] + d * k + np.array([3, 0, z]), -1) for k, z in ((1, 3), (3, 1), (4, 4))]    # the corks
         e = h((14.6, 8, 8 * s)); c.blob(e, (3.4, 4.4, 4.2), 'white', R=F); eye(c, e + F @ np.array([3.4, -.2, 0]), 'tired' if p['eyes'] == 'open' else p['eyes'], 4, 5)
         c.tube([h((17, 13.4 - 1.6 * (p['eyes'] == 'fierce'), 3.4 * s)), h((14, 14.4 + 2 * (p['eyes'] == 'fierce'), 12 * s))], [1.8], 'soot')
     c.blob(h((25, 2, 0)), (3, 2.8, 4.4), 'plum', R=F)
