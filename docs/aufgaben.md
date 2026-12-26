@@ -65,6 +65,8 @@ Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, e
 | 47 | Handbuch im Hauptmenü: erklärt Regeln, Effekte, Gebiete, Gegner und Systeme, Unbekanntes bleibt verdeckt (neu: `core/guide.go`, `guide.go`; Knopf in `core/town.go`) | Projekt, `claude/project-thread-kdrk8y` | fertig 26.12.2026, 0.45.0 |
 | 48 | Another hält den Kern nur mit dem linken Arm davor (`art/another.py`, `art/ship.py`) | Projekt, `claude/project-thread-pjjb5w` | fertig 26.12.2026, 0.44.1 |
 | 49 | Neuer Held: Entwürfe zur Auswahl (`art/concept/champions.py`), danach alle Bilder des Helden (`art/hero.py`, `art/story.py`, `art/map.py`, `art/gear.py`, `art/skillparts.py`). Another behält Körper und Mantel | Projekt, `claude/project-thread-ghyvk2` | belegt 26.12.2026, Martin wählt den Entwurf |
+| 50 | Achievements und Skills einzeln neben den Prozenten auf der Karte (`map.go`, `core/challenge.go`) | Projekt, `claude/project-thread-4gb7yw` | fertig 26.12.2026, 0.46.1 |
+| 51 | Neuer Titel „The Adventures of Tau & Riva“: Titelbild beim Start (neu: `core/title.go`, `title.go`), Zeichen & in der Schrift (`art/ui.py`), Name der Web-App, Doku. Schriftzug am Schiff und Speicherort bleiben | Projekt, `claude/project-thread-uji0qh` | belegt 26.12.2026 |
 
 Höchstens zwei Gebiete gleichzeitig. Aufgabe 1 zuerst, denn jedes weitere Gebiet macht den Start sonst schwerer.
 

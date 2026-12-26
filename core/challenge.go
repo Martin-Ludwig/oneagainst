@@ -196,7 +196,10 @@ func foesBeaten(p *Profile, w *World) (have, all int)   { return p.Tallies[w.ID]
 func perfectsDone(p *Profile, w *World) (have, all int) { return p.Tallies[w.ID].Perfects, 0 }
 func narrowWins(p *Profile, w *World) (have, all int)   { return p.Tallies[w.ID].Narrow, 0 }
 
-func skillsFound(p *Profile, w *World) (have, all int) {
+func skillsFound(p *Profile, w *World) (have, all int) { return p.SkillsFound(w) }
+
+// SkillsFound is how many skills of the world the player owns, and how many there are.
+func (p *Profile) SkillsFound(w *World) (have, all int) {
 	comes := w.lore()
 	for _, a := range w.Areas {
 		found, there := p.found(a.Set, comes)
@@ -280,7 +283,7 @@ func (p *Profile) Completion(w *World) int {
 		return 0
 	}
 	const whole = 1000
-	have, all := skillsFound(p, w)
+	have, all := p.SkillsFound(w)
 	skills, goals := have*whole/all, 0
 	for _, a := range w.Achievements {
 		if p.Earned(w, a) {
