@@ -40,7 +40,7 @@ Diese Datei entsteht aus `skills.json` (`python3 render.py`). Dort ändern, hier
 |---|---|---|---|
 | **Shield** | Fängt Treffer ab, Punkt für Punkt. Ticks gehen hindurch. Neues Shield addiert sich und stellt die Uhr zurück. | höchstens 40 Punkte, hält 4 s | Schild vor der Figur mit Zahl, bekommt Risse. |
 | **Regen** | Heilt 2 Leben pro Sekunde. Die längere Zeit gilt. | höchstens 8 s | Eine Blume geht je Sekunde auf. |
-| **Haste** | Der Balken lädt 20 % schneller. Die längere Zeit gilt. | höchstens 6 s | Nachbilder, der Ring läuft hell voraus. |
+| **Haste** | Der Balken lädt 30 % schneller. Die längere Zeit gilt. | höchstens 6 s | Nachbilder, der Ring läuft hell voraus. |
 | **Rage** | Eigene Treffer machen 6 % mehr Schaden je Stapel. Neues Rage stellt die Uhr zurück. | höchstens 5 Stapel, hält 8 s | Waffe glüht rot, je Stapel heller. |
 | **Veil** | Der nächste eigene Treffer macht 50 % mehr Schaden. | höchstens 1 Ladung, hält 6 s | Figur als Silhouette mit hellem Rand. |
 | **Decoy** | Der nächste Zug des Gegners, der mich treffen würde, zerstört ein Decoy statt zu wirken. Bleibt bis zum Ende des Kampfs. | höchstens 3 Stapel | Durchsichtige Doppelgänger hinter der Figur. |
