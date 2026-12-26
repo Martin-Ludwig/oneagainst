@@ -18,6 +18,10 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	hero, foe := &r.Hero, &r.Enemy.Fighter
 	view.visit(r.Area.Set)
 	view.still, view.nap = r.Paused, r.Enemy.Asleep > 0 || r.Hall != nil && r.Hall.Tired
+	if view.greeting = r.Shake; view.moment.Gesture != core.Relief && r.Moment.Gesture == core.Relief {
+		view.breathe()
+	}
+	view.moment = r.Moment
 	view.follow(hero, foe, r.Stage*10+r.Turn) // every enemy steps up anew
 	progress := float32(1)                    // the boss comes at dusk
 	if r.Area.Stages > 1 {
@@ -212,7 +216,7 @@ func drawArrival(r *core.Run, view *scene, h *hud) {
 
 func drawTraining(g *core.Game, t *core.Training, view *scene, h *hud) {
 	view.visit(home())
-	view.still = false
+	view.still, view.greeting, view.moment = false, core.Shake{}, core.Moment{}
 	view.follow(&t.Hero, &t.Dummy, -1)
 	view.draw(&t.Hero, &t.Dummy, 0.2)
 	h.shade()

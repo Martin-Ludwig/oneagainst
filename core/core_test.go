@@ -78,6 +78,16 @@ func wait(g *Game, d time.Duration) {
 	}
 }
 
+// pastStory skips what is told at home.
+func pastStory(t *testing.T, g *Game) {
+	t.Helper()
+	if _, ok := g.Screen.(*Story); !ok {
+		t.Fatalf("%T instead of a scene", g.Screen)
+	}
+	wait(g, slideAfter+frame)
+	g.Update(Input{Back: true}, 0)
+}
+
 func startMeadow(t *testing.T, g *Game) *Run {
 	t.Helper()
 	tap(t, g, textExplore)
@@ -246,6 +256,7 @@ func TestResultIgnoresStrayTaps(t *testing.T) {
 	}
 	wait(g, continueAfter+frame)
 	tap(t, g, textContinue)
+	pastStory(t, g)
 	if m, ok := g.Screen.(*Menu); !ok || m.Kind != Briefing || m.Area.ID != r.Area.ID {
 		t.Error("continue does not lead back to the area")
 	}

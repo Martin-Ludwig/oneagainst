@@ -89,6 +89,11 @@ def hook(u, v):  # what coats and loadouts hang on
     if v < .62: return abs(u) < .16
     return .5 < math.hypot((u + .32) / .62, (v - .66) / .3) < 1.05 and (v > .66 or u > 0)
 
+def sun(u, v):
+    y = 2 * v - 1; r = math.hypot(u, y)
+    return r < .52 or .68 < r < 1.02 and math.cos(math.atan2(y, u) * 8) > .3
+def moon(u, v):
+    y = 2 * v - 1; return math.hypot(u, y) < 1 and math.hypot(u - .5, y + .3) > .84
 def small(u, v):  # a bare foot with five toes
     if math.hypot((u + .08) / .46, (v - .8) / .19) < 1 or math.hypot((u - .02) / .62, (v - .47) / .2) < 1 or (.45 < v < .82 and abs(u + .04) < .38): return True
     return any(math.hypot((u - x) / r, (v - y) / (r * .62)) < 1 for x, y, r in ((-.62, .22, .25), (-.24, .12, .2), (.12, .11, .18), (.44, .17, .17), (.72, .27, .15)))
@@ -112,7 +117,8 @@ MARKS = [('steel', steel, 8, 13), ('steelBig', steel, 12, 22), ('venom', venom, 
          ('trophy', trophy, 15, 16), ('check', check, 14, 12), ('anvil', anvil, 20, 15), ('ship', ship, 24, 15),
          ('swords', swords, 17, 17), ('house', house, 15, 14), ('book', book, 19, 15), ('ribbon', ribbon, 17, 15),
          ('wave', wave, 16, 12), ('anchor', anchor, 15, 16), ('hook', hook, 13, 17),
-         ('small', small, 14, 18), ('twice', twice, 17, 17), ('hourglass', hourglass, 13, 18)]
+         ('small', small, 14, 18), ('twice', twice, 17, 17), ('hourglass', hourglass, 13, 18),
+         ('sun', sun, 13, 13), ('moon', moon, 11, 11)]
 
 CELL, W = 28, 28 * 3
 rows = len(MARKS)

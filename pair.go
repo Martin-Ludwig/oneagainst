@@ -53,7 +53,7 @@ func (s *scene) wear(who **figure, wears *string, outfit string) {
 func (s *scene) changePlaces(hero *core.Fighter, dt float32) {
 	p := &s.pair
 	p.both = hero.Duo
-	hers := p.ahead && p.both
+	hers := p.ahead && p.both && !s.greeting.On()
 	if m := acting(hero); m != nil {
 		hers = hero.Hers(m)
 	}
@@ -96,12 +96,15 @@ func (s *scene) drawMate(hero *core.Fighter) {
 		fig = p.him
 	}
 	f := loop(fig.anim("idle"), s.now+300*time.Millisecond, 130*time.Millisecond)
+	if name, ok := s.gestureOf(!p.ahead); ok {
+		f = at(fig.anim(name), float32(s.moment.Age)/float32(240*time.Millisecond))
+	}
 	if !hero.Alive() {
 		f = at(fig.anim("down"), float32(s.hero.dead-120*time.Millisecond)/float32(420*time.Millisecond))
 	}
 	x, y := heroX-apart+p.x, float32(groundY-6)
 	drawAround(s.shadow, x-4, y+1, 110, 22, 0, white(0.6))
-	drawShadow(fig.base, f, x, y, 0.3*(1-0.5*s.hush))
+	drawShadow(fig.base, f, x, y, 1, 0.3*(1-0.5*s.hush))
 	tint := rl.ColorLerp(rl.Color{R: 214, G: 214, B: 234, A: 255}, rl.Color{R: 128, G: 128, B: 176, A: 255}, s.hush*0.8)
 	drawFrame(fig.base, f, x, y, tint)
 	s.light(func() {
@@ -116,7 +119,7 @@ func (s *scene) drawResting() {
 	stand := func(fig *figure, x, y float32, ahead time.Duration) {
 		f := loop(fig.anim("rest"), s.now+ahead, 150*time.Millisecond)
 		drawAround(s.shadow, x-4, y+1, 120, 26, 0, white(0.75))
-		drawShadow(fig.base, f, x, y, 0.46)
+		drawShadow(fig.base, f, x, y, 1, 0.46)
 		drawFrame(fig.base, f, x, y, rl.White)
 	}
 	if s.pair.both {
