@@ -2,7 +2,8 @@
 
 parlour  a staircase, a tea table, and wallpaper with hills, because nobody in here has ever seen the real ones
 back     the back stairs: narrow, with washing on lines and shelves up to the ceiling
-ridge    the roof in the fog
+garden   in front of the door, on the hill: a path, a fence, and behind them fog where the view should be. The house itself
+         stands and fights here, so only the house leans, and the ground stays straight
 
 The room may tilt by four degrees. The lamp and the picture frames are no part of it, they hang from their nails and stay
 upright, or swing beyond: see lamp and frame. The figures, the ring and all that is written stay straight as well."""
@@ -110,13 +111,14 @@ def far_back():
     m = YY >= BASE_Y - 8; img[m] = C('54486c'); m = np.abs(YY - BASE_Y + 9) < 1.5; img[m] = C('a890a4'); m = YY >= BASE_Y; img[m] = C('4c4060'); glow(img, 352, 100, 150, 'e0ecff', .10); finish(img, 'back', .5, .10)
 
 
-def far_ridge():
+def far_garden():
     """The fog. It is bright, for the light behind it is good, and it hides everything the house stands in front of."""
     img = sky((0, 'a8b0cc'), (.4, 'ccd0dc'), (.7, 'e8e4e0'), (1, 'd8d0d8'))
     for i, (y, a, s, k) in enumerate(((70, 26, 130, .4), (120, 30, 100, .5), (170, 22, 80, .55), (212, 14, 60, .6))): n = noise(H * 2, W, s, 4, 60 + i)[::2]; e = y - a * (n[60:61] - .5) * 3; lit = clamp(1 - (YY - e) / 30); img = over(img, C('c4c4d4') + (C('fcf8f0') - C('c4c4d4')) * lit[..., None], soft(YY - e, 14) * k)
-    for x, y, s in ((96, 188, 1.), (640, 178, 1.2)):                                                                                # the tips of two trees that are only just there
+    for x, y, s in ((96, 196, 1.), (640, 186, 1.2), (250, 204, .6)):                                                                # trees that are only just there
         for d, h in ((0, 40), (-16, 28), (15, 24)): m = (np.abs(XX - x - d * s) < (YY - y + h * s) * .26) & (YY > y - h * s); img = over(img, np.broadcast_to(C('a4acc4'), img.shape), m * .34)
-    finish(img, 'ridge', 1.2, .10)
+    n = noise(H, W, 50, 3, 77); f = noise(H, W, 5, 2, 78); e = 212 - 10 * np.cos((XX - 360) / 250) + 6 * (n[100:101] - .5); m = YY > e; img[m] = (ramp(clamp((YY - e) / 26 + (f - .5) * .5), [(0, 'bccca8'), (.4, '94b48c'), (1, '7c9c80')]))[m]    # and the rim of the hill, where the land stops for the eye
+    finish(img, 'garden', 1.2, .10)
 
 
 # ---------------------------------------------------------------- what stands in the rooms
@@ -201,36 +203,43 @@ def steps(seed):
     return 54, 74, 16, 8, paint, None
 
 
-def stack(seed):
-    """A chimney on the ridge."""
+def fence(n=5, gate=False):
+    """White pickets, painted by the lodgers in turn, so every one is a little different."""
     def paint(c):
-        n = 1 + seed % 3; w = 5 + 4.4 * n; h = 26 + 7 * (seed % 2); c.hull((0, h / 2, 0), slab(w, h / 2, 6, .4), 'stone')
-        for j, y in enumerate(np.arange(3, h, 4)): [c.mark((x, y + e, 6.1), -1, 2) for x in np.arange(-w, w, 1) for e in (0,)]; [c.mark((x, y + e, 6.1), -1, 2) for x in np.arange(-w + 3 + 3 * (j % 2), w, 7) for e in (1, 2, 3)]
-        c.hull((0, h + 1, 0), slab(w + 1.6, 1.4, 7.4, .4), 'trim')
-        for i in range(n): x = (i - (n - 1) / 2) * 8; c.hull((x, h + 6, 0), drum(4, 2.8, 12, 2.4), 'blank'); c.hull((x, h + 10.4, 0), drum(.7, 3.2, 12), 'blank')
-    return 46, 50, 20, 8, paint, None
+        g = np.random.default_rng(n); w = 8 * n
+        for y in (6, 14): c.hull((0, y, -1), slab(w, 1.1, .7), 'trim')
+        for i in range(2 * n): x = -w + 4 + 8 * i; h = 19 + g.uniform(-1, 1.4); c.hull((x, h / 2, .6), slab(2.5, h / 2, .8), 'trim', R=rot('z', g.uniform(-2, 2))); c.poly([(x - 2.5, h, 1), (x + 2.5, h, 1), (x, h + 3.4, 1)], 'trim', normal=(0, .2, 1))
+    return 16 * n + 8, 28, 12, 10, paint, None
 
 
-def dormer(seed):
-    """A window in the roof with a light in it. Somebody is making tea."""
+def bush(seed):
+    """A round bush with yellow blossoms, cut by somebody who cannot see very well."""
     def paint(c):
-        c.hull((0, 12, 0), slab(11, 12, 10), 'plaster'); t = 14
-        for s in (-1, 1): c.poly([(0, 38, 13), (0, 38, -12), (15 * s, 22, -12), (15 * s, 22, 13)], 'tiles', normal=(.7 * s, .7, .2)); c.tube([(0, 38, 13), (15 * s, 22, 13)], [1.2], 'trim')
-        c.poly([(-12, 23, 10.4), (12, 23, 10.4), (0, 36, 10.4)], 'plaster', normal=(0, 0, 1)); c.hull((0, 13, 10.4), slab(7.6, 8.4, .8), 'trim'); c.hull((0, 13, 11), slab(6, 6.8, .7), 'warm'); c.tube([(0, 6.4, 12), (0, 19.6, 12)], [.6], 'trim'); c.tube([(-6, 14, 12), (6, 14, 12)], [.6], 'trim'); c.hull((0, 4, 12.6), slab(8.6, 1, 2.4), 'trim'); pot(c, (2, 5, 13), .7)
-    return 40, 44, 22, 9, paint, None
+        g = np.random.default_rng(seed); c.new()
+        for i in range(26): a, h = g.uniform(0, 6.3), g.uniform(0, 1); r = 12 * (1 - .5 * h); c.blob((r * np.cos(a), 6 + 15 * h, r * .8 * np.sin(a)), g.uniform(5, 7.4), 'green', new=False)
+        for i in range(15): a, h = g.uniform(0, 3.14), g.uniform(0, 1); r = 17 * (1 - .45 * h); c.blob((r * np.cos(a), 7 + 16 * h, r * .9 * np.sin(a)), 1.7, 'flower' if i % 3 else 'white')
+    return 46, 34, 14, 10, paint, None
 
 
-def vane(seed):
+def post(seed):
+    """A lantern at the garden path. It is lit in the daytime too, because of the fog."""
     def paint(c):
-        c.tube([(0, 0, 0), (0, 44, 0)], [1.1, .7], 'black'); c.hull((0, 1, 0), slab(5, 2, 5, .6), 'stone'); F = facing(c); g = lambda x, y: (0, 44, 0) + F @ np.array([x, y, 0.]); c.tube([g(-12, 0), g(12, 0)], [.7], 'gold'); c.poly([g(12, -3), g(17, 0), g(12, 3)], 'gold'); c.poly([g(-12, 0), g(-17, 4), g(-17, -4)], 'gold')
-        for a, b, w, h in ((0, 6, 3.4, 5),): c.poly([g(a - w, 1), g(a + w, 1), g(a + w, 1 + 2 * h), g(a - w, 1 + 2 * h)], 'gold'); c.poly([g(a - w - 1.6, 11), g(a + w + 1.6, 11), g(a, 16)], 'gold')          # a small house that shows where the wind comes from
-    return 40, 64, 10, 6, paint, None
+        c.hull((0, 1.6, 0), drum(1.6, 3.6, 10, 2.6), 'stone'); c.tube([(0, 2, 0), (0, 40, 0)], [1.3, 1], 'black'); c.hull((0, 41, 0), drum(.8, 4, 10), 'black'); c.hull((0, 46, 0), drum(4.4, 3.2, 8, 4), 'warm'); [c.tube([(3.2 * np.cos(a), 42, 3.2 * np.sin(a)), (4.2 * np.cos(a), 50, 4.2 * np.sin(a))], [.5], 'black') for a in np.arange(6) * 1.047]; c.hull((0, 52, 0), drum(1.8, 5.2, 10, .8), 'black'); c.blob((0, 54.6, 0), 1, 'gold')
+    return 26, 60, 16, 8, paint, None
+
+
+def bench(seed):
+    """A bench that looks at the fog. Two cups stand on it."""
+    def paint(c):
+        for x in (-15, 15): c.tube([(x, 0, 5), (x, 10, 5)], [1.2], 'bake'); c.tube([(x, 0, -4), (x, 22, -6)], [1.2], 'bake')
+        [c.hull((0, 10.6, z), slab(19, .8, 1.7), 'shutter') for z in (-3, .8, 4.6)]; [c.hull((0, y, -5.4), slab(19, 1.5, .7), 'shutter') for y in (15.6, 20)]; cup(c, (-6, 11.4, 1), 1.); cup(c, (4, 11.4, 2), 1., 'mustard')
+    return 48, 32, 18, 10, paint, None
 
 
 low.PLACES |= {
     'parlour': ('d8c8b8', 'b8a8b8', '2c2444', 'c0b4c8', [(clock_, 262, .42, 1), (table, 344, .40, 1), (stand, 520, .46, 1), (plant, 24, .96, 3), (plant, 700, .98, 5)]),
     'back': ('b8b4cc', '9c98b8', '28203c', 'b4acc8', [(linen, 352, .52, 5), (steps, 676, .80, 1), (basket, 250, .46, 2), (basket, 40, .92, 4)]),
-    'ridge': ('e4e0e0', 'd8dce8', '5c5478', 'c4bcd4', [(dormer, 640, .74, 1), (stack, 60, .80, 1), (stack, 214, .34, 2), (vane, 330, .36, 1), (stack, 520, .30, 3)]),
+    'garden': ('e4e4dc', 'd8dce8', '3c4c54', 'c0c4cc', [(fence, 110, .46, 6), (fence, 610, .46, 6), (post, 330, .50, 1), (bench, 238, .40, 1), (bush, 42, .92, 1), (bush, 690, .96, 2), (bush, 548, .40, 3), (post, 640, .80, 1)]),
 }
 
 
@@ -248,35 +257,42 @@ def floor_back(g):
     pick, u, v = g['pick'], g['u'], g['v']; row = np.floor(v / 24); a = u / 24 + .0 * row; col = np.floor(a); q = ((row + col) % 2 == 0); img = pick(np.where(q, .62, .22) + .16 * (g['fine'] - .5) + .22 * g['pool'], '4c4464', '645c80', '8480a0', 'a4a0b8', 'c4c0cc'); m = (np.minimum(a - col, 1 - a + col) * 24 < .8) | (np.minimum(v / 24 - row, 1 - v / 24 + row) * 24 < .8); img[m] = C('443c5c'); return img
 
 
-def floor_ridge(g):
-    """Tiles, row behind row, each with a round edge, and moss where nobody treads."""
-    pick, u, v = g['pick'], g['u'], g['v']; deep = 15; row = np.floor(v / deep); a = u / 16 + .5 * (row % 2); col = np.floor(a); f = (a - col - .5) * 2; r = v / deep - row; t = np.random.default_rng(3).random((600, 90))[row.astype(int) % 600, (col.astype(int) + 45) % 90]; lip = r > .10 + .34 * f ** 2
-    img = pick(.22 + .30 * t + .24 * r + .24 * g['pool'] + .14 * (g['fine'] - .5), '3c2c5c', '54407c', '705894', '9078b0', 'b09ccc'); img[~lip] = pick(.3 + .2 * g['pool'], '2c2048', '3c2c5c', '54407c')[~lip]; k = lip & (r < .22 + .34 * f ** 2); img[k] = pick(.5 + .3 * g['pool'], '8c78b0', 'ac98c8', 'ccbcdc')[k]
-    m = (g['mid_'] > .66) & (np.abs(u) > 70); img[m] = img[m] * .5 + C('6c9c78') * .5; return img
+def floor_garden(g):
+    """Grass, wet from the fog, and flat stones that lead across to the door."""
+    pick, u, v = g['pick'], g['u'], g['v']; blade = noise(g['h'], g['w'] * 3, 3, 2, 91)[:, ::3]; img = pick(.10 + .42 * blade + .22 * g['fine'] + .24 * g['pool'] + .3 * (g['big'] - .5), '40685c', '548468', '6c9c70', '88b47c', 'a8c88c', 'c8dca0')
+    r = np.random.default_rng(6)
+    for i in range(17):
+        x = -262 + 32 * i + r.uniform(-4, 4); y = 146 + 9 * np.sin(i * 1.9) + r.uniform(-4, 4); a, b = r.uniform(12, 15), r.uniform(15, 21); d = ((u - x) / a) ** 4 + ((v - y) / b) ** 4; img[(d < 1.5) & (d >= 1)] = C('3c5c58'); m = d < 1; img[m] = pick(.34 + .26 * g['fine'] + .24 * g['pool'] + .2 * (y - v) / b * .5, '7c7c90', '9898a4', 'b8b4b4', 'd4d0c8', 'ece8dc')[m]
+    for i in range(120):
+        x, y = r.uniform(-240, 240), 26 + 200 * r.random() ** 1.5; q = np.hypot(u - x, (v - y) * .7) < 1.5
+        if abs(y - 146) > 26: img[q] = C(('f4e08c', 'f8f4ec', 'c8b4dc')[i % 3])
+    return img
 
 
-low.FLOORS |= {'parlour': floor_parlour, 'back': floor_back, 'ridge': floor_ridge}
+low.FLOORS |= {'parlour': floor_parlour, 'back': floor_back, 'garden': floor_garden}
 
 
 def front_room(s, r, a, b):                                                                              # the backs of two armchairs
     for x, w, h in ((-6, 84, 78), (728, 90, 84)): m = (np.abs(s.xx - x) < w) & (s.yy > 200 - h + 22 * (np.abs(s.xx - x) / w) ** 6); s.put(m, ramp(clamp((s.yy - 200 + h) / h), [(0, b), (1, a)]))
 
 
-def front_ridge(s, r, a, b):
-    for i in range(70):                                                                                  # fog that comes over the eaves
-        x = r.random() * W; e = abs(x - W / 2) / (W / 2); R_ = 14 + 34 * e ** 2; s.put(np.hypot(s.xx - x, (s.yy - 206) * 1.2) < R_, C(b))
+def front_garden(s, r, a, b):                                                                              # long grass at both sides
+    for i in range(260):
+        x = r.random() * W; e = abs(x - W / 2) / (W / 2)
+        if r.random() > .05 + .9 * e ** 2: continue
+        L = 18 + 62 * e ** 2.2 + 20 * r.random(); lean = r.normal(0, 12) + (W / 2 - x) * .05; t = clamp((200 - s.yy) / L); wd = (1.8 + 2.4 * r.random()) * (1 - t) + .4; s.put((np.abs(s.xx - x - lean * t * t) < wd) & (200 - s.yy < L), C(a) * (1 - .4 * r.random()) + C(b) * .3 * r.random())
 
 
-low.FRONTS |= {'parlour': front_room, 'back': front_room, 'ridge': front_ridge}
-low.NEAR |= {'parlour': ('342848', '5c4c70'), 'back': ('2c2444', '54486c'), 'ridge': ('d8d4e0', 'f0ecec')}
-low.RAYS |= {'parlour': ('f0f0ff', 40, -10, 30, 7), 'back': ('e8f0ff', 156, 0, 60, 9), 'ridge': ('ffffff', 60, -16, 40, 10)}
+low.FRONTS |= {'parlour': front_room, 'back': front_room, 'garden': front_garden}
+low.NEAR |= {'parlour': ('342848', '5c4c70'), 'back': ('2c2444', '54486c'), 'garden': ('3c6458', '6c9878')}
+low.RAYS |= {'parlour': ('f0f0ff', 40, -10, 30, 7), 'back': ('e8f0ff', 156, 0, 60, 9), 'garden': ('ffffff', 60, -16, 40, 10)}
 
 
 def ground(place):
-    keep = low.PLACES[place]; low.PLACES[place] = (*keep[:2], dict(parlour='6c5468', back='4c4060', ridge='d8d4dc')[place], *keep[3:]); low.ground(place); low.PLACES[place] = keep
+    keep = low.PLACES[place]; low.PLACES[place] = (*keep[:2], dict(parlour='6c5468', back='4c4060', garden='7c9c80')[place], *keep[3:]); low.ground(place); low.PLACES[place] = keep
 
 
-ALL = ('parlour', 'back', 'ridge')
+ALL = ('parlour', 'back', 'garden')
 if __name__ == '__main__':
     a = sys.argv[1:]
     for p in [x for x in a if x in ALL] or ALL:

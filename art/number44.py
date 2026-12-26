@@ -48,7 +48,7 @@ def spine(p, f, K):
 
 
 def draw(p):
-    f = Figure(p, SIZE, .95, yaw=60, pitch=9); c = f.c; t = p['phase'] * 6.283; K = facing(c); S, (ro, RT) = spine(p, f, K); dark = hexc('54446c')
+    f = Figure(p, SIZE, .90, yaw=60, pitch=9); c = f.c; t = p['phase'] * 6.283; K = facing(c); S, (ro, RT) = spine(p, f, K); dark = hexc('54446c')
     def on(i):
         o, T, h = S[i]; return lambda x, y, z: o + T @ np.array([x + FLOORS[i][3], y * f.q, z], float)
     glow = 'warm' if p['lit'] else 'pane'
