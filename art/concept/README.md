@@ -17,3 +17,4 @@
 - `yesterday.py`: die Bilder zum vierzehnten Akt (Achtung, Spoiler: Martin nichts davon zeigen). Es braucht die Ebenen aus `python3 art/scene_yesterday.py`, die erst beim Einbau eingecheckt werden. Die Notizen dazu liegen ebenfalls im Projektordner.
 - `shelf.py`: die Bilder zum fünfzehnten Akt (Achtung, Spoiler: Martin nichts davon zeigen). Es braucht die Ebenen aus `python3 art/scene_shelf.py`, die erst beim Einbau eingecheckt werden. Die Notizen dazu liegen ebenfalls im Projektordner.
 - `even.py`: die Bilder zum sechzehnten Akt (Achtung, Spoiler: Martin nichts davon zeigen). Es braucht die Ebenen aus `python3 art/scene_even.py`, die erst beim Einbau eingecheckt werden. Die Notizen dazu liegen ebenfalls im Projektordner.
+- `after.py`: die kurzen Szenen nach dem Ende der Akte 1 bis 16 (Achtung, Spoiler: Martin nichts davon zeigen). Gemalt werden sie in `art/story_after.py`.
