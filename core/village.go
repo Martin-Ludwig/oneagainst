@@ -105,10 +105,10 @@ type Good struct {
 	Scrap bool
 	Price int
 	Text  string
-	Area  *Area // has to be open first, nil if it is always there
 }
 
-// goods are what the trader has: supplies, scrap and the shards of all areas.
+// goods are what the trader has: supplies, scrap and the shards of the gems that the
+// player can make. All other shards come only out of lunch tins and quests.
 func (p *Profile) goods() []Good {
 	scrap := textScrapOnly
 	if p.HasGems() {
@@ -120,12 +120,8 @@ func (p *Profile) goods() []Good {
 	}
 	for i := range Areas {
 		a := &Areas[i]
-		if gem := GemOf(a.ID); gem != nil {
-			text := textShardOnly
-			if p.Unlocked(gem) {
-				text = fmt.Sprintf(textShardFor, CutPrice)
-			}
-			all = append(all, Good{Name: gem.Stone, Gem: gem, Price: a.Gold * shardPriceFactor, Area: a, Text: text})
+		if gem := GemOf(a.ID); gem != nil && p.Unlocked(gem) {
+			all = append(all, Good{Name: gem.Stone, Gem: gem, Price: a.Gold * shardPriceFactor, Text: fmt.Sprintf(textShardFor, CutPrice)})
 		}
 	}
 	return all
@@ -159,31 +155,48 @@ func (s *Shop) Have(good *Good) int {
 	return p.Supplies
 }
 
-// Sells reports whether the trader has a good already.
-func (s *Shop) Sells(good *Good) bool {
-	return good.Area == nil || s.game.Profile.MayEnter(*good.Area)
+// goodArea is the card of good i out of n: one row of high ones, or several of low
+// ones if there are too many.
+func goodArea(i, n int) Rect {
+	const inRow = 4
+	columns, h := min(n, inRow), int32(204)
+	if n > inRow {
+		h = 100
+	}
+	w := 636 / int32(columns)
+	return Rect{4 + w*int32(i%inRow), 80 + (h+4)*int32(i/inRow), w - 4, h}
 }
 
 func (s *Shop) layout() {
+	p := &s.game.Profile
 	s.Buttons = s.Buttons[:0]
 	for i := range s.Goods {
-		s.Buttons = append(s.Buttons, Button{
-			Label: s.Goods[i].Name, Area: Rect{4 + 159*int32(i%4), 80 + 104*int32(i/4), 155, 100}, Do: func() {
-				s.Focus = i
-				s.layout()
-				s.next(s.game.Keys)
-			},
-		})
+		s.Buttons = append(s.Buttons, Button{Label: s.Goods[i].Name, Area: goodArea(i, len(s.Goods)), Do: func() {
+			s.Focus = i
+			s.layout()
+			s.next(s.game.Keys)
+		}})
 	}
 	good := &s.Goods[s.Focus]
-	b := Button{Label: textBuyThis, Area: actionArea, Do: func() { s.buy(good) }}
-	switch {
-	case !s.Sells(good):
-		b.Disabled, b.Why = true, fmt.Sprintf(TextNotYet, good.Area.Place)
-	case s.game.Profile.Gold < good.Price:
-		b.Disabled, b.Why = true, fmt.Sprintf(textNeedGold, good.Price)
+	s.Buttons = append(s.Buttons, Button{
+		Label: textBuyThis, Area: actionArea, Disabled: p.Gold < good.Price, Why: fmt.Sprintf(textNeedGold, good.Price), Do: func() { s.buy(good) },
+	})
+	if good.Scrap {
+		s.Buttons = append(s.Buttons, Button{
+			Label: TextSell, Area: Rect{454, 292, 180, 92}, Key: KeyX, Disabled: p.Scrap == 0, Why: textNoneLeft, Do: s.sell,
+		})
 	}
-	s.Buttons = append(s.Buttons, b, Button{Label: textBack, Area: Corner, Do: s.back})
+	s.Buttons = append(s.Buttons, Button{Label: textBack, Area: Corner, Do: s.back})
+}
+
+// sell gives one scrap away.
+func (s *Shop) sell() {
+	p := &s.game.Profile
+	p.Scrap--
+	p.Gold += ScrapSale
+	s.game.save()
+	s.game.tell(fmt.Sprintf(textSoldOne, TextScrap))
+	s.layout()
 }
 
 func (s *Shop) buy(good *Good) {

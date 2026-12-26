@@ -34,10 +34,12 @@ module.exports = async ({shot, tap, wait, save, page}) => {
   await go(100, 200);
   await go(400, 130);
   await shot('shop');
+  await go(500, 200);
+  await shot('shop-scrap');
   await go(544, 430);
   await shot('shop-bought');
-  await go(560, 230);
-  await shot('shop-shut');
+  await go(544, 338);
+  await shot('shop-sold');
   await wait(2300);
   await go(36, 36);
   await go(540, 200);
