@@ -121,6 +121,7 @@ LIDS = {
     'picnic': ('7c4460 a86484 d08ca0 ecb0bc f8ccd0 fff0ec', R('5c3418 8c5c28 c08c40 e4bc68 f8e0a0 fffce0')),
     'shore': ('746878 a4989c d0c4b8 ece2d0 faf4e6 ffffff', R('30243a 4c3a50 6c586c 94828e bcb0b2 e4ecd8')),
     'paint': ('30243a 4c3a50 6a566c 8a7888 aea0aa d8dccc', BRASS),
+    'house': ('3c2854 5c4080 8468a8 b098cc d8c8e8 f8f0ff', R('6c5438 a88454 dcbc84 f4e0b0 fff4d8 ffffff')),
     'fair': ('5c4014 94681c cc9830 ecc458 fce494 fffcdc', R('184a50 34807c 6cc0a8 b4ecd0 f4fff0 ffffff')),
     'jokes': ('34305c 544c84 8078b0 aca4d0 d4cce8 f8f4ff', R('5c3a14 9c6a20 d8a02c f8cc58 fff4b8 ffffff')),
     '': ('2a2c34 444850 646a72 868e94 aab2b4 dce2e0', TIN),
@@ -319,7 +320,14 @@ def straight_face(u, v):
     return 'f8d060', [((r(-6.4) < 4.6) | (r(6.4) < 4.6), 'fffcf4'), (oval(u, v, -5.4, -3.6, 1.6, 2) | oval(u, v, 7.4, -3.6, 1.6, 2), '24264a'), (rim, '24264a'), (oval(u, v, 0, 1.6, 3, 5), 'f0b480'), (oval(u, v, -1, 1, .9, 2.4), 'fce0b4'), (m(-1) | m(1), '6c4024'), (brow(-1) | brow(1), '6c4024'), (seg(u, v, (-4, 11.6), (4, 11.6), .7), '24264a')]
 
 
-STICKERS = {'fair': top_tent, 'jokes': straight_face, 'picnic': carrier, 'shore': almost_there, 'paint': brushed, 'kitchen': two_loaves, 'crystal': tuned, 'doors': doorway, 'noses': nose, 'july': shade, 'parcel': tentacle, 'mail': asleep, 'freight': barrel, 'square': ruler, 'alley': bucket, 'office': stamped, 'basic': hopper, 'fire': flame, 'wild': paw, 'ritual': bell, 'clockwork': cog, 'neon': bolt, 'shadow': nightcap, 'illusion': mask, 'mesmer': bubble, 'forest': mushroom, 'earth': shovel, 'frost': flake, 'storm': umbrella, '': smile}
+def tiptoe(u, v):
+    """A house that stands on its toes, so that one can look below it."""
+    a = u + .16 * (v + 2); wall = (abs(a) < 5.4 - .5 * (v < -3)) & (v > -7) & (v < 8.4); roof = (v <= -7) & (v > -13) & (abs(a) < 7 - (-7 - v) * .95); win = lambda x, y: (abs(a - x) < 1.3) & (abs(v - y) < 1.5)
+    return 'c4dcec', [(v > 13.4, '84b47c'), (np.hypot(u - 11, v + 9) < 2.6, 'fff0b0'), (wall, 'fcf0d4'), (roof, '705494'), ((abs(v + 7) < .8) & (abs(a) < 7.4), 'ffffff'), ((abs(v - 1.6) < .5) & (abs(a) < 6), 'd4b8a0'), (win(-2.6, -2) | win(2.6, -2), '30284c'), ((abs(a) < 1.7) & (v > 3.6) & (v < 8.4), 'a06cb4'),
+        (seg(u, v, (-4.6, 8.6), (-5.4, 12.4), 1.1) | seg(u, v, (1.8, 8.6), (1.4, 12.4), 1.1), 'dcb878'), (oval(u, v, -6.6, 13, 2.4, 1.1) | oval(u, v, .2, 13, 2.4, 1.1), '2c7078'), (seg(u, v, (4.4, -11), (4.6, -14.6), 1.1), '8c7c90')]
+
+
+STICKERS = {'house': tiptoe, 'fair': top_tent, 'jokes': straight_face, 'picnic': carrier, 'shore': almost_there, 'paint': brushed, 'kitchen': two_loaves, 'crystal': tuned, 'doors': doorway, 'noses': nose, 'july': shade, 'parcel': tentacle, 'mail': asleep, 'freight': barrel, 'square': ruler, 'alley': bucket, 'office': stamped, 'basic': hopper, 'fire': flame, 'wild': paw, 'ritual': bell, 'clockwork': cog, 'neon': bolt, 'shadow': nightcap, 'illusion': mask, 'mesmer': bubble, 'forest': mushroom, 'earth': shovel, 'frost': flake, 'storm': umbrella, '': smile}
 
 
 def lid(name):
