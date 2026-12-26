@@ -14,13 +14,19 @@ type Opening struct {
 // scene that was added.
 func (g *Game) Open() {
 	first := g.Screen
-	if _, telling := first.(*Story); !telling {
+	_, telling := first.(*Story)
+	menu, _ := first.(*Menu)
+	asking := menu != nil && menu.Kind == DifficultyQuestion // a new game begins with that
+	if !telling && !asking {
 		late := func() { g.tellOnce(g.Profile.missed(), func() { g.Screen = first }) }
 		if g.Profile.has(prologueKey) {
 			late()
 		} else {
 			g.showPrologue(late)
 		}
+	}
+	if next := g.Screen; !asking && g.Profile.Difficulty == "" { // saved before there was a choice
+		g.askDifficulty(func() { g.Screen = next })
 	}
 	g.Screen = &Opening{game: g, next: g.Screen}
 }

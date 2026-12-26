@@ -6,6 +6,7 @@ import "testing"
 func TestTheStoryBeginsOnce(t *testing.T) {
 	store := &memStore{}
 	g := NewGame(Options{Store: store})
+	chooseEasy(t, g)
 	s, ok := g.Screen.(*Story)
 	if !ok {
 		t.Fatalf("a new game begins with %T", g.Screen)
@@ -32,9 +33,10 @@ func TestTheStoryBeginsOnce(t *testing.T) {
 func TestTheStoryCanBeSkipped(t *testing.T) {
 	for name, in := range map[string]Input{"back": {Back: true}, "tap": {Tap: &Point{600, 30}}} {
 		g := NewGame(Options{Store: &memStore{}})
+		chooseEasy(t, g)
 		wait(g, slideAfter+frame)
 		g.Update(in, 0)
-		if _, ok := g.Screen.(*Menu); !ok {
+		if m, ok := g.Screen.(*Menu); !ok || m.Kind != Town {
 			t.Errorf("%s does not skip the story", name)
 		}
 	}
@@ -58,7 +60,7 @@ func TestSlidesHaveAtMostTwoLines(t *testing.T) {
 
 // Whoever knows only an older prologue sees the new one once, behind the title.
 func TestOldPlayersSeeTheNewPrologueOnce(t *testing.T) {
-	store := &memStore{data: []byte(`{"rank":3}`)}
+	store := &memStore{data: []byte(`{"rank":3,"difficulty":"easy"}`)}
 	for _, want := range []bool{true, false} {
 		g := NewGame(Options{Store: store})
 		g.Open()

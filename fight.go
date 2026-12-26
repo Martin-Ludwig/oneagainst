@@ -317,6 +317,7 @@ func (h *hud) duel(view *scene, hero, foe *core.Fighter, overtime int, names boo
 			h.slack(d, hero)
 		} else {
 			h.ring(d, hero)
+			h.parry(d, hero, foe)
 		}
 		h.tide(hero)
 		h.ruling(hero.Stamps)
@@ -602,7 +603,11 @@ func (h *hud) ring(d dial, f *core.Fighter) {
 		d.arc(d.r+22*out, 0, 1, 3, with(lightOf(l.Move), 1-e))
 	}
 	if l := f.Last; l.Move != nil && l.Early && l.Age < calloutShown && (f.Lost.Move == nil || l.Age <= f.Lost.Age) {
-		h.timing(core.TextEarly, l.Age, with(rl.White, 4*(1-float32(l.Age)/float32(calloutShown))))
+		text, c := core.TextEarly, rl.White
+		if l.Parries {
+			text, c = core.TextParried, gold
+		}
+		h.timing(text, l.Age, with(c, 4*(1-float32(l.Age)/float32(calloutShown))))
 	}
 	if l := f.Lost; l.Move != nil && !l.Broken && l.Age < calloutShown && (f.Last.Move == nil || l.Age < f.Last.Age) {
 		h.timing(core.TextTooEarly, l.Age, with(bad, 4*(1-float32(l.Age)/float32(calloutShown))))
@@ -737,7 +742,8 @@ func (h *hud) intent(d dial, f, hero *core.Fighter) {
 		if h.hidden {
 			h.unknown(x, y, 56, color)
 		} else {
-			h.framed(m.Skill, m.Stage, x, y, 56, 4, color, rl.White)
+			size, edge := heavy(f, color)
+			h.framed(m.Skill, m.Stage, x, y, size, 4, edge, rl.White)
 		}
 		if f.LandsLow() { // it will hit harder
 			h.mark("anchor", x+30, y+38, 2, solid, lowWater)

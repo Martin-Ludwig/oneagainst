@@ -18,12 +18,13 @@ type Profile struct {
 	Supplies   int            `json:"supplies"`
 	Points     int            `json:"points"` // talent points, spent on upgrades later
 	AutoAttack bool           `json:"autoAttack"`
-	Sound      bool           `json:"sound"`            // off unless the player turns it on
-	Skills     []string       `json:"skills"`           // all that the player owns
-	Loadout    Loadout        `json:"loadout"`          // in the order of Pieces
-	Practice   Loadout        `json:"practice"`         // the loadout of the training
-	Scouts     map[string]int `json:"scouts,omitempty"` // steps done of the task in an area, by its id
-	Pack       []string       `json:"finds,omitempty"`  // skills in a pack still closed; until 0.6 one to pick, hence the key
+	Sound      bool           `json:"sound"`                // off unless the player turns it on
+	Difficulty string         `json:"difficulty,omitempty"` // Easy or Normal, empty until the player has chosen
+	Skills     []string       `json:"skills"`               // all that the player owns
+	Loadout    Loadout        `json:"loadout"`              // in the order of Pieces
+	Practice   Loadout        `json:"practice"`             // the loadout of the training
+	Scouts     map[string]int `json:"scouts,omitempty"`     // steps done of the task in an area, by its id
+	Pack       []string       `json:"finds,omitempty"`      // skills in a pack still closed; until 0.6 one to pick, hence the key
 
 	// Material and what the workshop made of it. A gem has the id of its set.
 	Loot  string         `json:"loot,omitempty"` // the set whose pack is still closed

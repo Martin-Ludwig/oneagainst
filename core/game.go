@@ -62,9 +62,9 @@ func NewGame(o Options) *Game {
 	return g
 }
 
-// begin tells how it all started. The game is saved from then on.
+// begin asks for the difficulty and tells how it all started. The game is saved from then on.
 func (g *Game) begin() {
-	g.showPrologue(g.goHome)
+	g.askDifficulty(func() { g.showPrologue(g.goHome) })
 }
 
 // showPrologue shows the prologue, remembers that and goes on with then.

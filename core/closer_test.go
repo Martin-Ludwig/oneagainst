@@ -58,7 +58,7 @@ func TestAdditionsAreCaughtUp(t *testing.T) {
 		"told already": {[]string{"ending", "fist", "after_bidder", "duo", "nudge"}, nil},
 	} {
 		g := NewGame(Options{})
-		g.Profile.Seen = append([]string{prologueKey}, c.seen...)
+		g.Profile.Seen, g.Profile.Difficulty = append([]string{prologueKey}, c.seen...), Easy
 		g.Open()
 		g.Update(Input{Confirm: true}, 0)
 		var got []string
@@ -86,6 +86,7 @@ func TestAdditionsAreCaughtUp(t *testing.T) {
 func TestTheQuarrelLastsForARun(t *testing.T) {
 	g := NewGame(Options{})
 	g.Profile.Seen = []string{prologueKey, "ending", "duo", "deep", chairs}
+	g.Profile.Difficulty = Easy
 	g.Open()
 	g.Update(Input{Confirm: true}, 0)
 	pastStory(t, g)

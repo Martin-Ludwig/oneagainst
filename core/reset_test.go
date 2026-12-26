@@ -22,10 +22,11 @@ func TestResetStartsOver(t *testing.T) {
 		t.Error("the saved game is still there")
 	}
 	want := newProfile()
-	want.AutoAttack = true // an option, not progress
+	want.AutoAttack = true // an option, not progress, but the difficulty is asked for again
 	if !reflect.DeepEqual(g.Profile, want) {
 		t.Errorf("left over: %+v", g.Profile)
 	}
+	chooseEasy(t, g)
 	if _, ok := g.Screen.(*Story); !ok {
 		t.Fatalf("a new game begins with %T", g.Screen)
 	}
@@ -42,10 +43,10 @@ func TestResetAsksFirst(t *testing.T) {
 		"back":       func(g *Game) { g.Update(Input{Back: true}, 0) },
 		"cancel":     func(g *Game) { tap(t, g, textCancel) },
 		"confirm":    func(g *Game) { g.Update(Input{Confirm: true}, 0) },
-		"double tap": func(g *Game) { g.Update(Input{Tap: &Point{320, 360}}, 0) },
+		"double tap": func(g *Game) { g.Update(Input{Tap: &Point{320, 430}}, 0) },
 	} {
 		g, store := played(t)
-		g.Update(Input{Tap: &Point{320, 360}}, 0)
+		g.Update(Input{Tap: &Point{320, 430}}, 0)
 		if m := g.Screen.(*Menu); m.Kind != ResetQuestion {
 			t.Fatal("nobody asks")
 		}
