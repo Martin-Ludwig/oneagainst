@@ -1,7 +1,7 @@
 """Paints the equipment, the gems and the material into assets/gear.png. Run
 from anywhere: python3 art/gear.py
 
-The sheet: the pieces in the order of core.Pieces. Below them a row with the
+The sheet: the pieces in the order of core.Pieces and the heads of the heroes. Below them a row with the
 empty socket, scrap and the cut gems in the order of core.Gems, and under the
 gems the raw ones. The places are repeated in gear.go.
 """
@@ -119,9 +119,54 @@ def raw(gem):
         c.poly([(x, -2, h + 1), (x + 3.5, 0, h), (x + lean, h, h)], gem, normal=(.8, -.2, .4), new=False)
     return c.finish(MATS, 1)[0]
 
+# The two heroes as signs on their skills, so small that every pixel is set by hand.
+HEADS = ("""
+...hhhhhh....
+..hHwhHwHHh..
+.hhgwHgwHHHh.
+.hhghhghHHHh.
+hhhhhhhhhHHhh
+hhhhhhhhhhHhh
+hhhhhhhhsssh.
+hhhhhhhsweSs.
+.hhhhhhsweSS.
+.hhhhhhssSSSs
+..hhhhhhsshh.
+..rrrrrrrrR..
+""", """
+..yYy........
+.yYYYyyyyy...
+yyYyyYYYYYy..
+yo.oyYYyYYYy.
+yo.ooyYyYyYYy
+o..oyyoyYyyYy
+...ooyosyosy.
+...oossweswe.
+...oosswesSe.
+....ossssSSs.
+.....osSSSs..
+...rrrrrRr...
+""")
+INKS = dict(h='30242e', H='685056', g='e0a040', w='ffffff', s='9c5c3a', S='c8865a', e='241018', r='c62c38', R='f0603c', y='f0b848', Y='fff0a0', o='a8642c')
+FAIR = dict(s='e8a880', S='fcd4b0', e='184850')
+
+def head(rows, inks):
+    """Twice as large, with a dark edge and a fine light one around it."""
+    rows = rows.split(); img = np.zeros((len(rows) * 2 + 6, len(rows[0]) * 2 + 6, 4), np.uint8)
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch != '.': img[y * 2 + 3:y * 2 + 5, x * 2 + 3:x * 2 + 5] = (*hexc(inks[ch]), 255)
+    for wide, col in ((2, '140e1c'), (1, 'f8ecd4')):
+        for _ in range(wide):
+            solid = img[..., 3] > 0; near = solid.copy()
+            near[1:] |= solid[:-1]; near[:-1] |= solid[1:]; near[:, 1:] |= solid[:, :-1]; near[:, :-1] |= solid[:, 1:]
+            img[near & ~solid] = (*hexc(col), 255)
+    return img
+
 sheet = np.zeros((132, 24 * (len(GEMS) + 1), 4), np.uint8)
 def put(img, x, y): sheet[y:y + img.shape[0], x:x + img.shape[1]] = img
 for i, piece in enumerate((weapon, gloves, amulet, armor)): put(piece(), i * 80, 0)
+for i, inks in enumerate((INKS, INKS | FAIR)): put(head(HEADS[i], inks), 328 + i * 40, 0)
 put(cut('none'), 0, 84)
 put(cube(), 24, 84)
 for i, gem in enumerate(list(GEMS)[:-1]):

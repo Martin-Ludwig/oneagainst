@@ -201,9 +201,6 @@ func (h *hud) paused(r *core.Run) {
 // morningShown is how long it is said that the morning is for sale.
 const morningShown = 2400 * time.Millisecond
 
-// coats are the colours of the two heroes, by whether it is hers.
-var coats = map[bool]rl.Color{false: {R: 74, G: 138, B: 212, A: 255}, true: {R: 124, G: 104, B: 184, A: 255}}
-
 // lotX is where the price tag hangs on a button, beside the HP above it.
 var lotX = [...]float32{0, 32, -34, -30}
 
@@ -277,7 +274,7 @@ func (h *hud) duel(view *scene, hero, foe *core.Fighter, overtime int, names boo
 	}
 	for i := range hero.Chains {
 		at := hero.Place(i)
-		h.skill(hero, foe, i, skillX[at], names, view)
+		h.skill(hero, foe, i, skillX[at], names)
 	}
 	h.energy(hero)
 }
@@ -725,7 +722,7 @@ const (
 // cooldown the picture fills up from below and counts the seconds. A big move
 // that is ready glows, and so does everything that helps against a big move of
 // the foe.
-func (h *hud) skill(f, foe *core.Fighter, i int, x float32, names bool, view *scene) {
+func (h *hud) skill(f, foe *core.Fighter, i int, x float32, names bool) {
 	energy, c := f.Ahead(i)
 	next, now := c.Next(), f.Chains[i]
 	charging := f.Charging(i) && !f.Bar.InZone()
@@ -765,13 +762,6 @@ func (h *hud) skill(f, foe *core.Fighter, i int, x float32, names bool, view *sc
 		share := 1 - float32(c.Cooldown)/float32(c.Skill.Cooldown)
 		h.pictureShare(c.Skill, c.Stage, at, y, skillSize, share, rl.Color{R: 190, G: 184, B: 200, A: 255})
 	}
-	if f.Duo { // who does it looks out of the corner, below the numbers
-		hers := core.Pieces[i].Hers
-		box(left+53, top+61, 40, 32, ink)
-		box(left+55, top+63, 38, 30, times(coats[hers], tint))
-		view.drawHead(hers, left+74, top+93, tint)
-	}
-
 	if now.Sold > 0 {
 		h.lot(strconv.Itoa(int((now.Sold+time.Second-1)/time.Second)), at, y-18, 0, 1)
 	} else if cools {
@@ -809,12 +799,15 @@ func (h *hud) skill(f, foe *core.Fighter, i int, x float32, names bool, view *sc
 		q := float32(now.Sparkled) / float32(400*time.Millisecond)
 		low := top + 84
 		if f.Duo { // above the head
-			low = top + 46
+			low = top + 62
 		}
 		if q > 0 {
 			h.shine(left+84, low, 120, 120, with(hue(gem.Color), q))
 		}
 		h.stone(gem, left+84, low, 1+0.6*q, tint)
+	}
+	if f.Duo { // who does it sits on the corner of the frame
+		h.head(core.Pieces[i].Hers, left+98, top+96, tint)
 	}
 	if now.Fired > 0 { // its passive worked
 		q := float32(now.Fired) / float32(400*time.Millisecond)
