@@ -37,6 +37,9 @@ func mapPictures() []string {
 	return names
 }
 
+// roamPictures are the free map and the heroes on it.
+var roamPictures = []string{"acres", "walkers"}
+
 // townOf names the picture of a town.
 func townOf(s *core.Spot) string {
 	if s.Market {

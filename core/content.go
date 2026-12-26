@@ -1166,3 +1166,68 @@ var Worlds = []World{
 		{Key: "challenges", Name: "Wide Awake", Text: "Finish every challenge of this world", count: challengesDone},
 	}},
 }
+
+// The free roam prototype, see roam.go.
+const (
+	textPrototypes = "Prototypes"
+	textRoam       = "Free roam: " + RoamName
+	RoamName       = "Unsold Acres"
+
+	textAgain      = "Again"
+	textMap        = "Map"
+	TextFightFoe   = "Fight"
+	textRest       = "Rest"
+	textRested     = "HP is full"
+	textBurnedDown = "Burned down"
+	textHealed     = "HP is full again"
+	textWokeUp     = "You wake up at a campfire"
+	textTakeQuests = "Take quests"
+	textQuestsOpen = "Three quests are open"
+	textQuestWon   = "Quest done, level up"
+	textFoundTin   = "Somebody's lunch, level up"
+	TextRoamWon    = "Chest open"
+	TextRoamLost   = "No campfire left"
+	TextNotSaved   = "Nothing here is saved"
+)
+
+const (
+	stepTime       = 185 * time.Millisecond // for one tile
+	holdAfter      = 250 * time.Millisecond // a finger that stays down longer leads the way
+	burstShown     = 700 * time.Millisecond
+	BurstShown     = burstShown
+	backAfter      = 1100 * time.Millisecond // from the end of a fight to the map
+	roamQuests     = 3
+	groupsPerField = 2
+	foesPerGroup   = 3
+	foesPerLevel   = 8
+	quietLeast     = 3 // steps in the grass between two groups
+	quietMost      = 7
+	roamHP         = 125 // percent of what the foes have in their area
+	roamPower      = 125
+)
+
+var roamStart = Point{27, 41}
+
+// roamZones are the sets that lend their foes and scenery, by the letters in acres.txt.
+var roamZones = map[byte]string{'g': "ritual", 'n': "neon", 'c': "fire", 'm': "basic"}
+
+var roamGoals = [...]string{
+	AtGate: "Get into the fort", AtBoard: "Read the board in the fort", OnQuests: "Beat the marked foes",
+	AtLastFoe: "Someone is in the fort", AtChest: "Open the chest",
+}
+
+var roamSpots = []RoamSpot{
+	{Kind: Guard, At: Point{28, 28}, Wide: true, Set: "basic", Foe: setByID("basic").Boss.grown(150, 125)},
+	{Kind: Guard, At: Point{32, 15}, Wide: true, Set: "neon", Foe: kindOf("neon", "doorman").grown(130, 110)},
+	{Kind: Champion, At: Point{9, 9}, Set: "ritual", Foe: kindOf("ritual", "phantom").grown(260, 170)},
+	{Kind: Champion, At: Point{45, 4}, Set: "neon", Foe: kindOf("neon", "patchwork").grown(260, 150)},
+	{Kind: Champion, At: Point{54, 27}, Set: "fire", Foe: kindOf("fire", "slagback").grown(240, 160)},
+	{Kind: Champion, At: Point{10, 36}, Set: "basic", Foe: kindOf("basic", "blue_hopper").grown(300, 170)},
+	{Kind: Fort, At: Point{31, 21}, Set: "clockwork", Foe: setByID("clockwork").Boss.grown(300, 160)},
+	{Kind: Campfire, At: Point{19, 24}},
+	{Kind: Campfire, At: Point{43, 24}},
+	{Kind: Campfire, At: Point{34, 24}},
+	{Kind: Find, At: Point{34, 37}},
+	{Kind: Find, At: Point{57, 11}},
+	{Kind: Find, At: Point{50, 42}},
+}
