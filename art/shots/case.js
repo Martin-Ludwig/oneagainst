@@ -1,7 +1,7 @@
 // The fourth world. CASE picks a part, several of them can run at once:
 // land (the flight and its story, map and town), square, alley, office (stories, words and a fight), more (tins, stops, the board).
 const before = ['basic', 'fire', 'wild', 'ritual', 'clockwork', 'neon', 'dawn', 'shadow', 'illusion', 'mesmer', 'hush', 'forest', 'earth', 'frost', 'storm', 'bath'];
-const seen = ['prologue/2', 'visit', 'shadow', 'magpie', 'ending', 'mask', 'duo', 'dusk', 'mayor', 'six', 'aria', 'tucked', 'steps', 'bunks', 'lullaby', 'bowls', 'low', 'bench', 'deep', 'chairs', 'bath', 'tide', 'dock'];
+const seen = ['prologue/2', 'visit', 'shadow', 'magpie', 'ending', 'mask', 'duo', 'dusk', 'mayor', 'six', 'aria', 'tucked', 'steps', 'bunks', 'lullaby', 'bowls', 'low', 'bench', 'deep', 'chairs', 'bath', 'tide', 'dock', 'fist', 'nudge', 'whom', 'room', 'quarrel', 'promise'];
 const places = {ring: [318, 132], square: [336, 318], alley: [500, 238], office: [520, 122]};
 // ring and end need PREVIEW=1 web/build.sh.
 const scenes = ['rollout', 'tipped', 'sandwich'], tale = ['shade', 'blanket', 'numbers'], order = ['square', 'alley', 'office'];
