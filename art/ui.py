@@ -89,6 +89,12 @@ def hook(u, v):  # what coats and loadouts hang on
     if v < .62: return abs(u) < .16
     return .5 < math.hypot((u + .32) / .62, (v - .66) / .3) < 1.05 and (v > .66 or u > 0)
 
+def sun(u, v):
+    y = 2 * v - 1; r = math.hypot(u, y)
+    return r < .52 or .68 < r < 1.02 and math.cos(math.atan2(y, u) * 8) > .3
+def moon(u, v):
+    y = 2 * v - 1; return math.hypot(u, y) < 1 and math.hypot(u - .5, y + .3) > .84
+
 MARKS = [('steel', steel, 8, 13), ('steelBig', steel, 12, 22), ('venom', venom, 8, 13), ('venomBig', venom, 12, 22),
          ('blood', blood, 8, 13), ('bloodBig', blood, 12, 22), ('kick', kick, 18, 17), ('slow', slow, 7, 11),
          ('door', door, 11, 10), ('pack', pack, 14, 16), ('packSmall', pack, 11, 12), ('packHuge', pack, 22, 26),
@@ -97,7 +103,8 @@ MARKS = [('steel', steel, 8, 13), ('steelBig', steel, 12, 22), ('venom', venom, 
          ('scout', scout, 16, 13),
          ('trophy', trophy, 15, 16), ('check', check, 14, 12), ('anvil', anvil, 20, 15), ('ship', ship, 24, 15),
          ('swords', swords, 17, 17), ('house', house, 15, 14), ('book', book, 19, 15), ('ribbon', ribbon, 17, 15),
-         ('wave', wave, 16, 12), ('anchor', anchor, 15, 16), ('hook', hook, 13, 17)]
+         ('wave', wave, 16, 12), ('anchor', anchor, 15, 16), ('hook', hook, 13, 17),
+         ('sun', sun, 13, 13), ('moon', moon, 11, 11)]
 
 CELL, W = 28, 28 * 3
 rows = len(MARKS)

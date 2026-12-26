@@ -83,9 +83,26 @@ func loop(a []frame, now, step time.Duration) frame {
 
 // drawFrame draws f with the feet at x, y. Positions snap to whole pixels.
 func drawFrame(t rl.Texture2D, f frame, x, y float32, tint rl.Color) {
+	drawFacing(t, f, x, y, 1, tint)
+}
+
+// facing returns the part of the atlas and its left edge for a figure that looks to
+// the right, which is how all of them are painted, or with dir -1 to the left.
+func (f frame) facing(dir float32) (src rl.Rectangle, left float32) {
+	src = f.source()
+	if dir < 0 {
+		src.Width = -src.Width
+		return src, -f.Left - f.W
+	}
+	return src, f.Left
+}
+
+// drawFacing draws f as drawFrame does, turned around if dir is -1.
+func drawFacing(t rl.Texture2D, f frame, x, y, dir float32, tint rl.Color) {
 	x, y = float32(int(x)), float32(int(y))
-	rl.DrawTexturePro(t, f.source(), rl.Rectangle{
-		X: x + f.Left*pixel, Y: y + f.Top*pixel, Width: f.W * pixel, Height: f.H * pixel,
+	src, left := f.facing(dir)
+	rl.DrawTexturePro(t, src, rl.Rectangle{
+		X: x + left*pixel, Y: y + f.Top*pixel, Width: f.W * pixel, Height: f.H * pixel,
 	}, rl.Vector2{}, 0, tint)
 }
 
@@ -107,13 +124,17 @@ func drawQuad(t rl.Texture2D, src rl.Rectangle, corners [4]rl.Vector2, tint rl.C
 }
 
 // drawShadow lets the sun behind the figure throw its outline on the ground.
-func drawShadow(t rl.Texture2D, f frame, x, y, alpha float32) {
+func drawShadow(t rl.Texture2D, f frame, x, y, dir, alpha float32) {
+	src, side := f.facing(dir)
+	if dir < 0 { // the corners count from the other edge
+		src.X -= src.Width
+	}
 	corner := func(left, top float32) rl.Vector2 {
 		up := -top * pixel
 		return rl.Vector2{X: x + left*pixel - up*0.62, Y: y + up*0.24}
 	}
-	drawQuad(t, f.source(), [4]rl.Vector2{
-		corner(f.Left, f.Top), corner(f.Left, f.Top+f.H), corner(f.Left+f.W, f.Top+f.H), corner(f.Left+f.W, f.Top),
+	drawQuad(t, src, [4]rl.Vector2{
+		corner(side, f.Top), corner(side, f.Top+f.H), corner(side+f.W, f.Top+f.H), corner(side+f.W, f.Top),
 	}, rl.Fade(rl.Color{R: 6, G: 18, B: 34, A: 255}, alpha))
 }
 

@@ -125,6 +125,7 @@ const (
 	textTooLittle     = "Not enough material"
 	textFoundGold     = "You found %d gold"
 	textFoundSupplies = "You found %d supplies"
+	textFoundSupply   = "You found a supply"
 	textLooked        = "You took everything"
 	textBought        = "1 supply bought"
 	textBoughtMore    = "%d supplies bought"
@@ -284,6 +285,7 @@ const (
 	shakeLasts         = 800 * time.Millisecond
 	gestureShown       = time.Second
 	lostInARow         = 3 // brings the rare evening
+	TripsPerDay        = 3 // then the heroes sleep
 	bossGoldFactor     = 5
 	fullRun            = 8  // so many fights pay all the rank XP, a shorter run less
 	ScoutSteps         = 3  // runs won or scouts hired until a task is done
@@ -473,6 +475,7 @@ var guideTravel = []guideText{
 	{"rank", "Rank", "Trips you win and quests bring experience, and new ranks open new places."},
 	{"gold", "Gold", "It pays for supplies, for scouts and for the people of the village."},
 	{"supplies", "Supplies", "A trip into any area but the first one costs some."},
+	{"day", "Day and night", fmt.Sprintf("A day ends after %d trips or a lost one, and in the morning you find some supplies.", TripsPerDay)},
 	{"gear", "Equipment", "Each of the four pieces holds one skill and helps you a little."},
 	{"scouts", "Scouts", fmt.Sprintf("%d trips won or scouts hired in an area bring a lunch tin.", ScoutSteps)},
 	{"tins", "Lunch tins", fmt.Sprintf("Each one holds %d skills, %d scrap and a shard.", skillsPerPack, scrapPerPack)},
@@ -489,7 +492,7 @@ var guideTravel = []guideText{
 // These come only when they matter.
 var (
 	guideDuo     = guideText{"duo", "Duo", "Weapon and jewelry are his, gloves and armor are hers."}
-	guideNights  = guideText{"nights", "Another night", "Some areas change from trip to trip once their boss is beaten."}
+	guideNights  = guideText{"nights", "Special trips", "Some areas change from trip to trip once their boss is beaten."}
 	guideFavours = guideText{"favours", "Favours", "Every quest pays one. The trader in Highbough sells for them what no gold can buy."}
 	guideLoud    = guideText{"loud", "Loud moves", "A perfect, an interruption, a big move that hits and a follow-up that is used."}
 	guideTides   = guideText{"tides", "Tides", "At high tide all bars load faster, and at low tide big moves hit harder."}
@@ -1031,34 +1034,96 @@ var additions = []addition{
 // lateMakeUp waits for a run after a late quarrel, see afterwards.
 var lateMakeUp = addition{promise, chairs, "This was a few evenings later."}
 
-// The evenings after a lost run, see evening.go.
-var (
-	soupEvening   = Evening{"soup", Slide{Key: "breakfast", Lines: []string{"Riva: I made soup, and it is mostly successful."}}}
-	halfABlanket  = Slide{Key: "doze"}
-	greenEvenings = Evenings{
-		Usual: []Evening{
-			{"stove", Slide{Key: "homely", Lines: []string{"Tau: Who put soup on the stove?", "Ship: It looked like a soup evening."}}},
-			{"light", Slide{Key: "homely", Lines: []string{"Ship: I left the light on for you."}}},
-		},
-		Rare: Slide{Key: "blanket", Lines: []string{"Tau: Who put this blanket on me?", "Ship: I have no arms, so it was not me."}},
-	}
-	// firstEvenings are those of the two before they fly to another world.
-	firstEvenings = Evenings{Usual: []Evening{soupEvening}, Rare: halfABlanket}
-	duskEvenings  = Evenings{
-		Usual: []Evening{
-			soupEvening,
-			{"pancakes", Slide{Key: "pancakes", Lines: []string{"Riva: Pancakes from the harbour, one is bitten."}}},
-		},
-		Rare: halfABlanket,
-	}
-	lowEvenings = Evenings{
-		Usual: []Evening{
-			{"fish", Slide{Key: "supper", Lines: []string{"Riva: The Keeper lent us a blanket, it smells of fish."}}},
-			{"lawn", Slide{Key: "supper", Lines: []string{"Riva: Pia swam three lengths of the lawn today."}}},
-		},
-		Rare: Slide{Key: "beam", Lines: []string{"Keeper: Just checking that you are home."}},
-	}
-)
+// evenings are what is said on board before the night, in the order in which it comes: those
+// of the world first, then those that fit anywhere. See day.go.
+var evenings = []lineOfDay{
+	{Key: "act1_spoons", World: "green", Lines: []string{"Tau: I washed one spoon and dried two.", "Ship: Then you were very thorough."}, When: (*Profile).alone},
+	{Key: "act1_chair", World: "green", Lines: []string{"Tau: The other chair is still warm.", "Ship: The kitchen is a warm room."}, When: (*Profile).alone},
+	{Key: "stove", World: "green", Lines: []string{"Tau: Who put soup on the stove?", "Ship: It looked like a soup evening."}, When: (*Profile).alone},
+	{Key: "act1_fire", World: "green", Lines: []string{"Tau: The fire was lit before I came in.", "Ship: Yes, that is right."}, When: func(p *Profile) bool { return p.alone() && p.beaten("fire") }},
+	{Key: "act1_song", World: "green", Lines: []string{"Tau: You hum the same song every night.", "Ship: Somebody taught it to me long ago."}, When: (*Profile).alone},
+	{Key: "act1_table", World: "green", Lines: []string{"Tau: It is a big table for one person.", "Ship: It was not built for one."}, When: (*Profile).alone},
+	{Key: "act1_yes", World: "green", Lines: []string{"Ship: What did the hopper ask you today?", "Tau: I said yes before it got that far."}, When: (*Profile).alone},
+	{Key: "act1_book", World: "green", Lines: []string{"Tau: Somebody put a bookmark in my book.", "Ship: It is a very good book."}, When: (*Profile).alone},
+	{Key: "act1_bow", World: "green", Lines: []string{"Tau: I like it when people bring me quarrels.", "Ship: They like it too, you bow so nicely."}, When: (*Profile).alone},
+	{Key: "light", World: "green", Lines: []string{"Ship: I left the light on for you."}, When: (*Profile).alone},
+	{Key: "act1_door", World: "green", Lines: []string{"Tau: There is a meadow where my door was.", "Ship: I find it quite airy."}, When: until("basic")},
+	{Key: "act1_salt", World: "green", Lines: []string{"Tau: Why is the salt always on the left?", "Ship: Somebody once found it handy there."}, When: (*Profile).alone},
+	{Key: "act1_floor", World: "green", Lines: []string{"Tau: Does the floor always creak at three?", "Ship: Only when somebody walks on it."}, When: (*Profile).alone},
+	{Key: "act1_fly", World: "green", Lines: []string{"Tau: Where would you like to fly first?", "Ship: Anywhere, as long as we all fit in."}, When: (*Profile).alone},
+	{Key: "act2_clock", World: "dusk", Lines: []string{"Ship: My clock says that it is night now.", "Tau: The window says that it is still seven."}},
+	{Key: "act2_pot", World: "dusk", Lines: []string{"Tau: Why do you sleep with a pot?", "Riva: It is a very loud pot."}},
+	{Key: "pancakes", World: "dusk", Lines: []string{"Riva: Pancakes from the harbour, one is bitten."}, Picture: "pancakes"},
+	{Key: "act2_curtains", World: "dusk", Lines: []string{"Tau: Since when do we have curtains?", "Riva: Since I moved in, so for quite a while."}},
+	{Key: "act2_voice", World: "dusk", Lines: []string{"Ship: I can say good night out loud again.", "Riva: You may also whisper it."}, When: since("mesmer")},
+	{Key: "act2_patches", World: "dusk", Lines: []string{"Tau: This coat has eleven patches.", "Riva: Somebody had a very good aim."}, When: told("tucked")},
+	{Key: "act2_bread", World: "dusk", Lines: []string{"Riva: The bread is the loudest thing in town.", "Tau: Then I will chew politely."}},
+	{Key: "act2_ghost", World: "dusk", Lines: []string{"Tau: Which costume was the worst one?", "Riva: The ghost, I kept sneezing in the sheet."}, When: told("steps")},
+	{Key: "act2_yawn", World: "dusk", Lines: []string{"Riva: You yawned at me once, in Case 90.", "Tau: I am sorry, was it a good case?"}, When: told("steps")},
+	{Key: "act2_snore", World: "dusk", Lines: []string{"Riva: You snore in three voices.", "Tau: Which one is the best?"}},
+	{Key: "act2_tap", World: "dusk", Lines: []string{"Tau: The tap was not broken.", "Riva: Now it is even less broken."}},
+	{Key: "act2_harbour", World: "dusk", Lines: []string{"Tau: I said yes to the whole harbour today.", "Riva: Then tomorrow will be a long day."}},
+	{Key: "act2_sewing", World: "dusk", Lines: []string{"Tau: Who taught you to sew?", "Riva: Somebody kept tearing my coats."}},
+	{Key: "act3_receipt", World: "low", Lines: []string{"Riva: He gave me a receipt for the soup.", "Tau: Is it at least a tidy one?"}},
+	{Key: "act3_middle", World: "low", Lines: []string{"Tau: The pot is exactly in the middle now.", "Riva: I measured it twice."}, When: told(promise.Key), Picture: "promise"},
+	{Key: "lawn", World: "low", Lines: []string{"Riva: Pia swam three lengths of the lawn today."}},
+	{Key: "act3_bow", World: "low", Lines: []string{"Tau: I always bow before a fight.", "Riva: That was always my favourite part."}},
+	{Key: "act3_tree", World: "low", Lines: []string{"Tau: It followed me home.", "Riva: Trees do not follow people, Tau."}, When: since("forest")},
+	{Key: "act3_float", World: "low", Lines: []string{"Tau: My soup is floating above the bowl.", "Riva: Then hold the bowl higher."}},
+	{Key: "fish", World: "low", Lines: []string{"Riva: The Keeper lent us a blanket, it smells of fish."}},
+	{Key: "act3_ladder", World: "low", Lines: []string{"Riva: I mended the ladder of the lighthouse.", "Tau: Was it broken?"}},
+	{Key: "act3_hat", World: "low", Lines: []string{"Tau: How long do I have to keep this on?", "Riva: Hats are polite, so for a while."}, When: until("storm")},
+	{Key: "act3_jersey", World: "low", Lines: []string{"Riva: Your jersey crackles when you laugh.", "Tau: Then we save on candles."}},
+	{Key: "act3_gull", World: "low", Lines: []string{"Riva: A gull is counting our cups.", "Tau: Is it any good at it?"}},
+	{Key: "act3_boot", World: "low", Lines: []string{"Tau: The tide took my left boot again.", "Riva: It always brings it back by noon."}},
+	{Key: "act3_eggs", World: "low", Lines: []string{"Ship: I am so warm that the stairs fry eggs.", "Riva: Two for me, please."}, When: until("frost")},
+	{Key: "act3_pebbles", World: "low", Lines: []string{"Riva: There are pebbles in my shoe.", "Tau: I sorted them by size."}},
+	{Key: "quarrel_soup", Lines: []string{"Riva: The soup is over there.", "Tau: Thank you, I can see it."}, Averse: true},
+	{Key: "quarrel_cup", Lines: []string{"Riva: I put your blanket on your side.", "Tau: I put your cup on yours."}, Averse: true},
+	{Key: "quarrel_door", Lines: []string{"Tau: Did you oil the door?", "Riva: It was very loud while nobody talked."}, Averse: true},
+	{Key: "quarrel_weather", Lines: []string{"Ship: Shall I say something about the weather?", "Riva: No, thank you."}, Averse: true},
+	{Key: "soup", Lines: []string{"Riva: I made soup, and it is mostly successful."}, When: (*Profile).Duo, Picture: "breakfast"},
+	{Key: "any_bowl", Lines: []string{"Riva: There is a crack in your bowl.", "Tau: That is how I know it is mine."}, When: (*Profile).Duo},
+	{Key: "any_scarf", Lines: []string{"Riva: Your scarf is fraying at one end.", "Tau: So is yours, at the same end."}, When: (*Profile).Duo},
+	{Key: "any_wall", Lines: []string{"Riva: I used to have dinner with the wall.", "Tau: Was it a good listener?"}, When: (*Profile).Duo},
+	{Key: "any_crew", Lines: []string{"Ship: Good night, crew.", "Riva: Say that again, please."}, When: (*Profile).Duo},
+	{Key: "any_side", Lines: []string{"Ship: You two are sitting on the same side.", "Tau: The soup is on this side."}, When: (*Profile).Duo},
+	{Key: "any_loaf", Lines: []string{"Riva: You gave our bread away again.", "Tau: They asked so nicely."}, When: (*Profile).Duo},
+	{Key: "any_promise", Lines: []string{"Riva: What did you promise them this time?", "Tau: I wrote it down somewhere."}, When: (*Profile).Duo},
+	{Key: "any_looking", Lines: []string{"Tau: What are you repairing?", "Riva: Nothing yet, I am only looking."}, When: (*Profile).Duo},
+	{Key: "any_first", Lines: []string{"Riva: Tell me about your very first case.", "Tau: I won it, and I forgot to ask why."}, When: (*Profile).Duo},
+	{Key: "any_light", Lines: []string{"Ship: Somebody left the light on in the hall.", "Riva: It is for whoever gets up first."}, When: (*Profile).Duo},
+	{Key: "any_quiet", Lines: []string{"Tau: It is quiet tonight.", "Riva: It is a better quiet than before."}, When: (*Profile).Duo},
+	{Key: "any_dumpling", Lines: []string{"Tau: Do you want the last dumpling?", "Riva: I already cut it in half."}, When: (*Profile).Duo},
+	{Key: "any_jar", Lines: []string{"Tau: Can your arm open this jar?", "Riva: It can, but the jar has to ask."}, When: (*Profile).Duo},
+	{Key: "any_socks", Lines: []string{"Tau: My socks were not broken.", "Riva: One of them looked a little thoughtful."}, When: (*Profile).Duo},
+	{Key: "any_dishes", Lines: []string{"Tau: I will do the dishes today.", "Riva: You said the same on Tuesday."}, When: (*Profile).Duo},
+}
+
+// mornings say where the supplies come from.
+var mornings = []lineOfDay{
+	{Key: "morning_step", World: "green", Lines: []string{"Ship: Somebody put a basket on the step."}, When: (*Profile).alone},
+	{Key: "morning_hopper", World: "green", Lines: []string{"Ship: The hoppers left something by the hatch."}},
+	{Key: "morning_miller", World: "green", Lines: []string{"Ship: The Miller sent bread up with the wind."}},
+	{Key: "morning_pancakes", World: "dusk", Lines: []string{"Harbour Master: I baked too many pancakes again."}},
+	{Key: "morning_thieves", World: "dusk", Lines: []string{"Ship: The thieves put something in our pockets."}, When: since("shadow")},
+	{Key: "morning_tide", World: "low", Lines: []string{"Keeper: The tide lifted this onto your deck."}},
+	{Key: "morning_lawn", World: "low", Lines: []string{"Swimmer: I found this on the lawn, it is for you."}},
+	{Key: "morning_packed", Lines: []string{"Riva: I was up early, breakfast is packed."}, When: (*Profile).Duo},
+	{Key: "morning_clock", Lines: []string{"Riva: I mended a clock, and they paid in food."}, When: (*Profile).Duo},
+	{Key: "morning_thanks", Lines: []string{"Tau: Somebody I said yes to says thank you."}},
+	{Key: "morning_cold", Lines: []string{"Ship: This stood in front of both of your doors."}, Averse: true},
+}
+
+// halfABlanket is what the two of them look like after lostInARow lost runs.
+var halfABlanket = Slide{Key: "doze"}
+
+// told, since and until say when a line fits.
+func told(scene string) func(*Profile) bool { return func(p *Profile) bool { return p.has(scene) } }
+func since(area string) func(*Profile) bool { return func(p *Profile) bool { return p.beaten(area) } }
+func until(area string) func(*Profile) bool {
+	return func(p *Profile) bool { return !p.beaten(area) }
+}
 
 // The openings of the areas say who waits there, what they want and why there is a fight.
 var (
@@ -1614,7 +1679,7 @@ var lowSpots = []Spot{
 
 // Worlds group the areas. The names are preliminary, like all others.
 var Worlds = []World{
-	{ID: "green", Name: "Green World", Areas: greenAreas, Finale: firstLight, Spots: greenSpots, Paths: greenPaths, Meeting: meeting, Ending: ending, Evenings: greenEvenings, Aims: Aims{
+	{ID: "green", Name: "Green World", Areas: greenAreas, Finale: firstLight, Spots: greenSpots, Paths: greenPaths, Meeting: meeting, Ending: ending, Table: "homely", Blanket: Slide{Key: "blanket", Lines: []string{"Tau: Who put this blanket on me?", "Ship: I have no arms, so it was not me."}}, Aims: Aims{
 		Find:  "Find 6 parts to fly",
 		Fight: "Someone waits on the roof",
 		Done:  "It flies",
@@ -1626,7 +1691,7 @@ var Worlds = []World{
 		{Key: "skills", Name: "Collector", Text: "Find every skill of this world", count: skillsFound},
 		{Key: "challenges", Name: "Nothing Left", Text: "Finish every challenge of this world", count: challengesDone},
 	}},
-	{ID: "dusk", Name: "Long Dusk", Areas: duskAreas, Finale: goodNight, Spots: duskSpots, After: "dawn", Rank: 6, Arrival: duskArrival, Meeting: lullaby, Ending: twoBowls, Evenings: duskEvenings, Host: Tale{
+	{ID: "dusk", Name: "Long Dusk", Areas: duskAreas, Finale: goodNight, Spots: duskSpots, After: "dawn", Rank: 6, Arrival: duskArrival, Meeting: lullaby, Ending: twoBowls, Table: "curtains", Blanket: halfABlanket, Host: Tale{
 		{"thieves", "Harbour Master", "Put the thieves on my roof to bed.", beatFoes(30, "shadow"), Reward{Gold: 100, Supplies: 4}, "They fell asleep in my hammock, so I made pancakes."},
 		{"laughter", "Harbour Master", "Ask the fair who stole my bell.", beatFoes(30, "illusion"), Reward{Gold: 120, Supplies: 4}, "The children drew me somebody in slippers."},
 		{"slippers", "Harbour Master", "Get my bell out of the opera.", beLoud(150, "mesmer"), Reward{Gold: 140, Supplies: 4}, "Somebody put my bell in a jam jar with a label."},
@@ -1643,7 +1708,7 @@ var Worlds = []World{
 		{Key: "skills", Name: "Full Pillowcase", Text: "Find every skill of this world", count: skillsFound},
 		{Key: "challenges", Name: "Wide Awake", Text: "Finish every challenge of this world", count: challengesDone},
 	}},
-	{ID: "low", Name: "Low Tide", Areas: lowAreas, Finale: bathTime, Spots: lowSpots, After: "hush", Rank: 8, Arrival: lowArrival, Meeting: bathMeeting, Ending: bathEnding, Evenings: lowEvenings, Tides: true, Host: Tale{
+	{ID: "low", Name: "Low Tide", Areas: lowAreas, Finale: bathTime, Spots: lowSpots, After: "hush", Rank: 8, Arrival: lowArrival, Meeting: bathMeeting, Ending: bathEnding, Table: "supper", Blanket: Slide{Key: "beam", Lines: []string{"Keeper: Just checking that you are home."}}, Tides: true, Host: Tale{
 		{"nets", "Keeper", "Look whether the forest has any water.", beatFoes(30, "forest"), Reward{Gold: 120, Supplies: 4}, "It has none, but my old nets are full of birds."},
 		{"dinner", "Keeper", "Knock at low tide and say dinner is ready.", knock(90, "earth"), Reward{Gold: 140, Supplies: 4}, "He asked me what dinner is."},
 		{"ferry", "Keeper", "See how my old ferry is doing in the ice.", beatFoes(30, "frost"), Reward{Gold: 160, Supplies: 5}, "She is well, and she still looks elegant."},

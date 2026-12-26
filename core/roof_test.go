@@ -88,6 +88,7 @@ func TestTheFinaleTellsItsStoryOnce(t *testing.T) {
 	fight(false)
 	slides(firstFist.Slides) // it is the first run of this game
 	atTheRoof()
+	g.Profile.Day = Day{} // the nights are not about this
 
 	tap(t, g, textStart) // they have met
 	fight(true)

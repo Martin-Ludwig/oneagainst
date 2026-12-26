@@ -131,15 +131,16 @@ type World struct {
 	Finale       Area   // opens when the ship is complete; without a set as long as the world is not finished
 	Achievements []Achievement
 
-	After    string   // the finale that opens the way there, empty for the first world
-	Rank     int      // it takes this rank as well
-	Arrival  Scene    // told on the first flight
-	Meeting  Scene    // before the first fight of the finale
-	Ending   Scene    // after it is won
-	Evenings Evenings // after a lost run, while it is the last world the ship flew to
-	Tides    bool     // all its fights have them, see Tide
-	Host     Tale     // the quests of one person that open the areas one after the other
-	Aims     Aims
+	After   string // the finale that opens the way there, empty for the first world
+	Rank    int    // it takes this rank as well
+	Arrival Scene  // told on the first flight
+	Meeting Scene  // before the first fight of the finale
+	Ending  Scene  // after it is won
+	Table   string // the picture of an evening on board, while it is the last world the ship flew to
+	Blanket Slide  // instead of it after lostInARow lost runs
+	Tides   bool   // all its fights have them, see Tide
+	Host    Tale   // the quests of one person that open the areas one after the other
+	Aims    Aims
 }
 
 // Aims are what the player is after in a world.

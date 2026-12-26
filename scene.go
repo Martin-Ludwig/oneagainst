@@ -44,6 +44,8 @@ type scene struct {
 	pace      pace
 	hero, foe actor
 	pair      pair
+	greeting  core.Shake
+	moment    core.Moment
 	stage     int
 	fights    *core.Fighter // with the stage it tells a new foe
 	hush      float32       // 0 is a sunny day, 1 the moment before a finisher

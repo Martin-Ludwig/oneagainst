@@ -29,6 +29,9 @@ func (p *Profile) has(scene string) bool { return slices.Contains(p.Seen, scene)
 // other one is, he fights alone and uses all four pieces.
 func (p *Profile) Duo() bool { return p.saw(ending) }
 
+// alone is the opposite of Duo.
+func (p *Profile) alone() bool { return !p.Duo() }
+
 // outfit is what Tau got in a scene.
 type outfit struct{ scene, figure string }
 

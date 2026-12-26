@@ -2,6 +2,7 @@ package core
 
 import (
 	"slices"
+	"strings"
 	"testing"
 	"time"
 )
@@ -16,8 +17,8 @@ func lose(t *testing.T, g *Game, a Area) {
 	tap(t, g, textContinue)
 }
 
-// told is the picture of the scene that is shown, empty if there is none.
-func told(g *Game) string {
+// seen is the picture of the scene that is shown, empty if there is none.
+func seen(g *Game) string {
 	if s, ok := g.Screen.(*Story); ok {
 		return s.Slide().Key
 	}
@@ -28,17 +29,17 @@ func TestTheFirstRunEndsAlone(t *testing.T) {
 	g := NewGame(Options{})
 	r := startMeadow(t, g)
 	r.leave() // given up
-	if told(g) != "" {
+	if seen(g) != "" {
 		t.Error("a run that was given up ends with a scene")
 	}
 	lose(t, g, Areas[0])
-	if told(g) != "fist" {
+	if seen(g) != "fist" {
 		t.Fatalf("%T after the first run", g.Screen)
 	}
 	pastStory(t, g)
 	beat(t, g, 0)
 	g.Screen.(*Run).leave()
-	if told(g) == "fist" {
+	if seen(g) == "fist" {
 		t.Error("it is told twice")
 	}
 }
@@ -92,7 +93,7 @@ func TestTheQuarrelLastsForARun(t *testing.T) {
 		t.Fatal("the quarrel is over at once")
 	}
 	lose(t, g, Areas[0])
-	if told(g) != "promise" {
+	if seen(g) != "promise" {
 		t.Fatalf("%T after the run", g.Screen)
 	}
 	pastStory(t, g)
@@ -108,7 +109,7 @@ func TestAdditionsArePartsOfTheirScenes(t *testing.T) {
 	home := g.Screen
 	g.tellOnce(scenes, func() { g.Screen = home })
 	pastStory(t, g)
-	for told(g) != "" { // some wait for a deed
+	for seen(g) != "" { // some wait for a deed
 		wait(g, slideAfter+frame)
 		g.Update(Input{Confirm: true}, 0)
 	}
@@ -119,32 +120,110 @@ func TestAdditionsArePartsOfTheirScenes(t *testing.T) {
 	}
 }
 
-func TestEvenings(t *testing.T) {
-	for _, w := range Worlds {
-		for _, seen := range [][]string{{firstFist.Key}, {firstFist.Key, "ending"}} {
+// sleep plays a day that ends now and returns its two slides.
+func sleep(t *testing.T, g *Game) (evening, morning Slide) {
+	t.Helper()
+	g.Profile.Day.Trips = TripsPerDay
+	g.nightfall(g.goHome)
+	s, ok := g.Screen.(*Story)
+	if !ok || len(s.Slides) != 2 {
+		t.Fatalf("%T instead of a night", g.Screen)
+	}
+	pastStory(t, g)
+	return s.Slides[0], s.Slides[1]
+}
+
+// Every line comes once before one of them comes again, whatever the player has seen.
+func TestNobodySaysTheSameEveryEvening(t *testing.T) {
+	for i, w := range Worlds {
+		for _, seen := range [][]string{nil, {"ending"}, {"ending", quarrel.Key}, {"ending", quarrel.Key, promise.Key}} {
+			if i > 0 && seen == nil {
+				continue
+			}
 			g := NewGame(Options{})
 			g.Profile.Seen = append(seen, w.Arrival.Key)
-			usual := g.Profile.evenings().Usual
-			var got []string
-			for range 2 * len(usual) {
+			var said []string
+			for range 60 {
 				g.Profile.LostInARow = 0
-				lose(t, g, Areas[0])
-				if s, ok := g.Screen.(*Story); ok {
-					got = append(got, s.Slide().Lines[0])
+				evening, morning := sleep(t, g)
+				if len(evening.Lines) > 2 || len(morning.Lines) > 2 || evening.Key == "" {
+					t.Errorf("%s: %+v, %+v", w.Name, evening, morning)
 				}
-				pastStory(t, g)
-				if m, ok := g.Screen.(*Menu); !ok || m.Kind != Briefing {
-					t.Fatalf("%s: the evening leads to %T", w.Name, g.Screen)
+				line := evening.Lines[0]
+				if slices.Contains(said, line) {
+					break
+				}
+				said = append(said, line)
+			}
+			averse := g.Profile.shake().Averse
+			if want := map[bool]int{false: 12, true: 4}[averse]; len(said) < want {
+				t.Errorf("%s after %q: only %d evenings", w.Name, seen, len(said))
+			}
+			for _, line := range said {
+				if l := evenings[slices.IndexFunc(evenings, func(l lineOfDay) bool { return l.Lines[0] == line })]; l.Averse != averse {
+					t.Errorf("%s after %q: %q", w.Name, seen, line)
 				}
 			}
-			n := len(usual)
-			if len(got) != 2*n || !slices.Equal(got[:n], got[n:]) {
-				t.Errorf("%s: %q", w.Name, got)
+			if i == 0 && seen == nil && strings.Contains(strings.Join(said, ""), "Riva") {
+				t.Error("nobody knows her yet")
 			}
-			slices.Sort(got[:n])
-			if len(slices.Compact(got[:n])) != n {
-				t.Errorf("%s: one comes again before all were there: %q", w.Name, got)
+		}
+	}
+}
+
+func TestLinesOfTheDayAreSound(t *testing.T) {
+	keys := map[string]bool{}
+	for _, l := range slices.Concat(evenings, mornings) {
+		if keys[l.Key] || l.Key == "" || l.World != "" && !slices.ContainsFunc(Worlds, func(w World) bool { return w.ID == l.World }) {
+			t.Errorf("%+v", l)
+		}
+		keys[l.Key] = true
+		for _, line := range l.Lines {
+			if len(line) > 54 {
+				t.Errorf("%s: %q is too long", l.Key, line)
 			}
+		}
+	}
+}
+
+// The day ends after some trips or a lost one, and only then.
+func TestADay(t *testing.T) {
+	g := NewGame(Options{})
+	g.Profile.Seen = []string{firstFist.Key}
+	g.Profile.Challenges = []string{"basic/boss"}
+	for i := range TripsPerDay {
+		beat(t, g, 0)
+		g.Profile.Pack, g.Profile.Loot = nil, "" // the tin of three trips
+		g.Screen.(*Run).leave()
+		if s, ok := g.Screen.(*Story); ok != (i+1 == TripsPerDay) {
+			t.Fatalf("%T after trip %d", s, i+1)
+		}
+	}
+	pastStory(t, g)
+	if g.Profile.Day != (Day{}) || g.Profile.Supplies == 0 {
+		t.Errorf("%+v in the morning, %d supplies", g.Profile.Day, g.Profile.Supplies)
+	}
+	lose(t, g, Areas[0])
+	pastStory(t, g)
+	g.startRun(Areas[0])
+	g.Screen.(*Run).leave()
+	if _, ok := g.Screen.(*Story); ok || g.Profile.Day.Trips > 0 {
+		t.Error("a trip that was given up counts")
+	}
+}
+
+// Nobody gets more supplies than the day took, but always one.
+func TestSuppliesOfTheMorning(t *testing.T) {
+	g := NewGame(Options{})
+	for _, spent := range []int{0, 2, 9, 24} {
+		least, most := 1000, 0
+		for range 300 {
+			g.Profile.Supplies, g.Profile.Day.Spent, g.Profile.LostInARow = 0, spent, 0
+			sleep(t, g)
+			least, most = min(least, g.Profile.Supplies), max(most, g.Profile.Supplies)
+		}
+		if least != 1 || most != 1+spent/2 {
+			t.Errorf("%d spent: %d to %d", spent, least, most)
 		}
 	}
 }
@@ -152,10 +231,9 @@ func TestEvenings(t *testing.T) {
 func TestThreeLostRunsBringTheRareEvening(t *testing.T) {
 	g := NewGame(Options{})
 	g.Profile.Seen = []string{firstFist.Key}
-	rare := Worlds[0].Evenings.Rare.Key
 	for i, want := range []bool{false, false, true, false} {
 		lose(t, g, Areas[0])
-		if got := told(g) == rare; got != want {
+		if got := seen(g) == Worlds[0].Blanket.Key; got != want {
 			t.Errorf("lost %d times: rare %v", i+1, got)
 		}
 		pastStory(t, g)
@@ -163,6 +241,11 @@ func TestThreeLostRunsBringTheRareEvening(t *testing.T) {
 	beat(t, g, 0)
 	if g.Profile.LostInARow != 0 {
 		t.Error("a victory does not count")
+	}
+	g.Profile.Seen = append(g.Profile.Seen, "ending", quarrel.Key)
+	g.Profile.LostInARow = lostInARow
+	if e, _ := sleep(t, g); e.Key != quarrel.Key {
+		t.Errorf("%s during the quarrel", e.Key)
 	}
 }
 

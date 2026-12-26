@@ -74,6 +74,7 @@ type Run struct {
 
 func (g *Game) startRun(a Area) {
 	g.Profile.Supplies -= a.Supplies
+	g.Profile.Day.Spent += a.Supplies
 	night := g.Profile.tonight(a)
 	g.save()
 	r := &Run{Area: a, Night: night, Level: 1, Hero: g.Profile.hero(g.Profile.Loadout), game: g}
@@ -219,23 +220,21 @@ func (r *Run) leave() {
 		r.roam.back(r)
 		return
 	}
-	home := func() {
-		r.game.openPack(func() {
-			if r.first {
-				r.game.showMap(r.Area.ID)
-				return
-			}
-			r.game.showBriefing(r.Area)
-		})
+	g := r.game
+	area := func() {
+		if r.first {
+			g.showMap(r.Area.ID)
+			return
+		}
+		g.showBriefing(r.Area)
 	}
+	home := func() { g.openPack(area) } // after a scene the evening can wait
 	switch {
 	case r.part != nil:
-		g := r.game
 		g.showFound(r.part, func() {
 			g.tellOnce(append(g.Profile.afterwards(), g.Profile.visits()...), func() { g.showLessons(r.Area, home) })
 		})
 	case r.won() && r.Area.Duel && !r.game.Profile.saw(WorldOf(r.Area).Ending): // the ship leaves, and in town one sees it
-		g := r.game
 		g.tellOnce([]Scene{WorldOf(r.Area).Ending}, func() {
 			if r.first {
 				g.showLessons(r.Area, g.goHome)
@@ -243,8 +242,10 @@ func (r *Run) leave() {
 			}
 			g.goHome()
 		})
+	case r.Outcome != Fighting && len(g.Profile.untold(g.Profile.afterwards())) > 0:
+		g.tellOnce(g.Profile.afterwards(), home)
 	default:
-		r.comeHome(home)
+		g.openPack(func() { g.nightfall(area) })
 	}
 }
 
@@ -358,8 +359,7 @@ func (r *Run) advance(dt time.Duration) {
 	switch {
 	case !hero.Alive():
 		r.Outcome = Lost
-		r.game.Profile.Defeats++
-		r.game.Profile.LostInARow++
+		r.game.Profile.ended(false)
 		r.game.save()
 	case !enemy.Alive() && r.aside != nil: // the fight goes on
 		r.pause = littlePause
@@ -411,7 +411,7 @@ func (r *Run) cleared() {
 	points := r.Level - 1
 	xp := r.health / max(r.Area.Stages, fullRun)
 	p := &r.game.Profile
-	p.LostInARow = 0
+	p.ended(true)
 	if r.Area.Scoutable() {
 		r.Scouted = r.game.scout(r.Area)
 	}
