@@ -182,7 +182,7 @@ def still(n, *a, name=None):
     import story_shelf; getattr(story_shelf, n)(*a).save(f'{OUT}/szene-{name or n}.png', 2)
 
 
-SCENES = {n: functools.partial(still, n) for n in __import__('story_shelf').ALL} | {n: functools.partial(still, *a, name=n) for n, a in dict(bucket_on=('bucket', True), four_buttons=('four', True), ashore_near=('ashore', 1), her_name_riva=('her_name', 'Riva'), her_name_mine=('her_name', 'Mine'), her_name_not_yet=('her_name', 'Not yet')).items()}
+SCENES = {n: functools.partial(still, n) for n in __import__('story_shelf').NAMES.values()} | {n: functools.partial(still, *a, name=n) for n, a in dict(bucket_on=('bucket', True), four_buttons=('four', True), ashore_near=('ashore', 1), her_name_riva=('her_name', 'Riva'), her_name_mine=('her_name', 'Mine'), her_name_not_yet=('her_name', 'Not yet')).items()}
 JOBS = dict(world=world, small=small, boss=boss, places=places, cobalt=cobalt, foes=foes, shapes=shapes, clothes=clothes, fight=fight, dials=dials)
 
 

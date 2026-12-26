@@ -481,4 +481,19 @@ def above_bunk():
     rect(s, 500, 250, 620, 258, 'c89058'); rect(s, 500, 256, 620, 260, '5c3c34'); big(s, made(30, 40, lamp, 0, 8, 6), 560, 252, 4); s.glow(550, 200, 460, 380, 'ffc878', .5); s.glow(262, 196, 130, 110, 'ffe8b8', .26); s.vignette(); dark(s, 420, 456, .22); return s
 
 
-ALL = ('spare_bowl', 'rinse', 'dark_window', 'note', 'snore', 'bucket', 'found', 'introduce', 'four', 'along', 'empty_bowl', 'blue', 'hold_on', 'folded', 'wave', 'ashore', 'his_coat', 'her_name', 'brim', 'same_laugh', 'above_bunk')
+def bucket_on(): return bucket(True)
+def ashore_near(): return ashore(1)
+def her_name_riva(): return her_name('Riva')
+def her_name_mine(): return her_name('Mine')
+def her_name_not_yet(): return her_name('Not yet')
+
+
+def logbook():
+    """The page of the log book with a bowl that has got its name, or will."""
+    from story_rounds import page
+    return page(soften(place('shelf_top', rays=.4), 5), 'No case', 'One bowl', lambda s: (big(s, made(44, 44, lambda c: full(c), 0, 16, 6), 262, 262, 4), f32(s)), 'All up')
+
+
+ALL = ('spare_bowl', 'rinse', 'dark_window', 'note', 'snore', 'bucket', 'bucket_on', 'found', 'introduce', 'four', 'along', 'empty_bowl', 'blue', 'hold_on', 'folded', 'wave', 'ashore', 'ashore_near', 'his_coat', 'her_name', 'her_name_riva', 'her_name_mine', 'her_name_not_yet', 'brim', 'same_laugh', 'logbook')
+NAMES = {'shelf_' + n: n for n in ALL}                                                                          # in the game they are called after the place they belong to
+ALL = tuple(NAMES)

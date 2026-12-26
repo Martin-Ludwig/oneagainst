@@ -233,6 +233,8 @@ func (h *hud) describe(p *core.Profile, s *core.Skill, state core.Known, button 
 		}
 		if s.ChestSkill() {
 			where = core.TextFromChest
+		} else if scene := s.GivenAt(); scene != "" {
+			where = scene
 		}
 		if state == core.Asleep {
 			where = p.Wakes(s)

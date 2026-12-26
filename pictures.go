@@ -50,7 +50,7 @@ func townOf(s *core.Spot) string {
 }
 
 // changingMaps are the worlds whose map looks different after everything that was brought back.
-var changingMaps = []string{"depot", "august", openMap, coast, serious, waitingRoom, blotted}
+var changingMaps = []string{"depot", "august", openMap, coast, serious, waitingRoom, blotted, floor}
 
 // openMap is the one of them where the order is free: its pictures count in bits, and a
 // town of ants shows up when the story leads back there, and later there is fog around a
@@ -70,6 +70,9 @@ const waitingRoom = "postoffice"
 
 // blotted is the world that is glued together from postcards, until it rains on them.
 const blotted = "yesterday"
+
+// floor is the bottom of a sea that is gone. Somebody has rowed out to where it is not.
+const floor = "low"
 
 // laughs reports whether it can.
 func laughs(w *core.World, p *core.Profile) bool { return p.Freed(w) == len(w.Areas) }
@@ -111,6 +114,12 @@ func mapOf(w *core.World, p *core.Profile) string {
 		}
 		return name
 	}
+	if w.ID == floor {
+		if p.Reached(&w.Areas[len(w.Areas)-1]) {
+			name += "_1"
+		}
+		return name
+	}
 	if n := p.Freed(w); slices.Contains(changingMaps, w.ID) && n > 0 {
 		name += "_" + strconv.Itoa(n)
 	}
@@ -131,7 +140,7 @@ func mapsOf(w *core.World) []string {
 		if w.ID == coast {
 			last = core.CoastLooks
 		}
-		if w.ID == serious || w.ID == waitingRoom || w.ID == blotted {
+		if w.ID == serious || w.ID == waitingRoom || w.ID == blotted || w.ID == floor {
 			last = 1
 		}
 		for i := range last {
@@ -152,6 +161,9 @@ func (s scenery) pictures() []string {
 	}
 	if s.twice {
 		names = append(names, s.layers+"_two_ground")
+	}
+	if s.low != nil {
+		names = append(names, s.layers+"_low_mid", s.layers+"_pull_ground")
 	}
 	if s.freed {
 		names = append(names, s.layers+"_home_far")
@@ -174,7 +186,7 @@ func (s scenery) pictures() []string {
 	if len(s.hangs) > 0 {
 		names = append(names, "house")
 	}
-	for _, room := range [...]string{s.stairs, s.yard} {
+	for _, room := range [...]string{s.stairs, s.yard, s.later} {
 		if room != "" {
 			names = append(names, sceneries[room].pictures()...)
 		}
@@ -190,6 +202,7 @@ var extras = map[string][]string{"The Surveyor": {"surveyor_short"}, "The Archiv
 	"The Claimant":            {"claimant_3", "claimant_2", "claimant_1", "claimant_0"},
 	"The Nose Dealer":         {"nosedealer_4", "nosedealer_3", "nosedealer_2", "nosedealer_1", "nosedealer_0"},
 	"Nana Flake":              {"summerbox"},
+	"The Undertow":            {"undertow_helm", "undertow_beard", "undertow_plumes", "undertow_empty", "somebody"},
 	"The Lighthouse Painter":  {"lightpainter_1", "lightpainter_2", "lightpainter_3", "lightpainter_4"},
 	"The Flag Bearer":         {"flagbearer_3", "flagbearer_2", "flagbearer_1", "flagbearer_0"},
 	"Old Blue":                {"oldblue_1", "oldblue_2"},

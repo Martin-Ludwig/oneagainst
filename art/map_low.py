@@ -194,4 +194,6 @@ FINDS = dict(
     board=("..oooooooooo..", ".obbbbbbbbbbo.", ".obWWbMMbWWbo.", ".obWWbMMbWWbo.", ".obMMWWbMMbbo.", ".obMMWWbMMRbo.", ".obbbbbbbbbbo.", "..oooooooooo..", "...obo..obo...", "...ooo..ooo..."),
     basin=("..............", ".oooooooooooo.", "oMMMMMMMMMMMMo", "oMTTTTTTTTTTMo", "oMTttttttttTMo", "oMTttWttRttTMo", "oMTttttttttTMo", "oMMMMMMMMMMMMo", "oSSSSSSSSSSSSo", ".oooooooooooo."),
     corner=("...oooooooo...", ".ooWWWWWWWWoo.", "oWWTTTTTTTTWWo", "oWTTTTYYTTTTWo", "oWTTTYYYYTTTWo", "oWTTTYkkYTTTWo", "oWTTTYYYYTTTWo", "oWWTTTTTTTTWWo", ".ooWWWWWWWWoo.", "...oooooooo..."),
-    bottles=("oooooooooooooo", "..b....b....b.", "..oo...oo...oo", ".okko.okko.ok.", ".oTTo.oGGo.oT.", "oTMMToGMMGooTM", "oTMMToGMMGooTM", "oTTTToGGGGooTT", "oTTTToGGGGooTT", ".oooo.oooo.ooo"))
+    bottles=("oooooooooooooo", "..b....b....b.", "..oo...oo...oo", ".okko.okko.ok.", ".oTTo.oGGo.oT.", "oTMMToGMMGooTM", "oTMMToGMMGooTM", "oTTTToGGGGooTT", "oTTTToGGGGooTT", ".oooo.oooo.ooo"),
+    dryring=("..............", "...oooooooo...", ".ooSSSSSSSSoo.", "oSSoooooooSSSo", "oSoPPPPPPPPoSo", "oSoPPbbPPPPoSo", "oSSoooooooSSSo", ".ooSSSSSSSSoo.", "...oooooooo..."),
+    seagrass=("..g.......g...", "..g..o.g..gg..", ".gg.oRogg.g...", ".g.oRRo.g.gg..", ".ggooRo.gg.g..", "..go.oo..g.g..", ".gg.gg..gg.gg.", "..ggggggggg...", ".oooooooooooo."))

@@ -34,3 +34,21 @@ def draw(reach=1., kind='hand', phase=0., sag=1.):
 def held(w=300, sag=10., phase=0., turn=0.):
     """The chain from hand to hand, right across the picture and up by some degrees. It hangs a little, and it carries."""
     k = np.tan(np.radians(turn)); up = int(w * k); c = Canvas(w + 12, up + 60, 6, 40, yaw=0, pitch=6); links(c, [np.array([w * v, w * v * k - sag * 4 * v * (1 - v) + 1.4 * np.sin(9 * v + phase * 6.283), 0]) for v in np.linspace(0, 1, 60)], 5.4); return c.finish(MATS, front=1)[0], 6, up + 20
+
+
+# ---------------------------------------------------------------- for the game
+
+FW, FH, FOX, FOY = 372, 176, 6, 54
+
+
+def frames():
+    """hand and shield: how far it comes out, held: how the chain hangs in the end."""
+    reach = [dict(what='draw', reach=r, phase=.2 * i, sag=1 - .5 * r) for i, r in enumerate((.12, .34, .56, .76))]
+    return dict(hand=[q | dict(kind='hand') for q in reach], shield=[dict(what='draw', kind='shield', reach=r, phase=.1 * i, sag=.5) for i, r in enumerate((.10, .28, .42, .44))],
+                held=[dict(what='held', w=344, sag=s, phase=p, turn=16) for s, p in ((10, 0), (8, .33), (9, .66))])
+
+
+def framed(p):
+    """The same on a canvas that both kinds of picture fit on."""
+    p = dict(p); im, ox, oy = globals()[p.pop('what')](**p); out = np.zeros((FH, FW, 4), np.uint8); y, x = FH - FOY - oy, FOX - ox; h, w = min(im.shape[0], FH - y), min(im.shape[1], FW - x); out[y:y + h, x:x + w] = im[:h, :w]
+    return out, out, dict(hilt=(0, 0), tip=(0, 0), off=(0, 0))

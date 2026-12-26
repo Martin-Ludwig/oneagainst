@@ -548,5 +548,5 @@ def logbook():
 
 
 ALL = ('glasshouse', 'gate', 'keeper', 'smaller', 'twodoors', 'wall', 'peep', 'then', 'lastpage', 'posted', 'five', 'pocket', 'crack', 'envelope', 'six', 'letter', 'reverse', 'rain', 'apart', 'inlay', 'beside', 'arrived', 'ask_first', 'another_morning', 'lane', 'noon', 'logbook')
-NAMES = {'past_' + n: n for n in ALL if n != 'another_morning'}                                               # in the game they are called after the place they belong to. The other morning comes with the next act
+NAMES = {n if n == 'another_morning' else 'past_' + n: n for n in ALL}                                               # in the game they are called after the place they belong to.
 ALL = tuple(NAMES)

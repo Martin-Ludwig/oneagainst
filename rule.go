@@ -145,6 +145,8 @@ func formOf(r *core.Run) string {
 		if n, ok := bayForm(e); ok {
 			return "_" + strconv.Itoa(n)
 		}
+	case e.Hem != nil:
+		return hemForm(e)
 	case e.Drawers() && e.Size() < core.DrawerSizes:
 		return "_" + strconv.Itoa(e.Size())
 	}
@@ -179,6 +181,8 @@ func poseOf(r *core.Run) string {
 		return moodPose(e)
 	case e.House != nil && e.House.Tips:
 		return housePose(e)
+	case e.Empty() && r.Pull.Lies():
+		return "pull"
 	case e.Bar.Move != nil:
 		return pulls[e.Bar.Move.Skill.ID]
 	}

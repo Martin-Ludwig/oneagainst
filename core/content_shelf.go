@@ -126,46 +126,46 @@ var shelfFinds = []Part{
 	{Key: "buttonshell", Area: "shelf", Name: "Button-sized shell", Clue: "Somebody small walked out of it at the front.",
 		Speaker: TextOldCobalt, Line: "That was me at nine, and I was awful.",
 		Before: Scene{Key: "folded", Slides: []Slide{
-			{Key: "folded", Lines: []string{"Undertow: Come and visit, and bring your boots."}},
-			{Key: "wave", Lines: []string{"Riva: We come on Sundays, and we go home again."}},
+			{Key: "shelf_folded", Lines: []string{"Undertow: Come and visit, and bring your boots."}},
+			{Key: "shelf_wave", Lines: []string{"Riva: We come on Sundays, and we go home again."}},
 		}}},
 }
 
 var (
 	shelfArrival = Scene{Key: "spare_bowl", Slides: []Slide{
-		{Key: "spare_bowl", Lines: []string{"Riva: Whose is this one?", "Tau: Yours, you eat from it every day."}},
-		{Key: "spare_bowl", Lines: []string{"Riva: Oh, of course."}},
-		{Key: "rinse"},
-		{Key: "dark_window", Lines: []string{"Riva: After 399 costumes, which one is this?"}},
-		{Key: "note", Lines: []string{"Note: Gone to see the sea, back before breakfast."}},
-		{Key: "snore", Lines: []string{"Tau: She is asleep, and the sea has not noticed."}},
-		{Key: "bucket", Lines: []string{"Ship: Wear the bucket, it makes me feel better."}, Button: "After her"},
-		{Key: "bucket_on"},
+		{Key: "shelf_spare_bowl", Lines: []string{"Riva: Whose is this one?", "Tau: Yours, you eat from it every day."}},
+		{Key: "shelf_spare_bowl", Lines: []string{"Riva: Oh, of course."}},
+		{Key: "shelf_rinse"},
+		{Key: "shelf_dark_window", Lines: []string{"Riva: After 399 costumes, which one is this?"}},
+		{Key: "shelf_note", Lines: []string{"Note: Gone to see the sea, back before breakfast."}},
+		{Key: "shelf_snore", Lines: []string{"Tau: She is asleep, and the sea has not noticed."}},
+		{Key: "shelf_bucket", Lines: []string{"Ship: Wear the bucket, it makes me feel better."}, Button: "After her"},
+		{Key: "shelf_bucket_on"},
 	}}
 	// shelfFound comes in the middle of the first run. From then on both are there.
 	shelfFound = Scene{Key: "found_her", Slides: []Slide{
-		{Key: "found", Lines: []string{"Riva: I dozed off, is it breakfast yet?"}},
-		{Key: "introduce", Lines: []string{"Old Cobalt: These are mine, I am introducing her."}},
-		{Key: "four", Button: "Go on", Looks: []Look{
+		{Key: "shelf_found", Lines: []string{"Riva: I dozed off, is it breakfast yet?"}},
+		{Key: "shelf_introduce", Lines: []string{"Old Cobalt: These are mine, I am introducing her."}},
+		{Key: "shelf_four", Button: "Go on", Looks: []Look{
 			{"Small", "Old Cobalt: I kept a pebble in this one."},
 			{"Dented", "Old Cobalt: That was a boat, and I was right."},
 			{"Pretty", "Old Cobalt: Everybody liked me best in that one."},
 			{"Big", "Old Cobalt: I left it on Tuesday, it is still warm."},
 		}},
-		{Key: "along", Lines: []string{"Riva: Which one is you?", "Old Cobalt: None, dear, I am the one who walked out."}},
-		{Key: "empty_bowl", Lines: []string{"Riva: I had 399 of them.", "Old Cobalt: Then you are very good at walking."}},
-		{Key: "blue", Lines: []string{"Old Cobalt: Blue, like mine, so you will fit in here.", "Tau: She fits in upstairs, too."}},
-		{Key: "hold_on", Button: "Hold on"},
+		{Key: "shelf_along", Lines: []string{"Riva: Which one is you?", "Old Cobalt: None, dear, I am the one who walked out."}},
+		{Key: "shelf_empty_bowl", Lines: []string{"Riva: I had 399 of them.", "Old Cobalt: Then you are very good at walking."}},
+		{Key: "shelf_blue", Lines: []string{"Old Cobalt: Blue, like mine, so you will fit in here.", "Tau: She fits in upstairs, too."}},
+		{Key: "shelf_hold_on", Button: "Hold on"},
 	}}
 	// shelfHome is the breakfast. It waits for nothing but the victory.
 	shelfHome = Scene{Key: "shelf_home", Gives: "shelf_plate", Slides: []Slide{
-		{Key: "ashore"},
-		{Key: "ashore_near"},
-		{Key: "his_coat"},
-		{Key: "her_name", Asks: bowlName, Choices: []string{"Riva", "Mine", "Not yet"}},
-		{Key: "her_name", After: bowlName},
-		{Key: "brim", Lines: []string{"Riva: I am not quite back yet.", "Tau: No hurry, the soup is not good anyway."}},
-		{Key: "same_laugh"},
+		{Key: "shelf_ashore"},
+		{Key: "shelf_ashore_near"},
+		{Key: "shelf_his_coat"},
+		{Key: "shelf_her_name", Asks: bowlName, Choices: []string{"Riva", "Mine", "Not yet"}},
+		{Key: "shelf_her_name", After: bowlName},
+		{Key: "shelf_brim", Lines: []string{"Riva: I am not quite back yet.", "Tau: No hurry, the soup is not good anyway."}},
+		{Key: "shelf_same_laugh"},
 		{Key: "shelf_logbook", Lines: []string{"No case, one bowl,", "and everybody up for breakfast."}},
 	}}
 	// secondShip comes in the morning after the next night and leads on to the third saga.

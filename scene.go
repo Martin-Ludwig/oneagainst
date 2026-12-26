@@ -66,6 +66,9 @@ type scene struct {
 	decor     rl.Texture2D // what hangs in it
 	moment    core.Moment
 	stage     int
+	pull      *core.Pull    // of the sea floor, maybe nil
+	worn      core.Costume  // of the boss there, in the last frame
+	late      bool          // the scene in the middle of the way was told
 	fights    *core.Fighter // with the stage it tells a new foe
 	floor     func()        // draws what lies on the ground between the fighters, maybe nil
 	hush      float32       // 0 is a sunny day, 1 the moment before a finisher
@@ -91,6 +94,7 @@ type layers struct {
 	rough, blades                            rl.Texture2D  // the ground of the harder road, and what grows in front of the fighters
 	blue                                     rl.Texture2D  // a second sky
 	cloud                                    rl.Texture2D  // what giggles in the sky until the boss comes
+	lowMid, lowGround                        rl.Texture2D  // while the grass lies down
 	seen                                     time.Duration // when they were drawn last
 }
 
@@ -107,6 +111,7 @@ type actor struct {
 	flowers int     // open ones, to notice when one falls
 	last    core.Landing
 	dead    time.Duration
+	adrift  float32 // how far a pull has taken it
 	up      float32 // above the ground, for one who leaps
 	poison  float32 // until the next bubble
 	burn    float32 // until the next flame
@@ -259,6 +264,10 @@ func (s *scene) layersOf(place *scenery) *layers {
 		if place.twice {
 			l.twice = loadTexture(place.layers+"_two_ground", rl.FilterBilinear)
 		}
+		if place.low != nil {
+			l.lowMid = loadTexture(place.layers+"_low_mid", rl.FilterPoint)
+			l.lowGround = loadTexture(place.layers+"_pull_ground", rl.FilterBilinear)
+		}
 		if place.freed {
 			l.home = loadTexture(place.layers+"_home_far", rl.FilterPoint)
 		}
@@ -284,7 +293,7 @@ func (s *scene) forget(after time.Duration) {
 		if slices.Contains(rooms, name) || s.now-l.seen < after {
 			continue
 		}
-		for _, t := range [...]rl.Texture2D{l.far, l.home, l.mid, l.ground, l.near, l.rays, l.lava, l.rough, l.cloud, l.blades, l.blue, l.twice} {
+		for _, t := range [...]rl.Texture2D{l.far, l.home, l.mid, l.ground, l.near, l.rays, l.lava, l.rough, l.cloud, l.blades, l.blue, l.twice, l.lowMid, l.lowGround} {
 			if t.ID > 0 {
 				rl.UnloadTexture(t)
 			}
@@ -319,7 +328,7 @@ func (s *scene) follow(hero, foe *core.Fighter, stage int) {
 		step = 0
 	}
 	s.now += step
-	s.here = sceneryOf(s.visits.Place).room(s.drifted, s.boss)
+	s.here = sceneryOf(s.visits.Place).room(s.drifted, s.boss, s.late)
 	dt := float32(step.Seconds())
 
 	if s.stage != stage || s.fights != foe {
@@ -425,18 +434,21 @@ func (s *scene) act(a, other *actor, f, foe *core.Fighter, dt float32) {
 
 	// It creeps closer while the bar fills, strikes and jumps back.
 	target := float32(0)
-	if m := f.Bar.Move; m != nil && f.Alive() && f.Bar.Progress() > 0.72 && a.jumps(m) {
+	if m := f.Bar.Move; m != nil && f.Alive() && f.Bar.Progress() > 0.72 && a.jumps(m) && !unseen(f, m) {
 		target = 40 * smooth((f.Bar.Progress()-0.72)/0.28)
 	}
 	hold := 110 * time.Millisecond
 	if f.Last.Move != nil && f.Last.Move.Big {
 		hold = 260 * time.Millisecond
 	}
-	if f.Alive() && f.Last.Move != nil && f.Last.Age < hold && a.jumps(f.Last.Move) {
-		target = max(lungeFar-other.x*other.dir, 20) * a.reach(f.Last.Move)
+	if f.Alive() && f.Last.Move != nil && f.Last.Age < hold && a.jumps(f.Last.Move) && !unseen(f, f.Last.Move) {
+		target = max(lungeFar-(other.x-other.adrift)*other.dir, 20) * a.reach(f.Last.Move)
 		a.x = approach(a.x, target*a.dir, 45, dt)
 	} else {
-		a.x = approach(a.x, target*a.dir, 13, dt)
+		if a.adrift = 0; f.Drift > 0 {
+			a.adrift = adrift * smooth(f.Drifts()*2.5) * smooth((1-f.Drifts())*8)
+		}
+		a.x = approach(a.x, target*a.dir+a.adrift, 13, dt)
 	}
 
 	a.knock = approach(a.knock, 0, 7, dt)
@@ -626,7 +638,10 @@ func (s *scene) picture(a *actor, f, foe *core.Fighter) frame {
 	if !f.Alive() {
 		return at(fig.anim("down"), float32(a.dead)/float32(420*time.Millisecond))
 	}
-	if f.Last.Move != nil && (foe.Last.Move == nil || f.Last.Age <= foe.Last.Age) {
+	if f.Drift > 0 {
+		return s.drifting(fig)
+	}
+	if f.Last.Move != nil && !unseen(f, f.Last.Move) && (foe.Last.Move == nil || f.Last.Age <= foe.Last.Age) {
 		name, step := a.strike(f.Last.Move), 65*time.Millisecond
 		if f.Last.Move.Big {
 			step = 100 * time.Millisecond
@@ -663,7 +678,7 @@ func (s *scene) picture(a *actor, f, foe *core.Fighter) frame {
 		}
 		return loop(anim, s.now, 130*time.Millisecond)
 	}
-	if m := f.Bar.Move; m != nil {
+	if m := f.Bar.Move; m != nil && !unseen(f, m) {
 		return at(fig.anim(a.windUp(m)), f.Bar.Progress()*1.05)
 	}
 	return loop(fig.anim("idle"), s.now, 130*time.Millisecond)

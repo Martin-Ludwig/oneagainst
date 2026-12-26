@@ -317,6 +317,7 @@ def main(*worlds):
     if not worlds or 'guffaw' in worlds: sheet('guffaw_1', lambda o: map_guffaw.paint(o, True), map_guffaw.wheel, map_guffaw.FINDS)  # once they can laugh again
     if not worlds or 'postoffice' in worlds: sheet('postoffice_1', lambda o: map_post.paint(o, True), map_post.vane, map_post.FINDS)  # nobody queues any more
     if not worlds or 'yesterday' in worlds: sheet('yesterday_1', lambda o: map_yesterday.paint(o, True), map_yesterday.wheel, map_yesterday.FINDS)  # it has rained
+    if not worlds or 'low' in worlds: sheet('low_1', lambda o: map_low.paint(o, True), map_low.wheel, map_low.FINDS)  # somebody has rowed out
     if any(p[:10] != places['green'][:10] for p in places.values()): sys.exit('what turns has another size on one of the maps')
     at = places['green']; box = lambda b: '{X: %d, Y: %d, Width: %d, Height: %d}' % b; n = lambda w: len(made[w][2])
     rects = lambda first: [f'\t"{name}": {box(b)},' for w in made for name, b in zip(made[w][2], places[w][10 + first * n(w):][:n(w)])]

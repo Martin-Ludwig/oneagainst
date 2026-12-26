@@ -334,7 +334,7 @@ func TestBreakfastBringsAPlateAndTheMorningAShip(t *testing.T) {
 				t.Fatal("the question can be skipped")
 			}
 			g.Update(Input{Tap: middle(s.Buttons[2].Area)}, 0)
-			if s.Slide().Key != "her_name_not_yet" {
+			if s.Slide().Key != "shelf_her_name_not_yet" {
 				t.Errorf("the bowl shows %q", s.Slide().Key)
 			}
 			continue

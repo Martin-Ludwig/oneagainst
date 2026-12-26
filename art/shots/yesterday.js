@@ -36,3 +36,5 @@ module.exports = async ({shot, tap, wait, save, page}) => {
     if (i % EVERY === 0) await see();
   }
 };
+
+Object.assign(module.exports, {before, seen}); // the way there is the same for the acts after it

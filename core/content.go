@@ -710,6 +710,9 @@ var rareSkills = []string{
 // given are those that are in no pack either: a scene hands them out, see Scene.Gives.
 var given = map[string]string{"shelf_plate": "Breakfast on the shore"}
 
+// GivenAt names the scene that hands the skill out, or is empty for all others.
+func (s *Skill) GivenAt() string { return given[s.ID] }
+
 // Pieces is what the heroes wear, one piece for each skill of a loadout.
 var Pieces = [...]Piece{
 	{ID: "old_sword", Kind: Auto, Name: "Old Dagger", Text: "Early finish %d%% longer", Trait: Effect{Do: doModify, Stat: statGate, Amount: 5}},

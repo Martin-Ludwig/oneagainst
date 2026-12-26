@@ -64,7 +64,7 @@ func draw(g *core.Game, view *scene, h *hud) {
 	case *core.Chart:
 		h.chart(g, s, view)
 	case *core.Opening:
-		view.pair.both = g.Profile.Duo()
+		view.pair.both = g.Profile.Together()
 		h.opening(s, view)
 	case *core.Story:
 		h.story(s, &g.Profile, view)
@@ -142,7 +142,7 @@ func (h *hud) town(g *core.Game, m *core.Menu, view *scene) {
 		}
 		return g.Profile.Has(core.PartByKey(part))
 	}
-	view.pair.both = g.Profile.Duo()
+	view.pair.both = g.Profile.Together()
 	view.drawMenu(1, func() { drawShip(h.vessel, 300, 286, has, rl.White) })
 	h.shade()
 	p := &g.Profile
