@@ -28,30 +28,30 @@ var (
 	// afterCrate follows the first of the two crates and afterEcho the second, whichever
 	// that is. So the echo is at home by then, and a trip lies between the two.
 	afterCrate = Scene{Key: "after_dusting", Slides: []Slide{
-		{Key: "after_dusting", Lines: []string{"Emil: I took everything on this shelf.", "Emil: But I never took this one."}},
+		{Key: "after_dusting", Lines: []string{"Emil: I took everything on this shelf.", "Emil: Sorry, but I never took this one."}},
 	}}
 	afterEcho = Scene{Key: "after_echo", Slides: []Slide{
 		{Key: "after_echo_sleeps", Lines: []string{"Echo: I have won again, what a pity.", "Old woman: That voice is older than I am."}},
 	}}
 	afterBay = Scene{Key: "after_stain", Slides: []Slide{
-		{Key: "after_old_stain", Lines: []string{"Old king: I remember a stain, and I was happy."}},
+		{Key: "after_old_stain", Lines: []string{"Old king: I was happy there, with a stain on the..."}},
 	}}
 	afterPicnic = Scene{Key: "after_chuckle", Slides: []Slide{
-		{Key: "after_chuckle", Lines: []string{"Ship: Something on the shelf is laughing at us.", "Riva: Nobody has told a joke."}},
+		{Key: "after_chuckle", Lines: []string{"Ship: Something on the shelf is laughing at us.", "Riva: Nobody's told a joke."}},
 	}}
 	afterGuffaw = Scene{Key: "after_porthole", Slides: []Slide{
 		{Key: "after_porthole", Lines: []string{"Postmaster Snail: Behind glass, and mornings only.", "Postmaster Snail: Not one of them is as it was."}},
 	}}
 	afterHouse = Scene{Key: "after_time", Slides: []Slide{
-		{Key: "after_plenty_of_time", Lines: []string{"Number 44: A snail is on the way to Whitecap.", "Lodger: Then we have plenty of time."}},
+		{Key: "after_plenty_of_time", Lines: []string{"Number 44: A snail is on the way to Whitecap.", "Lodger: Then there's plenty of time."}},
 	}}
 	afterPost = Scene{Key: "after_collector", Slides: []Slide{
-		{Key: "after_collector", Lines: []string{"Little one: Did you come to see the summer?", "Postmaster Snail: I came to collect it."}},
+		{Key: "after_collector", Lines: []string{"Little one: Did you come to see the summer?", "Postmaster Snail: To collect it."}},
 	}}
 	afterLetter = Scene{Key: "after_wash", Slides: []Slide{
-		{Key: "after_wash_day", Lines: []string{"Riva: That makes 399, and all of them are clean.", "Riva: And which one do I put on?"}},
+		{Key: "after_wash_day", Lines: []string{"Riva: That makes 399, all of them clean.", "Riva: So which one do I put on?"}},
 	}}
 	afterEven = Scene{Key: "after_flat", Slides: []Slide{
-		{Key: "after_flat", Lines: []string{"Foundry Mother: Listen, there are two of them.", "Foundry Mother: And both are a little flat."}},
+		{Key: "after_flat", Lines: []string{"Foundry Mother: Listen, little one, there are two.", "Foundry Mother: And they're both flat."}},
 	}}
 )
