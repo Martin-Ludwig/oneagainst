@@ -1,0 +1,108 @@
+package core
+
+import (
+	"fmt"
+	"slices"
+)
+
+// Day is how far the day of the heroes is. It passes with their trips, never with the
+// clock on the wall: after TripsPerDay of them, or after a lost one, they are back on the
+// ship for the night.
+type Day struct {
+	Trips int `json:"trips,omitempty"` // finished since the morning, given up ones do not count
+	Spent int `json:"spent,omitempty"` // supplies that they took
+}
+
+// Over reports whether it is evening.
+func (d Day) Over() bool { return d.Trips >= TripsPerDay }
+
+// lineOfDay is what somebody on board says in the evening or in the morning. Nobody talks
+// about the fights.
+type lineOfDay struct {
+	Key     string // saved: never rename it
+	World   string // it belongs to that one, empty if it fits anywhere
+	Lines   []string
+	When    func(p *Profile) bool // nil if it always fits
+	Picture string                // empty for the usual one of the world
+	Averse  bool                  // for the time of the quarrel, when no other one fits
+}
+
+// evening is what to see before the night.
+func (p *Profile) evening() Slide {
+	if p.Gone() {
+		return lightLeftOn
+	}
+	w := p.Here()
+	if p.LostInARow == lostInARow && !p.shake().Averse {
+		if w == &Worlds[0] && p.Duo() {
+			return halfABlanket
+		}
+		return w.Blanket
+	}
+	e := p.lineOf(evenings)
+	picture := e.Picture
+	switch {
+	case picture != "":
+	case e.Averse:
+		picture = quarrel.Key
+	case w == &Worlds[0] && p.Duo():
+		picture = "together"
+	default:
+		picture = w.Table
+	}
+	return Slide{Key: picture, Lines: e.Lines}
+}
+
+// lineOf picks the first line that fits and that nobody has heard, those of the world
+// before those that fit anywhere. Once all were told they come again.
+func (p *Profile) lineOf(all []lineOfDay) *lineOfDay {
+	averse, here := p.shake().Averse, p.Here().ID
+	var fit []*lineOfDay
+	for _, world := range [...]string{here, ""} {
+		for i := range all {
+			if l := &all[i]; l.World == world && l.Averse == averse && (l.When == nil || l.When(p)) {
+				fit = append(fit, l)
+			}
+		}
+	}
+	i := slices.IndexFunc(fit, func(l *lineOfDay) bool { return !slices.Contains(p.Evenings, l.Key) })
+	if i < 0 {
+		i = 0
+		p.Evenings = slices.DeleteFunc(p.Evenings, func(key string) bool {
+			return slices.ContainsFunc(fit, func(l *lineOfDay) bool { return l.Key == key })
+		})
+	}
+	p.Evenings = append(p.Evenings, fit[i].Key)
+	return fit[i]
+}
+
+// nightfall lets the heroes sleep if the day is over. In the morning there are some
+// supplies, up to half of what the day took, so that nobody can earn anything by losing.
+func (g *Game) nightfall(then func()) {
+	p := &g.Profile
+	if !p.Day.Over() {
+		then()
+		return
+	}
+	found := 1 + g.rng.IntN(p.Day.Spent/2+1)
+	basket := textFoundSupply
+	if found > 1 {
+		basket = fmt.Sprintf(textFoundSupplies, found)
+	}
+	evening, morning := p.evening(), p.lineOf(mornings)
+	p.Supplies += found
+	p.Day = Day{}
+	g.save()
+	g.showStory([]Slide{evening, {Key: "basket", Lines: append(slices.Clone(morning.Lines), basket)}}, then)
+}
+
+// ended counts a run that was won or lost.
+func (p *Profile) ended(won bool) {
+	if p.Day.Trips++; won {
+		p.LostInARow = 0
+		return
+	}
+	p.Defeats++
+	p.LostInARow++
+	p.Day.Trips = max(p.Day.Trips, TripsPerDay) // home, and to bed
+}

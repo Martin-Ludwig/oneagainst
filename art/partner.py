@@ -73,7 +73,8 @@ def machine_arm(s):
         c.tube([q(13.0, 3.8, 4), q(15.6, 8.0, 5.0), q(19.4, 10.4, 5.0)], [1.9, 1.7, 1.3], 'fist'); s.fist = q(28)
     else:
         c.hull(q(15.4), slab(3.0, 4.8, 4.6, 1.6), 'iron', R=B); c.hull(q(19.6), slab(2.4, 5.2, 4.6, 1.4), 'fist', R=B)          # back of the hand, then the fingers bent over
-        c.tube([q(14.0, 4.6, 3.6), q(17.8, 5.4, 5.0)], [1.9, 1.6], 'plate')                                                       # thumb
+        if p.get('thumb'): c.tube([q(14.6, 4.6, 3.6), q(15.6, 9.6, 3.8), q(14.8, 14.6, 3.8)], [2.3, 2.1, 1.8], 'fist')                 # up it goes
+        else: c.tube([q(14.0, 4.6, 3.6), q(17.8, 5.4, 5.0)], [1.9, 1.6], 'plate')                                                       # thumb
         look = c.toward(1); look = look / np.linalg.norm(look)
         for y in (2.4, -.2, -2.8): s.line(q(18.0, y) + look * 5.4, q(22.4, y) + look * 5.4, dark)
     return q, d
@@ -147,6 +148,22 @@ def stills():
                 away=pose(lean=0, pelvis=(0, 19.6, 0), nod=-6, handR=(3, 18, 12), handL=(-1, 19, -8), elbowR=(-1, -.2, .6), footR=(-3.5, 0, 4.5), footL=(4, 0, -4), wind=.5, worn=True))
 
 
+def greeting(out):
+    """What she does for him, see hero.py: the cloth is at her neck, for some time in her arm, and a thumb goes up."""
+    calm = dict(worn=True, handL=(6, 19, -8), footR=(-4.5, 0, 4.5), footL=(5, 0, -4), lean=0, pelvis=(0, 19.6, 0))
+    stand = pose(handR=(4, 18, 12), wind=.2, elbowR=(-1, -.2, .6)) | calm
+    fist = pose(handR=(24, 28, 9), twist=22, wind=.4, elbowR=(0, -1, .3)) | calm | dict(lean=3)
+    past = pose(handR=(-25, 25, 12), twist=-20, wind=.4, nod=4, elbowR=(0, -1, .4)) | calm
+    cloth = pose(handR=(4, 18, 12), wind=.6, nod=8, elbowR=(-1, -.2, .6), eyes='shut') | calm | dict(handL=(7, 32, 3), elbowL=(.4, -1, -.6))
+    arm = cloth | dict(handR=(14, 24, 8), handL=(8, 30, 15), elbowL=(1, -.6, .4), twist=14, nod=12)
+    out['fist'] = [mix(stand, fist, .5) | dict(worn=True), fist]; out['past'] = [mix(stand, past, .5) | dict(worn=True), past]
+    out['cloth'] = [mix(stand, cloth, .6) | dict(worn=True), cloth]; out['arm'] = [mix(stand, arm, .6) | dict(worn=True), arm]
+    up = IDLE | dict(handR=(22, 35, 10), handL=(9, 22, -9), elbowR=(0, -1, .3), thumb=True, nod=-4)
+    out['thumb'] = [mix(IDLE, up, .5), up, up | dict(bob=.6, wind=.3)]
+    seat = dict(worn=True, pelvis=(-3, 5.2, 0), lean=-10, footR=(13, 0, 5), footL=(11, 0, -5), handR=(10, 13, 12), handL=(9, 14, -8), elbowR=(-.6, -.6, .8), elbowL=(-.6, -.6, -.8))
+    out['sit'] = [pose(wind=i / 4, nod=-8, bob=.5 * np.sin(i / 2 * np.pi)) | seat for i in range(4)]
+
+
 def frames():
     """The names are those of the hero: a blow with the fist, the arm as a chain, the open hand, and the shield for what she does for both."""
     P = poses(); F = champion.frames(); fierce = dict(eyes='fierce'); steps = (.35, .65, .85, 1)
@@ -170,4 +187,5 @@ def frames():
     out['kick'] = [kick, kick | dict(wind=.5), mix(kick, IDLE, .6)]
     for name in ('hurt', 'down'): out[name] = [f | dict(handR=(4, 20, 12) if name == 'hurt' else (15, 16, 8), handL=tuple(np.array(f['handL']) + (3, -2, 0))) for f in F[name]]
     out['rest'] = [P['rest'] | dict(wind=i / 6, bob=.5 * np.sin(i / 3 * np.pi)) for i in range(6)]
+    greeting(out)
     return out

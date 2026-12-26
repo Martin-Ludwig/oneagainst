@@ -111,7 +111,7 @@ def gap():
     s = evening(FOLK); s.a *= np.array([.74, .72, .90], np.float32); hole(s, 330, 282, 330, 74, 104, 5); s.a = np.clip(s.a, 0, 1).astype(np.float32); dark(s, 356, 404, .14); return s
 
 
-def supper():
+def served():
     """Two bowls, both full and both still warm."""
     s = galley(320); c = Canvas(150, 80, 75, 6, yaw=0, pitch=10); c.hull((0, 30, 0), slab(62, 2.4, 17), 'wood')
     for x in (-52, 52): c.hull((x, 14, 0), slab(2.6, 14, 12), 'bark')
@@ -161,4 +161,4 @@ def light_riva(): return berth(True)
 def light_tau(): return berth(False)
 
 
-ALL = ('sewing', 'gloves', 'fists', 'gong400', 'won400', 'sign', 'fee', 'torn', 'gap', 'supper', 'notice4', 'button', 'light_riva', 'light_tau')
+ALL = ('sewing', 'gloves', 'fists', 'gong400', 'won400', 'sign', 'fee', 'torn', 'gap', 'served', 'notice4', 'button', 'light_riva', 'light_tau')

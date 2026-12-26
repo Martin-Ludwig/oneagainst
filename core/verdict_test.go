@@ -215,3 +215,23 @@ func TestTheRingCanBeWon(t *testing.T) {
 		}
 	}
 }
+
+// While she is away nobody on board may speak for her.
+func TestEveningsWithoutHer(t *testing.T) {
+	withRing(t)
+	p := Profile{Seen: []string{ending.Key, duskArrival.Key, lowArrival.Key, caseArrival.Key, "sandwich", verdict.Key}, LostInARow: lostInARow}
+	if p.Here() != &Worlds[3] {
+		t.Fatal("not in the fourth world")
+	}
+	if e := p.evening(); e.Key != lightLeftOn.Key {
+		t.Errorf("evening shows %q", e.Key)
+	}
+	for range 2 * len(mornings) {
+		if l := p.lineOf(mornings); strings.Contains(strings.Join(l.Lines, " "), PartnerName) {
+			t.Errorf("%q in the morning", l.Key)
+		}
+	}
+	if p.shake().On() || len(p.afterwards()) > 0 {
+		t.Error("somebody greets him, or he hears the door for the first time")
+	}
+}
