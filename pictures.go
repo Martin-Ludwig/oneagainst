@@ -18,7 +18,7 @@ import (
 // all others.
 var startPictures = append([]string{
 	"ui", "skills", "gear", "glow", "shadow", "ring", "star", "burst", "slash", "props", "vignette",
-	"ship", "parts", "tin", "hero", "hero_light", "hopper", "hopper_light",
+	"ship", "parts", "tin", "hero", "hero_light", "partner", "partner_light", "hopper", "hopper_light",
 }, meadow.pictures()...)
 
 // mapPictures are the maps and their towns, the first that are needed after

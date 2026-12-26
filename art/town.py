@@ -74,7 +74,7 @@ def millstead():
     for x in range(0, 640, 6):                                                # the wheat in front
         for row in range(3):
             X, Y, h = x + int(r.integers(-2, 3)) * 2, 330 + row * 16, 22 + int(r.integers(0, 5)) * 2; s.a[Y - h:Y + 14, max(X, 0):X + 2] = hx(('b88840', 'd8a848', 'e8c060')[row]) * (.72 + .28 * r.random()); s.a[Y - h - 8:Y - h, max(X - 2, 0):X + 4] = hx(('d8a848', 'ecc868', 'fce494')[row])
-    stand(s, person('coat', 'flour'), 346, 312, shadow=.4); s.sprite(*champion('idle', 1), 222, 312, shadow=.4); dark(s, 336, 392, .13); return s
+    stand(s, person('coat', 'flour'), 346, 312, shadow=.4); s.sprite(*champion('rest', 1), 222, 312, shadow=.4); dark(s, 336, 392, .13); return s
 
 
 TOWNS = dict(millstead=millstead, eventide=story_dusk.town_eventide)

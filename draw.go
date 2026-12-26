@@ -98,6 +98,7 @@ var townMarks = [...]string{"path", "ship", "house", "dummy", "book", "gear"}
 
 func (h *hud) town(g *core.Game, m *core.Menu, view *scene) {
 	has := func(part string) bool { return g.Profile.Has(core.PartByKey(part)) }
+	view.pair.both = g.Profile.Duo()
 	view.drawMenu(1, func() { drawShip(h.vessel, 300, 286, has, rl.White) })
 	h.shade()
 	p := &g.Profile

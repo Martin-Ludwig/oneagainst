@@ -26,13 +26,13 @@ var firstLight = Area{
 // whoever found the parts before there were visits sees those as well.
 func (g *Game) enter(a Area) {
 	start := func() { g.startRun(a) }
+	scenes := g.Profile.introductions()
 	if !a.Duel {
-		start()
+		g.tellOnce(scenes, start)
 		return
 	}
-	var scenes []Scene
 	if !g.Profile.beaten(a.ID) {
-		scenes = g.Profile.visits()
+		scenes = append(scenes, g.Profile.visits()...)
 	}
 	g.tellOnce(append(scenes, WorldOf(a).Meeting), start)
 }

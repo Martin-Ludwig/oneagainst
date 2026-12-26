@@ -8,6 +8,7 @@ BUILD = dict(leg=9.2, thigh=4.1, shin=3.3, hip=3.3, foot=1.2, torso=14.4, waist=
 MATS = {
     'skin': (R('743c3c', 'b06850', 'e09c70', 'fcccA0'.lower(), 'ffecc8'), .2, .16), 'hair': (R('6c3818', 'a8642c', 'e0a040', 'fcd468', 'fff4b0'), .4, .04),
     'shirt': (R('78686c', 'b4a49c', 'e8dcc4', 'fffaec'), .1, .1), 'pants': (R('241c44', '3c3068', '5c4c94', '8474bc', 'b8acdc'), .1, .04),
+    'enamel': (R('4c5c94', '8c9cc8', 'd0d8ec', 'ffffff'), .5, .1), 'soup': (R('8c4c24', 'd08838', 'f8c868'), .2, .2), 'steam': (R('d0c8dc', 'f0ecf4', 'ffffff'), 0, .4),
     'fist': (R('56648a', '8494b4', 'b4c2d6', 'dce6f0', 'ffffff'), .3, .1), 'plate': (R('38425e', '5c6a8c', '8c9cb8', 'c0ccdc', 'f4f8ff'), .3, -.02), 'dark': (R('141424', '24283c', '3c445c', '64708c'), .4), 'teal': (R('0c4450', '18747c', '34b0a8', '90ecd4'), .3, .04), 'lamp': (R('1c9c98', '48e0cc', 'a8fce8', 'f8fffc'), 'glow'),
     'link': (R('6a3a24', 'b87830', 'f0bc4c', 'fff0a8'), .5, .1), 'iron': (R('2a3048', '46526e', '6c7e9a', '98acc4', 'd4e2f0'), .5, .05),
 }
@@ -54,8 +55,13 @@ def machine_arm(s, coils):
         for x in (2.0, 7.0): c.tube([q(x + 1.6 * np.cos(a), 5.0 * np.cos(a), 5.0 * np.sin(a)) for a in np.linspace(0, 2 * np.pi, 21)], [1.15], 'link')
     c.hull(q(11.2), drum(5.7, 1.5), 'teal', R=B)
     s.hands[1] = hand; s.fist = q(18)
-    if p.get('open'):                                               # the hand folds away and an eye of light comes out
-        c.hull(q(14.4), drum(4.2, 2.4), 'dark', R=B); c.hull(q(17.8), drum(6.0, 1.6), 'trim', R=B); c.blob(q(19), (2.4, 4.7, 4.7), 'lamp', R=B); s.fist = q(22)
+    if p.get('open'):                                               # her fingers spread and pull threads of light between their tips, as in a game of string
+        c.hull(q(15.0), slab(3.2, 4.4, 4.2, 1.6), 'iron', R=B); tips = []
+        for y, deg, long in ((4.4, 62, 10.5), (1.8, 22, 13.6), (-1.4, -16, 13.4), (-4.2, -54, 10.5)):
+            a = np.radians(deg); u = V(np.cos(a), np.sin(a), 0); m = V(17.4, y, 1.6) + u * long * .5; t = m + (rot('z', -deg * .55) @ u) * long * .62
+            c.tube([q(16.6, y, 1.6), q(*m), q(*t)], [1.7, 1.45, 1.1], 'fist'); c.blob(q(*m), 1.6, 'dark'); c.blob(q(*t), 1.7, 'lamp'); tips.append(t)
+        for g, h in zip(tips, tips[1:]): k = (g + h) / 2 - V(2.6, 0, 0); c.tube([q(*g), q(*k), q(*h)], [.75], 'lamp')
+        c.tube([q(13.6, -3.6, 4), q(16.6, -6.6, 5.4), q(20.0, -7.4, 5.4)], [1.7, 1.5, 1.2], 'plate'); s.fist = q(28)
     else:
         c.hull(q(15.4), slab(3.0, 4.8, 4.6, 1.6), 'iron', R=B); c.hull(q(19.6), slab(2.4, 5.2, 4.6, 1.4), 'fist', R=B)          # back of the hand, then the fingers bent over
         c.tube([q(14.0, 4.6, 3.6), q(17.8, 5.4, 5.0)], [1.9, 1.6], 'plate')                                                       # thumb
@@ -75,6 +81,9 @@ def dress(s):
     for z in (3.2, -3.2): c.tube([s.at((w, 9, z)), s.at((w - .6, 12.4, z * 1.1)), s.at((-1, 13.6, z * 1.2))], [1.1], 'pants', new=False)
     left = s.arm(-1, 'shirt', 'skin', 'skin', None, roll=.2, wrap=.3)
     if not worn: shield(s, left + s.T @ V(2.0, 0, 1.0), -12)
+    if p.get('bowl'):                                              # soup for two, and it is still hot
+        g = V(*p['handR']) * (1, 1, 0) + V(3.5, 8.4, 2.0); c.blob(g, (6.6, 4.6, 7.0), 'enamel'); c.blob(g + V(0, 2.6, 0), (6.0, 1.7, 6.4), 'soup')
+        for z, k in ((-4, 7), (3.4, 10)): c.tube([g + V(np.sin(j * 1.1 + z) * 1.3 + z * .4, 4.8 + j * k / 5, z) for j in range(6)], [1.3, 1.1, .6], 'steam')
     if p.get('tool'):
         g = left + V(1, 1, 1); c.tube([g + V(-1.4, -3, 0), g + V(3.4, 7, 0)], [1.3], 'steel')
         for z in (-1, 1): c.tube([g + V(3.4, 7, 0), g + V(4 + 2.2 * z, 10.4 - 1.0 * z, 0)], [1.6], 'steel')
@@ -109,6 +118,14 @@ def poses():
         block=pose(pelvis=(-1, 15.5, 0), lean=12, twist=-20, handL=(18, 30, 0), handR=(0, 19, 13), footR=(-11, 0, 4.5), footL=(9, 0, -4), eyes='fierce', wind=.5),
         whip=pose(pelvis=(4, 17, 0), lean=14, twist=30, handR=(26, 30, 8), handL=(-4, 26, -8), whip=1, footR=(-12, 0, 4.5), footL=(12, 0, -4), eyes='fierce', wind=.3, elbowR=(0, -1, .4)),
         rest=pose(lean=0, pelvis=(0, 19.6, 0), handR=(5, 18, 12), elbowR=(-1, -.2, .6), handL=(13, 28, -4), worn=True, tool=True, nod=8, footR=(-4.5, 0, 4.5), footL=(4.5, 0, -4), wind=.15))
+
+
+def stills():
+    """Poses only the pictures of the story need."""
+    seat = dict(pelvis=(-3, 13.5, 0), footR=(8, 0, 4.5), footL=(9, 0, -4), lean=-2, worn=True)
+    return dict(sit=pose(wind=.3, nod=2) | seat | dict(handR=(10, 20, 11), handL=(9, 19, -8), elbowR=(-1, -.2, .6)),
+                bowl=pose(wind=.6, nod=6) | seat | dict(bowl=True, handR=(13, 22, 9), handL=(13, 22, -6), elbowR=(-.6, -1, .6)),
+                away=pose(lean=0, pelvis=(0, 19.6, 0), nod=-6, handR=(3, 18, 12), handL=(-1, 19, -8), elbowR=(-1, -.2, .6), footR=(-3.5, 0, 4.5), footL=(4, 0, -4), wind=.5, worn=True))
 
 
 def frames():

@@ -9,13 +9,14 @@ from concurrent.futures import ProcessPoolExecutor
 ART = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(ART, 'concept'))
 import stage
 from stage import *
-import another, hero, magpie, scene_roof, ship
+import another, hero, magpie, partner, scene_roof, ship
 from scene import noise, ramp
 
 AF, HF = another.frames(), hero.frames()
 masked = lambda a, i=0: (another.draw(AF[a][i])[0], another.W - another.OX, another.H - another.OY)
 champion = lambda a, i=0: (hero.draw(HF[a][i])[0], hero.OX, hero.H - hero.OY)
-AS, MS = another.stills(), magpie.stills()
+AS, MS, RS = another.stills(), magpie.stills(), partner.stills()
+riva = lambda a: (partner.draw(RS[a])[0], partner.OX, partner.H - partner.OY)                         # looks to the right like him
 friend = lambda a: (another.draw(AS[a])[0], another.W - another.OX, another.H - another.OY)
 baron = lambda a: (magpie.draw(MS[a])[0], magpie.OX, magpie.H - magpie.OY)
 half = lambda img: solid(np.asarray(Image.fromarray(img).resize((img.shape[1] // 2, img.shape[0] // 2), Image.BOX)).copy())
@@ -75,13 +76,13 @@ def gong():
             x, y = x0 + (x1 - x0) * q, y0 + (y1 - y0) * q ** 1.7; w = 2 if q < .8 else 4; X, Y = int(x) // 2 * 2, int(y) // 2 * 2
             if 0 <= y < 474 and 0 <= x < 636: s.a[Y:Y + w, X:X + w] = np.minimum(s.a[Y:Y + w, X:X + w] + hx('ffd078') * ((q - .3) / .7) ** 2 * bright, 1)
         s.glow(x, y, 46, 46, 'ffc060', .9 * bright)
-    cool = np.array([.80, .78, .92]); s.sprite(*champion('idle', 1), 186, 290, shadow=.3, tint=cool); s.sprite(*masked('lower', 3), 454, 290, shadow=.3, tint=cool); dark(s); return s
+    cool = np.array([.80, .78, .92]); s.sprite(*champion('rest', 1), 186, 290, shadow=.3, tint=cool); s.sprite(*masked('lower', 3), 454, 290, shadow=.3, tint=cool); dark(s); return s
 
 
 def landing():
     s = place('meadow', **DUSK, rays=.6); c = ship.ship((), turn=ship.TURN, legs=False, words=False); c.cut(ship.ROW); tint = np.array([1, .88, .88])
     s.sprite(ship.finish(c), 150, ship.ROW, 300, 286, tint=tint); s.sprite(ship.earth(), 150, 10, 300, 286, tint=tint); s.glow(396, 214, 120, 150, 'ffb060', .3)
-    s.sprite(*champion('idle', 1), 500, 296, flip=True, shadow=.4, tint=np.array([1, .92, .90])); dark(s); return s
+    s.sprite(*champion('rest', 1), 500, 296, flip=True, shadow=.4, tint=np.array([1, .92, .90])); dark(s); return s
 
 
 def visit():
@@ -92,7 +93,7 @@ def visit():
     for y in range(144, 310, 2):                                                          # his tape hangs down the hull
         x = 214 + int(round(3 * np.sin(y / 19))) // 2 * 2; s.a[y:y + 2, x - 2:x + 10] = hx('6c3c28'); s.a[y:y + 2, x:x + 8] = hx('f8d468' if y % 12 else '6c3c28')
         if y % 12 == 0: s.a[y:y + 2, x:x + 4] = hx('6c3c28')
-    s.sprite(*champion('idle', 1), 520, 344, flip=True, shadow=.4); dark(s, 346, 394); return s
+    s.sprite(*champion('rest', 1), 520, 344, flip=True, shadow=.4); dark(s, 346, 394); return s
 
 
 def disc(s, x, y, r, col, edge=0.):
@@ -119,7 +120,7 @@ def shadow():
     for i in range(15):                                                                    # the roofs below
         x = i * 48 - 12; top = 318 + r.integers(-10, 22) - 26 * (abs(i - 6.5) > 4); w = 28; m = ((abs(xx - x) < w) & (yy > top)) | ((abs(xx - x) < (yy - top + 24) * w / 24) & (yy > top - 24) & (yy <= top)); s.a[m] = hx('1c1838' if i % 2 else '231d44')
         if r.random() < .6 and 150 > 0: s.a[top + 14:top + 24, x - 4:x + 4] = hx('ffc870')
-    m = yy > 372; s.a[m] = hx('181430'); s.sprite(*champion('idle', 1), 92, 372, tint=np.array([.86, .82, .98])); dark(s, 346, 400, .2); return s
+    m = yy > 372; s.a[m] = hx('181430'); s.sprite(*champion('rest', 1), 92, 372, tint=np.array([.86, .82, .98])); dark(s, 346, 400, .2); return s
 
 
 BARE = lambda x, k: x not in (612, 338) and k not in (.7, .58)                               # the roof without what belongs to the auction
@@ -138,7 +139,7 @@ def desk(s, x, y, k=2):
 def chairs():
     """He bows to rows of chairs, and nobody sits on them."""
     s = place('roof', rays=.8, show=BARE)
-    s.sprite(*baron('bow'), 440, 286, shadow=.4); desk(s, 356, 304); s.sprite(*champion('idle', 1), 76, 290, shadow=.4)
+    s.sprite(*baron('bow'), 440, 286, shadow=.4); desk(s, 356, 304); s.sprite(*champion('rest', 1), 76, 290, shadow=.4)
     seats(s, 316, range(150, 330, 46), tint=.80); seats(s, 354, range(120, 640, 52), tint=.62); seats(s, 402, range(86, 700, 58), tint=.40); dark(s, 336, 392, .14); return s
 
 
@@ -159,7 +160,7 @@ def friend_():
 
 def scarf():
     """His eye has fallen on the red cloth."""
-    s = near(4, 0); s.glow(262, 222, 170, 150, 'ffd890', .3); big(s, baron('reach'), 496, 372, 4); big(s, champion('idle', 1), 204, 372, 4); dark(s, 352, 392, .12); return s
+    s = near(4, 0); s.glow(262, 222, 170, 150, 'ffd890', .3); big(s, baron('reach'), 496, 372, 4); big(s, champion('rest', 1), 204, 372, 4); dark(s, 352, 392, .12); return s
 
 
 def tear(img):
@@ -185,15 +186,42 @@ def escape():
     """He is off, and it rains price tags over Midnight."""
     s = place('roof', rays=1., show=BARE); r = np.random.default_rng(12)
     for _ in range(46): ticket(s, r.uniform(10, 630), r.uniform(6, 250), r.uniform(-1.4, 1.4), r.uniform(.35, .6), .84)
-    s.sprite(*baron('fly'), 446, 196, 2); img, ox, oy = champion('idle', 3); s.sprite(tear(img), ox, oy, 170, 330, 4)
+    s.sprite(*baron('fly'), 446, 196, 2); img, ox, oy = champion('rest', 3); s.sprite(tear(img), ox, oy, 170, 330, 4)
     for x, y, a, k in ((330, 250, .5, 1.3), (598, 236, -.7, 1.5), (386, 306, 1.1, 1.6), (520, 320, -.3, 1.8), (36, 150, .4, 1.4), (292, 70, -.5, 1.1), (262, 170, .9, 1.)): ticket(s, x, y, a, k)
     dark(s, 338, 392, .12); return s
 
 
+def mask():
+    """The costume was only light. It goes out from one side, and there she is."""
+    s = near(3, 20); _, _, _, _, img, ox, oy = scene_roof.chair((0, 1.05)); big(s, (img, ox, oy), 466, 372, 4, True); i, ox, oy = champion('rest', 1); big(s, (tear(i), ox, oy), 176, 372, 4)
+    keep = s.a.copy(); big(s, riva('sit'), 460, 372, 4, True); hers = s.a.copy(); s.a = keep.copy(); big(s, friend('sit'), 460, 372, 4); light = s.a.copy()
+    yy, xx = np.mgrid[0:480, 0:640]; yy, xx = yy // 4 * 4, xx // 4 * 4; r = np.random.default_rng(7); edge = 462 + (r.integers(-3, 4, 120) * 4)[yy // 4] + 12 * np.sin(yy / 31.)      # torn line by line, like a bad picture
+    m = xx < edge; drawn = (light != keep).any(-1); flick = drawn & (yy % 28 == 0); light[flick] = np.minimum(light[flick] * .8 + hx('3cb0a4') * .35, 1); s.a = np.where(m[..., None], light, hers)
+    s.a[drawn & (np.abs(xx - edge) < 5) & (yy < 372)] = hx('9cecd0')
+    for _ in range(34):                                                    # what is left of the light flies off
+        x, y = int(edge[200, 0] + r.uniform(4, 130)) // 4 * 4, int(r.uniform(120, 350)) // 4 * 4; s.a[y:y + 4, x:x + 4] = hx(('3cb0a4', '9cecd0', '1c7478')[int(r.integers(3))])
+    s.glow(440, 250, 120, 300, '3cb0a4', .22); rope(s); dark(s, 372, 396, .12); return s
+
+
+def rope(s):
+    """The golden cord on the floor."""
+    for a in np.linspace(0, 2 * np.pi, 240): x, y = 330 + 44 * np.cos(a * 2.0) * (1 - .16 * a / 6), 366 + 9 * np.sin(a * 2.0) + a; s.a[int(y) // 4 * 4:int(y) // 4 * 4 + 4, int(x) // 4 * 4:int(x) // 4 * 4 + 4] = hx('e8bc60' if int(a * 12) % 2 else 'a06c34')
+
+
+def duo():
+    """Side by side for the first time, and below them whose piece is whose."""
+    s = place('meadow', sky=(1, .97, .92), rays=.8); s.a = (np.round(np.stack([gf(s.a[..., i], 3) for i in range(3)], -1) * 26) / 26).astype(np.float32)
+    i, ox, oy = champion('idle', 1); s.sprite(i, ox, oy, 200, 262, 3, flip=True, shadow=.3); s.sprite(partner.draw(partner.IDLE)[0], partner.OX, partner.H - partner.OY, 440, 262, 3, shadow=.3)
+    sheet = np.asarray(Image.open(f'{ASSETS}/gear.png').convert('RGBA'))
+    for slot, x, col in ((0, 116, '3478c8'), (2, 240, '3478c8'), (1, 400, '8474bc'), (3, 524, '8474bc')):
+        s.a[276:368, x - 46:x + 46] = hx(col); s.a[280:364, x - 42:x + 42] = hx('2a2238'); s.sprite(sheet[:84, slot * 80:slot * 80 + 78], 39, 42, x, 322, 1)
+    dark(s, 370, 392, .1); return s
+
+
 def bowl():
     """The auction is over. One of the chairs is taken after all."""
-    s = near(3, 20); _, _, _, _, img, ox, oy = scene_roof.chair((0, 1.05)); big(s, (img, ox, oy), 466, 372, 4, True); big(s, friend('bowl'), 460, 372, 4); i, ox, oy = champion('idle', 1); big(s, (tear(i), ox, oy), 176, 372, 4)
-    for a in np.linspace(0, 2 * np.pi, 240): x, y = 330 + 44 * np.cos(a * 2.0) * (1 - .16 * a / 6), 366 + 9 * np.sin(a * 2.0) + a; s.a[int(y) // 4 * 4:int(y) // 4 * 4 + 4, int(x) // 4 * 4:int(x) // 4 * 4 + 4] = hx('e8bc60' if int(a * 12) % 2 else 'a06c34')
+    s = near(3, 20); _, _, _, _, img, ox, oy = scene_roof.chair((0, 1.05)); big(s, (img, ox, oy), 466, 372, 4, True); big(s, riva('bowl'), 460, 372, 4, True); i, ox, oy = champion('rest', 1); big(s, (tear(i), ox, oy), 176, 372, 4)
+    rope(s)
     dark(s, 372, 396, .12); return s
 
 
@@ -201,7 +229,7 @@ def takeoff():
     s = place('meadow', **DAWN); c = ship.ship([p for p in ship.ORDER if p != 'hatch'], legs=False, turn=5); s.glow(150, 160, 330, 190, '54b8f4', .5); s.sprite(ship.finish(c), 150, 162, 318, 186, 1)
     i, ox, oy = figure('locust', 'idle'); s.sprite(half(i), ox // 2, oy // 2, 370, 158, 1, flip=True)
     s.glow(36, 180, 150, 60, 'a4ecff', .5)
-    for x, y, w, h, col in ((416, 104, 14, 14, '1c7478'), (418, 102, 10, 4, '3cb0a4'), (418, 106, 10, 12, 'fbf4e4'), (420, 109, 2, 4, '1a1026'), (425, 109, 2, 4, '1a1026')): s.a[y:y + h, x:x + w] = hx(col)      # a guest at the window
+    for x, y, w, h, col in ((412, 104, 10, 8, '1e1622'), (416, 110, 6, 6, '8a4e32'), (420, 111, 2, 2, 'ffffff'), (422, 106, 10, 5, 'fcd468'), (420, 108, 2, 4, 'e0a040'), (424, 110, 8, 6, 'fcccA0'), (428, 111, 2, 2, '184850'), (412, 116, 20, 3, 'c62c38')): s.a[y:y + h, x:x + w] = hx(col.lower())      # both at the window
     for name, x, y, flip in (('mother', 90, 312, True), ('mantis', 214, 304, True), ('lich', 318, 314, True), ('keeper', 432, 308, False), ('mainframe', 556, 312, False)): s.sprite(*figure(name, 'idle'), x, y, 1, flip, shadow=.4)
     for x, y, n in ((24, 326, 0), (142, 328, 2), (166, 320, 1)): s.sprite(*figure('wick', 'idle', n), x, y, 1, True, shadow=.4)
     dark(s, 350, 470, .3); return s
@@ -215,7 +243,7 @@ def notice():
     panel(60, -10, 660, 500, '7c88a4'); panel(60, 0, 660, 14, 'd05848')      # above the word Skip
     for x in (108, 540): panel(x, -10, x + 4, 500, '50547a')
     panel(172, 60, 484, 500, 'c88c40', 26); panel(188, 76, 468, 500, '94a0b8', 20); panel(262, 88, 394, 188, '50547a', 16); g = (xx >= 272) & (xx < 384) & (yy >= 98) & (yy < 178); s.a[g] = (hx('f0b468') * (1 - .25 * (yy - 98) / 80)[..., None])[g]
-    keep = s.a.copy(); s.sprite(*champion('idle', 1), 318, 306, 4); s.a = np.where(g[..., None], s.a, keep); shine = g & (np.abs(xx + yy - 450) < 9); s.a[shine] = np.minimum(s.a[shine] + .22, 1)
+    keep = s.a.copy(); s.sprite(*champion('rest', 1), 318, 306, 4); s.a = np.where(g[..., None], s.a, keep); shine = g & (np.abs(xx + yy - 450) < 9); s.a[shine] = np.minimum(s.a[shine] + .22, 1)
     for x in (198, 450):
         for y in (150, 290, 430): panel(x, y, x + 8, y + 8, '6a7294')
     x0, y0, x1, y1 = 216, 202, 440, 462; s.a[y0 + 8:y1 + 8, x0 + 8:x1 + 8] *= .65; s.a[y0:y1, x0:x1] = hx('f8f0dc'); s.a[y1 - 4:y1, x0:x1] = hx('d0c4b0'); ink = '3a2a4c'
@@ -228,7 +256,7 @@ def notice():
 
 SIZES = dict(takeoff=1)                                                 # the others are half as large
 NAMES = dict(friend='friend_', bell='bell_')                              # the figure or the thing has the name already
-ALL = ('case', 'gong', 'landing', 'visit', 'shadow', 'chairs', 'friend', 'scarf', 'escape', 'bowl', 'takeoff', 'notice')
+ALL = ('case', 'gong', 'landing', 'visit', 'shadow', 'chairs', 'friend', 'scarf', 'escape', 'mask', 'duo', 'bowl', 'takeoff', 'notice')
 
 
 def one(n):

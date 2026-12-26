@@ -14,6 +14,9 @@ import (
 // skillX is the middle of each of the four buttons, a little towards the thumbs.
 var skillX = [...]float32{70, 207, 433, 570}
 
+// headX is where a head leans on a button, from its middle.
+var headX = [...]float32{0, 31, -31, 0}
+
 func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	hero, foe := &r.Hero, &r.Enemy.Fighter
 	view.visit(r.Area.Set)
@@ -191,6 +194,13 @@ func (h *hud) duel(view *scene, hero, foe *core.Fighter, overtime int, names boo
 	}
 	for i := range hero.Chains {
 		h.skill(hero, foe, i, skillX[i], names)
+		if hero.Duo { // leans on the edge of what belongs to it, beside the HP
+			tint := rl.White
+			if !hero.CanPress(i) && !hero.Charging(i) {
+				tint = rl.Color{R: 130, G: 124, B: 146, A: 255}
+			}
+			view.drawHead(core.Pieces[i].Hers, skillX[i]+headX[i], skillY-skillSize/2+5, tint)
+		}
 	}
 	h.energy(hero)
 }

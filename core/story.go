@@ -16,10 +16,23 @@ type Scene struct {
 	Key    string // saved: never rename it
 	Parts  int    // of the ship that have to be found before
 	Slides []Slide
+	Tells  string // the key of another scene that is a part of it
 }
 
 // saw reports whether the player has seen the scene.
 func (p *Profile) saw(s Scene) bool { return slices.Contains(p.Seen, s.Key) }
+
+// Duo reports whether both heroes fight. Until the first finale has shown who the
+// other one is, he fights alone and uses all four pieces.
+func (p *Profile) Duo() bool { return p.saw(ending) }
+
+// introductions are what has to be told before they fight side by side.
+func (p *Profile) introductions() []Scene {
+	if !p.Duo() {
+		return nil
+	}
+	return []Scene{unmasking, partners}
+}
 
 // visits are those that are due by now.
 func (p *Profile) visits() []Scene {
@@ -35,7 +48,11 @@ func (p *Profile) visits() []Scene {
 // tellOnce shows the scenes that are new to the player and goes on with then.
 func (g *Game) tellOnce(scenes []Scene, then func()) {
 	p := &g.Profile
-	scenes = slices.DeleteFunc(scenes, p.saw)
+	all := slices.Clone(scenes)
+	scenes = slices.DeleteFunc(scenes, func(s Scene) bool {
+		told := func(other Scene) bool { return other.Tells == s.Key && !p.saw(other) }
+		return p.saw(s) || slices.ContainsFunc(all, told)
+	})
 	var slides []Slide
 	for _, s := range scenes {
 		slides = append(slides, s.Slides...)
@@ -47,6 +64,9 @@ func (g *Game) tellOnce(scenes []Scene, then func()) {
 	g.showStory(slides, func() {
 		for _, s := range scenes {
 			p.Seen = append(p.Seen, s.Key)
+			if s.Tells != "" && !slices.Contains(p.Seen, s.Tells) {
+				p.Seen = append(p.Seen, s.Tells)
+			}
 		}
 		g.save()
 		then()

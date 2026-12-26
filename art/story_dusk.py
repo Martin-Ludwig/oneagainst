@@ -8,7 +8,7 @@ import map_dusk  # noqa: F401  its materials
 from clock import drum
 from raster import Canvas, hexc, rot, slab
 from stage import *
-from story import NAMES, big, dark, disc, friend, half, masked, near, place  # noqa: F401
+from story import NAMES, big, dark, disc, half, near, place, riva  # noqa: F401
 from scene import noise, ramp
 
 MATS = chart.MATS | dusk.SOFT | {
@@ -142,7 +142,7 @@ def breakfast():
     for x, h in ((486, 34), (524, 48), (562, 30)): s.a[60:60 + h, x:x + 4] = hx('2c2438'); s.a[60 + h:60 + h + 22, x - 14:x + 18] = hx('c87848'); s.a[60 + h:60 + h + 4, x - 14:x + 18] = hx('f0b070')       # pans
     c = Canvas(60, 44, 30, 4, yaw=0, pitch=8); c.hull((0, 21, 0), slab(26, 1.8, 10), 'plank'); c.hull((-20, 9, 0), slab(2, 10, 7), 'bark'); c.hull((20, 9, 0), slab(2, 10, 7), 'bark')
     for x in (-13, 14): c.blob((x, 26, 2), (5.6, 3.2, 5.2), 'enamel'); c.hull((x, 28.2, 2), drum(1.2, 5, 14), 'enamel', new=False); c.hull((x, 29.6, 2), drum(.3, 4.2, 14), 'copper')
-    big(s, done(c), 322, 392, 4); _, _, _, _, img, ox, oy = __import__('scene_roof').chair((0, 1.05)); big(s, (img, ox, oy), 522, 388, 4, True); big(s, friend('bowl'), 516, 388, 4)
+    big(s, done(c), 322, 392, 4); _, _, _, _, img, ox, oy = __import__('scene_roof').chair((0, 1.05)); big(s, (img, ox, oy), 522, 388, 4, True); big(s, riva('bowl'), 516, 388, 4, True)
     for x in (270, 378):                                                                         # steam
         for j in range(9): u = 214 + j * 9; q = x + int(4 * np.sin(j * 1.1 + x)) // 4 * 4; s.a[u // 4 * 4:u // 4 * 4 + 8, q:q + 4] = s.a[u // 4 * 4:u // 4 * 4 + 8, q:q + 4] * .5 + .45
     dark(s, 344, 392, .1); return s
@@ -154,7 +154,7 @@ def soften(s, blur, y=0):
 
 def harbour():
     """She greets a regular guest, who would rather be a post."""
-    s = soften(quay(sky(), 300, 236), 3); big(s, master(), 190, 392, 4, True); big(s, masked('idle', 2), 566, 380, 4, tint=np.array([.86, .84, .94])); c = Canvas(40, 110, 20, 6, yaw=20, pitch=6); c.hull((0, 52, 0), slab(6, 52, 6), 'dusk'); c.hull((0, 3, 0), slab(9, 4, 9), 'plum'); c.hull((0, 78, 0), slab(7.4, 2, 7.4), 'brass'); big(s, done(c), 492, 396, 4); dark(s, 348, 394, .12); return s
+    s = soften(quay(sky(), 300, 236), 3); big(s, master(), 190, 392, 4, True); big(s, riva('away'), 566, 380, 4, tint=np.array([.86, .84, .94])); c = Canvas(40, 110, 20, 6, yaw=20, pitch=6); c.hull((0, 52, 0), slab(6, 52, 6), 'dusk'); c.hull((0, 3, 0), slab(9, 4, 9), 'plum'); c.hull((0, 78, 0), slab(7.4, 2, 7.4), 'brass'); big(s, done(c), 492, 396, 4); dark(s, 348, 394, .12); return s
 
 
 def bell_():

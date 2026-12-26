@@ -56,7 +56,7 @@ func use(hero, foe *Fighter, i int) {
 
 func TestChainRunsToTheFinisherAndStartsOver(t *testing.T) {
 	hero, foe := duel(0)
-	for _, want := range []string{"Strike", "Stab", "Final Blow", "Strike"} {
+	for _, want := range []string{"Strike", "Snap", "Final Blow", "Strike"} {
 		if got := hero.Chains[attack].Next().Name; got != want {
 			t.Fatalf("next move = %q, want %q", got, want)
 		}
