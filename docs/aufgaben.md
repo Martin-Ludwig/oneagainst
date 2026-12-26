@@ -62,6 +62,7 @@ Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, e
 | 44 | Zweiter Akt, Schritt für Schritt (Achtung, Spoiler: Martin nichts davon verraten). Zuerst: zweite Welt mit Karte, Wechsel mit L und R, Ankunft, erstes Gebiet, Währung aus Quests, erster Edelstein (`core/content.go`, `core/map.go`, `core/challenge.go`, `core/quest.go`, `core/village.go`, `core/ship.go`, `core/story.go`, `core/gem.go`, `map.go`, `village.go`, `ship.go`, `world.go`, `art/`) | Projekt, `claude/project-thread-27rl5v` | belegt 26.12.2026 |
 | 45 | Händler: nur Vorräte und Schrott, Splitter erst mit ihrem Edelstein, Schrott verkaufen (`core/village.go`, `village.go`, `core/content.go`) | Projekt, `claude/project-thread-6km57o` | belegt 26.12.2026 |
 | 46 | Jeder Rang kommt einen Lauf früher (`core/content.go`, `core/profile.go`) | Projekt, `claude/project-thread-odwmqx` | fertig 26.12.2026, 0.43.1 |
+| 47 | Another hält den Kern nur mit dem linken Arm davor (`art/another.py`, `art/ship.py`) | Projekt, `claude/project-thread-pjjb5w` | fertig 26.12.2026, 0.43.2 |
 
 Höchstens zwei Gebiete gleichzeitig. Aufgabe 1 zuerst, denn jedes weitere Gebiet macht den Start sonst schwerer.
 
