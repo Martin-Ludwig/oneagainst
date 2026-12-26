@@ -197,7 +197,7 @@ func (g *Game) showOptions() {
 // optionRow is the place of one of the four options.
 func optionRow(i int32) Rect { return Rect{60, 88 + 88*i, 520, 80} }
 
-// showPrototypes lists what is only there to be tried. Nothing of it is saved.
+// showPrototypes lists what is there to be tried before it gets its place in the game.
 func (g *Game) showPrototypes() {
 	back := func() {
 		g.showOptions()
@@ -206,7 +206,7 @@ func (g *Game) showPrototypes() {
 	g.Screen = &Menu{
 		Kind: PrototypeList, Heading: textPrototypes, back: back,
 		ButtonList: ButtonList{Buttons: []Button{
-			{Label: textRoam, Area: Rect{60, 96, 520, 96}, Do: g.showRoam},
+			{Label: textRoam, Area: Rect{60, 96, 520, 96}, Disabled: !g.Profile.Duo(), Why: textRoamShut, Do: g.showAcres},
 			{Label: textBack, Area: Corner, Do: back},
 		}},
 	}

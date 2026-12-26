@@ -182,7 +182,7 @@ func (p *Profile) guideSkills() []Entry {
 		for _, a := range w.Areas {
 			for _, s := range Skills {
 				switch {
-				case s.Set != a.ID:
+				case s.Set != a.ID || s.ChestSkill():
 				case p.Owns(s.ID):
 					all = append(all, Entry{Known: true, Name: s.Name, Skill: s})
 				case !s.ready(comes): // for later worlds
@@ -193,6 +193,16 @@ func (p *Profile) guideSkills() []Entry {
 				default:
 					all = append(all, Entry{}.hide(fmt.Sprintf(TextFrom, a.Place)))
 				}
+			}
+		}
+	}
+	for _, w := range Weathers {
+		for _, id := range w.Skills {
+			switch s := SkillByID(id); {
+			case p.Owns(id):
+				all = append(all, Entry{Known: true, Name: s.Name, Skill: s})
+			case p.Acres.Trip != nil || p.Acres.Chests > 0:
+				all = append(all, Entry{}.hide(TextFromChest))
 			}
 		}
 	}

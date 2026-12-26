@@ -287,7 +287,7 @@ Dazu gehören Bilder: die Karte (ein Maler wie `art/map_dusk.py`, angemeldet in 
 ### Balance
 
 - **Rang als Bedingung für jeden Akt (seit 0.57.0, Vorgabe):** Zum Finale davor kommt für jede weitere Welt ein Rang dazu (`World.Rank`): Welt 2 Rang 6, Welt 3 Rang 8, danach empfohlen 11 und 13. Er wird am Schiff geprüft, beim ersten Flug (`Profile.MayFly`), nie mitten in einem Akt. Wer einmal dort war, darf immer wieder hin.
-  - Erfahrung bringen gewonnene Läufe (im Schnitt rund 90), Quests am Brett 30 (`questXP`) und Quests, die ein Gebiet öffnen, 60 (`hostXP`). Für die Truhe im Free Roam sind 250 vorgesehen (`chestXP`), der Prototyp zahlt noch nichts aus.
+  - Erfahrung bringen gewonnene Läufe (im Schnitt rund 90), Quests am Brett 30 (`questXP`) und Quests, die ein Gebiet öffnen, 60 (`hostXP`). Die Truhe im Free Roam bringt 250 (`chestXP`).
   - Ab Rang 5 kostet jeder Rang gleich viel (300, `rankXPLater`). Vorher stieg der Preis bis 1050, also auf über elf Läufe, und mit vielen Akten wäre der Rang eine Mauer geworden. Der erste Akt behält seine Kurve, wird aber durch Quests bis zu drei Läufe kürzer.
   - Gemessen (`go test ./core -run Pace -search -v`, spielt jetzt alle Akte, je 40 Spieler): Vor Welt 2 fehlen durchschnittlichen Spielern 2 Läufe, mit Quests 1, langsamen 5 oder 3 (höchstens 10). Vor Welt 3 fehlt durchschnittlichen nichts, langsamen im Schnitt weniger als ein Lauf (höchstens 3). Am Ende von Welt 3 haben sie Rang 12 oder 10.
   - Alte Spielstände werden einmal auf den Rang gehoben, den ihre offenen Welten brauchen (`catchUp`), damit sich nichts schließt.
@@ -351,9 +351,19 @@ Bilder neu erzeugen: `python3 art/build.py` (alle Figuren, rund zwei Minuten; mi
 
 ## Prototypen
 
-Unter Options > Prototypes liegt, was nur ausprobiert werden soll.
+Unter Options > Prototypes liegt, was ausprobiert werden soll, bevor es seinen Platz im Spiel bekommt.
 
-**Free roam: Unsold Acres (`core/roam.go`, `roam.go`, Zahlen am Ende von `core/content.go`):** Tau läuft auf einer Karte aus 60 x 45 Feldern, Riva folgt nach dem ersten Finale. Im hohen Gras kommen nach 3 bis 7 Schritten drei Gegner, zweimal je Wiese. Ablauf: Wächter eines Tors besiegen, im Fort drei von vier Quests nehmen (drei Kerzen anzünden, eine Wiese säubern, zweimal ein starker Gegner), letzter Kampf im Fort, Truhe. Nicht jede Quest ist ein starker Gegner, sonst fühlt es sich wie ein Boss Rush an. Auf dem Touchscreen ist der Stick dort, wo der Daumen aufsetzt, auch neben dem Bild; ein kurzer Tipp nennt ein Ziel. Leben bleibt zwischen den Kämpfen, drei Lagerfeuer heilen einmal oder retten nach einer Niederlage. Der Lauf spielt mit einer Kopie des Spielstands (`Game.showRoam`), gespeichert wird nichts, und die Truhe ist noch leer. Karte und Felder kommen aus `art/acres.py`, die laufenden Figuren aus `art/walk.py`, die Truhe aus `art/chest.py`. Simuliert mit den Start-Skills gewinnt ein durchschnittlicher Spieler immer, ein langsamer gut jeden zweiten Lauf (`go test ./core -run RoamBalance -search -v`).
+**Free roam: Unsold Acres** (`core/roam.go` Laufen und Karte, `core/trip.go` Ablauf und Lohn, `roam.go` Zeichnen, Texte und Zahlen am Ende von `core/content.go`). Offen nach dem ersten Finale (`Profile.Duo`). Der Modus spielt mit dem echten Spielstand.
+
+- **Vor dem Lauf** (`AcresGate`) wählt man das Wetter. Jedes Wetter hat eine Regel für alle Kämpfer (`Weathers`, `Fighter.Weather`: Gift, Brand oder Schild und Helfer halten doppelt so lange) und zwei Skills, die es nur in dieser Truhe gibt.
+- **Ablauf:** Wächter eines Tors besiegen, im Fort die Tafel lesen, drei von vier Bereichen helfen, letzter Kampf im Fort, Truhe. Im hohen Gras kommen nach 3 bis 7 Schritten drei Gegner, zweimal je Wiese. Alle 8 Gegner und jede Quest bringen ein Level.
+- **Quests** (`roamZones`): Jeder Bereich erzählt drei Kapitel, eines je Lauf, wer am wenigsten erzählt hat, kommt zuerst. Arten: starker Gegner, dreimal unterbrechen (oder besiegen), drei Gruppen im Gras, fünf Dinge suchen. Jede Hilfe ändert den Lauf: eine Tür als Abkürzung, ein viertes Feuer, leeres Gras, ein müder letzter Gegner.
+- **Leben** bleibt zwischen den Kämpfen. Drei Lagerfeuer heilen einmal oder retten nach einer Niederlage. An Feuern und an der Tafel lässt sich die Ausrüstung wechseln.
+- **Lohn:** Tor, jede Quest und der letzte Gegner zahlen sofort 100 Gold, 2 Scrap und ab der zweiten Welt 1 Favour, das bleibt auch nach einer Niederlage. Truhe: 400 Gold, 4 Scrap, 2 Lunch tins (`Profile.Tins` ist die Warteschlange), 250 Rang-Erfahrung und mit 5 % einen der zwei Skills. Jede Truhe ohne Skill erhöht die Chance um 5 Punkte, Doppelte gibt es nicht. Diese Skills liegen in keiner Dose und zählen nicht zu 100 % (`Skill.ChestSkill`).
+- **Gespeichert** wird nach jedem Kampf und jeder Tat (`Trip` in `Profile.Acres`). Was wo steht, ergibt sich daraus (`arrange`), die gesuchten Dinge aus dem Startwert.
+- **Stick:** Auf dem Touchscreen ist er dort, wo der Daumen aufsetzt, auch neben dem Bild; ein kurzer Tipp nennt ein Ziel.
+- Karte und Felder kommen aus `art/acres.py`, die laufenden Figuren aus `art/walk.py`, die Truhe aus `art/chest.py`, der letzte Gegner aus `art/gavel.py`. Bilder zum Prüfen: `art/shots/roam.js`.
+- **Schwierigkeit** (`go test ./core -run RoamBalance -search -v`, Start-Skills): Durchschnittliche Spieler gewinnen immer und brauchen gut ein Feuer, langsame gewinnen gut jeden vierten Lauf. Gemessene Zeit rund fünf Minuten, echte Spieler brauchen etwa das 2,7-fache.
 
 ## Später
 

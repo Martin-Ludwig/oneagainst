@@ -419,7 +419,14 @@ var looks = map[string]look{
 
 	"Baron Magpie": {"magpie", rl.White},
 
-	"Little Wick":   {"wick", rl.White},
+	"Little Wick":    {"wick", rl.White},
+	"Lost Locust":    {"locust", rl.Color{R: 214, G: 206, B: 255, A: 255}},
+	"Gate Doorman":   {"doorman", rl.Color{R: 255, G: 214, B: 170, A: 255}},
+	"Grandpa Hopper": {"hopper", rl.Color{R: 226, G: 226, B: 240, A: 255}},
+	"Full Bellows":   {"bellows", rl.Color{R: 255, G: 200, B: 190, A: 255}},
+	"The Big Fire":   {"wick", rl.Color{R: 255, G: 190, B: 120, A: 255}},
+	"The Old Gavel":  {"gavel", rl.White},
+
 	"Oldest Zombie": {"zombie", rl.Color{R: 190, G: 220, B: 255, A: 255}},
 	"Crypt Spider":  {"spider", rl.Color{R: 200, G: 190, B: 255, A: 255}},
 	"Choir Phantom": {"phantom", rl.Color{R: 255, G: 214, B: 170, A: 255}},
@@ -534,7 +541,7 @@ func lookOf(foe string) look {
 
 // rings are the radii of the ring that fits around a large figure.
 var rings = map[string]float32{"locust": 108, "mother": 113, "lich": 113, "mantis": 106, "keeper": 118, "mainframe": 118, "magpie": 108, "nightmayor": 113, "ringmaster": 113, "diva": 113, "hush": 113, "oldstag": 113, "quarryking": 118, "lakequeen": 113, "oldcaptain": 108, "puddle": 118,
-	"surveyor": 113, "surveyor_short": 100, "beige": 113, "archivist": 113, "inspector": 118}
+	"surveyor": 113, "surveyor_short": 100, "beige": 113, "archivist": 113, "inspector": 118, "gavel": 100}
 
 func ringOf(figure string) float32 {
 	if r, ok := rings[figure]; ok {
