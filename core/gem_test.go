@@ -155,13 +155,16 @@ func TestGemBalance(t *testing.T) {
 			if name == "" {
 				continue
 			}
-			var gems [4]string
-			gems[slot] = gem.ID
-			more := measure(gems) - won
-			t.Logf("%-12s %-7s %+5.1f", gem.Stone, name, more)
-			if more > 30 {
-				t.Errorf("%s in the %s wins %.0f points more", gem.Stone, name, more)
-			}
+			t.Run(gem.Stone+" "+name, func(t *testing.T) {
+				t.Parallel()
+				var gems [4]string
+				gems[slot] = gem.ID
+				more := measure(gems) - won
+				t.Logf("%-12s %-7s %+5.1f", gem.Stone, name, more)
+				if more > 30 {
+					t.Errorf("%s in the %s wins %.0f points more", gem.Stone, name, more)
+				}
+			})
 		}
 	}
 }
