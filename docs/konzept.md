@@ -8,6 +8,7 @@ Neue Akte entstehen nach dem [Bauplan für Akte](https://claude.ai/artifact/Rngm
 
 - Kampf 1 gegen 1 in Echtzeit, mit Dungeon-Auswahl und Fortschritt.
 - Der Basis-Angriff läuft immer von selbst (seit 0.86.0), gedrückt werden die vier anderen Skills.
+- Alles Gesprochene läuft seit 0.87.0 Buchstabe für Buchstabe durch ein Textfenster (`core/talk.go`, `talk.go`). Ein Druck zeigt den Rest, der nächste geht weiter.
 - „Reset progress“ in den Optionen löscht nach einer Rückfrage den ganzen Spielstand und beginnt wieder mit der Story. Der Ton bleibt.
 - Gegner wachsen nicht mit den Upgrades des Helden mit.
 - Gold kauft Vorräte; der Eintritt in ein Gebiet verbraucht Vorräte.

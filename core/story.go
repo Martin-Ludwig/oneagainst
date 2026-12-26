@@ -312,7 +312,7 @@ func (s *Story) layout() {
 }
 
 // deedAbove is how much higher the buttons are above the window.
-const deedAbove = 146
+const deedAbove = 152
 
 // up is the same area so many pixels higher.
 func (r Rect) up(by int32) Rect { return Rect{r.X, r.Y - by, r.W, r.H} }
