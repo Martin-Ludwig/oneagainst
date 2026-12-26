@@ -120,16 +120,16 @@ func TestMissingEnergyIgnoresThePress(t *testing.T) {
 
 func TestEarlyFinishCountsTheRunningMove(t *testing.T) {
 	t.Run("gain", func(t *testing.T) {
-		hero, foe := duel(4)
+		hero, foe := duel(3)
 		hero.press(attack, foe)
 		pass(hero, foe, 450*time.Millisecond)
-		hero.press(poison, foe) // needs 5, the strike brings the last
-		if hero.Bar.Move != &poisonSkill.Stages[0] || hero.Energy != 5 {
-			t.Errorf("move %v, energy %d; want poison and 5", hero.Bar.Move, hero.Energy)
+		hero.press(poison, foe) // needs 4, the strike brings the last
+		if hero.Bar.Move != &poisonSkill.Stages[0] || hero.Energy != 4 {
+			t.Errorf("move %v, energy %d; want poison and 4", hero.Bar.Move, hero.Energy)
 		}
 	})
 	t.Run("cost", func(t *testing.T) {
-		hero, foe := duel(8)
+		hero, foe := duel(7)
 		hero.press(poison, foe)
 		pass(hero, foe, 950*time.Millisecond)
 		hero.press(blood, foe) // needs 4, only 3 are left
@@ -234,8 +234,8 @@ func TestTrainingByTapAndBySkillKey(t *testing.T) {
 	tr := g.Screen.(*Training)
 	tap(t, g, "Poison")
 	wait(g, time.Second+2*frame)
-	if tr.Dummy.Has(Poison) != 3 || tr.Hero.Energy != MaxEnergy-5 {
-		t.Fatalf("poison %d, energy %d; want 3, %d", tr.Dummy.Has(Poison), tr.Hero.Energy, MaxEnergy-5)
+	if tr.Dummy.Has(Poison) != 3 || tr.Hero.Energy != MaxEnergy-4 {
+		t.Fatalf("poison %d, energy %d; want 3, %d", tr.Dummy.Has(Poison), tr.Hero.Energy, MaxEnergy-4)
 	}
 	g.Update(Input{Key: Key(poison + 1)}, frame)
 	if m := tr.Hero.Bar.Move; m == nil || m.Name != "Poison" {

@@ -34,26 +34,26 @@ TUNE = {
     # Blind, Veil and Decoy are not known yet, so the thieves of the night do without them.
     ('pickpocket', 'skills'): ['shadow_dagger', 'shadow_knives'], ('soot_owl', 'skills'): ['basic_jab', 'shadow_smoke'],
     ('night_mayor', 'skills'): ['shadow_dagger', 'shadow_knives', 'shadow_sip', 'shadow_end'],
-    ('pickpocket', 'power'): 30, ('soot_owl', 'power'): 31, ('lamplighter', 'power'): 31, ('night_mayor', 'power'): 32, ('night_mayor', 'hp'): 265,
+    ('pickpocket', 'power'): 22, ('soot_owl', 'power'): 31, ('lamplighter', 'power'): 31, ('night_mayor', 'power'): 30, ('night_mayor', 'hp'): 272,
     # And the fair does without Decoy and Haste.
     ('mirror_monkey', 'skills'): ['illusion_shard', 'illusion_tea'], ('ringmaster', 'skills'): ['illusion_shard', 'illusion_door', 'illusion_cards', 'illusion_mirage'],
     ('mirror_monkey', 'power'): 31, ('card_shark', 'power'): 27, ('ticket_man', 'power'): 31, ('ringmaster', 'power'): 32, ('ringmaster', 'hp'): 310,
     # The opera does without Hex and Slow.
     ('usher', 'skills'): ['mesmer_whip', 'basic_kick'], ('prompter', 'skills'): ['basic_jab', 'mesmer_hush', 'mesmer_sip'], ('diva', 'skills'): ['mesmer_whip', 'mesmer_hush', 'mesmer_sip', 'mesmer_fright'],
-    ('usher', 'power'): 31, ('prompter', 'power'): 31, ('understudy', 'power'): 28, ('diva', 'power'): 32, ('diva', 'hp'): 285,
+    ('usher', 'power'): 28, ('prompter', 'power'): 31, ('understudy', 'power'): 22, ('diva', 'power'): 26, ('diva', 'hp'): 285,
     ('scrapcat', 'power'): 31, ('doorman', 'power'): 33, ('patchwork', 'power'): 33, ('mainframe', 'power'): 36,
     # What it leaves behind is a Decoy, which nobody knows for a long time.
     ('illusion_mirage', 'stages', 0, 'follow'): {'on': 'hit', 'effects': [{'do': 'damage', 'amount': 10}], 'text': 'A hit does 10 more.'},
     ('mesmer_sip', 'stages', 0, 'follow'): {'on': 'hit', 'effects': [{'do': 'damage', 'amount': 6}], 'text': 'A hit does 6 more.'},
     # The forest does without Regen, Thorns and Slow, the quarry without Slow.
     ('forest_bloom', 'stages', 0, 'follow'): {'on': 'any', 'effects': [{'do': 'heal', 'amount': 8}], 'text': 'Any other skill heals 8.'},
-    ('earth_slide', 'stages', 0, 'follow'): {'on': 'hit', 'effects': [{'do': 'apply', 'status': 'shield', 'amount': 8, 'to': 'self'}], 'text': 'A hit gives you Shield 8.'},
+    ('earth_slide', 'stages', 0, 'follow'): {'on': 'hit', 'effects': [{'do': 'damage', 'amount': 8}], 'text': 'A hit does 8 more.'},
     # The deckhand does without Haste. The captain keeps his kite for big moves (EnemyKind.answer).
     ('deckhand', 'skills'): ['basic_blade', 'basic_heavy'], ('old_captain', 'skills'): ['storm_spark', 'storm_rain', 'storm_bolt'],
     ('sprig', 'power'): 30, ('bristle', 'power'): 32, ('sporecap', 'power'): 32, ('old_stag', 'power'): 37, ('old_stag', 'hp'): 295,
     ('pebbler', 'power'): 31, ('mudling', 'power'): 31, ('quarry_king', 'power'): 37, ('quarry_king', 'hp'): 290,
-    ('snowhare', 'power'): 26, ('ice_fisher', 'power'): 28, ('frozen_sailor', 'power'): 28, ('lake_queen', 'power'): 33, ('lake_queen', 'hp'): 262,
-    ('sparkfly', 'power'): 30, ('deckhand', 'power'): 30, ('old_captain', 'power'): 34, ('old_captain', 'hp'): 275,
+    ('snowhare', 'power'): 26, ('ice_fisher', 'power'): 28, ('frozen_sailor', 'power'): 28, ('lake_queen', 'power'): 33, ('lake_queen', 'hp'): 268,
+    ('sparkfly', 'power'): 25, ('deckhand', 'power'): 28, ('old_captain', 'power'): 29, ('old_captain', 'hp'): 275,
     # The bailiffs strike like the foes of the areas before them.
     ('tape_measure', 'power'): 21, ('clip', 'power'): 28, ('surveyor', 'power'): 25, ('surveyor', 'hp'): 180, ('paper_stack', 'power'): 39, ('miss_beige', 'power'): 64, ('archivist', 'power'): 49,
     # HP carries over from fight to fight, so hiding was worth more than striking.
@@ -62,10 +62,11 @@ TUNE = {
     ('wild_shell', 'stages', 0, 'energy'): -3,
     ('fire_ash', 'cooldown'): 13,
     ('ritual_ward', 'cooldown'): 11,
-    ('basic_breather', 'cooldown'): 17,
+    ('basic_breather', 'cooldown'): 15,
     # And paying with HP was worth less.
-    ('ritual_pact', 'stages', 0, 'effects', 0, 'amount'): 5,
-    ('ritual_pact', 'text'): 'Lose 5 HP. Gain 5 energy and 1 Rage.',
+    ('ritual_pact', 'stages', 0, 'effects', 0, 'amount'): 3,
+    ('ritual_pact', 'stages', 0, 'effects', 2, 'amount'): 2,
+    ('ritual_pact', 'text'): 'Lose 3 HP. Gain 5 energy and 2 Rage.',
 }
 
 
@@ -79,6 +80,8 @@ def stage(s, st):
     out['effects'] = st['effects']
     if st['bonus']:
         out['bonus'] = st['bonus']
+    if st.get('link'):
+        out['link'] = st['link']
     if st['follow']:
         out['follow'] = {k: v for k, v in st['follow'].items() if v}
     return out

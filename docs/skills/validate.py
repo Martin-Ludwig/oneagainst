@@ -133,7 +133,16 @@ def check_skill(s):
     heals = damages = False
     for n, st in enumerate(s["stages"], 1):
         x = f"{w} stage {n}"
-        fields(x, st, "name", "chargeMs", "energy", "big", "effects", "bonus", "follow", "impact", "icon")
+        link = st.get("link")
+        if link:
+            fields(x + " link", link, "if", "effects", "text")
+            text(x + " link", link["text"], 60, True)
+            check_condition(x + " link", link["if"])
+            if link["if"]["is"] != "has":
+                bad(x, "only a status links two skills")
+            for e in link["effects"]:
+                check_effect(x + " link", e)
+        fields(x, {k: v for k, v in st.items() if k != "link"}, "name", "chargeMs", "energy", "big", "effects", "bonus", "follow", "impact", "icon")
         text(x, st["name"], 14, True)
         text(x, st["impact"], 200)
         text(x, st["icon"], 200, True)

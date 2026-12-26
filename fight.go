@@ -411,6 +411,10 @@ func (h *hud) callout(f *core.Fighter, x, y, most float32) {
 			c := rl.ColorLerp(lightOf(from), rl.White, 0.25)
 			c.A = out.A
 			h.text(fmt.Sprintf(core.TextFollowed, from.Name), x-44, y+20, 3, 0, c) // beside the numbers
+		} else if l.Linked != 0 {
+			c := rl.ColorLerp(colorOf(l.Linked), rl.White, 0.25)
+			c.A = out.A
+			h.text(fmt.Sprintf(core.TextFollowed, l.Linked.Name()), x-44, y+20, 3, 0, c)
 		} else if l.TurnedOn {
 			h.text(core.TextTurnedOn, x, y+20, 2, 0.5, with(rl.White, float32(c.A)/255))
 		}
@@ -796,6 +800,10 @@ func (h *hud) skill(f, foe *core.Fighter, i int, x float32, names bool) {
 		size := 30 + 4*pulse(2)
 		h.shine(left+14, top+82, 90, 90, with(lightOf(from), 0.7))
 		h.framed(from.Skill, from.Stage, left+14, top+82, size, 2, rl.White, rl.White)
+	}
+	if s := f.Linked(i, foe); s != 0 && can { // an effect of another skill makes it stronger
+		h.shine(left+14, top+48, 80, 80, with(colorOf(s), 0.5+0.2*pulse(2)))
+		h.status(s, left+14, top+48, 28, rl.White)
 	}
 	if now.On { // its power lasts until the fight ends
 		h.shine(at, top+94, 130, 60, with(color, 0.6+0.2*pulse(1)))
