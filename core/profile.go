@@ -74,6 +74,9 @@ type Profile struct {
 
 	Cooled   int      `json:"cooled,omitempty"`   // times the oven was cooled down well
 	Holds    int      `json:"holds,omitempty"`    // pulls in which the heroes held on
+	Switched int      `json:"switched,omitempty"` // times the heroes changed to another skill after enough nods
+	Sleeves  int      `json:"sleeves,omitempty"`  // of the Twins that were broken
+	Noes     int      `json:"noes,omitempty"`     // that Madam Speaker heard
 	Finished []string `json:"finished,omitempty"` // worlds without a finale that were won, by their ids
 
 	Chosen map[string]string `json:"helpers,omitempty"` // who stands at the ring, by area

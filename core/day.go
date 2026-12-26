@@ -27,6 +27,7 @@ type lineOfDay struct {
 	When    func(p *Profile) bool // nil if it always fits
 	Picture string                // empty for the usual one of the world
 	Averse  bool                  // for the time of the quarrel, when no other one fits
+	Soon    bool                  // it does not wait until the day is over, the first trip there is enough
 }
 
 // evening is what to see before the night.
@@ -94,7 +95,7 @@ func (p *Profile) lineOf(all []lineOfDay) *lineOfDay {
 // supplies, up to half of what the day took, so that nobody can earn anything by losing.
 func (g *Game) nightfall(then func()) {
 	p := &g.Profile
-	if !p.Day.Over() {
+	if !p.Day.Over() && !p.early() {
 		then()
 		return
 	}
@@ -112,6 +113,14 @@ func (g *Game) nightfall(then func()) {
 	p.Day = Day{}
 	g.save()
 	g.showStory([]Slide{evening, {Key: table, Lines: append(slices.Clone(morning.Lines), basket)}}, func() { g.tellOnce(p.wakes(), then) })
+}
+
+// early reports whether something is to be said that cannot wait for the end of the day.
+func (p *Profile) early() bool {
+	here := p.Here().ID
+	return p.Day.Trips > 0 && slices.ContainsFunc(evenings, func(l lineOfDay) bool {
+		return l.Soon && l.World == here && !slices.Contains(p.Evenings, l.Key)
+	})
 }
 
 // wakes are the scenes that begin with a morning.

@@ -393,6 +393,9 @@ var Gems = []Gem{
 	{Set: setByID("noon"), Stone: "Larimar", Talk: "It is as blue as noon was.", Text: "Regen for %d second", Effect: Effect{Do: doApply, Status: Regen, Amount: 1, To: bySelf}},
 	{Set: setByID("supper"), Stone: "Spinel", Talk: "The last drop of a very good evening.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
 	{Set: setByID("shelf"), Stone: "Linarite", Talk: "Copper blue, it runs in old families.", Text: "%d energy", Effect: Effect{Do: doGainEnergy, Amount: 1}},
+	{Set: setByID("plot"), Stone: "Peridot", Talk: "It grew on the side nobody mowed.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
+	{Set: setByID("hedge"), Stone: "Ametrine", Talk: "Two colours, and they share one stone.", Text: "%d shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 2, To: bySelf}},
+	{Set: setByID("hall"), Stone: "Howlite", Talk: "White, and it agrees with every colour.", Text: "Regen for %d second", Effect: Effect{Do: doApply, Status: Regen, Amount: 1, To: bySelf}},
 }
 
 // The rules of the bar combat.
@@ -682,6 +685,9 @@ var scoutLines = map[string]string{
 	"noon":      "I find this tin every noon.",
 	"supper":    "It was under the table, next to a snail.",
 	"shelf":     "Something was in me, and it is cheese.",
+	"plot":      "Both neighbours insisted that I take it.",
+	"hedge":     "I rang, and the tin was put outside.",
+	"hall":      "They voted that I had found it already.",
 }
 
 // packLots is the loot table of the booster packs: how many lots a skill of each kind
@@ -705,6 +711,7 @@ var rareSkills = []string{
 	"fair_shoes", "jokes_cushion", "house_slam", "post_cart", "waiting_knot",
 	"lane_kart", "noon_castle", "supper_ten",
 	"shelf_anchor",
+	"plot_turnip", "hedge_sweater", "hall_counter",
 }
 
 // given are those that are in no pack either: a scene hands them out, see Scene.Gives.
@@ -882,7 +889,7 @@ type Area struct {
 func (a Area) Reward() int { return a.Gold * challengeGold }
 
 // allAreas lists every area in the order they unlock.
-var allAreas = slices.Concat(homeAreas, depotAreas, augustAreas, roundsAreas, bayAreas, picnicAreas, guffawAreas, houseAreas, postAreas, yesterdayAreas, shelfAreas)
+var allAreas = slices.Concat(homeAreas, depotAreas, augustAreas, roundsAreas, bayAreas, picnicAreas, guffawAreas, houseAreas, postAreas, yesterdayAreas, shelfAreas, evenAreas)
 
 // homeAreas are those of the first four worlds.
 var homeAreas = []Area{
@@ -1132,7 +1139,7 @@ var finds = slices.Concat([]Part{
 		Speaker: "Miss Beige", Line: "Nobody laughs at you when you are beige."},
 	{Key: "file", Area: "office", Name: "File", Clue: "Page 13, the fee: This page has been removed.",
 		Speaker: "The Archivist", Line: "I had it in my left cheek, it is a bit damp."},
-}, depotFinds, augustFinds, roundsFinds, bayFinds, picnicFinds, guffawFinds, houseFinds, postFinds, yesterdayFinds, shelfFinds)
+}, depotFinds, augustFinds, roundsFinds, bayFinds, picnicFinds, guffawFinds, houseFinds, postFinds, yesterdayFinds, shelfFinds, evenFinds)
 
 // Parts are those of them that the ship needs.
 var Parts = finds[:shipParts:shipParts]
@@ -1150,7 +1157,8 @@ var voices = []string{HeroName, PartnerName, textShip, TextTrader, TextSmith, te
 	"Lodger", "Number 44",
 	"Everybody", "Night Mail", "String", "Quarry King", "Scrapcat", "Miss Beige",
 	"Emil, back then", "Night Mayor", "Quarry Prince", "Tablecloth", "Agreeable",
-	"Undertow", "Note", TextOldCobalt}
+	"Undertow", "Note", TextOldCobalt,
+	"Neighbour", "Other neighbour", "Topiary", "Twins"}
 
 // prologueKey is how it is saved that the prologue was seen. When the prologue has
 // changed so much that old players should see it once more, it gets another number.
@@ -1322,7 +1330,7 @@ var evenings = append([]lineOfDay{
 	{Key: "any_jar", Lines: []string{"Tau: Can your arm open this jar?", "Riva: It can, but the jar has to ask."}, When: (*Profile).settled},
 	{Key: "any_socks", Lines: []string{"Tau: My socks were not broken.", "Riva: One of them looked a little thoughtful."}, When: (*Profile).settled},
 	{Key: "any_dishes", Lines: []string{"Tau: I will do the dishes today.", "Riva: You said the same on Tuesday."}, When: (*Profile).settled},
-}, slices.Concat(shelfEvenings, yesterdayEvenings, postEvenings, houseEvenings, guffawEvenings, picnicEvenings, augustEvenings, roundsEvenings, bayEvenings)...)
+}, slices.Concat(evenEvenings, shelfEvenings, yesterdayEvenings, postEvenings, houseEvenings, guffawEvenings, picnicEvenings, augustEvenings, roundsEvenings, bayEvenings)...)
 
 // mornings say where the supplies come from.
 var mornings = append([]lineOfDay{
@@ -1337,7 +1345,7 @@ var mornings = append([]lineOfDay{
 	{Key: "morning_clock", Lines: []string{"Riva: I mended a clock, and they paid in food."}, When: (*Profile).settled},
 	{Key: "morning_thanks", Lines: []string{"Tau: Somebody I said yes to says thank you."}},
 	{Key: "morning_cold", Lines: []string{"Ship: This stood in front of both of your doors."}, Averse: true},
-}, slices.Concat(shelfMornings, yesterdayMornings, postMornings, houseMornings, guffawMornings, picnicMornings, augustMornings, roundsMornings, bayMornings)...)
+}, slices.Concat(evenMornings, shelfMornings, yesterdayMornings, postMornings, houseMornings, guffawMornings, picnicMornings, augustMornings, roundsMornings, bayMornings)...)
 
 // halfABlanket is what the two of them look like after lostInARow lost runs.
 var halfABlanket = Slide{Key: "doze"}
@@ -1382,7 +1390,7 @@ var caseVisits = slices.Concat([]Scene{
 		{Key: "stove", Lines: []string{"Tau: What was on page 13?", "Riva: Soup recipes, mostly."}},
 		{Key: "stove", Lines: []string{"Tau: Can we cook one of them?", "Riva: I would like that very much."}},
 	}},
-}, depotVisits, augustVisits, roundsVisits, picnicVisits, guffawVisits, yesterdayVisits)
+}, depotVisits, augustVisits, roundsVisits, picnicVisits, guffawVisits, yesterdayVisits, evenVisits)
 
 // The openings of the areas say who waits there, what they want and why there is a fight.
 var (
@@ -1533,6 +1541,9 @@ var outfits = []outfit{
 	{scene: yesterdayEnding.Key, figure: "hero_stamp"},
 	{scene: shelfHome.Key, figure: "hero_sail"},
 	{scene: shelfHome.Key, figure: "partner_molted", hers: true},
+	{scene: evenArrival.Key, figure: "hero_fork"},
+	{scene: evenArrival.Key, figure: "partner_robe", hers: true},
+	{scene: evenEnding.Key, figure: "hero_glove"},
 }
 
 // duskArrival is the first flight to Long Dusk.
@@ -1995,6 +2006,9 @@ var greenSpots = []Spot{
 			{"waiting", "Trader: I thought that parcel was for me as well."},
 			{"closing", "Lookout: A lantern at sea, it is going up and down."},
 			{"shelf", "Trader: Somebody bought every towel I had."},
+			{"plot", "Miller: My hedge asked me what it should be."},
+			{"hedge", "Trader: I sold one sweater twice, how efficient."},
+			{"gate", "Smith: The baby shouted today, and we applauded."},
 			{"dawn", "Lookout: I saw your ship fly past the moon."},
 			{"dawn", "Smith: The baby waved at your ship."},
 			{"dawn", "Trader: Bring me something rare when you fly."},
@@ -2262,6 +2276,7 @@ var Worlds = []World{
 	guffaw,
 	post,
 	yesterday,
+	evenfield,
 }
 
 // The boss rush, see rush.go.
@@ -2496,4 +2511,14 @@ var Regions = []Region{
 		{At: Point{548, 246}, Veil: "small"},
 		{At: Point{580, 126}, Veil: "small"},
 	}, Sites: []Site{{World: "august", Planet: 0}, {World: "rounds", Planet: 1}, {World: "bay", Planet: 2}, {World: "guffaw", Planet: 3}, {World: "postoffice", Planet: 4}, {World: "yesterday", Planet: 5}, {Planet: 6}, {Planet: 7}, {Planet: 8}}},
+	{Name: "Quiet Stars", Planets: []Planet{
+		{Key: "evenfield", At: Point{84, 300}, Veil: "plain"},
+		{At: Point{168, 176}, Veil: "small"},
+		{At: Point{236, 318}, Veil: "moon"},
+		{At: Point{320, 208}, Veil: "small"},
+		{At: Point{404, 326}, Veil: "small"},
+		{At: Point{436, 160}, Veil: "ring"},
+		{At: Point{524, 280}, Veil: "small"},
+		{At: Point{578, 150}, Veil: "large"},
+	}, Sites: []Site{{World: "evenfield", Planet: 0}, {Planet: 1}, {Planet: 2}, {Planet: 3}, {Planet: 4}, {Planet: 5}, {Planet: 6}, {Planet: 7}}},
 }

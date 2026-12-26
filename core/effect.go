@@ -107,6 +107,8 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 	chain.repeated, f.before = repeated, m.Skill
 	share := f.stamped(m, repeated)
 	factor = factor * float64(share) / 100
+	praise := f.praised(m)
+	factor = factor * float64(100+praise) / 100
 	l := Landing{Move: m, Early: early, Heavy: m.Big && low, Share: share}
 	if f.follows(f.Waiting, m, foe, early) {
 		l.Followed = f.Waiting
@@ -158,6 +160,9 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 		case doSpeedCooldowns:
 			f.speedUp(i, t.Seconds)
 		default:
+			if t.Do == doHeal || t.Do == doApply && t.Status == Shield {
+				t.Amount, t.more = t.Amount*(100+praise)/100, t.more*(100+praise)/100
+			}
 			switch {
 			case t.Do == doHeal:
 				healed += t.Amount + t.more
@@ -184,8 +189,14 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 		l.TurnedOn = !chain.On && m.Skill.Lasting != nil
 		chain.turnOn()
 	}
+	begun := f.begun && !f.atOnce(i)
 	chain.uses++
 	chain.step()
+	if begun && chain.Free {
+		chain.Cooldown = 0
+	}
+	chain.Free = chain.Free && begun
+	f.begun = f.begun && !begun
 	f.Last = l
 	f.sparkle(i, foe, l.Missed)
 	if f.Oven != nil && m.Skill.Vents {
@@ -210,6 +221,11 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 		foe.Cloth.feel(m, early)
 		foe.Trail.feel()
 		f.Pull.hold(m)
+		f.Applause.hear(m, foe, d)
+		foe.Hedge.feel(m, l.Damage)
+		foe.Sweater.feel(m, l.Damage, broke && foe.Lost.Move.Big)
+		foe.Votes.feel(m, early, l.Damage, foe.Voting() || broke && foe.Lost.Move.Skill == motionCarried)
+		foe.Nodder.hear(i, begun)
 		d.Costly += one(m.Energy < 0)
 		if aims {
 			f.touched(m, foe)
@@ -429,5 +445,5 @@ func (f *Fighter) factor(foe *Fighter) float64 {
 			product *= seatedHits
 		}
 	}
-	return product * f.turn() * f.Oven.heat() * f.Flag.courage() * f.Temper.loud() * f.House.weight() * foe.Temper.sore() * foe.Sleepy.sore() * f.Hem.gentle(f.charging)
+	return product * f.turn() * f.Oven.heat() * f.Flag.courage() * f.Temper.loud() * f.House.weight() * foe.Temper.sore() * foe.Sleepy.sore() * foe.Votes.sore() * f.Hem.gentle(f.charging)
 }

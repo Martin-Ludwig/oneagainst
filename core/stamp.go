@@ -89,6 +89,9 @@ func (f *Fighter) ruled(r Rule) bool {
 
 // Price is the energy that m gives, or what it costs now if it is negative.
 func (f *Fighter) Price(m *Move) int {
+	if m.Energy < 0 && slices.ContainsFunc(f.Chains, func(c Chain) bool { return c.Free && c.Skill == m.Skill }) {
+		return 0
+	}
 	if m.Energy < 0 && f.ruled(PleaseWait) {
 		return m.Energy - waitCosts
 	}

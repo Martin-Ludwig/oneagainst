@@ -303,6 +303,7 @@ type Chain struct {
 	Tape     int           // perfect moves that tear it open before
 	Empty    bool          // a drawer without anything in it
 	Rests    bool          // it cannot be used for now, see Rush
+	Free     bool          // the next use costs nothing
 	uses     int           // moves that took effect
 
 	// Only for display.
