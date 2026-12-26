@@ -63,7 +63,7 @@ func TestInfoFollowsWhatIsKnown(t *testing.T) {
 	names := func(id string) []string {
 		return termNames(g.Profile.View(SkillByID(id)).terms(g.Profile.lore()))
 	}
-	if got := names("basic_heavy"); len(got) != 0 {
+	if got := names("basic_heavy"); !slices.Equal(got, []string{"This fight"}) {
 		t.Errorf("a new player reads about %v", got)
 	}
 	g.Profile.Challenges = append(g.Profile.Challenges, "basic/"+bossKey)

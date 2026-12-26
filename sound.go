@@ -95,7 +95,7 @@ func (s *speaker) follow(hero, foe *core.Fighter) {
 		case now.Move.Big:
 			sound = s.finishers[voice(now.Move)]
 		}
-		rl.SetSoundPitch(sound, pitch)
+		rl.SetSoundPitch(sound, pitch*(1.08-0.22*weightOf(now))) // a heavy hit sounds deeper
 		rl.SetSoundVolume(sound, volume)
 		rl.PlaySound(sound)
 	}

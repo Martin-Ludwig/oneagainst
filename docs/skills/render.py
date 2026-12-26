@@ -102,6 +102,7 @@ for t in D["sets"]:
     table(["Skill", "Slot", "Zeit, Kraft", "Text im Spiel"],
           [[f"**{s['name']}**", f"{SLOT[s['slot']]}<br>{shape(s)}", cost(s),
             s["text"] + (f"<br>*Passive: {s['passive']['text']}*" if s["passive"] else "")
+            + (f"<br>*This fight: {s['lasting']['text']}*" if s["lasting"] else "")
             + "".join(f"<br>*Next: {st['follow']['text']}*" for st in s["stages"] if st["follow"])] for s in mine])
     p("**Was man beim Treffer sieht**", "")
     for s in mine:

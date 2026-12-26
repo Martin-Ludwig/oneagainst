@@ -137,6 +137,8 @@ const (
 	TextTooEarly = "Too early"
 
 	TextFollow      = "Next: %s"
+	TextLasting     = "This fight: %s"
+	TextTurnedOn    = "For this fight"
 	TextFollowed    = "+ %s"
 	TextMissed      = "Miss"
 	TextBlocked     = "Blocked"
@@ -327,6 +329,7 @@ var termTexts = map[string]struct{ name, text string }{
 	termCombo:     {"Combo", fmt.Sprintf("Use the skill again within %v seconds for its next move.", chainWindow.Seconds())},
 	termFollow:    {"Next", "Helps your next move and is used up by it. The same skill does not count."},
 	termPassive:   {"Passive", "Works on its own while the skill is equipped."},
+	termLasting:   {"This fight", "Starts when you use the skill and works until the fight ends."},
 	termInterrupt: {"Interrupt", fmt.Sprintf("Stops what the foe is loading and dazes it, at most every %v seconds.", steadyTime.Seconds())},
 	termEarly:     {"Early finish", "Press a skill just before the ring is full, and your move lands at once."},
 	termBig:       {"Big move", "A heavy move that takes long to load."},
@@ -345,21 +348,21 @@ type sleeper struct {
 // sleepers are those skills. All others wait until everything is known.
 var sleepers = map[string]sleeper{
 	"basic_poison": {[]Status{Slow}, "Give the foe 3 Poison."},
-	"basic_heavy":  {[]Status{Cracked}, "One huge blow for 28."},
-	"fire_sear":    {[]Status{Burn}, "Heal 16."},
-	"fire_sunfall": {[]Status{Burn}, "Call down a small sun for 34 damage."},
-	"fire_ash":     {[]Status{Thorns}, "Shield 14."},
+	"basic_heavy":  {[]Status{Cracked}, "One huge blow for 30."},
+	"fire_sear":    {[]Status{Burn}, "Heal 18."},
+	"fire_sunfall": {[]Status{Burn}, "Call down a small sun for 42 damage."},
+	"fire_ash":     {[]Status{Thorns}, "Shield 18."},
 	"wild_claw":    {[]Status{Bleed}, "Gets stronger while you keep it up."},
 	"wild_wolves":  {[]Status{Bleed}, ""},
-	"wild_croc":    {[]Status{Bleed}, "Bite for 18."},
-	"wild_shell":   {[]Status{Thorns}, "Shield 16."},
+	"wild_croc":    {[]Status{Bleed}, "Bite for 24."},
+	"wild_shell":   {[]Status{Thorns}, "Shield 18."},
 	"ritual_bell":  {[]Status{Ally}, "One slow toll."},
 	"ritual_meal":  {[]Status{Ally}, "Heal 18."},
-	"ritual_ward":  {[]Status{Weak}, "Hit for 6 and Shield 16."},
-	"clock_rewind": {[]Status{Haste}, "Heal 12. Cooldowns run 4 seconds shorter."},
-	"clock_shell":  {[]Status{Thorns}, "Shield 16."},
-	"neon_rail":    {[]Status{Cracked}, "Hit for 23. With 10 energy: 8 more."},
-	"neon_glitch":  {[]Status{Decoy}, "Hit for 12."},
+	"ritual_ward":  {[]Status{Weak}, "Hit for 10 and Shield 16."},
+	"clock_rewind": {[]Status{Haste}, "Heal 14. Cooldowns run 4 seconds shorter."},
+	"clock_shell":  {[]Status{Thorns}, "Shield 18."},
+	"neon_rail":    {[]Status{Cracked}, "Hit for 28. With 10 energy: 10 more."},
+	"neon_glitch":  {[]Status{Decoy}, "Hit for 14."},
 }
 
 // What goes first when only some can be removed.
@@ -505,7 +508,7 @@ var allAreas = []Area{
 		{"boss", beatBoss("Foundry Mother")},
 		{"burn", foeHas(5, Burn, "Burn")},
 		{"hit", hitFor(120)},
-		{"stops", stopBigMoves(5)},
+		{"stops", stopBigMoves(7)},
 		{"time", winWithin(65 * time.Second)},
 	}},
 	{Set: setByID("wild"), Teaches: Rage, Supplies: 2, Rank: 2, Stages: 10, Gold: 8, Challenges: []Challenge{
@@ -517,14 +520,14 @@ var allAreas = []Area{
 	}},
 	{Set: setByID("ritual"), Teaches: Ally, Supplies: 4, Rank: 3, Stages: 12, Gold: 12, Challenges: []Challenge{
 		{"boss", beatBoss("Lich")},
-		{"perfects", perfectsInARow(15)},
+		{"perfects", perfectsInARow(12)},
 		{"helpers", heroHas(3, Ally, "Helpers")},
 		{"time", winWithin(75 * time.Second)},
 		{"set", winWithSet("ritual")},
 	}},
 	{Set: setByID("clockwork"), Supplies: 5, Rank: 4, Stages: 12, Gold: 14, Challenges: []Challenge{
 		{"boss", beatBoss("The Timekeeper")},
-		{"perfects", perfectsInARow(18)},
+		{"perfects", perfectsInARow(14)},
 		{"stops", stopBigMoves(5)},
 		{"time", winWithin(75 * time.Second)},
 		{"set", winWithSet("clockwork")},
@@ -596,7 +599,7 @@ var (
 )
 
 // The foe of the finale. A boss has bossHP percent of the HP.
-var magpie = EnemyKind{ID: "magpie", Name: "Baron Magpie", HP: 135, Power: 78, Pause: 500 * time.Millisecond, own: magpieSkills}
+var magpie = EnemyKind{ID: "magpie", Name: "Baron Magpie", HP: 185, Power: 66, Pause: 500 * time.Millisecond, own: magpieSkills}
 
 const (
 	firstCall  = 3 * time.Second // until the first auction

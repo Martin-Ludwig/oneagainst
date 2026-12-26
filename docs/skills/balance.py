@@ -100,6 +100,7 @@ def budget(s):
     room = BAL["perChargeSecond"] * time + BAL["perEnergy"] * max(-energy, 0) + BAL["perCooldownSecond"] * s["cooldown"]
     room -= BAL["passiveCostSeconds"] * rate
     value = sum(stage_value(st, s["slot"] == "auto") for st in stages)
+    value += BAL["lastingSeconds"] * passive_rate(s["lasting"])  # later uses add nothing
     cycle = max(time, .0) + s["cooldown"]
     damage, heal = sum(raw(st, "damage") for st in stages), sum(raw(st, "heal") for st in stages)
     # What one gets when the energy for it comes from the Blade auto attack.
@@ -142,7 +143,6 @@ class Fighter:
         self.hp, self.max, self.power, self.energy, self.foe_rules = hp, hp, power, energy, foe_rules
         n = len(self.skills)
         self.cd = [0.0] * n
-        self.passives = [s["passive"] for s in self.skills if s["passive"]]
         self.dealt = self.healed = 0
         self.fresh()
 
@@ -158,6 +158,7 @@ class Fighter:
         self.poison, self.allies = [], []
         self.daze = self.steady = 0.0
         self.waiting = None                     # the skill and the follow-up it left
+        self.passives = [s["passive"] for s in self.skills if s["passive"]]
         self.ready = [p["seconds"] if p["trigger"] == "interval" else 0.0 for p in self.passives]
         self.low = False
 
@@ -315,6 +316,9 @@ class Fighter:
         if hurts and self.n["veil"]:
             self.drop("veil")
         hit = self.do(todo, foe, miss, factor=factor)
+        if s["lasting"] and not miss and s["lasting"] not in self.passives:
+            self.passives.append(s["lasting"])
+            self.ready.append(s["lasting"]["seconds"] if s["lasting"]["trigger"] == "interval" else 0.0)
         if st["follow"]:
             self.waiting = s, st["follow"]
         elif not miss:

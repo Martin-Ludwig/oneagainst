@@ -16,7 +16,7 @@ const (
 
 // termMarks are the signs of the words that are no status.
 var termMarks = map[string]string{
-	"combo": "swords", "follow": "onward", "passive": "star", "interrupt": "kick", "early": "check",
+	"combo": "swords", "follow": "onward", "passive": "star", "lasting": "onward", "interrupt": "kick", "early": "check",
 	"big": "steelBig", "debuff": "venom", "buff": "steel", "energy": "", "cooldown": "slow",
 }
 

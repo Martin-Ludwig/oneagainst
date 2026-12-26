@@ -246,7 +246,18 @@ func (h *hud) describe(p *core.Profile, s *core.Skill, state core.Known, button 
 	}
 }
 
-// effects writes what a skill does, then its passive and its follow-up, each with
+// leaves says what s leaves behind, for the next move or for the whole fight.
+func leaves(s *core.Skill) string {
+	if s.Lasting != nil {
+		return fmt.Sprintf(core.TextLasting, s.Lasting.Text)
+	}
+	if l := s.Stages[0].Follow; l != nil {
+		return fmt.Sprintf(core.TextFollow, l.Text)
+	}
+	return ""
+}
+
+// effects writes what a skill does, then its passive and what it leaves behind, each with
 // a sign. It returns the next y.
 func (h *hud) effects(s *core.Skill, y, z, width float32) float32 {
 	light := rl.ColorLerp(hue(s.Color), rl.White, 0.3)
@@ -255,9 +266,9 @@ func (h *hud) effects(s *core.Skill, y, z, width float32) float32 {
 		h.mark("star", 25, y+22, 2, solid, light)
 		y = h.paragraph(s.Passive.Text, 46, y+4, 2, 0, width-30, light)
 	}
-	if l := s.Stages[0].Follow; l != nil {
+	if text := leaves(s); text != "" {
 		h.mark("onward", 25, y+22, 2, solid, light)
-		y = h.paragraph(fmt.Sprintf(core.TextFollow, l.Text), 46, y+4, 2, 0, width-30, light)
+		y = h.paragraph(text, 46, y+4, 2, 0, width-30, light)
 	}
 	return y
 }

@@ -149,12 +149,34 @@ func (b *bot) value(f, foe *Fighter, i int) (total float64, energy int, takes ti
 			total += 0.7 * tally(l.Effects)
 		}
 	}
+	if p := s.Lasting; p != nil && !f.Chains[i].On {
+		total += lasts(p, f, foe)
+	}
 	if f.Energy < 11 {
 		total += 2.5 * float64(energy)
 	} else {
 		total += 0.6 * float64(energy)
 	}
 	return total, energy, takes
+}
+
+// lasts is what a lasting power is worth in the rest of the fight.
+func lasts(p *Passive, f, foe *Fighter) (total float64) {
+	left := min(float64(foe.HP)/11, 20) // seconds
+	for _, e := range p.Effects {
+		var one float64
+		switch e.Do {
+		case doDamage:
+			one = float64(e.Amount*f.Power) / 100
+		case doApply:
+			one = worth[e.Status] * float64(e.Amount)
+		case doModify:
+			one = map[string]float64{statDamage: 0.12, statDamageTaken: -0.06, statHealing: 0.03, statGate: 0.1}[e.Stat] * float64(e.Amount)
+		}
+		every := map[string]float64{onAlways: 1, onAutoHit: 0.8, onHitTaken: 2, onEarlyFinish: 2}[p.Trigger]
+		total += one * left / max(every, p.Seconds.Seconds())
+	}
+	return total
 }
 
 // next picks a skill that fills the bar.

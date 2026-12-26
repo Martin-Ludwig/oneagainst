@@ -144,7 +144,7 @@ func TestPaidSkillsAreSingleMoves(t *testing.T) {
 			t.Errorf("%s costs energy and has a combo", s.ID)
 		}
 		lasts := m.does(func(e Effect) bool { return e.Do == doApply || e.Do == doInterrupt || e.Do == doSpeedCooldowns })
-		if m.Follow == nil && s.Passive == nil && !lasts {
+		if m.Follow == nil && s.Passive == nil && s.Lasting == nil && !lasts {
 			t.Errorf("%s leaves nothing behind", s.ID)
 		}
 	}

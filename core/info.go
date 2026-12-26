@@ -35,6 +35,7 @@ const (
 	termCombo     = "combo"
 	termFollow    = "follow"
 	termPassive   = "passive"
+	termLasting   = "lasting"
 	termInterrupt = "interrupt"
 	termEarly     = "early"
 	termBig       = "big"
@@ -169,12 +170,16 @@ func (s *Skill) terms(l lore) []Term {
 			effects(b.Effects)
 		}
 	}
-	if p := s.Passive; p != nil {
-		word(termPassive)
-		word(triggerTerms[p.Trigger])
-		condition(p.If)
-		effects(p.Effects)
+	passive := func(p *Passive, kind string) {
+		if p != nil {
+			word(kind)
+			word(triggerTerms[p.Trigger])
+			condition(p.If)
+			effects(p.Effects)
+		}
 	}
+	passive(s.Passive, termPassive)
+	passive(s.Lasting, termLasting)
 	for i := range s.Stages {
 		if f := s.Stages[i].Follow; f != nil {
 			word(termFollow)

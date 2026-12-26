@@ -53,6 +53,7 @@ type Landing struct {
 	Damage   int   // of the move itself, before the shield
 	Blocked  int   // so much of it was taken by the shield
 	Followed *Move // the one whose follow-up it used, nil if there was none
+	TurnedOn bool  // its lasting power began with it
 	Age      time.Duration
 }
 
@@ -279,7 +280,7 @@ func (f *Fighter) rest() {
 	f.Bar.Move, f.Bar.Charged = nil, 0
 	for i := range f.Chains {
 		c := &f.Chains[i]
-		c.Stage, c.left = 0, 0
+		c.Stage, c.left, c.On = 0, 0, false
 	}
 	f.states = [statusCount]state{}
 	f.steady, f.Waiting = 0, nil
@@ -304,6 +305,7 @@ func (f *Fighter) advance(dt time.Duration, foe *Fighter) {
 	for i := range f.Chains {
 		f.Chains[i].advance(dt, f.Charging(i))
 		f.Chains[i].rest = max(f.Chains[i].rest-dt, 0)
+		f.Chains[i].onRest = max(f.Chains[i].onRest-dt, 0)
 		f.Chains[i].gemRest = max(f.Chains[i].gemRest-dt, 0)
 	}
 	f.trigger(onInterval, foe)

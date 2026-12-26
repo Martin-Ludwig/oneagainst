@@ -70,7 +70,7 @@ func (l lore) some(effects []Effect) []Effect {
 }
 
 // missing are the statuses that the moves of s need and l does not have. A
-// follow-up or a passive with them is only left out.
+// follow-up, a passive or a lasting power with them is only left out.
 func (s *Skill) missing(l lore) []Status {
 	var out []Status
 	need := func(st Status) {
@@ -113,6 +113,9 @@ func (s *Skill) under(l lore) *Skill {
 	}
 	if p := s.Passive; p != nil && !(l.may(p.If) && l.all(p.Effects)) {
 		c.Passive, changed = nil, true
+	}
+	if p := s.Lasting; p != nil && !(l.may(p.If) && l.all(p.Effects)) {
+		c.Lasting, changed = nil, true
 	}
 	c.Stages = slices.Clone(s.Stages)
 	for i := range c.Stages {

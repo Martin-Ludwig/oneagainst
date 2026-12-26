@@ -22,12 +22,12 @@ STRUCK = {'wild_bear'}
 # Numbers that the simulation in core/balance_test.go asked to change, as
 # paths into the design.
 TUNE = {
-    ('ape', 'power'): 32, ('spider', 'power'): 32, ('mantis', 'power'): 34,
+    ('ape', 'power'): 24, ('spider', 'power'): 24, ('mantis', 'power'): 25,
     # They burn only once the hero knows Burn. Then it hurts on top of what they strike for.
-    ('wick', 'power'): 32, ('bellows', 'power'): 33, ('slagback', 'power'): 33, ('foundry_mother', 'power'): 37,
-    ('zombie', 'power'): 26, ('ghoul', 'power'): 26, ('phantom', 'power'): 26, ('lich', 'power'): 30,
-    ('windup', 'power'): 35, ('cuckoo_bird', 'power'): 35, ('polisher', 'power'): 36, ('timekeeper', 'power'): 41,
-    ('scrapcat', 'power'): 38, ('doorman', 'power'): 41, ('patchwork', 'power'): 41, ('mainframe', 'power'): 46,
+    ('wick', 'power'): 29, ('bellows', 'power'): 30, ('slagback', 'power'): 30, ('foundry_mother', 'power'): 33,
+    ('zombie', 'power'): 24, ('ghoul', 'power'): 24, ('phantom', 'power'): 24, ('lich', 'power'): 27,
+    ('windup', 'power'): 27, ('cuckoo_bird', 'power'): 27, ('polisher', 'power'): 27, ('timekeeper', 'power'): 29,
+    ('scrapcat', 'power'): 31, ('doorman', 'power'): 33, ('patchwork', 'power'): 33, ('mainframe', 'power'): 36,
     # HP carries over from fight to fight, so hiding was worth more than striking.
     # A shield mostly runs out before it is used up: only the time matters.
     ('wild_shell', 'cooldown'): 14,
@@ -64,8 +64,9 @@ def skill(s):
         out['cooldown'] = s['cooldown']
     if s['combo'] == 'hold':
         out['hold'] = True
-    if s['passive']:
-        out['passive'] = {k: v for k, v in s['passive'].items() if v}
+    for kind in ('passive', 'lasting'):
+        if s[kind]:
+            out[kind] = {k: v for k, v in s[kind].items() if v}
     out['stages'] = [stage(s, st) for st in s['stages']]
     return out
 
