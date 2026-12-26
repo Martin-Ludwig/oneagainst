@@ -177,7 +177,7 @@ const (
 	TextHealth      = "Health %d of %d"
 	textLunch       = "Lunch, a level"
 	textScrapParcel = "%d scrap if you win"
-	textTip         = "A tip for the scouts if you win"
+	textTip         = "Scout's tip if you win"
 	TextMoreToCome  = "The way goes on in the next update"
 	textFly         = "Fly"
 	textOtherWorld  = "Other world"

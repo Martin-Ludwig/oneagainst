@@ -55,12 +55,12 @@ func (h *hud) road(r *core.Run, road *core.Road, b core.Button, in float32) {
 	h.portrait(&core.Entry{Known: true, Foe: &road.Foe}, x, y+220, 280, 144)
 	h.text(road.Foe.Name, x, y+230, 3, 0.5, with(rl.White, in))
 	if !road.Drifted {
-		h.text(core.TextEasier, x, y+264, 2, 0.5, with(ivory, in))
+		h.text(core.TextEasier, x, y+266, 2, 0.5, with(ivory, in))
 		return
 	}
 	name := road.Parcel.Name()
-	left := x - (textWidth(name, 2)+66)/2
-	h.mark("parcel", left+10, y+282, 1.5, solid, with(gold, in))
-	h.mark(parcelMarks[road.Parcel], left+42, y+280, 1.5, solid, with(gold, in))
-	h.text(name, left+66, y+264, 2, 0, with(gold, in))
+	left := x - (textWidth(name, 2)+58)/2
+	h.mark("parcel", left+10, y+283, 1.2, solid, with(gold, in))
+	h.mark(parcelMarks[road.Parcel], left+38, y+282, 1.5, solid, with(gold, in))
+	h.text(name, left+58, y+266, 2, 0, with(gold, in))
 }
