@@ -68,6 +68,18 @@ func TestTheMapSaysThatTheTownsAreOpen(t *testing.T) {
 	if got := g.Profile.opened(Areas[1]); got != "" {
 		t.Errorf("%q", got)
 	}
+	r := beat(t, g, 0)
+	r.leave()
+	for range 40 { // the part, what it teaches and the day come first
+		if _, ok := g.Screen.(*Map); ok {
+			break
+		}
+		wait(g, 2*time.Second)
+		g.Update(Input{Confirm: true}, frame)
+	}
+	if note, _ := g.Note(); at(t, g) != "fire" && at(t, g) != "basic" || note != "Millstead and Highbough are open now" {
+		t.Errorf("the map says %q", note)
+	}
 }
 
 // A game from before the menu began to grow loses nothing.
