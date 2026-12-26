@@ -190,7 +190,7 @@ func (h *hud) duel(view *scene, hero, foe *core.Fighter, overtime int, names boo
 		}
 	}
 	for i := range hero.Chains {
-		h.skill(hero, foe, i, skillX[i], names)
+		h.skill(hero, foe, i, skillX[hero.Place(i)], names)
 	}
 	h.energy(hero)
 }

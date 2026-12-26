@@ -34,7 +34,12 @@ TUNE = {
     ('pickpocket', 'skills'): ['shadow_dagger', 'shadow_knives'], ('soot_owl', 'skills'): ['basic_jab', 'shadow_smoke'],
     ('night_mayor', 'skills'): ['shadow_dagger', 'shadow_knives', 'shadow_sip', 'shadow_end'],
     ('pickpocket', 'power'): 30, ('soot_owl', 'power'): 31, ('lamplighter', 'power'): 31, ('night_mayor', 'power'): 32, ('night_mayor', 'hp'): 265,
+    # And the fair does without Decoy and Haste.
+    ('mirror_monkey', 'skills'): ['illusion_shard', 'illusion_tea'], ('ringmaster', 'skills'): ['illusion_shard', 'illusion_door', 'illusion_cards', 'illusion_mirage'],
+    ('mirror_monkey', 'power'): 31, ('card_shark', 'power'): 27, ('ticket_man', 'power'): 31, ('ringmaster', 'power'): 32, ('ringmaster', 'hp'): 310,
     ('scrapcat', 'power'): 31, ('doorman', 'power'): 33, ('patchwork', 'power'): 33, ('mainframe', 'power'): 36,
+    # What it leaves behind is a Decoy, which nobody knows for a long time.
+    ('illusion_mirage', 'stages', 0, 'follow'): {'on': 'hit', 'effects': [{'do': 'damage', 'amount': 10}], 'text': 'A hit does 10 more.'},
     # HP carries over from fight to fight, so hiding was worth more than striking.
     # A shield mostly runs out before it is used up: only the time matters.
     ('wild_shell', 'cooldown'): 14,

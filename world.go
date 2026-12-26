@@ -188,6 +188,25 @@ var sceneries = map[string]scenery{
 			{count: 14, vx: -14, vy: -3, size: 4, color: rl.Color{R: 255, G: 206, B: 130, A: 255}, glows: true, flicker: 1.6}, // the last light
 		},
 	},
+
+	"Glass Fair": {
+		layers: "fair", early: rl.Vector2{X: 26, Y: 286}, light: [2]rl.Color{rl.White, rl.White},
+		day: [3][2]rl.Color{ // the evening is the same, only the lamps get more colourful
+			{{R: 255, G: 244, B: 240, A: 255}, {R: 255, G: 246, B: 246, A: 255}},
+			{{R: 246, G: 238, B: 255, A: 255}, {R: 246, G: 240, B: 255, A: 255}},
+			{{R: 240, G: 220, B: 255, A: 255}, {R: 236, G: 226, B: 255, A: 255}},
+		},
+		night:  rl.Color{R: 56, G: 48, B: 112, A: 255},
+		rays:   [2]float32{0.5, 0.9},
+		flower: "floss", petals: [2]rl.Color{{R: 255, G: 180, B: 224, A: 255}, {R: 240, G: 144, B: 200, A: 255}},
+		bloom: rl.Color{R: 255, G: 150, B: 214, A: 255}, soul: rl.Color{R: 176, G: 236, B: 255, A: 255},
+		tufts: "fair", stiff: [4]bool{true, true, true, true}, stands: fairStands,
+		air: []weather{
+			{count: 12, vx: -20, vy: 11, size: 3, color: rl.Color{R: 255, G: 178, B: 222, A: 255}},                            // paper that somebody threw
+			{count: 10, vx: -20, vy: 9, size: 3, color: rl.Color{R: 164, G: 230, B: 250, A: 255}},                             // in two colours
+			{count: 12, vx: -12, vy: -3, size: 4, color: rl.Color{R: 255, G: 224, B: 160, A: 255}, glows: true, flicker: 1.8}, // sparks of glass
+		},
+	},
 }
 
 func sceneryOf(area string) scenery {
@@ -246,6 +265,13 @@ var looks = map[string]look{
 	"Captain Hoot":      {"sootowl", rl.Color{R: 255, G: 214, B: 150, A: 255}},
 	"Master Pickpocket": {"pickpocket", rl.Color{R: 255, G: 196, B: 214, A: 255}},
 
+	"Mirror Monkey":  {"monkey", rl.White},
+	"Card Shark":     {"cardshark", rl.White},
+	"Ticket Man":     {"ticketman", rl.White},
+	"Ringmaster":     {"ringmaster", rl.White},
+	"House Shark":    {"cardshark", rl.Color{R: 255, G: 206, B: 150, A: 255}},
+	"Seventh Monkey": {"monkey", rl.Color{R: 255, G: 190, B: 226, A: 255}},
+
 	"Scrapcat":  {"scrapcat", rl.White},
 	"Doorman":   {"doorman", rl.White},
 	"Patchwork": {"patchwork", rl.White},
@@ -270,7 +296,7 @@ func lookOf(foe string) look {
 }
 
 // rings are the radii of the ring that fits around a large figure.
-var rings = map[string]float32{"locust": 108, "mother": 113, "lich": 113, "mantis": 106, "keeper": 118, "mainframe": 118, "magpie": 108, "nightmayor": 113}
+var rings = map[string]float32{"locust": 108, "mother": 113, "lich": 113, "mantis": 106, "keeper": 118, "mainframe": 118, "magpie": 108, "nightmayor": 113, "ringmaster": 113}
 
 func ringOf(figure string) float32 {
 	if r, ok := rings[figure]; ok {

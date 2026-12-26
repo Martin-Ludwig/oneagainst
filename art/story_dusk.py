@@ -176,8 +176,27 @@ def hush():
     c.tube([(-26, 66, -6), (-46, 54, 0), (-60, 50, 4)], [7, 6, 5], 'fuzz'); dusk.nightcap(c, (0, 109, 0), rot('z', 4), 16, .8, 'cap', 1.4); return done(c)
 
 
-def jar(k=1.):
-    c = Canvas(40, 46, 20, 5, yaw=20, pitch=10); c.hull((0, 13, 0), drum(12, 10, 14), 'jar'); c.hull((0, 27, 0), drum(2.4, 8, 14), 'plum'); c.hull((0, 10, 10), slab(5, 3.4, .5), 'pillow'); return done(c)
+def madame():
+    """She leans on whatever is there. A pillow with feelers, and nobody was ever as polite."""
+    c = Canvas(190, 176, 92, 8, yaw=-20, pitch=6); T = rot('z', 9); at = lambda x, y, z=0: T @ np.array([x, y, z], float)
+    for x in (-1, 1): c.blob(at(x * 34, 44, -8), (27, 40, 7), 'hush', R=T @ rot('z', x * 14)); c.blob(at(x * 25, 72, -6), (24, 26, 7), 'hush', R=T @ rot('z', x * -20), new=False); c.blob(at(x * 41, 52, 0), (9, 10, 2), 'fuzz', R=T)
+    c.blob(at(0, 38), (33, 36, 25), 'pillow', R=T)                                              # soft, with a corner at every end
+    for x in (-1, 1): c.blob(at(x * 27, 9, 6), (9, 8, 8), 'pillow', R=T, new=False); c.blob(at(x * 27, 66, 4), (8, 7, 7), 'pillow', R=T, new=False)
+    c.tube([at(-29, 12, 14), at(-10, 8, 25), at(12, 8, 25), at(29, 12, 14)], [1.4], 'rose'); c.tube([at(0, 14, 25.4), at(0, 38, 26), at(0, 58, 21)], [.9], 'rose')
+    for y in (22, 36, 50): c.blob(at(0, y, 26 - abs(y - 34) * .12), 2.4, 'rose')
+    for i in range(13): a = np.pi * i / 12; c.blob(at(24 * np.cos(a), 71 + 2 * np.sin(i * 2.3), 18 * np.sin(a)), 8, 'fuzz', new=False)
+    F = T @ rot('z', 8); hd = at(2, 92, 3); h = lambda x, y, z: hd + F @ np.array([x, y, z], float); c.blob(hd, (22, 19, 18), 'fuzz', R=F); c.blob(h(0, -2, 7), (17, 14, 13), 'face', R=F)
+    for x in (-1, 1):
+        c.tube([h(8 * x, 15, 2), h(19 * x, 31, 4), h(35 * x, 36, 4)], [1.4], 'hush')
+        for k in np.linspace(.12, 1, 10): p = h(x * (8 + 27 * k), 15 + 18 * min(k * 1.7, 1) + 4 * k, 4); c.tube([p, p + F @ np.array([x * 5, -9 + 5 * k, 0])], [1.3], 'fuzz', new=False); c.tube([p, p + F @ np.array([x * 1, 7 - 3 * k, 0])], [1.1], 'fuzz', new=False)
+        c.blob(h(10.4 * x, -6, 15.6), (3.6, 2.4, 2), 'blush', R=F, new=False); c.blob(h(6.6 * x, 1.6, 17.6), (4.4, 3.6, 2.4), 'pillow', R=F); c.dot(h(6.6 * x, .4, 20), 4, 3, hexc('3a2050')); c.dot(h(6.6 * x, 3.4, 20), 9, 3, hexc('a08cb0')); c.dot(h(6.6 * x, 1.6, 20), 9, 1, hexc('4c3c64'))
+    c.blob(h(0, -3.4, 20), (2, 1.6, 1.4), 'blush', R=F)
+    for x, y in ((-2, 0), (-1, 1), (0, 1), (1, 1), (2, 0)): c.dot(h(0, -8.6, 19.4), 1, 1, hexc('8c3450'), dx=x, dy=y)
+    c.tube([at(-26, 56, 8), at(-44, 48, 20), at(-52, 60, 26)], [8, 6.4, 5], 'fuzz'); c.tube([at(27, 58, 8), at(44, 62, 10), at(56, 74, 8)], [8, 6.4, 5], 'fuzz'); return done(c)
+
+
+def jar(k=1., full=True):
+    c = Canvas(40, 46, 20, 5, yaw=20, pitch=10); c.hull((0, 13, 0), drum(12, 10, 14), 'jar' if full else 'ice'); c.hull((0, 27, 0), drum(2.4, 8, 14), 'plum'); c.hull((0, 10, 10), slab(5, 3.4, .5), 'pillow'); return done(c)
 
 
 def tucked():
@@ -189,4 +208,10 @@ def tucked():
     stand(s, done(c), 246, 344, 3); dark(s, 346, 394, .12); return s
 
 
-ALL = ('evening', 'breakfast', 'harbour', 'bell', 'tucked')
+def steps():
+    """She leans on a lamp of the fair and holds out a jar that is still empty."""
+    s = soften(place('fair', rays=.4), 2.4); s.a *= np.array([.66, .62, .82], np.float32); c = Canvas(40, 150, 20, 6, yaw=20, pitch=6); c.hull((0, 4, 0), drum(4, 9, 14), 'plum'); c.tube([(0, 4, 0), (0, 126, 0)], [3], 'brass'); c.blob((0, 134, 0), 9, 'lamp'); c.hull((0, 143, 0), drum(1.4, 8, 14), 'plum')
+    stand(s, done(c), 452, 372, 3); s.glow(452, 14, 420, 420, 'ffd090', .4); big(s, madame(), 316, 408, 3); stand(s, jar(1., False), 160, 258, 3); dark(s, 344, 394, .12); return s
+
+
+ALL = ('evening', 'breakfast', 'harbour', 'bell', 'tucked', 'steps')

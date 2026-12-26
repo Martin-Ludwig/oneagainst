@@ -101,6 +101,7 @@ LIDS = {
     'clockwork': ('121638 1c2658 2c3c80 4258a4 6c86c8 a8c0ec', BRASS),
     'neon': ('120e26 1e183a 2e2452 40326c 5c4a8c 9080bc', R('84145c c01e78 ff2e93 ff62b0 ff9ad0 ffe0f4')),
     'shadow': ('141030 221a48 382a68 58408c 8464b0 b89cd4', R('4c2834 8c4c30 d09038 f8cc58 fff8c0 ffffff')),
+    'illusion': ('123048 1c4c6c 2c7090 4ca0b8 84d0d8 d0f8f4', R('6c2460 b04488 f07cc0 ffb8e0 fff0fc ffffff')),
     '': ('2a2c34 444850 646a72 868e94 aab2b4 dce2e0', TIN),
 }
 
@@ -158,10 +159,17 @@ def nightcap(u, v):
     return '3c2a5c', [(cap | tail, '9450bc'), (cap & (u < -4), '64308c'), (tail & (v > -1), '64308c'), (oval(u, v, 12, 6, 2.8, 2.8), 'f4ecff'), (seg(u, v, (-9, 5), (9, 5), 2.8), 'ece8f0'), (seg(u, v, (-9, 7), (9, 7), .8), '9088b0')]
 
 
+def mask(u, v):
+    """Two faces out of one mirror, and one of them winks."""
+    r = np.hypot(u * 1.12, v); m = r < 12.6; left = u < np.where(v < -4, 2.4, np.where(v < 3, -2, 1.6)); eyes = oval(u, v, -4.6, -3, 1.6, 2.4) | seg(u, v, (3.4, -3), (7, -3), .8)
+    grin = (abs(np.hypot(u, v - 1.4) - 5.8) < 1) & (v > 3)
+    return '3c1c50', [(m, '8fe8ff'), (m & left, 'ff8ad8'), (m & (r > 11.2), 'fff3b0'), (m & (abs(u - v * .4 - 6) < 1.2) & (v < 0) & (v > -8), 'e8ffff'), (eyes | grin, '2c1840')]
+
+
 def smile(u, v): return 'e6d8ba', [(oval(u, v, -4, -3, 1.8, 2.4) | oval(u, v, 4, -3, 1.8, 2.4), '3a2a44')]
 
 
-STICKERS = {'basic': hopper, 'fire': flame, 'wild': paw, 'ritual': bell, 'clockwork': cog, 'neon': bolt, 'shadow': nightcap, '': smile}
+STICKERS = {'basic': hopper, 'fire': flame, 'wild': paw, 'ritual': bell, 'clockwork': cog, 'neon': bolt, 'shadow': nightcap, 'illusion': mask, '': smile}
 
 
 def lid(name):

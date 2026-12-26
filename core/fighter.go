@@ -18,6 +18,8 @@ type Fighter struct {
 	Chains []Chain  // one per skill, the first is the auto attack
 	Traits []Effect // of the equipment, always at work
 
+	Mirrored bool // its buttons stand the other way round
+
 	Waiting *Move // left a follow-up for the next move, nil if there is none
 
 	// Only for display.

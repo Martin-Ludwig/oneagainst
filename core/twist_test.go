@@ -144,3 +144,23 @@ func TestNightsAreFair(t *testing.T) {
 		}
 	}
 }
+
+// The mirror turns the four buttons around, with the keys that belong to the places.
+func TestTheMirrorSwapsTheButtons(t *testing.T) {
+	g, r := atBoss(t, "illusion")
+	wait(g, frame)
+	first, last := r.Buttons[0].Area, r.Buttons[3].Area
+	r.Enemy.HP = r.Enemy.MaxHP/2 - 1
+	wait(g, 2*frame)
+	if !r.Twist.Shown() || r.Buttons[0].Area != last || r.Buttons[3].Area != first {
+		t.Fatalf("twist %+v, the first button is at %v", r.Twist, r.Buttons[0].Area)
+	}
+	if r.Buttons[0].Key != Key(4) || r.Buttons[3].Key != Key(1) {
+		t.Errorf("keys %v and %v", r.Buttons[0].Key, r.Buttons[3].Key)
+	}
+	x, y := last.X+last.W/2, last.Y+last.H/2
+	g.Update(Input{Tap: &Point{x, y}}, frame)
+	if r.Hero.Bar.Move == nil || r.Hero.charging != 0 {
+		t.Error("a tap on the right does not use the first skill")
+	}
+}

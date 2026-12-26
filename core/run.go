@@ -261,6 +261,9 @@ func (r *Run) advance(dt time.Duration) {
 		enemy.naps, enemy.Asleep = false, dt
 		enemy.Bar.Move = nil
 		r.say(textNap)
+	case enemy.mirrors && enemy.halved():
+		enemy.mirrors, hero.Mirrored = false, true
+		r.say(textMirrored)
 	}
 	r.watch(!enemy.Alive() && r.aside == nil)
 }

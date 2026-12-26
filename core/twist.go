@@ -12,6 +12,7 @@ import (
 //     then it is back as it was.
 //   - One turns back the time for both with a big move that can be interrupted.
 //   - One falls asleep and heals until a hard hit wakes it.
+//   - One is a mirror: the buttons of the hero stand the other way round until the end.
 
 // Twist is said when it happens.
 type Twist struct {

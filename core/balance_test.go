@@ -227,12 +227,12 @@ func (b *bot) play(f, foe *Fighter, dt time.Duration) Input {
 	if b.keeps && b.seen > b.notices {
 		for i, c := range f.Chains {
 			if c.Called && f.CanPress(i) && (f.Bar.Move == nil || f.Bar.InZone() || foe.Bar.Progress() > 0.8) {
-				return Input{Key: Key(i + 1)}
+				return Input{Key: Key(f.Place(i) + 1)}
 			}
 		}
 	}
 	if i := b.instant(f, foe); i >= 0 {
-		return Input{Key: Key(i + 1)}
+		return Input{Key: Key(f.Place(i) + 1)}
 	}
 	if f.Bar.Move != nil {
 		b.idle = 0
@@ -243,7 +243,7 @@ func (b *bot) play(f, foe *Fighter, dt time.Duration) Input {
 		return Input{}
 	}
 	b.plans = b.rng.IntN(100) < b.early
-	return Input{Key: Key(b.next(f, foe) + 1)}
+	return Input{Key: Key(f.Place(b.next(f, foe)) + 1)}
 }
 
 // fights counts what happened in one run.

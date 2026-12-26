@@ -23,8 +23,9 @@ type Enemy struct {
 	lot   int           // the skill it called last
 	kept  int           // the hero had kept so many
 
-	Asleep time.Duration // for how long it has been napping, 0 while it is awake
-	naps   bool          // it still will, once half of its HP is gone
+	Asleep  time.Duration // for how long it has been napping, 0 while it is awake
+	naps    bool          // it still will, once half of its HP is gone
+	mirrors bool          // it still turns the hero around, at the same moment
 
 	little      []EnemyKind // those it sends once half of its HP is gone
 	past        []moment    // the last seconds, the oldest first
@@ -45,7 +46,7 @@ func newEnemy(k EnemyKind, stage int, boss bool) Enemy {
 			Power: k.Power + up*enemyPowerPerStage, Energy: startEnergy,
 			Chains: append(equip(k.Skills), chainsOf(k.own)...), announces: true,
 		},
-		pause: k.Pause, wait: k.Pause, little: k.little, naps: k.naps,
+		pause: k.Pause, wait: k.Pause, little: k.little, naps: k.naps, mirrors: k.mirrors,
 	}
 }
 
