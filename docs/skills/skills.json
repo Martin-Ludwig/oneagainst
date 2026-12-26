@@ -848,6 +848,32 @@
      ],
      "look": "Blauer Hüpfer mit Blattschild",
      "trick": "Schützt sich kurz. Große Treffer erst nach dem Schild"
+    },
+    {
+     "id": "dandelion",
+     "name": "Dandelion",
+     "hp": 95,
+     "power": 24,
+     "pauseMs": 900,
+     "skills": [
+      "basic_jab",
+      "basic_heavy"
+     ],
+     "look": "Pusteblume mit Gesicht, hält vor jedem Windstoß die Luft an",
+     "trick": "Wartet lange und schlägt dann groß zu: unterbrechen"
+    },
+    {
+     "id": "gnome",
+     "name": "Garden Gnome",
+     "hp": 110,
+     "power": 24,
+     "pauseMs": 700,
+     "skills": [
+      "basic_blade",
+      "basic_kick"
+     ],
+     "look": "Gartenzwerg mit Spaten, bewegt sich nur, wenn keiner hinsieht",
+     "trick": "Tritt gern dazwischen: kurze Züge sind sicherer"
     }
    ],
    "boss": {
@@ -941,6 +967,19 @@
      ],
      "look": "Schildkröte aus erstarrter Schlacke",
      "trick": "Wer ihn schlägt, brennt. Große Einzeltreffer statt vieler kleiner"
+    },
+    {
+     "id": "toast",
+     "name": "Toast",
+     "hp": 100,
+     "power": 28,
+     "pauseMs": 450,
+     "skills": [
+      "fire_gloves",
+      "basic_guard"
+     ],
+     "look": "Scheibe Toast mit Butter, springt immer eine Sekunde zu früh",
+     "trick": "Schnell, hält aber wenig aus"
     }
    ],
    "boss": {
@@ -1036,6 +1075,19 @@
      ],
      "look": "Dicker Troll mit Schildkrötenpanzer",
      "trick": "Lange Pausen, dicker Panzer. Während der Pause groß zuschlagen"
+    },
+    {
+     "id": "sloth",
+     "name": "Sloth",
+     "hp": 140,
+     "power": 33,
+     "pauseMs": 1300,
+     "skills": [
+      "basic_blade",
+      "wild_croc"
+     ],
+     "look": "Faultier mit sehr langen Armen, schläft im Kampf ein",
+     "trick": "Sehr lange Pausen, sehr harte Bisse"
     }
    ],
    "boss": {
@@ -1118,6 +1170,19 @@
      ],
      "look": "Schlammklumpen mit zwei Augen",
      "trick": "Heilt sich langsam. Mud Bath unterbrechen"
+    },
+    {
+     "id": "brick",
+     "name": "Brick",
+     "hp": 145,
+     "power": 31,
+     "pauseMs": 700,
+     "skills": [
+      "basic_jab",
+      "earth_quake"
+     ],
+     "look": "Ziegel mit Dach und Schornstein, sucht sein Haus",
+     "trick": "Macht Cracked. Danach nur noch abwehren"
     }
    ],
    "boss": {
@@ -1402,6 +1467,19 @@
      ],
      "look": "Matrose im Eisblock",
      "trick": "Baut sich ein Iglu. Unterbrechen oder das Schild zerschlagen"
+    },
+    {
+     "id": "penguin",
+     "name": "Penguin",
+     "hp": 135,
+     "power": 29,
+     "pauseMs": 800,
+     "skills": [
+      "basic_blade",
+      "frost_heart"
+     ],
+     "look": "Pinguin mit Schaufel, räumt Wege, wo keiner geht",
+     "trick": "Selten, aber schwer. Die Pausen nutzen"
     }
    ],
    "boss": {
@@ -1592,6 +1670,19 @@
      ],
      "look": "Kassierer mit drehbarem Kopf",
      "trick": "Schickt den nächsten Zug ins Leere. Keinen Finisher verschwenden"
+    },
+    {
+     "id": "hat_rabbit",
+     "name": "Rabbit in a Hat",
+     "hp": 120,
+     "power": 27,
+     "pauseMs": 550,
+     "skills": [
+      "basic_jab",
+      "illusion_mirage"
+     ],
+     "look": "Kaninchen in einem Zylinder, will nicht heraus",
+     "trick": "Spart auf den großen Trick: unterbrechen"
     }
    ],
    "boss": {
@@ -1673,6 +1764,19 @@
      ],
      "look": "Matrose mit geblähtem Mantel",
      "trick": "Unter Haste kommen seine Züge schneller. Slow hebt das fast auf"
+    },
+    {
+     "id": "weathercock",
+     "name": "Weathercock",
+     "hp": 120,
+     "power": 26,
+     "pauseMs": 500,
+     "skills": [
+      "storm_spark",
+      "storm_kite"
+     ],
+     "look": "Wetterhahn, der nie weiß, wohin, und das selbstbewusst",
+     "trick": "Unterbricht große Züge. Klein bleiben"
     }
    ],
    "boss": {

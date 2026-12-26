@@ -17,6 +17,7 @@ import magpie, gavel
 import pickpocket, sootowl, lamplighter, nightmayor
 import monkey, cardshark, ticketman, ringmaster, usher, prompter, understudy, diva, hush
 import sprig, bristle, sporecap, oldstag, pebbler, mudling, quarryking, snowhare, icefisher, frozensailor, lakequeen, sparkfly, deckhand, oldcaptain, puddle, shore
+import dandelion, gnome, toast, sloth, rabbit, brick, penguin, weathercock
 import tapemeasure, clip, paperstack, surveyor, surveyor_short, beige, archivist, cabinet, inspector, desk
 from raster import Canvas, crag, hexc, rot, slab
 
@@ -404,7 +405,8 @@ if __name__ == '__main__':
                   pickpocket, sootowl, lamplighter, nightmayor,
                   monkey, cardshark, ticketman, ringmaster, usher, prompter, understudy, diva, hush,
                   sprig, bristle, sporecap, oldstag, pebbler, mudling, quarryking, snowhare, icefisher, frozensailor, lakequeen, sparkfly, deckhand, oldcaptain, puddle,
-                  tapemeasure, clip, paperstack, surveyor, surveyor_short, beige, archivist, cabinet, inspector):
+                  tapemeasure, clip, paperstack, surveyor, surveyor_short, beige, archivist, cabinet, inspector,
+                  dandelion, gnome, toast, sloth, rabbit, brick, penguin, weathercock):
             w, h, ox, oy = m.SIZE; figs.append((m.__name__, m.frames(), m.draw, ox, oy, h))
         for name, fr, fn, ox, oy, h in figs:
             if only and name not in only:
