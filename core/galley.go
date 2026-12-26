@@ -10,6 +10,7 @@ type Souvenir struct {
 var Souvenirs = []Souvenir{
 	{"lifebelt", bathEnding.Key},
 	{"number", caseArrival.Key},
+	{"recipe", feastKey},
 }
 
 // AtHome reports whether it is on board already.

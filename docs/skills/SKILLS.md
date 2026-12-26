@@ -1,6 +1,6 @@
 # The Adventures of Tau & Riva: Skills
 
-113 Skills in 16 Sets, 127 Stufen (so viele Bilder), 63 Gegner. Alles baut auf denselben 16 Zuständen auf, deshalb bleibt jeder Skill reine Datei.
+125 Skills in 19 Sets, 144 Stufen (so viele Bilder), 69 Gegner. Alles baut auf denselben 16 Zuständen auf, deshalb bleibt jeder Skill reine Datei.
 
 Als Erstes bauen: **Basic + Fire**. Die Reihenfolge danach steht am Ende.
 
@@ -10,14 +10,14 @@ Diese Datei entsteht aus `skills.json` (`python3 render.py`). Dort ändern, hier
 
 | Slot | Regel | Auswahl |
 |---|---|---|
-| 1 | Autoangriff. Kostet nie etwas, gibt Kraft | 19 |
-| 2 | Heilt immer, manchmal mit Schaden. Kosten frei | 20 |
-| 3 und 4 | Alles andere | 74 |
+| 1 | Autoangriff. Kostet nie etwas, gibt Kraft | 22 |
+| 2 | Heilt immer, manchmal mit Schaden. Kosten frei | 23 |
+| 3 und 4 | Alles andere | 80 |
 
-- **Combo:** denselben Skill mehrmals hintereinander benutzen. 103 Skills haben keine, 6 haben zwei Stufen, 4 haben drei oder vier.
+- **Combo:** denselben Skill mehrmals hintereinander benutzen. 112 Skills haben keine, 7 haben zwei Stufen, 6 haben drei oder vier.
 - **Bleibt oben:** die letzte Stufe wiederholt sich, solange man dranbleibt.
 - **Passiv:** 24 Skills wirken schon dadurch, dass sie ausgerüstet sind, und haben trotzdem einen Knopf.
-- **Sofort:** 27 Skills laufen ohne Balken, dafür mit Abklingzeit (CD).
+- **Sofort:** 31 Skills laufen ohne Balken, dafür mit Abklingzeit (CD).
 
 ## Vokabular
 
@@ -826,6 +826,116 @@ Ein Büro ohne Ende: gleiche Topfpflanzen, gleiche Lampen, Schränke bis zur Dec
 |---|---|---|---|
 | Boss: **The Archivist**<br>Hamster mit Ärmelschonern und vollen Backen | 245 Leben<br>38 % Power<br>0,5 s Pause | Stapler, Decaf, Wrong Form, Big Stamp | Der offene Schrank ist seine Schwäche |
 
+## Parcels
+
+**Sicher verpackt: schnelle Schnitte, Polster und ein sehr schweres Paket.**
+
+Farben: `#C89A5C` `#FFF0C0` `#7C94C8` `#241C2C`
+
+| Skill | Slot | Zeit, Kraft | Text im Spiel |
+|---|---|---|---|
+| **Letter Opener** | 1 Auto<br>3er-Combo | 0,5 / 0,5 / 0,7 s<br>Kraft +1 / +1 / +2 | Three cuts, and the last one gives 2 energy. |
+| **Care Package** | 2 Heilung<br>Einzeln | 0,7 s<br>Kraft −2<br>CD 11 s | Heal 18 and shake off one debuff.<br>*Next: A hit heals 6.* |
+| **Bubble Wrap** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −2<br>CD 9 s | Shield 14 at once.<br>*Next: Any other skill gives you Shield 5.* |
+| **Heavy Parcel** | 3/4 Frei<br>Einzeln | 1,1 s<br>Kraft −4 | Drop it on the foe for 24.<br>*Link: A slowed foe takes 8 more.*<br>*Next: A hit does 12 more.* |
+
+**Was man beim Treffer sieht**
+
+- **Letter Opener**
+  - *Letter Opener:* Ein schmaler, heller Schnitt von links nach rechts.
+  - *Along the Fold:* Ein zweiter Schnitt zurück, ein Papierstreifen löst sich.
+  - *Torn Open:* Der Umschlag springt auf und Schnipsel fliegen.
+- **Care Package:** Ein kleines Paket fällt dem Helden in die Hände und leuchtet warm auf.
+- **Bubble Wrap:** Luftpolster legen sich um den Helden, ein paar platzen leise.
+- **Heavy Parcel:** Ein riesiges Paket fällt von oben, der Boden staubt.
+
+**Synergien**
+
+- Bubble Wrap + Heavy Parcel: Hinter dem Polster ist Zeit für das schwere Paket
+- Heavy Parcel + Wrong Form: Wer gebremst ist, kann nicht ausweichen
+
+### Area: The Moon Aisle
+
+Endlose graue Regale im Dunst. Zwischen zweien hängt ein Mond in Packpapier und leuchtet durch jede Ritze.
+
+| Gegner | Werte | Skills | Trick |
+|---|---|---|---|
+| **Crate**<br>Eine schüchterne Kiste, aus der nur zwei Augen schauen | 140 Leben<br>31 % Power<br>0,6 s Pause | Letter Opener, Bubble Wrap, Heavy Parcel | Zieht sich in sich selbst zurück |
+| Boss: **The Packer**<br>Krake mit acht Rollen Klebeband | 245 Leben<br>39 % Power<br>0,5 s Pause | Letter Opener, Heavy Parcel | Jeder Treffer reißt nur eine Schicht Papier ab |
+
+## Night Mail
+
+**Leise Post: zählen, warten und im richtigen Moment zurückschicken.**
+
+Farben: `#8C7CD8` `#FFE0A0` `#F0ECFF` `#1E1838`
+
+| Skill | Slot | Zeit, Kraft | Text im Spiel |
+|---|---|---|---|
+| **Counting Sheep** | 1 Auto<br>3er-Combo | 0,45 / 0,45 / 0,65 s<br>Kraft +1 / +1 / +1 | The third sheep jumps the hardest. |
+| **Warm Milk** | 2 Heilung<br>Einzeln | sofort<br>Kraft −3<br>CD 12 s | Heal 14 and Shield 8 at once.<br>*Link: If the foe is cracked, heal 5 more.*<br>*Next: Any other skill gives 1 energy.* |
+| **Address Label** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −2<br>CD 5 s | Hit for 5. Cracks armour.<br>*Link: With a Shield it cracks once more.* |
+| **Back to Sender** | 3/4 Frei<br>Einzeln | 1 s<br>Kraft −4 | Hit for 14. During a big move: 20 more.<br>*Next: A hit gives 2 energy.* |
+
+**Was man beim Treffer sieht**
+
+- **Counting Sheep**
+  - *One Sheep:* Ein kleines Schaf aus Licht hüpft über den Gegner.
+  - *Two Sheep:* Zwei Schafe hüpfen hintereinander.
+  - *Three Sheep:* Drei Schafe, und das letzte landet mitten auf dem Gegner.
+- **Warm Milk:** Ein Becher dampft, ein heller Schimmer legt sich um den Helden.
+- **Address Label:** Ein Etikett klatscht auf den Gegner und bekommt einen Sprung.
+- **Back to Sender:** Ein roter Pfeil wirft alles zurück, was der Gegner gerade holt.
+
+**Synergien**
+
+- Address Label + Back to Sender: Erst ein Sprung in der Rüstung, dann alles zurück
+- Address Label + Glass Shard: Scherben finden jeden Sprung
+
+### Area: The Dream Aisle
+
+Regale voller Gläser mit warmem Licht. Es ist der einzige Gang, der atmet.
+
+| Gegner | Werte | Skills | Trick |
+|---|---|---|---|
+| **Label**<br>Ein Etikett an einer Schnur, das etwas sucht | 115 Leben<br>31 % Power<br>0,45 s Pause | Counting Sheep, Address Label | Klebt sich an und knackt die Rüstung |
+| Boss: **The Stocktaker**<br>Sehr großes Schaf mit Klemmbrett | 255 Leben<br>43 % Power<br>0,5 s Pause | Counting Sheep, Warm Milk, Address Label, Back to Sender | Wer den siebten Zug macht, den überrennt die Herde |
+
+## Sea Freight
+
+**Mit der Strömung: Haken, Abkürzung und eine Welle, die Kraft gibt.**
+
+Farben: `#2CA0B8` `#D8FFF4` `#E8A048` `#0C2838`
+
+| Skill | Slot | Zeit, Kraft | Text im Spiel |
+|---|---|---|---|
+| **Boat Hook** | 1 Auto<br>2er-Combo | 0,7 / 0,7 s<br>Kraft +1 / +2 | A pull and a push. |
+| **Message Bottle** | 2 Heilung<br>Einzeln | 0,6 s<br>Kraft −2<br>CD 12 s | Heal 17.<br>*Link: With Rage, heal 6 more.*<br>*Next: The basic attack does 8 more.* |
+| **Shortcut** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −3<br>CD 10 s | Shield 10. Cooldowns run 5 seconds shorter.<br>*Next: Any other skill gives 1 energy.* |
+| **Express** | 3/4 Frei<br>Einzeln | 0,8 s<br>Kraft −4 | Hit for 17 and gain 1 Rage.<br>*Link: With a Shield, 1 more Rage.* |
+
+**Was man beim Treffer sieht**
+
+- **Boat Hook**
+  - *Boat Hook:* Der Haken zieht den Gegner ein Stück heran.
+  - *Push Off:* Und stößt ihn wieder weg, Wasser spritzt.
+- **Message Bottle:** Eine Flasche rollt heran, der Zettel darin leuchtet.
+- **Shortcut:** Eine kleine Tür geht im Boden auf, der Held ist schon da.
+- **Express:** Eine Welle trägt den Helden quer durch den Ring.
+
+**Synergien**
+
+- Shortcut + Express: Hinter dem Schild gibt die Welle doppelt Kraft
+- Message Bottle + Bone Pact: Mit Rage heilt die Flasche mehr
+
+### Area: The Sea Cellar
+
+Tausende gleiche Kisten unter dem Depot, aus jeder tropft es ein wenig.
+
+| Gegner | Werte | Skills | Trick |
+|---|---|---|---|
+| **Rolling Ladder**<br>Eine Leiter auf Rädern mit unruhigen Knien | 130 Leben<br>33 % Power<br>0,5 s Pause | Boat Hook, Express | Groß, schnell und schlecht zu bremsen |
+| Boss: **The Stopper**<br>Walross mit einem Korken auf jedem Stoßzahn | 265 Leben<br>40 % Power<br>0,6 s Pause | Boat Hook, Message Bottle, Express | Sitzend hält er viel aus, in der Luft nichts |
+
 ## Balance
 
 Rechengröße: 1 Punkt = 1 Schaden. Ein Skill darf wert sein:
@@ -896,6 +1006,9 @@ Geordnet nach neuen Regeln: Jedes Set braucht möglichst wenig, was der Code noc
 | 14 | **Survey**<br>The Clean Square, Rang 8, 10 Ebenen | nichts | Vierter Akt, erstes Gebiet: nur Daten. |
 | 15 | **Paint**<br>Grey Alley, Rang 8, 10 Ebenen | nichts | Vierter Akt, zweites Gebiet: nur Daten. |
 | 16 | **Office**<br>Room 101, Rang 8, 10 Ebenen | nichts | Vierter Akt, drittes Gebiet: nur Daten. |
+| 17 | **Parcels**<br>The Moon Aisle, Rang 13, 6 Ebenen | nichts | Fünfter Akt, erstes Gebiet: nur Daten. |
+| 18 | **Night Mail**<br>The Dream Aisle, Rang 13, 6 Ebenen | nichts | Fünfter Akt, zweites Gebiet: nur Daten. |
+| 19 | **Sea Freight**<br>The Sea Cellar, Rang 13, 5 Ebenen | nichts | Fünfter Akt, drittes Gebiet: nur Daten. |
 
 ## Noch offen
 

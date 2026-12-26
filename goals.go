@@ -37,9 +37,14 @@ func (h *hud) briefing(g *core.Game, m *core.Menu, view *scene) {
 		h.mark("star", 612-textWidth(text, 2)-16, 90, 1, solid, amber)
 		h.text(text, 612, 74, 2, 1, ivory)
 	}
+	step := float32(47)
+	if core.WorldOf(a).Helped && !a.Rescue { // below them is who stands at the ring
+		step = 39
+	}
 	for i, c := range a.Challenges {
-		y, done := 94+float32(i)*47, p.Done(a, c)
-		box(16, y, 608, 43, with(ink, 0.78))
+		y, done := 94+float32(i)*step, p.Done(a, c)
+		box(16, y, 608, step-4, with(ink, 0.78))
+		y += (step - 47) / 2
 		h.tick(24, y+5, done)
 		color := ivory
 		if done {
@@ -57,7 +62,12 @@ func (h *hud) briefing(g *core.Game, m *core.Menu, view *scene) {
 		}
 	}
 
-	if a.Scoutable() { // what the scouts are for
+	if step < 47 && a.Scoutable() {
+		box(464, 294, 160, 74, with(ink, 0.78))
+		h.mark("scout", 484, 324, 2, solid, amber)
+		h.text("Lunch tin", 506, 306, 2, 0, ivory)
+		h.steps(p.Scouted(a), 544, 338, 18, 1, false)
+	} else if a.Scoutable() { // what the scouts are for
 		box(16, 334, 608, 38, with(ink, 0.78))
 		h.mark("scout", 41, 366, 2, solid, amber)
 		h.text("3 boss fights or scouts bring a lunch tin", 72, 346, 2, 0, ivory)
@@ -68,6 +78,8 @@ func (h *hud) briefing(g *core.Game, m *core.Menu, view *scene) {
 		switch b.Key {
 		case core.KeyY:
 			h.offer(b, core.ScoutPrice(a), false)
+		case core.KeyR:
+			h.helperRow(p, a, b)
 		case core.KeyX:
 			h.offer(b, p.SuppliesPrice(a), m.Buttons[0].Disabled && !b.Disabled)
 		}

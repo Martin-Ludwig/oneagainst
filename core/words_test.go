@@ -17,7 +17,8 @@ func TestWordsAreWellFormed(t *testing.T) {
 		}
 		for _, line := range lines {
 			who, said, ok := strings.Cut(line, ": ")
-			if !ok || said == "" || who != HeroName && who != PartnerName && who != textShip && who != a.Boss.Name {
+			helps := WorldOf(a).Helped && slices.ContainsFunc(Helpers[:], func(h Helper) bool { return h.Name == who })
+			if !ok || said == "" || who != HeroName && who != PartnerName && who != textShip && who != a.Boss.Name && !helps {
 				t.Errorf("%s: %q, but who says it?", a.Place, line)
 			}
 		}

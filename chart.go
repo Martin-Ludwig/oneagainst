@@ -174,8 +174,11 @@ func (h *hud) site(p *core.Profile, c *core.Chart, i int, s *core.Site) {
 	}
 	planet := c.Planet(s)
 	name, below := float32(planet.At.X), float32(planet.At.Y)+104
-	if planet.Key == "dusk" { // a small one
+	switch planet.Key { // the small ones
+	case "dusk":
 		below -= 14
+	case "depot":
+		below -= 34
 	}
 	color := rl.ColorLerp(ivory, locked, 0.35)
 	if i == c.Focus {

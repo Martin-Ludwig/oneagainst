@@ -75,6 +75,13 @@ func beLoud(n int, area string) Task {
 	return Task{fmt.Sprintf("%d perfects or big moves%s", n, in(area)), n, "loud moves", area, func(d deed) int { return d.loud }}
 }
 
+// loudTimes is the same in the words of somebody who used to forbid it.
+func loudTimes(n int, area string) Task {
+	t := beLoud(n, area)
+	t.Text = fmt.Sprintf("Be loud %d times", n)
+	return t
+}
+
 // knock counts what hits at low tide.
 func knock(n int, area string) Task {
 	return Task{fmt.Sprintf("Knock %d times at low tide", n), n, "knocks", area, func(d deed) int { return d.knocks }}

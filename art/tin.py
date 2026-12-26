@@ -110,6 +110,9 @@ LIDS = {
     'square': ('3c3410 6c5c18 a88c24 dcb838 f4dc6c fff8c0', R('5c1820 94282c d43840 f8705c ffc0a8 fff0e8')),
     'alley': ('2c2830 48424c 6c6470 948c94 bcb4b4 e8e0d8', R('5c1018 a01c24 e03038 ff6858 ffb09c ffece0')),
     'office': ('0c2428 183c3c 2c6054 549074 9ccca0 dcf4d0', BRASS),
+    'parcel': ('4c3020 74482c a87040 cc9858 e8c48c fcecc4', R('541020 94202c d43840 f8705c ffc0a8 fff0e8')),
+    'mail': ('1c2048 303870 505c9c 7c8cc4 b4c4e8 e8f0ff', R('5c5878 9890b0 ccc8dc f0ecf4 ffffff ffffff')),
+    'freight': ('082430 0c4450 187080 3ca0a4 80d0c8 d8f8ec', R('32161c 5e2c24 94502e cc8644 f4c87c fff0c8')),
     '': ('2a2c34 444850 646a72 868e94 aab2b4 dce2e0', TIN),
 }
 
@@ -225,7 +228,26 @@ def stamped(u, v):
     return 'f4ecd0', [((r < 12) & (r > 10) | (r < 8.6) & (r > 7.6), 'c83040'), (box, 'f4ecd0'), (box & ((abs(y) > 2.8) | (abs(u) > 10.2)), 'c83040'), ((abs(y) < 1.2) & (abs(u) < 8.4) & ((u + 40) % 4 < 2.6), 'c83040')]
 
 
-STICKERS = {'square': ruler, 'alley': bucket, 'office': stamped, 'basic': hopper, 'fire': flame, 'wild': paw, 'ritual': bell, 'clockwork': cog, 'neon': bolt, 'shadow': nightcap, 'illusion': mask, 'mesmer': bubble, 'forest': mushroom, 'earth': shovel, 'frost': flake, 'storm': umbrella, '': smile}
+def tentacle(u, v):
+    """It holds a roll of tape."""
+    r = np.hypot(u - 2, v + 3); arm = seg(u, v, (-10, 13), (-9, 4), 3.4, 3) | seg(u, v, (-9, 4), (-4, 0), 3, 2.6) | seg(u, v, (-4, 0), (1, -2), 2.6, 1.6)
+    return 'c8e0e8', [((r < 9.4) & (r > 3.6), 'e0b870'), ((r < 9.4) & (r > 8), '9c6c3c'), ((r < 5) & (r > 3.6), '9c6c3c'), (seg(u, v, (9, -8), (13, -11), 1.4), 'e0b870'), (arm, 'c04870'), (oval(u, v, -10.4, 9, 1.3, 1.3) | oval(u, v, -9, 4.6, 1.2, 1.2) | oval(u, v, -5.4, .8, 1, 1), 'ffc0d0')]
+
+
+def asleep(u, v):
+    """A sheep that has counted too far."""
+    wool = np.zeros(u.shape, bool)
+    for x, y, r in ((-7, 1, 5), (-2, -4, 5.4), (4, -2, 5), (3, 4, 5.4), (-4, 5, 5)): wool |= oval(u, v, x, y, r, r)
+    return '34406c', [((abs(u + 5) < 1.2) & (v > 7) & (v < 12) | (abs(u - 3) < 1.2) & (v > 7) & (v < 12), '3c304c'), (wool, 'f4f0f8'), (oval(u, v, 8, 1, 4, 5), '3c304c'), (seg(u, v, (6.6, 1), (10, 1), .7), 'ffffff'), *[(seg(u, v, (x, y), (x + s, y), .7) | seg(u, v, (x + s, y), (x, y + s), .7) | seg(u, v, (x, y + s), (x + s, y + s), .7), 'ffe08c') for x, y, s in ((5, -10, 3), (9.6, -13, 2.4))]]
+
+
+def barrel(u, v):
+    """It has a bung, and it leaks."""
+    cask = (abs(u) < 9.4 - (v / 10.6) ** 2 * 2.4) & (abs(v) < 10.6); hoop = cask & ((abs(v - 5.4) < 1) | (abs(v + 5.4) < 1))
+    return 'ccecdc', [(cask, 'b87844'), (cask & (abs(abs(u) - 4) < .5), '845030'), (hoop, '4c5468'), (seg(u, v, (1, 1), (3, 13), 1.3, 1.8), '3c98d8'), (oval(u, v, 0, 0, 2.6, 2.6), '4c2c20'), (oval(u, v, -.6, -.6, 1, 1), 'e8c080')]
+
+
+STICKERS = {'parcel': tentacle, 'mail': asleep, 'freight': barrel, 'square': ruler, 'alley': bucket, 'office': stamped, 'basic': hopper, 'fire': flame, 'wild': paw, 'ritual': bell, 'clockwork': cog, 'neon': bolt, 'shadow': nightcap, 'illusion': mask, 'mesmer': bubble, 'forest': mushroom, 'earth': shovel, 'frost': flake, 'storm': umbrella, '': smile}
 
 
 def lid(name):

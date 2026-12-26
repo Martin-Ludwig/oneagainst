@@ -12,6 +12,7 @@ import (
 type Words struct {
 	Lines []string // those still to come, with who says them
 	Age   time.Duration
+	key   string // how it is saved that they were heard
 }
 
 // Button is what the player has to do before it goes on, or empty.
@@ -26,10 +27,13 @@ func (w Words) Button() string {
 	return label
 }
 
+// next goes on to the line after this one.
+func (w *Words) next() { *w = Words{Lines: w.Lines[1:], key: w.key} }
+
 // skip ends the words, or goes to what the player has to do.
 func (r *Run) skip() {
 	for r.Speaking() && r.Words.Button() == "" {
-		r.Words = Words{Lines: r.Words.Lines[1:]}
+		r.Words.next()
 	}
 	if !r.Speaking() {
 		r.heard()
@@ -42,7 +46,7 @@ func wordsKey(a Area) string { return "words/" + a.ID }
 // speak starts the words of the boss if they are new to the player.
 func (r *Run) speak() {
 	if r.Enemy.Boss && !slices.Contains(r.game.Profile.Seen, wordsKey(r.Area)) {
-		r.Words = Words{Lines: r.Area.Words}
+		r.Words = Words{Lines: r.Area.Words, key: wordsKey(r.Area)}
 	}
 }
 
@@ -57,7 +61,7 @@ func (w Words) Line() (who, line string) {
 
 // hear goes on to the next line, and after the last to the fight.
 func (r *Run) hear() {
-	r.Words = Words{Lines: r.Words.Lines[1:]}
+	r.Words.next()
 	if !r.Speaking() {
 		r.heard()
 	}
@@ -65,9 +69,12 @@ func (r *Run) hear() {
 
 // heard ends the words, so that they do not come again.
 func (r *Run) heard() {
+	r.game.Profile.Seen = append(r.game.Profile.Seen, r.Words.key)
+	if r.Words.key == wordsKey(r.Area) {
+		r.Intro = introShown
+	}
 	r.Words = Words{}
-	r.Selected, r.Intro = 0, introShown
-	r.game.Profile.Seen = append(r.game.Profile.Seen, wordsKey(r.Area))
+	r.Selected = 0
 	r.game.save()
 }
 

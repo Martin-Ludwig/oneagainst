@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # Builds the browser version into dist/web.
 #
-# PREVIEW=1 shows what waits for a later version, see preview in core/finale.go.
 # Try it locally: web/build.sh && python3 -m http.server -d dist/web
 set -euo pipefail
 
@@ -12,7 +11,7 @@ cd "$ROOT"
 rm -rf "$OUT"
 mkdir -p "$OUT/icons" "$OUT/assets"
 
-GOOS=js GOARCH=wasm CGO_ENABLED=0 go build -trimpath -ldflags="-s -w ${PREVIEW:+-X oneagainst/core.preview=$PREVIEW}" -o "$OUT/app.wasm" .
+GOOS=js GOARCH=wasm CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o "$OUT/app.wasm" .
 
 # raylib itself comes prebuilt with raylib-go, the Go glue with the toolchain.
 RL="$(go list -m -f '{{.Dir}}' github.com/gen2brain/raylib-go/raylib)"

@@ -13,7 +13,7 @@ func kinds(foes []EnemyKind) int {
 
 // Nobody should fight the same one all the way to the boss.
 func TestEveryAreaHasManyFoes(t *testing.T) {
-	for _, a := range Areas {
+	for _, a := range allAreas {
 		if n := kinds(a.Foes()); n < 4 {
 			t.Errorf("%s has only %d kinds of foes", a.Place, n)
 		}
@@ -27,7 +27,7 @@ func TestEveryAreaHasManyFoes(t *testing.T) {
 
 func TestNobodyComesTwiceInARow(t *testing.T) {
 	g := NewGame(Options{})
-	for _, a := range Areas {
+	for _, a := range allAreas {
 		plans := []*Night{nil}
 		for i := range NightsOf(a.Set) {
 			plans = append(plans, &NightsOf(a.Set)[i])

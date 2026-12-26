@@ -60,7 +60,7 @@ func (p *Profile) happened() []string {
 // saying is what one hears in a town: about the latest that anybody there has
 // something to say about. If it is more than one thing, it changes with every foe.
 func (g *Game) saying(s *Spot) []string {
-	if g.Profile.Gone() {
+	if p := &g.Profile; p.Gone() && !p.beaten(depotAreas[0].ID) && s != depotDoor() {
 		return []string{textGone}
 	}
 	for _, what := range g.Profile.happened() {

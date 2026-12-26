@@ -33,8 +33,12 @@ func (s *scene) project(x, k float32) (px, py, size float32) {
 // is the light of what glows in the ground.
 func (s *scene) drawDepth(l *layers, place *scenery, sky, land, embers rl.Color, between func()) {
 	const skyTop = -30 // where the picture begins on the screen
+	far := l.far
+	if s.freed && l.home.ID > 0 {
+		far = l.home
+	}
 	x, y, size := s.project(-margin, 0)
-	rl.DrawTexturePro(l.far, whole(l.far), rl.Rectangle{
+	rl.DrawTexturePro(far, whole(far), rl.Rectangle{
 		X: x, Y: y + (skyTop-horizonY)*size, Width: (screenWidth + 2*margin) * size, Height: float32(l.far.Height) * pixel * size,
 	}, rl.Vector2{}, 0, sky)
 

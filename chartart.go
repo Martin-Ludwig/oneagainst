@@ -8,20 +8,21 @@ const chartSky = 196
 
 // chartPlanets are the planets, measured from their middles.
 var chartPlanets = map[string]frame{
+	"depot": {X: 105, Y: 323, W: 83, H: 85, Left: -40, Top: -43},
 	"green": {X: 1, Y: 197, W: 135, H: 124, Left: -61, Top: -74},
-	"dusk":  {X: 138, Y: 197, W: 89, H: 102, Left: -47, Top: -55},
-	"low":   {X: 1, Y: 323, W: 102, H: 97, Left: -50, Top: -53},
+	"dusk": {X: 138, Y: 197, W: 89, H: 102, Left: -47, Top: -55},
+	"low": {X: 1, Y: 323, W: 102, H: 97, Left: -50, Top: -53},
 }
 
 // chartVeils are the planets that nobody knows.
 var chartVeils = map[string]frame{
-	"plain": {X: 181, Y: 323, W: 66, H: 66, Left: -33, Top: -33},
-	"large": {X: 105, Y: 323, W: 74, H: 74, Left: -37, Top: -37},
-	"ring":  {X: 1, Y: 422, W: 76, H: 52, Left: -38, Top: -26},
-	"moon":  {X: 79, Y: 422, W: 61, H: 52, Left: -35, Top: -26},
-	"small": {X: 142, Y: 422, W: 40, H: 40, Left: -20, Top: -20},
+	"plain": {X: 1, Y: 422, W: 66, H: 66, Left: -33, Top: -33},
+	"large": {X: 190, Y: 323, W: 74, H: 74, Left: -37, Top: -37},
+	"ring": {X: 69, Y: 422, W: 76, H: 52, Left: -38, Top: -26},
+	"moon": {X: 147, Y: 422, W: 61, H: 52, Left: -35, Top: -26},
+	"small": {X: 210, Y: 422, W: 40, H: 40, Left: -20, Top: -20},
 }
 
-var chartShip = frame{X: 184, Y: 422, W: 46, H: 25, Left: -23, Top: -12}
+var chartShip = frame{X: 252, Y: 422, W: 46, H: 25, Left: -23, Top: -12}
 
-var chartMoon = frame{X: 232, Y: 422, W: 20, H: 20, Left: -10, Top: -10}
+var chartMoon = frame{X: 1, Y: 490, W: 20, H: 20, Left: -10, Top: -10}

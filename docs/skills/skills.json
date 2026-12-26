@@ -782,6 +782,33 @@
    "supplies": 8,
    "newVocabulary": [],
    "why": "Vierter Akt, drittes Gebiet: nur Daten."
+  },
+  {
+   "step": 17,
+   "set": "parcel",
+   "rank": 13,
+   "stages": 6,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Fünfter Akt, erstes Gebiet: nur Daten."
+  },
+  {
+   "step": 18,
+   "set": "mail",
+   "rank": 13,
+   "stages": 6,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Fünfter Akt, zweites Gebiet: nur Daten."
+  },
+  {
+   "step": 19,
+   "set": "freight",
+   "rank": 13,
+   "stages": 5,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Fünfter Akt, drittes Gebiet: nur Daten."
   }
  ],
  "sets": [
@@ -2274,6 +2301,205 @@
     ],
     "look": "Hamster mit Ärmelschonern und vollen Backen",
     "trick": "Der offene Schrank ist seine Schwäche"
+   }
+  },
+  {
+   "id": "parcel",
+   "name": "Parcels",
+   "playstyle": "Sicher verpackt: schnelle Schnitte, Polster und ein sehr schweres Paket.",
+   "palette": [
+    "#C89A5C",
+    "#FFF0C0",
+    "#7C94C8",
+    "#241C2C"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "parcel_wrap",
+      "parcel_heavy"
+     ],
+     "text": "Hinter dem Polster ist Zeit für das schwere Paket"
+    },
+    {
+     "skills": [
+      "parcel_heavy",
+      "office_form"
+     ],
+     "text": "Wer gebremst ist, kann nicht ausweichen"
+    }
+   ],
+   "area": {
+    "id": "moon_aisle",
+    "name": "The Moon Aisle",
+    "look": "Endlose graue Regale im Dunst. Zwischen zweien hängt ein Mond in Packpapier und leuchtet durch jede Ritze."
+   },
+   "enemies": [
+    {
+     "id": "crate",
+     "name": "Crate",
+     "hp": 140,
+     "power": 31,
+     "pauseMs": 600,
+     "skills": [
+      "parcel_opener",
+      "parcel_wrap",
+      "parcel_heavy"
+     ],
+     "look": "Eine schüchterne Kiste, aus der nur zwei Augen schauen",
+     "trick": "Zieht sich in sich selbst zurück"
+    }
+   ],
+   "guests": [
+    "label",
+    "pickpocket",
+    "clip"
+   ],
+   "boss": {
+    "id": "packer",
+    "name": "The Packer",
+    "hp": 245,
+    "power": 39,
+    "pauseMs": 500,
+    "skills": [
+     "parcel_opener",
+     "parcel_heavy"
+    ],
+    "look": "Krake mit acht Rollen Klebeband",
+    "trick": "Jeder Treffer reißt nur eine Schicht Papier ab"
+   }
+  },
+  {
+   "id": "mail",
+   "name": "Night Mail",
+   "playstyle": "Leise Post: zählen, warten und im richtigen Moment zurückschicken.",
+   "palette": [
+    "#8C7CD8",
+    "#FFE0A0",
+    "#F0ECFF",
+    "#1E1838"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "mail_label",
+      "mail_return"
+     ],
+     "text": "Erst ein Sprung in der Rüstung, dann alles zurück"
+    },
+    {
+     "skills": [
+      "mail_label",
+      "illusion_shard"
+     ],
+     "text": "Scherben finden jeden Sprung"
+    }
+   ],
+   "area": {
+    "id": "dream_aisle",
+    "name": "The Dream Aisle",
+    "look": "Regale voller Gläser mit warmem Licht. Es ist der einzige Gang, der atmet."
+   },
+   "enemies": [
+    {
+     "id": "label",
+     "name": "Label",
+     "hp": 115,
+     "power": 31,
+     "pauseMs": 450,
+     "skills": [
+      "mail_sheep",
+      "mail_label"
+     ],
+     "look": "Ein Etikett an einer Schnur, das etwas sucht",
+     "trick": "Klebt sich an und knackt die Rüstung"
+    }
+   ],
+   "guests": [
+    "rolling_ladder",
+    "soot_owl",
+    "lamplighter"
+   ],
+   "boss": {
+    "id": "stocktaker",
+    "name": "The Stocktaker",
+    "hp": 255,
+    "power": 43,
+    "pauseMs": 500,
+    "skills": [
+     "mail_sheep",
+     "mail_milk",
+     "mail_label",
+     "mail_return"
+    ],
+    "look": "Sehr großes Schaf mit Klemmbrett",
+    "trick": "Wer den siebten Zug macht, den überrennt die Herde"
+   }
+  },
+  {
+   "id": "freight",
+   "name": "Sea Freight",
+   "playstyle": "Mit der Strömung: Haken, Abkürzung und eine Welle, die Kraft gibt.",
+   "palette": [
+    "#2CA0B8",
+    "#D8FFF4",
+    "#E8A048",
+    "#0C2838"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "freight_short",
+      "freight_express"
+     ],
+     "text": "Hinter dem Schild gibt die Welle doppelt Kraft"
+    },
+    {
+     "skills": [
+      "freight_bottle",
+      "ritual_pact"
+     ],
+     "text": "Mit Rage heilt die Flasche mehr"
+    }
+   ],
+   "area": {
+    "id": "sea_cellar",
+    "name": "The Sea Cellar",
+    "look": "Tausende gleiche Kisten unter dem Depot, aus jeder tropft es ein wenig."
+   },
+   "enemies": [
+    {
+     "id": "rolling_ladder",
+     "name": "Rolling Ladder",
+     "hp": 130,
+     "power": 33,
+     "pauseMs": 500,
+     "skills": [
+      "freight_hook",
+      "freight_express"
+     ],
+     "look": "Eine Leiter auf Rädern mit unruhigen Knien",
+     "trick": "Groß, schnell und schlecht zu bremsen"
+    }
+   ],
+   "guests": [
+    "crate",
+    "deckhand",
+    "frozen_sailor"
+   ],
+   "boss": {
+    "id": "stopper",
+    "name": "The Stopper",
+    "hp": 265,
+    "power": 40,
+    "pauseMs": 600,
+    "skills": [
+     "freight_hook",
+     "freight_bottle",
+     "freight_express"
+    ],
+    "look": "Walross mit einem Korken auf jedem Stoßzahn",
+    "trick": "Sitzend hält er viel aus, in der Luft nichts"
    }
   }
  ],
@@ -8109,6 +8335,627 @@
      "follow": null,
      "impact": "Alle Helfer springen zugleich los.",
      "icon": "Four small ghosts crowded around one table."
+    }
+   ]
+  },
+  {
+   "id": "parcel_opener",
+   "set": "parcel",
+   "name": "Letter Opener",
+   "slot": "auto",
+   "text": "Three cuts, and the last one gives 2 energy.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Letter Opener",
+     "chargeMs": 500,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 6
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein schmaler, heller Schnitt von links nach rechts.",
+     "icon": "A slim silver letter opener."
+    },
+    {
+     "name": "Along the Fold",
+     "chargeMs": 500,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 6
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein zweiter Schnitt zurück, ein Papierstreifen löst sich.",
+     "icon": "A letter opener that slits an envelope."
+    },
+    {
+     "name": "Torn Open",
+     "chargeMs": 700,
+     "energy": 2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 9
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Der Umschlag springt auf und Schnipsel fliegen.",
+     "icon": "An envelope torn open with bits of paper."
+    }
+   ]
+  },
+  {
+   "id": "parcel_care",
+   "set": "parcel",
+   "name": "Care Package",
+   "slot": "heal",
+   "text": "Heal 18 and shake off one debuff.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Care Package",
+     "chargeMs": 700,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 18
+      },
+      {
+       "do": "cleanse",
+       "amount": 1
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 6
+       }
+      ],
+      "text": "A hit heals 6."
+     },
+     "impact": "Ein kleines Paket fällt dem Helden in die Hände und leuchtet warm auf.",
+     "icon": "A small parcel with a heart as its stamp."
+    }
+   ]
+  },
+  {
+   "id": "parcel_wrap",
+   "set": "parcel",
+   "name": "Bubble Wrap",
+   "slot": "free",
+   "text": "Shield 14 at once.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Bubble Wrap",
+     "chargeMs": 0,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 14,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 5,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives you Shield 5."
+     },
+     "impact": "Luftpolster legen sich um den Helden, ein paar platzen leise.",
+     "icon": "A sheet of clear bubble wrap."
+    }
+   ]
+  },
+  {
+   "id": "parcel_heavy",
+   "set": "parcel",
+   "name": "Heavy Parcel",
+   "slot": "free",
+   "text": "Drop it on the foe for 24.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Heavy Parcel",
+     "chargeMs": 1100,
+     "energy": -4,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 24
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 12
+       }
+      ],
+      "text": "A hit does 12 more."
+     },
+     "impact": "Ein riesiges Paket fällt von oben, der Boden staubt.",
+     "icon": "A huge parcel in the air above its own shadow.",
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "slow",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "A slowed foe takes 8 more."
+     }
+    }
+   ]
+  },
+  {
+   "id": "mail_sheep",
+   "set": "mail",
+   "name": "Counting Sheep",
+   "slot": "auto",
+   "text": "The third sheep jumps the hardest.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "One Sheep",
+     "chargeMs": 450,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 4
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein kleines Schaf aus Licht hüpft über den Gegner.",
+     "icon": "One small sheep that jumps."
+    },
+    {
+     "name": "Two Sheep",
+     "chargeMs": 450,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 6
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Zwei Schafe hüpfen hintereinander.",
+     "icon": "Two small sheep that jump."
+    },
+    {
+     "name": "Three Sheep",
+     "chargeMs": 650,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 13
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Drei Schafe, und das letzte landet mitten auf dem Gegner.",
+     "icon": "Three sheep, the last one very round."
+    }
+   ]
+  },
+  {
+   "id": "mail_milk",
+   "set": "mail",
+   "name": "Warm Milk",
+   "slot": "heal",
+   "text": "Heal 14 and Shield 8 at once.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 12,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Warm Milk",
+     "chargeMs": 0,
+     "energy": -3,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 14
+      },
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 8,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "gain_energy",
+        "amount": 1
+       }
+      ],
+      "text": "Any other skill gives 1 energy."
+     },
+     "impact": "Ein Becher dampft, ein heller Schimmer legt sich um den Helden.",
+     "icon": "A mug of milk with a curl of steam.",
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "cracked",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 5
+       }
+      ],
+      "text": "If the foe is cracked, heal 5 more."
+     }
+    }
+   ]
+  },
+  {
+   "id": "mail_label",
+   "set": "mail",
+   "name": "Address Label",
+   "slot": "free",
+   "text": "Hit for 5. Cracks armour.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 5,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Address Label",
+     "chargeMs": 0,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 5
+      },
+      {
+       "do": "apply",
+       "status": "cracked",
+       "amount": 1,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein Etikett klatscht auf den Gegner und bekommt einen Sprung.",
+     "icon": "A paper label with a red border and a string.",
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "self",
+       "status": "shield",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "apply",
+        "status": "cracked",
+        "amount": 1,
+        "to": "foe"
+       }
+      ],
+      "text": "With a Shield it cracks once more."
+     }
+    }
+   ]
+  },
+  {
+   "id": "mail_return",
+   "set": "mail",
+   "name": "Back to Sender",
+   "slot": "free",
+   "text": "Hit for 14. During a big move: 20 more.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Back to Sender",
+     "chargeMs": 1000,
+     "energy": -4,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 14
+      }
+     ],
+     "bonus": [
+      {
+       "if": {
+        "is": "foe_big_move"
+       },
+       "effects": [
+        {
+         "do": "damage",
+         "amount": 20
+        }
+       ]
+      }
+     ],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "gain_energy",
+        "amount": 2
+       }
+      ],
+      "text": "A hit gives 2 energy."
+     },
+     "impact": "Ein roter Pfeil wirft alles zurück, was der Gegner gerade holt.",
+     "icon": "An envelope with a red arrow that points back."
+    }
+   ]
+  },
+  {
+   "id": "freight_hook",
+   "set": "freight",
+   "name": "Boat Hook",
+   "slot": "auto",
+   "text": "A pull and a push.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Boat Hook",
+     "chargeMs": 700,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 8
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Der Haken zieht den Gegner ein Stück heran.",
+     "icon": "A boat hook with a brass tip."
+    },
+    {
+     "name": "Push Off",
+     "chargeMs": 700,
+     "energy": 2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 11
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Und stößt ihn wieder weg, Wasser spritzt.",
+     "icon": "A boat hook that pushes off a pier."
+    }
+   ]
+  },
+  {
+   "id": "freight_bottle",
+   "set": "freight",
+   "name": "Message Bottle",
+   "slot": "heal",
+   "text": "Heal 17.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 12,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Message Bottle",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 17
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "auto",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "The basic attack does 8 more."
+     },
+     "impact": "Eine Flasche rollt heran, der Zettel darin leuchtet.",
+     "icon": "A green bottle with a rolled letter.",
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "self",
+       "status": "rage",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 6
+       }
+      ],
+      "text": "With Rage, heal 6 more."
+     }
+    }
+   ]
+  },
+  {
+   "id": "freight_short",
+   "set": "freight",
+   "name": "Shortcut",
+   "slot": "free",
+   "text": "Shield 10. Cooldowns run 5 seconds shorter.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 10,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Shortcut",
+     "chargeMs": 0,
+     "energy": -3,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 10,
+       "to": "self"
+      },
+      {
+       "do": "speed_cooldowns",
+       "seconds": 5
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "gain_energy",
+        "amount": 1
+       }
+      ],
+      "text": "Any other skill gives 1 energy."
+     },
+     "impact": "Eine kleine Tür geht im Boden auf, der Held ist schon da.",
+     "icon": "A tiny door in a wall of crates."
+    }
+   ]
+  },
+  {
+   "id": "freight_express",
+   "set": "freight",
+   "name": "Express",
+   "slot": "free",
+   "text": "Hit for 17 and gain 1 Rage.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Express",
+     "chargeMs": 800,
+     "energy": -4,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 17
+      },
+      {
+       "do": "apply",
+       "status": "rage",
+       "amount": 1,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Eine Welle trägt den Helden quer durch den Ring.",
+     "icon": "A parcel with wings of spray.",
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "self",
+       "status": "shield",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "apply",
+        "status": "rage",
+        "amount": 1,
+        "to": "self"
+       }
+      ],
+      "text": "With a Shield, 1 more Rage."
+     }
     }
    ]
   }
