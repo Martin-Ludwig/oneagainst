@@ -60,6 +60,8 @@ Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, e
 | 42 | Akt 1: Erreichbarkeit der Challenges und Achievements als Test (`core/challenge_test.go`, `core/balance_test.go`), klarere Story-Texte (nur Texte in `core/content.go`) | Projekt, `claude/project-thread-odwmqx` | fertig 26.12.2026, 0.42.0 |
 | 43 | Akt 1 weiter polieren: abwechslungsreichere Wiederholungen in Graveyard und Midnight Tower, Kurve bei Cinder Works und Jungle, je eine Überraschung im Kampf für Cinder Works und Midnight Tower (`core/run.go`, `core/enemy.go`, `core/skills.json`, `core/content.go`, `fight.go`, `scene.go`) | Projekt, `claude/project-thread-odwmqx` | fertig 26.12.2026, 0.43.0 |
 | 44 | Zweiter Akt, Schritt für Schritt (Achtung, Spoiler: Martin nichts davon verraten). Zuerst: zweite Welt mit Karte, Wechsel mit L und R, Ankunft, erstes Gebiet, Währung aus Quests, erster Edelstein (`core/content.go`, `core/map.go`, `core/challenge.go`, `core/quest.go`, `core/village.go`, `core/ship.go`, `core/story.go`, `core/gem.go`, `map.go`, `village.go`, `ship.go`, `world.go`, `art/`) | Projekt, `claude/project-thread-27rl5v` | belegt 26.12.2026 |
+| 45 | Händler: nur Vorräte und Schrott, Splitter erst mit ihrem Edelstein, Schrott verkaufen (`core/village.go`, `village.go`, `core/content.go`) | Projekt, `claude/project-thread-6km57o` | belegt 26.12.2026 |
+| 46 | Jeder Rang kommt einen Lauf früher (`core/content.go`, `core/profile.go`) | Projekt, `claude/project-thread-odwmqx` | fertig 26.12.2026, 0.43.1 |
 
 Höchstens zwei Gebiete gleichzeitig. Aufgabe 1 zuerst, denn jedes weitere Gebiet macht den Start sonst schwerer.
 
