@@ -41,7 +41,9 @@ func (h *hud) story(s *core.Story, view *scene) {
 	}
 
 	if slide.Button != "" {
-		h.deed(s.Buttons[0])
+		for _, b := range s.Buttons {
+			h.deed(b)
+		}
 		return
 	}
 	if len(s.Buttons) > 1 {
