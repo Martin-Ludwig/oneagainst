@@ -37,6 +37,7 @@ type Run struct {
 	Tide   *Tide   // nil anywhere but on the world that has them
 	Stamps *Stamps // nil anywhere but where rules are stamped
 	Ring   *Ring   // the helpers beside it, nil anywhere but in the last world of the first saga
+	Lid    *Lid    // on the crate, nil anywhere but in the finale on the market
 	Hall   *Hall   // the audience, nil anywhere but in the opera at night
 
 	Turn  int   // grows whenever another enemy steps up within a stage
@@ -124,6 +125,10 @@ func (r *Run) open() {
 		r.Enemy.floor = r.Enemy.MaxHP * tiredAt / 100
 		r.say(textBeLoud)
 	}
+	if a.Lid {
+		r.Lid = &Lid{}
+		r.Enemy.floor = r.Enemy.MaxHP / 3
+	}
 	if a.Rescue {
 		r.Enemy.floor = r.Enemy.MaxHP * endsAt / 100
 	}
@@ -147,6 +152,7 @@ func (r *Run) nextStage() {
 
 // meet leaves a new enemy only what is known here.
 func (r *Run) meet() {
+	r.Hero.Whistle = r.Enemy.Whistle
 	r.Enemy.Tide, r.Enemy.Weather = r.Tide, r.Hero.Weather
 	r.lay()
 	l := r.game.Profile.lore()
@@ -279,8 +285,10 @@ func (r *Run) leave() {
 	home := func() { g.openPack(area) } // after a scene the evening can wait
 	switch {
 	case r.part != nil:
-		g.showFound(r.part, func() {
-			g.tellOnce(append(g.Profile.afterwards(), g.Profile.visits()...), func() { g.showLessons(r.Area, home) })
+		g.tellOnce([]Scene{r.part.Before}, func() {
+			g.showFound(r.part, func() {
+				g.tellOnce(append(g.Profile.afterwards(), g.Profile.visits()...), func() { g.showLessons(r.Area, home) })
+			})
 		})
 	case r.won() && r.Area.Duel && !r.game.Profile.saw(WorldOf(r.Area).Ending): // the ship leaves, and in town one sees it
 		g.tellOnce([]Scene{WorldOf(r.Area).Ending}, func() {
@@ -385,6 +393,10 @@ func (r *Run) advance(dt time.Duration) {
 		}
 	}
 
+	if r.Lid != nil && r.Lid.Open {
+		r.shut(dt)
+		return
+	}
 	low := hero.HP*4 < hero.MaxHP
 	// The hero acts first; whoever falls does not strike back.
 	r.game.autoAttack(hero, &enemy.Fighter)
@@ -410,6 +422,9 @@ func (r *Run) advance(dt time.Duration) {
 
 	if r.Hall != nil && hero.Alive() {
 		r.listen(dt)
+	}
+	if r.Lid != nil && hero.Alive() {
+		r.blow(dt)
 	}
 	if r.Ring != nil {
 		r.cheer(dt)

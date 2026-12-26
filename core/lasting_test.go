@@ -81,7 +81,13 @@ func TestLastingPowerOfAnInterval(t *testing.T) {
 // before it wakes up, so it leaves something behind from the start.
 func TestSkillsLeaveSomethingFromTheStart(t *testing.T) {
 	l := knowing(func(string) bool { return false })
-	for _, a := range Areas {
+	last := 0 // area that teaches an effect, everything is known after it
+	for i, a := range Areas {
+		if a.Teaches != noStatus {
+			last = i
+		}
+	}
+	for _, a := range Areas[:last+1] {
 		for _, s := range Skills {
 			if s.Set != a.ID || s.Slot == Auto || !s.ready(l) {
 				continue

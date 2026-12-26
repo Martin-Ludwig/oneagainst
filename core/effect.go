@@ -127,6 +127,9 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 	case foe.Has(Decoy) > 0:
 		foe.use(Decoy)
 		l.Missed = true
+	case foe.Scarf:
+		foe.Scarf = false
+		l.Missed = true
 	case foe.mimics && repeated && f.ruled(NoRepeats):
 		l.Missed, l.Bounced = true, true
 	}
@@ -157,6 +160,9 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 			f.do(t, foe)
 		}
 	}
+	if !l.Missed && !broke && f.tips(m, foe) {
+		broke, l.Resisted = true, false
+	}
 	if hit {
 		f.drop(Veil)
 		if foe.mimics {
@@ -180,6 +186,7 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 	d.Hardest = max(d.Hardest, l.Damage)
 	if !l.Missed {
 		d.Landed++
+		f.cued()
 		if early {
 			d.Clean++
 		}
@@ -394,5 +401,5 @@ func (f *Fighter) factor(foe *Fighter) float64 {
 			product *= seatedHits
 		}
 	}
-	return product
+	return product * f.turn()
 }

@@ -19,11 +19,14 @@ func TestChallengesAreWellFormed(t *testing.T) {
 			t.Errorf("%s has %d challenges, the briefing shows 5", a.Place, len(a.Challenges))
 		}
 		first := "Beat the " + strings.TrimPrefix(a.Boss.Name, "The ")
-		if a.Duel || strings.HasPrefix(a.Boss.Name, "Miss ") { // a name of its own
+		if a.Duel || strings.HasPrefix(a.Boss.Name, "Miss ") || strings.HasPrefix(a.Boss.Name, "Sir ") { // a name of its own
 			first = "Beat " + a.Boss.Name
 		}
 		if a.Hall {
 			first = "Put " + a.Boss.Name + " to sleep"
+		}
+		if a.Lid {
+			first = "Shut the lid" // she cannot be beaten
 		}
 		if a.Challenges[0].Goal.Text != first {
 			t.Errorf("%s: %q, but the boss is %s", a.Place, a.Challenges[0].Goal.Text, a.Boss.Name)

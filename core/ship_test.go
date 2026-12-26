@@ -39,6 +39,10 @@ func TestAPartIsFoundOnce(t *testing.T) {
 		}
 		beat(t, g, i)
 		tap(t, g, textContinue)
+		if _, ok := g.Screen.(*Story); ok && part.Before.Key != "" { // something happens first
+			wait(g, slideAfter+frame)
+			g.Update(Input{Back: true}, 0)
+		}
 		f, ok := g.Screen.(*Discovery)
 		if !ok || f.Part != part {
 			t.Fatalf("%s: no scene after the first victory, but %T", part.Name, g.Screen)

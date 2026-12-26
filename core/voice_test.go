@@ -11,7 +11,7 @@ import (
 
 // Whoever speaks in a text is known, so that the name gets its color.
 func TestEverySpeakerIsKnown(t *testing.T) {
-	silent := []string{"Log", "Next"} // nobody speaks here
+	silent := []string{"Log", "Next", "Rule 13"} // nobody speaks here
 	files, err := filepath.Glob("*.go")
 	if err != nil {
 		t.Fatal(err)

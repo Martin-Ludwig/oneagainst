@@ -25,6 +25,8 @@ type Skill struct {
 	Stages   []Move
 
 	Drawer bool `json:"-"` // of the last foe of the first saga: an interruption empties it for good
+	Loose  bool `json:"-"` // a big move that costs energy stops it like an interruption, see august.go
+	Knits  bool `json:"-"` // it brings a shield while it loads
 }
 
 // The kinds of skills. The data knows only the first three. Free ones are Elite
