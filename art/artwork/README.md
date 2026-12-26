@@ -9,7 +9,8 @@ Einmalig: `pip install scipy numba opencv-python-headless`
 - `trace.py`: ein kleiner Raytracer. Die Farbe einer Fläche mischt das Licht nicht frei, es wählt sie aus der Farbreihe des Materials, darum sehen die Bilder gemalt aus und passen zum Spiel.
 - `model.py`: nimmt eine Figur oder ein Ding aus `art/` als 3D-Modell auf und stellt es in die Szene.
 - `people.py`: Tau und Riva, feiner als im Kampf, mit Händen, Blick und Mund je Pose. `cast` holt jede andere Figur in einer ihrer Posen.
+- `craft.py`: das Schiff und seine Teile mit einzelnen Blechen, Nieten, Rohren und Räumen hinter den Fenstern. Umriss, Farben und Maße kommen von `../ship.py`.
 - `sets.py`: Himmel, Wolken, Boden, Gras, Bäume, Dampf und die letzte Farbstimmung.
-- `act1.py`: die Bilder. Ein neuer Akt bekommt eine eigene Datei mit `PICTURES`.
+- `act1.py`: die Bilder. `cover` ist flach wie ein Plakat gedruckt (`flat`, `pencil`), die Szenen sind räumlich. Ein neuer Akt bekommt eine eigene Datei mit `PICTURES`.
 
 Bilder späterer Akte verraten die Story, also gehören sie ins Story-Dokument und nicht in Nachrichten an Martin.
