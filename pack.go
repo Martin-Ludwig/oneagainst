@@ -57,6 +57,7 @@ func (h *hud) action(label string, a core.Rect, usual bool) {
 	rows := lines(label, z, w-16)
 	if len(rows) > 1 || textWidth(label, z) > w-16 {
 		z = 3
+		rows = lines(label, z, w-16)
 	}
 	at := y + height/2 - (float32(len(rows))*10-3)*z/2
 	for _, row := range rows {

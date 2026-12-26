@@ -116,5 +116,6 @@ def paint(open_way=True, shared=False):
     s.glow(240, 92, 46, 'ffd888', .20); s.glow(100, 84, 40, 'ffd888', .14); return s.a
 
 
-FINDS = dict(key=("..............", "...ooooo......", "..oYYYYYo.....", ".oYYoooYYo....", ".oYo...oYoooo.", ".oYo...oYYYYYo", ".oYYoooYYoYoYo", "..oYYYYYo.o.o.", "...ooooo......", "..............", ".............."),
+FINDS = dict(blank=("..............", "..oooooooooo..", ".oYYYbbYYYYo..", "oYYYYbbYYYYYo.", "oooooooooooooo", "oLLLLbbLLLLLLo", "oLWWWbbLLLLLLo", "oLWWWbbLLLLLLo", "oLLLLbbLLLLLLo", "oLLLLbbLLLLLLo", "oooooooooooooo"),
+             numbers=("..oooooooo....", ".oBBBBBBBBo...", ".oBWWWWWWBo...", ".oBWkWkkWBo...", ".oBWkWkWWBo...", ".oBWWWWWWBo...", ".oBBBBBBBBo...", "..oWWWWWo.....", "..oWkkkWo.....", "..oWWWWWo.....", "...ooooo......"),
              note=("..ooooooooo...", "..oWWWWWWWo...", "..oWkkkkkWo...", "..oWWWWWWWo...", "..oWkkkkWWo...", "..oWWWWWWWo...", "..oWkkkkkWo...", "..oWWWWWWWo...", "..oWWWWWWGo...", "..ooooooooo...", ".............."))

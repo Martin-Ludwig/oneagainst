@@ -212,7 +212,7 @@ def closer(open_=False):
     f32(s); s.vignette(); dark(s, 428, 456, .3); return s
 
 
-def undone(): return closer(True)
+def undone(f=closer): return f(True)
 
 
 def hand(text, size, slant=.24):
@@ -308,4 +308,24 @@ def door():
     big(s, made(100, 116, frame, 14, 8), 250, 400, 3); big(s, of(inspector, 'idle', 1, plain=1, handN=(33, 50, 22), handF=(24, 34, -18), aimN=0.), 424, 408, 3); big(s, tau('rest', 1, nod=-6), 72, 410, 3); s.vignette(); dark(s, 412, 440, .2); return s
 
 
-ALL = ('shelf', 'hands', 'snailhouse', 'slide', 'five', 'three', 'full', 'closer', 'undone', 'note', 'silent', 'again', 'wall_', 'three_parcels', 'door')
+def logbook():
+    """The page of the log book that has no case. Nobody has signed the note on it."""
+    from story_rounds import page
+    return page(soften(place('wait', rays=.4, far='lone_far'), 5), 'No case', 'One apology', lambda s: note_(s, 196, 146, 326, 260, ('I am sorry,', 'I should have', 'moved over.'), 8, 28, 178), 'Delivered')
+
+
+def lifted(still, by, top, bottom):
+    """The same higher, because words and buttons lie below it."""
+    def paint():
+        s = still(); s.a = np.concatenate([s.a[by:], np.repeat(s.a[-8:], by // 8 + 1, 0)[:by]]).astype(np.float32); dark(s, top, bottom, .14); return s
+    return paint
+
+
+three = lifted(three, 120, 340, 392); three_parcels = lifted(three_parcels, 88, 336, 392); closer_, undone_ = closer, undone; closer = lifted(closer_, 72, 372, 408); undone = lifted(undone_, 72, 372, 408)
+for n in ('shelf', 'hands', 'snailhouse', 'slide', 'five', 'full', 'silent', 'again'): globals()[n] = lifted(globals()[n], 36, 366, 400)      # two lines are said here
+
+
+# The stills carry the keys of their slides.
+NAMES = dict(post_shelf='shelf', post_hands='hands', post_house='snailhouse', post_slide='slide', post_five='five', post_three='three', post_full='full', post_closer='closer', post_undone='undone', post_note='note',
+             post_silent='silent', post_again='again', post_wall='wall_', post_parcels='three_parcels', post_logbook='logbook')
+ALL = tuple(NAMES)

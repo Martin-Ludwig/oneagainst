@@ -104,11 +104,11 @@ var postAreas = []Area{
 }
 
 func derail(n int) Goal {
-	return Goal{"Throw Night Mail off the rails twice", func(r *Run) bool { return r.Hero.Deeds.Derailed >= n }, noStatus}
+	return Goal{"Derail Night Mail twice", func(r *Run) bool { return r.Hero.Deeds.Derailed >= n }, noStatus}
 }
 
 func stopBothEnds() Goal {
-	return Goal{"Stop a move at both ends of the String", func(r *Run) bool { return r.Hero.Deeds.Ends == 3 }, noStatus}
+	return Goal{"Stop both ends of the String", func(r *Run) bool { return r.Hero.Deeds.Ends == 3 }, noStatus}
 }
 
 // postNights are what else goes on there.
@@ -206,7 +206,7 @@ var (
 	postEnding = Scene{Key: "for_everybody", Slides: []Slide{
 		{Key: "post_closer", Lines: []string{"Tau: It is for everybody, so everybody looks."}, Button: textOpenIt},
 		{Key: "post_undone"},
-		{Key: "post_note", Lines: []string{"On the note: I am sorry, I should have moved over."}},
+		{Key: "post_note"},
 		{Key: "post_silent", Lines: []string{"Quarry King: So it was for me.", "Miss Beige: No, dear, it was for me."}},
 		{Key: "post_again", Lines: []string{"Tau: Who wrote it?", "Riva: I think that is why it has no name."}},
 		{Key: "post_wall"},

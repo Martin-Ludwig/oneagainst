@@ -23,13 +23,14 @@ var mapTurns = [...]rl.Rectangle{
 
 // mapAxles are where their middles are.
 var mapAxles = map[string]rl.Vector2{
-	"green":  {X: 171, Y: 129},
-	"dusk":   {X: 100, Y: 63},
-	"low":    {X: 60, Y: 107},
-	"case":   {X: 113, Y: 93},
-	"depot":  {X: 150, Y: 60},
-	"august": {X: 118, Y: 106},
-	"guffaw": {X: 150, Y: 39},
+	"green":      {X: 171, Y: 129},
+	"dusk":       {X: 100, Y: 63},
+	"low":        {X: 60, Y: 107},
+	"case":       {X: 113, Y: 93},
+	"depot":      {X: 150, Y: 60},
+	"august":     {X: 118, Y: 106},
+	"guffaw":     {X: 150, Y: 39},
+	"postoffice": {X: 110, Y: 25},
 }
 
 // mapHero is the hero, small.
@@ -78,6 +79,9 @@ var mapFinds = map[string]rl.Rectangle{
 	"beachtowel": {X: 0, Y: 232, Width: 14, Height: 8},
 	"coaster":    {X: 285, Y: 197, Width: 14, Height: 11},
 	"mirrors":    {X: 300, Y: 197, Width: 14, Height: 11},
+	"blank":      {X: 285, Y: 197, Width: 14, Height: 11},
+	"numbers":    {X: 300, Y: 197, Width: 14, Height: 11},
+	"note":       {X: 0, Y: 232, Width: 14, Height: 11},
 }
 
 // mapFresh are the same as long as nobody looked at them.
@@ -114,4 +118,7 @@ var mapFresh = map[string]rl.Rectangle{
 	"beachtowel": {X: 49, Y: 232, Width: 16, Height: 10},
 	"coaster":    {X: 0, Y: 232, Width: 16, Height: 13},
 	"mirrors":    {X: 17, Y: 232, Width: 16, Height: 13},
+	"blank":      {X: 15, Y: 232, Width: 16, Height: 13},
+	"numbers":    {X: 32, Y: 232, Width: 16, Height: 13},
+	"note":       {X: 49, Y: 232, Width: 16, Height: 13},
 }

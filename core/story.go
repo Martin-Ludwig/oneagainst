@@ -69,6 +69,9 @@ type Scene struct {
 // saw reports whether the player has seen the scene.
 func (p *Profile) saw(s Scene) bool { return p.has(s.Key) }
 
+// Over reports whether the ending of a world was told.
+func (p *Profile) Over(w *World) bool { return w.Ending.Key != "" && p.saw(w.Ending) }
+
 func (p *Profile) has(scene string) bool { return slices.Contains(p.Seen, scene) }
 
 // met reports whether the first finale has shown who the other one is.
