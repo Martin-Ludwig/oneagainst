@@ -10,6 +10,8 @@ Einmalig: `pip install scipy numba opencv-python-headless`
 - `model.py`: nimmt eine Figur oder ein Ding aus `art/` als 3D-Modell auf und stellt es in die Szene.
 - `people.py`: Tau und Riva, feiner als im Kampf, mit Händen, Blick und Mund je Pose. `cast` holt jede andere Figur in einer ihrer Posen.
 - `craft.py`: das Schiff und seine Teile mit einzelnen Blechen, Nieten, Rohren und Räumen hinter den Fenstern. Umriss, Farben und Maße kommen von `../ship.py`.
+- `sheet.py`: die Referenzblätter zu Tau, Riva und den Bossen von Akt 1 (`python3 art/artwork/sheet.py <Ordner>`), nach jeder Änderung an einem Modell neu erzeugen.
+- `covers.py`: die Cover der Akte nach dem ersten (Spoiler, dem Auftraggeber nicht zeigen).
 - `sets.py`: Himmel, Wolken, Boden, Gras, Bäume, Dampf und die letzte Farbstimmung.
 - `act1.py`: die Bilder. `cover` ist flach wie ein Plakat gedruckt (`flat`, `pencil`), die Szenen sind räumlich. Ein neuer Akt bekommt eine eigene Datei mit `PICTURES`.
 
