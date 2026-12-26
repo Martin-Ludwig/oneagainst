@@ -37,13 +37,17 @@ func (p *Profile) missed() []Scene {
 
 // afterwards are the scenes that a run leads to, whatever its area was: the first one of
 // all, and the end of the quarrel for whoever had finished that act before there was one,
-// so that a run lies between the two.
+// so that a run lies between the two. In Whitecap something lies on the deck afterwards.
 func (p *Profile) afterwards() []Scene {
 	if p.alone() {
 		return []Scene{firstFist}
 	}
+	var scenes []Scene
 	if p.saw(quarrel) && p.has(chairs) {
-		return []Scene{lateMakeUp.late()}
+		scenes = append(scenes, lateMakeUp.late())
 	}
-	return nil
+	if p.saw(augustArrival) {
+		scenes = append(scenes, boardParcel)
+	}
+	return scenes
 }

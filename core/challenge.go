@@ -43,6 +43,8 @@ type Deeds struct {
 	Torn       int // layers of paper
 	Trampled   int // times the herd ran over the fighter
 	Aloft      int // hits on a foe who was off its seat
+	Bites      int // carrots that were knocked out of a paw
+	Cued       int // moves that landed right after the whistle
 	Loud       int // perfects, interruptions, big moves that landed and follow-ups used
 }
 
@@ -50,7 +52,7 @@ type Deeds struct {
 // is checked, so the two cannot differ.
 
 func beatBoss(name string) Goal {
-	if !strings.HasPrefix(name, "Miss ") {
+	if !strings.HasPrefix(name, "Miss ") && !strings.HasPrefix(name, "Sir ") {
 		name = "the " + strings.TrimPrefix(name, "The ")
 	}
 	return Goal{"Beat " + name, (*Run).won, noStatus}
@@ -211,6 +213,9 @@ func (p *Profile) Here() *World {
 
 // Ahead is the world that the ship can fly to for the first time, nil if there is none.
 func (p *Profile) Ahead() *World {
+	if p.home() != nil { // the story still goes on where the player is
+		return nil
+	}
 	for i := range Worlds {
 		if w := &Worlds[i]; !p.Arrived(w) && p.beaten(w.After) {
 			return w

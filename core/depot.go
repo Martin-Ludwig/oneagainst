@@ -72,6 +72,7 @@ func (f *Fighter) lapse() {
 		return
 	}
 	f.empty()
+	f.spill()
 	f.forget()
 	f.Lost.Broken = true
 	f.Bar.interrupt()
@@ -129,6 +130,7 @@ func (e *Enemy) house(dt time.Duration, hero *Fighter, rng *rand.Rand) {
 			e.remark(textSeated)
 		}
 	}
+	e.host(hero)
 	if e.freed > e.told {
 		e.told = e.freed
 		e.line = textDrawerFree

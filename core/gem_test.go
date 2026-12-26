@@ -129,7 +129,7 @@ func TestOldPackHoldsMaterial(t *testing.T) {
 // Gems should help, but no single one may decide a run.
 // go test ./core -run GemBalance -v shows by how much.
 func TestGemBalance(t *testing.T) {
-	const runs = 24
+	const runs = 12 // in each of more than twenty areas
 	measure := func(gems [4]string) float64 {
 		b := bots[1]
 		b.beaten = Places()

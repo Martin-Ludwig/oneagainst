@@ -1,6 +1,6 @@
 # The Adventures of Tau & Riva: Skills
 
-125 Skills in 19 Sets, 144 Stufen (so viele Bilder), 69 Gegner. Alles baut auf denselben 16 Zuständen auf, deshalb bleibt jeder Skill reine Datei.
+139 Skills in 22 Sets, 159 Stufen (so viele Bilder), 76 Gegner. Alles baut auf denselben 16 Zuständen auf, deshalb bleibt jeder Skill reine Datei.
 
 Als Erstes bauen: **Basic + Fire**. Die Reihenfolge danach steht am Ende.
 
@@ -10,14 +10,14 @@ Diese Datei entsteht aus `skills.json` (`python3 render.py`). Dort ändern, hier
 
 | Slot | Regel | Auswahl |
 |---|---|---|
-| 1 | Autoangriff. Kostet nie etwas, gibt Kraft | 22 |
-| 2 | Heilt immer, manchmal mit Schaden. Kosten frei | 23 |
-| 3 und 4 | Alles andere | 80 |
+| 1 | Autoangriff. Kostet nie etwas, gibt Kraft | 25 |
+| 2 | Heilt immer, manchmal mit Schaden. Kosten frei | 26 |
+| 3 und 4 | Alles andere | 88 |
 
-- **Combo:** denselben Skill mehrmals hintereinander benutzen. 112 Skills haben keine, 7 haben zwei Stufen, 6 haben drei oder vier.
+- **Combo:** denselben Skill mehrmals hintereinander benutzen. 125 Skills haben keine, 8 haben zwei Stufen, 6 haben drei oder vier.
 - **Bleibt oben:** die letzte Stufe wiederholt sich, solange man dranbleibt.
 - **Passiv:** 24 Skills wirken schon dadurch, dass sie ausgerüstet sind, und haben trotzdem einen Knopf.
-- **Sofort:** 31 Skills laufen ohne Balken, dafür mit Abklingzeit (CD).
+- **Sofort:** 34 Skills laufen ohne Balken, dafür mit Abklingzeit (CD).
 
 ## Vokabular
 
@@ -936,6 +936,115 @@ Tausende gleiche Kisten unter dem Depot, aus jeder tropft es ein wenig.
 | **Rolling Ladder**<br>Eine Leiter auf Rädern mit unruhigen Knien | 130 Leben<br>33 % Power<br>0,5 s Pause | Boat Hook, Express | Groß, schnell und schlecht zu bremsen |
 | Boss: **The Stopper**<br>Walross mit einem Korken auf jedem Stoßzahn | 265 Leben<br>40 % Power<br>0,6 s Pause | Boat Hook, Message Bottle, Express | Sitzend hält er viel aus, in der Luft nichts |
 
+## Hundred Doors
+
+**Klopfen, wärmen, abladen: Wer langsam ist, bekommt die ganze Ladung.**
+
+Farben: `#7C9CE0` `#F8FCFF` `#E8B848` `#24305C`
+
+| Skill | Slot | Zeit, Kraft | Text im Spiel |
+|---|---|---|---|
+| **Hand Shovel** | 1 Auto<br>Einzeln | 0,9 s<br>Kraft +2 | A small shovel with a long swing. |
+| **Soup to Go** | 2 Heilung<br>Einzeln | 0,8 s<br>Kraft −2<br>CD 10 s | Heal 17.<br>*Next: Any other skill gives Shield 6.* |
+| **Snow Load** | 3/4 Frei<br>Einzeln | 1,2 s<br>Kraft −5 | Hit for 24. Slow for 3 seconds.<br>*Link: If the foe is slow, 8 more damage.*<br>*Next: A hit does 8 more.* |
+| **Knock Knock** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −3<br>CD 9 s | Interrupts and dazes the foe.<br>*Link: If the foe is cracked, hit for 8.*<br>*Next: A hit gives 2 energy.* |
+| **Doormat** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −2<br>CD 9 s | Shield 22.<br>*This fight: Whoever hits you is slow for 2 seconds, every 4 seconds.* |
+
+**Was man beim Treffer sieht**
+
+- **Hand Shovel:** Eine kleine Schaufel Schnee trifft und stiebt auseinander.
+- **Soup to Go:** Dampf steigt auf, der Held wärmt sich die Hände.
+- **Snow Load:** Eine ganze Dachlawine rutscht auf den Gegner.
+- **Knock Knock:** Zwei kurze Schläge, der Gegner hält inne und horcht.
+- **Doormat:** Eine Fußmatte klappt hoch wie ein Schild.
+
+**Synergien**
+
+- Doormat + Snow Load: Wer die Matte trifft, wird langsam, und dann rutscht das Dach
+- Knock Knock + Address Label: Erst ein Sprung in der Rüstung, dann klopfen
+
+### Area: Doorstep Pass
+
+Hundert Haustüren im Schnee, ohne die Häuser dahinter.
+
+| Gegner | Werte | Skills | Trick |
+|---|---|---|---|
+| **Letterbox**<br>Ein Briefkasten auf einem Bein, die Klappe steht offen | 140 Leben<br>30 % Power<br>0,7 s Pause | Blade, Doormat | Hebt gern den Schild und wartet |
+| Boss: **Sir Shovel**<br>Eine Schneeschaufel in Rüstung | 280 Leben<br>40 % Power<br>0,5 s Pause | Hand Shovel, Snow Load | Sein Haufen fällt auf ihn, wenn man ihn stört |
+
+## Carrot Trade
+
+**Handeln und zuschlagen: Rage macht jeden kleinen Preis größer.**
+
+Farben: `#F08838` `#FFE8C0` `#78A848` `#4C2C40`
+
+| Skill | Slot | Zeit, Kraft | Text im Spiel |
+|---|---|---|---|
+| **Price Tag** | 1 Auto<br>Einzeln | 0,45 s<br>Kraft +1 | One quick flick.<br>*Link: With Rage, 3 more damage.* |
+| **Carrot** | 2 Heilung<br>Einzeln | sofort<br>Kraft −2<br>CD 12 s | Heal 15 at once.<br>*Next: A hit gives 1 Rage.* |
+| **Crate Drop** | 3/4 Frei<br>Einzeln | 1,1 s<br>Kraft −5 | Hit for 22. Cracks armour.<br>*Next: A hit does 10 more.* |
+| **Pepper** | 3/4 Frei<br>Einzeln | 0,5 s<br>Kraft −2<br>CD 5 s | Hit for 9.<br>*Link: If the foe burns, hit for 8 more.*<br>*Next: Any other skill gives 2 energy.* |
+| **Haggle** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −2<br>CD 8 s | Shield 10 and 1 Rage at once.<br>*Next: A hit does 5 more.* |
+
+**Was man beim Treffer sieht**
+
+- **Price Tag:** Ein Preisschild schnippt durch die Luft.
+- **Carrot:** Ein lauter Biss, Krümel fliegen.
+- **Crate Drop:** Eine Kiste fällt von oben und platzt, Karotten rollen weg.
+- **Pepper:** Eine dunkle Wolke, der Gegner niest.
+- **Haggle:** Zwei Handflächen klatschen zusammen, der Handel gilt.
+
+**Synergien**
+
+- Haggle + Price Tag: Nach dem Handeln trifft jedes Preisschild härter
+- Pepper + Ember Fists: Pfeffer auf Feuer
+
+### Area: Carrot Market
+
+Buden unter Schneehauben, Karotten nach Größe sortiert.
+
+| Gegner | Werte | Skills | Trick |
+|---|---|---|---|
+| **Sunshade**<br>Ein Sonnenschirm mit Schneemütze | 135 Leben<br>30 % Power<br>0,65 s Pause | Quick Jab, Haggle | Der Schild steht oft, der große Zug muss warten |
+| **Pepper Mill**<br>Eine Pfeffermühle mit Kurbel | 120 Leben<br>29 % Power<br>0,5 s Pause | Price Tag, Pepper | Viele kleine Treffer |
+| Boss: **The Nose Dealer**<br>Ein Kaninchen im langen Mantel voller Karotten | 260 Leben<br>42 % Power<br>0,4 s Pause | Price Tag | Beißt ab und heilt sich, wenn man es lässt |
+
+## Last Swim
+
+**Schwer und breit: einmal Anlauf, dann platscht es.**
+
+Farben: `#40B8D0` `#FFF4C8` `#F07C9C` `#143C5C`
+
+| Skill | Slot | Zeit, Kraft | Text im Spiel |
+|---|---|---|---|
+| **Volley** | 1 Auto<br>2er-Combo | 0,5 / 0,8 s<br>Kraft +1 / +1 | A pass and a smash. |
+| **Ice Cream** | 2 Heilung<br>Einzeln | 1 s<br>Kraft −2<br>CD 12 s | Heal 18 and Shield 6.<br>*This fight: You take 10% less damage.* |
+| **Belly Flop** | 3/4 Frei<br>Einzeln | 1,3 s<br>Kraft −6 | One wide splash for 34.<br>*Next: A hit gives Shield 10.* |
+| **Towel Snap** | 3/4 Frei<br>Einzeln | 0,3 s<br>Kraft −2<br>CD 4 s | Hit for 6. Slow for 3 seconds.<br>*Next: A hit does 6 more.* |
+
+**Was man beim Treffer sieht**
+
+- **Volley**
+  - *Volley:* Der Ball steigt kurz auf.
+  - *Smash:* Und schlägt flach über das Netz ein.
+- **Ice Cream:** Drei Kugeln, der Held bekommt eine kalte Nase.
+- **Belly Flop:** Der Boden bebt, Wasser und Eis spritzen bis an den Rand.
+- **Towel Snap:** Ein Handtuch knallt wie eine Peitsche.
+
+**Synergien**
+
+- Towel Snap + Snow Load: Das Handtuch macht langsam, die Ladung trifft härter
+- Belly Flop + Soup to Go: Nach dem Platscher schützt die Suppe
+
+### Area: The Last of July
+
+Ein Strandbad, in dem die Zeit am letzten Julitag steht.
+
+| Gegner | Werte | Skills | Trick |
+|---|---|---|---|
+| **Beach Ball**<br>Ein Wasserball, der den Boden nie ganz berührt | 115 Leben<br>30 % Power<br>0,45 s Pause | Volley, Kick | Unterbricht gern |
+| Boss: **The Lifeguard**<br>Ein Seehund auf einem Hochsitz | 265 Leben<br>44 % Power<br>0,4 s Pause | Blade, Belly Flop, Towel Snap | Nach jedem Pfiff gehört die Reihe dem anderen |
+
 ## Balance
 
 Rechengröße: 1 Punkt = 1 Schaden. Ein Skill darf wert sein:
@@ -1009,6 +1118,9 @@ Geordnet nach neuen Regeln: Jedes Set braucht möglichst wenig, was der Code noc
 | 17 | **Parcels**<br>The Moon Aisle, Rang 13, 6 Ebenen | nichts | Fünfter Akt, erstes Gebiet: nur Daten. |
 | 18 | **Night Mail**<br>The Dream Aisle, Rang 13, 6 Ebenen | nichts | Fünfter Akt, zweites Gebiet: nur Daten. |
 | 19 | **Sea Freight**<br>The Sea Cellar, Rang 13, 5 Ebenen | nichts | Fünfter Akt, drittes Gebiet: nur Daten. |
+| 20 | **Hundred Doors**<br>Doorstep Pass, Rang 15, 5 Ebenen | nichts | Sechster Akt, erstes Gebiet: nur Daten. |
+| 21 | **Carrot Trade**<br>Carrot Market, Rang 15, 5 Ebenen | nichts | Sechster Akt, zweites Gebiet: nur Daten. |
+| 22 | **Last Swim**<br>The Last of July, Rang 15, 5 Ebenen | nichts | Sechster Akt, drittes Gebiet: nur Daten. |
 
 ## Noch offen
 

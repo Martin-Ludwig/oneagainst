@@ -56,6 +56,10 @@ type Fighter struct {
 	Barrel    *Barrel       // and the same
 	Swift     time.Duration // time left in which its bar runs faster, see comeIn
 	freed     int           // drawers that were emptied
+	spilled   int           // loose moves that were stopped
+	Whistle   *Whistle      // whose turn it is, nil if nobody blows one
+	Scarf     bool          // the next attack on it misses
+	Safe      bool          // nothing hurts it any more
 }
 
 // Hit is a change of HP that is still shown.
@@ -303,6 +307,9 @@ func (f *Fighter) heal(hp int, tick bool, foe *Fighter) {
 // change changes the HP and remembers it for display.
 func (f *Fighter) change(h Hit) {
 	if h.HP == 0 {
+		return
+	}
+	if f.Safe && h.HP < 0 {
 		return
 	}
 	f.HP = max(min(f.HP+h.HP, f.MaxHP), f.floor)

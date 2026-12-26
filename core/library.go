@@ -43,6 +43,10 @@ type EnemyKind struct {
 	wraps     bool        // for a boss: it has layers of paper around it
 	counts    bool        // for a boss: it counts all moves, see Herd
 	sits      bool        // for a boss: it is hard to hurt as long as it sits
+	heaps     bool        // for a boss: it heaps up snow
+	nibbles   bool        // for a boss: it has carrots in its coat
+	whistles  bool        // for a boss: it says whose turn it is
+	knits     bool        // for a boss: its shield grows, and may become a scarf
 	answer    *Skill      // for a boss: what it answers a big move of the hero with, unless it loads one itself
 }
 
