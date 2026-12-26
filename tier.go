@@ -97,7 +97,7 @@ func rivet(x, y float32) {
 
 // framedPiece is the place of the frame around the picture of a piece with its middle at x, y.
 func framedPiece(x, y float32) rl.Rectangle {
-	return rl.Rectangle{X: round(x) - 66, Y: round(y) - 80, Width: 132, Height: 160}
+	return rl.Rectangle{X: round(x) - 66, Y: round(y) - 75, Width: 132, Height: 155}
 }
 
 // hammered shows the moment in which a piece is raised: the hammer comes down on the rivet,

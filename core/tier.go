@@ -60,6 +60,7 @@ func (e *Equipment) raise() {
 	from := piece.amount(p.Level(e.Slot), p.Tier(e.Slot))
 	p.Tiers[piece.ID]++
 	e.Raise = &Raising{Slot: e.Slot, From: from, To: piece.amount(p.Level(e.Slot), p.Tier(e.Slot))}
+	e.game.noted = 0 // an old note would hang in front of the hammer
 	e.game.save()
 }
 
