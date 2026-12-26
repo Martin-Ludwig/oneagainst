@@ -79,7 +79,7 @@ func (s *scene) gestureOf(hers bool) (string, bool) {
 // breathe lets a small cloud leave his mouth.
 func (s *scene) breathe() {
 	x := s.hero.home + s.hero.x
-	if s.pair.hers {
+	if s.pair.ahead {
 		x = heroX - apart + s.pair.x
 	}
 	for i := range 7 {

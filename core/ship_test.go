@@ -23,8 +23,8 @@ func TestEveryAreaHasAPart(t *testing.T) {
 			t.Errorf("%s: %q does not live there", a.Set.Place, part.Speaker)
 		}
 	}
-	if len(seen) != len(Parts) {
-		t.Errorf("%d areas have a part, but there are %d", len(seen), len(Parts))
+	if len(seen) != len(finds) {
+		t.Errorf("%d areas have a part, but there are %d", len(seen), len(finds))
 	}
 }
 
@@ -43,8 +43,8 @@ func TestAPartIsFoundOnce(t *testing.T) {
 		if !ok || f.Part != part {
 			t.Fatalf("%s: no scene after the first victory, but %T", part.Name, g.Screen)
 		}
-		if g.Profile.PartsFound() != i+1 {
-			t.Errorf("%d parts found, want %d", g.Profile.PartsFound(), i+1)
+		if want := min(i+1, len(Parts)); g.Profile.PartsFound() != want { // the ship needs no more
+			t.Errorf("%d parts found, want %d", g.Profile.PartsFound(), want)
 		}
 		tap(t, g, textContinue) // too early, a stray tap must not skip it
 		if g.Screen != Screen(f) {

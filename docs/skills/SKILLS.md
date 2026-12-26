@@ -1,6 +1,6 @@
 # The Adventures of Tau & Riva: Skills
 
-93 Skills in 13 Sets, 104 Stufen (so viele Bilder), 49 Gegner. Alles baut auf denselben 16 Zuständen auf, deshalb bleibt jeder Skill reine Datei.
+107 Skills in 16 Sets, 120 Stufen (so viele Bilder), 55 Gegner. Alles baut auf denselben 16 Zuständen auf, deshalb bleibt jeder Skill reine Datei.
 
 Als Erstes bauen: **Basic + Fire**. Die Reihenfolge danach steht am Ende.
 
@@ -10,14 +10,14 @@ Diese Datei entsteht aus `skills.json` (`python3 render.py`). Dort ändern, hier
 
 | Slot | Regel | Auswahl |
 |---|---|---|
-| 1 | Autoangriff. Kostet nie etwas, gibt Kraft | 14 |
-| 2 | Heilt immer, manchmal mit Schaden. Kosten frei | 16 |
-| 3 und 4 | Alles andere | 63 |
+| 1 | Autoangriff. Kostet nie etwas, gibt Kraft | 17 |
+| 2 | Heilt immer, manchmal mit Schaden. Kosten frei | 19 |
+| 3 und 4 | Alles andere | 71 |
 
-- **Combo:** denselben Skill mehrmals hintereinander benutzen. 85 Skills haben keine, 5 haben zwei Stufen, 3 haben drei oder vier.
+- **Combo:** denselben Skill mehrmals hintereinander benutzen. 98 Skills haben keine, 5 haben zwei Stufen, 4 haben drei oder vier.
 - **Bleibt oben:** die letzte Stufe wiederholt sich, solange man dranbleibt.
 - **Passiv:** 20 Skills wirken schon dadurch, dass sie ausgerüstet sind, und haben trotzdem einen Knopf.
-- **Sofort:** 23 Skills laufen ohne Balken, dafür mit Abklingzeit (CD).
+- **Sofort:** 27 Skills laufen ohne Balken, dafür mit Abklingzeit (CD).
 
 ## Vokabular
 
@@ -442,7 +442,7 @@ Farben: `#2A2340` `#6D5BD0` `#C9C4F0` `#F2C14E`
 | Skill | Slot | Zeit, Kraft | Text im Spiel |
 |---|---|---|---|
 | **Twin Daggers** | 1 Auto<br>2er-Combo | 0,4 / 0,4 s<br>Kraft +1 / +1 | Two quick cuts. A blinded foe takes 3 more. |
-| **Night Sip** | 2 Heilung<br>Einzeln | 0,6 s<br>Kraft −2<br>CD 6 s | Hit for 10 and heal 12. From Veil: heal 6 more.<br>*Next: A hit makes the foe Weak for 3 seconds.* |
+| **Night Sip** | 2 Heilung<br>Einzeln | 0,6 s<br>Kraft −2<br>CD 6 s | Hit for 10 and heal 12. From Veil: heal 6 more.<br>*Next: A hit heals 6 more.* |
 | **Lost Step** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −2<br>CD 6 s | Veil and a Decoy: next hit +50%, next foe hit misses. |
 | **Smoke Vial** | 3/4 Frei<br>Einzeln | 0,5 s<br>Kraft −2<br>CD 5 s | Hit for 10. The next foe move misses. Weak for 3 s.<br>*Next: A basic attack hits for 8 more.* |
 | **Last Light** | 3/4 Frei<br>Einzeln | 0,9 s<br>Kraft −5 | Hit for 20. Foes below 35% HP take 24 more.<br>*Next: A basic attack gives 2 more energy.* |
@@ -695,6 +695,115 @@ Enge Gasse im Regen, übereinander gestapelte Leuchtreklamen spiegeln sich in Pf
 | **Patchwork**<br>Hackerin mit Kabelhaaren | 140 Leben<br>45 % Power<br>0,55 s Pause | Neon Pistol, Nano Patch, EMP | Stört gern den Ring des Helden. Kurze Züge sind sicherer |
 | Boss: **Mainframe**<br>Turm aus Monitoren mit einem einzigen Auge | 265 Leben<br>51 % Power<br>0,35 s Pause | Neon Pistol, Redline, Drone Bay, Rail Shot | Rail Shot macht verwundbar. Danach zählt nur noch Abwehr |
 
+## Survey
+
+**Genau und geduldig: ein kräftiger Grundzug, ein Helm und ein Hieb, der sich frühes Beenden merkt.**
+
+Farben: `#F2B632` `#E8483C` `#FFF3D0` `#3A2A1C`
+
+| Skill | Slot | Zeit, Kraft | Text im Spiel |
+|---|---|---|---|
+| **Red Pen** | 1 Auto<br>Einzeln | 0,7 s<br>Kraft +1 | Strike out one line for 9. |
+| **Lunch Break** | 2 Heilung<br>Einzeln | 1,1 s<br>Kraft +2<br>CD 13 s | Heal 26 and gain 2 energy.<br>*Next: A hit does 6 more.* |
+| **Hard Hat** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −2<br>CD 9 s | Shield 18 at once.<br>*Next: A hit does 8 more.* |
+| **Paper Weight** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −3 | Drop 14 on the foe and crack its armour.<br>*Next: A hit does 6 more.* |
+| **Measured Blow** | 3/4 Frei<br>Einzeln | 0,95 s<br>Kraft −4 | Hit for 24. Finished early: 8 more.<br>*Next: A basic attack hits for 8 more.* |
+
+**Was man beim Treffer sieht**
+
+- **Red Pen:** Ein roter Strich geht quer durch den Gegner, wie durch einen Fehler im Heft.
+- **Lunch Break:** Der Held beißt in ein Brot, und für einen Moment ist es ganz ruhig.
+- **Hard Hat:** Ein gelber Helm klappt über dem Helden zu, und es macht klonk.
+- **Paper Weight:** Ein Briefbeschwerer fällt senkrecht herunter, unter ihm springt der Boden.
+- **Measured Blow:** Eine Maßlinie legt sich an den Gegner, dann sitzt der Hieb genau auf dem Strich.
+
+**Synergien**
+
+- Paper Weight + Measured Blow: Erst knacken, dann sitzt der gemessene Hieb
+- Red Pen + Heavy Swing: Der starke Grundzug bezahlt den großen Hieb schnell
+
+### Area: The Clean Square
+
+Die Wiese aus dem ersten Gebiet, aus der ein großes Quadrat fehlt. Darunter kariertes Papier, am Rand Koffer und Zollstöcke.
+
+| Gegner | Werte | Skills | Trick |
+|---|---|---|---|
+| **Tape Measure**<br>Ein Maßband auf zwei Beinen, die Zunge ist das Band | 115 Leben<br>34 % Power<br>0,5 s Pause | Red Pen, Paper Weight | Misst ungefragt nach und knackt die Rüstung |
+| **Clip**<br>Eine große Büroklammer mit Augenbrauen | 125 Leben<br>34 % Power<br>0,6 s Pause | Red Pen, Hard Hat | Setzt sich den Helm auf, sobald es ernst wird |
+| Boss: **The Surveyor**<br>Spannerraupe mit Bauhelm | 235 Leben<br>38 % Power<br>0,5 s Pause | Red Pen, Paper Weight, Measured Blow | Gestreckt trifft er härter, zusammengezogen hält er mehr aus |
+
+## Paint
+
+**Farbe und Papier: eine leise Combo, Wärme und viel Kleingedrucktes.**
+
+Farben: `#D8443C` `#8C8494` `#FFD0A8` `#2A2430`
+
+| Skill | Slot | Zeit, Kraft | Text im Spiel |
+|---|---|---|---|
+| **Wet Paint** | 1 Auto<br>3er-Combo | 0,5 / 0,5 / 0,6 s<br>Kraft +1 / +1 / +2 | Three strokes. The last one gives 2 energy. |
+| **Warm Blanket** | 2 Heilung<br>Einzeln | 0,8 s<br>Kraft −2<br>CD 12 s | Heal 18 and Shield 10.<br>*Next: A hit heals 6.* |
+| **Queue Number** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −2<br>CD 8 s | Shield 14 and slow the foe for 4 seconds.<br>*Next: A hit does 6 more.* |
+| **Fine Print** | 3/4 Frei<br>Einzeln | 0,9 s<br>Kraft −4 | Hit for 24. Nobody has read the rest.<br>*Next: A hit does 10 more.* |
+
+**Was man beim Treffer sieht**
+
+- **Wet Paint**
+  - *Wet Paint:* Ein breiter roter Strich klatscht auf den Gegner.
+  - *Second Coat:* Der zweite Strich kreuzt den ersten.
+  - *Last Coat:* Ein ganzer Schwung Farbe, es tropft noch eine Weile.
+- **Warm Blanket:** Eine rote Decke legt sich um beide Schultern.
+- **Queue Number:** Dem Gegner klebt ein Zettel mit einer Nummer an der Stirn, und er wartet.
+- **Fine Print:** Viele winzige Zeilen wickeln sich um den Gegner und ziehen sich zu.
+
+**Synergien**
+
+- Fine Print + Wet Paint: Das Kleingedruckte wirkt nach, und die drei Striche nutzen es sofort aus
+- Queue Number + Icicle Drop: Wer wartet, ist langsam, und der Eiszapfen trifft härter
+
+### Area: Grey Alley
+
+Die Neongasse, aber ohne jedes Rot: graue Schilder, Ampeln mit zwei Lichtern und viele Farbeimer.
+
+| Gegner | Werte | Skills | Trick |
+|---|---|---|---|
+| **Paper Stack**<br>Ein wackliger Stapel Papier mit einem Gummiband | 145 Leben<br>34 % Power<br>0,6 s Pause | Wet Paint, Queue Number | Zieht eine Nummer und lässt dich warten |
+| Boss: **Miss Beige**<br>Chamäleon in einem beigen Mantel | 240 Leben<br>38 % Power<br>0,45 s Pause | Wet Paint, Warm Blanket, Fine Print | Sie kennt den Skill, der sie zuletzt traf |
+
+## Office
+
+**Ordnung: ablegen, warten lassen und einmal sehr laut stempeln.**
+
+Farben: `#4C8C7C` `#F0DCA8` `#C8503C` `#1E2A28`
+
+| Skill | Slot | Zeit, Kraft | Text im Spiel |
+|---|---|---|---|
+| **Stapler** | 1 Auto<br>Einzeln | 0,6 s<br>Kraft +1 | Two staples for 5 each. |
+| **Decaf** | 2 Heilung<br>Einzeln | sofort<br>Kraft −2<br>CD 12 s | Heal 15 at once.<br>*Next: Any other skill gives 2 energy.* |
+| **Wrong Form** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −3<br>CD 9 s | Interrupts and slows for 4 seconds.<br>*Next: A hit gives 2 energy.* |
+| **Filing Cabinet** | 3/4 Frei<br>Einzeln | 0,7 s<br>Kraft −2<br>CD 9 s | Shield 20 and file away one debuff.<br>*Next: A hit does 6 more.* |
+| **Big Stamp** | 3/4 Frei<br>Einzeln | 1,1 s<br>Kraft −5 | Stamp for 32 and slow the foe for 4 seconds.<br>*Next: A hit does 8 more.* |
+
+**Was man beim Treffer sieht**
+
+- **Stapler:** Klack, klack, zwei helle Klammern stecken im Gegner.
+- **Decaf:** Der Held trinkt einen Schluck aus einem Pappbecher, Dampf steigt auf.
+- **Wrong Form:** Dem Gegner flattert ein Formular vor die Augen, es ist das falsche.
+- **Filing Cabinet:** Ein Schrank schiebt sich vor den Helden, eine Schublade geht auf und wieder zu.
+- **Big Stamp:** Ein Schatten wächst über dem Gegner, dann knallt ein Stempel herunter und lässt einen Kreis auf dem Boden.
+
+**Synergien**
+
+- Wrong Form + Big Stamp: Das falsche Formular schafft Zeit für den Stempel
+- Big Stamp + Ice Cube: Beide bremsen, der Gegner kommt kaum zum Zug
+
+### Area: Room 101
+
+Ein Büro ohne Ende: gleiche Topfpflanzen, gleiche Lampen, Schränke bis zur Decke und eine Uhr kurz vor Feierabend.
+
+| Gegner | Werte | Skills | Trick |
+|---|---|---|---|
+| Boss: **The Archivist**<br>Hamster mit Ärmelschonern und vollen Backen | 245 Leben<br>38 % Power<br>0,5 s Pause | Stapler, Decaf, Wrong Form, Big Stamp | Der offene Schrank ist seine Schwäche |
+
 ## Balance
 
 Rechengröße: 1 Punkt = 1 Schaden. Ein Skill darf wert sein:
@@ -762,6 +871,9 @@ Geordnet nach neuen Regeln: Jedes Set braucht möglichst wenig, was der Code noc
 | 11 | **Clockwork**<br>Midnight Tower, Rang 6, 10 Ebenen | `speed_cooldowns` | Braucht mehrere Skills mit Abklingzeit im Bestand, damit sich das Kürzen lohnt. |
 | 12 | **Mesmer**<br>The Mute Opera, Rang 6, 10 Ebenen | `drain_energy`, `strip`, `interrupt` | Ist erst spannend gegen Gegner mit Buffs und großen Zügen. |
 | 13 | **Neon**<br>Neon Alley, Rang 7, 12 Ebenen | `energy` | Meiste Sonderregeln, größter optischer Sprung. Gutes Finale. |
+| 14 | **Survey**<br>The Clean Square, Rang 8, 10 Ebenen | nichts | Vierter Akt, erstes Gebiet: nur Daten. |
+| 15 | **Paint**<br>Grey Alley, Rang 8, 10 Ebenen | nichts | Vierter Akt, zweites Gebiet: nur Daten. |
+| 16 | **Office**<br>Room 101, Rang 8, 10 Ebenen | nichts | Vierter Akt, drittes Gebiet: nur Daten. |
 
 ## Noch offen
 

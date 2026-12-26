@@ -31,6 +31,9 @@ func (s *scene) draw(hero, foe *core.Fighter, progress float32) {
 	s.drawBackdrop(sky, land, progress)
 	s.drawTufts(land, true)
 	s.drawEarly(land)
+	if s.floor != nil {
+		s.floor()
+	}
 
 	hf, ff := s.picture(&s.hero, hero, foe), s.picture(&s.foe, foe, hero)
 	greets, rests := s.greeting.On(), s.moment.Shown() && s.moment.Gesture == core.Rest
@@ -61,6 +64,7 @@ func (s *scene) draw(hero, foe *core.Fighter, progress float32) {
 	default:
 		s.drawMate(hero)
 	}
+	s.drawCabinet(foe)
 	s.drawCompany(&s.foe, ff, foe)
 	s.drawCompany(&s.hero, hf, hero)
 	first, second := func() { s.drawActor(&s.foe, ff, foe, hero) }, func() {
@@ -244,6 +248,9 @@ func (s *scene) drawActor(a *actor, f frame, state, foe *core.Fighter) {
 		drawFrame(a.fig.light, f, x, y, rl.Fade(keyLight, 0.22*fade*(1-s.hush)))
 		if n := state.Has(core.Rage); n > 0 && state.Alive() {
 			drawFrame(a.fig.light, f, x, y, rl.Fade(rl.Red, min(0.25+0.12*float32(n), 0.9)))
+		}
+		if state.Coat != "" && state.Alive() { // it wears the color of the skill that hurt it
+			drawFrame(a.fig.base, f, x, y, rl.Fade(hue(state.Coat), 0.42))
 		}
 		if state.Bar.Move != nil { // its own weapon
 			glow := 0.10 + 0.45*state.Bar.Progress()*state.Bar.Progress()

@@ -223,3 +223,60 @@ func TestRareSkillsWaitForTheirEffect(t *testing.T) {
 		t.Errorf("%s came before its effect", s.Name)
 	}
 }
+
+func TestTheChanceOfARareSkillIsShown(t *testing.T) {
+	const fire = 1
+	g := NewGame(Options{})
+	if n := g.Profile.RareChance(Areas[0]); n != 0 {
+		t.Errorf("chance = %d in an area without a rare skill", n)
+	}
+	if n := g.Profile.RareChance(Areas[3]); n != 0 {
+		t.Errorf("chance = %d before its effect is known", n)
+	}
+	for _, c := range [...]struct{ wins, want int }{{0, bossLootStep}, {2, 3 * bossLootStep}, {50, 100}} {
+		g.Profile.Hunts["fire"] = c.wins
+		if n := g.Profile.RareChance(Areas[fire]); n != c.want {
+			t.Errorf("chance = %d after %d victories, want %d", n, c.wins, c.want)
+		}
+	}
+	g.Profile.Skills = append(g.Profile.Skills, "fire_sunfall")
+	if n := g.Profile.RareChance(Areas[fire]); n != 0 {
+		t.Errorf("chance = %d for a skill that is found", n)
+	}
+}
+
+// Whoever loses against the boss still gets a step from the scouts, but no gold
+// and no experience.
+func TestLosingToTheBossIsNotForNothing(t *testing.T) {
+	const fire = 1
+	for _, c := range [...]struct {
+		name        string
+		stage, want int
+	}{
+		{"boss", Areas[fire].Stages, 1},
+		{"before the boss", Areas[fire].Stages - 1, 0},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			g := NewGame(Options{})
+			gold, xp := g.Profile.Gold, g.Profile.XP
+			g.startRun(Areas[fire])
+			r := g.Screen.(*Run)
+			r.Stage = c.stage - 1
+			r.nextStage()
+			if r.Speaking() {
+				r.heard()
+			}
+			r.Hero.HP = 0
+			wait(g, continueAfter+2*frame)
+			if r.Outcome != Lost {
+				t.Fatal("the run is not lost")
+			}
+			if n := g.Profile.Scouted(r.Area); n != c.want || r.Scouted != c.want {
+				t.Errorf("steps = %d, shown %d, want %d", n, r.Scouted, c.want)
+			}
+			if g.Profile.Gold != gold || g.Profile.XP != xp {
+				t.Error("a lost run paid something")
+			}
+		})
+	}
+}

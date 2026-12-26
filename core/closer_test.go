@@ -136,8 +136,9 @@ func sleep(t *testing.T, g *Game) (evening, morning Slide) {
 // Every line comes once before one of them comes again, whatever the player has seen.
 func TestNobodySaysTheSameEveryEvening(t *testing.T) {
 	for i, w := range Worlds {
-		for _, seen := range [][]string{nil, {"ending"}, {"ending", quarrel.Key}, {"ending", quarrel.Key, promise.Key}} {
-			if i > 0 && seen == nil {
+		for _, seen := range [][]string{nil, {"ending"}, {"ending", quarrel.Key}, {"ending", quarrel.Key, promise.Key}, {"ending", quarrel.Key, promise.Key, "sandwich"}} {
+			later := slices.Contains(seen, "sandwich") // she has something on her mind
+			if i > 0 && seen == nil || later && w.ID != "case" {
 				continue
 			}
 			g := NewGame(Options{})
@@ -156,7 +157,7 @@ func TestNobodySaysTheSameEveryEvening(t *testing.T) {
 				said = append(said, line)
 			}
 			averse := g.Profile.shake().Averse
-			if want := map[bool]int{false: 12, true: 4}[averse]; len(said) < want {
+			if want := map[bool]int{false: 12, true: 4}[averse]; len(said) < want && !later {
 				t.Errorf("%s after %q: only %d evenings", w.Name, seen, len(said))
 			}
 			for _, line := range said {

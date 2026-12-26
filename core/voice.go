@@ -23,7 +23,7 @@ var speakers = sync.OnceValue(func() map[string]bool {
 	}
 	for _, a := range Places() {
 		all[a.Boss.Name] = true
-		for _, e := range a.Enemies {
+		for _, e := range a.Foes() {
 			all[e.Name] = true
 		}
 	}

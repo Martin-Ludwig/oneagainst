@@ -151,6 +151,13 @@ def together():
     seat(s, tau('sit'), 104, False); seat(s, her('sit'), 540, True); board(s, things); steam(s, (322, 178)); s.glow(322, 210, 420, 260, 'ffc080', .2); dark(s, 344, 392, .1); return s
 
 
+def court():
+    """The Green World again, and she wears what one wears in court."""
+    s = kitchen(place('meadow', **NIGHT).a, .42); p = partner.stills()['sit']
+    def things(c): bowl_(c, -21); bowl_(c, 21); pot(c, 0)
+    seat(s, tau('sit', draw=hero.draw_salt), 104, False); seat(s, (partner.draw_court(p)[0], partner.OX, partner.H - partner.OY), 540, True); board(s, things); steam(s, (322, 178)); s.glow(322, 210, 420, 260, 'ffc080', .2); dark(s, 344, 392, .1); return s
+
+
 def curtains():
     """Long Dusk outside, where it never gets dark. That is what the curtains are for."""
     s = kitchen(lamp=.4); yy, xx = np.mgrid[0:480, 0:640] // 4 * 4
@@ -200,4 +207,4 @@ def basket():
     board(s, things); dark(s, 344, 392, .1); return s
 
 
-ALL = ('fist', 'nudge', 'whom', 'room', 'quarrel', 'promise', 'homely', 'blanket', 'doze', 'together', 'curtains', 'pancakes', 'supper', 'beam', 'swimmer', 'basket')
+ALL = ('fist', 'nudge', 'whom', 'room', 'quarrel', 'promise', 'homely', 'blanket', 'doze', 'together', 'curtains', 'court', 'pancakes', 'supper', 'beam', 'swimmer', 'basket')

@@ -6,9 +6,9 @@ import (
 	"time"
 )
 
-// Every area has a task for scouts. Each run won there completes a step, and
-// so does a scout hired for gold. A finished task brings a booster pack,
-// which the player knows as a lunch tin.
+// Every area has a task for scouts. Each fight against its boss completes a step,
+// won or lost, and so does a scout hired for gold. A finished task brings a booster
+// pack, which the player knows as a lunch tin.
 
 // ScoutPrice is what a scout costs who completes one step in a.
 func ScoutPrice(a Area) int {
@@ -101,25 +101,42 @@ func (g *Game) fillPack(set string) []string {
 	return pack
 }
 
+// hunted is the rare skill that the boss of a still has for the player, if any.
+func (p *Profile) hunted(a Area) *Skill {
+	l := p.lore()
+	for _, id := range rareSkills {
+		if s := SkillByID(id); s.Set == a.ID && !p.Owns(id) && s.ready(l) {
+			return s
+		}
+	}
+	return nil
+}
+
+// RareChance is how likely the next victory over the boss of a brings its rare skill,
+// in percent, and 0 if it has none for the player.
+func (p *Profile) RareChance(a Area) int {
+	if p.hunted(a) == nil {
+		return 0
+	}
+	return min((p.Hunts[a.ID]+1)*bossLootStep, 100)
+}
+
 // bossLoot counts a victory over the boss of a and returns the rare skill if it
 // dropped it. The chance grows with every victory, so nobody waits forever.
 func (g *Game) bossLoot(a Area) *Skill {
 	p := &g.Profile
-	l := p.lore()
-	for _, id := range rareSkills {
-		s := SkillByID(id)
-		if s.Set != a.ID || p.Owns(id) || !s.ready(l) {
-			continue
-		}
-		p.Hunts[a.ID]++
-		if g.rng.IntN(100) >= p.Hunts[a.ID]*bossLootStep {
-			return nil
-		}
-		delete(p.Hunts, a.ID)
-		p.Skills = append(p.Skills, id)
-		return s
+	s := p.hunted(a)
+	if s == nil {
+		return nil
 	}
-	return nil
+	chance := p.RareChance(a)
+	p.Hunts[a.ID]++
+	if g.rng.IntN(100) >= chance {
+		return nil
+	}
+	delete(p.Hunts, a.ID)
+	p.Skills = append(p.Skills, s.ID)
+	return s
 }
 
 // addParts adds scrap parts and makes scrap of them as soon as there are enough. It
