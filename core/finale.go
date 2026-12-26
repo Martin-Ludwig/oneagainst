@@ -3,6 +3,7 @@ package core
 import (
 	"fmt"
 	"slices"
+	"strings"
 	"time"
 )
 
@@ -82,6 +83,9 @@ func (r *Run) opponent() EnemyKind {
 	}
 	switch n := r.Night; {
 	case r.Stage == r.Area.Stages:
+	case r.hails():
+		who, _, _ := strings.Cut(r.Area.Hails[0], ": ")
+		return r.Area.Enemies[slices.IndexFunc(r.Area.Enemies, func(k EnemyKind) bool { return k.Name == who })]
 	case n == nil:
 	case r.Stage == r.Area.Stages/2:
 		return n.Champion

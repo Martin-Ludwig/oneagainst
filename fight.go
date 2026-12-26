@@ -23,6 +23,7 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	view.freed = g.Profile.Beaten(r.Area.Set)
 	view.form, view.pose = formOf(r), poseOf(r)
 	view.boss = r.Enemy.Boss
+	view.flows(r)
 	view.soured(r.Enemy.Temper)
 	view.slant(r.Enemy.House)
 	view.sand, view.again = r.Enemy.Sand, g.Profile.Trips[r.Area.ID] > 0
@@ -98,6 +99,7 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 		view.approved(foe)
 	}
 	h.hidden = r.Enemy.Hides()
+	h.crowded = r.Twist.Shown() && textWidth(r.Twist.Text, 2) > 290
 	h.duel(view, hero, foe, r.Enemy.Overtime, g.Profile.Rank == 1)
 	if r.Hall != nil {
 		h.quiet(r.Hall)
@@ -261,6 +263,7 @@ func drawTraining(g *core.Game, t *core.Training, view *scene, h *hud) {
 	view.visit(home())
 	view.still, view.greeting, view.moment, view.beside = false, core.Shake{}, core.Moment{}, nil
 	view.freed, view.form, view.pose = false, "", ""
+	view.pull, view.late, view.boss = nil, false, false
 	view.crate, view.drifted, view.sand, view.again = nil, false, nil, false
 	view.follow(&t.Hero, &t.Dummy, -1)
 	view.draw(&t.Hero, &t.Dummy, 0.2)
@@ -290,18 +293,24 @@ func (h *hud) duel(view *scene, hero, foe *core.Fighter, overtime int, names boo
 	}
 	if foe.Alive() {
 		d := view.dial()
-		h.ring(d, hero)
+		if hero.Drift > 0 {
+			h.slack(d, hero)
+		} else {
+			h.ring(d, hero)
+		}
 		h.tide(hero)
 		h.ruling(hero.Stamps)
 		h.counter(d, hero)
 		h.intent(d, foe, hero)
 		h.health(foe, foeX)
+		h.clothed(foe.Hem)
 		h.statuses(&h.foe, foe, foeX+max(122, d.r+16), 1)
 		if overtime > 0 {
 			h.status(core.Rage, foeX+66, 300, 32*(1+0.12*pulse(2)), rl.White)
 			h.text("+"+strconv.Itoa(overtime), foeX+84, 306, 2, 0, ivory)
 		}
 	}
+	h.chained(hero.Pull, hero)
 	h.health(hero, heroX)
 	h.statuses(&h.hero, hero, heroX-122, -1)
 	h.hits(hero, foe, heroX, -1)
@@ -486,7 +495,10 @@ func (h *hud) callout(f *core.Fighter, x, y, most float32) {
 // timing judges when the player pressed. It stands above the name of the
 // move at the hero, because the chain of the foe takes the place at the ring.
 func (h *hud) timing(text string, age time.Duration, c rl.Color) {
-	const foot = 108
+	foot := float32(108)
+	if h.crowded { // two lines are said above
+		foot = 122
+	}
 	z := 3 * pop(age)
 	h.text(text, heroX, foot-z*7, z, 0.5, c)
 }
@@ -911,7 +923,14 @@ func (h *hud) skill(f, foe *core.Fighter, i int, x float32, names bool) {
 		p := foe.Bar.Progress()
 		h.lot("", at+lotX[i], top-22, sin(float32(foe.Bar.Time.Seconds())*(7+4*float32(int(p*2))))*(5+5*p), 1)
 	}
-	if names {
+	if f.Strange && core.Pieces[i].Hers { // nobody knows yet whose move it is
+		who := core.TextSomeoneHand
+		if core.Pieces[i].Kind == core.Support {
+			who = core.TextSomeoneArm
+		}
+		wide := textWidth(who, 2) / 2 // clear of the frame around the first button
+		h.text(who, min(max(x, 146+wide), 636-wide), 456, 2, 0.5, chainRim)
+	} else if names {
 		h.text(next.Name, x, 456, 2, 0.5, ivory)
 	}
 }

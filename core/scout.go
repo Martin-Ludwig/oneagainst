@@ -62,7 +62,7 @@ func (s *Skill) Rare() bool {
 func (p *Profile) lots(s *Skill, l lore) int {
 	n := packLots[s.Kind()]
 	switch {
-	case s.Rare() || s.ChestSkill() || !s.ready(l):
+	case s.Rare() || given[s.ID] != "" || s.ChestSkill() || !s.ready(l):
 		return 0
 	case slices.Contains(defaultLoadout[:], s.ID) || slices.Contains(starterSkills, s.ID):
 		return starterLot

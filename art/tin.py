@@ -123,6 +123,7 @@ LIDS = {
     'paint': ('30243a 4c3a50 6a566c 8a7888 aea0aa d8dccc', BRASS),
     'lane': ('7c4824 b07038 dca054 f4c880 fce4b0 fff8e0', R('1c3c64 2c6494 58a0cc 98d0e8 d8f4fc ffffff')),
     'noon': ('0c4c60 187890 34a4b4 70ccd0 b0e8e4 ecfffc', R('8c6c40 bc9c60 e4cc90 f8ecc0 fffce4 ffffff')),
+    'shelf': ('0c1c40 183868 28609c 4890c4 84c4e0 d4f4fc', R('5c3c1c 94682c cc9c44 f0cc78 fff0bc ffffff')),
     'supper': ('30204c 4c3470 6c4c94 947cb8 c0b0dc ece4fc', R('6c4418 a87428 dca840 f8d478 fff4c0 ffffff')),
     'post': ('343c20 5c6834 88943c b8c060 dce094 f8f8d4', R('5c5060 a09098 dcd0c4 f8f0dc fffcf4 ffffff')),
     'waiting': ('7c4c3c a87058 d09c78 ecc498 fce0bc fff8e4', R('1c4850 2c7470 58a898 98d4bc d4f4e0 ffffff')),
@@ -367,7 +368,13 @@ def still_warm(u, v):
     return '4c3c78', [(steam, 'd8ccf0'), (foot, 'c89c70'), (bowl, 'f4e4c8'), (bowl & (u > 3), 'd8bc9c'), (bowl & (abs(v - 6) < .8), '58a0a4'), (rim, 'fffaf0'), (soup, 'f0b860'), (spoon, 'dce4f0')]
 
 
-STICKERS = {'lane': on_the_wire, 'noon': high_noon, 'supper': still_warm, 'post': on_its_way, 'waiting': still_free, 'house': tiptoe, 'fair': top_tent, 'jokes': straight_face, 'picnic': carrier, 'shore': almost_there, 'paint': brushed, 'kitchen': two_loaves, 'crystal': tuned, 'doors': doorway, 'noses': nose, 'july': shade, 'parcel': tentacle, 'mail': asleep, 'freight': barrel, 'square': ruler, 'alley': bucket, 'office': stamped, 'basic': hopper, 'fire': flame, 'wild': paw, 'ritual': bell, 'clockwork': cog, 'neon': bolt, 'shadow': nightcap, 'illusion': mask, 'mesmer': bubble, 'forest': mushroom, 'earth': shovel, 'frost': flake, 'storm': umbrella, '': smile}
+def moved_out(u, v):
+    """A helmet with a tail and a small door in front. Whoever lived in it has left the light on."""
+    dome = (((u - 1) / 10) ** 2 + ((v - 5) / 12.4) ** 2 < 1) & (v < 5); back = (((u + 6.6) / 5) ** 2 + ((v - 5) / 8) ** 2 < 1) & (v < 5); tail = seg(u, v, (-10, 4), (-14, -5), 1.1, .5); rim = (abs(v - 5.4) < 1.3) & (u > -10) & (u < 11.4); door = oval(u, v, 6.4, 2.6, 2.4, 3.4) & (v < 5); rings = dome & ((abs(np.hypot((u - 1) / 10, (v - 5) / 12.4) - .72) < .05) | (abs(np.hypot((u - 1) / 10, (v - 5) / 12.4) - .42) < .05)); sand = v > 7.4 + .5 * np.sin(u * .7)
+    return '4ca4c4', [(sand, 'f4dca4'), (sand & (v > 11), 'd8b880'), (tail, '34508c'), (back, '34508c'), (dome, '5c84cc'), (dome & (u < -1) & (v > -2), '4468b0'), (rings, 'a4c8f0'), (rim, '28407c'), (door, 'fcd878'), (oval(u, v, 3.2, -9.4, 1.2, 1.2) | oval(u, v, 6, -12, .9, .9), 'e0f8fc'), (oval(u, v, -1.6, -3.4, 1.8, 1.3), 'c8e4ff')]
+
+
+STICKERS = {'shelf': moved_out, 'lane': on_the_wire, 'noon': high_noon, 'supper': still_warm, 'post': on_its_way, 'waiting': still_free, 'house': tiptoe, 'fair': top_tent, 'jokes': straight_face, 'picnic': carrier, 'shore': almost_there, 'paint': brushed, 'kitchen': two_loaves, 'crystal': tuned, 'doors': doorway, 'noses': nose, 'july': shade, 'parcel': tentacle, 'mail': asleep, 'freight': barrel, 'square': ruler, 'alley': bucket, 'office': stamped, 'basic': hopper, 'fire': flame, 'wild': paw, 'ritual': bell, 'clockwork': cog, 'neon': bolt, 'shadow': nightcap, 'illusion': mask, 'mesmer': bubble, 'forest': mushroom, 'earth': shovel, 'frost': flake, 'storm': umbrella, '': smile}
 
 
 def lid(name):

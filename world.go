@@ -39,16 +39,20 @@ type scenery struct {
 	early  rl.Vector2 // where a very small Hopper has arrived before the hero
 	drift  drift      // what lies on the harder road of a fork
 	stairs string     // the scenery of a harder road that leads through other rooms
+	later  string     // the scenery from the scene in the middle of the way on
+	low    []stand    // what stands there when a pull lays it down, with pictures of their own
 	yard   string     // the scenery where the boss waits, if that is another place
 	hangs  []hanging  // what hangs on the walls and from the ceiling
 }
 
-// room is the part of a place one fights in: its first road, the harder one, or where the
-// boss is.
-func (s scenery) room(drifted, boss bool) scenery {
+// room is the part of a place one fights in: its first road, the harder one, what comes
+// after the scene in the middle, or where the boss is.
+func (s scenery) room(drifted, boss, late bool) scenery {
 	switch {
 	case boss && s.yard != "":
 		return sceneries[s.yard]
+	case late && s.later != "":
+		return sceneries[s.later]
 	case drifted && s.stairs != "":
 		return sceneries[s.stairs]
 	}
@@ -787,6 +791,30 @@ func init() { // Yesterday is as it is remembered: too beautiful to be true
 	sceneries["The Last Collection"] = closing
 }
 
+func init() { // the shelf is blue and still, and somebody has left a light on
+	shelf := scenery{
+		layers: "shelf", early: rl.Vector2{X: 616, Y: 286}, light: [2]rl.Color{rl.White, rl.White},
+		day: [3][2]rl.Color{
+			{rl.White, rl.White},
+			{rl.White, rl.White},
+			{rl.White, rl.White},
+		},
+		night:  rl.Color{R: 44, G: 56, B: 112, A: 255},
+		rays:   [2]float32{0.35, 0.5},
+		flower: "bubble", petals: [2]rl.Color{{R: 232, G: 252, B: 255, A: 255}, {R: 108, G: 176, B: 240, A: 255}},
+		bloom: rl.Color{R: 160, G: 216, B: 255, A: 255}, soul: rl.Color{R: 176, G: 228, B: 255, A: 255},
+		stands: shelfStands, low: shelf_lowStands, later: "Shelf with a lamp", yard: "Edge of the shelf",
+		air: []weather{
+			{count: 12, vx: 3, vy: -13, size: 5, color: rl.Color{R: 196, G: 236, B: 255, A: 255}, glows: true, flicker: 1.4}, // bubbles
+			{count: 14, vx: 5, vy: 4, size: 2, color: rl.Color{R: 200, G: 224, B: 248, A: 255}},                              // what always sinks
+		},
+	}
+	lamp, edge := shelf, shelf
+	lamp.layers, lamp.stands, lamp.low, lamp.later, lamp.yard = "shelf_lit", shelf_litStands, shelf_lit_lowStands, "", ""
+	edge.layers, edge.stands, edge.low, edge.later, edge.yard = "shelf_top", shelf_topStands, shelf_top_lowStands, "", ""
+	sceneries["The Quiet Shelf"], sceneries["Shelf with a lamp"], sceneries["Edge of the shelf"] = shelf, lamp, edge
+}
+
 func sceneryOf(area string) scenery {
 	if s, ok := sceneries[area]; ok {
 		return s
@@ -984,6 +1012,12 @@ var looks = map[string]look{
 	"Night Mayor, aged seven": {"nightboy", rl.White},
 	"Quarry Prince, aged six": {"quarryprince", rl.White},
 	"The Tablecloth":          {"tablecloth", rl.White},
+	"Tangle":                  {"tangle", rl.White},
+	"Empty Shell":             {"emptyshell", rl.White},
+	"Drifter":                 {"drifter", rl.White},
+	"Emptiest Shell":          {"emptyshell_big", rl.White},
+	"Longest Visit":           {"drifter_big", rl.White},
+	"The Undertow":            {"undertow", rl.White},
 	"Postmaster Snail":        {"postsnail", rl.White},
 	"Highest Kite":            {"kite_big", rl.White},
 	"Fastest Egg":             {"hopperegg_big", rl.White},
@@ -1066,6 +1100,8 @@ var rings = map[string]float32{"locust": 108, "mother": 113, "lich": 113, "manti
 func ringOf(figure string) float32 {
 	switch {
 	case strings.HasPrefix(figure, "nosedealer"):
+		return 113
+	case strings.HasPrefix(figure, "undertow"):
 		return 113
 	case strings.HasPrefix(figure, "lightpainter"):
 		return 113

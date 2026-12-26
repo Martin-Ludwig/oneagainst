@@ -84,6 +84,7 @@ func (s *scene) draw(hero, foe *core.Fighter, progress float32) {
 		s.drawRest()
 	default:
 		s.drawHelper(s.beside)
+		s.drawSomebody(hero, false)
 		s.drawMate(hero)
 	}
 	s.drawCabinet(foe)
@@ -101,6 +102,7 @@ func (s *scene) draw(hero, foe *core.Fighter, progress float32) {
 	}
 	first()
 	second()
+	s.drawSomebody(hero, true)
 	if s.drifted && s.here.drift.deep {
 		s.wade(land)
 	} else if s.drifted {
@@ -293,6 +295,9 @@ func (s *scene) drawActor(a *actor, f frame, state, foe *core.Fighter) {
 	if a.stays() && !state.Alive() { // the reward is written in front of it
 		tint = rl.ColorLerp(tint, rl.Color{R: 78, G: 72, B: 112, A: 255}, smooth(float32(a.dead-900*time.Millisecond)/float32(400*time.Millisecond)))
 	}
+	if state.Drift > 0 {
+		drawGhosts(a.fig, f, x, y, a.adrift)
+	}
 	drawFrame(a.fig.base, f, x, y, with(tinted(a.tint, tint), fade))
 
 	// The light twin answers to every light in the scene.
@@ -304,7 +309,7 @@ func (s *scene) drawActor(a *actor, f frame, state, foe *core.Fighter) {
 		if state.Coat != "" && state.Alive() { // it wears the color of the skill that hurt it
 			drawFrame(a.fig.base, f, x, y, rl.Fade(hue(state.Coat), 0.42))
 		}
-		if state.Bar.Move != nil { // its own weapon
+		if state.Bar.Move != nil && !unseen(state, state.Bar.Move) { // its own weapon
 			glow := 0.10 + 0.45*state.Bar.Progress()*state.Bar.Progress()
 			drawFrame(a.fig.light, f, x, y, rl.Fade(lightOf(state.Bar.Move), glow*(0.6+0.4*s.hush)))
 		}
@@ -356,7 +361,7 @@ func (s *scene) drawCompany(a *actor, f frame, state *core.Fighter) {
 // the free hand. A star at the tip says: now.
 func (s *scene) drawCharge(a *actor, f frame, state *core.Fighter) {
 	m := state.Bar.Move
-	if m == nil || !state.Alive() {
+	if m == nil || !state.Alive() || unseen(state, m) {
 		return
 	}
 	c, p := lightOf(m), state.Bar.Progress()
@@ -399,7 +404,7 @@ func (s *scene) drawImpact() {
 	drawAround(s.glow, p.X, groundY, size*1.5, size*0.4, 0, rl.Fade(c, s.flash*0.8))
 	for _, a := range []*actor{&s.hero, &s.foe} {
 		l := a.last
-		if l.Move == nil || !l.Move.Aims() || l.Age > 420*time.Millisecond {
+		if l.Move == nil || a == &s.hero && s.somebodys(l.Move) || !l.Move.Aims() || l.Age > 420*time.Millisecond {
 			continue
 		}
 		c := lightOf(l.Move)

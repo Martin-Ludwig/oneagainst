@@ -42,6 +42,8 @@ type Run struct {
 	Lid    *Lid    // on the crate, nil anywhere but in the finale on the market
 	Hall   *Hall   // the audience, nil anywhere but in the opera at night
 
+	Pull *Pull // the current, nil anywhere but on the sea floor
+
 	theirs *Post // what the foes have sent, nil anywhere but where everything lands twice
 
 	Turn  int   // grows whenever another enemy steps up within a stage
@@ -87,6 +89,7 @@ type Run struct {
 	knocks    int  // and for the hits at low tide
 	broken    int  // and for all interruptions
 	cooled    int  // and for the oven
+	holds     int  // and for the pulls
 	points    int  // and for all moves that landed
 	bossStops int  // big moves of the boss that were interrupted
 	hints     bool // the tides still have to be explained
@@ -105,7 +108,9 @@ func (g *Game) startRun(a Area) {
 	night := g.Profile.tonight(a)
 	g.save()
 	r := &Run{Area: a, Night: night, Level: 1, Hero: g.Profile.hero(g.Profile.Loadout), game: g}
-	r.Shake = g.Profile.shake()
+	if r.Shake = g.Profile.shake(); g.Profile.Astray() && !a.Pulls { // nobody knows yet how she got there
+		r.Shake = Shake{}
+	}
 	if p := &g.Profile; a.Search && r.Shake.Alone && !p.has(bumpKey) {
 		r.Shake.Helped = true
 		p.Seen = append(p.Seen, bumpKey)
@@ -117,7 +122,7 @@ func (g *Game) startRun(a Area) {
 // open begins the first fight, with the rules of the place.
 func (r *Run) open() {
 	g, a := r.game, r.Area
-	if w := WorldOf(a); w != nil && w.Tides {
+	if w := WorldOf(a); w != nil && w.Tides && !a.Pulls {
 		r.Tide = newTide()
 		r.Hero.Tide = r.Tide
 		r.hints = !g.Profile.beaten(w.Areas[0].ID)
@@ -125,6 +130,12 @@ func (r *Run) open() {
 	if w := WorldOf(a); w != nil && w.Twice {
 		r.Hero.Post, r.theirs = &Post{Since: time.Hour}, &Post{Since: time.Hour}
 	}
+	if a.Pulls {
+		r.Pull = &Pull{Next: pullFirst, Since: time.Hour}
+		r.Hero.Pull = r.Pull
+		r.Hero.Strange = g.Profile.Astray()
+	}
+	r.Hero.Duo = r.Hero.Duo && !r.Hero.Strange
 	r.Hero.Watched = r.Hero.Duo && a.Alone
 	r.Hero.Duo = r.Hero.Duo && !a.Alone && !a.Rescue
 	r.Ring = g.Profile.newRing(a)
@@ -409,6 +420,7 @@ func (r *Run) advance(dt time.Duration) {
 	r.Intro = max(r.Intro-dt, 0)
 	r.Time += dt
 	r.stamp(dt)
+	r.flow(dt)
 	if r.Tide != nil {
 		r.Tide.pass(dt)
 		if r.hints && r.Intro == 0 {
@@ -553,6 +565,9 @@ func (r *Run) cleared() {
 	p.ended(true)
 	if r.Area.Scoutable() {
 		r.Scouted = r.game.scout(r.Area)
+		for r.Area.FirstTin && !p.beaten(r.Area.ID) && r.Scouted < ScoutSteps {
+			r.Scouted = r.game.scout(r.Area)
+		}
 	}
 	r.deliver()
 	p.Gold += r.gold

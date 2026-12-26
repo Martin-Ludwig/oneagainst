@@ -32,6 +32,10 @@ func (s *scene) project(x, k float32) (px, py, size float32) {
 // between is painted where the far things end and the near ones begin, embers
 // is the light of what glows in the ground.
 func (s *scene) drawDepth(l *layers, place *scenery, sky, land, embers rl.Color, between func()) {
+	mid, ground, stands := l.mid, l.ground, place.stands
+	if l.lowMid.ID > 0 && s.pull.Lies() { // all the grass points to where it goes
+		mid, ground, stands = l.lowMid, l.lowGround, place.low
+	}
 	const skyTop = -30 // where the picture begins on the screen
 	far := l.far
 	if s.freed && l.home.ID > 0 {
@@ -56,7 +60,7 @@ func (s *scene) drawDepth(l *layers, place *scenery, sky, land, embers rl.Color,
 	} else if s.again && l.twice.ID > 0 {
 		s.drawGround(l.twice, land)
 	} else {
-		s.drawGround(l.ground, land)
+		s.drawGround(ground, land)
 	}
 	if l.lava.ID > 0 && s.pace.less == 0 {
 		s.light(func() { s.drawGround(l.lava, embers) })
@@ -67,14 +71,14 @@ func (s *scene) drawDepth(l *layers, place *scenery, sky, land, embers rl.Color,
 	}
 	const near = 0.45
 	n := 0
-	for n < len(place.stands) && place.stands[n].k < near {
+	for n < len(stands) && stands[n].k < near {
 		n++
 	}
-	s.drawStands(l.mid, place.stands[:n], land)
+	s.drawStands(mid, stands[:n], land)
 	between()
-	s.drawStands(l.mid, place.stands[n:], land)
+	s.drawStands(mid, stands[n:], land)
 	if s.flash > 0.05 { // a hit lights up what stands close to it
-		s.light(func() { s.drawStands(l.mid, place.stands[n:], rl.Fade(s.flashOf, s.flash*0.4)) })
+		s.light(func() { s.drawStands(mid, stands[n:], rl.Fade(s.flashOf, s.flash*0.4)) })
 	}
 }
 

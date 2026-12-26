@@ -117,6 +117,7 @@ var picnicNights = map[string][]Night{
 var sequels = []Sequel{
 	{World: "rounds", Area: "picnic", From: "quay", Scene: picnicArrival, Aim: "Bring a king home", Done: "Both kings have a seat"},
 	{World: "rounds", Area: "house", From: "house", Scene: houseArrival, Aim: "Bring back a view", Wish: "Serve tea on every floor", Home: houseEnd, Done: "The house has a view"},
+	{World: "low", Area: "shelf", From: "lowshore", Scene: shelfArrival, Aim: "Follow the lantern out to sea", Search: "Find the boat", Found: "Bring Riva home for breakfast", Home: shelfHome, Gentle: true, Done: "Everybody is up for breakfast"},
 }
 
 // picnicTale is what the new neighbour of the old king asks for in the end.

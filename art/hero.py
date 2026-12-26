@@ -152,6 +152,14 @@ def posted(s):
     c.mark(o + v * 1.4 + u * 1.1 + d * 1.9, hexc('30284c'), 3); c.mark(o + v * 1.4 + u * 1.1 + d * .4, hexc('30284c'), 3)
 
 
+def salted(s, hand):
+    """A strip of sailcloth around the wrist of his pistol hand, and the sea has drawn a white rim on it."""
+    c = s.c; d = (s.elbow - hand) / np.linalg.norm(s.elbow - hand); u = np.cross(d, V(0, 0, 1)); u /= np.linalg.norm(u); v = np.cross(d, u); r = s.b['fore'] * 1.22
+    c.tube([hand + d * 1.9, hand + d * 5.6], [r, r * 1.08], 'sail', new=True)
+    for i, a in enumerate(np.linspace(0, 6.283, 25)): o = hand + (u * np.cos(a) + v * np.sin(a)) * (r + .7); i < 24 and c.blob(o + d * (2 + .7 * np.sin(3 * a)), .8, 'salt', new=False)
+    k = hand + d * 4.6 + c.toward(1) / np.linalg.norm(c.toward(1)) * (r + .4); c.blob(k, 1.5, 'sail'); [c.tube([k, k + V(-2.6 * q, -3.4, .8), k + V(-3.6 * q, -6 + q, .6)], [1, 1.1, .8], 'sail') for q in (.4, 1.2)]
+
+
 def dress(s):
     c, p = s.c, s.p
     low, child = p.get('low'), p.get('child')
@@ -184,7 +192,7 @@ def dress(s):
         at = s.sh[1] + s.Tw @ V(1.0, .6, 3.0); c.blob(at, (2.9, 2.7, 1.6), 'patch', R=s.Tw)
         for x, y in ((-2.6, 1.6), (0, 2.8), (2.6, 1.4), (2.2, -1.8), (-2.2, -1.8)): s.line(at + s.Tw @ V(x * .8, y * .8, 1.4), at + s.Tw @ V(x * 1.4, y * 1.4, .8), hexc('90ecd4'))
     if p.get('patch'):
-        s.elbow = ik(s.sh[1], right, s.b['arm'], s.b['arm'], p['elbowR'])[0]; patches(s)
+        s.elbow = ik(s.sh[1], right, s.b['arm'], s.b['arm'], p['elbowR'])[0]; patches(s); p.get('sail') and salted(s, right)
     s.off = left if p.get('bare') else popgun(s, left, p['aim']) if child else pistol(s, left, p['aim']); s.hilt = s.tip = right
     if not p.get('sheathed'): s.hilt, s.tip = stick(s, right, p['blade'][1]) if child else spade(s, right, p['blade'][1]) if p.get('spade') else brush(s, right, p['blade'][1]) if low == 'court' else dagger(s, right, p['blade'][1], p.get('glass'))
     if p.get('patch') and not p.get('sheathed') and not p.get('spade'):                    # it remembers more than it lets on
@@ -230,6 +238,7 @@ def draw_skies(p): return rig.render(p | dict(long=True, patch=True, cloth='half
 def draw_picnic(p): return rig.render(p | dict(long=True, patch=True, cloth='half', spade=True, knitted=True, holder=True, skies=True, picnic=True), BUILD, PATCH | {'linen': (R('b87890', 'e0b4bc', 'fce8e0', 'fffaf0'), 0, .1), 'pad': (R('8c6450', 'c4987c', 'f0d4a8', 'fff0d0'), .1, .1), 'scorch': (R('201418', '3c2428', '5c3c34'), 0, 0), 'blue': (R('1c50c0', '2468d8', '2c80ec', '50a0f8'), 0, 0), 'almost': (R('58425a', '765f76', '8a7888', 'a79fa0'), 0, 0)}, dress)
 def draw_tent(p): return rig.render(p | dict(long=True, patch=True, cloth='half', spade=True, knitted=True, holder=True, skies=True, picnic=True, tent=True), BUILD, PATCH | {'canvas': (R('a89070', 'd8c8a0', 'fcf0d4', 'fffcf0'), 0, .1), 'linen': (R('b87890', 'e0b4bc', 'fce8e0', 'fffaf0'), 0, .1), 'pad': (R('8c6450', 'c4987c', 'f0d4a8', 'fff0d0'), .1, .1), 'scorch': (R('201418', '3c2428', '5c3c34'), 0, 0), 'blue': (R('1c50c0', '2468d8', '2c80ec', '50a0f8'), 0, 0), 'almost': (R('58425a', '765f76', '8a7888', 'a79fa0'), 0, 0)}, dress)
 def draw_stamp(p): return rig.render(p | dict(long=True, patch=True, cloth='half', spade=True, knitted=True, holder=True, skies=True, picnic=True, tent=True, stamp=True), BUILD, PATCH | {'gum': (R('a89c8c', 'e4dcc8', 'fff8e8', 'ffffff'), 0, .1), 'sea': (R('1c5464', '34808c', '5cb0b0', '9cdcd0'), 0, 0), 'ink': (R('241c3c', '30284c', '40365c'), 0, 0), 'canvas': (R('a89070', 'd8c8a0', 'fcf0d4', 'fffcf0'), 0, .1), 'linen': (R('b87890', 'e0b4bc', 'fce8e0', 'fffaf0'), 0, .1), 'pad': (R('8c6450', 'c4987c', 'f0d4a8', 'fff0d0'), .1, .1), 'scorch': (R('201418', '3c2428', '5c3c34'), 0, 0), 'blue': (R('1c50c0', '2468d8', '2c80ec', '50a0f8'), 0, 0), 'almost': (R('58425a', '765f76', '8a7888', 'a79fa0'), 0, 0)}, dress)
+def draw_sail(p): return rig.render(p | dict(long=True, patch=True, cloth='half', spade=True, knitted=True, holder=True, skies=True, picnic=True, tent=True, stamp=True, sail=True), BUILD, PATCH | {'sail': (R('6c6c84', 'a8a8a8', 'dcd4c0', 'fcf4e0'), 0, .06), 'salt': (R('c8d4e0', 'f0f8fc', 'ffffff'), .1, .2), 'gum': (R('a89c8c', 'e4dcc8', 'fff8e8', 'ffffff'), 0, .1), 'sea': (R('1c5464', '34808c', '5cb0b0', '9cdcd0'), 0, 0), 'ink': (R('241c3c', '30284c', '40365c'), 0, 0), 'canvas': (R('a89070', 'd8c8a0', 'fcf0d4', 'fffcf0'), 0, .1), 'linen': (R('b87890', 'e0b4bc', 'fce8e0', 'fffaf0'), 0, .1), 'pad': (R('8c6450', 'c4987c', 'f0d4a8', 'fff0d0'), .1, .1), 'scorch': (R('201418', '3c2428', '5c3c34'), 0, 0), 'blue': (R('1c50c0', '2468d8', '2c80ec', '50a0f8'), 0, 0), 'almost': (R('58425a', '765f76', '8a7888', 'a79fa0'), 0, 0)}, dress)
 # For Yesterday: seven or eight years old. The coat is new and has not met anybody yet, the red cloth reaches the ground.
 CHILD = BUILD | dict(leg=6.6, thigh=3.5, shin=3.1, hip=2.7, foot=1.05, torso=10.6, waist=(4.3, 4.4), chest=(4.7, 5.0), sho=5.4, sho_y=8.8, arm=6.2, upper=2.9, fore=2.4, fist=2.8, stance=.8, lean=0, head_x=.8, head_y=8.4, size=.84)
 SMALL = MATS | {'sock': (R('8c8c98', 'c4c8cc', 'f0f0e8', 'ffffff'), .1, .1), 'plaster': (R('b08868', 'e4c49c', 'fce8c8'), 0, .2), 'string': (R('b49c78', 'e4d4a8', 'fff4d4'), 0, .1), 'cork': (R('845434', 'b88454', 'e0b47c', 'f8d8a8'), .1, .1), 'paint': (R('14505c', '1c8084', '40b4a8', '98e4cc'), .3, .1), 'lath': (R('8c6440', 'c49c64', 'ecd090', 'fff0c4'), .15, .1), 'boot': (R('2c1820', '543028', '8c5438', 'c08c5c'), .3, .05)}

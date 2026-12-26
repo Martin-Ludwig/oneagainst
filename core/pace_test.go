@@ -80,7 +80,7 @@ func (b *bot) journey(seed uint64, asks, buys bool) journey {
 			if r.Outcome != Fighting {
 				break
 			}
-			if !r.Between() {
+			if !r.Between() && g.Screen == Screen(r) {
 				out.fighting += frame
 			}
 			g.Update(player.press(r), frame)

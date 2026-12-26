@@ -73,6 +73,7 @@ type Profile struct {
 	Drifted   int `json:"drifted,omitempty"`   // drifted roads taken, see Fork
 
 	Cooled   int      `json:"cooled,omitempty"`   // times the oven was cooled down well
+	Holds    int      `json:"holds,omitempty"`    // pulls in which the heroes held on
 	Finished []string `json:"finished,omitempty"` // worlds without a finale that were won, by their ids
 
 	Chosen map[string]string `json:"helpers,omitempty"` // who stands at the ring, by area

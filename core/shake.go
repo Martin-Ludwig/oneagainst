@@ -25,7 +25,7 @@ func (p *Profile) shake() Shake {
 	switch {
 	case !p.met():
 		return Shake{}
-	case p.Gone():
+	case p.Gone(), p.Astray():
 		return Shake{Lasts: shakeLasts, Alone: true}
 	}
 	s := Shake{

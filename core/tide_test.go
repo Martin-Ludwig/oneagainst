@@ -65,7 +65,7 @@ func TestOtherWorldsHaveNoTide(t *testing.T) {
 	for _, a := range Areas {
 		g := NewGame(Options{})
 		g.startRun(a)
-		if r := g.Screen.(*Run); (r.Tide != nil) != WorldOf(a).Tides {
+		if r := g.Screen.(*Run); (r.Tide != nil) != (WorldOf(a).Tides && !a.Pulls) {
 			t.Errorf("%s: tide %v", a.Place, r.Tide)
 		}
 	}

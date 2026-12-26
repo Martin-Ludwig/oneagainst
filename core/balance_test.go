@@ -306,7 +306,7 @@ func (b *bot) run(a Area, l Loadout, seed uint64, each ...func(r *Run)) *Run {
 		if r.Outcome != Fighting {
 			break
 		}
-		if !r.Between() {
+		if !r.Between() && g.Screen == Screen(r) {
 			for _, f := range each {
 				f(r)
 			}
@@ -321,6 +321,10 @@ func (b *bot) press(r *Run) Input {
 	if r.Forking() {
 		r.take(one(b.drifts))
 		return Input{}
+	}
+	if s, ok := r.game.Screen.(*Story); ok { // in the middle of the run
+		deed := s.Slide().Button != "" && len(s.Slide().Looks) == 0
+		return Input{Back: !deed, Confirm: deed}
 	}
 	if r.Speaking() || r.Enemy.Trail.Opens() {
 		return Input{Confirm: true}

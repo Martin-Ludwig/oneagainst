@@ -71,7 +71,7 @@ func (h *hud) worldMap(g *core.Game, m *core.Map, view *scene) {
 		if left {
 			side = -side
 		}
-		if p.Duo() { // right behind him
+		if p.Together() { // right behind him
 			with := mapPartner[1-i]
 			stampMap(t, with, x-side, y+13-with.Height, left, rl.White)
 		}

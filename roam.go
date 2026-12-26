@@ -221,7 +221,7 @@ func (h *hud) folk(g *core.Game, r *core.Roam, x, y float32) {
 			}
 		}})
 	}
-	if g.Profile.Duo() {
+	if g.Profile.Together() {
 		mx, my := r.MateSpot()
 		walks(mx, my, 4+side(r.Mate), r.From)
 	}

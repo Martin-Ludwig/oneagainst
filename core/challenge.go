@@ -63,6 +63,7 @@ type Deeds struct {
 	Glasses    int // times the tablecloth was pulled off without a crash
 	Dried      int // times the trail was dried
 	Rang       bool
+	Held       int // pulls that did not get the heroes, because they held on
 	Loud       int // perfects, interruptions, big moves that landed and follow-ups used
 }
 
@@ -488,6 +489,8 @@ func (r *Run) watch(cleared bool) {
 	tally := p.Tallies[world.ID]
 	p.Cooled += r.Hero.Deeds.Cooled - r.cooled
 	r.cooled = r.Hero.Deeds.Cooled
+	p.Holds += r.Hero.Deeds.Held - r.holds
+	r.holds = r.Hero.Deeds.Held
 	d := deed{foe: cleared, won: r.won(), perfects: r.Hero.Deeds.Perfects - r.perfects, stopped: r.Hero.Deeds.Stopped - r.stopped, loud: r.Hero.Deeds.Loud - r.loud, knocks: r.Hero.Deeds.Knocks - r.knocks, broken: r.Hero.Deeds.Broken - r.broken, points: r.Hero.Deeds.Landed + r.Hero.Deeds.Clean - r.points, forks: r.walked, cheered: r.Hero.Deeds.Cheered - r.merry, costly: r.Hero.Deeds.Costly - r.costly}
 	if r.Enemy.Boss {
 		r.bossStops += d.stopped

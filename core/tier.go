@@ -121,7 +121,7 @@ const (
 )
 
 // neighbors are those who live in the area of a sequel and have something for the player.
-var neighbors = map[string]string{"picnic": TextAnts, "house": TextLodger}
+var neighbors = map[string]string{"picnic": TextAnts, "house": TextLodger, "shelf": TextOldCobalt}
 
 // opens reports whether somebody there wants to see the player. The ants always do.
 func (p *Profile) opens(area string) bool {

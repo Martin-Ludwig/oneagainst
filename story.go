@@ -38,10 +38,18 @@ func (h *hud) story(s *core.Story, p *core.Profile, view *scene) {
 	if waits { // it takes the place of the words
 		y = 346
 	}
-	for _, line := range slide.Lines {
+	lines := slide.Lines
+	if len(slide.Looks) > 0 { // said above, there are buttons below
+		lines = nil
+	}
+	for _, line := range lines {
 		y = h.paragraph(line, 320, y, 2, 0.5, 600, with(ivory, in)) + 8
 	}
 
+	if len(slide.Looks) > 0 {
+		h.looks(s, in)
+		return
+	}
 	if waits {
 		for i, b := range s.Buttons {
 			if h.keys && i != s.Selected {

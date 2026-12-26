@@ -61,6 +61,9 @@ func (f *Fighter) speedAt(m *Move, high bool) time.Duration {
 	case f.drifts:
 		speed = speed * (100 - driftSlow) / 100
 	}
+	if f.Hem.Wearing() && f.Hem.Wears == Plumes {
+		speed = speed * (100 + plumesFast) / 100
+	}
 	return time.Duration(f.House.pace(speed))
 }
 

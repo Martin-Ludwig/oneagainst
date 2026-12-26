@@ -104,7 +104,7 @@ func (h *hud) worn(view *scene, p *core.Profile, l *core.Loadout, chosen int, bu
 		} else {
 			tierFrame(framedPiece(mid, y+108), p.Tier(i), 1)
 		}
-		if p.Duo() {
+		if p.Together() {
 			view.drawHead(core.Pieces[i].Hers, x+24, y+height-4, rl.White)
 		}
 		s := core.SkillByID(id)

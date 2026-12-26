@@ -8,7 +8,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 import skillpaint as sp
 
-SETS = 'basic fire wild earth forest ritual frost shadow illusion storm clockwork mesmer neon square alley office parcel mail freight doors noses july kitchen crystal shore paint picnic fair jokes house post waiting lane noon supper'.split()
+SETS = 'basic fire wild earth forest ritual frost shadow illusion storm clockwork mesmer neon square alley office parcel mail freight doors noses july kitchen crystal shore paint picnic fair jokes house post waiting lane noon supper shelf'.split()
 EXTRA = [('magpie_gavel', 2), ('magpie_auction', 1), ('magpie_shiny', 1), ('magpie_print', 1), ('diva_note', 1), ('hush_slipper', 1), ('hush_dust', 1), ('hush_may', 1), ('hush_lullaby', 1),
          ('captain_kite', 1), ('puddle_duck', 1), ('puddle_bubbles', 1), ('puddle_spoon', 1), ('puddle_water', 1),
          ('stamp_tick', 1), ('stamp_umbrella', 1), ('stamp_approved', 1), ('gavel_tap', 1), ('gavel_sale', 1), ('gavel_bang', 1),
@@ -19,7 +19,7 @@ EXTRA = [('magpie_gavel', 2), ('magpie_auction', 1), ('magpie_shiny', 1), ('magp
          ('ant_crumb', 1), ('ant_lift', 1), ('straight_line', 1), ('straight_bow', 1), ('laugh_ha', 1), ('laugh_old', 1),
          ('house_door', 1), ('house_tile', 1),
          ('mail_run', 1), ('mail_handcar', 1), ('string_ends', 2),
-         ('small_torch', 1), ('small_awake', 1), ('prince_shovel', 1), ('prince_bucket', 1), ('cloth_fold', 1), ('cloth_smooth', 1), ('snail_postmark', 1), ('snail_sack', 1)]    # of a single foe, not in the design
+         ('small_torch', 1), ('small_awake', 1), ('prince_shovel', 1), ('prince_bucket', 1), ('cloth_fold', 1), ('cloth_smooth', 1), ('snail_postmark', 1), ('snail_sack', 1), ('undertow_fold', 1), ('undertow_tuck', 1)]    # of a single foe, not in the design
 COLS = 12
 
 

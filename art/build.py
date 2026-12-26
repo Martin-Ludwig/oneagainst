@@ -28,6 +28,7 @@ import doormat, sleepwalker, number44
 import custardpie, oldjoke, oldlaugh, squib, straightman
 import paperplane, gluebug, fragile, nightmail, thestring
 import nightboy, quarryprince, sandtower, tablecloth, postsnail, kite, deckchair, napkin, hopperegg
+import undertow, tangle, emptyshell, drifter, somebody
 import bay, drip, raincoat, paintpot, lightpainter, flagbearer, oldblue
 from raster import Canvas, crag, hexc, rot, slab
 
@@ -407,8 +408,8 @@ if __name__ == '__main__':
           'var atlas = map[string]map[string][]frame{']
     with ProcessPoolExecutor(4) as ex:
         figs = [(m.__name__, m.frames(), m.draw, m.OX, m.OY, m.H) for m in (hero, partner)]
-        figs[1:1] = [(f'hero_{k}', hero.frames(), getattr(hero, f'draw_{k}'), hero.OX, hero.OY, hero.H) for k in ('dusk', 'daybreak', 'low', 'splinter', 'salt', 'brush', 'double', 'patch', 'sewn', 'spade', 'knit', 'holder', 'skies', 'picnic', 'tent', 'stamp', 'child')]
-        figs[-1:-1] = [(f'partner_{k}', partner.frames(), getattr(partner, f'draw_{k}'), partner.OX, partner.OY, partner.H) for k in ('court', 'plain', 'vest', 'cave', 'hills', 'parcel', 'child')]
+        figs[1:1] = [(f'hero_{k}', hero.frames(), getattr(hero, f'draw_{k}'), hero.OX, hero.OY, hero.H) for k in ('dusk', 'daybreak', 'low', 'splinter', 'salt', 'brush', 'double', 'patch', 'sewn', 'spade', 'knit', 'holder', 'skies', 'picnic', 'tent', 'stamp', 'sail', 'child')]
+        figs[-1:-1] = [(f'partner_{k}', partner.frames(), getattr(partner, f'draw_{k}'), partner.OX, partner.OY, partner.H) for k in ('court', 'plain', 'vest', 'cave', 'hills', 'parcel', 'molted', 'child')]
         for k in ('hopper', 'blue', 'locust'):
             w, h, ox, oy = hopper.KINDS[k]['size']; figs.append((k, hopper.frames(k), hopper.draw, ox, oy, h))
         for m in (wick, bellows, slagback, mother, windup, cuckoo, polisher, keeper, zombie, ghoul, phantom, lich, ape, spider, troll, mantis, scrapcat, doorman, patchwork, mainframe, magpie, gavel,
@@ -441,6 +442,10 @@ if __name__ == '__main__':
         for m in (kite, deckchair, napkin, hopperegg): states += [(m, '', m.frames(), {})]
         for m in (kite, napkin, hopperegg, drip, lamplighter): states += [(m, '_big', {a: [p | dict(big=1.) for p in ps] for a, ps in m.frames().items()}, {})]      # the champions of yesterday
         states += [(postsnail, '', postsnail.fight(), {})]
+        for m in (tangle, emptyshell, drifter): states += [(m, s, {a: [p | dict(big=b) for p in ps] for a, ps in m.frames().items()}, {}) for s, b in (('', 0.), ('_big', 1.))]
+        current = undertow.frames(); empty, tugs = current.pop('empty'), current.pop('pull')
+        states += [(undertow, f'_{w}' if w else '', {a: [p | dict(wear=w) for p in ps] for a, ps in current.items()}, {}) for w in ('', 'helm', 'beard', 'plumes')]
+        states += [(undertow, '_empty', {a: [p | dict(hem=0.) for p in ps] for a, ps in (current | {'idle': empty, 'pull': tugs}).items()}, {})]      # nothing is left in her hem
         ends = {a: ps for a, ps in thestring.frames().items() if a not in ('limp_a', 'limp_b', 'quick_alone', 'slow_alone', 'loose')}      # with both ends, and with one of them
         states += [(thestring, '', ends, {}), (thestring, '_quick', {a: [p | dict(limpB=1.) for p in ps] for a, ps in ends.items()}, {}), (thestring, '_slow', {a: [p | dict(limpA=1.) for p in ps] for a, ps in ends.items()}, {})]
         states += [(m, '', {a: ps for a, ps in m.frames().items() if a not in ('lit', 'bang', 'cloud', 'tell')}, {}) for m in (squib, straightman, oldlaugh)]  # the rest is for the stills
@@ -451,6 +456,7 @@ if __name__ == '__main__':
         states += [(oldblue, f'_{n}' if n else '', oldblue.frames(size=z), {}) for n, z in enumerate((1., .8, .62))]
         for m, state, frames, kw in states:
             w, h, ox, oy = m.SIZE; figs.append((m.__name__ + state, frames, partial(m.draw, **kw), ox, oy, h))
+        figs.append(('somebody', somebody.frames(), somebody.framed, somebody.FOX, somebody.FOY, somebody.FH))
         figs.append(('summerbox', summerbox.frames(), summerbox.framed, summerbox.OX, summerbox.OY, summerbox.H + 40))
         for name, fr, fn, ox, oy, h in figs:
             if only and name not in only:

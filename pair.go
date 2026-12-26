@@ -105,7 +105,11 @@ func (s *scene) drawMate(hero *core.Fighter) {
 	if !hero.Alive() {
 		f = at(fig.anim("down"), float32(s.hero.dead-120*time.Millisecond)/float32(420*time.Millisecond))
 	}
-	x, y := heroX-apart+p.x, float32(groundY-6)
+	x, y := heroX-apart+p.x+s.hero.adrift, float32(groundY-6)
+	if hero.Drift > 0 {
+		f = s.drifting(fig)
+		drawGhosts(fig, f, x, y, s.hero.adrift)
+	}
 	drawAround(s.shadow, x-4, y+1, 110, 22, 0, white(0.6))
 	drawShadow(fig.base, f, x, y, 1, 0.3*(1-0.5*s.hush))
 	tint := rl.ColorLerp(rl.Color{R: 214, G: 214, B: 234, A: 255}, rl.Color{R: 128, G: 128, B: 176, A: 255}, s.hush*0.8)

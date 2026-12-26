@@ -50,7 +50,7 @@ var (
 // layerNames are the layers of all rooms of a place.
 func (s scenery) layerNames() []string {
 	names := []string{s.layers}
-	for _, room := range [...]string{s.stairs, s.yard} {
+	for _, room := range [...]string{s.stairs, s.yard, s.later} {
 		if room != "" {
 			names = append(names, sceneries[room].layers)
 		}

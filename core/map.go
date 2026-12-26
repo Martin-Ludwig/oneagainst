@@ -21,6 +21,7 @@ type Spot struct {
 
 	Market bool // the town has people to go to
 	Host   bool // the one lives here whose quests open the areas of the world
+	Hidden bool // nobody sees it before the story comes there
 	Soon   bool // nobody can go there before a later version
 }
 
@@ -150,6 +151,14 @@ func (p *Profile) spots(w *World) []*Spot {
 	var there []*Spot
 	for i := range w.Spots {
 		s := &w.Spots[i]
+		if key := s.Key; s.Hidden {
+			if s.Stop != nil {
+				key = s.Stop.Before
+			}
+			if !p.reached(areaByID(key)) {
+				continue
+			}
+		}
 		if s.Stop == nil || p.Spot(w.spot(s.Stop.Before)) != SpotShut && (s.Stop.After == "" || p.beaten(s.Stop.After) || p.has(s.Stop.After)) {
 			there = append(there, s)
 		}
@@ -168,6 +177,9 @@ func (p *Profile) next(w *World) *Spot {
 			return s
 		}
 		return &w.Spots[0]
+	}
+	if s := p.sequel(); s != nil && s.World == w.ID && p.reached(s.area()) && !p.beaten(s.Area) {
+		return w.spot(s.Area)
 	}
 	if p.shutAhead(w) != nil {
 		open := p.areas(w)
