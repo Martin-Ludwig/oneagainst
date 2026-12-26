@@ -212,7 +212,35 @@ def dials():
     bell(s, 340, 510); s.a[620:1240] = grey(s.a[:620]); s.a = s.a.astype(np.float32); s.save(f'{OUT}/anzeigen.png', 1)
 
 
-JOBS = dict(children=children, tau_moves=tau_moves, riva_moves=riva_moves, bosses=bosses, foes=foes, known=known, shapes=shapes, fight=fight, dials=dials)
+
+def pair(s, name, foe=None, title='', him=None, her=None):
+    """A place with a moment of a fight in it, without any signs, and below the same in grey."""
+    a = moment(name, foe, title).a if foe else s; return np.concatenate([a, grey(a)], 0)
+
+
+def places():
+    """The easy road, the hard one, and what they look like in grey."""
+    for name, rows in (('ort-lane', (('lane', of('kite')), ('shady', of('weathercock')))), ('ort-noon', (('noon', of('deckchair')), ('wet', of('beachball')))), ('ort-supper', (('supper', of('napkin')), ('kitchen', of('toast'))))):
+        a = np.concatenate([pair(None, p, f) for p, f in rows], 1); s = Stage(*a.shape[1::-1]); s.a = a.astype(np.float32); s.save(f'{OUT}/{name}.png', 1)
+    import story; f = lambda far: story.place('closing', rays=.3, far=far).a
+
+    def second():                                                                               # from the second trip on: the ground with two trails
+        kept = story.Stage.layer; story.Stage.layer = lambda s, n, *a, **k: kept(s, n.replace('lane_ground', 'lane_two_ground'), *a, **k)
+        try: return story.place('lane', rays=.3).a
+        finally: story.Stage.layer = kept
+    a = np.concatenate([np.concatenate([f(None), f('closing_six_far')], 1), np.concatenate([f('closing_dusk_far'), second()], 1)], 0); s = Stage(*a.shape[1::-1]); s.a = a.astype(np.float32); s.save(f'{OUT}/ort-closing.png', 1)
+
+
+def world():
+    """The map before and after the rain, and the planet between two that are known."""
+    import chart, map_yesterday as m
+    a = [np.kron(m.paint(True, o), np.ones((2, 2, 1))) for o in (False, True)]; s = Stage(1280, 392); s.a = np.concatenate(a, 1).astype(np.float32); s.save(f'{OUT}/karte.png', 2)
+    t = Stage(800, 330); t.a[:] = hx('14142c'); t.a = t.a.astype(np.float32)
+    for p, x, name in ((chart.envelope(), 130, 'The Post Office'), (chart.postcards(), 400, 'Yesterday'), (chart.postcards(True), 660, 'afterwards')): t.sprite(p, p.shape[1] // 2, p.shape[0] // 2, x, 172, 3); t.text(name, x, 300, 'f0dcc8', 2, None, True)
+    t.save(f'{OUT}/planet.png', 2)
+
+
+JOBS = dict(places=places, world=world, children=children, tau_moves=tau_moves, riva_moves=riva_moves, bosses=bosses, foes=foes, known=known, shapes=shapes, fight=fight, dials=dials)
 SCENES = {}
 
 
