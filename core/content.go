@@ -797,10 +797,10 @@ var Parts = [...]Part{
 		Speaker: "The Timekeeper", Line: "It struck twelve and nothing fell."},
 	{Key: "core", Area: "neon", Name: "Core", Clue: "The other champion carried it here, gently.",
 		Speaker: "Mainframe", Line: "The masked one is on the tower roof."},
-	{Key: "cloak", Area: "shadow", Name: "Cloak", Clue: "One guest rented a night after almost every case.",
+	{Key: "cloak", Area: "shadow", Name: "Cloak", Clue: "One guest rented a night after most cases.",
 		Speaker: "Night Mayor", Line: "I gave everyone eight hours except me.",
 	},
-	{Key: "projector", Area: "illusion", Name: "Projector", Clue: "One person wore the costumes of all 399 opponents.",
+	{Key: "projector", Area: "illusion", Name: "Projector", Clue: "One person wore the costumes of all 399 foes.",
 		Speaker: "Ringmaster", Line: "That hurt, so I must be the real one.",
 		Log: "Log: One ticket without a destination."},
 	{Key: "voice", Area: "mesmer", Name: "Voice", Clue: "The voice of your ship sings: I knew them both.",
@@ -847,7 +847,7 @@ var visits = []Scene{
 var (
 	mayorOpening = Scene{Key: "mayor", Slides: []Slide{
 		{Key: "mayor", Lines: []string{"Ship: My cloak can make a whole ship vanish.", "Ship: The Night Mayor cuts it into nights for rent."}},
-		{Key: "mayor", Lines: []string{"Night Mayor: Without it nobody here can sleep.", "Tau: Without it anybody can find our ship."}},
+		{Key: "mayor", Lines: []string{"Night Mayor: Without it nobody here can sleep.", "Tau: Without it the Baron finds our ship again."}},
 	}}
 	sixOpening = Scene{Key: "six", Slides: []Slide{
 		{Key: "six", Lines: []string{"Ship: My projector can show any person you miss.", "Ship: The Ringmaster has five copies of himself now."}},
@@ -855,8 +855,8 @@ var (
 	}}
 	ariaOpening = Scene{Key: "aria", Slides: []Slide{
 		{Key: "aria", Lines: []string{"Ship: My real voice fell into the opera.", "Ship: The Diva sings with it every evening."}},
-		{Key: "aria", Lines: []string{"The Diva: Our neighbour wanted quiet after ten.", "The Diva: You fought for us in Case 212 and lost."}},
-		{Key: "aria", Lines: []string{"The Diva: My own voice has been forbidden since.", "The Diva: This one is borrowed, so I keep it."}},
+		{Key: "aria", Lines: []string{"The Diva: A neighbour wanted quiet after ten.", "The Diva: You fought for us in Case 212 and lost."}},
+		{Key: "aria", Lines: []string{"The Diva: My own voice has been forbidden since.", "The Diva: This voice is not mine, so I may use it."}},
 	}}
 )
 
@@ -870,7 +870,8 @@ var (
 	}}
 	twoBowls = Scene{Key: "bowls", Slides: []Slide{
 		{Key: "snore", Lines: []string{"Riva: She sleeps, and all the sounds are free.", "Harbour Master: She snores louder than my bell."}},
-		{Key: "receipt", Lines: []string{"She had sold her dream, so she could not sleep.", "On the receipt: Buyer: Bidder 1."}},
+		{Key: "snore", Lines: []string{"Tau: Nobody will ask for quiet after ten again.", "The Diva: Then I may sing with my own voice."}},
+		{Key: "receipt", Lines: []string{"She had sold her sleep at an auction.", "On the receipt: Buyer: Bidder 1."}},
 		{Key: "receipt", Lines: []string{"Riva: Bidder 1 is called the Claimant.", "Riva: The Claimant started most of our cases."}},
 		{Key: "notes", Lines: []string{"Riva: This is the room I rented after each case.", "Riva: I kept a note for every case we fought."}},
 		{Key: "hull", Lines: []string{"Riva: This sign gave me the name for my mask.", "Tau: It belongs on our ship."}},
