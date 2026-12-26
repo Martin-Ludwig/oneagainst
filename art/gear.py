@@ -20,6 +20,7 @@ GEMS = {'amber': ramp('7a3208', 'c8641a', 'ffa437', 'ffd070', 'fff3c4'), 'ruby':
         'opal': ramp('4c2a78', '9a5cc8', 'f08cc8', '9cf0e4', 'ffffff'),
         'onyx': ramp('0e0c1c', '241e3c', '483c70', '8c7cc0', 'e8e0ff'),
         'glass': ramp('184860', '2c88a0', '6cd8e4', 'f8b4dc', 'ffffff'),
+        'amethyst': ramp('34105c', '6c28a8', 'b455e6', 'dc9cfc', 'fcecff'),
         'none': ramp('1c1626', '282036', '342a46', '443858', '5a4c70')}
 MATS = dict(hero.MATS, silver=(ramp('3c3a54', '6a6a8a', 'a4a6c0', 'd8dae6', 'ffffff'), .6),
             leather=(ramp('2c1620', '56282c', '8a4634', 'b86c44', 'e0a068'), .2), cloth=(ramp('161c40', '243666', '34568f', '4f84ba', '94c8e2'), .15))

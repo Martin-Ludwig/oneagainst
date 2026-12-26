@@ -102,6 +102,7 @@ LIDS = {
     'neon': ('120e26 1e183a 2e2452 40326c 5c4a8c 9080bc', R('84145c c01e78 ff2e93 ff62b0 ff9ad0 ffe0f4')),
     'shadow': ('141030 221a48 382a68 58408c 8464b0 b89cd4', R('4c2834 8c4c30 d09038 f8cc58 fff8c0 ffffff')),
     'illusion': ('123048 1c4c6c 2c7090 4ca0b8 84d0d8 d0f8f4', R('6c2460 b04488 f07cc0 ffb8e0 fff0fc ffffff')),
+    'mesmer': ('24103c 3c1c60 5c2c8c 8444b8 b47cdc e4c4f8', R('4c1034 841c44 c0304c ec6460 ffb494 ffe8d8')),
     '': ('2a2c34 444850 646a72 868e94 aab2b4 dce2e0', TIN),
 }
 
@@ -166,10 +167,16 @@ def mask(u, v):
     return '3c1c50', [(m, '8fe8ff'), (m & left, 'ff8ad8'), (m & (r > 11.2), 'fff3b0'), (m & (abs(u - v * .4 - 6) < 1.2) & (v < 0) & (v > -8), 'e8ffff'), (eyes | grin, '2c1840')]
 
 
+def bubble(u, v):
+    """A speech bubble with nothing in it, crossed by nobody, because that would be loud."""
+    round_ = lambda k: (abs(u) / (12.4 - k)) ** 3 + (abs(v + 2) / (9.4 - k)) ** 3 < 1; tail = lambda k: (v > 4) & (v < 12.6 - 1.6 * k) & (u > -8.4 + k + (v - 4) * .12) & (u < -1 - k - (v - 4) * .62)
+    return '6c2c90', [(round_(0) | tail(0), '2c1040'), (round_(1.7) | tail(1.2), 'fff4e8'), (round_(1.7) & (v > 2.6), 'dcc4e0')]
+
+
 def smile(u, v): return 'e6d8ba', [(oval(u, v, -4, -3, 1.8, 2.4) | oval(u, v, 4, -3, 1.8, 2.4), '3a2a44')]
 
 
-STICKERS = {'basic': hopper, 'fire': flame, 'wild': paw, 'ritual': bell, 'clockwork': cog, 'neon': bolt, 'shadow': nightcap, 'illusion': mask, '': smile}
+STICKERS = {'basic': hopper, 'fire': flame, 'wild': paw, 'ritual': bell, 'clockwork': cog, 'neon': bolt, 'shadow': nightcap, 'illusion': mask, 'mesmer': bubble, '': smile}
 
 
 def lid(name):
@@ -266,7 +273,7 @@ def cube():
 
 def main():
     names = list(LIDS); lids = [lid(n) for n in names]; items = [('tinBase', base()), ('tinInner', inner()), ('tinStrap', strap()), ('rivetIron', rivet()), ('rivetBrass', rivet(True)), ('rivetBack', rivet(back=True)), ('rivetBrassBack', rivet(True, True)), ('tinSandwich', sandwich()), ('scrapCube', cube())]
-    items += [(f'part{i}', p) for i, p in enumerate(parts())]; wide = 2 * W + 2; tall = 4 * (H + 1); at = {}
+    items += [(f'part{i}', p) for i, p in enumerate(parts())]; wide = 2 * W + 2; tall = (len(lids) + 2) // 2 * (H + 1); at = {}
     sheet = np.zeros((tall + 200, wide, 4), np.uint8)
     for i, im in enumerate(lids + [items[0][1]]): X, Y = i % 2 * (W + 1), i // 2 * (H + 1); sheet[Y:Y + H, X:X + W] = im; at[(names + ['base'])[i]] = (X, Y, W, H)
     X, Y, row = 0, tall, 0

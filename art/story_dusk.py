@@ -214,4 +214,46 @@ def steps():
     stand(s, done(c), 452, 372, 3); s.glow(452, 14, 420, 420, 'ffd090', .4); big(s, madame(), 316, 408, 3); stand(s, jar(1., False), 160, 258, 3); dark(s, 344, 394, .12); return s
 
 
-ALL = ('evening', 'breakfast', 'harbour', 'bell', 'tucked', 'steps')
+def costume():
+    """The two bunks of the ship. In one hangs what somebody wore for Case 212, and it was sewn by hand."""
+    s = Stage(); yy, xx = np.mgrid[0:480, 0:640].astype(float); yy, xx = yy // 2 * 2, xx // 2 * 2; n = noise(480, 640, 60, 3, 9); s.a[:] = ramp(np.clip(.62 - yy / 900 + .16 * (n - .5) - .3 * np.abs(xx / 640 - .42), 0, 1), [(0, '141230'), (.5, '34386c'), (1, '6c7cac')])
+    for x in range(-30, 640, 134): s.a[:, max(x, 0):max(x + 3, 0)] = hx('1c1c44'); s.a[:, max(x + 3, 0):max(x + 5, 0)] *= 1.25
+    for x in range(-14, 640, 134):
+        for y in (30, 170, 310): m = np.hypot(xx - x, yy - y) < 5; s.a[m] = hx('8494bc')
+    d = np.hypot(xx - 540, yy - 120); s.a[d < 66] = hx('c89850'); sk = ramp((yy - 60) / 120, [(0, '3c2c6c'), (.6, 'b06088'), (1, 'f8b070')]); s.a[d < 54] = sk[d < 54]; s.a[(np.hypot(xx - 560, yy - 100) < 12)] = hx('fff0c0')
+    c = Canvas(200, 170, 100, 6, yaw=-24, pitch=10)                    # two bunks, and both of them are made
+    for x in (-84, 84):
+        for z in (-26, 26): c.hull((x, 74, z), slab(4, 74, 4, 1), 'plank')
+    for y, m in ((22, 'rose'), (92, 'navy')): c.hull((0, y, 0), slab(84, 4, 27, 1), 'plank'); c.hull((0, y + 8, 0), slab(80, 5, 25, 3), 'pillow'); c.hull((14, y + 12, 1), slab(66, 5, 26, 3), m); c.blob((-60, y + 17, 0), (16, 7, 18), 'pillow'); c.hull((-46, y + 14, 1), slab(6, 5, 26.4, 3), 'pillow')
+    stand(s, done(c), 214, 412, 2, shadow=.4)
+    c = Canvas(110, 150, 55, 6, yaw=16, pitch=6); at = lambda *v: np.array(v, float)      # a coat with nobody in it
+    c.tube([at(0, 144, 0), at(3, 141, 0), at(3, 136, 0), at(0, 132, 0)], [1.3], 'iron'); c.tube([at(-26, 118, 0), at(0, 131, 0), at(26, 118, 0)], [2.2], 'plank')
+    c.hull((0, 74, 0), drum(12, 27, 16, 23), 'hush'); c.hull((0, 98, 0), slab(20, 22, 10, 7), 'hush', new=False)
+    for i in range(9): a = (i - 4) * .36; c.tube([at(17 * np.sin(a), 84, 11 * np.cos(a)), at(27 * np.sin(a), 46 + 3 * (i % 2), 17 * np.cos(a))], [5, 7], 'hush' if i % 2 else 'rose')
+    for x in (-1, 1): c.tube([at(20 * x, 114, 0), at(33 * x, 92, 3), at(34 * x, 66, 6)], [8, 7.4, 8.6], 'hush'); c.tube([at(34 * x, 67, 6), at(34 * x, 60, 6)], [9.4], 'pillow'); c.blob(at(34 * x, 53, 6), (5, 7, 4), 'pillow')
+    for y in (84, 94, 104, 114): c.blob(at(0, y, 11), 2.6, 'brass')
+    for i in range(11): a = i * np.pi / 10; c.blob(at(19 * np.cos(a), 119, 13 * np.sin(a)), (6, 4, 6), 'pillow', new=i % 2 == 0)
+    stand(s, done(c), 494, 470, 3, shadow=.4); s.glow(494, 210, 380, 420, 'ffd090', .28)
+    s.a[290:338, 556:618] = hx('3a2a4c'); s.a[293:335, 559:615] = hx('f8f0dc'); s.text('212', 587, 304, '3a2a4c', 2, None, True); s.a[268:292, 586:589] = hx('f8f0dc'); dark(s, 344, 394, .12); return s
+
+
+def jars():
+    """Behind the stage: everything that has gone quiet, in jars, with a label on each. In one of them somebody hops."""
+    s = Stage(); yy, xx = np.mgrid[0:480, 0:640].astype(float); yy, xx = yy // 2 * 2, xx // 2 * 2; n = noise(480, 640, 40, 3, 19); s.a[:] = ramp(np.clip(.5 + .3 * (n - .5) - .5 * np.abs(xx / 640 - .5), 0, 1), [(0, '120a24'), (.6, '34204c'), (1, '54386c')])
+    r = np.random.default_rng(12); kinds = [('jar', 'ffd070'), ('mint', '70e8c8'), ('berry', 'ff90d0'), ('blue', '80b8ff')]
+    mats = MATS | {'mint': ([hexc(c) for c in ('1c6058', '40b098', '8cf0d4', 'e0fff4')], 'glow'), 'berry': ([hexc(c) for c in ('742860', 'd05ca0', 'ffa0d8', 'ffe4f8')], 'glow'), 'blue': ([hexc(c) for c in ('28407c', '5080d0', '98c4ff', 'e8f4ff')], 'glow')}
+    def glass(m, w, h):
+        c = Canvas(60, 74, 30, 5, yaw=20, pitch=10); c.hull((0, h / 2, 0), drum(h / 2, w, 14, w), m); c.hull((0, h + 2, 0), drum(2.6, w * .84, 14), 'plum'); c.hull((0, h * .42, w - .6), slab(w * .5, h * .16, .5), 'pillow'); return done(c, mats)
+    for q, y in enumerate((112, 226, 344)):
+        x = 30 + 12 * q
+        while x < 630:
+            w, h = r.uniform(9, 13), r.uniform(20, 33); m, g = kinds[int(r.integers(4))]
+            if not (q == 1 and 236 < x < 404): stand(s, glass(m, w, h), x, y, 2, tint=np.array([.74, .70, .80])); s.glow(x, y - h, 90, 90, g, .13)
+            x += w * 4 + r.uniform(8, 22)
+        s.a[y:y + 14] = hx('6c4454'); s.a[y:y + 3] = hx('b8846c'); s.a[y + 14:y + 26] *= .55
+    s.glow(320, 176, 330, 260, 'ffe8a0', .55); c = Canvas(60, 74, 30, 5, yaw=20, pitch=10); c.hull((0, 2, 0), drum(2, 19, 16), 'ice'); c.hull((0, 45, 0), drum(3, 16, 16), 'plum'); stand(s, done(c), 320, 226, 2.0 and 2)
+    m = (np.abs(xx - 320) < 38) & (yy > 138) & (yy < 222); s.a[m] = s.a[m] * .5 + hx('c8f0e8') * .34; tiny(s, 316, 208); m = m & ((np.abs(xx - 288) < 4) | (np.abs(xx - 350) < 2)); s.a[m] = np.clip(s.a[m] + .35, 0, 1); bubble(s, 338, 158, .30, -1)
+    dark(s, 348, 396, .12); return s
+
+
+ALL = ('evening', 'breakfast', 'harbour', 'bell', 'tucked', 'steps', 'costume', 'jars')

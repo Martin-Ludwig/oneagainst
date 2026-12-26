@@ -164,3 +164,27 @@ func TestTheMirrorSwapsTheButtons(t *testing.T) {
 		t.Error("a tap on the right does not use the first skill")
 	}
 }
+
+// The held note takes the energy of the hero, second after second, until it is stopped.
+func TestTheHeldNoteDrains(t *testing.T) {
+	g, r := atBoss(t, "mesmer")
+	r.Hero.MaxHP, r.Hero.HP = 9000, 9000
+	r.Enemy.HP = r.Enemy.MaxHP/2 - 1
+	for range 60 * 4 {
+		if m := r.Enemy.Bar.Move; m != nil && m.Holds() {
+			break
+		}
+		wait(g, frame)
+	}
+	if m := r.Enemy.Bar.Move; m == nil || !m.Holds() || r.Twist.Text != textNote {
+		t.Fatal("no note after half of the HP")
+	}
+	r.Hero.Bar.Move, r.Hero.Energy = nil, 10
+	wait(g, 2*time.Second+2*frame)
+	if r.Hero.Energy > 8 {
+		t.Errorf("still %d energy", r.Hero.Energy)
+	}
+	if !r.Enemy.interrupted() || r.Enemy.Bar.Move != nil {
+		t.Error("the note cannot be stopped")
+	}
+}

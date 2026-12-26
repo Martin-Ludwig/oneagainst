@@ -156,6 +156,7 @@ const (
 	TextFavours    = "Favours"
 	TextStoneWaits = "The trader in Highbough has a stone"
 	textNap        = "Night Mayor: Five more minutes, please."
+	textNote       = "The Diva: I can hold this note all night."
 	textMirrored   = "Ringmaster: Your left is my right."
 	TextAsleep     = "Hit for %d to wake him"
 
@@ -293,6 +294,7 @@ var Gems = []Gem{
 	{Set: setByID("neon"), Stone: "Opal", Talk: "Every colour but the one you want.", Text: "%d Cracked", Effect: Effect{Do: doApply, Status: Cracked, Amount: 1, To: byFoe}},
 	{Set: setByID("shadow"), Stone: "Onyx", Talk: "It is only easy to find in the light.", Text: "Veil for your next hit", Effect: Effect{Do: doApply, Status: Veil, Amount: 1, To: bySelf}},
 	{Set: setByID("illusion"), Stone: "Desert Glass", Talk: "It was sand until somebody got cross.", Text: "Regen for %d second", Effect: Effect{Do: doApply, Status: Regen, Amount: 1, To: bySelf}},
+	{Set: setByID("mesmer"), Stone: "Amethyst", Talk: "The loudest colour they allow.", Text: "Steal %d energy", Effect: Effect{Do: doDrainEnergy, Amount: 1}},
 }
 
 // The rules of the bar combat.
@@ -477,6 +479,10 @@ var sleepers = map[string]sleeper{
 	"illusion_tea":    {[]Status{Decoy}, "Heal 15."},
 	"illusion_door":   {[]Status{Blind}, "Hit for 8. Cracks armour."},
 	"illusion_mirage": {[]Status{Decoy}, "Hit for 24."},
+
+	"mesmer_whip":   {[]Status{Hex}, "Three lashes."},
+	"mesmer_fright": {[]Status{Weak}, "Hit for 10. During a big move: 24 more."},
+	"mesmer_calm":   {[]Status{Slow}, "Hit for 8 and remove a buff."},
 }
 
 // What goes first when only some can be removed.
@@ -514,6 +520,7 @@ var scoutLines = map[string]string{
 	"neon":      "I only had to say please to the door.",
 	"shadow":    "Somebody had tucked the tin in.",
 	"illusion":  "I saw three of me carry this tin.",
+	"mesmer":    "I put it down as quietly as I could.",
 }
 
 // packLots is the loot table of the booster packs: how many lots a skill of each kind
@@ -527,6 +534,7 @@ const starterLot = 1
 var rareSkills = []string{
 	"fire_sunfall", "wild_croc", "ritual_howl", "clock_spring", "neon_rail", "shadow_end",
 	"illusion_mirage",
+	"mesmer_fright",
 }
 
 // Pieces is what the hero wears, one piece for each skill of a loadout.
@@ -561,6 +569,7 @@ var Quests = []Quest{
 	{"light", "Lookout", "It never gets dark there.", winRuns(1, "neon"), Reward{Shards: 2}, ""},
 	{"pillows", "Trader", "I cannot sell pillows to the sleepless.", winRuns(1, "shadow"), Reward{Gold: 90}, ""},
 	{"sand", "Smith", "I want to know how they melt sand.", beatFoes(20, "illusion"), Reward{Scrap: 4}, ""},
+	{"quiet", "Miller", "My clock is quieter since you went there.", winRuns(1, "mesmer"), Reward{Shards: 1}, ""},
 }
 
 // Tales are the stories the people of the village tell in their quests. The keys are
@@ -613,10 +622,11 @@ const dummyPause = 5 * time.Second
 
 func init() {
 	dummySwing.link()
-	for _, s := range slices.Concat(magpieSkills, keeperSkills) {
+	for _, s := range slices.Concat(magpieSkills, keeperSkills, divaSkills) {
 		s.link()
 	}
 	setByID("clockwork").Boss.own = keeperSkills
+	setByID("mesmer").Boss.own = divaSkills
 	setByID("shadow").Boss.naps = true
 	setByID("illusion").Boss.mirrors = true
 	setByID("fire").Boss.little = []EnemyKind{littleWick, littleWick}
@@ -701,19 +711,25 @@ var allAreas = []Area{
 		{"counter", movesInARow(150)},
 		{"set", winWithSet("illusion")},
 	}},
+	{Set: setByID("mesmer"), Parts: 8, Quest: "laughter", Supplies: 7, Stages: 12, Gold: 19, Challenges: []Challenge{
+		{"boss", beatBoss("The Diva")},
+		{"noheal", winWithoutHealing()},
+		{"healthy", winHealthy(75)},
+		{"burn", foeHas(8, Burn, "Burn")},
+		{"time", winWithin(80 * time.Second)},
+	}},
 	// From here on they wait for their scenery.
 	{Set: setByID("earth"), Supplies: 3, Rank: 3, Stages: 10, Gold: 12},
 	{Set: setByID("forest"), Supplies: 3, Rank: 3, Stages: 10, Gold: 12},
 	{Set: setByID("frost"), Supplies: 4, Rank: 4, Stages: 10, Gold: 14},
 	{Set: setByID("storm"), Supplies: 5, Rank: 5, Stages: 10, Gold: 16},
-	{Set: setByID("mesmer"), Supplies: 6, Rank: 6, Stages: 10, Gold: 18},
 }
 
 // Areas are the ones that can be explored, world after world.
 var (
 	greenAreas = allAreas[:6:6]
-	duskAreas  = allAreas[6:8:8]
-	Areas      = allAreas[:8:8]
+	duskAreas  = allAreas[6:9:9]
+	Areas      = allAreas[:9:9]
 )
 
 // Parts are what the ship needs, in the order of the areas. Those of the first world
@@ -738,6 +754,8 @@ var Parts = [...]Part{
 	{Key: "projector", Area: "illusion", Name: "Projector", Clue: "One person wore the costumes of all 399 opponents.",
 		Speaker: "Ringmaster", Line: "That hurt, so it must be me.",
 		Log: "Log: One ticket without a destination."},
+	{Key: "voice", Area: "mesmer", Name: "Voice", Clue: "The voice of your ship sings: I knew them both.",
+		Speaker: "Ship", Line: "I told each of you that you were alone."},
 }
 
 // prologue is what a new player sees first.
@@ -754,6 +772,10 @@ var visits = []Scene{
 	{Key: "tucked", Parts: 7, Slides: []Slide{{Key: "tucked"}, {Key: "breakfast", Lines: []string{"Riva: You start things and I finish them."}}}},
 	{Key: "steps", Parts: 8, Slides: []Slide{
 		{Key: "steps", Lines: []string{"Madame Hush: Such loud steps, dear.", "Madame Hush: May I have them?"}},
+	}},
+	{Key: "bunks", Parts: 9, Slides: []Slide{
+		{Key: "costume", Lines: []string{"Ship: I am sorry that I made you strangers."}},
+		{Key: "jars"},
 	}},
 }
 
@@ -833,6 +855,13 @@ var keeperSkills = []*Skill{
 	}},
 }
 
+// divaSkills are what only the Diva can do.
+var divaSkills = []*Skill{
+	{ID: "diva_note", Name: "Held Note", Slot: Free, Color: "#E08CFF", Spark: "#FFFFFF", Cooldown: 14 * time.Second, Stages: []Move{
+		{Name: "Held Note", Time: 6 * time.Second, Big: true, Cast: true, Effects: []Effect{{Do: doHold, Amount: 2}, {Do: doDamage, Amount: 30}}},
+	}},
+}
+
 // nights are what else can be going on in an area, by its id. Those that players
 // come back to most have some, with guests from other areas where they fit.
 var nights = map[string][]Night{
@@ -894,6 +923,18 @@ var nights = map[string][]Night{
 			Champion: kindOf("illusion", "mirror_monkey").as("Seventh Monkey", 135, "illusion_shard", "illusion_tea", "illusion_mirage"),
 		},
 	},
+	"mesmer": {
+		{
+			Name:     "Dress rehearsal",
+			Foes:     []EnemyKind{kindOf("mesmer", "understudy"), kindOf("mesmer", "prompter")},
+			Champion: kindOf("mesmer", "understudy").as("First Understudy", 135, "basic_blade", "mesmer_fright", "basic_kick"),
+		},
+		{
+			Name:     "Late entrance",
+			Foes:     []EnemyKind{kindOf("mesmer", "usher")},
+			Champion: kindOf("mesmer", "usher").as("Head Usher", 135, "mesmer_whip", "mesmer_calm", "basic_heavy"),
+		},
+	},
 }
 
 // greenSpots are the spots of Green World in the order of the road. An area is
@@ -906,6 +947,7 @@ var greenSpots = []Spot{
 		{"clockwork", "Miller: My clock has been right since you were there."},
 		{"shadow", "Miller: You smell of warm milk."},
 		{"illusion", "Miller: Did you bring candy floss for the mill?"},
+		{"mesmer", "Miller: A song came by and the mill turned slower."},
 		{"dawn", "Miller: I waved from the mill when you flew over."},
 		{"dawn", "Miller: I am glad that it is Tuesday again."},
 	}},
@@ -940,6 +982,7 @@ var greenSpots = []Spot{
 			{allParts("green"), "Lookout: Somebody put chairs on the tower roof."},
 			{"shadow", "Lookout: One star looks much sleepier than before."},
 			{"illusion", "Smith: Somebody out there melts sand better than me."},
+			{"mesmer", "Trader: I heard a song and gave a fair price."},
 			{"dawn", "Lookout: I saw your ship fly past the moon."},
 			{"dawn", "Smith: The baby waved at your ship."},
 			{"dawn", "Trader: Bring me something rare when you fly."},
@@ -974,6 +1017,7 @@ var duskSpots = []Spot{
 	{Key: "eventide", Name: "Eventide", At: Point{204, 306}, Host: true, Lines: []string{"Harbour Master: The Mayor rents out nights."}, News: []Hearsay{
 		{"shadow", "Harbour Master: The fair makes me miss my bell."},
 		{"illusion", "Harbour Master: The opera sings one line every day."},
+		{"mesmer", "Harbour Master: The whole town went to the opera."},
 	}},
 	{Key: "pillow", Name: "Roof pillow", At: Point{282, 262}, Stop: &Stop{
 		Before: "shadow", At: Point{306, 276}, Touch: Point{290, 268}, Gold: 60,
@@ -992,7 +1036,7 @@ var duskSpots = []Spot{
 		Hint: "The wheel turns without a sound",
 		Text: "Children: We laugh, but nothing comes out.",
 	}},
-	{Key: "opera", Name: "The Mute Opera", At: Point{446, 128}, Way: []Point{{260, 96}, {352, 92}}, Soon: true},
+	{Key: "mesmer", At: Point{446, 128}, Way: []Point{{260, 96}, {352, 92}}},
 }
 
 // Worlds group the areas. The names are preliminary, like all others.
@@ -1012,6 +1056,7 @@ var Worlds = []World{
 	{ID: "dusk", Name: "Long Dusk", Areas: duskAreas, Spots: duskSpots, After: "dawn", Arrival: duskArrival, Host: Tale{
 		{"thieves", "Harbour Master", "I miss the thieves on my roof at night.", beatFoes(30, "shadow"), Reward{Gold: 100, Supplies: 4}, "They fell asleep in my hammock, so I made pancakes."},
 		{"laughter", "Harbour Master", "Ask the fair where my bell went.", beatFoes(30, "illusion"), Reward{Gold: 120, Supplies: 4}, "The children drew me somebody in slippers."},
+		{"slippers", "Harbour Master", "Somebody at the opera has my bell.", beatFoes(30, "mesmer"), Reward{Gold: 140, Supplies: 4}, "Somebody put my bell in a jam jar with a label."},
 	}, Aims: Aims{
 		Fly:  "Fly to Long Dusk",
 		Find: "Bring back the sounds",

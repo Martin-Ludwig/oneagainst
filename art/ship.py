@@ -155,7 +155,24 @@ def ship(have=(), yaw=-14, turn=0., legs=True, words=True):
         c.hull((-24, 34, 45), slab(9, 6.4, 4, 2), 'plate'); c.hull((-24, 34, 49), slab(9.4, 1.2, .8), 'coral'); T = rot('y', -90)
         c.hull((-28, 34, 51), disc(2, 5.4, 16), 'trim', R=T); c.hull((-28, 34, 53.4), disc(.8, 3.8, 16), 'cold', R=T)
         for x, r in ((-19, 5.2), (-29, 4.2)): c.hull((x, 43.4, 45), disc(1.2, r, 16), 'iron', R=T); c.hull((x, 43.4, 46.6), disc(.6, r * .4, 10), 'pink', R=T)
+    if 'voice' in have:                                                  # a horn on the roof, and a scarf so that it does not catch a cold
+        horn(c, np.array([62, 108, 0.]), np.eye(3), .62)
     return c
+
+
+def horn(c, at, T, k):
+    """The horn that the ship speaks with, on a bent neck. It opens to the right and to the front."""
+    g = lambda *v: at + T @ (np.array(v, float) * k); c.hull(g(0, 0, 0), drum(4 * k, 11 * k, 16), 'iron')
+    c.tube([g(0, 2, 0), g(0, 16, 0), g(4, 25, 1), g(12, 29, 3)], [4.6 * k, 4 * k, 4 * k, 5 * k], 'trim')
+    D = T @ rot('y', -24) @ rot('z', 14)
+    for r0, r1, x0, x1, m in ((5, 8, 12, 22, 'trim'), (8, 14, 22, 32, 'coral'), (14, 22, 32, 38, 'coral')):
+        n = 14
+        for i in range(n):
+            a, b = i * 2 * np.pi / n, (i + 1) * 2 * np.pi / n; p = lambda x, r, t: g(0, 26, 2) + D @ (np.array([x - 8, r * np.sin(t), r * np.cos(t)]) * k); u = (a + b) / 2
+            c.poly([p(x0, r0, a), p(x0, r0, b), p(x1, r1, b), p(x1, r1, a)], m, normal=D @ np.array([-.3, np.sin(u), np.cos(u)]), new=i == 0)
+    e = g(0, 26, 2) + D @ (np.array([28, 0, 0]) * k); c.hull(e, disc(1.2 * k, 21 * k, 20), 'dark', R=D); c.blob(e + D @ np.array([2 * k, 0, 0]), (3 * k, 6 * k, 6 * k), 'trim', R=D)
+    for i in range(20): t = i * np.pi / 10; c.blob(e + D @ (np.array([3, 22 * np.sin(t), 22 * np.cos(t)]) * k), 2.2 * k, 'trim', new=i % 5 == 0)
+    c.tube([g(-6, 12, 2), g(0, 10.6, 6), g(6, 12, 2), g(0, 13.4, -5), g(-6, 12, 2)], [2.8 * k], 'pink'); c.tube([g(4, 11, 5), g(8, 4, 8), g(7, -2, 9)], [2.6 * k, 2.2 * k], 'pink')
 
 
 # ---- the parts, each on a canvas of its own, standing on the ground
@@ -290,7 +307,14 @@ def projector():
     return c
 
 
-PARTS = dict(hatch=hatch, hearth=hearth, scanner=scanner, bunks=bunks, engine=engine, core=core, cloak=cloak, projector=projector)
+def voice():
+    """What the ship speaks with. Somebody has knitted a scarf for it, against the draught on the stage."""
+    c = Canvas(110, 104, 38, 8, yaw=4, pitch=9); c.hull((0, 5, 0), slab(17, 5, 14, 3), 'hull'); c.hull((0, 9.6, 0), slab(17.4, 1.2, 14.4, 2), 'coral'); horn(c, np.array([0, 14, 0.]), np.eye(3), 1.22)
+    for x in (-9, 0, 9): c.hull((x, 5, 14.4), disc(.6, 2, 10), 'cold', R=rot('y', -90))
+    arc(c, (0, 24, 0), 15, 200, 340, rot('x', -90)); return c
+
+
+PARTS = dict(hatch=hatch, hearth=hearth, scanner=scanner, bunks=bunks, engine=engine, core=core, cloak=cloak, projector=projector, voice=voice)
 
 
 def finish(c, ember=SPILL):
@@ -298,7 +322,7 @@ def finish(c, ember=SPILL):
 
 
 ORDER = ('engine', 'hearth', 'bunks', 'core', 'hatch', 'scanner')       # the way they are laid on the hull
-ALL = (*ORDER, 'cloak', 'projector')                                              # with those of later acts
+ALL = (*ORDER, 'cloak', 'projector', 'voice')                                              # with those of later acts
 TURN, ROW = -2.5, 158                                                 # it lies a little on its nose, and in the ground below this row
 
 

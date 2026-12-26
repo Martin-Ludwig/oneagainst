@@ -70,6 +70,7 @@ func (e *Enemy) act(dt time.Duration, hero *Fighter, rng *rand.Rand) {
 		return
 	}
 	if e.Bar.Move != nil {
+		e.hold(dt, hero)
 		return
 	}
 	e.wait -= dt
@@ -101,8 +102,8 @@ func (e *Enemy) choose(hero *Fighter, rng *rand.Rand) int {
 			ready = append(ready, i)
 		}
 	}
-	for _, i := range ready { // an auction does not wait, and neither does midnight
-		if m := &e.Chains[i].Skill.Stages[0]; m.Sells() || m.Rewinds() {
+	for _, i := range ready { // an auction does not wait, and neither does what was kept
+		if m := &e.Chains[i].Skill.Stages[0]; m.Sells() || m.Kept() {
 			return i
 		}
 	}
@@ -138,7 +139,7 @@ func (e *Enemy) sensible(s *Skill, hero *Fighter) bool {
 		case effect.Do == doTake && !slices.ContainsFunc(stripOrder, func(s Status) bool { return hero.Has(s) > 0 }):
 			return false
 		}
-		if effect.Do == doRewind && !e.halved() {
+		if (effect.Do == doRewind || effect.Do == doHold) && !e.halved() {
 			return false
 		}
 		if effect.Do != doConsume {

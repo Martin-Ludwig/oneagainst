@@ -114,7 +114,7 @@ func (f *Fighter) Answers(i int, foe *Fighter) bool {
 	}
 	m := f.Chains[i].Next()
 	inTime := m.Time < foe.Bar.Time-foe.Bar.Charged
-	if foe.Bar.Move.Sells() || foe.Bar.Move.Rewinds() { // a shield does not help against that
+	if foe.Bar.Move.Sells() || foe.Bar.Move.Kept() { // a shield does not help against that
 		return f.Chains[i].Called || inTime && (m.Interrupts() && foe.steady == 0 || m.Gives(Blind) || m.Gives(Decoy))
 	}
 	return inTime && (m.Interrupts() && foe.steady == 0 || m.Gives(Blind) || m.Gives(Decoy) || m.Gives(Shield))
