@@ -268,7 +268,8 @@ func (r *Run) lay() {
 	r.Hero.Stamps, r.Enemy.Stamps = r.Stamps, r.Stamps
 }
 
-// stamp lets the ink dry. The first rule ever comes with a word about how to object.
+// stamp lets the ink dry. The first rules come with a word about how to object, until the
+// first objection.
 func (r *Run) stamp(dt time.Duration) {
 	s := r.Stamps
 	if s == nil || !s.pass(dt, &r.Hero) {
@@ -279,7 +280,7 @@ func (r *Run) stamp(dt time.Duration) {
 		r.Enemy.remark(textDry)
 	case r.Enemy.inspects:
 		r.Enemy.remark(textHouseRules)
-	case r.Stage == 1 && !r.game.Profile.beaten(r.Area.ID):
+	case r.Stage == 1 && r.Hero.Deeds.Objections == 0 && !r.game.Profile.beaten(r.Area.ID):
 		r.say(textObject)
 	}
 }

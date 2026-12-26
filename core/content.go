@@ -1085,7 +1085,7 @@ var caseVisits = []Scene{
 		{Key: "plan", Lines: []string{"Riva: I had to win this world for the Claimant.", "Riva: So I lowered my sword instead."}},
 		{Key: "footprint", Lines: []string{"Inspector Stamp: This foot is not registered."}},
 		{Key: "bunk", Lines: []string{"Riva: Why is there a hopper in my bunk?", "Tau: It asked, and I said yes."}},
-		{Key: "bunk", Lines: []string{"Riva: What did it ask?"}},
+		{Key: "bunk", Lines: []string{"Tau: I like it when somebody asks me."}},
 	}},
 	{Key: "tipped", After: "alley", Slides: []Slide{
 		{Key: "bucket", Lines: []string{"All the red of Midnight is in the last bucket."}, Button: "Tip it over"},
@@ -1140,8 +1140,6 @@ var caseArrival = Scene{Key: "case", Slides: []Slide{
 	{Key: "number", Lines: []string{"Inspector Stamp: You are number 400.", "The board says that number 397 is next."}},
 	{Key: "number", Lines: []string{"Tau: How do I get to the front?", "Riva: By getting back what they took."}},
 	{Key: "suit", Lines: []string{"Riva: One wears a suit in court.", "Riva: The doorman in Midnight has better shoulders."}},
-	{Key: "window", Lines: []string{"Tau: Everybody in that queue needs something.", "Riva: You look happy about it."}},
-	{Key: "window", Lines: []string{"Tau: I like it when somebody asks me."}},
 }}
 
 // lullaby comes before the first fight in the sleeping opera, twoBowls after it is won.

@@ -28,7 +28,7 @@ module.exports = async ({shot, tap, wait, save, page}) => {
   } else if (part.startsWith('find')) { // the scenes after a boss, find0 to find2
     const i = +part.slice(4);
     await profile(i, {challenges: [...before, ...order.slice(0, i + 1)].map(i => i + '/boss')});
-    await tap(460, 324); await wait(900); await story(8);
+    await tap(190, 420); await story(8, [320, 160]);
   } else {
     await profile(order.indexOf(part));
     await see();

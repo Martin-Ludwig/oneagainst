@@ -1,6 +1,10 @@
 package main
 
-import rl "github.com/gen2brain/raylib-go/raylib"
+import (
+	"slices"
+
+	rl "github.com/gen2brain/raylib-go/raylib"
+)
 
 // This file says what places and foes look like. A new area needs a scenery
 // here and its layers in assets, a new foe a figure in the atlas and a look.
@@ -501,6 +505,24 @@ var looks = map[string]look{
 	"Dampest Stack":     {"paperstack", rl.Color{R: 176, G: 208, B: 255, A: 255}},
 	"Tallest Stack":     {"paperstack", rl.Color{R: 255, G: 226, B: 170, A: 255}},
 	"Permanent Clip":    {"clip", rl.Color{R: 255, G: 190, B: 190, A: 255}},
+}
+
+// greys are the figures that art/grey.py has paled, for the place that lost its colors.
+var greys = []string{"scrapcat", "patchwork"}
+
+func init() {
+	for _, name := range greys {
+		atlas[name+"_grey"] = atlas[name]
+	}
+}
+
+// lookIn is the look of a foe in a certain place.
+func lookIn(place, foe string) look {
+	l := lookOf(foe)
+	if place == "Grey Alley" && slices.Contains(greys, l.figure) {
+		l.figure += "_grey"
+	}
+	return l
 }
 
 func lookOf(foe string) look {

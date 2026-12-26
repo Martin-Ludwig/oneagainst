@@ -71,14 +71,14 @@ var extras = map[string][]string{"The Surveyor": {"surveyor_short"}, "The Archiv
 
 // figuresOf names everybody who lives in an area.
 func figuresOf(area *core.Set) []string {
-	names := []string{lookOf(area.Boss.Name).figure}
+	names := []string{lookIn(area.Place, area.Boss.Name).figure}
 	names = append(names, extras[area.Boss.Name]...)
 	for _, e := range core.FoesOf(area) {
-		names = append(names, lookOf(e.Name).figure)
+		names = append(names, lookIn(area.Place, e.Name).figure)
 	}
 	for _, n := range core.NightsOf(area) {
 		for _, e := range append([]core.EnemyKind{n.Champion}, n.Foes...) {
-			if f := lookOf(e.Name).figure; !slices.Contains(names, f) {
+			if f := lookIn(area.Place, e.Name).figure; !slices.Contains(names, f) {
 				names = append(names, f)
 			}
 		}

@@ -278,7 +278,7 @@ func (s *scene) follow(hero, foe *core.Fighter, stage int) {
 	dt := float32(step.Seconds())
 
 	if s.stage != stage || s.fights != foe {
-		l := lookOf(foe.Name)
+		l := lookIn(s.visits.Place, foe.Name)
 		s.stage, s.fights = stage, foe
 		s.foe = actor{fig: s.figure(l.figure), tint: l.tint, ring: ringOf(l.figure), home: foeX, dir: -1, hp: 1, x: 190, flowers: 10}
 		s.morning = 1

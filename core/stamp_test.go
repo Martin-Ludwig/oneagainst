@@ -235,6 +235,7 @@ func TestTheBoardCountsUp(t *testing.T) {
 func TestTheFourthActOpensStepByStep(t *testing.T) {
 	g := NewGame(Options{})
 	p := &g.Profile
+	p.Rank = Worlds[3].Rank
 	for i, a := range caseAreas {
 		if p.MayEnter(a) {
 			t.Errorf("%s is open too early", a.Place)

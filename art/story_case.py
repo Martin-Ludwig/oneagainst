@@ -213,9 +213,17 @@ def galley(x0=400):
 def part(name): img = ship.one(name); return img, img.shape[1] // 2, img.shape[0] - 8
 
 
+def bag(s, x, y):
+    """Somebody is going on a journey: packed, with a tag on the handle."""
+    c = Canvas(64, 56, 30, 6, yaw=-14, pitch=14); c.hull((0, 11, 0), slab(18, 11, 8, 3), 'teal' if 'teal' in MATS else 'green')
+    for t in (-10, 10): c.hull((t, 11, 8.2), slab(1.6, 11, .6, .2), 'bark')
+    c.tube([(-8, 21, 0), (-6, 29, 0), (6, 29, 0), (8, 21, 0)], [1.5], 'bark'); c.tube([(6, 28, 2), (0, 18, 10)], [.8], 'scarf'); c.hull((0, 11, 11), slab(5, 6.4, .8, .3), 'paper')
+    stand(s, done(c), x, y, 3, shadow=.3)
+
+
 def stove():
     """The hearth burns, and nobody is cooking."""
-    s = galley(); stand(s, part('hearth'), 366, 396, 3); s.glow(372, 330, 380, 280, 'ff9848', .45); big(s, riva('away'), 548, 392, 3); big(s, tau(draw=hero.draw_brush), 140, 392, 3); dark(s, 358, 400, .14); return s
+    s = galley(); stand(s, part('hearth'), 312, 396, 3); s.glow(318, 330, 380, 280, 'ff9848', .45); big(s, riva('away'), 470, 392, 3); big(s, tau(draw=hero.draw_brush), 120, 392, 3); bag(s, 580, 400); dark(s, 358, 400, .14); return s
 
 
 def mended():
@@ -229,7 +237,7 @@ def mended():
     c.hull((0, 29, 0), slab(17, 2.2, 15, 1), 'wood'); c.tube([(-13, 10, 11), (13, 10, 11)], [1.5], 'wood'); c.tube([(13, 10, -11), (13, 10, 11)], [1.5], 'wood')
     for z in (-11, 11): c.tube([(14, 28, z), (19, 66, z)], [2.4, 2], 'wood')
     for k in range(3): c.tube([(16 + 1.6 * k, 42 + 10 * k, -11), (16 + 1.6 * k, 42 + 10 * k, 11)], [2], 'wood')
-    im = done(c); stand(s, im, 384, 392, 3); stand(s, im, 588, 372, 2, True); s.glow(330, 220, 620, 460, 'ffc880', .10); big(s, riva('sit'), 262, 392, 3); big(s, tau(draw=hero.draw_brush), 92, 392, 3); dark(s, 358, 400, .14); return s
+    im = done(c); stand(s, im, 384, 392, 3); stand(s, part('bunks'), 570, 384, 2); bag(s, 505, 400); s.glow(330, 220, 620, 460, 'ffc880', .10); big(s, riva('sit'), 262, 392, 3); big(s, tau(draw=hero.draw_brush), 92, 392, 3); dark(s, 358, 400, .14); return s
 
 
 def bunk():
@@ -239,10 +247,4 @@ def bunk():
     stand(s, luggage(1), 482, 392, 1, shadow=.3); s.glow(340, 260, 420, 320, 'ffd890', .2); big(s, riva('away'), 142, 392, 3); big(s, tau(), 566, 392, 3, True); dark(s, 358, 400, .14); return s
 
 
-def window():
-    """The whole queue waves."""
-    s = galley(330); view = np.asarray(Image.open(f'{ASSETS}/town_queue.png').convert('RGB').crop((24, 82, 194, 192)).resize((340, 220), 0)).astype(np.float32) / 255; yy, xx = grid(); d = ((xx - 330) / 172) ** 4 + ((yy - 178) / 112) ** 4; m = d < 1; s.a[d < 1.42] = hx('4c3440'); s.a[d < 1.32] = hx('d09840'); s.a[d < 1.08] = hx('5c3438')
-    img = np.zeros_like(s.a); img[68:288, 160:500] = view; s.a[m] = img[m]; glint = m & (np.abs(xx + yy * .7 - 330) < 16); s.a[glint] = np.minimum(s.a[glint] + .12, 1); s.a = s.a.astype(np.float32); s.glow(330, 200, 560, 420, 'e8f0ff', .16); big(s, tau(), 226, 392, 3); big(s, riva('away'), 430, 392, 3, True); dark(s, 358, 400, .14); return s
-
-
-ALL = ('home', 'inspector', 'number', 'suit', 'suitcases', 'grey', 'thirteen', 'rollout', 'plan', 'footprint', 'bucket', 'red', 'owners', 'sandwich', 'page', 'stove', 'mended', 'bunk', 'window')
+ALL = ('home', 'inspector', 'number', 'suit', 'suitcases', 'grey', 'thirteen', 'rollout', 'plan', 'footprint', 'bucket', 'red', 'owners', 'sandwich', 'page', 'stove', 'mended', 'bunk')

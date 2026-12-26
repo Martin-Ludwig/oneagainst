@@ -45,7 +45,10 @@ type Deeds struct {
 // is checked, so the two cannot differ.
 
 func beatBoss(name string) Goal {
-	return Goal{"Beat the " + strings.TrimPrefix(name, "The "), (*Run).won, noStatus}
+	if !strings.HasPrefix(name, "Miss ") {
+		name = "the " + strings.TrimPrefix(name, "The ")
+	}
+	return Goal{"Beat " + name, (*Run).won, noStatus}
 }
 
 func perfectsInARow(n int) Goal {
