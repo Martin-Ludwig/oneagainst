@@ -219,7 +219,10 @@ func TestSuppliesOfTheMorning(t *testing.T) {
 		least, most := 1000, 0
 		for range 300 {
 			g.Profile.Supplies, g.Profile.Day.Spent, g.Profile.LostInARow = 0, spent, 0
-			sleep(t, g)
+			_, morning := sleep(t, g)
+			if line := morning.Lines[len(morning.Lines)-1]; strings.Contains(line, "%") || !strings.HasPrefix(line, "You found ") {
+				t.Fatalf("%q", line)
+			}
 			least, most = min(least, g.Profile.Supplies), max(most, g.Profile.Supplies)
 		}
 		if least != 1 || most != 1+spent/2 {

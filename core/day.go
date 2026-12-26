@@ -82,15 +82,15 @@ func (g *Game) nightfall(then func()) {
 		return
 	}
 	found := 1 + g.rng.IntN(p.Day.Spent/2+1)
-	text := textFoundSupplies
-	if found == 1 {
-		text = textFoundSupply
+	basket := textFoundSupply
+	if found > 1 {
+		basket = fmt.Sprintf(textFoundSupplies, found)
 	}
 	evening, morning := p.evening(), p.lineOf(mornings)
 	p.Supplies += found
 	p.Day = Day{}
 	g.save()
-	g.showStory([]Slide{evening, {Key: "basket", Lines: append(slices.Clone(morning.Lines), fmt.Sprintf(text, found))}}, then)
+	g.showStory([]Slide{evening, {Key: "basket", Lines: append(slices.Clone(morning.Lines), basket)}}, then)
 }
 
 // ended counts a run that was won or lost.

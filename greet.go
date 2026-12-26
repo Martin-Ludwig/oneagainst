@@ -60,8 +60,8 @@ func (s *scene) drawGreeting(g core.Shake) {
 // drawRest shows both on the ground, back to back.
 func (s *scene) drawRest() {
 	her, him := s.pair.her.anim("sit"), s.pair.him.anim("sit")
-	s.stand(s.pair.her, loop(her, s.now, 260*time.Millisecond), heroX-74, groundY-2, -1)
-	s.stand(s.pair.him, loop(him, s.now+300*time.Millisecond, 260*time.Millisecond), heroX-16, groundY, 1)
+	s.stand(s.pair.her, loop(her, s.now, 260*time.Millisecond), heroX-98, groundY-2, -1)
+	s.stand(s.pair.him, loop(him, s.now+300*time.Millisecond, 260*time.Millisecond), heroX+2, groundY, 1)
 }
 
 // gestureOf is what the one behind does.
