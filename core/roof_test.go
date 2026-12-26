@@ -65,6 +65,7 @@ func TestTheFinaleTellsItsStoryOnce(t *testing.T) {
 		if !ok || !r.Area.Duel {
 			t.Fatalf("%T instead of the fight", g.Screen)
 		}
+		r.Shake = Shake{}
 		if win {
 			r.Enemy.HP = 0
 		} else {
@@ -85,6 +86,7 @@ func TestTheFinaleTellsItsStoryOnce(t *testing.T) {
 	tap(t, g, textStart)
 	slides(meeting.Slides)
 	fight(false)
+	slides(firstFist.Slides) // it is the first run of this game
 	atTheRoof()
 
 	tap(t, g, textStart) // they have met
@@ -134,7 +136,8 @@ func TestOlderGamesSeeTheFinale(t *testing.T) {
 	}
 	win := func() {
 		t.Helper()
-		g.Screen.(*Run).Enemy.HP = 0
+		r := g.Screen.(*Run)
+		r.Shake, r.Enemy.HP = Shake{}, 0
 		wait(g, continueAfter+2*frame)
 		tap(t, g, textContinue)
 	}

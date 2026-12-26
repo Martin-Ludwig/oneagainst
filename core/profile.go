@@ -58,6 +58,9 @@ type Profile struct {
 	Boosters  int `json:"boosters,omitempty"`  // packs opened
 	DummyHits int `json:"dummyHits,omitempty"` // moves of the hero that reached the dummy in the training
 	Defeats   int `json:"defeats,omitempty"`   // runs lost, without those that were given up
+
+	LostInARow int      `json:"lostInARow,omitempty"` // of them since the last victory
+	Evenings   []string `json:"evenings,omitempty"`   // told after a lost run, by their keys
 }
 
 // Store keeps the saved game. Every platform brings its own. Empty data is the

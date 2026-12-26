@@ -40,6 +40,9 @@ type Run struct {
 	Twist Twist // the surprise of the boss
 	Words Words // before the fight with the boss
 
+	Shake  Shake  // before the first fight
+	Moment Moment // what the heroes do for each other in this fight
+
 	Time time.Duration // spent fighting
 
 	xp       int // towards the next level
@@ -74,6 +77,7 @@ func (g *Game) startRun(a Area) {
 	night := g.Profile.tonight(a)
 	g.save()
 	r := &Run{Area: a, Night: night, Level: 1, Hero: g.Profile.hero(g.Profile.Loadout), game: g}
+	r.Shake = g.Profile.shake()
 	if w := WorldOf(a); w != nil && w.Tides {
 		r.Tide = newTide()
 		r.Hero.Tide = r.Tide
@@ -82,7 +86,7 @@ func (g *Game) startRun(a Area) {
 	r.nextStage()
 	if a.Hall {
 		r.Hall = &Hall{}
-		r.Hero.PartnerSleeps = true
+		r.Hero.PartnerSleeps, r.Shake = true, Shake{}
 		r.Enemy.floor = r.Enemy.MaxHP * tiredAt / 100
 		r.say(textBeLoud)
 	}
@@ -100,7 +104,7 @@ func (r *Run) nextStage() {
 	r.meet()
 	r.Hero.begin(&r.Enemy.Fighter)
 	r.Enemy.begin(&r.Hero)
-	r.Intro = introShown
+	r.Intro, r.Moment = introShown, Moment{}
 	r.speak()
 }
 
@@ -228,7 +232,7 @@ func (r *Run) leave() {
 	case r.part != nil:
 		g := r.game
 		g.showFound(r.part, func() {
-			g.tellOnce(g.Profile.visits(), func() { g.showLessons(r.Area, home) })
+			g.tellOnce(append(g.Profile.afterwards(), g.Profile.visits()...), func() { g.showLessons(r.Area, home) })
 		})
 	case r.won() && r.Area.Duel && !r.game.Profile.saw(WorldOf(r.Area).Ending): // the ship leaves, and in town one sees it
 		g := r.game
@@ -240,7 +244,7 @@ func (r *Run) leave() {
 			g.goHome()
 		})
 	default:
-		home()
+		r.comeHome(home)
 	}
 }
 
@@ -249,6 +253,13 @@ func (r *Run) Update(in Input, dt time.Duration) {
 	if r.Speaking() {
 		r.talk(in, dt)
 		return
+	}
+	if r.Shake.On() {
+		if !in.pressed() && !in.moved() && !in.Pause {
+			r.Shake.Age += dt
+			return
+		}
+		r.Shake.Age = r.Shake.Lasts // and the press counts
 	}
 	paused := r.Paused
 	switch {
@@ -268,6 +279,7 @@ func (r *Run) Update(in Input, dt time.Duration) {
 	}
 	r.LevelUp = max(r.LevelUp-dt, 0)
 	r.Twist.Age += dt
+	r.Moment.Age += dt
 	r.tell(dt)
 	if r.Outcome != Fighting {
 		r.Ended += dt
@@ -315,6 +327,7 @@ func (r *Run) advance(dt time.Duration) {
 		}
 	}
 
+	low := hero.HP*4 < hero.MaxHP
 	// The hero acts first; whoever falls does not strike back.
 	r.game.autoAttack(hero, &enemy.Fighter)
 	if enemy.Alive() { // an early finish may have beaten it, then nothing hurts the hero any more
@@ -341,10 +354,12 @@ func (r *Run) advance(dt time.Duration) {
 		r.listen(dt)
 	}
 
+	r.react(low, dt)
 	switch {
 	case !hero.Alive():
 		r.Outcome = Lost
 		r.game.Profile.Defeats++
+		r.game.Profile.LostInARow++
 		r.game.save()
 	case !enemy.Alive() && r.aside != nil: // the fight goes on
 		r.pause = littlePause
@@ -396,6 +411,7 @@ func (r *Run) cleared() {
 	points := r.Level - 1
 	xp := r.health / max(r.Area.Stages, fullRun)
 	p := &r.game.Profile
+	p.LostInARow = 0
 	if r.Area.Scoutable() {
 		r.Scouted = r.game.scout(r.Area)
 	}

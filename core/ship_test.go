@@ -87,10 +87,11 @@ func TestAPartComesBeforeThePack(t *testing.T) {
 	g.Profile.Scouts = map[string]int{"basic": ScoutSteps - 1}
 	beat(t, g, 0)
 	tap(t, g, textContinue)
-	for range 2 { // past the part and what the boss teaches
-		wait(g, continueAfter+frame)
-		tap(t, g, textContinue)
-	}
+	wait(g, continueAfter+frame)
+	tap(t, g, textContinue) // past the part
+	pastStory(t, g)
+	wait(g, continueAfter+frame)
+	tap(t, g, textContinue) // and what the boss teaches
 	if _, ok := g.Screen.(*Pack); !ok {
 		t.Errorf("after the scene comes %T, want the pack", g.Screen)
 	}

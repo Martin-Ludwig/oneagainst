@@ -281,6 +281,9 @@ const (
 	continueAfter      = 800 * time.Millisecond // so that no stray tap skips the result
 	slideAfter         = 400 * time.Millisecond // the same for the slides of the story
 	fleeConfirm        = 3 * time.Second
+	shakeLasts         = 800 * time.Millisecond
+	gestureShown       = time.Second
+	lostInARow         = 3 // brings the rare evening
 	bossGoldFactor     = 5
 	fullRun            = 8  // so many fights pay all the rank XP, a shorter run less
 	ScoutSteps         = 3  // runs won or scouts hired until a task is done
@@ -861,9 +864,9 @@ var allAreas = []Area{
 	}},
 	{Set: setByID("frost"), Teaches: Slow, Parts: 11, Quest: "dinner", Supplies: 8, Stages: 12, Gold: 22, Words: []string{
 		"Ship: My cooling froze the last water of this sea.",
-		"Lake Queen: I guard it, there is no other water.",
-		"Lake Queen: Without the ice it dries up too.",
+		"Lake Queen: This is our last water, my ice guards it.",
 		"Riva: Our ship runs too hot without the cooling.",
+		"Tau: We fried an egg on the stairs.",
 		"Lake Queen: Then I must ask you to leave, politely.",
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Lake Queen")},
@@ -973,20 +976,89 @@ var visits = []Scene{
 		{Key: "bench", Lines: []string{"Old Stag: I was a ship before I was a wood.", "Ship: Good evening, colleague."}},
 		{Key: "bench", Lines: []string{"Riva: Did you ever read what you won?", "Tau: It said: water, assorted."}},
 	}},
-	{Key: "deep", Parts: 11, Slides: []Slide{
+	{Key: "deep", Parts: 11, Tells: quarrel.Key, Slides: slices.Concat([]Slide{
 		{Key: "deep", Lines: []string{"Quarry King: Is it deep enough?", "Tau: It is deep enough."}},
 		{Key: "deep", Lines: []string{"Quarry King: Is this how you sit down?", "Ship: I lie still now, so your loadouts stay sorted."}},
 		{Key: "gulls", Lines: []string{"Admiral Puddle: Somebody here is hiding a cup of tea."}},
-	}},
-	{Key: "chairs", Parts: 13, Slides: []Slide{
+	}, quarrel.Slides)},
+	{Key: chairs, Parts: 13, Tells: promise.Key, Slides: slices.Concat([]Slide{
 		{Key: "nest", Lines: []string{"Old Captain: You bowed like that in Case 288, too."}, Button: "Say it"},
 		{Key: "nest", Lines: []string{"Tau: I won your sea for somebody else.", "Old Captain: You were very good that day."}},
 		{Key: "nest", Lines: []string{"Tau: I never asked what the case was about.", "Old Captain: I never asked either, so I stopped."}},
 		{Key: "halves", Lines: []string{"Two halves of red cloth fit together at the cut.", "Old Captain: It was one scarf when I wore it."}},
 		{Key: "choir", Lines: []string{"The ship sends the sound of the sea to the town.", "The choir leaves a gap, and a wave fills it."}},
 		{Key: "choir", Lines: []string{"Old Captain: My opponent always hummed too.", "Old Captain: The Admiral used to live in my bucket."}},
-	}},
+	}, promise.Slides)},
 }
+
+// chairs is the key of the scene after the last boss of Low Tide.
+const chairs = "chairs"
+
+// What brings the two closer. Each is a scene of its own, so that a player who was past
+// its place already sees it once, see late.go.
+var (
+	// firstFist comes after the first run of all, when he is still alone.
+	firstFist = Scene{Key: "fist", Slides: []Slide{
+		{Key: "fist", Lines: []string{"Ship: Did I mention that the door sticks?"}},
+	}}
+	firstShake = Scene{Key: "nudge", Slides: []Slide{
+		{Key: "nudge", Lines: []string{"Tau: Who taught you that?", "Riva: There is a hole in the wall."}},
+	}}
+	whomToShow = Scene{Key: "whom", Slides: []Slide{
+		{Key: "whom", Lines: []string{"Tau: Whom would it show you?", "Riva: Somebody who lives quite close."}},
+	}}
+	nextDoor = Scene{Key: "room", Slides: []Slide{
+		{Key: "room", Lines: []string{"Riva: I slept next door and never dared to knock.", "Tau: I would have opened."}},
+	}}
+	// In the quarrel both are right, so it does not end on the same evening.
+	quarrel = Scene{Key: "quarrel", Slides: []Slide{
+		{Key: "quarrel", Lines: []string{"Tau: You knew what I won here, all this time.", "Riva: You were so proud of that day."}},
+	}}
+	promise = Scene{Key: "promise", Slides: []Slide{
+		{Key: "promise", Lines: []string{"Tau: Next time tell me, even at breakfast.", "Riva: I promise, even before the soup."}},
+	}}
+)
+
+// additions are in the order of the story.
+var additions = []addition{
+	{firstFist, ending.Key, "This was after your first trip."},
+	{firstShake, partners.Key, "This was before your first trip with Riva."},
+	{whomToShow, sixOpening.Key, "Ship: My projector can show any person you miss."},
+	{nextDoor, twoBowls.Key, "This was the room that Riva had rented."},
+	{quarrel, "deep", "This was the evening after the quarry."},
+}
+
+// lateMakeUp waits for a run after a late quarrel, see afterwards.
+var lateMakeUp = addition{promise, chairs, "This was a few evenings later."}
+
+// The evenings after a lost run, see evening.go.
+var (
+	soupEvening   = Evening{"soup", Slide{Key: "breakfast", Lines: []string{"Riva: I made soup, and it is mostly successful."}}}
+	halfABlanket  = Slide{Key: "doze"}
+	greenEvenings = Evenings{
+		Usual: []Evening{
+			{"stove", Slide{Key: "homely", Lines: []string{"Tau: Who put soup on the stove?", "Ship: It looked like a soup evening."}}},
+			{"light", Slide{Key: "homely", Lines: []string{"Ship: I left the light on for you."}}},
+		},
+		Rare: Slide{Key: "blanket", Lines: []string{"Tau: Who put this blanket on me?", "Ship: I have no arms, so it was not me."}},
+	}
+	// firstEvenings are those of the two before they fly to another world.
+	firstEvenings = Evenings{Usual: []Evening{soupEvening}, Rare: halfABlanket}
+	duskEvenings  = Evenings{
+		Usual: []Evening{
+			soupEvening,
+			{"pancakes", Slide{Key: "pancakes", Lines: []string{"Riva: Pancakes from the harbour, one is bitten."}}},
+		},
+		Rare: halfABlanket,
+	}
+	lowEvenings = Evenings{
+		Usual: []Evening{
+			{"fish", Slide{Key: "supper", Lines: []string{"Riva: The Keeper lent us a blanket, it smells of fish."}}},
+			{"lawn", Slide{Key: "supper", Lines: []string{"Riva: Pia swam three lengths of the lawn today."}}},
+		},
+		Rare: Slide{Key: "beam", Lines: []string{"Keeper: Just checking that you are home."}},
+	}
+)
 
 // The openings of the areas say who waits there, what they want and why there is a fight.
 var (
@@ -994,10 +1066,10 @@ var (
 		{Key: "mayor", Lines: []string{"Ship: My cloak can make a whole ship vanish.", "Ship: The Night Mayor cuts it into nights for rent."}},
 		{Key: "mayor", Lines: []string{"Night Mayor: Without it nobody here can sleep.", "Tau: Without it the Baron finds our ship again."}},
 	}}
-	sixOpening = Scene{Key: "six", Slides: []Slide{
+	sixOpening = Scene{Key: "six", Tells: whomToShow.Key, Slides: slices.Concat([]Slide{
 		{Key: "six", Lines: []string{"Ship: My projector can show any person you miss.", "Ship: The Ringmaster has five copies of himself now."}},
-		{Key: "six", Lines: []string{"Ringmaster: I forgot which one of us is real.", "Ringmaster: I will keep it until I find out."}},
-	}}
+		{Key: "six", Lines: []string{"Ringmaster: I keep it until I know who of us is real."}},
+	}, whomToShow.Slides)}
 	ariaOpening = Scene{Key: "aria", Slides: []Slide{
 		{Key: "aria", Lines: []string{"Ship: My real voice fell into the opera.", "Ship: The Diva sings with it every evening."}},
 		{Key: "aria", Lines: []string{"The Diva: A neighbour wanted quiet after ten.", "The Diva: You fought for us in Case 212 and lost."}},
@@ -1013,16 +1085,17 @@ var (
 		{Key: "moth", Lines: []string{"Madame Hush: It is after ten, so every sound is mine.", "Tau: That law is there because I lost Case 212."}},
 		{Key: "moth", Lines: []string{"Tau: I lost that case, so I will fix it.", "Riva: Be loud, Tau, and wake them all."}},
 	}}
-	twoBowls = Scene{Key: "bowls", Slides: []Slide{
+	twoBowls = Scene{Key: "bowls", Tells: nextDoor.Key, Slides: slices.Concat([]Slide{
 		{Key: "snore", Lines: []string{"Riva: She sleeps, and all the sounds are free.", "Harbour Master: She snores louder than my bell."}},
 		{Key: "snore", Lines: []string{"Tau: Nobody will ask for quiet after ten again.", "The Diva: Then I may sing with my own voice."}},
 		{Key: "receipt", Lines: []string{"She had sold her sleep at an auction.", "On the receipt: Buyer: Bidder 1."}},
 		{Key: "receipt", Lines: []string{"Riva: Bidder 1 is called the Claimant.", "Riva: The Claimant started most of our cases."}},
 		{Key: "notes", Lines: []string{"Riva: This is the room I rented after each case.", "Riva: I kept a note for every case we fought."}},
+	}, nextDoor.Slides, []Slide{
 		{Key: "hull", Lines: []string{"Riva: This sign gave me the name for my mask.", "Tau: It belongs on our ship."}},
 		{Key: "second", Lines: []string{"Ship: Case 400 is still open, and it needs you both.", "Ship: The last four parts are on Low Tide."}},
 		{Key: "second", Lines: []string{"Riva: You won Case 288 there.", "Tau: Then why do you look like that?"}},
-	}}
+	})}
 )
 
 // lowArrival is the first flight to Low Tide.
@@ -1053,6 +1126,7 @@ var (
 		{Key: "whole", Lines: []string{"Ship: All thirteen parts are back.", "Ship: The ring has switched itself on."}},
 		{Key: "notice3"},
 		{Key: "whole", Lines: []string{"Riva: Case 400 is about the Green World.", "Riva: If nobody comes, the Claimant gets it all."}},
+		{Key: "swimmer", Lines: []string{"Swimmer: I know your handshake, my knuckles hurt now."}},
 		{Key: "whole", Lines: []string{"Tau: Then we go home."}},
 	}}
 )
@@ -1064,7 +1138,7 @@ var outfits = []outfit{
 	{scene: "steps", figure: "hero_daybreak"},
 	{scene: "low", figure: "hero_low"},
 	{scene: "bench", figure: "hero_splinter"},
-	{scene: "chairs", figure: "hero_salt"},
+	{scene: chairs, figure: "hero_salt"},
 }
 
 // duskArrival is the first flight to Long Dusk.
@@ -1098,9 +1172,9 @@ var (
 		{Key: "mask", Lines: []string{"Tau: You have half of my scarf.", "Another: You have half of mine."}},
 		{Key: "mask", Lines: []string{"Another: I am Riva, and you are Tau.", "Tau: I never told you that."}},
 	}}
-	partners = Scene{Key: "duo", Slides: []Slide{
+	partners = Scene{Key: "duo", Tells: firstShake.Key, Slides: slices.Concat([]Slide{
 		{Key: "duo", Lines: []string{"Riva: One champion is for cases, this is a walk.", "Riva: The gloves and the armor were always mine."}},
-	}}
+	}, firstShake.Slides)}
 )
 
 // The foe of the finale. A boss has bossHP percent of the HP.
@@ -1540,7 +1614,7 @@ var lowSpots = []Spot{
 
 // Worlds group the areas. The names are preliminary, like all others.
 var Worlds = []World{
-	{ID: "green", Name: "Green World", Areas: greenAreas, Finale: firstLight, Spots: greenSpots, Paths: greenPaths, Meeting: meeting, Ending: ending, Aims: Aims{
+	{ID: "green", Name: "Green World", Areas: greenAreas, Finale: firstLight, Spots: greenSpots, Paths: greenPaths, Meeting: meeting, Ending: ending, Evenings: greenEvenings, Aims: Aims{
 		Find:  "Find 6 parts to fly",
 		Fight: "Someone waits on the roof",
 		Done:  "It flies",
@@ -1552,7 +1626,7 @@ var Worlds = []World{
 		{Key: "skills", Name: "Collector", Text: "Find every skill of this world", count: skillsFound},
 		{Key: "challenges", Name: "Nothing Left", Text: "Finish every challenge of this world", count: challengesDone},
 	}},
-	{ID: "dusk", Name: "Long Dusk", Areas: duskAreas, Finale: goodNight, Spots: duskSpots, After: "dawn", Rank: 6, Arrival: duskArrival, Meeting: lullaby, Ending: twoBowls, Host: Tale{
+	{ID: "dusk", Name: "Long Dusk", Areas: duskAreas, Finale: goodNight, Spots: duskSpots, After: "dawn", Rank: 6, Arrival: duskArrival, Meeting: lullaby, Ending: twoBowls, Evenings: duskEvenings, Host: Tale{
 		{"thieves", "Harbour Master", "Put the thieves on my roof to bed.", beatFoes(30, "shadow"), Reward{Gold: 100, Supplies: 4}, "They fell asleep in my hammock, so I made pancakes."},
 		{"laughter", "Harbour Master", "Ask the fair who stole my bell.", beatFoes(30, "illusion"), Reward{Gold: 120, Supplies: 4}, "The children drew me somebody in slippers."},
 		{"slippers", "Harbour Master", "Get my bell out of the opera.", beLoud(150, "mesmer"), Reward{Gold: 140, Supplies: 4}, "Somebody put my bell in a jam jar with a label."},
@@ -1569,7 +1643,7 @@ var Worlds = []World{
 		{Key: "skills", Name: "Full Pillowcase", Text: "Find every skill of this world", count: skillsFound},
 		{Key: "challenges", Name: "Wide Awake", Text: "Finish every challenge of this world", count: challengesDone},
 	}},
-	{ID: "low", Name: "Low Tide", Areas: lowAreas, Finale: bathTime, Spots: lowSpots, After: "hush", Rank: 8, Arrival: lowArrival, Meeting: bathMeeting, Ending: bathEnding, Tides: true, Host: Tale{
+	{ID: "low", Name: "Low Tide", Areas: lowAreas, Finale: bathTime, Spots: lowSpots, After: "hush", Rank: 8, Arrival: lowArrival, Meeting: bathMeeting, Ending: bathEnding, Evenings: lowEvenings, Tides: true, Host: Tale{
 		{"nets", "Keeper", "Look whether the forest has any water.", beatFoes(30, "forest"), Reward{Gold: 120, Supplies: 4}, "It has none, but my old nets are full of birds."},
 		{"dinner", "Keeper", "Knock at low tide and say dinner is ready.", knock(90, "earth"), Reward{Gold: 140, Supplies: 4}, "He asked me what dinner is."},
 		{"ferry", "Keeper", "See how my old ferry is doing in the ice.", beatFoes(30, "frost"), Reward{Gold: 160, Supplies: 5}, "She is well, and she still looks elegant."},
