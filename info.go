@@ -32,11 +32,7 @@ func (h *hud) info(m *core.Info, view *scene) {
 
 	box(0, 76, screenWidth, screenHeight-76, with(ink, 0.88))
 	h.text(m.Facts, 16, 88, 2, 0, gold)
-	z := float32(3)
-	if len(m.Terms) > 3 { // the table needs the room
-		z = 2
-	}
-	y := h.effects(s, 112, z, 600) + 10
+	y := h.effects(s, 112, 600) + 10
 	if len(m.Terms) > 0 {
 		box(16, y, screenWidth-32, 2, with(locked, 0.5))
 	}
