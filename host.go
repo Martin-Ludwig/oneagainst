@@ -69,6 +69,8 @@ func (h *hud) hosted(r *core.Run) {
 		h.wetPaint(e.Paint)
 	case e.Flag != nil:
 		h.pole(e, &r.Hero)
+	case e.Slosh != nil:
+		h.wave(e.Slosh)
 	case r.Lid != nil:
 		h.knitted(e)
 	}

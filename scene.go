@@ -312,6 +312,7 @@ func (s *scene) follow(hero, foe *core.Fighter, stage int) {
 		if w.Hero {
 			side = -1
 		}
+		s.foe.home = approach(s.foe.home, berths[min(w.Small, len(berths)-1)], 3, dt)
 		s.tide, s.lean = approach(s.tide, borders[min(w.Small, len(borders)-1)], 1.5, dt), approach(s.lean, side, 6, dt)
 	}
 	s.act(&s.hero, &s.foe, hero, foe, dt)

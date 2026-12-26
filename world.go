@@ -554,7 +554,7 @@ var sceneries = map[string]scenery{
 		rays:   [2]float32{0.2, 0.35},
 		flower: "ticket", petals: [2]rl.Color{{R: 255, G: 250, B: 240, A: 255}, {R: 176, G: 164, B: 168, A: 255}},
 		bloom: rl.Color{R: 255, G: 236, B: 206, A: 255}, soul: rl.Color{R: 255, G: 250, B: 236, A: 255},
-		tufts: "litter", stiff: [4]bool{true, true, true, true}, stands: beachStands,
+		tufts: "coast", stiff: [4]bool{true, true, true, true}, stands: beachStands,
 		drift: drift{light: rl.Color{R: 255, G: 250, B: 240, A: 255}, dark: rl.Color{R: 150, G: 138, B: 146, A: 255}, ground: "beach_deep_ground", deep: true},
 		air: []weather{
 			{count: 12, vx: -9, vy: 5, size: 2, color: rl.Color{R: 150, G: 138, B: 146, A: 255}}, // specks of ink
@@ -569,9 +569,9 @@ var sceneries = map[string]scenery{
 		},
 		night:  rl.Color{R: 60, G: 44, B: 84, A: 255},
 		rays:   [2]float32{0.35, 0.5},
-		flower: "match", petals: [2]rl.Color{{R: 255, G: 226, B: 176, A: 255}, {R: 176, G: 150, B: 180, A: 255}},
+		flower: "lamp", petals: [2]rl.Color{{R: 255, G: 226, B: 176, A: 255}, {R: 176, G: 150, B: 180, A: 255}},
 		bloom: rl.Color{R: 255, G: 210, B: 150, A: 255}, soul: rl.Color{R: 255, G: 236, B: 206, A: 255},
-		tufts: "litter", stiff: [4]bool{true, true, true, true}, stands: townStands,
+		tufts: "coast", stiff: [4]bool{true, true, true, true}, stands: townStands,
 		drift: drift{light: rl.Color{R: 176, G: 160, B: 178, A: 255}, dark: rl.Color{R: 108, G: 86, B: 112, A: 255}, ground: "town_wet_ground", runs: true},
 		air: []weather{
 			{count: 16, vx: 4, vy: -7, size: 4, color: rl.Color{R: 255, G: 214, B: 150, A: 255}, glows: true, flicker: 1.2}, // from the windows
@@ -586,9 +586,9 @@ var sceneries = map[string]scenery{
 		},
 		night:  rl.Color{R: 52, G: 56, B: 116, A: 255},
 		rays:   [2]float32{0.3, 0.3},
-		flower: "buoy", petals: [2]rl.Color{{R: 244, G: 252, B: 255, A: 255}, {R: 100, G: 180, B: 252, A: 255}},
+		flower: "bubble", petals: [2]rl.Color{{R: 244, G: 252, B: 255, A: 255}, {R: 100, G: 180, B: 252, A: 255}},
 		bloom: rl.Color{R: 160, G: 214, B: 255, A: 255}, soul: rl.Color{R: 228, G: 248, B: 255, A: 255},
-		tufts: "litter", stiff: [4]bool{true, true, true, true}, stands: skiesStands,
+		tufts: "coast", stiff: [4]bool{true, true, true, true}, stands: skiesStands,
 		air: []weather{
 			{count: 22, vx: -30, vy: -8, size: 2.4, color: rl.Color{R: 214, G: 238, B: 255, A: 255}}, // spray
 		},
@@ -835,8 +835,11 @@ func lookIn(place, foe string) look {
 		switch l.figure {
 		case "raincoat":
 			l.figure = "raincoat_town"
+			if l.tint == rl.White { // or the light on it would make it white
+				l.tint = rl.Color{R: 210, G: 194, B: 214, A: 255}
+			}
 		case "patchwork":
-			l.tint = rl.Color{R: 214, G: 196, B: 214, A: 255}
+			l = look{"patchwork_grey", rl.Color{R: 226, G: 204, B: 226, A: 255}}
 		}
 	}
 	return l
