@@ -211,19 +211,31 @@ func (s *Skill) link() {
 	}
 }
 
+// Energy is what all stages of s give together, or cost if it is below 0.
+func (s *Skill) Energy() int {
+	n := 0
+	for i := range s.Stages {
+		n += s.Stages[i].Energy
+	}
+	return n
+}
+
+// Loads is how long all stages of s take together.
+func (s *Skill) Loads() time.Duration {
+	var all time.Duration
+	for i := range s.Stages {
+		all += s.Stages[i].Time
+	}
+	return all
+}
+
 // Instant reports whether s works at once, while the own bar goes on charging.
 func (s *Skill) Instant() bool {
 	return s.Stages[0].Time == 0
 }
 
 // cost is the energy needed to play the whole combo from its start.
-func (s *Skill) cost() int {
-	sum := 0
-	for _, m := range s.Stages {
-		sum += m.Energy
-	}
-	return max(-sum, 0)
-}
+func (s *Skill) cost() int { return max(-s.Energy(), 0) }
 
 // Interrupts reports whether m throws away what the foe is charging.
 func (m *Move) Interrupts() bool {

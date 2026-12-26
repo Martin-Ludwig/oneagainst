@@ -326,9 +326,14 @@ func (m *Map) layout() {
 		Button{Label: textTrophies, Area: Rect{380, 392, 72, 88}, Key: KeyY, Do: func() { m.game.showTrophies(m.World, m.Spot().Key) }},
 		Button{Label: textBack, Area: Corner, Do: m.game.showTown},
 	)
-	if key := m.Spot().Key; m.game.Profile.opens(key) {
-		m.Buttons = append(m.Buttons, Button{Label: neighbors[key], Area: Rect{304, 392, 72, 88}, Key: KeyX, Do: func() { m.visit(key) }})
+	key := m.Spot().Key
+	beside := Button{Label: textEquipment, Area: Rect{304, 392, 72, 88}, Key: KeyX, Do: func() {
+		m.game.showEquipment(0, func() { m.game.showMap(key) })
+	}}
+	if m.game.Profile.opens(key) {
+		beside.Label, beside.Do = neighbors[key], func() { m.visit(key) }
 	}
+	m.Buttons = append(m.Buttons, beside)
 	if chart := func() { m.game.showChart(m.World) }; m.game.Profile.Flies() {
 		m.Buttons = append(m.Buttons,
 			Button{Label: textChart, Area: worldArea, Key: KeyR, Do: chart},

@@ -116,6 +116,43 @@ def parcel(u, v):  # a box with a string and a bow
     if v < .46: return abs(u) < 1 and not (.12 < abs(u) < .22)
     return v > .52 and abs(u) < .88 and not (.12 < abs(u) < .22) and not (.68 < v < .74 and abs(u) > .12)
 
+def cast(u, v):  # a clock: how long a skill loads
+    y = 2 * v - 1; r = math.hypot(u, y)
+    return .74 < r < 1.04 or abs(u) < .09 and -.55 < y < .1 or abs(y) < .09 and 0 < u < .5
+def drawn(text):  # a shape that is painted pixel by pixel
+    rows = text.split()
+    return lambda u, v: rows[int(v * len(rows))][int((u + 1) / 2 * len(rows[0]))] == '#'
+recharge = drawn("""
+....#####....
+..#########.#
+.###.....####
+.##.......###
+##.......####
+##...........
+##...........
+##.........##
+##.........##
+.##.......##.
+.###.....###.
+..#########..
+....#####....""")  # an arrow in a circle: how long it rests
+tunic = drawn("""
+...###.....###...
+.######...######.
+########.########
+#################
+#################
+####.#######.####
+###..#######..###
+.#...#######...#.
+.....#######.....
+.....#######.....
+.................
+.....#######.....
+....#########....
+....#########....
+....#########....""")  # what the two wear
+
 MARKS = [('steel', steel, 8, 13), ('steelBig', steel, 12, 22), ('venom', venom, 8, 13), ('venomBig', venom, 12, 22),
          ('blood', blood, 8, 13), ('bloodBig', blood, 12, 22), ('kick', kick, 18, 17), ('slow', slow, 7, 11),
          ('door', door, 11, 10), ('pack', pack, 14, 16), ('packSmall', pack, 11, 12), ('packHuge', pack, 22, 26),
@@ -126,7 +163,8 @@ MARKS = [('steel', steel, 8, 13), ('steelBig', steel, 12, 22), ('venom', venom, 
          ('swords', swords, 17, 17), ('house', house, 15, 14), ('book', book, 19, 15), ('ribbon', ribbon, 17, 15),
          ('wave', wave, 16, 12), ('anchor', anchor, 15, 16), ('hook', hook, 13, 17),
          ('small', small, 14, 18), ('twice', twice, 17, 17), ('hourglass', hourglass, 13, 18),
-         ('sun', sun, 13, 13), ('moon', moon, 11, 11), ('fork', fork, 15, 16), ('parcel', parcel, 19, 19)]
+         ('sun', sun, 13, 13), ('moon', moon, 11, 11), ('fork', fork, 15, 16), ('parcel', parcel, 19, 19),
+         ('cast', cast, 13, 13), ('recharge', recharge, 13, 13), ('tunic', tunic, 17, 15)]
 
 CELL, W = 28, 28 * 3
 rows = len(MARKS)

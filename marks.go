@@ -43,4 +43,7 @@ var marks = map[string]mark{
 	"moon":      {1009, 11, 11},
 	"fork":      {1037, 15, 16},
 	"parcel":    {1065, 19, 19},
+	"cast":      {1093, 13, 13},
+	"recharge":  {1121, 13, 13},
+	"tunic":     {1149, 17, 15},
 }

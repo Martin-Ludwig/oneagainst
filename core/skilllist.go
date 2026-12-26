@@ -115,6 +115,10 @@ func (m *SkillList) layout() {
 	m.Buttons = m.Buttons[:0]
 	for i, s := range m.Cells {
 		m.Buttons = append(m.Buttons, Button{Label: s.Name, Area: cellArea(i), Do: func() {
+			if m.Focus == s && m.State(s) == Ready { // a second press equips it, as long as that is free
+				m.do(m.Buttons[m.Action()])
+				return
+			}
 			m.Focus = s
 			m.layout()
 			m.next(m.game.Keys)
