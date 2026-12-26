@@ -17,9 +17,6 @@ var guideMarks = map[string]string{
 	"achievements": "trophy", "parts": "ship", "nights": "path", "gems": "slots", "favours": "ribbon",
 }
 
-// veiled is behind the shape of a foe that is still hidden.
-var veiled = rl.Color{R: 84, G: 76, B: 98, A: 255}
-
 // guide is the manual: its chapters, or the entries of one of them.
 func (h *hud) guide(g *core.Game, m *core.Guide, view *scene) {
 	view.drawMenu(0.25, nil)

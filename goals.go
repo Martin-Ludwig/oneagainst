@@ -73,7 +73,7 @@ func (h *hud) briefing(g *core.Game, m *core.Menu, view *scene) {
 	x, y, w, height := float32(r.X), float32(r.Y)+4, float32(r.W), float32(r.H)-8
 	mid, face, c := x+w/2, ivory, ink
 	if start.Disabled {
-		face, c = rl.Color{R: 52, G: 44, B: 64, A: 255}, locked
+		face, c = shut, locked
 	}
 	box(x, y, w, height, face)
 	if a.Supplies == 0 {

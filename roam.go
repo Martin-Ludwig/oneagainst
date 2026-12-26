@@ -306,14 +306,14 @@ func (h *hud) life(r *core.Roam, x, y float32) {
 		c = bad
 	}
 	box(x-w/2-3, y-3, w+6, 20, ink)
-	box(x-w/2, y, w, 14, rl.Color{R: 74, G: 58, B: 78, A: 255})
+	box(x-w/2, y, w, 14, hollow)
 	box(x-w/2, y, round(w*float32(r.HP)/float32(r.MaxHP)), 14, c)
 	h.text(strconv.Itoa(r.HP), x, y, 2, 0.5, rl.White)
 	h.text("Level "+strconv.Itoa(r.Level), x-w/2-14, y, 2, 1, ivory)
 	for i := range 3 {
 		c := amber
 		if i >= r.Fires() {
-			c = rl.Color{R: 74, G: 58, B: 78, A: 255}
+			c = hollow
 		}
 		at := x + w/2 + 24 + float32(i)*20
 		diamond(at, y+7, 9, ink)

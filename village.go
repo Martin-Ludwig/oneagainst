@@ -189,7 +189,7 @@ func (h *hud) trade(b core.Button, sign string, price int, usual bool) {
 		box(x-2, y-2, w+4, height+4, locked)
 	}
 	if b.Disabled {
-		face, c = rl.Color{R: 52, G: 44, B: 64, A: 255}, locked
+		face, c = shut, locked
 	}
 	box(x, y, w, height, face)
 	h.write(b.Label, x+w/2, y+14, 3, 0.5, 0, c)
@@ -237,7 +237,7 @@ func (h *hud) quests(g *core.Game, b *core.QuestBoard, view *scene) {
 			h.write(core.TextReward, x+16, at[2], 3, 0, 0, ink)
 		} else { // how far it is
 			const wide = 250
-			box(x+16, at[2]-3, wide, 24, rl.Color{R: 84, G: 76, B: 98, A: 255})
+			box(x+16, at[2]-3, wide, 24, veiled)
 			box(x+18, at[2]-1, wide-4, 20, ink)
 			box(x+18, at[2]-1, round((wide-4)*float32(e.Have)/float32(q.Need)), 20, amber)
 			h.text(fmt.Sprintf("%d/%d", e.Have, q.Need), x+16+wide+14, at[2]+2, 2, 0, ivory)

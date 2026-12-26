@@ -37,7 +37,7 @@ func (h *hud) skillList(g *core.Game, m *core.SkillList, view *scene) {
 		state := m.State(s)
 		c, tint, words := hue(s.Color), rl.White, ivory
 		if state == core.Unfound || state == core.Asleep {
-			c, tint, words = rl.Color{R: 84, G: 76, B: 98, A: 255}, rl.Color{R: 70, G: 66, B: 84, A: 255}, locked
+			c, tint, words = veiled, rl.Color{R: 70, G: 66, B: 84, A: 255}, locked
 		}
 		h.framed(s, 0, x+36, y+50, 48, 2, c, tint)
 		if state == core.Unfound || state == core.Asleep {
