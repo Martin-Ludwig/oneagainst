@@ -45,10 +45,6 @@ def slots(u, v):
     y = 2 * v - 1; return .12 < abs(u) < .95 and .12 < abs(y) < .95 and not (u > 0 and y > 0 and .34 < u < .73 and .34 < y < .73)
 def scout(u, v):
     lens = math.hypot(abs(u) - .54, (v - .7) / .42); return (lens < .46 and not .16 < lens < .27) or (v < .62 and .2 < abs(u) < .34 + v) or (.3 < v < .5 and abs(u) < .3)
-def booster(u, v):
-    if v < .13 or v > .87: return int((u + 1) * 5.5) % 2 == 0 or .06 < v < .94
-    return abs(u) < .94 and not .17 < v < .21 and not .79 < v < .83 and not (abs(u) < .55 and math.sqrt(abs(u) / .8) + math.sqrt(abs(v - .5) / .27) < 1)
-
 def trophy(u, v):
     if v < .08: return abs(u) < .72
     if v < .56: return abs(u) < .56 * math.sqrt(1 - (v / .6) ** 4) or (.1 < v < .42 and .74 < abs(u) < .98) or (.08 < v < .16 or .36 < v < .46) and .5 < abs(u) < .9
@@ -76,7 +72,7 @@ MARKS = [('steel', steel, 8, 13), ('steelBig', steel, 12, 22), ('venom', venom, 
          ('door', door, 11, 10), ('pack', pack, 14, 16), ('packSmall', pack, 11, 12), ('packHuge', pack, 22, 26),
          ('coin', coin, 11, 11), ('star', star, 11, 11), ('lock', lock, 15, 18), ('path', path, 16, 16),
          ('dummy', dummy, 15, 16), ('gear', gear, 16, 16), ('onward', onward, 11, 10), ('slots', slots, 18, 18),
-         ('scout', scout, 16, 13), ('booster', booster, 22, 27),
+         ('scout', scout, 16, 13),
          ('trophy', trophy, 15, 16), ('check', check, 14, 12), ('anvil', anvil, 20, 15), ('ship', ship, 24, 15),
          ('swords', swords, 17, 17), ('house', house, 15, 14)]
 

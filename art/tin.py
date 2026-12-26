@@ -1,0 +1,271 @@
+"""Paints the lunch tin in which the scouts bring rivets into assets/tin.png and writes tinart.go.
+Run from anywhere: python3 art/tin.py && gofmt -w tinart.go
+
+Everything is a relief seen from above: a height for every pixel, lit by the sun of the figures
+and reduced to a ramp per material. A new area needs a line in LIDS and a sticker, or it gets a
+plain lid.
+"""
+import os
+import numpy as np
+from PIL import Image
+from raster import hexc
+from scene import noise
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+R = lambda s: np.array([hexc(c) for c in s.split()], float)
+SUN = np.array([.48, -.56, .68]); SUN /= np.linalg.norm(SUN)
+EDGE = (24, 14, 30)
+TIN = R('2c2a40 4a4a66 70738f 9a9fb6 c4c9d6 eef0f2')
+IRON = R('26243a 41415c 666a86 9298b0 c2c8d6 f4f6f8')
+BRASS = R('4a2618 80461e b87828 e4ac40 fbd878 fff6cc')
+LEATHER = R('2e1620 54282a 80422e a8623c cc8a54 ecb880')
+CREAM = R('6e5a62 94807c b8a493 d4c2a6 e6d8ba f2e8cf')
+ROSE = R('4a2438 6a3444 8c4a50 aa6660 c08274 d49c88')
+WINE = R('34182c 501f34 6e2c3c 8a3e46 a25450 b86c60')
+W, H = 300, 126                                 # the tin with its lid closed
+WALL = 104                                      # below this row one looks at the front
+SLOTS, SLOT, SLOT_W, SLOT_Y, SLOT_H = 10, 17, 13, 107, 10   # ten notches in the front
+
+
+def grid(w, h): return np.meshgrid(np.arange(w) + .5, np.arange(h) + .5)
+def step(x, a, b): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
+
+
+def rounded(x, y, cx, cy, hw, hh, r):
+    """How far a point lies inside a rounded rectangle, less than 0 outside."""
+    dx, dy = abs(x - cx) - hw + r, abs(y - cy) - hh + r
+    return r - np.hypot(np.maximum(dx, 0), np.maximum(dy, 0)) - np.minimum(np.maximum(dx, dy), 0)
+
+
+def light(h, gloss=.25, dim=0):
+    """The brightness of a relief from 0 to 1."""
+    gy, gx = np.gradient(h); n = np.stack([-gx, -gy, np.ones_like(h)], -1); n /= np.linalg.norm(n, axis=-1, keepdims=True)
+    k = n @ SUN; v = .06 + .72 * k
+    return np.clip(v + gloss * np.clip(k - .86, 0, 1) * 6 - dim, 0, .999)
+
+
+class Sheet:
+    def __init__(self, w, h): self.a = np.zeros((h, w, 4), np.uint8)
+    def put(self, m, ramp, v):
+        c = ramp[(np.clip(v, 0, .999) * len(ramp)).astype(int)]; self.a[m, :3] = c[m]; self.a[m, 3] = 255
+    def flat(self, m, c): self.a[m] = (*hexc(c), 255)
+    def outline(self, c=EDGE):
+        on = self.a[..., 3] > 0; p = np.pad(on, 1); near = p[:-2, 1:-1] | p[2:, 1:-1] | p[1:-1, :-2] | p[1:-1, 2:]
+        self.a[near & ~on] = (*c, 255); return self.a
+
+
+def body(x, y, grow=0):
+    """The outline of the tin from above, with a dent in one corner."""
+    d = rounded(x, y, W / 2, 54, 143 + grow, 49 + grow, 20)
+    return d - 5.5 * np.exp(-(((x - 27) / 13) ** 2 + ((y - 95) / 10) ** 2))
+
+
+def front(x, y, top, bottom, grow=0):
+    """What is seen of the side below the edge of the body."""
+    best = np.full(x.shape, -9.)
+    for s in range(0, bottom - top + 1): best = np.maximum(best, body(x, y - s, grow))
+    return best
+
+
+def base():
+    """The open tin: its edge, the cloth inside and the front with ten notches."""
+    s = Sheet(W, H); x, y = grid(W, H); d = body(x, y); f = front(x, y, 0, 19)
+    grain = (noise(H, W, 40, 4, 3) - .5)
+    side = (f > 0) & (d <= 0); round_ = 1 - ((x - W / 2) / 150) ** 4 * .5
+    s.put(side, TIN, .46 * round_ + .12 * grain + .10 * (x / W) - .16 * step(y, 118, 124))
+    lip = np.sqrt(np.clip(1 - ((d - 3) / 3.2) ** 2, 0, 1)) * 3
+    s.put(d > 0, TIN, light(lip, .3) + .06 * grain)
+    # the cloth lies in soft folds
+    inside = d > 6; big = noise(H, W, 70, 3, 11) * 13; fine = noise(H, W, 26, 3, 5) * 3.2; fold = big + fine
+    gy, gx = np.gradient(fold); u, v = x + gx * 9 + 3 * np.sin(y / 23), y + gy * 9 + 2 * np.sin(x / 31)
+    v0 = light(fold, 0) + .05
+    wall = np.clip(step(d, 6, 15), 0, 1); shade = .34 * (1 - step(np.minimum(y - 11, (294 - x) * 1.1), 0, 13)) + .16 * (1 - wall)
+    checks = ((u // 9).astype(int) % 2) + ((v // 9).astype(int) % 2)
+    for k, r in enumerate((CREAM, ROSE, WINE)): s.put(inside & (checks == k), r, v0 - shade - .2)
+    s.a[(d > 5) & (d <= 6.4), :3] = hexc('30263c')
+    # the notches
+    for i in range(SLOTS):
+        x0 = W // 2 - SLOTS * SLOT // 2 + i * SLOT + (SLOT - SLOT_W) // 2; X, Y = np.arange(W), np.arange(H)
+        m = np.zeros((H, W), bool); m[SLOT_Y:SLOT_Y + SLOT_H, x0:x0 + SLOT_W] = True
+        s.flat(m, '1c1830'); s.a[SLOT_Y:SLOT_Y + 2, x0:x0 + SLOT_W, :3] = hexc('0e0a1a'); s.a[SLOT_Y + SLOT_H, x0:x0 + SLOT_W, :3] = hexc('c4c9d6'); s.a[SLOT_Y + 1:SLOT_Y + SLOT_H, x0 + SLOT_W, :3] = hexc('9a9fb6')
+        for a, b in ((0, 0), (SLOT_W - 1, 0), (0, SLOT_H - 1), (SLOT_W - 1, SLOT_H - 1)): s.a[SLOT_Y + b, x0 + a, :3] = hexc('70738f')
+    return s.outline()
+
+
+# The lacquer of the lids and what shows at their edge.
+LIDS = {
+    'basic': ('1c3a24 2c5c2c 448434 66a63c 94c850 d4ec94', TIN),
+    'fire': ('14101a 221a26 342a36 4a3c46 685460 9c8488', R('6a1c10 a83416 e05a1c ff8a30 ffb85c ffe8b0')),
+    'wild': ('10261e 183c2a 245638 357044 548e54 90b87c', TIN),
+    'ritual': ('2a2438 40384e 5a5068 766c84 968ca2 c4bccc', TIN),
+    'clockwork': ('121638 1c2658 2c3c80 4258a4 6c86c8 a8c0ec', BRASS),
+    'neon': ('120e26 1e183a 2e2452 40326c 5c4a8c 9080bc', R('84145c c01e78 ff2e93 ff62b0 ff9ad0 ffe0f4')),
+    '': ('2a2c34 444850 646a72 868e94 aab2b4 dce2e0', TIN),
+}
+
+
+def turned(x, y, cx, cy, a, k=1.):
+    a = np.radians(a); dx, dy = x - cx, y - cy; return (dx * np.cos(a) + dy * np.sin(a)) / k, (-dx * np.sin(a) + dy * np.cos(a)) / k
+
+
+def seg(u, v, a, b, r0, r1=None):
+    """Inside a thick line from a to b."""
+    r1 = r0 if r1 is None else r1; dx, dy = b[0] - a[0], b[1] - a[1]; t = np.clip(((u - a[0]) * dx + (v - a[1]) * dy) / (dx * dx + dy * dy), 0, 1)
+    return np.hypot(u - a[0] - t * dx, v - a[1] - t * dy) < r0 + (r1 - r0) * t
+
+
+oval = lambda u, v, x, y, a, b: ((u - x) / a) ** 2 + ((v - y) / b) ** 2 < 1
+
+
+# The stickers: pictures within -14 to 14, each a list of shapes and colors on a ground.
+def hopper(u, v):
+    leg = seg(u, v, (-2, 4), (-9, -7), 2.4, 1.4) | seg(u, v, (-9, -7), (-12, 8), 1.4, 1) | seg(u, v, (-12, 8), (-8, 9), 1)
+    small = seg(u, v, (3, 4), (5, 10), 1) | seg(u, v, (6, 3), (10, 9), 1)
+    return 'f4d870', [(small, '2c5c2c'), (seg(u, v, (-10, 5), (6, 1), 2.6, 4), '448434'), (seg(u, v, (-10, 2), (3, -2), 1.6, 2), '94c850'), (oval(u, v, 8, -1, 5, 4.6), '66a63c'),
+        (seg(u, v, (9, -5), (13, -12), .8), '2c5c2c'), (seg(u, v, (7, -5), (6, -13), .8), '2c5c2c'), (oval(u, v, 10, -2, 1.5, 1.7), '1c1420'), (leg, '2c5c2c')]
+
+
+def flame(u, v):
+    drop = lambda k, y: (abs(u + np.sin((v - y) / 5) * 2.2 * k) < k * 9 * np.sqrt(np.clip((v - y + 13 * k) / (20 * k), 0, 1)) * np.sqrt(np.clip(1 - ((v - y - 2 * k) / (9.5 * k)).clip(0, 1) ** 2, 0, 1))) & (v > y - 13 * k)
+    side = seg(u, v, (-8, 5), (-9, -4), 3, .6) | seg(u, v, (8, 5), (10, -6), 3, .6)
+    return '3a2432', [(side, 'e05a1c'), (drop(1.05, 1.5), 'f07020'), (drop(.7, 4), 'ffb040'), (drop(.38, 7), 'fff0b8')]
+
+
+def paw(u, v):
+    pad = oval(u, v, 0, 5, 7.6, 5.6) | oval(u, v, -5, 7, 3.6, 3.4) | oval(u, v, 5, 7, 3.6, 3.4)
+    toes = oval(u, v, -9.5, -1, 2.9, 3.8) | oval(u, v, -3.6, -6, 3, 4.2) | oval(u, v, 3.6, -6, 3, 4.2) | oval(u, v, 9.5, -1, 2.9, 3.8)
+    return 'e8a848', [(pad | toes, '3c2030'), (oval(u, v, 1.4, 3.4, 3.4, 1.6), '6c3c3c')]
+
+
+def bell(u, v):
+    wide = np.interp(v, [-10, -7, 2, 7, 8.5], [2.5, 5.5, 6.8, 10.5, 10.5]); m = (abs(u) < wide) & (v > -10) & (v < 8.5)
+    return '50446a', [(oval(u, v, 0, -11, 3, 2.6), 'b0e8d0'), (oval(u, v, 0, 10, 3, 3), '3c8c84'), (m, '7fe0c3'), (m & (u < -wide * .35), '4cae9c'), (m & (u > wide * .3) & (u < wide * .62) & (v < 5), 'e0fff2'), (m & (v > 4) & (v < 5.6), '3c8c84')]
+
+
+def cog(u, v):
+    r = np.hypot(u, v); m = r < np.where(np.cos(np.arctan2(v, u) * 8) > .05, 12.4, 9.6)
+    return 'f0e4c4', [(m & (r > 3.4), 'b87828'), (m & (r > 3.4) & (u - v > 2) & (r < 8.6), 'e4ac40'), ((r > 6.2) & (r < 7.2), '80461e'), ((r <= 3.4), '2c3c80')]
+
+
+def bolt(u, v):
+    m = ((v <= 1.4) & (v > -13) & (u > -5.5 - v * .42 - 1.5) & (u < 5.5 - v * .42 - 1)) | ((v > -1.6) & (v < 13) & (u < 7.5 - (v + 1.6) * .72) & (u > -2.4 - (v + 1.6) * .16))
+    return '1a1436', [(seg(u, v, (0, 0), (0, .1), 12.4) & ~seg(u, v, (0, 0), (0, .1), 11.2), '19f0e0'), (m, 'ff2e93'), (m & (u > .5 - v * .42), 'ff9ad0')]
+
+
+def smile(u, v): return 'e6d8ba', [(oval(u, v, -4, -3, 1.8, 2.4) | oval(u, v, 4, -3, 1.8, 2.4), '3a2a44')]
+
+
+STICKERS = {'basic': hopper, 'fire': flame, 'wild': paw, 'ritual': bell, 'clockwork': cog, 'neon': bolt, '': smile}
+
+
+def lid(name):
+    s = Sheet(W, H); x, y = grid(W, H); d = body(x, y, 2); f = front(x, y, 0, 14, 2); paint, rim = R(LIDS[name][0]), LIDS[name][1]
+    grain = noise(H, W, 60, 4, 7) - .5; speck = np.random.default_rng(5).random((H, W))
+    side = (f > 0) & (d <= 0)
+    s.put(side, paint, .34 + .10 * grain - .10 * step(y, 112, 120)); low = side & (f < 2.6); s.put(low, rim, np.full(x.shape, .62) + .2 * grain)
+    h = 7 * step(d, 0, 9) - 2.6 * step(d, 13, 16) + 2.6 * step(d, 19, 22) + 2 * grain        # a raised edge and a groove inside
+    h = h - 5 * np.exp(-(((x - 40) / 13) ** 2 + ((y - 84) / 9) ** 2))                         # the dent goes into the lid
+    v = light(h, .2) + .07 * grain + .10 * (step(x * .5 - y, -40, 110) - .5)
+    on = d > 0; s.put(on, paint, v)
+    sheen = on & (d > 22) & (abs(x - 1.1 * y - 178) < 7) | on & (d > 22) & (abs(x - 1.1 * y - 194) < 2.4); s.put(sheen, paint, v + .13)
+    s.put(on & (d < 2.4), rim, light(h, .3) + .05)
+    chips = on & (d < 5.2) & (noise(H, W, 9, 2, 21) > .66); s.put(chips, TIN, light(h, .2) + .06)          # the lacquer has come off
+    r = np.random.default_rng(9)
+    for _ in range(9):                                                                         # small scratches of a long life
+        a, b, n, q = r.uniform(30, 260), r.uniform(22, 88), int(r.integers(5, 15)), r.uniform(-.6, .6)
+        for i in range(n):
+            X, Y = int(a + i), int(b + i * q)
+            if d[Y, X] > 6: s.a[Y, X, :3] = paint[4]
+    if name == 'wild':
+        for k in range(4):                                                                     # something with claws wanted it
+            for i in range(34):
+                X, Y = int(66 + k * 11 + i * .5), 28 + i + k * 2
+                if d[Y, X] > 8: n = 3 if 5 < i < 28 else 1; s.a[Y, X:X + n, :3] = TIN[4]; s.a[Y, X - 1, :3] = paint[0]
+    # the sticker, put on in a hurry
+    cx, cy, k, a = 226, 52, 1.55, -9; u, w = turned(x, y, cx, cy, a, k); paper, pic = STICKERS[name](u, w); shape = rounded(u, w, 0, 0, 18, 17, 5)
+    u2, w2 = turned(x + 2, y - 2, cx, cy, a, k); s.a[(rounded(u2, w2, 0, 0, 18, 17, 5) > 0), :3] = paint[0]
+    s.flat(shape > 0, 'f6ecd4'); s.a[(shape > 0) & (shape < .8) & (w > 0), :3] = hexc('c8b69c'); inner = shape > 1.9; s.flat(inner, paper)
+    for m, c in pic: s.flat(m & inner, c)
+    peel = (shape > 0) & (u - w * 1. > 28); s.flat(peel, 'd8c8ac'); s.flat((shape > 0) & (abs(u - w - 28) < .9), '8c7870')
+    return s.outline()
+
+
+def inner():
+    """The lid from inside, leaning back behind the tin."""
+    s = Sheet(W, 14); x, y = grid(W, 14); d = rounded(x, y, W / 2, 16, 141, 15, 9); s.put(d > 0, TIN, .30 + .30 * (d < 2.4) + .10 * (noise(14, W, 30, 3, 4) - .5) + .12 * x / W); return s.outline()
+
+
+def strap():
+    """The leather strap with its buckle, all that keeps the tin shut."""
+    w = 44; s = Sheet(w, H); x, y = grid(w, H); m = (abs(x - 22) < 11) & (y > 1) & (y < 122); grain = noise(H, w, 12, 3, 2) - .5
+    v = .52 + .22 * grain - .12 * (abs(x - 22) > 9.4) + .12 * (x > 29) * (x < 31) - .22 * step(y, 103, 108) + .14 * np.exp(-((y - 8) / 4) ** 2)
+    s.put(m, LEATHER, v)
+    for Y in range(5, 118, 6): s.a[Y:Y + 3, 13:14, :3] = s.a[Y:Y + 3, 30:31, :3] = hexc('ecb880')
+    for Y in (20, 32, 44): s.a[Y:Y + 3, 20:23, :3] = hexc('2e1620'); s.a[Y + 3, 20:23, :3] = hexc('cc8a54')
+    d = rounded(x, y, 22, 78, 18, 15, 6); ring = (d > 0) & (d < 5.6); s.put(ring, BRASS, light(3 * np.sqrt(np.clip(1 - ((d - 2.8) / 2.9) ** 2, 0, 1)), .3))
+    s.a[(d >= 5.6) & (d < 7) & m, :3] = hexc('2e1620'); t = (abs(x - 22) < 1.9) & (y > 62) & (y < 90); s.put(t, BRASS, .5 + .2 * (x > 22)); s.a[90, 20:24, :3] = hexc('4a2618')
+    loop = (abs(x - 22) < 13) & (abs(y - 100) < 3.4); s.put(loop, LEATHER, .62 - .25 * (y > 101)); return s.outline()
+
+
+RIVET, FACE = 68, 48                             # a rivet, and the picture of its skill in it
+
+
+def rivet(rare=False, back=False):
+    s = Sheet(RIVET, RIVET); x, y = grid(RIVET, RIVET); c = RIVET / 2; r = np.hypot(x - c, y - c); a = np.arctan2(y - c, x - c); metal = BRASS if rare else IRON
+    edge = 32 - (1.9 * (np.cos(a * 22) > .1) if rare else 0); on = r < edge
+    if back:
+        h = 5 * np.sqrt(np.clip(1 - (r / 34) ** 2, 0, 1)) + 9 * step(-r, -10, -7); s.put(on, metal, light(h, .2) - .08); return s.outline()
+    h = 9 * step(-r, -33, -27.5) - 7 * step(-r, -27, -23.5); s.put(on, metal, light(h, .35)); s.put(r < 24.2, IRON, np.full(x.shape, .1)); return s.outline()
+
+
+def parts():
+    """Seven crooked splinters of a rivet, each a little different."""
+    out = []; r = np.random.default_rng(6)
+    for i in range(7):
+        s = Sheet(13, 11); x, y = grid(13, 11); n = 4 + i % 2; a = (np.arange(n) + r.uniform(-.28, .28, n)) * 2 * np.pi / n + i
+        q = np.stack([6.5 + np.cos(a) * r.uniform(4.2, 5.8, n), 5.5 + np.sin(a) * r.uniform(3.6, 4.8, n)], 1); m = np.zeros(x.shape, bool)
+        for k in range(n):                                                                     # a fan of triangles, so that it may be hollow
+            u, v, w = np.array([6.5, 5.5]), q[k], q[(k + 1) % n]; side = lambda f, g: (g[0] - f[0]) * (y - f[1]) - (g[1] - f[1]) * (x - f[0]) >= -.01
+            m |= side(u, v) & side(v, w) & side(w, u)
+        b = r.uniform(-.5, .5); s.put(m, IRON, np.where((x - 6.5) * (b + .5) + (5.5 - y) > 0, .84, .46) - .14 * (y > 8)); out.append(s.outline())
+    return out
+
+
+def sandwich():
+    """Half a cheese sandwich, with a bite missing."""
+    s = Sheet(42, 36); x, y = grid(42, 36)
+    slice_ = lambda dy: (x > 3) & (y - dy < 22) & (y - dy > 3 + (x - 3) * .56)                 # half of a square of bread
+    for k in range(9, 6, -1): s.flat(slice_(k), '9a5a30')
+    s.flat(slice_(6), 'e4bc84'); s.flat(slice_(5) | slice_(4) | (x > 7) & (x < 11) & (y > 24) & (y < 30), 'f4b830'); s.flat(slice_(3), 'ffe070'); s.flat(slice_(2), '9a5a30'); s.flat(slice_(0), 'c08044')
+    crumb = slice_(0) & (x > 5) & (y < 20.2) & (y > 5.6 + (x - 3) * .56); s.flat(crumb, 'f4dcae'); s.flat(crumb & (noise(36, 42, 6, 2, 8) > .58), 'e0bc88')
+    bite = (np.hypot(x - 33, y - 20) < 6) | (np.hypot(x - 27, y - 27) < 5.4) | (x > 30); s.a[bite] = 0; return s.outline()
+
+
+def cube():
+    """Scrap: ten parts pressed together, the splinters still show."""
+    s = Sheet(24, 24); x, y = grid(24, 24); u = x - 12
+    top = (abs(u) / 9 + abs(y - 8) / 4.6 < 1); left = (u < 0) & (u > -9) & (y - 8 > u * -.0 + (9 + u) * .51) & (y - 8 < (9 + u) * .51 + 9.4) & ~top; right = (u >= 0) & (u < 9) & (y - 8 > (9 - u) * .51) & (y - 8 < (9 - u) * .51 + 9.4) & ~top
+    crack = noise(24, 24, 7, 2, 14); f = (np.floor(crack * 7) % 2) * .16; seam = abs(crack * 7 - np.round(crack * 7)) < .09
+    for m, v in ((top, .84), (right, .62), (left, .36)): s.put(m, IRON, v + f - .08 - .22 * seam)
+    return s.outline()
+
+
+def main():
+    names = list(LIDS); lids = [lid(n) for n in names]; items = [('tinBase', base()), ('tinInner', inner()), ('tinStrap', strap()), ('rivetIron', rivet()), ('rivetBrass', rivet(True)), ('rivetBack', rivet(back=True)), ('rivetBrassBack', rivet(True, True)), ('tinSandwich', sandwich()), ('scrapCube', cube())]
+    items += [(f'part{i}', p) for i, p in enumerate(parts())]; wide = 2 * W + 2; tall = 4 * (H + 1); at = {}
+    sheet = np.zeros((tall + 200, wide, 4), np.uint8)
+    for i, im in enumerate(lids + [items[0][1]]): X, Y = i % 2 * (W + 1), i // 2 * (H + 1); sheet[Y:Y + H, X:X + W] = im; at[(names + ['base'])[i]] = (X, Y, W, H)
+    X, Y, row = 0, tall, 0
+    for n, im in items[1:]:
+        h, w = im.shape[:2]
+        if X + w > wide: X, Y, row = 0, Y + row + 1, 0
+        sheet[Y:Y + h, X:X + w] = im; at[n] = (X, Y, w, h); X += w + 1; row = max(row, h)
+    sheet = sheet[:Y + row]; Image.fromarray(sheet).quantize(255, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE).save(f'{HERE}/../assets/tin.png', optimize=True)
+    rect = lambda q: '{X: %d, Y: %d, Width: %d, Height: %d}' % q
+    go = ['// Code generated by art/tin.py. DO NOT EDIT.', '', 'package main', '', 'import rl "github.com/gen2brain/raylib-go/raylib"', '', '// The places in the sheet of the lunch tin.', 'var (', f'tinBase = rl.Rectangle{rect(at["base"])}']
+    go += [f'{n} = rl.Rectangle{rect(at[n])}' for n, _ in items[1:] if not n.startswith('part')] + [')', '', '// tinLids are the lids by the set of their area. The one without a name fits everywhere.', 'var tinLids = map[string]rl.Rectangle{'] + [f'"{n}": {rect(at[n])},' for n in names] + ['}', '', '// scrapParts are the splinters of a rivet.', 'var scrapParts = [...]rl.Rectangle{'] + [rect(at[f'part{i}']) + ',' for i in range(7)] + ['}', '',
+        '// The notches for the parts in the front of the tin.', 'const (', f'slotLeft = {W // 2 - SLOTS * SLOT // 2 + (SLOT - SLOT_W) // 2}', f'slotApart = {SLOT}', f'slotW = {SLOT_W}', f'slotTop = {SLOT_Y}', f'slotH = {SLOT_H}', ')', '']
+    open(f'{HERE}/../tinart.go', 'w').write('\n'.join(go)); print(sheet.shape, os.path.getsize(f'{HERE}/../assets/tin.png') // 1024, 'KB')
+
+
+if __name__ == '__main__': main()

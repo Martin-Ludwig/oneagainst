@@ -10,6 +10,7 @@ import numpy as np
 from PIL import Image
 import hero
 from raster import Canvas, hexc, slab
+from tin import cube
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ramp = lambda *c: [hexc(x) for x in c]
@@ -109,18 +110,11 @@ def raw(gem):
         c.poly([(x, -2, h + 1), (x + 3.5, 0, h), (x + lean, h, h)], gem, normal=(.8, -.2, .4), new=False)
     return c.finish(MATS, 1)[0]
 
-def scrap():
-    c = Canvas(24, 24, 12, 6, yaw=0, pitch=0)
-    c.tube([(-8, 0, 0), (7, 3, 0)], [2.6, 2.6], 'silver')
-    c.tube([(-5, 8, 3), (6, -1, 3)], [2.2, 2.2], 'silver')
-    c.tube([(3 + 4 * np.cos(t), 8 + 4 * np.sin(t), 5) for t in circle(16)], [1.6, 1.6], 'silver')
-    return c.finish(MATS, 1)[0]
-
 sheet = np.zeros((132, 360, 4), np.uint8)
 def put(img, x, y): sheet[y:y + img.shape[0], x:x + img.shape[1]] = img
 for i, piece in enumerate((weapon, gloves, amulet, armor)): put(piece(), i * 80, 0)
 put(cut('none'), 0, 84)
-put(scrap(), 24, 84)
+put(cube(), 24, 84)
 for i, gem in enumerate(list(GEMS)[:-1]):
     put(cut(gem), 48 + i * 24, 84)
     put(raw(gem), 48 + i * 24, 108)
