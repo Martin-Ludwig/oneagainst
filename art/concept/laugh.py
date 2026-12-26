@@ -140,9 +140,9 @@ def world():
     for glad in (False, True):
         q = m.paint(True, glad); w = m.wheel(-40 if glad else 0); x, y = m.AXLE[0] - 14, m.AXLE[1] - 14; k = w[..., 3] > 0; q[y:y + 28, x:x + 28][k] = w[..., :3][k] / 255; a.append(np.kron(q, np.ones((2, 2, 1))))
     s = Stage(1280, 392); s.a = np.concatenate(a, 1).astype(np.float32); s.save(f'{OUT}/karte.png', 2)
-    t = Stage(560, 300); t.a[:] = hx('14142c'); t.a = t.a.astype(np.float32)
+    t = Stage(800, 300); t.a[:] = hx('14142c'); t.a = t.a.astype(np.float32)
     for i, (n, x) in enumerate((('rounds', 140), ('guffaw', 400))): p = chart.PLANETS[n](); t.sprite(p, p.shape[1] // 2, p.shape[0] // 2, x, 146, 3); t.text(('The Rounds', 'Guffaw')[i], x, 268, 'f0dcc8', 2, None, True)
-    t.save(f'{OUT}/planet.png', 2)
+    p = chart.veil(*chart.VEILS['small']); t.sprite(p, p.shape[1] // 2, p.shape[0] // 2, 650, 146, 3); t.text('before the first flight', 650, 268, 'f0dcc8', 2, None, True); t.save(f'{OUT}/planet.png', 2)
 
 
 JOBS = dict(small=small, clothes=clothes, world=world, people=people, fair=fair, lanes=lanes, shown=shown, moods=moods, straight=straight, old=old, squibs=squibs, foes=foes, shapes=shapes)

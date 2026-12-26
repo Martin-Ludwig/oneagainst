@@ -178,17 +178,15 @@ def door():
     big(s, of(straightman, 'stall', 1), 512, 392, 3); s.vignette(); dark(s, 410, 440, .2); return s
 
 
-def cork(out=False):
-    """Two cabins and the wall between them, cut open like a doll's house. He has unpacked his board and looks for a place for it."""
-    s = Stage(); yy, xx = grid(); n, f = noise(480, 640, 40, 3, 5), noise(480, 640, 5, 2, 6); left = xx < 320; plank = (np.abs(yy % 44 - 2) < 2); s.a[:] = np.where(left[..., None], hx('3c4870'), hx('9c6c54')) * (.86 + .24 * n + .08 * f)[..., None]; s.a[plank] *= .72; s.a[(np.roll(plank, 2, 0))] *= 1.12
-    for x in list(range(60, 300, 120)) + list(range(400, 640, 120)): m = np.abs(xx - x) < 3; s.a[m] *= .8; [rect(s, x - 1, y + 8, x + 1, y + 10, '8c94b8' if x < 320 else 'd4b498') for y in range(0, 380, 44)]
-    m = yy > 372; s.a[m] = (np.where(left[..., None], hx('4c4460'), hx('805048')) * (.8 + .3 * f)[..., None])[m]; rect(s, 0, 368, 640, 374, '2c2038')
-    m = np.abs(xx - 320) < 15; s.a[m] = (hx('5c3c44') * (.9 + .3 * noise(480, 640, 3, 2, 8))[..., None])[m]; [rect(s, x, 0, x + 4, 480, c) for x, c in ((304, '2c1c30'), (332, '2c1c30'), (308, '94605c'))]                 # the wall, in section
-    s.a = s.a.astype(np.float32)
-    # his cabin is dark: a hammock, a round window with stars, his pistol belt on a nail
-    d = np.hypot(xx - 84, yy - 118); s.a[d < 46] = hx('8c7c80'); s.a[d < 40] = hx('1c2458'); s.a[(d < 40) & (yy > 96 + 14 * np.sin(xx / 30))] = hx('28387c'); r = np.random.default_rng(3)
+def cork():
+    """The parcel held a board, the last one of the wall between the cabins, and Riva has kept it. The light from either side meets at it, and in its knothole there is a cork."""
+    import board
+    s = Stage(); yy, xx = grid(); n, f = noise(480, 640, 40, 3, 5), noise(480, 640, 5, 2, 6); left = xx < 320; plank = np.abs(yy % 44 - 2) < 2; t = np.clip((xx - 250) / 140, 0, 1)[..., None]; t = np.round((t + (f - .5)[..., None] * .16) * 10).clip(0, 10) / 10
+    s.a[:] = (hx('3c4870') * (1 - t) + hx('9c6c54') * t) * (.86 + .24 * n + .08 * f)[..., None]; s.a[plank] *= .72; s.a[np.roll(plank, 2, 0)] *= 1.12
+    for x in (60, 180, 460, 580): s.a[np.abs(xx - x) < 3] *= .8; [rect(s, x - 1, y + 8, x + 1, y + 10, '8c94b8' if x < 320 else 'd4b498') for y in range(0, 380, 44)]
+    m = yy > 372; s.a[m] = ((hx('4c4460') * (1 - t) + hx('805048') * t) * (.8 + .3 * f)[..., None])[m]; rect(s, 0, 368, 640, 374, '2c2038')
+    s.a = s.a.astype(np.float32); d = np.hypot(xx - 84, yy - 118); s.a[d < 46] = hx('8c7c80'); s.a[d < 40] = hx('1c2458'); s.a[(d < 40) & (yy > 96 + 14 * np.sin(xx / 30))] = hx('28387c'); r = np.random.default_rng(3)
     for i in range(16): u, v = r.uniform(-26, 26, 2); rect(s, 84 + u, 118 + v, 86 + u, 120 + v, 'fff4d0')
-    # her cabin: a shelf with tools, a lamp, a bunk with a red blanket is hers
     def hers(c):
         c.hull((0, 0, 0), slab(36, 1.4, 7, .4), 'bake'); [c.tube([(x, -1, -4), (x, -7, -6), (x, -1, 4)], [.8], 'tin') for x in (-28, 28)]; c.hull((-29, 6.4, 0), drum(5, 4, 14), 'glass'); c.hull((-29, 12, 0), drum(1, 4.2, 14), 'tin'); [c.blob((-29 + d, 4 + e, 3.6), 1, 'gold') for d, e in ((-2, 0), (0, 1), (1.6, -.4), (-.6, 3), (1.6, 3))]                 # a jar full of screws
         for y in (2.6, 11.4): c.hull((-17, y, 0), drum(.8, 4, 14), 'bake')
@@ -206,19 +204,12 @@ def cork(out=False):
     P = bezier([(-52, 34, 0), (-24, 6, 0), (24, 6, 0), (52, 30, 0)], 25)
     def hammock(c): c.tube(P, [1.2, 5, 7, 8, 7, 5, 1.2], 'mint'); c.tube(P[7:19] + np.array([0, 3.4, 3.]), [3, 5, 6, 5, 3], 'plume'); [c.mark(q + (0, 4 * np.sin(i * 1.7), 8), hexc('b4ecd0'), 5) for i, q in enumerate(P[4:21])]; [c.tube([P[k], P[k] + (8 * g, 14, 0)], [.8], 'bake') for k, g in ((0, -1), (-1, 1))]; c.blob(P[4] + (0, 6, 2), (8, 4, 5), 'cream')
     big(s, prop(140, 70, hammock, 0, 6, 8), 112, 366, 2, tint=np.array([.72, .74, .84], np.float32)); big(s, prop(50, 40, his, 0, 10, 10), 252, 106, 2, tint=np.array([.72, .76, .92], np.float32))
-    # her bunk, and the board that has just been unpacked: he wants to hang it up, and finds the cork
+    # her bunk, and a lamp that is always on
     def bunk(c): c.hull((0, 12, 0), slab(34, 3, 12), 'bake'); [c.hull((x, 14, 0), slab(1.6, 14, 12), 'bake') for x in (-34, 34)]; c.hull((0, 17, 0), slab(32, 3, 11, 1), 'cream'); c.hull((6, 19.6, .6), slab(26, 2.4, 11.6, 1.4), 'mint'); c.blob((-25, 22, 0), (6, 3, 8), 'white'); [c.mark((x, 20, 13), hexc('fff6dc'), 4) for x in np.arange(-18, 32, 2)]
     big(s, prop(100, 50, bunk, 12, 14, 8), 500, 384, 2, tint=np.array([.86, .80, .80], np.float32))
-    def plank(c):
-        T = rot('z', 9); c.hull(T @ (0, 26, 0), slab(5.4, 26, 1.4, .4), 'butter', R=T); [c.mark(T @ np.array([2.6 * np.sin(y * .16 + j * 2.2), y, 2]), hexc('b87830'), 3) for j in range(3) for y in np.arange(4 + 3 * j, 49 - 2 * j, .8)]; c.blob(T @ (1, 33, 1.6), (1.8, 2.4, .5), 'bake')
-        c.hull(T @ (0, 8, .2), slab(8, 8, 2.4, 2), 'steam', R=T); [c.poly([T @ (x, 15, 2.6), T @ (x + 4, 15, 2.6), T @ (x + 2 + d, 20 + d, 3.4)], 'white', normal=(d * .2, .2, 1)) for x, d in ((-8, -1), (-4, 1), (0, 0), (4, 2))]; c.tube([T @ (-8.4, 7, 2.8), T @ (8.4, 7, 2.8)], [.7], 'jam')
-    big(s, prop(60, 70, plank, 0, 6), 40, 400, 3, tint=np.array([.84, .84, .90], np.float32))
-    # the cork itself: a short fat one from a bottle, tapered, in a hole with a rim of brass
-    [rect(s, x, 208, x + 8, 268, c) for x, c in ((296, '9c7444'), (336, 'e8bc70'))]; [rect(s, x, 208, x + 8, 212, 'fce4a4') for x in (296, 336)]
-    def corked(c): c.hull((0, 8, 0), drum(10, 5.2, 18, 4.2), 'crumb', R=rot('z', -90)); [c.mark((x, 8 + y, 5), hexc('5c3018'), 4) for x, y in ((-7, 1), (-5, -2), (-6, 3), (6, 0), (7.4, 2), (5.6, -2), (-3, 0), (8, -1))]
-    big(s, prop(40, 30, corked, 0, 0), 322, 262, 3); s.glow(352, 238, 130, 100, 'ffe0a0', .30)
-    big(s, tau('rest', 1, nod=2, handR=(25, 36, 6), elbowR=(0, -1, .4)), 226, 404, 3); big(s, riva('rest', 1, nod=2), 440, 404, 3, True)
-    s.a = np.where((xx < 304)[..., None], s.a * np.array([.84, .90, 1.06]), s.a); s.a = np.clip(s.a, 0, 1).astype(np.float32); s.vignette(); dark(s, 408, 438, .2); return s
+    s.a = np.where((xx < 316)[..., None], s.a * np.array([.84, .90, 1.06]), s.a); s.a = np.clip(s.a, 0, 1).astype(np.float32)
+    c = Canvas(110, 110, 55, 10, yaw=14, pitch=8); board.board(c, wrap=True); big(s, done(c, MATS | board.MATS), 330, 402, 3)
+    big(s, tau('rest', 1, nod=0), 176, 406, 4); big(s, riva('rest', 1, nod=2, handR=(22, 28, 8), elbowR=(0, -1, .4)), 458, 406, 4, True); s.glow(334, 246, 120, 110, 'ffe8b8', .22); s.vignette(); dark(s, 412, 440, .2); return s
 
 
 ALL = ('giggle', 'straight', 'escapes', 'hatcloud', 'tent', 'waits', 'bang', 'everybody', 'firstrow', 'door', 'cork')
