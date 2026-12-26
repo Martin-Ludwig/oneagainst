@@ -95,7 +95,7 @@ class Canvas:
         self.n = np.zeros((H, W, 3))
         self.m = np.full((H, W), -1, int)
         self.part = np.zeros((H, W), int)
-        self.dots = []
+        self.dots = []; self.marks = {}
         self.names = []
         c, s = np.cos(np.radians(yaw)), np.sin(np.radians(yaw))
         V = np.array([[c, 0, -s], [0, 1, 0], [s, 0, c]])
@@ -215,6 +215,12 @@ class Canvas:
         x, y = self.project(p)
         self.dots.append((int(np.floor(x - w / 2 + .5)) + dx, int(np.floor(y - h / 2 + .5)) + dy, w, h, color))
 
+    def mark(self, p, tone, near=1.2):
+        """A single pixel on a surface, for seams, rivets and wear: tone is a number of steps on the ramp of what lies
+        there, or a colour. Unlike a dot it is hidden by whatever stands in front of it."""
+        v = self.view(p); x, y = int(np.floor(v[0] + self.ox)), int(np.floor(self.h - v[1] - self.oy))
+        if 0 <= x < self.w and 0 <= y < self.h: self.marks[(y, x)] = (v[2] + near, tone)
+
     def cut(self, row):
         """Takes away what would lie in the ground, below a row of the sprite."""
         self.m[row * SS:] = -1; self.z[row * SS:] = -1e9
@@ -280,6 +286,11 @@ class Canvas:
                     if len(nb) >= 3 and LV[y, x] not in nb:
                         L2[y, x] = max(set(nb), key=nb.count)
             LV = L2
+        paint = {}
+        for (y, x), (depth, tone) in self.marks.items():
+            if MM[y, x] < 0 or zmean[y, x] > depth or glows[y, x]: continue
+            if isinstance(tone, tuple): paint[(y, x)] = tone
+            else: LV[y, x] = int(np.clip(LV[y, x] + tone, 0, len(mats[names[MM[y, x]]][0]) - 1))
         for y in range(h):
             for x in range(w):
                 if MM[y, x] < 0: continue
@@ -291,7 +302,7 @@ class Canvas:
                     if glows[y, x] or 0 <= X < w and 0 <= Y < h and glows[Y, X]: continue
                     if 0 <= X < w and 0 <= Y < h and MM[Y, X] >= 0 and P[Y, X] != P[y, x] and zmean[Y, X] - zmean[y, x] > 1.6:
                         k = 0 if crisp and zmean[Y, X] - zmean[y, x] > 2.6 else max(0, min(k, 2) - 1); break
-                img[y, x] = (*ramp[k], 255)
+                img[y, x] = (*paint.get((y, x), ramp[k]), 255)
         if ember is not None:  # in three steps, so that it stays pixel art
             spill = np.maximum(gaussian_filter(glows * 1., 1.6) * 1.9, gaussian_filter(glows * 1., 5) * 1.5)
             foot = np.clip(1 - (h - self.oy - np.arange(h)) / 46, 0, 1)[:, None]
