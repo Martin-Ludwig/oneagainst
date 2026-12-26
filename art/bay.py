@@ -7,12 +7,12 @@ from raster import hexc, rot, slab
 from clock import drum
 
 R = lambda *cs: [hexc(c) for c in cs]
-ALMOST = R('36263a', '58425a', '765f76', '92808e', 'a79fa0', 'b4cca8')
-DEEP = R('261a2e', '40304a', '5a475c', '6e5c6e', '807a7e', '90a88a')
-PALE = R('6a526c', '8a748a', 'a8949f', 'beb2b6', 'cfcfc4', 'dcf2cc')
+ALMOST = R('36263a', '58425a', '765f76', '92808e', 'a79fa0', 'b2bfa8')
+DEEP = R('261a2e', '40304a', '5a475c', '6e5c6e', '807a7e', '8e9c88')
+PALE = R('6a526c', '8a748a', 'a8949f', 'beb2b6', 'cdcac2', 'd6e2c8')
 PAPER = R('c8bca8', 'e4dac8', 'f6f0e2', 'fffcf4')
 BLUE = R('142c84', '1c50c0', '2c80ec', '64b4fc', 'c0ecff')
-BAY = dict(almost=(ALMOST, .16, .02), deep=(DEEP, .1, .02), pale=(PALE, .2, .02), paper=(PAPER, 0, .30), ink=(R('282430', '3c3644', '5c5464'), 0, .1), blue=(BLUE, .3, .1), lit=(R('d08838', 'f8bc58', 'ffe090', 'fff8d0'), 0, .3), pane=(R('70503c', 'b87c44', 'f0b45c'), 0, .1), timber=(R('3c3038', '64504c', '90786a', 'bca88c', 'dcd0b0'), .1, .05), tin=(R('544c58', '888088', 'bcb8b4', 'f0f0e4'), .4, .1), wet=(R('58425a', '92808e', 'b4cca8', 'ecffdc'), .8, .15), leaf=(R('2c3830', '4c5c44', '748460', 'a4b080'), .1, .05), rope=(R('7c6c58', 'b4a484', 'dccfae'), 0, .1))
+BAY = dict(almost=(ALMOST, .16, .02), deep=(DEEP, .1, .02), pale=(PALE, .2, .02), paper=(PAPER, 0, .30), ink=(R('282430', '3c3644', '5c5464'), 0, .1), blue=(BLUE, .3, .1), lit=(R('d08838', 'f8bc58', 'ffe090', 'fff8d0'), 0, .3), pane=(R('70503c', 'b87c44', 'f0b45c'), 0, .1), timber=(R('3c3038', '64504c', '90786a', 'bca88c', 'dcd0b0'), .1, .05), tin=(R('544c58', '888088', 'bcb8b4', 'f0f0e4'), .4, .1), wet=(R('40304a', '6a526c', '806a82', '96828f', 'b0a4a8', 'd2dcc6'), .7, -.06), leaf=(R('2c3830', '4c5c44', '748460', 'a4b080'), .1, .05), rope=(R('7c6c58', 'b4a484', 'dccfae'), 0, .1))
 
 
 def gable(c, x, y, z, w, d, h, mat, ends='pale'):

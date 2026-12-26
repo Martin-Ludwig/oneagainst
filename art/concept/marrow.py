@@ -8,6 +8,7 @@ from bay import BAY
 from raster import Canvas, rot, slab
 from scene import noise, ramp
 from stage import *
+from august import line_up
 from story_low import grid
 OUT = sys.argv[1] if len(sys.argv) > 1 else '/tmp/bay'
 
@@ -53,10 +54,32 @@ def colour():
     s.a = s.a.astype(np.float32); s.save(f'{OUT}/farbe-almost.png', 2)
 
 
+def of(name, an='idle', i=1, F=None, **kw):
+    m = __import__(name); return m.draw((F or m.frames())[an][i] | kw)[0], m.OX, m.H - m.OY
+
+
+FOES = [('Drip', 'drip', {}), ('Raincoat', 'raincoat', {}), ('in town', 'raincoat', dict(town=1)), ('Paint Pot', 'paintpot', {}), ('Fullest Paint Pot', 'paintpot', dict(full=1.))]
+BACK = 'e8dfcc'
+
+
+def figures(): line_up(f'{OUT}/figuren.png', [[(t, of(n, **kw)) for t, n, kw in FOES]], back=BACK, width=1500)
+def moves(): line_up(f'{OUT}/bewegungen.png', [[(f'{t} {a}', of(n, a, i, **kw)) for a, i in (('idle', 3), ('wind', 3), ('slash', 0), ('raise', 3), ('hurt', 0), ('down', 3))] for t, n, kw in FOES if t != 'in town'], back=BACK, width=1900)
+
+
+def painter(): line_up(f'{OUT}/maler.png', [[('dry', of('lightpainter')), ('paints itself', of('lightpainter', 'coat', 2)), ('wet', of('lightpainter', wet=1.)), ('half dry', of('lightpainter', wet=.5))], [('charges', of('lightpainter', 'wind', 3)), ('dabs', of('lightpainter', 'slash', 0)), ('is hit', of('lightpainter', 'hurt', 0, wet=.7)), ('is done', of('lightpainter', 'down', 3))]], back=BACK, width=1500)
+
+
+def bearer(): b = lambda *a, **k: of('flagbearer', *a, **k); line_up(f'{OUT}/fahne.png', [[('up', b()), ('falls', b('drop', 0)), ('down', b('drop', 2)), ('pulls it up', b('pull', 3))], [('charges', b('wind', 3)), ('salutes', b('salute', 2)), ('is hit', b('hurt', 0)), ('at the end', b(pink=1))]], back=BACK, width=1900)
+def whale(): b = lambda *a, **k: of('oldblue', *a, **k); line_up(f'{OUT}/oldblue.png', [[('Old Blue', b()), ('below two thirds', b(size=.8)), ('below one third', b(size=.62))], [('charges', b('wind', 3)), ('very wide', b('raise', 3)), ('is calm', b('down', 3))]], back='b0a4a8', width=1900)
+
+
+def shapes(): line_up(f'{OUT}/silhouetten.png', [[('Drip', of('drip')), ('Raincoat', of('raincoat')), ('Paint Pot', of('paintpot')), ('The Painter', of('lightpainter'))], [('The Flag Bearer', of('flagbearer')), ('Old Blue', of('oldblue'))]], back=BACK, black=True, width=1500)
+
+
 def clamp_(v): return np.clip(v, 0, 1)
 
 
-JOBS = dict(colour=colour)
+JOBS = dict(colour=colour, figures=figures, moves=moves, painter=painter, bearer=bearer, shapes=shapes, whale=whale)
 
 
 def run(n): JOBS[n]()
