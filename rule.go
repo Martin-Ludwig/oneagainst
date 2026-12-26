@@ -57,7 +57,7 @@ func (h *hud) stamped(s *core.Stamps) {
 		if !a.Empty {
 			disc(0.93*max(a.Share(), 0.05), with(wet, alpha))
 		}
-		h.flatMark(ruleMarks[a.Rule], x, stampY, 2.6*z, with(paper, alpha))
+		h.flatMark(ruleMarks[a.Rule], x, stampY, 3.2*z, with(paper, alpha))
 		if out := float32(a.Age-stampFalls) / float32(260*time.Millisecond); out > 0 && out < 1 { // it lands with a thud
 			for k := range 10 {
 				side := float32(k%2*2 - 1)
@@ -107,7 +107,7 @@ func (h *hud) seal(r core.Rule, x, y, size, alpha float32) {
 	rl.DrawCircleV(at, size+3, with(paper, alpha))
 	rl.DrawCircleV(at, size+1, with(inkRed, alpha))
 	name := ruleMarks[r]
-	z := size * 1.4 / marks[name].h
+	z := size * 1.6 / marks[name].h
 	h.stamp(rl.Rectangle{X: 1, Y: marks[name].row, Width: marks[name].w, Height: marks[name].h}, x-marks[name].w*z/2, y-marks[name].h*z/2, z, 0, with(paper, alpha))
 }
 

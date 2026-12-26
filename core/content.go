@@ -925,10 +925,10 @@ var allAreas = []Area{
 		kindOf("basic", "hopper").strong(33),
 	}, Words: []string{
 		"Riva: He cut out the meadow and rolled it up.",
+		"Tau: You sound almost impressed.",
+		"Riva: It is a very tidy roll.",
 		"The Surveyor: The Claimant wants exact numbers.",
-		"The Surveyor: Mine were wrong for eleven years.",
-		"Tau: The hoppers want their meadow back.",
-		"The Surveyor: Not before I have measured it right.",
+		"The Surveyor: Nobody gets it until I measured it.",
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Surveyor")},
 		{"objection", liftRules(8)},
@@ -954,11 +954,11 @@ var allAreas = []Area{
 	{Set: setByID("office"), After: "alley", Quest: "blanket", Supplies: 8, Stages: 10, Gold: 26, Rules: []Rule{PleaseWait}, Opening: officeOpening, Guests: []EnemyKind{
 		kindOf("square", "clip"), kindOf("alley", "paper_stack"), kindOf("clockwork", "polisher").strong(30),
 	}, Words: []string{
-		"Riva: He has the file of Case 400.",
-		"Riva: Without it they cannot call our number.",
+		"Riva: Without his file they cannot call our number.",
+		"Tau: You have gone very quiet.",
+		"Riva: Let us just get the file.",
 		"The Archivist: Something went missing here once.",
 		"The Archivist: Since then no paper leaves this room.",
-		"Tau: Then I have to win it.",
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Archivist")},
 		{"overtime", winUnder(PleaseWait)},
@@ -1084,6 +1084,8 @@ var caseVisits = []Scene{
 		{Key: "rollout", Lines: []string{"The meadow does not quite fit and lies askew.", "Tau: It looks right to me."}},
 		{Key: "plan", Lines: []string{"Riva: I had to win this world for the Claimant.", "Riva: So I lowered my sword instead."}},
 		{Key: "footprint", Lines: []string{"Inspector Stamp: This foot is not registered."}},
+		{Key: "bunk", Lines: []string{"Riva: Why is there a hopper in my bunk?", "Tau: It asked, and I said yes."}},
+		{Key: "bunk", Lines: []string{"Riva: What did it ask?"}},
 	}},
 	{Key: "tipped", After: "alley", Slides: []Slide{
 		{Key: "bucket", Lines: []string{"All the red of Midnight is in the last bucket."}, Button: "Tip it over"},
@@ -1091,11 +1093,13 @@ var caseVisits = []Scene{
 		{Key: "red", Lines: []string{"Riva pulls the note off the bucket.", "Riva: It is a fee I can pay."}},
 		{Key: "owners", Lines: []string{"Inspector Stamp: Is this scarf owned by one or two?", "Tau: Two."}},
 		{Key: "owners", Lines: []string{"Inspector Stamp: There is no form for two."}},
+		{Key: "mended", Lines: []string{"Tau: You mended the good chair.", "Riva: It looked as if it might break one day."}},
 	}},
 	{Key: "sandwich", After: "office", Slides: []Slide{
 		{Key: "sandwich", Lines: []string{"What went missing back then was his sandwich.", "The Archivist: Then paper may leave this room again."}},
 		{Key: "page", Lines: []string{"Somebody cut page 13 out very neatly.", "A turquoise thread hangs from the edge."}},
 		{Key: "stove", Lines: []string{"Tau: What was on page 13?", "Riva: Soup recipes, mostly."}},
+		{Key: "stove", Lines: []string{"Tau: Can we cook one of them?", "Riva: I would like that very much."}},
 	}},
 }
 
@@ -1136,6 +1140,8 @@ var caseArrival = Scene{Key: "case", Slides: []Slide{
 	{Key: "number", Lines: []string{"Inspector Stamp: You are number 400.", "The board says that number 397 is next."}},
 	{Key: "number", Lines: []string{"Tau: How do I get to the front?", "Riva: By getting back what they took."}},
 	{Key: "suit", Lines: []string{"Riva: One wears a suit in court.", "Riva: The doorman in Midnight has better shoulders."}},
+	{Key: "window", Lines: []string{"Tau: Everybody in that queue needs something.", "Riva: You look happy about it."}},
+	{Key: "window", Lines: []string{"Tau: I like it when somebody asks me."}},
 }}
 
 // lullaby comes before the first fight in the sleeping opera, twoBowls after it is won.
@@ -1826,7 +1832,7 @@ var Worlds = []World{
 		{Key: "challenges", Name: "High Water Mark", Text: "Finish every challenge of this world", count: challengesDone},
 	}},
 	// The finale of this world is nowServing. It opens together with the act after it.
-	{ID: "case", Name: "Case 400", Areas: caseAreas, Spots: caseSpots, After: "bath", Arrival: caseArrival, Serving: 397, Host: Tale{
+	{ID: "case", Name: "Case 400", Areas: caseAreas, Spots: caseSpots, After: "bath", Rank: 11, Arrival: caseArrival, Serving: 397, Host: Tale{
 		{"shade", "Miller", "Please find out where my shade went.", beatFoes(20, "square"), Reward{Gold: 200, Supplies: 5}, "It was rolled up with the meadow and is still cool."},
 		{"blanket", "Smith", "The baby only sleeps in a red blanket.", beatFoes(20, "alley"), Reward{Gold: 220, Supplies: 5}, "The baby is asleep, so I am whispering this."},
 		{"numbers", "Lookout", "Stop them before they number more.", stopThem(20, "office"), Reward{Gold: 240, Supplies: 5}, "I have crossed out the numbers and said hello."},

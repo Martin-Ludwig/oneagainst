@@ -22,6 +22,13 @@ module.exports = async ({shot, tap, wait, save, page}) => {
     await see(); await tap(460, 324); await wait(900); await see(); await tap(546, 436);
     await story(9);
     await tap(178, 256); await wait(700); await see(); await tap(546, 436); await wait(900); await see();
+  } else if (part === 'more') {
+    await profile(1, {met: ['last', 'tree'], materials: {}});
+    await see(); await tap(460, 324); await wait(900); await see(); await tap(250, 300); await wait(700); await see(); await tap(546, 436); await wait(900); await see();
+  } else if (part.startsWith('find')) { // the scenes after a boss, find0 to find2
+    const i = +part.slice(4);
+    await profile(i, {challenges: [...before, ...order.slice(0, i + 1)].map(i => i + '/boss')});
+    await tap(460, 324); await wait(900); await story(8);
   } else {
     await profile(order.indexOf(part));
     await see();

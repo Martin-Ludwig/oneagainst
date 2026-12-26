@@ -50,7 +50,7 @@ func TestGuideFits(t *testing.T) {
 	}
 }
 
-const allDone = `{"rank": 9, "nights": {"ritual": 1}, "challenges": ["basic/boss", "fire/boss", "wild/boss", "ritual/boss", "clockwork/boss", "neon/boss", "dawn/boss"]}`
+const allDone = `{"rank": 9, "seen": ["case"], "nights": {"ritual": 1}, "challenges": ["basic/boss", "fire/boss", "wild/boss", "ritual/boss", "clockwork/boss", "neon/boss", "dawn/boss"]}`
 
 // saved is a store with a fixed game.
 type saved string

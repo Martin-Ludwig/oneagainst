@@ -169,11 +169,16 @@ func (h *hud) shop(g *core.Game, s *core.Shop, view *scene) {
 	}
 	h.text(fmt.Sprintf(core.TextHave, s.Have(good)), 16, y+8, 2, 0, gold)
 	for _, b := range s.Buttons[len(s.Goods) : len(s.Buttons)-1] {
-		if b.Label == core.TextSell {
+		switch {
+		case b.Key == core.KeyL:
+			h.mark("door", float32(b.Area.X+b.Area.W/2), 40, 3, solid, ivory)
+		case b.Key == core.KeyR:
+			h.mark("onward", float32(b.Area.X+b.Area.W/2), 40, 3, solid, ivory)
+		case b.Label == core.TextSell:
 			h.trade(b, "coin", core.ScrapSale, false)
-		} else if good.Cut {
+		case good.Cut:
 			h.trade(b, "ribbon", good.Price, true)
-		} else {
+		default:
 			h.trade(b, "coin", good.Price, true)
 		}
 	}

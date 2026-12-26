@@ -2,6 +2,7 @@ package main
 
 import (
 	"slices"
+	"strings"
 	"testing"
 
 	"oneagainst/core"
@@ -11,7 +12,9 @@ import (
 func TestEveryAreaIsPainted(t *testing.T) {
 	places := slices.Clone(core.Areas)
 	for _, w := range core.Worlds {
-		places = append(places, w.Finale)
+		if w.Finale.Set != nil { // some come later
+			places = append(places, w.Finale)
+		}
 	}
 	for _, a := range places {
 		s, ok := sceneries[a.Place]

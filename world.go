@@ -279,7 +279,7 @@ var sceneries = map[string]scenery{
 			{count: 8, vx: -9, vy: -3, size: 4, color: rl.Color{R: 255, G: 216, B: 144, A: 255}, glows: true, flicker: 1.4}, // and the sun in it
 		},
 	},
-	"Clean Square": {
+	"The Clean Square": {
 		layers: "square", early: rl.Vector2{X: 24, Y: 286}, light: [2]rl.Color{rl.White, rl.White},
 		day: [3][2]rl.Color{ // a bright day, and at the end the sun is packed as well
 			{{R: 255, G: 252, B: 240, A: 255}, {R: 255, G: 252, B: 244, A: 255}},
