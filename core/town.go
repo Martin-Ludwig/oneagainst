@@ -66,13 +66,15 @@ func (g *Game) showTown() {
 
 // MayEnter reports whether an area is open.
 func (p *Profile) MayEnter(a Area) bool {
-	return p.Rank >= a.Rank && p.MayFly(WorldOf(a)) && p.PartsFound() >= a.Parts &&
+	return p.Rank >= a.Rank && p.MayFly(WorldOf(a)) && p.PartsFound() >= a.Parts && p.reached(a) &&
 		(a.After == "" || p.past(a.After)) && (a.Quest == "" || slices.Contains(p.Told, a.Quest))
 }
 
 // Needs says what it takes to open the area, one thing at a time.
 func (p *Profile) Needs(a Area) string {
 	switch {
+	case sequelTo(a.ID) != nil && !p.past(a.After): // nobody knows yet that the story comes back here
+		return TextMoreToCome
 	case a.After != "" && !p.past(a.After):
 		return fmt.Sprintf(textNeedFinale, endName(a.After))
 	case p.PartsFound() < a.Parts:

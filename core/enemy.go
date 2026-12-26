@@ -44,6 +44,8 @@ type Enemy struct {
 
 	// Of the first world of the second saga, see august.go.
 	Heaps    bool // it heaps up snow
+	Lifts    bool // he lifts one load after the other, see picnic.go
+	lifting  bool // since the last frame
 	Nibbles  bool // it eats carrots
 	Carrots  int  // that are left
 	Scarves  int  // that were finished
@@ -88,7 +90,7 @@ func newEnemy(k EnemyKind, stage int, boss bool) Enemy {
 	case k.sits:
 		e.Barrel = &Barrel{}
 	}
-	e.Heaps, e.Nibbles, e.knits = k.heaps, k.nibbles, k.knits
+	e.Heaps, e.Nibbles, e.knits, e.Lifts = k.heaps, k.nibbles, k.knits, k.lifts
 	if k.nibbles {
 		e.Carrots = CarrotsAtFirst
 	}

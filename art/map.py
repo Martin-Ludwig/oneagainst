@@ -309,7 +309,8 @@ def main(*worlds):
     if not worlds or 'august' in worlds:                                       # there a stamp falls after every boss, and in the end one house is green
         for won in range(1, 5): sheet(f'august_{won}', lambda o: map_august.paint(o, max(3 - won, 0), won == 4), map_august.wheel, map_august.FINDS)
     if not worlds or 'rounds' in worlds:                                       # there the order is free: one bit for every crate that is home
-        for home in range(1, 4): sheet(f'rounds_{home}', lambda o: map_rounds.paint(o, oven=bool(home & 1), echo=bool(home & 2)), sails, map_rounds.FINDS)
+        for home, ants in ((1, 0), (2, 0), (3, 0), (1, 1), (3, 1), (5, 2), (7, 2)):  # and ants, once the story leads back there
+            sheet(f'rounds_{home}' + '_ants' * (ants == 1), lambda o: map_rounds.paint(o, oven=bool(home & 1), echo=bool(home & 2), picnic=ants), sails, map_rounds.FINDS)
     if not worlds or 'bay' in worlds:                                          # see bayMap in pictures.go: the line climbs, the painter and the flag give in, and then there are two skies
         for i, now in enumerate((dict(step=1), dict(painter=True, step=1), dict(painter=True, step=1, bearer=True), dict(painter=True, bearer=True, end='morning'), dict(painter=True, bearer=True, end='evening'))): sheet(f'bay_{i + 1}', lambda o: map_bay.paint(o, **now), sails, map_bay.FINDS)
     if any(p[:10] != places['green'][:10] for p in places.values()): sys.exit('what turns has another size on one of the maps')

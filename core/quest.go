@@ -205,7 +205,8 @@ func (p *Profile) HostDone(w *World) bool {
 
 // Rewards reports whether somebody at the spot has a reward for the player.
 func (p *Profile) Rewards(w *World, s *Spot) bool {
-	return s.Host && p.HostDone(w) || (s.Host || s.Market) && p.QuestsDone() > 0
+	return s.Host && p.HostDone(w) || (s.Host || s.Market) && p.QuestsDone() > 0 ||
+		s.Market && p.Called() || s.Key == picnicAreas[0].ID && p.beaten(s.Key) && p.HostDone(w)
 }
 
 // asks reports whether a quest can be done now.
@@ -273,7 +274,7 @@ func (p *Profile) advance(area string, d deed) []*Quest {
 		if e := p.hosts(&Worlds[i]); e != nil && !e.Done() && e.Quest().Area == area {
 			q := e.Quest()
 			p.Host[q.Key] = min(e.Have+q.count(d), q.Need)
-			if p.Host[q.Key] == q.Need {
+			if p.Host[q.Key] == q.Need && (sequelTo(area) == nil || p.beaten(area)) { // else nobody has asked yet
 				done = append(done, q)
 			}
 		}

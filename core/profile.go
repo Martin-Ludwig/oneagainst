@@ -43,6 +43,9 @@ type Profile struct {
 
 	Presets []Preset       `json:"presets,omitempty"` // loadouts with a name, one for every hook
 	Levels  map[string]int `json:"levels,omitempty"`  // how often the smith improved every piece
+	Tiers   map[string]int `json:"tiers,omitempty"`   // and raised it, see tier.go
+	Crumbs  int            `json:"crumbs,omitempty"`  // Star Crumbs
+	Since   map[string]int `json:"since,omitempty"`   // victories over others since a boss gave a Star Crumb away, by area; without an entry there is one
 	Errands []Errand       `json:"errands,omitempty"` // the quests on the board
 	Asked   int            `json:"asked,omitempty"`   // where in Quests the next one comes from
 	Told    []string       `json:"told,omitempty"`    // the parts of tales that are done
@@ -156,7 +159,7 @@ func (p *Profile) mend() {
 	p.Acres.mend()
 	l := p.lore()
 	p.Pack = slices.DeleteFunc(p.Pack, func(id string) bool { return !SkillByID(id).ready(l) }) // to be found later
-	for _, m := range [...]*map[string]int{&p.Scouts, &p.Hunts, &p.Nights, &p.Trips, &p.Raw, &p.Gems, &p.Levels, &p.Host} {
+	for _, m := range [...]*map[string]int{&p.Scouts, &p.Hunts, &p.Nights, &p.Trips, &p.Raw, &p.Gems, &p.Levels, &p.Host, &p.Tiers, &p.Since} {
 		if *m == nil {
 			*m = map[string]int{}
 		}
@@ -219,7 +222,7 @@ func saveProfile(s Store, p Profile) {
 func (p *Profile) risen(from int) string {
 	var open []string
 	for _, a := range Areas {
-		if a.Rank > from && a.Rank <= p.Rank {
+		if s := sequelTo(a.ID); a.Rank > from && a.Rank <= p.Rank && (s == nil || p.sequel() == s) {
 			open = append(open, a.Place)
 		}
 	}
@@ -243,7 +246,7 @@ func (p *Profile) Waits(w *World) string {
 		return fmt.Sprintf(textRankOpens, ahead.Rank, ahead.Name)
 	}
 	next, q := 0, p.hosts(w)
-	for _, a := range w.Areas {
+	for _, a := range p.areas(w) {
 		switch {
 		case p.MayEnter(a) && !p.beaten(a.ID):
 			return ""

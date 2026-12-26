@@ -118,6 +118,7 @@ LIDS = {
     'july': ('0c3c4c 146478 2898a8 58c8cc 9ce8e0 e4fff8', R('7c5418 c08c28 f0c448 ffe488 fff8cc ffffff')),
     'kitchen': ('5c4438 947860 ccb48c ecdcb4 fcf4d8 ffffff', R('5c1c10 944018 d07028 f0a048 ffcc80 fff0cc')),
     'crystal': ('241848 402c78 6448ac 947cdc c4b4f8 ece4ff', R('0c4450 188088 40bcb8 8cecdc d8fff4 ffffff')),
+    'picnic': ('7c4460 a86484 d08ca0 ecb0bc f8ccd0 fff0ec', R('5c3418 8c5c28 c08c40 e4bc68 f8e0a0 fffce0')),
     'shore': ('746878 a4989c d0c4b8 ece2d0 faf4e6 ffffff', R('30243a 4c3a50 6c586c 94828e bcb0b2 e4ecd8')),
     'paint': ('30243a 4c3a50 6a566c 8a7888 aea0aa d8dccc', BRASS),
     '': ('2a2c34 444850 646a72 868e94 aab2b4 dce2e0', TIN),
@@ -235,6 +236,14 @@ def stamped(u, v):
     return 'f4ecd0', [((r < 12) & (r > 10) | (r < 8.6) & (r > 7.6), 'c83040'), (box, 'f4ecd0'), (box & ((abs(y) > 2.8) | (abs(u) > 10.2)), 'c83040'), ((abs(y) < 1.2) & (abs(u) < 8.4) & ((u + 40) % 4 < 2.6), 'c83040')]
 
 
+def carrier(u, v):
+    """An ant below a basket that is larger than itself."""
+    legs = np.zeros(u.shape, bool)
+    for a, k, b in (((-3, 6), (-6, 4), (-9, 11)), ((-1, 6), (-1, 4), (-3, 11)), ((1, 6), (3, 4), (3, 11)), ((3, 6), (7, 4), (9, 11)), ((5, 5), (8, 2), (7, -2)), ((-4, 5), (-8, 2), (-7, -2))): legs |= seg(u, v, a, k, .8) | seg(u, v, k, b, .8)
+    pot = (abs(u) < 10.4 - (v + 9) * .20) & (v > -9) & (v < -1.4); weave = pot & (((u + 40) // 2.6 + (v + 40) // 2) % 2 < 1); arch = (abs(np.hypot(u / 9.4, (v + 9) / 5) - 1) < .16) & (v < -8)
+    return 'f4d870', [(arch, '80502c'), (pot, 'b87c3c'), (weave, '80502c'), ((abs(v + 9) < 1) & (abs(u) < 11), '80502c'), (legs, '30204c'), (oval(u, v, -6, 5.6, 4.4, 2.9), '30204c'), (oval(u, v, 0, 5.4, 2.6, 2.1), '30204c'), (oval(u, v, 5, 4.4, 3, 2.7), '30204c'), (oval(u, v, 6, 3.8, .9, 1), 'ffffff')]
+
+
 def tentacle(u, v):
     """It holds a roll of tape."""
     r = np.hypot(u - 2, v + 3); arm = seg(u, v, (-10, 13), (-9, 4), 3.4, 3) | seg(u, v, (-9, 4), (-4, 0), 3, 2.6) | seg(u, v, (-4, 0), (1, -2), 2.6, 1.6)
@@ -296,7 +305,7 @@ def brushed(u, v):
     return 'f0e4d0', [*((r, '806a82') for r in run), (s, '806a82'), (seg(u, v, (-9, -1), (8, -5.6), 1), 'c8ccb8')]
 
 
-STICKERS = {'shore': almost_there, 'paint': brushed, 'kitchen': two_loaves, 'crystal': tuned, 'doors': doorway, 'noses': nose, 'july': shade, 'parcel': tentacle, 'mail': asleep, 'freight': barrel, 'square': ruler, 'alley': bucket, 'office': stamped, 'basic': hopper, 'fire': flame, 'wild': paw, 'ritual': bell, 'clockwork': cog, 'neon': bolt, 'shadow': nightcap, 'illusion': mask, 'mesmer': bubble, 'forest': mushroom, 'earth': shovel, 'frost': flake, 'storm': umbrella, '': smile}
+STICKERS = {'picnic': carrier, 'shore': almost_there, 'paint': brushed, 'kitchen': two_loaves, 'crystal': tuned, 'doors': doorway, 'noses': nose, 'july': shade, 'parcel': tentacle, 'mail': asleep, 'freight': barrel, 'square': ruler, 'alley': bucket, 'office': stamped, 'basic': hopper, 'fire': flame, 'wild': paw, 'ritual': bell, 'clockwork': cog, 'neon': bolt, 'shadow': nightcap, 'illusion': mask, 'mesmer': bubble, 'forest': mushroom, 'earth': shovel, 'frost': flake, 'storm': umbrella, '': smile}
 
 
 def lid(name):
@@ -309,6 +318,7 @@ def lid(name):
     v = light(h, .2) + .07 * grain + .10 * (step(x * .5 - y, -40, 110) - .5)
     on = d > 0; s.put(on, paint, v)
     sheen = on & (d > 22) & (abs(x - 1.1 * y - 178) < 7) | on & (d > 22) & (abs(x - 1.1 * y - 194) < 2.4); s.put(sheen, paint, v + .13)
+    if name == 'picnic': q = (x // 15 % 2 + y // 15 % 2); s.put(on & (q == 0), R('8c6c80 bca0ac e4ccd0 f8e8e4 fff8f0 ffffff'), v + .06); s.put(on & (q == 2), paint, v - .13)          # it is a tablecloth, too
     s.put(on & (d < 2.4), rim, light(h, .3) + .05)
     chips = on & (d < 5.2) & (noise(H, W, 9, 2, 21) > .66); s.put(chips, TIN, light(h, .2) + .06)          # the lacquer has come off
     r = np.random.default_rng(9)

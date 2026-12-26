@@ -64,7 +64,7 @@ func (e Entry) hide(how string) Entry {
 func (p *Profile) places() []Area {
 	var all []Area
 	for _, w := range p.worlds() {
-		all = append(all, w.Areas...)
+		all = append(all, p.areas(w)...)
 		if w.Finale.Set != nil && p.MayEnter(w.Finale) {
 			all = append(all, w.Finale)
 		}
@@ -149,6 +149,9 @@ func (p *Profile) guideLater() []Entry {
 	if p.Presetting() {
 		texts = append(texts, guideHooks)
 	}
+	if p.Rarity() {
+		texts = append(texts, guideRarity)
+	}
 	return written(texts)
 }
 
@@ -185,7 +188,7 @@ func (p *Profile) guideSkills() []Entry {
 	var all []Entry
 	for _, w := range p.worlds() {
 		comes := w.lore()
-		for _, a := range w.Areas {
+		for _, a := range p.areas(w) {
 			for _, s := range Skills {
 				switch {
 				case s.Set != a.ID || s.ChestSkill():
