@@ -6,7 +6,7 @@ import (
 	"time"
 )
 
-// Slide is a still of the story with at most two lines of text.
+// Slide is a still of the story. What is said there runs through the window line by line.
 type Slide struct {
 	Key    string // names its picture
 	Lines  []string
@@ -223,6 +223,8 @@ type Story struct {
 	Slides []Slide
 	Now    int
 	Age    time.Duration // of the slide
+	Line   int           // of the slide, the one that is being said
+	Spoken time.Duration // how long it has been said
 	then   func()
 	game   *Game
 }
@@ -240,41 +242,80 @@ func (s *Story) Slide() Slide { return s.Slides[s.Now] }
 // early reports whether the slide still has to stay.
 func (s *Story) early() bool { return s.Age < max(slideAfter, s.Slide().Stands) }
 
+// Saying is the line that is being said, empty if there is none.
+func (s *Story) Saying() string {
+	if lines := s.Slide().Lines; s.Line < len(lines) {
+		return lines[s.Line]
+	}
+	return ""
+}
+
+// said reports whether the last line of the slide is there.
+func (s *Story) said() bool {
+	_, all := Heard(s.Saying(), s.Spoken)
+	return all && s.Line+1 >= len(s.Slide().Lines)
+}
+
+// Asking reports whether the buttons are there with which the player does something. They
+// come with the end of the last line.
+func (s *Story) Asking() bool { slide := s.Slide(); return slide.waits() && s.said() }
+
+// onward shows the rest of a line, or goes on to the next one or the next slide.
+func (s *Story) onward() {
+	switch {
+	case rush(s.Saying(), &s.Spoken):
+	case !s.said():
+		s.Line, s.Spoken = s.Line+1, 0
+	case !s.early():
+		s.next()
+	}
+}
+
 func (s *Story) layout() {
 	slide := s.Slide()
 	early := s.early()
+	above := int32(0)
+	if len(slide.Lines) > 0 { // the window lies below
+		above = deedAbove
+	}
+	if len(slide.Looks) == 0 && !s.Asking() {
+		early := s.Age < slideAfter
+		s.Buttons = []Button{ // the whole screen goes on
+			{Label: textContinue, Area: Rect{0, 72, 640, 408}, Disabled: early, Do: s.onward},
+			{Label: TextSkip, Area: skipArea, Disabled: s.early(), Do: s.skip},
+		}
+		if len(s.Slides) == 1 && len(slide.Lines) < 2 { // there is nothing to skip
+			s.Buttons = []Button{{Label: textContinue, Area: Rect{0, 0, 640, 480}, Disabled: early, Do: s.onward}}
+		}
+		return
+	}
 	if len(slide.Choices) > 0 {
 		s.Buttons = nil
 		for i, label := range slide.Choices {
-			s.Buttons = append(s.Buttons, Button{Label: label, Area: choiceAreas[i], Disabled: early, Do: func() { s.decide(label) }})
+			s.Buttons = append(s.Buttons, Button{Label: label, Area: choiceAreas[i].up(above), Disabled: early, Do: func() { s.decide(label) }})
 		}
 		return
 	}
 	if len(slide.Looks) > 0 {
 		s.Buttons = nil
 		for i, look := range slide.Looks {
-			s.Buttons = append(s.Buttons, Button{Label: look.Label, Area: Rect{10 + 157*int32(i), 250, 148, 72}, Disabled: early, Do: func() { s.Slides[s.Now].Lines = []string{look.Line} }})
+			s.Buttons = append(s.Buttons, Button{Label: look.Label, Area: Rect{10 + 157*int32(i), 250, 148, 72}, Disabled: early, Do: func() { s.Slides[s.Now].Lines, s.Spoken = []string{look.Line}, 0 }})
 		}
 		s.Buttons = append(s.Buttons, Button{Label: slide.Button, Area: Rect{10, 332, 620, 72}, Disabled: early, Do: s.next})
 		return
 	}
-	if slide.Button != "" {
-		s.Buttons = []Button{{Label: slide.Button, Area: deedArea, Disabled: early, Do: func() { s.decide(slide.Button) }}}
-		if slide.Other != "" {
-			s.Buttons[0].Area = deedAreas[0]
-			s.Buttons = append(s.Buttons, Button{Label: slide.Other, Area: deedAreas[1], Disabled: early, Do: func() { s.decide(slide.Other) }})
-		}
-		return
-	}
-	if len(s.Slides) == 1 { // there is nothing to skip
-		s.Buttons = []Button{{Label: textContinue, Area: Rect{0, 0, 640, 480}, Disabled: early, Do: s.next}}
-		return
-	}
-	s.Buttons = []Button{ // the whole screen goes on
-		{Label: textContinue, Area: Rect{0, 72, 640, 408}, Disabled: early, Do: s.next},
-		{Label: textSkip, Area: Rect{528, 0, 112, 72}, Disabled: early, Do: s.skip},
+	s.Buttons = []Button{{Label: slide.Button, Area: deedArea.up(above), Disabled: early, Do: func() { s.decide(slide.Button) }}}
+	if slide.Other != "" {
+		s.Buttons[0].Area = deedAreas[0].up(above)
+		s.Buttons = append(s.Buttons, Button{Label: slide.Other, Area: deedAreas[1].up(above), Disabled: early, Do: func() { s.decide(slide.Other) }})
 	}
 }
+
+// deedAbove is how much higher the buttons are above the window.
+const deedAbove = 152
+
+// up is the same area so many pixels higher.
+func (r Rect) up(by int32) Rect { return Rect{r.X, r.Y - by, r.W, r.H} }
 
 // deedArea is where the button for a deed lies that a story waits for, deedAreas are
 // those for two, choiceAreas those for three.
@@ -300,11 +341,16 @@ func (s *Story) decide(label string) {
 	}
 	if label == slide.Other && len(slide.Reply) > 0 {
 		slide.Lines, slide.Other = slide.Reply, ""
-		s.Age, s.Selected = 0, 0
-		s.layout()
+		s.begin()
 		return
 	}
 	s.next()
+}
+
+// begin starts what is said on a slide.
+func (s *Story) begin() {
+	s.Age, s.Line, s.Spoken, s.Selected = 0, 0, 0, 0
+	s.layout()
 }
 
 // skip goes to the end, or to the next thing that the player has to do or that has to be
@@ -313,9 +359,12 @@ func (s *Story) skip() {
 	for i, slide := range s.Slides[s.Now:] {
 		if slide.waits() || i > 0 && slide.Stands > 0 {
 			if i > 0 {
-				s.Now, s.Age = s.Now+i, 0
+				s.Now += i
+				s.begin()
 			}
-			s.layout()
+			if slide.waits() {
+				s.last()
+			}
 			return
 		}
 	}
@@ -328,7 +377,13 @@ func (s *Story) next() {
 		return
 	}
 	s.Now++
-	s.Age, s.Selected = 0, 0
+	s.begin()
+}
+
+// last goes to the end of what is said on the slide, for whoever skips the rest.
+func (s *Story) last() {
+	s.Line, s.Spoken = max(len(s.Slide().Lines)-1, 0), 0
+	rush(s.Saying(), &s.Spoken)
 	s.layout()
 }
 
@@ -344,6 +399,7 @@ func (s *Story) Update(in Input, dt time.Duration) {
 	}
 	s.press(in)
 	s.Age += dt
+	s.Spoken += dt
 	s.layout()
 }
 

@@ -63,7 +63,7 @@ func TestTappingASpotOnlyDescribesIt(t *testing.T) {
 	if s, ok := g.Screen.(*Story); !ok || s.Slide().Key != "town_millstead" {
 		t.Fatalf("%T instead of the town", g.Screen)
 	}
-	wait(g, slideAfter+frame)
+	hearOut(g)
 	tap(t, g, textContinue)
 	if at(t, g) != "millstead" {
 		t.Errorf("back from the town at %q", at(t, g))

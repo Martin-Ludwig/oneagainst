@@ -8,6 +8,7 @@ Neue Akte entstehen nach dem [Bauplan für Akte](https://claude.ai/artifact/Rngm
 
 - Kampf 1 gegen 1 in Echtzeit, mit Dungeon-Auswahl und Fortschritt.
 - Der Basis-Angriff läuft immer von selbst (seit 0.86.0), gedrückt werden die vier anderen Skills.
+- Alles Gesprochene läuft seit 0.88.0 Buchstabe für Buchstabe durch ein Textfenster (`core/talk.go`, `talk.go`). Ein Druck zeigt den Rest, der nächste geht weiter.
 - „Reset progress“ in den Optionen löscht nach einer Rückfrage den ganzen Spielstand und beginnt wieder mit der Story. Der Ton bleibt.
 - Gegner wachsen nicht mit den Upgrades des Helden mit.
 - Gold kauft Vorräte; der Eintritt in ein Gebiet verbraucht Vorräte.
@@ -140,7 +141,7 @@ Im Doc offen, so umgesetzt:
 **Das Schiff (seit 0.23.0):** Das Ziel des Spiels. Das Schiff steht kaputt in der Wiese, sechs Teile fehlen, jeder Boss hat eines (`core/ship.go`, Texte als `Parts` in `core/content.go`).
 
 - Ein Teil gilt als gefunden, wenn die Boss-Challenge des Gebiets geschafft ist (`fire/boss`). Gespeichert wird dafür nichts Eigenes, alte Spielstände haben ihre Teile sofort.
-- Der erste Sieg über einen Boss zeigt nach dem Ergebnis die Fundszene (`Discovery`): das Teil, ein Hinweis, eine Zeile Dialog. Danach kommt ein mögliches Booster-Pack.
+- Der erste Sieg über einen Boss zeigt nach dem Ergebnis die Fundszene (`Discovery`): das Teil, ein Hinweis, danach ein kurzes Gespräch im Textfenster. Danach kommt ein mögliches Booster-Pack.
 - „Ship“ zeigt alle sechs. Gefundene erzählen ihren Hinweis noch einmal, fehlende nennen Boss und Gebiet.
 - Gebiete öffnen sich nach Rang. Jeder Hinweis muss deshalb für sich allein verständlich sein.
 - **Auftakt:** Nur ein ganz neues Spiel beginnt mit fünf Standbildern (`core/story.go`, `prologue` in `core/content.go`, Bilder `assets/story_<Schlüssel>.png`). Jeder Druck blättert weiter, B oder „Skip“ überspringt alles. Hat sich der Auftakt stark geändert, bekommt `prologueKey` eine neue Nummer, dann sehen ihn alte Spielstände einmal nach dem Titelbild.

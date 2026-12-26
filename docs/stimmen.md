@@ -13,7 +13,7 @@ Probe: Zeile ohne Namen lesen. Wer sie auch jemand anderem geben könnte, schrei
 - **„Somebody“ gehört Ship.** So weicht es aus, ohne zu lügen. Andere sagen, wen sie meinen. Stehen gelassen sind zwölf Zeilen, in denen das Wort gebraucht wird.
 - Ausrufezeichen nur für Swimmer (Pia), Ringmaster und Auktionsrufe. Drei Punkte nur für Night Mayor, The Straight Man und Old king.
 - Im Streit reden Tau und Riva in ganzen Wörtern und sehr höflich (Abende nach dem Streit in Akt 3). Darum sind diese Zeilen unverändert.
-- Höchstens 53 Zeichen mit Sprecher.
+- Höchstens 110 Zeichen mit Sprecher je Textfenster (drei Zeilen, ein Test prüft es). Ein Gespräch liest man in 10 bis 15 Sekunden, also 35 bis 50 Wörter; die Längen sind absichtlich verschieden.
 
 ## Die drei an Bord und Emil
 

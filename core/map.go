@@ -30,7 +30,7 @@ type Spot struct {
 // Hearsay is what people say in a town.
 type Hearsay struct {
 	After string // the area whose boss was beaten, or allParts of a world
-	Line  string
+	Lines []string
 }
 
 // Stop is a small thing beside the road that can be looked at once.
@@ -391,7 +391,7 @@ func (m *Map) action() Button {
 	case s == &m.World.Spots[0] && g.Profile.Flies():
 		b.Label, b.Do = textFly, func() { g.showChart(m.World) }
 	case s.Town():
-		b.Label, b.Do = textVisit, func() { g.showStory([]Slide{{Key: "town_" + s.Key, Lines: g.saying(s)}}, back) }
+		b.Label, b.Do = textVisit, func() { g.showStory([]Slide{{Key: "town_" + s.Key, Lines: g.hears(s)}}, back) }
 	default:
 		b.Label, b.Do = textView, func() { g.showShip(back) }
 	}

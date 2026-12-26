@@ -137,10 +137,14 @@ var yesterdayAreas = []Area{
 	{Set: setByID("lane"), Forks: yesterdayForks("Sunny", "Shady", "Little one: I hide my best things in the shade.", 3, 4, 8),
 		Supplies: 9, Stages: 10, Gold: 38, Opening: laneOpening, Guests: []EnemyKind{oldLetterbox, eggHopper, oldWeathercock}, Words: []string{
 			"Night Mayor: I'm seven and I'm not tired.",
-			"Riva: The Postmaster's put you in yesterday.",
+			"Tau: What are you doing up on that wall?",
+			"Night Mayor: Watching the sun. It never goes down here. Nobody calls you in, and there isn't one pillow.",
+			"Riva: The Postmaster's put you in yesterday. You're a mayor. You've got four hundred beds to look after.",
+			"Night Mayor: That sounds awful.",
+			"Tau: They're all lying awake, waiting for you.",
 			"Night Mayor: It's never bedtime here, so I'm staying.",
-			"Tau: Your town is waiting for you.",
 			"Riva: Each parcel that lands twice makes him yawn.",
+			"Night Mayor: Does not.",
 		}, Challenges: []Challenge{
 			{"boss", beatBoss("Night Mayor")},
 			{"excuses", putToSleep(3)},
@@ -150,9 +154,13 @@ var yesterdayAreas = []Area{
 		}},
 	{Set: setByID("noon"), After: "lane", Quest: "supper_ready", Forks: yesterdayForks("Dry Sand", "Wet Sand", "Riva: Parcels wash up where it's wet.", 2, 6, 9),
 		Supplies: 9, Stages: 10, Gold: 38, Opening: noonOpening, Guests: []EnemyKind{freshPie, fallingDrip, loopingBall}, Words: []string{
-			"Quarry Prince: My castle's nearly finished, look.",
+			"Quarry Prince: My castle's nearly finished, look. That's the harbour, for when the sea's good.",
+			"Tau: It's the best one on the whole beach.",
 			"Riva: The same wave gets it every noon.",
-			"Tau: There's no tomorrow here, come with us.",
+			"Quarry Prince: Today it won't. I've made the wall thicker.",
+			"Tau: Did you make it thicker yesterday, too?",
+			"Quarry Prince: Every day. It's three spades now.",
+			"Tau: There's no tomorrow here. Come with us, and it'll still be standing in the evening.",
 			"Quarry Prince: Not till it's finished.",
 			"Riva: The wave takes everything, ours too.",
 		}, Challenges: []Challenge{
@@ -164,9 +172,12 @@ var yesterdayAreas = []Area{
 		}},
 	{Set: setByID("supper"), After: "noon", Quest: "august_hat", Forks: yesterdayForks("Garden", "Kitchen", "Emil: The best parcels are always in the kitchen.", 4, 7, 8),
 		Supplies: 9, Stages: 10, Gold: 38, Opening: supperOpening, Guests: []EnemyKind{oldSleepwalker, oldLamplighter, lateToast}, Words: []string{
-			"The Tablecloth: Nobody leaves this table tonight.",
-			"Tau: We only want to take our friends home.",
+			"The Tablecloth: Nobody leaves this table tonight. There is pudding.",
+			"Tau: It smells lovely. We only want to take our friends home.",
+			"The Tablecloth: This is the last evening before it all began, dears.",
+			"The Tablecloth: In the morning they will quarrel over a chair, and I shall be folded up and put in a box.",
 			"The Tablecloth: If they get up, my evening is over.",
+			"Riva: It's over already. They're only sitting there because you're holding on to their knees.",
 			"The Tablecloth: Do stay, dears, I'll tuck you in.",
 			"Riva: One perfect costly pull, and no glass falls.",
 		}, Challenges: []Challenge{
@@ -245,16 +256,22 @@ var yesterdayNights = map[string][]Night{
 
 // yesterdayTale is what those ask for who want somebody back.
 var yesterdayTale = Tale{
-	{"supper_ready", "Little one", "Will you tell the big people it's supper?", beatFoes(20, "lane"), Reward{Gold: 420, Supplies: 6}, "Why are the big people so small?"},
-	{"august_hat", "Nana Flake", "My August is in there, lambs, without a hat!", landCostly(60, "noon"), Reward{Gold: 440, Supplies: 6}, "Home again, a bit sunburnt, the poor lamb."},
-	{"free_chair", "Emil", "Please keep the chair next to me free.", winFights(15, "supper"), Reward{Gold: 460, Supplies: 6}, "Still free, I checked, thank you."},
+	{"supper_ready", "Little one", "Will you tell the big people it's supper?", beatFoes(20, "lane"), Reward{Gold: 420, Supplies: 6}, []string{
+		"Little one: Will you tell the big people it's supper? They won't come when I call!",
+		"Little one: They say in a minute, and then it's the same minute again.",
+	}, []string{"Little one: Why are the big people so small?"}},
+	{"august_hat", "Nana Flake", "My August is in there, lambs, without a hat!", landCostly(60, "noon"), Reward{Gold: 440, Supplies: 6}, []string{
+		"Nana Flake: My August is in there, lambs, and it went without a hat. In that sun.",
+		"Nana Flake: Wrap up the parcels nicely and it will come along by itself, it always liked a ribbon.",
+	}, []string{"Nana Flake: Home again, a bit sunburnt, the poor lamb."}},
+	{"free_chair", "Emil", "Please keep the chair next to me free.", winFights(15, "supper"), Reward{Gold: 460, Supplies: 6}, []string{"Emil: Please keep the chair next to me free. If that's all right. People do tend to sit."}, []string{"Emil: Still free, I checked, thank you."}},
 }
 
 // yesterdaySpots lie on four postcards, and the road is a silver trail.
 var yesterdaySpots = []Spot{
 	{Key: "archway", Name: "Tiebreaker", At: Point{52, 332}},
 	{Key: "busstop", Name: "Bus Stop", At: Point{172, 252}, Way: []Point{{104, 292}}, Host: true, Lines: []string{"Little one: Why does the bus always come yesterday?"}, News: []Hearsay{
-		{"closing", "Little one: Why was the bus early today?"},
+		{"closing", []string{"Little one: Why was the bus early today?"}},
 	}},
 	{Key: "timetable", Name: "Timetable", At: Point{132, 208}, Stop: &Stop{
 		Before: "lane", At: Point{100, 212}, Touch: Point{88, 204}, Gold: 130,
@@ -289,68 +306,166 @@ var yesterdayAchievements = []Achievement{
 
 var yesterdayFinds = []Part{
 	{Key: "torch", Area: "lane", Name: "Torch", Clue: "Night Mayor: Who is Eventide?",
-		Speaker: "Night Mayor", Line: "I'm tired now... take me home, please."},
+		Lines: []string{
+			"Night Mayor: I'm tired now... take me home, please.",
+			"Tau: Would you like to be carried?",
+			"Night Mayor: Mayors aren't carried... well, a bit.",
+		}},
 	{Key: "calendar", Area: "noon", Name: "Calendar with one page", Clue: "On the page: The day before the first case ever.",
-		Speaker: "Quarry Prince", Line: "Take me along, I want a tomorrow!",
+		Lines: []string{
+			"Quarry Prince: Take me along, I want a tomorrow.",
+			"Tau: What would you like to do with it?",
+			"Quarry Prince: Dig a bigger one.",
+		},
 		Before: Scene{Key: "one_page", Slides: []Slide{{Key: "past_lastpage", Lines: []string{"It was lying under the sand."}}}}},
 	{Key: "blotting", Area: "supper", Name: "Blotting paper", Clue: "Emil, back then: I hope he says yes.",
-		Speaker: "Tablecloth", Line: "Up you get, dears, but one chair stays free."},
+		Lines: []string{
+			"Tablecloth: Up you get, dears, but one chair stays free.",
+			"Tau: For whom?",
+			"Tablecloth: He was invited. He never came, and nobody has moved it since.",
+		}},
 }
 
 // yesterdayVisits come after the finds.
 var yesterdayVisits = []Scene{
 	{Key: "which_bowl", After: "lane", Slides: []Slide{
-		{Key: "stove", Lines: []string{"Riva: Which bowl is yours?", "Tau: The one with the crack, you know that."}},
+		{Key: "stove", Lines: []string{
+			"Riva: Which bowl is yours?",
+			"Tau: The one with the crack, you know that.",
+			"Riva: Yes. Of course I know that.",
+		}},
 	}},
 	{Key: "stopped_writing", After: "supper", Slides: []Slide{
-		{Key: "past_posted", Lines: []string{"Emil: Sorry, I stopped writing when he never came."}},
+		{Key: "past_posted", Lines: []string{
+			"Emil: Sorry, I stopped writing when he never came.",
+			"Tau: How many did you write?",
+			"Emil: One. I just wrote it rather often.",
+		}},
 	}},
 }
 
 var (
 	yesterdayArrival = Scene{Key: "yesterday", Slides: []Slide{
-		{Key: "past_glasshouse", Lines: []string{"Nana Flake: The Postmaster took our August back.", "Ship: The blue is gone as well, and so is the laugh."}},
-		{Key: "past_gate", Lines: []string{"Emil: He puts everything back as it was.", "Emil: He calls that place Yesterday."}},
-		{Key: "past_keeper", Lines: []string{"Postmaster Snail: Yesterday it was all still on time.", "Tau: Our friends are in there, they want to go home."}},
+		{Key: "past_glasshouse", Lines: []string{
+			"Nana Flake: The Postmaster took our August back, lamb. Folded it up and carried it off, cricket and all.",
+			"Ship: The blue is gone as well, and so is the laugh.",
+		}},
+		{Key: "past_gate", Lines: []string{
+			"Emil: He puts everything back as it was. The moon goes on its old shelf, and I suppose I do too.",
+			"Tau: You don't.",
+			"Emil: He calls that place Yesterday.",
+		}},
+		{Key: "past_keeper", Lines: []string{
+			"Postmaster Snail: Yesterday it was all still on time.",
+			"Tau: Our friends are in there, they want to go home.",
+			"Postmaster Snail: They have been returned. Nobody has complained.",
+			"Riva: How old are they in there?",
+			"Postmaster Snail: As old as they were.",
+		}},
 		{Key: "past_smaller", Lines: []string{"Riva: Don't look at my knees.", "Tau: My scarf has grown."}},
-		{Key: "past_smaller", Lines: []string{"Riva: And your coat's got no patches yet."}},
-		{Key: "past_smaller", Lines: []string{"On the sign: You are as old here as you were then.", "Riva: The longer we stay, the more we forget."}},
+		{Key: "past_smaller", Lines: []string{
+			"Riva: It hasn't. And your coat's got no patches yet.",
+			"Tau: I had a coat this small?",
+		}},
+		{Key: "past_smaller", Lines: []string{
+			"On the sign: You are as old here as you were then.",
+			"Riva: The longer we stay, the more we forget.",
+			"Tau: Then say my name now and again.",
+		}},
 	}}
 	laneOpening = Scene{Key: "lane_opening", Slides: []Slide{
-		{Key: "past_lane", Lines: []string{"Hopper: I'm still an egg, please be careful.", "Tau: That's the Night Mayor, and he's seven."}},
+		{Key: "past_lane", Lines: []string{
+			"Hopper: I'm still an egg, please be careful.",
+			"Tau: That's the Night Mayor over there, on the wall, and he's seven.",
+			"Riva: He's got the nightcap already.",
+		}},
 	}}
 	noonOpening = Scene{Key: "noon_opening", Slides: []Slide{
-		{Key: "past_noon", Lines: []string{"Everybody laughs at the same place every noon.", "Riva: That boy with the shovel is the Quarry King."}},
+		{Key: "past_noon", Lines: []string{
+			"Everybody laughs at the same place every noon.",
+			"Riva: That boy with the shovel is the Quarry King.",
+			"Tau: He looks happy.",
+			"Riva: He looks busy.",
+		}},
 	}}
 	// supperOpening is the beginning that the two never had.
 	supperOpening = Scene{Key: "supper_opening", Slides: []Slide{
 		{Key: "past_twodoors"},
-		{Key: "past_wall", Lines: []string{"Riva: There's humming on the other side."}, Button: "Knock"},
+		{Key: "past_wall", Lines: []string{
+			"Riva: There's humming on the other side.",
+			"Riva: It's a boy. He doesn't know the end of it yet.",
+		}, Button: "Knock"},
 		{Key: "past_wall", Stands: 2500 * time.Millisecond},
-		{Key: "past_peep", Lines: []string{"Riva: Hello, I live next door."}},
-		{Key: "past_then", Lines: []string{"Emil: That's our table, before anybody lost a case.", "Emil: And that one with the pen is me."}},
+		{Key: "past_peep", Lines: []string{
+			"Riva: Hello, I live next door.",
+			"The humming stops.",
+		}},
+		{Key: "past_then", Lines: []string{
+			"Emil: That's our table, before anybody lost a case. That's the good lamp. Nobody's shouting yet.",
+			"Emil: And that one with the pen is me.",
+			"Tau: What are you writing?",
+			"Emil: An invitation. I haven't sent it for ever so long.",
+		}},
 	}}
 	// fiveToSix comes before the first fight at the post office.
 	fiveToSix = Scene{Key: "five_to_six", Slides: []Slide{
-		{Key: "past_five", Lines: []string{"Postmaster Snail: Everything is back where it was.", "Riva: Nobody here asked you to."}},
-		{Key: "past_pocket", Lines: []string{"Postmaster Snail: Late once, and never again.", "Tau: Let them go home, please."}},
-		{Key: "past_five", Lines: []string{"Postmaster Snail: This last letter goes out first.", "Riva: There's no name on it."}},
+		{Key: "past_five", Lines: []string{
+			"Postmaster Snail: Everything is back where it was.",
+			"Riva: Nobody here asked you to.",
+			"Postmaster Snail: Nobody ever asks. It is noticed only when something is late.",
+		}},
+		{Key: "past_pocket", Lines: []string{
+			"Postmaster Snail: Late once, and never again.",
+			"Tau: What was it, that one time?",
+			"Postmaster Snail: It is five to six.",
+			"Tau: Let them go home, please.",
+		}},
+		{Key: "past_five", Lines: []string{
+			"Postmaster Snail: This last letter goes out first. Then nothing was ever late, and nobody ever waited.",
+			"Riva: There's no name on it.",
+		}},
 		{Key: "past_five", Lines: []string{"Postmaster Snail: By tomorrow it will be late again."}},
 	}}
 	yesterdayEnding = Scene{Key: "at_six", Slides: []Slide{
-		{Key: "past_crack", Lines: []string{"Postmaster Snail: Nobody has ever rung at this door."}},
-		{Key: "past_crack", Lines: []string{"Postmaster Snail: No name means nobody can have it."}, Button: "Read the address"},
+		{Key: "past_crack", Lines: []string{
+			"Postmaster Snail: Nobody has ever rung at this door.",
+			"Emil: Sorry. I didn't know if you were in.",
+		}},
+		{Key: "past_crack", Lines: []string{
+			"Postmaster Snail: No name means nobody can have it.",
+			"Riva: Turn it over.",
+		}, Button: "Read the address"},
 		{Key: "past_envelope", Lines: []string{"Tau: To the one who always brings the post."}, Stands: 3 * time.Second},
 		{Key: "past_six"},
-		{Key: "past_six", Lines: []string{"Postmaster Snail: Nobody writes to me.", "Emil: I did."}},
+		{Key: "past_six", Lines: []string{
+			"Postmaster Snail: Nobody writes to me.",
+			"Emil: I did.",
+			"Emil: You always stood in the doorway with your bag, and it smelled of soup.",
+			"Emil: And you said you had four more streets. So I wrote it down properly.",
+		}},
 		{Key: "past_letter"},
 		{Key: "past_letter", Lines: []string{"Postmaster Snail: I am on time."}},
 		{Key: "past_reverse"},
-		{Key: "past_reverse", Lines: []string{"Postmaster Snail: I only have the one."}},
-		{Key: "past_rain", Lines: []string{"Night Mayor: My beard, it's back... good night.", "Tau: I won it all once, so I'll carry it home."}},
-		{Key: "past_apart", Lines: []string{"Ship: There is no more room at this table.", "Riva: Then the wall goes in the middle."}},
+		{Key: "past_reverse", Lines: []string{
+			"Riva: Supper at six. Bring your slippers.",
+			"Postmaster Snail: I only have the one.",
+		}},
+		{Key: "past_rain", Lines: []string{
+			"Night Mayor: My beard, it's back... good night.",
+			"Riva: That's four crates, a moon and a mayor.",
+			"Tau: I won it all once, so I'll carry it home.",
+		}},
+		{Key: "past_apart", Lines: []string{
+			"Ship: There is no more room at this table. I have counted twice, once with elbows.",
+			"Riva: Then the wall goes in the middle. It's a good board.",
+		}},
 		{Key: "past_inlay"},
-		{Key: "past_beside", Lines: []string{"Emil: I kept the seat free.", "Postmaster Snail: I wiped my foot."}},
+		{Key: "past_beside", Lines: []string{
+			"Emil: I kept the seat free.",
+			"Postmaster Snail: I wiped my foot.",
+			"Emil: You needn't have.",
+			"Postmaster Snail: I wanted to.",
+		}},
 		{Key: "past_arrived", Lines: []string{"Riva: That floor needs a mop.", "Tau: Tomorrow."}},
 		{Key: "past_ask_first"},
 		{Key: "past_logbook", Lines: []string{"No case, one letter.", "Delivered on time."}},
@@ -373,9 +488,24 @@ var yesterday = World{
 var (
 	yesterdayEvenings = []lineOfDay{
 		{Key: "act14_soup", World: "yesterday", Lines: []string{"Riva: Your soup has been warm since yesterday."}, When: func(p *Profile) bool { return p.LostInARow > 0 && !p.beaten("closing") }},
-		{Key: "act14_name", World: "yesterday", Lines: []string{"Riva: I nearly called you by the wrong name.", "Tau: I would have come anyway."}, When: until("closing")},
-		{Key: "act14_closer", World: "yesterday", Lines: []string{"Emil: I can see the letterbox from here.", "Tau: Would you like to go closer?"}, When: until("closing")},
-		{Key: "act14_early", World: "yesterday", Lines: []string{"Postmaster Snail: Good morning, I am early.", "Riva: It's the middle of the night."}, When: since("closing")},
+		{Key: "act14_name", World: "yesterday", Lines: []string{
+			"Riva: I nearly called you by the wrong name.",
+			"Tau: Which one?",
+			"Riva: \"Opponent\".",
+			"Tau: I would have come anyway.",
+		}, When: until("closing")},
+		{Key: "act14_closer", World: "yesterday", Lines: []string{
+			"Emil: I can see the letterbox from here.",
+			"Tau: Would you like to go closer?",
+			"Emil: This is closer.",
+		}, When: until("closing")},
+		{Key: "act14_early", World: "yesterday", Lines: []string{
+			"Postmaster Snail: Good morning, I am early.",
+			"Riva: It's the middle of the night.",
+			"Postmaster Snail: Yes. I wanted to see what that is like.",
+			"Riva: And?",
+			"Postmaster Snail: Dark. I shall do it again.",
+		}, When: since("closing")},
 	}
 	yesterdayMornings = []lineOfDay{
 		{Key: "morning_writes", World: "yesterday", Lines: []string{"Postmaster Snail: Somebody writes to you as well."}, When: since("closing")},
