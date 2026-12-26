@@ -65,7 +65,7 @@ func draw(g *core.Game, view *scene, h *hud) {
 		view.pair.both = g.Profile.Duo()
 		h.opening(s, view)
 	case *core.Story:
-		h.story(s, view)
+		h.story(s, &g.Profile, view)
 	case *core.Form:
 		h.form(s, view)
 	case *core.BoxSearch:

@@ -278,7 +278,7 @@ def one(n):
     paint = next((getattr(m, NAMES.get(n, n)) for m in (story_dusk, story_low, story_home, story_case, story_verdict, story_refund) if n in m.ALL), None) or globals()[NAMES.get(n, n)]
     im = Image.fromarray((np.clip(paint().a, 0, 1) * 255).round().astype(np.uint8))
     if n not in SIZES: im = im.resize((320, 240), Image.BOX)
-    im.quantize(256 if n in SIZES else 128, method=1 if n in SIZES else 0, dither=Image.Dither.NONE).save(f'{ART}/../assets/story_{n}.png', optimize=True); return n, os.path.getsize(f'{ART}/../assets/story_{n}.png') // 1024
+    rich = n in SIZES or n in story_home.ALL or n == 'breakfast'; im.quantize(256 if rich else 128, method=1 if rich else 0, dither=Image.Dither.NONE).save(f'{ART}/../assets/story_{n}.png', optimize=True); return n, os.path.getsize(f'{ART}/../assets/story_{n}.png') // 1024
 
 
 if __name__ == '__main__':

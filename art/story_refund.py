@@ -3,6 +3,7 @@
 In the Depot nothing has colour but the end of the red cloth, until something goes home. On the ship and in Millstead
 everything has the colours it always had. The kitchen is the one that all acts share."""
 import numpy as np
+import galley as galley_room
 import hero, partner, ship, story_depot as key, story_low
 from clock import drum
 from raster import Canvas, hexc, rot, slab
@@ -60,11 +61,18 @@ def at_home(name, rays=.8):
     finally: story.Image = kept
 
 
+def room(**kw):
+    """The galley with what hangs there by now, because somebody may stand in front of it here. See galleyLight in galley.go."""
+    s = kitchen(**kw); sheet_ = np.asarray(Image.open(f'{galley_room.ASSETS}/galley.png').convert('RGBA'))
+    for i, at in enumerate((galley_room.PEG, galley_room.PIN)): s.sprite(sheet_[:, i * galley_room.CELL:(i + 1) * galley_room.CELL], galley_room.CELL // 2, 0, *at, galley_room.TAP)
+    return s
+
+
 # ---------------------------------------------------------------- before the flight
 
 def cold():
     """Two bowls again. One is empty, the other one has not steamed for a long time."""
-    s = kitchen(lamp=.12); s.a *= np.array([.80, .82, .98], np.float32)
+    s = room(lamp=.12, lit=False); s.a *= np.array([.80, .82, .98], np.float32)
     def things(c): bowl_(c, -21, full=False); bowl_(c, 21); pot(c, 0)
     seat(s, brush('sit'), 104, False); _, _, _, _, im, ox, oy = key.story_home.scene_roof.chair((0, 1.05)); big(s, (im, ox, oy), 546, 388, 4, True); board(s, things); dark(s, 344, 392, .1); return s
 
@@ -190,7 +198,7 @@ def shoreline():
     s.a[m] = ramp(np.clip(.95 - .7 * t + (n - .5) * .35 + w, 0, 1), [(0, '14486c'), (.35, '1c7c9c'), (.65, '3cb0b8'), (.88, 'a0e4d0'), (1, 'fce8b8')])[m]; r = np.random.default_rng(5)
     for _ in range(110): y = y0 + 160 * r.random() ** 1.5; q = (4 + 26 * (y - y0) / 170) * r.uniform(.5, 1.2); x = r.uniform(0, 640); rect(s, x, y, x + q, y + 2, 'e8fcf0' if r.random() < .5 else '8ce0d4')
     s.a = s.a.astype(np.float32); beach = yy > 352 + 8 * np.sin(xx / 60); s.a[beach] = hx('ecd49c'); s.a[beach & (yy < 358 + 8 * np.sin(xx / 60))] = hx('f8fff4'); s.a = s.a.astype(np.float32)
-    big(s, figure('quarryking', 'idle', 0), 96, 330, 1, True); keep = s.a.copy(); big(s, figure('stopper', 'air', 1), 338, 372, 2); wet = (yy > 272 + 5 * np.sin(xx / 14)) & (yy < 350); s.a[wet] = keep[wet]; rect(s, 290, 270, 392, 274, 'e8fcf0')
+    big(s, figure('quarryking', 'idle', 0), 96, 330, 1, True); keep = s.a.copy(); big(s, figure('stopper', 'air', 1), 338, 372, 2); wet = (yy > 272 + 5 * np.sin(xx / 14)) & (yy < 350); s.a[wet] = keep[wet]; tub = yy >= 348; s.a[tub] = keep[tub]; rect(s, 290, 270, 392, 274, 'e8fcf0')
     big(s, figure('puddle', 'idle', 0), 548, 374, 2); stand(s, child('bucket', 1.1, True), 196, 402, 2); dark(s, 384, 412, .2); return s
 
 
@@ -218,7 +226,7 @@ def no_sign():
 
 def same_side():
     """They sit side by side, and the pot stands where both can reach it."""
-    s = kitchen(lamp=.36)
+    s = room(lamp=.36)
     def things(c): bowl_(c, 4); bowl_(c, 26); pot(c, -16)
     seat(s, court('sit'), 526, True); seat(s, patch('sit'), 372, True); board(s, things, 32, 156); steam(s, (92, 180), (172, 212), (260, 212)); s.glow(230, 220, 460, 280, 'ffc080', .2); dark(s, 344, 392, .1); return s
 
@@ -228,7 +236,7 @@ def whole_name():
     s = Stage(); yy, xx = grid(); s.a[:] = ramp(yy / 400, [(0, '5c3c44'), (.5, '8c5c54'), (1, '4c3040')])
     for y in range(-10, 400, 46): rect(s, 0, y, 640, y + 4, '3c2834'); rect(s, 0, y + 4, 640, y + 6, 'c08c74')
     for i, x in enumerate(range(20, 640, 74)): [rect(s, x, y, x + 6, y + 6, 'd8b078') for y in range(12, 380, 46)]
-    s.glow(320, 130, 700, 380, 'ffd8a0', .35); screwed(s, plate('NO', 26), 72, 130); screwed(s, plate('ONE AGAINST', 80), 268, 130) ; screwed(s, plate('ANOTHER', 56), 522, 130)
+    s.glow(320, 130, 700, 380, 'ffd8a0', .35); screwed(s, plate('NO', 26), 72, 104); screwed(s, plate('ONE AGAINST', 80), 268, 104); screwed(s, plate('ANOTHER', 56), 522, 104)
     big(s, patch(), 96, 392, 3); big(s, court('away'), 560, 392, 3, True); dark(s, 356, 398, .13); return s
 
 
@@ -304,7 +312,7 @@ def name_card():
 
 def crooked():
     """His own seam, and it runs wherever it likes."""
-    s = kitchen(lamp=.4); s.glow(320, 230, 560, 380, 'ffb870', .24); big(s, court('sit'), 538, 392, 4, True); big(s, sewn('sit'), 112, 392, 4)
+    s = room(lamp=.4); s.glow(320, 230, 560, 380, 'ffb870', .24); big(s, court('sit'), 538, 392, 4, True); big(s, sewn('sit'), 112, 392, 4)
     from story_verdict import cloth as band
     band(s, ((186, 326), (268, 380), (392, 292), (484, 330)), 18, seam=(.44, .48, .53)); r = np.random.default_rng(5)
     for t in np.linspace(0, 1, 90): x, y = 330 + 10 * np.sin(t * 21) - 40 * t, 330 - 86 * t; rect(s, x, y, x + 2, y + 2, '7ce0d0')
@@ -313,7 +321,7 @@ def crooked():
 
 def recipe():
     """The page that was missing hangs over the hearth, the wrong way round."""
-    s = soften(kitchen(lamp=.4), 3); x0, y0, x1, y1 = 196, 20, 444, 330; s.glow(320, 170, 520, 440, 'ffd8a0', .3); sheet(s, x0, y0, x1, y1); mid = 320; rect(s, 312, 12, 328, 28, 'd0a040'); s.text('Soup', mid, y0 + 24, INK, 3, None, True); rect(s, x0 + 18, y0 + 58, x1 - 18, y0 + 60, '8c7c98')
+    s = soften(room(lamp=.4), 3); x0, y0, x1, y1 = 196, 20, 444, 330; s.glow(320, 170, 520, 440, 'ffd8a0', .3); sheet(s, x0, y0, x1, y1); mid = 320; rect(s, 312, 12, 328, 28, 'd0a040'); s.text('Soup', mid, y0 + 24, INK, 3, None, True); rect(s, x0 + 18, y0 + 58, x1 - 18, y0 + 60, '8c7c98')
     for j, t in enumerate(('2 onions', '4 carrots', '1 leek', 'Salt', '2 spoons')): s.text(t, x0 + 26, y0 + 76 + 32 * j, INK, 2, None)
     d = np.hypot(*(np.array(grid()[::-1]) - np.array([396, 272])[:, None, None])); s.a[(np.abs(d - 24) < 2)] = hx('e0c8a0'); rect(s, x0 + 26, y0 + 250, x1 - 60, y0 + 252, 'c0b0b0'); dark(s, 352, 400, .14); return s
 
@@ -349,7 +357,7 @@ def all_beds():
 
 def care_magpie():
     """He has washed up, and there is no bill."""
-    s = kitchen(lamp=.4)
+    s = room(lamp=.4)
     def things(c): [c.hull((-14, 24.6 + 2.2 * i, 2), drum(.9, 7.4, 16), 'white') for i in range(5)]; bowl_(c, 16, full=False)
     big(s, figure('magpie', 'idle', 0), 516, 392, 3); seat(s, patch('sit'), 100, False); board(s, things, 34, 300)
     for x, y in ((258, 262), (276, 244), (244, 238)): s.glow(x, y, 26, 26, 'e8fcff', .7)
@@ -358,14 +366,14 @@ def care_magpie():
 
 def care_hush():
     """Cocoa. Some of it is still there."""
-    s = kitchen(lamp=.3); s.a *= np.array([.90, .86, 1.], np.float32)
+    s = room(lamp=.3); s.a *= np.array([.90, .86, 1.], np.float32)
     def mug(c, x): c.hull((x, 27.4, 2), drum(4.4, 4.4, 14), 'rose'); c.hull((x, 31.8, 2), drum(.4, 3.6, 14), 'dark'); c.tube([(x + 4, 29.6, 2), (x + 7.6, 28, 2), (x + 4, 25.6, 2)], [1], 'rose')
     big(s, figure('hush', 'idle', 0), 508, 392, 3); seat(s, patch('sit'), 100, False); board(s, lambda c: (mug(c, -14), mug(c, 14)), 32, 300); steam(s, (246, 196), (358, 196)); dark(s, 344, 392, .1); return s
 
 
 def care_puddle():
     """He has brought his own seat."""
-    s = kitchen(lamp=.36); big(s, figure('puddle', 'idle', 0), 512, 392, 3); seat(s, patch('sit'), 100, False)
+    s = room(lamp=.36); big(s, figure('puddle', 'idle', 0), 512, 392, 3); seat(s, patch('sit'), 100, False)
     def things(c): bowl_(c, -12); pot(c, 14)
     board(s, things, 32, 296); steam(s, (252, 214), (354, 178)); dark(s, 344, 392, .1); return s
 

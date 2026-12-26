@@ -1,7 +1,7 @@
 // The fifth world. DEPOT picks a part, several of them can run at once:
 // land (the flight there, map), moon, dream, sea (briefing and a fight), search, end (the last fight and what comes after it), home (ship and the way there).
 const before = ['basic', 'fire', 'wild', 'ritual', 'clockwork', 'neon', 'dawn', 'shadow', 'illusion', 'mesmer', 'hush', 'forest', 'earth', 'frost', 'storm', 'bath', 'square', 'alley', 'office', 'ring'];
-const seen = ['prologue/2', 'visit', 'shadow', 'magpie', 'ending', 'mask', 'duo', 'dusk', 'mayor', 'six', 'aria', 'tucked', 'steps', 'bunks', 'lullaby', 'bowls', 'low', 'bench', 'deep', 'chairs', 'bath', 'tide', 'dock', 'fist', 'nudge', 'whom', 'room', 'quarrel', 'promise', 'case', 'rollout', 'tipped', 'sandwich', 'suitcases', 'grey', 'thirteen', 'ring', 'verdict'];
+const seen = ['prologue/2', 'visit', 'shadow', 'magpie', 'ending', 'mask', 'duo', 'dusk', 'parked', 'thaw', 'mayor', 'six', 'aria', 'tucked', 'steps', 'bunks', 'lullaby', 'bowls', 'low', 'bench', 'deep', 'chairs', 'bath', 'tide', 'dock', 'fist', 'nudge', 'whom', 'room', 'quarrel', 'promise', 'case', 'rollout', 'tipped', 'sandwich', 'suitcases', 'grey', 'thirteen', 'ring', 'verdict'];
 const places = {moon: [330, 170], dream: [552, 150], sea: [446, 288], end: [250, 302]};
 const steps = {land: 0, moon: 0, dream: 1, sea: 2, search: 2, end: 3, home: 1};
 const ids = ['parcel', 'mail', 'freight'], visits = ['ribbon', 'listening', 'barrel'], tale = ['refund', 'awake', 'boxes'];

@@ -55,6 +55,7 @@ type hud struct {
 	sheet, font, glow, skills, gear, vessel, parts, tin rl.Texture2D
 	hero, foe                                           watch
 	stillThere                                          rl.Texture2D            // the last slide of the story
+	galley                                              rl.Texture2D            // the souvenirs in the galley
 	stillOf                                             string                  // its name
 	portraits                                           map[string]rl.Texture2D // of the foes on a page of the guide
 	roam                                                map[string]rl.Texture2D // the free map while it is played
