@@ -240,12 +240,49 @@ def neighbors():
     import nextdoor as N; L = ('stand', 'paper', 'show', 'hush', 'point', 'shout', 'arm', 'bowl', 'ladle'); line_up(f'{OUT}/nachbarn.png', [[({'stand': name, 'hush': 'hand before the mouth', 'arm': 'helps', 'point': 'the fence'}.get(d, d), N.draw(who, d)) for d in L] for who, name in (('one', 'Neighbour'), ('other', 'Other neighbour'))], k=3, back=BACK, width=3700)
 
 
+def world():
+    """The map under its veil and afterwards, and the planet beside two that are known."""
+    import chart, map_even as m
+    a = [np.kron(m.paint(True, o), np.ones((2, 2, 1))) for o in (False, True)]; s = Stage(1280, 392); s.a = np.concatenate(a, 1).astype(np.float32); s.save(f'{OUT}/karte.png', 2)
+    t = Stage(1060, 330); t.a[:] = hx('14142c'); t.a = t.a.astype(np.float32)
+    for p, x, name in ((chart.postcards(True), 130, 'Yesterday'), (chart.halves(), 400, 'Evenfield'), (chart.halves(True), 660, 'afterwards'), (chart.envelope(), 930, 'The Post Office')): t.sprite(p, p.shape[1] // 2, p.shape[0] // 2, x, 172, 3); t.text(name, x, 300, 'f0dcc8', 2, None, True)
+    t.save(f'{OUT}/planet.png', 2)
+
+
+def seg_(x, y, p, q): d = np.subtract(q, p); t = np.clip(((x - p[0]) * d[0] + (y - p[1]) * d[1]) / (d @ d), 0, 1); return np.hypot(x - p[0] - t * d[0], y - p[1] - t * d[1])
+
+
+def gems():
+    """Peridot, Ametrine with a violet and a golden half, and Howlite with its grey veins."""
+    import gear
+    from gear import ramp
+    gear.MATS |= {'peridot': (ramp('24400c', '4c7c14', '88b824', 'c4e858', 'f8ffb8'), .8), 'violet half': (ramp('30144c', '5c2c94', '9058cc', 'c498f0', 'f4e4ff'), .8), 'golden half': (ramp('6c3c0c', 'b87418', 'f0b038', 'fcdc80', 'fffce0'), .8), 'howlite': (ramp('747088', 'aca8b8', 'dcdae0', 'f8f8f8', 'ffffff'), .3)}; out = {}
+    for f in (gear.cut, gear.raw):
+        a, b, h = f('violet half').copy(), f('golden half'), f('howlite').copy(); yy, xx = np.mgrid[0:a.shape[0], 0:a.shape[1]]; m = a[..., :3].sum(-1) > 110; q = m & (xx - .5 * (yy - 12) > 12); a[q] = b[q]
+        v_ = [seg_(xx, yy, p, q) for p, q in (((3, 8), (8, 10)), ((8, 10), (11, 7)), ((11, 7), (16, 8)), ((8, 10), (10, 15)), ((10, 15), (16, 17)), ((16, 17), (20, 13)), ((10, 15), (6, 18)))]; v = (h[..., :3].sum(-1) > 240) & (np.min(v_, 0) < .5); h[v, :3] = (124, 120, 142); out[f.__name__] = {'Peridot': f('peridot'), 'Ametrine': a, 'Howlite': h}
+    return out
+
+
+def small():
+    """What one finds, and what the lids look like."""
+    import tin, story_evenfield as E
+    from PIL import Image
+    s = Stage(1380, 900); s.a[:] = hx('3c3454'); s.a = s.a.astype(np.float32); cap = lambda t, x, y: s.text(t, x, y, 'f0dcc8', 2, None, True); put_ = lambda im, x, y, k: s.paint(np.kron(im.astype(np.float32) / 255, np.ones((k, k, 1), np.float32)), x, y)
+    for n, x, t in (('plot', 20, 'the tin of The Shared Garden'), ('hedge', 470, 'the tin of Hedge Street'), ('hall', 920, 'the tin of The Quiet Parliament')): put_(np.asarray(Image.fromarray(tin.lid(n)).resize((450, 189), 0)), x, 20, 1); cap(t, x + 220, 222)
+    G = gems()
+    for i, n in enumerate(G['cut']): x, a, b = 40 + 440 * i, G['cut'][n], G['raw'][n]; put_(a, x, 270, 8); put_(b, x + 200, 270, 4); put_(a, x + 210, 380, 2); put_(a, x + 272, 392, 1); cap(n, x + 100, 484)
+    def piece(q, x0, y0, x1, y1, x, y): q = np.asarray(Image.fromarray((np.clip(q.a, 0, 1) * 255).astype(np.uint8)).crop((x0, y0, x1, y1))); put_(np.dstack([q, np.full(q.shape[:2], 255, np.uint8)]), x, y, 1)
+    piece(E.papers(), 60, 60, 580, 356, 20, 530); cap('The two deeds', 280, 850); piece(E.ballot(), 176, 44, 464, 384, 590, 508); cap('The ballot', 734, 870)
+    b = E.bench(.62) if hasattr(E, 'bench') else Stage(); b.a = np.zeros_like(b.a) + hx('3c3454').astype(np.float32); E.glove_patch(b, 320, 240, 3.2); piece(b, 150, 90, 530, 380, 940, 520); cap('A patch from a garden glove', 1130, 850)
+    s.a = s.a.astype(np.float32); s.save(f'{OUT}/kleines.png', 1)
+
+
 def still(n, *a, name=None): import story_evenfield; getattr(story_evenfield, n)(*a).save(f'{OUT}/szene-{name or n}.png', 2)
 
 
 SCENES = {f'szene_{i + 1}': functools.partial(still, n, *a, name=f'{i + 1:02d}-{t}') for i, (t, n, *a) in enumerate((('zwei-schiffe', 'side_by_side'), ('sie-neigt-sich', 'side_by_side', True), ('innen', 'inside'), ('schrank', 'cupboard'), ('garten-verwildert', 'overgrown'), ('nachbarn', 'both_smile'), ('nachbarn-tor', 'both_smile', True), ('fuss-im-beet', 'my_foot'),
     ('hand-vor-dem-mund', 'hush'), ('blaetter-einzeln', 'papers', False), ('blaetter-nebeneinander', 'papers'), ('stimmzettel', 'ballot'), ('zweites-tor', 'settled'), ('an-einer-feder', 'envoy'), ('stille', 'silence'), ('zaun', 'too_far'), ('fenster', 'windows'), ('suppe', 'soup'), ('schief-am-himmel', 'crooked'), ('derselbe-ton', 'same_note'), ('logbuch', 'logbook')))}
-JOBS = dict(bosses=bosses, knobs=knobs, clothes=clothes, neighbors=neighbors, ships=ships, topiary=topiary, dials=dials, fight=fight, foes=foes, twins=twins, speaker=speaker, nod=nod, known=known, shapes=shapes) | {f'ort_{n}': functools.partial(place, n) for n in PLACES}
+JOBS = dict(world=world, small=small, bosses=bosses, knobs=knobs, clothes=clothes, neighbors=neighbors, ships=ships, topiary=topiary, dials=dials, fight=fight, foes=foes, twins=twins, speaker=speaker, nod=nod, known=known, shapes=shapes) | {f'ort_{n}': functools.partial(place, n) for n in PLACES}
 
 
 def one(n): (JOBS | SCENES)[n]()

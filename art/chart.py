@@ -12,7 +12,7 @@ Writes assets/chart.png and chartart.go. Like on the maps a pixel is two of the 
 import os, sys
 import numpy as np
 from PIL import Image
-import build, map as green, map_august as august, map_bay as bay_map, map_depot as depot, map_dusk as dusk, map_guffaw as fair, map_low as low, map_post as office, map_rounds as rounds, map_yesterday as cards, ship
+import build, map as green, map_august as august, map_bay as bay_map, map_depot as depot, map_even as evenly, map_dusk as dusk, map_guffaw as fair, map_low as low, map_post as office, map_rounds as rounds, map_yesterday as cards, ship
 from raster import SUN, Canvas, crag, hexc, rot
 from scene import noise
 
@@ -265,7 +265,20 @@ def postcards(over=False):
     s.put(green, lambda: green.tree(1, 'y leaf'), -.86, .50, .56); return s.finish('fff0d8')
 
 
-PLANETS = dict(yesterday=postcards, post=envelope, guffaw=guffaw, bay=two_skies, august=whitecap, rounds=parcel, depot=the_depot, green=green_world, dusk=long_dusk, low=low_tide)
+def halves(over=False):
+    """A ball with a line exactly in its middle: a hedge from pole to pole, and both halves are the same one. Before somebody disagrees it is grey. over: afterwards."""
+    s = Ball(34, 131); s.free = True; s.high, s.fine = (np.where(s.x < 0, q, q[:, ::-1]) for q in (s.high, s.fine)); u = np.abs(s.x); sea = (s.high < .36) & (u > .16); s.paint(s.on, ('5c9c68', '74b470', '94c878', 'b8dc8c')); s.paint(sea, ('4c90b0', '68acc4', '90ccd4', 'c0e8e4'))
+    stripe = s.on & ~sea & (np.sin(s.y * 34) > .1); s.a[stripe, :3] = np.clip(s.a[stripe, :3] * 1.07, 0, 1); field = s.on & ~sea & (np.hypot(u - .52, (s.y + .28) * 1.5) < .22); s.paint(field, ('c8a850', 'e4c868', 'f8e48c')); s.edge(~sea, 'f4ecc8')
+    m = s.on & (u < .085); s.a[m, :3] = rgb('28685c') / 255; m = s.on & (u < .058); s.paint(m, ('44946c', '5cac74', '7cc07c')); m = s.on & (u < .05) & (np.floor(s.y * 23) % 3 == 0) & (np.floor(s.x * 40) % 2 == 0); s.a[m, :3] = rgb('fcf4f4') / 255
+    s.light(); e = evenly; s.put(e, e.hall, 0, 1, .52); s.put(e, e.gates, 0, -.30, .40)
+    for x, y, make, k in ((.36, .92, e.cottage, .56), (.84, .52, e.cottage, .56), (.66, .75, e.round_tree, .56), (.94, -.28, e.round_tree, .56), (.48, .30, e.cottage, .5), (.36, .08, e.fountain, .5), (.70, -.02, e.round_tree, .5), (.32, -.72, e.round_tree, .5), (.60, -.60, e.cottage, .5)):
+        for k_ in (1, -1): s.put(green if make in (e.cottage, e.round_tree) else e, lambda make=make, k_=k_: make(-k_), x * k_, y, k)
+    a = s.finish('d8f0e0')
+    if not over: q = a[..., :3] / 255.; g = q @ np.array([.34, .54, .12]); g = .22 + .62 * g; dark_ = q.max(-1) < .16; a[..., :3] = (np.where(dark_[..., None], q, np.stack([g * .98, g, g * 1.06], -1)) * 255).clip(0, 255).astype(np.uint8)
+    return a
+
+
+PLANETS = dict(evenfield=halves, yesterday=postcards, post=envelope, guffaw=guffaw, bay=two_skies, august=whitecap, rounds=parcel, depot=the_depot, green=green_world, dusk=long_dusk, low=low_tide)
 
 
 # ---- what nobody knows yet, and everything small

@@ -94,6 +94,9 @@ def base():
 
 # The lacquer of the lids and what shows at their edge.
 LIDS = {
+    'plot': ('1c4c48 2c7068 449484 6cb8a0 a4dcc0 e0fcec', BRASS),
+    'hedge': ('3c3468 54488c 7468ac 9c90cc c4bce8 f0ecff', R('a8a0b4 c8c0cc e4dce0 f4f0ec fffcf8 ffffff')),
+    'hall': ('34406c 4c5c8c 6c80ac 94a8c8 c0d0e4 f0f8ff', BRASS),
     'basic': ('1c3a24 2c5c2c 448434 66a63c 94c850 d4ec94', TIN),
     'fire': ('14101a 221a26 342a36 4a3c46 685460 9c8488', R('6a1c10 a83416 e05a1c ff8a30 ffb85c ffe8b0')),
     'wild': ('10261e 183c2a 245638 357044 548e54 90b87c', TIN),
@@ -374,7 +377,25 @@ def moved_out(u, v):
     return '4ca4c4', [(sand, 'f4dca4'), (sand & (v > 11), 'd8b880'), (tail, '34508c'), (back, '34508c'), (dome, '5c84cc'), (dome & (u < -1) & (v > -2), '4468b0'), (rings, 'a4c8f0'), (rim, '28407c'), (door, 'fcd878'), (oval(u, v, 3.2, -9.4, 1.2, 1.2) | oval(u, v, 6, -12, .9, .9), 'e0f8fc'), (oval(u, v, -1.6, -3.4, 1.8, 1.3), 'c8e4ff')]
 
 
-STICKERS = {'shelf': moved_out, 'lane': on_the_wire, 'noon': high_noon, 'supper': still_warm, 'post': on_its_way, 'queue': still_free, 'house': tiptoe, 'fair': top_tent, 'jokes': straight_face, 'picnic': carrier, 'shore': almost_there, 'paint': brushed, 'kitchen': two_loaves, 'crystal': tuned, 'doors': doorway, 'noses': nose, 'july': shade, 'parcel': tentacle, 'mail': asleep, 'freight': barrel, 'square': ruler, 'alley': bucket, 'office': stamped, 'basic': hopper, 'fire': flame, 'wild': paw, 'ritual': bell, 'clockwork': cog, 'neon': bolt, 'shadow': nightcap, 'illusion': mask, 'mesmer': bubble, 'forest': mushroom, 'earth': shovel, 'frost': flake, 'storm': umbrella, '': smile}
+def two_labels(u, v):
+    """One turnip and two labels, and both of them say the same."""
+    root = oval(u, v, 0, 3, 7.6, 6.6) | (np.abs(u) < 1.9 * (1 - (v - 8) / 6)) & (v > 8) & (v < 13.6); leaf = np.logical_or.reduce([oval((u - x) * np.cos(a) + (v + 8) * np.sin(a), (v + 8) * np.cos(a) - (u - x) * np.sin(a), 0, 0, 1.9, 5.2) for x, a in ((-4.2, -.6), (4.2, .6), (0, 0))]); tag = lambda s: (np.abs(u - 9.6 * s) < 3.9) & (np.abs(v - 1.4) < 2.9); tags = tag(-1) | tag(1)
+    return 'f4dc94', [(leaf, '4c9c64'), (leaf & (np.abs(u) < .5), '8cd08c'), (root, 'fff8f0'), (root & (v < 1.6), 'a884d0'), (root & (v < -.6) & (u < 1), 'c8acec'), (root & (np.abs(v - 6.4) < .4) & (np.abs(u - 1) < 3), 'd0bcd8'), ((np.abs(np.abs(u) - 9.6) < 4.7) & (np.abs(v - 1.4) < 3.7), '4c4470'), (tags, 'fffcf4'), (tags & (np.abs(v - .4) < .5) & (np.abs(np.abs(u) - 9.6) < 2.6), '6c649c'), (tags & (np.abs(v - 2.6) < .5) & (np.abs(np.abs(u) - 9.6) < 2.6), '6c649c')]
+
+
+def two_necks(u, v):
+    """A sweater with two necks, knitted from both sides at once until the needles met."""
+    a = np.abs(u); body = (a < 8.6) & (v > -5.4) & (v < 10.4); arm = seg(a, v, (8, -2.6), (12, 7), 2.4); neck = (np.abs(a - 4.4) < 2.6) & (v > -10) & (v < -4); hole = oval(a, v, 4.4, -9.8, 2.6, 1.2); on = body | arm | neck; rib = (v > 8) & body | neck & (v < -6); zig = body & (np.abs(v - 1.4 - 1.3 * np.abs((a % 4) - 2)) < .9)
+    return 'fce4b0', [(on & (u < 0), '50ac98'), (on & (u >= 0), '9478cc'), (zig, 'fff8ec'), (rib & (np.floor(u * 1.1) % 2 < 1) & (u < 0), '388074'), (rib & (np.floor(u * 1.1) % 2 < 1) & (u >= 0), '7058a8'), (hole, '34305c')]
+
+
+def for_it(u, v):
+    """A raised glove. It is for it, whatever it is."""
+    palm = oval(u, v, .4, 2, 5.6, 5); fingers = np.logical_or.reduce([seg(u, v, (x * .8, 0), (x, y), 1.5) for x, y in ((-4.6, -7), (-1.4, -9.8), (2, -9.6), (5.2, -6.8))]); thumb = seg(u, v, (-3.6, 3.6), (-9, -.6), 1.6); cuff = (np.abs(u - .4) < 5.4) & (v > 6.4) & (v < 9.4); sleeve = (np.abs(u - .4) < 4.6) & (v >= 9.4); hand = palm | fingers | thumb; near = np.logical_or.reduce([seg(u, v, p, q, .55) for p, q in (((-11.6, -6), (-9.8, -4.6)), ((11, -4.6), (9.4, -3.6)), ((-7.8, -11.4), (-6.8, -9.6)), ((8.4, -11), (7.6, -9.4)))])
+    return '6c5ca4', [(sleeve, '3c3468'), (hand, 'fffcf4'), (hand & (u > 4) & (v > -2), 'd4cce4'), (np.logical_or.reduce([seg(u, v, (x, -.6), (x, 2), .45) for x in (-1.6, 1, 3.4)]), 'b4a8cc'), (cuff, 'fcd468'), (cuff & (v > 8.4), 'd89c3c'), (near, 'fce89c')]
+
+
+STICKERS = {'plot': two_labels, 'hedge': two_necks, 'hall': for_it, 'shelf': moved_out, 'lane': on_the_wire, 'noon': high_noon, 'supper': still_warm, 'post': on_its_way, 'queue': still_free, 'house': tiptoe, 'fair': top_tent, 'jokes': straight_face, 'picnic': carrier, 'shore': almost_there, 'paint': brushed, 'kitchen': two_loaves, 'crystal': tuned, 'doors': doorway, 'noses': nose, 'july': shade, 'parcel': tentacle, 'mail': asleep, 'freight': barrel, 'square': ruler, 'alley': bucket, 'office': stamped, 'basic': hopper, 'fire': flame, 'wild': paw, 'ritual': bell, 'clockwork': cog, 'neon': bolt, 'shadow': nightcap, 'illusion': mask, 'mesmer': bubble, 'forest': mushroom, 'earth': shovel, 'frost': flake, 'storm': umbrella, '': smile}
 
 
 def lid(name):
