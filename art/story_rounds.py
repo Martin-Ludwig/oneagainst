@@ -115,8 +115,8 @@ def bridge():
     c.tube([(x, y + 21, -12) for x, y, _ in pts], [1.6], 'edge'); s.sprite(*done(c), 264, 420, 2); keep = s.a.copy()
     ripple(s, 122, 262, (70, 112, 156, 202, 250), .8, 'b0fff0', .85, -1.25, 1.0, 3., .30)
     im, ox, oy = neighbor.draw('girl', 'call'); im = im.copy(); q = im[..., 3] > 0; l = im[..., :3].astype(float).mean(-1) / 255; pal = np.array([hx(v) for v in ('2c6c94', '4cb4bc', '98f0e0', 'e8fff8')]) * 255; im[q, :3] = pal[np.clip((l * 4.4).astype(int), 0, 3)][q]; g = np.random.default_rng(3).random(q.shape); lo = np.arange(q.shape[0])[:, None] > oy - 16; im[q & lo & (g < (np.arange(q.shape[0])[:, None] - oy + 18) / 18), 3] = 0          # made of sound, and she has no feet
-    s.glow(262, 262, 260, 300, '80ffe8', .34); s.sprite(im, ox, oy, 252, 352, 4, alpha=.86)
-    big(s, neighbor.draw('woman', 'drop', handR=(6, 34, 8), handL=(17, 30, -4), lean=-6), 490, 372, 4, True)
+    s.glow(236, 262, 210, 240, '80ffe8', .34); s.sprite(im, ox, oy, 226, 322, 3, alpha=.86)
+    big(s, neighbor.draw('woman', 'hush'), 490, 372, 4, True)
     c = Canvas(40, 44, 20, 8, yaw=0, pitch=20); K = rot('z', -52); c.hull((0, 10, 0), [(K @ V(*u), w_) for u, w_ in [((0, 1, 0), 7), ((0, -1, 0), 7)] + [((np.cos(a) * .98, -.2, np.sin(a) * .98), 6.6) for a in np.arange(12) * 6.283 / 12]], 'wood'); [c.tube([V(0, 10, 0) + K @ V(8.0 * np.cos(a) * r, y, 8.0 * np.sin(a) * r) for a in np.linspace(0, 6.283, 21)], [.8], 'air') for y, r in ((3.6, .94), (-4, .82))]; c.blob(V(0, 10, 0) + K @ V(0, 6.8, 0), (6, 1, 6), 'throat', R=K); big(s, done(c), 408, 392, 3)
     for x, y, q in ((432, 384, 8), (446, 370, 6), (424, 398, 6), (456, 388, 6), (440, 402, 8), (462, 404, 4)): rect(s, x, y, x + q, y + q, 'c0e8fc'); rect(s, x, y, x + 2, y + 2, 'ffffff')
     s.vignette(); dark(s, 398, 424, .16); return s

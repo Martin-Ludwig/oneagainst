@@ -29,6 +29,7 @@ def dress(s):
     if bake: c.blob(near, (3.3, 3.1, 3.3), 'skin'); c.tube([near + V(1.9, 2, 1.9), near + V(2.6, 0, 2.9), near + V(1.6, -1.8, 2.4)], [.8], 'gold')        # a ring, and flour round it
     if p.get('open'):                                                                                         # fingers spread, nothing in them any more
         for q in (near, far): c.blob(q, (3.2, 3, 3.2), 'skin'); [c.tube([q + V(1, 1, z), q + V(4.6, 3 + .6 * z, z * 1.6)], [1.3, 1], 'skin', new=True) for z in (-2, .2, 2.4)]
+    if p.get('call'): [c.tube([q + V(0, -1, 0), q + V(1.2, 2.2, k), q + V(.2, 4.6, k * 1.4)], [2, 1.7, 1.2], 'skin', new=False) for q, k in ((near, .6), (far, -.6))]                        # both hands make a funnel round the mouth
     if p.get('loaf'): o = near + V(2, 2.4, 1.6); K = rot('z', 58); c.blob(o, (8.6, 3.6, 3.6), 'bread', R=K); [c.tube([o + K @ V(x - 1, 1.6, 3), o + K @ V(x + 1, -1.6, 3.4)], [.8], 'crumb') for x in (-4.6, -1.4, 1.8, 5)]
     if p.get('stick'): c.tube([near + V(.4, 4, .6), V(near[0] + 2, 0, near[2] + 1)], [1.2], 'wood'); c.tube([near + V(.4, 4, .6), near + V(-1, 6.2, .6), near + V(-3.4, 5.4, .6)], [1.4], 'wood', new=False)
     s.hilt = s.tip = near; s.off = far
@@ -50,7 +51,7 @@ def dress(s):
 
 
 STAND = pose(lean=0, pelvis=(0, 20, 0), handR=(5, 19, 12), handL=(6, 20, -8), footR=(-4, 0, 4.5), footL=(4.5, 0, -4), elbowR=(-1, -.2, .6), nod=0, wind=.2)
-POSES = dict(stand={}, cross=dict(handR=(11, 26, 3), handL=(9, 27, 8), elbowR=(0, -.8, 1), elbowL=(0, -.8, -1), nod=-5), loaf=dict(loaf=True, handR=(14, 26, 10)), show=dict(handR=(18, 34, 8), elbowR=(.2, -1, .4), lean=3), drop=dict(open=True, handR=(15, 30, 10), handL=(17, 31, -4), lean=-4, nod=7, mouth=True, eyes='wide'), heart=dict(handR=(8, 30, 5), handL=(9, 27, 4), lean=-3, nod=6, mouth=True), call=dict(handR=(12.5, 36, 9), handL=(17, 37, -6), elbowR=(.4, -1, .6), elbowL=(.4, -1, -.6), lean=5, nod=5, mouth=True), stick=dict(stick=True, handR=(14, 21, 8), lean=6, nod=-4))
+POSES = dict(stand={}, cross=dict(handR=(11, 26, 3), handL=(9, 27, 8), elbowR=(0, -.8, 1), elbowL=(0, -.8, -1), nod=-5), loaf=dict(loaf=True, handR=(14, 26, 10)), show=dict(handR=(18, 34, 8), elbowR=(.2, -1, .4), lean=3), drop=dict(open=True, handR=(15, 30, 10), handL=(17, 31, -4), lean=-4, nod=7, mouth=True, eyes='wide'), heart=dict(handR=(8, 30, 5), handL=(9, 27, 4), lean=-3, nod=6, mouth=True), call=dict(call=True, handR=(18, 40.5, 6), handL=(19, 41, -4), elbowR=(-.2, -1, .5), elbowL=(-.2, -1, -.5), lean=3, nod=5, mouth=True), hush=dict(handR=(17, 39.5, 4), elbowR=(-.1, -1, .5), handL=(8, 24, -8), lean=-3, nod=4, eyes='wide'), stick=dict(stick=True, handR=(14, 21, 8), lean=6, nod=-4))
 
 
 def draw(who='him', does='stand', **kw):
