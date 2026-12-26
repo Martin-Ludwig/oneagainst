@@ -9,6 +9,7 @@ from raster import Canvas, rot, slab
 from scene import noise, ramp
 from stage import *
 from august import line_up
+from story_bay import bluer
 from story_low import grid
 OUT = sys.argv[1] if len(sys.argv) > 1 else '/tmp/bay'
 
@@ -107,11 +108,6 @@ def fight(place_, foe, hard=False, blue=None):
         if place_ == 'beach' and hard: knee(s, q, x, y)
         else: s.sprite(*q, x, y, 2, shadow=.32 if q[0].shape[1] < 200 and q[0].shape[0] < 170 else None)
     s.layer(place_ + '_near', 330, 200, x=-40, tint=np.ones(3, np.float32)); s.vignette(); return s
-
-
-def bluer(a):
-    """What the blue has passed: the plum goes out of the walls, they are white again and their shade is blue."""
-    l = a @ np.array([.3, .59, .11], np.float32); k = np.clip(1 - np.abs(a - l[..., None]).max(-1) * 3, 0, 1)[..., None]; return np.clip(a * (1 - k) + ramp(l, [(0, '14245c'), (.25, '3c62a8'), (.45, '8cb0d8'), (.66, 'e8e4dc'), (1, 'fffaf0')]) * k, 0, 1)
 
 
 def tide_over(a, b, x):

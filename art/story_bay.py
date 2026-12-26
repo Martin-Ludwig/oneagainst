@@ -1,8 +1,8 @@
-"""Key scenes of Marrow Bay, painted by art/concept/marrow.py and meant as drafts for its stills.
+"""The stills of Marrow Bay, painted by art/story.py.
 
 Until the crate is open the only blue is the light in its cracks. After that the blue belongs to the morning and Almost to the evening."""
 import numpy as np
-import bayfolk, hero, lightpainter, oldblue, partner, postsnail
+import bay, bayfolk, drip, flagbearer, hero, lightpainter, oldblue, partner, patchwork, postsnail
 from bay import BAY
 from raster import Canvas, rot, slab
 from scene import noise, ramp
@@ -46,13 +46,90 @@ def morning(show=lambda x, k: True):
     return place('skies', show=show, far='skies_blue_far')
 
 
+def bluer(a):
+    """What the blue has passed: the plum goes out of the walls, they are white again and their shade is blue."""
+    l = a @ np.array([.3, .59, .11], np.float32); k = np.clip(1 - np.abs(a - l[..., None]).max(-1) * 3, 0, 1)[..., None]; return np.clip(a * (1 - k) + ramp(l, [(0, '14245c'), (.25, '3c62a8'), (.45, '8cb0d8'), (.66, 'e8e4dc'), (1, 'fffaf0')]) * k, 0, 1)
+
+
 def blue(show=lambda x, k: True):
     """While the blue runs, it washes the paint off the houses too."""
-    import marrow
-    t = place('skies', show=show, far='skies_blue_far'); w = place('skies', show=lambda x, k: False, far='skies_blue_far'); same = (np.abs(t.a - w.a).max(-1) < .01) & (np.arange(480)[:, None] < 226); t.a = np.where(same[..., None], t.a, marrow.bluer(t.a)).astype(np.float32); return t
+    t = place('skies', show=show, far='skies_blue_far'); w = place('skies', show=lambda x, k: False, far='skies_blue_far'); same = (np.abs(t.a - w.a).max(-1) < .01) & (np.arange(480)[:, None] < 226); t.a = np.where(same[..., None], t.a, bluer(t.a)).astype(np.float32); return t
 
 
 # ---------------------------------------------------------------- the scenes
+
+def rails(s):
+    c = Canvas(340, 90, 170, 6, yaw=0, pitch=6); c.tube([(-168, 47, 0), (168, 47, 0)], [2.6], 'timber'); c.tube([(-168, 25, 0), (168, 25, 0)], [1.5], 'rope')
+    [(c.hull((x, 24, 0), slab(2, 24, 2), 'timber'), c.blob((x, 51, 0), 3, 'timber')) for x in (-150, -90, -30, 30, 90, 150)]; big(s, done(c), 320, 392, 2)
+
+
+def cracks():
+    """In the hold of the ship. Nobody has opened it, and it is bright anyway."""
+    s = Stage(); yy, xx = grid(); n = noise(480, 640, 60, 3, 41); s.a[:] = ramp(np.clip(yy / 330 + .2 * (n - .5), 0, 1), [(0, '1c1830'), (1, '3c3450')]); [rect(s, x, 0, x + 4, 330, '181428') for x in range(30, 640, 74)]; rect(s, 0, 326, 640, 334, '181428')
+    q = yy > 332; s.a[q] = (hx('5c4860') * (.8 + .3 * n)[..., None])[q]; s.a[q & ((xx + (yy - 332) * (xx - 320) / 160) % 66 < 3)] *= .6; s.a = s.a.astype(np.float32); s.glow(322, 280, 520, 380, '3078e0', .7)
+    r = np.random.default_rng(8)
+    for a in np.linspace(-1.35, 1.35, 9): w = .035 + .03 * r.random(); an = np.arctan2(xx - 322, 300 - yy); d = np.hypot(xx - 322, yy - 300); m = (np.abs(an - a) < w) & (d > 60); s.a[m] = (s.a + (hx('58a8ff') * .30 * np.clip(1 - d / 380, 0, 1)[..., None]))[m]
+    s.a = s.a.astype(np.float32); big(s, tau('rest', 1, nod=-5), 120, 394, 4); big(s, riva('rest', 1, nod=-6), 530, 394, 4, True); big(s, crate(), 326, 398, 4); bluish(s, 322, 408, 320, 44, .5); s.vignette(); dark(s, 400, 430, .16); return s
+
+
+def papersea():
+    """A sky and a sea that nobody has painted yet, seen from the deck."""
+    s = soften(place('beach', rays=.2, show=lambda x, k: k < .5), .8); yy, xx = grid(); n = noise(480, 640, 60, 3, 42); q = yy > 372; s.a[q] = (hx('8c7484') * (.8 + .2 * n)[..., None])[q]; s.a[q & ((xx + (yy - 372) * (xx - 320) / 200) % 58 < 3)] *= .6; s.a = s.a.astype(np.float32); rails(s)
+    big(s, tau('rest', 1, handR=(3, 19, 11), handL=(13, 25, -9), nod=4), 206, 402, 4); big(s, riva('rest', 1, nod=2), 428, 402, 4, True); dark(s, 400, 430, .2); return s
+
+
+def almost():
+    """Every house has the same colour, and nobody else knows its name."""
+    s = place('town', rays=.4, show=lambda x, k: k < .7); big(s, bayfolk.draw('open'), 330, 394, 4); c = Canvas(40, 40, 20, 6, yaw=0, pitch=12); bay.bucket(c, 0, 0, 0, 1.6); big(s, done(c), 474, 398, 4); s.vignette(); dark(s, 394, 424, .16); return s
+
+
+def guards():
+    """Two ways: one to the lighthouse, the other to the flag."""
+    a, b = soften(place('beach', rays=.3, show=lambda x, k: k < .6), .8), soften(place('town', rays=.3, show=lambda x, k: k < .6), .8); yy, xx = grid(); d = xx - 320 - (240 - yy) * .22 - 14 * (noise(480, 640, 24, 3, 6) - .5); s = Stage(); s.a = np.where((d > 0)[..., None], b.a, a.a).astype(np.float32); s.a[np.abs(d) < 3] = hx('40304a')
+    s.a = s.a.astype(np.float32); big(s, bird('idle', 1), 158, 394, 3); big(s, (flagbearer.draw(flagbearer.frames()['idle'][1])[0], flagbearer.OX, flagbearer.H - flagbearer.OY), 440, 394, 2); s.vignette(); dark(s, 394, 424, .16); return s
+
+
+def drips():
+    """It holds on with both hands, for it is afraid of falling."""
+    s = place('beach', rays=.3, show=lambda x, k: k < .6); f = drip.frames()['idle'][0]; big(s, (drip.draw(f)[0], drip.OX, drip.H - drip.OY), 440, 340, 3); big(s, tau('rest', 1, nod=6), 176, 394, 4); s.vignette(); dark(s, 394, 424, .16); return s
+
+
+def matching():
+    """A bear made of patches, all of them in the colour of the town by now."""
+    s = place('town', rays=.4, show=lambda x, k: k < .6); im = patchwork.draw(patchwork.frames()['idle'][1])[0].copy(); m = im[..., 3] > 0; l = im[..., :3] @ np.array([.3, .59, .11]) / 255; im[m, :3] = (ramp(np.clip(l * 1.15, 0, 1), [(0, '2c2036'), (.35, '6a546c'), (.65, 'a79fa0'), (1, 'e4ecd8')])[m] * 255).clip(0, 255) * .8 + im[m, :3] * .2
+    big(s, (im, patchwork.OX, patchwork.H - patchwork.OY), 450, 394, 3); big(s, riva('rest', 1, nod=-2), 176, 394, 4); s.vignette(); dark(s, 394, 424, .16); return s
+
+
+def saidno():
+    """He asks, and the answer is friendly."""
+    s = soften(place('skies', rays=.35, show=lambda x, k: k < .6), .8); bluish(s, 330, 350, 240, 150, .6); big(s, crate(yaw=14), 330, 396, 3); big(s, tau('rest', 1, handR=(18, 28, 10), elbowR=(0, -1, .4), nod=-2), 130, 394, 4); big(s, bayfolk.draw('no'), 534, 394, 4, True)
+    bluish(s, 330, 400, 200, 40, .5); s.vignette(); dark(s, 392, 420, .16); return s
+
+
+def snail(an='idle', i=1): return postsnail.draw(postsnail.frames()[an][i % len(postsnail.frames()[an])])[0], postsnail.OX, postsnail.H - postsnail.OY
+
+
+def postcap():
+    """The address is right, and that is all the snail wants to know."""
+    s = soften(place('skies', rays=.35, show=lambda x, k: k < .5), .8); bluish(s, 160, 340, 260, 170, .65); big(s, crate(yaw=14), 160, 396, 3); big(s, snail(), 446, 396, 3, True); s.vignette(); dark(s, 394, 424, .16); return s
+
+
+def pinkfeather():
+    """It has been grey for years. One feather has remembered."""
+    s = morning(lambda x, k: k < .6); f = flagbearer.frames()['salute'][1]; big(s, (flagbearer.draw(f | dict(pink=1))[0], flagbearer.OX, flagbearer.H - flagbearer.OY), 270, 396, 3); s.vignette(); dark(s, 394, 424, .16); return s
+
+
+def notepad():
+    """It has written everything down and has learned one word."""
+    s = morning(lambda x, k: k < .5); big(s, snail(), 208, 396, 3); c = Canvas(40, 40, 20, 8, yaw=-20, pitch=10); c.hull((0, 14, 0), slab(8, 11, 1), 'paper'); c.hull((0, 25, .4), slab(8.6, 1.4, 1.6), 'timber'); [c.hull((0, 20 - 4 * i, 1.4), slab(5.6 - 2 * (i == 2), .5, .3), 'ink') for i in range(4)]; big(s, done(c), 402, 330, 3)
+    big(s, riva('rest', 1, handR=(16, 30, 10), elbowR=(0, -1, .4), nod=-3), 540, 394, 4, True); s.vignette(); dark(s, 394, 424, .16); return s
+
+
+def case150():
+    """One page of the log book: it came home, and only for the mornings."""
+    import story_rounds
+    return story_rounds.page(soften(rail(), 5), 'Case 150', 'One blue', lambda s: big(s, whale('down', 3, size=.62), 276, 300, 1), 'Returned')
+
 
 def lid():
     """He has learned to ask first. His hand is off the lid, and the light in the cracks waits."""
@@ -64,12 +141,11 @@ def lid():
 def no():
     """A friendly no. He sits down beside the crate, and nobody opens anything."""
     s = soften(place('skies', rays=.35, show=lambda x, k: k < .6), 1.); bluish(s, 230, 350, 260, 150, .65); big(s, crate(yaw=14), 246, 396, 3)
-    big(s, bayfolk.draw('no'), 552, 394, 4, True); big(s, riva('rest', 1, nod=-3), 416, 392, 4, True); big(s, tau('sit', nod=6), 112, 398, 4); bluish(s, 230, 400, 230, 40, .5); s.vignette(); dark(s, 392, 420, .16); return s
+    big(s, bayfolk.draw('stand'), 552, 394, 4, True); big(s, riva('rest', 1, nod=-3), 416, 392, 4, True); big(s, tau('sit', nod=6), 112, 398, 4); bluish(s, 230, 400, 230, 40, .5); s.vignette(); dark(s, 392, 420, .16); return s
 
 
 def runs():
     """The snail has delivered. Hold on to your houses."""
-    import marrow
     a = soften(place('skies', rays=.3, show=lambda x, k: k < .7), .8); b = soften(blue(lambda x, k: k < .7), .8); yy, xx = grid(); n, f = noise(480, 640, 60, 3, 5), noise(480, 640, 14, 2, 6); s = Stage()
     d = xx - (300 - 190 * np.sin(np.clip((330 - yy) / 330, 0, 1) * 1.5) ** 2) - 60 * (n - .5) - 24 * (f - .5); m = (d > 0) | ((d > -60) & (noise(480, 640, 9, 2, 7) > .62 - d * .002)); s.a = np.where(m[..., None], b.a, a.a).astype(np.float32)
     for lo, hi, c in ((0, 34, '1c50c0'), (4, 24, '2c80ec'), (8, 15, '8cd0ff')): q = (d > lo + 8 * (f - .5)) & (d < hi + 26 * (n - .5)) & (f > .30) & (yy < 330); s.a[q] = hx(c)
@@ -135,4 +211,10 @@ def bench():
 def rail_before(): return rail('blue')
 
 
-ALL = ('lid', 'no', 'runs', 'face', 'stroke', 'rail', 'rail_before', 'bench')
+def town_townsteps():
+    """Where the Mayor stands and minds the paint."""
+    s = place('town', rays=.4, show=lambda x, k: k < .7); c = Canvas(60, 90, 30, 6, yaw=18, pitch=8); bay.ladder(c, (12, 0, 4), (2, 66, -8)); bay.bucket(c, -14, 0, 4, 1.4); big(s, done(c), 178, 330, 3); big(s, bayfolk.draw('stand'), 380, 336, 3, True); dark(s, 344, 400, .16); return s
+
+
+NAMES = dict(handlid='lid', sitdown='no', bluerun='runs', bluelook='face', skystroke='stroke', railblue='rail_before', railalmost='rail', parcelbench='bench')
+ALL = ('cracks', 'papersea', 'almost', 'handlid', 'guards', 'drips', 'matching', 'saidno', 'sitdown', 'postcap', 'bluerun', 'bluelook', 'skystroke', 'pinkfeather', 'notepad', 'railblue', 'railalmost', 'parcelbench', 'case150')
