@@ -40,8 +40,11 @@ type scene struct {
 	layers  map[string]*layers // of this place, and of the postcards while they are shown
 
 	now       time.Duration
-	still     bool // the fight is paused
-	nap       bool // the foe sleeps in the middle of it
+	still     bool   // the fight is paused
+	freed     bool   // what was kept here has gone home
+	form      string // how the foe looks now, see formOf
+	pose      string // what it does as long as it neither strikes nor is hurt
+	nap       bool   // the foe sleeps in the middle of it
 	pace      pace
 	hero, foe actor
 	pair      pair
@@ -69,8 +72,8 @@ type scene struct {
 
 // layers are the pictures of a scenery.
 type layers struct {
-	far, mid, ground, near, rays, lava rl.Texture2D
-	seen                               time.Duration // when they were drawn last
+	far, home, mid, ground, near, rays, lava rl.Texture2D  // home is the sky of a place that was freed
+	seen                                     time.Duration // when they were drawn last
 }
 
 // actor is what the scene remembers about a fighter between two frames.
@@ -223,6 +226,9 @@ func (s *scene) layersOf(place *scenery) *layers {
 		if place.lava[1] > 0 {
 			l.lava = load("lava")
 		}
+		if place.freed {
+			l.home = loadTexture(place.layers+"_home_far", rl.FilterPoint)
+		}
 		s.layers[place.layers] = l
 	}
 	l.seen = s.now
@@ -244,7 +250,7 @@ func (s *scene) forget(after time.Duration) {
 		if name == s.here.layers || s.now-l.seen < after {
 			continue
 		}
-		for _, t := range [...]rl.Texture2D{l.far, l.mid, l.ground, l.near, l.rays, l.lava} {
+		for _, t := range [...]rl.Texture2D{l.far, l.home, l.mid, l.ground, l.near, l.rays, l.lava} {
 			if t.ID > 0 {
 				rl.UnloadTexture(t)
 			}
@@ -584,6 +590,9 @@ func (s *scene) picture(a *actor, f, foe *core.Fighter) frame {
 			return at(anim, float32(f.Last.Age)/float32(whole))
 		}
 	}
+	if a == &s.foe && s.pose == "air" && fig.anims[s.pose] != nil {
+		return loop(fig.anims[s.pose], s.now, 130*time.Millisecond)
+	}
 	if foe.Last.Reached() {
 		hit := impactOf(foe.Last)
 		if whole := hit.freeze + hit.shake; foe.Last.Age < whole {
@@ -595,6 +604,12 @@ func (s *scene) picture(a *actor, f, foe *core.Fighter) frame {
 	}
 	if s.nap && a == &s.foe {
 		return loop(fig.anim("nap"), s.now, 320*time.Millisecond)
+	}
+	if anim := fig.anims[s.pose]; a == &s.foe && anim != nil {
+		if f.Bar.Move != nil {
+			return at(anim, f.Bar.Progress()*1.05)
+		}
+		return loop(anim, s.now, 130*time.Millisecond)
 	}
 	if m := f.Bar.Move; m != nil {
 		return at(fig.anim(a.windUp(m)), f.Bar.Progress()*1.05)

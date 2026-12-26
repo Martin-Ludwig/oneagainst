@@ -19,6 +19,8 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	view.visit(r.Area.Set)
 	view.beside = r.Ring
 	view.still, view.nap = r.Paused, r.Enemy.Asleep > 0 || r.Enemy.Dozes > 0 || r.Hall != nil && r.Hall.Tired
+	view.freed = g.Profile.Beaten(r.Area.Set)
+	view.form, view.pose = formOf(r), poseOf(r)
 	if view.greeting = r.Shake; view.moment.Gesture != core.Relief && r.Moment.Gesture == core.Relief {
 		view.breathe()
 	}
@@ -228,6 +230,7 @@ func drawArrival(r *core.Run, view *scene, h *hud) {
 func drawTraining(g *core.Game, t *core.Training, view *scene, h *hud) {
 	view.visit(home())
 	view.still, view.greeting, view.moment, view.beside = false, core.Shake{}, core.Moment{}, nil
+	view.freed, view.form, view.pose = false, "", ""
 	view.follow(&t.Hero, &t.Dummy, -1)
 	view.draw(&t.Hero, &t.Dummy, 0.2)
 	h.shade()

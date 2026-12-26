@@ -144,7 +144,10 @@ def paint(open_way=False, back=0):
     top = np.clip(1 - (yy - 0) / 44, 0, 1)[..., None] * .8; s.a = s.a * (1 - top) + np.array([.82, .86, .91]) * top; return s.a                                                         # the shelves end in the haze
 
 
+NOTE = ("..oooooooo....", "..oPPPPPPoo...", "..oPkkkkPoPo..", "..oPPPPPPooo..", "..oPkkkkkkPo..", "..oPPPPPPPPo..", "..oPkkkkkPPo..", "..oPPPPPPPPo..", "..oPkkPPRRPo..", "..oPPPPPRRPo..", "..oooooooooo..")
 FINDS = dict(
-    tape=("....oooooo....", "..ooTTTTTToo..", ".oTTYYYYYTTTo.", ".oTYooooooYTo.", "oTTYo....oYTTo", "oTTYo....oYTTo", ".oTYooooooYTo.", ".oTTYYYYYTTTo.", "..ooTTTTTTooo.", "....oooooooTTo", "..........oooo"),
-    jar=("....oooooo....", "....obbbbo....", "...oooooooo...", "...oWwwwwwo...", "...oWwPPwwo...", "...oWPPPPwo...", "...oWwPPPwo...", "...oWwwPwwo...", "...oWwwwwwo...", "...owwwwwwo...", "....oooooo...."),
-    cork=("..............", "....oooooo....", "...oBBBBBBo...", "...obbbbbbo...", "....obbbBo....", "....obBbbo....", "....obbbbo....", "....obbBbo....", "....obbbbo....", ".....oooo.....", ".............."))
+    sign=(".....g..g.....", "....g....g....", "oooooooooooooo", "oPPPPPPPPPPPPo", "oPkPPkPkkkkPPo", "oPkkPkPkPPkPPo", "oPkPkkPkPPkPPo", "oPkPPkPkkkkPPo", "oPPPPPPPPPPPPo", "oooooooooooooo", ".............."),
+    note1=NOTE,
+    flat=("..............", "..oooooooooo..", ".oCCCCCCCCCCo.", ".oCPBPBPBPBCo.", ".oCBPBPBPBPCo.", ".oCPBPBPBPBCo.", ".oCCCCCCCCCCo.", ".occccccccccoo", ".oPPPkkkccccco", ".occccccccccoo", "..oooooooooo.."),
+    note2=NOTE,
+    note3=NOTE)

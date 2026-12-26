@@ -86,6 +86,23 @@ func (p *Profile) beaten(area string) bool {
 	return slices.Contains(p.Challenges, area+"/"+bossKey)
 }
 
+// Beaten reports whether an area was won once.
+func (p *Profile) Beaten(a *Set) bool { return p.beaten(a.ID) }
+
+// Freed counts the areas of a world that were won once, with its finale.
+func (p *Profile) Freed(w *World) int {
+	n := 0
+	for _, a := range w.Areas {
+		if p.beaten(a.ID) {
+			n++
+		}
+	}
+	if w.Finale.Set != nil && p.beaten(w.Finale.ID) {
+		n++
+	}
+	return n
+}
+
 // Spot tells what the map shows of a spot.
 func (p *Profile) Spot(s *Spot) SpotState {
 	switch a := s.Area(); {

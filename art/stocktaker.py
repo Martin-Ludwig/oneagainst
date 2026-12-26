@@ -57,4 +57,8 @@ def lamb(c, at, k=1., step=0, F=np.eye(3)):
     for z in (-1, 1): c.tube([q((10, 19, 4 * z)), q((9, 17, 8 * z))], [1.8 * k, 1 * k], 'soot'); c.dot(q((17.4, 19, 2.4 * z)), 1 if k < .9 else 2, 2, hexc('ffffff'))
 
 
-def frames(): return moves(REST, reach=46, top=92, low=26, step=10, jump=5, heavy=.5, sink=5, down=dict(handN=(48, 14, 26), handF=(46, 22, -20), aimN=4.))
+def frames():
+    """He always nods off a little, and somebody may lull him to sleep for good."""
+    F = moves(REST, reach=46, top=92, low=26, step=10, jump=5, heavy=.5, sink=5, down=dict(handN=(48, 14, 26), handF=(46, 22, -20), aimN=4.))
+    F['nap'] = [F['down'][2] | dict(sleep=i / 4) for i in range(4)]
+    return F
