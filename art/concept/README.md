@@ -8,3 +8,4 @@
 - `stage.py`: setzt Ebenen und Figuren so zusammen wie das Spiel.
 - `arc5.py`: die Bilder zum fünften Akt (Achtung, Spoiler: Martin nichts davon zeigen). Es braucht die Ebenen aus `python3 art/scene_depot.py`, die erst beim Einbau eingecheckt werden. Was beim Umsetzen erhalten bleiben muss, steht in den Notizen im Projektordner.
 - `august.py`: die Bilder zum sechsten Akt (Achtung, Spoiler: Martin nichts davon zeigen). Es braucht die Ebenen aus `python3 art/scene_august.py`, die erst beim Einbau eingecheckt werden. Die Notizen dazu liegen ebenfalls im Projektordner.
+- `rounds.py`: die Bilder zum siebten und achten Akt (Achtung, Spoiler: Martin nichts davon zeigen). Es braucht die Ebenen aus `python3 art/scene_rounds.py`, für `whitecap` auch die aus `python3 art/scene_august.py`. Beide werden erst beim Einbau eingecheckt. Die Notizen dazu liegen ebenfalls im Projektordner.
