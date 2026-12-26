@@ -35,6 +35,50 @@ def topiary():
         [('beaten', T('down', 2)), ('better so', T('down', 3)), ('later', T('urchin'))]], k=3, back=BACK, width=2700)
 
 
+def twins():
+    T = functools.partial(of, 'twins')
+    line_up(f'{OUT}/the-twins.png', [[('at rest', T()), ('Tug, start', T('wind', 2)), ('Tug', T('slash')), ('Long Sleeve, start', T('raise', 3)), ('Long Sleeve', T('final', 1))], [('sleeve around both', T('wrapped', 0)), ('it ladders', T('wrapped', 1)), ('almost gone', T('wrapped', 2)), ('below half', T('torn')), ('hit', T('hurt'))],
+        [('Standing Ovation', T('ovation', 0)), ('claps', T('ovation', 1)), ('beaten', T('down', 2)), ('they laugh', T('down', 3)), ('later', T('two'))]], k=3, back=BACK, width=3500)
+
+
+def speaker():
+    T = functools.partial(of, 'speaker')
+    line_up(f'{OUT}/madam-speaker.png', [[('at rest', T()), ('Little Bell, start', T('wind', 2)), ('Little Bell', T('slash')), ('Motion Carried, start', T('raise', 3)), ('Motion Carried', T('final', 1))], [('speechless with joy', T('joy', 0)), ('hit', T('hurt')), ('Standing Ovation', T('ovation', 0)), ('claps', T('ovation', 1)), ('beaten', T('down', 3))]], k=3, back=BACK, width=3100)
+
+
+def nod():
+    T = functools.partial(of, 'thenod')
+    line_up(f'{OUT}/the-nod.png', [[('at rest', T('idle', 4)), ('nods', T('idle', 1)), ('Bob, start', T('wind', 2)), ('Bob', T('slash')), ('Agreement, start', T('raise', 3)), ('Full Agreement', T('final', 1))], [('nods fast', T('fast', 1)), ('nods fast', T('fast', 2)), ('crooked, once', T('crook1')), ('crooked, twice', T('crook2')), ('three times', T('crook3')), ('hit', T('hurt'))],
+        [('Standing Ovation', T('ovation', 0)), ('claps', T('ovation', 1)), ('beaten', T('down', 2)), ('asleep', T('down', 3))]], k=3, back=BACK, width=3900)
+
+
+FOES = (('Hedge Clipper', 'clipper', 'Evenest Clipper'), ('Turnip', 'turnip', 'Oldest Turnip'), ('Yes-Bird', 'yesbird', 'Politest Yes-Bird'), ('Doorbell', 'ringer', 'Loudest Doorbell'), ('Raised Hand', 'raisedhand', 'Highest Hand'))
+
+
+def foes():
+    P = (('at rest', 'idle', 0), ('strike, start', 'wind', 2), ('strike', 'slash', 0), ('big, start', 'raise', 3), ('big', 'final', 1), ('hit', 'hurt', 0), ('Ovation', 'ovation', 0), ('claps', 'ovation', 1), ('beaten', 'down', 3))
+    line_up(f'{OUT}/gegner.png', [[(n if t == 'at rest' else t, of(m, a, i)) for t, a, i in P] + [(lead, of(m, 'idle', 0, big=1.))] for n, m, lead in FOES], k=3, back=BACK, width=3900)
+
+
+def old(name, an='idle', i=0):
+    if name != 'hopper': return of(name, an, i)
+    import hopper; k, q = hopper.frames('hopper')[an][i]; _, _, ox, oy = hopper.KINDS['hopper']['size']; im = hopper.draw((k, q))[0]; return im, ox, im.shape[0] - oy
+
+
+OLD = (('Hopper', 'hopper'), ('Garden Gnome', 'gnome'), ('Mirror Monkey', 'monkey'), ('Paper Stack', 'paperstack'))
+
+
+def known():
+    """The four who come back clap as well."""
+    line_up(f'{OUT}/alte-gegner-klatschen.png', [[q for n, m in OLD[j:j + 2] for q in ((n, old(m)), ('Ovation', old(m, 'ovation', 0)), ('claps', old(m, 'ovation', 1)))] for j in (0, 2)], k=3, back=BACK, width=2700)
+
+
+def shapes():
+    """Only the outlines: the new ones beside those who come back."""
+    def black(q): im = np.array(q[0]); im[..., :3] = (24, 28, 52); return im, *q[1:]
+    line_up(f'{OUT}/silhouetten.png', [[(n, black(of(m))) for n, m, _ in FOES], [(n, black(old(m))) for n, m in OLD], [('Topiary', black(of('topiary'))), ('Topiary', black(of('topiary', 'tea'))), ('The Twins', black(of('twins'))), ('Madam Speaker', black(of('speaker'))), ('The Nod', black(of('thenod', 'idle', 4)))]], k=3, back='c4dcd0', width=2700)
+
+
 # ---------------------------------------------------------------- the signs of the fight
 
 def hands(big=True, apart=0.):
@@ -69,7 +113,7 @@ def put(s, rows, x, y, k, ink=False):
             if ch != ' ' and y + j * k >= 0: s.a[y + j * k:y + j * k + k, x + i * k:x + i * k + k] = hx(INK if ink else TONE[ch])
 
 
-STAND = 'town'                                                                        # until the places of this act are painted
+STAND = 'evenplot'
 
 
 def moment(foe, title, n, ring, hp, him=None, her=None, big=False, clapped=1, ghost=False, top=74, place=None):
@@ -85,6 +129,16 @@ def fight():
     q = np.concatenate([x.a for x in a], 1); q = np.concatenate([q, grey(q)], 0); s = Stage(*q.shape[1::-1]); s.a = q.astype(np.float32); s.save(f'{OUT}/anzeigen-klatschen.png', 1)
 
 
+PLACES = dict(garten=(('evenplot', 'turnip', None), ('evenplot_wild', 'clipper', None)), strasse=(('evenstreet', 'ringer', None), ('evenback', 'yesbird', None)), saal=(('evenhall', 'raisedhand', None), ('evenhall', 'speaker', 'evenhall_votes_far'), ('evenrail', 'raisedhand', None), ('evenrail', 'paperstack', 'evenrail_votes_far')), finale=(('evenbed', 'thenod', None),))
+
+
+def place(name):
+    """A place as it is, and in the second row in grey."""
+    import story; a = []
+    for p, foe, far in PLACES[name]: s = story.place(p, rays=.35, far=far); s.a = s.a.astype(np.float32); s.sprite(*riva(), 112, 282, 2, shadow=.3); s.sprite(*tau(), 184, 290, 2, shadow=.3); s.sprite(*of(foe, 'raise' if far and foe == 'speaker' else 'idle', 3), 456, 290, 2, shadow=.3); a.append(s.a.astype(np.float32))
+    q = np.concatenate(a, 1); q = np.concatenate([q, grey(q)], 0); s = Stage(*q.shape[1::-1]); s.a = q.astype(np.float32); s.save(f'{OUT}/ort-{name}.png', 1)
+
+
 def dials():
     """The hands in their real size and three times larger, in color and in grey."""
     s = Stage(620, 150); s.a[:] = hx('3c6c60'); s.a = s.a.astype(np.float32)
@@ -97,7 +151,7 @@ def still(n, *a, name=None): import story_evenfield; getattr(story_evenfield, n)
 
 
 SCENES = {}
-JOBS = dict(ships=ships, topiary=topiary, dials=dials, fight=fight)
+JOBS = dict(ships=ships, topiary=topiary, dials=dials, fight=fight, foes=foes, twins=twins, speaker=speaker, nod=nod, known=known, shapes=shapes) | {f'ort_{n}': functools.partial(place, n) for n in PLACES}
 
 
 def one(n): (JOBS | SCENES)[n]()

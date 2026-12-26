@@ -33,4 +33,4 @@ def draw(p):
     return f.finish(MATS, near, near, far)
 
 
-def frames(): return moves(REST, reach=26, top=42, low=11, step=9, jump=5, heavy=.7)
+def frames(): return moves(REST, reach=26, top=42, low=11, step=9, jump=5, heavy=.7) | dict(ovation=[REST | dict(handN=(25, 33, 3 + 11 * k), handF=(25, 33, -3 - 11 * k), eyes='shut', sway=.5 * k, glow=.0, phase=.2 * k) for k in (1, 0, 1, 0)])            # in Evenfield everybody claps
