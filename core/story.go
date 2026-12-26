@@ -16,6 +16,7 @@ type Slide struct {
 	Reply  []string      // what is said after that instead, and only Button is left. Without it both go on
 	Asks   string        // saves which of the two was pressed under this key: never rename it
 	After  string        // the key of such a question. The answer is added to the name of the picture
+	Beaten string        // an area: once its boss is beaten, the picture is another one, with "_too" in its name
 	Stands time.Duration // it cannot be left before, for what has to be quiet
 }
 
@@ -41,6 +42,9 @@ func (p *Profile) told(s Slide) Slide {
 			a = firstAnswers[s.After]
 		}
 		s.Key += "_" + a
+	}
+	if s.Beaten != "" && p.beaten(s.Beaten) {
+		s.Key += "_too"
 	}
 	return s
 }
@@ -114,7 +118,7 @@ func (p *Profile) visits() []Scene {
 			due = append(due, s)
 		}
 	}
-	return due
+	return append(due, deliveries[:p.delivered()]...)
 }
 
 // untold are those of the scenes that are new to the player and no part of another one of them.

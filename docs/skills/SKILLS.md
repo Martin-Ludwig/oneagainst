@@ -1,6 +1,6 @@
 # The Adventures of Tau & Riva: Skills
 
-139 Skills in 22 Sets, 159 Stufen (so viele Bilder), 76 Gegner. Alles baut auf denselben 16 Zuständen auf, deshalb bleibt jeder Skill reine Datei.
+149 Skills in 24 Sets, 170 Stufen (so viele Bilder), 82 Gegner. Alles baut auf denselben 16 Zuständen auf, deshalb bleibt jeder Skill reine Datei.
 
 Als Erstes bauen: **Basic + Fire**. Die Reihenfolge danach steht am Ende.
 
@@ -10,14 +10,14 @@ Diese Datei entsteht aus `skills.json` (`python3 render.py`). Dort ändern, hier
 
 | Slot | Regel | Auswahl |
 |---|---|---|
-| 1 | Autoangriff. Kostet nie etwas, gibt Kraft | 25 |
-| 2 | Heilt immer, manchmal mit Schaden. Kosten frei | 26 |
-| 3 und 4 | Alles andere | 88 |
+| 1 | Autoangriff. Kostet nie etwas, gibt Kraft | 27 |
+| 2 | Heilt immer, manchmal mit Schaden. Kosten frei | 28 |
+| 3 und 4 | Alles andere | 94 |
 
-- **Combo:** denselben Skill mehrmals hintereinander benutzen. 125 Skills haben keine, 8 haben zwei Stufen, 6 haben drei oder vier.
+- **Combo:** denselben Skill mehrmals hintereinander benutzen. 134 Skills haben keine, 9 haben zwei Stufen, 6 haben drei oder vier.
 - **Bleibt oben:** die letzte Stufe wiederholt sich, solange man dranbleibt.
 - **Passiv:** 24 Skills wirken schon dadurch, dass sie ausgerüstet sind, und haben trotzdem einen Knopf.
-- **Sofort:** 34 Skills laufen ohne Balken, dafür mit Abklingzeit (CD).
+- **Sofort:** 37 Skills laufen ohne Balken, dafür mit Abklingzeit (CD).
 
 ## Vokabular
 
@@ -1045,6 +1045,82 @@ Ein Strandbad, in dem die Zeit am letzten Julitag steht.
 | **Beach Ball**<br>Ein Wasserball, der den Boden nie ganz berührt | 115 Leben<br>30 % Power<br>0,45 s Pause | Volley, Kick | Unterbricht gern |
 | Boss: **The Lifeguard**<br>Ein Seehund auf einem Hochsitz | 265 Leben<br>44 % Power<br>0,4 s Pause | Blade, Belly Flop, Towel Snap | Nach jedem Pfiff gehört die Reihe dem anderen |
 
+## Kitchen
+
+**Warm und schwer: heilen, abwarten, und dann die Pfanne.**
+
+Farben: `#F09A48` `#FFF0C8` `#5C7CA8` `#20202C`
+
+| Skill | Slot | Zeit, Kraft | Text im Spiel |
+|---|---|---|---|
+| **Ladle** | 1 Auto<br>Einzeln | 0,65 s<br>Kraft +1 | One whack with the ladle for 8.<br>*Link: A burning foe takes 3 more.* |
+| **Second Helping** | 2 Heilung<br>Einzeln | 1 s<br>Kraft −3<br>CD 12 s | Heal 20.<br>*Next: A hit heals 6.* |
+| **Cast Iron** | 3/4 Frei<br>Einzeln | 1,2 s<br>Kraft −5 | Hit for 27 and crack its armour.<br>*Next: A hit adds 2 Burn.* |
+| **Pot Lid** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −1<br>CD 8 s | Shield 12 at once.<br>*Next: A hit does 5 more.* |
+| **Leftovers** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −2<br>CD 10 s | Gain 1 Rage.<br>*This fight: Heals 2 every 4 seconds.* |
+
+**Was man beim Treffer sieht**
+
+- **Ladle:** Die Kelle trifft mit einem hellen Klang, ein Tropfen Suppe spritzt.
+- **Second Helping:** Eine zweite Schüssel dampft in den Händen, warmes Licht steigt auf.
+- **Cast Iron:** Eine schwere Pfanne kracht herunter, der Boden bebt, am Rand glüht sie nach.
+- **Pot Lid:** Ein Topfdeckel schnellt vor die beiden und klingt nach.
+- **Leftovers:** Ein Bissen aus der Dose, die Augen leuchten.
+
+**Synergien**
+
+- Cast Iron + Ladle: Die Pfanne lässt Glut zurück, und die Kelle trifft sie härter
+- Ladle + Ember Fists: Jede Quelle für Burn macht die Kelle stärker
+
+### Area: Crumbly Corner
+
+Ein Haus mit zwei Türen und einer Backstube, warmes Licht, blauer Regen davor.
+
+| Gegner | Werte | Skills | Trick |
+|---|---|---|---|
+| **Dumpling**<br>Ein zugedrehter Teigbeutel mit zwei Augen | 125 Leben<br>30 % Power<br>0,6 s Pause | Blade, Second Helping | Heilt sich: den großen Zug für danach sparen |
+| **Whisk**<br>Ein Stiel mit bauchigem Drahtkopf, der nie stillsteht | 110 Leben<br>30 % Power<br>0,4 s Pause | Quick Jab, Kick | Viele schnelle Züge: rechtzeitig den Schild |
+| Boss: **The Old Oven**<br>Breit, auf vier kurzen Beinen, die Klappe ist sein Mund | 285 Leben<br>37 % Power<br>0,45 s Pause | Ladle, Cast Iron, Pot Lid | Wird jede Sekunde heißer, bei offener Klappe kühlt ihn jeder Zug |
+
+## Crystal
+
+**Ein Riss, ein Nachklang: kleine Züge bereiten den nächsten vor.**
+
+Farben: `#9C7CE0` `#C8FFF4` `#38B0A8` `#181430`
+
+| Skill | Slot | Zeit, Kraft | Text im Spiel |
+|---|---|---|---|
+| **Chisel** | 1 Auto<br>2er-Combo | 0,5 / 0,8 s<br>Kraft +1 / +1 | A tap for 5 and a blow for 10.<br>*Link: A cracked foe takes 3 more.* |
+| **Salt Bath** | 2 Heilung<br>Einzeln | 1 s<br>Kraft −2<br>CD 11 s | Heal 18.<br>*Next: A hit slows the foe for 3 seconds.* |
+| **Geode** | 3/4 Frei<br>Einzeln | 1 s<br>Kraft −4 | Throw it at the foe for 17.<br>*Next: It opens: a hit does 14 more.* |
+| **Tuning Fork** | 3/4 Frei<br>Einzeln | 0,4 s<br>Kraft −2<br>CD 4 s | Hit for 6 and crack its armour.<br>*Link: A slowed foe takes 6 more.*<br>*Next: Any other skill gives 1 energy.* |
+| **Call Back** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −3<br>CD 10 s | Shield 8 at once.<br>*This fight: An early finish hits for 3.* |
+
+**Was man beim Treffer sieht**
+
+- **Chisel**
+  - *Chisel:* Ein kurzer Schlag, ein Splitter springt ab.
+  - *Split:* Der zweite Schlag spaltet, Splitter fliegen im Bogen.
+- **Salt Bath:** Weiße Kristalle steigen wie Blasen um die beiden auf.
+- **Geode:** Eine graue Kugel trifft und bekommt einen leuchtenden Riss.
+- **Tuning Fork:** Die Gabel summt, Ringe laufen durch den Gegner.
+- **Call Back:** Ein Ruf läuft als Ring um die beiden und bleibt dort.
+
+**Synergien**
+
+- Salt Bath + Tuning Fork: Wer langsam ist, hört die Gabel besser
+- Chisel + Heavy Swing: Risse machen den zweiten Schlag härter
+
+### Area: Singing Caves
+
+Dunkles Violett und Türkis, Kristalle nur am Rand.
+
+| Gegner | Werte | Skills | Trick |
+|---|---|---|---|
+| **Glimmer**<br>Ein kantiger Stein mit winzigen Flügeln | 105 Leben<br>27 % Power<br>0,55 s Pause | Quick Jab, Geode | Sein großer Zug kommt früh: unterbrechen |
+| **Tuner Bat**<br>Hängt kopfüber, Ohren wie eine Stimmgabel | 120 Leben<br>27 % Power<br>0,55 s Pause | Blade | Stiehlt Energie: vorher ausgeben |
+| Boss: **The Echo**<br>Ein offener Mund aus Staubringen, zwei Ohren aus Kristall | 280 Leben<br>28 % Power<br>0,45 s Pause | Chisel, Tuning Fork | Der letzte Zug, den es hört, kommt schwächer zurück |
+
 ## Balance
 
 Rechengröße: 1 Punkt = 1 Schaden. Ein Skill darf wert sein:
@@ -1121,6 +1197,8 @@ Geordnet nach neuen Regeln: Jedes Set braucht möglichst wenig, was der Code noc
 | 20 | **Hundred Doors**<br>Doorstep Pass, Rang 15, 5 Ebenen | nichts | Sechster Akt, erstes Gebiet: nur Daten. |
 | 21 | **Carrot Trade**<br>Carrot Market, Rang 15, 5 Ebenen | nichts | Sechster Akt, zweites Gebiet: nur Daten. |
 | 22 | **Last Swim**<br>The Last of July, Rang 15, 5 Ebenen | nichts | Sechster Akt, drittes Gebiet: nur Daten. |
+| 23 | **Kitchen**<br>Crumbly Corner, Rang 16, 10 Ebenen | nichts | Siebter Akt: nur Daten. |
+| 24 | **Crystal**<br>Singing Caves, Rang 16, 10 Ebenen | nichts | Achter Akt: nur Daten. |
 
 ## Noch offen
 

@@ -57,6 +57,9 @@ func (h *hud) road(r *core.Run, road *core.Road, b core.Button, in float32) {
 		d.heap(x, y+223, 200, 26, in)
 		d.fall(x, y+222, 220, 120, in)
 	}
+	if d := sceneryOf(r.Area.Place).drift; road.Drifted && d.dims.A > 0 {
+		box(x-140, y+70, 280, 156, with(ink, 0.55*in))
+	}
 	h.text(road.Foe.Name, x, y+230, 3, 0.5, with(rl.White, in))
 	if !road.Drifted {
 		h.text(core.TextEasier, x, y+266, 2, 0.5, with(ivory, in))

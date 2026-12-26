@@ -255,7 +255,7 @@ func TestTheFinaleIsForEverybody(t *testing.T) {
 // The drifted roads are for those who want more, not the usual way.
 func TestDriftedAreasAreWinnable(t *testing.T) {
 	const runs = 60
-	for _, a := range augustAreas {
+	for _, a := range slices.Concat(augustAreas, roundsAreas) {
 		for i, least := range []int{10, 45, 57} {
 			b := bots[i]
 			b.drifts = true

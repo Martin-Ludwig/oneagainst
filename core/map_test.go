@@ -271,7 +271,7 @@ func stops(w *World) []*Spot {
 
 func TestStopsLieOnTheRoadAndHoldSomething(t *testing.T) {
 	for i := range Worlds {
-		road, at := Worlds[i].road()
+		road, at, _ := Worlds[i].road()
 		for _, s := range stops(&Worlds[i]) {
 			k := at[slices.IndexFunc(Worlds[i].Spots, func(o Spot) bool { return o.Key == s.Key })]
 			if road[k] != s.At {

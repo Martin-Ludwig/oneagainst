@@ -82,7 +82,7 @@ def stamps():
     yy, xx = grid(); m = (np.abs(yy - 392 - 3 * np.sin(xx / 20)) < 5) & (xx > 520); s.a[m] = hx('e8f4ff'); s.a = s.a.astype(np.float32); dark(s, 352, 394, .14); return s
 
 
-def glass():
+def glass(him=tau, her=riva):
     """Outside it snows against the panes, and inside it is the first of August."""
     s = Stage(); yy, xx = grid(); s.a[:] = ramp(yy / 330, [(0, '0c1434'), (.55, '24346c'), (1, '5470ac')]); r = np.random.default_rng(4)
     for _ in range(80): x, y = r.uniform(0, 640), r.uniform(0, 210); rect(s, x, y, x + 2, y + 2, 'c8d8ff')
@@ -96,7 +96,7 @@ def glass():
     for i in range(12): c.tube([(-5 + 3 * np.sin(i), 6 + 7 * i, 3.4), (1 + 3 * np.sin(i), 7 + 7 * i, 3.4)], [.8], 'edge')
     for a in np.linspace(-.4, 3.54, 9): d = np.array([np.cos(a), np.sin(a), 0]); tip = np.array([0, 88, 0]) + d * (46, 26, 0) - (0, 15, 0); mid_ = np.array([0, 88, 0]) + d * (26, 24, 0) + (0, 5, 0); c.tube(bezier([(0, 88, 0), mid_, tip], 11), [2, 1.4, .5], 'green'); [c.tube([p, p + np.array([4 * np.cos(a), -9, 2 * j])], [1.7, .5], 'green', new=k % 3 == 0) for k, p in enumerate(bezier([(0, 88, 0), mid_, tip], 11)[2:]) for j in (-1, 1)]
     for i in range(24): x = q.uniform(-92, 92); y = q.uniform(4, 26); c.blob((x, y, 6), 2.2, ('candy', 'sun', 'white', 'carrot')[i % 4])
-    s.sprite(*done(c), cx, y1 - 4, 2); big(s, figure('hopper', 'idle', 0), 262, y1 - 6, 1); big(s, tau('rest'), 408, y1 + 2, 2); big(s, riva('rest'), 470, y1 + 2, 2, True)
+    s.sprite(*done(c), cx, y1 - 4, 2); big(s, figure('hopper', 'idle', 0), 262, y1 - 6, 1); big(s, him('rest'), 408, y1 + 2, 2); big(s, her('rest'), 470, y1 + 2, 2, True)
     out = ~inside; s.a[out & (yy < y1 + 12)] = np.where((yy < y1 + 12)[..., None], keep, s.a)[out & (yy < y1 + 12)]
     rim = inside & ~(((xx - cx) / (w - 7)) ** 2 + ((yy - y0) / 105) ** 2 < 1) & (yy <= y0) | (np.abs(np.abs(xx - cx) - w + 3) < 5) & (yy > y0) & (yy < y1); bars = inside & ((np.abs((np.abs(xx - cx) + 28) % 56 - 28) < 2) | (np.abs(yy - y0) < 3) | (np.abs(yy - 262) < 2)); s.a[bars] = s.a[bars] * .25 + hx('f0fff8') * .75; s.a[rim] = hx('f4fffc')
     sheen = inside & (np.abs((xx + yy * .8) % 210 - 20) < 9); s.a[sheen] = s.a[sheen] * .82 + .18; rect(s, cx - w - 14, y1 - 4, cx + w + 14, y1 + 10, '8ca4cc'); rect(s, cx - w - 14, y1 - 4, cx + w + 14, y1, 'f4faff'); s.a = s.a.astype(np.float32)

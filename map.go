@@ -55,6 +55,10 @@ func (h *hud) worldMap(g *core.Game, m *core.Map, view *scene) {
 			h.shine(float32(s.At.X), float32(s.At.Y)-16, 190, 190, with(gold, 0.15+0.75*float32(int(now*2)%2)))
 		}
 	}
+	if s := m.Spot(); m.Quiet > 0 { // everything holds its breath, and the hero listens
+		box(0, 0, screenWidth, mapHeight, with(ink, 0.35))
+		rippling(float32(s.Stop.At.X), float32(s.Stop.At.Y), 1)
+	}
 	h.spotName(p, m)
 	if painted {
 		drawAround(view.shadow, x, y+12, 56, 18, 0, rl.White)
@@ -142,6 +146,12 @@ var mapLives = map[string]struct {
 	drift  float32 // where the wind takes it
 	lights []mapLight
 }{
+	"rounds": { // both doors of the bakery, the ship and the caves
+		lights: []mapLight{
+			{124, 200, 110, 0.4, rl.Color{R: 255, G: 190, B: 110, A: 255}},
+			{512, 180, 130, 0.3, rl.Color{R: 150, G: 240, B: 225, A: 255}},
+		},
+	},
 	"green": {
 		smoke: []rl.Vector2{{X: 430, Y: 248}, {X: 454, Y: 236}}, drift: 22,
 		lights: []mapLight{
@@ -326,6 +336,12 @@ func (h *hud) stampMark(name string, x, y, z float32, c rl.Color) {
 // find shows what lies at a stop. Once it was looked at, it only stands there.
 func (h *hud) find(w *core.World, p *core.Profile, s *core.Spot, seen bool) {
 	x, y, tint := float32(s.Stop.At.X), float32(s.Stop.At.Y), rl.White
+	if s.Stop.Listen { // the map has thin rings there, and they move until somebody listened
+		if !seen {
+			rippling(x, y, 1)
+		}
+		return
+	}
 	if seen {
 		tint = rl.Color{R: 128, G: 124, B: 150, A: 255} // as dark as the land
 	} else {
@@ -342,6 +358,15 @@ func (h *hud) find(w *core.World, p *core.Profile, s *core.Spot, seen bool) {
 	}
 	diamond(x, y, 9, ink)
 	diamond(x, y, 6, tint)
+}
+
+// rippling are rings of sound around x, y that grow and fade.
+func rippling(x, y, strong float32) {
+	at := rl.Vector2{X: x, Y: y}
+	for i := range 3 {
+		q := mod(float32(rl.GetTime())*0.45+float32(i)/3, 1)
+		rl.DrawRing(at, 6+30*q, 8+32*q, 0, 360, 32, with(ringing, strong*(1-q)))
+	}
 }
 
 // twinkle is a small star at x, y that comes and goes.

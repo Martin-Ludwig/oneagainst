@@ -836,6 +836,24 @@
    "supplies": 9,
    "newVocabulary": [],
    "why": "Sechster Akt, drittes Gebiet: nur Daten."
+  },
+  {
+   "step": 23,
+   "set": "kitchen",
+   "rank": 16,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Siebter Akt: nur Daten."
+  },
+  {
+   "step": 24,
+   "set": "crystal",
+   "rank": 16,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Achter Akt: nur Daten."
   }
  ],
  "sets": [
@@ -2734,6 +2752,160 @@
     ],
     "look": "Ein Seehund auf einem Hochsitz",
     "trick": "Nach jedem Pfiff gehört die Reihe dem anderen"
+   }
+  },
+  {
+   "id": "kitchen",
+   "name": "Kitchen",
+   "playstyle": "Warm und schwer: heilen, abwarten, und dann die Pfanne.",
+   "palette": [
+    "#F09A48",
+    "#FFF0C8",
+    "#5C7CA8",
+    "#20202C"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "kitchen_iron",
+      "kitchen_ladle"
+     ],
+     "text": "Die Pfanne lässt Glut zurück, und die Kelle trifft sie härter"
+    },
+    {
+     "skills": [
+      "kitchen_ladle",
+      "fire_gloves"
+     ],
+     "text": "Jede Quelle für Burn macht die Kelle stärker"
+    }
+   ],
+   "area": {
+    "id": "crumbly_corner",
+    "name": "Crumbly Corner",
+    "look": "Ein Haus mit zwei Türen und einer Backstube, warmes Licht, blauer Regen davor."
+   },
+   "enemies": [
+    {
+     "id": "dumpling",
+     "name": "Dumpling",
+     "hp": 125,
+     "power": 30,
+     "pauseMs": 600,
+     "skills": [
+      "basic_blade",
+      "kitchen_helping"
+     ],
+     "look": "Ein zugedrehter Teigbeutel mit zwei Augen",
+     "trick": "Heilt sich: den großen Zug für danach sparen"
+    },
+    {
+     "id": "whisk",
+     "name": "Whisk",
+     "hp": 110,
+     "power": 30,
+     "pauseMs": 400,
+     "skills": [
+      "basic_jab",
+      "basic_kick"
+     ],
+     "look": "Ein Stiel mit bauchigem Drahtkopf, der nie stillsteht",
+     "trick": "Viele schnelle Züge: rechtzeitig den Schild"
+    }
+   ],
+   "guests": [
+    "bellows",
+    "toast"
+   ],
+   "boss": {
+    "id": "old_oven",
+    "name": "The Old Oven",
+    "hp": 285,
+    "power": 37,
+    "pauseMs": 450,
+    "skills": [
+     "kitchen_ladle",
+     "kitchen_iron",
+     "kitchen_lid"
+    ],
+    "look": "Breit, auf vier kurzen Beinen, die Klappe ist sein Mund",
+    "trick": "Wird jede Sekunde heißer, bei offener Klappe kühlt ihn jeder Zug"
+   }
+  },
+  {
+   "id": "crystal",
+   "name": "Crystal",
+   "playstyle": "Ein Riss, ein Nachklang: kleine Züge bereiten den nächsten vor.",
+   "palette": [
+    "#9C7CE0",
+    "#C8FFF4",
+    "#38B0A8",
+    "#181430"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "crystal_bath",
+      "crystal_fork"
+     ],
+     "text": "Wer langsam ist, hört die Gabel besser"
+    },
+    {
+     "skills": [
+      "crystal_chisel",
+      "basic_heavy"
+     ],
+     "text": "Risse machen den zweiten Schlag härter"
+    }
+   ],
+   "area": {
+    "id": "singing_caves",
+    "name": "Singing Caves",
+    "look": "Dunkles Violett und Türkis, Kristalle nur am Rand."
+   },
+   "enemies": [
+    {
+     "id": "glimmer",
+     "name": "Glimmer",
+     "hp": 105,
+     "power": 27,
+     "pauseMs": 550,
+     "skills": [
+      "basic_jab",
+      "crystal_geode"
+     ],
+     "look": "Ein kantiger Stein mit winzigen Flügeln",
+     "trick": "Sein großer Zug kommt früh: unterbrechen"
+    },
+    {
+     "id": "tuner_bat",
+     "name": "Tuner Bat",
+     "hp": 120,
+     "power": 27,
+     "pauseMs": 550,
+     "skills": [
+      "basic_blade"
+     ],
+     "look": "Hängt kopfüber, Ohren wie eine Stimmgabel",
+     "trick": "Stiehlt Energie: vorher ausgeben"
+    }
+   ],
+   "guests": [
+    "pebbler",
+    "soot_owl"
+   ],
+   "boss": {
+    "id": "echo",
+    "name": "The Echo",
+    "hp": 280,
+    "power": 28,
+    "pauseMs": 450,
+    "skills": [
+     "crystal_chisel",
+     "crystal_fork"
+    ],
+    "look": "Ein offener Mund aus Staubringen, zwei Ohren aus Kristall",
+    "trick": "Der letzte Zug, den es hört, kommt schwächer zurück"
    }
   }
  ],
@@ -9826,6 +9998,461 @@
      },
      "impact": "Ein Handtuch knallt wie eine Peitsche.",
      "icon": "A rolled turquoise towel cracking at its tip."
+    }
+   ]
+  },
+  {
+   "id": "kitchen_ladle",
+   "set": "kitchen",
+   "name": "Ladle",
+   "slot": "auto",
+   "text": "One whack with the ladle for 8.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Ladle",
+     "chargeMs": 650,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 8
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Die Kelle trifft mit einem hellen Klang, ein Tropfen Suppe spritzt.",
+     "icon": "A steel soup ladle with a drop at its rim.",
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "burn",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 3
+       }
+      ],
+      "text": "A burning foe takes 3 more."
+     }
+    }
+   ]
+  },
+  {
+   "id": "kitchen_helping",
+   "set": "kitchen",
+   "name": "Second Helping",
+   "slot": "heal",
+   "text": "Heal 20.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 12,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Second Helping",
+     "chargeMs": 1000,
+     "energy": -3,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 20
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 6
+       }
+      ],
+      "text": "A hit heals 6."
+     },
+     "impact": "Eine zweite Schüssel dampft in den Händen, warmes Licht steigt auf.",
+     "icon": "A full bowl with a second bowl under it, steam above."
+    }
+   ]
+  },
+  {
+   "id": "kitchen_iron",
+   "set": "kitchen",
+   "name": "Cast Iron",
+   "slot": "free",
+   "text": "Hit for 27 and crack its armour.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Cast Iron",
+     "chargeMs": 1200,
+     "energy": -5,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 27
+      },
+      {
+       "do": "apply",
+       "status": "cracked",
+       "amount": 1,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "burn",
+        "amount": 2,
+        "to": "foe"
+       }
+      ],
+      "text": "A hit adds 2 Burn."
+     },
+     "impact": "Eine schwere Pfanne kracht herunter, der Boden bebt, am Rand glüht sie nach.",
+     "icon": "A heavy black pan with a glowing rim."
+    }
+   ]
+  },
+  {
+   "id": "kitchen_lid",
+   "set": "kitchen",
+   "name": "Pot Lid",
+   "slot": "free",
+   "text": "Shield 12 at once.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 8,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Pot Lid",
+     "chargeMs": 0,
+     "energy": -1,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 12,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 5
+       }
+      ],
+      "text": "A hit does 5 more."
+     },
+     "impact": "Ein Topfdeckel schnellt vor die beiden und klingt nach.",
+     "icon": "A round pot lid held like a shield."
+    }
+   ]
+  },
+  {
+   "id": "kitchen_leftovers",
+   "set": "kitchen",
+   "name": "Leftovers",
+   "slot": "free",
+   "text": "Gain 1 Rage.",
+   "passive": null,
+   "lasting": {
+    "trigger": "interval",
+    "seconds": 4,
+    "if": null,
+    "effects": [
+     {
+      "do": "heal",
+      "amount": 2
+     }
+    ],
+    "text": "Heals 2 every 4 seconds."
+   },
+   "cooldown": 10,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Leftovers",
+     "chargeMs": 0,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "rage",
+       "amount": 1,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein Bissen aus der Dose, die Augen leuchten.",
+     "icon": "An open lunch box with half a dumpling."
+    }
+   ]
+  },
+  {
+   "id": "crystal_chisel",
+   "set": "crystal",
+   "name": "Chisel",
+   "slot": "auto",
+   "text": "A tap for 5 and a blow for 10.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Chisel",
+     "chargeMs": 500,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 5
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein kurzer Schlag, ein Splitter springt ab.",
+     "icon": "A chisel with a turquoise edge."
+    },
+    {
+     "name": "Split",
+     "chargeMs": 800,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 10
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Der zweite Schlag spaltet, Splitter fliegen im Bogen.",
+     "icon": "A chisel that splits a crystal in two.",
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "cracked",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 3
+       }
+      ],
+      "text": "A cracked foe takes 3 more."
+     }
+    }
+   ]
+  },
+  {
+   "id": "crystal_bath",
+   "set": "crystal",
+   "name": "Salt Bath",
+   "slot": "heal",
+   "text": "Heal 18.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Salt Bath",
+     "chargeMs": 1000,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 18
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "slow",
+        "amount": 3,
+        "to": "foe"
+       }
+      ],
+      "text": "A hit slows the foe for 3 seconds."
+     },
+     "impact": "Weiße Kristalle steigen wie Blasen um die beiden auf.",
+     "icon": "A stone basin with salt crystals and steam."
+    }
+   ]
+  },
+  {
+   "id": "crystal_geode",
+   "set": "crystal",
+   "name": "Geode",
+   "slot": "free",
+   "text": "Throw it at the foe for 17.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Geode",
+     "chargeMs": 1000,
+     "energy": -4,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 17
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 14
+       }
+      ],
+      "text": "It opens: a hit does 14 more."
+     },
+     "impact": "Eine graue Kugel trifft und bekommt einen leuchtenden Riss.",
+     "icon": "A plain grey stone with a crack, violet crystals inside."
+    }
+   ]
+  },
+  {
+   "id": "crystal_fork",
+   "set": "crystal",
+   "name": "Tuning Fork",
+   "slot": "free",
+   "text": "Hit for 6 and crack its armour.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 4,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Tuning Fork",
+     "chargeMs": 400,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 6
+      },
+      {
+       "do": "apply",
+       "status": "cracked",
+       "amount": 1,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "gain_energy",
+        "amount": 1
+       }
+      ],
+      "text": "Any other skill gives 1 energy."
+     },
+     "impact": "Die Gabel summt, Ringe laufen durch den Gegner.",
+     "icon": "A tuning fork with two rings of sound.",
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "slow",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 6
+       }
+      ],
+      "text": "A slowed foe takes 6 more."
+     }
+    }
+   ]
+  },
+  {
+   "id": "crystal_call",
+   "set": "crystal",
+   "name": "Call Back",
+   "slot": "free",
+   "text": "Shield 8 at once.",
+   "passive": null,
+   "lasting": {
+    "trigger": "early_finish",
+    "seconds": 0,
+    "if": null,
+    "effects": [
+     {
+      "do": "damage",
+      "amount": 3
+     }
+    ],
+    "text": "An early finish hits for 3."
+   },
+   "cooldown": 10,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Call Back",
+     "chargeMs": 0,
+     "energy": -3,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 8,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein Ruf läuft als Ring um die beiden und bleibt dort.",
+     "icon": "An open mouth and a ring that comes back to it."
     }
    ]
   }

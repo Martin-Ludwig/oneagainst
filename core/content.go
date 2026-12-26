@@ -379,6 +379,8 @@ var Gems = []Gem{
 	{Set: setByID("doors"), Stone: "Rock Crystal", Talk: "It looks like ice and never melts.", Text: "Slow for %d seconds", Effect: Effect{Do: doApply, Status: Slow, Amount: 2, To: byFoe}},
 	{Set: setByID("noses"), Stone: "Coral", Talk: "It has the colour of a very good nose.", Text: "%d rage", Effect: Effect{Do: doApply, Status: Rage, Amount: 1, To: bySelf}},
 	{Set: setByID("july"), Stone: "Citrine", Talk: "A bit of July got stuck in it.", Text: "%d burn", Effect: Effect{Do: doApply, Status: Burn, Amount: 1, To: byFoe}},
+	{Set: setByID("kitchen"), Stone: "Sunstone", Talk: "It stood next to an oven for years.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
+	{Set: setByID("crystal"), Stone: "Agate", Talk: "Hold it to your ear and be patient.", Text: "Haste for %d seconds", Effect: Effect{Do: doApply, Status: Haste, Amount: 2, To: bySelf}},
 }
 
 // The rules of the bar combat.
@@ -647,6 +649,8 @@ var scoutLines = map[string]string{
 	"doors":     "It was behind the ninth door, and I knocked.",
 	"noses":     "I paid two buttons and sneezed once.",
 	"july":      "A seal watched me the whole time.",
+	"kitchen":   "Both bakers say the tin was theirs.",
+	"crystal":   "I called for a tin, and one rolled out.",
 }
 
 // packLots is the loot table of the booster packs: how many lots a skill of each kind
@@ -665,6 +669,7 @@ var rareSkills = []string{
 	"square_blow", "alley_print", "office_stamp",
 	"parcel_heavy", "mail_return", "freight_express",
 	"doors_load", "noses_drop", "july_flop",
+	"kitchen_iron", "crystal_geode",
 }
 
 // Pieces is what the heroes wear, one piece for each skill of a loadout.
@@ -805,6 +810,7 @@ type Area struct {
 	Gold     int         // per enemy
 	Cold     int         // so much percent harder the foes strike until the player knows Burn
 	Teaches  Status      // the effect the player learns from the first victory, maybe none
+	Instead  string      // the key of a challenge that opens what comes next as well as the boss does, maybe none
 	Won      string      // what is written over a victory instead of the usual words
 	Lost     string      // the same for a defeat
 	Alone    bool        // one champion for each side: his partner only watches
@@ -826,7 +832,7 @@ type Area struct {
 func (a Area) Reward() int { return a.Gold * challengeGold }
 
 // allAreas lists every area in the order they unlock.
-var allAreas = slices.Concat(homeAreas, depotAreas, augustAreas)
+var allAreas = slices.Concat(homeAreas, depotAreas, augustAreas, roundsAreas)
 
 // homeAreas are those of the first four worlds.
 var homeAreas = []Area{
@@ -1035,7 +1041,7 @@ var (
 	duskAreas  = allAreas[6:9:9]
 	lowAreas   = allAreas[9:13:13]
 	caseAreas  = allAreas[13:16:16]
-	Areas      = allAreas[:22:22]
+	Areas      = allAreas[:24:24]
 )
 
 // finds are what the bosses give back, in the order of the areas. Those of the first world
@@ -1076,7 +1082,7 @@ var finds = slices.Concat([]Part{
 		Speaker: "Miss Beige", Line: "Nobody laughs at you when you are beige."},
 	{Key: "file", Area: "office", Name: "File", Clue: "Page 13, the fee: This page has been removed.",
 		Speaker: "The Archivist", Line: "I had it in my left cheek, it is a bit damp."},
-}, depotFinds, augustFinds)
+}, depotFinds, augustFinds, roundsFinds)
 
 // Parts are those of them that the ship needs.
 var Parts = finds[:shipParts:shipParts]
@@ -1086,7 +1092,8 @@ var Parts = finds[:shipParts:shipParts]
 var voices = []string{HeroName, PartnerName, textShip, TextTrader, TextSmith, textScout, "Another", "Baron Magpie", "Children", "Harbour Master", "Lookout", "Madame Hush", "Miller",
 	"Admiral Puddle", "Choir Leader", "Keeper", "Swimmer", "Inspector Stamp",
 	"Emil", "Old man", "Sign", "Board", "The Old Gavel", "Grandpa Hopper", "Full Bellows", "Oldest Zombie",
-	"Little one", "Postmaster Snail", "Visitor"}
+	"Little one", "Postmaster Snail", "Visitor",
+	"Baker", "Other baker", "Old Oven", "Echo", "Old woman"}
 
 // prologueKey is how it is saved that the prologue was seen. When the prologue has
 // changed so much that old players should see it once more, it gets another number.
@@ -1258,7 +1265,7 @@ var evenings = append([]lineOfDay{
 	{Key: "any_jar", Lines: []string{"Tau: Can your arm open this jar?", "Riva: It can, but the jar has to ask."}, When: (*Profile).settled},
 	{Key: "any_socks", Lines: []string{"Tau: My socks were not broken.", "Riva: One of them looked a little thoughtful."}, When: (*Profile).settled},
 	{Key: "any_dishes", Lines: []string{"Tau: I will do the dishes today.", "Riva: You said the same on Tuesday."}, When: (*Profile).settled},
-}, augustEvenings...)
+}, slices.Concat(augustEvenings, roundsEvenings)...)
 
 // mornings say where the supplies come from.
 var mornings = append([]lineOfDay{
@@ -1273,7 +1280,7 @@ var mornings = append([]lineOfDay{
 	{Key: "morning_clock", Lines: []string{"Riva: I mended a clock, and they paid in food."}, When: (*Profile).settled},
 	{Key: "morning_thanks", Lines: []string{"Tau: Somebody I said yes to says thank you."}},
 	{Key: "morning_cold", Lines: []string{"Ship: This stood in front of both of your doors."}, Averse: true},
-}, augustMornings...)
+}, slices.Concat(augustMornings, roundsMornings)...)
 
 // halfABlanket is what the two of them look like after lostInARow lost runs.
 var halfABlanket = Slide{Key: "doze"}
@@ -1318,7 +1325,7 @@ var caseVisits = slices.Concat([]Scene{
 		{Key: "stove", Lines: []string{"Tau: What was on page 13?", "Riva: Soup recipes, mostly."}},
 		{Key: "stove", Lines: []string{"Tau: Can we cook one of them?", "Riva: I would like that very much."}},
 	}},
-}, depotVisits, augustVisits)
+}, depotVisits, augustVisits, roundsVisits)
 
 // The openings of the areas say who waits there, what they want and why there is a fight.
 var (
@@ -1459,6 +1466,8 @@ var outfits = []outfit{
 	{scene: "august", figure: "hero_spade"},
 	{scene: "august", figure: "partner_vest", hers: true},
 	{scene: "glass", figure: "hero_knit"},
+	{scene: ovenHome.Key, figure: "hero_holder"},
+	{scene: echoHome.Key, figure: "partner_cave", hers: true},
 }
 
 // duskArrival is the first flight to Long Dusk.
@@ -1861,6 +1870,7 @@ var greenSpots = []Spot{
 		{"freight", "Miller: Even my well tastes of salt today."},
 		{"drawer", "Miller: Two bowls of soup, as you always say."},
 		{"noses", "Miller: Somebody ordered forty carrots."},
+		{"crystal", "Miller: I said hello, and the hill was polite."},
 		{"dawn", "Miller: I waved from the mill when you flew over."},
 		{"dawn", "Miller: I am glad that it is Tuesday again."},
 	}},
@@ -1910,6 +1920,7 @@ var greenSpots = []Spot{
 			{"doors", "Trader: I sold a snow shovel to a snow shovel."},
 			{"july", "Smith: The baby blows a whistle now."},
 			{"thaw", "Lookout: One white star has a green dot."},
+			{"kitchen", "Smith: I have never met an oven with feelings."},
 			{"dawn", "Lookout: I saw your ship fly past the moon."},
 			{"dawn", "Smith: The baby waved at your ship."},
 			{"dawn", "Trader: Bring me something rare when you fly."},
@@ -2155,6 +2166,7 @@ var Worlds = []World{
 	}},
 	depot,
 	august,
+	rounds,
 }
 
 // The boss rush, see rush.go.
@@ -2358,6 +2370,7 @@ const (
 	textNextRegion  = "Next page"
 	textLand        = "Land"
 	textAfterFinale = "After the finale of %s"
+	textAfterWorld  = "After %s"
 )
 
 var guideChart = guideText{"chart", "Star chart", "The name of a world on its map leads to the chart, and so does the ship."}
@@ -2379,7 +2392,7 @@ var Regions = []Region{
 	}},
 	{Name: "Far Stars", Planets: []Planet{
 		{Key: "august", At: Point{72, 306}, Veil: "small"},
-		{At: Point{152, 186}, Veil: "moon"},
+		{Key: "rounds", At: Point{152, 186}, Veil: "moon"},
 		{At: Point{238, 312}, Veil: "small"},
 		{At: Point{312, 150}, Veil: "small"},
 		{At: Point{352, 270}, Veil: "ring"},
@@ -2387,5 +2400,5 @@ var Regions = []Region{
 		{At: Point{436, 166}, Veil: "moon"},
 		{At: Point{548, 246}, Veil: "small"},
 		{At: Point{580, 126}, Veil: "small"},
-	}, Sites: []Site{{World: "august", Planet: 0}, {Planet: 1}, {Planet: 2}, {Planet: 3}, {Planet: 4}, {Planet: 5}, {Planet: 6}, {Planet: 7}, {Planet: 8}}},
+	}, Sites: []Site{{World: "august", Planet: 0}, {World: "rounds", Planet: 1}, {Planet: 2}, {Planet: 3}, {Planet: 4}, {Planet: 5}, {Planet: 6}, {Planet: 7}, {Planet: 8}}},
 }
