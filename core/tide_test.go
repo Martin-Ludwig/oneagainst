@@ -153,6 +153,10 @@ func TestTheKiteAnswersBigMoves(t *testing.T) {
 		_, r := atBoss(t, "storm")
 		e, hero := &r.Enemy, &r.Hero
 		hero.Bar = Bar{Move: big, Time: big.Time}
+		if hero.charging = 0; e.replies(hero) {
+			t.Error("answers the basic attack, which goes on by itself")
+		}
+		hero.charging = shoes
 		if busy {
 			e.Bar = Bar{Move: &SkillByID("storm_bolt").Stages[0], Time: time.Second}
 		}

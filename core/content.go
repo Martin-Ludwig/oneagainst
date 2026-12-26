@@ -573,7 +573,7 @@ var (
 	guideLoud    = guideText{"loud", "Loud moves", "A perfect, an interruption, a big move that hits and a follow-up that is used."}
 	guideTides   = guideText{"tides", "Tides", "At high tide all bars load faster, and at low tide big moves hit harder."}
 	guideStamps  = guideText{"stamps", "Stamped rules", "A rule on the floor holds for both until you finish a costly move early."}
-	guideRing    = guideText{"helpers", "Helpers at the ring", "Moves that land fill the sign beside you, perfect ones twice, and a full sign calls your helper."}
+	guideRing    = guideText{"helpers", "Helpers at the ring", "Skills that land and perfect moves fill the sign beside you, and a full sign calls your helper."}
 	guideHooks   = guideText{"hooks", "Loadouts", "A hook in the ship holds the skills of all pieces under one name."}
 	guideForks   = guideText{"forks", "Forks", "A drifted road has a stronger foe and more loot."}
 	guideGems    = guideText{"gems", "Gems", fmt.Sprintf("%d shards of a kind make a gem, which adds a small effect to a piece of equipment.", CutPrice)}
@@ -2278,7 +2278,7 @@ var Worlds = []World{
 	{ID: "dusk", Name: "Long Dusk", Areas: duskAreas, Finale: goodNight, Spots: duskSpots, After: "dawn", Rank: 6, Arrival: duskArrival, Meeting: lullaby, Ending: twoBowls, Table: "curtains", Blanket: halfABlanket, Host: Tale{
 		{"thieves", "Harbour Master", "There are thieves on my roof, put them to bed.", beatFoes(30, "shadow"), Reward{Gold: 100, Supplies: 4}, "All asleep in my hammock, one night, no charge."},
 		{"laughter", "Harbour Master", "Ask the fair who stole my bell.", beatFoes(30, "illusion"), Reward{Gold: 120, Supplies: 4}, "The children drew me a guest in slippers."},
-		{"slippers", "Harbour Master", "Get my bell out of the opera.", beLoud(150, "mesmer"), Reward{Gold: 140, Supplies: 4}, "My bell checked in to a jam jar, with a label."},
+		{"slippers", "Harbour Master", "Get my bell out of the opera.", beLoud(110, "mesmer"), Reward{Gold: 140, Supplies: 4}, "My bell checked in to a jam jar, with a label."},
 	}, Aims: Aims{
 		Fly:   "Fly to Long Dusk",
 		Find:  "Find 3 parts on Long Dusk",
@@ -2294,7 +2294,7 @@ var Worlds = []World{
 	}},
 	{ID: "low", Name: "Low Tide", Areas: slices.Concat(lowAreas, shelfAreas), Finale: bathTime, Spots: lowSpots, After: "hush", Rank: 8, Arrival: lowArrival, Meeting: bathMeeting, Ending: bathEnding, Table: "supper", Blanket: Slide{Key: "beam", Lines: []string{"Keeper: Just checking that you're home."}}, Tides: true, Host: append(Tale{
 		{"nets", "Keeper", "Count the puddles in the forest for me.", beatFoes(30, "forest"), Reward{Gold: 120, Supplies: 4}, "No puddles, and nine nets full of birds."},
-		{"dinner", "Keeper", "Knock at low tide and tell him dinner's ready.", knock(90, "earth"), Reward{Gold: 140, Supplies: 4}, "One plate still full, he asked what dinner is."},
+		{"dinner", "Keeper", "Knock at low tide and tell him dinner's ready.", knock(60, "earth"), Reward{Gold: 140, Supplies: 4}, "One plate still full, he asked what dinner is."},
 		{"ferry", "Keeper", "I had one ferry, see how she is in the ice.", beatFoes(30, "frost"), Reward{Gold: 160, Supplies: 5}, "Not one scratch, and still elegant."},
 		{"lamp", "Keeper", "There's one light above the clouds, who's there?", beatFoes(30, "storm"), Reward{Gold: 180, Supplies: 5}, "One captain, at home, so I'll clean the lamp."},
 	}, shelfTale...), Aims: Aims{
