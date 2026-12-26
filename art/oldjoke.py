@@ -52,4 +52,4 @@ def draw(p):
 def frames():
     F = moves(REST, reach=22, top=42, low=10, step=8, jump=3, heavy=.8); s = lambda t: np.sin(6.283 * t)
     in_moods(F, lambda m, t: dict(calm={}, glad=dict(lean=2 + 5 * s(2 * t), nod=-10, handN=(-2, 34, 20), aimN=110, clap=.5 + .5 * s(2 * t), handF=(5, 15, -10)), sour=dict(lean=17, squash=.94, nod=2, handN=(3, 14, 17), aimN=-60, handF=(3, 13, -10)))[m]); F['idle'] = F['calm']
-    F['raise'] = [q | dict(clap=1.) for q in F['raise']]; F['guard'] = [REST | dict(roll=1., lean=8 - 3 * i, handF=(14, 12 + i, -6)) for i in range(3)]; return F
+    F['raise'] = [q | dict(clap=1.) for q in F['raise']]; return F

@@ -607,7 +607,7 @@ var sleepers = map[string]sleeper{
 
 	"shore_tea":       {[]Status{Regen}, "Heal 16."},
 	"shore_driftwood": {[]Status{Regen}, "Shield 8."},
-	"picnic_sandwich": {[]Status{Regen}, "Heal 14."},
+	"picnic_sandwich": {[]Status{Regen}, "Heal 22."},
 	"fair_popcorn":    {[]Status{Regen}, "Heal 17."},
 }
 

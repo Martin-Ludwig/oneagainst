@@ -1,6 +1,7 @@
 // The act that leads back to The Rounds. PICNIC picks a part, several of them can run at once:
 // land (the way there), map, road (briefing and a run), home (what is told afterwards), smith and ants.
 // HITS, PACE and EVERY say how long it plays, how fast and how often it looks, AFTER how many pictures follow the fight.
+// TAPS are places to tap with the time until the picture, 0, 0 only waits.
 // ROAD=hard takes the taller grass, NIGHT=1 or 2 one of the nights, KEYS=1 plays with the keys of the handheld.
 const before = ['basic', 'fire', 'wild', 'ritual', 'clockwork', 'neon', 'dawn', 'shadow', 'illusion', 'mesmer', 'hush', 'forest', 'earth', 'frost', 'storm', 'bath', 'square', 'alley', 'office', 'ring', 'parcel', 'mail', 'freight', 'drawer', 'doors', 'noses', 'july', 'thaw', 'kitchen', 'crystal', 'shore', 'paint', 'skies'];
 const seen = ['prologue/2', 'visit', 'shadow', 'magpie', 'ending', 'mask', 'duo', 'dusk', 'parked', 'evening_lake', 'mayor', 'six', 'aria', 'tucked', 'steps', 'bunks', 'lullaby', 'bowls', 'low', 'bench', 'deep', 'chairs', 'bath', 'tide', 'dock', 'fist', 'nudge', 'whom', 'room', 'quarrel', 'promise', 'case', 'rollout', 'tipped', 'sandwich', 'suitcases', 'grey', 'thirteen', 'ring', 'verdict',
@@ -11,7 +12,7 @@ module.exports = async ({shot, tap, wait, save, page}) => {
   const EVERY = +process.env.EVERY || 2;
   let n = 0;
   const see = () => shot(`picnic-${part}${process.env.ROAD || ''}${process.env.NIGHT || ''}-${String(n++).padStart(2, '0')}`);
-  const go = async (x, y, ms = 900) => { await tap(x, y); await wait(ms); await see(); };
+  const go = async (x, y, ms = 900) => { if (x + y) await tap(x, y); await wait(ms); await see(); };
   const key = async (...names) => { for (const k of names) { await page.keyboard.press(k); await wait(400); } await see(); };
   const story = async (times, x = 320, y = 200) => { for (let i = 0; i < times; i++) { await wait(1300); await see(); await tap(x, y); } };
   await save({

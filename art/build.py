@@ -426,7 +426,8 @@ if __name__ == '__main__':
         states += [(nosedealer, '' if n == 5 else f'_{n}', nosedealer.frames(n), {}) for n in range(5, -1, -1)]
         states += [(dumpling, '_empty', {a: [p | dict(empty=1.) for p in ps] for a, ps in dumpling.frames().items()}, {})]
         states += [(crumbguard, '_big', {a: [p | dict(big=1.) for p in ps] for a, ps in crumbguard.frames().items()}, {})]
-        states += [(m, '_big', {a: [p | dict(big=1.) for p in ps] for a, ps in m.frames().items()}, {}) for m in (custardpie, oldjoke)]
+        states += [(custardpie, '_big', {a: [p | dict(big=1.) for p in ps] for a, ps in custardpie.frames().items()}, {})]
+        states += [(oldjoke, '_big', {a: [p | dict(big=1.) for p in ps] for a, ps in oldjoke.frames().items()}, {})]
         states += [(m, '', {a: ps for a, ps in m.frames().items() if a not in ('lit', 'bang', 'cloud', 'tell')}, {}) for m in (squib, straightman, oldlaugh)]  # the rest is for the stills
         states += [(oven, f'_{n}' if n else '', oven.frames(n / 4), {}) for n in range(5)]
         states += [(raincoat, '', raincoat.frames(), {}), (raincoat, '_town', raincoat.frames(town=1), {}), (paintpot, '', paintpot.frames(), {}), (paintpot, '_full', paintpot.frames(full=1.), {})]
