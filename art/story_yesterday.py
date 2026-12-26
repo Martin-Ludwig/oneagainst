@@ -444,7 +444,7 @@ def inlay():
     f32(s)
     for i in range(3):                                                                                                      # steam
         for j in range(24): y = 150 - 5 * j; x = 340 + 32 * i + 7 * np.sin(j * .5 + i); rect(s, x, y, x + 6, y + 6, 'fff0dc') if j % 7 else None
-    for x, y, c, crackd in ((84, 120, 'e8ecf4', 1), (74, 334, 'c8e0d4', 0), (560, 96, 'f4dcae', 0), (566, 332, 'e8ecf4', 0)):
+    for x, y, c, crackd in ((84, 120, 'e8ecf4', 1), (74, 334, 'c8e0d4', 0), (560, 96, 'f4dcae', 0)):
         d = np.hypot(xx - x, yy - y); s.a[np.hypot(xx - x - 8, yy - y - 10) < 62] *= .72; s.a[d < 60] = hx(c); s.a[d < 52] = hx(c) * .82; s.a[d < 46] = hx('e8a048'); s.a[np.hypot(xx - x + 12, yy - y + 14) < 11] = hx('fcd080')
         if crackd: [rect(s, x + 36 + 3 * j, y - 40 + 3 * j + 4 * (j % 2), x + 40 + 3 * j, y - 36 + 3 * j + 4 * (j % 2), '5c5468') for j in range(8)]
     f32(s); s.glow(330, 200, 640, 480, 'ffd8a0', .16); s.vignette(); dark(s, 430, 460, .3); return s
@@ -453,9 +453,16 @@ def inlay():
 def low_chair(c): c.hull((0, 4.4, 0), slab(17, 1.4, 11, .8), 'boards'); [c.tube([(x, 0, z), (x, 4, z)], [1.6], 'boards') for x in (-14, 14) for z in (-8, 8)]; [c.tube([(x, 4, -9), (x, 24, -11)], [1.7], 'boards') for x in (-14, 0, 14)]; [c.tube([(-14, y, -9.6 - .1 * (y - 4)), (14, y, -9.6 - .1 * (y - 4))], [1.6], 'boards') for y in (13, 19, 24)]
 
 
+def spare(s, x=556, y=186):
+    """A small shelf with the bowl that nobody has filled. No line says a word about it."""
+    rect(s, x - 34, y, x + 34, y + 6, 'a87048'); rect(s, x - 34, y, x + 34, y + 2, 'd8a070'); rect(s, x - 34, y + 6, x + 34, y + 8, '3c2834'); [rect(s, x + k, y + 8, x + k + 4, y + 16, '6c4438') for k in (-26, 22)]
+    for i, w in enumerate((18, 18, 17, 16, 15, 13, 11, 9)): rect(s, x - w, y - 18 + 2 * i, x + w, y - 16 + 2 * i, 'd8d8e4' if i else 'f4f0f0'); rect(s, x + w - 8, y - 18 + 2 * i, x + w, y - 16 + 2 * i, 'a8a8c0')
+    rect(s, x - 14, y - 18, x + 14, y - 16, '7c7c98'); rect(s, x - 8, y - 2, x + 8, y, 'b4b4c8'); f32(s)
+
+
 def beside():
     """One very low chair more. Whoever sits on it is on time."""
-    s = galley(); big(s, mouse('stand', 0, turn=16, nod=-8, handN=(13, 16, 5)), 196, 346, 3, True); big(s, snail('bare', 0, trail=None), 446, 340, 2); big(s, table(17, at=-11, knot=8), 326, 420, 3); steam(s, (294, 226)); f32(s); big(s, tau('sit', 0, nod=-2), 66, 418, 4); big(s, riva('sit', 0, nod=2), 586, 420, 4, True); s.glow(320, 250, 460, 280, 'ffc880', .22); s.vignette(); dark(s, 426, 454, .16); return s
+    s = galley(); spare(s); big(s, mouse('stand', 0, turn=16, nod=-8, handN=(13, 16, 5)), 196, 346, 3, True); big(s, snail('bare', 0, trail=None), 446, 340, 2); big(s, table(17, at=-11, knot=8, bowls=(-48, -30, 40)), 326, 420, 3); steam(s, (294, 226)); f32(s); big(s, tau('sit', 0, nod=-2), 66, 418, 4); big(s, riva('sit', 0, nod=2), 586, 420, 4, True); s.glow(320, 250, 460, 280, 'ffc880', .22); s.vignette(); dark(s, 426, 454, .16); return s
 
 
 def doorway(s):
@@ -477,7 +484,7 @@ def doorway(s):
 
 def arrived():
     """For the first time none of them leads out again."""
-    s = galley(); yy, xx = grid(); y0 = 330; f = noise(480, 640, 4, 2, 6); m = yy >= y0; z = 1 / np.clip((yy - y0 + 26) / 150, .1, 2); b = np.floor((xx - 320) * z / 60 + 40); s.a[m] = (hx('6c4c4c') * (1.16 - .10 * (b % 2) + .12 * (f - .5) - .3 * clip((yy - y0) / 150))[..., None])[m]; e = m & (np.abs(((xx - 320) * z / 60 + 40) % 1) < .04); s.a[e] = hx('3c2834'); rect(s, 0, y0 - 6, 640, y0, '3c2834'); f32(s)
+    s = galley(); spare(s); yy, xx = grid(); y0 = 330; f = noise(480, 640, 4, 2, 6); m = yy >= y0; z = 1 / np.clip((yy - y0 + 26) / 150, .1, 2); b = np.floor((xx - 320) * z / 60 + 40); s.a[m] = (hx('6c4c4c') * (1.16 - .10 * (b % 2) + .12 * (f - .5) - .3 * clip((yy - y0) / 150))[..., None])[m]; e = m & (np.abs(((xx - 320) * z / 60 + 40) % 1) < .04); s.a[e] = hx('3c2834'); rect(s, 0, y0 - 6, 640, y0, '3c2834'); f32(s)
     s.glow(330, 370, 660, 160, 'ffc880', .2)
     doorway(s)
     def matt(c): c.hull((0, .8, 0), slab(20, .8, 9, .4), 'crust'); [c.hull((x, 1.8, 0), slab(1, .3, 8), 'bake') for x in np.arange(-16, 17, 5)]
