@@ -66,7 +66,11 @@ func (h *hud) clock(f, foe *core.Fighter) {
 	diamond(x, y, 22, ink)
 	diamond(x, y, 19, edge)
 	diamond(x, y, 17, force)
-	h.text(strconv.Itoa(f.Energy), x, y-10, 3, 0.5, rl.White)
+	if f.Energy < 10 {
+		h.text(strconv.Itoa(f.Energy), x, y-10, 3, 0.5, rl.White)
+	} else { // or it hides the crystal
+		h.text(strconv.Itoa(f.Energy), x, y-7, 2, 0.5, rl.White)
+	}
 	h.pips(c.Skill, c.Stage, clockX, clockY+clockR+31, 1)
 	h.text(core.TextAuto, clockX, clockY+clockR+42, 2, 0.5, ivory)
 }
