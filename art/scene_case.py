@@ -3,13 +3,15 @@
 square   the first meadow, but a square of it is gone and graph paper shows beneath
 alley    the grey town: no red at all, not in the signs and not in the lights
 office   a room without an end, full of cabinets, just before closing time
+ring     the clearing where it all began, in the evening: the ship above it, and everybody in a queue
 """
 import sys
 import numpy as np
 import scene_low as low
+import ship
 from clock import drum
 from paper import DESK, feather
-from raster import bezier, crag, rot, slab
+from raster import bezier, crag, hexc, rot, slab
 from scene import C, W, clamp, noise, over, ramp
 from scene_low import H, XX, YY, finish, glow, put, sky, soft
 from tide import leaf
@@ -28,8 +30,11 @@ def paper(u, v, size, cell=1.):
 
 # ---------------------------------------------------------------- what is far away
 
-def far_square():
-    img = sky((0, '3c78bc'), (.3, '78b4dc'), (.55, 'c0e4e8'), (.74, 'f8f4d0'), (1, 'a8d088')); glow(img, 150, 90, 150, 'fff8d8', .22)
+DAY, EVENING = ((0, '3c78bc'), (.3, '78b4dc'), (.55, 'c0e4e8'), (.74, 'f8f4d0'), (1, 'a8d088')), ((0, '2c3470'), (.26, '6c5c9c'), (.48, 'd08c94'), (.66, 'ffc88c'), (1, 'a88c78'))
+
+
+def far_square(name='square'):
+    img = sky(*(DAY if name == 'square' else EVENING)); glow(img, 150, 90, 150, 'fff8d8', .22 if name == 'square' else .06)
     cl = noise(H * 2, W, 100, 5, 21)[::2]; img = over(img, np.broadcast_to(C('ffffff'), img.shape), clamp((cl - .52) * 6) * np.interp(YY, [0, 60, 150, 190], [.3, .8, .7, 0]))
     for x0, y0, a, n in ((548, 22, 6, 5), (612, 96, -5, 3)):                                                     # a piece of the sky is packed already
         u, v = (XX - x0) * np.cos(np.radians(a)) + (YY - y0) * np.sin(np.radians(a)), -(XX - x0) * np.sin(np.radians(a)) + (YY - y0) * np.cos(np.radians(a)); m = (u > 0) & (u < n * 14) & (v > 0) & (v < n * 11)
@@ -46,7 +51,15 @@ def far_square():
             if 260 < x < 470 and seed > 5: continue
             img[(np.abs(XX - x) < 1.6 * s) & (YY < f) & (YY > f - 12 * s)] = C('6c5040'); d = ((XX - x) / (8 * s)) ** 2 + ((YY - f + 17 * s) / (10 * s)) ** 2 + (t - .5) * .7; m = d < 1; img[m] = ramp(clamp(.5 + (x - XX) / 20 / s * -1 + (f - 17 * s - YY) / 22 / s), [(0, '2c6044'), (.6, '5ca04c'), (1, 'b8dc6c')])[m]
             img[(np.abs(XX - x - 4 * s) < 2.4 * s) & (np.abs(YY - f + 7 * s) < 1.6 * s)] = C('fffcf0')
-    finish(img, 'square')
+    if name == 'ring':
+        img[180:] *= C('d8a0a0') * 1.02; glow(img, 350, 196, 220, 'ffb060', .20); im = ship.finish(ship.ship(ship.ALL, turn=ship.TURN, legs=False, name=True))[:ship.ROW + 4]; x, y = 352 - 150, 158 - ship.ROW        # as high as on the very first evening
+        for j in range(im.shape[0]):
+            if not 0 <= y + j < H: continue
+            row = im[j].astype(float) / 255; w = min(row.shape[0], W - x); a = row[:w, 3:] * .92; img[y + j, x:x + w] = img[y + j, x:x + w] * (1 - a) + (row[:w, :3] * C('e8c0c0') * .86 + C('6c5080') * .10) * a
+    finish(img, name)
+
+
+def far_ring(): far_square('ring')
 
 
 def far_alley():
@@ -199,6 +212,32 @@ def plant(tag=0):
     return 44, 60, 22, 9, paint, None
 
 
+def waiting(kind, facing=1, thing=None):
+    """Somebody in the queue who looks at the ring. Some have brought something for the way."""
+    def paint(c):
+        coat, hat = (('red', 'cream'), ('navy', 'gold'), ('leaf', 'red'), ('coral', 'cream'), ('gold', 'navy'))[kind]; small = (1, 1.1, .74, 1.04, .9)[kind]; f = lambda x, *v: np.array((x * facing, *v), float) * small
+        for s in (-1, 1): c.tube([f(0, 9, 3 * s), f(0, 1.4, 3.4 * s)], [2.6, 2.4], 'dark')
+        c.tube([f(0, 8, 0), f(0, 22, 0)], [7, 5.4], coat); c.blob(f(1, 29, 0), 5.8 * small, 'skin')
+        if kind != 4: c.hull(f(.4, 32.6, 0), drum(.8, 8 * small, 14), hat); c.hull(f(.4, 36, 0), drum(3 * small, 5.4 * small, 14, 4.2 * small), hat)
+        else: c.blob(f(-1, 32, 0), (5.6, 4.4, 5.8), 'bark')
+        for s in (-1, 1): c.dot(f(6.2, 29.4, 2.2 * s), 1, 2, hexc('1c1230')); c.tube([f(0, 20, 5 * s), f(5, 14, 6 * s), f(8, 13, 2 * s)], [2.2, 1.8], coat)
+        if thing == 'number': c.hull(f(10, 15, 0), slab(3.4, 4.6, .5, .2), 'paper', R=rot('y', 60))
+        if thing == 'cake': c.hull(f(11, 13, 0), drum(2.4, 5, 12), 'cream'); c.hull(f(11, 16, 0), drum(.8, 5.2, 12), 'red')
+    return 34, 44, 24, 8, paint, None
+
+
+def called():
+    """The board has arrived at the number."""
+    def paint(c):
+        for x in (-20, 20): c.tube([(x, 0, 0), (x, 30, 0)], [1.8], 'black')
+        c.hull((0, 42, 0), slab(29, 14, 2.6, 1), 'black'); c.hull((0, 42, 2.8), slab(26, 11, .5, .2), 'green')
+        for i, n in enumerate('400'):
+            for j, line in enumerate({'4': ('101', '101', '111', '001', '001'), '0': ('111', '101', '101', '101', '111')}[n]):
+                for k, on in enumerate(line):
+                    if on == '1': c.hull((-13 + 11 * i + 2.8 * k, 48 - 3 * j, 3.6), slab(1.3, 1.4, .5, .1), 'spark')
+    return 72, 64, 36, 6, paint, None
+
+
 def tower(seed):
     """Work that is waiting."""
     def paint(c):
@@ -218,6 +257,9 @@ def bureau():
 
 low.PLACES |= {   # near and far air, darkest tone, tone in the shade, then what stands where
     'square': ('5c9c7c', 'b8dca8', '14302c', 'a8c0b0', [(oak, 24, .95, 1, 104), (oak, 700, .88, 2, 98), (oak, 136, .46, 3, 92), (oak, 520, .40, 4, 88), (rolls, 118, .60, 3), (rolls, 566, .52, 2), (rolls, 230, .34, 1), (luggage, 632, .70, 1), (luggage, 178, .42, 2), (tripod, 488, .44), (tripod, 84, .74), (stakes, 300, .30), (stakes, 430, .32), (stakes, 594, .62), (rolls, 380, .26, 2)]),
+    'ring': ('7c5c70', 'e8ac90', '20203c', 'c8a4a8', [(oak, 24, .95, 1, 104), (oak, 700, .88, 2, 98), (called, 566, .54)] + [(waiting, x, k, i, f, t) for x, k, i, f, t in (
+        (78, .66, 1, 1, None), (118, .60, 3, 1, 'number'), (152, .55, 2, 1, None), (184, .51, 0, 1, 'cake'), (214, .47, 4, 1, 'number'), (240, .44, 1, 1, None), (264, .41, 2, 1, None), (286, .39, 3, 1, None), (307, .37, 0, 1, None), (327, .35, 4, 1, None), (346, .33, 1, 1, None),
+        (366, .33, 3, -1, None), (386, .35, 2, -1, None), (407, .37, 1, -1, None), (429, .39, 0, -1, None), (453, .41, 4, -1, None), (479, .44, 3, -1, 'cake'), (504, .47, 2, -1, None), (628, .60, 1, -1, 'number'), (670, .66, 0, -1, None))]),
     'alley': ('787a88', 'c8c8cc', '20222c', 'b8b8c4', [(shop, 40, .80, 1), (shop, 690, .74, 2), (lights, 146, .62, 44), (lights, 566, .56, 44), (lights, 250, .36, 40), (lights, 470, .34, 40), (towers, 104, .76, 1), (towers, 616, .68, 2), (towers, 200, .42, 3), (ladder, 640, .52, 66), (ladder, 70, .54, 70), (lamp_grey, 180, .50), (lamp_grey, 526, .46), (towers, 420, .30, 2), (lights, 330, .28, 38)]),
     'office': ('3c6c5c', 'b4c090', '0c2020', 'b0b8a0', [(cabinets, 30, .92, 3), (cabinets, 698, .88, 3), (cabinets, 150, .50, 3), (cabinets, 566, .48, 4), (plant, 100, .74), (plant, 624, .72, 1), (plant, 206, .48), (plant, 502, .46), (plant, 262, .34), (plant, 450, .33), (bureau, 610, .54), (bureau, 96, .52), (tower, 170, .66, 1), (tower, 552, .62, 2), (tower, 300, .30, 3), (tower, 412, .29, 4)]),
 }
@@ -250,7 +292,14 @@ def floor_office(g):
     return img
 
 
-low.FLOORS |= {'square': floor_square, 'alley': floor_alley, 'office': floor_office}
+def floor_ring(g):
+    """The first meadow in the evening, and the ring is mown into it."""
+    pick, u, v = g['pick'], g['u'], g['v']; img = pick(.14 + .44 * g['fine'] + .3 * (g['big'] - .5) + .22 * g['pool'], '1c3034', '2c4838', '405c40', '5c7444', '84904c', 'b8ac5c')
+    q = np.hypot((g['xx'] - g['w'] / 2) / 128, (g['yy'] - g['line'] - 3) / 21); m = np.abs(q - 1) < .07; img[m] = pick(.45 + .5 * g['fine'], 'b8803c', 'f0b850', 'ffe090')[m]; img[q < .93] = img[q < .93] * .92
+    return img
+
+
+low.FLOORS |= {'ring': floor_ring, 'square': floor_square, 'alley': floor_alley, 'office': floor_office}
 
 
 # ---------------------------------------------------------------- in front of the lens, and the light
@@ -272,11 +321,11 @@ def front_office(s, r, a, b):
         for i in range(9): q = (i - 4) * 13; t = clamp((204 - s.yy) / (70 - abs(q) * .5)); s.put((np.abs(s.xx - x - q * t ** 1.4) < 6 * np.sin(t * np.pi * .94 + .1)) & (s.yy > 134 + abs(q) * .5), C(a) * .8 + C(b) * .3 * (i % 2))
 
 
-low.FRONTS |= {'square': front_square, 'alley': front_alley, 'office': front_office}
-low.NEAR |= {'square': ('143c28', '3c7c3c'), 'alley': ('20222c', '50525e'), 'office': ('0c2424', '245048')}
-low.RAYS |= {'square': ('fff8d0', 20, -20, 30, 9), 'alley': ('ffffff', 92, 20, 40, 14), 'office': ('fff4b8', 90, -10, 62, 8)}
+low.FRONTS |= {'ring': front_square, 'square': front_square, 'alley': front_alley, 'office': front_office}
+low.NEAR |= {'ring': ('1c2038', '4c4c50'), 'square': ('143c28', '3c7c3c'), 'alley': ('20222c', '50525e'), 'office': ('0c2424', '245048')}
+low.RAYS |= {'ring': ('ffc080', 90, -30, 50, 10), 'square': ('fff8d0', 20, -20, 30, 9), 'alley': ('ffffff', 92, 20, 40, 14), 'office': ('fff4b8', 90, -10, 62, 8)}
 
 if __name__ == '__main__':
-    mine = ('square', 'alley', 'office'); far = {'square': far_square, 'alley': far_alley, 'office': far_office}
+    mine = ('square', 'alley', 'office', 'ring'); far = {'ring': far_ring, 'square': far_square, 'alley': far_alley, 'office': far_office}
     for p in [a for a in sys.argv[1:] if a in mine] or mine:
         for t in [a for a in sys.argv[1:] if a not in mine] or ['far', 'mid', 'ground', 'near', 'rays']: far[p]() if t == 'far' else getattr(low, t)(p)

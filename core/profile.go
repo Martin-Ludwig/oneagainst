@@ -6,6 +6,7 @@ import (
 	"log"
 	"slices"
 	"strings"
+	"time"
 )
 
 // Profile is everything that stays between runs.
@@ -55,12 +56,17 @@ type Profile struct {
 	Achievements []string         `json:"achievements,omitempty"` // earned, as world/key
 	Tallies      map[string]Tally `json:"tallies,omitempty"`      // by world
 
+	// Rushes are the worlds that were once complete, with the best time against all bosses.
+	Rushes map[string]time.Duration `json:"rushes,omitempty"`
+
 	Acres Acres `json:"acres,omitzero"` // the free roam
 
 	// What is only counted so far.
 	Boosters  int `json:"boosters,omitempty"`  // packs opened
 	DummyHits int `json:"dummyHits,omitempty"` // moves of the hero that reached the dummy in the training
 	Defeats   int `json:"defeats,omitempty"`   // runs lost, without those that were given up
+
+	Answers []string `json:"answers,omitempty"` // to what scenes asked, see Slide.Asks
 
 	LostInARow int      `json:"lostInARow,omitempty"` // of them since the last victory
 	Day        Day      `json:"day"`
@@ -137,6 +143,9 @@ func (p *Profile) mend() {
 		if *m == nil {
 			*m = map[string]int{}
 		}
+	}
+	if p.Rushes == nil {
+		p.Rushes = map[string]time.Duration{}
 	}
 	if p.Tallies == nil {
 		p.Tallies = map[string]Tally{}

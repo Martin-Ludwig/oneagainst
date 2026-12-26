@@ -260,11 +260,25 @@ func leaves(s *core.Skill) string {
 	return ""
 }
 
-// effects writes what a skill does, then its passive and what it leaves behind, each with
+// linkOf is the link of s, nil if it has none.
+func linkOf(s *core.Skill) *core.Link {
+	for i := range s.Stages {
+		if k := s.Stages[i].Link; k != nil {
+			return k
+		}
+	}
+	return nil
+}
+
+// effects writes what a skill does, then its link, its passive and what it leaves behind, each with
 // a sign. It returns the next y.
 func (h *hud) effects(s *core.Skill, y, z, width float32) float32 {
 	light := rl.ColorLerp(hue(s.Color), rl.White, 0.3)
 	y = h.paragraph(s.Text, 16, y, z, 0, width, rl.White)
+	if k := linkOf(s); k != nil {
+		h.status(k.If.Status, 27, y+13, 22, rl.White)
+		y = h.paragraph(fmt.Sprintf(core.TextLink, k.Text), 46, y+4, 2, 0, width-30, light)
+	}
 	if s.Passive != nil {
 		h.mark("star", 25, y+22, 2, solid, light)
 		y = h.paragraph(s.Passive.Text, 46, y+4, 2, 0, width-30, light)

@@ -27,6 +27,7 @@ type scene struct {
 	glow, shadow, ring, star, slash, burst, props, vignette rl.Texture2D
 	crowd                                                   rl.Texture2D // of a finale, once it was needed
 	crowdOf                                                 string       // its name
+	cheer                                                   float32      // how glad the people around are
 	filled                                                  int          // how many buckets are full
 	hop                                                     float32      // from 1 to 0 after the last one was filled
 

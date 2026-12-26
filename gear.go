@@ -145,6 +145,9 @@ func (h *hud) equipment(g *core.Game, e *core.Equipment, view *scene) {
 	h.infoSign(20, 404, 11)
 	h.text(s.Name, 80, 351, 3, 0, light)
 	y := h.paragraph(s.Text, 80, 378, 2, 0, 366, rl.White)
+	if k := linkOf(s); k != nil {
+		y = h.paragraph(fmt.Sprintf(core.TextLink, k.Text), 80, y+3, 2, 0, 366, light)
+	}
 	if s.Passive != nil {
 		y = h.paragraph(s.Passive.Text, 80, y+3, 2, 0, 366, light)
 	}

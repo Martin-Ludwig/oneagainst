@@ -142,6 +142,9 @@ func (b *bot) value(f, foe *Fighter, i int) (total float64, energy int, takes ti
 				effects = append(effects, bonus.Effects...)
 			}
 		}
+		if m.Link != nil && holds(m.Link.If) {
+			effects = append(effects, m.Link.Effects...)
+		}
 		if f.follows(f.Waiting, &m, foe, b.early > 50) {
 			effects = append(effects, f.Waiting.Follow.Effects...)
 		}
@@ -181,12 +184,26 @@ func lasts(p *Passive, f, foe *Fighter) (total float64) {
 	return total
 }
 
+// reserve is the energy that nobody should spend on anything else: who has lost a lot of HP
+// keeps enough for the healing skill as soon as it is ready.
+func (b *bot) reserve(f *Fighter) int {
+	for _, c := range f.Chains {
+		if c.Skill.Slot == Heal && c.Cooldown < 2*time.Second && (f.MaxHP-f.HP)*4 > f.MaxHP {
+			return c.Skill.cost()
+		}
+	}
+	return 0
+}
+
 // next picks a skill that fills the bar.
 func (b *bot) next(f, foe *Fighter) int {
 	best, top := 0, 0.0
 	for i, c := range f.Chains {
 		total, energy, takes := b.value(f, foe, i)
 		if c.Skill.Instant() || c.Cooldown > 0 || f.Energy+energy < 0 || !f.CanPress(i) {
+			continue
+		}
+		if energy < 0 && c.Skill.Slot != Heal && f.Energy+energy < b.reserve(f) {
 			continue
 		}
 		if v := total / takes.Seconds(); v > top {
@@ -208,6 +225,9 @@ func (b *bot) instant(f, foe *Fighter) int {
 			continue
 		}
 		total, energy, _ := b.value(f, foe, i)
+		if !answers && energy < 0 && c.Skill.Slot != Heal && f.Energy+energy < b.reserve(f) {
+			continue
+		}
 		if total > 0.55*(3*float64(max(-energy, 0))+1.5*c.Skill.Cooldown.Seconds()) {
 			return i
 		}

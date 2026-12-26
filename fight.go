@@ -38,11 +38,12 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 		progress = view.morning
 	}
 	view.floor = func() { h.stamped(r.Stamps) }
+	view.gladly(r)
 	view.draw(hero, foe, progress)
 	view.floor = nil
 	h.shade()
 
-	if r.Outcome != core.Fighting && r.Roams() {
+	if r.Outcome != core.Fighting && r.Passes() {
 		text, z := core.TextVictory, float32(7)
 		if r.Outcome == core.Lost {
 			text = core.TextDefeated
@@ -62,8 +63,11 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	if r.Hall != nil {
 		view.audience(r.Hall, h)
 	}
-	if view.here.crowd == "buckets" {
+	switch view.here.crowd {
+	case "buckets":
 		view.buckets(r)
+	case "bigstamp":
+		view.approved(foe)
 	}
 	h.hidden = r.Enemy.Hides()
 	h.duel(view, hero, foe, r.Enemy.Overtime, g.Profile.Rank == 1)
@@ -93,7 +97,8 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	} else {
 		h.leave(0.6)
 		if show > 0 && r.Hall == nil {
-			h.trail(r.Area.Stages, r.Stage, 320, 28, 22, show)
+			stages, stage := r.Way()
+			h.trail(stages, stage, 320, 28, 22, show)
 			if r.Time > 0 { // for the challenges against the clock
 				h.text(core.Clock(r.Time), 578, 18, 3, 1, with(ivory, show))
 			}
@@ -188,7 +193,8 @@ func (h *hud) pause(alpha float32) {
 // paused lies over a fight that stands still. How far it is stays visible.
 func (h *hud) paused(r *core.Run) {
 	box(0, 0, screenWidth, screenHeight, with(ink, 0.78))
-	h.trail(r.Area.Stages, r.Stage, 320, 28, 22, 1)
+	stages, stage := r.Way()
+	h.trail(stages, stage, 320, 28, 22, 1)
 	h.text(core.Clock(r.Time), 620, 18, 3, 1, ivory)
 	h.text(core.TextPaused, 320, 88, 7, 0.5, rl.White)
 	goOn, giveUp := r.Buttons[0], r.Buttons[1]
@@ -405,6 +411,10 @@ func (h *hud) callout(f *core.Fighter, x, y, most float32) {
 			c := rl.ColorLerp(lightOf(from), rl.White, 0.25)
 			c.A = out.A
 			h.text(fmt.Sprintf(core.TextFollowed, from.Name), x-44, y+20, 3, 0, c) // beside the numbers
+		} else if l.Linked != 0 {
+			c := rl.ColorLerp(colorOf(l.Linked), rl.White, 0.25)
+			c.A = out.A
+			h.text(fmt.Sprintf(core.TextFollowed, l.Linked.Name()), x-44, y+20, 3, 0, c)
 		} else if l.TurnedOn {
 			h.text(core.TextTurnedOn, x, y+20, 2, 0.5, with(rl.White, float32(c.A)/255))
 		}
@@ -791,6 +801,10 @@ func (h *hud) skill(f, foe *core.Fighter, i int, x float32, names bool) {
 		h.shine(left+14, top+82, 90, 90, with(lightOf(from), 0.7))
 		h.framed(from.Skill, from.Stage, left+14, top+82, size, 2, rl.White, rl.White)
 	}
+	if s := f.Linked(i, foe); s != 0 && can { // an effect of another skill makes it stronger
+		h.shine(left+14, top+48, 80, 80, with(colorOf(s), 0.5+0.2*pulse(2)))
+		h.status(s, left+14, top+48, 28, rl.White)
+	}
 	if now.On { // its power lasts until the fight ends
 		h.shine(at, top+94, 130, 60, with(color, 0.6+0.2*pulse(1)))
 		h.mark("star", at, top+102, 2, solid, rl.White)
@@ -864,7 +878,9 @@ func (h *hud) energy(f *core.Fighter) {
 func (h *hud) result(g *core.Game, r *core.Run) {
 	in := smooth(float32(r.Ended) / float32(500*time.Millisecond))
 	if r.Outcome == core.Won {
-		if r.Area.Hall {
+		if r.Area.Won != "" {
+			h.text(r.Area.Won, 320, 52, 5, 0.5, with(rl.White, in))
+		} else if r.Area.Hall {
 			h.text(core.TextGoodNight, 320, 48, 7, 0.5, with(rl.White, in))
 		} else if r.Area.Duel { // nobody has won
 			h.text(fmt.Sprintf(core.TextGotAway, r.Area.Boss.Name), 320, 52, 5, 0.5, with(rl.White, in))
@@ -903,6 +919,9 @@ func (h *hud) result(g *core.Game, r *core.Run) {
 		last, z := core.TextRunLost, float32(3)
 		if r.Area.Duel && !r.Area.Hall { // the one who won has the last word
 			last, z = r.Area.Boss.Name+": "+core.TextMoreLots, 2
+		}
+		if r.Area.Lost != "" {
+			last, z = r.Area.Lost, 2
 		}
 		h.text(last, 320, 346, z, 0.5, with(rl.Color{R: 207, G: 198, B: 214, A: 255}, in))
 	}

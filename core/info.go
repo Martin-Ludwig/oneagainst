@@ -33,6 +33,7 @@ type Term struct {
 // The words besides the statuses.
 const (
 	termCombo     = "combo"
+	termLink      = "link"
 	termFollow    = "follow"
 	termPassive   = "passive"
 	termLasting   = "lasting"
@@ -168,6 +169,13 @@ func (s *Skill) terms(l lore) []Term {
 		for _, b := range s.Stages[i].Bonus {
 			condition(&b.If)
 			effects(b.Effects)
+		}
+	}
+	for i := range s.Stages {
+		if k := s.Stages[i].Link; k != nil {
+			word(termLink)
+			condition(&k.If)
+			effects(k.Effects)
 		}
 	}
 	passive := func(p *Passive, kind string) {

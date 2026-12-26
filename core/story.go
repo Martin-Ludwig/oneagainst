@@ -2,6 +2,7 @@ package core
 
 import (
 	"slices"
+	"strings"
 	"time"
 )
 
@@ -10,6 +11,38 @@ type Slide struct {
 	Key    string // names its picture
 	Lines  []string
 	Button string // what the player does to go on, maybe nothing
+
+	Other  string        // a second thing to do, maybe none
+	Reply  []string      // what is said after that instead, and only Button is left. Without it both go on
+	Asks   string        // saves which of the two was pressed under this key: never rename it
+	After  string        // the key of such a question. The answer is added to the name of the picture
+	Stands time.Duration // it cannot be left before, for what has to be quiet
+}
+
+// answer is how a question and what was pressed are saved.
+func answer(asks, label string) string { return asks + "/" + strings.ToLower(label) }
+
+// Answered is what the player chose when a scene asked, in small letters, or empty.
+func (p *Profile) Answered(asks string) string {
+	for _, a := range p.Answers {
+		if rest, ok := strings.CutPrefix(a, asks+"/"); ok {
+			return rest
+		}
+	}
+	return ""
+}
+
+// told is the slide with the picture that fits to what the player chose. Whoever was
+// never asked sees the first one.
+func (p *Profile) told(s Slide) Slide {
+	if s.After != "" {
+		a := p.Answered(s.After)
+		if a == "" {
+			a = firstAnswers[s.After]
+		}
+		s.Key += "_" + a
+	}
+	return s
 }
 
 // Scene is a part of the story that is told once.
@@ -26,12 +59,18 @@ func (p *Profile) saw(s Scene) bool { return p.has(s.Key) }
 
 func (p *Profile) has(scene string) bool { return slices.Contains(p.Seen, scene) }
 
-// Duo reports whether both heroes fight. Until the first finale has shown who the
-// other one is, he fights alone and uses all four pieces.
-func (p *Profile) Duo() bool { return p.saw(ending) }
+// met reports whether the first finale has shown who the other one is.
+func (p *Profile) met() bool { return p.saw(ending) }
 
-// alone is the opposite of Duo.
-func (p *Profile) alone() bool { return !p.Duo() }
+// Gone reports whether she has left. The next act has to bring her back here.
+func (p *Profile) Gone() bool { return p.saw(verdict) }
+
+// Duo reports whether both heroes fight. While he is alone he uses all four pieces.
+// Everything that shows or names her goes by this.
+func (p *Profile) Duo() bool { return p.met() && !p.Gone() }
+
+// alone reports whether he has not met her yet.
+func (p *Profile) alone() bool { return !p.met() }
 
 // outfit is what one of the two got in a scene.
 type outfit struct {
@@ -56,7 +95,7 @@ func (p *Profile) Outfits() (his, hers string) {
 
 // introductions are what has to be told before they fight side by side.
 func (p *Profile) introductions() []Scene {
-	if !p.Duo() {
+	if !p.met() {
 		return nil
 	}
 	return []Scene{unmasking, partners}
@@ -92,7 +131,9 @@ func (g *Game) tellOnce(scenes []Scene, then func()) {
 	scenes = p.untold(scenes)
 	var slides []Slide
 	for _, s := range scenes {
-		slides = append(slides, s.Slides...)
+		for _, slide := range s.Slides {
+			slides = append(slides, p.told(slide))
+		}
 	}
 	if len(slides) == 0 {
 		then()
@@ -118,11 +159,12 @@ type Story struct {
 	Now    int
 	Age    time.Duration // of the slide
 	then   func()
+	game   *Game
 }
 
 // showStory shows slides and goes on with then.
 func (g *Game) showStory(slides []Slide, then func()) {
-	s := &Story{Slides: slides, then: then}
+	s := &Story{Slides: slides, then: then, game: g}
 	s.layout()
 	g.Screen = s
 }
@@ -130,28 +172,58 @@ func (g *Game) showStory(slides []Slide, then func()) {
 // Slide is the one to see now.
 func (s *Story) Slide() Slide { return s.Slides[s.Now] }
 
+// early reports whether the slide still has to stay.
+func (s *Story) early() bool { return s.Age < max(slideAfter, s.Slide().Stands) }
+
 func (s *Story) layout() {
-	if label := s.Slide().Button; label != "" {
-		s.Buttons = []Button{{Label: label, Area: deedArea, Disabled: s.Age < slideAfter, Do: s.next}}
+	slide := s.Slide()
+	early := s.early()
+	if slide.Button != "" {
+		s.Buttons = []Button{{Label: slide.Button, Area: deedArea, Disabled: early, Do: func() { s.decide(slide.Button) }}}
+		if slide.Other != "" {
+			s.Buttons[0].Area = deedAreas[0]
+			s.Buttons = append(s.Buttons, Button{Label: slide.Other, Area: deedAreas[1], Disabled: early, Do: func() { s.decide(slide.Other) }})
+		}
 		return
 	}
 	if len(s.Slides) == 1 { // there is nothing to skip
-		s.Buttons = []Button{{Label: textContinue, Area: Rect{0, 0, 640, 480}, Disabled: s.Age < slideAfter, Do: s.next}}
+		s.Buttons = []Button{{Label: textContinue, Area: Rect{0, 0, 640, 480}, Disabled: early, Do: s.next}}
 		return
 	}
 	s.Buttons = []Button{ // the whole screen goes on
-		{Label: textContinue, Area: Rect{0, 72, 640, 408}, Disabled: s.Age < slideAfter, Do: s.next},
-		{Label: textSkip, Area: Rect{528, 0, 112, 72}, Disabled: s.Age < slideAfter, Do: s.skip},
+		{Label: textContinue, Area: Rect{0, 72, 640, 408}, Disabled: early, Do: s.next},
+		{Label: textSkip, Area: Rect{528, 0, 112, 72}, Disabled: early, Do: s.skip},
 	}
 }
 
-// deedArea is where the button for a deed lies that a story waits for.
-var deedArea = Rect{150, 392, 340, 76}
+// deedArea is where the button for a deed lies that a story waits for, deedAreas are
+// those for two.
+var (
+	deedArea  = Rect{150, 392, 340, 76}
+	deedAreas = [2]Rect{{40, 392, 272, 76}, {328, 392, 272, 76}}
+)
 
-// skip goes to the end, or to the next thing that the player has to do.
+// decide is what happens when a slide waits for a deed and the player does it.
+func (s *Story) decide(label string) {
+	slide := &s.Slides[s.Now]
+	if slide.Asks != "" && s.game.Profile.Answered(slide.Asks) == "" {
+		s.game.Profile.Answers = append(s.game.Profile.Answers, answer(slide.Asks, label))
+		s.game.save()
+	}
+	if label == slide.Other && len(slide.Reply) > 0 {
+		slide.Lines, slide.Other = slide.Reply, ""
+		s.Age, s.Selected = 0, 0
+		s.layout()
+		return
+	}
+	s.next()
+}
+
+// skip goes to the end, or to the next thing that the player has to do or that has to be
+// quiet.
 func (s *Story) skip() {
 	for i, slide := range s.Slides[s.Now:] {
-		if slide.Button != "" {
+		if slide.Button != "" || i > 0 && slide.Stands > 0 {
 			if i > 0 {
 				s.Now, s.Age = s.Now+i, 0
 			}
@@ -174,7 +246,7 @@ func (s *Story) next() {
 
 // Update handles one frame: input first, then time passes.
 func (s *Story) Update(in Input, dt time.Duration) {
-	if in.Back && s.Age >= slideAfter {
+	if in.Back && !s.early() {
 		s.skip()
 		return
 	}

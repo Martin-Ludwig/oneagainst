@@ -52,7 +52,7 @@ func (s *scene) wear(who **figure, wears *string, outfit string) {
 // changePlaces lets the one step forward whose move is on.
 func (s *scene) changePlaces(hero *core.Fighter, dt float32) {
 	p := &s.pair
-	p.both = hero.Duo
+	p.both = hero.Duo || hero.Watched
 	hers := p.ahead && p.both && !s.greeting.On()
 	if m := acting(hero); m != nil {
 		hers = hero.Hers(m)

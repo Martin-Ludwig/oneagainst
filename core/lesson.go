@@ -81,7 +81,7 @@ func (l lore) some(effects []Effect) []Effect {
 }
 
 // missing are the statuses that the moves of s need and l does not have. A
-// follow-up, a passive or a lasting power with them is only left out.
+// follow-up, a link, a passive or a lasting power with them is only left out.
 func (s *Skill) missing(l lore) []Status {
 	var out []Status
 	need := func(st Status) {
@@ -139,6 +139,9 @@ func (s *Skill) under(l lore) *Skill {
 			}
 		}
 		m.Bonus = bonus
+		if k := m.Link; k != nil && !(l.may(&k.If) && l.all(k.Effects)) {
+			m.Link, changed = nil, true
+		}
 		if f := m.Follow; f != nil && !(l.may(f.If) && l.all(f.Effects)) {
 			m.Follow, changed = nil, true
 		}

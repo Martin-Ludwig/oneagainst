@@ -62,6 +62,11 @@ Im Doc offen, so umgesetzt:
   - Sie beginnt, wenn der Skill zum ersten Mal wirkt. Noch einmal benutzen verstärkt sie nicht, sonst wäre wieder dreimal hintereinander das Beste. Ein verfehlter Zug schaltet sie nicht ein.
   - Ein Skill hinterlässt einen Folgeeffekt oder eine Dauerwirkung, nie beides. Grundangriffe haben keine.
   - Jeder Skill, den man ohne gelernte Effekte benutzen kann, hinterlässt schon etwas oder hat eine passive Wirkung (`TestSkillsLeaveSomethingFromTheStart`). Dafür nur Schaden, Heilung, Kraft und Prozente nehmen, keinen neuen Zustand.
+- **Links (seit 0.65.0):** Ein Zug kann mehr, solange ein Zustand wirkt, den ein anderer Skill bringt (`Link` in `core/skill.go`): Croc Bite beißt mit Rage fester, Fright unterbricht einen brennenden Gegner. Grund: Vorher lohnte fast jede Kombination gleich, weil 42 von 46 Folgeeffekten ohne Bedingung waren.
+  - Ein Link verbraucht nichts und ist nur ein Aufschlag. Kennt der Spieler den Zustand noch nicht, fehlt der Link, der Rest des Skills bleibt.
+  - Zu jedem Link gibt es in einem anderen Ausrüstungsstück einen Skill, der den Zustand bringt (`TestEveryLinkHasAPartner`).
+  - Anzeige: Das Zeichen des Zustands steht links auf dem Button, solange der Link wirkt. Nach dem Zug steht „+ Rage“ unter seinem Namen. Ansehen: `art/shots/links.js`.
+  - Jeder Helper zieht 7 % von den Treffern des Gegners ab, damit Skills mit Helfern auch schützen.
 - **Effekte kommen nach und nach (seit 0.34.0):** Am Anfang gibt es nur Schild. Der erste Sieg über einen Boss lehrt höchstens einen Effekt (`Area.Teaches`), danach erklärt ihn ein Bildschirm (`Lesson`). Grund: Wer alles gleichzeitig sieht, lernt nichts davon, und spätere Akte sollen noch etwas Neues haben.
 
   | Boss in | bringt |
@@ -99,7 +104,7 @@ Im Doc offen, so umgesetzt:
 
 **Nächte (seit 0.43.0):** Wer nach dem ersten Sieg über den Boss in ein Gebiet zurückkommt, trifft dort etwas anderes an (`core/night.go`, Listen als `nights` in `core/content.go`). Bisher haben Graveyard und Midnight Tower je drei, weil dort die meisten Wiederholungen anfallen: der Rang öffnet erst danach das nächste Gebiet.
 
-- **Abwechslung (seit 0.63.0):** Jedes Gebiet hat mindestens vier verschiedene Gegner, jede Nacht mindestens drei, und nie kommt derselbe zweimal hintereinander (`Run.another`). Gäste aus anderen Gebieten stehen in `Area.Guests` und haben dort eigene Kraft (`strong`). Ein Test zählt nach.
+- **Abwechslung (seit 0.67.0):** Jedes Gebiet hat mindestens vier verschiedene Gegner, jede Nacht mindestens drei, und nie kommt derselbe zweimal hintereinander (`Run.another`). Gäste aus anderen Gebieten stehen in `Area.Guests` und haben dort eigene Kraft (`strong`). Ein Test zählt nach.
 - Eine Nacht hat einen Namen, eigene Gegner (auch Gäste aus anderen Gebieten, wo es passt) und auf halbem Weg einen Champion mit mehr Leben und anderen Skills. Zahl der Kämpfe, Gold und Boss bleiben gleich, damit Tempo und Wirtschaft gleich bleiben.
 - Sie wechseln sich ab, nach der letzten kommt einmal der gewöhnliche Lauf (`Profile.Nights`). Der erste Besuch ist immer gewöhnlich.
 - `TestNightsAreFair` prüft, dass jede ungefähr so gut zu gewinnen ist wie ein gewöhnlicher Lauf.
@@ -172,8 +177,12 @@ Dazu gehören Bilder: die Karte (ein Maler wie `art/map_dusk.py`, angemeldet in 
 - Jeder Boss hat eine Eigenheit: gestreckt trifft mehr, zusammengezogen trifft weniger (`Fighter.Form`); wiederholte Skills prallen ab (`mimics`); ein Schrank steht nach einer Unterbrechung offen (`Fighter.Cabinet`).
 - Gemessen, Siege langsamer Spieler von 60: 50, 53 und 50. Durchschnittliche und gute gewinnen alle.
 - `Profile.Outfits` nennt die Kleidung für beide Figuren, neue Kleidung hängt an einer gesehenen Szene (`outfits` in `core/content.go`).
-- Das Finale fehlt noch, sein Platz auf der Karte ist mit `Spot.Soon` zu. Es kommt zusammen mit der fünften Welt.
-- **Bilder:** Landschaften `art/scene_case.py`, Dinge am Rand `art/desk.py`, Karte `art/map_case.py`, Standbilder `art/story_case.py`, blasse Gäste `art/grey.py` (nach jedem Neubau von `scrapcat`, `patchwork` oder `doorman` noch einmal laufen lassen). `CASE=<Teil> node art/shots/shoot.js dist/web /tmp/shots art/shots/case.js` geht alles durch.
+- **Das Finale** (`core/finale.go`) ist fertig, aber zu: Sein Platz auf der Karte ist mit `Spot.Soon` gesperrt, bis die fünfte Welt da ist, denn nach ihm fehlt Riva. `PREVIEW=1 web/build.sh` öffnet es zum Ansehen (`preview`), in den Tests macht es `withRing`. Wer die fünfte Welt baut, trägt Finale, Treffen und Ende fest in `Worlds` ein und löscht den Schalter.
+- `Area.Alone`: Tau kämpft allein und macht alle vier Züge, Riva schaut zu (`Hero.Watched`). `Area.Won` und `Area.Lost` ersetzen die Worte am Ende. Die Menge am Rand hüpft bei jedem Einspruch (`ring.go`).
+- `Profile.Gone` sagt, dass Riva fort ist, in allen Welten und auf allen Bildern. `Profile.Duo` fragt danach. Die fünfte Welt muss sie dort zurückholen.
+- **Antworten:** Eine Folie kann zwei Knöpfe haben (`Slide.Button`, `Slide.Other`). Mit `Asks` wird die erste Antwort gespeichert (`Profile.Answers`), und eine spätere Folie mit `After` zeigt das passende Bild. `Reply` antwortet, bevor es weitergeht, und `Stands` hält eine stille Folie fest. Die erste Frage ist, wer am Fenster schläft (`window`).
+- Gemessen im Finale: Langsame, durchschnittliche und gute Spieler gewinnen je 40 von 40, in 42, 29 und 23 s.
+- **Bilder:** Landschaften `art/scene_case.py`, Dinge am Rand `art/desk.py`, Karte `art/map_case.py`, Standbilder `art/story_case.py` und `art/story_verdict.py`, blasse Gäste `art/grey.py` (nach jedem Neubau von `scrapcat`, `patchwork` oder `doorman` noch einmal laufen lassen). `CASE=<Teil> node art/shots/shoot.js dist/web /tmp/shots art/shots/case.js` geht alles durch.
 
 **Schlafen:** Gegner der zweiten Welt fallen nicht um, sie schlafen ein (Animation `nap`). Der Night Mayor schläft bei halben HP kurz ein, und ein Treffer mit genug Schaden weckt ihn (`NapHit`, `core/twist.go`).
 
@@ -299,6 +308,10 @@ Dazu gehören Bilder: die Karte (ein Maler wie `art/map_dusk.py`, angemeldet in 
 - Seit 0.34.0 rechnen die Simulationen mit den Effekten, die man an der Stelle kennt. Cinder Works ist ohne Burn das leichteste Gebiet und wird mit Burn deutlich schwerer. Graveyard, Midnight Tower und Neon Alley schlagen dafür rund 10 bis 15 % schwächer zu.
 
 - Mit den Folgeeffekten (0.33.0) wurden alle Gebiete neu gemessen: durchschnittliche Spieler gewinnen überall 60 von 60 Läufen, Kämpfe dauern im Schnitt 9 bis 10,5 s (vorher 9 bis 10 s). Zahlen in diesem Dokument zu Schmied, Ausrüstung und Finale stammen von davor.
+- **Alle Builds messen (seit 0.65.0):** `go test ./core -run Builds -search -v -builds 1300 -in neon -bot 1` spielt ein Gebiet mit zufälligen Builds aus allen Skills, die man bis dahin finden kann, gegen so starke Gegner, dass etwa die Hälfte verliert. Es zeigt je Skill, wie viele Prozentpunkte er bringt, was Links mit Partner wert sind, und die besten Builds.
+  - Gemessen: Schild und Unterbrechung sind im Rüstungsplatz für durchschnittliche Spieler rund 20 bis 40 Punkte besser als reiner Schaden. Schadens-Skills sind dafür bis zu 25 % schneller, und mit einem Partner für ihren Link holen die meisten auf (Glitch −31 allein, −7 bis +25 mit Cracked). Pact und Flash bleiben riskante Skills.
+  - Der langsame Bot benutzt Unterbrechungen fast nie, deshalb sehen sie bei ihm zu schwach aus.
+  - Siege mit den ersten Skills von 60, langsame Spieler: Akt 1 60, 59, 59, 60, 49, 37, Akt 2 53, 50, 53, Akt 3 60, 53, 54, 35 (Thunder Mast vorher 23). Durchschnittliche gewinnen überall.
 - `go test ./core -run Pace -search -v` spielt den ganzen Akt mit 40 simulierten Spielern: Läufe, Kampfzeit und wie viele Läufe hintereinander nichts Neues bringen.
 - `go test ./core -run Balance -v` spielt jedes Gebiet mit simulierten Spielern: Siege, Kampfdauer, Bosszeit.
 - `go test ./core -run Turtles -v` vergleicht Loadouts, die sich schützen, mit angreifenden.
@@ -349,6 +362,15 @@ Offen:
 - Vorschlag: Gate schon ab 85 % statt 90 %. Beim Strike sind es heute 50 ms.
 
 Bilder neu erzeugen: `python3 art/build.py` (alle Figuren, rund zwei Minuten; mit Namen dahinter nur diese), `art/tin.py` (Brotdose, Nieten, Scrap Parts), `art/scene.py`, `art/scene_meadow.py`, `art/scene_cinder.py`, `art/scene_jungle.py`, `art/scene_graveyard.py`, `art/scene_tower.py` und `art/scene_neon.py` (Landschaft), `art/ui.py` (Zeichen), `art/font.py` (Schrift: EB Garamond aus `art/fonts`, kleine Größen im kräftigeren Schnitt), `art/gear.py` (Ausrüstung, Steine, Material), danach `gofmt -w atlas.go marks.go letters.go`. Eine Figur beim Zeichnen ansehen: `art/preview.py wick <Bild>`. Skill-Daten: `art/skilldata.py docs/skills/skills.json`. Skill-Bilder: `art/skills.py docs/skills/skills.json <Ordner>`, daraus `skills.png` nach `assets/` und `icons.go` ins Hauptverzeichnis.
+
+## Boss Rush
+
+Der Lohn für einen Akt, in dem nichts mehr offen ist (`core/rush.go`, `rush.go`). Der Eingang steht bei den Achievements eines Akts, sobald das Finale gewonnen ist, und öffnet bei 100 % (`Profile.Completion`). Einmal offen bleibt er offen, auch wenn später Skills dazukommen (`Profile.Rushes`).
+
+- Alle Bosse des Akts samt Finale nacheinander, jeder an seinem Ort und mit seinen Regeln, mit einem Lebensbalken. Start auf Level 7, nach jedem Boss kommen 40 % des Lebens zurück.
+- Gespeichert wird die beste Zeit. Der erste Sieg zahlt 500 Gold und ein Abzeichen auf der Karte. Der Eintritt kostet nichts.
+- Unter Options > Prototypes lässt sich der Boss Rush des ersten Akts nach dessen Finale ausprobieren, ohne Zeit und Gold.
+- Simuliert (`go test ./core -run RushBalance -search -v`, Start-Skills): Durchschnittliche Spieler gewinnen fast immer, langsame kommen bis zum zweiten Boss. Ein Sieg im ersten Akt dauert gemessen rund drei Minuten.
 
 ## Prototypen
 

@@ -196,6 +196,7 @@ const (
 	textHouseRules = "Inspector Stamp: House rules apply to both of us."
 	textTwoRules   = "Inspector Stamp: The second rule is on page two."
 	textDry        = "An empty stamp makes no rule."
+	textGone       = "There is a clean square where your friend sat."
 	TextObjection  = "Objection"
 	TextHighTide   = "High tide"
 	TextLowTide    = "Low tide"
@@ -229,6 +230,7 @@ const (
 	TextTooEarly   = "Too early"
 
 	TextFollow      = "Next: %s"
+	TextLink        = "Link: %s"
 	TextLasting     = "This fight: %s"
 	TextTurnedOn    = "For this fight"
 	TextFollowed    = "+ %s"
@@ -399,7 +401,7 @@ var statusRules = [statusCount]statusRule{
 	Veil:   {key: "veil", buff: true, clock: shared, lasts: 6 * time.Second, most: 1, amount: 50}, // percent on the next hit
 	Decoy:  {key: "decoy", buff: true, clock: forever, most: 3},                                   // each takes one move
 	Thorns: {key: "thorns", buff: true, clock: timed, most: 8, amount: 3},                         // HP for who hits it
-	Ally:   {key: "ally", buff: true, clock: own, lasts: 10 * time.Second, most: 3, tick: 3, every: 2 * time.Second},
+	Ally:   {key: "ally", buff: true, clock: own, lasts: 10 * time.Second, most: 3, tick: 3, every: 2 * time.Second, amount: 7},
 }
 
 // firstEffects are known from the start. The others are taught by the bosses, see
@@ -440,13 +442,14 @@ var statusTexts = [statusCount]string{
 	Veil:    "Your next hit within {time} seconds does {n}% more damage.",
 	Decoy:   "Each Decoy makes one attack of the foe miss.",
 	Thorns:  "Whoever hits you loses {n} HP.",
-	Ally:    "Each Helper strikes for {hp} every {every} seconds and stays for {time}.",
+	Ally:    "Each strikes for {hp} every {every} seconds, stays for {time} and takes {n}% off the hits of the foe.",
 }
 
 // termTexts explain the other words that skills use.
 var termTexts = map[string]struct{ name, text string }{
 	termCombo:     {"Combo", fmt.Sprintf("Use the skill again within %v seconds for its next move.", chainWindow.Seconds())},
 	termFollow:    {"Next", "Helps your next move and is used up by it. The same skill does not count."},
+	termLink:      {"Link", "Works while the effect in it is at work. Your other skills can bring that."},
 	termPassive:   {"Passive", "Works on its own while the skill is equipped."},
 	termLasting:   {"This fight", "Starts when you use the skill and works until the fight ends."},
 	termInterrupt: {"Interrupt", fmt.Sprintf("Stops what the foe is loading and dazes it, at most every %v seconds.", steadyTime.Seconds())},
@@ -475,6 +478,7 @@ var guideFights = []guideText{
 	{Key: termBig},
 	{Key: termInterrupt},
 	{Key: termFollow},
+	{Key: termLink},
 	{Key: termPassive},
 	{Key: termLasting},
 	{Key: termBuff},
@@ -534,42 +538,42 @@ var sleepers = map[string]sleeper{
 	"basic_heavy":  {[]Status{Cracked}, "One huge blow for 30."},
 	"fire_sear":    {[]Status{Burn}, "Heal 18."},
 	"fire_sunfall": {[]Status{Burn}, "Call down a small sun for 42 damage."},
-	"fire_ash":     {[]Status{Thorns}, "Shield 18."},
+	"fire_ash":     {[]Status{Thorns}, "Shield 16."},
 	"wild_claw":    {[]Status{Bleed}, "Gets stronger while you keep it up."},
 	"wild_wolves":  {[]Status{Bleed}, ""},
-	"wild_croc":    {[]Status{Bleed}, "Bite for 24."},
-	"wild_shell":   {[]Status{Thorns}, "Shield 18."},
+	"wild_croc":    {[]Status{Bleed}, "Bite for 26."},
+	"wild_shell":   {[]Status{Thorns}, "Shield 16."},
 	"ritual_bell":  {[]Status{Ally}, "One slow toll."},
-	"ritual_meal":  {[]Status{Ally}, "Heal 18."},
+	"ritual_meal":  {[]Status{Ally}, "Heal 20."},
 	"ritual_ward":  {[]Status{Weak}, "Hit for 10 and Shield 16."},
 	"clock_rewind": {[]Status{Haste}, "Heal 14. Cooldowns run 4 seconds shorter."},
-	"clock_shell":  {[]Status{Thorns}, "Shield 18."},
+	"clock_shell":  {[]Status{Thorns}, "Shield 16."},
 	"neon_rail":    {[]Status{Cracked}, "Hit for 28. With 10 energy: 10 more."},
-	"neon_glitch":  {[]Status{Decoy}, "Hit for 14."},
+	"neon_glitch":  {[]Status{Decoy}, "Hit for 21."},
 
 	"shadow_dagger": {[]Status{Blind}, "Two quick cuts."},
 	"shadow_sip":    {[]Status{Veil}, "Hit for 10 and heal 12."},
 
 	"illusion_shard":  {[]Status{Decoy}, "One quick throw."},
-	"illusion_tea":    {[]Status{Decoy}, "Heal 15."},
-	"illusion_door":   {[]Status{Blind}, "Hit for 8. Cracks armour."},
+	"illusion_tea":    {[]Status{Decoy}, "Heal 19."},
+	"illusion_door":   {[]Status{Blind}, "Hit for 18. Cracks armour."},
 	"illusion_mirage": {[]Status{Decoy}, "Hit for 24."},
 
 	"mesmer_whip":   {[]Status{Hex}, "Three lashes."},
-	"mesmer_fright": {[]Status{Weak}, "Hit for 10. During a big move: 24 more."},
-	"mesmer_calm":   {[]Status{Slow}, "Hit for 8 and remove a buff."},
+	"mesmer_fright": {[]Status{Weak}, "Hit for 19. During a big move: 24 more."},
+	"mesmer_calm":   {[]Status{Slow}, "Hit for 17 and remove a buff."},
 
-	"forest_sap":   {[]Status{Regen}, "Heal 14."},
-	"forest_bloom": {[]Status{Regen}, "Heal 18."},
-	"forest_roots": {[]Status{Slow}, "Interrupts and hits for 9."},
+	"forest_sap":   {[]Status{Regen}, "Heal 20."},
+	"forest_bloom": {[]Status{Regen}, "Heal 22."},
+	"forest_roots": {[]Status{Slow}, "Interrupts and hits for 14."},
 	"forest_oak":   {[]Status{Regen}, "A tree falls for 28."},
 
 	"earth_slide": {[]Status{Slow}, "Three rocks hit for 9 each."},
 
-	"frost_breath": {[]Status{Weak}, "Hit for 9. Slow for 4 seconds."},
+	"frost_breath": {[]Status{Weak}, "Hit for 17. Slow for 4 seconds."},
 
-	"storm_rain": {[]Status{Regen}, "Heal 8. Finished early: heal 6 more."},
-	"storm_eye":  {[]Status{Haste}, "Hit for 17."},
+	"storm_rain": {[]Status{Regen}, "Heal 18. Finished early: heal 6 more."},
+	"storm_eye":  {[]Status{Haste}, "Hit for 20."},
 }
 
 // What goes first when only some can be removed.
@@ -731,7 +735,7 @@ const dummyPause = 5 * time.Second
 
 func init() {
 	dummySwing.link()
-	for _, s := range slices.Concat(magpieSkills, keeperSkills, divaSkills, hushSkills, puddleSkills, gavelSkills, []*Skill{captainKite}) {
+	for _, s := range slices.Concat(magpieSkills, keeperSkills, divaSkills, hushSkills, puddleSkills, stampSkills, gavelSkills, []*Skill{captainKite}) {
 		s.link()
 	}
 	setByID("clockwork").Boss.own = keeperSkills
@@ -761,6 +765,9 @@ type Area struct {
 	Gold     int         // per enemy
 	Cold     int         // so much percent harder the foes strike until the player knows Burn
 	Teaches  Status      // the effect the player learns from the first victory, maybe none
+	Won      string      // what is written over a victory instead of the usual words
+	Lost     string      // the same for a defeat
+	Alone    bool        // one champion for each side: his partner only watches
 	Duel     bool        // only one fight, against somebody who gets away
 	Hall     bool        // it is fought before an audience, see Hall
 	Guests   []EnemyKind // old friends from other areas who fight here as well
@@ -786,7 +793,7 @@ var allAreas = []Area{
 		{"boss", beatBoss("Locust")},
 		{"perfects", perfectsInARow(5)},
 		{"poison", foeHas(9, Poison, "Poison")},
-		{"stops", stopBigMoves(6)},
+		{"stops", stopBigMoves(5)},
 		{"healthy", winHealthy(80)},
 	}},
 	{Set: setByID("fire"), Cold: 30, Supplies: 2, Rank: 2, Stages: 10, Gold: 8, Words: []string{
@@ -841,7 +848,7 @@ var allAreas = []Area{
 		{"time", winWithin(75 * time.Second)},
 		{"set", winWithSet("clockwork")},
 	}},
-	{Set: setByID("neon"), Teaches: Cracked, Supplies: 6, Rank: 5, Stages: 12, Gold: 16, Guests: []EnemyKind{kindOf("clockwork", "windup").strong(18)}, Words: []string{
+	{Set: setByID("neon"), Teaches: Cracked, Supplies: 6, Rank: 5, Stages: 12, Gold: 16, Guests: []EnemyKind{kindOf("clockwork", "windup").strong(20)}, Words: []string{
 		"Ship: My core lights every sign in this street.",
 		"Mainframe: Somebody left it at our door in the rain.",
 		"Mainframe: Without it we sit in the dark.",
@@ -1174,6 +1181,9 @@ var evenings = []lineOfDay{
 	{Key: "quarrel_cup", Lines: []string{"Riva: I put your blanket on your side.", "Tau: I put your cup on yours."}, Averse: true},
 	{Key: "quarrel_door", Lines: []string{"Tau: Did you oil the door?", "Riva: It was very loud while nobody talked."}, Averse: true},
 	{Key: "quarrel_weather", Lines: []string{"Ship: Shall I say something about the weather?", "Riva: No, thank you."}, Averse: true},
+	{Key: "act4_cake", World: "case", Lines: []string{"Riva: The queue saved us two pieces of cake."}, When: (*Profile).settled},
+	{Key: "act4_fridge", World: "case", Lines: []string{"Tau: Who put a form in the fridge?", "Riva: It asked to stay cool."}, When: (*Profile).settled},
+	{Key: "act4_nothing", World: "case", Lines: []string{"Riva: Move over, I also want to look at nothing."}, When: (*Profile).settled},
 	{Key: "act4_days", World: "case", Lines: []string{"Tau: You made enough soup for a week.", "Riva: Then nobody has to cook tomorrow."}, When: told("sandwich")},
 	{Key: "act4_key", World: "case", Lines: []string{"Riva: Where do we keep the spare key?", "Tau: In the pot, as always."}, When: told("sandwich")},
 	{Key: "act4_quiet", World: "case", Lines: []string{"Ship: You are both very quiet tonight.", "Riva: I am counting the spoons."}, When: told("sandwich")},
@@ -1213,6 +1223,9 @@ var mornings = []lineOfDay{
 // halfABlanket is what the two of them look like after lostInARow lost runs.
 var halfABlanket = Slide{Key: "doze"}
 
+// lightLeftOn are the evenings after she has left.
+var lightLeftOn = Slide{Key: "homely", Lines: []string{"Ship: I left the light on for both of you."}}
+
 // settled is when any of the usual evenings fits: she is on board, and nothing is on her mind.
 func (p *Profile) settled() bool { return p.Duo() && !p.has("sandwich") }
 
@@ -1231,6 +1244,7 @@ var caseVisits = []Scene{
 		{Key: "footprint", Lines: []string{"Inspector Stamp: This foot is not registered."}},
 		{Key: "bunk", Lines: []string{"Riva: Why is there a hopper in my bunk?", "Tau: It asked, and I said yes."}},
 		{Key: "bunk", Lines: []string{"Tau: I like it when somebody asks me."}},
+		{Key: "bunk", Lines: []string{"Who sleeps at the window?"}, Button: HeroName, Other: PartnerName, Asks: "window"},
 	}},
 	{Key: "tipped", After: "alley", Slides: []Slide{
 		{Key: "bucket", Lines: []string{"All the red of Midnight is in the last bucket."}, Button: "Tip it over"},
@@ -1340,6 +1354,33 @@ var (
 		{Key: "whole", Lines: []string{"Tau: Then we go home."}},
 	}}
 )
+
+// caseMeeting is the evening and the morning before the fight for the Green World, verdict
+// what comes after it.
+var (
+	caseMeeting = Scene{Key: "sewing", Slides: []Slide{
+		{Key: "sewing", Lines: []string{"Tau: You could sew that tomorrow.", "Riva: I would like to finish it tonight."}},
+		{Key: "gloves", Lines: []string{"Riva: Take my gloves, this one is a case."}},
+		{Key: "fists"},
+		{Key: "gong400", Lines: []string{"Ship: Case 400, two sides and one champion each."}},
+	}}
+	verdict = Scene{Key: "verdict", Slides: []Slide{
+		{Key: "won400", Lines: []string{"Inspector Stamp: The Green World owns itself again."}},
+		{Key: "sign", Lines: []string{"Inspector Stamp: Please sign here, here and here."}, Button: "Sign", Other: "Read it first",
+			Reply: []string{"The last line is tiny and mentions a fee.", "Riva: Please sign, the soup is getting cold."}},
+		{Key: "fee", Lines: []string{"Inspector Stamp: The fee is whoever did not fight.", "Inspector Stamp: I should have read that part aloud."}},
+		{Key: "torn", Lines: []string{"Tau: You knew.", "Riva: The soup is on the stove."}},
+		{Key: "gap", Stands: 2 * time.Second},
+		{Key: "served", Stands: 2 * time.Second},
+		{Key: "notice4"},
+		{Key: "button", Lines: []string{"Baron Magpie: I know where Bidder 1 keeps his things.", "Tau: What does it cost?"}},
+		{Key: "button", Lines: []string{"Baron Magpie: Nothing, and I do not know why."}},
+		{Key: "light", After: "window", Stands: 2 * time.Second},
+	}}
+)
+
+// firstAnswers are what counts for those who never saw a question, by its key.
+var firstAnswers = map[string]string{"window": "riva"}
 
 // outfits are what the two wear once a scene was told, the last one counts. Each has
 // a figure of its own.
@@ -1553,6 +1594,23 @@ var puddleSkills = []*Skill{
 	}},
 }
 
+// inspector stamps all three rules, see inspect.
+var inspector = EnemyKind{ID: "inspector", Name: "Inspector Stamp", HP: 180, Power: 50, Pause: 500 * time.Millisecond, own: stampSkills,
+	stamps: stampPlan{rules: []Rule{SmallSteps, NoRepeats, PleaseWait}, lasts: 8 * time.Second, rest: 3 * time.Second}}
+
+// stampSkills are what somebody does who fights strictly by the book.
+var stampSkills = []*Skill{
+	{ID: "stamp_tick", Name: "Tick", Slot: Auto, Color: "#C8D0F0", Spark: "#FFFFFF", Stages: []Move{
+		{Name: "Tick", Time: 700 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 8}}},
+	}},
+	{ID: "stamp_umbrella", Name: "Umbrella", Slot: Free, Color: "#7484B8", Spark: "#E0E8FF", Cooldown: 8 * time.Second, Stages: []Move{
+		{Name: "Umbrella", Time: 900 * time.Millisecond, Energy: -2, Cast: true, Effects: []Effect{{Do: doApply, Status: Shield, Amount: 16, To: bySelf}}},
+	}},
+	{ID: "stamp_approved", Name: "Approved", Slot: Free, Color: "#E0484C", Spark: "#FFD8B0", Cooldown: 6 * time.Second, Stages: []Move{
+		{Name: "Approved", Time: 2600 * time.Millisecond, Energy: -4, Big: true, Cast: true, Effects: []Effect{{Do: doDamage, Amount: 30}}},
+	}},
+}
+
 // nights are what else can be going on in an area, by its id. Those that players
 // come back to most have some, with guests from other areas where they fit.
 var nights = map[string][]Night{
@@ -1598,7 +1656,7 @@ var nights = map[string][]Night{
 		},
 		{
 			Name:     "Pillow heist",
-			Foes:     []EnemyKind{kindOf("shadow", "pickpocket").strong(25), kindOf("shadow", "pickpocket").strong(25), kindOf("shadow", "soot_owl"), kindOf("neon", "scrapcat").strong(30)},
+			Foes:     []EnemyKind{kindOf("shadow", "pickpocket").strong(10), kindOf("shadow", "pickpocket").strong(10), kindOf("shadow", "soot_owl"), kindOf("neon", "scrapcat").strong(24)},
 			Champion: kindOf("shadow", "pickpocket").as("Master Pickpocket", 135, "shadow_dagger", "shadow_knives", "shadow_end"),
 		},
 	},
@@ -1985,7 +2043,7 @@ var Worlds = []World{
 		Fly:   "Fly home to the Green World",
 		Find:  "Get back 3 things they took",
 		Fight: "Win Case 400",
-		Done:  "Case 400 is closed",
+		Done:  "The queue has stopped talking",
 	}, Achievements: []Achievement{
 		{Key: "foes", Name: "Next, Please", Text: "Beat 250 foes in the queue", Need: 250, count: foesBeaten},
 		{Key: "perfects", Name: "Many Objections", Text: "Finish 500 moves perfectly in Case 400", Need: 500, count: perfectsDone},
@@ -1995,6 +2053,24 @@ var Worlds = []World{
 		{Key: "challenges", Name: "Nothing to Declare", Text: "Finish every challenge of Case 400", count: challengesDone},
 	}},
 }
+
+// The boss rush, see rush.go.
+const (
+	TextRush       = "Boss Rush"
+	TextRushRules  = "%d bosses, and %d %% HP back after each"
+	TextRushBest   = "Best time %s"
+	textRushTrial  = "Boss Rush of the first act"
+	textRushShut   = "Opens at 100 % of this act"
+	textAgain      = "Again"
+	textRushLost   = "%s stopped you"
+	textRushFirst  = "All bosses beaten, %d gold"
+	textRushRecord = "A new best time"
+	textRushWon    = "All bosses beaten"
+
+	rushLevel = 7
+	RushHeals = 40 // percent of all HP after every boss
+	RushGold  = 500
+)
 
 // The free roam, see roam.go and trip.go.
 const (

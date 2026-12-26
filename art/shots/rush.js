@@ -1,0 +1,22 @@
+// The boss rush: shut among the achievements, open, a fight, the end of it, and the trial
+// among the prototypes.
+const acts = ['basic/boss', 'fire/boss', 'wild/boss', 'ritual/boss', 'clockwork/boss', 'neon/boss', 'dawn/boss'];
+const seen = ['prologue/2', 'ending', 'acres', ...['basic', 'fire', 'wild', 'ritual', 'clockwork', 'neon', 'dawn'].map(a => 'words/' + a)];
+module.exports = async ({page, shot, tap, wait, save}) => {
+  const game = (more) => save({rank: 6, supplies: 5, gold: 900, autoAttack: true, seen, challenges: acts, ...more});
+  const trophies = async () => { await tap(460, 324); await wait(900); await tap(416, 436); await wait(500); };
+  await game({});
+  await trophies();
+  await shot('shut');
+  await tap(520, 36); await wait(300); await shot('why');
+  await game({rushes: {green: 0, world: 0, tower: 0}});
+  await trophies();
+  await shot('open');
+  await tap(520, 36); await wait(900); await shot('rush');
+  await tap(450, 430); await wait(1500); await shot('fight');
+  await page.keyboard.press('Escape'); await wait(200);
+  await tap(30, 30); await wait(200); await tap(320, 36); await wait(900); await shot('lost');
+  await game({});
+  await tap(576, 430); await wait(400); await tap(320, 300); await wait(300); await shot('prototypes');
+  await tap(320, 256); await wait(700); await shot('trial');
+};
