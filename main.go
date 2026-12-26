@@ -15,12 +15,13 @@ const (
 
 func main() {
 	awaitPictures()
-	rl.InitWindow(screenWidth, screenHeight, "One Against")
+	rl.InitWindow(screenWidth, screenHeight, core.Title)
 	defer rl.CloseWindow()
 	rl.SetTargetFPS(60)
 	rl.SetExitKey(rl.KeyNull) // Esc means "back", quitting goes through the menu
 
 	g := core.NewGame(core.Options{CanQuit: canQuit, Keys: hasKeys, Store: newStore()})
+	g.Open()
 	input := newInputReader()
 	var speaker speaker
 	defer speaker.close()

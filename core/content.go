@@ -10,7 +10,10 @@ import (
 // only refers to the fields, never to the texts.
 
 const (
-	Title = "ONE AGAINST"
+	TitleLead = "The Adventures of"
+	TitleName = "Tau & Riva"
+	Title     = TitleLead + " " + TitleName
+	TextStart = "Start"
 
 	textExplore   = "Explore"
 	textTraining  = "Training"
