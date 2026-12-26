@@ -9227,7 +9227,7 @@
    "set": "doors",
    "name": "Soup to Go",
    "slot": "heal",
-   "text": "Heal 17.",
+   "text": "Heal 20.",
    "passive": null,
    "lasting": null,
    "cooldown": 10,
@@ -9241,7 +9241,7 @@
      "effects": [
       {
        "do": "heal",
-       "amount": 17
+       "amount": 20
       }
      ],
      "bonus": [],
@@ -9252,11 +9252,11 @@
        {
         "do": "apply",
         "status": "shield",
-        "amount": 6,
+        "amount": 9,
         "to": "self"
        }
       ],
-      "text": "Any other skill gives Shield 6."
+      "text": "Any other skill gives Shield 9."
      },
      "impact": "Dampf steigt auf, der Held wärmt sich die Hände.",
      "icon": "A small lidded pot of soup with a spoon and steam."
@@ -9337,7 +9337,7 @@
     {
      "name": "Knock Knock",
      "chargeMs": 0,
-     "energy": -3,
+     "energy": -2,
      "big": false,
      "effects": [
       {
@@ -9555,7 +9555,7 @@
    "set": "noses",
    "name": "Pepper",
    "slot": "free",
-   "text": "Hit for 9.",
+   "text": "Hit for 12.",
    "passive": null,
    "lasting": null,
    "cooldown": 5,
@@ -9569,7 +9569,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 9
+       "amount": 12
       }
      ],
      "bonus": [],
@@ -9789,7 +9789,7 @@
    "set": "july",
    "name": "Towel Snap",
    "slot": "free",
-   "text": "Hit for 6. Slow for 3 seconds.",
+   "text": "Hit for 9. Slow for 3 seconds.",
    "passive": null,
    "lasting": null,
    "cooldown": 4,
@@ -9803,7 +9803,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 6
+       "amount": 9
       },
       {
        "do": "apply",
