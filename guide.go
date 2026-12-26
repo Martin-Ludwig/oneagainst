@@ -14,7 +14,7 @@ var guideMarks = map[string]string{
 	"ring": "steel", "tooearly": "slow", "health": "blood", "basic": "swords", "counter": "check", "level": "star", "duo": "swords", "overtime": "slow",
 	"trip": "path", "rank": "star", "gold": "coin", "supplies": "packSmall", "gear": "anvil", "scouts": "scout", "tins": "pack",
 	"scrap": "gear", "shards": "slots", "trader": "coin", "quests": "house", "smith": "anvil", "challenges": "trophy",
-	"achievements": "trophy", "parts": "ship", "nights": "path", "gems": "slots", "favours": "ribbon",
+	"achievements": "trophy", "parts": "ship", "nights": "path", "gems": "slots", "favours": "ribbon", "loud": "star",
 }
 
 // veiled is behind the shape of a foe that is still hidden.

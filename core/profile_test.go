@@ -1,6 +1,9 @@
 package core
 
-import "testing"
+import (
+	"testing"
+	"time"
+)
 
 func TestRisenTellsWhatOpens(t *testing.T) {
 	for _, test := range []struct {
@@ -47,5 +50,18 @@ func TestOldExperienceIsEnough(t *testing.T) {
 	p := NewGame(Options{Store: &memStore{data: []byte(`{"rank":1,"xp":140}`)}}).Profile
 	if p.Rank != 2 || p.XP != 140-rankXPBase {
 		t.Errorf("rank %d with %d XP", p.Rank, p.XP)
+	}
+}
+
+func TestQuietCounters(t *testing.T) {
+	store := &memStore{}
+	g := NewGame(Options{Store: store})
+	g.Profile.AutoAttack = true
+	g.showTraining()
+	wait(g, 1200*time.Millisecond)
+	hits := g.Screen.(*Training).Hero.Bar.Counter
+	g.Update(Input{Back: true}, frame)
+	if p := NewGame(Options{Store: store}).Profile; p.DummyHits != hits || hits == 0 || p.Boosters != 0 {
+		t.Errorf("%d hits and %d boosters are saved, want %d and 0", p.DummyHits, p.Boosters, hits)
 	}
 }

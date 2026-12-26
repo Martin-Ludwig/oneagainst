@@ -9,7 +9,7 @@ MATS = SOFT | {
     'face':  (R('a06478', 'dc9c98', 'f8cfb8', 'fff0dc'), .1, .06), 'blush': (R('d07888', 'f09ca0', 'ffc0b8'), .1), 'seam': (R('742c54', 'b0507c', 'e48ca4', 'ffc8c8'), .2), 'jar': (R('c88c38', 'ffe08c', 'ffffe0'), 'glow'), 'slip': (R('702450', 'b84470', 'ec809c', 'ffc4cc'), .2)}
 W, H, OX, OY = 230, 164, 118, 16
 SIZE = (W, H, OX, OY)
-K = .8
+K = .72
 BASE = dict(pos=(0, 9, 0), lean=0, turn=0, squash=1.0, handL=(-34, 40, 20), handR=(32, 38, 20), wing=0.0, eyes='tired', nod=0, feel=0.0, slip=0.0, sleep=-1.0, dust=0.0, open_=0.0, note=0.0, phase=0.0)
 
 

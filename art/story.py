@@ -255,7 +255,7 @@ def notice():
 
 
 SIZES = dict(takeoff=1)                                                 # the others are half as large
-NAMES = dict(friend='friend_', bell='bell_')                              # the figure or the thing has the name already
+NAMES = dict(friend='friend_', bell='bell_', moth='moth_')                              # the figure or the thing has the name already
 ALL = ('case', 'gong', 'landing', 'visit', 'shadow', 'chairs', 'friend', 'scarf', 'escape', 'mask', 'duo', 'bowl', 'takeoff', 'notice')
 
 

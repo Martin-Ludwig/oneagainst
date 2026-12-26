@@ -138,3 +138,6 @@ func (s *Story) Update(in Input, dt time.Duration) {
 	s.Age += dt
 	s.layout()
 }
+
+// Named reports whether the plate with the rest of its name is back on the ship.
+func (p *Profile) Named() bool { return slices.Contains(p.Seen, twoBowls.Key) }

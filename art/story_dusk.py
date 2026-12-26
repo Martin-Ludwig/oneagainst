@@ -316,4 +316,144 @@ def jars():
     dark(s, 348, 396, .12); return s
 
 
-ALL = ('evening', 'breakfast', 'harbour', 'bell', 'coat', 'tucked', 'wheel', 'daybreak', 'steps', 'encore', 'costume', 'jars')
+def night(k=.62): s = soften(place('opera', rays=.2), 1.6); s.a *= np.array([.92 * k, .88 * k, 1.16 * k], np.float32); return s
+
+
+def moth(anim, i=0): return figure('hush', anim, i)
+
+
+def asleep():
+    """The whole town in the seats of the opera, under one blanket after the other."""
+    s = night(.56); r = np.random.default_rng(5); s.glow(320, 60, 520, 300, 'b8a0ff', .16)
+    rows = [(214, 2, .62, ['sootowl', 'usher', 'pickpocket', 'monkey', 'prompter', 'sootowl', 'cardshark', 'usher']), (290, 2, .8, ['pickpocket', 'ticketman', 'cardshark', 'lamplighter', 'monkey', 'prompter']), (378, 3, 1., ['nightmayor', 'ringmaster', 'ticketman', 'sootowl'])]
+    for y, k, light, who in rows:
+        step = 640 / len(who)
+        for i, n in enumerate(who):
+            img, ox, oy = figure(n, 'down', 3); x = int(step * (i + .5)) + (14 if y == 290 else 0); s.sprite(img, ox, oy, x, y, k, i % 2 == 1, tint=np.array([.86, .84, 1.]) * light)
+        c = Canvas(340, 34, 170, 5, yaw=0, pitch=12)                                            # the blanket, and the rail in front of it
+        for i in range(42): c.tube([(-164 + 8 * i, 1, 0), (-163 + 8 * i, 9 + 3 * np.sin(i / 2.2 + y), 0), (-162 + 8 * i, 2, -8)], [5.4], ('rose', 'pillow', 'hush', 'pillow')[i % 4], new=True)
+        stand(s, done(c), 320, y + 10, 2, tint=np.array([.86, .84, 1.]) * light); s.a[y + 8:y + 12] = hx('d0a050') * light; s.a[y + 12:y + 30] = hx('4c1c54') * light; s.a[y + 30:y + 33] = hx('1c1230')
+    for x, y, k in ((126, 118, .3), (404, 150, .26), (560, 196, .34)): bubble(s, x, y, k, -1)
+    dark(s, 350, 396, .12); return s
+
+
+def moth_():
+    """She floats over the stage, and three jars hang from her chain."""
+    s = night(.62); s.glow(330, 180, 560, 420, 'c0a8ff', .26)
+    pts = [(120 + 42 * i, 74 + int(96 * np.sin(np.pi * (i + .5) / 10))) for i in range(11)]
+    for (x, y), (u, v) in zip(pts, pts[1:]):                                                      # the chain
+        for t in np.linspace(0, 1, 5): a, b = int(x + (u - x) * t) // 2 * 2, int(y + (v - y) * t) // 2 * 2; s.a[b:b + 6, a:a + 6] = hx('3c2440'); s.a[b:b + 4, a:a + 4] = hx('f0c060')
+    big(s, moth('raise', 3), 330, 366, 3)
+    for i in (0, 5, 10): x, y = pts[i]; stand(s, jar(), x, y + 84, 2); s.glow(x, y + 50, 130, 130, 'ffe08c', .45)
+    dark(s, 350, 396, .12); return s
+
+
+def snore():
+    """She sleeps at last, louder than everybody else, and nobody minds."""
+    s = night(.86); s.glow(330, 220, 560, 380, 'ffd8a0', .28); img, ox, oy = moth('nap', 1); big(s, (img, ox, oy), 330, 384, 3)
+    c = Canvas(120, 40, 60, 5, yaw=0, pitch=12)
+    for i in range(13): c.tube([(-50 + 8 * i, 1, 0), (-49 + 8 * i, 13 + 4 * np.sin(i / 2.2), 0), (-48 + 8 * i, 2, -8)], [5.4], 'rose' if i % 2 else 'pillow', new=True)
+    stand(s, done(c), 330, 392, 3); u, ox, oy = figure('usher', 'idle'); big(s, (u, ox, oy), 566, 384, 3); big(s, figure('sootowl', 'idle'), 84, 384, 3, True)
+    for i, k in enumerate((3, 5, 8)): s.text('Z', 400 + 34 * i, 176 - 46 * i, 'fff4dc', k)
+    dark(s, 350, 396, .12); return s
+
+
+def receipt():
+    """What hangs in her box, in a golden frame."""
+    s = night(.7); yy, xx = np.mgrid[0:480, 0:640].astype(float); yy, xx = yy // 2 * 2, xx // 2 * 2; s.a[:] = hx('4c2050'); s.a *= (.8 + .28 * np.cos(xx / 13))[..., None] * np.interp(np.hypot(xx - 320, yy - 180), [0, 420], [1.25, .4])[..., None]
+    x0, y0, x1, y1 = 158, 52, 482, 312; s.a[y0 - 14:y1 + 34, x0 - 18:x1 + 34] *= .6
+    for q, col in ((26, '3c2030'), (22, '8c5828'), (16, 'e8b048'), (8, 'fff0b0'), (4, 'a86c30')): s.a[y0 - q:y1 + q, x0 - q:x1 + q] = hx(col)
+    s.a[y0:y1, x0:x1] = hx('fcf0d4'); s.a[y1 - 4:y1, x0:x1] = hx('d8c4a0'); ink = '3a2a4c'
+    s.text('Receipt', 320, y0 + 18, ink, 3, None, True); s.a[y0 + 50:y0 + 52, x0 + 20:x1 - 20] = hx('58486c')
+    for j, t in enumerate(('One dream,', 'hardly used.')): s.text(t, 320, y0 + 74 + 30 * j, ink, 3, None, True)
+    s.a[y0 + 146:y0 + 148, x0 + 20:x1 - 20] = hx('a898a0'); s.text('Buyer:', x0 + 24, y0 + 166, ink, 2, None); s.text('Bidder 1', x0 + 24, y0 + 192, ink, 3, None)
+    d = np.hypot(xx - 430, yy - 252); s.a[(np.abs(d - 34) < 2.4) | (np.abs(d - 27) < 1.4)] = hx('c83848'); s.text('Sold', 431, 246, 'c83848', 2, None, True)
+    for x in (x0 + 18, x1 - 18): s.a[0:y0 - 26, x - 1:x + 2] = hx('f0c060')
+    dark(s, 356, 396, .1); return s
+
+
+def notes():
+    """The usual room. A wall full of notes with a name on each, the last one is empty, and on the door hangs a piece of a ship."""
+    s = Stage(); yy, xx = np.mgrid[0:480, 0:640].astype(float); yy, xx = yy // 2 * 2, xx // 2 * 2; s.a[:] = ramp(np.interp(np.hypot((xx - 250) / 1.4, yy - 170), [0, 360], [1, 0]), [(0, '241838'), (.5, '4c3868'), (1, '7c5c90')])
+    for x in range(0, 640, 46): s.a[:, x:x + 2] *= .8
+    r = np.random.default_rng(3); papers = ('fcf0d4', 'f8dcc8', 'e0e4f4', 'f4e8a8', 'ecd8f0')
+    for j in range(13):
+        for i in range(24):
+            x, y = 8 + i * 17 + int(r.integers(-2, 3)), 14 + j * 23 + int(r.integers(-2, 3)); w = 14
+            if j == 12 and i == 23: continue
+            s.a[y + 2:y + 20, x + 2:x + w + 2] *= .6; s.a[y:y + 18, x:x + w] = hx(papers[int(r.integers(5))]) * r.uniform(.82, 1); s.a[y + 6:y + 8, x + 2:x + 2 + int(r.integers(5, 11))] = hx('6c5878')
+            if r.random() < .6: s.a[y + 10:y + 12, x + 2:x + 2 + int(r.integers(4, 9))] = hx('a090a8')
+            s.a[y:y + 2, x + 6:x + 8] = hx('d04848')
+    x, y = 352, 246; s.glow(x + 24, y + 30, 170, 170, 'ffe0a0', .4); s.a[y + 4:y + 62, x + 4:x + 54] *= .6; s.a[y:y + 58, x:x + 50] = hx('fffaf0'); s.a[y + 54:y + 58, x:x + 50] = hx('d8ccc0'); s.a[y:y + 4, x + 23:x + 27] = hx('e05050')
+    s.a[0:400, 432:640] = hx('1c1230'); s.a[8:400, 442:636] = (hx('5c3c50') * (.9 + .1 * np.sin(yy / 40))[..., None])[8:400, 442:636]
+    for a, b in ((452, 536), (546, 628)): s.a[196:360, a:b] *= .8; s.a[196:200, a:b] *= .7
+    c = Canvas(110, 40, 55, 10, yaw=0, pitch=0); c.hull((0, 10, 0), slab(45, 11, 1), 'pane'); [c.blob((x, y, 1.4), 1.2, 'brass') for x in (-42, 42) for y in (2, 18)]; ship.paint(c, 'ANOTHER', (-32, 15.4, 2), hexc('fff4d8'), hexc('14122a'))
+    stand(s, (c.finish(MATS | {'pane': ([hexc(q) for q in ('201c40', '3c3868', '5c5c90', '9098c0')], .3)}, front=1)[0], c.ox, c.h - c.oy), 538, 150, 2)
+    for x in (468, 604): s.a[40:102, x:x + 2] = hx('c8a878')
+    big(s, riva('sit'), 508, 392, 3, True); dark(s, 336, 392, .12); return s
+
+
+def hull():
+    """The plate is back in its place, and the red cloth is whole again, sewn with turquoise."""
+    s = sky(.8, 20); s.a = s.a.astype(np.float32); s = quay(s, 300, 240); c = ship.ship(ship.ALL, yaw=-10, legs=False, name=True)
+    s.glow(320, 150, 640, 330, 'ffb070', .24); s.sprite(ship.finish(c), 150, 162, 338, 356, 2)
+    big(s, tau(hero.frames()['rest'][2], hero.draw_daybreak), 74, 396, 3); big(s, riva('away'), 566, 396, 3, True)
+    for i in range(6): x, y = 6 + 6 * i, 266 + (i % 2) * 6; s.a[y:y + 3, x:x + 6] = hx('58e0d0')          # the seam in the cloth
+    dark(s, 362, 400, .16); return s
+
+
+def second():
+    """Two bowls, one of them turned over, and what was stuck under it."""
+    s = Stage(); yy, xx = np.mgrid[0:480, 0:640].astype(float); yy, xx = yy // 2 * 2, xx // 2 * 2; n = noise(480, 640, 90, 3, 5); s.a[:] = ramp(np.clip(.5 + .32 * np.sin(yy / 5 + 2.4 * n * 6) * .3 + (n - .5) * .5, 0, 1), [(0, '6c4038'), (.5, '94604c'), (1, 'b87c58')])
+    for y in (96, 218, 340): s.a[y:y + 4] *= .55; s.a[y + 4:y + 6] *= 1.15
+    c = Canvas(130, 90, 65, 20, yaw=0, pitch=52); c.hull((0, 4, 0), drum(4, 20, 24, 30), 'enamel'); c.hull((0, 11, 0), drum(4, 30, 24, 38), 'enamel', new=False); c.hull((0, 15.6, 0), drum(.6, 34, 24), 'copper'); stand(s, done(c), 112, 190, 2, shadow=.3)
+    for k, col in ((1., 'a85c34'), (.86, 'd8884c'), (.6, 'e8a460')): s.a[np.hypot((xx - 110) / 64, (yy - 158 - 6 * k) / 48) < k] = hx(col)
+    for x, y in ((92, 154), (124, 172), (110, 142), (134, 152)): s.a[y:y + 8, x:x + 10] = hx('78a850')
+    x0, y0, x1, y1 = 226, 40, 580, 316; m = 8; s.a[y0 + m:y1 + m, x0 + m:x1 + m] *= .6; s.a[y0:y1, x0:x1] = hx('f8f0dc'); s.a[y1 - 4:y1, x0:x1] = hx('d0c4b0'); ink = '3a2a4c'; mid = (x0 + x1) // 2
+    s.text('Notice 2 of 3', mid, y0 + 22, ink, 3, None, True)
+    for y in (y0 + 10, y0 + 52): s.a[y:y + 2, x0 + 16:x1 - 16] = hx('58486c')
+    for j, t in enumerate(('Case 400 needs', 'both One', 'and Another.')): s.text(t, mid, y0 + 76 + 32 * j, ink, 3, None, True)
+    s.a[y0 + 186:y0 + 188, x0 + 16:x1 - 16] = hx('a898a0')
+    d = np.hypot(xx - 500, yy - 268); s.a[(np.abs(d - 34) < 2.4) | (np.abs(d - 27) < 1.4)] = hx('c83848'); s.text('400', 500, 262, 'c83848', 2, None, True)
+    d = np.hypot(xx - 312, (yy - 330) * 1.15); s.a[(np.abs(d - 96) < 9) & (yy < 316) & (xx > x0) & (xx < x1)] *= np.array([.84, .74, .62])            # the bowl stood on it
+    dark(s, 350, 396, .1); return s
+
+
+def mayor():
+    """He has cut the night into pieces and keeps a book of who has got how much."""
+    s = soften(place('dusk', rays=.5), 2); s.a *= np.array([.72, .68, .88], np.float32); s.glow(330, 210, 460, 400, '8c78ff', .3); big(s, figure('nightmayor', 'idle'), 330, 410, 3)
+    for x, y, r in ((70, 150, 30), (150, 92, 22), (520, 110, 26), (584, 190, 34), (470, 60, 16)):                                    # nights to hire, each a piece of the sky
+        yy, xx = np.mgrid[0:480, 0:640].astype(float); yy, xx = yy // 2 * 2 + 1, xx // 2 * 2 + 1; d = np.maximum(np.abs(xx - x) / 1.3, np.abs(yy - y)); s.a[d < r + 3] = hx('0c0a20'); s.a[d < r] = hx('28307c')
+        s.a[y - r - 14:y - r, x - 1:x + 1] = hx('d8c890'); q = np.random.default_rng(x)
+        for _ in range(int(r / 3)): u, v = x + int(q.uniform(-r, r)), y + int(q.uniform(-r * .8, r * .8)); s.a[v // 2 * 2:v // 2 * 2 + 2, u // 2 * 2:u // 2 * 2 + 2] = hx('fff4d0')
+    dark(s, 352, 396, .12); return s
+
+
+def six():
+    """One of them is the Ringmaster, and he has forgotten which."""
+    s = soften(place('fair', rays=.5), 2); s.a *= np.array([.62, .56, .78], np.float32); s.glow(320, 200, 520, 360, 'ff90e0', .24); m = figure('ringmaster', 'idle')
+    for x, k in ((60, .5), (580, .5), (170, .68), (470, .68)): big(s, m, x, 392, 2, x > 320, tint=np.array([.7, .85, 1.1]) * k)
+    big(s, figure('ringmaster', 'gather', 2), 320, 410, 3); dark(s, 352, 396, .12); return s
+
+
+def aria():
+    """She sings with a voice that is not hers: it comes out of the horn of a ship."""
+    s = soften(place('opera', rays=.7), 1.6); s.glow(400, 160, 480, 420, 'ffd0f0', .3); big(s, figure('diva', 'idle'), 420, 440, 3); c = ship.PARTS['voice'](); img = ship.finish(c); s.sprite(img, img.shape[1] // 2, img.shape[0] - 8, 150, 380, 3)
+    s.glow(150, 230, 300, 300, 'ffe0b0', .3); s.a[34:92, 190:356] = hx('3a2230'); s.a[38:88, 194:352] = hx('fcecc0'); s.text('Quiet', 273, 44, '4c3068', 2, None, True); s.text('after ten', 273, 66, '4c3068', 2, None, True)
+    dark(s, 352, 396, .12); return s
+
+
+def parked():
+    """The ship stands still above the roofs, and its shadow is a night for the whole town."""
+    s = sky(.55, 26); yy, xx = np.mgrid[0:480, 0:640].astype(float); yy, xx = yy // 2 * 2, xx // 2 * 2; d = np.hypot((xx - 320) / 1.5, yy - 60)
+    c = ship.ship(ship.ORDER, yaw=-8, legs=False); s.a = s.a.astype(np.float32); s.glow(320, 110, 640, 230, '54b8f4', .35); s.sprite(ship.finish(c), 150, 162, 318, 216, 2)
+    beam = (yy > 196) & (np.abs(xx - 320) < 150 + (yy - 196) * .75); s.a[beam] = s.a[beam] * .42 + hx('0c0c2c') * .4
+    r = np.random.default_rng(4)
+    for y, k, light in ((318, 2, .62), (372, 3, .8)):
+        for i, x in enumerate(range(20, 660, 104 if k == 2 else 150)):
+            t = house(17 + int(r.integers(0, 5)), 22 + int(r.integers(0, 12)), 12, ('dusk', 'plum')[i % 2], ('pillow', 'rose', 'dusk')[int(r.integers(3))]); stand(s, t, x, y + 8, k, tint=np.array([.66, .66, 1.]) * light)
+    for x, y in ((118, 250), (300, 262), (470, 246), (560, 268), (222, 280)): s.text('Z', x, y, 'dcd8ff', 2 + (x // 10) % 2)
+    dark(s, 350, 396, .12); return s
+
+
+ALL = ('evening', 'breakfast', 'harbour', 'bell', 'coat', 'tucked', 'wheel', 'daybreak', 'steps', 'encore', 'costume', 'jars', 'asleep', 'moth', 'snore', 'receipt', 'notes', 'hull', 'second', 'mayor', 'six', 'aria', 'parked')

@@ -112,7 +112,12 @@ func (h *hud) note(g *core.Game) {
 var townMarks = [...]string{"path", "ship", "house", "dummy", "book", "gear"}
 
 func (h *hud) town(g *core.Game, m *core.Menu, view *scene) {
-	has := func(part string) bool { return g.Profile.Has(core.PartByKey(part)) }
+	has := func(part string) bool {
+		if part == "name" {
+			return g.Profile.Named()
+		}
+		return g.Profile.Has(core.PartByKey(part))
+	}
 	view.pair.both = g.Profile.Duo()
 	view.drawMenu(1, func() { drawShip(h.vessel, 300, 286, has, rl.White) })
 	h.shade()
@@ -212,7 +217,11 @@ func (h *hud) title(l core.ButtonList, name string, y float32) {
 
 func (h *hud) heading(m *core.Menu) {
 	h.leave(0.9)
-	h.text(m.Heading, 84, 24, 4, 0, ivory)
+	z := float32(4)
+	if textWidth(m.Heading, z) > 350 { // the coins stand beside it
+		z = 3
+	}
+	h.text(m.Heading, 84, 38-z*3.5, z, 0, ivory)
 }
 
 func (h *hud) options(g *core.Game, m *core.Menu, view *scene) {

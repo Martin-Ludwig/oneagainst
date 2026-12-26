@@ -61,7 +61,7 @@ func stopMoves(n int) Task {
 
 // beLoud counts what wakes the audience of the finale, see Hall.
 func beLoud(n int, area string) Task {
-	return Task{fmt.Sprintf("Be loud %d times%s", n, in(area)), n, "loud moves", area, func(d deed) int { return d.loud }}
+	return Task{fmt.Sprintf("%d perfects or big moves%s", n, in(area)), n, "loud moves", area, func(d deed) int { return d.loud }}
 }
 
 func in(area string) string {

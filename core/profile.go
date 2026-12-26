@@ -51,6 +51,10 @@ type Profile struct {
 	Met          []string         `json:"met,omitempty"`          // foes, by their ids
 	Achievements []string         `json:"achievements,omitempty"` // earned, as world/key
 	Tallies      map[string]Tally `json:"tallies,omitempty"`      // by world
+
+	// What is only counted so far.
+	Boosters  int `json:"boosters,omitempty"`  // packs opened
+	DummyHits int `json:"dummyHits,omitempty"` // moves of the hero that reached the dummy in the training
 }
 
 // Store keeps the saved game. Every platform brings its own. Empty data is the

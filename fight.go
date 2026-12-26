@@ -48,7 +48,7 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 		h.result(g, r)
 		return
 	}
-	h.greeting = r.Intro > 0
+	h.greeting, h.gallery = r.Intro > 0, r.Hall != nil
 	if r.Hall != nil {
 		view.audience(r.Hall, h)
 	}
@@ -162,7 +162,7 @@ func drawTraining(g *core.Game, t *core.Training, view *scene, h *hud) {
 	view.follow(&t.Hero, &t.Dummy, -1)
 	view.draw(&t.Hero, &t.Dummy, 0.2)
 	h.shade()
-	h.greeting = false
+	h.greeting, h.gallery = false, false
 	h.duel(view, &t.Hero, &t.Dummy, 0, true)
 	h.leave(0.9)
 	h.mark("steelBig", 114, 58, 2, solid, amber)
@@ -207,6 +207,8 @@ func (h *hud) duel(view *scene, hero, foe *core.Fighter, overtime int, names boo
 	if foe.Alive() && !foe.LoadsBig() && calls(foe) {
 		if y := view.dial().top - 62; h.greeting { // instead of its name, below the way to the boss
 			h.callout(foe, foeX, max(y+26, 54), 3)
+		} else if h.gallery {
+			h.callout(foe, foeX, 66, 3)
 		} else if y >= 32 {
 			h.callout(foe, foeX, y, 4)
 		} else { // small, because the next move of a tall one is shown right below

@@ -12,8 +12,8 @@ MATS |= {'pillow': (R('8c7ca8', 'c0b0d0', 'e8dcec', 'fff8f8', 'ffffff'), .1), 'p
          'rose': (R('6c2c50', 'a04870', 'd07890', 'f0a8a8', 'ffd8c8'), .1), 'dusk': (R('2c2050', '483470', '6c4c94', '9870b8', 'c8a0dc'), .1),
          'glass': (R('4888a8', '78c0d0', 'b0ecec', 'e8ffff', 'ffffff'), .8), 'ice': (R('4870a8', '78a8d0', 'a8d4ec', 'd8f4ff', 'ffffff'), .5),
          'sand': (R('6c2c30', 'a44c34', 'd8783c', 'f4a850', 'ffdc90'), .1), 'velvet': (R('280c28', '501838', '882c4c', 'b84c60', 'e08888'), .1)}
-PLACES = dict(harbour=(42, 165), eventide=(102, 153), shadow=(181, 107), fair=(85, 75), opera=(223, 64))
-WAY = ['harbour', 'eventide', (141, 131), 'shadow', (150, 82), 'fair', (130, 48), (176, 46), 'opera']            # duskSpots in core/content.go
+PLACES = dict(harbour=(42, 165), eventide=(102, 153), shadow=(181, 107), fair=(85, 75), opera=(223, 64), hush=(262, 98))
+WAY = ['harbour', 'eventide', (141, 131), 'shadow', (150, 82), 'fair', (130, 48), (176, 46), 'opera', (250, 78), 'hush']            # duskSpots in core/content.go
 WHEEL = (100, 84); AXLE = (WHEEL[0], WHEEL[1] - 21)                             # its foot and its middle
 
 
@@ -88,6 +88,16 @@ def opera():
     return done(c)
 
 
+def bed():
+    """A bed as large as a house, under a roof of its own."""
+    c = canvas(44, 46, 24); c.hull((0, 3.4, 0), slab(9, 2.2, 6), 'bark'); c.blob((0, 6.4, 0), (9.4, 2.8, 6.4), 'pillow'); c.blob((2.4, 7.4, 1), (6.6, 2.6, 6), 'rose'); c.blob((-6.4, 9.2, 0), (2.4, 2.4, 4.4), 'pillow')
+    for x in (-9, 9):
+        for z in (-6, 6): c.tube([(x, 0, z), (x, 19, z)], [.8], 'brass')
+    c.hull((0, 19.6, 0), slab(10.4, 1, 7.4), 'plum'); c.blob((0, 21.4, 0), (9.4, 3.6, 6.6), 'plum'); c.blob((0, 25.4, 0), 1.5, 'lamp')
+    for i in range(6): c.blob((-9 + 3.6 * i, 18, 7.2), 1.6, 'velvet', new=False)
+    return done(c)
+
+
 def puff(seed, mat='plum', s=1.):
     """A tree like a cushion."""
     r = np.random.default_rng(seed); c = canvas(24, 28); c.tube([(0, 0, 0), (0, 7 * s, 0)], [1.2 * s], 'bark'); c.blob((0, 11 * s, 0), (6.4 * s, 4.8 * s, 6 * s), mat)
@@ -134,10 +144,10 @@ def paint(open_way=False):
     img = ship.finish(ship.ship(ship.ORDER, turn=0, words=False)); im = green.Image.fromarray(img).resize((img.shape[1] // 5, img.shape[0] // 5), green.Image.BOX); a = np.array(im); a[..., 3] = np.where(a[..., 3] > 120, 255, 0)
     m = a[..., 3] > 0; rim = m & ~(np.roll(m, 1, 0) & np.roll(m, -1, 0) & np.roll(m, 1, 1) & np.roll(m, -1, 1)); a[rim, :3] = rgb('2c2440')
     T = [(x, y, t, .4) for x, y, t in ((30, 176, (a, 30, (176 - 14) // 5)), (66, 176, pier()), (64, 158, belfry()),
-        (88, 144, soft()), (112, 142, soft(-22, 5, 'plum')), (124, 152, soft(26, 5, 'dusk', 'rose')), (82, 158, soft(-24, 5)), (120, 166, soft(20, 6, 'plum')), (*WHEEL, legs()), (70, 70, tent()), (66, 84, tent(.8, 'dusk')), (112, 70, mirror()), (92, 58, tent(.7, 'plum')), (223, 66, opera()))]
+        (88, 144, soft()), (112, 142, soft(-22, 5, 'plum')), (124, 152, soft(26, 5, 'dusk', 'rose')), (82, 158, soft(-24, 5)), (120, 166, soft(20, 6, 'plum')), (*WHEEL, legs()), (70, 70, tent()), (66, 84, tent(.8, 'dusk')), (112, 70, mirror()), (92, 58, tent(.7, 'plum')), (223, 66, opera()), (264, 96, bed()))]
     for i, (x, y, h) in enumerate(((160, 100, 7), (170, 90, 9), (186, 88, 11), (202, 96, 8), (164, 118, 6), (198, 114, 7), (212, 108, 6), (178, 78, 7), (150, 110, 5), (206, 84, 6), (192, 126, 5))): T.append((x, y, chimneys(i, h), .4))
     r = np.random.default_rng(6); pts = []; things = ([puff(i) for i in range(3)] + [puff(7, 'dusk'), puff(4, 'rose', .8), lantern()], [lantern(), puff(2, 'dusk', .7)], [lantern(), tent(.45, 'rose'), puff(3, 'rose', .7)], [puff(i, 'velvet', .8) for i in range(2)] + [lantern()], [rock(i, 'sand', 1.1) for i in range(4)], [crystal(i) for i in range(3)] + [crystal(5, .7)])
-    clear = dict(harbour=30, eventide=26, shadow=16, fair=17, opera=30)
+    clear = dict(harbour=30, eventide=26, shadow=16, fair=17, opera=30, hush=20)
     for _ in range(9000):
         x, y = int(r.integers(5, 315)), int(r.integers(16, 192)); k = kind[y, x]
         if land[y, x] < .28 or dp[y, x] < 9 or any(dp[max(y - q, 0), x] < 8 for q in (6, 12, 18)) or any(np.hypot(x - a, (y - 4 - b) * 1.1) < clear[q] for q, (a, b) in PLACES.items()) or any(np.hypot(x - a, (y - b) * 1.4) < {4: 24, 5: 17}.get(k, 10) for a, b in pts) or any(np.hypot(x - q[0], (y - q[1]) * 1.3) < 13 for q in T if q not in pts and q[3] == .4) or any(np.hypot(x - a, y - b) < 15 for a, b in ((153, 140), (160, 74))): continue
@@ -148,11 +158,12 @@ def paint(open_way=False):
     for x, y, q in ((292, 40, 1.), (312, 66, .9), (296, 120, .8), (270, 26, .8), (310, 160, .9)): T.append((x, y, berg(int(x), q), .3))
     for x, y, t, d in sorted(T, key=lambda t: t[1]): s.put(t, x, y, d)
     warm = np.clip(1 - xx / 200, 0, 1)[..., None]; chill = np.clip((xx - 150) / 170, 0, 1)[..., None]; s.a = np.clip(s.a * (1 + warm * np.array([.12, .0, -.10]) + chill * np.array([-.14, -.04, .06])), 0, 1)
-    for x, y, q, c, k in ((8, 90, 60, 'ff8030', .35), (102, 146, 26, 'ffc870', .22), (184, 100, 34, 'ffc070', .16), (90, 66, 30, 'ff90c0', .22), (223, 54, 26, 'c890ff', .20), (58, 156, 20, 'ffc870', .2)): s.glow(x, y, q, c, k)
+    for x, y, q, c, k in ((8, 90, 60, 'ff8030', .35), (102, 146, 26, 'ffc870', .22), (184, 100, 34, 'ffc070', .16), (90, 66, 30, 'ff90c0', .22), (223, 54, 26, 'c890ff', .20), (58, 156, 20, 'ffc870', .2), (264, 84, 26, 'd8c0ff', .22)): s.glow(x, y, q, c, k)
     return s.a
 
 
 FINDS = dict(
     gondola=("....oooooo....", "...oRRRRRRo...", "..oRrRrRrRRo..", ".oooooooooooo.", "...o......o...", "...o......o...", "...oWooooWo...", "..oRRRRRRRRo..", "..oRrrrrrrRo..", "...oooooooo..."),
     pillow=("oo........oo..", "oWooooooooWo..", ".oWMMMMMMWo...", ".oMMMMMMMMo...", ".oMMWWWMMMSo..", ".oMMMMMMMSSo..", ".oMMMMMMSSSo..", ".oWMMMSSSSWo..", "oWooooooooWo..", "oo........oo.."),
-    chimney=("..oooooooo....", "..oddddddo....", "..ossssssso...", "...oRrRrRo....", "...orRrRro....", "...oRrRrRo....", "...orRrRro....", "...oRrRrRoooo.", "...orRrRrokko.", "...oooooooooo."))
+    chimney=("..oooooooo....", "..oddddddo....", "..ossssssso...", "...oRrRrRo....", "...orRrRro....", "...oRrRrRo....", "...orRrRro....", "...oRrRrRoooo.", "...orRrRrokko.", "...oooooooooo."),
+    jar=("...oooooooo...", "...oRRRRRRo...", "..oooooooooo..", "..oWWMMMMWWo..", "..oWMMMMMMWo..", "..oWMMkkMMWo..", "..oWMkkkkMWo..", "..oWMMkkMMWo..", "..oWWMMMMWWo..", "..oooooooooo.."))

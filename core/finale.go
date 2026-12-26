@@ -22,11 +22,14 @@ var firstLight = Area{
 	},
 }
 
-// enter starts a run. Before the first fight of the finale the story goes on, and
+// enter starts a run. The first one into an area may begin with its opening. Before the first fight of the finale the story goes on, and
 // whoever found the parts before there were visits sees those as well.
 func (g *Game) enter(a Area) {
 	start := func() { g.startRun(a) }
 	scenes := g.Profile.introductions()
+	if a.Opening.Key != "" {
+		scenes = append(scenes, a.Opening)
+	}
 	if !a.Duel {
 		g.tellOnce(scenes, start)
 		return
@@ -74,5 +77,5 @@ var goodNight = Area{
 
 // wakeAll asks for a hall in which nobody sleeps, by the noise of the hero alone.
 func wakeAll() Goal {
-	return Goal{"Wake the whole hall in 8 seconds", func(r *Run) bool { return r.Hall != nil && r.Hall.Awake() == HallSeats && r.Time <= 8*time.Second }, noStatus}
+	return Goal{"Wake all in 8 seconds", func(r *Run) bool { return r.Hall != nil && r.Hall.Awake() == HallSeats && r.Time <= 8*time.Second }, noStatus}
 }

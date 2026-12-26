@@ -47,6 +47,7 @@ type hud struct {
 	portraits                                     map[string]rl.Texture2D // of the foes on a page of the guide
 	roam                                          map[string]rl.Texture2D // the free map while it is played
 	greeting                                      bool                    // the name of a new foe is shown
+	gallery                                       bool                    // an audience sits above the fight
 	keys                                          bool                    // the player has keys, so they are written on the buttons
 }
 

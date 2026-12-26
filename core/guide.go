@@ -125,6 +125,9 @@ func (p *Profile) guideLater() []Entry {
 	if p.Favoured() {
 		texts = append(texts, guideFavours)
 	}
+	if slices.Contains(p.Told, "laughter") { // the next quest asks for them
+		texts = append(texts, guideLoud)
+	}
 	if p.HasGems() {
 		texts = append(texts, guideGems)
 	}

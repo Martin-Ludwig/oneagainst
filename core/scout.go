@@ -242,6 +242,7 @@ func (p *Pack) open() {
 		profile.Heard = append(profile.Heard, p.heard)
 	}
 	profile.gather(profile.Loot)
+	profile.Boosters++
 	profile.Pack, profile.Loot = nil, ""
 	for i := range Worlds {
 		profile.award(&Worlds[i]) // for the one about skills

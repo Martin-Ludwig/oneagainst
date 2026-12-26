@@ -6,9 +6,10 @@ package main
 var shipHull = frame{X: 1, Y: 1, W: 266, H: 137, Left: -108, Top: -136}
 
 // shipEarth is what it pushed up when it came down, from the same point.
-var shipEarth = frame{X: 1, Y: 235, W: 299, H: 11, Left: -150, Top: -5}
+var shipEarth = frame{X: 1, Y: 257, W: 299, H: 11, Left: -150, Top: -5}
 
-// shipOn is what each part changes on the hull, in the order to draw them.
+// shipOn is what each part changes on the hull, in the order to draw them, and the plate with the
+// rest of the name.
 var shipOn = []struct {
 	part string
 	frame
@@ -18,10 +19,11 @@ var shipOn = []struct {
 	{"bunks", frame{X: 1, Y: 208, W: 58, H: 25, Left: -32, Top: -52}},
 	{"core", frame{X: 1, Y: 140, W: 188, H: 66, Left: -63, Top: -111}},
 	{"hatch", frame{X: 191, Y: 140, W: 47, H: 48, Left: 30, Top: -59}},
-	{"scanner", frame{X: 139, Y: 208, W: 37, H: 16, Left: 112, Top: -23}},
-	{"cloak", frame{X: 88, Y: 208, W: 49, H: 20, Left: -80, Top: -33}},
+	{"scanner", frame{X: 52, Y: 235, W: 37, H: 16, Left: 112, Top: -23}},
+	{"cloak", frame{X: 1, Y: 235, W: 49, H: 20, Left: -80, Top: -33}},
 	{"projector", frame{X: 61, Y: 208, W: 25, H: 25, Left: -24, Top: -39}},
 	{"voice", frame{X: 240, Y: 140, W: 33, H: 39, Left: 57, Top: -137}},
+	{"name", frame{X: 88, Y: 208, W: 182, H: 25, Left: -79, Top: -84}},
 }
 
 // shipParts are the parts by themselves, from the middle of their foot.
