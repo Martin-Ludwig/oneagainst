@@ -26,9 +26,9 @@ NIGHT = dict(sky=(.24, .28, .52), land=(.24, .28, .48)); DUSK = dict(sky=(.96, .
 def solid(a): a[..., 3] = np.where(a[..., 3] > 110, 255, 0); return a
 
 
-def place(name, sky=(1, 1, 1), land=(1, 1, 1), rays=0., show=lambda x, k: True):
+def place(name, sky=(1, 1, 1), land=(1, 1, 1), rays=0., show=lambda x, k: True, far=None):
     """A scenery whose things stand at their own distance, as depth.go shows it while nothing moves."""
-    s = Stage(); s.a[:] = 0; far = Image.open(f'{ASSETS}/{name}_far.png').convert('RGBA'); s.paint(np.kron(np.asarray(far).astype(np.float32) / 255, np.ones((2, 2, 1), np.float32)), -40, -30, tint=np.array(sky, np.float32))
+    s = Stage(); s.a[:] = 0; far = Image.open(f'{ASSETS}/{far or name + "_far"}.png').convert('RGBA'); s.paint(np.kron(np.asarray(far).astype(np.float32) / 255, np.ones((2, 2, 1), np.float32)), -40, -30, tint=np.array(sky, np.float32))
     s.layer(name + '_ground', 216, 270, tint=np.array(land, np.float32)); sheet = picture(name + '_mid'); lit = False
     for row in re.findall(r'^\t\{(.*)\},$', open(f'{ART}/../stands_{name}.go').read(), re.M):
         u, v, w, h, left, top, x, k, foot = [float(q) for q in row.split(',')[:9]]

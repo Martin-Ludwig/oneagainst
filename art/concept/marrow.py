@@ -76,10 +76,66 @@ def whale(): b = lambda *a, **k: of('oldblue', *a, **k); line_up(f'{OUT}/oldblue
 def shapes(): line_up(f'{OUT}/silhouetten.png', [[('Drip', of('drip')), ('Raincoat', of('raincoat')), ('Paint Pot', of('paintpot')), ('The Painter', of('lightpainter'))], [('The Flag Bearer', of('flagbearer')), ('Old Blue', of('oldblue'))]], back=BACK, black=True, width=1500)
 
 
+def runny(im, seed=4):
+    """Fresh paint has run over the head and the shoulders of whoever stands in town on the wet road."""
+    im = im.copy(); h, w = im.shape[:2]; seen = im[..., 3] > 127; r = np.random.default_rng(seed); top = np.where(seen.any(0), seen.argmax(0), h); depth = h * (.07 + .08 * noise(1, w, 7, 2, seed)[0])
+    for x in range(2, w, 5): depth[x:x + 2] += r.uniform(0, h * .11)
+    y = np.arange(h)[:, None] - top[None]; m = seen & (y < depth) & (im[..., :3].max(-1) > 70); tone = np.array([hx('d6ded0'), hx('a899a6'), hx('806a82')])[np.clip((y > 2).astype(int) + (y > depth - 3), 0, 2)]; im[m, :3] = (tone[m] * (.55 + .7 * im[m, :3].mean(-1, keepdims=True) / 255) * 255).clip(0, 255); return im
+
+
+def knee(s, q, x, y, deep=13):
+    """The hard road at the beach: the water, still only ink, reaches the knees. Everybody sinks a little and has lines around the legs."""
+    im, ox, oy = q; im = im.copy(); h, w = im.shape[:2]; Y, X = np.mgrid[:h, :w]; im[Y > oy - deep + 1.2 * np.sin(X / 4.), 3] = 0; legs = np.nonzero((im[..., 3] > 127)[int(oy - deep - 3)])[0]; a, b = legs.min(), legs.max(); s.sprite(im, ox, oy, x, y + deep, 2)
+    c, half = x + (a + b) / 2 * 2 - ox * 2, (b - a) + 6; yy, xx = np.mgrid[0:240, 0:320] * 2.; y0 = y - deep
+    for k, col, al in ((1., '4c404c', .95), (1.35, '6c6068', .7), (1.8, '8c8086', .5)):
+        d = np.hypot((xx - c) / (half * k), (yy - y0 - 1) / (7 * k)); m = (np.abs(d - 1) < .16 / k) & ((yy > y0) | (k > 1) & (np.abs(xx - c) > half)) & (np.sin(xx / 7 + k * 9) > -.75); m = np.kron(m, np.ones((2, 2))) > 0; s.a[m] = s.a[m] * (1 - al) + hx(col) * al
+
+
+def fight(place_, foe, hard=False, blue=None):
+    """A fight on one of the two roads: shallow or deep, dry or wet. For the last fight blue is the line at which the wave stands."""
+    import story
+    from august import her, hero_
+    from stage import ASSETS
+    swap = {('beach', True): ('beach_ground', 'beach_deep_ground'), ('town', True): ('town_ground', 'town_wet_ground')}.get((place_, hard)); keep = story.Stage.layer
+    if swap: story.Stage.layer = lambda s, name, *a, **k: keep(s, swap[1] if name == swap[0] else name, *a, **k)
+    s = story.place(place_, sky=(1, 1, 1), land=(1, 1, 1), rays=.28); story.Stage.layer = keep
+    if blue is not None:
+        t = story.place(place_, sky=(1, 1, 1), land=(1, 1, 1), rays=0., far='skies_blue_far'); w = story.place(place_, sky=(1, 1, 1), land=(1, 1, 1), rays=0., show=lambda x, k: False, far='skies_blue_far'); same = (np.abs(t.a - w.a).max(-1) < .01) & (np.arange(480)[:, None] < 226); t.a = np.where(same[..., None], t.a, bluer(t.a))
+        s.a = tide_over(s.a, bluer(t.a), blue)
+    foe = (runny(foe[0]), *foe[1:]) if place_ == 'town' and hard else foe; at = 480 if blue is not None else 452
+    for q, x, y in ((her(), 118, 282), (hero_(), 200, 290), (foe, at, 290)):
+        if place_ == 'beach' and hard: knee(s, q, x, y)
+        else: s.sprite(*q, x, y, 2, shadow=.32 if q[0].shape[1] < 200 and q[0].shape[0] < 170 else None)
+    s.layer(place_ + '_near', 330, 200, x=-40, tint=np.ones(3, np.float32)); s.vignette(); return s
+
+
+def bluer(a):
+    """What the blue has passed: the plum goes out of the walls, they are white again and their shade is blue."""
+    l = a @ np.array([.3, .59, .11], np.float32); k = np.clip(1 - np.abs(a - l[..., None]).max(-1) * 3, 0, 1)[..., None]; return np.clip(a * (1 - k) + ramp(l, [(0, '14245c'), (.25, '3c62a8'), (.45, '8cb0d8'), (.66, 'e8e4dc'), (1, 'fffaf0')]) * k, 0, 1)
+
+
+def tide_over(a, b, x):
+    """b comes in from the right. In the sky it bleeds like wet colour, on the ground it is a wave with foam."""
+    h, w = a.shape[0] // 2, a.shape[1] // 2; Y, X = np.mgrid[:h, :w] * 2.; e = x + 60 * (noise(h, w, 50, 3, 5) - .5) * 2 + 26 * (noise(h, w, 9, 2, 6) - .5) + 10 * np.sin(Y / 23.); up = lambda m: np.kron(m, np.ones((2, 2), np.float32)); d = X - e
+    k = np.where(d > 0, 1., np.where((d > -70) & (noise(h, w, 6, 2, 7) > .60 - d * .003), .7, 0.)); k = np.where((d > 0) & (d < 26) & (noise(h, w, 5, 2, 9) > .62), .55, k); o = a * (1 - up(k)[..., None]) + b * up(k)[..., None]
+    f = np.interp(Y, [214, 236], [0, 1]) * 1.; n = noise(h, w, 4, 2, 11); n2 = noise(h, w, 7, 2, 12); size = 5 + (Y - 214).clip(0) * .07
+    for lo, hi, c, need in ((-1.2, 6, '2c80ec', .30), (-1, 3.2, '8cd0ff', .40), (-.6, 1.4, 'f4fcff', .42), (3.6, 4.6, 'd0f0ff', .5)): m = up(((d > lo * size) & (d < hi * size) & (f > 0) & ((n if c != 'd0f0ff' else n2) > need)).astype(np.float32)) > 0; o[m] = hx(c)
+    return o
+
+
+def area(name, place_, rows):
+    a = [fight(place_, *q[:2], **(q[2] if len(q) > 2 else {})).a for q in rows]; g = lambda q: np.repeat((q @ np.array([.3, .59, .11], np.float32))[..., None], 3, -1); s = Stage(640 * len(a), 960); s.a = np.concatenate([np.concatenate(a, 1), np.concatenate([g(q) for q in a], 1)], 0); s.save(f'{OUT}/ort-{name}.png', 1)
+
+
+def beach(): area('strand', 'beach', [(of('drip'), False), (of('lightpainter', wet=1.), False), (of('raincoat'), True)])
+def town(): area('stadt', 'town', [(of('raincoat', town=1), False), (of('flagbearer'), False), (of('paintpot', full=1.), True)])
+def finale(): area('finale', 'skies', [(of('oldblue'), False, dict(blue=560)), (of('oldblue', 'wind', 3, size=.8), False, dict(blue=330)), (of('oldblue', 'down', 3, size=.62), False, dict(blue=60))])
+
+
 def clamp_(v): return np.clip(v, 0, 1)
 
 
-JOBS = dict(colour=colour, figures=figures, moves=moves, painter=painter, bearer=bearer, shapes=shapes, whale=whale)
+JOBS = dict(colour=colour, figures=figures, moves=moves, painter=painter, bearer=bearer, shapes=shapes, whale=whale, beach=beach, town=town, finale=finale)
 
 
 def run(n): JOBS[n]()
