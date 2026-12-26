@@ -21,11 +21,11 @@ def dress(s):
     c, p = s.c, s.p; who = p['who']; style = STYLE[who % 5]; w = s.b['chest'][0]
     s.legs('skin', 'skin'); [c.tube([V(*f) + V(-2.6, .9, 0), V(*f) + V(4.6, .9, 0)], [1.7], 'sandal') for f in (p['footL'], p['footR'])]
     for z in (-1, 1): c.tube([s.pel + V(0, 0, 3 * z), s.pel + V(.8, -5.4, 3.5 * z)], [4.7, 4.5], 'trunk')
-    s.trunk('skin', belt='trunk', buckle=None)
+    s.trunk('trunk' if style in ('bun', 'bob') else 'skin', belt='trunk', buckle=None)
     c.new()
-    for a in np.linspace(38, 322, 21):                                                                                      # an open coat, down to the knees
-        q = np.radians(a); at = lambda y, r: s.at((r * np.cos(q) - .4, y, (r + .6) * np.sin(q))); f = lambda y, r: s.pel + V(r * np.cos(q) - 1.2, y, (r + .4) * np.sin(q)); edge = a < 48 or a > 312
-        c.tube([at(13, w - .6), at(7, w + 1), at(1, w + 1.4), f(-5, w + 2.4), f(-12, w + 3.6)], [2, 2, 2, 2, 1.7], 'lining' if edge else 'coat', new=a in (38, 322) or 38 < a < 54)
+    for a in np.linspace(66, 322, 19):                                                                                      # an open coat, down to the knees
+        q = np.radians(a); at = lambda y, r: s.at((r * np.cos(q) - .4, y, (r + .6) * np.sin(q))); f = lambda y, r: s.pel + V(r * np.cos(q) - 1.2, y, (r + .4) * np.sin(q)); edge = a < 76 or a > 312
+        c.tube([at(13, w - .6), at(7, w + 1), at(1, w + 1.4), f(-5, w + 2.4), f(-12, w + 3.6)], [2, 2, 2, 2, 1.7], 'lining' if edge else 'coat', new=a in (66, 322) or 66 < a < 82)
     c.tube([s.at((3.6, 13.6, 4.4)), s.at((-3.6, 14.8, 5)), s.at((-5, 15, 0)), s.at((-3.6, 14.8, -5)), s.at((3.6, 13.6, -4.4))], [2], 'lining')
     if p.get('ring'):                                                                                                       # a swimming ring round the waist, the coat stands open over it
         for i in range(10): c.tube([s.pel + s.T @ V(12.5 * np.cos(a), 1.6, 12.5 * np.sin(a)) for a in np.linspace(i * .6283, i * .6283 + .64, 6)], [4], 'ring' if i % 2 else 'white', new=True)
@@ -35,7 +35,7 @@ def dress(s):
         c.blob(near + V(1.4, 0, 0), (4, 2.6, 4), 'skin', new=False)
         for z, y, n in ((3.4, -1.4, 6.6), (1.4, .4, 7.8), (-1, 2.2, 7.4), (-3.2, 3.8, 6)): c.tube([near + V(3.6, y * .5, z), near + V(3.6 + n * .55, y, z * 1.2), near + V(3.6 + n, y * 1.35 + .6, z * 1.3)], [1.45, 1.35, 1.1], 'skin', new=True)
         c.tube([near + V(-.4, 1.4, 2), near + V(1.4, 5, 2.6), near + V(3.4, 7, 2.6)], [1.5, 1.4, 1.1], 'skin', new=True)
-        a = near + V(-1.2, -2.6, 3); c.tube([a, a + V(-.6, -4, .4), a + V(.8, -8, .4), a + V(-.2, -11, .4)], [.7], 'cord'); c.blob(a + V(-.2, -11.6, .4), 1.5, 'cord')
+        a = near + V(1.6, -2.6, 3); c.tube([a, a + V(-.6, -4, .4), a + V(.8, -8, .4), a + V(-.2, -11, .4)], [.7], 'cord'); c.blob(a + V(-.2, -11.6, .4), 1.5, 'cord')
     s.hilt = s.tip = near; s.off = far
     h = s.skull(); Hd = s.Hd; c.tube([s.neck + V(-.4, -2, 0), s.neck + V(.4, 3, 0)], [2.8], 'skin', new=False)
     c.blob(h((1.2, 0, 0)), (8, 7.8, 7.8), 'skin', R=Hd); c.blob(h((3, -3.6, 0)), (5.4, 4.2, 5.6), 'skin', R=Hd, new=False); c.blob(h((9.2, -1.8, .4)), (1.3, 1.3, 1.4), 'skin', R=Hd, new=False)
