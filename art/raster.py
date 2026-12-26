@@ -219,11 +219,12 @@ class Canvas:
         """Takes away what would lie in the ground, below a row of the sprite."""
         self.m[row * SS:] = -1; self.z[row * SS:] = -1e9
 
-    def finish(self, mats, front, ember=None):
+    def finish(self, mats, front, ember=None, crisp=False):
         """Returns the sprite and its light twin (RGBA arrays).
         mats: name -> (ramp from dark to light, gloss). front: x direction to the foe.
         A material with 'glow' for its gloss shines by itself. ember is the colour
-        such a material and a hot ground throw on everything near it."""
+        such a material and a hot ground throw on everything near it. crisp draws the
+        edge of what is well in front as dark as an outline."""
         names = self.names
         w, h = self.w, self.h
         # ambient occlusion and creases from the depth buffer
@@ -289,7 +290,7 @@ class Canvas:
                     X, Y = x + a, y + b
                     if glows[y, x] or 0 <= X < w and 0 <= Y < h and glows[Y, X]: continue
                     if 0 <= X < w and 0 <= Y < h and MM[Y, X] >= 0 and P[Y, X] != P[y, x] and zmean[Y, X] - zmean[y, x] > 1.6:
-                        k = max(0, min(k, 2) - 1); break
+                        k = 0 if crisp and zmean[Y, X] - zmean[y, x] > 2.6 else max(0, min(k, 2) - 1); break
                 img[y, x] = (*ramp[k], 255)
         if ember is not None:  # in three steps, so that it stays pixel art
             spill = np.maximum(gaussian_filter(glows * 1., 1.6) * 1.9, gaussian_filter(glows * 1., 5) * 1.5)

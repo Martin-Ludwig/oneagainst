@@ -29,28 +29,34 @@ var mapAxles = map[string]rl.Vector2{
 
 // mapHero is the hero, small.
 var mapHero = [...]rl.Rectangle{
-	{X: 174, Y: 197, Width: 23, Height: 27},
-	{X: 198, Y: 197, Width: 23, Height: 27},
+	{X: 174, Y: 197, Width: 31, Height: 33},
+	{X: 206, Y: 197, Width: 32, Height: 33},
+}
+
+// mapPartner is who comes along.
+var mapPartner = [...]rl.Rectangle{
+	{X: 239, Y: 197, Width: 22, Height: 30},
+	{X: 262, Y: 197, Width: 22, Height: 30},
 }
 
 // mapFinds are the small things by the road.
 var mapFinds = map[string]rl.Rectangle{
-	"bottle":  {X: 222, Y: 197, Width: 14, Height: 11},
-	"mould":   {X: 237, Y: 197, Width: 14, Height: 12},
-	"hopper":  {X: 252, Y: 197, Width: 14, Height: 12},
-	"stone":   {X: 267, Y: 197, Width: 14, Height: 12},
-	"wall":    {X: 282, Y: 197, Width: 14, Height: 11},
-	"pillow":  {X: 222, Y: 197, Width: 14, Height: 10},
-	"chimney": {X: 237, Y: 197, Width: 14, Height: 10},
+	"bottle":  {X: 285, Y: 197, Width: 14, Height: 11},
+	"mould":   {X: 300, Y: 197, Width: 14, Height: 12},
+	"hopper":  {X: 0, Y: 232, Width: 14, Height: 12},
+	"stone":   {X: 15, Y: 232, Width: 14, Height: 12},
+	"wall":    {X: 30, Y: 232, Width: 14, Height: 11},
+	"pillow":  {X: 285, Y: 197, Width: 14, Height: 10},
+	"chimney": {X: 300, Y: 197, Width: 14, Height: 10},
 }
 
 // mapFresh are the same as long as nobody looked at them.
 var mapFresh = map[string]rl.Rectangle{
-	"bottle":  {X: 297, Y: 197, Width: 16, Height: 13},
-	"mould":   {X: 0, Y: 232, Width: 16, Height: 14},
-	"hopper":  {X: 17, Y: 232, Width: 16, Height: 14},
-	"stone":   {X: 34, Y: 232, Width: 16, Height: 14},
-	"wall":    {X: 51, Y: 232, Width: 16, Height: 13},
-	"pillow":  {X: 252, Y: 197, Width: 16, Height: 12},
-	"chimney": {X: 269, Y: 197, Width: 16, Height: 12},
+	"bottle":  {X: 45, Y: 232, Width: 16, Height: 13},
+	"mould":   {X: 62, Y: 232, Width: 16, Height: 14},
+	"hopper":  {X: 79, Y: 232, Width: 16, Height: 14},
+	"stone":   {X: 96, Y: 232, Width: 16, Height: 14},
+	"wall":    {X: 113, Y: 232, Width: 16, Height: 13},
+	"pillow":  {X: 0, Y: 232, Width: 16, Height: 12},
+	"chimney": {X: 17, Y: 232, Width: 16, Height: 12},
 }

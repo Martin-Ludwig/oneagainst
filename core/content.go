@@ -158,7 +158,7 @@ const (
 	textNap        = "Night Mayor: Five more minutes, please."
 	TextAsleep     = "Hit for %d to wake him"
 
-	HeroName = "Hero"
+	HeroName = "Tau"
 
 	TextQuest     = "Quest"
 	textRankUp    = "You are rank %d now"
@@ -438,6 +438,7 @@ var guideTravel = []guideText{
 
 // These come only when they matter.
 var (
+	guideDuo     = guideText{"duo", "Duo", "Weapon and jewelry are his, gloves and armor are hers."}
 	guideNights  = guideText{"nights", "Another night", "Some areas change from trip to trip once their boss is beaten."}
 	guideFavours = guideText{"favours", "Favours", "Every quest pays one. The trader in Highbough sells for them what no gold can buy."}
 	guideGems    = guideText{"gems", "Gems", fmt.Sprintf("%d shards of a kind make a gem, which adds a small effect to a piece of equipment.", CutPrice)}
@@ -520,12 +521,12 @@ var rareSkills = []string{
 	"fire_sunfall", "wild_croc", "ritual_howl", "clock_spring", "neon_rail", "shadow_end",
 }
 
-// Pieces is what the hero wears, one piece for each skill of a loadout.
+// Pieces is what the heroes wear, one piece for each skill of a loadout.
 var Pieces = [...]Piece{
-	{ID: "old_sword", Kind: Auto, Name: "Old Sword", Text: "Early finish %d%% longer", Trait: Effect{Do: doModify, Stat: statGate, Amount: 5}},
-	{ID: "work_gloves", Kind: Heal, Name: "Work Gloves", Text: "Heals %d%% more", Trait: Effect{Do: doModify, Stat: statHealing, Amount: 5}},
+	{ID: "old_sword", Kind: Auto, Name: "Old Dagger", Text: "Early finish %d%% longer", Trait: Effect{Do: doModify, Stat: statGate, Amount: 5}},
+	{ID: "work_gloves", Kind: Heal, Hers: true, Name: "Work Gloves", Text: "Heals %d%% more", Trait: Effect{Do: doModify, Stat: statHealing, Amount: 5}},
 	{ID: "plain_amulet", Kind: Elite, Name: "Plain Amulet", Text: "%d%% more damage", Trait: Effect{Do: doModify, Stat: statDamage, Amount: 5}},
-	{ID: "dented_armor", Kind: Support, Name: "Dented Armor", Text: "%d%% less damage taken", Trait: Effect{Do: doModify, Stat: statDamageTaken, Amount: -5}},
+	{ID: "dented_armor", Kind: Support, Hers: true, Name: "Dented Armor", Text: "%d%% less damage taken", Trait: Effect{Do: doModify, Stat: statDamageTaken, Amount: -5}},
 }
 
 // Improvements are the levels the smith can add to every piece.
@@ -724,22 +725,22 @@ var Parts = [...]Part{
 var prologue = []Slide{
 	{Key: "case", Lines: []string{"Two worlds argue, so each sends one champion.", "You are a champion, and this is your Case 400."}},
 	{Key: "gong", Lines: []string{"The other champion lowers the sword.", "With every gong, your ship loses a part."}},
-	{Key: "landing", Lines: []string{"Ship: Good morning, thirteen parts are missing.", "Ship: Bring me six of them and I can fly again."}},
+	{Key: "landing", Lines: []string{"Ship: Good morning Tau, thirteen parts are missing.", "Ship: Bring me six of them and I can fly again."}},
 }
 
 // visits are how the hero gets to know the foe of the finale, long before it.
 var visits = []Scene{
 	{Key: "visit", Parts: 3, Slides: []Slide{{Key: "visit", Lines: []string{"Baron Magpie: I would love to auction this ship.", "Ship: We are broken, not for sale."}}}},
 	{Key: "shadow", Parts: 5, Slides: []Slide{{Key: "shadow", Lines: []string{"Baron Magpie: One more part makes a complete set."}}}},
-	{Key: "tucked", Parts: 7, Slides: []Slide{{Key: "tucked"}, {Key: "breakfast", Lines: []string{"Another: You start things and I finish them."}}}},
+	{Key: "tucked", Parts: 7, Slides: []Slide{{Key: "tucked"}, {Key: "breakfast", Lines: []string{"Riva: You start things and I finish them."}}}},
 }
 
 // duskArrival is the first flight to Long Dusk.
 var duskArrival = Scene{Key: "dusk", Slides: []Slide{
 	{Key: "evening", Lines: []string{"Ship: Three of my parts fell on Long Dusk.", "Ship: It is always evening there and never night."}},
-	{Key: "breakfast", Lines: []string{"Hero: My 399 opponents all fought alike.", "Another: More soup?"}},
-	{Key: "breakfast", Lines: []string{"Another: Whoever loses a case loses what it was about."}},
-	{Key: "harbour", Lines: []string{"Harbour Master: Back already for the usual room?", "Another: I have never seen this woman."}},
+	{Key: "breakfast", Lines: []string{"Tau: My 399 opponents all fought alike.", "Riva: More soup?"}},
+	{Key: "breakfast", Lines: []string{"Riva: Whoever loses a case loses what it was about."}},
+	{Key: "harbour", Lines: []string{"Harbour Master: Back already for the usual room?", "Riva: I have never seen this woman."}},
 	{Key: "bell", Lines: []string{"Harbour Master: My bell has stopped ringing."}},
 }}
 
@@ -747,14 +748,24 @@ var duskArrival = Scene{Key: "dusk", Slides: []Slide{
 // written on the notice is part of its picture.
 var (
 	meeting = Scene{Key: "magpie", Slides: []Slide{
-		{Key: "chairs", Lines: []string{"Baron Magpie: Tonight I auction your six ship parts.", "Hero: They are mine."}},
+		{Key: "chairs", Lines: []string{"Baron Magpie: Tonight I auction your six ship parts.", "Tau: They are mine."}},
 		{Key: "friend", Lines: []string{"Baron Magpie: Lot 13 is your opponent from Case 400.", "Another: Hello, I sleep in the other bunk."}},
-		{Key: "scarf", Lines: []string{"Baron Magpie: And what does the scarf cost?", "Hero: Not for sale."}},
+		{Key: "scarf", Lines: []string{"Baron Magpie: And what does the scarf cost?", "Tau: Not for sale."}},
 	}}
-	ending = Scene{Key: "ending", Slides: []Slide{
+	ending = Scene{Key: "ending", Tells: unmasking.Key, Slides: slices.Concat([]Slide{
 		{Key: "escape", Lines: []string{"Baron Magpie: I can wait until you name a price."}},
-		{Key: "bowl", Lines: []string{"Another: I took the ship apart to stop the sale.", "Another: I always cooked for two, you never asked."}},
+	}, unmasking.Slides, []Slide{
+		{Key: "bowl", Lines: []string{"Riva: I took the ship apart to stop the sale.", "Riva: I always cooked for two, you never asked."}},
 		{Key: "takeoff", Lines: []string{"Ship: I can fly, and seven parts are still missing.", "Ship: Case 400 has no winner, so it is not over."}}, {Key: "notice"},
+	})}
+	// unmasking is a part of the ending. Whoever had seen that before it was new sees it
+	// alone, before the first fight of the two.
+	unmasking = Scene{Key: "mask", Slides: []Slide{
+		{Key: "mask", Lines: []string{"Tau: You have half of my scarf.", "Another: You have half of mine."}},
+		{Key: "mask", Lines: []string{"Another: I am Riva, and you are Tau.", "Tau: I never told you that."}},
+	}}
+	partners = Scene{Key: "duo", Slides: []Slide{
+		{Key: "duo", Lines: []string{"Riva: One champion is for cases, this is a walk.", "Riva: The gloves and the armor were always mine."}},
 	}}
 )
 

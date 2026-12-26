@@ -61,7 +61,7 @@ func (h *hud) scrap(x, y, z float32, tint rl.Color) {
 }
 
 // worn shows the four pieces side by side, each with its skill and its gem.
-func (h *hud) worn(p *core.Profile, l *core.Loadout, chosen int, buttons []core.Button) {
+func (h *hud) worn(view *scene, p *core.Profile, l *core.Loadout, chosen int, buttons []core.Button) {
 	h.leave(0.9)
 	if l != &p.Practice { // the training costs nothing
 		h.scrap(38, 198, pixel, rl.White)
@@ -84,6 +84,9 @@ func (h *hud) worn(p *core.Profile, l *core.Loadout, chosen int, buttons []core.
 		}
 		h.text(pieceNames[i], name, y+10, 2, 0.5, ivory)
 		h.piece(i, mid, y+108, pixel)
+		if p.Duo() {
+			view.drawHead(core.Pieces[i].Hers, x+24, y+height-4, rl.White)
+		}
 		s := core.SkillByID(id)
 		at := mid
 		if p.GemIn(i) != nil {
@@ -98,7 +101,7 @@ func (h *hud) worn(p *core.Profile, l *core.Loadout, chosen int, buttons []core.
 func (h *hud) equipment(g *core.Game, e *core.Equipment, view *scene) {
 	view.drawMenu(0.3, nil)
 	p := &g.Profile
-	h.worn(p, e.Loadout(), e.Slot, e.Buttons)
+	h.worn(view, p, e.Loadout(), e.Slot, e.Buttons)
 	if e.Smith { // he also takes gold
 		h.mark("coin", 38, 126, 3, solid, gold)
 		h.text(strconv.Itoa(p.Gold), 38, 132, 2, 0.5, ivory)

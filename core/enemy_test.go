@@ -30,7 +30,7 @@ func TestEnemySavesUpForASkill(t *testing.T) {
 	e := newEnemy(spitter, 1, false)
 	e.Energy = 0
 	got := fightBack(&e, &hero, 6*time.Second)
-	want := []string{"Strike", "Stab", "Final Blow", "Poison", "Strike"}
+	want := []string{"Strike", "Snap", "Final Blow", "Poison", "Strike"}
 	if len(got) < len(want) || !slices.Equal(got[:len(want)], want) {
 		t.Errorf("moves = %v, want %v first", got, want)
 	}
