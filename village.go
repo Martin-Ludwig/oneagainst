@@ -108,18 +108,14 @@ func (h *hud) ready(x, y float32) {
 }
 
 // good draws what the trader sells around x, y.
-func (h *hud) good(good *core.Good, x, y float32, tint rl.Color) {
+func (h *hud) good(good *core.Good, x, y float32) {
 	switch {
 	case good.Gem != nil:
-		h.rough(good.Gem, x, y, pixel, tint)
+		h.rough(good.Gem, x, y, pixel, rl.White)
 	case good.Scrap:
-		h.scrap(x, y, pixel, tint)
+		h.scrap(x, y, pixel, rl.White)
 	default:
-		c := amber
-		if tint != rl.White {
-			c = locked
-		}
-		h.mark("pack", x, y+16, 2, solid, c)
+		h.mark("pack", x, y+16, 2, solid, amber)
 	}
 }
 
@@ -133,18 +129,20 @@ func (h *hud) shop(g *core.Game, s *core.Shop, view *scene) {
 		good := &s.Goods[i]
 		a := s.Buttons[i].Area
 		x, y := h.slab(a, i == s.Focus)
-		mid, tint, c := x+float32(a.W)/2, rl.White, ivory
-		if !s.Sells(good) {
-			tint, c = rl.Color{R: 70, G: 66, B: 84, A: 255}, locked
+		mid := x + float32(a.W)/2
+		if a.H > 100 { // there is room to show it off
+			h.good(good, mid, y+58)
+			price := strconv.Itoa(good.Price)
+			left := mid - (textWidth(price, 3)+30)/2
+			h.mark("coin", left+10, y+121, 2, solid, gold)
+			h.text(price, left+30, y+100, 3, 0, ivory)
+			h.text(good.Name, mid, y+154, 3, 0.5, ivory)
+			continue
 		}
-		h.good(good, x+38, y+34, tint)
-		if s.Sells(good) {
-			h.mark("coin", x+84, y+42, 1, solid, gold)
-			h.text(strconv.Itoa(good.Price), x+96, y+27, 2, 0, ivory)
-		} else {
-			h.mark("lock", x+104, y+48, 1, solid, locked)
-		}
-		h.text(good.Name, mid, y+72, 2, 0.5, c)
+		h.good(good, x+38, y+34)
+		h.mark("coin", x+84, y+42, 1, solid, gold)
+		h.text(strconv.Itoa(good.Price), x+96, y+27, 2, 0, ivory)
+		h.text(good.Name, mid, y+72, 2, 0.5, ivory)
 	}
 
 	good := &s.Goods[s.Focus]
@@ -156,23 +154,28 @@ func (h *hud) shop(g *core.Game, s *core.Shop, view *scene) {
 	h.text(good.Name, 16, 308, 4, 0, light)
 	y := h.paragraph(good.Text, 16, 350, 2, 0, 420, rl.White)
 	if good.Gem != nil {
-		if g.Profile.Unlocked(good.Gem) {
-			y = h.paragraph(good.Gem.Describe(0)+" in the weapon", 16, y+4, 2, 0, 420, locked)
-		}
+		y = h.paragraph(good.Gem.Describe(0)+" in the weapon", 16, y+4, 2, 0, 420, locked)
 		y = h.paragraph(good.Gem.Talk, 16, y+4, 2, 0, 420, ivory)
 	}
 	h.text(fmt.Sprintf(core.TextHave, s.Have(good)), 16, y+8, 2, 0, gold)
-	if !s.Sells(good) {
-		h.text(fmt.Sprintf(core.TextNotYet, good.Area.Place), 16, y+30, 2, 0, amber)
+	for _, b := range s.Buttons[len(s.Goods) : len(s.Buttons)-1] {
+		if b.Label == core.TextSell {
+			h.trade(b, core.ScrapSale, false)
+		} else {
+			h.trade(b, good.Price, true)
+		}
 	}
-	h.buy(s.Buttons[s.Action()], good.Price)
 	h.selection(s.ButtonList)
 }
 
-// buy is a button in words with a price in gold.
-func (h *hud) buy(b core.Button, price int) {
+// trade is a button in words with a price in gold, bright if it is the usual one.
+func (h *hud) trade(b core.Button, price int, usual bool) {
 	x, y, w, height := float32(b.Area.X), float32(b.Area.Y)+6, float32(b.Area.W), float32(b.Area.H)-12
 	face, c := ivory, ink
+	if !usual {
+		face, c = ink, ivory
+		box(x-2, y-2, w+4, height+4, locked)
+	}
 	if b.Disabled {
 		face, c = rl.Color{R: 52, G: 44, B: 64, A: 255}, locked
 	}

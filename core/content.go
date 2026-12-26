@@ -65,14 +65,15 @@ const (
 	TextNextLevel = "Next: %s"
 	TextBest      = "As good as it gets"
 	TextHave      = "You have %d"
-	TextNotYet    = "Comes when %s is open"
 	textBuyThis   = "Buy"
+	TextSell      = "Sell"
 	textSupplyFor = "Takes you into the areas."
 	textScrapFor  = "For new skills, for sockets and for the smith."
 	textShardFor  = "%d of them make a gem."
-	textShardOnly = "For great skills."
 	textScrapOnly = "For new skills and for the smith."
 	textBoughtOne = "%s bought"
+	textSoldOne   = "%s sold"
+	textNoneLeft  = "You have no scrap"
 	textNotDone   = "%d of %d done"
 	textThanks    = "%s says thanks: %s"
 	textBest      = "%s is as good as it gets"
@@ -197,6 +198,7 @@ const (
 const (
 	SupplyPrice = 20
 	ScrapPrice  = 20
+	ScrapSale   = 10 // what the trader pays, so little that scrap is never bought or scouted for to sell it
 
 	shardPriceFactor = 10 // times the gold per enemy
 	improveStep      = 2  // percent for each level of a piece

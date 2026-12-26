@@ -32,4 +32,4 @@ var shipParts = map[string]frame{
 }
 
 // carrier is Another with the core, from between the feet.
-var carrier = frame{X: 1, Y: 184, W: 59, H: 61, Left: -29, Top: -59}
+var carrier = frame{X: 1, Y: 184, W: 55, H: 61, Left: -25, Top: -59}

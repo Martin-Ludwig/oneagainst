@@ -185,7 +185,10 @@ func (g *Game) equipButton(s *Skill, practice bool, area Rect, then func()) (b B
 	}
 	b = Button{Label: textEquip, Area: area}
 	if state == Found && !g.Profile.canImprint(s) {
-		b.Disabled, b.Why = true, textTooLittle
+		b.Disabled, b.Why = true, fmt.Sprintf(textNeedScrap, imprintScrap)
+		if g.Profile.Scrap >= imprintScrap { // then it is a shard, and those are not for sale
+			b.Why = fmt.Sprintf(TextShardsFrom, setByID(s.Set).Place)
+		}
 	}
 	b.Do = func() {
 		if state == Found {

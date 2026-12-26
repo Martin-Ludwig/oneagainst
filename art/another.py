@@ -75,6 +75,12 @@ def draw(p):
     return hero.draw(p, MATS, tails, dressed, head, left=True)
 
 
+def near_arm(p):
+    """Only the arm on the side of the viewer, to lay it over what the figure holds."""
+    whole, rest = draw(p)[0], draw(p | dict(armless=True))[0]
+    return np.where((whole != rest).any(-1, keepdims=True), whole, 0)
+
+
 def cord(c, p, chest, T):
     """A golden cord around the arms, and a price tag round the neck."""
     at = lambda v: chest + T @ np.array(v, float)
@@ -104,7 +110,7 @@ def frames():
     leap = pose(pelvis=(-4, 30, 0), lean=-24, twist=-14, handR=(-12, 38, 12), blade=(0, 150, 0), handL=(13, 40, -9), footR=(-3, 11, 5), footL=(11, 17, -4), toeR=-30, toeL=20,
                 flare=1.5, wind=.2, eyes='open', nod=-8)
     F['leap'] = [mix(idle, pose(pelvis=(-3, 12, 0), lean=18, footR=(-8, 0, 5), footL=(6, 0, -4), handR=(-6, 16, 10), blade=(0, -160, 0), flare=.8), .9), leap, leap | dict(wind=.6)]
-    F['carry'] = [pose(pelvis=(-1, 19.2, 0), lean=-7, handR=(14, 25, 9), handL=(15, 25, -7), footR=(-6, 0, 4.5), footL=(7, 0, -4), wind=.3, nod=8) | dict(unarmed=True)]
+    F['carry'] = [pose(pelvis=(-1, 19.2, 0), lean=-7, handR=(17, 25, 6), handL=(15, 25, -7), footR=(-6, 0, 4.5), footL=(7, 0, -4), wind=.3, nod=8) | dict(unarmed=True)]
     return F
 
 
