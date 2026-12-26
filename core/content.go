@@ -605,7 +605,7 @@ var sleepers = map[string]sleeper{
 
 	"shore_tea":       {[]Status{Regen}, "Heal 16."},
 	"shore_driftwood": {[]Status{Regen}, "Shield 8."},
-	"picnic_sandwich": {[]Status{Regen}, "Heal 14."},
+	"picnic_sandwich": {[]Status{Regen}, "Heal 22."},
 }
 
 // What goes first when only some can be removed.

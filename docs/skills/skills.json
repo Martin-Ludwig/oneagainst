@@ -5709,7 +5709,7 @@
    "set": "frost",
    "name": "Cold Breath",
    "slot": "free",
-   "text": "Hit for 17. Slow for 4 seconds and Weak for 2.",
+   "text": "Hit for 14. Slow for 4 seconds and Weak for 2.",
    "passive": null,
    "lasting": null,
    "cooldown": 6,
@@ -11323,7 +11323,7 @@
    "set": "picnic",
    "name": "Jam Sandwich",
    "slot": "heal",
-   "text": "Heal 14. Regen for 4 seconds.",
+   "text": "Heal 22. Regen for 4 seconds.",
    "passive": null,
    "lasting": null,
    "cooldown": 11,
@@ -11331,13 +11331,13 @@
    "stages": [
     {
      "name": "Jam Sandwich",
-     "chargeMs": 900,
-     "energy": -2,
+     "chargeMs": 700,
+     "energy": -1,
      "big": false,
      "effects": [
       {
        "do": "heal",
-       "amount": 14
+       "amount": 22
       },
       {
        "do": "apply",
@@ -11427,7 +11427,7 @@
    "set": "picnic",
    "name": "Jam Jar",
    "slot": "free",
-   "text": "Hit for 8. Slow for 3 seconds.",
+   "text": "Hit for 14. Slow for 3 seconds.",
    "passive": null,
    "lasting": {
     "trigger": "early_finish",
@@ -11454,7 +11454,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 8
+       "amount": 14
       },
       {
        "do": "apply",
@@ -11475,22 +11475,22 @@
    "set": "picnic",
    "name": "Ant Line",
    "slot": "free",
-   "text": "Call 2 Helpers.",
+   "text": "Call 3 Helpers.",
    "passive": null,
    "lasting": null,
-   "cooldown": 10,
+   "cooldown": 8,
    "combo": "loop",
    "stages": [
     {
      "name": "Ant Line",
      "chargeMs": 800,
-     "energy": -4,
+     "energy": -3,
      "big": false,
      "effects": [
       {
        "do": "apply",
        "status": "ally",
-       "amount": 2,
+       "amount": 3,
        "to": "self"
       }
      ],
@@ -11506,7 +11506,7 @@
       ],
       "text": "Any other skill gives 2 energy."
      },
-     "impact": "Zwei Ameisen laufen los, jede mit einem Krümel.",
+     "impact": "Drei Ameisen laufen los, jede mit einem Krümel.",
      "icon": "A line of dark ants, each one carrying a crumb."
     }
    ]

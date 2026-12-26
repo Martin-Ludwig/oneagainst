@@ -417,7 +417,7 @@ Farben: `#BFEFFF` `#5AA9E6` `#1F3A5F` `#FFFFFF`
 |---|---|---|---|
 | **Ice Pick** | 1 Auto<br>Einzeln | 0,65 s<br>Kraft +1 | One solid hit. A slowed foe takes 3 more. |
 | **Igloo** | 2 Heilung<br>Einzeln | 1,2 s<br>CD 16 s | Rest inside: heal 24 and Shield 12.<br>*This fight: You take 10% less damage.* |
-| **Cold Breath** | 3/4 Frei<br>Einzeln | 0,75 s<br>Kraft −3<br>CD 6 s | Hit for 17. Slow for 4 seconds and Weak for 2.<br>*Next: A hit gives you Shield 8.* |
+| **Cold Breath** | 3/4 Frei<br>Einzeln | 0,75 s<br>Kraft −3<br>CD 6 s | Hit for 14. Slow for 4 seconds and Weak for 2.<br>*Next: A hit gives you Shield 8.* |
 | **Icicle Drop** | 3/4 Frei<br>Einzeln | 0,9 s<br>Kraft −4 | Hit for 20. A slowed foe takes 14 more.<br>*Next: A hit slows the foe for 3 seconds.* |
 | **Ice Cube** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −3<br>CD 9 s | Interrupts, hits for 6 and slows for 5 seconds.<br>*Next: A hit does 10 more.* |
 | **Cold Heart** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −3<br>CD 9 s | Hit for 6, Shield 18 and Slow for 4 seconds.<br>*Passive: Slowed foes deal 10% less damage to you.* |
@@ -1209,10 +1209,10 @@ Farben: `#F0C870` `#FFF4D0` `#F0B4C0` `#241830`
 | Skill | Slot | Zeit, Kraft | Text im Spiel |
 |---|---|---|---|
 | **Crumb Throw** | 1 Auto<br>3er-Combo | 0,3 / 0,3 / 0,65 s<br>Kraft +1 / +1 / +1 | Two small crumbs and a large one, 3, 3 and 8. |
-| **Jam Sandwich** | 2 Heilung<br>Einzeln | 0,9 s<br>Kraft −2<br>CD 11 s | Heal 14. Regen for 4 seconds.<br>*Link: If the foe is slow, heal 6 more.* |
+| **Jam Sandwich** | 2 Heilung<br>Einzeln | 0,7 s<br>Kraft −1<br>CD 11 s | Heal 22. Regen for 4 seconds.<br>*Link: If the foe is slow, heal 6 more.* |
 | **Picnic Basket** | 3/4 Frei<br>Einzeln | 1,3 s<br>Kraft −6 | The whole basket lands for 28.<br>*Link: With a Shield, 10 more damage.*<br>*Next: Any other skill heals 6.* |
-| **Jam Jar** | 3/4 Frei<br>Einzeln | 0,5 s<br>Kraft −2<br>CD 7 s | Hit for 8. Slow for 3 seconds.<br>*This fight: An early finish slows the foe for 1 second.* |
-| **Ant Line** | 3/4 Frei<br>Einzeln | 0,8 s<br>Kraft −4<br>CD 10 s | Call 2 Helpers.<br>*Next: Any other skill gives 2 energy.* |
+| **Jam Jar** | 3/4 Frei<br>Einzeln | 0,5 s<br>Kraft −2<br>CD 7 s | Hit for 14. Slow for 3 seconds.<br>*This fight: An early finish slows the foe for 1 second.* |
+| **Ant Line** | 3/4 Frei<br>Einzeln | 0,8 s<br>Kraft −3<br>CD 8 s | Call 3 Helpers.<br>*Next: Any other skill gives 2 energy.* |
 | **Paper Crown** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −2<br>CD 10 s | Shield 14.<br>*This fight: All your healing is 20% stronger.* |
 
 **Was man beim Treffer sieht**
@@ -1224,7 +1224,7 @@ Farben: `#F0C870` `#FFF4D0` `#F0B4C0` `#241830`
 - **Jam Sandwich:** Ein Sandwich klappt zu, dunkle Marmelade quillt heraus.
 - **Picnic Basket:** Der ganze Korb fällt von oben auf den Gegner, alles klappert.
 - **Jam Jar:** Ein Glas kippt um, und der Gegner steht in dunkler Marmelade.
-- **Ant Line:** Zwei Ameisen laufen los, jede mit einem Krümel.
+- **Ant Line:** Drei Ameisen laufen los, jede mit einem Krümel.
 - **Paper Crown:** Eine gelbe Papierkrone sinkt von oben und leuchtet kurz auf.
 
 **Synergien**
