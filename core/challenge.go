@@ -144,8 +144,9 @@ func perfectsDone(p *Profile, w *World) (have, all int) { return p.Tallies[w.ID]
 func narrowWins(p *Profile, w *World) (have, all int)   { return p.Tallies[w.ID].Narrow, 0 }
 
 func skillsFound(p *Profile, w *World) (have, all int) {
+	comes := w.lore()
 	for _, a := range w.Areas {
-		found, there := p.Found(a.Set)
+		found, there := p.found(a.Set, comes)
 		have, all = have+found, all+there
 	}
 	return have, all
@@ -217,6 +218,28 @@ func (p *Profile) AchievementsEarned(w *World) int {
 		}
 	}
 	return n
+}
+
+// Completion is how much of a world the player has done, in percent. The skills are
+// one half and the achievements the other one, each as far as it has come. It
+// is 0 until the finale is won and 100 only when nothing is left.
+func (p *Profile) Completion(w *World) int {
+	if !p.beaten(w.Finale.ID) {
+		return 0
+	}
+	const whole = 1000
+	have, all := skillsFound(p, w)
+	skills, goals := have*whole/all, 0
+	for _, a := range w.Achievements {
+		if p.Earned(w, a) {
+			goals += whole
+			continue
+		}
+		have, need := a.Progress(p, w)
+		goals += have * whole / need
+	}
+	n := len(w.Achievements)
+	return (skills*n + goals) * 100 / (2 * n * whole)
 }
 
 // award hands out every achievement of w that is complete now, and returns

@@ -117,6 +117,8 @@ Im Doc offen, so umgesetzt:
 
 **Achievements:** Gehören zur Welt und laufen über viele Läufe. Die sechs spielbaren Gebiete sind die erste Welt, „Green World“ (Name vorläufig). Jedes gibt 3 Vorräte.
 
+**Fortschritt einer Welt (seit 0.41.0):** Ist das Finale geschafft, steht auf der Karte unter dem Namen der Welt, wie viel Prozent man hat (`Profile.Completion`). Die eine Hälfte sind die gefundenen Skills der Welt, die andere ihre Achievements, jedes so weit, wie es gekommen ist. Die Challenges zählen dadurch über „Nothing Left“ mit. Es wird abgerundet, 100 % heißt also wirklich alles. Skills mit Effekten aus späteren Welten zählen nicht (`World.lore`), damit eine fertige Welt fertig bleibt.
+
 **Freischalten:** Ein gewonnener Lauf gibt nur Gold und Erfahrung. Skills finden die Scouts: Jedes Gebiet hat einen Auftrag mit drei Schritten. Ein gewonnener Lauf füllt einen, ein angeheuerter Scout für Gold auch (Preis: das Zehnfache des Goldes je Gegner, etwas weniger als ein Lauf einbringt). Ein fertiger Auftrag bringt ein Booster-Pack mit zwei Skills des Gebiets, danach beginnt er von vorn. Bei Niederlage gibt es keinen Schritt. Außerdem liegt in jedem Pack Material (siehe „Edelsteine“), aber nie Gold. Neue Spieler und alte Spielstände besitzen Blade, Breather, Heavy Swing, Kick und Quick Jab. Poison kommt mit dem ersten Boss dazu, Blood erst mit Bleed.
 
 **Booster-Packs (Vorgabe, seit 0.37.0):** Zwei Skills je Pack, beide einzeln aus einer Loottable gezogen (`core/scout.go`, Zahlen in `core/content.go`).

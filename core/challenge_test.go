@@ -245,3 +245,64 @@ func TestChallengesAreFair(t *testing.T) {
 		})
 	}
 }
+
+func TestCompletionOfAWorld(t *testing.T) {
+	w := &Worlds[0]
+	p := &Profile{Tallies: map[string]Tally{}}
+	for _, a := range w.Areas {
+		p.Challenges = append(p.Challenges, a.ID+"/"+bossKey)
+	}
+	if n := p.Completion(w); n != 0 {
+		t.Errorf("%d%% before the finale is won, want 0", n)
+	}
+	p.Challenges = append(p.Challenges, finaleDone)
+	last := p.Completion(w)
+	if last <= 0 || last > 20 {
+		t.Errorf("%d%% with nothing but the bosses", last)
+	}
+	more := func(what string) {
+		t.Helper()
+		if n := p.Completion(w); n <= last || n >= 100 {
+			t.Errorf("%s: %d%% after %d%%", what, n, last)
+		} else {
+			last = n
+		}
+	}
+
+	for _, s := range Skills {
+		if slices.ContainsFunc(w.Areas, func(a Area) bool { return a.ID == s.Set }) && s.ready(w.lore()) {
+			p.Skills = append(p.Skills, s.ID)
+		}
+	}
+	more("all skills")
+	need := func(key string) int {
+		return w.Achievements[slices.IndexFunc(w.Achievements, func(a Achievement) bool { return a.Key == key })].Need
+	}
+	foes, perfects := need("foes"), need("perfects")
+	p.Tallies[w.ID] = Tally{Foes: foes / 2}
+	more("half the foes")
+	p.Tallies[w.ID] = Tally{Foes: foes, Perfects: perfects - 1, Narrow: 1}
+	p.Challenges = nil
+	for _, a := range w.places() {
+		for _, c := range a.Challenges {
+			p.Challenges = append(p.Challenges, a.ID+"/"+c.Key)
+		}
+	}
+	more("one perfect missing")
+	p.Tallies[w.ID] = Tally{Foes: foes, Perfects: perfects, Narrow: 1}
+	if n := p.Completion(w); n != 100 {
+		t.Errorf("%d%% with everything, want 100", n)
+	}
+}
+
+// Whatever a later world teaches does not make an earlier one incomplete.
+func TestLaterWorldsDoNotCount(t *testing.T) {
+	w := &Worlds[0]
+	before := w.lore()
+	was := teachers
+	defer func() { teachers = was }()
+	teachers = append(slices.Clone(was), Area{Set: &Set{ID: "later"}, Teaches: Bleed})
+	if !someday()[Bleed] || w.lore() != before {
+		t.Error("a later world changes what counts for the first one")
+	}
+}

@@ -74,8 +74,10 @@ func (p *Profile) Owns(id string) bool {
 
 // Found is how many skills of a set the player owns, and how many there are. Those with
 // effects from later acts do not count.
-func (p *Profile) Found(set *Set) (owned, all int) {
-	comes := someday()
+func (p *Profile) Found(set *Set) (owned, all int) { return p.found(set, someday()) }
+
+// found is the same for the skills that are ready with a lore.
+func (p *Profile) found(set *Set, comes lore) (owned, all int) {
 	for _, s := range Skills {
 		if s.Set == set.ID && s.ready(comes) {
 			all++
