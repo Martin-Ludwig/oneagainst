@@ -276,7 +276,7 @@ def small():
     b = sy.Stage(); b.a = b.a.astype(np.float32); b.a[:] = hx('3c3454'); sy.paper(b, 60, 90, 580, 390, 'd4b4bc', folds=(), seed=6); r = np.random.default_rng(8); yy, xx = np.mgrid[0:480, 0:640].astype(float)
     for _ in range(9): x, y, w = r.uniform(110, 530), r.uniform(120, 360), r.uniform(4, 13); m = np.hypot(xx - x, yy - y) < w * (1 + .25 * np.sin(5 * np.arctan2(yy - y, xx - x) + x)); b.a[m] = b.a[m] * .62 + hx('5c6ca4') * .38
     k = b.a.copy(); l = sy.Stage(); l.a = k[:, ::-1].astype(np.float32); [sy.write(l, t, 110 + 24 * i, 170 + 74 * i, 22, '6c74a8', seed=5 + i) for i, t in enumerate(('To the', '', ''))]; yy2 = np.sin(xx / 9) * 5 + np.sin(xx / 5.3 + 1) * 3; [l.a.__setitem__((np.abs(yy - y - yy2) < 2.6) & (xx > a_) & (xx < b_) & (np.sin(xx / 23) > -.6), hx('6c74a8')) for y, a_, b_ in ((236, 130, 420), (310, 150, 380))]; m = sy.noise(480, 640, 12, 3, 5) > .44; b.a = np.where(m[..., None], l.a[:, ::-1], k)                                     # seen from the other side. Only two words can be read: the rest belongs to the finale
-    q = shrink(b, 40, 60, 600, 410); im = np.ones((*q.shape[:2], 4), np.float32); im[..., :3] = q; big_(im, 790, 540, 2) if q.shape[1] < 300 else big_(im, 800, 446, 1); cap('Blotting paper', 1080, 850)
+    q = shrink(b, 40, 60, 600, 410); im = np.ones((*q.shape[:2], 4), np.float32); im[..., :3] = q; big_(im, 790, 540, 2) if q.shape[1] < 300 else big_(im, 800, 446, 1); cap('Blotting paper', 1080, 880)
     s.a = s.a.astype(np.float32); s.save(f'{OUT}/kleines.png', 1)
 
 
