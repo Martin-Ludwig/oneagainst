@@ -1,7 +1,7 @@
 // The two heroes: in town, on the map, in their equipment and in a fight, where the button decides who steps forward.
 module.exports = async ({shot, tap, wait, save}) => {
   const ids = ['basic', 'fire', 'wild', 'ritual', 'clockwork', 'neon', 'dawn'];
-  await save({rank: 12, gold: 500, supplies: 30, seen: ['visit', 'shadow', 'magpie', 'ending', 'tucked'], challenges: ids.map(i => i + '/boss')});
+  await save({rank: 12, gold: 500, supplies: 30, seen: ['prologue/2', 'visit', 'shadow', 'magpie', 'ending', 'tucked'], challenges: ids.map(i => i + '/boss')});
   await shot('d-town');
   await tap(460, 324); await wait(900); await shot('d-map');
   await tap(168, 338); await wait(500); await tap(546, 436); await wait(800); await tap(530, 430); await wait(1200);
