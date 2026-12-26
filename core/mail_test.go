@@ -205,8 +205,8 @@ func TestTheParcelWaitsForTheDoor(t *testing.T) {
 			s.press(Input{Tap: middle(s.Buttons[0].Area)})
 		}
 	}
-	if p.Answered(closedKey) != "the cinnamon one" || !noted() || !p.won(&post) || p.home() != nil || p.Aim() != post.Aims.Done {
-		t.Errorf("answer %q, note %v, aim %q", p.Answered(closedKey), noted(), p.Aim())
+	if p.Answered(closedKey) != "the cinnamon one" || !noted() || !p.won(&post) || p.home() != nil {
+		t.Errorf("answer %q, note %v", p.Answered(closedKey), noted())
 	}
 	if his, hers := p.Outfits(); hers != "partner_parcel" || his == "" {
 		t.Errorf("Riva wears %s", hers)

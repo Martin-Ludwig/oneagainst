@@ -54,6 +54,7 @@ type deed struct {
 	broken            int // moves of the foe that were interrupted
 	points            int // moves that landed, and a perfect one twice
 	cheered           int // foes beaten in a good mood
+	costly            int // moves that landed and cost energy
 	forks             int // points for the roads, see Road.points
 }
 
@@ -83,6 +84,18 @@ func loudTimes(n int, area string) Task {
 	t := beLoud(n, area)
 	t.Text = fmt.Sprintf("Be loud %d times", n)
 	return t
+}
+
+// winFights counts the same as beatFoes in other words: a run that is lost later takes
+// nothing back.
+func winFights(n int, area string) Task {
+	t := beatFoes(n, area)
+	t.Text, t.What = fmt.Sprintf("Win %d fights%s", n, in(area)), "fights"
+	return t
+}
+
+func landCostly(n int, area string) Task {
+	return Task{fmt.Sprintf("Land %d costly moves%s", n, in(area)), n, "moves", area, func(d deed) int { return d.costly }}
 }
 
 // knock counts what hits at low tide.

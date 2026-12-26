@@ -57,6 +57,10 @@ type EnemyKind struct {
 	tips      bool        // for a boss: it falls over, see House
 	drives    bool        // for a boss: he gets faster with every move, see Rails
 	ends      bool        // for a boss: it has two ends, see Ends
+	sleepy    bool        // for a boss: he should be in bed, see Sleepy
+	builds    bool        // for a boss: he builds towers of sand, see Sand
+	covers    bool        // for a boss: it lies down on everything, see Cloth
+	crawls    bool        // for a boss: he leaves a trail, see Trail
 	sloshes   bool        // for a boss: waves come out of it, see Slosh
 	answer    *Skill      // for a boss: what it answers a big move of the hero with, unless it loads one itself
 }

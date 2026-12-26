@@ -40,6 +40,12 @@ func TestChallengesAreWellFormed(t *testing.T) {
 		if a.ID == "house" {
 			first = "Beat Number 44"
 		}
+		if a.ID == "lane" || a.ID == "noon" { // how old they are is another matter
+			first, _, _ = strings.Cut(first, ",")
+		}
+		if a.ID == lastCollection.ID {
+			first = textRing // nobody beats him either
+		}
 		if a.ID == twoSkies.ID {
 			first = "Calm Old Blue down" // nobody beats a sky
 		}

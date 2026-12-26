@@ -104,7 +104,7 @@ func (g *Game) nightfall(then func()) {
 	p.Supplies += found
 	p.Day = Day{}
 	g.save()
-	g.showStory([]Slide{evening, {Key: table, Lines: append(slices.Clone(morning.Lines), basket)}}, then)
+	g.showStory([]Slide{evening, {Key: table, Lines: append(slices.Clone(morning.Lines), basket)}}, func() { g.tellOnce(g.Profile.dawns(), then) })
 }
 
 // ended counts a run that was won or lost.
@@ -116,4 +116,9 @@ func (p *Profile) ended(won bool) {
 	p.Defeats++
 	p.LostInARow++
 	p.Day.Trips = max(p.Day.Trips, TripsPerDay) // home, and to bed
+}
+
+// dawns are the scenes that begin with the morning and are due by now.
+func (p *Profile) dawns() []Scene {
+	return slices.DeleteFunc(slices.Clone(dawns), func(s Scene) bool { return !p.beaten(s.After) })
 }

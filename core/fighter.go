@@ -70,6 +70,12 @@ type Fighter struct {
 	House     *House        // nil if it does not stand in one
 	Rails     *Rails        // nil if it does not drive on them
 	Ends      *Ends         // nil if it is no string
+	Post      *Post         // nil anywhere but where everything lands twice
+	Covered   bool          // the tablecloth lies on it, and no status works or runs out
+	Sleepy    *Sleepy       // nil if it does not have to go to bed
+	Sand      *Sand         // nil if it does not build towers
+	Cloth     *Cloth        // nil if it is none
+	Trail     *Trail        // nil if it does not leave one
 }
 
 // Hit is a change of HP that is still shown.
@@ -77,6 +83,7 @@ type Hit struct {
 	HP   int    // negative is damage
 	By   Status // what caused it, none for a move
 	Tick bool   // a small one: from a status or a passive
+	Mail bool   // it was delivered for the second time
 	Nth  int    // several at the same moment are shown one after the other
 	Age  time.Duration
 }
@@ -164,7 +171,7 @@ func (f *Fighter) Answers(i int, foe *Fighter) bool {
 	if m.Time >= foe.Bar.Time-foe.Bar.Charged { // too late
 		return false
 	}
-	return (m.Interrupts() || f.linked(m, foe) && m.Link.interrupts()) && foe.steady == 0 ||
+	return (m.Interrupts() || f.linked(m, foe) && m.Link.interrupts()) && !foe.firm() ||
 		big.Aims() && (m.Gives(Blind) || m.Gives(Decoy)) || // whatever does not aim cannot miss
 		!big.Sells() && !big.Rewinds() && m.Gives(Shield)
 }
@@ -269,13 +276,16 @@ func (f *Fighter) forget() {
 // interrupted throws away the running move because the foe broke it. It
 // returns false if there was none or the last time is not long ago.
 func (f *Fighter) interrupted() bool {
-	if f.Bar.Move == nil || f.steady > 0 {
+	if f.Bar.Move == nil || f.firm() {
 		return false
 	}
 	f.lapse()
 	f.steady = steadyTime
 	return true
 }
+
+// firm reports whether nothing interrupts the fighter now.
+func (f *Fighter) firm() bool { return f.steady > 0 || f.Trail.Wet() }
 
 // powered is damage with the power of the fighter, rounded.
 func (f *Fighter) powered(damage int) int {
@@ -296,6 +306,7 @@ func (f *Fighter) hurt(damage, hits int) (blocked int) {
 		part := left / (hits - i)
 		left -= part
 		torn := f.Paper.tear(part)
+		torn += f.Sand.hold(part - torn)
 		part -= torn
 		blocked += torn
 		f.change(Hit{HP: -part})
@@ -354,6 +365,7 @@ func (f *Fighter) rest() {
 	}
 	f.states = [statusCount]state{}
 	f.steady, f.Waiting, f.before = 0, nil, nil
+	f.Covered = false
 }
 
 // advance lets time pass: first for what works on the fighter, then for the bar.
@@ -403,6 +415,9 @@ func (f *Fighter) recover(dt time.Duration) {
 // suffer lets every status take its course. The ticks of one moment are shown
 // as one number, named after the worst of them.
 func (f *Fighter) suffer(dt time.Duration, foe *Fighter) {
+	if f.Covered {
+		return
+	}
 	damage, worst, by := 0, 0, noStatus
 	for s := noStatus + 1; s < statusCount; s++ {
 		due := f.pass(s, dt)
