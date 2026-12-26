@@ -16,6 +16,7 @@ type bot struct {
 	reaction time.Duration // before pressing after the bar went empty
 	early    int           // percent of the moves it finishes early
 	answers  bool          // keeps its instants for the big moves of the enemy
+	saves    bool          // never uses them for anything else, not even with full energy
 	heeds    int           // percent of the auctions in which it uses the called skill
 	notices  time.Duration // until it does
 
@@ -202,7 +203,7 @@ func (b *bot) instant(f, foe *Fighter) int {
 		}
 		m := c.Next()
 		answers := m.Interrupts() || m.Gives(Blind) || m.Gives(Decoy) || len(m.Bonus) > 0 && m.Bonus[0].If.Is == isFoeBigMove
-		if answers && f.Energy < 11 && !(b.answers && foe.LoadsBig() && b.seen > 350*time.Millisecond) {
+		if answers && (b.saves || f.Energy < 11) && !(b.answers && foe.LoadsBig() && b.seen > 350*time.Millisecond) {
 			continue
 		}
 		total, energy, _ := b.value(f, foe, i)

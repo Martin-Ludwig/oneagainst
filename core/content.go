@@ -446,7 +446,7 @@ var Quests = []Quest{
 	{"rhythm", "Smith", "Iron wants rhythm.", finishPerfect(80), Reward{Scrap: 6}, ""},
 	{"bell", "Lookout", "Someone rings a bell that we do not have.", winRuns(1, "ritual"), Reward{Shards: 1, Gold: 60}, ""},
 	{"late", "Miller", "Ask them why my clock is wrong.", beatFoes(20, "clockwork"), Reward{Gold: 120}, ""},
-	{"shadow", "Lookout", "I saw something big twice.", stopMoves(15), Reward{Gold: 70, Supplies: 2}, ""},
+	{"shadow", "Lookout", "A big bird has flown over us twice.", stopMoves(15), Reward{Gold: 70, Supplies: 2}, ""},
 	{"light", "Lookout", "It never gets dark there.", winRuns(1, "neon"), Reward{Shards: 2}, ""},
 }
 
@@ -456,14 +456,14 @@ var Tales = []Tale{
 	{
 		{"flour", "Miller", "I get flour and nobody brings me grain.", beatFoes(15, "basic"), Reward{Gold: 30, Shards: 1}, "The flour is so good that it worries me."},
 		{"soup", "Miller", "The mill turns faster when you fight.", stopMoves(8), Reward{Gold: 60}, "My soup stayed in the bowl."},
-		{"minute", "Miller", "Ask why the mill stops a minute each night.", beatFoes(25, "clockwork"), Reward{Gold: 100, Shards: 1}, "It stops at one minute to twelve."},
+		{"minute", "Miller", "Ask why the mill stops a minute each night.", beatFoes(25, "clockwork"), Reward{Gold: 100, Shards: 1}, "So nobody in the tower knows what drives my mill."},
 		{"chair", "Miller", "Something under the floor hums when you come.", winRuns(3, ""), Reward{Gold: 120, Supplies: 4}, "I put a chair down there for it."},
 	},
 	{
 		{"stars", "Lookout", "You watch the ground while I watch the sky.", beatFoes(25, ""), Reward{Gold: 50}, "All the stars are there, but only one moon."},
 		{"moon", "Lookout", "Ask the dead what they know about the moon.", winRuns(1, "ritual"), Reward{Gold: 60, Shards: 1}, "They asked me which one I mean."},
-		{"dial", "Lookout", "Count what is painted on the old dial.", winRuns(1, "clockwork"), Reward{Gold: 80, Shards: 1}, "It is painted over, but it is there."},
-		{"ladder", "Lookout", "Hold my ladder as steady as your blade.", finishPerfect(100), Reward{Gold: 150, Scrap: 4}, "I left its place free in my book."},
+		{"dial", "Lookout", "Count what is painted on the old dial.", winRuns(1, "clockwork"), Reward{Gold: 80, Shards: 1}, "So there were two moons, and one is painted over."},
+		{"ladder", "Lookout", "Hold my ladder as steady as your blade.", finishPerfect(100), Reward{Gold: 150, Scrap: 4}, "The bird sold the second moon, so my book has a gap."},
 	},
 	{
 		{"stayed", "Smith", "I left the works, and she stayed.", winRuns(1, "fire"), Reward{Gold: 40, Shards: 1}, "I am glad that she is still warm."},
@@ -583,46 +583,46 @@ var Areas = allAreas[:6]
 // Parts are what the ship needs to fly, in the order of the areas. The areas open
 // by rank, so every clue has to make sense on its own.
 var Parts = [...]Part{
-	{Key: "hatch", Area: "basic", Name: "Hatch", Clue: "Unlocked from the inside.",
+	{Key: "hatch", Area: "basic", Name: "Hatch", Clue: "Somebody on board unlocked it.",
 		Speaker: "Locust", Line: "My door, my meadow and my other meadow."},
-	{Key: "hearth", Area: "fire", Name: "Hearth", Clue: "Two bowls, both used.",
+	{Key: "hearth", Area: "fire", Name: "Hearth", Clue: "You live alone, but two bowls were used.",
 		Speaker: "Foundry Mother", Line: "The little ones burn easily."},
-	{Key: "scanner", Area: "wild", Name: "Scanner", Clue: "A second trail that smells like you.",
-		Speaker: "Mantis", Line: "Something that smells of paper is coming."},
-	{Key: "bunks", Area: "ritual", Name: "Bunks", Clue: "One bunk says ONE, the other sign is scratched.",
-		Speaker: "Ship", Line: "I no longer know who slept there.",
-		Log: "Log: King, name to follow."},
+	{Key: "scanner", Area: "wild", Name: "Scanner", Clue: "A second trail leads away from your ship.",
+		Speaker: "Mantis", Line: "A big bird has asked me for this twice."},
+	{Key: "bunks", Area: "ritual", Name: "Bunks", Clue: "One bunk is yours, and somebody sleeps in the other.",
+		Speaker: "Ship", Line: "I forgot who sleeps there.",
+		Log: "Log: Case 400 ended without a winner."},
 	{Key: "engine", Area: "clockwork", Name: "Engine", Clue: "Nobody shot us down, the parts fell one by one.",
-		Speaker: "The Timekeeper", Line: "I heard thirteen strokes and a quiet one."},
-	{Key: "core", Area: "neon", Name: "Core", Clue: "Someone in a mask carried it here, gently.",
-		Speaker: "Mainframe", Line: "From here I see everything, even the roof."},
+		Speaker: "The Timekeeper", Line: "Each stroke of the gong cost one part."},
+	{Key: "core", Area: "neon", Name: "Core", Clue: "The other champion carried it here, gently.",
+		Speaker: "Mainframe", Line: "The one with the mask is on the tower roof."},
 }
 
 // prologue is what a new player sees first.
 var prologue = []Slide{
-	{Key: "case", Lines: []string{"Case 400, one against one."}},
-	{Key: "gong", Lines: []string{"The gong strikes thirteen times too often."}},
-	{Key: "landing", Lines: []string{"Ship: Good morning, thirteen parts are missing.", "Six of them would make me fly."}},
+	{Key: "case", Lines: []string{"Two worlds argue, so each sends one champion.", "You are a champion, and this is your Case 400."}},
+	{Key: "gong", Lines: []string{"The other champion lowers the sword.", "With every gong, your ship loses a part."}},
+	{Key: "landing", Lines: []string{"Ship: Good morning, thirteen parts are missing.", "Ship: Bring me six of them and I can fly again."}},
 }
 
 // visits are how the hero gets to know the foe of the finale, long before it.
 var visits = []Scene{
-	{Key: "visit", Parts: 3, Slides: []Slide{{Key: "visit", Lines: []string{"Baron Magpie: What does this nice ship cost?", "Ship: We are broken, not for sale."}}}},
-	{Key: "shadow", Parts: 5, Slides: []Slide{{Key: "shadow", Lines: []string{"Baron Magpie: I love complete sets."}}}},
+	{Key: "visit", Parts: 3, Slides: []Slide{{Key: "visit", Lines: []string{"Baron Magpie: I would love to auction this ship.", "Ship: We are broken, not for sale."}}}},
+	{Key: "shadow", Parts: 5, Slides: []Slide{{Key: "shadow", Lines: []string{"Baron Magpie: One more part makes a complete set."}}}},
 }
 
 // meeting comes before the first fight on the roof, ending after it is won. What is
 // written on the notice is part of its picture.
 var (
 	meeting = Scene{Key: "magpie", Slides: []Slide{
-		{Key: "chairs", Lines: []string{"Baron Magpie: How kind of you to bring all six parts.", "Hero: They are mine."}},
-		{Key: "friend", Lines: []string{"Baron Magpie: Lot 13 is a friend, hardly used.", "Another: Hello, I live next door."}},
+		{Key: "chairs", Lines: []string{"Baron Magpie: Tonight I auction your six ship parts.", "Hero: They are mine."}},
+		{Key: "friend", Lines: []string{"Baron Magpie: Lot 13 is your opponent from Case 400.", "Another: Hello, I sleep in the other bunk."}},
 		{Key: "scarf", Lines: []string{"Baron Magpie: And what does the scarf cost?", "Hero: Not for sale."}},
 	}}
 	ending = Scene{Key: "ending", Slides: []Slide{
 		{Key: "escape", Lines: []string{"Baron Magpie: I can wait until you name a price."}},
-		{Key: "bowl", Lines: []string{"Another: I always cooked for two, and you never asked."}},
-		{Key: "takeoff"}, {Key: "notice"},
+		{Key: "bowl", Lines: []string{"Another: I took the ship apart to stop the sale.", "Another: I always cooked for two, you never asked."}},
+		{Key: "takeoff", Lines: []string{"Ship: I can fly, and seven parts are still missing.", "Ship: Case 400 has no winner, so it is not over."}}, {Key: "notice"},
 	}}
 )
 
@@ -662,21 +662,21 @@ var greenSpots = []Spot{
 	{Key: shipSpot, Name: "Tiebreaker", At: Point{60, 326}},
 	{Key: "basic", At: Point{168, 338}},
 	{Key: "millstead", Name: "Millstead", At: Point{284, 322}, Lines: []string{"Miller: The mill turns without any wind."}, News: []Hearsay{
-		{"fire", "Miller: I let a gentleman buy my Tuesday."},
-		{"clockwork", "Miller: I miss the extra minute on my clock."},
-		{"dawn", "Miller: The mill bowed when you flew over."},
+		{"fire", "Miller: I sold my Tuesday to a very polite bird."},
+		{"clockwork", "Miller: My clock has been right since you were there."},
+		{"dawn", "Miller: I waved from the mill when you flew over."},
 		{"dawn", "Miller: I am glad that it is Tuesday again."},
 	}},
 	{Key: "bottle", Name: "Bottle", At: Point{348, 328}, Stop: &Stop{
 		Before: "fire", At: Point{374, 342}, Touch: Point{358, 332}, Supplies: 2,
 		Hint: "Something glitters by the road",
-		Text: "A letter to the one with the red scarf: Not yet.",
+		Text: "The note inside invites you to an auction at sunrise.",
 	}},
 	{Key: "fire", At: Point{440, 334}},
 	{Key: "mould", Name: "Old mould", At: Point{374, 254}, Stop: &Stop{
 		Before: "wild", At: Point{398, 244}, Touch: Point{382, 258}, Gold: 20,
 		Hint: "Somebody stands by the road",
-		Text: "A mould as tall as you, with a scarf.",
+		Text: "A cake tin as tall as you, with a scarf.",
 	}},
 	{Key: "wild", At: Point{306, 222}, Way: []Point{{408, 276}}},
 	{Key: "hopper", Name: "Tiny hopper", At: Point{232, 211}, Stop: &Stop{
@@ -689,27 +689,27 @@ var greenSpots = []Spot{
 		News: []Hearsay{
 			{"basic", "Trader: I would have sold that door in the meadow."},
 			{"basic", "Trader: A fat bird asked what my ladder costs."},
-			{"fire", "Smith: Does she still hum?"},
+			{"fire", "Smith: Does the Foundry Mother still hum?"},
 			{"wild", "Lookout: I could not sleep because the jungle did."},
 			{"ritual", "Trader: The dead came by for pillows."},
-			{"ritual", "Lookout: A bird bowed to me from my telescope."},
+			{"ritual", "Lookout: A big bird is measuring the tower roof."},
 			{"clockwork", "Lookout: It is past midnight in Midnight at last."},
 			{"neon", "Lookout: They call it morning when the lights go pale."},
 			{allParts, "Lookout: Somebody put chairs on the tower roof."},
-			{"dawn", "Lookout: Something big flew past and hummed."},
+			{"dawn", "Lookout: I saw your ship fly past the moon."},
 			{"dawn", "Smith: The baby waved at your ship."},
-			{"dawn", "Trader: Bring me something true when you fly."},
+			{"dawn", "Trader: Bring me something rare when you fly."},
 		}},
 	{Key: "stone", Name: "Old stone", At: Point{251, 125}, Stop: &Stop{
 		Before: "ritual", At: Point{266, 102}, Touch: Point{258, 125}, Gold: 40,
 		Hint: "There is a picture on the stone",
-		Text: "Two moons, and one has a price tag on it.",
+		Text: "There were two moons until a bird sold one.",
 	}},
 	{Key: "ritual", At: Point{336, 108}},
 	{Key: "wall", Name: "Painted wall", At: Point{412, 140}, Stop: &Stop{
 		Before: "clockwork", At: Point{434, 128}, Touch: Point{442, 116}, Supplies: 3,
 		Hint: "The paint is still wet",
-		Text: "Missing: a bridge, a song, Tuesdays.",
+		Text: "Sold by a bird: a bridge, a song and all Tuesdays.",
 	}},
 	{Key: "neon", At: Point{466, 190}, Way: []Point{{412, 140}}},
 	{Key: "clockwork", At: Point{556, 200}},

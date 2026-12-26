@@ -92,6 +92,7 @@ Im Doc offen, so umgesetzt:
 - Die erste ist immer der Boss. Die anderen verlangen Können (Perfects, Zeit, unverletzt) oder andere Skills als die, mit denen man gerade gut durchkommt. So lohnt sich die Rückkehr.
 - Die Regeln stehen in `core/challenge.go`, die Listen und Zahlen in `core/content.go`. Gespeichert wird der Schlüssel (`basic/poison`): Zahlen darf man ändern, Schlüssel nicht.
 - `go test ./core -run Fair -v` zeigt, wie oft simulierte Spieler jede Challenge schaffen, und schlägt an, wenn eine unmöglich ist oder nebenbei passiert.
+- Nachgemessen mit 0.40.0: Alle 35 sind mit Skills aus dem ersten Akt schaffbar, auch jedes Achievement. Alle Skills der Welt brauchen 63 bis 93 Siege ohne angeheuerte Scouts (`TestEverySkillOfTheWorldComes`). Am schwersten sind die langen Perfect-Serien und das Unterbrechen: Dafür hilft ein schwacher Angriff, der den Gegner lange genug leben lässt.
 
 **Finale „First Light“ (seit 0.24.0, neu gebaut in 0.32.0; Achtung, dieser Abschnitt verrät die Geschichte):** Ein einzelner Kampf auf dem Dach gegen Baron Magpie (`core/finale.go`, hängt an `World.Finale`, `Area.Duel`). Er versteigert dem Helden die eigenen Skills (`core/auction.go`).
 
