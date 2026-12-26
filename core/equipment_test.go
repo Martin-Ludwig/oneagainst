@@ -179,7 +179,7 @@ func TestSkillPages(t *testing.T) {
 		}
 		for _, s := range Skills {
 			want := 1
-			if !s.ready(l) || !practice && !slices.ContainsFunc(Areas, func(a Area) bool { return a.ID == s.Set }) {
+			if !g.Profile.Duo() && s.ChestSkill() || !s.ready(l) || !practice && !slices.ContainsFunc(Areas, func(a Area) bool { return a.ID == s.Set }) {
 				want = 0
 			}
 			if seen[s.ID] != want {

@@ -66,6 +66,8 @@ func draw(g *core.Game, view *scene, h *hud) {
 		h.lesson(g, s, view)
 	case *core.Roam:
 		h.roaming(g, s, view)
+	case *core.AcresGate:
+		h.acresGate(g, s, view)
 	case *core.Menu:
 		switch s.Kind {
 		case core.Town:
@@ -279,11 +281,14 @@ func (h *hud) choice(b core.Button, bright bool) {
 	h.text(b.Label, x, y, 4, 0.5, ivory)
 }
 
-// prototypes lists what is only there to be tried.
+// prototypes lists what is there to be tried.
 func (h *hud) prototypes(m *core.Menu, view *scene) {
 	view.drawMenu(0.45, nil)
 	h.heading(m)
 	h.plate(m.Buttons[0].Area)
-	h.text(m.Buttons[0].Label, 320, float32(m.Buttons[0].Area.Y)+38, 3, 0.5, ivory)
-	h.text(core.TextNotSaved, 320, 216, 2, 0.5, locked)
+	c := ivory
+	if m.Buttons[0].Disabled {
+		c = locked
+	}
+	h.text(m.Buttons[0].Label, 320, float32(m.Buttons[0].Area.Y)+38, 3, 0.5, c)
 }

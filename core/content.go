@@ -311,7 +311,7 @@ const (
 	lastGreenRank      = 5
 	questXP            = 30  // rank experience for a quest on the board
 	hostXP             = 60  // for one that opens an area
-	chestXP            = 250 // for the chest of the free roam, once that is more than a prototype
+	chestXP            = 250 // for the chest of the free roam
 )
 
 // How long a gem rests after it worked.
@@ -695,7 +695,7 @@ const dummyPause = 5 * time.Second
 
 func init() {
 	dummySwing.link()
-	for _, s := range slices.Concat(magpieSkills, keeperSkills, divaSkills, hushSkills, puddleSkills, []*Skill{captainKite}) {
+	for _, s := range slices.Concat(magpieSkills, keeperSkills, divaSkills, hushSkills, puddleSkills, gavelSkills, []*Skill{captainKite}) {
 		s.link()
 	}
 	setByID("clockwork").Boss.own = keeperSkills
@@ -933,7 +933,8 @@ var Parts = [...]Part{
 // voices are all who speak and are neither a foe nor somebody with a quest. Their names
 // have a color in front of what they say, see Speaker.
 var voices = []string{HeroName, PartnerName, textShip, TextTrader, TextSmith, textScout, "Another", "Baron Magpie", "Children", "Harbour Master", "Lookout", "Madame Hush", "Miller",
-	"Admiral Puddle", "Choir Leader", "Keeper", "Swimmer"}
+	"Admiral Puddle", "Choir Leader", "Keeper", "Swimmer",
+	"Sign", "Board", "The Old Gavel", "Grandpa Hopper", "Full Bellows", "Oldest Zombie"}
 
 // prologueKey is how it is saved that the prologue was seen. When the prologue has
 // changed so much that old players should see it once more, it gets another number.
@@ -1589,29 +1590,36 @@ var Worlds = []World{
 	}},
 }
 
-// The free roam prototype, see roam.go.
+// The free roam, see roam.go and trip.go.
 const (
 	textPrototypes = "Prototypes"
 	textRoam       = "Free roam: " + RoamName
 	RoamName       = "Unsold Acres"
+	textRoamShut   = "Opens after the first act"
 
-	textAgain      = "Again"
 	textMap        = "Map"
 	TextFightFoe   = "Fight"
 	textRest       = "Rest"
-	textRested     = "HP is full"
-	textBurnedDown = "Burned down"
 	textHealed     = "HP is full again"
 	textWokeUp     = "You wake up at a campfire"
-	textTakeQuests = "Take quests"
-	textQuestsOpen = "Three quests are open"
-	textLight      = "Light"
-	textLit        = "Candle %d of %d"
-	textQuestWon   = "Quest done, level up"
+	textRead       = "Read"
+	textTalk       = "Talk"
+	textTalkTo     = "Talk to %s"
+	textBackTo     = "Go back to %s"
+	textGoThrough  = "Go through"
+	textStopped    = "Interrupted %d of %d"
+	textGateOpen   = "The gate is open"
+	textLastWon    = "The chest is yours"
 	textFoundTin   = "Somebody's lunch, level up"
+	textSetOut     = "Set out"
+	textStartOver  = "Start over"
 	TextRoamWon    = "Chest open"
 	TextRoamLost   = "No campfire left"
-	TextNotSaved   = "Nothing here is saved"
+	TextRoamKept   = "You keep what the helped ones paid"
+	TextChestLuck  = "The chest holds one of them with %d %%"
+	TextChestAll   = "You have all skills of this chest"
+	TextNextChance = "No skill this time, the next chance is %d %%"
+	TextFromChest  = "The chest of " + RoamName + " may hold it"
 )
 
 const (
@@ -1621,43 +1629,133 @@ const (
 	ChestOpens     = 2200 * time.Millisecond
 	BurstShown     = 700 * time.Millisecond
 	backAfter      = 1100 * time.Millisecond // from the end of a fight to the map
-	questsPerTrip  = 3
+	tasksPerTrip   = 3
 	groupsPerField = 2
 	foesPerGroup   = 3
 	foesPerLevel   = 8
 	quietLeast     = 3 // steps in the grass between two groups
 	quietMost      = 7
-	roamHP         = 125 // percent of what the foes have in their area
-	roamPower      = 125
+	roamHP         = 130 // percent of what the foes have in their area
+	roamPower      = 140
+	searchReach    = 13 // tiles around who lost something, to each side
+	searchApart    = 5  // tiles between two things at least
+	ghostsTire     = 15 // percent of the HP of the last foe
+
+	// What the gate, every neighbour and the last foe bring, and the chest.
+	stepGold   = 100
+	stepScrap  = 2
+	chestGold  = 400
+	chestScrap = 4
+	chestTins  = 2
+	chestLuck  = 5 // percent for a skill, and so much more with every chest that had none
 )
 
-var roamStart = Point{27, 41}
+var (
+	roamStart = Point{27, 41}
+	roamFort  = Point{31, 21}
+	roamFires = []Point{{19, 24}, {43, 24}, {34, 24}, {52, 30}} // the last one burns only for who helped in the works
+	roamFinds = []Point{{34, 37}, {57, 11}, {50, 42}}
+	roamDoors = [2]Point{{14, 37}, {27, 21}}
+)
 
-// roamZones are the sets that lend their foes and scenery, by the letters in acres.txt.
-var roamZones = map[byte]string{'g': "ritual", 'n': "neon", 'c': "fire", 'm': "basic"}
+// roamGuards shut the two gates of the fort.
+var roamGuards = []RoamSpot{
+	{Kind: Guard, At: Point{28, 28}, Wide: true, Set: "basic", Foe: setByID("basic").Boss.grown(150, 125).called("Lost Locust")},
+	{Kind: Guard, At: Point{32, 15}, Wide: true, Set: "neon", Foe: kindOf("neon", "doorman").grown(130, 110).called("Gate Doorman")},
+}
+
+// roamSets lend their foes and scenery, by the letters in acres.txt.
+var roamSets = map[byte]string{'g': "ritual", 'n': "neon", 'c': "fire", 'm': "basic"}
 
 var roamGoals = [...]string{
 	AtGate: "Get into the fort", AtBoard: "Read the board in the fort",
 	AtLastFoe: "Someone is in the fort", AtChest: "Open the chest",
 }
 
-// RoamQuests are what the board asks for. A spot names the one it belongs to, from 1.
-var RoamQuests = [...]string{"Light the candles", "Beat Patchwork", "Beat Slagback", "Clear the tall grass"}
+// Weathers are the choice before every trip.
+var Weathers = []Weather{
+	{Key: "rain", Name: "Rain", Text: "Poison lasts twice as long", Longer: []Status{Poison}, Skills: []string{"forest_drip", "clock_steady"}},
+	{Key: "drought", Name: "Drought", Text: "Burn lasts twice as long", Longer: []Status{Burn}, Skills: []string{"fire_bonfire", "wild_straw"}},
+	{Key: "moon", Name: "Full Moon", Text: "Shields and helpers last twice as long", Longer: []Status{Shield, Ally}, Skills: []string{"earth_ram", "ritual_house"}},
+}
 
-var roamSpots = []RoamSpot{
-	{Kind: Guard, At: Point{28, 28}, Wide: true, Set: "basic", Foe: setByID("basic").Boss.grown(150, 125)},
-	{Kind: Guard, At: Point{32, 15}, Wide: true, Set: "neon", Foe: kindOf("neon", "doorman").grown(130, 110)},
-	{Kind: Candle, Quest: 1, At: Point{9, 9}},
-	{Kind: Candle, Quest: 1, At: Point{16, 5}},
-	{Kind: Candle, Quest: 1, At: Point{15, 14}},
-	{Kind: Champion, Quest: 2, At: Point{45, 4}, Set: "neon", Foe: kindOf("neon", "patchwork").grown(260, 150)},
-	{Kind: Champion, Quest: 3, At: Point{54, 27}, Set: "fire", Foe: kindOf("fire", "slagback").grown(240, 160)},
-	{Kind: Thicket, Quest: 4, At: Point{14, 30}},
-	{Kind: Fort, At: Point{31, 21}, Set: "clockwork", Foe: setByID("clockwork").Boss.grown(300, 160)},
-	{Kind: Campfire, At: Point{19, 24}},
-	{Kind: Campfire, At: Point{43, 24}},
-	{Kind: Campfire, At: Point{34, 24}},
-	{Kind: Find, At: Point{34, 37}},
-	{Kind: Find, At: Point{57, 11}},
-	{Kind: Find, At: Point{50, 42}},
+// What is said on the free map besides the stories of its areas.
+var (
+	roamOpening = []string{
+		"Sign: Unsold Acres. Nobody bid for any of this.",
+		"Riva: Then the chest in the middle is nobody's.",
+		"Tau: Two big guards at the gates see that differently.",
+	}
+	roamBoard = []string{"Board: The chest opens for whoever helps three neighbours."}
+	roamLast  = []string{
+		"The Old Gavel: Last lot of the day, and no bids so far.",
+		"Riva: Is that hammer holding an auction?",
+		"The Old Gavel: One chest! I hit everybody who does not bid.",
+	}
+)
+
+// roamZones are the areas of the free map, each with a story of three chapters.
+var roamZones = []RoamZone{
+	{Set: "basic", Home: Point{12, 35}, Help: "A door leads to the fort now", Chapters: []Plea{
+		{Who: "Locust", Kind: Search, Goal: "Find the painted stones", Thing: "stone", Need: 5, Return: true,
+			Ask:   []string{"Locust: This is my other meadow, a bird took it.", "Locust: Look for five stones that I painted."},
+			After: []string{"Locust: They are mine, so this is my other meadow."}},
+		{Who: "Blue Hopper", Kind: Beat, Goal: "Beat Grandpa Hopper", At: Point{4, 19}, Foe: kindOf("basic", "blue_hopper").as("Grandpa Hopper", 330, "basic_blade", "basic_guard", "basic_heavy").strong(48),
+			Ask:   []string{"Blue Hopper: Grandpa lets nobody in from over there.", "Blue Hopper: Beat him once, then he listens."},
+			After: []string{"Grandpa Hopper: You come from our old meadow?", "Grandpa Hopper: We thought she had forgotten us."}},
+		{Who: "Locust", Kind: Hunt, Goal: "Greet the shy ones in the grass", Need: 3, Return: true,
+			Ask:   []string{"Locust: Some of my little ones are too shy to wave.", "Locust: They only come out for a fight."},
+			After: []string{"Locust: I said no while standing in the other one.", "Locust: I knocked, and this time somebody opened."}},
+	}},
+	{Set: "fire", Home: Point{54, 27}, Help: "A new fire burns at the works", Chapters: []Plea{
+		{Who: "Slagback", Kind: Halt, Goal: "Interrupt Bellows 3 times", Need: 3, At: Point{41, 22}, Foe: kindOf("fire", "bellows").as("Full Bellows", 300, "basic_jab", "fire_kindling").strong(44),
+			Ask:   []string{"Slagback: Bellows took a deep breath the day we came.", "Slagback: He kept it, so make him breathe out."},
+			After: []string{"Full Bellows: Thank you, my cheeks hurt.", "Full Bellows: I could not say no with my mouth full."}},
+		{Who: "Wick", Kind: Hunt, Goal: "Collect embers in the grass", Need: 3, Return: true,
+			Ask:   []string{"Wick: Everybody took a bit of the big fire home.", "Wick: Now it is out, so get the bits back."},
+			After: []string{"Wick: Mine was under my pillow the whole time."}},
+		{Who: "Foundry Mother", Kind: Beat, Goal: "Wake The Big Fire", At: Point{41, 22}, Foe: kindOf("fire", "wick").as("The Big Fire", 360, "fire_gloves", "fire_kindling", "fire_flash").strong(46), Return: true,
+			Ask:   []string{"Foundry Mother: The big fire sleeps, and supper is raw.", "Foundry Mother: It is a good fire, so wake it gently."},
+			After: []string{"Foundry Mother: Breathe out, dear, supper is on."}},
+	}},
+	{Set: "ritual", Home: Point{10, 9}, Help: "The dead tire out the last foe", Chapters: []Plea{
+		{Who: "Phantom", Kind: Hunt, Goal: "Send the loud guests home", Need: 3, Return: true,
+			Ask:   []string{"Phantom: Every night I throw a party for one man.", "Phantom: Only loud people come, so send them home."},
+			After: []string{"Phantom: He would have hated the loud ones too."}},
+		{Who: "Ghoul", Kind: Halt, Goal: "Interrupt Oldest Zombie 3 times", Need: 3, At: Point{16, 5}, Foe: kindOf("ritual", "zombie").as("Oldest Zombie", 330, "basic_blade", "basic_heavy").strong(40),
+			Ask:   []string{"Ghoul: I ring, but the first in line never comes.", "Ghoul: He swings at everybody who wakes him."},
+			After: []string{"Oldest Zombie: Is it my turn already?", "Oldest Zombie: I forgot what I am waiting for."}},
+		{Who: "Phantom", Kind: Search, Goal: "Find the shirt buttons", Thing: "button", Need: 5, Return: true,
+			Ask:   []string{"Phantom: The first in line comes to dinner tonight.", "Phantom: I cannot meet him with five buttons missing."},
+			After: []string{"Oldest Zombie: It was a warm day when the bird asked.", "Lich: I kept his plate warm for years."}},
+	}},
+	{Set: "neon", Home: Point{45, 4}, Help: "The lights are on, the grass is empty", Chapters: []Plea{
+		{Who: "Doorman", Kind: Beat, Goal: "Beat Doorman", Foe: kindOf("neon", "doorman").grown(270, 145),
+			Ask:   []string{"Doorman: You are not on the list.", "Doorman: Nobody gets into the club without a fight."},
+			After: []string{"Doorman: There is no list, it was sold with the club."}},
+		{Who: "Patchwork", Kind: Search, Goal: "Find the letters of the sign", Thing: "letter", Need: 5, Return: true,
+			Ask:   []string{"Patchwork: Five letters fell off the old club.", "Patchwork: Without them nobody finds the door."},
+			After: []string{"Patchwork: L, A, T, E, R. The club is called LATER.", "Patchwork: I thought those were the opening hours."}},
+		{Who: "Doorman", Kind: Halt, Goal: "Interrupt Mainframe 3 times", Need: 3, At: Point{24, 3}, Foe: setByID("neon").Boss.grown(170, 115),
+			Ask:   []string{"Doorman: The big eye turns the lights off each night.", "Doorman: Interrupt it, and the club can open."},
+			After: []string{"Mainframe: The bird said a sold club can never close.", "Mainframe: I will watch the door, you may dance."}},
+	}},
+}
+
+// gavel is the last foe of the free map: a hammer that goes on with the auction alone.
+var gavel = EnemyKind{ID: "gavel", Name: "The Old Gavel", HP: 620, Power: 62, Pause: 500 * time.Millisecond, own: gavelSkills}
+
+// LastLot is the place in the fort where it waits.
+var LastLot = &Set{ID: "acres", Name: RoamName, Place: RoamName, Color: "#F0C454", Spark: "#FFF1CF", Boss: gavel}
+
+var gavelSkills = []*Skill{
+	{ID: "gavel_tap", Name: "Any Bids", Slot: Auto, Color: "#D08C54", Spark: "#FFE8B0", Stages: []Move{
+		{Name: "Any Bids", Time: 650 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 8}}},
+	}},
+	{ID: "gavel_sale", Name: "Going Once", Slot: Free, Color: "#F0C454", Spark: "#FFFFFF", Cooldown: 11 * time.Second, Stages: []Move{
+		{Name: "Going Once", Time: 3400 * time.Millisecond, Big: true, Cast: true, Effects: []Effect{{Do: doSell, Amount: 16}}},
+	}},
+	{ID: "gavel_bang", Name: "Sold", Slot: Free, Color: "#F07840", Spark: "#FFE0A0", Cooldown: 7 * time.Second, Stages: []Move{
+		{Name: "Sold", Time: 2400 * time.Millisecond, Energy: -4, Big: true, Effects: []Effect{{Do: doDamage, Amount: 30}, {Do: doApply, Status: Cracked, Amount: 2, To: byFoe}}},
+	}},
 }

@@ -43,6 +43,12 @@ func (k EnemyKind) as(name string, hp int, skills ...string) EnemyKind {
 	return k
 }
 
+// called returns k under another name.
+func (k EnemyKind) called(name string) EnemyKind {
+	k.Name = name
+	return k
+}
+
 // strong returns k with other power, for a guest from an area that is easier or
 // harder.
 func (k EnemyKind) strong(power int) EnemyKind {

@@ -44,8 +44,12 @@ func stock() {
 		fetch(maps)
 		await(maps)
 		missing := false
+		sets := []*core.Set{core.LastLot}
 		for _, a := range core.Places() {
-			names := picturesOf(a.Set)
+			sets = append(sets, a.Set)
+		}
+		for _, set := range sets {
+			names := picturesOf(set)
 			fetch(names)
 			await(names)
 			missing = missing || !have(names...)

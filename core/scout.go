@@ -62,7 +62,7 @@ func (s *Skill) Rare() bool {
 func (p *Profile) lots(s *Skill, l lore) int {
 	n := packLots[s.Kind()]
 	switch {
-	case s.Rare() || !s.ready(l):
+	case s.Rare() || s.ChestSkill() || !s.ready(l):
 		return 0
 	case slices.Contains(defaultLoadout[:], s.ID) || slices.Contains(starterSkills, s.ID):
 		return starterLot
@@ -164,12 +164,17 @@ type Card struct {
 // openPack shows the pack that waits to be opened, if there is one, and goes on
 // with back.
 func (g *Game) openPack(back func()) {
+	if p := &g.Profile; p.Loot == "" && len(p.Tins) > 0 {
+		p.Loot, p.Tins = p.Tins[0], p.Tins[1:]
+		p.Pack = g.fillPack(p.Loot)
+		g.save()
+	}
 	if g.Profile.Loot == "" {
 		back()
 		return
 	}
 	parts := g.Profile.ScrapParts
-	p := &Pack{Set: setByID(g.Profile.Loot), Scrap: scrapPerPack, Raw: rawPerPack, PartsBefore: parts, PartsNow: parts, back: back, game: g}
+	p := &Pack{Set: setByID(g.Profile.Loot), Scrap: scrapPerPack, Raw: rawPerPack, PartsBefore: parts, PartsNow: parts, back: func() { g.openPack(back) }, game: g}
 	for _, id := range g.Profile.Pack {
 		p.Cards = append(p.Cards, Card{Skill: SkillByID(id)})
 	}

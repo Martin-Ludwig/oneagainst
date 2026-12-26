@@ -6860,7 +6860,7 @@
    "set": "fire",
    "name": "Bonfire",
    "slot": "free",
-   "text": "Hit for 20, and 6 more for each Burn..",
+   "text": "Hit for 20, and 6 more for each Burn.",
    "passive": {
     "trigger": "auto_hit",
     "seconds": 2,

@@ -73,10 +73,11 @@ func (g *Game) showSkills(practice bool, s *Skill, back func()) {
 	for _, s := range Skills {
 		switch {
 		case !Pieces[m.Slot].fits(s):
+		case s.ChestSkill() && !g.Profile.Owns(s.ID) && !g.Profile.Duo(): // nothing about its chest is known
 		case m.State(s) == Asleep && (practice || !g.Profile.Owns(s.ID) && !s.ready(comes)):
 		case m.State(s) != Unfound && m.State(s) != Asleep:
 			m.skills = append(m.skills, s)
-		case slices.ContainsFunc(Areas, func(a Area) bool { return a.ID == s.Set }):
+		case s.ChestSkill() || slices.ContainsFunc(Areas, func(a Area) bool { return a.ID == s.Set }):
 			unfound = append(unfound, s)
 		}
 	}
