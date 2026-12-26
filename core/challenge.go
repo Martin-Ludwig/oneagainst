@@ -108,7 +108,11 @@ func heroHas(n int, s Status, name string) Goal {
 }
 
 func unhurtFight() Goal {
-	return Goal{"Win a fight unhurt", func(r *Run) bool { return r.flawless }, noStatus}
+	return Goal{"Win a fight unhurt", func(r *Run) bool { return r.flawless > 0 }, noStatus}
+}
+
+func unhurtFights(n int) Goal {
+	return Goal{fmt.Sprintf("Win %d fights unhurt", n), func(r *Run) bool { return r.flawless >= n }, noStatus}
 }
 
 func winHealthy(percent int) Goal {

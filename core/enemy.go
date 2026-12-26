@@ -69,7 +69,7 @@ func newEnemy(k EnemyKind, stage int, boss bool) Enemy {
 		Boss: boss,
 		Fighter: Fighter{
 			Name: k.Name, HP: hp, MaxHP: hp,
-			Power: k.Power + up*enemyPowerPerStage, Energy: startEnergy,
+			Power: ((k.Power+up*enemyPowerPerStage)*enemyPower + 50) / 100, Energy: startEnergy,
 			Chains: append(equip(k.Skills), chainsOf(k.own)...), announces: true,
 		},
 		pause: k.Pause, wait: k.Pause, little: k.little, naps: k.naps, mirrors: k.mirrors, waits: k.waits,

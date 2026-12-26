@@ -34,7 +34,7 @@ type Fighter struct {
 	Duo           bool  // the hero fights with a partner, see Hers
 	Watched       bool  // she stands by and does nothing, because this is a case
 	PartnerSleeps bool  // so nobody can use her pieces
-	Waiting       *Move // left a follow-up for the next move, nil if there is none
+	Waiting       *Move // left a follow-up for the next skill, nil if there is none
 
 	// Only for display.
 	Interrupted time.Duration // time left to show that a move was interrupted
@@ -258,7 +258,7 @@ func (f *Fighter) Follows(i int, foe *Fighter) *Move {
 		switch m := f.Bar.Move; {
 		case m.Follow != nil:
 			from = m
-		case !f.Strikes() || f.follows(from, m, foe, true): // the basic attack only takes what suits it
+		case m.Skill.Slot != Auto || f.follows(from, m, foe, true): // the basic attack only takes what is meant for it
 			from = nil
 		}
 	}

@@ -1,6 +1,7 @@
 package core
 
 import (
+	"fmt"
 	"slices"
 	"time"
 )
@@ -90,8 +91,8 @@ type Link struct {
 }
 
 // Follow is what a move leaves behind for the next move of another skill, which
-// does these effects on top of its own. The next move uses it up even if it does
-// not fit. The skill itself only renews it, so that nobody has to repeat it.
+// does these effects on top of its own. The next skill uses it up even if it does
+// not fit, the basic attack leaves it alone. The skill itself only renews it, so that nobody has to repeat it.
 type Follow struct {
 	On      string
 	If      *Condition // nil if there is none
@@ -101,8 +102,8 @@ type Follow struct {
 
 // The moves that a follow-up can wait for.
 const (
-	byAny  = "any"
-	byHit  = "hit"  // one that deals damage
+	byAny  = "any"  // every skill but the basic attack
+	byHit  = "hit"  // a skill that deals damage
 	byAuto = "auto" // the basic attack
 	byHeal = "heal" // the healing skill
 )
@@ -284,15 +285,27 @@ func (m *Move) Hits() bool {
 	return slices.ContainsFunc(m.Effects, func(e Effect) bool { return e.Do == doDamage })
 }
 
-// suits reports whether m is the kind of move that l waits for.
+// suits reports whether m is the kind of move that l waits for. The basic attack only
+// takes what is meant for it: which skill comes next is the choice of whoever fights.
 func (l *Follow) suits(m *Move) bool {
+	basic := m.Skill.Slot == Auto
 	switch l.On {
+	case byAuto:
+		return basic
+	case byHeal:
+		return m.Skill.Slot == Heal
 	case byHit:
-		return m.Hits()
-	case byAuto, byHeal:
-		return m.Skill.Slot == l.On
+		return !basic && m.Hits()
 	}
-	return true
+	return !basic
+}
+
+// Says tells the player what l does and what it waits for.
+func (l *Follow) Says() string {
+	if l.On == byAuto {
+		return fmt.Sprintf(TextFollowBasic, l.Text)
+	}
+	return fmt.Sprintf(TextFollow, l.Text)
 }
 
 // Gives reports whether m puts the status on someone.

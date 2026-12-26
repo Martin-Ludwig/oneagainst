@@ -82,7 +82,7 @@ func (f *Fighter) follows(from, m *Move, foe *Fighter, early bool) bool {
 		(from.Follow.If == nil || f.holds(*from.Follow.If, foe, early))
 }
 
-// leave keeps the follow-up of m for the next move. The one that was waiting is
+// leave keeps the follow-up of m for the next skill. The one that was waiting is
 // used up by now, or renewed. A miss changes nothing.
 func (f *Fighter) leave(m *Move, missed bool) {
 	switch {
@@ -191,7 +191,7 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 	if l.Missed {
 		l.Followed, l.Linked = nil, noStatus
 	}
-	if !f.Tireless || i > 0 || l.Followed != nil { // by itself it wastes nothing that waits for a skill
+	if m.Skill.Slot != Auto || l.Followed != nil { // the basic attack wastes nothing that waits for a skill
 		f.leave(m, l.Missed)
 	}
 	if !l.Missed {

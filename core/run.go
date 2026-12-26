@@ -81,7 +81,7 @@ type Run struct {
 	walked  int      // points for the quests, see Road.points
 
 	// For the challenges and achievements.
-	flawless  bool // a fight was won without losing HP
+	flawless  int  // fights won without losing HP
 	hurt      int  // HP lost before this fight
 	perfects  int  // already counted
 	stopped   int  // the same for big moves
@@ -551,7 +551,7 @@ func (r *Run) cleared() {
 		return
 	}
 	if r.Hero.Deeds.Hurt == r.hurt {
-		r.flawless = true
+		r.flawless++
 	}
 	r.hurt = r.Hero.Deeds.Hurt
 	r.narrow = r.Hero.HP <= narrowHP
