@@ -47,7 +47,7 @@ func (p *Profile) happened() []string {
 		}
 		if part := PartOf(area); part != nil {
 			w := WorldOf(part.Place())
-			whole := !slices.ContainsFunc(w.parts(), func(part *Part) bool { return !p.Has(part) })
+			whole := !slices.ContainsFunc(p.parts(w), func(part *Part) bool { return !p.Has(part) })
 			if what := allParts(w.ID); whole && !slices.Contains(all, what) { // this one was the last
 				all = append(all, what)
 			}

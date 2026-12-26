@@ -88,6 +88,8 @@ func (e *Enemy) host(hero *Fighter) {
 		if half {
 			e.remark(textLastLayer)
 		}
+	case e.Lifts:
+		e.lift(fell, hero)
 	case e.Nibbles:
 		if fell || landed != nil && landed.Loose {
 			e.Carrots--

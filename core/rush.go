@@ -2,6 +2,7 @@ package core
 
 import (
 	"fmt"
+	"slices"
 	"time"
 )
 
@@ -51,6 +52,11 @@ func (p *Profile) MayRush(w *World) bool {
 // BestRush is the best time against all bosses of a world under a rule, 0 if there is none.
 func (p *Profile) BestRush(w *World, r *RushRule) time.Duration { return p.Rushes[r.keyOf(w)] }
 
+// rivals are the bosses of a world, but nobody from a later act whom the player has not beaten.
+func (p *Profile) rivals(w *World) []Area {
+	return slices.DeleteFunc(w.places(), func(a Area) bool { return sequelTo(a.ID) != nil && !p.beaten(a.ID) })
+}
+
 // keyOf is what the best time is saved under. The plain one says as well that the bosses are open.
 func (r *RushRule) keyOf(w *World) string {
 	if r.Key == "" {
@@ -60,7 +66,7 @@ func (r *RushRule) keyOf(w *World) string {
 }
 
 func (g *Game) showRush(w *World, trial bool, back func()) {
-	m := &Rush{World: w, Rule: &RushRules[0], Bosses: w.places(), Trial: trial, back: back, game: g}
+	m := &Rush{World: w, Rule: &RushRules[0], Bosses: g.Profile.rivals(w), Trial: trial, back: back, game: g}
 	m.layout()
 	m.Selected = 0
 	g.Screen = m

@@ -49,6 +49,7 @@ type Deeds struct {
 	Rubbed     int // moves that landed on wet paint
 	Lowered    int // times the flag came down
 	Waves      int // that healed the fighter
+	Baskets    int // that came down on the king who carried them
 	Loud       int // perfects, interruptions, big moves that landed and follow-ups used
 }
 
@@ -56,7 +57,7 @@ type Deeds struct {
 // is checked, so the two cannot differ.
 
 func beatBoss(name string) Goal {
-	if !strings.HasPrefix(name, "Miss ") && !strings.HasPrefix(name, "Sir ") {
+	if !strings.HasPrefix(name, "King Ant") && !strings.HasPrefix(name, "Miss ") && !strings.HasPrefix(name, "Sir ") {
 		name = "the " + strings.TrimPrefix(name, "The ")
 	}
 	return Goal{"Beat " + name, (*Run).won, noStatus}
@@ -201,7 +202,7 @@ func (p *Profile) won(w *World) bool {
 	if w.Finale.Set != nil {
 		return p.beaten(w.Finale.ID)
 	}
-	return slices.Contains(p.Finished, w.ID) || !slices.ContainsFunc(w.Areas, func(a Area) bool { return !p.through(a) })
+	return slices.Contains(p.Finished, w.ID) || !slices.ContainsFunc(w.first(), func(a Area) bool { return !p.through(a) })
 }
 
 // through reports whether nothing holds the player in an area any more: its boss was
@@ -230,6 +231,9 @@ func (w *World) End() string {
 
 // past reports whether the story has come to such an end.
 func (p *Profile) past(end string) bool {
+	if s := sequelTo(end); s != nil { // whoever lives there has one more wish
+		return p.beaten(end) && !slices.ContainsFunc(worldByID(s.World).Host, func(q Quest) bool { return q.Area == end && !slices.Contains(p.Told, q.Key) })
+	}
 	return p.beaten(end) || slices.ContainsFunc(Worlds, func(w World) bool { return w.Finale.Set == nil && w.ID == end && p.won(&w) })
 }
 
@@ -247,8 +251,12 @@ func (p *Profile) worlds() []*World {
 	return all
 }
 
-// Here is the world where the story goes on, the last one the player came to.
+// Here is the world where the story goes on: the last one the player came to, or one that
+// it leads back to.
 func (p *Profile) Here() *World {
+	if s := p.sequel(); s != nil && p.reached(s.area()) {
+		return worldByID(s.World)
+	}
 	all := p.worlds()
 	return all[len(all)-1]
 }
@@ -272,7 +280,7 @@ func (p *Profile) MayFly(w *World) bool { return p.Rank >= w.Rank || p.Arrived(w
 
 // shutAhead is the world after w if only the rank is missing for it, else nil.
 func (p *Profile) shutAhead(w *World) *World {
-	if ahead := p.Ahead(); ahead != nil && p.won(w) && ahead.After == w.End() && !p.MayFly(ahead) {
+	if ahead := p.Ahead(); ahead != nil && p.won(w) && w.follows(ahead) && !p.MayFly(ahead) {
 		return ahead
 	}
 	return nil
@@ -329,7 +337,7 @@ func skillsFound(p *Profile, w *World) (have, all int) { return p.SkillsFound(w)
 // SkillsFound is how many skills of the world the player owns, and how many there are.
 func (p *Profile) SkillsFound(w *World) (have, all int) {
 	comes := w.lore()
-	for _, a := range w.Areas {
+	for _, a := range p.areas(w) {
 		found, there := p.found(a.Set, comes)
 		have, all = have+found, all+there
 	}
@@ -337,19 +345,20 @@ func (p *Profile) SkillsFound(w *World) (have, all int) {
 }
 
 func challengesDone(p *Profile, w *World) (have, all int) {
-	for _, a := range w.places() {
+	for _, a := range p.all(w) {
 		have, all = have+p.ChallengesDone(a), all+len(a.Challenges)
 	}
 	return have, all
 }
 
 func areasMastered(p *Profile, w *World) (have, all int) {
-	for _, a := range w.places() {
+	there := p.all(w)
+	for _, a := range there {
 		if p.ChallengesDone(a) == len(a.Challenges) {
 			have++
 		}
 	}
-	return have, len(w.places())
+	return have, len(there)
 }
 
 // Progress returns how far the player is with an achievement of w.

@@ -106,6 +106,7 @@ func (p *Profile) nothingOwed() Scene {
 // homeStep is a scene that waits at a spot of the first world.
 type homeStep struct {
 	Spot  string
+	To    string // the spot that the scene leads to, empty if it is the same
 	Label string
 	Aim   string
 	Scene func(p *Profile) Scene
@@ -117,10 +118,13 @@ var homeSteps = [...]homeStep{
 	{Spot: shipSpot, Label: textGoAboard, Aim: textFeastAim, Scene: (*Profile).feast},
 }
 
-// home is the step that waits now, nil if there is none.
+// home is the step that waits now, nil if there is none. A sequel begins with one as well.
 func (p *Profile) home() *homeStep {
 	if !p.has(flightHome.Key) {
 		return nil
+	}
+	if step := p.begin(); step != nil {
+		return step
 	}
 	for i := range homeSteps {
 		if s := &homeSteps[i]; !p.saw(s.Scene(p)) {

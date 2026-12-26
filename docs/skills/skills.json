@@ -872,6 +872,15 @@
    "supplies": 9,
    "newVocabulary": [],
    "why": "Neunter Akt, zweites Gebiet: nur Daten."
+  },
+  {
+   "step": 27,
+   "set": "picnic",
+   "rank": 18,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Zehnter Akt: nur Daten."
   }
  ],
  "sets": [
@@ -3067,6 +3076,90 @@
     ],
     "look": "Ein senkrechter Flamingo auf einem Bein unter einer zu großen Fahne",
     "trick": "Oben heilt die Fahne ihn, ein großer Zug senkt sie"
+   }
+  },
+  {
+   "id": "picnic",
+   "name": "Picnic",
+   "playstyle": "Viel Proviant und viele Hände: bremsen, aufessen, und am Ende fällt der ganze Korb.",
+   "palette": [
+    "#F0C870",
+    "#FFF4D0",
+    "#F0B4C0",
+    "#241830"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "picnic_jar",
+      "picnic_sandwich"
+     ],
+     "text": "Wer in der Marmelade steht, lässt Zeit für ein größeres Sandwich"
+    },
+    {
+     "skills": [
+      "picnic_crown",
+      "picnic_basket"
+     ],
+     "text": "Hinter dem Schild der Krone trifft der Korb härter"
+    },
+    {
+     "skills": [
+      "picnic_crown",
+      "forest_sap"
+     ],
+     "text": "Mit dem Schild der Krone heilt das Harz mehr"
+    }
+   ],
+   "area": {
+    "id": "checkered_hill",
+    "name": "Checkered Hill",
+    "look": "Eine blassrosa karierte Decke im hellen Gras, darauf eine Stadt aus Krümeln."
+   },
+   "enemies": [
+    {
+     "id": "crumb_guard",
+     "name": "Crumb Guard",
+     "hp": 140,
+     "power": 39,
+     "pauseMs": 650,
+     "skills": [
+      "picnic_throw",
+      "picnic_crown"
+     ],
+     "look": "Eine Ameise mit einem Brotkrumen als Schild und einem Zahnstocher",
+     "trick": "Steht hinter dem Krumen: warten, bis er weg ist"
+    },
+    {
+     "id": "sugar_porter",
+     "name": "Sugar Porter",
+     "hp": 120,
+     "power": 41,
+     "pauseMs": 550,
+     "skills": [
+      "basic_jab",
+      "picnic_sandwich"
+     ],
+     "look": "Ein Zuckerwürfel, darunter nur sechs Beine",
+     "trick": "Heilt sich: schnell sein"
+    }
+   ],
+   "guests": [
+    "gnome",
+    "hopper"
+   ],
+   "boss": {
+    "id": "king_ant",
+    "name": "King Ant the Heavy",
+    "hp": 340,
+    "power": 68,
+    "pauseMs": 450,
+    "skills": [
+     "basic_jab",
+     "basic_heavy"
+    ],
+    "look": "Eine daumengroße Ameise mit Papierkrone auf einem umgedrehten Becher",
+    "trick": "Er hebt immer Schwereres: im letzten Drittel stoppen"
    }
   }
  ],
@@ -11161,6 +11254,303 @@
       ],
       "text": "A slowed foe takes 6 more."
      }
+    }
+   ]
+  },
+  {
+   "id": "picnic_throw",
+   "set": "picnic",
+   "name": "Crumb Throw",
+   "slot": "auto",
+   "text": "Two small crumbs and a large one, 3, 3 and 8.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Crumb Throw",
+     "chargeMs": 300,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 3
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein Krümel prallt mit einem leisen Tock ab.",
+     "icon": "A small bread crumb flying from the left."
+    },
+    {
+     "name": "Another Crumb",
+     "chargeMs": 300,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 3
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein zweiter Krümel kommt gleich hinterher.",
+     "icon": "Two small bread crumbs, one behind the other."
+    },
+    {
+     "name": "Large Crumb",
+     "chargeMs": 650,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 8
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein Brocken Brot zerplatzt am Gegner, Krümel regnen.",
+     "icon": "A large chunk of bread bursting into crumbs."
+    }
+   ]
+  },
+  {
+   "id": "picnic_sandwich",
+   "set": "picnic",
+   "name": "Jam Sandwich",
+   "slot": "heal",
+   "text": "Heal 14. Regen for 4 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Jam Sandwich",
+     "chargeMs": 900,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 14
+      },
+      {
+       "do": "apply",
+       "status": "regen",
+       "amount": 4,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein Sandwich klappt zu, dunkle Marmelade quillt heraus.",
+     "icon": "A sandwich with dark plum jam, one corner bitten off.",
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "slow",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 6
+       }
+      ],
+      "text": "If the foe is slow, heal 6 more."
+     }
+    }
+   ]
+  },
+  {
+   "id": "picnic_basket",
+   "set": "picnic",
+   "name": "Picnic Basket",
+   "slot": "free",
+   "text": "The whole basket lands for 28.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Picnic Basket",
+     "chargeMs": 1300,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 28
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 6
+       }
+      ],
+      "text": "Any other skill heals 6."
+     },
+     "impact": "Der ganze Korb fällt von oben auf den Gegner, alles klappert.",
+     "icon": "A full wicker picnic basket falling from above.",
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "self",
+       "status": "shield",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 10
+       }
+      ],
+      "text": "With a Shield, 10 more damage."
+     }
+    }
+   ]
+  },
+  {
+   "id": "picnic_jar",
+   "set": "picnic",
+   "name": "Jam Jar",
+   "slot": "free",
+   "text": "Hit for 8. Slow for 3 seconds.",
+   "passive": null,
+   "lasting": {
+    "trigger": "early_finish",
+    "seconds": 0,
+    "if": null,
+    "effects": [
+     {
+      "do": "apply",
+      "status": "slow",
+      "amount": 1,
+      "to": "foe"
+     }
+    ],
+    "text": "An early finish slows the foe for 1 second."
+   },
+   "cooldown": 7,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Jam Jar",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 8
+      },
+      {
+       "do": "apply",
+       "status": "slow",
+       "amount": 3,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein Glas kippt um, und der Gegner steht in dunkler Marmelade.",
+     "icon": "A tipped jar of plum jam, a dark puddle spreading."
+    }
+   ]
+  },
+  {
+   "id": "picnic_line",
+   "set": "picnic",
+   "name": "Ant Line",
+   "slot": "free",
+   "text": "Call 2 Helpers.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 10,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Ant Line",
+     "chargeMs": 800,
+     "energy": -4,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "ally",
+       "amount": 2,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "gain_energy",
+        "amount": 2
+       }
+      ],
+      "text": "Any other skill gives 2 energy."
+     },
+     "impact": "Zwei Ameisen laufen los, jede mit einem Krümel.",
+     "icon": "A line of dark ants, each one carrying a crumb."
+    }
+   ]
+  },
+  {
+   "id": "picnic_crown",
+   "set": "picnic",
+   "name": "Paper Crown",
+   "slot": "free",
+   "text": "Shield 14.",
+   "passive": null,
+   "lasting": {
+    "trigger": "always",
+    "seconds": 0,
+    "if": null,
+    "effects": [
+     {
+      "do": "modify",
+      "stat": "healing",
+      "amount": 20
+     }
+    ],
+    "text": "All your healing is 20% stronger."
+   },
+   "cooldown": 10,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Paper Crown",
+     "chargeMs": 0,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 14,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Eine gelbe Papierkrone sinkt von oben und leuchtet kurz auf.",
+     "icon": "A crown cut from yellow paper."
     }
    ]
   }

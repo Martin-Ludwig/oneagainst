@@ -383,6 +383,7 @@ var Gems = []Gem{
 	{Set: setByID("crystal"), Stone: "Agate", Talk: "Hold it to your ear and be patient.", Text: "Haste for %d seconds", Effect: Effect{Do: doApply, Status: Haste, Amount: 2, To: bySelf}},
 	{Set: setByID("shore"), Stone: "Milk Quartz", Talk: "White outside, and it will not say more.", Text: "Regen for %d second", Effect: Effect{Do: doApply, Status: Regen, Amount: 1, To: bySelf}},
 	{Set: setByID("paint"), Stone: "Tanzanite", Talk: "Blue, or not, ask me tomorrow.", Text: "%d shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 2, To: bySelf}},
+	{Set: setByID("picnic"), Stone: "Garnet", Talk: "It looks like jam and is not, I tried.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
 }
 
 // The rules of the bar combat.
@@ -604,6 +605,7 @@ var sleepers = map[string]sleeper{
 
 	"shore_tea":       {[]Status{Regen}, "Heal 10."},
 	"shore_driftwood": {[]Status{Regen}, "Shield 8."},
+	"picnic_sandwich": {[]Status{Regen}, "Heal 14."},
 }
 
 // What goes first when only some can be removed.
@@ -659,6 +661,7 @@ var scoutLines = map[string]string{
 	"crystal":   "I called for a tin, and one rolled out.",
 	"shore":     "I found the tin because it was not white.",
 	"paint":     "I have no word for the colour of this tin.",
+	"picnic":    "Six hundred ants carried the tin to me.",
 }
 
 // packLots is the loot table of the booster packs: how many lots a skill of each kind
@@ -678,7 +681,7 @@ var rareSkills = []string{
 	"parcel_heavy", "mail_return", "freight_express",
 	"doors_load", "noses_drop", "july_flop",
 	"kitchen_iron", "crystal_geode",
-	"shore_wave", "paint_tins",
+	"shore_wave", "paint_tins", "picnic_crown",
 }
 
 // Pieces is what the heroes wear, one piece for each skill of a loadout.
@@ -737,6 +740,8 @@ var halfway = map[string]string{
 	"nose":       "One of the doors has been opened from inside.",
 	"footprints": "Pepper Mill: I am sorry about your cousin.",
 	"towel":      "The ball has moved by the width of a thumb.",
+
+	"halfhill": "Sugar Porter: I will not put this down for anybody.",
 }
 
 // Tales are the stories the people of the village tell in their quests. The keys are
@@ -842,7 +847,7 @@ type Area struct {
 func (a Area) Reward() int { return a.Gold * challengeGold }
 
 // allAreas lists every area in the order they unlock.
-var allAreas = slices.Concat(homeAreas, depotAreas, augustAreas, roundsAreas, bayAreas)
+var allAreas = slices.Concat(homeAreas, depotAreas, augustAreas, roundsAreas, bayAreas, picnicAreas)
 
 // homeAreas are those of the first four worlds.
 var homeAreas = []Area{
@@ -1051,7 +1056,7 @@ var (
 	duskAreas  = allAreas[6:9:9]
 	lowAreas   = allAreas[9:13:13]
 	caseAreas  = allAreas[13:16:16]
-	Areas      = allAreas[:26:26]
+	Areas      = allAreas[:27:27]
 )
 
 // finds are what the bosses give back, in the order of the areas. Those of the first world
@@ -1092,7 +1097,7 @@ var finds = slices.Concat([]Part{
 		Speaker: "Miss Beige", Line: "Nobody laughs at you when you are beige."},
 	{Key: "file", Area: "office", Name: "File", Clue: "Page 13, the fee: This page has been removed.",
 		Speaker: "The Archivist", Line: "I had it in my left cheek, it is a bit damp."},
-}, depotFinds, augustFinds, roundsFinds, bayFinds)
+}, depotFinds, augustFinds, roundsFinds, bayFinds, picnicFinds)
 
 // Parts are those of them that the ship needs.
 var Parts = finds[:shipParts:shipParts]
@@ -1104,7 +1109,8 @@ var voices = []string{HeroName, PartnerName, textShip, TextTrader, TextSmith, te
 	"Emil", "Old man", "Sign", "Board", "The Old Gavel", "Grandpa Hopper", "Full Bellows", "Oldest Zombie",
 	"Little one", "Postmaster Snail", "Visitor",
 	"Baker", "Other baker", "Old Oven", "Echo", "Old woman",
-	"Mayor", "Painter", "Flag Bearer"}
+	"Mayor", "Painter", "Flag Bearer",
+	"Old king", "King Ant", "King Tofollow"}
 
 // prologueKey is how it is saved that the prologue was seen. When the prologue has
 // changed so much that old players should see it once more, it gets another number.
@@ -1276,7 +1282,7 @@ var evenings = append([]lineOfDay{
 	{Key: "any_jar", Lines: []string{"Tau: Can your arm open this jar?", "Riva: It can, but the jar has to ask."}, When: (*Profile).settled},
 	{Key: "any_socks", Lines: []string{"Tau: My socks were not broken.", "Riva: One of them looked a little thoughtful."}, When: (*Profile).settled},
 	{Key: "any_dishes", Lines: []string{"Tau: I will do the dishes today.", "Riva: You said the same on Tuesday."}, When: (*Profile).settled},
-}, slices.Concat(augustEvenings, roundsEvenings, bayEvenings)...)
+}, slices.Concat(picnicEvenings, augustEvenings, roundsEvenings, bayEvenings)...)
 
 // mornings say where the supplies come from.
 var mornings = append([]lineOfDay{
@@ -1291,7 +1297,7 @@ var mornings = append([]lineOfDay{
 	{Key: "morning_clock", Lines: []string{"Riva: I mended a clock, and they paid in food."}, When: (*Profile).settled},
 	{Key: "morning_thanks", Lines: []string{"Tau: Somebody I said yes to says thank you."}},
 	{Key: "morning_cold", Lines: []string{"Ship: This stood in front of both of your doors."}, Averse: true},
-}, slices.Concat(augustMornings, roundsMornings, bayMornings)...)
+}, slices.Concat(picnicMornings, augustMornings, roundsMornings, bayMornings)...)
 
 // halfABlanket is what the two of them look like after lostInARow lost runs.
 var halfABlanket = Slide{Key: "doze"}
@@ -1336,7 +1342,7 @@ var caseVisits = slices.Concat([]Scene{
 		{Key: "stove", Lines: []string{"Tau: What was on page 13?", "Riva: Soup recipes, mostly."}},
 		{Key: "stove", Lines: []string{"Tau: Can we cook one of them?", "Riva: I would like that very much."}},
 	}},
-}, depotVisits, augustVisits, roundsVisits)
+}, depotVisits, augustVisits, roundsVisits, picnicVisits)
 
 // The openings of the areas say who waits there, what they want and why there is a fight.
 var (
@@ -1480,6 +1486,7 @@ var outfits = []outfit{
 	{scene: ovenHome.Key, figure: "hero_holder"},
 	{scene: echoHome.Key, figure: "partner_cave", hers: true},
 	{scene: bayEnding.Key, figure: "hero_skies"},
+	{scene: picnicHome.Key, figure: "hero_picnic"},
 }
 
 // duskArrival is the first flight to Long Dusk.
@@ -1935,14 +1942,16 @@ var greenSpots = []Spot{
 			{"kitchen", "Smith: I have never met an oven with feelings."},
 			{"shore", "Lookout: One star has no colour, or a new one."},
 			{"skies", "Trader: I sold a tin of Almost as nearly full."},
+			{"picnic", "Miller: A king came by and asked for nothing."},
 			{"dawn", "Lookout: I saw your ship fly past the moon."},
 			{"dawn", "Smith: The baby waved at your ship."},
 			{"dawn", "Trader: Bring me something rare when you fly."},
 		}},
 	{Key: "stone", Name: "Old stone", At: Point{251, 125}, Stop: &Stop{
 		Before: "ritual", At: Point{266, 102}, Touch: Point{258, 125}, Gold: 40,
-		Hint: "There is a picture on the stone",
-		Text: "There were two moons until a bird sold one.",
+		Hint:  "There is a picture on the stone",
+		Text:  "There were two moons until a bird sold one.",
+		Later: "Ghoul: His bench is free, but nobody sits on it.", When: since("picnic"),
 	}},
 	{Key: "ritual", At: Point{336, 108}},
 	{Key: "wall", Name: "Painted wall", At: Point{412, 140}, Stop: &Stop{
