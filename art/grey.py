@@ -7,7 +7,7 @@ import numpy as np
 from PIL import Image
 
 ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets')
-for name in ('scrapcat', 'patchwork'):
+for name in ('scrapcat', 'patchwork', 'doorman'):
     for part in ('', '_light'):
         a = np.array(Image.open(f'{ASSETS}/{name}{part}.png').convert('RGBA')).astype(float); g = (a[..., :3] * (.3, .5, .2)).sum(-1, keepdims=True)
         a[..., :3] = g * (.94, .95, 1.) + (a[..., :3] - g) * .07; path = f'{ASSETS}/{name}_grey{part}.png'

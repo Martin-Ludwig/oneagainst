@@ -34,7 +34,7 @@ TUNE = {
     # Blind, Veil and Decoy are not known yet, so the thieves of the night do without them.
     ('pickpocket', 'skills'): ['shadow_dagger', 'shadow_knives'], ('soot_owl', 'skills'): ['basic_jab', 'shadow_smoke'],
     ('night_mayor', 'skills'): ['shadow_dagger', 'shadow_knives', 'shadow_sip', 'shadow_end'],
-    ('pickpocket', 'power'): 22, ('soot_owl', 'power'): 31, ('lamplighter', 'power'): 31, ('night_mayor', 'power'): 30, ('night_mayor', 'hp'): 272,
+    ('pickpocket', 'power'): 22, ('soot_owl', 'power'): 31, ('lamplighter', 'power'): 31, ('night_mayor', 'power'): 30, ('night_mayor', 'hp'): 290,
     # And the fair does without Decoy and Haste.
     ('mirror_monkey', 'skills'): ['illusion_shard', 'illusion_tea'], ('ringmaster', 'skills'): ['illusion_shard', 'illusion_door', 'illusion_cards', 'illusion_mirage'],
     ('mirror_monkey', 'power'): 31, ('card_shark', 'power'): 27, ('ticket_man', 'power'): 31, ('ringmaster', 'power'): 32, ('ringmaster', 'hp'): 310,
@@ -52,8 +52,8 @@ TUNE = {
     ('deckhand', 'skills'): ['basic_blade', 'basic_heavy'], ('old_captain', 'skills'): ['storm_spark', 'storm_rain', 'storm_bolt'],
     ('sprig', 'power'): 30, ('bristle', 'power'): 32, ('sporecap', 'power'): 32, ('old_stag', 'power'): 37, ('old_stag', 'hp'): 295,
     ('pebbler', 'power'): 31, ('mudling', 'power'): 31, ('quarry_king', 'power'): 37, ('quarry_king', 'hp'): 290,
-    ('snowhare', 'power'): 26, ('ice_fisher', 'power'): 28, ('frozen_sailor', 'power'): 28, ('lake_queen', 'power'): 33, ('lake_queen', 'hp'): 268,
-    ('sparkfly', 'power'): 25, ('deckhand', 'power'): 28, ('old_captain', 'power'): 29, ('old_captain', 'hp'): 275,
+    ('snowhare', 'power'): 26, ('ice_fisher', 'power'): 28, ('frozen_sailor', 'power'): 28, ('lake_queen', 'power'): 33, ('lake_queen', 'hp'): 275,
+    ('sparkfly', 'power'): 25, ('deckhand', 'power'): 28, ('old_captain', 'power'): 29, ('old_captain', 'hp'): 286,
     # The bailiffs strike like the foes of the areas before them.
     ('tape_measure', 'power'): 21, ('clip', 'power'): 28, ('surveyor', 'power'): 25, ('surveyor', 'hp'): 180, ('paper_stack', 'power'): 39, ('miss_beige', 'power'): 64, ('archivist', 'power'): 49,
     # HP carries over from fight to fight, so hiding was worth more than striking.

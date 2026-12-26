@@ -842,7 +842,7 @@ var homeAreas = []Area{
 		{"unhurt", unhurtFight()},
 		{"noheal", winWithoutHealing()},
 	}},
-	{Set: setByID("ritual"), Teaches: Ally, Supplies: 4, Rank: 3, Stages: 12, Gold: 12, Words: []string{
+	{Set: setByID("ritual"), Teaches: Ally, Supplies: 4, Rank: 3, Stages: 12, Gold: 12, Guests: []EnemyKind{kindOf("wild", "spider").strong(18)}, Words: []string{
 		"Ship: Those are the bunks from my cabin.",
 		"Lich: My dead had no bed for a hundred years.",
 		"Lich: Now they stand in line to lie down once.",
@@ -855,7 +855,7 @@ var homeAreas = []Area{
 		{"time", winWithin(75 * time.Second)},
 		{"set", winWithSet("ritual")},
 	}},
-	{Set: setByID("clockwork"), Supplies: 5, Rank: 4, Stages: 12, Gold: 14, Words: []string{
+	{Set: setByID("clockwork"), Supplies: 5, Rank: 4, Stages: 12, Gold: 14, Guests: []EnemyKind{kindOf("fire", "bellows").strong(27)}, Words: []string{
 		"Ship: My engine is stuck in his big clock.",
 		"The Timekeeper: The clock struck and things fell.",
 		"The Timekeeper: So I stopped it with your engine.",
@@ -864,11 +864,11 @@ var homeAreas = []Area{
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("The Timekeeper")},
 		{"perfects", perfectsInARow(14)},
-		{"stops", stopBigMoves(5)},
+		{"stops", stopBigMoves(6)},
 		{"time", winWithin(75 * time.Second)},
 		{"set", winWithSet("clockwork")},
 	}},
-	{Set: setByID("neon"), Teaches: Cracked, Supplies: 6, Rank: 5, Stages: 12, Gold: 16, Words: []string{
+	{Set: setByID("neon"), Teaches: Cracked, Supplies: 6, Rank: 5, Stages: 12, Gold: 16, Guests: []EnemyKind{kindOf("clockwork", "windup").strong(20)}, Words: []string{
 		"Ship: My core lights every sign in this street.",
 		"Mainframe: Somebody left it at our door in the rain.",
 		"Mainframe: Without it we sit in the dark.",
@@ -881,28 +881,28 @@ var homeAreas = []Area{
 		{"cracked", winHealthy(75)}, // the key is older than the goal
 		{"set", winWithSet("neon")},
 	}},
-	{Set: setByID("shadow"), Opening: mayorOpening, After: "dawn", Supplies: 6, Stages: 12, Gold: 17, Challenges: []Challenge{
+	{Set: setByID("shadow"), Opening: mayorOpening, After: "dawn", Supplies: 6, Stages: 12, Gold: 17, Guests: []EnemyKind{kindOf("neon", "scrapcat").strong(30)}, Challenges: []Challenge{
 		{"boss", beatBoss("Night Mayor")},
 		{"unhurt", unhurtFight()},
 		{"perfects", perfectsInARow(15)},
 		{"time", winWithin(75 * time.Second)},
 		{"set", winWithSet("shadow")},
 	}},
-	{Set: setByID("illusion"), Opening: sixOpening, Parts: 7, Quest: "thieves", Supplies: 7, Stages: 12, Gold: 18, Challenges: []Challenge{
+	{Set: setByID("illusion"), Opening: sixOpening, Parts: 7, Quest: "thieves", Supplies: 7, Stages: 12, Gold: 18, Guests: []EnemyKind{kindOf("clockwork", "windup").strong(21)}, Challenges: []Challenge{
 		{"boss", beatBoss("Ringmaster")},
 		{"hit", hitFor(130)},
 		{"interrupt", stopBigMoves(6)},
 		{"counter", movesInARow(150)},
 		{"set", winWithSet("illusion")},
 	}},
-	{Set: setByID("mesmer"), Opening: ariaOpening, Parts: 8, Quest: "laughter", Supplies: 7, Stages: 12, Gold: 19, Challenges: []Challenge{
+	{Set: setByID("mesmer"), Opening: ariaOpening, Parts: 8, Quest: "laughter", Supplies: 7, Stages: 12, Gold: 19, Guests: []EnemyKind{kindOf("ritual", "phantom").strong(24)}, Challenges: []Challenge{
 		{"boss", beatBoss("The Diva")},
 		{"noheal", winWithoutHealing()},
 		{"healthy", winHealthy(60)},
 		{"burn", foeHas(6, Burn, "Burn")},
 		{"time", winWithin(80 * time.Second)},
 	}},
-	{Set: setByID("forest"), After: "hush", Supplies: 7, Stages: 10, Gold: 20, Words: []string{
+	{Set: setByID("forest"), After: "hush", Supplies: 7, Stages: 10, Gold: 20, Guests: []EnemyKind{kindOf("wild", "spider").strong(27)}, Words: []string{
 		"Ship: My garden fell here and became a forest.",
 		"Old Stag: I lay alone on the sea floor for years.",
 		"Old Stag: Now I have roots, leaves and company.",
@@ -915,7 +915,7 @@ var homeAreas = []Area{
 		{"time", winWithin(60 * time.Second)},
 		{"set", winWithSet("forest")},
 	}},
-	{Set: setByID("earth"), Parts: 10, Quest: "nets", Supplies: 7, Stages: 10, Gold: 21, Words: []string{
+	{Set: setByID("earth"), Parts: 10, Quest: "nets", Supplies: 7, Stages: 10, Gold: 21, Guests: []EnemyKind{kindOf("wild", "troll").strong(30)}, Words: []string{
 		"Ship: My keel is the arm of that crane.",
 		"Quarry King: I dig harbours, so the sea comes back.",
 		"Quarry King: With this arm I dig twice as fast.",
@@ -941,7 +941,7 @@ var homeAreas = []Area{
 		{"noheal", winWithoutHealing()},
 		{"set", winWithSet("frost")},
 	}},
-	{Set: setByID("storm"), Parts: 12, Quest: "ferry", Supplies: 8, Stages: 12, Gold: 23, Words: []string{
+	{Set: setByID("storm"), Parts: 12, Quest: "ferry", Supplies: 8, Stages: 12, Gold: 23, Guests: []EnemyKind{kindOf("basic", "blue_hopper").strong(rainPower)}, Words: []string{
 		"Ship: My antenna sits on top of his mast.",
 		"Old Captain: I hear the lost sea in it at night.",
 		"Old Captain: Without it I would never hear it again.",
@@ -956,7 +956,7 @@ var homeAreas = []Area{
 		{"set", winWithSet("storm")},
 	}},
 	{Set: setByID("square"), After: "bath", Supplies: 8, Stages: 10, Gold: 24, Rules: []Rule{SmallSteps}, Opening: squareOpening, Guests: []EnemyKind{
-		kindOf("basic", "hopper").strong(33),
+		kindOf("basic", "hopper").strong(33), kindOf("basic", "blue_hopper").strong(33), kindOf("basic", "gnome").strong(30),
 	}, Words: []string{
 		"Riva: He cut out the meadow and rolled it up.",
 		"Tau: You sound almost impressed.",
@@ -971,7 +971,7 @@ var homeAreas = []Area{
 		{"unhurt", unhurtFight()},
 	}},
 	{Set: setByID("alley"), After: "square", Quest: "shade", Supplies: 8, Stages: 10, Gold: 25, Rules: []Rule{NoRepeats}, Opening: alleyOpening, Guests: []EnemyKind{
-		kindOf("neon", "scrapcat").strong(30), kindOf("neon", "patchwork").strong(30),
+		kindOf("neon", "scrapcat").strong(30), kindOf("neon", "patchwork").strong(30), kindOf("neon", "doorman").strong(21),
 	}, Words: []string{
 		"Riva: She took all the red out of the city.",
 		"Miss Beige: People used to laugh at my colours.",
@@ -986,7 +986,7 @@ var homeAreas = []Area{
 		{"noheal", winWithoutHealing()},
 	}},
 	{Set: setByID("office"), After: "alley", Quest: "blanket", Supplies: 8, Stages: 10, Gold: 26, Rules: []Rule{PleaseWait}, Opening: officeOpening, Guests: []EnemyKind{
-		kindOf("square", "clip"), kindOf("alley", "paper_stack"), kindOf("clockwork", "polisher").strong(30),
+		kindOf("square", "clip"), kindOf("alley", "paper_stack"), kindOf("clockwork", "polisher").strong(30), kindOf("illusion", "ticket_man").strong(22),
 	}, Words: []string{
 		"Riva: Without his file they cannot call our number.",
 		"Tau: You have gone very quiet.",
@@ -1642,154 +1642,154 @@ var nights = map[string][]Night{
 	"ritual": {
 		{
 			Name:     "Zombie walk",
-			Foes:     []EnemyKind{kindOf("ritual", "zombie").strong(20), kindOf("ritual", "zombie").strong(20), kindOf("ritual", "phantom")},
+			Foes:     []EnemyKind{kindOf("ritual", "zombie").strong(20), kindOf("ritual", "zombie").strong(20), kindOf("ritual", "ghoul"), kindOf("ritual", "phantom")},
 			Champion: kindOf("ritual", "zombie").strong(20).as("Oldest Zombie", 130, "basic_blade", "basic_poison", "basic_heavy"),
 		},
 		{
 			Name:     "Spider night",
-			Foes:     []EnemyKind{kindOf("wild", "spider").strong(18), kindOf("ritual", "phantom")},
+			Foes:     []EnemyKind{kindOf("wild", "spider").strong(18), kindOf("wild", "spider").strong(18), kindOf("ritual", "phantom"), kindOf("ritual", "ghoul")},
 			Champion: kindOf("wild", "spider").strong(18).as("Crypt Spider", 160, "wild_claw", "wild_viper", "wild_shell"),
 		},
 		{
 			Name:     "Bell choir",
-			Foes:     []EnemyKind{kindOf("ritual", "ghoul"), kindOf("ritual", "phantom")},
+			Foes:     []EnemyKind{kindOf("ritual", "ghoul"), kindOf("ritual", "phantom"), kindOf("ritual", "zombie").strong(20)},
 			Champion: kindOf("ritual", "phantom").as("Choir Phantom", 130, "ritual_bell", "ritual_call", "ritual_howl"),
 		},
 	},
 	"clockwork": {
 		{
 			Name:     "Toy parade",
-			Foes:     []EnemyKind{kindOf("clockwork", "windup").strong(20), kindOf("clockwork", "windup").strong(20), kindOf("clockwork", "polisher")},
+			Foes:     []EnemyKind{kindOf("clockwork", "windup").strong(20), kindOf("clockwork", "windup").strong(20), kindOf("clockwork", "polisher"), kindOf("clockwork", "cuckoo_bird")},
 			Champion: kindOf("clockwork", "windup").strong(18).as("Drum Major", 150, "clock_gears", "clock_spring", "clock_pendulum"),
 		},
 		{
 			Name:     "Cuckoo hour",
-			Foes:     []EnemyKind{kindOf("clockwork", "cuckoo_bird"), kindOf("clockwork", "cuckoo_bird"), kindOf("clockwork", "polisher")},
+			Foes:     []EnemyKind{kindOf("clockwork", "cuckoo_bird"), kindOf("clockwork", "cuckoo_bird"), kindOf("clockwork", "polisher"), kindOf("clockwork", "windup").strong(20)},
 			Champion: kindOf("clockwork", "cuckoo_bird").as("Noon Cuckoo", 150, "basic_jab", "clock_cuckoo", "clock_spring"),
 		},
 		{
 			Name:     "Boiler shift",
-			Foes:     []EnemyKind{kindOf("fire", "bellows").strong(27), kindOf("clockwork", "polisher")},
+			Foes:     []EnemyKind{kindOf("fire", "bellows").strong(27), kindOf("fire", "bellows").strong(27), kindOf("clockwork", "polisher"), kindOf("fire", "toast").strong(26)},
 			Champion: kindOf("clockwork", "polisher").as("Foreman", 130, "clock_gears", "clock_shell", "clock_pendulum"),
 		},
 	},
 	"shadow": {
 		{
 			Name:     "Owl patrol",
-			Foes:     []EnemyKind{kindOf("shadow", "soot_owl"), kindOf("shadow", "soot_owl"), kindOf("shadow", "lamplighter")},
+			Foes:     []EnemyKind{kindOf("shadow", "soot_owl"), kindOf("shadow", "soot_owl"), kindOf("shadow", "lamplighter"), kindOf("neon", "scrapcat").strong(30)},
 			Champion: kindOf("shadow", "soot_owl").as("Captain Hoot", 140, "basic_jab", "shadow_smoke", "shadow_knives"),
 		},
 		{
 			Name:     "Pillow heist",
-			Foes:     []EnemyKind{kindOf("shadow", "pickpocket").strong(10)},
+			Foes:     []EnemyKind{kindOf("shadow", "pickpocket").strong(10), kindOf("shadow", "pickpocket").strong(10), kindOf("shadow", "soot_owl"), kindOf("neon", "scrapcat").strong(24)},
 			Champion: kindOf("shadow", "pickpocket").as("Master Pickpocket", 135, "shadow_dagger", "shadow_knives", "shadow_end"),
 		},
 	},
 	"illusion": {
 		{
 			Name:     "Card night",
-			Foes:     []EnemyKind{kindOf("illusion", "card_shark"), kindOf("illusion", "mirror_monkey")},
+			Foes:     []EnemyKind{kindOf("illusion", "card_shark"), kindOf("illusion", "card_shark"), kindOf("illusion", "mirror_monkey"), kindOf("illusion", "hat_rabbit")},
 			Champion: kindOf("illusion", "card_shark").as("House Shark", 140, "basic_jab", "illusion_cards", "basic_kick"),
 		},
 		{
 			Name:     "Monkey business",
-			Foes:     []EnemyKind{kindOf("illusion", "mirror_monkey")},
+			Foes:     []EnemyKind{kindOf("illusion", "mirror_monkey"), kindOf("illusion", "mirror_monkey"), kindOf("wild", "ape").strong(28), kindOf("illusion", "hat_rabbit"), kindOf("illusion", "ticket_man")},
 			Champion: kindOf("illusion", "mirror_monkey").as("Seventh Monkey", 135, "illusion_shard", "illusion_tea", "illusion_mirage"),
 		},
 	},
 	"mesmer": {
 		{
 			Name:     "Dress rehearsal",
-			Foes:     []EnemyKind{kindOf("mesmer", "understudy"), kindOf("mesmer", "prompter")},
-			Champion: kindOf("mesmer", "understudy").as("First Understudy", 105, "basic_blade", "mesmer_fright"),
+			Foes:     []EnemyKind{kindOf("mesmer", "understudy"), kindOf("mesmer", "prompter"), kindOf("mesmer", "usher").strong(26)},
+			Champion: kindOf("mesmer", "understudy").as("First Understudy", 90, "basic_blade", "mesmer_fright"),
 		},
 		{
 			Name:     "Late entrance",
-			Foes:     []EnemyKind{kindOf("mesmer", "usher")},
+			Foes:     []EnemyKind{kindOf("mesmer", "usher"), kindOf("mesmer", "usher"), kindOf("mesmer", "prompter"), kindOf("mesmer", "understudy")},
 			Champion: kindOf("mesmer", "usher").as("Head Usher", 135, "mesmer_whip", "mesmer_calm", "basic_heavy"),
 		},
 	},
 	"forest": {
 		{
 			Name:     "Hug day",
-			Foes:     []EnemyKind{kindOf("forest", "bristle"), kindOf("forest", "bristle"), kindOf("forest", "sprig")},
+			Foes:     []EnemyKind{kindOf("forest", "bristle"), kindOf("forest", "bristle"), kindOf("forest", "sprig"), kindOf("forest", "sporecap")},
 			Champion: kindOf("forest", "bristle").as("Biggest Hug", 135, "basic_jab", "forest_bramble", "basic_heavy"),
 		},
 		{
 			Name:     "Hat parade",
-			Foes:     []EnemyKind{kindOf("forest", "sporecap"), kindOf("forest", "sprig")},
+			Foes:     []EnemyKind{kindOf("forest", "sporecap"), kindOf("forest", "sporecap"), kindOf("forest", "sprig"), kindOf("basic", "gnome").strong(32)},
 			Champion: kindOf("forest", "sporecap").as("Tallest Hat", 140, "forest_vine", "forest_spores", "forest_sap"),
 		},
 	},
 	"earth": {
 		{
 			Name:     "Pebble count",
-			Foes:     []EnemyKind{kindOf("earth", "pebbler"), kindOf("earth", "pebbler"), kindOf("earth", "mudling")},
+			Foes:     []EnemyKind{kindOf("earth", "pebbler"), kindOf("earth", "pebbler"), kindOf("earth", "mudling"), kindOf("earth", "brick")},
 			Champion: kindOf("earth", "pebbler").as("Largest Pebble", 130, "earth_maul", "earth_slide"),
 		},
 		{
 			Name:     "Mud hour",
-			Foes:     []EnemyKind{kindOf("earth", "mudling")},
+			Foes:     []EnemyKind{kindOf("earth", "mudling"), kindOf("earth", "mudling"), kindOf("earth", "pebbler"), kindOf("wild", "troll").strong(30)},
 			Champion: kindOf("earth", "mudling").as("Wettest Mudling", 130, "basic_blade", "earth_mud", "earth_quake"),
 		},
 	},
 	"frost": {
 		{
 			Name:     "Snowball match",
-			Foes:     []EnemyKind{kindOf("frost", "snowhare"), kindOf("frost", "snowhare"), kindOf("frost", "frozen_sailor")},
+			Foes:     []EnemyKind{kindOf("frost", "snowhare"), kindOf("frost", "snowhare"), kindOf("frost", "frozen_sailor"), kindOf("frost", "penguin")},
 			Champion: kindOf("frost", "snowhare").as("Hare Referee", 150, "basic_jab", "frost_snowball", "frost_cube"),
 		},
 		{
 			Name:     "Boot season",
-			Foes:     []EnemyKind{kindOf("frost", "ice_fisher"), kindOf("frost", "snowhare"), kindOf("frost", "frozen_sailor")},
+			Foes:     []EnemyKind{kindOf("frost", "ice_fisher"), kindOf("frost", "ice_fisher"), kindOf("frost", "snowhare"), kindOf("frost", "frozen_sailor"), kindOf("frost", "penguin")},
 			Champion: kindOf("frost", "ice_fisher").as("Boot Breeder", 115, "frost_pick", "frost_snowball"),
 		},
 	},
 	"storm": {
 		{
 			Name:     "Rain trip",
-			Foes:     []EnemyKind{kindOf("basic", "blue_hopper").strong(rainPower), kindOf("storm", "sparkfly")},
+			Foes:     []EnemyKind{kindOf("basic", "blue_hopper").strong(rainPower), kindOf("basic", "blue_hopper").strong(rainPower), kindOf("storm", "sparkfly"), kindOf("storm", "weathercock")},
 			Champion: kindOf("basic", "blue_hopper").strong(rainPower).as("Rain Tourist", 150, "basic_jab", "basic_guard", "storm_rain"),
 		},
 		{
 			Name:     "Sail drill",
-			Foes:     []EnemyKind{kindOf("storm", "deckhand"), kindOf("storm", "sparkfly")},
-			Champion: kindOf("storm", "deckhand").as("First Mate", 125, "basic_blade", "basic_heavy", "storm_rain"),
+			Foes:     []EnemyKind{kindOf("storm", "deckhand"), kindOf("storm", "sparkfly"), kindOf("storm", "weathercock")},
+			Champion: kindOf("storm", "deckhand").as("First Mate", 112, "basic_blade", "basic_heavy", "storm_rain"),
 		},
 	},
 	"square": {
 		{
 			Name:     "Suitcase day",
-			Foes:     []EnemyKind{kindOf("basic", "hopper").strong(33), kindOf("basic", "hopper").strong(33), kindOf("square", "clip")},
+			Foes:     []EnemyKind{kindOf("basic", "hopper").strong(33), kindOf("basic", "blue_hopper").strong(33), kindOf("square", "clip"), kindOf("basic", "gnome").strong(30)},
 			Champion: kindOf("basic", "hopper").strong(33).as("Overpacked Hopper", 160, "basic_blade", "square_hat"),
 		},
 		{
 			Name:     "Tape parade",
-			Foes:     []EnemyKind{kindOf("square", "tape_measure"), kindOf("square", "clip")},
+			Foes:     []EnemyKind{kindOf("square", "tape_measure"), kindOf("square", "tape_measure"), kindOf("square", "clip"), kindOf("basic", "gnome").strong(30)},
 			Champion: kindOf("square", "tape_measure").as("Longest Tape", 120, "square_pen", "square_hat"),
 		},
 	},
 	"alley": {
 		{
 			Name:     "Collar hunt",
-			Foes:     []EnemyKind{kindOf("neon", "scrapcat").strong(30), kindOf("neon", "scrapcat").strong(30), kindOf("alley", "paper_stack")},
-			Champion: kindOf("neon", "scrapcat").strong(30).as("Chief Suspect", 145, "neon_pistol", "alley_ticket", "basic_heavy"),
+			Foes:     []EnemyKind{kindOf("neon", "scrapcat").strong(26), kindOf("neon", "scrapcat").strong(26), kindOf("alley", "paper_stack"), kindOf("neon", "doorman").strong(21)},
+			Champion: kindOf("neon", "scrapcat").strong(26).as("Chief Suspect", 110, "neon_pistol", "alley_ticket", "basic_heavy"),
 		},
 		{
 			Name:     "Paper storm",
-			Foes:     []EnemyKind{kindOf("alley", "paper_stack")},
-			Champion: kindOf("alley", "paper_stack").as("Dampest Stack", 125, "alley_paint", "alley_ticket", "alley_blanket"),
+			Foes:     []EnemyKind{kindOf("alley", "paper_stack"), kindOf("neon", "patchwork").strong(24), kindOf("neon", "doorman").strong(21)},
+			Champion: kindOf("alley", "paper_stack").as("Dampest Stack", 105, "alley_paint", "alley_ticket", "alley_blanket"),
 		},
 	},
 	"office": {
 		{
 			Name:     "Late shift",
-			Foes:     []EnemyKind{kindOf("alley", "paper_stack"), kindOf("clockwork", "polisher").strong(30)},
+			Foes:     []EnemyKind{kindOf("alley", "paper_stack"), kindOf("alley", "paper_stack"), kindOf("clockwork", "polisher").strong(30), kindOf("illusion", "ticket_man").strong(22)},
 			Champion: kindOf("alley", "paper_stack").as("Tallest Stack", 130, "alley_paint", "office_form", "office_decaf"),
 		},
 		{
 			Name:     "Lunch break",
-			Foes:     []EnemyKind{kindOf("alley", "paper_stack"), kindOf("square", "clip")},
+			Foes:     []EnemyKind{kindOf("alley", "paper_stack"), kindOf("square", "clip"), kindOf("illusion", "ticket_man").strong(22)},
 			Champion: kindOf("square", "clip").as("Permanent Clip", 100, "office_staple", "office_cabinet", "square_blow"),
 		},
 	},
