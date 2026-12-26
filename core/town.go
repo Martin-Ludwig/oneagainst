@@ -15,6 +15,7 @@ const (
 	ResetQuestion // before the saved game is deleted
 	Briefing      // an area with its challenges
 	Trophies      // a world with its achievements
+	PrototypeList // what is only there to be tried
 )
 
 // Menu is a screen that only has a headline and buttons: the town, the options
@@ -184,12 +185,31 @@ func (g *Game) showOptions() {
 	}
 	m := &Menu{Kind: OptionList, Heading: textOptions, back: g.showTown}
 	m.Buttons = []Button{
-		{Label: "Attack: " + attack, Area: Rect{60, 96, 520, 96}, Do: toggle(&g.Profile.AutoAttack)},
-		{Label: "Sound: " + sound, Area: Rect{60, 204, 520, 96}, Do: toggle(&g.Profile.Sound)},
-		{Label: textReset, Area: Rect{60, 312, 520, 96}, Do: g.askReset},
+		{Label: "Attack: " + attack, Area: optionRow(0), Do: toggle(&g.Profile.AutoAttack)},
+		{Label: "Sound: " + sound, Area: optionRow(1), Do: toggle(&g.Profile.Sound)},
+		{Label: textPrototypes, Area: optionRow(2), Do: g.showPrototypes},
+		{Label: textReset, Area: optionRow(3), Do: g.askReset},
 		{Label: textBack, Area: Corner, Do: g.showTown},
 	}
 	g.Screen = m
+}
+
+// optionRow is the place of one of the four options.
+func optionRow(i int32) Rect { return Rect{60, 88 + 88*i, 520, 80} }
+
+// showPrototypes lists what is only there to be tried. Nothing of it is saved.
+func (g *Game) showPrototypes() {
+	back := func() {
+		g.showOptions()
+		g.Screen.(*Menu).Selected = 2
+	}
+	g.Screen = &Menu{
+		Kind: PrototypeList, Heading: textPrototypes, back: back,
+		ButtonList: ButtonList{Buttons: []Button{
+			{Label: textRoam, Area: Rect{60, 96, 520, 96}, Do: g.showRoam},
+			{Label: textBack, Area: Corner, Do: back},
+		}},
+	}
 }
 
 // askReset makes sure that nobody deletes the saved game by accident. Cancel is
@@ -203,8 +223,8 @@ func (g *Game) askReset() {
 	g.Screen = &Menu{
 		Kind: ResetQuestion, Heading: textReset, back: back,
 		ButtonList: ButtonList{Buttons: []Button{
-			{Label: textCancel, Area: Rect{60, 312, 520, 96}, Do: back},
-			{Label: textErase, Area: Rect{60, 204, 520, 96}, Do: g.reset},
+			{Label: textCancel, Area: optionRow(3), Do: back},
+			{Label: textErase, Area: optionRow(2), Do: g.reset},
 			{Label: textBack, Area: Corner, Do: back},
 		}},
 	}

@@ -3,6 +3,8 @@
 package main
 
 import (
+	"slices"
+
 	"oneagainst/core"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
@@ -65,6 +67,12 @@ func (b binding) pressed() bool {
 	return false
 }
 
+// down reports whether one of them is held.
+func (b binding) down() bool {
+	return slices.ContainsFunc(b.keys, rl.IsKeyDown) || rl.IsGamepadAvailable(gamepad) &&
+		slices.ContainsFunc(b.buttons, func(button int32) bool { return rl.IsGamepadButtonDown(gamepad, button) })
+}
+
 // newInputReader returns a function that reads the input of the current frame.
 func newInputReader() func() core.Input {
 	return func() core.Input {
@@ -76,11 +84,15 @@ func newInputReader() func() core.Input {
 			Confirm: bindConfirm.pressed(),
 			Back:    bindBack.pressed(),
 			Pause:   bindPause.pressed(),
+			Held:    core.Pad{Up: bindUp.down(), Down: bindDown.down(), Left: bindLeft.down(), Right: bindRight.down()},
 		}
 		for key, b := range bindKeys {
 			if b.pressed() {
 				in.Key = core.Key(key)
 			}
+		}
+		if rl.IsMouseButtonDown(rl.MouseButtonLeft) {
+			in.Touch = &core.Point{X: rl.GetMouseX(), Y: rl.GetMouseY()}
 		}
 		if rl.IsMouseButtonPressed(rl.MouseButtonLeft) {
 			in.Tap = &core.Point{X: rl.GetMouseX(), Y: rl.GetMouseY()}
