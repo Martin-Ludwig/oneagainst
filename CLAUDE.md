@@ -1,6 +1,6 @@
 # oneagainst
 
-A small hero-vs-enemies game in Go 1.27 + raylib-go v0.63. Claude writes and implements the code; the owner directs the design. Talk to the owner in German.
+"The Adventures of Tau & Riva" (`Title` in `core/content.go`), a small hero-vs-enemies game in Go 1.27 + raylib-go v0.63. Claude writes and implements the code; the owner directs the design. Talk to the owner in German.
 
 - Design reference only (never port code): https://github.com/Martin-Ludwig/HvsG2 (Lua).
 - Keep `devices/` and `docs/`.
@@ -33,6 +33,7 @@ A small hero-vs-enemies game in Go 1.27 + raylib-go v0.63. Claude writes and imp
 - `pictures.go` says which pictures belong together. Desktop and handheld embed `assets/` (`pictures_native.go`), the browser fetches the files while the game runs (`pictures_js.go`), so a picture may be missing: ask `have` before `loadTexture`. `web/sw.js` stores every file under its hash.
 - Devices only fill `core.Input` (`input_native.go`, `input_js.go`). Everything must be playable by tapping and by gamepad. Every press must answer: `Game.tell` says what happened, `Button.Why` why a disabled button does nothing. In menus the d-pad selects, A confirms, B goes back, L/R turn pages and X/Y trigger a `core.Button` with that `Key`; the interface writes the keys on the buttons once keys are used.
 - Interface texts say one thing and stop. No tacked-on second sentence or clause that explains, comforts or jokes ("Opens at rank 5. Win to rank up", "Challenges, each pays gold once"): write "Opens at rank 5" and "Challenges". A second sentence is fine only in skill texts, when it is a rule of its own ("Heal 16. If the foe burns, heal 6 more."). Avoid the pattern in new dialogue too.
+- The game was called "One Against" before. The repository, the web address, the Go module and the place of the saved game (`oneagainst.save`, `oneagainst/save.json`) keep that name: renaming them loses saved games and installed apps. The words on the hull of the ship belong to the story.
 - Screen is always 640x480. Touch targets are at least 72 px high.
 - Idiomatic Go: `gofmt`, small types, no premature interfaces or abstractions.
 - Before calling something done: `go test ./...`, `go vet ./...`, `go build .` and `web/build.sh` pass.
