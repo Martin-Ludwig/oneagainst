@@ -26,6 +26,7 @@ var mapAxles = map[string]rl.Vector2{
 	"green": {X: 171, Y: 129},
 	"dusk":  {X: 100, Y: 63},
 	"low":   {X: 60, Y: 107},
+	"case":  {X: 113, Y: 93},
 }
 
 // mapHero is the hero, small.
@@ -55,6 +56,9 @@ var mapFinds = map[string]rl.Rectangle{
 	"basin":   {X: 300, Y: 197, Width: 14, Height: 10},
 	"corner":  {X: 0, Y: 232, Width: 14, Height: 10},
 	"bottles": {X: 15, Y: 232, Width: 14, Height: 10},
+	"last":    {X: 285, Y: 197, Width: 14, Height: 12},
+	"tree":    {X: 300, Y: 197, Width: 14, Height: 11},
+	"folder":  {X: 0, Y: 232, Width: 14, Height: 11},
 }
 
 // mapFresh are the same as long as nobody looked at them.
@@ -72,4 +76,7 @@ var mapFresh = map[string]rl.Rectangle{
 	"basin":   {X: 47, Y: 232, Width: 16, Height: 12},
 	"corner":  {X: 64, Y: 232, Width: 16, Height: 12},
 	"bottles": {X: 81, Y: 232, Width: 16, Height: 12},
+	"last":    {X: 15, Y: 232, Width: 16, Height: 14},
+	"tree":    {X: 32, Y: 232, Width: 16, Height: 13},
+	"folder":  {X: 49, Y: 232, Width: 16, Height: 13},
 }

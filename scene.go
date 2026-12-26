@@ -46,6 +46,7 @@ type scene struct {
 	pair      pair
 	stage     int
 	fights    *core.Fighter // with the stage it tells a new foe
+	floor     func()        // draws what lies on the ground between the fighters, maybe nil
 	hush      float32       // 0 is a sunny day, 1 the moment before a finisher
 	morning   float32       // how much of its colors the sky has, in a duel
 	hushColor rl.Color
@@ -111,7 +112,7 @@ func newScene() *scene {
 		slash: loadTexture("slash", crisp), props: loadTexture("props", crisp),
 		figures: map[string]*figure{}, layers: map[string]*layers{},
 	}
-	s.pair.wears = "hero"
+	s.pair.his, s.pair.hers = "hero", "partner"
 	s.visit(home())
 	s.hero = actor{fig: s.figure("hero"), tint: rl.White, ring: ringOf("hero"), home: heroX, dir: 1, hp: 1}
 	s.pair.him, s.pair.her = s.figure("hero"), s.figure("partner")
@@ -132,7 +133,7 @@ func (s *scene) visit(area *core.Set) {
 	}
 	s.visits, s.here, s.fights = area, sceneryOf(area.Place), nil
 
-	stay := append(figuresOf(area), s.pair.wears, "partner")
+	stay := append(figuresOf(area), s.pair.his, s.pair.hers)
 	for name, f := range s.figures {
 		if !slices.Contains(stay, name) {
 			f.unload()
@@ -277,7 +278,7 @@ func (s *scene) follow(hero, foe *core.Fighter, stage int) {
 	dt := float32(step.Seconds())
 
 	if s.stage != stage || s.fights != foe {
-		l := lookOf(foe.Name)
+		l := lookIn(s.visits.Place, foe.Name)
 		s.stage, s.fights = stage, foe
 		s.foe = actor{fig: s.figure(l.figure), tint: l.tint, ring: ringOf(l.figure), home: foeX, dir: -1, hp: 1, x: 190, flowers: 10}
 		s.morning = 1
@@ -285,6 +286,7 @@ func (s *scene) follow(hero, foe *core.Fighter, stage int) {
 	s.changePlaces(hero, dt)
 	s.act(&s.hero, &s.foe, hero, foe, dt)
 	s.act(&s.foe, &s.hero, foe, hero, dt)
+	s.takeForm(foe)
 
 	// The day holds its breath while a big move is charging.
 	target := float32(0)

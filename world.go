@@ -1,6 +1,10 @@
 package main
 
-import rl "github.com/gen2brain/raylib-go/raylib"
+import (
+	"slices"
+
+	rl "github.com/gen2brain/raylib-go/raylib"
+)
 
 // This file says what places and foes look like. A new area needs a scenery
 // here and its layers in assets, a new foe a figure in the atlas and a look.
@@ -279,6 +283,48 @@ var sceneries = map[string]scenery{
 			{count: 8, vx: -9, vy: -3, size: 4, color: rl.Color{R: 255, G: 216, B: 144, A: 255}, glows: true, flicker: 1.4}, // and the sun in it
 		},
 	},
+	"The Clean Square": {
+		layers: "square", early: rl.Vector2{X: 24, Y: 286}, light: [2]rl.Color{rl.White, rl.White},
+		day: [3][2]rl.Color{ // a bright day, and at the end the sun is packed as well
+			{{R: 255, G: 252, B: 240, A: 255}, {R: 255, G: 252, B: 244, A: 255}},
+			{{R: 250, G: 240, B: 226, A: 255}, {R: 250, G: 242, B: 230, A: 255}},
+			{{R: 244, G: 212, B: 190, A: 255}, {R: 236, G: 214, B: 204, A: 255}},
+		},
+		night:  rl.Color{R: 40, G: 52, B: 92, A: 255},
+		rays:   [2]float32{0.6, 0.5},
+		flower: "dandelion", petals: [2]rl.Color{{R: 255, G: 255, B: 255, A: 255}, {R: 200, G: 220, B: 236, A: 255}},
+		bloom: rl.White, soul: rl.Color{R: 214, G: 236, B: 255, A: 255},
+		tufts: "packed", stiff: [4]bool{true, true, true, true}, stands: squareStands,
+		air: []weather{{count: 24, vx: -14, vy: -3, size: 3, color: rl.Color{R: 255, G: 255, B: 250, A: 255}}}, // seeds of the dandelions
+	},
+	"Grey Alley": {
+		layers: "alley", early: rl.Vector2{X: 612, Y: 286}, light: [2]rl.Color{rl.White, rl.White},
+		day: [3][2]rl.Color{ // it gets darker, but no color comes back
+			{{R: 250, G: 250, B: 250, A: 255}, {R: 250, G: 250, B: 250, A: 255}},
+			{{R: 228, G: 228, B: 234, A: 255}, {R: 232, G: 232, B: 238, A: 255}},
+			{{R: 204, G: 204, B: 216, A: 255}, {R: 212, G: 212, B: 222, A: 255}},
+		},
+		night:  rl.Color{R: 52, G: 54, B: 70, A: 255},
+		rays:   [2]float32{0.4, 0.6},
+		flower: "signal", petals: [2]rl.Color{{R: 240, G: 240, B: 240, A: 255}, {R: 140, G: 142, B: 152, A: 255}},
+		bloom: rl.White, soul: rl.Color{R: 232, G: 232, B: 240, A: 255},
+		tufts: "cans", stiff: [4]bool{true, true, true, true}, stands: alleyStands,
+		air: []weather{{count: 26, vx: -8, vy: 14, size: 2.4, color: rl.Color{R: 226, G: 226, B: 228, A: 255}}}, // flakes of paint
+	},
+	"Room 101": {
+		layers: "office", early: rl.Vector2{X: 26, Y: 286}, light: [2]rl.Color{rl.White, rl.White},
+		day: [3][2]rl.Color{ // the lamps go out, one row after the other
+			{{R: 255, G: 252, B: 240, A: 255}, {R: 255, G: 252, B: 244, A: 255}},
+			{{R: 232, G: 232, B: 220, A: 255}, {R: 236, G: 236, B: 226, A: 255}},
+			{{R: 200, G: 206, B: 206, A: 255}, {R: 210, G: 214, B: 212, A: 255}},
+		},
+		night:  rl.Color{R: 24, G: 50, B: 62, A: 255},
+		rays:   [2]float32{0.6, 0.3},
+		flower: "potplant", petals: [2]rl.Color{{R: 132, G: 196, B: 84, A: 255}, {R: 60, G: 130, B: 76, A: 255}},
+		bloom: rl.Color{R: 236, G: 255, B: 190, A: 255}, soul: rl.Color{R: 232, G: 244, B: 208, A: 255},
+		tufts: "files", stiff: [4]bool{true, true, true, true}, stands: officeStands,
+		air: []weather{{count: 22, vx: -3, vy: 3, size: 4, color: rl.Color{R: 255, G: 248, B: 200, A: 255}, glows: true, flicker: 1}}, // dust under the lamps
+	},
 	"Silent Lake": {
 		layers: "lake", early: rl.Vector2{X: 26, Y: 286}, light: [2]rl.Color{rl.White, rl.White},
 		day: [3][2]rl.Color{ // the sky gets brighter, the ice darker
@@ -445,6 +491,38 @@ var looks = map[string]look{
 	"First Mate":   {"deckhand", rl.Color{R: 255, G: 200, B: 160, A: 255}},
 
 	"Admiral Puddle": {"puddle", rl.White},
+
+	"Tape Measure":      {"tapemeasure", rl.White},
+	"Clip":              {"clip", rl.White},
+	"The Surveyor":      {"surveyor", rl.White},
+	"Paper Stack":       {"paperstack", rl.White},
+	"Miss Beige":        {"beige", rl.White},
+	"The Archivist":     {"archivist", rl.White},
+	"Inspector Stamp":   {"inspector", rl.White},
+	"Overpacked Hopper": {"hopper", rl.Color{R: 255, G: 220, B: 160, A: 255}},
+	"Longest Tape":      {"tapemeasure", rl.Color{R: 255, G: 190, B: 190, A: 255}},
+	"Chief Suspect":     {"scrapcat", rl.Color{R: 210, G: 210, B: 220, A: 255}},
+	"Dampest Stack":     {"paperstack", rl.Color{R: 176, G: 208, B: 255, A: 255}},
+	"Tallest Stack":     {"paperstack", rl.Color{R: 255, G: 226, B: 170, A: 255}},
+	"Permanent Clip":    {"clip", rl.Color{R: 255, G: 190, B: 190, A: 255}},
+}
+
+// greys are the figures that art/grey.py has paled, for the place that lost its colors.
+var greys = []string{"scrapcat", "patchwork"}
+
+func init() {
+	for _, name := range greys {
+		atlas[name+"_grey"] = atlas[name]
+	}
+}
+
+// lookIn is the look of a foe in a certain place.
+func lookIn(place, foe string) look {
+	l := lookOf(foe)
+	if place == "Grey Alley" && slices.Contains(greys, l.figure) {
+		l.figure += "_grey"
+	}
+	return l
 }
 
 func lookOf(foe string) look {
@@ -455,7 +533,8 @@ func lookOf(foe string) look {
 }
 
 // rings are the radii of the ring that fits around a large figure.
-var rings = map[string]float32{"locust": 108, "mother": 113, "lich": 113, "mantis": 106, "keeper": 118, "mainframe": 118, "magpie": 108, "nightmayor": 113, "ringmaster": 113, "diva": 113, "hush": 113, "oldstag": 113, "quarryking": 118, "lakequeen": 113, "oldcaptain": 108, "puddle": 118}
+var rings = map[string]float32{"locust": 108, "mother": 113, "lich": 113, "mantis": 106, "keeper": 118, "mainframe": 118, "magpie": 108, "nightmayor": 113, "ringmaster": 113, "diva": 113, "hush": 113, "oldstag": 113, "quarryking": 118, "lakequeen": 113, "oldcaptain": 108, "puddle": 118,
+	"surveyor": 113, "surveyor_short": 100, "beige": 113, "archivist": 113, "inspector": 118}
 
 func ringOf(figure string) float32 {
 	if r, ok := rings[figure]; ok {

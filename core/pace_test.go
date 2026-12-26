@@ -40,6 +40,7 @@ func (b *bot) journey(seed uint64, asks bool) journey {
 	out := journey{visits: map[string]int{}}
 	owned, dry := len(p.Skills), 0
 	act := stay{}
+	var ended []string
 	for len(out.acts) < len(Worlds) && out.runs < journeyMost {
 		if w := p.Ahead(); w != nil && p.MayFly(w) {
 			p.Seen = append(p.Seen, w.Arrival.Key)
@@ -98,7 +99,8 @@ func (b *bot) journey(seed uint64, asks bool) journey {
 			}
 		}
 		act.runs++
-		if last := WorldOf(a).Finale; a.ID == last.ID && r.Outcome == Won {
+		if a.ID == lastOf(WorldOf(a)) && r.Outcome == Won && !slices.Contains(ended, a.ID) {
+			ended = append(ended, a.ID)
 			act.rank = p.Rank
 			out.acts = append(out.acts, act)
 			act = stay{}
@@ -106,6 +108,14 @@ func (b *bot) journey(seed uint64, asks bool) journey {
 	}
 	out.skills, out.gold = len(p.Skills)-owned, p.Gold
 	return out
+}
+
+// lastOf is the area that ends an act: its finale, or the last area while it has none.
+func lastOf(w *World) string {
+	if w.Finale.Set != nil {
+		return w.Finale.ID
+	}
+	return w.Areas[len(w.Areas)-1].ID
 }
 
 // goal is the first open area whose boss still stands, or else the last open one.

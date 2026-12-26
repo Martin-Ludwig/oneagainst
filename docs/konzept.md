@@ -166,6 +166,14 @@ Dazu gehören Bilder: die Karte (ein Maler wie `art/map_dusk.py`, angemeldet in 
 
 **Bilder der dritten Welt:** Landschaften `art/scene_low.py` mit Material aus `art/tide.py` und Dingen am Rand aus `art/shore.py`, Karte `art/map_low.py`, Standbilder `art/story_low.py`, Symbole des Finales `art/skillicons_puddle.py`. `LOW=<Teil> node art/shots/shoot.js dist/web /tmp/shots art/shots/low.js` geht alles durch.
 
+**Regeln am Boden (Achtung, ab hier verrät es die vierte Welt):** `Area.Rules` lässt im Kampf Regeln auf den Boden stempeln (`core/stamp.go`, gezeichnet in `rule.go`), sie gelten für beide Kämpfer 6 s lang, danach ist 4 s Pause. Es gibt drei: große Züge treffen halb so hart, derselbe Skill zweimal hintereinander trifft halb so hart (eine Combo zählt als ein Skill), Skills mit Kosten kosten 1 Energie mehr. Ein teurer Zug im perfekten Moment hebt die Regel auf („Objection“). Ein Siegel auf dem Knopf zeigt, welchen Skill die Regel gerade trifft. Rivas Hinweis kommt nur bis zum ersten Einspruch.
+
+- Jeder Boss hat eine Eigenheit: gestreckt trifft mehr, zusammengezogen trifft weniger (`Fighter.Form`); wiederholte Skills prallen ab (`mimics`); ein Schrank steht nach einer Unterbrechung offen (`Fighter.Cabinet`).
+- Gemessen, Siege langsamer Spieler von 60: 50, 53 und 50. Durchschnittliche und gute gewinnen alle.
+- `Profile.Outfits` nennt die Kleidung für beide Figuren, neue Kleidung hängt an einer gesehenen Szene (`outfits` in `core/content.go`).
+- Das Finale fehlt noch, sein Platz auf der Karte ist mit `Spot.Soon` zu. Es kommt zusammen mit der fünften Welt.
+- **Bilder:** Landschaften `art/scene_case.py`, Dinge am Rand `art/desk.py`, Karte `art/map_case.py`, Standbilder `art/story_case.py`, blasse Gäste `art/grey.py` (nach jedem Neubau von `scrapcat` oder `patchwork` noch einmal laufen lassen). `CASE=<Teil> node art/shots/shoot.js dist/web /tmp/shots art/shots/case.js` geht alles durch.
+
 **Schlafen:** Gegner der zweiten Welt fallen nicht um, sie schlafen ein (Animation `nap`). Der Night Mayor schläft bei halben HP kurz ein, und ein Treffer mit genug Schaden weckt ihn (`NapHit`, `core/twist.go`).
 
 **Fortschritt einer Welt (seit 0.41.0):** Ist das Finale geschafft, steht auf der Karte unter dem Namen der Welt, wie viel Prozent man hat (`Profile.Completion`). Daneben stehen Achievements und Skills einzeln, wie „3/6“. Die eine Hälfte der Prozente sind die gefundenen Skills der Welt, die andere ihre Achievements, jedes so weit, wie es gekommen ist. Die Challenges zählen dadurch über „Nothing Left“ mit. Es wird abgerundet, 100 % heißt also wirklich alles. Skills mit Effekten aus späteren Welten zählen nicht (`World.lore`), damit eine fertige Welt fertig bleibt.

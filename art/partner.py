@@ -13,6 +13,9 @@ MATS = {
     'iron': (R('2a3048', '46526e', '6c7e9a', '98acc4', 'd4e2f0'), .5, .05),
 }
 
+# For Case 400: a suit borrowed from a doorman with better shoulders. The cape stays.
+COURT = MATS | {'suit': (R('10142c', '20284c', '384474', '5c6ca0', '98a8d0'), .15, .04), 'pants': (R('10142c', '1c2444', '303c68', '4c5c90', '8090bc'), .1, .02), 'tie': (R('0c4450', '18747c', '34b0a8', '90ecd4'), .3, .1)}
+
 
 def links(c, pts, gap=4.6):
     """Large steel links along a line: one shows its hole, the next one its edge."""
@@ -81,11 +84,20 @@ def dress(s):
     cape(s)
     if worn: shield(s, s.at((-6.8, 7.4, .5)), 8, back=True)
     s.legs('pants', 'boot', 'dark', high=.42)
-    s.trunk('shirt', belt='grip', buckle='trim')
+    court = p.get('court')
+    if court: s.skirt('suit', 'suit', length=5, wide=6.4, tail=1)
+    s.trunk('suit' if court else 'shirt', belt='grip', buckle='trim')
     c.new(); w = s.b['chest'][0]                                                               # the bib of her overalls
-    for y in np.linspace(3.6, 8.6, 5): c.blob(s.at((.5, y, 0)), (w + .1, 1.6, 4.4), 'pants', R=s.Tw, new=False)
-    for z in (3.2, -3.2): c.tube([s.at((w, 9, z)), s.at((w - .6, 12.4, z * 1.1)), s.at((-1, 13.6, z * 1.2))], [1.1], 'pants', new=False)
-    left = s.arm(-1, 'shirt', 'skin', 'skin', None, roll=.2, wrap=.3)
+    if court:                                                       # the shirt between the lapels, a tie, two rows of buttons
+        for y0, y1, n in ((3.2, 8, 1.6), (8, 12.8, 3.4)): c.poly([s.at(v) for v in ((w + .2, y0, n - 1), (w + 1.2, y1, n), (w + 1.2, y1, -n), (w + .2, y0, 1 - n))], 'shirt', normal=(.5, .4, .6), new=False)
+        c.tube([s.at((w + 1.8, 12, 0)), s.at((w + 1.6, 7, .2)), s.at((w + .8, 3.6, .3))], [.9, 1.5, .6], 'tie')
+        for y in (3, 6.4, 9.8): s.line(s.at((w + .9, y, 4.6)), s.at((w + .9, y, 5.2)), hexc('ffd878'))
+        c.new()
+    for y in () if court else np.linspace(3.6, 8.6, 5): c.blob(s.at((.5, y, 0)), (w + .1, 1.6, 4.4), 'pants', R=s.Tw, new=False)
+    for z in () if court else (3.2, -3.2): c.tube([s.at((w, 9, z)), s.at((w - .6, 12.4, z * 1.1)), s.at((-1, 13.6, z * 1.2))], [1.1], 'pants', new=False)
+    left = s.arm(-1, 'suit' if court else 'shirt', 'skin', 'skin', 'shirt' if court else None, roll=.86 if court else .2, wrap=.3)
+    if court:                                                       # shoulders of somebody else
+        for i in (-1, 1): c.hull(s.sh[i] + s.Tw @ V(0, 1.6, 1.2 * i), slab(4.6, 2.6, 5.4, 1.6), 'suit', R=s.Tw)
     if not worn: shield(s, left + s.T @ V(2.0, 0, 1.0), -12)
     if p.get('bowl'):                                              # soup for two, and it is still hot
         g = V(*p['handR']) * (1, 1, 0) + V(3.5, 8.4, 2.0); c.blob(g, (6.6, 4.6, 7.0), 'enamel'); c.blob(g + V(0, 2.6, 0), (6.0, 1.7, 6.4), 'soup')
@@ -110,6 +122,7 @@ def dress(s):
 
 
 def draw(p): return rig.render(p, BUILD, MATS, dress)
+def draw_court(p): return rig.render(p | dict(court=True), BUILD, COURT, dress)
 
 
 IDLE = pose(handR=(9.5, 22.5, 13), handL=(22, 30, -6), footR=(-7.5, 0, 4.5), footL=(7, 0, -4), elbowR=(-1, -.2, .6))

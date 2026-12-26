@@ -137,6 +137,9 @@ func (p *Profile) guideLater() []Entry {
 	if p.saw(lowArrival) {
 		texts = append(texts, guideTides)
 	}
+	if p.saw(caseArrival) {
+		texts = append(texts, guideStamps)
+	}
 	if p.Presetting() {
 		texts = append(texts, guideHooks)
 	}
@@ -199,7 +202,7 @@ func (p *Profile) guideSkills() []Entry {
 func (p *Profile) guideFoes() []Entry {
 	var all []Entry
 	for _, a := range p.places() {
-		for _, k := range a.Enemies {
+		for _, k := range a.Foes() {
 			all = append(all, p.guideFoe(k, a, false))
 		}
 		if !a.Duel || p.hasMet(a.Boss, a.ID) {
@@ -254,7 +257,7 @@ func (p *Profile) guideAreas() []Entry {
 // FoesMet is how many of those who live in an area the player has seen, and how many
 // there are.
 func (p *Profile) FoesMet(a *Area) (met, all int) {
-	kinds := append(slices.Clone(a.Enemies), a.Boss)
+	kinds := append(a.Foes(), a.Boss)
 	for _, k := range kinds {
 		if p.hasMet(k, a.ID) {
 			met++

@@ -36,4 +36,7 @@ var marks = map[string]mark{
 	"wave":      {813, 16, 12},
 	"anchor":    {841, 15, 16},
 	"hook":      {869, 13, 17},
+	"small":     {897, 14, 18},
+	"twice":     {925, 17, 17},
+	"hourglass": {953, 13, 18},
 }

@@ -12,7 +12,7 @@ import (
 // draw renders the current screen of the game.
 func draw(g *core.Game, view *scene, h *hud) {
 	h.keys = g.Keys
-	view.wear(g.Profile.Outfit())
+	view.dress(&g.Profile)
 	switch g.Screen.(type) {
 	case *core.Guide, *core.Roam:
 	default:
