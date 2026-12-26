@@ -10,7 +10,7 @@ from map import LAND, MATS, W, Map, canvas, curve, done, rgb, roof
 from raster import Canvas, crag, slab
 from scene import noise
 
-MATS |= {'bay ' + k: v for k, v in BAY.items() if k != 'lit'} | {'glowing': BAY['lit'], 'crackle': BAY['bay blue']}
+MATS |= {'bay ' + k: v for k, v in BAY.items() if k != 'lit'} | {'glowing': BAY['lit'], 'crackle': BAY['blue']}
 PLACES = dict(ship=(44, 158), steps=(150, 122), beach=(96, 72), town=(248, 84), skies=(178, 166))
 STOPS = dict(line=(66, 84), shop=(206, 98), towel=(136, 158))      # where one can look
 ROADS = dict(steps=[(52, 152), (84, 142), (116, 136), (150, 122)], beach=[(150, 122), (134, 104), (118, 86), (96, 72)], town=[(150, 122), (184, 112), (216, 106), (248, 84)], skies=[(150, 122), (164, 136), (172, 150), (178, 166)])
@@ -19,9 +19,9 @@ SHORE = [(0, 96), (34, 98), (70, 92), (104, 58), (128, 50), (164, 58), (196, 48)
 SOUTH = [(0, 178), (60, 186), (110, 172), (146, 160), (178, 174), (214, 164), (256, 170), (320, 156)]
 
 
-def casita(w, h, wall, top, seed, white=False):
-    """A narrow house with a warm window or two. White: the blue has passed and the plaster is itself again."""
-    c = canvas(26, 34, 24); c.hull((0, h, 0), slab(w, h, 3.8), 'bay paper' if white else wall); roof(c, 0, 2 * h, 0, w + .8, 4.6, 4.4, 'bay blue' if white else top); r = np.random.default_rng(seed)
+def casita(w, h, wall, top, seed):
+    """A narrow house with a warm window or two. They keep their Almost at every hour: the town has given back the sky, not the walls."""
+    c = canvas(26, 34, 24); c.hull((0, h, 0), slab(w, h, 3.8), wall); roof(c, 0, 2 * h, 0, w + .8, 4.6, 4.4, top); r = np.random.default_rng(seed)
     for y in np.arange(2.4, 2 * h - 1, 4.2):
         for x in (-w * .45, w * .5): c.hull((x, y + .6, 3.9), slab(.8, 1.1, .4), 'glowing' if r.random() < .7 else 'bay ink')
     c.hull((w * .4, 2 * h + 3.4, -1), slab(.8, 2, .8), 'bay timber'); return done(c)
@@ -106,12 +106,12 @@ def paint(painter=False, bearer=False, end=None, step=0, open_way=True):
     for x, y in STOPS.values():
         dd = np.hypot(xx - x, (yy - y) * 1.9); m = np.abs(dd - 9) < .8; s.a[m] = rgb('fff4d8' if x > 180 else '6c5870') / 255
     m = np.abs(np.hypot((xx - 178) * .52, yy - 170) - 13) < .8; s.a[m] = (rgb('fff0c0') / 255 if painter and bearer else s.a[m] * .6)                                                      # the quay
-    T = []; r = np.random.default_rng(17); white = end == 'morning'
+    T = []; r = np.random.default_rng(17)
     for j, (y, x0, x1) in enumerate(((60, 206, 310), (72, 196, 316), (118, 214, 316), (132, 200, 312), (146, 210, 306))):
         x = x0
         while x < x1:
             w = r.uniform(3.8, 5.2); h = r.uniform(5, 7.6); yb = y - 9 * np.sin((x - 190) / 40) * (j < 2) + r.uniform(-1.5, 1.5); q = int(np.clip(yb, 0, LAND - 1)), int(min(x, W - 1)); near = min(D['town'][q], 99)
-            if near > 8 and land[q] and not (228 < x < 270 and 60 < yb < 100) and np.hypot(x - 206, yb - 98) > 15: T.append((x, yb, casita(w, h, ('bay almost', 'bay pale', 'bay deep')[int(r.integers(3))], ('bay deep', 'bay almost', 'bay pale')[int(r.integers(3))], int(r.integers(99)), white and r.random() < .68), .35))
+            if near > 8 and land[q] and not (228 < x < 270 and 60 < yb < 100) and np.hypot(x - 206, yb - 98) > 15: T.append((x, yb, casita(w, h, ('bay almost', 'bay pale', 'bay deep')[int(r.integers(3))], ('bay deep', 'bay almost', 'bay pale')[int(r.integers(3))], int(r.integers(99))), .35))
             x += 2 * w + r.uniform(2, 5)
     T += [(66, 82, lighthouse(3 if end else step + painter, end), .3), (242, 88, flag(not bearer or bool(end)), .3), (142, 118, crate(bool(end)), .4), (206, 98, rack(), .3), (136, 159, towel(), 0), (24, 112, hut('bay almost'), .3), (112, 112, hut('bay pale'), .3), (40, 122, hut('bay deep'), .3), (30, 64, boat(), 0), (214, 188, boat(), 0), (290, 184, boat(), 0)]
     import ship

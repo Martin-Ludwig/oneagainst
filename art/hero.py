@@ -49,6 +49,9 @@ def patches(s):
         if t < 1 and s.p.get('knitted'):                             # white wool from Whitecap, and a single red stitch in it
             one(o, (.1, .3, 1), 3.9, 3.6, 'knit', 6); n = s.Tw @ V(.1, .3, 1) / 1.05; [s.line(o + n * 1.7 + V(x, y + .5, 0), o + n * 1.7 + V(x + .5, y - .5, 0), hexc('9cacd0')) for x in (-2.4, -.8, .8, 2.4) for y in (-2, 0, 2)]
             for x in (.6, 1.5): s.line(o + n * 1.9 + V(x, .9, 0), o + n * 1.9 + V(x, -.5, 0), hexc('e83838'))
+        elif t > 1 and s.p.get('skies'):                              # half blue, half the color of the bay, and the two never quite keep still
+            n = s.Tw @ V(.2, .3, 1) / 1.06; u = s.Tw @ V(1, 0, -.2) / 1.02; j = .5 * np.sin(s.p['wind'] * 6.283); one(o, (.2, .3, 1), 4.2, 3.8, 'almost', 4); one(o - u * 2.1 + n * .5, (.2, .3, 1), 2.1, 3.8, 'blue', 4)
+            for k in range(8): y = -3.2 + .9 * k; s.line(o + n * 1.9 + u * (j + .3 * (-1) ** (k // 2)) + V(0, y, 0), o + n * 1.9 + u * (j + .3 * (-1) ** (k // 2)) + V(0, y + .5, 0), hexc('34245c'))
         else: one(o, (.2, .3, 1), 2.7, 2.5, m, a)
 
 
@@ -181,6 +184,7 @@ def draw_sewn(p): return rig.render(p | dict(long=True, patch=True, cloth='sewn'
 def draw_spade(p): return rig.render(p | dict(long=True, patch=True, cloth='half', spade=True), BUILD, PATCH, dress)
 def draw_knit(p): return rig.render(p | dict(long=True, patch=True, cloth='half', spade=True, knitted=True), BUILD, PATCH, dress)
 def draw_holder(p): return rig.render(p | dict(long=True, patch=True, cloth='half', spade=True, knitted=True, holder=True), BUILD, PATCH | {'pad': (R('8c6450', 'c4987c', 'f0d4a8', 'fff0d0'), .1, .1), 'scorch': (R('201418', '3c2428', '5c3c34'), 0, 0)}, dress)
+def draw_skies(p): return rig.render(p | dict(long=True, patch=True, cloth='half', spade=True, knitted=True, holder=True, skies=True), BUILD, PATCH | {'pad': (R('8c6450', 'c4987c', 'f0d4a8', 'fff0d0'), .1, .1), 'scorch': (R('201418', '3c2428', '5c3c34'), 0, 0), 'blue': (R('1c50c0', '2468d8', '2c80ec', '50a0f8'), 0, 0), 'almost': (R('58425a', '765f76', '8a7888', 'a79fa0'), 0, 0)}, dress)
 def draw_daybreak(p): return rig.render(p | dict(long=True, glass=True), BUILD, DAYBREAK, dress)
 
 

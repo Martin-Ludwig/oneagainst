@@ -129,10 +129,10 @@ def area(name, place_, rows):
 
 def tilt(s, side):
     """The sign for his wave: the edge of the water in front of everybody runs to the side that it will heal next, 1 to the right."""
-    h, w = 240, 320; Y, X = np.mgrid[:h, :w] * 2.; u = np.clip(X / 640 if side > 0 else 1 - X / 640, 0, 1); top = 321 - 29 * u ** 1.7 + 2.4 * np.sin(X / 19) * (1 - u * .4); n = noise(h, w, 7, 2, 21); d = Y - top; up = lambda m: np.kron(m, np.ones((2, 2))) > 0; body = up((d > 0) & (Y < 334)); s.a[body] = s.a[body] * .28 + (np.kron(ramp(np.clip(d / 34, 0, 1), [(0, '9cdcff'), (.25, '50a8fc'), (1, '1c50c0')]), np.ones((2, 2, 1))) * .72)[body]
+    h, w = 240, 320; Y, X = np.mgrid[:h, :w] * 2.; u = np.clip(X / 640 if side > 0 else 1 - X / 640, 0, 1); top = 333 - 52 * u ** 1.25 + 2.4 * np.sin(X / 19) * (1 - u * .4); n = noise(h, w, 7, 2, 21); d = Y - top; up = lambda m: np.kron(m, np.ones((2, 2))) > 0; body = up((d > 0) & (Y < 338)); s.a[body] = s.a[body] * .28 + (np.kron(ramp(np.clip(d / 34, 0, 1), [(0, '9cdcff'), (.25, '50a8fc'), (1, '1c50c0')]), np.ones((2, 2, 1))) * .72)[body]
     for m, c in (((d > -2.4) & (d < 2 + 7 * u ** 2 * (n > .46)), 'f4fcff'), ((np.abs(d - 10 - 3 * np.sin(X / 13)) < 1.1) & (n > .42), 'c0ecff')): s.a[up(m)] = hx(c)
     r = np.random.default_rng(4)
-    for i in range(26): q = r.uniform(.62, 1) ; x = int(q * 640 if side > 0 else (1 - q) * 640) // 2 * 2; y = int(316 - 29 * q ** 1.7 - r.uniform(4, 40)) // 2 * 2; z = 2 * int(r.integers(1, 4)); s.a[y:y + z, x:x + z] = hx(('f4fcff', '9cdcff', '9cf07c')[i % 3])
+    for i in range(26): q = r.uniform(.62, 1) ; x = int(q * 640 if side > 0 else (1 - q) * 640) // 2 * 2; y = int(328 - 52 * q ** 1.25 - r.uniform(4, 40)) // 2 * 2; z = 2 * int(r.integers(1, 4)); s.a[y:y + z, x:x + z] = hx(('f4fcff', '9cdcff', '9cf07c')[i % 3])
     return s
 
 
@@ -160,15 +160,28 @@ def world():
     s.save(f'{OUT}/karte-planet.png', 1)
 
 
+def clothes():
+    """What Tau brings home: a patch on the arm, half blue and half Almost. The seam between them trembles."""
+    import hero; H = hero.frames(); t = lambda f, an, i, **k: (f(H[an][i] | k)[0], hero.OX, hero.H - hero.OY)
+    line_up(f'{OUT}/kleidung.png', [[('before', t(hero.draw_holder, 'idle', 1)), ('Two skies', t(hero.draw_skies, 'idle', 1)), ('it trembles', t(hero.draw_skies, 'idle', 1, wind=.75)), ('in a run', t(hero.draw_skies, 'slash', 1)), ('at rest', t(hero.draw_skies, 'rest', 1, sheathed=True, bare=True))]], k=4, back='a8b8d0', width=1700)
+
+
+def scene(n):
+    import story_bay; getattr(story_bay, n)().save(f'{OUT}/szene-{n.replace("_", "-")}.png', 2)
+
+
+SCENES = ('lid', 'no', 'runs', 'face', 'stroke', 'rail', 'rail_before')
+
+
 def clamp_(v): return np.clip(v, 0, 1)
 
 
-JOBS = dict(colour=colour, figures=figures, moves=moves, painter=painter, bearer=bearer, shapes=shapes, whale=whale, beach=beach, town=town, finale=finale, wave=wave, poles=poles, drops=drops, world=world)
+JOBS = dict(colour=colour, figures=figures, moves=moves, painter=painter, bearer=bearer, shapes=shapes, whale=whale, beach=beach, town=town, finale=finale, wave=wave, poles=poles, drops=drops, world=world, clothes=clothes)
 
 
-def run(n): JOBS[n]()
+def run(n): scene(n) if n in SCENES else JOBS[n]()
 
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
-    with ProcessPoolExecutor(4) as ex: list(ex.map(run, sys.argv[2:] or [*JOBS]))
+    with ProcessPoolExecutor(4) as ex: list(ex.map(run, sys.argv[2:] or [*JOBS, *SCENES]))
