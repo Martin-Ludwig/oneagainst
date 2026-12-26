@@ -52,6 +52,7 @@ Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, e
 | 34 | Pause im Kampf: Button oben rechts, Start auf dem RG 35 (`core/run.go`, `core/input.go`, `fight.go`, `input_*.go`) | Projekt, `claude/project-thread-s8q3qw` | fertig 25.12.2026, 0.35.0 |
 | 35 | Dialoge und Quest-Texte: angehängte zweite Sätze streichen oder in den ersten aufnehmen (nur Texte in `core/content.go`) | Projekt, `claude/project-thread-66cabs` | fertig 25.12.2026, 0.35.1 |
 | 36 | Booster neu gestalten: Illustration und Öffnen-Bildschirm (`pack.go`, `art/`, Anzeige der Scrap Parts). Regeln in `core/` macht der Thread „Booster auf 2 Skills umstellen“ | Projekt, `claude/project-thread-xqxqqi` | belegt 26.12.2026 |
+| 37 | Skills mit mehr Wirkung: Kraft für den Rest des Kampfes, längere Buffs, mehr Folgeeffekte, spürbarere Treffer, Balance (`docs/skills/skills.json`, `core/effect.go`, `core/skill.go`, `core/fighter.go`, `core/skills.json`, `fight.go`, `juice`) | Projekt, `claude/project-thread-hc9dfp` | belegt 26.12.2026 |
 
 Höchstens zwei Gebiete gleichzeitig. Aufgabe 1 zuerst, denn jedes weitere Gebiet macht den Start sonst schwerer.
 
