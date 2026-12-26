@@ -170,7 +170,7 @@ def scene(n):
     import story_bay; getattr(story_bay, n)().save(f'{OUT}/szene-{n.replace("_", "-")}.png', 2)
 
 
-SCENES = ('lid', 'no', 'runs', 'face', 'stroke', 'rail', 'rail_before')
+SCENES = ('lid', 'no', 'runs', 'face', 'stroke', 'rail', 'rail_before', 'bench')
 
 
 def clamp_(v): return np.clip(v, 0, 1)

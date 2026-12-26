@@ -121,7 +121,18 @@ def rail(sky='almost'):
     s.a = s.a * (np.array([.80, .84, 1.06]) if sky == 'blue' else np.array([.96, .90, .96])); s.a = np.clip(s.a, 0, 1).astype(np.float32); s.glow(320, 430, 640, 120, 'ffc070', .10); s.vignette(); dark(s, 400, 430, .2); return s
 
 
+def bench():
+    """The parcel lies between them. He asks, and she may say that she does not know yet."""
+    import story_home, story_rounds
+    s = deck('almost'); c = Canvas(340, 90, 170, 6, yaw=0, pitch=6); c.tube([(-168, 47, 0), (168, 47, 0)], [2.6], 'timber'); c.tube([(-168, 25, 0), (168, 25, 0)], [1.5], 'rope'); [(c.hull((x, 24, 0), slab(2, 24, 2), 'timber'), c.blob((x, 51, 0), 3, 'timber')) for x in (-150, -90, -30, 30, 90, 150)]; big(s, done(c), 320, 392, 2)
+    M = story_home.MATS | {k: story_rounds.MATS[k] for k in ('cream', 'flour', 'trousers')} | {'paper': ([np.array(x) for x in ((76, 48, 40), (116, 72, 44), (152, 104, 60), (180, 132, 80), (204, 156, 100))], .1)}
+    c = Canvas(160, 70, 80, 6, yaw=0, pitch=12); [c.hull((0, 11.4, z), slab(66, 1.3, 2.7), 'plank') for z in (-6, 0, 6)]; [c.hull((0, y, -10), slab(66, 2, 1), 'plank') for y in (21, 27)]; [(c.hull((x, 5.4, z), slab(1.8, 5.4, 1.8), 'bark'), z < 0 and c.hull((x, 18, -9), slab(1.8, 12, 1), 'bark')) for x in (-58, 58) for z in (-7, 7)]
+    big(s, done(c, M), 320, 400, 4); c = Canvas(80, 50, 40, 6, yaw=0, pitch=8); story_rounds.parcel(c, 0, 12, 40); big(s, done(c, M), 322, 366, 3)
+    big(s, tau('sit', draw=hero.draw_skies, nod=-8), 146, 402, 4); big(s, riva('sit', nod=-12), 498, 402, 4, True)
+    s.a = np.clip(s.a * np.array([.96, .90, .96]), 0, 1).astype(np.float32); s.glow(320, 400, 640, 160, 'ffc070', .12); s.vignette(); dark(s, 400, 430, .2); return s
+
+
 def rail_before(): return rail('blue')
 
 
-ALL = ('lid', 'no', 'runs', 'face', 'stroke', 'rail', 'rail_before')
+ALL = ('lid', 'no', 'runs', 'face', 'stroke', 'rail', 'rail_before', 'bench')

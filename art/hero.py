@@ -49,9 +49,9 @@ def patches(s):
         if t < 1 and s.p.get('knitted'):                             # white wool from Whitecap, and a single red stitch in it
             one(o, (.1, .3, 1), 3.9, 3.6, 'knit', 6); n = s.Tw @ V(.1, .3, 1) / 1.05; [s.line(o + n * 1.7 + V(x, y + .5, 0), o + n * 1.7 + V(x + .5, y - .5, 0), hexc('9cacd0')) for x in (-2.4, -.8, .8, 2.4) for y in (-2, 0, 2)]
             for x in (.6, 1.5): s.line(o + n * 1.9 + V(x, .9, 0), o + n * 1.9 + V(x, -.5, 0), hexc('e83838'))
-        elif t > 1 and s.p.get('skies'):                              # half blue, half the color of the bay, and the two never quite keep still
-            n = s.Tw @ V(.2, .3, 1) / 1.06; u = s.Tw @ V(1, 0, -.2) / 1.02; j = .5 * np.sin(s.p['wind'] * 6.283); one(o, (.2, .3, 1), 4.2, 3.8, 'almost', 4); one(o - u * 2.1 + n * .5, (.2, .3, 1), 2.1, 3.8, 'blue', 4)
-            for k in range(8): y = -3.2 + .9 * k; s.line(o + n * 1.9 + u * (j + .3 * (-1) ** (k // 2)) + V(0, y, 0), o + n * 1.9 + u * (j + .3 * (-1) ** (k // 2)) + V(0, y + .5, 0), hexc('34245c'))
+        elif t > 1 and s.p.get('skies'):                              # half blue, half the color of the bay, and the two never quite keep still. The older patch looks out below it
+            n = s.Tw @ V(.2, .3, 1) / 1.06; u = s.Tw @ V(1, 0, -.2) / 1.02; j = .5 * np.sin(s.p['wind'] * 6.283); d = s.hands[1] - el; one(o + d / np.linalg.norm(d) * 3.6 - n * .5, (.2, .3, 1), 3.0, 2.6, m, a); one(o, (.2, .3, 1), 4.0, 3.2, 'almost', 4); one(o - u * 2.1 + n * .5, (.2, .3, 1), 2.0, 3.2, 'blue', 4)
+            for k in range(7): y = -2.7 + .9 * k; s.line(o + n * 1.9 + u * (j + .3 * (-1) ** (k // 2)) + V(0, y, 0), o + n * 1.9 + u * (j + .3 * (-1) ** (k // 2)) + V(0, y + .5, 0), hexc('34245c'))
         else: one(o, (.2, .3, 1), 2.7, 2.5, m, a)
 
 
