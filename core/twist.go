@@ -12,6 +12,8 @@ import (
 //     then it is back as it was.
 //   - One turns back the time for both with a big move that can be interrupted.
 //   - One falls asleep and heals until a hard hit wakes it.
+//   - One holds a note, and until somebody interrupts it the energy of the hero runs out.
+//   - One is a mirror: the buttons of the hero stand the other way round until the end.
 
 // Twist is said when it happens.
 type Twist struct {
@@ -62,6 +64,19 @@ func (e *Enemy) nap(dt time.Duration, hero *Fighter) {
 	before := e.Asleep / napEvery
 	if e.Asleep += dt; e.Asleep/napEvery > before {
 		e.change(Hit{HP: e.MaxHP * napHeals / 100, Tick: true})
+	}
+}
+
+// hold takes energy from the hero for every second that a held note is in the bar.
+func (e *Enemy) hold(dt time.Duration, hero *Fighter) {
+	m := e.Bar.Move
+	if !m.Holds() || e.Bar.Charged/time.Second == (e.Bar.Charged+dt)/time.Second {
+		return
+	}
+	for _, effect := range m.Effects {
+		if effect.Do == doHold {
+			hero.Energy = max(hero.Energy-effect.Amount, 0)
+		}
 	}
 }
 

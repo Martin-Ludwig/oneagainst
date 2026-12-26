@@ -24,11 +24,20 @@ type ButtonList struct {
 func (l *ButtonList) setSkills(hero, foe *Fighter) {
 	l.Buttons = l.Buttons[:0]
 	for i := range hero.Chains {
+		at := hero.Place(i)
 		l.Buttons = append(l.Buttons, Button{
-			Label: hero.Chains[i].Next().Name, Area: skillSlot(i), Key: Key(i + 1), Do: func() { hero.press(i, foe) },
+			Label: hero.Chains[i].Next().Name, Area: skillSlot(at), Key: Key(at + 1), Do: func() { hero.press(i, foe) },
 		})
 	}
 	l.Skills = len(l.Buttons)
+}
+
+// Place is where the button of the i-th skill stands, counted from the left.
+func (f *Fighter) Place(i int) int {
+	if f.Mirrored {
+		return len(f.Chains) - 1 - i
+	}
+	return i
 }
 
 // skillSlot is the fixed place of the i-th of four buttons at the bottom, two
