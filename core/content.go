@@ -1,6 +1,9 @@
 package core
 
-import "time"
+import (
+	"fmt"
+	"time"
+)
 
 // All display names and tuning numbers live here. Rename freely: the code
 // only refers to the fields, never to the texts.
@@ -84,6 +87,17 @@ const (
 	textNeedRank      = "Opens at rank %d"
 	textNeedSupply    = "Buy supplies first"
 	textNoSupply      = "Only %s is free"
+
+	// The info about a skill.
+	textInfo     = "Info"
+	textAtOnce   = "Works at once"
+	textLoads    = "Loads %v s"
+	textCosts    = "costs %d energy"
+	textGives    = "gives %d energy"
+	textRests    = "cooldown %v s"
+	textMost     = "up to %d"
+	textMostTime = "up to %d s"
+	textDebuffs  = "Harmful effects: %s."
 
 	// Effects come one after the other.
 	textNeedEffect   = "Needs %s"
@@ -285,6 +299,41 @@ var effectTexts = map[Status]string{
 	Ally:    "They stay for a while and strike on their own.",
 	Cracked: "Every hit hurts the foe more.",
 	Burn:    "Hurts every second, and new Burn makes it last.",
+}
+
+// statusTexts say exactly what a status does, for the info about a skill. The
+// words in brackets are numbers of its rule.
+var statusTexts = [statusCount]string{
+	Poison:  "Each Poison takes {hp} HP every second for {time} seconds.",
+	Burn:    "Each Burn takes {hp} HP every second. New Burn starts the {time} seconds over.",
+	Bleed:   "Takes {hp} HP every second.",
+	Slow:    "Moves load {n}% slower.",
+	Weak:    "Hits do {n}% less damage.",
+	Cracked: "Each Cracked adds {n}% to the damage of every hit taken, for {time} seconds.",
+	Blind:   "The next attack within {time} seconds misses.",
+	Hex:     "Each move of the foe uses up one Hex and costs it {n} HP.",
+	Shield:  "Takes the damage of hits instead of your HP, for {time} seconds.",
+	Regen:   "Heals {hp} HP every second.",
+	Haste:   "Your moves load {n}% faster.",
+	Rage:    "Each Rage adds {n}% to your damage for {time} seconds.",
+	Veil:    "Your next hit within {time} seconds does {n}% more damage.",
+	Decoy:   "Each Decoy makes one attack of the foe miss.",
+	Thorns:  "Whoever hits you loses {n} HP.",
+	Ally:    "Each Helper strikes for {hp} every {every} seconds and stays for {time}.",
+}
+
+// termTexts explain the other words that skills use.
+var termTexts = map[string]struct{ name, text string }{
+	termCombo:     {"Combo", fmt.Sprintf("Use the skill again within %v seconds for its next move.", chainWindow.Seconds())},
+	termFollow:    {"Next", "Helps your next move and is used up by it. The same skill does not count."},
+	termPassive:   {"Passive", "Works on its own while the skill is equipped."},
+	termInterrupt: {"Interrupt", fmt.Sprintf("Stops what the foe is loading and dazes it, at most every %v seconds.", steadyTime.Seconds())},
+	termEarly:     {"Early finish", "Press a skill just before the ring is full, and your move lands at once."},
+	termBig:       {"Big move", "A heavy move that takes long to load."},
+	termDebuff:    {"Debuff", "A harmful effect that stays for a while."},
+	termBuff:      {"Buff", "A helpful effect that stays for a while."},
+	termEnergy:    {"Energy", fmt.Sprintf("Pays for skills. You can hold %d.", MaxEnergy)},
+	termCooldown:  {"Cooldown", "The time until you can use a skill again."},
 }
 
 // sleeper is a skill that is of use before the player knows all of its effects.

@@ -183,6 +183,7 @@ Im Doc offen, so umgesetzt:
 - Nach einem Lauf, gewonnen oder verloren, kommt man zu diesem Gebiet zurück. Nur nach dem ersten Sieg über einen Boss kommt die Karte, denn dort geht die Geschichte weiter.
 - Das Ergebnis zeigt den Rang mit seinem Fortschritt und was ein neuer Rang öffnet (`Profile.risen`). Sind alle offenen Bosse besiegt, sagt die Karte, welcher Rang weiterhilft (`Profile.Waits`).
 - „Buy“ vor einem Gebiet kauft auf einmal so viele Vorräte, wie fehlen. Reicht das Gold nicht, nennt Start das kostenlose Gebiet.
+- **Info über einen Skill** (`core/info.go`, `info.go`, Texte in `statusTexts` und `termTexts`): Das i neben dem Namen oder Y öffnet eine Seite mit Ladezeit, Kosten, Text und einer Tabelle aller Begriffe, die der Skill benutzt. Sie entsteht aus den Daten des Skills, die Zahlen kommen aus `statusRules`. So bleibt sie richtig, wenn sich Werte ändern. Effekte, die der Spieler noch nicht kennt, fehlen dort wie im Skill-Text. In der Ausrüstung liegt das i auf dem Bild des Skills, weil L, X, Y, R dort die vier Stücke sind. Ansehen: `art/shots/info.js`.
 - **Tasten (RG 35):** Steuerkreuz wählt den nächsten Button in dieser Richtung, A bestätigt, B geht zurück, L und R blättern, X und Y lösen den Button aus, auf dem sie stehen. Im Kampf und bei der Ausrüstung sind L, X, Y, R die vier Plätze. Die Tasten stehen auf den Buttons, sobald jemand Tasten benutzt, auf dem Handheld von Anfang an. `core/buttons.go`, `hud.go`.
 - `node art/shots/shoot.js dist/web /tmp/shots art/shots/menus.js` geht alle Menüs durch, erst mit Tippen, dann mit Tasten.
 

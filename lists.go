@@ -114,6 +114,11 @@ func (h *hud) listHead(slot, page, pages int, l core.ButtonList) {
 	h.leave(0.9)
 	h.piece(slot, 114, 40, 1)
 	h.text(core.Pieces[slot].Name, 162, 16, 3, 0, ivory)
+	h.pager(page, pages, l)
+}
+
+// pager shows the arrows of a list and the page, if there is more than one.
+func (h *hud) pager(page, pages int, l core.ButtonList) {
 	if pages < 2 {
 		return
 	}
@@ -184,7 +189,12 @@ func (h *hud) describe(p *core.Profile, s *core.Skill, state core.Known, button 
 	h.panel()
 	s = p.View(s)
 	light := rl.ColorLerp(hue(s.Color), rl.White, 0.3)
-	h.text(s.Name, 16, 308, 4, 0, light)
+	h.infoSign(28, 322, 16)
+	left := float32(56)
+	if h.keys { // the key stands next to the sign
+		left = 80
+	}
+	h.text(s.Name, left, 308, 4, 0, light)
 
 	// Its price on the right: energy for all stages and the cooldown.
 	x := float32(620)
@@ -214,15 +224,7 @@ func (h *hud) describe(p *core.Profile, s *core.Skill, state core.Known, button 
 	if button {
 		z, width = 2, 420
 	}
-	y := h.paragraph(s.Text, 16, 346, z, 0, width, rl.White)
-	if s.Passive != nil {
-		h.mark("star", 25, y+22, 2, solid, light)
-		y = h.paragraph(s.Passive.Text, 46, y+4, 2, 0, width-30, light)
-	}
-	if l := s.Stages[0].Follow; l != nil {
-		h.mark("onward", 25, y+22, 2, solid, light)
-		h.paragraph(fmt.Sprintf(core.TextFollow, l.Text), 46, y+4, 2, 0, width-30, light)
-	}
+	h.effects(s, 346, z, width)
 	if state == core.Unfound || state == core.Asleep {
 		h.mark("lock", 27, 474, 1, solid, ivory)
 		where := fmt.Sprintf(core.TextFrom, setOf(s).Place)
@@ -242,6 +244,22 @@ func (h *hud) describe(p *core.Profile, s *core.Skill, state core.Known, button 
 			at -= 44
 		}
 	}
+}
+
+// effects writes what a skill does, then its passive and its follow-up, each with
+// a sign. It returns the next y.
+func (h *hud) effects(s *core.Skill, y, z, width float32) float32 {
+	light := rl.ColorLerp(hue(s.Color), rl.White, 0.3)
+	y = h.paragraph(s.Text, 16, y, z, 0, width, rl.White)
+	if s.Passive != nil {
+		h.mark("star", 25, y+22, 2, solid, light)
+		y = h.paragraph(s.Passive.Text, 46, y+4, 2, 0, width-30, light)
+	}
+	if l := s.Stages[0].Follow; l != nil {
+		h.mark("onward", 25, y+22, 2, solid, light)
+		y = h.paragraph(fmt.Sprintf(core.TextFollow, l.Text), 46, y+4, 2, 0, width-30, light)
+	}
+	return y
 }
 
 // setOf is the set that s belongs to. There is always one.
