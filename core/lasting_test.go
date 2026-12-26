@@ -1,6 +1,7 @@
 package core
 
 import (
+	"slices"
 	"testing"
 	"time"
 )
@@ -80,14 +81,16 @@ func TestLastingPowerOfAnInterval(t *testing.T) {
 // The effects come slowly in the first act. A skill has to be worth its energy
 // before it wakes up, so it leaves something behind from the start.
 func TestSkillsLeaveSomethingFromTheStart(t *testing.T) {
-	l := knowing(func(string) bool { return false })
 	last := 0 // area that teaches an effect, everything is known after it
 	for i, a := range Areas {
 		if a.Teaches != noStatus {
 			last = i
 		}
 	}
-	for _, a := range Areas[:last+1] {
+	for i, a := range Areas[:last+1] {
+		l := knowing(func(area string) bool {
+			return slices.ContainsFunc(Areas[:i], func(before Area) bool { return before.ID == area })
+		})
 		for _, s := range Skills {
 			if s.Set != a.ID || s.Slot == Auto || !s.ready(l) {
 				continue

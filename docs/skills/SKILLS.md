@@ -1,6 +1,6 @@
 # The Adventures of Tau & Riva: Skills
 
-149 Skills in 24 Sets, 170 Stufen (so viele Bilder), 82 Gegner. Alles baut auf denselben 16 Zuständen auf, deshalb bleibt jeder Skill reine Datei.
+161 Skills in 26 Sets, 183 Stufen (so viele Bilder), 87 Gegner. Alles baut auf denselben 16 Zuständen auf, deshalb bleibt jeder Skill reine Datei.
 
 Als Erstes bauen: **Basic + Fire**. Die Reihenfolge danach steht am Ende.
 
@@ -10,14 +10,14 @@ Diese Datei entsteht aus `skills.json` (`python3 render.py`). Dort ändern, hier
 
 | Slot | Regel | Auswahl |
 |---|---|---|
-| 1 | Autoangriff. Kostet nie etwas, gibt Kraft | 27 |
-| 2 | Heilt immer, manchmal mit Schaden. Kosten frei | 28 |
-| 3 und 4 | Alles andere | 94 |
+| 1 | Autoangriff. Kostet nie etwas, gibt Kraft | 29 |
+| 2 | Heilt immer, manchmal mit Schaden. Kosten frei | 30 |
+| 3 und 4 | Alles andere | 102 |
 
-- **Combo:** denselben Skill mehrmals hintereinander benutzen. 134 Skills haben keine, 9 haben zwei Stufen, 6 haben drei oder vier.
+- **Combo:** denselben Skill mehrmals hintereinander benutzen. 145 Skills haben keine, 10 haben zwei Stufen, 6 haben drei oder vier.
 - **Bleibt oben:** die letzte Stufe wiederholt sich, solange man dranbleibt.
 - **Passiv:** 24 Skills wirken schon dadurch, dass sie ausgerüstet sind, und haben trotzdem einen Knopf.
-- **Sofort:** 37 Skills laufen ohne Balken, dafür mit Abklingzeit (CD).
+- **Sofort:** 40 Skills laufen ohne Balken, dafür mit Abklingzeit (CD).
 
 ## Vokabular
 
@@ -945,9 +945,9 @@ Farben: `#7C9CE0` `#F8FCFF` `#E8B848` `#24305C`
 | Skill | Slot | Zeit, Kraft | Text im Spiel |
 |---|---|---|---|
 | **Hand Shovel** | 1 Auto<br>Einzeln | 0,9 s<br>Kraft +2 | A small shovel with a long swing. |
-| **Soup to Go** | 2 Heilung<br>Einzeln | 0,8 s<br>Kraft −2<br>CD 10 s | Heal 17.<br>*Next: Any other skill gives Shield 6.* |
+| **Soup to Go** | 2 Heilung<br>Einzeln | 0,8 s<br>Kraft −2<br>CD 10 s | Heal 20.<br>*Next: Any other skill gives Shield 9.* |
 | **Snow Load** | 3/4 Frei<br>Einzeln | 1,2 s<br>Kraft −5 | Hit for 24. Slow for 3 seconds.<br>*Link: If the foe is slow, 8 more damage.*<br>*Next: A hit does 8 more.* |
-| **Knock Knock** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −3<br>CD 9 s | Interrupts and dazes the foe.<br>*Link: If the foe is cracked, hit for 8.*<br>*Next: A hit gives 2 energy.* |
+| **Knock Knock** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −2<br>CD 9 s | Interrupts and dazes the foe.<br>*Link: If the foe is cracked, hit for 8.*<br>*Next: A hit gives 2 energy.* |
 | **Doormat** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −2<br>CD 9 s | Shield 22.<br>*This fight: Whoever hits you is slow for 2 seconds, every 4 seconds.* |
 
 **Was man beim Treffer sieht**
@@ -983,7 +983,7 @@ Farben: `#F08838` `#FFE8C0` `#78A848` `#4C2C40`
 | **Price Tag** | 1 Auto<br>Einzeln | 0,45 s<br>Kraft +1 | One quick flick.<br>*Link: With Rage, 3 more damage.* |
 | **Carrot** | 2 Heilung<br>Einzeln | sofort<br>Kraft −2<br>CD 12 s | Heal 15 at once.<br>*Next: A hit gives 1 Rage.* |
 | **Crate Drop** | 3/4 Frei<br>Einzeln | 1,1 s<br>Kraft −5 | Hit for 22. Cracks armour.<br>*Next: A hit does 10 more.* |
-| **Pepper** | 3/4 Frei<br>Einzeln | 0,5 s<br>Kraft −2<br>CD 5 s | Hit for 9.<br>*Link: If the foe burns, hit for 8 more.*<br>*Next: Any other skill gives 2 energy.* |
+| **Pepper** | 3/4 Frei<br>Einzeln | 0,5 s<br>Kraft −2<br>CD 5 s | Hit for 12.<br>*Link: If the foe burns, hit for 8 more.*<br>*Next: Any other skill gives 2 energy.* |
 | **Haggle** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −2<br>CD 8 s | Shield 10 and 1 Rage at once.<br>*Next: A hit does 5 more.* |
 
 **Was man beim Treffer sieht**
@@ -1020,7 +1020,7 @@ Farben: `#40B8D0` `#FFF4C8` `#F07C9C` `#143C5C`
 | **Volley** | 1 Auto<br>2er-Combo | 0,5 / 0,8 s<br>Kraft +1 / +1 | A pass and a smash. |
 | **Ice Cream** | 2 Heilung<br>Einzeln | 1 s<br>Kraft −2<br>CD 12 s | Heal 18 and Shield 6.<br>*This fight: You take 10% less damage.* |
 | **Belly Flop** | 3/4 Frei<br>Einzeln | 1,3 s<br>Kraft −6 | One wide splash for 34.<br>*Next: A hit gives Shield 10.* |
-| **Towel Snap** | 3/4 Frei<br>Einzeln | 0,3 s<br>Kraft −2<br>CD 4 s | Hit for 6. Slow for 3 seconds.<br>*Next: A hit does 6 more.* |
+| **Towel Snap** | 3/4 Frei<br>Einzeln | 0,3 s<br>Kraft −2<br>CD 4 s | Hit for 9. Slow for 3 seconds.<br>*Next: A hit does 6 more.* |
 
 **Was man beim Treffer sieht**
 
@@ -1121,6 +1121,85 @@ Dunkles Violett und Türkis, Kristalle nur am Rand.
 | **Tuner Bat**<br>Hängt kopfüber, Ohren wie eine Stimmgabel | 120 Leben<br>27 % Power<br>0,55 s Pause | Blade | Stiehlt Energie: vorher ausgeben |
 | Boss: **The Echo**<br>Ein offener Mund aus Staubringen, zwei Ohren aus Kristall | 280 Leben<br>28 % Power<br>0,45 s Pause | Chisel, Tuning Fork | Der letzte Zug, den es hört, kommt schwächer zurück |
 
+## Shore
+
+**Ruhig und nass: heilen über Zeit, und dann kommt die Welle.**
+
+Farben: `#B7A6C4` `#F6F1E4` `#5E8FB0` `#26222E`
+
+| Skill | Slot | Zeit, Kraft | Text im Spiel |
+|---|---|---|---|
+| **Wet Slap** | 1 Auto<br>2er-Combo | 0,6 / 0,8 s<br>Kraft +1 / +1 | Two wet slaps, 6 and then 9. |
+| **Tea Break** | 2 Heilung<br>Einzeln | 0,8 s<br>Kraft −2<br>CD 10 s | Heal 10, then 2 HP each second for 4 seconds.<br>*Next: A hit gives 1 energy.* |
+| **High Wave** | 3/4 Frei<br>Einzeln | 1,1 s<br>Kraft −5 | A wave breaks for 26.<br>*Next: It runs back: a hit does 10 more.* |
+| **Sand Wall** | 3/4 Frei<br>Einzeln | 0,5 s<br>Kraft −3<br>CD 9 s | Shield 20.<br>*Next: Any other skill gives you Shield 6.* |
+| **Driftwood** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −2<br>CD 10 s | Shield 8. Regen for 4 seconds.<br>*Next: A hit does 5 more.* |
+| **Undertow** | 3/4 Frei<br>Einzeln | 0,4 s<br>Kraft −2<br>CD 5 s | Hit for 6. Slow for 3 seconds.<br>*Link: With Regen on you, 6 more damage.*<br>*Next: A hit gives 1 energy.* |
+
+**Was man beim Treffer sieht**
+
+- **Wet Slap**
+  - *Wet Slap:* Ein nasses Tuch klatscht auf den Gegner, Tropfen fliegen.
+  - *Back Again:* Das Tuch kommt von der anderen Seite zurück und klatscht lauter.
+- **Tea Break:** Eine Tasse dampft in den Händen, danach steigt jede Sekunde ein grüner Tropfen auf.
+- **High Wave:** Eine Welle aus Tuschelinien bäumt sich auf, bricht über den Gegner und läuft zurück.
+- **Sand Wall:** Eine Mauer aus nassem Sand mit Zinnen wächst vor den beiden hoch.
+- **Driftwood:** Ein Stück Treibholz schiebt sich davor, ein grünes Blatt sitzt noch daran.
+- **Undertow:** Das Wasser zieht dem Gegner die Füße weg.
+
+**Synergien**
+
+- Undertow + Tea Break: Die Teepause bringt Regen, und damit zieht der Sog härter
+- Driftwood + Old Oak: Jede Quelle für Regen macht die Eiche stärker
+
+### Area: The White Beach
+
+Papier mit dünnen Tuschelinien, warmweiß, ohne Himmel und ohne Schatten.
+
+| Gegner | Werte | Skills | Trick |
+|---|---|---|---|
+| **Drip**<br>Ein Wassertropfen, der sich mit beiden Händen an einem Faden festhält | 105 Leben<br>36 % Power<br>0,5 s Pause | Blade, Tea Break | Heilt sich: den großen Zug bereithalten |
+| **Raincoat**<br>Ein leerer Regenmantel mit Kapuze über zwei Stiefeln | 130 Leben<br>36 % Power<br>0,65 s Pause | Quick Jab, Guard | Steht hinter einem Schild: warten, bis er weg ist |
+| Boss: **The Lighthouse Painter**<br>Ein geduckter Storch mit Eimer und Leiter, der sich selbst anstreicht | 275 Leben<br>46 % Power<br>0,45 s Pause | Wet Slap, High Wave | Nass heilt er sich, aber jeder Treffer färbt ab |
+
+## Paint
+
+**Genau und geduldig: grundieren, abkleben, dann der breite Strich.**
+
+Farben: `#A98BB6` `#FFE2B0` `#6E8C7C` `#26222E`
+
+| Skill | Slot | Zeit, Kraft | Text im Spiel |
+|---|---|---|---|
+| **Broad Brush** | 1 Auto<br>Einzeln | 0,7 s<br>Kraft +1 | One broad stroke for 9.<br>*Link: With Regen on you, 3 more damage.* |
+| **Touch Up** | 2 Heilung<br>Einzeln | 0,9 s<br>Kraft −2<br>CD 11 s | Heal 16.<br>*This fight: An early finish gives Shield 3, once a second.* |
+| **Forty Tins** | 3/4 Frei<br>Einzeln | 1,2 s<br>Kraft −5 | Forty tins fall for 24. Slow for 3 seconds.<br>*Next: A hit gives Regen for 3 seconds.* |
+| **Primer** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −2<br>CD 9 s | Shield 12.<br>*Next: A hit does 7 more.* |
+| **Masking Tape** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −3<br>CD 9 s | Interrupts.<br>*Next: A hit gives you Shield 8.* |
+| **Palette Knife** | 3/4 Frei<br>Einzeln | 0,5 s<br>Kraft −2<br>CD 4 s | Hit for 9.<br>*Link: A slowed foe takes 6 more.*<br>*Next: Any other skill gives 1 energy.* |
+
+**Was man beim Treffer sieht**
+
+- **Broad Brush:** Ein breiter Pinsel zieht einen dicken Strich über den Gegner.
+- **Touch Up:** Ein kleiner Pinsel bessert die Schrammen aus, danach glänzt der Umriss.
+- **Forty Tins:** Ein Turm aus Farbdosen kippt um und rollt über den Gegner.
+- **Primer:** Eine helle Grundierung legt sich über die beiden.
+- **Masking Tape:** Ein Streifen Klebeband hält fest, was der Gegner gerade tut.
+- **Palette Knife:** Eine biegsame Klinge schabt einmal quer.
+
+**Synergien**
+
+- Palette Knife + Forty Tins: Die Dosen machen langsam, und das Messer trifft Langsame härter
+- Broad Brush + Tea Break: Mit Regen wird der Pinsel stärker
+
+### Area: Almost Town
+
+Alles in stumpfem Pflaumengrau, nur die Fenster leuchten warm.
+
+| Gegner | Werte | Skills | Trick |
+|---|---|---|---|
+| **Paint Pot**<br>Ein Eimer mit Henkel, aus dem ein Pinsel ragt | 135 Leben<br>35 % Power<br>0,6 s Pause | Broad Brush, Forty Tins | Der große Zug macht langsam: unterbrechen |
+| Boss: **The Flag Bearer**<br>Ein senkrechter Flamingo auf einem Bein unter einer zu großen Fahne | 275 Leben<br>42 % Power<br>0,45 s Pause | Broad Brush, Forty Tins, Primer | Oben heilt die Fahne ihn, ein großer Zug senkt sie |
+
 ## Balance
 
 Rechengröße: 1 Punkt = 1 Schaden. Ein Skill darf wert sein:
@@ -1199,6 +1278,8 @@ Geordnet nach neuen Regeln: Jedes Set braucht möglichst wenig, was der Code noc
 | 22 | **Last Swim**<br>The Last of July, Rang 15, 5 Ebenen | nichts | Sechster Akt, drittes Gebiet: nur Daten. |
 | 23 | **Kitchen**<br>Crumbly Corner, Rang 16, 10 Ebenen | nichts | Siebter Akt: nur Daten. |
 | 24 | **Crystal**<br>Singing Caves, Rang 16, 10 Ebenen | nichts | Achter Akt: nur Daten. |
+| 25 | **Shore**<br>The White Beach, Rang 17, 10 Ebenen | nichts | Neunter Akt, erstes Gebiet: nur Daten. |
+| 26 | **Paint**<br>Almost Town, Rang 17, 10 Ebenen | nichts | Neunter Akt, zweites Gebiet: nur Daten. |
 
 ## Noch offen
 

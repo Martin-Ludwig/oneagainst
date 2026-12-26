@@ -62,6 +62,9 @@ type Fighter struct {
 	Safe      bool          // nothing hurts it any more
 	Oven      *Oven         // nil if it does not burn
 	Ears      *Ears         // nil if it does not listen
+	Paint     *Paint        // nil if it does not paint itself
+	Flag      *Flag         // nil if it has none
+	Slosh     *Slosh        // nil if no waves come out of it
 }
 
 // Hit is a change of HP that is still shown.

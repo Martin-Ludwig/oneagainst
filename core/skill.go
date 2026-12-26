@@ -28,6 +28,7 @@ type Skill struct {
 	Loose  bool `json:"-"` // a big move that costs energy stops it like an interruption, see august.go
 	Knits  bool `json:"-"` // it brings a shield while it loads
 	Vents  bool `json:"-"` // it opens the door of the oven, see oven.go
+	Coats  bool `json:"-"` // it covers a foe with wet paint, see bay.go
 }
 
 // The kinds of skills. The data knows only the first three. Free ones are Elite

@@ -1,0 +1,307 @@
+package core
+
+import (
+	"fmt"
+	"maps"
+	"strings"
+	"time"
+)
+
+// All names, texts and numbers of the fourth act of the second saga: a town that lost its
+// blue and made a color of its own. content.go puts it together with the others.
+
+const (
+	PaintWet   = 4 * time.Second
+	paintHeals = 8 // a second
+	rubHeals   = 2 // the hero, for every move that lands on wet paint
+
+	FlagDown  = 4 * time.Second
+	flagHeals = 4   // a second
+	flagHits  = 0.8 // times the damage while it is down
+
+	WaveEvery = 6 * time.Second
+	waveHeals = 14
+	blueHeals = 2 // a second
+
+	lineRises = 2 // trips to the beach until the painter gets higher
+
+	textWatchSleeves = "Painter: I paint myself now, so watch your sleeves."
+	textOneLeg       = "Flag Bearer: I have been on this leg for years."
+)
+
+// textSmaller is said each time he shrinks.
+var textSmaller = [...]string{"Old Blue: Why does everybody shout?", "Old Blue: I will try to be a smaller sky."}
+
+var painterSkills = []*Skill{
+	{ID: "painter_dab", Name: "Dab", Slot: Auto, Color: "#A98BB6", Spark: "#F6F1E4", Stages: []Move{
+		{Name: "Dab", Time: 750 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 8}}},
+	}},
+	{ID: "painter_coat", Name: "Fresh Coat", Slot: Free, Coats: true, Color: "#C9B0D2", Spark: "#E4F0D8", Cooldown: 7 * time.Second, Stages: []Move{
+		{Name: "Fresh Coat", Time: 1800 * time.Millisecond, Big: true, Cast: true, Effects: []Effect{{Do: doGainEnergy, Amount: 1}}},
+	}},
+	{ID: "painter_bucket", Name: "Bucket", Slot: Free, Color: "#8E7C90", Spark: "#F6F1E4", Cooldown: 6 * time.Second, Stages: []Move{
+		{Name: "Bucket", Time: 1200 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
+	}},
+}
+
+var bearerSkills = []*Skill{
+	{ID: "bearer_salute", Name: "Salute", Slot: Auto, Color: "#B7A6B4", Spark: "#FFE2B0", Stages: []Move{
+		{Name: "Salute", Time: 800 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
+	}},
+	{ID: "bearer_leg", Name: "One Leg", Slot: Free, Color: "#CDBBC4", Spark: "#FFE2B0", Cooldown: 7 * time.Second, Stages: []Move{
+		{Name: "One Leg", Time: 1300 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 23}}},
+	}},
+}
+
+var blueSkills = []*Skill{
+	{ID: "blue_wave", Name: "Small Wave", Slot: Auto, Color: "#64B4FC", Spark: "#E4F8FF", Stages: []Move{
+		{Name: "Small Wave", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
+	}},
+	{ID: "blue_wide", Name: "Very Wide", Slot: Free, Color: "#2C80EC", Spark: "#E4F8FF", Cooldown: 8 * time.Second, Stages: []Move{
+		{Name: "Very Wide", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 24}}},
+	}},
+}
+
+// oldBlue is a sky that came home to a town with another one.
+var oldBlue = EnemyKind{ID: "old_blue", Name: "Old Blue", HP: 215, Power: 48, Pause: 500 * time.Millisecond, own: blueSkills, sloshes: true}
+
+// raincoat has a helmet that comes from Midnight.
+var raincoat = func() EnemyKind {
+	k := kindOf("shore", "raincoat")
+	k.Skills, k.own = []string{"basic_jab"}, []*Skill{SkillByID("square_hat")}
+	return k
+}()
+
+func init() {
+	for _, all := range [][]*Skill{painterSkills, bearerSkills, blueSkills} {
+		for _, s := range all {
+			s.link()
+		}
+	}
+	painter, bearer := &setByID("shore").Boss, &setByID("paint").Boss
+	painter.paints, painter.Skills, painter.own = true, nil, painterSkills
+	bearer.flies, bearer.Skills, bearer.own = true, nil, bearerSkills
+	foes := setByID("shore").Enemies
+	for i := range foes {
+		if foes[i].ID == raincoat.ID {
+			foes[i] = raincoat
+		}
+	}
+	maps.Copy(nights, bayNights)
+}
+
+func bayForks(easy, hard string) Forks {
+	return Forks{Before: []int{3, 6, 8}, Names: [2]string{easy, hard}, Line: "Emil: The " + strings.ToLower(hard) + " road has the better parcels."}
+}
+
+// bayAreas lead past those who guard the color of the town.
+var bayAreas = []Area{
+	{Set: setByID("shore"), After: "rounds", Teaches: Regen, Unspoiled: true, Forks: bayForks("Shallow", "Deep"),
+		Supplies: 9, Stages: 10, Gold: 32, Opening: shoreOpening, Guests: []EnemyKind{
+			kindOf("basic", "blue_hopper").strong(36), kindOf("storm", "weathercock").strong(36),
+		}, Words: []string{
+			"Painter: I paint this tower in Almost, my own colour.",
+			"Tau: We are bringing back the real blue.",
+			"Painter: Then nobody needs my colour anymore.",
+			"Riva: The town can still decide.",
+			"Painter: Not while I can hold a brush.",
+		}, Challenges: []Challenge{
+			{"boss", Goal{"Beat the Painter", (*Run).won, noStatus}},
+			{"dry", rubPaint(5, "the Painter")},
+			{"perfects", perfectsInARow(12)},
+			{"healthy", winHealthy(75)},
+			{"time", winWithin(80 * time.Second)},
+		}},
+	{Set: setByID("paint"), After: "shore", Quest: "ripples", Forks: bayForks("Dry", "Wet"),
+		Supplies: 9, Stages: 10, Gold: 33, Opening: paintOpening, Guests: []EnemyKind{
+			raincoat.strong(35), kindOf("neon", "patchwork").strong(35), kindOf("basic", "gnome").strong(35),
+		}, Words: []string{
+			"Flag Bearer: I lost my pink when the blue went away.",
+			"Tau: Then you should be glad it is back.",
+			"Riva: Would you give your scarf back, Tau?",
+			"Flag Bearer: This flag took me in when I was grey.",
+			"Flag Bearer: You pass when this flag comes down.",
+		}, Challenges: []Challenge{
+			{"boss", beatBoss("Flag Bearer")},
+			{"flag", lowerFlag(3)},
+			{"perfects", perfectsInARow(14)},
+			{"unhurt", unhurtFight()},
+			{"stops", stopBigMoves(5)},
+		}},
+}
+
+func rubPaint(n int, name string) Goal {
+	return Goal{fmt.Sprintf("Hit %s %d times while he is wet", name, n), func(r *Run) bool { return r.Hero.Deeds.Rubbed >= n }, noStatus}
+}
+
+func lowerFlag(n int) Goal {
+	return Goal{"Lower the flag " + times(n, "time"), func(r *Run) bool { return r.Hero.Deeds.Lowered >= n }, noStatus}
+}
+
+func catchWaves(n int, name string) Goal {
+	return Goal{"Get " + times(n, "wave") + " from " + name, func(r *Run) bool { return r.Hero.Deeds.Waves >= n }, noStatus}
+}
+
+// twoSkies is fought on the quay, between the sky that was here and the one that is.
+var twoSkies = Area{
+	Set: &Set{
+		ID: "skies", Name: "Two Skies", Place: "Two Skies", Color: "#64B4FC", Spark: "#B8BCAC",
+		Boss: oldBlue,
+	},
+	After: "paint", Quest: "fence", Stages: 1, Gold: 12, Duel: true,
+	Won: "The bay is calm", Lost: "Old Blue: I am sorry, I am very wide.",
+	Words: []string{
+		"Old Blue: I was the sky here, so let me in.",
+		"Riva: The town has made itself a new one.",
+		"Old Blue: I only want to go home.",
+		"Tau: You are washing their houses away.",
+		"Old Blue: I do not know how to be smaller.",
+	},
+	Challenges: []Challenge{
+		{bossKey, Goal{"Calm Old Blue down", (*Run).won, noStatus}},
+		{"waves", catchWaves(3, "Old Blue")},
+		{"noheal", winWithoutHealing()},
+		{"healthy", winHealthy(60)},
+		{"time", winWithin(35 * time.Second)},
+	},
+}
+
+// bayNights are what else goes on at the coast.
+var bayNights = map[string][]Night{
+	"shore": {
+		{
+			Name:     "Drizzle",
+			Foes:     []EnemyKind{kindOf("shore", "drip"), kindOf("shore", "drip"), raincoat, kindOf("storm", "weathercock").strong(36)},
+			Champion: kindOf("shore", "drip").as("Bravest Drip", 145, "shore_slap", "shore_tea", "shore_undertow"),
+		},
+		{
+			Name:     "Hopper visit",
+			Foes:     []EnemyKind{kindOf("basic", "blue_hopper").strong(36), kindOf("basic", "blue_hopper").strong(36), raincoat, kindOf("shore", "drip")},
+			Champion: kindOf("basic", "blue_hopper").strong(36).as("Famous Hopper", 145, "basic_jab", "shore_wall", "basic_heavy"),
+		},
+	},
+	"paint": {
+		{
+			Name:     "Fresh coat",
+			Foes:     []EnemyKind{kindOf("paint", "paint_pot"), kindOf("paint", "paint_pot"), kindOf("basic", "gnome").strong(35), raincoat.strong(35)},
+			Champion: kindOf("paint", "paint_pot").as("Fullest Paint Pot", 135, "paint_brush", "paint_tins", "paint_primer"),
+		},
+		{
+			Name:     "Parade",
+			Foes:     []EnemyKind{raincoat.strong(35), raincoat.strong(35), kindOf("neon", "patchwork").strong(35), kindOf("basic", "gnome").strong(35)},
+			Champion: raincoat.strong(35).as("Parade Raincoat", 135, "basic_jab", "paint_knife", "basic_heavy"),
+		},
+	},
+}
+
+// bayTale is told on the steps of the town.
+var bayTale = Tale{
+	{"ripples", "Mayor", "Find out whether our waves are still there.", beatFoes(20, "shore"), Reward{Gold: 320, Supplies: 5}, "They are, and they say good morning."},
+	{"fence", "Mayor", "Finish the fence before the paint dries.", collectPoints(300, "paint"), Reward{Gold: 340, Supplies: 5}, "It never dries, but it looks finished."},
+}
+
+// baySpots lie around the steps, from where every road begins.
+var baySpots = []Spot{
+	{Key: "quay", Name: "Tiebreaker", At: Point{88, 316}},
+	{Key: "townsteps", Name: "Town Steps", At: Point{300, 244}, Way: []Point{{168, 284}, {232, 272}}, Host: true, Lines: []string{"Mayor: Mind the paint, it is always a little wet."}},
+	{Key: "paintline", Name: "Paint line", At: Point{212, 156}, Stop: &Stop{
+		Before: "shore", At: Point{132, 168}, Touch: Point{114, 174}, Supplies: 4,
+		Hint:  "There is a line on the lighthouse",
+		Text:  "The painter got this far today.",
+		Later: "The line is one step higher now.", When: func(p *Profile) bool { return p.Trips["shore"] >= lineRises || p.beaten("shore") },
+	}},
+	{Key: "shore", At: Point{192, 144}, Way: []Point{{268, 208}, {236, 172}}},
+	{Key: "paintshop", Name: "Paint shop", From: "townsteps", At: Point{432, 212}, Stop: &Stop{
+		Before: "paint", At: Point{412, 196}, Touch: Point{412, 196}, Gold: 130,
+		Hint: "The shop sells one colour",
+		Text: "On all forty tins: Almost.",
+		More: []string{"On the last tin: Nearly."},
+	}},
+	{Key: "paint", At: Point{496, 168}, Way: []Point{{368, 224}, {432, 212}}},
+	{Key: "beachtowel", Name: "Beach towel", From: "townsteps", At: Point{328, 278}, Stop: &Stop{
+		Before: "skies", At: Point{272, 316}, Touch: Point{270, 320}, Supplies: 5,
+		Hint:  "Somebody swims very fast",
+		Text:  "Swimmer: I looked for blue and found only wet.",
+		Later: "Swimmer: I swam through the new blue, it tickles.", When: since("skies"),
+	}},
+	{Key: "skies", At: Point{356, 332}, Way: []Point{{344, 300}}},
+}
+
+// bayAchievements are the long goals there.
+var bayAchievements = []Achievement{
+	{Key: "foes", Name: "Colourful Company", Text: "Meet 250 foes in Marrow Bay", Need: 250, count: foesBeaten},
+	{Key: "perfects", Name: "Inside the Lines", Text: "Finish 500 moves perfectly in Marrow Bay", Need: 500, count: perfectsDone},
+	{Key: "narrow", Name: "Almost Lost", Text: "Win a fight with 10 HP or less left", Need: 1, count: narrowWins},
+	{Key: "master", Name: "Honorary Citizen", Text: "Finish all challenges of one area", Need: 1, count: areasMastered},
+	{Key: "skills", Name: "Full Palette", Text: "Find every skill of this world", count: skillsFound},
+	{Key: "challenges", Name: "Not Almost", Text: "Finish every challenge of this world", count: challengesDone},
+}
+
+var bayFinds = []Part{
+	{Key: "sketchbook", Area: "shore", Name: "Sketchbook", Clue: "In the sketchbook: I forget a little more each year.",
+		Speaker: "The Lighthouse Painter", Line: "Go and ask the town before you open it."},
+	{Key: "feather", Area: "paint", Name: "Grey feather", Clue: "Flag Bearer: This was pink once.",
+		Speaker: "The Flag Bearer", Line: "You may ask the Mayor, but ask nicely."},
+}
+
+// The openings say who waits there and what the two want from them.
+var (
+	shoreOpening = Scene{Key: "drips", Slides: []Slide{
+		{Key: "drips", Lines: []string{"Drip: Please do not make me fall.", "Tau: We only want to get to the lighthouse."}},
+	}}
+	paintOpening = Scene{Key: "matching", Slides: []Slide{
+		{Key: "matching", Lines: []string{"Patchwork: I came for one day, and I live here now.", "Riva: You match the houses."}},
+	}}
+)
+
+var (
+	bayArrival = Scene{Key: "bay", Slides: []Slide{
+		{Key: "cracks", Lines: []string{"Ship: This crate holds the colour blue.", "Ship: This coast lost it in Case 150."}},
+		{Key: "papersea", Lines: []string{"Tau: They have had no sky since then.", "Riva: This time we ask before we open it."}},
+		{Key: "almost", Lines: []string{"Mayor: We made a new colour and called it Almost.", "Mayor: Our sky is Almost, and we are fond of it."}},
+		{Key: "handlid", Lines: []string{"Tau: Would you like to have your blue back?", "Mayor: I have to ask the painter and the flag first."}},
+		{Key: "guards", Lines: []string{"Mayor: They guard our colour and will fight for it.", "Riva: Then we go and hear what they say."}},
+	}}
+	// saidNo comes before the first fight on the quay.
+	saidNo = Scene{Key: "saidno", Slides: []Slide{
+		{Key: "saidno", Lines: []string{"Tau: So, would you like to have it back?", "Mayor: No, thank you."}},
+		{Key: "sitdown", Lines: []string{"Tau: Then we take it home again.", "Riva: That was a good answer to a no."}},
+		{Key: "postcap", Lines: []string{"Postmaster Snail: It says Marrow Bay, so I open it.", "Emil is gone again."}},
+		{Key: "bluerun", Lines: []string{"Mayor: Hold on to your houses, everybody."}},
+	}}
+	bayEnding = Scene{Key: "twoskies", Slides: []Slide{
+		{Key: "bluelook", Lines: []string{"Painter: So that is what you look like."}},
+		{Key: "skystroke", Lines: []string{"Painter: Mornings can be blue and evenings Almost.", "Old Blue: Mornings are enough for me."}},
+		{Key: "pinkfeather", Lines: []string{"Flag Bearer: One feather is pink again, do not stare."}},
+		{Key: "notepad", Lines: []string{"Postmaster Snail: They said no, and I deliver anyway.", "Riva: Next time, please listen to the no."}},
+		{Key: "railblue", Lines: []string{"Riva: You asked, they said no, and you were kind.", "Tau: I did not know what to do next."}},
+		{Key: "railalmost", Lines: []string{"Riva: That is what it feels like, yes."}},
+		{Key: "parcelbench", Lines: []string{"Tau: Would you like to have it back?", "Riva: I do not know yet, may I say that?"}},
+		{Key: "case150", Lines: []string{"Case 150, one blue.", "Returned, mornings only."}},
+	}}
+)
+
+// bay is the whole world.
+var bay = World{
+	ID: "bay", Name: "Marrow Bay", Areas: bayAreas, Finale: twoSkies, Spots: baySpots,
+	After: "rounds", Rank: 17, Arrival: bayArrival, Meeting: saidNo, Ending: bayEnding,
+	Table: "hatchlight", Blanket: halfABlanket, Host: bayTale, Aims: Aims{
+		Fly:   "Fly to Marrow Bay",
+		Find:  "Ask the town about its blue",
+		Fight: "Calm the old blue down",
+		Done:  "Two skies share one bay",
+	}, Achievements: bayAchievements,
+}
+
+// bayEvenings and bayMornings are what is said on board at the coast.
+var (
+	bayEvenings = []lineOfDay{
+		{Key: "act9_nose", World: "bay", Lines: []string{"Riva: Your nose is a bit Almost, it suits you."}, When: func(p *Profile) bool { return p.LostInARow > 0 && !p.beaten("skies") }},
+		{Key: "act9_scarf", World: "bay", Lines: []string{"Tau: What colour is my scarf in this light?", "Riva: Still red, I checked."}},
+		{Key: "act9_cross", World: "bay", Lines: []string{"Emil: They did not want it, and nobody was cross.", "Riva: That happens more often than you think."}, When: since("skies")},
+		{Key: "act9_outside", World: "bay", Lines: []string{"Ship: Good evening, it is Almost outside.", "Tau: Then we should go and look."}, When: since("skies")},
+	}
+	bayMornings = []lineOfDay{
+		{Key: "morning_painted", World: "bay", Lines: []string{"Mayor: We painted your breakfast, it is safe."}},
+	}
+)

@@ -49,6 +49,9 @@ type EnemyKind struct {
 	knits     bool        // for a boss: its shield grows, and may become a scarf
 	heats     bool        // for a boss: it gets hotter all the time, see Oven
 	echoes    bool        // for a boss: it gives back what it hears, see Ears
+	paints    bool        // for a boss: it paints itself, see Paint
+	flies     bool        // for a boss: a flag flies over it, see Flag
+	sloshes   bool        // for a boss: waves come out of it, see Slosh
 	answer    *Skill      // for a boss: what it answers a big move of the hero with, unless it loads one itself
 }
 
