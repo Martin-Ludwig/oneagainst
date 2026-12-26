@@ -96,9 +96,10 @@ def dress(s):
     c, p = s.c, s.p
     low = p.get('low')
     if p.get('cloth') == 'short': s.tails(((14, -5, 2, 0, [2.6, 3.4, 3.8, 3.0, .9]), (10, -9, -2, 1.7, [2.4, 3.0, 2.8, .8]), (15, -1, 4, .5, [2.2, 2.4, 1.6, .5])), s.at((-4.2, 13.6, 2.4)))       # torn, with threads that hang
+    elif p.get('cloth') == 'double': s.tails(((45, -9, 2, 0, [2.6, 3.6, 4.2, 4.2, 4.0, 3.4, 1.4]), (37, -21, -3, 1.7, [2.4, 3.2, 3.8, 3.8, 3.2, 1.2])), s.at((-4.2, 13.6, 2.4)))   # with her half sewn on
     elif low != 'head': s.tails(((31, -3, 2, 0, [2.6, 3.4, 4.0, 4.0, 3.2, 1.4]), (21, -14, -3, 1.7, [2.4, 3.0, 3.4, 2.8, 1.2])), s.at((-4.2, 13.6, 2.4)))
-    if p.get('cloth') == 'sewn':                                    # his own seam runs across both ends
-        for (ln, dr, zz, ph), n in (((31, -3, 2, 0), 5), ((21, -14, -3, 1.7), 3)):
+    if p.get('cloth') in ('sewn', 'double'):                        # a seam runs across both ends
+        for (ln, dr, zz, ph), n in (((31, -3, 2, 0), 5), ((21, -14, -3, 1.7), 3)) if p['cloth'] == 'sewn' else (((45, -9, 2, 0), 5), ((37, -21, -3, 1.7), 4)):
             q = lambda t, y, x=0: s.at((-4.2, 13.6, 2.4)) + V(-ln * t + x, dr * t * t + np.sin(ph + p['wind'] * 2 * np.pi - t * 5.2) * 2.7 * t * min(1.6, ln / 26) + 1.5 * np.sin(t * 3.1) + y, zz * t + 3.4)
             for i in range(-n + 2, n - 1): x = .5 * i * (-1) ** i; s.line(q(.5, 1.6 * i, x - 1.4), q(.5, 1.6 * i + .8, x + 1.6), hexc('90ecd4'))
     s.legs('pants', 'boot', 'trim', high=.36)
@@ -151,6 +152,7 @@ def draw_low(p): return rig.render(p | dict(low='head', glass=True) | higher(p),
 def draw_splinter(p): return rig.render(p | dict(low='head', glass=True) | higher(p), BUILD, SPLINTER, dress)
 def draw_salt(p): return rig.render(p | dict(low='salt', glass=True), BUILD, SPLINTER, dress)
 def draw_brush(p): return rig.render(p | dict(low='court'), BUILD, COURT, dress)
+def draw_double(p): return rig.render(p | dict(low='court', cloth='double'), BUILD, COURT, dress)
 def draw_patch(p): return rig.render(p | dict(long=True, patch=True, cloth='short'), BUILD, PATCH, dress)
 def draw_sewn(p): return rig.render(p | dict(long=True, patch=True, cloth='sewn'), BUILD, PATCH, dress)
 def draw_daybreak(p): return rig.render(p | dict(long=True, glass=True), BUILD, DAYBREAK, dress)

@@ -1416,7 +1416,11 @@ var outfits = []outfit{
 	{scene: chairs, figure: "hero_salt"},
 	{scene: "case", figure: "partner_court", hers: true},
 	{scene: "tipped", figure: "hero_brush"},
+	{scene: "sewing", figure: "hero_double"}, // her half of the red cloth is sewn to his
+	{scene: "sewing", figure: "partner_plain", hers: true},
+	{scene: "verdict", figure: "hero_brush"},
 	{scene: "depot", figure: "hero_patch"},
+	{scene: "depot", figure: "partner_court", hers: true},
 	{scene: feastKey, figure: "hero_sewn"},
 }
 
