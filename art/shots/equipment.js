@@ -9,9 +9,9 @@ module.exports = async ({shot, tap, wait, save, page}) => {
   await go(460, 324);
   await go(485, 305); // cinder works
   await go(546, 436);
-  await go(100, 430, 500); // hire a scout
+  await go(214, 430, 500); // hire a scout
   await shot('hired');
-  await go(100, 430);
+  await go(214, 430);
   await shot('pack');
   await go(320, 430);
   await shot('pack-open');
@@ -22,9 +22,7 @@ module.exports = async ({shot, tap, wait, save, page}) => {
   await shot('pack-after');
   await go(550, 36); // continue
   await shot('back-at-the-area');
-  await go(36, 36); await go(36, 36);
-  await go(80, 425); // ship
-  await go(529, 404); // equipment
+  await go(76, 430); // equipment
   await shot('equipment');
   await go(544, 430);
   await shot('skills');

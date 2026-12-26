@@ -7,14 +7,14 @@ module.exports = async ({shot, tap, wait, save, page}) => {
     skills: ['basic_guard', 'fire_kindling', 'fire_flash', 'ritual_call', 'ritual_howl', 'ritual_meal'],
     challenges: beaten('basic', 'fire', 'wild', 'ritual', 'clockwork', 'neon', 'dawn')};
   await save({rank: 1});
-  await go(80, 425); await go(529, 404);
+  await go(64, 425);
   await shot('info-equipment-new');
   await go(42, 374);
   await shot('info-blade-new');
   await go(36, 36);
   await shot('info-equipment-again');
   await save(mine);
-  await go(80, 425); await go(529, 404);
+  await go(64, 425);
   await go(425, 100); // jewelry
   await go(544, 430);
   await shot('info-list');
