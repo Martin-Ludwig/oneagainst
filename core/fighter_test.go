@@ -6,7 +6,7 @@ import (
 )
 
 // classic is a loadout whose skills have effects, for the tests of the rules.
-var classic = Loadout{"basic_blade", "basic_blood", "basic_poison", "basic_kick"}
+var classic = Loadout{"basic_blade", "basic_blood", "basic_poison", "basic_guard", "basic_kick"}
 
 // wise is a game whose player has beaten every boss and knows all there is.
 func wise(store Store) *Game {

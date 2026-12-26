@@ -274,10 +274,10 @@ func TestFinaleIsNoShortcut(t *testing.T) {
 	}
 	for _, l := range []Loadout{
 		defaultLoadout,
-		{"neon_pistol", "neon_patch", "neon_rail", "neon_glitch"},
-		{"fire_gloves", "fire_sear", "fire_kindling", "fire_flash"},
-		{"wild_claw", "basic_breather", "wild_croc", "basic_kick"},
-		{"wild_claw", "basic_breather", "basic_heavy", "neon_redline"}, // the fastest duel
+		{"neon_pistol", "neon_patch", "neon_rail", "basic_guard", "neon_glitch"},
+		{"fire_gloves", "fire_sear", "fire_kindling", "basic_guard", "fire_flash"},
+		{"wild_claw", "basic_breather", "wild_croc", "basic_guard", "basic_kick"},
+		{"wild_claw", "basic_breather", "basic_heavy", "neon_redline", "basic_kick"}, // the fastest duel
 	} {
 		gold, xp := perMinute(firstLight, l)
 		neonGold, neonXP := perMinute(neon, l)

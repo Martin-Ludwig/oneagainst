@@ -38,11 +38,12 @@ var dropHurts = [...]int{Biscuit: 6, JamJar: 18, Basket: 38}
 // with the first one.
 var tiers = []Tier{
 	{Name: "Basic"},
-	{Name: "Common", Price: Improvement{Gold: 5000, Scrap: 8, Crumbs: starCrumbsGift}, Talks: [4]string{
+	{Name: "Common", Price: Improvement{Gold: 5000, Scrap: 8, Crumbs: starCrumbsGift}, Talks: [len(Pieces)]string{
 		"Hums now, that's the star in it.",
 		"Gloves like that could carry my anvil.",
 		"Tiny hammer, held my breath.",
 		"Baby bit the armor, armor held.",
+		"Shoes ran round shop twice, had to catch them.",
 	}},
 }
 

@@ -51,7 +51,6 @@ func TestHerPotWakesThePartner(t *testing.T) {
 // She cannot be beaten. Whoever goes on wakes her, whoever waits has won.
 func TestDoingNothingWins(t *testing.T) {
 	g, r := night(t)
-	g.Profile.AutoAttack = true
 	r.Enemy.change(Hit{HP: -5000})
 	g.Update(Input{}, frame)
 	if !r.Enemy.Alive() || !r.Hall.Tired {

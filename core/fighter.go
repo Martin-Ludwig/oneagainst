@@ -26,6 +26,9 @@ type Fighter struct {
 	Weight  int  // percent that its big moves do more, see difficulty.go
 	Parried bool // the big move it loads, or loaded last, does less
 
+	Tireless bool          // the basic attack goes on by itself, and only the other skills are pressed
+	held     time.Duration // how far the basic attack was when a skill took its place in the bar
+
 	Mirrored bool // its buttons stand the other way round
 
 	Duo           bool  // the hero fights with a partner, see Hers
@@ -166,6 +169,35 @@ func (f *Fighter) Charging(i int) bool {
 	return f.Bar.Move != nil && i == f.charging
 }
 
+// Strikes reports whether the basic attack goes on by itself and is in the bar.
+func (f *Fighter) Strikes() bool { return f.Tireless && f.Charging(0) }
+
+// Basic is how far the basic attack is, from 0 to 1, also while a skill holds it up.
+func (f *Fighter) Basic() float32 {
+	if f.Charging(0) {
+		return f.Bar.Progress()
+	}
+	return min(float32(f.held)/float32(f.Chains[0].Next().Time), 1)
+}
+
+// goOn puts the basic attack into a bar that rests, where it was before a skill took its
+// place.
+func (f *Fighter) goOn(foe *Fighter) {
+	if !f.Tireless || f.Bar.Move != nil || !foe.Alive() {
+		return
+	}
+	m := f.Chains[0].Next()
+	f.charging, f.begun = 0, false
+	f.Bar.start(m, m.Time)
+	f.Bar.Charged, f.held = min(f.held, m.Time), 0
+}
+
+// finishes reports whether pressing skill i now finishes the running move early. For the
+// hero every skill does, even one that is not ready: so there is always a way to parry.
+func (f *Fighter) finishes(i int) bool {
+	return f.Bar.InZone() && (f.Tireless || !f.atOnce(i))
+}
+
 // LoadsBig reports whether a big move is in the bar.
 func (f *Fighter) LoadsBig() bool {
 	return f.Bar.Move != nil && f.Bar.Move.Big
@@ -192,7 +224,7 @@ func (f *Fighter) Answers(i int, foe *Fighter) bool {
 
 // CanPress reports whether skill i can be used now.
 func (f *Fighter) CanPress(i int) bool {
-	if f.PartnerSleeps && Pieces[i].Hers {
+	if f.PartnerSleeps && Pieces[i].Hers || f.Tireless && i == 0 {
 		return false
 	}
 	energy, chain := f.Ahead(i)
@@ -204,7 +236,7 @@ func (f *Fighter) CanPress(i int) bool {
 // already.
 func (f *Fighter) Ahead(i int) (energy int, chain Chain) {
 	energy, chain = f.Energy, f.Chains[i]
-	if f.Bar.InZone() && !f.atOnce(i) {
+	if f.finishes(i) {
 		energy = addEnergy(energy, f.Price(f.Bar.Move))
 		if i == f.charging {
 			chain.step()
@@ -218,7 +250,7 @@ func (f *Fighter) Ahead(i int) (energy int, chain Chain) {
 // counts already.
 func (f *Fighter) Follows(i int, foe *Fighter) *Move {
 	from := f.Waiting
-	if f.Bar.InZone() && !f.atOnce(i) {
+	if f.finishes(i) {
 		if from = nil; f.Bar.Move.Follow != nil {
 			from = f.Bar.Move
 		}
@@ -256,6 +288,12 @@ func (f *Fighter) press(i int, foe *Fighter) {
 	if !foe.Alive() {
 		return
 	}
+	if f.Tireless && f.finishes(i) {
+		f.finish(foe)
+		if !foe.Alive() || !f.CanPress(i) { // it was only pressed to finish early
+			return
+		}
+	}
 	if !f.CanPress(i) {
 		f.Chains[i].Refused = refusedShown
 		return
@@ -267,17 +305,25 @@ func (f *Fighter) press(i int, foe *Fighter) {
 		f.land(i, foe, false)
 		return
 	}
+	if f.Strikes() {
+		f.held, f.Bar.Move, f.Bar.Charged = f.Bar.Charged, nil, 0
+	}
 	if f.Bar.Move != nil && !f.Bar.InZone() {
 		f.forget()
 	}
-	if m := f.Bar.stop(); m != nil {
-		f.land(f.charging, foe, true)
-	}
+	f.finish(foe)
 	f.charging, f.begun, f.Parried = i, false, false
 	m := f.Chains[i].Next()
 	f.Bar.start(m, m.Time)
 	if m.Time == 0 {
 		f.Bar.Time = instantCharge
+	}
+}
+
+// finish lets the running move take effect early, or throws it away.
+func (f *Fighter) finish(foe *Fighter) {
+	if m := f.Bar.stop(); m != nil {
+		f.land(f.charging, foe, true)
 	}
 }
 
@@ -379,7 +425,7 @@ func (f *Fighter) begin(foe *Fighter) {
 // rest drops everything that does not carry over to the next fight. HP, energy
 // and cooldowns do.
 func (f *Fighter) rest() {
-	f.Bar.Move, f.Bar.Charged = nil, 0
+	f.Bar.Move, f.Bar.Charged, f.held = nil, 0, 0
 	for i := range f.Chains {
 		c := &f.Chains[i]
 		c.Stage, c.left, c.On, c.Free = 0, 0, false, false
@@ -403,8 +449,10 @@ func (f *Fighter) advance(dt time.Duration, foe *Fighter) {
 	if !f.Alive() || !foe.Alive() {
 		return
 	}
+	sooner := dt * time.Duration(f.modifier(statCooldown, foe)) / 100
 	for i := range f.Chains {
-		f.Chains[i].advance(dt, f.Charging(i))
+		f.Chains[i].Cooldown = max(f.Chains[i].Cooldown-sooner, 0)
+		f.Chains[i].advance(dt, f.Charging(i) || i == 0 && f.held > 0)
 		f.Chains[i].rest = max(f.Chains[i].rest-dt, 0)
 		f.Chains[i].onRest = max(f.Chains[i].onRest-dt, 0)
 		f.Chains[i].gemRest = max(f.Chains[i].gemRest-dt, 0)

@@ -54,7 +54,7 @@ func (r *Run) blow(dt time.Duration) {
 // shut lets all three push. The bar of the hero and all that is in it go on.
 func (r *Run) shut(dt time.Duration) {
 	l, hero, foe := r.Lid, &r.Hero, &r.Enemy
-	r.game.autoAttack(hero, &foe.Fighter)
+	hero.goOn(&foe.Fighter)
 	hero.advance(dt, &foe.Fighter)
 	foe.recover(dt)
 	l.Since += dt

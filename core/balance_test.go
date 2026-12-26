@@ -27,14 +27,14 @@ type bot struct {
 
 	level   string // the difficulty, Easy if empty
 	parries int    // percent of the heavy moves that it tries to parry
-	auto    bool   // lets the basic attack go on by itself and never looks at the foe
-	idles   bool   // and presses nothing at all
-	hands   bool   // lets the basic attack go on by itself, but looks and presses the other skills
-	tapping bool   // and the basic attack as well, to parry with it
+	lazy    bool   // presses what is ready and never looks at the foe
+	idles   bool   // presses nothing at all
 
 	idle, seen time.Duration
-	plans      bool // to finish the running move early
-	keeps      bool // the called skill
+	loads      *Move         // in its bar, as it saw it last
+	loaded     time.Duration // and how far that was
+	plans      bool          // to finish the running move early
+	keeps      bool          // the called skill
 	rng        *rand.Rand
 }
 
@@ -205,12 +205,12 @@ func (b *bot) reserve(f *Fighter) int {
 	return 0
 }
 
-// next picks a skill that fills the bar.
+// next picks a skill that fills the bar, 0 if the basic attack should go on.
 func (b *bot) next(f, foe *Fighter) int {
 	best, top := 0, 0.0
 	for i, c := range f.Chains {
 		total, energy, takes := b.value(f, foe, i)
-		if c.Skill.Instant() || c.Cooldown > 0 || f.Energy+energy < 0 || !f.CanPress(i) {
+		if c.Skill.Instant() || f.Energy+energy < 0 || i > 0 && !f.CanPress(i) {
 			continue
 		}
 		if energy < 0 && c.Skill.Slot != Heal && f.Energy+energy < b.reserve(f) {
@@ -247,7 +247,7 @@ func (b *bot) instant(f, foe *Fighter) int {
 
 // play is what the player does in one frame.
 func (b *bot) play(f, foe *Fighter, dt time.Duration) Input {
-	if b.auto {
+	if b.lazy || b.idles {
 		return b.watch(f, foe)
 	}
 	if foe.LoadsBig() {
@@ -263,7 +263,7 @@ func (b *bot) play(f, foe *Fighter, dt time.Duration) Input {
 	}
 	if b.keeps && b.seen > b.notices {
 		for i, c := range f.Chains {
-			if c.Called && f.CanPress(i) && (f.Bar.Move == nil || f.Bar.InZone() || foe.Bar.Progress() > 0.8) {
+			if c.Called && f.CanPress(i) && (f.Bar.Move == nil || f.Strikes() || f.Bar.InZone() || foe.Bar.Progress() > 0.8) {
 				return Input{Key: Key(f.Place(i) + 1)}
 			}
 		}
@@ -271,50 +271,35 @@ func (b *bot) play(f, foe *Fighter, dt time.Duration) Input {
 	if i := b.instant(f, foe); i >= 0 {
 		return Input{Key: Key(f.Place(i) + 1)}
 	}
-	if b.hands {
-		return b.tend(f, foe, dt)
+	if f.Bar.Move != b.loads || f.Bar.Charged < b.loaded { // a new move
+		b.plans, b.idle = b.rng.IntN(100) < b.early || f.MayParry(foe) && b.rng.IntN(100) < b.parries, 0
 	}
-	if f.Bar.Move != nil {
-		b.idle = 0
-		if !b.plans || !f.Bar.InZone() {
+	b.loads, b.loaded, b.idle = f.Bar.Move, f.Bar.Charged, b.idle+dt
+	i := b.next(f, foe)
+	switch {
+	case f.Bar.InZone():
+		if !b.plans {
 			return Input{}
 		}
-	} else if b.idle += dt; b.idle < b.reaction {
+		if i == 0 { // any button does, best one that does nothing else
+			i = max(slices.IndexFunc(f.Chains[1:], func(c Chain) bool { return c.Cooldown > 0 })+1, 1)
+		}
+	case i == 0 || !f.Strikes() || b.idle < b.reaction:
 		return Input{}
 	}
-	b.plans = b.rng.IntN(100) < b.early || f.MayParry(foe) && b.rng.IntN(100) < b.parries
-	return Input{Key: Key(f.Place(b.next(f, foe)) + 1)}
+	return Input{Key: Key(f.Place(i) + 1)}
 }
 
-// watch is a player who lets the basic attack go on and presses, whenever the ring is
-// empty, the healing skill after some damage or else whatever is ready.
+// watch is a player who presses, whenever no other skill loads, the healing skill after some
+// damage or else whatever is ready.
 func (b *bot) watch(f, foe *Fighter) Input {
-	if b.idles || f.Bar.Move != nil {
+	if b.idles || !f.Strikes() {
 		return Input{}
 	}
 	for i := 1; i < len(f.Chains); i++ {
 		if s := f.Chains[i].Skill; f.CanPress(i) && (s.Slot != Heal || f.HP*2 < f.MaxHP) {
 			return Input{Key: Key(f.Place(i) + 1)}
 		}
-	}
-	return Input{}
-}
-
-// tend is how a player presses while the basic attack goes on by itself: at the end of the
-// ring, or right after it began again.
-func (b *bot) tend(f, foe *Fighter, dt time.Duration) Input {
-	if f.Bar.Charged <= dt { // a new move
-		b.plans, b.idle = b.rng.IntN(100) < b.early, 0
-	}
-	b.idle += dt
-	if b.seen == dt || foe.LoadsBig() && f.Bar.Charged <= dt {
-		b.plans = b.plans || f.MayParry(foe) && b.rng.IntN(100) < b.parries
-	}
-	i := b.next(f, foe)
-	switch {
-	case f.Bar.InZone() && b.plans && (i > 0 || b.tapping && f.MayParry(foe)),
-		!b.plans && i > 0 && f.Charging(0) && b.idle >= b.reaction && b.idle < b.reaction+2*dt:
-		return Input{Key: Key(f.Place(i) + 1)}
 	}
 	return Input{}
 }
@@ -339,7 +324,7 @@ func before(a Area) []Area {
 func (b *bot) run(a Area, l Loadout, seed uint64, each ...func(r *Run)) *Run {
 	g := NewGame(Options{})
 	g.rng = rand.New(rand.NewPCG(seed, 1))
-	g.Profile.Difficulty, g.Profile.AutoAttack = b.level, b.auto || b.hands
+	g.Profile.Difficulty = b.level
 	g.Profile.Supplies, g.Profile.Loadout, g.Profile.Sockets = a.Supplies, l, b.sockets
 	beaten := b.beaten
 	if beaten == nil {
@@ -527,35 +512,35 @@ func TestLoadouts(t *testing.T) {
 // that also strike should get at least as far, and be faster.
 func TestTurtlesAreNotTheBest(t *testing.T) {
 	turtles := []Loadout{
-		{"basic_blade", "basic_breather", "basic_poison", "wild_shell"},
-		{"basic_blade", "basic_breather", "basic_poison", "basic_guard"},
-		{"basic_blade", "basic_breather", "basic_poison", "ritual_ward"},
-		{"basic_blade", "basic_recovery", "basic_poison", "fire_ash"},
-		{"basic_blade", "basic_breather", "fire_kindling", "wild_shell"},
-		{"basic_blade", "wild_bear", "fire_kindling", "ritual_ward"},
-		{"clock_gears", "clock_oil", "clock_spring", "clock_shell"},
-		{"clock_gears", "clock_oil", "basic_poison", "basic_guard"},
-		{"wild_claw", "wild_bear", "wild_croc", "wild_shell"},
-		{"fire_gloves", "wild_bear", "fire_kindling", "fire_ash"},
-		{"ritual_bell", "basic_recovery", "ritual_howl", "ritual_ward"},
+		{"basic_blade", "basic_breather", "basic_poison", "wild_shell", "basic_kick"},
+		{"basic_blade", "basic_breather", "basic_poison", "basic_guard", "basic_kick"},
+		{"basic_blade", "basic_breather", "basic_poison", "basic_guard", "ritual_ward"},
+		{"basic_blade", "basic_recovery", "basic_poison", "fire_ash", "basic_kick"},
+		{"basic_blade", "basic_breather", "fire_kindling", "wild_shell", "basic_kick"},
+		{"basic_blade", "wild_bear", "fire_kindling", "basic_guard", "ritual_ward"},
+		{"clock_gears", "clock_oil", "clock_spring", "clock_shell", "basic_kick"},
+		{"clock_gears", "clock_oil", "basic_poison", "basic_guard", "basic_kick"},
+		{"wild_claw", "wild_bear", "wild_croc", "wild_shell", "basic_kick"},
+		{"fire_gloves", "wild_bear", "fire_kindling", "fire_ash", "basic_kick"},
+		{"ritual_bell", "basic_recovery", "ritual_howl", "basic_guard", "ritual_ward"},
 	}
 	strikers := []Loadout{
-		{"wild_claw", "basic_breather", "wild_croc", "fire_haze"},
-		{"basic_blade", "wild_bear", "wild_croc", "basic_kick"},
-		{"fire_gloves", "basic_breather", "fire_sunfall", "wild_roar"},
-		{"ritual_bell", "ritual_meal", "ritual_howl", "wild_wolves"},
-		{"fire_gloves", "fire_sear", "fire_kindling", "fire_flash"},
-		{"basic_blade", "basic_breather", "basic_heavy", "basic_kick"},
-		{"wild_claw", "basic_breather", "wild_croc", "basic_kick"},
-		{"basic_blade", "wild_bear", "basic_heavy", "basic_kick"},
-		{"basic_blade", "basic_blood", "basic_heavy", "basic_kick"},
-		{"basic_blade", "wild_bear", "fire_sunfall", "wild_roar"},
-		{"basic_blade", "basic_blood", "basic_poison", "basic_kick"},
-		{"clock_gears", "basic_breather", "clock_pendulum", "basic_kick"},
-		{"clock_gears", "wild_bear", "clock_spring", "clock_cuckoo"},
-		{"fire_gloves", "fire_sear", "clock_pendulum", "basic_kick"},
-		{"neon_pistol", "neon_patch", "neon_rail", "neon_glitch"},
-		{"neon_pistol", "fire_sear", "neon_rail", "neon_drone"},
+		{"wild_claw", "basic_breather", "wild_croc", "basic_guard", "fire_haze"},
+		{"basic_blade", "wild_bear", "wild_croc", "basic_guard", "basic_kick"},
+		{"fire_gloves", "basic_breather", "fire_sunfall", "basic_guard", "wild_roar"},
+		{"ritual_bell", "ritual_meal", "ritual_howl", "wild_wolves", "basic_kick"},
+		{"fire_gloves", "fire_sear", "fire_kindling", "basic_guard", "fire_flash"},
+		{"basic_blade", "basic_breather", "basic_heavy", "basic_guard", "basic_kick"},
+		{"wild_claw", "basic_breather", "wild_croc", "basic_guard", "basic_kick"},
+		{"basic_blade", "wild_bear", "basic_heavy", "basic_guard", "basic_kick"},
+		{"basic_blade", "basic_blood", "basic_heavy", "basic_guard", "basic_kick"},
+		{"basic_blade", "wild_bear", "fire_sunfall", "basic_guard", "wild_roar"},
+		{"basic_blade", "basic_blood", "basic_poison", "basic_guard", "basic_kick"},
+		{"clock_gears", "basic_breather", "clock_pendulum", "basic_guard", "basic_kick"},
+		{"clock_gears", "wild_bear", "clock_spring", "basic_guard", "clock_cuckoo"},
+		{"fire_gloves", "fire_sear", "clock_pendulum", "basic_guard", "basic_kick"},
+		{"neon_pistol", "neon_patch", "neon_rail", "basic_guard", "neon_glitch"},
+		{"neon_pistol", "fire_sear", "neon_rail", "neon_drone", "basic_kick"},
 	}
 	// The enemies hit much harder here, or everybody would win.
 	b := bots[1]

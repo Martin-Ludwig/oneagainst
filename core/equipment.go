@@ -2,13 +2,14 @@ package core
 
 import (
 	"fmt"
+	"maps"
 	"slices"
 	"time"
 )
 
-// Loadout is the ids of the four skills the hero fights with, one for each
+// Loadout is the ids of the five skills the hero fights with, one for each
 // piece of equipment.
-type Loadout [4]string
+type Loadout [5]string
 
 // Piece is something the hero wears. It brings a small trait, and one of the
 // skills imprinted into it.
@@ -130,6 +131,13 @@ func (p *Profile) mendEquipment() {
 			p.Imprints[piece] = append(p.Imprints[piece], id)
 		}
 	}
+	for _, id := range slices.Concat(slices.Collect(maps.Values(p.Imprints))...) { // some moved from the armor to the shoes
+		if s := SkillByID(id); s != nil {
+			if piece := Pieces[PieceFor(s)].ID; !slices.Contains(p.Imprints[piece], id) {
+				p.Imprints[piece] = append(p.Imprints[piece], id)
+			}
+		}
+	}
 	for i := range Pieces {
 		piece := &Pieces[i]
 		ids := slices.DeleteFunc(p.Imprints[piece.ID], func(id string) bool {
@@ -163,6 +171,7 @@ func (p *Profile) hero(l Loadout) Fighter {
 	f := newHero(l)
 	f.know(p.lore())
 	f.Duo = p.Duo()
+	f.Tireless = true
 	for i := range f.Chains {
 		f.Chains[i].Gem = p.GemIn(i)
 		f.Traits = append(f.Traits, Pieces[i].trait(p.Level(i), p.Tier(i)))
@@ -170,7 +179,7 @@ func (p *Profile) hero(l Loadout) Fighter {
 	return f
 }
 
-// Equipment is the screen that shows the four pieces, each with its skill and
+// Equipment is the screen that shows the five pieces, each with its skill and
 // its gem. Everything the player changes about them starts here.
 type Equipment struct {
 	ButtonList
@@ -184,7 +193,7 @@ type Equipment struct {
 func (g *Game) showEquipment(slot int, back func()) {
 	e := &Equipment{back: back, game: g}
 	for i, piece := range Pieces {
-		e.Buttons = append(e.Buttons, Button{Label: piece.Name, Area: pieceSlot(i), Key: Key(i + 1), Do: func() {
+		e.Buttons = append(e.Buttons, Button{Label: piece.Name, Area: pieceSlot(i), Key: Key(places[i] + 1), Do: func() {
 			if g.Keys && e.Slot == i { // a second press goes on to its skill
 				e.Selected = e.Skills
 				return
@@ -247,9 +256,9 @@ func (e *Equipment) layout() {
 func (e *Equipment) Hooks() bool { return !e.Smith && e.game.Profile.Presetting() }
 
 // pieceSlot is the place of a piece on the screen. They lie in the same order as
-// the buttons of a fight.
+// the buttons of a fight, behind the weapon.
 func pieceSlot(i int) Rect {
-	return Rect{76 + 141*int32(i), 4, 141, 250}
+	return Rect{78 + 112*int32(places[i]+1), 4, 112, 250}
 }
 
 // Loadout is the one shown.

@@ -25,9 +25,9 @@ func TestEverySkillFitsOnePiece(t *testing.T) {
 }
 
 func TestOldSaveGetsTheSkillsItKnows(t *testing.T) {
-	store := &memStore{data: []byte(`{"rank":3,"xp":20,"gold":45,"supplies":2,"points":4,"autoAttack":true,"sound":false}`)}
+	store := &memStore{data: []byte(`{"rank":3,"xp":20,"gold":45,"supplies":2,"points":4,"autoAttack":true,"sound":true}`)}
 	p := NewGame(Options{Store: store}).Profile
-	if p.Rank != 3 || p.Gold != 45 || !p.AutoAttack {
+	if p.Rank != 3 || p.Gold != 45 || !p.Sound {
 		t.Errorf("profile = %+v, the old values are gone", p)
 	}
 	if p.Loadout != defaultLoadout || len(p.Skills) != 5 {
@@ -47,11 +47,11 @@ func TestLoadoutsAreSorted(t *testing.T) {
 		name, loadout string
 		want          Loadout
 	}{
-		{"as before", `["wild_claw","basic_breather","wild_croc","wild_roar"]`, Loadout{"wild_claw", "basic_breather", "wild_croc", "wild_roar"}},
-		{"traded", `["wild_claw","basic_breather","wild_roar","wild_croc"]`, Loadout{"wild_claw", "basic_breather", "wild_croc", "wild_roar"}},
-		{"two for the armor", `["basic_blade","basic_blood","wild_shell","wild_roar"]`, Loadout{"basic_blade", "basic_breather", "basic_heavy", "wild_shell"}},
-		{"two great ones", `["basic_blade","basic_blood","wild_croc","basic_heavy"]`, Loadout{"basic_blade", "basic_breather", "wild_croc", "basic_kick"}},
-		{"a second attack and heal", `["wild_claw","basic_breather","basic_blood","fire_gloves"]`, Loadout{"wild_claw", "basic_breather", "basic_heavy", "basic_kick"}},
+		{"as before", `["wild_claw","basic_breather","wild_croc","wild_roar"]`, Loadout{"wild_claw", "basic_breather", "wild_croc", "basic_guard", "wild_roar"}},
+		{"traded", `["wild_claw","basic_breather","wild_roar","wild_croc"]`, Loadout{"wild_claw", "basic_breather", "wild_croc", "basic_guard", "wild_roar"}},
+		{"two for the armor", `["basic_blade","basic_blood","wild_shell","wild_roar"]`, Loadout{"basic_blade", "basic_breather", "basic_heavy", "wild_shell", "basic_kick"}},
+		{"two great ones", `["basic_blade","basic_blood","wild_croc","basic_heavy"]`, Loadout{"basic_blade", "basic_breather", "wild_croc", "basic_guard", "basic_kick"}},
+		{"a second attack and heal", `["wild_claw","basic_breather","basic_blood","fire_gloves"]`, Loadout{"wild_claw", "basic_breather", "basic_heavy", "basic_guard", "basic_kick"}},
 		{"not owned", `["neon_pistol","basic_blood","basic_poison","basic_kick"]`, defaultLoadout},
 		{"unknown", `["basic_blade","basic_blood","basic_spoon","basic_kick"]`, defaultLoadout},
 	} {
@@ -137,11 +137,11 @@ func TestChoosingSkills(t *testing.T) {
 	g.Update(Input{Key: KeyR}, 0)
 	tap(t, g, textSkill)
 	m := g.Screen.(*SkillList)
-	tap(t, g, "Guard") // not found yet
-	if g.Profile.Loadout[3] != "basic_kick" || m.Focus.ID != "basic_guard" || m.Action() >= 0 {
+	tap(t, g, SkillByID("clock_shell").Name) // not found yet
+	if g.Profile.Loadout[3] != "basic_guard" || m.Focus.ID != "clock_shell" || m.Action() >= 0 {
 		t.Errorf("loadout %v, focus %s; a locked skill is only described", g.Profile.Loadout, m.Focus.ID)
 	}
-	want := Loadout{"basic_jab", "basic_breather", "basic_heavy", "basic_kick"}
+	want := Loadout{"basic_jab", "basic_breather", "basic_heavy", "basic_guard", "basic_kick"}
 	if g.Profile.Loadout != want || NewGame(Options{Store: store}).Profile.Loadout != want {
 		t.Errorf("loadout = %v, want %v, saved as well", g.Profile.Loadout, want)
 	}

@@ -507,7 +507,7 @@ var termTexts = map[string]struct{ name, text string }{
 	termPassive:   {"Passive", "Works on its own while the skill is equipped."},
 	termLasting:   {"This fight", "Starts when you use the skill and works until the fight ends."},
 	termInterrupt: {"Interrupt", fmt.Sprintf("Stops what the foe is loading and dazes it, at most every %v seconds.", steadyTime.Seconds())},
-	termEarly:     {"Early finish", "Press a skill just before the ring is full, and your move lands at once."},
+	termEarly:     {"Early finish", "Press any skill just before the ring is full, and your move lands at once."},
 	termBig:       {"Big move", "A heavy move that takes long to load."},
 	termDebuff:    {"Debuff", "A harmful effect that stays for a while."},
 	termBuff:      {"Buff", "A helpful effect that stays for a while."},
@@ -524,9 +524,9 @@ var guideFights = []guideText{
 	{"ring", "Ring", "It fills while your move loads, and the move lands when it is full."},
 	{Key: termEarly},
 	{"parry", "Parry", "A perfect finish while the foe loads a big move takes most of its damage away."},
-	{"tooearly", "Too early", "If you press before the marked end of the ring, the move that loads is lost."},
+	{"tooearly", "Too early", "If you load another skill before the marked end of the ring, the skill that loads is lost."},
 	{"health", "Health", "Each of the ten flowers is a tenth of your HP."},
-	{"basic", "Basic attack", "A free skill that gives energy with every move."},
+	{"basic", "Basic attack", "It goes on by itself, gives energy with every hit and waits while a skill loads."},
 	{Key: termEnergy},
 	{Key: termCooldown},
 	{Key: termCombo},
@@ -550,7 +550,7 @@ var guideTravel = []guideText{
 	{"gold", "Gold", "It pays for supplies, for scouts and for better equipment."},
 	{"supplies", "Supplies", "A trip into any area but the first one costs some."},
 	{"day", "Day and night", fmt.Sprintf("A day ends after %d trips or a lost one, and in the morning you find some supplies.", TripsPerDay)},
-	{"gear", "Equipment", "Each of the four pieces holds one skill and helps you a little."},
+	{"gear", "Equipment", "Each of the five pieces holds one skill and helps you a little."},
 	{"scouts", "Scouts", fmt.Sprintf("%d boss fights or hired scouts in an area bring a lunch tin.", ScoutSteps)},
 	{"tins", "Lunch tins", fmt.Sprintf("Each one holds %d skills, %d scrap and a shard.", skillsPerPack, scrapPerPack)},
 	{"scrap", "Scrap", fmt.Sprintf("It puts new skills into your equipment, and %d scrap parts make one.", PartsPerScrap)},
@@ -647,7 +647,7 @@ var (
 // What the hero starts out with, and what every player owns besides, as soon as its
 // effects are known.
 var (
-	defaultLoadout = Loadout{"basic_blade", "basic_breather", "basic_heavy", "basic_kick"}
+	defaultLoadout = Loadout{"basic_blade", "basic_breather", "basic_heavy", "basic_guard", "basic_kick"}
 	starterSkills  = []string{"basic_jab", "basic_blood", "basic_poison"}
 )
 
@@ -708,7 +708,7 @@ var scoutLines = map[string]string{
 
 // packLots is the loot table of the booster packs: how many lots a skill of each kind
 // has. Skills that everybody owns anyway have starterLot.
-var packLots = map[string]int{Auto: 4, Heal: 4, Support: 4, Elite: 2}
+var packLots = map[string]int{Auto: 4, Heal: 4, Attack: 4, Support: 4, Elite: 2}
 
 const starterLot = 1
 
@@ -742,6 +742,7 @@ var Pieces = [...]Piece{
 	{ID: "work_gloves", Kind: Heal, Hers: true, Name: "Work Gloves", Text: "Heals %d%% more", Trait: Effect{Do: doModify, Stat: statHealing, Amount: 5}},
 	{ID: "plain_amulet", Kind: Elite, Name: "Plain Amulet", Text: "%d%% more damage", Trait: Effect{Do: doModify, Stat: statDamage, Amount: 5}},
 	{ID: "dented_armor", Kind: Support, Hers: true, Name: "Dented Armor", Text: "%d%% less damage taken", Trait: Effect{Do: doModify, Stat: statDamageTaken, Amount: -5}},
+	{ID: "old_shoes", Kind: Attack, Name: "Old Shoes", Text: "Skills ready %d%% sooner", Trait: Effect{Do: doModify, Stat: statCooldown, Amount: 5}},
 }
 
 // Improvements are the levels the smith can add to every piece.

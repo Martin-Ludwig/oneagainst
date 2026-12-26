@@ -262,13 +262,13 @@ func (r *Run) layout() {
 	}
 	if h := r.Hall; h != nil {
 		for i := range r.Buttons {
-			press := r.Buttons[i].Do
+			press, piece := r.Buttons[i].Do, &Pieces[i+1]
 			r.Buttons[i].Do = func() {
 				switch {
 				case h.Tired:
 					r.disturb()
 					return
-				case r.Hero.PartnerSleeps && Pieces[i].Hers:
+				case r.Hero.PartnerSleeps && piece.Hers:
 					r.say(textRivaAsleep)
 				}
 				press()
@@ -463,7 +463,7 @@ func (r *Run) advance(dt time.Duration) {
 	}
 	low := hero.HP*4 < hero.MaxHP
 	// The hero acts first; whoever falls does not strike back.
-	r.game.autoAttack(hero, &enemy.Fighter)
+	hero.goOn(&enemy.Fighter)
 	if enemy.Alive() { // an early finish may have beaten it, then nothing hurts the hero any more
 		hero.advance(dt, &enemy.Fighter)
 	}

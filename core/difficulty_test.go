@@ -8,20 +8,11 @@ import (
 
 // lazy are the players who hardly do anything.
 var lazy = []bot{
-	{name: "idle", auto: true, idles: true},
-	{name: "lazy", auto: true},
+	{name: "idle", idles: true},
+	{name: "lazy", lazy: true},
 }
 
-// hands are the bots as they play while the basic attack goes on by itself.
-func hands(tapping bool) (all []bot) {
-	for _, b := range bots {
-		b.hands, b.tapping = true, tapping
-		all = append(all, b)
-	}
-	return all
-}
-
-// Letting the basic attack go on and pressing whatever is ready is enough for Easy, and on
+// Pressing whatever is ready is enough for Easy, and on
 // Normal only where the game begins. Whoever parries now and then gets through everything.
 // Every place is measured with -search:
 //
@@ -31,7 +22,7 @@ func TestDifficulties(t *testing.T) {
 	if *search {
 		places, runs = Places(), 24
 	}
-	all := slices.Concat(lazy, bots, hands(true), hands(false))
+	all := slices.Concat(lazy, bots)
 	for _, level := range []string{Easy, Normal} {
 		for n, a := range places {
 			t.Run(level+"/"+a.ID, func(t *testing.T) {
@@ -47,15 +38,15 @@ func TestDifficulties(t *testing.T) {
 					}
 					hp[i] /= max(wins[i], 1)
 				}
-				t.Logf("idle, lazy, slow, average, good, then with the basic attack on auto, then without ever tapping it: won %2v of %d with %2v%% HP left", wins, runs, hp)
+				t.Logf("idle, lazy, slow, average, good: won %2v of %d with %2v%% HP left", wins, runs, hp)
 				if *search {
 					return
 				}
 				if wins[0] > 0 {
 					t.Error("somebody won without pressing anything")
 				}
-				if tap, auto := wins[3], wins[6]; min(tap, auto) < runs*9/10 {
-					t.Errorf("average players won only %d of %d, and %d with the basic attack on auto", tap, runs, auto)
+				if wins[3] < runs*9/10 {
+					t.Errorf("average players won only %d of %d", wins[3], runs)
 				}
 				if few := wins[1] < runs/4; n > 0 && few != (level == Normal) {
 					t.Errorf("lazy players won %d of %d", wins[1], runs)

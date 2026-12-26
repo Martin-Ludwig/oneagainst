@@ -197,9 +197,8 @@ func TestAnAnswerCanEndTheFight(t *testing.T) {
 	striker(r, Move{Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 100}}})
 	strike(r, 0, false)
 	r.Enemy.wait = time.Hour
-	r.Hero.Chains = r.Hero.Chains[:1]
+	r.Hero.Chains, r.Hero.Tireless = r.Hero.Chains[:1], false
 	r.Hero.HP = 1
-	r.game.Profile.AutoAttack = false
 	wait(r.game, 5*time.Second)
 	if r.Outcome != Lost {
 		t.Errorf("outcome %v with %d HP", r.Outcome, r.Hero.HP)
