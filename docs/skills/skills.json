@@ -14886,7 +14886,7 @@
    "set": "plot",
    "name": "Compost Tea",
    "slot": "heal",
-   "text": "Heal 20. Remove 1 debuff.",
+   "text": "Heal 23. Remove 1 debuff.",
    "passive": null,
    "lasting": null,
    "cooldown": 11,
@@ -14900,7 +14900,7 @@
      "effects": [
       {
        "do": "heal",
-       "amount": 20
+       "amount": 23
       },
       {
        "do": "cleanse",
@@ -15123,7 +15123,7 @@
    "set": "hedge",
    "name": "Borrowed Sugar",
    "slot": "heal",
-   "text": "Heal 22.",
+   "text": "Heal 25.",
    "passive": null,
    "lasting": null,
    "cooldown": 11,
@@ -15137,7 +15137,7 @@
      "effects": [
       {
        "do": "heal",
-       "amount": 22
+       "amount": 25
       }
      ],
      "bonus": [],
@@ -15209,7 +15209,7 @@
    "set": "hedge",
    "name": "Hedge Trim",
    "slot": "free",
-   "text": "Hit for 14. Remove 1 buff.",
+   "text": "Hit for 19. Remove 1 buff.",
    "passive": null,
    "lasting": null,
    "cooldown": 8,
@@ -15223,7 +15223,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 14
+       "amount": 19
       },
       {
        "do": "strip",

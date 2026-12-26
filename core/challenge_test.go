@@ -293,6 +293,13 @@ func TestChallengesAreFair(t *testing.T) {
 		{"shelf", "perfects", defaultLoadout, nil, 5},
 		{"shelf", "healthy", defaultLoadout, nil, 5},
 		{"shelf", "unhurt", Loadout{"clock_gears", "wild_bear", "basic_heavy", "clock_shell"}, nil, 10},
+		{"plot", "perfects", defaultLoadout, nil, 5},
+		{"plot", "healthy", defaultLoadout, nil, 5},
+		{"hedge", "perfects", defaultLoadout, nil, 5},
+		{"hedge", "noheal", Loadout{"wild_claw", "wild_bear", "wild_croc", "wild_shell"}, []func(*Run){noHeal}, 5},
+		{"hedge", "time", defaultLoadout, nil, 5},
+		{"hall", "perfects", defaultLoadout, nil, 5},
+		{"hall", "healthy", defaultLoadout, nil, 5},
 	} {
 		t.Run(c.area+"/"+c.key, func(t *testing.T) {
 			t.Parallel()

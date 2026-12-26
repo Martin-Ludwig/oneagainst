@@ -1616,7 +1616,7 @@ Farben: `#6C9C48` `#F4E4B8` `#A878A8` `#22301C`
 | Skill | Slot | Zeit, Kraft | Text im Spiel |
 |---|---|---|---|
 | **Garden Fork** | 1 Auto<br>3er-Combo | 0,4 / 0,4 / 0,85 s<br>Kraft +1 / +1 / +1 | Digs three times, 5, 5 and 13. |
-| **Compost Tea** | 2 Heilung<br>Einzeln | 0,8 s<br>Kraft −2<br>CD 11 s | Heal 20. Remove 1 debuff.<br>*Next: A hit gives 2 Poison.* |
+| **Compost Tea** | 2 Heilung<br>Einzeln | 0,8 s<br>Kraft −2<br>CD 11 s | Heal 23. Remove 1 debuff.<br>*Next: A hit gives 2 Poison.* |
 | **Prize Turnip** | 3/4 Frei<br>Einzeln | 1,3 s<br>Kraft −6 | Hit for 32.<br>*Link: If the foe is poisoned, 10 more damage.*<br>*Next: Any other skill heals 6.* |
 | **Row of Beans** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −2<br>CD 10 s | Shield 16.<br>*This fight: 1 Poison every 5 seconds.* |
 | **Guest Robe** | 3/4 Frei<br>Einzeln | 0,7 s<br>Kraft −2<br>CD 11 s | Shield 14. Regen for 4 seconds.<br>*This fight: You take 8% less damage.* |
@@ -1657,9 +1657,9 @@ Farben: `#8CB4D8` `#FCF4E0` `#5C8C5C` `#26304C`
 | Skill | Slot | Zeit, Kraft | Text im Spiel |
 |---|---|---|---|
 | **Long Shears** | 1 Auto<br>2er-Combo | 0,35 / 0,8 s<br>Kraft +1 / +1 | Snips twice, 4 and 13. |
-| **Borrowed Sugar** | 2 Heilung<br>Einzeln | 0,7 s<br>Kraft −2<br>CD 11 s | Heal 22.<br>*Next: Any other skill gives 1 energy back.* |
+| **Borrowed Sugar** | 2 Heilung<br>Einzeln | 0,7 s<br>Kraft −2<br>CD 11 s | Heal 25.<br>*Next: Any other skill gives 1 energy back.* |
 | **Shared Sweater** | 3/4 Frei<br>Einzeln | 1,1 s<br>Kraft −5 | Hit for 20. Shield 12.<br>*Next: Any other skill gives Shield 6.* |
-| **Hedge Trim** | 3/4 Frei<br>Einzeln | 0,5 s<br>Kraft −2<br>CD 8 s | Hit for 14. Remove 1 buff.<br>*Next: A hit does 7 more.* |
+| **Hedge Trim** | 3/4 Frei<br>Einzeln | 0,5 s<br>Kraft −2<br>CD 8 s | Hit for 19. Remove 1 buff.<br>*Next: A hit does 7 more.* |
 | **Good Fence** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −2<br>CD 10 s | Shield 16. Slow for 3 seconds.<br>*Next: A hit does 6 more.* |
 
 **Was man beim Treffer sieht**
@@ -1684,9 +1684,9 @@ Eine Straße, in der links und rechts der Hecke genau dasselbe steht.
 
 | Gegner | Werte | Skills | Trick |
 |---|---|---|---|
-| **Yes-Bird**<br>Ein Vogel, der schon nickt, bevor man etwas sagt | 110 Leben<br>39 % Power<br>0,5 s Pause | Quick Jab, Guard | Schnell, mit Schild |
-| **Doorbell**<br>Eine Türklingel auf Beinen, die nie gedrückt wird | 140 Leben<br>39 % Power<br>0,7 s Pause | Blade, Kick | Langsam |
-| Boss: **The Twins Next Door**<br>Zwei Schildkröten in einem Pullover | 265 Leben<br>44 % Power<br>0,45 s Pause | Quick Jab, Heavy Swing | Laden zwei Balken zugleich, der untere ist ein Ärmel, der Treffer schluckt |
+| **Yes-Bird**<br>Ein Vogel, der schon nickt, bevor man etwas sagt | 110 Leben<br>37 % Power<br>0,5 s Pause | Quick Jab, Guard | Schnell, mit Schild |
+| **Doorbell**<br>Eine Türklingel auf Beinen, die nie gedrückt wird | 140 Leben<br>37 % Power<br>0,7 s Pause | Blade, Kick | Langsam |
+| Boss: **The Twins Next Door**<br>Zwei Schildkröten in einem Pullover | 250 Leben<br>36 % Power<br>0,45 s Pause | Quick Jab, Heavy Swing | Laden zwei Balken zugleich, der untere ist ein Ärmel, der Treffer schluckt |
 
 ## Hall
 
@@ -1724,8 +1724,8 @@ Ein Saal mit hundert Sitzen, in dem alle dafür sind.
 
 | Gegner | Werte | Skills | Trick |
 |---|---|---|---|
-| **Raised Hand**<br>Ein Ärmel mit einer Hand, die seit Jahren oben ist | 125 Leben<br>33 % Power<br>0,55 s Pause | Quick Jab, Heavy Swing | Holt weit aus: den großen Zug unterbrechen |
-| Boss: **Madam Speaker**<br>Eine Gans am Pult mit einem Glöckchen | 370 Leben<br>45 % Power<br>0,45 s Pause | Quick Jab, Heavy Swing | Während der Abstimmung perfekt treffen gilt als Nein, drei davon machen sie sprachlos |
+| **Raised Hand**<br>Ein Ärmel mit einer Hand, die seit Jahren oben ist | 125 Leben<br>31 % Power<br>0,55 s Pause | Quick Jab, Heavy Swing | Holt weit aus: den großen Zug unterbrechen |
+| Boss: **Madam Speaker**<br>Eine Gans am Pult mit einem Glöckchen | 350 Leben<br>38 % Power<br>0,45 s Pause | Quick Jab, Heavy Swing | Während der Abstimmung perfekt treffen gilt als Nein, drei davon machen sie sprachlos |
 
 ## Balance
 

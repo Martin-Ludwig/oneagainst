@@ -272,13 +272,13 @@ func wentTo(area string) func(*Profile) bool {
 // evenSpots lie on both sides of one straight hedge.
 var evenSpots = []Spot{
 	{Key: "evenship", Name: "Tiebreaker", At: Point{60, 324}},
-	{Key: "fence", Name: "The Fence", At: Point{432, 320}, Way: []Point{{184, 348}, {320, 344}}, Host: true, Lines: []string{"Neighbour: It is his fence.", "Other neighbour: It is his fence."}},
 	{Key: "yours", Name: "Sign", At: Point{184, 348}, Stop: &Stop{
 		Before: "plot", At: Point{184, 322}, Touch: Point{184, 336}, Gold: 150,
 		Hint:  "A sign stands on the fence",
 		Text:  "Yours, it says on both sides.",
 		Later: "Somebody has crossed out both sides.", When: since("gate"),
 	}},
+	{Key: "fence", Name: "The Fence", At: Point{432, 320}, Way: []Point{{184, 348}, {320, 344}}, Host: true, Lines: []string{"Neighbour: It is his fence.", "Other neighbour: It is his fence."}},
 	{Key: "plot", From: "evenship", At: Point{320, 320}, Way: []Point{{184, 348}}},
 	{Key: "curtain", Name: "Window", At: Point{224, 280}, Stop: &Stop{
 		Before: "hedge", At: Point{256, 262}, Touch: Point{256, 262}, Supplies: 5,
@@ -362,9 +362,9 @@ var evenfield = World{
 	ID: "evenfield", Name: "Evenfield", Areas: evenAreas, Finale: secondGate, Spots: evenSpots, Agrees: true,
 	After: "shelf", Rank: 24, Arrival: evenArrival, Meeting: evenMeeting, Ending: evenEnding,
 	Table: "hatchlight", Blanket: halfABlanket, Host: evenTale, Aims: Aims{
-		Fly:   "Another ship has landed there, shall we look?",
+		Fly:   "Look at the other ship",
 		Each:  []string{"See who the garden belongs to", "Find the other paper", "Find out who voted for this"},
-		Fight: "Bring both neighbours into the garden",
+		Fight: "Get both into the garden",
 		Done:  "Evenfield is loud again",
 	}, Achievements: evenAchievements,
 }

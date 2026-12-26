@@ -98,7 +98,7 @@ func TestTheWayToTheShelf(t *testing.T) {
 		t.Error("the end waits for somebody")
 	}
 	p.Seen = append(p.Seen, shelfHome.Key)
-	if p.Aim() != "Another ship has landed there, shall we look?" && !strings.HasPrefix(p.Aim(), "Rank ") || !p.past("shelf") {
+	if p.Aim() != "Look at the other ship" && !strings.HasPrefix(p.Aim(), "Rank ") || !p.past("shelf") {
 		t.Errorf("at the end the aim is %q", p.Aim())
 	}
 }
