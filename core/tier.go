@@ -134,7 +134,7 @@ type Neighbors struct {
 	ButtonList
 	Area   string
 	Errand *Errand // nil if there is none any more
-	Thanks *Quest  // done just now
+	Talk   Talk    // with whoever asks
 	back   func()
 	game   *Game
 }
@@ -152,12 +152,8 @@ func (a *Neighbors) layout() {
 	p := &a.game.Profile
 	sale := Button{Label: TextForSale, Area: Rect{8, 300, 624, 172}, Do: a.buy}
 	a.Buttons, a.Errand = a.Buttons[:0], p.wishIn(a.Area)
-	if a.Errand != nil || a.Thanks != nil {
-		b := Button{Label: TextNextQuest, Area: Rect{8, 122, 624, 170}, Do: a.answer}
-		if a.Thanks == nil {
-			b.Label = a.Errand.Quest().Text
-		}
-		a.Buttons = append(a.Buttons, b)
+	if a.Errand != nil {
+		a.Buttons = append(a.Buttons, Button{Label: a.Errand.Quest().Text, Area: Rect{8, 122, 624, 170}, Do: a.answer})
 	}
 	if !a.Sells() {
 		a.Buttons = append(a.Buttons, Button{Label: textBack, Area: Corner, Do: a.back})
@@ -189,20 +185,15 @@ func (a *Neighbors) buy() {
 	a.layout()
 }
 
-// answer takes the reward for the wish, or says that it is not done yet. The story may go
-// on after it.
+// answer takes the reward for the wish, or lets whoever asks tell more about it. The story
+// may go on after the thanks.
 func (a *Neighbors) answer() {
-	g := a.game
-	if a.Thanks != nil {
-		if a.Thanks = nil; a.Sells() {
-			a.layout()
+	g, q := a.game, a.Errand.Quest()
+	if !a.Errand.Done() {
+		if len(q.Asks) > 0 {
+			a.Talk.say(q.Asks, func() {})
 			return
 		}
-		g.tellOnce(g.Profile.visits(), a.back)
-		return
-	}
-	q := a.Errand.Quest()
-	if !a.Errand.Done() {
 		g.tell(fmt.Sprintf(textNotDone, a.Errand.Have, q.Need))
 		return
 	}
@@ -210,15 +201,25 @@ func (a *Neighbors) answer() {
 	g.Profile.pay(q)
 	delete(g.Profile.Host, q.Key)
 	g.save()
-	a.Thanks = q
+	g.tell(fmt.Sprintf(textThanks, q.Who, q.rewardText()))
 	if up := g.Profile.risen(rank); up != "" {
 		g.tell(up)
 	}
-	a.layout()
+	a.Talk.say(q.Thanks, func() {
+		if a.Sells() {
+			a.layout()
+			return
+		}
+		g.tellOnce(g.Profile.visits(), a.back)
+	})
 }
 
 // Update handles one frame of input.
-func (a *Neighbors) Update(in Input, _ time.Duration) {
+func (a *Neighbors) Update(in Input, dt time.Duration) {
+	if a.Talk.Speaking() {
+		a.Talk.listen(in, dt)
+		return
+	}
 	if in.Back {
 		a.back()
 		return

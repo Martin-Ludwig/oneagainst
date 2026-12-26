@@ -12,7 +12,8 @@ import (
 type Village struct {
 	ButtonList
 	Spot *Spot
-	Line string // what one hears on the way in
+	Line string // what one hears on the way in, or how it began
+	Talk Talk
 	back func()
 	game *Game
 }
@@ -69,27 +70,29 @@ func (p *Profile) happened() []string {
 }
 
 // saying is what one hears in a town: about the latest that anybody there has
-// something to say about. If it is more than one thing, it changes with every foe.
-func (g *Game) saying(s *Spot) []string {
+// something to say about. If it is more than one thing, it changes with every foe. The key
+// tells the conversations apart.
+func (g *Game) saying(s *Spot) (key string, lines []string) {
 	if p := &g.Profile; p.Gone() && !p.beaten(depotAreas[0].ID) && s != depotDoor() {
-		return []string{textGone}
+		return s.Key + "/gone", []string{textGone}
 	}
 	for _, what := range g.Profile.happened() {
-		var lines []string
+		var talks [][]string
 		for _, n := range s.News {
 			if n.After == what {
-				lines = append(lines, n.Line)
+				talks = append(talks, n.Lines)
 			}
 		}
-		if len(lines) > 0 {
+		if len(talks) > 0 {
 			foes := 0
 			for _, t := range g.Profile.Tallies {
 				foes += t.Foes
 			}
-			return lines[foes%len(lines):][:1]
+			i := foes % len(talks)
+			return fmt.Sprintf("%s/%s/%d", s.Key, what, i), talks[i]
 		}
 	}
-	return s.Lines
+	return s.Key + "/first", s.Lines
 }
 
 // showVillage opens a village with one of its people selected and goes on with
@@ -99,7 +102,11 @@ func (g *Game) showVillage(s *Spot, who int, back func()) {
 		g.Profile.Heard = append(g.Profile.Heard, villageKey)
 		g.save()
 	}
-	v := &Village{Spot: s, Line: g.saying(s)[0], back: back, game: g}
+	v := &Village{Spot: s, back: back, game: g}
+	said := g.hears(s)
+	if v.Line = said[0]; len(said) > 1 {
+		v.Talk.say(said, func() {})
+	}
 	if g.Profile.ForSale() != nil {
 		v.Line = textStoneForSale
 	}
@@ -118,7 +125,11 @@ func (g *Game) showVillage(s *Spot, who int, back func()) {
 }
 
 // Update handles one frame of input.
-func (v *Village) Update(in Input, _ time.Duration) {
+func (v *Village) Update(in Input, dt time.Duration) {
+	if v.Talk.Speaking() {
+		v.Talk.listen(in, dt)
+		return
+	}
 	if in.Back {
 		v.back()
 		return

@@ -280,7 +280,7 @@ func TestSheComesBack(t *testing.T) {
 		t.Fatalf("speaking %v, duo %v", r.Speaking(), r.Hero.Duo)
 	}
 	wait(g, slideAfter+frame)
-	g.Update(Input{Confirm: true}, frame)
+	g.Update(Input{Back: true}, frame)
 	if r.Speaking() {
 		t.Fatal("she says more")
 	}

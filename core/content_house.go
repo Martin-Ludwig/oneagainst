@@ -104,7 +104,7 @@ var houseNights = map[string][]Night{
 
 // houseTale is what the lodgers ask for as soon as the two have arrived.
 var houseTale = Tale{
-	{"cups", TextLodger, "A cup for everybody, once the scuffle is over?", beatFoes(28, "house"), Reward{Gold: 400, Supplies: 6}, "Twenty-eight cups, would you like one too?"},
+	{"cups", TextLodger, "A cup for everybody, once the scuffle is over?", beatFoes(28, "house"), Reward{Gold: 400, Supplies: 6}, nil, []string{"Twenty-eight cups, would you like one too?"}},
 }
 
 var houseFinds = []Part{

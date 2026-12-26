@@ -67,9 +67,6 @@ func TestAdditionsAreCaughtUp(t *testing.T) {
 				if !slices.Contains(got, slide.Key) {
 					got = append(got, slide.Key)
 				}
-				if len(slide.Lines) > 2 {
-					t.Errorf("%s: %q has too many lines", name, slide.Key)
-				}
 			}
 			pastStory(t, g)
 		}
@@ -148,7 +145,7 @@ func TestNobodySaysTheSameEveryEvening(t *testing.T) {
 			for range 60 {
 				g.Profile.LostInARow = 0
 				evening, morning := sleep(t, g)
-				if len(evening.Lines) > 2 || len(morning.Lines) > 2 || evening.Key == "" {
+				if evening.Key == "" {
 					t.Errorf("%s: %+v, %+v", w.Name, evening, morning)
 				}
 				line := evening.Lines[0]

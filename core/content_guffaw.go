@@ -153,16 +153,16 @@ var guffawNights = map[string][]Night{
 
 // guffawTale is what the town asks for.
 var guffawTale = Tale{
-	{"pies", "Clown", "Sorry, could you test all the pies, please?", beatFoes(20, "fair"), Reward{Gold: 360, Supplies: 5}, "They all fly beautifully, thank you, sorry."},
-	{"smile", "Straight Man", "If you could make them happy, I might...", beatCheerful(10), Reward{Gold: 380, Supplies: 5}, "I nearly smiled, so please don't..."},
+	{"pies", "Clown", "Sorry, could you test all the pies, please?", beatFoes(20, "fair"), Reward{Gold: 360, Supplies: 5}, nil, []string{"They all fly beautifully, thank you, sorry."}},
+	{"smile", "Straight Man", "If you could make them happy, I might...", beatCheerful(10), Reward{Gold: 380, Supplies: 5}, nil, []string{"I nearly smiled, so please don't..."}},
 }
 
 // guffawSpots lie between the ticket booth and the alley with the hats.
 var guffawSpots = []Spot{
 	{Key: "lawn", Name: "Tiebreaker", At: Point{86, 316}},
 	{Key: "booth", Name: "Ticket Booth", At: Point{236, 292}, Host: true, Lines: []string{"Clown: Please enjoy yourself quietly."}, News: []Hearsay{
-		{"fair", "Clown: He told me half a joke, that's a start."},
-		{"jokes", "Clown: Please enjoy yourself as loudly as you can."},
+		{"fair", []string{"Clown: He told me half a joke, that's a start."}},
+		{"jokes", []string{"Clown: Please enjoy yourself as loudly as you can."}},
 	}},
 	{Key: "coaster", Name: "Roller coaster", At: Point{212, 232}, Stop: &Stop{
 		Before: "fair", At: Point{178, 236}, Touch: Point{162, 234}, Supplies: 4,

@@ -145,16 +145,16 @@ var postNights = map[string][]Night{
 
 // postTale is what the two ask for who work there.
 var postTale = Tale{
-	{"flying", "Night Mail", "Letters still flying, bring them, quick quick.", beatFoes(20, "post"), Reward{Gold: 380, Supplies: 5}, "Landed, landed, all landed, thank you."},
-	{"door", "Inspector Stamp", "I quit, and now I would like to hold a door.", beatFoes(20, "waiting"), Reward{Gold: 400, Supplies: 6}, "I counted 40 people, and one said hello."},
+	{"flying", "Night Mail", "Letters still flying, bring them, quick quick.", beatFoes(20, "post"), Reward{Gold: 380, Supplies: 5}, nil, []string{"Landed, landed, all landed, thank you."}},
+	{"door", "Inspector Stamp", "I quit, and now I would like to hold a door.", beatFoes(20, "waiting"), Reward{Gold: 400, Supplies: 6}, nil, []string{"I counted 40 people, and one said hello."}},
 }
 
 // postSpots lie around the shell of the snail and before the room with the queue.
 var postSpots = []Spot{
 	{Key: "folds", Name: "Tiebreaker", At: Point{86, 320}},
 	{Key: "counter", Name: "Counter 1", At: Point{244, 308}, Host: true, Lines: []string{"Inspector Stamp: I am only here to hold the door."}, News: []Hearsay{
-		{"post", "Inspector Stamp: I have slowed down, like the mail."},
-		{"waiting", "The Archivist: I read my post before I eat it."},
+		{"post", []string{"Inspector Stamp: I have slowed down, like the mail."}},
+		{"waiting", []string{"The Archivist: I read my post before I eat it."}},
 	}},
 	{Key: "blank", Name: "Empty parcel", At: Point{264, 252}, Stop: &Stop{
 		Before: "post", At: Point{286, 244}, Touch: Point{300, 244}, Gold: 130,

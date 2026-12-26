@@ -76,7 +76,8 @@ func TestTheEndWaitsForBoth(t *testing.T) {
 			tap(t, g, TextLodger)
 			a := g.Screen.(*Neighbors)
 			a.answer() // paid
-			a.answer() // and thanked
+			wait(g, slideAfter+frame)
+			g.Update(Input{Back: true}, 0) // and thanked
 		}
 		first, second := win, serve
 		if last == "boss" {

@@ -195,18 +195,18 @@ var bayNights = map[string][]Night{
 
 // bayTale is told on the steps of the town.
 var bayTale = Tale{
-	{"ripples", "Mayor", "Find out whether our waves are still there.", beatFoes(20, "shore"), Reward{Gold: 320, Supplies: 5}, "We counted twelve waves, all say good morning."},
-	{"fence", "Mayor", "We need the fence done before the paint dries.", collectPoints(300, "paint"), Reward{Gold: 340, Supplies: 5}, "Still wet, but we voted that it's finished."},
+	{"ripples", "Mayor", "Find out whether our waves are still there.", beatFoes(20, "shore"), Reward{Gold: 320, Supplies: 5}, nil, []string{"We counted twelve waves, all say good morning."}},
+	{"fence", "Mayor", "We need the fence done before the paint dries.", collectPoints(300, "paint"), Reward{Gold: 340, Supplies: 5}, nil, []string{"Still wet, but we voted that it's finished."}},
 }
 
 // baySpots lie around the steps, from where every road begins.
 var baySpots = []Spot{
 	{Key: "quay", Name: "Tiebreaker", At: Point{88, 316}},
 	{Key: "townsteps", Name: "Town Steps", At: Point{300, 244}, Way: []Point{{168, 284}, {232, 272}}, Host: true, Lines: []string{"Mayor: Mind the paint, it's always a little wet."}, News: []Hearsay{
-		{"shore", "Mayor: We asked around, you have steady hands."},
-		{"paint", "Mayor: The flag waved, so we all waved back."},
-		{"skies", "Mayor: On blue mornings I need a second coffee."},
-		{"closing", "Flag Bearer: To two feathers now, but quietly."},
+		{"shore", []string{"Mayor: We asked around, you have steady hands."}},
+		{"paint", []string{"Mayor: The flag waved, so we all waved back."}},
+		{"skies", []string{"Mayor: On blue mornings I need a second coffee."}},
+		{"closing", []string{"Flag Bearer: To two feathers now, but quietly."}},
 	}},
 	{Key: "paintline", Name: "Paint line", At: Point{212, 156}, Stop: &Stop{
 		Before: "shore", At: Point{132, 168}, Touch: Point{114, 174}, Supplies: 4,

@@ -271,9 +271,9 @@ var evenNights = map[string][]Night{
 
 // evenTale is what those ask for who would never complain.
 var evenTale = Tale{
-	{"tidy_garden", "Neighbour", "Tidy my garden, he mustn't know.", beatFoes(20, "plot"), Reward{Gold: 480, Supplies: 6}, "I'm to thank you, and I'm not to know for what."},
-	{"ring_once", "Doorbell", "One ring would be nice, not that I'd ask.", landCostly(50, "hedge"), Reward{Gold: 500, Supplies: 6}, "Lovely, if a little loud."},
-	{"somebody_wins", "Madam Speaker", "Show them that one can win against somebody.", winFights(15, "hall"), Reward{Gold: 520, Supplies: 6}, "Three members disagreed over lunch, noted."},
+	{"tidy_garden", "Neighbour", "Tidy my garden, he mustn't know.", beatFoes(20, "plot"), Reward{Gold: 480, Supplies: 6}, nil, []string{"I'm to thank you, and I'm not to know for what."}},
+	{"ring_once", "Doorbell", "One ring would be nice, not that I'd ask.", landCostly(50, "hedge"), Reward{Gold: 500, Supplies: 6}, nil, []string{"Lovely, if a little loud."}},
+	{"somebody_wins", "Madam Speaker", "Show them that one can win against somebody.", winFights(15, "hall"), Reward{Gold: 520, Supplies: 6}, nil, []string{"Three members disagreed over lunch, noted."}},
 }
 
 // wentTo reports whether there was a trip to the area already.
@@ -291,8 +291,8 @@ var evenSpots = []Spot{
 		Later: "Somebody has crossed out both sides.", When: since("gate"),
 	}},
 	{Key: "fence", Name: "The Fence", At: Point{432, 320}, Way: []Point{{184, 348}, {320, 344}}, Host: true, Lines: []string{"Neighbour: It's his fence.", "Other neighbour: It's his fence."}, News: []Hearsay{
-		{"gate", "The Surveyor: That fence is crooked, how lovely."},
-		{"gate", "Madam Speaker: The noes have it, at last."},
+		{"gate", []string{"The Surveyor: That fence is crooked, how lovely."}},
+		{"gate", []string{"Madam Speaker: The noes have it, at last."}},
 	}},
 	{Key: "plot", From: "evenship", At: Point{320, 320}, Way: []Point{{184, 348}}},
 	{Key: "curtain", Name: "Window", At: Point{224, 280}, Stop: &Stop{

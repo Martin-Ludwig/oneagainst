@@ -175,10 +175,12 @@ func TestTheKingPays(t *testing.T) {
 	p.Host = map[string]int{"halfhill": 14}
 	a.layout()
 	a.answer()
-	if p.Gold != gold+360 || a.Thanks == nil || p.hosts(&rounds) != nil {
-		t.Errorf("%d gold, thanks %v", p.Gold-gold, a.Thanks)
+	if p.Gold != gold+360 || !a.Talk.Speaking() || p.hosts(&rounds) != nil {
+		t.Errorf("%d gold, thanks %v", p.Gold-gold, a.Talk.Lines)
 	}
-	if a.answer(); a.Thanks != nil || len(a.Buttons) != 2 {
+	wait(g, slideAfter+frame)
+	g.Update(Input{Back: true}, 0)
+	if a.Talk.Speaking() || len(a.Buttons) != 2 {
 		t.Errorf("%d buttons are left", len(a.Buttons))
 	}
 }

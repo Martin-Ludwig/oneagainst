@@ -223,7 +223,7 @@ func TestTheParcelGetsASender(t *testing.T) {
 	m := g.Screen.(*Map)
 	m.Focus = m.index("blank")
 	m.look()
-	wait(g, slideAfter+3*frame)
+	hearOut(g)
 	s := g.Screen.(*Story)
 	s.press(Input{Tap: middle(s.Buttons[1].Area)})
 	m = g.Screen.(*Map)

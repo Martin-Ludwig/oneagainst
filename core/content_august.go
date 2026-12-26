@@ -207,10 +207,10 @@ func init() { maps.Copy(nights, augustNights) }
 
 // augustTale is told by three who hang their notes on the promenade.
 var augustTale = Tale{
-	{"nose", "Little one", "Please bring me a nose that stays on.", walkForks(9, "doors"), Reward{Gold: 280, Supplies: 5}, "Is it crooked? I love it!"},
-	{"footprints", "Sir Shovel", "Clear the market path, guests may come.", beatFoes(20, "noses"), Reward{Gold: 300, Supplies: 5}, "Hear ye, a guest came, and what fine footprints!"},
-	{"towel", "The Lifeguard", "Rule 7, no towels left lying about in July.", haltThem(20, "july"), Reward{Gold: 320, Supplies: 5}, "Rule 7 was broken by me, how embarrassing."},
-	{"scarf", "Nana Flake", "Ask who still needs a scarf in this heat.", winRuns(1, "kitchen"), Reward{Gold: 340, Supplies: 5}, "All my lambs said yes, and the oven too."},
+	{"nose", "Little one", "Please bring me a nose that stays on.", walkForks(9, "doors"), Reward{Gold: 280, Supplies: 5}, nil, []string{"Is it crooked? I love it!"}},
+	{"footprints", "Sir Shovel", "Clear the market path, guests may come.", beatFoes(20, "noses"), Reward{Gold: 300, Supplies: 5}, nil, []string{"Hear ye, a guest came, and what fine footprints!"}},
+	{"towel", "The Lifeguard", "Rule 7, no towels left lying about in July.", haltThem(20, "july"), Reward{Gold: 320, Supplies: 5}, nil, []string{"Rule 7 was broken by me, how embarrassing."}},
+	{"scarf", "Nana Flake", "Ask who still needs a scarf in this heat.", winRuns(1, "kitchen"), Reward{Gold: 340, Supplies: 5}, nil, []string{"All my lambs said yes, and the oven too."}},
 }
 
 // augustSpots lead from the ship along the promenade over the hills to the beach and
@@ -218,13 +218,13 @@ var augustTale = Tale{
 var augustSpots = []Spot{
 	{Key: "snowbank", Name: "Tiebreaker", At: Point{76, 300}},
 	{Key: "promenade", Name: "Promenade", At: Point{152, 292}, Host: true, Lines: []string{"Little one: We sweep snow, where do you put yours?"}, News: []Hearsay{
-		{"doors", "Little one: Sir Shovel smiled, did you see it?"},
-		{"noses", "Little one: Do you have a nose just for Sundays?"},
-		{"july", "Little one: What does a palm tree do all day?"},
-		{"thaw", "Nana Flake: In you come, lambs, and shut the door."},
-		{"kitchen", "Little one: He's warm, and we're careful."},
-		{"kitchen", "Bellows: The oven and I take turns."},
-		{"crystal", "Nana Flake: I told a cave to dress warmly."},
+		{"doors", []string{"Little one: Sir Shovel smiled, did you see it?"}},
+		{"noses", []string{"Little one: Do you have a nose just for Sundays?"}},
+		{"july", []string{"Little one: What does a palm tree do all day?"}},
+		{"thaw", []string{"Nana Flake: In you come, lambs, and shut the door."}},
+		{"kitchen", []string{"Little one: He's warm, and we're careful."}},
+		{"kitchen", []string{"Bellows: The oven and I take turns."}},
+		{"crystal", []string{"Nana Flake: I told a cave to dress warmly."}},
 	}},
 	{Key: "doormat", Name: "Doormat", At: Point{184, 252}, Stop: &Stop{
 		Before: "doors", At: Point{220, 252}, Touch: Point{228, 246}, Gold: 70,

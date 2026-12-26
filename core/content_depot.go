@@ -279,9 +279,9 @@ var depotNights = map[string][]Night{
 
 // depotTale is told by those who help at the ring.
 var depotTale = Tale{
-	{"refund", "Baron Magpie", "There's a receipt in there for me, I'd pay well.", beatFoes(20, "parcel"), Reward{Gold: 260, Supplies: 5}, "One button paid, one button returned, how odd."},
-	{"awake", "Madame Hush", "Be loud, dear, I have to stay awake.", loudTimes(60, "mail"), Reward{Gold: 280, Supplies: 5}, "I heard every step, dear, and did not mind."},
-	{"boxes", "Admiral Puddle", "Count the boxes for me, dear crew.", beatFoes(20, "freight"), Reward{Gold: 300, Supplies: 5}, "That many, crew, and I guarded one bath tub."},
+	{"refund", "Baron Magpie", "There's a receipt in there for me, I'd pay well.", beatFoes(20, "parcel"), Reward{Gold: 260, Supplies: 5}, nil, []string{"One button paid, one button returned, how odd."}},
+	{"awake", "Madame Hush", "Be loud, dear, I have to stay awake.", loudTimes(60, "mail"), Reward{Gold: 280, Supplies: 5}, nil, []string{"I heard every step, dear, and did not mind."}},
+	{"boxes", "Admiral Puddle", "Count the boxes for me, dear crew.", beatFoes(20, "freight"), Reward{Gold: 300, Supplies: 5}, nil, []string{"That many, crew, and I guarded one bath tub."}},
 }
 
 // depotSpots lead from the ship through the door and down the aisles to the letter A.
@@ -294,10 +294,10 @@ var depotSpots = []Spot{
 		More: []string{"Ship: Those are my letters."},
 	}},
 	{Key: "door", Name: "The Depot", At: Point{180, 200}, Way: []Point{{128, 142}}, Host: true, Lines: []string{"Inspector Stamp: Every return opens a door."}, News: []Hearsay{
-		{"parcel", "Inspector Stamp: One moon out, ticked off."},
-		{"mail", "Inspector Stamp: One dream out, signature missing."},
-		{"freight", "Inspector Stamp: One sea out, both shoes wet."},
-		{"drawer", "Inspector Stamp: Door open, key no longer needed."},
+		{"parcel", []string{"Inspector Stamp: One moon out, ticked off."}},
+		{"mail", []string{"Inspector Stamp: One dream out, signature missing."}},
+		{"freight", []string{"Inspector Stamp: One sea out, both shoes wet."}},
+		{"drawer", []string{"Inspector Stamp: Door open, key no longer needed."}},
 	}},
 	{Key: "note1", Name: "Note", At: Point{250, 210}, Stop: &Stop{
 		Before: "parcel", At: Point{258, 226}, Touch: Point{258, 224}, Supplies: 3,

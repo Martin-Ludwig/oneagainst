@@ -12,7 +12,7 @@ import (
 func TestWordsAreWellFormed(t *testing.T) {
 	for _, a := range Places() {
 		lines := slices.DeleteFunc(slices.Clone(a.Words), func(l string) bool { return Words{Lines: []string{l}}.Button() != "" })
-		if len(lines) > 5 {
+		if len(lines) > 12 {
 			t.Errorf("%s: %d lines keep the player waiting", a.Place, len(lines))
 		}
 		for _, line := range lines {
@@ -35,7 +35,7 @@ func TestBossSpeaksOnce(t *testing.T) {
 	r := g.Screen.(*Run)
 	for _, want := range []string{"One.", "Two."} {
 		g.Update(Input{Key: 1}, 0) // too early
-		if _, line := r.Words.Line(); line != want {
+		if _, line := Said(r.Words.Lines[0]); line != want {
 			t.Fatalf("%q, want %q", line, want)
 		}
 		wait(g, time.Second)

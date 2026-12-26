@@ -118,8 +118,8 @@ func beatHer(area string) Task {
 
 // shelfTale is what two of them ask for. Neither holds up the end.
 var shelfTale = Tale{
-	{"old_shells", TextOldCobalt, "Tell my old shells I said hello.", beatFoes(8, "shelf"), Reward{Gold: 400, Supplies: 6}, "The small one never behaved, did she wave?"},
-	{"left_boot", "Old Captain", "My left boot, the sea has it, ask her.", beatHer("shelf"), Reward{Gold: 400, Scrap: 3}, "Wet she is, and mine she is."},
+	{"old_shells", TextOldCobalt, "Tell my old shells I said hello.", beatFoes(8, "shelf"), Reward{Gold: 400, Supplies: 6}, nil, []string{"The small one never behaved, did she wave?"}},
+	{"left_boot", "Old Captain", "My left boot, the sea has it, ask her.", beatHer("shelf"), Reward{Gold: 400, Scrap: 3}, nil, []string{"Wet she is, and mine she is."}},
 }
 
 var shelfFinds = []Part{

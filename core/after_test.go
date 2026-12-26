@@ -44,6 +44,7 @@ func TestOnePictureComesAfterEveryAct(t *testing.T) {
 			wait(g, 4*lastAfter)
 			g.Update(Input{Back: true}, 0)
 			if seen(g) != a.Slides[0].Key {
+				hearOut(g)
 				g.Update(Input{Confirm: true}, 0)
 			}
 		}
@@ -51,7 +52,7 @@ func TestOnePictureComesAfterEveryAct(t *testing.T) {
 		if seen(g) == "" {
 			t.Errorf("%s is gone at once", a.Key)
 		}
-		wait(g, 2*lastAfter+frame)
+		hearOut(g)
 		g.Update(Input{Confirm: true}, 0)
 		if g.Screen != home || !g.Profile.saw(a.Scene) {
 			t.Errorf("one press does not leave %s", a.Key)

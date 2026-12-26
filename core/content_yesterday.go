@@ -245,16 +245,16 @@ var yesterdayNights = map[string][]Night{
 
 // yesterdayTale is what those ask for who want somebody back.
 var yesterdayTale = Tale{
-	{"supper_ready", "Little one", "Will you tell the big people it's supper?", beatFoes(20, "lane"), Reward{Gold: 420, Supplies: 6}, "Why are the big people so small?"},
-	{"august_hat", "Nana Flake", "My August is in there, lambs, without a hat!", landCostly(60, "noon"), Reward{Gold: 440, Supplies: 6}, "Home again, a bit sunburnt, the poor lamb."},
-	{"free_chair", "Emil", "Please keep the chair next to me free.", winFights(15, "supper"), Reward{Gold: 460, Supplies: 6}, "Still free, I checked, thank you."},
+	{"supper_ready", "Little one", "Will you tell the big people it's supper?", beatFoes(20, "lane"), Reward{Gold: 420, Supplies: 6}, nil, []string{"Why are the big people so small?"}},
+	{"august_hat", "Nana Flake", "My August is in there, lambs, without a hat!", landCostly(60, "noon"), Reward{Gold: 440, Supplies: 6}, nil, []string{"Home again, a bit sunburnt, the poor lamb."}},
+	{"free_chair", "Emil", "Please keep the chair next to me free.", winFights(15, "supper"), Reward{Gold: 460, Supplies: 6}, nil, []string{"Still free, I checked, thank you."}},
 }
 
 // yesterdaySpots lie on four postcards, and the road is a silver trail.
 var yesterdaySpots = []Spot{
 	{Key: "archway", Name: "Tiebreaker", At: Point{52, 332}},
 	{Key: "busstop", Name: "Bus Stop", At: Point{172, 252}, Way: []Point{{104, 292}}, Host: true, Lines: []string{"Little one: Why does the bus always come yesterday?"}, News: []Hearsay{
-		{"closing", "Little one: Why was the bus early today?"},
+		{"closing", []string{"Little one: Why was the bus early today?"}},
 	}},
 	{Key: "timetable", Name: "Timetable", At: Point{132, 208}, Stop: &Stop{
 		Before: "lane", At: Point{100, 212}, Touch: Point{88, 204}, Gold: 130,

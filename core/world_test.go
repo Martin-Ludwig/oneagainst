@@ -84,10 +84,11 @@ func TestTheHostCountsAndPays(t *testing.T) {
 	g.showBoard(w, g.showTown)
 	b := g.Screen.(*QuestBoard)
 	tap(t, g, b.Buttons[0].Label)
-	if p.Favours != 1 || b.Rows[0].Thanks == nil || !slices.Contains(p.Told, "thieves") {
+	if p.Favours != 1 || !b.Talk.Speaking() || !slices.Contains(p.Told, "thieves") {
 		t.Errorf("%d favours, %+v", p.Favours, b.Rows[0])
 	}
-	tap(t, g, TextNextQuest)
+	wait(g, slideAfter+frame)
+	g.Update(Input{Back: true}, 0)
 	if p.ForSale() == nil {
 		t.Error("the trader has no gem")
 	}

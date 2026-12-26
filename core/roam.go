@@ -129,7 +129,7 @@ func (r *Roam) tellOnce(key string, lines []string, then func()) {
 func (r *Roam) Speaking() bool { return len(r.Words.Lines) > 0 }
 
 func (r *Roam) hear() {
-	if r.Words = (Words{Lines: r.Words.Lines[1:]}); !r.Speaking() {
+	if r.Words.onward(); !r.Speaking() {
 		r.said()
 	}
 }

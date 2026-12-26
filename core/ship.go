@@ -15,8 +15,9 @@ type Part struct {
 	Clue    string // what it tells about the crash
 	Speaker string // who says the line when it is found
 	Line    string
-	Log     string // what the ship writes down about its boss, for whoever reads on
-	Before  Scene  // what is told before anybody looks at it, maybe nothing
+	Talk    []string // the whole conversation with whoever had it, instead of the line
+	Log     string   // what the ship writes down about its boss, for whoever reads on
+	Before  Scene    // what is told before anybody looks at it, maybe nothing
 }
 
 // bossKey is the challenge to beat the boss, the first one of every area.
@@ -252,6 +253,7 @@ type Discovery struct {
 	ButtonList
 	Part *Part
 	Age  time.Duration
+	Talk Talk // with whoever had it, after the part itself
 	back func()
 }
 
@@ -265,12 +267,25 @@ func (g *Game) showFound(part *Part, back func()) {
 func (f *Discovery) layout() {
 	f.Buttons = []Button{{
 		Label: textContinue, Area: Rect{452, 388, 184, 88},
-		Disabled: f.Age < continueAfter, Do: f.back,
+		Disabled: f.Age < continueAfter, Do: f.speak,
 	}}
+}
+
+// speak lets the one who had the part say something, and then it goes on.
+func (f *Discovery) speak() {
+	lines := f.Part.Talk
+	if len(lines) == 0 {
+		lines = []string{f.Part.Speaker + ": " + f.Part.Line}
+	}
+	f.Talk.say(lines, f.back)
 }
 
 // Update handles one frame: input first, then time passes.
 func (f *Discovery) Update(in Input, dt time.Duration) {
+	if f.Talk.Speaking() {
+		f.Talk.listen(in, dt)
+		return
+	}
 	if in.Back && f.Age >= continueAfter {
 		f.back()
 		return

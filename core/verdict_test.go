@@ -57,7 +57,7 @@ func through(t *testing.T, g *Game, other bool) (keys []string) {
 		if key := s.Slide().Key; !slices.Contains(keys, key) {
 			keys = append(keys, key)
 		}
-		wait(g, max(slideAfter, s.Slide().Stands)+frame)
+		hearOut(g)
 		i := 0
 		if other && s.Slide().Other != "" {
 			i = 1
@@ -105,8 +105,8 @@ func TestTheVerdictTakesHerAway(t *testing.T) {
 	}
 	for i := range Worlds {
 		for _, s := range Worlds[i].Spots {
-			if s.Town() && g.saying(&s)[0] != textGone {
-				t.Errorf("%s says %q", s.Name, g.saying(&s))
+			if _, lines := g.saying(&s); s.Town() && lines[0] != textGone {
+				t.Errorf("%s says %q", s.Name, lines)
 			}
 		}
 	}
@@ -123,10 +123,12 @@ func TestAStoryAsks(t *testing.T) {
 	slide := Slide{Key: "a", Lines: []string{"x"}, Button: "Sign", Other: "Read", Reply: []string{"y"}}
 	g.showStory([]Slide{slide, {Key: "b", Button: "Tau", Other: "Riva", Asks: "bed"}, {Key: "c"}}, g.showTown)
 	s := g.Screen.(*Story)
+	hearOut(g)
 	if len(s.Buttons) != 2 {
 		t.Fatalf("%d buttons", len(s.Buttons))
 	}
 	s.Buttons[1].Do()
+	hearOut(g)
 	if s.Slide().Lines[0] != "y" || len(s.Buttons) != 1 || s.Now != 0 {
 		t.Errorf("after reading: %+v", s.Slide())
 	}
