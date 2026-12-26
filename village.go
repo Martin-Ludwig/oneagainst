@@ -75,11 +75,11 @@ func (h *hud) village(g *core.Game, v *core.Village, view *scene) {
 		} else {
 			h.plate(core.Rect{X: int32(x), Y: 368, W: int32(w), H: 108})
 		}
-		h.write(b.Label, mid, 388, 4, 0.5, 0, color)
+		h.write(b.Label, mid, 384, 4, 0.5, 0, color)
 		if usual && done > 0 {
 			note = fmt.Sprintf("%d done", done)
 		}
-		y := float32(426)
+		y := float32(428)
 		for _, line := range lines(note, 2, w-20) {
 			h.write(line, mid, y, 2, 0.5, 0, small)
 			y += 20
@@ -161,7 +161,7 @@ func (h *hud) shop(g *core.Game, s *core.Shop, view *scene) {
 	if good.Gem != nil {
 		light = rl.ColorLerp(hue(good.Gem.Color), rl.White, 0.3)
 	}
-	h.text(good.Name, 16, 308, 4, 0, light)
+	h.text(good.Name, 16, 306, 4, 0, light)
 	y := h.paragraph(good.Text, 16, 350, 2, 0, 420, rl.White)
 	if good.Gem != nil {
 		y = h.paragraph(good.Gem.Describe(0)+" in the weapon", 16, y+4, 2, 0, 420, locked)

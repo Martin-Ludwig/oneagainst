@@ -26,8 +26,8 @@ func (h *hud) info(m *core.Info, view *scene) {
 	s := m.Skill
 	h.leave(0.9)
 	h.framed(s, 0, 104, 38, 48, 2, hue(s.Color), rl.White)
-	h.text(s.Name, 142, 14, 4, 0, rl.ColorLerp(hue(s.Color), rl.White, 0.3))
-	h.text("For "+pieceNames[core.PieceFor(s)], 142, 50, 2, 0, locked)
+	h.text(s.Name, 142, 11, 4, 0, rl.ColorLerp(hue(s.Color), rl.White, 0.3))
+	h.text("For "+pieceNames[core.PieceFor(s)], 142, 52, 2, 0, locked)
 	h.pager(m.Page, m.Pages(), m.ButtonList)
 
 	box(0, 76, screenWidth, screenHeight-76, with(ink, 0.88))

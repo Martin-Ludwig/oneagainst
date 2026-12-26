@@ -111,27 +111,27 @@ func (h *hud) equipment(g *core.Game, e *core.Equipment, view *scene) {
 	piece, s := core.Pieces[e.Slot], p.View(core.SkillByID(e.Loadout()[e.Slot]))
 	light := rl.ColorLerp(hue(s.Color), rl.White, 0.3)
 	box(0, 262, screenWidth, screenHeight-262, with(ink, 0.9))
-	h.text(piece.Name, 16, 272, 4, 0, ivory)
-	h.text(piece.Describe(p.Level(e.Slot)), 16, 308, 2, 0, gold)
+	h.text(piece.Name, 16, 267, 4, 0, ivory)
+	h.text(piece.Describe(p.Level(e.Slot)), 16, 309, 2, 0, gold)
 	for i := range core.Improvements { // how good the piece is
 		x, c := 16+textWidth(piece.Name, 4)+22+float32(i)*18, rl.Color{R: 84, G: 76, B: 98, A: 255}
 		if i < p.Level(e.Slot) {
 			c = gold
 		}
-		diamond(x, 286, 9, ink)
-		diamond(x, 286, 7, c)
+		diamond(x, 281, 9, ink)
+		diamond(x, 281, 7, c)
 	}
 	if e.Smith {
 		next := core.TextBest
 		if _, ok := p.ImprovePrice(e.Slot); ok {
 			next = fmt.Sprintf(core.TextNextLevel, piece.Describe(p.Level(e.Slot)+1))
 		}
-		h.text(next, 16, 326, 2, 0, good)
+		h.text(next, 16, 329, 2, 0, good)
 	}
-	h.framed(s, 0, 42, 374, 48, 2, hue(s.Color), rl.White)
-	h.infoSign(20, 398, 11)
-	h.text(s.Name, 80, 346, 3, 0, light)
-	y := h.paragraph(s.Text, 80, 372, 2, 0, 366, rl.White)
+	h.framed(s, 0, 42, 380, 48, 2, hue(s.Color), rl.White)
+	h.infoSign(20, 404, 11)
+	h.text(s.Name, 80, 351, 3, 0, light)
+	y := h.paragraph(s.Text, 80, 378, 2, 0, 366, rl.White)
 	if s.Passive != nil {
 		y = h.paragraph(s.Passive.Text, 80, y+3, 2, 0, 366, light)
 	}
