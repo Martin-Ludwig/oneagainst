@@ -166,6 +166,14 @@ var mapLives = map[string]struct {
 			{244, 298, 70, 0.7, rl.Color{R: 255, G: 210, B: 120, A: 255}},
 		},
 	},
+	"august": { // the glass house, the lamps of the market and the ship
+		smoke: []rl.Vector2{{X: 336, Y: 156}, {X: 372, Y: 150}}, drift: 20,
+		lights: []mapLight{
+			{578, 146, 120, 0.4, rl.Color{R: 190, G: 255, B: 150, A: 255}},
+			{366, 210, 130, 0.6, rl.Color{R: 255, G: 206, B: 130, A: 255}},
+			{64, 304, 80, 0.7, rl.Color{R: 255, G: 210, B: 130, A: 255}},
+		},
+	},
 	"dusk": {
 		smoke: []rl.Vector2{{X: 354, Y: 112}, {X: 408, Y: 126}}, drift: -34,
 		lights: []mapLight{

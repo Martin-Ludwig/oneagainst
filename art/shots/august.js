@@ -23,12 +23,12 @@ module.exports = async ({shot, tap, wait, save, page}) => {
   if (part === 'home') { await tap(62, 424); await wait(900); await see(); await tap(110, 262); await wait(300); await see(); return; }
   await tap(460, 324); await wait(900); await see();
   if (part === 'land') {
-    await tap(546, 436); await wait(900); await see(); await tap(546, 436); await story(14);
+    await tap(546, 436); await wait(900); await see(); await tap(546, 436); await story(4); await tap(320, 436); await story(9);
     return;
   }
   await tap(...places[part]); await wait(700); await see();
   await tap(546, 436); await wait(1200); await see();
   await tap(530, 430); await wait(1600); await see();
   await story(+process.env.LINES || 0);
-  for (let i = 0; i < 70; i++) { await tap([70, 207, 433, 570][[0, 2, 0, 1, 0, 3][i % 6]], 400); await wait(300); if (i % 2) await see(); }
+  for (let i = 0; i < (+process.env.TAPS || 70); i++) { await tap([70, 207, 433, 570][[0, 2, 0, 1, 0, 3][i % 6]], 400); await wait(300); if (i % 2) await see(); }
 };
