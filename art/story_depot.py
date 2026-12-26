@@ -111,10 +111,9 @@ def letter():
     m = (xx > 262) & (xx < 390) & (yy < 330) & (yy > 24); s.glow(330, 210, 420, 380, 'ffe8b8', .34)
     m = yy > 334; s.a[m] = ramp((yy - 334) / 100, [(0, '9ca8bc'), (1, '3c4860')])[m]
     for x, t in ((206, 'Amber'), (454, 'Anvil')): rect(s, x - 46, 176, x + 46, 202, 'f4f0e4'); rect(s, x - 46, 200, x + 46, 202, 'a8a090'); s.text(t, x, 184, INK, 2, None, True)
-    rect(s, 296, 6, 364, 46, 'f4f0e4'); rect(s, 296, 44, 364, 46, 'a8a090'); s.text('A', 330, 12, '9c2c3c', 4, None, True)
+    rect(s, 296, 6, 364, 46, 'f4f0e4'); rect(s, 296, 44, 364, 46, 'a8a090'); s.text('A', 330, 12, INK, 4, None, True)
     bag(s, 418, 334, 2); big(s, her('sit', handL=(20, 42, -11), nod=-5), 330, 352, 3, True)
-    for i, (x, y) in enumerate(((372, 224), (380, 230), (386, 238))): rect(s, x, y, x + 6, y + 2, '34b0a8')                                    # a label hangs on her ponytail
-    rect(s, 384, 238, 420, 262, 'f4f0e4'); rect(s, 384, 260, 420, 262, 'a8a090'); s.text('A', 402, 243, INK, 2, None, True)
+    filed(s, 372, 224)
     cloth(s, ((40, 398), (150, 382), (262, 392), (318, 380), (330, 352)), (16, 9)); big(s, patch('raise', 2), 96, 392, 3); dark(s, 368, 406, .14); return s
 
 
@@ -141,12 +140,19 @@ def boxes():
     s.text('What does', mid, y0 + 24, INK, 3, None, True); s.text('the loser owe?', mid, y0 + 54, INK, 3, None, True); rect(s, x0 + 20, y0 + 90, x1 - 20, y0 + 92, '8c7c98')
     for j, t in enumerate(('Everything', 'A sea', 'A name')): y = y0 + 114 + 50 * j; rect(s, x0 + 34, y, x0 + 62, y + 28, INK); rect(s, x0 + 38, y + 4, x0 + 58, y + 24, 'fffcf0'); s.text(t, x0 + 80, y + 6, INK, 3, None)
     rect(s, x0 + 24, y1 - 44, x1 - 24, y1 - 42, 'a898a0'); s.text('The first form', mid, y1 - 32, 'a898a0', 2, None, True)
-    big(s, sewn(), 92, 392, 3); big(s, small('stand'), 548, 392, 3); dark(s, 366, 404, .14); return s
+    big(s, patch(), 110, 392, 3); big(s, riva('away'), 44, 382, 3); big(s, small('stand'), 548, 392, 3); dark(s, 366, 404, .14); return s
+
+
+def filed(s, x, y):
+    """The label on her ponytail, on a turquoise thread."""
+    for i in range(3): rect(s, x + 7 * i, y + 7 * i, x + 7 * i + 6, y + 7 * i + 2, '34b0a8')
+    rect(s, x + 12, y + 16, x + 48, y + 40, 'f4f0e4'); rect(s, x + 12, y + 38, x + 48, y + 40, 'a8a090'); s.text('A', x + 30, y + 21, INK, 2, None, True)
 
 
 def spoons():
     """They were in her glove the whole time."""
     s = soften(place('drawer', rays=.9), 4); s.glow(330, 190, 520, 420, 'ffe8b0', .34); big(s, patch(), 148, 392, 4); big(s, her('away'), 500, 392, 4, True)
+    filed(s, 566, 218)
     c = Canvas(120, 120, 60, 60, yaw=0, pitch=0); mitt(c, (-7, 14, 0), rot('z', 158)); mitt(c, (9, 16, 5), rot('z', -166)); im = done(c); s.sprite(*im, 322, 190, 3)
     c = Canvas(120, 90, 60, 45, yaw=0, pitch=0); spoon(c, (-14, 8, 0), rot('z', 148)); spoon(c, (17, 2, 0), rot('z', -128)); s.sprite(*done(c), 322, 286, 3)
     for x, y in ((280, 232), (292, 244), (352, 238), (364, 252)): rect(s, x, y, x + 2, y + 14, 'f4f8ff')
