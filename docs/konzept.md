@@ -62,7 +62,7 @@ Im Doc offen, so umgesetzt:
   - Sie beginnt, wenn der Skill zum ersten Mal wirkt. Noch einmal benutzen verstärkt sie nicht, sonst wäre wieder dreimal hintereinander das Beste. Ein verfehlter Zug schaltet sie nicht ein.
   - Ein Skill hinterlässt einen Folgeeffekt oder eine Dauerwirkung, nie beides. Grundangriffe haben keine.
   - Jeder Skill, den man ohne gelernte Effekte benutzen kann, hinterlässt schon etwas oder hat eine passive Wirkung (`TestSkillsLeaveSomethingFromTheStart`). Dafür nur Schaden, Heilung, Kraft und Prozente nehmen, keinen neuen Zustand.
-- **Links (seit 0.64.0):** Ein Zug kann mehr, solange ein Zustand wirkt, den ein anderer Skill bringt (`Link` in `core/skill.go`): Croc Bite beißt mit Rage fester, Fright unterbricht einen brennenden Gegner. Grund: Vorher lohnte fast jede Kombination gleich, weil 42 von 46 Folgeeffekten ohne Bedingung waren.
+- **Links (seit 0.65.0):** Ein Zug kann mehr, solange ein Zustand wirkt, den ein anderer Skill bringt (`Link` in `core/skill.go`): Croc Bite beißt mit Rage fester, Fright unterbricht einen brennenden Gegner. Grund: Vorher lohnte fast jede Kombination gleich, weil 42 von 46 Folgeeffekten ohne Bedingung waren.
   - Ein Link verbraucht nichts und ist nur ein Aufschlag. Kennt der Spieler den Zustand noch nicht, fehlt der Link, der Rest des Skills bleibt.
   - Zu jedem Link gibt es in einem anderen Ausrüstungsstück einen Skill, der den Zustand bringt (`TestEveryLinkHasAPartner`).
   - Anzeige: Das Zeichen des Zustands steht links auf dem Button, solange der Link wirkt. Nach dem Zug steht „+ Rage“ unter seinem Namen. Ansehen: `art/shots/links.js`.
@@ -307,7 +307,7 @@ Dazu gehören Bilder: die Karte (ein Maler wie `art/map_dusk.py`, angemeldet in 
 - Seit 0.34.0 rechnen die Simulationen mit den Effekten, die man an der Stelle kennt. Cinder Works ist ohne Burn das leichteste Gebiet und wird mit Burn deutlich schwerer. Graveyard, Midnight Tower und Neon Alley schlagen dafür rund 10 bis 15 % schwächer zu.
 
 - Mit den Folgeeffekten (0.33.0) wurden alle Gebiete neu gemessen: durchschnittliche Spieler gewinnen überall 60 von 60 Läufen, Kämpfe dauern im Schnitt 9 bis 10,5 s (vorher 9 bis 10 s). Zahlen in diesem Dokument zu Schmied, Ausrüstung und Finale stammen von davor.
-- **Alle Builds messen (seit 0.64.0):** `go test ./core -run Builds -search -v -builds 1300 -in neon -bot 1` spielt ein Gebiet mit zufälligen Builds aus allen Skills, die man bis dahin finden kann, gegen so starke Gegner, dass etwa die Hälfte verliert. Es zeigt je Skill, wie viele Prozentpunkte er bringt, was Links mit Partner wert sind, und die besten Builds.
+- **Alle Builds messen (seit 0.65.0):** `go test ./core -run Builds -search -v -builds 1300 -in neon -bot 1` spielt ein Gebiet mit zufälligen Builds aus allen Skills, die man bis dahin finden kann, gegen so starke Gegner, dass etwa die Hälfte verliert. Es zeigt je Skill, wie viele Prozentpunkte er bringt, was Links mit Partner wert sind, und die besten Builds.
   - Gemessen: Schild und Unterbrechung sind im Rüstungsplatz für durchschnittliche Spieler rund 20 bis 40 Punkte besser als reiner Schaden. Schadens-Skills sind dafür bis zu 25 % schneller, und mit einem Partner für ihren Link holen die meisten auf (Glitch −31 allein, −7 bis +25 mit Cracked). Pact und Flash bleiben riskante Skills.
   - Der langsame Bot benutzt Unterbrechungen fast nie, deshalb sehen sie bei ihm zu schwach aus.
   - Siege mit den ersten Skills von 60, langsame Spieler: Akt 1 60, 59, 59, 60, 49, 37, Akt 2 53, 50, 53, Akt 3 60, 53, 54, 35 (Thunder Mast vorher 23). Durchschnittliche gewinnen überall.
@@ -361,6 +361,15 @@ Offen:
 - Vorschlag: Gate schon ab 85 % statt 90 %. Beim Strike sind es heute 50 ms.
 
 Bilder neu erzeugen: `python3 art/build.py` (alle Figuren, rund zwei Minuten; mit Namen dahinter nur diese), `art/tin.py` (Brotdose, Nieten, Scrap Parts), `art/scene.py`, `art/scene_meadow.py`, `art/scene_cinder.py`, `art/scene_jungle.py`, `art/scene_graveyard.py`, `art/scene_tower.py` und `art/scene_neon.py` (Landschaft), `art/ui.py` (Zeichen), `art/font.py` (Schrift: EB Garamond aus `art/fonts`, kleine Größen im kräftigeren Schnitt), `art/gear.py` (Ausrüstung, Steine, Material), danach `gofmt -w atlas.go marks.go letters.go`. Eine Figur beim Zeichnen ansehen: `art/preview.py wick <Bild>`. Skill-Daten: `art/skilldata.py docs/skills/skills.json`. Skill-Bilder: `art/skills.py docs/skills/skills.json <Ordner>`, daraus `skills.png` nach `assets/` und `icons.go` ins Hauptverzeichnis.
+
+## Boss Rush
+
+Der Lohn für einen Akt, in dem nichts mehr offen ist (`core/rush.go`, `rush.go`). Der Eingang steht bei den Achievements eines Akts, sobald das Finale gewonnen ist, und öffnet bei 100 % (`Profile.Completion`). Einmal offen bleibt er offen, auch wenn später Skills dazukommen (`Profile.Rushes`).
+
+- Alle Bosse des Akts samt Finale nacheinander, jeder an seinem Ort und mit seinen Regeln, mit einem Lebensbalken. Start auf Level 7, nach jedem Boss kommen 40 % des Lebens zurück.
+- Gespeichert wird die beste Zeit. Der erste Sieg zahlt 500 Gold und ein Abzeichen auf der Karte. Der Eintritt kostet nichts.
+- Unter Options > Prototypes lässt sich der Boss Rush des ersten Akts nach dessen Finale ausprobieren, ohne Zeit und Gold.
+- Simuliert (`go test ./core -run RushBalance -search -v`, Start-Skills): Durchschnittliche Spieler gewinnen fast immer, langsame kommen bis zum zweiten Boss. Ein Sieg im ersten Akt dauert gemessen rund drei Minuten.
 
 ## Prototypen
 

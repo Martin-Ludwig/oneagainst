@@ -43,7 +43,7 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	view.floor = nil
 	h.shade()
 
-	if r.Outcome != core.Fighting && r.Roams() {
+	if r.Outcome != core.Fighting && r.Passes() {
 		text, z := core.TextVictory, float32(7)
 		if r.Outcome == core.Lost {
 			text = core.TextDefeated
@@ -97,7 +97,8 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	} else {
 		h.leave(0.6)
 		if show > 0 && r.Hall == nil {
-			h.trail(r.Area.Stages, r.Stage, 320, 28, 22, show)
+			stages, stage := r.Way()
+			h.trail(stages, stage, 320, 28, 22, show)
 			if r.Time > 0 { // for the challenges against the clock
 				h.text(core.Clock(r.Time), 578, 18, 3, 1, with(ivory, show))
 			}
@@ -192,7 +193,8 @@ func (h *hud) pause(alpha float32) {
 // paused lies over a fight that stands still. How far it is stays visible.
 func (h *hud) paused(r *core.Run) {
 	box(0, 0, screenWidth, screenHeight, with(ink, 0.78))
-	h.trail(r.Area.Stages, r.Stage, 320, 28, 22, 1)
+	stages, stage := r.Way()
+	h.trail(stages, stage, 320, 28, 22, 1)
 	h.text(core.Clock(r.Time), 620, 18, 3, 1, ivory)
 	h.text(core.TextPaused, 320, 88, 7, 0.5, rl.White)
 	goOn, giveUp := r.Buttons[0], r.Buttons[1]

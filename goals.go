@@ -125,7 +125,24 @@ func (h *hud) offer(b core.Button, price int, usual bool) {
 func (h *hud) trophies(g *core.Game, m *core.Menu, view *scene) {
 	view.drawMenu(0.3, nil)
 	h.heading(m)
-	h.wealth(g.Profile)
+	if len(m.Buttons) > 1 { // the way to the bosses, once the finale is won
+		b := m.Buttons[1]
+		c, x := gold, float32(b.Area.X)
+		sign := "swords"
+		if b.Disabled {
+			c, sign = locked, "lock"
+		} else {
+			h.shine(x+118, 38, 300, 110, with(amber, 0.3+0.15*pulse(0.6)))
+		}
+		box(x+4, 6, float32(b.Area.W)-12, 60, with(ink, 0.78))
+		h.mark(sign, x+34, 54, 2, solid, c)
+		h.text(b.Label, x+62, 24, 3, 0, c)
+		if h.keys {
+			h.key("Y", x+216, 14)
+		}
+	} else {
+		h.wealth(g.Profile)
+	}
 	for i, a := range m.World.Achievements {
 		y, done := 80+float32(i)*66, g.Profile.Earned(m.World, a)
 		box(16, y, 608, 60, with(ink, 0.78))

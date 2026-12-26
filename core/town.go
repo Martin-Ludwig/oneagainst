@@ -160,10 +160,18 @@ func (m *Menu) with(key Key) int {
 // showTrophies lists the achievements of a world.
 func (g *Game) showTrophies(w *World, spot string) {
 	back := func() { g.showMap(spot) }
-	g.Screen = &Menu{
+	m := &Menu{
 		Kind: Trophies, Heading: textTrophies, World: w, back: back,
-		ButtonList: ButtonList{Buttons: []Button{{Label: textBack, Area: Corner, Do: back}}},
 	}
+	m.Buttons = []Button{{Label: textBack, Area: Corner, Do: back}}
+	if g.Profile.won(w) {
+		m.Buttons = append(m.Buttons, Button{
+			Label: TextRush, Area: Rect{404, 0, 236, 72}, Key: KeyY, Disabled: !g.Profile.MayRush(w), Why: textRushShut,
+			Do: func() { g.showRush(w, false, func() { g.showTrophies(w, spot) }) },
+		})
+		m.Selected = 1
+	}
+	g.Screen = m
 }
 
 func (g *Game) showOptions() {
@@ -207,6 +215,7 @@ func (g *Game) showPrototypes() {
 		Kind: PrototypeList, Heading: textPrototypes, back: back,
 		ButtonList: ButtonList{Buttons: []Button{
 			{Label: textRoam, Area: Rect{60, 96, 520, 96}, Disabled: !g.Profile.Duo(), Why: textRoamShut, Do: g.showAcres},
+			{Label: textRushTrial, Area: Rect{60, 208, 520, 96}, Disabled: !g.Profile.Duo(), Why: textRoamShut, Do: func() { g.showRush(&Worlds[0], true, g.showPrototypes) }},
 			{Label: textBack, Area: Corner, Do: back},
 		}},
 	}
