@@ -908,6 +908,24 @@
    "supplies": 9,
    "newVocabulary": [],
    "why": "Zwölfter Akt: nur Daten."
+  },
+  {
+   "step": 31,
+   "set": "post",
+   "rank": 21,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Dreizehnter Akt, erstes Gebiet: der Boss lehrt Haste."
+  },
+  {
+   "step": 32,
+   "set": "waiting",
+   "rank": 21,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Dreizehnter Akt, zweites Gebiet: Eile für andere Skills."
   }
  ],
  "sets": [
@@ -3427,6 +3445,162 @@
     ],
     "look": "Ein schmales Haus auf Zehenspitzen, sein Gesicht aus Fenstern und Tür",
     "trick": "Es fällt nach vorn: mit Riva oder einem perfekten Zug auffangen"
+   }
+  },
+  {
+   "id": "post",
+   "name": "Post",
+   "playstyle": "Schnell wie die Post: beeilen, und solange es eilig ist, kommt der Wagen.",
+   "palette": [
+    "#B8C060",
+    "#F8F8D4",
+    "#98A840",
+    "#20162C"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "post_horn",
+      "post_cart"
+     ],
+     "text": "Mit dem Horn wird der Wagen schwerer"
+    },
+    {
+     "skills": [
+      "post_air",
+      "post_cut"
+     ],
+     "text": "Viele kurze Züge halten die Eile wach"
+    },
+    {
+     "skills": [
+      "waiting_stop",
+      "post_cart"
+     ],
+     "text": "Der Keil gibt die Eile, der Wagen nutzt sie"
+    }
+   ],
+   "area": {
+    "id": "sorting_hall",
+    "name": "Sorting Hall",
+    "look": "Ein Schneckenhaus von innen: Fächer an jeder Windung, Schienen im Boden, fliegende Briefe."
+   },
+   "enemies": [
+    {
+     "id": "paper_plane",
+     "name": "Paper Plane",
+     "hp": 110,
+     "power": 38,
+     "pauseMs": 500,
+     "skills": [
+      "basic_jab",
+      "basic_kick"
+     ],
+     "look": "Ein Papierflieger aus einem Brief, der nie ankommt",
+     "trick": "Kurze Pausen: mit kurzen Zügen kontern"
+    },
+    {
+     "id": "glue_bug",
+     "name": "Glue Bug",
+     "hp": 145,
+     "power": 37,
+     "pauseMs": 700,
+     "skills": [
+      "basic_blade",
+      "basic_guard"
+     ],
+     "look": "Ein Käfer mit Klebestift und Briefmarken auf dem Panzer",
+     "trick": "Zäh, mit Schild: Geduld"
+    }
+   ],
+   "guests": [
+    "ticket_man",
+    "letterbox"
+   ],
+   "boss": {
+    "id": "night_mail",
+    "name": "Night Mail",
+    "hp": 310,
+    "power": 51,
+    "pauseMs": 450,
+    "skills": [
+     "basic_jab",
+     "basic_heavy"
+    ],
+    "look": "Ein Lokführer auf einer Draisine voller Post",
+    "trick": "Wird mit jedem Zug schneller und bremst im fünften: dort mit einem teuren Zug treffen"
+   }
+  },
+  {
+   "id": "waiting",
+   "name": "Waiting",
+   "playstyle": "Wer wartet, wird belohnt: binden, blocken, und die Schlange wird länger.",
+   "palette": [
+    "#58A898",
+    "#FFF0D0",
+    "#D09C78",
+    "#20162C"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "waiting_stop",
+      "waiting_end"
+     ],
+     "text": "Nach dem Keil läuft die Schnur schneller"
+    },
+    {
+     "skills": [
+      "waiting_line",
+      "ritual_howl"
+     ],
+     "text": "Helfer aus der Schlange für den großen Schlag"
+    },
+    {
+     "skills": [
+      "waiting_chair",
+      "forest_sap"
+     ],
+     "text": "Der Stuhl macht jede Heilung stärker"
+    }
+   ],
+   "area": {
+    "id": "waiting_room",
+    "name": "Waiting Room",
+    "look": "Ein warmer runder Raum mit Stühlen, Seilen und Koffern, in dem alle auf dasselbe warten."
+   },
+   "enemies": [
+    {
+     "id": "fragile",
+     "name": "Fragile",
+     "hp": 140,
+     "power": 36,
+     "pauseMs": 700,
+     "skills": [
+      "basic_blade",
+      "basic_guard"
+     ],
+     "look": "Eine Kiste mit der Aufschrift FRAGILE, die sich selbst hält",
+     "trick": "Mit Schild: Geduld"
+    }
+   ],
+   "guests": [
+    "understudy",
+    "paper_stack",
+    "paper_plane"
+   ],
+   "boss": {
+    "id": "the_string",
+    "name": "The String",
+    "hp": 310,
+    "power": 36,
+    "pauseMs": 450,
+    "skills": [
+     "basic_jab",
+     "basic_heavy"
+    ],
+    "look": "Eine Schnur mit zwei Enden, die das Paket zuhält",
+    "trick": "Zwei Enden: getroffen wird das, das gerade ausholt"
    }
   }
  ],
@@ -12555,6 +12729,473 @@
      "follow": null,
      "impact": "Eine gestreifte Schlafmütze sinkt auf den Kopf, ein kleines Z steigt auf.",
      "icon": "A striped nightcap with a soft bobble and a small moon."
+    }
+   ]
+  },
+  {
+   "id": "post_cut",
+   "set": "post",
+   "name": "Paper Cut",
+   "slot": "auto",
+   "text": "Three quick cuts, 3, 3 and 9.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Paper Cut",
+     "chargeMs": 300,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 3
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein Blatt Papier zieht einen dünnen hellen Strich.",
+     "icon": "A sheet of paper with one thin bright cut beside its edge."
+    },
+    {
+     "name": "Second Sheet",
+     "chargeMs": 300,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 3
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Das nächste Blatt kommt von der anderen Seite.",
+     "icon": "Two sheets of paper crossing, two thin cuts."
+    },
+    {
+     "name": "Whole Stack",
+     "chargeMs": 650,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 9
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein ganzer Stapel fliegt fächerförmig durch den Gegner.",
+     "icon": "A fanned stack of paper with three cuts."
+    }
+   ]
+  },
+  {
+   "id": "post_wax",
+   "set": "post",
+   "name": "Sealing Wax",
+   "slot": "heal",
+   "text": "Heal 16 and Shield 6.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Sealing Wax",
+     "chargeMs": 800,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 16
+      },
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 6,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 5
+       }
+      ],
+      "text": "Any other skill heals 5."
+     },
+     "impact": "Goldenes Wachs tropft und wird zu einem Siegel auf der Wunde.",
+     "icon": "A round golden wax seal under a melting stick of wax."
+    }
+   ]
+  },
+  {
+   "id": "post_cart",
+   "set": "post",
+   "name": "Runaway Cart",
+   "slot": "free",
+   "text": "A cart runs down for 26.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Runaway Cart",
+     "chargeMs": 1300,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 26
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 6
+       }
+      ],
+      "text": "A hit does 6 more."
+     },
+     "impact": "Ein Postwagen rollt führerlos durch den Gegner, Briefe wirbeln.",
+     "icon": "A yellow mail cart racing downhill, letters flying off.",
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "self",
+       "status": "haste",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 10
+       }
+      ],
+      "text": "With Haste on you, 10 more damage."
+     }
+    }
+   ]
+  },
+  {
+   "id": "post_horn",
+   "set": "post",
+   "name": "Post Horn",
+   "slot": "free",
+   "text": "Haste for 4 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 10,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Post Horn",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "haste",
+       "amount": 4,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 6
+       }
+      ],
+      "text": "A hit does 6 more."
+     },
+     "impact": "Ein Signal, und alles am Helden läuft schneller.",
+     "icon": "A curled brass post horn with a short cord."
+    }
+   ]
+  },
+  {
+   "id": "post_air",
+   "set": "post",
+   "name": "Air Mail",
+   "slot": "free",
+   "text": "Hit for 10.",
+   "passive": null,
+   "lasting": {
+    "trigger": "early_finish",
+    "seconds": 3,
+    "if": null,
+    "effects": [
+     {
+      "do": "apply",
+      "status": "haste",
+      "amount": 1,
+      "to": "self"
+     }
+    ],
+    "text": "An early finish gives Haste for 1 second, every 3 seconds."
+   },
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Air Mail",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 10
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein Umschlag mit zwei Flügeln stößt herab.",
+     "icon": "An envelope with a striped edge and two small wings."
+    }
+   ]
+  },
+  {
+   "id": "waiting_end",
+   "set": "waiting",
+   "name": "Loose End",
+   "slot": "auto",
+   "text": "A flick, then the whole rope, 4 and 12.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Loose End",
+     "chargeMs": 400,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 4
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Das Ende einer Schnur schnippt.",
+     "icon": "The short end of a string flicking."
+    },
+    {
+     "name": "Long End",
+     "chargeMs": 900,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 12
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Das lange Ende holt aus und knallt.",
+     "icon": "A long rope cracking like a whip, a spark at its tip."
+    }
+   ]
+  },
+  {
+   "id": "waiting_chair",
+   "set": "waiting",
+   "name": "Waiting Chair",
+   "slot": "heal",
+   "text": "Heal 12 and Regen for 5 seconds.",
+   "passive": null,
+   "lasting": {
+    "trigger": "always",
+    "seconds": 0,
+    "if": null,
+    "effects": [
+     {
+      "do": "modify",
+      "stat": "healing",
+      "amount": 15
+     }
+    ],
+    "text": "All your healing is 15% stronger."
+   },
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Waiting Chair",
+     "chargeMs": 1000,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 12
+      },
+      {
+       "do": "apply",
+       "status": "regen",
+       "amount": 5,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein Stuhl schiebt sich unter den Helden, kurz ist alles ruhig.",
+     "icon": "A plain wooden chair with a round cushion."
+    }
+   ]
+  },
+  {
+   "id": "waiting_knot",
+   "set": "waiting",
+   "name": "Double Knot",
+   "slot": "free",
+   "text": "Hit for 22. Slow for 3 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Double Knot",
+     "chargeMs": 1100,
+     "energy": -5,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 22
+      },
+      {
+       "do": "apply",
+       "status": "slow",
+       "amount": 3,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "A hit does 8 more."
+     },
+     "impact": "Eine Schnur schlingt sich zweimal um den Gegner und zieht zu.",
+     "icon": "A thick double knot of string pulled tight."
+    }
+   ]
+  },
+  {
+   "id": "waiting_stop",
+   "set": "waiting",
+   "name": "Doorstop",
+   "slot": "free",
+   "text": "Shield 16.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 10,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Doorstop",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 16,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "haste",
+        "amount": 2,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Haste for 2 seconds."
+     },
+     "impact": "Ein Keil rutscht vor den Helden, nichts geht mehr durch.",
+     "icon": "A brass wedge holding a door open."
+    }
+   ]
+  },
+  {
+   "id": "waiting_line",
+   "set": "waiting",
+   "name": "Long Queue",
+   "slot": "free",
+   "text": "Call 3 Helpers.",
+   "passive": null,
+   "lasting": {
+    "trigger": "interval",
+    "seconds": 6,
+    "if": null,
+    "effects": [
+     {
+      "do": "apply",
+      "status": "ally",
+      "amount": 1,
+      "to": "self"
+     }
+    ],
+    "text": "A new Helper comes every 6 seconds."
+   },
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Long Queue",
+     "chargeMs": 800,
+     "energy": -3,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "ally",
+       "amount": 3,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Drei Wartende treten vor, jeder mit einer Nummer.",
+     "icon": "Three small figures in a row behind a rope, each with a number."
     }
    ]
   }

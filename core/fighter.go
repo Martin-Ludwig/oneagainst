@@ -68,6 +68,8 @@ type Fighter struct {
 	Asking    *Asking       // nil if it does not ask anything
 	Temper    *Temper       // nil if it has no moods
 	House     *House        // nil if it does not stand in one
+	Rails     *Rails        // nil if it does not drive on them
+	Ends      *Ends         // nil if it is no string
 }
 
 // Hit is a change of HP that is still shown.
@@ -321,6 +323,7 @@ func (f *Fighter) change(h Hit) {
 		return
 	}
 	f.HP = max(min(f.HP+h.HP, f.MaxHP), f.floor)
+	f.Ends.take(-h.HP)
 	f.Deeds.Hurt += max(-h.HP, 0)
 	if n := len(f.Hits); n > 0 && f.Hits[n-1].Tick == h.Tick && f.Hits[n-1].Age <= 0 {
 		h.Nth, h.Age = f.Hits[n-1].Nth+1, f.Hits[n-1].Age-hitsApart

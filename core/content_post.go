@@ -1,0 +1,239 @@
+package core
+
+import (
+	"maps"
+	"time"
+)
+
+// All names, texts and numbers of the eighth act of the second saga: a parcel that belongs
+// to no case, and a post office in the house of a snail. The rules of its bosses are in
+// mail.go, content.go puts it together with the others.
+
+const (
+	fasterBy    = 10  // percent less time for every move that Night Mail has made
+	fasterLate  = 5   // so much more of it below half of his HP
+	curveTakes  = 200 // percent of the time in the curve
+	derailHurts = 50
+	endHurries  = 40 // percent that an end gets faster at the most
+
+	textFaster    = "Night Mail: Faster, faster, but I do brake in bends."
+	textInTheBend = "Riva: Then a costly move in the bend tips him over."
+	textHoldOn    = "Night Mail: Next stop, please hold on to your hat."
+	textWhichEnd  = "String: Whichever end swings is the one you hit."
+	textForgotten = "Riva: And the end we forget gets faster."
+	textOtherEnd  = "String: My other end says hello, I think."
+	textSender    = "On the parcel: From %s"
+	textOpenIt    = "Open the parcel"
+)
+
+// The questions that the act asks. A later saga comes back to both answers.
+const (
+	senderKey = "sender" // who the empty parcel is from
+	closedKey = "closed" // the one that nobody opens
+)
+
+var nightMailSkills = []*Skill{
+	{ID: "mail_run", Name: "Express Mail", Slot: Auto, Color: "#E8C060", Spark: "#FFF4C8", Stages: []Move{
+		{Name: "Express Mail", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
+	}},
+	{ID: "mail_handcar", Name: "Handcar", Slot: Free, Color: "#6C94BC", Spark: "#FFF4C8", Cooldown: 6 * time.Second, Stages: []Move{
+		{Name: "Handcar", Time: 1300 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 20}}},
+	}},
+}
+
+// The two ends take turns, so they are the two moves of one skill.
+var stringSkills = []*Skill{
+	{ID: "string_ends", Name: "Both Ends", Slot: Auto, Color: "#C49C70", Spark: "#FFF0D0", Stages: []Move{
+		{Name: "Flick", Time: 700 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 6}}},
+		{Name: "Whip", Time: 1700 * time.Millisecond, Energy: 1, Big: true, Effects: []Effect{{Do: doDamage, Amount: 19}}},
+	}},
+}
+
+func init() {
+	for _, all := range [][]*Skill{nightMailSkills, stringSkills} {
+		for _, s := range all {
+			s.link()
+		}
+	}
+	mail, twine := &setByID("post").Boss, &setByID("waiting").Boss
+	mail.drives, mail.Skills, mail.own = true, nil, nightMailSkills
+	twine.ends, twine.Skills, twine.own = true, nil, stringSkills
+	maps.Copy(nights, postNights)
+}
+
+// Those who have come from elsewhere, and the plane that waits for an address. The two last
+// ones hit far harder than their power says.
+var (
+	ticketGuest    = kindOf("illusion", "ticket_man").strong(35)
+	letterboxGuest = kindOf("doors", "letterbox").strong(36)
+	waitingPlane   = kindOf("post", "paper_plane").strong(36)
+	stackGuest     = kindOf("alley", "paper_stack").strong(33)
+	understudy     = kindOf("mesmer", "understudy").strong(24)
+)
+
+// postAreas are the hall with a thousand shelves and the room where everybody waits.
+var postAreas = []Area{
+	{Set: setByID("post"), Teaches: Haste, Forks: Forks{Before: []int{3, 6, 8}, Names: [2]string{"Stairs", "Slide"}, Line: "On the sign: Stairs for letters, slide for parcels."},
+		Supplies: 9, Stages: 10, Gold: 36, Guests: []EnemyKind{ticketGuest, letterboxGuest}, Words: []string{
+			"Night Mail: No parcel leaves without a name.",
+			"Tau: We want to know who it belongs to.",
+			"Night Mail: The rule says it goes back on the shelf.",
+			"Riva: It waited there long enough.",
+			"Night Mail: Then catch me before I file it.",
+		}, Challenges: []Challenge{
+			{"boss", beatBoss("Night Mail")},
+			{"curve", derail(2)},
+			{"drifted", onlyRoad("Take only the slide")},
+			{"perfects", perfectsInARow(14)},
+			{"healthy", winHealthy(60)},
+		}},
+	{Set: setByID("waiting"), After: "post", Quest: "flying", Forks: Forks{Before: []int{3, 6, 8}, Names: [2]string{"Aisle", "Queue"}, Line: "Tau: The aisle is quick, but the queue tells stories."},
+		Supplies: 9, Stages: 10, Gold: 36, Opening: waitingOpening, Guests: []EnemyKind{waitingPlane, understudy, stackGuest}, Words: []string{
+			"The String: I hold this parcel shut.",
+			"Riva: Everybody here says it is theirs.",
+			"The String: They all want it, but nobody will share it.",
+			"Tau: We will open it for everybody.",
+			"The String: Once I am untied, I am only a bit of string.",
+		}, Challenges: []Challenge{
+			{"boss", beatBoss("String")},
+			{"ends", stopBothEnds()},
+			{"perfects", perfectsInARow(14)},
+			{"noheal", winWithoutHealing()},
+			{"time", winWithin(70 * time.Second)},
+		}},
+}
+
+func derail(n int) Goal {
+	return Goal{"Throw Night Mail off the rails twice", func(r *Run) bool { return r.Hero.Deeds.Derailed >= n }, noStatus}
+}
+
+func stopBothEnds() Goal {
+	return Goal{"Stop a move at both ends of the String", func(r *Run) bool { return r.Hero.Deeds.Ends == 3 }, noStatus}
+}
+
+// postNights are what else goes on there.
+var postNights = map[string][]Night{
+	"post": {
+		{
+			Name:     "Air mail",
+			Foes:     []EnemyKind{kindOf("post", "paper_plane"), kindOf("post", "paper_plane"), letterboxGuest, kindOf("post", "glue_bug")},
+			Champion: kindOf("post", "paper_plane").as("Longest Flight", 145, "basic_jab", "post_wax", "post_air"),
+		},
+		{
+			Name:     "Glue hour",
+			Foes:     []EnemyKind{kindOf("post", "glue_bug"), kindOf("post", "glue_bug"), ticketGuest, kindOf("post", "paper_plane")},
+			Champion: kindOf("post", "glue_bug").as("Stickiest Bug", 130, "post_cut", "basic_guard", "post_air"),
+		},
+	},
+	"waiting": {
+		{
+			Name:     "This side up",
+			Foes:     []EnemyKind{kindOf("waiting", "fragile"), kindOf("waiting", "fragile"), stackGuest, waitingPlane},
+			Champion: kindOf("waiting", "fragile").as("Most Fragile", 135, "waiting_end", "waiting_stop", "basic_kick"),
+		},
+		{
+			Name:     "Nine others",
+			Foes:     []EnemyKind{understudy, understudy, waitingPlane, kindOf("waiting", "fragile")},
+			Champion: understudy.as("Tenth Understudy", 130, "waiting_end", "waiting_chair", "waiting_knot"),
+		},
+	},
+}
+
+// postTale is what the two ask for who work there.
+var postTale = Tale{
+	{"flying", "Night Mail", "Bring me the letters that are still flying.", beatFoes(20, "post"), Reward{Gold: 380, Supplies: 5}, "They landed, and one of them thanked me."},
+	{"door", "Inspector Stamp", "I would like to hold a door open.", beatFoes(20, "waiting"), Reward{Gold: 400, Supplies: 6}, "Forty people came through, and one said hello."},
+}
+
+// postSpots lie around the shell of the snail and before the room with the queue.
+var postSpots = []Spot{
+	{Key: "folds", Name: "Tiebreaker", At: Point{86, 320}},
+	{Key: "counter", Name: "Counter 1", At: Point{244, 308}, Host: true, Lines: []string{"Inspector Stamp: I am only here to hold the door."}},
+	{Key: "blank", Name: "Empty parcel", At: Point{264, 252}, Stop: &Stop{
+		Before: "post", At: Point{286, 244}, Touch: Point{300, 244}, Gold: 130,
+		Hint: "An empty parcel lies on the counter",
+		Text: "It still needs a sender.",
+		Asks: &Slide{Key: "post_three", Lines: []string{"It still needs a sender."}, Choices: []string{"Somebody", "Your neighbour", "The ship"}, Asks: senderKey},
+	}},
+	{Key: "post", From: "counter", At: Point{212, 176}, Way: []Point{{264, 252}}},
+	{Key: "numbers", Name: "Ticket machine", At: Point{392, 248}, Stop: &Stop{
+		Before: "waiting", At: Point{392, 268}, Touch: Point{392, 268}, Supplies: 4,
+		Hint: "A machine prints numbers",
+		Text: "Tau: It gave me number 400.",
+		More: []string{"Riva: Put it back, we have had that one."},
+	}},
+	{Key: "waiting", From: "post", At: Point{480, 184}, Way: []Point{{300, 224}, {392, 248}, {472, 232}}},
+	{Key: "note", Name: "The note", At: Point{480, 184}, Stop: &Stop{
+		Before: "waiting", After: postEnding.Key, At: Point{516, 248}, Touch: Point{520, 260}, Supplies: 5, Still: "post_wall",
+		Hint: "It hangs where everybody can read it",
+		Text: "On the note: I am sorry, I should have moved over.",
+	}},
+}
+
+// postAchievements are the long goals there.
+var postAchievements = []Achievement{
+	{Key: "foes", Name: "Next Window", Text: "Meet 250 foes in the Post Office", Need: 250, count: foesBeaten},
+	{Key: "perfects", Name: "Stamped Straight", Text: "Finish 500 moves perfectly in the Post Office", Need: 500, count: perfectsDone},
+	{Key: "narrow", Name: "Handle With Luck", Text: "Win a fight with 10 HP or less left", Need: 1, count: narrowWins},
+	{Key: "master", Name: "Own Key", Text: "Finish all challenges of one area", Need: 1, count: areasMastered},
+	{Key: "skills", Name: "Every Shelf", Text: "Find every skill of this world", count: skillsFound},
+	{Key: "challenges", Name: "Return to Sender", Text: "Finish every challenge of this world", count: challengesDone},
+}
+
+var postFinds = []Part{
+	{Key: "key", Area: "post", Name: "Small key", Clue: "Night Mail: He has one letter he cannot sort.",
+		Speaker: "Night Mail", Line: "It never had a name, so ask everybody.",
+		Before: Scene{Key: "five", Slides: []Slide{
+			{Key: "post_five", Lines: []string{"On the shelf: Five to six.", "Night Mail: That one is his own, and always empty."}},
+		}}},
+	{Key: "nameless", Area: "waiting", Name: "The parcel", Clue: "Emil: This one has no case and no name.",
+		Speaker: "The String", Line: "Open it, but do it in front of everybody."},
+}
+
+var (
+	postArrival = Scene{Key: "postoffice", Slides: []Slide{
+		{Key: "post_shelf", Lines: []string{"Emil: This one has no case and no name.", "Emil: I do not know where it came from."}},
+		{Key: "post_hands", Lines: []string{"Tau: Does anybody know who this is for?", "Everybody: That one is for me."}},
+		{Key: "post_house", Lines: []string{"Riva: The post office must have written it down.", "Emil: I will wait on the ship, I have to dust."}},
+		{Key: "post_slide", Lines: []string{"Paper Plane: Nobody gets past the shelves in here.", "Tau: Then we take the slide."}},
+	}}
+	waitingOpening = Scene{Key: "waiting_room", Slides: []Slide{
+		{Key: "post_full", Lines: []string{"Everybody in here is waiting for this parcel.", "Riva: The room gets longer with every guest."}},
+		{Key: "post_full", Lines: []string{"Quarry King: Somebody forgot to tell me to go home.", "Scrapcat: I was called a cat in an unkind way."}},
+		{Key: "post_full", Lines: []string{"Miss Beige: They laughed, and nobody said a word.", "Baron Magpie: I came for someone else, please go on."}},
+	}}
+	// postEnding waits for the boss and for the wish of the one who holds the door.
+	postEnding = Scene{Key: "for_everybody", Slides: []Slide{
+		{Key: "post_closer", Lines: []string{"Tau: It is for everybody, so everybody looks."}, Button: textOpenIt},
+		{Key: "post_undone"},
+		{Key: "post_note", Lines: []string{"On the note: I am sorry, I should have moved over."}},
+		{Key: "post_silent", Lines: []string{"Quarry King: So it was for me.", "Miss Beige: No, dear, it was for me."}},
+		{Key: "post_again", Lines: []string{"Tau: Who wrote it?", "Riva: I think that is why it has no name."}},
+		{Key: "post_wall"},
+		{Key: "post_parcels", Lines: []string{"Riva: Which one stays closed for good?"}, Choices: []string{"The soft one", "The rattling one", "The cinnamon one"}, Asks: closedKey},
+		{Key: "post_logbook", Lines: []string{"No case, one apology.", "Delivered to everybody."}},
+	}}
+)
+
+// post is the whole world.
+var post = World{
+	ID: "postoffice", Name: "The Post Office", Areas: postAreas, Spots: postSpots,
+	After: "house", Rank: 21, Arrival: postArrival, Ending: postEnding,
+	Table: "hatchlight", Blanket: halfABlanket, Host: postTale, Aims: Aims{
+		Fly:  "Fly to the Post Office",
+		Find: "Find out who the parcel is for",
+		Done: "It was for everybody",
+	}, Achievements: postAchievements,
+}
+
+// postEvenings and postMornings are what is said on board meanwhile.
+var (
+	postEvenings = []lineOfDay{
+		{Key: "act13_cake", World: "postoffice", Lines: []string{"Tau: A cake came without a name on it.", "Riva: Then we cut it for everybody."}, When: lostAt("postoffice", "waiting")},
+		{Key: "act13_inside", World: "postoffice", Lines: []string{"Emil: What does a post office smell like inside?", "Tau: Would you like to come along next time?"}, When: since("post")},
+		{Key: "act13_said", World: "postoffice", Lines: []string{"Riva: Did anybody ever say it to you?", "Tau: You did, and I was not even cross."}, When: told("for_everybody")},
+	}
+	postMornings = []lineOfDay{
+		{Key: "morning_mail", World: "postoffice", Lines: []string{"Night Mail: Your breakfast, it was never lost."}, When: since("post")},
+	}
+)

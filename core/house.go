@@ -21,6 +21,9 @@ const (
 	banisterKey = "floors/banister"
 )
 
+// bedside is the picture of the window over the bed.
+const bedside = "bedside"
+
 // House is how the floor of a foe leans. The boss is the house itself: every hit of the
 // heroes pushes it back until it swings over and falls towards them. Whoever finishes a
 // move perfectly catches it, and so does every move of the partner.
@@ -170,7 +173,7 @@ func (r *Run) explain() {
 // atWindow names the picture of what is seen from the bed: another one once the view is
 // back.
 func (p *Profile) atWindow(still string) string {
-	if p.saw(houseEnd) {
+	if still == bedside && p.saw(houseEnd) {
 		return still + "_after"
 	}
 	return still

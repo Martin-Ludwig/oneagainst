@@ -12,12 +12,13 @@ type Slide struct {
 	Lines  []string
 	Button string // what the player does to go on, maybe nothing
 
-	Other  string        // a second thing to do, maybe none
-	Reply  []string      // what is said after that instead, and only Button is left. Without it both go on
-	Asks   string        // saves which of the two was pressed under this key: never rename it
-	After  string        // the key of such a question. The answer is added to the name of the picture
-	Beaten string        // an area: once its boss is beaten, the picture is another one, with "_too" in its name
-	Stands time.Duration // it cannot be left before, for what has to be quiet
+	Other   string        // a second thing to do, maybe none
+	Reply   []string      // what is said after that instead, and only Button is left. Without it both go on
+	Asks    string        // saves which of the two was pressed under this key: never rename it
+	Choices []string      // instead of the two: three things to choose from
+	After   string        // the key of such a question. The answer is added to the name of the picture
+	Beaten  string        // an area: once its boss is beaten, the picture is another one, with "_too" in its name
+	Stands  time.Duration // it cannot be left before, for what has to be quiet
 }
 
 // answer is how a question and what was pressed are saved.
@@ -31,6 +32,13 @@ func (p *Profile) Answered(asks string) string {
 		}
 	}
 	return ""
+}
+
+// chosen is the label that was pressed when the slide asked, the first one if nobody was
+// asked.
+func (s *Slide) chosen(p *Profile) string {
+	i := slices.IndexFunc(s.Choices, func(c string) bool { return strings.ToLower(c) == p.Answered(s.Asks) })
+	return s.Choices[max(i, 0)]
 }
 
 // told is the slide with the picture that fits to what the player chose. Whoever was
@@ -187,6 +195,13 @@ func (s *Story) early() bool { return s.Age < max(slideAfter, s.Slide().Stands) 
 func (s *Story) layout() {
 	slide := s.Slide()
 	early := s.early()
+	if len(slide.Choices) > 0 {
+		s.Buttons = nil
+		for i, label := range slide.Choices {
+			s.Buttons = append(s.Buttons, Button{Label: label, Area: choiceAreas[i], Disabled: early, Do: func() { s.decide(label) }})
+		}
+		return
+	}
 	if slide.Button != "" {
 		s.Buttons = []Button{{Label: slide.Button, Area: deedArea, Disabled: early, Do: func() { s.decide(slide.Button) }}}
 		if slide.Other != "" {
@@ -206,11 +221,15 @@ func (s *Story) layout() {
 }
 
 // deedArea is where the button for a deed lies that a story waits for, deedAreas are
-// those for two.
+// those for two, choiceAreas those for three.
 var (
-	deedArea  = Rect{150, 392, 340, 76}
-	deedAreas = [2]Rect{{40, 392, 272, 76}, {328, 392, 272, 76}}
+	deedArea    = Rect{150, 392, 340, 76}
+	deedAreas   = [2]Rect{{40, 392, 272, 76}, {328, 392, 272, 76}}
+	choiceAreas = [3]Rect{{8, 392, 204, 76}, {218, 392, 204, 76}, {428, 392, 204, 76}}
 )
+
+// waits reports whether the player has to do something here before it goes on.
+func (s *Slide) waits() bool { return s.Button != "" || len(s.Choices) > 0 }
 
 // decide is what happens when a slide waits for a deed and the player does it.
 func (s *Story) decide(label string) {
@@ -232,7 +251,7 @@ func (s *Story) decide(label string) {
 // quiet.
 func (s *Story) skip() {
 	for i, slide := range s.Slides[s.Now:] {
-		if slide.Button != "" || i > 0 && slide.Stands > 0 {
+		if slide.waits() || i > 0 && slide.Stands > 0 {
 			if i > 0 {
 				s.Now, s.Age = s.Now+i, 0
 			}

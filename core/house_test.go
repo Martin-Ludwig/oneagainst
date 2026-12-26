@@ -91,7 +91,7 @@ func TestTheEndWaitsForBoth(t *testing.T) {
 			t.Errorf("%s: whoever leaves now does not find it again", last)
 		}
 		p.Seen = append(p.Seen, houseEnd.Key)
-		if p.home() != nil || !p.past("house") || p.Aim() != "The house has a view" || !p.won(&rounds) {
+		if p.home() != nil || !p.past("house") || p.Aim() != "Rank 21 opens The Post Office" || !p.won(&rounds) {
 			t.Errorf("%s: it is not over, aim %q", last, p.Aim())
 		}
 	}

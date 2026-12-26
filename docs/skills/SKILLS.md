@@ -1,6 +1,6 @@
 # The Adventures of Tau & Riva: Skills
 
-183 Skills in 30 Sets, 211 Stufen (so viele Bilder), 98 Gegner. Alles baut auf denselben 16 Zuständen auf, deshalb bleibt jeder Skill reine Datei.
+193 Skills in 32 Sets, 224 Stufen (so viele Bilder), 103 Gegner. Alles baut auf denselben 16 Zuständen auf, deshalb bleibt jeder Skill reine Datei.
 
 Als Erstes bauen: **Basic + Fire**. Die Reihenfolge danach steht am Ende.
 
@@ -10,11 +10,11 @@ Diese Datei entsteht aus `skills.json` (`python3 render.py`). Dort ändern, hier
 
 | Slot | Regel | Auswahl |
 |---|---|---|
-| 1 | Autoangriff. Kostet nie etwas, gibt Kraft | 33 |
-| 2 | Heilt immer, manchmal mit Schaden. Kosten frei | 34 |
-| 3 und 4 | Alles andere | 116 |
+| 1 | Autoangriff. Kostet nie etwas, gibt Kraft | 35 |
+| 2 | Heilt immer, manchmal mit Schaden. Kosten frei | 36 |
+| 3 und 4 | Alles andere | 122 |
 
-- **Combo:** denselben Skill mehrmals hintereinander benutzen. 164 Skills haben keine, 10 haben zwei Stufen, 9 haben drei oder vier.
+- **Combo:** denselben Skill mehrmals hintereinander benutzen. 172 Skills haben keine, 11 haben zwei Stufen, 10 haben drei oder vier.
 - **Bleibt oben:** die letzte Stufe wiederholt sich, solange man dranbleibt.
 - **Passiv:** 24 Skills wirken schon dadurch, dass sie ausgerüstet sind, und haben trotzdem einen Knopf.
 - **Sofort:** 42 Skills laufen ohne Balken, dafür mit Abklingzeit (CD).
@@ -1364,6 +1364,86 @@ Ein schmales Haus mit fünf Stockwerken, innen Tapete mit Hügeln und überall T
 | **Sleepwalker**<br>Eine Schlafmütze ohne Besitzer, die weiterläuft | 120 Leben<br>41 % Power<br>0,6 s Pause | Quick Jab, Nightcap | Heilt sich: schnell sein |
 | Boss: **Number 44**<br>Ein schmales Haus auf Zehenspitzen, sein Gesicht aus Fenstern und Tür | 320 Leben<br>60 % Power<br>0,5 s Pause | Quick Jab, Heavy Swing | Es fällt nach vorn: mit Riva oder einem perfekten Zug auffangen |
 
+## Post
+
+**Schnell wie die Post: beeilen, und solange es eilig ist, kommt der Wagen.**
+
+Farben: `#B8C060` `#F8F8D4` `#98A840` `#20162C`
+
+| Skill | Slot | Zeit, Kraft | Text im Spiel |
+|---|---|---|---|
+| **Paper Cut** | 1 Auto<br>3er-Combo | 0,3 / 0,3 / 0,65 s<br>Kraft +1 / +1 / +1 | Three quick cuts, 3, 3 and 9. |
+| **Sealing Wax** | 2 Heilung<br>Einzeln | 0,8 s<br>Kraft −2<br>CD 11 s | Heal 16 and Shield 6.<br>*Next: Any other skill heals 5.* |
+| **Runaway Cart** | 3/4 Frei<br>Einzeln | 1,3 s<br>Kraft −6 | A cart runs down for 26.<br>*Link: With Haste on you, 10 more damage.*<br>*Next: A hit does 6 more.* |
+| **Post Horn** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −2<br>CD 10 s | Haste for 4 seconds.<br>*Next: A hit does 6 more.* |
+| **Air Mail** | 3/4 Frei<br>Einzeln | 0,5 s<br>Kraft −2<br>CD 9 s | Hit for 10.<br>*This fight: An early finish gives Haste for 1 second, every 3 seconds.* |
+
+**Was man beim Treffer sieht**
+
+- **Paper Cut**
+  - *Paper Cut:* Ein Blatt Papier zieht einen dünnen hellen Strich.
+  - *Second Sheet:* Das nächste Blatt kommt von der anderen Seite.
+  - *Whole Stack:* Ein ganzer Stapel fliegt fächerförmig durch den Gegner.
+- **Sealing Wax:** Goldenes Wachs tropft und wird zu einem Siegel auf der Wunde.
+- **Runaway Cart:** Ein Postwagen rollt führerlos durch den Gegner, Briefe wirbeln.
+- **Post Horn:** Ein Signal, und alles am Helden läuft schneller.
+- **Air Mail:** Ein Umschlag mit zwei Flügeln stößt herab.
+
+**Synergien**
+
+- Post Horn + Runaway Cart: Mit dem Horn wird der Wagen schwerer
+- Air Mail + Paper Cut: Viele kurze Züge halten die Eile wach
+- Doorstop + Runaway Cart: Der Keil gibt die Eile, der Wagen nutzt sie
+
+### Area: Sorting Hall
+
+Ein Schneckenhaus von innen: Fächer an jeder Windung, Schienen im Boden, fliegende Briefe.
+
+| Gegner | Werte | Skills | Trick |
+|---|---|---|---|
+| **Paper Plane**<br>Ein Papierflieger aus einem Brief, der nie ankommt | 110 Leben<br>38 % Power<br>0,5 s Pause | Quick Jab, Kick | Kurze Pausen: mit kurzen Zügen kontern |
+| **Glue Bug**<br>Ein Käfer mit Klebestift und Briefmarken auf dem Panzer | 145 Leben<br>37 % Power<br>0,7 s Pause | Blade, Guard | Zäh, mit Schild: Geduld |
+| Boss: **Night Mail**<br>Ein Lokführer auf einer Draisine voller Post | 310 Leben<br>51 % Power<br>0,45 s Pause | Quick Jab, Heavy Swing | Wird mit jedem Zug schneller und bremst im fünften: dort mit einem teuren Zug treffen |
+
+## Waiting
+
+**Wer wartet, wird belohnt: binden, blocken, und die Schlange wird länger.**
+
+Farben: `#58A898` `#FFF0D0` `#D09C78` `#20162C`
+
+| Skill | Slot | Zeit, Kraft | Text im Spiel |
+|---|---|---|---|
+| **Loose End** | 1 Auto<br>2er-Combo | 0,4 / 0,9 s<br>Kraft +1 / +1 | A flick, then the whole rope, 4 and 12. |
+| **Waiting Chair** | 2 Heilung<br>Einzeln | 1 s<br>Kraft −2<br>CD 11 s | Heal 12 and Regen for 5 seconds.<br>*This fight: All your healing is 15% stronger.* |
+| **Double Knot** | 3/4 Frei<br>Einzeln | 1,1 s<br>Kraft −5 | Hit for 22. Slow for 3 seconds.<br>*Next: A hit does 8 more.* |
+| **Doorstop** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −2<br>CD 10 s | Shield 16.<br>*Next: Any other skill gives Haste for 2 seconds.* |
+| **Long Queue** | 3/4 Frei<br>Einzeln | 0,8 s<br>Kraft −3<br>CD 9 s | Call 3 Helpers.<br>*This fight: A new Helper comes every 6 seconds.* |
+
+**Was man beim Treffer sieht**
+
+- **Loose End**
+  - *Loose End:* Das Ende einer Schnur schnippt.
+  - *Long End:* Das lange Ende holt aus und knallt.
+- **Waiting Chair:** Ein Stuhl schiebt sich unter den Helden, kurz ist alles ruhig.
+- **Double Knot:** Eine Schnur schlingt sich zweimal um den Gegner und zieht zu.
+- **Doorstop:** Ein Keil rutscht vor den Helden, nichts geht mehr durch.
+- **Long Queue:** Drei Wartende treten vor, jeder mit einer Nummer.
+
+**Synergien**
+
+- Doorstop + Loose End: Nach dem Keil läuft die Schnur schneller
+- Long Queue + Parting Howl: Helfer aus der Schlange für den großen Schlag
+- Waiting Chair + Sap Drink: Der Stuhl macht jede Heilung stärker
+
+### Area: Waiting Room
+
+Ein warmer runder Raum mit Stühlen, Seilen und Koffern, in dem alle auf dasselbe warten.
+
+| Gegner | Werte | Skills | Trick |
+|---|---|---|---|
+| **Fragile**<br>Eine Kiste mit der Aufschrift FRAGILE, die sich selbst hält | 140 Leben<br>36 % Power<br>0,7 s Pause | Blade, Guard | Mit Schild: Geduld |
+| Boss: **The String**<br>Eine Schnur mit zwei Enden, die das Paket zuhält | 310 Leben<br>36 % Power<br>0,45 s Pause | Quick Jab, Heavy Swing | Zwei Enden: getroffen wird das, das gerade ausholt |
+
 ## Balance
 
 Rechengröße: 1 Punkt = 1 Schaden. Ein Skill darf wert sein:
@@ -1448,6 +1528,8 @@ Geordnet nach neuen Regeln: Jedes Set braucht möglichst wenig, was der Code noc
 | 28 | **Fair**<br>Serious Fair, Rang 19, 10 Ebenen | nichts | Elfter Akt, erstes Gebiet: nur Daten. |
 | 29 | **Jokes**<br>Echo of a Laugh, Rang 19, 10 Ebenen | nichts | Elfter Akt, zweites Gebiet: nur Daten. |
 | 30 | **House**<br>Number 44, Rang 20, 10 Ebenen | nichts | Zwölfter Akt: nur Daten. |
+| 31 | **Post**<br>Sorting Hall, Rang 21, 10 Ebenen | nichts | Dreizehnter Akt, erstes Gebiet: der Boss lehrt Haste. |
+| 32 | **Waiting**<br>Waiting Room, Rang 21, 10 Ebenen | nichts | Dreizehnter Akt, zweites Gebiet: Eile für andere Skills. |
 
 ## Noch offen
 
