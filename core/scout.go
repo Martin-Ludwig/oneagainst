@@ -133,7 +133,7 @@ func (p *Profile) addParts(n int) (scrap int) {
 }
 
 // Pack is the screen of a booster pack: closed at first, then with everything
-// that was in it. New skills can be equipped right here.
+// that was in it. It only shows them, they are equipped at the ship or at the smith.
 type Pack struct {
 	ButtonList
 	Set   *Set // where it comes from
@@ -201,17 +201,12 @@ func (p *Pack) layout() {
 		p.Buttons = append(p.Buttons, Button{Label: c.Name, Area: Rect{left + 212*int32(i) + 2, 72, 208, 184}, Disabled: early, Do: func() {
 			p.Focus = i
 			p.layout()
-			p.next(p.game.Keys)
+			if p.game.Keys {
+				p.Selected = len(p.Cards) // on to the way out
+			}
 		}})
 	}
 	p.Buttons = append(p.Buttons, Button{Label: textContinue, Area: Rect{464, 0, 176, 72}, Disabled: early, Do: p.back})
-	if b, ok := p.game.equipButton(p.Cards[p.Focus].Skill, false, actionArea, func() {
-		p.layout()
-		p.Selected = len(p.Cards) // on to the way out
-	}); ok {
-		b.Disabled = b.Disabled || early
-		p.Buttons = append(p.Buttons, b)
-	}
 	info := p.game.infoButton(p.Cards[p.Focus].Skill)
 	info.Disabled = early
 	p.Buttons = append(p.Buttons, info)
