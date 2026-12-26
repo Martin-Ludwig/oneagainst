@@ -23,11 +23,18 @@ var (
 	bad   = rl.Color{R: 255, G: 120, B: 110, A: 255}
 )
 
-// mark is a sign in the sheet, letter one of the font.
-type (
-	mark   struct{ row, w, h float32 }
-	letter struct{ x, y, w float32 }
-)
+// mark is a sign in the sheet.
+type mark struct{ row, w, h float32 }
+
+// letter is one of the font: its place in the picture, where it stands and how
+// far the next one is.
+type letter struct{ x, y, w, h, left, top, next float32 }
+
+// face is the font in one size. A capital is seven times size high.
+type face struct {
+	size, space float32
+	letters     map[rune]letter
+}
 
 // style is how a mark is drawn, by its column in the sheet.
 type style float32
@@ -40,17 +47,17 @@ const (
 
 // hud draws the interface on top of the scene.
 type hud struct {
-	sheet, glow, skills, gear, vessel, parts, tin rl.Texture2D
-	hero, foe                                     watch
-	stillThere                                    rl.Texture2D            // the last slide of the story
-	stillOf                                       string                  // its name
-	portraits                                     map[string]rl.Texture2D // of the foes on a page of the guide
-	greeting                                      bool                    // the name of a new foe is shown
-	keys                                          bool                    // the player has keys, so they are written on the buttons
+	sheet, font, glow, skills, gear, vessel, parts, tin rl.Texture2D
+	hero, foe                                           watch
+	stillThere                                          rl.Texture2D            // the last slide of the story
+	stillOf                                             string                  // its name
+	portraits                                           map[string]rl.Texture2D // of the foes on a page of the guide
+	greeting                                            bool                    // the name of a new foe is shown
+	keys                                                bool                    // the player has keys, so they are written on the buttons
 }
 
 func newHUD() *hud {
-	return &hud{portraits: map[string]rl.Texture2D{}, sheet: loadTexture("ui", rl.FilterPoint), glow: loadTexture("glow", rl.FilterBilinear), skills: loadTexture("skills", rl.FilterPoint), gear: loadTexture("gear", rl.FilterPoint),
+	return &hud{portraits: map[string]rl.Texture2D{}, sheet: loadTexture("ui", rl.FilterPoint), font: loadTexture("font", rl.FilterBilinear), glow: loadTexture("glow", rl.FilterBilinear), skills: loadTexture("skills", rl.FilterPoint), gear: loadTexture("gear", rl.FilterPoint),
 		vessel: loadTexture("ship", rl.FilterPoint), parts: loadTexture("parts", rl.FilterPoint), tin: loadTexture("tin", rl.FilterPoint)}
 }
 
@@ -68,16 +75,22 @@ func with(c rl.Color, alpha float32) rl.Color {
 // stamp draws a part of the sheet, z times as large, with a dark edge.
 func (h *hud) stamp(src rl.Rectangle, x, y, z, edge float32, c rl.Color) {
 	to := rl.Rectangle{X: x, Y: y, Width: src.Width * z, Height: src.Height * z}
-	if edge > 0 {
-		solid := float32(c.A) / 255 // the edge fades first, it lies below the rest
-		dark := with(ink, solid*solid*solid)
-		for _, d := range [...]rl.Vector2{{X: -edge, Y: -edge}, {X: edge, Y: -edge}, {X: -edge, Y: edge}, {X: edge, Y: edge}} {
-			at := to
-			at.X, at.Y = at.X+d.X, at.Y+d.Y
-			rl.DrawTexturePro(h.sheet, src, at, rl.Vector2{}, 0, dark)
-		}
-	}
+	rim(h.sheet, src, to, edge, c)
 	rl.DrawTexturePro(h.sheet, src, to, rl.Vector2{}, 0, c)
+}
+
+// rim draws the dark edge that lies below a picture in the color c.
+func rim(from rl.Texture2D, src, to rl.Rectangle, edge float32, c rl.Color) {
+	if edge <= 0 {
+		return
+	}
+	solid := float32(c.A) / 255 // the edge fades first, it lies below the rest
+	dark := with(ink, solid*solid*solid)
+	for _, d := range [...]rl.Vector2{{X: -edge, Y: -edge}, {X: edge, Y: -edge}, {X: -edge, Y: edge}, {X: edge, Y: edge}} {
+		at := to
+		at.X, at.Y = at.X+d.X, at.Y+d.Y
+		rl.DrawTexturePro(from, src, at, rl.Vector2{}, 0, dark)
+	}
 }
 
 // lines breaks s into lines that fit into width.
@@ -105,16 +118,38 @@ func (h *hud) paragraph(s string, x, y, z, align, width float32, c rl.Color) flo
 
 func round(v float32) float32 { return float32(math.Round(float64(v))) }
 
-func textWidth(s string, z float32) float32 {
-	w := -z
-	for _, r := range strings.ToUpper(s) { // there are only capitals
-		if r == ' ' {
-			w += 3 * z
-			continue
+// faceFor returns the smallest face that is large enough for size z.
+func faceFor(z float32) *face {
+	for i := range faces {
+		if faces[i].size >= z {
+			return &faces[i]
 		}
-		w += (letters[r].w + 1) * z
 	}
-	return w
+	return &faces[len(faces)-1]
+}
+
+// set goes through the letters of s in size z, put gets where each one begins,
+// and returns the width.
+func set(s string, z float32, put func(l letter, x, scale float32)) float32 {
+	f := faceFor(z)
+	scale := z / f.size
+	var x float32
+	var last rune
+	for _, r := range s {
+		if r == ' ' {
+			x += f.space * scale
+		} else if l, ok := f.letters[r]; ok {
+			x += kerning[[2]rune{last, r}] * z
+			put(l, x, scale)
+			x += l.next * scale
+		}
+		last = r
+	}
+	return x
+}
+
+func textWidth(s string, z float32) float32 {
+	return set(s, z, func(letter, float32, float32) {})
 }
 
 // text writes s in pixels of size z. align is the share of its width to the
@@ -125,15 +160,18 @@ func (h *hud) text(s string, x, y, z, align float32, c rl.Color) {
 
 func (h *hud) write(s string, x, y, z, align, edge float32, c rl.Color) {
 	x, y = round(x-textWidth(s, z)*align), round(y)
-	for _, r := range strings.ToUpper(s) {
-		if r == ' ' {
-			x += 3 * z
-			continue
-		}
-		l := letters[r]
-		h.stamp(rl.Rectangle{X: l.x, Y: l.y, Width: l.w, Height: 7}, x, y, z, edge, c)
-		x += (l.w + 1) * z
+	place := func(l letter, at, scale float32) (src, to rl.Rectangle) {
+		return rl.Rectangle{X: l.x, Y: l.y, Width: l.w, Height: l.h},
+			rl.Rectangle{X: round(x+at) + l.left*scale, Y: y + l.top*scale, Width: l.w * scale, Height: l.h * scale}
 	}
+	set(s, z, func(l letter, at, scale float32) { // all edges first, so that none covers the letter before
+		src, to := place(l, at, scale)
+		rim(h.font, src, to, edge, c)
+	})
+	set(s, z, func(l letter, at, scale float32) {
+		src, to := place(l, at, scale)
+		rl.DrawTexturePro(h.font, src, to, rl.Vector2{}, 0, c)
+	})
 }
 
 // lot is a price tag that hangs from a cord, with its middle at x, y. swing moves

@@ -219,7 +219,7 @@ func (e *Equipment) layout() {
 		e.Buttons = append(e.Buttons, Button{Label: label, Area: gem, Do: e.gems})
 	}
 	info := e.game.infoButton(SkillByID(e.Loadout()[e.Slot]))
-	info.Area, info.Key = Rect{6, 338, 72, 72}, NoKey // on the picture of the skill, the keys are the pieces
+	info.Area, info.Key = Rect{6, 344, 72, 72}, NoKey // on the picture of the skill, the keys are the pieces
 	e.Buttons = append(e.Buttons, Button{Label: textBack, Area: Corner, Do: e.back}, info)
 }
 

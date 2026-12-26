@@ -17,7 +17,7 @@ import (
 // startPictures are needed for the town, the training and as stand-ins for
 // all others.
 var startPictures = append([]string{
-	"ui", "skills", "gear", "glow", "shadow", "ring", "star", "burst", "slash", "props", "vignette",
+	"ui", "font", "skills", "gear", "glow", "shadow", "ring", "star", "burst", "slash", "props", "vignette",
 	"ship", "parts", "tin", "hero", "hero_light", "partner", "partner_light", "hopper", "hopper_light",
 }, meadow.pictures()...)
 
