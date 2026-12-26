@@ -61,7 +61,7 @@ func (f *Fighter) speedAt(m *Move, high bool) time.Duration {
 	case f.drifts:
 		speed = speed * (100 - driftSlow) / 100
 	}
-	return time.Duration(speed)
+	return time.Duration(f.House.pace(speed))
 }
 
 // TurnsAt is where in the running bar the tide will change, from 0 to 1. It is false if

@@ -15,21 +15,7 @@ def of(name, an='idle', i=1, **kw):
     m = __import__(name); return m.draw(m.frames()[an][i] | kw)[0], m.OX, m.H - m.OY
 
 
-GLASS = ['kkkkkkkkkkkkkk    ', 'kwwwwwwwwwwwwk    ', 'kg..........gkkkk ', 'kg..........gk  kk', 'kg..........gk   k', 'kg..........gk   k', ' kg........gk   kk', ' kg........gkkkkk ', '  kg......gk      ', '   kggggggk       ', ' kkkkkkkkkkkkkk   ', ' kmmmmmmmmmmmmk   ', '  kkkkkkkkkkkk    ']
-
-
-def cup(n):
-    """A cup of glass, 24 by 22 pixels, so that one sees from the side how high the tea stands. n: 0 empty, 3 up to the rim."""
-    col = dict(k='241c38', w='ffffff', g='b8e4dc', m='58a8a0', t='a0602c', T='d8944c', s='f4f0f8'); a = np.zeros((22, 24, 4), np.uint8); put = lambda y, x, k: a.__setitem__((y, x), (*(hx(col[k]) * 255).astype(int), 255)); level = (99, 7, 4, 1)[n]
-    for y, row in enumerate(GLASS):
-        for x, k in enumerate(row):
-            if k == ' ': continue
-            if k in '.wg' and y >= level and 0 < x < 13 and y < 9: k = 'T' if y == level or x == 3 else 't'
-            elif k == '.': k = 'g' if x != 3 else 'w'
-            put(y + 8, x + 2, k)
-    if n == 3: [put(7, x, 'T') for x in range(5, 14)]; [put(y, 1, 't') for y in (10, 11, 14)]                              # it stands higher than the rim, and the first drop is out
-    if n: [put(y, x, 's') for y, x in ((1, 7), (2, 8), (3, 8), (4, 7), (2, 12), (3, 11), (4, 11), (5, 12))[:8 if n > 1 else 4]]
-    return a
+from house import cup
 
 
 def tilted(a, deg, x0=320, y0=290):

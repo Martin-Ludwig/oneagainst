@@ -899,6 +899,15 @@
    "supplies": 9,
    "newVocabulary": [],
    "why": "Elfter Akt, zweites Gebiet: nur Daten."
+  },
+  {
+   "step": 30,
+   "set": "house",
+   "rank": 20,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Zwölfter Akt: nur Daten."
   }
  ],
  "sets": [
@@ -3334,6 +3343,90 @@
     ],
     "look": "Ein rundes, altes Lachen mit Hut und Weste",
     "trick": "Hat selbst Launen, und ab der Hälfte ist alles umgekehrt"
+   }
+  },
+  {
+   "id": "house",
+   "name": "House",
+   "playstyle": "Ein ruhiger Haushalt: schützen, Tee trinken, und dann knallt die Tür.",
+   "palette": [
+    "#98D8C4",
+    "#FFF0D0",
+    "#A07CC4",
+    "#241C38"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "house_stand",
+      "house_slam"
+     ],
+     "text": "Hinter dem Schirmständer knallt die Tür härter"
+    },
+    {
+     "skills": [
+      "house_key",
+      "house_bell"
+     ],
+     "text": "Nach dem Schlüssel trifft die Klingel härter"
+    },
+    {
+     "skills": [
+      "house_nightcap",
+      "shore_undertow"
+     ],
+     "text": "Mit Regen auf dem Helden zieht das Wasser stärker"
+    }
+   ],
+   "area": {
+    "id": "number_44",
+    "name": "Number 44",
+    "look": "Ein schmales Haus mit fünf Stockwerken, innen Tapete mit Hügeln und überall Tee."
+   },
+   "enemies": [
+    {
+     "id": "doormat",
+     "name": "Doormat",
+     "hp": 135,
+     "power": 41,
+     "pauseMs": 650,
+     "skills": [
+      "basic_blade",
+      "house_stand"
+     ],
+     "look": "Eine Fußmatte mit WELCOME, Armen und einem breiten Lächeln",
+     "trick": "Steht hinter seinem Schild: warten, bis er weg ist"
+    },
+    {
+     "id": "sleepwalker",
+     "name": "Sleepwalker",
+     "hp": 120,
+     "power": 41,
+     "pauseMs": 600,
+     "skills": [
+      "basic_jab",
+      "house_nightcap"
+     ],
+     "look": "Eine Schlafmütze ohne Besitzer, die weiterläuft",
+     "trick": "Heilt sich: schnell sein"
+    }
+   ],
+   "guests": [
+    "phantom",
+    "cuckoo_bird"
+   ],
+   "boss": {
+    "id": "number_44",
+    "name": "Number 44",
+    "hp": 320,
+    "power": 60,
+    "pauseMs": 500,
+    "skills": [
+     "basic_jab",
+     "basic_heavy"
+    ],
+    "look": "Ein schmales Haus auf Zehenspitzen, sein Gesicht aus Fenstern und Tür",
+    "trick": "Es fällt nach vorn: mit Riva oder einem perfekten Zug auffangen"
    }
   }
  ],
@@ -12175,6 +12268,293 @@
      "follow": null,
      "impact": "Ein Kissen bläst sich auf und wartet.",
      "icon": "A round rubber cushion with a small neck."
+    }
+   ]
+  },
+  {
+   "id": "house_bell",
+   "set": "house",
+   "name": "Doorbell",
+   "slot": "auto",
+   "text": "Rings twice and then for long, 4, 4 and 10.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Doorbell",
+     "chargeMs": 400,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 4
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein kurzes Klingeln stupst den Gegner an.",
+     "icon": "A brass door bell on a chain with one small sound arc."
+    },
+    {
+     "name": "Second Ring",
+     "chargeMs": 400,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 4
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Noch einmal kurz, etwas ungeduldiger.",
+     "icon": "The same bell swinging the other way, two sound arcs."
+    },
+    {
+     "name": "Long Ring",
+     "chargeMs": 700,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 10
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Lang und laut, der ganze Gegner zittert.",
+     "icon": "The bell in full swing with wide sound arcs on both sides."
+    }
+   ]
+  },
+  {
+   "id": "house_teapot",
+   "set": "house",
+   "name": "Teapot",
+   "slot": "heal",
+   "text": "Heal 22.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Teapot",
+     "chargeMs": 800,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 22
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 8
+       }
+      ],
+      "text": "Any other skill heals 8."
+     },
+     "impact": "Heißer Tee fließt in eine Tasse, Dampf steigt auf.",
+     "icon": "A round mint teapot pouring into a small cup."
+    }
+   ]
+  },
+  {
+   "id": "house_slam",
+   "set": "house",
+   "name": "Door Slam",
+   "slot": "free",
+   "text": "A door slams for 32.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Door Slam",
+     "chargeMs": 1300,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 32
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 8,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 8."
+     },
+     "impact": "Eine violette Haustür knallt vor dem Gegner zu, Putz rieselt.",
+     "icon": "A violet front door slamming shut, dust and cracks around the frame.",
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "self",
+       "status": "shield",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "With a Shield, 8 more damage."
+     }
+    }
+   ]
+  },
+  {
+   "id": "house_key",
+   "set": "house",
+   "name": "Spare Key",
+   "slot": "free",
+   "text": "Hit for 16 and 1 Cracked.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 6,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Spare Key",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 16
+      },
+      {
+       "do": "apply",
+       "status": "cracked",
+       "amount": 1,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 12
+       }
+      ],
+      "text": "A hit does 12 more."
+     },
+     "impact": "Ein großer Schlüssel dreht sich einmal, es knackt.",
+     "icon": "A large brass key turning in the air, a small crack beside its teeth."
+    }
+   ]
+  },
+  {
+   "id": "house_stand",
+   "set": "house",
+   "name": "Umbrella Stand",
+   "slot": "free",
+   "text": "Shield 18.",
+   "passive": null,
+   "lasting": {
+    "trigger": "early_finish",
+    "seconds": 0,
+    "if": null,
+    "effects": [
+     {
+      "do": "apply",
+      "status": "shield",
+      "amount": 2,
+      "to": "self"
+     }
+    ],
+    "text": "An early finish gives Shield 2."
+   },
+   "cooldown": 10,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Umbrella Stand",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 18,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Drei Schirme springen auf und stehen davor.",
+     "icon": "A round stand with three umbrellas, one of them open."
+    }
+   ]
+  },
+  {
+   "id": "house_nightcap",
+   "set": "house",
+   "name": "Nightcap",
+   "slot": "free",
+   "text": "Regen for 7 seconds.",
+   "passive": null,
+   "lasting": {
+    "trigger": "interval",
+    "seconds": 4,
+    "if": null,
+    "effects": [
+     {
+      "do": "heal",
+      "amount": 3
+     }
+    ],
+    "text": "Heals 3 every 4 seconds."
+   },
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Nightcap",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "regen",
+       "amount": 7,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Eine gestreifte Schlafmütze sinkt auf den Kopf, ein kleines Z steigt auf.",
+     "icon": "A striped nightcap with a soft bobble and a small moon."
     }
    ]
   }

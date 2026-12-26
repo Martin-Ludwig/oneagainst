@@ -120,6 +120,9 @@ func (b *bot) journey(seed uint64, asks, buys bool) journey {
 			}
 		}
 		act.runs++
+		if s := p.sequel(); s != nil && p.ends(s) {
+			p.Seen = append(p.Seen, s.Home.Key)
+		}
 		if end := acts[len(out.acts)].last; p.past(end) {
 			p.Seen = append(p.Seen, ending.Key)
 			act.rank = p.Rank
@@ -175,7 +178,7 @@ func closings() []closing {
 			all = append(all, closing{w.Name, first[len(first)-1].ID})
 		}
 		for _, s := range sequels {
-			if w.End() == s.area().After || w.Finale.Set != nil && w.Finale.ID == s.area().After {
+			if all[len(all)-1].last == s.area().After || w.End() == s.area().After {
 				all = append(all, closing{s.area().Place, s.Area})
 			}
 		}

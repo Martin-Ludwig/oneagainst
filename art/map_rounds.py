@@ -119,7 +119,7 @@ def paint(open_way=True, oven=False, echo=False, picnic=0, view=None):
         q = curve(p); e = ds(q); done_ = oven if k == 'corner' else echo
         for r, c in ((4.8, '5c4850'), (3.4, 'fff0c8' if open_way else 'b89878')): s.a[e < r] = rgb(c) / 255
         for x, y in q[8::11]: s.a[int(y):int(y) + 1, int(x):int(x) + 2] = rgb('d8a860') / 255
-    for p, k in ((LOOP[2:4], .5), (LOOP[7:9], .5))[1 if picnic else 0:]: q = curve(p); e = ds(q); m = (e < 4.2); s.a[m] = s.a[m] * .62                                                          # not open yet
+    for p, k in ((LOOP[2:4], .5), (LOOP[7:9], .5))[1 if picnic else 0:1 if view is not None else 2]: q = curve(p); e = ds(q); m = (e < 4.2); s.a[m] = s.a[m] * .62                                                          # not open yet
     for q in STOPS.values(): ringed(s, *q, 8.5)
     import ship
     img = ship.finish(ship.ship(ship.ORDER, turn=0, words=False)); im = green.Image.fromarray(img).resize((img.shape[1] // 5, img.shape[0] // 5), green.Image.BOX); a = np.array(im); a[..., 3] = np.where(a[..., 3] > 120, 255, 0); m = a[..., 3] > 0; rim = m & ~(np.roll(m, 1, 0) & np.roll(m, -1, 0) & np.roll(m, 1, 1) & np.roll(m, -1, 1)); a[rim, :3] = rgb('2c2440')

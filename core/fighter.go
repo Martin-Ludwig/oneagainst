@@ -67,6 +67,7 @@ type Fighter struct {
 	Slosh     *Slosh        // nil if no waves come out of it
 	Asking    *Asking       // nil if it does not ask anything
 	Temper    *Temper       // nil if it has no moods
+	House     *House        // nil if it does not stand in one
 }
 
 // Hit is a change of HP that is still shown.

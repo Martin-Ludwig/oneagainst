@@ -89,6 +89,8 @@ func (p *Profile) Aim() string {
 		switch {
 		case !p.reached(s.area()):
 			return fmt.Sprintf(textRankOpens, s.area().Rank, s.area().Place)
+		case p.beaten(s.Area) && s.Wish != "" && !p.granted(s.Area):
+			return s.Wish
 		case p.beaten(s.Area):
 			return s.Done
 		}

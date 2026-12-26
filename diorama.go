@@ -28,13 +28,21 @@ func (s *scene) draw(hero, foe *core.Fighter, progress float32) {
 	t := float32(s.now.Seconds())
 	zoom := 1.015 + 0.05*s.punch + 0.02*s.hush
 	s.push = zoom - 1
-	rl.BeginMode2D(rl.Camera2D{
+	view := rl.Camera2D{
 		Offset: rl.Vector2{X: 320 + s.shake*sin(t*71), Y: groundY + s.shake*0.6*sin(t*53)},
 		Target: rl.Vector2{X: 320, Y: groundY}, Zoom: zoom,
-	})
+	}
+	room := view
+	room.Rotation = -leanAngle * s.tilt
+	rl.BeginMode2D(room)
 	s.drawBackdrop(sky, land, progress)
 	s.drawTufts(land, true)
 	s.drawEarly(land)
+	if s.tilt != 0 { // the room leans, whoever fights in it does not
+		rl.EndMode2D()
+		rl.BeginMode2D(view)
+	}
+	s.drawHangs(sky)
 	if s.floor != nil {
 		s.floor()
 	}
@@ -96,6 +104,7 @@ func (s *scene) draw(hero, foe *core.Fighter, progress float32) {
 		s.drawDrift(foe, hero)
 	}
 	s.drawTilt()
+	s.drawTea()
 	if s.foe.leaps() && !foe.Alive() {
 		s.drawTickets()
 	}

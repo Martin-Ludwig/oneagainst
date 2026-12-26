@@ -9,8 +9,8 @@ import (
 // Every skill of the game has to follow the rules. loadSkills checks them, a
 // broken file would already have stopped the game.
 func TestSkillsAreComplete(t *testing.T) {
-	if len(Sets) != 29 || len(Skills) != 177 {
-		t.Errorf("%d sets and %d skills, want 29 and 177", len(Sets), len(Skills))
+	if len(Sets) != 30 || len(Skills) != 183 {
+		t.Errorf("%d sets and %d skills, want 30 and 183", len(Sets), len(Skills))
 	}
 	ids := map[string]bool{}
 	for _, s := range Skills {

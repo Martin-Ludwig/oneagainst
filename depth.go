@@ -80,6 +80,7 @@ func (s *scene) drawDepth(l *layers, place *scenery, sky, land, embers rl.Color,
 // not linear.
 func (s *scene) drawGround(t rl.Texture2D, tint rl.Color) {
 	const top, height = 216, 270 // on the screen
+	const rim = 40               // more of it for a room that leans
 	edge := func(row float32) (left, right rl.Vector2) {
 		k := (row + top - horizonY) / (groundY - horizonY)
 		a, y, _ := s.project(-margin, k)
@@ -92,6 +93,11 @@ func (s *scene) drawGround(t rl.Texture2D, tint rl.Color) {
 		a, b := edge(rows[i])
 		c, d := edge(rows[i+1])
 		drawQuad(t, rl.Rectangle{Y: rows[i] * fine, Width: float32(t.Width), Height: (rows[i+1] - rows[i]) * fine}, [4]rl.Vector2{a, c, d, b}, tint)
+	}
+	if s.tilt != 0 {
+		a, b := edge(height)
+		c, d := edge(height + rim)
+		drawQuad(t, rl.Rectangle{Y: height * fine, Width: float32(t.Width), Height: -rim * fine}, [4]rl.Vector2{a, c, d, b}, tint)
 	}
 }
 

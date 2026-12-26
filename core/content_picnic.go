@@ -113,9 +113,10 @@ var picnicNights = map[string][]Night{
 	},
 }
 
-// sequels are the acts that lead back to a world.
+// sequels are the acts that lead back to a world, in the order of the story.
 var sequels = []Sequel{
 	{World: "rounds", Area: "picnic", From: "quay", Scene: picnicArrival, Aim: "Bring a king home", Done: "Both kings have a seat"},
+	{World: "rounds", Area: "house", From: "house", Scene: houseArrival, Aim: "Bring back a view", Wish: "Serve tea on every floor", Home: houseEnd, Done: "The house has a view"},
 }
 
 // picnicTale is what the new neighbour of the old king asks for in the end.

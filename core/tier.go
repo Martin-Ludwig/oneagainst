@@ -120,18 +120,27 @@ const (
 	giftKey   = "stargift"
 )
 
-// Ants is the screen of those who live on the hill. They sell one Star Crumb every night,
-// and their king asks for something as long as nobody has done it.
-type Ants struct {
+// neighbors are those who live in the area of a sequel and have something for the player.
+var neighbors = map[string]string{"picnic": TextAnts, "house": TextLodger}
+
+// opens reports whether somebody there wants to see the player. The ants always do.
+func (p *Profile) opens(area string) bool {
+	return neighbors[area] != "" && (p.wishIn(area) != nil || area == picnicAreas[0].ID && p.beaten(area))
+}
+
+// Neighbors is the screen of those who live in such an area. They ask for something as long
+// as nobody has done it, and the ants sell one Star Crumb every night.
+type Neighbors struct {
 	ButtonList
-	Errand *Errand // of the king, nil if there is none any more
+	Area   string
+	Errand *Errand // nil if there is none any more
 	Thanks *Quest  // done just now
 	back   func()
 	game   *Game
 }
 
-func (g *Game) showAnts(back func()) {
-	a := &Ants{back: back, game: g}
+func (g *Game) showNeighbors(area string, back func()) {
+	a := &Neighbors{Area: area, back: back, game: g}
 	a.layout()
 	if a.Errand != nil && !a.Errand.Done() {
 		a.Selected = 1
@@ -139,16 +148,20 @@ func (g *Game) showAnts(back func()) {
 	g.Screen = a
 }
 
-func (a *Ants) layout() {
+func (a *Neighbors) layout() {
 	p := &a.game.Profile
 	sale := Button{Label: TextForSale, Area: Rect{8, 300, 624, 172}, Do: a.buy}
-	a.Buttons, a.Errand = a.Buttons[:0], p.hosts(&rounds)
+	a.Buttons, a.Errand = a.Buttons[:0], p.wishIn(a.Area)
 	if a.Errand != nil || a.Thanks != nil {
 		b := Button{Label: TextNextQuest, Area: Rect{8, 122, 624, 170}, Do: a.answer}
 		if a.Thanks == nil {
 			b.Label = a.Errand.Quest().Text
 		}
 		a.Buttons = append(a.Buttons, b)
+	}
+	if !a.Sells() {
+		a.Buttons = append(a.Buttons, Button{Label: textBack, Area: Corner, Do: a.back})
+		return
 	}
 	switch {
 	case p.Day.Sold:
@@ -160,7 +173,13 @@ func (a *Ants) layout() {
 	a.Selected = min(a.Selected, len(a.Buttons)-1)
 }
 
-func (a *Ants) buy() {
+// Name is who lives there.
+func (a *Neighbors) Name() string { return neighbors[a.Area] }
+
+// Sells reports whether there are Star Crumbs for sale.
+func (a *Neighbors) Sells() bool { return a.Area == picnicAreas[0].ID }
+
+func (a *Neighbors) buy() {
 	p := &a.game.Profile
 	p.Gold -= CrumbPrice
 	p.Crumbs++
@@ -170,12 +189,16 @@ func (a *Ants) buy() {
 	a.layout()
 }
 
-// answer takes the reward of the king, or says that it is not done yet.
-func (a *Ants) answer() {
+// answer takes the reward for the wish, or says that it is not done yet. The story may go
+// on after it.
+func (a *Neighbors) answer() {
 	g := a.game
 	if a.Thanks != nil {
-		a.Thanks = nil
-		a.layout()
+		if a.Thanks = nil; a.Sells() {
+			a.layout()
+			return
+		}
+		g.tellOnce(g.Profile.visits(), a.back)
 		return
 	}
 	q := a.Errand.Quest()
@@ -195,7 +218,7 @@ func (a *Ants) answer() {
 }
 
 // Update handles one frame of input.
-func (a *Ants) Update(in Input, _ time.Duration) {
+func (a *Neighbors) Update(in Input, _ time.Duration) {
 	if in.Back {
 		a.back()
 		return

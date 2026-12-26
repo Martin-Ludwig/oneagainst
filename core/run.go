@@ -171,6 +171,7 @@ func (r *Run) meet() {
 	}
 	r.Enemy.know(l)
 	r.soothe()
+	r.slant()
 }
 
 // Between reports whether the run pauses between two enemies.
@@ -407,6 +408,7 @@ func (r *Run) advance(dt time.Duration) {
 		r.say(textMoods)
 	}
 
+	r.explain()
 	if r.Lid != nil && r.Lid.Open {
 		r.shut(dt)
 		return

@@ -157,16 +157,46 @@ func taleOf(key string) (Tale, int) {
 // hosts is the quest that opens the next area of a world, nil if there is none or not
 // yet. It counts from the moment its area is open, whether the player has read it or not.
 func (p *Profile) hosts(w *World) *Errand {
-	for _, q := range w.Host {
-		if slices.Contains(p.Told, q.Key) {
-			continue
-		}
-		if !p.asks(&q) {
-			return nil
-		}
-		return &Errand{Key: q.Key, Have: p.Host[q.Key]}
+	if all := p.wishes(w); len(all) > 0 {
+		return &all[len(all)-1]
 	}
 	return nil
+}
+
+// wishes are all quests of a world that count now. That is one, but whoever lives in the
+// area of a sequel asks for something of their own, whatever the others wait for.
+func (p *Profile) wishes(w *World) []Errand {
+	var all []Errand
+	for _, q := range w.Host {
+		alone := sequelTo(q.Area) != nil
+		switch {
+		case slices.Contains(p.Told, q.Key):
+			continue
+		case p.asks(&q):
+			all = append(all, Errand{Key: q.Key, Have: p.Host[q.Key]})
+		}
+		if !alone {
+			break
+		}
+	}
+	return all
+}
+
+// wishIn is what somebody who lives in the area of a sequel asks for, nil if it is nothing.
+func (p *Profile) wishIn(area string) *Errand {
+	for _, e := range p.wishes(WorldOf(areaByID(area))) {
+		if e.Quest().Area == area && p.asked(area) {
+			return &e
+		}
+	}
+	return nil
+}
+
+// asked reports whether the player has heard of the wish in an area: with the arrival, or
+// only after the first victory.
+func (p *Profile) asked(area string) bool {
+	s := sequelTo(area)
+	return s == nil || p.beaten(area) || s.Wish != ""
 }
 
 // Favoured reports whether quests pay a favour besides, which is known from the first
@@ -206,8 +236,11 @@ func (p *Profile) HostDone(w *World) bool {
 
 // Rewards reports whether somebody at the spot has a reward for the player.
 func (p *Profile) Rewards(w *World, s *Spot) bool {
-	return s.Host && p.HostDone(w) || (s.Host || s.Market) && p.QuestsDone() > 0 ||
-		s.Market && p.Called() || s.Key == picnicAreas[0].ID && p.beaten(s.Key) && p.HostDone(w)
+	if sequelTo(s.Key) != nil {
+		e := p.wishIn(s.Key)
+		return e != nil && e.Done()
+	}
+	return s.Host && p.HostDone(w) || (s.Host || s.Market) && p.QuestsDone() > 0 || s.Market && p.Called()
 }
 
 // asks reports whether a quest can be done now.
@@ -272,10 +305,13 @@ func (p *Profile) mendErrands() {
 func (p *Profile) advance(area string, d deed) []*Quest {
 	var done []*Quest
 	for i := range Worlds {
-		if e := p.hosts(&Worlds[i]); e != nil && !e.Done() && e.Quest().Area == area {
+		for _, e := range p.wishes(&Worlds[i]) {
 			q := e.Quest()
+			if e.Done() || q.Area != area {
+				continue
+			}
 			p.Host[q.Key] = min(e.Have+q.count(d), q.Need)
-			if p.Host[q.Key] == q.Need && (sequelTo(area) == nil || p.beaten(area)) { // else nobody has asked yet
+			if p.Host[q.Key] == q.Need && p.asked(area) {
 				done = append(done, q)
 			}
 		}
