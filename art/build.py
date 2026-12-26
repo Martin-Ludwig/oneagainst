@@ -21,7 +21,7 @@ import sprig, bristle, sporecap, oldstag, pebbler, mudling, quarryking, snowhare
 import dandelion, gnome, toast, sloth, rabbit, brick, penguin, weathercock
 import tapemeasure, clip, paperstack, surveyor, surveyor_short, beige, archivist, cabinet, inspector, desk
 import depot_props, crate, label, rolling_ladder, packer, stocktaker, stopper, claimant, emil
-import winter_props, letterbox, sunshade, peppermill, beachball, sirshovel, nosedealer, lifeguard, nanaflake
+import winter_props, letterbox, sunshade, peppermill, beachball, sirshovel, nosedealer, lifeguard, nanaflake, summerbox
 from raster import Canvas, crag, hexc, rot, slab
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -420,6 +420,7 @@ if __name__ == '__main__':
         states += [(nosedealer, '' if n == 5 else f'_{n}', nosedealer.frames(n), {}) for n in range(5, -1, -1)]
         for m, state, frames, kw in states:
             w, h, ox, oy = m.SIZE; figs.append((m.__name__ + state, frames, partial(m.draw, **kw), ox, oy, h))
+        figs.append(('summerbox', summerbox.frames(), summerbox.framed, summerbox.OX, summerbox.OY, summerbox.H + 40))
         for name, fr, fn, ox, oy, h in figs:
             if only and name not in only:
                 go += [f'\t"{name}": {{', old[name].rstrip('\n'), '\t},']; continue

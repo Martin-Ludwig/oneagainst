@@ -269,7 +269,7 @@ var augustFinds = []Part{
 	{Key: "mitten", Area: "noses", Name: "Red mitten", Clue: "It bought noses for the little ones.",
 		Speaker: "The Nose Dealer", Line: "Ask the Lifeguard about a warm house.",
 		Before: Scene{Key: "stamp2", Slides: []Slide{{Key: "stamp2", Lines: []string{"The second stamp comes off with a small pop."}}}}},
-	{Key: "glasskey", Area: "july", Name: "Glass house key", Clue: "Rule 13: Somebody has to stay with the snow people.",
+	{Key: "glasskey", Area: "july", Name: "Glass key", Clue: "Rule 13: Somebody has to stay with the snow people.",
 		Speaker: "The Lifeguard", Line: "You were careful, so take the key."},
 }
 
