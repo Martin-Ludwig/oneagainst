@@ -1,7 +1,7 @@
 // The lunch tin of the scouts: closed, on its way, and with a new skill, a double and
 // parts that become scrap. The pictures of the way depend on how fast the browser is.
 module.exports = async ({shot, tap, wait, save, page}) => {
-  const old = {seen: ['prologue/2'], rank: 5, gold: 300, scrap: 4, raw: {fire: 1}, challenges: ['basic/boss', 'fire/boss'], skills: ['basic_guard', 'fire_ash'], heard: ['rivets']};
+  const old = {rank: 5, gold: 300, scrap: 4, raw: {fire: 1}, challenges: ['basic/boss', 'fire/boss'], skills: ['basic_guard', 'fire_ash'], heard: ['rivets']};
   for (const set of ['basic', 'fire', 'wild', 'ritual', 'clockwork', 'neon']) {
     await save({...old, finds: ['basic_guard', 'fire_ash'], loot: set});
     await shot('closed-' + set);

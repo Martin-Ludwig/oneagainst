@@ -14,6 +14,11 @@ MATS = {
 DUSK = MATS | {'coat': (R('2c1c4c', '4c3078', '7450a4', 'a07ccc', 'd4b8f0'), .15, .04), 'lining': (R('0c4450', '18747c', '34b0a8', '90ecd4'), .2, .1), 'patch': (R('4c3454', '7c5c78', 'b08c9c', 'dcc0c0'), .1, .1)}
 DAYBREAK = DUSK | {'dawn': (R('ff9c50', 'ffd078', 'fff0b0', 'ffffff'), 'glow'), 'glass': (R('b84048', 'f07850', 'ffa860', 'ffd890'), 'glow')}
 
+# For Low Tide: a jersey that knows the wind, and the red cloth is a headscarf, because hats are polite there. Then a
+# dagger out of green wood, and in the end the cloth is a scarf again, with a hem of salt.
+LOW = DAYBREAK | {'coat': (R('0c3048', '14586c', '209094', '54ccb8', 'b4f4dc'), .2, .04), 'stripe': (R('88909c', 'c4ccd0', 'f0f4ec', 'ffffff'), .1, .1), 'salt': (R('8c98a8', 'c8d4d8', 'f4f8f4', 'ffffff'), .2, .1)}
+SPLINTER = LOW | {'dawn': (R('88d850', 'c0f480', 'f0ffc0', 'ffffff'), 'glow'), 'glass': (R('1c7848', '38a858', '70d068', 'b0ec88'), 'glow')}
+
 
 def pistol(s, hand, deg):
     """A curved grip, a lock with a hammer, a drum of light and a long barrel: four parts that one can tell apart."""
@@ -55,21 +60,26 @@ def cartridges(c, at):
 
 def dress(s):
     c, p = s.c, s.p
-    s.tails(((31, -3, 2, 0, [2.6, 3.4, 4.0, 4.0, 3.2, 1.4]), (21, -14, -3, 1.7, [2.4, 3.0, 3.4, 2.8, 1.2])), s.at((-4.2, 13.6, 2.4)))
+    low = p.get('low')
+    if low != 'head': s.tails(((31, -3, 2, 0, [2.6, 3.4, 4.0, 4.0, 3.2, 1.4]), (21, -14, -3, 1.7, [2.4, 3.0, 3.4, 2.8, 1.2])), s.at((-4.2, 13.6, 2.4)))
     s.legs('pants', 'boot', 'trim', high=.36)
     long = p.get('long')
     if long: s.skirt('coat', 'lining', length=13, wide=9.0, tail=5, inner='lining')
-    else: s.skirt('coat', 'coat', length=8, wide=6.6, tail=3)
+    else: s.skirt('coat', 'coat', length=5 if low else 8, wide=6.6, tail=1 if low else 3)
     s.trunk('coat', belt='grip', buckle='trim')
+    if low:                                                         # one wide stripe around the jersey
+        for y in (7.2, 9.0): c.tube([s.at((5.9 * np.cos(a), y, 6.5 * np.sin(a))) for a in np.linspace(0, 2 * np.pi, 21)], [1.0], 'stripe', new=False)
     c.new()                                                                              # the shirt between the open sides of the coat
-    for y0, y1, w in ((4, 8, 2.0), (8, 12.6, 2.9)): c.poly([s.at(v) for v in ((5.6, y0, w + .6), (6.9, y1, w + 1), (6.9, y1, -w), (5.6, y0, -w + .4))], 'shirt', normal=(.5, .4, .6), new=False)
+    for y0, y1, w in () if low else ((4, 8, 2.0), (8, 12.6, 2.9)): c.poly([s.at(v) for v in ((5.6, y0, w + .6), (6.9, y1, w + 1), (6.9, y1, -w), (5.6, y0, -w + .4))], 'shirt', normal=(.5, .4, .6), new=False)
     left = s.arm(-1, 'coat', 'skin', 'skin', 'shirt', roll=.16, wrap=.3); right = s.arm(1, 'coat', 'skin', 'skin', 'shirt', roll=.16, wrap=.3); fingers(s, 1); fingers(s, -1)
     if long:                                                       # mended many times
         at = s.sh[1] + s.Tw @ V(1.0, .6, 3.0); c.blob(at, (2.9, 2.7, 1.6), 'patch', R=s.Tw)
         for x, y in ((-2.6, 1.6), (0, 2.8), (2.6, 1.4), (2.2, -1.8), (-2.2, -1.8)): s.line(at + s.Tw @ V(x * .8, y * .8, 1.4), at + s.Tw @ V(x * 1.4, y * 1.4, .8), hexc('90ecd4'))
     s.off = left if p.get('bare') else pistol(s, left, p['aim']); s.hilt = s.tip = right
     if not p.get('sheathed'): s.hilt, s.tip = dagger(s, right, p['blade'][1], p.get('glass'))
-    c.blob(s.neck + s.T @ V(.2, -.4, 0), (6.8, 3.0, 7.2), 'scarf', R=s.T); c.blob(s.neck + s.T @ V(1.0, 1.8, 0), (5.8, 2.2, 6.0), 'scarf', R=s.T, new=False)
+    if low == 'head': c.blob(s.neck + s.T @ V(.2, -.6, 0), (5.6, 2.2, 6.0), 'stripe', R=s.T)
+    else: c.blob(s.neck + s.T @ V(.2, -.4, 0), (6.8, 3.0, 7.2), 'scarf', R=s.T); c.blob(s.neck + s.T @ V(1.0, 1.8, 0), (5.8, 2.2, 6.0), 'scarf', R=s.T, new=False)
+    if low == 'salt': c.tube([s.neck + s.T @ V(.2 + 7.2 * np.cos(a), -2.2, 7.5 * np.sin(a)) for a in np.linspace(-1.7, 1.7, 15)], [.9], 'salt')
     h = s.skull(); Hd = s.Hd; w = np.sin(p['wind'] * 2 * np.pi) * .4
     c.blob(h((1.6, .2, 0)), (7.6, 7.4, 7.4), 'skin', R=Hd); c.blob(h((3.4, -3.6, 0)), (5.6, 4.0, 5.8), 'skin', R=Hd, new=False)
     c.blob(h((9.4, -1.6, .6)), (1.6, 1.7, 1.9), 'skin', R=Hd, new=False)
@@ -79,12 +89,19 @@ def dress(s):
         y = 1 - 2 * (i + .5) / 80; a = i * 2.399963; n = V(np.sqrt(1 - y * y) * np.cos(a), y, np.sqrt(1 - y * y) * np.sin(a))
         if n[0] < .5 or y > .1: c.blob(h(o + n * (11.8, 11.4, 11.4)), 3.0, 'hair', new=False)
     cartridges(c, lambda *v: h(o + V(*v)))
+    if low == 'head':                                               # the cloth holds the hair, with a knot at the back
+        band = [h(o + V(12.2 * np.cos(a), 1.6 + 4.6 * np.cos(a) - .8, 12.6 * np.sin(a))) for a in np.linspace(0, 2 * np.pi, 25)]
+        c.tube(band, [2.7], 'scarf'); k = h(o + V(-12.6, -4, 2)); c.blob(k, 2.8, 'scarf'); u = np.sin(p['wind'] * 2 * np.pi)
+        for y, l in ((4, 25), (-4, 18)): c.tube([k, k + V(-l * .4, y * .5 + 2 * u, 2), k + V(-l * .75, y + 1 - 2.4 * u, 3), k + V(-l, y * 1.3 - 2 + 2 * u, 3)], [2.0, 3.2, 3.0, .9], 'scarf')
     c.blob(h((-1.4, -2.2, 7.0)), (1.8, 2.4, 1.4), 'skin', R=Hd); c.blob(h((-1.4, -5.4, 7.8)), 1.3, 'trim')
     s.face(h((6.6, .2, 4.6)), h((9.2, .2, -2.8)), hexc('2c1420'), hexc('1c1018'))
 
 
 def draw(p): return rig.render(p, BUILD, MATS, dress)
 def draw_dusk(p): return rig.render(p | dict(long=True), BUILD, DUSK, dress)
+def draw_low(p): return rig.render(p | dict(low='head', glass=True), BUILD, LOW, dress)
+def draw_splinter(p): return rig.render(p | dict(low='head', glass=True), BUILD, SPLINTER, dress)
+def draw_salt(p): return rig.render(p | dict(low='salt', glass=True), BUILD, SPLINTER, dress)
 def draw_daybreak(p): return rig.render(p | dict(long=True, glass=True), BUILD, DAYBREAK, dress)
 
 

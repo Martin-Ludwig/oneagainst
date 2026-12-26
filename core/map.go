@@ -31,11 +31,12 @@ type Hearsay struct {
 
 // Stop is a small thing beside the road that can be looked at once.
 type Stop struct {
-	Before   string // the area it leads to, it is there once that one is open
-	At       Point  // where it lies beside the road
-	Touch    Point  // the middle of its button, which has to keep away from its neighbors
-	Hint     string // before anybody looked
-	Text     string // what there is to see
+	Before   string   // the area it leads to, it is there once that one is open
+	At       Point    // where it lies beside the road
+	Touch    Point    // the middle of its button, which has to keep away from its neighbors
+	Hint     string   // before anybody looked
+	Text     string   // what there is to see
+	More     []string // what comes after it, with every further look
 	Gold     int
 	Supplies int
 }
@@ -178,14 +179,15 @@ func (w *World) spot(key string) *Spot {
 // large button acts. The first buttons are the spots.
 type Map struct {
 	ButtonList
-	World *World
-	Spots []*Spot
-	Focus int     // the spot that is described
-	Next  *Spot   // where the story goes on, nil when it is over
-	Road  []Point // from the first spot to the last one
-	game  *Game
-	links []link
-	walk  walk
+	World  *World
+	Spots  []*Spot
+	Focus  int     // the spot that is described
+	Next   *Spot   // where the story goes on, nil when it is over
+	Turned int     // how much more there is to see at the stop was looked at
+	Road   []Point // from the first spot to the last one
+	game   *Game
+	links  []link
+	walk   walk
 }
 
 // link is a piece of road or a path between two spots.
@@ -292,7 +294,7 @@ func (m *Map) action() Button {
 		b.Disabled, b.Why = !g.Profile.MayEnter(*a), g.Profile.Needs(*a)
 	case s.Stop != nil:
 		b.Label, b.Do = textLook, m.look
-		b.Disabled, b.Why = g.Profile.Spot(s) == SpotFound, textLooked
+		b.Disabled, b.Why = g.Profile.Spot(s) == SpotFound && m.Turned >= len(s.Stop.More), textLooked
 	case s.Market:
 		b.Label, b.Do = textVisit, func() { g.showVillage(s, theBoard, back) }
 	case s.Host:
@@ -307,10 +309,27 @@ func (m *Map) action() Button {
 	return b
 }
 
-// look takes what there is at a stop.
+// Sight is what is written about the stop that is described: a hint until somebody looks.
+func (m *Map) Sight() string {
+	s := m.Spot()
+	switch {
+	case m.game.Profile.Spot(s) != SpotFound:
+		return s.Stop.Hint
+	case m.Turned > 0:
+		return s.Stop.More[m.Turned-1]
+	}
+	return s.Stop.Text
+}
+
+// look takes what there is at a stop. Whoever looks again sees the next thing.
 func (m *Map) look() {
 	s, g := m.Spot(), m.game
 	p := &g.Profile
+	if p.Spot(s) == SpotFound {
+		m.Turned++
+		m.layout()
+		return
+	}
 	p.Stops = append(p.Stops, s.Key)
 	p.Gold += s.Stop.Gold
 	p.Supplies += s.Stop.Supplies
@@ -393,7 +412,7 @@ func (m *Map) neighbor(in Input) int {
 }
 
 func (m *Map) focus(i int) {
-	m.Focus = i
+	m.Focus, m.Turned = i, 0
 	m.send()
 	m.layout()
 }

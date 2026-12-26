@@ -131,6 +131,12 @@ func (p *Profile) guideLater() []Entry {
 	if p.HasGems() {
 		texts = append(texts, guideGems)
 	}
+	if p.saw(lowArrival) {
+		texts = append(texts, guideTides)
+	}
+	if p.Presetting() {
+		texts = append(texts, guideHooks)
+	}
 	return written(texts)
 }
 

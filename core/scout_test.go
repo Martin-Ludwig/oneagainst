@@ -141,11 +141,14 @@ func TestHiringFinishesATask(t *testing.T) {
 	if p.State(s) != Found {
 		t.Fatalf("%s is not new", s.Name)
 	}
-	if p.Action() >= 0 {
-		t.Error("the pack only shows its skills, they are equipped elsewhere")
-	}
-	g.Update(Input{Confirm: true}, 0) // on to the way out
+	g.Update(Input{Confirm: true}, 0) // on to the button
+	g.Profile.Raw[a.ID] = 1
+	g.Profile.Scrap = imprintScrap
 	g.Update(Input{Confirm: true}, 0)
+	if g.Screen != Screen(p) || p.State(s) != InUse || g.Profile.Scrap != 0 {
+		t.Errorf("screen %T, %d scrap; want the skill equipped without leaving the pack", g.Screen, g.Profile.Scrap)
+	}
+	g.Update(Input{Confirm: true}, 0) // the way out comes next
 	if back != ScoutSteps {
 		t.Errorf("screen %T, want the one from before the pack", g.Screen)
 	}

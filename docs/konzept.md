@@ -73,8 +73,9 @@ Im Doc offen, so umgesetzt:
   | Midnight Tower | nichts |
   | Neon Alley | Cracked |
   | First Light | Burn |
+  | Silent Lake (dritte Welt) | Slow |
 
-  - Bleed, Slow, Weak, Blind, Hex, Regen, Haste, Veil, Decoy und Thorns lehrt noch niemand, sie warten auf spätere Akte. Ein neues Gebiet braucht dafür nur `Teaches` und einen Satz in `effectTexts`.
+  - Bleed, Weak, Blind, Hex, Regen, Haste, Veil, Decoy und Thorns lehrt noch niemand, sie warten auf spätere Akte. Ein neues Gebiet braucht dafür nur `Teaches` und einen Satz in `effectTexts`.
   - **Sparsam bleiben:** Geplant sind auf lange Sicht hunderte Akte in unterschiedlicher Länge. Zehn Effekte und sechs Edelsteine sind dafür wenig. Ein Akt bringt deshalb höchstens einen neuen Effekt oder einen Edelstein, viele Akte bringen keins von beiden und leben von neuen Gegnern, Skills und Kombinationen des Bekannten.
   - Gespeichert wird nichts Eigenes: Was man kann, ergibt sich aus den besiegten Bossen (`core/lesson.go`).
   - Skills, die auch ohne einen Effekt taugen, sind von Anfang an zu finden und tun nur den Rest (`sleepers` in `core/content.go`, mit eigenem Text). Lernt man den Effekt, können sie sofort mehr. Alle anderen warten („Not yet“) und liegen in keinem Pack.
@@ -86,7 +87,7 @@ Im Doc offen, so umgesetzt:
 - **Passiv** wirkt ein Skill schon durch das Ausrüsten. Passives löst nie anderes Passives aus.
 - **Lange Kämpfe:** Nach 25 s wird der Gegner alle 5 s 15 % stärker.
 
-**Gebiete:** Jedes Set hat ein Gebiet. Spielbar sind Green Meadow (Basic), Cinder Works (Fire), Jungle (Wild), Graveyard (Ritual), Midnight Tower (Clockwork) und Neon Alley (Neon). Die anderen sieben stehen als Daten bereit (`allAreas`), ihnen fehlen Landschaft und Figuren.
+**Gebiete:** Jedes Set hat ein Gebiet. Spielbar sind Green Meadow (Basic), Cinder Works (Fire), Jungle (Wild), Graveyard (Ritual), Midnight Tower (Clockwork) und Neon Alley (Neon), in der zweiten Welt Dusk Rooftops (Shadow), Glass Fair (Illusion) und The Mute Opera (Mesmer), in der dritten Mosswood (Forest), Broken Quarry (Earth), Silent Lake (Frost) und Thunder Mast (Storm).
 
 **Challenges:** Jedes Gebiet hat fünf, wie die Ziele eines Levels in Tony Hawk's Pro Skater. Man sieht sie vor dem Start und kann mehrere in einem Lauf schaffen.
 
@@ -155,6 +156,16 @@ Dazu gehören Bilder: die Karte (ein Maler wie `art/map_dusk.py`, angemeldet in 
 - Gemessen: 33 s langsam, 24 s durchschnittlich, 20 s gut, alle gewinnen 60 von 60.
 - Danach steht der ganze Name auf dem Schiff (`Profile.Named`).
 
+**Gezeiten (Achtung, ab hier verrät es die dritte Welt):** `World.Tides` schaltet eine Uhr ein (`core/tide.go`), die Flut und Ebbe abwechselt, für beide Kämpfer gleich. Bei Flut laden alle Balken schneller, bei Ebbe treffen große Züge härter (`tideHeavy`). Es zählt der Moment, in dem der Zug landet: Eine Marke im Ring zeigt, wann es umschlägt. Die Uhr läuft nur im Kampf und über die Gegner hinweg weiter. Jeder Boss geht anders damit um (`waits`, `drifts` und die Drachen des Captains, in `core/library.go`).
+
+**Loadouts:** Ab dem Sieg über den zweiten Boss der dritten Welt (`hooksAfter`) hält „Loadouts“ unter Equipment sechsmal vier Skills fest (`core/preset.go`, `rack.go`): speichern, laden, umbenennen, löschen. Namen werden aus Skills und Effekten gewählt, weil das RG 35 keine Tastatur hat. Gespeichert wird der Schlüssel des Namens.
+
+**Tat in einer Szene (`Slide.Button`):** Eine Seite kann auf einen Knopf warten, der etwas tut („Say it“). „Skip“ hält dort an. **Mehr zu lesen (`Stop.More`):** Ein Haltepunkt zeigt bei jedem „Look“ den nächsten Satz.
+
+**Finale der dritten Welt:** Jeder große Zug, der trifft, füllt einen von acht Eimern (`TubBuckets`, `tub.go`, Bilder aus `art/buckets.py`). Gemessen: 23 s durchschnittlich, 18 s gut, langsame Spieler gewinnen 40 von 40.
+
+**Bilder der dritten Welt:** Landschaften `art/scene_low.py` mit Material aus `art/tide.py` und Dingen am Rand aus `art/shore.py`, Karte `art/map_low.py`, Standbilder `art/story_low.py`, Symbole des Finales `art/skillicons_puddle.py`. `LOW=<Teil> node art/shots/shoot.js dist/web /tmp/shots art/shots/low.js` geht alles durch.
+
 **Schlafen:** Gegner der zweiten Welt fallen nicht um, sie schlafen ein (Animation `nap`). Der Night Mayor schläft bei halben HP kurz ein, und ein Treffer mit genug Schaden weckt ihn (`NapHit`, `core/twist.go`).
 
 **Fortschritt einer Welt (seit 0.41.0):** Ist das Finale geschafft, steht auf der Karte unter dem Namen der Welt, wie viel Prozent man hat (`Profile.Completion`). Daneben stehen Achievements und Skills einzeln, wie „3/6“. Die eine Hälfte der Prozente sind die gefundenen Skills der Welt, die andere ihre Achievements, jedes so weit, wie es gekommen ist. Die Challenges zählen dadurch über „Nothing Left“ mit. Es wird abgerundet, 100 % heißt also wirklich alles. Skills mit Effekten aus späteren Welten zählen nicht (`World.lore`), damit eine fertige Welt fertig bleibt.
@@ -220,7 +231,7 @@ Dazu gehören Bilder: die Karte (ein Maler wie `art/map_dusk.py`, angemeldet in 
 - **Geschichten (seit 0.30.0):** `Tales` in `core/content.go` sind Quests, die zusammengehören. Jede Person erzählt eine, Teil für Teil und nur einmal (`Profile.Told`). Eine der drei Quests am Brett ist immer eine alltägliche, daneben hängen höchstens zwei Teile. Als Nächstes kommt, wer bisher am wenigsten erzählt hat. Rauten auf der Karte zeigen den Teil. Am Ende eines Teils steht statt der Quest ein Dank (`Quest.Thanks`), bis man ihn wegdrückt, die Belohnung ist da schon gespeichert.
 - **Gerede:** Was man beim Hereinkommen hört (`Spot.News`), richtet sich nach dem letzten Erfolg, zu dem dort jemand etwas zu sagen hat. Gibt es mehrere Sätze, wechseln sie mit jedem besiegten Gegner. `TestVillageTextsFit` prüft, ob alle Texte des Dorfs passen.
 - **Schmied:** alles, was „Equipment“ kann, dazu „Improve“. Jedes Stück lässt sich dreimal verbessern, seine Eigenschaft steigt von 5 auf 7, 9 und 11 %. Preise: 60, 120 und 200 Gold mit 3, 5 und 8 Schrott (`Improvements`). In der Simulation hilft das den langsamen Spielern (Siege in 40 Läufen ohne, mit einer und mit drei Verbesserungen aller Stücke: Jungle 11, 23, 32, Midnight Tower 16, 29, 37, Neon Alley 5, 7, 19). Durchschnittliche gewinnen auch ohne.
-- **Wo man die Ausrüstung ändert:** am Schiff und beim Schmied, nicht mehr im Startmenü. Eine geöffnete Dose zeigt neue Skills nur und sagt, wo man sie freischaltet und anlegt.
+- **Wo man die Ausrüstung ändert:** am Schiff und beim Schmied, nicht mehr im Startmenü. Ein neuer Skill lässt sich weiter direkt im geöffneten Pack anlegen.
 - Ansehen: `art/shots/village.js`. Bild: `art/village.py`.
 
 **Training:** eigenes Loadout mit allen Skills, deren Effekte man kennt, und voller Kraft. Die Puppe holt alle 5 s langsam aus (Blutung für den Helden, Rage für sich), damit man Unterbrechen, Schutz, Reinigen und Entfernen ausprobieren kann.
@@ -238,7 +249,7 @@ Dazu gehören Bilder: die Karte (ein Maler wie `art/map_dusk.py`, angemeldet in 
   - Ein neuer Ort braucht 76 x 76 Pixel ohne Überlappung, das prüft `TestButtonsAreLargeEnough`. `Way` sind Biegungen des Wegs. Zwischen den Welten blättert man mit L und R oder den Pfeilen am Titel, sobald eine zweite erreicht ist (`Profile.worlds`).
   - Ansehen: `art/shots/map.js`.
 - Vorräte kauft man dort, wo sie fehlen: auf dem letzten Halt vor dem Gebiet, neben Start. Fehlen welche, ist der Kauf schon ausgewählt.
-- „Continue“ im geöffneten Booster-Pack führt dorthin zurück, wo man vorher war.
+- Neue Skills rüstet man direkt im geöffneten Booster-Pack aus. „Continue“ führt dorthin zurück, wo man vorher war.
 - Jeder Druck bekommt eine Antwort: Ein Hinweis oben sagt, was passiert ist oder was fehlt, in einem kurzen Satz ohne angehängte Erklärung (Vorgabe). Material und Gold kosten nur Buttons, auf denen der Preis steht.
 - Nach einem Lauf, gewonnen oder verloren, kommt man zu diesem Gebiet zurück. Nur nach dem ersten Sieg über einen Boss kommt die Karte, denn dort geht die Geschichte weiter.
 - Das Ergebnis zeigt den Rang mit seinem Fortschritt und was ein neuer Rang öffnet (`Profile.risen`). Sind alle offenen Bosse besiegt, sagt die Karte, welcher Rang weiterhilft (`Profile.Waits`).

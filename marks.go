@@ -33,4 +33,7 @@ var marks = map[string]mark{
 	"house":     {729, 15, 14},
 	"book":      {757, 19, 15},
 	"ribbon":    {785, 17, 15},
+	"wave":      {813, 16, 12},
+	"anchor":    {841, 15, 16},
+	"hook":      {869, 13, 17},
 }

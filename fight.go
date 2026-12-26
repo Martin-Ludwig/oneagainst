@@ -26,6 +26,9 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	if r.Hall != nil { // the lamps go on for everybody who wakes
 		view.morning = approach(view.morning, float32(r.Hall.Awake())/core.HallSeats, 2.5, rl.GetFrameTime())
 		progress = view.morning
+	} else if view.here.crowd == "buckets" { // and here for every bucket
+		view.morning = approach(view.morning, float32(r.Buckets())/core.TubBuckets, 2.5, rl.GetFrameTime())
+		progress = view.morning
 	} else if r.Area.Duel { // it is always the same hour, but the sky shows what the foe has sold of it
 		view.morning = approach(view.morning, r.Enemy.Morning(), 2.5, rl.GetFrameTime())
 		progress = view.morning
@@ -52,6 +55,9 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	h.greeting, h.gallery = r.Intro > 0, r.Hall != nil
 	if r.Hall != nil {
 		view.audience(r.Hall, h)
+	}
+	if view.here.crowd == "buckets" {
+		view.buckets(r)
 	}
 	h.duel(view, hero, foe, r.Enemy.Overtime, g.Profile.Rank == 1)
 	if r.Hall != nil {
@@ -91,8 +97,10 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 						h.text(r.Night.Name, heroX, 78, 2, 0.5, with(gold, show))
 					}
 				}
-				if !calls(foe) || foe.Last.Age > calloutShown { // its first move is named in the same place
-					h.text(foe.Name, foeX, max(view.dial().top-46, 43), 3, 0.5, with(ivory, show))
+				top := view.dial().top - 46
+				moves := calls(foe) && foe.Last.Age <= calloutShown || top < 43 && foe.LoadsBig()
+				if !moves { // its first move is named in the same place
+					h.text(foe.Name, foeX, max(top, 43), 3, 0.5, with(ivory, show))
 				}
 			}
 		}
@@ -107,8 +115,12 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	if e := &r.Enemy; e.Late && e.Since < morningShown && !r.Fleeing() {
 		h.text(core.TextMorning, heroX, 54, 3*pop(e.Since), 0.5, with(gold, 4*(1-float32(e.Since)/float32(morningShown))))
 	} else if t := r.Twist; t.Shown() && !r.Fleeing() {
-		z := 2 * pop(t.Age)
-		h.text(t.Text, onLeft(t.Text, z), under, z, 0.5, with(gold, 4*(1-float32(t.Age)/float32(core.TwistShown))))
+		z, c := 2*pop(t.Age), with(gold, 4*(1-float32(t.Age)/float32(core.TwistShown)))
+		if wide := float32(290); textWidth(t.Text, 2) > wide { // the right half belongs to the calls of the foe
+			h.paragraph(t.Text, heroX, under, 2, 0.5, wide, c)
+		} else {
+			h.text(t.Text, onLeft(t.Text, z), under, z, 0.5, c)
+		}
 	} else if r.Enemy.Asleep > 0 && !r.Fleeing() {
 		hint := fmt.Sprintf(core.TextAsleep, core.NapHit)
 		h.text(hint, onLeft(hint, 2), 58, 2, 0.5, gold)
@@ -124,6 +136,10 @@ func (h *hud) words(r *core.Run) {
 	box(0, top, screenWidth, screenHeight-top, with(ink, 0.9))
 	box(0, top, screenWidth, 2, with(gold, 0.7))
 	in := smooth(float32(r.Words.Age) / float32(200*time.Millisecond))
+	if r.Words.Button() != "" {
+		h.deed(r.Buttons[0])
+		return
+	}
 	who, line := r.Words.Line()
 	h.text(who, 28, top+16, 3, 0, voiceColor(who, ivory))
 	h.paragraph(line, 28, top+54, 3, 0, 584, with(ivory, in))
@@ -133,6 +149,19 @@ func (h *hud) words(r *core.Run) {
 		h.key("B", 624, 36)
 	}
 	h.mark("onward", 610, 466+3*pulse(0.7), 2, solid, with(ivory, in))
+}
+
+// deed is the only button there is when the story waits for the player.
+func (h *hud) deed(b core.Button) {
+	a := b.Area
+	x, y, w, height := float32(a.X), float32(a.Y), float32(a.W), float32(a.H)
+	if !b.Disabled {
+		h.shine(x+w/2, y+height/2, w*1.3, height*2, with(gold, 0.25+0.2*pulse(1)))
+	}
+	h.action(b.Label, a, true)
+	if h.keys {
+		h.key("A", x+w, y+8)
+	}
 }
 
 // onLeft is the middle of a line above the hero that does not leave the screen.
@@ -210,6 +239,7 @@ func (h *hud) duel(view *scene, hero, foe *core.Fighter, overtime int, names boo
 	if foe.Alive() {
 		d := view.dial()
 		h.ring(d, hero)
+		h.tide(hero)
 		h.counter(d, hero)
 		h.intent(d, foe, hero)
 		h.health(foe, foeX)
@@ -221,8 +251,8 @@ func (h *hud) duel(view *scene, hero, foe *core.Fighter, overtime int, names boo
 	}
 	h.health(hero, heroX)
 	h.statuses(&h.hero, hero, heroX-122, -1)
-	h.hits(hero, heroX, -1)
-	h.hits(foe, foeX+view.dial().r-88, 1) // beside a large body, too
+	h.hits(hero, foe, heroX, -1)
+	h.hits(foe, hero, foeX+view.dial().r-88, 1) // beside a large body, too
 	h.verdict(hero, foe, foeX+84)
 	h.verdict(foe, hero, heroX-84)
 	h.callout(hero, heroX, 132, 4)
@@ -285,7 +315,7 @@ func pop(age time.Duration) float32 {
 
 // hits lets the latest changes of HP jump out of a figure. The numbers of a
 // move that hits several times come one after the other.
-func (h *hud) hits(f *core.Fighter, x, side float32) {
+func (h *hud) hits(f, by *core.Fighter, x, side float32) {
 	for _, hit := range f.Hits {
 		if hit.Age < 0 {
 			continue
@@ -303,6 +333,9 @@ func (h *hud) hits(f *core.Fighter, x, side float32) {
 				c = color
 			}
 		} else {
+			if by.Last.Heavy && hit.HP < 0 && hit.Age <= by.Last.Age { // with the weight of the low tide
+				z, c = z*1.3, lowWater
+			}
 			z *= pop(hit.Age)
 		}
 		away += 34 * float32(hit.Nth%3)
@@ -442,6 +475,7 @@ func (h *hud) ring(d dial, f *core.Fighter) {
 		if m.Big {
 			size, edge = 48, 3
 		}
+		h.turn(d, f)
 		h.framed(m.Skill, m.Stage, x, y, size, edge, c, rl.White)
 	}
 
@@ -468,6 +502,67 @@ func (h *hud) ring(d dial, f *core.Fighter) {
 			}
 			box(x-4, y-4+e*e*70, 8, 8, with(c, 1-e))
 		}
+	}
+}
+
+// The colours of high and low tide. One is much lighter than the other, and their signs
+// have different shapes, so nobody has to tell them apart by color.
+var (
+	highWater = rl.Color{R: 150, G: 224, B: 255, A: 255}
+	lowWater  = rl.Color{R: 255, G: 158, B: 64, A: 255}
+)
+
+func water(low bool) (sign string, c rl.Color) {
+	if low {
+		return "anchor", lowWater
+	}
+	return "wave", highWater
+}
+
+// tide is the clock of the tides between the fighters. It empties until the tide turns,
+// and in the last second it shows in turns what comes next.
+func (h *hud) tide(f *core.Fighter) {
+	const x, y, r = 320, 236, 21
+	t := f.Tide
+	if t == nil {
+		return
+	}
+	low := t.Low
+	if t.Turns() && pulse(3) > 0.5 {
+		low = !low
+	}
+	sign, c := water(low)
+	z := pop(t.Age)
+	at := rl.Vector2{X: x, Y: y}
+	rl.DrawCircleV(at, (r+7)*z, with(ink, 0.85))
+	rl.DrawRing(at, r*z, (r+4)*z, -90, 270, 40, with(locked, 0.6))
+	_, now := water(t.Low)
+	rl.DrawRing(at, r*z, (r+4)*z, -90, -90+360*t.Share(), 40, now)
+	h.mark(sign, x, y+marks[sign].h, 2, solid, c)
+	const named = 900 * time.Millisecond
+	if t.Age < named {
+		name := core.TextHighTide
+		if t.Low {
+			name = core.TextLowTide
+		}
+		h.text(name, x, y-50, 2, 0.5, with(now, 4*(1-float32(t.Age)/float32(named))))
+	}
+}
+
+// turn marks in the ring where the tide will change before a big move lands, and that
+// the move will be heavy.
+func (h *hud) turn(d dial, f *core.Fighter) {
+	if f.Tide == nil || !f.Bar.Move.Big {
+		return
+	}
+	if at, ok := f.TurnsAt(); ok {
+		_, c := water(!f.Tide.Low)
+		d.arc(d.r, at-0.008, at+0.008, 26, ink)
+		d.arc(d.r, at-0.004, at+0.004, 22, c)
+	}
+	if f.LandsLow() {
+		x, y := d.at(f.Bar.Progress(), d.r+40)
+		h.mark("anchor", x, y+16, 2, solid, lowWater)
 	}
 }
 
@@ -525,6 +620,9 @@ func (h *hud) intent(d dial, f, hero *core.Fighter) {
 			color = rl.White
 		}
 		h.framed(m.Skill, m.Stage, x, y, 56, 4, color, rl.White)
+		if f.LandsLow() { // it will hit harder
+			h.mark("anchor", x+30, y+38, 2, solid, lowWater)
+		}
 		name := m.Name
 		if m.Sells() {
 			if name = core.TextOnce; p >= 0.5 {

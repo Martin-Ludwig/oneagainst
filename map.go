@@ -130,6 +130,14 @@ var mapLives = map[string]struct {
 			{126, 290, 80, 0.6, rl.Color{R: 255, G: 200, B: 110, A: 255}},
 		},
 	},
+	"low": {
+		smoke: []rl.Vector2{{X: 152, Y: 156}, {X: 208, Y: 150}}, drift: 26,
+		lights: []mapLight{
+			{32, 56, 130, 0.35, rl.Color{R: 255, G: 240, B: 160, A: 255}},
+			{444, 262, 150, 1.3, rl.Color{R: 190, G: 170, B: 255, A: 255}},
+			{302, 250, 90, 0.5, rl.Color{R: 190, G: 240, B: 255, A: 255}},
+		},
+	},
 }
 
 type mapLight struct {
@@ -336,9 +344,9 @@ func (h *hud) mapBar(p *core.Profile, m *core.Map) {
 	h.text(s.Title(), title, 402, 3, 0, ivory)
 	switch {
 	case s.Stop != nil && p.Spot(s) == core.SpotFound:
-		h.paragraph(s.Stop.Text, 18, 432, 2, 0, 350, ivory)
+		h.paragraph(m.Sight(), 18, 432, 2, 0, 350, ivory)
 	case s.Stop != nil:
-		h.paragraph(s.Stop.Hint, 18, 432, 2, 0, 350, amber)
+		h.paragraph(m.Sight(), 18, 432, 2, 0, 350, amber)
 	case s.Soon:
 		h.paragraph(core.TextMoreToCome, 18, 432, 2, 0, 350, amber)
 	case a == nil && s.Town():

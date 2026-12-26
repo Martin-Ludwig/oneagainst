@@ -116,6 +116,7 @@ const (
 	doSell           = "sell"   // takes a called skill away and makes a shield of it
 	doRewind         = "rewind" // gives both the HP they had some seconds ago
 	doHold           = "hold"   // while the move is in the bar, the foe loses so much energy every second
+	doFlood          = "flood"  // starts a whole high tide at once
 	doSpeedCooldowns = "speed_cooldowns"
 	doModify         = "modify" // only for passives that always work
 )
@@ -225,6 +226,11 @@ func (m *Move) Rewinds() bool {
 // Holds reports whether m drains the foe as long as it is in the bar.
 func (m *Move) Holds() bool {
 	return m.does(func(e Effect) bool { return e.Do == doHold })
+}
+
+// Floods reports whether m brings the high tide.
+func (m *Move) Floods() bool {
+	return m.does(func(e Effect) bool { return e.Do == doFlood })
 }
 
 // Kept reports whether m is what a boss keeps for the second half of its fight.

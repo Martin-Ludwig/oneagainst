@@ -91,7 +91,11 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 	chain := &f.Chains[i]
 	m := chain.Next()
 	list, factor := f.read(m, foe, early), f.factor(foe)
-	l := Landing{Move: m, Early: early}
+	low := f.low()
+	if m.Big && low {
+		factor = factor * (100 + tideHeavy) / 100
+	}
+	l := Landing{Move: m, Early: early, Heavy: m.Big && low}
 	if f.follows(f.Waiting, m, foe, early) {
 		l.Followed = f.Waiting
 	}
@@ -111,7 +115,7 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 	}
 
 	f.Energy = addEnergy(f.Energy, m.Energy)
-	hit, broke := false, false
+	hit, broke, slowed := false, false, foe.Has(Slow) > 0
 	for _, t := range list {
 		if t.aims() && l.Missed {
 			continue
@@ -165,6 +169,19 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 	}
 	if m.Big && !l.Missed {
 		d.Big++
+		if slowed && l.Damage > 0 && !foe.Alive() {
+			d.Cold++
+		}
+	}
+	if early && f.high() {
+		d.Light++
+	}
+	if low && l.Damage > 0 {
+		d.Knocks++
+		if m.Big {
+			d.Heavy++
+			d.Knocks += bigKnock - 1
+		}
 	}
 	for _, loud := range [...]bool{early, broke, m.Big && !l.Missed, l.Followed != nil} {
 		if loud {
@@ -225,6 +242,10 @@ func (f *Fighter) do(t todo, foe *Fighter) {
 	case doSell:
 		if foe.sold() {
 			f.give(Shield, t.Amount, f)
+		}
+	case doFlood:
+		if f.Tide != nil {
+			f.Tide.flood()
 		}
 	case doRewind:
 		f.rewind(foe)

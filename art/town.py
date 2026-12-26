@@ -7,7 +7,7 @@ three in a row, and the game draws them on it.
 import os, sys
 import numpy as np
 from PIL import Image
-import story, story_dusk, map as chart
+import story, story_dusk, story_low, map as chart
 from story import place, dark, champion
 from stage import Stage, hx
 from clock import drum
@@ -77,7 +77,7 @@ def millstead():
     stand(s, person('coat', 'flour'), 346, 312, shadow=.4); s.sprite(*champion('rest', 1), 222, 312, shadow=.4); dark(s, 336, 392, .13); return s
 
 
-TOWNS = dict(millstead=millstead, eventide=story_dusk.town_eventide)
+TOWNS = dict(millstead=millstead, eventide=story_dusk.town_eventide, drydock=story_low.town_drydock)
 
 
 def save(a, name, colours=128):
@@ -85,7 +85,7 @@ def save(a, name, colours=128):
 
 
 if __name__ == '__main__':
-    for n in sys.argv[1:] or ('millstead', 'eventide'):
+    for n in sys.argv[1:] or TOWNS:
         im = Image.fromarray((np.clip(TOWNS[n]().a, 0, 1) * 255).round().astype(np.uint8)).resize((320, 240), Image.BOX).convert('RGBA')
         if n == 'millstead':
             tall = Image.new('RGBA', (320, 440)); tall.paste(im); im = tall

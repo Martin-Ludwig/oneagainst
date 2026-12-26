@@ -103,6 +103,10 @@ LIDS = {
     'shadow': ('141030 221a48 382a68 58408c 8464b0 b89cd4', R('4c2834 8c4c30 d09038 f8cc58 fff8c0 ffffff')),
     'illusion': ('123048 1c4c6c 2c7090 4ca0b8 84d0d8 d0f8f4', R('6c2460 b04488 f07cc0 ffb8e0 fff0fc ffffff')),
     'mesmer': ('24103c 3c1c60 5c2c8c 8444b8 b47cdc e4c4f8', R('4c1034 841c44 c0304c ec6460 ffb494 ffe8d8')),
+    'forest': ('10281c 1c4430 2c6844 4c9058 84bc6c ccec9c', R('4c3018 7c5424 b48438 e0b860 f8e498 ffffff')),
+    'earth': ('38241c 5c3c28 8c6040 b88c5c dcb888 f8e4c0', R('6c2020 a83830 e0583c ff9068 ffc8a0 fff0e0')),
+    'frost': ('14285c 24488c 4478bc 7cb0e0 b4dcf4 ecfcff', TIN),
+    'storm': ('14143c 28285c 444484 6c6cb0 a4a0d8 dcd8f8', R('6c4c0c a87c14 e8b828 ffe04c fff49c ffffff')),
     '': ('2a2c34 444850 646a72 868e94 aab2b4 dce2e0', TIN),
 }
 
@@ -173,10 +177,32 @@ def bubble(u, v):
     return '6c2c90', [(round_(0) | tail(0), '2c1040'), (round_(1.7) | tail(1.2), 'fff4e8'), (round_(1.7) & (v > 2.6), 'dcc4e0')]
 
 
+def mushroom(u, v):
+    """It wears a hat, like everybody on Low Tide."""
+    cap = (((u / 12.4) ** 2 + ((v + 1) / 11) ** 2) < 1) & (v < 1); stem = (abs(u) < 5.2 + v * .1) & (v >= 0) & (v < 12); spots = oval(u, v, -5, -5, 2.6, 2.2) | oval(u, v, 3.6, -7, 2.4, 1.8) | oval(u, v, 7, -2, 1.8, 1.6)
+    return 'd8ecb0', [(stem, 'fcf0d4'), (stem & (u < -2.6), 'd0b898'), (cap, 'd03c3c'), (cap & (u < -7), '8c2030'), (spots, 'fff4e0'), (oval(u, v, -2, 5, 1, 1.5) | oval(u, v, 2, 5, 1, 1.5), '2c1620'), (seg(u, v, (-1.6, 8.4), (1.6, 8.4), .7), '8c3444')]
+
+
+def shovel(u, v):
+    """A shovel in front of a hole with straight walls."""
+    return 'f4dcb0', [((abs(u) < 11.6) & (v > 6) & (v < 11.6), '6c3c28'), ((abs(u) < 9.4) & (v > 7.4) & (v < 11.6), '3c2030'), (seg(u, v, (5.6, -10.4), (-1.6, 1.6), 1.5), 'a86c3c'), (seg(u, v, (2.6, -12), (8.6, -8.4), 1.4), '6c3c28'), (seg(u, v, (-2, 2.4), (-5.4, 8), 4.4, 2.6), '9098b0'), (seg(u, v, (-3, 2), (-6.4, 7), 1.2, .8), 'e8ecf4')]
+
+
+def flake(u, v):
+    r, a = np.hypot(u, v), np.arctan2(v, u); k = np.abs((a + np.pi / 6) % (np.pi / 3) - np.pi / 6); x, y = r * np.cos(k), r * np.sin(k)
+    arm = (y < 1.3) & (x < 12.6) | (np.abs(y - (x - 6.4) * .8) < 1.2) & (x > 6.4) & (x < 10.4); return '34589c', [(arm, 'ffffff'), (arm & (u < 0) & (v > 0), 'b4dcf4'), (r < 2.4, '8cd0f4')]
+
+
+def umbrella(u, v):
+    """Open, because it always rains up there."""
+    top = ((u / 12.6) ** 2 + ((v + 1) / 10) ** 2 < 1) & (v < -1 + 1.6 * np.abs(np.sin(u * .75))); hook = (np.abs(np.hypot(u + 2.6, v - 8.6) - 2.6) < .9) & (v > 8.6)
+    return '3c3c78', [((np.abs(u) < .9) & (v > -12.6) & (v < 9), 'd0b080'), (hook, 'd0b080'), (top, 'ffd84c'), (top & (np.abs(u) > 4.2), 'e08c38'), (top & (np.abs(u) > 8.6), 'ffd84c'), *[(seg(u, v, (x, y), (x - 1, y + 2.6), .7), '9cc0f8') for x, y in ((-9, 5), (6, 4), (10, 8), (-7, 10), (5, 10))]]
+
+
 def smile(u, v): return 'e6d8ba', [(oval(u, v, -4, -3, 1.8, 2.4) | oval(u, v, 4, -3, 1.8, 2.4), '3a2a44')]
 
 
-STICKERS = {'basic': hopper, 'fire': flame, 'wild': paw, 'ritual': bell, 'clockwork': cog, 'neon': bolt, 'shadow': nightcap, 'illusion': mask, 'mesmer': bubble, '': smile}
+STICKERS = {'basic': hopper, 'fire': flame, 'wild': paw, 'ritual': bell, 'clockwork': cog, 'neon': bolt, 'shadow': nightcap, 'illusion': mask, 'mesmer': bubble, 'forest': mushroom, 'earth': shovel, 'frost': flake, 'storm': umbrella, '': smile}
 
 
 def lid(name):

@@ -1,6 +1,7 @@
 package core
 
 import (
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -10,12 +11,13 @@ import (
 // somebody says it.
 func TestWordsAreWellFormed(t *testing.T) {
 	for _, a := range Places() {
-		if len(a.Words) > 5 {
-			t.Errorf("%s: %d lines keep the player waiting", a.Place, len(a.Words))
+		lines := slices.DeleteFunc(slices.Clone(a.Words), func(l string) bool { return Words{Lines: []string{l}}.Button() != "" })
+		if len(lines) > 5 {
+			t.Errorf("%s: %d lines keep the player waiting", a.Place, len(lines))
 		}
-		for _, line := range a.Words {
+		for _, line := range lines {
 			who, said, ok := strings.Cut(line, ": ")
-			if !ok || said == "" || who != HeroName && who != textShip && who != a.Boss.Name {
+			if !ok || said == "" || who != HeroName && who != PartnerName && who != textShip && who != a.Boss.Name {
 				t.Errorf("%s: %q, but who says it?", a.Place, line)
 			}
 		}

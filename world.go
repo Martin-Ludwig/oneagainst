@@ -8,7 +8,7 @@ import rl "github.com/gen2brain/raylib-go/raylib"
 
 // scenery is how an area looks.
 type scenery struct {
-	crowd  string         // the picture of an audience, maybe none
+	crowd  string         // the picture of an audience or of its buckets, maybe none
 	layers string         // its pictures are <layers>_far, _mid, _ground, _near, _rays and _lava
 	light  [2]rl.Color    // on the sky and on the ground, for those that borrow their layers
 	day    [3][2]rl.Color // the same light from the first stage to the boss
@@ -245,6 +245,91 @@ var sceneries = map[string]scenery{
 			{count: 8, vx: -3, vy: -2, size: 4, color: rl.Color{R: 255, G: 214, B: 150, A: 255}, glows: true, flicker: 1.4}, // the small lamps
 		},
 	},
+	"Mosswood": {
+		layers: "moss", early: rl.Vector2{X: 26, Y: 286}, light: [2]rl.Color{rl.White, rl.White},
+		day: [3][2]rl.Color{ // it gets darker the deeper one walks
+			{{R: 255, G: 250, B: 234, A: 255}, {R: 255, G: 250, B: 240, A: 255}},
+			{{R: 224, G: 248, B: 224, A: 255}, {R: 224, G: 244, B: 220, A: 255}},
+			{{R: 184, G: 220, B: 216, A: 255}, {R: 188, G: 220, B: 204, A: 255}},
+		},
+		night:  rl.Color{R: 32, G: 60, B: 76, A: 255},
+		rays:   [2]float32{0.7, 0.4},
+		flower: "anemone", petals: [2]rl.Color{{R: 255, G: 144, B: 188, A: 255}, {R: 200, G: 72, B: 128, A: 255}},
+		bloom: rl.Color{R: 255, G: 160, B: 200, A: 255}, soul: rl.Color{R: 192, G: 255, B: 176, A: 255},
+		tufts: "moss", bend: 1, stiff: [4]bool{1: true, 2: true, 3: true}, stands: mossStands,
+		air: []weather{
+			{count: 18, vx: -5, vy: -9, size: 4, color: rl.Color{R: 208, G: 255, B: 240, A: 255}, glows: true, flicker: 1.6}, // bubbles that think there is still water
+			{count: 9, vx: -11, vy: 15, size: 2.4, color: rl.Color{R: 144, G: 192, B: 96, A: 255}},                           // leaves
+		},
+	},
+	"Broken Quarry": {
+		layers: "quarry", early: rl.Vector2{X: 614, Y: 286}, light: [2]rl.Color{rl.White, rl.White},
+		day: [3][2]rl.Color{ // the evening comes down the steps
+			{{R: 255, G: 246, B: 234, A: 255}, {R: 255, G: 250, B: 240, A: 255}},
+			{{R: 255, G: 228, B: 210, A: 255}, {R: 255, G: 232, B: 220, A: 255}},
+			{{R: 244, G: 180, B: 168, A: 255}, {R: 236, G: 192, B: 184, A: 255}},
+		},
+		night:  rl.Color{R: 72, G: 60, B: 104, A: 255},
+		rays:   [2]float32{0.5, 0.9},
+		flower: "buoy", petals: [2]rl.Color{{R: 255, G: 128, B: 112, A: 255}, {R: 248, G: 240, B: 224, A: 255}},
+		bloom: rl.Color{R: 255, G: 208, B: 128, A: 255}, soul: rl.Color{R: 255, G: 220, B: 160, A: 255},
+		tufts: "works", stiff: [4]bool{true, true, true, true}, stands: quarryStands,
+		air: []weather{
+			{count: 22, vx: -14, vy: 3, size: 2.4, color: rl.Color{R: 255, G: 232, B: 200, A: 255}},                         // dust of the stones
+			{count: 8, vx: -9, vy: -3, size: 4, color: rl.Color{R: 255, G: 216, B: 144, A: 255}, glows: true, flicker: 1.4}, // and the sun in it
+		},
+	},
+	"Silent Lake": {
+		layers: "lake", early: rl.Vector2{X: 26, Y: 286}, light: [2]rl.Color{rl.White, rl.White},
+		day: [3][2]rl.Color{ // the sky gets brighter, the ice darker
+			{{R: 240, G: 248, B: 255, A: 255}, {R: 244, G: 250, B: 255, A: 255}},
+			{{R: 216, G: 236, B: 255, A: 255}, {R: 224, G: 240, B: 255, A: 255}},
+			{{R: 192, G: 204, B: 255, A: 255}, {R: 204, G: 216, B: 255, A: 255}},
+		},
+		night:  rl.Color{R: 24, G: 44, B: 100, A: 255},
+		rays:   [2]float32{0.5, 1},
+		flower: "rime", petals: [2]rl.Color{{R: 216, G: 244, B: 255, A: 255}, {R: 112, G: 176, B: 224, A: 255}},
+		bloom: rl.Color{R: 160, G: 228, B: 255, A: 255}, soul: rl.Color{R: 184, G: 240, B: 255, A: 255},
+		tufts: "shards", stiff: [4]bool{true, true, true, true}, stands: lakeStands,
+		air: []weather{
+			{count: 40, vx: -13, vy: 22, size: 2.6, color: rl.Color{R: 240, G: 250, B: 255, A: 255}},                        // snow
+			{count: 10, vx: -4, vy: 6, size: 5, color: rl.Color{R: 144, G: 255, B: 224, A: 255}, glows: true, flicker: 1.2}, // the light of the north
+		},
+	},
+	"Thunder Mast": {
+		layers: "mast", early: rl.Vector2{X: 614, Y: 286}, light: [2]rl.Color{rl.White, rl.White},
+		day: [3][2]rl.Color{ // the cloud closes in
+			{{R: 240, G: 236, B: 255, A: 255}, {R: 244, G: 240, B: 255, A: 255}},
+			{{R: 220, G: 216, B: 248, A: 255}, {R: 224, G: 220, B: 248, A: 255}},
+			{{R: 196, G: 188, B: 240, A: 255}, {R: 204, G: 196, B: 236, A: 255}},
+		},
+		night:  rl.Color{R: 44, G: 40, B: 96, A: 255},
+		rays:   [2]float32{0.6, 0.4},
+		flower: "lantern", petals: [2]rl.Color{{R: 255, G: 232, B: 144, A: 255}, {R: 140, G: 128, B: 208, A: 255}},
+		bloom: rl.Color{R: 255, G: 224, B: 128, A: 255}, soul: rl.Color{R: 255, G: 240, B: 160, A: 255},
+		tufts: "deck", stiff: [4]bool{true, true, true, true}, stands: mastStands,
+		air: []weather{
+			{count: 60, vx: -90, vy: 420, size: 1, color: rl.Color{R: 168, G: 176, B: 232, A: 255}, streak: 12},                        // rain
+			{count: 6, vx: -26, size: 80, color: rl.Color{R: 96, G: 92, B: 144, A: 255}, glows: true, flicker: 0.5, low: 240, flat: 3}, // the cloud itself
+		},
+	},
+	"Bath Time": {
+		crowd: "buckets", layers: "bath", early: rl.Vector2{X: 26, Y: 286}, light: [2]rl.Color{rl.White, rl.White},
+		day: [3][2]rl.Color{ // it gets lighter with everything that comes back
+			{{R: 220, G: 208, B: 244, A: 255}, {R: 228, G: 216, B: 244, A: 255}},
+			{{R: 244, G: 224, B: 240, A: 255}, {R: 244, G: 228, B: 236, A: 255}},
+			{{R: 255, G: 244, B: 236, A: 255}, {R: 255, G: 246, B: 240, A: 255}},
+		},
+		night:  rl.Color{R: 52, G: 44, B: 104, A: 255},
+		rays:   [2]float32{0.5, 1},
+		flower: "bubble", petals: [2]rl.Color{{R: 255, G: 255, B: 255, A: 255}, {R: 255, G: 192, B: 220, A: 255}},
+		bloom: rl.Color{R: 255, G: 216, B: 240, A: 255}, soul: rl.Color{R: 216, G: 244, B: 255, A: 255},
+		tufts: "wash", stiff: [4]bool{true, true, true, true}, stands: bathStands,
+		air: []weather{
+			{count: 20, vx: -5, vy: -12, size: 5, color: rl.Color{R: 255, G: 228, B: 248, A: 255}, glows: true, flicker: 1.2}, // bubbles
+			{count: 10, vx: -8, vy: 3, size: 3, color: rl.Color{R: 255, G: 208, B: 160, A: 255}, glows: true, flicker: 1.6},   // the last light
+		},
+	},
 }
 
 func sceneryOf(area string) scenery {
@@ -332,6 +417,34 @@ var looks = map[string]look{
 	"Ghoul":   {"ghoul", rl.White},
 	"Phantom": {"phantom", rl.White},
 	"Lich":    {"lich", rl.White},
+
+	"Sprig":       {"sprig", rl.White},
+	"Bristle":     {"bristle", rl.White},
+	"Sporecap":    {"sporecap", rl.White},
+	"Old Stag":    {"oldstag", rl.White},
+	"Biggest Hug": {"bristle", rl.Color{R: 255, G: 210, B: 170, A: 255}},
+	"Tallest Hat": {"sporecap", rl.Color{R: 210, G: 200, B: 255, A: 255}},
+
+	"Pebbler":         {"pebbler", rl.White},
+	"Mudling":         {"mudling", rl.White},
+	"Quarry King":     {"quarryking", rl.White},
+	"Largest Pebble":  {"pebbler", rl.Color{R: 255, G: 210, B: 160, A: 255}},
+	"Wettest Mudling": {"mudling", rl.Color{R: 160, G: 210, B: 255, A: 255}},
+
+	"Snowhare":      {"snowhare", rl.White},
+	"Ice Fisher":    {"icefisher", rl.White},
+	"Frozen Sailor": {"frozensailor", rl.White},
+	"Lake Queen":    {"lakequeen", rl.White},
+	"Hare Referee":  {"snowhare", rl.Color{R: 255, G: 200, B: 220, A: 255}},
+	"Boot Breeder":  {"icefisher", rl.Color{R: 180, G: 230, B: 190, A: 255}},
+
+	"Sparkfly":     {"sparkfly", rl.White},
+	"Deckhand":     {"deckhand", rl.White},
+	"Old Captain":  {"oldcaptain", rl.White},
+	"Rain Tourist": {"blue", rl.Color{R: 200, G: 255, B: 210, A: 255}},
+	"First Mate":   {"deckhand", rl.Color{R: 255, G: 200, B: 160, A: 255}},
+
+	"Admiral Puddle": {"puddle", rl.White},
 }
 
 func lookOf(foe string) look {
@@ -342,7 +455,7 @@ func lookOf(foe string) look {
 }
 
 // rings are the radii of the ring that fits around a large figure.
-var rings = map[string]float32{"locust": 108, "mother": 113, "lich": 113, "mantis": 106, "keeper": 118, "mainframe": 118, "magpie": 108, "nightmayor": 113, "ringmaster": 113, "diva": 113, "hush": 113}
+var rings = map[string]float32{"locust": 108, "mother": 113, "lich": 113, "mantis": 106, "keeper": 118, "mainframe": 118, "magpie": 108, "nightmayor": 113, "ringmaster": 113, "diva": 113, "hush": 113, "oldstag": 113, "quarryking": 118, "lakequeen": 113, "oldcaptain": 108, "puddle": 118}
 
 func ringOf(figure string) float32 {
 	if r, ok := rings[figure]; ok {

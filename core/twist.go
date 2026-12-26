@@ -15,6 +15,10 @@ import (
 //   - One holds a note, and until somebody interrupts it the energy of the hero runs out.
 //   - One is a mirror: the buttons of the hero stand the other way round until the end.
 
+// Three bosses have a rule of their own instead. One keeps its great move for the low
+// tide, one has a shield that is loose at high tide, and one answers every big move of the
+// hero unless it loads one itself. Each says its rule when it matters for the first time.
+
 // Twist is said when it happens.
 type Twist struct {
 	Text string
@@ -108,4 +112,31 @@ func (f *Fighter) rewind(foe *Fighter) {
 	for _, who := range []*Fighter{f, foe} {
 		who.change(Hit{HP: who.earlier - who.HP, Tick: true})
 	}
+}
+
+// remark lets the enemy say something about its rule, once in a fight.
+func (e *Enemy) remark(line string) {
+	if !slices.Contains(e.said, line) {
+		e.said, e.line = append(e.said, line), line
+	}
+}
+
+// replies lets an enemy break the big move that the hero is loading. It cannot do that
+// while it loads one itself, which is the moment for the hero to swing.
+func (e *Enemy) replies(hero *Fighter) bool {
+	i := slices.IndexFunc(e.Chains, func(c Chain) bool { return c.Skill.ID == e.answer })
+	switch {
+	case i < 0:
+		return false
+	case e.LoadsBig():
+		e.remark(textKiteRests)
+		return false
+	case !hero.LoadsBig() || hero.steady > 0 || e.Charging(i) || !e.CanPress(i):
+		return false
+	}
+	e.remark(textKiteSwings)
+	e.Bar.Move = nil // whatever else it was about to do
+	e.press(i, hero)
+	e.wait = e.pause
+	return true
 }

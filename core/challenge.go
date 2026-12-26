@@ -31,6 +31,10 @@ type Deeds struct {
 	Hurt     int // HP lost
 	Kept     int // skills used while they were up for sale
 	Big      int // big moves that landed
+	Light    int // moves finished early at high tide
+	Heavy    int // big moves that hurt the foe at low tide
+	Knocks   int // hits at low tide, a big move counts as bigKnock of them
+	Cold     int // slowed foes beaten by a big move
 	Loud     int // perfects, interruptions, big moves that landed and follow-ups used
 }
 
@@ -93,6 +97,24 @@ func winWithSet(id string) Goal {
 	}, noStatus}
 }
 
+func perfectsAtHighTide(n int) Goal {
+	return Goal{fmt.Sprintf("%d perfects at high tide", n), func(r *Run) bool { return r.Hero.Deeds.Light >= n }, noStatus}
+}
+
+func bigHitsAtLowTide(n int) Goal {
+	return Goal{fmt.Sprintf("%d big hits at low tide", n), func(r *Run) bool { return r.Hero.Deeds.Heavy >= n }, noStatus}
+}
+
+// beatSlowed asks for a big move that beats a foe who is slowed.
+func beatSlowed() Goal {
+	return Goal{"Beat a slowed foe with a big hit", func(r *Run) bool { return r.Hero.Deeds.Cold > 0 }, Slow}
+}
+
+// stopBoss counts only the big moves of the boss.
+func stopBoss(n int, text string) Goal {
+	return Goal{text, func(r *Run) bool { return r.bossStops >= n }, noStatus}
+}
+
 // Clock writes d as minutes and seconds.
 func Clock(d time.Duration) string {
 	s := int(d / time.Second)
@@ -113,6 +135,7 @@ type World struct {
 	Arrival Scene  // told on the first flight
 	Meeting Scene  // before the first fight of the finale
 	Ending  Scene  // after it is won
+	Tides   bool   // all its fights have them, see Tide
 	Host    Tale   // the quests of one person that open the areas one after the other
 	Aims    Aims
 }
@@ -334,9 +357,12 @@ func (r *Run) watch(cleared bool) {
 		return
 	}
 	tally := p.Tallies[world.ID]
-	d := deed{foe: cleared, won: r.won(), perfects: r.Hero.Deeds.Perfects - r.perfects, stopped: r.Hero.Deeds.Stopped - r.stopped, loud: r.Hero.Deeds.Loud - r.loud}
+	d := deed{foe: cleared, won: r.won(), perfects: r.Hero.Deeds.Perfects - r.perfects, stopped: r.Hero.Deeds.Stopped - r.stopped, loud: r.Hero.Deeds.Loud - r.loud, knocks: r.Hero.Deeds.Knocks - r.knocks}
+	if r.Enemy.Boss {
+		r.bossStops += d.stopped
+	}
 	tally.Perfects += d.perfects
-	r.perfects, r.stopped, r.loud = r.Hero.Deeds.Perfects, r.Hero.Deeds.Stopped, r.Hero.Deeds.Loud
+	r.perfects, r.stopped, r.loud, r.knocks = r.Hero.Deeds.Perfects, r.Hero.Deeds.Stopped, r.Hero.Deeds.Loud, r.Hero.Deeds.Knocks
 	if cleared {
 		tally.Foes++
 		if r.narrow {

@@ -25,6 +25,7 @@ var mapTurns = [...]rl.Rectangle{
 var mapAxles = map[string]rl.Vector2{
 	"green": {X: 171, Y: 129},
 	"dusk":  {X: 100, Y: 63},
+	"low":   {X: 60, Y: 107},
 }
 
 // mapHero is the hero, small.
@@ -50,6 +51,10 @@ var mapFinds = map[string]rl.Rectangle{
 	"pillow":  {X: 300, Y: 197, Width: 14, Height: 10},
 	"chimney": {X: 0, Y: 232, Width: 14, Height: 10},
 	"jar":     {X: 15, Y: 232, Width: 14, Height: 10},
+	"board":   {X: 285, Y: 197, Width: 14, Height: 10},
+	"basin":   {X: 300, Y: 197, Width: 14, Height: 10},
+	"corner":  {X: 0, Y: 232, Width: 14, Height: 10},
+	"bottles": {X: 15, Y: 232, Width: 14, Height: 10},
 }
 
 // mapFresh are the same as long as nobody looked at them.
@@ -63,4 +68,8 @@ var mapFresh = map[string]rl.Rectangle{
 	"pillow":  {X: 47, Y: 232, Width: 16, Height: 12},
 	"chimney": {X: 64, Y: 232, Width: 16, Height: 12},
 	"jar":     {X: 81, Y: 232, Width: 16, Height: 12},
+	"board":   {X: 30, Y: 232, Width: 16, Height: 12},
+	"basin":   {X: 47, Y: 232, Width: 16, Height: 12},
+	"corner":  {X: 64, Y: 232, Width: 16, Height: 12},
+	"bottles": {X: 81, Y: 232, Width: 16, Height: 12},
 }

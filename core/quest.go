@@ -40,7 +40,7 @@ type Reward struct {
 type deed struct {
 	foe, won          bool // one was beaten, the whole run was won
 	perfects, stopped int
-	loud              int // see Deeds
+	loud, knocks      int // see Deeds
 }
 
 func beatFoes(n int, area string) Task {
@@ -62,6 +62,11 @@ func stopMoves(n int) Task {
 // beLoud counts what wakes the audience of the finale, see Hall.
 func beLoud(n int, area string) Task {
 	return Task{fmt.Sprintf("%d perfects or big moves%s", n, in(area)), n, "loud moves", area, func(d deed) int { return d.loud }}
+}
+
+// knock counts what hits at low tide.
+func knock(n int, area string) Task {
+	return Task{fmt.Sprintf("Knock %d times at low tide", n), n, "knocks", area, func(d deed) int { return d.knocks }}
 }
 
 func in(area string) string {

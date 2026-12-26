@@ -31,13 +31,25 @@ var (
 	pillow  = gallery(2, 2*seatTall+18, seatTall)
 )
 
+// invited loads the picture of the audience or of its buckets, once it is there.
+func (s *scene) invited() bool {
+	name := s.here.crowd
+	if !have(name) {
+		return false
+	}
+	if s.crowdOf != name {
+		if s.crowd.ID != 0 {
+			rl.UnloadTexture(s.crowd)
+		}
+		s.crowd, s.crowdOf = loadTexture(name, rl.FilterPoint), name
+	}
+	return true
+}
+
 // audience shows who is awake, the jars that the foe carries and what flies at it.
 func (s *scene) audience(hall *core.Hall, h *hud) {
-	if !have(s.here.crowd) {
+	if !s.invited() {
 		return
-	}
-	if s.crowd.ID == 0 {
-		s.crowd = loadTexture(s.here.crowd, rl.FilterPoint)
 	}
 	t := float32(s.now.Seconds())
 	rl.DrawRectangleGradientV(seatsLeft, 0, core.HallSeats*seatWide, seatTall, with(ink, 0.75), with(ink, 0.5))
