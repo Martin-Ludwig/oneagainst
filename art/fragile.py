@@ -1,4 +1,5 @@
-"""Fragile: a vase that travels in its box and keeps the box on, for one never knows. It walks on its toes and startles at every sound."""
+"""Fragile: a vase that travels in its box and keeps the box on. It has been dropped seven times, somebody
+has mended every crack with gold, and it is prouder of them than of anything that was there before."""
 from guffaw import *
 from raster import mix
 
@@ -23,16 +24,16 @@ def draw(p):
     c.hull(u(0, 63.6), drum(.6, 7.4, 20), 'black', R=T)
     for a in np.linspace(-1.5, 2.8, 90):                                                                                                      # painted by hand
         for y, amp, fr in ((33.4, 0, 1), (35, .9, 9)): v = 13 + .4; c.mark(u(v * np.cos(a), y + amp * np.sin(a * fr), v * np.sin(a)), hexc('3c64ac'), 3)
-    for path in ([(5.2, 50.6), (5.6, 48), (4.2, 46), (6, 43.6), (5, 41)], [(5, 41), (7.6, 39.4)]):                                             # a crack that was there before, honestly
-        for (a0, b0), (a1, b1) in zip(path, path[1:]): [c.mark(u(0, 0) * 0 + u(np.sqrt(max(13.4 ** 2 - (a0 + (a1 - a0) * k) ** 2, 1)) * .55, b0 + (b1 - b0) * k, 11.6 + (a0 + (a1 - a0) * k) * .12) + K[:, 0] * -(a0 + (a1 - a0) * k), hexc('545c8c'), 6) for k in np.linspace(0, 1, 9)]
+    for path in ([(5.2, 50.6), (5.6, 48), (4.2, 46), (6, 43.6), (5, 41)], [(5, 41), (7.6, 39.4)], [(-8.6, 49), (-7, 47), (-8.4, 45), (-6.4, 43.6)], [(-3, 34), (-1, 32.6), (1.4, 33.6), (3, 31)], [(6, 43.6), (8.6, 45), (9.8, 44)], [(-7, 47), (-4.6, 48), (-3.4, 50)]):      # its cracks
+        for (a0, b0), (a1, b1) in zip(path, path[1:]): [c.mark(u(0, 0) * 0 + u(np.sqrt(max(13.4 ** 2 - (a0 + (a1 - a0) * k) ** 2, 1)) * .55, b0 + (b1 - b0) * k, 11.6 + (a0 + (a1 - a0) * k) * .12) + K[:, 0] * -(a0 + (a1 - a0) * k), hexc('d8982c'), 6) for k in np.linspace(0, 1, 9)]
     # the face, in the middle of the belly
     fc = lambda x, y, z=14.2: u(0, 40) + K @ np.array([x, y, z]); D = 5.2
     for s in (-1, 1):
         e = fc(D * s + 2.4, 3)
         if p['eyes'] == 'shut': stamp(c, e, ['##  #', '  ## ', '##  #'] if p['nod'] < -6 else ['#   #', ' ### '], 6)
         else: c.blob(e - K[:, 2] * 1.4, (3.4, 4.2, 1.6), 'white', R=K); c.blob(e + K @ np.array([.6, -.2, .2]), (1.3 if p['eyes'] != 'fierce' else 1.8, 1.9, .9), 'black', R=K)
-        c.tube([e + K @ np.array([-3 * s, 6.4, 0]), e + K @ np.array([3 * s, 4.6, 0])], [.8], 'blue')                                                   # its brows are always worried
-    stamp(c, fc(2.6, -4), ['#  ##  #', ' ##  ## '] if p['mouth'] < .5 else [' #### ', '#~~~~#', ' #### '], 6)
+        c.tube([e + K @ np.array([-3 * s, 5.6, 0]), e + K @ np.array([3 * s, 7, 0])], [.8], 'blue')                                                   # its brows are up
+    stamp(c, fc(2.6, -4), ['#      #', ' #    # ', '  ####  '] if p['mouth'] < .5 else [' #### ', '#~~~~#', ' #### '], 6)
     v = fc(-8.4, -3.4, 12.6); [c.tube([v + K @ (rot('z', a) @ np.array([-3.2, 0, 0])), v + K @ (rot('z', a) @ np.array([3.2, 0, 0]))], [1.3], 'plaster_') for a in (35, -55)]                 # a plaster
     H_ = []
     for s in (-1, 1):                                                          # the two handles are its arms

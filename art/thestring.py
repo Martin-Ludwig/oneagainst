@@ -12,7 +12,7 @@ REST = BASE | dict(lean=0, a1=(10, 46, 6), a2=(26, 52, 9), a3=(25, 66, 9), b1=(-
 
 
 def draw(p):
-    f = Figure(p, SIZE, 1.16, yaw=30, pitch=11); c = f.c; K = facing(c); t = p['phase'] * 6.283; o = f.o; T = rot('z', -p['box']) @ rot('y', 8); g = lambda x, y, z=0.: o + T @ np.array([x, y, z], float); M = lambda x, y: K[:, 0] * x + np.array([0, y, 0]); X, Y, Z = 20., 13., 16.
+    f = Figure(p, SIZE, 1.04, yaw=30, pitch=11); c = f.c; K = facing(c); t = p['phase'] * 6.283; o = f.o; T = rot('z', -p['box']) @ rot('y', 8); g = lambda x, y, z=0.: o + T @ np.array([x, y, z], float); M = lambda x, y: K[:, 0] * x + np.array([0, y, 0]); X, Y, Z = 20., 13., 16.
     # the parcel: brown paper that somebody has used once before, with folded ends
     c.hull(g(0, Y), slab(X, Y, Z, 1.2), 'kraft', R=T)
     for s in (-1, 1): c.poly([g(-X - .3, 2, Z * s * .96), g(-X - .3, 2 * Y - 2, Z * s * .96), g(-X - .4, Y, 0)], 'kraft2', normal=T @ np.array([-1, 0, 0.]), new=False); c.poly([g(X + .5, 1.6, Z * s * .96), g(X + .5, 2 * Y - 1.6, Z * s * .96), g(X + .8, Y, 0)], 'kraft2', normal=T @ np.array([1, 0, .3 * s]), new=False)
@@ -63,8 +63,8 @@ def draw(p):
 
 
 # what each end does. up: it draws back, high above everything else. low: it waits near the parcel until the other one is done
-UP_A, LOW_A = dict(a1=(6, 52, 6), a2=(-7, 70, 8), a3=(9, 81, 8)), dict(a1=(12, 36, 8), a2=(27, 32, 10), a3=(31, 43, 10))
-UP_B, LOW_B = dict(b1=(-8, 48, -4), b2=(-46, 54, -5), b3=(-27, 79, -5)), dict(b1=(-14, 34, -4), b2=(-31, 24, -5), b3=(-37, 13, 0))
+UP_A, LOW_A = dict(a1=(6, 52, 6), a2=(-7, 67, 8), a3=(9, 75, 8)), dict(a1=(12, 36, 8), a2=(27, 32, 10), a3=(31, 43, 10))
+UP_B, LOW_B = dict(b1=(-8, 48, -4), b2=(-46, 48, -5), b3=(-22, 69, -5)), dict(b1=(-14, 34, -4), b2=(-31, 24, -5), b3=(-37, 13, 0))
 HIT_A, HIT_B = dict(a1=(14, 44, 6), a2=(40, 58, 8), a3=(62, 36, 8)), dict(b1=(2, 62, -2), b2=(44, 82, 4), b3=(56, 24, 8))
 
 

@@ -12,7 +12,7 @@ Writes assets/chart.png and chartart.go. Like on the maps a pixel is two of the 
 import os, sys
 import numpy as np
 from PIL import Image
-import build, map as green, map_august as august, map_bay as bay_map, map_depot as depot, map_dusk as dusk, map_guffaw as fair, map_low as low, map_rounds as rounds, ship
+import build, map as green, map_august as august, map_bay as bay_map, map_depot as depot, map_dusk as dusk, map_guffaw as fair, map_low as low, map_post as office, map_rounds as rounds, ship
 from raster import SUN, Canvas, crag, hexc, rot
 from scene import noise
 
@@ -238,7 +238,19 @@ def guffaw():
     return s.finish('fff0c0')
 
 
-PLANETS = dict(guffaw=guffaw, bay=two_skies, august=whitecap, rounds=parcel, depot=the_depot, green=green_world, dusk=long_dusk, low=low_tide)
+def envelope():
+    """A planet folded like a letter: two flaps meet in its middle, there is a stamp on it, and on its top lies the shell in which all the mail is kept."""
+    s = Ball(33, 109); s.free = True; s.paint(s.on, ('b89c78', 'd4bc90', 'ecd8b0', 'fcf0d0')); z = np.sqrt(np.clip(1 - s.d ** 2, 0, 1)); lon = np.arctan2(s.x, z + 1e-6) / 1.5708; lat = s.y + .10 * z
+    flap = lat + .12 - .62 * np.abs(lon); s.a[s.on & (flap > 0), :3] *= np.array([.95, .98, 1.0]); s.a[s.on & (np.abs(flap) < .040), :3] = rgb('7c6470') / 255; s.a[s.on & (flap < -.04) & (flap > -.09), :3] = rgb('fff8e4') / 255
+    m = s.on & (lat < -.2) & (np.abs(lat + .80 - .46 * (1 - np.abs(lon))) < .026) & (np.abs(lon) > .12); s.a[m, :3] = rgb('a88c84') / 255
+    band = s.on & (s.y < -.70); s.a[band, :3] = rgb('4c74a8') / 255; s.a[band & (np.floor((lon * 9 + s.y * 5)) % 2 == 0), :3] = rgb('fff4d8') / 255; s.edge(band, '6c5470')
+    p, q = np.abs(lon - .46) / .17, np.abs(s.y - .02 + .10) / .20; m = s.on & (np.maximum(p, q) < 1); s.a[m, :3] = rgb('fffcf0') / 255; s.a[m & (np.maximum(p, q) < .74), :3] = rgb('4c8c84') / 255; s.a[m & (np.hypot(p, q) < .42), :3] = rgb('f0c45c') / 255; s.edge(m, '6c5470')
+    s.light(); a = office; s.put(a, lambda: a.shell(True), -.10, .99, .34); s.put(a, lambda: a.lounge(''), .74, .66, .36)
+    for i, (x, y) in enumerate(((-.70, .74), (-.88, .46), (-.97, .10), (.96, .28), (-.50, .88))): s.put(a, lambda i=i: a.tree(i, ('p leaf', 'p deep')[i % 2]), x, y, .62)
+    return s.finish('fff0d0')
+
+
+PLANETS = dict(post=envelope, guffaw=guffaw, bay=two_skies, august=whitecap, rounds=parcel, depot=the_depot, green=green_world, dusk=long_dusk, low=low_tide)
 
 
 # ---- what nobody knows yet, and everything small
