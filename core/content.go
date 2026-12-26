@@ -167,7 +167,8 @@ const (
 	textMirrored   = "Ringmaster: Your left is my right."
 	TextAsleep     = "Hit for %d to wake him"
 
-	HeroName = "Tau"
+	HeroName    = "Tau"
+	PartnerName = "Riva"
 
 	TextQuest     = "Quest"
 	textRankUp    = "You are rank %d now"
@@ -769,6 +770,10 @@ var Parts = [...]Part{
 	{Key: "voice", Area: "mesmer", Name: "Voice", Clue: "The voice of your ship sings: I knew them both.",
 		Speaker: "Ship", Line: "I told each of you that you were alone."},
 }
+
+// voices are all who speak and are neither a foe nor somebody with a quest. Their names
+// have a color in front of what they say, see Speaker.
+var voices = []string{HeroName, PartnerName, textShip, TextTrader, TextSmith, textScout, "Another", "Baron Magpie", "Children", "Harbour Master", "Lookout", "Madame Hush", "Miller"}
 
 // prologue is what a new player sees first.
 var prologue = []Slide{
