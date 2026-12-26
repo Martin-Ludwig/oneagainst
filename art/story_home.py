@@ -5,11 +5,12 @@ import numpy as np
 import hero, partner, scene_roof
 import story_dusk, story_low
 from clock import drum
+from galley import HOB, WINDOW, kitchen, pipes, wall
 from raster import Canvas, hexc, rot, slab
 from scene import ramp
 from stage import *
 from story import NIGHT, big, dark, place, riva
-from story_dusk import done, kitchen, soften, stand
+from story_dusk import done, soften, stand
 from story_low import beam, child, grid
 
 CLOTH = {k: ([hexc(c) for c in cs], .1) for k, cs in dict(wool=('3c2c5c', '6c4c84', '9c74a8', 'ccA4c8'.lower(), 'f0d4e4'), check=('0f4650', '1c7478', '3cb0a4', '9cecd0'), thread=('18747c', '34b0a8', '90ecd4', 'd8fff4'), straw=('4c2c24', '845434', 'c08c4c', 'e8c078', 'fce8b0'), crust=('6c3420', 'a85c2c', 'e09c4c', 'f8cc80'), tin=('4c5470', '8890a8', 'c4ccd8', 'ffffff'), fruit=('7c1c2c', 'c0343c', 'f06850', 'ffa880'), leaf=('24482c', '447c3c', '7cb050', 'b8dc78'), batter=('8c5024', 'd08c38', 'f8cc70', 'ffecb0')).items()}
@@ -26,21 +27,23 @@ def her(pose, i=-1, **more): return partner.draw((partner.stills()[pose] if pose
 def seat(s, who, x, flip, y=388): _, _, _, _, img, ox, oy = scene_roof.chair((0, 1.05)); big(s, (img, ox, oy), x + (6 if flip else -6), y, 4, flip); big(s, who, x, y, 4, flip)
 
 
-def bowl_(c, x, z=2, full=True):
+def bowl_(c, x, z=2, full=True, crack=False):
+    """The one with the crack is his."""
     c.blob((x, 26, z), (5.6, 3.2, 5.2), 'enamel'); c.hull((x, 28.2, z), drum(1.2, 5, 14), 'enamel', new=False)
     if full: c.hull((x, 29.6, z), drum(.3, 4.2, 14), 'copper')
+    if crack: c.tube([(x + 1.8, 29.4, z + 5.4), (x + .4, 27.4, z + 6), (x + 2, 26, z + 6), (x + 1, 24.6, z + 5.4)], [.5], 'dark')
 
 
-def pot(c, x):
-    c.hull((x, 27, 0), drum(5, 7.4, 16), 'tin'); c.hull((x, 32.6, 0), drum(.9, 8, 16), 'tin'); c.hull((x, 33.6, 0), drum(.3, 6.6, 16), 'copper')
-    for k in (-1, 1): c.tube([(x + 7.4 * k, 29, 0), (x + 10.4 * k, 30, 0), (x + 7.4 * k, 26.6, 0)], [1.1], 'dark')
+def pot(c, x, y=22):
+    c.hull((x, y + 5, 0), drum(5, 7.4, 16), 'tin'); c.hull((x, y + 10.6, 0), drum(.9, 8, 16), 'tin'); c.hull((x, y + 11.6, 0), drum(.3, 6.6, 16), 'copper')
+    for k in (-1, 1): c.tube([(x + 7.4 * k, y + 7, 0), (x + 10.4 * k, y + 8, 0), (x + 7.4 * k, y + 4.6, 0)], [1.1], 'dark')
 
 
 def board(s, things=lambda c: None, half=34, x=322, y=392):
-    """The table with whatever stands on it."""
+    """The table with whatever stands on it. The salt has always been on the left."""
     c = Canvas(2 * half + 12, 60, half + 6, 4, yaw=0, pitch=8); c.hull((0, 21, 0), slab(half, 1.8, 10), 'plank')
     for k in (-1, 1): c.hull(((half - 6) * k, 9, 0), slab(2, 10, 7), 'bark')
-    things(c); big(s, done(c, MATS), x, y, 4)
+    c.hull((3 - half, 24.6, -4), drum(2, 1.7, 12), 'enamel'); c.hull((3 - half, 27, -4), drum(.7, 1.3, 12), 'tin'); things(c); big(s, done(c, MATS), x, y, 4)
 
 
 def steam(s, *at):
@@ -60,9 +63,7 @@ def cover(s, x, y, wide, tall, mats=('wool', 'rose'), k=4):
 
 def bridge():
     """The front room of the ship by night: a wall of plates, a door that sticks, and somewhere in the wall a small hole."""
-    s = kitchen(lamp=0); yy, xx = grid(); clean = kitchen(lamp=0).a[:, 60:200].mean((1, 2))
-    s.a[52:300, 220:640] = s.a[52:300, 60:64].mean(1)[:, None]; s.a *= np.array([.72, .74, .92], np.float32)
-    for x in (232, 364): s.a[52:300, x:x + 4] *= .7; s.a[52:300, x + 4:x + 8] *= 1.14
+    s = Stage(); yy, xx = np.mgrid[0:480, 0:640].astype(float) // 4 * 4; wall(s, xx, yy); pipes(s); s.a *= np.array([.80, .80, .96], np.float32)
     s.a[40:372, 452:612] = hx('1c1a34'); s.a[48:372, 460:604] = hx('6c6488'); s.a[48:56, 460:604] = hx('a09cb4'); s.a[48:372, 460:466] = hx('8c86a4'); s.a[210:216, 466:604] = hx('4c4668')
     for y in (72, 350): s.a[y:y + 8, 474:482] = hx('c8a0b8'); s.a[y:y + 8, 584:592] = hx('c8a0b8')
     m = np.hypot(xx - 532, yy - 128) < 40; s.a[m] = hx('2c2844'); m = np.hypot(xx - 532, yy - 128) < 32; s.a[m] = hx('54b8f4') * .5; s.a[236:252, 474:506] = hx('d09840'); s.a[236:240, 474:506] = hx('f8d470')
@@ -112,30 +113,30 @@ def room():
 
 
 def quarrel():
-    """Each of them sits at one end of the table, and the pot stands far away from both."""
-    s = kitchen(story_low.sky().a, .1); s.a *= np.array([.74, .78, .96], np.float32); cold = np.array([.86, .88, 1.])
-    def things(c): bowl_(c, -40); bowl_(c, 40); pot(c, -4)
-    img, ox, oy = tau('sit', draw=hero.draw_splinter); seat(s, (img, ox, oy), 84, True); seat(s, her('sit'), 556, False); board(s, things, 48); s.a[:392] *= cold.astype(np.float32); dark(s, 344, 392, .1); return s
+    """Each of them sits at one end of the table with a bowl, and the pot stands on the stove, where neither has to ask for it."""
+    s = kitchen(story_low.sky().a, .1); c = Canvas(40, 24, 20, 4, yaw=0, pitch=8); pot(c, 0, 0); big(s, done(c, MATS), HOB[0] - 4, HOB[1] + 4, 4); s.a *= np.array([.74, .78, .96], np.float32)
+    def things(c): bowl_(c, -40, crack=True); bowl_(c, 40)
+    seat(s, tau('sit', draw=hero.draw_splinter), 84, True); seat(s, her('sit'), 556, False); board(s, things, 48); s.a[:392] *= np.array([.86, .88, 1.], np.float32); dark(s, 344, 392, .1); return s
 
 
 def promise():
     """The pot stands exactly in the middle."""
     s = kitchen(story_low.sky().a, .4)
-    def things(c): bowl_(c, -21); bowl_(c, 21); pot(c, 0)
+    def things(c): bowl_(c, -21, crack=True); bowl_(c, 21); pot(c, 0)
     seat(s, tau('sit', draw=hero.draw_salt), 104, False); seat(s, her('sit'), 540, True); board(s, things); steam(s, (322, 178), (238, 214), (406, 214)); s.glow(322, 210, 420, 260, 'ffc080', .2); dark(s, 344, 392, .1); return s
 
 
 def homely():
     """Somebody has cooked. On the hook hang two ladles."""
-    s = kitchen(place('meadow', **NIGHT).a, .42)
-    def things(c): bowl_(c, -13); pot(c, 14)
+    s = kitchen(place('meadow', **NIGHT).a, .42, hers=False)
+    def things(c): bowl_(c, -13, crack=True); pot(c, 14)
     seat(s, tau('sit'), 104, False); board(s, things); steam(s, (378, 178), (270, 214)); s.glow(322, 220, 420, 260, 'ffc080', .2); dark(s, 344, 392, .1); return s
 
 
 def blanket():
     """He fell asleep at the table. The blanket has a hem of turquoise thread."""
-    s = kitchen(place('meadow', **NIGHT).a, .2); s.a *= np.array([.82, .80, .94], np.float32); p = hero.stills()['sit'] | dict(eyes='shut', nod=20, lean=8, handR=(13, 22, 10), handL=(13, 22, -8), sheathed=True, bare=True)
-    seat(s, (hero.draw(p)[0], hero.OX, hero.H - hero.OY), 176, False); board(s, lambda c: bowl_(c, 6, full=False)); cover(s, 164, 380, 34, 38); s.glow(170, 200, 300, 260, 'ffc080', .2); dark(s, 344, 392, .1); return s
+    s = kitchen(place('meadow', **NIGHT).a, .2, hers=False); s.a *= np.array([.82, .80, .94], np.float32); p = hero.stills()['sit'] | dict(eyes='shut', nod=20, lean=8, handR=(13, 22, 10), handL=(13, 22, -8), sheathed=True, bare=True)
+    seat(s, (hero.draw(p)[0], hero.OX, hero.H - hero.OY), 176, False); board(s, lambda c: bowl_(c, 6, full=False, crack=True)); cover(s, 164, 380, 34, 38); s.glow(170, 200, 300, 260, 'ffc080', .2); dark(s, 344, 392, .1); return s
 
 
 def doze():
@@ -147,24 +148,21 @@ def doze():
 def together():
     """An evening like many others: two bowls, one pot, and enough of everything."""
     s = kitchen(place('meadow', **NIGHT).a, .42)
-    def things(c): bowl_(c, -21); bowl_(c, 21); pot(c, 0)
+    def things(c): bowl_(c, -21, crack=True); bowl_(c, 21); pot(c, 0)
     seat(s, tau('sit'), 104, False); seat(s, her('sit'), 540, True); board(s, things); steam(s, (322, 178)); s.glow(322, 210, 420, 260, 'ffc080', .2); dark(s, 344, 392, .1); return s
 
 
 def court():
     """The Green World again, and she wears what one wears in court."""
     s = kitchen(place('meadow', **NIGHT).a, .42); p = partner.stills()['sit']
-    def things(c): bowl_(c, -21); bowl_(c, 21); pot(c, 0)
+    def things(c): bowl_(c, -21, crack=True); bowl_(c, 21); pot(c, 0)
     seat(s, tau('sit', draw=hero.draw_salt), 104, False); seat(s, (partner.draw_court(p)[0], partner.OX, partner.H - partner.OY), 540, True); board(s, things); steam(s, (322, 178)); s.glow(322, 210, 420, 260, 'ffc080', .2); dark(s, 344, 392, .1); return s
 
 
 def curtains():
     """Long Dusk outside, where it never gets dark. That is what the curtains are for."""
-    s = kitchen(lamp=.4); yy, xx = np.mgrid[0:480, 0:640] // 4 * 4
-    for a, b, k in ((228, 288, 1), (356, 416, -1)):
-        for x in range(a, b, 8): low = 252 + 8 * ((x // 8) % 2) - abs(x - (a if k > 0 else b)) // 3 * 2; s.a[64:low, x:x + 8] = hx('b0586c') * (.78 + .3 * (x // 8 % 2)); s.a[low - 8:low, x:x + 8] = hx('34b0a8')
-    s.a[56:64, 212:432] = hx('d09840'); s.a[60:64, 212:432] = hx('8c5834'); s.a = s.a.astype(np.float32)
-    def things(c): bowl_(c, -21); bowl_(c, 21); pot(c, 0)
+    s = kitchen(lamp=.4)
+    def things(c): bowl_(c, -21, crack=True); bowl_(c, 21); pot(c, 0)
     seat(s, tau('sit', draw=hero.draw_dusk), 104, False); seat(s, her('sit'), 540, True); board(s, things); steam(s, (322, 178)); s.glow(322, 210, 420, 260, 'ffc080', .2); dark(s, 344, 392, .1); return s
 
 
@@ -182,14 +180,14 @@ def pancakes():
 def supper():
     """Low Tide outside, and over her knees a blanket that has seen many fish."""
     s = kitchen(story_low.sky().a, .4)
-    def things(c): bowl_(c, -21); bowl_(c, 21); pot(c, 0)
+    def things(c): bowl_(c, -21, crack=True); bowl_(c, 21); pot(c, 0)
     seat(s, tau('sit', draw=hero.draw_low), 104, False); seat(s, her('sit'), 540, True); board(s, things); cover(s, 520, 392, 30, 22, ('check', 'pillow')); steam(s, (322, 178)); s.glow(322, 210, 420, 260, 'ffc080', .2); dark(s, 344, 392, .1); return s
 
 
 def beam_():
     """The lighthouse looks in through the window."""
     s = kitchen(story_low.sky().a, .1); s.a *= np.array([.72, .72, .92], np.float32); p = hero.stills()['sit'] | dict(eyes='shut', nod=14, lean=2, sheathed=True, bare=True)
-    seat(s, tau('sit', draw=hero.draw_low), 206, False); seat(s, her('sit'), 442, True); cover(s, 216, 390, 34, 24, ('check', 'pillow')); cover(s, 430, 390, 34, 24, ('check', 'pillow')); beam(s, 320, 158, np.pi / 2, .5, .55); s.glow(320, 158, 200, 200, 'fff4c0', .6); dark(s, 344, 392, .1); return s
+    seat(s, tau('sit', draw=hero.draw_low), 206, False); seat(s, her('sit'), 442, True); cover(s, 216, 390, 34, 24, ('check', 'pillow')); cover(s, 430, 390, 34, 24, ('check', 'pillow')); beam(s, *WINDOW, np.pi / 2, .5, .55); s.glow(*WINDOW, 200, 200, 'fff4c0', .6); dark(s, 344, 392, .1); return s
 
 
 def swimmer():
@@ -197,9 +195,9 @@ def swimmer():
     s = soften(place('quarry', rays=.7, show=lambda x, k: k < .5), 2); s.glow(320, 200, 520, 320, 'ffe0b0', .25); big(s, child('up'), 236, 396, 4); big(s, tau('fist', draw=hero.draw_salt), 420, 392, 4, True); s.glow(330, 180, 90, 90, 'fff4d0', .5); dark(s, 352, 396, .12); return s
 
 
-def basket():
+def basket(hers=False):
     """In the morning a basket stands on the table."""
-    s = kitchen(place('meadow', sky=(1, .93, .84), land=(1, .95, .88)).a, .2); s.a = np.minimum(s.a * np.array([1.22, 1.12, .98], np.float32), 1); s.glow(320, 158, 420, 380, 'ffe8b0', .5)
+    s = kitchen(place('meadow', sky=(1, .93, .84), land=(1, .95, .88)).a, .2, hers); s.a = np.minimum(s.a * np.array([1.22, 1.12, .98], np.float32), 1); s.glow(*WINDOW, 420, 380, 'ffe8b0', .5)
     def things(c):
         for i in range(5): c.hull((0, 24.4 + 2.7 * i, 0), drum(1.5, 13 + .7 * i, 22), 'straw', new=True)
         for x, y, z, r, m in ((-8, 38, 2, 5.4, 'crust'), (-1, 40, -3, 5.6, 'crust'), (7, 38, 3, 4.6, 'fruit'), (11, 39, -3, 4.2, 'fruit'), (2, 38, 7, 4, 'leaf')): c.blob((x, y, z), (r * 1.2, r, r), m)
@@ -207,4 +205,7 @@ def basket():
     board(s, things); dark(s, 344, 392, .1); return s
 
 
-ALL = ('fist', 'nudge', 'whom', 'room', 'quarrel', 'promise', 'homely', 'blanket', 'doze', 'together', 'curtains', 'court', 'pancakes', 'supper', 'beam', 'swimmer', 'basket')
+def basket_two(): return basket(True)                                                    # once there are curtains
+
+
+ALL = ('fist', 'nudge', 'whom', 'room', 'quarrel', 'promise', 'homely', 'blanket', 'doze', 'together', 'curtains', 'court', 'pancakes', 'supper', 'beam', 'swimmer', 'basket', 'basket_two')

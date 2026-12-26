@@ -90,10 +90,14 @@ func (g *Game) nightfall(then func()) {
 		basket = fmt.Sprintf(textFoundSupplies, found)
 	}
 	evening, morning := p.evening(), p.lineOf(mornings)
+	table := "basket"
+	if p.Duo() { // by now there are curtains
+		table = "basket_two"
+	}
 	p.Supplies += found
 	p.Day = Day{}
 	g.save()
-	g.showStory([]Slide{evening, {Key: "basket", Lines: append(slices.Clone(morning.Lines), basket)}}, then)
+	g.showStory([]Slide{evening, {Key: table, Lines: append(slices.Clone(morning.Lines), basket)}}, then)
 }
 
 // ended counts a run that was won or lost.

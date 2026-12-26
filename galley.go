@@ -1,0 +1,42 @@
+package main
+
+import (
+	"oneagainst/core"
+
+	rl "github.com/gen2brain/raylib-go/raylib"
+)
+
+// souvenirsAt says where the souvenirs hang on the wall of the galley: the middle of
+// their upper edge. No figure ever stands in front of it, see art/galley.py.
+var souvenirsAt = map[string]rl.Vector2{
+	"lifebelt": {X: 116, Y: 60},
+	"number":   {X: 440, Y: 132},
+	"recipe":   {X: 436, Y: 180}, // its picture waits for the act that brings it
+}
+
+// galleyLight are the slides that show the galley, and the light in it.
+var galleyLight = map[string]rl.Color{
+	"homely": rl.White, "together": rl.White, "curtains": rl.White, "court": rl.White, "supper": rl.White,
+	"pancakes": rl.White, "breakfast": rl.White, "promise": rl.White, "basket": rl.White, "basket_two": rl.White,
+	"blanket": {R: 209, G: 204, B: 240, A: 255}, "doze": {R: 209, G: 204, B: 240, A: 255},
+	"beam": {R: 184, G: 184, B: 235, A: 255}, "quarrel": {R: 163, G: 176, B: 245, A: 255},
+}
+
+// souvenirs puts up what the two have brought home so far, if the slide shows the galley.
+func (h *hud) souvenirs(slide string, p *core.Profile) {
+	light, ok := galleyLight[slide]
+	if !ok || !have("galley") {
+		return
+	}
+	if h.galley.ID == 0 {
+		h.galley = loadTexture("galley", rl.FilterPoint)
+	}
+	const cell, zoom = 24, 4
+	for i, s := range core.Souvenirs {
+		if at := souvenirsAt[s.Key]; s.AtHome(p) {
+			src := rl.Rectangle{X: float32(i) * cell, Width: cell, Height: cell}
+			dst := rl.Rectangle{X: at.X - cell*zoom/2, Y: at.Y, Width: cell * zoom, Height: cell * zoom}
+			rl.DrawTexturePro(h.galley, src, dst, rl.Vector2{}, 0, light)
+		}
+	}
+}
