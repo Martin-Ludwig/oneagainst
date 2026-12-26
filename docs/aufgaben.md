@@ -77,6 +77,7 @@ Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, e
 | 59 | In Dialogen hat der Name vor dem Doppelpunkt eine Farbe: Riva orange, Tau hellbraun, alle anderen blau (neu: `core/voice.go`; `voices` in `core/content.go`, `write` in `hud.go`) | Projekt, `claude/project-thread-sv9x8l` | fertig 26.12.2026, 0.54.0 |
 | 60 | Free roam nach Martins Test: Stick unter dem Daumen, Truhe (`art/chest.py`), Quests, die kein starker Gegner sind | Projekt, `claude/project-thread-5zdwoe` | fertig 26.12.2026 |
 | 61 | Geöffnete Dose zeigt neue Skills nur noch, ohne „Pay once“ und „Equip“, mit Hinweis auf das Schiff | Projekt, `claude/project-thread-5zdwoe` | fertig 26.12.2026, 0.55.1 |
+| 62 | Vierter Akt, Schritt für Schritt (Achtung, Spoiler: Martin nichts davon verraten): eine neue Kampfregel, neues Skill-Set, drei Gebiete; das Finale wird gebaut, aber erst mit dem fünften Akt geöffnet (neu: `core/stamp.go`; `core/content.go`, `core/run.go`, `core/fighter.go`, `docs/skills/skills.json`, `fight.go`, `world.go`, `art/`) | Projekt, `claude/project-thread-ilnfuv` | belegt 26.12.2026 |
 
 Höchstens zwei Gebiete gleichzeitig. Aufgabe 1 zuerst, denn jedes weitere Gebiet macht den Start sonst schwerer.
 
