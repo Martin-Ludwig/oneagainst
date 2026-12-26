@@ -14,7 +14,7 @@ BIG = [('Sir Shovel', 'sirshovel'), ('The Nose Dealer', 'nosedealer'), ('The Lif
 def of(name, an='idle', i=1, **kw): m = import_module(name); return m.draw(m.frames()[an][i] | kw)[0], m.OX, m.H - m.OY
 
 
-def line_up(path, rows, k=2, back='c4d4ec', width=1280, black=False, pad=26):
+def line_up(path, rows, k=2, back='c4d4ec', width=1280, black=False, pad=26, ink='302848'):
     """Rows of figures on one line each, with their names."""
     tall = [k * max(im.shape[0] - 6 for _, (im, _, oy) in r) + pad for r in rows]; s = Stage(width, sum(tall)); s.a[:] = hx(back); y = 0
     for r, h in zip(rows, tall):
@@ -22,7 +22,7 @@ def line_up(path, rows, k=2, back='c4d4ec', width=1280, black=False, pad=26):
         for i, (name, (im, ox, oy)) in enumerate(r):
             if black: im = im.copy(); im[..., :3] = 24
             v = np.where(im[..., 3].any(0))[0]; mid = (v[0] + v[-1]) / 2; x = int(step * (i + .5) - (mid - ox) * k) // 2 * 2; s.sprite(im, ox, oy, x, y - pad - 8, k, shadow=0 if black else .3)
-            s.text(name, int(step * (i + .5)), y - pad + 4, '302848', 2, None, True)
+            s.text(name, int(step * (i + .5)), y - pad + 4, ink, 2, None, True)
     s.save(path, 1)
 
 
