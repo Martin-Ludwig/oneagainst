@@ -60,7 +60,8 @@ def gloves():
     """She holds them out to him, and the morning is bright."""
     s = soften(place('square', rays=.8, show=lambda x, k: k < .3 or k > .8), 3); s.glow(330, 170, 480, 380, 'fff0cc', .26); big(s, double(), 160, 392, 4); big(s, plain(), 492, 392, 4, True)
     c = Canvas(90, 90, 45, 36, yaw=0, pitch=6)
-    for z, dy, turn in ((-9, 13, 66), (9, -9, 94)): mitt(c, (17, dy, z), rot('z', turn))
+    for z, dy, turn in ((-9, 7, 70), (9, -8, 96)): mitt(c, (17, dy, z), rot('z', turn), .8)
+    c.tube([(20, 7, -6), (27, 3, 4), (25, -3, 8), (20, -8, 9)], [1.1], 'thread')                                    # a bit of string keeps the two together
     im, ox, oy = c.finish(DEPOT, front=1)[0], c.ox, c.h - c.oy; s.sprite(im, ox, oy, 334, 256, 3); dark(s, 356, 398, .12); return s
 
 

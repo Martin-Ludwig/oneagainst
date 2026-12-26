@@ -26,7 +26,7 @@ module.exports = async ({shot, tap, wait, save, page}) => {
   }
   await tap(460, 324); await wait(900); await see();
   if (part === 'land') {
-    await tap(546, 436); await story(12);
+    await tap(546, 436); await wait(900); await see(); await tap(546, 436); await story(12);
     return;
   }
   await tap(...places[part === 'search' ? 'sea' : part]); await wait(700); await see();

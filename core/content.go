@@ -2314,10 +2314,10 @@ var guideChart = guideText{"chart", "Star chart", "The name of a world on its ma
 // Worlds, and its planet gets a picture from art/chart.py.
 var Regions = []Region{
 	{Name: "Home Stars", Planets: []Planet{
-		{Key: "green", At: Point{132, 254}, Veil: "large"},
-		{Key: "dusk", At: Point{370, 164}, Veil: "plain"},
-		{Key: "low", At: Point{540, 246}, Veil: "large"},
-		{Key: "depot", At: Point{372, 336}, Veil: "ring"},
+		{Key: "green", At: Point{122, 256}, Veil: "large"},
+		{Key: "dusk", At: Point{312, 162}, Veil: "plain"},
+		{Key: "low", At: Point{542, 192}, Veil: "large"},
+		{Key: "depot", At: Point{416, 290}, Veil: "ring"},
 	}, Sites: []Site{
 		{World: "green", Planet: 0, At: Point{-40, 8}},
 		{World: "dusk", Planet: 1},
