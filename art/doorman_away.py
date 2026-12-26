@@ -18,7 +18,7 @@ MATS = doorman.MATS | {
 }
 W, H, OX, OY = 196, 138, 100, 12
 SIZE = (W, H, OX, OY)
-BASE = doorman.BASE | dict(hat=0.0, pop=0.0, free=0.0, mouth=0.0, away=0.0, handF=(27, 36, -24))
+BASE = doorman.BASE | dict(hat=0.0, pop=0.0, free=0.0, mouth=0.0, away=0.0, chest=0.0, handF=(27, 36, -24))
 HOME = np.array([-17, 23.5, 45.])                           # where the pole stands when he lets go of it
 
 
@@ -56,6 +56,7 @@ def draw(p):
     else: c.hull(h((10.6, 2, 0)), slab(.7, 2.4, 8.4, .4), 'mg1', R=F); c.hull(h((3.6, 2, 9.6)), slab(6.4, 1.6, .7, .3), 'mg0', R=F); q = 0 if f else 5.5 * np.sin(2 * np.pi * p['phase']); c.hull(h((11.4, 2, q)), slab(.6, 2.4 if f else 1.6, 6.6 if f else 2.4, .3), 'mg2', R=F)
     # the sun hat: on his head, in the air, or in his hand for a bow
     k = p['hat']; K = F @ rot('z', -4 + 30 * p['pop']) if k < .5 else rot('z', -52) @ rot('x', 34) if p['lean'] > 10 else B @ rot('z', 62) @ rot('x', 20); u = lerp(h((-1, 8.6 + 13 * p['pop'], 0)), far + K @ np.array([12, 1, 4.]) * (-1 if p['lean'] > 10 else 1), k)
+    if p['chest'] > .5: K = T @ rot('y', -34) @ rot('z', -76); u = tw((18, 23, 7))                # or against his chest, while he lets somebody go first
     c.hull(u, disc(1, 1, 3), 'straw'); c.hull(u, drum(1.1, 18.5, 26, 17), 'straw', R=K); c.hull(u + K @ np.array([0, 1.6, 0]), drum(2.2, 10.2, 22), 'velvet', R=K); c.blob(u + K @ np.array([0, 3.4, 0]), (9.8, 6.6, 9.8), 'straw', R=K)
     # the pole came along
     a = p['pole']; near = arm(p['handN'], 1); hold = near if p['free'] < .5 else HOME + (0, 0, 0); a = a if p['free'] < .5 else 90.; k = p['grip'] if p['free'] < .5 else 22.; D = rot('z', a); g = lambda v: hold + D @ np.array(v, float); L = 45
@@ -68,8 +69,8 @@ def draw(p):
 def frames():
     F = {'idle': []}; wave = lambda **k: [pose(**k) | dict(pos=(k.get('pos', (0, 0, 0))[0], .8 * np.sin(t), 0), phase=i / 6, rope=.05 + .06 * np.cos(t)) for i, t in enumerate(np.arange(6) * np.pi / 3)]
     F['idle'] = wave(); idle = F['idle'][0]; go, back = sheet(idle, mix)
-    # he waits with an empty ring: half turned away from the way, one hand shows where it goes
-    F['wait'] = wave(twist=34, lean=-3, handF=(31, 30, -25), away=1., nod=8, turn=-34, handN=(-11, 36, 42))
+    # he waits with an empty ring: a small bow, the hat at his chest, the open hand far out to whoever may go first
+    F['wait'] = wave(pos=(3, -2, 0), lean=19, twist=8, handF=(40, 53, -26), away=1., nod=-6, turn=4, handN=(27, 41, 13), hat=1., chest=1., free=1., footN=(-8, 0, 11), footF=(12, 0, -10))
     F['sulk'] = wave(twist=-22, lean=-6, handF=(14, 33, 16), nod=-12, turn=30, eyes='fierce', handN=(-12, 36, 40))                                                     # below half: arm across the chest, chin up, he looks away
     a = pose(pos=(-7, 0, 0), lean=-9, twist=-28, handN=(-21, 40, 30), pole=30, grip=22, handF=(28, 44, -16), footN=(-12, 0, 11), eyes='fierce', rope=.3); F['wind'] = go(a)
     b = pose(pos=(10, -2, 0), lean=15, twist=24, handN=(36, 30, 14), pole=176, grip=24, handF=(-6, 40, -24), footN=(-8, 0, 11), footF=(20, 0, -10), eyes='fierce', rope=1); F['slash'] = [b, b | dict(pole=188, handN=(34, 27, 16))] + back(b, eyes='fierce', rope=.4)
