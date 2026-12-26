@@ -40,7 +40,7 @@ const (
 	textHeap         = "Sir Shovel: Hear ye, this heap is not steady yet."
 	textLastLayer    = "Sir Shovel: Another layer, for the honoured guests."
 	textBite         = "The Nose Dealer: Don't shake me while I'm eating."
-	textEatsStock    = "The Nose Dealer: I never eat the stock, except now."
+	textEatsStock    = "The Nose Dealer: I never eat stock, half price today."
 	textWhistle      = "The Lifeguard: Rule 4, you go after one whistle."
 	textNoRunning    = "The Lifeguard: Rule 1, no running in fights either."
 	textThreeRows    = "Nana Flake: Three rows make a scarf."
@@ -102,7 +102,7 @@ var augustAreas = []Area{
 	{Set: setByID("doors"), After: "drawer", Forks: snowForks("Emil: Sorry, the drifted road has better parcels.", 3, 6, 8), Supplies: 9, Stages: 10, Gold: 30, Opening: doorsOpening, Guests: []EnemyKind{
 		kindOf("frost", "snowhare").strong(30), kindOf("fire", "wick").strong(31), kindOf("frost", "penguin").strong(30),
 	}, Words: []string{
-		"Sir Shovel: I clear this road for the summer guests.",
+		"Sir Shovel: Hear ye, I clear this road for guests.",
 		"Tau: We just need to bring a crate to town.",
 		"Sir Shovel: Alas, your boots are ruining my road.",
 		"Riva: If we win, can we pass?",
@@ -207,17 +207,17 @@ func init() { maps.Copy(nights, augustNights) }
 
 // augustTale is told by three who hang their notes on the promenade.
 var augustTale = Tale{
-	{"nose", "Little one", "Please bring me a nose that stays on.", walkForks(9, "doors"), Reward{Gold: 280, Supplies: 5}, "It is crooked and I love it."},
-	{"footprints", "Sir Shovel", "Clear the market path, guests may come.", beatFoes(20, "noses"), Reward{Gold: 300, Supplies: 5}, "One came, and left very fine footprints."},
-	{"towel", "The Lifeguard", "Somebody left a towel here in July.", haltThem(20, "july"), Reward{Gold: 320, Supplies: 5}, "It was mine, how embarrassing."},
-	{"scarf", "Nana Flake", "Ask who still needs a scarf in this heat.", winRuns(1, "kitchen"), Reward{Gold: 340, Supplies: 5}, "Everybody said yes, even the oven."},
+	{"nose", "Little one", "Please bring me a nose that stays on.", walkForks(9, "doors"), Reward{Gold: 280, Supplies: 5}, "Is it crooked? I love it!"},
+	{"footprints", "Sir Shovel", "Clear the market path, guests may come.", beatFoes(20, "noses"), Reward{Gold: 300, Supplies: 5}, "Hear ye, a guest came, and what fine footprints!"},
+	{"towel", "The Lifeguard", "Rule 7, no towels left lying about in July.", haltThem(20, "july"), Reward{Gold: 320, Supplies: 5}, "Rule 7 was broken by me, how embarrassing."},
+	{"scarf", "Nana Flake", "Ask who still needs a scarf in this heat.", winRuns(1, "kitchen"), Reward{Gold: 340, Supplies: 5}, "All my lambs said yes, and the oven too."},
 }
 
 // augustSpots lead from the ship along the promenade over the hills to the beach and
 // back to the market.
 var augustSpots = []Spot{
 	{Key: "snowbank", Name: "Tiebreaker", At: Point{76, 300}},
-	{Key: "promenade", Name: "Promenade", At: Point{152, 292}, Host: true, Lines: []string{"Little one: We sweep the snow and put it back later."}, News: []Hearsay{
+	{Key: "promenade", Name: "Promenade", At: Point{152, 292}, Host: true, Lines: []string{"Little one: We sweep snow, where do you put yours?"}, News: []Hearsay{
 		{"doors", "Little one: Sir Shovel smiled, did you see it?"},
 		{"noses", "Little one: Do you have a nose just for Sundays?"},
 		{"july", "Little one: What does a palm tree do all day?"},
@@ -244,7 +244,7 @@ var augustSpots = []Spot{
 		Before: "july", At: Point{456, 170}, Touch: Point{456, 182}, Gold: 120,
 		Hint: "Steam comes out of the window",
 		Text: "They sell hot soup in a cone.",
-		More: []string{"Little one: You have to be quick."},
+		More: []string{"Little one: Can you eat it before it freezes?"},
 	}},
 	{Key: "july", At: Point{544, 224}, Way: []Point{{452, 196}}},
 	{Key: "silver", Name: "Silver line", At: Point{508, 284}, Stop: &Stop{
@@ -270,13 +270,13 @@ var augustAchievements = []Achievement{
 // every area ends with a hope. Only the last one ends with the lid.
 var augustFinds = []Part{
 	{Key: "postcards", Area: "doors", Name: "Postcards", Clue: "On every card: We will come back when it is warm.",
-		Speaker: "Sir Shovel", Line: "Pass, you are my first guests in years.",
+		Speaker: "Sir Shovel", Line: "Pass, honoured guests, the first in years.",
 		Before: Scene{Key: "stamp1", Slides: []Slide{{Key: "stamp1", Lines: []string{"The first stamp falls into the snow."}}}}},
 	{Key: "mitten", Area: "noses", Name: "Red mitten", Clue: "It bought noses for the little ones.",
 		Speaker: "The Nose Dealer", Line: "Ask the Lifeguard about a warm house.",
 		Before: Scene{Key: "stamp2", Slides: []Slide{{Key: "stamp2", Lines: []string{"The second stamp comes off with a small pop."}}}}},
 	{Key: "glasskey", Area: "july", Name: "Glass key", Clue: "Rule 13: Somebody has to stay with the snow people.",
-		Speaker: "The Lifeguard", Line: "You were careful, so take the key."},
+		Speaker: "The Lifeguard", Line: "Rule 13 says careful guests get the key."},
 }
 
 var augustVisits = []Scene{
@@ -289,7 +289,7 @@ var (
 		{Key: "doorsteps", Lines: []string{"Little one: The road goes through all our doors.", "Little one: We wrestle hello here, do you?"}},
 	}}
 	nosesOpening = Scene{Key: "carrots", Slides: []Slide{
-		{Key: "carrots", Lines: []string{"Little one: The Nose Dealer knows every house here.", "Riva: Then we ask which one is warm."}},
+		{Key: "carrots", Lines: []string{"Little one: The Nose Dealer knows every house here.", "Riva: Let's ask which one's warm."}},
 	}}
 	julyOpening = Scene{Key: "beach", Slides: []Slide{
 		{Key: "beach", Lines: []string{"Little one: It has been July here for years.", "Riva: That glass house is green inside."}},

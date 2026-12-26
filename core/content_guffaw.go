@@ -153,16 +153,16 @@ var guffawNights = map[string][]Night{
 
 // guffawTale is what the town asks for.
 var guffawTale = Tale{
-	{"pies", "Clown", "Somebody has to test all the pies.", beatFoes(20, "fair"), Reward{Gold: 360, Supplies: 5}, "They all fly well, thank you very much."},
-	{"smile", "Straight Man", "Make them happy, I would like to see it.", beatCheerful(10), Reward{Gold: 380, Supplies: 5}, "I nearly smiled, please tell nobody."},
+	{"pies", "Clown", "Sorry, could you test all the pies, please?", beatFoes(20, "fair"), Reward{Gold: 360, Supplies: 5}, "They all fly beautifully, thank you, sorry."},
+	{"smile", "Straight Man", "If you could make them happy, I might...", beatCheerful(10), Reward{Gold: 380, Supplies: 5}, "I nearly smiled, so please don't..."},
 }
 
 // guffawSpots lie between the ticket booth and the alley with the hats.
 var guffawSpots = []Spot{
 	{Key: "lawn", Name: "Tiebreaker", At: Point{86, 316}},
-	{Key: "booth", Name: "Ticket Booth", At: Point{236, 292}, Host: true, Lines: []string{"Clown: Please enjoy yourself, but quietly."}, News: []Hearsay{
+	{Key: "booth", Name: "Ticket Booth", At: Point{236, 292}, Host: true, Lines: []string{"Clown: Please enjoy yourself quietly."}, News: []Hearsay{
 		{"fair", "Clown: He told me half a joke, that's a start."},
-		{"jokes", "Clown: Please enjoy yourself, and do it loudly."},
+		{"jokes", "Clown: Please enjoy yourself as loudly as you can."},
 	}},
 	{Key: "coaster", Name: "Roller coaster", At: Point{212, 232}, Stop: &Stop{
 		Before: "fair", At: Point{178, 236}, Touch: Point{162, 234}, Supplies: 4,
@@ -192,15 +192,15 @@ var guffawAchievements = []Achievement{
 
 var guffawFinds = []Part{
 	{Key: "poster", Area: "fair", Name: "Old poster", Clue: "Straight Man: She always had the second half.",
-		Speaker: "The Straight Man", Line: "Not funny, but it was an answer."},
+		Speaker: "The Straight Man", Line: "Not funny, but at last an..."},
 	{Key: "laugh", Area: "jokes", Name: "The laugh", Clue: "On its crate: Please keep dry.",
-		Speaker: "The Old Laugh", Line: "I think my jokes are too old for them."},
+		Speaker: "The Old Laugh", Line: "In my day they knew all my jokes."},
 }
 
 // The openings say who waits there and what the two want from them.
 var (
 	fairOpening = Scene{Key: "never_off", Slides: []Slide{
-		{Key: "never_off", Lines: []string{"Squib: I am a firecracker, and I have never gone off.", "Riva: There's no hurry."}},
+		{Key: "never_off", Lines: []string{"Squib: I'm a firecracker that never went off.", "Riva: There's no hurry."}},
 	}}
 	jokesOpening = Scene{Key: "know_this", Slides: []Slide{
 		{Key: "know_this", Lines: []string{"Old Joke: Stop me if you know this one.", "Tau: I know this one."}},
@@ -213,7 +213,7 @@ var (
 		{Key: "straight", Lines: []string{"Tau: Would you like to have your laugh back?", "Clown: Yes, please, we would enjoy that."}},
 		{Key: "escapes", Lines: []string{"Tau: This time I asked first.", "Riva: You did, and now it's running away."}},
 		{Key: "hatcloud", Lines: []string{"Clown: It's laughing at our hair, not at our jokes.", "Clown: Here every quarrel ends in a pie fight."}},
-		{Key: "tent", Lines: []string{"Clown: Ask the Straight Man, he waits for it as well."}},
+		{Key: "tent", Lines: []string{"Clown: Please ask the Straight Man, he misses it too."}},
 	}}
 	// guffawEnding tells the joke about the king to its end, and the one about the soup never.
 	guffawEnding = Scene{Key: "new_laugh", After: "jokes", Slides: []Slide{
@@ -227,7 +227,7 @@ var (
 		{Key: "door", Lines: []string{"Straight Man: Why did the soup cross the ring?", "Giggles: I know how that joke ends."}},
 		{Key: "case351", Lines: []string{"Case 351, one laugh.", "Returned, slightly used."}},
 		{Key: "cork", Lines: []string{"Tau: There's a cork in this wall.", "Riva: Didn't want my light to wake you."}},
-		{Key: "cork", Lines: []string{"Riva: I told you I never dared to knock.", "Tau: You could have pulled the cork."}},
+		{Key: "cork", Lines: []string{"Riva: I told you I never dared to knock.", "Tau: You could've pulled the cork."}},
 	}}
 	guffawVisits = []Scene{guffawEnding}
 )
@@ -239,7 +239,7 @@ var guffaw = World{
 	Table: "hatchlight", Blanket: halfABlanket, Host: guffawTale, Aims: Aims{
 		Fly:  "Fly to Guffaw",
 		Find: "Catch the laugh of the town",
-		Done: "The town laughs, and it is new",
+		Done: "The town has a new laugh",
 	}, Achievements: guffawAchievements,
 }
 

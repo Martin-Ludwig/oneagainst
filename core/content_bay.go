@@ -195,8 +195,8 @@ var bayNights = map[string][]Night{
 
 // bayTale is told on the steps of the town.
 var bayTale = Tale{
-	{"ripples", "Mayor", "Find out whether our waves are still there.", beatFoes(20, "shore"), Reward{Gold: 320, Supplies: 5}, "They are, and they say good morning."},
-	{"fence", "Mayor", "Finish the fence before the paint dries.", collectPoints(300, "paint"), Reward{Gold: 340, Supplies: 5}, "It never dries, but it looks finished."},
+	{"ripples", "Mayor", "Find out whether our waves are still there.", beatFoes(20, "shore"), Reward{Gold: 320, Supplies: 5}, "We counted twelve waves, all say good morning."},
+	{"fence", "Mayor", "We need the fence done before the paint dries.", collectPoints(300, "paint"), Reward{Gold: 340, Supplies: 5}, "Still wet, but we voted that it's finished."},
 }
 
 // baySpots lie around the steps, from where every road begins.
@@ -212,7 +212,7 @@ var baySpots = []Spot{
 		Before: "shore", At: Point{132, 168}, Touch: Point{114, 174}, Supplies: 4,
 		Hint:  "There is a line on the lighthouse",
 		Text:  "The painter got this far today.",
-		Later: "The line is one step higher now.", When: func(p *Profile) bool { return p.Trips["shore"] >= lineRises || p.beaten("shore") },
+		Later: "Now the line is one step higher.", When: func(p *Profile) bool { return p.Trips["shore"] >= lineRises || p.beaten("shore") },
 	}},
 	{Key: "shore", At: Point{192, 144}, Way: []Point{{268, 208}, {236, 172}}},
 	{Key: "paintshop", Name: "Paint shop", From: "townsteps", At: Point{432, 212}, Stop: &Stop{
@@ -243,9 +243,9 @@ var bayAchievements = []Achievement{
 
 var bayFinds = []Part{
 	{Key: "sketchbook", Area: "shore", Name: "Sketchbook", Clue: "In the sketchbook: I forget a little more each year.",
-		Speaker: "The Lighthouse Painter", Line: "Go and ask the town before you open it."},
+		Speaker: "The Lighthouse Painter", Line: "Ask the town first, I would say in green."},
 	{Key: "feather", Area: "paint", Name: "Grey feather", Clue: "Flag Bearer: This was pink once.",
-		Speaker: "The Flag Bearer", Line: "You may ask the Mayor, but ask nicely."},
+		Speaker: "The Flag Bearer", Line: "To the Mayor, whom you should ask nicely."},
 }
 
 // The openings say who waits there and what the two want from them.
@@ -254,7 +254,7 @@ var (
 		{Key: "drips", Lines: []string{"Drip: Please do not make me fall.", "Tau: We only want to get to the lighthouse."}},
 	}}
 	paintOpening = Scene{Key: "matching", Slides: []Slide{
-		{Key: "matching", Lines: []string{"Patchwork: I came for one day, and I live here now.", "Riva: You match the houses."}},
+		{Key: "matching", Lines: []string{"Patchwork: I only came for the day, years ago.", "Riva: You match the houses."}},
 	}}
 )
 
@@ -276,10 +276,10 @@ var (
 	bayEnding = Scene{Key: "twoskies", Slides: []Slide{
 		{Key: "bluelook", Lines: []string{"Painter: So that is what you look like."}},
 		{Key: "skystroke", Lines: []string{"Painter: Mornings can be blue and evenings Almost.", "Old Blue: Mornings are plenty, thank you, sorry."}},
-		{Key: "skystroke", Lines: []string{"Mayor: You won our sky, and you never looked up.", "Tau: I'm looking now."}},
+		{Key: "skystroke", Lines: []string{"Mayor: You won our sky and never looked up.", "Tau: I'm looking now."}},
 		{Key: "pinkfeather", Lines: []string{"Flag Bearer: To one pink feather, do not stare."}},
 		{Key: "notepad", Lines: []string{"Postmaster Snail: Refusal noted, delivery follows.", "Riva: Next time, please listen to the no."}},
-		{Key: "railblue", Lines: []string{"Riva: You asked, they said no, and you were kind.", "Tau: I didn't know what to do next."}},
+		{Key: "railblue", Lines: []string{"Riva: You asked, and you let them say no.", "Tau: I didn't know what to do next."}},
 		{Key: "railalmost", Lines: []string{"Riva: That's what it feels like, yes."}},
 		{Key: "parcelbench", Lines: []string{"Tau: Would you like to have it back?", "Riva: I don't know yet, can I say that?"}},
 		{Key: "case150", Lines: []string{"Case 150, one blue.", "Returned, mornings only."}},

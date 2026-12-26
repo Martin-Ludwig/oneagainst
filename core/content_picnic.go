@@ -39,10 +39,10 @@ var dropHurts = [...]int{Biscuit: 6, JamJar: 18, Basket: 38}
 var tiers = []Tier{
 	{Name: "Basic"},
 	{Name: "Common", Price: Improvement{Gold: 5000, Scrap: 8, Crumbs: starCrumbsGift}, Talks: [4]string{
-		"It hums a little now, that is the star in it.",
-		"These gloves could carry my anvil home.",
-		"I took the tiny hammer and held my breath.",
-		"The baby bit the armor, and it held.",
+		"Hums now, that's the star in it.",
+		"Gloves like that could carry my anvil.",
+		"Tiny hammer, held my breath.",
+		"Baby bit the armor, armor held.",
 	}},
 }
 
@@ -122,12 +122,12 @@ var sequels = []Sequel{
 
 // picnicTale is what the new neighbour of the old king asks for in the end.
 var picnicTale = Tale{
-	{"halfhill", "King Ant", "Fourteen of mine still camp on his half.", beatFoes(14, "picnic"), Reward{Gold: 360, Supplies: 5}, "All moved, and they took the jam along."},
+	{"halfhill", "King Ant", "Fourteen of us still camp on his half.", beatFoes(14, "picnic"), Reward{Gold: 360, Supplies: 5}, "All of us moved, and the jam too."},
 }
 
 var picnicFinds = []Part{
 	{Key: "papercrown", Area: "picnic", Name: "Paper crown", Clue: "On the inside: One size fits all kings.",
-		Speaker: "King Ant", Line: "Good, now let me read his label."},
+		Speaker: "King Ant", Line: "Good, now we and the crumbs read his label."},
 }
 
 var (
@@ -145,8 +145,8 @@ var (
 		{Key: "kingrises", Lines: []string{"Old king: Tofollow, but that is... that is me.", "Tau: It was on the label the whole time."}},
 		{Key: "kinglabel", Lines: []string{"Emil: I read it every day, I'm so sorry."}},
 		{Key: "twohalves", Lines: []string{"King Ant: We take the crumbs.", "King Tofollow: And I take the... oh, the view."}},
-		{Key: "clothfold", Lines: []string{"One side is very strong, the other is very tall."}},
-		{Key: "stargift", Lines: []string{"King Ant: It fell off a star, and we cannot eat it.", "King Ant: Your smith has a hammer, so take this one."}},
+		{Key: "clothfold", Lines: []string{"It becomes a tug of war between tall and strong."}},
+		{Key: "stargift", Lines: []string{"King Ant: This fell off a star, we can't eat it.", "King Ant: Take it, crumbs included, to your smith."}},
 		{Key: "staranvil", Lines: []string{fmt.Sprintf("%d Star Crumbs are enough to raise one piece.", starCrumbsGift)}},
 		{Key: "case88", Lines: []string{"King, name To Follow."}},
 		{Key: "longarm", Lines: []string{"Riva: How long is your arm?", "Tau: Long enough for the bread."}},
@@ -162,6 +162,6 @@ var (
 		{Key: "act10_labels", World: "rounds", Lines: []string{"Emil: What if other labels are names as well?", "Ship: Then we have a lot of reading to do."}, When: since("picnic")},
 	}
 	picnicMornings = []lineOfDay{
-		{Key: "morning_crumb", World: "rounds", Lines: []string{"King Ant: Please accept this very large crumb."}, When: since("picnic")},
+		{Key: "morning_crumb", World: "rounds", Lines: []string{"King Ant: From us, one very large crumb."}, When: since("picnic")},
 	}
 )
