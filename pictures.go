@@ -25,7 +25,7 @@ var startPictures = append([]string{
 // mapPictures are the maps and their towns, the first that are needed after
 // the start.
 func mapPictures() []string {
-	names := []string{"chart"}
+	names := []string{"chart", "moods"}
 	for i := range core.Worlds {
 		w := &core.Worlds[i]
 		names = append(names, mapsOf(w)...)
@@ -50,7 +50,7 @@ func townOf(s *core.Spot) string {
 }
 
 // changingMaps are the worlds whose map looks different after everything that was brought back.
-var changingMaps = []string{"depot", "august", openMap, coast}
+var changingMaps = []string{"depot", "august", openMap, coast, serious}
 
 // openMap is the one of them where the order is free: its pictures count in bits, and a
 // town of ants shows up when the story leads back there.
@@ -60,6 +60,12 @@ var openMaps = []string{"1", "2", "3", "1_ants", "3_ants", "5", "7"}
 
 // coast has a tower that gets painted between two trips, and two skies in the end.
 const coast = "bay"
+
+// serious is a town that looks different once it can laugh again.
+const serious = "guffaw"
+
+// laughs reports whether it can.
+func laughs(w *core.World, p *core.Profile) bool { return p.Freed(w) == len(w.Areas) }
 
 // mapOf names the map of a world as it looks now.
 func mapOf(w *core.World, p *core.Profile) string {
@@ -76,6 +82,12 @@ func mapOf(w *core.World, p *core.Profile) string {
 	if w.ID == coast {
 		if n := p.Coast(); n > 0 {
 			name += "_" + strconv.Itoa(n)
+		}
+		return name
+	}
+	if w.ID == serious {
+		if laughs(w, p) {
+			name += "_1"
 		}
 		return name
 	}
@@ -98,6 +110,9 @@ func mapsOf(w *core.World) []string {
 		last := len(w.Areas) + 1
 		if w.ID == coast {
 			last = core.CoastLooks
+		}
+		if w.ID == serious {
+			last = 1
 		}
 		for i := range last {
 			names = append(names, "map_"+w.ID+"_"+strconv.Itoa(i+1))
@@ -126,6 +141,9 @@ func (s scenery) pictures() []string {
 	}
 	if s.drift.blades != "" {
 		names = append(names, s.drift.blades)
+	}
+	if s.cloud != "" {
+		names = append(names, s.cloud)
 	}
 	if s.crowd != "" {
 		names = append(names, s.crowd)

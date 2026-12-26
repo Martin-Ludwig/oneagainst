@@ -149,6 +149,9 @@ func (p *Profile) guideLater() []Entry {
 	if p.Presetting() {
 		texts = append(texts, guideHooks)
 	}
+	if p.has(moodsKey) {
+		texts = append(texts, guideMoods)
+	}
 	if p.Rarity() {
 		texts = append(texts, guideRarity)
 	}

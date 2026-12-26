@@ -45,6 +45,9 @@ func (s *scene) drawDepth(l *layers, place *scenery, sky, land, embers rl.Color,
 		s.drawBlue(l, above, sky)
 	}
 
+	if l.cloud.ID > 0 && !s.boss {
+		s.drawCloud(l.cloud, sky)
+	}
 	if place.fall.Height > 0 {
 		s.light(func() { s.drawFall(place.fall, sky) })
 	}

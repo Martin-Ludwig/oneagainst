@@ -22,6 +22,11 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	view.still, view.nap = r.Paused, r.Enemy.Asleep > 0 || r.Enemy.Dozes > 0 || r.Hall != nil && r.Hall.Tired
 	view.freed = g.Profile.Beaten(r.Area.Set)
 	view.form, view.pose = formOf(r), poseOf(r)
+	view.boss = r.Enemy.Boss
+	view.soured(r.Enemy.Temper)
+	if a := r.Enemy.Asking; a != nil {
+		view.fallen = min(float32(a.Age)/float32(stumbles/3), 0.99)
+	}
 	if view.greeting = r.Shake; view.moment.Gesture != core.Relief && r.Moment.Gesture == core.Relief {
 		view.breathe()
 	}
@@ -89,6 +94,7 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 		h.quiet(r.Hall)
 	}
 	h.ringside(r)
+	h.mood(r)
 	if r.Paused {
 		h.paused(r)
 		return

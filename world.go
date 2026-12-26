@@ -34,6 +34,7 @@ type scenery struct {
 	air    []weather
 	cheers int        // so many of the stands from the back are people who jump for joy
 	stands []stand    // what stands in it at its own distance; _mid is the sheet of their pictures
+	cloud  string     // the picture of what giggles in the sky until the boss comes
 	early  rl.Vector2 // where a very small Hopper has arrived before the hero
 	drift  drift      // what lies on the harder road of a fork
 }
@@ -45,7 +46,8 @@ type drift struct {
 	speed       float32  // of what is in the air, in pixels per second; less than 0 rises, 0 is nothing
 	ground      string   // the picture of another floor, whose dirt also sticks to the foe
 	dims        rl.Color // the light on everything, where the harder road is a dark one
-	blades      string   // the picture of what grows in front of whoever fights there, instead of heaps
+	blades      string   // the picture of what is in front of whoever fights there, instead of heaps
+	top         float32  // where that begins
 	runs        bool     // it runs over the head of the foe instead
 	deep        bool     // everybody stands in it up to the knees
 }
@@ -557,7 +559,7 @@ var sceneries = map[string]scenery{
 		bloom: rl.Color{R: 255, G: 226, B: 176, A: 255}, soul: rl.Color{R: 255, G: 244, B: 216, A: 255},
 		stands: hillStands,
 		drift: drift{light: rl.Color{R: 164, G: 220, B: 112, A: 255}, dark: rl.Color{R: 60, G: 132, B: 76, A: 255},
-			ground: "hill_tall_ground", blades: "hill_drift"},
+			ground: "hill_tall_ground", blades: "hill_drift", top: 232},
 		air: []weather{
 			{count: 16, vx: 9, vy: -3, size: 3, color: rl.Color{R: 255, G: 250, B: 236, A: 255}}, // seeds on their way
 		},
@@ -611,6 +613,34 @@ var sceneries = map[string]scenery{
 		air: []weather{
 			{count: 22, vx: -30, vy: -8, size: 2.4, color: rl.Color{R: 214, G: 238, B: 255, A: 255}}, // spray
 		},
+	},
+	"Serious Fair": {
+		layers: "serious", early: rl.Vector2{X: 26, Y: 286}, light: [2]rl.Color{rl.White, rl.White},
+		day: [3][2]rl.Color{ // it stays bright, as announced
+			{{R: 255, G: 255, B: 255, A: 255}, {R: 255, G: 255, B: 255, A: 255}},
+			{{R: 255, G: 252, B: 244, A: 255}, {R: 255, G: 252, B: 246, A: 255}},
+			{{R: 255, G: 232, B: 206, A: 255}, {R: 255, G: 236, B: 216, A: 255}},
+		},
+		night:  rl.Color{R: 72, G: 80, B: 128, A: 255},
+		rays:   [2]float32{0.3, 0.6},
+		flower: "floss", petals: [2]rl.Color{{R: 248, G: 204, B: 88, A: 255}, {R: 108, G: 192, B: 168, A: 255}},
+		bloom: rl.Color{R: 255, G: 232, B: 160, A: 255}, soul: rl.Color{R: 255, G: 240, B: 196, A: 255},
+		stands: seriousStands,
+		drift:  drift{light: rl.Color{R: 255, G: 246, B: 220, A: 255}, blades: "serious_drift", top: 230},
+	},
+	"Echo of a Laugh": {
+		layers: "hats", early: rl.Vector2{X: 26, Y: 286}, light: [2]rl.Color{rl.White, rl.White},
+		day: [3][2]rl.Color{ // an afternoon in narrow lanes
+			{{R: 255, G: 255, B: 255, A: 255}, {R: 255, G: 255, B: 255, A: 255}},
+			{{R: 255, G: 244, B: 240, A: 255}, {R: 255, G: 246, B: 244, A: 255}},
+			{{R: 250, G: 214, B: 222, A: 255}, {R: 246, G: 222, B: 232, A: 255}},
+		},
+		night:  rl.Color{R: 64, G: 52, B: 112, A: 255},
+		rays:   [2]float32{0.4, 0.7},
+		flower: "ticket", petals: [2]rl.Color{{R: 200, G: 176, B: 240, A: 255}, {R: 248, G: 204, B: 88, A: 255}},
+		bloom: rl.Color{R: 236, G: 220, B: 255, A: 255}, soul: rl.Color{R: 240, G: 228, B: 255, A: 255},
+		stands: hatsStands, cloud: "hats_cloud",
+		drift: drift{light: rl.Color{R: 255, G: 246, B: 220, A: 255}, blades: "hats_drift"},
 	},
 	"The Lowest Drawer": {
 		layers: "drawer", freed: true, early: rl.Vector2{X: 24, Y: 286}, light: [2]rl.Color{rl.White, rl.White},
@@ -781,6 +811,15 @@ var looks = map[string]look{
 	"The Surveyor":           {"surveyor", rl.White},
 	"Paper Stack":            {"paperstack", rl.White},
 	"Miss Beige":             {"beige", rl.White},
+	"Squib":                  {"squib", rl.White},
+	"Custard Pie":            {"custardpie", rl.White},
+	"The Straight Man":       {"straightman", rl.White},
+	"Highest Pie":            {"custardpie_big", rl.White},
+	"Most Serious Monkey":    {"monkey", rl.Color{R: 200, G: 212, B: 255, A: 255}},
+	"Old Joke":               {"oldjoke", rl.White},
+	"The Old Laugh":          {"oldlaugh", rl.White},
+	"Oldest Joke":            {"oldjoke_big", rl.White},
+	"Giggling Shark":         {"cardshark", rl.Color{R: 255, G: 226, B: 170, A: 255}},
 	"The Archivist":          {"archivist", rl.White},
 	"Inspector Stamp":        {"inspector", rl.White},
 	"Overpacked Hopper":      {"hopper", rl.Color{R: 255, G: 220, B: 160, A: 255}},

@@ -169,6 +169,8 @@ func poseOf(r *core.Run) string {
 		return "frozen" // as if it had always stood there
 	case e.Paint != nil || e.Flag != nil:
 		return bayPose(e)
+	case e.Temper != nil || e.Asking != nil:
+		return moodPose(e)
 	case e.Bar.Move != nil:
 		return pulls[e.Bar.Move.Skill.ID]
 	}

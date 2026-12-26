@@ -1,6 +1,6 @@
 # The Adventures of Tau & Riva: Skills
 
-167 Skills in 27 Sets, 191 Stufen (so viele Bilder), 90 Gegner. Alles baut auf denselben 16 Zuständen auf, deshalb bleibt jeder Skill reine Datei.
+177 Skills in 29 Sets, 203 Stufen (so viele Bilder), 95 Gegner. Alles baut auf denselben 16 Zuständen auf, deshalb bleibt jeder Skill reine Datei.
 
 Als Erstes bauen: **Basic + Fire**. Die Reihenfolge danach steht am Ende.
 
@@ -10,14 +10,14 @@ Diese Datei entsteht aus `skills.json` (`python3 render.py`). Dort ändern, hier
 
 | Slot | Regel | Auswahl |
 |---|---|---|
-| 1 | Autoangriff. Kostet nie etwas, gibt Kraft | 30 |
-| 2 | Heilt immer, manchmal mit Schaden. Kosten frei | 31 |
-| 3 und 4 | Alles andere | 106 |
+| 1 | Autoangriff. Kostet nie etwas, gibt Kraft | 32 |
+| 2 | Heilt immer, manchmal mit Schaden. Kosten frei | 33 |
+| 3 und 4 | Alles andere | 112 |
 
-- **Combo:** denselben Skill mehrmals hintereinander benutzen. 150 Skills haben keine, 10 haben zwei Stufen, 7 haben drei oder vier.
+- **Combo:** denselben Skill mehrmals hintereinander benutzen. 159 Skills haben keine, 10 haben zwei Stufen, 8 haben drei oder vier.
 - **Bleibt oben:** die letzte Stufe wiederholt sich, solange man dranbleibt.
 - **Passiv:** 24 Skills wirken schon dadurch, dass sie ausgerüstet sind, und haben trotzdem einen Knopf.
-- **Sofort:** 41 Skills laufen ohne Balken, dafür mit Abklingzeit (CD).
+- **Sofort:** 42 Skills laufen ohne Balken, dafür mit Abklingzeit (CD).
 
 ## Vokabular
 
@@ -1243,6 +1243,84 @@ Eine blassrosa karierte Decke im hellen Gras, darauf eine Stadt aus Krümeln.
 | **Sugar Porter**<br>Ein Zuckerwürfel, darunter nur sechs Beine | 120 Leben<br>41 % Power<br>0,55 s Pause | Quick Jab, Jam Sandwich | Heilt sich: schnell sein |
 | Boss: **King Ant the Heavy**<br>Eine daumengroße Ameise mit Papierkrone auf einem umgedrehten Becher | 340 Leben<br>68 % Power<br>0,45 s Pause | Quick Jab, Heavy Swing | Er hebt immer Schwereres: im letzten Drittel stoppen |
 
+## Fair
+
+**Kleine Nummern, dann ein Trommelwirbel, dann der große Knall.**
+
+Farben: `#F0C44C` `#FFF4D0` `#7CD8B8` `#241830`
+
+| Skill | Slot | Zeit, Kraft | Text im Spiel |
+|---|---|---|---|
+| **Juggling Pins** | 1 Auto<br>3er-Combo | 0,35 / 0,35 / 0,6 s<br>Kraft +1 / +1 / +1 | Three pins, 4, 4 and 9. |
+| **Popcorn** | 2 Heilung<br>Einzeln | 0,8 s<br>Kraft −2<br>CD 9 s | Heal 17. Regen for 5 seconds.<br>*Next: Any other skill gives 2 energy.* |
+| **Cannonball** | 3/4 Frei<br>Einzeln | 1,3 s<br>Kraft −6 | Somebody flies out of the cannon for 36.<br>*Link: If the foe is Cracked, 8 more damage.*<br>*Next: A hit gives the foe 2 Cracked.* |
+| **Drum Roll** | 3/4 Frei<br>Einzeln | 0,5 s<br>Kraft −1<br>CD 8 s | Gain 3 Rage.<br>*Next: A hit does 20 more.* |
+| **Big Shoes** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −2<br>CD 10 s | Shield 18.<br>*This fight: You take 10% less damage.* |
+
+**Was man beim Treffer sieht**
+
+- **Juggling Pins**
+  - *Juggling Pins:* Eine Keule dreht sich einmal und tippt den Gegner an.
+  - *Second Pin:* Die zweite kommt, bevor die erste gelandet ist.
+  - *All the Pins:* Alle Keulen landen auf einmal, eine rollt weg.
+- **Popcorn:** Körner springen aus der Tüte, eins nach dem anderen.
+- **Cannonball:** Eine bunte Kanone knallt, etwas Rundes fliegt durchs Bild.
+- **Drum Roll:** Zwei Stöcke wirbeln, bis die Luft zittert.
+- **Big Shoes:** Zwei riesige Schuhe stellen sich davor.
+
+**Synergien**
+
+- Drum Roll + Cannonball: Nach dem Trommelwirbel trifft die Kanone am härtesten
+- Popcorn + Cannonball: Das Popcorn zahlt einen Teil der Kanone
+- Heavy Swing + Cannonball: Bei einem Gegner mit Rissen fliegt der Schuss tiefer hinein
+
+### Area: Serious Fair
+
+Ein Jahrmarkt mit gebügelten Zelten, auf dem niemand lacht.
+
+| Gegner | Werte | Skills | Trick |
+|---|---|---|---|
+| **Squib**<br>Ein Knallfrosch aus gefaltetem Papier, der noch nie losgegangen ist | 105 Leben<br>34 % Power<br>0,55 s Pause | Quick Jab, Drum Roll | Kleine Treffer machen ihn fröhlich, dann bringt er doppeltes Gold |
+| **Custard Pie**<br>Eine Sahnetorte mit dem Abdruck eines Gesichts | 130 Leben<br>34 % Power<br>0,6 s Pause | Juggling Pins, Popcorn | Heilt sich einmal: vorher schnell sein |
+| Boss: **The Straight Man**<br>Ein Pinguin im Frack auf einer Trommel, gerade wie ein Ausrufezeichen | 290 Leben<br>50 % Power<br>0,5 s Pause | Quick Jab, Heavy Swing | Er fragt etwas. Was in der Pause trifft, ist die Antwort |
+
+## Jokes
+
+**Langsam erzählen, den Gegner aus dem Takt bringen, Gift wirken lassen.**
+
+Farben: `#A898E0` `#F4ECFF` `#F0C44C` `#241830`
+
+| Skill | Slot | Zeit, Kraft | Text im Spiel |
+|---|---|---|---|
+| **Slow Clap** | 1 Auto<br>Einzeln | 1 s<br>Kraft +2 | One slow clap for 12, and it gives 2 energy. |
+| **Long Beard** | 2 Heilung<br>Einzeln | 0,9 s<br>Kraft −2<br>CD 9 s | Heal 16. Shield 12.<br>*This fight: Heals 2 every 3 seconds.* |
+| **Bad Pun** | 3/4 Frei<br>Einzeln | 1,1 s<br>Kraft −5 | Hit for 22 and 3 Poison.<br>*Next: A hit does 8 more.* |
+| **Honk** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −2<br>CD 9 s | Interrupts at once.<br>*Next: Any other skill gives 8 Shield.* |
+| **Rude Cushion** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −2<br>CD 10 s | Shield 16.<br>*This fight: Whoever hits you gets 1 Poison, every 3 seconds.* |
+
+**Was man beim Treffer sieht**
+
+- **Slow Clap:** Zwei Hände, eine lange Pause, ein Klatscher.
+- **Long Beard:** Ein weißer Bart rollt sich einmal um den Helden.
+- **Bad Pun:** Eine Sprechblase kippt um und fällt auf den Gegner.
+- **Honk:** Eine Hupe, sehr nah am Ohr.
+- **Rude Cushion:** Ein Kissen bläst sich auf und wartet.
+
+**Synergien**
+
+- Bad Pun + Rude Cushion: Beide geben Gift, und es sammelt sich
+- Slow Clap + Bad Pun: Der langsame Applaus bezahlt den schlechten Witz
+- Long Beard + Picnic Basket: Hinter dem Bart trifft der Korb härter
+
+### Area: Echo of a Laugh
+
+Eine Gasse voller Hutläden, in der ein altes Lachen hängt.
+
+| Gegner | Werte | Skills | Trick |
+|---|---|---|---|
+| **Old Joke**<br>Ein alter Narr mit sehr langem Bart | 140 Leben<br>32 % Power<br>0,75 s Pause | Slow Clap, Long Beard | Rollt sich in den Bart: ärgern, dann fällt der Schutz |
+| Boss: **The Old Laugh**<br>Ein rundes, altes Lachen mit Hut und Weste | 280 Leben<br>46 % Power<br>0,45 s Pause | Quick Jab, Heavy Swing | Hat selbst Launen, und ab der Hälfte ist alles umgekehrt |
+
 ## Balance
 
 Rechengröße: 1 Punkt = 1 Schaden. Ein Skill darf wert sein:
@@ -1324,6 +1402,8 @@ Geordnet nach neuen Regeln: Jedes Set braucht möglichst wenig, was der Code noc
 | 25 | **Shore**<br>The White Beach, Rang 17, 10 Ebenen | nichts | Neunter Akt, erstes Gebiet: nur Daten. |
 | 26 | **Paint**<br>Almost Town, Rang 17, 10 Ebenen | nichts | Neunter Akt, zweites Gebiet: nur Daten. |
 | 27 | **Picnic**<br>Checkered Hill, Rang 18, 10 Ebenen | nichts | Zehnter Akt: nur Daten. |
+| 28 | **Fair**<br>Serious Fair, Rang 19, 10 Ebenen | nichts | Elfter Akt, erstes Gebiet: nur Daten. |
+| 29 | **Jokes**<br>Echo of a Laugh, Rang 19, 10 Ebenen | nichts | Elfter Akt, zweites Gebiet: nur Daten. |
 
 ## Noch offen
 

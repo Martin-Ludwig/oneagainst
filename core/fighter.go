@@ -65,6 +65,8 @@ type Fighter struct {
 	Paint     *Paint        // nil if it does not paint itself
 	Flag      *Flag         // nil if it has none
 	Slosh     *Slosh        // nil if no waves come out of it
+	Asking    *Asking       // nil if it does not ask anything
+	Temper    *Temper       // nil if it has no moods
 }
 
 // Hit is a change of HP that is still shown.

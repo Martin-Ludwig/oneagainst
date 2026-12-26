@@ -55,6 +55,9 @@ type scene struct {
 	greeting  core.Shake
 	beside    *core.Ring // who stands beside the fight, maybe nobody
 	crate     *core.Lid  // stands between them, maybe not
+	boss      bool       // stands there now
+	sour      bool       // the foe was annoyed in the last frame
+	fallen    float32    // how far a foe is that falls over in the middle of it
 	drifted   bool       // the foe comes from the harder road of a fork
 	moment    core.Moment
 	stage     int
@@ -81,6 +84,7 @@ type layers struct {
 	far, home, mid, ground, near, rays, lava rl.Texture2D  // home is the sky of a place that was freed
 	rough, blades                            rl.Texture2D  // the ground of the harder road, and what grows in front of the fighters
 	blue                                     rl.Texture2D  // a second sky
+	cloud                                    rl.Texture2D  // what giggles in the sky until the boss comes
 	seen                                     time.Duration // when they were drawn last
 }
 
@@ -243,6 +247,9 @@ func (s *scene) layersOf(place *scenery) *layers {
 		if place.blue != "" {
 			l.blue = loadTexture(place.blue, rl.FilterPoint)
 		}
+		if place.cloud != "" {
+			l.cloud = loadTexture(place.cloud, rl.FilterPoint)
+		}
 		if place.freed {
 			l.home = loadTexture(place.layers+"_home_far", rl.FilterPoint)
 		}
@@ -267,7 +274,7 @@ func (s *scene) forget(after time.Duration) {
 		if name == s.here.layers || s.now-l.seen < after {
 			continue
 		}
-		for _, t := range [...]rl.Texture2D{l.far, l.home, l.mid, l.ground, l.near, l.rays, l.lava, l.rough, l.blades, l.blue} {
+		for _, t := range [...]rl.Texture2D{l.far, l.home, l.mid, l.ground, l.near, l.rays, l.lava, l.rough, l.cloud, l.blades, l.blue} {
 			if t.ID > 0 {
 				rl.UnloadTexture(t)
 			}
@@ -630,11 +637,14 @@ func (s *scene) picture(a *actor, f, foe *core.Fighter) frame {
 	if s.nap && a == &s.foe {
 		return loop(fig.anim("nap"), s.now, 320*time.Millisecond)
 	}
+	if s.pose == "fallen" && a == &s.foe {
+		return at(fig.anim("fallen"), s.fallen)
+	}
 	if anim := fig.anims[s.pose]; a == &s.foe && anim != nil {
 		if s.pose == "raise" {
 			return at(anim, f.Bar.Progress()/liftedAt)
 		}
-		if f.Bar.Move != nil && !carries(s.pose) {
+		if f.Bar.Move != nil && !carries(s.pose) && !lingers(s.pose) {
 			return at(anim, f.Bar.Progress()*1.05)
 		}
 		return loop(anim, s.now, 130*time.Millisecond)
