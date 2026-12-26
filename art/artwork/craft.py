@@ -8,6 +8,7 @@ from scipy.ndimage import gaussian_filter, map_coordinates
 from model import Model, V, grid_mesh, rot, smooth_path, unit                  # first, it opens the way to art/
 import ship as small
 from clock import disc, drum
+from ship import BODY, FS, NORM, XS, on, row
 from raster import slab
 
 R = lambda *c: [small.hexc(x) for x in c]
@@ -20,36 +21,6 @@ MATS = small.MATS | {
     'rope': (R('4c3430', '8c6848', 'c8a46c', 'ecd4a0'), .05, 0, .2), 'leaf': (R('14383c', '286048', '4c9050', '98c860'), .1), 'clay': (R('582430', '94443c', 'cc7450', 'f0a878'), .1),
     'petal': (R('b03c50', 'f07868', 'ffb898', 'fff0d8'), .1), 'copper': (R('4c2030', '88423c', 'c87850', 'f0b078', 'ffe8c0'), .5), 'heat': (R('282850', '4c4478', '9c6480', 'dca078', 'f8dca0'), .5),
     'dim': (R('201a30', '302844', '443c5c', '5c5678'), .2), 'glassd': (R('0c2038', '17405c', '2c7088', '6cbcc4', 'e4fff4'), .8)}
-
-# ---- the body: half of a cross section at every x, from the middle of the roof (f = 0) down its side to the keel (f = 1)
-KEY = np.array([[-99, 33, 30, 63], [-94, 38, 34.5, 62.5], [-84, 41.4, 37.6, 62], [-60, 42.5, 38, 62], [72, 42.5, 38, 62], [84, 40.5, 37, 61], [96, 36, 34.5, 59], [112, 31.5, 32, 57.5], [128, 27, 27, 55.5], [140, 21, 21, 53.5], [148, 13.5, 13.5, 51.5], [152, 3, 3, 50]], float)
-XS, FS = np.linspace(-99, 152, 420), np.linspace(0, 1, 320)
-
-
-def body():
-    P = np.zeros((len(XS), len(FS), 3)); t = np.linspace(np.pi / 2, -np.pi / 2, 4001)
-    for i, x in enumerate(XS):
-        h, d, cy = (float(np.interp(x, KEY[:, 0], KEY[:, k])) for k in (1, 2, 3)); n = np.interp(x, [80, 130], [5.4, 2.8]); s, c = np.sin(t), np.cos(t)
-        y = cy + h * np.sign(s) * abs(s) ** (2 / n); z = d * abs(c) ** (2 / n); L = np.r_[0, np.cumsum(np.hypot(np.diff(y), np.diff(z)))]; L /= L[-1]
-        P[i, :, 0], P[i, :, 1], P[i, :, 2] = x, np.interp(FS, L, y), np.interp(FS, L, z)
-    P[..., 1:] = gaussian_filter(P[..., 1:], (3, 0, 0), mode='nearest'); n = unit(np.cross(np.gradient(P, axis=1), np.gradient(P, axis=0))); n[n[..., 2] < -.2] *= -1
-    if n[210, 160, 2] < 0: n = -n
-    n[:, 0] = (0, 1, 0); n[:, -1] = (0, -1, 0); return P, n
-
-
-BODY, NORM = body()
-
-
-def on(x, f, off=0., side=1):
-    """Points on the hull. side -1 is the one away from the viewer."""
-    x, f = np.broadcast_arrays(np.asarray(x, float), np.asarray(f, float)); q = [np.clip((x + 99) / 251, 0, 1).ravel() * (len(XS) - 1), np.clip(f, 0, 1).ravel() * (len(FS) - 1)]
-    g = lambda A: np.stack([map_coordinates(A[..., k], q, order=1) for k in range(3)], 1).reshape(*x.shape, 3); n = unit(g(NORM)); return (g(BODY) + n * np.asarray(off)[..., None]) * (1, 1, side), n * (1, 1, side)
-
-
-def row(y):
-    """The f at which the side of the middle part is as high as y."""
-    i = 210; m = FS > .2; return float(np.interp(-y, -BODY[i, m, 1], FS[m]))
-
 
 HOLES = [('round', -34, 50, 11.2), ('round', 4, 50, 11.2), ('box', 48, 46, 17.5, 25.5)]
 

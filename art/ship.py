@@ -9,6 +9,7 @@ it lies on top as a picture of its own.
 """
 import os, sys
 import numpy as np
+from scipy.ndimage import gaussian_filter, map_coordinates
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from PIL import Image
 from raster import Canvas, hexc, rot, slab
@@ -19,6 +20,10 @@ MATS = {
     'hull':  (R('2c2c48', '50547a', '7c86a6', 'b0bccc', 'eef4f4'), .3, .04),
     'plate': (R('262440', '444668', '6a7294', '9aa6bc', 'd4dee4'), .3),
     'name':  (R('1c1c38', '2c3054', '3c4470', '54608c'), .1),
+    'p0':    (R('2c2c48', '50547a', '7c86a6', 'b0bccc', 'eef4f4'), .25, .02), 'p1': (R('292a46', '4a4e74', '727c9e', 'a0acc2', 'dce6ec'), .2, -.02),
+    'p2':    (R('30304c', '585c80', '868eac', 'bcc6d2', 'f8fcfa'), .25, .05), 'p3': (R('2c2c44', '54586a', '868c94', 'b6bcb4', 'eef0e0'), .15, .0),
+    'line': (R('581c30', '8c3040', 'd05848', 'ec8058', 'ffb888'), .1, -.10), 'copper': (R('4c2030', '88423c', 'c87850', 'f0b078', 'ffe8c0'), .4), 'heat': (R('282850', '4c4478', '9c6480', 'dca078', 'f8dca0'), .4),
+    'rope':  (R('4c3430', '8c6848', 'c8a46c', 'ecd4a0'), .1), 'inside': (R('3a2434', '704038', 'b06844', 'e8a05c'), .1, .06), 'warm': (R('d07040', 'f8b85c', 'ffe08c', 'fff4c0'), 'glow'),
     'dark':  (R('0c0a18', '14101f', '1e182c', '2a2238'), .1),
     'room':  (R('3c2030', '6c3a38', 'a86444', 'e8a05c'), .1),
     'trim':  (R('4c2c30', '8c5834', 'c88c40', 'f0c868', 'fff4c0'), .5),
@@ -101,63 +106,200 @@ def paint(c, s, at, color, shade):
         x += len(rows[0]) + 2
 
 
+# ---- the hull: half of a cross section at every x, from the middle of the roof (f = 0) down its side to the keel (f = 1).
+# The large pictures (artwork/craft.py) use the same body.
+KEY = np.array([[-99, 33, 30, 63], [-94, 38, 34.5, 62.5], [-84, 41.4, 37.6, 62], [-60, 42.5, 38, 62], [72, 42.5, 38, 62], [84, 40.5, 37, 61], [96, 36, 34.5, 59], [112, 31.5, 32, 57.5], [128, 27, 27, 55.5], [140, 21, 21, 53.5], [148, 13.5, 13.5, 51.5], [152, 3, 3, 50]], float)
+XS, FS = np.linspace(-99, 152, 420), np.linspace(0, 1, 320)
+unit = lambda v: v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-9)
+
+
+def body():
+    P = np.zeros((len(XS), len(FS), 3)); t = np.linspace(np.pi / 2, -np.pi / 2, 4001)
+    for i, x in enumerate(XS):
+        h, d, cy = (float(np.interp(x, KEY[:, 0], KEY[:, k])) for k in (1, 2, 3)); n = np.interp(x, [80, 130], [5.4, 2.8]); s, c = np.sin(t), np.cos(t)
+        y = cy + h * np.sign(s) * abs(s) ** (2 / n); z = d * abs(c) ** (2 / n); L = np.r_[0, np.cumsum(np.hypot(np.diff(y), np.diff(z)))]; L /= L[-1]
+        P[i, :, 0], P[i, :, 1], P[i, :, 2] = x, np.interp(FS, L, y), np.interp(FS, L, z)
+    P[..., 1:] = gaussian_filter(P[..., 1:], (3, 0, 0), mode='nearest'); n = unit(np.cross(np.gradient(P, axis=1), np.gradient(P, axis=0))); n[n[..., 2] < -.2] *= -1
+    if n[210, 160, 2] < 0: n = -n
+    n[:, 0] = (0, 1, 0); n[:, -1] = (0, -1, 0); return P, n
+
+
+BODY, NORM = body()
+
+
+def on(x, f, off=0., side=1):
+    """Points on the hull and the direction outwards. side -1 is the one away from the viewer."""
+    x, f = np.broadcast_arrays(np.asarray(x, float), np.asarray(f, float)); q = [np.clip((x + 99) / 251, 0, 1).ravel() * (len(XS) - 1), np.clip(f, 0, 1).ravel() * (len(FS) - 1)]
+    g = lambda A: np.stack([map_coordinates(A[..., k], q, order=1) for k in range(3)], 1).reshape(*x.shape, 3); n = unit(g(NORM)); return (g(BODY) + n * np.asarray(off)[..., None]) * (1, 1, side), n * (1, 1, side)
+
+
+def row(y):
+    """The f at which the side of the middle part is as high as y."""
+    i = 210; m = FS > .2; return float(np.interp(-y, -BODY[i, m, 1], FS[m]))
+
+
+def plate(c, x0, x1, f0, f1, mat, off=0., side=1):
+    """One plate of the skin, bent like the hull."""
+    x = np.linspace(x0, x1, max(int((x1 - x0) / 9), 1) + 1); f = np.linspace(f0, f1, max(int((f1 - f0) * 160 / 5), 1) + 1); X, F = np.meshgrid(x, f, indexing='ij'); P, _ = on(X, F, off, side); c.new()
+    for i in range(len(x) - 1):
+        for j in range(len(f) - 1): c.poly([P[i, j], P[i + 1, j], P[i + 1, j + 1], P[i, j + 1]], mat, normal=on((x[i] + x[i + 1]) / 2, (f[j] + f[j + 1]) / 2, 0, side)[1], new=False)
+
+
+def score(c, a, b, tone, gap=0., near=.85):
+    """A line of single pixels from a to b. gap: only one in so many units, as for rivets."""
+    a, b = np.array(a, float), np.array(b, float); n = max(int(np.linalg.norm(b - a) / (gap or .5)), 1)
+    for t in (np.arange(n) + .5) / n if gap else np.linspace(0, 1, n + 1): c.mark(a + (b - a) * t, tone, near)
+
+
+def skin(c):
+    """The hull is put together from plates. No plate has the tone of its neighbour, some were replaced. The joints and
+    rivets are single pixels, the light catches the plate below a joint."""
+    g = np.random.default_rng(8); rows = [0, .125, row(93), row(75), row(53), row(31), row(19), 1]
+    line = lambda x0, x1, f, tone, gap=0.: score(c, on(x0, f, .1)[0], on(x1, f, .1)[0], tone, gap) if x1 < 90 else [score(c, on(q, f, .1)[0], on(q + 4, f, .1)[0], tone, gap) for q in np.arange(x0, x1 - 3, 4)]
+    down = lambda x, f0, f1, tone, gap=0.: [score(c, on(x, a, .1)[0], on(x, b, .1)[0], tone, gap) for a, b in zip(np.linspace(f0, f1, 7), np.linspace(f0, f1, 7)[1:])]
+    for j, (f0, f1) in enumerate(zip(rows, rows[1:])):
+        x = -99.
+        while x < 145:
+            x1 = x + (g.uniform(22, 40) if x < 84 else g.uniform(14, 20)); x1 = 145. if x1 > 137 else x1; m = 'p%d' % g.choice(4, p=(.40, .27, .18, .15))
+            if x < 96 < x1 and j < 4: x1 = 96.
+            glass = x >= 96 and f1 <= rows[4] + .01
+            for side in (1, -1) if j < 2 else (1,): plate(c, x, x1, f0, f1, 'glass' if glass else m, side=side)
+            if not glass:
+                line(x + 2, x1 - 1, f0 + .013, 1); down(x + 1.4, f0 + .012, f1 - .012, 1)
+                line(x + 3, x1 - 2, f0 + .024, -1, 5); line(x + 3, x1 - 2, f1 - .014, -1, 5); down(x + 3, f0 + .02, f1 - .01, -1, 5); down(x1 - 2, f0 + .02, f1 - .01, -1, 5)
+                down(x, f0, f1, -2); line(x, x1, f0, -2)
+            x = x1
+    plate(c, 145, 151.6, 0, 1, 'coral')
+    c.hull((-97, 63, 0), disc(3, 33, 28), 'plate')
+    # the frame of the bridge: glass between bars, with a bright streak on it
+    for f in (.17, rows[3], rows[4]):
+        for q in range(96, 144, 4): c.tube([on(q, f, .3)[0], on(q + 4, f, .3)[0]], [.9 if f == rows[4] else .6], 'plate', new=q == 96)
+    for q in (96, 110, 123, 135, 145): c.tube(list(on(np.full(12, q), np.linspace(0, rows[4], 12), .3)[0]), [1.1 if q in (96, 145) else .6], 'plate')
+    for x, f in ((101, row(84)), (104, row(84)), (114, row(70)), (128, row(66))): score(c, on(x + 4, f - .03, .2)[0], on(x, f + .04, .2)[0], hexc('f4fffa'), near=1)
+    for x in (112, 119, 126): c.hull(on(x, row(46), .4)[0], slab(2.6, .7, .5), 'dark')
+
+
 def ship(have=(), yaw=-14, turn=0., legs=True, words=True, name=False):
     """The ship from its side, its nose on the right. have: the parts that are back. name: the plate behind the door is back.
     Returns the canvas."""
     c = Canvas(320, 176, 150, 14, yaw=yaw, pitch=8); c.world = rot('z', turn)
     def S(at, half, bevel=0, mat='hull', extra=(), T=None, new=True): c.hull(at, slab(*half, bevel) + list(extra), mat, new=new, **({} if T is None else {'R': T}))
     def port(x, y, r, mat, z=39.): c.hull((x, y, z), [((0, 0, s), .8) for s in (-1, 1)] + [((np.cos(a), np.sin(a), 0), r) for a in np.arange(20) * np.pi / 10], mat)
+    def screws(at, w, h, z, tone=-2):                                       # one in each corner
+        for i in (-1, 1):
+            for j in (-1, 1): c.mark((at[0] + i * w, at[1] + j * h, z), tone)
     lit = 'core' in have
     if legs:
         for x in (-66, 62):
             for z in (-22, 26): c.tube([(x, 26, z), (x + 6, 3, z + 5)], [4.4, 3.2], 'iron'); S((x + 7, 1.6, z + 5), (10, 2.2, 7), 1, 'plate')
-    # fuselage, its belly and the round room in the middle that is on no plan
-    edge = lambda a, b, d: [((a * i, b * j, 0) if d == 'xy' else (a * i, 0, b * j) if d == 'xz' else (0, a * i, b * j), r) for i in (-1, 1) for j in (-1, 1) for r in [{'xy': 95 * a + 42 * b, 'xz': 95 * a + 38 * b, 'yz': 42 * a + 38 * b}[d] - 11]]
-    q = .5 ** .5; S((0, 62, 0), (95, 42, 38), 0, extra=edge(q, q, 'xy') + edge(q, q, 'xz') + edge(q, q, 'yz')); S((0, 22, 0), (74, 8, 26), 5, 'plate')
-    for x in (-68, -14, 22, 76): S((x, 58, 38.1), (.5, 34, .2), 0, 'plate')                              # seams
-    c.hull((-32, 109, 0), drum(8, 34, 28), 'hull'); c.hull((-32, 117, 0), drum(2.4, 37, 28), 'plate'); c.blob((-32, 118, 0), (31, 12, 31), 'hull')
-    for a in range(-80, 81, 20):
-        n = np.radians(a); c.hull((-32 + 34.6 * np.sin(n), 109.5, 34.6 * np.cos(n)), slab(4, 3.8, .8, .8), 'fire' if lit else 'off', R=rot('y', a))
-    # the nose with the bridge
-    S((112, 56, 0), (40, 32, 31), 14, extra=[((.62, .78, 0), 31), ((.82, -.57, 0), 33)])
-    S((113.5, 60, 0), (39, 28, 29), 9, 'glass', extra=[((.62, .78, 0), 30.4), ((0, -1, 0), -3), ((-1, 0, 0), -2)])
-    for z in (-11, 11): c.tube([(118, 85, z), (149, 60, z)], [1.5], 'hull')
-    c.tube([(114, 62, 30), (150, 62, 30)], [1.6], 'hull'); S((107, 66, 31), (8, 9, .9), 3, 'fire' if lit else 'off')
-    # fin and stripe
+    skin(c); S((0, 20, 0), (76, 6, 24), 4, 'plate')
+    for x in range(-66, 74, 16): S((x, 20, 0), (1.4, 6.4, 25), 1, 'iron')
+    for x, m in ((-44, 'copper'), (-6, 'hull')):                            # tanks between the ribs
+        c.tube([(x - 13, 17, 23), (x + 13, 17, 23)], [6], m); [c.tube([(x + q, 17, 23), (x + q + 1, 17, 23)], [6.7], 'iron') for q in (-9, 8)]
+    # coral lines, one under the roof and one low, worn down to the metal
+    worn = np.random.default_rng(6)
+    for x0, x1, y0, y1 in ((-92, 92, 99.4, 95.6), (-94, 25, 29.6, 25.6), (71, 130, 29.6, 25.6)):
+        plate(c, x0, x1, row(y0), row(y1), 'line', .5)
+        for _ in range(int((x1 - x0) / 9)):
+            x, y = worn.uniform(x0 + 2, x1 - 6), worn.choice((y0, y1)); n = worn.integers(2, 5); score(c, on(x, row(y), .6)[0], on(x + n, row(y), .6)[0], hexc('b0bccc'))
+    # the round room in the middle that is on no plan: windows between posts, a rim, and a roof of single sheets
+    X = -32; c.hull((X, 102.4, 0), drum(3, 34.6, 32), 'plate'); c.hull((X, 110, 0), drum(7, 32, 32), 'warm' if lit else 'off')
+    for a in range(-90, 91, 15):
+        T = rot('y', a); d = T @ np.array([0, 0, 1.]); c.hull(np.array([X, 110.4, 0]) + d * 33, slab(1.1, 6.6, 1.2), 'trim', R=T); c.mark(np.array([X, 102.6, 0]) + d * 34.8, -2)
+        h = rot('y', a + 7.5); c.hull(np.array([X, 112, 0]) + h @ np.array([0, 0, 32.4]), slab(4, .5, .4), 'iron', R=h)
+    c.hull((X, 117, 0), drum(2.2, 37, 32), 'coral'); c.blob((X, 118.4, 0), (33, 11, 33), 'p0')
+    top = lambda a, r: np.array([X + 33 * r * np.sin(a), 118.4 + 11 * np.sqrt(max(1 - r * r, 0)), 33 * r * np.cos(a)])
+    for a in np.radians(np.arange(-112, 113, 28)):
+        for r in np.linspace(.14, .96, 60): c.mark(top(a, r), -2); c.mark(top(a + .06 / r, r), 1)
+        for r in (.5, .74, .92): c.mark(top(a + .12 / r, r), -1)
+    c.hull((X, 129.6, 0), drum(1.4, 5, 14), 'trim')
+    # fin: ribs under tin, a warm edge, a sewn patch, a lamp at the top
     c.hull((-80, 116, 0), [((0, 0, 1), 3), ((0, 0, -1), 3), ((0, -1, 0), 18), ((-.94, .34, 0), 20), ((.60, .80, 0), 11), ((1, 0, 0), 38)], 'coral')
-    S((0, 99.6, 32.6), (80, 1.6, 2.4), 0, 'coral', T=rot('x', 0))
-    # what is left of the words: on both sides of them a plate is gone
-    S((0, 84, 38.2), (84, 8, .6), 0, 'name')
+    for x, y in ((-86, 124), (-76, 124), (-66, 116)): score(c, (x - 5, 101, 3.1), (x, y, 3.1), -2); score(c, (x - 3.4, 101, 3.1), (x + 1.4, y - 2, 3.1), -1, 5)
+    score(c, (-96, 110, 3.1), (-58, 110, 3.1), -2); c.tube([(-101.6, 98, 0), (-87.6, 137, 0)], [1.3], 'trim'); c.blob((-87, 139.6, 0), 2.1, 'ring')
+    S((-79, 117, 3.4), (4.4, 3.4, .5), 0, 'cloth1', T=rot('z', -12)); [c.mark(np.array([-79, 117, 4.2]) + rot('z', -12) @ np.array([x, 4.2 * s, 0]), hexc('ffe8c0')) for x in (-3.4, 0, 3.4) for s in (-1, 1)]
+    # what is left of the words: on both sides of them a plate is gone, and one sees the ribs
+    S((0, 84, 38.2), (84, 8, .6), 0, 'name'); score(c, (-83, 91.4, 38.9), (83, 91.4, 38.9), 1)
     for x, w in ((-73.5, 9.5), (62, 21)) if words and not name else ():
-        S((x, 84, 38.8), (w, 7.4, .5), 0, 'dark')
+        S((x, 84, 38.8), (w, 7.4, .5), 0, 'dark'); score(c, (x - w, 84, 39.4), (x + w, 84, 39.4), 3)
+        for q in np.arange(x - w + 5, x + w - 3, 5.5): score(c, (q, 77.4, 39.4), (q, 90.6, 39.4), 3)
         for dx in (-1, 1):
             for y in (78.6, 89.4): c.blob((x + dx * (w - 2), y, 39.6), .9, 'trim')
     if name: S((0, 84, 38.6), (92, 8.4, .5), 0, 'name'); paint(c, 'ONE AGAINST ANOTHER', (-87, 89.8, 39.6), hexc('fff4d8'), hexc('14122a'))
     elif words: paint(c, 'ONE AGAINST', (-61.5, 89.8, 39.6), hexc('fff4d8'), hexc('14122a'))
+    for x in (-52, -14, 26, 66): c.tube([(x, 98, 37), (x, 98.6, 42)], [.7], 'iron'); c.hull((x, 96.6, 42), [((0, -1, 0), 1.4), ((0, 1, 0), 1.6), ((.7, .7, 0), 2.1), ((-.7, .7, 0), 2.1), ((0, .7, .7), 2.1), ((0, .7, -.7), 2.1)], 'copper')
     # the cabin of the bunks: somebody took them out through the wall and closed it again
+    home = 'bunks' in have
     for x, m in ((-34, 'cloth1'), (4, 'cloth2')):
-        port(x, 50, 12, 'plate', 38.2); port(x, 50, 9, 'fire' if 'bunks' in have else 'off')
-        if 'bunks' in have:
-            S((x - 5.4, 50, 39.8), (3, 8.4, .5), 1, m); S((x + 5.4, 50, 39.8), (3, 8.4, .5), 1, m)
+        port(x, 50, 14, 'plate', 38.2); port(x, 50, 11.4, 'trim', 38.7); port(x, 50, 9.8, 'warm' if home else 'off', 39.1)
+        for a in np.arange(10) * np.pi / 5 + .3: c.mark((x + 12.8 * np.cos(a), 50 + 12.8 * np.sin(a), 39.2), -2)
+        if home:                                                                                  # curtains, a lamp, a plant on the sill
+            for s in (-1, 1): c.poly([(x + s * 9.4, 57, 40), (x + s * 2.6, 59, 40), (x + s * 5, 50, 40), (x + s * 6, 42, 40), (x + s * 9.2, 44, 40)], m, normal=(-.3 * s, .3, .9)); score(c, (x + s * 6.4, 57, 40.2), (x + s * 7.6, 44, 40.2), -1)
+            c.hull((x, 42.6, 40), slab(6, 1, .6), 'wood'); c.hull((x - 1, 45, 40), slab(1.6, 1.6, .5), 'copper'); c.blob((x - 1, 48, 40), (2.4, 2, .8), 'leaf')
+        else: score(c, (x - 5, 48, 40), (x + 2, 56, 40), 1); score(c, (x - 1, 45, 40), (x + 5, 52, 40), 1)
+    # a ring to throw to somebody, a pipe with clips, slits for the air, patches, and rust below the joints
+    for a in np.arange(12) * np.pi / 6: c.tube([(-15 + 5 * np.cos(a + q), 65 + 5 * np.sin(a + q), 39.6) for q in (0, .28, .52)], [1.7], 'coral' if int(a / np.pi * 6 + .5) % 3 else 'pillow', new=False)
+    c.tube([(-97, 40, 33), (-90, 40, 40), (-60, 37.4, 41), (20, 35.4, 41), (24, 35, 40), (24, 26, 39)], [1.5], 'copper')
+    for x in (-84, -52, -14, 14): y = np.interp(x, (-90, -60, 20), (40, 37.4, 35.4)); S((x, y, 41), (1.6, 2.6, 2), 0, 'iron')
+    for x in (-84, -70):
+        S((x, 60, 38.4), (5.4, 11, .7), 0, 'plate')
+        for y in range(52, 70, 4): S((x, y, 39.2), (4.2, 1, .5), 0, 'dark')
+    for x, y, w, h, m, t in ((-54, 68, 6.4, 4.6, 'copper', 4), (23, 66, 4.6, 5.6, 'p3', 3), (101, 40, 5, 4, 'copper', -5)):
+        z = float(on(x, row(y))[0][2]) + .5; T = rot('z', t); c.hull((x, y, z), slab(w, h, .5), m, R=T); [c.mark(np.array([x, y, z + .6]) + T @ np.array([i * (w - 1.4), j * (h - 1.4), 0]), -2) for i in (-1, 1) for j in (-1, 1)]
+    for x, y, l in ((-60, 74, 9), (-22, 74, 13), (-19, 37, 7), (17, 38, 9), (27, 60, 8), (-92, 74, 12)):
+        for q, k in ((0, 1), (1, .55)): score(c, on(x + q, row(y), .3)[0], on(x + q, row(y - l * k), .3)[0], hexc('a46a54'), near=.8)
+        c.mark(on(x, row(y - l - 1.6), .3)[0], hexc('b09088'), .8)
+    for x in (76, 85): c.tube([(x, 31, 40), (x, 73, 41)], [.9], 'copper')
+    for y in range(35, 72, 6): c.tube([(76, y, 40.6), (85, y, 40.6)], [.7], 'copper')          # steps up to the roof
     # the hatch: an even hole with open bolts, and a ramp
-    S((48, 46, 38.2), (20, 28, .8), 5, 'trim')
-    if 'hatch' in have: S((48, 46, 39.4), (17, 25, 1.6), 4, 'hull'); S((48, 56, 41), (8, 7, .6), 3, 'glass'); S((48, 39, 41.2), (15, 2, .5), 0, 'coral'); c.tube([(56, 47, 42), (62, 47, 42)], [1.4], 'trim')
+    S((48, 46, 38.2), (20.4, 28.4, .8), 5, 'trim'); [c.mark((48 + 18.8 * i, y, 39.1), -2) for i in (-1, 1) for y in range(24, 72, 8)]
+    if 'hatch' in have:
+        S((48, 46, 39.4), (17, 25, 1.6), 4, 'p1'); S((48, 57, 41), (9.4, 8.4, .5), 3, 'trim'); S((48, 57, 41.5), (7.6, 6.6, .5), 2, 'glass'); score(c, (43, 54, 42.2), (48, 61, 42.2), hexc('f4fffa'))
+        S((48, 39.6, 41.2), (15.4, 1.8, .5), 0, 'coral'); S((48, 29, 41), (12, 6, .5), 1, 'p2'); [score(c, (38, y, 41.7), (58, y, 41.7), -2) for y in (26, 29, 32)]
+        for y in range(24, 70, 7): c.mark((33, y, 41.2), -2); c.mark((63, y, 41.2), -2)
+        c.tube([(57 + 3.6 * np.cos(a), 45.6 + 3.6 * np.sin(a), 43.4) for a in np.linspace(0, 2 * np.pi, 16)], [.9], 'trim'); c.blob((57, 45.6, 43.4), 1.2, 'copper')
     else:
-        S((48, 46, 38.8), (17, 25, .8), 4, 'room'); S((48, 26, 39.4), (17, 5, .6), 1, 'wood')
-    c.poly([(33, 21, 40), (63, 21, 40), (67, 2, 66), (35, 2, 66)], 'plate', normal=(.2, .8, .5))
-    for y in (30, 46, 62): c.tube([(28, y, 40), (24, y + (0 if 'hatch' in have else 3), 42)], [1.7], 'steel')
+        S((48, 46, 38.8), (17, 25, .8), 4, 'inside'); S((48, 24.6, 39.4), (17, 3.4, .6), 1, 'wood'); [score(c, (q, 22, 40.2), (q, 27.4, 40.2), -1) for q in range(34, 64, 6)]
+        for x in (49, 60): c.tube([(x, 27, 40), (x, 69, 40)], [.9], 'iron')                          # the ladder to the round room
+        for y in range(31, 69, 6): c.tube([(49, y, 40), (60, y, 40)], [.6], 'iron')
+        c.tube([(40, 70, 40), (40, 66, 40)], [.5], 'iron'); S((40, 64, 40.4), (3.4, 1.4, .8), 1, 'coral'); c.blob((40, 61.6, 40.4), 1.7, 'fire')
+        c.tube([(36, 54, 40.4), (36.6, 46, 40.6), (36, 40, 40.4)], [1.6, 2.6, 2], 'cloth1')                                      # a coat on a hook
+    c.poly([(33, 21, 40), (63, 21, 40), (67, 2, 66), (35, 2, 66)], 'wood', normal=(.2, .8, .5))
+    for i in range(1, 6): t = i / 6; score(c, (33 + 2 * t, 21 - 19 * t, 40 + 26 * t), (63 + 4 * t, 21 - 19 * t, 40 + 26 * t), -1)
+    for x0, x1 in ((33, 35), (63, 67)): c.tube([(x0, 21, 40), (x1, 2, 66)], [1.2], 'iron')
+    for y in (30, 46, 62): S((26.6, y, 39), (2.4, 3, .8), 0, 'iron'); c.tube([(28, y, 40), (24, y + (0 if 'hatch' in have else 3), 42)], [1.7], 'steel')
+    # the deck: a railing with a rope, herbs, a barrel for the rain, a rolled rope and a crate
+    S((46, 105, 0), (38, .8, 15), 0, 'wood')
+    posts = [(x, 105, 15) for x in (10, 28, 46, 64, 82)]
+    for x, y, z in posts: c.tube([(x, y, z), (x, y + 8, z)], [.8], 'trim')
+    for (x, y, z), (u, _, _) in zip(posts, posts[1:]):
+        for h in (4, 7.6): c.tube([(x, y + h, z), ((x + u) / 2, y + h - 1.4, z), (u, y + h, z)], [.55], 'rope')
+    S((45, 108, 6), (8, 2.4, 3), 0, 'wood')
+    for i in range(7): x = 38.6 + 2.2 * i; h = 113 + (i * 5 % 4); c.tube([(x, 110, 6), (x + .6, h, 6)], [.9, .6], 'leaf'); c.blob((x + .6, h + .6, 6.6), 1.1, ('coral', 'leaf', 'pillow')[i % 3])
+    c.hull((76, 110, -6), drum(6, 5.4, 14), 'wood'); [c.hull((76, y, -6), drum(.7, 5.9, 14), 'iron') for y in (107, 113)]
+    for i in range(3): c.tube([(17 + 3.6 * np.cos(a), 106.8 + 1.7 * i, 8 + 3.6 * np.sin(a)) for a in np.linspace(0, 2 * np.pi, 14)], [1], 'rope')
     # empty mounts: the engine behind, the chimney and the antenna on the roof, the scanner under the nose
     for y in (44, 64, 84): S((-99, y, 0), (8, 3, 22), 1, 'iron')
     if 'engine' in have:
-        c.hull((-110, 64, 0), disc(12, 34, 20), 'plate'); c.hull((-101, 64, 0), disc(2, 36, 20), 'coral'); c.hull((-124, 64, 0), disc(5, 28, 20), 'iron'); c.hull((-130, 64, 0), disc(1.6, 23, 20), 'cold')
+        E = np.array([0, 64, 0.]); c.hull(E + (-109, 0, 0), disc(11, 33, 24), 'p0'); c.hull(E + (-101, 0, 0), disc(2.4, 36, 24), 'coral'); c.hull(E + (-118.6, 0, 0), disc(1.4, 32, 24), 'trim')
+        c.hull(E + (-125, 0, 0), disc(5.4, 28, 24), 'heat'); c.hull(E + (-130.4, 0, 0), disc(1, 26, 24), 'iron'); c.hull(E + (-131.4, 0, 0), disc(1, 23, 24), 'cold')
+        for a in range(-90, 100, 22):
+            q = rot('x', a + 90) @ np.array([0, 33.2, 0.]); score(c, E + (-117, 0, 0) + q, E + (-104, 0, 0) + q, -2); r = rot('x', a + 101) @ np.array([0, 33.4, 0.]); c.mark(E + (-106, 0, 0) + r, -2); c.mark(E + (-115, 0, 0) + r, -2)
+            q = q * 28.2 / 33.2; score(c, E + (-130, 0, 0) + q, E + (-120, 0, 0) + q, -2)
+        for a in range(0, 360, 45): c.hull(E + (-132.4, 0, 0) + rot('x', a) @ np.array([0, 13, 0]), slab(.6, 8, 1.3), 'iron', R=rot('x', a))
+        c.blob(E + (-133, 0, 0), (2.4, 5, 5), 'trim')
+        for y, z in ((78, 30), (48, 31)): c.tube([(-96, y - 4, 36), (-104, y, z + 5), (-114, y, z + 5), (-119, y - 2, z)], [1.7], 'copper')
     else:
+        c.hull((-99.6, 64, 0), disc(.8, 20, 24), 'dark')
         for y in (44, 64, 84): c.tube([(-106, y, 20), (-115, y + 6, 22)], [2], 'steel')
     c.hull((28, 106, 0), drum(3, 8, 12), 'iron')
-    if 'hearth' in have: c.tube([(28, 106, 0), (28, 121, 0), (32, 126, 0), (40, 127, 0)], [5], 'iron'); c.tube([(28, 114, 0), (28, 117, 0)], [6.4], 'trim')
+    if 'hearth' in have:
+        c.tube([(28, 106, 0), (28, 121, 0), (32, 126, 0), (40, 127, 0)], [5], 'iron'); c.hull((41, 127, 0), disc(1.4, 6.4, 16), 'copper')
+        for y in (112, 119): c.hull((28, y, 0), drum(1.1, 6, 16), 'copper')
     for x, d in ((22, -3), (34, 3)): c.tube([(x, 108, 5), (x + d, 115, 6)], [1.3], 'steel')
     c.hull((62, 106, 0), drum(3, 7, 12), 'iron'); c.tube([(57, 108, 4), (54, 115, 5)], [1.3], 'steel'); c.tube([(67, 108, 4), (70, 115, 5)], [1.3], 'steel')
     if 'scanner' in have:
-        c.tube([(118, 30, 12), (126, 24, 14)], [4], 'iron'); c.blob((132, 23, 14), (12, 8, 8), 'plate'); c.blob((143, 22, 15), 4.4, 'cold')
+        c.tube([(118, 30, 12), (126, 24, 14)], [4], 'iron'); c.blob((132, 23, 14), (12, 8, 8), 'plate'); c.hull((131, 23, 14), disc(1.2, 8.8, 16), 'coral'); c.blob((143, 22, 15), 4.4, 'cold'); [c.mark((x, 26, 22), -2, 3) for x in (124, 127, 135, 138)]
     else: c.hull((118, 26, 14), drum(3, 7, 12), 'iron'); c.tube([(122, 24, 18), (128, 18, 21)], [1.5], 'steel')
     if 'cloak' in have:                                                  # rolled up and strapped to the side
         c.tube([(-88, 34, 44), (-52, 34, 44)], [6.4], 'night'); c.blob((-89, 34, 44), (1, 5, 5), 'coral')
@@ -171,8 +313,8 @@ def ship(have=(), yaw=-14, turn=0., legs=True, words=True, name=False):
         horn(c, np.array([62, 108, 0.]), np.eye(3), .62)
     if 'garden' in have: plants(c, np.array([47, 102, 22.]), .54)          # on the roof beside the chimney, where it is warm
     if 'keel' in have:                                                   # good wood from end to end
-        c.tube([(-78, 12, 14), (-20, 10, 16), (60, 11, 16), (108, 18, 14), (134, 34, 8)], [4.4, 4.8, 4.8, 4, 2.4], 'wood')
-        for x in (-60, -10, 40, 88): c.tube([(x, 10, 15), (x + 3, 14 + (x > 80) * 2, 16)], [6], 'trim')
+        c.tube([(-78, 13, 26), (-20, 11, 28), (60, 12, 26), (108, 18, 16), (134, 34, 8)], [4.4, 4.8, 4.8, 4, 2.4], 'wood')
+        for x in (-60, -10, 40, 88): c.tube([(x, 11, 27 - (x > 80) * 9), (x + 3, 14 + (x > 80) * 2, 27 - (x > 80) * 9)], [6], 'trim')
     if 'cooling' in have:
         S((-74, 58, 42), (14, 11, 3.4), 2, 'plate')
         for i in range(5): c.hull((-84 + 5 * i, 58, 46.4), slab(1.1, 8.6, 1.6, .4), 'ice')
