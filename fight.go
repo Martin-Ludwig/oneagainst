@@ -106,10 +106,11 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	if e := &r.Enemy; e.Late && e.Since < morningShown && !r.Fleeing() {
 		h.text(core.TextMorning, heroX, 54, 3*pop(e.Since), 0.5, with(gold, 4*(1-float32(e.Since)/float32(morningShown))))
 	} else if t := r.Twist; t.Shown() && !r.Fleeing() {
-		h.text(t.Text, onLeft(t.Text), under, 2*pop(t.Age), 0.5, with(gold, 4*(1-float32(t.Age)/float32(core.TwistShown))))
+		z := 2 * pop(t.Age)
+		h.text(t.Text, onLeft(t.Text, z), under, z, 0.5, with(gold, 4*(1-float32(t.Age)/float32(core.TwistShown))))
 	} else if r.Enemy.Asleep > 0 && !r.Fleeing() {
 		hint := fmt.Sprintf(core.TextAsleep, core.NapHit)
-		h.text(hint, onLeft(hint), 58, 2, 0.5, gold)
+		h.text(hint, onLeft(hint, 2), 58, 2, 0.5, gold)
 	} else if !r.Fleeing() {
 		h.headline(r)
 	}
@@ -117,7 +118,7 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 }
 
 // onLeft is the middle of a line above the hero that does not leave the screen.
-func onLeft(line string) float32 { return max(heroX, textWidth(line, 2)/2+12) }
+func onLeft(line string, z float32) float32 { return max(heroX, textWidth(line, z)/2+12) }
 
 // pause is the way to stop a fight, in the top right corner.
 func (h *hud) pause(alpha float32) {

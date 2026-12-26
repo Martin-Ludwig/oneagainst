@@ -10,7 +10,9 @@ let more = {};
 if (area == 6) more = {seen: ['visit', 'shadow', 'magpie'], challenges: bosses};
 if (area > 6) more = {seen: ['visit', 'shadow', 'magpie', 'ending', 'mask', 'duo', 'dusk'], challenges: [...bosses, 'dawn/boss'], stops: ['eventide']};
 if (area == 8) more = {...more, challenges: [...more.challenges, 'shadow/boss'], told: ['thieves']};
-if (area == 9) more = {...more, seen: [...more.seen, 'tucked', 'steps'], challenges: [...more.challenges, 'shadow/boss', 'illusion/boss'], told: ['thieves', 'laughter']};
+if (area == 9) more = {...more, seen: [...more.seen, 'parked', 'tucked', 'steps'], challenges: [...more.challenges, 'shadow/boss', 'illusion/boss'], told: ['thieves', 'laughter']};
+if (area > 6) more.seen.push('mayor', 'six', 'aria');
+if (area == 10) more = {...more, seen: [...more.seen, 'parked', 'tucked', 'steps', 'bunks', 'lullaby'], challenges: [...more.challenges, 'shadow/boss', 'illusion/boss', 'mesmer/boss'], told: ['thieves', 'laughter', 'slippers']};
 const types = {'.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.png': 'image/png'};
 const shots = [10, 60, 130, 175, 240, 285];
 const taps = {20: [70, 400], 62: [205, 400], 104: [70, 400], 146: [430, 400], 190: [70, 400], 230: [570, 400], 262: [70, 400]};
@@ -65,7 +67,7 @@ server.listen(0, async () => {
   await tap(320, 240); // past the title
   await tap(460, 324); // explore
   await tap(...(area > 6 ? [204, 306] : [284, 322])); // a town, because a chosen spot opens when it is tapped again
-  await tap(...[[168, 338], [440, 334], [306, 222], [336, 108], [556, 200], [466, 190], [556, 106], [362, 214], [170, 150], [446, 128]][area]);
+  await tap(...[[168, 338], [440, 334], [306, 222], [336, 108], [556, 200], [466, 190], [556, 106], [362, 214], [170, 150], [446, 128], [524, 196]][area]);
   await tap(546, 436); // go
   await page.waitForTimeout(800);
   await tap(530, 430); // start
