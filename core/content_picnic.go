@@ -22,7 +22,7 @@ const (
 
 	TextRaise       = "Raise"
 	TextStarCrumb   = "Star Crumb"
-	TextStarCrumbs  = "Star Crumbs"
+	TextCrumbFound  = "%d Star Crumb"
 	TextAnts        = "Ants"
 	TextForSale     = "1 Star Crumb"
 	textOneANight   = "One a night"
