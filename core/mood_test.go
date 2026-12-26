@@ -48,7 +48,7 @@ func facing(a Area) *Run {
 func does(r *Run, m Move, early bool) {
 	r.Hero.Energy = 9
 	striker(r, m)
-	strike(r, 0, early)
+	strike(r, shoes, early)
 }
 
 func TestGuffawComesAfterTheKings(t *testing.T) {

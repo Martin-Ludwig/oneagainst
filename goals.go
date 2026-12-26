@@ -76,6 +76,8 @@ func (h *hud) briefing(g *core.Game, m *core.Menu, view *scene) {
 
 	for _, b := range m.Buttons {
 		switch b.Key {
+		case core.KeyL:
+			h.wearing(p, b)
 		case core.KeyY:
 			h.offer(b, core.ScoutPrice(a), false)
 		case core.KeyR:
@@ -106,6 +108,22 @@ func (h *hud) briefing(g *core.Game, m *core.Menu, view *scene) {
 	h.mark("packSmall", mid+textWidth(word, 2)/2+6, y+76, 2, solid, amber)
 }
 
+// wearing is the button for the equipment, with the skills that the player takes along.
+func (h *hud) wearing(p *core.Profile, b core.Button) {
+	h.plate(b.Area)
+	mid, y := float32(b.Area.X)+float32(b.Area.W)/2, float32(b.Area.Y)
+	at := mid
+	if h.keys { // its key stands in the corner
+		at -= 13
+	}
+	h.text(b.Label, at, y+18, 2, 0.5, rl.White)
+	const size, apart = 20, 27
+	for i, id := range p.Loadout {
+		s := core.SkillByID(id)
+		h.framed(s, 0, mid+apart*float32(core.PlaceOf(i)-2), y+62, size, 1, hue(s.Color), rl.White)
+	}
+}
+
 // offer is a button in words that spends gold, a light one if it is the next step.
 func (h *hud) offer(b core.Button, price int, usual bool) {
 	h.plate(b.Area)
@@ -119,11 +137,14 @@ func (h *hud) offer(b core.Button, price int, usual bool) {
 		c, coin = with(locked, 0.7), with(locked, 0.7)
 	}
 	text := strconv.Itoa(price)
-	at := mid
+	at, z, room := mid, float32(2), float32(b.Area.W)-12
 	if h.keys { // its key stands in the corner
-		at -= 13
+		at, room = at-13, room-26
 	}
-	h.write(b.Label, at, y+26, 2, 0.5, edge, c)
+	if w := textWidth(b.Label, z); w > room {
+		z *= room / w
+	}
+	h.write(b.Label, at, y+26, z, 0.5, edge, c)
 	left := mid - (textWidth(text, 3)+32)/2
 	if usual {
 		h.stampMark("coin", left+11, y+62, 2, coin)

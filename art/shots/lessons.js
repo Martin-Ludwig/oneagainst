@@ -3,7 +3,7 @@
 module.exports = async ({shot, tap, wait, save}) => {
   const go = async (x, y, ms = 700) => { await tap(x, y); await wait(ms); };
   const parts = (...ids) => ids.map(id => id + '/boss');
-  const equipment = async () => { await go(80, 425); await go(529, 404); };
+  const equipment = async () => { await go(64, 425); };
   await save({rank: 1, skills: ['basic_guard']});
   await go(460, 324);
   await go(546, 436);

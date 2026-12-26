@@ -146,9 +146,9 @@ const (
 	textInfo     = "Info"
 	textAtOnce   = "Works at once"
 	textLoads    = "Loads %v s"
-	textCosts    = "costs %d energy"
-	textGives    = "gives %d energy"
-	textRests    = "cooldown %v s"
+	textCosts    = "Costs %d energy"
+	textGives    = "Gives %d energy"
+	textRests    = "Cooldown %v s"
 	textMost     = "up to %d"
 	textMostTime = "up to %d s"
 	textDebuffs  = "Harmful effects: %s."
@@ -266,8 +266,8 @@ const (
 	textScout       = "Scout"
 	TextRareSkill   = "Rare skill"
 	TextRareChance  = "Rare skill %d%%"
-	TextMaterialFor = "Use it at the ship or at the smith"
-	TextUnlockAt    = "Unlock and equip it at your ship"
+	TextMaterialFor = "Use it under Equipment"
+	TextUnlockAt    = "Unlock it under Equipment"
 	TextInSkill     = "When you use %s:"
 	TextInUse       = "In use"
 	TextReady       = "Ready"
@@ -574,7 +574,7 @@ var (
 	guideLoud    = guideText{"loud", "Loud moves", "A perfect, an interruption, a big move that hits and a follow-up that is used."}
 	guideTides   = guideText{"tides", "Tides", "At high tide all bars load faster, and at low tide big moves hit harder."}
 	guideStamps  = guideText{"stamps", "Stamped rules", "A rule on the floor holds for both until you finish a costly move early."}
-	guideRing    = guideText{"helpers", "Helpers at the ring", "Moves that land fill the sign beside you, perfect ones twice, and a full sign calls your helper."}
+	guideRing    = guideText{"helpers", "Helpers at the ring", "Skills that land and perfect moves fill the sign beside you, and a full sign calls your helper."}
 	guideHooks   = guideText{"hooks", "Loadouts", "A hook in the ship holds the skills of all pieces under one name."}
 	guideForks   = guideText{"forks", "Forks", "A drifted road has a stronger foe and more loot."}
 	guideGems    = guideText{"gems", "Gems", fmt.Sprintf("%d shards of a kind make a gem, which adds a small effect to a piece of equipment.", CutPrice)}
@@ -3224,7 +3224,7 @@ var Worlds = []World{
 			"Harbour Master: The sound's gone out of my bell. Taken, clean out, while it was hanging there.",
 			"Harbour Master: The fair's open all evening, they see everybody who goes by. Ask there.",
 		}, []string{"Harbour Master: The children drew me a guest in slippers. I know those slippers. Room at the opera."}},
-		{"slippers", "Harbour Master", "Get my bell out of the opera.", beLoud(150, "mesmer"), Reward{Gold: 140, Supplies: 4}, []string{
+		{"slippers", "Harbour Master", "Get my bell out of the opera.", beLoud(110, "mesmer"), Reward{Gold: 140, Supplies: 4}, []string{
 			"Harbour Master: It's a guest at the opera, and she's got my bell. The clapper's here, the ding's over there.",
 			"Harbour Master: Get it out, and be loud about it. It'll hear you.",
 		}, []string{"Harbour Master: Checked in to a jam jar, it had. I let it out on the pier, and it rang for an hour."}},
@@ -3246,7 +3246,7 @@ var Worlds = []World{
 			"Keeper: There's a forest where I used to fish. Must be puddles in it, there's always puddles.",
 			"Keeper: Count them for me, will you? I'd go myself, but I'd only stand there.",
 		}, []string{"Keeper: No puddles, and nine nets full of birds. Well. At least they're good nets."}},
-		{"dinner", "Keeper", "Knock at low tide and tell him dinner's ready.", knock(90, "earth"), Reward{Gold: 140, Supplies: 4}, []string{
+		{"dinner", "Keeper", "Knock at low tide and tell him dinner's ready.", knock(60, "earth"), Reward{Gold: 140, Supplies: 4}, []string{
 			"Keeper: He's been down that hole since Monday, digging. Can't hear a thing at high tide.",
 			"Keeper: Knock at low tide and tell him dinner's ready. Knock hard. It's potatoes.",
 		}, []string{"Keeper: One plate's still full. He came up, he looked at it, and he asked what dinner is."}},

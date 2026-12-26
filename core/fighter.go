@@ -203,6 +203,10 @@ func (f *Fighter) LoadsBig() bool {
 	return f.Bar.Move != nil && f.Bar.Move.Big
 }
 
+// Swings reports whether the fighter has chosen to load a big move. The basic attack may end
+// with one as well, but it goes on by itself.
+func (f *Fighter) Swings() bool { return f.LoadsBig() && !f.Strikes() }
+
 // Answers reports whether using skill i now stops or softens the big move that
 // the foe is loading.
 func (f *Fighter) Answers(i int, foe *Fighter) bool {
@@ -251,8 +255,11 @@ func (f *Fighter) Ahead(i int) (energy int, chain Chain) {
 func (f *Fighter) Follows(i int, foe *Fighter) *Move {
 	from := f.Waiting
 	if f.finishes(i) {
-		if from = nil; f.Bar.Move.Follow != nil {
-			from = f.Bar.Move
+		switch m := f.Bar.Move; {
+		case m.Follow != nil:
+			from = m
+		case !f.Strikes() || f.follows(from, m, foe, true): // the basic attack only takes what suits it
+			from = nil
 		}
 	}
 	_, chain := f.Ahead(i)

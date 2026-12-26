@@ -9,7 +9,7 @@ module.exports = async ({shot, tap, wait, save}) => {
   await save(mine);
   for (let i = 0; i < 3; i++) await go(584, 30);
   await shot('l-town');
-  await go(80, 425); await go(529, 404);
+  await go(64, 425);
   await go(425, 100); await shot('l-equipment');
   await go(544, 430); await shot('l-list');
   await go(28, 322); await shot('l-info');

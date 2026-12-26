@@ -16,6 +16,7 @@ const (
 	pieceW, pieceH = 78, 84
 	pieceApart     = 80
 	wornSize       = 1.4 // five of them stand side by side
+	wornAt         = 103 // their middle, above the skill
 	stoneCell      = 24
 	stoneRow       = 84
 	roughRow       = stoneRow + stoneCell
@@ -95,28 +96,40 @@ func (h *hud) worn(view *scene, p *core.Profile, l *core.Loadout, chosen int, bu
 			box(x, y, w, height, with(ink, 0.45))
 		}
 		name := mid
-		if h.keys && i > 0 { // its key stands in the corner
+		if h.keys && (i > 0 || buttons[i].Area == buttons[chosen].Area) { // its key stands in the corner
 			name -= 14
 		}
 		h.text(pieceNames[i], name, y+10, 2, 0.5, ivory)
 		if i == 0 {
 			h.text(core.TextAuto, mid, y+30, 2, 0.5, gold)
 		}
-		h.piece(i, mid, y+112, wornSize)
+		h.piece(i, mid, y+wornAt, wornSize)
 		if raise != nil && raise.Slot == i {
-			defer h.hammered(raise, p.Tier(i), mid, y+112)
+			defer h.hammered(raise, p.Tier(i), mid, y+wornAt)
 		} else {
-			tierFrame(framedPiece(mid, y+112), p.Tier(i), 1)
+			tierFrame(framedPiece(mid, y+wornAt), p.Tier(i), 1)
 		}
 		at := mid
 		if p.Together() {
-			view.drawHead(core.Pieces[i].Hers, x+26, y+height-4, rl.White)
+			view.drawHead(core.Pieces[i].Hers, x+26, y+height-26, rl.White)
 			at += 22
 		}
 		s := core.SkillByID(id)
-		h.framed(s, 0, at, y+218, 48, 2, hue(s.Color), rl.White)
+		h.framed(s, 0, at, y+196, 48, 2, hue(s.Color), rl.White)
+		all := costs(s)
+		if all[0].sign == "" { // its crystal sits on the picture, as in a fight
+			c := force
+			if s.Energy() > 0 {
+				c = gain
+			}
+			diamond(at-22, y+176, 15, ink)
+			diamond(at-22, y+176, 13, c)
+			h.text(all[0].text, at-22, y+169, 2, 0.5, rl.White)
+			all = all[1:]
+		}
+		h.costs(all, mid, y+237, 0.5, ivory)
 		if p.GemIn(i) != nil {
-			h.stone(p.GemIn(i), at+22, y+198, 1, rl.White)
+			h.stone(p.GemIn(i), at+22, y+176, 1, rl.White)
 		}
 	}
 }

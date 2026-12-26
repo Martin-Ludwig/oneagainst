@@ -41,7 +41,8 @@ func (h *hud) skillList(g *core.Game, m *core.SkillList, view *scene) {
 		if state == core.Unfound || state == core.Asleep {
 			h.mark("lock", x+36, y+62, 2, solid, ivory)
 		}
-		h.labels(s.Name, states[state], x, y, words, stateColors[state])
+		h.labels(s.Name, states[state], x, y-13, words, stateColors[state])
+		h.costs(costs(s), x+67, y+80, 0, words)
 	}
 	h.describe(&g.Profile, m.Focus, m.State(m.Focus), m.Action() >= 0)
 	h.equipSkill(m.ButtonList, m.Loadout(), m.Focus, m.State(m.Focus))
@@ -190,15 +191,18 @@ func (h *hud) describe(p *core.Profile, s *core.Skill, state core.Known, button 
 	}
 	h.text(s.Name, left, 304, 4, 0, light)
 
-	// Its price on the right: energy for all stages and the cooldown.
+	// Its price on the right: energy for every stage, how long it loads and how long it rests.
 	x := float32(620)
-	if s.Cooldown > 0 {
-		label := strconv.Itoa(int(s.Cooldown.Seconds()))
-		h.text(label+"s", x, 312, 3, 1, ivory)
-		x -= textWidth(label+"S", 3) + 16
-		h.mark("slow", x, 334, 2, solid, ivory)
-		x -= 24
+	after := func(sign, label string) {
+		h.text(label, x, 312, 3, 1, ivory)
+		x -= textWidth(label, 3) + 16
+		h.mark(sign, x, 335, 2, solid, ivory)
+		x -= 26
 	}
+	if s.Cooldown > 0 {
+		after("recharge", seconds(s.Cooldown.Seconds())+"s")
+	}
+	after("cast", loadTime(s)+"s")
 	for i := len(s.Stages) - 1; i >= 0; i-- {
 		n := s.Stages[i].Energy
 		if n == 0 {
@@ -206,12 +210,12 @@ func (h *hud) describe(p *core.Profile, s *core.Skill, state core.Known, button 
 		}
 		text, c := strconv.Itoa(max(n, -n)), force
 		if n > 0 {
-			text, c = "+"+text, rl.Color{R: 70, G: 160, B: 110, A: 255}
+			text, c = "+"+text, gain
 		}
 		diamond(x-16, 322, 21, ink)
 		diamond(x-16, 322, 18, c)
 		h.text(text, x-16, 315, 2, 0.5, rl.White)
-		x -= 40
+		x -= 38
 	}
 
 	width := float32(600)

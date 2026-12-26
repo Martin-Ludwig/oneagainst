@@ -9,8 +9,8 @@ import (
 // ever cost lies in a store between the worlds. content.go puts it together with the others.
 
 const (
-	helperNeeds = 24 // points until somebody at the ring helps
-	teamNeeds   = 10 // the same where four take turns
+	helperNeeds = 16 // points until somebody at the ring helps
+	teamNeeds   = 7  // the same where four take turns
 	dozeLasts   = 2 * time.Second
 	swiftLasts  = 5 * time.Second
 	HelpShown   = 700 * time.Millisecond
@@ -202,7 +202,7 @@ var depotAreas = []Area{
 		{"boss", beatBoss("Stocktaker")},
 		{"herd", Goal{"Win before the herd gets you", func(r *Run) bool { return r.won() && r.Hero.Deeds.Trampled == 0 }, noStatus}},
 		{"perfects", perfectsInARow(14)},
-		{"stops", stopBigMoves(5)},
+		{"stops", stopBigMoves(4)},
 		{"noheal", winWithoutHealing()},
 	}},
 	{Set: setByID("freight"), After: "mail", Quest: "awake", Search: true, Supplies: 9, Stages: 12, Gold: 29, Guests: []EnemyKind{

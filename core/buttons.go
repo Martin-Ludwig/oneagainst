@@ -37,6 +37,10 @@ func (l *ButtonList) setSkills(hero, foe *Fighter) {
 // thumb. The basic attack has no place among them.
 var places = [len(Pieces)]int{-1, 2, 1, 3, 0}
 
+// PlaceOf is the place of a piece on every screen that shows all of them side by side,
+// the weapon first.
+func PlaceOf(slot int) int { return places[slot] + 1 }
+
 // Place is where the button of the i-th skill stands, counted from the left.
 func (f *Fighter) Place(i int) int {
 	if f.Mirrored {

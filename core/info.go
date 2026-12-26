@@ -13,13 +13,16 @@ import (
 type Info struct {
 	ButtonList
 	Skill *Skill // as the player can use it now
-	Facts string // time, energy and cooldown
+	Facts []Fact // energy, time and cooldown
 	Terms []Term // on the page
 	Page  int
 
 	terms []Term
 	back  func()
 }
+
+// Fact is something about a skill that has a sign: the Key is that of its term, or termLoad.
+type Fact struct{ Key, Text string }
 
 // Term is a word that needs an explanation: a status, or something else with a Key.
 type Term struct {
@@ -44,6 +47,7 @@ const (
 	termBuff      = "buff"
 	termEnergy    = "energy"
 	termCooldown  = "cooldown"
+	termLoad      = "load" // has only a sign
 )
 
 // What in the data of a skill calls for which word. The empty ones explain
@@ -106,29 +110,24 @@ func (m *Info) Update(in Input, _ time.Duration) {
 	m.press(in)
 }
 
-// facts says in words how long s takes, what it costs and how long it rests.
-func (s *Skill) facts() string {
-	var out []string
-	switch {
-	case s.Instant():
-		out = append(out, textAtOnce)
-	case len(s.Stages) == 1:
-		out = append(out, fmt.Sprintf(textLoads, s.Stages[0].Time.Seconds()))
-	}
-	energy := 0
-	for _, m := range s.Stages {
-		energy += m.Energy
-	}
-	switch {
+// facts says in words what s costs, how long it takes and how long it rests.
+func (s *Skill) facts() []Fact {
+	var out []Fact
+	switch energy := s.Energy(); {
 	case energy > 0:
-		out = append(out, fmt.Sprintf(textGives, energy))
+		out = append(out, Fact{termEnergy, fmt.Sprintf(textGives, energy)})
 	case energy < 0:
-		out = append(out, fmt.Sprintf(textCosts, -energy))
+		out = append(out, Fact{termEnergy, fmt.Sprintf(textCosts, -energy)})
+	}
+	if s.Instant() {
+		out = append(out, Fact{termLoad, textAtOnce})
+	} else {
+		out = append(out, Fact{termLoad, fmt.Sprintf(textLoads, s.Loads().Seconds())})
 	}
 	if s.Cooldown > 0 {
-		out = append(out, fmt.Sprintf(textRests, s.Cooldown.Seconds()))
+		out = append(out, Fact{termCooldown, fmt.Sprintf(textRests, s.Cooldown.Seconds())})
 	}
-	return strings.Join(out, ", ")
+	return out
 }
 
 // terms are the words to explain, in the order in which s uses them. l is what the

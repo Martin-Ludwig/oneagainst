@@ -16,7 +16,7 @@ const (
 	ovenCold    = 0.8 // times the damage
 	ovenPerHeat = 0.07
 	OvenOpen    = 3 * time.Second
-	ovenCooled  = 4 // for the challenge
+	ovenCooled  = 3 // for the challenge
 
 	firstMove     = 1 // the skill with which the echo opens the fight
 	echoWaits     = 1500 * time.Millisecond
