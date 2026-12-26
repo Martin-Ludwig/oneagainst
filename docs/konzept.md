@@ -2,6 +2,8 @@
 
 Vorlage: HvsG2 (nur Design). Alle Anzeigenamen sind vorläufig.
 
+Neue Akte entstehen nach dem [Bauplan für Akte](https://claude.ai/artifact/RngmasEM8qgLDxzFGgDjSZ): Prinzipien aus Akt 1, was fest ist und was ein Akt ändern darf, Maße und Steckbrief.
+
 ## Entschieden
 
 - Kampf 1 gegen 1 in Echtzeit, mit Dungeon-Auswahl und Fortschritt.
@@ -204,6 +206,7 @@ Im Doc offen, so umgesetzt:
 - Seit 0.34.0 rechnen die Simulationen mit den Effekten, die man an der Stelle kennt. Cinder Works ist ohne Burn das leichteste Gebiet und wird mit Burn deutlich schwerer. Graveyard, Midnight Tower und Neon Alley schlagen dafür rund 10 bis 15 % schwächer zu.
 
 - Mit den Folgeeffekten (0.33.0) wurden alle Gebiete neu gemessen: durchschnittliche Spieler gewinnen überall 60 von 60 Läufen, Kämpfe dauern im Schnitt 9 bis 10,5 s (vorher 9 bis 10 s). Zahlen in diesem Dokument zu Schmied, Ausrüstung und Finale stammen von davor.
+- `go test ./core -run Pace -search -v` spielt den ganzen Akt mit 40 simulierten Spielern: Läufe, Kampfzeit und wie viele Läufe hintereinander nichts Neues bringen.
 - `go test ./core -run Balance -v` spielt jedes Gebiet mit simulierten Spielern: Siege, Kampfdauer, Bosszeit.
 - `go test ./core -run Turtles -v` vergleicht Loadouts, die sich schützen, mit angreifenden.
 - `go test ./core -run Loadouts -search -v` probiert viele Loadouts und zeigt starke und schwache Skills.
