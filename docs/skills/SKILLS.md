@@ -1,6 +1,6 @@
 # The Adventures of Tau & Riva: Skills
 
-177 Skills in 29 Sets, 203 Stufen (so viele Bilder), 95 Gegner. Alles baut auf denselben 16 Zuständen auf, deshalb bleibt jeder Skill reine Datei.
+183 Skills in 30 Sets, 211 Stufen (so viele Bilder), 98 Gegner. Alles baut auf denselben 16 Zuständen auf, deshalb bleibt jeder Skill reine Datei.
 
 Als Erstes bauen: **Basic + Fire**. Die Reihenfolge danach steht am Ende.
 
@@ -10,11 +10,11 @@ Diese Datei entsteht aus `skills.json` (`python3 render.py`). Dort ändern, hier
 
 | Slot | Regel | Auswahl |
 |---|---|---|
-| 1 | Autoangriff. Kostet nie etwas, gibt Kraft | 32 |
-| 2 | Heilt immer, manchmal mit Schaden. Kosten frei | 33 |
-| 3 und 4 | Alles andere | 112 |
+| 1 | Autoangriff. Kostet nie etwas, gibt Kraft | 33 |
+| 2 | Heilt immer, manchmal mit Schaden. Kosten frei | 34 |
+| 3 und 4 | Alles andere | 116 |
 
-- **Combo:** denselben Skill mehrmals hintereinander benutzen. 159 Skills haben keine, 10 haben zwei Stufen, 8 haben drei oder vier.
+- **Combo:** denselben Skill mehrmals hintereinander benutzen. 164 Skills haben keine, 10 haben zwei Stufen, 9 haben drei oder vier.
 - **Bleibt oben:** die letzte Stufe wiederholt sich, solange man dranbleibt.
 - **Passiv:** 24 Skills wirken schon dadurch, dass sie ausgerüstet sind, und haben trotzdem einen Knopf.
 - **Sofort:** 42 Skills laufen ohne Balken, dafür mit Abklingzeit (CD).
@@ -1321,6 +1321,49 @@ Eine Gasse voller Hutläden, in der ein altes Lachen hängt.
 | **Old Joke**<br>Ein alter Narr mit sehr langem Bart | 140 Leben<br>32 % Power<br>0,75 s Pause | Slow Clap, Long Beard | Rollt sich in den Bart: ärgern, dann fällt der Schutz |
 | Boss: **The Old Laugh**<br>Ein rundes, altes Lachen mit Hut und Weste | 280 Leben<br>46 % Power<br>0,45 s Pause | Quick Jab, Heavy Swing | Hat selbst Launen, und ab der Hälfte ist alles umgekehrt |
 
+## House
+
+**Ein ruhiger Haushalt: schützen, Tee trinken, und dann knallt die Tür.**
+
+Farben: `#98D8C4` `#FFF0D0` `#A07CC4` `#241C38`
+
+| Skill | Slot | Zeit, Kraft | Text im Spiel |
+|---|---|---|---|
+| **Doorbell** | 1 Auto<br>3er-Combo | 0,4 / 0,4 / 0,7 s<br>Kraft +1 / +1 / +1 | Rings twice and then for long, 4, 4 and 10. |
+| **Teapot** | 2 Heilung<br>Einzeln | 0,8 s<br>Kraft −2<br>CD 9 s | Heal 22.<br>*Next: Any other skill heals 8.* |
+| **Door Slam** | 3/4 Frei<br>Einzeln | 1,3 s<br>Kraft −6 | A door slams for 32.<br>*Link: With a Shield, 8 more damage.*<br>*Next: Any other skill gives Shield 8.* |
+| **Spare Key** | 3/4 Frei<br>Einzeln | 0,5 s<br>Kraft −2<br>CD 6 s | Hit for 16 and 1 Cracked.<br>*Next: A hit does 12 more.* |
+| **Umbrella Stand** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −2<br>CD 10 s | Shield 18.<br>*This fight: An early finish gives Shield 2.* |
+| **Nightcap** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −2<br>CD 9 s | Regen for 7 seconds.<br>*This fight: Heals 3 every 4 seconds.* |
+
+**Was man beim Treffer sieht**
+
+- **Doorbell**
+  - *Doorbell:* Ein kurzes Klingeln stupst den Gegner an.
+  - *Second Ring:* Noch einmal kurz, etwas ungeduldiger.
+  - *Long Ring:* Lang und laut, der ganze Gegner zittert.
+- **Teapot:** Heißer Tee fließt in eine Tasse, Dampf steigt auf.
+- **Door Slam:** Eine violette Haustür knallt vor dem Gegner zu, Putz rieselt.
+- **Spare Key:** Ein großer Schlüssel dreht sich einmal, es knackt.
+- **Umbrella Stand:** Drei Schirme springen auf und stehen davor.
+- **Nightcap:** Eine gestreifte Schlafmütze sinkt auf den Kopf, ein kleines Z steigt auf.
+
+**Synergien**
+
+- Umbrella Stand + Door Slam: Hinter dem Schirmständer knallt die Tür härter
+- Spare Key + Doorbell: Nach dem Schlüssel trifft die Klingel härter
+- Nightcap + Undertow: Mit Regen auf dem Helden zieht das Wasser stärker
+
+### Area: Number 44
+
+Ein schmales Haus mit fünf Stockwerken, innen Tapete mit Hügeln und überall Tee.
+
+| Gegner | Werte | Skills | Trick |
+|---|---|---|---|
+| **Doormat**<br>Eine Fußmatte mit WELCOME, Armen und einem breiten Lächeln | 135 Leben<br>41 % Power<br>0,65 s Pause | Blade, Umbrella Stand | Steht hinter seinem Schild: warten, bis er weg ist |
+| **Sleepwalker**<br>Eine Schlafmütze ohne Besitzer, die weiterläuft | 120 Leben<br>41 % Power<br>0,6 s Pause | Quick Jab, Nightcap | Heilt sich: schnell sein |
+| Boss: **Number 44**<br>Ein schmales Haus auf Zehenspitzen, sein Gesicht aus Fenstern und Tür | 320 Leben<br>60 % Power<br>0,5 s Pause | Quick Jab, Heavy Swing | Es fällt nach vorn: mit Riva oder einem perfekten Zug auffangen |
+
 ## Balance
 
 Rechengröße: 1 Punkt = 1 Schaden. Ein Skill darf wert sein:
@@ -1404,6 +1447,7 @@ Geordnet nach neuen Regeln: Jedes Set braucht möglichst wenig, was der Code noc
 | 27 | **Picnic**<br>Checkered Hill, Rang 18, 10 Ebenen | nichts | Zehnter Akt: nur Daten. |
 | 28 | **Fair**<br>Serious Fair, Rang 19, 10 Ebenen | nichts | Elfter Akt, erstes Gebiet: nur Daten. |
 | 29 | **Jokes**<br>Echo of a Laugh, Rang 19, 10 Ebenen | nichts | Elfter Akt, zweites Gebiet: nur Daten. |
+| 30 | **House**<br>Number 44, Rang 20, 10 Ebenen | nichts | Zwölfter Akt: nur Daten. |
 
 ## Noch offen
 

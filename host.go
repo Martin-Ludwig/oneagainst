@@ -80,6 +80,8 @@ func (h *hud) hosted(r *core.Run) {
 		h.wave(e.Slosh)
 	case e.Asking != nil:
 		h.question(e)
+	case e.House != nil && e.House.Tips:
+		h.cup(e.House)
 	case e.Temper != nil && e.Boss:
 		h.tempered(e.Temper)
 	case r.Lid != nil:

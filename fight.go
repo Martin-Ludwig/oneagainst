@@ -24,6 +24,8 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	view.form, view.pose = formOf(r), poseOf(r)
 	view.boss = r.Enemy.Boss
 	view.soured(r.Enemy.Temper)
+	view.slant(r.Enemy.House)
+	h.catches = r.Enemy.House.Falling()
 	if a := r.Enemy.Asking; a != nil {
 		view.fallen = min(float32(a.Age)/float32(stumbles/3), 0.99)
 	}
@@ -113,6 +115,9 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 		if show > 0 && r.Hall == nil {
 			stages, stage := r.Way()
 			h.trail(stages, stage, 320, 28, 22, show)
+			if n := r.Floor(); n > 0 {
+				h.text(fmt.Sprintf(core.TextFloor, n), 320, 46, 2, 0.5, with(ivory, show))
+			}
 			if r.Time > 0 { // for the challenges against the clock
 				h.text(core.Clock(r.Time), 578, 18, 3, 1, with(ivory, show))
 			}
@@ -295,6 +300,9 @@ func (h *hud) duel(view *scene, hero, foe *core.Fighter, overtime int, names boo
 	h.hits(hero, foe, heroX, -1)
 	beside := foeX + view.dial().r - 88 // a large body, too
 	if foe.Oven != nil {                // and beside its thermometer
+		beside -= 44
+	}
+	if foe.House != nil && foe.House.Tips { // and beside the cup
 		beside -= 44
 	}
 	h.hits(foe, hero, beside, 1)
@@ -772,7 +780,7 @@ func (h *hud) skill(f, foe *core.Fighter, i int, x float32, names bool) {
 	charging := f.Charging(i) && !f.Bar.InZone()
 	can := f.CanPress(i)
 	color := hue(c.Skill.Color)
-	calls := can && !charging && foe.Alive() && (f.Answers(i, foe) || next.Big && c.Skill.Slot != core.Auto || next.Big && c.Stage > 0)
+	calls := can && !charging && foe.Alive() && (h.catches && core.Pieces[i].Hers || f.Answers(i, foe) || next.Big && c.Skill.Slot != core.Auto || next.Big && c.Stage > 0)
 	at, y := x+refusal(now.Refused), float32(skillY)
 
 	if calls {

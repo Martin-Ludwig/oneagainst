@@ -61,6 +61,7 @@ var shipParts = map[string]frame{
 	"papercrown": {X: 117, Y: 491, W: 54, H: 52, Left: -28, Top: -44},
 	"poster":     {X: 124, Y: 426, W: 43, H: 60, Left: -23, Top: -62},
 	"laugh":      {X: 1, Y: 426, W: 64, H: 63, Left: -34, Top: -58},
+	"wallpaper":  {X: 97, Y: 602, W: 72, H: 28, Left: -36, Top: -20},
 }
 
 // carrier is Another with the core, from between the feet.

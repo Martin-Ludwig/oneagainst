@@ -182,7 +182,7 @@ def small():
     from clock import drum
     from raster import Canvas, hexc, slab
     s = Stage(1380, 900); s.a[:] = hx('3c3454'); s.a = s.a.astype(np.float32); cap = lambda t, x, y: s.text(t, x, y, 'f0dcc8', 2, None, True); big_ = lambda im, x, y, k: s.paint(np.kron(im, np.ones((k, k, 1), np.float32)), x, y)
-    for n, x, t in (('post', 20, 'the tin of the Sorting Hall'), ('queue', 660, 'the tin of the Waiting Room')): big_(tin.lid(n).astype(np.float32) / 255, x, 20, 2); cap(t, x + 300, 300)
+    for n, x, t in (('post', 20, 'the tin of the Sorting Hall'), ('waiting', 660, 'the tin of the Waiting Room')): big_(tin.lid(n).astype(np.float32) / 255, x, 20, 2); cap(t, x + 300, 300)
     for i, (n, (a, b)) in enumerate(zip(('Malachite', 'Jade'), (gems_()[:2], gems_()[2:]))): x = 40 + 330 * i; big_(a, x, 340, 8); big_(b, x + 200, 340, 3); big_(a, x + 200, 430, 2); big_(a, x + 262, 440, 1); cap(n, x + 100, 550)
     c = Canvas(110, 60, 55, 30, yaw=0, pitch=10); c.tube([(-30 + 9 * np.cos(a), 9 * np.sin(a), 0) for a in np.linspace(0, 6.3, 25)], [2.4], 'post'); c.tube([(-21, 0, 0), (26, 0, 0)], [2.2], 'post'); [c.hull((x, -6, 0), slab(2, h, 1.6, .3), 'post') for x, h in ((24, 5), (17, 3.6))]; c.hull((-19, 0, 0), drum(1.6, 3.6, 14, 3.6), 'iron', R=np.array([[0, 1, 0], [-1, 0, 0], [0, 0, 1.]]))
     P = [(-37, -5, 2), (-42, -14, 3), (-34, -19, 3)]; c.tube(P, [.8], 'white'); c.hull((-30, -20, 3), slab(7, 4.6, .6, .2), 'cream'); [c.mark((-34.4 + x, -20, 4), hexc('4c3460'), 3) for x in np.arange(0, 9, .5) if int(x) % 3 != 2]

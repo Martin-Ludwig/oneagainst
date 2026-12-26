@@ -53,6 +53,8 @@ type Deeds struct {
 	Answers    int // that the Straight Man got
 	Cheered    int // foes beaten in a good mood
 	Merry      int // the same in a row
+	Caught     int // times the falling house was caught
+	Spilled    int // and times it was not
 	Loud       int // perfects, interruptions, big moves that landed and follow-ups used
 }
 
@@ -60,7 +62,7 @@ type Deeds struct {
 // is checked, so the two cannot differ.
 
 func beatBoss(name string) Goal {
-	if !strings.HasPrefix(name, "King Ant") && !strings.HasPrefix(name, "Miss ") && !strings.HasPrefix(name, "Sir ") {
+	if !strings.HasPrefix(name, "King Ant") && !strings.HasPrefix(name, "Miss ") && !strings.HasPrefix(name, "Sir ") && !strings.HasPrefix(name, "Number ") {
 		name = "the " + strings.TrimPrefix(name, "The ")
 	}
 	return Goal{"Beat " + name, (*Run).won, noStatus}
@@ -235,7 +237,7 @@ func (w *World) End() string {
 // past reports whether the story has come to such an end.
 func (p *Profile) past(end string) bool {
 	if s := sequelTo(end); s != nil { // whoever lives there has one more wish
-		return p.beaten(end) && !slices.ContainsFunc(worldByID(s.World).Host, func(q Quest) bool { return q.Area == end && !slices.Contains(p.Told, q.Key) })
+		return p.beaten(end) && p.granted(end) && (s.Home.Key == "" || p.saw(s.Home))
 	}
 	return p.beaten(end) || slices.ContainsFunc(Worlds, func(w World) bool { return w.Finale.Set == nil && w.ID == end && p.won(&w) })
 }

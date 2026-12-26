@@ -191,7 +191,13 @@ var roundsSpots = []Spot{
 		Hint: textCalled,
 		Text: "Echo: I am not lost, I am resting.",
 	}},
-	{Key: "number", Name: "Number 44", At: Point{232, 316}, Way: []Point{{490, 240}, {464, 276}, {360, 320}}, Soon: true},
+	{Key: "house", At: Point{232, 316}, Way: []Point{{490, 240}, {464, 276}, {360, 320}}},
+	{Key: "bed", Name: "Fourth floor", At: Point{232, 316}, Stop: &Stop{
+		Before: "house", After: "house", At: Point{180, 330}, Touch: Point{158, 316}, Supplies: 4, Still: "bedside",
+		Hint: "There is a bed by the window",
+		Text: "Below, somebody holds a letter to the light.",
+		More: []string{"Postmaster Snail: It is not mine to read.", "On the back: Please do not sit on this letter.", "Postmaster Snail: That was once, and only briefly."},
+	}},
 }
 
 const textCalled = "Somebody once called something here"
@@ -278,11 +284,11 @@ func (p *Profile) delivered() int {
 
 // rounds is the whole world.
 var rounds = World{
-	ID: "rounds", Name: "The Rounds", Areas: slices.Concat(roundsAreas, picnicAreas), Spots: roundsSpots,
+	ID: "rounds", Name: "The Rounds", Areas: slices.Concat(roundsAreas, picnicAreas, houseAreas), Spots: roundsSpots,
 	After: "thaw", Rank: 16, Arrival: Scene{Key: "rounds", Slides: []Slide{
 		{Key: "crates", Lines: []string{"Emil: Which one shall we take first?"}},
 	}},
-	Table: "hatchlight", Blanket: halfABlanket, Host: picnicTale, Aims: Aims{
+	Table: "hatchlight", Blanket: halfABlanket, Host: slices.Concat(picnicTale, houseTale), Aims: Aims{
 		Fly:  "Two crates are next",
 		Find: "Deliver the oven and the echo",
 		Last: "One crate to go",

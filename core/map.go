@@ -43,6 +43,8 @@ type Stop struct {
 	Listen   bool                // one has to be quiet there before anything is to be heard
 	Later    string              // comes last of all, once the player has been to the area
 	When     func(*Profile) bool // instead of that, if it is not nil
+	After    string              // it is there only once the boss of this area was beaten
+	Still    string              // a picture of its own, on which all of it is told. One can look at it again
 }
 
 // Path leads from one spot to another besides the road, so that nobody has to walk
@@ -124,6 +126,8 @@ func (p *Profile) Spot(s *Spot) SpotState {
 	switch a := s.Area(); {
 	case s.Soon:
 		return SpotShut
+	case p.Calls(s):
+		return SpotOpen
 	case s.Stop != nil:
 		if slices.Contains(p.Stops, s.Key) {
 			return SpotFound
@@ -145,7 +149,7 @@ func (p *Profile) spots(w *World) []*Spot {
 	var there []*Spot
 	for i := range w.Spots {
 		s := &w.Spots[i]
-		if s.Stop == nil || p.Spot(w.spot(s.Stop.Before)) != SpotShut {
+		if s.Stop == nil || p.Spot(w.spot(s.Stop.Before)) != SpotShut && (s.Stop.After == "" || p.beaten(s.Stop.After)) {
 			there = append(there, s)
 		}
 	}
@@ -307,10 +311,8 @@ func (m *Map) layout() {
 		Button{Label: textTrophies, Area: Rect{380, 392, 72, 88}, Key: KeyY, Do: func() { m.game.showTrophies(m.World, m.Spot().Key) }},
 		Button{Label: textBack, Area: Corner, Do: m.game.showTown},
 	)
-	if key := m.Spot().Key; key == picnicAreas[0].ID && m.game.Profile.beaten(key) {
-		m.Buttons = append(m.Buttons, Button{Label: TextAnts, Area: Rect{304, 392, 72, 88}, Key: KeyX, Do: func() {
-			m.game.showAnts(func() { m.game.showMap(key) })
-		}})
+	if key := m.Spot().Key; m.game.Profile.opens(key) {
+		m.Buttons = append(m.Buttons, Button{Label: neighbors[key], Area: Rect{304, 392, 72, 88}, Key: KeyX, Do: func() { m.visit(key) }})
 	}
 	if chart := func() { m.game.showChart(m.World) }; m.game.Profile.Flies() {
 		m.Buttons = append(m.Buttons,
@@ -346,12 +348,14 @@ func (m *Map) action() Button {
 		b.Label, b.Do = step.Label, func() { g.tellOnce([]Scene{step.Scene(&g.Profile)}, back) }
 	case s.Soon:
 		b.Label, b.Disabled, b.Why = textGo, true, TextMoreToCome
+	case a != nil && sequelTo(a.ID) != nil && g.Profile.Rewards(m.World, s):
+		b.Label, b.Do = neighbors[a.ID], func() { m.visit(a.ID) }
 	case a != nil:
 		b.Label, b.Do = textGo, func() { g.showBriefing(*a) }
 		b.Disabled, b.Why = !g.Profile.MayEnter(*a), g.Profile.Needs(*a)
 	case s.Stop != nil:
 		b.Label, b.Do = textLook, m.look
-		b.Disabled, b.Why = g.Profile.Spot(s) == SpotFound && m.Turned >= len(m.more(s)), textLooked
+		b.Disabled, b.Why = s.Stop.Still == "" && g.Profile.Spot(s) == SpotFound && m.Turned >= len(m.more(s)), textLooked
 		switch {
 		case m.Quiet > 0:
 			b.Label, b.Disabled, b.Why = textListen, true, textShh
@@ -415,6 +419,19 @@ func (m *Map) hear(s *Spot) {
 func (m *Map) look() {
 	s, g := m.Spot(), m.game
 	p := &g.Profile
+	if still := s.Stop.Still; still != "" {
+		var slides []Slide
+		for _, line := range append([]string{s.Stop.Text}, s.Stop.More...) {
+			slides = append(slides, Slide{Key: p.atWindow(still), Lines: []string{line}})
+		}
+		g.showStory(slides, func() {
+			if p.Spot(s) != SpotFound {
+				m.find(s)
+			}
+			g.showMap(s.Key)
+		})
+		return
+	}
 	if p.Spot(s) == SpotFound {
 		m.Turned++
 		m.layout()
@@ -426,6 +443,14 @@ func (m *Map) look() {
 		return
 	}
 	m.Quiet = 0
+	m.find(s)
+	m.layout()
+}
+
+// find pays for the first look at a stop.
+func (m *Map) find(s *Spot) {
+	g := m.game
+	p := &g.Profile
 	p.Stops = append(p.Stops, s.Key)
 	p.Gold += s.Stop.Gold
 	p.Supplies += s.Stop.Supplies
@@ -438,7 +463,11 @@ func (m *Map) look() {
 		m.hear(s)
 	}
 	g.save()
-	m.layout()
+}
+
+// visit leads to those who live in an area, who ask for something or sell it.
+func (m *Map) visit(area string) {
+	m.game.showNeighbors(area, func() { m.game.showMap(area) })
 }
 
 // choose describes a spot, and the hero goes there if it is open. Whoever presses the same one again wants to go there.

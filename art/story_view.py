@@ -8,10 +8,13 @@ from scene import noise, ramp
 from stage import *
 from story import big, dark, place
 from story_august import rect
-from story_guffaw import deck, dust, prop, tau
+from story_guffaw import deck, done, dust, tau
 from story_low import grid, soften
 
 PF = partner.frames() | partner.stills(); MATS = sh.low.SEA
+
+
+def prop(w, h, paint, yaw=0, pitch=10, oy=8): c = Canvas(w, h, w // 2, oy, yaw=yaw, pitch=pitch); paint(c); return done(c, MATS)
 def riva(pose='rest', i=1, draw=partner.draw_cave, **kw): f = PF[pose]; return draw((f if isinstance(f, dict) else f[i]) | dict(tool=False) | kw)[0], partner.OX, partner.H - partner.OY
 def of(m, an='idle', i=1, **kw): return m.draw(m.frames()[an][i] | kw)[0], m.OX, m.H - m.OY
 def tiny():
@@ -218,4 +221,15 @@ def letter():
     s.a = s.a.astype(np.float32); s.vignette(); dark(s, 420, 446, .25); return s
 
 
-ALL = ('wide', 'fog', 'stuck', 'tiptoe', 'tea', 'hop', 'draught', 'through', 'kitchen', 'letter', 'bedside', 'bedside_after', 'board_')
+def logbook():
+    """The page of the log book for the view, which has a kitchen in it now."""
+    from story_rounds import page
+    def thing(s):
+        v = far_away().a[60:420, 80:560]; v = v.reshape(90, 4, 120, 4, 3).mean((1, 3)); v = np.kron(v, np.ones((2, 2, 1))); s.a[142:142 + 2 * 71, 192:192 + 2 * 60] = v[:142, 40:160]
+        for x0, y0, x1, y1 in ((188, 138, 316, 144), (188, 280, 316, 288), (188, 138, 194, 288), (310, 138, 316, 288), (250, 144, 254, 280), (194, 206, 310, 210)): s.a[y0:y1, x0:x1] = hx('a07cc4' if x1 - x0 != 4 and y1 - y0 != 4 else 'd8c4e4')
+    return page(soften(garden(True), 5), 'Case 44', 'One view', thing, 'Returned')
+
+
+# The stills carry the keys of their slides.
+NAMES = dict(flatcrate='wide', housefog='fog', stuck='stuck', tiptoe='tiptoe', teatime='tea', windowhop='hop', draught='draught', through='through', viewkitchen='kitchen', snailletter='letter', viewboard='board_', case44='logbook', bedside='bedside', bedside_after='bedside_after')
+ALL = tuple(NAMES)

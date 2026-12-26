@@ -8,7 +8,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 import skillpaint as sp
 
-SETS = 'basic fire wild earth forest ritual frost shadow illusion storm clockwork mesmer neon square alley office parcel mail freight doors noses july kitchen crystal shore paint picnic fair jokes'.split()
+SETS = 'basic fire wild earth forest ritual frost shadow illusion storm clockwork mesmer neon square alley office parcel mail freight doors noses july kitchen crystal shore paint picnic fair jokes house'.split()
 EXTRA = [('magpie_gavel', 2), ('magpie_auction', 1), ('magpie_shiny', 1), ('magpie_print', 1), ('diva_note', 1), ('hush_slipper', 1), ('hush_dust', 1), ('hush_may', 1), ('hush_lullaby', 1),
          ('captain_kite', 1), ('puddle_duck', 1), ('puddle_bubbles', 1), ('puddle_spoon', 1), ('puddle_water', 1),
          ('stamp_tick', 1), ('stamp_umbrella', 1), ('stamp_approved', 1), ('gavel_tap', 1), ('gavel_sale', 1), ('gavel_bang', 1),
@@ -16,7 +16,8 @@ EXTRA = [('magpie_gavel', 2), ('magpie_auction', 1), ('magpie_shiny', 1), ('magp
          ('shovel_pile', 1), ('dealer_kick', 1), ('dealer_carrot', 1), ('nana_needle', 1), ('nana_knit', 1), ('nana_sleeves', 1), ('nana_mitten', 1),
          ('oven_crust', 1), ('oven_steam', 1), ('oven_loaf', 1), ('echo_hum', 1), ('echo_first', 1), ('bat_sip', 1),
          ('painter_dab', 1), ('painter_coat', 1), ('painter_bucket', 1), ('bearer_salute', 1), ('bearer_leg', 1), ('blue_wave', 1), ('blue_wide', 1),
-         ('ant_crumb', 1), ('ant_lift', 1), ('straight_line', 1), ('straight_bow', 1), ('laugh_ha', 1), ('laugh_old', 1)]    # of a single foe, not in the design
+         ('ant_crumb', 1), ('ant_lift', 1), ('straight_line', 1), ('straight_bow', 1), ('laugh_ha', 1), ('laugh_old', 1),
+         ('house_door', 1), ('house_tile', 1)]    # of a single foe, not in the design
 COLS = 12
 
 

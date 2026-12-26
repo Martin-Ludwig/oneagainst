@@ -122,7 +122,7 @@ LIDS = {
     'shore': ('746878 a4989c d0c4b8 ece2d0 faf4e6 ffffff', R('30243a 4c3a50 6c586c 94828e bcb0b2 e4ecd8')),
     'paint': ('30243a 4c3a50 6a566c 8a7888 aea0aa d8dccc', BRASS),
     'post': ('343c20 5c6834 88943c b8c060 dce094 f8f8d4', R('5c5060 a09098 dcd0c4 f8f0dc fffcf4 ffffff')),
-    'queue': ('7c4c3c a87058 d09c78 ecc498 fce0bc fff8e4', R('1c4850 2c7470 58a898 98d4bc d4f4e0 ffffff')),
+    'waiting': ('7c4c3c a87058 d09c78 ecc498 fce0bc fff8e4', R('1c4850 2c7470 58a898 98d4bc d4f4e0 ffffff')),
     'house': ('3c2854 5c4080 8468a8 b098cc d8c8e8 f8f0ff', R('6c5438 a88454 dcbc84 f4e0b0 fff4d8 ffffff')),
     'fair': ('5c4014 94681c cc9830 ecc458 fce494 fffcdc', R('184a50 34807c 6cc0a8 b4ecd0 f4fff0 ffffff')),
     'jokes': ('34305c 544c84 8078b0 aca4d0 d4cce8 f8f4ff', R('5c3a14 9c6a20 d8a02c f8cc58 fff4b8 ffffff')),
@@ -346,7 +346,7 @@ def still_free(u, v):
     return '8cc0ac', [(rug, 'f4e4b8'), (wood | back_, '6c4430'), (seat, 'e0a850'), (seat & (v < 0), 'fcdc94'), ((abs(u - 1.6) < 3.4) & (v > -6.4) & (v < -1), 'fffcf4'), ((abs(u - 1.6) < 2.2) & (abs(v + 4.6) < .5), '6c5c78'), ((abs(u - 1.2) < 1.8) & (abs(v + 2.8) < .5), '6c5c78')]
 
 
-STICKERS = {'post': on_its_way, 'queue': still_free, 'house': tiptoe, 'fair': top_tent, 'jokes': straight_face, 'picnic': carrier, 'shore': almost_there, 'paint': brushed, 'kitchen': two_loaves, 'crystal': tuned, 'doors': doorway, 'noses': nose, 'july': shade, 'parcel': tentacle, 'mail': asleep, 'freight': barrel, 'square': ruler, 'alley': bucket, 'office': stamped, 'basic': hopper, 'fire': flame, 'wild': paw, 'ritual': bell, 'clockwork': cog, 'neon': bolt, 'shadow': nightcap, 'illusion': mask, 'mesmer': bubble, 'forest': mushroom, 'earth': shovel, 'frost': flake, 'storm': umbrella, '': smile}
+STICKERS = {'post': on_its_way, 'waiting': still_free, 'house': tiptoe, 'fair': top_tent, 'jokes': straight_face, 'picnic': carrier, 'shore': almost_there, 'paint': brushed, 'kitchen': two_loaves, 'crystal': tuned, 'doors': doorway, 'noses': nose, 'july': shade, 'parcel': tentacle, 'mail': asleep, 'freight': barrel, 'square': ruler, 'alley': bucket, 'office': stamped, 'basic': hopper, 'fire': flame, 'wild': paw, 'ritual': bell, 'clockwork': cog, 'neon': bolt, 'shadow': nightcap, 'illusion': mask, 'mesmer': bubble, 'forest': mushroom, 'earth': shovel, 'frost': flake, 'storm': umbrella, '': smile}
 
 
 def lid(name):

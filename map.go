@@ -483,12 +483,16 @@ func (h *hud) mapBar(p *core.Profile, m *core.Map) {
 	h.plate(b.Area)
 	h.mark("trophy", float32(b.Area.X)+36, float32(b.Area.Y)+66, 3, solid, gold)
 
-	if i := slices.IndexFunc(m.Buttons, func(b core.Button) bool { return b.Label == core.TextAnts }); i >= 0 {
-		b := m.Buttons[i].Area
+	if i := slices.IndexFunc(m.Buttons, func(b core.Button) bool { return b.Label == core.TextAnts || b.Label == core.TextLodger }); i >= 0 {
+		b, name := m.Buttons[i].Area, m.Buttons[i].Label
 		h.plate(b)
 		mid := float32(b.X + b.W/2)
-		h.crumb(mid, float32(b.Y)+34, 1.5, rl.White)
-		h.text(core.TextAnts, mid, float32(b.Y)+62, 2, 0.5, ivory)
+		if name == core.TextAnts {
+			h.crumb(mid, float32(b.Y)+34, 1.5, rl.White)
+		} else {
+			h.teacup(2, mid, float32(b.Y)+34, 1)
+		}
+		h.text(name, mid, float32(b.Y)+62, 2, 0.5, ivory)
 	}
 	b = m.Buttons[m.Action()]
 	x, y, w, height := float32(b.Area.X), float32(b.Area.Y)+4, float32(b.Area.W)-4, float32(b.Area.H)-8

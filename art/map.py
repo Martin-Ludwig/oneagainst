@@ -311,6 +311,7 @@ def main(*worlds):
     if not worlds or 'rounds' in worlds:                                       # there the order is free: one bit for every crate that is home
         for home, ants in ((1, 0), (2, 0), (3, 0), (1, 1), (3, 1), (5, 2), (7, 2)):  # and ants, once the story leads back there
             sheet(f'rounds_{home}' + '_ants' * (ants == 1), lambda o: map_rounds.paint(o, oven=bool(home & 1), echo=bool(home & 2), picnic=ants), sails, map_rounds.FINDS)
+        for name, view in (('fog', False), ('view', True)): sheet(f'rounds_7_{name}', lambda o: map_rounds.paint(o, oven=True, echo=True, picnic=2, view=view), sails, map_rounds.FINDS)
     if not worlds or 'bay' in worlds:                                          # see bayMap in pictures.go: the line climbs, the painter and the flag give in, and then there are two skies
         for i, now in enumerate((dict(step=1), dict(painter=True, step=1), dict(painter=True, step=1, bearer=True), dict(painter=True, bearer=True, end='morning'), dict(painter=True, bearer=True, end='evening'))): sheet(f'bay_{i + 1}', lambda o: map_bay.paint(o, **now), sails, map_bay.FINDS)
     if not worlds or 'guffaw' in worlds: sheet('guffaw_1', lambda o: map_guffaw.paint(o, True), map_guffaw.wheel, map_guffaw.FINDS)  # once they can laugh again

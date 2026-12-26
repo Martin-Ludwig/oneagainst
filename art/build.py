@@ -24,6 +24,7 @@ import depot_props, crate, label, rolling_ladder, packer, stocktaker, stopper, c
 import winter_props, letterbox, sunshade, peppermill, beachball, sirshovel, nosedealer, lifeguard, nanaflake, summerbox
 import dumpling, whisk, glimmer, tunerbat, oven, echo
 import crumbguard, sugarporter, kingant
+import doormat, sleepwalker, number44
 import custardpie, oldjoke, oldlaugh, squib, straightman
 import bay, drip, raincoat, paintpot, lightpainter, flagbearer, oldblue
 from raster import Canvas, crag, hexc, rot, slab
@@ -405,7 +406,7 @@ if __name__ == '__main__':
     with ProcessPoolExecutor(4) as ex:
         figs = [(m.__name__, m.frames(), m.draw, m.OX, m.OY, m.H) for m in (hero, partner)]
         figs[1:1] = [(f'hero_{k}', hero.frames(), getattr(hero, f'draw_{k}'), hero.OX, hero.OY, hero.H) for k in ('dusk', 'daybreak', 'low', 'splinter', 'salt', 'brush', 'double', 'patch', 'sewn', 'spade', 'knit', 'holder', 'skies', 'picnic', 'tent')]
-        figs[-1:-1] = [(f'partner_{k}', partner.frames(), getattr(partner, f'draw_{k}'), partner.OX, partner.OY, partner.H) for k in ('court', 'plain', 'vest', 'cave')]
+        figs[-1:-1] = [(f'partner_{k}', partner.frames(), getattr(partner, f'draw_{k}'), partner.OX, partner.OY, partner.H) for k in ('court', 'plain', 'vest', 'cave', 'hills')]
         for k in ('hopper', 'blue', 'locust'):
             w, h, ox, oy = hopper.KINDS[k]['size']; figs.append((k, hopper.frames(k), hopper.draw, ox, oy, h))
         for m in (wick, bellows, slagback, mother, windup, cuckoo, polisher, keeper, zombie, ghoul, phantom, lich, ape, spider, troll, mantis, scrapcat, doorman, patchwork, mainframe, magpie, gavel,
@@ -417,7 +418,7 @@ if __name__ == '__main__':
                   crate, label, rolling_ladder, stocktaker, emil,
                   letterbox, sunshade, peppermill, beachball, sirshovel, lifeguard, nanaflake,
                   dumpling, whisk, glimmer, tunerbat, echo, drip,
-                  crumbguard, sugarporter, kingant, custardpie, oldjoke):
+                  crumbguard, sugarporter, kingant, custardpie, oldjoke, sleepwalker, number44):
             w, h, ox, oy = m.SIZE; figs.append((m.__name__, m.frames(), m.draw, ox, oy, h))
         # those who change while one fights them: as they come, and then every other state under its number
         states = [(packer, '' if n == 4 else f'_{n}', packer.frames(), dict(wrap=n)) for n in range(4, -1, -1)]
@@ -428,6 +429,9 @@ if __name__ == '__main__':
         states += [(crumbguard, '_big', {a: [p | dict(big=1.) for p in ps] for a, ps in crumbguard.frames().items()}, {})]
         states += [(custardpie, '_big', {a: [p | dict(big=1.) for p in ps] for a, ps in custardpie.frames().items()}, {})]
         states += [(oldjoke, '_big', {a: [p | dict(big=1.) for p in ps] for a, ps in oldjoke.frames().items()}, {})]
+        hugs = {a: ps for a, ps in doormat.frames().items() if a != 'hug'} | {'final': doormat.frames()['hug']}              # its big blow is a welcome
+        states += [(doormat, '', hugs, {}), (doormat, '_big', {a: [p | dict(big=1.) for p in ps] for a, ps in hugs.items()}, {})]
+        states += [(sleepwalker, '_big', {a: [p | dict(big=1.) for p in ps] for a, ps in sleepwalker.frames().items()}, {})]
         states += [(m, '', {a: ps for a, ps in m.frames().items() if a not in ('lit', 'bang', 'cloud', 'tell')}, {}) for m in (squib, straightman, oldlaugh)]  # the rest is for the stills
         states += [(oven, f'_{n}' if n else '', oven.frames(n / 4), {}) for n in range(5)]
         states += [(raincoat, '', raincoat.frames(), {}), (raincoat, '_town', raincoat.frames(town=1), {}), (paintpot, '', paintpot.frames(), {}), (paintpot, '_full', paintpot.frames(full=1.), {})]
