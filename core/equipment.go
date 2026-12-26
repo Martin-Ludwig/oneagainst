@@ -194,7 +194,12 @@ func (g *Game) showEquipment(slot int, back func()) {
 	e := &Equipment{back: back, game: g}
 	for i, piece := range Pieces {
 		e.Buttons = append(e.Buttons, Button{Label: piece.Name, Area: pieceSlot(i), Key: Key(places[i] + 1), Do: func() {
-			if g.Keys && e.Slot == i { // a second press goes on to its skill
+			switch { // a second press goes on
+			case e.Slot != i:
+			case !e.Smith:
+				e.skills()
+				return
+			case g.Keys:
 				e.Selected = e.Skills
 				return
 			}

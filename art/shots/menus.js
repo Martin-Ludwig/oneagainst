@@ -13,7 +13,7 @@ module.exports = async ({shot, tap, wait, save, page}) => {
   await go(460, 324);
   await go(546, 436); // go to cinder works, where the story goes on
   await shot('touch-supplies');
-  await go(320, 430); // buy
+  await go(358, 430); // buy
   await shot('touch-bought');
   await save({rank: 3, xp: 90, gold: 165, supplies: 1, scouts: {fire: 2}, challenges: ['fire/burn', 'basic/boss']});
   await key('ArrowDown');

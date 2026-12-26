@@ -137,11 +137,14 @@ func (h *hud) offer(b core.Button, price int, usual bool) {
 		c, coin = with(locked, 0.7), with(locked, 0.7)
 	}
 	text := strconv.Itoa(price)
-	at := mid
+	at, z, room := mid, float32(2), float32(b.Area.W)-12
 	if h.keys { // its key stands in the corner
-		at -= 13
+		at, room = at-13, room-26
 	}
-	h.write(b.Label, at, y+26, 2, 0.5, edge, c)
+	if w := textWidth(b.Label, z); w > room {
+		z *= room / w
+	}
+	h.write(b.Label, at, y+26, z, 0.5, edge, c)
 	left := mid - (textWidth(text, 3)+32)/2
 	if usual {
 		h.stampMark("coin", left+11, y+62, 2, coin)

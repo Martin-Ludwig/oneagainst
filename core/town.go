@@ -127,13 +127,13 @@ func (g *Game) showBriefing(a Area) {
 	}
 	// The row at the bottom: equipment, a scout, supplies and the way in, which takes the
 	// room of whatever is missing.
-	row := [...]Rect{{4, 380, 146, 96}, {154, 380, 136, 96}, {294, 380, 136, 96}}
-	start := Rect{434, 380, 202, 96}
+	row := [...]Rect{{4, 380, 142, 96}, {150, 380, 130, 96}, {284, 380, 150, 96}}
+	start := Rect{438, 380, 198, 96}
 	if a.Supplies == 0 {
-		start = Rect{294, 380, 342, 96}
+		start = Rect{284, 380, 352, 96}
 	}
 	if !a.Scoutable() {
-		start = Rect{154, 380, 482, 96}
+		start = Rect{150, 380, 486, 96}
 	}
 	m.Buttons = []Button{
 		{Label: textStart, Area: start, Disabled: short, Why: why, Do: func() { g.enter(a) }},

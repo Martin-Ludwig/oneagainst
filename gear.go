@@ -96,7 +96,7 @@ func (h *hud) worn(view *scene, p *core.Profile, l *core.Loadout, chosen int, bu
 			box(x, y, w, height, with(ink, 0.45))
 		}
 		name := mid
-		if h.keys && i > 0 { // its key stands in the corner
+		if h.keys && (i > 0 || buttons[i].Area == buttons[chosen].Area) { // its key stands in the corner
 			name -= 14
 		}
 		h.text(pieceNames[i], name, y+10, 2, 0.5, ivory)

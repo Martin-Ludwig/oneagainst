@@ -43,8 +43,8 @@ func costs(s *core.Skill) []cost {
 // The sign of a cost, the room behind it and behind its number.
 const (
 	costSign = 13
-	costGap  = 4
-	costNext = 9
+	costGap  = 3
+	costNext = 6
 )
 
 // costWidth is how wide the row of costs is.

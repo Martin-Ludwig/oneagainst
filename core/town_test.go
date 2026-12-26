@@ -213,3 +213,31 @@ func TestTheEquipmentIsNear(t *testing.T) {
 		}
 	}
 }
+
+// A second press on a piece opens its skills, a second one on a skill equips it if that is free.
+func TestASecondPressGoesOn(t *testing.T) {
+	g := NewGame(Options{})
+	g.showEquipment(0, g.showTown)
+	at := pieceSlot(1)
+	tapAt := func(a Rect) { g.Update(Input{Tap: &Point{a.X + a.W/2, a.Y + a.H/2}}, frame) }
+	tapAt(at)
+	if _, ok := g.Screen.(*Equipment); !ok {
+		t.Fatalf("the first press opens %T", g.Screen)
+	}
+	tapAt(at)
+	if m, ok := g.Screen.(*SkillList); !ok || m.Slot != 1 {
+		t.Fatalf("the second press opens %T", g.Screen)
+	}
+
+	g.showSkills(SkillByID(g.Profile.Loadout[0]), g.showTown)
+	m := g.Screen.(*SkillList)
+	for i, s := range m.Cells {
+		if state := m.State(s); state != InUse {
+			tapAt(cellArea(i))
+			tapAt(cellArea(i))
+			if used := g.Profile.Loadout[0] == s.ID; used != (state == Ready) {
+				t.Errorf("%s in state %d is equipped: %v", s.Name, state, used)
+			}
+		}
+	}
+}

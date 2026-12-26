@@ -42,7 +42,7 @@ func (h *hud) skillList(g *core.Game, m *core.SkillList, view *scene) {
 			h.mark("lock", x+36, y+62, 2, solid, ivory)
 		}
 		h.labels(s.Name, states[state], x, y-13, words, stateColors[state])
-		h.costs(costs(s), x+70, y+80, 0, words)
+		h.costs(costs(s), x+69, y+80, 0, words)
 	}
 	h.describe(&g.Profile, m.Focus, m.State(m.Focus), m.Action() >= 0)
 	h.equipSkill(m.ButtonList, m.Loadout(), m.Focus, m.State(m.Focus))
@@ -195,7 +195,7 @@ func (h *hud) describe(p *core.Profile, s *core.Skill, state core.Known, button 
 	x := float32(620)
 	after := func(sign, label string) {
 		h.text(label, x, 312, 3, 1, ivory)
-		x -= textWidth(label, 3) + 18
+		x -= textWidth(label, 3) + 16
 		h.mark(sign, x, 335, 2, solid, ivory)
 		x -= 26
 	}
