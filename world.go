@@ -8,6 +8,7 @@ import rl "github.com/gen2brain/raylib-go/raylib"
 
 // scenery is how an area looks.
 type scenery struct {
+	crowd  string         // the picture of an audience, maybe none
 	layers string         // its pictures are <layers>_far, _mid, _ground, _near, _rays and _lava
 	light  [2]rl.Color    // on the sky and on the ground, for those that borrow their layers
 	day    [3][2]rl.Color // the same light from the first stage to the boss
@@ -225,6 +226,25 @@ var sceneries = map[string]scenery{
 			{count: 8, vx: -3, vy: -2, size: 4, color: rl.Color{R: 255, G: 214, B: 150, A: 255}, glows: true, flicker: 1.4}, // the small lamps
 		},
 	},
+	"The Long Good Night": { // the opera, with everybody asleep
+		crowd:  "gallery",
+		layers: "opera", early: rl.Vector2{X: 26, Y: 286}, light: [2]rl.Color{rl.White, rl.White},
+		day: [3][2]rl.Color{ // it gets lighter with everybody who wakes
+			{{R: 118, G: 118, B: 190, A: 255}, {R: 150, G: 146, B: 206, A: 255}},
+			{{R: 190, G: 176, B: 226, A: 255}, {R: 206, G: 194, B: 230, A: 255}},
+			{{R: 255, G: 244, B: 246, A: 255}, {R: 255, G: 244, B: 240, A: 255}},
+		},
+		night:  rl.Color{R: 48, G: 36, B: 88, A: 255},
+		rays:   [2]float32{0.4, 1},
+		flower: "rose", petals: [2]rl.Color{{R: 206, G: 128, B: 240, A: 255}, {R: 150, G: 80, B: 200, A: 255}},
+		bloom: rl.Color{R: 206, G: 128, B: 240, A: 255}, soul: rl.Color{R: 240, G: 220, B: 255, A: 255},
+		tufts: "stage", stiff: [4]bool{true, true, true, true}, stands: operaStands,
+		air: []weather{
+			{count: 18, vx: -4, vy: 4, size: 3, color: rl.Color{R: 255, G: 236, B: 210, A: 255}},                            // dust in the light
+			{count: 10, vx: -9, vy: 12, size: 3, color: rl.Color{R: 206, G: 128, B: 240, A: 255}},                           // petals from the boxes
+			{count: 8, vx: -3, vy: -2, size: 4, color: rl.Color{R: 255, G: 214, B: 150, A: 255}, glows: true, flicker: 1.4}, // the small lamps
+		},
+	},
 }
 
 func sceneryOf(area string) scenery {
@@ -294,6 +314,7 @@ var looks = map[string]look{
 	"Prompter":         {"prompter", rl.White},
 	"Understudy":       {"understudy", rl.White},
 	"The Diva":         {"diva", rl.White},
+	"Madame Hush":      {"hush", rl.White},
 	"Head Usher":       {"usher", rl.Color{R: 190, G: 214, B: 255, A: 255}},
 	"First Understudy": {"understudy", rl.Color{R: 255, G: 206, B: 170, A: 255}},
 
@@ -321,7 +342,7 @@ func lookOf(foe string) look {
 }
 
 // rings are the radii of the ring that fits around a large figure.
-var rings = map[string]float32{"locust": 108, "mother": 113, "lich": 113, "mantis": 106, "keeper": 118, "mainframe": 118, "magpie": 108, "nightmayor": 113, "ringmaster": 113, "diva": 113}
+var rings = map[string]float32{"locust": 108, "mother": 113, "lich": 113, "mantis": 106, "keeper": 118, "mainframe": 118, "magpie": 108, "nightmayor": 113, "ringmaster": 113, "diva": 113, "hush": 113}
 
 func ringOf(figure string) float32 {
 	if r, ok := rings[figure]; ok {

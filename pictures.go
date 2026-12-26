@@ -56,6 +56,9 @@ func (s scenery) pictures() []string {
 	if s.lava[1] > 0 {
 		names = append(names, s.layers+"_lava")
 	}
+	if s.crowd != "" {
+		names = append(names, s.crowd)
+	}
 	return names
 }
 

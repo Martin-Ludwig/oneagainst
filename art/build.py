@@ -15,7 +15,7 @@ import ape, spider, troll, mantis, jungle_props
 import neon, scrapcat, doorman, patchwork, mainframe
 import magpie
 import pickpocket, sootowl, lamplighter, nightmayor
-import monkey, cardshark, ticketman, ringmaster, usher, prompter, understudy, diva
+import monkey, cardshark, ticketman, ringmaster, usher, prompter, understudy, diva, hush
 from raster import Canvas, crag, hexc, rot, slab
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -399,7 +399,7 @@ if __name__ == '__main__':
             w, h, ox, oy = hopper.KINDS[k]['size']; figs.append((k, hopper.frames(k), hopper.draw, ox, oy, h))
         for m in (wick, bellows, slagback, mother, windup, cuckoo, polisher, keeper, zombie, ghoul, phantom, lich, ape, spider, troll, mantis, scrapcat, doorman, patchwork, mainframe, magpie,
                   pickpocket, sootowl, lamplighter, nightmayor,
-                  monkey, cardshark, ticketman, ringmaster, usher, prompter, understudy, diva):
+                  monkey, cardshark, ticketman, ringmaster, usher, prompter, understudy, diva, hush):
             w, h, ox, oy = m.SIZE; figs.append((m.__name__, m.frames(), m.draw, ox, oy, h))
         for name, fr, fn, ox, oy, h in figs:
             if only and name not in only:

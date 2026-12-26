@@ -55,6 +55,9 @@ func (s *scene) changePlaces(hero *core.Fighter, dt float32) {
 		p.x, s.hero.x = s.hero.x+apart, p.x-apart
 	}
 	p.x = approach(p.x, 0, 10, dt)
+	if hero.PartnerSleeps { // she comes from the edge once she is awake
+		p.x = -200
+	}
 	s.hero.fig = p.him
 	if hers {
 		s.hero.fig = p.her
@@ -78,7 +81,7 @@ func acting(f *core.Fighter) *core.Move {
 // drawMate draws the one behind.
 func (s *scene) drawMate(hero *core.Fighter) {
 	p := &s.pair
-	if !p.both {
+	if !p.both || hero.PartnerSleeps {
 		return
 	}
 	fig := p.her

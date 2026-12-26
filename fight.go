@@ -20,13 +20,16 @@ var headX = [...]float32{0, 31, -31, 0}
 func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	hero, foe := &r.Hero, &r.Enemy.Fighter
 	view.visit(r.Area.Set)
-	view.still, view.nap = r.Paused, r.Enemy.Asleep > 0
+	view.still, view.nap = r.Paused, r.Enemy.Asleep > 0 || r.Hall != nil && r.Hall.Tired
 	view.follow(hero, foe, r.Stage*10+r.Turn) // every enemy steps up anew
 	progress := float32(1)                    // the boss comes at dusk
 	if r.Area.Stages > 1 {
 		progress = float32(r.Stage-1) / float32(r.Area.Stages-1)
 	}
-	if r.Area.Duel { // it is always the same hour, but the sky shows what the foe has sold of it
+	if r.Hall != nil { // the lamps go on for everybody who wakes
+		view.morning = approach(view.morning, float32(r.Hall.Awake())/core.HallSeats, 2.5, rl.GetFrameTime())
+		progress = view.morning
+	} else if r.Area.Duel { // it is always the same hour, but the sky shows what the foe has sold of it
 		view.morning = approach(view.morning, r.Enemy.Morning(), 2.5, rl.GetFrameTime())
 		progress = view.morning
 	}
@@ -38,7 +41,13 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 		return
 	}
 	h.greeting = r.Intro > 0
+	if r.Hall != nil {
+		view.audience(r.Hall, h)
+	}
 	h.duel(view, hero, foe, r.Enemy.Overtime, g.Profile.Rank == 1)
+	if r.Hall != nil {
+		h.quiet(r.Hall)
+	}
 	if r.Paused {
 		h.paused(r)
 		return
@@ -61,7 +70,7 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 		}
 	} else {
 		h.leave(0.6)
-		if show > 0 {
+		if show > 0 && r.Hall == nil {
 			h.trail(r.Area.Stages, r.Stage, 320, 28, 22, show)
 			if r.Time > 0 { // for the challenges against the clock
 				h.text(core.Clock(r.Time), 578, 18, 3, 1, with(ivory, show))
@@ -79,13 +88,17 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 			}
 		}
 	}
+	under := float32(58) // of what is said above the hero
+	if r.Hall != nil {
+		under = 68
+	}
 	if r.LevelUp > 0 {
 		h.text("Level "+strconv.Itoa(r.Level), heroX, 84, 3, 0.5, with(rl.White, float32(r.LevelUp)/float32(400*time.Millisecond)))
 	}
 	if e := &r.Enemy; e.Late && e.Since < morningShown && !r.Fleeing() {
 		h.text(core.TextMorning, heroX, 54, 3*pop(e.Since), 0.5, with(gold, 4*(1-float32(e.Since)/float32(morningShown))))
 	} else if t := r.Twist; t.Shown() && !r.Fleeing() {
-		h.text(t.Text, onLeft(t.Text), 58, 2*pop(t.Age), 0.5, with(gold, 4*(1-float32(t.Age)/float32(core.TwistShown))))
+		h.text(t.Text, onLeft(t.Text), under, 2*pop(t.Age), 0.5, with(gold, 4*(1-float32(t.Age)/float32(core.TwistShown))))
 	} else if r.Enemy.Asleep > 0 && !r.Fleeing() {
 		hint := fmt.Sprintf(core.TextAsleep, core.NapHit)
 		h.text(hint, onLeft(hint), 58, 2, 0.5, gold)
@@ -697,7 +710,9 @@ func (h *hud) energy(f *core.Fighter) {
 func (h *hud) result(g *core.Game, r *core.Run) {
 	in := smooth(float32(r.Ended) / float32(500*time.Millisecond))
 	if r.Outcome == core.Won {
-		if r.Area.Duel { // nobody has won
+		if r.Area.Hall {
+			h.text(core.TextGoodNight, 320, 48, 7, 0.5, with(rl.White, in))
+		} else if r.Area.Duel { // nobody has won
 			h.text(fmt.Sprintf(core.TextGotAway, r.Area.Boss.Name), 320, 52, 5, 0.5, with(rl.White, in))
 		} else {
 			h.text(core.TextVictory, 320, 40, 9, 0.5, with(rl.White, in))
@@ -724,9 +739,11 @@ func (h *hud) result(g *core.Game, r *core.Run) {
 	} else {
 		box(0, 0, screenWidth, screenHeight, with(rl.Color{R: 12, G: 8, B: 18, A: 170}, in))
 		h.text(core.TextDefeated, 320, 40, 7, 0.5, with(rl.Color{R: 207, G: 198, B: 214, A: 255}, in))
-		h.trail(r.Area.Stages, r.Stage, 320, 116, 22, in)
+		if r.Area.Stages > 1 {
+			h.trail(r.Area.Stages, r.Stage, 320, 116, 22, in)
+		}
 		last, z := core.TextRunLost, float32(3)
-		if r.Area.Duel { // the one who won has the last word
+		if r.Area.Duel && !r.Area.Hall { // the one who won has the last word
 			last, z = r.Area.Boss.Name+": "+core.TextMoreLots, 2
 		}
 		h.text(last, 320, 346, z, 0.5, with(rl.Color{R: 207, G: 198, B: 214, A: 255}, in))

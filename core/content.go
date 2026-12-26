@@ -161,6 +161,8 @@ const (
 	textRivaAsleep = "Riva is asleep"
 	textRivaAwake  = "Riva: I was only resting my good arm."
 	textYawn       = "Madame Hush: I am not tired at all."
+	TextLetSleep   = "Let her sleep"
+	TextGoodNight  = "Good night"
 	textAlmost     = "Madame Hush: Almost."
 	textMirrored   = "Ringmaster: Your left is my right."
 	TextAsleep     = "Hit for %d to wake him"
@@ -911,6 +913,7 @@ var divaSkills = []*Skill{
 // The numbers of the finale in the opera, see Hall.
 const (
 	HallSeats       = 10
+	HallJars        = 3
 	cheerEvery      = 12 * time.Second // each who is awake throws a pillow
 	pillowDamage    = 5
 	lullabyPutsDown = 4
@@ -925,7 +928,7 @@ const (
 // jarsBreakAt is the percentage of her HP at which a jar breaks, and textJars what
 // comes out of it.
 var (
-	jarsBreakAt = [...]int{50, 35, 20}
+	jarsBreakAt = [HallJars]int{50, 35, 20}
 	textJars    = [...]string{"The bell of the harbour rings again", "The laughter of the fair is back", "A tiny hopper chirps"}
 )
 
