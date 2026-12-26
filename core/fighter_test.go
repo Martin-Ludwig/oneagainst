@@ -216,33 +216,6 @@ func TestNormalHitsDoNotInterrupt(t *testing.T) {
 	}
 }
 
-func TestTrainingAutoRepeats(t *testing.T) {
-	g := NewGame(Options{})
-	g.Profile.AutoAttack = true
-	tap(t, g, textTraining)
-	wait(g, 1200*time.Millisecond)
-	tr := g.Screen.(*Training)
-	if tr.Hero.Bar.Counter != 2 || tr.Dummy.HP != dummyHP-10 {
-		t.Errorf("counter %d, dummy HP %d; want 2 and %d", tr.Hero.Bar.Counter, tr.Dummy.HP, dummyHP-10)
-	}
-}
-
-func TestTrainingByTapAndBySkillKey(t *testing.T) {
-	g := wise(nil)
-	g.Profile.Practice = classic
-	tap(t, g, textTraining)
-	tr := g.Screen.(*Training)
-	tap(t, g, "Poison")
-	wait(g, time.Second+2*frame)
-	if tr.Dummy.Has(Poison) != 3 || tr.Hero.Energy != MaxEnergy-4 {
-		t.Fatalf("poison %d, energy %d; want 3, %d", tr.Dummy.Has(Poison), tr.Hero.Energy, MaxEnergy-4)
-	}
-	g.Update(Input{Key: Key(poison + 1)}, frame)
-	if m := tr.Hero.Bar.Move; m == nil || m.Name != "Poison" {
-		t.Errorf("move = %v, want poison again", m)
-	}
-}
-
 func TestLostMovesAreRemembered(t *testing.T) {
 	hero, foe := newHero(classic), newHero(classic)
 	hero.press(0, &foe)

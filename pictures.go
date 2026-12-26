@@ -15,7 +15,7 @@ import (
 //	fetch(names)     asks for those that are missing
 //	coming(names)    tells whether one of them is on its way
 
-// startPictures are needed for the town, the training and as stand-ins for
+// startPictures are needed for the town and as stand-ins for
 // all others.
 var startPictures = append([]string{
 	"ui", "font", "skills", "gear", "glow", "shadow", "ring", "star", "burst", "slash", "props", "vignette",

@@ -34,6 +34,17 @@ func village() *Spot {
 	return nil
 }
 
+// InVillage reports whether the player can go to the village.
+func (p *Profile) InVillage() bool { return p.Spot(village()) != SpotShut }
+
+// villageKey is how it is saved that the player was in the village.
+const villageKey = "village"
+
+// NewVillage reports whether the village has opened and nobody was there yet.
+func (p *Profile) NewVillage() bool {
+	return p.Paced && p.InVillage() && !slices.Contains(p.Heard, villageKey)
+}
+
 // allParts is what happened once every part of the ship in a world is found.
 func allParts(world string) string { return world + "/parts" }
 
@@ -84,6 +95,10 @@ func (g *Game) saying(s *Spot) []string {
 // showVillage opens a village with one of its people selected and goes on with
 // back.
 func (g *Game) showVillage(s *Spot, who int, back func()) {
+	if g.Profile.NewVillage() {
+		g.Profile.Heard = append(g.Profile.Heard, villageKey)
+		g.save()
+	}
 	v := &Village{Spot: s, Line: g.saying(s)[0], back: back, game: g}
 	if g.Profile.ForSale() != nil {
 		v.Line = textStoneForSale

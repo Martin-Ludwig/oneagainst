@@ -68,11 +68,11 @@ func (p *Profile) free(name string) bool {
 
 // Fit is the loadout that a preset gives now. A skill that cannot be used gives way to
 // the one the piece came with.
-func (p *Profile) Fit(t Preset, practice bool) Loadout {
+func (p *Profile) Fit(t Preset) Loadout {
 	l := p.lore()
 	return t.Skills.sorted(func(id string) bool {
 		s := SkillByID(id)
-		return s.ready(l) && (practice || p.Imprinted(s))
+		return s.ready(l) && p.Imprinted(s)
 	})
 }
 
@@ -105,15 +105,14 @@ func (p *Profile) autoName(l Loadout) string {
 // Rack is the screen with the presets. Choosing one only describes it, the buttons act.
 type Rack struct {
 	ButtonList
-	Hook     int // the one described
-	Practice bool
-	sure     bool // to delete it
-	game     *Game
-	back     func()
+	Hook int  // the one described
+	sure bool // to delete it
+	game *Game
+	back func()
 }
 
-func (g *Game) showRack(practice bool, hook int, back func()) {
-	r := &Rack{Hook: hook, Practice: practice, game: g, back: back}
+func (g *Game) showRack(hook int, back func()) {
+	r := &Rack{Hook: hook, game: g, back: back}
 	r.layout()
 	r.Selected = hook
 	g.Screen = r
@@ -124,16 +123,16 @@ func (r *Rack) Preset(hook int) Preset { return r.game.Profile.Preset(hook) }
 
 func (r *Rack) On(hook int) bool {
 	t, p := r.Preset(hook), &r.game.Profile
-	return t.Name != "" && p.Fit(t, r.Practice) == *p.loadout(r.Practice)
+	return t.Name != "" && p.Fit(t) == p.Loadout
 }
 
 // Loadout is the one that is described: what hangs on the hook, or what would.
 func (r *Rack) Loadout() Loadout {
 	p := &r.game.Profile
 	if t := r.Preset(r.Hook); t.Name != "" {
-		return p.Fit(t, r.Practice)
+		return p.Fit(t)
 	}
-	return *p.loadout(r.Practice)
+	return p.Loadout
 }
 
 func (r *Rack) layout() {
@@ -149,11 +148,7 @@ func (r *Rack) layout() {
 	left, middle, right := Rect{8, 398, 200, 78}, Rect{220, 398, 200, 78}, Rect{432, 398, 200, 78}
 	switch t := r.Preset(r.Hook); {
 	case t.Name == "":
-		b := Button{Label: textKeep, Area: right, Do: r.keep}
-		if r.Practice {
-			b.Disabled, b.Why = true, textKeepAtHome
-		}
-		r.Buttons = append(r.Buttons, b)
+		r.Buttons = append(r.Buttons, Button{Label: textKeep, Area: right, Do: r.keep})
 	default:
 		remove := textDelete
 		if r.sure {
@@ -162,7 +157,7 @@ func (r *Rack) layout() {
 		r.Buttons = append(r.Buttons,
 			Button{Label: textLoadIt, Area: right, Disabled: r.On(r.Hook), Why: textIsOn, Do: r.load},
 			Button{Label: textRename, Area: middle, Do: func() {
-				g.showNames(r.Hook, func() { g.showRack(r.Practice, r.Hook, r.back) })
+				g.showNames(r.Hook, func() { g.showRack(r.Hook, r.back) })
 			}},
 			Button{Label: remove, Area: left, Do: func() {
 				if !r.sure {
@@ -208,7 +203,7 @@ func (r *Rack) keep() {
 
 func (r *Rack) load() {
 	p, t := &r.game.Profile, r.Preset(r.Hook)
-	*p.loadout(r.Practice) = p.Fit(t, r.Practice)
+	p.Loadout = p.Fit(t)
 	r.game.save()
 	r.game.tell(fmt.Sprintf(textEquipped, t.Title()))
 	r.Selected = r.Hook

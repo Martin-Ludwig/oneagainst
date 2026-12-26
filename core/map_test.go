@@ -53,6 +53,7 @@ func TestTheMapLeadsANewPlayerToTheMeadow(t *testing.T) {
 
 func TestTappingASpotOnlyDescribesIt(t *testing.T) {
 	g := NewGame(Options{})
+	g.Profile.Challenges = []string{"basic/" + bossKey}
 	g.showMap("basic")
 	tap(t, g, "Millstead")
 	if at(t, g) != "millstead" {
@@ -125,6 +126,7 @@ func TestTheMapShowsWhereTheStoryGoesOn(t *testing.T) {
 // Whoever chose another spot finds it again, until the story moves on.
 func TestTheMapRemembersTheSpot(t *testing.T) {
 	g := NewGame(Options{})
+	g.Profile.Challenges = []string{"basic/" + bossKey}
 	tap(t, g, textExplore)
 	tap(t, g, "Highbough")
 	g.Update(Input{Back: true}, 0)
@@ -132,7 +134,7 @@ func TestTheMapRemembersTheSpot(t *testing.T) {
 	if at(t, g) != "highbough" {
 		t.Errorf("at %q", at(t, g))
 	}
-	g.Profile.Rank, g.Profile.Challenges = 2, []string{"basic/" + bossKey}
+	g.Profile.Rank = 2
 	g.showMap("basic")
 	if at(t, g) != "fire" {
 		t.Errorf("the story goes on at %q", at(t, g))
@@ -170,6 +172,9 @@ func TestTheHeroKeepsOutOfShutAreas(t *testing.T) {
 	for rank := 1; rank <= 5; rank++ {
 		g := NewGame(Options{})
 		g.Profile.Rank = rank
+		if rank > 1 { // nobody rises without beating the first boss
+			g.Profile.Challenges = []string{"basic/" + bossKey}
+		}
 		g.showMap("basic")
 		m := g.Screen.(*Map)
 		for from := range m.Spots {

@@ -40,7 +40,7 @@ module.exports = async ({shot, tap, wait, save, page}) => {
     await tap(178, 200); await wait(700); await tap(546, 436); await wait(900); await see();
     await tap(320, 200); await wait(700); await see();
     await profile(4, {met: []});
-    await tap(448, 425); await wait(500);
+    await tap(400, 425); await wait(500);
     for (const at of [[160, 140], [470, 140], [470, 270], [160, 400], [470, 400]]) {
       await tap(...at); await wait(500); await see();
       for (let i = 0; i < 3; i++) { await tap(602, 36); await wait(500); await see(); }

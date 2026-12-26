@@ -700,7 +700,7 @@ func (r *Roam) offer() (Button, bool) {
 		return Button{Label: label, Do: func() { f(); r.keep() }}, true
 	}
 	equipment := Button{Label: textEquipment, Do: func() {
-		r.game.showEquipment(false, 0, func() {
+		r.game.showEquipment(0, func() {
 			r.game.Screen = r
 			r.fit()
 			r.keep()

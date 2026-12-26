@@ -21,11 +21,10 @@ const (
 // Choosing one only describes it, a button of its own equips it.
 type SkillList struct {
 	ButtonList
-	Slot     int // of the piece
-	Page     int
-	Cells    []*Skill // the skills on the page, their buttons come first
-	Focus    *Skill   // the one described
-	Practice bool     // for the training, where the player may use everything
+	Slot  int // of the piece
+	Page  int
+	Cells []*Skill // the skills on the page, their buttons come first
+	Focus *Skill   // the one described
 
 	skills []*Skill // all that fit the piece
 	back   func()
@@ -64,8 +63,8 @@ func pageButtons(pages int, turn func(pages int)) []Button {
 }
 
 // showSkills opens the piece that takes s and describes s.
-func (g *Game) showSkills(practice bool, s *Skill, back func()) {
-	m := &SkillList{Slot: PieceFor(s), Practice: practice, back: back, game: g}
+func (g *Game) showSkills(s *Skill, back func()) {
+	m := &SkillList{Slot: PieceFor(s), back: back, game: g}
 	// What the player has found comes first. Skills with effects from later acts are
 	// not there yet, unless the player found them before those were locked.
 	comes := someday()
@@ -74,7 +73,7 @@ func (g *Game) showSkills(practice bool, s *Skill, back func()) {
 		switch {
 		case !Pieces[m.Slot].fits(s):
 		case s.ChestSkill() && !g.Profile.Owns(s.ID) && !g.Profile.Duo(): // nothing about its chest is known
-		case m.State(s) == Asleep && (practice || !g.Profile.Owns(s.ID) && !s.ready(comes)):
+		case m.State(s) == Asleep && !g.Profile.Owns(s.ID) && !s.ready(comes):
 		case m.State(s) != Unfound && m.State(s) != Asleep:
 			m.skills = append(m.skills, s)
 		case s.ChestSkill() || slices.ContainsFunc(Areas, func(a Area) bool { return a.ID == s.Set }):
@@ -91,12 +90,12 @@ func (g *Game) showSkills(practice bool, s *Skill, back func()) {
 
 // Loadout is the one the player works on.
 func (m *SkillList) Loadout() *Loadout {
-	return m.game.Profile.loadout(m.Practice)
+	return &m.game.Profile.Loadout
 }
 
 // State is how far the player has come with s.
 func (m *SkillList) State(s *Skill) Known {
-	return m.game.known(s, m.Practice)
+	return m.game.known(s)
 }
 
 // Pages is the number of pages to look through.
@@ -121,7 +120,7 @@ func (m *SkillList) layout() {
 			m.next(m.game.Keys)
 		}})
 	}
-	if b, ok := m.game.equipButton(m.Focus, m.Practice, actionArea, func() {
+	if b, ok := m.game.equipButton(m.Focus, actionArea, func() {
 		m.layout()
 		m.Selected = slices.Index(m.Cells, m.Focus)
 	}); ok {
@@ -160,16 +159,15 @@ func (l *ButtonList) next(keys bool) {
 	}
 }
 
-// known is how far the player has come with a skill. In the training everything
-// is ready whose effects are known.
-func (g *Game) known(s *Skill, practice bool) Known {
+// known is how far the player has come with a skill.
+func (g *Game) known(s *Skill) Known {
 	p := &g.Profile
 	switch {
-	case p.loadout(practice)[PieceFor(s)] == s.ID:
+	case p.Loadout[PieceFor(s)] == s.ID:
 		return InUse
 	case !s.ready(p.lore()):
 		return Asleep
-	case practice || p.Imprinted(s):
+	case p.Imprinted(s):
 		return Ready
 	case p.Owns(s.ID):
 		return Found
@@ -179,8 +177,8 @@ func (g *Game) known(s *Skill, practice bool) Known {
 
 // equipButton puts a skill into its piece. The first time that costs material.
 // There is no button if the skill is in use or not found yet.
-func (g *Game) equipButton(s *Skill, practice bool, area Rect, then func()) (b Button, ok bool) {
-	state := g.known(s, practice)
+func (g *Game) equipButton(s *Skill, area Rect, then func()) (b Button, ok bool) {
+	state := g.known(s)
 	if state != Found && state != Ready {
 		return Button{}, false
 	}
@@ -195,7 +193,7 @@ func (g *Game) equipButton(s *Skill, practice bool, area Rect, then func()) (b B
 		if state == Found {
 			g.Profile.imprint(s)
 		} else {
-			g.Profile.loadout(practice)[PieceFor(s)] = s.ID
+			g.Profile.Loadout[PieceFor(s)] = s.ID
 		}
 		g.save()
 		g.tell(fmt.Sprintf(textEquipped, s.Name))

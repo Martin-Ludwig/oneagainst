@@ -152,13 +152,12 @@ Am 24.12. ist der PC abgestürzt, ungepushte Arbeit an einem alten Stand (0.4.1)
 - Das Gate öffnet bei 90 %, beim Strike sind das 50 ms. Vorschlag: 85 %. Im Browser zusätzlich rund 30 ms Nachsicht für Touch. Martin entscheidet nach dem Spielen.
 - Langsame Spieler schaffen Jungle, Graveyard und Midnight Tower in der Simulation seit 0.16.0 in einem Drittel bis der Hälfte der Läufe.
 - Schwach beim Bot: Viper Kiss, Call Guests, Bone Pact, Barbed Edge, Redline.
-- Die acht Sets ohne Gebiet gibt es bisher nur im Training, sie sind kaum gespielt. Vor jedem neuen Gebiet dessen Skills prüfen.
+- Sets ohne Gebiet sind kaum gespielt. Vor jedem neuen Gebiet dessen Skills prüfen.
 
 ### 13 Kleinigkeiten im Kampfbild
 
 - (erledigt in 0.31.0) Der Name eines Gegnerzugs überdeckte beim Auftritt den Namen des Gegners und das kleine Bild daneben.
 - Bei Bossen kreuzen Stab, Kelle, Fühler oder Sichel das Gate des Rings.
-- Die Trainingspuppe leiht sich noch den Hopper, ihr Zug „Slow Swing“ hat noch kein Bild.
 
 ## Werkzeuge
 

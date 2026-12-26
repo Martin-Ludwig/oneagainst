@@ -153,7 +153,7 @@ func newScene() *scene {
 	return s
 }
 
-// home is the area behind the menus and the training.
+// home is the area behind the menus.
 func home() *core.Set { return core.Areas[0].Set }
 
 // visit goes to an area: it loads the pictures of the place and of everybody

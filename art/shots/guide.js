@@ -17,19 +17,19 @@ module.exports = async ({shot, tap, wait, save, page}) => {
   };
   await save({rank: 1, met: ['hopper']});
   await shot('guide-town');
-  await go(448, 425);
+  await go(400, 425);
   await shot('guide-new');
   await read('new', {});
   await save({rank: 3, challenges: beaten('basic', 'fire'), skills: ['basic_guard', 'fire_kindling'], met: ['spider']});
   await wait(3000);
-  await go(448, 425);
+  await go(400, 425);
   await shot('guide-midway');
   await read('midway', {fights: 3, foes: 4, skills: 2, travel: 3});
   await key('ArrowDown', 'ArrowRight', 'a', 'r', 'ArrowDown', 'ArrowRight');
   await shot('guide-keys');
   await save({rank: 7, challenges: beaten('basic', 'fire', 'wild', 'ritual', 'clockwork', 'neon', 'dawn')});
   await wait(3000);
-  await go(448, 425);
+  await go(400, 425);
   await go(...chapters.foes);
   for (let i = 0; i < 4; i++) {
     for (let j = 0; j < 6; j++) {

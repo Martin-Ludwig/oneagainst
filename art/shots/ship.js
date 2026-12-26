@@ -6,11 +6,11 @@ module.exports = async ({shot, tap, wait, save, page}) => {
   const parts = (...ids) => ids.map(id => id + '/boss');
   await go(580, 36); // skip the story
   await shot('ship-new');
-  await go(64, 425);
+  await go(80, 425);
   await shot('ship-none');
   await save({rank: 3, challenges: parts('basic', 'fire', 'ritual')});
   await shot('ship-half');
-  await go(64, 425);
+  await go(80, 425);
   await shot('ship-found');
   await go(520, 260); // the core
   await shot('ship-missing');

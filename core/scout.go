@@ -235,7 +235,7 @@ func (p *Pack) layout() {
 }
 
 // State is how far the player has come with one of the skills.
-func (p *Pack) State(s *Skill) Known { return p.game.known(s, false) }
+func (p *Pack) State(s *Skill) Known { return p.game.known(s) }
 
 // open gives the player what is in the pack. Until then it stays in the saved
 // game.

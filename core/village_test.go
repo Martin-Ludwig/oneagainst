@@ -11,6 +11,8 @@ func atVillage(t *testing.T, p Profile) *Game {
 	t.Helper()
 	g := NewGame(Options{})
 	g.Profile.Rank, g.Profile.Gold, g.Profile.Scrap = max(p.Rank, 1), p.Gold, p.Scrap
+	g.Profile.Challenges = []string{"basic/" + bossKey}
+	g.showTown()
 	tap(t, g, textVillage)
 	if _, ok := g.Screen.(*Village); !ok {
 		t.Fatalf("the village is not open, but %T", g.Screen)
@@ -20,12 +22,13 @@ func atVillage(t *testing.T, p Profile) *Game {
 
 func TestTheVillageIsOnTheMap(t *testing.T) {
 	g := NewGame(Options{})
+	g.Profile.Challenges = []string{"basic/" + bossKey}
 	g.showMap("") // the story goes first
 	g.showMap(village().Key)
 	m := g.Screen.(*Map)
 	m.do(m.Buttons[m.Action()])
 	if _, ok := g.Screen.(*Village); !ok {
-		t.Fatalf("a new player cannot go to the village, but sees %T", g.Screen)
+		t.Fatalf("the village cannot be visited, but there is %T", g.Screen)
 	}
 	g.Update(Input{Back: true}, 0)
 	if _, ok := g.Screen.(*Map); !ok {
@@ -108,12 +111,12 @@ func TestGreatSkillsCanDoWithoutTheTrader(t *testing.T) {
 		p := &g.Profile
 		p.graduate()
 		p.Skills, p.Scrap = append(p.Skills, id), imprintScrap
-		b, ok := g.equipButton(s, false, actionArea, func() {})
+		b, ok := g.equipButton(s, actionArea, func() {})
 		if !ok || !b.Disabled || !strings.Contains(b.Why, setByID(s.Set).Place) {
 			t.Errorf("%s without a shard: %+v", s.Name, b)
 		}
 		p.gather(s.Set)
-		if b, _ = g.equipButton(s, false, actionArea, func() {}); b.Disabled {
+		if b, _ = g.equipButton(s, actionArea, func() {}); b.Disabled {
 			t.Errorf("%s: a tin is not enough, %s", s.Name, b.Why)
 		}
 	}

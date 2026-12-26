@@ -4,31 +4,6 @@ import (
 	"testing"
 )
 
-func TestDummyLoadsABigMove(t *testing.T) {
-	g := NewGame(Options{})
-	tap(t, g, textTraining)
-	tr := g.Screen.(*Training)
-	for range 2 {
-		wait(g, dummyPause)
-		if !tr.Dummy.LoadsBig() {
-			wait(g, dummySwing.Stages[0].Time)
-		}
-		if !tr.Dummy.LoadsBig() {
-			t.Fatal("the dummy does not strike")
-		}
-		tap(t, g, "Kick")
-		if tr.Dummy.Bar.Move != nil {
-			t.Error("the swing cannot be interrupted")
-		}
-		wait(g, tr.Hero.Chains[kick].Cooldown)
-	}
-	tr.Hero.HP = 1
-	wait(g, 2*dummyPause)
-	if !tr.Hero.Alive() {
-		t.Error("nobody should fall in the training")
-	}
-}
-
 // beat wins the run at once.
 func beat(t *testing.T, g *Game, area int) *Run {
 	t.Helper()
@@ -125,11 +100,11 @@ func TestButtonsAreLargeEnough(t *testing.T) {
 	check("options", g.Screen.(*Menu).ButtonList)
 	g.askReset()
 	check("reset", g.Screen.(*Menu).ButtonList)
-	g.showSkills(true, SkillByID("basic_kick"), g.showTown)
-	check("imprints in the training", g.Screen.(*SkillList).ButtonList)
+	g.showSkills(SkillByID("basic_kick"), g.showTown)
+	check("imprints before there are gems", g.Screen.(*SkillList).ButtonList)
 	g.showInfo(SkillByID("shadow_step"), g.showTown)
 	check("info", g.Screen.(*Info).ButtonList)
-	g.showEquipment(false, 0, g.showTown)
+	g.showEquipment(0, g.showTown)
 	check("equipment before there are gems", g.Screen.(*Equipment).ButtonList)
 	g.showSmith(0, g.showTown)
 	check("smith before there are gems", g.Screen.(*Equipment).ButtonList)
@@ -138,12 +113,12 @@ func TestButtonsAreLargeEnough(t *testing.T) {
 	g.showLesson(g.effectLesson(Burn), g.showTown)
 	check("lesson", g.Screen.(*Lesson).ButtonList)
 	g.Profile.Skills = append(g.Profile.Skills, "fire_gloves")
-	g.showSkills(false, SkillByID("fire_gloves"), g.showTown)
+	g.showSkills(SkillByID("fire_gloves"), g.showTown)
 	if m := g.Screen.(*SkillList); m.Action() < 0 {
 		t.Error("a known skill has no price")
 	}
 	check("imprints", g.Screen.(*SkillList).ButtonList)
-	g.showEquipment(false, 0, g.showTown)
+	g.showEquipment(0, g.showTown)
 	check("equipment", g.Screen.(*Equipment).ButtonList)
 	g.showVillage(village(), theBoard, g.showTown)
 	check("village", g.Screen.(*Village).ButtonList)
@@ -153,8 +128,6 @@ func TestButtonsAreLargeEnough(t *testing.T) {
 	check("quests", g.Screen.(*QuestBoard).ButtonList)
 	g.showSmith(0, g.showTown)
 	check("smith", g.Screen.(*Equipment).ButtonList)
-	g.showTraining()
-	check("training", g.Screen.(*Training).ButtonList)
 	g.showGems(0, g.showTown)
 	check("gems", g.Screen.(*GemList).ButtonList)
 	g.Profile.Pack, g.Profile.Loot = []string{"fire_ash", "fire_flash", "fire_sear"}, "fire"

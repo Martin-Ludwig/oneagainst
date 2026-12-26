@@ -28,8 +28,6 @@ func tap(t *testing.T, g *Game, label string) {
 		list = s.ButtonList
 	case *Run:
 		list = s.ButtonList
-	case *Training:
-		list = s.ButtonList
 	case *SkillList:
 		list = s.ButtonList
 	case *Form:

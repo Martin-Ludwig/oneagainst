@@ -186,7 +186,7 @@ func (g *Game) showParts(w *World, back func()) {
 	}
 	s.Buttons = append(s.Buttons,
 		Button{Label: textEquipment, Area: Rect{434, 336, 190, 136}, Do: func() {
-			g.showEquipment(false, 0, func() {
+			g.showEquipment(0, func() {
 				g.showParts(w, back)
 				g.Screen.(*Ship).Selected = len(s.Parts)
 			})

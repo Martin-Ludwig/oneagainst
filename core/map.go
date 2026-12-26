@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 	"slices"
+	"strings"
 	"time"
 )
 
@@ -19,10 +20,11 @@ type Spot struct {
 	News  []Hearsay // what is said in town after something happened, instead of Lines
 	Stop  *Stop
 
-	Market bool // the town has people to go to
-	Host   bool // the one lives here whose quests open the areas of the world
-	Hidden bool // nobody sees it before the story comes there
-	Soon   bool // nobody can go there before a later version
+	Market bool   // the town has people to go to
+	Host   bool   // the one lives here whose quests open the areas of the world
+	After  string // the area whose boss has to be beaten before anybody can go there, see Profile.Paced
+	Hidden bool   // nobody sees it before the story comes there
+	Soon   bool   // nobody can go there before a later version
 }
 
 // Hearsay is what people say in a town.
@@ -126,7 +128,7 @@ func (p *Profile) Homes(w *World) int {
 // Spot tells what the map shows of a spot.
 func (p *Profile) Spot(s *Spot) SpotState {
 	switch a := s.Area(); {
-	case s.Soon:
+	case s.Soon || p.Paced && s.After != "" && !p.beaten(s.After):
 		return SpotShut
 	case p.Calls(s):
 		return SpotOpen
@@ -361,6 +363,8 @@ func (m *Map) action() Button {
 		b.Label, b.Do = step.Label, func() { g.tellOnce([]Scene{step.Scene(&g.Profile)}, back) }
 	case s.Soon:
 		b.Label, b.Disabled, b.Why = textGo, true, TextMoreToCome
+	case a == nil && s.Stop == nil && g.Profile.Spot(s) == SpotShut:
+		b.Label, b.Disabled, b.Why = textVisit, true, s.Needs()
 	case a != nil && sequelTo(a.ID) != nil && g.Profile.Rewards(m.World, s):
 		b.Label, b.Do = neighbors[a.ID], func() { m.visit(a.ID) }
 	case a != nil:
@@ -500,6 +504,27 @@ func (m *Map) choose(i int) {
 		return
 	}
 	m.focus(i)
+}
+
+// Needs says what opens a town that is shut.
+func (s *Spot) Needs() string { return fmt.Sprintf(textNeedBoss, areaByID(s.After).Place) }
+
+// opened says which towns the first victory over the boss of an area has opened, nothing
+// if there are none.
+func (p *Profile) opened(a Area) string {
+	var names []string
+	for _, s := range WorldOf(a).Spots {
+		if p.Paced && s.After == a.ID {
+			names = append(names, s.Name)
+		}
+	}
+	switch len(names) {
+	case 0:
+		return ""
+	case 1:
+		return fmt.Sprintf(textTownOpen, names[0])
+	}
+	return fmt.Sprintf(textTownsOpen, strings.Join(names, " and "))
 }
 
 // Quiet reports whether nobody fights here: in a town and at the ship.
