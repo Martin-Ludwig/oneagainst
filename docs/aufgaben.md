@@ -100,6 +100,7 @@ Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, e
 | 82 | Fünfzehnter Akt, parallel zu 81 (Achtung, Spoiler: Martin nichts davon verraten): neu `core/content_shelf.go`, `core/pull.go`, `shelf.go`, ein kleines Skill-Set, ein Gebiet auf der Karte der dritten Welt, `art/`. Erscheint erst nach 81. Gemeinsame Dateien nur mit kleinen Haken | Projekt, `claude/project-thread-l3e5ky` | fertig 26.12.2026, 0.78.0 |
 | 83 | Sechzehnter Akt (Achtung, Spoiler: Martin nichts davon verraten): neu `core/content_even.go`, `core/nod.go`, `nod.go`, drei kleine Skill-Sets, drei Gebiete, Finale, Karte, `art/`. Gemeinsame Dateien nur mit kleinen Haken | Projekt, `claude/project-thread-j9ibr6` | fertig 26.12.2026, 0.79.0 |
 | 84 | Qualitätskontrolle der Akte 2 bis 16 (Achtung, Spoiler: Martin nichts davon verraten): jeden Akt an Akt 1 messen und gezielt nachbessern (Überraschungen der Bosse, Nächte, Dialoge, Texte, Bilder, Balance). Gemeinsame Dateien nur mit kleinen Änderungen | Projekt, `claude/project-thread-visi0r` | belegt 26.12.2026 |
+| 85 | Kurze Szene nach dem Ende jedes Akts, zuerst Akt 1 bis 5 (Achtung, Spoiler: Martin nichts davon verraten, auch nicht zu Akt 1): neu `core/content_after.go`, fünf Standbilder aus `art/story_after.py`; kleine Haken in `core/late.go` und `core/story.go` | Projekt, `claude/project-thread-2ygpvc` | belegt 26.12.2026 |
 
 Höchstens zwei Gebiete gleichzeitig. Aufgabe 1 zuerst, denn jedes weitere Gebiet macht den Start sonst schwerer.
 
