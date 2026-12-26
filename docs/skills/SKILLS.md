@@ -1054,10 +1054,10 @@ Farben: `#F09A48` `#FFF0C8` `#5C7CA8` `#20202C`
 | Skill | Slot | Zeit, Kraft | Text im Spiel |
 |---|---|---|---|
 | **Ladle** | 1 Auto<br>Einzeln | 0,65 s<br>Kraft +1 | One whack with the ladle for 8.<br>*Link: A burning foe takes 3 more.* |
-| **Second Helping** | 2 Heilung<br>Einzeln | 1 s<br>Kraft −3<br>CD 12 s | Heal 20.<br>*Next: A hit heals 6.* |
+| **Second Helping** | 2 Heilung<br>Einzeln | 1 s<br>Kraft −2<br>CD 12 s | Heal 24.<br>*Next: A hit heals 9.* |
 | **Cast Iron** | 3/4 Frei<br>Einzeln | 1,2 s<br>Kraft −5 | Hit for 27 and crack its armour.<br>*Next: A hit adds 2 Burn.* |
 | **Pot Lid** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −1<br>CD 8 s | Shield 12 at once.<br>*Next: A hit does 5 more.* |
-| **Leftovers** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −2<br>CD 10 s | Gain 1 Rage.<br>*This fight: Heals 2 every 4 seconds.* |
+| **Leftovers** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −2<br>CD 10 s | Gain 2 Rage.<br>*This fight: Heals 3 every 4 seconds.* |
 
 **Was man beim Treffer sieht**
 
@@ -1091,9 +1091,9 @@ Farben: `#9C7CE0` `#C8FFF4` `#38B0A8` `#181430`
 | Skill | Slot | Zeit, Kraft | Text im Spiel |
 |---|---|---|---|
 | **Chisel** | 1 Auto<br>2er-Combo | 0,5 / 0,8 s<br>Kraft +1 / +1 | A tap for 5 and a blow for 10.<br>*Link: A cracked foe takes 3 more.* |
-| **Salt Bath** | 2 Heilung<br>Einzeln | 1 s<br>Kraft −2<br>CD 11 s | Heal 18.<br>*Next: A hit slows the foe for 3 seconds.* |
+| **Salt Bath** | 2 Heilung<br>Einzeln | 0,9 s<br>Kraft −2<br>CD 10 s | Heal 25.<br>*Next: A hit slows the foe for 3 seconds.* |
 | **Geode** | 3/4 Frei<br>Einzeln | 1 s<br>Kraft −4 | Throw it at the foe for 17.<br>*Next: It opens: a hit does 14 more.* |
-| **Tuning Fork** | 3/4 Frei<br>Einzeln | 0,4 s<br>Kraft −2<br>CD 4 s | Hit for 6 and crack its armour.<br>*Link: A slowed foe takes 6 more.*<br>*Next: Any other skill gives 1 energy.* |
+| **Tuning Fork** | 3/4 Frei<br>Einzeln | 0,4 s<br>Kraft −1<br>CD 4 s | Hit for 11 and crack its armour.<br>*Link: A slowed foe takes 6 more.*<br>*Next: Any other skill gives 2 energy.* |
 | **Call Back** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −3<br>CD 10 s | Shield 8 at once.<br>*This fight: An early finish hits for 3.* |
 
 **Was man beim Treffer sieht**

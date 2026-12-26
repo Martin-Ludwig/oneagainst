@@ -27,6 +27,9 @@ func TestEverySceneIsPainted(t *testing.T) {
 		for _, slide := range s.Slides {
 			if slide.After == "" { // else the player has chosen it
 				need(pictureOf(slide))
+				if slide.Beaten != "" {
+					need(pictureOf(slide) + "_too")
+				}
 			}
 		}
 	}

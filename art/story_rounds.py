@@ -75,7 +75,7 @@ def bakers():
     rect(s, 26, 120, 170, 160, '3c2c48'); rect(s, 30, 124, 166, 156, 'fcf0d0'); s.text('Best bread', 98, 128, '1c5c64', 1, None, True); s.text('in town', 98, 142, '1c5c64', 1, None, True); [rect(s, a, 100, a + 4, 122, '3c2c48') for a in (46, 146)]; rect(s, 170, 134, 196, 140, '3c2c48')
     rect(s, 408, 128, 482, 176, '3c2c48'); rect(s, 412, 132, 478, 172, 'fcf0d0'); [s.text(t, 446, y, '8c4c6c', 1, None, True) for t, y in (('Also the', 134), ('best bread', 146), ('in town', 158))]
     lamp_light(s, 294, 280, 460, 420, .22); m = (yy > 392); s.a[m] = hx('6c6484') * .9; s.a = s.a.astype(np.float32); big(s, neighbor.draw('her', 'cross', nod=-9), 336, 390, 4); big(s, neighbor.draw('him', 'show', nod=-2), 250, 394, 4, True)                           # back to back, and nobody makes room
-    rain(s, 60, 3, .30); dark(s, 390, 420, .16); return s
+    rain(s, 60, 3, .30); dark(s, 352, 400, .16); return s
 
 
 def bow(c):
@@ -103,7 +103,7 @@ def courtyard():
     c = Canvas(80, 100, 40, 6, yaw=0, pitch=8); bow(c); big(s, done(c), 160, 142, 3)                              # somebody tied it with great care, a long time ago
     rain(s, 210, 4, .5); r = np.random.default_rng(8)
     for _ in range(40): x, y = r.uniform(0, 640), r.uniform(340, 400); ripple(s, x, y, (6,), .35, 'c4d8ff', .6, w=1.4)
-    dark(s, 392, 418, .16); return s
+    dark(s, 352, 400, .16); return s
 
 
 def warm(her=riva):
@@ -133,7 +133,7 @@ def bridge():
     big(s, neighbor.draw('woman', 'hush'), 490, 372, 4, True)
     c = Canvas(40, 44, 20, 8, yaw=0, pitch=20); K = rot('z', -52); c.hull((0, 10, 0), [(K @ V(*u), w_) for u, w_ in [((0, 1, 0), 7), ((0, -1, 0), 7)] + [((np.cos(a) * .98, -.2, np.sin(a) * .98), 6.6) for a in np.arange(12) * 6.283 / 12]], 'wood'); [c.tube([V(0, 10, 0) + K @ V(8.0 * np.cos(a) * r, y, 8.0 * np.sin(a) * r) for a in np.linspace(0, 6.283, 21)], [.8], 'air') for y, r in ((3.6, .94), (-4, .82))]; c.blob(V(0, 10, 0) + K @ V(0, 6.8, 0), (6, 1, 6), 'throat', R=K); big(s, done(c), 408, 392, 3)
     for x, y, q in ((432, 384, 8), (446, 370, 6), (424, 398, 6), (456, 388, 6), (440, 402, 8), (462, 404, 4)): rect(s, x, y, x + q, y + q, 'c0e8fc'); rect(s, x, y, x + 2, y + 2, 'ffffff')
-    s.vignette(); dark(s, 398, 424, .16); return s
+    s.vignette(); dark(s, 352, 400, .16); return s
 
 
 def hills(lit=True):
@@ -158,7 +158,7 @@ def hills(lit=True):
     c = Canvas(60, 46, 30, 6, yaw=0, pitch=8); c.hull((0, 9, 0), slab(14, 1.2, 4), 'wood'); c.hull((0, 17, -4), slab(14, 2.6, .8), 'wood'); [c.hull((x, 4, z), slab(1.2, 5, 1.2), 'wood') for x in (-11, 11) for z in (-3, 3)]; big(s, done(c), 40, 220, 1); big(s, neighbor.draw('man', 'stick', lean=2), 92, 226, 1)                  # small, and on the bench is room for two
     c = Canvas(30, 60, 15, 6, yaw=20, pitch=8); c.tube([(0, 0, 0), (0, 40, 0), (-4, 44, 0), (-8, 42, 0)], [1.4], 'soot'); c.hull((-8, 35, 0), slab(3.4, 4.4, 3.4), 'air' if lit else 'soot'); c.hull((-8, 40.4, 0), slab(4.4, 1, 4.4), 'soot'); big(s, done(c), 66, 218, 1)
     if lit: s.glow(59, 184, 220, 200, 'ffc060', .62); s.glow(59, 184, 40, 40, 'fff4c0', .7)
-    s.vignette(); dark(s, 384, 424, .2); return s
+    s.vignette(); dark(s, 352, 400, .2); return s
 
 
 def done_house():
@@ -184,7 +184,7 @@ def mouth(within=None, light=.35):
 
 def ask_echo(draw=hero.draw_knit):
     """For once somebody asks the Echo. It thinks about it for a long time."""
-    s = mouth(lambda i: big(i, sound('idle', 1, ears=.35, open=.3), 430, 372, 2)); big(s, tau('raise', 1, draw=draw, handL=(6, 20, -8), handR=(22, 33, 8), elbowR=(0, -1, .4)), 124, 392, 4); s.vignette(); dark(s, 390, 418, .16); return s
+    s = mouth(lambda i: big(i, sound('idle', 1, ears=.35, open=.3), 430, 372, 2)); big(s, tau('raise', 1, draw=draw, handL=(6, 20, -8), handR=(22, 33, 8), elbowR=(0, -1, .4)), 124, 392, 4); s.vignette(); dark(s, 330, 380, .16); return s
 
 
 def ask_echo_too(): return ask_echo(hero.draw_holder)
@@ -226,7 +226,7 @@ def crate(large=True, open_=False):
 def crates():
     """Emil has put both of them out, and the road goes to two sides."""
     s = place('meadow', sky=(.98, .78, .70), land=(.92, .80, .78), rays=.6); ship_wall(s); soften(s, 1); s.glow(196, 232, 180, 170, 'ffc060', .3)
-    big(s, crate(), 330, 388, 3); big(s, crate(False), 452, 394, 3); F = emil.frames(); big(s, (emil.draw(F['card'][0])[0], emil.OX, emil.H - emil.OY), 556, 392, 4, True); big(s, tau(), 78, 392, 3); big(s, riva(), 176, 394, 3); dark(s, 372, 404, .14); return s
+    big(s, crate(), 330, 388, 3); big(s, crate(False), 452, 394, 3); F = emil.frames(); big(s, (emil.draw(F['card'][0])[0], emil.OX, emil.H - emil.OY), 556, 392, 4, True); big(s, tau(), 78, 392, 3); big(s, riva(), 176, 394, 3); dark(s, 352, 400, .14); return s
 
 
 def oven_deck():
@@ -236,7 +236,7 @@ def oven_deck():
     for x in range(20, 660, 88): rect(s, x, 226, x + 8, 318, '4c5478'); rect(s, x, 226, x + 2, 318, '8c98bc')
     for y in (222, 264): rect(s, 0, y, 640, y + 8, '5c6488'); rect(s, 0, y, 640, y + 2, 'c4cce0')
     s.a = s.a.astype(np.float32); s.glow(440, 250, 420, 340, 'ffc880', .22); c = Canvas(130, 60, 65, 10, yaw=20, pitch=14); [c.hull((x, 1.6, z), slab(22, 1.2, 4, .4), 'crate', R=rot('y', a)) for x, z, a in ((-10, 4, 14), (6, -4, -20))]; big(s, done(c), 566, 384, 3)
-    big(s, stove('idle', 1), 420, 390, 3); c = Canvas(80, 100, 40, 6, yaw=0, pitch=8); bow(c); big(s, done(c), 402, 140, 3); big(s, tau(nod=6), 130, 392, 4); dark(s, 384, 412, .16); return s
+    big(s, stove('idle', 1), 420, 390, 3); c = Canvas(80, 100, 40, 6, yaw=0, pitch=8); bow(c); big(s, done(c), 402, 140, 3); big(s, tau(nod=6), 130, 392, 4); dark(s, 352, 400, .16); return s
 
 
 def oven_shelf():
@@ -266,12 +266,12 @@ def dough():
     for y, k, a, b in ((318, 1, (196, 250), (430, 486, 540)), (388, 2, (250,), (430, 548))):
         for i, x in enumerate(a): s.sprite(*figure('dumpling', 'idle', 1 + 2 * i), x, y, k, True, shadow=.25)
         for i, x in enumerate(b): s.sprite(*figure('whisk', 'idle', i), x, y, k, shadow=.25)
-    rain(s, 90, 6, .34); big(s, tau('raise', 1, handL=(17, 30, -6), handR=(4, 22, 10)), 96, 394, 4); dark(s, 384, 410, .14); return s
+    rain(s, 90, 6, .34); big(s, tau('raise', 1, handL=(17, 30, -6), handR=(4, 22, 10)), 96, 394, 4); dark(s, 352, 400, .14); return s
 
 
 def cave():
     """Nothing comes out of it, not even one's own voice."""
-    s = mouth(None, .12); big(s, crate(False), 196, 394, 4, True); s.vignette(); dark(s, 390, 418, .16); return s
+    s = mouth(None, .12); big(s, crate(False), 196, 394, 4, True); s.vignette(); dark(s, 352, 400, .16); return s
 
 
 def empty(draw=hero.draw_knit):
@@ -280,7 +280,7 @@ def empty(draw=hero.draw_knit):
     c.hull(q(0, 0, 0), slab(w, h, d, .8), 'crate', R=K); c.hull(q(0, -h - .2, 0), slab(w - 2, .5, d - 2), 'throat', R=K); [c.hull(q(x * (w - 1.6), 0, d + .2), slab(2, h, .8, .3), 'edge', R=K) for x in (-1, 1)]; [c.hull(q(0, y, d + .4), slab(w, 2, .8, .3), 'edge', R=K) for y in (-h + 2, h - 2)]
     hold = dict(handR=(14, 48, 11), handL=(14, 48, -9), elbowR=(.3, -1, .6), elbowL=(.3, -1, -.6), nod=12, eyes='open'); big(s, tau('raise', 1, draw=draw, **hold), 170, 392, 4); big(s, done(c), 262, 142, 4)
     for x, y in ((282, 224), (300, 262), (276, 296), (294, 340)): rect(s, x, y, x + 4, y + 4, 'd8c4a4')                                                          # crumbs, and nothing else
-    big(s, riva('rest', 1, nod=4, handL=(15, 36, -5)), 470, 392, 4, True); dark(s, 390, 414, .16); return s
+    big(s, riva('rest', 1, nod=4, handL=(15, 36, -5)), 470, 392, 4, True); dark(s, 352, 400, .16); return s
 
 
 def empty_too(): return empty(hero.draw_holder)
@@ -312,13 +312,13 @@ def railing():
     """She holds on to the railing and looks at the hill where he asked her."""
     s = evening(Stage(), 290, 8); yy, xx = grid(); slope(s, 214 + 170 / (1 + np.exp(-(xx - 210) / 34)), 6); bench(s, 74, 222, 1); lantern_(s, 128, 220, 1, False); w = yy > 372; s.a[w] = hx('5c5c94')
     c = Canvas(200, 90, 100, 20, yaw=0, pitch=10); [c.hull((x, 0, 0), slab(3.4, 1.6, 14), 'wood') for x in range(-96, 100, 7)]; [c.tube([(x, 0, -13), (x, 25, -13)], [2], 'edge') for x in range(-88, 100, 22)]; c.tube([(-98, 26, -13), (98, 26, -13)], [2.2], 'edge'); s.sprite(*done(c), 360, 392, 4)
-    big(s, neighbor.draw('woman', 'stand', handR=(14, 27, -3), elbowR=(-.2, -1, .5), handL=(4, 24, -8), nod=8, lean=2), 408, 392, 4, True); s.glow(90, 170, 260, 200, 'ffd0a0', .25); s.vignette(); dark(s, 390, 418, .16); return s
+    big(s, neighbor.draw('woman', 'stand', handR=(14, 27, -3), elbowR=(-.2, -1, .5), handL=(4, 24, -8), nod=8, lean=2), 408, 392, 4, True); s.glow(90, 170, 260, 200, 'ffd0a0', .25); s.vignette(); dark(s, 352, 400, .16); return s
 
 
 def uphill(draw=hero.draw_knit):
     """Up there somebody sits who still does not know."""
     s = evening(Stage(), 300, 12); yy, xx = grid(); slope(s, 392 - 236 / (1 + np.exp(-(xx - 430) / 44)), 4); bench(s, 566, 166, 1); lantern_(s, 612, 164, 1, False); still = hero.stills()['sit']; big(s, neighbor.draw('man', 'stand', **on(still, dict(pelvis=(0, 13, 0), nod=2))), 560, 166, 1, True); s.glow(560, 130, 230, 170, 'ffd8a8', .3)
-    big(s, tau(draw=draw, nod=14), 118, 392, 4); big(s, riva(nod=12), 262, 394, 4); s.vignette(); dark(s, 390, 414, .16); return s
+    big(s, tau(draw=draw, nod=14), 118, 392, 4); big(s, riva(nod=12), 262, 394, 4); s.vignette(); dark(s, 352, 400, .16); return s
 
 
 def uphill_too(): return uphill(hero.draw_holder)
@@ -330,7 +330,7 @@ def loud():
     s = soften(place('caves', rays=.8), 1.4); G, B = glimmer.frames()['idle'], tunerbat.frames()['idle']; bat = lambda i: (tunerbat.draw(B[i] | dict(handN=(8, 50, 10), handF=(8, 50, -10), open=0., eyes='shut'))[0], tunerbat.OX, tunerbat.H - tunerbat.OY); glow = lambda i: (glimmer.draw(G[i] | dict(handN=(9, 27, 9), handF=(9, 27, -9), eyes='shut'))[0], glimmer.OX, glimmer.H - glimmer.OY)
     s.glow(320, 200, 520, 380, '70f0e0', .16); big(s, bat(0), 130, 300, 2, True); big(s, bat(2), 520, 296, 2); big(s, bat(1), 330, 250, 1)
     for x, y, k, i in ((240, 384, 3, 0), (420, 388, 3, 2), (70, 392, 2, 1), (586, 392, 2, 3)): s.glow(x, y - 60, 60 * k, 60 * k, 'ffe890', .3); big(s, glow(i), x, y, k, x < 320)
-    s.vignette(); dark(s, 390, 414, .16); return s
+    s.vignette(); dark(s, 352, 400, .16); return s
 
 
 def window():
@@ -338,13 +338,13 @@ def window():
     s = yard(); yy, xx = grid(); X0, X1, Y0, Y1 = 262, 612, 60, 288; rect(s, X0 - 16, Y0 - 16, X1 + 16, Y1 + 14, '2c2440'); m = (xx >= X0) & (xx < X1) & (yy >= Y0) & (yy < Y1); s.a[m] = ramp((yy - Y0) / 230, [(0, 'e09450'), (1, 'ffe4a4')])[m]; keep = s.a.copy()
     for y in (120, 190): rect(s, X0, y, X1, y + 6, '8c5440'); [rect(s, x, y - h, x + 20, y, c) for x, h, c in ((276, 16, 'dc9c50'), (304, 22, 'c4b0a8'), (560, 18, '7ca8a4'), (586, 14, 'dc9c50'))]
     big(s, neighbor.draw('him', 'cross', nod=-2), 376, 372, 4, True); big(s, neighbor.draw('her', 'show'), 500, 372, 4, True); s.a[~m] = keep[~m]; rect(s, X0 - 26, Y1, X1 + 26, Y1 + 16, '8c88b0'); rect(s, X0 - 26, Y1, X1 + 26, Y1 + 4, 'c4c4e4'); [rect(s, a, Y0, b, Y1, '4c3454') for a, b in ((X0, X0 + 6), (X1 - 6, X1))]
-    s.a = s.a.astype(np.float32); lamp_light(s, 436, 180, 600, 460, .16); big(s, warmly(nod=4), 116, 392, 4); rain(s, 60, 5, .3); dark(s, 388, 414, .16); return s
+    s.a = s.a.astype(np.float32); lamp_light(s, 436, 180, 600, 460, .16); big(s, warmly(nod=4), 116, 392, 4); rain(s, 60, 5, .3); dark(s, 352, 400, .16); return s
 
 
 def pot():
     """He would like that very much. Somebody has put a pot on his pipe, so that it does not rain in."""
     s = yard(); im, ox, oy = stove('idle', 1); im = im.copy(); im[:oy - 92] = 0; big(s, (im, ox, oy), 438, 392, 3); c = Canvas(60, 50, 30, 12, yaw=20, pitch=10); c.hull((0, 9, 0), drum(8, 11, 20, 10), 'brass'); c.hull((0, 1, 0), drum(1.2, 12, 20), 'brass'); [c.tube([(12 * k, 3, 3), (16 * k, 5, 3), (16 * k, 8, 3), (11.6 * k, 9, 3)], [1.2], 'soot') for k in (-1, 1)]; big(s, done(c), 408, 126, 3)
-    s.glow(440, 300, 380, 320, 'ffb050', .22); big(s, warmly('raise', 1, handL=(6, 20, -8), handR=(18, 28, 8), elbowR=(0, -1, .4)), 138, 392, 4); rain(s, 170, 9, .45); dark(s, 388, 414, .16); return s
+    s.glow(440, 300, 380, 320, 'ffb050', .22); big(s, warmly('raise', 1, handL=(6, 20, -8), handR=(18, 28, 8), elbowR=(0, -1, .4)), 138, 392, 4); rain(s, 170, 9, .45); dark(s, 352, 400, .16); return s
 
 
 def yardwall(her=riva):
@@ -362,7 +362,7 @@ def cheeks():
     """He sits in the corner and cannot keep it to himself any longer."""
     s = yard(); yy, xx = grid(); m = (xx > 470) & (yy < 330 + (xx - 470) * .5); s.a[m] *= .62; rect(s, 468, 0, 474, 332, '2c2c50'); s.a = s.a.astype(np.float32); s.glow(300, 280, 480, 320, 'ffa040', .34); big(s, figure('bellows', 'gather', 3), 350, 390, 3); r = np.random.default_rng(5)
     for i in range(26): k = i / 26; x, y = 226 - 170 * k, 300 - 40 * k + r.normal(0, 10 + 34 * k); q = 2 * int(r.integers(1, 4)); rect(s, x, y, x + q, y + q, ('ffd070', 'ffb040', 'fff0b0')[i % 3])
-    dark(s, 388, 414, .16); return s
+    dark(s, 352, 400, .16); return s
 
 
 def warm_too(): return warm(silken)
@@ -376,7 +376,7 @@ def sled():
     [c.hull((2, 13, z), slab(50, 1.2, 2.6, .4), 'wood') for z in (-9, -3, 3, 9)]; c.hull((-48, 21, 0), slab(1.4, 9, 11, .6), 'wood'); s.sprite(*done(c), 316, 384, 4, shadow=.2)
     sit = dict(pelvis=(-3, 5.4, 0), footR=(14, 1, 5), footL=(13, 1, -5), lean=-3); loaf = dict(loaf=True, handR=(12, 20, 10), handL=(10, 16, -8)); big(s, neighbor.draw('her', 'stand', nod=-3, **sit, **loaf), 226, 330, 4); big(s, neighbor.draw('him', 'stand', nod=3, **sit, **loaf), 392, 336, 4); r = np.random.default_rng(6)
     for _ in range(150): x, y = r.uniform(0, 640), r.uniform(0, 400); q = 2 * int(r.integers(1, 3)); rect(s, x, y, x + q, y + q, 'ffffff')
-    dark(s, 388, 414, .16); return s
+    dark(s, 352, 400, .16); return s
 
 
 def page(s, title, what, thing, stamp):
@@ -395,7 +395,7 @@ def case233():
 def bench44(him=tau, her=silken):
     """The place beside him has been free for all these years."""
     s = evening(Stage(), 300, 15); yy, xx = grid(); slope(s, 356 + 12 * np.sin(xx / 120), 7); lantern_(s, 590, 384, 4, False); bench(s, 452, 392, 4); big(s, neighbor.draw('man', 'stand', **on(hero.stills()['sit'], dict(pelvis=(0, 13, 0), nod=-6, lean=2, footR=(12, 0, 5), footL=(10, 0, -5)))), 492, 392, 4, True)
-    big(s, him(nod=-2), 92, 394, 4); big(s, her(), 236, 396, 4); s.vignette(); dark(s, 390, 414, .16); return s
+    big(s, him(nod=-2), 92, 394, 4); big(s, her(), 236, 396, 4); s.vignette(); dark(s, 352, 400, .16); return s
 
 
 def bench44_too(): return bench44(warmly)
@@ -403,7 +403,7 @@ def bench44_too(): return bench44(warmly)
 
 def answer():
     """The same words as on the bridge, and this time they arrive."""
-    s = mouth(None, .5); ripple(s, 420, 250, (60, 96, 136, 180, 228), .9, 'b0fff0', .7, w=3., thin=.34); big(s, neighbor.draw('woman', 'call'), 150, 392, 4); s.glow(420, 250, 420, 380, '80ffe8', .2); s.vignette(); dark(s, 390, 418, .16); return s
+    s = mouth(None, .5); ripple(s, 420, 250, (60, 96, 136, 180, 228), .9, 'b0fff0', .7, w=3., thin=.34); big(s, neighbor.draw('woman', 'call'), 150, 392, 4); s.glow(420, 250, 420, 380, '80ffe8', .2); s.vignette(); dark(s, 352, 400, .16); return s
 
 
 def lantern(): return hills()
