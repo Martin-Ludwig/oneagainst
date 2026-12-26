@@ -20,7 +20,7 @@ MATS = WINTER | CAVE | neighbor.MATS
 
 def of(F, k, i): return F[k] if isinstance(F[k], dict) else F[k][i]
 def tau(pose='rest', i=1, draw=hero.draw_knit, **kw): return draw(of(HF, pose, i) | dict(sheathed=True, bare=True) | kw)[0], hero.OX, hero.H - hero.OY
-def riva(pose='rest', i=1, **kw): return partner.draw_vest(of(PF, pose, i) | dict(tool=False) | kw)[0], partner.OX, partner.H - partner.OY
+def riva(pose='rest', i=1, draw=partner.draw_vest, **kw): return draw(of(PF, pose, i) | dict(tool=False) | kw)[0], partner.OX, partner.H - partner.OY
 def stove(an='idle', i=0, heat=0., **kw): return oven.draw(oven.frames(heat)[an][i] | kw)[0], oven.OX, oven.H - oven.OY
 def sound(an='idle', i=0, **kw): return echo_.draw(echo_.frames()[an][i] | kw)[0], echo_.OX, echo_.H - echo_.OY
 def done(c, mats=MATS): return c.finish(mats, front=1)[0], c.ox, c.h - c.oy
@@ -180,7 +180,7 @@ def table():
     """It has lain under her bunk for weeks, and now it lies between the two bowls. Her hand is still on it."""
     s = story_dusk.kitchen(story_low.sky(rays=0).a * np.array([.45, .42, .78]), .3); M = story_home.MATS | {k: MATS[k] for k in ('cream', 'flour', 'trousers')} | {'paper': ([hexc(x) for x in ('4c3028', '74482c', '98683c', 'b48450', 'cc9c64')], .1)}
     def things(c): story_home.bowl_(c, -36, 0); story_home.bowl_(c, 36, 0); parcel(c, 0, 31)
-    story_home.seat(s, tau('sit', draw=hero.draw_holder, nod=-4), 100, False); story_home.seat(s, riva('sit', nod=-10, handR=(17, 27, 9)), 548, True)
+    story_home.seat(s, tau('sit', draw=hero.draw_holder, nod=-4), 100, False); story_home.seat(s, riva('sit', draw=partner.draw_cave, nod=-10, handR=(17, 27, 9)), 548, True)
     half = 42; c = Canvas(2 * half + 12, 66, half + 6, 4, yaw=0, pitch=8); c.hull((0, 21, 0), slab(half, 1.8, 11), 'plank'); [c.hull(((half - 6) * k, 9, 0), slab(2, 10, 7), 'bark') for k in (-1, 1)]; things(c); big(s, done(c, M), 322, 392, 4)
     s.glow(322, 230, 460, 280, 'ffc080', .24); dark(s, 344, 394, .12); return s
 
