@@ -242,12 +242,10 @@ def bowl():
 
 
 def takeoff():
-    s = place('meadow', **DAWN); c = ship.ship([p for p in ship.ORDER if p != 'hatch'], legs=False, turn=5); s.glow(150, 160, 330, 190, '54b8f4', .5); s.sprite(ship.finish(c), 150, 162, 318, 186, 1)
-    i, ox, oy = figure('locust', 'idle'); s.sprite(half(i), ox // 2, oy // 2, 370, 158, 1, flip=True)
-    s.glow(36, 180, 150, 60, 'a4ecff', .5)
-    for x, y, w, h, col in ((412, 104, 10, 8, '1e1622'), (416, 110, 6, 6, '8a4e32'), (420, 111, 2, 2, 'ffffff'), (422, 106, 10, 5, 'fcd468'), (420, 108, 2, 4, 'e0a040'), (424, 110, 8, 6, 'fcccA0'), (428, 111, 2, 2, '184850'), (412, 116, 20, 3, 'c62c38')): s.a[y:y + h, x:x + w] = hx(col.lower())      # both at the window
-    for name, x, y, flip in (('mother', 90, 312, True), ('mantis', 214, 304, True), ('lich', 318, 314, True), ('keeper', 432, 308, False), ('mainframe', 556, 312, False)): s.sprite(*figure(name, 'idle'), x, y, 1, flip, shadow=.4)
-    for x, y, n in ((24, 326, 0), (142, 328, 2), (166, 320, 1)): s.sprite(*figure('wick', 'idle', n), x, y, 1, True, shadow=.4)
+    """The ship is high over the furrow of its landing, and both stand on the roof."""
+    s = place('meadow', **DAWN); e = ship.earth()[:, :176]; s.sprite(e, 88, 10, 300, 318, 2); c = ship.ship(ship.ORDER, legs=False, turn=6)
+    s.glow(320, 160, 330, 190, '54b8f4', .4); s.sprite(ship.finish(c), 150, 162, 330, 226, 1)
+    s.sprite(*figure('partner', 'idle'), 292, 104, 1); s.sprite(*champion('rest', 1), 392, 119, 1)
     dark(s, 350, 470, .3); return s
 
 
@@ -280,7 +278,7 @@ def one(n):
     paint = getattr(story_dusk, NAMES.get(n, n)) if n in story_dusk.ALL else globals()[NAMES.get(n, n)]
     im = Image.fromarray((np.clip(paint().a, 0, 1) * 255).round().astype(np.uint8))
     if n not in SIZES: im = im.resize((320, 240), Image.BOX)
-    im.quantize(128, dither=Image.Dither.NONE).save(f'{ART}/../assets/story_{n}.png', optimize=True); return n, os.path.getsize(f'{ART}/../assets/story_{n}.png') // 1024
+    im.quantize(256 if n in SIZES else 128, method=1 if n in SIZES else 0, dither=Image.Dither.NONE).save(f'{ART}/../assets/story_{n}.png', optimize=True); return n, os.path.getsize(f'{ART}/../assets/story_{n}.png') // 1024
 
 
 if __name__ == '__main__':

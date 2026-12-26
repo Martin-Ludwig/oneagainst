@@ -484,8 +484,8 @@ def cover(W, H, spp):
     import hopper, keeper, lich, magpie, mainframe, mantis, mother as fm
     back = flat(W, H); sc = Scene(); I = lambda m, a, i=0: m.frames()[a][i]; k = W / 2560
     stand(sc, magpie, I(magpie, 'idle', 1), (-4, 136, -160), False, 30, 1.5)
-    stand(sc, hopper, None, (-184, 158, -60), False, 30, 1.0, call=lambda: hopper.draw(hopper.frames('locust')['idle'][1]), mats=hopper.KINDS['locust']['mats'])
-    stand(sc, mantis, I(mantis, 'idle', 1), (-190, 72, 0), False, 34, .98); stand(sc, fm, I(fm, 'idle', 1) | dict(lids=.1), (-176, -30, 70), False, 34, 1.22)
+    stand(sc, hopper, None, (-172, 170, -60), False, 30, .88, call=lambda: hopper.draw(hopper.frames('locust')['idle'][1]), mats=hopper.KINDS['locust']['mats'])
+    stand(sc, mantis, I(mantis, 'idle', 1), (-190, 64, 0), False, 34, .95); stand(sc, fm, I(fm, 'idle', 1) | dict(lids=.1), (-176, -30, 70), False, 34, 1.22)
     stand(sc, mainframe, I(mainframe, 'idle', 1), (178, 146, -60), True, 34, .86); stand(sc, keeper, I(keeper, 'idle', 1), (184, 44, 0), True, 34, .82); stand(sc, lich, I(lich, 'cast', 0), (164, -30, 70), True, 34, 1.12)
     put_ship(sc, (0, 56, -40), -24, .92, T=rot('z', 7))
     tau(lean=-2, pelvis=(0, 19.8, 0), footR=(-5, 0, 6), footL=(4, 0, -5), handR=(-2.5, 20.5, 12.5), elbowR=(-1, .1, 1.2), dirR=(1, -.2, -.6), handL=(6, 34, -13), hold='gun', aim=66, twist=6, nod=2, mouth='grin', wind=.4).put(sc, (-36, -14, 130), -58, 1.42)
