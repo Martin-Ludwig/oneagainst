@@ -487,7 +487,11 @@ func (h *hud) mapBar(p *core.Profile, m *core.Map) {
 		face, c = shut, locked
 	}
 	box(x, y, w, height, face)
-	h.write(b.Label, x+w/2, y+24, 4, 0.5, 0, c)
+	if z := float32(4); textWidth(b.Label, z) > w-12 {
+		h.write(b.Label, x+w/2, y+28, 3, 0.5, 0, c)
+	} else {
+		h.write(b.Label, x+w/2, y+24, z, 0.5, 0, c)
+	}
 }
 
 // drawHero draws a figure in the size of the map.
