@@ -20,7 +20,7 @@ func main() {
 	rl.SetTargetFPS(60)
 	rl.SetExitKey(rl.KeyNull) // Esc means "back", quitting goes through the menu
 
-	g := core.NewGame(core.Options{CanQuit: canQuit, Keys: hasKeys, Store: newStore()})
+	g := core.NewGame(core.Options{CanQuit: canQuit, Keys: hasKeys, Store: newStore(), Newer: newer, Renew: renew})
 	g.Open()
 	input := newInputReader()
 	var speaker speaker

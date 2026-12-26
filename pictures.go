@@ -16,7 +16,7 @@ import (
 //	coming(names)    tells whether one of them is on its way
 
 // startPictures are needed for the town, the training and as stand-ins for
-// all others.
+// all others. The browser stores them first, from the list in web/start.txt.
 var startPictures = append([]string{
 	"ui", "font", "skills", "gear", "glow", "shadow", "ring", "star", "burst", "slash", "props", "vignette",
 	"ship", "parts", "tin", "hero", "hero_light", "partner", "partner_light", "hopper", "hopper_light",
