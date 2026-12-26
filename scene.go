@@ -630,7 +630,7 @@ func (s *scene) picture(a *actor, f, foe *core.Fighter) frame {
 			return at(anim, float32(f.Last.Age)/float32(whole))
 		}
 	}
-	if a == &s.foe && (s.pose == "air" || s.pose == "edge" || s.pose == "buried" || strings.HasPrefix(s.pose, "under_")) && fig.anims[s.pose] != nil { // whatever hit it
+	if a == &s.foe && (s.pose == "air" || s.pose == "edge" || s.pose == "buried" || s.pose == "off" || strings.HasPrefix(s.pose, "under_")) && fig.anims[s.pose] != nil { // whatever hit it
 		return loop(fig.anims[s.pose], s.now, 130*time.Millisecond)
 	}
 	if foe.Last.Reached() {

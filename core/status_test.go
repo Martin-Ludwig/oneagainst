@@ -83,18 +83,18 @@ func TestSlowAndHasteChangeTheBar(t *testing.T) {
 		give []Status
 		want time.Duration
 	}{
-		{"slow", []Status{Slow}, 320 * time.Millisecond},
-		{"haste", []Status{Haste}, 480 * time.Millisecond},
-		{"both", []Status{Slow, Haste}, 384 * time.Millisecond},
+		{"slow", []Status{Slow}, 240 * time.Millisecond},
+		{"haste", []Status{Haste}, 390 * time.Millisecond},
+		{"both", []Status{Slow, Haste}, 312 * time.Millisecond},
 	} {
 		hero, foe := duel(0)
 		for _, s := range tt.give {
 			hero.give(s, 2, foe)
 		}
 		hero.press(attack, foe)
-		pass(hero, foe, 400*time.Millisecond)
+		pass(hero, foe, 300*time.Millisecond)
 		if hero.Bar.Charged != tt.want {
-			t.Errorf("%s: charged %v in 400ms, want %v", tt.name, hero.Bar.Charged, tt.want)
+			t.Errorf("%s: charged %v in 300ms, want %v", tt.name, hero.Bar.Charged, tt.want)
 		}
 	}
 }

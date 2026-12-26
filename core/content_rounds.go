@@ -193,7 +193,7 @@ var roundsSpots = []Spot{
 	}},
 	{Key: "house", At: Point{232, 316}, Way: []Point{{490, 240}, {464, 276}, {360, 320}}},
 	{Key: "bed", Name: "Fourth floor", At: Point{232, 316}, Stop: &Stop{
-		Before: "house", After: "house", At: Point{180, 330}, Touch: Point{158, 316}, Supplies: 4, Still: "bedside",
+		Before: "house", After: "house", At: Point{180, 330}, Touch: Point{158, 316}, Supplies: 4, Still: bedside,
 		Hint: "There is a bed by the window",
 		Text: "Below, somebody holds a letter to the light.",
 		More: []string{"Postmaster Snail: It is not mine to read.", "On the back: Please do not sit on this letter.", "Postmaster Snail: That was once, and only briefly."},

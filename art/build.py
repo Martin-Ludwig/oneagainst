@@ -26,6 +26,7 @@ import dumpling, whisk, glimmer, tunerbat, oven, echo
 import crumbguard, sugarporter, kingant
 import doormat, sleepwalker, number44
 import custardpie, oldjoke, oldlaugh, squib, straightman
+import paperplane, gluebug, fragile, nightmail, thestring
 import bay, drip, raincoat, paintpot, lightpainter, flagbearer, oldblue
 from raster import Canvas, crag, hexc, rot, slab
 
@@ -406,7 +407,7 @@ if __name__ == '__main__':
     with ProcessPoolExecutor(4) as ex:
         figs = [(m.__name__, m.frames(), m.draw, m.OX, m.OY, m.H) for m in (hero, partner)]
         figs[1:1] = [(f'hero_{k}', hero.frames(), getattr(hero, f'draw_{k}'), hero.OX, hero.OY, hero.H) for k in ('dusk', 'daybreak', 'low', 'splinter', 'salt', 'brush', 'double', 'patch', 'sewn', 'spade', 'knit', 'holder', 'skies', 'picnic', 'tent')]
-        figs[-1:-1] = [(f'partner_{k}', partner.frames(), getattr(partner, f'draw_{k}'), partner.OX, partner.OY, partner.H) for k in ('court', 'plain', 'vest', 'cave', 'hills')]
+        figs[-1:-1] = [(f'partner_{k}', partner.frames(), getattr(partner, f'draw_{k}'), partner.OX, partner.OY, partner.H) for k in ('court', 'plain', 'vest', 'cave', 'hills', 'parcel')]
         for k in ('hopper', 'blue', 'locust'):
             w, h, ox, oy = hopper.KINDS[k]['size']; figs.append((k, hopper.frames(k), hopper.draw, ox, oy, h))
         for m in (wick, bellows, slagback, mother, windup, cuckoo, polisher, keeper, zombie, ghoul, phantom, lich, ape, spider, troll, mantis, scrapcat, doorman, patchwork, mainframe, magpie, gavel,
@@ -418,7 +419,7 @@ if __name__ == '__main__':
                   crate, label, rolling_ladder, stocktaker, emil,
                   letterbox, sunshade, peppermill, beachball, sirshovel, lifeguard, nanaflake,
                   dumpling, whisk, glimmer, tunerbat, echo, drip,
-                  crumbguard, sugarporter, kingant, custardpie, oldjoke, sleepwalker, number44):
+                  crumbguard, sugarporter, kingant, custardpie, oldjoke, sleepwalker, number44, nightmail):
             w, h, ox, oy = m.SIZE; figs.append((m.__name__, m.frames(), m.draw, ox, oy, h))
         # those who change while one fights them: as they come, and then every other state under its number
         states = [(packer, '' if n == 4 else f'_{n}', packer.frames(), dict(wrap=n)) for n in range(4, -1, -1)]
@@ -432,6 +433,11 @@ if __name__ == '__main__':
         hugs = {a: ps for a, ps in doormat.frames().items() if a != 'hug'} | {'final': doormat.frames()['hug']}              # its big blow is a welcome
         states += [(doormat, '', hugs, {}), (doormat, '_big', {a: [p | dict(big=1.) for p in ps] for a, ps in hugs.items()}, {})]
         states += [(sleepwalker, '_big', {a: [p | dict(big=1.) for p in ps] for a, ps in sleepwalker.frames().items()}, {})]
+        for m, own in ((paperplane, ''), (gluebug, 'hold'), (fragile, 'guard')):                                                # the champions of the post are larger
+            fr = {'guard' if a == own else a: ps for a, ps in m.frames().items()} | ({'shield': m.frames()[own][:3]} if own else {})
+            states += [(m, '', fr, {}), (m, '_big', {a: [p | dict(big=1.) for p in ps] for a, ps in fr.items()}, {})]
+        ends = {a: ps for a, ps in thestring.frames().items() if a not in ('limp_a', 'limp_b', 'quick_alone', 'slow_alone', 'loose')}      # with both ends, and with one of them
+        states += [(thestring, '', ends, {}), (thestring, '_quick', {a: [p | dict(limpB=1.) for p in ps] for a, ps in ends.items()}, {}), (thestring, '_slow', {a: [p | dict(limpA=1.) for p in ps] for a, ps in ends.items()}, {})]
         states += [(m, '', {a: ps for a, ps in m.frames().items() if a not in ('lit', 'bang', 'cloud', 'tell')}, {}) for m in (squib, straightman, oldlaugh)]  # the rest is for the stills
         states += [(oven, f'_{n}' if n else '', oven.frames(n / 4), {}) for n in range(5)]
         states += [(raincoat, '', raincoat.frames(), {}), (raincoat, '_town', raincoat.frames(town=1), {}), (paintpot, '', paintpot.frames(), {}), (paintpot, '_full', paintpot.frames(full=1.), {})]

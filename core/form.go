@@ -126,9 +126,28 @@ func (p *Profile) home() *homeStep {
 	if step := p.begin(); step != nil {
 		return step
 	}
+	if step := p.farewell(); step != nil {
+		return step
+	}
 	for i := range homeSteps {
 		if s := &homeSteps[i]; !p.saw(s.Scene(p)) {
 			return s
+		}
+	}
+	return nil
+}
+
+// farewell is the end of a world without a finale. It waits in the last of its areas until
+// that is won and nobody there has a wish left.
+func (p *Profile) farewell() *homeStep {
+	for i := range Worlds {
+		w := &Worlds[i]
+		if w.Finale.Set != nil || w.Ending.Key == "" || p.saw(w.Ending) {
+			continue
+		}
+		wish := slices.ContainsFunc(w.Host, func(q Quest) bool { return !slices.Contains(p.Told, q.Key) })
+		if last := w.Areas[len(w.Areas)-1]; p.beaten(last.ID) && !wish {
+			return &homeStep{Spot: last.ID, Label: textVisit, Aim: w.Aims.Find, Scene: func(*Profile) Scene { return w.Ending }}
 		}
 	}
 	return nil

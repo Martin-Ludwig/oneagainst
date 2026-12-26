@@ -43,7 +43,8 @@ type Stop struct {
 	Listen   bool                // one has to be quiet there before anything is to be heard
 	Later    string              // comes last of all, once the player has been to the area
 	When     func(*Profile) bool // instead of that, if it is not nil
-	After    string              // it is there only once the boss of this area was beaten
+	After    string              // it is there only once the boss of this area was beaten, or once this scene was told
+	Asks     *Slide              // a question that the first look asks
 	Still    string              // a picture of its own, on which all of it is told. One can look at it again
 }
 
@@ -149,7 +150,7 @@ func (p *Profile) spots(w *World) []*Spot {
 	var there []*Spot
 	for i := range w.Spots {
 		s := &w.Spots[i]
-		if s.Stop == nil || p.Spot(w.spot(s.Stop.Before)) != SpotShut && (s.Stop.After == "" || p.beaten(s.Stop.After)) {
+		if s.Stop == nil || p.Spot(w.spot(s.Stop.Before)) != SpotShut && (s.Stop.After == "" || p.beaten(s.Stop.After) || p.has(s.Stop.After)) {
 			there = append(there, s)
 		}
 	}
@@ -384,6 +385,8 @@ func (m *Map) Sight() string {
 		return s.Stop.Hint
 	case m.Turned > 0:
 		return m.more(s)[m.Turned-1]
+	case s.Stop.Asks != nil:
+		return fmt.Sprintf(textSender, s.Stop.Asks.chosen(&m.game.Profile))
 	}
 	return s.Stop.Text
 }
@@ -432,6 +435,13 @@ func (m *Map) look() {
 		})
 		return
 	}
+	if s.Stop.Asks != nil && p.Spot(s) != SpotFound {
+		g.showStory([]Slide{*s.Stop.Asks}, func() {
+			m.find(s)
+			g.showMap(s.Key)
+		})
+		return
+	}
 	if p.Spot(s) == SpotFound {
 		m.Turned++
 		m.layout()
@@ -454,9 +464,10 @@ func (m *Map) find(s *Spot) {
 	p.Stops = append(p.Stops, s.Key)
 	p.Gold += s.Stop.Gold
 	p.Supplies += s.Stop.Supplies
-	if s.Stop.Gold > 0 {
+	switch {
+	case s.Stop.Gold > 0:
 		g.tell(fmt.Sprintf(textFoundGold, s.Stop.Gold))
-	} else {
+	case s.Stop.Supplies > 0:
 		g.tell(fmt.Sprintf(textFoundSupplies, s.Stop.Supplies))
 	}
 	if s.Stop.Listen {

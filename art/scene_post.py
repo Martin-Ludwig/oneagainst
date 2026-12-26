@@ -105,7 +105,7 @@ def room(img, wall, deep, lite, wood, dark, wlite):
 def far_wait(guests=True):
     img = np.zeros((H, W, 3)); room(img, 'dcac80', 'a87460', 'f4d0a0', '94604c', '5c3840', 'c8946c'); out = ramp(YY / 170, [(0, '7c84b8'), (.5, 'e8b8a8'), (.85, 'ffe4b0'), (1, 'd8a894')])
     for x in (86, 634): arch(img, x, 34, 52, 158, 'f0dcc0', out); glow(img, x, 110, 74, 'ffd8a0', .16)
-    number(img, 360, 66, '397'); bench_far(img, 246, 652, 204, 'a8785c', '5c3840', 'd8a880')
+    number(img, 365, 66, '397', 4.2); bench_far(img, 246, 652, 204, 'a8785c', '5c3840', 'd8a880')
     for who, x, k in ((person('quarryking'), 288, .80), (person('scrapcat', flip=True), 350, .78), (person('beige'), 412, .80), (person('magpie', flip=True), 594, .84)) if guests else (): sit(img, who, x, 219, k, 'dcac84', .40)
     seat(img, 242, 656, 210, 'b88464', '5c3840', 'e8bc90'); glow(img, 360, 150, 170, 'ffe0a8', .13); finish(img, 'wait' if guests else 'lone', .8, .20)
 

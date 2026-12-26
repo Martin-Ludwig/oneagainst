@@ -718,6 +718,38 @@ func init() { // light falls into the rooms of the house alike
 	sceneries["Number 44"], sceneries["Back stairs"], sceneries["Before Number 44"] = parlour, back, garden
 }
 
+func init() { // the post office is round, warm and a little tired
+	hall := scenery{
+		layers: "hall", early: rl.Vector2{X: 24, Y: 286}, light: [2]rl.Color{rl.White, rl.White},
+		day: [3][2]rl.Color{
+			{{R: 244, G: 246, B: 255, A: 255}, {R: 244, G: 244, B: 255, A: 255}},
+			{{R: 255, G: 250, B: 240, A: 255}, {R: 255, G: 250, B: 242, A: 255}},
+			{{R: 255, G: 238, B: 216, A: 255}, {R: 255, G: 240, B: 222, A: 255}},
+		},
+		night:  rl.Color{R: 48, G: 46, B: 92, A: 255},
+		rays:   [2]float32{0.25, 0.4},
+		flower: "ticket", petals: [2]rl.Color{{R: 248, G: 248, B: 212, A: 255}, {R: 184, G: 192, B: 96, A: 255}},
+		bloom: rl.Color{R: 240, G: 244, B: 190, A: 255}, soul: rl.Color{R: 248, G: 248, B: 212, A: 255},
+		stands: hallStands, stairs: "Slide",
+		air: []weather{
+			{count: 14, vx: -10, vy: 7, size: 5, color: rl.Color{R: 255, G: 250, B: 232, A: 255}},                            // letters that nobody has caught
+			{count: 14, vx: -3, vy: -5, size: 3, color: rl.Color{R: 255, G: 240, B: 200, A: 255}, glows: true, flicker: 1.2}, // dust in the light
+		},
+	}
+	slide := hall
+	slide.layers, slide.stands, slide.stairs, slide.early = "slide", slideStands, "", rl.Vector2{}
+	slide.air = []weather{{count: 22, vx: -46, vy: 26, size: 5, color: rl.Color{R: 250, G: 252, B: 255, A: 255}}}
+	wait := hall
+	wait.layers, wait.stands, wait.stairs, wait.early = "wait", waitStands, "Queue", rl.Vector2{X: 616, Y: 286}
+	wait.petals = [2]rl.Color{{R: 255, G: 244, B: 220, A: 255}, {R: 208, G: 156, B: 120, A: 255}}
+	wait.bloom, wait.soul = rl.Color{R: 255, G: 222, B: 180, A: 255}, rl.Color{R: 255, G: 240, B: 216, A: 255}
+	wait.air = hall.air[1:]
+	queue := wait
+	queue.layers, queue.stands, queue.stairs, queue.early = "queue", queueStands, "", rl.Vector2{}
+	sceneries["Sorting Hall"], sceneries["Slide"] = hall, slide
+	sceneries["Waiting Room"], sceneries["Queue"] = wait, queue
+}
+
 func sceneryOf(area string) scenery {
 	if s, ok := sceneries[area]; ok {
 		return s
@@ -899,6 +931,15 @@ var looks = map[string]look{
 	"Deepest Sleeper":        {"sleepwalker_big", rl.White},
 	"Heaviest Crumb":         {"crumbguard_big", rl.White},
 	"Boldest Gnome":          {"gnome", rl.Color{R: 255, G: 222, B: 170, A: 255}},
+	"Paper Plane":            {"paperplane", rl.White},
+	"Glue Bug":               {"gluebug", rl.White},
+	"Night Mail":             {"nightmail", rl.White},
+	"Fragile":                {"fragile", rl.White},
+	"The String":             {"thestring", rl.White},
+	"Longest Flight":         {"paperplane_big", rl.White},
+	"Stickiest Bug":          {"gluebug_big", rl.White},
+	"Most Fragile":           {"fragile_big", rl.White},
+	"Tenth Understudy":       {"understudy", rl.Color{R: 200, G: 226, B: 255, A: 255}},
 	"Letterbox":              {"letterbox", rl.White},
 	"Sunshade":               {"sunshade", rl.White},
 	"Pepper Mill":            {"peppermill", rl.White},
@@ -965,7 +1006,8 @@ func lookOf(foe string) look {
 var rings = map[string]float32{"locust": 108, "mother": 113, "lich": 113, "mantis": 106, "keeper": 118, "mainframe": 118, "magpie": 108, "nightmayor": 113, "ringmaster": 113, "diva": 113, "hush": 113, "oldstag": 113, "quarryking": 118, "lakequeen": 113, "oldcaptain": 108, "puddle": 118,
 	"surveyor": 113, "surveyor_short": 100, "beige": 113, "archivist": 113, "inspector": 118, "gavel": 100,
 	"packer": 118, "stocktaker": 113, "stopper": 118, "claimant": 118, "claimant_3": 118, "claimant_2": 113, "claimant_1": 100,
-	"sirshovel": 113, "echo": 113, "kingant": 118, "number44": 118, "lifeguard": 113, "nanaflake": 118}
+	"sirshovel": 113, "echo": 113, "kingant": 118, "number44": 118, "lifeguard": 113, "nanaflake": 118,
+	"nightmail": 100, "thestring": 100, "thestring_quick": 100, "thestring_slow": 100}
 
 func ringOf(figure string) float32 {
 	switch {

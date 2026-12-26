@@ -204,6 +204,8 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 		foe.Ears.hear(m, l.Damage, healed, shielded)
 		foe.Asking.hear(m)
 		foe.House.feel(m, early, l.Damage)
+		foe.Rails.feel(m, l.Damage)
+		foe.Ends.feel(m, l.Damage, foe.Bar.Move != nil || broke, d)
 		if aims {
 			f.touched(m, foe)
 			foe.Temper.feel(m, early, l.Damage)

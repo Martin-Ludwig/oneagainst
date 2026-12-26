@@ -125,7 +125,7 @@ LIDS = {
     'noon': ('0c4c60 187890 34a4b4 70ccd0 b0e8e4 ecfffc', R('8c6c40 bc9c60 e4cc90 f8ecc0 fffce4 ffffff')),
     'supper': ('30204c 4c3470 6c4c94 947cb8 c0b0dc ece4fc', R('6c4418 a87428 dca840 f8d478 fff4c0 ffffff')),
     'post': ('343c20 5c6834 88943c b8c060 dce094 f8f8d4', R('5c5060 a09098 dcd0c4 f8f0dc fffcf4 ffffff')),
-    'queue': ('7c4c3c a87058 d09c78 ecc498 fce0bc fff8e4', R('1c4850 2c7470 58a898 98d4bc d4f4e0 ffffff')),
+    'waiting': ('7c4c3c a87058 d09c78 ecc498 fce0bc fff8e4', R('1c4850 2c7470 58a898 98d4bc d4f4e0 ffffff')),
     'house': ('3c2854 5c4080 8468a8 b098cc d8c8e8 f8f0ff', R('6c5438 a88454 dcbc84 f4e0b0 fff4d8 ffffff')),
     'fair': ('5c4014 94681c cc9830 ecc458 fce494 fffcdc', R('184a50 34807c 6cc0a8 b4ecd0 f4fff0 ffffff')),
     'jokes': ('34305c 544c84 8078b0 aca4d0 d4cce8 f8f4ff', R('5c3a14 9c6a20 d8a02c f8cc58 fff4b8 ffffff')),
@@ -367,7 +367,7 @@ def still_warm(u, v):
     return '4c3c78', [(steam, 'd8ccf0'), (foot, 'c89c70'), (bowl, 'f4e4c8'), (bowl & (u > 3), 'd8bc9c'), (bowl & (abs(v - 6) < .8), '58a0a4'), (rim, 'fffaf0'), (soup, 'f0b860'), (spoon, 'dce4f0')]
 
 
-STICKERS = {'lane': on_the_wire, 'noon': high_noon, 'supper': still_warm, 'post': on_its_way, 'queue': still_free, 'house': tiptoe, 'fair': top_tent, 'jokes': straight_face, 'picnic': carrier, 'shore': almost_there, 'paint': brushed, 'kitchen': two_loaves, 'crystal': tuned, 'doors': doorway, 'noses': nose, 'july': shade, 'parcel': tentacle, 'mail': asleep, 'freight': barrel, 'square': ruler, 'alley': bucket, 'office': stamped, 'basic': hopper, 'fire': flame, 'wild': paw, 'ritual': bell, 'clockwork': cog, 'neon': bolt, 'shadow': nightcap, 'illusion': mask, 'mesmer': bubble, 'forest': mushroom, 'earth': shovel, 'frost': flake, 'storm': umbrella, '': smile}
+STICKERS = {'lane': on_the_wire, 'noon': high_noon, 'supper': still_warm, 'post': on_its_way, 'waiting': still_free, 'house': tiptoe, 'fair': top_tent, 'jokes': straight_face, 'picnic': carrier, 'shore': almost_there, 'paint': brushed, 'kitchen': two_loaves, 'crystal': tuned, 'doors': doorway, 'noses': nose, 'july': shade, 'parcel': tentacle, 'mail': asleep, 'freight': barrel, 'square': ruler, 'alley': bucket, 'office': stamped, 'basic': hopper, 'fire': flame, 'wild': paw, 'ritual': bell, 'clockwork': cog, 'neon': bolt, 'shadow': nightcap, 'illusion': mask, 'mesmer': bubble, 'forest': mushroom, 'earth': shovel, 'frost': flake, 'storm': umbrella, '': smile}
 
 
 def lid(name):
