@@ -319,11 +319,14 @@ func (c *Chart) Update(in Input, dt time.Duration) {
 			c.Selected = i
 			c.choose(i)
 		}
+	} else if near := (ButtonList{Buttons: c.Buttons[:sites], Selected: c.Focus}); c.Selected == c.Focus && near.move(in) {
+		c.Selected = near.Selected // the other sites before the headline and the bar
+		c.focus(c.Selected)
 	} else if in.Up && (c.Selected == c.Action() || c.Selected == c.Action()+1) {
 		c.Selected = c.Focus // from the bar back to the site it describes
 	} else {
 		c.press(in)
-		if in.moved() && c.Selected < sites && c.Selected != c.Focus {
+		if in.moved() && c.Selected < len(c.Sites) && c.Selected != c.Focus {
 			c.focus(c.Selected)
 		}
 	}

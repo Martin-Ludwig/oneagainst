@@ -166,32 +166,44 @@ func (h *hud) site(p *core.Profile, c *core.Chart, i int, s *core.Site) {
 		return
 	}
 	w := s.Where()
-	below := y + 24
-	if alone {
-		below = float32(c.Planet(s).At.Y) + 104
-		if c.Planet(s).Key == "dusk" {
-			below -= 14
-		}
-	} else {
+	if !alone {
 		h.stampSite(x, y, i == c.Focus)
+		if chosen := c.Site(); i != c.Focus && (chosen.Planet == s.Planet || !first(c, s)) {
+			return // only one name has room below a planet
+		}
+	}
+	planet := c.Planet(s)
+	name, below := float32(planet.At.X), float32(planet.At.Y)+104
+	if planet.Key == "dusk" { // a small one
+		below -= 14
 	}
 	color := rl.ColorLerp(ivory, locked, 0.35)
 	if i == c.Focus {
 		color = ivory
 	}
-	h.text(w.Name, x, below, 2, 0.5, color)
+	h.text(w.Name, name, below, 2, 0.5, color)
 	have, all := p.Bosses(w)
 	for k := range all {
-		dot, cx := groove, x+(float32(k)-float32(all-1)/2)*14
+		dot, cx := groove, name+(float32(k)-float32(all-1)/2)*14
 		if k < have {
 			dot = gold
 		}
 		box(cx-6, below+22, 12, 12, ink)
 		box(cx-4, below+24, 8, 8, dot)
 	}
-	if state == core.SiteReady {
+	if state == core.SiteReady && (alone || i != c.Focus) { // else the ship is there
 		pointer(x, y-14+round(4*pulse(0.8)))
 	}
+}
+
+// first reports whether no other site on the same planet comes before s.
+func first(c *core.Chart, s *core.Site) bool {
+	for _, o := range c.Sites {
+		if o.Planet == s.Planet {
+			return o == s
+		}
+	}
+	return false
 }
 
 // stampSite is where the ship lands on a planet with several places.
