@@ -153,5 +153,6 @@ def paint(open_way=False):
 
 
 FINDS = dict(
+    gondola=("....oooooo....", "...oRRRRRRo...", "..oRrRrRrRRo..", ".oooooooooooo.", "...o......o...", "...o......o...", "...oWooooWo...", "..oRRRRRRRRo..", "..oRrrrrrrRo..", "...oooooooo..."),
     pillow=("oo........oo..", "oWooooooooWo..", ".oWMMMMMMWo...", ".oMMMMMMMMo...", ".oMMWWWMMMSo..", ".oMMMMMMMSSo..", ".oMMMMMMSSSo..", ".oWMMMSSSSWo..", "oWooooooooWo..", "oo........oo.."),
     chimney=("..oooooooo....", "..oddddddo....", "..ossssssso...", "...oRrRrRo....", "...orRrRro....", "...oRrRrRo....", "...orRrRro....", "...oRrRrRoooo.", "...orRrRrokko.", "...oooooooooo."))

@@ -174,12 +174,11 @@ func (s *Shop) Have(good *Good) int {
 // goodArea is the card of good i out of n: one row of high ones, or several of low
 // ones if there are too many.
 func goodArea(i, n int) Rect {
-	const inRow = 4
-	columns, h := min(n, inRow), int32(204)
+	inRow, h := min(n, 4), int32(204)
 	if n > inRow {
-		h = 100
+		inRow, h = max(4, (n+1)/2), 100
 	}
-	w := 636 / int32(columns)
+	w := 636 / int32(inRow)
 	return Rect{4 + w*int32(i%inRow), 80 + (h+4)*int32(i/inRow), w - 4, h}
 }
 

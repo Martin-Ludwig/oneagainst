@@ -49,6 +49,19 @@ func TestStartPictures(t *testing.T) {
 	}
 }
 
+// What Tau wears comes from the scenes the player has seen.
+func TestOutfitsHavePictures(t *testing.T) {
+	var p core.Profile
+	for scene, want := range map[string]string{"": "hero", "dusk": "hero_dusk", "steps": "hero_daybreak"} {
+		if p.Seen = []string{"dusk", scene}; scene == "" {
+			p.Seen = nil
+		}
+		if got := p.Outfit(); got != want || !have(got, got+"_light") || atlas[got]["idle"] == nil {
+			t.Errorf("after %q Tau wears %s, want %s", scene, got, want)
+		}
+	}
+}
+
 // Every word of the village fits in its place and has all its letters.
 func TestVillageTextsFit(t *testing.T) {
 	fits := func(s string, z, width float32, rows int) {

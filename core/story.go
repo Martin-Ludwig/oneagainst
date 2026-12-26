@@ -26,6 +26,20 @@ func (p *Profile) saw(s Scene) bool { return slices.Contains(p.Seen, s.Key) }
 // other one is, he fights alone and uses all four pieces.
 func (p *Profile) Duo() bool { return p.saw(ending) }
 
+// outfit is what Tau got in a scene.
+type outfit struct{ scene, figure string }
+
+// Outfit names the figure of Tau in what he wears by now.
+func (p *Profile) Outfit() string {
+	figure := "hero"
+	for _, o := range outfits {
+		if slices.Contains(p.Seen, o.scene) {
+			figure = o.figure
+		}
+	}
+	return figure
+}
+
 // introductions are what has to be told before they fight side by side.
 func (p *Profile) introductions() []Scene {
 	if !p.Duo() {
