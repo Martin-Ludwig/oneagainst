@@ -25,7 +25,12 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	view.boss = r.Enemy.Boss
 	view.soured(r.Enemy.Temper)
 	view.slant(r.Enemy.House)
+	view.sand, view.again = r.Enemy.Sand, g.Profile.Trips[r.Area.ID] > 0
+	if t := r.Enemy.Trail; t != nil && t.Closed {
+		view.fallen = min(float32(t.Since)/float32(500*time.Millisecond), 0.99)
+	}
 	h.catches = r.Enemy.House.Falling()
+	h.closed = r.Enemy.Trail != nil && r.Enemy.Trail.Closed
 	if a := r.Enemy.Asking; a != nil {
 		view.fallen = min(float32(a.Age)/float32(stumbles/3), 0.99)
 	}
@@ -51,10 +56,12 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	view.floor = func() {
 		h.stamped(r.Stamps)
 		towel(r.Enemy.Whistle)
+		h.mailed(r)
 	}
 	view.gladly(r)
 	view.draw(hero, foe, progress)
 	view.floor = nil
+	h.flood(r.Enemy.Sand)
 	h.shade()
 
 	if r.Outcome != core.Fighting && r.Passes() {
@@ -254,11 +261,11 @@ func drawTraining(g *core.Game, t *core.Training, view *scene, h *hud) {
 	view.visit(home())
 	view.still, view.greeting, view.moment, view.beside = false, core.Shake{}, core.Moment{}, nil
 	view.freed, view.form, view.pose = false, "", ""
-	view.crate, view.drifted = nil, false
+	view.crate, view.drifted, view.sand, view.again = nil, false, nil, false
 	view.follow(&t.Hero, &t.Dummy, -1)
 	view.draw(&t.Hero, &t.Dummy, 0.2)
 	h.shade()
-	h.greeting, h.gallery, h.hidden = false, false, false
+	h.greeting, h.gallery, h.hidden, h.closed = false, false, false, false
 	h.duel(view, &t.Hero, &t.Dummy, 0, true)
 	h.leave(0.9)
 	h.mark("steelBig", 114, 58, 2, solid, amber)
@@ -316,6 +323,9 @@ func (h *hud) duel(view *scene, hero, foe *core.Fighter, overtime int, names boo
 		} else { // small, because the next move of a tall one is shown right below
 			h.callout(foe, foeX, 16, 3)
 		}
+	}
+	if h.closed { // there is nothing left to do but to ring
+		return
 	}
 	for i := range hero.Chains {
 		at := hero.Place(i)
@@ -396,7 +406,16 @@ func (h *hud) hits(f, by *core.Fighter, x, side float32) {
 		y -= 26 * float32(hit.Nth%3)
 		half := textWidth(text, z)/2 + 6
 		// It stays solid until it goes: a pale number is lost in front of a bright sky.
-		h.text(text, min(max(x+side*away, half), screenWidth-half), y-30*smooth(age*2)-z*3.5, z, 0.5, with(c, 5*(1-age)))
+		mid := min(max(x+side*away, half), screenWidth-half)
+		top := y - 30*smooth(age*2) - z*3.5
+		h.text(text, mid, top, z, 0.5, with(c, 5*(1-age)))
+		if hit.Mail && age < 0.8 { // it was delivered
+			sender := hisPost
+			if (side > 0) != (hit.HP > 0) { // what hurts one comes from the other
+				sender = oursPost
+			}
+			sketch(envelope[:], min(mid+half, screenWidth-22), top+z*3.5-6, sender)
+		}
 	}
 }
 

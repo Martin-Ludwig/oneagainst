@@ -117,7 +117,7 @@ func (h *hud) statuses(w *watch, f *core.Fighter, x, side float32) {
 		}
 	}
 	for i, s := range statusOrder {
-		n := f.Has(s)
+		n := f.Carries(s) // also what waits below a cloth
 		if n > w.had[i] {
 			w.since[i] = 0
 		}
@@ -129,6 +129,9 @@ func (h *hud) statuses(w *watch, f *core.Fighter, x, side float32) {
 		shown++
 		size := 32 * pop(w.since[i])
 		h.status(s, x, foot-16, size, rl.White)
+		if f.Covered {
+			checker(x, foot-16, size)
+		}
 		if s != core.Blind && s != core.Veil {
 			c := ivory
 			if w.since[i] < 200*time.Millisecond {

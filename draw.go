@@ -12,7 +12,7 @@ import (
 // draw renders the current screen of the game.
 func draw(g *core.Game, view *scene, h *hud) {
 	h.keys = g.Keys
-	view.dress(&g.Profile)
+	view.dress(&g.Profile, young(g))
 	switch s := g.Screen.(type) {
 	case *core.Guide, *core.Roam, *core.Rush:
 	case *core.Menu:

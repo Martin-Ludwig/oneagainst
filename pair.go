@@ -23,9 +23,12 @@ type pair struct {
 	x        float32 // of the one behind, from its place
 }
 
-// dress gives both the clothes they have by now.
-func (s *scene) dress(p *core.Profile) {
+// dress gives both the clothes they have by now, or what they wore as children.
+func (s *scene) dress(p *core.Profile, young bool) {
 	his, hers := p.Outfits()
+	if young {
+		his, hers = kids[0], kids[1]
+	}
 	s.wear(&s.pair.him, &s.pair.his, his)
 	s.wear(&s.pair.her, &s.pair.hers, hers)
 }

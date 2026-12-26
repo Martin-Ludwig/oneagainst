@@ -356,16 +356,13 @@ var (
 	}}
 )
 
-// dawns are told in the morning, once what they wait for has happened.
-var dawns []Scene
-
 // yesterday is the whole world.
 var yesterday = World{
 	ID: "yesterday", Name: "Yesterday", Areas: yesterdayAreas, Finale: lastCollection, Spots: yesterdaySpots, Twice: true,
 	After: "postoffice", Rank: 22, Arrival: yesterdayArrival, Meeting: fiveToSix, Ending: yesterdayEnding,
 	Table: "hatchlight", Blanket: halfABlanket, Host: yesterdayTale, Aims: Aims{
 		Fly:   "Fly to Yesterday",
-		Find:  "Bring everybody home from yesterday",
+		Find:  "Bring everybody home",
 		Fight: "Ring at the Postmaster's door",
 		Done:  "The letter has arrived",
 	}, Achievements: yesterdayAchievements,

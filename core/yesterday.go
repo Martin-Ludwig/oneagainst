@@ -385,3 +385,31 @@ func (r *Run) ring() {
 	r.cleared()
 	r.watch(true)
 }
+
+// LandsTwice reports whether every costly move lands again where the skills of s live.
+func LandsTwice(s *Set) bool {
+	w := WorldOf(Area{Set: s})
+	return w != nil && w.Twice
+}
+
+// Announced is the gift that was announced, and how much of the time until it works has
+// passed, from 0 to 1.
+func (t *Trail) Announced() (Gift, float32) {
+	if t == nil || t.Coming == NoGift {
+		return NoGift, 0
+	}
+	return t.Coming, 1 - float32(t.Clock)/float32(giftComes)
+}
+
+// Laughing is how much time is left to answer the laugh, from 1 to 0.
+func (t *Trail) Laughing() float32 {
+	if t == nil {
+		return 0
+	}
+	return max(float32(t.Laugh)/float32(laughWaits), 0)
+}
+
+// Built is how long the tower stands already, and whether there is one.
+func (s *Sand) Built() (time.Duration, bool) {
+	return s.Clock - (SandWaves - towerStands), s.HP > 0
+}

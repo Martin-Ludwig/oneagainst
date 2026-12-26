@@ -518,15 +518,26 @@ def another_morning():
 def lane():
     """He is seven, he stands in the middle of the road, and he does not want to go to bed."""
     s = place('lane', rays=.6); f32(s); s.glow(320, 200, 640, 420, 'fff0c0', .12); N, H_ = nightboy.frames(), hopperegg.frames()
-    big(s, (nightboy.draw(pick(N, 'idle', 1))[0], nightboy.OX, nightboy.H - nightboy.OY), 446, 404, 3, True); big(s, (hopperegg.draw(pick(H_, 'idle', 1))[0], hopperegg.OX, hopperegg.H - hopperegg.OY), 300, 410, 2, True)
+    big(s, (nightboy.draw(pick(N, 'idle', 1))[0], nightboy.OX, nightboy.H - nightboy.OY), 446, 404, 3); big(s, (hopperegg.draw(pick(H_, 'idle', 1))[0], hopperegg.OX, hopperegg.H - hopperegg.OY), 300, 410, 2)
     big(s, girl('rest', 1, nod=-6), 96, 410, 3); big(s, boy('rest', 1, nod=-6), 192, 406, 3); f32(s); s.vignette(); dark(s, 420, 450, .2); return s
 
 
 def noon():
     """The sea is blue again, and somebody small has been digging in front of it for hours."""
     s = place('noon', rays=.6); f32(s); s.glow(320, 160, 640, 380, 'fff8d8', .12); Q = quarryprince.frames()
-    big(s, (quarryprince.draw(pick(Q, 'build', 1))[0], quarryprince.OX, quarryprince.H - quarryprince.OY), 440, 404, 3, True)
+    big(s, (quarryprince.draw(pick(Q, 'build', 1))[0], quarryprince.OX, quarryprince.H - quarryprince.OY), 440, 404, 3)
     big(s, boy('rest', 1, nod=-4), 104, 408, 3); big(s, girl('rest', 1, nod=-6, mask='up'), 206, 404, 3); f32(s); s.vignette(); dark(s, 420, 450, .2); return s
+
+
+def busstop():
+    """The bus came yesterday, it always does. Whoever waits for it is still quite small."""
+    s = place('lane', rays=.6, show=lambda x, k: x < 560); f32(s); s.glow(320, 200, 640, 420, 'fff0c0', .12)
+    def sign(c):
+        c.tube([(0, 0, 0), (0, 92, 0)], [2], 'iron'); c.hull((0, 1.4, 0), drum(1.4, 9, 14, 7), 'iron'); c.hull((0, 84, 1), slab(17, 13, 1.4, 2), 'teal'); c.hull((0, 84, 2.6), slab(14.6, 10.6, .5, 1), 'cream')
+        c.hull((0, 86, 3.4), slab(9, 4.6, .6, 1.4), 'navy'); c.hull((0, 88, 4), slab(7.4, 1.6, .5, .3), 'white'); [c.hull((x, 80.6, 3.8), drum(.5, 1.7, 10), 'iron', R=rot('x', 90)) for x in (-5, 5)]; c.hull((0, 60, 1), slab(9, 8, 1, .5), 'white')
+        for j in range(5): [c.mark((x, 65 - 2.6 * j, 2.2), hexc('5c4470'), 3) for x in np.arange(-6, 6, .5) if int((x + 20) * 1.3 + j) % 5]
+    big(s, made(60, 116, sign, -8, 5, 8), 474, 392, 3); im, ox, oy = guest(1); big(s, (im, ox, oy), 380, 398, 2)
+    big(s, girl('rest', 1, nod=-4, mask='up'), 112, 404, 3); big(s, boy('rest', 1, nod=-4), 206, 402, 3); f32(s); s.vignette(); dark(s, 416, 446, .2); return s
 
 
 ALL = ('glasshouse', 'gate', 'keeper', 'smaller', 'twodoors', 'wall', 'peep', 'then', 'lastpage', 'posted', 'five', 'pocket', 'crack', 'envelope', 'six', 'letter', 'reverse', 'rain', 'apart', 'inlay', 'beside', 'arrived', 'ask_first', 'another_morning', 'lane', 'noon')

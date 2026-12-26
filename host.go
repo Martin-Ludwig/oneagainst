@@ -56,6 +56,8 @@ func (h *hud) hosted(r *core.Run) {
 	switch e := &r.Enemy; {
 	case r.Lid != nil && r.Lid.Open:
 		h.august(r.Lid)
+	case e.Post != nil:
+		h.yesterdays(r)
 	case e.Oven != nil:
 		h.thermometer(e.Oven)
 	case e.Ears != nil:
