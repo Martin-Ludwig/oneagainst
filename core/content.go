@@ -146,7 +146,7 @@ const (
 	textNeedFinale = "Not before %s"
 	textNeedQuest  = "%s needs a favour"
 	textHostWaits  = "%s has something for you"
-	textHostWants  = "%d of %d foes for the %s"
+	textHostWants  = "%s: %d of %d foes"
 	TextMoreToCome = "The way goes on in the next update"
 	textFly        = "Fly"
 	textOtherWorld = "Other world"
@@ -852,7 +852,7 @@ var nights = map[string][]Night{
 		},
 		{
 			Name:     "Pillow heist",
-			Foes:     []EnemyKind{kindOf("shadow", "pickpocket")},
+			Foes:     []EnemyKind{kindOf("shadow", "pickpocket").strong(25)},
 			Champion: kindOf("shadow", "pickpocket").as("Master Pickpocket", 135, "shadow_dagger", "shadow_knives", "shadow_end"),
 		},
 	},

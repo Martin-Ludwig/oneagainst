@@ -214,7 +214,7 @@ func (p *Profile) Waits(w *World) string {
 	case q != nil && q.Done():
 		return fmt.Sprintf(textHostWaits, q.Quest().Who)
 	case q != nil:
-		return fmt.Sprintf(textHostWants, q.Have, q.Quest().Need, q.Quest().Who)
+		return fmt.Sprintf(textHostWants, q.Quest().Who, q.Have, q.Quest().Need)
 	case next == 0:
 		return ""
 	}

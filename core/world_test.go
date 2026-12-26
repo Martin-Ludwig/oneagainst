@@ -66,7 +66,7 @@ func TestTheHostCountsAndPays(t *testing.T) {
 	}
 	p.advance("basic", deed{foe: true})
 	p.Challenges = append(p.Challenges, "shadow/"+bossKey)
-	if got := p.Waits(w); got != "12 of 30 foes for the Harbour Master" || p.next(w).Key != "shadow" {
+	if got := p.Waits(w); got != "Harbour Master: 12 of 30 foes" || p.next(w).Key != "shadow" {
 		t.Errorf("%q at %v", got, p.next(w).Key)
 	}
 	for range 40 {

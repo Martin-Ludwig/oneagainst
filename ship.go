@@ -79,7 +79,9 @@ func (h *hud) found(g *core.Game, d *core.Discovery, view *scene) {
 	drawAround(view.shadow, heroX, groundY+1, 220, 34, 0, white(0.8))
 	h.shine(heroX, 204, 420, 380, with(gold, 0.42*in+0.08*pulse(0.4)))
 	h.partSign(p, part, heroX, groundY, pixel)
-	h.lot(fmt.Sprintf(core.TextLot, p.PartsFound()), heroX+80, 222, sin(float32(view.now.Seconds())*1.6)*3, in)
+	if core.WorldOf(part.Place()).After == "" { // only the first ones were to be auctioned
+		h.lot(fmt.Sprintf(core.TextLot, p.PartsFound()), heroX+80, 222, sin(float32(view.now.Seconds())*1.6)*3, in)
+	}
 
 	box(0, 326, screenWidth, 154, with(ink, 0.9))
 	box(0, 326, screenWidth, 3, gold)
