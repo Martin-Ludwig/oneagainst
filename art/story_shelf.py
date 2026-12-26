@@ -426,7 +426,7 @@ def wrapped(k=3, **kw):
 
 def his_coat():
     """He gives her his coat, and he finds something very interesting to look at on the other side."""
-    s = dawn(lambda xx: 262 + .02 * xx); s.a = soften(s, 1.4).a; s.glow(130, 180, 520, 300, 'ffe0a8', .34); f32(s); shade(s, 236, 356, 60, .12); shade(s, 420, 356, 84, .12); big(s, captain(False), 440, 362, 3); big(s, wrapped(nod=2), 236, 364, 4); f32(s); big(s, tau('rest', 1, look='sail', eyes='shut'), 84, 356, 4); f32(s); s.vignette(); dark(s, 384, 430, .22); return s
+    s = dawn(lambda xx: 262 + .02 * xx); s.a = soften(s, 1.4).a; s.glow(130, 180, 520, 300, 'ffe0a8', .34); f32(s); shade(s, 236, 356, 60, .12); shade(s, 420, 356, 84, .12); big(s, captain(False), 440, 362, 3, True); big(s, wrapped(nod=2), 236, 364, 4); f32(s); big(s, tau('rest', 1, look='sail', eyes='shut'), 84, 356, 4); f32(s); s.vignette(); dark(s, 384, 430, .22); return s
 
 
 def her_name(word=''):
