@@ -15,7 +15,7 @@ func night(t *testing.T) (*Game, *Run) {
 
 func TestNoiseWakesTheHall(t *testing.T) {
 	g, r := night(t)
-	if r.Hero.CanPress(1) || r.Hero.CanPress(3) || !r.Hero.CanPress(0) {
+	if r.Hero.CanPress(1) || r.Hero.CanPress(3) || !r.Hero.CanPress(4) {
 		t.Fatal("her pieces work although she sleeps")
 	}
 	g.Update(Input{Key: Key(r.Hero.Place(1) + 1)}, frame)
@@ -51,7 +51,6 @@ func TestHerPotWakesThePartner(t *testing.T) {
 // She cannot be beaten. Whoever goes on wakes her, whoever waits has won.
 func TestDoingNothingWins(t *testing.T) {
 	g, r := night(t)
-	g.Profile.AutoAttack = true
 	r.Enemy.change(Hit{HP: -5000})
 	g.Update(Input{}, frame)
 	if !r.Enemy.Alive() || !r.Hall.Tired {

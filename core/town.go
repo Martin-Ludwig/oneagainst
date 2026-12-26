@@ -210,10 +210,7 @@ func (g *Game) showTrophies(w *World, spot string) {
 }
 
 func (g *Game) showOptions() {
-	attack, sound := "tap", "off"
-	if g.Profile.AutoAttack {
-		attack = "auto"
-	}
+	sound := "off"
 	if g.Profile.Sound {
 		sound = "on"
 	}
@@ -233,17 +230,16 @@ func (g *Game) showOptions() {
 	toggle := func(option *bool) func() { return change(func() { *option = !*option }) }
 	m := &Menu{Kind: OptionList, Heading: textOptions, back: g.showTown}
 	m.Buttons = []Button{
-		{Label: "Attack: " + attack, Area: optionRow(0), Do: toggle(&g.Profile.AutoAttack)},
-		{Label: "Sound: " + sound, Area: optionRow(1), Do: toggle(&g.Profile.Sound)},
-		{Label: TextDifficulty + ": " + difficulty, Area: optionRow(2), Do: change(func() { g.Profile.Difficulty = other })},
-		{Label: textPrototypes, Area: optionRow(3), Do: g.showPrototypes},
+		{Label: "Sound: " + sound, Area: optionRow(0), Do: toggle(&g.Profile.Sound)},
+		{Label: TextDifficulty + ": " + difficulty, Area: optionRow(1), Do: change(func() { g.Profile.Difficulty = other })},
+		{Label: textPrototypes, Area: optionRow(2), Do: g.showPrototypes},
 		{Label: textReset, Area: optionRow(4), Do: g.askReset},
 		{Label: textBack, Area: Corner, Do: g.showTown},
 	}
 	g.Screen = m
 }
 
-// optionRow is the place of one of the five options.
+// optionRow is the place of an option. One place stays free above the last one, which deletes everything.
 func optionRow(i int32) Rect { return Rect{60, 80 + 79*i, 520, 74} }
 
 // showPrototypes lists what is there to be tried before it gets its place in the game.
@@ -254,7 +250,7 @@ func (g *Game) showPrototypes() {
 	}
 	back := func() {
 		g.showOptions()
-		g.Screen.(*Menu).Selected = 3
+		g.Screen.(*Menu).Selected = 2
 	}
 	g.Screen = &Menu{
 		Kind: PrototypeList, Heading: textPrototypes, back: back,

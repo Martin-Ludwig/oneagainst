@@ -102,19 +102,8 @@ func startMeadow(t *testing.T, g *Game) *Run {
 	return g.Screen.(*Run)
 }
 
-func TestTapModeAttacksOncePerTap(t *testing.T) {
+func TestTheBasicAttackGoesOnByItself(t *testing.T) {
 	g := NewGame(Options{})
-	r := startMeadow(t, g)
-	tap(t, g, "Strike")
-	wait(g, 3*time.Second)
-	if r.Hero.Energy != startEnergy+1 {
-		t.Errorf("energy = %d, want %d after a single attack", r.Hero.Energy, startEnergy+1)
-	}
-}
-
-func TestAutoModeKeepsAttacking(t *testing.T) {
-	g := NewGame(Options{})
-	g.Profile.AutoAttack = true
 	r := startMeadow(t, g)
 	wait(g, 2*time.Second)
 	if r.Hero.Bar.Counter < 3 {

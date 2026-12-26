@@ -39,16 +39,19 @@ const (
 	Heal    = "heal"
 	Free    = "free"
 	Elite   = "elite"
+	Attack  = "attack"
 	Support = "support"
 )
 
-// Kind is Auto, Heal, Elite or Support.
+// Kind is Auto, Heal, Elite, Attack or Support.
 func (s *Skill) Kind() string {
 	switch {
 	case s.Slot != Free:
 		return s.Slot
 	case slices.ContainsFunc(s.Stages, func(m Move) bool { return m.Big }):
 		return Elite
+	case slices.ContainsFunc(s.Stages, func(m Move) bool { return m.Hits() }):
+		return Attack
 	}
 	return Support
 }
@@ -145,6 +148,7 @@ const (
 	statDamageTaken = "damage_taken"
 	statHealing     = "healing"
 	statGate        = "gate"
+	statCooldown    = "cooldown" // how fast skills are ready again
 )
 
 // The two sides of a fight, seen from the one who uses a skill.

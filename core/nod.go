@@ -433,11 +433,12 @@ func (e *Enemy) nod(dt time.Duration, hero *Fighter) {
 // offer readies the skills that have landed least: they can be used at once, and the first
 // time for nothing.
 func (f *Fighter) offer(landed *[len(Loadout{})]int, rare *[len(Loadout{})]bool) {
-	least := landed[0]
-	for i := range f.Chains {
+	first := one(f.Tireless) // the basic attack goes on anyway
+	least := landed[first]
+	for i := first; i < len(f.Chains); i++ {
 		least = min(least, landed[i])
 	}
-	for i := range f.Chains {
+	for i := first; i < len(f.Chains); i++ {
 		if c := &f.Chains[i]; landed[i] == least {
 			rare[i], c.Cooldown, c.Free = true, 0, true
 		}

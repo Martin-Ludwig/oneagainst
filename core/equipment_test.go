@@ -25,13 +25,13 @@ func TestEverySkillFitsOnePiece(t *testing.T) {
 }
 
 func TestOldSaveGetsTheSkillsItKnows(t *testing.T) {
-	store := &memStore{data: []byte(`{"rank":3,"xp":20,"gold":45,"supplies":2,"points":4,"autoAttack":true,"sound":false}`)}
+	store := &memStore{data: []byte(`{"rank":3,"xp":20,"gold":45,"supplies":2,"points":4,"autoAttack":true,"sound":true}`)}
 	p := NewGame(Options{Store: store}).Profile
-	if p.Rank != 3 || p.Gold != 45 || !p.AutoAttack {
+	if p.Rank != 3 || p.Gold != 45 || !p.Sound {
 		t.Errorf("profile = %+v, the old values are gone", p)
 	}
-	if p.Loadout != defaultLoadout || len(p.Skills) != 5 {
-		t.Errorf("loadout %v, %d skills; want the default and 5", p.Loadout, len(p.Skills))
+	if p.Loadout != defaultLoadout || len(p.Skills) != 6 {
+		t.Errorf("loadout %v, %d skills; want the default and 6", p.Loadout, len(p.Skills))
 	}
 	for _, id := range p.Skills {
 		if !p.Imprinted(SkillByID(id)) {
@@ -47,11 +47,11 @@ func TestLoadoutsAreSorted(t *testing.T) {
 		name, loadout string
 		want          Loadout
 	}{
-		{"as before", `["wild_claw","basic_breather","wild_croc","wild_roar"]`, Loadout{"wild_claw", "basic_breather", "wild_croc", "wild_roar"}},
-		{"traded", `["wild_claw","basic_breather","wild_roar","wild_croc"]`, Loadout{"wild_claw", "basic_breather", "wild_croc", "wild_roar"}},
-		{"two for the armor", `["basic_blade","basic_blood","wild_shell","wild_roar"]`, Loadout{"basic_blade", "basic_breather", "basic_heavy", "wild_shell"}},
-		{"two great ones", `["basic_blade","basic_blood","wild_croc","basic_heavy"]`, Loadout{"basic_blade", "basic_breather", "wild_croc", "basic_kick"}},
-		{"a second attack and heal", `["wild_claw","basic_breather","basic_blood","fire_gloves"]`, Loadout{"wild_claw", "basic_breather", "basic_heavy", "basic_kick"}},
+		{"as before", `["wild_claw","basic_breather","wild_croc","wild_roar"]`, Loadout{"wild_claw", "basic_breather", "wild_croc", "basic_guard", "wild_roar"}},
+		{"traded", `["wild_claw","basic_breather","wild_roar","wild_croc"]`, Loadout{"wild_claw", "basic_breather", "wild_croc", "basic_guard", "wild_roar"}},
+		{"two for the armor once", `["basic_blade","basic_blood","wild_shell","wild_roar"]`, Loadout{"basic_blade", "basic_breather", "basic_heavy", "wild_shell", "wild_roar"}},
+		{"two great ones", `["basic_blade","basic_blood","wild_croc","basic_heavy"]`, Loadout{"basic_blade", "basic_breather", "wild_croc", "basic_guard", "basic_kick"}},
+		{"a second attack and heal", `["wild_claw","basic_breather","basic_blood","fire_gloves"]`, Loadout{"wild_claw", "basic_breather", "basic_heavy", "basic_guard", "basic_kick"}},
 		{"not owned", `["neon_pistol","basic_blood","basic_poison","basic_kick"]`, defaultLoadout},
 		{"unknown", `["basic_blade","basic_blood","basic_spoon","basic_kick"]`, defaultLoadout},
 	} {
@@ -72,10 +72,10 @@ func TestOldSocketsMoveToTheEquipment(t *testing.T) {
 	g := NewGame(Options{Store: store})
 	for range 2 { // and only once
 		p := &g.Profile
-		if p.GemIn(0) != &Gems[0] || !p.Open(1) || p.GemIn(1) != nil || p.Open(2) || p.Open(3) {
+		if p.GemIn(0) != &Gems[0] || !p.Open(1) || p.GemIn(1) != nil || p.Open(2) || p.Open(3) || p.GemIn(4) != GemOf("fire") {
 			t.Errorf("sockets %v", p.Sockets)
 		}
-		if p.Scrap != 1+2*SocketPrice || p.Spare(GemOf("fire")) != 1 || p.Spare(GemOf("basic")) != 0 {
+		if p.Scrap != 1+SocketPrice || p.Spare(GemOf("fire")) != 0 || p.Spare(GemOf("basic")) != 0 {
 			t.Errorf("%d scrap, gems %v", p.Scrap, p.Gems)
 		}
 		g.save()
@@ -137,11 +137,12 @@ func TestChoosingSkills(t *testing.T) {
 	g.Update(Input{Key: KeyR}, 0)
 	tap(t, g, textSkill)
 	m := g.Screen.(*SkillList)
-	tap(t, g, "Guard") // not found yet
-	if g.Profile.Loadout[3] != "basic_kick" || m.Focus.ID != "basic_guard" || m.Action() >= 0 {
+	unfound := m.Cells[len(m.Cells)-1]
+	tap(t, g, unfound.Name)
+	if g.Profile.Loadout[3] != "basic_guard" || m.Focus != unfound || m.Action() >= 0 {
 		t.Errorf("loadout %v, focus %s; a locked skill is only described", g.Profile.Loadout, m.Focus.ID)
 	}
-	want := Loadout{"basic_jab", "basic_breather", "basic_heavy", "basic_kick"}
+	want := Loadout{"basic_jab", "basic_breather", "basic_heavy", "basic_guard", "basic_kick"}
 	if g.Profile.Loadout != want || NewGame(Options{Store: store}).Profile.Loadout != want {
 		t.Errorf("loadout = %v, want %v, saved as well", g.Profile.Loadout, want)
 	}

@@ -140,7 +140,7 @@ func (f *Fighter) repeats(chain Chain) bool {
 func (f *Fighter) wouldRepeat(i int) bool {
 	_, chain := f.Ahead(i)
 	switch {
-	case !f.Bar.InZone() || f.atOnce(i):
+	case !f.finishes(i):
 		return f.repeats(chain)
 	case i != f.charging:
 		return chain.Stage > 0 && chain.repeated

@@ -18,8 +18,7 @@ type Profile struct {
 	Paced      bool           `json:"paced,omitempty"`
 	Gold       int            `json:"gold"`
 	Supplies   int            `json:"supplies"`
-	Points     int            `json:"points"` // talent points, spent on upgrades later
-	AutoAttack bool           `json:"autoAttack"`
+	Points     int            `json:"points"`               // talent points, spent on upgrades later
 	Sound      bool           `json:"sound"`                // off unless the player turns it on
 	Difficulty string         `json:"difficulty,omitempty"` // Easy or Normal, empty until the player has chosen
 	Skills     []string       `json:"skills"`               // all that the player owns

@@ -169,7 +169,7 @@ func TestBuilds(t *testing.T) {
 		t.Skip("only with -search")
 	}
 	const seeds = 3
-	kinds := [len(Loadout{})]string{Auto, Heal, Elite, Support}
+	kinds := [len(Loadout{})]string{Auto, Heal, Elite, Support, Attack}
 	for _, a := range Areas {
 		if !strings.Contains(a.ID, *buildsIn) {
 			continue

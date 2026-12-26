@@ -43,7 +43,7 @@ func TestInterruptedEnemyGivesUpTheSkill(t *testing.T) {
 	for e.Bar.Move != &poisonSkill.Stages[0] {
 		fightBack(&e, &hero, frame)
 	}
-	hero.press(kick, &e.Fighter)
+	hero.press(hero.chain("basic_kick"), &e.Fighter)
 	if got := fightBack(&e, &hero, interruptedShown); len(got) > 0 {
 		t.Errorf("moves while dazed = %v, want none", got)
 	}

@@ -121,12 +121,11 @@ func TestTheMenuRemembersTheButton(t *testing.T) {
 	}
 }
 
-func TestAutoAttackRepeats(t *testing.T) {
+func TestTheBasicAttackRepeats(t *testing.T) {
 	hero, foe := duel(5)
-	g := NewGame(Options{})
-	g.Profile.AutoAttack = true
+	hero.Tireless = true
 	for range 3 {
-		if g.autoAttack(hero, foe); hero.Bar.Move == nil {
+		if hero.goOn(foe); hero.Bar.Move == nil {
 			t.Fatal("the bar rests")
 		}
 		pass(hero, foe, hero.Bar.Move.Time+20*time.Millisecond)
@@ -136,17 +135,56 @@ func TestAutoAttackRepeats(t *testing.T) {
 	}
 }
 
+// A skill takes the place of the basic attack in the bar, which goes on afterwards from
+// where it was.
+func TestTheBasicAttackWaitsForASkill(t *testing.T) {
+	hero, foe := duel(5)
+	hero.Tireless, hero.Energy = true, MaxEnergy
+	hero.goOn(foe)
+	pass(hero, foe, hero.Bar.Time/2)
+	at, big := hero.Bar.Charged, hero.chain("basic_poison")
+	hero.press(0, foe)
+	if hero.Bar.Charged != at {
+		t.Error("the basic attack can be pressed")
+	}
+	hero.press(big, foe)
+	if hero.charging != big || hero.Basic() == 0 || hero.Lost.Move != nil {
+		t.Fatalf("skill %d loads, the basic attack is at %v", hero.charging, hero.Basic())
+	}
+	pass(hero, foe, hero.Bar.Time+20*time.Millisecond)
+	hero.goOn(foe)
+	if !hero.Strikes() || hero.Bar.Charged != at || hero.held != 0 {
+		t.Errorf("the basic attack goes on at %v, want %v", hero.Bar.Charged, at)
+	}
+}
+
+// At the end of the ring any skill finishes the move early, even one that is not ready.
+func TestAnySkillFinishesEarly(t *testing.T) {
+	for _, energy := range []int{0, MaxEnergy} {
+		hero, foe := duel(5)
+		hero.Tireless, hero.Energy = true, energy
+		big := hero.chain("basic_poison")
+		hero.goOn(foe)
+		hero.Bar.Charged = hero.Bar.Time * 95 / 100
+		hero.press(big, foe)
+		if !hero.Last.Early || hero.Last.Move != &hero.Chains[0].Skill.Stages[0] {
+			t.Errorf("with %d energy: landed %+v", energy, hero.Last)
+		}
+		if starts := hero.Bar.Move != nil; starts != (energy > 0) || hero.Chains[big].Refused != 0 {
+			t.Errorf("with %d energy the skill starts: %v", energy, starts)
+		}
+	}
+}
+
 func TestSkillKeys(t *testing.T) {
 	g := NewGame(Options{})
 	g.startRun(Areas[0])
 	r := g.Screen.(*Run)
 	for range 400 {
-		if r.Hero.Bar.Move != nil {
-			break
+		if r.Hero.charging != 0 || r.Hero.Last.Move != nil && r.Hero.Last.Move.Skill.ID == "basic_kick" {
+			return
 		}
-		g.Update(Input{Key: Key(1)}, frame)
+		g.Update(Input{Key: KeyL}, frame)
 	}
-	if m := r.Hero.Bar.Move; m == nil || m.Name != SkillByID(defaultLoadout[0]).Stages[0].Name {
-		t.Errorf("move = %v", m)
-	}
+	t.Error("the first key does not use the shoes")
 }

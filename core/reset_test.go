@@ -8,7 +8,7 @@ import (
 // played is a game with progress, in the options.
 func played(t *testing.T) (*Game, *memStore) {
 	t.Helper()
-	store := &memStore{data: []byte(`{"rank":7,"gold":300,"scrap":9,"autoAttack":true,"skills":["fire_ash"]}`)}
+	store := &memStore{data: []byte(`{"rank":7,"gold":300,"scrap":9,"sound":true,"skills":["fire_ash"]}`)}
 	g := NewGame(Options{Store: store})
 	tap(t, g, textOptions)
 	return g, store
@@ -22,7 +22,7 @@ func TestResetStartsOver(t *testing.T) {
 		t.Error("the saved game is still there")
 	}
 	want := newProfile()
-	want.AutoAttack = true // an option, not progress, but the difficulty is asked for again
+	want.Sound = true // an option, not progress, but the difficulty is asked for again
 	if !reflect.DeepEqual(g.Profile, want) {
 		t.Errorf("left over: %+v", g.Profile)
 	}
@@ -33,7 +33,7 @@ func TestResetStartsOver(t *testing.T) {
 	wait(g, slideAfter+frame)
 	g.Update(Input{Back: true}, 0) // skips the story
 	p := NewGame(Options{Store: store}).Profile
-	if p.Rank != 1 || p.Gold != 0 || !p.AutoAttack {
+	if p.Rank != 1 || p.Gold != 0 || !p.Sound {
 		t.Errorf("saved after the reset: %+v", p)
 	}
 }

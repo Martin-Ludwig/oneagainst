@@ -130,7 +130,7 @@ func TestOldPackHoldsMaterial(t *testing.T) {
 // go test ./core -run GemBalance -v shows by how much.
 func TestGemBalance(t *testing.T) {
 	const runs = 12 // in each of more than twenty areas
-	measure := func(gems [4]string) float64 {
+	measure := func(gems [len(Pieces)]string) float64 {
 		b := bots[1]
 		b.beaten = Places()
 		b.sockets = map[string]string{}
@@ -148,7 +148,7 @@ func TestGemBalance(t *testing.T) {
 		return float64(100*won) / float64(runs*len(Areas))
 	}
 	openGems(t)
-	won := measure([4]string{})
+	won := measure([len(Pieces)]string{})
 	t.Logf("%.0f%% won without gems", won)
 	for _, gem := range Gems {
 		for slot, name := range []string{0: "weapon", 2: "jewelry"} {
@@ -157,7 +157,7 @@ func TestGemBalance(t *testing.T) {
 			}
 			t.Run(gem.Stone+" "+name, func(t *testing.T) {
 				t.Parallel()
-				var gems [4]string
+				var gems [len(Pieces)]string
 				gems[slot] = gem.ID
 				more := measure(gems) - won
 				t.Logf("%-12s %-7s %+5.1f", gem.Stone, name, more)

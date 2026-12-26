@@ -143,10 +143,10 @@ var yesterdayAreas = []Area{
 			"Riva: Each parcel that lands twice makes him yawn.",
 		}, Challenges: []Challenge{
 			{"boss", beatBoss("Night Mayor")},
-			{"excuses", putToSleep(2)},
+			{"excuses", putToSleep(3)},
 			{"drifted", onlyRoad("Take only the shady way")},
 			{"perfects", perfectsInARow(14)},
-			{"healthy", winHealthy(90)},
+			{"healthy", winHealthy(97)},
 		}},
 	{Set: setByID("noon"), After: "lane", Quest: "supper_ready", Forks: yesterdayForks("Dry Sand", "Wet Sand", "Riva: Parcels wash up where it's wet.", 2, 6, 9),
 		Supplies: 9, Stages: 10, Gold: 38, Opening: noonOpening, Guests: []EnemyKind{freshPie, fallingDrip, loopingBall}, Words: []string{
@@ -174,12 +174,12 @@ var yesterdayAreas = []Area{
 			{"glasses", Goal{"Let every glass stand", func(r *Run) bool { return r.Hero.Deeds.Glasses > 0 }, noStatus}},
 			{"drifted", onlyRoad("Take only the kitchen way")},
 			{"perfects", perfectsInARow(16)},
-			{"healthy", winHealthy(80)},
+			{"healthy", winHealthy(95)},
 		}},
 }
 
 func putToSleep(n int) Goal {
-	return Goal{"Put him to sleep twice", func(r *Run) bool { return r.Hero.Deeds.Naps >= n }, noStatus}
+	return Goal{"Put him to sleep " + times(n, "time"), func(r *Run) bool { return r.Hero.Deeds.Naps >= n }, noStatus}
 }
 
 func loseTowers(n int) Goal {

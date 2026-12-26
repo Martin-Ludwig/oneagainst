@@ -19,11 +19,12 @@ type ButtonList struct {
 	refused  string // why the last press did nothing
 }
 
-// setSkills makes the skills of hero the first buttons and drops all others.
+// setSkills makes the skills of hero the first buttons and drops all others. The basic
+// attack has none, because it goes on by itself.
 // They are named after their next move and always stay in the same place.
 func (l *ButtonList) setSkills(hero, foe *Fighter) {
 	l.Buttons = l.Buttons[:0]
-	for i := range hero.Chains {
+	for i := 1; i < len(hero.Chains); i++ {
 		at := hero.Place(i)
 		l.Buttons = append(l.Buttons, Button{
 			Label: hero.Chains[i].Next().Name, Area: skillSlot(at), Key: Key(at + 1), Do: func() { hero.press(i, foe) },
@@ -32,12 +33,16 @@ func (l *ButtonList) setSkills(hero, foe *Fighter) {
 	l.Skills = len(l.Buttons)
 }
 
+// places are where the skills of the pieces stand, counted from the left, two for each
+// thumb. The basic attack has no place among them.
+var places = [len(Pieces)]int{-1, 2, 1, 3, 0}
+
 // Place is where the button of the i-th skill stands, counted from the left.
 func (f *Fighter) Place(i int) int {
 	if f.Mirrored {
-		return len(f.Chains) - 1 - i
+		return len(places) - 2 - places[i]
 	}
-	return i
+	return places[i]
 }
 
 // skillSlot is the fixed place of the i-th of four buttons at the bottom, two

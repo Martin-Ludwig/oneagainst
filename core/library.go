@@ -276,7 +276,7 @@ func checkEffects(effects []Effect, always bool) error {
 		case doSpeedCooldowns:
 			ok = e.Seconds > 0
 		case doModify:
-			ok = slices.Contains([]string{statDamage, statDamageTaken, statHealing, statGate}, e.Stat)
+			ok = slices.Contains([]string{statDamage, statDamageTaken, statHealing, statGate, statCooldown}, e.Stat)
 		default:
 			return fmt.Errorf("unknown effect %q", e.Do)
 		}

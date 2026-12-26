@@ -131,7 +131,11 @@ func winWithoutHealing() Goal {
 
 func winWithSet(id string) Goal {
 	return Goal{"Win with 4 skills from here", func(r *Run) bool {
-		return r.won() && !slices.ContainsFunc(r.Hero.Chains, func(c Chain) bool { return c.Skill.Set != id })
+		here := 0
+		for _, c := range r.Hero.Chains {
+			here += one(c.Skill.Set == id)
+		}
+		return r.won() && here >= 4 // not every place has a skill for all five pieces
 	}, noStatus}
 }
 

@@ -85,7 +85,7 @@ func (g *Game) showPrologue(then func()) {
 // they stay.
 func (g *Game) reset() {
 	fresh := newProfile()
-	fresh.AutoAttack, fresh.Sound = g.Profile.AutoAttack, g.Profile.Sound
+	fresh.Sound = g.Profile.Sound
 	g.Profile = fresh
 	g.at, g.next, g.item = "", "", ""
 	if g.options.Store != nil {
@@ -94,14 +94,6 @@ func (g *Game) reset() {
 		}
 	}
 	g.begin()
-}
-
-// autoAttack starts the basic attack when the bar rests, if the player wants
-// that. It only starts a resting bar, so it never finishes early.
-func (g *Game) autoAttack(hero, foe *Fighter) {
-	if g.Profile.AutoAttack && hero.Bar.Move == nil {
-		hero.press(0, foe)
-	}
 }
 
 // maxStep limits how far one frame advances, so that a game that was in the

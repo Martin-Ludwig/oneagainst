@@ -7,8 +7,8 @@ Neue Akte entstehen nach dem [Bauplan für Akte](https://claude.ai/artifact/Rngm
 ## Entschieden
 
 - Kampf 1 gegen 1 in Echtzeit, mit Dungeon-Auswahl und Fortschritt.
-- Grundangriff per Antippen; in den Optionen auf automatisch umstellbar.
-- „Reset progress“ in den Optionen löscht nach einer Rückfrage den ganzen Spielstand und beginnt wieder mit der Story. Angriffsart und Ton bleiben.
+- Der Basis-Angriff läuft immer von selbst (seit 0.86.0), gedrückt werden die vier anderen Skills.
+- „Reset progress“ in den Optionen löscht nach einer Rückfrage den ganzen Spielstand und beginnt wieder mit der Story. Der Ton bleibt.
 - Gegner wachsen nicht mit den Upgrades des Helden mit.
 - Gold kauft Vorräte; der Eintritt in ein Gebiet verbraucht Vorräte.
 - Erfahrung ist der dauerhafte Fortschritt. Zusätzlich gibt es im Dungeon eine Stufe.
@@ -51,7 +51,10 @@ Im Doc offen, so umgesetzt:
 
 93 Skills in 13 Sets. Jeder Skill ist reine Daten in `core/skills.json`; die Regeln dazu stehen in `core/effect.go` und `core/status.go`, die Zahlen der Zustände in `core/content.go`.
 
-- **Vier Skills, je einer in einem Ausrüstungsstück:** siehe „Ausrüstung und Einprägen“.
+- **Fünf Skills, je einer in einem Ausrüstungsstück:** siehe „Ausrüstung und Einprägen“. Der Basis-Angriff der Waffe hat keinen Button.
+- **Basis-Angriff (seit 0.86.0, `Fighter.Tireless`):** Er lädt von selbst weiter. Ein Skill mit Ladezeit nimmt seinen Platz im Balken, danach macht er dort weiter, wo er war (`held`, `goOn`). So geht nichts verloren, und man muss auf nichts warten. Vorher schmiss ein zu früher Druck den Hieb weg.
+- **Perfekt beenden:** Am Ende des Rings beendet jeder der vier Buttons den Zug, auch wenn sein Skill noch abkühlt oder zu teuer ist (`finishes`). Dadurch kann man immer parieren. Ist der Skill bereit, beginnt er gleich danach.
+- Boss-Regeln, die eine Antwort verlangen, zählen den Basis-Angriff nur, wenn der Spieler ihn selbst beendet hat.
 - **Combo:** Nur Skills, die nichts kosten, haben mehrere Stufen (bis zu 3). Danach beginnt die Combo vorn, oder die letzte Stufe wiederholt sich.
 - **Folgeeffekte (seit 0.33.0):** Ein Skill, der Kraft kostet, ist ein einzelner starker Zug und hinterlässt etwas: einen Zustand, der länger hält, oder einen Folgeeffekt (`Follow` in `core/skill.go`). Früher lag das Beste erst in der letzten Stufe, deshalb fühlte sich alles andere falsch an.
   - Der nächste Zug eines anderen Skills löst ihn ein und tut zusätzlich, was da steht. Er kann auf einen Treffer (`hit`), den Grundangriff (`auto`), eine Heilung (`heal`) oder alles (`any`) warten und eine Bedingung haben („A hit on a bleeding foe heals 12“).
@@ -164,7 +167,7 @@ Dazu gehören Bilder: die Karte (ein Maler wie `art/map_dusk.py`, angemeldet in 
 
 **Gezeiten (Achtung, ab hier verrät es die dritte Welt):** `World.Tides` schaltet eine Uhr ein (`core/tide.go`), die Flut und Ebbe abwechselt, für beide Kämpfer gleich. Bei Flut laden alle Balken schneller, bei Ebbe treffen große Züge härter (`tideHeavy`). Es zählt der Moment, in dem der Zug landet: Eine Marke im Ring zeigt, wann es umschlägt. Die Uhr läuft nur im Kampf und über die Gegner hinweg weiter. Jeder Boss geht anders damit um (`waits`, `drifts` und die Drachen des Captains, in `core/library.go`).
 
-**Loadouts:** Ab dem Sieg über den zweiten Boss der dritten Welt (`hooksAfter`) hält „Loadouts“ unter Equipment sechsmal vier Skills fest (`core/preset.go`, `rack.go`): speichern, laden, umbenennen, löschen. Namen werden aus Skills und Effekten gewählt, weil das RG 35 keine Tastatur hat. Gespeichert wird der Schlüssel des Namens.
+**Loadouts:** Ab dem Sieg über den zweiten Boss der dritten Welt (`hooksAfter`) hält „Loadouts“ unter Equipment sechsmal alle fünf Skills fest (`core/preset.go`, `rack.go`): speichern, laden, umbenennen, löschen. Namen werden aus Skills und Effekten gewählt, weil das RG 35 keine Tastatur hat. Gespeichert wird der Schlüssel des Namens.
 
 **Tat in einer Szene (`Slide.Button`):** Eine Seite kann auf einen Knopf warten, der etwas tut („Say it“). „Skip“ hält dort an. **Mehr zu lesen (`Stop.More`):** Ein Haltepunkt zeigt bei jedem „Look“ den nächsten Satz.
 
@@ -313,7 +316,7 @@ Dazu gehören Bilder: die Karte (ein Maler wie `art/map_dusk.py`, angemeldet in 
 
 **Die zwei Helden (seit 0.48.0; Achtung, verrät das Ende von Akt 1):** Tau und Riva stehen beide im Kampf. Es gibt keinen Knopf zum Wechseln, der Skill entscheidet.
 
-- Waffe und Schmuck gehören Tau, Handschuhe und Rüstung Riva (`Piece.Hers`, `Fighter.Hers`). Leben, Kraft, Ring und alle Zahlen sind gemeinsam und unverändert, deshalb gilt die Balance weiter.
+- Waffe, Schmuck und Schuhe gehören Tau, Handschuhe und Rüstung Riva (`Piece.Hers`, `Fighter.Hers`). Leben, Kraft, Ring und alle Zahlen sind gemeinsam und unverändert, deshalb gilt die Balance weiter.
 - Bis zum ersten Sieg im Finale ist Tau allein und macht alle vier Züge (`Profile.Duo`). Danach nimmt Another die Maske ab (Szene `unmasking`), und vor dem nächsten Kampf erklärt ein Bild die Regel (Szene `partners`). Wer das Finale schon kannte, sieht beides beim nächsten Aufbruch einmal (`introductions`).
 - `pair.go` zeigt es: Wer am Zug ist, tritt nach vorn, der andere wartet dahinter. Köpfe auf der rechten unteren Ecke der Knöpfe (gezeichnet in `art/gear.py`) und an der Ausrüstung sagen, wem etwas gehört. Tau schießt bei den Zügen in `shots`, sonst kämpft er mit dem Dolch. Riva hebt den Schild bei allem, was den Gegner nicht trifft, sonst zerlegt sich ihr Unterarm in Kettenglieder und schlägt zu, oder sie streckt die Hand aus.
 - **Begrüßung** (`core/shake.go`, `greet.go`): Vor jedem Lauf treffen sich zwei Fäuste, dann berührt jeder sein rotes Tuch. Das dauert 0,8 Sekunden, die Zeit des Kampfs steht still, und jeder Druck beendet es und zählt schon. Nach dem Streit in Akt 3 schauen sie dabei weg. Ein späterer Akt ändert die Begrüßung in `Profile.shake`.
@@ -334,19 +337,20 @@ Dazu gehören Bilder: die Karte (ein Maler wie `art/map_dusk.py`, angemeldet in 
 - `art/shots/duo.js` geht es durch.
 - **App-Icon** (`art/icon.py`, schreibt `web/icons/`): beide vor der Morgensonne, dahinter das rote Tuch. Es benutzt dieselben Figuren, nach einer neuen Kleidung also neu erzeugen. `icon-maskable.png` hat mehr Rand, weil Android daraus Kreise und andere Formen schneidet. Ansehen: `python3 art/icon.py <Bild>`.
 
-**Ausrüstung und Einprägen (seit 0.16.0):** Skills kommen aus der Ausrüstung. Jedes Stück nimmt eine Art Skill auf und bringt eine kleine Eigenschaft mit, die immer wirkt und die der Schmied verstärkt. Reihenfolge wie die Knöpfe im Kampf:
+**Ausrüstung und Einprägen (seit 0.16.0):** Skills kommen aus der Ausrüstung. Jedes Stück nimmt eine Art Skill auf und bringt eine kleine Eigenschaft mit, die immer wirkt und die der Schmied verstärkt. Im Kampf stehen von links Schuhe, Schmuck, Handschuhe und Rüstung (`places` in `core/buttons.go`), die Waffe ist die Uhr in der Mitte. In Spielständen steht der Skill der Schuhe an fünfter Stelle, damit alte weiter passen:
 
 | Stück | Skills | Am Anfang | Eigenschaft |
 |---|---|---|---|
-| Waffe | Angriff | Old Dagger mit Blade | Gate 5 % größer |
+| Waffe | Basis-Angriff | Old Dagger mit Blade | Gate 5 % größer |
 | Handschuhe | Heilung | Work Gloves mit Breather | heilt 5 % mehr |
 | Schmuck | Elite: freie Skills mit einem großen Zug | Plain Amulet mit Heavy Swing | 5 % mehr Schaden |
-| Rüstung | alle anderen freien Skills | Dented Armor mit Kick | 5 % weniger Schaden erlitten |
+| Rüstung | alle anderen freien Skills | Dented Armor mit Guard | 5 % weniger Schaden erlitten |
+| Schuhe (seit 0.86.0) | freie Skills ohne großen Zug, die Schaden machen | Old Shoes mit Kick | Skills 5 % früher bereit |
 
 - Elite oder nicht ergibt sich aus den Daten: Ein Zug mit `big` macht einen freien Skill zu Elite (`Skill.Kind`). Neue Skills brauchen keine Angabe.
-- Dadurch hat man immer genau einen Angriff, eine Heilung, einen großen Zug und eine Unterstützung. Reine Schild- oder Heil-Loadouts gehen nicht mehr, die alte Regel „Heilung im freien Slot heilt halb“ ist weg.
+- Dadurch hat man immer genau einen Basis-Angriff, eine Heilung, einen großen Zug, einen kleinen Angriff und eine Unterstützung. Reine Schild- oder Heil-Loadouts gehen nicht mehr, die alte Regel „Heilung im freien Slot heilt halb“ ist weg.
 - **Einprägen (im Spiel „Equip“):** Einen gefundenen Skill zum ersten Mal auszurüsten kostet 2 Schrott, bei Elite dazu 1 Splitter seines Gebiets. Das Stück merkt sich alle Skills, der Wechsel zurück kostet nichts. Das Wort „Imprint“ steht nirgends im Spiel, weil neue Spieler es nicht verstanden haben.
-- „Equipment“ zeigt die vier Stücke (`core/equipment.go`) und ist der einzige Ort für alles, was man trägt: „Change skill“ (`core/skilllist.go`) und „Add gem“ (`core/gemlist.go`). Beide Listen funktionieren gleich: Antippen beschreibt nur, der Button „Equip“ handelt und nennt den Preis.
+- „Equipment“ zeigt die fünf Stücke (`core/equipment.go`) und ist der einzige Ort für alles, was man trägt: „Change skill“ (`core/skilllist.go`) und „Add gem“ (`core/gemlist.go`). Beide Listen funktionieren gleich: Antippen beschreibt nur, der Button „Equip“ handelt und nennt den Preis.
 - **Alte Spielstände:** Alle gefundenen Skills sind gratis eingeprägt. Passen zwei Skills in dasselbe Stück, bleibt der erste, die Lücke füllt Poison oder Kick. Fassungen benutzter Skills wandern in das Stück, für die anderen gibt es 3 Schrott zurück.
 - Die Eigenschaften helfen vor allem langsamen Spielern (Jungle vorher 4, jetzt 20 von 60 Läufen in der Simulation).
 - Geplant: Skills selbst herstellen (Stufe 2), neue Ausrüstung in den Booster-Packs (Stufe 3, zuerst ein Satz aus Cinder Works).
@@ -405,16 +409,16 @@ Dazu gehören Bilder: die Karte (ein Maler wie `art/map_dusk.py`, angemeldet in 
 - Das Ergebnis zeigt den Rang mit seinem Fortschritt und was ein neuer Rang öffnet (`Profile.risen`). Sind alle offenen Bosse besiegt, sagt die Karte, welcher Rang weiterhilft (`Profile.Waits`).
 - „Buy“ vor einem Gebiet kauft auf einmal so viele Vorräte, wie fehlen. Reicht das Gold nicht, nennt Start das kostenlose Gebiet.
 - **Info über einen Skill** (`core/info.go`, `info.go`, Texte in `statusTexts` und `termTexts`): Das i neben dem Namen oder Y öffnet eine Seite mit Ladezeit, Kosten, Text und einer Tabelle aller Begriffe, die der Skill benutzt. Sie entsteht aus den Daten des Skills, die Zahlen kommen aus `statusRules`. So bleibt sie richtig, wenn sich Werte ändern. Effekte, die der Spieler noch nicht kennt, fehlen dort wie im Skill-Text. In der Ausrüstung liegt das i auf dem Bild des Skills, weil L, X, Y, R dort die vier Stücke sind. Ansehen: `art/shots/info.js`.
-- **Tasten (RG 35):** Steuerkreuz wählt den nächsten Button in dieser Richtung, A bestätigt, B geht zurück, L und R blättern, X und Y lösen den Button aus, auf dem sie stehen. Im Kampf und bei der Ausrüstung sind L, X, Y, R die vier Plätze. Die Tasten stehen auf den Buttons, sobald jemand Tasten benutzt, auf dem Handheld von Anfang an. `core/buttons.go`, `hud.go`.
+- **Tasten (RG 35):** Steuerkreuz wählt den nächsten Button in dieser Richtung, A bestätigt, B geht zurück, L und R blättern, X und Y lösen den Button aus, auf dem sie stehen. Im Kampf und bei der Ausrüstung sind L, X, Y, R die Plätze der vier Skills zum Drücken. Die Tasten stehen auf den Buttons, sobald jemand Tasten benutzt, auf dem Handheld von Anfang an. `core/buttons.go`, `hud.go`.
 - `node art/shots/shoot.js dist/web /tmp/shots art/shots/menus.js` geht alle Menüs durch, erst mit Tippen, dann mit Tasten.
 
 ### Balance
 
 - **Easy und Normal** (`core/difficulty.go`, Zahlen in `strengths` in `core/content.go`, Anzeige in `parry.go`): Ein neues Spiel fragt zuerst danach, ein alter Spielstand einmal hinter dem Titel, in den Optionen lässt es sich jederzeit ändern. Gegner, Skills und Lohn sind gleich.
-  - Große Züge der Gegner sind schwer: auf Easy 30 % mehr Schaden, auf Normal 200 % (im ersten Gebiet 120 %). Wer einen Zug perfekt beendet, während so einer lädt, pariert ihn, dann bleibt die Hälfte des einfachen Schadens (`parriedShare`). Das Gate leuchtet solange golden, danach steht „Parried“ statt „Perfect“, und das Bild des Zugs schrumpft.
-  - Dazu schlagen alle Gegner härter zu: auf Easy bis zu 5 %, auf Normal bis zu 35 %, in Schritten von Gebiet zu Gebiet. Mehr Leben hat niemand.
-  - Gemessen mit den ersten Skills: Wer nur den Basis-Angriff laufen lässt und drückt, was bereit ist, gewinnt auf Easy fast überall und auf Normal nur im ersten Gebiet. Wer gar nichts drückt, gewinnt nirgends. Durchschnittliche Spieler, die gut jeden zweiten schweren Zug parieren, gewinnen auf Normal fast immer, auch mit automatischem Basis-Angriff. Dürfen sie den Basis-Angriff nicht mehr antippen, wird die Neon Alley auf Normal zu schwer (9 von 24 Läufen).
-  - `go test ./core -run Difficulties -search -v` misst alle Gebiete auf beiden Stufen, auch mit automatischem Basis-Angriff. Die anderen Simulationen rechnen ohne Schwierigkeit.
+  - Große Züge der Gegner sind schwer: auf Easy 30 % mehr Schaden, auf Normal 400 % (im ersten Gebiet 240 %). Wer einen Zug perfekt beendet, während so einer lädt, pariert ihn, dann bleibt die Hälfte des einfachen Schadens (`parriedShare`). Das Gate leuchtet solange golden, danach steht „Parried“ statt „Perfect“, und das Bild des Zugs schrumpft.
+  - Dazu schlagen alle Gegner härter zu: auf Easy bis zu 5 %, auf Normal bis zu 30 %, in Schritten von Gebiet zu Gebiet. Mehr Leben hat niemand. Unabhängig davon haben alle Gegner seit 0.86.0 10 % mehr Leben (`enemyHP`), weil der Basis-Angriff nie ruht.
+  - Gemessen mit den ersten Skills: Wer nur den Basis-Angriff laufen lässt und drückt, was bereit ist, gewinnt auf Easy fast überall. Auf Normal gewinnt so ab dem dritten Gebiet des ersten Akts kaum noch jemand, in späteren Akten sind es etwa zwei von drei Läufen, weil deren Gegner für andere Skills gemacht sind. Wer gar nichts drückt, gewinnt nirgends. Durchschnittliche Spieler, die gut jeden zweiten schweren Zug parieren, gewinnen auf Normal fast immer. Ohne die Regel, dass jeder Button den Basis-Angriff beenden kann, gewannen sie in der Neon Alley auf Normal nur 9 von 24 Läufen.
+  - `go test ./core -run Difficulties -search -v` misst alle Gebiete auf beiden Stufen. Die anderen Simulationen rechnen ohne Schwierigkeit.
   - Hard kommt später als Freischaltung.
 
 - **Rang als Bedingung für jeden Akt (seit 0.57.0, Vorgabe):** Zum Finale davor kommt für jede weitere Welt ein Rang dazu (`World.Rank`): Welt 2 Rang 6, Welt 3 Rang 8, danach empfohlen 11 und 13. Er wird am Schiff geprüft, beim ersten Flug (`Profile.MayFly`), nie mitten in einem Akt. Wer einmal dort war, darf immer wieder hin.
@@ -449,7 +453,8 @@ HD-2D: Pixel-Figuren in einem Diorama mit Tiefe, Licht und Partikeln, ohne Shade
 | Bedeutung | Anzeige |
 |---|---|
 | Leben | Zehn Blumen je Kämpfer und eine Zahl, bei den Gegnern der Cinder Works Flammen, im Jungle Hibiskus, auf dem Graveyard kalte Kerzen, die herunterbrennen, im Midnight Tower Zahnräder, in der Neon Alley Blüten aus Leuchtröhren. Vergiftete sind grün |
-| Balken des Helden | Ring um den Gegner. Am Ende das Gate (Early Finish), zwei Punkte geben den Takt vor |
+| Basis-Angriff | Uhr zwischen den Daumen (`clock.go`): rundes Bild, darum der Ring, der sich füllt, außen 15 Striche für die Kraft und die Zahl im Kristall. Grau, solange ein Skill lädt |
+| Balken des Helden | Ring um den Gegner, nur solange ein Skill lädt oder ein perfektes Ende parieren würde. Am Ende das Gate (Early Finish), zwei Punkte geben den Takt vor |
 | Button | Bild der nächsten Stufe. Dunkel mit leerem Kristall = zu wenig Kraft, dunkel mit Zahl = Abklingzeit, leuchtend = großer Zug bereit oder hilft gerade gegen einen |
 | Combo | Kleine Kästchen unter dem Bild, darunter läuft die Restzeit ab |
 | Folgeeffekt | Kleines Bild des letzten Skills unten links auf jedem Button, der ihn jetzt einlösen würde. Danach steht unter dem Namen des Zugs „+ Blood“. Beim Gegner hängt das Bild über seiner Schulter |
@@ -538,7 +543,7 @@ Unter Options > Prototypes liegt, was ausprobiert werden soll, bevor es seinen P
 | Folgeeffekt | `Follow`, der Zug, der ihn hinterlassen hat, `Fighter.Waiting` |
 | Dauerwirkung | `Lasting`, ob sie an ist `Chain.On` |
 | Thema mit Skills und Gebiet | `Set` |
-| Die vier gewählten Skills | `Loadout`, der Bildschirm dazu `Equipment`, die Auswahl `SkillList` |
+| Die fünf gewählten Skills | `Loadout`, der Bildschirm dazu `Equipment`, die Auswahl `SkillList` |
 | Ausrüstungsstück, seine Eigenschaft | `Piece`, `Trait`, der Bildschirm dazu `Equipment` |
 | Einprägen | `Imprints`, der Bildschirm dazu `Imprint` |
 | Edelstein, Fassung, Schrott, Splitter | `Gem`, `Sockets`, `Scrap`, `Raw`, der Bildschirm dazu `GemList` |

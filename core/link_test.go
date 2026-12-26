@@ -7,7 +7,7 @@ import (
 
 // linkedPair is a hero with the move of the skill and a foe that can take it.
 func linkedPair(id string) (hero, foe Fighter) {
-	hero = newHero(Loadout{"basic_blade", "basic_breather", "basic_heavy", "basic_kick"})
+	hero = newHero(defaultLoadout)
 	hero.Chains, hero.Energy, hero.HP = equip([]string{id}), MaxEnergy, 50
 	return hero, Fighter{HP: 500, MaxHP: 500, Power: 100}
 }

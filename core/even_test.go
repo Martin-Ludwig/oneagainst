@@ -15,7 +15,7 @@ func inEvenfield(t *testing.T, id string) (*Game, *Run) {
 	g.startRun(a)
 	r := g.Screen.(*Run)
 	r.Shake = Shake{}
-	r.Hero.HP, r.Hero.MaxHP, r.Hero.Traits = 9999, 9999, nil
+	r.Hero.HP, r.Hero.MaxHP, r.Hero.Traits, r.Hero.Tireless = 9999, 9999, nil, false
 	r.Enemy.HP, r.Enemy.MaxHP = 9999, 9999
 	return g, r
 }

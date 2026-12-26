@@ -22,8 +22,8 @@ var firstLight = Area{
 		{bossKey, Goal{"Beat " + magpie.Name, (*Run).won, noStatus}},
 		{"perfects", perfectsInARow(10)},
 		{"noheal", winWithoutHealing()},
-		{"time", winWithin(20 * time.Second)},
-		{"healthy", winHealthy(60)},
+		{"time", winWithin(22 * time.Second)},
+		{"healthy", winHealthy(80)},
 	},
 }
 
@@ -116,7 +116,7 @@ var goodNight = Area{
 
 // wakeAll asks for a hall in which nobody sleeps, by the noise of the hero alone.
 func wakeAll() Goal {
-	return Goal{"Wake all in 8 seconds", func(r *Run) bool { return r.Hall != nil && r.Hall.Awake() == HallSeats && r.Time <= 8*time.Second }, noStatus}
+	return Goal{"Wake all in 5 seconds", func(r *Run) bool { return r.Hall != nil && r.Hall.Awake() == HallSeats && r.Time <= 5*time.Second }, noStatus}
 }
 
 // bathTime is the lowest place of the sea that is gone, and the tub that stands there.
