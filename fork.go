@@ -53,7 +53,7 @@ func (h *hud) road(r *core.Run, road *core.Road, b core.Button, in float32) {
 		h.text(core.TextStronger, x, y+54, 2, 0.5, with(ivory, in))
 	}
 	h.portrait(&core.Entry{Known: true, Foe: &road.Foe}, x, y+220, 280, 144)
-	if d := sceneryOf(r.Area.Place).drift; road.Drifted && d.light.A > 0 {
+	if d := sceneryOf(r.Area.Place).drift; road.Drifted && d.dark.A > 0 {
 		d.heap(x, y+223, 200, 26, in)
 		d.fall(x, y+222, 220, 120, in)
 	}

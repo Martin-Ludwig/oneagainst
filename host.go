@@ -78,6 +78,10 @@ func (h *hud) hosted(r *core.Run) {
 		h.pole(e, &r.Hero)
 	case e.Slosh != nil:
 		h.wave(e.Slosh)
+	case e.Asking != nil:
+		h.question(e)
+	case e.Temper != nil && e.Boss:
+		h.tempered(e.Temper)
 	case r.Lid != nil:
 		h.knitted(e)
 	}
@@ -292,7 +296,7 @@ func (s *scene) drawDrift(foe, hero *core.Fighter) {
 	}
 	if d.blades != "" {
 		if t := s.backdrop().blades; t.ID > 0 {
-			s.layer(t, 0, 232, 120, rl.White)
+			s.layer(t, 0, d.top, float32(t.Height)*pixel, rl.White)
 		}
 		return
 	}

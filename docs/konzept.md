@@ -236,6 +236,15 @@ Dazu gehören Bilder: die Karte (ein Maler wie `art/map_dusk.py`, angemeldet in 
 - **Gemessen:** Wer nur der Geschichte folgt, braucht 2 Läufe und wartet nie auf Rang 18. Alle gewinnen 60 von 60, auch auf den schweren Wegen, der Boss dauert 19 bis 31 s. Am Ende des Akts bleiben mit einem gehobenen Stück 16500 bis 20200 Gold, ohne Schmied etwa 27000. Die drei anderen Stücke kosten zusammen 15000 Gold und 60 Star Crumbs, damit hat das Gold bis zur nächsten Stufe einen Zweck.
 - **Bilder:** Landschaft `art/scene_picnic.py`, Karte `art/map_rounds.py`, Standbilder `art/story_picnic.py`, Symbole `art/skillicons_picnic.py`. **Ansehen:** `PICNIC=<Teil> node art/shots/shoot.js dist/web /tmp/shots art/shots/picnic.js`.
 
+**Die neunte Welt (Achtung, verrät den elften Akt):** Guffaw, zwei Gebiete ohne Finale. Namen, Texte und Zahlen stehen in `core/content_guffaw.go`.
+
+- **Laune** (`core/mood.go`, gezeichnet in `mood.go`) gibt es nur hier. Kleine Treffer machen den Gegner fröhlich, wer ihn so besiegt, bekommt doppeltes Gold. Züge, die Kraft kosten, ärgern ihn: Er verliert seinen Schild und nimmt 20 % mehr Schaden. Der nächste Gegner beginnt mit der Laune des letzten. Das Gesicht zwischen den Lebensbalken zeigt sie.
+- **Straight Man** stellt eine Frage und macht dann eine Pause. Was in der Pause landet, ist die Antwort. Ein bestimmter Skill ist dafür nicht nötig.
+- **Old Laugh** hat selbst Launen, zwei Schilder zeigen die Regel, und unter halben HP dreht er sie um.
+- **Wünsche des Dorfs** öffnen das zweite Gebiet. Die Karte hat ein zweites Bild, sobald die Welt geschafft ist, erst dann dreht sich das Rad.
+- **Gemessen:** Wer nur der Geschichte folgt, braucht 3 Läufe und wartet nie auf den Rang. Langsame Spieler gewinnen mindestens 48 von 60, auch auf den schweren Wegen und in den Nächten, alle anderen 60. Die Bosse dauern 16 bis 31 s.
+- **Bilder:** Landschaften `art/scene_guffaw.py`, Karte `art/map_guffaw.py`, Standbilder `art/story_guffaw.py`, Gesichter `art/mood.py`, Symbole `art/skillicons_fair.py` und `art/skillicons_jokes.py`. **Ansehen:** `LAUGH=<Teil> node art/shots/shoot.js dist/web /tmp/shots art/shots/laugh.js`.
+
 **Schlafen:** Gegner der zweiten Welt fallen nicht um, sie schlafen ein (Animation `nap`). Der Night Mayor schläft bei halben HP kurz ein, und ein Treffer mit genug Schaden weckt ihn (`NapHit`, `core/twist.go`).
 
 **Fortschritt einer Welt (seit 0.41.0):** Ist das Finale geschafft, steht auf der Karte unter dem Namen der Welt, wie viel Prozent man hat (`Profile.Completion`). Daneben stehen Achievements und Skills einzeln, wie „3/6“. Die eine Hälfte der Prozente sind die gefundenen Skills der Welt, die andere ihre Achievements, jedes so weit, wie es gekommen ist. Die Challenges zählen dadurch über „Nothing Left“ mit. Es wird abgerundet, 100 % heißt also wirklich alles. Skills mit Effekten aus späteren Welten zählen nicht (`World.lore`), damit eine fertige Welt fertig bleibt.

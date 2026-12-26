@@ -1254,7 +1254,7 @@ Farben: `#F0C44C` `#FFF4D0` `#7CD8B8` `#241830`
 | **Juggling Pins** | 1 Auto<br>3er-Combo | 0,35 / 0,35 / 0,6 s<br>Kraft +1 / +1 / +1 | Three pins, 4, 4 and 9. |
 | **Popcorn** | 2 Heilung<br>Einzeln | 0,8 s<br>Kraft −2<br>CD 9 s | Heal 17. Regen for 5 seconds.<br>*Next: Any other skill gives 2 energy.* |
 | **Cannonball** | 3/4 Frei<br>Einzeln | 1,3 s<br>Kraft −6 | Somebody flies out of the cannon for 36.<br>*Link: If the foe is Cracked, 8 more damage.*<br>*Next: A hit gives the foe 2 Cracked.* |
-| **Drum Roll** | 3/4 Frei<br>Einzeln | 0,5 s<br>Kraft −2<br>CD 8 s | Gain 3 Rage.<br>*Next: A hit does 14 more.* |
+| **Drum Roll** | 3/4 Frei<br>Einzeln | 0,5 s<br>Kraft −1<br>CD 8 s | Gain 3 Rage.<br>*Next: A hit does 20 more.* |
 | **Big Shoes** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −2<br>CD 10 s | Shield 18.<br>*This fight: You take 10% less damage.* |
 
 **Was man beim Treffer sieht**

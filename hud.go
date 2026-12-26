@@ -58,6 +58,7 @@ type hud struct {
 	galley                                              rl.Texture2D            // the souvenirs in the galley
 	stillOf                                             string                  // its name
 	portraits                                           map[string]rl.Texture2D // of the foes on a page of the guide
+	moods                                               moodFaces
 	roam                                                map[string]rl.Texture2D // the free map while it is played
 	gallery                                             bool                    // an audience sits above the fight
 	greeting                                            bool                    // the name of a new foe is shown

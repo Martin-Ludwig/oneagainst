@@ -29,6 +29,7 @@ var mapAxles = map[string]rl.Vector2{
 	"case":   {X: 113, Y: 93},
 	"depot":  {X: 150, Y: 60},
 	"august": {X: 118, Y: 106},
+	"guffaw": {X: 150, Y: 39},
 }
 
 // mapHero is the hero, small.
@@ -75,6 +76,8 @@ var mapFinds = map[string]rl.Rectangle{
 	"paintline":  {X: 285, Y: 197, Width: 14, Height: 11},
 	"paintshop":  {X: 300, Y: 197, Width: 14, Height: 11},
 	"beachtowel": {X: 0, Y: 232, Width: 14, Height: 8},
+	"coaster":    {X: 285, Y: 197, Width: 14, Height: 11},
+	"mirrors":    {X: 300, Y: 197, Width: 14, Height: 11},
 }
 
 // mapFresh are the same as long as nobody looked at them.
@@ -109,4 +112,6 @@ var mapFresh = map[string]rl.Rectangle{
 	"paintline":  {X: 15, Y: 232, Width: 16, Height: 13},
 	"paintshop":  {X: 32, Y: 232, Width: 16, Height: 13},
 	"beachtowel": {X: 49, Y: 232, Width: 16, Height: 10},
+	"coaster":    {X: 0, Y: 232, Width: 16, Height: 13},
+	"mirrors":    {X: 17, Y: 232, Width: 16, Height: 13},
 }

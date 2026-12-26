@@ -11904,7 +11904,7 @@
     {
      "name": "Drum Roll",
      "chargeMs": 500,
-     "energy": -2,
+     "energy": -1,
      "big": false,
      "effects": [
       {
@@ -11921,10 +11921,10 @@
       "effects": [
        {
         "do": "damage",
-        "amount": 14
+        "amount": 20
        }
       ],
-      "text": "A hit does 14 more."
+      "text": "A hit does 20 more."
      },
      "impact": "Zwei Stöcke wirbeln, bis die Luft zittert.",
      "icon": "A drum with two sticks over it."

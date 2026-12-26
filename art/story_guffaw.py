@@ -1,6 +1,6 @@
 """Key scenes of Guffaw, painted by art/concept/laugh.py and meant as drafts for its stills."""
 import numpy as np
-import clown, giggles, hero, oldlaugh, partner, scene_guffaw as town, squib, straightman
+import clown, giggles, hero, oldjoke, oldlaugh, partner, scene_guffaw as town, squib, straightman
 from clock import drum
 from guffaw import FAIR, facing, hexc, stamp
 from raster import Canvas, bezier, rot, slab
@@ -212,4 +212,35 @@ def cork():
     big(s, tau('rest', 1, nod=0), 176, 406, 4); big(s, riva('rest', 1, nod=2, handR=(22, 28, 8), elbowR=(0, -1, .4)), 458, 406, 4, True); s.glow(334, 246, 120, 110, 'ffe8b8', .22); s.vignette(); dark(s, 412, 440, .2); return s
 
 
-ALL = ('giggle', 'straight', 'escapes', 'hatcloud', 'tent', 'waits', 'bang', 'everybody', 'firstrow', 'door', 'cork')
+# ---------------------------------------------------------------- before the first trips, and what else there is to see
+
+def never_off():
+    """A firecracker that has waited all its life. Nobody hurries it."""
+    s = place('serious', rays=.4, show=lambda x, k: k < .7); big(s, of(squib, 'calm', 2, eyes='open'), 372, 402, 4, True); big(s, riva('rest', 1, nod=8), 190, 408, 4); s.vignette(); dark(s, 412, 440, .2); return s
+
+
+def know_this():
+    """The beard has told this one before."""
+    s = place('hats', rays=.4, show=lambda x, k: k < .7); big(s, of(oldjoke, 'calm', 2), 436, 402, 4, True); big(s, tau('rest', 1, nod=2), 190, 408, 4); s.vignette(); dark(s, 412, 440, .2); return s
+
+
+def case351():
+    """The page of the log book for the old laugh, which sits in the first row by now."""
+    from story_rounds import page
+    return page(soften(bigtop(), 5), 'Case 351', 'One laugh', lambda s: big(s, of(oldlaugh, 'glad', 1), 252, 306, 1), 'Returned')
+
+
+def town_booth():
+    """Tickets are sold here for whoever wants to enjoy it quietly."""
+    s = place('serious', rays=.4, show=lambda x, k: k < .7); w, h, ox, oy, paint, _ = town.booth(4); c = Canvas(w, h, ox, oy, yaw=0, pitch=10); paint(c); big(s, done(c), 226, 338, 3); big(s, of(clown, 'show', 0), 404, 340, 3, True); dark(s, 344, 400, .16); return s
+
+
+def lifted(still):
+    """The same a little higher, so that nobody stands behind the lines below."""
+    def paint(): s = still(); s.a = np.concatenate([s.a[34:], s.a[-34:]]).astype(np.float32); s.a[446:] = s.a[445:446]; dark(s, 366, 400, .14); return s
+    return paint
+
+
+# The stills carry the keys of their slides.
+ALL = ('giggle', 'straight', 'escapes', 'hatcloud', 'tent', 'waits', 'bang', 'everybody', 'firstrow', 'door', 'cork', 'never_off', 'know_this', 'case351')
+for n in ALL[:-1]: globals()[n] = lifted(globals()[n])
