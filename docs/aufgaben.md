@@ -20,10 +20,10 @@ Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, e
 | 2 | Broken Quarry (Earth) | – | frei |
 | 3 | Mosswood (Forest) | – | frei |
 | 4 | Silent Lake (Frost) | – | frei |
-| 5 | Dusk Rooftops (Shadow) | – | frei |
-| 6 | Glass Fair (Illusion) | – | frei |
+| 5 | Dusk Rooftops (Shadow) | Projekt, `claude/project-thread-27rl5v` | belegt 26.12.2026, siehe 44 |
+| 6 | Glass Fair (Illusion) | Projekt, `claude/project-thread-27rl5v` | belegt 26.12.2026, nach 5 |
 | 7 | Thunder Mast (Storm) | – | frei |
-| 8 | The Mute Opera (Mesmer) | – | frei |
+| 8 | The Mute Opera (Mesmer) | Projekt, `claude/project-thread-27rl5v` | belegt 26.12.2026, nach 6 |
 | 9 | Neon Alley (Neon) | Projekt | fertig |
 | 10 | Test auf dem RG 35 | PC | frei |
 | 11 | Ungepushte Änderungen vom PC retten | PC | frei |
@@ -59,6 +59,7 @@ Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, e
 | 41 | Fortschritt des Akts in Prozent auf der Karte, sobald das Finale geschafft ist (`core/challenge.go`, `core/lesson.go`, `core/profile.go`, `map.go`) | Projekt, `claude/project-thread-4gb7yw` | fertig 26.12.2026, 0.41.0 |
 | 42 | Akt 1: Erreichbarkeit der Challenges und Achievements als Test (`core/challenge_test.go`, `core/balance_test.go`), klarere Story-Texte (nur Texte in `core/content.go`) | Projekt, `claude/project-thread-odwmqx` | fertig 26.12.2026, 0.42.0 |
 | 43 | Akt 1 weiter polieren: abwechslungsreichere Wiederholungen in Graveyard und Midnight Tower, Kurve bei Cinder Works und Jungle, je eine Überraschung im Kampf für Cinder Works und Midnight Tower (`core/run.go`, `core/enemy.go`, `core/skills.json`, `core/content.go`, `fight.go`, `scene.go`) | Projekt, `claude/project-thread-odwmqx` | fertig 26.12.2026, 0.43.0 |
+| 44 | Zweiter Akt, Schritt für Schritt (Achtung, Spoiler: Martin nichts davon verraten). Zuerst: zweite Welt mit Karte, Wechsel mit L und R, Ankunft, erstes Gebiet, Währung aus Quests, erster Edelstein (`core/content.go`, `core/map.go`, `core/challenge.go`, `core/quest.go`, `core/village.go`, `core/ship.go`, `core/story.go`, `core/gem.go`, `map.go`, `village.go`, `ship.go`, `world.go`, `art/`) | Projekt, `claude/project-thread-27rl5v` | belegt 26.12.2026 |
 
 Höchstens zwei Gebiete gleichzeitig. Aufgabe 1 zuerst, denn jedes weitere Gebiet macht den Start sonst schwerer.
 
