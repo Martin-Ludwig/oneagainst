@@ -107,17 +107,17 @@ func TestALostRunBringsNoPart(t *testing.T) {
 
 func TestAimFollowsTheParts(t *testing.T) {
 	p := Profile{}
-	for i := range Parts {
+	for i := range firstLight.Parts {
 		if want := "Find 6 parts to fly"; p.Aim() != want {
 			t.Errorf("with %s the aim is %q", p.PartCount(), p.Aim())
 		}
 		p.Challenges = append(p.Challenges, Parts[i].Area+"/boss")
 	}
-	if p.Aim() != textRoof {
+	if p.Aim() != Worlds[0].Aims.Fight {
 		t.Errorf("with all parts the aim is %q", p.Aim())
 	}
-	p.Challenges = append(p.Challenges, finaleDone)
-	if p.Aim() != textFlies {
+	p.Challenges = append(p.Challenges, "dawn/"+bossKey)
+	if p.Aim() != Worlds[1].Aims.Fly {
 		t.Errorf("after the finale the aim is %q", p.Aim())
 	}
 }

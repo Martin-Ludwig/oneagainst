@@ -40,6 +40,9 @@ type Profile struct {
 	Errands []Errand       `json:"errands,omitempty"` // the quests on the board
 	Asked   int            `json:"asked,omitempty"`   // where in Quests the next one comes from
 	Told    []string       `json:"told,omitempty"`    // the parts of tales that are done
+	Host    map[string]int `json:"host,omitempty"`    // how much of the quests of a host is done, by their keys
+	Favours int            `json:"favours,omitempty"` // what quests pay besides, see Favoured
+	Bought  []string       `json:"bought,omitempty"`  // gems the trader has sold, by the ids of their sets
 
 	Challenges   []string         `json:"challenges,omitempty"`   // reached, as area/key
 	Stops        []string         `json:"stops,omitempty"`        // on the map, where the player had a look
@@ -118,6 +121,9 @@ func (p *Profile) mend() {
 	if p.Levels == nil {
 		p.Levels = map[string]int{}
 	}
+	if p.Host == nil {
+		p.Host = map[string]int{}
+	}
 	if p.Tallies == nil {
 		p.Tallies = map[string]Tally{}
 	}
@@ -188,20 +194,26 @@ func (p *Profile) risen(from int) string {
 	return fmt.Sprintf(textRankOpens, p.Rank, strings.Join(open, " and "))
 }
 
-// Waits tells what to do where the story cannot go on yet, because all bosses of
-// the open areas are beaten and the next one needs a higher rank. It is empty
-// otherwise.
-func (p *Profile) Waits() string {
-	next := 0
-	for _, a := range Areas {
+// Waits tells what to do where the story of a world cannot go on yet, because all bosses
+// of the open areas are beaten and the next one needs a higher rank or a quest. It is
+// empty otherwise.
+func (p *Profile) Waits(w *World) string {
+	next, q := 0, p.hosts(w)
+	for _, a := range w.Areas {
 		switch {
 		case p.MayEnter(a) && !p.beaten(a.ID):
 			return ""
+		case q != nil:
 		case !p.MayEnter(a) && (next == 0 || a.Rank < next):
 			next = a.Rank
 		}
 	}
-	if next == 0 {
+	switch {
+	case q != nil && q.Done():
+		return fmt.Sprintf(textHostWaits, q.Quest().Who)
+	case q != nil:
+		return fmt.Sprintf(textHostWants, q.Have, q.Quest().Need, q.Quest().Who)
+	case next == 0:
 		return ""
 	}
 	return fmt.Sprintf(textWinOn, next)

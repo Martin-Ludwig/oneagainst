@@ -34,22 +34,25 @@ func village() *Spot {
 	return nil
 }
 
-// allParts is what happened once every part of the ship is found.
-const allParts = "parts"
+// allParts is what happened once every part of the ship in a world is found.
+func allParts(world string) string { return world + "/parts" }
 
 // happened lists what the people have heard of, the latest first.
 func (p *Profile) happened() []string {
 	var all []string
-	if finale := Worlds[0].Finale.ID; p.beaten(finale) {
-		all = append(all, finale)
-	}
-	if p.PartsFound() == len(Parts) {
-		all = append(all, allParts)
-	}
 	for _, key := range slices.Backward(p.Challenges) { // they stand in the order they were reached
-		if area, boss := strings.CutSuffix(key, "/"+bossKey); boss {
-			all = append(all, area)
+		area, boss := strings.CutSuffix(key, "/"+bossKey)
+		if !boss {
+			continue
 		}
+		if part := PartOf(area); part != nil {
+			w := WorldOf(part.Place())
+			whole := !slices.ContainsFunc(w.parts(), func(part *Part) bool { return !p.Has(part) })
+			if what := allParts(w.ID); whole && !slices.Contains(all, what) { // this one was the last
+				all = append(all, what)
+			}
+		}
+		all = append(all, area)
 	}
 	return all
 }
@@ -65,7 +68,11 @@ func (g *Game) saying(s *Spot) []string {
 			}
 		}
 		if len(lines) > 0 {
-			return lines[g.Profile.Tallies[Worlds[0].ID].Foes%len(lines):][:1]
+			foes := 0
+			for _, t := range g.Profile.Tallies {
+				foes += t.Foes
+			}
+			return lines[foes%len(lines):][:1]
 		}
 	}
 	return s.Lines

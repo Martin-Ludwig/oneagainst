@@ -23,6 +23,9 @@ type Enemy struct {
 	lot   int           // the skill it called last
 	kept  int           // the hero had kept so many
 
+	Asleep time.Duration // for how long it has been napping, 0 while it is awake
+	naps   bool          // it still will, once half of its HP is gone
+
 	little      []EnemyKind // those it sends once half of its HP is gone
 	past        []moment    // the last seconds, the oldest first
 	sinceMoment time.Duration
@@ -42,13 +45,17 @@ func newEnemy(k EnemyKind, stage int, boss bool) Enemy {
 			Power: k.Power + up*enemyPowerPerStage, Energy: startEnergy,
 			Chains: append(equip(k.Skills), chainsOf(k.own)...), announces: true,
 		},
-		pause: k.Pause, wait: k.Pause, little: k.little,
+		pause: k.Pause, wait: k.Pause, little: k.little, naps: k.naps,
 	}
 }
 
 // act starts the next move after a pause. An interrupted enemy is dazed for a
 // moment and leaves that skill alone until it is steady again.
 func (e *Enemy) act(dt time.Duration, hero *Fighter, rng *rand.Rand) {
+	if e.Asleep > 0 {
+		e.nap(dt, hero)
+		return
+	}
 	e.fighting += dt
 	e.bargain(dt, hero)
 	e.remember(dt, hero)

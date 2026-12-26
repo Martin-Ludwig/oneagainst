@@ -21,8 +21,16 @@ type Part struct {
 // bossKey is the challenge to beat the boss, the first one of every area.
 const bossKey = "boss"
 
-// finaleDone is the challenge that is reached when the ship can leave.
-const finaleDone = "dawn/" + bossKey
+// parts are those that lie in a world.
+func (w *World) parts() []*Part {
+	var all []*Part
+	for i := range Parts {
+		if slices.ContainsFunc(w.Areas, func(a Area) bool { return a.ID == Parts[i].Area }) {
+			all = append(all, &Parts[i])
+		}
+	}
+	return all
+}
 
 // PartOf is the part to be found in an area, nil if there is none.
 func PartOf(area string) *Part {
@@ -63,18 +71,29 @@ func (p *Profile) PartsFound() int {
 
 // Aim is what the player is after in the whole game.
 func (p *Profile) Aim() string {
-	switch {
-	case slices.Contains(p.Challenges, finaleDone):
-		return textFlies
-	case p.PartsFound() == len(Parts):
-		return textRoof
+	w := p.Here()
+	missing := slices.ContainsFunc(w.parts(), func(part *Part) bool { return !p.Has(part) })
+	switch ahead := p.Ahead(); {
+	case p.won(w) && ahead != nil:
+		return ahead.Aims.Fly
+	case p.won(w):
+		return w.Aims.Done
+	case missing:
+		return w.Aims.Find
+	case w.Finale.Set == nil:
+		return textMoreToCome
 	}
-	return fmt.Sprintf(textFindParts, len(Parts))
+	return w.Aims.Fight
 }
 
-// PartCount says how many parts are back, like "2 of 6 parts".
+// PartCount says how many parts are back, like "2 of 6 parts". In the first world only
+// those count that it takes to fly at all.
 func (p *Profile) PartCount() string {
-	return fmt.Sprintf(textPartCount, p.PartsFound(), len(Parts))
+	all := shipParts
+	if p.Here() == &Worlds[0] {
+		all = len(Worlds[0].parts())
+	}
+	return fmt.Sprintf(textPartCount, p.PartsFound(), all)
 }
 
 // Place is the area where the part is.
@@ -93,16 +112,21 @@ func (p *Part) Whereabouts() string {
 type Ship struct {
 	ButtonList
 	Heading string
+	World   *World  // whose parts are on this page
+	Parts   []*Part // their buttons come first
 	Focus   *Part
 	game    *Game
 	back    func()
 }
 
-// showShip shows the parts and goes on with back.
-func (g *Game) showShip(back func()) {
-	s := &Ship{Heading: textShip, Focus: &Parts[0], game: g, back: back}
-	for i := range Parts {
-		part, x, y := &Parts[i], int32(i%3), int32(i/3)
+// showShip shows the parts of the world the player came to last and goes on with back.
+func (g *Game) showShip(back func()) { g.showParts(g.Profile.Here(), back) }
+
+func (g *Game) showParts(w *World, back func()) {
+	s := &Ship{Heading: textShip, World: w, Parts: w.parts(), game: g, back: back}
+	s.Focus = s.Parts[0]
+	for i, part := range s.Parts {
+		x, y := int32(i%3), int32(i/3)
 		s.Buttons = append(s.Buttons, Button{
 			Label: part.Name, Area: Rect{16 + 206*x, 72 + 130*y, 196, 122}, Do: func() { s.choose(part) },
 		})
@@ -110,14 +134,33 @@ func (g *Game) showShip(back func()) {
 	s.Buttons = append(s.Buttons,
 		Button{Label: textEquipment, Area: Rect{434, 336, 190, 136}, Do: func() {
 			g.showEquipment(false, 0, func() {
-				g.showShip(back)
-				g.Screen.(*Ship).Selected = len(Parts)
+				g.showParts(w, back)
+				g.Screen.(*Ship).Selected = len(s.Parts)
 			})
 		}},
 		Button{Label: textBack, Area: Corner, Do: back},
 	)
+	s.Buttons = append(s.Buttons, g.worldButton(w, func(other *World) { g.showParts(other, back) })...)
 	g.Screen = s
 }
+
+// worldButton is the name of a world in the headline, which leads to the next one. There
+// is none until the player has been in two.
+func (g *Game) worldButton(w *World, show func(*World)) []Button {
+	all := g.Profile.worlds()
+	if len(all) < 2 {
+		return nil
+	}
+	i := slices.Index(all, w)
+	turn := func(by int) func() { return func() { show(all[(i+by+len(all))%len(all)]) } }
+	return []Button{
+		{Label: textOtherWorld, Area: worldArea, Key: KeyR, Do: turn(1)},
+		{Label: textOtherWorld, Key: KeyL, Passed: true, Do: turn(-1)},
+	}
+}
+
+// worldArea is where the name of a world stands.
+var worldArea = Rect{76, 0, 236, 72}
 
 // choose describes a part. Whoever presses the same one again learns what there
 // is to do about it.
@@ -139,8 +182,8 @@ func (s *Ship) Update(in Input, _ time.Duration) {
 		return
 	}
 	s.press(in)
-	if in.moved() && s.Selected < len(Parts) {
-		s.Focus = &Parts[s.Selected]
+	if in.moved() && s.Selected < len(s.Parts) {
+		s.Focus = s.Parts[s.Selected]
 	}
 }
 

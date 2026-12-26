@@ -133,6 +133,9 @@ func TestQuestsNeverRunOut(t *testing.T) {
 		g := NewGame(Options{})
 		p := &g.Profile
 		p.Rank = rank
+		if rank == 9 {
+			p.Challenges = []string{"dawn/" + bossKey}
+		}
 		seen := map[string]bool{}
 		for turn := range 150 {
 			for i, e := range p.Errands {
@@ -211,12 +214,12 @@ func TestThanksWaitToBeRead(t *testing.T) {
 	tap(t, g, TextQuests)
 	b := g.Screen.(*QuestBoard)
 	tap(t, g, q.Text)
-	if b.Thanks[1] != q || p.Gold != q.Gold {
-		t.Fatalf("thanks %v, %d gold", b.Thanks[1], p.Gold)
+	if b.Rows[1].Thanks != q || p.Gold != q.Gold {
+		t.Fatalf("thanks %v, %d gold", b.Rows[1].Thanks, p.Gold)
 	}
 	wait(g, 10*noteShown)
 	tap(t, g, TextNextQuest)
-	if b.Thanks[1] != nil || p.Gold != q.Gold || b.Buttons[1].Label != p.Errands[1].Quest().Text {
+	if b.Rows[1].Thanks != nil || p.Gold != q.Gold || b.Buttons[1].Label != p.Errands[1].Quest().Text {
 		t.Errorf("the next quest is not there: %+v", b.Buttons[1])
 	}
 }
@@ -239,8 +242,8 @@ func TestPeopleTalkAboutTheLatest(t *testing.T) {
 	for i, area := range []string{"fire", "basic", "neon", "wild", "ritual", "clockwork"} {
 		p.Challenges = append(p.Challenges, area+"/"+bossKey, area+"/time")
 		want := area
-		if i == len(Parts)-1 {
-			want = allParts
+		if i == 5 {
+			want = allParts("green")
 		}
 		if all := after(want); !slices.Contains(all, hear()) {
 			t.Errorf("after %s: %q", want, hear())
