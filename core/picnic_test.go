@@ -135,7 +135,7 @@ func TestTheAntsSellOneANight(t *testing.T) {
 	p.Gold = 2500
 	g.showMap("picnic")
 	tap(t, g, TextAnts)
-	a := g.Screen.(*Ants)
+	a := g.Screen.(*Neighbors)
 	reachable(t, "ants", a.ButtonList)
 	had := p.Crumbs
 	tap(t, g, TextForSale)
@@ -163,8 +163,8 @@ func TestTheAntsSellOneANight(t *testing.T) {
 func TestTheKingPays(t *testing.T) {
 	g := afterTheHill()
 	p := &g.Profile
-	g.showAnts(func() {})
-	a := g.Screen.(*Ants)
+	g.showNeighbors("picnic", func() {})
+	a := g.Screen.(*Neighbors)
 	if a.Errand == nil || a.Errand.Quest().Key != "halfhill" || a.Errand.Done() {
 		t.Fatalf("he asks for %+v", a.Errand)
 	}

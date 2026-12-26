@@ -37,6 +37,21 @@ type scenery struct {
 	cloud  string     // the picture of what giggles in the sky until the boss comes
 	early  rl.Vector2 // where a very small Hopper has arrived before the hero
 	drift  drift      // what lies on the harder road of a fork
+	stairs string     // the scenery of a harder road that leads through other rooms
+	yard   string     // the scenery where the boss waits, if that is another place
+	hangs  []hanging  // what hangs on the walls and from the ceiling
+}
+
+// room is the part of a place one fights in: its first road, the harder one, or where the
+// boss is.
+func (s scenery) room(drifted, boss bool) scenery {
+	switch {
+	case boss && s.yard != "":
+		return sceneries[s.yard]
+	case drifted && s.stairs != "":
+		return sceneries[s.stairs]
+	}
+	return s
 }
 
 // drift shows that a foe comes from the harder road: something lies around its feet, and
@@ -677,6 +692,32 @@ var sceneries = map[string]scenery{
 	},
 }
 
+func init() { // light falls into the rooms of the house alike
+	parlour := scenery{
+		layers: "parlour", early: rl.Vector2{X: 614, Y: 286}, light: [2]rl.Color{rl.White, rl.White},
+		day: [3][2]rl.Color{ // outside is fog, so it is always the same hour
+			{{R: 255, G: 255, B: 255, A: 255}, {R: 255, G: 255, B: 255, A: 255}},
+			{{R: 255, G: 248, B: 236, A: 255}, {R: 255, G: 248, B: 238, A: 255}},
+			{{R: 255, G: 240, B: 220, A: 255}, {R: 255, G: 242, B: 226, A: 255}},
+		},
+		night:  rl.Color{R: 60, G: 60, B: 108, A: 255},
+		rays:   [2]float32{0.3, 0.45},
+		flower: "ticket", petals: [2]rl.Color{{R: 152, G: 216, B: 196, A: 255}, {R: 255, G: 240, B: 208, A: 255}},
+		bloom: rl.Color{R: 255, G: 226, B: 170, A: 255}, soul: rl.Color{R: 255, G: 240, B: 208, A: 255},
+		stands: parlourStands, stairs: "Back stairs", yard: "Before Number 44",
+		hangs: []hanging{{lampHangs, 308, -6}, {hillsHang, 204, 92}, {teaHangs, 590, 56}},
+		air: []weather{
+			{count: 18, vx: -3, vy: -5, size: 3, color: rl.Color{R: 255, G: 236, B: 196, A: 255}, glows: true, flicker: 1.2}, // dust in the light, steam of the tea
+		},
+	}
+	back, garden := parlour, parlour
+	back.layers, back.stands, back.hangs = "back", backStands, []hanging{{bulbHangs, 320, -6}}
+	back.stairs, back.yard = "", ""
+	garden.layers, garden.stands, garden.hangs = "garden", gardenStands, nil
+	garden.stairs, garden.yard = "", ""
+	sceneries["Number 44"], sceneries["Back stairs"], sceneries["Before Number 44"] = parlour, back, garden
+}
+
 func sceneryOf(area string) scenery {
 	if s, ok := sceneries[area]; ok {
 		return s
@@ -851,6 +892,11 @@ var looks = map[string]look{
 	"Crumb Guard":            {"crumbguard", rl.White},
 	"Sugar Porter":           {"sugarporter", rl.White},
 	"King Ant the Heavy":     {"kingant", rl.White},
+	"Doormat":                {"doormat", rl.White},
+	"Sleepwalker":            {"sleepwalker", rl.White},
+	"Number 44":              {"number44", rl.White},
+	"Most Welcome Mat":       {"doormat_big", rl.White},
+	"Deepest Sleeper":        {"sleepwalker_big", rl.White},
 	"Heaviest Crumb":         {"crumbguard_big", rl.White},
 	"Boldest Gnome":          {"gnome", rl.Color{R: 255, G: 222, B: 170, A: 255}},
 	"Letterbox":              {"letterbox", rl.White},
@@ -919,7 +965,7 @@ func lookOf(foe string) look {
 var rings = map[string]float32{"locust": 108, "mother": 113, "lich": 113, "mantis": 106, "keeper": 118, "mainframe": 118, "magpie": 108, "nightmayor": 113, "ringmaster": 113, "diva": 113, "hush": 113, "oldstag": 113, "quarryking": 118, "lakequeen": 113, "oldcaptain": 108, "puddle": 118,
 	"surveyor": 113, "surveyor_short": 100, "beige": 113, "archivist": 113, "inspector": 118, "gavel": 100,
 	"packer": 118, "stocktaker": 113, "stopper": 118, "claimant": 118, "claimant_3": 118, "claimant_2": 113, "claimant_1": 100,
-	"sirshovel": 113, "echo": 113, "kingant": 118, "lifeguard": 113, "nanaflake": 118}
+	"sirshovel": 113, "echo": 113, "kingant": 118, "number44": 118, "lifeguard": 113, "nanaflake": 118}
 
 func ringOf(figure string) float32 {
 	switch {

@@ -122,10 +122,8 @@ func regionOf(w *World) *Region {
 // if the story goes on in another one.
 func (g *Game) showChart(from *World) {
 	to := from
-	if ahead := g.Profile.Ahead(); ahead != nil {
-		to = ahead
-	} else if g.Profile.home() != nil {
-		to = g.Profile.Here()
+	if onward := g.Profile.Onward(); onward != nil {
+		to = onward
 	}
 	c := &Chart{game: g, from: from}
 	c.turn(regionOf(to))
@@ -138,6 +136,20 @@ func (g *Game) showChart(from *World) {
 	c.send()
 	c.layout()
 	g.Screen = c
+}
+
+// Onward is the world where the story waits for the player, nil if it waits nowhere.
+func (p *Profile) Onward() *World {
+	if ahead := p.Ahead(); ahead != nil {
+		return ahead
+	}
+	if p.begin() != nil { // it leads back
+		return worldByID(p.sequel().World)
+	}
+	if p.home() != nil {
+		return p.Here()
+	}
+	return nil
 }
 
 func (c *Chart) index(w *World) int {

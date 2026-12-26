@@ -152,6 +152,9 @@ func (p *Profile) guideLater() []Entry {
 	if p.has(moodsKey) {
 		texts = append(texts, guideMoods)
 	}
+	if p.has(floorsKey) {
+		texts = append(texts, guideFloors)
+	}
 	if p.Rarity() {
 		texts = append(texts, guideRarity)
 	}

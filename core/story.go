@@ -118,6 +118,11 @@ func (p *Profile) visits() []Scene {
 			due = append(due, s)
 		}
 	}
+	for i := range sequels {
+		if p.ends(&sequels[i]) {
+			due = append(due, sequels[i].Home)
+		}
+	}
 	return append(due, deliveries[:p.delivered()]...)
 }
 

@@ -171,6 +171,8 @@ func poseOf(r *core.Run) string {
 		return bayPose(e)
 	case e.Temper != nil || e.Asking != nil:
 		return moodPose(e)
+	case e.House != nil && e.House.Tips:
+		return housePose(e)
 	case e.Bar.Move != nil:
 		return pulls[e.Bar.Move.Skill.ID]
 	}

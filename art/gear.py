@@ -33,6 +33,7 @@ GEMS = {'amber': ramp('7a3208', 'c8641a', 'ffa437', 'ffd070', 'fff3c4'), 'ruby':
         'quartz': ramp('6c6474', 'b4a8ac', 'ece4dc', 'fffcf4', 'ffffff'), 'tanzanite': ramp('2c2054', '5444a0', '7c70d4', 'b8a4ec', 'f0ecff'),
         'garnet': ramp('3c0818', '7c1830', 'b83848', 'ec7c70', 'ffd8c8'),
         'rose': ramp('6c3c5c', 'b87494', 'f0b0c0', 'ffdce0', 'ffffff'), 'jasper': ramp('381c18', '703820', 'ac6830', 'dca45c', 'f8dca0'),
+        'fluorite': ramp('20504c', '3c8c80', '78c8ac', 'b8f0cc', 'ffffff'),
         'none': ramp('1c1626', '282036', '342a46', '443858', '5a4c70')}
 MATS = dict(champion.MATS, groove=(ramp('2c3454', '4c5a80', '7484a8'), .2), silver=(ramp('3c3a54', '6a6a8a', 'a4a6c0', 'd8dae6', 'ffffff'), .6),
             leather=(ramp('2c1620', '56282c', '8a4634', 'b86c44', 'e0a068'), .2), cloth=(ramp('161c40', '243666', '34568f', '4f84ba', '94c8e2'), .15))
@@ -187,7 +188,11 @@ def star_crumb():
             if img[y + b, x + a, 3] < 9: img[y + b, x + a] = (248, 208, 96, 255)
     return img
 put(star_crumb(), 24, 108)
+def banded(img):
+    """Fluorite grows in bands of green and violet."""
+    yy, xx = np.mgrid[0:img.shape[0], 0:img.shape[1]]; m = (img[..., 3] > 0) & (((yy * 2 + xx) // 5) % 3 == 1) & (img[..., :3].astype(int).sum(-1) > 150); img = img.copy()
+    img[m, :3] = (img[m, :3] * .5 + np.array([150, 100, 210]) * .5).astype(np.uint8); return img
 for i, gem in enumerate(list(GEMS)[:-1]):
-    put(cut(gem), 48 + i * 24, 84)
-    put(raw(gem), 48 + i * 24, 108)
+    put(banded(cut(gem)) if gem == 'fluorite' else cut(gem), 48 + i * 24, 84)
+    put(banded(raw(gem)) if gem == 'fluorite' else raw(gem), 48 + i * 24, 108)
 Image.fromarray(sheet, 'RGBA').save(os.path.join(HERE, '..', 'assets', 'gear.png'), optimize=True)

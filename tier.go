@@ -164,9 +164,12 @@ func (h *hud) tierPrice(p *core.Profile, price core.Improvement, x, y float32, c
 	amount(x+148, p.Crumbs, price.Crumbs)
 }
 
-// ants is where one can buy a Star Crumb, and where their king has a wish.
-func (h *hud) ants(g *core.Game, a *core.Ants, view *scene) {
-	if t, ok := h.still("story_anttown"); ok {
+// homes are the pictures behind the neighbors, by their area.
+var homes = map[string]string{"picnic": "story_anttown", "house": "story_teatime"}
+
+// neighbors is where somebody has a wish, and where the ants sell a Star Crumb.
+func (h *hud) neighbors(g *core.Game, a *core.Neighbors, view *scene) {
+	if t, ok := h.still(homes[a.Area]); ok {
 		rl.DrawTexturePro(t, whole(t), rl.Rectangle{Width: screenWidth, Height: screenHeight}, rl.Vector2{}, 0, rl.White)
 		box(0, 0, screenWidth, screenHeight, with(ink, 0.55))
 	} else {
@@ -174,10 +177,12 @@ func (h *hud) ants(g *core.Game, a *core.Ants, view *scene) {
 	}
 	h.leave(0.9)
 	p := &g.Profile
-	h.text(core.TextAnts, 84, 24, 4, 0, ivory)
+	h.text(a.Name(), 84, 24, 4, 0, ivory)
 	h.purse(*p)
-	h.crumb(100, 92, 1, rl.White)
-	h.text(fmt.Sprintf(core.TextHave, p.Crumbs), 120, 84, 2, 0, gold)
+	if a.Sells() {
+		h.crumb(100, 92, 1, rl.White)
+		h.text(fmt.Sprintf(core.TextHave, p.Crumbs), 120, 84, 2, 0, gold)
+	}
 	i := 0
 	if a.Thanks != nil || a.Errand != nil {
 		b := a.Buttons[i].Area
@@ -188,6 +193,10 @@ func (h *hud) ants(g *core.Game, a *core.Ants, view *scene) {
 			h.request(g, a.Errand, true, x, y, w, height)
 		}
 		i++
+	}
+	if !a.Sells() {
+		h.selection(a.ButtonList)
+		return
 	}
 	b := a.Buttons[i]
 	x, y, w, height := float32(b.Area.X), float32(b.Area.Y), float32(b.Area.W), float32(b.Area.H)

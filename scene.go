@@ -53,12 +53,15 @@ type scene struct {
 	hero, foe actor
 	pair      pair
 	greeting  core.Shake
-	beside    *core.Ring // who stands beside the fight, maybe nobody
-	crate     *core.Lid  // stands between them, maybe not
-	boss      bool       // stands there now
-	sour      bool       // the foe was annoyed in the last frame
-	fallen    float32    // how far a foe is that falls over in the middle of it
-	drifted   bool       // the foe comes from the harder road of a fork
+	beside    *core.Ring   // who stands beside the fight, maybe nobody
+	crate     *core.Lid    // stands between them, maybe not
+	boss      bool         // stands there now
+	sour      bool         // the foe was annoyed in the last frame
+	fallen    float32      // how far a foe is that falls over in the middle of it
+	drifted   bool         // the foe comes from the harder road of a fork
+	tea       *core.House  // the one that may spill it, nil if nothing falls here
+	tilt      float32      // how far the room leans, 1 is towards the heroes and -1 away from them
+	decor     rl.Texture2D // what hangs in it
 	moment    core.Moment
 	stage     int
 	fights    *core.Fighter // with the stage it tells a new foe
@@ -270,8 +273,9 @@ func (s *scene) backdrop() *layers {
 
 // forget lets go of the pictures of other places that nobody saw for a while.
 func (s *scene) forget(after time.Duration) {
+	rooms := sceneryOf(s.visits.Place).layerNames()
 	for name, l := range s.layers {
-		if name == s.here.layers || s.now-l.seen < after {
+		if slices.Contains(rooms, name) || s.now-l.seen < after {
 			continue
 		}
 		for _, t := range [...]rl.Texture2D{l.far, l.home, l.mid, l.ground, l.near, l.rays, l.lava, l.rough, l.cloud, l.blades, l.blue} {
@@ -309,6 +313,7 @@ func (s *scene) follow(hero, foe *core.Fighter, stage int) {
 		step = 0
 	}
 	s.now += step
+	s.here = sceneryOf(s.visits.Place).room(s.drifted, s.boss)
 	dt := float32(step.Seconds())
 
 	if s.stage != stage || s.fights != foe {
@@ -453,7 +458,7 @@ func (s *scene) act(a, other *actor, f, foe *core.Fighter, dt float32) {
 			s.add(particle{x: a.home + a.x + rand.Float32()*36 - 18, y: 250 - rand.Float32()*30, gravity: 420, life: 0.4, size: 4, color: rl.Color{R: 214, G: 28, B: 60, A: 255}})
 		}
 	} else {
-		if a.dead == 0 && a.dir < 0 && !a.leaps() {
+		if a.dead == 0 && a.dir < 0 && !a.leaps() && !a.stays() {
 			for range 34 { // a foe goes back to where it came from
 				s.add(particle{x: a.home + rand.Float32()*110 - 55, y: 288 - rand.Float32()*70, vx: -12 - 30*rand.Float32(), vy: -20 - 60*rand.Float32(),
 					life: 0.7 + 0.9*rand.Float32(), size: 10 + 10*rand.Float32(), color: s.here.soul, glows: true})
@@ -609,6 +614,9 @@ func (s *scene) picture(a *actor, f, foe *core.Fighter) frame {
 		_, _, f := a.leap()
 		return f
 	}
+	if !f.Alive() && a.stays() && a.dead > 600*time.Millisecond {
+		return loop(fig.anim("straight"), s.now, 130*time.Millisecond)
+	}
 	if !f.Alive() {
 		return at(fig.anim("down"), float32(a.dead)/float32(420*time.Millisecond))
 	}
@@ -622,7 +630,7 @@ func (s *scene) picture(a *actor, f, foe *core.Fighter) frame {
 			return at(anim, float32(f.Last.Age)/float32(whole))
 		}
 	}
-	if a == &s.foe && (s.pose == "air" || s.pose == "buried" || strings.HasPrefix(s.pose, "under_")) && fig.anims[s.pose] != nil { // whatever hit it
+	if a == &s.foe && (s.pose == "air" || s.pose == "edge" || s.pose == "buried" || strings.HasPrefix(s.pose, "under_")) && fig.anims[s.pose] != nil { // whatever hit it
 		return loop(fig.anims[s.pose], s.now, 130*time.Millisecond)
 	}
 	if foe.Last.Reached() {

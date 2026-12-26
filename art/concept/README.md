@@ -12,3 +12,4 @@
 - `marrow.py`: die Bilder zum neunten Akt (Achtung, Spoiler: Martin nichts davon zeigen). Es braucht die Ebenen aus `python3 art/scene_bay.py`, die erst beim Einbau eingecheckt werden. Die Notizen dazu liegen ebenfalls im Projektordner.
 - `hill.py`: die Bilder zum zehnten Akt (Achtung, Spoiler: Martin nichts davon zeigen). Es braucht die Ebenen aus `python3 art/scene_picnic.py`, die erst beim Einbau eingecheckt werden. Die Notizen dazu liegen ebenfalls im Projektordner.
 - `laugh.py`: die Bilder zum elften Akt (Achtung, Spoiler: Martin nichts davon zeigen). Es braucht die Ebenen aus `python3 art/scene_guffaw.py`, die erst beim Einbau eingecheckt werden. Die Notizen dazu liegen ebenfalls im Projektordner.
+- `view.py`: die Bilder zum zwölften Akt (Achtung, Spoiler: Martin nichts davon zeigen). Es braucht die Ebenen aus `python3 art/scene_house.py`, die erst beim Einbau eingecheckt werden. Die Notizen dazu liegen ebenfalls im Projektordner.

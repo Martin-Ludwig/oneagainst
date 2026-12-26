@@ -11,7 +11,7 @@ from scene import noise
 from snow import WINTER, line
 
 MATS |= {k: WINTER[k] for k in ('cream', 'edge', 'crate', 'aqua', 'sun', 'candy', 'coat', 'air', 'soot', 'white', 'wood', 'shawl')} | {k: CAVE[k] for k in ('crystal', 'crystal2', 'lit', 'lit2', 'rock', 'dusk', 'throat')} | {
-    'plaster': ([hexc(x) for x in ('6c5470', 'a88c94', 'dcc0a8', 'fce8c4')], .1), 'tiles': ([hexc(x) for x in ('3c2c54', '5c4478', '80649c', 'b094c0')], .1), 'autumn': ([hexc(x) for x in ('5c3c3c', '946040', 'cc9048', 'f0c870')], .1), 'grove': ([hexc(x) for x in ('1c3c44', '305c50', '54845c', '94b070', 'c8d890')], .1)}
+    'plaster': ([hexc(x) for x in ('6c5470', 'a88c94', 'dcc0a8', 'fce8c4')], .1), 'tiles': ([hexc(x) for x in ('3c2c54', '5c4478', '80649c', 'b094c0')], .1), 'view': ([hexc(x) for x in ('58a8e0', '80c4f0', 'a8dcf8', 'd8f4ff')], 'glow'), 'autumn': ([hexc(x) for x in ('5c3c3c', '946040', 'cc9048', 'f0c870')], .1), 'grove': ([hexc(x) for x in ('1c3c44', '305c50', '54845c', '94b070', 'c8d890')], .1)}
 PLACES = dict(ship=(160, 112), corner=(62, 104), caves=(256, 94), hill=(172, 40), house=(116, 164))
 STOPS = dict(entrance=(232, 106), water=(276, 122), deep=(290, 82))      # where one can listen
 LOOP = [(62, 104), (84, 62), (128, 46), (172, 50), (216, 58), (256, 100), (232, 138), (180, 160), (116, 158), (74, 138)]
@@ -61,9 +61,19 @@ def checkered(state=0):
     return done(c)
 
 
-def number():
-    """One narrow house, and no light in it."""
-    c = canvas(28, 44, 26); c.hull((0, 9, 0), slab(4.4, 9, 4), 'plaster'); roof(c, 0, 18, 0, 5.4, 5, 6, 'tiles'); c.hull((0, 3.4, 4.2), slab(1.5, 3.4, .4), 'shawl'); [c.hull((x, y, 4.2), slab(1.1, 1.3, .4), 'soot') for x, y in ((-2.2, 10), (2.2, 10), (0, 15))]; c.hull((8, 4, 4), slab(.5, 4, .5), 'wood'); c.hull((8, 8.6, 4), slab(2, 1.5, 1.2), 'sun'); return done(c)
+def flat_crate():
+    """Very wide and quite flat. What is in it needs room to both sides."""
+    c = canvas(40, 18, -20); c.hull((0, 2.4, 0), slab(14, 2.4, 3.4, .3), 'crate'); [c.hull((x, 2.4, 3.5), slab(.8, 2.4, .4), 'edge') for x in (-12, -4, 4, 12)]; c.hull((0, 5.2, 0), slab(14.4, .5, 3.8), 'edge'); return done(c)
+
+
+def number(open_=None):
+    """One narrow house, and no light in it. open_: False, somebody lives there and has lit the lamps. True: its windows are open at the front and at the back, and the daylight falls through it."""
+    c = canvas(28, 44, 26); c.hull((0, 9, 0), slab(4.4, 9, 4), 'plaster'); roof(c, 0, 18, 0, 5.4, 5, 6, 'tiles'); c.hull((0, 3.4, 4.2), slab(1.5, 3.4, .4), 'shawl'); [c.hull((x, y, 4.2), slab(1.1, 1.3, .4), 'soot') for x, y in ((-2.2, 10), (2.2, 10), (0, 15))]; c.hull((8, 4, 4), slab(.5, 4, .5), 'wood'); c.hull((8, 8.6, 4), slab(2, 1.5, 1.2), 'sun')
+    if open_ is not None:
+        [c.hull((x, y, 4.5), slab(1.1, 1.3, .4), 'view' if open_ else 'air') for x, y in ((-2.2, 10), (2.2, 10), (0, 15))]
+        if open_: [c.hull((x + k * 2., y, 5.2), slab(.6, 1.3, .3), 'shawl', R=rot('y', 50 * k)) for x, y in ((-2.2, 10), (2.2, 10), (0, 15)) for k in (-1, 1)]
+        c.hull((-2.6, 23.6, -1), slab(.9, 2.2, .9), 'stone'); c.blob((-3.4, 28, -1), 1.3, 'white'); c.blob((-4.6, 31, -1), 1.7, 'white')
+    return done(c)
 
 
 def hill(lit):
@@ -94,7 +104,8 @@ def ringed(s, x, y, r, col='b0fcec'):
     yy, xx = np.mgrid[0:LAND, 0:W]; d = np.hypot(xx - x, (yy - y) * 1.9); [s.a.__setitem__(np.abs(d - q) < .75, s.a[np.abs(d - q) < .75] * .35 + rgb(col) / 255 * .65) for q in (r, r - 3.4)]
 
 
-def paint(open_way=True, oven=False, echo=False, picnic=0):
+def paint(open_way=True, oven=False, echo=False, picnic=0, view=None):
+    """view: None, nobody has knocked at Number 44 yet. False: the crate has come, and there is only fog behind the house. True: the windows are open."""
     yy, xx = np.mgrid[0:LAND, 0:W].astype(float); s = Map(); n, fine, broad = noise(LAND, W, 60, 4, 53), noise(LAND, W, 7, 2, 8), noise(LAND, W, 110, 3, 19); pick = lambda pal, v: np.array([rgb(c) for c in pal], float)[np.clip(v.astype(int), 0, len(pal) - 1)] / 255
     slope = np.gradient(n, axis=0) * 40 + np.gradient(n, axis=1) * 24; s.a = pick(('3c5c58', '547858', '749060', '9cac68', 'c8c47c', 'ecd898'), 2.6 - slope * 1.2 + fine * 1.3 + broad * 1.7 - .9)
     fields = np.floor((xx + 14 * n) / 22) * 7 + np.floor((yy * 1.3 + 12 * broad) / 20) * 13; f = (np.sin(fields * 3.7) > .55) & (n > .42); s.a[f] = pick(('b08850', 'd0a45c', 'ecc878'), 1.5 + np.sin((xx + yy * .5) * 1.6) + fine)[f]           # stubble, in rows
@@ -108,11 +119,11 @@ def paint(open_way=True, oven=False, echo=False, picnic=0):
         q = curve(p); e = ds(q); done_ = oven if k == 'corner' else echo
         for r, c in ((4.8, '5c4850'), (3.4, 'fff0c8' if open_way else 'b89878')): s.a[e < r] = rgb(c) / 255
         for x, y in q[8::11]: s.a[int(y):int(y) + 1, int(x):int(x) + 2] = rgb('d8a860') / 255
-    for p, k in ((LOOP[2:4], .5), (LOOP[7:9], .5))[1 if picnic else 0:]: q = curve(p); e = ds(q); m = (e < 4.2); s.a[m] = s.a[m] * .62                                                          # not open yet
+    for p, k in ((LOOP[2:4], .5), (LOOP[7:9], .5))[1 if picnic else 0:1 if view is not None else 2]: q = curve(p); e = ds(q); m = (e < 4.2); s.a[m] = s.a[m] * .62                                                          # not open yet
     for q in STOPS.values(): ringed(s, *q, 8.5)
     import ship
     img = ship.finish(ship.ship(ship.ORDER, turn=0, words=False)); im = green.Image.fromarray(img).resize((img.shape[1] // 5, img.shape[0] // 5), green.Image.BOX); a = np.array(im); a[..., 3] = np.where(a[..., 3] > 120, 255, 0); m = a[..., 3] > 0; rim = m & ~(np.roll(m, 1, 0) & np.roll(m, -1, 0) & np.roll(m, 1, 1) & np.roll(m, -1, 1)); a[rim, :3] = rgb('2c2440')
-    T = [(158, 116, (a, 30, (176 - 14) // 5), .3), (60, 104, bakery(oven), .4), (256, 92, cave(echo), .4), (174, 44, checkered(picnic), .3), (112, 160, number(), .4), (206, 90, hill(echo), .3), (272, 140, bridge(), .3)]
+    T = [(158, 116, (a, 30, (176 - 14) // 5), .3), (60, 104, bakery(oven), .4), (256, 92, cave(echo), .4), (174, 44, checkered(picnic), .3), (112, 160, number(view), .4), (206, 90, hill(echo), .3), (272, 140, bridge(), .3)]
     fixed = [(x, y) for x, y, *_ in T] + [(191, 127)]
     if not oven: T.append((184, 126, crate('oven'), .4))
     if not echo: T.append((198, 128, crate('echo'), .4))
@@ -127,9 +138,15 @@ def paint(open_way=True, oven=False, echo=False, picnic=0):
     if not oven:                                                                                                                                      # one cloud, and it stands over one house only
         for i in range(34): x, y = 40 + (i * 37) % 46, 66 + (i * 23) % 40; [s.a.__setitem__((y + j, x - j // 3), s.a[y + j, x - j // 3] * .4 + rgb('c8dcf8') / 255 * .6) for j in range(5)]
         s.put(cloud(), 62, 74, 0)
+    def fog(banks):
+        for i, (x, y, w, h) in enumerate(banks):
+            q = ((xx - x) / w) ** 2 + ((yy - y - 1.4 * np.sin(xx / 4 + i)) / h) ** 2 + .5 * (fine - .5); m = q < 1; s.a[m] = s.a[m] * .22 + rgb('ece8f0') / 255 * .78; e = m & (yy < y - .3 * h + 1.6 * np.sin(xx / 3.1 + i)); s.a[e] = s.a[e] * .4 + .6
+    if view is False: fog(((86, 147, 18, 6), (136, 144, 22, 6), (110, 137, 22, 7), (76, 156, 10, 4), (148, 154, 11, 4))); s.put(number(False), 112, 160, 0); s.put(flat_crate(), 138, 172, .4)     # it lies on both sides of the house and never in front of its face
+    if view: s.put(number(True), 112, 160, 0)                                                                                                          # the fog is gone, and the open windows are bright
     evening = np.interp(yy + (xx - 160) * .12, [0, LAND], [1.0, .80])[..., None]; s.a = s.a * evening * np.array([1.0, .93, .95])
     for x, y in ((92, 104), (212, 110), (40, 108), (140, 120)): s.glow(x, y, 15, 'ffc070', .40)
     s.glow(60, 100, 26, 'ffb860', .30 if not oven else .50); s.glow(158, 106, 30, 'ffc880', .22)
+    if view is not None: s.glow(112, 148, 20 if not view else 34, 'ffd890' if not view else 'c8ecff', .35)
     if echo: s.glow(256, 88, 34, '70f0dc', .50); s.glow(212, 74, 16, 'ffd070', .60); [ringed(s, 256, 92, q, '90f4e0') for q in (42,)]
     return s.a
 

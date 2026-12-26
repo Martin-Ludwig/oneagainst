@@ -54,6 +54,7 @@ const (
 type hud struct {
 	sheet, font, glow, skills, gear, vessel, parts, tin rl.Texture2D
 	hero, foe                                           watch
+	cups                                                rl.Texture2D            // of the house that falls
 	stillThere                                          rl.Texture2D            // the last slide of the story
 	galley                                              rl.Texture2D            // the souvenirs in the galley
 	stillOf                                             string                  // its name
@@ -63,6 +64,7 @@ type hud struct {
 	gallery                                             bool                    // an audience sits above the fight
 	greeting                                            bool                    // the name of a new foe is shown
 	hidden                                              bool                    // the foe does not let anybody see what it loads
+	catches                                             bool                    // the house falls, and her moves catch it
 	keys                                                bool                    // the player has keys, so they are written on the buttons
 }
 

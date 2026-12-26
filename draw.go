@@ -55,8 +55,8 @@ func draw(g *core.Game, view *scene, h *hud) {
 		h.shop(g, s, view)
 	case *core.QuestBoard:
 		h.quests(g, s, view)
-	case *core.Ants:
-		h.ants(g, s, view)
+	case *core.Neighbors:
+		h.neighbors(g, s, view)
 	case *core.Ship:
 		h.ship(g, s, view)
 	case *core.Map:

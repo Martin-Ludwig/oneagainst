@@ -53,10 +53,11 @@ func townOf(s *core.Spot) string {
 var changingMaps = []string{"depot", "august", openMap, coast, serious}
 
 // openMap is the one of them where the order is free: its pictures count in bits, and a
-// town of ants shows up when the story leads back there.
+// town of ants shows up when the story leads back there, and later there is fog around a
+// house or a view behind it.
 const openMap = "rounds"
 
-var openMaps = []string{"1", "2", "3", "1_ants", "3_ants", "5", "7"}
+var openMaps = []string{"1", "2", "3", "1_ants", "3_ants", "5", "7", "7_fog", "7_view"}
 
 // coast has a tower that gets painted between two trips, and two skies in the end.
 const coast = "bay"
@@ -71,10 +72,17 @@ func laughs(w *core.World, p *core.Profile) bool { return p.Freed(w) == len(w.Ar
 func mapOf(w *core.World, p *core.Profile) string {
 	name := "map_" + w.ID
 	if w.ID == openMap {
-		if n := p.Homes(w); n > 0 {
-			name += "_" + strconv.Itoa(n)
+		const ants, house = 2, 3 // of its areas
+		homes := p.Homes(w) &^ (1 << house)
+		if homes > 0 {
+			name += "_" + strconv.Itoa(homes)
 		}
-		if a := &w.Areas[len(w.Areas)-1]; p.Reached(a) && p.Homes(w) < 1<<(len(w.Areas)-1) {
+		switch a := &w.Areas[house]; {
+		case p.Ended(a):
+			name += "_view"
+		case p.Reached(a):
+			name += "_fog"
+		case p.Reached(&w.Areas[ants]) && homes < 1<<ants:
 			name += "_ants"
 		}
 		return name
@@ -147,6 +155,14 @@ func (s scenery) pictures() []string {
 	}
 	if s.crowd != "" {
 		names = append(names, s.crowd)
+	}
+	if len(s.hangs) > 0 {
+		names = append(names, "house")
+	}
+	for _, room := range [...]string{s.stairs, s.yard} {
+		if room != "" {
+			names = append(names, sceneries[room].pictures()...)
+		}
 	}
 	return names
 }

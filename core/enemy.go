@@ -112,6 +112,8 @@ func newEnemy(k EnemyKind, stage int, boss bool) Enemy {
 		e.Slosh = &Slosh{}
 	case k.asks:
 		e.Asking = &Asking{Clock: asksFirst, Age: time.Hour}
+	case k.tips:
+		e.House = &House{Tips: true, Lean: Forward}
 	case k.laughs:
 		e.Temper = &Temper{need: laughNeeds, laughs: true}
 	}
@@ -154,6 +156,9 @@ func (e *Enemy) act(dt time.Duration, hero *Fighter, rng *rand.Rand) {
 	}
 	if e.Whistle != nil {
 		e.Whistle.pass(dt)
+	}
+	if e.House != nil && e.House.Tips && e.sway(dt, hero) {
+		return
 	}
 	if e.Asleep > 0 {
 		e.nap(dt, hero)

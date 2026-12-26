@@ -12,10 +12,24 @@ type Sequel struct {
 	Scene Scene  // the arrival
 	Aim   string
 	Done  string // the aim after it
+
+	// Only where whoever lives there asks for something at once, and the end waits for it.
+	Wish string // the aim while the boss is beaten and the wish is not done
+	Home Scene  // the end
 }
 
 // area is the one that the act is about.
 func (s *Sequel) area() Area { return areaByID(s.Area) }
+
+// ends reports whether the end of the act can be told now, once.
+func (p *Profile) ends(s *Sequel) bool {
+	return s.Home.Key != "" && !p.saw(s.Home) && p.beaten(s.Area) && p.granted(s.Area)
+}
+
+// granted reports whether nobody who lives in an area of a sequel has a wish left.
+func (p *Profile) granted(area string) bool {
+	return !slices.ContainsFunc(worldByID(sequelTo(area).World).Host, func(q Quest) bool { return q.Area == area && !slices.Contains(p.Told, q.Key) })
+}
 
 func worldByID(id string) *World {
 	return &Worlds[slices.IndexFunc(Worlds, func(w World) bool { return w.ID == id })]
@@ -50,6 +64,12 @@ func (p *Profile) reached(a Area) bool {
 // Reached reports whether the act of an area has begun.
 func (p *Profile) Reached(a *Area) bool { return p.reached(*a) }
 
+// Ended reports whether the end of the act of an area was told.
+func (p *Profile) Ended(a *Area) bool {
+	s := sequelTo(a.ID)
+	return s != nil && s.Home.Key != "" && p.saw(s.Home)
+}
+
 // areas are those of a world that the story has come to.
 func (p *Profile) areas(w *World) []Area {
 	return slices.DeleteFunc(slices.Clone(w.Areas), func(a Area) bool { return !p.reached(a) })
@@ -69,13 +89,22 @@ func (w *World) first() []Area {
 }
 
 // begin is the step at which a sequel waits for the player to come along, nil if there
-// is none or if the rank is missing.
+// is none or if the rank is missing. The end of one is such a step as well.
 func (p *Profile) begin() *homeStep {
 	s := p.sequel()
-	if s == nil || p.reached(s.area()) || p.Rank < s.area().Rank {
+	switch {
+	case s == nil:
+		return nil
+	case p.ends(s):
+		return &homeStep{Spot: s.Area, Label: textVisit, Aim: s.Aim, Scene: func(*Profile) Scene { return s.Home }}
+	case p.reached(s.area()) || p.Rank < s.area().Rank:
 		return nil
 	}
-	return &homeStep{Spot: s.From, To: s.Area, Label: textGoAboard, Aim: s.Aim, Scene: func(*Profile) Scene { return s.Scene }}
+	label := textGoAboard
+	if s.From == s.Area {
+		label = textVisit
+	}
+	return &homeStep{Spot: s.From, To: s.Area, Label: label, Aim: s.Aim, Scene: func(*Profile) Scene { return s.Scene }}
 }
 
 // follows reports whether the story leads from w right to the next world.
