@@ -23,3 +23,9 @@ def face(mood):
         for u, v, r in ((6, 4.4, 3.4), (10.6, 3, 3), (15.2, 4, 3.6), (19, 6, 2.4)): a[(np.hypot(x - u, y - v) < r) & (y < 8)] = HEX('ffffff'); a[(np.hypot(x - u, y - v) < r) & (y > v + r * .3) & (y < 8)] = HEX('b8c0dc')
         p(['##   ', '#### ', ' ####', '  ## '], 5, 10); p(['   ##', ' ####', '#### ', ' ##  '], 14, 10); p(['   ####  ', '######## ', '##    ###', '       ##'], 7, 16)
     return a
+
+
+if __name__ == '__main__':                                                      # all four in a row, in the order of moodSigns in mood.go
+    import os
+    from PIL import Image
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'moods.png'); Image.fromarray(np.concatenate([face(m) for m in ('calm', 'half', 'glad', 'sour')], 1)).save(path, optimize=True)

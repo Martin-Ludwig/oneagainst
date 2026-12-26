@@ -4,9 +4,10 @@ serious  a fair in clear daylight where everything works and nobody screams. The
          and in the roller coaster they read the newspaper
 hats     lanes full of hat shops, narrow and crooked, where a laugh looks for hats that nobody wears any more
 
-The other roads: serious_drift is a serious crowd in front of whoever fights, hats_drift are hats on lines above them."""
-import sys
+The other roads: serious_drift is a serious crowd in front of whoever fights, hats_drift are hats on lines above them. hats_cloud is what giggles in the sky."""
+import os, sys
 import numpy as np
+from PIL import Image
 import scene_low as low
 from clock import drum
 from guffaw import FAIR, INK, facing, ring, stamp
@@ -308,11 +309,21 @@ def ground(place):
     keep = low.PLACES[place]; low.PLACES[place] = (*keep[:2], dict(serious='9c98a4', hats='7c6c90')[place], *keep[3:]); low.ground(place); low.PLACES[place] = keep
 
 
+def cloud():
+    """The laugh while it is still a cloud. It belongs to the sky: pale, without a line around it, and small."""
+    import oldlaugh
+    from scipy.ndimage import gaussian_filter
+    im = oldlaugh.draw(oldlaugh.frames()['cloud'][1])[0].astype(np.float32) / 255; a = im[..., 3] > .5; edge = a & (im[..., :3] @ np.array([.3, .59, .11], np.float32) < .42); col = im[..., :3] * .45 + np.array(hexc('f0e4fc')) / 255 * .55; inside = (a & ~edge).astype(np.float32)
+    col[edge] = (gaussian_filter(col * inside[..., None], (1.2, 1.2, 0)) / (gaussian_filter(inside, 1.2)[..., None] + 1e-3) * .86)[edge]; ys, xs = np.nonzero(a); out = np.dstack([col, a * .8])[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+    Image.fromarray((np.clip(out, 0, 1) * 255).round().astype(np.uint8)).save(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'hats_cloud.png'), optimize=True)
+
+
 if __name__ == '__main__':
     a = sys.argv[1:]
     for p in [x for x in a if x in ('serious', 'hats')] or ('serious', 'hats'):
-        for t in [x for x in a if x not in ('serious', 'hats')] or ['far', 'mid', 'ground', 'near', 'rays', 'drift']:
+        for t in [x for x in a if x not in ('serious', 'hats')] or ['far', 'mid', 'ground', 'near', 'rays', 'drift'] + ['cloud'] * (p == 'hats'):
             if t == 'far': dict(serious=far_serious, hats=far_hats)[p]()
+            elif t == 'cloud': cloud()
             elif t == 'drift': dict(serious=crowd, hats=lines)[p]()
             elif t == 'ground': ground(p)
             else: getattr(low, t)(p)

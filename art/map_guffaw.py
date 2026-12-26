@@ -120,4 +120,5 @@ def paint(open_way=True, laughing=False):
     return s.a
 
 
-FINDS = {}
+FINDS = dict(coaster=("....ooooo.....", "...oYYYYYo....", "..oYPPPPPYo...", "..oYPkkkPYo...", "..oYPPPPPYo...", "..oYPkkPPYo...", "...oYYYYYo....", "....ooooo.....", ".....obo......", ".....obo......", "....oobboo...."),
+             mirrors=("....ooooo.....", "..ooYYYYYoo...", ".oYYWWWWWYYo..", ".oYWGGWWGGYo..", "oYWGGWWGGGWYo.", "oYWGWWGGGWWYo.", "oYWWWGGGWWGYo.", ".oYWGGGWWGYo..", ".oYYGGWWGYYo..", "..ooYYYYYoo...", "....ooooo....."))

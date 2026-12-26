@@ -384,6 +384,8 @@ var Gems = []Gem{
 	{Set: setByID("shore"), Stone: "Milk Quartz", Talk: "White outside, and it will not say more.", Text: "Regen for %d second", Effect: Effect{Do: doApply, Status: Regen, Amount: 1, To: bySelf}},
 	{Set: setByID("paint"), Stone: "Tanzanite", Talk: "Blue, or not, ask me tomorrow.", Text: "%d shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 2, To: bySelf}},
 	{Set: setByID("picnic"), Stone: "Garnet", Talk: "It looks like jam and is not, I tried.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
+	{Set: setByID("fair"), Stone: "Rose Quartz", Talk: "It blushes when you praise it.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
+	{Set: setByID("jokes"), Stone: "Jasper", Talk: "It has a face if you look long enough.", Text: "%d energy", Effect: Effect{Do: doGainEnergy, Amount: 1}},
 }
 
 // The rules of the bar combat.
@@ -606,6 +608,7 @@ var sleepers = map[string]sleeper{
 	"shore_tea":       {[]Status{Regen}, "Heal 16."},
 	"shore_driftwood": {[]Status{Regen}, "Shield 8."},
 	"picnic_sandwich": {[]Status{Regen}, "Heal 22."},
+	"fair_popcorn":    {[]Status{Regen}, "Heal 17."},
 }
 
 // What goes first when only some can be removed.
@@ -662,6 +665,8 @@ var scoutLines = map[string]string{
 	"shore":     "I found the tin because it was not white.",
 	"paint":     "I have no word for the colour of this tin.",
 	"picnic":    "Six hundred ants carried the tin to me.",
+	"fair":      "I won the tin, and nobody clapped.",
+	"jokes":     "The tin giggled until I opened it.",
 }
 
 // packLots is the loot table of the booster packs: how many lots a skill of each kind
@@ -682,6 +687,7 @@ var rareSkills = []string{
 	"doors_load", "noses_drop", "july_flop",
 	"kitchen_iron", "crystal_geode",
 	"shore_wave", "paint_tins", "picnic_crown",
+	"fair_shoes", "jokes_cushion",
 }
 
 // Pieces is what the heroes wear, one piece for each skill of a loadout.
@@ -833,6 +839,7 @@ type Area struct {
 	Hall      bool        // it is fought before an audience, see Hall
 	Rescue    bool        // the finale of the first saga, see rescue
 	Lid       bool        // the finale on the market, see Lid
+	Moody     bool        // its foes have moods, see Temper
 	Search    bool        // one box has to be found before the first trip
 	Guests    []EnemyKind // old friends from other areas who fight here as well
 	Rules     []Rule      // that are stamped on the floor there, see Stamps
@@ -847,7 +854,7 @@ type Area struct {
 func (a Area) Reward() int { return a.Gold * challengeGold }
 
 // allAreas lists every area in the order they unlock.
-var allAreas = slices.Concat(homeAreas, depotAreas, augustAreas, roundsAreas, bayAreas, picnicAreas)
+var allAreas = slices.Concat(homeAreas, depotAreas, augustAreas, roundsAreas, bayAreas, picnicAreas, guffawAreas)
 
 // homeAreas are those of the first four worlds.
 var homeAreas = []Area{
@@ -1056,7 +1063,7 @@ var (
 	duskAreas  = allAreas[6:9:9]
 	lowAreas   = allAreas[9:13:13]
 	caseAreas  = allAreas[13:16:16]
-	Areas      = allAreas[:27:27]
+	Areas      = allAreas[:29:29]
 )
 
 // finds are what the bosses give back, in the order of the areas. Those of the first world
@@ -1097,7 +1104,7 @@ var finds = slices.Concat([]Part{
 		Speaker: "Miss Beige", Line: "Nobody laughs at you when you are beige."},
 	{Key: "file", Area: "office", Name: "File", Clue: "Page 13, the fee: This page has been removed.",
 		Speaker: "The Archivist", Line: "I had it in my left cheek, it is a bit damp."},
-}, depotFinds, augustFinds, roundsFinds, bayFinds, picnicFinds)
+}, depotFinds, augustFinds, roundsFinds, bayFinds, picnicFinds, guffawFinds)
 
 // Parts are those of them that the ship needs.
 var Parts = finds[:shipParts:shipParts]
@@ -1110,7 +1117,8 @@ var voices = []string{HeroName, PartnerName, textShip, TextTrader, TextSmith, te
 	"Little one", "Postmaster Snail", "Visitor",
 	"Baker", "Other baker", "Old Oven", "Echo", "Old woman",
 	"Mayor", "Painter", "Flag Bearer",
-	"Old king", "King Ant", "King Tofollow"}
+	"Old king", "King Ant", "King Tofollow",
+	"Clown", "Straight Man", "Old Laugh", "Giggles"}
 
 // prologueKey is how it is saved that the prologue was seen. When the prologue has
 // changed so much that old players should see it once more, it gets another number.
@@ -1282,7 +1290,7 @@ var evenings = append([]lineOfDay{
 	{Key: "any_jar", Lines: []string{"Tau: Can your arm open this jar?", "Riva: It can, but the jar has to ask."}, When: (*Profile).settled},
 	{Key: "any_socks", Lines: []string{"Tau: My socks were not broken.", "Riva: One of them looked a little thoughtful."}, When: (*Profile).settled},
 	{Key: "any_dishes", Lines: []string{"Tau: I will do the dishes today.", "Riva: You said the same on Tuesday."}, When: (*Profile).settled},
-}, slices.Concat(picnicEvenings, augustEvenings, roundsEvenings, bayEvenings)...)
+}, slices.Concat(guffawEvenings, picnicEvenings, augustEvenings, roundsEvenings, bayEvenings)...)
 
 // mornings say where the supplies come from.
 var mornings = append([]lineOfDay{
@@ -1297,7 +1305,7 @@ var mornings = append([]lineOfDay{
 	{Key: "morning_clock", Lines: []string{"Riva: I mended a clock, and they paid in food."}, When: (*Profile).settled},
 	{Key: "morning_thanks", Lines: []string{"Tau: Somebody I said yes to says thank you."}},
 	{Key: "morning_cold", Lines: []string{"Ship: This stood in front of both of your doors."}, Averse: true},
-}, slices.Concat(picnicMornings, augustMornings, roundsMornings, bayMornings)...)
+}, slices.Concat(guffawMornings, picnicMornings, augustMornings, roundsMornings, bayMornings)...)
 
 // halfABlanket is what the two of them look like after lostInARow lost runs.
 var halfABlanket = Slide{Key: "doze"}
@@ -1342,7 +1350,7 @@ var caseVisits = slices.Concat([]Scene{
 		{Key: "stove", Lines: []string{"Tau: What was on page 13?", "Riva: Soup recipes, mostly."}},
 		{Key: "stove", Lines: []string{"Tau: Can we cook one of them?", "Riva: I would like that very much."}},
 	}},
-}, depotVisits, augustVisits, roundsVisits, picnicVisits)
+}, depotVisits, augustVisits, roundsVisits, picnicVisits, guffawVisits)
 
 // The openings of the areas say who waits there, what they want and why there is a fight.
 var (
@@ -1487,6 +1495,7 @@ var outfits = []outfit{
 	{scene: echoHome.Key, figure: "partner_cave", hers: true},
 	{scene: bayEnding.Key, figure: "hero_skies"},
 	{scene: picnicHome.Key, figure: "hero_picnic"},
+	{scene: guffawEnding.Key, figure: "hero_tent"},
 }
 
 // duskArrival is the first flight to Long Dusk.
@@ -1943,6 +1952,7 @@ var greenSpots = []Spot{
 			{"shore", "Lookout: One star has no colour, or a new one."},
 			{"skies", "Trader: I sold a tin of Almost as nearly full."},
 			{"picnic", "Miller: A king came by and asked for nothing."},
+			{"jokes", "Smith: The baby laughs at my hat now."},
 			{"dawn", "Lookout: I saw your ship fly past the moon."},
 			{"dawn", "Smith: The baby waved at your ship."},
 			{"dawn", "Trader: Bring me something rare when you fly."},
@@ -1993,6 +2003,7 @@ var duskSpots = []Spot{
 		{"july", "Night Mayor: A whole July in one night, how rude."},
 		{"thaw", "Harbour Master: Somebody rented a room for a tan."},
 		{"skies", "Night Mayor: I always said that stripe was Almost."},
+		{"jokes", "Ringmaster: A clown wrote to me, and I laughed."},
 	}},
 	{Key: "pillow", Name: "Roof pillow", At: Point{282, 262}, Stop: &Stop{
 		Before: "shadow", At: Point{306, 276}, Touch: Point{290, 268}, Gold: 60,
@@ -2192,6 +2203,7 @@ var Worlds = []World{
 	august,
 	rounds,
 	bay,
+	guffaw,
 }
 
 // The boss rush, see rush.go.
@@ -2419,11 +2431,11 @@ var Regions = []Region{
 		{Key: "august", At: Point{72, 306}, Veil: "small"},
 		{Key: "rounds", At: Point{152, 186}, Veil: "moon"},
 		{Key: "bay", At: Point{238, 312}, Veil: "small"},
-		{At: Point{312, 150}, Veil: "small"},
+		{Key: "guffaw", At: Point{312, 150}, Veil: "small"},
 		{At: Point{352, 270}, Veil: "ring"},
 		{At: Point{456, 336}, Veil: "small"},
 		{At: Point{436, 166}, Veil: "moon"},
 		{At: Point{548, 246}, Veil: "small"},
 		{At: Point{580, 126}, Veil: "small"},
-	}, Sites: []Site{{World: "august", Planet: 0}, {World: "rounds", Planet: 1}, {World: "bay", Planet: 2}, {Planet: 3}, {Planet: 4}, {Planet: 5}, {Planet: 6}, {Planet: 7}, {Planet: 8}}},
+	}, Sites: []Site{{World: "august", Planet: 0}, {World: "rounds", Planet: 1}, {World: "bay", Planet: 2}, {World: "guffaw", Planet: 3}, {Planet: 4}, {Planet: 5}, {Planet: 6}, {Planet: 7}, {Planet: 8}}},
 }

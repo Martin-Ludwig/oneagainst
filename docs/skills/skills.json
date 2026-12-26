@@ -881,6 +881,24 @@
    "supplies": 9,
    "newVocabulary": [],
    "why": "Zehnter Akt: nur Daten."
+  },
+  {
+   "step": 28,
+   "set": "fair",
+   "rank": 19,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Elfter Akt, erstes Gebiet: nur Daten."
+  },
+  {
+   "step": 29,
+   "set": "jokes",
+   "rank": 19,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Elfter Akt, zweites Gebiet: nur Daten."
   }
  ],
  "sets": [
@@ -3160,6 +3178,162 @@
     ],
     "look": "Eine daumengroße Ameise mit Papierkrone auf einem umgedrehten Becher",
     "trick": "Er hebt immer Schwereres: im letzten Drittel stoppen"
+   }
+  },
+  {
+   "id": "fair",
+   "name": "Fair",
+   "playstyle": "Kleine Nummern, dann ein Trommelwirbel, dann der große Knall.",
+   "palette": [
+    "#F0C44C",
+    "#FFF4D0",
+    "#7CD8B8",
+    "#241830"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "fair_drumroll",
+      "fair_cannonball"
+     ],
+     "text": "Nach dem Trommelwirbel trifft die Kanone am härtesten"
+    },
+    {
+     "skills": [
+      "fair_popcorn",
+      "fair_cannonball"
+     ],
+     "text": "Das Popcorn zahlt einen Teil der Kanone"
+    },
+    {
+     "skills": [
+      "basic_heavy",
+      "fair_cannonball"
+     ],
+     "text": "Bei einem Gegner mit Rissen fliegt der Schuss tiefer hinein"
+    }
+   ],
+   "area": {
+    "id": "serious_fair",
+    "name": "Serious Fair",
+    "look": "Ein Jahrmarkt mit gebügelten Zelten, auf dem niemand lacht."
+   },
+   "enemies": [
+    {
+     "id": "squib",
+     "name": "Squib",
+     "hp": 105,
+     "power": 34,
+     "pauseMs": 550,
+     "skills": [
+      "basic_jab",
+      "fair_drumroll"
+     ],
+     "look": "Ein Knallfrosch aus gefaltetem Papier, der noch nie losgegangen ist",
+     "trick": "Kleine Treffer machen ihn fröhlich, dann bringt er doppeltes Gold"
+    },
+    {
+     "id": "custard_pie",
+     "name": "Custard Pie",
+     "hp": 130,
+     "power": 34,
+     "pauseMs": 600,
+     "skills": [
+      "fair_pins",
+      "fair_popcorn"
+     ],
+     "look": "Eine Sahnetorte mit dem Abdruck eines Gesichts",
+     "trick": "Heilt sich einmal: vorher schnell sein"
+    }
+   ],
+   "guests": [
+    "mirror_monkey",
+    "hat_rabbit"
+   ],
+   "boss": {
+    "id": "straight_man",
+    "name": "The Straight Man",
+    "hp": 290,
+    "power": 50,
+    "pauseMs": 500,
+    "skills": [
+     "basic_jab",
+     "basic_heavy"
+    ],
+    "look": "Ein Pinguin im Frack auf einer Trommel, gerade wie ein Ausrufezeichen",
+    "trick": "Er fragt etwas. Was in der Pause trifft, ist die Antwort"
+   }
+  },
+  {
+   "id": "jokes",
+   "name": "Jokes",
+   "playstyle": "Langsam erzählen, den Gegner aus dem Takt bringen, Gift wirken lassen.",
+   "palette": [
+    "#A898E0",
+    "#F4ECFF",
+    "#F0C44C",
+    "#241830"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "jokes_pun",
+      "jokes_cushion"
+     ],
+     "text": "Beide geben Gift, und es sammelt sich"
+    },
+    {
+     "skills": [
+      "jokes_clap",
+      "jokes_pun"
+     ],
+     "text": "Der langsame Applaus bezahlt den schlechten Witz"
+    },
+    {
+     "skills": [
+      "jokes_beard",
+      "picnic_basket"
+     ],
+     "text": "Hinter dem Bart trifft der Korb härter"
+    }
+   ],
+   "area": {
+    "id": "hat_alley",
+    "name": "Echo of a Laugh",
+    "look": "Eine Gasse voller Hutläden, in der ein altes Lachen hängt."
+   },
+   "enemies": [
+    {
+     "id": "old_joke",
+     "name": "Old Joke",
+     "hp": 140,
+     "power": 32,
+     "pauseMs": 750,
+     "skills": [
+      "jokes_clap",
+      "jokes_beard"
+     ],
+     "look": "Ein alter Narr mit sehr langem Bart",
+     "trick": "Rollt sich in den Bart: ärgern, dann fällt der Schutz"
+    }
+   ],
+   "guests": [
+    "squib",
+    "card_shark",
+    "ticket_man"
+   ],
+   "boss": {
+    "id": "old_laugh",
+    "name": "The Old Laugh",
+    "hp": 280,
+    "power": 46,
+    "pauseMs": 450,
+    "skills": [
+     "basic_jab",
+     "basic_heavy"
+    ],
+    "look": "Ein rundes, altes Lachen mit Hut und Weste",
+    "trick": "Hat selbst Launen, und ab der Hälfte ist alles umgekehrt"
    }
   }
  ],
@@ -11551,6 +11725,456 @@
      "follow": null,
      "impact": "Eine gelbe Papierkrone sinkt von oben und leuchtet kurz auf.",
      "icon": "A crown cut from yellow paper."
+    }
+   ]
+  },
+  {
+   "id": "fair_pins",
+   "set": "fair",
+   "name": "Juggling Pins",
+   "slot": "auto",
+   "text": "Three pins, 4, 4 and 9.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Juggling Pins",
+     "chargeMs": 350,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 4
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Eine Keule dreht sich einmal und tippt den Gegner an.",
+     "icon": "A juggling pin spinning in the air."
+    },
+    {
+     "name": "Second Pin",
+     "chargeMs": 350,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 4
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Die zweite kommt, bevor die erste gelandet ist.",
+     "icon": "Two juggling pins crossing in the air."
+    },
+    {
+     "name": "All the Pins",
+     "chargeMs": 600,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 9
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Alle Keulen landen auf einmal, eine rollt weg.",
+     "icon": "Four juggling pins falling in a heap."
+    }
+   ]
+  },
+  {
+   "id": "fair_popcorn",
+   "set": "fair",
+   "name": "Popcorn",
+   "slot": "heal",
+   "text": "Heal 17. Regen for 5 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Popcorn",
+     "chargeMs": 800,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 17
+      },
+      {
+       "do": "apply",
+       "status": "regen",
+       "amount": 5,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "gain_energy",
+        "amount": 2
+       }
+      ],
+      "text": "Any other skill gives 2 energy."
+     },
+     "impact": "Körner springen aus der Tüte, eins nach dem anderen.",
+     "icon": "A striped paper bag full of popcorn."
+    }
+   ]
+  },
+  {
+   "id": "fair_cannonball",
+   "set": "fair",
+   "name": "Cannonball",
+   "slot": "free",
+   "text": "Somebody flies out of the cannon for 36.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Cannonball",
+     "chargeMs": 1300,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 36
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "cracked",
+        "amount": 2,
+        "to": "foe"
+       }
+      ],
+      "text": "A hit gives the foe 2 Cracked."
+     },
+     "impact": "Eine bunte Kanone knallt, etwas Rundes fliegt durchs Bild.",
+     "icon": "A fairground cannon with a round ball leaving it.",
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "cracked",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "If the foe is Cracked, 8 more damage."
+     }
+    }
+   ]
+  },
+  {
+   "id": "fair_drumroll",
+   "set": "fair",
+   "name": "Drum Roll",
+   "slot": "free",
+   "text": "Gain 3 Rage.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 8,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Drum Roll",
+     "chargeMs": 500,
+     "energy": -1,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "rage",
+       "amount": 3,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 20
+       }
+      ],
+      "text": "A hit does 20 more."
+     },
+     "impact": "Zwei Stöcke wirbeln, bis die Luft zittert.",
+     "icon": "A drum with two sticks over it."
+    }
+   ]
+  },
+  {
+   "id": "fair_shoes",
+   "set": "fair",
+   "name": "Big Shoes",
+   "slot": "free",
+   "text": "Shield 18.",
+   "passive": null,
+   "lasting": {
+    "trigger": "always",
+    "seconds": 0,
+    "if": null,
+    "effects": [
+     {
+      "do": "modify",
+      "stat": "damage_taken",
+      "amount": -10
+     }
+    ],
+    "text": "You take 10% less damage."
+   },
+   "cooldown": 10,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Big Shoes",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 18,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Zwei riesige Schuhe stellen sich davor.",
+     "icon": "A pair of very large clown shoes."
+    }
+   ]
+  },
+  {
+   "id": "jokes_clap",
+   "set": "jokes",
+   "name": "Slow Clap",
+   "slot": "auto",
+   "text": "One slow clap for 12, and it gives 2 energy.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Slow Clap",
+     "chargeMs": 1000,
+     "energy": 2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 12
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Zwei Hände, eine lange Pause, ein Klatscher.",
+     "icon": "Two hands just before they meet."
+    }
+   ]
+  },
+  {
+   "id": "jokes_beard",
+   "set": "jokes",
+   "name": "Long Beard",
+   "slot": "heal",
+   "text": "Heal 16. Shield 12.",
+   "passive": null,
+   "lasting": {
+    "trigger": "interval",
+    "seconds": 3,
+    "if": null,
+    "effects": [
+     {
+      "do": "heal",
+      "amount": 2
+     }
+    ],
+    "text": "Heals 2 every 3 seconds."
+   },
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Long Beard",
+     "chargeMs": 900,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 16
+      },
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 12,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein weißer Bart rollt sich einmal um den Helden.",
+     "icon": "A long white beard, curled up at the end."
+    }
+   ]
+  },
+  {
+   "id": "jokes_pun",
+   "set": "jokes",
+   "name": "Bad Pun",
+   "slot": "free",
+   "text": "Hit for 22 and 3 Poison.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Bad Pun",
+     "chargeMs": 1100,
+     "energy": -5,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 22
+      },
+      {
+       "do": "apply",
+       "status": "poison",
+       "amount": 3,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "A hit does 8 more."
+     },
+     "impact": "Eine Sprechblase kippt um und fällt auf den Gegner.",
+     "icon": "A heavy speech bubble that is falling over."
+    }
+   ]
+  },
+  {
+   "id": "jokes_honk",
+   "set": "jokes",
+   "name": "Honk",
+   "slot": "free",
+   "text": "Interrupts at once.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Honk",
+     "chargeMs": 0,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "interrupt"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 8,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives 8 Shield."
+     },
+     "impact": "Eine Hupe, sehr nah am Ohr.",
+     "icon": "A brass horn with a rubber ball."
+    }
+   ]
+  },
+  {
+   "id": "jokes_cushion",
+   "set": "jokes",
+   "name": "Rude Cushion",
+   "slot": "free",
+   "text": "Shield 16.",
+   "passive": null,
+   "lasting": {
+    "trigger": "hit_taken",
+    "seconds": 3,
+    "if": null,
+    "effects": [
+     {
+      "do": "apply",
+      "status": "poison",
+      "amount": 1,
+      "to": "foe"
+     }
+    ],
+    "text": "Whoever hits you gets 1 Poison, every 3 seconds."
+   },
+   "cooldown": 10,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Rude Cushion",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 16,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein Kissen bläst sich auf und wartet.",
+     "icon": "A round rubber cushion with a small neck."
     }
    ]
   }

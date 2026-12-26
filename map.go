@@ -35,7 +35,7 @@ func (h *hud) worldMap(g *core.Game, m *core.Map, view *scene) {
 		hush := rl.Color{R: 198, G: 194, B: 212, A: 255} // signs and hero come first
 		rl.DrawTexturePro(t, rl.Rectangle{Width: screenWidth / 2, Height: mapLand}, rl.Rectangle{Width: screenWidth, Height: mapHeight}, rl.Vector2{}, 0, hush)
 		h.openRoad(t, m, rl.Color{R: 236, G: 230, B: 236, A: 255})
-		h.mapLife(t, m.World, now)
+		h.mapLife(t, m.World, p, now)
 		for _, s := range m.Spots {
 			if p.Spot(s) == core.SpotShut { // what stands there lies in the dark
 				drawAround(view.shadow, float32(s.At.X), float32(s.At.Y)-14, 150, 130, 0, white(0.85))
@@ -153,6 +153,12 @@ var mapLives = map[string]struct {
 			{512, 180, 130, 0.3, rl.Color{R: 150, G: 240, B: 225, A: 255}},
 		},
 	},
+	"guffaw": { // the tent and the hat with its lamps
+		lights: []mapLight{
+			{188, 150, 120, 0.3, rl.Color{R: 255, G: 224, B: 150, A: 255}},
+			{490, 170, 120, 0.4, rl.Color{R: 224, G: 200, B: 255, A: 255}},
+		},
+	},
 	"bay": { // the lighthouse, and the windows of the town
 		lights: []mapLight{
 			{132, 92, 110, 0.35, rl.Color{R: 255, G: 224, B: 150, A: 255}},
@@ -206,9 +212,13 @@ type mapLight struct {
 }
 
 // mapLife draws what moves on the map. The mill turns although there is no wind.
-func (h *hud) mapLife(t rl.Texture2D, w *core.World, now float32) {
+func (h *hud) mapLife(t rl.Texture2D, w *core.World, p *core.Profile, now float32) {
 	if at, ok := mapAxles[w.ID]; ok {
-		stampMap(t, mapTurns[int(now*6)%len(mapTurns)], at.X*pixel, at.Y*pixel, false, rl.White)
+		turn := int(now * 6)
+		if w.ID == serious && !laughs(w, p) { // nobody there wants to be carried away
+			turn = 0
+		}
+		stampMap(t, mapTurns[turn%len(mapTurns)], at.X*pixel, at.Y*pixel, false, rl.White)
 	}
 	life := mapLives[w.ID]
 	for _, top := range life.smoke {

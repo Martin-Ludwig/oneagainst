@@ -110,6 +110,10 @@ func newEnemy(k EnemyKind, stage int, boss bool) Enemy {
 		e.Flag = &Flag{}
 	case k.sloshes:
 		e.Slosh = &Slosh{}
+	case k.asks:
+		e.Asking = &Asking{Clock: asksFirst, Age: time.Hour}
+	case k.laughs:
+		e.Temper = &Temper{need: laughNeeds, laughs: true}
 	}
 	if k.answer != nil {
 		e.answer, e.even = k.answer.ID, true
@@ -141,6 +145,12 @@ func (e *Enemy) act(dt time.Duration, hero *Fighter, rng *rand.Rand) {
 		e.fly(dt, hero)
 	case e.Slosh != nil:
 		e.slosh(dt, hero)
+	case e.Asking != nil:
+		if e.ask(dt, hero); !hero.Alive() || !e.Alive() {
+			return
+		}
+	case e.Temper != nil:
+		e.brood(dt, hero)
 	}
 	if e.Whistle != nil {
 		e.Whistle.pass(dt)

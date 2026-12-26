@@ -74,7 +74,7 @@ def squibs(): line_up(f'{OUT}/squib.png', [[('calm', of('squib', 'calm')), ('win
 
 def foes():
     A = [('stands', 'calm', 1), ('wind', 'wind', 3), ('blow', 'slash', 0), ('other hand', 'stab', 0), ('raise', 'raise', 3), ('hurt', 'hurt', 0), ('done', 'down', 3)]
-    line_up(f'{OUT}/gegner.png', [[(f'Custard Pie {t}' if i == 0 else t, of('custardpie', a, j)) for i, (t, a, j) in enumerate(A)], [('Highest Pie', of('custardpie', 'calm', big=1.)), ('Oldest Joke', of('oldjoke', 'calm', big=1.)), ('shield', of('oldjoke', 'guard', 2))], [(f'Old Joke {t}' if i == 0 else t, of('oldjoke', a, j)) for i, (t, a, j) in enumerate(A)]], back=BACK, width=2100)
+    line_up(f'{OUT}/gegner.png', [[(f'Custard Pie {t}' if i == 0 else t, of('custardpie', a, j)) for i, (t, a, j) in enumerate(A)], [('Highest Pie', of('custardpie', 'calm', big=1.)), ('Oldest Joke', of('oldjoke', 'calm', big=1.)), ('shield', of('oldjoke', 'calm', 2, roll=1.))], [(f'Old Joke {t}' if i == 0 else t, of('oldjoke', a, j)) for i, (t, a, j) in enumerate(A)]], back=BACK, width=2100)
 
 
 def people():
