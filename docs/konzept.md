@@ -163,6 +163,7 @@ Dazu gehören Bilder: die Karte (ein Maler wie `art/map_dusk.py`, angemeldet in 
 - `pair.go` zeigt es: Wer am Zug ist, tritt nach vorn, der andere wartet dahinter. Köpfe auf den Knöpfen und an der Ausrüstung sagen, wem etwas gehört. Tau schießt bei den Zügen in `shots`, sonst kämpft er mit dem Dolch. Riva hebt den Schild bei allem, was den Gegner nicht trifft, sonst zerlegt sich ihr Unterarm in Kettenglieder und schlägt zu, oder sie streckt die Hand aus.
 - Gezeichnet in `art/hero.py` und `art/partner.py` auf demselben Gerüst (`art/rig.py`). Neue Kleidung heißt: andere Farben in `MATS` und andere Teile in `dress`. Rot bleibt immer dabei. Tau trägt zwei Patronen im Haar. Vorgaben für Riva: Hand statt Kanonenarm, keine Brille, kein Scannen, keine Lichtfäden, keine lose Kette.
 - `art/shots/duo.js` geht es durch.
+- **App-Icon** (`art/icon.py`, schreibt `web/icons/`): beide vor der Morgensonne, dahinter das rote Tuch. Es benutzt dieselben Figuren, nach einer neuen Kleidung also neu erzeugen. `icon-maskable.png` hat mehr Rand, weil Android daraus Kreise und andere Formen schneidet. Ansehen: `python3 art/icon.py <Bild>`.
 
 **Ausrüstung und Einprägen (seit 0.16.0):** Skills kommen aus der Ausrüstung. Jedes Stück nimmt eine Art Skill auf und bringt eine kleine Eigenschaft mit, die immer wirkt und die der Schmied verstärkt. Reihenfolge wie die Knöpfe im Kampf:
 
