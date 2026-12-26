@@ -63,7 +63,7 @@ var blueSkills = []*Skill{
 }
 
 // oldBlue is a sky that came home to a town with another one.
-var oldBlue = EnemyKind{ID: "old_blue", Name: "Old Blue", HP: 215, Power: 48, Pause: 500 * time.Millisecond, own: blueSkills, sloshes: true}
+var oldBlue = EnemyKind{ID: "old_blue", Name: "Old Blue", HP: 205, Power: 46, Pause: 500 * time.Millisecond, own: blueSkills, sloshes: true}
 
 // raincoat has a helmet that comes from Midnight.
 var raincoat = func() EnemyKind {
@@ -107,10 +107,10 @@ var bayAreas = []Area{
 			"The Lighthouse Painter: Not while I can hold a brush.",
 		}, Challenges: []Challenge{
 			{"boss", Goal{"Beat the Painter", (*Run).won, noStatus}},
-			{"dry", rubPaint(5, "the Painter")},
+			{"dry", rubPaint(7, "the Painter")},
 			{"perfects", perfectsInARow(12)},
-			{"healthy", winHealthy(75)},
-			{"time", winWithin(80 * time.Second)},
+			{"healthy", winHealthy(90)},
+			{"time", winWithin(65 * time.Second)},
 		}},
 	{Set: setByID("paint"), After: "shore", Quest: "ripples", Forks: bayForks("Dry", "Wet"),
 		Supplies: 9, Stages: 10, Gold: 33, Opening: paintOpening, Guests: []EnemyKind{
@@ -123,7 +123,7 @@ var bayAreas = []Area{
 			"The Flag Bearer: You pass when this flag comes down.",
 		}, Challenges: []Challenge{
 			{"boss", beatBoss("Flag Bearer")},
-			{"flag", lowerFlag(3)},
+			{"flag", lowerFlag(4)},
 			{"perfects", perfectsInARow(14)},
 			{"unhurt", unhurtFight()},
 			{"stops", stopBigMoves(5)},
@@ -162,7 +162,7 @@ var twoSkies = Area{
 		{"waves", catchWaves(3, "Old Blue")},
 		{"noheal", winWithoutHealing()},
 		{"healthy", winHealthy(60)},
-		{"time", winWithin(35 * time.Second)},
+		{"time", winWithin(28 * time.Second)},
 	},
 }
 
@@ -305,3 +305,24 @@ var (
 		{Key: "morning_painted", World: "bay", Lines: []string{"Mayor: We painted your breakfast, it is safe."}},
 	}
 )
+
+// CoastLooks are the pictures that the map of the coast has besides the first one.
+const CoastLooks = 5
+
+// Coast says which of them fits: the line on the lighthouse climbs, the painter and the
+// flag give in, and in the end mornings are blue and evenings are not.
+func (p *Profile) Coast() int {
+	switch {
+	case p.beaten("skies") && p.Day.Trips == TripsPerDay-1:
+		return 5
+	case p.beaten("skies"):
+		return 4
+	case p.beaten("paint"):
+		return 3
+	case p.beaten("shore"):
+		return 2
+	case p.Trips["shore"] >= lineRises:
+		return 1
+	}
+	return 0
+}

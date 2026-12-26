@@ -10715,7 +10715,7 @@
    "set": "shore",
    "name": "Wet Slap",
    "slot": "auto",
-   "text": "Two wet slaps, 6 and then 9.",
+   "text": "Two wet slaps, 7 and then 11.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -10729,7 +10729,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 6
+       "amount": 7
       }
      ],
      "bonus": [],
@@ -10739,13 +10739,13 @@
     },
     {
      "name": "Back Again",
-     "chargeMs": 800,
+     "chargeMs": 700,
      "energy": 1,
      "big": false,
      "effects": [
       {
        "do": "damage",
-       "amount": 9
+       "amount": 11
       }
      ],
      "bonus": [],
@@ -10760,10 +10760,10 @@
    "set": "shore",
    "name": "Tea Break",
    "slot": "heal",
-   "text": "Heal 10, then 2 HP each second for 4 seconds.",
+   "text": "Heal 16, then 2 HP each second for 5 seconds.",
    "passive": null,
    "lasting": null,
-   "cooldown": 10,
+   "cooldown": 9,
    "combo": "loop",
    "stages": [
     {
@@ -10774,12 +10774,12 @@
      "effects": [
       {
        "do": "heal",
-       "amount": 10
+       "amount": 16
       },
       {
        "do": "apply",
        "status": "regen",
-       "amount": 4,
+       "amount": 5,
        "to": "self"
       }
      ],
@@ -10805,7 +10805,7 @@
    "set": "shore",
    "name": "High Wave",
    "slot": "free",
-   "text": "A wave breaks for 26.",
+   "text": "A wave breaks for 29.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -10819,7 +10819,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 26
+       "amount": 29
       }
      ],
      "bonus": [],
@@ -10934,7 +10934,7 @@
    "set": "shore",
    "name": "Undertow",
    "slot": "free",
-   "text": "Hit for 6. Slow for 3 seconds.",
+   "text": "Hit for 12. Slow for 3 seconds.",
    "passive": null,
    "lasting": null,
    "cooldown": 5,
@@ -10948,7 +10948,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 6
+       "amount": 12
       },
       {
        "do": "apply",
@@ -11038,7 +11038,7 @@
    "set": "paint",
    "name": "Touch Up",
    "slot": "heal",
-   "text": "Heal 16.",
+   "text": "Heal 21.",
    "passive": null,
    "lasting": {
     "trigger": "early_finish",
@@ -11065,7 +11065,7 @@
      "effects": [
       {
        "do": "heal",
-       "amount": 16
+       "amount": 21
       }
      ],
      "bonus": [],
@@ -11208,7 +11208,7 @@
    "set": "paint",
    "name": "Palette Knife",
    "slot": "free",
-   "text": "Hit for 9.",
+   "text": "Hit for 13.",
    "passive": null,
    "lasting": null,
    "cooldown": 4,
@@ -11222,7 +11222,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 9
+       "amount": 13
       }
      ],
      "bonus": [],

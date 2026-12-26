@@ -30,7 +30,7 @@ GEMS = {'amber': ramp('7a3208', 'c8641a', 'ffa437', 'ffd070', 'fff3c4'), 'ruby':
         'crystal': ramp('5878a8', '94bcdc', 'd4f0fc', 'ffffff', 'ffffff'), 'coral': ramp('7c2418', 'c84c28', 'f8844c', 'ffb888', 'fff0e0'),
         'citrine': ramp('705010', 'b8941c', 'f0dc50', 'fcf8a4', 'ffffff'),
         'sunstone': ramp('5c1c3c', 'c84c5c', 'ff9c58', 'ffe088', 'ffffff'), 'agate': ramp('402c5c', '8c5c94', 'f0dce8', '94c4c8', 'fffcf4'),
-        'milk': ramp('8c7c94', 'd0c4cc', 'fcf4ec', 'fffcf4', 'ffffff'), 'tanzanite': ramp('1c1450', '4430a0', '6c64dc', 'a8b8fc', 'f0f4ff'),
+        'quartz': ramp('6c6474', 'b4a8ac', 'ece4dc', 'fffcf4', 'ffffff'), 'tanzanite': ramp('2c2054', '5444a0', '7c70d4', 'b8a4ec', 'f0ecff'),
         'garnet': ramp('3c0818', '7c1830', 'b83848', 'ec7c70', 'ffd8c8'),
         'none': ramp('1c1626', '282036', '342a46', '443858', '5a4c70')}
 MATS = dict(champion.MATS, groove=(ramp('2c3454', '4c5a80', '7484a8'), .2), silver=(ramp('3c3a54', '6a6a8a', 'a4a6c0', 'd8dae6', 'ffffff'), .6),

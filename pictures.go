@@ -50,13 +50,16 @@ func townOf(s *core.Spot) string {
 }
 
 // changingMaps are the worlds whose map looks different after everything that was brought back.
-var changingMaps = []string{"depot", "august", openMap}
+var changingMaps = []string{"depot", "august", openMap, coast}
 
 // openMap is the one of them where the order is free: its pictures count in bits, and a
 // town of ants shows up when the story leads back there.
 const openMap = "rounds"
 
 var openMaps = []string{"1", "2", "3", "1_ants", "3_ants", "5", "7"}
+
+// coast has a tower that gets painted between two trips, and two skies in the end.
+const coast = "bay"
 
 // mapOf names the map of a world as it looks now.
 func mapOf(w *core.World, p *core.Profile) string {
@@ -67,6 +70,12 @@ func mapOf(w *core.World, p *core.Profile) string {
 		}
 		if a := &w.Areas[len(w.Areas)-1]; p.Reached(a) && p.Homes(w) < 1<<(len(w.Areas)-1) {
 			name += "_ants"
+		}
+		return name
+	}
+	if w.ID == coast {
+		if n := p.Coast(); n > 0 {
+			name += "_" + strconv.Itoa(n)
 		}
 		return name
 	}
@@ -86,7 +95,11 @@ func mapsOf(w *core.World) []string {
 			}
 			return names
 		}
-		for i := range len(w.Areas) + 1 {
+		last := len(w.Areas) + 1
+		if w.ID == coast {
+			last = core.CoastLooks
+		}
+		for i := range last {
 			names = append(names, "map_"+w.ID+"_"+strconv.Itoa(i+1))
 		}
 	}
@@ -105,6 +118,9 @@ func (s scenery) pictures() []string {
 	if s.freed {
 		names = append(names, s.layers+"_home_far")
 	}
+	if s.blue != "" {
+		names = append(names, s.blue)
+	}
 	if s.drift.ground != "" {
 		names = append(names, s.drift.ground)
 	}
@@ -120,12 +136,15 @@ func (s scenery) pictures() []string {
 // extras are the other figures of a boss: what it looks like in another form, or what
 // belongs to it.
 var extras = map[string][]string{"The Surveyor": {"surveyor_short"}, "The Archivist": {"cabinet"},
-	"The Packer":      {"packer_3", "packer_2", "packer_1", "packer_0"},
-	"The Stopper":     {"stopper_leak"},
-	"The Claimant":    {"claimant_3", "claimant_2", "claimant_1", "claimant_0"},
-	"The Nose Dealer": {"nosedealer_4", "nosedealer_3", "nosedealer_2", "nosedealer_1", "nosedealer_0"},
-	"Nana Flake":      {"summerbox"},
-	"The Old Oven":    {"oven_1", "oven_2", "oven_3", "oven_4"},
+	"The Packer":             {"packer_3", "packer_2", "packer_1", "packer_0"},
+	"The Stopper":            {"stopper_leak"},
+	"The Claimant":           {"claimant_3", "claimant_2", "claimant_1", "claimant_0"},
+	"The Nose Dealer":        {"nosedealer_4", "nosedealer_3", "nosedealer_2", "nosedealer_1", "nosedealer_0"},
+	"Nana Flake":             {"summerbox"},
+	"The Lighthouse Painter": {"lightpainter_1", "lightpainter_2", "lightpainter_3", "lightpainter_4"},
+	"The Flag Bearer":        {"flagbearer_3", "flagbearer_2", "flagbearer_1", "flagbearer_0"},
+	"Old Blue":               {"oldblue_1", "oldblue_2"},
+	"The Old Oven":           {"oven_1", "oven_2", "oven_3", "oven_4"},
 }
 
 // figuresOf names everybody who lives in an area.

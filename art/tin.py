@@ -119,6 +119,8 @@ LIDS = {
     'kitchen': ('5c4438 947860 ccb48c ecdcb4 fcf4d8 ffffff', R('5c1c10 944018 d07028 f0a048 ffcc80 fff0cc')),
     'crystal': ('241848 402c78 6448ac 947cdc c4b4f8 ece4ff', R('0c4450 188088 40bcb8 8cecdc d8fff4 ffffff')),
     'picnic': ('7c4460 a86484 d08ca0 ecb0bc f8ccd0 fff0ec', R('5c3418 8c5c28 c08c40 e4bc68 f8e0a0 fffce0')),
+    'shore': ('746878 a4989c d0c4b8 ece2d0 faf4e6 ffffff', R('30243a 4c3a50 6c586c 94828e bcb0b2 e4ecd8')),
+    'paint': ('30243a 4c3a50 6a566c 8a7888 aea0aa d8dccc', BRASS),
     '': ('2a2c34 444850 646a72 868e94 aab2b4 dce2e0', TIN),
 }
 
@@ -291,7 +293,19 @@ def tuned(u, v):
     return '3c2c74', [(hum, '80e8dc'), (m, '58d0c8'), (m & (u > 0), 'c8fff4'), (m & (u < -2.8), '2494a0')]
 
 
-STICKERS = {'picnic': carrier, 'kitchen': two_loaves, 'crystal': tuned, 'doors': doorway, 'noses': nose, 'july': shade, 'parcel': tentacle, 'mail': asleep, 'freight': barrel, 'square': ruler, 'alley': bucket, 'office': stamped, 'basic': hopper, 'fire': flame, 'wild': paw, 'ritual': bell, 'clockwork': cog, 'neon': bolt, 'shadow': nightcap, 'illusion': mask, 'mesmer': bubble, 'forest': mushroom, 'earth': shovel, 'frost': flake, 'storm': umbrella, '': smile}
+def almost_there(u, v):
+    """A line on a lighthouse: somebody has come this far."""
+    w = 4.4 + v * .16; tower = (abs(u) < w) & (v > -8) & (v < 11); sea = v > 9 + .9 * np.sin(u / 1.8)
+    return 'ddd0c0', [(tower, 'fffaf0'), (tower & (v > 1 + .8 * np.sin(u * 1.6)), '806a82'), ((abs(u) < 2.8) & (v > -12) & (v <= -8), 'f4c050'), (((u / 4.2) ** 2 + ((v + 11.6) / 2.4) ** 2 < 1) & (v < -11.4), '5c4864'), (sea, '9c8c98')]
+
+
+def brushed(u, v):
+    """One broad stroke, and it runs."""
+    s = seg(u, v, (-9, 1), (9, -4), 5.2); run = [seg(u, v, (x, 2), (x, y), 1.1) for x, y in ((-7, 10), (-1, 7), (5, 11))]
+    return 'f0e4d0', [*((r, '806a82') for r in run), (s, '806a82'), (seg(u, v, (-9, -1), (8, -5.6), 1), 'c8ccb8')]
+
+
+STICKERS = {'picnic': carrier, 'shore': almost_there, 'paint': brushed, 'kitchen': two_loaves, 'crystal': tuned, 'doors': doorway, 'noses': nose, 'july': shade, 'parcel': tentacle, 'mail': asleep, 'freight': barrel, 'square': ruler, 'alley': bucket, 'office': stamped, 'basic': hopper, 'fire': flame, 'wild': paw, 'ritual': bell, 'clockwork': cog, 'neon': bolt, 'shadow': nightcap, 'illusion': mask, 'mesmer': bubble, 'forest': mushroom, 'earth': shovel, 'frost': flake, 'storm': umbrella, '': smile}
 
 
 def lid(name):

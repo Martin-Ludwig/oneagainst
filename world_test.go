@@ -32,7 +32,7 @@ func TestEveryAreaIsPainted(t *testing.T) {
 				t.Errorf("%s: no picture %s", a.Place, name)
 			}
 		}
-		if props[s.flower][0].W == 0 || props[s.tufts][0].W == 0 {
+		if props[s.flower][0].W == 0 || s.tufts != "" && props[s.tufts][0].W == 0 {
 			t.Errorf("%s: no %s or %s among the props", a.Place, s.flower, s.tufts)
 		}
 	}

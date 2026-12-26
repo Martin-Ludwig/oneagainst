@@ -208,8 +208,15 @@ var skillIcons = map[string][]cell{
 	"echo_hum":          {{480, 864}},
 	"echo_first":        {{528, 864}},
 	"bat_sip":           {{0, 912}},
-	"ant_crumb":         {{48, 912}},
-	"ant_lift":          {{96, 912}},
+	"painter_dab":       {{48, 912}},
+	"painter_coat":      {{96, 912}},
+	"painter_bucket":    {{144, 912}},
+	"bearer_salute":     {{192, 912}},
+	"bearer_leg":        {{240, 912}},
+	"blue_wave":         {{288, 912}},
+	"blue_wide":         {{336, 912}},
+	"ant_crumb":         {{384, 912}},
+	"ant_lift":          {{432, 912}},
 }
 
 // statusIcons holds the 16x16 cell of every status in the atlas, by status id.

@@ -1,6 +1,6 @@
 """The map of Marrow Bay, painted by art/map.py: a coast that nobody has painted yet, and a town that made its own colour.
 
-paint(painter, bearer, end, step): the first two say who has been beaten. step: how far the line on the lighthouse has come, 0 to 3. end: None, 'morning' or
+paint(open_way, painter, bearer, end, step): the first is the road as one may walk it, the next two say who has been beaten. step: how far the line on the lighthouse has come, 0 to 3. end: None, 'morning' or
 'evening', after the last fight. Until then the sky and the sea are paper; the only blue comes out of the cracks of the crate."""
 import numpy as np
 import map as green
@@ -81,7 +81,7 @@ def shine(a, x, y):
     yy, xx = np.mgrid[0:LAND, 0:W]; d = np.hypot(xx - x, (yy - y) * 1.15); k = (np.round(np.clip(1 - (d - 11) / 17, 0, 1) * 5) / 5 * .62 * (d > 11))[..., None]; return a * (1 - k) + rgb('64b4fc') / 255 * k
 
 
-def paint(painter=False, bearer=False, end=None, step=0, open_way=True):
+def paint(open_way=True, painter=False, bearer=False, end=None, step=0):
     yy, xx = np.mgrid[0:LAND, 0:W].astype(float); s = Map(); n, fine, broad = noise(LAND, W, 60, 4, 53), noise(LAND, W, 7, 2, 8), noise(LAND, W, 110, 3, 19); pick = lambda pal, v: np.array([rgb(c) for c in pal], float)[np.clip(v.astype(int), 0, len(pal) - 1)] / 255
     a, b = curve(SHORE), curve(SOUTH); top, low = np.interp(xx[0], a[:, 0], a[:, 1])[None] + 5 * (n - .5), np.interp(xx[0], b[:, 0], b[:, 1])[None] + 5 * (n - .5); sea = (yy < top) | (yy > low); far = np.minimum(np.abs(yy - top), np.abs(yy - low))
     ink = rgb('6c6068') / 255
@@ -98,10 +98,10 @@ def paint(painter=False, bearer=False, end=None, step=0, open_way=True):
     s.a[town] = pick(('58425a', '6c566e', '806c82', '92808e', 'a79fa0') if end != 'morning' else ('5c8c5c', '7ca864', 'a0c070', 'c4d48c', 'e4e4b0'), 1 + broad * 2.2 + fine * 1.2)[town]; e = town & (np.abs(xx - line) < 1.4); s.a[e] = rgb('40304a') / 255 if end != 'morning' else rgb('7c9860') / 255
     m = land & (far < 1.5); s.a[m] = ink if end != 'morning' else rgb('fff8e0') / 255
     for k in (4, 7): m = sea & (np.abs(far - k) < .5) & (fine > .42); s.a[m] = s.a[m] * .4 + (ink if not end else np.array([1., 1, 1])) * .6
-    d = lambda p: np.hypot(xx - p[:, 0][:, None, None], (yy - p[:, 1][:, None, None]) * 1.25).min(0); free = dict(steps=True, beach=True, town=True, skies=painter and bearer); D = {k: d(curve(p)) for k, p in ROADS.items()}
+    d = lambda p: np.hypot(xx - p[:, 0][:, None, None], (yy - p[:, 1][:, None, None]) * 1.25).min(0); D = {k: d(curve(p)) for k, p in ROADS.items()}
     for k, q in D.items():
         for w, c in ((5.0, '4c3c4c'), (3.7, 'b8a8a4' if end != 'morning' else 'e8c890')): s.a[q < w] = rgb(c) / 255
-        m = q < 2.6; free[k] and s.a.__setitem__(m, rgb('fff4d8') / 255); m = q < 3.7; free[k] or s.a.__setitem__(m, s.a[m] * .62)
+        m = q < 2.6; open_way and s.a.__setitem__(m, rgb('fff4d8') / 255); m = q < 3.7; open_way or s.a.__setitem__(m, s.a[m] * .62)
     if painter: q = curve(ROADS['beach']); [s.a.__setitem__((slice(int(y) - 1, int(y) + 1), slice(int(x) - 1, int(x) + 2)), rgb('806a82') / 255) for x, y in q[10::13]]                             # his bucket has a hole, one can follow him
     for x, y in STOPS.values():
         dd = np.hypot(xx - x, (yy - y) * 1.9); m = np.abs(dd - 9) < .8; s.a[m] = rgb('fff4d8' if x > 180 else '6c5870') / 255
@@ -127,3 +127,9 @@ def paint(painter=False, bearer=False, end=None, step=0, open_way=True):
     if not end: s.a[:] = shine(s.a, 142, 112)
     if end == 'evening': s.a = s.a * np.array([.94, .88, .95])
     return np.clip(s.a, 0, 1)
+
+
+# A tower with a line on it, a tin with a stripe and a towel in the sand.
+FINDS = dict(paintline=(".....oo.......", "....oFFo......", "...oooooo.....", "....oPPo......", "....oPPo......", "...oPPPPo.....", "...oAAAAo.....", "...oAWAAo.....", "..oAAWAAAo....", "..oAAAAAAo....", "..oooooooo...."),
+             paintshop=("...ooooo......", "..o.....o.....", ".ooooooooo....", ".oSAAAAASo....", ".oSSSASSSo....", ".oPPPPPPPo....", ".oAAAAAAAo....", ".oAAWAAAAo....", ".oPPPPPPPo....", ".oSSSSSSSo....", ".ooooooooo...."),
+             beachtowel=("..............", "..ooooooooo...", "..oPAAPAAPo...", ".oPAAPAAPo....", ".oPAAPAAPooo..", "oPAAPAAPooIo..", "oPAAPAAPoIIo..", "oooooooooooo.."))

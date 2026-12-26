@@ -139,6 +139,10 @@ func formOf(r *core.Run) string {
 		if n := (e.Oven.Strokes()*heatForms + core.OvenHeat/2) / core.OvenHeat; n > 0 {
 			return "_" + strconv.Itoa(n)
 		}
+	case e.Paint != nil || e.Flag != nil || e.Slosh != nil:
+		if n, ok := bayForm(e); ok {
+			return "_" + strconv.Itoa(n)
+		}
 	case e.Drawers() && e.Size() < core.DrawerSizes:
 		return "_" + strconv.Itoa(e.Size())
 	}
@@ -163,6 +167,8 @@ func poseOf(r *core.Run) string {
 		return roundsPose(e)
 	case e.Bar.Move == nil && r.Area.ID == "picnic" && lookOf(e.Name).figure == "gnome":
 		return "frozen" // as if it had always stood there
+	case e.Paint != nil || e.Flag != nil:
+		return bayPose(e)
 	case e.Bar.Move != nil:
 		return pulls[e.Bar.Move.Skill.ID]
 	}

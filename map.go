@@ -153,6 +153,12 @@ var mapLives = map[string]struct {
 			{512, 180, 130, 0.3, rl.Color{R: 150, G: 240, B: 225, A: 255}},
 		},
 	},
+	"bay": { // the lighthouse, and the windows of the town
+		lights: []mapLight{
+			{132, 92, 110, 0.35, rl.Color{R: 255, G: 224, B: 150, A: 255}},
+			{520, 260, 150, 0.25, rl.Color{R: 255, G: 196, B: 120, A: 255}},
+		},
+	},
 	"green": {
 		smoke: []rl.Vector2{{X: 430, Y: 248}, {X: 454, Y: 236}}, drift: 22,
 		lights: []mapLight{
