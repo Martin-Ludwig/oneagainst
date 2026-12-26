@@ -381,7 +381,7 @@ def sled():
 
 def page(s, title, what, thing, stamp):
     """One page of the log book with what has found a home."""
-    paper(s, 168, 48, 472, 322); s.text(title, 320, 66, INK, 3, None, True); rect(s, 192, 104, 448, 106, '8c84a4'); s.text(what, 320, 122, INK, 2, None, True); thing(s); s.a = s.a.astype(np.float32); seal(s, 392, 246, stamp, 2, 58); s.a = s.a.astype(np.float32); dark(s, 352, 394, .14); return s
+    paper(s, 168, 48, 472, 322); s.text(title, 320, 66, INK, 3, None, True); rect(s, 192, 104, 448, 106, '8c84a4'); s.text(what, 320, 122, INK, 2, None, True); thing(s); s.a = s.a.astype(np.float32); seal(s, 392, 256, stamp, 2, 58); s.a = s.a.astype(np.float32); dark(s, 352, 394, .14); return s
 
 
 def case1(): return page(soften(warm(), 5), 'Case 1', 'One oven', lambda s: big(s, stove('open', 2, .3), 254, 306, 1), 'Returned')
@@ -389,7 +389,7 @@ def case1(): return page(soften(warm(), 5), 'Case 1', 'One oven', lambda s: big(
 
 def case233():
     """The stamp was used once. It is there twice."""
-    s = page(soften(hills(), 5), 'Case 233', 'One echo', lambda s: (big(s, sound('idle', 1, ears=.6), 238, 304, 1), seal(s, 404, 198, 'Returned', 2, 50)), 'Returned'); return s
+    s = page(soften(hills(), 5), 'Case 233', 'One echo', lambda s: (big(s, sound('idle', 1, ears=.6), 238, 304, 1), seal(s, 410, 176, 'Returned', 2, 50)), 'Returned'); return s
 
 
 def bench44(him=tau, her=silken):
