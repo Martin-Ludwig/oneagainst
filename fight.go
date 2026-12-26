@@ -100,7 +100,11 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 		view.approved(foe)
 	}
 	h.hidden = r.Enemy.Hides()
-	h.crowded = r.Twist.Shown() && textWidth(r.Twist.Text, 2) > 290
+	wide := float32(290)
+	if r.Ring != nil {
+		wide = 232
+	}
+	h.crowded = r.Twist.Shown() && textWidth(r.Twist.Text, 2) > wide
 	h.duel(view, hero, foe, r.Enemy.Overtime, g.Profile.Rank == 1)
 	if r.Hall != nil {
 		h.quiet(r.Hall)
@@ -514,7 +518,10 @@ func (h *hud) callout(f *core.Fighter, x, y, most float32) {
 func (h *hud) timing(text string, age time.Duration, c rl.Color) {
 	foot := float32(108)
 	if h.crowded { // two lines are said above
-		foot = 122
+		foot = 130
+		if h.gallery {
+			foot = 140
+		}
 	}
 	z := 3 * pop(age)
 	h.text(text, heroX, foot-z*7, z, 0.5, c)
