@@ -1,6 +1,5 @@
 // The fourth world. CASE picks a part, several of them can run at once:
-// land (the flight and its story, map and town), square, alley, office (stories, words and a fight), more (tins, stops, the board), end.
-// BOSS=1 goes on to the boss.
+// land (the flight and its story, map and town), square, alley, office (stories, words and a fight), more (tins, stops, the board).
 const before = ['basic', 'fire', 'wild', 'ritual', 'clockwork', 'neon', 'dawn', 'shadow', 'illusion', 'mesmer', 'hush', 'forest', 'earth', 'frost', 'storm', 'bath'];
 const seen = ['prologue/2', 'visit', 'shadow', 'magpie', 'ending', 'mask', 'duo', 'dusk', 'mayor', 'six', 'aria', 'tucked', 'steps', 'bunks', 'lullaby', 'bowls', 'low', 'bench', 'deep', 'chairs', 'bath', 'tide', 'dock'];
 const places = {square: [336, 318], alley: [500, 238], office: [520, 122]};
@@ -25,10 +24,6 @@ module.exports = async ({shot, tap, wait, save, page}) => {
   } else if (part === 'more') {
     await profile(1, {met: ['last', 'tree'], materials: {}});
     await see(); await tap(460, 324); await wait(900); await see(); await tap(250, 300); await wait(700); await see(); await tap(546, 436); await wait(900); await see();
-  } else if (part.startsWith('find')) { // the scenes after a boss, find0 to find2
-    const i = +part.slice(4);
-    await profile(i, {challenges: [...before, ...order.slice(0, i + 1)].map(i => i + '/boss')});
-    await tap(190, 420); await story(8, [320, 160]);
   } else {
     await profile(order.indexOf(part));
     await see();
