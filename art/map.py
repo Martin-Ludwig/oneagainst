@@ -1,10 +1,10 @@
-"""Paints the map of the Green World: python3 art/map.py [out.png]
+"""Paints the maps: python3 art/map.py [green|dusk ...], that of Long Dusk is in map_dusk.py
 
 The places come first (PLACES, the middle of what can be tapped, half of the pixels of the
 screen), the land is painted around them. Below the map, from row LAND on, lie the small
 pictures that move on it: the sails of the windmill and the hero who walks there.
 
-Writes assets/map_green.png and mapart.go. The game darkens what is still closed.
+Writes assets/map_<world>.png and mapart.go. The small pictures have the same places on all maps. The game darkens what is still closed.
 """
 import os, sys
 import numpy as np
@@ -259,9 +259,9 @@ FINDS = dict(                                                                  #
 SHADES = dict(o='241c2c', G='4ca890', W='c8f4e0', P='f4e4b8', b='a87048', I='9890a8', i='645c78', k='342c44', F='e07038', Y='ffd070', R='e04848', r='a02c44', g='7cac3c', L='e09838', l='c88030', w='ffd8d0', S='98a0bc', s='6c7494', d='4c4c70', M='fff4c0', B='8c6880', T='30d8d0')
 
 
-def find(name):
+def find(name, rows):
     """A small thing by the road, in half of the pixels of the screen."""
-    other = dict(hopper=dict(G='b4d450', g='7cac3c'), wall=dict(P='ff58a8')).get(name, {}); rows = FINDS[name]; img = np.zeros((len(rows), len(rows[0]), 4), np.uint8)
+    other = dict(hopper=dict(G='b4d450', g='7cac3c'), wall=dict(P='ff58a8')).get(name, {}); img = np.zeros((len(rows), len(rows[0]), 4), np.uint8)
     for y, row in enumerate(rows):
         for x, c in enumerate(row):
             if c != '.': img[y, x] = (*hexc((SHADES | other)[c]), 255)
@@ -273,29 +273,42 @@ def lit(im):
     im = np.pad(im, ((1, 1), (1, 1), (0, 0))); m = im[..., 3] > 0; edge = (np.roll(m, 1, 0) | np.roll(m, -1, 0) | np.roll(m, 1, 1) | np.roll(m, -1, 1)) & ~m; im[edge] = (*hexc('fffbe8'), 255); return im
 
 
-def small():
-    """The sails, a quarter turn in six pictures, and the hero standing and walking."""
-    out = [sails(-15 * i) for i in range(6)]; F = hero.frames()
+def small(turning, finds):
+    """What turns on the map, a quarter turn in six pictures, and the hero standing and walking."""
+    out = [turning(-15 * i) for i in range(6)]; F = hero.frames()
     for a, i in (('idle', 0), ('idle', 2)):
         img = hero.draw(F[a][i])[0]; im = np.array(Image.fromarray(img).resize((img.shape[1] * 2 // 5, img.shape[0] * 2 // 5), Image.BOX)); im[..., 3] = np.where(im[..., 3] > 110, 255, 0); y, x = np.where(im[..., 3] > 0); out.append(lit(im[y.min():y.max() + 1, x.min():x.max() + 1]))
-    return out + [find(n) for n in FINDS] + [lit(find(n)) for n in FINDS]
+    return out + [find(*f) for f in finds.items()] + [lit(find(*f)) for f in finds.items()]
 
 
-def main(out=None):
-    a = np.zeros((OPEN + LAND, W, 4), np.uint8); shut, free = ((np.clip(paint(o), 0, 1) * 255).round() for o in (False, True)); a[:LAND, :, :3] = shut; a[:LAND, :, 3] = 255; x = 0; at = []
+def way_of(a, shut, free, pics):
+    """Puts the parts of a map into one picture and returns where the small ones lie."""
+    x, y, at = 0, LAND + 1, []; a[:LAND, :, :3] = shut; a[:LAND, :, 3] = 255
     pale = (shut != free).any(-1); a[OPEN:, :][pale] = (*[0] * 3, 255); a[OPEN:, :, :3][pale] = free[pale]      # only what one sees of the way, nothing over ship and houses
-    y = LAND + 1
-    for im in small():
+    for im in pics:
         h, w = im.shape[:2]
         if x + w > W: x, y = 0, LAND + 36
         a[y:y + h, x:x + w] = im; at.append((x, y, w, h)); x += w + 1
-    im = Image.fromarray(a).quantize(200, dither=Image.Dither.NONE); path = out or f'{ART}/../assets/map_green.png'; im.save(path, optimize=True); print(path, os.path.getsize(path) // 1024, 'KB')
-    if out: return
-    box = lambda b: '{X: %d, Y: %d, Width: %d, Height: %d}' % b
+    return at
+
+
+def sheet(world, paint, turning, finds):
+    a = np.zeros((OPEN + LAND, W, 4), np.uint8); shut, free = ((np.clip(paint(o), 0, 1) * 255).round() for o in (False, True)); at = way_of(a, shut, free, small(turning, finds))
+    im = Image.fromarray(a).quantize(200, dither=Image.Dither.NONE); path = f'{ART}/../assets/map_{world}.png'; im.save(path, optimize=True); print(path, os.path.getsize(path) // 1024, 'KB'); return at
+
+
+def main(*worlds):
+    import map_dusk
+    made = dict(green=(paint, sails, FINDS), dusk=(map_dusk.paint, map_dusk.wheel, map_dusk.FINDS))
+    places = {}                                                                # the same for every map, whether it is painted or not
+    for world, (land, turning, finds) in made.items():
+        at = sheet(world, land, turning, finds) if not worlds or world in worlds else way_of(np.zeros((OPEN + LAND, W, 4), np.uint8), *[np.zeros((LAND, W, 3))] * 2, small(turning, finds)); places[world] = at
+    at = places['green']; box = lambda b: '{X: %d, Y: %d, Width: %d, Height: %d}' % b; n = lambda w: len(made[w][2])
+    rects = lambda first: [f'\t"{name}": {box(b)},' for w in made for name, b in zip(made[w][2], places[w][8 + first * n(w):])]
     go = ['// Code generated by art/map.py. DO NOT EDIT.', '', 'package main', '', 'import rl "github.com/gen2brain/raylib-go/raylib"', '', '// The map is painted half as large as it is shown. The pictures that move on it',
-          '// lie below it in the same file.', f'const mapLand = {LAND}', '', '// mapOpen is where the way begins that is open, as large as the map.', f'const mapOpen = {OPEN}', '', '// mapSails are the sails of the windmill, a quarter turn; they turn around their middle at mapMill.', 'var mapSails = [...]rl.Rectangle{'] + [f'\t{box(b)},' for b in at[:6]] + ['}', '',
-          'var mapMill = rl.Vector2{X: %d, Y: %d}' % (MILL[0] + 1, MILL[1] - SAILS), '', '// mapHero is the hero, small.', 'var mapHero = [...]rl.Rectangle{'] + [f'\t{box(b)},' for b in at[6:8]] + ['}', '', '// mapFinds are the small things by the road.', 'var mapFinds = map[string]rl.Rectangle{'] + [f'\t"{n}": {box(b)},' for n, b in zip(FINDS, at[8:13])] + ['}', '', '// mapFresh are the same as long as nobody looked at them.', 'var mapFresh = map[string]rl.Rectangle{'] + [f'\t"{n}": {box(b)},' for n, b in zip(FINDS, at[13:])] + ['}', '',
-          '// mapWay is the way through all places, for the one who walks it.', 'var mapWay = [...]rl.Vector2{'] + ['\t{X: %.0f, Y: %.0f},' % tuple(p) for p in way()[::5]] + ['}', '']
+          '// lie below it in the same file, on every map in the same places.', f'const mapLand = {LAND}', '', '// mapOpen is where the way begins that is open, as large as the map.', f'const mapOpen = {OPEN}', '', '// mapTurns are what turns on a map, a quarter turn: a windmill or a big wheel.', 'var mapTurns = [...]rl.Rectangle{'] + [f'\t{box(b)},' for b in at[:6]] + ['}', '',
+          '// mapAxles are where their middles are.', 'var mapAxles = map[string]rl.Vector2{', '\t"green": {X: %d, Y: %d},' % (MILL[0] + 1, MILL[1] - SAILS), '\t"dusk": {X: %d, Y: %d},' % map_dusk.AXLE, '}', '',
+          '// mapHero is the hero, small.', 'var mapHero = [...]rl.Rectangle{'] + [f'\t{box(b)},' for b in at[6:8]] + ['}', '', '// mapFinds are the small things by the road.', 'var mapFinds = map[string]rl.Rectangle{'] + rects(0) + ['}', '', '// mapFresh are the same as long as nobody looked at them.', 'var mapFresh = map[string]rl.Rectangle{'] + rects(1) + ['}', '']
     open(f'{ART}/../mapart.go', 'w').write('\n'.join(go))
 
 

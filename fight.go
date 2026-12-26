@@ -17,7 +17,7 @@ var skillX = [...]float32{70, 207, 433, 570}
 func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	hero, foe := &r.Hero, &r.Enemy.Fighter
 	view.visit(r.Area.Set)
-	view.still = r.Paused
+	view.still, view.nap = r.Paused, r.Enemy.Asleep > 0
 	view.follow(hero, foe, r.Stage*10+r.Turn) // every enemy steps up anew
 	progress := float32(1)                    // the boss comes at dusk
 	if r.Area.Stages > 1 {
@@ -83,6 +83,8 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 		h.text(core.TextMorning, heroX, 54, 3*pop(e.Since), 0.5, with(gold, 4*(1-float32(e.Since)/float32(morningShown))))
 	} else if t := r.Twist; t.Shown() && !r.Fleeing() {
 		h.text(t.Text, heroX, 58, 2*pop(t.Age), 0.5, with(gold, 4*(1-float32(t.Age)/float32(core.TwistShown))))
+	} else if r.Enemy.Asleep > 0 && !r.Fleeing() {
+		h.text(fmt.Sprintf(core.TextAsleep, core.NapHit), 320, 58, 2, 0.5, gold)
 	} else if !r.Fleeing() {
 		h.headline(r)
 	}
