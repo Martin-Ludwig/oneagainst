@@ -98,14 +98,18 @@ func (f *Fighter) leave(m *Move, missed bool) {
 func (f *Fighter) land(i int, foe *Fighter, early bool) {
 	chain := &f.Chains[i]
 	m := chain.Next()
+	chosen := !f.Tireless || i > 0 || early // and not only the basic attack that goes on by itself
 	list, factor := f.read(m, foe, early), f.factor(foe)*f.force(m)
 	low := f.low()
 	if m.Big && low {
 		factor = factor * (100 + tideHeavy) / 100
 	}
-	repeated := f.repeats(*chain)
-	chain.repeated, f.before = repeated, m.Skill
-	share := f.stamped(m, repeated)
+	repeated, share := false, 100
+	if !f.Tireless || i > 0 { // the rules on the floor are for what one chooses to do
+		repeated = f.repeats(*chain)
+		chain.repeated, f.before = repeated, m.Skill
+		share = f.stamped(m, repeated)
+	}
 	factor = factor * float64(share) / 100
 	praise := f.praised(m)
 	factor = factor * float64(100+praise) / 100
@@ -149,6 +153,9 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 			damage := int(float64(t.Amount*max(t.Hits, 1)+t.more)*factor + 0.5)
 			l.Damage += damage
 			whole := foe.layers()
+			if foe.Sand != nil {
+				foe.Sand.passed = !chosen
+			}
 			l.Blocked += foe.hurt(damage, max(t.Hits, 1))
 			f.Deeds.Torn += whole - foe.layers()
 		case doInterrupt:
@@ -209,11 +216,11 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 	d := &f.Deeds
 	d.Hardest = max(d.Hardest, l.Damage)
 	if !l.Missed {
-		d.Landed++
-		f.cued()
-		d.Cooled += one(foe.Oven.cool(m))
-		foe.Ears.hear(m, l.Damage, healed, shielded)
-		if i > 0 || early || !f.Tireless { // the player did it, not the basic attack by itself
+		if chosen {
+			d.Landed++
+			f.cued()
+			d.Cooled += one(foe.Oven.cool(m))
+			foe.Ears.hear(m, l.Damage, healed, shielded)
 			foe.Asking.hear(m)
 			foe.Trail.feel()
 		}
@@ -227,16 +234,20 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 		foe.Hedge.feel(m, l.Damage)
 		foe.Sweater.feel(m, l.Damage, broke && foe.Lost.Move.Big)
 		foe.Votes.feel(m, early, l.Damage, foe.Voting() || broke && foe.Lost.Move.Skill == motionCarried)
-		foe.Nodder.hear(i, begun)
+		if !f.Tireless || i > 0 {
+			foe.Nodder.hear(i, begun)
+		}
 		d.Costly += one(m.Energy < 0)
 		if aims {
-			f.touched(m, foe)
+			if chosen {
+				f.touched(m, foe)
+			}
 			foe.Temper.feel(m, early, l.Damage)
 		}
 		if early {
 			d.Clean++
 		}
-		if hit && foe.Barrel != nil && foe.Barrel.Aloft > 0 {
+		if chosen && hit && foe.Barrel != nil && foe.Barrel.Aloft > 0 {
 			d.Aloft++
 		}
 	}
@@ -260,7 +271,8 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 	if l.Bounced {
 		d.Bounced++
 	}
-	if m.Big && !l.Missed {
+	big := chosen && m.Big && !l.Missed
+	if big {
 		d.Big++
 		if slowed && l.Damage > 0 && !foe.Alive() {
 			d.Cold++
@@ -269,14 +281,14 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 	if early && f.high() {
 		d.Light++
 	}
-	if low && l.Damage > 0 {
+	if chosen && low && l.Damage > 0 {
 		d.Knocks++
 		if m.Big {
 			d.Heavy++
 			d.Knocks += bigKnock - 1
 		}
 	}
-	for _, loud := range [...]bool{early, broke, m.Big && !l.Missed, l.Followed != nil} {
+	for _, loud := range [...]bool{early, broke, big, chosen && l.Followed != nil} {
 		if loud {
 			d.Loud++
 		}

@@ -12,7 +12,7 @@ import (
 const (
 	PaintWet   = 4 * time.Second
 	paintHeals = 8 // a second
-	rubHeals   = 2 // the hero, for every move that lands on wet paint
+	rubHeals   = 4 // the hero, for every move that lands on wet paint
 
 	FlagDown  = 4 * time.Second
 	flagHeals = 4   // a second
@@ -106,7 +106,7 @@ var bayAreas = []Area{
 			"The Lighthouse Painter: Not while I can hold a brush.",
 		}, Challenges: []Challenge{
 			{"boss", Goal{"Beat the Painter", (*Run).won, noStatus}},
-			{"dry", rubPaint(7, "Painter")},
+			{"dry", rubPaint(5, "Painter")},
 			{"perfects", perfectsInARow(12)},
 			{"healthy", winHealthy(90)},
 			{"time", winWithin(65 * time.Second)},
@@ -158,9 +158,9 @@ var twoSkies = Area{
 	},
 	Challenges: []Challenge{
 		{bossKey, Goal{"Calm Old Blue down", (*Run).won, noStatus}},
-		{"waves", catchWaves(4, "Old Blue")},
+		{"waves", catchWaves(3, "Old Blue")},
 		{"noheal", winWithoutHealing()},
-		{"healthy", winHealthy(95)},
+		{"healthy", winHealthy(90)},
 		{"time", winWithin(24 * time.Second)},
 	},
 }
@@ -196,7 +196,7 @@ var bayNights = map[string][]Night{
 // bayTale is told on the steps of the town.
 var bayTale = Tale{
 	{"ripples", "Mayor", "Find out whether our waves are still there.", beatFoes(20, "shore"), Reward{Gold: 320, Supplies: 5}, "We counted twelve waves, all say good morning."},
-	{"fence", "Mayor", "We need the fence done before the paint dries.", collectPoints(300, "paint"), Reward{Gold: 340, Supplies: 5}, "Still wet, but we voted that it's finished."},
+	{"fence", "Mayor", "We need the fence done before the paint dries.", collectPoints(150, "paint"), Reward{Gold: 340, Supplies: 5}, "Still wet, but we voted that it's finished."},
 }
 
 // baySpots lie around the steps, from where every road begins.
