@@ -194,7 +194,14 @@ func TestQuestsNeverRunOut(t *testing.T) {
 		p := &g.Profile
 		p.Rank = rank
 		if rank == 9 {
-			p.Challenges = []string{"dawn/" + bossKey}
+			for _, a := range Places() {
+				p.Challenges = append(p.Challenges, a.ID+"/"+bossKey)
+			}
+			for _, w := range Worlds {
+				for _, q := range w.Host {
+					p.Told = append(p.Told, q.Key)
+				}
+			}
 		}
 		seen := map[string]bool{}
 		for turn := range 150 {
@@ -211,7 +218,11 @@ func TestQuestsNeverRunOut(t *testing.T) {
 			p.collect(turn % questsShown)
 		}
 		if all := len(everyQuest()); rank == 9 && len(seen) != all {
-			t.Errorf("only %d of %d quests are ever asked", len(seen), all)
+			for _, q := range everyQuest() {
+				if !seen[q.Key] {
+					t.Errorf("%q is never asked", q.Key)
+				}
+			}
 		}
 	}
 }

@@ -257,8 +257,13 @@ func (r *Run) advance(dt time.Duration) {
 	hero.advance(dt, &enemy.Fighter)
 	if enemy.Alive() && hero.Alive() {
 		enemy.act(dt, hero, r.game.rng)
-		if m := enemy.Bar.Move; m != nil && m.Rewinds() && enemy.Bar.Charged == 0 {
-			r.say(textMidnight)
+		if m := enemy.Bar.Move; m != nil && enemy.Bar.Charged == 0 {
+			switch {
+			case m.Rewinds():
+				r.say(textMidnight)
+			case m.Holds():
+				r.say(textNote)
+			}
 		}
 		enemy.advance(dt, hero)
 	}
@@ -277,6 +282,9 @@ func (r *Run) advance(dt time.Duration) {
 		enemy.naps, enemy.Asleep = false, dt
 		enemy.Bar.Move = nil
 		r.say(textNap)
+	case enemy.mirrors && enemy.halved():
+		enemy.mirrors, hero.Mirrored = false, true
+		r.say(textMirrored)
 	}
 	r.watch(!enemy.Alive() && r.aside == nil)
 }

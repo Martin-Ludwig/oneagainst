@@ -10,6 +10,9 @@ MATS = {
     'coat': (R('182454', '24488c', '3478c8', '58a4ec', 'a8dcff'), .15, .04), 'shirt': (R('78686c', 'b4a49c', 'e8dcc4', 'fffaec'), .1, .1), 'pants': (R('1c1a30', '302e4c', '484868', '686a88', '9498b0'), .1),
     'gun': (R('1c2036', '343c58', '525e80', '7c8cac', 'b4c4d8'), .5, .0), 'wood': (R('34161c', '6c3020', 'a4542c', 'd8884c'), .3), 'edge': (R('8c9cb8', 'c4d4e4', 'f0f8ff', 'ffffff'), .3, .2), 'lamp': (R('d05020', 'ff9838', 'ffd878', 'fff8d8'), 'glow'),
 }
+# For Long Dusk: a longer coat in the colour of the evening with a mended shoulder, then a dagger of glass.
+DUSK = MATS | {'coat': (R('2c1c4c', '4c3078', '7450a4', 'a07ccc', 'd4b8f0'), .15, .04), 'lining': (R('0c4450', '18747c', '34b0a8', '90ecd4'), .2, .1), 'patch': (R('4c3454', '7c5c78', 'b08c9c', 'dcc0c0'), .1, .1)}
+DAYBREAK = DUSK | {'dawn': (R('ff9c50', 'ffd078', 'fff0b0', 'ffffff'), 'glow'), 'glass': (R('b84048', 'f07850', 'ffa860', 'ffd890'), 'glow')}
 
 
 def pistol(s, hand, deg):
@@ -25,12 +28,13 @@ def pistol(s, hand, deg):
     return q(25, 5.6)
 
 
-def dagger(s, hand, deg):
+def dagger(s, hand, deg, glass=False):
     """A broad leaf with an edge that shines and a groove, a guard with two horns and a pommel."""
     c, B = s.c, rot('z', deg); q = lambda x, y, z=0: hand + B @ V(x, y, z)
     c.tube([q(-5.2, 0), q(2.8, 0)], [1.5, 1.4], 'wood'); c.blob(q(-6.0, 0), 2.1, 'trim'); c.tube([q(5.0, 5.4), q(3.4, 3.4), q(3.2, 0), q(3.4, -3.4), q(5.0, -5.4)], [.9, 1.4, 1.6, 1.4, .9], 'trim')
     prof = [(4.4, 2.3), (12, 3.5), (18, 2.9), (26, 0)]
-    for side, mat in ((1, 'edge'), (-1, 'steel')):
+    if glass: prof = [(4.4, 2.6), (11, 4.4), (19, 3.8), (30, 0)]
+    for side, mat in ((1, 'dawn' if glass else 'edge'), (-1, 'glass' if glass else 'steel')):
         c.new()
         for (x0, r0), (x1, r1) in zip(prof, prof[1:]): c.poly([q(x0, 0, .5), q(x1, 0, .5), q(x1, side * r1), q(x0, side * r0)], mat, normal=V(.2, .4, .8), new=False)
     s.line(q(6, 0, .8), q(19, 0, .8), hexc('4c5a80'))
@@ -53,13 +57,18 @@ def dress(s):
     c, p = s.c, s.p
     s.tails(((31, -3, 2, 0, [2.6, 3.4, 4.0, 4.0, 3.2, 1.4]), (21, -14, -3, 1.7, [2.4, 3.0, 3.4, 2.8, 1.2])), s.at((-4.2, 13.6, 2.4)))
     s.legs('pants', 'boot', 'trim', high=.36)
-    s.skirt('coat', 'coat', length=8, wide=6.6, tail=3)
+    long = p.get('long')
+    if long: s.skirt('coat', 'lining', length=13, wide=9.0, tail=5, inner='lining')
+    else: s.skirt('coat', 'coat', length=8, wide=6.6, tail=3)
     s.trunk('coat', belt='grip', buckle='trim')
     c.new()                                                                              # the shirt between the open sides of the coat
     for y0, y1, w in ((4, 8, 2.0), (8, 12.6, 2.9)): c.poly([s.at(v) for v in ((5.6, y0, w + .6), (6.9, y1, w + 1), (6.9, y1, -w), (5.6, y0, -w + .4))], 'shirt', normal=(.5, .4, .6), new=False)
     left = s.arm(-1, 'coat', 'skin', 'skin', 'shirt', roll=.16, wrap=.3); right = s.arm(1, 'coat', 'skin', 'skin', 'shirt', roll=.16, wrap=.3); fingers(s, 1); fingers(s, -1)
-    s.off = pistol(s, left, p['aim']); s.hilt = s.tip = right
-    if not p.get('sheathed'): s.hilt, s.tip = dagger(s, right, p['blade'][1])
+    if long:                                                       # mended many times
+        at = s.sh[1] + s.Tw @ V(1.0, .6, 3.0); c.blob(at, (2.9, 2.7, 1.6), 'patch', R=s.Tw)
+        for x, y in ((-2.6, 1.6), (0, 2.8), (2.6, 1.4), (2.2, -1.8), (-2.2, -1.8)): s.line(at + s.Tw @ V(x * .8, y * .8, 1.4), at + s.Tw @ V(x * 1.4, y * 1.4, .8), hexc('90ecd4'))
+    s.off = left if p.get('bare') else pistol(s, left, p['aim']); s.hilt = s.tip = right
+    if not p.get('sheathed'): s.hilt, s.tip = dagger(s, right, p['blade'][1], p.get('glass'))
     c.blob(s.neck + s.T @ V(.2, -.4, 0), (6.8, 3.0, 7.2), 'scarf', R=s.T); c.blob(s.neck + s.T @ V(1.0, 1.8, 0), (5.8, 2.2, 6.0), 'scarf', R=s.T, new=False)
     h = s.skull(); Hd = s.Hd; w = np.sin(p['wind'] * 2 * np.pi) * .4
     c.blob(h((1.6, .2, 0)), (7.6, 7.4, 7.4), 'skin', R=Hd); c.blob(h((3.4, -3.6, 0)), (5.6, 4.0, 5.8), 'skin', R=Hd, new=False)
@@ -75,10 +84,17 @@ def dress(s):
 
 
 def draw(p): return rig.render(p, BUILD, MATS, dress)
+def draw_dusk(p): return rig.render(p | dict(long=True), BUILD, DUSK, dress)
+def draw_daybreak(p): return rig.render(p | dict(long=True, glass=True), BUILD, DAYBREAK, dress)
 
 
 # Where the pistol points while the dagger does the work, from the first picture of a move to its last.
 AIMS = {'wind': (-10, 30), 'slash': (-60, -70), 'draw': (-10, 10), 'stab': (-120, -80), 'raise': (6, -16), 'final': (-60, -30), 'gather': (-10, 40), 'cast': (4, 0), 'kick': (-40, -40), 'hurt': (30, 0), 'down': (-60, -80)}
+
+
+def stills():
+    """Poses only the pictures of the story need."""
+    return dict(sit=pose(pelvis=(-3, 13.5, 0), lean=-4, nod=-4, footR=(8, 0, 4.5), footL=(9, 0, -4), handR=(9, 19, 10), handL=(10, 19, -8), aim=0, sheathed=True, bare=True, wind=.3))
 
 
 def frames():
