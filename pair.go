@@ -104,18 +104,20 @@ func (a *actor) shoots(m *core.Move) bool {
 	return ok && stage == m.Stage && a.fig.anims["shoot"] != nil
 }
 
-// guards reports whether somebody with a shield raises it for m, which does not
-// reach the foe.
-func (a *actor) guards(m *core.Move) bool {
-	return a.fig.anims["guard"] != nil && !m.Aims()
-}
+// hers reports whether the actor is the one with the shield, whose arm comes
+// apart into a chain.
+func (a *actor) hers() bool { return a.fig.anims["guard"] != nil }
+
+// guards reports whether the actor raises a shield for m, which does not reach
+// the foe.
+func (a *actor) guards(m *core.Move) bool { return a.hers() && !m.Aims() }
 
 // jumps reports whether m takes the actor to the foe.
 func (a *actor) jumps(m *core.Move) bool { return !m.Cast && !a.shoots(m) && !a.guards(m) }
 
-// reach is the share of the way to the foe that m takes. The chain is long.
+// reach is the share of the way to the foe that m takes. Her arm is long.
 func (a *actor) reach(m *core.Move) float32 {
-	if a.fig.anims["guard"] != nil && a.strike(m) == "stab" {
+	if a.hers() && a.strike(m) == "stab" {
 		return 0.6
 	}
 	return 1

@@ -44,6 +44,7 @@ func draw(g *core.Game, view *scene, h *hud) {
 	case *core.Map:
 		h.worldMap(g, s, view)
 	case *core.Opening:
+		view.pair.both = g.Profile.Duo()
 		h.opening(s, view)
 	case *core.Story:
 		h.story(s, view)

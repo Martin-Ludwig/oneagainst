@@ -15,7 +15,7 @@ func shown(t *testing.T, g *Game) (keys []string) {
 	for _, slide := range s.Slides {
 		keys = append(keys, slide.Key)
 	}
-	tap(t, g, textSkip)
+	g.Update(Input{Back: true}, 0)
 	return keys
 }
 

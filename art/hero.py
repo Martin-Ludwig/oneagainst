@@ -1,4 +1,4 @@
-"""The hero: tall and slim, a round cloud of hair with a white streak, a red scarf, a pistol and a dagger."""
+"""The hero: tall and slim, a round cloud of hair with two cartridges in it, a red scarf, a pistol and a dagger."""
 import numpy as np
 import champion, rig
 from rig import OX, OY, SIZE, W, H, R, V, mix, pose
@@ -6,7 +6,7 @@ from raster import hexc, rot, slab
 
 BUILD = dict(leg=10.4, thigh=3.7, shin=3.2, hip=2.9, foot=1.2, torso=15, waist=(4.2, 4.2), chest=(5.4, 6.2), sho=7.0, sho_y=12.6, arm=8.6, upper=3.1, fore=2.5, fist=3.2, stance=1.05, lean=-3, head_x=1.0, head_y=9.4)
 MATS = {
-    'skin': (R('241018', '42201f', '663427', '8a4e32', 'bc7a4c'), .3, .26), 'hair': (R('100a18', '1e1622', '30242e', '48363e', '685056'), .1, .0), 'flash': (R('b0a4b4', 'e4dce0', 'ffffff'), .1, .2),
+    'skin': (R('241018', '42201f', '663427', '8a4e32', 'bc7a4c'), .3, .26), 'hair': (R('100a18', '1e1622', '30242e', '48363e', '685056'), .1, .0),
     'coat': (R('182454', '24488c', '3478c8', '58a4ec', 'a8dcff'), .15, .04), 'shirt': (R('78686c', 'b4a49c', 'e8dcc4', 'fffaec'), .1, .1), 'pants': (R('1c1a30', '302e4c', '484868', '686a88', '9498b0'), .1),
     'gun': (R('1c2036', '343c58', '525e80', '7c8cac', 'b4c4d8'), .5, .0), 'wood': (R('34161c', '6c3020', 'a4542c', 'd8884c'), .3), 'edge': (R('8c9cb8', 'c4d4e4', 'f0f8ff', 'ffffff'), .3, .2), 'lamp': (R('d05020', 'ff9838', 'ffd878', 'fff8d8'), 'glow'),
 }
@@ -44,6 +44,11 @@ def fingers(s, side):
     for y in (1.3, -.6): s.line(look(.2, y), look(2.4, y - .3), hexc('381a1c'))
 
 
+def cartridges(c, at):
+    """Two cartridges of the pistol, kept in his hair."""
+    for x, y in ((4.2, 7.6), (8.6, 5.2)): c.tube([at(x, y, 13.4 - x * .35), at(x + 1.8, y + 3.6, 12.6 - x * .35)], [1.7], 'trim'); c.tube([at(x + 2.0, y + 4.2, 12.4 - x * .35), at(x + 3.0, y + 6.2, 11.6 - x * .35)], [1.6, .6], 'edge')
+
+
 def dress(s):
     c, p = s.c, s.p
     s.tails(((31, -3, 2, 0, [2.6, 3.4, 4.0, 4.0, 3.2, 1.4]), (21, -14, -3, 1.7, [2.4, 3.0, 3.4, 2.8, 1.2])), s.at((-4.2, 13.6, 2.4)))
@@ -64,7 +69,7 @@ def dress(s):
     for i in range(80):
         y = 1 - 2 * (i + .5) / 80; a = i * 2.399963; n = V(np.sqrt(1 - y * y) * np.cos(a), y, np.sqrt(1 - y * y) * np.sin(a))
         if n[0] < .5 or y > .1: c.blob(h(o + n * (11.8, 11.4, 11.4)), 3.0, 'hair', new=False)
-    c.tube([h(o + V(*v)) for v in ((11.4, 6.0, 7.0), (7.0, 10.0, 8.2), (3.0, 8.6, 11.2), (-1.4, 12.0, 8.6), (-6.4, 10.4, 8.6))], [1.6, 2.0, 1.8, 1.6, .5], 'flash')
+    cartridges(c, lambda *v: h(o + V(*v)))
     c.blob(h((-1.4, -2.2, 7.0)), (1.8, 2.4, 1.4), 'skin', R=Hd); c.blob(h((-1.4, -5.4, 7.8)), 1.3, 'trim')
     s.face(h((6.6, .2, 4.6)), h((9.2, .2, -2.8)), hexc('2c1420'), hexc('1c1018'))
 

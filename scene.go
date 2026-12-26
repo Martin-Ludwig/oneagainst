@@ -607,7 +607,7 @@ func (a *actor) strike(m *core.Move) string {
 		return "kick"
 	case m.Big:
 		return "final"
-	case m.Stage%2 == 1:
+	case m.Stage%2 == 1 || a.hers():
 		return "stab"
 	}
 	return "slash"
@@ -629,7 +629,7 @@ func (a *actor) windUp(m *core.Move) string {
 		return "gather"
 	case m.Big:
 		return "raise"
-	case m.Stage%2 == 1:
+	case m.Stage%2 == 1 || a.hers():
 		return "draw"
 	}
 	return "wind"

@@ -156,11 +156,19 @@ Dazu gehören Bilder: die Karte (ein Maler wie `art/map_dusk.py`, angemeldet in 
 - **Seltene Skills** (`rareSkills`, ein großer Zug je Gebiet außer dem ersten) liegen in keinem Pack. Der Boss des Gebiets lässt sie fallen: beim ersten Sieg mit 10 %, mit jedem weiteren 10 % mehr, spätestens also beim zehnten (`Profile.Hunts`). Im Schnitt dauert das knapp vier Siege. Fehlt ein Effekt dafür, zählen die Siege noch nicht.
 - **Gemessen** (Simulation, nur gewonnene Läufe, ohne angeheuerte Scouts): Die Hälfte der Skills eines Gebiets hat man nach 4 bis 6 Siegen (vorher 3 bis 6), alle nach 12 bis 16 (vorher 6 bis 9). Schrott gibt es 1,1 statt 1,0 je Sieg. Der erste Akt dauert gleich lang, weil der Rang ihn bestimmt: ein durchschnittlicher Spieler braucht 17 Läufe und findet dabei gut 8 statt knapp 10 Skills.
 
+**Die zwei Helden (seit 0.48.0; Achtung, verrät das Ende von Akt 1):** Tau und Riva stehen beide im Kampf. Es gibt keinen Knopf zum Wechseln, der Skill entscheidet.
+
+- Waffe und Schmuck gehören Tau, Handschuhe und Rüstung Riva (`Piece.Hers`, `Fighter.Hers`). Leben, Kraft, Ring und alle Zahlen sind gemeinsam und unverändert, deshalb gilt die Balance weiter.
+- Bis zum ersten Sieg im Finale ist Tau allein und macht alle vier Züge (`Profile.Duo`). Danach nimmt Another die Maske ab (Szene `unmasking`), und vor dem nächsten Kampf erklärt ein Bild die Regel (Szene `partners`). Wer das Finale schon kannte, sieht beides beim nächsten Aufbruch einmal (`introductions`).
+- `pair.go` zeigt es: Wer am Zug ist, tritt nach vorn, der andere wartet dahinter. Köpfe auf den Knöpfen und an der Ausrüstung sagen, wem etwas gehört. Tau schießt bei den Zügen in `shots`, sonst kämpft er mit dem Dolch. Riva hebt den Schild bei allem, was den Gegner nicht trifft, sonst zerlegt sich ihr Unterarm in Kettenglieder und schlägt zu, oder sie streckt die Hand aus.
+- Gezeichnet in `art/hero.py` und `art/partner.py` auf demselben Gerüst (`art/rig.py`). Neue Kleidung heißt: andere Farben in `MATS` und andere Teile in `dress`. Rot bleibt immer dabei. Tau trägt zwei Patronen im Haar. Vorgaben für Riva: Hand statt Kanonenarm, keine Brille, kein Scannen, keine Lichtfäden, keine lose Kette.
+- `art/shots/duo.js` geht es durch.
+
 **Ausrüstung und Einprägen (seit 0.16.0):** Skills kommen aus der Ausrüstung. Jedes Stück nimmt eine Art Skill auf und bringt eine kleine Eigenschaft mit, die immer wirkt und die der Schmied verstärkt. Reihenfolge wie die Knöpfe im Kampf:
 
 | Stück | Skills | Am Anfang | Eigenschaft |
 |---|---|---|---|
-| Waffe | Angriff | Old Sword mit Blade | Gate 5 % größer |
+| Waffe | Angriff | Old Dagger mit Blade | Gate 5 % größer |
 | Handschuhe | Heilung | Work Gloves mit Breather | heilt 5 % mehr |
 | Schmuck | Elite: freie Skills mit einem großen Zug | Plain Amulet mit Heavy Swing | 5 % mehr Schaden |
 | Rüstung | alle anderen freien Skills | Dented Armor mit Kick | 5 % weniger Schaden erlitten |
@@ -316,4 +324,5 @@ Bilder neu erzeugen: `python3 art/build.py` (alle Figuren, rund zwei Minuten; mi
 | Quest, eine am Brett, Verbesserung | `Quest`, `Errand`, `Improvement` |
 | Auftrag der Scouts, Booster-Pack | `Scouts`, `Pack` |
 | Teil des Schiffs, Bildschirm, Fundszene | `Part`, `Ship`, `Discovery` |
+| Zwei Helden, wem ein Stück gehört | `Profile.Duo`, `Piece.Hers` |
 | Kämpfer (Held, Gegner, Puppe) | `Fighter`, Gegner mit eigenem Verhalten `Enemy` |
