@@ -364,7 +364,7 @@ var Gems = []Gem{
 	{Set: setByID("ritual"), Quest: "thieves", Price: 3, Stone: "Moonstone", Talk: "The dead pay with these.", Text: "%d shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 1, To: bySelf}},
 	{Set: setByID("clockwork"), Stone: "Sapphire", Talk: "Hold it close, it ticks.", Text: "Haste for %d seconds", Effect: Effect{Do: doApply, Status: Haste, Amount: 2, To: bySelf}},
 	{Set: setByID("neon"), Stone: "Opal", Talk: "Every colour except the one you came for.", Text: "%d Cracked", Effect: Effect{Do: doApply, Status: Cracked, Amount: 1, To: byFoe}},
-	{Set: setByID("shadow"), Stone: "Onyx", Talk: "Drop it at night, and it's gone, no refunds.", Text: "Veil for your next hit", Effect: Effect{Do: doApply, Status: Veil, Amount: 1, To: bySelf}},
+	{Set: setByID("shadow"), Stone: "Onyx", Talk: "Drop it at night and you'll never find it.", Text: "Veil for your next hit", Effect: Effect{Do: doApply, Status: Veil, Amount: 1, To: bySelf}},
 	{Set: setByID("illusion"), Stone: "Desert Glass", Talk: "Cheap sand, melted at great expense.", Text: "Regen for %d second", Effect: Effect{Do: doApply, Status: Regen, Amount: 1, To: bySelf}},
 	{Set: setByID("mesmer"), Stone: "Amethyst", Talk: "Loudest colour the opera allows.", Text: "Steal %d energy", Effect: Effect{Do: doDrainEnergy, Amount: 1}},
 	{Set: setByID("forest"), Stone: "Moss Agate", Talk: "One pebble, garden included.", Text: "%d poison", Effect: Effect{Do: doApply, Status: Poison, Amount: 1, To: byFoe}},
@@ -739,7 +739,7 @@ var Improvements = []Improvement{
 // Quests are what the people of the village ask for, one after the other. Those of
 // a shut area are left out until the next round.
 var Quests = []Quest{
-	{"hat", "Miller", "They ate my hat, and I liked that hat.", beatFoes(10, "basic"), Reward{Gold: 30, Scrap: 1}, ""},
+	{"hat", "Miller", "They ate my Sunday hat.", beatFoes(10, "basic"), Reward{Gold: 30, Scrap: 1}, ""},
 	{"clean", "Lookout", "Clean work, please, I'm watching.", finishPerfect(25), Reward{Scrap: 3}, ""},
 	{"loud", "Smith", "Big moves wake baby.", stopMoves(5), Reward{Gold: 40}, ""},
 	{"evening", "Miller", "One quiet evening, then I'll sleep.", winRuns(1, "basic"), Reward{Shards: 1, Gold: 20}, ""},
@@ -747,7 +747,7 @@ var Quests = []Quest{
 	{"coal", "Smith", "Good coal over there.", winRuns(1, "fire"), Reward{Shards: 1, Scrap: 2}, ""},
 	{"fruit", "Trader", "That's where my best fruit grows.", beatFoes(15, "wild"), Reward{Supplies: 4}, ""},
 	{"rhythm", "Smith", "Iron wants rhythm.", finishPerfect(80), Reward{Scrap: 6}, ""},
-	{"bell", "Lookout", "Bell ringing, and we have no bell.", winRuns(1, "ritual"), Reward{Shards: 1, Gold: 60}, ""},
+	{"bell", "Lookout", "Bell ringing at night, owner unknown.", winRuns(1, "ritual"), Reward{Shards: 1, Gold: 60}, ""},
 	{"late", "Miller", "Ask them why my clock keeps nodding off.", beatFoes(20, "clockwork"), Reward{Gold: 120}, ""},
 	{"shadow", "Lookout", "Big bird, overhead, second time.", stopMoves(15), Reward{Gold: 70, Supplies: 2}, ""},
 	{"light", "Lookout", "Lights over there, all night long.", winRuns(1, "neon"), Reward{Shards: 2}, ""},
@@ -785,7 +785,7 @@ var halfway = map[string]string{
 // saved.
 var Tales = []Tale{
 	{
-		{"flour", "Miller", "I yawn, and there's flour, but never any grain.", beatFoes(15, "basic"), Reward{Gold: 30, Shards: 1}, "Best flour I ever had, I hardly sleep."},
+		{"flour", "Miller", "My mill makes flour without any grain.", beatFoes(15, "basic"), Reward{Gold: 30, Shards: 1}, "This flour is so good it keeps me awake."},
 		{"soup", "Miller", "The mill turns faster when you fight.", stopMoves(8), Reward{Gold: 60}, "My soup stayed in the bowl, thank you."},
 		{"minute", "Miller", "Ask why the mill stops a minute each night.", beatFoes(25, "clockwork"), Reward{Gold: 100, Shards: 1}, "They don't know what drives my mill either."},
 		{"chair", "Miller", "There's a hum under my floor when you come.", winRuns(3, ""), Reward{Gold: 120, Supplies: 4}, "I've put a chair down there, in case it's tired."},
@@ -805,7 +805,7 @@ var Tales = []Tale{
 	{
 		{"candles", "Trader", "Are my castle candles really from a castle?", beatFoes(15, "ritual"), Reward{Gold: 60, Shards: 1}, "A chapel with no roof, I'll call it a castle."},
 		{"green", "Trader", "I sell it as very green, go and check.", winRuns(1, "wild"), Reward{Supplies: 4, Shards: 1}, "Greener than I said, so I'll raise the price."},
-		{"button", "Trader", "I was paid with a button, find me its coat.", beatFoes(20, "neon"), Reward{Gold: 100, Shards: 1}, "The teal coat paid for two bowls and took one."},
+		{"button", "Trader", "I was paid with a button, find me its coat.", beatFoes(20, "neon"), Reward{Gold: 100, Shards: 1}, "The teal coat paid twice and ate once."},
 		{"enormous", "Trader", "Make it safe, I want to go there myself.", beatFoes(40, ""), Reward{Gold: 100, Supplies: 5}, "One whole ladder down I went, it was enormous."},
 	},
 }
