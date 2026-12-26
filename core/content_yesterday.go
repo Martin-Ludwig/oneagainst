@@ -3,7 +3,6 @@ package core
 import (
 	"fmt"
 	"maps"
-	"strings"
 	"time"
 )
 
@@ -129,13 +128,13 @@ var (
 	lateToast      = kindOf("fire", "toast").strong(30)
 )
 
-func yesterdayForks(easy, hard, who string) Forks {
-	return Forks{Before: []int{3, 6, 8}, Names: [2]string{easy, hard}, Line: who + ": The " + strings.ToLower(hard) + " way has the better parcels."}
+func yesterdayForks(easy, hard, line string, before ...int) Forks {
+	return Forks{Before: before, Names: [2]string{easy, hard}, Line: line}
 }
 
 // yesterdayAreas are the best hours of a day that never ends.
 var yesterdayAreas = []Area{
-	{Set: setByID("lane"), Forks: yesterdayForks("Sunny", "Shady", "Little one"),
+	{Set: setByID("lane"), Forks: yesterdayForks("Sunny", "Shady", "Little one: I hide my best things in the shade.", 3, 4, 8),
 		Supplies: 9, Stages: 10, Gold: 38, Opening: laneOpening, Guests: []EnemyKind{oldLetterbox, eggHopper, oldWeathercock}, Words: []string{
 			"Night Mayor: I am seven and I am not tired.",
 			"Riva: The Postmaster put you back into yesterday.",
@@ -149,7 +148,7 @@ var yesterdayAreas = []Area{
 			{"perfects", perfectsInARow(14)},
 			{"healthy", winHealthy(90)},
 		}},
-	{Set: setByID("noon"), After: "lane", Quest: "supper_ready", Forks: yesterdayForks("Dry Sand", "Wet Sand", "Riva"),
+	{Set: setByID("noon"), After: "lane", Quest: "supper_ready", Forks: yesterdayForks("Dry Sand", "Wet Sand", "Riva: The waves bring parcels, the wind does not.", 2, 6, 9),
 		Supplies: 9, Stages: 10, Gold: 38, Opening: noonOpening, Guests: []EnemyKind{freshPie, fallingDrip, loopingBall}, Words: []string{
 			"Quarry Prince: My castle is almost finished.",
 			"Riva: The same wave takes it every noon.",
@@ -163,7 +162,7 @@ var yesterdayAreas = []Area{
 			{"noheal", winWithoutHealing()},
 			{"time", winWithin(time.Minute)},
 		}},
-	{Set: setByID("supper"), After: "noon", Quest: "august_hat", Forks: yesterdayForks("Garden", "Kitchen", "Emil"),
+	{Set: setByID("supper"), After: "noon", Quest: "august_hat", Forks: yesterdayForks("Garden", "Kitchen", "Emil: The best parcels are always in the kitchen.", 4, 7, 8),
 		Supplies: 9, Stages: 10, Gold: 38, Opening: supperOpening, Guests: []EnemyKind{oldSleepwalker, oldLamplighter, lateToast}, Words: []string{
 			"The Tablecloth: Nobody leaves this table tonight.",
 			"Tau: We only want to take our friends home.",

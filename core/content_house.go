@@ -64,7 +64,7 @@ var (
 
 // houseAreas lie in The Rounds, see sequels.
 var houseAreas = []Area{
-	{Set: setByID("house"), After: "jokes", Rank: 20, Crooked: true, Forks: Forks{Before: []int{3, 6, 8}, Names: [2]string{"Front stairs", "Back stairs"}, Line: "Lodger: The good biscuits are up the back stairs."},
+	{Set: setByID("house"), After: "jokes", Rank: 20, Crooked: true, Forks: Forks{Before: []int{2, 6, 8}, Names: [2]string{"Front stairs", "Back stairs"}, Line: "Lodger: The good biscuits are up the back stairs."},
 		Supplies: 9, Stages: 10, Gold: 35, Opening: houseArrival, Guests: []EnemyKind{phantomLodger, cuckooLodger}, Words: []string{
 			"Number 44: Everybody says I stand in the way.",
 			"Tau: The view behind you is coming back.",

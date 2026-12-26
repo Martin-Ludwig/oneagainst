@@ -94,7 +94,7 @@ func init() {
 
 // roundsAreas are open at the same time.
 var roundsAreas = []Area{
-	{Set: setByID("kitchen"), After: "thaw", Forks: Forks{Before: []int{3, 6, 8}, Names: [2]string{"Dry", "Muddy"}, Line: "Emil: The muddy road has the better parcels."},
+	{Set: setByID("kitchen"), After: "thaw", Forks: Forks{Before: []int{3, 7, 8}, Names: [2]string{"Dry", "Muddy"}, Line: "Emil: Mud keeps a parcel nice and warm."},
 		Supplies: 9, Stages: 10, Gold: 31, Opening: ovenArrival, Guests: []EnemyKind{
 			kindOf("fire", "bellows").strong(31), kindOf("fire", "toast").strong(31),
 		}, Words: []string{
@@ -110,7 +110,7 @@ var roundsAreas = []Area{
 			{"healthy", winHealthy(70)},
 			{"time", winWithin(80 * time.Second)},
 		}},
-	{Set: setByID("crystal"), After: "thaw", Instead: "listen", Forks: Forks{Before: []int{3, 6, 8}, Names: [2]string{"Lit", "Dark"}, Line: "Emil: The dark road has the better parcels."},
+	{Set: setByID("crystal"), After: "thaw", Instead: "listen", Forks: Forks{Before: []int{2, 4, 8}, Names: [2]string{"Lit", "Dark"}, Line: "Emil: Something rustles like paper in the dark."},
 		Supplies: 9, Stages: 10, Gold: 31, Opening: echoArrival, Guests: []EnemyKind{
 			kindOf("earth", "pebbler").strong(28), kindOf("shadow", "soot_owl").strong(28),
 		}, Words: []string{

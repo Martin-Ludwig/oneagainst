@@ -73,8 +73,12 @@ var (
 
 // postAreas are the hall with a thousand shelves and the room where everybody waits.
 var postAreas = []Area{
-	{Set: setByID("post"), Teaches: Haste, Forks: Forks{Before: []int{3, 6, 8}, Names: [2]string{"Stairs", "Slide"}, Line: "On the sign: Stairs for letters, slide for parcels."},
-		Supplies: 9, Stages: 10, Gold: 36, Guests: []EnemyKind{ticketGuest, letterboxGuest}, Words: []string{
+	{Set: setByID("post"), Teaches: Haste, Forks: Forks{Before: []int{2, 6, 8}, Names: [2]string{"Stairs", "Slide"}, Line: "On the sign: Stairs for letters, slide for parcels."},
+		Supplies: 9, Stages: 10, Gold: 36, Guests: []EnemyKind{ticketGuest, letterboxGuest}, Hails: []string{
+			"Paper Plane: Let me through, I am urgent.",
+			"Riva: Where do you have to go?",
+			"Paper Plane: Nobody wrote it on me.",
+		}, Words: []string{
 			"Night Mail: No parcel leaves without a name.",
 			"Tau: We want to know who it belongs to.",
 			"Night Mail: The rule says it goes back on the shelf.",
@@ -87,7 +91,7 @@ var postAreas = []Area{
 			{"perfects", perfectsInARow(14)},
 			{"healthy", winHealthy(60)},
 		}},
-	{Set: setByID("waiting"), After: "post", Quest: "flying", Forks: Forks{Before: []int{3, 6, 8}, Names: [2]string{"Aisle", "Queue"}, Line: "Tau: The aisle is quick, but the queue tells stories."},
+	{Set: setByID("waiting"), After: "post", Quest: "flying", Forks: Forks{Before: []int{3, 7, 8}, Names: [2]string{"Aisle", "Queue"}, Line: "Tau: The aisle is quick, but the queue tells stories."},
 		Supplies: 9, Stages: 10, Gold: 36, Opening: waitingOpening, Guests: []EnemyKind{waitingPlane, understudy, stackGuest}, Words: []string{
 			"The String: I hold this parcel shut.",
 			"Riva: Everybody here says it is theirs.",

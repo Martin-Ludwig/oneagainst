@@ -2,7 +2,6 @@ package core
 
 import (
 	"maps"
-	"strings"
 	"time"
 )
 
@@ -64,8 +63,8 @@ func init() {
 	maps.Copy(nights, guffawNights)
 }
 
-func guffawForks(easy, hard string) Forks {
-	return Forks{Before: []int{3, 6, 8}, Names: [2]string{easy, hard}, Line: "Emil: The " + strings.ToLower(hard) + " road has the better parcels."}
+func guffawForks(easy, hard, line string, before ...int) Forks {
+	return Forks{Before: before, Names: [2]string{easy, hard}, Line: line}
 }
 
 // The guests from the fair on Long Dusk. They laugh there.
@@ -79,7 +78,7 @@ var (
 
 // guffawAreas are the fair on which nobody laughs and the alley where the laugh hides.
 var guffawAreas = []Area{
-	{Set: setByID("fair"), After: "picnic", Moody: true, Forks: guffawForks("Quiet", "Crowded"),
+	{Set: setByID("fair"), After: "picnic", Moody: true, Forks: guffawForks("Quiet", "Crowded", "Emil: In a crowd somebody always drops a parcel.", 4, 6, 9),
 		Supplies: 9, Stages: 10, Gold: 34, Opening: fairOpening, Guests: []EnemyKind{seriousMonkey, hatRabbit}, Words: []string{
 			"The Straight Man: I begin a joke and nobody ends it.",
 			"The Straight Man: My partner left, and I need an answer.",
@@ -93,7 +92,7 @@ var guffawAreas = []Area{
 			{"perfects", perfectsInARow(12)},
 			{"healthy", winHealthy(60)},
 		}},
-	{Set: setByID("jokes"), After: "fair", Quest: "pies", Moody: true, Forks: guffawForks("Wide", "Narrow"),
+	{Set: setByID("jokes"), After: "fair", Quest: "pies", Moody: true, Forks: guffawForks("Wide", "Narrow", "Emil: The big parcels got stuck in the narrow lane.", 2, 3, 8),
 		Supplies: 9, Stages: 10, Gold: 34, Opening: jokesOpening, Guests: []EnemyKind{squib, cardShark, ticketMan}, Words: []string{
 			"The Old Laugh: I am the laugh this town lost.",
 			"Tau: Good, the town is waiting for you.",

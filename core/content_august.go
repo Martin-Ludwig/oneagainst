@@ -92,12 +92,14 @@ func init() {
 	guard.whistles = true
 }
 
-// snowForks are the same in all areas.
-var snowForks = Forks{Before: []int{3, 6, 8}, Names: [2]string{"Cleared", "Drifted"}, Line: "Emil: The drifted road has the better parcels."}
+// snowForks look the same in all areas, but no two areas split in the same places.
+func snowForks(line string, before ...int) Forks {
+	return Forks{Before: before, Names: [2]string{"Cleared", "Drifted"}, Line: line}
+}
 
 // augustAreas lead to a house that is warm.
 var augustAreas = []Area{
-	{Set: setByID("doors"), After: "drawer", Forks: snowForks, Supplies: 9, Stages: 10, Gold: 30, Opening: doorsOpening, Guests: []EnemyKind{
+	{Set: setByID("doors"), After: "drawer", Forks: snowForks("Emil: The drifted road has the better parcels.", 3, 6, 8), Supplies: 9, Stages: 10, Gold: 30, Opening: doorsOpening, Guests: []EnemyKind{
 		kindOf("frost", "snowhare").strong(30), kindOf("fire", "wick").strong(31), kindOf("frost", "penguin").strong(30),
 	}, Words: []string{
 		"Sir Shovel: I clear this road for the summer guests.",
@@ -112,7 +114,7 @@ var augustAreas = []Area{
 		{"healthy", winHealthy(75)},
 		{"time", winWithin(80 * time.Second)},
 	}},
-	{Set: setByID("noses"), After: "doors", Quest: "nose", Forks: snowForks, Supplies: 9, Stages: 10, Gold: 30, Opening: nosesOpening, Guests: []EnemyKind{
+	{Set: setByID("noses"), After: "doors", Quest: "nose", Forks: snowForks("Emil: That drift over there smells of lunch.", 2, 6, 9), Supplies: 9, Stages: 10, Gold: 30, Opening: nosesOpening, Guests: []EnemyKind{
 		kindOf("frost", "ice_fisher").strong(29), kindOf("frost", "snowhare").strong(30),
 	}, Words: []string{
 		"The Nose Dealer: I sell noses to the snow people.",
@@ -127,7 +129,7 @@ var augustAreas = []Area{
 		{"noheal", winWithoutHealing()},
 		{"stops", stopBigMoves(5)},
 	}},
-	{Set: setByID("july"), After: "noses", Quest: "footprints", Forks: snowForks, Supplies: 9, Stages: 10, Gold: 30, Opening: julyOpening, Guests: []EnemyKind{
+	{Set: setByID("july"), After: "noses", Quest: "footprints", Forks: snowForks("Emil: Somebody lost a parcel in the deep snow.", 4, 6, 8), Supplies: 9, Stages: 10, Gold: 30, Opening: julyOpening, Guests: []EnemyKind{
 		kindOf("noses", "sunshade"), kindOf("frost", "frozen_sailor").strong(30), kindOf("earth", "pebbler").strong(31),
 	}, Words: []string{
 		"The Lifeguard: I keep everyone here from slipping.",

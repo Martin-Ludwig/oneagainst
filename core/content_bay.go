@@ -3,7 +3,6 @@ package core
 import (
 	"fmt"
 	"maps"
-	"strings"
 	"time"
 )
 
@@ -90,13 +89,13 @@ func init() {
 	maps.Copy(nights, bayNights)
 }
 
-func bayForks(easy, hard string) Forks {
-	return Forks{Before: []int{3, 6, 8}, Names: [2]string{easy, hard}, Line: "Emil: The " + strings.ToLower(hard) + " road has the better parcels."}
+func bayForks(easy, hard, line string, before ...int) Forks {
+	return Forks{Before: before, Names: [2]string{easy, hard}, Line: line}
 }
 
 // bayAreas lead past those who guard the color of the town.
 var bayAreas = []Area{
-	{Set: setByID("shore"), After: "rounds", Teaches: Regen, Unspoiled: true, Forks: bayForks("Shallow", "Deep"),
+	{Set: setByID("shore"), After: "rounds", Teaches: Regen, Unspoiled: true, Forks: bayForks("Shallow", "Deep", "Emil: Parcels sink, so look where it is deep.", 3, 7, 9),
 		Supplies: 9, Stages: 10, Gold: 32, Opening: shoreOpening, Guests: []EnemyKind{
 			kindOf("basic", "blue_hopper").strong(36), kindOf("storm", "weathercock").strong(36),
 		}, Words: []string{
@@ -112,7 +111,7 @@ var bayAreas = []Area{
 			{"healthy", winHealthy(90)},
 			{"time", winWithin(65 * time.Second)},
 		}},
-	{Set: setByID("paint"), After: "shore", Quest: "ripples", Forks: bayForks("Dry", "Wet"),
+	{Set: setByID("paint"), After: "shore", Quest: "ripples", Forks: bayForks("Dry", "Wet", "Emil: Fresh paint sticks to every parcel.", 2, 6, 7),
 		Supplies: 9, Stages: 10, Gold: 33, Opening: paintOpening, Guests: []EnemyKind{
 			raincoat.strong(35), kindOf("neon", "patchwork").strong(35), kindOf("basic", "gnome").strong(35),
 		}, Words: []string{

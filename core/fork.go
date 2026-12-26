@@ -33,7 +33,7 @@ func (p Parcel) Name() string {
 type Forks struct {
 	Before []int     // these fights
 	Names  [2]string // of the usual road and of the harder one
-	Line   string    // that explains the first one
+	Line   string    // that is said at the first one
 }
 
 // Road is one way to go on, with the foe who waits there.
@@ -56,13 +56,14 @@ func (r *Road) points() int {
 type Fork struct {
 	Roads [2]Road // the cleared one and the drifted one
 	Age   time.Duration
-	First bool // it still has to be explained
+	First bool // those of the area still have to be explained
 }
 
 // roadless is what is selected as long as no road is: no button at all.
 const roadless = 99
 
-// forkKey is how it is saved that the player knows forks.
+// forkKey is how it is saved that the player knows forks, and with the area behind it
+// those of the area.
 const forkKey = "fork"
 
 // Forking reports whether the road splits now.
@@ -91,7 +92,7 @@ func (r *Run) next() {
 	drifted := r.another(foes, cleared.Name)
 	r.Fork = &Fork{
 		Roads: [2]Road{{Foe: cleared}, {Foe: drifted.grown(driftedHP, driftedPower), Drifted: true, Parcel: r.parcels[i%len(r.parcels)]}},
-		First: !r.game.Profile.has(forkKey),
+		First: !r.game.Profile.has(forkKey + "/" + r.Area.ID),
 	}
 	if r.held = r.Selected; r.held >= r.Skills { // the corners
 		r.held = 0
@@ -103,7 +104,10 @@ func (r *Run) next() {
 func (r *Run) take(i int) {
 	road, p := r.Fork.Roads[i], &r.game.Profile
 	if r.Fork.First {
-		p.Seen = append(p.Seen, forkKey)
+		if !p.has(forkKey) {
+			p.Seen = append(p.Seen, forkKey)
+		}
+		p.Seen = append(p.Seen, forkKey+"/"+r.Area.ID)
 	}
 	if road.Drifted {
 		r.drifts++
