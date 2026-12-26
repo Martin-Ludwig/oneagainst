@@ -66,6 +66,9 @@ var standIns = map[string]string{
 
 func (f *figure) anim(name string) []frame {
 	for f.anims[name] == nil {
+		if name == "" { // nothing is similar, and it must not search forever
+			return f.anims["idle"]
+		}
 		name = standIns[name]
 	}
 	return f.anims[name]

@@ -25,5 +25,5 @@ def draw(p):
 
 
 def frames():
-    F = moves(REST, reach=20, top=30, low=12, step=9, jump=3, heavy=.7); high = REST | dict(handF=(12, 24, -2), eyes='fierce', lean=-4)
-    F['guard'] = [REST | dict(handF=(17, 16 + 2 * i, 3), lean=-3 * i, eyes='fierce') for i in (0, 1, 2)]; return F
+    F = moves(REST, reach=20, top=30, low=12, step=9, jump=3, heavy=.7)
+    return F
