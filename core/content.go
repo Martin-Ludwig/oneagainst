@@ -170,12 +170,6 @@ const (
 	TextMoreToCome = "The way goes on in the next update"
 	textFly        = "Fly"
 	textOtherWorld = "Other world"
-
-	// The star chart.
-	textChart       = "Star chart"
-	textNextRegion  = "Next page"
-	textLand        = "Land"
-	textAfterFinale = "After the finale of %s"
 	TextFavours     = "Favours"
 	TextStoneWaits  = "The trader in Highbough has a stone"
 	textNap         = "Night Mayor: Five more minutes, please."
@@ -492,7 +486,6 @@ var guideTravel = []guideText{
 // These come only when they matter.
 var (
 	guideDuo     = guideText{"duo", "Duo", "Weapon and jewelry are his, gloves and armor are hers."}
-	guideChart   = guideText{"chart", "Star chart", "The name of a world on its map leads to the chart, and so does the ship."}
 	guideNights  = guideText{"nights", "Another night", "Some areas change from trip to trip once their boss is beaten."}
 	guideFavours = guideText{"favours", "Favours", "Every quest pays one. The trader in Highbough sells for them what no gold can buy."}
 	guideLoud    = guideText{"loud", "Loud moves", "A perfect, an interruption, a big move that hits and a follow-up that is used."}
@@ -1668,6 +1661,16 @@ var roamSpots = []RoamSpot{
 	{Kind: Find, At: Point{57, 11}},
 	{Kind: Find, At: Point{50, 42}},
 }
+
+// The star chart.
+const (
+	textChart       = "Star chart"
+	textNextRegion  = "Next page"
+	textLand        = "Land"
+	textAfterFinale = "After the finale of %s"
+)
+
+var guideChart = guideText{"chart", "Star chart", "The name of a world on its map leads to the chart, and so does the ship."}
 
 // Regions are the pages of the star chart. A site gets its world as soon as that one is in
 // Worlds, and its planet gets a picture from art/chart.py.

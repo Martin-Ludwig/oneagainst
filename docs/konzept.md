@@ -141,7 +141,7 @@ Im Doc offen, so umgesetzt:
 - `Host`: Aufträge einer Person, die die Gebiete nacheinander öffnen, statt des Rangs. Auch verlorene Läufe zählen. Der Ort dieser Person hat `Spot.Host`.
 - `Spots` und `Paths`: die Karte. `Soon` sperrt einen Ort bis zum nächsten Update. So kann ein Akt in Schritten erscheinen, ohne dass jemand feststeckt. Ein leeres `Finale` ist erlaubt, solange die Welt nicht fertig ist.
 
-Dazu gehören Bilder: die Karte (ein Maler wie `art/map_dusk.py`, angemeldet in `art/map.py`, Bewegung darauf in `mapLives`), Standbilder (`art/story_dusk.py`), eine Stadt (`art/town.py`), je Gebiet ein Schiffsteil (`art/ship.py`), ein Deckel (`art/tin.py`) und ein Edelstein (`art/gear.py`).
+Dazu gehören Bilder: die Karte (ein Maler wie `art/map_dusk.py`, angemeldet in `art/map.py`, Bewegung darauf in `mapLives`), Standbilder (`art/story_dusk.py`), eine Stadt (`art/town.py`), ein Platz auf der Sternenkarte (`Regions`, ein neuer Planet in `art/chart.py`), je Gebiet ein Schiffsteil (`art/ship.py`), ein Deckel (`art/tin.py`) und ein Edelstein (`art/gear.py`).
 
 **Favours:** Eine Währung, die es nur für Quests gibt, ab der zweiten Welt. Sie kauft beim Händler Steine, die sonst nirgends zu finden sind (`Good.Cut`). Man sieht sie nur im Dorf, beim Händler und bei den Quests.
 
@@ -246,8 +246,15 @@ Dazu gehören Bilder: die Karte (ein Maler wie `art/map_dusk.py`, angemeldet in 
   - **Haltepunkte** (`Spot.Stop`) liegen auf den Wegen, je Weg höchstens einer. „Look“ zeigt einen Satz und gibt einmal Gold oder Vorräte (gespeichert als `stops`). Sie sind freiwillig, und jeder erscheint erst mit dem Gebiet dahinter, damit neue Spieler nicht abgelenkt werden. Gesehene überspringt das Steuerkreuz. Bilder: `mapFinds`, ansehen mit `art/shots/stops.js`.
   - Das Steuerkreuz folgt dem Weg (`Map.neighbor`), sonst wählt es den nächsten Ort in der Richtung.
   - Gebiete öffnen sich nach Rang, das Dach nach Teilen, nicht nach der Reihenfolge am Weg. Damit der Held nie durch ein gesperrtes Gebiet läuft, gibt es zwei Nebenwege (`greenPaths`, gemalt über `PATHS` in `art/map.py`): von der Wiese zum Dorf und von den Cinder Works zum Midnight Tower. Er nimmt den kürzesten offenen Weg (`Map.route`). Gesperrte sagen, was fehlt.
-  - Ein neuer Ort braucht 76 x 76 Pixel ohne Überlappung, das prüft `TestButtonsAreLargeEnough`. `Way` sind Biegungen des Wegs. Zwischen den Welten blättert man mit L und R oder den Pfeilen am Titel, sobald eine zweite erreicht ist (`Profile.worlds`).
+  - Ein neuer Ort braucht 76 x 76 Pixel ohne Überlappung, das prüft `TestButtonsAreLargeEnough`. `Way` sind Biegungen des Wegs. Der Name der Welt oben, L und R führen zur Sternenkarte, sobald das Schiff fliegen kann (`Profile.Flies`).
   - Ansehen: `art/shots/map.js`.
+- **Die Sternenkarte (seit 0.58.0)** (`core/chart.go`, `chart.go`, Orte als `Regions` in `core/content.go`, Bilder `art/chart.py`) zeigt alle Welten als kleine Planeten. Sie öffnet sich nach dem ersten Finale über „Fly“ am Schiff oder den Namen der Welt.
+  - Bedient wird sie wie die Karte: Auswählen schickt das Schiff hin und beschreibt die Welt, „Land“ handelt. Geht die Geschichte woanders weiter, fliegt das Schiff beim Öffnen schon dorthin. Der erste Flug erzählt wie bisher `World.Arrival`. X öffnet das Schiff mit der Ausrüstung.
+  - Eine Seite (`Region`) ist eine Saga, L und R blättern. So bleibt die Karte auch bei über hundert Akten übersichtlich, denn eine Seite fasst höchstens etwa zehn Landeplätze. Die Seite der Saga danach darf schon dunkel zu sehen sein.
+  - Vier Zustände (`Profile.Site`): dunkel mit Schloss und „???“ (unbekannt), dunkel mit Schloss und Namen (das Finale davor ist geschafft, der Rang fehlt), farbig mit Pfeil (man kann hin), farbig (man war dort). Punkte unter dem Namen sind die Bosse. Die Leiste nennt Rang und Bedingung.
+  - **Keine Spoiler:** Ein unbekannter Planet hat nur die dunkle Kugel aus `Planet.Veil`, nie seinen Umriss. Kehrt die Geschichte auf einen Planeten zurück, erscheint dieser zweite Landeplatz erst, wenn sein Name bekannt ist (`Profile.sites`).
+  - Eine neue Welt braucht einen `Site` mit ihrer ID, `TestEveryWorldIsOnTheChart` meldet fehlende. Ein neuer Planet braucht `Planet.Key` und eine Funktion in `PLANETS` (`art/chart.py`): Boden malen, dann die Dinge der Weltkarte mit `put` rundherum stellen, sie drehen sich von selbst mit. Danach `python3 art/chart.py && gofmt -w chartart.go`.
+  - Ansehen: `art/shots/chart.js`.
 - Vorräte kauft man dort, wo sie fehlen: auf dem letzten Halt vor dem Gebiet, neben Start. Fehlen welche, ist der Kauf schon ausgewählt.
 - „Continue“ im geöffneten Booster-Pack führt dorthin zurück, wo man vorher war.
 - Jeder Druck bekommt eine Antwort: Ein Hinweis oben sagt, was passiert ist oder was fehlt, in einem kurzen Satz ohne angehängte Erklärung (Vorgabe). Material und Gold kosten nur Buttons, auf denen der Preis steht.
