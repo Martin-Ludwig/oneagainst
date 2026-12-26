@@ -97,10 +97,15 @@ def dress(s):
     s.face(h((6.6, .2, 4.6)), h((9.2, .2, -2.8)), hexc('2c1420'), hexc('1c1018'))
 
 
+def higher(p):
+    """Who wears the cloth on the head touches it there."""
+    return {k: v for k, v in dict(handR=p.get('brow'), elbowR=p.get('brow') and (1, -.2, .5)).items() if v}
+
+
 def draw(p): return rig.render(p, BUILD, MATS, dress)
 def draw_dusk(p): return rig.render(p | dict(long=True), BUILD, DUSK, dress)
-def draw_low(p): return rig.render(p | dict(low='head', glass=True), BUILD, LOW, dress)
-def draw_splinter(p): return rig.render(p | dict(low='head', glass=True), BUILD, SPLINTER, dress)
+def draw_low(p): return rig.render(p | dict(low='head', glass=True) | higher(p), BUILD, LOW, dress)
+def draw_splinter(p): return rig.render(p | dict(low='head', glass=True) | higher(p), BUILD, SPLINTER, dress)
 def draw_salt(p): return rig.render(p | dict(low='salt', glass=True), BUILD, SPLINTER, dress)
 def draw_daybreak(p): return rig.render(p | dict(long=True, glass=True), BUILD, DAYBREAK, dress)
 
@@ -114,8 +119,21 @@ def stills():
     return dict(sit=pose(pelvis=(-3, 13.5, 0), lean=-4, nod=-4, footR=(8, 0, 4.5), footL=(9, 0, -4), handR=(9, 19, 10), handL=(10, 19, -8), aim=0, sheathed=True, bare=True, wind=.3))
 
 
+def greeting(out):
+    """What he does for her: his fist forward or, after a quarrel, back past himself, a hand on the red cloth, and a rest on the ground."""
+    calm = dict(sheathed=True, bare=True, handL=(5, 18, -9), footR=(-5, 0, 4.5), footL=(5, 0, -4), lean=0, pelvis=(0, 19.6, 0))
+    stand = pose(handR=(-1, 18.5, 11), wind=.2) | calm
+    fist = pose(handR=(27, 30, 9), twist=22, wind=.4, elbowR=(0, -1, .3)) | calm | dict(lean=5)
+    past = pose(handR=(-25, 27, 12), twist=-20, wind=.4, nod=4, elbowR=(0, -1, .4)) | calm
+    cloth = pose(handR=(6.5, 34, 7), wind=.6, nod=8, elbowR=(.2, -1, .8), eyes='shut') | calm | dict(brow=(9.5, 47, 5))
+    out['fist'] = [mix(stand, fist, .5), fist]; out['past'] = [mix(stand, past, .5), past]
+    out['cloth'] = [mix(stand, cloth, .6), cloth]
+    seat = dict(sheathed=True, bare=True, pelvis=(-3, 5.4, 0), lean=-10, footR=(13, 0, 5), footL=(11, 0, -5), handR=(10, 15, 11), handL=(9, 15, -9), elbowR=(-.6, -.6, .8), elbowL=(-.6, -.6, -.8))
+    out['sit'] = [pose(wind=i / 4, nod=-8, bob=.5 * np.sin(i / 2 * np.pi)) | seat for i in range(4)]
+
+
 def frames():
-    """The moves of the training with a pistol in the other hand, and two for the pistol alone."""
+    """The moves of the training with a pistol in the other hand, two for the pistol alone, and what he does for her."""
     F = champion.frames(); out = {}
     idle = pose(footR=(-7.5, 0, 4.5), footL=(7, 0, -4), handR=(-5, 18.5, 11), blade=(0, -32, 0), handL=(15, 28, -6), aim=10, elbowR=(-1, .1, .4))
     out['idle'] = [idle | dict(wind=i / 6, bob=.7 * np.sin(i / 3 * np.pi)) for i in range(6)]
@@ -129,4 +147,5 @@ def frames():
     shot = low | dict(pelvis=(-3, 18, 0), handL=(20, 33, -3), aim=4, flare=.5, wind=.3)
     out['shoot'] = [shot, shot | dict(handL=(16, 37, -3), aim=30, lean=-7, wind=.5), mix(shot, idle, .5) | dict(wind=.7)]
     out['rest'] = [pose(lean=0, pelvis=(0, 19.8, 0), handR=(-2, 18.5, 11), handL=(9, 22, -8), aim=-58, sheathed=True, footR=(-4, 0, 4.5), footL=(4, 0, -4), wind=i / 6, bob=.5 * np.sin(i / 3 * np.pi)) for i in range(6)]
+    greeting(out)
     return out
