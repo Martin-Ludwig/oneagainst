@@ -96,8 +96,14 @@ func (h *hud) worldMap(g *core.Game, m *core.Map, view *scene) {
 		count("trophy", p.AchievementsEarned(m.World), len(m.World.Achievements))
 		found, all := p.SkillsFound(m.World)
 		count("slots", found, all)
-		if p.BestRush(m.World) > 0 { // the badge for all bosses in a row
-			h.mark("swords", x, 61, 1, solid, gold)
+		won := 0 // the badge for all bosses in a row, under every rule
+		for i := range core.RushRules {
+			if p.BestRush(m.World, &core.RushRules[i]) > 0 {
+				won++
+			}
+		}
+		if won > 0 {
+			count("swords", won, len(core.RushRules))
 		}
 	}
 	h.title(m.ButtonList, m.World.Name, name)

@@ -5,11 +5,21 @@ import (
 	"time"
 )
 
+// RushRule changes how the bosses in a row have to be fought. The player chooses it, and
+// every rule has a best time of its own. The first one changes nothing.
+type RushRule struct {
+	Key, Name, Text string
+	Heals           int  // percent of all HP after every boss
+	Perfect         int  // HP for every perfect finish
+	Tires           bool // the skill used most rests until the next boss is at half of its HP, the basic attack never does
+}
+
 // Rush is the reward for a world in which nothing is left to do: all its bosses in a row
 // with one health bar. The screen before it is also the one after it.
 type Rush struct {
 	ButtonList
 	World   *World
+	Rule    *RushRule
 	Bosses  []Area
 	Beaten  int
 	Time    time.Duration // spent fighting
@@ -19,6 +29,7 @@ type Rush struct {
 	Trial   bool          // among the prototypes, nothing of it is kept
 
 	hp   int // for the next boss
+	rest int // the skill that rests then, 0 for none
 	back func()
 	game *Game
 }
@@ -37,12 +48,21 @@ func (p *Profile) MayRush(w *World) bool {
 	return ok
 }
 
-// BestRush is the best time against all bosses of a world, 0 if there is none.
-func (p *Profile) BestRush(w *World) time.Duration { return p.Rushes[w.ID] }
+// BestRush is the best time against all bosses of a world under a rule, 0 if there is none.
+func (p *Profile) BestRush(w *World, r *RushRule) time.Duration { return p.Rushes[r.keyOf(w)] }
+
+// keyOf is what the best time is saved under. The plain one says as well that the bosses are open.
+func (r *RushRule) keyOf(w *World) string {
+	if r.Key == "" {
+		return w.ID
+	}
+	return w.ID + "/" + r.Key
+}
 
 func (g *Game) showRush(w *World, trial bool, back func()) {
-	m := &Rush{World: w, Bosses: w.places(), Trial: trial, back: back, game: g}
+	m := &Rush{World: w, Rule: &RushRules[0], Bosses: w.places(), Trial: trial, back: back, game: g}
 	m.layout()
+	m.Selected = 0
 	g.Screen = m
 }
 
@@ -58,7 +78,19 @@ func (m *Rush) layout() {
 		}},
 		{Label: textBack, Area: Corner, Do: m.back},
 	}
-	m.Selected = 0
+	for i := range RushRules {
+		rule := &RushRules[i]
+		m.Buttons = append(m.Buttons, Button{Label: rule.Name, Area: Rect{16 + 206*int32(i), 76, 196, 72}, Do: func() {
+			if m.Rule != rule {
+				m.Rule, m.Outcome = rule, Fighting
+			}
+			m.layout()
+			if !m.game.Keys {
+				return
+			}
+			m.Selected = 0
+		}})
+	}
 }
 
 // Update handles one frame of input.
@@ -71,7 +103,7 @@ func (m *Rush) Update(in Input, _ time.Duration) {
 }
 
 func (m *Rush) start() {
-	m.Beaten, m.Time, m.Outcome, m.Record, m.First, m.hp = 0, 0, Fighting, false, false, 0
+	m.Beaten, m.Time, m.Outcome, m.Record, m.First, m.hp, m.rest = 0, 0, Fighting, false, false, 0, 0
 	m.next()
 }
 
@@ -86,6 +118,34 @@ func (m *Rush) next() {
 	}
 	r := &Run{Area: a, Stage: a.Stages - 1, Level: rushLevel, Hero: hero, game: m.game, rush: m}
 	r.open()
+	if m.rest > 0 {
+		c := &r.Hero.Chains[m.rest]
+		c.Rests = true
+		r.say(fmt.Sprintf(textTired, c.Skill.Name))
+	}
+}
+
+// watch wakes the tired skill at half of the HP of the boss, and lets a perfect finish heal
+// if the rule says so.
+func (m *Rush) watch(r *Run) {
+	if c := &r.Hero.Chains[m.rest]; c.Rests && 2*r.Enemy.HP <= r.Enemy.MaxHP {
+		c.Rests, c.Fired = false, firedShown
+	}
+	n := r.Hero.Deeds.Perfects - r.perfects
+	if r.perfects = r.Hero.Deeds.Perfects; n > 0 && m.Rule.Perfect > 0 && r.Hero.Alive() {
+		r.Hero.change(Hit{HP: n * m.Rule.Perfect, Tick: true})
+	}
+}
+
+// tired is the skill that was used most, 0 if it was only the basic attack.
+func tired(f *Fighter) int {
+	most := 0
+	for i := 1; i < len(f.Chains); i++ {
+		if n := f.Chains[i].uses; n > 0 && (most == 0 || n > f.Chains[most].uses) {
+			most = i
+		}
+	}
+	return most
 }
 
 // after is called when one of the fights is over.
@@ -96,16 +156,19 @@ func (m *Rush) after(r *Run) {
 		m.end(Lost)
 		return
 	}
-	m.hp = min(r.Hero.HP+r.Hero.MaxHP*RushHeals/100, r.Hero.MaxHP)
+	m.hp = min(r.Hero.HP+r.Hero.MaxHP*m.Rule.Heals/100, r.Hero.MaxHP)
+	if m.Rule.Tires {
+		m.rest = tired(&r.Hero)
+	}
 	if m.Beaten++; m.Beaten < len(m.Bosses) {
 		m.next()
 		return
 	}
 	if !m.Trial {
-		best := p.BestRush(m.World)
+		best := p.BestRush(m.World, m.Rule)
 		m.First = best == 0
 		if m.Record = m.First || m.Time < best; m.Record {
-			p.Rushes[m.World.ID] = m.Time
+			p.Rushes[m.Rule.keyOf(m.World)] = m.Time
 		}
 		if m.First {
 			p.Gold += RushGold
@@ -117,6 +180,7 @@ func (m *Rush) after(r *Run) {
 func (m *Rush) end(o Outcome) {
 	m.Outcome = o
 	m.layout()
+	m.Selected = 0
 	m.game.Screen = m
 	m.game.save()
 }

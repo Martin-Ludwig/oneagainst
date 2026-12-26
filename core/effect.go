@@ -169,6 +169,7 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 		l.TurnedOn = !chain.On && m.Skill.Lasting != nil
 		chain.turnOn()
 	}
+	chain.uses++
 	chain.step()
 	f.Last = l
 	f.sparkle(i, foe, l.Missed)
