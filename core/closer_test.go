@@ -54,7 +54,7 @@ func TestAdditionsAreCaughtUp(t *testing.T) {
 		"first world":  {[]string{"ending"}, []string{"fist"}},
 		"side by side": {[]string{"ending", "duo", "dusk"}, []string{"fist", "nudge"}},
 		"at the fair":  {[]string{"ending", "duo", "six"}, []string{"fist", "nudge", "whom"}},
-		"all of it":    {[]string{"ending", "duo", "six", "bowls", "deep", "chairs", "basin"}, []string{"fist", "nudge", "whom", "room", "quarrel"}},
+		"all of it":    {[]string{"ending", "duo", "six", "bowls", "deep", "chairs", "basin"}, []string{"fist", "nudge", "whom", "room", "quarrel", "thaw", "mud"}},
 		"told already": {[]string{"ending", "fist", "duo", "nudge"}, nil},
 	} {
 		g := NewGame(Options{})
