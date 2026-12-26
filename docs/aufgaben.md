@@ -109,6 +109,7 @@ Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, e
 | 91 | Beschreibung eines Skills überall gleich groß (`lists.go`, `info.go`) | Projekt, `claude/project-thread-o2408u` | belegt 26.12.2026 |
 | 92 | Troll, Polisher, Doorman und Patchwork auf einen Blick erkennbar: klarer Umriss, freies Gesicht, wenige große Farbflächen (`art/troll.py`, `art/polisher.py`, `art/doorman.py`, `art/patchwork.py`) | Projekt, `claude/project-thread-i66saf` | fertig 26.12.2026, 0.86.1 |
 | 93 | Textfenster für alle Dialoge: der Text läuft Buchstabe für Buchstabe, ein Druck zeigt den Rest, der nächste geht weiter. Danach längere Dialoge, Akt für Akt, zuerst 1 und 2 (Achtung, Spoiler: Martin nichts verraten, was nach Dusk Rooftops kommt). Neu: `core/talk.go`, `talk.go`; `core/story.go`, `core/words.go`, `story.go`, `words` in `fight.go`, `spoken` in `roam.go`, Orte und Dorf, Dialogtexte in `core/content*.go` | Projekt, `claude/project-thread-xhndel` | belegt 26.12.2026 |
+| 94 | Akte 2 bis 16 für den Basis-Angriff, der von selbst läuft, nachprüfen: Bossregeln, Aufträge, Herausforderungen (Achtung, Spoiler: Martin nichts davon verraten). Nur Regeln und Zahlen in `core/` (Regeldateien der Bosse, `core/challenge.go`, Ziele in `core/content*.go`), keine Dialoge | Projekt, `claude/project-thread-visi0r` | belegt 26.12.2026 |
 
 Höchstens zwei Gebiete gleichzeitig. Aufgabe 1 zuerst, denn jedes weitere Gebiet macht den Start sonst schwerer.
 
