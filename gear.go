@@ -121,6 +121,7 @@ func (h *hud) equipment(g *core.Game, e *core.Equipment, view *scene) {
 		h.text(next, 16, 326, 2, 0, good)
 	}
 	h.framed(s, 0, 42, 374, 48, 2, hue(s.Color), rl.White)
+	h.infoSign(20, 398, 11)
 	h.text(s.Name, 80, 346, 3, 0, light)
 	y := h.paragraph(s.Text, 80, 372, 2, 0, 366, rl.White)
 	if s.Passive != nil {
@@ -136,7 +137,7 @@ func (h *hud) equipment(g *core.Game, e *core.Equipment, view *scene) {
 		h.stone(nil, 42, max(y+16, 424), 1, rl.White)
 		h.paragraph(core.TextNoGem, 80, max(y+4, 412), 2, 0, 366, locked)
 	}
-	for i, b := range e.Buttons[e.Skills : len(e.Buttons)-1] {
+	for i, b := range e.Buttons[e.Skills : len(e.Buttons)-2] {
 		if b.Label == core.TextImprove {
 			h.improve(p, e.Slot, b)
 			continue

@@ -22,6 +22,8 @@ func draw(g *core.Game, view *scene, h *hud) {
 		h.equipment(g, s, view)
 	case *core.SkillList:
 		h.skillList(g, s, view)
+	case *core.Info:
+		h.info(s, view)
 	case *core.GemList:
 		h.gemList(g, s, view)
 	case *core.Pack:
