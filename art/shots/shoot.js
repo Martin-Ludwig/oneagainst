@@ -32,13 +32,15 @@ server.listen(0, async () => {
   const wait = ms => page.waitForTimeout(ms);
   await wait(3500);
   await page.mouse.click(320, 240); // past the title
+  await wait(700);
+  await page.mouse.click(320, 160); // easy
   await wait(500);
   await require(path.resolve(flow))({
     page, wait,
     shot: name => page.screenshot({path: `${out}/${name}.png`}),
     tap: (x, y) => page.mouse.click(x, y),
     save: async profile => { // starts over with this saved game
-      await page.evaluate(v => localStorage.setItem('oneagainst.save', v), JSON.stringify(profile));
+      await page.evaluate(v => localStorage.setItem('oneagainst.save', v), JSON.stringify({difficulty: 'easy', ...profile}));
       await page.reload();
       await wait(3500);
       await page.mouse.click(320, 240);

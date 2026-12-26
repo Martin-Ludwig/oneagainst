@@ -16,40 +16,47 @@ const (
 	Title     = TitleLead + " " + TitleName
 	TextStart = "Start"
 
-	textExplore   = "Explore"
-	textEquipment = "Equipment"
-	textSkill     = "Change skill"
-	textGem       = "Change gem"
-	textAddGem    = "Add gem"
-	textEquip     = "Equip"
-	textTakeOut   = "Take out"
-	textOptions   = "Options"
-	textReset     = "Reset progress"
-	textErase     = "Delete saved game"
-	textCancel    = "Cancel"
-	textQuit      = "Quit"
-	textUpdate    = "Update"
-	textBack      = "Back"
-	textPrevious  = "Previous"
-	textNext      = "Next"
-	textOpen      = "Open"
-	textHire      = "Hire scout"
-	textBuy       = "Buy supply"
-	textBuyMore   = "Buy %d supplies"
-	textContinue  = "Continue"
-	textFlee      = "Flee"
-	textStart     = "Start"
-	textTrophies  = "Achievements"
-	TextComplete  = "%d%% done"
-	textConfirm   = "Give up?"
-	textPause     = "Pause"
-	textGiveUp    = "Give up"
-	textShip      = "Ship"
-	textSkip      = "Skip"
-	textGo        = "Go"
-	textVisit     = "Visit"
-	textView      = "View"
-	textLook      = "Look"
+	textExplore     = "Explore"
+	textEquipment   = "Equipment"
+	textSkill       = "Change skill"
+	textGem         = "Change gem"
+	textAddGem      = "Add gem"
+	textEquip       = "Equip"
+	textTakeOut     = "Take out"
+	textOptions     = "Options"
+	textReset       = "Reset progress"
+	TextDifficulty  = "Difficulty"
+	textEasy        = "Easy"
+	textNormal      = "Normal"
+	TextEasyIs      = "Relaxed fights that forgive mistakes."
+	TextNormalIs    = "Big moves of the foe hit hard until you parry them."
+	TextChangeLater = "You can change it in the options."
+	textParry       = "Finish a move perfectly to parry"
+	textErase       = "Delete saved game"
+	textCancel      = "Cancel"
+	textQuit        = "Quit"
+	textUpdate      = "Update"
+	textBack        = "Back"
+	textPrevious    = "Previous"
+	textNext        = "Next"
+	textOpen        = "Open"
+	textHire        = "Hire scout"
+	textBuy         = "Buy supply"
+	textBuyMore     = "Buy %d supplies"
+	textContinue    = "Continue"
+	textFlee        = "Flee"
+	textStart       = "Start"
+	textTrophies    = "Achievements"
+	TextComplete    = "%d%% done"
+	textConfirm     = "Give up?"
+	textPause       = "Pause"
+	textGiveUp      = "Give up"
+	textShip        = "Ship"
+	textSkip        = "Skip"
+	textGo          = "Go"
+	textVisit       = "Visit"
+	textView        = "View"
+	textLook        = "Look"
 
 	TextQuiet = "Safe place"
 
@@ -237,6 +244,7 @@ const (
 	TextLot        = "Lot %d"
 	TextEarly      = "Perfect"
 	TextTooEarly   = "Too early"
+	TextParried    = "Parried"
 
 	TextFollow      = "Next: %s"
 	TextLink        = "Link: %s"
@@ -399,11 +407,18 @@ var Gems = []Gem{
 	{Set: setByID("hall"), Stone: "Howlite", Talk: "Goes with everything, that one.", Text: "Regen for %d second", Effect: Effect{Do: doApply, Status: Regen, Amount: 1, To: bySelf}},
 }
 
+// strengths are what the difficulties give the foes.
+var strengths = map[string]strength{
+	Easy:   {heavy: 30, heavyAtFirst: 30, power: 5, step: 1},
+	Normal: {heavy: 200, heavyAtFirst: 120, power: 35, step: 7},
+}
+
 // The rules of the bar combat.
 const (
 	earlyFinishAt = 90 // percent of the bar, lowered by bonuses
 	chainWindow   = 2500 * time.Millisecond
 
+	parriedShare  = 50                     // percent of a parried move
 	steadyTime    = 4 * time.Second        // nobody is interrupted twice within it
 	instantCharge = 600 * time.Millisecond // enemies show their instant skills first
 	lowHP         = 30                     // percent, for passives that wait for it
@@ -508,6 +523,7 @@ type guideText struct{ Key, Name, Text string }
 var guideFights = []guideText{
 	{"ring", "Ring", "It fills while your move loads, and the move lands when it is full."},
 	{Key: termEarly},
+	{"parry", "Parry", "A perfect finish while the foe loads a big move takes most of its damage away."},
 	{"tooearly", "Too early", "If you press before the marked end of the ring, the move that loads is lost."},
 	{"health", "Health", "Each of the ten flowers is a tenth of your HP."},
 	{"basic", "Basic attack", "A free skill that gives energy with every move."},

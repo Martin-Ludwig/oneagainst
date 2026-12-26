@@ -98,7 +98,7 @@ func (f *Fighter) leave(m *Move, missed bool) {
 func (f *Fighter) land(i int, foe *Fighter, early bool) {
 	chain := &f.Chains[i]
 	m := chain.Next()
-	list, factor := f.read(m, foe, early), f.factor(foe)
+	list, factor := f.read(m, foe, early), f.factor(foe)*f.force(m)
 	low := f.low()
 	if m.Big && low {
 		factor = factor * (100 + tideHeavy) / 100
@@ -109,7 +109,7 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 	factor = factor * float64(share) / 100
 	praise := f.praised(m)
 	factor = factor * float64(100+praise) / 100
-	l := Landing{Move: m, Early: early, Heavy: m.Big && low, Share: share}
+	l := Landing{Move: m, Early: early, Heavy: m.Big && low, Share: share, Parries: early && f.parry(foe)}
 	if f.follows(f.Waiting, m, foe, early) {
 		l.Followed = f.Waiting
 	}

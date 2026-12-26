@@ -1,0 +1,99 @@
+package core
+
+import "slices"
+
+// Both difficulties have the same foes, skills and rewards. The big moves of the foes are
+// heavy: they do much more damage unless the hero finishes a move perfectly while one
+// loads. That parries it, and then little is left of it. On Easy they are only a little
+// heavy, on Normal nobody gets through without parrying, and all foes hit harder as well.
+// So the game asks the player to watch the foe, and never to hit it for longer.
+const (
+	Easy   = "easy"
+	Normal = "normal"
+)
+
+// parryKey is how it is saved that the player was told how to parry.
+const parryKey = "parry"
+
+// strength is what a difficulty gives the foes, in percent on top of their damage.
+type strength struct {
+	heavy, heavyAtFirst int // for big moves, the second one in the first area
+	power, step         int // for everything, reached in steps from area to area
+}
+
+// weigh makes a new enemy as strong as the difficulty wants it. The first areas are gentle.
+func (r *Run) weigh() {
+	s, ok := strengths[r.game.Profile.Difficulty]
+	if !ok {
+		return
+	}
+	e, i := &r.Enemy, slices.IndexFunc(Areas, func(a Area) bool { return a.ID == r.Area.ID })
+	more := s.power
+	if e.Weight = s.heavy; i == 0 {
+		e.Weight = s.heavyAtFirst
+	}
+	if i >= 0 {
+		more = min(i*s.step, s.power)
+	}
+	e.Power += (e.Power*more + 50) / 100
+}
+
+// MayParry reports whether a perfect finish now parries the big move that the foe loads.
+func (f *Fighter) MayParry(foe *Fighter) bool {
+	return foe.Weight > 0 && !foe.Parried && foe.LoadsBig() &&
+		slices.ContainsFunc(foe.Bar.Move.Effects, func(e Effect) bool { return e.Do == doDamage })
+}
+
+// parry takes the weight off the big move of the foe. It returns false if there is none.
+func (f *Fighter) parry(foe *Fighter) bool {
+	if !f.MayParry(foe) {
+		return false
+	}
+	foe.Parried = true
+	return true
+}
+
+// force is what the damage of m is multiplied with because it is heavy or was parried.
+func (f *Fighter) force(m *Move) float64 {
+	switch {
+	case f.Weight == 0 || !m.Big:
+		return 1
+	case f.Parried:
+		return parriedShare / 100.0
+	}
+	return float64(100+f.Weight) / 100
+}
+
+// teachParry says once how to parry, when there is something to parry for the first time.
+func (r *Run) teachParry() {
+	p := &r.game.Profile
+	if r.Intro > 0 || !r.Hero.MayParry(&r.Enemy.Fighter) || p.has(parryKey) {
+		return
+	}
+	p.Seen = append(p.Seen, parryKey)
+	r.say(textParry)
+}
+
+// askDifficulty lets the player choose, before anything else is told, and goes on with then.
+func (g *Game) askDifficulty(then func()) {
+	choose := func(difficulty string) func() {
+		return func() {
+			g.Profile.Difficulty = difficulty
+			g.save()
+			then()
+		}
+	}
+	m := &Menu{Kind: DifficultyQuestion, Heading: TextDifficulty}
+	m.Buttons = []Button{
+		{Label: textEasy, Area: Rect{60, 96, 520, 136}, Do: choose(Easy)},
+		{Label: textNormal, Area: Rect{60, 248, 520, 136}, Do: choose(Normal)},
+	}
+	for i, b := range m.Buttons { // whoever taps past the title twice has not chosen yet
+		m.Buttons[i].Do = func() {
+			if m.age >= slideAfter {
+				b.Do()
+			}
+		}
+	}
+	g.Screen = m
+}

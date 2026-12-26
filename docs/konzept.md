@@ -410,6 +410,13 @@ Dazu gehören Bilder: die Karte (ein Maler wie `art/map_dusk.py`, angemeldet in 
 
 ### Balance
 
+- **Easy und Normal** (`core/difficulty.go`, Zahlen in `strengths` in `core/content.go`, Anzeige in `parry.go`): Ein neues Spiel fragt zuerst danach, ein alter Spielstand einmal hinter dem Titel, in den Optionen lässt es sich jederzeit ändern. Gegner, Skills und Lohn sind gleich.
+  - Große Züge der Gegner sind schwer: auf Easy 30 % mehr Schaden, auf Normal 200 % (im ersten Gebiet 120 %). Wer einen Zug perfekt beendet, während so einer lädt, pariert ihn, dann bleibt die Hälfte des einfachen Schadens (`parriedShare`). Das Gate leuchtet solange golden, danach steht „Parried“ statt „Perfect“, und das Bild des Zugs schrumpft.
+  - Dazu schlagen alle Gegner härter zu: auf Easy bis zu 5 %, auf Normal bis zu 35 %, in Schritten von Gebiet zu Gebiet. Mehr Leben hat niemand.
+  - Gemessen mit den ersten Skills: Wer nur den Basis-Angriff laufen lässt und drückt, was bereit ist, gewinnt auf Easy fast überall und auf Normal nur im ersten Gebiet. Wer gar nichts drückt, gewinnt nirgends. Durchschnittliche Spieler, die gut jeden zweiten schweren Zug parieren, gewinnen auf Normal fast immer, auch mit automatischem Basis-Angriff. Dürfen sie den Basis-Angriff nicht mehr antippen, wird die Neon Alley auf Normal zu schwer (9 von 24 Läufen).
+  - `go test ./core -run Difficulties -search -v` misst alle Gebiete auf beiden Stufen, auch mit automatischem Basis-Angriff. Die anderen Simulationen rechnen ohne Schwierigkeit.
+  - Hard kommt später als Freischaltung.
+
 - **Rang als Bedingung für jeden Akt (seit 0.57.0, Vorgabe):** Zum Finale davor kommt für jede weitere Welt ein Rang dazu (`World.Rank`): Welt 2 Rang 6, Welt 3 Rang 8, danach empfohlen 11 und 13. Er wird am Schiff geprüft, beim ersten Flug (`Profile.MayFly`), nie mitten in einem Akt. Wer einmal dort war, darf immer wieder hin.
   - Erfahrung bringen gewonnene Läufe (im Schnitt rund 90), Quests am Brett 30 (`questXP`) und Quests, die ein Gebiet öffnen, 60 (`hostXP`). Die Truhe im Free Roam bringt 250 (`chestXP`).
   - Ab Rang 5 kostet jeder Rang gleich viel (300, `rankXPLater`). Vorher stieg der Preis bis 1050, also auf über elf Läufe, und mit vielen Akten wäre der Rang eine Mauer geworden. Der erste Akt behält seine Kurve, wird aber durch Quests bis zu drei Läufe kürzer.

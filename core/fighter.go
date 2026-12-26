@@ -23,6 +23,9 @@ type Fighter struct {
 
 	Weather *Weather // of the free map, nil anywhere else
 
+	Weight  int  // percent that its big moves do more, see difficulty.go
+	Parried bool // the big move it loads, or loaded last, does less
+
 	Mirrored bool // its buttons stand the other way round
 
 	Duo           bool  // the hero fights with a partner, see Hers
@@ -107,6 +110,7 @@ type Landing struct {
 	Share    int    // percent of the damage that the rules on the floor have left
 	Resisted bool   // the foe cannot be interrupted again so soon
 	Heavy    bool   // a big move that landed at low tide
+	Parries  bool   // it took the weight off the big move of the foe, see difficulty.go
 	Damage   int    // of the move itself, before the shield
 	Blocked  int    // so much of it was taken by the shield
 	Followed *Move  // the one whose follow-up it used, nil if there was none
@@ -269,7 +273,7 @@ func (f *Fighter) press(i int, foe *Fighter) {
 	if m := f.Bar.stop(); m != nil {
 		f.land(f.charging, foe, true)
 	}
-	f.charging, f.begun = i, false
+	f.charging, f.begun, f.Parried = i, false, false
 	m := f.Chains[i].Next()
 	f.Bar.start(m, m.Time)
 	if m.Time == 0 {

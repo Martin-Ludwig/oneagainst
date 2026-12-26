@@ -25,6 +25,13 @@ type bot struct {
 	knows   bool              // how the finale in the opera ends
 	drifts  bool              // takes the drifted roads
 
+	level   string // the difficulty, Easy if empty
+	parries int    // percent of the heavy moves that it tries to parry
+	auto    bool   // lets the basic attack go on by itself and never looks at the foe
+	idles   bool   // and presses nothing at all
+	hands   bool   // lets the basic attack go on by itself, but looks and presses the other skills
+	tapping bool   // and the basic attack as well, to parry with it
+
 	idle, seen time.Duration
 	plans      bool // to finish the running move early
 	keeps      bool // the called skill
@@ -240,6 +247,9 @@ func (b *bot) instant(f, foe *Fighter) int {
 
 // play is what the player does in one frame.
 func (b *bot) play(f, foe *Fighter, dt time.Duration) Input {
+	if b.auto {
+		return b.watch(f, foe)
+	}
 	if foe.LoadsBig() {
 		b.seen += dt
 	} else {
@@ -247,6 +257,9 @@ func (b *bot) play(f, foe *Fighter, dt time.Duration) Input {
 	}
 	if b.seen == dt && slices.ContainsFunc(f.Chains, func(c Chain) bool { return c.Called }) {
 		b.keeps = b.rng.IntN(100) < b.heeds
+	}
+	if b.seen == dt && f.MayParry(foe) && b.rng.IntN(100) < b.parries {
+		b.plans = true
 	}
 	if b.keeps && b.seen > b.notices {
 		for i, c := range f.Chains {
@@ -258,6 +271,9 @@ func (b *bot) play(f, foe *Fighter, dt time.Duration) Input {
 	if i := b.instant(f, foe); i >= 0 {
 		return Input{Key: Key(f.Place(i) + 1)}
 	}
+	if b.hands {
+		return b.tend(f, foe, dt)
+	}
 	if f.Bar.Move != nil {
 		b.idle = 0
 		if !b.plans || !f.Bar.InZone() {
@@ -266,8 +282,41 @@ func (b *bot) play(f, foe *Fighter, dt time.Duration) Input {
 	} else if b.idle += dt; b.idle < b.reaction {
 		return Input{}
 	}
-	b.plans = b.rng.IntN(100) < b.early
+	b.plans = b.rng.IntN(100) < b.early || f.MayParry(foe) && b.rng.IntN(100) < b.parries
 	return Input{Key: Key(f.Place(b.next(f, foe)) + 1)}
+}
+
+// watch is a player who lets the basic attack go on and presses, whenever the ring is
+// empty, the healing skill after some damage or else whatever is ready.
+func (b *bot) watch(f, foe *Fighter) Input {
+	if b.idles || f.Bar.Move != nil {
+		return Input{}
+	}
+	for i := 1; i < len(f.Chains); i++ {
+		if s := f.Chains[i].Skill; f.CanPress(i) && (s.Slot != Heal || f.HP*2 < f.MaxHP) {
+			return Input{Key: Key(f.Place(i) + 1)}
+		}
+	}
+	return Input{}
+}
+
+// tend is how a player presses while the basic attack goes on by itself: at the end of the
+// ring, or right after it began again.
+func (b *bot) tend(f, foe *Fighter, dt time.Duration) Input {
+	if f.Bar.Charged <= dt { // a new move
+		b.plans, b.idle = b.rng.IntN(100) < b.early, 0
+	}
+	b.idle += dt
+	if b.seen == dt || foe.LoadsBig() && f.Bar.Charged <= dt {
+		b.plans = b.plans || f.MayParry(foe) && b.rng.IntN(100) < b.parries
+	}
+	i := b.next(f, foe)
+	switch {
+	case f.Bar.InZone() && b.plans && (i > 0 || b.tapping && f.MayParry(foe)),
+		!b.plans && i > 0 && f.Charging(0) && b.idle >= b.reaction && b.idle < b.reaction+2*dt:
+		return Input{Key: Key(f.Place(i) + 1)}
+	}
+	return Input{}
 }
 
 // fights counts what happened in one run.
@@ -290,6 +339,7 @@ func before(a Area) []Area {
 func (b *bot) run(a Area, l Loadout, seed uint64, each ...func(r *Run)) *Run {
 	g := NewGame(Options{})
 	g.rng = rand.New(rand.NewPCG(seed, 1))
+	g.Profile.Difficulty, g.Profile.AutoAttack = b.level, b.auto || b.hands
 	g.Profile.Supplies, g.Profile.Loadout, g.Profile.Sockets = a.Supplies, l, b.sockets
 	beaten := b.beaten
 	if beaten == nil {
@@ -350,9 +400,9 @@ func (b *bot) explore(a Area, l Loadout, seed uint64) fights {
 }
 
 var bots = []bot{
-	{name: "slow", reaction: 400 * time.Millisecond, heeds: 40, notices: 1500 * time.Millisecond},
-	{name: "average", reaction: 200 * time.Millisecond, early: 30, answers: true, heeds: 75, notices: 800 * time.Millisecond},
-	{name: "good", reaction: 100 * time.Millisecond, early: 80, answers: true, heeds: 95, notices: 400 * time.Millisecond},
+	{name: "slow", parries: 25, reaction: 400 * time.Millisecond, heeds: 40, notices: 1500 * time.Millisecond},
+	{name: "average", parries: 60, reaction: 200 * time.Millisecond, early: 30, answers: true, heeds: 75, notices: 800 * time.Millisecond},
+	{name: "good", parries: 90, reaction: 100 * time.Millisecond, early: 80, answers: true, heeds: 95, notices: 400 * time.Millisecond},
 }
 
 // The areas must be winnable with the skills everyone starts out with, the

@@ -196,6 +196,7 @@ func (r *Run) meet() {
 	if !r.Area.Unspoiled {
 		l[r.Area.Teaches] = true
 	}
+	r.weigh()
 	r.Enemy.know(l)
 	r.soothe()
 	if r.Hero.Applause != nil { // everybody there can do it, and nobody chooses it
@@ -451,6 +452,7 @@ func (r *Run) advance(dt time.Duration) {
 	}
 
 	r.explain()
+	r.teachParry()
 	if r.Lid != nil && r.Lid.Open {
 		r.shut(dt)
 		return

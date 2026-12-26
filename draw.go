@@ -86,6 +86,8 @@ func draw(g *core.Game, view *scene, h *hud) {
 			h.town(g, s, view)
 		case core.OptionList:
 			h.options(g, s, view)
+		case core.DifficultyQuestion:
+			h.difficulty(s, view)
 		case core.ResetQuestion:
 			h.resetQuestion(s, view)
 		case core.PrototypeList:
@@ -256,24 +258,25 @@ func (h *hud) options(g *core.Game, m *core.Menu, view *scene) {
 	}{
 		{"Attack", [2]string{"Tap", "Auto"}, g.Profile.AutoAttack},
 		{"Sound", [2]string{"Off", "On"}, g.Profile.Sound},
+		{core.TextDifficulty, [2]string{"Easy", "Normal"}, g.Profile.Difficulty == core.Normal},
 	} {
 		a := m.Buttons[i].Area
 		y := float32(a.Y)
 		box(float32(a.X), y, float32(a.W), float32(a.H), with(ink, 0.75))
-		h.text(o.name, 84, y+28, 4, 0, ivory)
+		h.text(o.name, 84, y+25, 4, 0, ivory)
 		for j, value := range o.values {
-			x := 390 + float32(j)*122
+			x := 384 + float32(j)*130
 			if (j == 1) == o.second {
-				box(x-54, y+12, 108, 56, ivory)
-				h.write(value, x, y+30, 3, 0.5, 0, ink)
+				box(x-60, y+9, 120, 56, ivory)
+				h.write(value, x, y+27, 3, 0.5, 0, ink)
 			} else {
-				h.text(value, x, y+30, 3, 0.5, locked)
+				h.text(value, x, y+27, 3, 0.5, locked)
 			}
 		}
 	}
-	h.choice(m.Buttons[2], false)
 	h.choice(m.Buttons[3], false)
-	h.text("v"+core.Version, 320, 452, 2, 0.5, locked)
+	h.choice(m.Buttons[4], false)
+	h.text("v"+core.Version, 620, 30, 2, 1, locked)
 }
 
 // resetQuestion asks before the saved game is deleted.
