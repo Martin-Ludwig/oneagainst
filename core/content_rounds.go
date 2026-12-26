@@ -233,12 +233,12 @@ var (
 		{Key: "pot", Lines: []string{"Tau: Would you like to live with them?", "Old Oven: Yes, very much."}},
 		{Key: "yardwall", Beaten: "crystal", Lines: []string{"Riva: They both told you the truth.", "Tau: Then I do not know what to do."}},
 		{Key: "cheeks", Lines: []string{"Bellows: Who here is cold?"}},
-		{Key: "warm", Lines: []string{"Nana Flake: August sleeps on Mondays, so he can stay.", "Old Oven: They all stand very close to me."}},
+		{Key: "warm", Beaten: "crystal", Lines: []string{"Nana Flake: August sleeps on Mondays, so he can stay.", "Old Oven: They all stand very close to me."}},
 		{Key: "sled", Lines: []string{"Baker: We visit him every Sunday.", "Other baker: He likes mine better."}},
 		{Key: "case1", Lines: []string{"Case 1, one oven.", "Returned to somebody else."}},
 	}}
 	echoHome = Scene{Key: "echo_home", After: "crystal", Slides: []Slide{
-		{Key: "bench44", Lines: []string{"Tau: You waited all this time?", "Old man: I thought no answer was an answer."}},
+		{Key: "bench44", Beaten: "kitchen", Lines: []string{"Tau: You waited all this time?", "Old man: I thought no answer was an answer."}},
 		{Key: "hills", Lines: []string{"Old man: Would you like to marry me?", "Echo: Would you like to marry me?"}},
 		{Key: "answer", Lines: []string{"Old woman: Yes, I would love to.", "Echo: Yes, I would love to."}},
 		{Key: "lantern"},

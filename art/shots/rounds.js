@@ -1,5 +1,6 @@
 // The second world of the second saga. ROUNDS picks a part, several of them can run at once:
-// land (the flight there), map, kitchen, crystal (briefing and a run), oven, echo (its boss, with BOSS=1 in the address of the game), home (what comes after one crate).
+// land (the flight there), map, kitchen, crystal (briefing and a run), home (what is told on board after the crates in DONE).
+// SEEN are scenes that were told already, ROAD=hard takes the harder road at every fork.
 const before = ['basic', 'fire', 'wild', 'ritual', 'clockwork', 'neon', 'dawn', 'shadow', 'illusion', 'mesmer', 'hush', 'forest', 'earth', 'frost', 'storm', 'bath', 'square', 'alley', 'office', 'ring', 'parcel', 'mail', 'freight', 'drawer', 'doors', 'noses', 'july', 'thaw'];
 const seen = ['prologue/2', 'visit', 'shadow', 'magpie', 'ending', 'mask', 'duo', 'dusk', 'parked', 'evening_lake', 'mayor', 'six', 'aria', 'tucked', 'steps', 'bunks', 'lullaby', 'bowls', 'low', 'bench', 'deep', 'chairs', 'bath', 'tide', 'dock', 'fist', 'nudge', 'whom', 'room', 'quarrel', 'promise', 'case', 'rollout', 'tipped', 'sandwich', 'suitcases', 'grey', 'thirteen', 'ring', 'verdict',
   'depot', 'ribbon', 'listening', 'barrel', 'search', 'letter', 'emil', 'owed', 'homeward', 'table', 'feast', 'august', 'fork', 'doorsteps', 'carrots', 'beach', 'doormat', 'towels', 'parlour', 'stamp1', 'stamp2', 'stamp3', 'glass', 'board', 'wet', 'nosenight'];
@@ -18,6 +19,7 @@ module.exports = async ({shot, tap, wait, save}) => {
     challenges: [...before, ...done].map(i => i + '/boss'), stops: (process.env.STOPS || '').split(',').filter(Boolean),
   });
   await see();
+  if (part === 'home') { await tap(62, 424); for (let i = 0; i < (+process.env.LINES || 12); i++) { await wait(2300); await see(); await tap(320, 380); } return; }
   await tap(460, 324); await wait(900); await see();
   if (part === 'land') { await tap(546, 436); await wait(900); await see(); await tap(546, 436); await story(9); return; }
   if (part === 'map') { for (const p of [[512, 180], [124, 188], [222, 264], [344, 100], [232, 316], [430, 232]]) { await tap(...p); await wait(600); await see(); } await tap(546, 436); await wait(900); await see(); await wait(1600); await see(); return; }
