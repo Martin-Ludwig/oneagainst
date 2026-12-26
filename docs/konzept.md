@@ -358,7 +358,11 @@ Bilder neu erzeugen: `python3 art/build.py` (alle Figuren, rund zwei Minuten; mi
 Der Lohn für einen Akt, in dem nichts mehr offen ist (`core/rush.go`, `rush.go`). Der Eingang steht bei den Achievements eines Akts, sobald das Finale gewonnen ist, und öffnet bei 100 % (`Profile.Completion`). Einmal offen bleibt er offen, auch wenn später Skills dazukommen (`Profile.Rushes`).
 
 - Alle Bosse des Akts samt Finale nacheinander, jeder an seinem Ort und mit seinen Regeln, mit einem Lebensbalken. Start auf Level 7, nach jedem Boss kommen 40 % des Lebens zurück.
-- Gespeichert wird die beste Zeit. Der erste Sieg zahlt 500 Gold und ein Abzeichen auf der Karte. Der Eintritt kostet nichts.
+- Drei Regeln zur Wahl (`RushRules` in `core/content.go`). Sie ändern, wie man spielt, nicht die Werte der Gegner:
+  - *Plain*: nichts Besonderes, 40 % Leben zurück.
+  - *Tired Arms*: Der meistgenutzte Skill ruht, bis der nächste Boss bei halbem Leben ist (`Chain.Rests`, nie der Grundangriff), 60 % Leben zurück. Wer abwechselt, bestimmt selbst, was ruht.
+  - *Calm Nerves*: Jedes Perfect heilt 4 HP, die Bosse geben nichts zurück.
+- Gespeichert wird die beste Zeit je Regel (`Profile.BestRush`). Der erste Sieg unter jeder Regel zahlt 500 Gold, die Karte zeigt, wie viele geschafft sind. Der Eintritt kostet nichts.
 - Unter Options > Prototypes lässt sich der Boss Rush des ersten Akts nach dessen Finale ausprobieren, ohne Zeit und Gold.
 - Simuliert (`go test ./core -run RushBalance -search -v`, Start-Skills): Durchschnittliche Spieler gewinnen fast immer, langsame kommen bis zum zweiten Boss. Ein Sieg im ersten Akt dauert gemessen rund drei Minuten.
 

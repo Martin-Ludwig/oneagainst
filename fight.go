@@ -768,7 +768,9 @@ func (h *hud) skill(f, foe *core.Fighter, i int, x float32, names bool) {
 		share := 1 - float32(c.Cooldown)/float32(c.Skill.Cooldown)
 		h.pictureShare(c.Skill, c.Stage, at, y, skillSize, share, rl.Color{R: 190, G: 184, B: 200, A: 255})
 	}
-	if now.Sold > 0 {
+	if now.Rests {
+		h.mark("lock", at, y+20, 2, solid, ivory)
+	} else if now.Sold > 0 {
 		h.lot(strconv.Itoa(int((now.Sold+time.Second-1)/time.Second)), at, y-18, 0, 1)
 	} else if cools {
 		h.text(strconv.Itoa(int((c.Cooldown+time.Second-1)/time.Second)), at, y-24, 7, 0.5, rl.White)

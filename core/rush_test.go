@@ -76,7 +76,7 @@ func TestRush(t *testing.T) {
 			if stages, stage := r.Way(); stages != len(m.Bosses) || stage != i+1 {
 				t.Errorf("%d of %d", stage, stages)
 			}
-			if i > 0 && r.Hero.HP != 10+r.Hero.MaxHP*RushHeals/100 {
+			if i > 0 && r.Hero.HP != 10+r.Hero.MaxHP*m.Rule.Heals/100 {
 				t.Errorf("%d HP in fight %d", r.Hero.HP, i)
 			}
 			r.Hero.HP, r.Enemy.HP, r.Time = 10, 0, took
@@ -87,16 +87,16 @@ func TestRush(t *testing.T) {
 		}
 	}
 	win(20 * time.Second)
-	best := p.BestRush(w)
+	best := p.BestRush(w, m.Rule)
 	if !m.First || !m.Record || best < 20*7*time.Second || p.Gold != gold+RushGold {
 		t.Errorf("first win: %+v, best %v, %d gold", m, best, p.Gold-gold)
 	}
 	win(30 * time.Second)
-	if m.Record || p.BestRush(w) != best || p.Gold != gold+RushGold {
-		t.Errorf("a slow win: record %t, best %v", m.Record, p.BestRush(w))
+	if m.Record || p.BestRush(w, m.Rule) != best || p.Gold != gold+RushGold {
+		t.Errorf("a slow win: record %t, best %v", m.Record, p.BestRush(w, m.Rule))
 	}
 	win(10 * time.Second)
-	if m.First || !m.Record || p.BestRush(w) >= best {
+	if m.First || !m.Record || p.BestRush(w, m.Rule) >= best {
 		t.Errorf("a fast win: %+v", m)
 	}
 	if len(p.Scouts) != scouts || p.Pack != nil {
@@ -109,10 +109,70 @@ func TestRush(t *testing.T) {
 		t.Errorf("after a defeat: %+v", m)
 	}
 	m.Trial = true
-	before := p.BestRush(w)
+	before := p.BestRush(w, m.Rule)
 	win(time.Second)
-	if p.BestRush(w) != before {
+	if p.BestRush(w, m.Rule) != before {
 		t.Error("a trial counts")
+	}
+}
+
+// The rules that the player may choose, each with a best time of its own.
+func TestRushRules(t *testing.T) {
+	g := NewGame(Options{})
+	w, p := &Worlds[0], &g.Profile
+	p.complete(w)
+	for _, a := range w.places() {
+		p.Seen = append(p.Seen, wordsKey(a))
+	}
+	p.award(w)
+	g.showRush(w, false, g.showTown)
+	m := g.Screen.(*Rush)
+	fight := func() *Run {
+		r := g.Screen.(*Run)
+		r.Enemy.HP = 0
+		wait(g, backAfter+4*frame)
+		return g.Screen.(*Run)
+	}
+
+	tap(t, g, "Tired Arms")
+	tap(t, g, textStart)
+	r := g.Screen.(*Run)
+	r.Hero.Chains[0].uses, r.Hero.Chains[1].uses, r.Hero.Chains[2].uses = 9, 2, 5
+	for i := range r.Hero.Chains {
+		if r.Hero.Chains[i].Rests {
+			t.Errorf("skill %d rests in the first fight", i)
+		}
+	}
+	if r = fight(); !r.Hero.Chains[2].Rests || r.Hero.CanPress(2) || r.Hero.Chains[1].Rests || r.Twist.Text == "" {
+		t.Error("the skill used most does not rest")
+	}
+	r.Enemy.HP = r.Enemy.MaxHP / 2
+	g.Update(Input{}, frame)
+	if r.Hero.Chains[2].Rests {
+		t.Error("it still rests at half HP")
+	}
+	if r = fight(); r.Hero.Chains[2].Rests {
+		t.Error("it rests for a second fight")
+	}
+
+	m.end(Lost)
+	tap(t, g, "Calm Nerves")
+	tap(t, g, textStart)
+	r = g.Screen.(*Run)
+	r.Hero.HP = 50
+	r.Hero.Deeds.Perfects = 2
+	g.Update(Input{}, frame)
+	if r.Hero.HP != 58 {
+		t.Errorf("two perfects heal to %d HP", r.Hero.HP)
+	}
+	if r = fight(); r.Hero.HP != 58 {
+		t.Errorf("%d HP after the first boss", r.Hero.HP)
+	}
+
+	m.Beaten, m.Time = len(m.Bosses)-1, time.Minute
+	m.after(&Run{Outcome: Won, Hero: r.Hero})
+	if p.BestRush(w, m.Rule) != time.Minute || p.BestRush(w, &RushRules[0]) != 0 || p.Gold < RushGold {
+		t.Errorf("best times: %v", p.Rushes)
 	}
 }
 
@@ -126,8 +186,9 @@ func TestRushBalance(t *testing.T) {
 		if len(w.places()) == len(w.Areas) {
 			continue
 		}
-		for _, b := range bots {
-			const tries = 40
+		for k := range 3 * len(bots) {
+			b, rule := bots[k%3], &RushRules[k/3]
+			const tries = 30
 			won, took, fell := 0, time.Duration(0), 0
 			for seed := range uint64(tries) {
 				b := b.fresh(seed)
@@ -142,6 +203,7 @@ func TestRushBalance(t *testing.T) {
 				}
 				g.showRush(w, false, g.showTown)
 				m := g.Screen.(*Rush)
+				m.Rule = rule
 				m.start()
 				for range 60 * 60 * 20 {
 					r, ok := g.Screen.(*Run)
@@ -159,7 +221,7 @@ func TestRushBalance(t *testing.T) {
 					won++
 				}
 			}
-			t.Logf("%-14s %-8s wins %2d of %d, %.1f of %d bosses, %v", w.Name, b.name, won, tries, float64(fell)/tries, len(w.places()), (took / tries).Round(time.Second))
+			t.Logf("%-12s %-12s %-8s wins %2d of %d, %.1f of %d bosses, %v", w.Name, rule.Name, b.name, won, tries, float64(fell)/tries, len(w.places()), (took / tries).Round(time.Second))
 		}
 	}
 }

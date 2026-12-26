@@ -277,6 +277,8 @@ type Chain struct {
 	On       bool          // its lasting power works until the fight ends
 	Called   bool          // it is up for sale, using it now keeps it
 	Sold     time.Duration // until it comes back
+	Rests    bool          // it cannot be used for now, see Rush
+	uses     int           // moves that took effect
 
 	// Only for display.
 	Refused  time.Duration // time left to show that it could not be used

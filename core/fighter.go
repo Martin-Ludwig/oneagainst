@@ -156,7 +156,7 @@ func (f *Fighter) CanPress(i int) bool {
 		return false
 	}
 	energy, chain := f.Ahead(i)
-	return chain.Cooldown == 0 && chain.Sold == 0 && energy+f.Price(chain.Next()) >= 0
+	return !chain.Rests && chain.Cooldown == 0 && chain.Sold == 0 && energy+f.Price(chain.Next()) >= 0
 }
 
 // Ahead returns the energy and the chain of skill i as they are when it is
