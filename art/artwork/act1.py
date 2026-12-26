@@ -6,6 +6,7 @@ import cv2
 from model import FLIP, Model, V, record, rot, unit
 import craft
 from people import cast, riva, tau
+from clock import disc
 from raster import slab
 from sets import *
 from trace import screen
@@ -252,6 +253,10 @@ def minute(W, H, spp):
     for i in range(12): q = i * np.pi / 6; L = 15 if i % 3 == 0 else 8; box(sc, C + V(np.sin(q), np.cos(q), 0) * (R0 * .93 - L / 2) + V(0, 0, 10), (3 if i % 3 == 0 else 1.8, L / 2, 1), WD, .5, T=rot('z', -30 * i), ink=1)
     for ang, L, w in ((-6, 92, 3.4), (-30.5, 62, 5)): T = rot('z', -ang); box(sc, C + T @ V(0, L * .42, 14 + w), (w, L * .56, 1.4), ('100c20', '241c38', '403454', '685878'), 1, T=T, ink=1)
     m = Model(); m.mats.update(clock.METAL); clock.gear(m, V(-196, 120, -190), np.eye(3), 62, 22, 0, 'brass', 'copper', 7); clock.gear(m, V(-128, 214, -184), np.eye(3), 38, 14, 8, 'copper', 'brass', 6); clock.gear(m, V(198, 190, -186), np.eye(3), 52, 18, 4, 'copper', 'brass', 7); clock.gear(m, V(228, 92, -180), np.eye(3), 56, 20, 0, 'brass', 'copper', 7); clock.gear(m, V(-236, 24, -176), np.eye(3), 44, 16, 0, 'copper', 'brass', 6)
+    m.mats.update(craft.MATS)
+    for (x, y, z), r, w in (((-196, 120, -190), 62, 7), ((-128, 214, -184), 38, 6), ((198, 190, -186), 52, 7), ((228, 92, -180), 56, 7), ((-236, 24, -176), 44, 6)):          # ribs, rings and screws on the wheels
+        p = V(x - np.sign(x) * w, y, z); at = lambda q: V(0, np.cos(q), np.sin(q)); craft.ringof(m, p, r * .80, 2.2, 'copper', craft.SIDE); craft.ringof(m, p, r * .36, 2.4, 'trim', craft.SIDE)
+        for i in range(6): d, e = at(i * np.pi / 3 + r), at(i * np.pi / 3 + r + .52); m.tube([p + d * r * .38, p + d * r * .79], [2.6, 1.8], 'copper'); m.hull(p + e * r * .58, disc(1, r * .13, 18), 'dark'); m.blob(p + e * r * .885, 1.7, 'bare'); m.blob(p + e * r * .27, 1.5, 'bare')
     m.tube([V(-196, 120, -260), V(-196, 120, -170)], [9], 'brass'); m.tube([V(198, 190, -260), V(198, 190, -170)], [8], 'brass'); m.put(sc, ink=1, grain=.2)
     for x in (-88, 92): tube(sc, [(x, 330, -120), (x, 150, -120)], [.9], BR, 8); tube(sc, [(x, 150, -120), (x, 112, -120)], [8.5], BR, 24, ink=1)
     sc.light((0, 146, -170), 'ffe0a0', 2.3, 34, 170)
@@ -482,7 +487,7 @@ def pencil(img, far, W, H):
 def cover(W, H, spp):
     """The cover of the first act, drawn flat like a poster: all bosses round the ship, Tau and Riva in front."""
     import hopper, keeper, lich, magpie, mainframe, mantis, mother as fm
-    back = flat(W, H); sc = Scene(); I = lambda m, a, i=0: m.frames()[a][i]; k = W / 2560
+    back = flat(W, H); sc = Scene(); I = lambda m, a, i=0: m.frames()[a][i]
     stand(sc, magpie, I(magpie, 'idle', 1), (-4, 136, -160), False, 30, 1.5)
     stand(sc, hopper, None, (-172, 170, -60), False, 30, .88, call=lambda: hopper.draw(hopper.frames('locust')['idle'][1]), mats=hopper.KINDS['locust']['mats'])
     stand(sc, mantis, I(mantis, 'idle', 1), (-190, 64, 0), False, 34, .95); stand(sc, fm, I(fm, 'idle', 1) | dict(lids=.1), (-176, -30, 70), False, 34, 1.22)
@@ -490,6 +495,12 @@ def cover(W, H, spp):
     put_ship(sc, (0, 56, -40), -24, .92, T=rot('z', 7))
     tau(lean=-2, pelvis=(0, 19.8, 0), footR=(-5, 0, 6), footL=(4, 0, -5), handR=(-2.5, 20.5, 12.5), elbowR=(-1, .1, 1.2), dirR=(1, -.2, -.6), handL=(6, 34, -13), hold='gun', aim=66, twist=6, nod=2, mouth='grin', wind=.4).put(sc, (-36, -14, 130), -58, 1.42)
     riva(lean=-1, pelvis=(0, 19.6, 0), footR=(-4, 0, 5.5), footL=(5, 0, -5), handR=(10, 36, 12), elbowR=(.2, -1, .8), dirR=(0, 1, 0), handL=(-1, 20, -12.5), elbowL=(-1, .1, -1.2), dirL=(1, -.2, .6), worn=True, nod=3, mouth='smile', wind=.4, flare=.45, tail_up=.35).put(sc, (30, -14, 126), -116, 1.42)
+    return poster(back, sc, spp)
+
+
+def poster(back, sc, spp):
+    """Prints a cover: the figures of the scene cut out and hatched by pen, on a painted ground."""
+    H, W = back.shape[:2]; k = W / 2560
     eye, at, fov = (0, 118, 1150), (0, 118, 0), 24; img, far, sh = shoot(sc, back, eye, at, fov, spp, sun=(-.45, .62, .75), sun_col=(1.6, 1.5, 1.3), sun_soft=.0, sky=(.72, .74, .86), ground=(.74, .68, .72), amb=.62, ao=9, rim_col=(0, 0, 0), line=3.8, cel=1.)
     fig, rim, ink, drop = pencil(img, far, W, H); img = np.clip(img + sh * .1, 0, 1); img = cv2.bilateralFilter(img, 0, .10, 3.2 * k); L = img.mean(-1); g = L[..., None]; img = np.clip(g + (img - g) * 1.22, 0, 1)
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); j = lambda s, seed: cv2.resize(np.random.default_rng(seed).random((max(int(H / (s * k)), 2), max(int(W / (s * k)), 2)), np.float32), (W, H), interpolation=cv2.INTER_CUBIC) - .5

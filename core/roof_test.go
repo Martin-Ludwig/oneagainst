@@ -79,6 +79,7 @@ func TestTheFinaleTellsItsStoryOnce(t *testing.T) {
 			t.Fatalf("%T instead of the briefing", g.Screen)
 		}
 	}
+	g.Profile.Rank = Worlds[1].Rank
 	g.Profile.Seen = []string{"visit", "shadow"}
 	g.showBriefing(firstLight)
 	tap(t, g, textStart)

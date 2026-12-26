@@ -122,8 +122,12 @@ func (p *Profile) spots(w *World) []*Spot {
 // next is where the story of a world goes on: the host whom the player has not met yet,
 // then the first open area whose boss is unbeaten. If there is none, it is where the
 // quest of the host leads, or the hardest area that is open. It is the ship once the
-// finale is won and there is another world to fly to, and nil if nothing is left.
+// finale is won and there is another world to fly to, the hardest area as long as that
+// world needs a higher rank, and nil if nothing is left.
 func (p *Profile) next(w *World) *Spot {
+	if p.shutAhead(w) != nil {
+		return w.spot(w.Areas[len(w.Areas)-1].ID)
+	}
 	if p.won(w) {
 		if ahead := p.Ahead(); ahead != nil && ahead.After == w.Finale.ID {
 			return &w.Spots[0]
@@ -301,6 +305,7 @@ func (m *Map) action() Button {
 		b.Label, b.Do = textVisit, func() { g.meet(m.World, back) }
 	case s == &m.World.Spots[0] && ahead != nil:
 		b.Label, b.Do = textFly, func() { g.fly(ahead) }
+		b.Disabled, b.Why = !g.Profile.MayFly(ahead), fmt.Sprintf(textNeedRank, ahead.Rank)
 	case s.Town():
 		b.Label, b.Do = textVisit, func() { g.showStory([]Slide{{Key: "town_" + s.Key, Lines: g.saying(s)}}, back) }
 	default:

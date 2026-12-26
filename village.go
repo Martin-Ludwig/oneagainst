@@ -236,7 +236,7 @@ func (h *hud) quests(g *core.Game, b *core.QuestBoard, view *scene) {
 		if done {
 			h.write(core.TextReward, x+16, at[2], 3, 0, 0, ink)
 		} else { // how far it is
-			const wide = 250
+			const wide = 170
 			box(x+16, at[2]-3, wide, 24, veiled)
 			box(x+18, at[2]-1, wide-4, 20, ink)
 			box(x+18, at[2]-1, round((wide-4)*float32(e.Have)/float32(q.Need)), 20, amber)
@@ -309,6 +309,7 @@ func (h *hud) reward(g *core.Game, q *core.Quest, x, y float32, c rl.Color) {
 	if g.Profile.Favoured() {
 		amount(1, func(x float32) { h.mark("ribbon", x, y+13, 2, solid, favour) })
 	}
+	amount(q.XP(), func(x float32) { h.mark("star", x, y+13, 2, solid, amber) })
 	amount(q.Shards, func(x float32) { h.rough(core.GemOf(q.Area), x, y, 1, rl.White) })
 	amount(q.Scrap, func(x float32) { h.scrap(x, y, 1, rl.White) })
 	amount(q.Supplies, func(x float32) { h.mark("pack", x, y+16, 2, solid, amber) })

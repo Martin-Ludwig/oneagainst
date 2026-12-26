@@ -3,10 +3,10 @@
 package main
 
 // shipHull is the ship without its parts, from the point on the ground below its middle.
-var shipHull = frame{X: 1, Y: 1, W: 266, H: 137, Left: -108, Top: -136}
+var shipHull = frame{X: 1, Y: 1, W: 260, H: 139, Left: -108, Top: -138}
 
 // shipEarth is what it pushed up when it came down, from the same point.
-var shipEarth = frame{X: 1, Y: 292, W: 299, H: 11, Left: -150, Top: -5}
+var shipEarth = frame{X: 1, Y: 331, W: 299, H: 11, Left: -150, Top: -5}
 
 // shipOn is what each part changes on the hull, in the order to draw them, and the plate with the
 // rest of the name.
@@ -14,20 +14,20 @@ var shipOn = []struct {
 	part string
 	frame
 }{
-	{"engine", frame{X: 269, Y: 1, W: 49, H: 74, Left: -132, Top: -97}},
-	{"hearth", frame{X: 83, Y: 208, W: 25, H: 25, Left: 25, Top: -128}},
-	{"bunks", frame{X: 110, Y: 208, W: 58, H: 25, Left: -32, Top: -52}},
-	{"core", frame{X: 1, Y: 140, W: 188, H: 66, Left: -63, Top: -111}},
-	{"hatch", frame{X: 191, Y: 140, W: 47, H: 48, Left: 30, Top: -59}},
-	{"scanner", frame{X: 201, Y: 272, W: 37, H: 16, Left: 112, Top: -23}},
-	{"cloak", frame{X: 185, Y: 245, W: 49, H: 20, Left: -80, Top: -33}},
-	{"projector", frame{X: 170, Y: 208, W: 25, H: 25, Left: -24, Top: -39}},
-	{"voice", frame{X: 261, Y: 140, W: 33, H: 39, Left: 57, Top: -137}},
-	{"garden", frame{X: 1, Y: 208, W: 38, H: 35, Left: 36, Top: -126}},
-	{"keel", frame{X: 1, Y: 272, W: 198, H: 18, Left: -77, Top: -17}},
-	{"cooling", frame{X: 41, Y: 208, W: 40, H: 35, Left: -75, Top: -67}},
-	{"antenna", frame{X: 240, Y: 140, W: 19, H: 41, Left: 86, Top: -131}},
-	{"name", frame{X: 1, Y: 245, W: 182, H: 25, Left: -79, Top: -84}},
+	{"engine", frame{X: 165, Y: 142, W: 54, H: 74, Left: -132, Top: -97}},
+	{"hearth", frame{X: 210, Y: 272, W: 25, H: 27, Left: 25, Top: -129}},
+	{"bunks", frame{X: 1, Y: 142, W: 85, H: 89, Left: -32, Top: -106}},
+	{"core", frame{X: 88, Y: 142, W: 75, H: 79, Left: -56, Top: -109}},
+	{"hatch", frame{X: 221, Y: 142, W: 46, H: 50, Left: 30, Top: -61}},
+	{"scanner", frame{X: 219, Y: 304, W: 39, H: 19, Left: 110, Top: -25}},
+	{"cloak", frame{X: 260, Y: 304, W: 50, H: 16, Left: -80, Top: -33}},
+	{"projector", frame{X: 189, Y: 304, W: 28, H: 22, Left: -25, Top: -39}},
+	{"voice", frame{X: 1, Y: 233, W: 33, H: 37, Left: 57, Top: -137}},
+	{"garden", frame{X: 82, Y: 233, W: 39, H: 34, Left: 36, Top: -126}},
+	{"keel", frame{X: 1, Y: 272, W: 207, H: 30, Left: -74, Top: -29}},
+	{"cooling", frame{X: 36, Y: 233, W: 44, H: 36, Left: -77, Top: -67}},
+	{"antenna", frame{X: 269, Y: 142, W: 19, H: 41, Left: 86, Top: -131}},
+	{"name", frame{X: 1, Y: 304, W: 186, H: 25, Left: -80, Top: -84}},
 }
 
 // shipParts are the parts by themselves, from the middle of their foot.

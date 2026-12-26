@@ -288,13 +288,18 @@ func (b *bot) run(a Area, l Loadout, seed uint64, each ...func(r *Run)) *Run {
 				f(r)
 			}
 		}
-		in := b.play(&r.Hero, &r.Enemy.Fighter, frame)
-		if r.Hall != nil && r.Hall.Tired && (r.Hall.Almost > 0 || b.knows) { // it has understood
-			in = Input{}
-		}
-		g.Update(in, frame)
+		g.Update(b.press(r), frame)
 	}
 	return r
+}
+
+// press is what the player does in one frame of a run.
+func (b *bot) press(r *Run) Input {
+	in := b.play(&r.Hero, &r.Enemy.Fighter, frame)
+	if r.Hall != nil && r.Hall.Tired && (r.Hall.Almost > 0 || b.knows) { // it has understood
+		return Input{}
+	}
+	return in
 }
 
 // explore plays like run and counts what happened.
