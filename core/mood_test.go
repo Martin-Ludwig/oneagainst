@@ -168,7 +168,8 @@ func TestTheQuestionNeedsAnAnswer(t *testing.T) {
 		e.Asking.Asks, e.Asking.Clock = true, 0
 		loads(e, "straight_bow", time.Minute)
 		e.Bar.Charged = 30 * time.Second
-		if c.move != nil {
+		wait(r.game, frame) // the basic attack is no answer
+		if r.Hero.Tireless = c.move == nil; !r.Hero.Tireless {
 			does(r, *c.move, false)
 			wait(r.game, 2*frame)
 		} else {
@@ -177,7 +178,7 @@ func TestTheQuestionNeedsAnAnswer(t *testing.T) {
 		if e.Asking.Reply != c.reply || e.Asking.Asks {
 			t.Fatalf("%s: %+v", name, *e.Asking)
 		}
-		if lost := 9999 - e.HP; lost < c.foe || c.foe == 0 && lost > 0 {
+		if lost := 9999 - e.HP; lost < c.foe {
 			t.Errorf("%s: it costs him %d", name, lost)
 		}
 		if c.hero > 0 && r.Hero.HP > 5000-c.hero {

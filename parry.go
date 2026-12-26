@@ -13,8 +13,9 @@ func (h *hud) parry(d dial, hero, foe *core.Fighter) {
 		return
 	}
 	gate := float32(max(hero.Bar.Threshold(), 0)) / 100
-	d.arc(d.r, gate-0.01, 1.01, 24, with(gold, 0.35+0.35*pulse(3)))
-	d.arc(d.r, gate, 1, 14, gold)
+	width := d.r * 0.14
+	d.arc(d.r, gate-0.01, 1.01, width+10, with(gold, 0.35+0.35*pulse(3)))
+	d.arc(d.r, gate, 1, width, gold)
 }
 
 // heavy is how large the big move of a foe flies at the hero, and the color around it. A

@@ -233,13 +233,13 @@ func (g *Game) showOptions() {
 		{Label: "Sound: " + sound, Area: optionRow(0), Do: toggle(&g.Profile.Sound)},
 		{Label: TextDifficulty + ": " + difficulty, Area: optionRow(1), Do: change(func() { g.Profile.Difficulty = other })},
 		{Label: textPrototypes, Area: optionRow(2), Do: g.showPrototypes},
-		{Label: textReset, Area: optionRow(3), Do: g.askReset},
+		{Label: textReset, Area: optionRow(4), Do: g.askReset},
 		{Label: textBack, Area: Corner, Do: g.showTown},
 	}
 	g.Screen = m
 }
 
-// optionRow is the place of one of the four options.
+// optionRow is the place of an option. One place stays free above the last one, which deletes everything.
 func optionRow(i int32) Rect { return Rect{60, 80 + 79*i, 520, 74} }
 
 // showPrototypes lists what is there to be tried before it gets its place in the game.
@@ -273,8 +273,8 @@ func (g *Game) askReset() {
 	g.Screen = &Menu{
 		Kind: ResetQuestion, Heading: textReset, back: back,
 		ButtonList: ButtonList{Buttons: []Button{
-			{Label: textCancel, Area: optionRow(3), Do: back},
-			{Label: textErase, Area: optionRow(2), Do: g.reset},
+			{Label: textCancel, Area: optionRow(4), Do: back},
+			{Label: textErase, Area: optionRow(3), Do: g.reset},
 			{Label: textBack, Area: Corner, Do: back},
 		}},
 	}

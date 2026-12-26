@@ -15,7 +15,7 @@ func night(t *testing.T) (*Game, *Run) {
 
 func TestNoiseWakesTheHall(t *testing.T) {
 	g, r := night(t)
-	if r.Hero.CanPress(1) || r.Hero.CanPress(3) || !r.Hero.CanPress(0) {
+	if r.Hero.CanPress(1) || r.Hero.CanPress(3) || !r.Hero.CanPress(4) {
 		t.Fatal("her pieces work although she sleeps")
 	}
 	g.Update(Input{Key: Key(r.Hero.Place(1) + 1)}, frame)

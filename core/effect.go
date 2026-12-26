@@ -213,13 +213,15 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 		f.cued()
 		d.Cooled += one(foe.Oven.cool(m))
 		foe.Ears.hear(m, l.Damage, healed, shielded)
-		foe.Asking.hear(m)
+		if i > 0 || early || !f.Tireless { // the player did it, not the basic attack by itself
+			foe.Asking.hear(m)
+			foe.Trail.feel()
+		}
+		foe.Cloth.feel(m, early)
 		foe.House.feel(m, early, l.Damage)
 		foe.Rails.feel(m, l.Damage)
 		foe.Ends.feel(m, l.Damage, foe.Bar.Move != nil || broke, d)
 		f.send(m, l.Damage, healed, shielded)
-		foe.Cloth.feel(m, early)
-		foe.Trail.feel()
 		f.Pull.hold(m)
 		f.Applause.hear(m, foe, d)
 		foe.Hedge.feel(m, l.Damage)

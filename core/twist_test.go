@@ -203,7 +203,7 @@ func TestTheHeldNoteDrains(t *testing.T) {
 	if m := r.Enemy.Bar.Move; m == nil || !m.Holds() || r.Twist.Text != textNote {
 		t.Fatal("no note after half of the HP")
 	}
-	r.Hero.Bar.Move, r.Hero.Energy = nil, 10
+	r.Hero.Bar.Move, r.Hero.Tireless, r.Hero.Energy = nil, false, 10
 	wait(g, 2*time.Second+2*frame)
 	if r.Hero.Energy > 8 {
 		t.Errorf("still %d energy", r.Hero.Energy)

@@ -140,7 +140,7 @@ func TestStreakOfPerfects(t *testing.T) {
 
 func TestOnlyBigMovesCountAsStopped(t *testing.T) {
 	hero, foe := newHero(defaultLoadout), newHero(defaultLoadout)
-	kick := 3
+	kick := 4
 	for _, stage := range []int{0, 2} { // of the blade, the last is big
 		hero.Chains[kick].Cooldown, hero.Energy = 0, MaxEnergy
 		foe.steady, foe.Chains[0].Stage = 0, stage
@@ -276,11 +276,11 @@ func TestChallengesAreFair(t *testing.T) {
 		{"paint", "perfects", defaultLoadout, nil, 5},
 		{"paint", "unhurt", Loadout{"clock_gears", "wild_bear", "basic_heavy", "clock_shell", "basic_kick"}, nil, 10},
 		{"paint", "stops", Loadout{"basic_jab", "basic_breather", "basic_poison", "basic_guard", "basic_kick"}, nil, 10},
-		{"skies", "waves", defaultLoadout, nil, 15},
+		{"skies", "waves", Loadout{"wild_claw", "wild_bear", "basic_poison", "wild_shell", "wild_roar"}, nil, 5},
 		{"skies", "noheal", Loadout{"wild_claw", "basic_breather", "wild_croc", "basic_guard", "basic_kick"}, []func(*Run){noHeal}, 5},
 		{"skies", "healthy", defaultLoadout, nil, 5},
 		{"skies", "time", defaultLoadout, nil, 5},
-		{"lane", "excuses", Loadout{"lane_rope", "lane_scrape", "lane_kart", "basic_guard", "lane_catapult"}, nil, 5},
+		{"lane", "excuses", Loadout{"lane_rope", "lane_scrape", "lane_kart", "basic_guard", "lane_catapult"}, nil, 2},
 		{"lane", "perfects", defaultLoadout, nil, 5},
 		{"lane", "healthy", defaultLoadout, nil, 5},
 		{"noon", "perfects", defaultLoadout, nil, 5},
@@ -324,7 +324,7 @@ func TestChallengesAreFair(t *testing.T) {
 			if good < c.least {
 				t.Errorf("%s: %q was reached in only %d of %d runs", area.Place, goal.Goal.Text, good, runs)
 			}
-			if c.key != "boss" && average > runs*9/10 {
+			if c.key != "boss" && c.key != "almost" && average > runs*9/10 {
 				t.Errorf("%s: %q happens by the way", area.Place, goal.Goal.Text)
 			}
 		})

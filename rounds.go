@@ -103,7 +103,7 @@ func (h *hud) ears(s *core.Ears) {
 			continue
 		}
 		rl.DrawCircleV(rl.Vector2{X: at, Y: y}, size/2+3, ink)
-		h.round(a.Move.Skill, a.Move.Stage, at, y, size)
+		h.round(a.Move.Skill, a.Move.Stage, at, y, size, rl.White)
 		c := ringing
 		if a.Due < 500*time.Millisecond { // now it comes
 			c = rl.ColorLerp(ringing, rl.White, pulse(6))
@@ -112,8 +112,8 @@ func (h *hud) ears(s *core.Ears) {
 	}
 }
 
-// round draws the picture of a skill as a disc, in strips, because the sheet is square.
-func (h *hud) round(s *core.Skill, stage int, x, y, size float32) {
+// round draws the picture of a skill as a disc and with a tint, in strips, because the sheet is square.
+func (h *hud) round(s *core.Skill, stage int, x, y, size float32, tint rl.Color) {
 	cells := skillIcons[iconOf(s)]
 	if len(cells) == 0 {
 		rl.DrawCircleV(rl.Vector2{X: x, Y: y}, size/2, hue(s.Color))
@@ -125,7 +125,7 @@ func (h *hud) round(s *core.Skill, stage int, x, y, size float32) {
 		dy := (row + strip/2) - skillCell/2
 		half := round(float32(math.Sqrt(float64(skillCell*skillCell/4 - dy*dy))))
 		rl.DrawTexturePro(h.skills, rl.Rectangle{X: c.x + skillCell/2 - half, Y: c.y + row, Width: 2 * half, Height: strip},
-			rl.Rectangle{X: x - half*z, Y: y + (row-skillCell/2)*z, Width: 2 * half * z, Height: strip * z}, rl.Vector2{}, 0, rl.White)
+			rl.Rectangle{X: x - half*z, Y: y + (row-skillCell/2)*z, Width: 2 * half * z, Height: strip * z}, rl.Vector2{}, 0, tint)
 	}
 }
 

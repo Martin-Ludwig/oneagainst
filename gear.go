@@ -15,16 +15,17 @@ import (
 const (
 	pieceW, pieceH = 78, 84
 	pieceApart     = 80
+	wornSize       = 1.4 // five of them stand side by side
 	stoneCell      = 24
 	stoneRow       = 84
 	roughRow       = stoneRow + stoneCell
-	headsAt        = 328
+	headsAt        = 408
 	headApart      = 40
 	headW, headH   = 32, 30
 )
 
 // pieceNames are the kinds of equipment, in the order of core.Pieces.
-var pieceNames = [...]string{"Weapon", "Gloves", "Jewelry", "Armor"}
+var pieceNames = [...]string{"Weapon", "Gloves", "Jewelry", "Armor", "Shoes"}
 
 // part draws a part of the sheet around x, y, z times as large.
 func (h *hud) part(src rl.Rectangle, x, y, z float32, tint rl.Color) {
@@ -73,7 +74,7 @@ func (h *hud) scrap(x, y, z float32, tint rl.Color) {
 	h.cell(1, stoneRow, x, y, z, tint)
 }
 
-// worn shows the four pieces side by side, each with its skill and its gem.
+// worn shows the five pieces side by side, each with its skill and its gem.
 func (h *hud) worn(view *scene, p *core.Profile, l *core.Loadout, chosen int, buttons []core.Button, raise *core.Raising, smith bool) {
 	h.leave(0.9)
 	if smith && p.Rarity() {
@@ -94,26 +95,29 @@ func (h *hud) worn(view *scene, p *core.Profile, l *core.Loadout, chosen int, bu
 			box(x, y, w, height, with(ink, 0.45))
 		}
 		name := mid
-		if h.keys { // its key stands in the corner
+		if h.keys && i > 0 { // its key stands in the corner
 			name -= 14
 		}
 		h.text(pieceNames[i], name, y+10, 2, 0.5, ivory)
-		h.piece(i, mid, y+108, pixel)
-		if raise != nil && raise.Slot == i {
-			defer h.hammered(raise, p.Tier(i), mid, y+108)
-		} else {
-			tierFrame(framedPiece(mid, y+108), p.Tier(i), 1)
+		if i == 0 {
+			h.text(core.TextAuto, mid, y+30, 2, 0.5, gold)
 		}
+		h.piece(i, mid, y+112, wornSize)
+		if raise != nil && raise.Slot == i {
+			defer h.hammered(raise, p.Tier(i), mid, y+112)
+		} else {
+			tierFrame(framedPiece(mid, y+112), p.Tier(i), 1)
+		}
+		at := mid
 		if p.Together() {
-			view.drawHead(core.Pieces[i].Hers, x+24, y+height-4, rl.White)
+			view.drawHead(core.Pieces[i].Hers, x+26, y+height-4, rl.White)
+			at += 22
 		}
 		s := core.SkillByID(id)
-		at := mid
-		if p.GemIn(i) != nil {
-			at -= 16
-			h.stone(p.GemIn(i), mid+36, y+218, 1, rl.White)
-		}
 		h.framed(s, 0, at, y+218, 48, 2, hue(s.Color), rl.White)
+		if p.GemIn(i) != nil {
+			h.stone(p.GemIn(i), at+22, y+198, 1, rl.White)
+		}
 	}
 }
 

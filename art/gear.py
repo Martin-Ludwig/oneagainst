@@ -89,6 +89,21 @@ def gloves():
         c.new(); c.poly([(x - 6, -2, z + 9), (x + 6, -2, z + 9), (x + 7, 8, z + 9), (x, 11, z + 9), (x - 7, 8, z + 9)], 'grip', normal=(.2, .8, .5), new=False)
     return c.finish(MATS, 1)[0]
 
+def shoes():
+    """A pair of old ankle boots, one a little behind the other, with loose laces."""
+    c = Canvas(78, 84, 39, 40, yaw=0, pitch=0)
+    for x, y, z in ((9, 4, -16), (-7, -11, 8)):
+        c.tube([(x - 6, y + 17, z), (x - 6, y + 4, z)], [10, 9.5], 'leather')  # the shaft
+        c.tube([(x - 6, y - 5, z), (x + 6, y - 7, z + 1), (x + 17, y - 9, z + 1)], [10.5, 9.5, 7.5], 'leather')
+        c.blob((x + 18, y - 9, z + 2), (8, 6.5, 8), 'grip')  # the cap
+        c.tube([(x - 15, y - 16, z + 3), (x + 4, y - 17, z + 5), (x + 24, y - 16, z + 3)], [3, 3, 2.6], 'groove')  # the sole
+        c.tube([(x - 15, y - 14, z + 2), (x - 9, y - 14, z + 6)], [4, 4], 'groove')  # the heel
+        c.tube([(x - 16, y + 27, z + 5), (x - 6, y + 25, z + 11), (x + 4, y + 27, z + 5)], [2.8] * 3, 'trim')
+        c.blob((x - 6, y + 28, z + 1), (9, 2.6, 6), 'groove')  # the lining
+        for k in range(4): c.tube([(x - 5 + k * 3, y + 18 - k * 6, z + 11), (x + 3 + k * 3, y + 16 - k * 6, z + 9)], [1.2, 1.2], 'cloth')
+        c.tube([(x + 2, y + 17, z + 11), (x + 9, y + 13, z + 12), (x + 11, y + 5, z + 12)], [1.2] * 3, 'cloth')
+    return c.finish(MATS, 1)[0]
+
 def armor():
     c = Canvas(78, 84, 39, 42, yaw=0, pitch=0)
     c.hull((0, 6, 0), slab(20, 20, 11, 9), 'steel')
@@ -180,8 +195,8 @@ def head(rows, inks):
 
 sheet = np.zeros((132, 24 * (len(GEMS) + 1), 4), np.uint8)
 def put(img, x, y): sheet[y:y + img.shape[0], x:x + img.shape[1]] = img
-for i, piece in enumerate((weapon, gloves, amulet, armor)): put(piece(), i * 80, 0)
-for i, inks in enumerate((INKS, INKS | FAIR)): put(head(HEADS[i], inks), 328 + i * 40, 0)
+for i, piece in enumerate((weapon, gloves, amulet, armor, shoes)): put(piece(), i * 80, 0)
+for i, inks in enumerate((INKS, INKS | FAIR)): put(head(HEADS[i], inks), 408 + i * 40, 0)
 put(cut('none'), 0, 84)
 put(cube(), 24, 84)
 def star_crumb():

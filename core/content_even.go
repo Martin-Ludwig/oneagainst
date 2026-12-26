@@ -153,7 +153,7 @@ var evenAreas = []Area{
 			{"nods", switchInTime(5)},
 			{"drifted", onlyRoad("Take only the overgrown way")},
 			{"perfects", perfectsInARow(14)},
-			{"healthy", winHealthy(85)},
+			{"healthy", winHealthy(94)},
 		}},
 	{Set: setByID("hedge"), After: "plot", Quest: "tidy_garden", Forks: evenForks([]int{3, 6, 9}, "Front Doors", "Back Doors", "Doorbell: Good parcels go to the back, it is quieter."),
 		Supplies: 9, Stages: 10, Gold: 38, Guests: []EnemyKind{streetMonkey, streetClipper}, Hails: []string{
@@ -189,7 +189,7 @@ var evenAreas = []Area{
 			{"no", voteNo(5)},
 			{"drifted", onlyRoad("Take only the balcony way")},
 			{"perfects", perfectsInARow(16)},
-			{"healthy", winHealthy(80)},
+			{"healthy", winHealthy(97)},
 		}},
 }
 

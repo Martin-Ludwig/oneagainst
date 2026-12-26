@@ -39,7 +39,7 @@ func (h *hud) rack(g *core.Game, r *core.Rack, view *scene) {
 	h.panelFrom(322)
 	for i, id := range r.Loadout() { // what is on the hook, or what would be
 		s, x := core.SkillByID(id), 16+float32(i%2)*318
-		y := 330 + float32(i/2)*34
+		y := 330 + float32(i/2)*26
 		h.text(pieceNames[i], x, y, 2, 0, locked)
 		h.text(s.Name, x+86, y, 2, 0, rl.ColorLerp(hue(s.Color), rl.White, 0.3))
 	}

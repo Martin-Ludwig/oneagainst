@@ -48,7 +48,7 @@ func TestDifficulties(t *testing.T) {
 				if wins[3] < runs*9/10 {
 					t.Errorf("average players won only %d of %d", wins[3], runs)
 				}
-				if few := wins[1] < runs/4; n > 0 && few != (level == Normal) {
+				if few := wins[1] < runs/2; n > 0 && few != (level == Normal) {
 					t.Errorf("lazy players won %d of %d", wins[1], runs)
 				}
 			})
@@ -111,7 +111,7 @@ func TestParry(t *testing.T) {
 // How to parry is said once, as soon as there is something to parry.
 func TestParryIsTaught(t *testing.T) {
 	for _, level := range []string{"", Easy, Normal} {
-		b := bot{auto: true, level: level}
+		b := bot{lazy: true, level: level}
 		said := 0
 		r := b.run(Areas[0], defaultLoadout, 1, func(r *Run) {
 			if r.Twist.Text == textParry && r.Twist.Age == 0 {

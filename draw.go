@@ -256,7 +256,6 @@ func (h *hud) options(g *core.Game, m *core.Menu, view *scene) {
 		values [2]string
 		second bool
 	}{
-		{"Attack", [2]string{"Tap", "Auto"}, g.Profile.AutoAttack},
 		{"Sound", [2]string{"Off", "On"}, g.Profile.Sound},
 		{core.TextDifficulty, [2]string{"Easy", "Normal"}, g.Profile.Difficulty == core.Normal},
 	} {
@@ -274,8 +273,8 @@ func (h *hud) options(g *core.Game, m *core.Menu, view *scene) {
 			}
 		}
 	}
+	h.choice(m.Buttons[2], false)
 	h.choice(m.Buttons[3], false)
-	h.choice(m.Buttons[4], false)
 	h.text("v"+core.Version, 620, 30, 2, 1, locked)
 }
 

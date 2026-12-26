@@ -143,12 +143,12 @@ func found(kind string) (ids []string) {
 // manyLoadouts are those to win the finale with: all there are for the search,
 // otherwise some that have every skill in them several times.
 func manyLoadouts(all bool) []Loadout {
-	autos, heals, elites, supports := found(Auto), found(Heal), found(Elite), found(Support)
+	autos, heals, elites, supports, attacks := found(Auto), found(Heal), found(Elite), found(Support), found(Attack)
 	loadouts := []Loadout{defaultLoadout}
 	if !all {
-		for i := range 4 * len(supports) {
+		for i := range 4 * max(len(supports), len(attacks)) {
 			loadouts = append(loadouts, Loadout{
-				autos[i%len(autos)], heals[i%len(heals)], elites[i%len(elites)], supports[i%len(supports)],
+				autos[i%len(autos)], heals[i%len(heals)], elites[i%len(elites)], supports[i%len(supports)], attacks[i%len(attacks)],
 			})
 		}
 		return loadouts
@@ -156,8 +156,8 @@ func manyLoadouts(all bool) []Loadout {
 	for _, a := range autos {
 		for _, h := range heals {
 			for _, e := range elites {
-				for _, s := range supports {
-					loadouts = append(loadouts, Loadout{a, h, e, s})
+				for i := range max(len(supports), len(attacks)) {
+					loadouts = append(loadouts, Loadout{a, h, e, supports[i%len(supports)], attacks[i%len(attacks)]})
 				}
 			}
 		}

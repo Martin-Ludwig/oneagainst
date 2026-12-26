@@ -53,12 +53,12 @@ var worth = [statusCount]float64{
 // value is what the rest of a combo is worth, and the energy and time it takes.
 func (b *bot) value(f, foe *Fighter, i int) (total float64, energy int, takes time.Duration) {
 	s := f.Chains[i].Skill
-	more := map[bool]map[Status]int{true: {}, false: {}} // given on the way, true for the foe
+	var mine, his [statusCount]int // given on the way
 	have := func(onFoe bool, s Status) int {
 		if onFoe {
-			return foe.Has(s) + more[true][s]
+			return foe.Has(s) + his[s]
 		}
-		return f.Has(s) + more[false][s]
+		return f.Has(s) + mine[s]
 	}
 	factor := f.factor(foe)
 	missing := float64(f.MaxHP - f.HP)
@@ -96,7 +96,11 @@ func (b *bot) value(f, foe *Fighter, i int) (total float64, energy int, takes ti
 					v = 0
 				}
 				total += v
-				more[onFoe][e.Status] += room
+				if onFoe {
+					his[e.Status] += room
+				} else {
+					mine[e.Status] += room
+				}
 			case doInterrupt:
 				if foe.LoadsBig() && foe.steady == 0 {
 					total += 14
@@ -275,17 +279,17 @@ func (b *bot) play(f, foe *Fighter, dt time.Duration) Input {
 		b.plans, b.idle = b.rng.IntN(100) < b.early || f.MayParry(foe) && b.rng.IntN(100) < b.parries, 0
 	}
 	b.loads, b.loaded, b.idle = f.Bar.Move, f.Bar.Charged, b.idle+dt
+	late := f.Bar.InZone()
+	if late && !b.plans || !late && (!f.Strikes() || b.idle < b.reaction) {
+		return Input{}
+	}
 	i := b.next(f, foe)
-	switch {
-	case f.Bar.InZone():
-		if !b.plans {
+	if i == 0 {
+		if !late {
 			return Input{}
 		}
-		if i == 0 { // any button does, best one that does nothing else
-			i = max(slices.IndexFunc(f.Chains[1:], func(c Chain) bool { return c.Cooldown > 0 })+1, 1)
-		}
-	case i == 0 || !f.Strikes() || b.idle < b.reaction:
-		return Input{}
+		// any button finishes the move, best one that does nothing else
+		i = max(slices.IndexFunc(f.Chains[1:], func(c Chain) bool { return c.Cooldown > 0 })+1, 1)
 	}
 	return Input{Key: Key(f.Place(i) + 1)}
 }
@@ -476,7 +480,7 @@ func TestLoadouts(t *testing.T) {
 	var results []result
 	scores := map[string]*score{}
 	for range 2000 {
-		l := Loadout{pick(Auto), pick(Heal), pick(Elite), pick(Support)}
+		l := Loadout{pick(Auto), pick(Heal), pick(Elite), pick(Support), pick(Attack)}
 		wins, stages := 0, 0
 		fighting := time.Duration(0)
 		for seed := range uint64(4) {

@@ -296,7 +296,7 @@ func (h *hud) duel(view *scene, hero, foe *core.Fighter, overtime int, names boo
 		d := view.dial()
 		if hero.Drift > 0 {
 			h.slack(d, hero)
-		} else {
+		} else if ringed(hero, foe) {
 			h.ring(d, hero)
 			h.parry(d, hero, foe)
 		}
@@ -324,7 +324,9 @@ func (h *hud) duel(view *scene, hero, foe *core.Fighter, overtime int, names boo
 	h.hits(foe, hero, beside, 1)
 	h.verdict(hero, foe, foeX+84)
 	h.verdict(foe, hero, heroX-84)
-	h.callout(hero, heroX, 132, 4)
+	if l := hero.Last; l.Move != nil && (l.Move.Skill.Slot != core.Auto || l.Followed != nil || l.Early) {
+		h.callout(hero, heroX, 132, 4)
+	}
 	if foe.Alive() && !foe.LoadsBig() && calls(foe) {
 		if y := view.dial().top - 62; h.greeting { // instead of its name, below the way to the boss
 			h.callout(foe, foeX, max(y+26, 54), 3)
@@ -339,11 +341,10 @@ func (h *hud) duel(view *scene, hero, foe *core.Fighter, overtime int, names boo
 	if h.closed { // there is nothing left to do but to ring
 		return
 	}
-	for i := range hero.Chains {
-		at := hero.Place(i)
-		h.skill(hero, foe, i, skillX[at], names)
+	h.clock(hero, foe)
+	for i := 1; i < len(hero.Chains); i++ {
+		h.skill(hero, foe, i, names)
 	}
-	h.energy(hero)
 }
 
 // calls reports whether the last move of a foe is worth its name.
@@ -697,7 +698,8 @@ func (h *hud) intent(d dial, f, hero *core.Fighter) {
 	toX, toY := float32(heroX+18), float32(176)
 	for i, c := range hero.Chains {
 		if c.Called {
-			toX, toY = skillX[i]+lotX[i], skillY-skillSize/2-30
+			at := hero.Place(i)
+			toX, toY = skillX[at]+lotX[at], skillY-skillSize/2-30
 		}
 	}
 	flight := func(p float32) (x, y float32) {
@@ -817,13 +819,15 @@ const (
 // cooldown the picture fills up from below and counts the seconds. A big move
 // that is ready glows, and so does everything that helps against a big move of
 // the foe.
-func (h *hud) skill(f, foe *core.Fighter, i int, x float32, names bool) {
+func (h *hud) skill(f, foe *core.Fighter, i int, names bool) {
+	place := f.Place(i)
+	x := skillX[place]
 	energy, c := f.Ahead(i)
 	next, now := c.Next(), f.Chains[i]
 	charging := f.Charging(i) && !f.Bar.InZone()
 	can := f.CanPress(i)
 	color := hue(c.Skill.Color)
-	calls := can && !charging && foe.Alive() && (h.catches && core.Pieces[i].Hers || f.Answers(i, foe) || next.Big && c.Skill.Slot != core.Auto || next.Big && c.Stage > 0)
+	calls := can && !charging && foe.Alive() && (h.catches && core.Pieces[i].Hers || f.Answers(i, foe) || next.Big)
 	at, y := x+refusal(now.Refused), float32(skillY)
 
 	if calls {
@@ -877,7 +881,7 @@ func (h *hud) skill(f, foe *core.Fighter, i int, x float32, names bool) {
 	}
 
 	if h.keys {
-		h.key(keyNames[i+1], left+86, top+8)
+		h.key(keyNames[place+1], left+86, top+8)
 	}
 
 	for n, rule := range f.Rules(i) {
@@ -933,7 +937,7 @@ func (h *hud) skill(f, foe *core.Fighter, i int, x float32, names bool) {
 	}
 	if now.Called { // it hangs over the edge and gets nervous
 		p := foe.Bar.Progress()
-		h.lot("", at+lotX[i], top-22, sin(float32(foe.Bar.Time.Seconds())*(7+4*float32(int(p*2))))*(5+5*p), 1)
+		h.lot("", at+lotX[place], top-22, sin(float32(foe.Bar.Time.Seconds())*(7+4*float32(int(p*2))))*(5+5*p), 1)
 	}
 	if f.Strange && core.Pieces[i].Hers { // nobody knows yet whose move it is
 		who := core.TextSomeoneHand
@@ -945,29 +949,6 @@ func (h *hud) skill(f, foe *core.Fighter, i int, x float32, names bool) {
 	} else if names {
 		h.text(next.Name, x, 456, 2, 0.5, ivory)
 	}
-}
-
-// energy is a crystal between the thumbs, with the number in it.
-func (h *hud) energy(f *core.Fighter) {
-	const y, r = 402, 33
-	refused := time.Duration(0)
-	for i, c := range f.Chains {
-		if energy, _ := f.Ahead(i); energy+c.Next().Energy < 0 {
-			refused = max(refused, c.Refused)
-		}
-	}
-	x, edge := 320+refusal(refused), with(ivory, 0.7)
-	if refused > 0 {
-		edge = rl.White
-	}
-	diamond(x, y, r+6, ink)
-	diamond(x, y, r+3, edge)
-	diamond(x, y, r, rl.Color{R: 42, G: 32, B: 54, A: 255})
-	fill := int32(2 * r * f.Energy / core.MaxEnergy)
-	rl.BeginScissorMode(int32(x)-40, y+r-fill, 80, fill+1)
-	diamond(x, y, r, force)
-	rl.EndScissorMode()
-	h.text(strconv.Itoa(f.Energy), x, y-10, 3, 0.5, rl.White)
 }
 
 // result is what remains of a run.

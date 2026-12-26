@@ -31,7 +31,7 @@ const (
 	TextEasyIs      = "Relaxed fights that forgive mistakes."
 	TextNormalIs    = "Big moves of the foe hit hard until you parry them."
 	TextChangeLater = "You can change it in the options."
-	textParry       = "Finish a move perfectly to parry"
+	textParry       = "Press any skill at the golden end to parry"
 	textErase       = "Delete saved game"
 	textCancel      = "Cancel"
 	textQuit        = "Quit"
@@ -125,7 +125,7 @@ const (
 	textDeleted       = "%s deleted"
 	textRenamed       = "Its name is %s now"
 	textIsOn          = "This loadout is equipped"
-	textHooks         = "Save four skills under one name"
+	textHooks         = "Save your skills under one name"
 	textTakenOut      = "%s taken out"
 	textTooLittle     = "Not enough material"
 	textFoundGold     = "You found %d gold"
@@ -254,6 +254,7 @@ const (
 	TextMissed      = "Miss"
 	TextBlocked     = "Blocked"
 	TextInterrupted = "Interrupted"
+	TextAuto        = "Auto" // the attack that goes on by itself
 	TextResisted    = "Immune"
 	TextBounced     = "Bounced off"
 	TextHidden      = "?"
@@ -340,6 +341,7 @@ const (
 	imprintScrap       = 2
 	imprintRaw         = 1 // for a great skill
 	noteShown          = 2200 * time.Millisecond
+	enemyHP            = 110 // percent of what its kind has, because the basic attack never rests
 	enemyHPPerStage    = 10
 	enemyPowerPerStage = 1
 	bossHP             = 320 // percent of what its kind has, because the hero has grown on the way
@@ -410,7 +412,7 @@ var Gems = []Gem{
 // strengths are what the difficulties give the foes.
 var strengths = map[string]strength{
 	Easy:   {heavy: 30, heavyAtFirst: 30, power: 5, step: 1},
-	Normal: {heavy: 200, heavyAtFirst: 120, power: 35, step: 7},
+	Normal: {heavy: 400, heavyAtFirst: 240, power: 30, step: 20},
 }
 
 // The rules of the bar combat.
@@ -572,7 +574,7 @@ var (
 	guideTides   = guideText{"tides", "Tides", "At high tide all bars load faster, and at low tide big moves hit harder."}
 	guideStamps  = guideText{"stamps", "Stamped rules", "A rule on the floor holds for both until you finish a costly move early."}
 	guideRing    = guideText{"helpers", "Helpers at the ring", "Moves that land fill the sign beside you, perfect ones twice, and a full sign calls your helper."}
-	guideHooks   = guideText{"hooks", "Loadouts", "A hook in the ship holds four skills under one name."}
+	guideHooks   = guideText{"hooks", "Loadouts", "A hook in the ship holds the skills of all pieces under one name."}
 	guideForks   = guideText{"forks", "Forks", "A drifted road has a stronger foe and more loot."}
 	guideGems    = guideText{"gems", "Gems", fmt.Sprintf("%d shards of a kind make a gem, which adds a small effect to a piece of equipment.", CutPrice)}
 )

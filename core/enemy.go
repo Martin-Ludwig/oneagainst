@@ -61,7 +61,7 @@ type Enemy struct {
 // newEnemy returns an enemy of the given kind as it appears on a stage.
 func newEnemy(k EnemyKind, stage int, boss bool) Enemy {
 	up := stage - 1
-	hp := k.HP + up*enemyHPPerStage
+	hp := (k.HP + up*enemyHPPerStage) * enemyHP / 100
 	if boss {
 		hp = hp * bossHP / 100
 	}

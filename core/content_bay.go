@@ -158,10 +158,10 @@ var twoSkies = Area{
 	},
 	Challenges: []Challenge{
 		{bossKey, Goal{"Calm Old Blue down", (*Run).won, noStatus}},
-		{"waves", catchWaves(3, "Old Blue")},
+		{"waves", catchWaves(4, "Old Blue")},
 		{"noheal", winWithoutHealing()},
-		{"healthy", winHealthy(60)},
-		{"time", winWithin(28 * time.Second)},
+		{"healthy", winHealthy(95)},
+		{"time", winWithin(24 * time.Second)},
 	},
 }
 
