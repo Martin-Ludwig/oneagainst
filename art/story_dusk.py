@@ -2,8 +2,9 @@
 
 Everything here is lit from both sides: the desert glows on the left, the ice shines on the
 right. The bell, the snoring and the fair have lost their sound, which is an empty bubble."""
+from functools import lru_cache
 import numpy as np
-import dusk, hero, hopper, map as chart, nightmayor, ship
+import dusk, hero, hopper, map as chart, nightmayor, scene_dusk, ship
 import map_dusk  # noqa: F401  its materials
 from clock import drum
 from raster import Canvas, hexc, rot, slab
@@ -74,9 +75,15 @@ def bubble(s, x, y, k=1., tail=-1):
     s.a[shape(4)] = hx('2c2044'); s.a[shape(0)] = hx('fff4e0'); s.a[shape(0) & (yy > y + h * .45)] = hx('dcc8dc')
 
 
+@lru_cache
+def whole():
+    """The evening before anybody has cut something out of it, in the pixels of the game."""
+    img = scene_dusk.evening(); h, w = img.shape[0] // 2, img.shape[1] // 2; img = img[:2 * h, :2 * w].reshape(h, 2, w, 2, 3).mean((1, 3)); return np.kron(np.dstack([img, np.ones((h, w))]), np.ones((2, 2, 1))).astype(np.float32)
+
+
 def sky(rays_=.6, dy=0):
     """The evening behind everything, without its roofs in front."""
-    s = Stage(); far = np.asarray(Image.open(f'{ASSETS}/dusk_far.png').convert('RGBA')).astype(np.float32) / 255; s.paint(np.kron(far, np.ones((2, 2, 1), np.float32)), -40, -30 + dy); s.layer('dusk_rays', -10, 340, add=True, alpha=rays_); return s
+    s = Stage(); s.paint(whole(), -40, -30 + dy); s.layer('dusk_rays', -10, 340, add=True, alpha=rays_); return s
 
 
 def quay(s, y0=276, water=226):
@@ -206,7 +213,7 @@ def jar(k=1., full=True):
 
 def tucked():
     """He sleeps at last. Somebody pulls up his blanket and takes his snoring along."""
-    s = soften(place('dusk', rays=.5), 2); s.a *= np.array([.74, .70, .90], np.float32); F = nightmayor.frames(); img = nightmayor.draw(F['down'][-1])[0]; s.glow(470, 200, 300, 260, 'ffd070', .25)
+    s = soften(place('dusk', rays=.5, far=whole()), 2); s.a *= np.array([.74, .70, .90], np.float32); F = nightmayor.frames(); img = nightmayor.draw(F['down'][-1])[0]; s.glow(470, 200, 300, 260, 'ffd070', .25)
     stand(s, (img, nightmayor.W - nightmayor.OX, nightmayor.H - nightmayor.OY), 230, 330, 3); big(s, hush(), 486, 350, 2); stand(s, jar(), 372, 262, 2); s.glow(372, 232, 150, 130, 'ffe08c', .5); bubble(s, 372, 236, .26, -1)
     c = Canvas(110, 30, 55, 5, yaw=0, pitch=12)                                                    # the blanket
     for i in range(12): c.tube([(-46 + 8 * i, 1, 0), (-45 + 8 * i, 9 + 4 * np.sin(i / 2.2), 0), (-44 + 8 * i, 2, -8)], [5.4], 'rose' if i % 2 else 'pillow', new=True)
