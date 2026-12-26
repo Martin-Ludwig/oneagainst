@@ -18,6 +18,11 @@ type Options struct {
 	CanQuit bool  // false in the browser, where a game cannot close itself
 	Keys    bool  // the device has no touch screen, so the selection shows from the start
 	Store   Store // nil keeps progress only until the game closes
+
+	// Only the browser has these two: whether a newer version is ready, and what
+	// starts it. The running game is lost with that, the saved one is not.
+	Newer func() bool
+	Renew func()
 }
 
 // Game owns the state that lives across screens.
@@ -27,7 +32,7 @@ type Game struct {
 	Keys    bool   // the player uses keys or a gamepad, so the selection matters
 	at      string // the spot of the map where the hero is
 	next    string // the one where the story went on when the map was open last
-	item    int    // the one chosen last in town
+	item    string // the button pressed last in town
 	note    string
 	noted   time.Duration // time left to show the note
 	options Options
@@ -82,7 +87,7 @@ func (g *Game) reset() {
 	fresh := newProfile()
 	fresh.AutoAttack, fresh.Sound = g.Profile.AutoAttack, g.Profile.Sound
 	g.Profile = fresh
-	g.at, g.next, g.item = "", "", 0
+	g.at, g.next, g.item = "", "", ""
 	if g.options.Store != nil {
 		if err := g.options.Store.Save(nil); err != nil { // the next save replaces it anyway
 			log.Printf("deleting the saved game: %v", err)
@@ -112,6 +117,7 @@ func (g *Game) Update(in Input, dt time.Duration) {
 		g.Keys = true
 	}
 	g.noted = max(g.noted-dt, 0)
+	g.offerUpdate()
 	screen := g.Screen
 	screen.Update(in, min(dt, maxStep))
 	if l, ok := screen.(interface{ refusal() string }); ok {

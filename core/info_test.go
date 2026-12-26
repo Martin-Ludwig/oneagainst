@@ -78,7 +78,7 @@ func TestInfoFollowsWhatIsKnown(t *testing.T) {
 
 func TestInfoComesBack(t *testing.T) {
 	g := NewGame(Options{})
-	g.showSkills(false, SkillByID("basic_kick"), g.showTown)
+	g.showSkills(SkillByID("basic_kick"), g.showTown)
 	list := g.Screen
 	for _, close := range []Input{{Back: true}, {Key: KeyY}, {Confirm: true}} {
 		g.Update(Input{Key: KeyY}, frame)

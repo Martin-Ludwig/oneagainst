@@ -17,9 +17,6 @@ const (
 	TextStart = "Start"
 
 	textExplore     = "Explore"
-	textTraining    = "Training"
-	textBonus       = "Bonus"
-	DummyName       = "Dummy"
 	textEquipment   = "Equipment"
 	textSkill       = "Change skill"
 	textGem         = "Change gem"
@@ -38,6 +35,7 @@ const (
 	textErase       = "Delete saved game"
 	textCancel      = "Cancel"
 	textQuit        = "Quit"
+	textUpdate      = "Update"
 	textBack        = "Back"
 	textPrevious    = "Previous"
 	textNext        = "Next"
@@ -127,7 +125,6 @@ const (
 	textDeleted       = "%s deleted"
 	textRenamed       = "Its name is %s now"
 	textIsOn          = "This loadout is equipped"
-	textKeepAtHome    = "You can save loadouts outside the training"
 	textHooks         = "Save four skills under one name"
 	textTakenOut      = "%s taken out"
 	textTooLittle     = "Not enough material"
@@ -140,6 +137,9 @@ const (
 	textScoutBack     = "Scout is back: %d of %d for a lunch tin"
 	textNeedGold      = "You need %d gold"
 	textNeedRank      = "Opens at rank %d"
+	textNeedBoss      = "Beat the boss of %s first"
+	textTownOpen      = "%s is open now"
+	textTownsOpen     = "%s are open now"
 	textNeedSupply    = "Buy supplies first"
 	textNoSupply      = "Only %s is free"
 
@@ -427,7 +427,6 @@ const (
 	overtimeEvery = 5 * time.Second
 	overtimePower = 15 // percent each time
 
-	dummyHP      = 200
 	refusedShown = 300 * time.Millisecond
 	firedShown   = 400 * time.Millisecond
 	HitShown     = 800 * time.Millisecond
@@ -548,7 +547,7 @@ var guideFights = []guideText{
 var guideTravel = []guideText{
 	{"trip", "Trip", "You keep the gold and the experience of a trip only if you beat the boss."},
 	{"rank", "Rank", "Trips you win and quests bring experience, and new ranks open new places."},
-	{"gold", "Gold", "It pays for supplies, for scouts and for the people of the village."},
+	{"gold", "Gold", "It pays for supplies, for scouts and for better equipment."},
 	{"supplies", "Supplies", "A trip into any area but the first one costs some."},
 	{"day", "Day and night", fmt.Sprintf("A day ends after %d trips or a lost one, and in the morning you find some supplies.", TripsPerDay)},
 	{"gear", "Equipment", "Each of the four pieces holds one skill and helps you a little."},
@@ -701,7 +700,7 @@ var scoutLines = map[string]string{
 	"lane":      "The tin was bigger than me this time.",
 	"noon":      "I find this tin every noon.",
 	"supper":    "It was under the table, next to a snail.",
-	"shelf":     "I looked under the lid, and it is cheese.",
+	"shelf":     "There was cheese under the lid.",
 	"plot":      "Both neighbours insisted that I take it.",
 	"hedge":     "I rang, and the tin was put outside.",
 	"hall":      "They voted that I had found it already.",
@@ -778,7 +777,7 @@ var Quests = []Quest{
 	{"ticks", "Inspector Stamp", "Everything that goes home gets a tick.", beatFoes(20, "parcel"), Reward{Scrap: 6}, ""},
 	{"look", "Trader", "I won't sell it, just let me look.", winRuns(1, "mail"), Reward{Gold: 120}, ""},
 	{"lamplight", "Keeper", "Two buckets for the lighthouse, please.", winRuns(1, "freight"), Reward{Shards: 1}, ""},
-	{"floor", "Lookout", "Light on floor thirteen, and there's no such floor.", winRuns(1, "office"), Reward{Shards: 1}, ""},
+	{"floor", "Lookout", "Light on floor thirteen, which does not exist.", winRuns(1, "office"), Reward{Shards: 1}, ""},
 }
 
 // halfway is what somebody says in the fight once half of a quest is done.
@@ -826,27 +825,7 @@ var Tales = []Tale{
 	},
 }
 
-// trainingBonuses are the early finish bonuses the training button cycles through.
-var trainingBonuses = []int{0, 10, 30, 90}
-
-// dummySwing is the only move of the training dummy: a slow one to interrupt or
-// to guard against, with a debuff to shake off and a buff to remove.
-var dummySwing = Skill{
-	ID: "dummy", Name: "Slow Swing", Color: "#E9D3A3", Spark: "#F5EBD0",
-	Stages: []Move{{
-		Name: "Slow Swing", Time: 1800 * time.Millisecond, Big: true,
-		Effects: []Effect{
-			{Do: doDamage, Amount: 10},
-			{Do: doApply, Status: Bleed, Amount: 3, To: byFoe},
-			{Do: doApply, Status: Rage, Amount: 1, To: bySelf},
-		},
-	}},
-}
-
-const dummyPause = 5 * time.Second
-
 func init() {
-	dummySwing.link()
 	for _, s := range slices.Concat(magpieSkills, keeperSkills, divaSkills, hushSkills, puddleSkills, stampSkills, gavelSkills, claimantSkills, dealerSkills, nanaSkills, []*Skill{captainKite, shovelPile}) {
 		s.link()
 	}
@@ -1319,9 +1298,9 @@ var additions = []addition{
 	{Scene: afterAugust, In: glassEnding.Key, Lead: "This was the night after August moved in.", Last: true},
 	{Scene: afterCrate, In: deliveries[0].Key, Lead: "This was the night after your first crate.", Last: true},
 	{Scene: afterEcho, In: deliveries[1].Key, Lead: "This was at the cave, a few nights later.", Last: true},
-	{Scene: afterBay, In: bayEnding.Key, Lead: "This was in the graveyard, after Case 150.", Last: true},
+	{Scene: afterBay, In: bayEnding.Key, Lead: "This was in the graveyard, after you left the bay.", Last: true},
 	{Scene: afterPicnic, In: picnicHome.Key, Lead: "This was on board, the night after the picnic.", Last: true},
-	{Scene: afterGuffaw, In: guffawEnding.Key, Lead: "This was outside the ship, after Case 351.", Last: true},
+	{Scene: afterGuffaw, In: guffawEnding.Key, Lead: "This was outside the ship, after you left Guffaw.", Last: true},
 	{Scene: afterHouse, In: houseEnd.Key, Lead: "This was on the hill, after you had left.", Last: true},
 	{Scene: afterPost, In: postEnding.Key, Lead: "This was in Whitecap, after you opened the parcel.", Last: true},
 	{Scene: afterLetter, In: yesterdayEnding.Key, Lead: "This was on deck, after the last letter.", Last: true},
@@ -2002,7 +1981,7 @@ func init() { maps.Copy(nights, depotNights) }
 var greenSpots = []Spot{
 	{Key: shipSpot, Name: "Tiebreaker", At: Point{60, 326}},
 	{Key: "basic", At: Point{168, 338}},
-	{Key: "millstead", Name: "Millstead", At: Point{284, 322}, Lines: []string{"Miller: The mill turns without any wind."}, News: []Hearsay{
+	{Key: "millstead", Name: "Millstead", After: "basic", At: Point{284, 322}, Lines: []string{"Miller: The mill turns without any wind."}, News: []Hearsay{
 		{"fire", "Miller: I sold my Tuesday to a very polite bird."},
 		{"clockwork", "Miller: My clock's been right since you were there."},
 		{"shadow", "Miller: You smell of warm milk, I could nap."},
@@ -2018,7 +1997,7 @@ var greenSpots = []Spot{
 		{"mail", "Miller: Dreamed of flour, woke up to snow."},
 		{"freight", "Miller: Even my well's gone salty today."},
 		{"drawer", "Miller: Two bowls of soup, as you always say."},
-		{"noses", "Miller: Forty carrots ordered, and no horse."},
+		{"noses", "Miller: Who orders forty carrots without a horse?"},
 		{"crystal", "Miller: I said hello, the hill said it back."},
 		{"dawn", "Miller: Waved when you flew over, then I dozed."},
 		{"dawn", "Miller: Tuesday again, I've missed it."},
@@ -2040,7 +2019,7 @@ var greenSpots = []Spot{
 		Hint: "Something small sits there",
 		Text: "It is always here before you.",
 	}},
-	{Key: "highbough", Name: "Highbough", At: Point{180, 152}, Way: []Point{{224, 208}}, Market: true,
+	{Key: "highbough", Name: "Highbough", At: Point{180, 152}, Way: []Point{{224, 208}}, After: "basic", Market: true,
 		Lines: []string{"Lookout: Lights ahead at night, that's Midnight."},
 		News: []Hearsay{
 			{"basic", "Trader: That door in the meadow, I'd have sold it."},
@@ -2102,7 +2081,7 @@ var greenSpots = []Spot{
 	{Key: "dawn", At: Point{556, 106}},
 }
 
-// greenPaths lead around the areas that may be shut: to the village from the start,
+// greenPaths lead around the areas that may be shut: to the village from the meadow,
 // and to Midnight Tower, which opens before Neon Alley. art/map.py paints them.
 var greenPaths = []Path{
 	{From: "basic", To: "highbough", Way: []Point{{144, 280}, {132, 220}, {152, 184}}},
@@ -2329,7 +2308,7 @@ var Worlds = []World{
 		{Key: "challenges", Name: "High Water Mark", Text: "Finish every challenge of this world", count: challengesDone},
 	}},
 	{ID: "case", Name: "Case 400", Areas: caseAreas, Finale: nowServing, Spots: caseSpots, After: "bath", Rank: 11, Arrival: caseArrival, Meeting: caseMeeting, Ending: verdict, Table: "court", Blanket: halfABlanket, Serving: 397, Host: Tale{
-		{"shade", "Miller", "Please find out where my shade went.", beatFoes(20, "square"), Reward{Gold: 200, Supplies: 5}, "Rolled up with the meadow, and still cool."},
+		{"shade", "Miller", "Please find out where my shade went.", beatFoes(20, "square"), Reward{Gold: 200, Supplies: 5}, "It's still cool from being rolled up."},
 		{"blanket", "Smith", "Baby only sleeps in a red blanket.", beatFoes(20, "alley"), Reward{Gold: 220, Supplies: 5}, "Baby's asleep, whisper."},
 		{"numbers", "Lookout", "They're numbering my stars, stop them.", stopThem(20, "office"), Reward{Gold: 240, Supplies: 5}, "Numbers crossed out, stars greeted."},
 	}, Aims: Aims{
@@ -2478,7 +2457,7 @@ var (
 	}
 	roamBoard = []string{"Board: The chest opens for whoever helps three neighbours."}
 	roamLast  = []string{
-		"The Old Gavel: Last lot of the day, and no bids so far.",
+		"The Old Gavel: Last lot of the day! Any bids?",
 		"Riva: Is that hammer running an auction?",
 		"The Old Gavel: One chest! I hit everybody who does not bid.",
 	}

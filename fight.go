@@ -279,25 +279,6 @@ func drawArrival(r *core.Run, view *scene, h *hud) {
 	view.dots(320, 240, 1)
 }
 
-func drawTraining(g *core.Game, t *core.Training, view *scene, h *hud) {
-	view.visit(home())
-	view.still, view.greeting, view.moment, view.beside = false, core.Shake{}, core.Moment{}, nil
-	view.freed, view.form, view.pose = false, "", ""
-	view.pull, view.late, view.boss = nil, false, false
-	view.crate, view.drifted, view.sand, view.again = nil, false, nil, false
-	view.follow(&t.Hero, &t.Dummy, -1)
-	view.draw(&t.Hero, &t.Dummy, 0.2)
-	h.shade()
-	h.greeting, h.gallery, h.hidden, h.closed = false, false, false, false
-	h.duel(view, &t.Hero, &t.Dummy, 0, true)
-	h.leave(0.9)
-	h.mark("steelBig", 114, 58, 2, solid, amber)
-	h.text("Equipment", 140, 29, 2, 0, ivory)
-	h.text("Gate", 620, 16, 2, 1, ivory)
-	h.text(fmt.Sprintf("+%d%%", t.Hero.Gate), 620, 36, 3, 1, ivory)
-	h.frame(t.ButtonList)
-}
-
 // shade darkens the foreground, so that the buttons need no frames.
 func (h *hud) shade() {
 	dark := rl.Color{R: 14, G: 11, B: 22, A: 235}

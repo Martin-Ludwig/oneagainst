@@ -284,17 +284,17 @@ func (h *hud) spot(p *core.Profile, m *core.Map, i int) {
 			diamond(x, y, r, ivory)
 		}
 		h.find(m.World, p, s, state == core.SpotFound)
+	case state == core.SpotShut:
+		if i == m.Focus { // the hero stays where they are
+			h.corners(core.Rect{X: s.At.X - 34, Y: s.At.Y - 40, W: 68, H: 60})
+		}
+		h.mark("lock", x, y+8, 2, solid, rl.Color{R: 206, G: 202, B: 226, A: 255})
 	case s.Quiet():
 		pinTip(signX, signY+15)
 		h.quietSign(s, signX, signY, 17)
 		if p.Rewards(m.World, s) {
 			h.ready(signX+18, signY-14)
 		}
-	case state == core.SpotShut:
-		if i == m.Focus { // the hero stays where they are
-			h.corners(core.Rect{X: s.At.X - 34, Y: s.At.Y - 40, W: 68, H: 60})
-		}
-		h.mark("lock", x, y+8, 2, solid, rl.Color{R: 206, G: 202, B: 226, A: 255})
 	default:
 		h.fightSign(signX, signY, 22, state == core.SpotFound)
 		if p.Rewards(m.World, s) {
@@ -456,6 +456,8 @@ func (h *hud) mapBar(p *core.Profile, m *core.Map) {
 		h.paragraph(m.Sight(), 18, 432, 2, 0, 350, amber)
 	case s.Soon:
 		h.paragraph(core.TextMoreToCome, 18, 432, 2, 0, 350, amber)
+	case a == nil && p.Spot(s) == core.SpotShut:
+		h.paragraph(s.Needs(), 18, 432, 2, 0, 350, amber)
 	case a == nil && s.Town():
 		h.text(core.TextQuiet, 18, 434, 2, 0, locked)
 		if s.Market {

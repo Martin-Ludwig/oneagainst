@@ -323,6 +323,9 @@ func (r *Run) leave() {
 	area := func() {
 		if r.first {
 			g.showMap(r.Area.ID)
+			if towns := g.Profile.opened(r.Area); towns != "" {
+				g.tell(towns)
+			}
 			return
 		}
 		g.showBriefing(r.Area)

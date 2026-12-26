@@ -5,8 +5,8 @@ import (
 	"time"
 )
 
-// Fighter is someone who fights with bar and skills: the hero, an enemy or
-// the training dummy. All of them follow the same rules.
+// Fighter is someone who fights with bar and skills: the hero or an enemy.
+// All of them follow the same rules.
 type Fighter struct {
 	Name   string
 	HP     int
@@ -134,7 +134,7 @@ type Loss struct {
 	Age      time.Duration
 }
 
-// newHero returns the hero as a run or a training starts.
+// newHero returns the hero as a run starts.
 func newHero(l Loadout) Fighter {
 	return Fighter{
 		Name: HeroName, HP: heroHP, MaxHP: heroHP, Power: 100, Energy: startEnergy,

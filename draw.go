@@ -31,8 +31,6 @@ func draw(g *core.Game, view *scene, h *hud) {
 	switch s := g.Screen.(type) {
 	case *core.Run:
 		drawRun(g, s, view, h)
-	case *core.Training:
-		drawTraining(g, s, view, h)
 	case *core.Equipment:
 		h.equipment(g, s, view)
 	case *core.SkillList:
@@ -112,8 +110,6 @@ func (h *hud) note(g *core.Game) {
 		if !s.Forking() {
 			return
 		}
-	case *core.Training:
-		return
 	}
 	if text == "" {
 		return
@@ -133,9 +129,6 @@ func (h *hud) note(g *core.Game) {
 		at += 20
 	}
 }
-
-// townMarks are the signs of the buttons in town.
-var townMarks = [...]string{"path", "ship", "house", "dummy", "book", "gear"}
 
 func (h *hud) town(g *core.Game, m *core.Menu, view *scene) {
 	has := func(part string) bool {
@@ -160,16 +153,21 @@ func (h *hud) town(g *core.Game, m *core.Menu, view *scene) {
 			h.shine(x+w/2, y+height/2, w*1.5, height*2.6, with(amber, 0.4+0.2*pulse(0.5)))
 			box(x-3, y-3, w+6, height+6, ink)
 			box(x, y, w, height, ivory)
-			sign := marks[townMarks[i]]
+			sign := marks[m.Signs[i]]
 			h.stamp(rl.Rectangle{X: 1, Y: sign.row, Width: sign.w, Height: sign.h}, x+28, y+8, 4, 0, ink)
 			h.write(b.Label, x+112, y+26, 4, 0, 0, ink)
-		case i < len(townMarks):
+		case i < len(m.Signs):
 			h.plate(core.Rect{X: b.Area.X + 3, Y: b.Area.Y, W: b.Area.W - 6, H: b.Area.H})
-			h.mark(townMarks[i], x+w/2, y+68, 3, solid, ivory)
-			if townMarks[i] == "house" && p.QuestsDone() > 0 {
+			h.mark(m.Signs[i], x+w/2, y+68, 3, solid, ivory)
+			if m.Signs[i] == "house" && p.QuestsDone() > 0 {
 				h.ready(x+w/2+36, y+26)
+			} else if m.Signs[i] == "house" && p.NewVillage() {
+				h.text(core.TextNew, x+w-12, y+12, 2, 1, gold)
 			}
 			h.text(b.Label, x+w/2, y+82, 2, 0.5, rl.White)
+		case b.Area == core.UpdateArea:
+			h.plate(b.Area)
+			h.text(b.Label, x+w/2, y+height/2-10, 3, 0.5, amber)
 		default:
 			h.text(b.Label, 14, 30, 2, 0, with(ivory, 0.8))
 		}

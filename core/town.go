@@ -25,9 +25,10 @@ type Menu struct {
 	ButtonList
 	Kind    MenuKind
 	Heading string
-	Area    Area   // of the briefing
-	World   *World // of the trophies
-	back    func() // nil on the town screen
+	Signs   []string // of the first buttons in town
+	Area    Area     // of the briefing
+	World   *World   // of the trophies
+	back    func()   // nil on the town screen
 	age     time.Duration
 }
 
@@ -41,29 +42,39 @@ func (m *Menu) Update(in Input, dt time.Duration) {
 	m.press(in)
 }
 
+// showTown is the main menu. It only has what the player can go to: the village comes
+// with the way there.
 func (g *Game) showTown() {
 	m := &Menu{Kind: Town, Heading: Title}
-	m.Buttons = []Button{
-		{Label: textExplore, Area: Rect{300, 284, 324, 80}, Do: func() { g.showMap(g.at) }},
-		{Label: textShip, Do: func() { g.showShip(g.showTown) }},
-		{Label: textVillage, Do: func() { g.showVillage(village(), theBoard, g.showTown) }},
-		{Label: textTraining, Do: g.showTraining},
-		{Label: textGuide, Do: g.showGuide},
-		{Label: textOptions, Do: g.showOptions},
+	add := func(sign, label string, do func()) {
+		m.Signs = append(m.Signs, sign)
+		m.Buttons = append(m.Buttons, Button{Label: label, Do: do})
 	}
-	for i := range m.Buttons[1:] {
-		m.Buttons[i+1].Area = Rect{128 * int32(i), 368, 128, 112}
+	add("path", textExplore, func() { g.showMap(g.at) })
+	add("ship", textShip, func() { g.showShip(g.showTown) })
+	if g.Profile.InVillage() {
+		add("house", textVillage, func() { g.showVillage(village(), theBoard, g.showTown) })
+	}
+	add("book", textGuide, g.showGuide)
+	add("gear", textOptions, g.showOptions)
+	m.Buttons[0].Area = Rect{300, 284, 324, 80}
+	row := m.Buttons[1:]
+	for i := range row {
+		left, right := 640*i/len(row), 640*(i+1)/len(row)
+		row[i].Area = Rect{int32(left), 368, int32(right - left), 112}
 	}
 	if g.options.CanQuit {
 		m.Buttons = append(m.Buttons, Button{Label: textQuit, Area: Corner, Do: func() { g.quit = true }})
 	}
 	for i, b := range m.Buttons { // whoever comes back finds the same one selected
 		m.Buttons[i].Do = func() {
-			g.item = i
+			g.item = b.Label
 			b.Do()
 		}
+		if b.Label == g.item {
+			m.Selected = i
+		}
 	}
-	m.Selected = g.item
 	g.Screen = m
 }
 

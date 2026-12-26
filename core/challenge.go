@@ -539,6 +539,9 @@ func (r *Run) watch(cleared bool) {
 	}
 	half := p.halves(r.Area.ID)
 	for _, q := range p.advance(r.Area.ID, d) {
+		if !p.InVillage() { // nobody has asked for it yet
+			continue
+		}
 		r.News = append(r.News, News{Text: q.Text, Quest: true})
 		fresh = true
 	}

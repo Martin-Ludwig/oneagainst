@@ -20,6 +20,7 @@ func (h *hud) opening(o *core.Opening, view *scene) {
 	h.banner(core.TitleLead, 320, 42-20*(1-in), in)
 	h.text(core.TitleName, 320, 96, 10, 0.5, with(ivory, in))
 	h.text(core.TextStart, 320, 416, 4, 0.5, with(ivory, in*(0.55+0.45*pulse(0.5))))
+	h.text("v"+core.Version, 628, 452, 2, 1, with(ivory, 0.7*in))
 	if h.keys {
 		h.key("A", 320+textWidth(core.TextStart, 4)/2+26, 430)
 	}

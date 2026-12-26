@@ -30,7 +30,7 @@ func (h *hud) rack(g *core.Game, r *core.Rack, view *scene) {
 			h.text(core.TextIsOn, x+304, y+9, 2, 1, gold)
 		}
 		h.text(b.Label, x+12, y+9, 2, 0, c)
-		for j, id := range p.Fit(t, r.Practice) {
+		for j, id := range p.Fit(t) {
 			s := core.SkillByID(id)
 			h.framed(s, 0, x+32+float32(j)*46, y+52, 32, 2, hue(s.Color), rl.White)
 		}

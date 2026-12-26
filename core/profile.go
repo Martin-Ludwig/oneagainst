@@ -11,9 +11,11 @@ import (
 
 // Profile is everything that stays between runs.
 type Profile struct {
-	Rank       int            `json:"rank"`
-	XP         int            `json:"xp"`               // towards the next rank
-	Ranked     bool           `json:"ranked,omitempty"` // saved since worlds need a rank, see catchUp
+	Rank   int  `json:"rank"`
+	XP     int  `json:"xp"`               // towards the next rank
+	Ranked bool `json:"ranked,omitempty"` // saved since worlds need a rank, see catchUp
+	// Paced games begin with few places. In those from before that, everything was open.
+	Paced      bool           `json:"paced,omitempty"`
 	Gold       int            `json:"gold"`
 	Supplies   int            `json:"supplies"`
 	Points     int            `json:"points"` // talent points, spent on upgrades later
@@ -22,7 +24,6 @@ type Profile struct {
 	Difficulty string         `json:"difficulty,omitempty"` // Easy or Normal, empty until the player has chosen
 	Skills     []string       `json:"skills"`               // all that the player owns
 	Loadout    Loadout        `json:"loadout"`              // in the order of Pieces
-	Practice   Loadout        `json:"practice"`             // the loadout of the training
 	Scouts     map[string]int `json:"scouts,omitempty"`     // steps done of the task in an area, by its id
 	Pack       []string       `json:"finds,omitempty"`      // skills in a pack still closed; until 0.6 one to pick, hence the key
 
@@ -68,10 +69,9 @@ type Profile struct {
 	Acres Acres `json:"acres,omitzero"` // the free roam
 
 	// What is only counted so far.
-	Boosters  int `json:"boosters,omitempty"`  // packs opened
-	DummyHits int `json:"dummyHits,omitempty"` // moves of the hero that reached the dummy in the training
-	Defeats   int `json:"defeats,omitempty"`   // runs lost, without those that were given up
-	Drifted   int `json:"drifted,omitempty"`   // drifted roads taken, see Fork
+	Boosters int `json:"boosters,omitempty"` // packs opened
+	Defeats  int `json:"defeats,omitempty"`  // runs lost, without those that were given up
+	Drifted  int `json:"drifted,omitempty"`  // drifted roads taken, see Fork
 
 	Cooled   int      `json:"cooled,omitempty"`   // times the oven was cooled down well
 	Holds    int      `json:"holds,omitempty"`    // pulls in which the heroes held on
@@ -188,7 +188,7 @@ func (p *Profile) mend() {
 
 // newProfile is the one of a new game.
 func newProfile() Profile {
-	p := Profile{Rank: 1}
+	p := Profile{Rank: 1, Paced: true}
 	p.mend()
 	return p
 }

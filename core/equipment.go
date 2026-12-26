@@ -141,12 +141,8 @@ func (p *Profile) mendEquipment() {
 		p.Imprints[piece.ID] = ids
 	}
 
-	if p.Practice == (Loadout{}) {
-		p.Practice = p.Loadout
-	}
 	l := p.lore() // a skill that waits is not lost, but its piece needs another one
 	p.Loadout = p.Loadout.sorted(func(id string) bool { s := SkillByID(id); return s.ready(l) && p.Imprinted(s) })
-	p.Practice = p.Practice.sorted(func(id string) bool { return SkillByID(id).ready(l) })
 
 	sockets := map[string]string{}
 	for id, gem := range p.Sockets {
@@ -178,16 +174,15 @@ func (p *Profile) hero(l Loadout) Fighter {
 // its gem. Everything the player changes about them starts here.
 type Equipment struct {
 	ButtonList
-	Slot     int      // the one described
-	Practice bool     // the loadout of the training
-	Smith    bool     // is here and can improve the pieces
-	Raise    *Raising // while a piece gets its frame
-	back     func()
-	game     *Game
+	Slot  int      // the one described
+	Smith bool     // is here and can improve the pieces
+	Raise *Raising // while a piece gets its frame
+	back  func()
+	game  *Game
 }
 
-func (g *Game) showEquipment(practice bool, slot int, back func()) {
-	e := &Equipment{Practice: practice, back: back, game: g}
+func (g *Game) showEquipment(slot int, back func()) {
+	e := &Equipment{back: back, game: g}
 	for i, piece := range Pieces {
 		e.Buttons = append(e.Buttons, Button{Label: piece.Name, Area: pieceSlot(i), Key: Key(i + 1), Do: func() {
 			if g.Keys && e.Slot == i { // a second press goes on to its skill
@@ -209,7 +204,7 @@ func (g *Game) showEquipment(practice bool, slot int, back func()) {
 
 // showSmith is the equipment with the smith at hand.
 func (g *Game) showSmith(slot int, back func()) {
-	g.showEquipment(false, slot, back)
+	g.showEquipment(slot, back)
 	e := g.Screen.(*Equipment)
 	e.Smith = true
 	e.layout()
@@ -231,7 +226,7 @@ func (e *Equipment) layout() {
 		e.Buttons = append(e.Buttons, e.improvement())
 	}
 	e.Buttons = append(e.Buttons, Button{Label: textSkill, Area: skill, Do: e.skills})
-	if !e.Practice && e.game.Profile.HasGems() { // the training uses the gems of the runs
+	if e.game.Profile.HasGems() {
 		label := textAddGem
 		if e.game.Profile.GemIn(e.Slot) != nil {
 			label = textGem
@@ -240,7 +235,7 @@ func (e *Equipment) layout() {
 	}
 	if e.Hooks() {
 		e.Buttons = append(e.Buttons, Button{Label: TextLoadouts, Area: Rect{0, 74, 76, 100}, Key: KeyR, Do: func() {
-			e.game.showRack(e.Practice, 0, e.again)
+			e.game.showRack(0, e.again)
 		}})
 	}
 	info := e.game.infoButton(SkillByID(e.Loadout()[e.Slot]))
@@ -259,14 +254,7 @@ func pieceSlot(i int) Rect {
 
 // Loadout is the one shown.
 func (e *Equipment) Loadout() *Loadout {
-	return e.game.Profile.loadout(e.Practice)
-}
-
-func (p *Profile) loadout(practice bool) *Loadout {
-	if practice {
-		return &p.Practice
-	}
-	return &p.Loadout
+	return &e.game.Profile.Loadout
 }
 
 // again shows the same piece after the player was elsewhere.
@@ -275,7 +263,7 @@ func (e *Equipment) again() {
 		e.game.showSmith(e.Slot, e.back)
 		return
 	}
-	e.game.showEquipment(e.Practice, e.Slot, e.back)
+	e.game.showEquipment(e.Slot, e.back)
 }
 
 // improvement is the button of the smith.
@@ -313,7 +301,7 @@ func (e *Equipment) improvement() Button {
 }
 
 func (e *Equipment) skills() {
-	e.game.showSkills(e.Practice, SkillByID(e.Loadout()[e.Slot]), e.again)
+	e.game.showSkills(SkillByID(e.Loadout()[e.Slot]), e.again)
 }
 
 func (e *Equipment) gems() { e.game.showGems(e.Slot, e.again) }
