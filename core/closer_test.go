@@ -319,3 +319,35 @@ func TestGestures(t *testing.T) {
 		}
 	}
 }
+
+func TestTheGalleyFillsUp(t *testing.T) {
+	var p Profile
+	for i, s := range Souvenirs {
+		if s.AtHome(&p) {
+			t.Errorf("%q is there from the start", s.Key)
+		}
+		p.Seen = append(p.Seen, s.After)
+		if !s.AtHome(&p) {
+			t.Errorf("%q (%d) never comes", s.Key, i)
+		}
+	}
+}
+
+// Before she comes on board nothing in the morning may tell that somebody will.
+func TestTheMorningKeepsTheSecret(t *testing.T) {
+	for _, duo := range []bool{false, true} {
+		g := NewGame(Options{})
+		if duo {
+			g.Profile.Seen = append(g.Profile.Seen, ending.Key)
+		}
+		g.Profile.Day.Trips = TripsPerDay
+		g.nightfall(func() {})
+		slides, want := g.Screen.(*Story).Slides, "basket"
+		if g.Profile.Duo() {
+			want = "basket_two"
+		}
+		if duo != g.Profile.Duo() || slides[len(slides)-1].Key != want {
+			t.Errorf("duo %v: %q", duo, slides[len(slides)-1].Key)
+		}
+	}
+}

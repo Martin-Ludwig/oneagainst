@@ -6,6 +6,7 @@ import numpy as np
 import dusk, hero, hopper, map as chart, nightmayor, ship
 import map_dusk  # noqa: F401  its materials
 from clock import drum
+from galley import kitchen
 from raster import Canvas, hexc, rot, slab
 from stage import *
 from story import NAMES, big, dark, disc, half, near, place, riva  # noqa: F401
@@ -128,29 +129,12 @@ def evening():
     s.a = s.a.astype(np.float32); c = ship.ship(ship.ORDER, legs=False, turn=-4); s.glow(176, 116, 260, 130, '54b8f4', .5); stand(s, (ship.finish(c), 150, 162), 340, 206, 1); dark(s, 340, 394, .12); return s
 
 
-def kitchen(back=None, lamp=.28):
-    """The kitchen of the ship: a wall of plates, pans, and a round window with back behind it, or the evening."""
-    s = Stage(); yy, xx = np.mgrid[0:480, 0:640].astype(float); yy, xx = yy // 4 * 4, xx // 4 * 4; s.a[:] = ramp(yy / 380, [(0, '3c3c5c'), (.5, '5c5c80'), (1, '44405c')]); n = noise(480, 640, 90, 3, 5)[..., None]; s.a *= .86 + .28 * n
-    for x in range(-20, 660, 132): s.a[:330, max(x, 0):x + 4] *= .7; s.a[:330, max(x + 4, 0):x + 8] *= 1.14
-    for y in (48, 300): s.a[y:y + 4] *= .72; s.a[y + 4:y + 8] *= 1.12
-    for x in range(-8, 660, 132):
-        for y in (64, 284): s.a[y:y + 8, max(x + 20, 0):x + 28] = hx('a8a0b8')
-    back = sky(.8, 0).a if back is None else back; back = np.kron(back[0:480:2, 0:640:2], np.ones((2, 2, 1)))                    # a round window with the evening in it
-    for r, col in ((86, '2c2844'), (80, 'a09cb4'), (70, '3c3858')): disc(s, 320, 158, r, col)
-    m = np.hypot(xx + 2 - 320, yy + 2 - 158) < 64; s.a[m] = back[m]; s.a[m & (np.abs(xx + yy - 420) < 10)] *= 1.2
-    m = yy > 330; s.a[m] = (ramp((yy - 330) / 60, [(0, '6c4c50'), (1, '241a30')]))[m]; s.a = s.a.astype(np.float32); s.glow(560, 120, 320, 260, 'ffb060', lamp)
-    for x, h in ((486, 34), (524, 48), (562, 30)): s.a[60:60 + h, x:x + 4] = hx('2c2438'); s.a[60 + h:60 + h + 22, x - 14:x + 18] = hx('c87848'); s.a[60 + h:60 + h + 4, x - 14:x + 18] = hx('f0b070')       # pans
-    return s
-
-
 def breakfast():
     """For the first time there are two bowls on the table."""
-    s = kitchen(); c = Canvas(60, 44, 30, 4, yaw=0, pitch=8); c.hull((0, 21, 0), slab(26, 1.8, 10), 'plank'); c.hull((-20, 9, 0), slab(2, 10, 7), 'bark'); c.hull((20, 9, 0), slab(2, 10, 7), 'bark')
-    for x in (-13, 14): c.blob((x, 26, 2), (5.6, 3.2, 5.2), 'enamel'); c.hull((x, 28.2, 2), drum(1.2, 5, 14), 'enamel', new=False); c.hull((x, 29.6, 2), drum(.3, 4.2, 14), 'copper')
-    big(s, done(c), 322, 392, 4); _, _, _, _, img, ox, oy = __import__('scene_roof').chair((0, 1.05)); big(s, (img, ox, oy), 522, 388, 4, True); big(s, riva('bowl'), 516, 388, 4, True)
-    for x in (270, 378):                                                                         # steam
-        for j in range(9): u = 214 + j * 9; q = x + int(4 * np.sin(j * 1.1 + x)) // 4 * 4; s.a[u // 4 * 4:u // 4 * 4 + 8, q:q + 4] = s.a[u // 4 * 4:u // 4 * 4 + 8, q:q + 4] * .5 + .45
-    dark(s, 344, 392, .1); return s
+    from story_home import board, bowl_, seat, steam
+    s = kitchen()
+    def things(c): bowl_(c, -13, crack=True); bowl_(c, 14)
+    seat(s, riva('bowl'), 516, True); board(s, things); steam(s, (270, 214), (378, 214)); dark(s, 344, 392, .1); return s
 
 
 def soften(s, blur, y=0):
