@@ -191,7 +191,7 @@ func (h *hud) write(s string, x, y, z, align, edge float32, c rl.Color) {
 // voiceColor is the color of a name in front of a line in the color c. In front of dark
 // words, which stand on something light, it is dark too.
 func voiceColor(name string, c rl.Color) rl.Color {
-	tint, deep := rl.Color{R: 126, G: 180, B: 255, A: 255}, rl.Color{R: 30, G: 74, B: 160, A: 255}
+	tint, deep := rl.Color{R: 126, G: 180, B: 255, A: 255}, rl.Color{R: 22, G: 56, B: 134, A: 255}
 	switch name {
 	case core.PartnerName:
 		tint, deep = rl.Color{R: 255, G: 146, B: 46, A: 255}, rl.Color{R: 184, G: 76, B: 0, A: 255}

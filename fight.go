@@ -128,11 +128,7 @@ func (h *hud) words(r *core.Run) {
 	box(0, top, screenWidth, 2, with(gold, 0.7))
 	in := smooth(float32(r.Words.Age) / float32(200*time.Millisecond))
 	who, line := r.Words.Line()
-	color := gold
-	if who == core.HeroName {
-		color = rl.Color{R: 255, G: 132, B: 110, A: 255}
-	}
-	h.text(who, 28, top+16, 3, 0, color)
+	h.text(who, 28, top+16, 3, 0, voiceColor(who, ivory))
 	h.paragraph(line, 28, top+54, 3, 0, 584, with(ivory, in))
 	skip := r.Buttons[1]
 	h.text(skip.Label, 580, 28, 2, 0.5, with(ivory, 0.8))
