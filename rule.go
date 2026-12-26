@@ -159,6 +159,10 @@ var pulls = map[string]string{"claimant_august": "pull_a", "claimant_echo": "pul
 // poseOf names what a foe does that others do not.
 func poseOf(r *core.Run) string {
 	switch e := &r.Enemy; {
+	case e.Rises():
+		return "ovation"
+	case e.Hedge != nil || e.Sweater != nil || e.Votes != nil || e.Nodder != nil:
+		return nodPose(e)
 	case r.Area.Rescue && r.Outcome == core.Won:
 		return "home"
 	case e.Barrel != nil && e.Barrel.Aloft > 0:

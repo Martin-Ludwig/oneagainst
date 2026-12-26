@@ -84,7 +84,7 @@ func moodPose(e *core.Enemy) string {
 func lingers(pose string) bool {
 	return pose == "ask" || pose == "wait" || pose == "stall" || pose == "caught" || pose == "spilled" ||
 		pose == "off" || pose == "curve" || pose == "brake" || pose == "quick" || pose == "slow" ||
-		pose == "yawn" || pose == "build" || pose == "dry" || pose == "pull" || strings.HasPrefix(pose, "fetch_")
+		pose == "yawn" || pose == "build" || pose == "dry" || pose == "pull" || pose == "tea" || strings.HasPrefix(pose, "fetch_")
 }
 
 // drawFace draws one of the faces around x, y, z times as large as usual.

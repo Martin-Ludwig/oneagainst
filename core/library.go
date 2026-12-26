@@ -63,6 +63,10 @@ type EnemyKind struct {
 	crawls    bool        // for a boss: he leaves a trail, see Trail
 	sloshes   bool        // for a boss: waves come out of it, see Slosh
 	folds     bool        // for a boss: she wears what lies in her hem, see Hem
+	turns     bool        // for a boss: it has two sides, see Hedge
+	shares    bool        // for a boss: two of them wear one sweater, see Sweater
+	votes     bool        // for a boss: she waits for a no, see Votes
+	nods      bool        // for a boss: he agrees with everything he knows, see Nodder
 	answer    *Skill      // for a boss: what it answers a big move of the hero with, unless it loads one itself
 }
 

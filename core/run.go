@@ -91,6 +91,9 @@ type Run struct {
 	cooled    int  // and for the oven
 	holds     int  // and for the pulls
 	points    int  // and for all moves that landed
+	switched  int  // and for the changes after enough nods
+	sleeves   int  // and for the broken ones
+	noes      int  // and for the votes against
 	bossStops int  // big moves of the boss that were interrupted
 	hints     bool // the tides still have to be explained
 	merry     int  // and for the cheerful foes
@@ -129,6 +132,9 @@ func (r *Run) open() {
 	}
 	if w := WorldOf(a); w != nil && w.Twice {
 		r.Hero.Post, r.theirs = &Post{Since: time.Hour}, &Post{Since: time.Hour}
+	}
+	if Agree(a.Set) {
+		r.Hero.Applause = &Applause{Since: time.Hour}
 	}
 	if a.Pulls {
 		r.Pull = &Pull{Next: pullFirst, Since: time.Hour}
@@ -192,6 +198,9 @@ func (r *Run) meet() {
 	}
 	r.Enemy.know(l)
 	r.soothe()
+	if r.Hero.Applause != nil { // everybody there can do it, and nobody chooses it
+		r.Enemy.Chains = append(r.Enemy.Chains, Chain{Skill: ovation, Empty: true})
+	}
 	r.slant()
 }
 
@@ -453,6 +462,9 @@ func (r *Run) advance(dt time.Duration) {
 	if enemy.Alive() { // an early finish may have beaten it, then nothing hurts the hero any more
 		hero.advance(dt, &enemy.Fighter)
 	}
+	if hero.Applause != nil {
+		r.applaud(dt)
+	}
 	if enemy.Alive() && hero.Alive() {
 		enemy.act(dt, hero, r.game.rng)
 		if m := enemy.Bar.Move; m != nil && enemy.Bar.Charged == 0 {
@@ -556,6 +568,10 @@ func (r *Run) cleared() {
 		r.gold += r.Pays
 		r.pause = stagePause
 		return
+	}
+
+	if r.Enemy.Nodder != nil {
+		r.say(textThinkAbout)
 	}
 
 	r.gold += r.Area.Gold * bossGoldFactor

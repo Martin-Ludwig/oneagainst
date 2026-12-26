@@ -13,6 +13,9 @@ func afterYesterday() *Game {
 	p := &g.Profile
 	for i := range Worlds {
 		w := &Worlds[i]
+		if w.ID == "evenfield" {
+			break
+		}
 		p.Seen = append(p.Seen, w.Arrival.Key, w.Ending.Key)
 		for _, a := range w.places() {
 			if a.ID != "shelf" {
@@ -26,7 +29,9 @@ func afterYesterday() *Game {
 		}
 	}
 	for _, s := range slices.Concat(p.visits(), []Scene{ending, unmasking, partners}) {
-		p.Seen = append(p.Seen, s.Key)
+		if !slices.ContainsFunc(evenVisits, func(v Scene) bool { return v.Key == s.Key }) {
+			p.Seen = append(p.Seen, s.Key)
+		}
 	}
 	for i := range homeSteps {
 		p.Seen = append(p.Seen, homeSteps[i].Scene(p).Key)
@@ -93,7 +98,7 @@ func TestTheWayToTheShelf(t *testing.T) {
 		t.Error("the end waits for somebody")
 	}
 	p.Seen = append(p.Seen, shelfHome.Key)
-	if p.Aim() != "Everybody is up for breakfast" || !p.past("shelf") {
+	if p.Aim() != "Look at the other ship" && !strings.HasPrefix(p.Aim(), "Rank ") || !p.past("shelf") {
 		t.Errorf("at the end the aim is %q", p.Aim())
 	}
 }

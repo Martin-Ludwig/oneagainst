@@ -112,8 +112,8 @@ func (h *hud) planet(t rl.Texture2D, painted bool, p *core.Profile, c *core.Char
 	}
 	f, ok := chartPlanets[planet.Key]
 	for i := range core.Worlds {
-		if w := &core.Worlds[i]; w.ID == blotted && planet.Key == blotted && p.Over(w) { // it has rained
-			f = chartPlanets[blotted+"_1"]
+		if w := &core.Worlds[i]; (w.ID == blotted || w.ID == silent) && planet.Key == w.ID && p.Over(w) { // it has rained, or they talk again
+			f = chartPlanets[w.ID+"_1"]
 		}
 	}
 	if !known || !ok {

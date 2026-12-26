@@ -242,7 +242,7 @@ func (h *hud) title(l core.ButtonList, name string, y float32) {
 func (h *hud) heading(m *core.Menu) {
 	h.leave(0.9)
 	z := float32(4)
-	if textWidth(m.Heading, z) > 350 { // the coins stand beside it
+	if textWidth(m.Heading, z) > 320 { // the coins stand beside it
 		z = 3
 	}
 	h.text(m.Heading, 84, 38-z*3.5, z, 0, ivory)

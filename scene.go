@@ -58,6 +58,8 @@ type scene struct {
 	boss      bool         // stands there now
 	sour      bool         // the foe was annoyed in the last frame
 	fallen    float32      // how far a foe is that falls over in the middle of it, or that goes into his house
+	nodder    *core.Nodder // the neighbours help against him, maybe nobody does
+	voting    bool         // all hands behind the foe are up
 	sand      *core.Sand   // what is built there, nil if nobody builds
 	again     bool         // they have been here before
 	drifted   bool         // the foe comes from the harder road of a fork
@@ -89,6 +91,7 @@ type scene struct {
 
 // layers are the pictures of a scenery.
 type layers struct {
+	votes                                    rl.Texture2D  // the sky while everybody raises a hand
 	far, home, mid, ground, near, rays, lava rl.Texture2D  // home is the sky of a place that was freed
 	twice                                    rl.Texture2D  // the ground with the trail of the heroes on it as well
 	rough, blades                            rl.Texture2D  // the ground of the harder road, and what grows in front of the fighters
@@ -268,6 +271,9 @@ func (s *scene) layersOf(place *scenery) *layers {
 			l.lowMid = loadTexture(place.layers+"_low_mid", rl.FilterPoint)
 			l.lowGround = loadTexture(place.layers+"_pull_ground", rl.FilterBilinear)
 		}
+		if place.votes {
+			l.votes = loadTexture(place.layers+"_votes_far", rl.FilterPoint)
+		}
 		if place.freed {
 			l.home = loadTexture(place.layers+"_home_far", rl.FilterPoint)
 		}
@@ -293,7 +299,7 @@ func (s *scene) forget(after time.Duration) {
 		if slices.Contains(rooms, name) || s.now-l.seen < after {
 			continue
 		}
-		for _, t := range [...]rl.Texture2D{l.far, l.home, l.mid, l.ground, l.near, l.rays, l.lava, l.rough, l.cloud, l.blades, l.blue, l.twice, l.lowMid, l.lowGround} {
+		for _, t := range [...]rl.Texture2D{l.far, l.votes, l.home, l.mid, l.ground, l.near, l.rays, l.lava, l.rough, l.cloud, l.blades, l.blue, l.twice, l.lowMid, l.lowGround} {
 			if t.ID > 0 {
 				rl.UnloadTexture(t)
 			}
@@ -657,7 +663,16 @@ func (s *scene) picture(a *actor, f, foe *core.Fighter) frame {
 	if foe.Last.Reached() {
 		hit := impactOf(foe.Last)
 		if whole := hit.freeze + hit.shake; foe.Last.Age < whole {
-			return at(fig.anim("hurt"), float32(foe.Last.Age)/float32(whole)*0.99)
+			hurt := "hurt"
+			if a == &s.foe && s.pose == "tea" {
+				hurt = "teahurt"
+			}
+			return at(fig.anim(hurt), float32(foe.Last.Age)/float32(whole)*0.99)
+		}
+	}
+	if a == &s.foe {
+		if frame, ok := s.agreeing(fig, f); ok {
+			return frame
 		}
 	}
 	if f.Interrupted > 0 {
@@ -687,6 +702,8 @@ func (s *scene) picture(a *actor, f, foe *core.Fighter) frame {
 // strike names the animation of the move that just landed.
 func (a *actor) strike(m *core.Move) string {
 	switch {
+	case m.Skill.ID == "even_ovation":
+		return "ovation"
 	case m.Skill.ID == "oven_loaf": // it jumps out of the pipe
 		return "loaf"
 	case a.shoots(m):

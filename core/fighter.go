@@ -80,6 +80,12 @@ type Fighter struct {
 	Drift     time.Duration // left in which the pull carries it along, and its bar stands still
 	Hem       *Hem          // nil if it has none
 	Strange   bool          // her pieces work, but nobody has found her yet
+	Applause  *Applause     // nil anywhere but where everybody nods
+	Hedge     *Hedge        // nil if it has only one side
+	Sweater   *Sweater      // nil if nobody shares one
+	Votes     *Votes        // nil if it does not wait for a no
+	Nodder    *Nodder       // nil if it says no as well
+	begun     bool          // the running move was in the bar before she saw through the last boss there
 }
 
 // Hit is a change of HP that is still shown.
@@ -263,7 +269,7 @@ func (f *Fighter) press(i int, foe *Fighter) {
 	if m := f.Bar.stop(); m != nil {
 		f.land(f.charging, foe, true)
 	}
-	f.charging = i
+	f.charging, f.begun = i, false
 	m := f.Chains[i].Next()
 	f.Bar.start(m, m.Time)
 	if m.Time == 0 {
@@ -312,6 +318,7 @@ func (f *Fighter) hurt(damage, hits int) (blocked int) {
 		torn := f.Paper.tear(part)
 		torn += f.Sand.hold(part - torn)
 		torn += f.Hem.swallow(part - torn)
+		torn += f.Sweater.hold(part - torn)
 		part -= torn
 		blocked += torn
 		f.change(Hit{HP: -part})
@@ -371,7 +378,7 @@ func (f *Fighter) rest() {
 	f.Bar.Move, f.Bar.Charged = nil, 0
 	for i := range f.Chains {
 		c := &f.Chains[i]
-		c.Stage, c.left, c.On = 0, 0, false
+		c.Stage, c.left, c.On, c.Free = 0, 0, false, false
 	}
 	f.states = [statusCount]state{}
 	f.steady, f.Waiting, f.before = 0, nil, nil

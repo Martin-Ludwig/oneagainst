@@ -64,6 +64,10 @@ type Deeds struct {
 	Dried      int // times the trail was dried
 	Rang       bool
 	Held       int // pulls that did not get the heroes, because they held on
+	Switched   int // times the heroes changed to another skill after enough nods
+	Sleeves    int // of the Twins that were broken
+	Noes       int // that Madam Speaker heard
+	Refused    bool
 	Loud       int // perfects, interruptions, big moves that landed and follow-ups used
 }
 
@@ -72,7 +76,7 @@ type Deeds struct {
 
 func beatBoss(name string) Goal {
 	named := func(prefix string) bool { return strings.HasPrefix(name, prefix) }
-	if !slices.ContainsFunc([]string{"King Ant", "Miss ", "Sir ", "Number ", "Night Mail"}, named) {
+	if !slices.ContainsFunc([]string{"King Ant", "Miss ", "Madam ", "Sir ", "Number ", "Night Mail"}, named) {
 		name = "the " + strings.TrimPrefix(name, "The ")
 	}
 	name, _, _ = strings.Cut(name, ",") // nobody has to say how old he is
@@ -187,6 +191,7 @@ type World struct {
 	Table   string // the picture of an evening on board, while it is the last world the ship flew to
 	Blanket Slide  // instead of it after lostInARow lost runs
 	Tides   bool   // all its fights have them, see Tide
+	Agrees  bool   // everybody there nods at what is repeated, see Applause
 	Twice   bool   // every costly move lands again there, see Post
 	Helped  bool   // somebody stands at the ring in all its fights, see Ring
 	Serving int    // the number on its board in the beginning, 0 if it has none
@@ -196,10 +201,11 @@ type World struct {
 
 // Aims are what the player is after in a world.
 type Aims struct {
-	Fly   string // until they were there
-	Find  string // as long as parts are missing
-	Last  string // when only one of them is missing, maybe nothing else than before
-	Fight string // when only the finale is left
+	Fly   string   // until they were there
+	Find  string   // as long as parts are missing
+	Each  []string // instead of it, one for every area
+	Last  string   // when only one of them is missing, maybe nothing else than before
+	Fight string   // when only the finale is left
 	Done  string
 }
 
@@ -491,6 +497,10 @@ func (r *Run) watch(cleared bool) {
 	r.cooled = r.Hero.Deeds.Cooled
 	p.Holds += r.Hero.Deeds.Held - r.holds
 	r.holds = r.Hero.Deeds.Held
+	p.Switched += r.Hero.Deeds.Switched - r.switched
+	p.Sleeves += r.Hero.Deeds.Sleeves - r.sleeves
+	p.Noes += r.Hero.Deeds.Noes - r.noes
+	r.switched, r.sleeves, r.noes = r.Hero.Deeds.Switched, r.Hero.Deeds.Sleeves, r.Hero.Deeds.Noes
 	d := deed{foe: cleared, won: r.won(), perfects: r.Hero.Deeds.Perfects - r.perfects, stopped: r.Hero.Deeds.Stopped - r.stopped, loud: r.Hero.Deeds.Loud - r.loud, knocks: r.Hero.Deeds.Knocks - r.knocks, broken: r.Hero.Deeds.Broken - r.broken, points: r.Hero.Deeds.Landed + r.Hero.Deeds.Clean - r.points, forks: r.walked, cheered: r.Hero.Deeds.Cheered - r.merry, costly: r.Hero.Deeds.Costly - r.costly}
 	if r.Enemy.Boss {
 		r.bossStops += d.stopped

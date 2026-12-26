@@ -109,6 +109,8 @@ func (p *Profile) Aim() string {
 		return w.Aims.Done
 	case missing == 1 && w.Aims.Last != "":
 		return w.Aims.Last
+	case missing > 0 && missing <= len(w.Aims.Each):
+		return w.Aims.Each[len(w.Aims.Each)-missing]
 	case missing > 0:
 		return w.Aims.Find
 	case w.Finale.Set == nil && w.Ending.Key != "":

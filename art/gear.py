@@ -38,11 +38,12 @@ GEMS = {'amber': ramp('7a3208', 'c8641a', 'ffa437', 'ffd070', 'fff3c4'), 'ruby':
         'turquoise': ramp('0c4454', '18808c', '34b4b4', '5cc8c0', '90e4d8'), 'larimar': ramp('2c6ca4', '58a4d4', '74bce4', '9cd4f0', 'd4f0fc'),
         'spinel': ramp('28104c', '5c2488', '9844c0', 'b868dc', 'e0a4f4'),
         'linarite': ramp('08103c', '101c78', '1c38bc', '3c68e4', '8cb4fc'),
+        'peridot': ramp('24400c', '4c7c14', '88b824', 'c4e858', 'f8ffb8'), 'ametrine': ramp('30144c', '5c2c94', '9058cc', 'c498f0', 'f4e4ff'), 'howlite': ramp('747088', 'aca8b8', 'dcdae0', 'f8f8f8', 'ffffff'),
         'none': ramp('1c1626', '282036', '342a46', '443858', '5a4c70')}
 MATS = dict(champion.MATS, groove=(ramp('2c3454', '4c5a80', '7484a8'), .2), silver=(ramp('3c3a54', '6a6a8a', 'a4a6c0', 'd8dae6', 'ffffff'), .6),
             copper=(ramp('2c4c44', '4c7c68', '6cac88', 'a4d8a8', 'd8f4c8'), .2),
             leather=(ramp('2c1620', '56282c', '8a4634', 'b86c44', 'e0a068'), .2), cloth=(ramp('161c40', '243666', '34568f', '4f84ba', '94c8e2'), .15))
-MATS |= {name: (colors, {'turquoise': .35, 'larimar': .35, 'spinel': .8, 'linarite': .9}.get(name, .7)) for name, colors in GEMS.items()}
+MATS |= {name: (colors, {'turquoise': .35, 'larimar': .35, 'spinel': .8, 'linarite': .9, 'peridot': .8, 'ametrine': .8, 'howlite': .3}.get(name, .7)) for name, colors in GEMS.items()} | {'golden half': (ramp('6c3c0c', 'b87418', 'f0b038', 'fcdc80', 'fffce0'), .8)}
 circle = lambda n: np.linspace(0, 2 * np.pi, n)
 
 def stone(c, gem, cy, z, w, h):
@@ -217,7 +218,17 @@ def coppery(img):
     """Linarite is deep blue and has grown on green copper."""
     img = img.copy(); under = MATS['copper'][0]; yy, xx = np.mgrid[0:img.shape[0], 0:img.shape[1]].astype(float); bright = img[..., :3].astype(int).sum(-1); m = (img[..., 3] > 0) & (bright > 110) & (yy > img.shape[0] * .54 + 1.6 * np.sin(xx * .9) + .24 * xx - 2)
     img[m, :3] = np.array(under)[np.clip(bright[m] // 130, 0, 4)]; return img
-GROWN = dict(linarite=coppery, turquoise=veined, larimar=rippled, fluorite=banded, malachite=ringed, jade=polished)
+def halved(img):
+    """One half of an ametrine is violet, the other one golden."""
+    img = img.copy(); gold = cut('golden half') if np.array_equal(img[..., 3], cut('ametrine')[..., 3]) else raw('golden half'); yy, xx = np.mgrid[0:img.shape[0], 0:img.shape[1]]
+    m = (img[..., :3].sum(-1) > 110) & (xx - .5 * (yy - 12) > 12); img[m] = gold[m]; return img
+def marbled(img):
+    """Howlite is white with thin grey veins, as if somebody had tried to disagree."""
+    img = img.copy(); yy, xx = np.mgrid[0:img.shape[0], 0:img.shape[1]].astype(float); near = np.full(img.shape[:2], 99.)
+    for (ax, ay), (bx, by) in (((3, 8), (8, 10)), ((8, 10), (11, 7)), ((11, 7), (16, 8)), ((8, 10), (10, 15)), ((10, 15), (16, 17)), ((16, 17), (20, 13)), ((10, 15), (6, 18))):
+        t = np.clip(((xx - ax) * (bx - ax) + (yy - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2), 0, 1); near = np.minimum(near, np.hypot(xx - ax - t * (bx - ax), yy - ay - t * (by - ay)))
+    img[(img[..., :3].astype(int).sum(-1) > 240) & (near < .5), :3] = (124, 120, 142); return img
+GROWN = dict(ametrine=halved, howlite=marbled, linarite=coppery, turquoise=veined, larimar=rippled, fluorite=banded, malachite=ringed, jade=polished)
 for i, gem in enumerate(list(GEMS)[:-1]):
     grown = GROWN.get(gem, lambda img: img)
     put(grown(cut(gem)), 48 + i * 24, 84)

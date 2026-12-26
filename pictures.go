@@ -50,7 +50,7 @@ func townOf(s *core.Spot) string {
 }
 
 // changingMaps are the worlds whose map looks different after everything that was brought back.
-var changingMaps = []string{"depot", "august", openMap, coast, serious, waitingRoom, blotted, floor}
+var changingMaps = []string{"depot", "august", openMap, coast, serious, waitingRoom, blotted, silent, floor}
 
 // openMap is the one of them where the order is free: its pictures count in bits, and a
 // town of ants shows up when the story leads back there, and later there is fog around a
@@ -70,6 +70,9 @@ const waitingRoom = "postoffice"
 
 // blotted is the world that is glued together from postcards, until it rains on them.
 const blotted = "yesterday"
+
+// silent is the world that is grey until people there talk to each other again.
+const silent = "evenfield"
 
 // floor is the bottom of a sea that is gone. Somebody has rowed out to where it is not.
 const floor = "low"
@@ -108,7 +111,7 @@ func mapOf(w *core.World, p *core.Profile) string {
 		}
 		return name
 	}
-	if w.ID == waitingRoom || w.ID == blotted {
+	if w.ID == waitingRoom || w.ID == blotted || w.ID == silent {
 		if p.Over(w) {
 			name += "_1"
 		}
@@ -140,7 +143,7 @@ func mapsOf(w *core.World) []string {
 		if w.ID == coast {
 			last = core.CoastLooks
 		}
-		if w.ID == serious || w.ID == waitingRoom || w.ID == blotted || w.ID == floor {
+		if w.ID == serious || w.ID == waitingRoom || w.ID == blotted || w.ID == silent || w.ID == floor {
 			last = 1
 		}
 		for i := range last {
@@ -164,6 +167,9 @@ func (s scenery) pictures() []string {
 	}
 	if s.low != nil {
 		names = append(names, s.layers+"_low_mid", s.layers+"_pull_ground")
+	}
+	if s.votes {
+		names = append(names, s.layers+"_votes_far")
 	}
 	if s.freed {
 		names = append(names, s.layers+"_home_far")
@@ -208,6 +214,7 @@ var extras = map[string][]string{"The Surveyor": {"surveyor_short"}, "The Archiv
 	"Old Blue":                {"oldblue_1", "oldblue_2"},
 	"The String":              {"thestring_quick", "thestring_slow"},
 	"Quarry Prince, aged six": {"sandtower"},
+	"The Nod":                 neighbours,
 	"The Old Oven":            {"oven_1", "oven_2", "oven_3", "oven_4"},
 }
 

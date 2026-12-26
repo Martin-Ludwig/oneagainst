@@ -41,6 +41,9 @@ func (s *scene) drawDepth(l *layers, place *scenery, sky, land, embers rl.Color,
 	if s.freed && l.home.ID > 0 {
 		far = l.home
 	}
+	if s.voting && l.votes.ID > 0 {
+		far = l.votes
+	}
 	x, y, size := s.project(-margin, 0)
 	above := rl.Rectangle{X: x, Y: y + (skyTop-horizonY)*size, Width: (screenWidth + 2*margin) * size, Height: float32(l.far.Height) * pixel * size}
 	rl.DrawTexturePro(far, whole(far), above, rl.Vector2{}, 0, sky)

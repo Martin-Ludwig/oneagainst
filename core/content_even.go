@@ -1,0 +1,386 @@
+package core
+
+import (
+	"fmt"
+	"maps"
+	"time"
+)
+
+// All names, texts and numbers of the first act of the third saga: a village in which
+// everybody agrees with everybody. The rules of the place and of its bosses are in nod.go,
+// content.go puts it together with the others.
+
+const (
+	nodAdds     = 15 // percent for every nod
+	nodsCount   = 3  // so many add up
+	nodsToRise  = 4
+	nodsOfNod   = 5 // the same for the last boss
+	nodHeals    = 3 // HP for the heroes, when he nods
+	nodHealsNod = 4
+
+	potHits     = 2
+	hedgeStays  = 5 * time.Second
+	hedgeTurns  = 1500 * time.Millisecond
+	hedgeSticks = 2500 * time.Millisecond
+
+	sleeveTakes = 4500 * time.Millisecond
+	sleeveLoses = time.Second
+	sleeveHolds = 6  // percent of the HP of the Twins
+	tornFast    = 20 // percent that both bars run faster
+
+	NoesNeeded = 3
+	gladLasts  = 3 * time.Second
+	gladHurts  = 1.5 // times the damage
+
+	adviceEvery = 5 * time.Second
+	beansShield = 12
+	peasHaste   = 4
+	nodKeeps    = 20 // percent of his HP that nobody takes before she has spoken
+	rivaSees    = 1800 * time.Millisecond
+
+	nodsKey  = "nods"
+	risenKey = "risen"
+
+	textTheyClap    = "Emil: They clap louder when you repeat yourself."
+	textTooMuch     = "Riva: That was too much applause."
+	textIAmBoth     = "Topiary: I am both at once, please do not look."
+	textThisSleeve  = "Twins: This sleeve is mine, and so is that one."
+	textWasThatANo  = "Madam Speaker: Was that a no, did I hear a no?"
+	textTakeAShield = "Neighbour: Take a shield, it worked for my beans."
+	textHurryUp     = "Other neighbour: Hurry up, that is how I grow peas."
+	textYesYes      = "The Nod: Yes, yes, of course, and also yes."
+	textOnlyNods    = "Riva: He only nods at what he has seen before."
+	textThinkAbout  = "Tau: I would like to think about it."
+)
+
+// nodsBetter are the percents of his HP that the last boss gets back for what he has seen
+// before. After them he is tired of it.
+var nodsBetter = [...]int{4, 2, 1}
+
+var guideNods = guideText{"nods", "Applause", "In Evenfield the same costly skill twice in a row earns a nod: 15% more for its next use, up to 45%. The fourth nod makes the foe strike hard, another costly skill ends the applause."}
+
+// ovation is what every foe there does after one nod too many.
+var ovation = &Skill{ID: "even_ovation", Name: "Standing Ovation", Slot: Free, Color: "#F0C878", Spark: "#FFF8E0", Stages: []Move{
+	{Name: "Standing Ovation", Time: 1250 * time.Millisecond, Big: true, Effects: []Effect{{Do: doDamage, Amount: 21}}},
+}}
+
+// topiarySkills are one for each of its sides.
+var topiarySkills = []*Skill{
+	{ID: "topiary_fan", Name: "Fan", Slot: Auto, Color: "#6CC08C", Spark: "#E4FFE0", Stages: []Move{
+		{Name: "Fan", Time: 700 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 7}}},
+	}},
+	{ID: "topiary_pour", Name: "Pour", Slot: Auto, Color: "#8CB4E8", Spark: "#F0FCFF", Stages: []Move{
+		{Name: "Pour", Time: 1500 * time.Millisecond, Energy: 1, Big: true, Effects: []Effect{{Do: doDamage, Amount: 17}}},
+	}},
+}
+
+var twinsSkills = []*Skill{
+	{ID: "twins_tug", Name: "Tug", Slot: Auto, Color: "#8CA4D8", Spark: "#F0F4FF", Stages: []Move{
+		{Name: "Tug", Time: 800 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 8}}},
+	}},
+	{ID: "twins_sleeve", Name: "Long Sleeve", Slot: Free, Color: "#B4A0E0", Spark: "#F8F0FF", Cooldown: 7 * time.Second, Stages: []Move{
+		{Name: "Long Sleeve", Time: 1500 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 20}}},
+	}},
+}
+
+// motionCarried is what everybody raises a hand for.
+var motionCarried = &Skill{ID: "speaker_motion", Name: "Motion Carried", Slot: Free, Color: "#E8C05C", Spark: "#FFF8D0", Cooldown: 6 * time.Second, Stages: []Move{
+	{Name: "Motion Carried", Time: 2 * time.Second, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 25}}},
+}}
+
+var speakerSkills = []*Skill{
+	{ID: "speaker_bell", Name: "Little Bell", Slot: Auto, Color: "#F0D890", Spark: "#FFFFF0", Stages: []Move{
+		{Name: "Little Bell", Time: 850 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
+	}},
+	motionCarried,
+}
+
+var nodSkills = []*Skill{
+	{ID: "nod_bob", Name: "Bob", Slot: Auto, Color: "#A8D0C8", Spark: "#F0FFFC", Stages: []Move{
+		{Name: "Bob", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
+	}},
+	{ID: "nod_agreement", Name: "Full Agreement", Slot: Free, Color: "#C8B4E8", Spark: "#FFFFFF", Cooldown: 7 * time.Second, Stages: []Move{
+		{Name: "Full Agreement", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 24}}},
+	}},
+}
+
+// theNod agreed before anybody came in.
+var theNod = EnemyKind{ID: "the_nod", Name: "The Nod", HP: 230, Power: 47, Pause: 450 * time.Millisecond, own: nodSkills, nods: true}
+
+func init() {
+	for _, all := range [][]*Skill{{ovation}, topiarySkills, twinsSkills, speakerSkills, nodSkills} {
+		for _, s := range all {
+			s.link()
+		}
+	}
+	topiary, twins, speaker := &setByID("plot").Boss, &setByID("hedge").Boss, &setByID("hall").Boss
+	topiary.turns, topiary.Skills, topiary.own = true, nil, topiarySkills[:1]
+	twins.shares, twins.Skills, twins.own = true, nil, twinsSkills
+	speaker.votes, speaker.Skills, speaker.own = true, nil, speakerSkills
+	maps.Copy(nights, evenNights)
+}
+
+// Those who were here before as well, each as strong as it fits the place.
+var (
+	plotHopper    = kindOf("basic", "hopper").strong(44)
+	plotGnome     = kindOf("basic", "gnome").strong(42)
+	streetMonkey  = kindOf("illusion", "mirror_monkey").strong(35)
+	streetClipper = kindOf("plot", "clipper").strong(36)
+	hallYesBird   = kindOf("hedge", "yesbird").strong(32)
+	hallPaper     = kindOf("alley", "paper_stack").strong(30)
+	hallDoorbell  = kindOf("hedge", "doorbell").strong(31)
+)
+
+func evenForks(easy, hard, line string) Forks {
+	return Forks{Before: []int{3, 6, 8}, Names: [2]string{easy, hard}, Line: line}
+}
+
+// evenAreas are where nobody has said no for a year.
+var evenAreas = []Area{
+	{Set: setByID("plot"), Forks: evenForks("Mowed", "Overgrown", "Turnip: Nobody mows where the good parcels are."),
+		Supplies: 9, Stages: 10, Gold: 38, Guests: []EnemyKind{plotHopper, plotGnome}, Words: []string{
+			"Topiary: Both neighbours cut me as they liked.",
+			"Topiary: I am a peacock here and a teapot there.",
+			"Riva: We want to see what grows behind you.",
+			"Topiary: Nobody may go in, it would be rude.",
+			"Tau: Then we will be rude.",
+		}, Challenges: []Challenge{
+			{"boss", beatBoss("Topiary")},
+			{"nods", switchInTime(5)},
+			{"drifted", onlyRoad("Take only the overgrown way")},
+			{"perfects", perfectsInARow(14)},
+			{"healthy", winHealthy(85)},
+		}},
+	{Set: setByID("hedge"), After: "plot", Quest: "tidy_garden", Forks: evenForks("Front Doors", "Back Doors", "Doorbell: Good parcels go to the back, it is quieter."),
+		Supplies: 9, Stages: 10, Gold: 38, Guests: []EnemyKind{streetMonkey, streetClipper}, Words: []string{
+			"Twins: We share one sweater and one opinion.",
+			"Tau: Does your paper say the garden is yours?",
+			"Twins: We would rather not talk about it.",
+			"Riva: Not even with each other?",
+			"Twins: Talking leads to quarrels, so go away.",
+		}, Challenges: []Challenge{
+			{"boss", beatBoss("Twins Next Door")},
+			{"sleeve", breakSleeves(3)},
+			{"noheal", winWithoutHealing()},
+			{"perfects", perfectsInARow(14)},
+			{"time", winWithin(time.Minute)},
+		}},
+	{Set: setByID("hall"), After: "hedge", Quest: "ring_once", Forks: evenForks("Floor", "Balcony", "Raised Hand: All in favour of the balcony parcels?"),
+		Supplies: 9, Stages: 10, Gold: 38, Guests: []EnemyKind{hallYesBird, hallPaper, hallDoorbell}, Words: []string{
+			"Madam Speaker: Every law passes here, even bad ones.",
+			"Riva: Somebody gave the garden away twice.",
+			"Madam Speaker: We all voted for it, as always.",
+			"Tau: Did nobody say no?",
+			"Madam Speaker: I wait for that, so convince me.",
+		}, Challenges: []Challenge{
+			{"boss", beatBoss("Madam Speaker")},
+			{"no", voteNo(5)},
+			{"drifted", onlyRoad("Take only the balcony way")},
+			{"perfects", perfectsInARow(16)},
+			{"healthy", winHealthy(80)},
+		}},
+}
+
+// These three count over all runs.
+
+func switchInTime(n int) Goal {
+	return Goal{fmt.Sprintf("Get 3 nods and switch, %d times", n), func(r *Run) bool { return r.game.Profile.Switched >= n }, noStatus}
+}
+
+func breakSleeves(n int) Goal {
+	return Goal{fmt.Sprintf("Break their shield %d times", n), func(r *Run) bool { return r.game.Profile.Sleeves >= n }, noStatus}
+}
+
+func voteNo(n int) Goal {
+	return Goal{fmt.Sprintf("Vote no %d times", n), func(r *Run) bool { return r.game.Profile.Noes >= n }, noStatus}
+}
+
+// secondGate is where the garden has to be opened.
+var secondGate = Area{
+	Set: &Set{
+		ID: "gate", Name: "The Second Gate", Place: "The Second Gate", Color: "#8CC8B8", Spark: "#F4FFF8",
+		Boss: theNod,
+	},
+	After: "hall", Quest: "somebody_wins", Stages: 1, Gold: 14, Duel: true,
+	Words: []string{
+		"The Nod: The ship sent me to keep it quiet here.",
+		"Tau: They should talk about the garden.",
+		"The Nod: You are right, and nobody should talk.",
+		"Riva: He agrees even faster than you do, Tau.",
+		"The Nod: I nod until everybody is calm again.",
+	},
+	Challenges: []Challenge{
+		{bossKey, beatBoss("Nod")},
+		{"no_thanks", Goal{"Surprise the Nod", func(r *Run) bool { return r.Hero.Deeds.Refused }, noStatus}},
+		{"noheal", winWithoutHealing()},
+		{"time", winWithin(40 * time.Second)},
+	},
+}
+
+// evenNights are what else goes on there.
+var evenNights = map[string][]Night{
+	"plot": {
+		{
+			Name:     "Turnip season",
+			Foes:     []EnemyKind{kindOf("plot", "turnip"), kindOf("plot", "turnip"), plotHopper, plotGnome},
+			Champion: kindOf("plot", "turnip").as("Oldest Turnip", 145, "basic_jab", "plot_tea", "basic_kick"),
+		},
+		{
+			Name:     "Hedge day",
+			Foes:     []EnemyKind{kindOf("plot", "clipper"), plotGnome, kindOf("plot", "clipper"), kindOf("plot", "turnip")},
+			Champion: kindOf("plot", "clipper").as("Evenest Clipper", 130, "hedge_shears", "hedge_trim", "basic_guard"),
+		},
+	},
+	"hedge": {
+		{
+			Name:     "Visiting hour",
+			Foes:     []EnemyKind{kindOf("hedge", "doorbell"), kindOf("hedge", "doorbell"), streetClipper, kindOf("hedge", "yesbird")},
+			Champion: kindOf("hedge", "doorbell").as("Loudest Doorbell", 120, "basic_blade", "hedge_fence", "basic_kick"),
+		},
+		{
+			Name:     "Good manners",
+			Foes:     []EnemyKind{kindOf("hedge", "yesbird"), streetMonkey, kindOf("hedge", "yesbird"), kindOf("hedge", "doorbell")},
+			Champion: kindOf("hedge", "yesbird").as("Politest Yes-Bird", 145, "basic_jab", "hedge_sugar", "basic_guard"),
+		},
+	},
+	"hall": {
+		{
+			Name:     "Big vote",
+			Foes:     []EnemyKind{kindOf("hall", "raised_hand"), kindOf("hall", "raised_hand"), hallDoorbell, hallYesBird},
+			Champion: kindOf("hall", "raised_hand").as("Highest Hand", 130, "hall_mallet", "hall_point", "basic_heavy"),
+		},
+		{
+			Name:     "Paperwork",
+			Foes:     []EnemyKind{hallPaper, hallYesBird, hallPaper, kindOf("hall", "raised_hand")},
+			Champion: hallPaper.as("Thickest Stack", 130, "basic_blade", "hall_air", "basic_guard"),
+		},
+	},
+}
+
+// evenTale is what those ask for who would never complain.
+var evenTale = Tale{
+	{"tidy_garden", "Neighbour", "Tidy my garden, but do not tell him.", beatFoes(20, "plot"), Reward{Gold: 480, Supplies: 6}, "He asked me to thank you, but not to tell me."},
+	{"ring_once", "Doorbell", "Ring me once, I would never ask.", landCostly(50, "hedge"), Reward{Gold: 500, Supplies: 6}, "That was lovely, and a little bit loud."},
+	{"somebody_wins", "Madam Speaker", "Show them that one can win against somebody.", winFights(15, "hall"), Reward{Gold: 520, Supplies: 6}, "Three members disagreed today, over lunch."},
+}
+
+// wentTo reports whether there was a trip to the area already.
+func wentTo(area string) func(*Profile) bool {
+	return func(p *Profile) bool { return p.Trips[area] > 0 }
+}
+
+// evenSpots lie on both sides of one straight hedge.
+var evenSpots = []Spot{
+	{Key: "evenship", Name: "Tiebreaker", At: Point{60, 324}},
+	{Key: "yours", Name: "Sign", At: Point{184, 348}, Stop: &Stop{
+		Before: "plot", At: Point{184, 322}, Touch: Point{184, 336}, Gold: 150,
+		Hint:  "A sign stands on the fence",
+		Text:  "Yours, it says on both sides.",
+		Later: "Somebody has crossed out both sides.", When: since("gate"),
+	}},
+	{Key: "fence", Name: "The Fence", At: Point{432, 320}, Way: []Point{{184, 348}, {320, 344}}, Host: true, Lines: []string{"Neighbour: It is his fence.", "Other neighbour: It is his fence."}},
+	{Key: "plot", From: "evenship", At: Point{320, 320}, Way: []Point{{184, 348}}},
+	{Key: "curtain", Name: "Window", At: Point{224, 280}, Stop: &Stop{
+		Before: "hedge", At: Point{256, 262}, Touch: Point{256, 262}, Supplies: 5,
+		Hint:  "A curtain is moving",
+		Text:  "Nobody says a word in there.",
+		Later: "I disagree, says somebody very softly.", When: wentTo("hedge"),
+	}},
+	{Key: "hedge", From: "plot", At: Point{184, 216}, Way: []Point{{224, 280}}},
+	{Key: "laws", Name: "Notice", At: Point{224, 148}, Stop: &Stop{
+		Before: "hall", At: Point{212, 122}, Touch: Point{208, 124}, Supplies: 5,
+		Hint:  "Two new laws hang here",
+		Text:  "Rain is forbidden. Rain is required.",
+		Later: "It is drizzling, to be on the safe side.", When: wentTo("hall"),
+	}},
+	{Key: "hall", From: "hedge", At: Point{320, 120}, Way: []Point{{224, 148}}},
+	{Key: "gate", At: Point{456, 216}, Way: []Point{{416, 148}}},
+}
+
+// evenAchievements are the long goals there.
+var evenAchievements = []Achievement{
+	{Key: "foes", Name: "Good Neighbours", Text: "Meet 250 foes in Evenfield", Need: 250, count: foesBeaten},
+	{Key: "perfects", Name: "To the Inch", Text: "Finish 500 moves perfectly in Evenfield", Need: 500, count: perfectsDone},
+	{Key: "narrow", Name: "Slightly Disagreed With", Text: "Win a fight with 10 HP or less left", Need: 1, count: narrowWins},
+	{Key: "master", Name: "Seconded", Text: "Finish all challenges of one area", Need: 1, count: areasMastered},
+	{Key: "skills", Name: "Well Argued", Text: "Find every skill of this world", count: skillsFound},
+	{Key: "challenges", Name: "Carried by One Vote", Text: "Finish every challenge of this world", count: challengesDone},
+}
+
+var evenFinds = []Part{
+	{Key: "deed_left", Area: "plot", Name: "Garden paper", Clue: "On the paper: The garden is yours alone.",
+		Speaker: "Topiary", Line: "Look, each of them has a paper."},
+	{Key: "deed_right", Area: "hedge", Name: "Garden paper", Clue: "On the paper: The garden is yours alone.",
+		Speaker: "Twins", Line: "We never told each other."},
+	{Key: "old_ballot", Area: "hall", Name: "Old ballot", Clue: "On the ballot: No.",
+		Speaker: "Madam Speaker", Line: "At last somebody said no to me."},
+}
+
+// evenVisits come after the finds.
+var evenVisits = []Scene{
+	{Key: "one_name", After: "plot", Slides: []Slide{
+		{Key: "even_both_smile", Lines: []string{"Riva: It names one neighbour, but she gave it to two."}},
+	}},
+	{Key: "both_papers", After: "hedge", Slides: []Slide{
+		{Key: "even_papers_apart", Button: "Put them side by side"},
+		{Key: "even_papers", Lines: []string{"Tau: They say the same thing to two people.", "Riva: So each of them thinks the other one is polite."}},
+	}},
+	{Key: "the_day_before", After: "hall", Slides: []Slide{
+		{Key: "even_ballot", Lines: []string{"Madam Speaker: That is from the day before she came."}},
+	}},
+}
+
+var (
+	evenArrival = Scene{Key: "evenfield", Slides: []Slide{
+		{Key: "even_side_by_side", Lines: []string{"Agreeable: You look well, sister, a little square.", "Ship: I do not have a sister."}},
+		{Key: "even_leans", Lines: []string{"Agreeable: You are right.", "Emil: She agreed with that very fast."}},
+		{Key: "even_inside", Lines: []string{"Agreeable: When two quarrel, I say both are right.", "Tau: That is very kind of you."}},
+		{Key: "even_cupboard", Lines: []string{"Riva: Nothing squeaks here, I looked everywhere."}},
+		{Key: "even_overgrown", Lines: []string{"Agreeable: Two neighbours fought over it for years.", "Agreeable: I gave it to both, and now it is quiet."}},
+		{Key: "even_both_smile", Lines: []string{"Tau: Why does nobody go in?", "Neighbour: It would be rude, it is also his."}},
+		{Key: "even_at_the_gate", Lines: []string{"Riva: They have not said a word since she left."}, Button: "Open the gate"},
+		{Key: "even_my_foot", Lines: []string{"Turnip: That was my foot."}},
+		{Key: "even_hush", Lines: []string{"Riva: Somebody here is angry, that is a good sign.", "Emil: Only in the ring are they allowed to be angry."}},
+	}}
+	evenMeeting = Scene{Key: "second_gate", Slides: []Slide{
+		{Key: "even_settled", Lines: []string{"Tau: Your papers are the same, please read them.", "Neighbour: She said it is settled, so it is settled."}},
+		{Key: "even_envoy", Lines: []string{"Agreeable: Please do not raise your voices.", "Agreeable: He will nod until you feel better."}},
+	}}
+	evenEnding = Scene{Key: "first_row", Slides: []Slide{
+		{Key: "even_silence", Stands: 2 * time.Second},
+		{Key: "even_too_far", Lines: []string{"Neighbour: That fence is too far to the left.", "Other neighbour: It is not, and it never was."}},
+		{Key: "even_windows", Lines: []string{"Neighbour: Your beans were always crooked.", "Other neighbour: You looked at my beans?"}},
+		{Key: "even_soup", Lines: []string{"Tau: Did they decide anything?", "Riva: No, and they want to go on tomorrow."}},
+		{Key: "even_crooked", Lines: []string{"Agreeable: They were so quiet when I left.", "Ship: I can hear them from up here, it is nice."}},
+		{Key: "even_same_note", Lines: []string{"Emil: You two hum the same note.", "Ship: Ships hum, it means nothing."}},
+		{Key: "even_logbook", Lines: []string{"One garden, two owners.", "Still being discussed."}},
+	}}
+)
+
+// evenfield is the whole world.
+var evenfield = World{
+	ID: "evenfield", Name: "Evenfield", Areas: evenAreas, Finale: secondGate, Spots: evenSpots, Agrees: true,
+	After: "shelf", Rank: 24, Arrival: evenArrival, Meeting: evenMeeting, Ending: evenEnding,
+	Table: "hatchlight", Blanket: halfABlanket, Host: evenTale, Aims: Aims{
+		Fly:   "Look at the other ship",
+		Each:  []string{"See who the garden belongs to", "Find the other paper", "Find out who voted for this"},
+		Fight: "Get both into the garden",
+		Done:  "Evenfield is loud again",
+	}, Achievements: evenAchievements,
+}
+
+// evenEvenings and evenMornings are what is said on board meanwhile. The soup comes right
+// after the first trip, because the whole saga goes on with it.
+var (
+	evenEvenings = []lineOfDay{
+		{Key: "act16_towels", World: "evenfield", Lines: []string{"Riva: Her towels are so soft that nothing dries."}, When: func(p *Profile) bool { return p.LostInARow > 0 && !p.beaten("gate") }},
+		{Key: "act16_soup", World: "evenfield", Lines: []string{"Tau: This is very good soup.", "Riva: You said that before you had a spoon."}, Soon: true},
+		{Key: "act16_chocolate", World: "evenfield", Lines: []string{"Emil: She put a chocolate on my pillow.", "Ship: I could put a screw on your pillow."}, When: until("gate")},
+		{Key: "act16_doors", World: "evenfield", Lines: []string{"Riva: Her doors close without a sound.", "Tau: How do you know when somebody comes home?"}},
+		{Key: "act16_shouting", World: "evenfield", Lines: []string{"Tau: They were still shouting when we left.", "Riva: It sounded like a kitchen."}, When: since("gate")},
+	}
+	evenMornings = []lineOfDay{
+		{Key: "morning_fair", World: "evenfield", Lines: []string{"Agreeable: I sent some of everything, to be fair."}},
+		{Key: "morning_beans", World: "evenfield", Lines: []string{"Neighbour: Here are beans, and they are straight."}},
+	}
+)
