@@ -13,6 +13,9 @@ MATS = {
     'iron': (R('2a3048', '46526e', '6c7e9a', '98acc4', 'd4e2f0'), .5, .05),
 }
 
+# For Case 400: a suit borrowed from a doorman with better shoulders. The cape stays.
+COURT = MATS | {'suit': (R('10142c', '20284c', '384474', '5c6ca0', '98a8d0'), .15, .04), 'pants': (R('10142c', '1c2444', '303c68', '4c5c90', '8090bc'), .1, .02), 'tie': (R('0c4450', '18747c', '34b0a8', '90ecd4'), .3, .1)}
+
 
 def links(c, pts, gap=4.6):
     """Large steel links along a line: one shows its hole, the next one its edge."""
@@ -70,7 +73,8 @@ def machine_arm(s):
         c.tube([q(13.0, 3.8, 4), q(15.6, 8.0, 5.0), q(19.4, 10.4, 5.0)], [1.9, 1.7, 1.3], 'fist'); s.fist = q(28)
     else:
         c.hull(q(15.4), slab(3.0, 4.8, 4.6, 1.6), 'iron', R=B); c.hull(q(19.6), slab(2.4, 5.2, 4.6, 1.4), 'fist', R=B)          # back of the hand, then the fingers bent over
-        c.tube([q(14.0, 4.6, 3.6), q(17.8, 5.4, 5.0)], [1.9, 1.6], 'plate')                                                       # thumb
+        if p.get('thumb'): c.tube([q(14.6, 4.6, 3.6), q(15.6, 9.6, 3.8), q(14.8, 14.6, 3.8)], [2.3, 2.1, 1.8], 'fist')                 # up it goes
+        else: c.tube([q(14.0, 4.6, 3.6), q(17.8, 5.4, 5.0)], [1.9, 1.6], 'plate')                                                       # thumb
         look = c.toward(1); look = look / np.linalg.norm(look)
         for y in (2.4, -.2, -2.8): s.line(q(18.0, y) + look * 5.4, q(22.4, y) + look * 5.4, dark)
     return q, d
@@ -81,11 +85,20 @@ def dress(s):
     cape(s)
     if worn: shield(s, s.at((-6.8, 7.4, .5)), 8, back=True)
     s.legs('pants', 'boot', 'dark', high=.42)
-    s.trunk('shirt', belt='grip', buckle='trim')
+    court = p.get('court')
+    if court: s.skirt('suit', 'suit', length=5, wide=6.4, tail=1)
+    s.trunk('suit' if court else 'shirt', belt='grip', buckle='trim')
     c.new(); w = s.b['chest'][0]                                                               # the bib of her overalls
-    for y in np.linspace(3.6, 8.6, 5): c.blob(s.at((.5, y, 0)), (w + .1, 1.6, 4.4), 'pants', R=s.Tw, new=False)
-    for z in (3.2, -3.2): c.tube([s.at((w, 9, z)), s.at((w - .6, 12.4, z * 1.1)), s.at((-1, 13.6, z * 1.2))], [1.1], 'pants', new=False)
-    left = s.arm(-1, 'shirt', 'skin', 'skin', None, roll=.2, wrap=.3)
+    if court:                                                       # the shirt between the lapels, a tie, two rows of buttons
+        for y0, y1, n in ((3.2, 8, 1.6), (8, 12.8, 3.4)): c.poly([s.at(v) for v in ((w + .2, y0, n - 1), (w + 1.2, y1, n), (w + 1.2, y1, -n), (w + .2, y0, 1 - n))], 'shirt', normal=(.5, .4, .6), new=False)
+        c.tube([s.at((w + 1.8, 12, 0)), s.at((w + 1.6, 7, .2)), s.at((w + .8, 3.6, .3))], [.9, 1.5, .6], 'tie')
+        for y in (3, 6.4, 9.8): s.line(s.at((w + .9, y, 4.6)), s.at((w + .9, y, 5.2)), hexc('ffd878'))
+        c.new()
+    for y in () if court else np.linspace(3.6, 8.6, 5): c.blob(s.at((.5, y, 0)), (w + .1, 1.6, 4.4), 'pants', R=s.Tw, new=False)
+    for z in () if court else (3.2, -3.2): c.tube([s.at((w, 9, z)), s.at((w - .6, 12.4, z * 1.1)), s.at((-1, 13.6, z * 1.2))], [1.1], 'pants', new=False)
+    left = s.arm(-1, 'suit' if court else 'shirt', 'skin', 'skin', 'shirt' if court else None, roll=.86 if court else .2, wrap=.3)
+    if court:                                                       # shoulders of somebody else
+        for i in (-1, 1): c.hull(s.sh[i] + s.Tw @ V(0, 1.6, 1.2 * i), slab(4.6, 2.6, 5.4, 1.6), 'suit', R=s.Tw)
     if not worn: shield(s, left + s.T @ V(2.0, 0, 1.0), -12)
     if p.get('bowl'):                                              # soup for two, and it is still hot
         g = V(*p['handR']) * (1, 1, 0) + V(3.5, 8.4, 2.0); c.blob(g, (6.6, 4.6, 7.0), 'enamel'); c.blob(g + V(0, 2.6, 0), (6.0, 1.7, 6.4), 'soup')
@@ -110,6 +123,7 @@ def dress(s):
 
 
 def draw(p): return rig.render(p, BUILD, MATS, dress)
+def draw_court(p): return rig.render(p | dict(court=True), BUILD, COURT, dress)
 
 
 IDLE = pose(handR=(9.5, 22.5, 13), handL=(22, 30, -6), footR=(-7.5, 0, 4.5), footL=(7, 0, -4), elbowR=(-1, -.2, .6))
@@ -132,6 +146,22 @@ def stills():
                 bowl=pose(wind=.6, nod=6) | seat | dict(bowl=True, handR=(13, 22, 9), handL=(13, 22, -6), elbowR=(-.6, -1, .6)),
                 floss=pose(wind=.4, nod=-2) | seat | dict(floss=True, handR=(9, 19, 11), handL=(15, 26, -3), elbowR=(-1, -.2, .6)),
                 away=pose(lean=0, pelvis=(0, 19.6, 0), nod=-6, handR=(3, 18, 12), handL=(-1, 19, -8), elbowR=(-1, -.2, .6), footR=(-3.5, 0, 4.5), footL=(4, 0, -4), wind=.5, worn=True))
+
+
+def greeting(out):
+    """What she does for him, see hero.py: the cloth is at her neck, for some time in her arm, and a thumb goes up."""
+    calm = dict(worn=True, handL=(6, 19, -8), footR=(-4.5, 0, 4.5), footL=(5, 0, -4), lean=0, pelvis=(0, 19.6, 0))
+    stand = pose(handR=(4, 18, 12), wind=.2, elbowR=(-1, -.2, .6)) | calm
+    fist = pose(handR=(24, 28, 9), twist=22, wind=.4, elbowR=(0, -1, .3)) | calm | dict(lean=3)
+    past = pose(handR=(-25, 25, 12), twist=-20, wind=.4, nod=4, elbowR=(0, -1, .4)) | calm
+    cloth = pose(handR=(4, 18, 12), wind=.6, nod=8, elbowR=(-1, -.2, .6), eyes='shut') | calm | dict(handL=(7, 32, 3), elbowL=(.4, -1, -.6))
+    arm = cloth | dict(handR=(14, 24, 8), handL=(8, 30, 15), elbowL=(1, -.6, .4), twist=14, nod=12)
+    out['fist'] = [mix(stand, fist, .5) | dict(worn=True), fist]; out['past'] = [mix(stand, past, .5) | dict(worn=True), past]
+    out['cloth'] = [mix(stand, cloth, .6) | dict(worn=True), cloth]; out['arm'] = [mix(stand, arm, .6) | dict(worn=True), arm]
+    up = IDLE | dict(handR=(22, 35, 10), handL=(9, 22, -9), elbowR=(0, -1, .3), thumb=True, nod=-4)
+    out['thumb'] = [mix(IDLE, up, .5), up, up | dict(bob=.6, wind=.3)]
+    seat = dict(worn=True, pelvis=(-3, 5.2, 0), lean=-10, footR=(13, 0, 5), footL=(11, 0, -5), handR=(10, 13, 12), handL=(9, 14, -8), elbowR=(-.6, -.6, .8), elbowL=(-.6, -.6, -.8))
+    out['sit'] = [pose(wind=i / 4, nod=-8, bob=.5 * np.sin(i / 2 * np.pi)) | seat for i in range(4)]
 
 
 def frames():
@@ -157,4 +187,5 @@ def frames():
     out['kick'] = [kick, kick | dict(wind=.5), mix(kick, IDLE, .6)]
     for name in ('hurt', 'down'): out[name] = [f | dict(handR=(4, 20, 12) if name == 'hurt' else (15, 16, 8), handL=tuple(np.array(f['handL']) + (3, -2, 0))) for f in F[name]]
     out['rest'] = [P['rest'] | dict(wind=i / 6, bob=.5 * np.sin(i / 3 * np.pi)) for i in range(6)]
+    greeting(out)
     return out

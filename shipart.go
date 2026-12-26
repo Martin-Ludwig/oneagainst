@@ -45,6 +45,9 @@ var shipParts = map[string]frame{
 	"keel":      {X: 1, Y: 275, W: 101, H: 78, Left: -52, Top: -73},
 	"cooling":   {X: 1, Y: 355, W: 65, H: 65, Left: -32, Top: -60},
 	"antenna":   {X: 74, Y: 98, W: 42, H: 89, Left: -23, Top: -86},
+	"meadow":    {X: 162, Y: 355, W: 44, H: 30, Left: -31, Top: -25},
+	"red":       {X: 125, Y: 355, W: 35, H: 50, Left: -18, Top: -47},
+	"file":      {X: 1, Y: 422, W: 48, H: 28, Left: -24, Top: -23},
 }
 
 // carrier is Another with the core, from between the feet.

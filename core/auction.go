@@ -62,7 +62,7 @@ func (e *Enemy) bargain(dt time.Duration, hero *Fighter) {
 		if !c.Skill.Stages[0].Sells() {
 			continue
 		}
-		if !e.Late && e.HP*2 < e.MaxHP {
+		if e.Boss && !e.Late && e.HP*2 < e.MaxHP {
 			e.Late, e.kept, c.Cooldown = true, hero.Deeds.Kept, 0
 		}
 		if e.Late {

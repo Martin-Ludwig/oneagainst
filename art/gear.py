@@ -1,7 +1,7 @@
 """Paints the equipment, the gems and the material into assets/gear.png. Run
 from anywhere: python3 art/gear.py
 
-The sheet: the pieces in the order of core.Pieces. Below them a row with the
+The sheet: the pieces in the order of core.Pieces and the heads of the heroes. Below them a row with the
 empty socket, scrap and the cut gems in the order of core.Gems, and under the
 gems the raw ones. The places are repeated in gear.go.
 """
@@ -23,6 +23,8 @@ GEMS = {'amber': ramp('7a3208', 'c8641a', 'ffa437', 'ffd070', 'fff3c4'), 'ruby':
         'amethyst': ramp('34105c', '6c28a8', 'b455e6', 'dc9cfc', 'fcecff'),
         'moss': ramp('12342c', '2c6c48', '6cb45c', 'c4e8b0', 'f4fff0'), 'flint': ramp('1c1c28', '3c3c50', '6c6c84', 'a8a4b4', 'ffe0a0'),
         'aqua': ramp('14506c', '2c98b4', '68dce0', 'b8f8f4', 'ffffff'), 'topaz': ramp('7c4c0c', 'd09418', 'ffdc3c', 'fff4a0', 'ffffff'),
+        'chalk': ramp('6c7088', 'a8b0c0', 'dce4ec', 'f8fcff', 'ffffff'), 'carnelian': ramp('5c1814', 'a83420', 'e46838', 'ffa468', 'ffe0c0'),
+        'slate': ramp('141c2c', '2c3c54', '50688c', '88a4c4', 'd4e8f8'),
         'none': ramp('1c1626', '282036', '342a46', '443858', '5a4c70')}
 MATS = dict(champion.MATS, groove=(ramp('2c3454', '4c5a80', '7484a8'), .2), silver=(ramp('3c3a54', '6a6a8a', 'a4a6c0', 'd8dae6', 'ffffff'), .6),
             leather=(ramp('2c1620', '56282c', '8a4634', 'b86c44', 'e0a068'), .2), cloth=(ramp('161c40', '243666', '34568f', '4f84ba', '94c8e2'), .15))
@@ -117,9 +119,54 @@ def raw(gem):
         c.poly([(x, -2, h + 1), (x + 3.5, 0, h), (x + lean, h, h)], gem, normal=(.8, -.2, .4), new=False)
     return c.finish(MATS, 1)[0]
 
-sheet = np.zeros((132, 360, 4), np.uint8)
+# The two heroes as signs on their skills, so small that every pixel is set by hand.
+HEADS = ("""
+...hhhhhh....
+..hHwhHwHHh..
+.hhgwHgwHHHh.
+.hhghhghHHHh.
+hhhhhhhhhHHhh
+hhhhhhhhhhHhh
+hhhhhhhhsssh.
+hhhhhhhsweSs.
+.hhhhhhsweSS.
+.hhhhhhssSSSs
+..hhhhhhsshh.
+..rrrrrrrrR..
+""", """
+..yYy........
+.yYYYyyyyy...
+yyYyyYYYYYy..
+yo.oyYYyYYYy.
+yo.ooyYyYyYYy
+o..oyyoyYyyYy
+...ooyosyosy.
+...oossweswe.
+...oosswesSe.
+....ossssSSs.
+.....osSSSs..
+...rrrrrRr...
+""")
+INKS = dict(h='30242e', H='685056', g='e0a040', w='ffffff', s='9c5c3a', S='c8865a', e='241018', r='c62c38', R='f0603c', y='f0b848', Y='fff0a0', o='a8642c')
+FAIR = dict(s='e8a880', S='fcd4b0', e='184850')
+
+def head(rows, inks):
+    """Twice as large, with a dark edge and a fine light one around it."""
+    rows = rows.split(); img = np.zeros((len(rows) * 2 + 6, len(rows[0]) * 2 + 6, 4), np.uint8)
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch != '.': img[y * 2 + 3:y * 2 + 5, x * 2 + 3:x * 2 + 5] = (*hexc(inks[ch]), 255)
+    for wide, col in ((2, '140e1c'), (1, 'f8ecd4')):
+        for _ in range(wide):
+            solid = img[..., 3] > 0; near = solid.copy()
+            near[1:] |= solid[:-1]; near[:-1] |= solid[1:]; near[:, 1:] |= solid[:, :-1]; near[:, :-1] |= solid[:, 1:]
+            img[near & ~solid] = (*hexc(col), 255)
+    return img
+
+sheet = np.zeros((132, 24 * (len(GEMS) + 1), 4), np.uint8)
 def put(img, x, y): sheet[y:y + img.shape[0], x:x + img.shape[1]] = img
 for i, piece in enumerate((weapon, gloves, amulet, armor)): put(piece(), i * 80, 0)
+for i, inks in enumerate((INKS, INKS | FAIR)): put(head(HEADS[i], inks), 328 + i * 40, 0)
 put(cut('none'), 0, 84)
 put(cube(), 24, 84)
 for i, gem in enumerate(list(GEMS)[:-1]):

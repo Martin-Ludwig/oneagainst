@@ -14,7 +14,7 @@ Neue Akte entstehen nach dem [Bauplan für Akte](https://claude.ai/artifact/Rngm
 - Erfahrung ist der dauerhafte Fortschritt. Zusätzlich gibt es im Dungeon eine Stufe.
 
 - Das erste Gebiet kostet keine Vorräte.
-- Bei Niederlage ist alles aus dem Lauf verloren.
+- Bei Niederlage sind Gold und Erfahrung des Laufs verloren. Wer den Boss erreicht hat, bekommt trotzdem einen Schritt im Scout-Auftrag.
 - Talentpunkte bleiben und kommen aus dem Level.
 
 ## In 0.2.0 umgesetzt (Startwerte, noch abzustimmen)
@@ -62,6 +62,11 @@ Im Doc offen, so umgesetzt:
   - Sie beginnt, wenn der Skill zum ersten Mal wirkt. Noch einmal benutzen verstärkt sie nicht, sonst wäre wieder dreimal hintereinander das Beste. Ein verfehlter Zug schaltet sie nicht ein.
   - Ein Skill hinterlässt einen Folgeeffekt oder eine Dauerwirkung, nie beides. Grundangriffe haben keine.
   - Jeder Skill, den man ohne gelernte Effekte benutzen kann, hinterlässt schon etwas oder hat eine passive Wirkung (`TestSkillsLeaveSomethingFromTheStart`). Dafür nur Schaden, Heilung, Kraft und Prozente nehmen, keinen neuen Zustand.
+- **Links (seit VERSION):** Ein Zug kann mehr, solange ein Zustand wirkt, den ein anderer Skill bringt (`Link` in `core/skill.go`): Croc Bite beißt mit Rage fester, Fright unterbricht einen brennenden Gegner. Grund: Vorher lohnte fast jede Kombination gleich, weil 42 von 46 Folgeeffekten ohne Bedingung waren.
+  - Ein Link verbraucht nichts und ist nur ein Aufschlag. Kennt der Spieler den Zustand noch nicht, fehlt der Link, der Rest des Skills bleibt.
+  - Zu jedem Link gibt es in einem anderen Ausrüstungsstück einen Skill, der den Zustand bringt (`TestEveryLinkHasAPartner`).
+  - Anzeige: Das Zeichen des Zustands steht links auf dem Button, solange der Link wirkt. Nach dem Zug steht „+ Rage“ unter seinem Namen. Ansehen: `art/shots/links.js`.
+  - Jeder Helper zieht 7 % von den Treffern des Gegners ab, damit Skills mit Helfern auch schützen.
 - **Effekte kommen nach und nach (seit 0.34.0):** Am Anfang gibt es nur Schild. Der erste Sieg über einen Boss lehrt höchstens einen Effekt (`Area.Teaches`), danach erklärt ihn ein Bildschirm (`Lesson`). Grund: Wer alles gleichzeitig sieht, lernt nichts davon, und spätere Akte sollen noch etwas Neues haben.
 
   | Boss in | bringt |
@@ -141,7 +146,7 @@ Im Doc offen, so umgesetzt:
 - `Host`: Aufträge einer Person, die die Gebiete nacheinander öffnen, statt des Rangs. Auch verlorene Läufe zählen. Der Ort dieser Person hat `Spot.Host`.
 - `Spots` und `Paths`: die Karte. `Soon` sperrt einen Ort bis zum nächsten Update. So kann ein Akt in Schritten erscheinen, ohne dass jemand feststeckt. Ein leeres `Finale` ist erlaubt, solange die Welt nicht fertig ist.
 
-Dazu gehören Bilder: die Karte (ein Maler wie `art/map_dusk.py`, angemeldet in `art/map.py`, Bewegung darauf in `mapLives`), Standbilder (`art/story_dusk.py`), eine Stadt (`art/town.py`), je Gebiet ein Schiffsteil (`art/ship.py`), ein Deckel (`art/tin.py`) und ein Edelstein (`art/gear.py`).
+Dazu gehören Bilder: die Karte (ein Maler wie `art/map_dusk.py`, angemeldet in `art/map.py`, Bewegung darauf in `mapLives`), Standbilder (`art/story_dusk.py`), eine Stadt (`art/town.py`), ein Platz auf der Sternenkarte (`Regions`, ein neuer Planet in `art/chart.py`), je Gebiet ein Schiffsteil (`art/ship.py`), ein Deckel (`art/tin.py`) und ein Edelstein (`art/gear.py`).
 
 **Favours:** Eine Währung, die es nur für Quests gibt, ab der zweiten Welt. Sie kauft beim Händler Steine, die sonst nirgends zu finden sind (`Good.Cut`). Man sieht sie nur im Dorf, beim Händler und bei den Quests.
 
@@ -166,11 +171,19 @@ Dazu gehören Bilder: die Karte (ein Maler wie `art/map_dusk.py`, angemeldet in 
 
 **Bilder der dritten Welt:** Landschaften `art/scene_low.py` mit Material aus `art/tide.py` und Dingen am Rand aus `art/shore.py`, Karte `art/map_low.py`, Standbilder `art/story_low.py`, Symbole des Finales `art/skillicons_puddle.py`. `LOW=<Teil> node art/shots/shoot.js dist/web /tmp/shots art/shots/low.js` geht alles durch.
 
+**Regeln am Boden (Achtung, ab hier verrät es die vierte Welt):** `Area.Rules` lässt im Kampf Regeln auf den Boden stempeln (`core/stamp.go`, gezeichnet in `rule.go`), sie gelten für beide Kämpfer 6 s lang, danach ist 4 s Pause. Es gibt drei: große Züge treffen halb so hart, derselbe Skill zweimal hintereinander trifft halb so hart (eine Combo zählt als ein Skill), Skills mit Kosten kosten 1 Energie mehr. Ein teurer Zug im perfekten Moment hebt die Regel auf („Objection“). Ein Siegel auf dem Knopf zeigt, welchen Skill die Regel gerade trifft. Rivas Hinweis kommt nur bis zum ersten Einspruch.
+
+- Jeder Boss hat eine Eigenheit: gestreckt trifft mehr, zusammengezogen trifft weniger (`Fighter.Form`); wiederholte Skills prallen ab (`mimics`); ein Schrank steht nach einer Unterbrechung offen (`Fighter.Cabinet`).
+- Gemessen, Siege langsamer Spieler von 60: 50, 53 und 50. Durchschnittliche und gute gewinnen alle.
+- `Profile.Outfits` nennt die Kleidung für beide Figuren, neue Kleidung hängt an einer gesehenen Szene (`outfits` in `core/content.go`).
+- Das Finale fehlt noch, sein Platz auf der Karte ist mit `Spot.Soon` zu. Es kommt zusammen mit der fünften Welt.
+- **Bilder:** Landschaften `art/scene_case.py`, Dinge am Rand `art/desk.py`, Karte `art/map_case.py`, Standbilder `art/story_case.py`, blasse Gäste `art/grey.py` (nach jedem Neubau von `scrapcat` oder `patchwork` noch einmal laufen lassen). `CASE=<Teil> node art/shots/shoot.js dist/web /tmp/shots art/shots/case.js` geht alles durch.
+
 **Schlafen:** Gegner der zweiten Welt fallen nicht um, sie schlafen ein (Animation `nap`). Der Night Mayor schläft bei halben HP kurz ein, und ein Treffer mit genug Schaden weckt ihn (`NapHit`, `core/twist.go`).
 
 **Fortschritt einer Welt (seit 0.41.0):** Ist das Finale geschafft, steht auf der Karte unter dem Namen der Welt, wie viel Prozent man hat (`Profile.Completion`). Daneben stehen Achievements und Skills einzeln, wie „3/6“. Die eine Hälfte der Prozente sind die gefundenen Skills der Welt, die andere ihre Achievements, jedes so weit, wie es gekommen ist. Die Challenges zählen dadurch über „Nothing Left“ mit. Es wird abgerundet, 100 % heißt also wirklich alles. Skills mit Effekten aus späteren Welten zählen nicht (`World.lore`), damit eine fertige Welt fertig bleibt.
 
-**Freischalten:** Ein gewonnener Lauf gibt nur Gold und Erfahrung. Skills finden die Scouts: Jedes Gebiet hat einen Auftrag mit drei Schritten. Ein gewonnener Lauf füllt einen, ein angeheuerter Scout für Gold auch (Preis: das Zehnfache des Goldes je Gegner, etwas weniger als ein Lauf einbringt). Ein fertiger Auftrag bringt ein Booster-Pack mit zwei Skills des Gebiets, danach beginnt er von vorn. Bei Niederlage gibt es keinen Schritt. Außerdem liegt in jedem Pack Material (siehe „Edelsteine“), aber nie Gold. Neue Spieler und alte Spielstände besitzen Blade, Breather, Heavy Swing, Kick und Quick Jab. Poison kommt mit dem ersten Boss dazu, Blood erst mit Bleed.
+**Freischalten:** Ein gewonnener Lauf gibt nur Gold und Erfahrung. Skills finden die Scouts: Jedes Gebiet hat einen Auftrag mit drei Schritten. Jeder Kampf gegen den Boss füllt einen, gewonnen oder verloren, ein angeheuerter Scout für Gold auch (Preis: das Zehnfache des Goldes je Gegner, etwas weniger als ein Lauf einbringt). Ein fertiger Auftrag bringt ein Booster-Pack mit zwei Skills des Gebiets, danach beginnt er von vorn. Wer vor dem Boss verliert oder flieht, bekommt keinen Schritt. Seit 0.59.0 zählt auch der verlorene Kampf: Simulierte langsame Spieler finden dadurch in den ersten drei Akten 25 statt 17 Skills (mit Quests 21 statt 12) und spielen höchstens 10 statt 11 Läufe ohne Neues (mit Quests 6 statt 10). Für alle anderen ändert sich nichts. Außerdem liegt in jedem Pack Material (siehe „Edelsteine“), aber nie Gold. Neue Spieler und alte Spielstände besitzen Blade, Breather, Heavy Swing, Kick und Quick Jab. Poison kommt mit dem ersten Boss dazu, Blood erst mit Bleed.
 
 **Booster-Packs (Vorgabe, seit 0.37.0):** Zwei Skills je Pack, beide einzeln aus einer Loottable gezogen (`core/scout.go`, Zahlen in `core/content.go`).
 
@@ -178,14 +191,25 @@ Dazu gehören Bilder: die Karte (ein Maler wie `art/map_dusk.py`, angemeldet in 
 - **Doppelte** werden beim Öffnen zu 4 bis 7 Scrap Parts. 10 Scrap Parts werden sofort zu 1 Schrott, der Rest bleibt gespeichert (`Profile.ScrapParts`).
 - **Aussehen (seit 0.39.0):** Im Spiel heißt das Pack „Lunch tin“: Metall merkt sich, was es oft tut, ein Skill steckt in einer Niete, und die Scouts sammeln abgesprungene Nieten in ihrer Brotdose. „Rivet“ ist nur ein Wort für das Bild, die Skills heißen weiter Skills. Deckel und Aufkleber zeigen das Gebiet (`art/tin.py`, Sprüche der Scouts als `scoutLines` in `core/content.go`, jeder kommt einmal). Ein neues Gebiet braucht dort eine Zeile in `LIDS` und einen Aufkleber, sonst bekommt es einen schlichten Deckel.
 - **Öffnen:** `core/tin.go` plant den Ablauf (Nieten drehen sich, fallen um, Doppelte zerspringen, Parts hüpfen in zehn Kerben), `tin.go` zeichnet ihn. Beschreibung und Knöpfe kommen erst, wenn alles liegt. Ein zweiter Druck springt ans Ende.
-- **Seltene Skills** (`rareSkills`, ein großer Zug je Gebiet außer dem ersten) liegen in keinem Pack. Der Boss des Gebiets lässt sie fallen: beim ersten Sieg mit 10 %, mit jedem weiteren 10 % mehr, spätestens also beim zehnten (`Profile.Hunts`). Im Schnitt dauert das knapp vier Siege. Fehlt ein Effekt dafür, zählen die Siege noch nicht.
+- **Seltene Skills** (`rareSkills`, ein großer Zug je Gebiet außer dem ersten) liegen in keinem Pack. Der Boss des Gebiets lässt sie fallen: beim ersten Sieg mit 10 %, mit jedem weiteren 10 % mehr, spätestens also beim zehnten (`Profile.Hunts`). Im Schnitt dauert das knapp vier Siege. Die Chance des nächsten Siegs steht vor dem Start oben rechts („Rare skill 30%“, `Profile.RareChance`), damit man die Jagd sieht. Fehlt ein Effekt dafür, zählen die Siege noch nicht.
 - **Gemessen** (Simulation, nur gewonnene Läufe, ohne angeheuerte Scouts): Die Hälfte der Skills eines Gebiets hat man nach 4 bis 6 Siegen (vorher 3 bis 6), alle nach 12 bis 16 (vorher 6 bis 9). Schrott gibt es 1,1 statt 1,0 je Sieg. Der erste Akt dauert gleich lang, weil der Rang ihn bestimmt: ein durchschnittlicher Spieler braucht 17 Läufe und findet dabei gut 8 statt knapp 10 Skills.
 
 **Die zwei Helden (seit 0.48.0; Achtung, verrät das Ende von Akt 1):** Tau und Riva stehen beide im Kampf. Es gibt keinen Knopf zum Wechseln, der Skill entscheidet.
 
 - Waffe und Schmuck gehören Tau, Handschuhe und Rüstung Riva (`Piece.Hers`, `Fighter.Hers`). Leben, Kraft, Ring und alle Zahlen sind gemeinsam und unverändert, deshalb gilt die Balance weiter.
 - Bis zum ersten Sieg im Finale ist Tau allein und macht alle vier Züge (`Profile.Duo`). Danach nimmt Another die Maske ab (Szene `unmasking`), und vor dem nächsten Kampf erklärt ein Bild die Regel (Szene `partners`). Wer das Finale schon kannte, sieht beides beim nächsten Aufbruch einmal (`introductions`).
-- `pair.go` zeigt es: Wer am Zug ist, tritt nach vorn, der andere wartet dahinter. Köpfe rechts unten auf den Knöpfen und an der Ausrüstung sagen, wem etwas gehört. Tau schießt bei den Zügen in `shots`, sonst kämpft er mit dem Dolch. Riva hebt den Schild bei allem, was den Gegner nicht trifft, sonst zerlegt sich ihr Unterarm in Kettenglieder und schlägt zu, oder sie streckt die Hand aus.
+- `pair.go` zeigt es: Wer am Zug ist, tritt nach vorn, der andere wartet dahinter. Köpfe auf der rechten unteren Ecke der Knöpfe (gezeichnet in `art/gear.py`) und an der Ausrüstung sagen, wem etwas gehört. Tau schießt bei den Zügen in `shots`, sonst kämpft er mit dem Dolch. Riva hebt den Schild bei allem, was den Gegner nicht trifft, sonst zerlegt sich ihr Unterarm in Kettenglieder und schlägt zu, oder sie streckt die Hand aus.
+- **Begrüßung** (`core/shake.go`, `greet.go`): Vor jedem Lauf treffen sich zwei Fäuste, dann berührt jeder sein rotes Tuch. Das dauert 0,8 Sekunden, die Zeit des Kampfs steht still, und jeder Druck beendet es und zählt schon. Nach dem Streit in Akt 3 schauen sie dabei weg. Ein späterer Akt ändert die Begrüßung in `Profile.shake`.
+- **Gesten** (`core/gesture.go`): höchstens eine je Kampf, nur zu sehen, ohne Wirkung. Heilt Riva im letzten Moment, fasst Tau an sein Tuch. Fängt ein Schild einen großen Zug ab, atmet er auf. Gewinnt sein großer Zug, hebt sie den Daumen. War es knapp, setzen sich beide Rücken an Rücken.
+- **Nachgereichte Szenen** (`core/late.go`): Bekommt ein Akt später eine Szene dazu, steht sie in `additions`. Wer den Akt schon kennt, sieht sie beim nächsten Start einmal, mit einer Zeile davor, die sagt, wann das war.
+
+**Tag und Nacht (Martins Idee):** Ein Tag vergeht mit den Läufen, nicht mit der Uhr (`core/day.go`).
+
+- Ein Tag hat drei Läufe (`TripsPerDay`), ein verlorener beendet ihn sofort. Abgebrochene zählen nicht. Dann essen die beiden an Bord, reden, schlafen, und am Morgen steht ein Korb auf dem Tisch. Das sind zwei Bilder, „Skip“ oder B überspringt beide. Mitten im Lauf wird es nie Abend, und nach einer Szene der Geschichte wartet er auf die nächste Heimkehr.
+- **Vorräte am Morgen:** zufällig von 1 bis zur Hälfte dessen, was die Läufe des Tages gekostet haben, plus 1 (`Day.Spent`). So lohnt es sich nie, absichtlich zu verlieren.
+- **Gemessen** (`TestPace`, Akte 1 bis 3): 11 bis 12 Nächte ohne Niederlagen, also etwa vier je Akt und eine alle zehn Minuten. Sie bringen gut 50 Vorräte im Wert von 1000 Gold, bei 9000 Gold, die am Ende übrig sind.
+- **Gespräche:** `evenings` und `mornings` in `core/content.go`, in der Reihenfolge, in der sie kommen: erst die der Welt, dann allgemeine. Jede Zeile kommt einmal, bevor sich eine wiederholt. `When` sagt, wann sie passt. Eine neue Welt braucht `Table` (Bild der Küche mit den Kleidern dieser Welt, `art/story_home.py`) und `Blanket` (nach drei Niederlagen in Folge).
+- Auf Welten mit eigenem Himmel entscheidet die Uhr des Schiffs, wann Nacht ist. Auf der Karte zeigen Sonnen, wie viele Läufe der Tag noch hat. Die wechselnden Gegner in `core/night.go` haben damit nichts zu tun, im Handbuch heißen sie deshalb „Special trips“.
 - Gezeichnet in `art/hero.py` und `art/partner.py` auf demselben Gerüst (`art/rig.py`). Neue Kleidung heißt: andere Farben in `MATS` und andere Teile in `dress`. Rot bleibt immer dabei. Tau trägt zwei Patronen im Haar. Vorgaben für Riva: Hand statt Kanonenarm, keine Brille, kein Scannen, keine Lichtfäden, keine lose Kette.
 - Neue Kleidung kommt mit einer Szene der Geschichte (`outfits` in `core/content.go`) und ist eine eigene Figur, zum Beispiel `hero_dusk` aus `art/hero.py`. `scene.wear` zieht sie an, sobald ihre Bilder da sind.
 - `art/shots/duo.js` geht es durch.
@@ -246,8 +270,15 @@ Dazu gehören Bilder: die Karte (ein Maler wie `art/map_dusk.py`, angemeldet in 
   - **Haltepunkte** (`Spot.Stop`) liegen auf den Wegen, je Weg höchstens einer. „Look“ zeigt einen Satz und gibt einmal Gold oder Vorräte (gespeichert als `stops`). Sie sind freiwillig, und jeder erscheint erst mit dem Gebiet dahinter, damit neue Spieler nicht abgelenkt werden. Gesehene überspringt das Steuerkreuz. Bilder: `mapFinds`, ansehen mit `art/shots/stops.js`.
   - Das Steuerkreuz folgt dem Weg (`Map.neighbor`), sonst wählt es den nächsten Ort in der Richtung.
   - Gebiete öffnen sich nach Rang, das Dach nach Teilen, nicht nach der Reihenfolge am Weg. Damit der Held nie durch ein gesperrtes Gebiet läuft, gibt es zwei Nebenwege (`greenPaths`, gemalt über `PATHS` in `art/map.py`): von der Wiese zum Dorf und von den Cinder Works zum Midnight Tower. Er nimmt den kürzesten offenen Weg (`Map.route`). Gesperrte sagen, was fehlt.
-  - Ein neuer Ort braucht 76 x 76 Pixel ohne Überlappung, das prüft `TestButtonsAreLargeEnough`. `Way` sind Biegungen des Wegs. Zwischen den Welten blättert man mit L und R oder den Pfeilen am Titel, sobald eine zweite erreicht ist (`Profile.worlds`).
+  - Ein neuer Ort braucht 76 x 76 Pixel ohne Überlappung, das prüft `TestButtonsAreLargeEnough`. `Way` sind Biegungen des Wegs. Der Name der Welt oben, L und R führen zur Sternenkarte, sobald das Schiff fliegen kann (`Profile.Flies`).
   - Ansehen: `art/shots/map.js`.
+- **Die Sternenkarte (seit 0.60.0)** (`core/chart.go`, `chart.go`, Orte als `Regions` in `core/content.go`, Bilder `art/chart.py`) zeigt alle Welten als kleine Planeten. Sie öffnet sich nach dem ersten Finale über „Fly“ am Schiff oder den Namen der Welt.
+  - Bedient wird sie wie die Karte: Auswählen schickt das Schiff hin und beschreibt die Welt, „Land“ handelt. Geht die Geschichte woanders weiter, fliegt das Schiff beim Öffnen schon dorthin. Der erste Flug erzählt wie bisher `World.Arrival`. X öffnet das Schiff mit der Ausrüstung.
+  - Eine Seite (`Region`) ist eine Saga, L und R blättern. So bleibt die Karte auch bei über hundert Akten übersichtlich, denn eine Seite fasst höchstens etwa zehn Landeplätze. Die Seite der Saga danach darf schon dunkel zu sehen sein.
+  - Vier Zustände (`Profile.Site`): dunkel mit Schloss und „???“ (unbekannt), dunkel mit Schloss und Namen (das Finale davor ist geschafft, der Rang fehlt), farbig mit Pfeil (man kann hin), farbig (man war dort). Punkte unter dem Namen sind die Bosse. Die Leiste nennt Rang und Bedingung.
+  - **Keine Spoiler:** Ein unbekannter Planet hat nur die dunkle Kugel aus `Planet.Veil`, nie seinen Umriss. Kehrt die Geschichte auf einen Planeten zurück, erscheint dieser zweite Landeplatz erst, wenn sein Name bekannt ist (`Profile.sites`).
+  - Eine neue Welt braucht einen `Site` mit ihrer ID, `TestEveryWorldIsOnTheChart` meldet fehlende. Ein neuer Planet braucht `Planet.Key` und eine Funktion in `PLANETS` (`art/chart.py`): Boden malen, dann die Dinge der Weltkarte mit `put` rundherum stellen, sie drehen sich von selbst mit. Danach `python3 art/chart.py && gofmt -w chartart.go`.
+  - Ansehen: `art/shots/chart.js`.
 - Vorräte kauft man dort, wo sie fehlen: auf dem letzten Halt vor dem Gebiet, neben Start. Fehlen welche, ist der Kauf schon ausgewählt.
 - „Continue“ im geöffneten Booster-Pack führt dorthin zurück, wo man vorher war.
 - Jeder Druck bekommt eine Antwort: Ein Hinweis oben sagt, was passiert ist oder was fehlt, in einem kurzen Satz ohne angehängte Erklärung (Vorgabe). Material und Gold kosten nur Buttons, auf denen der Preis steht.
@@ -261,7 +292,7 @@ Dazu gehören Bilder: die Karte (ein Maler wie `art/map_dusk.py`, angemeldet in 
 ### Balance
 
 - **Rang als Bedingung für jeden Akt (seit 0.57.0, Vorgabe):** Zum Finale davor kommt für jede weitere Welt ein Rang dazu (`World.Rank`): Welt 2 Rang 6, Welt 3 Rang 8, danach empfohlen 11 und 13. Er wird am Schiff geprüft, beim ersten Flug (`Profile.MayFly`), nie mitten in einem Akt. Wer einmal dort war, darf immer wieder hin.
-  - Erfahrung bringen gewonnene Läufe (im Schnitt rund 90), Quests am Brett 30 (`questXP`) und Quests, die ein Gebiet öffnen, 60 (`hostXP`). Für die Truhe im Free Roam sind 250 vorgesehen (`chestXP`), der Prototyp zahlt noch nichts aus.
+  - Erfahrung bringen gewonnene Läufe (im Schnitt rund 90), Quests am Brett 30 (`questXP`) und Quests, die ein Gebiet öffnen, 60 (`hostXP`). Die Truhe im Free Roam bringt 250 (`chestXP`).
   - Ab Rang 5 kostet jeder Rang gleich viel (300, `rankXPLater`). Vorher stieg der Preis bis 1050, also auf über elf Läufe, und mit vielen Akten wäre der Rang eine Mauer geworden. Der erste Akt behält seine Kurve, wird aber durch Quests bis zu drei Läufe kürzer.
   - Gemessen (`go test ./core -run Pace -search -v`, spielt jetzt alle Akte, je 40 Spieler): Vor Welt 2 fehlen durchschnittlichen Spielern 2 Läufe, mit Quests 1, langsamen 5 oder 3 (höchstens 10). Vor Welt 3 fehlt durchschnittlichen nichts, langsamen im Schnitt weniger als ein Lauf (höchstens 3). Am Ende von Welt 3 haben sie Rang 12 oder 10.
   - Alte Spielstände werden einmal auf den Rang gehoben, den ihre offenen Welten brauchen (`catchUp`), damit sich nichts schließt.
@@ -272,6 +303,10 @@ Dazu gehören Bilder: die Karte (ein Maler wie `art/map_dusk.py`, angemeldet in 
 - Seit 0.34.0 rechnen die Simulationen mit den Effekten, die man an der Stelle kennt. Cinder Works ist ohne Burn das leichteste Gebiet und wird mit Burn deutlich schwerer. Graveyard, Midnight Tower und Neon Alley schlagen dafür rund 10 bis 15 % schwächer zu.
 
 - Mit den Folgeeffekten (0.33.0) wurden alle Gebiete neu gemessen: durchschnittliche Spieler gewinnen überall 60 von 60 Läufen, Kämpfe dauern im Schnitt 9 bis 10,5 s (vorher 9 bis 10 s). Zahlen in diesem Dokument zu Schmied, Ausrüstung und Finale stammen von davor.
+- **Alle Builds messen (seit VERSION):** `go test ./core -run Builds -search -v -builds 1300 -in neon -bot 1` spielt ein Gebiet mit zufälligen Builds aus allen Skills, die man bis dahin finden kann, gegen so starke Gegner, dass etwa die Hälfte verliert. Es zeigt je Skill, wie viele Prozentpunkte er bringt, was Links mit Partner wert sind, und die besten Builds.
+  - Gemessen: Schild und Unterbrechung sind im Rüstungsplatz für durchschnittliche Spieler rund 20 bis 40 Punkte besser als reiner Schaden. Schadens-Skills sind dafür bis zu 25 % schneller, und mit einem Partner für ihren Link holen die meisten auf (Glitch −31 allein, −7 bis +25 mit Cracked). Pact und Flash bleiben riskante Skills.
+  - Der langsame Bot benutzt Unterbrechungen fast nie, deshalb sehen sie bei ihm zu schwach aus.
+  - Siege mit den ersten Skills von 60, langsame Spieler: Akt 1 60, 59, 59, 60, 49, 37, Akt 2 53, 50, 53, Akt 3 60, 53, 54, 35 (Thunder Mast vorher 23). Durchschnittliche gewinnen überall.
 - `go test ./core -run Pace -search -v` spielt den ganzen Akt mit 40 simulierten Spielern: Läufe, Kampfzeit und wie viele Läufe hintereinander nichts Neues bringen.
 - `go test ./core -run Balance -v` spielt jedes Gebiet mit simulierten Spielern: Siege, Kampfdauer, Bosszeit.
 - `go test ./core -run Turtles -v` vergleicht Loadouts, die sich schützen, mit angreifenden.
@@ -325,9 +360,19 @@ Bilder neu erzeugen: `python3 art/build.py` (alle Figuren, rund zwei Minuten; mi
 
 ## Prototypen
 
-Unter Options > Prototypes liegt, was nur ausprobiert werden soll.
+Unter Options > Prototypes liegt, was ausprobiert werden soll, bevor es seinen Platz im Spiel bekommt.
 
-**Free roam: Unsold Acres (`core/roam.go`, `roam.go`, Zahlen am Ende von `core/content.go`):** Tau läuft auf einer Karte aus 60 x 45 Feldern, Riva folgt nach dem ersten Finale. Im hohen Gras kommen nach 3 bis 7 Schritten drei Gegner, zweimal je Wiese. Ablauf: Wächter eines Tors besiegen, im Fort drei von vier Quests nehmen (drei Kerzen anzünden, eine Wiese säubern, zweimal ein starker Gegner), letzter Kampf im Fort, Truhe. Nicht jede Quest ist ein starker Gegner, sonst fühlt es sich wie ein Boss Rush an. Auf dem Touchscreen ist der Stick dort, wo der Daumen aufsetzt, auch neben dem Bild; ein kurzer Tipp nennt ein Ziel. Leben bleibt zwischen den Kämpfen, drei Lagerfeuer heilen einmal oder retten nach einer Niederlage. Der Lauf spielt mit einer Kopie des Spielstands (`Game.showRoam`), gespeichert wird nichts, und die Truhe ist noch leer. Karte und Felder kommen aus `art/acres.py`, die laufenden Figuren aus `art/walk.py`, die Truhe aus `art/chest.py`. Simuliert mit den Start-Skills gewinnt ein durchschnittlicher Spieler immer, ein langsamer gut jeden zweiten Lauf (`go test ./core -run RoamBalance -search -v`).
+**Free roam: Unsold Acres** (`core/roam.go` Laufen und Karte, `core/trip.go` Ablauf und Lohn, `roam.go` Zeichnen, Texte und Zahlen am Ende von `core/content.go`). Offen nach dem ersten Finale (`Profile.Duo`). Der Modus spielt mit dem echten Spielstand.
+
+- **Vor dem Lauf** (`AcresGate`) wählt man das Wetter. Jedes Wetter hat eine Regel für alle Kämpfer (`Weathers`, `Fighter.Weather`: Gift, Brand oder Schild und Helfer halten doppelt so lange) und zwei Skills, die es nur in dieser Truhe gibt.
+- **Ablauf:** Wächter eines Tors besiegen, im Fort die Tafel lesen, drei von vier Bereichen helfen, letzter Kampf im Fort, Truhe. Im hohen Gras kommen nach 3 bis 7 Schritten drei Gegner, zweimal je Wiese. Alle 8 Gegner und jede Quest bringen ein Level.
+- **Quests** (`roamZones`): Jeder Bereich erzählt drei Kapitel, eines je Lauf, wer am wenigsten erzählt hat, kommt zuerst. Arten: starker Gegner, dreimal unterbrechen (oder besiegen), drei Gruppen im Gras, fünf Dinge suchen. Jede Hilfe ändert den Lauf: eine Tür als Abkürzung, ein viertes Feuer, leeres Gras, ein müder letzter Gegner.
+- **Leben** bleibt zwischen den Kämpfen. Drei Lagerfeuer heilen einmal oder retten nach einer Niederlage. An Feuern und an der Tafel lässt sich die Ausrüstung wechseln.
+- **Lohn:** Tor, jede Quest und der letzte Gegner zahlen sofort 100 Gold, 2 Scrap und ab der zweiten Welt 1 Favour, das bleibt auch nach einer Niederlage. Truhe: 400 Gold, 4 Scrap, 2 Lunch tins (`Profile.Tins` ist die Warteschlange), 250 Rang-Erfahrung und mit 5 % einen der zwei Skills. Jede Truhe ohne Skill erhöht die Chance um 5 Punkte, Doppelte gibt es nicht. Diese Skills liegen in keiner Dose und zählen nicht zu 100 % (`Skill.ChestSkill`).
+- **Gespeichert** wird nach jedem Kampf und jeder Tat (`Trip` in `Profile.Acres`). Was wo steht, ergibt sich daraus (`arrange`), die gesuchten Dinge aus dem Startwert.
+- **Stick:** Auf dem Touchscreen ist er dort, wo der Daumen aufsetzt, auch neben dem Bild; ein kurzer Tipp nennt ein Ziel.
+- Karte und Felder kommen aus `art/acres.py`, die laufenden Figuren aus `art/walk.py`, die Truhe aus `art/chest.py`, der letzte Gegner aus `art/gavel.py`. Bilder zum Prüfen: `art/shots/roam.js`.
+- **Schwierigkeit** (`go test ./core -run RoamBalance -search -v`, Start-Skills): Durchschnittliche Spieler gewinnen immer und brauchen gut ein Feuer, langsame gewinnen gut jeden vierten Lauf. Gemessene Zeit rund fünf Minuten, echte Spieler brauchen etwa das 2,7-fache.
 
 ## Später
 

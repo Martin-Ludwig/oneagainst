@@ -119,6 +119,9 @@ func (p *Profile) guideLater() []Entry {
 	if p.Duo() {
 		texts = append(texts, guideDuo)
 	}
+	if p.Flies() {
+		texts = append(texts, guideChart)
+	}
 	if len(p.Nights) > 0 {
 		texts = append(texts, guideNights)
 	}
@@ -133,6 +136,9 @@ func (p *Profile) guideLater() []Entry {
 	}
 	if p.saw(lowArrival) {
 		texts = append(texts, guideTides)
+	}
+	if p.saw(caseArrival) {
+		texts = append(texts, guideStamps)
 	}
 	if p.Presetting() {
 		texts = append(texts, guideHooks)
@@ -176,7 +182,7 @@ func (p *Profile) guideSkills() []Entry {
 		for _, a := range w.Areas {
 			for _, s := range Skills {
 				switch {
-				case s.Set != a.ID:
+				case s.Set != a.ID || s.ChestSkill():
 				case p.Owns(s.ID):
 					all = append(all, Entry{Known: true, Name: s.Name, Skill: s})
 				case !s.ready(comes): // for later worlds
@@ -190,13 +196,23 @@ func (p *Profile) guideSkills() []Entry {
 			}
 		}
 	}
+	for _, w := range Weathers {
+		for _, id := range w.Skills {
+			switch s := SkillByID(id); {
+			case p.Owns(id):
+				all = append(all, Entry{Known: true, Name: s.Name, Skill: s})
+			case p.Acres.Trip != nil || p.Acres.Chests > 0:
+				all = append(all, Entry{}.hide(TextFromChest))
+			}
+		}
+	}
 	return all
 }
 
 func (p *Profile) guideFoes() []Entry {
 	var all []Entry
 	for _, a := range p.places() {
-		for _, k := range a.Enemies {
+		for _, k := range a.Foes() {
 			all = append(all, p.guideFoe(k, a, false))
 		}
 		if !a.Duel || p.hasMet(a.Boss, a.ID) {
@@ -251,7 +267,7 @@ func (p *Profile) guideAreas() []Entry {
 // FoesMet is how many of those who live in an area the player has seen, and how many
 // there are.
 func (p *Profile) FoesMet(a *Area) (met, all int) {
-	kinds := append(slices.Clone(a.Enemies), a.Boss)
+	kinds := append(a.Foes(), a.Boss)
 	for _, k := range kinds {
 		if p.hasMet(k, a.ID) {
 			met++

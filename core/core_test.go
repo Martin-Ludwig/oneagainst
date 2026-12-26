@@ -22,6 +22,8 @@ func tap(t *testing.T, g *Game, label string) {
 	switch s := g.Screen.(type) {
 	case *Map:
 		list = s.ButtonList
+	case *Chart:
+		list = s.ButtonList
 	case *Menu:
 		list = s.ButtonList
 	case *Run:
@@ -54,6 +56,8 @@ func tap(t *testing.T, g *Game, label string) {
 		list = s.ButtonList
 	case *Lesson:
 		list = s.ButtonList
+	case *AcresGate:
+		list = s.ButtonList
 	case *Roam:
 		list = s.ButtonList
 	case *Discovery:
@@ -72,6 +76,16 @@ func wait(g *Game, d time.Duration) {
 	for ; d > 0; d -= frame {
 		g.Update(Input{}, frame)
 	}
+}
+
+// pastStory skips what is told at home.
+func pastStory(t *testing.T, g *Game) {
+	t.Helper()
+	if _, ok := g.Screen.(*Story); !ok {
+		t.Fatalf("%T instead of a scene", g.Screen)
+	}
+	wait(g, slideAfter+frame)
+	g.Update(Input{Back: true}, 0)
 }
 
 func startMeadow(t *testing.T, g *Game) *Run {
@@ -242,6 +256,7 @@ func TestResultIgnoresStrayTaps(t *testing.T) {
 	}
 	wait(g, continueAfter+frame)
 	tap(t, g, textContinue)
+	pastStory(t, g)
 	if m, ok := g.Screen.(*Menu); !ok || m.Kind != Briefing || m.Area.ID != r.Area.ID {
 		t.Error("continue does not lead back to the area")
 	}

@@ -269,19 +269,19 @@ def notice():
 
 
 SIZES = dict(takeoff=1, carried=1)                                                 # the others are half as large
-NAMES = dict(friend='friend_', bell='bell_', moth='moth_')                              # the figure or the thing has the name already
+NAMES = dict(friend='friend_', bell='bell_', moth='moth_', beam='beam_')                              # the figure or the thing has the name already
 ALL = ('case', 'tiebreaker', 'gong', 'landing', 'carried', 'visit', 'shadow', 'chairs', 'friend', 'scarf', 'escape', 'mask', 'duo', 'bowl', 'takeoff', 'notice')
 
 
 def one(n):
-    import story_dusk, story_low
-    paint = next((getattr(m, NAMES.get(n, n)) for m in (story_dusk, story_low) if n in m.ALL), None) or globals()[NAMES.get(n, n)]
+    import story_case, story_dusk, story_home, story_low
+    paint = next((getattr(m, NAMES.get(n, n)) for m in (story_dusk, story_low, story_home, story_case) if n in m.ALL), None) or globals()[NAMES.get(n, n)]
     im = Image.fromarray((np.clip(paint().a, 0, 1) * 255).round().astype(np.uint8))
     if n not in SIZES: im = im.resize((320, 240), Image.BOX)
     im.quantize(256 if n in SIZES else 128, method=1 if n in SIZES else 0, dither=Image.Dither.NONE).save(f'{ART}/../assets/story_{n}.png', optimize=True); return n, os.path.getsize(f'{ART}/../assets/story_{n}.png') // 1024
 
 
 if __name__ == '__main__':
-    import story_dusk, story_low
+    import story_case, story_dusk, story_home, story_low
     with ProcessPoolExecutor(4) as ex:
-        for n, kb in ex.map(one, sys.argv[1:] or ALL + story_dusk.ALL + story_low.ALL): print(n, kb, 'KB')
+        for n, kb in ex.map(one, sys.argv[1:] or ALL + story_dusk.ALL + story_low.ALL + story_home.ALL + story_case.ALL): print(n, kb, 'KB')

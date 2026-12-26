@@ -1,0 +1,29 @@
+package core
+
+import "time"
+
+// Shake is how the two heroes greet each other before every run: fist against fist, and
+// then each of them touches the red cloth. The time of the fight stands still for it,
+// and any press ends it.
+type Shake struct {
+	Age    time.Duration
+	Lasts  time.Duration // no longer than this, 0 if there is none
+	Arm    bool          // she keeps her cloth in the arm and touches that
+	Averse bool          // they look into different directions
+}
+
+// On reports whether they still greet each other.
+func (s Shake) On() bool { return s.Age < s.Lasts }
+
+// shake is how they greet each other by now. There is nobody to greet before the first
+// finale. A later act adds its own way here.
+func (p *Profile) shake() Shake {
+	if !p.Duo() {
+		return Shake{}
+	}
+	return Shake{
+		Lasts:  shakeLasts,
+		Arm:    p.saw(lowArrival) && !p.saw(bathEnding),
+		Averse: p.saw(quarrel) && !p.saw(promise),
+	}
+}

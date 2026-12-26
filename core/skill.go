@@ -302,6 +302,8 @@ type Chain struct {
 	rest    time.Duration // until the passive can work again
 	onRest  time.Duration // the same for the lasting power
 	gemRest time.Duration // the same for the gem
+
+	repeated bool // the running combo is of the skill that landed before it
 }
 
 // Next is the move that pressing the skill starts.

@@ -145,16 +145,28 @@ func (p *Profile) goods() []Good {
 // button of its own buys it.
 type Shop struct {
 	ButtonList
-	Goods []Good // their buttons come first
+	Goods []Good // on this page, their buttons come first
 	Focus int
+	all   []Good
+	page  int
 	back  func()
 	game  *Game
 }
 
 func (g *Game) showShop(back func()) {
-	s := &Shop{Goods: g.Profile.goods(), back: back, game: g}
-	s.layout()
+	s := &Shop{all: g.Profile.goods(), back: back, game: g}
+	s.turn(0)
 	g.Screen = s
+}
+
+// turn leafs through the goods.
+func (s *Shop) turn(by int) {
+	pages := (len(s.all) + goodsPerPage - 1) / goodsPerPage
+	s.page = (s.page + by + pages) % pages
+	from := s.page * goodsPerPage
+	s.Goods = s.all[from:min(from+goodsPerPage, len(s.all))]
+	s.Focus, s.Selected = 0, 0
+	s.layout()
 }
 
 // Have is how much of a good the player has.
@@ -170,6 +182,9 @@ func (s *Shop) Have(good *Good) int {
 	}
 	return p.Supplies
 }
+
+// goodsPerPage is what fits next to each other so that a finger hits it.
+const goodsPerPage = 14
 
 // goodArea is the card of good i out of n: one row of high ones, or several of low
 // ones if there are too many.
@@ -205,6 +220,11 @@ func (s *Shop) layout() {
 		s.Buttons = append(s.Buttons, Button{
 			Label: TextSell, Area: Rect{454, 292, 180, 92}, Key: KeyX, Disabled: p.Scrap == 0, Why: textNoneLeft, Do: s.sell,
 		})
+	}
+	if len(s.all) > goodsPerPage {
+		s.Buttons = append(s.Buttons,
+			Button{Label: textPrevious, Area: Rect{250, 0, 76, 76}, Key: KeyL, Do: func() { s.turn(-1) }},
+			Button{Label: textNext, Area: Rect{330, 0, 76, 76}, Key: KeyR, Do: func() { s.turn(1) }})
 	}
 	s.Buttons = append(s.Buttons, Button{Label: textBack, Area: Corner, Do: s.back})
 }

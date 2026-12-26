@@ -6,9 +6,9 @@ import (
 	"time"
 )
 
-// Every area has a task for scouts. Each run won there completes a step, and
-// so does a scout hired for gold. A finished task brings a booster pack,
-// which the player knows as a lunch tin.
+// Every area has a task for scouts. Each fight against its boss completes a step,
+// won or lost, and so does a scout hired for gold. A finished task brings a booster
+// pack, which the player knows as a lunch tin.
 
 // ScoutPrice is what a scout costs who completes one step in a.
 func ScoutPrice(a Area) int {
@@ -62,7 +62,7 @@ func (s *Skill) Rare() bool {
 func (p *Profile) lots(s *Skill, l lore) int {
 	n := packLots[s.Kind()]
 	switch {
-	case s.Rare() || !s.ready(l):
+	case s.Rare() || s.ChestSkill() || !s.ready(l):
 		return 0
 	case slices.Contains(defaultLoadout[:], s.ID) || slices.Contains(starterSkills, s.ID):
 		return starterLot
@@ -101,25 +101,42 @@ func (g *Game) fillPack(set string) []string {
 	return pack
 }
 
+// hunted is the rare skill that the boss of a still has for the player, if any.
+func (p *Profile) hunted(a Area) *Skill {
+	l := p.lore()
+	for _, id := range rareSkills {
+		if s := SkillByID(id); s.Set == a.ID && !p.Owns(id) && s.ready(l) {
+			return s
+		}
+	}
+	return nil
+}
+
+// RareChance is how likely the next victory over the boss of a brings its rare skill,
+// in percent, and 0 if it has none for the player.
+func (p *Profile) RareChance(a Area) int {
+	if p.hunted(a) == nil {
+		return 0
+	}
+	return min((p.Hunts[a.ID]+1)*bossLootStep, 100)
+}
+
 // bossLoot counts a victory over the boss of a and returns the rare skill if it
 // dropped it. The chance grows with every victory, so nobody waits forever.
 func (g *Game) bossLoot(a Area) *Skill {
 	p := &g.Profile
-	l := p.lore()
-	for _, id := range rareSkills {
-		s := SkillByID(id)
-		if s.Set != a.ID || p.Owns(id) || !s.ready(l) {
-			continue
-		}
-		p.Hunts[a.ID]++
-		if g.rng.IntN(100) >= p.Hunts[a.ID]*bossLootStep {
-			return nil
-		}
-		delete(p.Hunts, a.ID)
-		p.Skills = append(p.Skills, id)
-		return s
+	s := p.hunted(a)
+	if s == nil {
+		return nil
 	}
-	return nil
+	chance := p.RareChance(a)
+	p.Hunts[a.ID]++
+	if g.rng.IntN(100) >= chance {
+		return nil
+	}
+	delete(p.Hunts, a.ID)
+	p.Skills = append(p.Skills, s.ID)
+	return s
 }
 
 // addParts adds scrap parts and makes scrap of them as soon as there are enough. It
@@ -164,12 +181,17 @@ type Card struct {
 // openPack shows the pack that waits to be opened, if there is one, and goes on
 // with back.
 func (g *Game) openPack(back func()) {
+	if p := &g.Profile; p.Loot == "" && len(p.Tins) > 0 {
+		p.Loot, p.Tins = p.Tins[0], p.Tins[1:]
+		p.Pack = g.fillPack(p.Loot)
+		g.save()
+	}
 	if g.Profile.Loot == "" {
 		back()
 		return
 	}
 	parts := g.Profile.ScrapParts
-	p := &Pack{Set: setByID(g.Profile.Loot), Scrap: scrapPerPack, Raw: rawPerPack, PartsBefore: parts, PartsNow: parts, back: back, game: g}
+	p := &Pack{Set: setByID(g.Profile.Loot), Scrap: scrapPerPack, Raw: rawPerPack, PartsBefore: parts, PartsNow: parts, back: func() { g.openPack(back) }, game: g}
 	for _, id := range g.Profile.Pack {
 		p.Cards = append(p.Cards, Card{Skill: SkillByID(id)})
 	}

@@ -16,28 +16,35 @@ const apart = 100
 
 type pair struct {
 	him, her *figure
-	wears    string  // the figure of him
+	his      string  // what he wears
+	hers     string  // what she wears
 	both     bool    // before the first finale he is alone
-	hers     bool    // she is in front
+	ahead    bool    // she is in front
 	x        float32 // of the one behind, from its place
 }
 
-// wear gives him other clothes as soon as their pictures are there.
-func (s *scene) wear(outfit string) {
-	p := &s.pair
-	if outfit == p.wears {
+// dress gives both the clothes they have by now.
+func (s *scene) dress(p *core.Profile) {
+	his, hers := p.Outfits()
+	s.wear(&s.pair.him, &s.pair.his, his)
+	s.wear(&s.pair.her, &s.pair.hers, hers)
+}
+
+// wear gives one of them other clothes as soon as their pictures are there.
+func (s *scene) wear(who **figure, wears *string, outfit string) {
+	if outfit == *wears {
 		return
 	}
 	if !have(outfit, outfit+"_light") {
 		fetch([]string{outfit, outfit + "_light"})
 		return
 	}
-	old := p.him
-	delete(s.figures, p.wears)
-	p.wears, p.him = outfit, loadFigure(outfit)
-	s.figures[outfit] = p.him
+	old := *who
+	delete(s.figures, *wears)
+	*wears, *who = outfit, loadFigure(outfit)
+	s.figures[outfit] = *who
 	if s.hero.fig == old {
-		s.hero.fig = p.him
+		s.hero.fig = *who
 	}
 	old.unload()
 }
@@ -46,12 +53,12 @@ func (s *scene) wear(outfit string) {
 func (s *scene) changePlaces(hero *core.Fighter, dt float32) {
 	p := &s.pair
 	p.both = hero.Duo
-	hers := p.hers && p.both
+	hers := p.ahead && p.both && !s.greeting.On()
 	if m := acting(hero); m != nil {
 		hers = hero.Hers(m)
 	}
-	if hers != p.hers {
-		p.hers = hers
+	if hers != p.ahead {
+		p.ahead = hers
 		p.x, s.hero.x = s.hero.x+apart, p.x-apart
 	}
 	p.x = approach(p.x, 0, 10, dt)
@@ -85,16 +92,19 @@ func (s *scene) drawMate(hero *core.Fighter) {
 		return
 	}
 	fig := p.her
-	if p.hers {
+	if p.ahead {
 		fig = p.him
 	}
 	f := loop(fig.anim("idle"), s.now+300*time.Millisecond, 130*time.Millisecond)
+	if name, ok := s.gestureOf(!p.ahead); ok {
+		f = at(fig.anim(name), float32(s.moment.Age)/float32(240*time.Millisecond))
+	}
 	if !hero.Alive() {
 		f = at(fig.anim("down"), float32(s.hero.dead-120*time.Millisecond)/float32(420*time.Millisecond))
 	}
 	x, y := heroX-apart+p.x, float32(groundY-6)
 	drawAround(s.shadow, x-4, y+1, 110, 22, 0, white(0.6))
-	drawShadow(fig.base, f, x, y, 0.3*(1-0.5*s.hush))
+	drawShadow(fig.base, f, x, y, 1, 0.3*(1-0.5*s.hush))
 	tint := rl.ColorLerp(rl.Color{R: 214, G: 214, B: 234, A: 255}, rl.Color{R: 128, G: 128, B: 176, A: 255}, s.hush*0.8)
 	drawFrame(fig.base, f, x, y, tint)
 	s.light(func() {
@@ -109,7 +119,7 @@ func (s *scene) drawResting() {
 	stand := func(fig *figure, x, y float32, ahead time.Duration) {
 		f := loop(fig.anim("rest"), s.now+ahead, 150*time.Millisecond)
 		drawAround(s.shadow, x-4, y+1, 120, 26, 0, white(0.75))
-		drawShadow(fig.base, f, x, y, 0.46)
+		drawShadow(fig.base, f, x, y, 1, 0.46)
 		drawFrame(fig.base, f, x, y, rl.White)
 	}
 	if s.pair.both {

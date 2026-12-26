@@ -19,6 +19,9 @@ DAYBREAK = DUSK | {'dawn': (R('ff9c50', 'ffd078', 'fff0b0', 'ffffff'), 'glow'), 
 LOW = DAYBREAK | {'coat': (R('0c3048', '14586c', '209094', '54ccb8', 'b4f4dc'), .2, .04), 'stripe': (R('88909c', 'c4ccd0', 'f0f4ec', 'ffffff'), .1, .1), 'salt': (R('8c98a8', 'c8d4d8', 'f4f8f4', 'ffffff'), .2, .1)}
 SPLINTER = LOW | {'dawn': (R('88d850', 'c0f480', 'f0ffc0', 'ffffff'), 'glow'), 'glass': (R('1c7848', '38a858', '70d068', 'b0ec88'), 'glow')}
 
+# For Case 400: a brush with the last red in it, broad and short.
+COURT = SPLINTER | {'paint': (R('6c0c1c', 'b01c2c', 'ec3c3c', 'ff8068', 'ffd0b8'), .4, .1)}
+
 
 def pistol(s, hand, deg):
     """A curved grip, a lock with a hammer, a drum of light and a long barrel: four parts that one can tell apart."""
@@ -44,6 +47,15 @@ def dagger(s, hand, deg, glass=False):
         for (x0, r0), (x1, r1) in zip(prof, prof[1:]): c.poly([q(x0, 0, .5), q(x1, 0, .5), q(x1, side * r1), q(x0, side * r0)], mat, normal=V(.2, .4, .8), new=False)
     s.line(q(6, 0, .8), q(19, 0, .8), hexc('4c5a80'))
     return q(4, 0), q(26, 0)
+
+
+def brush(s, hand, deg):
+    """A broad flat brush, held like the dagger was. It still has the last red in it, and a drop that never falls."""
+    c, B = s.c, rot('z', deg); q = lambda x, y, z=0: hand + B @ V(x, y, z)
+    c.tube([q(-9.0, 0), q(-4, 0), q(5.0, 0)], [1.3, 1.9, 1.7], 'wood'); c.blob(q(-9.4, 0), 1.7, 'trim')
+    c.hull(q(8.4, 0), slab(2.6, 5.6, 2.2, .8), 'steel', R=B); s.line(q(7.6, -5, 2.4), q(7.6, 5, 2.4), hexc('4c5a80')); c.new()
+    for y, l in ((-4.6, 18.6), (-2.4, 21.6), (0, 24.4), (2.4, 23.0), (4.6, 19.4)): c.tube([q(11, y * .96), q(15.5, y * 1.12), q(l, y * .8)], [1.9, 2.3, .9], 'paint', new=False)
+    return q(4, 0), q(25, 0)
 
 
 def fingers(s, side):
@@ -76,10 +88,10 @@ def dress(s):
         at = s.sh[1] + s.Tw @ V(1.0, .6, 3.0); c.blob(at, (2.9, 2.7, 1.6), 'patch', R=s.Tw)
         for x, y in ((-2.6, 1.6), (0, 2.8), (2.6, 1.4), (2.2, -1.8), (-2.2, -1.8)): s.line(at + s.Tw @ V(x * .8, y * .8, 1.4), at + s.Tw @ V(x * 1.4, y * 1.4, .8), hexc('90ecd4'))
     s.off = left if p.get('bare') else pistol(s, left, p['aim']); s.hilt = s.tip = right
-    if not p.get('sheathed'): s.hilt, s.tip = dagger(s, right, p['blade'][1], p.get('glass'))
+    if not p.get('sheathed'): s.hilt, s.tip = brush(s, right, p['blade'][1]) if low == 'court' else dagger(s, right, p['blade'][1], p.get('glass'))
     if low == 'head': c.blob(s.neck + s.T @ V(.2, -.6, 0), (5.6, 2.2, 6.0), 'stripe', R=s.T)
     else: c.blob(s.neck + s.T @ V(.2, -.4, 0), (6.8, 3.0, 7.2), 'scarf', R=s.T); c.blob(s.neck + s.T @ V(1.0, 1.8, 0), (5.8, 2.2, 6.0), 'scarf', R=s.T, new=False)
-    if low == 'salt': c.tube([s.neck + s.T @ V(.2 + 7.2 * np.cos(a), -2.2, 7.5 * np.sin(a)) for a in np.linspace(-1.7, 1.7, 15)], [.9], 'salt')
+    if low in ('salt', 'court'): c.tube([s.neck + s.T @ V(.2 + 7.2 * np.cos(a), -2.2, 7.5 * np.sin(a)) for a in np.linspace(-1.7, 1.7, 15)], [.9], 'salt')
     h = s.skull(); Hd = s.Hd; w = np.sin(p['wind'] * 2 * np.pi) * .4
     c.blob(h((1.6, .2, 0)), (7.6, 7.4, 7.4), 'skin', R=Hd); c.blob(h((3.4, -3.6, 0)), (5.6, 4.0, 5.8), 'skin', R=Hd, new=False)
     c.blob(h((9.4, -1.6, .6)), (1.6, 1.7, 1.9), 'skin', R=Hd, new=False)
@@ -97,11 +109,17 @@ def dress(s):
     s.face(h((6.6, .2, 4.6)), h((9.2, .2, -2.8)), hexc('2c1420'), hexc('1c1018'))
 
 
+def higher(p):
+    """Who wears the cloth on the head touches it there."""
+    return {k: v for k, v in dict(handR=p.get('brow'), elbowR=p.get('brow') and (1, -.2, .5)).items() if v}
+
+
 def draw(p): return rig.render(p, BUILD, MATS, dress)
 def draw_dusk(p): return rig.render(p | dict(long=True), BUILD, DUSK, dress)
-def draw_low(p): return rig.render(p | dict(low='head', glass=True), BUILD, LOW, dress)
-def draw_splinter(p): return rig.render(p | dict(low='head', glass=True), BUILD, SPLINTER, dress)
+def draw_low(p): return rig.render(p | dict(low='head', glass=True) | higher(p), BUILD, LOW, dress)
+def draw_splinter(p): return rig.render(p | dict(low='head', glass=True) | higher(p), BUILD, SPLINTER, dress)
 def draw_salt(p): return rig.render(p | dict(low='salt', glass=True), BUILD, SPLINTER, dress)
+def draw_brush(p): return rig.render(p | dict(low='court'), BUILD, COURT, dress)
 def draw_daybreak(p): return rig.render(p | dict(long=True, glass=True), BUILD, DAYBREAK, dress)
 
 
@@ -114,8 +132,21 @@ def stills():
     return dict(sit=pose(pelvis=(-3, 13.5, 0), lean=-4, nod=-4, footR=(8, 0, 4.5), footL=(9, 0, -4), handR=(9, 19, 10), handL=(10, 19, -8), aim=0, sheathed=True, bare=True, wind=.3))
 
 
+def greeting(out):
+    """What he does for her: his fist forward or, after a quarrel, back past himself, a hand on the red cloth, and a rest on the ground."""
+    calm = dict(sheathed=True, bare=True, handL=(5, 18, -9), footR=(-5, 0, 4.5), footL=(5, 0, -4), lean=0, pelvis=(0, 19.6, 0))
+    stand = pose(handR=(-1, 18.5, 11), wind=.2) | calm
+    fist = pose(handR=(27, 30, 9), twist=22, wind=.4, elbowR=(0, -1, .3)) | calm | dict(lean=5)
+    past = pose(handR=(-25, 27, 12), twist=-20, wind=.4, nod=4, elbowR=(0, -1, .4)) | calm
+    cloth = pose(handR=(6.5, 34, 7), wind=.6, nod=8, elbowR=(.2, -1, .8), eyes='shut') | calm | dict(brow=(9.5, 47, 5))
+    out['fist'] = [mix(stand, fist, .5), fist]; out['past'] = [mix(stand, past, .5), past]
+    out['cloth'] = [mix(stand, cloth, .6), cloth]
+    seat = dict(sheathed=True, bare=True, pelvis=(-3, 5.4, 0), lean=-10, footR=(13, 0, 5), footL=(11, 0, -5), handR=(10, 15, 11), handL=(9, 15, -9), elbowR=(-.6, -.6, .8), elbowL=(-.6, -.6, -.8))
+    out['sit'] = [pose(wind=i / 4, nod=-8, bob=.5 * np.sin(i / 2 * np.pi)) | seat for i in range(4)]
+
+
 def frames():
-    """The moves of the training with a pistol in the other hand, and two for the pistol alone."""
+    """The moves of the training with a pistol in the other hand, two for the pistol alone, and what he does for her."""
     F = champion.frames(); out = {}
     idle = pose(footR=(-7.5, 0, 4.5), footL=(7, 0, -4), handR=(-5, 18.5, 11), blade=(0, -32, 0), handL=(15, 28, -6), aim=10, elbowR=(-1, .1, .4))
     out['idle'] = [idle | dict(wind=i / 6, bob=.7 * np.sin(i / 3 * np.pi)) for i in range(6)]
@@ -129,4 +160,5 @@ def frames():
     shot = low | dict(pelvis=(-3, 18, 0), handL=(20, 33, -3), aim=4, flare=.5, wind=.3)
     out['shoot'] = [shot, shot | dict(handL=(16, 37, -3), aim=30, lean=-7, wind=.5), mix(shot, idle, .5) | dict(wind=.7)]
     out['rest'] = [pose(lean=0, pelvis=(0, 19.8, 0), handR=(-2, 18.5, 11), handL=(9, 22, -8), aim=-58, sheathed=True, footR=(-4, 0, 4.5), footL=(4, 0, -4), wind=i / 6, bob=.5 * np.sin(i / 3 * np.pi)) for i in range(6)]
+    greeting(out)
     return out

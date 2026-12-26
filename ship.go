@@ -152,7 +152,7 @@ func (s *scene) drawFind(part *core.Part, boss bool) {
 		fig := s.figure(look.figure)
 		f := loop(fig.anim("idle"), s.now, 130*time.Millisecond)
 		drawAround(s.shadow, foeX, groundY+1, 160, 30, 0, white(0.75))
-		drawShadow(fig.base, f, foeX, groundY, 0.46)
+		drawShadow(fig.base, f, foeX, groundY, 1, 0.46)
 		drawFrame(fig.base, f, foeX, groundY, times(look.tint, rl.Color{R: 196, G: 190, B: 210, A: 255}))
 	}
 	s.light(func() { s.drawMotes(true) })

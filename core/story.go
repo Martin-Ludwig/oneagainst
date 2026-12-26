@@ -17,28 +17,41 @@ type Scene struct {
 	Key    string // saved: never rename it
 	Parts  int    // of the ship that have to be found before
 	Slides []Slide
+	After  string // the area whose boss has to be beaten before, maybe none
 	Tells  string // the key of another scene that is a part of it
 }
 
 // saw reports whether the player has seen the scene.
-func (p *Profile) saw(s Scene) bool { return slices.Contains(p.Seen, s.Key) }
+func (p *Profile) saw(s Scene) bool { return p.has(s.Key) }
+
+func (p *Profile) has(scene string) bool { return slices.Contains(p.Seen, scene) }
 
 // Duo reports whether both heroes fight. Until the first finale has shown who the
 // other one is, he fights alone and uses all four pieces.
 func (p *Profile) Duo() bool { return p.saw(ending) }
 
-// outfit is what Tau got in a scene.
-type outfit struct{ scene, figure string }
+// alone is the opposite of Duo.
+func (p *Profile) alone() bool { return !p.Duo() }
 
-// Outfit names the figure of Tau in what he wears by now.
-func (p *Profile) Outfit() string {
-	figure := "hero"
+// outfit is what one of the two got in a scene.
+type outfit struct {
+	scene, figure string
+	hers          bool
+}
+
+// Outfits names the figures of Tau and Riva in what they wear by now.
+func (p *Profile) Outfits() (his, hers string) {
+	his, hers = "hero", "partner"
 	for _, o := range outfits {
-		if slices.Contains(p.Seen, o.scene) {
-			figure = o.figure
+		switch {
+		case !slices.Contains(p.Seen, o.scene):
+		case o.hers:
+			hers = o.figure
+		default:
+			his = o.figure
 		}
 	}
-	return figure
+	return his, hers
 }
 
 // introductions are what has to be told before they fight side by side.
@@ -57,17 +70,26 @@ func (p *Profile) visits() []Scene {
 			due = append(due, s)
 		}
 	}
+	for _, s := range caseVisits {
+		if p.beaten(s.After) {
+			due = append(due, s)
+		}
+	}
 	return due
+}
+
+// untold are those of the scenes that are new to the player and no part of another one of them.
+func (p *Profile) untold(scenes []Scene) []Scene {
+	return slices.DeleteFunc(slices.Clone(scenes), func(s Scene) bool {
+		told := func(other Scene) bool { return other.Tells == s.Key && !p.saw(other) }
+		return p.saw(s) || slices.ContainsFunc(scenes, told)
+	})
 }
 
 // tellOnce shows the scenes that are new to the player and goes on with then.
 func (g *Game) tellOnce(scenes []Scene, then func()) {
 	p := &g.Profile
-	all := slices.Clone(scenes)
-	scenes = slices.DeleteFunc(scenes, func(s Scene) bool {
-		told := func(other Scene) bool { return other.Tells == s.Key && !p.saw(other) }
-		return p.saw(s) || slices.ContainsFunc(all, told)
-	})
+	scenes = p.untold(scenes)
 	var slides []Slide
 	for _, s := range scenes {
 		slides = append(slides, s.Slides...)

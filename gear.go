@@ -9,7 +9,8 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
-// The sheet with the equipment, painted by art/gear.py: the pieces, below them
+// The sheet with the equipment, painted by art/gear.py: the pieces and the
+// heads of the two heroes, below them
 // cells for the empty socket, scrap and then the gems, cut and raw.
 const (
 	pieceW, pieceH = 78, 84
@@ -17,6 +18,9 @@ const (
 	stoneCell      = 24
 	stoneRow       = 84
 	roughRow       = stoneRow + stoneCell
+	headsAt        = 328
+	headApart      = 40
+	headW, headH   = 32, 30
 )
 
 // pieceNames are the kinds of equipment, in the order of core.Pieces.
@@ -35,6 +39,15 @@ func (h *hud) piece(slot int, x, y, z float32) {
 
 func (h *hud) cell(column, row int, x, y, z float32, tint rl.Color) {
 	h.part(rl.Rectangle{X: float32(column * stoneCell), Y: float32(row), Width: stoneCell, Height: stoneCell}, x, y, z, tint)
+}
+
+// head is the sign of a hero, with its middle at x, y.
+func (h *hud) head(hers bool, x, y float32, tint rl.Color) {
+	src := rl.Rectangle{X: headsAt, Width: headW, Height: headH}
+	if hers {
+		src.X += headApart
+	}
+	h.part(src, x, y, 1, tint)
 }
 
 // column is the place of a gem in the sheet, after the empty socket and scrap.
@@ -132,6 +145,9 @@ func (h *hud) equipment(g *core.Game, e *core.Equipment, view *scene) {
 	h.infoSign(20, 404, 11)
 	h.text(s.Name, 80, 351, 3, 0, light)
 	y := h.paragraph(s.Text, 80, 378, 2, 0, 366, rl.White)
+	if k := linkOf(s); k != nil {
+		y = h.paragraph(fmt.Sprintf(core.TextLink, k.Text), 80, y+3, 2, 0, 366, light)
+	}
 	if s.Passive != nil {
 		y = h.paragraph(s.Passive.Text, 80, y+3, 2, 0, 366, light)
 	}

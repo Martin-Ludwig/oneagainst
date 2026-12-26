@@ -16,7 +16,8 @@ CAST = set('''fire_kindling fire_flash fire_haze fire_sunfall wild_roar ritual_b
     earth_slide forest_spores forest_roots forest_oak frost_breath frost_icicle frost_cube frost_snowball frost_heart
     shadow_smoke illusion_shard illusion_glass illusion_door illusion_mirage illusion_cards
     storm_bolt storm_kite storm_eye clock_cuckoo mesmer_hush mesmer_echo mesmer_debt mesmer_calm
-    neon_pistol neon_emp neon_rail neon_glitch'''.split())
+    neon_pistol neon_emp neon_rail neon_glitch
+    square_weight alley_print office_staple office_form office_stamp'''.split())
 STRUCK = {'wild_bear'}
 
 # Numbers that the simulation in core/balance_test.go asked to change, as
@@ -33,13 +34,13 @@ TUNE = {
     # Blind, Veil and Decoy are not known yet, so the thieves of the night do without them.
     ('pickpocket', 'skills'): ['shadow_dagger', 'shadow_knives'], ('soot_owl', 'skills'): ['basic_jab', 'shadow_smoke'],
     ('night_mayor', 'skills'): ['shadow_dagger', 'shadow_knives', 'shadow_sip', 'shadow_end'],
-    ('pickpocket', 'power'): 30, ('soot_owl', 'power'): 31, ('lamplighter', 'power'): 31, ('night_mayor', 'power'): 32, ('night_mayor', 'hp'): 265,
+    ('pickpocket', 'power'): 22, ('soot_owl', 'power'): 31, ('lamplighter', 'power'): 31, ('night_mayor', 'power'): 30, ('night_mayor', 'hp'): 272,
     # And the fair does without Decoy and Haste.
     ('mirror_monkey', 'skills'): ['illusion_shard', 'illusion_tea'], ('ringmaster', 'skills'): ['illusion_shard', 'illusion_door', 'illusion_cards', 'illusion_mirage'],
     ('mirror_monkey', 'power'): 31, ('card_shark', 'power'): 27, ('ticket_man', 'power'): 31, ('ringmaster', 'power'): 32, ('ringmaster', 'hp'): 310,
     # The opera does without Hex and Slow.
     ('usher', 'skills'): ['mesmer_whip', 'basic_kick'], ('prompter', 'skills'): ['basic_jab', 'mesmer_hush', 'mesmer_sip'], ('diva', 'skills'): ['mesmer_whip', 'mesmer_hush', 'mesmer_sip', 'mesmer_fright'],
-    ('usher', 'power'): 31, ('prompter', 'power'): 31, ('understudy', 'power'): 28, ('diva', 'power'): 32, ('diva', 'hp'): 285,
+    ('usher', 'power'): 28, ('prompter', 'power'): 31, ('understudy', 'power'): 22, ('diva', 'power'): 26, ('diva', 'hp'): 285,
     ('scrapcat', 'power'): 31, ('doorman', 'power'): 33, ('patchwork', 'power'): 33, ('mainframe', 'power'): 36,
     # What it leaves behind is a Decoy, which nobody knows for a long time.
     ('illusion_mirage', 'stages', 0, 'follow'): {'on': 'hit', 'effects': [{'do': 'damage', 'amount': 10}], 'text': 'A hit does 10 more.'},
@@ -51,8 +52,10 @@ TUNE = {
     ('deckhand', 'skills'): ['basic_blade', 'basic_heavy'], ('old_captain', 'skills'): ['storm_spark', 'storm_rain', 'storm_bolt'],
     ('sprig', 'power'): 30, ('bristle', 'power'): 32, ('sporecap', 'power'): 32, ('old_stag', 'power'): 37, ('old_stag', 'hp'): 295,
     ('pebbler', 'power'): 31, ('mudling', 'power'): 31, ('quarry_king', 'power'): 37, ('quarry_king', 'hp'): 290,
-    ('snowhare', 'power'): 26, ('ice_fisher', 'power'): 28, ('frozen_sailor', 'power'): 28, ('lake_queen', 'power'): 33, ('lake_queen', 'hp'): 262,
-    ('sparkfly', 'power'): 30, ('deckhand', 'power'): 30, ('old_captain', 'power'): 34, ('old_captain', 'hp'): 275,
+    ('snowhare', 'power'): 26, ('ice_fisher', 'power'): 28, ('frozen_sailor', 'power'): 28, ('lake_queen', 'power'): 33, ('lake_queen', 'hp'): 268,
+    ('sparkfly', 'power'): 25, ('deckhand', 'power'): 28, ('old_captain', 'power'): 29, ('old_captain', 'hp'): 275,
+    # The bailiffs strike like the foes of the areas before them.
+    ('tape_measure', 'power'): 21, ('clip', 'power'): 28, ('surveyor', 'power'): 25, ('surveyor', 'hp'): 180, ('paper_stack', 'power'): 39, ('miss_beige', 'power'): 64, ('archivist', 'power'): 49,
     # HP carries over from fight to fight, so hiding was worth more than striking.
     # A shield mostly runs out before it is used up: only the time matters.
     ('wild_shell', 'cooldown'): 14,

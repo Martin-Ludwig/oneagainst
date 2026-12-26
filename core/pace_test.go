@@ -16,6 +16,8 @@ type journey struct {
 	visits     map[string]int // runs for each area
 	skills     int            // found on the way
 	gold       int            // left at the end, only supplies are bought
+	nights     int            // slept on the ship
+	gifts      int            // supplies found in the morning
 	acts       []stay
 }
 
@@ -40,6 +42,7 @@ func (b *bot) journey(seed uint64, asks bool) journey {
 	out := journey{visits: map[string]int{}}
 	owned, dry := len(p.Skills), 0
 	act := stay{}
+	var ended []string
 	for len(out.acts) < len(Worlds) && out.runs < journeyMost {
 		if w := p.Ahead(); w != nil && p.MayFly(w) {
 			p.Seen = append(p.Seen, w.Arrival.Key)
@@ -74,6 +77,12 @@ func (b *bot) journey(seed uint64, asks bool) journey {
 		if r.Outcome != Won {
 			out.lost++
 		}
+		if p.Day.Over() {
+			before := p.Supplies
+			g.nightfall(func() {})
+			out.nights++
+			out.gifts += p.Supplies - before
+		}
 		opened := slices.ContainsFunc(Areas, func(a Area) bool { return a.Rank > rank && a.Rank <= p.Rank })
 		if dry++; opened || len(p.Pack) > 0 || len(p.Challenges) > goals {
 			dry = 0
@@ -98,7 +107,8 @@ func (b *bot) journey(seed uint64, asks bool) journey {
 			}
 		}
 		act.runs++
-		if last := WorldOf(a).Finale; a.ID == last.ID && r.Outcome == Won {
+		if a.ID == lastOf(WorldOf(a)) && r.Outcome == Won && !slices.Contains(ended, a.ID) {
+			ended = append(ended, a.ID)
 			act.rank = p.Rank
 			out.acts = append(out.acts, act)
 			act = stay{}
@@ -106,6 +116,14 @@ func (b *bot) journey(seed uint64, asks bool) journey {
 	}
 	out.skills, out.gold = len(p.Skills)-owned, p.Gold
 	return out
+}
+
+// lastOf is the area that ends an act: its finale, or the last area while it has none.
+func lastOf(w *World) string {
+	if w.Finale.Set != nil {
+		return w.Finale.ID
+	}
+	return w.Areas[len(w.Areas)-1].ID
 }
 
 // goal is the first open area whose boss still stands, or else the last open one.
@@ -164,6 +182,8 @@ func TestPace(t *testing.T) {
 				all.dry = max(all.dry, j.dry)
 				all.skills += j.skills
 				all.gold += j.gold
+				all.nights += j.nights
+				all.gifts += j.gifts
 				for id, n := range j.visits {
 					visits[id] += n
 				}
@@ -171,6 +191,7 @@ func TestPace(t *testing.T) {
 			mean := func(n int) float64 { return float64(n) / players }
 			t.Logf("%d of %d finished, %.1f runs, %.1f lost, %.0f min of fights, %.1f skills found, %.0f gold left",
 				finished, players, mean(all.runs), mean(all.lost), all.fighting.Minutes()/players, mean(all.skills), mean(all.gold))
+			t.Logf("%.1f nights with %.1f supplies found", mean(all.nights), mean(all.gifts))
 			t.Logf("%.1f runs without anything new, at most %d in a row", mean(all.plain), all.dry)
 			for i, all := range acts {
 				runs, waited, most, rank := 0, 0, 0, 0

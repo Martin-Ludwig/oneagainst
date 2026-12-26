@@ -24,7 +24,7 @@ var startPictures = append([]string{
 // mapPictures are the maps and their towns, the first that are needed after
 // the start.
 func mapPictures() []string {
-	var names []string
+	names := []string{"chart"}
 	for i := range core.Worlds {
 		w := &core.Worlds[i]
 		names = append(names, mapOf(w))
@@ -65,15 +65,20 @@ func (s scenery) pictures() []string {
 	return names
 }
 
+// extras are the other figures of a boss: what it looks like in another form, or what
+// belongs to it.
+var extras = map[string][]string{"The Surveyor": {"surveyor_short"}, "The Archivist": {"cabinet"}}
+
 // figuresOf names everybody who lives in an area.
 func figuresOf(area *core.Set) []string {
-	names := []string{lookOf(area.Boss.Name).figure}
-	for _, e := range area.Enemies {
-		names = append(names, lookOf(e.Name).figure)
+	names := []string{lookIn(area.Place, area.Boss.Name).figure}
+	names = append(names, extras[area.Boss.Name]...)
+	for _, e := range core.FoesOf(area) {
+		names = append(names, lookIn(area.Place, e.Name).figure)
 	}
 	for _, n := range core.NightsOf(area) {
 		for _, e := range append([]core.EnemyKind{n.Champion}, n.Foes...) {
-			if f := lookOf(e.Name).figure; !slices.Contains(names, f) {
+			if f := lookIn(area.Place, e.Name).figure; !slices.Contains(names, f) {
 				names = append(names, f)
 			}
 		}

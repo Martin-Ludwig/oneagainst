@@ -26,6 +26,7 @@ type Profile struct {
 
 	// Material and what the workshop made of it. A gem has the id of its set.
 	Loot  string         `json:"loot,omitempty"` // the set whose pack is still closed
+	Tins  []string       `json:"tins,omitempty"` // the sets of packs that wait behind it
 	Scrap int            `json:"scrap,omitempty"`
 	Hunts map[string]int `json:"hunts,omitempty"` // victories over a boss that still has its rare skill, by area
 	// Nights are the trips to an area since its boss was beaten, see tonight.
@@ -54,10 +55,16 @@ type Profile struct {
 	Achievements []string         `json:"achievements,omitempty"` // earned, as world/key
 	Tallies      map[string]Tally `json:"tallies,omitempty"`      // by world
 
+	Acres Acres `json:"acres,omitzero"` // the free roam
+
 	// What is only counted so far.
 	Boosters  int `json:"boosters,omitempty"`  // packs opened
 	DummyHits int `json:"dummyHits,omitempty"` // moves of the hero that reached the dummy in the training
 	Defeats   int `json:"defeats,omitempty"`   // runs lost, without those that were given up
+
+	LostInARow int      `json:"lostInARow,omitempty"` // of them since the last victory
+	Day        Day      `json:"day"`
+	Evenings   []string `json:"evenings,omitempty"` // what was said on board, by the keys of the lines
 }
 
 // Store keeps the saved game. Every platform brings its own. Empty data is the
@@ -97,7 +104,7 @@ func (p *Profile) Found(set *Set) (owned, all int) { return p.found(set, someday
 // found is the same for the skills that are ready with a lore.
 func (p *Profile) found(set *Set, comes lore) (owned, all int) {
 	for _, s := range Skills {
-		if s.Set == set.ID && s.ready(comes) {
+		if s.Set == set.ID && s.ready(comes) && !s.ChestSkill() {
 			all++
 			if p.Owns(s.ID) {
 				owned++
@@ -122,6 +129,8 @@ func (p *Profile) mend() {
 	if GemOf(p.Loot) == nil {
 		p.Loot, p.Pack = "", nil
 	}
+	p.Tins = slices.DeleteFunc(p.Tins, func(id string) bool { return GemOf(id) == nil })
+	p.Acres.mend()
 	l := p.lore()
 	p.Pack = slices.DeleteFunc(p.Pack, func(id string) bool { return !SkillByID(id).ready(l) }) // to be found later
 	for _, m := range [...]*map[string]int{&p.Scouts, &p.Hunts, &p.Nights, &p.Raw, &p.Gems, &p.Levels, &p.Host} {

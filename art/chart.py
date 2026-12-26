@@ -1,0 +1,241 @@
+"""The star chart: python3 art/chart.py [<file.png> to look at it]
+
+A world is a small round planet, and what stands on its map stands upright on it, all around. The things come from the
+painters of the maps (map.py, map_dusk.py, map_low.py); they are painted anew here, smaller and turned the way they stand.
+A planet that nobody knows yet is only a dark ball of VEILS, so that nothing gives it away.
+
+A new planet is a line in PLANETS and a function that says what grows and stands there. Its place on the chart is in
+Regions (core/content.go).
+
+Writes assets/chart.png and chartart.go. Like on the maps a pixel is two of the screen.
+"""
+import os, sys
+import numpy as np
+from PIL import Image
+import build, map as green, map_dusk as dusk, map_low as low, ship
+from raster import SUN, Canvas, crag, hexc, rot
+from scene import noise
+
+HERE = os.path.dirname(os.path.abspath(__file__)); W, H = 320, 196
+rgb = lambda c: np.array(hexc(c), float)
+NIGHT = rgb('2a2460') / 255                                                   # the color of every shadow out there
+
+
+# ---- things that stand on a ball
+
+def mill():
+    """The windmill, and here its sails belong to it."""
+    c = green.canvas(24, 36); c.hull((0, 8, 0), green.drum(8, 5, 12, 3.4), 'wall'); c.hull((0, 18.4, 0), green.drum(2.6, 4.4, 12, .6), 'roof')
+    for i in range(4):
+        a = np.radians(28 + 90 * i); d, q = np.array([np.cos(a), np.sin(a), 0]), np.array([-np.sin(a), np.cos(a), 0]); at = np.array([0, 17, 6]); c.tube([at, at + d * 13], [.8], 'bark'); c.poly([at + d * 3, at + d * 13, at + d * 13 + q * 4.4, at + d * 3 + q * 4.4], 'enamel', normal=(.3, .4, .8))
+    return green.done(c)
+
+
+def stand(module, make, n, s):
+    """Paints a thing of a map with its foot at n on the ball and s times as large: the picture and where its foot is in it."""
+    n = np.array(n, float); n /= np.linalg.norm(n); v = np.array([0, -.35, 1.]); f = v - (v @ n) * n; f /= np.linalg.norm(f); R = np.stack([np.cross(n, f), n, f], 1)
+
+    def canvas(w, h, yaw=24):
+        q = int(max(w, h) * 2.1 * s) + 10; c = Canvas(q, q, q / 2, q / 2, yaw=0, pitch=0); c.world = R @ rot('y', yaw * .7) * s; c.stretched = True; return c
+    kept = module.canvas, module.Canvas
+    module.canvas, module.Canvas = canvas, lambda w, h, ox, oy, yaw=0, pitch=0: canvas(w, h, yaw)
+    try: out = make()
+    finally: module.canvas, module.Canvas = kept
+    if isinstance(out, tuple): return out
+    return out, out.shape[1] / 2, out.shape[0] / 2
+
+
+def grain(p, size, seed):
+    """Smooth noise in space, 0 to 1, at the points p."""
+    r = np.random.default_rng(seed); g = r.random((24, 24, 24)); out = 0; total = 0
+    for k, a in ((1, 1), (2.1, .5), (4.3, .25)):
+        q = p * k / size + 9; i = np.floor(q).astype(int); t = q - i; t = t * t * (3 - 2 * t); v = 0
+        for c in np.ndindex(2, 2, 2):
+            w = np.prod([t[..., d] if c[d] else 1 - t[..., d] for d in range(3)], axis=0); v = v + w * g[tuple((i[..., d] + c[d]) % 24 for d in range(3))]
+        out = out + a * v; total += a
+    return out / total
+
+
+class Ball:
+    """A planet of radius r. a holds its picture, its middle is at m, m."""
+
+    def __init__(s, r, seed):
+        s.r, s.m = r, r + 30; q = 2 * s.m; yy, xx = np.mgrid[0:q, 0:q] + .5; s.x, s.y = (xx - s.m) / r, -(yy - s.m) / r
+        d = np.hypot(s.x, s.y); s.on = d < 1; s.d = d; z = np.sqrt(np.clip(1 - d * d, 0, 1)); s.n = np.stack([s.x, s.y, z], -1)
+        s.a = np.zeros((q, q, 4)); s.high, s.fine = grain(s.n, .62, seed), grain(s.n, .13, seed + 1); s.things = []
+
+    def near(s, x, y, w):
+        """How close every point is to x, y on the front, 1 to 0."""
+        p = np.array([x, y, np.sqrt(max(1 - x * x - y * y, 0))]); return np.exp(-((1 - s.n @ (p / np.linalg.norm(p))) * 2) / (w * w))
+
+    def paint(s, where, pal):
+        t = s.high * 3 + s.fine * 2.6 - 1.2; pal = np.array([hexc(c) for c in pal], float) / 255; m = where & s.on
+        s.a[m, :3] = pal[np.clip(t.astype(int), 0, len(pal) - 1)][m]; s.a[m, 3] = 1
+
+    def edge(s, where, c, down=1):
+        """A line of color c along the lower edge of an area."""
+        e = where & ~np.roll(where, -down, 0) & s.on; s.a[e, :3] = rgb(c) / 255
+
+    def light(s, k=1.):
+        """Day and night in steps, and air around it on the side of the sun."""
+        d = s.n @ SUN + (s.fine - .5) * .10
+        for lo, hi, day, mix in ((-2, -.30, .30, .55), (-.30, -.05, .46, .42), (-.05, .20, .68, .22), (.20, .72, .92, .0), (.72, 2, 1.10, .0)):
+            m = s.on & (d >= lo) & (d < hi); s.a[m, :3] = np.clip(s.a[m, :3] * (day * (1 - mix)) + NIGHT * mix * (.5 + day * .5), 0, 1)
+        rim = s.on & (s.d > 1 - 1.6 / s.r) & (s.n[..., :2] @ SUN[:2] > .25); s.a[rim, :3] = np.clip(s.a[rim, :3] * .6 + .42 * k, 0, 1)
+
+    def air(s, c):
+        out = ~s.on & (s.d < 1 + 1.2 / s.r); s.a[out] = (*(rgb('120e24') / 255), 1)
+        side = (s.x * SUN[0] + s.y * SUN[1]) / np.maximum(s.d, .1)
+        for lo, hi, a in ((1.2, 2.6, .50), (2.6, 4.4, .24)):
+            m = (s.a[..., 3] == 0) & (s.d < 1 + hi / s.r) & (s.d >= 1 + lo / s.r) & (side > .1); s.a[m] = (*(rgb(c) / 255), a)
+
+    def put(s, module, make, x, y, k, behind=False):
+        """Something at x, y as one sees the ball, k times as large as on its map. On the rim or behind it only its top looks out."""
+        s.things.append((module, make, x, y, k, behind))
+
+    def finish(s, c):
+        todo = []
+        for module, make, x, y, k, behind in s.things:
+            q = np.hypot(x, y); z = np.sqrt(max(1 - q * q, 0)); n = (x / max(q, 1), y / max(q, 1), -.12 if behind else z); img, ox, oy = stand(module, make, n, k)
+            foot = .94 if behind else 1.; todo.append((n[2], n, foot, img, ox, oy))
+        ground = s.a; s.a = np.zeros_like(ground)
+        for z, n, foot, img, ox, oy in sorted((t for t in todo if t[0] < 0), key=lambda t: t[0]): s._stamp(n, foot, img, ox, oy)
+        over = ground[..., 3] > 0; s.a[over] = ground[over]
+        for z, n, foot, img, ox, oy in sorted((t for t in todo if t[0] >= 0), key=lambda t: (t[0], -t[1][1])): s._stamp(n, foot, img, ox, oy)
+        s.air(c); return (np.round(np.clip(s.a, 0, 1) * 255)).astype(np.uint8)
+
+    def _stamp(s, n, foot, img, ox, oy):
+        px, py = s.m + n[0] * s.r * foot, s.m - n[1] * s.r * foot; x0, y0 = int(round(px - ox)), int(round(py - oy)); h, w = img.shape[:2]
+        X0, Y0, X1, Y1 = max(x0, 0), max(y0, 0), min(x0 + w, s.a.shape[1]), min(y0 + h, s.a.shape[0]); p = img[Y0 - y0:Y1 - y0, X0 - x0:X1 - x0]; m = p[..., 3] > 0
+        day = np.clip(.78 + .5 * (np.array(n) @ SUN), .42, 1.04); c = p[..., :3] / 255.; glow = (c.max(-1) > .93) & (c.min(-1) < .75)
+        c = np.where(glow[..., None], c, np.clip(c * day + NIGHT * (1 - min(day, 1)) * .4, 0, 1)); s.a[Y0:Y1, X0:X1][m] = np.concatenate([c, np.ones(c.shape[:2] + (1,))], -1)[m]
+
+
+# ---- the planets
+
+def scatter(s, seed, n, gap, makers, free):
+    """Small things all over, where free says so and nothing else stands."""
+    r = np.random.default_rng(seed); taken = [(x, y, .30) for _, _, x, y, _, _ in s.things]
+    for _ in range(4000):
+        a, q = r.uniform(0, 6.3), np.sqrt(r.random()) * .97; x, y = q * np.cos(a), q * np.sin(a); i, j = int(s.m - y * s.r), int(s.m + x * s.r)
+        kind = free(i, j, x, y)
+        if kind is None or any(np.hypot(x - b, y - c) < max(g, gap) for b, c, g in taken): continue
+        taken.append((x, y, gap)); module, make, k = makers[kind][int(r.integers(len(makers[kind])))]; s.put(module, make, x, y, k)
+        if (n := n - 1) == 0: return
+
+
+def green_world():
+    """Meadows and a sea, the foundry on the left, the towers of Midnight on the night side."""
+    s = Ball(44, 11); land = s.high + .10 * s.near(.1, .2, .9) + .16 * s.near(-.45, -.35, .45) + .2 * s.near(.55, -.3, .4); sea = land < .50
+    s.paint(sea, ('20588c', '2c7898', '48a0b0', '74c8bc')); s.paint(~sea, ('58984c', '6cb050', '88c058', 'a8d068')); wood = (s.near(.05, .55, .36) > .5) & ~sea; s.paint(wood, ('2b6f4c', '3b8450', '529a55', '529a55'))
+    ash = (s.near(-.72, .28, .34) > .5) & ~sea; s.paint(ash, ('604848', '785850', '946c58', 'b08864')); town = (s.near(.86, .16, .36) > .5) & ~sea; s.paint(town, ('242858', '2c3468', '384078', '484c88'))
+    s.edge(~sea, 'ecdca4'); s.edge(~sea, 'd8f4e4', 2); s.light()
+    s.put(green, green.works, -.80, .48, .62); s.put(green, lambda: green.treehouse(1.05), .02, 1, .72); s.put(green, green.tower, .90, .42, .6); s.put(green, mill, -.42, .92, .74); s.put(green, lambda: green.mountain(1, 1.), .52, .88, .52, True); s.put(green, lambda: green.mountain(2, .9), -.62, .82, .5, True)
+    s.put(green, green.house, -.20, .98, .6); s.put(green, lambda: green.chapel(), .40, .93, .55); s.put(green, lambda: green.block(2, 11, 'slate', 'pink'), .99, .14, .62); s.put(green, lambda: green.block(3, 8, 'slate', 'teal'), .97, -.10, .62); s.put(green, lambda: green.block(4, 7), .76, .22, .5)
+    s.put(green, lambda: green.mountain(5, .8), -.99, -.2, .5); s.put(green, lambda: green.house(yaw=-26, w=6), -.99, .08, .55)
+    makers = [[(green, lambda i=i: green.tree(i), .5) for i in range(3)] + [(green, lambda: green.pine(1), .5)], [(green, lambda i=i: green.tree(i, 'deep'), .55) for i in range(3)] + [(green, lambda: green.palm(2), .6)], [(green, lambda: green.rock(3), .5)], [(green, lambda: green.block(21, 4), .5)]]
+    def free(i, j, x, y):
+        if sea[i, j] or sea[i + 3, j] or np.hypot(x + .36, y + .10) < .26 or np.hypot(x - .42, y + .10) < .26 or s.high[i, j] + .8 * s.fine[i, j] < .92 and not wood[i, j]: return None
+        return 1 if wood[i, j] else 2 if ash[i, j] else 3 if town[i, j] else 0
+    scatter(s, 4, 34, .125, makers, free); return s.finish('90e0f0')
+
+
+def long_dusk():
+    """The sun never quite sets here: a desert on the one side, ice on the other, and roofs in between."""
+    s = Ball(32, 23); way = s.x + (s.high - .5) * .9 + s.y * .12; hot, cold = way > .42, way < -.46; mild = ~hot & ~cold; sea = (s.high + .12 * s.near(0, .5, .7) < .42) & mild
+    s.paint(mild, ('5c4c84', '6c5890', '80689c', '9c80ac')); s.paint(hot, ('a04838', 'c46440', 'dc8448', 'f0a860')); s.paint(cold, ('8cb0d4', 'a4c8e4', 'bcdcf0', 'd8f0fc')); s.paint(sea, ('443874', '6c4c8c', 'a86898', 'd890a0'))
+    s.edge(cold, '6c88bc'); s.edge(mild & ~sea, '3c2c5c'); s.light(.8)
+    s.put(dusk, lambda: dusk.opera(), .06, 1, .62); s.put(dusk, dusk.bed, -.68, .73, .6); s.put(dusk, lambda: dusk.berg(1), -.98, .16, .5); s.put(dusk, lambda: dusk.berg(2, .8), -.92, .44, .5, True); s.put(dusk, lambda: dusk.crystal(1), -.96, -.26, .6)
+    for i, (x, y, h) in enumerate(((-.36, .93, 7), (-.24, .97, 10), (.42, .91, 9), (.52, .85, 6))): s.put(dusk, lambda i=i, h=h: dusk.chimneys(i + 1, h), x, y, .56)
+    s.put(dusk, dusk.tent, .93, .36, .62); s.put(dusk, lambda: dusk.wheel(12), .82, .82, .8, True); s.put(dusk, lambda: dusk.tent(.8, 'plum'), .99, .10, .6); s.put(dusk, dusk.belfry, -.12, -.99, .5); s.put(dusk, dusk.lantern, .30, -.96, .8)
+    makers = [[(dusk, lambda i=i: dusk.puff(i), .5) for i in range(3)] + [(dusk, dusk.lantern, .7), (dusk, dusk.soft, .5)], [(dusk, lambda i=i: green.rock(i, 'brick'), .5) for i in range(2)], [(dusk, lambda i=i: dusk.crystal(i, .8), .5) for i in range(2)]]
+    makers[1] = [(green, lambda i=i: green.rock(i, 'brick'), .5) for i in range(3)]
+    def free(i, j, x, y):
+        if sea[i, j] or sea[i + 3, j] or np.hypot(x, y + .12) < .34: return None
+        return 1 if hot[i, j] else 2 if cold[i, j] else 0
+    scatter(s, 7, 18, .22, makers, free); return s.finish('f0a0c0')
+
+
+def low_tide():
+    """A planet with an empty sea: the old shore stands high above it, and a last pool is left in the middle."""
+    s = Ball(36, 37); deep = s.near(-.08, -.10, .80) + (s.high - .5) * .7; floor = deep > .60; step = (deep > .50) & ~floor; pool = s.near(-.02, -.46, .20) + (s.fine - .5) * .3 > .5
+    s.paint(s.on, ('4c8058', '60985c', '80b064', 'a8c474')); s.paint(step, ('c89c7c', 'dcb48c', 'f0d0a0', 'fce4b8')); s.paint(floor, ('b0987c', 'c8b08c', 'dcc89c', 'ecdcb0'))
+    ice = (s.near(.86, .10, .34) > .5); s.paint(ice, ('80a8d0', '9cc4e4', 'b8dcf0', 'd8f4fc')); ripple = floor & (np.abs(np.sin((s.y * 46 + 5 * np.sin(s.x * 6) + 20 * s.high) / 2.4)) < .20); s.a[ripple, :3] *= .87
+    for m, c in ((floor | step, '7c5c58'), (floor, 'a88870')):                 # the edges of the steps, seen from below
+        e = ~m & s.on & (np.roll(m, 1, 0) | np.roll(m, 2, 0)); q = m & (np.roll(~m, 1, 0) | np.roll(~m, 2, 0)) & s.on; s.a[q, :3] = rgb(c) / 255
+    s.paint(pool, ('4498b4', '70bcd4', '78ccd4', 'b8f0ec')); s.light()
+    s.put(low, low.lighthouse, -.62, .78, .70); s.put(low, low.turtle, -.06, 1, .60); s.put(low, lambda: low.crane(1.), .46, .89, .56); s.put(low, low.frozen, .95, .30, .52); s.put(low, lambda: low.boat('storm'), -.95, .30, .56); s.put(low, lambda: low.boat('hull', 1., 24), -.99, -.10, .56)
+    s.put(low, lambda: low.boat('coral', .9, -20), -.44, .12, .52); s.put(low, lambda: low.basin(1), .34, .32, .5); s.put(low, low.tub, -.02, -.52, .46); s.put(low, low.anchor, .44, -.40, .8); s.put(low, lambda: low.mast(26), .96, -.28, .6); s.put(low, lambda: low.mast(20), .87, -.48, .6)
+    for i, (x, y) in enumerate(((.99, -.12), (.93, -.36), (.80, -.60))): s.put(low, lambda i=i: low.cloud(i, .7), x, y, .55)
+    makers = [[(green, lambda i=i: green.tree(i, 'deep'), .55) for i in range(3)] + [(green, lambda: green.pine(1), .55)], [(low, lambda i=i: low.stones(i), .6) for i in range(2)] + [(low, lambda i=i: low.weed(i), .6) for i in range(2)] + [(low, lambda i=i: low.coral(i), .6) for i in (1, 2)], [(low, lambda: low.floe(1), .6)]]
+    def free(i, j, x, y):
+        if step[i, j] or pool[i, j] or np.hypot(x - .02, y + .12) < .22: return None
+        return 2 if ice[i, j] else 1 if floor[i, j] else 0
+    scatter(s, 9, 26, .19, makers, free); return s.finish('a8f0e0')
+
+
+PLANETS = dict(green=green_world, dusk=long_dusk, low=low_tide)
+
+
+# ---- what nobody knows yet, and everything small
+
+def veil(r, seed, extra):
+    """A dark ball. The outline makes one curious and says nothing."""
+    s = Ball(r, seed); s.paint(s.on, ('1c1a40', '222048', '282650', '2e2c5a'))
+    for _ in range(3):                                                        # a few craters or spots
+        g = np.random.default_rng(seed + _); m = s.near(g.uniform(-.6, .6), g.uniform(-.6, .6), g.uniform(.12, .24)) > .5; s.a[m & s.on, :3] *= .8; s.edge(m, '3a3868')
+    d = s.n @ SUN; s.a[s.on & (d > .62), :3] *= 1.35; s.a[s.on & (d < .05), :3] *= .72; rim = s.on & (s.d > 1 - 1.6 / r) & (s.n[..., :2] @ SUN[:2] > .2); s.a[rim, :3] = rgb('6c6ca8') / 255
+    if extra == 'moon': m = np.hypot(s.x + 1.18, s.y - .78) < .2; s.a[m] = (*(rgb('2e2c5a') / 255), 1); s.a[m & (np.hypot(s.x + 1.21, s.y - .75) > .2)] = (*(rgb('6c6ca8') / 255), 1)
+    if extra == 'ring':
+        u, v = s.x * .94 + s.y * .34, -s.x * .34 + s.y * .94; e = np.hypot(u, v * 4.2); m = (e > 1.28) & (e < 1.62) & ((v < 0) | ~s.on); s.a[m] = (*(rgb('3a3868') / 255), 1); s.a[m & (e > 1.52)] = (*(rgb('5c5c98') / 255), 1)
+    s.air('6c6ca8'); s.a[(s.a[..., 3] > 0) & (s.a[..., 3] < 1)] = 0; return np.round(np.clip(s.a, 0, 1) * 255).astype(np.uint8)
+
+
+VEILS = dict(plain=(32, 3, None), large=(36, 21, None), ring=(25, 5, 'ring'), moon=(25, 8, 'moon'), small=(19, 12, None))
+
+
+def vessel():
+    """The Tiebreaker in flight, all in one piece."""
+    img = ship.finish(ship.ship(ship.ORDER, turn=0, legs=False, words=False)); b = build.crop(img); im = Image.fromarray(img[b[1]:b[3], b[0]:b[2]]); k = 44 / im.width
+    a = np.array(im.resize((44, round(im.height * k)), Image.LANCZOS)); a[..., 3] = np.where(a[..., 3] > 110, 255, 0); a[..., :3] = np.clip((a[..., :3].astype(float) - 110) * 1.3 + 122, 0, 255); a = np.pad(a, ((1, 1), (1, 1), (0, 0))); m = a[..., 3] > 0
+    out = ~m & (np.roll(m, 1, 0) | np.roll(m, -1, 0) | np.roll(m, 1, 1) | np.roll(m, -1, 1)); a[out] = (*hexc('181230'), 255); return a
+
+
+def moon():
+    """There were two of them until a bird sold one."""
+    s = Ball(9, 6); s.paint(s.on, ('b0a8c8', 'ccc4d8', 'e8e0e4', 'fff8ec')); m = s.near(-.2, .2, .4) > .5; s.a[m & s.on, :3] *= .84; s.light(); s.air('ffffff'); s.a[s.a[..., 3] < 1] = 0; return np.round(s.a * 255).astype(np.uint8)
+
+
+def sky():
+    """A clear night. The stars are dense where the planets do not lie, and nothing hangs in between."""
+    yy, xx = np.mgrid[0:H, 0:W].astype(float); n = noise(H, W, 90, 3, 5); t = np.clip((yy / H) * 1.6 + (n - .5) * 1.6 + .3, 0, 2.99)
+    pal = np.array([hexc(c) for c in ('0c0a22', '100e2c', '151236')], float); a = pal[t.astype(int)]; r = np.random.default_rng(2)
+    band = np.exp(-((yy - 40 - xx * .42 + (n - .5) * 60) / 26) ** 2)          # the milky way: only many small stars
+    for _ in range(1500):
+        x, y = int(r.integers(W)), int(r.integers(H))
+        if r.random() < .16 + .84 * band[y, x]: a[y, x] = hexc(('3a3868', '4c4a80', '6462a0', '8884c0')[int(r.integers(4) * r.random() + r.random())])
+    for _ in range(64):
+        x, y = int(r.integers(2, W - 2)), int(r.integers(2, H - 2)); c = rgb(('fff4d0', 'd0e4ff', 'ffd0c0')[int(r.integers(3))]); a[y, x] = c
+        if r.random() < .28: a[y - 1:y + 2, x] = c * .55; a[y, x - 1:x + 2] = c * .55; a[y, x] = 255
+    for i, (x, y, q) in enumerate(((8, 190, 1.2), (24, 193, .7), (40, 186, .5), (306, 186, 1.3), (290, 192, .8), (274, 190, .5), (313, 168, .5), (196, 190, .6), (210, 193, .4))):   # broken stone along the edge
+        c = Canvas(40, 40, 20, 20, yaw=20 + 40 * i, pitch=20); c.hull((0, 0, 0), crag(i + 3, 9 * q, 7 * q, 8 * q), 'slate'); img = c.finish(green.MATS, front=1)[0]; m = img[..., 3] > 0
+        for v, u in zip(*np.nonzero(m)):
+            if 0 <= y - 20 + v < H and 0 <= x - 20 + u < W: a[y - 20 + v, x - 20 + u] = img[v, u, :3] * .62
+    return np.dstack([a, np.full((H, W), 255.)]).astype(np.uint8)
+
+
+def main():
+    pics = [('planet', k, f()) for k, f in PLANETS.items()] + [('veil', k, veil(*v)) for k, v in VEILS.items()] + [('', 'chartShip', vessel()), ('', 'chartMoon', moon())]
+    boxes = [build.crop(p) for _, _, p in pics]; at, high = build.pack([(b[2] - b[0], b[3] - b[1]) for b in boxes], W); sheet = np.zeros((H + high, W, 4), np.uint8); sheet[:H] = sky(); rows = []
+    for (kind, name, p), b, (x, y) in zip(pics, boxes, at):
+        w, h = b[2] - b[0], b[3] - b[1]; sheet[H + y:H + y + h, x:x + w] = p[b[1]:b[3], b[0]:b[2]]; rows.append((kind, name, x, H + y, w, h, b[0] - p.shape[1] // 2, b[1] - p.shape[0] // 2))
+    if len(sys.argv) > 1: Image.fromarray(sheet).resize((W * 3, (H + high) * 3), Image.NEAREST).save(sys.argv[1]); return
+    build.save(sheet, 'chart')
+    line = lambda r: '{X: %d, Y: %d, W: %d, H: %d, Left: %d, Top: %d}' % r[2:]
+    go = ['// Code generated by art/chart.py. DO NOT EDIT.', '', 'package main', '', '// The sky of the star chart is painted half as large as it is shown. What moves in', '// front of it lies below it in the same file.', f'const chartSky = {H}', '',
+          '// chartPlanets are the planets, measured from their middles.', 'var chartPlanets = map[string]frame{'] + [f'\t"{r[1]}": {line(r)},' for r in rows if r[0] == 'planet'] + ['}', '',
+          '// chartVeils are the planets that nobody knows.', 'var chartVeils = map[string]frame{'] + [f'\t"{r[1]}": {line(r)},' for r in rows if r[0] == 'veil'] + ['}', ''] + [f'var {r[1]} = frame{line(r)}\n' for r in rows if not r[0]]
+    open(f'{HERE}/../chartart.go', 'w').write('\n'.join(go))
+
+
+if __name__ == '__main__': main()
