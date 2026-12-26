@@ -170,7 +170,7 @@ Dazu gehören Bilder: die Karte (ein Maler wie `art/map_dusk.py`, angemeldet in 
 
 **Finale der dritten Welt:** Jeder große Zug, der trifft, füllt einen von acht Eimern (`TubBuckets`, `tub.go`, Bilder aus `art/buckets.py`). Gemessen: 23 s durchschnittlich, 18 s gut, langsame Spieler gewinnen 40 von 40.
 
-**Bilder der dritten Welt:** Landschaften `art/scene_low.py` mit Material aus `art/tide.py` und Dingen am Rand aus `art/shore.py`, Karte `art/map_low.py`, Standbilder `art/story_low.py`, Symbole des Finales `art/skillicons_puddle.py`. `LOW=<Teil> node art/shots/shoot.js dist/web /tmp/shots art/shots/low.js` geht alles durch.
+**Bilder der dritten Welt:** Landschaften `art/scene_low.py` mit Material aus `art/tide.py` und Dingen am Rand aus `art/shore.py`, Karte `art/map_low.py`, Standbilder `art/story_low.py`, ihre Leute `art/townsfolk.py` (drei Körperformen, jeder mit einem eigenen Ding), Symbole des Finales `art/skillicons_puddle.py`. `LOW=<Teil> node art/shots/shoot.js dist/web /tmp/shots art/shots/low.js` geht alles durch.
 
 **Regeln am Boden (Achtung, ab hier verrät es die vierte Welt):** `Area.Rules` lässt im Kampf Regeln auf den Boden stempeln (`core/stamp.go`, gezeichnet in `rule.go`), sie gelten für beide Kämpfer 6 s lang, danach ist 4 s Pause. Es gibt drei: große Züge treffen halb so hart, derselbe Skill zweimal hintereinander trifft halb so hart (eine Combo zählt als ein Skill), Skills mit Kosten kosten 1 Energie mehr. Ein teurer Zug im perfekten Moment hebt die Regel auf („Objection“). Ein Siegel auf dem Knopf zeigt, welchen Skill die Regel gerade trifft. Rivas Hinweis kommt nur bis zum ersten Einspruch.
 

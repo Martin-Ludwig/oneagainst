@@ -140,15 +140,17 @@ def paint(open_way=False):
     s.a = pick(('4c8058', '60985c', '80b064', 'a8c474'), tone); top = deep < .02                                             # meadows above the old waterline
     step = (deep >= .02) & (deep < .20); s.a[step] = pick(('c89c7c', 'dcb48c', 'f0d0a0', 'fce4b8'), tone)[step]                # the beach that nobody needs
     floor = deep >= .20; edge = (noise(LAND, W, 40, 3, 31) - .5) * 44; near = lambda x, y, r: np.exp(-((xx + edge * .5 - x) ** 2 + ((yy + edge * .3 - y) * 1.15) ** 2) / (r * r))
-    zone = np.stack([np.full((LAND, W), .34), near(148, 58, 44), near(230, 52, 46), near(292, 100, 42), near(216, 150, 42), near(150, 146, 34)]) + (fine - .5) * .2; kind = zone.argmax(0)
+    zone = np.stack([np.full((LAND, W), .34), near(148, 58, 44), near(230, 52, 46), near(292, 100, 42), near(216, 150, 42), near(150, 146, 34)]) + (fine - .5) * .2
+    for i in range(1, 6): zone[i] += (noise(LAND, W, 26, 2, 60 + i) - .5) * .42                                              # or two of them would meet in a straight line
+    kind = zone.argmax(0)
     for i, pal in enumerate((('6c9c7c', '84b084', '9cc08c', 'bcd09c'), ('24584c', '306c50', '408054', '589460'), ('b8907c', 'cca48c', 'e0bc9c', 'f0d0b0'), ('80a8d0', '9cc4e4', 'b8dcf0', 'd8f4fc'), ('48407c', '584c8c', '685c9c', '7c70b0'), ('b0987c', 'c8b08c', 'dcc89c', 'ecdcb0'))): m = (kind == i) & floor; s.a[m] = pick(pal, tone)[m]
     s.a[(np.abs(np.sin((yy + 4 * np.sin(xx / 9) + 26 * n) / 3.6)) < .15) & np.isin(kind, (0, 5)) & floor] *= .88              # ripples that the waves left
     s.a[(np.abs(fine - .5) < .014) & (kind == 3) & floor] = rgb('6c98c8') / 255
     for m, col in ((top, '7c5c58'), (top | step, 'a88870')):                                                                   # the edge of each step, higher where one looks at it
         e = ~m & (np.roll(m, 1, 0) | np.roll(m, 2, 0) | np.roll(m, 3, 0)); e[:4] = False; s.a[e] = rgb(col) / 255; q = m & (np.roll(~m, 1, 0) | np.roll(~m, -1, 0) | np.roll(~m, 1, 1) | np.roll(~m, -1, 1)); s.a[q] = np.minimum(s.a[q] * 1.22 + .04, 1)
     pool = np.hypot((xx - 151) / 21, (yy - 141) / 9) + (fine - .5) * .3 < 1; s.a[pool] = rgb('70bcd4') / 255; rim = pool & np.roll(~pool, 1, 0); s.a[rim] = rgb('c8f4f4') / 255
-    sand, dull = ('fff0c4', 'e4d4f4') if open_way else ('7c8c7c', '5c547c')
-    for r, c in ((4.8, '34405c'), (3.3, sand)):
+    sand, dull = ('fff0c4', 'e4d4f4') if open_way else ('c0ac8c', '5c547c')
+    for r, c in ((5.2, '8c7058'), (3.7, sand)):
         m = np.hypot(xx - path[:, 0][:, None, None], (yy - path[:, 1][:, None, None]) * 1.25).min(0) < r; col = np.broadcast_to(rgb(c) / 255, s.a.shape).copy(); col[kind == 4] = rgb('241c40' if r > 4 else dull) / 255; s.a[m] = col[m]
     import ship
     img = ship.finish(ship.ship(ship.ORDER, turn=0, words=False)); im = green.Image.fromarray(img).resize((img.shape[1] // 5, img.shape[0] // 5), green.Image.BOX); a = np.array(im); a[..., 3] = np.where(a[..., 3] > 120, 255, 0)
@@ -158,10 +160,10 @@ def paint(open_way=False):
     for i, (x, y, h) in enumerate(((204, 136, 26), (232, 132, 32), (218, 126, 36), (246, 150, 22), (192, 148, 20))): T += [(x, y, mast(h, i != 3), 0)]
     for i, (x, y, q) in enumerate(((206, 138, .8), (234, 136, .8), (220, 130, .9), (246, 154, .7), (190, 152, .6), (238, 168, .9), (212, 170, .8))): T.append((x, y, cloud(i, q), .3))
     r = np.random.default_rng(7); pts = []; things = ([weed(i) for i in range(3)] + [coral(1), coral(2), stones(3)], [tree(i, 'deep', .9) for i in range(3)] + [tree(5, 'leaf', .8), anchor()], [stones(i) for i in range(3)] + [basin(7, .45)], [floe(i) for i in range(2)] + [tree(8, 'enamel', .7)], [cloud(i + 9, .4) for i in range(2)], [stones(2), coral(4), weed(4)])
-    clear = dict(shore=20, drydock=24, forest=13, earth=20, frost=16, storm=17, bath=24)
+    groups = noise(LAND, W, 46, 2, 40); clear = dict(shore=20, drydock=24, forest=13, earth=20, frost=16, storm=17, bath=24)
     for _ in range(9000):
         x, y = int(r.integers(5, 315)), int(r.integers(14, 192)); k = kind[y, x]
-        if .0 < deep[y, x] < .26 or dp[y, x] < 9 or any(dp[max(y - q, 0), x] < 8 for q in (6, 12, 18)) or any(np.hypot(x - a, (y - 4 - b) * 1.1) < clear[q] for q, (a, b) in PLACES.items()) or any(np.hypot(x - a, (y - b) * 1.4) < {1: 9, 4: 20, 0: 23}.get(k, 16) for a, b in pts) or any(np.hypot(x - q[0], (y - q[1]) * 1.3) < 14 for q in T if q not in pts and q[3] == .4) or any(np.hypot(x - a, y - b) < 15 for a, b in ((127, 104), (182, 50), (270, 64), (266, 152))): continue
+        if .0 < deep[y, x] < .26 or dp[y, x] < 9 or any(dp[max(y - q, 0), x] < 8 for q in (6, 12, 18)) or any(np.hypot(x - a, (y - 4 - b) * 1.1) < clear[q] for q, (a, b) in PLACES.items()) or any(np.hypot(x - a, (y - b) * 1.4) < {1: 9, 4: 20, 0: 12}.get(k, 16) for a, b in pts) or k == 0 and deep[y, x] >= .02 and groups[y, x] < .60 or any(np.hypot(x - q[0], (y - q[1]) * 1.3) < 14 for q in T if q not in pts and q[3] == .4) or any(np.hypot(x - a, y - b) < 15 for a, b in ((127, 104), (182, 50), (270, 64), (266, 152))): continue
         pts.append((x, y)); T.append((x, y, tree(int(r.integers(9)), 'leaf', .8) if deep[y, x] < .02 else things[k][int(r.integers(len(things[k])))], .35))
     for x, y in ((226, 142), (196, 128)): T.append((x + 14, y - 14, bolt(), 0))
     for x, y, t, d in sorted(T, key=lambda t: t[1]): s.put(t, x, y, d)

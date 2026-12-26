@@ -68,7 +68,7 @@ def town_queue():
     s = meadow(show=lambda x, k: k < .5 or k > .85); show(s, 62, 300, 397, 1)
     people = (('red', 'cream', 'bark'), ('leaf', 'gold', 'silver'), ('navy', 'red', 'bark'), ('coral', 'cream', 'silver'), ('coral', 'gold', 'bark'), ('navy', 'gold', 'silver'), ('red', 'navy', 'bark'))
     s.a[262:270, 604:618] = hx('2c4c8c'); s.a[268:270, 598:606] = hx('1c2c5c')                                       # the cap of somebody far behind
-    for i, (co, h, ha) in enumerate(people): stand(s, folk(co, h, ('cup', None, 'hat', None)[i % 4], .8 if i % 3 == 1 else 1., ha, -34, hatless=i % 4 == 2), 124 + 58 * i, 330 - (i % 2) * 3, 1, shadow=.35)
+    for i, (co, h, ha) in enumerate(people): stand(s, folk(co, h, ('cup', None, 'hat', None)[i % 4], .8 if i % 3 == 1 else 1., ha, -34, hatless=i % 4 == 2, build=('tall', 'round', 'bent')[i % 3], gear=('pail', None, None, 'scarf')[i % 4]), 124 + 58 * i, 330 - (i % 2) * 3, 1, shadow=.35)
     stand(s, figure('hopper', 'idle', 0), 236, 336, 1, shadow=.3); chair(s, 548, 344, 2); stand(s, figure('magpie', 'idle', 0), 548, 336, 1, shadow=.3)
     for x in (182, 414): cake(s, x, 344, 1)
     dark(s, 350, 392, .13); return s
