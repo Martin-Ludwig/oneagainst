@@ -65,6 +65,7 @@ type Profile struct {
 	Boosters  int `json:"boosters,omitempty"`  // packs opened
 	DummyHits int `json:"dummyHits,omitempty"` // moves of the hero that reached the dummy in the training
 	Defeats   int `json:"defeats,omitempty"`   // runs lost, without those that were given up
+	Drifted   int `json:"drifted,omitempty"`   // drifted roads taken, see Fork
 
 	Answers []string `json:"answers,omitempty"` // to what scenes asked, see Slide.Asks
 

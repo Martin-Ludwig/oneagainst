@@ -31,6 +31,7 @@ type Run struct {
 	XP      int           // won
 	RankUp  string        // what the new rank brings, empty if there is none
 	Scouted int           // steps done of the task of the scouts, 0 if it has none
+	Scrap   int           // from the parcels
 	News    []News        // goals reached in this run
 
 	Tide   *Tide   // nil anywhere but on the world that has them
@@ -40,6 +41,9 @@ type Run struct {
 	Turn  int   // grows whenever another enemy steps up within a stage
 	Twist Twist // the surprise of the boss
 	Words Words // before the fight with the boss
+
+	Fork *Fork // the player chooses a road, nil most of the time
+	Road *Road // the one that this fight stands on, nil without a fork before it
 
 	Shake  Shake  // before the first fight
 	Moment Moment // what the heroes do for each other in this fight
@@ -59,6 +63,13 @@ type Run struct {
 	part     *Part       // of the ship, if this run brought it back
 	roam     *Roam       // the trip over the free map that this fight belongs to
 	rush     *Rush       // the same for a row of bosses
+
+	// What the forks need, see next.
+	held    int      // the skill that was selected before
+	parcels []Parcel // in the order of the forks
+	carried []Parcel // those that wait for the victory
+	drifts  int      // drifted roads taken
+	walked  int      // points for the quests, see Road.points
 
 	// For the challenges and achievements.
 	flawless  bool // a fight was won without losing HP
@@ -179,7 +190,11 @@ func (r *Run) layout() {
 		}
 		return
 	}
-	r.setSkills(&r.Hero, &r.Enemy.Fighter)
+	if r.Forking() {
+		r.forkButtons()
+	} else {
+		r.setSkills(&r.Hero, &r.Enemy.Fighter)
+	}
 	if h := r.Hall; h != nil {
 		for i := range r.Buttons {
 			press := r.Buttons[i].Do
@@ -211,7 +226,9 @@ func (r *Run) togglePause() {
 	}
 	r.chosen = r.Selected
 	if r.chosen >= r.Skills { // the button of the pause itself, which would only stop the fight again
-		r.chosen = 0
+		if r.chosen = 0; r.Forking() {
+			r.chosen = roadless
+		}
 	}
 	r.Selected, r.fleeAsks = 0, 0
 }
@@ -279,6 +296,10 @@ func (r *Run) Update(in Input, dt time.Duration) {
 		}
 		r.Shake.Age = r.Shake.Lasts // and the press counts
 	}
+	if r.Forking() && !r.Paused {
+		r.choose(in, dt)
+		return
+	}
 	paused := r.Paused
 	switch {
 	case in.Pause && r.Outcome == Fighting, in.Back && r.Paused:
@@ -325,7 +346,7 @@ func (r *Run) advance(dt time.Duration) {
 			if r.aside != nil {
 				r.nextLittle()
 			} else {
-				r.nextStage()
+				r.next()
 			}
 		}
 		return
@@ -435,6 +456,8 @@ func (r *Run) cleared() {
 		r.levelUp()
 	}
 
+	r.passed()
+
 	if r.Stage < r.Area.Stages {
 		r.gold += r.Area.Gold
 		r.pause = stagePause
@@ -449,6 +472,7 @@ func (r *Run) cleared() {
 	if r.Area.Scoutable() {
 		r.Scouted = r.game.scout(r.Area)
 	}
+	r.deliver()
 	p.Gold += r.gold
 	p.Points += points
 	rank := p.Rank

@@ -95,8 +95,12 @@ func draw(g *core.Game, view *scene, h *hud) {
 // itself.
 func (h *hud) note(g *core.Game) {
 	text, left := g.Note()
-	switch g.Screen.(type) {
-	case *core.Run, *core.Training:
+	switch s := g.Screen.(type) {
+	case *core.Run:
+		if !s.Forking() {
+			return
+		}
+	case *core.Training:
 		return
 	}
 	if text == "" {

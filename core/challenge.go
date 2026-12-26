@@ -408,12 +408,12 @@ func (r *Run) watch(cleared bool) {
 		return
 	}
 	tally := p.Tallies[world.ID]
-	d := deed{foe: cleared, won: r.won(), perfects: r.Hero.Deeds.Perfects - r.perfects, stopped: r.Hero.Deeds.Stopped - r.stopped, loud: r.Hero.Deeds.Loud - r.loud, knocks: r.Hero.Deeds.Knocks - r.knocks, broken: r.Hero.Deeds.Broken - r.broken}
+	d := deed{foe: cleared, won: r.won(), perfects: r.Hero.Deeds.Perfects - r.perfects, stopped: r.Hero.Deeds.Stopped - r.stopped, loud: r.Hero.Deeds.Loud - r.loud, knocks: r.Hero.Deeds.Knocks - r.knocks, broken: r.Hero.Deeds.Broken - r.broken, forks: r.walked}
 	if r.Enemy.Boss {
 		r.bossStops += d.stopped
 	}
 	tally.Perfects += d.perfects
-	r.perfects, r.stopped, r.loud, r.knocks, r.broken = r.Hero.Deeds.Perfects, r.Hero.Deeds.Stopped, r.Hero.Deeds.Loud, r.Hero.Deeds.Knocks, r.Hero.Deeds.Broken
+	r.perfects, r.stopped, r.loud, r.knocks, r.broken, r.walked = r.Hero.Deeds.Perfects, r.Hero.Deeds.Stopped, r.Hero.Deeds.Loud, r.Hero.Deeds.Knocks, r.Hero.Deeds.Broken, 0
 	if cleared {
 		tally.Foes++
 		if r.narrow {

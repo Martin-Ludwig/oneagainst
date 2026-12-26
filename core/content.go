@@ -165,42 +165,50 @@ const (
 	textNeedParts = "Needs %d ship parts"
 
 	// Other worlds and the hosts there.
-	textNeedFinale = "Not before %s"
-	textNeedQuest  = "%s needs a favour"
-	textHostWaits  = "%s has something for you"
-	textHostWants  = "%s: %d of %d %s"
-	TextMoreToCome = "The way goes on in the next update"
-	textFly        = "Fly"
-	textOtherWorld = "Other world"
-	TextFavours    = "Favours"
-	TextStoneWaits = "The trader in Highbough has a stone"
-	textNap        = "Night Mayor: Five more minutes, please."
-	textNote       = "The Diva: I can hold this note all night."
-	textBeLoud     = "Riva: Perfects and big moves are loud."
-	textRivaAsleep = "Riva is asleep"
-	textRivaAwake  = "Riva: I was only resting my good arm."
-	textYawn       = "Madame Hush: I am not tired at all."
-	TextLetSleep   = "Let her sleep"
-	TextGoodNight  = "Good night"
-	textAlmost     = "Madame Hush: Almost."
-	textMirrored   = "Ringmaster: Your left is my right."
-	textTides      = "High tide is fast and low tide hits harder."
-	textWaits      = "Old Stag: This tree waits for low tide."
-	textDrifts     = "Quarry King: My blocks drift at high tide."
-	textKiteSwings = "Old Captain: Swing big and my kite swings back."
-	textKiteRests  = "Old Captain: My kite rests while my beard glows."
-	textObject     = "Riva: To object, land a costly move perfectly."
-	textShorter    = "The Surveyor: You are shorter than I wrote down."
-	textLookAway   = "Miss Beige: Please look somewhere else."
-	textCabinet    = "The Archivist: That cabinet was holding me up."
-	textHouseRules = "Inspector Stamp: House rules apply to both of us."
-	textTwoRules   = "Inspector Stamp: The second rule is on page two."
-	textDry        = "An empty stamp makes no rule."
-	textGone       = "There is a clean square where your friend sat."
-	TextObjection  = "Objection"
-	TextHighTide   = "High tide"
-	TextLowTide    = "Low tide"
-	TextAsleep     = "Hit for %d to wake him"
+	textNeedFinale  = "Not before %s"
+	textNeedQuest   = "%s needs a favour"
+	textHostWaits   = "%s has something for you"
+	textHostWants   = "%s: %d of %d %s"
+	TextFork        = "The road splits"
+	TextEasier      = "Easier foe"
+	TextStronger    = "Stronger foe, more loot"
+	textPickRoad    = "Left or right"
+	TextHealth      = "Health %d of %d"
+	textLunch       = "Lunch, a level"
+	textScrapParcel = "%d scrap if you win"
+	textTip         = "A tip for the scouts if you win"
+	TextMoreToCome  = "The way goes on in the next update"
+	textFly         = "Fly"
+	textOtherWorld  = "Other world"
+	TextFavours     = "Favours"
+	TextStoneWaits  = "The trader in Highbough has a stone"
+	textNap         = "Night Mayor: Five more minutes, please."
+	textNote        = "The Diva: I can hold this note all night."
+	textBeLoud      = "Riva: Perfects and big moves are loud."
+	textRivaAsleep  = "Riva is asleep"
+	textRivaAwake   = "Riva: I was only resting my good arm."
+	textYawn        = "Madame Hush: I am not tired at all."
+	TextLetSleep    = "Let her sleep"
+	TextGoodNight   = "Good night"
+	textAlmost      = "Madame Hush: Almost."
+	textMirrored    = "Ringmaster: Your left is my right."
+	textTides       = "High tide is fast and low tide hits harder."
+	textWaits       = "Old Stag: This tree waits for low tide."
+	textDrifts      = "Quarry King: My blocks drift at high tide."
+	textKiteSwings  = "Old Captain: Swing big and my kite swings back."
+	textKiteRests   = "Old Captain: My kite rests while my beard glows."
+	textObject      = "Riva: To object, land a costly move perfectly."
+	textShorter     = "The Surveyor: You are shorter than I wrote down."
+	textLookAway    = "Miss Beige: Please look somewhere else."
+	textCabinet     = "The Archivist: That cabinet was holding me up."
+	textHouseRules  = "Inspector Stamp: House rules apply to both of us."
+	textTwoRules    = "Inspector Stamp: The second rule is on page two."
+	textDry         = "An empty stamp makes no rule."
+	textGone        = "There is a clean square where your friend sat."
+	TextObjection   = "Objection"
+	TextHighTide    = "High tide"
+	TextLowTide     = "Low tide"
+	TextAsleep      = "Hit for %d to wake him"
 
 	HeroName    = "Tau"
 	PartnerName = "Riva" // only after the first finale, see Profile.Duo
@@ -308,6 +316,10 @@ const (
 	newFactor          = 3 // so many times more often than a double comes a skill that the player has not found
 	doubleParts        = 4 // scrap parts for a double, at least
 	doublePartsMost    = 7
+	driftedHP          = 160 // percent of what the foe has on a cleared road
+	driftedPower       = 140 // the same
+	driftedPoints      = 2   // for those who ask for forks, a cleared road counts one
+	parcelScrap        = 2
 	PartsPerScrap      = 10
 	bossLootStep       = 10 // percent that every victory adds to the chance of the rare skill
 	scrapPerPack       = 3
@@ -517,6 +529,7 @@ var (
 	guideTides   = guideText{"tides", "Tides", "At high tide all bars load faster, and at low tide big moves hit harder."}
 	guideStamps  = guideText{"stamps", "Stamped rules", "A rule on the floor holds for both. To lift it, finish a move early that costs energy."}
 	guideHooks   = guideText{"hooks", "Loadouts", "A hook in the ship holds four skills under one name."}
+	guideForks   = guideText{"forks", "Forks", "A drifted road has a stronger foe and more loot."}
 	guideGems    = guideText{"gems", "Gems", fmt.Sprintf("%d shards of a kind make a gem, which adds a small effect to a piece of equipment.", CutPrice)}
 )
 
@@ -772,6 +785,7 @@ type Area struct {
 	Hall     bool        // it is fought before an audience, see Hall
 	Guests   []EnemyKind // old friends from other areas who fight here as well
 	Rules    []Rule      // that are stamped on the floor there, see Stamps
+	Forks    Forks       // where the road splits, see Fork
 	Opening  Scene       // before the first trip: who waits there and what the fight is about, maybe none
 	Words    []string    // what is said before the first fight with the boss, one line for every press
 
@@ -1036,7 +1050,7 @@ var Parts = finds[:shipParts:shipParts]
 
 // voices are all who speak and are neither a foe nor somebody with a quest. Their names
 // have a color in front of what they say, see Speaker.
-var voices = []string{HeroName, PartnerName, textShip, TextTrader, TextSmith, textScout, "Another", "Baron Magpie", "Children", "Harbour Master", "Lookout", "Madame Hush", "Miller",
+var voices = []string{HeroName, PartnerName, textShip, TextTrader, TextSmith, textScout, "Another", "Baron Magpie", "Children", "Harbour Master", "Lookout", "Emil", "Madame Hush", "Miller",
 	"Admiral Puddle", "Choir Leader", "Keeper", "Swimmer", "Inspector Stamp",
 	"Sign", "Board", "The Old Gavel", "Grandpa Hopper", "Full Bellows", "Oldest Zombie"}
 

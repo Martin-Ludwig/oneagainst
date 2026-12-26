@@ -59,6 +59,10 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 		h.words(r)
 		return
 	}
+	if r.Forking() {
+		h.fork(r)
+		return
+	}
 	h.greeting, h.gallery = r.Intro > 0, r.Hall != nil
 	if r.Hall != nil {
 		view.audience(r.Hall, h)
@@ -86,14 +90,7 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 		show = 1
 	}
 	if r.Fleeing() {
-		confirm := r.Buttons[len(r.Buttons)-1]
-		a := confirm.Area
-		box(float32(a.X), 4, float32(a.W), float32(a.H)-8, with(ink, 0.88))
-		h.corners(core.Rect{X: a.X - 4, Y: 0, W: a.W + 8, H: a.H})
-		h.text(confirm.Label, 320, 24, 4, 0.5, ivory)
-		if h.keys {
-			h.key("B", float32(a.X+a.W), 14)
-		}
+		h.confirm(r.Buttons[len(r.Buttons)-1])
 	} else {
 		h.leave(0.6)
 		if show > 0 && r.Hall == nil {
@@ -140,6 +137,17 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 		h.headline(r)
 	}
 	h.frame(r.ButtonList)
+}
+
+// confirm asks once more before a run is given up.
+func (h *hud) confirm(b core.Button) {
+	a := b.Area
+	box(float32(a.X), 4, float32(a.W), float32(a.H)-8, with(ink, 0.88))
+	h.corners(core.Rect{X: a.X - 4, Y: 0, W: a.W + 8, H: a.H})
+	h.text(b.Label, 320, 24, 4, 0.5, ivory)
+	if h.keys {
+		h.key("B", float32(a.X+a.W), 14)
+	}
 }
 
 // words are said before the fight, on the side of who says them.

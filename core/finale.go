@@ -57,9 +57,9 @@ func FoesOf(s *Set) []EnemyKind {
 	return s.Enemies
 }
 
-// another picks one of the foes, but nobody twice in a row.
-func (r *Run) another(foes []EnemyKind) EnemyKind {
-	others := slices.DeleteFunc(slices.Clone(foes), func(k EnemyKind) bool { return k.Name == r.Enemy.Name })
+// another picks one of the foes, but nobody twice in a row and none of those who are taken.
+func (r *Run) another(foes []EnemyKind, taken ...string) EnemyKind {
+	others := slices.DeleteFunc(slices.Clone(foes), func(k EnemyKind) bool { return k.Name == r.Enemy.Name || slices.Contains(taken, k.Name) })
 	if len(others) == 0 {
 		others = foes
 	}
@@ -70,6 +70,9 @@ func (r *Run) another(foes []EnemyKind) EnemyKind {
 func (r *Run) opponent() EnemyKind {
 	if r.roam != nil {
 		return r.roam.foes[r.Stage-1]
+	}
+	if r.Road != nil {
+		return r.Road.Foe
 	}
 	switch n := r.Night; {
 	case r.Stage == r.Area.Stages:
