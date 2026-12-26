@@ -20,10 +20,10 @@ module.exports = async ({shot, tap, wait, save}) => {
   await see();
   await tap(460, 324); await wait(900); await see();
   if (part === 'land') { await tap(546, 436); await wait(900); await see(); await tap(546, 436); await story(9); return; }
-  if (part === 'map') { for (const p of [[124, 188], [512, 180], [222, 264], [430, 232], [344, 100], [232, 316]]) { await tap(...p); await wait(600); await see(); } await tap(430, 232); await wait(300); await tap(546, 436); await wait(900); await see(); await wait(1600); await see(); return; }
+  if (part === 'map') { for (const p of [[512, 180], [124, 188], [222, 264], [344, 100], [232, 316], [430, 232]]) { await tap(...p); await wait(600); await see(); } await tap(546, 436); await wait(900); await see(); await wait(1600); await see(); return; }
   await tap(...places[part]); await wait(700); await see();
   await tap(546, 436); await wait(1200); await see();
   await tap(530, 430); await wait(1600); await see();
   await story(+process.env.LINES || 0);
-  for (let i = 0; i < (+process.env.HITS || 60); i++) { await tap([70, 207, 433, 570][[0, 2, 0, 1, 0, 3][i % 6]], 400); await wait(300); if (i % 2) await see(); }
+  for (let i = 0; i < (+process.env.HITS || 60); i++) { if (process.env.ROAD) await tap(process.env.ROAD === 'hard' ? 480 : 160, 250); await tap([70, 207, 433, 570][[0, 2, 0, 1, 0, 3][i % 6]], 400); await wait(300); if (i % 2) await see(); }
 };
