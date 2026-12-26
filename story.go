@@ -41,7 +41,11 @@ func (h *hud) story(s *core.Story, view *scene) {
 	}
 
 	if slide.Button != "" {
-		for _, b := range s.Buttons {
+		for i, b := range s.Buttons {
+			if h.keys && i != s.Selected {
+				h.action(b.Label, b.Area, false)
+				continue
+			}
 			h.deed(b)
 		}
 		return
