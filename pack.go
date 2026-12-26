@@ -25,7 +25,7 @@ func (h *hud) pack(g *core.Game, p *core.Pack, view *scene) {
 	}
 
 	gem := core.GemOf(set.ID)
-	if len(p.Skills) == 0 {
+	if len(p.Cards) == 0 {
 		in := smooth(float32(p.Age) / float32(350*time.Millisecond))
 		h.text(core.TextMaterial, 320, 18, 5, 0.5, rl.White)
 		h.shine(320, 210, 460, 420, with(color, 0.8*(1-in)+0.3))
@@ -42,32 +42,37 @@ func (h *hud) pack(g *core.Game, p *core.Pack, view *scene) {
 		return
 	}
 
-	h.text(core.TextNewSkills, 16, 12, 4, 0, rl.White)
+	h.text(core.TextInPack, 16, 12, 4, 0, rl.White)
 	h.scrap(28, 57, 1, rl.White)
-	scrap := fmt.Sprintf("+%d scrap", p.Scrap)
+	scrap := fmt.Sprintf("+%d scrap", p.Scrap+p.PartsScrap)
 	h.text(scrap, 46, 49, 2, 0, ivory)
 	x := 46 + textWidth(scrap, 2) + 26
 	h.rough(gem, x, 57, 1, rl.White)
-	h.text("+"+plural(p.Raw, "shard"), x+18, 49, 2, 0, ivory)
+	shards := "+" + plural(p.Raw, "shard")
+	h.text(shards, x+18, 49, 2, 0, ivory)
+	if p.PartsNow != p.PartsBefore || p.PartsScrap > 0 {
+		h.text(fmt.Sprintf(core.TextParts, p.PartsNow, core.PartsPerScrap), x+18+textWidth(shards, 2)+20, 49, 2, 0, amber)
+	}
 
 	// The skills come out one after the other.
 	const apart = 200 * time.Millisecond
-	for i, s := range p.Skills {
+	for i, c := range p.Cards {
 		in := smooth(float32(p.Age-time.Duration(i)*apart) / float32(350*time.Millisecond))
 		if in <= 0 {
 			continue
 		}
 		a := p.Buttons[i].Area
 		a.Y += int32((1 - in) * 60)
-		h.shine(float32(a.X+a.W/2), float32(a.Y+a.H/2), 400, 420, with(hue(s.Color), 0.8*(1-in)+0.25))
-		h.card(s, p.State(s), a, s == p.Focus)
+		h.shine(float32(a.X+a.W/2), float32(a.Y+a.H/2), 400, 420, with(hue(c.Color), 0.8*(1-in)+0.25))
+		h.card(c, p.State(c.Skill), a, i == p.Focus)
 	}
-	h.describe(&g.Profile, p.Focus, p.State(p.Focus), true)
-	h.equipSkill(p.ButtonList, &g.Profile.Loadout, p.Focus, p.State(p.Focus))
-	if p.State(p.Focus) == core.InUse {
-		h.text(fmt.Sprintf(core.TextInPiece, core.Pieces[core.PieceFor(p.Focus)].Name), 16, 456, 2, 0, gold)
+	s := p.Cards[p.Focus].Skill
+	h.describe(&g.Profile, s, p.State(s), true)
+	h.equipSkill(p.ButtonList, &g.Profile.Loadout, s, p.State(s))
+	if p.State(s) == core.InUse {
+		h.text(fmt.Sprintf(core.TextInPiece, core.Pieces[core.PieceFor(s)].Name), 16, 456, 2, 0, gold)
 	}
-	if b := p.Buttons[len(p.Skills)]; !b.Disabled {
+	if b := p.Buttons[len(p.Cards)]; !b.Disabled {
 		x, y, w, height := float32(b.Area.X), float32(b.Area.Y)+8, float32(b.Area.W)-8, float32(b.Area.H)-16
 		box(x, y, w, height, ivory)
 		h.write(b.Label, x+w/2, y+18, 3, 0.5, 0, ink)
@@ -75,21 +80,21 @@ func (h *hud) pack(g *core.Game, p *core.Pack, view *scene) {
 	h.selection(p.ButtonList)
 }
 
-// card shows a new skill and the piece of equipment that it is for.
-func (h *hud) card(s *core.Skill, state core.Known, a core.Rect, chosen bool) {
+// card shows a skill, new or double, and the piece of equipment that it is for.
+func (h *hud) card(s core.Card, state core.Known, a core.Rect, chosen bool) {
 	x, y := h.slab(a, chosen)
 	mid := x + float32(a.W)/2
-	h.framed(s, 0, mid, y+66, 96, 2, hue(s.Color), rl.White)
+	h.framed(s.Skill, 0, mid, y+66, 96, 2, hue(s.Color), rl.White)
 	if s.Rare() {
 		h.mark("star", mid-76, y+34, 2, solid, gold)
 	}
 	h.text(s.Name, mid, y+128, 2, 0.5, ivory)
-	h.text("For "+pieceNames[core.PieceFor(s)], mid, y+152, 2, 0.5, locked)
-	word := states[state]
-	if s.Rare() && state == core.Found {
-		word += ", rare"
+	h.text("For "+pieceNames[core.PieceFor(s.Skill)], mid, y+152, 2, 0.5, locked)
+	word, color := states[state], stateColors[state]
+	if s.Parts > 0 {
+		word, color = fmt.Sprintf(core.TextDouble, s.Parts), amber
 	}
-	h.text(word, mid, y+178, 2, 0.5, stateColors[state])
+	h.text(word, mid, y+178, 2, 0.5, color)
 }
 
 // action is a button in words, a light one for the usual next step.

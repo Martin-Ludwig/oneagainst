@@ -143,7 +143,10 @@ const (
 	TextInterrupted = "Interrupted"
 	TextResisted    = "Immune"
 	TextPack        = "Booster pack"
-	TextNewSkills   = "New skills"
+	TextInPack      = "You found"
+	TextDouble      = "Double: +%d parts"
+	TextParts       = "%d/%d scrap parts"
+	TextRareSkill   = "Rare skill"
 	TextMaterial    = "Material"
 	TextMaterialFor = "Use it at the ship or at the smith"
 	TextInSkill     = "When you use %s:"
@@ -161,6 +164,7 @@ const (
 	TextNewEffect   = "New effect"
 	TextNewGems     = "Gems"
 	TextFrom        = "Booster packs from %s bring it"
+	TextFromBoss    = "Rare. %s drops it"
 	TextShardsFrom  = "Shards: booster packs from %s"
 
 	TextChallenge   = "Challenge"
@@ -191,14 +195,18 @@ const (
 	fullRun            = 8  // so many fights pay all the rank XP, a shorter run less
 	ScoutSteps         = 3  // runs won or scouts hired until a task is done
 	scoutPriceFactor   = 10 // times the gold per enemy, a little less than a run brings
-	skillsPerPack      = 3
+	skillsPerPack      = 2
+	newFactor          = 3 // so many times more often than a double comes a skill that the player has not found
+	doubleParts        = 4 // scrap parts for a double, at least
+	doublePartsMost    = 7
+	PartsPerScrap      = 10
+	bossLootStep       = 10 // percent that every victory adds to the chance of the rare skill
 	scrapPerPack       = 3
 	rawPerPack         = 1 // of the area's own stone
 	SocketPrice        = 3 // scrap
 	CutPrice           = 2 // raw stones
 	imprintScrap       = 2
 	imprintRaw         = 1 // for a great skill
-	commonWeight       = 5 // so many times more often than a rare skill is a common one drawn
 	noteShown          = 2200 * time.Millisecond
 	packShown          = 900 * time.Millisecond // until everything has come out
 	enemyHPPerStage    = 10
@@ -367,8 +375,14 @@ var (
 	starterSkills  = []string{"basic_jab", "basic_blood", "basic_poison"}
 )
 
-// rareSkills seldom come out of a pack while common ones are left: one
-// great move for each area but the first.
+// packLots is the loot table of the booster packs: how many lots a skill of each kind
+// has. Skills that everybody owns anyway have starterLot.
+var packLots = map[string]int{Auto: 4, Heal: 4, Support: 4, Elite: 2}
+
+const starterLot = 1
+
+// rareSkills are in no pack. The boss of their area drops them: one great move for
+// each area but the first.
 var rareSkills = []string{
 	"fire_sunfall", "wild_croc", "ritual_howl", "clock_spring", "neon_rail",
 }
