@@ -43,6 +43,15 @@ func (p *Profile) lore() lore { return knowing(p.beaten) }
 // for areas still to come.
 func someday() lore { return knowing(func(string) bool { return true }) }
 
+// lore is what can be learned up to the finale of the world. Skills with effects of
+// later worlds do not count for it, so a world that is complete stays complete.
+func (w *World) lore() lore {
+	last := slices.IndexFunc(teachers, func(a Area) bool { return a.ID == w.Finale.ID })
+	return knowing(func(area string) bool {
+		return slices.ContainsFunc(teachers[:last+1], func(a Area) bool { return a.ID == area })
+	})
+}
+
 func (l lore) knows(e Effect) bool { return l[e.Status] && (e.Per == nil || l[e.Per.Status]) }
 
 func (l lore) all(effects []Effect) bool {

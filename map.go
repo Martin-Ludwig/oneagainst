@@ -53,7 +53,16 @@ func (h *hud) worldMap(g *core.Game, m *core.Map, view *scene) {
 
 	rl.DrawRectangleGradientV(0, 0, screenWidth, 72, with(ink, 0.8), with(ink, 0))
 	h.leave(0.9)
-	h.text(m.World.Name, 84, 24, 4, 0, ivory)
+	name := float32(24)
+	if done := p.Completion(m.World); done > 0 {
+		name = 12 // makes room, the sign of Highbough is close
+		c := ivory
+		if done == 100 {
+			c = gold
+		}
+		h.text(fmt.Sprintf(core.TextComplete, done), 84, 46, 2, 0, c)
+	}
+	h.text(m.World.Name, 84, name, 4, 0, ivory)
 	h.wealth(g.Profile)
 	h.mapBar(p, m)
 
