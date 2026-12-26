@@ -38,7 +38,7 @@ const (
 	textTwice        = "Delivered twice: A costly move lands again after 5 s."
 	textRestingHat   = "Night Mayor: I'm only resting my hat."
 	textEarlyWave    = "Quarry Prince: The wave's early, that's cheating."
-	textHadAWindow   = "Quarry Prince: That one had a window."
+	textHadAWindow   = "Quarry Prince: That tower had a window!"
 	textNobodySpills = "Tablecloth: Nobody spills anything on my evening."
 	textAllThree     = "Postmaster Snail: One August, one laugh, one blue."
 	textClosed       = "Postmaster Snail: Closed."
@@ -148,7 +148,7 @@ var yesterdayAreas = []Area{
 			{"perfects", perfectsInARow(14)},
 			{"healthy", winHealthy(90)},
 		}},
-	{Set: setByID("noon"), After: "lane", Quest: "supper_ready", Forks: yesterdayForks("Dry Sand", "Wet Sand", "Riva: The waves bring parcels, the wind does not.", 2, 6, 9),
+	{Set: setByID("noon"), After: "lane", Quest: "supper_ready", Forks: yesterdayForks("Dry Sand", "Wet Sand", "Riva: Parcels wash up where it's wet.", 2, 6, 9),
 		Supplies: 9, Stages: 10, Gold: 38, Opening: noonOpening, Guests: []EnemyKind{freshPie, fallingDrip, loopingBall}, Words: []string{
 			"Quarry Prince: My castle's nearly finished, look.",
 			"Riva: The same wave gets it every noon.",
@@ -166,8 +166,8 @@ var yesterdayAreas = []Area{
 		Supplies: 9, Stages: 10, Gold: 38, Opening: supperOpening, Guests: []EnemyKind{oldSleepwalker, oldLamplighter, lateToast}, Words: []string{
 			"The Tablecloth: Nobody leaves this table tonight.",
 			"Tau: We only want to take our friends home.",
-			"The Tablecloth: When they get up, the evening is over.",
-			"The Tablecloth: So I cover you up as well.",
+			"The Tablecloth: If they get up, my evening is over.",
+			"The Tablecloth: Do stay, dears, I'll tuck you in.",
 			"Riva: One perfect costly pull, and no glass falls.",
 		}, Challenges: []Challenge{
 			{"boss", beatBoss("Tablecloth")},
@@ -245,16 +245,16 @@ var yesterdayNights = map[string][]Night{
 
 // yesterdayTale is what those ask for who want somebody back.
 var yesterdayTale = Tale{
-	{"supper_ready", "Little one", "Tell the big people that supper is ready.", beatFoes(20, "lane"), Reward{Gold: 420, Supplies: 6}, "They came, and they were not big at all."},
-	{"august_hat", "Nana Flake", "My August is in there without a hat.", landCostly(60, "noon"), Reward{Gold: 440, Supplies: 6}, "He is a bit sunburnt, but he is home."},
-	{"free_chair", "Emil", "Please keep the chair next to me free.", winFights(15, "supper"), Reward{Gold: 460, Supplies: 6}, "Nobody sat on it, thank you."},
+	{"supper_ready", "Little one", "Will you tell the big people it's supper?", beatFoes(20, "lane"), Reward{Gold: 420, Supplies: 6}, "Why are the big people so small?"},
+	{"august_hat", "Nana Flake", "My August is in there, lambs, without a hat!", landCostly(60, "noon"), Reward{Gold: 440, Supplies: 6}, "Home again, a bit sunburnt, the poor lamb."},
+	{"free_chair", "Emil", "Please keep the chair next to me free.", winFights(15, "supper"), Reward{Gold: 460, Supplies: 6}, "Still free, I checked, thank you."},
 }
 
 // yesterdaySpots lie on four postcards, and the road is a silver trail.
 var yesterdaySpots = []Spot{
 	{Key: "archway", Name: "Tiebreaker", At: Point{52, 332}},
-	{Key: "busstop", Name: "Bus Stop", At: Point{172, 252}, Way: []Point{{104, 292}}, Host: true, Lines: []string{"Little one: The bus came yesterday, it always does."}, News: []Hearsay{
-		{"closing", "Little one: The bus came today, and it was early."},
+	{Key: "busstop", Name: "Bus Stop", At: Point{172, 252}, Way: []Point{{104, 292}}, Host: true, Lines: []string{"Little one: Why does the bus always come yesterday?"}, News: []Hearsay{
+		{"closing", "Little one: Why was the bus early today?"},
 	}},
 	{Key: "timetable", Name: "Timetable", At: Point{132, 208}, Stop: &Stop{
 		Before: "lane", At: Point{100, 212}, Touch: Point{88, 204}, Gold: 130,
@@ -289,12 +289,12 @@ var yesterdayAchievements = []Achievement{
 
 var yesterdayFinds = []Part{
 	{Key: "torch", Area: "lane", Name: "Torch", Clue: "Night Mayor: Who is Eventide?",
-		Speaker: "Night Mayor", Line: "I am tired now, please take me home."},
+		Speaker: "Night Mayor", Line: "I'm tired now... take me home, please."},
 	{Key: "calendar", Area: "noon", Name: "Calendar with one page", Clue: "On the page: The day before the first case ever.",
-		Speaker: "Quarry Prince", Line: "I want a tomorrow, so take me along.",
+		Speaker: "Quarry Prince", Line: "Take me along, I want a tomorrow!",
 		Before: Scene{Key: "one_page", Slides: []Slide{{Key: "past_lastpage", Lines: []string{"It was lying under the sand."}}}}},
 	{Key: "blotting", Area: "supper", Name: "Blotting paper", Clue: "Emil, back then: I hope he says yes.",
-		Speaker: "Tablecloth", Line: "Get up, but leave one chair free."},
+		Speaker: "Tablecloth", Line: "Up you get, dears, but one chair stays free."},
 }
 
 // yesterdayVisits come after the finds.
@@ -303,7 +303,7 @@ var yesterdayVisits = []Scene{
 		{Key: "stove", Lines: []string{"Riva: Which bowl is yours?", "Tau: The one with the crack, you know that."}},
 	}},
 	{Key: "stopped_writing", After: "supper", Slides: []Slide{
-		{Key: "past_posted", Lines: []string{"Emil: He never came, so I stopped writing."}},
+		{Key: "past_posted", Lines: []string{"Emil: Sorry, I stopped writing when he never came."}},
 	}},
 }
 

@@ -43,7 +43,7 @@ const (
 
 	textTheyClap    = "Emil: Sorry, they clap louder when you repeat."
 	textTooMuch     = "Riva: That was too much applause."
-	textIAmBoth     = "Topiary: I am both at once, please do not look."
+	textIAmBoth     = "Topiary: We are both at once, please don't look."
 	textThisSleeve  = "Twins: This sleeve is mine, and so is that one."
 	textWasThatANo  = "Madam Speaker: Was that a no, did I hear a no?"
 	textTakeAShield = "Neighbour: Take a shield, it worked for my beans."
@@ -57,7 +57,7 @@ const (
 // before. After them he is tired of it.
 var nodsBetter = [...]int{4, 2, 1}
 
-var guideNods = guideText{"nods", "Applause", "In Evenfield the same costly skill twice in a row earns a nod: 15% more for its next use, up to 45%. The fourth nod makes the foe strike hard, another costly skill ends the applause."}
+var guideNods = guideText{"nods", "Applause", "In Evenfield the same costly skill twice in a row earns a nod: 15% more for its next use, up to 45%. The fourth nod makes the foe strike hard, and another costly skill ends the applause."}
 
 // ovation is what every foe there does after one nod too many.
 var ovation = &Skill{ID: "even_ovation", Name: "Standing Ovation", Slot: Free, Color: "#F0C878", Spark: "#FFF8E0", Stages: []Move{
@@ -139,14 +139,14 @@ func evenForks(before []int, easy, hard, line string) Forks {
 var evenAreas = []Area{
 	{Set: setByID("plot"), Forks: evenForks([]int{2, 4, 8}, "Mowed", "Overgrown", "Turnip: Nobody mows where the good parcels are."),
 		Supplies: 9, Stages: 10, Gold: 38, Guests: []EnemyKind{plotHopper, plotGnome}, Hails: []string{
-			"Turnip: Nobody may come in, both sides said so.",
+			"Turnip: Both sides say nobody comes in.",
 			"Tau: And who looks after you?",
 			"Turnip: The rain, it never asked.",
 		}, Words: []string{
-			"Topiary: Both neighbours cut me as they liked.",
-			"Topiary: I am a peacock here and a teapot there.",
+			"Topiary: Each neighbour cut one half of us.",
+			"Topiary: We are a peacock here, a teapot there.",
 			"Riva: We want to see what's behind you.",
-			"Topiary: Nobody may go in, it would be rude.",
+			"Topiary: We both think going in would be rude.",
 			"Tau: Then we'll be rude.",
 		}, Challenges: []Challenge{
 			{"boss", beatBoss("Topiary")},
@@ -165,7 +165,7 @@ var evenAreas = []Area{
 			"Tau: Does your paper say the garden is yours?",
 			"Twins: We would rather not talk about it.",
 			"Riva: Not even with each other?",
-			"Twins: Talking leads to quarrels, so go away.",
+			"Twins: Both of us would like you to go away.",
 		}, Challenges: []Challenge{
 			{"boss", beatBoss("Twins Next Door")},
 			{"sleeve", breakSleeves(3)},
@@ -271,9 +271,9 @@ var evenNights = map[string][]Night{
 
 // evenTale is what those ask for who would never complain.
 var evenTale = Tale{
-	{"tidy_garden", "Neighbour", "Tidy my garden, but do not tell him.", beatFoes(20, "plot"), Reward{Gold: 480, Supplies: 6}, "He asked me to thank you, but not to tell me."},
-	{"ring_once", "Doorbell", "Ring me once, I would never ask.", landCostly(50, "hedge"), Reward{Gold: 500, Supplies: 6}, "That was lovely, and a little bit loud."},
-	{"somebody_wins", "Madam Speaker", "Show them that one can win against somebody.", winFights(15, "hall"), Reward{Gold: 520, Supplies: 6}, "Three members disagreed today, over lunch."},
+	{"tidy_garden", "Neighbour", "Tidy my garden, he mustn't know.", beatFoes(20, "plot"), Reward{Gold: 480, Supplies: 6}, "I'm to thank you, and I'm not to know for what."},
+	{"ring_once", "Doorbell", "One ring would be nice, not that I'd ask.", landCostly(50, "hedge"), Reward{Gold: 500, Supplies: 6}, "Lovely, if a little loud."},
+	{"somebody_wins", "Madam Speaker", "Show them that one can win against somebody.", winFights(15, "hall"), Reward{Gold: 520, Supplies: 6}, "Three members disagreed over lunch, noted."},
 }
 
 // wentTo reports whether there was a trip to the area already.
@@ -292,13 +292,13 @@ var evenSpots = []Spot{
 	}},
 	{Key: "fence", Name: "The Fence", At: Point{432, 320}, Way: []Point{{184, 348}, {320, 344}}, Host: true, Lines: []string{"Neighbour: It's his fence.", "Other neighbour: It's his fence."}, News: []Hearsay{
 		{"gate", "The Surveyor: That fence is crooked, how lovely."},
-		{"gate", "Madam Speaker: The noes have it, and so do I."},
+		{"gate", "Madam Speaker: The noes have it, at last."},
 	}},
 	{Key: "plot", From: "evenship", At: Point{320, 320}, Way: []Point{{184, 348}}},
 	{Key: "curtain", Name: "Window", At: Point{224, 280}, Stop: &Stop{
 		Before: "hedge", At: Point{256, 262}, Touch: Point{256, 262}, Supplies: 5,
 		Hint:  "A curtain is moving",
-		Text:  "Nobody says a word in there.",
+		Text:  "Not a word is spoken in there.",
 		Later: "I disagree, says somebody very softly.", When: wentTo("hedge"),
 	}},
 	{Key: "hedge", From: "plot", At: Point{184, 216}, Way: []Point{{224, 280}}},
@@ -396,6 +396,6 @@ var (
 	}
 	evenMornings = []lineOfDay{
 		{Key: "morning_fair", World: "evenfield", Lines: []string{"Agreeable: I sent some of everything, to be fair."}},
-		{Key: "morning_beans", World: "evenfield", Lines: []string{"Neighbour: Here are beans, and they're straight."}},
+		{Key: "morning_beans", World: "evenfield", Lines: []string{"Neighbour: Some beans for you, all of them straight."}},
 	}
 )
