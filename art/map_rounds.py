@@ -46,14 +46,19 @@ def cave(sings):
     return done(c)
 
 
-def checkered():
-    """A hill under a tablecloth. Somebody is having a very long picnic there."""
-    c = canvas(70, 44, 24); c.blob((0, -4, 0), (25, 17, 17), 'grove')
+def checkered(state=0):
+    """A hill under a tablecloth. state: 0 somebody is having a very long picnic there, 1 a town of ants looks over the edge, 2 both kings have a seat."""
+    c = canvas(70, 52, 24); c.blob((0, -4, 0), (25, 17, 17), 'grove'); top = lambda x, z: -4 + 17 * max(1 - (x / 25) ** 2 - (z / 17) ** 2, 0) ** .5
     for i in range(-5, 6):
         for j in range(-4, 5):
-            x, z = i * 3.4, j * 3; q = 1 - (x / 25) ** 2 - (z / 17) ** 2
-            if q > .32: c.blob((x, -4 + 17 * q ** .5, z), (2.1, .9, 1.9), 'cream' if (i // 2 + j // 2) % 2 else 'candy', new=False)
-    c.hull((2, 16, 0), slab(3, 2, 2.2, .3), 'wood'); c.tube([(-1, 16, 0), (2, 20.6, 0), (5, 16, 0)], [.6], 'wood'); return done(c)
+            x, z = i * 3.4, j * 3
+            if 1 - (x / 25) ** 2 - (z / 17) ** 2 > .32: c.blob((x, top(x, z), z), (2.1, .9, 1.9), 'cream' if (i // 2 + j // 2) % 2 else 'candy', new=False)
+    if not state: c.hull((2, 16, 0), slab(3, 2, 2.2, .3), 'wood'); c.tube([(-1, 16, 0), (2, 20.6, 0), (5, 16, 0)], [.6], 'wood'); return done(c)
+    c.hull((-5, top(-5, -2) + 2, -2), [((0, 1, 0), 3), ((0, -1, 0), 3), ((0, 0, 1), 2.6), ((.7, 0, -.7), 3.4), ((-1, 0, 0), 5)], 'sun'); c.tube([(-8, 16, -2), (-8, 23, -2)], [.5], 'wood'); c.poly([(-8, 23, -2), (-4, 22, -2), (-8, 20, -2)], 'aqua', normal=(0, 0, 1))
+    for x, z, r in ((-13, 3, 2), (-9, 7, 1.7), (-2, 7, 1.8), (-15, -3, 1.7), (3, -6, 1.6)): c.blob((x, top(x, z) + 1.2, z), (r, r * 1.1, r), 'wood')
+    if state == 2: c.blob((9, top(9, 1) + 3, 1), (2.7, 3.6, 2.6), 'coat'); c.blob((9.4, top(9, 1) + 7.6, 1), 2.1, 'cream'); [c.tube([(9.4 + d, top(9, 1) + 9, 1.4), (9.4 + d * 1.3, top(9, 1) + 11.6, 1.4)], [.8, .4], 'white', new=d == -1.6) for d in (-1.6, 0, 1.6)]
+    else: c.hull((9, top(9, 1) + 2, 1), slab(3, 2, 2.2, .3), 'wood'); c.tube([(6, top(9, 1) + 3, 1), (9, top(9, 1) + 7, 1), (12, top(9, 1) + 3, 1)], [.6], 'wood')
+    return done(c)
 
 
 def number():
@@ -89,7 +94,7 @@ def ringed(s, x, y, r, col='b0fcec'):
     yy, xx = np.mgrid[0:LAND, 0:W]; d = np.hypot(xx - x, (yy - y) * 1.9); [s.a.__setitem__(np.abs(d - q) < .75, s.a[np.abs(d - q) < .75] * .35 + rgb(col) / 255 * .65) for q in (r, r - 3.4)]
 
 
-def paint(open_way=True, oven=False, echo=False):
+def paint(open_way=True, oven=False, echo=False, picnic=0):
     yy, xx = np.mgrid[0:LAND, 0:W].astype(float); s = Map(); n, fine, broad = noise(LAND, W, 60, 4, 53), noise(LAND, W, 7, 2, 8), noise(LAND, W, 110, 3, 19); pick = lambda pal, v: np.array([rgb(c) for c in pal], float)[np.clip(v.astype(int), 0, len(pal) - 1)] / 255
     slope = np.gradient(n, axis=0) * 40 + np.gradient(n, axis=1) * 24; s.a = pick(('3c5c58', '547858', '749060', '9cac68', 'c8c47c', 'ecd898'), 2.6 - slope * 1.2 + fine * 1.3 + broad * 1.7 - .9)
     fields = np.floor((xx + 14 * n) / 22) * 7 + np.floor((yy * 1.3 + 12 * broad) / 20) * 13; f = (np.sin(fields * 3.7) > .55) & (n > .42); s.a[f] = pick(('b08850', 'd0a45c', 'ecc878'), 1.5 + np.sin((xx + yy * .5) * 1.6) + fine)[f]           # stubble, in rows
@@ -103,11 +108,11 @@ def paint(open_way=True, oven=False, echo=False):
         q = curve(p); e = ds(q); done_ = oven if k == 'corner' else echo
         for r, c in ((4.8, '5c4850'), (3.4, 'fff0c8' if open_way else 'b89878')): s.a[e < r] = rgb(c) / 255
         for x, y in q[8::11]: s.a[int(y):int(y) + 1, int(x):int(x) + 2] = rgb('d8a860') / 255
-    for p, k in ((LOOP[2:4], .5), (LOOP[7:9], .5)): q = curve(p); e = ds(q); m = (e < 4.2); s.a[m] = s.a[m] * .62                                                          # not open yet
+    for p, k in ((LOOP[2:4], .5), (LOOP[7:9], .5))[1 if picnic else 0:]: q = curve(p); e = ds(q); m = (e < 4.2); s.a[m] = s.a[m] * .62                                                          # not open yet
     for q in STOPS.values(): ringed(s, *q, 8.5)
     import ship
     img = ship.finish(ship.ship(ship.ORDER, turn=0, words=False)); im = green.Image.fromarray(img).resize((img.shape[1] // 5, img.shape[0] // 5), green.Image.BOX); a = np.array(im); a[..., 3] = np.where(a[..., 3] > 120, 255, 0); m = a[..., 3] > 0; rim = m & ~(np.roll(m, 1, 0) & np.roll(m, -1, 0) & np.roll(m, 1, 1) & np.roll(m, -1, 1)); a[rim, :3] = rgb('2c2440')
-    T = [(158, 116, (a, 30, (176 - 14) // 5), .3), (60, 104, bakery(oven), .4), (256, 92, cave(echo), .4), (174, 44, checkered(), .3), (112, 160, number(), .4), (206, 90, hill(echo), .3), (272, 140, bridge(), .3)]
+    T = [(158, 116, (a, 30, (176 - 14) // 5), .3), (60, 104, bakery(oven), .4), (256, 92, cave(echo), .4), (174, 44, checkered(picnic), .3), (112, 160, number(), .4), (206, 90, hill(echo), .3), (272, 140, bridge(), .3)]
     fixed = [(x, y) for x, y, *_ in T] + [(191, 127)]
     if not oven: T.append((184, 126, crate('oven'), .4))
     if not echo: T.append((198, 128, crate('echo'), .4))

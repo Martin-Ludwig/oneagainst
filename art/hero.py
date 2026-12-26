@@ -44,6 +44,12 @@ def patches(s):
     if s.p.get('holder'):                                            # quilted, with a loop, and scorched at one corner
         v = V(-4.6 * (1 + .2 * fl) - 1.4, -7.6, 8.4); n = np.array([-.35, 0, 1.]) / 1.06; one(s.pel + v, n, 4.4, 4.4, 'pad', 6, np.eye(3)); o = s.pel + v + n * 1.8; u = np.array([1, 0, .35]) / 1.06; q = lambda x, y: o + u * x + V(0, y, 0)
         [s.line(q(x, -3.6), q(x, 3.6), hexc('b48c68')) for x in (-1.6, 1.6)]; [s.line(q(-3.6, y), q(3.6, y), hexc('b48c68')) for y in (-1.6, 1.6)]; c.blob(q(3, -3.2) - n * .7, (2.3, 2.2, 1.2), 'scorch'); c.tube([q(-4, 4), q(-5.4, 6.4), q(-3, 5)], [.7], 'pad')
+    if s.p.get('picnic'):                                            # a corner of a tablecloth with a stain of plum jam, in front on the hem, where the basket rested
+        o = s.pel + V(6.2 * (1 + .2 * fl), -6.6, 6.2 * (1 + .1 * fl)); n = V(.62, .05, 1.) / 1.18; u = V(1, 0, -.62) / 1.18; one(o, n, 3.7, 4.0, 'linen', -5, np.eye(3)); q = lambda i, j, k=2.0: o + n * k + u * i * .95 + V(0, j * .95, 0)
+        for i in range(-3, 4):
+            for j in range(-3, 4):
+                if ((i + 4) // 2 + (j + 4) // 2) % 2: s.line(q(i, j), q(i + .4, j), hexc('f08ca8'))
+        for i, j in ((0, -1), (1, -1), (-1, 0), (0, 0), (1, 0), (2, 0), (0, 1), (1, 1), (1, -2)): s.line(q(i, j, 2.2), q(i + .4, j, 2.2), hexc('643088'))
     for t, m, a in ((.45, 'moss', 20), (1.35, 'night', -10)):
         el = s.elbow; at = lerp(s.sh[1], el, t) if t < 1 else lerp(el, s.hands[1], t - 1); o = at + s.Tw @ V(.4, .4, 2.4)
         if t < 1 and s.p.get('knitted'):                             # white wool from Whitecap, and a single red stitch in it
@@ -185,6 +191,7 @@ def draw_spade(p): return rig.render(p | dict(long=True, patch=True, cloth='half
 def draw_knit(p): return rig.render(p | dict(long=True, patch=True, cloth='half', spade=True, knitted=True), BUILD, PATCH, dress)
 def draw_holder(p): return rig.render(p | dict(long=True, patch=True, cloth='half', spade=True, knitted=True, holder=True), BUILD, PATCH | {'pad': (R('8c6450', 'c4987c', 'f0d4a8', 'fff0d0'), .1, .1), 'scorch': (R('201418', '3c2428', '5c3c34'), 0, 0)}, dress)
 def draw_skies(p): return rig.render(p | dict(long=True, patch=True, cloth='half', spade=True, knitted=True, holder=True, skies=True), BUILD, PATCH | {'pad': (R('8c6450', 'c4987c', 'f0d4a8', 'fff0d0'), .1, .1), 'scorch': (R('201418', '3c2428', '5c3c34'), 0, 0), 'blue': (R('1c50c0', '2468d8', '2c80ec', '50a0f8'), 0, 0), 'almost': (R('58425a', '765f76', '8a7888', 'a79fa0'), 0, 0)}, dress)
+def draw_picnic(p): return rig.render(p | dict(long=True, patch=True, cloth='half', spade=True, knitted=True, holder=True, skies=True, picnic=True), BUILD, PATCH | {'linen': (R('b87890', 'e0b4bc', 'fce8e0', 'fffaf0'), 0, .1), 'pad': (R('8c6450', 'c4987c', 'f0d4a8', 'fff0d0'), .1, .1), 'scorch': (R('201418', '3c2428', '5c3c34'), 0, 0), 'blue': (R('1c50c0', '2468d8', '2c80ec', '50a0f8'), 0, 0), 'almost': (R('58425a', '765f76', '8a7888', 'a79fa0'), 0, 0)}, dress)
 def draw_daybreak(p): return rig.render(p | dict(long=True, glass=True), BUILD, DAYBREAK, dress)
 
 

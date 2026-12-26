@@ -25,7 +25,7 @@ PICNIC = WINTER | {
     'grass':  (R('1c4c3c', '3c8048', '78b454', 'b8dc74', 'f0f8b0'), .1, .06),
     'cheese': (R('9c5c1c', 'dc9c2c', 'fccc4c', 'ffe88c', 'fffcd0'), .2, .08),
     'loaf':   (R('5c2c18', '9c5828', 'd49044', 'f4c47c', 'ffecb8'), .2, .06),
-    'fallen': (R('1c2038', '3c4868', '6c84a4', 'acc8d8', 'f0fcff'), .9, .05),        # the crumb of a falling star
+    'fallen': (R('141830', '2c3858', '4c6484', '7c9cb8', 'd4f0fc'), .8, -.03),        # the crumb of a falling star
 }
 
 
@@ -127,3 +127,22 @@ def basket(c, o, R, full=True):
 
 
 LOADS = dict(biscuit=biscuit, jar=jar, basket=basket)
+
+
+# ---------------------------------------------------------------- small things
+
+def starcrumb(c, o, k=1., glow=True):
+    """The crumb of a falling star: as small as a nut and as heavy as an anvil. It has the holes of bread, and there is light in them."""
+    o = np.array(o, float); F = facing(c); c.hull(o, crag(12, 7.8 * k, 6.4 * k, 6.8 * k, 13, .3), 'fallen')
+    for x, y, r in ((-2.6, 1.8, 1.5), (2.4, 2.8, 1.1), (1.6, -1.6, 1.7), (-3, -2.6, 1.)):
+        for i in np.arange(-r, r + .1, .5):
+            for j in np.arange(-r, r + .1, .5):
+                if i * i + j * j <= r * r: c.mark(o + F @ np.array([(x + i) * k, (y + j) * k, 6.6 * k]), hexc('fff0a0') if i * i + j * j < r * r * .35 else hexc('f0b040'), 9)
+
+
+def star(c, o, R):
+    """As a load it is the smallest one, and his legs say what it weighs."""
+    starcrumb(c, np.array(o, float) + (0, 6, 0)); return 13
+
+
+LOADS['star'] = star

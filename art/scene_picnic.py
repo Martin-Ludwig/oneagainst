@@ -132,7 +132,7 @@ def floor_hill(g):
     pick, u, v = g['pick'], g['u'], g['v']; f = 5 * (noise(g['h'] * 3, g['w'], 90, 3, 5)[::3] - .5); a, b = np.floor((u + f) / 30).astype(int) % 2, np.floor((v + f) / 24).astype(int) % 2; k = a + b; thread = (np.floor(u * 1.4) + np.floor(v * 1.4)) % 2
     fold = np.exp(-(((u + .5 * v + 150) / 5) ** 2)) + np.exp(-(((u - .3 * v - 210) / 6) ** 2)); t = .60 + .15 * (g['fine'] - .5) + .10 * g['pool'] - .22 * fold; img = np.where((k == 2)[..., None], pick(t, 'c4849c', 'd898a8', 'ecb0ba', 'f4c0c6', 'f8ccce'), np.where((k == 1)[..., None], pick(t, 'd4a4b0', 'e8bcc4', 'f4d0d2', 'fadcda', 'fce4e0'), pick(t, 'd8c0c4', 'ecd8d8', 'f8ece4', 'fcf4ea', 'fffaf0'))); img = img * (1 - .025 * thread)[..., None]
     s = noise(g['h'] * 3, g['w'], 34, 4, 61)[::3]; d = np.hypot((u + 96) / 44, (v - 62) / 15) + .5 * (s - .5); m = d < 1; img[m] = img[m] * .50 + C('6c4080') * .42; e = (d > .90) & (d < 1); img[e] = img[e] * .7 + C('402050') * .20                                     # it has soaked in long ago and is darker at its edge
-    q = np.abs(u - 4 - 9 * np.sin(v / 34)); n, n2 = noise(g['h'] * 3, g['w'], 4, 2, 71)[::3], noise(g['h'] * 3, g['w'], 3, 2, 72)[::3]; m = (q < 15) & (n > .30 + .022 * (q - 6).clip(0)); img[m] = pick(.3 + .9 * (n2 - .2), 'c08c60', 'dcb078', 'f0d098', 'fce8bc')[m]; m = (np.abs(q - 15.4) < 1.6) & (n2 > .38); img[m] = C('a87048')        # Main Street, all the way up to the town hall
+    q = np.abs(u - 4 - 9 * np.sin(v / 34)); n, n2 = noise(g['h'] * 3, g['w'], 4, 2, 71)[::3], noise(g['h'] * 3, g['w'], 3, 2, 72)[::3]; m = (q < 15) & (n > .30 + .022 * (q - 6).clip(0)); img[m] = pick(.3 + .9 * (n2 - .2), 'd4b890', 'e4cca4', 'f4e2bc', 'fff4d8')[m]; m = (np.abs(q - 15.4) < 1.6) & (n2 > .38); img[m] = C('c4a47c')        # Main Street, all the way up to the town hall
     r = np.random.default_rng(8); far = np.zeros(u.shape, bool)
     for i in range(120): x, y, z = r.uniform(-260, 260), 26 + 230 * r.random() ** 1.6, r.uniform(1, 2.6); q = np.hypot(u - x, (v - y) * .8) < z; img[q] = C(('e8c07c', 'fce0a8', 'c89048')[i % 3]); q = np.hypot(u - x - 1, (v - y - 2) * .8) < z * .6
     return img
@@ -167,9 +167,14 @@ def drift():
     save('hill_drift', clamp(a[..., :3]), a[..., 3], scale=2, quant=5, colours=64)
 
 
+def ground(place):
+    """The cloth stays pale up to the edge of the picture: red belongs to the scarf."""
+    keep = low.PLACES[place]; low.PLACES[place] = (*keep[:2], 'bcb0bc' if place == 'hill' else '587c68', *keep[3:]); low.ground(place); low.PLACES[place] = keep
+
+
 if __name__ == '__main__':
     for t in [a for a in sys.argv[1:]] or ['far', 'mid', 'ground', 'near', 'rays', 'drift']:
         if t == 'far': far_hill()
         elif t == 'drift': drift()
+        elif t == 'ground': ground('hill'); ground('hill_tall')
         else: getattr(low, t)('hill')
-        if t == 'ground': low.ground('hill_tall')

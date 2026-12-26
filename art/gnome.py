@@ -37,4 +37,6 @@ def draw(p):
 
 def frames():
     look = (-30, -30, 0, 34, 34, 0)                          # is anybody there?
-    return moves(REST, reach=22, top=38, low=9, step=11, jump=6, idle=lambda t: dict(turn=look[int(t * 6 + .01)], squash=1., lean=3))
+    F = moves(REST, reach=22, top=38, low=9, step=11, jump=6, idle=lambda t: dict(turn=look[int(t * 6 + .01)], squash=1., lean=3))
+    F['frozen'] = [REST | dict(lean=-5, footN=(13, 8, 9), footF=(0, 0, -5), handN=(12, 20, 21), handF=(13, 27, -15), aimN=114., nod=-4, turn=t, sway=-.7) for t in (-30, -30, -8)]             # somebody has looked: in the middle of a step, and only the eyes dare to move
+    return F

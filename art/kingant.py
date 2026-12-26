@@ -5,13 +5,13 @@ from picnic import *
 
 SIZE = W, H, OX, OY = 190, 170, 95, 12
 REST = BASE | dict(handN=(12, 14, 9), handF=(13, 16, -9), load='', lift=1., tip=0., under='', crumbs=0., cup=1., crownless=0.)
-CUP, DEEP, HEAVY = 20., dict(biscuit=1., jar=4., basket=8.), dict(biscuit=0., jar=5., basket=10.)
+CUP, DEEP = 16., dict(biscuit=1., jar=4., basket=8., star=9.)
 
 
 def draw(p):
-    f = Figure(p, SIZE, 1.12, yaw=30, pitch=8); c = f.c; base = np.array([f.o[0] * .0, CUP if p['cup'] else 0, 0]); p['cup'] and beaker(c)
+    f = Figure(p, SIZE, 1., yaw=30, pitch=8); c = f.c; base = np.array([f.o[0] * .0, CUP if p['cup'] else 0, 0]); p['cup'] and beaker(c, h=CUP)
     if p['under']: return buried(f, p, base)
-    load = p['load']; deep = DEEP.get(load, 0) * p['lift']; shake = .7 * np.sin(p['phase'] * 12.566) if load == 'basket' and p['lift'] > .6 else 0.
+    load = p['load']; deep = DEEP.get(load, 0) * p['lift']; shake = .7 * np.sin(p['phase'] * 12.566) if load in ('basket', 'star') and p['lift'] > .6 else 0.
     o = base + (f.o[0], max(f.o[1], 0), 0); body = lambda v: o + f.T @ (np.array(v, float) * (f.w, f.q, f.w)) - (0, deep, 0) + (shake, 0, 0)
     # behind: his abdomen with its rings
     R0 = f.T @ rot('z', 24); g = body((-10.5, 11.6, 0)); c.blob(g, (9.4, 7.2, 7.4), 'ant', R=R0); [ring(c, g + R0 @ np.array([x, 0, 0]), R0 @ (0, 1, 0), R0 @ (0, 0, 1), r, .7, 'limb', 21) for x, r in ((-4, 6.7), (0, 7.4), (4, 6.8))]; c.blob(body((-2.4, 11.4, 0)), 2.5, 'limb')
@@ -22,7 +22,7 @@ def draw(p):
     c.blob(body((1.4, 13.6, 0)), (5.8, 5.8, 5.2), 'ant', R=f.T @ rot('z', 50)); c.blob(body((3.6, 18, 0)), (3.6, 4, 3.6), 'ant', R=f.T, new=False)
     F = f.T @ rot('y', -14 + p['turn']) @ rot('z', -p['nod'] - (12 if load and p['lift'] > .4 else 0)); hd = body((6.4, 23.4, 0)); h = lambda v: hd + F @ np.array(v, float)
     c.blob(hd, (7.2, 6.6, 7), 'ant', R=F); face(c, h, F, p['eyes'], 1.02, p['mouth'] * 2); feelers(c, h, p['sway'], .75 if load and p['lift'] > .4 else .1 + .5 * (p['eyes'] == 'shut'))
-    if load == 'basket' and p['lift'] > .6: [c.blob(h(v), .9, 'glass') for v in ((-3, 9, 9), (3, 11, 10))]                 # it is a little hard for him, too
+    if load in ('basket', 'star') and p['lift'] > .6: [c.blob(h(v), .9, 'glass') for v in ((-3, 9, 9), (3, 11, 10))]                 # it is a little hard for him, too
     # a crown of yellow paper, cut with scissors. Under a load it bends
     if not p['crownless']:
         bent = .55 if load and p['lift'] > .7 else 1.; n = 7
@@ -32,7 +32,7 @@ def draw(p):
     # what he carries, and both hands under it
     hands = [o + np.array(p['handN'], float), o + np.array(p['handF'], float)]
     if load:
-        l = p['lift']; low = np.array([24., 0, 10.]) + base; high = body((2.6, 23.4 + 7 + 5.2, 0)); q = lerp(low, high, l) + (6 * np.sin(l * np.pi), 0, 0); T = rot('z', -p['tip'] - p['lean'] * .2 + shake * 2); LOADS[load](c, q, T); w = dict(biscuit=6, jar=8.6, basket=15)[load]; F0 = facing(c); hands = [q + T @ (F0[:, 0] * -w * -1 + F0[:, 2] * 5 + (0, .6, 0)), q + T @ (F0[:, 0] * -w + F0[:, 2] * 5 + (0, .6, 0))]
+        l = p['lift']; low = np.array([24., 0, 10.]) + base; high = body((2.6, 23.4 + 7 + 5.2, 0)); q = lerp(low, high, l) + (6 * np.sin(l * np.pi), 0, 0); T = rot('z', -p['tip'] - p['lean'] * .2 + shake * 2); LOADS[load](c, q, T); w = dict(biscuit=6, jar=8.6, basket=15, star=5)[load]; F0 = facing(c); hands = [q + T @ (F0[:, 0] * -w * -1 + F0[:, 2] * 5 + (0, .6, 0)), q + T @ (F0[:, 0] * -w + F0[:, 2] * 5 + (0, .6, 0))]
     for i, s in enumerate((1, -1)):
         a = body((3.6, 17, 4 * s)); e, b = ik(a, hands[i], 11, 12, (.2, -.6, 1. * s)) if not load else (lerp(a, hands[i], .5) + facing(c)[:, 0] * (3 if i == 0 else -9) + facing(c)[:, 2] * 5, hands[i]); c.tube([a, e, b], [1.9, 1.7, 1.4], 'limb'); c.blob(b, 2, 'ant')
     if p['crumbs']: crumb(c, hands[0] + (0, 3, 1), (4.6, 4, 4.2), 5)
@@ -61,6 +61,6 @@ def frames():
     for load in LOADS: F[load] = [go(load, 1., i, squash=1., lean=2., nod=0.) for i in range(6)]
     F['raise'] = [go('biscuit', l, lean=10 * (1 - l)) for l in (0., .35, .7, 1.)]
     F['final'] = [go('basket', 1., lean=-8, tip=-10, eyes='fierce', mouth=1), F['stab'][0] | dict(lean=26, load=''), F['stab'][0] | dict(lean=22, load='')]
-    for load in LOADS: F['under_' + load] = [REST | dict(under=load, lift=l, phase=q) for l, q in ((1., 0.), (.0, .25), (.4, .5), (0., .75))]
+    for load in ('biscuit', 'jar', 'basket'): F['under_' + load] = [REST | dict(under=load, lift=l, phase=q) for l, q in ((1., 0.), (.0, .25), (.4, .5), (0., .75))]
     F['down'] = [F['under_basket'][1], REST | dict(crownless=0., eyes='shut', lean=10, nod=14, squash=.86, sleep=.1), REST | dict(eyes='shut', lean=10, nod=16, squash=.86, sleep=.45)]
     return F

@@ -110,6 +110,7 @@ LIDS = {
     'square': ('3c3410 6c5c18 a88c24 dcb838 f4dc6c fff8c0', R('5c1820 94282c d43840 f8705c ffc0a8 fff0e8')),
     'alley': ('2c2830 48424c 6c6470 948c94 bcb4b4 e8e0d8', R('5c1018 a01c24 e03038 ff6858 ffb09c ffece0')),
     'office': ('0c2428 183c3c 2c6054 549074 9ccca0 dcf4d0', BRASS),
+    'picnic': ('7c4460 a86484 d08ca0 ecb0bc f8ccd0 fff0ec', R('5c3418 8c5c28 c08c40 e4bc68 f8e0a0 fffce0')),
     '': ('2a2c34 444850 646a72 868e94 aab2b4 dce2e0', TIN),
 }
 
@@ -225,7 +226,15 @@ def stamped(u, v):
     return 'f4ecd0', [((r < 12) & (r > 10) | (r < 8.6) & (r > 7.6), 'c83040'), (box, 'f4ecd0'), (box & ((abs(y) > 2.8) | (abs(u) > 10.2)), 'c83040'), ((abs(y) < 1.2) & (abs(u) < 8.4) & ((u + 40) % 4 < 2.6), 'c83040')]
 
 
-STICKERS = {'square': ruler, 'alley': bucket, 'office': stamped, 'basic': hopper, 'fire': flame, 'wild': paw, 'ritual': bell, 'clockwork': cog, 'neon': bolt, 'shadow': nightcap, 'illusion': mask, 'mesmer': bubble, 'forest': mushroom, 'earth': shovel, 'frost': flake, 'storm': umbrella, '': smile}
+def carrier(u, v):
+    """An ant below a basket that is larger than itself."""
+    legs = np.zeros(u.shape, bool)
+    for a, k, b in (((-3, 6), (-6, 4), (-9, 11)), ((-1, 6), (-1, 4), (-3, 11)), ((1, 6), (3, 4), (3, 11)), ((3, 6), (7, 4), (9, 11)), ((5, 5), (8, 2), (7, -2)), ((-4, 5), (-8, 2), (-7, -2))): legs |= seg(u, v, a, k, .8) | seg(u, v, k, b, .8)
+    pot = (abs(u) < 10.4 - (v + 9) * .20) & (v > -9) & (v < -1.4); weave = pot & (((u + 40) // 2.6 + (v + 40) // 2) % 2 < 1); arch = (abs(np.hypot(u / 9.4, (v + 9) / 5) - 1) < .16) & (v < -8)
+    return 'f4d870', [(arch, '80502c'), (pot, 'b87c3c'), (weave, '80502c'), ((abs(v + 9) < 1) & (abs(u) < 11), '80502c'), (legs, '30204c'), (oval(u, v, -6, 5.6, 4.4, 2.9), '30204c'), (oval(u, v, 0, 5.4, 2.6, 2.1), '30204c'), (oval(u, v, 5, 4.4, 3, 2.7), '30204c'), (oval(u, v, 6, 3.8, .9, 1), 'ffffff')]
+
+
+STICKERS = {'picnic': carrier, 'square': ruler, 'alley': bucket, 'office': stamped, 'basic': hopper, 'fire': flame, 'wild': paw, 'ritual': bell, 'clockwork': cog, 'neon': bolt, 'shadow': nightcap, 'illusion': mask, 'mesmer': bubble, 'forest': mushroom, 'earth': shovel, 'frost': flake, 'storm': umbrella, '': smile}
 
 
 def lid(name):
@@ -238,6 +247,7 @@ def lid(name):
     v = light(h, .2) + .07 * grain + .10 * (step(x * .5 - y, -40, 110) - .5)
     on = d > 0; s.put(on, paint, v)
     sheen = on & (d > 22) & (abs(x - 1.1 * y - 178) < 7) | on & (d > 22) & (abs(x - 1.1 * y - 194) < 2.4); s.put(sheen, paint, v + .13)
+    if name == 'picnic': q = (x // 15 % 2 + y // 15 % 2); s.put(on & (q == 0), R('8c6c80 bca0ac e4ccd0 f8e8e4 fff8f0 ffffff'), v + .06); s.put(on & (q == 2), paint, v - .13)          # it is a tablecloth, too
     s.put(on & (d < 2.4), rim, light(h, .3) + .05)
     chips = on & (d < 5.2) & (noise(H, W, 9, 2, 21) > .66); s.put(chips, TIN, light(h, .2) + .06)          # the lacquer has come off
     r = np.random.default_rng(9)
