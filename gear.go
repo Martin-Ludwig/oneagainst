@@ -99,6 +99,11 @@ func (h *hud) equipment(g *core.Game, e *core.Equipment, view *scene) {
 	view.drawMenu(0.3, nil)
 	p := &g.Profile
 	h.worn(p, e.Loadout(), e.Slot, e.Buttons)
+	if e.Smith { // he also takes gold
+		h.mark("coin", 38, 126, 3, solid, gold)
+		h.text(strconv.Itoa(p.Gold), 38, 132, 2, 0.5, ivory)
+		h.text("Gold", 38, 150, 2, 0.5, locked)
+	}
 
 	piece, s := core.Pieces[e.Slot], p.View(core.SkillByID(e.Loadout()[e.Slot]))
 	light := rl.ColorLerp(hue(s.Color), rl.White, 0.3)

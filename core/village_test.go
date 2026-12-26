@@ -1,6 +1,7 @@
 package core
 
 import (
+	"fmt"
 	"slices"
 	"strings"
 	"testing"
@@ -41,21 +42,80 @@ func TestTheTraderSells(t *testing.T) {
 		t.Error("choosing something buys it")
 	}
 	tap(t, g, textBuyThis)
-	tap(t, g, "Amber")
-	tap(t, g, textBuyThis)
 	p := &g.Profile
-	if p.Supplies != 1 || p.Scrap != 1 || p.Raw["basic"] != 1 || p.Gold != 100-SupplyPrice-ScrapPrice-50 {
-		t.Errorf("%d supplies, %d scrap, %d shards, %d gold", p.Supplies, p.Scrap, p.Raw["basic"], p.Gold)
+	if p.Supplies != 1 || p.Scrap != 1 || p.Gold != 100-SupplyPrice-ScrapPrice {
+		t.Errorf("%d supplies, %d scrap, %d gold", p.Supplies, p.Scrap, p.Gold)
+	}
+	p.Gold = 0
+	tap(t, g, TextSell)
+	if p.Scrap != 0 || p.Gold != ScrapSale {
+		t.Errorf("sold: %d scrap, %d gold", p.Scrap, p.Gold)
+	}
+	tap(t, g, TextSell)
+	if note, _ := g.Note(); p.Scrap != 0 || p.Gold != ScrapSale || note != textNoneLeft {
+		t.Errorf("sold nothing: %d scrap, %d gold, %q", p.Scrap, p.Gold, note)
 	}
 	tap(t, g, textBuyThis)
-	if note, _ := g.Note(); p.Raw["basic"] != 1 || !strings.Contains(note, "50 gold") {
-		t.Errorf("without enough gold: %d shards, %q", p.Raw["basic"], note)
+	if note, _ := g.Note(); p.Scrap != 0 || note != fmt.Sprintf(textNeedGold, ScrapPrice) {
+		t.Errorf("without enough gold: %d scrap, %q", p.Scrap, note)
 	}
-	p.Gold = 1000
-	tap(t, g, "Opal")
-	tap(t, g, textBuyThis)
-	if note, _ := g.Note(); p.Raw["neon"] != 0 || !strings.Contains(note, "Neon Alley") {
-		t.Errorf("shards of a shut area are for sale: %q", note)
+}
+
+// The first act has no gems, so nobody sells shards there, not even to those who
+// have finished it. Later there are the shards of the gems one can make.
+func TestShardsAreForSaleWithTheirGem(t *testing.T) {
+	g := NewGame(Options{})
+	p := &g.Profile
+	p.Rank = 9
+	for i := range Areas {
+		p.Challenges = append(p.Challenges, Areas[i].ID+"/"+bossKey)
+	}
+	p.Challenges = append(p.Challenges, firstLight.ID+"/"+bossKey)
+	if all := p.goods(); len(all) != 2 {
+		t.Errorf("%d goods without gems: %+v", len(all), all)
+	}
+	openGems(t)
+	Gems[0].After = ""
+	all := p.goods()
+	if len(all) != 1+len(Gems) || slices.ContainsFunc(all, func(good Good) bool { return good.Gem == &Gems[0] }) {
+		t.Errorf("%d goods with all gems but one", len(all))
+	}
+}
+
+// Gold cannot be made of gold: neither by buying scrap nor by sending scouts for it,
+// even if a tin holds only doubles.
+func TestSellingScrapIsNoGoldMine(t *testing.T) {
+	if ScrapSale >= ScrapPrice {
+		t.Errorf("sells for %d and buys for %d", ScrapPrice, ScrapSale)
+	}
+	for _, a := range Areas {
+		tenths := scrapPerPack*PartsPerScrap + skillsPerPack*doublePartsMost
+		if pays, costs := tenths*ScrapSale/PartsPerScrap, ScoutSteps*ScoutPrice(a); pays >= costs {
+			t.Errorf("%s: scouts cost %d gold and bring scrap for %d", a.Place, costs, pays)
+		}
+	}
+}
+
+// A great skill needs a shard, which cannot be bought. The game says where it comes
+// from, and the next tin has it.
+func TestGreatSkillsCanDoWithoutTheTrader(t *testing.T) {
+	for _, id := range rareSkills {
+		s := SkillByID(id)
+		if s.Kind() != Elite || GemOf(s.Set) == nil {
+			continue
+		}
+		g := NewGame(Options{})
+		p := &g.Profile
+		p.graduate()
+		p.Skills, p.Scrap = append(p.Skills, id), imprintScrap
+		b, ok := g.equipButton(s, false, actionArea, func() {})
+		if !ok || !b.Disabled || !strings.Contains(b.Why, setByID(s.Set).Place) {
+			t.Errorf("%s without a shard: %+v", s.Name, b)
+		}
+		p.gather(s.Set)
+		if b, _ = g.equipButton(s, false, actionArea, func() {}); b.Disabled {
+			t.Errorf("%s: a tin is not enough, %s", s.Name, b.Why)
+		}
 	}
 }
 
