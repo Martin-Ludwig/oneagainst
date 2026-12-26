@@ -60,11 +60,17 @@ NIGHTS = [(112, 24, 30), (262, 22, 26), (308, 26, 28), (536, 24, 30)]       # mi
 def cut(img):
     """What the Night Mayor does all day. Everything lies on pixels as big as those of the picture in the game."""
     img = img.copy(); H = len(img); yy, xx = np.mgrid[0:H, 0:W]; yy, xx = yy // 2 * 2 - 30, xx // 2 * 2 - 40; r = np.random.default_rng(12)
-    for x, y, w, h in CUTS:
-        glow = np.exp(-(np.maximum(np.abs(xx - x - w / 2) - w / 2, 0) ** 2 + np.maximum(np.abs(yy - y - h / 2) - h / 2, 0) ** 2) / 260); img = clamp(img + glow[..., None] * .16 * C('ff9c60'))
-        m = (xx >= x) & (xx < x + w) & (yy >= y) & (yy < y + h); img[m] = ramp((yy - y) / h, [(0, 'd87c60'), (.5, 'e89c70'), (1, 'f4c08c')])[m]
-        img[m & ((yy < y + 4) | (xx < x + 4))] = C('8c4c64')                                                # the sky is as thick as a blanket
-        img[(xx >= x - 2) & (xx < x + w + 2) & (yy >= y - 2) & (yy < y + h + 2) & ~m] = C('1c1640')
+    for n, (x, y, w, h) in enumerate(CUTS):
+        whole = img.copy(); glow = np.exp(-(np.maximum(np.abs(xx - x - w / 2) - w / 2, 0) ** 2 + np.maximum(np.abs(yy - y - h / 2) - h / 2, 0) ** 2) / 260); img = clamp(img + glow[..., None] * .16 * C('ff9c60'))
+        rough = lambda along: 2 * r.choice(3, 400, p=(.62, .28, .10))[np.clip(along, 0, 799) // 2]          # scissors never cut quite straight
+        m = (xx >= x + rough(yy)) & (xx < x + w - rough(yy)) & (yy >= y + rough(xx)) & (yy < y + h - rough(xx)); img[m] = ramp((yy - y) / h, [(0, 'd87c60'), (.5, 'e89c70'), (1, 'f4c08c')])[m]
+        img[m & ~(np.roll(m, 2, 0) & np.roll(m, 2, 1))] = C('8c4c64')                                      # the sky is as thick as a blanket
+        right = n != 1; u, v = (x + w - xx - 2 if right else xx - x), yy - y; size = 16                     # a corner that folds over and shows the back of the sky
+        lap = (u >= 0) & (v >= 0) & (u + v < 2 * size) & (np.maximum(u, v) < size); img[lap & (u + v < size)] = whole[lap & (u + v < size)]; fold = lap & (u + v >= size); img[fold] = C('6474b8'); img[fold & (u + v < size + 4)] = C('98a4dc'); img[fold & (np.maximum(u, v) >= size - 2)] = C('3c4684')
+        for a, side in ((.3, -1), (.68, 1), (.46, 0)):                                                       # stars that lost their other half
+            at = m & ((xx == x + int(a * w) // 2 * 2) if side else (yy == y + int(a * h) // 2 * 2)); q = np.argwhere(at); by, bx = (q[q[:, 0].argmin()] - (2, 0)) if side < 0 else (q[q[:, 0].argmax()] + (1, 0)) if side else (q[q[:, 1].argmin()] - (0, 2)) if right else (q[q[:, 1].argmax()] + (0, 1))
+            by, bx = by // 2 * 2, bx // 2 * 2; img[by:by + 2, bx:bx + 2] = C('fffce8')
+            for d in (-2, 2): yy0, xx0 = (by, bx + d) if side else (by + d, bx); img[yy0:yy0 + 2, xx0:xx0 + 2] = C('b8a8dc')
     x, y, w, h = CUTS[1]; k = (yy - y - h) / 18; m = (k >= 0) & (k < 1) & (xx >= x + 6 * k) & (xx < x + w + 8 * k); img[m] = C('242a70'); img[m & ((k < .12) | (k > .88))] = C('5868b4')           # this one still hangs by its lower edge
     line = lambda x: 100 + 26 * (1 - ((x - 320) / 250) ** 2); at = np.round(line(xx) / 2) * 2; img[(yy == at) & (xx > 60) & (xx < 580)] = C('8c7898')
     for x, w, h in NIGHTS:
