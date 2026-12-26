@@ -71,6 +71,7 @@ Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, e
 | 53 | Neue Schrift mit Klein- und Großbuchstaben (neu: `art/font.py`, `art/fonts/`, `letters.go`, `assets/font.png`; `hud.go`, `art/ui.py`, `art/ship.py`, kleine Abstände in den Bildschirmen) | Projekt, `claude/project-thread-sv9x8l` | fertig 26.12.2026, 0.51.0 |
 | 54 | Code-Review, Fehlersuche und Aufräumen im ganzen Code. Zuerst das, woran niemand arbeitet: `core/` ohne `run.go`, `input.go`, `town.go` und Inhalte, dann `web/`, Speichern, Eingabe. Dateien aus 44, 52 und 53 zuletzt und nur mit kleinen Änderungen | Projekt, `claude/project-thread-mpee2a` | belegt 26.12.2026 |
 | 55 | App-Icon mit Tau und Riva statt des Platzhalters (neu: `art/icon.py`; `web/icons/`, `web/manifest.webmanifest`, `web/index.html`) | Projekt, `claude/project-thread-ufux7z` | fertig 26.12.2026, 0.50.1 |
+| 56 | Artwork zur Story: Zeichenwerkzeug und 14 große Bilder zu Akt 1, nichts davon im Spiel (neu: `art/artwork/`) | Projekt, `claude/project-thread-i66saf` | fertig 26.12.2026, ohne Release |
 
 Höchstens zwei Gebiete gleichzeitig. Aufgabe 1 zuerst, denn jedes weitere Gebiet macht den Start sonst schwerer.
 
