@@ -137,7 +137,7 @@ Im Doc offen, so umgesetzt:
 
 **Eine neue Welt (seit 0.46.0)** ist fast nur Inhalt. Eine Zeile in `Worlds` (`core/content.go`) nennt:
 
-- `After` (das Finale, nach dem man hinfliegen kann), `Arrival` (Szene beim ersten Flug), `Meeting` und `Ending` (vor und nach dem Finale), `Aims` (Sätze über das Ziel).
+- `After` (das Finale, nach dem man hinfliegen kann), `Rank` (der Rang, den es außerdem braucht, siehe „Balance“; mit der Simulation messen), `Arrival` (Szene beim ersten Flug), `Meeting` und `Ending` (vor und nach dem Finale), `Aims` (Sätze über das Ziel).
 - `Host`: Aufträge einer Person, die die Gebiete nacheinander öffnen, statt des Rangs. Auch verlorene Läufe zählen. Der Ort dieser Person hat `Spot.Host`.
 - `Spots` und `Paths`: die Karte. `Soon` sperrt einen Ort bis zum nächsten Update. So kann ein Akt in Schritten erscheinen, ohne dass jemand feststeckt. Ein leeres `Finale` ist erlaubt, solange die Welt nicht fertig ist.
 
@@ -260,6 +260,11 @@ Dazu gehören Bilder: die Karte (ein Maler wie `art/map_dusk.py`, angemeldet in 
 
 ### Balance
 
+- **Rang als Bedingung für jeden Akt (seit 0.57.0, Vorgabe):** Zum Finale davor kommt für jede weitere Welt ein Rang dazu (`World.Rank`): Welt 2 Rang 6, Welt 3 Rang 8, danach empfohlen 11 und 13. Er wird am Schiff geprüft, beim ersten Flug (`Profile.MayFly`), nie mitten in einem Akt. Wer einmal dort war, darf immer wieder hin.
+  - Erfahrung bringen gewonnene Läufe (im Schnitt rund 90), Quests am Brett 30 (`questXP`) und Quests, die ein Gebiet öffnen, 60 (`hostXP`). Für die Truhe im Free Roam sind 250 vorgesehen (`chestXP`), der Prototyp zahlt noch nichts aus.
+  - Ab Rang 5 kostet jeder Rang gleich viel (300, `rankXPLater`). Vorher stieg der Preis bis 1050, also auf über elf Läufe, und mit vielen Akten wäre der Rang eine Mauer geworden. Der erste Akt behält seine Kurve, wird aber durch Quests bis zu drei Läufe kürzer.
+  - Gemessen (`go test ./core -run Pace -search -v`, spielt jetzt alle Akte, je 40 Spieler): Vor Welt 2 fehlen durchschnittlichen Spielern 2 Läufe, mit Quests 1, langsamen 5 oder 3 (höchstens 10). Vor Welt 3 fehlt durchschnittlichen nichts, langsamen im Schnitt weniger als ein Lauf (höchstens 3). Am Ende von Welt 3 haben sie Rang 12 oder 10.
+  - Alte Spielstände werden einmal auf den Rang gehoben, den ihre offenen Welten brauchen (`catchUp`), damit sich nichts schließt.
 - Seit 0.43.1 kommt jeder Rang einen Lauf früher (Vorgabe): Rang 2 kostet 65 statt 150 Erfahrung, jeder weitere wie bisher 125 mehr. Durchschnittliche Spieler brauchen für den ersten Akt 14 statt 18 Läufe und kämpfen 18 statt 23 Minuten, langsame 21 statt 25 Läufe und 40 statt 48 Minuten. Skills finden sie bis dahin gut 6 statt gut 8. Alte Spielstände steigen beim Laden auf, wenn ihre Erfahrung schon reicht.
 - Seit 0.43.0 ist die Kurve glatter. Siege mit den ersten Skills in 60 Läufen, langsame Spieler: 60, 53, 48, 46, 27, 22 (vorher 60, 59, 37, 30, 27, 22). Durchschnittliche gewinnen weiter überall. Der ganze Akt dauert für sie wie vorher 18 Läufe, für langsame 25 statt 38, und davon gehen 5 statt 17 verloren (`go test ./core -run Pace -search -v`).
 - Solange man Burn nicht kennt, schlagen die Gegner der Cinder Works 30 % härter zu (`Area.Cold`), weil ihre Skills ohne Burn schwach sind.

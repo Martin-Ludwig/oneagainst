@@ -11,6 +11,7 @@ func landed(t *testing.T) *Game {
 	g := complete(firstLight.Parts)
 	g.Profile.Challenges = append(g.Profile.Challenges, "dawn/"+bossKey)
 	g.Profile.Seen = []string{"visit", "shadow", "magpie", "ending"}
+	g.Profile.Rank = Worlds[1].Rank
 	g.goHome()
 	return g
 }

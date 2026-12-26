@@ -307,7 +307,11 @@ const (
 	NewsShown          = 2400 * time.Millisecond
 	rankXPBase         = 65 // one good run
 	rankXPPerRank      = 125
-	rankXPMax          = 1050
+	rankXPLater        = 300 // from the last rank of the first world on, about four runs
+	lastGreenRank      = 5
+	questXP            = 30  // rank experience for a quest on the board
+	hostXP             = 60  // for one that opens an area
+	chestXP            = 250 // for the chest of the free roam, once that is more than a prototype
 )
 
 // How long a gem rests after it worked.
@@ -463,7 +467,7 @@ var guideFights = []guideText{
 // guideTravel explain everything around the fights.
 var guideTravel = []guideText{
 	{"trip", "Trip", "You keep the gold and the experience of a trip only if you beat the boss."},
-	{"rank", "Rank", "Every trip you win brings experience, and new ranks open new areas."},
+	{"rank", "Rank", "Trips you win and quests bring experience, and new ranks open new places."},
 	{"gold", "Gold", "It pays for supplies, for scouts and for the people of the village."},
 	{"supplies", "Supplies", "A trip into any area but the first one costs some."},
 	{"gear", "Equipment", "Each of the four pieces holds one skill and helps you a little."},
@@ -1548,7 +1552,7 @@ var Worlds = []World{
 		{Key: "skills", Name: "Collector", Text: "Find every skill of this world", count: skillsFound},
 		{Key: "challenges", Name: "Nothing Left", Text: "Finish every challenge of this world", count: challengesDone},
 	}},
-	{ID: "dusk", Name: "Long Dusk", Areas: duskAreas, Finale: goodNight, Spots: duskSpots, After: "dawn", Arrival: duskArrival, Meeting: lullaby, Ending: twoBowls, Host: Tale{
+	{ID: "dusk", Name: "Long Dusk", Areas: duskAreas, Finale: goodNight, Spots: duskSpots, After: "dawn", Rank: 6, Arrival: duskArrival, Meeting: lullaby, Ending: twoBowls, Host: Tale{
 		{"thieves", "Harbour Master", "Put the thieves on my roof to bed.", beatFoes(30, "shadow"), Reward{Gold: 100, Supplies: 4}, "They fell asleep in my hammock, so I made pancakes."},
 		{"laughter", "Harbour Master", "Ask the fair who stole my bell.", beatFoes(30, "illusion"), Reward{Gold: 120, Supplies: 4}, "The children drew me somebody in slippers."},
 		{"slippers", "Harbour Master", "Get my bell out of the opera.", beLoud(150, "mesmer"), Reward{Gold: 140, Supplies: 4}, "Somebody put my bell in a jam jar with a label."},
@@ -1565,7 +1569,7 @@ var Worlds = []World{
 		{Key: "skills", Name: "Full Pillowcase", Text: "Find every skill of this world", count: skillsFound},
 		{Key: "challenges", Name: "Wide Awake", Text: "Finish every challenge of this world", count: challengesDone},
 	}},
-	{ID: "low", Name: "Low Tide", Areas: lowAreas, Finale: bathTime, Spots: lowSpots, After: "hush", Arrival: lowArrival, Meeting: bathMeeting, Ending: bathEnding, Tides: true, Host: Tale{
+	{ID: "low", Name: "Low Tide", Areas: lowAreas, Finale: bathTime, Spots: lowSpots, After: "hush", Rank: 8, Arrival: lowArrival, Meeting: bathMeeting, Ending: bathEnding, Tides: true, Host: Tale{
 		{"nets", "Keeper", "Look whether the forest has any water.", beatFoes(30, "forest"), Reward{Gold: 120, Supplies: 4}, "It has none, but my old nets are full of birds."},
 		{"dinner", "Keeper", "Knock at low tide and say dinner is ready.", knock(90, "earth"), Reward{Gold: 140, Supplies: 4}, "He asked me what dinner is."},
 		{"ferry", "Keeper", "See how my old ferry is doing in the ice.", beatFoes(30, "frost"), Reward{Gold: 160, Supplies: 5}, "She is well, and she still looks elegant."},

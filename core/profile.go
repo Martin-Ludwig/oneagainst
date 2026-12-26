@@ -11,7 +11,8 @@ import (
 // Profile is everything that stays between runs.
 type Profile struct {
 	Rank       int            `json:"rank"`
-	XP         int            `json:"xp"` // towards the next rank
+	XP         int            `json:"xp"`               // towards the next rank
+	Ranked     bool           `json:"ranked,omitempty"` // saved since worlds need a rank, see catchUp
 	Gold       int            `json:"gold"`
 	Supplies   int            `json:"supplies"`
 	Points     int            `json:"points"` // talent points, spent on upgrades later
@@ -67,9 +68,13 @@ type Store interface {
 	Aside([]byte) error // keeps data that cannot be read, so that saving does not destroy it
 }
 
-// NextRankXP is the experience needed to leave the current rank.
+// NextRankXP is the experience needed to leave the current rank. After the first world it
+// stays the same, so that every later act can ask for a rank.
 func (p *Profile) NextRankXP() int {
-	return min(rankXPBase+(p.Rank-1)*rankXPPerRank, rankXPMax)
+	if p.Rank >= lastGreenRank {
+		return rankXPLater
+	}
+	return rankXPBase + (p.Rank-1)*rankXPPerRank
 }
 
 func (p *Profile) addXP(xp int) {
@@ -108,6 +113,7 @@ func (p *Profile) mend() {
 	unknown := func(id string) bool { return SkillByID(id) == nil }
 	p.Skills = slices.DeleteFunc(p.Skills, unknown)
 	p.addXP(0) // the ranks may have become cheaper
+	p.catchUp()
 	p.learn()
 	p.Pack = slices.DeleteFunc(p.Pack, unknown)
 	if p.Loot == "" && len(p.Pack) > 0 { // from before there was material
@@ -179,6 +185,9 @@ func (p *Profile) risen(from int) string {
 			open = append(open, a.Place)
 		}
 	}
+	if w := p.Ahead(); w != nil && w.Rank > from && w.Rank <= p.Rank {
+		open = append(open, w.Name)
+	}
 	switch {
 	case p.Rank == from:
 		return ""
@@ -189,9 +198,12 @@ func (p *Profile) risen(from int) string {
 }
 
 // Waits tells what to do where the story of a world cannot go on yet, because all bosses
-// of the open areas are beaten and the next one needs a higher rank or a quest. It is
-// empty otherwise.
+// of the open areas are beaten and the next one, or the next world, needs a higher rank or
+// a quest. It is empty otherwise.
 func (p *Profile) Waits(w *World) string {
+	if ahead := p.shutAhead(w); ahead != nil {
+		return fmt.Sprintf(textRankOpens, ahead.Rank, ahead.Name)
+	}
 	next, q := 0, p.hosts(w)
 	for _, a := range w.Areas {
 		switch {
