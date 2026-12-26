@@ -66,6 +66,8 @@ type Profile struct {
 	DummyHits int `json:"dummyHits,omitempty"` // moves of the hero that reached the dummy in the training
 	Defeats   int `json:"defeats,omitempty"`   // runs lost, without those that were given up
 
+	Answers []string `json:"answers,omitempty"` // to what scenes asked, see Slide.Asks
+
 	LostInARow int      `json:"lostInARow,omitempty"` // of them since the last victory
 	Day        Day      `json:"day"`
 	Evenings   []string `json:"evenings,omitempty"` // what was said on board, by the keys of the lines

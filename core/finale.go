@@ -114,6 +114,51 @@ var bathTime = Area{
 	},
 }
 
+// nowServing is the clearing where the story began, with everybody in a queue around it.
+var nowServing = Area{
+	Set: &Set{
+		ID: "ring", Name: "Now Serving 400", Place: "Now Serving 400", Color: "#E0484C", Spark: "#FFE8B0",
+		Boss: inspector,
+	},
+	After: "office", Quest: "numbers", Stages: 1, Gold: 9, Duel: true, Alone: true,
+	Won: "Case 400 is won", Lost: "Your number will be called again.",
+	Words: []string{
+		"Inspector Stamp: The other side has no champion.",
+		"Inspector Stamp: So I will take that place.",
+		"Inspector Stamp: If I win, I pack this world tonight.",
+		"Tau: And if I win, you unpack it.",
+		"Riva: Win it, please.",
+	},
+	Challenges: []Challenge{
+		{bossKey, Goal{"Beat " + inspector.Name, (*Run).won, noStatus}},
+		{"lawful", Goal{"Win without an objection", func(r *Run) bool { return r.won() && r.Hero.Deeds.Objections == 0 }, noStatus}},
+		{"approved", stopBoss(2, "Interrupt Approved twice")},
+		{"time", winWithin(25 * time.Second)},
+		{"healthy", winHealthy(60)},
+	},
+}
+
+// preview shows what waits for a later version, for trying it out:
+//
+//	go run -ldflags "-X oneagainst/core.preview=1" .
+//
+// The finale of the fourth world comes together with the world after it. Then openRing
+// moves into Worlds and this goes away.
+var preview string
+
+func init() {
+	if preview != "" {
+		openRing()
+	}
+}
+
+// openRing opens the finale of the fourth world.
+func openRing() {
+	w := &Worlds[3]
+	w.Finale, w.Meeting, w.Ending = nowServing, caseMeeting, verdict
+	w.spot(nowServing.ID).Soon = false
+}
+
 // Buckets are how many the town has filled from the tub: one for every big move that
 // hits. They change nothing in the fight.
 func (r *Run) Buckets() int { return min(r.Hero.Deeds.Big, TubBuckets) }
