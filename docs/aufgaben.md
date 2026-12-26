@@ -74,6 +74,7 @@ Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, e
 | 56 | Artwork zur Story: Zeichenwerkzeug und 14 große Bilder zu Akt 1, nichts davon im Spiel (neu: `art/artwork/`) | Projekt, `claude/project-thread-i66saf` | fertig 26.12.2026, ohne Release |
 | 57 | Dialog vor jedem Boss: wer das ist, warum er unser Teil hat, warum gekämpft wird (neu: `core/words.go`; `core/run.go`, `fight.go`, Gebiete von Akt 1 in `core/content.go`). Dazu der neue Prolog | Projekt, `claude/project-thread-odwmqx` | fertig 26.12.2026, 0.53.0 |
 | 58 | Dritter Akt, Schritt für Schritt (Achtung, Spoiler: Martin nichts davon verraten): dritte Welt, eine neue Kampfregel, vier Gebiete, Loadouts, Finale (neu: `core/tide.go`, `core/preset.go`; `core/content.go`, `core/run.go`, `core/fighter.go`, `core/quest.go`, `fight.go`, `world.go`, `art/`). Nimmt 2, 3, 4 und 7 mit | Projekt, `claude/project-thread-uy3cpc` | belegt 26.12.2026 |
+| 59 | In Dialogen hat der Name vor dem Doppelpunkt eine Farbe: Riva orange, Tau hellbraun, alle anderen blau (neu: `core/voice.go`; `voices` in `core/content.go`, `write` in `hud.go`) | Projekt, `claude/project-thread-sv9x8l` | fertig 26.12.2026, 0.54.0 |
 
 Höchstens zwei Gebiete gleichzeitig. Aufgabe 1 zuerst, denn jedes weitere Gebiet macht den Start sonst schwerer.
 

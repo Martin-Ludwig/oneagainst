@@ -165,8 +165,11 @@ func (h *hud) text(s string, x, y, z, align float32, c rl.Color) {
 	h.write(s, x, y, z, align, 2, c)
 }
 
+// write is text with an edge of its own. If somebody speaks, the name in front gets a color.
 func (h *hud) write(s string, x, y, z, align, edge float32, c rl.Color) {
 	x, y = round(x-textWidth(s, z)*align), round(y)
+	name := core.Speaker(s)
+	named, tint := textWidth(name, z), voiceColor(name, c)
 	place := func(l letter, at, scale float32) (src, to rl.Rectangle) {
 		return rl.Rectangle{X: l.x, Y: l.y, Width: l.w, Height: l.h},
 			rl.Rectangle{X: round(x+at) + l.left*scale, Y: y + l.top*scale, Width: l.w * scale, Height: l.h * scale}
@@ -177,8 +180,28 @@ func (h *hud) write(s string, x, y, z, align, edge float32, c rl.Color) {
 	})
 	set(s, z, func(l letter, at, scale float32) {
 		src, to := place(l, at, scale)
-		rl.DrawTexturePro(h.font, src, to, rl.Vector2{}, 0, c)
+		color := c
+		if at < named-z { // the colon may stand a little closer
+			color = tint
+		}
+		rl.DrawTexturePro(h.font, src, to, rl.Vector2{}, 0, color)
 	})
+}
+
+// voiceColor is the color of a name in front of a line in the color c. In front of dark
+// words, which stand on something light, it is dark too.
+func voiceColor(name string, c rl.Color) rl.Color {
+	tint, deep := rl.Color{R: 126, G: 180, B: 255, A: 255}, rl.Color{R: 22, G: 56, B: 134, A: 255}
+	switch name {
+	case core.PartnerName:
+		tint, deep = rl.Color{R: 255, G: 146, B: 46, A: 255}, rl.Color{R: 184, G: 76, B: 0, A: 255}
+	case core.HeroName:
+		tint, deep = rl.Color{R: 206, G: 160, B: 122, A: 255}, rl.Color{R: 108, G: 62, B: 34, A: 255}
+	}
+	if int(c.R)+int(c.G)+int(c.B) < 3*128 {
+		tint = deep
+	}
+	return with(tint, float32(c.A)/255)
 }
 
 // lot is a price tag that hangs from a cord, with its middle at x, y. swing moves

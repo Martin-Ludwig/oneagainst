@@ -266,7 +266,7 @@ func (h *hud) thanks(g *core.Game, q *core.Quest, x, y, w, height float32) {
 	if height < 120 {
 		size, step, at = 2, 20, y+30
 	}
-	h.write(q.Who, x+16, y+10, 2, 0, 0, ink)
+	h.write(q.Who, x+16, y+10, 2, 0, 0, voiceColor(q.Who, ink))
 	for _, line := range lines(q.Thanks, size, w-32) {
 		h.write(line, x+16, at, size, 0, 0, ink)
 		at += step
