@@ -96,7 +96,7 @@ func TestTheFirstBossTeachesPoison(t *testing.T) {
 	store := &memStore{}
 	g := NewGame(Options{Store: store})
 	poison := SkillByID("basic_poison")
-	if g.known(poison, false) != Asleep || g.known(poison, true) != Asleep || g.Profile.Wakes(poison) == "" {
+	if g.known(poison) != Asleep || g.known(poison) != Asleep || g.Profile.Wakes(poison) == "" {
 		t.Error("Poison is there from the start")
 	}
 	beat(t, g, 0)
@@ -127,7 +127,7 @@ func TestOldFindsWait(t *testing.T) {
 	}
 	openGems(t)
 	p.graduate()
-	if g.known(kindling, false) != Ready || p.GemIn(0) != &Gems[0] {
+	if g.known(kindling) != Ready || p.GemIn(0) != &Gems[0] {
 		t.Error("what was found does not come back")
 	}
 }

@@ -28,8 +28,8 @@ Neue Akte entstehen nach dem [Bauplan für Akte](https://claude.ai/artifact/Rngm
 
 Spielregeln aus dem [Design-Doc](https://claude.ai/artifact/7VLfb9UE8LyKZTZm3ro3dx); dessen Technikvorgaben gelten nicht (es bleibt Go/Raylib, Web und RG35).
 
-1. Balken, Hieb, Early Finish, Counter, Trainingspuppe (Training-Bildschirm, umgesetzt).
-2. Ketten mit Finisher, Kraft, Angriff, Gift und Blut (im Training, umgesetzt in 0.3.0).
+1. Balken, Hieb, Early Finish, Counter, Trainingspuppe (umgesetzt, das Training ist inzwischen wieder ausgebaut).
+2. Ketten mit Finisher, Kraft, Angriff, Gift und Blut (umgesetzt in 0.3.0).
 3. Gegner mit eigener Kette, Sofort-Skill Tritt, Figuren mit Trefferwirkung und Ton (umgesetzt in 0.4.0, Ton seit 0.4.1 standardmäßig aus). Der Balkenkampf hat den alten Kampf im Lauf ersetzt.
 
 4. Neue Grafik und neues Interface (umgesetzt in 0.5.0, siehe unten).
@@ -85,7 +85,7 @@ Im Doc offen, so umgesetzt:
   - Gespeichert wird nichts Eigenes: Was man kann, ergibt sich aus den besiegten Bossen (`core/lesson.go`).
   - Skills, die auch ohne einen Effekt taugen, sind von Anfang an zu finden und tun nur den Rest (`sleepers` in `core/content.go`, mit eigenem Text). Lernt man den Effekt, können sie sofort mehr. Alle anderen warten („Not yet“) und liegen in keinem Pack.
   - Gegner können, was der Held kann, und dazu, was ihr Boss lehrt. In den Cinder Works brennt es also erst, wenn man Burn kennt.
-  - Challenges zu einem unbekannten Effekt zeigen „Later“. Auch das Training bietet nur Bekanntes an.
+  - Challenges zu einem unbekannten Effekt zeigen „Later“.
   - Alte Spielstände verlieren nichts: Gefundene Skills und Steine warten, bis ihr Effekt dran ist.
 - **Sofort-Skills** wirken neben dem Balken. Gegner laden sie 0,6 s, damit man sie kommen sieht.
 - **Große Züge** ersetzen den Finisher: Sie kündigen sich an und lassen sich unterbrechen, abblocken oder ins Leere locken.
@@ -346,7 +346,7 @@ Dazu gehören Bilder: die Karte (ein Maler wie `art/map_dusk.py`, angemeldet in 
 - Elite oder nicht ergibt sich aus den Daten: Ein Zug mit `big` macht einen freien Skill zu Elite (`Skill.Kind`). Neue Skills brauchen keine Angabe.
 - Dadurch hat man immer genau einen Angriff, eine Heilung, einen großen Zug und eine Unterstützung. Reine Schild- oder Heil-Loadouts gehen nicht mehr, die alte Regel „Heilung im freien Slot heilt halb“ ist weg.
 - **Einprägen (im Spiel „Equip“):** Einen gefundenen Skill zum ersten Mal auszurüsten kostet 2 Schrott, bei Elite dazu 1 Splitter seines Gebiets. Das Stück merkt sich alle Skills, der Wechsel zurück kostet nichts. Das Wort „Imprint“ steht nirgends im Spiel, weil neue Spieler es nicht verstanden haben.
-- „Equipment“ zeigt die vier Stücke (`core/equipment.go`) und ist der einzige Ort für alles, was man trägt: „Change skill“ (`core/skilllist.go`) und „Add gem“ (`core/gemlist.go`). Beide Listen funktionieren gleich: Antippen beschreibt nur, der Button „Equip“ handelt und nennt den Preis. Im Training ist alles frei.
+- „Equipment“ zeigt die vier Stücke (`core/equipment.go`) und ist der einzige Ort für alles, was man trägt: „Change skill“ (`core/skilllist.go`) und „Add gem“ (`core/gemlist.go`). Beide Listen funktionieren gleich: Antippen beschreibt nur, der Button „Equip“ handelt und nennt den Preis.
 - **Alte Spielstände:** Alle gefundenen Skills sind gratis eingeprägt. Passen zwei Skills in dasselbe Stück, bleibt der erste, die Lücke füllt Poison oder Kick. Fassungen benutzter Skills wandern in das Stück, für die anderen gibt es 3 Schrott zurück.
 - Die Eigenschaften helfen vor allem langsamen Spielern (Jungle vorher 4, jetzt 20 von 60 Läufen in der Simulation).
 - Geplant: Skills selbst herstellen (Stufe 2), neue Ausrüstung in den Booster-Packs (Stufe 3, zuerst ein Satz aus Cinder Works).
@@ -367,7 +367,9 @@ Dazu gehören Bilder: die Karte (ein Maler wie `art/map_dusk.py`, angemeldet in 
 - Die Steine nutzen dieselben Wirkungen wie die Skills (`core/gem.go`).
 - `go test ./core -run GemBalance -v` zeigt, wie viel ein Stein gegen stärkere Gegner hilft. Der Mondstein ist einer der stärksten und kommt deshalb aus einem späten Gebiet.
 
-**Das Dorf (seit 0.29.0):** Highbough ist ein Ort ohne Kampf (`Spot.Market`, `core/village.go`, `core/quest.go`, gezeichnet in `village.go`). Man erreicht ihn von Anfang an, über die Karte oder über „Village“ im Startmenü.
+**Das Dorf (seit 0.29.0):** Highbough ist ein Ort ohne Kampf (`Spot.Market`, `core/village.go`, `core/quest.go`, gezeichnet in `village.go`). Der Weg dorthin öffnet mit dem ersten Sieg über den Boss von Green Meadow (`Spot.After`), wie der nach Millstead. Vorher zeigt die Karte dort ein Schloss, und „Village“ fehlt im Startmenü. Danach steht dort „New“, bis man einmal da war.
+
+**Das Startmenü wächst mit:** Es zeigt nur, was man nutzen kann (`showTown` in `core/town.go`). Spielstände aus der Zeit davor haben kein `Profile.Paced` und behalten alles.
 
 - **Händler (seit 0.44.0):** Vorräte und Schrott für je 20 Gold, Schrott kauft er für 10 zurück (`ScrapSale`). Splitter verkauft er erst, wenn ihr Edelstein freigeschaltet ist, für das Zehnfache des Goldes je Gegner in ihrem Gebiet, im ersten Akt also keine. Dort braucht man sie nur für Elite-Skills und findet sie in Brotdosen und bei Quests; fehlt einer, nennt der Button das Gebiet. Schrott zu verkaufen lohnt sich weder nach dem Kauf noch über angeheuerte Scouts (`TestSellingScrapIsNoGoldMine`). Skills verkauft er nicht, die bringen nur die Booster-Packs.
 - **Quests:** Drei hängen gleichzeitig am Brett (`Quests` in `core/content.go`). Niemand muss sie annehmen: Sie zählen im Kampf von selbst, auch in verlorenen Läufen. Die Belohnung holt man im Dorf ab, dann hängt dort die nächste. Ein Stern an Karte und Startmenü zeigt, dass eine wartet. Quests aus gesperrten Gebieten kommen erst später, nach der letzten geht es von vorn los. Schlüssel sind gespeichert, nie umbenennen.
@@ -376,8 +378,6 @@ Dazu gehören Bilder: die Karte (ein Maler wie `art/map_dusk.py`, angemeldet in 
 - **Schmied:** alles, was „Equipment“ kann, dazu „Improve“. Jedes Stück lässt sich dreimal verbessern, seine Eigenschaft steigt von 5 auf 7, 9 und 11 %. Preise: 60, 120 und 200 Gold mit 3, 5 und 8 Schrott (`Improvements`). In der Simulation hilft das den langsamen Spielern (Siege in 40 Läufen ohne, mit einer und mit drei Verbesserungen aller Stücke: Jungle 11, 23, 32, Midnight Tower 16, 29, 37, Neon Alley 5, 7, 19). Durchschnittliche gewinnen auch ohne. Seit dem zehnten Akt geht es danach mit Stufen weiter (`core/tier.go`).
 - **Wo man die Ausrüstung ändert:** am Schiff und beim Schmied, nicht mehr im Startmenü. Eine geöffnete Dose zeigt neue Skills nur und sagt, wo man sie freischaltet und anlegt.
 - Ansehen: `art/shots/village.js`. Bild: `art/village.py`.
-
-**Training:** eigenes Loadout mit allen Skills, deren Effekte man kennt, und voller Kraft. Die Puppe holt alle 5 s langsam aus (Blutung für den Helden, Rage für sich), damit man Unterbrechen, Schutz, Reinigen und Entfernen ausprobieren kann.
 
 **Menüs:** Titelbild (`core/title.go`, `title.go`, jeder Druck führt weiter), Startbildschirm, dann die Karte, dann der letzte Halt vor dem Gebiet, dann der Kampf. Zurück ist immer oben links und auf B.
 
@@ -455,8 +455,8 @@ HD-2D: Pixel-Figuren in einem Diorama mit Tiefe, Licht und Partikeln, ohne Shade
 | Weg zum Boss | Punkte zwischen den Kämpfen und die Tageszeit |
 
 - Licht und Funken haben die Farbe des Sets. Nichts hängt nur an der Farbe.
-- Namen der Züge stehen nur auf Rang 1 und im Training.
-- **Handbuch** („Guide“ im Hauptmenü, `core/guide.go`, `guide.go`): sechs Kapitel. Fights und Travel erklären die Regeln und sind von Anfang an offen. Effects, Skills, Foes und Areas füllen sich beim Spielen. Verdecktes heißt „???“ und sagt nur, wie man es aufdeckt, ein Gegner ist bis zur ersten Begegnung ein Schatten (`Profile.Met`). Das Finale, spätere Welten und Edelsteine stehen erst darin, wenn es so weit ist.
+- Namen der Züge stehen nur auf Rang 1.
+- **Handbuch** („Guide“ im Hauptmenü, `core/guide.go`, `guide.go`): sechs Kapitel. Fights und Travel erklären die Regeln, Einträge zu Dose, Schrott, Händler, Quests und Schmied kommen erst dazu, wenn man sie braucht (`Profile.sofar`). Gebiete, ihre Gegner, Skills und Effekte stehen erst darin, wenn das Gebiet offen ist. Effects, Skills, Foes und Areas füllen sich beim Spielen. Verdecktes heißt „???“ und sagt nur, wie man es aufdeckt, ein Gegner ist bis zur ersten Begegnung ein Schatten (`Profile.Met`). Das Finale, spätere Welten und Edelsteine stehen erst darin, wenn es so weit ist.
 - Aufgeben: Pfeil oben links, die Rückfrage kommt oben in der Mitte.
 - Pause: Button oben rechts, auf dem RG 35 Start, auf der Tastatur P. Kampf und Szene stehen still, bis man weitermacht (`Run.Paused`). Start und B führen zurück in den Kampf, „Give up“ beendet den Lauf ohne weitere Rückfrage.
 - „Points“ werden weiter gespeichert, aber erst wieder gezeigt, wenn man sie ausgeben kann.

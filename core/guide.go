@@ -59,14 +59,15 @@ func (e Entry) hide(how string) Entry {
 	return Entry{Name: textUnknown, Text: how, Key: e.Key, Foe: e.Foe}
 }
 
-// places are the areas of the worlds that the player has reached. A finale is a
-// secret until the way there is open.
+// places are the areas that the player can go to. The others are a secret, so that the
+// guide grows with the way.
 func (p *Profile) places() []Area {
 	var all []Area
 	for _, w := range p.worlds() {
-		all = append(all, p.areas(w)...)
-		if w.Finale.Set != nil && p.MayEnter(w.Finale) {
-			all = append(all, w.Finale)
+		for _, a := range p.all(w) {
+			if p.MayEnter(a) || p.beaten(a.ID) {
+				all = append(all, a)
+			}
 		}
 	}
 	return all
@@ -91,13 +92,42 @@ func (p *Profile) hasMet(k EnemyKind, area string) bool {
 func (g *Game) guide() []Chapter {
 	p := &g.Profile
 	return []Chapter{
-		{Key: "swords", Name: textGuideFights, Entries: written(guideFights)},
+		{Key: "swords", Name: textGuideFights, Entries: written(p.sofar(guideFights))},
 		{Key: "venom", Name: textGuideEffects, Entries: p.guideEffects()},
 		{Key: "star", Name: textGuideSkills, Entries: p.guideSkills()},
 		{Key: "dummy", Name: textGuideFoes, Entries: p.guideFoes()},
 		{Key: "path", Name: textGuideAreas, Entries: p.guideAreas()},
-		{Key: "pack", Name: textGuideTravel, Entries: append(written(guideTravel), p.guideLater()...)},
+		{Key: "pack", Name: textGuideTravel, Entries: append(written(p.sofar(guideTravel)), p.guideLater()...)},
 	}
+}
+
+// sofar leaves out what the player has no use for yet.
+func (p *Profile) sofar(texts []guideText) []guideText {
+	if !p.Paced {
+		return texts
+	}
+	tins := p.Boosters > 0 || p.Loot != "" || len(p.Skills) > len(defaultLoadout)+len(starterSkills)
+	return slices.DeleteFunc(slices.Clone(texts), func(t guideText) bool {
+		switch t.Key {
+		case termFollow, termLink, termPassive:
+			return !p.hasTerm(t.Key)
+		case "trader", "quests", "smith":
+			return !p.InVillage()
+		case "scrap":
+			return !tins && !p.InVillage()
+		case "tins", "shards":
+			return !tins
+		}
+		return false
+	})
+}
+
+// hasTerm reports whether the info about a skill of the player explains a word.
+func (p *Profile) hasTerm(key string) bool {
+	l := p.lore()
+	return slices.ContainsFunc(p.Skills, func(id string) bool {
+		return slices.ContainsFunc(p.View(SkillByID(id)).terms(l), func(t Term) bool { return t.Key == key })
+	})
 }
 
 // written are entries that everybody can read. Those without a text are words that
@@ -172,11 +202,9 @@ func (p *Profile) guideLater() []Entry {
 
 func (p *Profile) guideEffects() []Entry {
 	effects := slices.Clone(firstEffects)
-	for _, w := range p.worlds() {
-		for _, a := range w.places() {
-			if a.Teaches != noStatus {
-				effects = append(effects, a.Teaches)
-			}
+	for _, a := range p.places() {
+		if a.Teaches != noStatus {
+			effects = append(effects, a.Teaches)
 		}
 	}
 	l := p.lore()
@@ -204,12 +232,13 @@ func (p *Profile) guideSkills() []Entry {
 	for _, w := range p.worlds() {
 		comes := w.lore()
 		for _, a := range p.areas(w) {
+			open := p.MayEnter(a) || p.beaten(a.ID)
 			for _, s := range Skills {
 				switch {
 				case s.Set != a.ID || s.ChestSkill():
 				case p.Owns(s.ID):
 					all = append(all, Entry{Known: true, Name: s.Name, Skill: s})
-				case !s.ready(comes): // for later worlds
+				case !open || !s.ready(comes): // for later
 				case !s.ready(l):
 					all = append(all, Entry{}.hide(textHiddenAsleep))
 				case given[s.ID] != "":

@@ -25,13 +25,11 @@ var stateColors = [...]rl.Color{core.Unfound: locked, core.Found: good, core.Rea
 func (h *hud) skillList(g *core.Game, m *core.SkillList, view *scene) {
 	view.drawMenu(0.25, nil)
 	h.listHead(m.Slot, m.Page, m.Pages(), m.ButtonList)
-	if !m.Practice { // the training costs nothing
-		var gem *core.Gem
-		if m.Focus.Kind() == core.Elite {
-			gem = core.GemOf(m.Focus.Set)
-		}
-		h.stock(&g.Profile, gem)
+	var gem *core.Gem
+	if m.Focus.Kind() == core.Elite {
+		gem = core.GemOf(m.Focus.Set)
 	}
+	h.stock(&g.Profile, gem)
 	for i, s := range m.Cells {
 		x, y := h.slab(m.Buttons[i].Area, s == m.Focus)
 		state := m.State(s)
@@ -43,11 +41,7 @@ func (h *hud) skillList(g *core.Game, m *core.SkillList, view *scene) {
 		if state == core.Unfound || state == core.Asleep {
 			h.mark("lock", x+36, y+62, 2, solid, ivory)
 		}
-		word, note := states[state], stateColors[state]
-		if m.Practice && state != core.InUse {
-			word, note = setOf(s).Name, locked
-		}
-		h.labels(s.Name, word, x, y, words, note)
+		h.labels(s.Name, states[state], x, y, words, stateColors[state])
 	}
 	h.describe(&g.Profile, m.Focus, m.State(m.Focus), m.Action() >= 0)
 	h.equipSkill(m.ButtonList, m.Loadout(), m.Focus, m.State(m.Focus))

@@ -82,8 +82,6 @@ func (s *speaker) play(g *core.Game) {
 	switch screen := g.Screen.(type) {
 	case *core.Run:
 		s.follow(&screen.Hero, &screen.Enemy.Fighter)
-	case *core.Training:
-		s.follow(&screen.Hero, &screen.Dummy)
 	case *core.Pack:
 		s.rattle(screen)
 	default:

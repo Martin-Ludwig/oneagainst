@@ -80,7 +80,7 @@ func (m *Rush) layout() {
 	m.Buttons = []Button{
 		{Label: start, Area: Rect{328, 388, 252, 84}, Do: m.start},
 		{Label: textEquipment, Area: Rect{60, 388, 252, 84}, Key: KeyX, Do: func() {
-			m.game.showEquipment(false, 0, func() { m.game.Screen = m })
+			m.game.showEquipment(0, func() { m.game.Screen = m })
 		}},
 		{Label: textBack, Area: Corner, Do: m.back},
 	}

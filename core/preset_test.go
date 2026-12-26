@@ -25,12 +25,12 @@ func atRack(t *testing.T) (*Game, *memStore) {
 
 func TestLoadoutsComeWithTheKeel(t *testing.T) {
 	g := NewGame(Options{})
-	g.showEquipment(false, 0, func() {})
+	g.showEquipment(0, func() {})
 	if slices.ContainsFunc(g.Screen.(*Equipment).Buttons, func(b Button) bool { return b.Label == TextLoadouts }) {
 		t.Error("the button is there from the start")
 	}
 	g, _ = atRack(t)
-	g.showEquipment(false, 0, func() {})
+	g.showEquipment(0, func() {})
 	if g.note != textHooks {
 		t.Errorf("the first look says %q", g.note)
 	}
@@ -43,7 +43,7 @@ func TestLoadoutsComeWithTheKeel(t *testing.T) {
 func TestALoadoutIsSavedLoadedAndDeleted(t *testing.T) {
 	g, store := atRack(t)
 	p := &g.Profile
-	g.showRack(false, 0, func() {})
+	g.showRack(0, func() {})
 	first := p.Loadout
 	tap(t, g, textKeep)
 	name := p.Preset(0).Title()
@@ -51,7 +51,7 @@ func TestALoadoutIsSavedLoadedAndDeleted(t *testing.T) {
 		t.Fatalf("saved %+v", p.Presets)
 	}
 	p.Loadout[PieceFor(SkillByID("wild_claw"))] = "wild_claw"
-	g.showRack(false, 1, func() {})
+	g.showRack(1, func() {})
 	tap(t, g, textKeep)
 	if p.Preset(1).Name == p.Preset(0).Name {
 		t.Error("two loadouts have the same name")
@@ -59,7 +59,7 @@ func TestALoadoutIsSavedLoadedAndDeleted(t *testing.T) {
 
 	g = NewGame(Options{Store: store}) // everything is there after a restart
 	p = &g.Profile
-	g.showRack(false, 0, func() {})
+	g.showRack(0, func() {})
 	r := g.Screen.(*Rack)
 	if r.On(0) || !r.On(1) {
 		t.Error("the wrong one is equipped")
@@ -78,20 +78,11 @@ func TestALoadoutIsSavedLoadedAndDeleted(t *testing.T) {
 	}
 }
 
-func TestATrainingCannotSaveLoadouts(t *testing.T) {
-	g, _ := atRack(t)
-	g.showRack(true, 0, func() {})
-	tap(t, g, textKeep)
-	if len(g.Profile.Presets) > 0 || g.note != textKeepAtHome {
-		t.Errorf("%+v, %q", g.Profile.Presets, g.note)
-	}
-}
-
 // Names are words that the player knows, and nobody can choose one twice.
 func TestNamesOfLoadouts(t *testing.T) {
 	g, _ := atRack(t)
 	p := &g.Profile
-	g.showRack(false, 0, func() {})
+	g.showRack(0, func() {})
 	tap(t, g, textKeep)
 	tap(t, g, textRename)
 	n := g.Screen.(*Names)
@@ -145,7 +136,7 @@ func TestLoadoutsSurviveAnUpdate(t *testing.T) {
 	if p.Preset(0).Name != "" || p.Preset(1).Name != "wild_claw" {
 		t.Fatalf("%+v", p.Presets)
 	}
-	for _, id := range p.Fit(p.Preset(1), false) {
+	for _, id := range p.Fit(p.Preset(1)) {
 		if SkillByID(id) == nil {
 			t.Errorf("skill %q", id)
 		}

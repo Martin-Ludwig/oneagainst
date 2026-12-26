@@ -103,7 +103,7 @@ Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, e
 | 85 | Kurze Szene nach dem Ende jedes Akts, alle 16 Akte (Achtung, Spoiler: Martin nichts davon verraten, auch nicht zu Akt 1): neu `core/content_after.go`, 15 Standbilder aus `art/story_after.py`; kleine Haken in `core/late.go` und `core/story.go` | Projekt, `claude/project-thread-2ygpvc` | fertig 26.12.2026, 0.81.0 |
 | 86 | Alle Spieltexte überarbeiten: angehängte Sätze und andere KI-Muster streichen, zuerst Menüs, Skills, Handbuch, Quests, Meldungen, danach die Dialoge; jede Figur mit eigener Stimme (Achtung, Spoiler: Martin nichts davon verraten). Nur Texte | Projekt, `claude/project-thread-pgznes` | fertig 26.12.2026, Akt 1 und 2 in 0.82.0, der Rest in 0.82.1 |
 | 87 | Zwei Schwierigkeiten, Easy und Normal: Auswahl am Anfang und in den Optionen, auf Normal treffen große Züge der Gegner härter, wenn der Held sie nicht mit einem perfekten Zug abfängt (neu: `core/difficulty.go`, `core/difficulty_test.go`; kleine Haken in `core/profile.go`, `core/game.go`, `core/title.go`, `core/town.go` (nur Optionen), `core/run.go`, `core/effect.go`, `fight.go`, `draw.go`) | Projekt, `claude/project-thread-n0nssk` | belegt 26.12.2026 |
-| 88 | Hauptmenü wächst mit: Village, Handbuch-Einträge und Orte erst, wenn man hin kann; Training kommt ganz heraus, auch der Code (`core/town.go`, `core/training.go`, `core/map.go`, `core/guide.go`, `core/equipment.go`, `core/skilllist.go`, `core/preset.go`, `draw.go`, `fight.go`) | Projekt, `claude/project-thread-9g0iqe` | belegt 26.12.2026 |
+| 88 | Hauptmenü wächst mit: Village, Handbuch-Einträge und Orte erst, wenn man hin kann; Training kommt ganz heraus, auch der Code (`core/town.go`, `core/training.go`, `core/map.go`, `core/guide.go`, `core/equipment.go`, `core/skilllist.go`, `core/preset.go`, `draw.go`, `fight.go`) | Projekt, `claude/project-thread-9g0iqe` | fertig 26.12.2026, 0.84.0 |
 | 89 | Neue Versionen kommen zuverlässig bei installierten Spielen an: kleiner Startsatz im Service Worker, Übernahme durch die Seite, Knopf „Update“ (`web/sw.js`, `web/index.html`, `core/update.go`) | Projekt, `claude/project-thread-nre2bf` | fertig 26.12.2026, 0.83.0 |
 
 Höchstens zwei Gebiete gleichzeitig. Aufgabe 1 zuerst, denn jedes weitere Gebiet macht den Start sonst schwerer.
@@ -153,13 +153,12 @@ Am 24.12. ist der PC abgestürzt, ungepushte Arbeit an einem alten Stand (0.4.1)
 - Das Gate öffnet bei 90 %, beim Strike sind das 50 ms. Vorschlag: 85 %. Im Browser zusätzlich rund 30 ms Nachsicht für Touch. Martin entscheidet nach dem Spielen.
 - Langsame Spieler schaffen Jungle, Graveyard und Midnight Tower in der Simulation seit 0.16.0 in einem Drittel bis der Hälfte der Läufe.
 - Schwach beim Bot: Viper Kiss, Call Guests, Bone Pact, Barbed Edge, Redline.
-- Die acht Sets ohne Gebiet gibt es bisher nur im Training, sie sind kaum gespielt. Vor jedem neuen Gebiet dessen Skills prüfen.
+- Sets ohne Gebiet sind kaum gespielt. Vor jedem neuen Gebiet dessen Skills prüfen.
 
 ### 13 Kleinigkeiten im Kampfbild
 
 - (erledigt in 0.31.0) Der Name eines Gegnerzugs überdeckte beim Auftritt den Namen des Gegners und das kleine Bild daneben.
 - Bei Bossen kreuzen Stab, Kelle, Fühler oder Sichel das Gate des Rings.
-- Die Trainingspuppe leiht sich noch den Hopper, ihr Zug „Slow Swing“ hat noch kein Bild.
 
 ## Werkzeuge
 
