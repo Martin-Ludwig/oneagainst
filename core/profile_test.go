@@ -41,3 +41,11 @@ func TestWaitsForTheNextRank(t *testing.T) {
 		t.Errorf("with everything open: %q", got)
 	}
 }
+
+// Ranks became cheaper once. Whoever had enough by then gets the rank at once.
+func TestOldExperienceIsEnough(t *testing.T) {
+	p := NewGame(Options{Store: &memStore{data: []byte(`{"rank":1,"xp":140}`)}}).Profile
+	if p.Rank != 2 || p.XP != 140-rankXPBase {
+		t.Errorf("rank %d with %d XP", p.Rank, p.XP)
+	}
+}
