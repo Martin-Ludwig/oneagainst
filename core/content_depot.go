@@ -272,8 +272,8 @@ var depotNights = map[string][]Night{
 		Champion: kindOf("parcel", "crate").as("Leakiest Crate", 135, "freight_hook", "freight_bottle", "freight_express"),
 	}, {
 		Name:     "Rush hour",
-		Foes:     []EnemyKind{kindOf("freight", "rolling_ladder"), kindOf("freight", "rolling_ladder"), kindOf("storm", "deckhand").strong(37), kindOf("parcel", "crate")},
-		Champion: kindOf("freight", "rolling_ladder").as("Longest Ladder", 135, "freight_hook", "freight_short", "freight_express"),
+		Foes:     []EnemyKind{kindOf("freight", "rolling_ladder").strong(30), kindOf("freight", "rolling_ladder").strong(30), kindOf("mail", "label"), kindOf("parcel", "crate")},
+		Champion: kindOf("freight", "rolling_ladder").strong(30).as("Longest Ladder", 115, "freight_hook", "freight_short", "freight_express"),
 	}},
 }
 

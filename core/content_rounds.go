@@ -254,6 +254,7 @@ var (
 		{Key: "bench44", Beaten: "kitchen", Lines: []string{"Tau: You waited all this time?", "Old man: I thought no answer was an answer."}},
 		{Key: "hills", Lines: []string{"Old man: Would you like to marry me?", "Echo: Would you like to marry me?"}},
 		{Key: "answer", Lines: []string{"Old woman: Yes, I would love to.", "Echo: Yes, I would love to."}},
+		{Key: "answer", Lines: []string{"Old woman: You thanked us all, and no echo came."}},
 		{Key: "lantern"},
 		{Key: "ask_echo", Beaten: "kitchen", Lines: []string{"Tau: What would you like to say first?"}, Button: "Ask the echo"},
 		{Key: "ask_echo", Beaten: "kitchen", Stands: 2 * time.Second},

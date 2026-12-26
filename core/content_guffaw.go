@@ -160,7 +160,10 @@ var guffawTale = Tale{
 // guffawSpots lie between the ticket booth and the alley with the hats.
 var guffawSpots = []Spot{
 	{Key: "lawn", Name: "Tiebreaker", At: Point{86, 316}},
-	{Key: "booth", Name: "Ticket Booth", At: Point{236, 292}, Host: true, Lines: []string{"Clown: Please enjoy yourself, but quietly."}},
+	{Key: "booth", Name: "Ticket Booth", At: Point{236, 292}, Host: true, Lines: []string{"Clown: Please enjoy yourself, but quietly."}, News: []Hearsay{
+		{"fair", "Clown: He told me half a joke, that is a start."},
+		{"jokes", "Clown: Please enjoy yourself, and do it loudly."},
+	}},
 	{Key: "coaster", Name: "Roller coaster", At: Point{212, 232}, Stop: &Stop{
 		Before: "fair", At: Point{178, 236}, Touch: Point{162, 234}, Supplies: 4,
 		Hint:  "Everybody on it is reading",
@@ -206,7 +209,7 @@ var (
 
 var (
 	guffawArrival = Scene{Key: "guffaw", Slides: []Slide{
-		{Key: "giggle", Lines: []string{"Ship: This crate holds the laugh of a whole town.", "Ship: Guffaw lost it in Case 351."}},
+		{Key: "giggle", Lines: []string{"Ship: This crate laughed at my landing.", "Ship: It is the laugh that Guffaw lost in Case 351."}},
 		{Key: "straight", Lines: []string{"Tau: Would you like to have your laugh back?", "Clown: Yes, please, we would enjoy that."}},
 		{Key: "escapes", Lines: []string{"Tau: This time I asked first.", "Riva: You did, and now it is running away."}},
 		{Key: "hatcloud", Lines: []string{"Clown: It is laughing at our hair, not at our jokes.", "Clown: Here every quarrel ends in a pie fight."}},
@@ -219,6 +222,7 @@ var (
 		{Key: "waits", Stands: 2 * time.Second},
 		{Key: "bang", Lines: []string{"Squib: Was that me?"}},
 		{Key: "everybody", Lines: []string{"Clown: That is not our old laugh.", "Riva: No, this one is new."}},
+		{Key: "everybody", Lines: []string{"Clown: You were the champion who never laughed.", "Tau: I should have asked what it was about."}},
 		{Key: "firstrow", Lines: []string{"Old Laugh: Then I am free, is this seat taken?"}},
 		{Key: "door", Lines: []string{"Straight Man: Why did the soup cross the ring?", "Giggles: I know how that joke ends."}},
 		{Key: "case351", Lines: []string{"Case 351, one laugh.", "Returned, slightly used."}},

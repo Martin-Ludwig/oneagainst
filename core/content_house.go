@@ -114,7 +114,7 @@ var houseFinds = []Part{
 
 var (
 	houseArrival = Scene{Key: "view", Slides: []Slide{
-		{Key: "flatcrate", Lines: []string{"Ship: This crate holds a view to the world's end.", "Ship: This hill lost it in Case 44."}},
+		{Key: "flatcrate", Lines: []string{"Emil: This crate is empty, I can see through it.", "Ship: That is a view, a hill lost it in Case 44."}},
 		{Key: "housefog", Lines: []string{"Lodger: There was only fog, so we built a house.", "Lodger: You may look at my wallpaper, it has hills."}},
 		{Key: "stuck", Lines: []string{"Tau: The view belongs exactly where the house is.", "Riva: And the house has lodgers."}},
 		{Key: "tiptoe", Lines: []string{"Lodger: It heard you, now it is nervous.", "Riva: Then we go up and talk to it."}},
@@ -126,6 +126,7 @@ var (
 		{Key: "draught", Lines: []string{"Riva: It just went through.", "Tau: Then the view can do that as well."}, Button: textOpenWindows},
 		{Key: "through"},
 		{Key: "viewkitchen", Lines: []string{"Lodger: I shall need a smaller wallpaper."}},
+		{Key: "viewkitchen", Lines: []string{"Tau: I won this view, and I never came to see it.", "Lodger: Then sit down, the good chair faces it."}},
 		{Key: "snailletter"},
 		{Key: "viewboard", Lines: []string{"Riva: So people really leave their windows open."}},
 		{Key: "case44", Lines: []string{"Case 44, one view.", "Returned, now with kitchen."}},

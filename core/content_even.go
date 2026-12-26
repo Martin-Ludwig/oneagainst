@@ -290,7 +290,10 @@ var evenSpots = []Spot{
 		Text:  "Yours, it says on both sides.",
 		Later: "Somebody has crossed out both sides.", When: since("gate"),
 	}},
-	{Key: "fence", Name: "The Fence", At: Point{432, 320}, Way: []Point{{184, 348}, {320, 344}}, Host: true, Lines: []string{"Neighbour: It is his fence.", "Other neighbour: It is his fence."}},
+	{Key: "fence", Name: "The Fence", At: Point{432, 320}, Way: []Point{{184, 348}, {320, 344}}, Host: true, Lines: []string{"Neighbour: It is his fence.", "Other neighbour: It is his fence."}, News: []Hearsay{
+		{"gate", "The Surveyor: That fence is crooked, how lovely."},
+		{"gate", "Madam Speaker: The noes have it, and so do I."},
+	}},
 	{Key: "plot", From: "evenship", At: Point{320, 320}, Way: []Point{{184, 348}}},
 	{Key: "curtain", Name: "Window", At: Point{224, 280}, Stop: &Stop{
 		Before: "hedge", At: Point{256, 262}, Touch: Point{256, 262}, Supplies: 5,
@@ -352,7 +355,7 @@ var (
 		{Key: "even_both_smile", Lines: []string{"Tau: Why does nobody go in?", "Neighbour: It would be rude, it is also his."}},
 		{Key: "even_at_the_gate", Lines: []string{"Riva: They have not said a word since she left."}, Button: "Open the gate"},
 		{Key: "even_my_foot", Lines: []string{"Turnip: That was my foot."}},
-		{Key: "even_hush", Lines: []string{"Riva: Somebody here is angry, that is a good sign.", "Emil: Only in the ring are they allowed to be angry."}},
+		{Key: "even_hush", Lines: []string{"Riva: Somebody here is angry, that is a good sign.", "Emil: Only in a fight are they allowed to be angry."}},
 	}}
 	evenMeeting = Scene{Key: "second_gate", Slides: []Slide{
 		{Key: "even_settled", Lines: []string{"Tau: Your papers are the same, please read them.", "Neighbour: She said it is settled, so it is settled."}},

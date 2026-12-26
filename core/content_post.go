@@ -152,7 +152,10 @@ var postTale = Tale{
 // postSpots lie around the shell of the snail and before the room with the queue.
 var postSpots = []Spot{
 	{Key: "folds", Name: "Tiebreaker", At: Point{86, 320}},
-	{Key: "counter", Name: "Counter 1", At: Point{244, 308}, Host: true, Lines: []string{"Inspector Stamp: I am only here to hold the door."}},
+	{Key: "counter", Name: "Counter 1", At: Point{244, 308}, Host: true, Lines: []string{"Inspector Stamp: I am only here to hold the door."}, News: []Hearsay{
+		{"post", "Inspector Stamp: The mail has slowed down, so have I."},
+		{"waiting", "The Archivist: I read my post before I eat it."},
+	}},
 	{Key: "blank", Name: "Empty parcel", At: Point{264, 252}, Stop: &Stop{
 		Before: "post", At: Point{286, 244}, Touch: Point{300, 244}, Gold: 130,
 		Hint: "An empty parcel lies on the counter",

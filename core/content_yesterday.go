@@ -253,7 +253,9 @@ var yesterdayTale = Tale{
 // yesterdaySpots lie on four postcards, and the road is a silver trail.
 var yesterdaySpots = []Spot{
 	{Key: "archway", Name: "Tiebreaker", At: Point{52, 332}},
-	{Key: "busstop", Name: "Bus Stop", At: Point{172, 252}, Way: []Point{{104, 292}}, Host: true, Lines: []string{"Little one: The bus came yesterday, it always does."}},
+	{Key: "busstop", Name: "Bus Stop", At: Point{172, 252}, Way: []Point{{104, 292}}, Host: true, Lines: []string{"Little one: The bus came yesterday, it always does."}, News: []Hearsay{
+		{"closing", "Little one: The bus came today, and it was early."},
+	}},
 	{Key: "timetable", Name: "Timetable", At: Point{132, 208}, Stop: &Stop{
 		Before: "lane", At: Point{100, 212}, Touch: Point{88, 204}, Gold: 130,
 		Hint: "A bus timetable with one line",
@@ -345,7 +347,7 @@ var (
 		{Key: "past_letter", Lines: []string{"Postmaster Snail: I am on time."}},
 		{Key: "past_reverse"},
 		{Key: "past_reverse", Lines: []string{"Postmaster Snail: I only have the one."}},
-		{Key: "past_rain", Lines: []string{"Night Mayor: I have my beard back."}},
+		{Key: "past_rain", Lines: []string{"Night Mayor: I have my beard back.", "Tau: I won it all once, so I will carry it home."}},
 		{Key: "past_apart", Lines: []string{"Ship: There is no more room at this table.", "Riva: Then we put the wall in the middle."}},
 		{Key: "past_inlay"},
 		{Key: "past_beside", Lines: []string{"Emil: I kept the seat free.", "Postmaster Snail: I wiped my foot."}},

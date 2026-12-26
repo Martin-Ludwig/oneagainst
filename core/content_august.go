@@ -223,6 +223,7 @@ var augustSpots = []Spot{
 		{"july", "Little one: What does a palm tree do all day?"},
 		{"thaw", "Nana Flake: Come in, but close the door behind you."},
 		{"kitchen", "Little one: He is warm, and we are careful."},
+		{"kitchen", "Bellows: The oven and I take turns."},
 		{"crystal", "Nana Flake: I told a cave to dress warmly."},
 	}},
 	{Key: "doormat", Name: "Doormat", At: Point{184, 252}, Stop: &Stop{
@@ -326,7 +327,7 @@ var (
 		{Key: "visitors", Lines: []string{"Visitor: You stayed the whole time.", "Nana Flake: It was only a very long July."}},
 		{Key: "snail_note", Lines: []string{"Postmaster Snail: Not as it was, so not delivered.", "Tau: But look how happy they all are."}},
 		{Key: "snail_leaves", Lines: []string{"Postmaster Snail: The form has no box for that."}},
-		{Key: "patch", Lines: []string{"Nana Flake: One red stitch, so I know you again."}},
+		{Key: "patch", Lines: []string{"Nana Flake: You bowed nicely, and then it was winter.", "Nana Flake: One red stitch, so I know you again."}},
 		{Key: "case101", Lines: []string{"Case 101, one August.", "Returned, behind glass."}},
 	}}
 )
