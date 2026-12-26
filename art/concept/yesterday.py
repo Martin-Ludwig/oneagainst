@@ -1,5 +1,5 @@
 """Concept drawings of the fourteenth act (SPOILER for Martin): python3 art/concept/yesterday.py <folder> [picture ...]"""
-import os, sys
+import functools, os, sys
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -240,8 +240,52 @@ def world():
     t.save(f'{OUT}/planet.png', 2)
 
 
-JOBS = dict(places=places, world=world, children=children, tau_moves=tau_moves, riva_moves=riva_moves, bosses=bosses, foes=foes, known=known, shapes=shapes, fight=fight, dials=dials)
-SCENES = {}
+def clothes():
+    """A postage stamp that was postmarked at six. Coat and vest are full, so it sticks to the shaft of Tau's front boot."""
+    line('kleidung', [[('before', tau(look='tent')), ('the stamp', tau(look='stamp')), ('shoots', tau('shoot', 2, 'stamp')), ('at rest', tau('rest', look='stamp', bare=True)), ('sits', tau('sit', look='stamp'))]], k=4, width=1900)
+
+
+def gems_():
+    """Turquoise with the dark veins of its rock, larimar with light at the bottom of the sea on it, and spinel like the last drop in a glass."""
+    import gear
+    from gear import ramp
+    gear.MATS |= {'turquoise': (ramp('0c4454', '18808c', '34b4b4', '5cc8c0', '90e4d8'), .35), 'larimar': (ramp('2c6ca4', '58a4d4', '74bce4', '9cd4f0', 'd4f0fc'), .35), 'spinel': (ramp('28104c', '5c2488', '9844c0', 'b868dc', 'e0a4f4'), .8)}; out = []
+    for g in ('turquoise', 'larimar', 'spinel'):
+        for im in (gear.cut(g).copy(), gear.raw(g).copy()):
+            yy, xx = np.mgrid[0:im.shape[0], 0:im.shape[1]].astype(float); m = (im[..., 3] > 0) & (im[..., :3].sum(-1) > 150)
+            if g == 'turquoise': q = m & ((np.abs(yy - 9 - .5 * (xx - 6) - 1.6 * np.sin(xx)) < .55) | (np.abs(xx - 13 - .4 * (yy - 12) - 1.4 * np.sin(yy * .9)) < .5)); im[q, :3] = (76, 60, 60)
+            if g == 'larimar': w = np.sin(xx * .9 + 1.5 * np.sin(yy * .7)) + np.sin(yy * 1.1 + 1.4 * np.sin(xx * .6 + 1)); q = m & (np.abs(w) < .26); im[q, :3] = (im[q, :3] * .2 + 204).astype(np.uint8)
+            out.append(im.astype(np.float32) / 255)
+    return out
+
+
+def small():
+    """What one finds, and what the lids look like."""
+    import story_yesterday as sy, tin, nightboy as nb
+    from raster import Canvas, rot, slab
+    s = Stage(1380, 900); s.a[:] = hx('3c3454'); s.a = s.a.astype(np.float32); cap = lambda t, x, y: s.text(t, x, y, 'f0dcc8', 2, None, True); big_ = lambda im, x, y, k: s.paint(np.kron(im, np.ones((k, k, 1), np.float32)), x, y)
+    for n, x, t in (('lane', 20, 'the tin of August Lane'), ('noon', 470, 'the tin of the Bay at Noon'), ('supper', 920, 'the tin of Supper Square')): im = np.asarray(__import__('PIL.Image', fromlist=['Image']).fromarray(tin.lid(n)).resize((450, 189), 0)); big_(im.astype(np.float32) / 255, x, 20, 1); cap(t, x + 220, 222)
+    G = gems_()
+    for i, n in enumerate(('Turquoise', 'Larimar', 'Spinel')): x, (a, b) = 40 + 440 * i, G[2 * i:2 * i + 2]; big_(a, x, 270, 8); big_(b, x + 200, 270, 4); big_(a, x + 210, 380, 2); big_(a, x + 272, 392, 1); cap(n, x + 100, 484)
+    def torch(c):
+        D = rot('z', 14); g = lambda x, y=0, z=0: D @ np.array([x, y, z], float); c.tube([g(-24), g(8)], [5], 'torch'); c.tube([g(7), g(18)], [5.4, 10.5], 'torch'); c.hull(g(19), slab(1.6, 11, 11, 3), 'torch', R=D); c.blob(g(20.6), (2, 9.4, 9.4), 'beam', R=D); c.hull(g(-4, 4.6), slab(3.2, 1.2, 2, .5), 'glove', R=D); c.hull(g(-25), slab(1.4, 5.4, 5.4, 1.4), 'glove', R=D)
+        for x in (-19, -16, -13): c.tube([g(x, 5.2 * np.cos(a), 5.2 * np.sin(a)) for a in np.linspace(0, 6.3, 19)], [.7], 'sheet', new=False)
+    c = Canvas(72, 56, 36, 28, yaw=30, pitch=10); torch(c); big_(c.finish(nb.MATS, front=1)[0].astype(np.float32) / 255, 40, 530, 5); cap('Torch', 220, 840)
+    shrink = lambda q, a, b, c_, d: q.a[b:d:2, a:c_:2]
+    q = shrink(sy.lastpage(), 176, 36, 466, 404); im = np.ones((*q.shape[:2], 4), np.float32); im[..., :3] = q; big_(im, 480, 550, 1); cap('Calendar with one page', 552, 850)
+    b = sy.Stage(); b.a = b.a.astype(np.float32); b.a[:] = hx('3c3454'); sy.paper(b, 60, 90, 580, 390, 'd4b4bc', folds=(), seed=6); r = np.random.default_rng(8); yy, xx = np.mgrid[0:480, 0:640].astype(float)
+    for _ in range(9): x, y, w = r.uniform(110, 530), r.uniform(120, 360), r.uniform(4, 13); m = np.hypot(xx - x, yy - y) < w * (1 + .25 * np.sin(5 * np.arctan2(yy - y, xx - x) + x)); b.a[m] = b.a[m] * .62 + hx('5c6ca4') * .38
+    k = b.a.copy(); l = sy.Stage(); l.a = k[:, ::-1].astype(np.float32); [sy.write(l, t, 110 + 24 * i, 170 + 74 * i, 22, '6c74a8', seed=5 + i) for i, t in enumerate(('To the', '', ''))]; yy2 = np.sin(xx / 9) * 5 + np.sin(xx / 5.3 + 1) * 3; [l.a.__setitem__((np.abs(yy - y - yy2) < 2.6) & (xx > a_) & (xx < b_) & (np.sin(xx / 23) > -.6), hx('6c74a8')) for y, a_, b_ in ((236, 130, 420), (310, 150, 380))]; m = sy.noise(480, 640, 12, 3, 5) > .44; b.a = np.where(m[..., None], l.a[:, ::-1], k)                                     # seen from the other side. Only two words can be read: the rest belongs to the finale
+    q = shrink(b, 40, 60, 600, 410); im = np.ones((*q.shape[:2], 4), np.float32); im[..., :3] = q; big_(im, 790, 540, 2) if q.shape[1] < 300 else big_(im, 800, 446, 1); cap('Blotting paper', 1080, 850)
+    s.a = s.a.astype(np.float32); s.save(f'{OUT}/kleines.png', 1)
+
+
+def still(n):
+    import story_yesterday; getattr(story_yesterday, n)().save(f'{OUT}/szene-{n}.png', 2)
+
+
+JOBS = dict(clothes=clothes, small=small, places=places, world=world, children=children, tau_moves=tau_moves, riva_moves=riva_moves, bosses=bosses, foes=foes, known=known, shapes=shapes, fight=fight, dials=dials)
+SCENES = {n: functools.partial(still, n) for n in __import__('story_yesterday').ALL}
 
 
 def one(n): (JOBS | SCENES)[n]()

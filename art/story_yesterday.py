@@ -289,7 +289,7 @@ def _dashes(a, b, seed):
 
 def posted():
     """He rubs his paws. The other one stands beside it and has known the end of this for a long time."""
-    s = soften(place('supper', rays=.5, show=lambda x, k: k < .5), 2); f32(s); s.glow(300, 250, 560, 400, 'ffd890', .28); big(s, sy.pillar(1)[4] and made(44, 60, sy.pillar(1)[4], -14, 9, 8), 338, 398, 5)
+    s = soften(place('supper', rays=.5, show=lambda x, k: k < .5), 2); f32(s); s.glow(300, 250, 560, 400, 'ffd890', .28); big(s, sy.pillar(1, False)[4] and made(44, 60, sy.pillar(1, False)[4], -14, 9, 8), 338, 398, 5)
     big(s, mouse('stand', 0, young=True, nod=-10, handN=(13, 17, 3), handF=(13, 16, -3)), 178, 400, 5, True); big(s, mouse('stand', 0, turn=10, nod=10), 526, 404, 4)
     def env(c): c.hull((0, 0, 0), slab(9, 5.4, .5, .2), 'white', R=rot('z', 24)); c.poly([(-7, 4, 1), (7, 7, 1), (1, 1, 1.2)], 'cream', normal=(0, .3, 1))
     big(s, made(30, 24, env, 0, 0, 12), 300, 220, 4); f32(s); s.vignette(); dark(s, 412, 446, .2); return s
@@ -341,8 +341,23 @@ def house_(s, pose, i, x, y, k, **kw): big(s, snail(pose, i, **kw), x, y, k)
 
 def crack():
     """He opens, no wider than an envelope. Somebody has rung at his door."""
-    s = soften(square(show=lambda x, k: k < .5), 3); s.a *= np.array([.84, .78, .88], np.float32); f32(s); house_(s, 'crack', 2, 440, 412, 4); s.glow(330, 330, 90, 170, 'ffe8b0', .30); big(s, girl('rest', 1, mask='up', nod=-8), 58, 414, 4); big(s, boy('rest', 1, nod=-8, handR=(20, 36, 9)), 152, 416, 4); f32(s)
-    s.vignette(); dark(s, 420, 450, .2); return s
+    s = Stage(); yy, xx = grid(); f, n = noise(480, 640, 4, 2, 3), noise(480, 640, 50, 3, 7); row = (yy + 3 * np.sin(xx / 90)) % 46; s.a[:] = hx('ecdcb8') * (.90 + .10 * (f - .5) + .16 * (n - .5) + .10 * (row < 5) - .34 * (row > 41) - .06 * (row / 46))[..., None]; f32(s)      # the boards of his house
+    x0, x1, y0, y1 = 170, 432, 28, 426; out = (xx > x0 - 30) & (xx < x1 + 30) & (yy > y0 - 30) & (yy < y1); sh = np.roll(out, (8, 12), (0, 1)) & ~out; s.a[sh] *= .7; s.a[out] = (hx('cc9c74') * (.94 + .12 * (n - .5) + .10 * (f - .5))[..., None])[out]; e = out & ((xx < x0 - 26) | (yy < y0 - 26)); s.a[e] = hx('f4d0a4'); e = out & ((xx > x1 + 24) | ((np.abs(xx - x0 + 4) < 4) & (yy > y0 - 4)) | ((np.abs(yy - y0 + 4) < 4) & (xx > x0) & (xx < x1))); s.a[e] = hx('7c4c3c')
+    hole = (xx > x0) & (xx < x1) & (yy > y0) & (yy < y1); s.a[hole] = hx('1c1428'); edge = 296 - .02 * (yy - 226); q = hole & (xx > edge - 40); s.a[q] = (hx('2c2038') + .10 * clip(1 - np.hypot((xx - 360) / 90, (yy - 230) / 200))[..., None] * hx('f0a860'))[q]; f32(s)                # inside it is dark, but a lamp is on somewhere
+    def eye(x, y, r, look):
+        st = (np.abs(xx - x - 10 * np.sin((yy - y) / 60)) < 13) & (yy > y) & (yy < y1 - 6) & (xx > edge) & hole; s.a[st] = (hx('b4a8d4') * (.74 + .30 * clip((x + 13 - xx) / 26))[..., None])[st]
+        d = np.hypot(xx - x, (yy - y) * .96); m = (d < r + 4) & hole & (xx > edge); s.a[m] = hx('4c4070'); m = (d < r) & hole & (xx > edge); s.a[m] = (hx('fffaf0') * (1 - .22 * clip((yy - y + (xx - x) * .4) / r))[..., None])[m]; d = np.hypot(xx - x + look, yy - y - 4); m = (d < r * .46) & hole & (xx > edge); s.a[m] = hx('241c3c'); m = np.hypot(xx - x + look + 5, yy - y - 1) < 4; s.a[m & hole] = hx('ffffff')
+        lid = (np.hypot(xx - x, (yy - y) * .96) < r + 1) & (yy < y - r * .34 + .10 * (xx - x)) & hole & (xx > edge); s.a[lid] = (hx('c0b4dc') * (1 - .16 * clip((yy - y + r) / r))[..., None])[lid]; li = (np.hypot(xx - x, yy - y) < r + 1) & (np.abs(yy - y + r * .34 - .10 * (xx - x)) < 2.2) & hole & (xx > edge); s.a[li] = hx('4c4070')      # tired, and very much awake
+    eye(396, 214, 26, 9); eye(338, 142, 30, 9); f32(s)
+    a = np.radians(-9); u, v = (xx - 352) * np.cos(a) + (yy - 334) * np.sin(a), -(xx - 352) * np.sin(a) + (yy - 334) * np.cos(a); env = (np.abs(u) < 74) & (np.abs(v) < 44) & (xx > edge - 44) & (xx < x1); s.a[np.roll(env, (6, 6), (0, 1)) & hole & ~env] *= .5; s.a[env] = (hx('f4e4bc') * (.96 + .10 * (n - .5) + .08 * (f - .5) - .16 * np.exp(-np.minimum(74 - np.abs(u), 44 - np.abs(v)) / 7))[..., None])[env]; m = env & (np.abs(v + 44 - (1 - np.abs(u) / 74) * 50) < 1.8); s.a[m] = hx('a88c68'); f32(s)       # he holds it against himself
+    leaf = (xx > x0) & (xx < edge) & (yy > y0) & (yy < y1) & ~(env & (xx > edge - 26)); b = np.floor((xx - x0) / 32); s.a[leaf] = (hx('d8983c') * (.92 + .08 * (b % 2) + .14 * (n - .5) + .12 * (f - .5))[..., None])[leaf]; m = leaf & ((xx - x0) % 32 < 3); s.a[m] = hx('8c5424'); m = leaf & ((xx - x0) % 32 >= 3) & ((xx - x0) % 32 < 6); s.a[m] = hx('f4c470'); m = leaf & (xx > edge - 7); s.a[m] = hx('fce0a0'); m = leaf & (xx < x0 + 10); s.a[m] *= .7
+    for y in (76, 372): m = leaf & (np.abs(yy - y) < 9) & (xx < edge - 24); s.a[m] = hx('3c4c84'); m &= yy < y - 5; s.a[m] = hx('7c94cc'); [s.a.__setitem__(leaf & (np.hypot(xx - x, yy - y) < 4), hx('e0ecfc')) for x in (186, 222, 254)]
+    m = np.hypot(xx - 268, yy - 244); s.a[m < 14] = hx('6c4418'); s.a[m < 12] = hx('f0bc48'); s.a[np.hypot(xx - 264, yy - 239) < 5] = hx('fff4c0'); f32(s)
+    s.glow(360, 260, 130, 330, 'ffdca0', .14); d = np.abs(xx - 532 - .10 * (yy - 60)); m = (d < 2) & (yy > 74) & (yy < 124); s.a[m] = hx('4c3448'); rect(s, 512, 62, 556, 76, '3c4c84'); rect(s, 512, 62, 556, 66, '7c94cc')                                                    # the bell is still swinging
+    a = np.radians(14); u, v = (xx - 538) * np.cos(a) + (yy - 122) * np.sin(a), -(xx - 538) * np.sin(a) + (yy - 122) * np.cos(a); w = 14 + 21 * clip(v / 62) ** 2.2 + 8 * (v > 56); bell = (v > 0) & (v < 66) & (np.abs(u) < w); s.a[np.roll(bell, (8, 10), (0, 1)) & ~bell] *= .7; s.a[bell] = ramp(clip(.72 - u / (w * 2.2) - .1 * (v > 56)), [(0, '7c4818'), (.45, 'e0a038'), (.8, 'fcdc80'), (1, 'fff8d8')])[bell]; o = np.hypot(u + 3, v - 71) < 9; s.a[o & ~bell] = hx('8c5424'); m = bell & (np.abs(v - 54) < 2); s.a[m] = hx('9c6424')
+    for r, k in ((60, .42), (74, .30)):
+        for c0 in (0, np.pi): m = (np.abs(np.hypot(xx - 532, yy - 160) - r) < 2) & (np.abs(np.angle(np.exp(1j * (np.arctan2(yy - 160, xx - 532) - c0)))) < k); s.a[m] = hx('fff8e0')
+    m = np.abs(yy - 432) < 8; s.a[m & (xx > 120) & (xx < 486)] = hx('8c94b4'); f32(s); s.vignette(); dark(s, 430, 460, .3); return s
 
 
 def six():
@@ -447,10 +462,20 @@ def arrived():
     """For the first time none of them leads out again."""
     s = galley(); yy, xx = grid(); y0 = 330; f = noise(480, 640, 4, 2, 6); m = yy >= y0; z = 1 / np.clip((yy - y0 + 26) / 150, .1, 2); b = np.floor((xx - 320) * z / 60 + 40); s.a[m] = (hx('6c4c4c') * (1.16 - .10 * (b % 2) + .12 * (f - .5) - .3 * clip((yy - y0) / 150))[..., None])[m]; e = m & (np.abs(((xx - 320) * z / 60 + 40) % 1) < .04); s.a[e] = hx('3c2834'); rect(s, 0, y0 - 6, 640, y0, '3c2834'); f32(s)
     s.glow(330, 370, 660, 160, 'ffc880', .2)
-    def hatch(c): c.hull((0, 38, 0), slab(20, 38, 2, 2), 'iron'); c.hull((0, 38, 2), slab(16, 34, 1, 1.6), 'night'); [c.blob((x, y, 3.2), 1, 'white') for x, y in ((-8, 58), (6, 64), (10, 46), (-4, 40), (2, 24), (-10, 20))]; [c.dot((x, y, 2.6), 1, 1, hexc('e4e8f4')) for x in (-18, 18) for y in (6, 24, 44, 66)]
-    big(s, made(52, 88, hatch, 0, 6, 6), 78, 362, 3); 
+    x0, y0_, x1, y1 = 34, 92, 170, 366; rect(s, x0 - 12, y0_ - 12, x1 + 12, y1, '34344c'); rect(s, x0 - 8, y0_ - 8, x1 + 8, y1, '8c94ac'); rect(s, x0 - 8, y0_ - 8, x1 + 8, y0_ - 4, 'c8d0dc'); rect(s, x0 - 2, y0_ - 2, x1 + 2, y1, '3c405c')
+    night = (xx >= x0) & (xx < x1) & (yy >= y0_) & (yy < y1); t = clip((yy - y0_) / 200); s.a[night] = ramp(t, [(0, '181c48'), (.55, '34407c'), (.85, '7c6ca4'), (1, 'd8a0a0')])[night]                                      # outside: the end of the evening over the hills
+    r = np.random.default_rng(12)
+    for _ in range(16): px, py = r.integers(x0 + 6, x1 - 8), r.integers(y0_ + 6, 210); s.a[py:py + 2, px:px + 2] = hx('f4f0ff')
+    m = np.hypot(xx - 128, yy - 132) < 13; s.a[m] = hx('fff0c8'); m &= np.hypot(xx - 121, yy - 128) < 12; s.a[m] = hx('2c3468')
+    for h0, a0, k0, col in ((286, 9, 34, '4c4880'), (306, 6, 21, '343464'), (328, 3, 15, '24284c')): m = night & (yy > h0 + a0 * np.sin(xx / k0)); s.a[m] = hx(col)
+    for px, py in ((78, 296), (96, 300), (140, 292)): rect(s, px, py, px + 4, py + 4, 'ffd880')                                         # and somebody else is still up
+    m = night & (xx > x0) & (yy > 352); s.a[m] = hx('a8a4b8')
+    leaf = (xx > x1 + 4) & (xx < x1 + 52) & (yy > y0_ - 6 - .16 * (xx - x1)) & (yy < y1 + 4 + .34 * (xx - x1)); s.a[leaf] = (hx('6c7490') * (1.06 - .004 * (xx - x1))[..., None])[leaf]; e = leaf & ((xx < x1 + 8) | (xx > x1 + 47) | (yy < y0_ - 2 - .16 * (xx - x1)) | (yy > y1 - 2 + .34 * (xx - x1))); s.a[e] = hx('343850')  # the door itself stands wide open
+    m = leaf & ~e & (xx > x1 + 14) & (xx < x1 + 41) & (((yy > 122) & (yy < 206)) | ((yy > 226) & (yy < 346))); s.a[m] = hx('5c6480'); m &= (xx < x1 + 17); s.a[m] = hx('4c5270')
+    for px, py in ((x1 + 11, 104), (x1 + 43, 100), (x1 + 11, 216), (x1 + 43, 216), (x1 + 11, 360), (x1 + 43, 370)): rect(s, px, py, px + 3, py + 3, 'b8c0d0')
+    rect(s, x1 + 38, 214, x1 + 48, 224, 'e4b048'); rect(s, x1 + 38, 214, x1 + 48, 217, 'fff0b0'); f32(s)
     def matt(c): c.hull((0, .8, 0), slab(20, .8, 9, .4), 'crust'); [c.hull((x, 1.8, 0), slab(1, .3, 8), 'bake') for x in np.arange(-16, 17, 5)]
-    silver(s, [(84, 380), (230, 440), (330, 372), (470, 398)], 17, 26, .86); big(s, made(50, 26, matt, 0, 20, 8), 92, 392, 3); big(s, made(50, 40, low_chair, -24, 14, 6), 486, 398, 4); s.glow(486, 370, 210, 130, 'ffe0a8', .34)
+    silver(s, [(100, 372), (230, 440), (330, 372), (470, 398)], 17, 26, .86); big(s, made(50, 26, matt, 0, 20, 8), 102, 396, 3); big(s, made(50, 40, low_chair, -24, 14, 6), 486, 398, 4); s.glow(486, 370, 210, 130, 'ffe0a8', .34)
     def mop(c): c.tube([(0, 6, 0), (4, 66, -3)], [1.2], 'bake'); [c.tube([(0, 8, 0), (-6 + 2 * i, 4, 3), (-8 + 2.7 * i, 0, 5)], [1.4], 'white', new=i % 2 == 0) for i in range(7)]
     big(s, made(34, 78, mop, 0, 6, 4), 600, 386, 3); f32(s); s.vignette(); dark(s, 430, 458, .2); return s
 

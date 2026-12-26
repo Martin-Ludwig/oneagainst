@@ -385,11 +385,11 @@ def tub(seed):
     return 72, 42, 18, 12, paint, None
 
 
-def pillar(seed):
+def pillar(seed, waiting=True):
     """Not the letterbox that walks: this one stands. Its flap shows when it is emptied, and that is soon."""
     def paint(c):
         c.hull((0, 2, 0), drum(2, 10, 18), 'navy'); c.hull((0, 20, 0), drum(17, 8.6, 18), 'post'); c.hull((0, 38, 0), drum(1.6, 10, 18), 'post'); c.hull((0, 41.4, 0), drum(2, 9, 18, 3), 'post'); c.hull((0, 32, 8.4), slab(5.4, 1.1, .8), 'black'); c.hull((0, 34.6, 9), slab(6, .7, 1.4), 'brass'); c.hull((0, 20, 8.4), slab(4.6, 5.6, .6), 'cream'); [c.mark((x, 23.4 - 2.6 * j, 9.4), -2, 3) for j in range(4) for x in np.arange(-3.2, 3.4 - j % 2, .7)]; c.hull((0, 7, 8.6), slab(5, 4, .4), 'brass'); c.blob((3.4, 7, 9.4), .6, 'black'); c.hull((0, 28, 8.7), slab(2.2, 1.4, .3), 'cream')
-        mail.letters(c, (9, .6, 11), 2, seed, 3)
+        if waiting: mail.letters(c, (9, .6, 11), 2, seed, 3)
     return 34, 50, 18, 9, paint, None
 
 

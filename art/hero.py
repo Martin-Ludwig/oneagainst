@@ -142,6 +142,16 @@ def cartridges(c, at, case='trim', tip='edge'):
     for x, y in ((4.2, 7.6), (8.6, 5.2)): c.tube([at(x, y, 13.4 - x * .35), at(x + 1.8, y + 3.6, 12.6 - x * .35)], [1.7], case); c.tube([at(x + 2.0, y + 4.2, 12.4 - x * .35), at(x + 3.0, y + 6.2, 11.6 - x * .35)], [1.6, .6], tip)
 
 
+def posted(s):
+    """A postage stamp on the shaft of his front boot, postmarked at six. It holds without a thread, for that is what a stamp does."""
+    from rig import ik
+    c, p, b = s.c, s.p, s.b; f = V(*p['footR']) * (b['stance'], b['leg'] / 9, 1); F = rot('z', p['toeR']); hip = s.pel + V(0, -.5, b['hip']); knee, ankle = ik(hip, f + F @ V(-.8, 3.6, 0), b['leg'], b['leg'], (1, .15, .12)); d = (knee - ankle) / np.linalg.norm(knee - ankle)
+    v = c.toward(1); v = v - (v @ d) * d; v = v / np.linalg.norm(v); u = np.cross(d, v); o = lerp(knee, ankle, .82) + v * (b['shin'] * 1.02 + .6); K = np.stack([u, d, v], 1)
+    c.hull(o, slab(2.7, 3.0, .4, .1), 'gum', R=K); c.hull(o + v * .5, slab(1.6, 1.9, .3, .1), 'sea', R=K, new=False)
+    for a in np.linspace(.2, 6.0, 9): c.mark(o + v * 1.4 + u * (1.1 + 1.9 * np.cos(a)) + d * (1.0 + 1.9 * np.sin(a)), hexc('30284c'), 3)
+    c.mark(o + v * 1.4 + u * 1.1 + d * 1.9, hexc('30284c'), 3); c.mark(o + v * 1.4 + u * 1.1 + d * .4, hexc('30284c'), 3)
+
+
 def dress(s):
     c, p = s.c, s.p
     low, child = p.get('low'), p.get('child')
@@ -159,6 +169,7 @@ def dress(s):
             for i in range(-n + 2, n - 1): x = .5 * i * (-1) ** i; s.line(q(.5, 1.6 * i, x - 1.4), q(.5, 1.6 * i + .8, x + 1.6), hexc('90ecd4'))
     if child: s.shorts('pants', 'skin', 'sock', 'boot', 'plaster')
     else: s.legs('pants', 'boot', 'trim', high=.36)
+    if p.get('stamp'): posted(s)
     long = p.get('long')
     if long: s.skirt('coat', 'lining', length=13, wide=9.0, tail=5, inner='lining')
     elif child: s.skirt('coat', 'coat', length=4.6, wide=5.6, tail=1)
@@ -218,6 +229,7 @@ def draw_holder(p): return rig.render(p | dict(long=True, patch=True, cloth='hal
 def draw_skies(p): return rig.render(p | dict(long=True, patch=True, cloth='half', spade=True, knitted=True, holder=True, skies=True), BUILD, PATCH | {'pad': (R('8c6450', 'c4987c', 'f0d4a8', 'fff0d0'), .1, .1), 'scorch': (R('201418', '3c2428', '5c3c34'), 0, 0), 'blue': (R('1c50c0', '2468d8', '2c80ec', '50a0f8'), 0, 0), 'almost': (R('58425a', '765f76', '8a7888', 'a79fa0'), 0, 0)}, dress)
 def draw_picnic(p): return rig.render(p | dict(long=True, patch=True, cloth='half', spade=True, knitted=True, holder=True, skies=True, picnic=True), BUILD, PATCH | {'linen': (R('b87890', 'e0b4bc', 'fce8e0', 'fffaf0'), 0, .1), 'pad': (R('8c6450', 'c4987c', 'f0d4a8', 'fff0d0'), .1, .1), 'scorch': (R('201418', '3c2428', '5c3c34'), 0, 0), 'blue': (R('1c50c0', '2468d8', '2c80ec', '50a0f8'), 0, 0), 'almost': (R('58425a', '765f76', '8a7888', 'a79fa0'), 0, 0)}, dress)
 def draw_tent(p): return rig.render(p | dict(long=True, patch=True, cloth='half', spade=True, knitted=True, holder=True, skies=True, picnic=True, tent=True), BUILD, PATCH | {'canvas': (R('a89070', 'd8c8a0', 'fcf0d4', 'fffcf0'), 0, .1), 'linen': (R('b87890', 'e0b4bc', 'fce8e0', 'fffaf0'), 0, .1), 'pad': (R('8c6450', 'c4987c', 'f0d4a8', 'fff0d0'), .1, .1), 'scorch': (R('201418', '3c2428', '5c3c34'), 0, 0), 'blue': (R('1c50c0', '2468d8', '2c80ec', '50a0f8'), 0, 0), 'almost': (R('58425a', '765f76', '8a7888', 'a79fa0'), 0, 0)}, dress)
+def draw_stamp(p): return rig.render(p | dict(long=True, patch=True, cloth='half', spade=True, knitted=True, holder=True, skies=True, picnic=True, tent=True, stamp=True), BUILD, PATCH | {'gum': (R('a89c8c', 'e4dcc8', 'fff8e8', 'ffffff'), 0, .1), 'sea': (R('1c5464', '34808c', '5cb0b0', '9cdcd0'), 0, 0), 'ink': (R('241c3c', '30284c', '40365c'), 0, 0), 'canvas': (R('a89070', 'd8c8a0', 'fcf0d4', 'fffcf0'), 0, .1), 'linen': (R('b87890', 'e0b4bc', 'fce8e0', 'fffaf0'), 0, .1), 'pad': (R('8c6450', 'c4987c', 'f0d4a8', 'fff0d0'), .1, .1), 'scorch': (R('201418', '3c2428', '5c3c34'), 0, 0), 'blue': (R('1c50c0', '2468d8', '2c80ec', '50a0f8'), 0, 0), 'almost': (R('58425a', '765f76', '8a7888', 'a79fa0'), 0, 0)}, dress)
 # For Yesterday: seven or eight years old. The coat is new and has not met anybody yet, the red cloth reaches the ground.
 CHILD = BUILD | dict(leg=6.6, thigh=3.5, shin=3.1, hip=2.7, foot=1.05, torso=10.6, waist=(4.3, 4.4), chest=(4.7, 5.0), sho=5.4, sho_y=8.8, arm=6.2, upper=2.9, fore=2.4, fist=2.8, stance=.8, lean=0, head_x=.8, head_y=8.4, size=.84)
 SMALL = MATS | {'sock': (R('8c8c98', 'c4c8cc', 'f0f0e8', 'ffffff'), .1, .1), 'plaster': (R('b08868', 'e4c49c', 'fce8c8'), 0, .2), 'string': (R('b49c78', 'e4d4a8', 'fff4d4'), 0, .1), 'cork': (R('845434', 'b88454', 'e0b47c', 'f8d8a8'), .1, .1), 'paint': (R('14505c', '1c8084', '40b4a8', '98e4cc'), .3, .1), 'lath': (R('8c6440', 'c49c64', 'ecd090', 'fff0c4'), .15, .1), 'boot': (R('2c1820', '543028', '8c5438', 'c08c5c'), .3, .05)}
