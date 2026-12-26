@@ -65,17 +65,18 @@ type Hit struct {
 
 // Landing is the last move of a fighter that took effect.
 type Landing struct {
-	Move     *Move // nil if there was none
-	Early    bool  // the player finished it early
-	Missed   bool  // blinded, or it met a decoy, or it bounced
-	Bounced  bool  // off a foe that knows this skill already
-	Share    int   // percent of the damage that the rules on the floor have left
-	Resisted bool  // the foe cannot be interrupted again so soon
-	Heavy    bool  // a big move that landed at low tide
-	Damage   int   // of the move itself, before the shield
-	Blocked  int   // so much of it was taken by the shield
-	Followed *Move // the one whose follow-up it used, nil if there was none
-	TurnedOn bool  // its lasting power began with it
+	Move     *Move  // nil if there was none
+	Early    bool   // the player finished it early
+	Missed   bool   // blinded, or it met a decoy, or it bounced
+	Bounced  bool   // off a foe that knows this skill already
+	Share    int    // percent of the damage that the rules on the floor have left
+	Resisted bool   // the foe cannot be interrupted again so soon
+	Heavy    bool   // a big move that landed at low tide
+	Damage   int    // of the move itself, before the shield
+	Blocked  int    // so much of it was taken by the shield
+	Followed *Move  // the one whose follow-up it used, nil if there was none
+	Linked   Status // the one that made it stronger through its link, none if there was none
+	TurnedOn bool   // its lasting power began with it
 	Age      time.Duration
 }
 
@@ -145,7 +146,7 @@ func (f *Fighter) Answers(i int, foe *Fighter) bool {
 	if m.Time >= foe.Bar.Time-foe.Bar.Charged { // too late
 		return false
 	}
-	return m.Interrupts() && foe.steady == 0 ||
+	return (m.Interrupts() || f.linked(m, foe) && m.Link.interrupts()) && foe.steady == 0 ||
 		big.Aims() && (m.Gives(Blind) || m.Gives(Decoy)) || // whatever does not aim cannot miss
 		!big.Sells() && !big.Rewinds() && m.Gives(Shield)
 }
@@ -188,6 +189,16 @@ func (f *Fighter) Follows(i int, foe *Fighter) *Move {
 		return nil
 	}
 	return from
+}
+
+// Linked returns the status that makes skill i stronger if it is pressed now, none if its
+// link does not work.
+func (f *Fighter) Linked(i int, foe *Fighter) Status {
+	_, chain := f.Ahead(i)
+	if m := chain.Next(); foe.Alive() && f.linked(m, foe) {
+		return m.Link.If.Status
+	}
+	return noStatus
 }
 
 // atOnce reports whether skill i works without the bar.

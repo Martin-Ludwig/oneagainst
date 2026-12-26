@@ -2281,7 +2281,7 @@
    "set": "basic",
    "name": "Breather",
    "slot": "heal",
-   "text": "Heal 18 and shake off one debuff.",
+   "text": "Heal 20 and shake off one debuff.",
    "passive": null,
    "lasting": null,
    "cooldown": 14,
@@ -2295,7 +2295,7 @@
      "effects": [
       {
        "do": "heal",
-       "amount": 18
+       "amount": 20
       },
       {
        "do": "cleanse",
@@ -2445,7 +2445,7 @@
     {
      "name": "Poison",
      "chargeMs": 1000,
-     "energy": -5,
+     "energy": -4,
      "big": true,
      "effects": [
       {
@@ -2674,7 +2674,7 @@
     {
      "name": "Big Shout",
      "chargeMs": 0,
-     "energy": -2,
+     "energy": -1,
      "big": false,
      "effects": [
       {
@@ -2887,7 +2887,7 @@
    "set": "fire",
    "name": "Kindling",
    "slot": "free",
-   "text": "Hit for 12 and add 3 Burn.",
+   "text": "Hit for 14 and add 3 Burn.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -2901,7 +2901,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 12
+       "amount": 14
       },
       {
        "do": "apply",
@@ -2911,6 +2911,21 @@
       }
      ],
      "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "poison",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "A poisoned foe takes 8 more."
+     },
      "follow": {
       "on": "hit",
       "if": null,
@@ -2934,7 +2949,7 @@
    "set": "fire",
    "name": "Flashpoint",
    "slot": "free",
-   "text": "Uses up all Burn: 6 damage per stack.",
+   "text": "Uses up all Burn: 9 damage per stack.",
    "passive": null,
    "lasting": null,
    "cooldown": 7,
@@ -2943,7 +2958,7 @@
     {
      "name": "Flashpoint",
      "chargeMs": 0,
-     "energy": -3,
+     "energy": -2,
      "big": false,
      "effects": [
       {
@@ -2952,7 +2967,7 @@
        "per": {
         "who": "foe",
         "status": "burn",
-        "amount": 6
+        "amount": 9
        }
       },
       {
@@ -2962,6 +2977,20 @@
       }
      ],
      "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "burn",
+       "min": 3
+      },
+      "effects": [
+       {
+        "do": "interrupt"
+       }
+      ],
+      "text": "Interrupts at 3 Burn."
+     },
      "follow": {
       "on": "hit",
       "if": null,
@@ -3082,7 +3111,7 @@
    "set": "fire",
    "name": "Ash Cloak",
    "slot": "free",
-   "text": "Shield 18 and Thorns for 4 seconds.",
+   "text": "Shield 16 and Thorns for 4 seconds.",
    "passive": {
     "trigger": "hit_taken",
     "seconds": 2,
@@ -3121,7 +3150,7 @@
       {
        "do": "apply",
        "status": "shield",
-       "amount": 18,
+       "amount": 16,
        "to": "self"
       },
       {
@@ -3232,6 +3261,21 @@
       }
      ],
      "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "poison",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 6
+       }
+      ],
+      "text": "If the foe is poisoned, heal 6 more."
+     },
      "follow": {
       "on": "hit",
       "if": null,
@@ -3273,7 +3317,7 @@
     {
      "name": "Two Wolves",
      "chargeMs": 0,
-     "energy": -5,
+     "energy": -3,
      "big": false,
      "effects": [
       {
@@ -3301,7 +3345,7 @@
    "set": "wild",
    "name": "Croc Bite",
    "slot": "free",
-   "text": "Bite for 24. A bleeding foe takes 14 more.",
+   "text": "Bite for 26. A bleeding foe takes 16 more.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -3315,7 +3359,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 24
+       "amount": 26
       }
      ],
      "bonus": [
@@ -3334,6 +3378,21 @@
        ]
       }
      ],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "self",
+       "status": "rage",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 10
+       }
+      ],
+      "text": "With Rage you bite for 10 more."
+     },
      "follow": {
       "on": "heal",
       "if": null,
@@ -3442,6 +3501,21 @@
       }
      ],
      "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "poison",
+       "min": 3
+      },
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 3
+       }
+      ],
+      "text": "At 3 Poison on the foe it heals you for 3."
+     },
      "follow": null,
      "impact": "Kurzer grüner Blitz, zwei Einstiche bleiben sichtbar.",
      "icon": "A green viper head striking, two long fangs."
@@ -3453,7 +3527,7 @@
    "set": "wild",
    "name": "Turtle Shell",
    "slot": "free",
-   "text": "Shield 18 and Thorns for 3 seconds.",
+   "text": "Shield 16 and Thorns for 3 seconds.",
    "passive": {
     "trigger": "hit_taken",
     "seconds": 6,
@@ -3481,7 +3555,7 @@
       {
        "do": "apply",
        "status": "shield",
-       "amount": 18,
+       "amount": 16,
        "to": "self"
       },
       {
@@ -3564,7 +3638,7 @@
    "set": "earth",
    "name": "Mud Bath",
    "slot": "heal",
-   "text": "Heal 18, wash off two debuffs, Shield 8.",
+   "text": "Heal 18, wash off two debuffs, Shield 10.",
    "passive": null,
    "lasting": {
     "trigger": "always",
@@ -3599,7 +3673,7 @@
       {
        "do": "apply",
        "status": "shield",
-       "amount": 8,
+       "amount": 10,
        "to": "self"
       }
      ],
@@ -3615,7 +3689,7 @@
    "set": "earth",
    "name": "Bedrock",
    "slot": "free",
-   "text": "Shield 26.",
+   "text": "Shield 22.",
    "passive": {
     "trigger": "interval",
     "seconds": 8,
@@ -3643,7 +3717,7 @@
       {
        "do": "apply",
        "status": "shield",
-       "amount": 26,
+       "amount": 22,
        "to": "self"
       }
      ],
@@ -3712,7 +3786,7 @@
    "set": "earth",
    "name": "Heavy Foot",
    "slot": "free",
-   "text": "Interrupts, hits for 14 and cracks armour.",
+   "text": "Interrupts, hits for 16 and cracks armour.",
    "passive": null,
    "lasting": null,
    "cooldown": 5,
@@ -3726,7 +3800,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 14
+       "amount": 16
       },
       {
        "do": "interrupt"
@@ -3760,7 +3834,7 @@
    "set": "earth",
    "name": "Shield Crash",
    "slot": "free",
-   "text": "Hit for 10 and throw your Shield: 1 more per point.",
+   "text": "Hit for 16 and throw your Shield: 1 more per point.",
    "passive": null,
    "lasting": null,
    "cooldown": 4,
@@ -3774,7 +3848,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 10,
+       "amount": 16,
        "per": {
         "who": "self",
         "status": "shield",
@@ -3862,7 +3936,7 @@
    "set": "forest",
    "name": "Sap Drink",
    "slot": "heal",
-   "text": "Heal 14, then 2 HP each second for 5 seconds.",
+   "text": "Heal 20, then 2 HP each second for 3 seconds.",
    "passive": null,
    "lasting": {
     "trigger": "always",
@@ -3877,27 +3951,42 @@
     ],
     "text": "All your healing is 20% stronger."
    },
-   "cooldown": 11,
+   "cooldown": 9,
    "combo": "loop",
    "stages": [
     {
      "name": "Sap Drink",
-     "chargeMs": 950,
-     "energy": -1,
+     "chargeMs": 800,
+     "energy": 0,
      "big": false,
      "effects": [
       {
        "do": "heal",
-       "amount": 14
+       "amount": 20
       },
       {
        "do": "apply",
        "status": "regen",
-       "amount": 5,
+       "amount": 3,
        "to": "self"
       }
      ],
      "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "self",
+       "status": "shield",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 6
+       }
+      ],
+      "text": "With a Shield, heal 6 more."
+     },
      "follow": null,
      "impact": "Goldener Saft fließt von oben in den Helden, sein Umriss leuchtet nach.",
      "icon": "A wooden cup under a tree tap, golden sap flowing into it."
@@ -3909,26 +3998,26 @@
    "set": "forest",
    "name": "Full Bloom",
    "slot": "heal",
-   "text": "Heal 18, then 2 HP each second for 4 seconds.",
+   "text": "Heal 22, then 2 HP each second for 3 seconds.",
    "passive": null,
    "lasting": null,
-   "cooldown": 17,
+   "cooldown": 14,
    "combo": "loop",
    "stages": [
     {
      "name": "Full Bloom",
      "chargeMs": 900,
-     "energy": -3,
+     "energy": -1,
      "big": false,
      "effects": [
       {
        "do": "heal",
-       "amount": 18
+       "amount": 22
       },
       {
        "do": "apply",
        "status": "regen",
-       "amount": 4,
+       "amount": 3,
        "to": "self"
       }
      ],
@@ -3960,7 +4049,7 @@
    "set": "forest",
    "name": "Root Grip",
    "slot": "free",
-   "text": "Interrupts, hits for 9 and slows for 4 seconds.",
+   "text": "Interrupts, hits for 14 and slows for 4 seconds.",
    "passive": null,
    "lasting": null,
    "cooldown": 6,
@@ -3974,7 +4063,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 9
+       "amount": 14
       },
       {
        "do": "interrupt"
@@ -4058,7 +4147,7 @@
    "set": "forest",
    "name": "Spore Burst",
    "slot": "free",
-   "text": "Hit for 6 and give the foe 2 Poison.",
+   "text": "Hit for 10 and give the foe 2 Poison.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -4072,7 +4161,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 6
+       "amount": 10
       },
       {
        "do": "apply",
@@ -4211,10 +4300,10 @@
    "set": "ritual",
    "name": "Spirit Meal",
    "slot": "heal",
-   "text": "Heal 18. Uses up your Helpers: 7 more for each.",
+   "text": "Heal 20. Uses up your Helpers: 9 more for each.",
    "passive": null,
    "lasting": null,
-   "cooldown": 14,
+   "cooldown": 12,
    "combo": "loop",
    "stages": [
     {
@@ -4225,11 +4314,11 @@
      "effects": [
       {
        "do": "heal",
-       "amount": 18,
+       "amount": 20,
        "per": {
         "who": "self",
         "status": "ally",
-        "amount": 7
+        "amount": 9
        }
       },
       {
@@ -4282,7 +4371,7 @@
     {
      "name": "Call Guests",
      "chargeMs": 700,
-     "energy": -3,
+     "energy": -2,
      "big": false,
      "effects": [
       {
@@ -4348,6 +4437,23 @@
       }
      ],
      "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "self",
+       "status": "rage",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 10,
+        "to": "self"
+       }
+      ],
+      "text": "With Rage you also get Shield 10."
+     },
      "follow": null,
      "impact": "Eine Blume des Helden verwelkt, fünf Splitter fliegen in den Kristall und füllen ihn.",
      "icon": "Two skeletal hands shaking."
@@ -4359,7 +4465,7 @@
    "set": "ritual",
    "name": "Parting Howl",
    "slot": "free",
-   "text": "Hit for 12. Uses up your Helpers: 14 more for each.",
+   "text": "Hit for 15. Uses up your Helpers: 14 more for each.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -4373,7 +4479,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 12,
+       "amount": 15,
        "per": {
         "who": "self",
         "status": "ally",
@@ -4459,10 +4565,10 @@
       "effects": [
        {
         "do": "heal",
-        "amount": 6
+        "amount": 4
        }
       ],
-      "text": "A hit heals 6."
+      "text": "A hit heals 4."
      },
      "impact": "Ein Grabstein fährt vor dem Helden hoch, der Gegner wird blass und kleiner.",
      "icon": "A tombstone with a protective hand carved into it."
@@ -4536,7 +4642,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 8
+       "amount": 9
       }
      ],
      "bonus": [
@@ -4613,10 +4719,10 @@
    "set": "frost",
    "name": "Cold Breath",
    "slot": "free",
-   "text": "Hit for 9. Slow for 4 seconds and Weak for 2.",
+   "text": "Hit for 17. Slow for 4 seconds and Weak for 2.",
    "passive": null,
    "lasting": null,
-   "cooldown": 0,
+   "cooldown": 6,
    "combo": "loop",
    "stages": [
     {
@@ -4627,7 +4733,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 9
+       "amount": 17
       },
       {
        "do": "apply",
@@ -4645,19 +4751,16 @@
      "bonus": [],
      "follow": {
       "on": "hit",
-      "if": {
-       "is": "has",
-       "who": "foe",
-       "status": "slow",
-       "min": 1
-      },
+      "if": null,
       "effects": [
        {
-        "do": "damage",
-        "amount": 7
+        "do": "apply",
+        "status": "shield",
+        "amount": 8,
+        "to": "self"
        }
       ],
-      "text": "A hit on a slowed foe does 7 more."
+      "text": "A hit gives you Shield 8."
      },
      "impact": "Schneesturm quer durchs Bild, der Gegner stemmt sich dagegen und zittert.",
      "icon": "The same breath as a storm, many snowflakes, sharp streaks."
@@ -4954,7 +5057,7 @@
    "text": "Hit for 10 and heal 12. From Veil: heal 6 more.",
    "passive": null,
    "lasting": null,
-   "cooldown": 6,
+   "cooldown": 8,
    "combo": "loop",
    "stages": [
     {
@@ -4994,10 +5097,10 @@
       "effects": [
        {
         "do": "heal",
-        "amount": 6
+        "amount": 4
        }
       ],
-      "text": "A hit heals 6 more."
+      "text": "A hit heals 4 more."
      },
      "impact": "Der Schatten des Gegners wird kürzer und fließt als dunkler Faden zum Helden.",
      "icon": "A black goblet with a thin crescent moon reflected in it."
@@ -5198,7 +5301,7 @@
    "set": "shadow",
    "name": "Knife Fan",
    "slot": "free",
-   "text": "Throw two knives for 4 each.",
+   "text": "Throw two knives for 6 each.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -5212,22 +5315,37 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 4,
+       "amount": 6,
        "hits": 2
       }
      ],
      "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "poison",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 5
+       }
+      ],
+      "text": "If the foe is poisoned, heal 5."
+     },
      "follow": {
       "on": "hit",
       "if": null,
       "effects": [
        {
         "do": "damage",
-        "amount": 4,
+        "amount": 6,
         "hits": 2
        }
       ],
-      "text": "A hit brings two more knives, 4 each."
+      "text": "A hit brings two more knives, 6 each."
      },
      "impact": "Zwei Messer, zwei Zahlen. Zwei weitere schweben hinter dem Helden und fliegen beim nächsten Treffer.",
      "icon": "Two throwing knives spread like a V."
@@ -5253,7 +5371,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 5,
+       "amount": 6,
        "per": {
         "who": "self",
         "status": "decoy",
@@ -5262,6 +5380,21 @@
       }
      ],
      "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "cracked",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 3
+       }
+      ],
+      "text": "A cracked foe takes 3 more."
+     },
      "follow": null,
      "impact": "Scherbe fliegt, jedes Double wirft eine mit.",
      "icon": "One long triangular glass shard with rainbow edge."
@@ -5273,7 +5406,7 @@
    "set": "illusion",
    "name": "Mirror Tea",
    "slot": "heal",
-   "text": "Heal 15 and 4 more per Decoy. They stay.",
+   "text": "Heal 19 and 4 more per Decoy. They stay.",
    "passive": null,
    "lasting": null,
    "cooldown": 9,
@@ -5287,7 +5420,7 @@
      "effects": [
       {
        "do": "heal",
-       "amount": 15,
+       "amount": 19,
        "per": {
         "who": "self",
         "status": "decoy",
@@ -5405,7 +5538,7 @@
    "set": "illusion",
    "name": "Wrong Door",
    "slot": "free",
-   "text": "Hit for 8. The next foe move misses. Cracks armour.",
+   "text": "Hit for 18. The next foe move misses. Cracks armour.",
    "passive": null,
    "lasting": null,
    "cooldown": 4,
@@ -5419,7 +5552,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 8
+       "amount": 18
       },
       {
        "do": "apply",
@@ -5440,11 +5573,13 @@
       "if": null,
       "effects": [
        {
-        "do": "damage",
-        "amount": 8
+        "do": "apply",
+        "status": "shield",
+        "amount": 8,
+        "to": "self"
        }
       ],
-      "text": "A hit does 8 more."
+      "text": "A hit gives you Shield 8."
      },
      "impact": "Eine Tür klappt vor dem Gegner auf, er schlägt hindurch und trifft nichts.",
      "icon": "A single crooked door standing open, stars behind it."
@@ -5565,7 +5700,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 4
+       "amount": 5
       }
      ],
      "bonus": [
@@ -5592,7 +5727,7 @@
    "set": "storm",
    "name": "Warm Rain",
    "slot": "heal",
-   "text": "Heal 8 and Regen 5. Finished early: heal 6 more.",
+   "text": "Heal 18 and Regen 3. Finished early: heal 6 more.",
    "passive": null,
    "lasting": {
     "trigger": "always",
@@ -5613,17 +5748,17 @@
     {
      "name": "Warm Rain",
      "chargeMs": 600,
-     "energy": -2,
+     "energy": -1,
      "big": false,
      "effects": [
       {
        "do": "heal",
-       "amount": 8
+       "amount": 18
       },
       {
        "do": "apply",
        "status": "regen",
-       "amount": 5,
+       "amount": 3,
        "to": "self"
       }
      ],
@@ -5681,6 +5816,21 @@
        ]
       }
      ],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "slow",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "A slowed foe takes 8 more."
+     },
      "follow": {
       "on": "hit",
       "if": {
@@ -5806,7 +5956,7 @@
    "set": "storm",
    "name": "Storm Eye",
    "slot": "free",
-   "text": "Hit for 17. With Haste on you: 10 more.",
+   "text": "Hit for 20. With Haste on you: 10 more.",
    "passive": {
     "trigger": "early_finish",
     "seconds": 2,
@@ -5831,7 +5981,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 17
+       "amount": 20
       }
      ],
      "bonus": [
@@ -5940,6 +6090,21 @@
       }
      ],
      "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "burn",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 10
+       }
+      ],
+      "text": "A burning foe takes 10 damage."
+     },
      "follow": null,
      "impact": "Goldene Tropfen laufen über den Helden, die Uhren auf seinen Tasten springen vor.",
      "icon": "A brass oil can with a long spout, one golden drop."
@@ -6137,7 +6302,7 @@
    "set": "clockwork",
    "name": "Brass Shell",
    "slot": "free",
-   "text": "Shield 18 and Thorns for 3 seconds.",
+   "text": "Shield 16 and Thorns for 3 seconds.",
    "passive": {
     "trigger": "fight_start",
     "seconds": 0,
@@ -6146,26 +6311,26 @@
      {
       "do": "apply",
       "status": "shield",
-      "amount": 10,
+      "amount": 6,
       "to": "self"
      }
     ],
-    "text": "Every fight starts with Shield 10."
+    "text": "Every fight starts with Shield 6."
    },
    "lasting": null,
-   "cooldown": 10,
+   "cooldown": 12,
    "combo": "loop",
    "stages": [
     {
      "name": "Brass Shell",
      "chargeMs": 500,
-     "energy": -2,
+     "energy": -3,
      "big": false,
      "effects": [
       {
        "do": "apply",
        "status": "shield",
-       "amount": 18,
+       "amount": 16,
        "to": "self"
       },
       {
@@ -6243,7 +6408,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 7
+       "amount": 9
       },
       {
        "do": "apply",
@@ -6253,6 +6418,21 @@
       }
      ],
      "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "self",
+       "status": "rage",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 5
+       }
+      ],
+      "text": "With Rage the last lash does 5 more."
+     },
      "follow": null,
      "impact": "Das Band knotet sich um den Gegner, ein Zeichen bleibt haften.",
      "icon": "The same ribbon whip tied into a glowing knot."
@@ -6300,7 +6480,7 @@
    "text": "Interrupts. Stopping a big move gives 4 energy.",
    "passive": null,
    "lasting": null,
-   "cooldown": 8,
+   "cooldown": 9,
    "combo": "loop",
    "stages": [
     {
@@ -6399,7 +6579,7 @@
    "set": "mesmer",
    "name": "Stage Fright",
    "slot": "free",
-   "text": "Hit for 10. During a big move: 24 more and Weak.",
+   "text": "Hit for 19. During a big move: 24 more and Weak.",
    "passive": null,
    "lasting": {
     "trigger": "always",
@@ -6425,7 +6605,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 10
+       "amount": 19
       }
      ],
      "bonus": [
@@ -6447,6 +6627,24 @@
        ]
       }
      ],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "burn",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "interrupt"
+       },
+       {
+        "do": "heal",
+        "amount": 4
+       }
+      ],
+      "text": "Interrupts a burning foe and heals 4."
+     },
      "follow": null,
      "impact": "Ein Scheinwerfer geht an. Im großen Zug erwischt, erstarrt der Gegner und die Zahl füllt das Bild.",
      "icon": "A single spotlight cone on a tiny trembling mask."
@@ -6509,7 +6707,7 @@
    "set": "mesmer",
    "name": "Cold Applause",
    "slot": "free",
-   "text": "Hit for 8, remove a buff, slow for 4 seconds.",
+   "text": "Hit for 17, remove a buff, slow for 4 seconds.",
    "passive": {
     "trigger": "interrupt",
     "seconds": 0,
@@ -6523,7 +6721,7 @@
     "text": "Interrupting a foe gives you 3 energy."
    },
    "lasting": null,
-   "cooldown": 0,
+   "cooldown": 6,
    "combo": "loop",
    "stages": [
     {
@@ -6534,7 +6732,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 8
+       "amount": 17
       },
       {
        "do": "strip",
@@ -6548,7 +6746,17 @@
       }
      ],
      "bonus": [],
-     "follow": null,
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 5
+       }
+      ],
+      "text": "A hit heals 5."
+     },
      "impact": "Zwei bleiche Hände klatschen um den Gegner, ein Buff zerplatzt wie Seifenblase.",
      "icon": "Two pale gloved hands clapping."
     }
@@ -6578,6 +6786,21 @@
       }
      ],
      "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "self",
+       "status": "shield",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 2
+       }
+      ],
+      "text": "Behind a Shield you hit for 2 more."
+     },
      "follow": null,
      "impact": "Zwei türkise Blitze, zwei kleine Zahlen schnell hintereinander.",
      "icon": "A stubby pistol in profile, two cyan pulses leaving the barrel."
@@ -6603,7 +6826,7 @@
     "text": "Heals 2 every 5 seconds."
    },
    "lasting": null,
-   "cooldown": 10,
+   "cooldown": 12,
    "combo": "loop",
    "stages": [
     {
@@ -6659,7 +6882,7 @@
     {
      "name": "Drone Bay",
      "chargeMs": 0,
-     "energy": -5,
+     "energy": -3,
      "big": false,
      "effects": [
       {
@@ -6840,7 +7063,7 @@
    "set": "neon",
    "name": "Glitch",
    "slot": "free",
-   "text": "Hit for 14. Finished early: also a Decoy.",
+   "text": "Hit for 21. Finished early: also a Decoy.",
    "passive": {
     "trigger": "early_finish",
     "seconds": 3,
@@ -6865,7 +7088,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 14
+       "amount": 21
       }
      ],
      "bonus": [
@@ -6883,6 +7106,27 @@
        ]
       }
      ],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "cracked",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 6
+       },
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 8,
+        "to": "self"
+       }
+      ],
+      "text": "A cracked foe takes 6 more and gives you Shield 8."
+     },
      "follow": null,
      "impact": "Das Bild des Gegners verrutscht in Streifen. Früh beendet bleibt ein flackerndes Ebenbild des Helden stehen.",
      "icon": "A human silhouette cut into three shifted horizontal strips."

@@ -62,10 +62,18 @@ func (f *Fighter) read(m *Move, foe *Fighter, early bool) []todo {
 			add(b.Effects)
 		}
 	}
+	if f.linked(m, foe) {
+		add(m.Link.Effects)
+	}
 	if f.follows(f.Waiting, m, foe, early) {
 		add(f.Waiting.Follow.Effects)
 	}
 	return list
+}
+
+// linked reports whether the status is there that m has a link with.
+func (f *Fighter) linked(m *Move, foe *Fighter) bool {
+	return m.Link != nil && f.holds(m.Link.If, foe, false)
 }
 
 // follows reports whether m would get the follow-up that from has left.
@@ -102,6 +110,9 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 	l := Landing{Move: m, Early: early, Heavy: m.Big && low, Share: share}
 	if f.follows(f.Waiting, m, foe, early) {
 		l.Followed = f.Waiting
+	}
+	if f.linked(m, foe) {
+		l.Linked = m.Link.If.Status
 	}
 
 	aims := false
@@ -151,7 +162,7 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 		}
 	}
 	if l.Missed {
-		l.Followed = nil
+		l.Followed, l.Linked = nil, noStatus
 	}
 	f.leave(m, l.Missed)
 	if !l.Missed {
@@ -345,7 +356,7 @@ func (f *Fighter) modifier(stat string, foe *Fighter) int {
 func (f *Fighter) factor(foe *Fighter) float64 {
 	percent := func(s Status) int { return statusRules[s].amount }
 	more := f.Has(Rage)*percent(Rage) + foe.Has(Cracked)*percent(Cracked) +
-		f.modifier(statDamage, foe) + foe.modifier(statDamageTaken, f)
+		f.modifier(statDamage, foe) + foe.modifier(statDamageTaken, f) - foe.Has(Ally)*percent(Ally)
 	if f.Form > 0 {
 		more += stretchHits
 	}

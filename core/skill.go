@@ -57,6 +57,7 @@ type Move struct {
 	Cast    bool          // comes from the hand and not from the blade
 	Effects []Effect
 	Bonus   []Bonus
+	Link    *Link   // nil if no other skill makes it stronger
 	Follow  *Follow // nil if it leaves nothing for the next move
 
 	Skill *Skill `json:"-"`
@@ -67,6 +68,16 @@ type Move struct {
 type Bonus struct {
 	If      Condition
 	Effects []Effect
+}
+
+// Link is what a move does on top while a status is at work that other skills bring, best
+// one from another piece of equipment. It is what makes two skills more than the sum of
+// both. A move is good without it, so a link with an effect that the player does not know
+// yet is only left out, see Skill.under.
+type Link struct {
+	If      Condition
+	Effects []Effect
+	Text    string
 }
 
 // Follow is what a move leaves behind for the next move of another skill, which
@@ -206,6 +217,10 @@ func (s *Skill) cost() int {
 // Interrupts reports whether m throws away what the foe is charging.
 func (m *Move) Interrupts() bool {
 	return m.does(func(e Effect) bool { return e.Do == doInterrupt })
+}
+
+func (k *Link) interrupts() bool {
+	return slices.ContainsFunc(k.Effects, func(e Effect) bool { return e.Do == doInterrupt })
 }
 
 // Aims reports whether m does anything to the foe.

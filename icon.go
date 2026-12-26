@@ -161,6 +161,14 @@ func (h *hud) status(s core.Status, x, y, size float32, tint rl.Color) {
 	rl.DrawTexturePro(h.skills, src, rl.Rectangle{X: left, Y: top, Width: size, Height: size}, rl.Vector2{}, 0, tint)
 }
 
+// colorOf is the color of a status, ivory if it has none of its own.
+func colorOf(s core.Status) rl.Color {
+	if c, ok := statusColors[s]; ok {
+		return c
+	}
+	return ivory
+}
+
 // iconOf names the picture of a skill. The Timekeeper borrows one of his own set.
 func iconOf(s *core.Skill) string {
 	if s.ID == "keeper_midnight" {
