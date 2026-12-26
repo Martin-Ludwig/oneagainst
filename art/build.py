@@ -6,6 +6,7 @@ python3 scene.py          layers of the diorama
 """
 import os, re, sys
 from concurrent.futures import ProcessPoolExecutor
+from functools import partial
 import numpy as np
 from PIL import Image
 import cinder, clock, hero, partner, hopper, wick, bellows, slagback, mother
@@ -19,6 +20,7 @@ import monkey, cardshark, ticketman, ringmaster, usher, prompter, understudy, di
 import sprig, bristle, sporecap, oldstag, pebbler, mudling, quarryking, snowhare, icefisher, frozensailor, lakequeen, sparkfly, deckhand, oldcaptain, puddle, shore
 import dandelion, gnome, toast, sloth, rabbit, brick, penguin, weathercock
 import tapemeasure, clip, paperstack, surveyor, surveyor_short, beige, archivist, cabinet, inspector, desk
+import crate, label, rolling_ladder, packer, stocktaker, stopper, claimant, emil
 from raster import Canvas, crag, hexc, rot, slab
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -395,9 +397,9 @@ if __name__ == '__main__':
           '// atlas holds every frame of every figure. Offsets count sprite pixels from',
           '// the point between the feet; hilt, tip and off are where light gathers.',
           'var atlas = map[string]map[string][]frame{']
-    with ProcessPoolExecutor(2) as ex:
+    with ProcessPoolExecutor(4) as ex:
         figs = [(m.__name__, m.frames(), m.draw, m.OX, m.OY, m.H) for m in (hero, partner)]
-        figs[1:1] = [(f'hero_{k}', hero.frames(), getattr(hero, f'draw_{k}'), hero.OX, hero.OY, hero.H) for k in ('dusk', 'daybreak', 'low', 'splinter', 'salt', 'brush')]
+        figs[1:1] = [(f'hero_{k}', hero.frames(), getattr(hero, f'draw_{k}'), hero.OX, hero.OY, hero.H) for k in ('dusk', 'daybreak', 'low', 'splinter', 'salt', 'brush', 'patch', 'sewn')]
         figs.insert(-1, ('partner_court', partner.frames(), partner.draw_court, partner.OX, partner.OY, partner.H))
         for k in ('hopper', 'blue', 'locust'):
             w, h, ox, oy = hopper.KINDS[k]['size']; figs.append((k, hopper.frames(k), hopper.draw, ox, oy, h))
@@ -406,8 +408,15 @@ if __name__ == '__main__':
                   monkey, cardshark, ticketman, ringmaster, usher, prompter, understudy, diva, hush,
                   sprig, bristle, sporecap, oldstag, pebbler, mudling, quarryking, snowhare, icefisher, frozensailor, lakequeen, sparkfly, deckhand, oldcaptain, puddle,
                   tapemeasure, clip, paperstack, surveyor, surveyor_short, beige, archivist, cabinet, inspector,
-                  dandelion, gnome, toast, sloth, rabbit, brick, penguin, weathercock):
+                  dandelion, gnome, toast, sloth, rabbit, brick, penguin, weathercock,
+                  crate, label, rolling_ladder, stocktaker, emil):
             w, h, ox, oy = m.SIZE; figs.append((m.__name__, m.frames(), m.draw, ox, oy, h))
+        # those who change while one fights them: as they come, and then every other state under its number
+        states = [(packer, '' if n == 4 else f'_{n}', packer.frames(), dict(wrap=n)) for n in range(4, -1, -1)]
+        states += [(stopper, '', stopper.frames(), {}), (stopper, '_leak', stopper.frames(leak=2.), {})]
+        states += [(claimant, '' if n == 5 else f'_{n - 1}', claimant.frames(n), dict(size=n, gone=tuple(range(5 - n)))) for n in range(5, 0, -1)]
+        for m, state, frames, kw in states:
+            w, h, ox, oy = m.SIZE; figs.append((m.__name__ + state, frames, partial(m.draw, **kw), ox, oy, h))
         for name, fr, fn, ox, oy, h in figs:
             if only and name not in only:
                 go += [f'\t"{name}": {{', old[name].rstrip('\n'), '\t},']; continue

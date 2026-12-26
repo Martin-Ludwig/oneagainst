@@ -119,7 +119,7 @@ def alone(f, p):
 def frames(size=5):
     if size == 1:
         at = lambda e, i=0, **kw: REST | dict(peep=e, eyes='open', phase=i / 6) | kw
-        return dict(idle=[at(1, i) for i in range(6)], opens=[at(0), at(.3), at(.7), at(1)], down=[at(1, i, eyes='shut') for i in range(4)])
+        return dict(idle=[at(.10 + .08 * np.sin(i * 1.05), i) for i in range(6)], home=[at(1, i) for i in range(6)], opens=[at(0), at(.3), at(.7), at(1)], down=[at(1, i, eyes='shut') for i in range(4)])
     F = moves(REST, reach=44, top=94, low=24, step=6, jump=0, heavy=.4, sink=2, wide=1.1, down=dict(handN=(42, 18, 38), handF=(40, 20, -36), lean=8, peep=.6))
     for k in 'ael': F[f'pull_{k}'] = [F['idle'][0] | {k: v} | dict(handN=(50, 25 + 11 * ('lea'.index(k)), 26), eyes='open' if v < 1 else 'fierce', mouth=v * .6, phase=v / 6) for v in (.25, .6, .9, 1.)]    # he pulls one of the three
     for f in F['hurt']: f['peep'] = .5
