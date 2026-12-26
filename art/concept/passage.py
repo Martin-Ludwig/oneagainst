@@ -172,7 +172,13 @@ def small():
 
 
 JOBS = dict(world=world, clothes=clothes, icons=icons, small=small, bearded=bearded, fight=fight, dials=dials, boss=boss, foes=foes, shapes=shapes, road=road, behind=behind)
-SCENES = {}
+def still(name, title): import story_passage; getattr(story_passage, name)().save(f'{OUT}/szene-{title}.png', 2)
+
+
+def scenes(): import story_passage; return {f'scene_{n}': functools.partial(still, n, f'{i + 1:02d}-{t}') for i, (n, t) in enumerate(story_passage.SCENES.items())}
+
+
+SCENES = scenes()
 
 
 def one(n): (JOBS | SCENES)[n]()

@@ -29,14 +29,14 @@ def mountain(img, base, peaks, dark, mid, lite, snow, seed, haze=0., hc='e4e4ec'
     m = (YY > top[None]) & (YY < base); d = clamp((YY - top[None]) / 120); col = np.where(sun[..., None], C(lite) * (1 - d[..., None]) + C(mid) * d[..., None], C(mid) * (1 - d[..., None]) * .92 + C(dark) * d[..., None] + C(mid) * d[..., None] * .06); w = m & ((YY - top[None]) < 17 + 16 * n) & (top[None] < 96); col = np.where((w & sun)[..., None], C(snow), np.where(w[..., None], C(snow) * .84, col)); img[m] = (col * (1 - haze) + C(hc) * haze)[m]
 
 
-def tunnel(img, k):
+def tunnel(img, k, at=MOUTH, xx=XX, yy=YY):
     """A round mouth of cut stone with a door that stands open. k: how near it is by now."""
-    x, y = MOUTH; X, Y = (XX - x) / k, (YY - y) / k; arch = lambda r, h: np.where(Y > -h, np.abs(X) < r, np.hypot(X, Y + h) < r) & (Y < 0)
+    x, y = at; X, Y = (xx - x) / k, (yy - y) / k; arch = lambda r, h: np.where(Y > -h, np.abs(X) < r, np.hypot(X, Y + h) < r) & (Y < 0)
     q = np.where(Y > -34, np.abs(X), np.hypot(X, Y + 34)); a = np.where(Y > -34, Y / 11, np.arctan2(X, -(Y + 34)) * 3.2); m = arch(39, 34); img[m] = C('b8a898'); m2 = m & (q > 29); st = (np.floor(a) % 2)[..., None]; img[m2] = (C('e4d4b8') * (.92 + .10 * st))[m2]; m3 = m2 & ((np.abs(a - np.round(a)) < .06) | (q < 30.2)); img[m3] = C('8c7c80'); img[arch(40.6, 34) & ~m] = C('6c6078')
     m = arch(29, 34); img[m] = ramp(clamp(q / 29), [(0, '141830'), (.7, '242848'), (1, '383c60')])[m]; far = np.hypot(X, (Y + 24)) < 3.4; img[far] = C('fff8dc')                       # and at its other end it is day
     for s in (-1, 1):                                                                                                                                       # both wings are open as far as they go
         u = s * X; m = (u > 29) & (u < 47) & (Y < 0) & (Y > -52 + (u - 29) * .5); img[m] = (C('74bcac') * np.where(s < 0, 1.06, .86) * (1 - .1 * (np.floor(u / 4.5) % 2))[..., None])[m]; m &= (np.abs(Y + 14) < 1.8) | (np.abs(Y + 38) < 1.8) | (u > 45.4); img[m] = C('3c8480'); m = (np.abs(u - 42) < 1.6) & (np.abs(Y + 24) < 1.6); img[m] = C('fcdc6c')
-    m = (np.abs(X) < 5) & (np.abs(Y + 69) < 4.6); img[m] = C('fcdc6c'); glow(img, x, y - 24 * k, 26 * k, 'fff4d0', .16)
+    m = (np.abs(X) < 5) & (np.abs(Y + 69) < 4.6); img[m] = C('fcdc6c')
 
 
 def crowd(img, pts, seed=1, back=False):
@@ -54,7 +54,8 @@ def camp(img, x, y, k, col):
     X, Y = (XX - x) / k, (YY - y) / k; m = (Y < 0) & (np.abs(X) < 15 + Y * .62) & (Y > -22); img[m] = np.where((X < 3)[..., None], C(col), C(col) * .82)[m]; m &= np.abs(X + 3) < -Y * .0 + 4 + Y * .2; img[m] = C('4c4460')
 
 
-def pass_far(name, k, back=False):
+def hills(k):
+    """The sky, the mountains and the meadow beside the road, without anybody."""
     img = sky((0, '88b4dc'), (.35, 'b8d4e4'), (.6, 'f0e4d8'), (.8, 'fcf0d4'), (1, 'dcd0c0')); r = np.random.default_rng(3)
     for x, y, s in ((96, 54, 1.), (610, 40, 1.2)):
         for d, h in ((-30, 8), (-12, 14), (8, 17), (26, 10)): m = (np.hypot((XX - x - d * s) / (19 * s), (YY - y) / (h * s)) < 1) & (YY < y + 3); img[m] = C('fffaf4')
@@ -63,7 +64,12 @@ def pass_far(name, k, back=False):
     n = noise(H, W, 5, 2, 8)
     for side in (-1, 1):                                                                                                                                 # green shoulders left and right of the road
         top = 214 - 24 * clamp((side * (XX - 360) - 60 - 40 * k) / 220) ** .8; m = (YY > top) & (side * (XX - 360) > 46 * k + 8); img[m] = ((C('84ac7c') + (C('b8d094') - C('84ac7c')) * clamp(1 - (YY - top) / 14)[..., None]) * (.94 + .12 * n)[..., None])[m]
-    m = YY > 213; img[m] = ((C('d8c4a0')) * (.94 + .1 * n)[..., None])[m]; tunnel(img, k)
+    m = YY > 213; img[m] = ((C('d8c4a0')) * (.94 + .1 * n)[..., None])[m]
+    return img
+
+
+def pass_far(name, k, back=False):
+    img = hills(k); tunnel(img, k); glow(img, MOUTH[0], MOUTH[1] - 24 * k, 26 * k, 'fff4d0', .16)
     # the line: it comes from the left, in one row, up to the door
     L = [(MOUTH[0] - 20 * k - 10 - i * (18 + .5 * i) , 217 + min(i * .55, 9), .72 * k ** .6 + .46 + i * .02) for i in range(24)]
     if back: L = [(720 - x, y, s) for x, y, s in L]
