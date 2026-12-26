@@ -121,8 +121,9 @@ def paint(open_way=False, stamps=3, glass=False):
         e = np.hypot((xx - 290) * .74, yy - 76) + (fine - .5) * 9; m = e < 19; s.a[m] = pick(('2c6c48', '4c9448', '84bc50', 'c4dc70'), fine * 2.6 + n * 1.6 - .3)[m]; m = (e >= 19) & (e < 22); s.a[m] = rgb('b09c84') / 255
     for rr, c in ((4.8, '7088c0'), (3.4, 'f4faff' if open_way else 'a8bce0')): m = np.hypot(xx - path[:, 0][:, None, None], (yy - path[:, 1][:, None, None]) * 1.25).min(0) < rr; s.a[m] = rgb(c) / 255
     for i, (x, y) in enumerate(path[6::9]): a, b = int(x + 1.4 * (-1) ** i), int(y); s.a[b:b + 1, a:a + 2] = rgb('8ca4d4' if open_way else '7c90bc') / 255
-    trail = curve([(6, 112), (40, 118), (66, 104), (60, 72), (92, 48), (150, 50), (196, 62), (238, 54), (262, 70), (312, 52)]); m = np.hypot(xx - trail[:, 0][:, None, None], (yy - trail[:, 1][:, None, None]) * 1.2).min(0)                 # a silver line lies there before anybody has fought
-    s.a[m < 2.6] *= .84; k = m < 1.7; s.a[k] = pick(('b4c4dc', 'dce8f4', 'ffffff'), 1.5 + 1.5 * np.sin(xx / 4 + yy / 7))[k]
+    trail = curve([(74, 143), (52, 135), (26, 122), (28, 106), (46, 98), (64, 90), (60, 70), (92, 48), (150, 50), (196, 62), (238, 54), (262, 70), (312, 52)])                 # a silver line leads away from the crate, before anybody has fought
+    for x, y in trail: a, b = int(x), int(y); s.a[b + 1, a] = rgb('8ca4cc') / 255; s.a[b, a] = rgb('e4f0f8') / 255
+    for x, y in trail[14::30]: a, b = int(x), int(y); s.a[b - 1:b + 2, a] = s.a[b, a - 1:a + 2] = 1.; s.a[b - 2, a] = s.a[b, a + 2] = rgb('dcecfc') / 255                                     # and glints here and there
     import ship
     img = ship.finish(ship.ship(ship.ORDER, turn=0, words=False)); im = green.Image.fromarray(img).resize((img.shape[1] // 5, img.shape[0] // 5), green.Image.BOX); a = np.array(im); a[..., 3] = np.where(a[..., 3] > 120, 255, 0); m = a[..., 3] > 0; rim = m & ~(np.roll(m, 1, 0) & np.roll(m, -1, 0) & np.roll(m, 1, 1) & np.roll(m, -1, 1)); a[rim, :3] = rgb('2c2440')
     T = [(34, 164, (a, 30, (176 - 14) // 5), .3)]

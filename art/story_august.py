@@ -2,7 +2,7 @@
 
 Outside everything is blue and white. Whatever is warm comes out of the crate, until it has a house of its own."""
 import numpy as np
-import hero, lifeguard, nanaflake, partner, postsnail, snowfolk, summerbox
+import hero, lifeguard, nanaflake, partner, postsnail, snowfolk, summerbox, visitor
 from raster import Canvas, bezier, rot, slab
 from scene import noise, ramp
 from snow import WINTER, carrot, mitten
@@ -111,8 +111,15 @@ def lid():
     """She has changed sides. All three push, and the summer pushes back."""
     s = soften(place('thaw', rays=1.), 2); s.glow(330, 160, 620, 520, 'ffd860', .55); yy, xx = grid(); a = np.arctan2(yy - 250, xx - 320); ray = (np.sin(a * 13) > .35) & (yy < 268); s.a[ray] = np.minimum(s.a[ray] * .8 + hx('fff0b0') * .28, 1); s.a = s.a.astype(np.float32)
     for x, w, k in ((36, 2, 2), (92, 5, 2), (556, 7, 2), (606, 4, 2), (510, 1, 1), (140, 3, 1)): big(s, folk(w, .66, 0., sad=True, thaw=True), x, 336, k, x > 300)
-    big(s, nana('push', 1), 474, 394, 3); s.sprite(*summerbox.draw(0, .26), 330, 392, 3); push = dict(handR=(25, 34, 9), handL=(27, 32, -8), lean=16, pelvis=(-3, 17, 0), footR=(-13, 0, 4.5), footL=(8, 0, -4), eyes='fierce', elbowR=(0, -1, .4), elbowL=(0, -1, -.4))
-    big(s, riva('fist', 1, **push, worn=True), 112, 392, 3); big(s, tau('fist', 1, **push), 190, 396, 3); motes(s, 320, 250, 60, 7, 220); dark(s, 388, 414, .14); return s
+    big(s, nana('idle', 0, needles=0, knit=0, lean=6, look=-34, mouth=.7, handN=(30, 30, 30), handF=(34, 30, -20)), 316, 368, 3)
+    push = dict(handR=(23, 36, 9), handL=(24, 36, -3), lean=24, twist=0, pelvis=(-2, 20, 0), footR=(-13, 0, 4.5), footL=(5, 0, -4), elbowR=(-.4, .8, .6), elbowL=(-.4, .8, -.4), nod=-6, eyes='fierce')
+    big(s, tau('fist', 1, **push), 184, 396, 3); big(s, riva('fist', 1, **push, worn=True), 456, 396, 3, True)
+    c = Canvas(200, 120, 100, 12, yaw=0, pitch=18); c.world = np.eye(3) * .78; c.stretched = True; summerbox.box(c, 0, .07); M = WINTER | {'skin': hero.PATCH['skin'], 'cuff': hero.PATCH['shirt'], 'fist': partner.MATS['fist'], 'teal': partner.MATS['teal'], 'iron': partner.MATS['iron']}
+    for x, a in ((-9, -13), (10, 13)):                                                                               # her arms come over the back edge, and both hands lie flat on the lid
+        p = np.array([x, 44.6, 2]); c.tube([p + (a, 22, -30), p + (a * .8, 17, -24)], [12.4], 'shawl'); c.tube([p + (a * .8, 17, -24), p + (0, 1.6, -4)], [10.4, 8], 'snow'); c.blob(p + (0, 0, 3), (8.4, 4.4, 7.4), 'snow', new=False); [c.tube([p + (u, 0, 8), p + (u * 1.2, -1.4, 15)], [2.5, 2.1], 'snow', new=True) for u in (-5.7, -1.9, 1.9, 5.7)]
+    for x, d, skin, cuff in ((-31, 1, 'skin', 'cuff'), (32, -1, 'fist', 'teal')):                                       # his and hers beside them, from both ends
+        p = np.array([x, 45.4, 12]); w = 1 if d > 0 else 1.3; c.tube([p + (-7 * d, 4, 0), p + (-4 * d, 2.4, 0)], [4 * w], cuff); c.blob(p, (4.6 * w, 2.8 * w, 5 * w), skin); [c.tube([p + (3 * d, .4, z * w), p + (9 * d * w, -.6, z * 1.2 * w)], [1.5 * w, 1.2 * w], skin, new=True) for z in (-4, -1.4, 1.3, 4)]
+    s.sprite(c.finish(M, front=1)[0], c.ox, c.h - c.oy, 320, 394, 3); motes(s, 320, 290, 60, 7, 220); dark(s, 390, 414, .14); return s
 
 
 def mittens():
@@ -127,28 +134,13 @@ def mittens():
     s.sprite(c.finish(MATS, front=1)[0], c.ox, c.h - c.oy, 158, 196, 3); motes(s, 320, 260, 14, 3, 200); dark(s, 372, 410, .16); return s
 
 
-def visitor(c, seed, k=1., hand=False):
-    """Grown up long ago, with swimming trunks under the coat."""
-    r = np.random.default_rng(seed); skin = ('lining', 'fur', 'wood', 'cream')[seed % 4]; coat = ('coat', 'wool', 'walnut', 'shawl')[seed % 4]; trunk = ('sun', 'candy', 'aqua', 'carrot')[seed % 4]
-    for x in (-5, 5): c.tube([(x, 3, 0), (x, 24, 0)], [3.6, 4], skin); c.blob((x, 2.4, 3), (4.4, 2.6, 6.4), 'soot')
-    c.hull((0, 27, 0), slab(9.4, 6, 6, 2), trunk); [c.tube([(-8 + 5 * i, 22, 6.4), (-8 + 5 * i, 32, 6.4)], [1], 'cream') for i in range(4)]; c.blob((0, 42, 0), (9.4, 13, 7), skin)
-    for s in (-1, 1): c.poly([(5 * s, 56, 7), (13 * s, 55, 3), (18 * s, 14, 3), (9 * s, 14, 8)], coat, normal=(.4 * s, .2, 1)); c.poly([(13 * s, 55, 3), (13 * s, 55, -6), (18 * s, 14, -7), (18 * s, 14, 3)], coat, normal=(s, .2, .2)); c.tube([(5 * s, 56, 7.4), (9 * s, 14, 8.4)], [1.4], 'lining')
-    c.tube([(0, 56, 0), (0, 58, 0)], [10, 7], coat); c.tube([(11, 53, 0), (17, 40, 3), (15, 30, 8)], [4.4, 4], coat); c.blob((15, 28, 9), 3.6, skin)
-    if hand: c.tube([(-11, 53, 0), (-20, 46, 6), (-32, 48, 9)], [4.4, 4], coat); c.blob((-35, 48.6, 9), 3.8, skin); [c.tube([(-36, 48.6 + j, 10), (-41, 49.6 + 1.6 * j, 10)], [1.2], skin) for j in (-1.4, 0, 1.4)]
-    else: c.tube([(-11, 53, 0), (-17, 40, 3), (-15, 30, 8)], [4.4, 4], coat); c.blob((-15, 28, 9), 3.6, skin)
-    c.blob((0, 68, 0), (10, 10.6, 9.6), skin); c.blob((0, 74.4, -3), (11, 7, 9.6), ('walnut', 'soot', 'post', 'snow')[(seed + 1) % 4])
-    for x in (-3.6, 3.6): c.blob((x, 66.6, 9.4), (1.2, 2, 1), 'soot')
-    c.tube([(-3, 62.4, 9), (0, 61.2, 9.4), (3, 62.4, 9)], [.7], 'soot')
-    if seed % 3 == 0: c.hull((0, 76, 0), slab(14, .8, 12, 5), 'post'); c.hull((0, 80, 0), slab(8, 4, 7, 3), 'post')
-    if seed % 3 == 1: [c.tube([(13 * np.cos(a), 30 + 13 * np.sin(a), 10) for a in np.linspace(i * .785, i * .785 + .8, 5)], [4], 'aqua' if i % 2 else 'cream', new=True) for i in range(8)]
-
-
 def visitors():
-    """They have all come back, now that it is warm. One of them holds out a hand, and a mitten is missing on it."""
+    """They have all come back, now that it is warm. In front a woman holds out a bare hand, and only the cord of a mitten hangs from her sleeve."""
     s = place('thaw', rays=1., show=lambda x, k: k < .5 and x < 420); s.glow(330, 200, 700, 500, 'ffd890', .22)
-    for x, y, k, sd in ((336, 318, 1, 3), (300, 322, 1, 6), (374, 322, 1, 5), (576, 344, 2, 9), (520, 336, 2, 4)): c = Canvas(110, 104, 55, 8, yaw=0, pitch=7); visitor(c, sd); s.sprite(*done(c), x, y, k, shadow=.25)
-    c = Canvas(110, 104, 60, 8, yaw=26, pitch=7); visitor(c, 7, hand=True); s.sprite(*done(c), 438, 392, 3); big(s, nana('idle', 0, needles=0, knit=0, handN=(42, 50, 22), handF=(46, 46, -10)), 172, 394, 3, True)
-    big(s, folk(4, .5, 1.), 40, 398, 2); big(s, folk(2, .44, .8), 330, 402, 2); dark(s, 390, 414, .14); return s
+    for i, (x, y) in enumerate(((458, 306), (508, 304), (566, 306), (622, 312))): s.sprite(*visitor.draw(i + 5, ('wave', 'card', 'ring', 'wave')[i]), x, y, 1, i % 2 == 0, shadow=.25)
+    for x, y, who, does in ((536, 340, 3, 'wave'), (596, 350, 1, 'ring'), (478, 330, 2, 'card')): s.sprite(*visitor.draw(who, does), x, y, 2, True, shadow=.25)
+    big(s, nana('idle', 0, needles=0, knit=0, handN=(36, 40, 24), handF=(42, 44, -12)), 140, 394, 3, True); s.sprite(*visitor.draw(0, 'reach'), 420, 394, 3, True, shadow=.3)
+    big(s, folk(4, .5, 1.), 34, 400, 2); big(s, folk(2, .44, .8), 316, 404, 2); dark(s, 390, 414, .14); return s
 
 
 def patch():
