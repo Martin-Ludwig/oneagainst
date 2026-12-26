@@ -55,12 +55,11 @@ def machine_arm(s, coils):
         for x in (2.0, 7.0): c.tube([q(x + 1.6 * np.cos(a), 5.0 * np.cos(a), 5.0 * np.sin(a)) for a in np.linspace(0, 2 * np.pi, 21)], [1.15], 'link')
     c.hull(q(11.2), drum(5.7, 1.5), 'teal', R=B)
     s.hands[1] = hand; s.fist = q(18)
-    if p.get('open'):                                               # her fingers spread and pull threads of light between their tips, as in a game of string
-        c.hull(q(15.0), slab(3.2, 4.4, 4.2, 1.6), 'iron', R=B); tips = []
+    if p.get('open'):                                               # her fingers spread and their tips glow
+        c.hull(q(15.0), slab(3.2, 4.4, 4.2, 1.6), 'iron', R=B)
         for y, deg, long in ((4.4, 62, 10.5), (1.8, 22, 13.6), (-1.4, -16, 13.4), (-4.2, -54, 10.5)):
             a = np.radians(deg); u = V(np.cos(a), np.sin(a), 0); m = V(17.4, y, 1.6) + u * long * .5; t = m + (rot('z', -deg * .55) @ u) * long * .62
-            c.tube([q(16.6, y, 1.6), q(*m), q(*t)], [1.7, 1.45, 1.1], 'fist'); c.blob(q(*m), 1.6, 'dark'); c.blob(q(*t), 1.7, 'lamp'); tips.append(t)
-        for g, h in zip(tips, tips[1:]): k = (g + h) / 2 - V(2.6, 0, 0); c.tube([q(*g), q(*k), q(*h)], [.75], 'lamp')
+            c.tube([q(16.6, y, 1.6), q(*m), q(*t)], [1.7, 1.45, 1.1], 'fist'); c.blob(q(*m), 1.6, 'dark'); c.blob(q(*t), 1.7, 'lamp')
         c.tube([q(13.6, -3.6, 4), q(16.6, -6.6, 5.4), q(20.0, -7.4, 5.4)], [1.7, 1.5, 1.2], 'plate'); s.fist = q(28)
     else:
         c.hull(q(15.4), slab(3.0, 4.8, 4.6, 1.6), 'iron', R=B); c.hull(q(19.6), slab(2.4, 5.2, 4.6, 1.4), 'fist', R=B)          # back of the hand, then the fingers bent over
