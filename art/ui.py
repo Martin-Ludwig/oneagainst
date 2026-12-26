@@ -64,6 +64,11 @@ def swords(u, v):
     return False
 def house(u, v):
     return abs(u) < .12 + v * 1.75 if v < .5 else abs(u) < .74 and not (v > .64 and abs(u) < .2)
+def ribbon(u, v):  # a knot with two loops and two loose ends
+    if math.hypot(u / .2, (v - .38) / .17) < 1: return True
+    x = abs(u) - .56; loop = (x / .44) ** 2 + ((v - .3 + .1 * x) / .3) ** 2
+    if .28 < loop < 1: return True
+    return .42 < v and abs(abs(u) - (v - .38) * 1.05) < .17
 def book(u, v):
     a = abs(u); d = v - .14 * (1 - math.sin(math.pi * min(a, .95)))
     return a > .07 and 0 < d < .84 and not (.26 < a < .78 and (.2 < d < .3 or .48 < d < .58))
@@ -77,7 +82,7 @@ MARKS = [('steel', steel, 8, 13), ('steelBig', steel, 12, 22), ('venom', venom, 
          ('dummy', dummy, 15, 16), ('gear', gear, 16, 16), ('onward', onward, 11, 10), ('slots', slots, 18, 18),
          ('scout', scout, 16, 13),
          ('trophy', trophy, 15, 16), ('check', check, 14, 12), ('anvil', anvil, 20, 15), ('ship', ship, 24, 15),
-         ('swords', swords, 17, 17), ('house', house, 15, 14), ('book', book, 19, 15)]
+         ('swords', swords, 17, 17), ('house', house, 15, 14), ('book', book, 19, 15), ('ribbon', ribbon, 17, 15)]
 
 # Letters are five pixels wide, one hexadecimal pair for each of seven rows.
 FONT = dict(l.split(':', 1) for l in '''A:0E11111F111111 B:1E11111E11111E C:0E11101010110E D:1E11111111111E E:1F10101E10101F F:1F10101E101010 G:0E11101711110F

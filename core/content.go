@@ -131,15 +131,29 @@ const (
 	textEffectPacks  = "Lunch tins bring skills with it"
 	textFirstGem     = "A gem adds a small effect to a piece of your equipment."
 	textGemHint      = "Two shards make one"
+	textStoneHint    = "Set it into a piece under Equipment"
+	textStoneForSale = "Trader: Now I sell stones for favours."
+	textStoneSold    = "Trader: I can invent a price but not a favour."
+	textNeedFavours  = "You need %d favours, every quest pays one"
 
 	// The ship and what is missing in it.
-	textFindParts = "Find %d parts to fly"
-	textRoof      = "Someone waits on the roof"
-	textFlies     = "It flies"
 	textPartCount = "%d of %d parts"
 	textHasPart   = "%s has it, %s"
 	textPartBack  = "%s is back in the ship"
 	textNeedParts = "Needs %d ship parts"
+
+	// Other worlds and the hosts there.
+	textNeedFinale = "Not before %s"
+	textNeedQuest  = "%s needs a favour"
+	textHostWaits  = "%s has something for you"
+	textHostWants  = "%s: %d of %d foes"
+	TextMoreToCome = "The way goes on in the next update"
+	textFly        = "Fly"
+	textOtherWorld = "Other world"
+	TextFavours    = "Favours"
+	TextStoneWaits = "The trader in Highbough has a stone"
+	textNap        = "Night Mayor: Five more minutes, please."
+	TextAsleep     = "Hit for %d to wake him"
 
 	HeroName = "Hero"
 
@@ -213,6 +227,7 @@ const (
 	shardPriceFactor = 10 // times the gold per enemy
 	improveStep      = 2  // percent for each level of a piece
 	questsShown      = 3
+	shipParts        = 13 // of which the first world has enough to fly
 
 	heroHP             = 100
 	heroHPPerLevel     = 10
@@ -269,9 +284,10 @@ var Gems = []Gem{
 	{Set: setByID("basic"), Stone: "Amber", Talk: "There is a fly in it.", Text: "%d energy", Effect: Effect{Do: doGainEnergy, Amount: 1}},
 	{Set: setByID("fire"), Stone: "Ruby", Talk: "Still warm.", Text: "%d burn", Effect: Effect{Do: doApply, Status: Burn, Amount: 1, To: byFoe}},
 	{Set: setByID("wild"), Stone: "Tiger's Eye", Talk: "It blinked.", Text: "Bleed for %d seconds", Effect: Effect{Do: doApply, Status: Bleed, Amount: 3, To: byFoe}},
-	{Set: setByID("ritual"), Stone: "Moonstone", Talk: "The dead call it small change.", Text: "%d shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 1, To: bySelf}},
+	{Set: setByID("ritual"), Quest: "thieves", Price: 5, Stone: "Moonstone", Talk: "The dead call it small change.", Text: "%d shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 1, To: bySelf}},
 	{Set: setByID("clockwork"), Stone: "Sapphire", Talk: "It ticks if you hold it close.", Text: "Haste for %d seconds", Effect: Effect{Do: doApply, Status: Haste, Amount: 2, To: bySelf}},
 	{Set: setByID("neon"), Stone: "Opal", Talk: "Every colour but the one you want.", Text: "%d Cracked", Effect: Effect{Do: doApply, Status: Cracked, Amount: 1, To: byFoe}},
+	{Set: setByID("shadow"), Stone: "Onyx", Talk: "It is only easy to find in the light.", Text: "Veil for your next hit", Effect: Effect{Do: doApply, Status: Veil, Amount: 1, To: bySelf}},
 }
 
 // The rules of the bar combat.
@@ -419,8 +435,9 @@ var guideTravel = []guideText{
 
 // These come only when they matter.
 var (
-	guideNights = guideText{"nights", "Another night", "Some areas change from trip to trip once their boss is beaten."}
-	guideGems   = guideText{"gems", "Gems", fmt.Sprintf("%d shards of a kind make a gem, which adds a small effect to a piece of equipment.", CutPrice)}
+	guideNights  = guideText{"nights", "Another night", "Some areas change from trip to trip once their boss is beaten."}
+	guideFavours = guideText{"favours", "Favours", "Every quest pays one. The trader in Highbough sells for them what no gold can buy."}
+	guideGems    = guideText{"gems", "Gems", fmt.Sprintf("%d shards of a kind make a gem, which adds a small effect to a piece of equipment.", CutPrice)}
 )
 
 // sleeper is a skill that is of use before the player knows all of its effects.
@@ -447,6 +464,9 @@ var sleepers = map[string]sleeper{
 	"clock_shell":  {[]Status{Thorns}, "Shield 18."},
 	"neon_rail":    {[]Status{Cracked}, "Hit for 28. With 10 energy: 10 more."},
 	"neon_glitch":  {[]Status{Decoy}, "Hit for 14."},
+
+	"shadow_dagger": {[]Status{Blind}, "Two quick cuts."},
+	"shadow_sip":    {[]Status{Veil}, "Hit for 10 and heal 12."},
 }
 
 // What goes first when only some can be removed.
@@ -482,6 +502,7 @@ var scoutLines = map[string]string{
 	"ritual":    "Somebody down there said thank you.",
 	"clockwork": "The lid clicks thirteen times.",
 	"neon":      "I only had to say please to the door.",
+	"shadow":    "Somebody had tucked the tin in.",
 }
 
 // packLots is the loot table of the booster packs: how many lots a skill of each kind
@@ -493,7 +514,7 @@ const starterLot = 1
 // rareSkills are in no pack. The boss of their area drops them: one great move for
 // each area but the first.
 var rareSkills = []string{
-	"fire_sunfall", "wild_croc", "ritual_howl", "clock_spring", "neon_rail",
+	"fire_sunfall", "wild_croc", "ritual_howl", "clock_spring", "neon_rail", "shadow_end",
 }
 
 // Pieces is what the hero wears, one piece for each skill of a loadout.
@@ -526,6 +547,7 @@ var Quests = []Quest{
 	{"late", "Miller", "Ask them why my clock is wrong.", beatFoes(20, "clockwork"), Reward{Gold: 120}, ""},
 	{"shadow", "Lookout", "A big bird has flown over us twice.", stopMoves(15), Reward{Gold: 70, Supplies: 2}, ""},
 	{"light", "Lookout", "It never gets dark there.", winRuns(1, "neon"), Reward{Shards: 2}, ""},
+	{"pillows", "Trader", "I cannot sell pillows to the sleepless.", winRuns(1, "shadow"), Reward{Gold: 90}, ""},
 }
 
 // Tales are the stories the people of the village tell in their quests. The keys are
@@ -582,6 +604,7 @@ func init() {
 		s.link()
 	}
 	setByID("clockwork").Boss.own = keeperSkills
+	setByID("shadow").Boss.naps = true
 	setByID("fire").Boss.little = []EnemyKind{littleWick, littleWick}
 }
 
@@ -589,9 +612,11 @@ func init() {
 // name, its enemies and the skills to find there come from its set.
 type Area struct {
 	*Set
-	Supplies int // cost to enter
-	Rank     int // rank needed to enter
-	Parts    int // of the ship needed to enter
+	Supplies int    // cost to enter
+	Rank     int    // rank needed to enter
+	Parts    int    // of the ship needed to enter
+	After    string // the area whose boss has to be beaten before, maybe none
+	Quest    string // the quest of the host that has to be done before, maybe none
 	Stages   int
 	Gold     int    // per enemy
 	Cold     int    // so much percent harder the foes strike until the player knows Burn
@@ -648,21 +673,31 @@ var allAreas = []Area{
 		{"cracked", winHealthy(75)}, // the key is older than the goal
 		{"set", winWithSet("neon")},
 	}},
+	{Set: setByID("shadow"), After: "dawn", Supplies: 6, Stages: 12, Gold: 17, Challenges: []Challenge{
+		{"boss", beatBoss("Night Mayor")},
+		{"unhurt", unhurtFight()},
+		{"perfects", perfectsInARow(20)},
+		{"time", winWithin(75 * time.Second)},
+		{"set", winWithSet("shadow")},
+	}},
 	// From here on they wait for their scenery.
 	{Set: setByID("earth"), Supplies: 3, Rank: 3, Stages: 10, Gold: 12},
 	{Set: setByID("forest"), Supplies: 3, Rank: 3, Stages: 10, Gold: 12},
 	{Set: setByID("frost"), Supplies: 4, Rank: 4, Stages: 10, Gold: 14},
-	{Set: setByID("shadow"), Supplies: 4, Rank: 4, Stages: 10, Gold: 14},
 	{Set: setByID("illusion"), Supplies: 5, Rank: 5, Stages: 10, Gold: 16},
 	{Set: setByID("storm"), Supplies: 5, Rank: 5, Stages: 10, Gold: 16},
 	{Set: setByID("mesmer"), Supplies: 6, Rank: 6, Stages: 10, Gold: 18},
 }
 
-// Areas are the ones that can be explored.
-var Areas = allAreas[:6]
+// Areas are the ones that can be explored, world after world.
+var (
+	greenAreas = allAreas[:6:6]
+	duskAreas  = allAreas[6:7:7]
+	Areas      = allAreas[:7:7]
+)
 
-// Parts are what the ship needs to fly, in the order of the areas. The areas open
-// by rank, so every clue has to make sense on its own.
+// Parts are what the ship needs, in the order of the areas. Those of the first world
+// open by rank, so every clue has to make sense on its own.
 var Parts = [...]Part{
 	{Key: "hatch", Area: "basic", Name: "Hatch", Clue: "Somebody on board unlocked it.",
 		Speaker: "Locust", Line: "My door, my meadow and my other meadow."},
@@ -677,6 +712,9 @@ var Parts = [...]Part{
 		Speaker: "The Timekeeper", Line: "Each stroke of the gong cost one part."},
 	{Key: "core", Area: "neon", Name: "Core", Clue: "The other champion carried it here, gently.",
 		Speaker: "Mainframe", Line: "The one with the mask is on the tower roof."},
+	{Key: "cloak", Area: "shadow", Name: "Cloak", Clue: "Somebody rented a night after almost every case.",
+		Speaker: "Night Mayor", Line: "I gave everyone eight hours except me.",
+		Log: "Log: No night was rented after case 17."},
 }
 
 // prologue is what a new player sees first.
@@ -690,7 +728,17 @@ var prologue = []Slide{
 var visits = []Scene{
 	{Key: "visit", Parts: 3, Slides: []Slide{{Key: "visit", Lines: []string{"Baron Magpie: I would love to auction this ship.", "Ship: We are broken, not for sale."}}}},
 	{Key: "shadow", Parts: 5, Slides: []Slide{{Key: "shadow", Lines: []string{"Baron Magpie: One more part makes a complete set."}}}},
+	{Key: "tucked", Parts: 7, Slides: []Slide{{Key: "tucked"}, {Key: "breakfast", Lines: []string{"Another: You start things and I finish them."}}}},
 }
+
+// duskArrival is the first flight to Long Dusk.
+var duskArrival = Scene{Key: "dusk", Slides: []Slide{
+	{Key: "evening", Lines: []string{"Ship: Three of my parts fell on Long Dusk.", "Ship: It is always evening there and never night."}},
+	{Key: "breakfast", Lines: []string{"Hero: My 399 opponents all fought alike.", "Another: More soup?"}},
+	{Key: "breakfast", Lines: []string{"Another: Whoever loses a case loses what it was about."}},
+	{Key: "harbour", Lines: []string{"Harbour Master: Back already for the usual room?", "Another: I have never seen this woman."}},
+	{Key: "bell", Lines: []string{"Harbour Master: My bell has stopped ringing."}},
+}}
 
 // meeting comes before the first fight on the roof, ending after it is won. What is
 // written on the notice is part of its picture.
@@ -737,11 +785,16 @@ var magpieSkills = []*Skill{
 	}},
 }
 
-// The surprises of two bosses, see twist.go.
+// The surprises of the bosses, see twist.go.
 const (
 	TwistShown  = 2400 * time.Millisecond
 	turnsBack   = 8 * time.Second
 	momentEvery = 500 * time.Millisecond
+
+	NapHit     = 20 // damage of one move that ends a nap
+	napHeals   = 2  // percent of its HP
+	napEvery   = time.Second
+	napLongest = 9 * time.Second
 )
 
 // littleWick comes out of the Foundry Mother, twice.
@@ -754,7 +807,7 @@ var keeperSkills = []*Skill{
 	}},
 }
 
-// nights are what else can be going on in an area, by its id. The two that players
+// nights are what else can be going on in an area, by its id. Those that players
 // come back to most have some, with guests from other areas where they fit.
 var nights = map[string][]Night{
 	"ritual": {
@@ -791,6 +844,18 @@ var nights = map[string][]Night{
 			Champion: kindOf("clockwork", "polisher").as("Foreman", 130, "clock_gears", "clock_shell", "clock_pendulum"),
 		},
 	},
+	"shadow": {
+		{
+			Name:     "Owl patrol",
+			Foes:     []EnemyKind{kindOf("shadow", "soot_owl"), kindOf("shadow", "soot_owl"), kindOf("shadow", "lamplighter")},
+			Champion: kindOf("shadow", "soot_owl").as("Captain Hoot", 140, "basic_jab", "shadow_smoke", "shadow_knives"),
+		},
+		{
+			Name:     "Pillow heist",
+			Foes:     []EnemyKind{kindOf("shadow", "pickpocket").strong(25)},
+			Champion: kindOf("shadow", "pickpocket").as("Master Pickpocket", 135, "shadow_dagger", "shadow_knives", "shadow_end"),
+		},
+	},
 }
 
 // greenSpots are the spots of Green World in the order of the road. An area is
@@ -801,6 +866,7 @@ var greenSpots = []Spot{
 	{Key: "millstead", Name: "Millstead", At: Point{284, 322}, Lines: []string{"Miller: The mill turns without any wind."}, News: []Hearsay{
 		{"fire", "Miller: I sold my Tuesday to a very polite bird."},
 		{"clockwork", "Miller: My clock has been right since you were there."},
+		{"shadow", "Miller: You smell of warm milk."},
 		{"dawn", "Miller: I waved from the mill when you flew over."},
 		{"dawn", "Miller: I am glad that it is Tuesday again."},
 	}},
@@ -832,7 +898,8 @@ var greenSpots = []Spot{
 			{"ritual", "Lookout: A big bird is measuring the tower roof."},
 			{"clockwork", "Lookout: It is past midnight in Midnight at last."},
 			{"neon", "Lookout: They call it morning when the lights go pale."},
-			{allParts, "Lookout: Somebody put chairs on the tower roof."},
+			{allParts("green"), "Lookout: Somebody put chairs on the tower roof."},
+			{"shadow", "Lookout: One star looks much sleepier than before."},
 			{"dawn", "Lookout: I saw your ship fly past the moon."},
 			{"dawn", "Smith: The baby waved at your ship."},
 			{"dawn", "Trader: Bring me something rare when you fly."},
@@ -860,14 +927,51 @@ var greenPaths = []Path{
 	{From: "fire", To: "clockwork", Way: []Point{{500, 292}, {552, 252}}},
 }
 
+// duskSpots are the spots of Long Dusk. The road starts at the harbour, and the wind blows
+// from the ice on the right to the desert on the left.
+var duskSpots = []Spot{
+	{Key: "harbour", Name: "Tiebreaker", At: Point{84, 330}},
+	{Key: "eventide", Name: "Eventide", At: Point{204, 306}, Host: true, Lines: []string{"Harbour Master: The Mayor rents out nights."}, News: []Hearsay{
+		{"shadow", "Harbour Master: The fair makes me miss my bell."},
+	}},
+	{Key: "pillow", Name: "Roof pillow", At: Point{282, 262}, Stop: &Stop{
+		Before: "shadow", At: Point{306, 276}, Touch: Point{290, 268}, Gold: 60,
+		Hint: "Somebody left a pillow up here",
+		Text: "Thank you for being quiet. H.",
+	}},
+	{Key: "shadow", At: Point{362, 214}, Way: []Point{{282, 262}}},
+	{Key: "chimney", Name: "Chimney", At: Point{300, 164}, Stop: &Stop{
+		Before: "shadow", At: Point{320, 146}, Touch: Point{300, 160}, Supplies: 3,
+		Hint: "Something is odd about it",
+		Text: "This shadow points the wrong way.",
+	}},
+	{Key: "fair", Name: "Glass Fair", At: Point{170, 150}, Way: []Point{{300, 164}}, Soon: true},
+	{Key: "opera", Name: "The Mute Opera", At: Point{446, 128}, Way: []Point{{260, 96}, {352, 92}}, Soon: true},
+}
+
 // Worlds group the areas. The names are preliminary, like all others.
 var Worlds = []World{
-	{ID: "green", Name: "Green World", Areas: Areas, Finale: firstLight, Spots: greenSpots, Paths: greenPaths, Achievements: []Achievement{
+	{ID: "green", Name: "Green World", Areas: greenAreas, Finale: firstLight, Spots: greenSpots, Paths: greenPaths, Meeting: meeting, Ending: ending, Aims: Aims{
+		Find:  "Find 6 parts to fly",
+		Fight: "Someone waits on the roof",
+		Done:  "It flies",
+	}, Achievements: []Achievement{
 		{Key: "foes", Name: "Pest Control", Text: "Defeat 250 foes", Need: 250, count: foesBeaten},
 		{Key: "perfects", Name: "Metronome", Text: "Finish 500 moves perfectly", Need: 500, count: perfectsDone},
 		{Key: "narrow", Name: "Close Call", Text: "Win a fight with 10 HP or less left", Need: 1, count: narrowWins},
 		{Key: "master", Name: "Local Hero", Text: "Finish all challenges of one area", Need: 1, count: areasMastered},
 		{Key: "skills", Name: "Collector", Text: "Find every skill of this world", count: skillsFound},
 		{Key: "challenges", Name: "Nothing Left", Text: "Finish every challenge of this world", count: challengesDone},
+	}},
+	{ID: "dusk", Name: "Long Dusk", Areas: duskAreas, Spots: duskSpots, After: "dawn", Arrival: duskArrival, Host: Tale{
+		{"thieves", "Harbour Master", "I miss the thieves on my roof at night.", beatFoes(30, "shadow"), Reward{Gold: 100, Supplies: 4}, "They fell asleep in my hammock, so I made pancakes."},
+	}, Aims: Aims{
+		Fly:  "Fly to Long Dusk",
+		Find: "Bring back the sounds",
+	}, Achievements: []Achievement{
+		{Key: "foes", Name: "Lullaby", Text: "Put 250 foes to sleep", Need: 250, count: foesBeaten},
+		{Key: "perfects", Name: "Night Shift", Text: "Finish 500 moves perfectly on Long Dusk", Need: 500, count: perfectsDone},
+		{Key: "narrow", Name: "Eyes Half Closed", Text: "Win a fight with 10 HP or less left", Need: 1, count: narrowWins},
+		{Key: "master", Name: "Regular Guest", Text: "Finish all challenges of one area", Need: 1, count: areasMastered},
 	}},
 }

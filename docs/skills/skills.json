@@ -4771,13 +4771,11 @@
       "if": null,
       "effects": [
        {
-        "do": "apply",
-        "status": "weak",
-        "amount": 3,
-        "to": "foe"
+        "do": "heal",
+        "amount": 6
        }
       ],
-      "text": "A hit makes the foe Weak for 3 seconds."
+      "text": "A hit heals 6 more."
      },
      "impact": "Der Schatten des Gegners wird kürzer und fließt als dunkler Faden zum Helden.",
      "icon": "A black goblet with a thin crescent moon reflected in it."

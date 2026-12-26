@@ -295,7 +295,7 @@ func TestCompletionOfAWorld(t *testing.T) {
 	if n := p.Completion(w); n != 0 {
 		t.Errorf("%d%% before the finale is won, want 0", n)
 	}
-	p.Challenges = append(p.Challenges, finaleDone)
+	p.Challenges = append(p.Challenges, "dawn/"+bossKey)
 	last := p.Completion(w)
 	if last <= 0 || last > 20 {
 		t.Errorf("%d%% with nothing but the bosses", last)

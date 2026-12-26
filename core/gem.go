@@ -11,6 +11,8 @@ import (
 type Gem struct {
 	*Set
 	After  string // the area whose boss has to be beaten before, empty if it is not there yet
+	Quest  string // the trader sells a cut one after this quest, empty if nobody does
+	Price  int    // in favours
 	Stone  string // its name
 	Talk   string // what the trader says about it
 	Text   string // what it does, with a %d for the amount
@@ -74,7 +76,20 @@ func (p *Profile) GemIn(slot int) *Gem {
 }
 
 // Unlocked reports whether the player can use a gem.
-func (p *Profile) Unlocked(gem *Gem) bool { return gem.After != "" && p.beaten(gem.After) }
+func (p *Profile) Unlocked(gem *Gem) bool {
+	return gem.After != "" && p.beaten(gem.After) || slices.Contains(p.Bought, gem.ID)
+}
+
+// ForSale is the cut gem that the trader offers, nil if there is none. Every one is there
+// only once, more have to be made.
+func (p *Profile) ForSale() *Gem {
+	for i := range Gems {
+		if gem := &Gems[i]; gem.Quest != "" && slices.Contains(p.Told, gem.Quest) && !slices.Contains(p.Bought, gem.ID) {
+			return gem
+		}
+	}
+	return nil
+}
 
 // gems are those the player can use, none until the second act.
 func (p *Profile) gems() []*Gem {

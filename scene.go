@@ -36,6 +36,7 @@ type scene struct {
 
 	now       time.Duration
 	still     bool // the fight is paused
+	nap       bool // the foe sleeps in the middle of it
 	pace      pace
 	hero, foe actor
 	stage     int
@@ -576,6 +577,9 @@ func (s *scene) picture(a *actor, f, foe *core.Fighter) frame {
 	}
 	if f.Interrupted > 0 {
 		return at(fig.anim("hurt"), 0.9)
+	}
+	if s.nap && a == &s.foe {
+		return loop(fig.anim("nap"), s.now, 320*time.Millisecond)
 	}
 	if m := f.Bar.Move; m != nil {
 		return at(fig.anim(windUp(m)), f.Bar.Progress()*1.05)

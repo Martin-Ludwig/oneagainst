@@ -22,22 +22,22 @@ func TestRisenTellsWhatOpens(t *testing.T) {
 // Whoever has beaten every open boss has to learn why the road ends.
 func TestWaitsForTheNextRank(t *testing.T) {
 	p := Profile{Rank: 1}
-	if got := p.Waits(); got != "" {
+	if got := p.Waits(&Worlds[0]); got != "" {
 		t.Errorf("a new game says %q", got)
 	}
 	p.Challenges = []string{"basic/" + bossKey}
-	if got, want := p.Waits(), "Rank 2 opens more"; got != want {
+	if got, want := p.Waits(&Worlds[0]), "Rank 2 opens more"; got != want {
 		t.Errorf("after the first boss: %q, want %q", got, want)
 	}
 	p.Rank = 2
-	if got := p.Waits(); got != "" {
+	if got := p.Waits(&Worlds[0]); got != "" {
 		t.Errorf("with open bosses left: %q", got)
 	}
 	p.Rank = 5
 	for _, a := range Areas {
 		p.Challenges = append(p.Challenges, a.ID+"/"+bossKey)
 	}
-	if got := p.Waits(); got != "" {
+	if got := p.Waits(&Worlds[0]); got != "" {
 		t.Errorf("with everything open: %q", got)
 	}
 }

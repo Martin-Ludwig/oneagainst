@@ -170,6 +170,24 @@ var sceneries = map[string]scenery{
 			{count: 7, vx: -16, vy: 13, size: 3, color: rl.Color{R: 150, G: 122, B: 168, A: 255}},                                        // leaves
 		},
 	},
+
+	"Dusk Rooftops": {
+		layers: "dusk", early: rl.Vector2{X: 24, Y: 286}, light: [2]rl.Color{rl.White, rl.White},
+		day: [3][2]rl.Color{ // it is always the same evening
+			{{R: 255, G: 246, B: 240, A: 255}, {R: 255, G: 246, B: 244, A: 255}},
+			{{R: 250, G: 236, B: 246, A: 255}, {R: 250, G: 238, B: 250, A: 255}},
+			{{R: 236, G: 214, B: 250, A: 255}, {R: 238, G: 220, B: 250, A: 255}},
+		},
+		night:  rl.Color{R: 60, G: 48, B: 108, A: 255},
+		rays:   [2]float32{0.6, 0.8},
+		flower: "lamp", petals: [2]rl.Color{{R: 255, G: 224, B: 140, A: 255}, {R: 154, G: 108, B: 196, A: 255}},
+		bloom: rl.Color{R: 255, G: 190, B: 110, A: 255}, soul: rl.Color{R: 214, G: 196, B: 255, A: 255},
+		tufts: "roofs", stiff: [4]bool{true, true, true, true}, stands: duskStands,
+		air: []weather{
+			{count: 16, vx: -22, vy: 5, size: 3, color: rl.Color{R: 244, G: 232, B: 250, A: 255}},                             // down out of the pillows
+			{count: 14, vx: -14, vy: -3, size: 4, color: rl.Color{R: 255, G: 206, B: 130, A: 255}, glows: true, flicker: 1.6}, // the last light
+		},
+	},
 }
 
 func sceneryOf(area string) scenery {
@@ -221,6 +239,13 @@ var looks = map[string]look{
 	"Noon Cuckoo":   {"cuckoo", rl.Color{R: 255, G: 214, B: 140, A: 255}},
 	"Foreman":       {"polisher", rl.Color{R: 255, G: 190, B: 170, A: 255}},
 
+	"Pickpocket":        {"pickpocket", rl.White},
+	"Soot Owl":          {"sootowl", rl.White},
+	"Lamplighter":       {"lamplighter", rl.White},
+	"Night Mayor":       {"nightmayor", rl.White},
+	"Captain Hoot":      {"sootowl", rl.Color{R: 255, G: 214, B: 150, A: 255}},
+	"Master Pickpocket": {"pickpocket", rl.Color{R: 255, G: 196, B: 214, A: 255}},
+
 	"Scrapcat":  {"scrapcat", rl.White},
 	"Doorman":   {"doorman", rl.White},
 	"Patchwork": {"patchwork", rl.White},
@@ -245,7 +270,7 @@ func lookOf(foe string) look {
 }
 
 // rings are the radii of the ring that fits around a large figure.
-var rings = map[string]float32{"locust": 108, "mother": 113, "lich": 113, "mantis": 106, "keeper": 118, "mainframe": 118, "magpie": 108}
+var rings = map[string]float32{"locust": 108, "mother": 113, "lich": 113, "mantis": 106, "keeper": 118, "mainframe": 118, "magpie": 108, "nightmayor": 113}
 
 func ringOf(figure string) float32 {
 	if r, ok := rings[figure]; ok {

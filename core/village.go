@@ -34,22 +34,25 @@ func village() *Spot {
 	return nil
 }
 
-// allParts is what happened once every part of the ship is found.
-const allParts = "parts"
+// allParts is what happened once every part of the ship in a world is found.
+func allParts(world string) string { return world + "/parts" }
 
 // happened lists what the people have heard of, the latest first.
 func (p *Profile) happened() []string {
 	var all []string
-	if finale := Worlds[0].Finale.ID; p.beaten(finale) {
-		all = append(all, finale)
-	}
-	if p.PartsFound() == len(Parts) {
-		all = append(all, allParts)
-	}
 	for _, key := range slices.Backward(p.Challenges) { // they stand in the order they were reached
-		if area, boss := strings.CutSuffix(key, "/"+bossKey); boss {
-			all = append(all, area)
+		area, boss := strings.CutSuffix(key, "/"+bossKey)
+		if !boss {
+			continue
 		}
+		if part := PartOf(area); part != nil {
+			w := WorldOf(part.Place())
+			whole := !slices.ContainsFunc(w.parts(), func(part *Part) bool { return !p.Has(part) })
+			if what := allParts(w.ID); whole && !slices.Contains(all, what) { // this one was the last
+				all = append(all, what)
+			}
+		}
+		all = append(all, area)
 	}
 	return all
 }
@@ -65,7 +68,11 @@ func (g *Game) saying(s *Spot) []string {
 			}
 		}
 		if len(lines) > 0 {
-			return lines[g.Profile.Tallies[Worlds[0].ID].Foes%len(lines):][:1]
+			foes := 0
+			for _, t := range g.Profile.Tallies {
+				foes += t.Foes
+			}
+			return lines[foes%len(lines):][:1]
 		}
 	}
 	return s.Lines
@@ -75,6 +82,9 @@ func (g *Game) saying(s *Spot) []string {
 // back.
 func (g *Game) showVillage(s *Spot, who int, back func()) {
 	v := &Village{Spot: s, Line: g.saying(s)[0], back: back, game: g}
+	if g.Profile.ForSale() != nil {
+		v.Line = textStoneForSale
+	}
 	again := func(who int) func() { return func() { g.showVillage(s, who, back) } }
 	for i, b := range [...]Button{
 		theTrader: {Label: TextTrader, Do: func() { g.showShop(again(theTrader)) }},
@@ -102,8 +112,9 @@ func (v *Village) Update(in Input, _ time.Duration) {
 type Good struct {
 	Name  string
 	Gem   *Gem // it is a shard of this one, nil for everything else
+	Cut   bool // not a shard but the stone itself, for favours
 	Scrap bool
-	Price int
+	Price int // in gold, or in favours for a stone
 	Text  string
 }
 
@@ -117,6 +128,9 @@ func (p *Profile) goods() []Good {
 	all := []Good{
 		{Name: TextSupply, Price: SupplyPrice, Text: textSupplyFor},
 		{Name: TextScrap, Scrap: true, Price: ScrapPrice, Text: scrap},
+	}
+	if gem := p.ForSale(); gem != nil {
+		all = append(all, Good{Name: gem.Stone, Gem: gem, Cut: true, Price: gem.Price, Text: textFirstGem})
 	}
 	for i := range Areas {
 		a := &Areas[i]
@@ -147,6 +161,8 @@ func (g *Game) showShop(back func()) {
 func (s *Shop) Have(good *Good) int {
 	p := &s.game.Profile
 	switch {
+	case good.Cut:
+		return p.Gems[good.Gem.ID]
 	case good.Gem != nil:
 		return p.Raw[good.Gem.ID]
 	case good.Scrap:
@@ -178,9 +194,14 @@ func (s *Shop) layout() {
 		}})
 	}
 	good := &s.Goods[s.Focus]
-	s.Buttons = append(s.Buttons, Button{
+	buy := Button{
 		Label: textBuyThis, Area: actionArea, Disabled: p.Gold < good.Price, Why: fmt.Sprintf(textNeedGold, good.Price), Do: func() { s.buy(good) },
-	})
+	}
+	if good.Cut {
+		buy.Disabled, buy.Why = p.Favours < good.Price, fmt.Sprintf(textNeedFavours, good.Price)
+		buy.Do = func() { s.trade(good.Gem) }
+	}
+	s.Buttons = append(s.Buttons, buy)
 	if good.Scrap {
 		s.Buttons = append(s.Buttons, Button{
 			Label: TextSell, Area: Rect{454, 292, 180, 92}, Key: KeyX, Disabled: p.Scrap == 0, Why: textNoneLeft, Do: s.sell,
@@ -197,6 +218,17 @@ func (s *Shop) sell() {
 	s.game.save()
 	s.game.tell(fmt.Sprintf(textSoldOne, TextScrap))
 	s.layout()
+}
+
+// trade gives favours for the first stone of a kind and explains it.
+func (s *Shop) trade(gem *Gem) {
+	p := &s.game.Profile
+	p.Favours -= gem.Price
+	p.Bought = append(p.Bought, gem.ID)
+	p.Gems[gem.ID]++
+	s.game.save()
+	s.game.tell(textStoneSold)
+	s.game.showLesson(&Lesson{Gem: gem, Name: gem.Stone, Text: textFirstGem, Hint: textStoneHint}, func() { s.game.showShop(s.back) })
 }
 
 func (s *Shop) buy(good *Good) {

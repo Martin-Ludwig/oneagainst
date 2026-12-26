@@ -104,12 +104,65 @@ type World struct {
 	Areas        []Area
 	Spots        []Spot // on the map, in the order of the road
 	Paths        []Path // besides the road
-	Finale       Area   // opens when the ship is complete
+	Finale       Area   // opens when the ship is complete; without a set as long as the world is not finished
 	Achievements []Achievement
+
+	After   string // the finale that opens the way there, empty for the first world
+	Arrival Scene  // told on the first flight
+	Meeting Scene  // before the first fight of the finale
+	Ending  Scene  // after it is won
+	Host    Tale   // the quests of one person that open the areas one after the other
+	Aims    Aims
+}
+
+// Aims are what the player is after in a world.
+type Aims struct {
+	Fly   string // until they were there
+	Find  string // as long as parts are missing
+	Fight string // when only the finale is left
+	Done  string
 }
 
 // places are the areas of the world and its finale.
-func (w *World) places() []Area { return append(slices.Clone(w.Areas), w.Finale) }
+func (w *World) places() []Area {
+	if w.Finale.Set == nil {
+		return slices.Clone(w.Areas)
+	}
+	return append(slices.Clone(w.Areas), w.Finale)
+}
+
+// won reports whether the finale of a world was won.
+func (p *Profile) won(w *World) bool { return w.Finale.Set != nil && p.beaten(w.Finale.ID) }
+
+// Arrived reports whether the player has been in a world.
+func (p *Profile) Arrived(w *World) bool { return w.After == "" || p.saw(w.Arrival) }
+
+// worlds are those where the player has been.
+func (p *Profile) worlds() []*World {
+	var all []*World
+	for i := range Worlds {
+		if p.Arrived(&Worlds[i]) {
+			all = append(all, &Worlds[i])
+		}
+	}
+	return all
+}
+
+// Here is the world where the story goes on, the last one the player came to.
+func (p *Profile) Here() *World {
+	all := p.worlds()
+	return all[len(all)-1]
+}
+
+// Ahead is the world that the ship can fly to for the first time, nil if there is none.
+func (p *Profile) Ahead() *World {
+	for i := range Worlds {
+		if w := &Worlds[i]; !p.Arrived(w) && p.beaten(w.After) {
+			return w
+		}
+	}
+	return nil
+}
 
 // Places are all that can be explored, in the order of the list.
 func Places() []Area {
@@ -180,8 +233,7 @@ func (a *Achievement) Progress(p *Profile, w *World) (have, need int) {
 // WorldOf returns the world that an area belongs to.
 func WorldOf(a Area) *World {
 	for i := range Worlds {
-		in := func(b Area) bool { return b.ID == a.ID }
-		if in(Worlds[i].Finale) || slices.ContainsFunc(Worlds[i].Areas, in) {
+		if slices.ContainsFunc(Worlds[i].places(), func(b Area) bool { return b.ID == a.ID }) {
 			return &Worlds[i]
 		}
 	}
@@ -224,7 +276,7 @@ func (p *Profile) AchievementsEarned(w *World) int {
 // one half and the achievements the other one, each as far as it has come. It
 // is 0 until the finale is won and 100 only when nothing is left.
 func (p *Profile) Completion(w *World) int {
-	if !p.beaten(w.Finale.ID) {
+	if !p.won(w) {
 		return 0
 	}
 	const whole = 1000

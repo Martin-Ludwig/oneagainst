@@ -154,14 +154,44 @@ func (h *hud) plate(a core.Rect) {
 }
 
 // wealth shows gold and supplies in the top right corner.
-func (h *hud) wealth(p core.Profile) {
+func (h *hud) wealth(p core.Profile) { h.coins(p) }
+
+// coins does it and returns where they begin.
+func (h *hud) coins(p core.Profile) float32 {
 	supplies, coins := strconv.Itoa(p.Supplies), strconv.Itoa(p.Gold)
 	h.text(supplies, 620, 23, 3, 1, ivory)
 	x := 620 - textWidth(supplies, 3) - 18
 	h.mark("packSmall", x, 44, 2, solid, amber)
 	x -= 38
 	h.text(coins, x, 23, 3, 1, ivory)
-	h.mark("coin", x-textWidth(coins, 3)-18, 43, 2, solid, gold)
+	x -= textWidth(coins, 3) + 18
+	h.mark("coin", x, 43, 2, solid, gold)
+	return x
+}
+
+// purse shows the favours as well, where they are earned and spent.
+func (h *hud) purse(p core.Profile) {
+	x := h.coins(p) - 28
+	if !p.Favoured() {
+		return
+	}
+	favours := strconv.Itoa(p.Favours)
+	h.text(favours, x, 23, 3, 1, ivory)
+	h.mark("ribbon", x-textWidth(favours, 3)-20, 45, 2, solid, favour)
+}
+
+// favour is the color of the ribbons with a knot.
+var favour = rl.Color{R: 255, G: 150, B: 132, A: 255}
+
+// title is the headline of a screen that has a page for every world. The arrow says that
+// it leads to the next one.
+func (h *hud) title(l core.ButtonList, name string, y float32) {
+	h.text(name, 84, y, 4, 0, ivory)
+	for _, b := range l.Buttons {
+		if b.Key == core.KeyR {
+			h.mark("onward", 84+textWidth(name, 4)+20, y+26, 2, solid, amber)
+		}
+	}
 }
 
 func (h *hud) heading(m *core.Menu) {

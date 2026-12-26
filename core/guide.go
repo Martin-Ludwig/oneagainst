@@ -59,26 +59,13 @@ func (e Entry) hide(how string) Entry {
 	return Entry{Name: textUnknown, Text: how, Key: e.Key, Foe: e.Foe}
 }
 
-// worlds are those the player has reached, the first one and whatever comes after a
-// finale that is won.
-func (p *Profile) worlds() []*World {
-	var all []*World
-	for i := range Worlds {
-		if i > 0 && !p.beaten(Worlds[i-1].Finale.ID) {
-			break
-		}
-		all = append(all, &Worlds[i])
-	}
-	return all
-}
-
 // places are the areas of the worlds that the player has reached. A finale is a
 // secret until the way there is open.
 func (p *Profile) places() []Area {
 	var all []Area
 	for _, w := range p.worlds() {
 		all = append(all, w.Areas...)
-		if p.MayEnter(w.Finale) {
+		if w.Finale.Set != nil && p.MayEnter(w.Finale) {
 			all = append(all, w.Finale)
 		}
 	}
@@ -131,6 +118,9 @@ func (p *Profile) guideLater() []Entry {
 	var texts []guideText
 	if len(p.Nights) > 0 {
 		texts = append(texts, guideNights)
+	}
+	if p.Favoured() {
+		texts = append(texts, guideFavours)
 	}
 	if p.HasGems() {
 		texts = append(texts, guideGems)
@@ -233,7 +223,7 @@ func (p *Profile) guideAreas() []Entry {
 		e := Entry{Known: p.MayEnter(a), Name: a.Place, Area: &a} // the map shows the names from the start
 		switch {
 		case !e.Known:
-			e.Text = a.Needs()
+			e.Text = p.Needs(a)
 		case p.beaten(a.ID) && a.Teaches != noStatus:
 			e.Text = fmt.Sprintf(textTaught, a.Teaches.Name())
 		case p.beaten(a.ID):

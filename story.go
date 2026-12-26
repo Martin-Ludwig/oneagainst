@@ -34,7 +34,7 @@ func (h *hud) story(s *core.Story, view *scene) {
 	in := smooth(float32(s.Age) / float32(300*time.Millisecond))
 	y := float32(384)
 	for _, line := range slide.Lines {
-		y = h.paragraph(line, 320, y, 2, 0.5, 560, with(ivory, in)) + 8
+		y = h.paragraph(line, 320, y, 2, 0.5, 600, with(ivory, in)) + 8
 	}
 
 	if len(s.Buttons) > 1 {

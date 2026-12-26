@@ -25,7 +25,7 @@ func (a Area) Scoutable() bool { return GemOf(a.ID) != nil }
 
 // canHire reports whether a scout is of use in a and the player can pay.
 func (g *Game) canHire(a Area) bool {
-	return g.Profile.Rank >= a.Rank && g.Profile.Gold >= ScoutPrice(a)
+	return g.Profile.MayEnter(a) && g.Profile.Gold >= ScoutPrice(a)
 }
 
 // hire pays for a step and goes on with back, past the pack if that was the
