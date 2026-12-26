@@ -24,7 +24,7 @@ MATS = WINTER | {
     'steam':  (R('a8b8cc', 'd0dcec', 'f0f8ff', 'ffffff'), 0, .4),
     'cavity': (R('0c0c18', '1c1824'), 0, 0),
 }
-SIZE = W, H, OX, OY = 230, 180, 120, 14
+SIZE = W, H, OX, OY = 240, 212, 130, 14
 REST = BASE | dict(lean=0, heat=0., door=0., hop=0., loaf=0., steam=0., rock=0., eyes='tired')
 PLATES = 5
 
@@ -44,7 +44,7 @@ def draw(p):
         y += 9.1
     top = y; c.hull(at(0, top + 1.2, 0), slab(20.6, 1.8, 28.4, .8), 'trimc', R=T)
     for x, z, r in ((3, 12, 8), (3, -10, 7)): c.hull(at(x, top + 3.2, z), drum(.6, r, 18), 'cast', R=T); [c.hull(at(x, top + 3.7, z), drum(.4, r * k, 18), m, R=T) for k, m in ((.72, 'trimc'), (.4, heated(hot, 4) if hot > .3 else 'cast'))]    # rings for the pots
-    c.tube([at(-12, top + 2, -14), at(-12, top + 13, -14)], [5.2], 'cast' if hot < .75 else 'cast1'); [c.hull(at(-12, top + k, -14), drum(1, 6.4, 14), 'trimc', R=T) for k in (4, 12)]; c.tube([at(-12, top + 13, -14), at(-12, top + 21, -14), at(-9, top + 25, -14)], [5.2, 5], 'cast' if hot < .85 else 'cast1'); c.hull(at(-9.6, top + 29.6 + 1.6 * p['steam'] * abs(np.sin(t)), -14), drum(1.1, 8.2, 14), 'trimc', R=T @ rot('z', -8 + 6 * p['steam'] * np.sin(t))); c.hull(at(-9.8, top + 32 + 1.6 * p['steam'] * abs(np.sin(t)), -14), drum(1.4, 4.6, 14), 'trimc', R=T @ rot('z', -8)); c.tube([at(-9.4, top + 25, -14), at(-9.6, top + 29, -14)], [1.3], 'cast')                                                  # a crooked pipe with a hat
+    c.tube([at(-12, top + 2, -14), at(-12, top + 13, -14)], [5.2], 'cast' if hot < .75 else 'cast1'); [c.hull(at(-12, top + k, -14), drum(1, 6.4, 14), 'trimc', R=T) for k in (4, 12)]; c.tube([at(-12, top + 13, -14), at(-12, top + 21, -14), at(-9, top + 25, -14)], [5.2, 5], 'cast' if hot < .85 else 'cast1'); c.hull(at(-9.6, top + 29.6 + 1.6 * p['steam'] * abs(np.sin(t)) + 12 * p['loaf'] * (1.5 - p['loaf']), -14), drum(1.1, 8.2, 14), 'trimc', R=T @ rot('z', -8 + 6 * p['steam'] * np.sin(t))); c.hull(at(-9.8, top + 32 + 1.6 * p['steam'] * abs(np.sin(t)) + 12 * p['loaf'] * (1.5 - p['loaf']), -14), drum(1.4, 4.6, 14), 'trimc', R=T @ rot('z', -8)); c.tube([at(-9.4, top + 25, -14), at(-9.6, top + 29, -14)], [1.3], 'cast')                                                  # a crooked pipe with a hat
     # its face: two draught wheels for eyes, with lids of iron
     X = 18.6; lid = {'tired': .52, 'open': .16, 'fierce': .40, 'shut': 1.}[p['eyes']]
     for s in (-1, 1):
@@ -69,7 +69,7 @@ def draw(p):
     c.tube([at(X + 1, 41.4 - .2, 30), at(X - 30, 41, 30)], [1.2], 'brass'); [c.tube([at(X - k, 41, 26), at(X - k, 41, 30)], [1], 'brass') for k in (2, 28)]; P = T @ rot('x', 5 + 4 * np.sin(t)); g = at(X - 21, 41, 31.4); c.tube([g, g + P @ np.array([0, -4, 0])], [.8], 'cloth'); c.hull(g + P @ np.array([0, -9, .4]), slab(5.6, 5.6, 1.2, .8), 'cloth', R=P @ rot('z', 45 * 0)); [c.mark(g + P @ np.array([a, b, 1.8]), hexc('70a8a0')) for a in np.linspace(-4.4, 4.4, 14) for b in (-5, -13)]; c.hull(g + P @ np.array([3.4, -12.4, .8]), crag(3, 3, 3, 1.4, 14, .1), 'burnt', R=P)
     # the glass with its twelve lines
     a, b = at(X - 6, 17, 28.4), at(X - 6, 44 - 6, 28.4); c.hull(lerp(a, b, .5), slab(3.4, 12.6, 1.4, .6), 'brass', R=T); up = lambda k, o=0: lerp(a, b, .02 + .96 * k) + T @ np.array([o, 0, 1.6]); c.tube([up(0), up(1)], [1.3], 'glass'); c.blob(up(0), 2.4, 'embers' if hot > .02 else 'glass'); hot > .02 and c.tube([up(0, 0) + T @ np.array([0, 0, .5]), up(hot) + T @ np.array([0, 0, .5])], [1.4], 'embers'); [c.mark(up((k + .5) / 12, 2.4) + T @ np.array([0, 0, .2]), -2) for k in range(12)]
-    if p['loaf'] > 0: k = p['loaf']; g = at(X + 8 + 30 * k, 30 + 10 * np.sin(3.1 * k), 0); V = T @ rot('z', -30 * k); c.blob(g, (8.4, 5.6, 6), 'crust', R=V); [c.tube([g + V @ np.array([x - 1.6, 5.2, -3]), g + V @ np.array([x + 1.6, 5.2, 3])], [.9], 'cream', new=True) for x in (-4, 0, 4)]
+    if p['loaf'] > 0: k = p['loaf']; g = at(-8 + 52 * k, top + 34 + 30 * np.sin(2.4 * k), -14 + 14 * k); V = T @ rot('z', -30 * k); c.blob(g, (8.4, 5.6, 6), 'crust', R=V); [c.tube([g + V @ np.array([x - 1.6, 5.2, -3]), g + V @ np.array([x + 1.6, 5.2, 3])], [.9], 'cream', new=True) for x in (-4, 0, 4)]
     puff = p['steam'] + (.55 if hot > .55 else 0)
     if puff > 0:                                                                                 # rain that never reaches it
         g = np.random.default_rng(5)
@@ -84,5 +84,5 @@ def frames(heat=0.):
     A = dict(footN=(0, 0, 0)); F = dict(idle=idle); lean = lambda v, x=0, y=0, **kw: P(lean=v, pos=(x, y, 0), eyes='fierce', **kw)
     F['wind'] = go(lean(-9, -6, 1)); hit = lean(11, 14, -1); F['slash'] = [hit, hit | dict(squash=.96)] + back(hit)
     F['gather'] = go(lean(-5, -3, squash=1.05, steam=.4)); F['steam'] = [lean(0, 2 * (-1) ** i, squash=1.04 + .02 * (i % 2), steam=.5 + .1 * i, phase=i / 6) for i in range(5)]
-    F['open'] = [P(door=1., eyes='open', phase=i / 6, steam=1. if i < 1 else .3) for i in range(6)]; F['loaf'] = [P(door=1., eyes='fierce', loaf=k, lean=4) for k in (.2, .6, 1.)]
+    F['open'] = [P(door=1., eyes='open', phase=i / 6, steam=1. if i < 1 else .3) for i in range(6)]; F['loaf'] = [P(eyes='fierce', loaf=k, lean=4, steam=.4) for k in (.2, .6, 1.)]
     hurt = P(lean=-9, pos=(-8, 2, 0), eyes='shut', door=.3); F['hurt'] = [hurt, mix(hurt, first, .5) | dict(eyes='shut')]; d = P(eyes='shut', door=.18, lean=3, squash=.97, heat=min(heat, .1)); F['down'] = [mix(hurt, d, .6) | dict(eyes='shut'), d, d | dict(sleep=.1), d | dict(sleep=.5)]; return F
