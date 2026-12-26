@@ -80,6 +80,15 @@ def brush(s, hand, deg):
     return q(4, 0), q(25, 0)
 
 
+
+def spade(s, hand, deg):
+    """A small snow shovel. He holds it like a dagger, for this is the first thing that he has held for years."""
+    c, B = s.c, rot('z', deg); q = lambda x, y, z=0: hand + B @ V(x, y, z); K = B @ rot('x', 34)
+    c.tube([q(-9, 0), q(12, 0)], [1.5, 1.4], 'wood'); c.tube([q(-9, 0), q(-11, 2.8), q(-13.4, 2.8), q(-13.4, -2.8), q(-11, -2.8), q(-9, 0)], [1.2], 'trim'); c.tube([q(10, 0), q(14, 0)], [2.3, 2.6], 'steel')
+    c.hull(q(20, 0), slab(6.6, 6, .9, 1.4), 'gun', R=K); c.hull(q(26.6, 0), slab(1, 5.4, 1.1, .3), 'edge', R=K); [c.tube([q(15, 0) + K @ V(0, y, 1.3), q(24, 0) + K @ V(0, y * 1.2, 1.3)], [.7], 'edge') for y in (0,)]; c.tube([q(4, 1.8), q(4, -1.8)], [1.2], 'lining')
+    return q(4, 0), q(27, 0)
+
+
 def fingers(s, side):
     """Three short lines tell the fist from a ball."""
     c, hand, r = s.c, s.hands[side], s.b['fist']; d = s.Tw @ V(1, 0, 0); f = np.linalg.inv(c.V)
@@ -96,6 +105,10 @@ def dress(s):
     c, p = s.c, s.p
     low = p.get('low')
     if p.get('cloth') == 'short': s.tails(((14, -5, 2, 0, [2.6, 3.4, 3.8, 3.0, .9]), (10, -9, -2, 1.7, [2.4, 3.0, 2.8, .8]), (15, -1, 4, .5, [2.2, 2.4, 1.6, .5])), s.at((-4.2, 13.6, 2.4)))       # torn, with threads that hang
+    elif p.get('cloth') == 'half':                                  # his half, and a hem in the color of her thread
+        for (ln, dr, zz, ph, rs) in ((23, -4, 2, 0, [2.6, 3.4, 4.0, 3.6, 2.4]), (16, -11, -3, 1.7, [2.4, 3.0, 3.2, 1.8])):
+            s.tails(((ln, dr, zz, ph, rs),), s.at((-4.2, 13.6, 2.4))); q = lambda t, y: s.at((-4.2, 13.6, 2.4)) + V(-ln * t, dr * t * t + np.sin(ph + p['wind'] * 2 * np.pi - t * 5.2) * 2.7 * t * min(1.6, ln / 26) + 1.5 * np.sin(t * 3.1) + y, zz * t + 3.6)
+            for y in np.arange(-3, 3.1, 1.5): s.line(q(.93, y), q(.84, y + .3), hexc('90ecd4'))
     elif low != 'head': s.tails(((31, -3, 2, 0, [2.6, 3.4, 4.0, 4.0, 3.2, 1.4]), (21, -14, -3, 1.7, [2.4, 3.0, 3.4, 2.8, 1.2])), s.at((-4.2, 13.6, 2.4)))
     if p.get('cloth') == 'sewn':                                    # his own seam runs across both ends
         for (ln, dr, zz, ph), n in (((31, -3, 2, 0), 5), ((21, -14, -3, 1.7), 3)):
@@ -117,8 +130,8 @@ def dress(s):
     if p.get('patch'):
         s.elbow = ik(s.sh[1], right, s.b['arm'], s.b['arm'], p['elbowR'])[0]; patches(s)
     s.off = left if p.get('bare') else pistol(s, left, p['aim']); s.hilt = s.tip = right
-    if not p.get('sheathed'): s.hilt, s.tip = brush(s, right, p['blade'][1]) if low == 'court' else dagger(s, right, p['blade'][1], p.get('glass'))
-    if p.get('patch') and not p.get('sheathed'):                    # it remembers more than it lets on
+    if not p.get('sheathed'): s.hilt, s.tip = spade(s, right, p['blade'][1]) if p.get('spade') else brush(s, right, p['blade'][1]) if low == 'court' else dagger(s, right, p['blade'][1], p.get('glass'))
+    if p.get('patch') and not p.get('sheathed') and not p.get('spade'):                    # it remembers more than it lets on
         B = rot('z', p['blade'][1]); [s.line(right + B @ V(x, 3.0 - .1 * abs(x - 12), .9), right + B @ V(x + .6, 1.8, .9), hexc('20243c')) for x in (10, 15, 19)]; s.line(right + B @ V(4.6, -1.6, .9), right + B @ V(6.6, 1.6, .9), hexc('34b0a8'))
     if low == 'head': c.blob(s.neck + s.T @ V(.2, -.6, 0), (5.6, 2.2, 6.0), 'stripe', R=s.T)
     else: c.blob(s.neck + s.T @ V(.2, -.4, 0), (6.8, 3.0, 7.2), 'scarf', R=s.T); c.blob(s.neck + s.T @ V(1.0, 1.8, 0), (5.8, 2.2, 6.0), 'scarf', R=s.T, new=False)
@@ -153,6 +166,7 @@ def draw_salt(p): return rig.render(p | dict(low='salt', glass=True), BUILD, SPL
 def draw_brush(p): return rig.render(p | dict(low='court'), BUILD, COURT, dress)
 def draw_patch(p): return rig.render(p | dict(long=True, patch=True, cloth='short'), BUILD, PATCH, dress)
 def draw_sewn(p): return rig.render(p | dict(long=True, patch=True, cloth='sewn'), BUILD, PATCH, dress)
+def draw_spade(p): return rig.render(p | dict(long=True, patch=True, cloth='half', spade=True), BUILD, PATCH, dress)
 def draw_daybreak(p): return rig.render(p | dict(long=True, glass=True), BUILD, DAYBREAK, dress)
 
 
