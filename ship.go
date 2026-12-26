@@ -14,9 +14,14 @@ import (
 func (h *hud) aim(p *core.Profile) {
 	rl.DrawRectangleGradientV(0, 0, screenWidth, 44, with(ink, 0.75), with(ink, 0))
 	h.text(p.Aim(), 84, 10, 2, 0, ivory)
-	if x := 84 + textWidth(p.Aim(), 2) + 18; !p.Complete() {
-		h.text(p.PartCount(), x, 10, 2, 0, gold)
+	if p.Complete() {
+		return
 	}
+	x, y := 84+textWidth(p.Aim(), 2)+18, float32(10)
+	if x+textWidth(p.PartCount(), 2) > 440 { // the purse begins there
+		x, y = 84, 32
+	}
+	h.text(p.PartCount(), x, y, 2, 0, gold)
 }
 
 // ship shows the parts of a world and what is known about the chosen one.
