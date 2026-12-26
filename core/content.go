@@ -426,7 +426,7 @@ var statusRules = [statusCount]statusRule{
 
 	Shield: {key: "shield", buff: true, clock: shared, lasts: 4 * time.Second, most: 40},          // takes hits
 	Regen:  {key: "regen", buff: true, clock: timed, most: 8, tick: 2, every: time.Second},        // heals
-	Haste:  {key: "haste", buff: true, clock: timed, most: 6, amount: 20},                         // percent on the bar
+	Haste:  {key: "haste", buff: true, clock: timed, most: 6, amount: 30},                         // percent on the bar
 	Rage:   {key: "rage", buff: true, clock: shared, lasts: 8 * time.Second, most: 5, amount: 6},  // percent on own hits
 	Veil:   {key: "veil", buff: true, clock: shared, lasts: 6 * time.Second, most: 1, amount: 50}, // percent on the next hit
 	Decoy:  {key: "decoy", buff: true, clock: forever, most: 3},                                   // each takes one move

@@ -12737,7 +12737,7 @@
    "set": "post",
    "name": "Paper Cut",
    "slot": "auto",
-   "text": "Three quick cuts, 3, 3 and 9.",
+   "text": "Three quick cuts, 4, 4 and 10.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -12751,7 +12751,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 3
+       "amount": 4
       }
      ],
      "bonus": [],
@@ -12767,7 +12767,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 3
+       "amount": 4
       }
      ],
      "bonus": [],
@@ -12783,7 +12783,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 9
+       "amount": 10
       }
      ],
      "bonus": [],
@@ -12798,10 +12798,10 @@
    "set": "post",
    "name": "Sealing Wax",
    "slot": "heal",
-   "text": "Heal 16 and Shield 6.",
+   "text": "Heal 18 and Shield 6.",
    "passive": null,
    "lasting": null,
-   "cooldown": 11,
+   "cooldown": 10,
    "combo": "loop",
    "stages": [
     {
@@ -12812,7 +12812,7 @@
      "effects": [
       {
        "do": "heal",
-       "amount": 16
+       "amount": 18
       },
       {
        "do": "apply",
@@ -12843,7 +12843,7 @@
    "set": "post",
    "name": "Runaway Cart",
    "slot": "free",
-   "text": "A cart runs down for 26.",
+   "text": "A cart runs down for 33.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -12857,7 +12857,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 26
+       "amount": 33
       }
      ],
      "bonus": [],
@@ -12897,22 +12897,22 @@
    "set": "post",
    "name": "Post Horn",
    "slot": "free",
-   "text": "Haste for 4 seconds.",
+   "text": "Haste for 6 seconds.",
    "passive": null,
    "lasting": null,
-   "cooldown": 10,
+   "cooldown": 9,
    "combo": "loop",
    "stages": [
     {
      "name": "Post Horn",
-     "chargeMs": 600,
-     "energy": -2,
+     "chargeMs": 400,
+     "energy": -1,
      "big": false,
      "effects": [
       {
        "do": "apply",
        "status": "haste",
-       "amount": 4,
+       "amount": 6,
        "to": "self"
       }
      ],
@@ -12923,10 +12923,10 @@
       "effects": [
        {
         "do": "damage",
-        "amount": 6
+        "amount": 10
        }
       ],
-      "text": "A hit does 6 more."
+      "text": "A hit does 10 more."
      },
      "impact": "Ein Signal, und alles am Helden läuft schneller.",
      "icon": "A curled brass post horn with a short cord."
@@ -12938,7 +12938,7 @@
    "set": "post",
    "name": "Air Mail",
    "slot": "free",
-   "text": "Hit for 10.",
+   "text": "Hit for 16.",
    "passive": null,
    "lasting": {
     "trigger": "early_finish",
@@ -12948,13 +12948,13 @@
      {
       "do": "apply",
       "status": "haste",
-      "amount": 1,
+      "amount": 2,
       "to": "self"
      }
     ],
-    "text": "An early finish gives Haste for 1 second, every 3 seconds."
+    "text": "An early finish gives Haste for 2 seconds, every 3 seconds."
    },
-   "cooldown": 9,
+   "cooldown": 6,
    "combo": "loop",
    "stages": [
     {
@@ -12965,7 +12965,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 10
+       "amount": 16
       }
      ],
      "bonus": [],
@@ -12980,7 +12980,7 @@
    "set": "waiting",
    "name": "Loose End",
    "slot": "auto",
-   "text": "A flick, then the whole rope, 4 and 12.",
+   "text": "A flick, then the whole rope, 5 and 13.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -12994,7 +12994,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 4
+       "amount": 5
       }
      ],
      "bonus": [],
@@ -13010,7 +13010,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 12
+       "amount": 13
       }
      ],
      "bonus": [],
@@ -13025,7 +13025,7 @@
    "set": "waiting",
    "name": "Waiting Chair",
    "slot": "heal",
-   "text": "Heal 12 and Regen for 5 seconds.",
+   "text": "Heal 18 and Regen for 5 seconds.",
    "passive": null,
    "lasting": {
     "trigger": "always",
@@ -13040,18 +13040,18 @@
     ],
     "text": "All your healing is 15% stronger."
    },
-   "cooldown": 11,
+   "cooldown": 9,
    "combo": "loop",
    "stages": [
     {
      "name": "Waiting Chair",
-     "chargeMs": 1000,
+     "chargeMs": 800,
      "energy": -2,
      "big": false,
      "effects": [
       {
        "do": "heal",
-       "amount": 12
+       "amount": 18
       },
       {
        "do": "apply",
@@ -13117,10 +13117,10 @@
    "set": "waiting",
    "name": "Doorstop",
    "slot": "free",
-   "text": "Shield 16.",
+   "text": "Shield 18.",
    "passive": null,
    "lasting": null,
-   "cooldown": 10,
+   "cooldown": 9,
    "combo": "loop",
    "stages": [
     {
@@ -13132,7 +13132,7 @@
       {
        "do": "apply",
        "status": "shield",
-       "amount": 16,
+       "amount": 18,
        "to": "self"
       }
      ],
@@ -13144,11 +13144,11 @@
        {
         "do": "apply",
         "status": "haste",
-        "amount": 2,
+        "amount": 4,
         "to": "self"
        }
       ],
-      "text": "Any other skill gives Haste for 2 seconds."
+      "text": "Any other skill gives Haste for 4 seconds."
      },
      "impact": "Ein Keil rutscht vor den Helden, nichts geht mehr durch.",
      "icon": "A brass wedge holding a door open."
@@ -13164,7 +13164,7 @@
    "passive": null,
    "lasting": {
     "trigger": "interval",
-    "seconds": 6,
+    "seconds": 5,
     "if": null,
     "effects": [
      {
@@ -13174,7 +13174,7 @@
       "to": "self"
      }
     ],
-    "text": "A new Helper comes every 6 seconds."
+    "text": "A new Helper comes every 5 seconds."
    },
    "cooldown": 9,
    "combo": "loop",

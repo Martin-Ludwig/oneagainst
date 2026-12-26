@@ -121,8 +121,8 @@ var postNights = map[string][]Night{
 		},
 		{
 			Name:     "Glue hour",
-			Foes:     []EnemyKind{kindOf("post", "glue_bug"), kindOf("post", "glue_bug"), ticketGuest, kindOf("post", "paper_plane")},
-			Champion: kindOf("post", "glue_bug").as("Stickiest Bug", 130, "post_cut", "basic_guard", "post_air"),
+			Foes:     []EnemyKind{kindOf("post", "glue_bug"), kindOf("post", "glue_bug").strong(34), ticketGuest.strong(33), kindOf("post", "paper_plane")},
+			Champion: kindOf("post", "glue_bug").as("Stickiest Bug", 115, "basic_blade", "basic_guard", "post_air"),
 		},
 	},
 	"waiting": {
@@ -134,7 +134,7 @@ var postNights = map[string][]Night{
 		{
 			Name:     "Nine others",
 			Foes:     []EnemyKind{understudy, understudy, waitingPlane, kindOf("waiting", "fragile")},
-			Champion: understudy.as("Tenth Understudy", 130, "waiting_end", "waiting_chair", "waiting_knot"),
+			Champion: understudy.as("Tenth Understudy", 120, "waiting_end", "waiting_chair", "basic_kick"),
 		},
 	},
 }
