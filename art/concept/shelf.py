@@ -74,6 +74,13 @@ def shapes():
     line_up(f'{OUT}/silhouetten.png', [L], k=3, back='a8c4d8', width=2500)
 
 
+def clothes():
+    """What the two wear at the end of the act, and her slippers, which only the scenes show."""
+    M = lambda an='idle', i=1, **kw: riva(an, i, 'molted', **kw); T = lambda an='idle', i=1, **kw: tau(an, i, 'sail', **kw)
+    line_up(f'{OUT}/kleidung.png', [[('before', riva()), ('Molted Plate', M()), ('open hand', M('cast', 1)), ('guard', M('guard')), ('chain', M('slash')), ('sits', M('sit'))],
+        [('seen large', M('rest')), ('wet hair', M('rest', wet=True)), ('in slippers', riva('rest', look='house')), ('soup', riva('bowl', look='house')), ('sailcloth', T()), ('shoots', T('shoot', 2))]], k=4, back=BACK, width=2700)
+
+
 # ---------------------------------------------------------------- the signs of the fight
 
 SHUT = [' wwwwwww     ', 'ww     ww    ', 'ww   wwwwwww ', 'ww  ww ww  ww', 'ww  ww ww  ww', ' wwwwwww   ww', '    ww     ww', '     wwwwwww ']
@@ -149,7 +156,7 @@ def dials():
     a = np.kron(s.a[:220], np.ones((3, 3, 1), np.float32)); a = np.concatenate([a, grey(a)], 0); q = Stage(*a.shape[1::-1]); q.a = a.astype(np.float32); q.save(f'{OUT}/anzeigen.png', 1)
 
 
-JOBS = dict(boss=boss, places=places, cobalt=cobalt, foes=foes, shapes=shapes, fight=fight, dials=dials)
+JOBS = dict(boss=boss, places=places, cobalt=cobalt, foes=foes, shapes=shapes, clothes=clothes, fight=fight, dials=dials)
 
 
 def one(n): JOBS[n]()

@@ -95,6 +95,35 @@ def cardboard(s, h):
     if not up: c.tube([q(bow(7.2), 1.4, 7.2), h((1.5, 1.8, 9.2)), h((-5, 3.4, 8.4)), h((-9.6, 4.4, 2))], [.75], 'string')
 
 
+def legs_of(s):
+    """Knee and ankle of both legs, as the rig bends them."""
+    p, b = s.p, s.b
+    for foot, side, toe in ((p['footL'], -1, p['toeL']), (p['footR'], 1, p['toeR'])): f = V(*foot) * (b['stance'], b['leg'] / 9, 1); F = rot('z', toe); yield (*ik(s.pel + V(0, -.5, b['hip'] * side), f + F @ V(-.8, 3.6, 0), b['leg'], b['leg'], (1, .15, .12 * side)), f, F, side)
+
+
+def slippers(s):
+    """She has gone out in them. One pompom each, and they were yellow once."""
+    for knee, ankle, f, F, side in legs_of(s): c = s.c; c.tube([f + F @ V(-2.4, 2.2, 0), f + F @ V(4.4, 2.1, 0)], [3.0, 3.1], 'felt'); c.tube([f + F @ V(-3, .8, 0), f + F @ V(5.4, .8, 0)], [1.8], 'sole', new=False); c.tube([ankle + V(-1.6, .2, 0), ankle + V(1.4, .2, 0)], [2.9], 'cream', new=False); c.blob(f + F @ V(4.4, 5.2, 0), 1.9, 'cream')
+
+
+def molted(s):
+    """Molted Plate: the shell that Old Cobalt has walked out of, cut to size. It lies over the vest, and every plate slides under the next one."""
+    c, p, b = s.c, s.p, s.b; ch, cz = b['chest']
+    for i, (y, w, up) in enumerate(((3.9, 1.5, .4), (6.5, 2.1, .5), (9.1, 2.6, .7), (11.6, 2.7, .9))):                        # four rings around the chest, open at the back like a crab
+        A = np.linspace(-1.75, 1.75, 17); P = [s.at(((ch + w) * np.cos(a), y + 1.1 * np.cos(a) * (1 if i < 3 else -.6), (cz + w) * np.sin(a))) for a in A]; c.tube(P, [1.2] + [2.05] * 15 + [1.2], 'molt', new=True); c.tube([q + s.Tw @ V(.5, -1.5, 0) for q in P[1:-1]], [.55], 'rimlit', new=False)
+        [c.tube([P[j] + s.Tw @ V(np.cos(A[j]) * 1.4, -.8, np.sin(A[j]) * 1.4), P[j] + s.Tw @ V(np.cos(A[j]) * 1.7, 1., np.sin(A[j]) * 1.7)], [.5], 'glint', new=False) for j in (8, 11)]
+    for side in (-1, 1):                                            # one over each shoulder, in four rows: her steel one gets its own roof
+        o0 = s.sh[side] + s.Tw @ V(-.3, 4.6, (1. if side > 0 else -.8)); k = 1.18 if side > 0 else 1.
+        for i in range(4): o = o0 + s.Tw @ V(-.1 * i, -2.1 * i * k, (.5 + 1.25 * i) * side * k); B = s.Tw @ rot('x', (18 + 13 * i) * side); c.blob(o, ((5.8 - .25 * i) * k, 2.3, (4.4 - .2 * i) * k), 'molt', R=B, new=True); c.tube([o + B @ V((5.7 - .25 * i) * k * np.cos(q), -.9, (4.3 - .2 * i) * k * np.sin(q)) for q in np.linspace(0, 6.283, 21)], [.6], 'rimlit', new=False)
+        for x in (-3.2, 0, 3.2): q = o0 + s.Tw @ V(x * k, 1.6 - abs(x) * .2, 1. * side); c.tube([q, q + s.Tw @ V(x * .3 - .6, 3., 1.2 * side)], [1.3, .3], 'molt', new=False)                                            # the teeth of its rim
+    for i, a in enumerate((-64, -34, -6, 22, 92, 120, 146)): r = np.radians(a); T = s.T @ rot('y', -a) @ rot('z', 14); o = s.pel + s.T @ V(7.4 * np.cos(r) - .6, .6, 7.8 * np.sin(r)); c.tube([o, o + T @ V(1.4, -3.8, 0), o + T @ V(1.8, -7.6, 0)], [2.7, 2.7, .5], 'molt'); c.tube([o + T @ V(2.8, -.6, 0), o + T @ V(3.9, -5, 0)], [.5], 'rimlit', new=False)             # small ones like spines on her hips, the pockets stay free
+    for knee, ankle, f, F, side in legs_of(s):
+        d = (knee - ankle) / np.linalg.norm(knee - ankle); n = np.cross(V(0, 0, 1), d); n = -n / np.linalg.norm(n); n = n if n[0] > 0 else -n; K = np.stack([n, d, np.cross(n, d)], 1)
+        c.blob(knee + n * 1.4, (3, 3.3, 3.4), 'molt', R=K); c.tube([knee + n * 3.9 + d * 1.8, knee + n * 3.9 - d * 1.6], [.55], 'rimlit', new=False)
+        for i in range(2): o = lerp(knee, ankle, .46 + .3 * i) + n * 1.6; c.blob(o, (2.3, 2.1, 3.1), 'molt', R=K); c.tube([o + n * .9 - d * 1.7 + K @ V(0, 0, z) for z in (-2.2, 0, 2.2)], [.5], 'rimlit', new=False)
+    o = s.neck + s.T @ V(5.6, -1.8, 2.2); c.blob(o, (1.6, 1.9, 2.3), 'button'); c.tube([o + V(0, -1.4, .3), o + V(.4, -3.6, .3)], [.7, .3], 'button')                          # the smallest one of all closes her cape
+
+
 def cape(s):
     """It falls from the shoulders and swings."""
     c, p = s.c, s.p; w = p['wind'] * 2 * np.pi; fl = p['flare']
@@ -154,6 +183,7 @@ def dress(s):
     child = p.get('child'); hold = lid if child else shield
     if worn: hold(s, s.at((-6.8, 5.4 if child else 7.4, .5)), 8, back=True)
     if child: s.shorts('pants', 'skin', 'sock', 'boot')
+    elif p.get('slippers'): s.legs('pants', 'pants', None, high=.9); slippers(s)
     else: s.legs('pants', 'boot', 'dark', high=.42)
     court = p.get('court')
     if court: s.skirt('suit', 'suit', length=5, wide=6.4, tail=1)
@@ -168,6 +198,7 @@ def dress(s):
     for y in () if court or p.get('vest') else np.linspace(2.6, 5.4, 4) if child else np.linspace(3.6, 8.6, 5): c.blob(s.at((.5, y, 0)), (w + .1, 1.6, 4.4), 'pants', R=s.Tw, new=False)
     for z in () if court or p.get('vest') else (3.2, -3.2): c.tube([s.at((w, 6 if child else 9, z)), s.at((w - .6, 8.6 if child else 12.4, z * 1.1)), s.at((-1, 9.4 if child else 13.6, z * 1.2))], [1.1], 'pants', new=False)
     if p.get('vest'): c.poly([s.at(v) for v in ((w + .4, 7, .8), (w + 1.1, 12.8, 3), (w + 1.1, 12.8, -3), (w + .4, 7, -.8))], 'shirt', normal=(.5, .4, .6)); c.tube([s.at((-3.6, 13.4, 5)), s.at((-6.6, 12, 0)), s.at((-3.6, 13.4, -5))], [2.2], 'vest'); c.blob(s.at((-3.4, 8, 1.4)), (4.6, 6.6, 6.4), 'vest', R=s.Tw); pockets(s); p.get('cave') and rustling(s); p.get('hills') and wallpaper(s)
+    if p.get('molted'): molted(s)
     left = s.arm(-1, 'suit' if court else 'shirt', 'skin', 'skin', 'shirt' if court else None, roll=.86 if court else .2, wrap=.3)
     if court:                                                       # shoulders of somebody else
         for i in (-1, 1): c.hull(s.sh[i] + s.Tw @ V(0, 1.6, 1.2 * i), slab(4.6, 2.6, 5.4, 1.6), 'suit', R=s.Tw)
@@ -182,9 +213,12 @@ def dress(s):
         g = left + V(1, 1, 1); c.tube([g + V(-1.4, -3, 0), g + V(3.4, 7, 0)], [1.3], 'steel')
         for z in (-1, 1): c.tube([g + V(3.4, 7, 0), g + V(4 + 2.2 * z, 10.4 - 1.0 * z, 0)], [1.6], 'steel')
     q, d = machine_arm(s); p.get('parcelled') and parcelled(s); s.off = s.tip = s.fist; s.hilt = q(4)
-    if not p.get('plain'): c.blob(s.neck + s.T @ V(-.4, -1.0, 0), (6.6, 2.8, 7.2), 'scarf', R=s.T); c.blob(s.neck + s.T @ V(5.4, -1.6, 2.2), 1.9, 'trim')
+    if not p.get('plain'): c.blob(s.neck + s.T @ V(-.4, -1.0, 0), (6.6, 2.8, 7.2), 'scarf', R=s.T); p.get('molted') or c.blob(s.neck + s.T @ V(5.4, -1.6, 2.2), 1.9, 'trim')
     h = s.skull(); Hd = s.Hd; w = np.sin(p['wind'] * 2 * np.pi)
-    c.tube([h((-7, 6, 0)), h((-13, 9.6 + w * .4, 0)), h((-19, 5 + w, 0)), h((-22, -3 + w * 1.8, 0))], [3.6, 5.2, 4.4, .8], 'hair')       # ponytail
+    if p.get('wet'):                                                # it has been to the sea: everything hangs, and it drips
+        for z in (-1.6, 1.4): c.tube([h((-7, 6, z)), h((-11.4, 6.4, z)), h((-13.6, -1, z)), h((-13, -9 - w * .4, z * .6)), h((-14, -15 + z, z * .4))], [3, 3.4, 3, 2.2, .5], 'hair', new=z < 0)
+        c.tube([h((3, 7, 6.6)), h((5.6, 0, 7.8)), h((5, -8.4, 7))], [1.8, 1.5, .4], 'hair'); [c.tube([h((x, y, z)), h((x, y - 1.6, z))], [.9, .6], 'wetdrop') for x, y, z in ((-14, -17 - 2 * w, .4), (5, -10.6, 7))]
+    else: c.tube([h((-7, 6, 0)), h((-13, 9.6 + w * .4, 0)), h((-19, 5 + w, 0)), h((-22, -3 + w * 1.8, 0))], [3.6, 5.2, 4.4, .8], 'hair')       # ponytail
     c.blob(h((-8.6, 7.2, 0)), 3.0, 'teal')
     c.blob(h((1.2, 0, 0)), (8.0, 7.8, 7.8), 'skin', R=Hd); c.blob(h((3.0, -3.6, 0)), (5.4, 4.0, 5.4), 'skin', R=Hd, new=False); c.blob(h((9.0, -1.8, .4)), (1.2, 1.2, 1.3), 'skin', R=Hd, new=False)
     c.blob(h((-1.8, 3.6, 0)), (8.8, 7.6, 8.8), 'hair', R=Hd); c.blob(h((-4.6, -.6, 0)), (4.8, 6.0, 7.6), 'hair', R=Hd, new=False)
@@ -199,7 +233,14 @@ def draw(p): return rig.render(p, BUILD, MATS, dress)
 def draw_vest(p): return rig.render(p | dict(vest=True), BUILD, VEST, dress)
 def draw_cave(p): return rig.render(p | dict(vest=True, cave=True), BUILD, VEST | {'silk': (R('44388c', '6c68c0', '94a8e0', 'b8e8ec', 'f4ffff'), .6, .1)}, dress)
 def draw_hills(p): return rig.render(p | dict(vest=True, cave=True, hills=True), BUILD, VEST | {'silk': (R('44388c', '6c68c0', '94a8e0', 'b8e8ec', 'f4ffff'), .6, .1), 'paper': (R('7cac9c', '9cccb0', 'c8e8c8', 'e8fce0'), 0, .1)}, dress)
-def draw_parcel(p): return rig.render(p | dict(vest=True, cave=True, hills=True, parcelled=True), BUILD, VEST | {'kraft': (R('54341c', '80502c', 'ac7840', 'd09c5c'), 0, .1), 'string': (R('d8c8a8', 'f4e8c8', 'fff8e4', 'ffffff'), 0, .1), 'silk': (R('44388c', '6c68c0', '94a8e0', 'b8e8ec', 'f4ffff'), .6, .1), 'paper': (R('7cac9c', '9cccb0', 'c8e8c8', 'e8fce0'), 0, .1)}, dress)
+PARCEL = VEST | {'kraft': (R('54341c', '80502c', 'ac7840', 'd09c5c'), 0, .1), 'string': (R('d8c8a8', 'f4e8c8', 'fff8e4', 'ffffff'), 0, .1), 'silk': (R('44388c', '6c68c0', '94a8e0', 'b8e8ec', 'f4ffff'), .6, .1), 'paper': (R('7cac9c', '9cccb0', 'c8e8c8', 'e8fce0'), 0, .1)}
+def draw_parcel(p): return rig.render(p | dict(vest=True, cave=True, hills=True, parcelled=True), BUILD, PARCEL, dress)
+# Out at sea: over the vest she wears what Old Cobalt has walked out of. The salt has taken a little color out of the cape.
+MOLT = PARCEL | {'molt': (R('080c20', '101a38', '1c2c54', '2c4678', '5c8cc4'), .5, 0), 'rimlit': (R('28487c', '4c7cb0', '88bce0'), .3, .02), 'glint': (R('7ca8d0', 'c4e4f4', 'ffffff'), .8, .1), 'button': (R('54444c', 'a4886c', 'e4d0a4', 'fff8e0'), .5, .1), 'scarf': (R('702c44', 'a83c4c', 'd8564c', 'ee7c64', 'ffb090'), .2), 'wetdrop': (R('58b0e0', 'b0e4fc', 'ffffff'), .9, .1)}
+HOUSE = PARCEL | {'felt': (R('8c6424', 'c89838', 'f0c864', 'fff0a8'), .02, .08), 'sole': (R('4c3440', '7c5c5c', 'a88878'), .1, .05), 'cream': (R('b49c8c', 'e4d4bc', 'fcf4e0', 'ffffff'), .05, .1), 'wetdrop': (R('58b0e0', 'b0e4fc', 'ffffff'), .9, .1)}
+DAMP = {'hair': (R('4c2414', '7c4c1c', 'b07c30', 'dcac50', 'f8e0a0'), .8, .02)}
+def draw_molted(p): return rig.render(p | dict(vest=True, cave=True, hills=True, parcelled=True, molted=True), BUILD, MOLT | (DAMP if p.get('wet') else {}), dress)
+def draw_house(p): return rig.render(p | dict(vest=True, cave=True, hills=True, parcelled=True, slippers=True), BUILD, HOUSE | (DAMP if p.get('wet') else {}), dress)      # she only wanted to see the sea
 # For Yesterday: the arm and the mask are cardboard and string, and the chain is made of paper.
 CHILD = BUILD | dict(leg=6.6, thigh=3.5, shin=3.0, hip=2.8, foot=1.05, torso=10.4, waist=(4.1, 4.1), chest=(4.6, 4.8), sho=5.4, sho_y=8.6, arm=6.4, upper=2.7, fore=2.4, fist=2.6, stance=.84, lean=1, head_x=1.0, head_y=8.2, size=.84)
 CARD = R('4c2c24', '744634', '98664a', 'bc8c68', 'dcb890')
