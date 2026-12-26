@@ -9,6 +9,14 @@ type Input struct {
 	Pause                 bool   // stops a fight and goes on with it
 	Key                   Key    // the button of a skill or of a menu item
 	Tap                   *Point // position on the 640x480 screen, nil if not tapped
+
+	Held  Pad    // the d-pad as long as it is down
+	Touch *Point // where the finger is, nil while none is down
+}
+
+// Pad is the state of a d-pad.
+type Pad struct {
+	Up, Down, Left, Right bool
 }
 
 // moved reports whether the player moved the selection.

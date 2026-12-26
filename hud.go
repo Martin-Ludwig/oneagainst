@@ -52,6 +52,7 @@ type hud struct {
 	stillThere                                          rl.Texture2D            // the last slide of the story
 	stillOf                                             string                  // its name
 	portraits                                           map[string]rl.Texture2D // of the foes on a page of the guide
+	roam                                                map[string]rl.Texture2D // the free map while it is played
 	greeting                                            bool                    // the name of a new foe is shown
 	keys                                                bool                    // the player has keys, so they are written on the buttons
 }
