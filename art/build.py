@@ -28,7 +28,7 @@ import doormat, sleepwalker, number44
 import custardpie, oldjoke, oldlaugh, squib, straightman
 import paperplane, gluebug, fragile, nightmail, thestring
 import nightboy, quarryprince, sandtower, tablecloth, postsnail, kite, deckchair, napkin, hopperegg
-import undertow, tangle, emptyshell, drifter, somebody
+import undertow, tangle, emptyshell, drifter, somebody, clipper, raisedhand, ringer, speaker, thenod, topiary, turnip, twins, yesbird
 import bay, drip, raincoat, paintpot, lightpainter, flagbearer, oldblue
 from raster import Canvas, crag, hexc, rot, slab
 
@@ -408,8 +408,8 @@ if __name__ == '__main__':
           'var atlas = map[string]map[string][]frame{']
     with ProcessPoolExecutor(4) as ex:
         figs = [(m.__name__, m.frames(), m.draw, m.OX, m.OY, m.H) for m in (hero, partner)]
-        figs[1:1] = [(f'hero_{k}', hero.frames(), getattr(hero, f'draw_{k}'), hero.OX, hero.OY, hero.H) for k in ('dusk', 'daybreak', 'low', 'splinter', 'salt', 'brush', 'double', 'patch', 'sewn', 'spade', 'knit', 'holder', 'skies', 'picnic', 'tent', 'stamp', 'sail', 'child')]
-        figs[-1:-1] = [(f'partner_{k}', partner.frames(), getattr(partner, f'draw_{k}'), partner.OX, partner.OY, partner.H) for k in ('court', 'plain', 'vest', 'cave', 'hills', 'parcel', 'molted', 'child')]
+        figs[1:1] = [(f'hero_{k}', hero.frames(), getattr(hero, f'draw_{k}'), hero.OX, hero.OY, hero.H) for k in ('dusk', 'daybreak', 'low', 'splinter', 'salt', 'brush', 'double', 'patch', 'sewn', 'spade', 'knit', 'holder', 'skies', 'picnic', 'tent', 'stamp', 'sail', 'fork', 'glove', 'child')]
+        figs[-1:-1] = [(f'partner_{k}', partner.frames(), getattr(partner, f'draw_{k}'), partner.OX, partner.OY, partner.H) for k in ('court', 'plain', 'vest', 'cave', 'hills', 'parcel', 'molted', 'robe', 'child')]
         for k in ('hopper', 'blue', 'locust'):
             w, h, ox, oy = hopper.KINDS[k]['size']; figs.append((k, hopper.frames(k), hopper.draw, ox, oy, h))
         for m in (wick, bellows, slagback, mother, windup, cuckoo, polisher, keeper, zombie, ghoul, phantom, lich, ape, spider, troll, mantis, scrapcat, doorman, patchwork, mainframe, magpie, gavel,
@@ -442,6 +442,8 @@ if __name__ == '__main__':
         for m in (kite, deckchair, napkin, hopperegg): states += [(m, '', m.frames(), {})]
         for m in (kite, napkin, hopperegg, drip, lamplighter): states += [(m, '_big', {a: [p | dict(big=1.) for p in ps] for a, ps in m.frames().items()}, {})]      # the champions of yesterday
         states += [(postsnail, '', postsnail.fight(), {})]
+        for m in (clipper, turnip, yesbird, ringer, raisedhand): states += [(m, s, {a: [p | dict(big=b) for p in ps] for a, ps in m.frames().items()}, {}) for s, b in (('', 0.), ('_big', 1.))]
+        states += [(m, '', {a: ps for a, ps in m.frames().items() if a not in ('urchin', 'two')}, {}) for m in (topiary, twins, speaker, thenod)]      # the rest is for the stills
         for m in (tangle, emptyshell, drifter): states += [(m, s, {a: [p | dict(big=b) for p in ps] for a, ps in m.frames().items()}, {}) for s, b in (('', 0.), ('_big', 1.))]
         current = undertow.frames(); empty, tugs = current.pop('empty'), current.pop('pull')
         states += [(undertow, f'_{w}' if w else '', {a: [p | dict(wear=w) for p in ps] for a, ps in current.items()}, {}) for w in ('', 'helm', 'beard', 'plumes')]

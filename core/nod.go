@@ -129,7 +129,7 @@ func (e *Enemy) agree(dt time.Duration, hero *Fighter) (idle bool) {
 	case e.Sweater != nil:
 		e.knit(dt, hero)
 	case e.Votes != nil:
-		return e.count(dt, hero)
+		return e.callVote(dt, hero)
 	case e.Nodder != nil:
 		e.nod(dt, hero)
 	}
@@ -287,7 +287,7 @@ type Votes struct {
 	Since time.Duration // the last no
 	Left  time.Duration // for which she is speechless
 
-	perfect bool // count has to see to it
+	perfect bool // callVote has to see to it
 }
 
 // Glad reports whether she is speechless.
@@ -321,7 +321,7 @@ func (v *Votes) feel(m *Move, early bool, damage int, voting bool) {
 	v.Half, v.Ready = !v.Half, v.Half
 }
 
-func (e *Enemy) count(dt time.Duration, hero *Fighter) (idle bool) {
+func (e *Enemy) callVote(dt time.Duration, hero *Fighter) (idle bool) {
 	v := e.Votes
 	v.Since += dt
 	if e.halved() {

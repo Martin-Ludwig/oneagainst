@@ -373,4 +373,10 @@ def glove_patch(s, x, y, k=1.):
     return f32(s)
 
 
-ALL = ('side_by_side', 'inside', 'cupboard', 'overgrown', 'both_smile', 'my_foot', 'hush', 'papers', 'ballot', 'settled', 'envoy', 'silence', 'too_far', 'windows', 'soup', 'crooked', 'same_note', 'logbook')
+NAMES = {'even_leans': 'leans', 'even_at_the_gate': 'at_the_gate', 'even_papers_apart': 'papers_apart'} | {f'even_{n}': n for n in ('side_by_side', 'inside', 'cupboard', 'overgrown', 'both_smile', 'my_foot', 'hush', 'papers', 'ballot', 'settled', 'envoy', 'silence', 'too_far', 'windows', 'soup', 'crooked', 'same_note', 'logbook')}
+ALL = tuple(NAMES)
+
+
+def leans(): return side_by_side(True)
+def at_the_gate(): return both_smile(True)
+def papers_apart(): return papers(False)

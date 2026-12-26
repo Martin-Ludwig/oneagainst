@@ -64,6 +64,21 @@ def neighbour(k):
     im, ox, oy = nextdoor.draw('one' if k < 0 else 'other'); im, ox = (im, ox) if k < 0 else (im[:, ::-1], im.shape[1] - ox); return shrunk(im, ox, oy, 3)
 
 
+AXLE = (160, 17)                                                               # above the dome
+
+
+def vane(turn):
+    """An arrow on the dome. It has two points, so it is right whichever way the wind goes."""
+    c = Canvas(28, 28, 14, 14, yaw=0, pitch=26); T = rot('y', turn); g = lambda *v: T @ np.array(v, float); c.tube([g(-8, 0, 0), g(8, 0, 0)], [1], 'e gold')
+    for k in (-1, 1): c.poly([g(11 * k, 0, 0), g(6 * k, 3, 0), g(6 * k, -3, 0)], 'e gold', normal=T @ np.array([0, .3, 1.]))
+    c.blob((0, 0, 0), 2, 'e gold'); return c.finish(MATS, front=1)[0]
+
+
+FINDS = dict(yours=("..............", ".oooooooooooo.", ".oWWWWWWWWWWo.", ".oWkkWkkWkkWo.", ".oWWWWWWWWWWo.", ".oooooooooooo.", "...oo....oo...", "...oo....oo...", "...oo....oo..."),
+             curtain=("..oooooooooo..", "..oYYYooYYYo..", "..oWWYooYWWo..", "..oWWYooYWWo..", "..oWWWooWWWo..", "..oWWWooWWWo..", "..oooooooooo..", ".oooooooooooo."),
+             laws=(".oooooooooooo.", ".oWWWWooWWWWo.", ".oWkkWooWkkWo.", ".oWWWWooWWWWo.", ".oWkkWooWkkWo.", ".oWWWWooWWWWo.", ".oooooooooooo.", "...oo....oo...", "...oo....oo..."))
+
+
 def way(): p = [PLACES['ship']]; [p.extend(BEND.get(k, []) + [PLACES[k[1]]]) for k in zip(WAY, WAY[1:])]; return curve(p)
 
 
