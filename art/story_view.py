@@ -8,7 +8,7 @@ from scene import noise, ramp
 from stage import *
 from story import big, dark, place
 from story_august import rect
-from story_guffaw import deck, done, dust, tau
+from story_guffaw import deck, done, dust, lifted, tau
 from story_low import grid, soften
 
 PF = partner.frames() | partner.stills(); MATS = sh.low.SEA
@@ -150,9 +150,6 @@ def bedside(after=False):
     big(s, prop(120, 60, bed, 10, 16, 10), 236, 404, 3, tint=np.array([.60, .60, .88], np.float32)); big(s, riva('rest', 1, nod=6), 520, 412, 3, True, tint=np.array([.74, .72, .94], np.float32)); s.glow(420, 200, 420, 420, '8c9cff', .12); s.vignette(); dark(s, 412, 440, .2); return s
 
 
-def bedside_after(): return bedside(True)
-
-
 # ---------------------------------------------------------------- the end
 
 def tea():
@@ -229,6 +226,10 @@ def logbook():
         for x0, y0, x1, y1 in ((188, 138, 316, 144), (188, 280, 316, 288), (188, 138, 194, 288), (310, 138, 316, 288), (250, 144, 254, 280), (194, 206, 310, 210)): s.a[y0:y1, x0:x1] = hx('a07cc4' if x1 - x0 != 4 and y1 - y0 != 4 else 'd8c4e4')
     return page(soften(garden(True), 5), 'Case 44', 'One view', thing, 'Returned')
 
+
+# Two lines are said here, and nobody may stand behind them.
+for n in ('wide', 'fog', 'stuck', 'tiptoe', 'tea', 'draught'): globals()[n] = lifted(globals()[n])
+bedside_after = lifted(lambda f=bedside: f(True)); bedside = lifted(bedside)
 
 # The stills carry the keys of their slides.
 NAMES = dict(flatcrate='wide', housefog='fog', stuck='stuck', tiptoe='tiptoe', teatime='tea', windowhop='hop', draught='draught', through='through', viewkitchen='kitchen', snailletter='letter', viewboard='board_', case44='logbook', bedside='bedside', bedside_after='bedside_after')

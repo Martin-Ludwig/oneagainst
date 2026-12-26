@@ -116,7 +116,7 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 			stages, stage := r.Way()
 			h.trail(stages, stage, 320, 28, 22, show)
 			if n := r.Floor(); n > 0 {
-				h.text(fmt.Sprintf(core.TextFloor, n), 320, 46, 2, 0.5, with(ivory, show))
+				h.text(fmt.Sprintf(core.TextFloor, n), 200, 21, 2, 1, with(ivory, show)) // before the way to the boss
 			}
 			if r.Time > 0 { // for the challenges against the clock
 				h.text(core.Clock(r.Time), 578, 18, 3, 1, with(ivory, show))
@@ -300,9 +300,6 @@ func (h *hud) duel(view *scene, hero, foe *core.Fighter, overtime int, names boo
 	h.hits(hero, foe, heroX, -1)
 	beside := foeX + view.dial().r - 88 // a large body, too
 	if foe.Oven != nil {                // and beside its thermometer
-		beside -= 44
-	}
-	if foe.House != nil && foe.House.Tips { // and beside the cup
 		beside -= 44
 	}
 	h.hits(foe, hero, beside, 1)

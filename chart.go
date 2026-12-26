@@ -194,7 +194,7 @@ func (h *hud) site(p *core.Profile, c *core.Chart, i int, s *core.Site) {
 		box(cx-6, below+22, 12, 12, ink)
 		box(cx-4, below+24, 8, 8, dot)
 	}
-	if state == core.SiteReady && (alone || i != c.Focus) { // else the ship is there
+	if (state == core.SiteReady || w == p.Onward()) && (alone || i != c.Focus) { // else the ship is there
 		pointer(x, y-14+round(4*pulse(0.8)))
 	}
 }

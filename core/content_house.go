@@ -81,7 +81,7 @@ var houseAreas = []Area{
 }
 
 func catchHouse(n int) Goal {
-	return Goal{"Catch Number 44 without spilling the tea", func(r *Run) bool {
+	return Goal{"Never spill the tea", func(r *Run) bool {
 		return r.won() && r.Hero.Deeds.Caught >= n && r.Hero.Deeds.Spilled == 0
 	}, noStatus}
 }
@@ -108,7 +108,7 @@ var houseTale = Tale{
 }
 
 var houseFinds = []Part{
-	{Key: "wallpaper", Area: "house", Name: "Roll of wallpaper", Clue: "On the roll: Hills, washable.",
+	{Key: "wallpaper", Area: "house", Name: "Wallpaper", Clue: "On the roll: Hills, washable.",
 		Speaker: "Number 44", Line: "You caught me, so you may stay for tea."},
 }
 
