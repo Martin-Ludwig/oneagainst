@@ -37,6 +37,9 @@ func TestChallengesAreWellFormed(t *testing.T) {
 		if a.ID == "post" {
 			first = "Beat Night Mail"
 		}
+		if a.ID == "hall" {
+			first = "Beat Madam Speaker"
+		}
 		if a.ID == "house" {
 			first = "Beat Number 44"
 		}

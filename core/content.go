@@ -1098,7 +1098,7 @@ var (
 	duskAreas  = allAreas[6:9:9]
 	lowAreas   = allAreas[9:13:13]
 	caseAreas  = allAreas[13:16:16]
-	Areas      = allAreas[:36:36]
+	Areas      = allAreas[:39:39]
 )
 
 // finds are what the bosses give back, in the order of the areas. Those of the first world

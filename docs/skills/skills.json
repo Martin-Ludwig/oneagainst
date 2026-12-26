@@ -4105,7 +4105,7 @@
      "id": "yesbird",
      "name": "Yes-Bird",
      "hp": 110,
-     "power": 39,
+     "power": 37,
      "pauseMs": 500,
      "skills": [
       "basic_jab",
@@ -4118,7 +4118,7 @@
      "id": "doorbell",
      "name": "Doorbell",
      "hp": 140,
-     "power": 39,
+     "power": 37,
      "pauseMs": 700,
      "skills": [
       "basic_blade",
@@ -4135,8 +4135,8 @@
    "boss": {
     "id": "neighbours",
     "name": "The Twins Next Door",
-    "hp": 265,
-    "power": 44,
+    "hp": 250,
+    "power": 36,
     "pauseMs": 450,
     "skills": [
      "basic_jab",
@@ -4189,7 +4189,7 @@
      "id": "raised_hand",
      "name": "Raised Hand",
      "hp": 125,
-     "power": 33,
+     "power": 31,
      "pauseMs": 550,
      "skills": [
       "basic_jab",
@@ -4207,8 +4207,8 @@
    "boss": {
     "id": "speaker",
     "name": "Madam Speaker",
-    "hp": 370,
-    "power": 45,
+    "hp": 350,
+    "power": 38,
     "pauseMs": 450,
     "skills": [
      "basic_jab",

@@ -25,7 +25,7 @@ const (
 
 	sleeveTakes = 4500 * time.Millisecond
 	sleeveLoses = time.Second
-	sleeveHolds = 8  // percent of the HP of the Twins
+	sleeveHolds = 6  // percent of the HP of the Twins
 	tornFast    = 20 // percent that both bars run faster
 
 	NoesNeeded = 3
@@ -61,7 +61,7 @@ var guideNods = guideText{"nods", "Applause", "In Evenfield the same costly skil
 
 // ovation is what every foe there does after one nod too many.
 var ovation = &Skill{ID: "even_ovation", Name: "Standing Ovation", Slot: Free, Color: "#F0C878", Spark: "#FFF8E0", Stages: []Move{
-	{Name: "Standing Ovation", Time: 1250 * time.Millisecond, Big: true, Effects: []Effect{{Do: doDamage, Amount: 24}}},
+	{Name: "Standing Ovation", Time: 1250 * time.Millisecond, Big: true, Effects: []Effect{{Do: doDamage, Amount: 21}}},
 }}
 
 // topiarySkills are one for each of its sides.
@@ -105,7 +105,7 @@ var nodSkills = []*Skill{
 }
 
 // theNod agreed before anybody came in.
-var theNod = EnemyKind{ID: "the_nod", Name: "The Nod", HP: 240, Power: 47, Pause: 450 * time.Millisecond, own: nodSkills, nods: true}
+var theNod = EnemyKind{ID: "the_nod", Name: "The Nod", HP: 230, Power: 47, Pause: 450 * time.Millisecond, own: nodSkills, nods: true}
 
 func init() {
 	for _, all := range [][]*Skill{{ovation}, topiarySkills, twinsSkills, speakerSkills, nodSkills} {
@@ -124,11 +124,11 @@ func init() {
 var (
 	plotHopper    = kindOf("basic", "hopper").strong(44)
 	plotGnome     = kindOf("basic", "gnome").strong(42)
-	streetMonkey  = kindOf("illusion", "mirror_monkey").strong(37)
-	streetClipper = kindOf("plot", "clipper").strong(38)
-	hallYesBird   = kindOf("hedge", "yesbird").strong(34)
-	hallPaper     = kindOf("alley", "paper_stack").strong(31)
-	hallDoorbell  = kindOf("hedge", "doorbell").strong(33)
+	streetMonkey  = kindOf("illusion", "mirror_monkey").strong(35)
+	streetClipper = kindOf("plot", "clipper").strong(36)
+	hallYesBird   = kindOf("hedge", "yesbird").strong(32)
+	hallPaper     = kindOf("alley", "paper_stack").strong(30)
+	hallDoorbell  = kindOf("hedge", "doorbell").strong(31)
 )
 
 func evenForks(easy, hard, line string) Forks {
