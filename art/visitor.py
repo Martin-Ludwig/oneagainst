@@ -14,7 +14,7 @@ TRUNK = [R('a86c18', 'e0a030', 'fcd058', 'fff0a0'), R('1c6c78', '34a4a8', '70d4c
 STYLE = ['bun', 'straw', 'curls', 'bob', 'short']
 
 
-def mats(who): return dict(skin=(SKIN[who % 4], .1, .34), hair=(HAIR[(who * 3 + who // 4) % 4], .3, .05), coat=(COAT[who % 4], .1, .06), lining=(R('a89880', 'd8c8a8', 'f4e8cc', 'fffaec'), .1, .12), trunk=(TRUNK[(who + who // 3) % 4], .1, .1), sandal=(R('4c3024', '7c5038', 'ac7850', 'd8a878'), .1), cord=(R('8c1a34', 'c62c38', 'ec5240'), .1, .1), ring=(R('1c6c78', '34a4a8', '70d4cc', 'c8fcf0'), .3, .08), white=(R('a8a0b0', 'dcd4d8', 'fffaf0', 'ffffff'), .2, .12), straw=(R('946020', 'c89038', 'ecc060', 'fff0a8'), .1, .1), card=(R('b8a890', 'f0e0c0', 'fffaec', 'ffffff'), 0, .2))
+def mats(who): return dict(skin=(SKIN[who % 4], .1, .34), hair=(HAIR[(who * 3 + who // 4) % 4], .3, .05), coat=(COAT[who % 4], .1, .06), lining=(R('a89880', 'd8c8a8', 'f4e8cc', 'fffaec'), .1, .12), trunk=(TRUNK[(who + who // 3) % 4], .1, .1), sandal=(R('4c3024', '7c5038', 'ac7850', 'd8a878'), .1), cord=(R('9478b4', 'c4a4dc', 'e8d0f4', 'fcf0ff'), .1, .2), ring=(R('1c6c78', '34a4a8', '70d4cc', 'c8fcf0'), .3, .08), white=(R('a8a0b0', 'dcd4d8', 'fffaf0', 'ffffff'), .2, .12), straw=(R('946020', 'c89038', 'ecc060', 'fff0a8'), .1, .1), card=(R('b8a890', 'f0e0c0', 'fffaec', 'ffffff'), 0, .2))
 
 
 def dress(s):
@@ -35,7 +35,7 @@ def dress(s):
         c.blob(near + V(1.4, 0, 0), (4, 2.6, 4), 'skin', new=False)
         for z, y, n in ((3.4, -1.4, 6.6), (1.4, .4, 7.8), (-1, 2.2, 7.4), (-3.2, 3.8, 6)): c.tube([near + V(3.6, y * .5, z), near + V(3.6 + n * .55, y, z * 1.2), near + V(3.6 + n, y * 1.35 + .6, z * 1.3)], [1.45, 1.35, 1.1], 'skin', new=True)
         c.tube([near + V(-.4, 1.4, 2), near + V(1.4, 5, 2.6), near + V(3.4, 7, 2.6)], [1.5, 1.4, 1.1], 'skin', new=True)
-        a = near + V(1.6, -2.6, 3); c.tube([a, a + V(-.6, -4, .4), a + V(.8, -8, .4), a + V(-.2, -11, .4)], [.7], 'cord'); c.blob(a + V(-.2, -11.6, .4), 1.5, 'cord')
+        a = near + V(1.6, -2.6, 3); c.tube([a, a + V(-.6, -4, .4)], [.9], 'cord'); c.tube([a + V(-.6 + 2.6 * np.sin(q), -7.4 + 3.4 * np.cos(q), .6) for q in np.linspace(0, 6.283, 17)], [.9], 'cord')         # and it ends in an empty loop
     s.hilt = s.tip = near; s.off = far
     h = s.skull(); Hd = s.Hd; c.tube([s.neck + V(-.4, -2, 0), s.neck + V(.4, 3, 0)], [2.8], 'skin', new=False)
     c.blob(h((1.2, 0, 0)), (8, 7.8, 7.8), 'skin', R=Hd); c.blob(h((3, -3.6, 0)), (5.4, 4.2, 5.6), 'skin', R=Hd, new=False); c.blob(h((9.2, -1.8, .4)), (1.3, 1.3, 1.4), 'skin', R=Hd, new=False)
