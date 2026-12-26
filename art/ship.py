@@ -244,7 +244,7 @@ def ship(have=(), yaw=-14, turn=0., legs=True, words=True, name=False):
     for x in (-84, -70):
         S((x, 60, 38.4), (5.4, 11, .7), 0, 'plate')
         for y in range(52, 70, 4): S((x, y, 39.2), (4.2, 1, .5), 0, 'dark')
-    for x, y, w, h, m, t in ((-54, 68, 6.4, 4.6, 'copper', 4), (23, 66, 4.6, 5.6, 'p3', 3), (101, 40, 5, 4, 'copper', -5)):
+    for x, y, w, h, m, t in ((-54, 68, 6.4, 4.6, 'copper', 4), (23, 66, 4.6, 5.6, 'p3', 3), (96, 50, 4, 4, 'copper', -5)):
         z = float(on(x, row(y))[0][2]) + .5; T = rot('z', t); c.hull((x, y, z), slab(w, h, .5), m, R=T); [c.mark(np.array([x, y, z + .6]) + T @ np.array([i * (w - 1.4), j * (h - 1.4), 0]), -2) for i in (-1, 1) for j in (-1, 1)]
     for x, y, l in ((-60, 74, 9), (-22, 74, 13), (-19, 37, 7), (17, 38, 9), (27, 60, 8), (-92, 74, 12)):
         for q, k in ((0, 1), (1, .55)): score(c, on(x + q, row(y), .3)[0], on(x + q, row(y - l * k), .3)[0], hexc('a46a54'), near=.8)
@@ -320,6 +320,8 @@ def ship(have=(), yaw=-14, turn=0., legs=True, words=True, name=False):
         for i in range(5): c.hull((-84 + 5 * i, 58, 46.4), slab(1.1, 8.6, 1.6, .4), 'ice')
         c.tube([(-58, 62, 43), (-52, 66, 43), (-52, 74, 42)], [1.6], 'steel')
     if 'antenna' in have: dish(c, np.array([90, 98, 0.]), .44)
+    from agreeable import dent
+    dent(c, lambda u, v: on(103 + u, np.interp(-(35 + v), -BODY[int((202 + u) / 251 * (len(XS) - 1)), FS > .2, 1], FS[FS > .2]), 1)[0], '485074', '8c98b4')  # somebody has held it once, and nobody has ever asked who
     return c
 
 
