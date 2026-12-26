@@ -7,3 +7,4 @@
 - `../ship.py`: das Schiff mit und ohne seine Teile, dazu die sechs Teile aus Arc 1. Das ist seit Schritt 1 die Fassung im Spiel, mit größerem Schriftzug und Platz für Herd und Kojen.
 - `stage.py`: setzt Ebenen und Figuren so zusammen wie das Spiel.
 - `arc5.py`: die Bilder zum fünften Akt (Achtung, Spoiler: Martin nichts davon zeigen). Es braucht die Ebenen aus `python3 art/scene_depot.py`, die erst beim Einbau eingecheckt werden. Was beim Umsetzen erhalten bleiben muss, steht in den Notizen im Projektordner.
+- `august.py`: die Bilder zum sechsten Akt (Achtung, Spoiler: Martin nichts davon zeigen). Es braucht die Ebenen aus `python3 art/scene_august.py`, die erst beim Einbau eingecheckt werden. Die Notizen dazu liegen ebenfalls im Projektordner.

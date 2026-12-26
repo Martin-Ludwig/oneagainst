@@ -26,7 +26,7 @@ COURT = SPLINTER | {'paint': (R('6c0c1c', 'b01c2c', 'ec3c3c', 'ff8068', 'ffd0b8'
 # it together again, crookedly. The first dagger is sharp once more and has kept its notches.
 PATCH = COURT | {'coat': (R('28304c', '44547c', '6c80a8', 'a0b4cc', 'dce8ec'), .1, .04), 'lining': (R('4c2c34', '8c5444', 'c88c58', 'f0c888'), .1, .06), 'thread': (R('18747c', '34b0a8', '90ecd4'), .2, .2),
     'swim': (R('8c3c18', 'dc7828', 'fcac48', 'ffe098'), .4, .06), 'night': (R('3c2464', '6c44a0', 'a078d0', 'd4b8f0'), .1, .06), 'moss': (R('1c4c30', '3c8044', '74b450', 'c4e084'), .1, .06),
-    'felt': (R('6c5c50', 'a8947c', 'd8c8a4', 'f8f0d8'), .1, .08), 'sun': (R('7c5018', 'c89028', 'f4cc50', 'fff4a8'), .2, .06), 'plum': (R('4c2440', '7c4464', 'b07890', 'e4b8c4'), .1, .06)}
+    'felt': (R('6c5c50', 'a8947c', 'd8c8a4', 'f8f0d8'), .1, .08), 'sun': (R('7c5018', 'c89028', 'f4cc50', 'fff4a8'), .2, .06), 'plum': (R('4c2440', '7c4464', 'b07890', 'e4b8c4'), .1, .06), 'snow': (R('8ca4d0', 'c4d8f0', 'f0f8ff', 'ffffff'), .1, .1), 'knit': (R('98a4c4', 'd4dcec', 'fcfcff', 'ffffff'), 0, .2)}
 
 
 def patches(s):
@@ -42,7 +42,11 @@ def patches(s):
     for x, y, z, out, w, h, m, a in ((2.6, -3.4, 6.4, (.4, 0, 1), 3.2, 3.2, 'moss', 8), (-3.2, -4.4, 6.6, (-.3, 0, 1), 3.0, 3.4, 'plum', -6), (.6, -9.4, 8.0, (.1, 0, 1), 3.6, 2.8, 'sun', -8)):
         k = (2 - y) / 13; one(s.pel + V(x * (1 + .2 * fl) - 1.4 * k - 2.2 * k * fl, y + 1.2 * k * fl, z * (1 + .16 * fl)), out, w, h, m, a, np.eye(3))
     for t, m, a in ((.45, 'moss', 20), (1.35, 'night', -10)):
-        el = s.elbow; at = lerp(s.sh[1], el, t) if t < 1 else lerp(el, s.hands[1], t - 1); one(at + s.Tw @ V(.4, .4, 2.4), (.2, .3, 1), 2.7, 2.5, m, a)
+        el = s.elbow; at = lerp(s.sh[1], el, t) if t < 1 else lerp(el, s.hands[1], t - 1); o = at + s.Tw @ V(.4, .4, 2.4)
+        if t < 1 and s.p.get('knitted'):                             # white wool from Whitecap, and a single red stitch in it
+            one(o, (.1, .3, 1), 3.9, 3.6, 'knit', 6); n = s.Tw @ V(.1, .3, 1) / 1.05; [s.line(o + n * 1.7 + V(x, y + .5, 0), o + n * 1.7 + V(x + .5, y - .5, 0), hexc('9cacd0')) for x in (-2.4, -.8, .8, 2.4) for y in (-2, 0, 2)]
+            for x in (.6, 1.5): s.line(o + n * 1.9 + V(x, .9, 0), o + n * 1.9 + V(x, -.5, 0), hexc('e83838'))
+        else: one(o, (.2, .3, 1), 2.7, 2.5, m, a)
 
 
 def pistol(s, hand, deg):
@@ -80,6 +84,20 @@ def brush(s, hand, deg):
     return q(4, 0), q(25, 0)
 
 
+
+def spade(s, hand, deg):
+    """A small snow shovel. He holds it like a dagger, for this is the first thing that he has held for years."""
+    c, B = s.c, rot('z', deg); q = lambda x, y, z=0: hand + B @ V(x, y, z)
+    c.tube([q(-6, 0), q(8, 0)], [1.7, 1.6], 'wood'); c.tube([q(-6, 0), q(-7.6, 3.4), q(-10.6, 3.4), q(-10.6, -3.4), q(-7.6, -3.4), q(-6, 0)], [1.5], 'wood'); c.tube([q(7, 0), q(11, 0)], [2.5, 2.8], 'gun')
+    prof = ((9.4, 5.0), (11.4, 8.4), (17, 9.0), (21.6, 9.2)); bow = lambda y: -2.4 * (abs(y) / 9) ** 2                                      # a broad blade, a little hollow, with an edge that has seen gravel
+    for side in (1, -1):
+        c.new()
+        for (x0, r0), (x1, r1) in zip(prof, prof[1:]): c.poly([q(x0, 0, 1), q(x1, 0, 1), q(x1, side * r1, 1 + bow(r1)), q(x0, side * r0, 1 + bow(r0))], 'steel', normal=B @ V(.1, .45 * side, .8), new=False)
+    c.tube([q(21.8, -9.2, .4), q(22.4, 0, 1), q(21.8, 9.2, .4)], [1.2], 'edge'); c.tube([q(9.4, 5, 1), q(11.4, 8.4, .4), q(21.6, 9.2, .4)], [.8], 'gun'); c.tube([q(9.4, -5, 1), q(11.4, -8.4, .4), q(21.6, -9.2, .4)], [.8], 'gun')
+    c.blob(q(17.6, 1, 2.6), (4.2, 5.6, 2.2), 'snow', R=B); c.blob(q(14, -2.4, 2.4), (2.6, 3, 1.8), 'snow', R=B, new=False)
+    return q(4, 0), q(22, 0)
+
+
 def fingers(s, side):
     """Three short lines tell the fist from a ball."""
     c, hand, r = s.c, s.hands[side], s.b['fist']; d = s.Tw @ V(1, 0, 0); f = np.linalg.inv(c.V)
@@ -97,6 +115,10 @@ def dress(s):
     low = p.get('low')
     if p.get('cloth') == 'short': s.tails(((14, -5, 2, 0, [2.6, 3.4, 3.8, 3.0, .9]), (10, -9, -2, 1.7, [2.4, 3.0, 2.8, .8]), (15, -1, 4, .5, [2.2, 2.4, 1.6, .5])), s.at((-4.2, 13.6, 2.4)))       # torn, with threads that hang
     elif p.get('cloth') == 'double': s.tails(((45, -9, 2, 0, [2.6, 3.6, 4.2, 4.2, 4.0, 3.4, 1.4]), (37, -21, -3, 1.7, [2.4, 3.2, 3.8, 3.8, 3.2, 1.2])), s.at((-4.2, 13.6, 2.4)))   # with her half sewn on
+    elif p.get('cloth') == 'half':                                  # his half, and a hem in the color of her thread
+        for (ln, dr, zz, ph, rs) in ((23, -4, 2, 0, [2.6, 3.4, 4.0, 3.6, 2.4]), (16, -11, -3, 1.7, [2.4, 3.0, 3.2, 1.8])):
+            s.tails(((ln, dr, zz, ph, rs),), s.at((-4.2, 13.6, 2.4))); q = lambda t, y: s.at((-4.2, 13.6, 2.4)) + V(-ln * t, dr * t * t + np.sin(ph + p['wind'] * 2 * np.pi - t * 5.2) * 2.7 * t * min(1.6, ln / 26) + 1.5 * np.sin(t * 3.1) + y, zz * t + 3.6)
+            for y in np.arange(-3, 3.1, 1.5): s.line(q(.93, y), q(.84, y + .3), hexc('90ecd4'))
     elif low != 'head': s.tails(((31, -3, 2, 0, [2.6, 3.4, 4.0, 4.0, 3.2, 1.4]), (21, -14, -3, 1.7, [2.4, 3.0, 3.4, 2.8, 1.2])), s.at((-4.2, 13.6, 2.4)))
     if p.get('cloth') in ('sewn', 'double'):                        # a seam runs across both ends
         for (ln, dr, zz, ph), n in (((31, -3, 2, 0), 5), ((21, -14, -3, 1.7), 3)) if p['cloth'] == 'sewn' else (((45, -9, 2, 0), 5), ((37, -21, -3, 1.7), 4)):
@@ -118,8 +140,8 @@ def dress(s):
     if p.get('patch'):
         s.elbow = ik(s.sh[1], right, s.b['arm'], s.b['arm'], p['elbowR'])[0]; patches(s)
     s.off = left if p.get('bare') else pistol(s, left, p['aim']); s.hilt = s.tip = right
-    if not p.get('sheathed'): s.hilt, s.tip = brush(s, right, p['blade'][1]) if low == 'court' else dagger(s, right, p['blade'][1], p.get('glass'))
-    if p.get('patch') and not p.get('sheathed'):                    # it remembers more than it lets on
+    if not p.get('sheathed'): s.hilt, s.tip = spade(s, right, p['blade'][1]) if p.get('spade') else brush(s, right, p['blade'][1]) if low == 'court' else dagger(s, right, p['blade'][1], p.get('glass'))
+    if p.get('patch') and not p.get('sheathed') and not p.get('spade'):                    # it remembers more than it lets on
         B = rot('z', p['blade'][1]); [s.line(right + B @ V(x, 3.0 - .1 * abs(x - 12), .9), right + B @ V(x + .6, 1.8, .9), hexc('20243c')) for x in (10, 15, 19)]; s.line(right + B @ V(4.6, -1.6, .9), right + B @ V(6.6, 1.6, .9), hexc('34b0a8'))
     if low == 'head': c.blob(s.neck + s.T @ V(.2, -.6, 0), (5.6, 2.2, 6.0), 'stripe', R=s.T)
     else: c.blob(s.neck + s.T @ V(.2, -.4, 0), (6.8, 3.0, 7.2), 'scarf', R=s.T); c.blob(s.neck + s.T @ V(1.0, 1.8, 0), (5.8, 2.2, 6.0), 'scarf', R=s.T, new=False)
@@ -155,6 +177,8 @@ def draw_brush(p): return rig.render(p | dict(low='court'), BUILD, COURT, dress)
 def draw_double(p): return rig.render(p | dict(low='court', cloth='double'), BUILD, COURT, dress)
 def draw_patch(p): return rig.render(p | dict(long=True, patch=True, cloth='short'), BUILD, PATCH, dress)
 def draw_sewn(p): return rig.render(p | dict(long=True, patch=True, cloth='sewn'), BUILD, PATCH, dress)
+def draw_spade(p): return rig.render(p | dict(long=True, patch=True, cloth='half', spade=True), BUILD, PATCH, dress)
+def draw_knit(p): return rig.render(p | dict(long=True, patch=True, cloth='half', spade=True, knitted=True), BUILD, PATCH, dress)
 def draw_daybreak(p): return rig.render(p | dict(long=True, glass=True), BUILD, DAYBREAK, dress)
 
 
