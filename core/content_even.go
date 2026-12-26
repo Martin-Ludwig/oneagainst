@@ -188,7 +188,7 @@ func switchInTime(n int) Goal {
 }
 
 func breakSleeves(n int) Goal {
-	return Goal{fmt.Sprintf("Break the shield of the Twins %d times", n), func(r *Run) bool { return r.game.Profile.Sleeves >= n }, noStatus}
+	return Goal{fmt.Sprintf("Break their shield %d times", n), func(r *Run) bool { return r.game.Profile.Sleeves >= n }, noStatus}
 }
 
 func voteNo(n int) Goal {

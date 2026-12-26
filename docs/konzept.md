@@ -283,6 +283,17 @@ Dazu gehören Bilder: die Karte (ein Maler wie `art/map_dusk.py`, angemeldet in 
 - **Gemessen:** Ein Lauf, niemand wartet auf Rang 23. Durchschnittliche und gute Spieler gewinnen 60 von 60. Langsame ohne verbesserte Stücke gewinnen 59, in den Nächten 57 und 39. Der Boss dauert 25 bis 47 s (`go test ./core -run TestShelf$ -search -v`).
 - **Bilder:** Landschaften `art/scene_shelf.py`, Karte `map_low_1` aus `art/map_low.py`, Standbilder `art/story_shelf.py`, Symbole `art/skillicons_shelf.py`, Kette und Schild vom Bildrand `art/somebody.py`. **Ansehen:** `PART=<Teil> node art/shots/shoot.js dist/web /tmp/shots art/shots/shelf.js`.
 
+**Der sechzehnte Akt (Achtung, verrät ihn):** Evenfield, eigene Welt und Anfang der dritten Saga, ab Rang 24, drei Gebiete und ein Finale. Namen, Texte und Zahlen stehen in `core/content_even.go`, die Regeln in `core/nod.go`, gezeichnet in `nod.go`.
+
+- **Applaus (`World.Agrees`, `Applause`):** Wer denselben Skill mit Kosten noch einmal trifft, bekommt ein Nicken. Jedes macht den nächsten Einsatz dieses Skills um 15 % stärker, höchstens um 45 %. Beim vierten lädt der Gegner die Standing Ovation. Ein anderer Skill mit Kosten beendet den Applaus ohne Schaden. Freie Skills zählen nicht, und der Applaus gilt im nächsten Kampf weiter. Die Hände stehen über dem Gegner und auf dem Knopf des Skills.
+- **The Topiary (`Hedge`)** dreht sich zwischen Pfau und Teekanne. Ein teurer Treffer beim Drehen oder zwei auf die Teekanne klemmen sie fest.
+- **The Twins Next Door (`Sweater`)** haben zwei Balken. Der obere greift an, der untere zieht einen Ärmel über beide, der Schaden schluckt.
+- **Madam Speaker (`Votes`)** wartet auf drei Nein. Ein perfekter Treffer, während ihr Antrag lädt, ist eins, zwei teure Treffer sind auch eins. Danach ist sie sprachlos und nimmt mehr Schaden.
+- **The Nod (`Nodder`)** hat im letzten Drittel keine Antwort auf den Skill, der im Kampf am seltensten getroffen hat. Der beendet den Kampf sofort. Wer das nicht findet, gewinnt auch so.
+- **Die Karte** ist grau, bis das Finale geschafft ist (`map_evenfield`, danach `map_evenfield_1`).
+- **Gemessen:** Sieben Läufe. Durchschnittliche und gute Spieler gewinnen 60 von 60, langsame je nach Gebiet und Skills 44 bis 60. Die Bosse dauern 14 bis 50 s (`go test ./core -run TestEvenfield$ -search -v`).
+- **Bilder:** Karte `art/map_even.py`, Symbole `art/skillicons_evenfield.py`. **Ansehen:** `PART=<Teil> node art/shots/shoot.js dist/web /tmp/shots art/shots/even.js`.
+
 **Schlafen:** Gegner der zweiten Welt fallen nicht um, sie schlafen ein (Animation `nap`). Der Night Mayor schläft bei halben HP kurz ein, und ein Treffer mit genug Schaden weckt ihn (`NapHit`, `core/twist.go`).
 
 **Fortschritt einer Welt (seit 0.41.0):** Ist das Finale geschafft, steht auf der Karte unter dem Namen der Welt, wie viel Prozent man hat (`Profile.Completion`). Daneben stehen Achievements und Skills einzeln, wie „3/6“. Die eine Hälfte der Prozente sind die gefundenen Skills der Welt, die andere ihre Achievements, jedes so weit, wie es gekommen ist. Die Challenges zählen dadurch über „Nothing Left“ mit. Es wird abgerundet, 100 % heißt also wirklich alles. Skills mit Effekten aus späteren Welten zählen nicht (`World.lore`), damit eine fertige Welt fertig bleibt.

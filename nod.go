@@ -217,8 +217,8 @@ func (h *hud) agreed(r *core.Run) {
 }
 
 const (
-	ballotX, ballotY = 486, 312 // next to her HP
-	barsX, barsY     = 270, 84
+	ballotX, ballotY = 364, 312 // next to her HP
+	barsX, barsY     = 226, 18
 	barsW            = 96
 )
 
@@ -287,7 +287,7 @@ func (h *hud) twoOfThem(view *scene, e *core.Enemy) {
 	}
 	first := fig.anim("idle")[0]
 	for i, row := range rows {
-		y := float32(barsY + 28*i)
+		y := float32(barsY + 24*i)
 		box(barsX-2, y-2, barsW+4, 12, ink)
 		box(barsX, y, barsW, 8, hollow)
 		box(barsX, y, 2*round(barsW/2*min(row.share, 1)), 8, row.c)
