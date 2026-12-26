@@ -1,0 +1,146 @@
+package core
+
+import (
+	"testing"
+	"time"
+)
+
+// atBoss starts a run that has reached the boss of an area.
+func atBoss(t *testing.T, id string) (*Game, *Run) {
+	t.Helper()
+	g := NewGame(Options{})
+	for _, a := range Areas {
+		if a.ID == id {
+			g.Profile.Supplies = a.Supplies
+			g.startRun(a)
+			r := g.Screen.(*Run)
+			r.Stage = a.Stages - 1
+			r.nextStage()
+			return g, r
+		}
+	}
+	t.Fatalf("no area %s", id)
+	return nil, nil
+}
+
+// The little ones fight in her place, and then she goes on where she was.
+func TestLittleOnesComeFirst(t *testing.T) {
+	g, r := atBoss(t, "fire")
+	r.Hero.HP, r.Hero.MaxHP = 5000, 5000
+	boss, left := r.Enemy.Name, r.Enemy.MaxHP/2-1
+	r.Enemy.HP = left
+	wait(g, frame)
+	for n := range 2 {
+		if r.Enemy.Name != littleWick.Name || r.Enemy.Boss || !r.Twist.Shown() && n == 0 {
+			t.Fatalf("%s steps up, twist %+v", r.Enemy.Name, r.Twist)
+		}
+		r.Enemy.HP = 0
+		wait(g, frame)
+		if r.Outcome != Fighting || !r.Between() || r.Stage != r.Area.Stages {
+			t.Fatal("a little one ended the stage")
+		}
+		wait(g, littlePause)
+	}
+	if r.Enemy.Name != boss || r.Enemy.HP > left || r.Enemy.HP < left-60 {
+		t.Fatalf("%s is back with %d HP, want %d", r.Enemy.Name, r.Enemy.HP, left)
+	}
+	wait(g, time.Second)
+	if r.aside != nil || r.Enemy.Name != boss {
+		t.Error("they came twice")
+	}
+	r.Enemy.HP = 0
+	wait(g, 2*frame)
+	if r.Outcome != Won || g.Profile.Tallies["green"].Foes != 1 {
+		t.Errorf("outcome %v, %d foes; want a victory over one", r.Outcome, g.Profile.Tallies["green"].Foes)
+	}
+}
+
+// Midnight gives both the HP they had, unless somebody interrupts it.
+func TestMidnightTurnsBack(t *testing.T) {
+	for _, stopped := range []bool{false, true} {
+		g, r := atBoss(t, "clockwork")
+		r.Hero.MaxHP, r.Hero.HP = 9000, 9000
+		wait(g, time.Second)
+		full := r.Enemy.MaxHP
+		r.Enemy.HP, r.Hero.HP = full/2-1, 4000
+		for range 60 * 4 {
+			if m := r.Enemy.Bar.Move; m != nil && m.Rewinds() {
+				break
+			}
+			wait(g, frame)
+		}
+		if m := r.Enemy.Bar.Move; m == nil || !m.Rewinds() || r.Twist.Text != textMidnight {
+			t.Fatal("no midnight after half of the HP")
+		}
+		if stopped && !r.Enemy.interrupted() {
+			t.Fatal("cannot be interrupted")
+		}
+		wait(g, 3*time.Second+2*frame)
+		if back := r.Enemy.HP > full/2 && r.Hero.HP > 8000; back == stopped {
+			t.Errorf("stopped %v: %d of %d HP, the hero %d", stopped, r.Enemy.HP, full, r.Hero.HP)
+		}
+	}
+}
+
+func TestNightsTakeTurns(t *testing.T) {
+	for id, all := range nights {
+		g := NewGame(Options{})
+		a := Area{Set: setByID(id), Stages: 12}
+		if g.Profile.tonight(a) != nil {
+			t.Errorf("%s: something is going on before the boss is beaten", id)
+		}
+		g.Profile.Challenges = append(g.Profile.Challenges, id+"/"+bossKey)
+		for range 2 {
+			for i := range all {
+				if n := g.Profile.tonight(a); n != &all[i] {
+					t.Errorf("%s: %v instead of %s", id, n, all[i].Name)
+				}
+			}
+			if n := g.Profile.tonight(a); n != nil {
+				t.Errorf("%s: %s instead of a plain trip", id, n.Name)
+			}
+		}
+	}
+}
+
+// The champion waits halfway, and the boss is always the same.
+func TestNightHasAChampion(t *testing.T) {
+	g := NewGame(Options{})
+	for _, a := range Areas {
+		for i := range NightsOf(a.Set) {
+			n := &NightsOf(a.Set)[i]
+			r := &Run{Area: a, Night: n, game: g}
+			for r.Stage = 1; r.Stage <= a.Stages; r.Stage++ {
+				k := r.opponent()
+				if (k.Name == n.Champion.Name) != (r.Stage == a.Stages/2) || (k.Name == a.Boss.Name) != (r.Stage == a.Stages) {
+					t.Errorf("%s, %s: %s on stage %d", a.Place, n.Name, k.Name, r.Stage)
+				}
+			}
+		}
+	}
+}
+
+// Every night can be won about as well as a plain trip.
+func TestNightsAreFair(t *testing.T) {
+	const runs = 24
+	for _, a := range Areas {
+		for i, n := range NightsOf(a.Set) {
+			t.Run(n.Name, func(t *testing.T) {
+				t.Parallel()
+				for _, b := range bots {
+					b.beaten = append(before(a), a)
+					wins := 0
+					for seed := range uint64(runs) {
+						if b.run(a, defaultLoadout, seed*uint64(len(nights[a.ID])+1)+uint64(i)).won() {
+							wins++
+						}
+					}
+					t.Logf("%s, %s: the %s player won %d of %d", a.Place, n.Name, b.name, wins, runs)
+					if least := map[string]int{"slow": runs / 4, "average": runs * 9 / 10, "good": runs * 9 / 10}[b.name]; wins < least {
+						t.Errorf("want at least %d", least)
+					}
+				}
+			})
+		}
+	}
+}

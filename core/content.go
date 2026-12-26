@@ -140,7 +140,7 @@ const (
 	TextNoSale     = "No sale"
 	TextMorning    = "Lot 14: this morning"
 	textLittleOnes = "She sends the little ones"
-	textMidnight   = "Midnight turns back 8 seconds"
+	textMidnight   = "Time goes back 8 seconds"
 	TextLot        = "Lot %d"
 	TextEarly      = "Perfect"
 	TextTooEarly   = "Too early"

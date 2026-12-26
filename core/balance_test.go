@@ -274,6 +274,7 @@ func (b *bot) run(a Area, l Loadout, seed uint64, each ...func(r *Run)) *Run {
 	for _, a := range beaten {
 		g.Profile.Challenges = append(g.Profile.Challenges, a.ID+"/"+bossKey)
 	}
+	g.Profile.Nights = map[string]int{a.ID: int(seed)} // whoever comes back sees all of them
 	g.startRun(a)
 	r := g.Screen.(*Run)
 	b = b.fresh(seed)
@@ -296,7 +297,7 @@ func (b *bot) explore(a Area, l Loadout, seed uint64) fights {
 	var out fights
 	r := b.run(a, l, seed, func(r *Run) {
 		out.fighting += frame
-		if r.Enemy.Boss {
+		if r.Enemy.Boss || r.aside != nil { // with its little ones
 			out.boss += frame
 		}
 	})

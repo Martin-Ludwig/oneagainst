@@ -96,6 +96,17 @@ Im Doc offen, so umgesetzt:
 - `go test ./core -run Fair -v` zeigt, wie oft simulierte Spieler jede Challenge schaffen, und schlägt an, wenn eine unmöglich ist oder nebenbei passiert.
 - Nachgemessen mit 0.40.0: Alle 35 sind mit Skills aus dem ersten Akt schaffbar, auch jedes Achievement. Alle Skills der Welt brauchen 63 bis 93 Siege ohne angeheuerte Scouts (`TestEverySkillOfTheWorldComes`). Am schwersten sind die langen Perfect-Serien und das Unterbrechen: Dafür hilft ein schwacher Angriff, der den Gegner lange genug leben lässt.
 
+**Nächte (seit 0.43.0):** Wer nach dem ersten Sieg über den Boss in ein Gebiet zurückkommt, trifft dort etwas anderes an (`core/night.go`, Listen als `nights` in `core/content.go`). Bisher haben Graveyard und Midnight Tower je drei, weil dort die meisten Wiederholungen anfallen: der Rang öffnet erst danach das nächste Gebiet.
+
+- Eine Nacht hat einen Namen, eigene Gegner (auch Gäste aus anderen Gebieten, wo es passt) und auf halbem Weg einen Champion mit mehr Leben und anderen Skills. Zahl der Kämpfe, Gold und Boss bleiben gleich, damit Tempo und Wirtschaft gleich bleiben.
+- Sie wechseln sich ab, nach der letzten kommt einmal der gewöhnliche Lauf (`Profile.Nights`). Der erste Besuch ist immer gewöhnlich.
+- `TestNightsAreFair` prüft, dass jede ungefähr so gut zu gewinnen ist wie ein gewöhnlicher Lauf.
+
+**Überraschungen der Bosse (seit 0.43.0):** Die beiden Bosse, die keinen Effekt lehren, tun bei halbem Leben etwas, das sonst niemand kann (`core/twist.go`). Neue Regeln muss man dafür nicht kennen, ein Satz im Bild genügt.
+
+- **Foundry Mother** schickt zwei Little Wicks vor. Man bekämpft sie nacheinander, dann ist sie wieder da, wie sie war. Ihr Leben ist dafür um ein Zehntel kleiner.
+- **The Timekeeper** lädt „Midnight“, einen großen Zug von 3 s. Schlägt er durch, haben beide wieder das Leben von vor 8 s. Meist will man ihn unterbrechen, nach einem schlechten Tausch lässt man ihn vielleicht gewähren.
+
 **Finale „First Light“ (seit 0.24.0, neu gebaut in 0.32.0; Achtung, dieser Abschnitt verrät die Geschichte):** Ein einzelner Kampf auf dem Dach gegen Baron Magpie (`core/finale.go`, hängt an `World.Finale`, `Area.Duel`). Er versteigert dem Helden die eigenen Skills (`core/auction.go`).
 
 - **Auktion:** ein großer Zug von 3,6 s. Zu Beginn hängt ein Preisschild an einem Skill, der gerade einsetzbar ist, nie am Autoangriff und möglichst nicht zweimal am selben. Wer ihn vor dem Hammer benutzt, behält ihn („No sale“): Der Zug bricht ab, der Baron ist benommen und bekommt 5 Cracked. Sonst ist der Skill 9 s weg („Sold“), und der Baron bekommt 20 Schild. Unterbrechen hilft wie bei jedem großen Zug. Einen neuen Knopf braucht es nicht.
@@ -202,6 +213,8 @@ Im Doc offen, so umgesetzt:
 
 ### Balance
 
+- Seit 0.43.0 ist die Kurve glatter. Siege mit den ersten Skills in 60 Läufen, langsame Spieler: 60, 53, 48, 46, 27, 22 (vorher 60, 59, 37, 30, 27, 22). Durchschnittliche gewinnen weiter überall. Der ganze Akt dauert für sie wie vorher 18 Läufe, für langsame 25 statt 38, und davon gehen 5 statt 17 verloren (`go test ./core -run Pace -search -v`).
+- Solange man Burn nicht kennt, schlagen die Gegner der Cinder Works 30 % härter zu (`Area.Cold`), weil ihre Skills ohne Burn schwach sind.
 - Seit 0.38.0 sind fast alle Skills stärker und die Gegner haben rund ein Viertel mehr Leben, damit ein Kampf so lange dauert wie vorher (im Schnitt 7 bis 8 s). Die Gegner schlagen ab dem Jungle etwas schwächer zu, weil auch ihre Skills stärker wurden. Mit den ersten Skills gewinnen durchschnittliche Spieler überall 60 von 60 Läufen, langsame 60, 59, 37, 30, 27 und 22.
 - Seit 0.34.0 rechnen die Simulationen mit den Effekten, die man an der Stelle kennt. Cinder Works ist ohne Burn das leichteste Gebiet und wird mit Burn deutlich schwerer. Graveyard, Midnight Tower und Neon Alley schlagen dafür rund 10 bis 15 % schwächer zu.
 

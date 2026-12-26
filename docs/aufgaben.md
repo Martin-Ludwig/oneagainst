@@ -58,7 +58,7 @@ Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, e
 | 40 | Optionen: Knopf, der den Spielstand löscht und von vorn beginnt, mit Rückfrage (`core/town.go`, `core/content.go`, `draw.go`) | Projekt, `claude/project-thread-f2lmqf` | fertig 26.12.2026, 0.40.0 |
 | 41 | Fortschritt des Akts in Prozent auf der Karte, sobald das Finale geschafft ist (`core/challenge.go`, `core/lesson.go`, `core/profile.go`, `map.go`) | Projekt, `claude/project-thread-4gb7yw` | fertig 26.12.2026, 0.41.0 |
 | 42 | Akt 1: Erreichbarkeit der Challenges und Achievements als Test (`core/challenge_test.go`, `core/balance_test.go`), klarere Story-Texte (nur Texte in `core/content.go`) | Projekt, `claude/project-thread-odwmqx` | fertig 26.12.2026, 0.42.0 |
-| 43 | Akt 1 weiter polieren: abwechslungsreichere Wiederholungen in Graveyard und Midnight Tower, Kurve bei Cinder Works und Jungle, je eine Überraschung im Kampf für Cinder Works und Midnight Tower (`core/run.go`, `core/enemy.go`, `core/skills.json`, `core/content.go`, `fight.go`, `scene.go`) | Projekt, `claude/project-thread-odwmqx` | belegt 26.12.2026 |
+| 43 | Akt 1 weiter polieren: abwechslungsreichere Wiederholungen in Graveyard und Midnight Tower, Kurve bei Cinder Works und Jungle, je eine Überraschung im Kampf für Cinder Works und Midnight Tower (`core/run.go`, `core/enemy.go`, `core/skills.json`, `core/content.go`, `fight.go`, `scene.go`) | Projekt, `claude/project-thread-odwmqx` | fertig 26.12.2026, 0.43.0 |
 
 Höchstens zwei Gebiete gleichzeitig. Aufgabe 1 zuerst, denn jedes weitere Gebiet macht den Start sonst schwerer.
 
