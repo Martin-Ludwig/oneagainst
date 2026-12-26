@@ -86,10 +86,10 @@ def stove(s, xx, yy, lit):
 
 
 def cups(s):
-    """No two cups are alike. The peg beside them waits for what the sea will bring."""
-    s.a[96:104, 8:92] = hx('9c6c54') * DIM; s.a[96:100, 8:92] = hx('c89868') * DIM; s.a[104:112, 12:92] *= .7
-    for x in (20, 76): s.a[104:120, x:x + 4] = hx('54303c')
-    for x, r, h, mat, handle in ((22, 2.8, 4.6, 'mustard', 1), (50, 2.2, 6.4, 'enamel', 0), (72, 2.8, 3.6, 'blue', 1)):
+    """No two cups are alike. Two have lost their handles. The peg beside them waits for what the sea will bring."""
+    s.a[96:104, 8:80] = hx('9c6c54') * DIM; s.a[96:100, 8:80] = hx('c89868') * DIM; s.a[104:112, 12:80] *= .7
+    for x in (16, 68): s.a[104:120, x:x + 4] = hx('54303c')
+    for x, r, h, mat, handle in ((20, 2.8, 4.6, 'mustard', 1), (46, 1.9, 6.4, 'enamel', 0), (67, 2.6, 3.4, 'blue', 0)):
         c = Canvas(24, 20, 12, 3, yaw=0, pitch=12); c.hull((0, h / 2, 0), drum(h / 2, r, 16), mat); c.hull((0, h, 0), drum(.3, r - 1, 16), 'dark')
         if handle: c.tube([(r, h * .8, 0), (r + 1.8, h * .7, 0), (r + 1.8, h * .3, 0), (r, h * .2, 0)], [.45], mat)
         put(s, c, x, 100)
@@ -130,10 +130,10 @@ def curtains(s):
     for k in (-1, 1):
         for j in range(5):
             u = x + k * (52 + j * 8) - (4 if k < 0 else 4); low = 232 + 4 * (j % 2)
-            for v in range(76, low, 4): pull = int(max(0, 1 - abs(v - 176) / 60) * (4 - j) * 5) // 4 * 4; w = u + k * pull; s.a[v:v + 4, w:w + 8] = hx('a8506c') * (.74 + .3 * (j % 2)) if v < low - 8 else hx('34a49c')
+            for v in range(76, low, 4): pull = int(max(0, 1 - abs(v - 176) / 60) * (4 - j) * 5) // 4 * 4; w = u + k * pull; s.a[v:v + 4, w:w + 8] = hx('a0546a') * (.72 + .3 * (j % 2)) if v < low - 8 else hx('34a49c')
         w = x + k * 78 - 14; s.a[172:180, w:w + 28] = hx('e8bc50')
-    s.a[68:76, x - 104:x + 104] = hx('c89868'); s.a[72:76, x - 104:x + 104] = hx('74484c')
-    for u in (x - 112, x + 104): s.a[64:80, u:u + 8] = hx('e8bc50')
+    s.a[68:76, x - 96:x + 96] = hx('c89868'); s.a[72:76, x - 96:x + 96] = hx('74484c')
+    for u in (x - 104, x + 96): s.a[64:80, u:u + 8] = hx('e8bc50')
 
 
 def pipes(s, bands=((40, 'b07c44'), (204, 'a86464'), (300, '94808c'), (520, 'b07c44'))):
