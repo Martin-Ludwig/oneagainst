@@ -4239,7 +4239,7 @@
    "set": "basic",
    "name": "Blade",
    "slot": "auto",
-   "text": "Three hits. The last one hits hard and gives 3 energy.",
+   "text": "Three hits, and the hard last one gives 3 energy.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -4300,7 +4300,7 @@
    "set": "basic",
    "name": "Quick Jab",
    "slot": "auto",
-   "text": "One fast punch. Finished early: 3 more damage.",
+   "text": "One fast punch, 3 stronger if finished early.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -4595,7 +4595,7 @@
    "set": "basic",
    "name": "Guard",
    "slot": "free",
-   "text": "Shield 16. Against a big move: 10 more and 2 energy.",
+   "text": "Shield 16, or 26 with 2 energy against a big move.",
    "passive": null,
    "lasting": null,
    "cooldown": 9,
@@ -4654,7 +4654,7 @@
    "set": "basic",
    "name": "Heavy Swing",
    "slot": "free",
-   "text": "One huge blow for 30. Cracks the armour.",
+   "text": "One huge blow for 30 that cracks the armour.",
    "passive": null,
    "lasting": {
     "trigger": "auto_hit",
@@ -4700,7 +4700,7 @@
    "set": "basic",
    "name": "Big Shout",
    "slot": "free",
-   "text": "Rage 3: your moves hit much harder for 8 seconds.",
+   "text": "Gain 3 Rage and hit much harder for 8 seconds.",
    "passive": {
     "trigger": "fight_start",
     "seconds": 0,
@@ -4756,7 +4756,7 @@
    "set": "basic",
    "name": "Barbed Edge",
    "slot": "free",
-   "text": "Hit for 10. A bleeding foe takes 10 more.",
+   "text": "Hit for 10, or for 20 if the foe bleeds.",
    "passive": {
     "trigger": "auto_hit",
     "seconds": 0,
@@ -4887,7 +4887,7 @@
    "set": "fire",
    "name": "Sear Shut",
    "slot": "heal",
-   "text": "Heal 18. If the foe burns, heal 6 more.",
+   "text": "Heal 18, or 24 if the foe burns.",
    "passive": null,
    "lasting": null,
    "cooldown": 9,
@@ -5009,7 +5009,7 @@
    "set": "fire",
    "name": "Flashpoint",
    "slot": "free",
-   "text": "Uses up all Burn: 9 damage per stack.",
+   "text": "Uses up all Burn and does 9 damage for each.",
    "passive": null,
    "lasting": null,
    "cooldown": 7,
@@ -5062,7 +5062,7 @@
         "to": "foe"
        }
       ],
-      "text": "Embers stay: a hit adds 1 Burn."
+      "text": "The embers stay, so a hit adds 1 Burn."
      },
      "impact": "Alle Flammen ziehen sich zu einem Punkt zusammen, dann Knall mit weißem Ring und einer großen Zahl.",
      "icon": "A single white-hot point with a perfect ring of fire bursting outwards."
@@ -5074,7 +5074,7 @@
    "set": "fire",
    "name": "Heat Haze",
    "slot": "free",
-   "text": "The next move of the foe misses. It also burns.",
+   "text": "The foe burns, and its next move misses.",
    "passive": null,
    "lasting": null,
    "cooldown": 10,
@@ -5232,7 +5232,7 @@
    "set": "wild",
    "name": "Tiger Claw",
    "slot": "auto",
-   "text": "Gets stronger while you keep it up. Third hit bleeds.",
+   "text": "Three claws, each stronger, and the third one bleeds.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -5334,7 +5334,7 @@
         "amount": 6
        }
       ],
-      "text": "If the foe is poisoned, heal 6 more."
+      "text": "On a poisoned foe you heal 6 more."
      },
      "follow": {
       "on": "hit",
@@ -5405,7 +5405,7 @@
    "set": "wild",
    "name": "Croc Bite",
    "slot": "free",
-   "text": "Bite for 26. A bleeding foe takes 16 more.",
+   "text": "Bite for 26, or for 42 if the foe bleeds.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -5524,7 +5524,7 @@
    "set": "wild",
    "name": "Viper Kiss",
    "slot": "free",
-   "text": "Fast bite: 8 damage and 1 Poison.",
+   "text": "A fast bite for 8 that adds 1 Poison.",
    "passive": null,
    "lasting": {
     "trigger": "auto_hit",
@@ -5647,7 +5647,7 @@
    "set": "earth",
    "name": "Stone Maul",
    "slot": "auto",
-   "text": "Two slow, heavy blows. The second cracks armour.",
+   "text": "Two slow, heavy blows that end in cracked armour.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -5698,7 +5698,7 @@
    "set": "earth",
    "name": "Mud Bath",
    "slot": "heal",
-   "text": "Heal 18, wash off two debuffs, Shield 10.",
+   "text": "Heal 18, wash off two debuffs and gain Shield 10.",
    "passive": null,
    "lasting": {
     "trigger": "always",
@@ -5894,7 +5894,7 @@
    "set": "earth",
    "name": "Shield Crash",
    "slot": "free",
-   "text": "Hit for 16 and throw your Shield: 1 more per point.",
+   "text": "Hit for 16 and 1 more for each point of Shield.",
    "passive": null,
    "lasting": null,
    "cooldown": 4,
@@ -5945,7 +5945,7 @@
    "set": "forest",
    "name": "Vine Lash",
    "slot": "auto",
-   "text": "Two lashes. The second leaves 1 Poison.",
+   "text": "Two lashes that leave 1 Poison.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -6045,7 +6045,7 @@
         "amount": 6
        }
       ],
-      "text": "With a Shield, heal 6 more."
+      "text": "With a Shield you heal 6 more."
      },
      "follow": null,
      "impact": "Goldener Saft fließt von oben in den Helden, sein Umriss leuchtet nach.",
@@ -6260,7 +6260,7 @@
    "set": "forest",
    "name": "Old Oak",
    "slot": "free",
-   "text": "A tree falls for 28. With Regen on you: 10 more.",
+   "text": "A tree falls for 28, or for 38 with Regen on you.",
    "passive": {
     "trigger": "always",
     "seconds": 0,
@@ -6316,7 +6316,7 @@
    "set": "ritual",
    "name": "Grave Bell",
    "slot": "auto",
-   "text": "One slow toll. With a Helper at your side: 3 more.",
+   "text": "One slow toll, 3 stronger with a Helper beside you.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -6360,7 +6360,7 @@
    "set": "ritual",
    "name": "Spirit Meal",
    "slot": "heal",
-   "text": "Heal 20. Uses up your Helpers: 9 more for each.",
+   "text": "Heal 20 and 9 more for each Helper, who then leaves.",
    "passive": null,
    "lasting": null,
    "cooldown": 12,
@@ -6457,7 +6457,7 @@
    "set": "ritual",
    "name": "Bone Pact",
    "slot": "free",
-   "text": "Lose 5 HP. Gain 5 energy and 1 Rage.",
+   "text": "Lose 3 HP to gain 5 energy and 2 Rage.",
    "passive": null,
    "lasting": {
     "trigger": "always",
@@ -6525,7 +6525,7 @@
    "set": "ritual",
    "name": "Parting Howl",
    "slot": "free",
-   "text": "Hit for 15. Uses up your Helpers: 14 more for each.",
+   "text": "Hit for 15 and 14 more for each Helper, who then leaves.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -6589,7 +6589,7 @@
       "to": "self"
      }
     ],
-    "text": "Below 30% HP, once per fight: Shield 16."
+    "text": "Once per fight, below 30% HP, you gain Shield 16."
    },
    "lasting": null,
    "cooldown": 9,
@@ -6640,7 +6640,7 @@
    "set": "ritual",
    "name": "Wailing Urn",
    "slot": "free",
-   "text": "Hit for 8 and add 2 Hex: the foe hurts itself.",
+   "text": "Hit for 8 and add 2 Hex.",
    "passive": null,
    "lasting": {
     "trigger": "interval",
@@ -6688,7 +6688,7 @@
    "set": "frost",
    "name": "Ice Pick",
    "slot": "auto",
-   "text": "One solid hit. A slowed foe takes 3 more.",
+   "text": "One solid hit, 3 stronger on a slowed foe.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -6732,7 +6732,7 @@
    "set": "frost",
    "name": "Igloo",
    "slot": "heal",
-   "text": "Rest inside: heal 24 and Shield 12.",
+   "text": "Rest inside, heal 24 and gain Shield 12.",
    "passive": null,
    "lasting": {
     "trigger": "always",
@@ -6779,7 +6779,7 @@
    "set": "frost",
    "name": "Cold Breath",
    "slot": "free",
-   "text": "Hit for 14. Slow for 4 seconds and Weak for 2.",
+   "text": "Hit for 17, slow for 4 seconds and weaken for 2.",
    "passive": null,
    "lasting": null,
    "cooldown": 6,
@@ -6832,7 +6832,7 @@
    "set": "frost",
    "name": "Icicle Drop",
    "slot": "free",
-   "text": "Hit for 20. A slowed foe takes 14 more.",
+   "text": "Hit for 20, or for 34 if the foe is slowed.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -6994,7 +6994,7 @@
    "set": "frost",
    "name": "Snowball",
    "slot": "free",
-   "text": "A huge snowball: hit for 22 and slow for 2 seconds.",
+   "text": "A huge snowball hits for 22 and slows for 2 seconds.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -7027,7 +7027,7 @@
         "amount": 8
        }
       ],
-      "text": "It rolls back: a hit does 8 more."
+      "text": "It rolls back with a hit and does 8 more."
      },
      "impact": "Eine Kugel rollt durchs ganze Bild, darin steckt ein Baum, der Gegner wird überrollt. Beim nächsten Treffer kommt sie zurück.",
      "icon": "A gigantic rolling snowball with a pine tree and a boot stuck in it."
@@ -7039,7 +7039,7 @@
    "set": "shadow",
    "name": "Twin Daggers",
    "slot": "auto",
-   "text": "Two quick cuts. A blinded foe takes 3 more.",
+   "text": "Two quick cuts, each 3 stronger on a blinded foe.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -7114,7 +7114,7 @@
    "set": "shadow",
    "name": "Night Sip",
    "slot": "heal",
-   "text": "Hit for 10 and heal 12. From Veil: heal 6 more.",
+   "text": "Hit for 10 and heal 12, or 18 out of a Veil.",
    "passive": null,
    "lasting": null,
    "cooldown": 8,
@@ -7172,7 +7172,7 @@
    "set": "shadow",
    "name": "Lost Step",
    "slot": "free",
-   "text": "Veil and a Decoy: next hit +50%, next foe hit misses.",
+   "text": "Your next hit does 50% more, and the foe's next one misses.",
    "passive": null,
    "lasting": null,
    "cooldown": 6,
@@ -7209,7 +7209,7 @@
    "set": "shadow",
    "name": "Smoke Vial",
    "slot": "free",
-   "text": "Hit for 10. The next foe move misses. Weak for 3 s.",
+   "text": "Hit for 10, blind the foe and weaken it for 3 s.",
    "passive": null,
    "lasting": null,
    "cooldown": 5,
@@ -7260,7 +7260,7 @@
    "set": "shadow",
    "name": "Last Light",
    "slot": "free",
-   "text": "Hit for 20. Foes below 35% HP take 24 more.",
+   "text": "Hit for 20, or for 44 if the foe is below 35% HP.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -7393,7 +7393,7 @@
         "amount": 5
        }
       ],
-      "text": "If the foe is poisoned, heal 5."
+      "text": "On a poisoned foe you heal 5."
      },
      "follow": {
       "on": "hit",
@@ -7417,7 +7417,7 @@
    "set": "illusion",
    "name": "Glass Shard",
    "slot": "auto",
-   "text": "One quick throw. 2 more damage per Decoy you have.",
+   "text": "One quick throw, 2 stronger for each Decoy you have.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -7466,7 +7466,7 @@
    "set": "illusion",
    "name": "Mirror Tea",
    "slot": "heal",
-   "text": "Heal 19 and 4 more per Decoy. They stay.",
+   "text": "Heal 19 and 4 more for each Decoy you keep.",
    "passive": null,
    "lasting": null,
    "cooldown": 9,
@@ -7547,7 +7547,7 @@
    "set": "illusion",
    "name": "Falling Glass",
    "slot": "free",
-   "text": "Hit for 4. Shatters your Decoys: 13 more for each.",
+   "text": "Shatter your Decoys to hit for 4, plus 13 for each.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -7598,7 +7598,7 @@
    "set": "illusion",
    "name": "Wrong Door",
    "slot": "free",
-   "text": "Hit for 18. The next foe move misses. Cracks armour.",
+   "text": "Hit for 18, blind the foe and crack its armour.",
    "passive": null,
    "lasting": null,
    "cooldown": 4,
@@ -7734,7 +7734,7 @@
         "to": "foe"
        }
       ],
-      "text": "Green comes with a hit: 1 Poison."
+      "text": "A hit brings green and adds 1 Poison."
      },
      "impact": "Die schwarze Karte dreht sich riesig vor dem Gegner um und schneidet ihn, die rote fängt Feuer. Die grüne kommt mit dem nächsten Treffer.",
      "icon": "A fan of three cards, the front one black with a white star, glowing."
@@ -7746,7 +7746,7 @@
    "set": "storm",
    "name": "Static Touch",
    "slot": "auto",
-   "text": "One quick jolt. Finished early: 2 more damage.",
+   "text": "One quick jolt, 2 stronger if finished early.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -7787,7 +7787,7 @@
    "set": "storm",
    "name": "Warm Rain",
    "slot": "heal",
-   "text": "Heal 18 and Regen 3. Finished early: heal 6 more.",
+   "text": "Regen for 3 seconds and heal 18, or 24 if finished early.",
    "passive": null,
    "lasting": {
     "trigger": "always",
@@ -7846,7 +7846,7 @@
    "set": "storm",
    "name": "Skysplitter",
    "slot": "free",
-   "text": "Lightning for 25. Finished early: 5 more.",
+   "text": "Lightning for 25, or for 30 if finished early.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -7914,7 +7914,7 @@
    "set": "storm",
    "name": "Storm Kite",
    "slot": "free",
-   "text": "Hit for 8. During a big move: interrupt and 8 more.",
+   "text": "Hit for 8, or interrupt a big move and hit for 16.",
    "passive": {
     "trigger": "always",
     "seconds": 0,
@@ -8016,7 +8016,7 @@
    "set": "storm",
    "name": "Storm Eye",
    "slot": "free",
-   "text": "Hit for 20. With Haste on you: 10 more.",
+   "text": "Hit for 20, or for 30 with Haste on you.",
    "passive": {
     "trigger": "early_finish",
     "seconds": 2,
@@ -8116,7 +8116,7 @@
    "set": "clockwork",
    "name": "Oil Can",
    "slot": "heal",
-   "text": "Heal 14. Other cooldowns run 2 seconds shorter.",
+   "text": "Heal 14 and take 2 seconds off the other cooldowns.",
    "passive": null,
    "lasting": {
     "trigger": "always",
@@ -8274,7 +8274,7 @@
    "set": "clockwork",
    "name": "Turn Back",
    "slot": "free",
-   "text": "Heal 14, cooldowns run 4 seconds shorter, Haste 4.",
+   "text": "Heal 14, gain Haste for 4 seconds and cut cooldowns by 4.",
    "passive": null,
    "lasting": null,
    "cooldown": 12,
@@ -8422,7 +8422,7 @@
    "set": "mesmer",
    "name": "Violet Whip",
    "slot": "auto",
-   "text": "Three lashes. The last one adds 1 Hex.",
+   "text": "Three lashes that add 1 Hex.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -8537,7 +8537,7 @@
    "set": "mesmer",
    "name": "Hush",
    "slot": "free",
-   "text": "Interrupts. Stopping a big move gives 4 energy.",
+   "text": "Interrupts, and stopping a big move gives 4 energy.",
    "passive": null,
    "lasting": null,
    "cooldown": 9,
@@ -8591,7 +8591,7 @@
    "set": "mesmer",
    "name": "Bad Echo",
    "slot": "free",
-   "text": "3 Hex: each foe move costs it 6 HP.",
+   "text": "Put 3 Hex on the foe, so its moves cost it HP.",
    "passive": null,
    "lasting": {
     "trigger": "interval",
@@ -8639,7 +8639,7 @@
    "set": "mesmer",
    "name": "Stage Fright",
    "slot": "free",
-   "text": "Hit for 19. During a big move: 24 more and Weak.",
+   "text": "Hit for 19, or during a big move for 43 and Weak.",
    "passive": null,
    "lasting": {
     "trigger": "always",
@@ -8716,7 +8716,7 @@
    "set": "mesmer",
    "name": "Unpaid Debt",
    "slot": "free",
-   "text": "Hit for 14. Uses up all Hex: 10 more for each.",
+   "text": "Hit for 14 and 10 more for each Hex, which is used up.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -8767,7 +8767,7 @@
    "set": "mesmer",
    "name": "Cold Applause",
    "slot": "free",
-   "text": "Hit for 17, remove a buff, slow for 4 seconds.",
+   "text": "Hit for 17, remove a buff and slow for 4 seconds.",
    "passive": {
     "trigger": "interrupt",
     "seconds": 0,
@@ -9014,7 +9014,7 @@
    "set": "neon",
    "name": "Redline",
    "slot": "free",
-   "text": "Lose 5 HP. Haste for 5 seconds and 3 energy.",
+   "text": "Lose 5 HP to gain 3 energy and Haste for 5 seconds.",
    "passive": null,
    "lasting": {
     "trigger": "always",
@@ -9065,7 +9065,7 @@
    "set": "neon",
    "name": "Rail Shot",
    "slot": "free",
-   "text": "Hit for 28 and crack twice. With 10 energy: 10 more.",
+   "text": "Hit for 28 and crack twice, for 38 if you hold 10 energy.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -9123,7 +9123,7 @@
    "set": "neon",
    "name": "Glitch",
    "slot": "free",
-   "text": "Hit for 21. Finished early: also a Decoy.",
+   "text": "Hit for 21, and leave a Decoy if finished early.",
    "passive": {
     "trigger": "early_finish",
     "seconds": 3,
@@ -9352,7 +9352,7 @@
    "set": "square",
    "name": "Measured Blow",
    "slot": "free",
-   "text": "Hit for 24. Finished early: 8 more.",
+   "text": "Hit for 24, or for 32 if finished early.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -9403,7 +9403,7 @@
    "set": "alley",
    "name": "Wet Paint",
    "slot": "auto",
-   "text": "Three strokes. The last one gives 2 energy.",
+   "text": "Three strokes, and the last one gives 2 energy.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -9556,7 +9556,7 @@
    "set": "alley",
    "name": "Fine Print",
    "slot": "free",
-   "text": "Hit for 24. Nobody has read the rest.",
+   "text": "Hit for 24 with what nobody has read.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -9885,7 +9885,7 @@
    "set": "forest",
    "name": "Drip",
    "slot": "auto",
-   "text": "Hit for 2, and 1 more for each Poison. Adds 1 Poison.",
+   "text": "Hit for 2 and 1 more for each Poison, then add 1.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -9925,7 +9925,7 @@
    "set": "wild",
    "name": "Last Straw",
    "slot": "auto",
-   "text": "Two hits. The second one gives 2 energy.",
+   "text": "Two hits, and the second one gives 2 energy.",
    "passive": {
     "trigger": "always",
     "seconds": 0,
@@ -10033,7 +10033,7 @@
    "set": "ritual",
    "name": "Full House",
    "slot": "free",
-   "text": "Hit for 8, and 8 more for each Helper. Call 2 more.",
+   "text": "Hit for 8 and 8 more for each Helper, then call 2.",
    "passive": null,
    "lasting": null,
    "cooldown": 7,
@@ -10385,7 +10385,7 @@
         "amount": 5
        }
       ],
-      "text": "If the foe is cracked, heal 5 more."
+      "text": "On a cracked foe you heal 5 more."
      }
     }
    ]
@@ -10395,7 +10395,7 @@
    "set": "mail",
    "name": "Address Label",
    "slot": "free",
-   "text": "Hit for 5. Cracks armour.",
+   "text": "Hit for 5 and crack the armour.",
    "passive": null,
    "lasting": null,
    "cooldown": 5,
@@ -10447,7 +10447,7 @@
    "set": "mail",
    "name": "Back to Sender",
    "slot": "free",
-   "text": "Hit for 14. During a big move: 20 more.",
+   "text": "Hit for 14, or for 34 during a big move.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -10587,7 +10587,7 @@
         "amount": 6
        }
       ],
-      "text": "With Rage, heal 6 more."
+      "text": "With Rage you heal 6 more."
      }
     }
    ]
@@ -10597,7 +10597,7 @@
    "set": "freight",
    "name": "Shortcut",
    "slot": "free",
-   "text": "Shield 10. Cooldowns run 5 seconds shorter.",
+   "text": "Shield 10, and cooldowns run 5 seconds shorter.",
    "passive": null,
    "lasting": null,
    "cooldown": 10,
@@ -10684,7 +10684,7 @@
         "to": "self"
        }
       ],
-      "text": "With a Shield, 1 more Rage."
+      "text": "With a Shield you gain 1 more Rage."
      }
     }
    ]
@@ -10764,7 +10764,7 @@
    "set": "doors",
    "name": "Snow Load",
    "slot": "free",
-   "text": "Hit for 24. Slow for 3 seconds.",
+   "text": "Hit for 24 and slow for 3 seconds.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -10814,7 +10814,7 @@
         "amount": 8
        }
       ],
-      "text": "If the foe is slow, 8 more damage."
+      "text": "A slowed foe takes 8 more."
      }
     }
    ]
@@ -10867,7 +10867,7 @@
         "amount": 8
        }
       ],
-      "text": "If the foe is cracked, hit for 8."
+      "text": "A cracked foe takes 8 damage."
      }
     }
    ]
@@ -10955,7 +10955,7 @@
         "amount": 3
        }
       ],
-      "text": "With Rage, 3 more damage."
+      "text": "With Rage you hit for 3 more."
      }
     }
    ]
@@ -11006,7 +11006,7 @@
    "set": "noses",
    "name": "Crate Drop",
    "slot": "free",
-   "text": "Hit for 22. Cracks armour.",
+   "text": "Hit for 22 and crack the armour.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -11095,7 +11095,7 @@
         "amount": 8
        }
       ],
-      "text": "If the foe burns, hit for 8 more."
+      "text": "A burning foe takes 8 more."
      }
     }
    ]
@@ -11285,7 +11285,7 @@
    "set": "july",
    "name": "Towel Snap",
    "slot": "free",
-   "text": "Hit for 9. Slow for 3 seconds.",
+   "text": "Hit for 9 and slow for 3 seconds.",
    "passive": null,
    "lasting": null,
    "cooldown": 4,
@@ -11671,7 +11671,7 @@
         "amount": 14
        }
       ],
-      "text": "It opens: a hit does 14 more."
+      "text": "It opens with a hit and does 14 more."
      },
      "impact": "Eine graue Kugel trifft und bekommt einen leuchtenden Riss.",
      "icon": "A plain grey stone with a crack, violet crystals inside."
@@ -11902,7 +11902,7 @@
         "amount": 10
        }
       ],
-      "text": "It runs back: a hit does 10 more."
+      "text": "It runs back with a hit and does 10 more."
      },
      "impact": "Eine Welle aus Tuschelinien bäumt sich auf, bricht über den Gegner und läuft zurück.",
      "icon": "A tall curling wave drawn in ink lines, foam on its crest."
@@ -11957,7 +11957,7 @@
    "set": "shore",
    "name": "Driftwood",
    "slot": "free",
-   "text": "Shield 8. Regen for 4 seconds.",
+   "text": "Shield 8 and Regen for 4 seconds.",
    "passive": null,
    "lasting": null,
    "cooldown": 10,
@@ -12004,7 +12004,7 @@
    "set": "shore",
    "name": "Undertow",
    "slot": "free",
-   "text": "Hit for 12. Slow for 3 seconds.",
+   "text": "Hit for 12 and slow for 3 seconds.",
    "passive": null,
    "lasting": null,
    "cooldown": 5,
@@ -12054,7 +12054,7 @@
         "amount": 6
        }
       ],
-      "text": "With Regen on you, 6 more damage."
+      "text": "With Regen you hit for 6 more."
      }
     }
    ]
@@ -12098,7 +12098,7 @@
         "amount": 3
        }
       ],
-      "text": "With Regen on you, 3 more damage."
+      "text": "With Regen you hit for 3 more."
      }
     }
    ]
@@ -12150,7 +12150,7 @@
    "set": "paint",
    "name": "Forty Tins",
    "slot": "free",
-   "text": "Forty tins fall for 24. Slow for 3 seconds.",
+   "text": "Forty tins fall for 24 and slow for 3 seconds.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -12393,7 +12393,7 @@
    "set": "picnic",
    "name": "Jam Sandwich",
    "slot": "heal",
-   "text": "Heal 22. Regen for 4 seconds.",
+   "text": "Heal 22 and Regen for 4 seconds.",
    "passive": null,
    "lasting": null,
    "cooldown": 11,
@@ -12433,7 +12433,7 @@
         "amount": 6
        }
       ],
-      "text": "If the foe is slow, heal 6 more."
+      "text": "On a slowed foe you heal 6 more."
      }
     }
    ]
@@ -12487,7 +12487,7 @@
         "amount": 10
        }
       ],
-      "text": "With a Shield, 10 more damage."
+      "text": "With a Shield you hit for 10 more."
      }
     }
    ]
@@ -12497,7 +12497,7 @@
    "set": "picnic",
    "name": "Jam Jar",
    "slot": "free",
-   "text": "Hit for 14. Slow for 3 seconds.",
+   "text": "Hit for 14 and slow for 3 seconds.",
    "passive": null,
    "lasting": {
     "trigger": "early_finish",
@@ -12690,7 +12690,7 @@
    "set": "fair",
    "name": "Popcorn",
    "slot": "heal",
-   "text": "Heal 17. Regen for 5 seconds.",
+   "text": "Heal 17 and Regen for 5 seconds.",
    "passive": null,
    "lasting": null,
    "cooldown": 9,
@@ -12781,7 +12781,7 @@
         "amount": 8
        }
       ],
-      "text": "If the foe is Cracked, 8 more damage."
+      "text": "A cracked foe takes 8 more."
      }
     }
    ]
@@ -12904,7 +12904,7 @@
    "set": "jokes",
    "name": "Long Beard",
    "slot": "heal",
-   "text": "Heal 16. Shield 12.",
+   "text": "Heal 16 and gain Shield 12.",
    "passive": null,
    "lasting": {
     "trigger": "interval",
@@ -12950,7 +12950,7 @@
    "set": "jokes",
    "name": "Bad Pun",
    "slot": "free",
-   "text": "Hit for 22 and 3 Poison.",
+   "text": "Hit for 22 and add 3 Poison.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -13023,7 +13023,7 @@
         "to": "self"
        }
       ],
-      "text": "Any other skill gives 8 Shield."
+      "text": "Any other skill gives Shield 8."
      },
      "impact": "Eine Hupe, sehr nah am Ohr.",
      "icon": "A brass horn with a rubber ball."
@@ -13225,7 +13225,7 @@
         "amount": 8
        }
       ],
-      "text": "With a Shield, 8 more damage."
+      "text": "With a Shield you hit for 8 more."
      }
     }
    ]
@@ -13235,7 +13235,7 @@
    "set": "house",
    "name": "Spare Key",
    "slot": "free",
-   "text": "Hit for 16 and 1 Cracked.",
+   "text": "Hit for 16 and add 1 Cracked.",
    "passive": null,
    "lasting": null,
    "cooldown": 6,
@@ -13516,7 +13516,7 @@
         "amount": 10
        }
       ],
-      "text": "With Haste on you, 10 more damage."
+      "text": "With Haste you hit for 10 more."
      }
     }
    ]
@@ -13701,7 +13701,7 @@
    "set": "waiting",
    "name": "Double Knot",
    "slot": "free",
-   "text": "Hit for 22. Slow for 3 seconds.",
+   "text": "Hit for 22 and slow for 3 seconds.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -13993,7 +13993,7 @@
         "amount": 10
        }
       ],
-      "text": "With Rage on you, 10 more damage."
+      "text": "With Rage you hit for 10 more."
      }
     }
    ]
@@ -14059,7 +14059,7 @@
       "to": "self"
      }
     ],
-    "text": "Every 6 seconds 1 Rage."
+    "text": "You gain 1 Rage every 6 seconds."
    },
    "cooldown": 10,
    "combo": "loop",
@@ -14191,7 +14191,7 @@
    "set": "noon",
    "name": "Sandcastle",
    "slot": "free",
-   "text": "Hit for 17. Shield 10.",
+   "text": "Hit for 17 and gain Shield 10.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -14238,7 +14238,7 @@
    "set": "noon",
    "name": "Splash",
    "slot": "free",
-   "text": "Hit for 18. Slow for 3 seconds.",
+   "text": "Hit for 18 and slow for 3 seconds.",
    "passive": null,
    "lasting": null,
    "cooldown": 8,
@@ -14283,7 +14283,7 @@
    "set": "noon",
    "name": "Sun Hat",
    "slot": "free",
-   "text": "Shield 16. Remove 1 debuff.",
+   "text": "Shield 16 and shake off one debuff.",
    "passive": null,
    "lasting": {
     "trigger": "always",
@@ -14301,7 +14301,7 @@
       "amount": -10
      }
     ],
-    "text": "While you have a Shield, take 10% less damage."
+    "text": "Behind a Shield you take 10% less damage."
    },
    "cooldown": 10,
    "combo": "loop",
@@ -14435,7 +14435,7 @@
    "set": "supper",
    "name": "Table for Ten",
    "slot": "free",
-   "text": "Hit for 28. Call 1 Helper.",
+   "text": "Hit for 28 and call 1 Helper.",
    "passive": null,
    "lasting": {
     "trigger": "interval",
@@ -14483,7 +14483,7 @@
    "set": "supper",
    "name": "Folded Swan",
    "slot": "free",
-   "text": "Hit for 16. Haste for 3 seconds.",
+   "text": "Hit for 16 and gain Haste for 3 seconds.",
    "passive": null,
    "lasting": null,
    "cooldown": 9,
@@ -14528,7 +14528,7 @@
    "set": "supper",
    "name": "Pass the Salt",
    "slot": "free",
-   "text": "4 Cracked.",
+   "text": "Put 4 Cracked on the foe.",
    "passive": null,
    "lasting": null,
    "cooldown": 9,
@@ -14557,7 +14557,7 @@
         "amount": 1
        }
       ],
-      "text": "Any other skill gives 1 energy back."
+      "text": "Any other skill gives 1 energy."
      },
      "impact": "Eine Prise Salz rieselt, und überall knistert es.",
      "icon": "A small salt shaker, grains falling from it."
@@ -14614,7 +14614,7 @@
    "set": "shelf",
    "name": "Kelp Broth",
    "slot": "heal",
-   "text": "Heal 20. Remove 1 debuff.",
+   "text": "Heal 20 and shake off one debuff.",
    "passive": null,
    "lasting": null,
    "cooldown": 10,
@@ -14669,7 +14669,7 @@
       "amount": 1
      }
     ],
-    "text": "1 energy every 4 seconds."
+    "text": "You gain 1 energy every 4 seconds."
    },
    "cooldown": 11,
    "combo": "loop",
@@ -14728,7 +14728,7 @@
         "amount": 10
        }
       ],
-      "text": "If the foe is slowed, 10 more damage."
+      "text": "A slowed foe takes 10 more."
      },
      "follow": {
       "on": "hit",
@@ -14751,7 +14751,7 @@
    "set": "shelf",
    "name": "Hold Tight",
    "slot": "free",
-   "text": "Hit for 12. Shield 10.",
+   "text": "Hit for 12 and gain Shield 10.",
    "passive": null,
    "lasting": null,
    "cooldown": 7,
@@ -14900,7 +14900,7 @@
    "set": "plot",
    "name": "Compost Tea",
    "slot": "heal",
-   "text": "Heal 23. Remove 1 debuff.",
+   "text": "Heal 23 and shake off one debuff.",
    "passive": null,
    "lasting": null,
    "cooldown": 11,
@@ -14976,7 +14976,7 @@
         "amount": 10
        }
       ],
-      "text": "If the foe is poisoned, 10 more damage."
+      "text": "A poisoned foe takes 10 more."
      },
      "follow": {
       "on": "any",
@@ -15013,7 +15013,7 @@
       "to": "foe"
      }
     ],
-    "text": "1 Poison every 5 seconds."
+    "text": "The foe gets 1 Poison every 5 seconds."
    },
    "cooldown": 10,
    "combo": "loop",
@@ -15043,7 +15043,7 @@
    "set": "plot",
    "name": "Guest Robe",
    "slot": "free",
-   "text": "Shield 14. Regen for 4 seconds.",
+   "text": "Shield 14 and Regen for 4 seconds.",
    "passive": null,
    "lasting": {
     "trigger": "always",
@@ -15164,7 +15164,7 @@
         "amount": 1
        }
       ],
-      "text": "Any other skill gives 1 energy back."
+      "text": "Any other skill gives 1 energy."
      },
      "impact": "Eine geliehene Tasse Zucker rieselt herab.",
      "icon": "A cup heaped with sugar."
@@ -15176,7 +15176,7 @@
    "set": "hedge",
    "name": "Shared Sweater",
    "slot": "free",
-   "text": "Hit for 20. Shield 12.",
+   "text": "Hit for 20 and gain Shield 12.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -15223,7 +15223,7 @@
    "set": "hedge",
    "name": "Hedge Trim",
    "slot": "free",
-   "text": "Hit for 19. Remove 1 buff.",
+   "text": "Hit for 19 and remove a buff.",
    "passive": null,
    "lasting": null,
    "cooldown": 8,
@@ -15266,7 +15266,7 @@
    "set": "hedge",
    "name": "Good Fence",
    "slot": "free",
-   "text": "Shield 16. Slow for 3 seconds.",
+   "text": "Shield 16 and slow the foe for 3 seconds.",
    "passive": null,
    "lasting": null,
    "cooldown": 10,
@@ -15358,7 +15358,7 @@
    "set": "hall",
    "name": "Fresh Air",
    "slot": "heal",
-   "text": "Heal 26. Remove 2 debuffs.",
+   "text": "Heal 26 and shake off two debuffs.",
    "passive": null,
    "lasting": null,
    "cooldown": 12,
@@ -15401,7 +15401,7 @@
    "set": "hall",
    "name": "Counter Vote",
    "slot": "free",
-   "text": "Hit for 30. Interrupts.",
+   "text": "Interrupts and hits for 30.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -15443,7 +15443,7 @@
    "set": "hall",
    "name": "Point of Order",
    "slot": "free",
-   "text": "Hit for 8. Interrupts.",
+   "text": "Interrupts and hits for 8.",
    "passive": null,
    "lasting": null,
    "cooldown": 8,
@@ -15485,7 +15485,7 @@
    "set": "hall",
    "name": "Show of Hands",
    "slot": "free",
-   "text": "2 helpers.",
+   "text": "Call 2 Helpers.",
    "passive": null,
    "lasting": {
     "trigger": "interval",
@@ -15499,7 +15499,7 @@
       "to": "self"
      }
     ],
-    "text": "1 Rage every 6 seconds."
+    "text": "You gain 1 Rage every 6 seconds."
    },
    "cooldown": 10,
    "combo": "loop",

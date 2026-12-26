@@ -154,9 +154,9 @@ const (
 	textFirstGem     = "A gem adds a small effect to a piece of your equipment."
 	textGemHint      = "Two shards make one"
 	textStoneHint    = "Set it into a piece under Equipment"
-	textStoneForSale = "Trader: Now I sell stones for favours."
+	textStoneForSale = "Trader: Stones are in, I only take favours."
 	textStoneSold    = "Trader: I can invent a price but not a favour."
-	textNeedFavours  = "You need %d favours, every quest pays one"
+	textNeedFavours  = "You need %d favours from quests"
 
 	// The ship and what is missing in it.
 	textPartCount = "%d of %d parts"
@@ -184,26 +184,26 @@ const (
 	TextFavours     = "Favours"
 	TextStoneWaits  = "The trader in Highbough has a stone"
 	textNap         = "Night Mayor: Five more minutes, please."
-	textNote        = "The Diva: I can hold this note all night."
+	textNote        = "The Diva: Darling, I can hold this note all night."
 	textBeLoud      = "Riva: Perfects and big moves are loud."
 	textRivaAsleep  = "Riva is asleep"
-	textRivaAwake   = "Riva: I was only resting my good arm."
-	textYawn        = "Madame Hush: I am not tired at all."
+	textRivaAwake   = "Riva: Just resting my good arm."
+	textYawn        = "Madame Hush: I am not tired at all, dear."
 	TextLetSleep    = "Let her sleep"
 	TextGoodNight   = "Good night"
 	textAlmost      = "Madame Hush: Almost."
-	textMirrored    = "Ringmaster: Your left is my right."
+	textMirrored    = "Ringmaster: Behold! Your left is my right!"
 	textTides       = "High tide is fast and low tide hits harder."
 	textWaits       = "Old Stag: This tree waits for low tide."
 	textDrifts      = "Quarry King: My blocks drift at high tide."
-	textKiteSwings  = "Old Captain: Swing big and my kite swings back."
+	textKiteSwings  = "Old Captain: Swing big, lad, and my kite swings back."
 	textKiteRests   = "Old Captain: My kite rests while my beard glows."
 	textObject      = "Riva: To object, land a costly move perfectly."
-	textShorter     = "The Surveyor: You are shorter than I wrote down."
-	textLookAway    = "Miss Beige: Please look somewhere else."
+	textShorter     = "The Surveyor: You are 9 cm shorter than I wrote down."
+	textLookAway    = "Miss Beige: Do look somewhere else, please."
 	textCabinet     = "The Archivist: That cabinet was holding me up."
-	textHouseRules  = "Inspector Stamp: House rules apply to both of us."
-	textTwoRules    = "Inspector Stamp: The second rule is on page two."
+	textHouseRules  = "Inspector Stamp: House rules apply to both parties."
+	textTwoRules    = "Inspector Stamp: Rule two is on page two."
 	textDry         = "An empty stamp makes no rule."
 	textGone        = "There is a clean square where your friend sat."
 	TextObjection   = "Objection"
@@ -358,45 +358,45 @@ const (
 // there from the start, but a gem can only be made once the boss of the area in After
 // is beaten. Those without one wait for a later act, and the first act has none.
 var Gems = []Gem{
-	{Set: setByID("basic"), Stone: "Amber", Talk: "There is a fly in it.", Text: "%d energy", Effect: Effect{Do: doGainEnergy, Amount: 1}},
-	{Set: setByID("fire"), Stone: "Ruby", Talk: "Still warm.", Text: "%d burn", Effect: Effect{Do: doApply, Status: Burn, Amount: 1, To: byFoe}},
+	{Set: setByID("basic"), Stone: "Amber", Talk: "The fly comes free.", Text: "%d energy", Effect: Effect{Do: doGainEnergy, Amount: 1}},
+	{Set: setByID("fire"), Stone: "Ruby", Talk: "Still warm from the shelf.", Text: "%d burn", Effect: Effect{Do: doApply, Status: Burn, Amount: 1, To: byFoe}},
 	{Set: setByID("wild"), Stone: "Tiger's Eye", Talk: "It blinked.", Text: "Bleed for %d seconds", Effect: Effect{Do: doApply, Status: Bleed, Amount: 3, To: byFoe}},
-	{Set: setByID("ritual"), Quest: "thieves", Price: 3, Stone: "Moonstone", Talk: "The dead call it small change.", Text: "%d shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 1, To: bySelf}},
-	{Set: setByID("clockwork"), Stone: "Sapphire", Talk: "It ticks if you hold it close.", Text: "Haste for %d seconds", Effect: Effect{Do: doApply, Status: Haste, Amount: 2, To: bySelf}},
-	{Set: setByID("neon"), Stone: "Opal", Talk: "Every colour but the one you want.", Text: "%d Cracked", Effect: Effect{Do: doApply, Status: Cracked, Amount: 1, To: byFoe}},
-	{Set: setByID("shadow"), Stone: "Onyx", Talk: "It is only easy to find in the light.", Text: "Veil for your next hit", Effect: Effect{Do: doApply, Status: Veil, Amount: 1, To: bySelf}},
-	{Set: setByID("illusion"), Stone: "Desert Glass", Talk: "It was sand until somebody got cross.", Text: "Regen for %d second", Effect: Effect{Do: doApply, Status: Regen, Amount: 1, To: bySelf}},
-	{Set: setByID("mesmer"), Stone: "Amethyst", Talk: "The loudest colour they allow.", Text: "Steal %d energy", Effect: Effect{Do: doDrainEnergy, Amount: 1}},
-	{Set: setByID("forest"), Stone: "Moss Agate", Talk: "It was a pebble with a garden.", Text: "%d poison", Effect: Effect{Do: doApply, Status: Poison, Amount: 1, To: byFoe}},
+	{Set: setByID("ritual"), Quest: "thieves", Price: 3, Stone: "Moonstone", Talk: "The dead pay with these.", Text: "%d shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 1, To: bySelf}},
+	{Set: setByID("clockwork"), Stone: "Sapphire", Talk: "Hold it close, it ticks.", Text: "Haste for %d seconds", Effect: Effect{Do: doApply, Status: Haste, Amount: 2, To: bySelf}},
+	{Set: setByID("neon"), Stone: "Opal", Talk: "Every colour except the one you came for.", Text: "%d Cracked", Effect: Effect{Do: doApply, Status: Cracked, Amount: 1, To: byFoe}},
+	{Set: setByID("shadow"), Stone: "Onyx", Talk: "Drop it at night and you'll never find it.", Text: "Veil for your next hit", Effect: Effect{Do: doApply, Status: Veil, Amount: 1, To: bySelf}},
+	{Set: setByID("illusion"), Stone: "Desert Glass", Talk: "Cheap sand, melted at great expense.", Text: "Regen for %d second", Effect: Effect{Do: doApply, Status: Regen, Amount: 1, To: bySelf}},
+	{Set: setByID("mesmer"), Stone: "Amethyst", Talk: "Loudest colour the opera allows.", Text: "Steal %d energy", Effect: Effect{Do: doDrainEnergy, Amount: 1}},
+	{Set: setByID("forest"), Stone: "Moss Agate", Talk: "One pebble, garden included.", Text: "%d poison", Effect: Effect{Do: doApply, Status: Poison, Amount: 1, To: byFoe}},
 	{Set: setByID("earth"), Stone: "Flint", Talk: "It sparks when you are late.", Text: "Weak for %d seconds", Effect: Effect{Do: doApply, Status: Weak, Amount: 2, To: byFoe}},
 	{Set: setByID("frost"), Stone: "Aquamarine", Talk: "Hide it from the Admiral.", Text: "Slow for %d seconds", Effect: Effect{Do: doApply, Status: Slow, Amount: 2, To: byFoe}},
-	{Set: setByID("storm"), Stone: "Topaz", Talk: "It hums before it rains.", Text: "%d rage", Effect: Effect{Do: doApply, Status: Rage, Amount: 1, To: bySelf}},
-	{Set: setByID("square"), Stone: "Chalk", Talk: "It draws a line and then forgets it.", Text: "%d damage", Effect: Effect{Do: doDamage, Amount: 3}},
-	{Set: setByID("alley"), Stone: "Carnelian", Talk: "It was the last red one in stock.", Text: "%d Rage", Effect: Effect{Do: doApply, Status: Rage, Amount: 1, To: bySelf}},
+	{Set: setByID("storm"), Stone: "Topaz", Talk: "Hums before rain, sold with an umbrella.", Text: "%d rage", Effect: Effect{Do: doApply, Status: Rage, Amount: 1, To: bySelf}},
+	{Set: setByID("square"), Stone: "Chalk", Talk: "Draws one line, so make it count.", Text: "%d damage", Effect: Effect{Do: doDamage, Amount: 3}},
+	{Set: setByID("alley"), Stone: "Carnelian", Talk: "Last red one in stock.", Text: "%d Rage", Effect: Effect{Do: doApply, Status: Rage, Amount: 1, To: bySelf}},
 	{Set: setByID("office"), Stone: "Slate", Talk: "Every mistake wipes off.", Text: "Shake off %d debuffs", Effect: Effect{Do: doCleanse, Amount: 1}},
-	{Set: setByID("parcel"), Stone: "Selenite", Talk: "The moon left it as a tip.", Text: "%d shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 2, To: bySelf}},
-	{Set: setByID("mail"), Stone: "Lapis", Talk: "You remember it better at night.", Text: "%d Cracked", Effect: Effect{Do: doApply, Status: Cracked, Amount: 1, To: byFoe}},
-	{Set: setByID("freight"), Stone: "Pearl", Talk: "The oyster wants it to have a good home.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
-	{Set: setByID("doors"), Stone: "Rock Crystal", Talk: "It looks like ice and never melts.", Text: "Slow for %d seconds", Effect: Effect{Do: doApply, Status: Slow, Amount: 2, To: byFoe}},
-	{Set: setByID("noses"), Stone: "Coral", Talk: "It has the colour of a very good nose.", Text: "%d rage", Effect: Effect{Do: doApply, Status: Rage, Amount: 1, To: bySelf}},
-	{Set: setByID("july"), Stone: "Citrine", Talk: "A bit of July got stuck in it.", Text: "%d burn", Effect: Effect{Do: doApply, Status: Burn, Amount: 1, To: byFoe}},
-	{Set: setByID("kitchen"), Stone: "Sunstone", Talk: "It stood next to an oven for years.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
-	{Set: setByID("crystal"), Stone: "Agate", Talk: "Hold it to your ear and be patient.", Text: "Haste for %d seconds", Effect: Effect{Do: doApply, Status: Haste, Amount: 2, To: bySelf}},
-	{Set: setByID("shore"), Stone: "Milk Quartz", Talk: "White outside, and it will not say more.", Text: "Regen for %d second", Effect: Effect{Do: doApply, Status: Regen, Amount: 1, To: bySelf}},
-	{Set: setByID("paint"), Stone: "Tanzanite", Talk: "Blue, or not, ask me tomorrow.", Text: "%d shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 2, To: bySelf}},
-	{Set: setByID("picnic"), Stone: "Garnet", Talk: "It looks like jam and is not, I tried.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
-	{Set: setByID("fair"), Stone: "Rose Quartz", Talk: "It blushes when you praise it.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
-	{Set: setByID("jokes"), Stone: "Jasper", Talk: "It has a face if you look long enough.", Text: "%d energy", Effect: Effect{Do: doGainEnergy, Amount: 1}},
-	{Set: setByID("house"), Stone: "Fluorite", Talk: "If you hold it up, you see further.", Text: "%d shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 2, To: bySelf}},
-	{Set: setByID("post"), Stone: "Malachite", Talk: "Its rings show how long it waited.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
-	{Set: setByID("waiting"), Stone: "Jade", Talk: "Everybody touches it, and it does not mind.", Text: "%d shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 2, To: bySelf}},
-	{Set: setByID("lane"), Stone: "Turquoise", Talk: "I sold it tomorrow, so it is cheap.", Text: "%d energy", Effect: Effect{Do: doGainEnergy, Amount: 1}},
-	{Set: setByID("noon"), Stone: "Larimar", Talk: "It is as blue as noon was.", Text: "Regen for %d second", Effect: Effect{Do: doApply, Status: Regen, Amount: 1, To: bySelf}},
-	{Set: setByID("supper"), Stone: "Spinel", Talk: "The last drop of a very good evening.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
-	{Set: setByID("shelf"), Stone: "Linarite", Talk: "Copper blue, it runs in old families.", Text: "%d energy", Effect: Effect{Do: doGainEnergy, Amount: 1}},
-	{Set: setByID("plot"), Stone: "Peridot", Talk: "It grew on the side nobody mowed.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
-	{Set: setByID("hedge"), Stone: "Ametrine", Talk: "Two colours, and they share one stone.", Text: "%d shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 2, To: bySelf}},
-	{Set: setByID("hall"), Stone: "Howlite", Talk: "White, and it agrees with every colour.", Text: "Regen for %d second", Effect: Effect{Do: doApply, Status: Regen, Amount: 1, To: bySelf}},
+	{Set: setByID("parcel"), Stone: "Selenite", Talk: "The moon tipped me with it.", Text: "%d shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 2, To: bySelf}},
+	{Set: setByID("mail"), Stone: "Lapis", Talk: "Looks twice the price at night.", Text: "%d Cracked", Effect: Effect{Do: doApply, Status: Cracked, Amount: 1, To: byFoe}},
+	{Set: setByID("freight"), Stone: "Pearl", Talk: "The oyster drove a hard bargain.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
+	{Set: setByID("doors"), Stone: "Rock Crystal", Talk: "Like ice, but it keeps in stock.", Text: "Slow for %d seconds", Effect: Effect{Do: doApply, Status: Slow, Amount: 2, To: byFoe}},
+	{Set: setByID("noses"), Stone: "Coral", Talk: "Same colour as a very good nose.", Text: "%d rage", Effect: Effect{Do: doApply, Status: Rage, Amount: 1, To: bySelf}},
+	{Set: setByID("july"), Stone: "Citrine", Talk: "There's a bit of July in this one.", Text: "%d burn", Effect: Effect{Do: doApply, Status: Burn, Amount: 1, To: byFoe}},
+	{Set: setByID("kitchen"), Stone: "Sunstone", Talk: "Stored next to an oven for years.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
+	{Set: setByID("crystal"), Stone: "Agate", Talk: "Hold it to your ear, no hurry, I'm open.", Text: "Haste for %d seconds", Effect: Effect{Do: doApply, Status: Haste, Amount: 2, To: bySelf}},
+	{Set: setByID("shore"), Stone: "Milk Quartz", Talk: "Milk white, please don't put it in tea.", Text: "Regen for %d second", Effect: Effect{Do: doApply, Status: Regen, Amount: 1, To: bySelf}},
+	{Set: setByID("paint"), Stone: "Tanzanite", Talk: "Blue today, ask again tomorrow.", Text: "%d shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 2, To: bySelf}},
+	{Set: setByID("picnic"), Stone: "Garnet", Talk: "Not jam, I lost a tooth on it.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
+	{Set: setByID("fair"), Stone: "Rose Quartz", Talk: "Praise it and it blushes.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
+	{Set: setByID("jokes"), Stone: "Jasper", Talk: "Look long enough, it's got a face.", Text: "%d energy", Effect: Effect{Do: doGainEnergy, Amount: 1}},
+	{Set: setByID("house"), Stone: "Fluorite", Talk: "Hold it up and you'll see further.", Text: "%d shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 2, To: bySelf}},
+	{Set: setByID("post"), Stone: "Malachite", Talk: "Count the rings, that's how long I had it.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
+	{Set: setByID("waiting"), Stone: "Jade", Talk: "Everybody touches it, nobody buys it.", Text: "%d shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 2, To: bySelf}},
+	{Set: setByID("lane"), Stone: "Turquoise", Talk: "I sell it tomorrow, so today it's cheap.", Text: "%d energy", Effect: Effect{Do: doGainEnergy, Amount: 1}},
+	{Set: setByID("noon"), Stone: "Larimar", Talk: "Blue as noon was.", Text: "Regen for %d second", Effect: Effect{Do: doApply, Status: Regen, Amount: 1, To: bySelf}},
+	{Set: setByID("supper"), Stone: "Spinel", Talk: "Last drop of a very good evening.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
+	{Set: setByID("shelf"), Stone: "Linarite", Talk: "Copper blue, from a very old family.", Text: "%d energy", Effect: Effect{Do: doGainEnergy, Amount: 1}},
+	{Set: setByID("plot"), Stone: "Peridot", Talk: "Grown on the side nobody mows.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
+	{Set: setByID("hedge"), Stone: "Ametrine", Talk: "Two colours for the price of one.", Text: "%d shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 2, To: bySelf}},
+	{Set: setByID("hall"), Stone: "Howlite", Talk: "Goes with everything, that one.", Text: "Regen for %d second", Effect: Effect{Do: doApply, Status: Regen, Amount: 1, To: bySelf}},
 }
 
 // The rules of the bar combat.
@@ -468,7 +468,7 @@ var effectTexts = map[Status]string{
 // words in brackets are numbers of its rule.
 var statusTexts = [statusCount]string{
 	Poison:  "Each Poison takes {hp} HP every second for {time} seconds.",
-	Burn:    "Each Burn takes {hp} HP every second. New Burn starts the {time} seconds over.",
+	Burn:    "Each Burn takes {hp} HP every second, until {time} seconds after the last one.",
 	Bleed:   "Takes {hp} HP every second.",
 	Slow:    "Moves load {n}% slower.",
 	Weak:    "Hits do {n}% less damage.",
@@ -488,8 +488,8 @@ var statusTexts = [statusCount]string{
 // termTexts explain the other words that skills use.
 var termTexts = map[string]struct{ name, text string }{
 	termCombo:     {"Combo", fmt.Sprintf("Use the skill again within %v seconds for its next move.", chainWindow.Seconds())},
-	termFollow:    {"Next", "Helps your next move and is used up by it. The same skill does not count."},
-	termLink:      {"Link", "Works while the effect in it is at work. Your other skills can bring that."},
+	termFollow:    {"Next", "Helps your next move with another skill and is used up by it."},
+	termLink:      {"Link", "Works as long as the effect that it names is active."},
 	termPassive:   {"Passive", "Works on its own while the skill is equipped."},
 	termLasting:   {"This fight", "Starts when you use the skill and works until the fight ends."},
 	termInterrupt: {"Interrupt", fmt.Sprintf("Stops what the foe is loading and dazes it, at most every %v seconds.", steadyTime.Seconds())},
@@ -497,7 +497,7 @@ var termTexts = map[string]struct{ name, text string }{
 	termBig:       {"Big move", "A heavy move that takes long to load."},
 	termDebuff:    {"Debuff", "A harmful effect that stays for a while."},
 	termBuff:      {"Buff", "A helpful effect that stays for a while."},
-	termEnergy:    {"Energy", fmt.Sprintf("Pays for skills. You can hold %d.", MaxEnergy)},
+	termEnergy:    {"Energy", fmt.Sprintf("Pays for skills, and you can hold up to %d.", MaxEnergy)},
 	termCooldown:  {"Cooldown", "The time until you can use a skill again."},
 }
 
@@ -511,7 +511,7 @@ var guideFights = []guideText{
 	{Key: termEarly},
 	{"tooearly", "Too early", "If you press before the marked end of the ring, the move that loads is lost."},
 	{"health", "Health", "Each of the ten flowers is a tenth of your HP."},
-	{"basic", "Basic attack", "It is free, and every move of it gives energy."},
+	{"basic", "Basic attack", "A free skill that gives energy with every move."},
 	{Key: termEnergy},
 	{Key: termCooldown},
 	{Key: termCombo},
@@ -552,11 +552,11 @@ var guideTravel = []guideText{
 var (
 	guideDuo     = guideText{"duo", "Duo", "Weapon and jewelry are his, gloves and armor are hers."}
 	guideNights  = guideText{"nights", "Special trips", "Some areas change from trip to trip once their boss is beaten."}
-	guideFavours = guideText{"favours", "Favours", "Every quest pays one. The trader in Highbough sells for them what no gold can buy."}
+	guideFavours = guideText{"favours", "Favours", "Every quest pays one, and the trader in Highbough takes them instead of gold."}
 	guideLoud    = guideText{"loud", "Loud moves", "A perfect, an interruption, a big move that hits and a follow-up that is used."}
 	guideTides   = guideText{"tides", "Tides", "At high tide all bars load faster, and at low tide big moves hit harder."}
-	guideStamps  = guideText{"stamps", "Stamped rules", "A rule on the floor holds for both. To lift it, finish a move early that costs energy."}
-	guideRing    = guideText{"helpers", "Helpers at the ring", "Every move that lands fills the sign beside you, a perfect one twice. When it is full, your helper acts."}
+	guideStamps  = guideText{"stamps", "Stamped rules", "A rule on the floor holds for both until you finish a costly move early."}
+	guideRing    = guideText{"helpers", "Helpers at the ring", "Moves that land fill the sign beside you, perfect ones twice, and a full sign calls your helper."}
 	guideHooks   = guideText{"hooks", "Loadouts", "A hook in the ship holds four skills under one name."}
 	guideForks   = guideText{"forks", "Forks", "A drifted road has a stronger foe and more loot."}
 	guideGems    = guideText{"gems", "Gems", fmt.Sprintf("%d shards of a kind make a gem, which adds a small effect to a piece of equipment.", CutPrice)}
@@ -581,16 +581,16 @@ var sleepers = map[string]sleeper{
 	"fire_sear":    {[]Status{Burn}, "Heal 18."},
 	"fire_sunfall": {[]Status{Burn}, "Call down a small sun for 42 damage."},
 	"fire_ash":     {[]Status{Thorns}, "Shield 16."},
-	"wild_claw":    {[]Status{Bleed}, "Gets stronger while you keep it up."},
+	"wild_claw":    {[]Status{Bleed}, "Three claws, each stronger than the last."},
 	"wild_wolves":  {[]Status{Bleed}, ""},
 	"wild_croc":    {[]Status{Bleed}, "Bite for 26."},
 	"wild_shell":   {[]Status{Thorns}, "Shield 16."},
 	"ritual_bell":  {[]Status{Ally}, "One slow toll."},
 	"ritual_meal":  {[]Status{Ally}, "Heal 20."},
 	"ritual_ward":  {[]Status{Weak}, "Hit for 10 and Shield 16."},
-	"clock_rewind": {[]Status{Haste}, "Heal 14. Cooldowns run 4 seconds shorter."},
+	"clock_rewind": {[]Status{Haste}, "Heal 14 and cut cooldowns by 4 seconds."},
 	"clock_shell":  {[]Status{Thorns}, "Shield 16."},
-	"neon_rail":    {[]Status{Cracked}, "Hit for 28. With 10 energy: 10 more."},
+	"neon_rail":    {[]Status{Cracked}, "Hit for 28, or for 38 if you hold 10 energy."},
 	"neon_glitch":  {[]Status{Decoy}, "Hit for 21."},
 
 	"shadow_dagger": {[]Status{Blind}, "Two quick cuts."},
@@ -598,11 +598,11 @@ var sleepers = map[string]sleeper{
 
 	"illusion_shard":  {[]Status{Decoy}, "One quick throw."},
 	"illusion_tea":    {[]Status{Decoy}, "Heal 19."},
-	"illusion_door":   {[]Status{Blind}, "Hit for 18. Cracks armour."},
+	"illusion_door":   {[]Status{Blind}, "Hit for 18 and crack the armour."},
 	"illusion_mirage": {[]Status{Decoy}, "Hit for 24."},
 
 	"mesmer_whip":   {[]Status{Hex}, "Three lashes."},
-	"mesmer_fright": {[]Status{Weak}, "Hit for 19. During a big move: 24 more."},
+	"mesmer_fright": {[]Status{Weak}, "Hit for 19, or for 43 during a big move."},
 	"mesmer_calm":   {[]Status{Slow}, "Hit for 17 and remove a buff."},
 
 	"forest_sap":   {[]Status{Regen}, "Heal 20."},
@@ -612,9 +612,9 @@ var sleepers = map[string]sleeper{
 
 	"earth_slide": {[]Status{Slow}, "Three rocks hit for 9 each."},
 
-	"frost_breath": {[]Status{Weak}, "Hit for 17. Slow for 4 seconds."},
+	"frost_breath": {[]Status{Weak}, "Hit for 17 and slow for 4 seconds."},
 
-	"storm_rain": {[]Status{Regen}, "Heal 18. Finished early: heal 6 more."},
+	"storm_rain": {[]Status{Regen}, "Heal 18, or 24 if finished early."},
 	"storm_eye":  {[]Status{Haste}, "Hit for 20."},
 
 	"shore_tea":       {[]Status{Regen}, "Heal 16."},
@@ -669,7 +669,7 @@ var scoutLines = map[string]string{
 	"parcel":    "It was the only box with a dent.",
 	"mail":      "I dreamed of a tin and woke up with one.",
 	"freight":   "It floated up to me and burped.",
-	"doors":     "It was behind the ninth door, and I knocked.",
+	"doors":     "It was behind the ninth door I knocked on.",
 	"noses":     "I paid two buttons and sneezed once.",
 	"july":      "A seal watched me the whole time.",
 	"kitchen":   "Both bakers say the tin was theirs.",
@@ -677,15 +677,15 @@ var scoutLines = map[string]string{
 	"shore":     "I found the tin because it was not white.",
 	"paint":     "I have no word for the colour of this tin.",
 	"picnic":    "Six hundred ants carried the tin to me.",
-	"fair":      "I won the tin, and nobody clapped.",
+	"fair":      "Nobody clapped when I won the tin.",
 	"jokes":     "The tin giggled until I opened it.",
 	"house":     "The tin lay under the bed, with slippers on.",
 	"post":      "They wanted to post me together with the tin.",
-	"waiting":   "I waited for it, and it was my turn.",
+	"waiting":   "I had to take a number for this tin.",
 	"lane":      "The tin was bigger than me this time.",
 	"noon":      "I find this tin every noon.",
 	"supper":    "It was under the table, next to a snail.",
-	"shelf":     "Something was in me, and it is cheese.",
+	"shelf":     "I looked under the lid, and it is cheese.",
 	"plot":      "Both neighbours insisted that I take it.",
 	"hedge":     "I rang, and the tin was put outside.",
 	"hall":      "They voted that I had found it already.",
@@ -731,45 +731,45 @@ var Pieces = [...]Piece{
 
 // Improvements are the levels the smith can add to every piece.
 var Improvements = []Improvement{
-	{Gold: 60, Scrap: 3, Talk: "It listens now."},
-	{Gold: 120, Scrap: 5, Talk: "It knows your hand."},
-	{Gold: 200, Scrap: 8, Talk: "I cannot teach it more."},
+	{Gold: 60, Scrap: 3, Talk: "Listens now."},
+	{Gold: 120, Scrap: 5, Talk: "Knows your hand."},
+	{Gold: 200, Scrap: 8, Talk: "Can't teach it more."},
 }
 
 // Quests are what the people of the village ask for, one after the other. Those of
 // a shut area are left out until the next round.
 var Quests = []Quest{
-	{"hat", "Miller", "They ate my hat.", beatFoes(10, "basic"), Reward{Gold: 30, Scrap: 1}, ""},
-	{"clean", "Lookout", "I like to watch clean work.", finishPerfect(25), Reward{Scrap: 3}, ""},
-	{"loud", "Smith", "Big moves wake the baby.", stopMoves(5), Reward{Gold: 40}, ""},
-	{"evening", "Miller", "All I want is one quiet evening.", winRuns(1, "basic"), Reward{Shards: 1, Gold: 20}, ""},
-	{"road", "Trader", "Make the road safe and I will share.", beatFoes(20, ""), Reward{Supplies: 3}, ""},
-	{"coal", "Smith", "Good coal burns there.", winRuns(1, "fire"), Reward{Shards: 1, Scrap: 2}, ""},
-	{"fruit", "Trader", "My fruit grows there.", beatFoes(15, "wild"), Reward{Supplies: 4}, ""},
+	{"hat", "Miller", "They ate my Sunday hat.", beatFoes(10, "basic"), Reward{Gold: 30, Scrap: 1}, ""},
+	{"clean", "Lookout", "Clean work, please, I'm watching.", finishPerfect(25), Reward{Scrap: 3}, ""},
+	{"loud", "Smith", "Big moves wake baby.", stopMoves(5), Reward{Gold: 40}, ""},
+	{"evening", "Miller", "One quiet evening, then I'll sleep.", winRuns(1, "basic"), Reward{Shards: 1, Gold: 20}, ""},
+	{"road", "Trader", "Make the road safe, I'll pay a share.", beatFoes(20, ""), Reward{Supplies: 3}, ""},
+	{"coal", "Smith", "Good coal over there.", winRuns(1, "fire"), Reward{Shards: 1, Scrap: 2}, ""},
+	{"fruit", "Trader", "That's where my best fruit grows.", beatFoes(15, "wild"), Reward{Supplies: 4}, ""},
 	{"rhythm", "Smith", "Iron wants rhythm.", finishPerfect(80), Reward{Scrap: 6}, ""},
-	{"bell", "Lookout", "Someone rings a bell that we do not have.", winRuns(1, "ritual"), Reward{Shards: 1, Gold: 60}, ""},
-	{"late", "Miller", "Ask them why my clock is wrong.", beatFoes(20, "clockwork"), Reward{Gold: 120}, ""},
-	{"shadow", "Lookout", "A big bird has flown over us twice.", stopMoves(15), Reward{Gold: 70, Supplies: 2}, ""},
-	{"light", "Lookout", "It never gets dark there.", winRuns(1, "neon"), Reward{Shards: 2}, ""},
-	{"pillows", "Trader", "I cannot sell pillows to the sleepless.", winRuns(1, "shadow"), Reward{Gold: 90}, ""},
-	{"sand", "Smith", "I want to know how they melt sand.", beatFoes(20, "illusion"), Reward{Scrap: 4}, ""},
-	{"quiet", "Miller", "My clock is quieter since you went there.", winRuns(1, "mesmer"), Reward{Shards: 1}, ""},
-	{"umbrellas", "Trader", "I would like to sell umbrellas again.", winRuns(1, "storm"), Reward{Gold: 100}, ""},
-	{"waves", "Smith", "Bring me iron that remembers waves.", beatFoes(20, "earth"), Reward{Scrap: 5}, ""},
+	{"bell", "Lookout", "Bell ringing at night, owner unknown.", winRuns(1, "ritual"), Reward{Shards: 1, Gold: 60}, ""},
+	{"late", "Miller", "Ask them why my clock keeps nodding off.", beatFoes(20, "clockwork"), Reward{Gold: 120}, ""},
+	{"shadow", "Lookout", "Big bird, overhead, second time.", stopMoves(15), Reward{Gold: 70, Supplies: 2}, ""},
+	{"light", "Lookout", "Lights over there, all night long.", winRuns(1, "neon"), Reward{Shards: 2}, ""},
+	{"pillows", "Trader", "Nobody who's awake buys a pillow.", winRuns(1, "shadow"), Reward{Gold: 90}, ""},
+	{"sand", "Smith", "Find out how they melt sand.", beatFoes(20, "illusion"), Reward{Scrap: 4}, ""},
+	{"quiet", "Miller", "My clock ticks softer since you went there.", winRuns(1, "mesmer"), Reward{Shards: 1}, ""},
+	{"umbrellas", "Trader", "Forty umbrellas in stock, bring me rain.", winRuns(1, "storm"), Reward{Gold: 100}, ""},
+	{"waves", "Smith", "Need iron from the sea.", beatFoes(20, "earth"), Reward{Scrap: 5}, ""},
 	{"tide", "Miller", "Does the tide move mills as well?", winRuns(1, "forest"), Reward{Shards: 1}, ""},
-	{"receipts", "Trader", "They want a receipt for every joke I sold.", beatFoes(20, "alley"), Reward{Scrap: 5}, ""},
-	{"stand", "Miller", "Somebody has to stand on the meadow.", winRuns(1, "square"), Reward{Gold: 110}, ""},
-	{"ticks", "Inspector Stamp", "I tick off everything that goes home.", beatFoes(20, "parcel"), Reward{Scrap: 6}, ""},
-	{"look", "Trader", "I will not sell it, I only want to look.", winRuns(1, "mail"), Reward{Gold: 120}, ""},
-	{"lamplight", "Keeper", "Bring some home for the lighthouse.", winRuns(1, "freight"), Reward{Shards: 1}, ""},
-	{"floor", "Lookout", "I can see a light on a floor that is not there.", winRuns(1, "office"), Reward{Shards: 1}, ""},
+	{"receipts", "Trader", "They want receipts for all the jokes I sold.", beatFoes(20, "alley"), Reward{Scrap: 5}, ""},
+	{"stand", "Miller", "Go and stand on the meadow, I'd only lie down.", winRuns(1, "square"), Reward{Gold: 110}, ""},
+	{"ticks", "Inspector Stamp", "Everything that goes home gets a tick.", beatFoes(20, "parcel"), Reward{Scrap: 6}, ""},
+	{"look", "Trader", "I won't sell it, just let me look.", winRuns(1, "mail"), Reward{Gold: 120}, ""},
+	{"lamplight", "Keeper", "Two buckets for the lighthouse, please.", winRuns(1, "freight"), Reward{Shards: 1}, ""},
+	{"floor", "Lookout", "Light on floor thirteen, and there's no such floor.", winRuns(1, "office"), Reward{Shards: 1}, ""},
 }
 
 // halfway is what somebody says in the fight once half of a quest is done.
 var halfway = map[string]string{
 	"shade":   "Hopper: I packed the grass, but not the smell.",
 	"blanket": "Patchwork: Is this a heart or a potato?",
-	"numbers": "The clock says five to five, as it did before.",
+	"numbers": "The clock still says five to five.",
 	"refund":  "Crate: Something in me is still ticking.",
 	"awake":   "Soot Owl: Somebody here dreams of me.",
 	"boxes":   "The crates have started to slosh in time.",
@@ -785,28 +785,28 @@ var halfway = map[string]string{
 // saved.
 var Tales = []Tale{
 	{
-		{"flour", "Miller", "I get flour and nobody brings me grain.", beatFoes(15, "basic"), Reward{Gold: 30, Shards: 1}, "The flour is so good that it worries me."},
-		{"soup", "Miller", "The mill turns faster when you fight.", stopMoves(8), Reward{Gold: 60}, "My soup stayed in the bowl."},
-		{"minute", "Miller", "Ask why the mill stops a minute each night.", beatFoes(25, "clockwork"), Reward{Gold: 100, Shards: 1}, "So nobody in the tower knows what drives my mill."},
-		{"chair", "Miller", "Something under the floor hums when you come.", winRuns(3, ""), Reward{Gold: 120, Supplies: 4}, "I put a chair down there for it."},
+		{"flour", "Miller", "My mill makes flour without any grain.", beatFoes(15, "basic"), Reward{Gold: 30, Shards: 1}, "This flour is so good it keeps me awake."},
+		{"soup", "Miller", "The mill turns faster when you fight.", stopMoves(8), Reward{Gold: 60}, "My soup stayed in the bowl, thank you."},
+		{"minute", "Miller", "Ask why the mill stops a minute each night.", beatFoes(25, "clockwork"), Reward{Gold: 100, Shards: 1}, "They don't know what drives my mill either."},
+		{"chair", "Miller", "There's a hum under my floor when you come.", winRuns(3, ""), Reward{Gold: 120, Supplies: 4}, "I've put a chair down there, in case it's tired."},
 	},
 	{
-		{"stars", "Lookout", "You watch the ground while I watch the sky.", beatFoes(25, ""), Reward{Gold: 50}, "All the stars are there, but only one moon."},
-		{"moon", "Lookout", "Ask the dead what they know about the moon.", winRuns(1, "ritual"), Reward{Gold: 60, Shards: 1}, "They asked me which one I mean."},
-		{"dial", "Lookout", "Count what is painted on the old dial.", winRuns(1, "clockwork"), Reward{Gold: 80, Shards: 1}, "So there were two moons, and one is painted over."},
-		{"ladder", "Lookout", "Hold my ladder as steady as your blade.", finishPerfect(100), Reward{Gold: 150, Scrap: 4}, "The bird sold the second moon, so my book has a gap."},
+		{"stars", "Lookout", "I've got the sky, you take the ground.", beatFoes(25, ""), Reward{Gold: 50}, "All stars present, moons, one."},
+		{"moon", "Lookout", "Ask the dead what they know about the moon.", winRuns(1, "ritual"), Reward{Gold: 60, Shards: 1}, "They asked which moon, noted."},
+		{"dial", "Lookout", "Old dial, painted moons, count them.", winRuns(1, "clockwork"), Reward{Gold: 80, Shards: 1}, "Two moons on the dial, one painted over."},
+		{"ladder", "Lookout", "Ladder up, hold it steady.", finishPerfect(100), Reward{Gold: 150, Scrap: 4}, "Second moon, sold by a bird, page left empty."},
 	},
 	{
-		{"stayed", "Smith", "I left the works, and she stayed.", winRuns(1, "fire"), Reward{Gold: 40, Shards: 1}, "I am glad that she is still warm."},
-		{"noise", "Smith", "Her little ones follow noise like mine does.", beatFoes(20, "fire"), Reward{Scrap: 3, Shards: 1}, "The baby laughed when I told it about them."},
-		{"lid", "Smith", "I need a clean edge for the lid I make her.", finishPerfect(60), Reward{Scrap: 6}, "My hands still remember her size."},
-		{"hum", "Smith", "I cannot hear her hum over the loud ones.", stopMoves(10), Reward{Gold: 120, Scrap: 4}, "It is the tune I always hum to the baby."},
+		{"stayed", "Smith", "I left the works, she stayed.", winRuns(1, "fire"), Reward{Gold: 40, Shards: 1}, "Still warm, is she, good."},
+		{"noise", "Smith", "Her little ones follow noise, same as mine.", beatFoes(20, "fire"), Reward{Scrap: 3, Shards: 1}, "Told baby about them, got a laugh."},
+		{"lid", "Smith", "Making her a lid, need a clean edge.", finishPerfect(60), Reward{Scrap: 6}, "Hands still know her size."},
+		{"hum", "Smith", "Can't hear her hum over the loud ones.", stopMoves(10), Reward{Gold: 120, Scrap: 4}, "Same tune I hum to baby."},
 	},
 	{
-		{"candles", "Trader", "Do these candles really come from a castle?", beatFoes(15, "ritual"), Reward{Gold: 60, Shards: 1}, "I will call the chapel with no roof a castle."},
-		{"green", "Trader", "Is it as green down there as I tell people?", winRuns(1, "wild"), Reward{Supplies: 4, Shards: 1}, "If it is greener, I have to start over."},
-		{"button", "Trader", "Find the coat whose button I was paid with.", beatFoes(20, "neon"), Reward{Gold: 100, Shards: 1}, "The teal coat bought two bowls and took only one."},
-		{"enormous", "Trader", "Make it safe enough for me to go myself.", beatFoes(40, ""), Reward{Gold: 100, Supplies: 5}, "I went down one ladder, and it was enormous."},
+		{"candles", "Trader", "Are my castle candles really from a castle?", beatFoes(15, "ritual"), Reward{Gold: 60, Shards: 1}, "A chapel with no roof, I'll call it a castle."},
+		{"green", "Trader", "I sell it as very green, go and check.", winRuns(1, "wild"), Reward{Supplies: 4, Shards: 1}, "Greener than I said, so I'll raise the price."},
+		{"button", "Trader", "I was paid with a button, find me its coat.", beatFoes(20, "neon"), Reward{Gold: 100, Shards: 1}, "The teal coat paid twice and ate once."},
+		{"enormous", "Trader", "Make it safe, I want to go there myself.", beatFoes(40, ""), Reward{Gold: 100, Supplies: 5}, "One whole ladder down I went, it was enormous."},
 	},
 }
 
@@ -896,10 +896,10 @@ var allAreas = slices.Concat(homeAreas, depotAreas, augustAreas, roundsAreas, ba
 var homeAreas = []Area{
 	{Set: setByID("basic"), Teaches: Poison, Supplies: 0, Rank: 1, Stages: 8, Gold: 5, Words: []string{
 		"Ship: That door is my hatch, it fell on her meadow.",
-		"Locust: I found it, so it is my door now.",
-		"Locust: Behind it is an even bigger meadow.",
-		"Tau: Behind it is my ship, and it needs a door.",
-		"Locust: Then you have to win it from me.",
+		"Locust: Finders keepers, it's my door now.",
+		"Locust: And guess what's behind it, a bigger meadow.",
+		"Tau: My ship's behind it, and it needs that door.",
+		"Locust: Then try and take it off me.",
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Locust")},
 		{"perfects", perfectsInARow(5)},
@@ -909,10 +909,10 @@ var homeAreas = []Area{
 	}},
 	{Set: setByID("fire"), Cold: 30, Supplies: 2, Rank: 2, Stages: 10, Gold: 8, Words: []string{
 		"Ship: The fire inside her is my hearth.",
-		"Foundry Mother: It fell down my chimney.",
+		"Foundry Mother: Down my chimney it came, little one.",
 		"Foundry Mother: Now it keeps my little ones warm.",
-		"Tau: Without it my ship cannot fly.",
-		"Foundry Mother: Then you must get past me.",
+		"Tau: I'm sorry, my ship can't fly without it.",
+		"Foundry Mother: Past me first, and eat something.",
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Foundry Mother")},
 		{"burn", foeHas(5, Burn, "Burn")},
@@ -922,10 +922,10 @@ var homeAreas = []Area{
 	}},
 	{Set: setByID("wild"), Teaches: Rage, Supplies: 2, Rank: 2, Stages: 10, Gold: 8, Words: []string{
 		"Ship: She has swallowed my scanner.",
-		"Mantis: Now I smell the whole jungle, all night long.",
+		"Mantis: With it I smell the whole jungle at night.",
 		"Mantis: Nobody sneaks up on me with it.",
-		"Tau: Without it my ship flies blind.",
-		"Mantis: A big bird wanted it too, and I said no.",
+		"Tau: My ship can't see a thing without it.",
+		"Mantis: A big bird asked too, he stank of coins.",
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Mantis")},
 		{"wolves", heroHas(2, Ally, "Helpers")},
@@ -936,9 +936,9 @@ var homeAreas = []Area{
 	{Set: setByID("ritual"), Teaches: Ally, Supplies: 4, Rank: 3, Stages: 12, Gold: 12, Guests: []EnemyKind{kindOf("wild", "spider").strong(18)}, Words: []string{
 		"Ship: Those are the bunks from my cabin.",
 		"Lich: My dead had no bed for a hundred years.",
-		"Lich: Now they stand in line to lie down once.",
-		"Tau: I would like to lie down too.",
-		"Lich: Then beat me and skip the line.",
+		"Lich: Now they queue to lie down, just once.",
+		"Tau: I'd like to lie down too, please.",
+		"Lich: Then defeat me, sir, and skip the queue.",
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Lich")},
 		{"perfects", perfectsInARow(12)},
@@ -948,10 +948,10 @@ var homeAreas = []Area{
 	}},
 	{Set: setByID("clockwork"), Supplies: 5, Rank: 4, Stages: 12, Gold: 14, Guests: []EnemyKind{kindOf("fire", "bellows").strong(27)}, Words: []string{
 		"Ship: My engine is stuck in his big clock.",
-		"The Timekeeper: The clock struck and things fell.",
+		"The Timekeeper: It struck twelve, and things fell.",
 		"The Timekeeper: So I stopped it with your engine.",
-		"Tau: Those things were parts of my ship.",
-		"The Timekeeper: Nothing falls while I hold it.",
+		"Tau: Those things were bits of my ship.",
+		"The Timekeeper: It is 11:59 now, and nothing falls.",
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("The Timekeeper")},
 		{"perfects", perfectsInARow(14)},
@@ -961,10 +961,10 @@ var homeAreas = []Area{
 	}},
 	{Set: setByID("neon"), Teaches: Cracked, Supplies: 6, Rank: 5, Stages: 12, Gold: 16, Guests: []EnemyKind{kindOf("clockwork", "windup").strong(20)}, Words: []string{
 		"Ship: My core lights every sign in this street.",
-		"Mainframe: Somebody left it at our door in the rain.",
-		"Mainframe: Without it we sit in the dark.",
-		"Tau: Without it my ship stays on the ground.",
-		"Mainframe: Then one of us loses the light tonight.",
+		"Mainframe: Item found at our door, in the rain.",
+		"Mainframe: Without it, all signs go dark.",
+		"Tau: And without it my ship can't take off.",
+		"Mainframe: Then one of us goes dark tonight.",
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Mainframe")},
 		{"counter", movesInARow(150)},
@@ -973,11 +973,11 @@ var homeAreas = []Area{
 		{"set", winWithSet("neon")},
 	}},
 	{Set: setByID("shadow"), Opening: mayorOpening, After: "dawn", Supplies: 6, Stages: 12, Gold: 17, Guests: []EnemyKind{kindOf("neon", "scrapcat").strong(30)}, Words: []string{
-		"Night Mayor: You ring very late, or very early.",
+		"Night Mayor: You ring very late... or very early.",
 		"Riva: You cut up our cloak and rent it out.",
-		"Night Mayor: A night for everyone who cannot sleep.",
-		"Tau: The Baron finds our ship without it.",
-		"Night Mayor: Then he must find it, my town needs rest.",
+		"Night Mayor: One night each, for all who lie awake...",
+		"Tau: I'm sorry, the Baron finds our ship without it.",
+		"Night Mayor: Then he finds it... my town needs rest.",
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Night Mayor")},
 		{"unhurt", unhurtFight()},
@@ -986,11 +986,11 @@ var homeAreas = []Area{
 		{"set", winWithSet("shadow")},
 	}},
 	{Set: setByID("illusion"), Opening: sixOpening, Parts: 7, Quest: "thieves", Supplies: 7, Stages: 12, Gold: 18, Guests: []EnemyKind{kindOf("clockwork", "windup").strong(21)}, Words: []string{
-		"Ringmaster: Five of us stand here, and one is real.",
+		"Ringmaster: Behold! Five of us, and one is real!",
 		"Tau: Our projector made the other four.",
-		"Ringmaster: It also remembers which one I am.",
-		"Riva: So look it up and give it back.",
-		"Ringmaster: I am afraid that it is not me.",
+		"Ringmaster: It's the only one who knows which I am!",
+		"Riva: Look it up, then give it back.",
+		"Ringmaster: I'm afraid it isn't me.",
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Ringmaster")},
 		{"hit", hitFor(130)},
@@ -999,7 +999,7 @@ var homeAreas = []Area{
 		{"set", winWithSet("illusion")},
 	}},
 	{Set: setByID("mesmer"), Opening: ariaOpening, Parts: 8, Quest: "laughter", Supplies: 7, Stages: 12, Gold: 19, Guests: []EnemyKind{kindOf("ritual", "phantom").strong(24)}, Words: []string{
-		"The Diva: Tonight I sing until somebody stops me.",
+		"The Diva: Tonight I sing until you stop me, darling.",
 		"Tau: You sing with the voice of our ship.",
 		"The Diva: Mine is forbidden, so what else is left?",
 		"Riva: Yours, it was never gone.",
@@ -1013,14 +1013,14 @@ var homeAreas = []Area{
 	}},
 	{Set: setByID("forest"), After: "hush", Supplies: 7, Stages: 10, Gold: 20, Guests: []EnemyKind{kindOf("wild", "spider").strong(27)}, Hails: []string{
 		"Sporecap: Wipe your feet, this forest is new.",
-		"Riva: It grew out of our ship.",
+		"Riva: It's new because it grew out of our ship.",
 		"Sporecap: Then you should know where the mat is.",
 	}, Words: []string{
 		"Ship: My garden fell here and became a forest.",
-		"Old Stag: I lay alone on the sea floor for years.",
+		"Old Stag: I lay down here alone, for so many years.",
 		"Old Stag: Now I have roots, leaves and company.",
-		"Riva: We take the garden, and every tree can stay.",
-		"Old Stag: That is what people say before they dig.",
+		"Riva: We only need the garden, your trees can stay.",
+		"Old Stag: That is what they say, before they dig.",
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Old Stag")},
 		{"light", perfectsAtHighTide(20)},
@@ -1030,14 +1030,14 @@ var homeAreas = []Area{
 	}},
 	{Set: setByID("earth"), Parts: 10, Quest: "nets", Supplies: 7, Stages: 10, Gold: 21, Guests: []EnemyKind{kindOf("wild", "troll").strong(30)}, Hails: []string{
 		"Pebbler: Halt, you are standing in my collection.",
-		"Tau: These are all the same stone.",
+		"Tau: Sorry, aren't these all the same stone?",
 		"Pebbler: A thief would say exactly that.",
 	}, Words: []string{
 		"Ship: My keel is the arm of that crane.",
-		"Quarry King: I dig harbours, so the sea comes back.",
+		"Quarry King: I dig harbours, then the sea comes back.",
 		"Quarry King: With this arm I dig twice as fast.",
-		"Tau: You have forty-one harbours already.",
-		"Quarry King: Then the next one must be right.",
+		"Tau: But you've got forty-one harbours.",
+		"Quarry King: Then the forty-second will be right.",
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Quarry King")},
 		{"heavy", bigHitsAtLowTide(12)},
@@ -1047,12 +1047,12 @@ var homeAreas = []Area{
 	}},
 	{Set: setByID("frost"), Teaches: Slow, Parts: 11, Quest: "dinner", Supplies: 8, Stages: 12, Gold: 22, Hails: []string{
 		"Ice Fisher: Not so loud, something is biting.",
-		"Tau: What do you catch here?",
+		"Tau: What do you catch here, if anything?",
 		"Ice Fisher: Boots, but only left ones.",
 	}, Words: []string{
 		"Ship: My cooling froze the last water of this sea.",
 		"Lake Queen: This is our last water, my ice guards it.",
-		"Riva: Our ship runs too hot without the cooling.",
+		"Riva: Our ship's been boiling without that.",
 		"Tau: We fried an egg on the stairs.",
 		"Lake Queen: Then I must ask you to leave, politely.",
 	}, Challenges: []Challenge{
@@ -1065,12 +1065,12 @@ var homeAreas = []Area{
 	{Set: setByID("storm"), Parts: 12, Quest: "ferry", Supplies: 8, Stages: 12, Gold: 23, Guests: []EnemyKind{kindOf("basic", "blue_hopper").strong(rainPower)}, Hails: []string{
 		"Deckhand: All aboard, we sail when the sea is back.",
 		"Riva: And if it never comes back?",
-		"Deckhand: Then we are only very early.",
+		"Deckhand: Then we're just very early.",
 	}, Words: []string{
 		"Ship: My antenna sits on top of his mast.",
-		"Old Captain: I hear the lost sea in it at night.",
-		"Old Captain: Without it I would never hear it again.",
-		"Tau: Without it our ship hears nobody.",
+		"Old Captain: Nights, I hear the lost sea in it.",
+		"Old Captain: Take it, and I'd never hear her again.",
+		"Tau: But our ship can't hear anybody.",
 		"> Take it off",
 		"Old Captain: Show me what my scarf has learned.",
 	}, Challenges: []Challenge{
@@ -1085,9 +1085,9 @@ var homeAreas = []Area{
 	}, Words: []string{
 		"Riva: He cut out the meadow and rolled it up.",
 		"Tau: You sound almost impressed.",
-		"Riva: It is a very tidy roll.",
-		"The Surveyor: The Claimant wants exact numbers.",
-		"The Surveyor: Nobody gets it until I measured it.",
+		"Riva: It's a very tidy roll.",
+		"The Surveyor: The Claimant wants it to 3 decimals.",
+		"The Surveyor: Hands off until I am done, in 9 years.",
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Surveyor")},
 		{"objection", liftRules(8)},
@@ -1098,11 +1098,11 @@ var homeAreas = []Area{
 	{Set: setByID("alley"), After: "square", Quest: "shade", Supplies: 8, Stages: 10, Gold: 25, Rules: []Rule{NoRepeats}, Opening: alleyOpening, Guests: []EnemyKind{
 		kindOf("neon", "scrapcat").strong(30), kindOf("neon", "patchwork").strong(30), kindOf("neon", "doorman").strong(21),
 	}, Words: []string{
-		"Riva: She took all the red out of the city.",
-		"Miss Beige: People used to laugh at my colours.",
-		"Miss Beige: When all is beige, nobody is laughed at.",
-		"Tau: Nobody laughs at anything anymore.",
-		"Miss Beige: Your scarf is the last red, hand it over.",
+		"Riva: She's taken all the red out of the city.",
+		"Miss Beige: People laughed at my colours, you know.",
+		"Miss Beige: Beige is so restful, nobody laughs at it.",
+		"Tau: Nobody laughs at anything any more.",
+		"Miss Beige: The last red, how brave. Hand it over.",
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Miss Beige")},
 		{"twice", withoutBounce("Miss Beige")},
@@ -1114,13 +1114,13 @@ var homeAreas = []Area{
 		kindOf("square", "clip"), kindOf("alley", "paper_stack"), kindOf("clockwork", "polisher").strong(30), kindOf("illusion", "ticket_man").strong(22),
 	}, Hails: []string{
 		"Water Cooler: Have you heard about the Archivist?",
-		"Riva: No, and we are in a hurry.",
+		"Riva: No, and we're in a hurry.",
 		"Water Cooler: He eats lunch with the cabinets.",
 	}, Words: []string{
-		"Riva: Without his file they cannot call our number.",
-		"Tau: You have gone very quiet.",
-		"Riva: Let us just get the file.",
-		"The Archivist: Something went missing here once.",
+		"Riva: No file, and they can't call our number.",
+		"Tau: You've gone very quiet.",
+		"Riva: Let's just get the file.",
+		"The Archivist: Awful business, a file went missing.",
 		"The Archivist: Since then no paper leaves this room.",
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Archivist")},
@@ -1143,41 +1143,41 @@ var (
 // finds are what the bosses give back, in the order of the areas. Those of the first world
 // open by rank, so every clue has to make sense on its own.
 var finds = slices.Concat([]Part{
-	{Key: "hatch", Area: "basic", Name: "Hatch", Clue: "It was unlocked from inside, and not by you.",
-		Speaker: "Locust", Line: "Take it, but let me look out sometimes."},
+	{Key: "hatch", Area: "basic", Name: "Hatch", Clue: "Somebody else unlocked this hatch from inside.",
+		Speaker: "Locust", Line: "Fine, but I get to look out of my door."},
 	{Key: "hearth", Area: "fire", Name: "Hearth", Clue: "You live alone, but two bowls were used.",
-		Speaker: "Foundry Mother", Line: "Leave us one flame, then take it."},
+		Speaker: "Foundry Mother", Line: "Take it, little one, but leave us a flame."},
 	{Key: "scanner", Area: "wild", Name: "Scanner", Clue: "A second trail leads away from your ship.",
-		Speaker: "Mantis", Line: "Now it is quiet, and I can sleep."},
-	{Key: "bunks", Area: "ritual", Name: "Bunks", Clue: "One bunk is yours, and somebody sleeps in the other.",
+		Speaker: "Mantis", Line: "Quiet at last, now my nose can sleep."},
+	{Key: "bunks", Area: "ritual", Name: "Bunks", Clue: "Somebody has been sleeping in the second bunk.",
 		Speaker: "Ship", Line: "I would rather not say who sleeps there.",
 		Log: "Log: Case 400 ended without a winner."},
-	{Key: "engine", Area: "clockwork", Name: "Engine", Clue: "Nobody shot us down, somebody loosened every part.",
-		Speaker: "The Timekeeper", Line: "It struck twelve and nothing fell."},
-	{Key: "core", Area: "neon", Name: "Core", Clue: "The other champion carried it here, gently.",
-		Speaker: "Mainframe", Line: "The masked one is on the tower roof."},
+	{Key: "engine", Area: "clockwork", Name: "Engine", Clue: "Somebody had loosened every single part.",
+		Speaker: "The Timekeeper", Line: "It is 12:01, and nothing fell."},
+	{Key: "core", Area: "neon", Name: "Core", Clue: "The other champion carried it here very gently.",
+		Speaker: "Mainframe", Line: "We saw the masked one on the tower roof."},
 	{Key: "cloak", Area: "shadow", Name: "Cloak", Clue: "One guest rented a night after most cases.",
-		Speaker: "Night Mayor", Line: "I gave everyone eight hours except me.",
+		Speaker: "Night Mayor", Line: "I gave everyone eight hours... except me.",
 	},
 	{Key: "projector", Area: "illusion", Name: "Projector", Clue: "One person wore the costumes of all 399 foes.",
-		Speaker: "Ringmaster", Line: "That hurt, so I must be the real one.",
+		Speaker: "Ringmaster", Line: "Ouch! Then I must be the real one!",
 		Log: "Log: One ticket without a destination."},
 	{Key: "voice", Area: "mesmer", Name: "Voice", Clue: "The voice of your ship sings: I knew them both.",
 		Speaker: "Ship", Line: "I told each of you that you were alone."},
 	{Key: "garden", Area: "forest", Name: "Garden", Clue: "Cut into the garden bench: For the next one in red.",
-		Speaker: "Old Stag", Line: "You kept your word, every tree stands."},
+		Speaker: "Old Stag", Line: "All my trees, still here, as you said."},
 	{Key: "keel", Area: "earth", Name: "Keel", Clue: "Cut into the keel: Hung up the scarf and went to sea.",
-		Speaker: "Quarry King", Line: "Nobody ever told me to stop."},
+		Speaker: "Quarry King", Line: "Forty-one harbours, and nobody told me to stop."},
 	{Key: "cooling", Area: "frost", Name: "Cooling", Clue: "On her side: The captain waits on the highest mast.",
 		Speaker: "Lake Queen", Line: "May I rock a little when the ice melts?"},
 	{Key: "antenna", Area: "storm", Name: "Antenna", Clue: "The antenna picks up waves from very far away.",
 		Speaker: "Old Captain", Line: "You were very good that day."},
 	{Key: "meadow", Area: "square", Name: "Meadow", Clue: "On the plan: Champion of the Claimant is Another.",
-		Speaker: "The Surveyor", Line: "I have been measuring for eleven years."},
+		Speaker: "The Surveyor", Line: "11 years and 4 months I have been measuring."},
 	{Key: "red", Area: "alley", Name: "Red", Clue: "On the bucket: A champion who will not fight pays.",
-		Speaker: "Miss Beige", Line: "Nobody laughs at you when you are beige."},
+		Speaker: "Miss Beige", Line: "Nobody laughs at beige, dear."},
 	{Key: "file", Area: "office", Name: "File", Clue: "Page 13, the fee: This page has been removed.",
-		Speaker: "The Archivist", Line: "I had it in my left cheek, it is a bit damp."},
+		Speaker: "The Archivist", Line: "So sorry, it was in my left cheek, it's damp."},
 }, depotFinds, augustFinds, roundsFinds, bayFinds, picnicFinds, guffawFinds, houseFinds, postFinds, yesterdayFinds, shelfFinds, evenFinds)
 
 // Parts are those of them that the ship needs.
@@ -1206,31 +1206,31 @@ const prologueKey = "prologue/2"
 
 // prologue is what a new player sees first.
 var prologue = []Slide{
-	{Key: "case", Lines: []string{"When two sides quarrel, they do not go to war.", "Each sends one champion, and the winner is right."}},
-	{Key: "tiebreaker", Lines: []string{"You are Tau, and you fight such cases for a living.", "This is your 400th fight, so it is called Case 400."}},
-	{Key: "gong", Lines: []string{"This time the other champion refuses to fight.", "A gong sounds, and your ship falls apart."}},
+	{Key: "case", Lines: []string{"When two sides quarrel, each sends a champion.", "Whoever wins the fight is in the right."}},
+	{Key: "tiebreaker", Lines: []string{"You are Tau, a champion for hire.", "Today is your 400th fight, known as Case 400."}},
+	{Key: "gong", Lines: []string{"This time the other champion refuses to fight.", "A gong sounds, and your ship comes apart around you."}},
 	{Key: "landing", Lines: []string{"Ship: Good morning Tau, thirteen parts are missing.", "Ship: Six fell down here, with those I can fly."}},
 	{Key: "carried", Lines: []string{"Ship: People found them and use them already.", "Ship: A fight decides who keeps a part."}},
 }
 
 // visits are how the hero gets to know the foe of the finale, long before it.
 var visits = []Scene{
-	{Key: "visit", Parts: 3, Slides: []Slide{{Key: "visit", Lines: []string{"Baron Magpie: I would love to auction this ship.", "Ship: We are broken, not for sale."}}}},
+	{Key: "visit", Parts: 3, Slides: []Slide{{Key: "visit", Lines: []string{"Baron Magpie: Lovely wreck, shall we start at ten?", "Ship: We are broken, not for sale."}}}},
 	{Key: "shadow", Parts: 5, Slides: []Slide{{Key: "shadow", Lines: []string{"Baron Magpie: One more part and it flies, then I sell."}}}},
-	{Key: "parked", Parts: 7, Slides: []Slide{{Key: "parked", Lines: []string{"Ship: I will park here, my shadow is dark enough.", "Night Mayor: Then even I can sleep for once."}}}},
+	{Key: "parked", Parts: 7, Slides: []Slide{{Key: "parked", Lines: []string{"Ship: I will park here, my shadow is dark enough.", "Night Mayor: Oh good, then even I might sleep."}}}},
 	{Key: "tucked", Parts: 7, Slides: []Slide{
-		{Key: "tucked", Lines: []string{"Somebody in slippers tucks the Mayor in.", "She puts his snoring in a jar and takes it."}},
-		{Key: "coat", Lines: []string{"Riva: My old coat was always too long for me.", "Riva: Please do not ask about the shoulder."}},
-		{Key: "breakfast", Lines: []string{"Riva: You start things and I finish them."}},
+		{Key: "tucked", Lines: []string{"Somebody in slippers tucks the Mayor in.", "She takes his snoring home in a jar."}},
+		{Key: "coat", Lines: []string{"Riva: My old coat was always too long for me.", "Riva: And don't ask about the shoulder."}},
+		{Key: "breakfast", Lines: []string{"Riva: You start things, I finish them."}},
 	}},
 	{Key: "steps", Parts: 8, Slides: []Slide{
-		{Key: "daybreak", Lines: []string{"Ringmaster: This dagger never had a reflection.", "Ringmaster: Come back and I will teach you my mirrors."}},
-		{Key: "wheel", Lines: []string{"Tau: All my 399 opponents were you.", "Riva: It was always me, even with the horns."}},
-		{Key: "wheel", Lines: []string{"Tau: Did the ship know?", "Riva: Its voice is at the opera, let us ask it."}},
-		{Key: "steps", Lines: []string{"Madame Hush: Such loud steps, dear, may I have them?", "Riva: So she is the one who takes the sounds."}},
+		{Key: "daybreak", Lines: []string{"Ringmaster: This dagger never had a reflection!", "Ringmaster: Come back, and I teach you my mirrors!"}},
+		{Key: "wheel", Lines: []string{"Tau: All my 399 opponents were you.", "Riva: Always me, even with the horns."}},
+		{Key: "wheel", Lines: []string{"Tau: Did the ship know?", "Riva: Its voice is at the opera, let's ask it."}},
+		{Key: "steps", Lines: []string{"Madame Hush: Such loud steps, dear, may I have them?", "Riva: So she's the one taking the sounds."}},
 	}},
 	{Key: "bunks", Parts: 9, Slides: []Slide{
-		{Key: "encore", Lines: []string{"The Diva: The ship may talk by day, I sing at night.", "The Diva: Come back and I will teach you silence."}},
+		{Key: "encore", Lines: []string{"The Diva: Let the ship have days, I sing at night.", "The Diva: Come back, darling, and learn silence."}},
 		{Key: "costume", Lines: []string{"The Diva: Riva beat you in this one, in Case 212.", "Ship: I am sorry that I made you strangers."}},
 		{Key: "jars", Lines: []string{"Behind the stage every stolen sound sits in a jar.", "On each label: Property of Madame Hush."}},
 	}},
@@ -1239,13 +1239,13 @@ var visits = []Scene{
 		{Key: "bench", Lines: []string{"Riva: Did you ever read what you won?", "Tau: It said: water, assorted."}},
 	}},
 	{Key: "deep", Parts: 11, Tells: quarrel.Key, Slides: slices.Concat([]Slide{
-		{Key: "deep", Lines: []string{"Quarry King: Is it deep enough?", "Tau: It is deep enough."}},
+		{Key: "deep", Lines: []string{"Quarry King: Is it deep enough?", "Tau: It's deep enough."}},
 		{Key: "deep", Lines: []string{"Quarry King: Is this how you sit down?", "Ship: I lie still now, so your loadouts stay sorted."}},
-		{Key: "gulls", Lines: []string{"Admiral Puddle: Somebody here is hiding a cup of tea."}},
+		{Key: "gulls", Lines: []string{"Admiral Puddle: Crew, I smell tea, search the place."}},
 	}, quarrel.Slides)},
 	oneEvening,
 	{Key: chairs, Parts: 13, Tells: promise.Key, Slides: slices.Concat([]Slide{
-		{Key: "nest", Lines: []string{"Old Captain: You bowed like that in Case 288, too."}, Button: "Say it"},
+		{Key: "nest", Lines: []string{"Old Captain: Case 288, you bowed just like that."}, Button: "Say it"},
 		{Key: "nest", Lines: []string{"Tau: I won your sea for somebody else.", "Old Captain: You were very good that day."}},
 		{Key: "nest", Lines: []string{"Tau: I never asked what the case was about.", "Old Captain: I never asked either, so I stopped."}},
 		{Key: "halves", Lines: []string{"Two halves of red cloth fit together at the cut.", "Old Captain: It was one scarf when I wore it."}},
@@ -1333,30 +1333,30 @@ var evenings = append([]lineOfDay{
 	{Key: "act1_floor", World: "green", Lines: []string{"Tau: Does the floor always creak at three?", "Ship: Only when somebody walks on it."}, When: (*Profile).alone},
 	{Key: "act1_fly", World: "green", Lines: []string{"Tau: Where would you like to fly first?", "Ship: Anywhere, as long as we all fit in."}, When: (*Profile).alone},
 	{Key: "act2_clock", World: "dusk", Lines: []string{"Ship: My clock says that it is night now.", "Tau: The window says that it is still seven."}},
-	{Key: "act2_pot", World: "dusk", Lines: []string{"Tau: Why do you sleep with a pot?", "Riva: It is a very loud pot."}},
-	{Key: "pancakes", World: "dusk", Lines: []string{"Riva: Pancakes from the harbour, one is bitten."}, Picture: "pancakes"},
-	{Key: "act2_curtains", World: "dusk", Lines: []string{"Tau: Since when do we have curtains?", "Riva: Since I moved in, so for quite a while."}},
+	{Key: "act2_pot", World: "dusk", Lines: []string{"Tau: Why do you sleep with a pot?", "Riva: It's a very loud pot."}},
+	{Key: "pancakes", World: "dusk", Lines: []string{"Riva: Pancakes from the harbour, one's been bitten."}, Picture: "pancakes"},
+	{Key: "act2_curtains", World: "dusk", Lines: []string{"Tau: Since when do we have curtains?", "Riva: Since I moved in, so for ages."}},
 	{Key: "act2_voice", World: "dusk", Lines: []string{"Ship: I can say good night out loud again.", "Riva: You may also whisper it."}, When: since("mesmer")},
-	{Key: "act2_patches", World: "dusk", Lines: []string{"Tau: This coat has eleven patches.", "Riva: Somebody had a very good aim."}, When: told("tucked")},
-	{Key: "act2_bread", World: "dusk", Lines: []string{"Riva: The bread is the loudest thing in town.", "Tau: Then I will chew politely."}},
+	{Key: "act2_patches", World: "dusk", Lines: []string{"Tau: This coat has eleven patches.", "Riva: Your opponents had a very good aim."}, When: told("tucked")},
+	{Key: "act2_bread", World: "dusk", Lines: []string{"Riva: The bread is the loudest thing in town.", "Tau: Then I'll chew politely."}},
 	{Key: "act2_ghost", World: "dusk", Lines: []string{"Tau: Which costume was the worst one?", "Riva: The ghost, I kept sneezing in the sheet."}, When: told("steps")},
-	{Key: "act2_yawn", World: "dusk", Lines: []string{"Riva: You yawned at me once, in Case 90.", "Tau: I am sorry, was it a good case?"}, When: told("steps")},
+	{Key: "act2_yawn", World: "dusk", Lines: []string{"Riva: You yawned at me once, in Case 90.", "Tau: I'm sorry, was it a good case?"}, When: told("steps")},
 	{Key: "act2_snore", World: "dusk", Lines: []string{"Riva: You snore in three voices.", "Tau: Which one is the best?"}},
-	{Key: "act2_tap", World: "dusk", Lines: []string{"Tau: The tap was not broken.", "Riva: Now it is even less broken."}},
+	{Key: "act2_tap", World: "dusk", Lines: []string{"Tau: The tap wasn't broken.", "Riva: Now it's even less broken."}},
 	{Key: "act2_harbour", World: "dusk", Lines: []string{"Tau: I said yes to the whole harbour today.", "Riva: Then tomorrow will be a long day."}},
-	{Key: "act2_sewing", World: "dusk", Lines: []string{"Tau: Who taught you to sew?", "Riva: Somebody kept tearing my coats."}},
+	{Key: "act2_sewing", World: "dusk", Lines: []string{"Tau: Who taught you to sew?", "Riva: You did, you kept tearing my coats."}},
 	{Key: "act3_receipt", World: "low", Lines: []string{"Riva: He gave me a receipt for the soup.", "Tau: Is it at least a tidy one?"}},
 	{Key: "act3_middle", World: "low", Lines: []string{"Tau: The pot is exactly in the middle now.", "Riva: I measured it twice."}, When: told(promise.Key), Picture: "promise"},
 	{Key: "lawn", World: "low", Lines: []string{"Riva: Pia swam three lengths of the lawn today."}},
 	{Key: "act3_caseone", World: "low", Lines: []string{"Tau: Did the captain have a Case 1 as well?", "Ship: Every champion starts again at Case 1."}, When: since("storm")},
-	{Key: "act3_bow", World: "low", Lines: []string{"Tau: I always bow before a fight.", "Riva: That was always my favourite part."}},
-	{Key: "act3_tree", World: "low", Lines: []string{"Tau: It followed me home.", "Riva: Trees do not follow people, Tau."}, When: since("forest")},
+	{Key: "act3_bow", World: "low", Lines: []string{"Tau: I always bow before a fight.", "Riva: That was always my favourite bit."}},
+	{Key: "act3_tree", World: "low", Lines: []string{"Tau: It followed me home.", "Riva: Trees don't follow people, Tau."}, When: since("forest")},
 	{Key: "act3_float", World: "low", Lines: []string{"Tau: My soup is floating above the bowl.", "Riva: Then hold the bowl higher."}},
 	{Key: "fish", World: "low", Lines: []string{"Riva: The Keeper lent us a blanket, it smells of fish."}},
-	{Key: "act3_ladder", World: "low", Lines: []string{"Riva: I mended the ladder of the lighthouse.", "Tau: Was it broken?"}},
+	{Key: "act3_ladder", World: "low", Lines: []string{"Riva: Fixed the ladder of the lighthouse.", "Tau: Was it broken?"}},
 	{Key: "act3_hat", World: "low", Lines: []string{"Tau: How long do I have to keep this on?", "Riva: Hats are polite, so for a while."}, When: until("storm")},
 	{Key: "act3_jersey", World: "low", Lines: []string{"Riva: Your jersey crackles when you laugh.", "Tau: Then we save on candles."}},
-	{Key: "act3_gull", World: "low", Lines: []string{"Riva: A gull is counting our cups.", "Tau: Is it any good at it?"}},
+	{Key: "act3_gull", World: "low", Lines: []string{"Riva: A gull's been counting our cups.", "Tau: Is it any good at it?"}},
 	{Key: "act3_boot", World: "low", Lines: []string{"Tau: The tide took my left boot again.", "Riva: It always brings it back by noon."}},
 	{Key: "act3_eggs", World: "low", Lines: []string{"Ship: I am so warm that the stairs fry eggs.", "Riva: Two for me, please."}, When: until("frost")},
 	{Key: "act3_pebbles", World: "low", Lines: []string{"Riva: There are pebbles in my shoe.", "Tau: I sorted them by size."}},
@@ -1370,7 +1370,7 @@ var evenings = append([]lineOfDay{
 	{Key: "act4_days", World: "case", Lines: []string{"Tau: You made enough soup for a week.", "Riva: Then nobody has to cook tomorrow."}, When: (*Profile).secretive},
 	{Key: "act4_key", World: "case", Lines: []string{"Riva: Where do we keep the spare key?", "Tau: In the pot, as always."}, When: (*Profile).secretive},
 	{Key: "act4_quiet", World: "case", Lines: []string{"Ship: You are both very quiet tonight.", "Riva: I am counting the spoons."}, When: (*Profile).secretive},
-	{Key: "soup", Lines: []string{"Riva: I made soup, and it is mostly successful."}, When: (*Profile).settled, Picture: "breakfast"},
+	{Key: "soup", Lines: []string{"Riva: Made soup, it's mostly a success."}, When: (*Profile).settled, Picture: "breakfast"},
 	{Key: "any_bowl", Lines: []string{"Riva: There is a crack in your bowl.", "Tau: That is how I know it is mine."}, When: (*Profile).settled},
 	{Key: "any_scarf", Lines: []string{"Riva: Your scarf is fraying at one end.", "Tau: So is yours, at the same end."}, When: (*Profile).settled},
 	{Key: "any_wall", Lines: []string{"Riva: I used to have dinner with the wall.", "Tau: Was it a good listener?"}, When: (*Profile).settled},
@@ -1378,14 +1378,14 @@ var evenings = append([]lineOfDay{
 	{Key: "any_side", Lines: []string{"Ship: You two are sitting on the same side.", "Tau: The soup is on this side."}, When: (*Profile).settled},
 	{Key: "any_loaf", Lines: []string{"Riva: You gave our bread away again.", "Tau: They asked so nicely."}, When: (*Profile).settled},
 	{Key: "any_promise", Lines: []string{"Riva: What did you promise them this time?", "Tau: I wrote it down somewhere."}, When: (*Profile).settled},
-	{Key: "any_looking", Lines: []string{"Tau: What are you repairing?", "Riva: Nothing yet, I am only looking."}, When: (*Profile).settled},
+	{Key: "any_looking", Lines: []string{"Tau: What are you repairing?", "Riva: Nothing yet, just looking."}, When: (*Profile).settled},
 	{Key: "any_first", Lines: []string{"Riva: Tell me about your very first case.", "Tau: I won it, and I forgot to ask why."}, When: (*Profile).settled},
-	{Key: "any_light", Lines: []string{"Ship: Somebody left the light on in the hall.", "Riva: It is for whoever gets up first."}, When: (*Profile).settled},
-	{Key: "any_quiet", Lines: []string{"Tau: It is quiet tonight.", "Riva: It is a better quiet than before."}, When: (*Profile).settled},
-	{Key: "any_dumpling", Lines: []string{"Tau: Do you want the last dumpling?", "Riva: I already cut it in half."}, When: (*Profile).settled},
+	{Key: "any_light", Lines: []string{"Ship: Somebody left the light on in the hall.", "Riva: It's for whoever gets up first."}, When: (*Profile).settled},
+	{Key: "any_quiet", Lines: []string{"Tau: It's quiet tonight.", "Riva: It's a better quiet than before."}, When: (*Profile).settled},
+	{Key: "any_dumpling", Lines: []string{"Tau: Do you want the last dumpling?", "Riva: Already cut it in half."}, When: (*Profile).settled},
 	{Key: "any_jar", Lines: []string{"Tau: Can your arm open this jar?", "Riva: It can, but the jar has to ask."}, When: (*Profile).settled},
-	{Key: "any_socks", Lines: []string{"Tau: My socks were not broken.", "Riva: One of them looked a little thoughtful."}, When: (*Profile).settled},
-	{Key: "any_dishes", Lines: []string{"Tau: I will do the dishes today.", "Riva: You said the same on Tuesday."}, When: (*Profile).settled},
+	{Key: "any_socks", Lines: []string{"Tau: My socks were not broken.", "Riva: One of them looked a bit thoughtful."}, When: (*Profile).settled},
+	{Key: "any_dishes", Lines: []string{"Tau: I'll do the dishes today.", "Riva: You said that on Tuesday."}, When: (*Profile).settled},
 }, slices.Concat(evenEvenings, shelfEvenings, yesterdayEvenings, postEvenings, houseEvenings, guffawEvenings, picnicEvenings, augustEvenings, roundsEvenings, bayEvenings)...)
 
 // mornings say where the supplies come from.
@@ -1393,13 +1393,13 @@ var mornings = append([]lineOfDay{
 	{Key: "morning_step", World: "green", Lines: []string{"Ship: Somebody put a basket on the step."}, When: (*Profile).alone},
 	{Key: "morning_hopper", World: "green", Lines: []string{"Ship: The hoppers left something by the hatch."}},
 	{Key: "morning_miller", World: "green", Lines: []string{"Ship: The Miller sent bread up with the wind."}},
-	{Key: "morning_pancakes", World: "dusk", Lines: []string{"Harbour Master: I baked too many pancakes again."}},
+	{Key: "morning_pancakes", World: "dusk", Lines: []string{"Harbour Master: Room service, too many pancakes."}},
 	{Key: "morning_thieves", World: "dusk", Lines: []string{"Ship: The thieves put something in our pockets."}, When: since("shadow")},
 	{Key: "morning_tide", World: "low", Lines: []string{"Keeper: The tide lifted this onto your deck."}},
-	{Key: "morning_lawn", World: "low", Lines: []string{"Swimmer: I found this on the lawn, it is for you."}},
-	{Key: "morning_packed", Lines: []string{"Riva: I was up early, breakfast is packed."}, When: (*Profile).settled},
-	{Key: "morning_clock", Lines: []string{"Riva: I mended a clock, and they paid in food."}, When: (*Profile).settled},
-	{Key: "morning_thanks", Lines: []string{"Tau: Somebody I said yes to says thank you."}},
+	{Key: "morning_lawn", World: "low", Lines: []string{"Swimmer: Found this on the lawn! It's for you!"}},
+	{Key: "morning_packed", Lines: []string{"Riva: Was up early, breakfast's packed."}, When: (*Profile).settled},
+	{Key: "morning_clock", Lines: []string{"Riva: Mended a clock, they paid in food."}, When: (*Profile).settled},
+	{Key: "morning_thanks", Lines: []string{"Tau: A person I said yes to says thank you."}},
 	{Key: "morning_cold", Lines: []string{"Ship: This stood in front of both of your doors."}, Averse: true},
 }, slices.Concat(evenMornings, shelfMornings, yesterdayMornings, postMornings, houseMornings, guffawMornings, picnicMornings, augustMornings, roundsMornings, bayMornings)...)
 
@@ -1428,20 +1428,20 @@ var caseVisits = slices.Concat([]Scene{
 		{Key: "rollout", Lines: []string{"The meadow does not quite fit and lies askew.", "Tau: It looks right to me."}},
 		{Key: "plan", Lines: []string{"Riva: I had to win this world for the Claimant.", "Riva: So I lowered my sword instead."}},
 		{Key: "footprint", Lines: []string{"Inspector Stamp: This foot is not registered."}},
-		{Key: "bunk", Lines: []string{"Riva: Why is there a hopper in my bunk?", "Tau: It asked, and I said yes."}},
+		{Key: "bunk", Lines: []string{"Riva: Why's there a hopper in my bunk?", "Tau: It asked, and I said yes."}},
 		{Key: "bunk", Lines: []string{"Tau: I like it when somebody asks me."}},
 		{Key: "bunk", Lines: []string{"Who sleeps at the window?"}, Button: HeroName, Other: PartnerName, Asks: "window"},
 	}},
 	{Key: "tipped", After: "alley", Slides: []Slide{
 		{Key: "bucket", Lines: []string{"All the red of Midnight is in the last bucket."}, Button: "Tip it over"},
-		{Key: "red", Lines: []string{"The red runs into the lights and over her toes.", "Miss Beige: Oh, I had forgotten how warm that is."}},
-		{Key: "red", Lines: []string{"Riva pulls the note off the bucket.", "Riva: It is a fee I can pay."}},
-		{Key: "owners", Lines: []string{"Inspector Stamp: Is this scarf owned by one or two?", "Tau: Two."}},
-		{Key: "owners", Lines: []string{"Inspector Stamp: There is no form for two."}},
-		{Key: "mended", Lines: []string{"Tau: You mended the good chair.", "Riva: It looked as if it might break one day."}},
+		{Key: "red", Lines: []string{"The red runs into the lights and over her toes.", "Miss Beige: Oh my, I had forgotten how warm it is."}},
+		{Key: "red", Lines: []string{"Riva pulls the note off the bucket.", "Riva: It's a fee I can pay."}},
+		{Key: "owners", Lines: []string{"Inspector Stamp: Owners of this scarf, one or two?", "Tau: Two."}},
+		{Key: "owners", Lines: []string{"Inspector Stamp: No form exists for two."}},
+		{Key: "mended", Lines: []string{"Tau: You mended the good chair.", "Riva: It looked like it might break one day."}},
 	}},
 	{Key: "sandwich", After: "office", Slides: []Slide{
-		{Key: "sandwich", Lines: []string{"What went missing back then was his sandwich.", "The Archivist: Then paper may leave this room again."}},
+		{Key: "sandwich", Lines: []string{"What went missing back then was his sandwich.", "The Archivist: All right, paper may leave again."}},
 		{Key: "page", Lines: []string{"Somebody cut page 13 out very neatly.", "A turquoise thread hangs from the edge."}},
 		{Key: "stove", Lines: []string{"Tau: What was on page 13?", "Riva: Soup recipes, mostly."}},
 		{Key: "stove", Lines: []string{"Tau: Can we cook one of them?", "Riva: I would like that very much."}},
@@ -1452,22 +1452,22 @@ var caseVisits = slices.Concat([]Scene{
 var (
 	mayorOpening = Scene{Key: "mayor", Slides: []Slide{
 		{Key: "mayor", Lines: []string{"Ship: My cloak can make a whole ship vanish.", "Ship: The Night Mayor cuts it into nights for rent."}},
-		{Key: "mayor", Lines: []string{"Night Mayor: Without it nobody here can sleep.", "Tau: Without it the Baron finds our ship again."}},
+		{Key: "mayor", Lines: []string{"Night Mayor: Without it we all lie awake, me first.", "Tau: But without it the Baron finds our ship."}},
 	}}
 	sixOpening = Scene{Key: "six", Tells: whomToShow.Key, Slides: slices.Concat([]Slide{
 		{Key: "six", Lines: []string{"Ship: My projector can show any person you miss.", "Ship: The Ringmaster has five copies of himself now."}},
-		{Key: "six", Lines: []string{"Ringmaster: I keep it until I know who of us is real."}},
+		{Key: "six", Lines: []string{"Ringmaster: It stays until we know which me is real!"}},
 	}, whomToShow.Slides)}
 	ariaOpening = Scene{Key: "aria", Slides: []Slide{
 		{Key: "aria", Lines: []string{"Ship: My real voice fell into the opera.", "Ship: The Diva sings with it every evening."}},
 		{Key: "aria", Lines: []string{"The Diva: A neighbour wanted quiet after ten.", "The Diva: You fought for us in Case 212 and lost."}},
-		{Key: "aria", Lines: []string{"The Diva: My own voice has been forbidden since.", "The Diva: This voice is not mine, so I may use it."}},
+		{Key: "aria", Lines: []string{"The Diva: My own voice has been forbidden since.", "The Diva: This voice is borrowed, so it may sing."}},
 	}}
 )
 
 var (
 	squareOpening = Scene{Key: "suitcases", Slides: []Slide{
-		{Key: "suitcases", Lines: []string{"Riva: They cut a square out of Green Meadow.", "Hopper: We are packed and wait for our grass."}},
+		{Key: "suitcases", Lines: []string{"Riva: They cut a square out of Green Meadow.", "Hopper: We're all packed, we just need the grass."}},
 	}}
 	alleyOpening = Scene{Key: "grey", Slides: []Slide{
 		{Key: "grey", Lines: []string{"Riva: They took the red out of Midnight.", "Patchwork: Now my hearts look like potatoes."}},
@@ -1481,23 +1481,23 @@ var (
 var caseArrival = Scene{Key: "case", Slides: []Slide{
 	{Key: "home", Lines: []string{"Ship: Case 400 decides who owns the Green World.", "Ship: The Claimant wants it and sent his bailiffs."}},
 	{Key: "home", Lines: []string{"Ship: This meadow was bigger when we left."}},
-	{Key: "inspector", Lines: []string{"Inspector Stamp: The winner owns the Green World.", "Inspector Stamp: We are packing early to save time."}},
+	{Key: "inspector", Lines: []string{"Inspector Stamp: The winner owns the Green World.", "Inspector Stamp: Packing starts early to save time."}},
 	{Key: "number", Lines: []string{"Inspector Stamp: You are number 400.", "The board says that number 397 is next."}},
-	{Key: "number", Lines: []string{"Tau: How do I get to the front?", "Riva: By getting back what they took."}},
-	{Key: "suit", Lines: []string{"Riva: One wears a suit in court.", "Riva: The doorman in Midnight has better shoulders."}},
+	{Key: "number", Lines: []string{"Tau: How do I get to the front?", "Riva: Get back what they took."}},
+	{Key: "suit", Lines: []string{"Riva: You wear a suit in court.", "Riva: The doorman in Midnight has better shoulders."}},
 }}
 
 // lullaby comes before the first fight in the sleeping opera, twoBowls after it is won.
 var (
 	lullaby = Scene{Key: "lullaby", Slides: []Slide{
-		{Key: "asleep", Lines: []string{"Madame Hush has not slept for years.", "So she took every sound, and it was not enough."}},
-		{Key: "asleep", Lines: []string{"Now she sings the whole town to sleep.", "Riva: If she goes on, they will never wake up."}},
-		{Key: "moth", Lines: []string{"Madame Hush: It is after ten, so every sound is mine.", "Tau: That law is there because I lost Case 212."}},
-		{Key: "moth", Lines: []string{"Tau: I lost that case, so I will fix it.", "Riva: Be loud, Tau, and wake them all."}},
+		{Key: "asleep", Lines: []string{"Madame Hush has not slept for years.", "Taking every sound in town did not help her."}},
+		{Key: "asleep", Lines: []string{"Now she sings the whole town to sleep.", "Riva: If she goes on, they'll never wake up."}},
+		{Key: "moth", Lines: []string{"Madame Hush: After ten, dear, every sound is mine.", "Tau: That law's my fault, I lost Case 212."}},
+		{Key: "moth", Lines: []string{"Tau: I lost it, so I'll fix it.", "Riva: Be loud, Tau, and wake them all."}},
 	}}
 	twoBowls = Scene{Key: "bowls", Tells: nextDoor.Key, Slides: slices.Concat([]Slide{
-		{Key: "snore", Lines: []string{"Riva: She sleeps, and all the sounds are free.", "Harbour Master: She snores louder than my bell."}},
-		{Key: "snore", Lines: []string{"Tau: Nobody will ask for quiet after ten again.", "The Diva: Then I may sing with my own voice."}},
+		{Key: "snore", Lines: []string{"Riva: She's asleep, and the sounds are out.", "Harbour Master: She snores louder than my bell."}},
+		{Key: "snore", Lines: []string{"Tau: Nobody's going to ask for quiet again.", "The Diva: Then I sing, darling, in my own voice."}},
 		{Key: "receipt", Lines: []string{"She had sold her sleep at an auction.", "On the receipt: Buyer: Bidder 1."}},
 		{Key: "receipt", Lines: []string{"Riva: Bidder 1 is called the Claimant.", "Riva: The Claimant started most of our cases."}},
 		{Key: "notes", Lines: []string{"Riva: This is the room I rented after each case.", "Riva: I kept a note for every case we fought."}},
@@ -1511,32 +1511,32 @@ var (
 // lowArrival is the first flight to Low Tide.
 var lowArrival = Scene{Key: "low", Slides: []Slide{
 	{Key: "seabed", Lines: []string{"Ship: My last four parts fell on Low Tide.", "Ship: There was a sea on this map."}},
-	{Key: "lighthouse", Lines: []string{"Keeper: We had a sea here until we lost it in a case.", "Keeper: Only its tides are left, and they lift boats."}},
-	{Key: "helmet", Lines: []string{"Keeper: Our champion wore this helmet in Case 288.", "Riva: I have no idea whose helmet that is."}},
-	{Key: "headscarf", Lines: []string{"Riva: Hold still, hats are polite here.", "Keeper: And take this jersey, it knows the wind."}},
-	{Key: "soup", Lines: []string{"Keeper: The Admiral takes everything that is wet.", "Admiral Puddle: That soup is mine now."}},
+	{Key: "lighthouse", Lines: []string{"Keeper: One sea we had, and one case took it.", "Keeper: Two tides a day are left, they lift boats."}},
+	{Key: "helmet", Lines: []string{"Keeper: Our champion wore this helmet in Case 288.", "Riva: No idea whose helmet that is."}},
+	{Key: "headscarf", Lines: []string{"Riva: Hold still, hats are polite here.", "Keeper: And one jersey, it knows the wind."}},
+	{Key: "soup", Lines: []string{"Keeper: The Admiral takes anything wet.", "Admiral Puddle: Crew, secure that soup."}},
 }}
 
 // bathMeeting comes before the first fight in the tub, bathEnding after it is won.
 var (
 	bathMeeting = Scene{Key: "bath", Slides: []Slide{
-		{Key: "tub", Lines: []string{"Everybody has brought a bucket.", "Keeper: His tub holds all that is left of our sea."}},
-		{Key: "tub", Lines: []string{"Admiral Puddle: You won our sea in Case 288.", "Admiral Puddle: Nobody takes this last bit from me."}},
-		{Key: "tub", Lines: []string{"Riva: It dries up in there, a little every day.", "Tau: I took your sea, so I will bring it back."}},
+		{Key: "tub", Lines: []string{"Everybody has brought a bucket.", "Keeper: One tub of sea is left, and it's his."}},
+		{Key: "tub", Lines: []string{"Admiral Puddle: You won our sea in Case 288.", "Admiral Puddle: Crew, nobody takes this last drop."}},
+		{Key: "tub", Lines: []string{"Riva: It's drying up in there, day by day.", "Tau: I took your sea, so I'll bring it back."}},
 	}}
 	bathEnding = Scene{Key: "basin", Slides: []Slide{
-		{Key: "plug", Lines: []string{"Admiral Puddle: It gets smaller whenever I look.", "Swimmer: Basin 41 is deep and we would all guard it."}},
-		{Key: "plug", Lines: []string{"Admiral Puddle: Will somebody watch it at night?"}, Button: "Hold out a cup"},
-		{Key: "swim", Lines: []string{"The plug goes pop.", "Swimmer: It is much wetter than the lawn."}},
+		{Key: "plug", Lines: []string{"Admiral Puddle: Crew, it is smaller whenever I look.", "Swimmer: Basin 41's deep! We'd all guard it!"}},
+		{Key: "plug", Lines: []string{"Admiral Puddle: Who takes the night watch, crew?"}, Button: "Hold out a cup"},
+		{Key: "swim", Lines: []string{"The plug goes pop.", "Swimmer: It's so much wetter than the lawn!"}},
 		{Key: "swim", Lines: []string{"Everybody takes off their hats.", "Choir Leader: I am still cross, and I am allowed to be."}},
-		{Key: "jetty", Lines: []string{"Keeper: We knew who you were on the first day.", "Tau: Why did you not say so?"}},
+		{Key: "jetty", Lines: []string{"Keeper: We knew on day one who you were.", "Tau: Why didn't you say so?"}},
 		{Key: "jetty", Lines: []string{"Keeper: You looked like you wanted to do it yourself."}},
-		{Key: "lamp", Lines: []string{"Old Captain: You hummed before every gong.", "Keeper: And you bowed before every fight."}},
+		{Key: "lamp", Lines: []string{"Old Captain: Hummed before every gong, you did.", "Keeper: And you bowed before every fight."}},
 		{Key: "turtle", Lines: []string{"The hill in basin 7 is a turtle, and she is awake."}},
 		{Key: "whole", Lines: []string{"Ship: All thirteen parts are back.", "Ship: The ring has switched itself on."}},
 		{Key: "notice3"},
-		{Key: "whole", Lines: []string{"Riva: Case 400 is about the Green World.", "Riva: If nobody comes, the Claimant gets it all."}},
-		{Key: "swimmer", Lines: []string{"Swimmer: I know your handshake, my knuckles hurt now."}},
+		{Key: "whole", Lines: []string{"Riva: Case 400 is about the Green World.", "Riva: If nobody turns up, the Claimant gets it."}},
+		{Key: "swimmer", Lines: []string{"Swimmer: I can do your handshake! My knuckles hurt!"}},
 		{Key: "whole", Lines: []string{"Tau: Then we go home."}},
 	}}
 )
@@ -1553,14 +1553,14 @@ var (
 	verdict = Scene{Key: "verdict", Slides: []Slide{
 		{Key: "won400", Lines: []string{"Inspector Stamp: The Green World owns itself again."}},
 		{Key: "sign", Lines: []string{"Inspector Stamp: Please sign here, here and here."}, Button: "Sign", Other: "Read it first",
-			Reply: []string{"The last line is tiny and mentions a fee.", "Riva: Please sign, the soup is getting cold."}},
-		{Key: "fee", Lines: []string{"Inspector Stamp: The fee is whoever did not fight.", "Inspector Stamp: I should have read that part aloud."}},
+			Reply: []string{"The last line is tiny and mentions a fee.", "Riva: Just sign, the soup's getting cold."}},
+		{Key: "fee", Lines: []string{"Inspector Stamp: The fee is whoever did not fight.", "Inspector Stamp: It should have been read aloud."}},
 		{Key: "torn", Lines: []string{"Tau: You knew.", "Riva: The soup is on the stove."}},
 		{Key: "gap", Stands: 2 * time.Second},
 		{Key: "served", Stands: 2 * time.Second},
 		{Key: "notice4"},
 		{Key: "button", Lines: []string{"Baron Magpie: I know where Bidder 1 keeps his things.", "Tau: What does it cost?"}},
-		{Key: "button", Lines: []string{"Baron Magpie: Nothing, and I do not know why."}},
+		{Key: "button", Lines: []string{"Baron Magpie: Nothing, I am as shocked as you are."}},
 		{Key: "light", After: "window", Stands: 2 * time.Second},
 	}}
 )
@@ -1607,24 +1607,24 @@ var duskArrival = Scene{Key: "dusk", Slides: []Slide{
 	{Key: "evening", Lines: []string{"Ship: Three of my parts fell on Long Dusk.", "Ship: It is always evening there and never night."}},
 	{Key: "breakfast", Lines: []string{"Tau: You fight like all my opponents before you.", "Riva: What a coincidence, more soup?"}},
 	{Key: "breakfast", Lines: []string{"Tau: What happens to a world that loses a case?", "Riva: It loses what the case was about."}},
-	{Key: "harbour", Lines: []string{"Harbour Master: Back already for the usual room?", "Riva: I have never seen this woman."}},
-	{Key: "bell", Lines: []string{"Harbour Master: My bell swings without a sound.", "Harbour Master: Somebody here steals sounds."}},
+	{Key: "harbour", Lines: []string{"Harbour Master: Back already for the usual room?", "Riva: Never seen this woman before."}},
+	{Key: "bell", Lines: []string{"Harbour Master: My bell swings and says nothing.", "Harbour Master: There's a thief about, after sounds."}},
 }}
 
 // meeting comes before the first fight on the roof, ending after it is won. What is
 // written on the notice is part of its picture.
 var (
 	meeting = Scene{Key: "magpie", Slides: []Slide{
-		{Key: "chairs", Lines: []string{"Baron Magpie: Tonight I auction your ship.", "Tau: It is not yours."}},
+		{Key: "chairs", Lines: []string{"Baron Magpie: Tonight I auction your ship.", "Tau: It isn't yours."}},
 		{Key: "chairs", Lines: []string{"Baron Magpie: Whatever falls from the sky is for sale."}},
-		{Key: "friend", Lines: []string{"Baron Magpie: Lot 13 is your opponent from Case 400.", "Another: Hello, I sleep in the other bunk."}},
+		{Key: "friend", Lines: []string{"Baron Magpie: Lot 13, your opponent from Case 400.", "Another: Hello, I sleep in the other bunk."}},
 		{Key: "friend", Lines: []string{"Tau: Stay there, I will come and get you."}},
-		{Key: "scarf", Lines: []string{"Baron Magpie: And what does the scarf cost?", "Tau: Not for sale."}},
+		{Key: "scarf", Lines: []string{"Baron Magpie: And the scarf, do I hear a price?", "Tau: Not for sale."}},
 	}}
 	ending = Scene{Key: "ending", Tells: unmasking.Key, Slides: slices.Concat([]Slide{
-		{Key: "escape", Lines: []string{"Baron Magpie: I can wait until you name a price."}},
+		{Key: "escape", Lines: []string{"Baron Magpie: I can wait, everybody names a price."}},
 	}, unmasking.Slides, []Slide{
-		{Key: "bowl", Lines: []string{"Riva: He can only sell a ship that flies.", "Riva: So I was the one who took it apart."}},
+		{Key: "bowl", Lines: []string{"Riva: He can only sell a ship that flies.", "Riva: So I'm the one who took it apart."}},
 		{Key: "bowl", Lines: []string{"Riva: I dropped each part where it was needed.", "Riva: I always cooked for two, you never asked."}},
 		{Key: "takeoff", Lines: []string{"Ship: I can fly, and seven parts are still missing.", "Ship: Case 400 has no winner, so it is not over."}}, {Key: "notice"},
 	})}
@@ -1988,24 +1988,24 @@ var greenSpots = []Spot{
 	{Key: "basic", At: Point{168, 338}},
 	{Key: "millstead", Name: "Millstead", At: Point{284, 322}, Lines: []string{"Miller: The mill turns without any wind."}, News: []Hearsay{
 		{"fire", "Miller: I sold my Tuesday to a very polite bird."},
-		{"clockwork", "Miller: My clock has been right since you were there."},
-		{"shadow", "Miller: You smell of warm milk."},
+		{"clockwork", "Miller: My clock's been right since you were there."},
+		{"shadow", "Miller: You smell of warm milk, I could nap."},
 		{"illusion", "Miller: Did you bring candy floss for the mill?"},
 		{"mesmer", "Miller: A song came by and the mill turned slower."},
-		{"hush", "Miller: I slept until the soup was cold."},
+		{"hush", "Miller: Slept right till the soup was cold."},
 		{"forest", "Miller: You have leaves in your headscarf."},
-		{"earth", "Miller: I heard a king took his first evening off."},
-		{"frost", "Miller: You brought the cold in with you."},
+		{"earth", "Miller: Heard a king took an evening off, lucky him."},
+		{"frost", "Miller: You let the cold in, now I'm awake."},
 		{"storm", "Miller: The wind smells of salt this morning."},
 		{"bath", "Miller: They say a whole town took off its hats."},
-		{"parcel", "Miller: Now I have two moons and one mill."},
-		{"mail", "Miller: I dreamed of flour, and it was snowing."},
-		{"freight", "Miller: Even my well tastes of salt today."},
+		{"parcel", "Miller: Two moons now, and still only one mill."},
+		{"mail", "Miller: Dreamed of flour, woke up to snow."},
+		{"freight", "Miller: Even my well's gone salty today."},
 		{"drawer", "Miller: Two bowls of soup, as you always say."},
-		{"noses", "Miller: Somebody ordered forty carrots."},
-		{"crystal", "Miller: I said hello, and the hill was polite."},
-		{"dawn", "Miller: I waved from the mill when you flew over."},
-		{"dawn", "Miller: I am glad that it is Tuesday again."},
+		{"noses", "Miller: Forty carrots ordered, and no horse."},
+		{"crystal", "Miller: I said hello, the hill said it back."},
+		{"dawn", "Miller: Waved when you flew over, then I dozed."},
+		{"dawn", "Miller: Tuesday again, I've missed it."},
 	}},
 	{Key: "bottle", Name: "Bottle", At: Point{348, 328}, Stop: &Stop{
 		Before: "fire", At: Point{374, 342}, Touch: Point{358, 332}, Supplies: 2,
@@ -2025,55 +2025,55 @@ var greenSpots = []Spot{
 		Text: "It is always here before you.",
 	}},
 	{Key: "highbough", Name: "Highbough", At: Point{180, 152}, Way: []Point{{224, 208}}, Market: true,
-		Lines: []string{"Lookout: At night you can see the lights of Midnight."},
+		Lines: []string{"Lookout: Lights ahead at night, that's Midnight."},
 		News: []Hearsay{
-			{"basic", "Trader: I would have sold that door in the meadow."},
-			{"basic", "Trader: A fat bird asked what my ladder costs."},
-			{"fire", "Smith: Does the Foundry Mother still hum?"},
-			{"wild", "Lookout: I could not sleep because the jungle did."},
-			{"ritual", "Trader: The dead came by for pillows."},
-			{"ritual", "Lookout: A big bird is measuring the tower roof."},
-			{"clockwork", "Lookout: It is past midnight in Midnight at last."},
-			{"neon", "Lookout: They call it morning when the lights go pale."},
-			{allParts("green"), "Lookout: Somebody put chairs on the tower roof."},
-			{"shadow", "Lookout: One star looks much sleepier than before."},
-			{"illusion", "Smith: Somebody out there melts sand better than me."},
-			{"mesmer", "Trader: I heard a song and gave a fair price."},
-			{"hush", "Lookout: I hear snoring from the third star."},
-			{"forest", "Lookout: I see a forest where the map is blue."},
+			{"basic", "Trader: That door in the meadow, I'd have sold it."},
+			{"basic", "Trader: A fat bird priced my ladder, the cheek."},
+			{"fire", "Smith: Foundry Mother still humming?"},
+			{"wild", "Lookout: Jungle awake all night, so was I."},
+			{"ritual", "Trader: Sold the dead some pillows, full price."},
+			{"ritual", "Lookout: Tower roof, big bird, measuring."},
+			{"clockwork", "Lookout: Past midnight in Midnight, at last."},
+			{"neon", "Lookout: Lights going pale, they call it morning."},
+			{allParts("green"), "Lookout: Tower roof, chairs, reason unknown."},
+			{"shadow", "Lookout: One star, much sleepier than before."},
+			{"illusion", "Smith: Some fool melts sand better than me."},
+			{"mesmer", "Trader: Heard a song, paid a fair price for it."},
+			{"hush", "Lookout: Third star, snoring."},
+			{"forest", "Lookout: Forest sighted where the map is blue."},
 			{"earth", "Smith: Forty-one basins and not one nail."},
-			{"frost", "Trader: Ice is a hard thing to keep in stock."},
-			{"storm", "Lookout: I hear waves and I live on a hill."},
-			{"bath", "Trader: Somebody ordered a bucket for a crab."},
-			{"parcel", "Lookout: There are two moons and I need more paper."},
-			{"mail", "Smith: The baby counted to two today."},
-			{"freight", "Trader: Low Tide needs a new name now."},
-			{"drawer", "Smith: The baby shook my hand, but twice."},
-			{"drawer", "Lookout: No ring has lit up all night."},
+			{"frost", "Trader: Ice, lovely stuff, shrinks in stock."},
+			{"storm", "Lookout: Waves, and I live on a hill."},
+			{"bath", "Trader: One bucket, for a crab, don't ask."},
+			{"parcel", "Lookout: Two moons, need more paper."},
+			{"mail", "Smith: Baby counted to two."},
+			{"freight", "Trader: Low Tide needs a new name, I've got some."},
+			{"drawer", "Smith: Baby shook my hand, twice."},
+			{"drawer", "Lookout: No ring lit up, all night."},
 			{"doors", "Trader: I sold a snow shovel to a snow shovel."},
-			{"july", "Smith: The baby blows a whistle now."},
-			{"thaw", "Lookout: One white star has a green dot."},
-			{"kitchen", "Smith: I have never met an oven with feelings."},
-			{"shore", "Lookout: One star has no colour, or a new one."},
-			{"skies", "Trader: I sold a tin of Almost as nearly full."},
-			{"picnic", "Miller: A king came by and asked for nothing."},
-			{"jokes", "Smith: The baby laughs at my hat now."},
-			{"house", "Lookout: I can see somebody's kitchen from here."},
-			{"waiting", "Trader: I thought that parcel was for me as well."},
-			{"closing", "Lookout: A lantern at sea, it is going up and down."},
-			{"shelf", "Trader: Somebody bought every towel I had."},
+			{"july", "Smith: Baby's got a whistle, help."},
+			{"thaw", "Lookout: White star, one green dot."},
+			{"kitchen", "Smith: An oven with feelings, well I never."},
+			{"shore", "Lookout: One star, no colour, or a new one."},
+			{"skies", "Trader: Sold a tin of Almost as nearly full."},
+			{"picnic", "Miller: King dropped by and wanted nothing, odd."},
+			{"jokes", "Smith: Baby laughs at my hat."},
+			{"house", "Lookout: Kitchen sighted, light's on."},
+			{"waiting", "Trader: That parcel, I thought it was mine too."},
+			{"closing", "Lookout: Lantern at sea, going up and down."},
+			{"shelf", "Trader: Every towel sold, I'm drying on curtains."},
 			{"plot", "Miller: My hedge asked me what it should be."},
-			{"hedge", "Trader: I sold one sweater twice, how efficient."},
-			{"gate", "Smith: The baby shouted today, and we applauded."},
-			{"dawn", "Lookout: I saw your ship fly past the moon."},
-			{"dawn", "Smith: The baby waved at your ship."},
-			{"dawn", "Trader: Bring me something rare when you fly."},
+			{"hedge", "Trader: Sold one sweater twice, how efficient."},
+			{"gate", "Smith: Baby shouted, we clapped."},
+			{"dawn", "Lookout: Your ship, past the moon, nice line."},
+			{"dawn", "Smith: Baby waved at your ship."},
+			{"dawn", "Trader: Bring me something rare, I pay well."},
 		}},
 	{Key: "stone", Name: "Old stone", At: Point{251, 125}, Stop: &Stop{
 		Before: "ritual", At: Point{266, 102}, Touch: Point{258, 125}, Gold: 40,
 		Hint:  "There is a picture on the stone",
 		Text:  "There were two moons until a bird sold one.",
-		Later: "Ghoul: His bench is free, but nobody sits on it.", When: since("picnic"),
+		Later: "Ghoul: Nobody sits on his bench, even now.", When: since("picnic"),
 	}},
 	{Key: "ritual", At: Point{336, 108}},
 	{Key: "wall", Name: "Painted wall", At: Point{412, 140}, Stop: &Stop{
@@ -2097,28 +2097,28 @@ var greenPaths = []Path{
 // from the ice on the right to the desert on the left.
 var duskSpots = []Spot{
 	{Key: "harbour", Name: "Tiebreaker", At: Point{84, 330}},
-	{Key: "eventide", Name: "Eventide", At: Point{204, 306}, Host: true, Lines: []string{"Harbour Master: We have no night, the Mayor rents it."}, News: []Hearsay{
-		{"shadow", "Harbour Master: Someone at the fair saw the thief."},
-		{"illusion", "Harbour Master: The thief lives at the opera."},
-		{"mesmer", "Harbour Master: The town fell asleep in the opera."},
-		{"hush", "Harbour Master: Do you hear my bell again?"},
-		{"hush", "Ringmaster: Only one of me came to work today."},
+	{Key: "eventide", Name: "Eventide", At: Point{204, 306}, Host: true, Lines: []string{"Harbour Master: No nights free, the Mayor rents them."}, News: []Hearsay{
+		{"shadow", "Harbour Master: Ask the fair, they saw the thief."},
+		{"illusion", "Harbour Master: The thief's got a room at the opera."},
+		{"mesmer", "Harbour Master: All guests asleep, down at the opera."},
+		{"hush", "Harbour Master: Hear that, my bell's back."},
+		{"hush", "Ringmaster: Only one of me came to work today!"},
 		{"hush", "Usher: I liked it better before, to be honest."},
 		{"square", "Night Mayor: Nobody measures an evening here."},
-		{"alley", "Ringmaster: I would have paid to see her tail."},
-		{"office", "Night Mayor: The letter S sounds comfortable."},
+		{"alley", "Ringmaster: I'd have paid to see her tail!"},
+		{"office", "Night Mayor: The letter S... so comfortable."},
 		{"parcel", "Night Mayor: The other moon says hello to ours."},
-		{"mail", "Ringmaster: She smiled at my tent."},
-		{"jokes", "The Diva: They laugh in the right places now."},
-		{"freight", "Night Mayor: Somebody sent us a wave."},
+		{"mail", "Ringmaster: She smiled! At my tent!"},
+		{"jokes", "The Diva: They laugh in the right places, darling."},
+		{"freight", "Night Mayor: A wave came for us... how restful."},
 		{"drawer", "Harbour Master: The usual room, or are you home now?"},
 		{"doors", "Harbour Master: You left snow on my stairs."},
-		{"noses", "Ringmaster: My clowns want real noses now."},
-		{"july", "Night Mayor: A whole July in one night, how rude."},
-		{"thaw", "Harbour Master: Somebody rented a room for a tan."},
+		{"noses", "Ringmaster: My clowns demand real noses!"},
+		{"july", "Night Mayor: A whole July in one night, I was awake."},
+		{"thaw", "Harbour Master: Room 3 came for a tan, at night."},
 		{"skies", "Night Mayor: I always said that stripe was Almost."},
-		{"jokes", "Ringmaster: A clown wrote to me, and I laughed."},
-		{"lane", "Harbour Master: Our Mayor went to bed at seven."},
+		{"jokes", "Ringmaster: A clown wrote to me! I laughed!"},
+		{"lane", "Harbour Master: Our Mayor checked in at seven."},
 	}},
 	{Key: "pillow", Name: "Roof pillow", At: Point{282, 262}, Stop: &Stop{
 		Before: "shadow", At: Point{306, 276}, Touch: Point{290, 268}, Gold: 60,
@@ -2150,24 +2150,24 @@ var duskSpots = []Spot{
 // lighthouse on the old shore and ends at the lowest point.
 var lowSpots = []Spot{
 	{Key: "lowshore", Name: "Tiebreaker", At: Point{76, 178}},
-	{Key: "drydock", Name: "Drydock", At: Point{178, 200}, Host: true, Lines: []string{"Keeper: The boats still lift at high tide."}, News: []Hearsay{
-		{"forest", "Keeper: There is a forest where I learned to swim."},
+	{Key: "drydock", Name: "Drydock", At: Point{178, 200}, Host: true, Lines: []string{"Keeper: Nine boats, all still lift at high tide."}, News: []Hearsay{
+		{"forest", "Keeper: There's a forest where I learned to swim."},
 		{"earth", "Keeper: We dug forty-one harbours for nine boats."},
-		{"earth", "Swimmer: The hill was further left yesterday."},
+		{"earth", "Swimmer: The hill was further left yesterday!"},
 		{"frost", "Keeper: I still count the spoons every evening."},
 		{"storm", "Keeper: He never once looked down at my lamp."},
-		{"bath", "Swimmer: It is much wetter than the lawn."},
-		{"square", "Swimmer: Is a lawn still a lawn when it is rolled up?"},
-		{"alley", "Keeper: Our lamp turned red for a minute."},
+		{"bath", "Swimmer: It's so much wetter than the lawn!"},
+		{"square", "Swimmer: Is it still a lawn if it's rolled up?"},
+		{"alley", "Keeper: One red minute, that was our lamp."},
 		{"office", "Quarry King: A sandwich is a good reason."},
 		{"parcel", "Keeper: The tide pulls twice as hard tonight."},
-		{"mail", "Swimmer: I dreamed that the lawn was wet."},
+		{"mail", "Swimmer: I dreamed the lawn was wet! It wasn't!"},
 		{"freight", "Quarry King: I wrote the date very neatly."},
 		{"freight", "Lake Queen: The sea is back, so I may melt a bit."},
 		{"freight", "Old Stag: I am a ship again, on Sundays."},
-		{"drawer", "Swimmer: I swam to the edge and back, twice."},
-		{"doors", "Keeper: Half of my lamp has a white hat."},
-		{"noses", "Swimmer: I tried a carrot, it does not float."},
+		{"drawer", "Swimmer: Swam to the edge and back! Twice!"},
+		{"doors", "Keeper: Half my lamp wears a white hat."},
+		{"noses", "Swimmer: I tried a carrot, it doesn't float!"},
 		{"july", "Quarry King: He guards ice, I respect that."},
 		{"thaw", "Keeper: They invited us for a swim in August."},
 		{"noon", "Keeper: Our King asked me for a bucket."},
@@ -2189,7 +2189,7 @@ var lowSpots = []Spot{
 		Before: "earth", At: Point{404, 152}, Touch: Point{384, 140}, Supplies: 3,
 		Hint: "It is very deep and very clean",
 		Text: "Your pebble goes clack.",
-		More: []string{"Your pebble lands on a freshly swept floor.", "Swimmer: I bring it one cup of water every day."},
+		More: []string{"Your pebble lands on a freshly swept floor.", "Swimmer: I bring it a cup of water every day!"},
 	}},
 	{Key: "earth", At: Point{452, 122}, Way: []Point{{366, 112}}},
 	{Key: "corner", Name: "Clear ice", At: Point{528, 142}, Stop: &Stop{
@@ -2201,7 +2201,7 @@ var lowSpots = []Spot{
 			"Under the ice someone in a red scarf is bowing.",
 			"Under the ice nobody in the crowd is clapping.",
 			"Tau: I thought they were quiet out of respect.",
-			"Riva: Come inside, it is only ice.",
+			"Riva: Come inside, it's only ice.",
 		},
 	}},
 	{Key: "frost", At: Point{560, 214}, Way: []Point{{528, 142}}},
@@ -2231,19 +2231,19 @@ var lowSpots = []Spot{
 // where the ship once crashed, and the queue stands in the middle of it.
 var caseSpots = []Spot{
 	{Key: "clearing", Name: "Tiebreaker", At: Point{70, 318}},
-	{Key: "queue", Name: "The Queue", At: Point{178, 256}, Host: true, Lines: []string{"Smith: The baby bit an official."}, News: []Hearsay{
+	{Key: "queue", Name: "The Queue", At: Point{178, 256}, Host: true, Lines: []string{"Smith: Baby bit an official, good teeth."}, News: []Hearsay{
 		{"square", "Trader: They stamped my prices as true."},
 		{"square", "Lookout: My stars have numbers now."},
-		{"alley", "Locust: They measured my door and gave it a grade."},
-		{"alley", "Smith: The baby hides her red blanket at night."},
+		{"alley", "Locust: They graded my door, I'm stealing it back."},
+		{"alley", "Smith: Baby hides her red blanket at night."},
 		{"office", "Baron Magpie: I have come to like this place in line."},
-		{"parcel", "Lookout: The board is dark, but we still stand here."},
-		{"drawer", "Smith: We only queue for soup now."},
+		{"parcel", "Lookout: Board dark, queue still standing."},
+		{"drawer", "Smith: Only queue for soup now."},
 	}},
 	{Key: "last", Name: "Baron Magpie", At: Point{250, 300}, Stop: &Stop{
 		Before: "square", At: Point{238, 330}, Touch: Point{244, 318}, Gold: 100,
 		Hint: "The last one in the queue brought a chair",
-		Text: "Baron Magpie: I am number 2016, so I brought a chair.",
+		Text: "Baron Magpie: Number 2016, so I brought a chair.",
 		More: []string{"Baron Magpie: Taking things for free is simply rude.", "Baron Magpie: I sell a place in line, the one behind me."},
 	}},
 	{Key: "square", At: Point{336, 318}, Way: []Point{{250, 300}}},
@@ -2278,9 +2278,9 @@ var Worlds = []World{
 		{Key: "challenges", Name: "Nothing Left", Text: "Finish every challenge of this world", count: challengesDone},
 	}},
 	{ID: "dusk", Name: "Long Dusk", Areas: duskAreas, Finale: goodNight, Spots: duskSpots, After: "dawn", Rank: 6, Arrival: duskArrival, Meeting: lullaby, Ending: twoBowls, Table: "curtains", Blanket: halfABlanket, Host: Tale{
-		{"thieves", "Harbour Master", "Put the thieves on my roof to bed.", beatFoes(30, "shadow"), Reward{Gold: 100, Supplies: 4}, "They fell asleep in my hammock, so I made pancakes."},
-		{"laughter", "Harbour Master", "Ask the fair who stole my bell.", beatFoes(30, "illusion"), Reward{Gold: 120, Supplies: 4}, "The children drew me somebody in slippers."},
-		{"slippers", "Harbour Master", "Get my bell out of the opera.", beLoud(150, "mesmer"), Reward{Gold: 140, Supplies: 4}, "Somebody put my bell in a jam jar with a label."},
+		{"thieves", "Harbour Master", "There are thieves on my roof, put them to bed.", beatFoes(30, "shadow"), Reward{Gold: 100, Supplies: 4}, "All asleep in my hammock, one night, no charge."},
+		{"laughter", "Harbour Master", "Ask the fair who stole my bell.", beatFoes(30, "illusion"), Reward{Gold: 120, Supplies: 4}, "The children drew me a guest in slippers."},
+		{"slippers", "Harbour Master", "Get my bell out of the opera.", beLoud(150, "mesmer"), Reward{Gold: 140, Supplies: 4}, "My bell checked in to a jam jar, with a label."},
 	}, Aims: Aims{
 		Fly:   "Fly to Long Dusk",
 		Find:  "Find 3 parts on Long Dusk",
@@ -2294,11 +2294,11 @@ var Worlds = []World{
 		{Key: "skills", Name: "Full Pillowcase", Text: "Find every skill of this world", count: skillsFound},
 		{Key: "challenges", Name: "Wide Awake", Text: "Finish every challenge of this world", count: challengesDone},
 	}},
-	{ID: "low", Name: "Low Tide", Areas: slices.Concat(lowAreas, shelfAreas), Finale: bathTime, Spots: lowSpots, After: "hush", Rank: 8, Arrival: lowArrival, Meeting: bathMeeting, Ending: bathEnding, Table: "supper", Blanket: Slide{Key: "beam", Lines: []string{"Keeper: Just checking that you are home."}}, Tides: true, Host: append(Tale{
-		{"nets", "Keeper", "Look whether the forest has any water.", beatFoes(30, "forest"), Reward{Gold: 120, Supplies: 4}, "It has none, but my old nets are full of birds."},
-		{"dinner", "Keeper", "Knock at low tide and say dinner is ready.", knock(90, "earth"), Reward{Gold: 140, Supplies: 4}, "He asked me what dinner is."},
-		{"ferry", "Keeper", "See how my old ferry is doing in the ice.", beatFoes(30, "frost"), Reward{Gold: 160, Supplies: 5}, "She is well, and she still looks elegant."},
-		{"lamp", "Keeper", "Somebody lives up there above the clouds.", beatFoes(30, "storm"), Reward{Gold: 180, Supplies: 5}, "So he is at home, and I will clean the lamp."},
+	{ID: "low", Name: "Low Tide", Areas: slices.Concat(lowAreas, shelfAreas), Finale: bathTime, Spots: lowSpots, After: "hush", Rank: 8, Arrival: lowArrival, Meeting: bathMeeting, Ending: bathEnding, Table: "supper", Blanket: Slide{Key: "beam", Lines: []string{"Keeper: Just checking that you're home."}}, Tides: true, Host: append(Tale{
+		{"nets", "Keeper", "Count the puddles in the forest for me.", beatFoes(30, "forest"), Reward{Gold: 120, Supplies: 4}, "No puddles, and nine nets full of birds."},
+		{"dinner", "Keeper", "Knock at low tide and tell him dinner's ready.", knock(90, "earth"), Reward{Gold: 140, Supplies: 4}, "One plate still full, he asked what dinner is."},
+		{"ferry", "Keeper", "I had one ferry, see how she is in the ice.", beatFoes(30, "frost"), Reward{Gold: 160, Supplies: 5}, "Not one scratch, and still elegant."},
+		{"lamp", "Keeper", "There's one light above the clouds, who's there?", beatFoes(30, "storm"), Reward{Gold: 180, Supplies: 5}, "One captain, at home, so I'll clean the lamp."},
 	}, shelfTale...), Aims: Aims{
 		Fly:   "Fly to Low Tide",
 		Find:  "Find 4 parts on Low Tide",
@@ -2313,9 +2313,9 @@ var Worlds = []World{
 		{Key: "challenges", Name: "High Water Mark", Text: "Finish every challenge of this world", count: challengesDone},
 	}},
 	{ID: "case", Name: "Case 400", Areas: caseAreas, Finale: nowServing, Spots: caseSpots, After: "bath", Rank: 11, Arrival: caseArrival, Meeting: caseMeeting, Ending: verdict, Table: "court", Blanket: halfABlanket, Serving: 397, Host: Tale{
-		{"shade", "Miller", "Please find out where my shade went.", beatFoes(20, "square"), Reward{Gold: 200, Supplies: 5}, "It was rolled up with the meadow and is still cool."},
-		{"blanket", "Smith", "The baby only sleeps in a red blanket.", beatFoes(20, "alley"), Reward{Gold: 220, Supplies: 5}, "The baby is asleep, so I am whispering this."},
-		{"numbers", "Lookout", "Stop them before they number more.", stopThem(20, "office"), Reward{Gold: 240, Supplies: 5}, "I have crossed out the numbers and said hello."},
+		{"shade", "Miller", "Please find out where my shade went.", beatFoes(20, "square"), Reward{Gold: 200, Supplies: 5}, "Rolled up with the meadow, and still cool."},
+		{"blanket", "Smith", "Baby only sleeps in a red blanket.", beatFoes(20, "alley"), Reward{Gold: 220, Supplies: 5}, "Baby's asleep, whisper."},
+		{"numbers", "Lookout", "They're numbering my stars, stop them.", stopThem(20, "office"), Reward{Gold: 240, Supplies: 5}, "Numbers crossed out, stars greeted."},
 	}, Aims: Aims{
 		Fly:   "Fly home to the Green World",
 		Find:  "Get back 3 things they took",
@@ -2458,12 +2458,12 @@ var (
 	roamOpening = []string{
 		"Sign: Unsold Acres. Nobody bid for any of this.",
 		"Riva: Then the chest in the middle is nobody's.",
-		"Tau: Two big guards at the gates see that differently.",
+		"Tau: Two big guards at the gates disagree.",
 	}
 	roamBoard = []string{"Board: The chest opens for whoever helps three neighbours."}
 	roamLast  = []string{
 		"The Old Gavel: Last lot of the day, and no bids so far.",
-		"Riva: Is that hammer holding an auction?",
+		"Riva: Is that hammer running an auction?",
 		"The Old Gavel: One chest! I hit everybody who does not bid.",
 	}
 )
@@ -2472,13 +2472,13 @@ var (
 var roamZones = []RoamZone{
 	{Set: "basic", Home: Point{12, 35}, Help: "A door leads to the fort now", Chapters: []Plea{
 		{Who: "Locust", Kind: Search, Goal: "Find the painted stones", Thing: "stone", Need: 5, Return: true,
-			Ask:   []string{"Locust: This is my other meadow, a bird took it.", "Locust: Look for five stones that I painted."},
-			After: []string{"Locust: They are mine, so this is my other meadow."}},
+			Ask:   []string{"Locust: My other meadow, and a bird took it.", "Locust: I painted five stones here, go look."},
+			After: []string{"Locust: My stones, so it's my other meadow."}},
 		{Who: "Blue Hopper", Kind: Beat, Goal: "Beat Grandpa Hopper", At: Point{4, 19}, Foe: kindOf("basic", "blue_hopper").as("Grandpa Hopper", 330, "basic_blade", "basic_guard", "basic_heavy").strong(48),
 			Ask:   []string{"Blue Hopper: Grandpa lets nobody in from over there.", "Blue Hopper: Beat him once, then he listens."},
 			After: []string{"Grandpa Hopper: You come from our old meadow?", "Grandpa Hopper: We thought she had forgotten us."}},
 		{Who: "Locust", Kind: Hunt, Goal: "Greet the shy ones in the grass", Need: 3, Return: true,
-			Ask:   []string{"Locust: Some of my little ones are too shy to wave.", "Locust: They only come out for a fight."},
+			Ask:   []string{"Locust: My shy ones won't wave, they hide.", "Locust: They'll only come out for a fight."},
 			After: []string{"Locust: I said no while standing in the other one.", "Locust: I knocked, and this time somebody opened."}},
 	}},
 	{Set: "fire", Home: Point{54, 27}, Help: "A new fire burns at the works", Chapters: []Plea{

@@ -69,7 +69,7 @@ TUNE = {
     # And paying with HP was worth less.
     ('ritual_pact', 'stages', 0, 'effects', 0, 'amount'): 3,
     ('ritual_pact', 'stages', 0, 'effects', 2, 'amount'): 2,
-    ('ritual_pact', 'text'): 'Lose 3 HP. Gain 5 energy and 2 Rage.',
+    ('ritual_pact', 'text'): 'Lose 3 HP to gain 5 energy and 2 Rage.',
 }
 
 
