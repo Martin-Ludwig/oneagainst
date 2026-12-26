@@ -23,7 +23,7 @@ def body(c, at, T, who=0, k=1., wave=0., nose=True, sad=False, thaw=False):
         else: [c.tube([hd, hd + T @ (np.array([1.5, 4, 2.4 * j]) * k)], [.7 * k], 'edge') for j in (-1, 0, 1)]
     top = y + a * .82; u = who % 6
     if u == 0: c.hull(q(0, top + 2, 0), drum(4.6 * k, 6.4 * k, 14, 5 * k), 'hoop', R=T @ rot('z', 8)); c.tube([q(6 * np.cos(t), top + 7, 6 * np.sin(t)) for t in np.linspace(-.6, 3.7, 12)], [.7 * k], 'soot')       # a bucket
-    elif u == 1: c.blob(q(-1, top - 1, 0), (9.4 * k, 7 * k, 9.4 * k), 'wool'); c.tube([q(9 * np.cos(t), top - 3, 9 * np.sin(t)) for t in np.linspace(0, 6.283, 15)], [1.9 * k], 'cream'); c.blob(q(-1, top + 7, 0), 3 * k, 'cream')
+    elif u == 1: c.blob(q(-1, top + 1.6, 0), (9 * k, 6.4 * k, 9.2 * k), 'wool'); c.tube([q(9 * np.cos(t), top - .4, 9 * np.sin(t)) for t in np.linspace(0, 6.283, 15)], [1.9 * k], 'cream'); c.blob(q(-1, top + 9.4, 0), 3 * k, 'cream')
     elif u == 2: c.hull(q(0, top, 0), drum(1 * k, 13 * k, 18), 'post', R=T); c.hull(q(0, top + 3.6, 0), drum(3 * k, 7 * k, 16, 5.6 * k), 'post', R=T); c.hull(q(0, top + 2, 0), drum(1 * k, 7.6 * k, 16), 'aqua', R=T)      # a straw hat, for it is a seaside resort
     elif u == 3: c.hull(q(0, top + .4, 0), drum(1 * k, 9.6 * k, 16), 'soot', R=T); c.hull(q(0, top + 6, 0), drum(5.4 * k, 6 * k, 16, 6.6 * k), 'soot', R=T); c.hull(q(0, top + 2.4, 0), drum(1.2 * k, 6.4 * k, 16), 'candy', R=T)
     elif u == 4: [c.tube([q(9 * np.sin(t) * .2, y + 9.4 * np.cos(t), 9.6 * np.sin(t)) for t in np.linspace(-1.5, 1.5, 11)], [1.2 * k], 'aqua')]; [c.blob(q(0, y, 10 * s), (3 * k, 3.6 * k, 2 * k), 'aqua') for s in (-1, 1)]

@@ -22,15 +22,15 @@ VEST = MATS | {'vest': (R('143c34', '24604c', '3c9068', '74c088', 'c0ecb0'), .1,
 
 
 def pockets(s):
-    c = s.c; k = 0
+    """Three large ones on her side and one on her back, and a screw or a letter looks out of each."""
+    c = s.c
     def one(o, K, w, h, what):
-        c.hull(o, slab(1, h, w, .4), 'pocket', R=K); c.hull(o + K @ V(.7, h * .72, 0), slab(.7, h * .36, w + .4, .3), 'vest', R=K); c.blob(o + K @ V(1.6, h * .5, 0), .8, 'trim'); top = o + K @ V(-.2, h, 0)
-        if what == 1: c.hull(top + K @ V(0, 1.6, .4), slab(.4, 2.6, w * .7, .1), 'letter', R=K @ rot('x', 9))
-        elif what == 2: c.tube([top, top + K @ V(0, 4.4, -.6)], [.8], 'steel')
-        elif what == 3: c.tube([top + K @ V(0, 0, -1), top + K @ V(0, 3.4, 1)], [.7], 'teal')
-    face = lambda a: s.Tw @ rot('y', -a); w = s.b['chest'][0]
-    for a, y, wd, h, t in ((30, 7.6, 2.8, 2.6, 1), (-26, 7.6, 2.8, 2.6, 2)): r = np.radians(a); one(s.at(((w + .9) * np.cos(r), y, (s.b['chest'][1] + 1.2) * np.sin(r))), face(a), wd, h, t)
-    for a, y, t in ((62, -4.6, 1), (4, -4.6, 3), (118, -4.6, 2)): r = np.radians(a); one(s.pel + s.T @ V(8.4 * np.cos(r), y, 8.8 * np.sin(r)), s.T @ rot('y', -a) @ rot('z', 12), 3.3, 3.1, t)
+        c.hull(o, slab(1.2, h, w, .6), 'pocket', R=K); c.hull(o + K @ V(.8, h * .66, 0), slab(.7, h * .34, w + .5, .3), 'vest', R=K); c.blob(o + K @ V(1.8, h * .42, 0), .8, 'trim'); top = o + K @ V(-.4, h, 0)
+        if what == 'letter': c.hull(top + K @ V(0, 2, .4), slab(.4, 3, w * .7, .1), 'letter', R=K @ rot('x', 10))
+        else: [(c.tube([top + K @ V(0, -1, z), top + K @ V(0, 2.6 + y, z * 1.2)], [1.0], 'steel'), c.hull(top + K @ V(0, 3.4 + y, z * 1.2), slab(1.9, .9, 1.9, .4), 'steel', R=K)) for z, y in ((-1.6, 0), (1.7, 1.4))[:what]]
+    w = s.b['chest'][0]
+    for a, y, wd, h, t in ((150, 7.4, 3.2, 3.2, 1), (-26, 7.6, 2.8, 2.6, 'letter')): r = np.radians(a); one(s.at(((w + 1.6) * np.cos(r), y, (s.b['chest'][1] + 1.6) * np.sin(r))), s.Tw @ rot('y', -a), wd, h, t)
+    for a, y, t in ((64, -5.4, 2), (8, -5.2, 'letter'), (122, -5.4, 1)): r = np.radians(a); one(s.pel + s.T @ V(9.4 * np.cos(r) - 1, y, 9.6 * np.sin(r)), s.T @ rot('y', -a) @ rot('z', 12), 3.9, 3.7, t)
 
 
 def links(c, pts, gap=4.6):
@@ -52,7 +52,7 @@ def drum(r, half, n=8):
 def cape(s):
     """It falls from the shoulders and swings."""
     c, p = s.c, s.p; w = p['wind'] * 2 * np.pi; fl = p['flare']; top = s.at((-2.6, 12.8, 0)); c.new()
-    for z in np.linspace(-8, 7, 9):
+    for z in np.linspace(-8, 0 if p.get('vest') else 7, 9):
         c.tube([top + V(-(17 + 6 * fl) * t - 1.4 * np.sin(w - 4 * t + z * .2) * t, -(19 - 7 * fl) * t ** 1.3 + 1.6 * np.sin(w - 5 * t) * t, z * (.6 + .6 * t)) for t in np.linspace(0, 1, 9)], [2.4, 2.6, 2.4], 'scarf', new=False)
         if p.get('vest'): q = [top + V(-(17 + 6 * fl) * t - 1.4 * np.sin(w - 4 * t + z * .2) * t - 1, -(19 - 7 * fl) * t ** 1.3 + 1.6 * np.sin(w - 5 * t) * t, z * (.6 + .6 * t) + 2) for t in (.86, .97)]; s.line(q[0], q[1], hexc('90ecd4'))
 
@@ -104,7 +104,7 @@ def dress(s):
     s.legs('pants', 'boot', 'dark', high=.42)
     court = p.get('court')
     if court: s.skirt('suit', 'suit', length=5, wide=6.4, tail=1)
-    if p.get('vest'): s.skirt('vest', 'vest', length=9, wide=7.6, tail=1)
+    if p.get('vest'): s.skirt('vest', 'vest', length=11, wide=8.8, tail=2)
     s.trunk('suit' if court else 'vest' if p.get('vest') else 'shirt', belt='grip', buckle='trim')
     c.new(); w = s.b['chest'][0]                                                               # the bib of her overalls
     if court:                                                       # the shirt between the lapels, a tie, two rows of buttons
@@ -114,7 +114,7 @@ def dress(s):
         c.new()
     for y in () if court or p.get('vest') else np.linspace(3.6, 8.6, 5): c.blob(s.at((.5, y, 0)), (w + .1, 1.6, 4.4), 'pants', R=s.Tw, new=False)
     for z in () if court or p.get('vest') else (3.2, -3.2): c.tube([s.at((w, 9, z)), s.at((w - .6, 12.4, z * 1.1)), s.at((-1, 13.6, z * 1.2))], [1.1], 'pants', new=False)
-    if p.get('vest'): c.poly([s.at(v) for v in ((w + .4, 7, .8), (w + 1.1, 12.8, 3), (w + 1.1, 12.8, -3), (w + .4, 7, -.8))], 'shirt', normal=(.5, .4, .6)); pockets(s)
+    if p.get('vest'): c.poly([s.at(v) for v in ((w + .4, 7, .8), (w + 1.1, 12.8, 3), (w + 1.1, 12.8, -3), (w + .4, 7, -.8))], 'shirt', normal=(.5, .4, .6)); c.tube([s.at((-3.6, 13.4, 5)), s.at((-6.6, 12, 0)), s.at((-3.6, 13.4, -5))], [2.2], 'vest'); c.blob(s.at((-3.4, 8, 1.4)), (4.6, 6.6, 6.4), 'vest', R=s.Tw); pockets(s)
     left = s.arm(-1, 'suit' if court else 'shirt', 'skin', 'skin', 'shirt' if court else None, roll=.86 if court else .2, wrap=.3)
     if court:                                                       # shoulders of somebody else
         for i in (-1, 1): c.hull(s.sh[i] + s.Tw @ V(0, 1.6, 1.2 * i), slab(4.6, 2.6, 5.4, 1.6), 'suit', R=s.Tw)

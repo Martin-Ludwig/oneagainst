@@ -60,13 +60,28 @@ def area(name):
 
 
 def clothes():
-    line_up(f'{OUT}/kleidung.png', [[('Tau', hero_()), ('scoops', hero_('slash', 1)), ('aims', hero_('aim', 3)), ('fist', hero_('fist', 1))], [('Riva', her()), ('waits', her('rest', 0)), ('whip', her('whip', 0) if 'whip' in __import__('partner').frames() else her('slash', 1)), ('sits', her('idle', 3))]], k=4, width=1500)
+    import hero, partner; sit = partner.draw_vest(partner.stills()['sit'])[0], partner.OX, partner.H - partner.OY; F = hero.frames(); knit = lambda an, i: (hero.draw_knit(F[an][i])[0], hero.OX, hero.H - hero.OY)
+    line_up(f'{OUT}/kleidung.png', [[('Tau', hero_()), ('scoops', hero_('slash', 1)), ('aims', hero_('aim', 3)), ('after the finale', knit('idle', 1)), ('the knitted patch', knit('fist', 1))], [('Riva', her()), ('waits', her('rest', 0)), ('hits', her('slash', 1)), ('kicks', her('kick', 1)), ('sits', sit)]], k=4, width=1600)
 
 
-JOBS = dict(clothes=clothes, figures=figures, shapes=shapes, bosses=bosses)
+def world():
+    """The map with three, two, one and no stamp, then the way it stays, and the planet beside those that are known."""
+    import chart, map_august
+    from stage import Stage, hx
+    s = Stage(1280, 1176); ways = [dict(stamps=3), dict(open_way=True, stamps=2), dict(open_way=True, stamps=1), dict(open_way=True, stamps=0), dict(open_way=True, glass=True)]
+    for i, w in enumerate(ways): m = np.kron(map_august.paint(**w), np.ones((2, 2, 1))); s.a[392 * (i // 2):392 * (i // 2) + 392, 640 * (i % 2):640 * (i % 2) + 640] = m[:392, :640]
+    b = s.a[784:1176, 640:]; b[:] = hx('100e2c'); q = Stage(640, 392); q.a[:] = hx('100e2c'); p = chart.PLANETS['august'](); q.sprite(p, 0, p.shape[0], 320 - 3 * p.shape[1] // 2, 392, 3); b[:] = q.a; s.save(f'{OUT}/karte-planet.png', 1)
 
 
-def run(n): JOBS[n]() if n in JOBS else area(n)
+def scenes(*names):
+    import story_august
+    for n in names or story_august.ALL: getattr(story_august, n)().save(f'{OUT}/szene-{n}.png', 1)
+
+
+JOBS = dict(scenes=scenes, world=world, clothes=clothes, figures=figures, shapes=shapes, bosses=bosses)
+
+
+def run(n): JOBS[n]() if n in JOBS else scenes(n[6:]) if n.startswith('scene-') else area(n)
 
 
 if __name__ == '__main__':
