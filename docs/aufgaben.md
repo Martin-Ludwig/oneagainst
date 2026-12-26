@@ -88,6 +88,7 @@ Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, e
 | 70 | Fünfter Akt, das Ende der ersten Saga (Achtung, Spoiler: Martin nichts davon verraten): fünfte Welt, eine neue Kampfregel, neues Skill-Set, Gebiete, Finale; öffnet dabei das Finale des vierten Akts (`core/content.go`, `core/finale.go`, `core/run.go`, `docs/skills/skills.json`, `fight.go`, `world.go`, `art/`) | Projekt, `claude/project-thread-v8fm66` | belegt 26.12.2026 |
 | 71 | Zweiter Akt nach dem Review (Achtung, Spoiler: Martin nichts davon verraten): Himmel über Dusk Rooftops, Riesenrad in Glass Fair, Soot Owl, eine Zeile Gerede (`art/scene_dusk.py`, `art/scene_fair.py`, `art/sootowl.py`, `core/content.go`) | Projekt, `claude/project-thread-27rl5v` | belegt 26.12.2026 |
 | 72 | Nachbesserung am dritten Akt (Achtung, Spoiler: Martin nichts davon verraten): neue Szene nach dem dritten Gebiet, Leute der Stadt mit Beinen (neu: `art/townsfolk.py`; `art/story_low.py`, `core/content.go`), einzelne Bilder, Karte | Projekt, `claude/project-thread-uy3cpc` | belegt 26.12.2026 |
+| 73 | Eine Bordküche für alle Akte (Achtung, Spoiler: Martin nichts davon verraten): neu `art/galley.py`, `galley.go`, `core/galley.go`; `art/story_home.py`, `kitchen` in `art/story_dusk.py`, Bilder `quarrel` und `promise` | Projekt, `claude/project-thread-smq0ul` | belegt 26.12.2026 |
 
 Höchstens zwei Gebiete gleichzeitig. Aufgabe 1 zuerst, denn jedes weitere Gebiet macht den Start sonst schwerer.
 
