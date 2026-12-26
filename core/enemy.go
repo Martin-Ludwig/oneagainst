@@ -31,6 +31,10 @@ type Enemy struct {
 	said    []string      // what it has said already
 	mirrors bool          // it still turns the hero around, at the same moment
 
+	formLeft time.Duration // until it changes its form
+	stamps   stampPlan     // its own rules, empty if it goes by those of the area
+	inspects bool          // it runs out of ink in the end
+
 	little      []EnemyKind // those it sends once half of its HP is gone
 	past        []moment    // the last seconds, the oldest first
 	sinceMoment time.Duration
@@ -52,7 +56,14 @@ func newEnemy(k EnemyKind, stage int, boss bool) Enemy {
 		},
 		pause: k.Pause, wait: k.Pause, little: k.little, naps: k.naps, mirrors: k.mirrors, waits: k.waits,
 	}
-	e.drifts = k.drifts
+	e.drifts, e.mimics, e.stamps = k.drifts, k.mimics, k.stamps
+	e.inspects = len(k.stamps.rules) == int(ruleCount)
+	if k.stretches {
+		e.Form, e.formLeft = 1, stretchLasts
+	}
+	if k.files {
+		e.Cabinet = &Cabinet{shut: cabinetShut}
+	}
 	if k.answer != nil {
 		e.answer, e.even = k.answer.ID, true
 		e.Chains = append(e.Chains, Chain{Skill: k.answer})
@@ -68,6 +79,12 @@ func (e *Enemy) act(dt time.Duration, hero *Fighter, rng *rand.Rand) {
 		return
 	}
 	e.fighting += dt
+	e.stretch(dt)
+	e.file(dt, hero)
+	e.inspect()
+	if e.Hides() {
+		e.remark(textLookAway)
+	}
 	e.bargain(dt, hero)
 	e.remember(dt, hero)
 	if e.fighting >= overtimeAfter {
@@ -141,7 +158,7 @@ func (e *Enemy) choose(hero *Fighter, rng *rand.Rand) int {
 			e.plan = ready[rng.IntN(len(ready))]
 		}
 	}
-	if i := e.plan; i > 0 && e.Energy >= e.Chains[i].Skill.cost() {
+	if i := e.plan; i > 0 && e.Energy >= e.cost(e.Chains[i].Skill) {
 		e.plan = 0
 		return i
 	}

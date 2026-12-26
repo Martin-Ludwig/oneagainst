@@ -17,6 +17,7 @@ type Scene struct {
 	Key    string // saved: never rename it
 	Parts  int    // of the ship that have to be found before
 	Slides []Slide
+	After  string // the area whose boss has to be beaten before, maybe none
 	Tells  string // the key of another scene that is a part of it
 }
 
@@ -54,6 +55,11 @@ func (p *Profile) visits() []Scene {
 	var due []Scene
 	for _, s := range visits {
 		if p.PartsFound() >= s.Parts {
+			due = append(due, s)
+		}
+	}
+	for _, s := range caseVisits {
+		if p.beaten(s.After) {
 			due = append(due, s)
 		}
 	}

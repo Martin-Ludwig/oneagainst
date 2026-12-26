@@ -220,7 +220,12 @@ def words(set_id):
 
 def check_set(t):
     w = "set " + t["id"]
-    fields(w, t, "id", "name", "playstyle", "palette", "synergies", "area", "enemies", "boss")
+    # Guests are old friends from other sets, content.go says who they are in this area.
+    fields(w, {k: v for k, v in t.items() if k != "guests"}, "id", "name", "playstyle", "palette", "synergies", "area", "enemies", "boss")
+    guests = t.get("guests", [])
+    for g in guests:
+        if not any(g == k["id"] for other in D["sets"] if other is not t for k in other["enemies"]):
+            bad(w, f"unknown guest {g}")
     mine = [s for s in D["skills"] if s["set"] == t["id"]]
     if len({s["id"].split("_")[0] for s in mine}) > 1:
         bad(w, "its skill ids begin differently")
@@ -242,7 +247,7 @@ def check_set(t):
             bad(w, "a synergy without a skill of the set")
     if t["id"] != "basic" and not any(SKILLS[i]["set"] != t["id"] for y in t["synergies"] for i in y["skills"] if i in SKILLS):
         bad(w, "no synergy with another set")
-    if not 2 <= len(t["enemies"]) <= 3:
+    if not 2 <= len(t["enemies"]) + len(guests) <= 3:
         bad(w, "needs 2 or 3 enemies")
     seen = set()
     for k in t["enemies"] + [t["boss"]]:

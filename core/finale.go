@@ -2,6 +2,7 @@ package core
 
 import (
 	"fmt"
+	"slices"
 	"time"
 )
 
@@ -43,6 +44,9 @@ func (g *Game) enter(a Area) {
 	g.tellOnce(append(scenes, WorldOf(a).Meeting), start)
 }
 
+// Foes are all who may wait before the boss.
+func (a Area) Foes() []EnemyKind { return slices.Concat(a.Enemies, a.Guests) }
+
 // opponent is the kind of the foe that waits on the stage of the run.
 func (r *Run) opponent() EnemyKind {
 	if r.roam != nil {
@@ -57,7 +61,8 @@ func (r *Run) opponent() EnemyKind {
 		return n.Foes[r.game.rng.IntN(len(n.Foes))]
 	}
 	if r.Stage < r.Area.Stages {
-		return r.Area.Enemies[r.game.rng.IntN(len(r.Area.Enemies))]
+		foes := r.Area.Foes()
+		return foes[r.game.rng.IntN(len(foes))]
 	}
 	return r.Area.Boss
 }
