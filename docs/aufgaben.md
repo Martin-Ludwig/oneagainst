@@ -67,7 +67,7 @@ Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, e
 | 49 | Zwei Helden, Tau und Riva: neu gezeichnet, der Skill entscheidet, wer den Zug macht (neu: `pair.go`, `art/rig.py`, `art/hero.py`, `art/partner.py`; `core/story.go`, `core/equipment.go`, alle Standbilder mit dem Helden) | Projekt, `claude/project-thread-ghyvk2` | fertig 26.12.2026, 0.48.0 |
 | 50 | Achievements und Skills einzeln neben den Prozenten auf der Karte (`map.go`, `core/challenge.go`) | Projekt, `claude/project-thread-4gb7yw` | fertig 26.12.2026, 0.46.1 |
 | 51 | Neuer Titel „The Adventures of Tau & Riva“: Titelbild beim Start (neu: `core/title.go`, `title.go`), Zeichen & in der Schrift (`art/ui.py`), Name der Web-App, Doku. Schriftzug am Schiff und Speicherort bleiben | Projekt, `claude/project-thread-uji0qh` | fertig 26.12.2026, 0.47.0 |
-| 52 | Prototyp „Free roam: Unsold Acres“ unter Options > Prototypes: laufen, Zufallskämpfe im Gras, eigener Spielstand bleibt unberührt (neu: `core/roam.go`, `core/prototype.go`, `roam.go`, `art/acres.py`, `art/walk.py`; kleine Haken in `core/run.go`, `core/input.go`, `input_*.go`, `core/town.go`, `draw.go`) | Projekt, `claude/project-thread-5zdwoe` | belegt 26.12.2026 |
+| 52 | Prototyp „Free roam: Unsold Acres“ unter Options > Prototypes: laufen, Zufallskämpfe im Gras, eigener Spielstand bleibt unberührt (neu: `core/roam.go`, `core/prototype.go`, `roam.go`, `art/acres.py`, `art/walk.py`; kleine Haken in `core/run.go`, `core/input.go`, `input_*.go`, `core/town.go`, `draw.go`) | Projekt, `claude/project-thread-5zdwoe` | fertig 26.12.2026, 0.49.0 |
 
 Höchstens zwei Gebiete gleichzeitig. Aufgabe 1 zuerst, denn jedes weitere Gebiet macht den Start sonst schwerer.
 

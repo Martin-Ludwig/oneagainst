@@ -12,8 +12,15 @@ import (
 // draw renders the current screen of the game.
 func draw(g *core.Game, view *scene, h *hud) {
 	h.keys = g.Keys
-	if _, ok := g.Screen.(*core.Guide); !ok {
+	switch g.Screen.(type) {
+	case *core.Guide, *core.Roam:
+	default:
 		h.keepPortraits(nil)
+	}
+	switch g.Screen.(type) {
+	case *core.Roam, *core.Run:
+	default:
+		h.leaveRoam()
 	}
 	defer h.note(g)
 	switch s := g.Screen.(type) {
@@ -52,6 +59,8 @@ func draw(g *core.Game, view *scene, h *hud) {
 		h.found(g, s, view)
 	case *core.Lesson:
 		h.lesson(g, s, view)
+	case *core.Roam:
+		h.roaming(g, s, view)
 	case *core.Menu:
 		switch s.Kind {
 		case core.Town:
@@ -60,6 +69,8 @@ func draw(g *core.Game, view *scene, h *hud) {
 			h.options(g, s, view)
 		case core.ResetQuestion:
 			h.resetQuestion(s, view)
+		case core.PrototypeList:
+			h.prototypes(s, view)
 		case core.Briefing:
 			h.briefing(g, s, view)
 		case core.Trophies:
@@ -217,19 +228,20 @@ func (h *hud) options(g *core.Game, m *core.Menu, view *scene) {
 		a := m.Buttons[i].Area
 		y := float32(a.Y)
 		box(float32(a.X), y, float32(a.W), float32(a.H), with(ink, 0.75))
-		h.text(o.name, 84, y+36, 4, 0, ivory)
+		h.text(o.name, 84, y+28, 4, 0, ivory)
 		for j, value := range o.values {
 			x := 390 + float32(j)*122
 			if (j == 1) == o.second {
-				box(x-54, y+20, 108, 56, ivory)
-				h.write(value, x, y+38, 3, 0.5, 0, ink)
+				box(x-54, y+12, 108, 56, ivory)
+				h.write(value, x, y+30, 3, 0.5, 0, ink)
 			} else {
-				h.text(value, x, y+38, 3, 0.5, locked)
+				h.text(value, x, y+30, 3, 0.5, locked)
 			}
 		}
 	}
 	h.choice(m.Buttons[2], false)
-	h.text("v"+core.Version, 320, 446, 2, 0.5, locked)
+	h.choice(m.Buttons[3], false)
+	h.text("v"+core.Version, 320, 452, 2, 0.5, locked)
 }
 
 // resetQuestion asks before the saved game is deleted.
@@ -243,7 +255,7 @@ func (h *hud) resetQuestion(m *core.Menu, view *scene) {
 
 // choice is a wide button with nothing but its label. The usual one is bright.
 func (h *hud) choice(b core.Button, bright bool) {
-	x, y := float32(b.Area.X)+float32(b.Area.W)/2, float32(b.Area.Y)+36
+	x, y := float32(b.Area.X)+float32(b.Area.W)/2, float32(b.Area.Y)+float32(b.Area.H)/2-14
 	if bright {
 		box(float32(b.Area.X), float32(b.Area.Y), float32(b.Area.W), float32(b.Area.H), ivory)
 		h.write(b.Label, x, y, 4, 0.5, 0, ink)
@@ -251,4 +263,13 @@ func (h *hud) choice(b core.Button, bright bool) {
 	}
 	h.plate(b.Area)
 	h.text(b.Label, x, y, 4, 0.5, ivory)
+}
+
+// prototypes lists what is only there to be tried.
+func (h *hud) prototypes(m *core.Menu, view *scene) {
+	view.drawMenu(0.45, nil)
+	h.heading(m)
+	h.plate(m.Buttons[0].Area)
+	h.text(m.Buttons[0].Label, 320, float32(m.Buttons[0].Area.Y)+38, 3, 0.5, ivory)
+	h.text(core.TextNotSaved, 320, 216, 2, 0.5, locked)
 }
