@@ -219,6 +219,7 @@ const (
 	TextTooEarly   = "Too early"
 
 	TextFollow      = "Next: %s"
+	TextLink        = "Link: %s"
 	TextLasting     = "This fight: %s"
 	TextTurnedOn    = "For this fight"
 	TextFollowed    = "+ %s"
@@ -379,7 +380,7 @@ var statusRules = [statusCount]statusRule{
 	Veil:   {key: "veil", buff: true, clock: shared, lasts: 6 * time.Second, most: 1, amount: 50}, // percent on the next hit
 	Decoy:  {key: "decoy", buff: true, clock: forever, most: 3},                                   // each takes one move
 	Thorns: {key: "thorns", buff: true, clock: timed, most: 8, amount: 3},                         // HP for who hits it
-	Ally:   {key: "ally", buff: true, clock: own, lasts: 10 * time.Second, most: 3, tick: 3, every: 2 * time.Second},
+	Ally:   {key: "ally", buff: true, clock: own, lasts: 10 * time.Second, most: 3, tick: 3, every: 2 * time.Second, amount: 7},
 }
 
 // firstEffects are known from the start. The others are taught by the bosses, see
@@ -420,13 +421,14 @@ var statusTexts = [statusCount]string{
 	Veil:    "Your next hit within {time} seconds does {n}% more damage.",
 	Decoy:   "Each Decoy makes one attack of the foe miss.",
 	Thorns:  "Whoever hits you loses {n} HP.",
-	Ally:    "Each Helper strikes for {hp} every {every} seconds and stays for {time}.",
+	Ally:    "Each strikes for {hp} every {every} seconds, stays for {time} and takes {n}% off the hits of the foe.",
 }
 
 // termTexts explain the other words that skills use.
 var termTexts = map[string]struct{ name, text string }{
 	termCombo:     {"Combo", fmt.Sprintf("Use the skill again within %v seconds for its next move.", chainWindow.Seconds())},
 	termFollow:    {"Next", "Helps your next move and is used up by it. The same skill does not count."},
+	termLink:      {"Link", "Works while the effect in it is at work. Your other skills can bring that."},
 	termPassive:   {"Passive", "Works on its own while the skill is equipped."},
 	termLasting:   {"This fight", "Starts when you use the skill and works until the fight ends."},
 	termInterrupt: {"Interrupt", fmt.Sprintf("Stops what the foe is loading and dazes it, at most every %v seconds.", steadyTime.Seconds())},
@@ -455,6 +457,7 @@ var guideFights = []guideText{
 	{Key: termBig},
 	{Key: termInterrupt},
 	{Key: termFollow},
+	{Key: termLink},
 	{Key: termPassive},
 	{Key: termLasting},
 	{Key: termBuff},
@@ -512,42 +515,42 @@ var sleepers = map[string]sleeper{
 	"basic_heavy":  {[]Status{Cracked}, "One huge blow for 30."},
 	"fire_sear":    {[]Status{Burn}, "Heal 18."},
 	"fire_sunfall": {[]Status{Burn}, "Call down a small sun for 42 damage."},
-	"fire_ash":     {[]Status{Thorns}, "Shield 18."},
+	"fire_ash":     {[]Status{Thorns}, "Shield 16."},
 	"wild_claw":    {[]Status{Bleed}, "Gets stronger while you keep it up."},
 	"wild_wolves":  {[]Status{Bleed}, ""},
-	"wild_croc":    {[]Status{Bleed}, "Bite for 24."},
-	"wild_shell":   {[]Status{Thorns}, "Shield 18."},
+	"wild_croc":    {[]Status{Bleed}, "Bite for 26."},
+	"wild_shell":   {[]Status{Thorns}, "Shield 16."},
 	"ritual_bell":  {[]Status{Ally}, "One slow toll."},
-	"ritual_meal":  {[]Status{Ally}, "Heal 18."},
+	"ritual_meal":  {[]Status{Ally}, "Heal 20."},
 	"ritual_ward":  {[]Status{Weak}, "Hit for 10 and Shield 16."},
 	"clock_rewind": {[]Status{Haste}, "Heal 14. Cooldowns run 4 seconds shorter."},
-	"clock_shell":  {[]Status{Thorns}, "Shield 18."},
+	"clock_shell":  {[]Status{Thorns}, "Shield 16."},
 	"neon_rail":    {[]Status{Cracked}, "Hit for 28. With 10 energy: 10 more."},
-	"neon_glitch":  {[]Status{Decoy}, "Hit for 14."},
+	"neon_glitch":  {[]Status{Decoy}, "Hit for 21."},
 
 	"shadow_dagger": {[]Status{Blind}, "Two quick cuts."},
 	"shadow_sip":    {[]Status{Veil}, "Hit for 10 and heal 12."},
 
 	"illusion_shard":  {[]Status{Decoy}, "One quick throw."},
-	"illusion_tea":    {[]Status{Decoy}, "Heal 15."},
-	"illusion_door":   {[]Status{Blind}, "Hit for 8. Cracks armour."},
+	"illusion_tea":    {[]Status{Decoy}, "Heal 19."},
+	"illusion_door":   {[]Status{Blind}, "Hit for 18. Cracks armour."},
 	"illusion_mirage": {[]Status{Decoy}, "Hit for 24."},
 
 	"mesmer_whip":   {[]Status{Hex}, "Three lashes."},
-	"mesmer_fright": {[]Status{Weak}, "Hit for 10. During a big move: 24 more."},
-	"mesmer_calm":   {[]Status{Slow}, "Hit for 8 and remove a buff."},
+	"mesmer_fright": {[]Status{Weak}, "Hit for 19. During a big move: 24 more."},
+	"mesmer_calm":   {[]Status{Slow}, "Hit for 17 and remove a buff."},
 
-	"forest_sap":   {[]Status{Regen}, "Heal 14."},
-	"forest_bloom": {[]Status{Regen}, "Heal 18."},
-	"forest_roots": {[]Status{Slow}, "Interrupts and hits for 9."},
+	"forest_sap":   {[]Status{Regen}, "Heal 20."},
+	"forest_bloom": {[]Status{Regen}, "Heal 22."},
+	"forest_roots": {[]Status{Slow}, "Interrupts and hits for 14."},
 	"forest_oak":   {[]Status{Regen}, "A tree falls for 28."},
 
 	"earth_slide": {[]Status{Slow}, "Three rocks hit for 9 each."},
 
-	"frost_breath": {[]Status{Weak}, "Hit for 9. Slow for 4 seconds."},
+	"frost_breath": {[]Status{Weak}, "Hit for 17. Slow for 4 seconds."},
 
-	"storm_rain": {[]Status{Regen}, "Heal 8. Finished early: heal 6 more."},
-	"storm_eye":  {[]Status{Haste}, "Hit for 17."},
+	"storm_rain": {[]Status{Regen}, "Heal 18. Finished early: heal 6 more."},
+	"storm_eye":  {[]Status{Haste}, "Hit for 20."},
 }
 
 // What goes first when only some can be removed.

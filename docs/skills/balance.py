@@ -70,6 +70,8 @@ def stage_value(st, auto=False):
         v -= sum((e["amount"] - min(e["amount"], st["chargeMs"] / 1000)) * VAL[e["status"]] for e in st["effects"]
                  if e["do"] == "apply" and STATUS[e["status"]]["unit"] == "seconds")
     v += sum(BAL["bonusWeights"][b["if"]["is"]] * worth(e) for b in st["bonus"] for e in b["effects"])
+    if st.get("link"):
+        v += BAL["bonusWeights"]["has"] * sum(worth(e) for e in st["link"]["effects"])
     f = st["follow"]
     if f:  # the skill itself mostly brings what the follow-up asks for
         weight = BAL["bonusWeights"]["early"] if f["if"] and f["if"]["is"] == "early" else BAL["followWeight"]
@@ -300,7 +302,7 @@ class Fighter:
     def land(self, i, foe, early=False):
         s, st = self.skills[i], self.next(i)
         # Everything is read before anything changes.
-        todo = st["effects"] + [e for b in st["bonus"] if self.test(b["if"], foe, early) for e in b["effects"]] + self.follows(s, st, foe, early)
+        todo = st["effects"] + [e for b in st["bonus"] + [st["link"]] * ("link" in st) if self.test(b["if"], foe, early) for e in b["effects"]] + self.follows(s, st, foe, early)
         todo = [(e, e["per"]["amount"] * (foe if e["per"]["who"] == "foe" else self).has(e["per"]["status"]) if "per" in e else 0) for e in todo]
         aims = any(e["do"] in ("damage", "interrupt", "strip", "drain_energy") or e.get("to") == "foe" or e.get("who") == "foe" for e, _ in todo)
         hurts = any(e["do"] == "damage" for e, _ in todo)

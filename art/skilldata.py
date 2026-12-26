@@ -46,7 +46,7 @@ TUNE = {
     ('mesmer_sip', 'stages', 0, 'follow'): {'on': 'hit', 'effects': [{'do': 'damage', 'amount': 6}], 'text': 'A hit does 6 more.'},
     # The forest does without Regen, Thorns and Slow, the quarry without Slow.
     ('forest_bloom', 'stages', 0, 'follow'): {'on': 'any', 'effects': [{'do': 'heal', 'amount': 8}], 'text': 'Any other skill heals 8.'},
-    ('earth_slide', 'stages', 0, 'follow'): {'on': 'hit', 'effects': [{'do': 'apply', 'status': 'shield', 'amount': 8, 'to': 'self'}], 'text': 'A hit gives you Shield 8.'},
+    ('earth_slide', 'stages', 0, 'follow'): {'on': 'hit', 'effects': [{'do': 'damage', 'amount': 8}], 'text': 'A hit does 8 more.'},
     # The deckhand does without Haste. The captain keeps his kite for big moves (EnemyKind.answer).
     ('deckhand', 'skills'): ['basic_blade', 'basic_heavy'], ('old_captain', 'skills'): ['storm_spark', 'storm_rain', 'storm_bolt'],
     ('sprig', 'power'): 30, ('bristle', 'power'): 32, ('sporecap', 'power'): 32, ('old_stag', 'power'): 37, ('old_stag', 'hp'): 295,
@@ -59,10 +59,11 @@ TUNE = {
     ('wild_shell', 'stages', 0, 'energy'): -3,
     ('fire_ash', 'cooldown'): 13,
     ('ritual_ward', 'cooldown'): 11,
-    ('basic_breather', 'cooldown'): 17,
+    ('basic_breather', 'cooldown'): 15,
     # And paying with HP was worth less.
-    ('ritual_pact', 'stages', 0, 'effects', 0, 'amount'): 5,
-    ('ritual_pact', 'text'): 'Lose 5 HP. Gain 5 energy and 1 Rage.',
+    ('ritual_pact', 'stages', 0, 'effects', 0, 'amount'): 3,
+    ('ritual_pact', 'stages', 0, 'effects', 2, 'amount'): 2,
+    ('ritual_pact', 'text'): 'Lose 3 HP. Gain 5 energy and 2 Rage.',
 }
 
 
@@ -76,6 +77,8 @@ def stage(s, st):
     out['effects'] = st['effects']
     if st['bonus']:
         out['bonus'] = st['bonus']
+    if st.get('link'):
+        out['link'] = st['link']
     if st['follow']:
         out['follow'] = {k: v for k, v in st['follow'].items() if v}
     return out

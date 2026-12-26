@@ -139,6 +139,11 @@ func (s *Skill) check() error {
 				return err
 			}
 		}
+		if m.Link != nil {
+			if err := m.Link.check(); err != nil {
+				return fmt.Errorf("link: %w", err)
+			}
+		}
 		if m.Follow != nil {
 			if err := m.Follow.check(); err != nil {
 				return fmt.Errorf("follow-up: %w", err)
@@ -183,6 +188,16 @@ func (p *Passive) check() error {
 		}
 	}
 	return checkEffects(p.Effects, p.Trigger == onAlways)
+}
+
+func (k *Link) check() error {
+	if k.Text == "" {
+		return errors.New("has no text")
+	}
+	if k.If.Is != isHas {
+		return errors.New("only a status links two skills")
+	}
+	return errors.Join(k.If.check(), checkEffects(k.Effects, false))
 }
 
 func (l *Follow) check() error {
