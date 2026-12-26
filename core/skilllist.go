@@ -110,6 +110,10 @@ func (m *SkillList) turn(pages int) {
 
 // layout rebuilds the buttons for the page and the skill described.
 func (m *SkillList) layout() {
+	if p := &m.game.Profile; m.State(m.Focus) == Found && !slices.Contains(p.Looked, m.Focus.ID) {
+		p.Looked = append(p.Looked, m.Focus.ID)
+		m.game.save()
+	}
 	first := m.Page * cellsPerPage
 	m.Cells = m.skills[first:min(first+cellsPerPage, len(m.skills))]
 	m.Buttons = m.Buttons[:0]

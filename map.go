@@ -529,6 +529,9 @@ func (h *hud) mapBar(p *core.Profile, m *core.Map) {
 		default:
 			h.stampMark("tunic", mid, float32(b.Y)+44, 3, ivory)
 			name = ""
+			if p.NewSkills() {
+				h.text(core.TextNew, mid, float32(b.Y)+64, 2, 0.5, gold)
+			}
 		}
 		h.text(name, mid, float32(b.Y)+62, 2, 0.5, ivory)
 	}
