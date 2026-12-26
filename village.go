@@ -60,7 +60,7 @@ func (h *hud) village(g *core.Game, v *core.Village, view *scene) {
 	rl.DrawRectangleGradientV(0, 0, screenWidth, 110, with(ink, 0.8), with(ink, 0))
 	h.leave(0.9)
 	h.text(v.Spot.Title(), 84, 24, 4, 0, ivory)
-	h.wealth(g.Profile)
+	h.purse(g.Profile)
 	h.paragraph(v.Line, 320, 66, 2, 0.5, 600, ivory)
 	done := g.Profile.QuestsDone()
 	for i, note := range [...]string{"Supplies and material", "Help people", "Better equipment"} {
@@ -126,7 +126,7 @@ func (h *hud) shop(g *core.Game, s *core.Shop, view *scene) {
 	h.villageBack(g.Village(), view, 0.35)
 	h.leave(0.9)
 	h.text(core.TextTrader, 84, 24, 4, 0, ivory)
-	h.wealth(g.Profile)
+	h.purse(g.Profile)
 	for i := range s.Goods {
 		good := &s.Goods[i]
 		a := s.Buttons[i].Area
@@ -209,7 +209,7 @@ func (h *hud) quests(g *core.Game, b *core.QuestBoard, view *scene) {
 	}
 	h.leave(0.9)
 	h.text(core.TextQuests, 84, 24, 4, 0, ivory)
-	h.wealth(g.Profile)
+	h.purse(g.Profile)
 	for i := range b.Rows {
 		row, a := &b.Rows[i], b.Buttons[i].Area
 		e, q, done := row.Errand, row.Quest(), row.Done()
@@ -242,7 +242,7 @@ func (h *hud) quests(g *core.Game, b *core.QuestBoard, view *scene) {
 			box(x+18, at[2]-1, round((wide-4)*float32(e.Have)/float32(q.Need)), 20, amber)
 			h.text(fmt.Sprintf("%d/%d", e.Have, q.Need), x+16+wide+14, at[2]+2, 2, 0, ivory)
 		}
-		h.chapters(q, x+400, at[2]+9, quiet, title)
+		h.chapters(q, x+w-16, at[1]+9, quiet, title)
 		h.reward(g, q, x+w-16, at[2]+9, title)
 	}
 	h.selection(b.ButtonList)
@@ -273,11 +273,11 @@ func (h *hud) thanks(g *core.Game, q *core.Quest, x, y, w, height float32) {
 	}
 	low := y + height - 28
 	h.write(core.TextNextQuest, x+16, low, 2, 0, 0, ink)
-	h.chapters(q, x+400, low+2, ink, ink)
+	h.chapters(q, x+w-16, y+19, ink, ink)
 	h.reward(g, q, x+w-16, low+2, ink)
 }
 
-// chapters draws diamonds in a row around x, y, one for every part of a tale and filled up
+// chapters draws diamonds in a row up to x, one for every part of a tale and filled up
 // to this one.
 func (h *hud) chapters(q *core.Quest, x, y float32, rest, done rl.Color) {
 	part, of := q.Part()
@@ -286,7 +286,7 @@ func (h *hud) chapters(q *core.Quest, x, y float32, rest, done rl.Color) {
 		if i < part {
 			c = done
 		}
-		at := x + 22*(float32(i)-float32(of-1)/2)
+		at := x - 9 - 22*float32(of-1-i)
 		diamond(at, y, 9, c)
 		if i >= part {
 			diamond(at, y, 5, ink)

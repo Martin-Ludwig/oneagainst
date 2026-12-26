@@ -154,7 +154,10 @@ func (h *hud) plate(a core.Rect) {
 }
 
 // wealth shows gold and supplies in the top right corner.
-func (h *hud) wealth(p core.Profile) {
+func (h *hud) wealth(p core.Profile) { h.coins(p) }
+
+// coins does it and returns where they begin.
+func (h *hud) coins(p core.Profile) float32 {
 	supplies, coins := strconv.Itoa(p.Supplies), strconv.Itoa(p.Gold)
 	h.text(supplies, 620, 23, 3, 1, ivory)
 	x := 620 - textWidth(supplies, 3) - 18
@@ -163,10 +166,15 @@ func (h *hud) wealth(p core.Profile) {
 	h.text(coins, x, 23, 3, 1, ivory)
 	x -= textWidth(coins, 3) + 18
 	h.mark("coin", x, 43, 2, solid, gold)
+	return x
+}
+
+// purse shows the favours as well, where they are earned and spent.
+func (h *hud) purse(p core.Profile) {
+	x := h.coins(p) - 28
 	if !p.Favoured() {
 		return
 	}
-	x -= 28
 	favours := strconv.Itoa(p.Favours)
 	h.text(favours, x, 23, 3, 1, ivory)
 	h.mark("ribbon", x-textWidth(favours, 3)-20, 45, 2, solid, favour)
