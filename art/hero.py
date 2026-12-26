@@ -136,6 +136,7 @@ def draw(p, mats=MATS, tails=scarf_tails, wrap=scarf_wrap, head=head, left=False
     def arm(sh, hand, bend, near):
         hand = np.array(hand, float) + np.array([0, b * .6, 0])
         el, hand = ik(sh, hand, 7.6, 7.6, bend)
+        if near and p.get('armless'): return hand
         c.tube([sh, el, lerp(el, hand, .35)], [3.4, 2.8, 2.8], 'coat')
         c.tube([lerp(el, hand, .3), lerp(el, hand, .5)], [3.3, 3.3], 'trim')
         c.tube([lerp(el, hand, .45), lerp(el, hand, .92)], [2.7, 2.4], 'boot')

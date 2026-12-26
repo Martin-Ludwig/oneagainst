@@ -141,8 +141,8 @@ def teile():
 def aufnahme():
     s = Stage(); s.area('neon'); s.layer('neon_lava', 226, 260, add=True, alpha=.9)
     i, ox, oy = masked('carry'); s.sprite(i, ox, oy, 330, 290, shadow=.4)
-    img = ship.finish(ship.core()); im = Image.fromarray(img); im = im.resize((im.width // 2, im.height // 2), Image.NEAREST); s.glow(292, 226, 220, 220, 'ff5cb8', .5); s.sprite(np.asarray(im), im.width // 2, im.height - 4, 292, 262)
-    i, ox, oy = masked('carry'); hand = i.copy(); hand[:AY - 32] = 0; hand[AY - 18:] = 0; hand[:, AX - 9:] = 0; s.sprite(hand, ox, oy, 330, 290)
+    img = ship.finish(ship.core()); im = Image.fromarray(img); im = im.resize((im.width // 2, im.height // 2), Image.NEAREST); s.glow(292, 226, 220, 220, 'ff5cb8', .5); s.sprite(np.asarray(im), im.width // 2, im.height - 4, 296, 262)
+    s.sprite(another.near_arm(AF['carry'][0]), AX, AY, 330, 290)
     r = np.random.default_rng(1)
     for _ in range(260): x, y = int(r.uniform(0, 636)) // 2 * 2, int(r.uniform(0, 440)); s.a[y:y + int(r.uniform(8, 26)), x:x + 2] = np.minimum(s.a[y:y + 1, x:x + 2] * 1 + .22, 1)
     g = s.a @ np.array([.35, .5, .15], np.float32); s.a = (g[..., None] * hx('8cffd8') * .62 + s.a * .42).astype(np.float32); s.a[::4] *= .80; s.a[1::4] *= .80      # what Mainframe sees
