@@ -55,7 +55,7 @@ Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, e
 | 37 | Skills mit mehr Wirkung: Kraft für den Rest des Kampfes, längere Buffs, mehr Folgeeffekte, spürbarere Treffer, Balance (`docs/skills/skills.json`, `core/effect.go`, `core/skill.go`, `core/fighter.go`, `core/skills.json`, `fight.go`, `juice`) | Projekt, `claude/project-thread-hc9dfp` | fertig 26.12.2026, 0.38.0 |
 | 38 | Info-Ansicht für Skills: erklärt den Skill und automatisch alle seine Effekte, erreichbar aus Skill-Liste, Ausrüstung und Booster (neu: `core/info.go`, `info.go`; je eine Zeile in `core/skilllist.go`, `core/equipment.go`, `core/scout.go`, `describe` in `lists.go`) | Projekt, `claude/project-thread-8vmzfo` | fertig 26.12.2026, 0.36.0 |
 | 39 | Booster geben zwei Skills aus einer Loottable, Doppelte werden zu Scrap Parts, seltene Skills kommen vom Boss (`core/scout.go`, `core/content.go`, `core/profile.go`, `core/challenge.go`) | Projekt, `claude/project-thread-ukc6xz` | fertig 26.12.2026, 0.37.0 |
-| 40 | Optionen: Knopf, der den Spielstand löscht und von vorn beginnt, mit Rückfrage (`core/town.go`, `core/content.go`, `draw.go`) | Projekt, `claude/project-thread-f2lmqf` | belegt 26.12.2026 |
+| 40 | Optionen: Knopf, der den Spielstand löscht und von vorn beginnt, mit Rückfrage (`core/town.go`, `core/content.go`, `draw.go`) | Projekt, `claude/project-thread-f2lmqf` | fertig 26.12.2026, 0.40.0 |
 
 Höchstens zwei Gebiete gleichzeitig. Aufgabe 1 zuerst, denn jedes weitere Gebiet macht den Start sonst schwerer.
 

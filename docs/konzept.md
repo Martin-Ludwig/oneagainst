@@ -6,6 +6,7 @@ Vorlage: HvsG2 (nur Design). Alle Anzeigenamen sind vorläufig.
 
 - Kampf 1 gegen 1 in Echtzeit, mit Dungeon-Auswahl und Fortschritt.
 - Grundangriff per Antippen; in den Optionen auf automatisch umstellbar.
+- „Reset progress“ in den Optionen löscht nach einer Rückfrage den ganzen Spielstand und beginnt wieder mit der Story. Angriffsart und Ton bleiben.
 - Gegner wachsen nicht mit den Upgrades des Helden mit.
 - Gold kauft Vorräte; der Eintritt in ein Gebiet verbraucht Vorräte.
 - Erfahrung ist der dauerhafte Fortschritt. Zusätzlich gibt es im Dungeon eine Stufe.

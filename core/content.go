@@ -22,6 +22,9 @@ const (
 	textEquip     = "Equip"
 	textTakeOut   = "Take out"
 	textOptions   = "Options"
+	textReset     = "Reset progress"
+	textErase     = "Delete saved game"
+	textCancel    = "Cancel"
 	textQuit      = "Quit"
 	textBack      = "Back"
 	textPrevious  = "Previous"
@@ -121,6 +124,8 @@ const (
 	textRankUp    = "You are rank %d now"
 	textRankOpens = "Rank %d opens %s"
 	textWinOn     = "Rank %d opens more"
+
+	TextResetWarning = "This cannot be undone"
 
 	TextPaused   = "Paused"
 	TextVictory  = "Victory"

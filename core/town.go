@@ -12,8 +12,9 @@ type MenuKind int
 const (
 	Town MenuKind = iota
 	OptionList
-	Briefing // an area with its challenges
-	Trophies // a world with its achievements
+	ResetQuestion // before the saved game is deleted
+	Briefing      // an area with its challenges
+	Trophies      // a world with its achievements
 )
 
 // Menu is a screen that only has a headline and buttons: the town, the options
@@ -176,9 +177,28 @@ func (g *Game) showOptions() {
 	}
 	m := &Menu{Kind: OptionList, Heading: textOptions, back: g.showTown}
 	m.Buttons = []Button{
-		{Label: "Attack: " + attack, Area: Rect{60, 150, 520, 96}, Do: toggle(&g.Profile.AutoAttack)},
-		{Label: "Sound: " + sound, Area: Rect{60, 270, 520, 96}, Do: toggle(&g.Profile.Sound)},
+		{Label: "Attack: " + attack, Area: Rect{60, 96, 520, 96}, Do: toggle(&g.Profile.AutoAttack)},
+		{Label: "Sound: " + sound, Area: Rect{60, 204, 520, 96}, Do: toggle(&g.Profile.Sound)},
+		{Label: textReset, Area: Rect{60, 312, 520, 96}, Do: g.askReset},
 		{Label: textBack, Area: Corner, Do: g.showTown},
 	}
 	g.Screen = m
+}
+
+// askReset makes sure that nobody deletes the saved game by accident. Cancel is
+// selected and lies where the last tap was, so that a double tap does no harm.
+func (g *Game) askReset() {
+	back := func() {
+		g.showOptions()
+		m := g.Screen.(*Menu)
+		m.Selected = slices.IndexFunc(m.Buttons, func(b Button) bool { return b.Label == textReset })
+	}
+	g.Screen = &Menu{
+		Kind: ResetQuestion, Heading: textReset, back: back,
+		ButtonList: ButtonList{Buttons: []Button{
+			{Label: textCancel, Area: Rect{60, 312, 520, 96}, Do: back},
+			{Label: textErase, Area: Rect{60, 204, 520, 96}, Do: g.reset},
+			{Label: textBack, Area: Corner, Do: back},
+		}},
+	}
 }

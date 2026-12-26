@@ -50,6 +50,8 @@ func draw(g *core.Game, view *scene, h *hud) {
 			h.town(g, s, view)
 		case core.OptionList:
 			h.options(g, s, view)
+		case core.ResetQuestion:
+			h.resetQuestion(s, view)
 		case core.Briefing:
 			h.briefing(g, s, view)
 		case core.Trophies:
@@ -187,5 +189,27 @@ func (h *hud) options(g *core.Game, m *core.Menu, view *scene) {
 			}
 		}
 	}
+	h.choice(m.Buttons[2], false)
 	h.text("v"+core.Version, 320, 446, 2, 0.5, locked)
+}
+
+// resetQuestion asks before the saved game is deleted.
+func (h *hud) resetQuestion(m *core.Menu, view *scene) {
+	view.drawMenu(0.45, nil)
+	h.heading(m)
+	h.text(core.TextResetWarning, 320, 140, 3, 0.5, rl.White)
+	h.choice(m.Buttons[0], true)
+	h.choice(m.Buttons[1], false)
+}
+
+// choice is a wide button with nothing but its label. The usual one is bright.
+func (h *hud) choice(b core.Button, bright bool) {
+	x, y := float32(b.Area.X)+float32(b.Area.W)/2, float32(b.Area.Y)+36
+	if bright {
+		box(float32(b.Area.X), float32(b.Area.Y), float32(b.Area.W), float32(b.Area.H), ivory)
+		h.write(b.Label, x, y, 4, 0.5, 0, ink)
+		return
+	}
+	h.plate(b.Area)
+	h.text(b.Label, x, y, 4, 0.5, ivory)
 }

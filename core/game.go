@@ -3,6 +3,7 @@
 package core
 
 import (
+	"log"
 	"math/rand/v2"
 	"time"
 )
@@ -44,14 +45,34 @@ func NewGame(o Options) *Game {
 		rng:     rand.New(rand.NewPCG(rand.Uint64(), rand.Uint64())),
 	}
 	if o.Store != nil && unsaved(o.Store) {
-		g.showStory(prologue, func() {
-			g.save()
-			g.goHome()
-		})
+		g.begin()
 		return g
 	}
 	g.goHome()
 	return g
+}
+
+// begin tells how it all started. The game is saved from then on.
+func (g *Game) begin() {
+	g.showStory(prologue, func() {
+		g.save()
+		g.goHome()
+	})
+}
+
+// reset deletes the saved game and starts over. The options are no progress, so
+// they stay.
+func (g *Game) reset() {
+	fresh := loadProfile(nil)
+	fresh.AutoAttack, fresh.Sound = g.Profile.AutoAttack, g.Profile.Sound
+	g.Profile = fresh
+	g.at, g.next, g.item = "", "", 0
+	if g.options.Store != nil {
+		if err := g.options.Store.Save(nil); err != nil { // the next save replaces it anyway
+			log.Printf("deleting the saved game: %v", err)
+		}
+	}
+	g.begin()
 }
 
 // autoAttack starts the basic attack when the bar rests, if the player wants

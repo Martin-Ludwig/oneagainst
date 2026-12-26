@@ -47,7 +47,8 @@ type Profile struct {
 	Tallies      map[string]Tally `json:"tallies,omitempty"`      // by world
 }
 
-// Store keeps the saved game. Every platform brings its own.
+// Store keeps the saved game. Every platform brings its own. Empty data is the
+// same as no saved game.
 type Store interface {
 	Load() ([]byte, error)
 	Save([]byte) error
