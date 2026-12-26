@@ -1,6 +1,6 @@
 # The Adventures of Tau & Riva: Skills
 
-214 Skills in 36 Sets, 252 Stufen (so viele Bilder), 113 Gegner. Alles baut auf denselben 16 Zuständen auf, deshalb bleibt jeder Skill reine Datei.
+229 Skills in 39 Sets, 271 Stufen (so viele Bilder), 121 Gegner. Alles baut auf denselben 16 Zuständen auf, deshalb bleibt jeder Skill reine Datei.
 
 Als Erstes bauen: **Basic + Fire**. Die Reihenfolge danach steht am Ende.
 
@@ -10,11 +10,11 @@ Diese Datei entsteht aus `skills.json` (`python3 render.py`). Dort ändern, hier
 
 | Slot | Regel | Auswahl |
 |---|---|---|
-| 1 | Autoangriff. Kostet nie etwas, gibt Kraft | 39 |
-| 2 | Heilt immer, manchmal mit Schaden. Kosten frei | 41 |
-| 3 und 4 | Alles andere | 134 |
+| 1 | Autoangriff. Kostet nie etwas, gibt Kraft | 42 |
+| 2 | Heilt immer, manchmal mit Schaden. Kosten frei | 44 |
+| 3 und 4 | Alles andere | 143 |
 
-- **Combo:** denselben Skill mehrmals hintereinander benutzen. 189 Skills haben keine, 13 haben zwei Stufen, 12 haben drei oder vier.
+- **Combo:** denselben Skill mehrmals hintereinander benutzen. 201 Skills haben keine, 15 haben zwei Stufen, 13 haben drei oder vier.
 - **Bleibt oben:** die letzte Stufe wiederholt sich, solange man dranbleibt.
 - **Passiv:** 24 Skills wirken schon dadurch, dass sie ausgerüstet sind, und haben trotzdem einen Knopf.
 - **Sofort:** 42 Skills laufen ohne Balken, dafür mit Abklingzeit (CD).
@@ -1607,6 +1607,126 @@ Der Meeresgrund vor Low Tide: blau, langsam, Seegras in Reihen und leere Panzer 
 | **Drifter**<br>Eine Qualle mit Koffer | 105 Leben<br>35 % Power<br>0,5 s Pause | Quick Jab, Kick | Schnell und dünn |
 | Boss: **The Undertow**<br>Ein langer Umhang ohne jemanden darin, im Saum alles, was sie je mitgenommen hat | 250 Leben<br>44 % Power<br>0,45 s Pause | Quick Jab, Heavy Swing | Nach jedem Sog kommt ihr großer Zug: vorher festhalten, dann trifft er halb so stark |
 
+## Plot
+
+**Gärtnern: Gift säen und dann groß ernten.**
+
+Farben: `#6C9C48` `#F4E4B8` `#A878A8` `#22301C`
+
+| Skill | Slot | Zeit, Kraft | Text im Spiel |
+|---|---|---|---|
+| **Garden Fork** | 1 Auto<br>3er-Combo | 0,4 / 0,4 / 0,85 s<br>Kraft +1 / +1 / +1 | Digs three times, 5, 5 and 13. |
+| **Compost Tea** | 2 Heilung<br>Einzeln | 0,8 s<br>Kraft −2<br>CD 11 s | Heal 20. Remove 1 debuff.<br>*Next: A hit gives 2 Poison.* |
+| **Prize Turnip** | 3/4 Frei<br>Einzeln | 1,3 s<br>Kraft −6 | Hit for 32.<br>*Link: If the foe is poisoned, 10 more damage.*<br>*Next: Any other skill heals 6.* |
+| **Row of Beans** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −2<br>CD 10 s | Shield 16.<br>*This fight: 1 Poison every 5 seconds.* |
+| **Guest Robe** | 3/4 Frei<br>Einzeln | 0,7 s<br>Kraft −2<br>CD 11 s | Shield 14. Regen for 4 seconds.<br>*This fight: You take 8% less damage.* |
+
+**Was man beim Treffer sieht**
+
+- **Garden Fork**
+  - *Garden Fork:* Eine Grabegabel sticht kurz zu.
+  - *Second Row:* Die Gabel sticht gleich daneben noch einmal zu.
+  - *Dig It Over:* Die Gabel hebt eine ganze Scholle Erde aus.
+- **Compost Tea:** Ein Becher mit etwas sehr Braunem dampft.
+- **Prize Turnip:** Eine preisgekrönte Rübe kommt von oben und ist größer als gedacht.
+- **Row of Beans:** Bohnenstangen schießen in einer Reihe aus dem Boden.
+- **Guest Robe:** Ein sehr weicher weißer Mantel legt sich um beide.
+
+**Synergien**
+
+- Row of Beans + Prize Turnip: Die Bohnen vergiften, die Rübe trifft Vergiftete härter
+- Compost Tea + Heavy Swing: Der Tee gibt dem nächsten Treffer Gift mit
+- Guest Robe + Molted Plate: Schild und Regen zusammen
+
+### Area: The Shared Garden
+
+Ein verwilderter Garten mit zwei Toren, in den sich niemand traut.
+
+| Gegner | Werte | Skills | Trick |
+|---|---|---|---|
+| **Hedge Clipper**<br>Ein Heckenschneider, der alles gleich hoch haben will | 130 Leben<br>42 % Power<br>0,6 s Pause | Blade, Guard | Mit Schild: Geduld |
+| **Turnip**<br>Eine Rübe, die sich beim Wachsen nicht stören lässt | 120 Leben<br>44 % Power<br>0,5 s Pause | Quick Jab, Kick | Schnell |
+| Boss: **The Topiary**<br>Ein Buchsbaum, von einer Seite Pfau, von der anderen Teekanne | 340 Leben<br>56 % Power<br>0,45 s Pause | Quick Jab, Heavy Swing | Beim Drehen mit einem teuren Zug treffen, dann bleibt er stecken |
+
+## Hedge
+
+**Gute Nachbarschaft: abwechseln lohnt sich, jeder teure Zug hilft dem nächsten.**
+
+Farben: `#8CB4D8` `#FCF4E0` `#5C8C5C` `#26304C`
+
+| Skill | Slot | Zeit, Kraft | Text im Spiel |
+|---|---|---|---|
+| **Long Shears** | 1 Auto<br>2er-Combo | 0,35 / 0,8 s<br>Kraft +1 / +1 | Snips twice, 4 and 13. |
+| **Borrowed Sugar** | 2 Heilung<br>Einzeln | 0,7 s<br>Kraft −2<br>CD 11 s | Heal 22.<br>*Next: Any other skill gives 1 energy back.* |
+| **Shared Sweater** | 3/4 Frei<br>Einzeln | 1,1 s<br>Kraft −5 | Hit for 20. Shield 12.<br>*Next: Any other skill gives Shield 6.* |
+| **Hedge Trim** | 3/4 Frei<br>Einzeln | 0,5 s<br>Kraft −2<br>CD 8 s | Hit for 14. Remove 1 buff.<br>*Next: A hit does 7 more.* |
+| **Good Fence** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −2<br>CD 10 s | Shield 16. Slow for 3 seconds.<br>*Next: A hit does 6 more.* |
+
+**Was man beim Treffer sieht**
+
+- **Long Shears**
+  - *Long Shears:* Eine lange Schere schnippt einmal zur Probe.
+  - *Clean Cut:* Die Schere schneidet einen ganz geraden Strich.
+- **Borrowed Sugar:** Eine geliehene Tasse Zucker rieselt herab.
+- **Shared Sweater:** Ein Pullover mit zwei Halslöchern stülpt sich über alles.
+- **Hedge Trim:** Blätter fliegen, und eine Seite ist danach kürzer.
+- **Good Fence:** Ein Lattenzaun klappt aus dem Boden, das Tor bleibt zu.
+
+**Synergien**
+
+- Good Fence + Hedge Trim: Erst der Zaun, dann der Schnitt
+- Borrowed Sugar + Shared Sweater: Der Zucker zahlt einen Teil des Pullovers zurück
+- Good Fence + Anchor Drop: Der Zaun bremst, der Anker trifft den Langsamen
+
+### Area: Hedge Street
+
+Eine Straße, in der links und rechts der Hecke genau dasselbe steht.
+
+| Gegner | Werte | Skills | Trick |
+|---|---|---|---|
+| **Yes-Bird**<br>Ein Vogel, der schon nickt, bevor man etwas sagt | 110 Leben<br>39 % Power<br>0,5 s Pause | Quick Jab, Guard | Schnell, mit Schild |
+| **Doorbell**<br>Eine Türklingel auf Beinen, die nie gedrückt wird | 140 Leben<br>39 % Power<br>0,7 s Pause | Blade, Kick | Langsam |
+| Boss: **The Twins Next Door**<br>Zwei Schildkröten in einem Pullover | 265 Leben<br>44 % Power<br>0,45 s Pause | Quick Jab, Heavy Swing | Laden zwei Balken zugleich, der untere ist ein Ärmel, der Treffer schluckt |
+
+## Hall
+
+**Widerspruch: unterbrechen, wenn alle nicken.**
+
+Farben: `#D8B45C` `#FCF4E0` `#8C6C9C` `#2C2438`
+
+| Skill | Slot | Zeit, Kraft | Text im Spiel |
+|---|---|---|---|
+| **Little Mallet** | 1 Auto<br>2er-Combo | 0,45 / 0,9 s<br>Kraft +1 / +1 | Knocks twice, 5 and 15. |
+| **Fresh Air** | 2 Heilung<br>Einzeln | 0,9 s<br>Kraft −3<br>CD 12 s | Heal 26. Remove 2 debuffs.<br>*Next: Any other skill heals 6.* |
+| **Counter Vote** | 3/4 Frei<br>Einzeln | 1,4 s<br>Kraft −6 | Hit for 30. Interrupts.<br>*Next: A hit does 8 more.* |
+| **Point of Order** | 3/4 Frei<br>Einzeln | 0,4 s<br>Kraft −1<br>CD 8 s | Hit for 8. Interrupts.<br>*Next: A hit does 6 more.* |
+| **Show of Hands** | 3/4 Frei<br>Einzeln | 0,8 s<br>Kraft −3<br>CD 10 s | 2 helpers.<br>*This fight: 1 Rage every 6 seconds.* |
+
+**Was man beim Treffer sieht**
+
+- **Little Mallet**
+  - *Little Mallet:* Ein kleiner Hammer klopft höflich auf das Pult.
+  - *Order, Please:* Der kleine Hammer klopft weniger höflich.
+- **Fresh Air:** Ein Fenster geht auf, und alle atmen durch.
+- **Counter Vote:** Ein riesiger Stimmzettel mit einem Kreuz landet flach auf allem.
+- **Point of Order:** Ein ausgestreckter Zeigefinger tippt genau einmal.
+- **Show of Hands:** Zwei Hände gehen hoch und kommen mit.
+
+**Synergien**
+
+- Point of Order + Little Mallet: Nach dem Einwand klopft der Hammer härter
+- Show of Hands + Full House: Noch mehr Helfer
+- Fresh Air + Heavy Swing: Nach der frischen Luft heilt auch der schwere Schlag
+
+### Area: The Quiet Parliament
+
+Ein Saal mit hundert Sitzen, in dem alle dafür sind.
+
+| Gegner | Werte | Skills | Trick |
+|---|---|---|---|
+| **Raised Hand**<br>Ein Ärmel mit einer Hand, die seit Jahren oben ist | 125 Leben<br>33 % Power<br>0,55 s Pause | Quick Jab, Heavy Swing | Holt weit aus: den großen Zug unterbrechen |
+| Boss: **Madam Speaker**<br>Eine Gans am Pult mit einem Glöckchen | 370 Leben<br>45 % Power<br>0,45 s Pause | Quick Jab, Heavy Swing | Während der Abstimmung perfekt treffen gilt als Nein, drei davon machen sie sprachlos |
+
 ## Balance
 
 Rechengröße: 1 Punkt = 1 Schaden. Ein Skill darf wert sein:
@@ -1697,6 +1817,9 @@ Geordnet nach neuen Regeln: Jedes Set braucht möglichst wenig, was der Code noc
 | 34 | **Noon**<br>The Blue Noon, Rang 22, 10 Ebenen | nichts | Vierzehnter Akt, zweites Gebiet: nur Daten. |
 | 35 | **Supper**<br>Supper Square, Rang 22, 10 Ebenen | nichts | Vierzehnter Akt, drittes Gebiet: nur Daten. |
 | 36 | **Shelf**<br>The Quiet Shelf, Rang 23, 9 Ebenen | nichts | Fünfzehnter Akt: nur Daten. |
+| 37 | **Plot**<br>The Shared Garden, Rang 24, 10 Ebenen | nichts | Sechzehnter Akt: nur Daten. |
+| 38 | **Hedge**<br>Hedge Street, Rang 24, 10 Ebenen | nichts | Sechzehnter Akt: nur Daten. |
+| 39 | **Hall**<br>The Quiet Parliament, Rang 24, 10 Ebenen | nichts | Sechzehnter Akt: nur Daten. |
 
 ## Noch offen
 

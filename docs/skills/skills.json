@@ -962,6 +962,33 @@
    "supplies": 9,
    "newVocabulary": [],
    "why": "Fünfzehnter Akt: nur Daten."
+  },
+  {
+   "step": 37,
+   "set": "plot",
+   "rank": 24,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Sechzehnter Akt: nur Daten."
+  },
+  {
+   "step": 38,
+   "set": "hedge",
+   "rank": 24,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Sechzehnter Akt: nur Daten."
+  },
+  {
+   "step": 39,
+   "set": "hall",
+   "rank": 24,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Sechzehnter Akt: nur Daten."
   }
  ],
  "sets": [
@@ -3949,6 +3976,246 @@
     ],
     "look": "Ein langer Umhang ohne jemanden darin, im Saum alles, was sie je mitgenommen hat",
     "trick": "Nach jedem Sog kommt ihr großer Zug: vorher festhalten, dann trifft er halb so stark"
+   }
+  },
+  {
+   "id": "plot",
+   "name": "Plot",
+   "playstyle": "Gärtnern: Gift säen und dann groß ernten.",
+   "palette": [
+    "#6C9C48",
+    "#F4E4B8",
+    "#A878A8",
+    "#22301C"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "plot_beans",
+      "plot_turnip"
+     ],
+     "text": "Die Bohnen vergiften, die Rübe trifft Vergiftete härter"
+    },
+    {
+     "skills": [
+      "plot_tea",
+      "basic_heavy"
+     ],
+     "text": "Der Tee gibt dem nächsten Treffer Gift mit"
+    },
+    {
+     "skills": [
+      "plot_robe",
+      "shelf_plate"
+     ],
+     "text": "Schild und Regen zusammen"
+    }
+   ],
+   "area": {
+    "id": "shared_garden",
+    "name": "The Shared Garden",
+    "look": "Ein verwilderter Garten mit zwei Toren, in den sich niemand traut."
+   },
+   "enemies": [
+    {
+     "id": "clipper",
+     "name": "Hedge Clipper",
+     "hp": 130,
+     "power": 42,
+     "pauseMs": 600,
+     "skills": [
+      "basic_blade",
+      "basic_guard"
+     ],
+     "look": "Ein Heckenschneider, der alles gleich hoch haben will",
+     "trick": "Mit Schild: Geduld"
+    },
+    {
+     "id": "turnip",
+     "name": "Turnip",
+     "hp": 120,
+     "power": 44,
+     "pauseMs": 500,
+     "skills": [
+      "basic_jab",
+      "basic_kick"
+     ],
+     "look": "Eine Rübe, die sich beim Wachsen nicht stören lässt",
+     "trick": "Schnell"
+    }
+   ],
+   "guests": [
+    "hopper",
+    "gnome"
+   ],
+   "boss": {
+    "id": "topiary",
+    "name": "The Topiary",
+    "hp": 340,
+    "power": 56,
+    "pauseMs": 450,
+    "skills": [
+     "basic_jab",
+     "basic_heavy"
+    ],
+    "look": "Ein Buchsbaum, von einer Seite Pfau, von der anderen Teekanne",
+    "trick": "Beim Drehen mit einem teuren Zug treffen, dann bleibt er stecken"
+   }
+  },
+  {
+   "id": "hedge",
+   "name": "Hedge",
+   "playstyle": "Gute Nachbarschaft: abwechseln lohnt sich, jeder teure Zug hilft dem nächsten.",
+   "palette": [
+    "#8CB4D8",
+    "#FCF4E0",
+    "#5C8C5C",
+    "#26304C"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "hedge_fence",
+      "hedge_trim"
+     ],
+     "text": "Erst der Zaun, dann der Schnitt"
+    },
+    {
+     "skills": [
+      "hedge_sugar",
+      "hedge_sweater"
+     ],
+     "text": "Der Zucker zahlt einen Teil des Pullovers zurück"
+    },
+    {
+     "skills": [
+      "hedge_fence",
+      "shelf_anchor"
+     ],
+     "text": "Der Zaun bremst, der Anker trifft den Langsamen"
+    }
+   ],
+   "area": {
+    "id": "hedge_street",
+    "name": "Hedge Street",
+    "look": "Eine Straße, in der links und rechts der Hecke genau dasselbe steht."
+   },
+   "enemies": [
+    {
+     "id": "yesbird",
+     "name": "Yes-Bird",
+     "hp": 110,
+     "power": 39,
+     "pauseMs": 500,
+     "skills": [
+      "basic_jab",
+      "basic_guard"
+     ],
+     "look": "Ein Vogel, der schon nickt, bevor man etwas sagt",
+     "trick": "Schnell, mit Schild"
+    },
+    {
+     "id": "doorbell",
+     "name": "Doorbell",
+     "hp": 140,
+     "power": 39,
+     "pauseMs": 700,
+     "skills": [
+      "basic_blade",
+      "basic_kick"
+     ],
+     "look": "Eine Türklingel auf Beinen, die nie gedrückt wird",
+     "trick": "Langsam"
+    }
+   ],
+   "guests": [
+    "mirror_monkey",
+    "clipper"
+   ],
+   "boss": {
+    "id": "neighbours",
+    "name": "The Twins Next Door",
+    "hp": 265,
+    "power": 44,
+    "pauseMs": 450,
+    "skills": [
+     "basic_jab",
+     "basic_heavy"
+    ],
+    "look": "Zwei Schildkröten in einem Pullover",
+    "trick": "Laden zwei Balken zugleich, der untere ist ein Ärmel, der Treffer schluckt"
+   }
+  },
+  {
+   "id": "hall",
+   "name": "Hall",
+   "playstyle": "Widerspruch: unterbrechen, wenn alle nicken.",
+   "palette": [
+    "#D8B45C",
+    "#FCF4E0",
+    "#8C6C9C",
+    "#2C2438"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "hall_point",
+      "hall_mallet"
+     ],
+     "text": "Nach dem Einwand klopft der Hammer härter"
+    },
+    {
+     "skills": [
+      "hall_hands",
+      "ritual_house"
+     ],
+     "text": "Noch mehr Helfer"
+    },
+    {
+     "skills": [
+      "hall_air",
+      "basic_heavy"
+     ],
+     "text": "Nach der frischen Luft heilt auch der schwere Schlag"
+    }
+   ],
+   "area": {
+    "id": "quiet_parliament",
+    "name": "The Quiet Parliament",
+    "look": "Ein Saal mit hundert Sitzen, in dem alle dafür sind."
+   },
+   "enemies": [
+    {
+     "id": "raised_hand",
+     "name": "Raised Hand",
+     "hp": 125,
+     "power": 33,
+     "pauseMs": 550,
+     "skills": [
+      "basic_jab",
+      "basic_heavy"
+     ],
+     "look": "Ein Ärmel mit einer Hand, die seit Jahren oben ist",
+     "trick": "Holt weit aus: den großen Zug unterbrechen"
+    }
+   ],
+   "guests": [
+    "yesbird",
+    "paper_stack",
+    "doorbell"
+   ],
+   "boss": {
+    "id": "speaker",
+    "name": "Madam Speaker",
+    "hp": 370,
+    "power": 45,
+    "pauseMs": 450,
+    "skills": [
+     "basic_jab",
+     "basic_heavy"
+    ],
+    "look": "Eine Gans am Pult mit einem Glöckchen",
+    "trick": "Während der Abstimmung perfekt treffen gilt als Nein, drei davon machen sie sprachlos"
    }
   }
  ],
@@ -14550,6 +14817,696 @@
      },
      "impact": "Blauschwarze Schalen legen sich wie Ziegel davor.",
      "icon": "A blue black breastplate made of overlapping shells."
+    }
+   ]
+  },
+  {
+   "id": "plot_fork",
+   "set": "plot",
+   "name": "Garden Fork",
+   "slot": "auto",
+   "text": "Digs three times, 5, 5 and 13.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Garden Fork",
+     "chargeMs": 400,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 5
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Eine Grabegabel sticht kurz zu.",
+     "icon": "A garden fork with a wooden handle."
+    },
+    {
+     "name": "Second Row",
+     "chargeMs": 400,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 5
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Die Gabel sticht gleich daneben noch einmal zu.",
+     "icon": "The garden fork beside two rows of holes."
+    },
+    {
+     "name": "Dig It Over",
+     "chargeMs": 850,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 13
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Die Gabel hebt eine ganze Scholle Erde aus.",
+     "icon": "The garden fork lifting a clod of earth."
+    }
+   ]
+  },
+  {
+   "id": "plot_tea",
+   "set": "plot",
+   "name": "Compost Tea",
+   "slot": "heal",
+   "text": "Heal 20. Remove 1 debuff.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Compost Tea",
+     "chargeMs": 800,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 20
+      },
+      {
+       "do": "cleanse",
+       "amount": 1
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "poison",
+        "amount": 2,
+        "to": "foe"
+       }
+      ],
+      "text": "A hit gives 2 Poison."
+     },
+     "impact": "Ein Becher mit etwas sehr Braunem dampft.",
+     "icon": "A garden mug of brown tea with a leaf in it."
+    }
+   ]
+  },
+  {
+   "id": "plot_turnip",
+   "set": "plot",
+   "name": "Prize Turnip",
+   "slot": "free",
+   "text": "Hit for 32.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Prize Turnip",
+     "chargeMs": 1300,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 32
+      }
+     ],
+     "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "poison",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 10
+       }
+      ],
+      "text": "If the foe is poisoned, 10 more damage."
+     },
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 6
+       }
+      ],
+      "text": "Any other skill heals 6."
+     },
+     "impact": "Eine preisgekrönte Rübe kommt von oben und ist größer als gedacht.",
+     "icon": "A huge turnip with a rosette, falling."
+    }
+   ]
+  },
+  {
+   "id": "plot_beans",
+   "set": "plot",
+   "name": "Row of Beans",
+   "slot": "free",
+   "text": "Shield 16.",
+   "passive": null,
+   "lasting": {
+    "trigger": "interval",
+    "seconds": 5,
+    "if": null,
+    "effects": [
+     {
+      "do": "apply",
+      "status": "poison",
+      "amount": 1,
+      "to": "foe"
+     }
+    ],
+    "text": "1 Poison every 5 seconds."
+   },
+   "cooldown": 10,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Row of Beans",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 16,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Bohnenstangen schießen in einer Reihe aus dem Boden.",
+     "icon": "A row of bean poles with curling vines."
+    }
+   ]
+  },
+  {
+   "id": "plot_robe",
+   "set": "plot",
+   "name": "Guest Robe",
+   "slot": "free",
+   "text": "Shield 14. Regen for 4 seconds.",
+   "passive": null,
+   "lasting": {
+    "trigger": "always",
+    "seconds": 0,
+    "if": null,
+    "effects": [
+     {
+      "do": "modify",
+      "stat": "damage_taken",
+      "amount": -8
+     }
+    ],
+    "text": "You take 8% less damage."
+   },
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Guest Robe",
+     "chargeMs": 700,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 14,
+       "to": "self"
+      },
+      {
+       "do": "apply",
+       "status": "regen",
+       "amount": 4,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein sehr weicher weißer Mantel legt sich um beide.",
+     "icon": "A folded white bathrobe with a belt."
+    }
+   ]
+  },
+  {
+   "id": "hedge_shears",
+   "set": "hedge",
+   "name": "Long Shears",
+   "slot": "auto",
+   "text": "Snips twice, 4 and 13.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Long Shears",
+     "chargeMs": 350,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 4
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Eine lange Schere schnippt einmal zur Probe.",
+     "icon": "Long garden shears, half open."
+    },
+    {
+     "name": "Clean Cut",
+     "chargeMs": 800,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 13
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Die Schere schneidet einen ganz geraden Strich.",
+     "icon": "Long garden shears closing on a twig."
+    }
+   ]
+  },
+  {
+   "id": "hedge_sugar",
+   "set": "hedge",
+   "name": "Borrowed Sugar",
+   "slot": "heal",
+   "text": "Heal 22.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Borrowed Sugar",
+     "chargeMs": 700,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 22
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "gain_energy",
+        "amount": 1
+       }
+      ],
+      "text": "Any other skill gives 1 energy back."
+     },
+     "impact": "Eine geliehene Tasse Zucker rieselt herab.",
+     "icon": "A cup heaped with sugar."
+    }
+   ]
+  },
+  {
+   "id": "hedge_sweater",
+   "set": "hedge",
+   "name": "Shared Sweater",
+   "slot": "free",
+   "text": "Hit for 20. Shield 12.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Shared Sweater",
+     "chargeMs": 1100,
+     "energy": -5,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 20
+      },
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 12,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 6,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 6."
+     },
+     "impact": "Ein Pullover mit zwei Halslöchern stülpt sich über alles.",
+     "icon": "A knitted sweater with two necks."
+    }
+   ]
+  },
+  {
+   "id": "hedge_trim",
+   "set": "hedge",
+   "name": "Hedge Trim",
+   "slot": "free",
+   "text": "Hit for 14. Remove 1 buff.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 8,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Hedge Trim",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 14
+      },
+      {
+       "do": "strip",
+       "amount": 1
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 7
+       }
+      ],
+      "text": "A hit does 7 more."
+     },
+     "impact": "Blätter fliegen, und eine Seite ist danach kürzer.",
+     "icon": "A box hedge with a corner cut off."
+    }
+   ]
+  },
+  {
+   "id": "hedge_fence",
+   "set": "hedge",
+   "name": "Good Fence",
+   "slot": "free",
+   "text": "Shield 16. Slow for 3 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 10,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Good Fence",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 16,
+       "to": "self"
+      },
+      {
+       "do": "apply",
+       "status": "slow",
+       "amount": 3,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 6
+       }
+      ],
+      "text": "A hit does 6 more."
+     },
+     "impact": "Ein Lattenzaun klappt aus dem Boden, das Tor bleibt zu.",
+     "icon": "A white picket fence with a small gate."
+    }
+   ]
+  },
+  {
+   "id": "hall_mallet",
+   "set": "hall",
+   "name": "Little Mallet",
+   "slot": "auto",
+   "text": "Knocks twice, 5 and 15.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Little Mallet",
+     "chargeMs": 450,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 5
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein kleiner Hammer klopft höflich auf das Pult.",
+     "icon": "A small wooden gavel."
+    },
+    {
+     "name": "Order, Please",
+     "chargeMs": 900,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 15
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Der kleine Hammer klopft weniger höflich.",
+     "icon": "A small wooden gavel hitting a block, with a crack."
+    }
+   ]
+  },
+  {
+   "id": "hall_air",
+   "set": "hall",
+   "name": "Fresh Air",
+   "slot": "heal",
+   "text": "Heal 26. Remove 2 debuffs.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 12,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Fresh Air",
+     "chargeMs": 900,
+     "energy": -3,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 26
+      },
+      {
+       "do": "cleanse",
+       "amount": 2
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 6
+       }
+      ],
+      "text": "Any other skill heals 6."
+     },
+     "impact": "Ein Fenster geht auf, und alle atmen durch.",
+     "icon": "An open window with a curl of wind."
+    }
+   ]
+  },
+  {
+   "id": "hall_counter",
+   "set": "hall",
+   "name": "Counter Vote",
+   "slot": "free",
+   "text": "Hit for 30. Interrupts.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Counter Vote",
+     "chargeMs": 1400,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 30
+      },
+      {
+       "do": "interrupt"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "A hit does 8 more."
+     },
+     "impact": "Ein riesiger Stimmzettel mit einem Kreuz landet flach auf allem.",
+     "icon": "A big ballot paper with a cross."
+    }
+   ]
+  },
+  {
+   "id": "hall_point",
+   "set": "hall",
+   "name": "Point of Order",
+   "slot": "free",
+   "text": "Hit for 8. Interrupts.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 8,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Point of Order",
+     "chargeMs": 400,
+     "energy": -1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 8
+      },
+      {
+       "do": "interrupt"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 6
+       }
+      ],
+      "text": "A hit does 6 more."
+     },
+     "impact": "Ein ausgestreckter Zeigefinger tippt genau einmal.",
+     "icon": "A pointing hand with a speech bubble."
+    }
+   ]
+  },
+  {
+   "id": "hall_hands",
+   "set": "hall",
+   "name": "Show of Hands",
+   "slot": "free",
+   "text": "2 helpers.",
+   "passive": null,
+   "lasting": {
+    "trigger": "interval",
+    "seconds": 6,
+    "if": null,
+    "effects": [
+     {
+      "do": "apply",
+      "status": "rage",
+      "amount": 1,
+      "to": "self"
+     }
+    ],
+    "text": "1 Rage every 6 seconds."
+   },
+   "cooldown": 10,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Show of Hands",
+     "chargeMs": 800,
+     "energy": -3,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "ally",
+       "amount": 2,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Zwei Hände gehen hoch und kommen mit.",
+     "icon": "Two raised hands with striped cuffs."
     }
    ]
   }
