@@ -2,7 +2,7 @@
 import numpy as np
 import champion, rig
 from rig import OX, OY, SIZE, W, H, R, V, mix, pose
-from raster import hexc, rot, slab
+from raster import hexc, ik, lerp, rot, slab
 
 BUILD = dict(leg=10.4, thigh=3.7, shin=3.2, hip=2.9, foot=1.2, torso=15, waist=(4.2, 4.2), chest=(5.4, 6.2), sho=7.0, sho_y=12.6, arm=8.6, upper=3.1, fore=2.5, fist=3.2, stance=1.05, lean=-3, head_x=1.0, head_y=9.4)
 MATS = {
@@ -21,6 +21,28 @@ SPLINTER = LOW | {'dawn': (R('88d850', 'c0f480', 'f0ffc0', 'ffffff'), 'glow'), '
 
 # For Case 400: a brush with the last red in it, broad and short.
 COURT = SPLINTER | {'paint': (R('6c0c1c', 'b01c2c', 'ec3c3c', 'ff8068', 'ffd0b8'), .4, .1)}
+
+# For the Depot: a coat of patches, one from everybody he has helped. His cloth is only half of itself, and in the end he sews
+# it together again, crookedly. The first dagger is sharp once more and has kept its notches.
+PATCH = COURT | {'coat': (R('28304c', '44547c', '6c80a8', 'a0b4cc', 'dce8ec'), .1, .04), 'lining': (R('4c2c34', '8c5444', 'c88c58', 'f0c888'), .1, .06), 'thread': (R('18747c', '34b0a8', '90ecd4'), .2, .2),
+    'swim': (R('8c3c18', 'dc7828', 'fcac48', 'ffe098'), .4, .06), 'night': (R('3c2464', '6c44a0', 'a078d0', 'd4b8f0'), .1, .06), 'moss': (R('1c4c30', '3c8044', '74b450', 'c4e084'), .1, .06),
+    'felt': (R('6c5c50', 'a8947c', 'd8c8a4', 'f8f0d8'), .1, .08), 'sun': (R('7c5018', 'c89028', 'f4cc50', 'fff4a8'), .2, .06), 'plum': (R('4c2440', '7c4464', 'b07890', 'e4b8c4'), .1, .06)}
+
+
+def patches(s):
+    """Every patch is from somebody else, and hardly one is cut straight. Teal thread holds them all."""
+    c = s.c; thread = hexc('34b0a8')
+
+    def one(at, out, w, h, mat, a, B=None):
+        B = s.Tw if B is None else B; n = V(*out) / np.linalg.norm(out); u = np.cross((0, 1, 0), n); u /= np.linalg.norm(u) + 1e-6; K = np.stack([n, np.cross(n, u), u], 1) @ rot('x', a); o = at + B @ (n * .5); K = B @ K
+        c.hull(o, slab(.8, h, w, .3), mat, R=K)
+        for y, z in ((h, 0), (-h, 0)): s.line(o + K @ V(1, y * .74, z * .74), o + K @ V(.8, y * 1.2, z * 1.2), thread)
+    for v, out, w, h, m, a in (((.6, 10.6, 6.2), (.1, 0, 1), 3.0, 2.8, 'swim', 8), ((2.4, 5.4, 4.8), (.4, 0, 1), 2.8, 2.4, 'felt', -10)): one(s.at(v), out, w, h, m, a)
+    fl = s.p['flare']
+    for x, y, z, out, w, h, m, a in ((2.6, -3.4, 6.4, (.4, 0, 1), 3.2, 3.2, 'moss', 8), (-3.2, -4.4, 6.6, (-.3, 0, 1), 3.0, 3.4, 'plum', -6), (.6, -9.4, 8.0, (.1, 0, 1), 3.6, 2.8, 'sun', -8)):
+        k = (2 - y) / 13; one(s.pel + V(x * (1 + .2 * fl) - 1.4 * k - 2.2 * k * fl, y + 1.2 * k * fl, z * (1 + .16 * fl)), out, w, h, m, a, np.eye(3))
+    for t, m, a in ((.45, 'moss', 20), (1.35, 'night', -10)):
+        el = s.elbow; at = lerp(s.sh[1], el, t) if t < 1 else lerp(el, s.hands[1], t - 1); one(at + s.Tw @ V(.4, .4, 2.4), (.2, .3, 1), 2.7, 2.5, m, a)
 
 
 def pistol(s, hand, deg):
@@ -73,7 +95,12 @@ def cartridges(c, at):
 def dress(s):
     c, p = s.c, s.p
     low = p.get('low')
-    if low != 'head': s.tails(((31, -3, 2, 0, [2.6, 3.4, 4.0, 4.0, 3.2, 1.4]), (21, -14, -3, 1.7, [2.4, 3.0, 3.4, 2.8, 1.2])), s.at((-4.2, 13.6, 2.4)))
+    if p.get('cloth') == 'short': s.tails(((14, -5, 2, 0, [2.6, 3.4, 3.8, 3.0, .9]), (10, -9, -2, 1.7, [2.4, 3.0, 2.8, .8]), (15, -1, 4, .5, [2.2, 2.4, 1.6, .5])), s.at((-4.2, 13.6, 2.4)))       # torn, with threads that hang
+    elif low != 'head': s.tails(((31, -3, 2, 0, [2.6, 3.4, 4.0, 4.0, 3.2, 1.4]), (21, -14, -3, 1.7, [2.4, 3.0, 3.4, 2.8, 1.2])), s.at((-4.2, 13.6, 2.4)))
+    if p.get('cloth') == 'sewn':                                    # his own seam runs across both ends
+        for (ln, dr, zz, ph), n in (((31, -3, 2, 0), 5), ((21, -14, -3, 1.7), 3)):
+            q = lambda t, y, x=0: s.at((-4.2, 13.6, 2.4)) + V(-ln * t + x, dr * t * t + np.sin(ph + p['wind'] * 2 * np.pi - t * 5.2) * 2.7 * t * min(1.6, ln / 26) + 1.5 * np.sin(t * 3.1) + y, zz * t + 3.4)
+            for i in range(-n + 2, n - 1): x = .5 * i * (-1) ** i; s.line(q(.5, 1.6 * i, x - 1.4), q(.5, 1.6 * i + .8, x + 1.6), hexc('90ecd4'))
     s.legs('pants', 'boot', 'trim', high=.36)
     long = p.get('long')
     if long: s.skirt('coat', 'lining', length=13, wide=9.0, tail=5, inner='lining')
@@ -84,11 +111,15 @@ def dress(s):
     c.new()                                                                              # the shirt between the open sides of the coat
     for y0, y1, w in () if low else ((4, 8, 2.0), (8, 12.6, 2.9)): c.poly([s.at(v) for v in ((5.6, y0, w + .6), (6.9, y1, w + 1), (6.9, y1, -w), (5.6, y0, -w + .4))], 'shirt', normal=(.5, .4, .6), new=False)
     left = s.arm(-1, 'coat', 'skin', 'skin', 'shirt', roll=.16, wrap=.3); right = s.arm(1, 'coat', 'skin', 'skin', 'shirt', roll=.16, wrap=.3); fingers(s, 1); fingers(s, -1)
-    if long:                                                       # mended many times
+    if long and not p.get('patch'):                                # mended many times
         at = s.sh[1] + s.Tw @ V(1.0, .6, 3.0); c.blob(at, (2.9, 2.7, 1.6), 'patch', R=s.Tw)
         for x, y in ((-2.6, 1.6), (0, 2.8), (2.6, 1.4), (2.2, -1.8), (-2.2, -1.8)): s.line(at + s.Tw @ V(x * .8, y * .8, 1.4), at + s.Tw @ V(x * 1.4, y * 1.4, .8), hexc('90ecd4'))
+    if p.get('patch'):
+        s.elbow = ik(s.sh[1], right, s.b['arm'], s.b['arm'], p['elbowR'])[0]; patches(s)
     s.off = left if p.get('bare') else pistol(s, left, p['aim']); s.hilt = s.tip = right
     if not p.get('sheathed'): s.hilt, s.tip = brush(s, right, p['blade'][1]) if low == 'court' else dagger(s, right, p['blade'][1], p.get('glass'))
+    if p.get('patch') and not p.get('sheathed'):                    # it remembers more than it lets on
+        B = rot('z', p['blade'][1]); [s.line(right + B @ V(x, 3.0 - .1 * abs(x - 12), .9), right + B @ V(x + .6, 1.8, .9), hexc('20243c')) for x in (10, 15, 19)]; s.line(right + B @ V(4.6, -1.6, .9), right + B @ V(6.6, 1.6, .9), hexc('34b0a8'))
     if low == 'head': c.blob(s.neck + s.T @ V(.2, -.6, 0), (5.6, 2.2, 6.0), 'stripe', R=s.T)
     else: c.blob(s.neck + s.T @ V(.2, -.4, 0), (6.8, 3.0, 7.2), 'scarf', R=s.T); c.blob(s.neck + s.T @ V(1.0, 1.8, 0), (5.8, 2.2, 6.0), 'scarf', R=s.T, new=False)
     if low in ('salt', 'court'): c.tube([s.neck + s.T @ V(.2 + 7.2 * np.cos(a), -2.2, 7.5 * np.sin(a)) for a in np.linspace(-1.7, 1.7, 15)], [.9], 'salt')
@@ -120,6 +151,8 @@ def draw_low(p): return rig.render(p | dict(low='head', glass=True) | higher(p),
 def draw_splinter(p): return rig.render(p | dict(low='head', glass=True) | higher(p), BUILD, SPLINTER, dress)
 def draw_salt(p): return rig.render(p | dict(low='salt', glass=True), BUILD, SPLINTER, dress)
 def draw_brush(p): return rig.render(p | dict(low='court'), BUILD, COURT, dress)
+def draw_patch(p): return rig.render(p | dict(long=True, patch=True, cloth='short'), BUILD, PATCH, dress)
+def draw_sewn(p): return rig.render(p | dict(long=True, patch=True, cloth='sewn'), BUILD, PATCH, dress)
 def draw_daybreak(p): return rig.render(p | dict(long=True, glass=True), BUILD, DAYBREAK, dress)
 
 
