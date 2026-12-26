@@ -13,8 +13,12 @@ import (
 func draw(g *core.Game, view *scene, h *hud) {
 	h.keys = g.Keys
 	view.dress(&g.Profile)
-	switch g.Screen.(type) {
+	switch s := g.Screen.(type) {
 	case *core.Guide, *core.Roam, *core.Rush:
+	case *core.Menu:
+		if s.Kind != core.Briefing { // a helper may stand there
+			h.keepPortraits(nil)
+		}
 	default:
 		h.keepPortraits(nil)
 	}
@@ -61,7 +65,11 @@ func draw(g *core.Game, view *scene, h *hud) {
 		view.pair.both = g.Profile.Duo()
 		h.opening(s, view)
 	case *core.Story:
-		h.story(s, view)
+		h.story(s, &g.Profile, view)
+	case *core.Form:
+		h.form(s, view)
+	case *core.BoxSearch:
+		h.boxSearch(s, view)
 	case *core.Discovery:
 		h.found(g, s, view)
 	case *core.Lesson:
@@ -95,8 +103,12 @@ func draw(g *core.Game, view *scene, h *hud) {
 // itself.
 func (h *hud) note(g *core.Game) {
 	text, left := g.Note()
-	switch g.Screen.(type) {
-	case *core.Run, *core.Training:
+	switch s := g.Screen.(type) {
+	case *core.Run:
+		if !s.Forking() {
+			return
+		}
+	case *core.Training:
 		return
 	}
 	if text == "" {

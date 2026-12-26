@@ -1,0 +1,422 @@
+package core
+
+import (
+	"slices"
+	"time"
+)
+
+// All names, texts and numbers of the last world of the first saga: everything that a case
+// ever cost lies in a store between the worlds. content.go puts it together with the others.
+
+const (
+	helperNeeds = 24 // points until somebody at the ring helps
+	teamNeeds   = 10 // the same where four take turns
+	dozeLasts   = 2 * time.Second
+	swiftLasts  = 5 * time.Second
+	HelpShown   = 700 * time.Millisecond
+
+	PaperLayers = 4
+	paperHolds  = 14              // damage that a layer takes at most
+	wrapsAfter  = 7 * time.Second // since the last layer was torn
+	tapeHolds   = 8 * time.Second
+	tapeStrips  = 2 // perfect moves that tear it
+	HerdRuns    = 7 // the move that brings the herd
+	herdHurts   = 14
+	seatedHits  = 0.5
+	aloftHits   = 2.0
+	aloftLong   = 2 * time.Second
+	aloftShort  = time.Second
+
+	DrawerSizes  = 4  // so many times the foe with the drawers shrinks
+	endsAt       = 20 // percent of his HP
+	comesBackAt  = 47
+	reunionLasts = 1500 * time.Millisecond
+	hintsAt      = 2 // wrong forms
+	searchBoxes  = 5
+
+	TextWhoHelps   = "Who stands at the ring with you?"
+	textOnlyHelper = "Nobody else is here yet"
+	textPaper      = "The Packer: You will not get through my paper."
+	textTaped      = "The Packer: I will wrap that one up for you."
+	textHerd       = "The Stocktaker: Number seven gets the herd."
+	textBackwards  = "The Stocktaker: Now I count backwards."
+	textSeated     = "The Stopper: I sit, so nothing moves me."
+	textLifted     = "The Stopper: My big move lifts me off."
+	textTwoHoles   = "The Stopper: There are two holes and one of me."
+	textDrawerFree = "That drawer is free."
+	TextTaped      = "Taped shut"
+
+	TextFormAsks   = "What does the loser owe?"
+	textHandIn     = "Hand it in"
+	textAlwaysSo   = "Emil: Yes, that is how it always goes."
+	textLeaveEmpty = "Riva: You can also leave it empty."
+	textBowlWarm   = "Riva: Somebody kept my soup warm."
+	textBowlKept   = "Riva: You kept my bowl in its place."
+
+	textSundaysRiva = "Riva: You may have the window on Sundays."
+	textSundaysTau  = "Tau: You may have the window on Sundays."
+	textGoAboard    = "Go aboard"
+	textMillAim     = "A light blinks in Millstead"
+	textFeastAim    = "Everybody waits on board"
+
+	textOneSea     = "One sea"
+	TextAllSeas    = "On every box: One sea, blue, very large."
+	textDropPulls  = "The frozen drop around your neck begins to pull."
+	textPullsLeft  = "The drop pulls to the left."
+	textPullsRight = "The drop pulls to the right."
+	textDropWarm   = "The drop gets warm, so this is the box."
+
+	TextBowl     = "Second bowl"
+	textWarmSoup = "You warm up the soup in the second bowl."
+	textNotAlone = "Not without Riva"
+)
+
+// How the steps of the story are saved.
+const (
+	comebackKey = "words/comeback"
+	owedKey     = "owed"
+	feastKey    = "feast"
+	soupKey     = "soup/warm"
+	searchKey   = "search"
+	bumpKey     = "bump"
+)
+
+// FormBoxes are what one can tick.
+var FormBoxes = [...]string{"Everything", "A sea", "A name"}
+
+// drawerTexts say what is in a drawer when it is pulled for the first time.
+var drawerTexts = map[string]string{
+	"claimant_august": "It is suddenly August.",
+	"claimant_echo":   "His last move comes back.",
+	"claimant_laugh":  "A whole town laughs with the better one.",
+}
+
+// shrinksAt is the percentage of his HP at which he gets smaller, besides every empty drawer.
+var shrinksAt = [...]int{80, 60, 40}
+
+// Helpers are all who may stand at the ring. The last one only comes to the finale.
+var Helpers = [...]Helper{
+	{
+		Key: "magpie", Name: "Baron Magpie", Deed: "Going, Gone", Text: "Sells the next big move",
+		Call: "Baron Magpie: That big move is sold.", Lost: "Baron Magpie: I washed up, and it costs nothing.",
+		Views: map[string]string{
+			"parcel":  "Somebody in there swings big.",
+			"mail":    "Few big moves here, I may just watch.",
+			"freight": "Their big moves are wet, but they sell.",
+		},
+		help: sellMove,
+	},
+	{
+		Key: "hush", Name: "Madame Hush", Deed: "Lights Out", Text: "Puts the foe to sleep", Won: "mail",
+		Call: "Madame Hush: Close your eyes for me, dear.", Lost: "Madame Hush: I made cocoa, dear, most of it is left.",
+		Views: map[string]string{
+			"parcel":  "Paper rustles, so I may need a while.",
+			"mail":    "They count, so I will hum.",
+			"freight": "He is asleep from the knees down.",
+		},
+		help: lightsOut,
+	},
+	{
+		Key: "puddle", Name: "Admiral Puddle", Deed: "My Tide", Text: "Speeds up your moves", Won: "freight",
+		Call: "Admiral Puddle: All hands, the tide is in.", Lost: "Admiral Puddle: Sit down, crew, the tide comes back.",
+		Views: map[string]string{
+			"parcel":  "Quick hands tear a lot of paper.",
+			"mail":    "It is dry in there, but I will manage.",
+			"freight": "He is slow, so bring my tide.",
+		},
+		help: comeIn,
+	},
+	{
+		Key: "inspector", Name: "Inspector Stamp", Deed: "Void", Text: "Takes all good effects off the foe",
+		Call: "Inspector Stamp: This was never approved.", help: makeVoid,
+	},
+}
+
+// nobodysFoe is so large because of all that he has collected.
+var nobodysFoe = EnemyKind{ID: "claimant", Name: "The Claimant", HP: 263, Power: 44, Pause: 500 * time.Millisecond, own: claimantSkills}
+
+// claimantSkills are drawers but for the first one.
+var claimantSkills = []*Skill{
+	{ID: "claimant_small", Name: "Small Claim", Slot: Auto, Color: "#C8B898", Spark: "#FFF0D0", Stages: []Move{
+		{Name: "Small Claim", Time: 700 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 8}}},
+	}},
+	{ID: "claimant_august", Name: "August", Slot: Free, Drawer: true, Color: "#FFB04A", Spark: "#FFF0B0", Cooldown: 8 * time.Second, Stages: []Move{
+		{Name: "August", Time: 2 * time.Second, Energy: -3, Big: true, Cast: true, Effects: []Effect{
+			{Do: doDamage, Amount: 12}, {Do: doApply, Status: Burn, Amount: 3, To: byFoe}, {Do: doApply, Status: Burn, Amount: 1, To: bySelf},
+		}},
+	}},
+	{ID: "claimant_echo", Name: "Echo", Slot: Free, Drawer: true, Color: "#A8C8F0", Spark: "#FFFFFF", Cooldown: 8 * time.Second, Stages: []Move{
+		{Name: "Echo", Time: 2 * time.Second, Energy: -3, Big: true, Cast: true, Effects: []Effect{{Do: doDamage, Amount: 24}}},
+	}},
+	{ID: "claimant_laugh", Name: "Laughter", Slot: Free, Drawer: true, Color: "#FF9AC0", Spark: "#FFF0A0", Cooldown: 10 * time.Second, Stages: []Move{
+		{Name: "Laughter", Time: 2 * time.Second, Energy: -2, Big: true, Cast: true, Effects: []Effect{{Do: doDamage, Amount: 8}, {Do: doLaugh, Amount: 3}}},
+	}},
+}
+
+func init() {
+	setByID("parcel").Boss.wraps = true
+	setByID("mail").Boss.counts = true
+	setByID("freight").Boss.sits = true
+}
+
+// depotAreas are the aisles.
+var depotAreas = []Area{
+	{Set: setByID("parcel"), After: "ring", Supplies: 9, Stages: 10, Gold: 27, Guests: []EnemyKind{
+		kindOf("mail", "label"), kindOf("shadow", "pickpocket").strong(30), kindOf("square", "clip").strong(30),
+	}, Words: []string{
+		"Baron Magpie: That is the moon I sold.",
+		"The Packer: I wrapped it, so it can never break.",
+		"The Packer: Things only stay whole in a box.",
+		"Tau: Nobody can see it in a box.",
+		"The Packer: Nobody can drop it either, so hands off.",
+	}, Challenges: []Challenge{
+		{"boss", beatBoss("Packer")},
+		{"paper", Goal{"Tear off 10 layers of paper", func(r *Run) bool { return r.Hero.Deeds.Torn >= 10 }, noStatus}},
+		{"sold", Goal{"Have the Baron sell 2 big moves", func(r *Run) bool { return r.Ring != nil && r.Ring.Sold >= 2 }, noStatus}},
+		{"time", winWithin(65 * time.Second)},
+		{"healthy", winHealthy(75)},
+	}},
+	{Set: setByID("mail"), After: "parcel", Quest: "refund", Supplies: 9, Stages: 10, Gold: 28, Guests: []EnemyKind{
+		kindOf("freight", "rolling_ladder"), kindOf("shadow", "soot_owl").strong(33), kindOf("shadow", "lamplighter").strong(33),
+	}, Words: []string{
+		"Madame Hush: My dream is on one of these shelves.",
+		"The Stocktaker: Nothing leaves until I counted it.",
+		"The Stocktaker: I always fall asleep and start again.",
+		"Tau: Then she will never get it back.",
+		"The Stocktaker: Then do not make me lose count.",
+	}, Challenges: []Challenge{
+		{"boss", beatBoss("Stocktaker")},
+		{"herd", Goal{"Win before the herd gets you", func(r *Run) bool { return r.won() && r.Hero.Deeds.Trampled == 0 }, noStatus}},
+		{"perfects", perfectsInARow(14)},
+		{"stops", stopBigMoves(5)},
+		{"noheal", winWithoutHealing()},
+	}},
+	{Set: setByID("freight"), After: "mail", Quest: "awake", Search: true, Supplies: 9, Stages: 12, Gold: 29, Guests: []EnemyKind{
+		kindOf("parcel", "crate"), kindOf("storm", "deckhand").strong(37), kindOf("frost", "frozen_sailor").strong(33),
+	}, Words: []string{
+		"Admiral Puddle: My sea is in that barrel.",
+		"The Stopper: I am the plug, it is my duty to sit.",
+		"The Stopper: If I stand up, the sea gets out.",
+		"Tau: That is what we came for.",
+		"The Stopper: Then you have to get me off this barrel.",
+	}, Challenges: []Challenge{
+		{"boss", beatBoss("Stopper")},
+		{"aloft", Goal{"Hit him off his barrel 3 times", func(r *Run) bool { return r.Hero.Deeds.Aloft >= 3 }, noStatus}},
+		{"time", winWithin(80 * time.Second)},
+		{"unhurt", unhurtFight()},
+		{"set", winWithSet("freight")},
+	}},
+}
+
+// lowestDrawer is where the letter A begins.
+var lowestDrawer = Area{
+	Set: &Set{
+		ID: "drawer", Name: "The Lowest Drawer", Place: "The Lowest Drawer", Color: "#E0A860", Spark: "#FFF0C8",
+		Boss: nobodysFoe,
+	},
+	After: "freight", Quest: "boxes", Stages: 1, Gold: 12, Duel: true, Rescue: true,
+	Won: "Nobody lost", Lost: "Take your time, I always do.",
+	Words: []string{
+		"The Claimant: Everything here was lost fairly.",
+		"Tau: Did anybody ask who lost it?",
+		"The Claimant: Nobody asked me either when I lost.",
+		"The Claimant: So I give nothing back, not even her.",
+		"Riva: You forgot the spoon, did you not?",
+	},
+	Challenges: []Challenge{
+		{bossKey, Goal{"Open the lowest drawer", (*Run).won, noStatus}},
+		{"empty", Goal{"Empty all three drawers", func(r *Run) bool { return r.Area.Rescue && r.Enemy.freed >= 3 }, noStatus}},
+		{"time", winWithin(30 * time.Second)},
+		{"healthy", winHealthy(60)},
+		{"noheal", winWithoutHealing()},
+	},
+}
+
+var comebackWords = []string{"Riva: My gloves, please."}
+
+// depotNights are what else goes on in the aisles.
+var depotNights = map[string][]Night{
+	"parcel": {{
+		Name:     "Shy boxes",
+		Foes:     []EnemyKind{kindOf("parcel", "crate"), kindOf("parcel", "crate"), kindOf("mail", "label"), kindOf("square", "clip").strong(30)},
+		Champion: kindOf("parcel", "crate").as("Unopened Since Monday", 130, "parcel_opener", "parcel_wrap", "parcel_heavy", "parcel_care"),
+	}},
+	"mail": {{
+		Name:     "Light sleepers",
+		Foes:     []EnemyKind{kindOf("shadow", "soot_owl").strong(33), kindOf("mail", "label"), kindOf("shadow", "lamplighter").strong(33)},
+		Champion: kindOf("shadow", "soot_owl").strong(33).as("Lightest Sleeper", 145, "basic_jab", "shadow_smoke", "mail_return"),
+	}},
+	"freight": {{
+		Name:     "Leak hour",
+		Foes:     []EnemyKind{kindOf("parcel", "crate"), kindOf("parcel", "crate"), kindOf("storm", "deckhand").strong(37), kindOf("frost", "frozen_sailor").strong(33)},
+		Champion: kindOf("parcel", "crate").as("Leakiest Crate", 135, "freight_hook", "freight_bottle", "freight_express"),
+	}},
+}
+
+// depotTale is told by those who help at the ring.
+var depotTale = Tale{
+	{"refund", "Baron Magpie", "I would like to find my own receipt.", beatFoes(20, "parcel"), Reward{Gold: 260, Supplies: 5}, "It says I paid a button, and that I got it back."},
+	{"awake", "Madame Hush", "Please be loud, I have to stay awake.", loudTimes(60, "mail"), Reward{Gold: 280, Supplies: 5}, "I heard every step, and I did not mind one of them."},
+	{"boxes", "Admiral Puddle", "Count the boxes for me, dear crew.", beatFoes(20, "freight"), Reward{Gold: 300, Supplies: 5}, "That many, and I guarded a single bath tub."},
+}
+
+// depotSpots lead from the ship through the door and down the aisles to the letter A.
+var depotSpots = []Spot{
+	{Key: "landing", Name: "Tiebreaker", At: Point{64, 178}},
+	{Key: "sign", Name: "Sign", At: Point{128, 142}, Stop: &Stop{
+		Before: "parcel", At: Point{140, 104}, Touch: Point{132, 116}, Gold: 60,
+		Hint: "A sign hangs at the door",
+		Text: "The door says NO.",
+		More: []string{"Ship: Those are my letters."},
+	}},
+	{Key: "door", Name: "The Depot", At: Point{180, 200}, Way: []Point{{128, 142}}, Host: true, Lines: []string{"Inspector Stamp: Every return opens a door."}, News: []Hearsay{
+		{"parcel", "Inspector Stamp: One moon out, and I ticked it off."},
+		{"mail", "Inspector Stamp: One dream out, nobody signed for it."},
+		{"freight", "Inspector Stamp: One sea out, my shoes are wet."},
+		{"drawer", "Inspector Stamp: The door is open, so I have no key."},
+	}},
+	{Key: "note1", Name: "Note", At: Point{250, 210}, Stop: &Stop{
+		Before: "parcel", At: Point{258, 226}, Touch: Point{258, 224}, Supplies: 3,
+		Hint: "You know this handwriting",
+		Text: "Riva: I am fine, but the soup here is grey.",
+		More: []string{"Tau: I brought the pot.", "A label picks up the note and carries it away."},
+	}},
+	{Key: "parcel", At: Point{330, 188}, Way: []Point{{250, 210}}},
+	{Key: "flat", Name: "Flat box", At: Point{404, 150}, Stop: &Stop{
+		Before: "parcel", At: Point{398, 126}, Touch: Point{408, 132}, Gold: 110,
+		Hint: "It has a pattern of squares",
+		Text: "On a label: King, name to follow.",
+	}},
+	{Key: "note2", Name: "Note", At: Point{470, 128}, Stop: &Stop{
+		Before: "mail", At: Point{488, 112}, Touch: Point{484, 118}, Supplies: 4,
+		Hint: "The next note hangs a little higher",
+		Text: "Riva: They filed me under A, not under R.",
+		More: []string{"Tau: Then I will start looking at A.", "A label picks up the note and carries it away."},
+	}},
+	{Key: "mail", At: Point{552, 168}, Way: []Point{{404, 150}, {470, 128}}},
+	{Key: "note3", Name: "Note", At: Point{548, 262}, Stop: &Stop{
+		Before: "freight", At: Point{568, 256}, Touch: Point{560, 256}, Supplies: 4,
+		Hint: "This note smells of salt",
+		Text: "Riva: Bring a spoon.",
+		More: []string{"Tau: I am bringing two.", "A label picks up the note and carries it away."},
+	}},
+	{Key: "freight", At: Point{446, 306}, Way: []Point{{548, 262}}},
+	{Key: "drawer", At: Point{250, 320}},
+}
+
+// depotAchievements are the long goals there.
+var depotAchievements = []Achievement{
+	{Key: "foes", Name: "Open Box", Text: "Unpack 250 foes", Need: 250, count: foesBeaten},
+	{Key: "perfects", Name: "Team Effort", Text: "Finish 500 moves perfectly in the Depot", Need: 500, count: perfectsDone},
+	{Key: "narrow", Name: "Handle With Care", Text: "Win a fight with 10 HP or less left", Need: 1, count: narrowWins},
+	{Key: "master", Name: "Aisle Expert", Text: "Finish all challenges of one area", Need: 1, count: areasMastered},
+	{Key: "skills", Name: "Full Inventory", Text: "Find every skill of this world", count: skillsFound},
+	{Key: "challenges", Name: "Nothing on the Shelf", Text: "Finish every challenge of this world", count: challengesDone},
+}
+
+// depotFinds go home, one from every aisle.
+var depotFinds = []Part{
+	{Key: "moon", Area: "parcel", Name: "Second Moon", Clue: "On every crate: Taken by right, never opened.",
+		Speaker: "The Packer", Line: "Please hold it by the ribbon."},
+	{Key: "dream", Area: "mail", Name: "Dream", Clue: "The oldest crate: One seat at a table, lost.",
+		Speaker: "The Stocktaker", Line: "I never got past a hundred."},
+	{Key: "sea", Area: "freight", Name: "Sea", Clue: "The first form: The loser gives up everything.",
+		Speaker: "The Stopper", Line: "My legs fell asleep years ago."},
+}
+
+// depotVisits give back what was found.
+var depotVisits = []Scene{
+	{Key: "ribbon", After: "parcel", Slides: []Slide{
+		{Key: "ribbon", Lines: []string{"The moon shines through every fold of the paper."}, Button: "Pull the ribbon"},
+		{Key: "moonrise", Lines: []string{"The moon floats out of the door and goes home.", "Baron Magpie: This is my very first refund."}},
+		{Key: "gift", Lines: []string{"She gets a present with eight bows.", "The Packer unwraps them, one after the other."}},
+	}},
+	{Key: "listening", After: "mail", Slides: []Slide{
+		{Key: "listening", Lines: []string{"Madame Hush holds the jar to her ear for a while.", "Madame Hush: So that is what I was dreaming of."}},
+		{Key: "counting", Lines: []string{"Madame Hush counts for the sheep now.", "It is asleep at three."}},
+		{Key: "coat_of_shelves", Lines: []string{"The Claimant: You are giving away what I won."}},
+	}},
+	{Key: "barrel", After: "freight", Slides: []Slide{
+		{Key: "barrel", Lines: []string{"Tau: Please stand up, your shift is over."}, Button: "Offer a hand"},
+		{Key: "wave", Lines: []string{"First comes a trickle, then a wave, then the sea."}},
+		{Key: "afloat", Lines: []string{"On Low Tide every boat lifts off the ground.", "The forest was a ship once, so all of it floats."}},
+		{Key: "shoreline", Lines: []string{"Swimmer: It goes all the way to the edge.", "Admiral Puddle: I will need a bigger hat."}},
+		{Key: "shoreline", Lines: []string{"The Quarry King writes the date on his harbour.", "The Stopper is allowed to go swimming."}},
+	}},
+}
+
+var (
+	// depotArrival begins on board, where somebody is missing, and ends behind the door.
+	depotArrival = Scene{Key: "depot", Slides: []Slide{
+		{Key: "cold", Lines: []string{"Tau: The soup got cold."}},
+		{Key: "nothing_broken", Lines: []string{"Tau looks for something that he could repair.", "Ship: She mended everything before she left."}},
+		{Key: "nothing_broken", Lines: []string{"Tau: I always waited until somebody asked me.", "Ship: Nobody asked you this time."}},
+		{Key: "nothing_broken", Lines: []string{"Tau: I know, and I am going anyway."}},
+		{Key: "patches", Lines: []string{"Everybody you helped brings a patch for your coat.", "Smith: Your dagger is sharp, but I kept the notches."}},
+		{Key: "guidance", Lines: []string{"Baron Magpie: All that a case ever cost ends up here.", "Baron Magpie: So Riva must be in there, too."}},
+		{Key: "doorman", Lines: []string{"Inspector Stamp: I read it all, and then I quit."}},
+		{Key: "doorman", Lines: []string{"Inspector Stamp: Every return opens a door.", "Baron Magpie: It is not a shop, there is no bell."}},
+		{Key: "shelves", Lines: []string{"The Claimant: Welcome, please touch nothing."}},
+	}}
+	// letterA comes before the first fight for the lowest drawer.
+	letterA = Scene{Key: "letter", Slides: []Slide{
+		{Key: "letter", Lines: []string{"The end of a red cloth leads to the letter A.", "Riva sits between Amber and Anvil and waves."}},
+		{Key: "coat_of_shelves", Lines: []string{"All the shelves turn around.", "They have been a coat the whole time."}},
+	}}
+	lastDrawer = Scene{Key: "emil", Slides: []Slide{
+		{Key: "emil", Lines: []string{"The lowest drawer opens from the inside."}, Stands: time.Second},
+		{Key: "emil", Lines: []string{"Emil: I lost first, and they took it all."}},
+		{Key: "emil", Lines: []string{"The ring still glows, for the loser owes something."}},
+	}}
+	owedSlides = []Slide{
+		{Key: "ring_out", Lines: []string{"Ship: Nothing is owed, so the case is closed."}, Stands: time.Second},
+		{Key: "ring_out", Lines: []string{"The ring goes out, and so does every other one."}},
+		{Key: "spoons", Lines: []string{"Tau: They were in your glove the whole time.", "Riva: I practised it too long in there."}},
+		{Key: "spoons"}, // see nothingOwed
+	}
+	// flightHome is what happens before the player stands on the map again.
+	flightHome = Scene{Key: "homeward", Slides: []Slide{
+		{Key: "no_sign", Lines: []string{"Riva takes the sign off the door."}},
+		{Key: "same_side", Lines: []string{"Tau: You promised to tell me, even at breakfast.", "Riva: You would have lost the case for me."}},
+		{Key: "same_side", Lines: []string{"Tau: I saw it, and I asked only once.", "Riva: Next time I will say it first."}},
+		{Key: "whole_name", Lines: []string{"The sign belongs in front of the other two."}, Stands: time.Second},
+		{Key: "still_mill", Lines: []string{"Miller: The mill stands still since last night.", "Miller: It has been humming under there for years."}},
+	}}
+	underTheMill = Scene{Key: "table", Slides: []Slide{
+		{Key: "still_mill", Lines: []string{"There is a hatch in the floor of the mill."}, Button: "Open the hatch"},
+		{Key: "card_game", Lines: []string{"Two people once argued at this table.", "Old man: We agreed long ago and stayed for the cards."}},
+		{Key: "card_game", Lines: []string{"A folded card lies under the short table leg."}, Button: "Pull it out"},
+		{Key: "name_card", Lines: []string{"Tau: Your other name was under the table.", "Emil: Is this seat taken?"}},
+		{Key: "wind", Lines: []string{"A wind comes up, and the mill turns."}, Stands: time.Second},
+	}}
+	feastSlides = []Slide{
+		{Key: "feast", Lines: []string{"The table is on board again, and it is very long.", "Foundry Mother brings a cake as tall as Tau."}},
+		{Key: "feast", Lines: []string{"Tau: Not for sale.", "Baron Magpie: I did not say a word."}},
+		{Key: "crooked", Lines: []string{"Tau sews the two halves of the cloth together.", "Riva: It has never looked better."}},
+		{Key: "recipe", Lines: []string{"Riva: There really is a recipe on the back."}},
+		{Key: "full_shelves", Lines: []string{"Riva: The shelves are still full.", "Tau: Then we have a lot to bring back."}},
+		{Key: "off_again", Stands: 2 * time.Second},
+		{Key: "off_again", Lines: []string{"This is the end of the first saga."}},
+	}
+)
+
+// depot is the whole world.
+var depot = World{
+	ID: "depot", Name: "The Depot", Areas: depotAreas, Finale: lowestDrawer, Spots: depotSpots,
+	After: "ring", Rank: 13, Arrival: depotArrival, Meeting: letterA, Ending: flightHome,
+	Table: "together", Blanket: halfABlanket, Helped: true, Host: depotTale, Aims: Aims{
+		Fly:   "Fly to the Depot",
+		Find:  "Give back 3 things",
+		Fight: "Open the lowest drawer",
+		Done:  "The table is set",
+	}, Achievements: depotAchievements,
+}
+
+// emptyBunk are the evenings after three lost runs while she is gone.
+var emptyBunk = Slide{Key: "all_beds", Lines: []string{"Ship: I made a bed for each of us."}}
+
+// depotDoor is where the host of the Depot stands, who never says that somebody is missing.
+func depotDoor() *Spot {
+	i := slices.IndexFunc(Worlds, func(w World) bool { return w.ID == depot.ID })
+	return Worlds[i].HostTown()
+}

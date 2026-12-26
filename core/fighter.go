@@ -52,6 +52,19 @@ type Fighter struct {
 	Coat      string        // the color of the skill that hurt it last, if it takes them on
 	mimics    bool          // so a repeated skill does nothing to it as long as that is a rule
 	Cabinet   *Cabinet      // nil if it has none
+	Paper     *Paper        // the same
+	Barrel    *Barrel       // and the same
+	Swift     time.Duration // time left in which its bar runs faster, see comeIn
+	freed     int           // drawers that were emptied
+	spilled   int           // loose moves that were stopped
+	Whistle   *Whistle      // whose turn it is, nil if nobody blows one
+	Scarf     bool          // the next attack on it misses
+	Safe      bool          // nothing hurts it any more
+	Oven      *Oven         // nil if it does not burn
+	Ears      *Ears         // nil if it does not listen
+	Paint     *Paint        // nil if it does not paint itself
+	Flag      *Flag         // nil if it has none
+	Slosh     *Slosh        // nil if no waves come out of it
 }
 
 // Hit is a change of HP that is still shown.
@@ -157,7 +170,7 @@ func (f *Fighter) CanPress(i int) bool {
 		return false
 	}
 	energy, chain := f.Ahead(i)
-	return !chain.Rests && chain.Cooldown == 0 && chain.Sold == 0 && energy+f.Price(chain.Next()) >= 0
+	return !chain.Rests && chain.Cooldown == 0 && chain.Sold == 0 && chain.Taped == 0 && !chain.Empty && energy+f.Price(chain.Next()) >= 0
 }
 
 // Ahead returns the energy and the chain of skill i as they are when it is
@@ -254,10 +267,8 @@ func (f *Fighter) interrupted() bool {
 	if f.Bar.Move == nil || f.steady > 0 {
 		return false
 	}
-	f.forget()
-	f.Lost.Broken = true
-	f.Bar.interrupt()
-	f.Interrupted, f.steady = interruptedShown, steadyTime
+	f.lapse()
+	f.steady = steadyTime
 	return true
 }
 
@@ -279,6 +290,9 @@ func (f *Fighter) hurt(damage, hits int) (blocked int) {
 	for i := range hits {
 		part := left / (hits - i)
 		left -= part
+		torn := f.Paper.tear(part)
+		part -= torn
+		blocked += torn
 		f.change(Hit{HP: -part})
 	}
 	return blocked
@@ -298,6 +312,9 @@ func (f *Fighter) heal(hp int, tick bool, foe *Fighter) {
 // change changes the HP and remembers it for display.
 func (f *Fighter) change(h Hit) {
 	if h.HP == 0 {
+		return
+	}
+	if f.Safe && h.HP < 0 {
 		return
 	}
 	f.HP = max(min(f.HP+h.HP, f.MaxHP), f.floor)
@@ -337,6 +354,7 @@ func (f *Fighter) rest() {
 func (f *Fighter) advance(dt time.Duration, foe *Fighter) {
 	f.recover(dt)
 	f.steady = max(f.steady-dt, 0)
+	f.Swift = max(f.Swift-dt, 0)
 	f.Bar.Bonus = f.Gate + f.modifier(statGate, foe)
 	speed := f.speed(f.Bar.Move)
 	f.suffer(dt, foe)

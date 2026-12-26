@@ -108,6 +108,14 @@ def hourglass(u, v):
     if abs(u) > w: return False
     return abs(u) > w - .2 or .3 < v < .5 or v > .74 or abs(u) < .1
 
+def fork(u, v):  # one road that becomes two
+    if v > .56: return abs(u) < .17
+    return abs(abs(u) - (.56 - v) * 1.5) < .2 and v > .12 or v < .3 and .42 < abs(u) < .98 and v > abs(abs(u) - .7) * .9
+def parcel(u, v):  # a box with a string and a bow
+    if v < .24: return .08 < abs(u) < .5 and abs(v - .12) < .13 - abs(abs(u) - .3) * .3
+    if v < .46: return abs(u) < 1 and not (.12 < abs(u) < .22)
+    return v > .52 and abs(u) < .88 and not (.12 < abs(u) < .22) and not (.68 < v < .74 and abs(u) > .12)
+
 MARKS = [('steel', steel, 8, 13), ('steelBig', steel, 12, 22), ('venom', venom, 8, 13), ('venomBig', venom, 12, 22),
          ('blood', blood, 8, 13), ('bloodBig', blood, 12, 22), ('kick', kick, 18, 17), ('slow', slow, 7, 11),
          ('door', door, 11, 10), ('pack', pack, 14, 16), ('packSmall', pack, 11, 12), ('packHuge', pack, 22, 26),
@@ -118,7 +126,7 @@ MARKS = [('steel', steel, 8, 13), ('steelBig', steel, 12, 22), ('venom', venom, 
          ('swords', swords, 17, 17), ('house', house, 15, 14), ('book', book, 19, 15), ('ribbon', ribbon, 17, 15),
          ('wave', wave, 16, 12), ('anchor', anchor, 15, 16), ('hook', hook, 13, 17),
          ('small', small, 14, 18), ('twice', twice, 17, 17), ('hourglass', hourglass, 13, 18),
-         ('sun', sun, 13, 13), ('moon', moon, 11, 11)]
+         ('sun', sun, 13, 13), ('moon', moon, 11, 11), ('fork', fork, 15, 16), ('parcel', parcel, 19, 19)]
 
 CELL, W = 28, 28 * 3
 rows = len(MARKS)

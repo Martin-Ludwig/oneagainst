@@ -38,6 +38,17 @@ type Deeds struct {
 	Objections int // rules lifted by finishing a costly move early
 	Broken     int // moves of the foe that were interrupted
 	Bounced    int // moves that did nothing to a foe who knew them
+	Landed     int // moves that did not miss
+	Clean      int // of them finished early
+	Torn       int // layers of paper
+	Trampled   int // times the herd ran over the fighter
+	Aloft      int // hits on a foe who was off its seat
+	Bites      int // carrots that were knocked out of a paw
+	Cued       int // moves that landed right after the whistle
+	Cooled     int // times the oven was cooled down well
+	Rubbed     int // moves that landed on wet paint
+	Lowered    int // times the flag came down
+	Waves      int // that healed the fighter
 	Loud       int // perfects, interruptions, big moves that landed and follow-ups used
 }
 
@@ -45,7 +56,7 @@ type Deeds struct {
 // is checked, so the two cannot differ.
 
 func beatBoss(name string) Goal {
-	if !strings.HasPrefix(name, "Miss ") {
+	if !strings.HasPrefix(name, "Miss ") && !strings.HasPrefix(name, "Sir ") {
 		name = "the " + strings.TrimPrefix(name, "The ")
 	}
 	return Goal{"Beat " + name, (*Run).won, noStatus}
@@ -151,7 +162,7 @@ type World struct {
 	Finale       Area   // opens when the ship is complete; without a set as long as the world is not finished
 	Achievements []Achievement
 
-	After   string // the finale that opens the way there, empty for the first world
+	After   string // the end of the world before, see End, empty for the first one
 	Rank    int    // it takes this rank as well
 	Arrival Scene  // told on the first flight
 	Meeting Scene  // before the first fight of the finale
@@ -159,6 +170,7 @@ type World struct {
 	Table   string // the picture of an evening on board, while it is the last world the ship flew to
 	Blanket Slide  // instead of it after lostInARow lost runs
 	Tides   bool   // all its fights have them, see Tide
+	Helped  bool   // somebody stands at the ring in all its fights, see Ring
 	Serving int    // the number on its board in the beginning, 0 if it has none
 	Host    Tale   // the quests of one person that open the areas one after the other
 	Aims    Aims
@@ -168,6 +180,7 @@ type World struct {
 type Aims struct {
 	Fly   string // until they were there
 	Find  string // as long as parts are missing
+	Last  string // when only one of them is missing, maybe nothing else than before
 	Fight string // when only the finale is left
 	Done  string
 }
@@ -181,7 +194,44 @@ func (w *World) places() []Area {
 }
 
 // won reports whether the finale of a world was won.
-func (p *Profile) won(w *World) bool { return w.Finale.Set != nil && p.beaten(w.Finale.ID) }
+//
+// A world without one is won when all its areas are done. That is saved, so that an area
+// that is added later does not shut anything again.
+func (p *Profile) won(w *World) bool {
+	if w.Finale.Set != nil {
+		return p.beaten(w.Finale.ID)
+	}
+	return slices.Contains(p.Finished, w.ID) || !slices.ContainsFunc(w.Areas, func(a Area) bool { return !p.through(a) })
+}
+
+// through reports whether nothing holds the player in an area any more: its boss was
+// beaten, or what is as good as that was done.
+func (p *Profile) through(a Area) bool {
+	return p.beaten(a.ID) || a.Instead != "" && slices.Contains(p.Challenges, a.ID+"/"+a.Instead)
+}
+
+// finish remembers the worlds without a finale that are won.
+func (p *Profile) finish() {
+	for i := range Worlds {
+		if w := &Worlds[i]; w.Finale.Set == nil && p.Arrived(w) && p.won(w) && !slices.Contains(p.Finished, w.ID) {
+			p.Finished = append(p.Finished, w.ID)
+		}
+	}
+}
+
+// End is what the next world waits for, see World.After: the finale, or the world itself
+// if it has none.
+func (w *World) End() string {
+	if w.Finale.Set != nil {
+		return w.Finale.ID
+	}
+	return w.ID
+}
+
+// past reports whether the story has come to such an end.
+func (p *Profile) past(end string) bool {
+	return p.beaten(end) || slices.ContainsFunc(Worlds, func(w World) bool { return w.Finale.Set == nil && w.ID == end && p.won(&w) })
+}
 
 // Arrived reports whether the player has been in a world.
 func (p *Profile) Arrived(w *World) bool { return w.After == "" || p.saw(w.Arrival) }
@@ -205,8 +255,11 @@ func (p *Profile) Here() *World {
 
 // Ahead is the world that the ship can fly to for the first time, nil if there is none.
 func (p *Profile) Ahead() *World {
+	if p.home() != nil { // the story still goes on where the player is
+		return nil
+	}
 	for i := range Worlds {
-		if w := &Worlds[i]; !p.Arrived(w) && p.beaten(w.After) {
+		if w := &Worlds[i]; !p.Arrived(w) && p.past(w.After) {
 			return w
 		}
 	}
@@ -219,7 +272,7 @@ func (p *Profile) MayFly(w *World) bool { return p.Rank >= w.Rank || p.Arrived(w
 
 // shutAhead is the world after w if only the rank is missing for it, else nil.
 func (p *Profile) shutAhead(w *World) *World {
-	if ahead := p.Ahead(); ahead != nil && p.won(w) && ahead.After == w.Finale.ID && !p.MayFly(ahead) {
+	if ahead := p.Ahead(); ahead != nil && p.won(w) && ahead.After == w.End() && !p.MayFly(ahead) {
 		return ahead
 	}
 	return nil
@@ -233,7 +286,7 @@ func (p *Profile) catchUp() {
 	}
 	p.Ranked = true
 	for i := range Worlds {
-		if w := &Worlds[i]; p.Rank < w.Rank && (p.beaten(w.After) || p.Arrived(w)) {
+		if w := &Worlds[i]; p.Rank < w.Rank && (p.past(w.After) || p.Arrived(w)) {
 			p.Rank, p.XP = w.Rank, 0
 		}
 	}
@@ -408,12 +461,15 @@ func (r *Run) watch(cleared bool) {
 		return
 	}
 	tally := p.Tallies[world.ID]
-	d := deed{foe: cleared, won: r.won(), perfects: r.Hero.Deeds.Perfects - r.perfects, stopped: r.Hero.Deeds.Stopped - r.stopped, loud: r.Hero.Deeds.Loud - r.loud, knocks: r.Hero.Deeds.Knocks - r.knocks, broken: r.Hero.Deeds.Broken - r.broken}
+	p.Cooled += r.Hero.Deeds.Cooled - r.cooled
+	r.cooled = r.Hero.Deeds.Cooled
+	d := deed{foe: cleared, won: r.won(), perfects: r.Hero.Deeds.Perfects - r.perfects, stopped: r.Hero.Deeds.Stopped - r.stopped, loud: r.Hero.Deeds.Loud - r.loud, knocks: r.Hero.Deeds.Knocks - r.knocks, broken: r.Hero.Deeds.Broken - r.broken, points: r.Hero.Deeds.Landed + r.Hero.Deeds.Clean - r.points, forks: r.walked}
 	if r.Enemy.Boss {
 		r.bossStops += d.stopped
 	}
 	tally.Perfects += d.perfects
-	r.perfects, r.stopped, r.loud, r.knocks, r.broken = r.Hero.Deeds.Perfects, r.Hero.Deeds.Stopped, r.Hero.Deeds.Loud, r.Hero.Deeds.Knocks, r.Hero.Deeds.Broken
+	r.points += d.points
+	r.perfects, r.stopped, r.loud, r.knocks, r.broken, r.walked = r.Hero.Deeds.Perfects, r.Hero.Deeds.Stopped, r.Hero.Deeds.Loud, r.Hero.Deeds.Knocks, r.Hero.Deeds.Broken, 0
 	if cleared {
 		tally.Foes++
 		if r.narrow {

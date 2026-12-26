@@ -29,7 +29,7 @@ func (h *hud) worldMap(g *core.Game, m *core.Map, view *scene) {
 	view.now += time.Duration(rl.GetFrameTime() * float32(time.Second))
 	p, now := &g.Profile, float32(view.now.Seconds())
 	x, y, walks, left := m.Hero()
-	t, painted := h.still(mapOf(m.World))
+	t, painted := h.still(mapOf(m.World, p))
 	if painted {
 		hush := rl.Color{R: 198, G: 194, B: 212, A: 255} // signs and hero come first
 		rl.DrawTexturePro(t, rl.Rectangle{Width: screenWidth / 2, Height: mapLand}, rl.Rectangle{Width: screenWidth, Height: mapHeight}, rl.Vector2{}, 0, hush)
@@ -49,6 +49,15 @@ func (h *hud) worldMap(g *core.Game, m *core.Map, view *scene) {
 	h.shine(float32(focus.X), float32(focus.Y), 150, 120, with(amber, 0.45))
 	for i := range m.Spots {
 		h.spot(p, m, i)
+	}
+	for _, s := range m.Spots {
+		if p.Calls(s) { // somebody blinks with a lamp
+			h.shine(float32(s.At.X), float32(s.At.Y)-16, 190, 190, with(gold, 0.15+0.75*float32(int(now*2)%2)))
+		}
+	}
+	if s := m.Spot(); m.Quiet > 0 { // everything holds its breath, and the hero listens
+		box(0, 0, screenWidth, mapHeight, with(ink, 0.35))
+		rippling(float32(s.Stop.At.X), float32(s.Stop.At.Y), 1)
 	}
 	h.spotName(p, m)
 	if painted {
@@ -137,11 +146,38 @@ var mapLives = map[string]struct {
 	drift  float32 // where the wind takes it
 	lights []mapLight
 }{
+	"rounds": { // both doors of the bakery, the ship and the caves
+		lights: []mapLight{
+			{124, 200, 110, 0.4, rl.Color{R: 255, G: 190, B: 110, A: 255}},
+			{512, 180, 130, 0.3, rl.Color{R: 150, G: 240, B: 225, A: 255}},
+		},
+	},
+	"bay": { // the lighthouse, and the windows of the town
+		lights: []mapLight{
+			{132, 92, 110, 0.35, rl.Color{R: 255, G: 224, B: 150, A: 255}},
+			{520, 260, 150, 0.25, rl.Color{R: 255, G: 196, B: 120, A: 255}},
+		},
+	},
 	"green": {
 		smoke: []rl.Vector2{{X: 430, Y: 248}, {X: 454, Y: 236}}, drift: 22,
 		lights: []mapLight{
 			{440, 176, 110, 0.7, rl.Color{R: 255, G: 70, B: 170, A: 255}},
 			{482, 146, 90, 0.45, rl.Color{R: 60, G: 230, B: 220, A: 255}},
+		},
+	},
+	"depot": { // the lamp of the door, what shines in the aisles and the last drawer
+		lights: []mapLight{
+			{330, 140, 150, 0.4, rl.Color{R: 255, G: 240, B: 180, A: 255}},
+			{552, 130, 120, 0.5, rl.Color{R: 255, G: 180, B: 210, A: 255}},
+			{244, 298, 70, 0.7, rl.Color{R: 255, G: 210, B: 120, A: 255}},
+		},
+	},
+	"august": { // the glass house, the lamps of the market and the ship
+		smoke: []rl.Vector2{{X: 336, Y: 156}, {X: 372, Y: 150}}, drift: 20,
+		lights: []mapLight{
+			{578, 146, 120, 0.4, rl.Color{R: 190, G: 255, B: 150, A: 255}},
+			{366, 210, 130, 0.6, rl.Color{R: 255, G: 206, B: 130, A: 255}},
+			{64, 304, 80, 0.7, rl.Color{R: 255, G: 210, B: 130, A: 255}},
 		},
 	},
 	"dusk": {
@@ -219,7 +255,7 @@ func (h *hud) spot(p *core.Profile, m *core.Map, i int) {
 			diamond(x, y, r+4, ink)
 			diamond(x, y, r, ivory)
 		}
-		h.find(m.World, s, state == core.SpotFound)
+		h.find(m.World, p, s, state == core.SpotFound)
 	case s.Quiet():
 		pinTip(signX, signY+15)
 		h.quietSign(s, signX, signY, 17)
@@ -304,14 +340,20 @@ func (h *hud) stampMark(name string, x, y, z float32, c rl.Color) {
 }
 
 // find shows what lies at a stop. Once it was looked at, it only stands there.
-func (h *hud) find(w *core.World, s *core.Spot, seen bool) {
+func (h *hud) find(w *core.World, p *core.Profile, s *core.Spot, seen bool) {
 	x, y, tint := float32(s.Stop.At.X), float32(s.Stop.At.Y), rl.White
+	if s.Stop.Listen { // the map has thin rings there, and they move until somebody listened
+		if !seen {
+			rippling(x, y, 1)
+		}
+		return
+	}
 	if seen {
 		tint = rl.Color{R: 128, G: 124, B: 150, A: 255} // as dark as the land
 	} else {
 		h.shine(x, y, 70, 70, with(amber, 0.4+0.3*pulse(0.6)))
 	}
-	if t, ok := h.still(mapOf(w)); ok {
+	if t, ok := h.still(mapOf(w, p)); ok {
 		if seen {
 			stampMap(t, mapFinds[s.Key], x, y, false, tint)
 			return
@@ -322,6 +364,15 @@ func (h *hud) find(w *core.World, s *core.Spot, seen bool) {
 	}
 	diamond(x, y, 9, ink)
 	diamond(x, y, 6, tint)
+}
+
+// rippling are rings of sound around x, y that grow and fade.
+func rippling(x, y, strong float32) {
+	at := rl.Vector2{X: x, Y: y}
+	for i := range 3 {
+		q := mod(float32(rl.GetTime())*0.45+float32(i)/3, 1)
+		rl.DrawRing(at, 6+30*q, 8+32*q, 0, 360, 32, with(ringing, strong*(1-q)))
+	}
 }
 
 // twinkle is a small star at x, y that comes and goes.

@@ -782,6 +782,96 @@
    "supplies": 8,
    "newVocabulary": [],
    "why": "Vierter Akt, drittes Gebiet: nur Daten."
+  },
+  {
+   "step": 17,
+   "set": "parcel",
+   "rank": 13,
+   "stages": 6,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Fünfter Akt, erstes Gebiet: nur Daten."
+  },
+  {
+   "step": 18,
+   "set": "mail",
+   "rank": 13,
+   "stages": 6,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Fünfter Akt, zweites Gebiet: nur Daten."
+  },
+  {
+   "step": 19,
+   "set": "freight",
+   "rank": 13,
+   "stages": 5,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Fünfter Akt, drittes Gebiet: nur Daten."
+  },
+  {
+   "step": 20,
+   "set": "doors",
+   "rank": 15,
+   "stages": 5,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Sechster Akt, erstes Gebiet: nur Daten."
+  },
+  {
+   "step": 21,
+   "set": "noses",
+   "rank": 15,
+   "stages": 5,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Sechster Akt, zweites Gebiet: nur Daten."
+  },
+  {
+   "step": 22,
+   "set": "july",
+   "rank": 15,
+   "stages": 5,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Sechster Akt, drittes Gebiet: nur Daten."
+  },
+  {
+   "step": 23,
+   "set": "kitchen",
+   "rank": 16,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Siebter Akt: nur Daten."
+  },
+  {
+   "step": 24,
+   "set": "crystal",
+   "rank": 16,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Achter Akt: nur Daten."
+  },
+  {
+   "step": 25,
+   "set": "shore",
+   "rank": 17,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Neunter Akt, erstes Gebiet: nur Daten."
+  },
+  {
+   "step": 26,
+   "set": "paint",
+   "rank": 17,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Neunter Akt, zweites Gebiet: nur Daten."
   }
  ],
  "sets": [
@@ -2274,6 +2364,709 @@
     ],
     "look": "Hamster mit Ärmelschonern und vollen Backen",
     "trick": "Der offene Schrank ist seine Schwäche"
+   }
+  },
+  {
+   "id": "parcel",
+   "name": "Parcels",
+   "playstyle": "Sicher verpackt: schnelle Schnitte, Polster und ein sehr schweres Paket.",
+   "palette": [
+    "#C89A5C",
+    "#FFF0C0",
+    "#7C94C8",
+    "#241C2C"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "parcel_wrap",
+      "parcel_heavy"
+     ],
+     "text": "Hinter dem Polster ist Zeit für das schwere Paket"
+    },
+    {
+     "skills": [
+      "parcel_heavy",
+      "office_form"
+     ],
+     "text": "Wer gebremst ist, kann nicht ausweichen"
+    }
+   ],
+   "area": {
+    "id": "moon_aisle",
+    "name": "The Moon Aisle",
+    "look": "Endlose graue Regale im Dunst. Zwischen zweien hängt ein Mond in Packpapier und leuchtet durch jede Ritze."
+   },
+   "enemies": [
+    {
+     "id": "crate",
+     "name": "Crate",
+     "hp": 140,
+     "power": 31,
+     "pauseMs": 600,
+     "skills": [
+      "parcel_opener",
+      "parcel_wrap",
+      "parcel_heavy"
+     ],
+     "look": "Eine schüchterne Kiste, aus der nur zwei Augen schauen",
+     "trick": "Zieht sich in sich selbst zurück"
+    }
+   ],
+   "guests": [
+    "label",
+    "pickpocket",
+    "clip"
+   ],
+   "boss": {
+    "id": "packer",
+    "name": "The Packer",
+    "hp": 245,
+    "power": 39,
+    "pauseMs": 500,
+    "skills": [
+     "parcel_opener",
+     "parcel_heavy"
+    ],
+    "look": "Krake mit acht Rollen Klebeband",
+    "trick": "Jeder Treffer reißt nur eine Schicht Papier ab"
+   }
+  },
+  {
+   "id": "mail",
+   "name": "Night Mail",
+   "playstyle": "Leise Post: zählen, warten und im richtigen Moment zurückschicken.",
+   "palette": [
+    "#8C7CD8",
+    "#FFE0A0",
+    "#F0ECFF",
+    "#1E1838"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "mail_label",
+      "mail_return"
+     ],
+     "text": "Erst ein Sprung in der Rüstung, dann alles zurück"
+    },
+    {
+     "skills": [
+      "mail_label",
+      "illusion_shard"
+     ],
+     "text": "Scherben finden jeden Sprung"
+    }
+   ],
+   "area": {
+    "id": "dream_aisle",
+    "name": "The Dream Aisle",
+    "look": "Regale voller Gläser mit warmem Licht. Es ist der einzige Gang, der atmet."
+   },
+   "enemies": [
+    {
+     "id": "label",
+     "name": "Label",
+     "hp": 115,
+     "power": 31,
+     "pauseMs": 450,
+     "skills": [
+      "mail_sheep",
+      "mail_label"
+     ],
+     "look": "Ein Etikett an einer Schnur, das etwas sucht",
+     "trick": "Klebt sich an und knackt die Rüstung"
+    }
+   ],
+   "guests": [
+    "rolling_ladder",
+    "soot_owl",
+    "lamplighter"
+   ],
+   "boss": {
+    "id": "stocktaker",
+    "name": "The Stocktaker",
+    "hp": 255,
+    "power": 43,
+    "pauseMs": 500,
+    "skills": [
+     "mail_sheep",
+     "mail_milk",
+     "mail_label",
+     "mail_return"
+    ],
+    "look": "Sehr großes Schaf mit Klemmbrett",
+    "trick": "Wer den siebten Zug macht, den überrennt die Herde"
+   }
+  },
+  {
+   "id": "freight",
+   "name": "Sea Freight",
+   "playstyle": "Mit der Strömung: Haken, Abkürzung und eine Welle, die Kraft gibt.",
+   "palette": [
+    "#2CA0B8",
+    "#D8FFF4",
+    "#E8A048",
+    "#0C2838"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "freight_short",
+      "freight_express"
+     ],
+     "text": "Hinter dem Schild gibt die Welle doppelt Kraft"
+    },
+    {
+     "skills": [
+      "freight_bottle",
+      "ritual_pact"
+     ],
+     "text": "Mit Rage heilt die Flasche mehr"
+    }
+   ],
+   "area": {
+    "id": "sea_cellar",
+    "name": "The Sea Cellar",
+    "look": "Tausende gleiche Kisten unter dem Depot, aus jeder tropft es ein wenig."
+   },
+   "enemies": [
+    {
+     "id": "rolling_ladder",
+     "name": "Rolling Ladder",
+     "hp": 130,
+     "power": 33,
+     "pauseMs": 500,
+     "skills": [
+      "freight_hook",
+      "freight_express"
+     ],
+     "look": "Eine Leiter auf Rädern mit unruhigen Knien",
+     "trick": "Groß, schnell und schlecht zu bremsen"
+    }
+   ],
+   "guests": [
+    "crate",
+    "deckhand",
+    "frozen_sailor"
+   ],
+   "boss": {
+    "id": "stopper",
+    "name": "The Stopper",
+    "hp": 265,
+    "power": 40,
+    "pauseMs": 600,
+    "skills": [
+     "freight_hook",
+     "freight_bottle",
+     "freight_express"
+    ],
+    "look": "Walross mit einem Korken auf jedem Stoßzahn",
+    "trick": "Sitzend hält er viel aus, in der Luft nichts"
+   }
+  },
+  {
+   "id": "doors",
+   "name": "Hundred Doors",
+   "playstyle": "Klopfen, wärmen, abladen: Wer langsam ist, bekommt die ganze Ladung.",
+   "palette": [
+    "#7C9CE0",
+    "#F8FCFF",
+    "#E8B848",
+    "#24305C"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "doors_mat",
+      "doors_load"
+     ],
+     "text": "Wer die Matte trifft, wird langsam, und dann rutscht das Dach"
+    },
+    {
+     "skills": [
+      "doors_knock",
+      "mail_label"
+     ],
+     "text": "Erst ein Sprung in der Rüstung, dann klopfen"
+    }
+   ],
+   "area": {
+    "id": "doorstep_pass",
+    "name": "Doorstep Pass",
+    "look": "Hundert Haustüren im Schnee, ohne die Häuser dahinter."
+   },
+   "enemies": [
+    {
+     "id": "letterbox",
+     "name": "Letterbox",
+     "hp": 140,
+     "power": 30,
+     "pauseMs": 700,
+     "skills": [
+      "basic_blade",
+      "doors_mat"
+     ],
+     "look": "Ein Briefkasten auf einem Bein, die Klappe steht offen",
+     "trick": "Hebt gern den Schild und wartet"
+    }
+   ],
+   "guests": [
+    "snowhare",
+    "wick",
+    "penguin"
+   ],
+   "boss": {
+    "id": "sir_shovel",
+    "name": "Sir Shovel",
+    "hp": 280,
+    "power": 40,
+    "pauseMs": 500,
+    "skills": [
+     "doors_shovel",
+     "doors_load"
+    ],
+    "look": "Eine Schneeschaufel in Rüstung",
+    "trick": "Sein Haufen fällt auf ihn, wenn man ihn stört"
+   }
+  },
+  {
+   "id": "noses",
+   "name": "Carrot Trade",
+   "playstyle": "Handeln und zuschlagen: Rage macht jeden kleinen Preis größer.",
+   "palette": [
+    "#F08838",
+    "#FFE8C0",
+    "#78A848",
+    "#4C2C40"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "noses_haggle",
+      "noses_tag"
+     ],
+     "text": "Nach dem Handeln trifft jedes Preisschild härter"
+    },
+    {
+     "skills": [
+      "noses_pepper",
+      "fire_gloves"
+     ],
+     "text": "Pfeffer auf Feuer"
+    }
+   ],
+   "area": {
+    "id": "carrot_market",
+    "name": "Carrot Market",
+    "look": "Buden unter Schneehauben, Karotten nach Größe sortiert."
+   },
+   "enemies": [
+    {
+     "id": "sunshade",
+     "name": "Sunshade",
+     "hp": 135,
+     "power": 30,
+     "pauseMs": 650,
+     "skills": [
+      "basic_jab",
+      "noses_haggle"
+     ],
+     "look": "Ein Sonnenschirm mit Schneemütze",
+     "trick": "Der Schild steht oft, der große Zug muss warten"
+    },
+    {
+     "id": "pepper_mill",
+     "name": "Pepper Mill",
+     "hp": 120,
+     "power": 29,
+     "pauseMs": 500,
+     "skills": [
+      "noses_tag",
+      "noses_pepper"
+     ],
+     "look": "Eine Pfeffermühle mit Kurbel",
+     "trick": "Viele kleine Treffer"
+    }
+   ],
+   "guests": [
+    "ice_fisher",
+    "snowhare"
+   ],
+   "boss": {
+    "id": "nose_dealer",
+    "name": "The Nose Dealer",
+    "hp": 260,
+    "power": 42,
+    "pauseMs": 400,
+    "skills": [
+     "noses_tag"
+    ],
+    "look": "Ein Kaninchen im langen Mantel voller Karotten",
+    "trick": "Beißt ab und heilt sich, wenn man es lässt"
+   }
+  },
+  {
+   "id": "july",
+   "name": "Last Swim",
+   "playstyle": "Schwer und breit: einmal Anlauf, dann platscht es.",
+   "palette": [
+    "#40B8D0",
+    "#FFF4C8",
+    "#F07C9C",
+    "#143C5C"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "july_snap",
+      "doors_load"
+     ],
+     "text": "Das Handtuch macht langsam, die Ladung trifft härter"
+    },
+    {
+     "skills": [
+      "july_flop",
+      "doors_soup"
+     ],
+     "text": "Nach dem Platscher schützt die Suppe"
+    }
+   ],
+   "area": {
+    "id": "last_of_july",
+    "name": "The Last of July",
+    "look": "Ein Strandbad, in dem die Zeit am letzten Julitag steht."
+   },
+   "enemies": [
+    {
+     "id": "beach_ball",
+     "name": "Beach Ball",
+     "hp": 115,
+     "power": 30,
+     "pauseMs": 450,
+     "skills": [
+      "july_volley",
+      "basic_kick"
+     ],
+     "look": "Ein Wasserball, der den Boden nie ganz berührt",
+     "trick": "Unterbricht gern"
+    }
+   ],
+   "guests": [
+    "sunshade",
+    "frozen_sailor",
+    "pebbler"
+   ],
+   "boss": {
+    "id": "lifeguard",
+    "name": "The Lifeguard",
+    "hp": 265,
+    "power": 44,
+    "pauseMs": 400,
+    "skills": [
+     "basic_blade",
+     "july_flop",
+     "july_snap"
+    ],
+    "look": "Ein Seehund auf einem Hochsitz",
+    "trick": "Nach jedem Pfiff gehört die Reihe dem anderen"
+   }
+  },
+  {
+   "id": "kitchen",
+   "name": "Kitchen",
+   "playstyle": "Warm und schwer: heilen, abwarten, und dann die Pfanne.",
+   "palette": [
+    "#F09A48",
+    "#FFF0C8",
+    "#5C7CA8",
+    "#20202C"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "kitchen_iron",
+      "kitchen_ladle"
+     ],
+     "text": "Die Pfanne lässt Glut zurück, und die Kelle trifft sie härter"
+    },
+    {
+     "skills": [
+      "kitchen_ladle",
+      "fire_gloves"
+     ],
+     "text": "Jede Quelle für Burn macht die Kelle stärker"
+    }
+   ],
+   "area": {
+    "id": "crumbly_corner",
+    "name": "Crumbly Corner",
+    "look": "Ein Haus mit zwei Türen und einer Backstube, warmes Licht, blauer Regen davor."
+   },
+   "enemies": [
+    {
+     "id": "dumpling",
+     "name": "Dumpling",
+     "hp": 125,
+     "power": 30,
+     "pauseMs": 600,
+     "skills": [
+      "basic_blade",
+      "kitchen_helping"
+     ],
+     "look": "Ein zugedrehter Teigbeutel mit zwei Augen",
+     "trick": "Heilt sich: den großen Zug für danach sparen"
+    },
+    {
+     "id": "whisk",
+     "name": "Whisk",
+     "hp": 110,
+     "power": 30,
+     "pauseMs": 400,
+     "skills": [
+      "basic_jab",
+      "basic_kick"
+     ],
+     "look": "Ein Stiel mit bauchigem Drahtkopf, der nie stillsteht",
+     "trick": "Viele schnelle Züge: rechtzeitig den Schild"
+    }
+   ],
+   "guests": [
+    "bellows",
+    "toast"
+   ],
+   "boss": {
+    "id": "old_oven",
+    "name": "The Old Oven",
+    "hp": 285,
+    "power": 37,
+    "pauseMs": 450,
+    "skills": [
+     "kitchen_ladle",
+     "kitchen_iron",
+     "kitchen_lid"
+    ],
+    "look": "Breit, auf vier kurzen Beinen, die Klappe ist sein Mund",
+    "trick": "Wird jede Sekunde heißer, bei offener Klappe kühlt ihn jeder Zug"
+   }
+  },
+  {
+   "id": "crystal",
+   "name": "Crystal",
+   "playstyle": "Ein Riss, ein Nachklang: kleine Züge bereiten den nächsten vor.",
+   "palette": [
+    "#9C7CE0",
+    "#C8FFF4",
+    "#38B0A8",
+    "#181430"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "crystal_bath",
+      "crystal_fork"
+     ],
+     "text": "Wer langsam ist, hört die Gabel besser"
+    },
+    {
+     "skills": [
+      "crystal_chisel",
+      "basic_heavy"
+     ],
+     "text": "Risse machen den zweiten Schlag härter"
+    }
+   ],
+   "area": {
+    "id": "singing_caves",
+    "name": "Singing Caves",
+    "look": "Dunkles Violett und Türkis, Kristalle nur am Rand."
+   },
+   "enemies": [
+    {
+     "id": "glimmer",
+     "name": "Glimmer",
+     "hp": 105,
+     "power": 27,
+     "pauseMs": 550,
+     "skills": [
+      "basic_jab",
+      "crystal_geode"
+     ],
+     "look": "Ein kantiger Stein mit winzigen Flügeln",
+     "trick": "Sein großer Zug kommt früh: unterbrechen"
+    },
+    {
+     "id": "tuner_bat",
+     "name": "Tuner Bat",
+     "hp": 120,
+     "power": 27,
+     "pauseMs": 550,
+     "skills": [
+      "basic_blade"
+     ],
+     "look": "Hängt kopfüber, Ohren wie eine Stimmgabel",
+     "trick": "Stiehlt Energie: vorher ausgeben"
+    }
+   ],
+   "guests": [
+    "pebbler",
+    "soot_owl"
+   ],
+   "boss": {
+    "id": "echo",
+    "name": "The Echo",
+    "hp": 280,
+    "power": 28,
+    "pauseMs": 450,
+    "skills": [
+     "crystal_chisel",
+     "crystal_fork"
+    ],
+    "look": "Ein offener Mund aus Staubringen, zwei Ohren aus Kristall",
+    "trick": "Der letzte Zug, den es hört, kommt schwächer zurück"
+   }
+  },
+  {
+   "id": "shore",
+   "name": "Shore",
+   "playstyle": "Ruhig und nass: heilen über Zeit, und dann kommt die Welle.",
+   "palette": [
+    "#B7A6C4",
+    "#F6F1E4",
+    "#5E8FB0",
+    "#26222E"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "shore_undertow",
+      "shore_tea"
+     ],
+     "text": "Die Teepause bringt Regen, und damit zieht der Sog härter"
+    },
+    {
+     "skills": [
+      "shore_driftwood",
+      "forest_oak"
+     ],
+     "text": "Jede Quelle für Regen macht die Eiche stärker"
+    }
+   ],
+   "area": {
+    "id": "white_beach",
+    "name": "The White Beach",
+    "look": "Papier mit dünnen Tuschelinien, warmweiß, ohne Himmel und ohne Schatten."
+   },
+   "enemies": [
+    {
+     "id": "drip",
+     "name": "Drip",
+     "hp": 105,
+     "power": 36,
+     "pauseMs": 500,
+     "skills": [
+      "basic_blade",
+      "shore_tea"
+     ],
+     "look": "Ein Wassertropfen, der sich mit beiden Händen an einem Faden festhält",
+     "trick": "Heilt sich: den großen Zug bereithalten"
+    },
+    {
+     "id": "raincoat",
+     "name": "Raincoat",
+     "hp": 130,
+     "power": 36,
+     "pauseMs": 650,
+     "skills": [
+      "basic_jab",
+      "basic_guard"
+     ],
+     "look": "Ein leerer Regenmantel mit Kapuze über zwei Stiefeln",
+     "trick": "Steht hinter einem Schild: warten, bis er weg ist"
+    }
+   ],
+   "guests": [
+    "blue_hopper",
+    "weathercock"
+   ],
+   "boss": {
+    "id": "light_painter",
+    "name": "The Lighthouse Painter",
+    "hp": 275,
+    "power": 46,
+    "pauseMs": 450,
+    "skills": [
+     "shore_slap",
+     "shore_wave"
+    ],
+    "look": "Ein geduckter Storch mit Eimer und Leiter, der sich selbst anstreicht",
+    "trick": "Nass heilt er sich, aber jeder Treffer färbt ab"
+   }
+  },
+  {
+   "id": "paint",
+   "name": "Paint",
+   "playstyle": "Genau und geduldig: grundieren, abkleben, dann der breite Strich.",
+   "palette": [
+    "#A98BB6",
+    "#FFE2B0",
+    "#6E8C7C",
+    "#26222E"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "paint_knife",
+      "paint_tins"
+     ],
+     "text": "Die Dosen machen langsam, und das Messer trifft Langsame härter"
+    },
+    {
+     "skills": [
+      "paint_brush",
+      "shore_tea"
+     ],
+     "text": "Mit Regen wird der Pinsel stärker"
+    }
+   ],
+   "area": {
+    "id": "almost_town",
+    "name": "Almost Town",
+    "look": "Alles in stumpfem Pflaumengrau, nur die Fenster leuchten warm."
+   },
+   "enemies": [
+    {
+     "id": "paint_pot",
+     "name": "Paint Pot",
+     "hp": 135,
+     "power": 35,
+     "pauseMs": 600,
+     "skills": [
+      "paint_brush",
+      "paint_tins"
+     ],
+     "look": "Ein Eimer mit Henkel, aus dem ein Pinsel ragt",
+     "trick": "Der große Zug macht langsam: unterbrechen"
+    }
+   ],
+   "guests": [
+    "raincoat",
+    "patchwork",
+    "gnome"
+   ],
+   "boss": {
+    "id": "flag_bearer",
+    "name": "The Flag Bearer",
+    "hp": 275,
+    "power": 42,
+    "pauseMs": 450,
+    "skills": [
+     "paint_brush",
+     "paint_tins",
+     "paint_primer"
+    ],
+    "look": "Ein senkrechter Flamingo auf einem Bein unter einer zu großen Fahne",
+    "trick": "Oben heilt die Fahne ihn, ein großer Zug senkt sie"
    }
   }
  ],
@@ -8109,6 +8902,2265 @@
      "follow": null,
      "impact": "Alle Helfer springen zugleich los.",
      "icon": "Four small ghosts crowded around one table."
+    }
+   ]
+  },
+  {
+   "id": "parcel_opener",
+   "set": "parcel",
+   "name": "Letter Opener",
+   "slot": "auto",
+   "text": "Three cuts, and the last one gives 2 energy.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Letter Opener",
+     "chargeMs": 500,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 6
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein schmaler, heller Schnitt von links nach rechts.",
+     "icon": "A slim silver letter opener."
+    },
+    {
+     "name": "Along the Fold",
+     "chargeMs": 500,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 6
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein zweiter Schnitt zurück, ein Papierstreifen löst sich.",
+     "icon": "A letter opener that slits an envelope."
+    },
+    {
+     "name": "Torn Open",
+     "chargeMs": 700,
+     "energy": 2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 9
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Der Umschlag springt auf und Schnipsel fliegen.",
+     "icon": "An envelope torn open with bits of paper."
+    }
+   ]
+  },
+  {
+   "id": "parcel_care",
+   "set": "parcel",
+   "name": "Care Package",
+   "slot": "heal",
+   "text": "Heal 18 and shake off one debuff.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Care Package",
+     "chargeMs": 700,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 18
+      },
+      {
+       "do": "cleanse",
+       "amount": 1
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 6
+       }
+      ],
+      "text": "A hit heals 6."
+     },
+     "impact": "Ein kleines Paket fällt dem Helden in die Hände und leuchtet warm auf.",
+     "icon": "A small parcel with a heart as its stamp."
+    }
+   ]
+  },
+  {
+   "id": "parcel_wrap",
+   "set": "parcel",
+   "name": "Bubble Wrap",
+   "slot": "free",
+   "text": "Shield 14 at once.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Bubble Wrap",
+     "chargeMs": 0,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 14,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 5,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives you Shield 5."
+     },
+     "impact": "Luftpolster legen sich um den Helden, ein paar platzen leise.",
+     "icon": "A sheet of clear bubble wrap."
+    }
+   ]
+  },
+  {
+   "id": "parcel_heavy",
+   "set": "parcel",
+   "name": "Heavy Parcel",
+   "slot": "free",
+   "text": "Drop it on the foe for 24.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Heavy Parcel",
+     "chargeMs": 1100,
+     "energy": -4,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 24
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 12
+       }
+      ],
+      "text": "A hit does 12 more."
+     },
+     "impact": "Ein riesiges Paket fällt von oben, der Boden staubt.",
+     "icon": "A huge parcel in the air above its own shadow.",
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "slow",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "A slowed foe takes 8 more."
+     }
+    }
+   ]
+  },
+  {
+   "id": "mail_sheep",
+   "set": "mail",
+   "name": "Counting Sheep",
+   "slot": "auto",
+   "text": "The third sheep jumps the hardest.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "One Sheep",
+     "chargeMs": 450,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 4
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein kleines Schaf aus Licht hüpft über den Gegner.",
+     "icon": "One small sheep that jumps."
+    },
+    {
+     "name": "Two Sheep",
+     "chargeMs": 450,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 6
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Zwei Schafe hüpfen hintereinander.",
+     "icon": "Two small sheep that jump."
+    },
+    {
+     "name": "Three Sheep",
+     "chargeMs": 650,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 13
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Drei Schafe, und das letzte landet mitten auf dem Gegner.",
+     "icon": "Three sheep, the last one very round."
+    }
+   ]
+  },
+  {
+   "id": "mail_milk",
+   "set": "mail",
+   "name": "Warm Milk",
+   "slot": "heal",
+   "text": "Heal 14 and Shield 8 at once.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 12,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Warm Milk",
+     "chargeMs": 0,
+     "energy": -3,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 14
+      },
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 8,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "gain_energy",
+        "amount": 1
+       }
+      ],
+      "text": "Any other skill gives 1 energy."
+     },
+     "impact": "Ein Becher dampft, ein heller Schimmer legt sich um den Helden.",
+     "icon": "A mug of milk with a curl of steam.",
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "cracked",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 5
+       }
+      ],
+      "text": "If the foe is cracked, heal 5 more."
+     }
+    }
+   ]
+  },
+  {
+   "id": "mail_label",
+   "set": "mail",
+   "name": "Address Label",
+   "slot": "free",
+   "text": "Hit for 5. Cracks armour.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 5,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Address Label",
+     "chargeMs": 0,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 5
+      },
+      {
+       "do": "apply",
+       "status": "cracked",
+       "amount": 1,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein Etikett klatscht auf den Gegner und bekommt einen Sprung.",
+     "icon": "A paper label with a red border and a string.",
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "self",
+       "status": "shield",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "apply",
+        "status": "cracked",
+        "amount": 1,
+        "to": "foe"
+       }
+      ],
+      "text": "With a Shield it cracks once more."
+     }
+    }
+   ]
+  },
+  {
+   "id": "mail_return",
+   "set": "mail",
+   "name": "Back to Sender",
+   "slot": "free",
+   "text": "Hit for 14. During a big move: 20 more.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Back to Sender",
+     "chargeMs": 1000,
+     "energy": -4,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 14
+      }
+     ],
+     "bonus": [
+      {
+       "if": {
+        "is": "foe_big_move"
+       },
+       "effects": [
+        {
+         "do": "damage",
+         "amount": 20
+        }
+       ]
+      }
+     ],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "gain_energy",
+        "amount": 2
+       }
+      ],
+      "text": "A hit gives 2 energy."
+     },
+     "impact": "Ein roter Pfeil wirft alles zurück, was der Gegner gerade holt.",
+     "icon": "An envelope with a red arrow that points back."
+    }
+   ]
+  },
+  {
+   "id": "freight_hook",
+   "set": "freight",
+   "name": "Boat Hook",
+   "slot": "auto",
+   "text": "A pull and a push.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Boat Hook",
+     "chargeMs": 700,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 8
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Der Haken zieht den Gegner ein Stück heran.",
+     "icon": "A boat hook with a brass tip."
+    },
+    {
+     "name": "Push Off",
+     "chargeMs": 700,
+     "energy": 2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 11
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Und stößt ihn wieder weg, Wasser spritzt.",
+     "icon": "A boat hook that pushes off a pier."
+    }
+   ]
+  },
+  {
+   "id": "freight_bottle",
+   "set": "freight",
+   "name": "Message Bottle",
+   "slot": "heal",
+   "text": "Heal 17.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 12,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Message Bottle",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 17
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "auto",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "The basic attack does 8 more."
+     },
+     "impact": "Eine Flasche rollt heran, der Zettel darin leuchtet.",
+     "icon": "A green bottle with a rolled letter.",
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "self",
+       "status": "rage",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 6
+       }
+      ],
+      "text": "With Rage, heal 6 more."
+     }
+    }
+   ]
+  },
+  {
+   "id": "freight_short",
+   "set": "freight",
+   "name": "Shortcut",
+   "slot": "free",
+   "text": "Shield 10. Cooldowns run 5 seconds shorter.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 10,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Shortcut",
+     "chargeMs": 0,
+     "energy": -3,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 10,
+       "to": "self"
+      },
+      {
+       "do": "speed_cooldowns",
+       "seconds": 5
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "gain_energy",
+        "amount": 1
+       }
+      ],
+      "text": "Any other skill gives 1 energy."
+     },
+     "impact": "Eine kleine Tür geht im Boden auf, der Held ist schon da.",
+     "icon": "A tiny door in a wall of crates."
+    }
+   ]
+  },
+  {
+   "id": "freight_express",
+   "set": "freight",
+   "name": "Express",
+   "slot": "free",
+   "text": "Hit for 17 and gain 1 Rage.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Express",
+     "chargeMs": 800,
+     "energy": -4,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 17
+      },
+      {
+       "do": "apply",
+       "status": "rage",
+       "amount": 1,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Eine Welle trägt den Helden quer durch den Ring.",
+     "icon": "A parcel with wings of spray.",
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "self",
+       "status": "shield",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "apply",
+        "status": "rage",
+        "amount": 1,
+        "to": "self"
+       }
+      ],
+      "text": "With a Shield, 1 more Rage."
+     }
+    }
+   ]
+  },
+  {
+   "id": "doors_shovel",
+   "set": "doors",
+   "name": "Hand Shovel",
+   "slot": "auto",
+   "text": "A small shovel with a long swing.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Hand Shovel",
+     "chargeMs": 900,
+     "energy": 2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 11
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Eine kleine Schaufel Schnee trifft und stiebt auseinander.",
+     "icon": "A short wooden hand shovel with a brass edge and a scoop of snow."
+    }
+   ]
+  },
+  {
+   "id": "doors_soup",
+   "set": "doors",
+   "name": "Soup to Go",
+   "slot": "heal",
+   "text": "Heal 20.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 10,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Soup to Go",
+     "chargeMs": 800,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 20
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 9,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 9."
+     },
+     "impact": "Dampf steigt auf, der Held wärmt sich die Hände.",
+     "icon": "A small lidded pot of soup with a spoon and steam."
+    }
+   ]
+  },
+  {
+   "id": "doors_load",
+   "set": "doors",
+   "name": "Snow Load",
+   "slot": "free",
+   "text": "Hit for 24. Slow for 3 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Snow Load",
+     "chargeMs": 1200,
+     "energy": -5,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 24
+      },
+      {
+       "do": "apply",
+       "status": "slow",
+       "amount": 3,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "A hit does 8 more."
+     },
+     "impact": "Eine ganze Dachlawine rutscht auf den Gegner.",
+     "icon": "A roof edge from which a thick load of snow slides down.",
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "slow",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "If the foe is slow, 8 more damage."
+     }
+    }
+   ]
+  },
+  {
+   "id": "doors_knock",
+   "set": "doors",
+   "name": "Knock Knock",
+   "slot": "free",
+   "text": "Interrupts and dazes the foe.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Knock Knock",
+     "chargeMs": 0,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "interrupt"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "gain_energy",
+        "amount": 2
+       }
+      ],
+      "text": "A hit gives 2 energy."
+     },
+     "impact": "Zwei kurze Schläge, der Gegner hält inne und horcht.",
+     "icon": "A knuckle at a door with two small sound arcs.",
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "cracked",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "If the foe is cracked, hit for 8."
+     }
+    }
+   ]
+  },
+  {
+   "id": "doors_mat",
+   "set": "doors",
+   "name": "Doormat",
+   "slot": "free",
+   "text": "Shield 22.",
+   "passive": null,
+   "lasting": {
+    "trigger": "hit_taken",
+    "seconds": 4,
+    "if": null,
+    "effects": [
+     {
+      "do": "apply",
+      "status": "slow",
+      "amount": 2,
+      "to": "foe"
+     }
+    ],
+    "text": "Whoever hits you is slow for 2 seconds, every 4 seconds."
+   },
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Doormat",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 22,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Eine Fußmatte klappt hoch wie ein Schild.",
+     "icon": "A rough doormat with a turquoise border, standing upright."
+    }
+   ]
+  },
+  {
+   "id": "noses_tag",
+   "set": "noses",
+   "name": "Price Tag",
+   "slot": "auto",
+   "text": "One quick flick.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Price Tag",
+     "chargeMs": 450,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 5
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein Preisschild schnippt durch die Luft.",
+     "icon": "A paper price tag on a string, spinning.",
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "self",
+       "status": "rage",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 3
+       }
+      ],
+      "text": "With Rage, 3 more damage."
+     }
+    }
+   ]
+  },
+  {
+   "id": "noses_carrot",
+   "set": "noses",
+   "name": "Carrot",
+   "slot": "heal",
+   "text": "Heal 15 at once.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 12,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Carrot",
+     "chargeMs": 0,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 15
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "rage",
+        "amount": 1,
+        "to": "self"
+       }
+      ],
+      "text": "A hit gives 1 Rage."
+     },
+     "impact": "Ein lauter Biss, Krümel fliegen.",
+     "icon": "A crooked carrot with a bite taken out of the tip."
+    }
+   ]
+  },
+  {
+   "id": "noses_drop",
+   "set": "noses",
+   "name": "Crate Drop",
+   "slot": "free",
+   "text": "Hit for 22. Cracks armour.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Crate Drop",
+     "chargeMs": 1100,
+     "energy": -5,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 22
+      },
+      {
+       "do": "apply",
+       "status": "cracked",
+       "amount": 1,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 10
+       }
+      ],
+      "text": "A hit does 10 more."
+     },
+     "impact": "Eine Kiste fällt von oben und platzt, Karotten rollen weg.",
+     "icon": "A wooden crate of carrots falling, one board loose."
+    }
+   ]
+  },
+  {
+   "id": "noses_pepper",
+   "set": "noses",
+   "name": "Pepper",
+   "slot": "free",
+   "text": "Hit for 12.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 5,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Pepper",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 12
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "gain_energy",
+        "amount": 2
+       }
+      ],
+      "text": "Any other skill gives 2 energy."
+     },
+     "impact": "Eine dunkle Wolke, der Gegner niest.",
+     "icon": "A cloud of pepper grains out of a turned wooden mill.",
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "burn",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "If the foe burns, hit for 8 more."
+     }
+    }
+   ]
+  },
+  {
+   "id": "noses_haggle",
+   "set": "noses",
+   "name": "Haggle",
+   "slot": "free",
+   "text": "Shield 10 and 1 Rage at once.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 8,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Haggle",
+     "chargeMs": 0,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 10,
+       "to": "self"
+      },
+      {
+       "do": "apply",
+       "status": "rage",
+       "amount": 1,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 5
+       }
+      ],
+      "text": "A hit does 5 more."
+     },
+     "impact": "Zwei Handflächen klatschen zusammen, der Handel gilt.",
+     "icon": "Two hands that shake over three buttons."
+    }
+   ]
+  },
+  {
+   "id": "july_volley",
+   "set": "july",
+   "name": "Volley",
+   "slot": "auto",
+   "text": "A pass and a smash.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Volley",
+     "chargeMs": 500,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 5
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Der Ball steigt kurz auf.",
+     "icon": "A striped beach ball tapped upwards."
+    },
+    {
+     "name": "Smash",
+     "chargeMs": 800,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 11
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Und schlägt flach über das Netz ein.",
+     "icon": "A striped beach ball with speed lines going down."
+    }
+   ]
+  },
+  {
+   "id": "july_icecream",
+   "set": "july",
+   "name": "Ice Cream",
+   "slot": "heal",
+   "text": "Heal 18 and Shield 6.",
+   "passive": null,
+   "lasting": {
+    "trigger": "always",
+    "seconds": 0,
+    "if": null,
+    "effects": [
+     {
+      "do": "modify",
+      "stat": "damage_taken",
+      "amount": -10
+     }
+    ],
+    "text": "You take 10% less damage."
+   },
+   "cooldown": 12,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Ice Cream",
+     "chargeMs": 1000,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 18
+      },
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 6,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Drei Kugeln, der Held bekommt eine kalte Nase.",
+     "icon": "A cone with three scoops, one of them dripping."
+    }
+   ]
+  },
+  {
+   "id": "july_flop",
+   "set": "july",
+   "name": "Belly Flop",
+   "slot": "free",
+   "text": "One wide splash for 34.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Belly Flop",
+     "chargeMs": 1300,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 34
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 10,
+        "to": "self"
+       }
+      ],
+      "text": "A hit gives Shield 10."
+     },
+     "impact": "Der Boden bebt, Wasser und Eis spritzen bis an den Rand.",
+     "icon": "A round belly landing flat on water, a crown of splashes."
+    }
+   ]
+  },
+  {
+   "id": "july_snap",
+   "set": "july",
+   "name": "Towel Snap",
+   "slot": "free",
+   "text": "Hit for 9. Slow for 3 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 4,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Towel Snap",
+     "chargeMs": 300,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 9
+      },
+      {
+       "do": "apply",
+       "status": "slow",
+       "amount": 3,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 6
+       }
+      ],
+      "text": "A hit does 6 more."
+     },
+     "impact": "Ein Handtuch knallt wie eine Peitsche.",
+     "icon": "A rolled turquoise towel cracking at its tip."
+    }
+   ]
+  },
+  {
+   "id": "kitchen_ladle",
+   "set": "kitchen",
+   "name": "Ladle",
+   "slot": "auto",
+   "text": "One whack with the ladle for 8.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Ladle",
+     "chargeMs": 650,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 8
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Die Kelle trifft mit einem hellen Klang, ein Tropfen Suppe spritzt.",
+     "icon": "A steel soup ladle with a drop at its rim.",
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "burn",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 3
+       }
+      ],
+      "text": "A burning foe takes 3 more."
+     }
+    }
+   ]
+  },
+  {
+   "id": "kitchen_helping",
+   "set": "kitchen",
+   "name": "Second Helping",
+   "slot": "heal",
+   "text": "Heal 24.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 12,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Second Helping",
+     "chargeMs": 1000,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 24
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 9
+       }
+      ],
+      "text": "A hit heals 9."
+     },
+     "impact": "Eine zweite Schüssel dampft in den Händen, warmes Licht steigt auf.",
+     "icon": "A full bowl with a second bowl under it, steam above."
+    }
+   ]
+  },
+  {
+   "id": "kitchen_iron",
+   "set": "kitchen",
+   "name": "Cast Iron",
+   "slot": "free",
+   "text": "Hit for 27 and crack its armour.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Cast Iron",
+     "chargeMs": 1200,
+     "energy": -5,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 27
+      },
+      {
+       "do": "apply",
+       "status": "cracked",
+       "amount": 1,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "burn",
+        "amount": 2,
+        "to": "foe"
+       }
+      ],
+      "text": "A hit adds 2 Burn."
+     },
+     "impact": "Eine schwere Pfanne kracht herunter, der Boden bebt, am Rand glüht sie nach.",
+     "icon": "A heavy black pan with a glowing rim."
+    }
+   ]
+  },
+  {
+   "id": "kitchen_lid",
+   "set": "kitchen",
+   "name": "Pot Lid",
+   "slot": "free",
+   "text": "Shield 12 at once.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 8,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Pot Lid",
+     "chargeMs": 0,
+     "energy": -1,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 12,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 5
+       }
+      ],
+      "text": "A hit does 5 more."
+     },
+     "impact": "Ein Topfdeckel schnellt vor die beiden und klingt nach.",
+     "icon": "A round pot lid held like a shield."
+    }
+   ]
+  },
+  {
+   "id": "kitchen_leftovers",
+   "set": "kitchen",
+   "name": "Leftovers",
+   "slot": "free",
+   "text": "Gain 2 Rage.",
+   "passive": null,
+   "lasting": {
+    "trigger": "interval",
+    "seconds": 4,
+    "if": null,
+    "effects": [
+     {
+      "do": "heal",
+      "amount": 3
+     }
+    ],
+    "text": "Heals 3 every 4 seconds."
+   },
+   "cooldown": 10,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Leftovers",
+     "chargeMs": 0,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "rage",
+       "amount": 2,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein Bissen aus der Dose, die Augen leuchten.",
+     "icon": "An open lunch box with half a dumpling."
+    }
+   ]
+  },
+  {
+   "id": "crystal_chisel",
+   "set": "crystal",
+   "name": "Chisel",
+   "slot": "auto",
+   "text": "A tap for 5 and a blow for 10.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Chisel",
+     "chargeMs": 500,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 5
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein kurzer Schlag, ein Splitter springt ab.",
+     "icon": "A chisel with a turquoise edge."
+    },
+    {
+     "name": "Split",
+     "chargeMs": 800,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 10
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Der zweite Schlag spaltet, Splitter fliegen im Bogen.",
+     "icon": "A chisel that splits a crystal in two.",
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "cracked",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 3
+       }
+      ],
+      "text": "A cracked foe takes 3 more."
+     }
+    }
+   ]
+  },
+  {
+   "id": "crystal_bath",
+   "set": "crystal",
+   "name": "Salt Bath",
+   "slot": "heal",
+   "text": "Heal 25.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 10,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Salt Bath",
+     "chargeMs": 900,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 25
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "slow",
+        "amount": 3,
+        "to": "foe"
+       }
+      ],
+      "text": "A hit slows the foe for 3 seconds."
+     },
+     "impact": "Weiße Kristalle steigen wie Blasen um die beiden auf.",
+     "icon": "A stone basin with salt crystals and steam."
+    }
+   ]
+  },
+  {
+   "id": "crystal_geode",
+   "set": "crystal",
+   "name": "Geode",
+   "slot": "free",
+   "text": "Throw it at the foe for 17.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Geode",
+     "chargeMs": 1000,
+     "energy": -4,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 17
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 14
+       }
+      ],
+      "text": "It opens: a hit does 14 more."
+     },
+     "impact": "Eine graue Kugel trifft und bekommt einen leuchtenden Riss.",
+     "icon": "A plain grey stone with a crack, violet crystals inside."
+    }
+   ]
+  },
+  {
+   "id": "crystal_fork",
+   "set": "crystal",
+   "name": "Tuning Fork",
+   "slot": "free",
+   "text": "Hit for 11 and crack its armour.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 4,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Tuning Fork",
+     "chargeMs": 400,
+     "energy": -1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 11
+      },
+      {
+       "do": "apply",
+       "status": "cracked",
+       "amount": 1,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "gain_energy",
+        "amount": 2
+       }
+      ],
+      "text": "Any other skill gives 2 energy."
+     },
+     "impact": "Die Gabel summt, Ringe laufen durch den Gegner.",
+     "icon": "A tuning fork with two rings of sound.",
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "slow",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 6
+       }
+      ],
+      "text": "A slowed foe takes 6 more."
+     }
+    }
+   ]
+  },
+  {
+   "id": "crystal_call",
+   "set": "crystal",
+   "name": "Call Back",
+   "slot": "free",
+   "text": "Shield 8 at once.",
+   "passive": null,
+   "lasting": {
+    "trigger": "early_finish",
+    "seconds": 0,
+    "if": null,
+    "effects": [
+     {
+      "do": "damage",
+      "amount": 3
+     }
+    ],
+    "text": "An early finish hits for 3."
+   },
+   "cooldown": 10,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Call Back",
+     "chargeMs": 0,
+     "energy": -3,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 8,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein Ruf läuft als Ring um die beiden und bleibt dort.",
+     "icon": "An open mouth and a ring that comes back to it."
+    }
+   ]
+  },
+  {
+   "id": "shore_slap",
+   "set": "shore",
+   "name": "Wet Slap",
+   "slot": "auto",
+   "text": "Two wet slaps, 7 and then 11.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Wet Slap",
+     "chargeMs": 600,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 7
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein nasses Tuch klatscht auf den Gegner, Tropfen fliegen.",
+     "icon": "A wet towel swung from the left, drops flying off its end."
+    },
+    {
+     "name": "Back Again",
+     "chargeMs": 700,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 11
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Das Tuch kommt von der anderen Seite zurück und klatscht lauter.",
+     "icon": "The same towel coming back from the right, with a bigger splash."
+    }
+   ]
+  },
+  {
+   "id": "shore_tea",
+   "set": "shore",
+   "name": "Tea Break",
+   "slot": "heal",
+   "text": "Heal 16, then 2 HP each second for 5 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Tea Break",
+     "chargeMs": 800,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 16
+      },
+      {
+       "do": "apply",
+       "status": "regen",
+       "amount": 5,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "gain_energy",
+        "amount": 1
+       }
+      ],
+      "text": "A hit gives 1 energy."
+     },
+     "impact": "Eine Tasse dampft in den Händen, danach steigt jede Sekunde ein grüner Tropfen auf.",
+     "icon": "A steaming tea cup on a saucer."
+    }
+   ]
+  },
+  {
+   "id": "shore_wave",
+   "set": "shore",
+   "name": "High Wave",
+   "slot": "free",
+   "text": "A wave breaks for 29.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "High Wave",
+     "chargeMs": 1100,
+     "energy": -5,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 29
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 10
+       }
+      ],
+      "text": "It runs back: a hit does 10 more."
+     },
+     "impact": "Eine Welle aus Tuschelinien bäumt sich auf, bricht über den Gegner und läuft zurück.",
+     "icon": "A tall curling wave drawn in ink lines, foam on its crest."
+    }
+   ]
+  },
+  {
+   "id": "shore_wall",
+   "set": "shore",
+   "name": "Sand Wall",
+   "slot": "free",
+   "text": "Shield 20.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Sand Wall",
+     "chargeMs": 500,
+     "energy": -3,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 20,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 6,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives you Shield 6."
+     },
+     "impact": "Eine Mauer aus nassem Sand mit Zinnen wächst vor den beiden hoch.",
+     "icon": "A sand castle wall with battlements and a small bucket."
+    }
+   ]
+  },
+  {
+   "id": "shore_driftwood",
+   "set": "shore",
+   "name": "Driftwood",
+   "slot": "free",
+   "text": "Shield 8. Regen for 4 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 10,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Driftwood",
+     "chargeMs": 0,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 8,
+       "to": "self"
+      },
+      {
+       "do": "apply",
+       "status": "regen",
+       "amount": 4,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 5
+       }
+      ],
+      "text": "A hit does 5 more."
+     },
+     "impact": "Ein Stück Treibholz schiebt sich davor, ein grünes Blatt sitzt noch daran.",
+     "icon": "A smooth bleached branch with one green leaf on it."
+    }
+   ]
+  },
+  {
+   "id": "shore_undertow",
+   "set": "shore",
+   "name": "Undertow",
+   "slot": "free",
+   "text": "Hit for 12. Slow for 3 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 5,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Undertow",
+     "chargeMs": 400,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 12
+      },
+      {
+       "do": "apply",
+       "status": "slow",
+       "amount": 3,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "gain_energy",
+        "amount": 1
+       }
+      ],
+      "text": "A hit gives 1 energy."
+     },
+     "impact": "Das Wasser zieht dem Gegner die Füße weg.",
+     "icon": "A swirl of water pulling at a boot.",
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "self",
+       "status": "regen",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 6
+       }
+      ],
+      "text": "With Regen on you, 6 more damage."
+     }
+    }
+   ]
+  },
+  {
+   "id": "paint_brush",
+   "set": "paint",
+   "name": "Broad Brush",
+   "slot": "auto",
+   "text": "One broad stroke for 9.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Broad Brush",
+     "chargeMs": 700,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 9
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein breiter Pinsel zieht einen dicken Strich über den Gegner.",
+     "icon": "A wide flat paint brush with a thick stroke behind it.",
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "self",
+       "status": "regen",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 3
+       }
+      ],
+      "text": "With Regen on you, 3 more damage."
+     }
+    }
+   ]
+  },
+  {
+   "id": "paint_touch",
+   "set": "paint",
+   "name": "Touch Up",
+   "slot": "heal",
+   "text": "Heal 21.",
+   "passive": null,
+   "lasting": {
+    "trigger": "early_finish",
+    "seconds": 1,
+    "if": null,
+    "effects": [
+     {
+      "do": "apply",
+      "status": "shield",
+      "amount": 3,
+      "to": "self"
+     }
+    ],
+    "text": "An early finish gives Shield 3, once a second."
+   },
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Touch Up",
+     "chargeMs": 900,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 21
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein kleiner Pinsel bessert die Schrammen aus, danach glänzt der Umriss.",
+     "icon": "A small fine brush touching up a scratch."
+    }
+   ]
+  },
+  {
+   "id": "paint_tins",
+   "set": "paint",
+   "name": "Forty Tins",
+   "slot": "free",
+   "text": "Forty tins fall for 24. Slow for 3 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Forty Tins",
+     "chargeMs": 1200,
+     "energy": -5,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 24
+      },
+      {
+       "do": "apply",
+       "status": "slow",
+       "amount": 3,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "regen",
+        "amount": 3,
+        "to": "self"
+       }
+      ],
+      "text": "A hit gives Regen for 3 seconds."
+     },
+     "impact": "Ein Turm aus Farbdosen kippt um und rollt über den Gegner.",
+     "icon": "A tall stack of paint tins toppling over."
+    }
+   ]
+  },
+  {
+   "id": "paint_primer",
+   "set": "paint",
+   "name": "Primer",
+   "slot": "free",
+   "text": "Shield 12.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Primer",
+     "chargeMs": 0,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 12,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 7
+       }
+      ],
+      "text": "A hit does 7 more."
+     },
+     "impact": "Eine helle Grundierung legt sich über die beiden.",
+     "icon": "A paint roller leaving a pale even coat."
+    }
+   ]
+  },
+  {
+   "id": "paint_tape",
+   "set": "paint",
+   "name": "Masking Tape",
+   "slot": "free",
+   "text": "Interrupts.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Masking Tape",
+     "chargeMs": 0,
+     "energy": -3,
+     "big": false,
+     "effects": [
+      {
+       "do": "interrupt"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 8,
+        "to": "self"
+       }
+      ],
+      "text": "A hit gives you Shield 8."
+     },
+     "impact": "Ein Streifen Klebeband hält fest, was der Gegner gerade tut.",
+     "icon": "A roll of masking tape with a long strip pulled off."
+    }
+   ]
+  },
+  {
+   "id": "paint_knife",
+   "set": "paint",
+   "name": "Palette Knife",
+   "slot": "free",
+   "text": "Hit for 13.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 4,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Palette Knife",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 13
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "gain_energy",
+        "amount": 1
+       }
+      ],
+      "text": "Any other skill gives 1 energy."
+     },
+     "impact": "Eine biegsame Klinge schabt einmal quer.",
+     "icon": "A palette knife with a dab of paint on its blade.",
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "slow",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 6
+       }
+      ],
+      "text": "A slowed foe takes 6 more."
+     }
     }
    ]
   }

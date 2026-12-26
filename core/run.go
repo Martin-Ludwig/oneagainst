@@ -31,18 +31,25 @@ type Run struct {
 	XP      int           // won
 	RankUp  string        // what the new rank brings, empty if there is none
 	Scouted int           // steps done of the task of the scouts, 0 if it has none
+	Scrap   int           // from the parcels
 	News    []News        // goals reached in this run
 
 	Tide   *Tide   // nil anywhere but on the world that has them
 	Stamps *Stamps // nil anywhere but where rules are stamped
+	Ring   *Ring   // the helpers beside it, nil anywhere but in the last world of the first saga
+	Lid    *Lid    // on the crate, nil anywhere but in the finale on the market
 	Hall   *Hall   // the audience, nil anywhere but in the opera at night
 
 	Turn  int   // grows whenever another enemy steps up within a stage
 	Twist Twist // the surprise of the boss
 	Words Words // before the fight with the boss
 
-	Shake  Shake  // before the first fight
-	Moment Moment // what the heroes do for each other in this fight
+	Fork *Fork // the player chooses a road, nil most of the time
+	Road *Road // the one that this fight stands on, nil without a fork before it
+
+	Shake    Shake  // before the first fight
+	Returned bool   // she is back, in the finale of the first saga
+	Moment   Moment // what the heroes do for each other in this fight
 
 	Time time.Duration // spent fighting
 
@@ -60,6 +67,13 @@ type Run struct {
 	roam     *Roam       // the trip over the free map that this fight belongs to
 	rush     *Rush       // the same for a row of bosses
 
+	// What the forks need, see next.
+	held    int      // the skill that was selected before
+	parcels []Parcel // in the order of the forks
+	carried []Parcel // those that wait for the victory
+	drifts  int      // drifted roads taken
+	walked  int      // points for the quests, see Road.points
+
 	// For the challenges and achievements.
 	flawless  bool // a fight was won without losing HP
 	hurt      int  // HP lost before this fight
@@ -68,6 +82,8 @@ type Run struct {
 	loud      int  // and for all that was loud
 	knocks    int  // and for the hits at low tide
 	broken    int  // and for all interruptions
+	cooled    int  // and for the oven
+	points    int  // and for all moves that landed
 	bossStops int  // big moves of the boss that were interrupted
 	hints     bool // the tides still have to be explained
 	narrow    bool // the last fight was a close one
@@ -78,10 +94,16 @@ type Run struct {
 func (g *Game) startRun(a Area) {
 	g.Profile.Supplies -= a.Supplies
 	g.Profile.Day.Spent += a.Supplies
+	g.Profile.Trips[a.ID]++
 	night := g.Profile.tonight(a)
 	g.save()
 	r := &Run{Area: a, Night: night, Level: 1, Hero: g.Profile.hero(g.Profile.Loadout), game: g}
 	r.Shake = g.Profile.shake()
+	if p := &g.Profile; a.Search && r.Shake.Alone && !p.has(bumpKey) {
+		r.Shake.Helped = true
+		p.Seen = append(p.Seen, bumpKey)
+		g.save()
+	}
 	r.open()
 }
 
@@ -94,13 +116,24 @@ func (r *Run) open() {
 		r.hints = !g.Profile.beaten(w.Areas[0].ID)
 	}
 	r.Hero.Watched = r.Hero.Duo && a.Alone
-	r.Hero.Duo = r.Hero.Duo && !a.Alone
+	r.Hero.Duo = r.Hero.Duo && !a.Alone && !a.Rescue
+	r.Ring = g.Profile.newRing(a)
+	if r.Ring != nil && a.Rescue {
+		r.Shake = Shake{}
+	}
 	r.nextStage()
 	if a.Hall {
 		r.Hall = &Hall{}
 		r.Hero.PartnerSleeps, r.Shake = true, Shake{}
 		r.Enemy.floor = r.Enemy.MaxHP * tiredAt / 100
 		r.say(textBeLoud)
+	}
+	if a.Lid {
+		r.Lid = &Lid{}
+		r.Enemy.floor = r.Enemy.MaxHP / 3
+	}
+	if a.Rescue {
+		r.Enemy.floor = r.Enemy.MaxHP * endsAt / 100
 	}
 	r.layout()
 	g.Screen = r
@@ -122,13 +155,16 @@ func (r *Run) nextStage() {
 
 // meet leaves a new enemy only what is known here.
 func (r *Run) meet() {
+	r.Hero.Whistle = r.Enemy.Whistle
 	r.Enemy.Tide, r.Enemy.Weather = r.Tide, r.Hero.Weather
 	r.lay()
 	l := r.game.Profile.lore()
 	if !l[Burn] {
 		r.Enemy.Power += r.Enemy.Power * r.Area.Cold / 100
 	}
-	l[r.Area.Teaches] = true
+	if !r.Area.Unspoiled {
+		l[r.Area.Teaches] = true
+	}
 	r.Enemy.know(l)
 }
 
@@ -179,7 +215,11 @@ func (r *Run) layout() {
 		}
 		return
 	}
-	r.setSkills(&r.Hero, &r.Enemy.Fighter)
+	if r.Forking() {
+		r.forkButtons()
+	} else {
+		r.setSkills(&r.Hero, &r.Enemy.Fighter)
+	}
 	if h := r.Hall; h != nil {
 		for i := range r.Buttons {
 			press := r.Buttons[i].Do
@@ -211,7 +251,9 @@ func (r *Run) togglePause() {
 	}
 	r.chosen = r.Selected
 	if r.chosen >= r.Skills { // the button of the pause itself, which would only stop the fight again
-		r.chosen = 0
+		if r.chosen = 0; r.Forking() {
+			r.chosen = roadless
+		}
 	}
 	r.Selected, r.fleeAsks = 0, 0
 }
@@ -248,11 +290,17 @@ func (r *Run) leave() {
 	home := func() { g.openPack(area) } // after a scene the evening can wait
 	switch {
 	case r.part != nil:
-		g.showFound(r.part, func() {
-			g.tellOnce(append(g.Profile.afterwards(), g.Profile.visits()...), func() { g.showLessons(r.Area, home) })
+		g.tellOnce([]Scene{r.part.Before}, func() {
+			g.showFound(r.part, func() {
+				g.tellOnce(append(g.Profile.afterwards(), g.Profile.visits()...), func() { g.showLessons(r.Area, home) })
+			})
 		})
 	case r.won() && r.Area.Duel && !r.game.Profile.saw(WorldOf(r.Area).Ending): // the ship leaves, and in town one sees it
 		g.tellOnce([]Scene{WorldOf(r.Area).Ending}, func() {
+			if step := g.Profile.home(); step != nil {
+				g.showMap(step.Spot)
+				return
+			}
 			if r.first {
 				g.showLessons(r.Area, g.goHome)
 				return
@@ -273,11 +321,15 @@ func (r *Run) Update(in Input, dt time.Duration) {
 		return
 	}
 	if r.Shake.On() {
-		if !in.pressed() && !in.moved() && !in.Pause {
+		if r.Shake.Firm || !in.pressed() && !in.moved() && !in.Pause {
 			r.Shake.Age += dt
 			return
 		}
 		r.Shake.Age = r.Shake.Lasts // and the press counts
+	}
+	if r.Forking() && !r.Paused {
+		r.choose(in, dt)
+		return
 	}
 	paused := r.Paused
 	switch {
@@ -325,7 +377,7 @@ func (r *Run) advance(dt time.Duration) {
 			if r.aside != nil {
 				r.nextLittle()
 			} else {
-				r.nextStage()
+				r.next()
 			}
 		}
 		return
@@ -346,6 +398,10 @@ func (r *Run) advance(dt time.Duration) {
 		}
 	}
 
+	if r.Lid != nil && r.Lid.Open {
+		r.shut(dt)
+		return
+	}
 	low := hero.HP*4 < hero.MaxHP
 	// The hero acts first; whoever falls does not strike back.
 	r.game.autoAttack(hero, &enemy.Fighter)
@@ -372,6 +428,12 @@ func (r *Run) advance(dt time.Duration) {
 	if r.Hall != nil && hero.Alive() {
 		r.listen(dt)
 	}
+	if r.Lid != nil && hero.Alive() {
+		r.blow(dt)
+	}
+	if r.Ring != nil {
+		r.cheer(dt)
+	}
 
 	r.react(low, dt)
 	switch {
@@ -380,6 +442,7 @@ func (r *Run) advance(dt time.Duration) {
 			break
 		}
 		r.game.Profile.ended(false)
+		r.aided()
 		if r.Stage == r.Area.Stages && r.Area.Scoutable() { // whoever got to the boss has not come for nothing
 			r.Scouted = r.game.scout(r.Area)
 		}
@@ -406,6 +469,9 @@ func (r *Run) advance(dt time.Duration) {
 		r.rush.watch(r)
 	}
 	r.watch(!enemy.Alive() && r.aside == nil)
+	if r.Outcome == Fighting {
+		r.rescue()
+	}
 }
 
 // cleared rewards a fallen enemy and moves on, or ends the run after the boss.
@@ -414,6 +480,7 @@ func (r *Run) cleared() {
 		r.pause, r.Outcome = 0, Won
 		return
 	}
+	r.game.Profile.Aided = ""
 	if r.roam != nil {
 		r.roam.beat(r)
 		if r.pause = stagePause; r.Stage == r.Area.Stages {
@@ -435,6 +502,8 @@ func (r *Run) cleared() {
 		r.levelUp()
 	}
 
+	r.passed()
+
 	if r.Stage < r.Area.Stages {
 		r.gold += r.Area.Gold
 		r.pause = stagePause
@@ -449,6 +518,7 @@ func (r *Run) cleared() {
 	if r.Area.Scoutable() {
 		r.Scouted = r.game.scout(r.Area)
 	}
+	r.deliver()
 	p.Gold += r.gold
 	p.Points += points
 	rank := p.Rank

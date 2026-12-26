@@ -35,3 +35,11 @@ def box(c, stamps=3, lid=0., light=1.):
 
 def draw(stamps=3, lid=0., light=1., yaw=-24):
     h = H + int(40 * lid); c = Canvas(W, h, OX, OY, yaw=yaw, pitch=14); box(c, stamps, lid, light); return c.finish(WINTER, front=1, ember=hexc('4c2c10'))[0], OX, h - OY
+
+
+def framed(p):
+    """The crate as it stands between those who fight: no stamp holds any more. Its picture is always as high as with the lid wide open."""
+    c = Canvas(W, H + 40, OX, OY, yaw=-24, pitch=14); box(c, 0, p['lid']); img, light = c.finish(WINTER, front=1, ember=hexc('4c2c10')); return img, light, dict.fromkeys(('hilt', 'tip', 'off'), (0, -40))
+
+
+def frames(): return dict(idle=[dict(lid=0.)], open=[dict(lid=k / 6) for k in range(7)])

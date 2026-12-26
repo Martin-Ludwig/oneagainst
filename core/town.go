@@ -67,20 +67,28 @@ func (g *Game) showTown() {
 // MayEnter reports whether an area is open.
 func (p *Profile) MayEnter(a Area) bool {
 	return p.Rank >= a.Rank && p.MayFly(WorldOf(a)) && p.PartsFound() >= a.Parts &&
-		(a.After == "" || p.beaten(a.After)) && (a.Quest == "" || slices.Contains(p.Told, a.Quest))
+		(a.After == "" || p.past(a.After)) && (a.Quest == "" || slices.Contains(p.Told, a.Quest))
 }
 
 // Needs says what it takes to open the area, one thing at a time.
 func (p *Profile) Needs(a Area) string {
 	switch {
-	case a.After != "" && !p.beaten(a.After):
-		return fmt.Sprintf(textNeedFinale, areaByID(a.After).Place)
+	case a.After != "" && !p.past(a.After):
+		return fmt.Sprintf(textNeedFinale, endName(a.After))
 	case p.PartsFound() < a.Parts:
 		return fmt.Sprintf(textNeedParts, a.Parts)
 	case a.Quest != "" && !slices.Contains(p.Told, a.Quest):
 		return fmt.Sprintf(textNeedQuest, questByKey(a.Quest).Who)
 	}
 	return fmt.Sprintf(textNeedRank, max(a.Rank, WorldOf(a).Rank))
+}
+
+// endName is what an end is called, see World.End.
+func endName(end string) string {
+	if i := slices.IndexFunc(Worlds, func(w World) bool { return w.Finale.Set == nil && w.ID == end }); i >= 0 {
+		return Worlds[i].Name
+	}
+	return areaByID(end).Place
 }
 
 // showBriefing is the last stop before an area: its challenges, its scouts and
@@ -116,6 +124,14 @@ func (g *Game) showBriefing(a Area) {
 			g.hire(a, func() { again(KeyY) })
 		}})
 	}
+	if w := WorldOf(a); w.Helped && !a.Rescue {
+		h, all := g.Profile.HelperFor(a), g.Profile.Helpers()
+		m.Buttons = append(m.Buttons, Button{Label: h.Name, Area: HelperArea, Key: KeyR, Disabled: len(all) < 2, Why: textOnlyHelper, Do: func() {
+			g.Profile.Chosen[a.ID] = all[(slices.Index(all, h)+1)%len(all)].Key
+			g.save()
+			again(KeyR)
+		}})
+	}
 	if a.Supplies > 0 {
 		n := g.Profile.toBuy(a)
 		label := textBuy
@@ -142,6 +158,9 @@ func (g *Game) showBriefing(a Area) {
 	}
 	g.Screen = m
 }
+
+// HelperArea is where the helper stands on the briefing.
+var HelperArea = Rect{16, 290, 440, 82}
 
 // toBuy is how many supplies one press buys: all that are missing for the area,
 // as far as the gold goes, or else a single one.
@@ -207,6 +226,10 @@ func optionRow(i int32) Rect { return Rect{60, 88 + 88*i, 520, 80} }
 
 // showPrototypes lists what is there to be tried before it gets its place in the game.
 func (g *Game) showPrototypes() {
+	why := textRoamShut
+	if g.Profile.Gone() {
+		why = textNotAlone
+	}
 	back := func() {
 		g.showOptions()
 		g.Screen.(*Menu).Selected = 2
@@ -214,8 +237,8 @@ func (g *Game) showPrototypes() {
 	g.Screen = &Menu{
 		Kind: PrototypeList, Heading: textPrototypes, back: back,
 		ButtonList: ButtonList{Buttons: []Button{
-			{Label: textRoam, Area: Rect{60, 96, 520, 96}, Disabled: !g.Profile.Duo(), Why: textRoamShut, Do: g.showAcres},
-			{Label: textRushTrial, Area: Rect{60, 208, 520, 96}, Disabled: !g.Profile.Duo(), Why: textRoamShut, Do: func() { g.showRush(&Worlds[0], true, g.showPrototypes) }},
+			{Label: textRoam, Area: Rect{60, 96, 520, 96}, Disabled: !g.Profile.Duo(), Why: why, Do: g.showAcres},
+			{Label: textRushTrial, Area: Rect{60, 208, 520, 96}, Disabled: !g.Profile.Duo(), Why: why, Do: func() { g.showRush(&Worlds[0], true, g.showPrototypes) }},
 			{Label: textBack, Area: Corner, Do: back},
 		}},
 	}

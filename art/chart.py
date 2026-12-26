@@ -178,14 +178,14 @@ def low_tide():
 
 def the_depot():
     """A planet full of shelves, tied up like a parcel, with a label on its string. The mist around it never lifts."""
-    s = Ball(36, 51); up = np.arcsin(np.clip(s.y * .97 + s.n[..., 2] * .24, -1, 1)) * 7.5 + 20; row = np.floor(up); turn = np.arctan2(s.x, s.n[..., 2] * .97 - s.y * .24) * 6.5 + row * .37 + 40; col = np.floor(turn)
+    s = Ball(26, 51); up = np.arcsin(np.clip(s.y * .97 + s.n[..., 2] * .24, -1, 1)) * 6 + 20; row = np.floor(up); turn = np.arctan2(s.x, s.n[..., 2] * .97 - s.y * .24) * 5.2 + row * .37 + 40; col = np.floor(turn)
     luck = np.abs(np.sin(row * 12.9898 + col * 78.233) * 43758.5453) % 1; high, wide = up - row, turn - col; s.paint(s.on, ('7a859c', '909cb0', 'a8b4c4')); inside = s.on & (high > .20) & (wide > .16)
     s.a[inside, :3] = rgb('262c48') / 255                                                                      # shelves all the way round, and a crate in most of them
     for a, b, c in ((0, .34, 'b08c60'), (.34, .56, '8494b0'), (.56, .72, 'd8b47c'), (.72, .80, '58a8a8')): m = inside & (luck >= a) & (luck < b); s.a[m & (high < .72), :3] = rgb(c) / 255; s.a[m & (high >= .72) & (high < .84), :3] = np.clip(rgb(c) * 1.25, 0, 255) / 255
-    way = s.on & (np.abs(s.y - .10 - .34 * np.sin(s.x * 3.4 + .4)) < .05); s.a[way, :3] = rgb('dc3c3c') / 255; s.a[np.roll(way, 1, 0) & ~way & s.on, :3] = rgb('7c2438') / 255
+    way = s.on & (np.abs(s.y - .10 - .34 * np.sin(s.x * 3.4 + .4)) < .06); s.a[way, :3] = rgb('dc3c3c') / 255; s.a[np.roll(way, 1, 0) & ~way & s.on, :3] = rgb('7c2438') / 255
     s.light()
-    s.put(depot, lambda: depot.parcel(False), .10, .99, .62); s.put(depot, depot.door, -.88, .52, .66); s.put(depot, lambda: depot.dreams(True), .90, .50, .60); s.put(depot, lambda: depot.barrel(False), .96, -.24, .60); s.put(depot, lambda: depot.last(False), -.62, -.99, .56)
-    for i, (x, y) in enumerate(((-.42, .90), (.58, .82), (-.98, .02), (.99, .12), (-.80, -.60), (.74, -.68))): s.put(depot, lambda i=i: depot.row(i + 1, 2 + i % 2, 5.5 + i % 3), x, y, .58)
+    s.put(depot, lambda: depot.parcel(False), .10, .99, .47); s.put(depot, depot.door, -.88, .52, .50); s.put(depot, lambda: depot.dreams(True), .90, .50, .45); s.put(depot, lambda: depot.barrel(False), .96, -.24, .45); s.put(depot, lambda: depot.last(False), -.62, -.99, .42)
+    for i, (x, y) in enumerate(((-.42, .90), (.58, .82), (-.98, .02), (.99, .12), (-.80, -.60), (.74, -.68))): s.put(depot, lambda i=i: depot.row(i + 1, 2 + i % 2, 5.5 + i % 3), x, y, .44)
     return s.finish('d8e4f4')
 
 

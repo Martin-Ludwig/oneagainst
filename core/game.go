@@ -55,7 +55,7 @@ func NewGame(o Options) *Game {
 		g.tell(textCannotLoad)
 	}
 	if g.Profile = p; found {
-		g.goHome()
+		g.resume()
 	} else {
 		g.begin()
 	}
@@ -140,5 +140,6 @@ func (g *Game) Done() bool {
 }
 
 func (g *Game) save() {
+	g.Profile.finish()
 	saveProfile(g.options.Store, g.Profile)
 }

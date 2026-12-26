@@ -2,6 +2,7 @@ package main
 
 import (
 	"slices"
+	"strconv"
 
 	"oneagainst/core"
 )
@@ -27,7 +28,7 @@ func mapPictures() []string {
 	names := []string{"chart"}
 	for i := range core.Worlds {
 		w := &core.Worlds[i]
-		names = append(names, mapOf(w))
+		names = append(names, mapsOf(w)...)
 		for j := range w.Spots {
 			if w.Spots[j].Town() {
 				names = append(names, townOf(&w.Spots[j]))
@@ -48,7 +49,53 @@ func townOf(s *core.Spot) string {
 	return "town_" + s.Key
 }
 
-func mapOf(w *core.World) string { return "map_" + w.ID }
+// changingMaps are the worlds whose map looks different after everything that was brought back.
+var changingMaps = []string{"depot", "august", openMap, coast}
+
+// openMap is the one of them where the order is free: its pictures count in bits.
+const openMap = "rounds"
+
+// coast has a tower that gets painted between two trips, and two skies in the end.
+const coast = "bay"
+
+// mapOf names the map of a world as it looks now.
+func mapOf(w *core.World, p *core.Profile) string {
+	name := "map_" + w.ID
+	if w.ID == openMap {
+		if n := p.Homes(w); n > 0 {
+			name += "_" + strconv.Itoa(n)
+		}
+		return name
+	}
+	if w.ID == coast {
+		if n := p.Coast(); n > 0 {
+			name += "_" + strconv.Itoa(n)
+		}
+		return name
+	}
+	if n := p.Freed(w); slices.Contains(changingMaps, w.ID) && n > 0 {
+		name += "_" + strconv.Itoa(n)
+	}
+	return name
+}
+
+// mapsOf names all maps of a world.
+func mapsOf(w *core.World) []string {
+	names := []string{"map_" + w.ID}
+	if slices.Contains(changingMaps, w.ID) {
+		last := len(w.Areas) + 1
+		if w.ID == openMap {
+			last = 1<<len(w.Areas) - 1
+		}
+		if w.ID == coast {
+			last = core.CoastLooks
+		}
+		for i := range last {
+			names = append(names, "map_"+w.ID+"_"+strconv.Itoa(i+1))
+		}
+	}
+	return names
+}
 
 // pictures are the layers of a scenery.
 func (s scenery) pictures() []string {
@@ -59,6 +106,15 @@ func (s scenery) pictures() []string {
 	if s.lava[1] > 0 {
 		names = append(names, s.layers+"_lava")
 	}
+	if s.freed {
+		names = append(names, s.layers+"_home_far")
+	}
+	if s.blue != "" {
+		names = append(names, s.blue)
+	}
+	if s.drift.ground != "" {
+		names = append(names, s.drift.ground)
+	}
 	if s.crowd != "" {
 		names = append(names, s.crowd)
 	}
@@ -67,7 +123,17 @@ func (s scenery) pictures() []string {
 
 // extras are the other figures of a boss: what it looks like in another form, or what
 // belongs to it.
-var extras = map[string][]string{"The Surveyor": {"surveyor_short"}, "The Archivist": {"cabinet"}}
+var extras = map[string][]string{"The Surveyor": {"surveyor_short"}, "The Archivist": {"cabinet"},
+	"The Packer":             {"packer_3", "packer_2", "packer_1", "packer_0"},
+	"The Stopper":            {"stopper_leak"},
+	"The Claimant":           {"claimant_3", "claimant_2", "claimant_1", "claimant_0"},
+	"The Nose Dealer":        {"nosedealer_4", "nosedealer_3", "nosedealer_2", "nosedealer_1", "nosedealer_0"},
+	"Nana Flake":             {"summerbox"},
+	"The Lighthouse Painter": {"lightpainter_1", "lightpainter_2", "lightpainter_3", "lightpainter_4"},
+	"The Flag Bearer":        {"flagbearer_3", "flagbearer_2", "flagbearer_1", "flagbearer_0"},
+	"Old Blue":               {"oldblue_1", "oldblue_2"},
+	"The Old Oven":           {"oven_1", "oven_2", "oven_3", "oven_4"},
+}
 
 // figuresOf names everybody who lives in an area.
 func figuresOf(area *core.Set) []string {

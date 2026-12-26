@@ -41,4 +41,6 @@ var marks = map[string]mark{
 	"hourglass": {953, 13, 18},
 	"sun":       {981, 13, 13},
 	"moon":      {1009, 11, 11},
+	"fork":      {1037, 15, 16},
+	"parcel":    {1065, 19, 19},
 }

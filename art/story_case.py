@@ -24,8 +24,8 @@ def stand(s, thing, x, y, k=2, flip=False, **kw): s.sprite(*thing, x, y, k, flip
 def tau(pose='rest', i=1, draw=hero.draw_salt): return draw(HF[pose][i])[0], hero.OX, hero.H - hero.OY
 
 
-def riva(pose='rest', i=1):
-    p = partner.stills()[pose] if pose in ('sit', 'bowl', 'away') else PF[pose][i]; return partner.draw_court(p)[0], partner.OX, partner.H - partner.OY
+def riva(pose='rest', i=1, draw=partner.draw_court):
+    p = partner.stills()[pose] if pose in ('sit', 'bowl', 'away') else PF[pose][i]; return draw(p)[0], partner.OX, partner.H - partner.OY
 
 
 def hole(s, cx, y0, y1, w0, w1, cell=9):
@@ -68,7 +68,7 @@ def town_queue():
     s = meadow(show=lambda x, k: k < .5 or k > .85); show(s, 62, 300, 397, 1)
     people = (('red', 'cream', 'bark'), ('leaf', 'gold', 'silver'), ('navy', 'red', 'bark'), ('coral', 'cream', 'silver'), ('coral', 'gold', 'bark'), ('navy', 'gold', 'silver'), ('red', 'navy', 'bark'))
     s.a[262:270, 604:618] = hx('2c4c8c'); s.a[268:270, 598:606] = hx('1c2c5c')                                       # the cap of somebody far behind
-    for i, (co, h, ha) in enumerate(people): stand(s, folk(co, h, ('cup', None, 'hat', None)[i % 4], .8 if i % 3 == 1 else 1., ha, -34, hatless=i % 4 == 2), 124 + 58 * i, 330 - (i % 2) * 3, 1, shadow=.35)
+    for i, (co, h, ha) in enumerate(people): stand(s, folk(co, h, ('cup', None, 'hat', None)[i % 4], .8 if i % 3 == 1 else 1., ha, -34, hatless=i % 4 == 2, build=('tall', 'round', 'bent')[i % 3], gear=('pail', None, None, 'scarf')[i % 4]), 124 + 58 * i, 330 - (i % 2) * 3, 1, shadow=.35)
     stand(s, figure('hopper', 'idle', 0), 236, 336, 1, shadow=.3); chair(s, 548, 344, 2); stand(s, figure('magpie', 'idle', 0), 548, 336, 1, shadow=.3)
     for x in (182, 414): cake(s, x, 344, 1)
     dark(s, 350, 392, .13); return s
@@ -179,10 +179,19 @@ def red():
     s.a = s.a.astype(np.float32); s.glow(340, 330, 640, 260, 'ff6050', .20); im, ox, oy = figure('beige', 'idle', 0); im = im.copy(); foot = np.zeros(im.shape[:2], bool); foot[-9:] = im[-9:, :, 3] > 0; im[foot, :3] = (im[foot, :3] * np.array([.95, .36, .32])).astype(np.uint8); big(s, (im, ox, oy), 440, 376, 3); big(s, tau(draw=hero.draw_brush), 92, 384, 3); big(s, riva('away'), 196, 384, 3); dark(s, 360, 400, .14); return s
 
 
+def halves(s, x, y):
+    """The two halves of the red cloth side by side, their torn edges fit together."""
+    c = Canvas(90, 60, 45, 50, yaw=0, pitch=0)
+    for k in (-1, 1):
+        for j in range(6): z = 3.6 + 3.4 * j; c.tube([(k * z, 0, 0), (k * z, -14, 1.6 * np.sin(j * 1.7)), (k * (z + .6 * np.sin(j)), -30 - 3 * (j % 3), 0)], [2.4, 2.6, 1.6], 'scarf', new=j == 0)
+        for j in range(5): c.blob((k * 2.4 + 1.2 * (-1) ** j, -4 - 6.4 * j, .6), (1.7, 2.2, 1.6), 'scarf', new=False)
+    stand(s, done(c), x, y, 2, shadow=0)
+
+
 def owners():
     """Two halves, and a form with one line."""
     s = soften(place('alley', rays=.6), 3); s.glow(330, 180, 520, 380, 'fff0e4', .16); big(s, figure('inspector', 'idle', 1), 330, 392, 3); big(s, tau(draw=hero.draw_brush), 96, 392, 3); big(s, riva('away'), 566, 392, 3, True)
-    x0, y0, x1, y1 = 382, 36, 552, 154; sheet(s, x0, y0, x1, y1); s.text('Owner', x0 + 16, y0 + 16, INK, 2, None); s.a[y0 + 62:y0 + 64, x0 + 16:x1 - 16] = hx(INK); s.text('One name', x0 + 16, y0 + 76, 'a08c90', 2, None); s.text('per form', x0 + 16, y0 + 96, 'a08c90', 2, None); dark(s, 356, 398, .12); return s
+    x0, y0, x1, y1 = 382, 36, 552, 154; halves(s, 214, 236); sheet(s, x0, y0, x1, y1); s.text('Owner', x0 + 16, y0 + 16, INK, 2, None); s.a[y0 + 62:y0 + 64, x0 + 16:x1 - 16] = hx(INK); s.text('One name', x0 + 16, y0 + 76, 'a08c90', 2, None); s.text('per form', x0 + 16, y0 + 96, 'a08c90', 2, None); dark(s, 356, 398, .12); return s
 
 
 def sandwich():

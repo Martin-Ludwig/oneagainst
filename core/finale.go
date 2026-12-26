@@ -35,7 +35,13 @@ func (g *Game) enter(a Area) {
 		scenes = append(scenes, a.Opening)
 	}
 	if !a.Duel {
-		g.tellOnce(scenes, start)
+		g.tellOnce(scenes, func() {
+			if a.Search && !g.Profile.has(searchKey) {
+				g.showSearch(start)
+				return
+			}
+			start()
+		})
 		return
 	}
 	if !g.Profile.beaten(a.ID) {
@@ -57,9 +63,9 @@ func FoesOf(s *Set) []EnemyKind {
 	return s.Enemies
 }
 
-// another picks one of the foes, but nobody twice in a row.
-func (r *Run) another(foes []EnemyKind) EnemyKind {
-	others := slices.DeleteFunc(slices.Clone(foes), func(k EnemyKind) bool { return k.Name == r.Enemy.Name })
+// another picks one of the foes, but nobody twice in a row and none of those who are taken.
+func (r *Run) another(foes []EnemyKind, taken ...string) EnemyKind {
+	others := slices.DeleteFunc(slices.Clone(foes), func(k EnemyKind) bool { return k.Name == r.Enemy.Name || slices.Contains(taken, k.Name) })
 	if len(others) == 0 {
 		others = foes
 	}
@@ -70,6 +76,9 @@ func (r *Run) another(foes []EnemyKind) EnemyKind {
 func (r *Run) opponent() EnemyKind {
 	if r.roam != nil {
 		return r.roam.foes[r.Stage-1]
+	}
+	if r.Road != nil {
+		return r.Road.Foe
 	}
 	switch n := r.Night; {
 	case r.Stage == r.Area.Stages:
@@ -144,27 +153,6 @@ var nowServing = Area{
 		{"time", winWithin(25 * time.Second)},
 		{"healthy", winHealthy(60)},
 	},
-}
-
-// preview shows what waits for a later version, for trying it out:
-//
-//	go run -ldflags "-X oneagainst/core.preview=1" .
-//
-// The finale of the fourth world comes together with the world after it. Then openRing
-// moves into Worlds and this goes away.
-var preview string
-
-func init() {
-	if preview != "" {
-		openRing()
-	}
-}
-
-// openRing opens the finale of the fourth world.
-func openRing() {
-	w := &Worlds[3]
-	w.Finale, w.Meeting, w.Ending = nowServing, caseMeeting, verdict
-	w.spot(nowServing.ID).Soon = false
 }
 
 // Buckets are how many the town has filled from the tub: one for every big move that

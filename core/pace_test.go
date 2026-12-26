@@ -109,6 +109,7 @@ func (b *bot) journey(seed uint64, asks bool) journey {
 		act.runs++
 		if a.ID == lastOf(WorldOf(a)) && r.Outcome == Won && !slices.Contains(ended, a.ID) {
 			ended = append(ended, a.ID)
+			p.Seen = append(p.Seen, ending.Key)
 			act.rank = p.Rank
 			out.acts = append(out.acts, act)
 			act = stay{}

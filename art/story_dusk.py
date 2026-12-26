@@ -2,10 +2,12 @@
 
 Everything here is lit from both sides: the desert glows on the left, the ice shines on the
 right. The bell, the snoring and the fair have lost their sound, which is an empty bubble."""
+from functools import lru_cache
 import numpy as np
-import dusk, hero, hopper, map as chart, nightmayor, ship
+import dusk, hero, hopper, map as chart, nightmayor, scene_dusk, ship
 import map_dusk  # noqa: F401  its materials
 from clock import drum
+from galley import kitchen
 from raster import Canvas, hexc, rot, slab
 from stage import *
 from story import NAMES, big, dark, disc, half, near, place, riva  # noqa: F401
@@ -74,9 +76,15 @@ def bubble(s, x, y, k=1., tail=-1):
     s.a[shape(4)] = hx('2c2044'); s.a[shape(0)] = hx('fff4e0'); s.a[shape(0) & (yy > y + h * .45)] = hx('dcc8dc')
 
 
+@lru_cache
+def whole():
+    """The evening before anybody has cut something out of it, in the pixels of the game."""
+    img = scene_dusk.evening(); h, w = img.shape[0] // 2, img.shape[1] // 2; img = img[:2 * h, :2 * w].reshape(h, 2, w, 2, 3).mean((1, 3)); return np.kron(np.dstack([img, np.ones((h, w))]), np.ones((2, 2, 1))).astype(np.float32)
+
+
 def sky(rays_=.6, dy=0):
     """The evening behind everything, without its roofs in front."""
-    s = Stage(); far = np.asarray(Image.open(f'{ASSETS}/dusk_far.png').convert('RGBA')).astype(np.float32) / 255; s.paint(np.kron(far, np.ones((2, 2, 1), np.float32)), -40, -30 + dy); s.layer('dusk_rays', -10, 340, add=True, alpha=rays_); return s
+    s = Stage(); s.paint(whole(), -40, -30 + dy); s.layer('dusk_rays', -10, 340, add=True, alpha=rays_); return s
 
 
 def quay(s, y0=276, water=226):
@@ -128,29 +136,12 @@ def evening():
     s.a = s.a.astype(np.float32); c = ship.ship(ship.ORDER, legs=False, turn=-4); s.glow(176, 116, 260, 130, '54b8f4', .5); stand(s, (ship.finish(c), 150, 162), 340, 206, 1); dark(s, 340, 394, .12); return s
 
 
-def kitchen(back=None, lamp=.28):
-    """The kitchen of the ship: a wall of plates, pans, and a round window with back behind it, or the evening."""
-    s = Stage(); yy, xx = np.mgrid[0:480, 0:640].astype(float); yy, xx = yy // 4 * 4, xx // 4 * 4; s.a[:] = ramp(yy / 380, [(0, '3c3c5c'), (.5, '5c5c80'), (1, '44405c')]); n = noise(480, 640, 90, 3, 5)[..., None]; s.a *= .86 + .28 * n
-    for x in range(-20, 660, 132): s.a[:330, max(x, 0):x + 4] *= .7; s.a[:330, max(x + 4, 0):x + 8] *= 1.14
-    for y in (48, 300): s.a[y:y + 4] *= .72; s.a[y + 4:y + 8] *= 1.12
-    for x in range(-8, 660, 132):
-        for y in (64, 284): s.a[y:y + 8, max(x + 20, 0):x + 28] = hx('a8a0b8')
-    back = sky(.8, 0).a if back is None else back; back = np.kron(back[0:480:2, 0:640:2], np.ones((2, 2, 1)))                    # a round window with the evening in it
-    for r, col in ((86, '2c2844'), (80, 'a09cb4'), (70, '3c3858')): disc(s, 320, 158, r, col)
-    m = np.hypot(xx + 2 - 320, yy + 2 - 158) < 64; s.a[m] = back[m]; s.a[m & (np.abs(xx + yy - 420) < 10)] *= 1.2
-    m = yy > 330; s.a[m] = (ramp((yy - 330) / 60, [(0, '6c4c50'), (1, '241a30')]))[m]; s.a = s.a.astype(np.float32); s.glow(560, 120, 320, 260, 'ffb060', lamp)
-    for x, h in ((486, 34), (524, 48), (562, 30)): s.a[60:60 + h, x:x + 4] = hx('2c2438'); s.a[60 + h:60 + h + 22, x - 14:x + 18] = hx('c87848'); s.a[60 + h:60 + h + 4, x - 14:x + 18] = hx('f0b070')       # pans
-    return s
-
-
 def breakfast():
     """For the first time there are two bowls on the table."""
-    s = kitchen(); c = Canvas(60, 44, 30, 4, yaw=0, pitch=8); c.hull((0, 21, 0), slab(26, 1.8, 10), 'plank'); c.hull((-20, 9, 0), slab(2, 10, 7), 'bark'); c.hull((20, 9, 0), slab(2, 10, 7), 'bark')
-    for x in (-13, 14): c.blob((x, 26, 2), (5.6, 3.2, 5.2), 'enamel'); c.hull((x, 28.2, 2), drum(1.2, 5, 14), 'enamel', new=False); c.hull((x, 29.6, 2), drum(.3, 4.2, 14), 'copper')
-    big(s, done(c), 322, 392, 4); _, _, _, _, img, ox, oy = __import__('scene_roof').chair((0, 1.05)); big(s, (img, ox, oy), 522, 388, 4, True); big(s, riva('bowl'), 516, 388, 4, True)
-    for x in (270, 378):                                                                         # steam
-        for j in range(9): u = 214 + j * 9; q = x + int(4 * np.sin(j * 1.1 + x)) // 4 * 4; s.a[u // 4 * 4:u // 4 * 4 + 8, q:q + 4] = s.a[u // 4 * 4:u // 4 * 4 + 8, q:q + 4] * .5 + .45
-    dark(s, 344, 392, .1); return s
+    from story_home import board, bowl_, seat, steam
+    s = kitchen()
+    def things(c): bowl_(c, -13, crack=True); bowl_(c, 14)
+    seat(s, riva('bowl'), 516, True); board(s, things); steam(s, (270, 214), (378, 214)); dark(s, 344, 392, .1); return s
 
 
 def soften(s, blur, y=0):
@@ -206,7 +197,7 @@ def jar(k=1., full=True):
 
 def tucked():
     """He sleeps at last. Somebody pulls up his blanket and takes his snoring along."""
-    s = soften(place('dusk', rays=.5), 2); s.a *= np.array([.74, .70, .90], np.float32); F = nightmayor.frames(); img = nightmayor.draw(F['down'][-1])[0]; s.glow(470, 200, 300, 260, 'ffd070', .25)
+    s = soften(place('dusk', rays=.5, far=whole()), 2); s.a *= np.array([.74, .70, .90], np.float32); F = nightmayor.frames(); img = nightmayor.draw(F['down'][-1])[0]; s.glow(470, 200, 300, 260, 'ffd070', .25)
     stand(s, (img, nightmayor.W - nightmayor.OX, nightmayor.H - nightmayor.OY), 230, 330, 3); big(s, hush(), 486, 350, 2); stand(s, jar(), 372, 262, 2); s.glow(372, 232, 150, 130, 'ffe08c', .5); bubble(s, 372, 236, .26, -1)
     c = Canvas(110, 30, 55, 5, yaw=0, pitch=12)                                                    # the blanket
     for i in range(12): c.tube([(-46 + 8 * i, 1, 0), (-45 + 8 * i, 9 + 4 * np.sin(i / 2.2), 0), (-44 + 8 * i, 2, -8)], [5.4], 'rose' if i % 2 else 'pillow', new=True)

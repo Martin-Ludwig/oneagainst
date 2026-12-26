@@ -40,12 +40,21 @@ type scene struct {
 	layers  map[string]*layers // of this place, and of the postcards while they are shown
 
 	now       time.Duration
-	still     bool // the fight is paused
-	nap       bool // the foe sleeps in the middle of it
+	still     bool        // the fight is paused
+	freed     bool        // what was kept here has gone home
+	slosh     *core.Slosh // the bay is too small for the foe, maybe not
+	tide      float32     // where the second sky begins
+	lean      float32     // to which side the water runs, from -1 to 1
+	form      string      // how the foe looks now, see formOf
+	pose      string      // what it does as long as it neither strikes nor is hurt
+	nap       bool        // the foe sleeps in the middle of it
 	pace      pace
 	hero, foe actor
 	pair      pair
 	greeting  core.Shake
+	beside    *core.Ring // who stands beside the fight, maybe nobody
+	crate     *core.Lid  // stands between them, maybe not
+	drifted   bool       // the foe comes from the harder road of a fork
 	moment    core.Moment
 	stage     int
 	fights    *core.Fighter // with the stage it tells a new foe
@@ -68,8 +77,10 @@ type scene struct {
 
 // layers are the pictures of a scenery.
 type layers struct {
-	far, mid, ground, near, rays, lava rl.Texture2D
-	seen                               time.Duration // when they were drawn last
+	far, home, mid, ground, near, rays, lava rl.Texture2D  // home is the sky of a place that was freed
+	rough                                    rl.Texture2D  // the ground of the harder road
+	blue                                     rl.Texture2D  // a second sky
+	seen                                     time.Duration // when they were drawn last
 }
 
 // actor is what the scene remembers about a fighter between two frames.
@@ -222,6 +233,15 @@ func (s *scene) layersOf(place *scenery) *layers {
 		if place.lava[1] > 0 {
 			l.lava = load("lava")
 		}
+		if place.drift.ground != "" {
+			l.rough = loadTexture(place.drift.ground, rl.FilterBilinear)
+		}
+		if place.blue != "" {
+			l.blue = loadTexture(place.blue, rl.FilterPoint)
+		}
+		if place.freed {
+			l.home = loadTexture(place.layers+"_home_far", rl.FilterPoint)
+		}
 		s.layers[place.layers] = l
 	}
 	l.seen = s.now
@@ -243,7 +263,7 @@ func (s *scene) forget(after time.Duration) {
 		if name == s.here.layers || s.now-l.seen < after {
 			continue
 		}
-		for _, t := range [...]rl.Texture2D{l.far, l.mid, l.ground, l.near, l.rays, l.lava} {
+		for _, t := range [...]rl.Texture2D{l.far, l.home, l.mid, l.ground, l.near, l.rays, l.lava, l.rough, l.blue} {
 			if t.ID > 0 {
 				rl.UnloadTexture(t)
 			}
@@ -284,9 +304,17 @@ func (s *scene) follow(hero, foe *core.Fighter, stage int) {
 		l := lookIn(s.visits.Place, foe.Name)
 		s.stage, s.fights = stage, foe
 		s.foe = actor{fig: s.figure(l.figure), tint: l.tint, ring: ringOf(l.figure), home: foeX, dir: -1, hp: 1, x: 190, flowers: 10}
-		s.morning = 1
+		s.morning, s.tide, s.lean = 1, borders[0], 0
 	}
 	s.changePlaces(hero, dt)
+	if w := s.slosh; w != nil {
+		side := float32(1)
+		if w.Hero {
+			side = -1
+		}
+		s.foe.home = approach(s.foe.home, berths[min(w.Small, len(berths)-1)], 3, dt)
+		s.tide, s.lean = approach(s.tide, borders[min(w.Small, len(borders)-1)], 1.5, dt), approach(s.lean, side, 6, dt)
+	}
 	s.act(&s.hero, &s.foe, hero, foe, dt)
 	s.act(&s.foe, &s.hero, foe, hero, dt)
 	s.takeForm(foe)
@@ -583,6 +611,9 @@ func (s *scene) picture(a *actor, f, foe *core.Fighter) frame {
 			return at(anim, float32(f.Last.Age)/float32(whole))
 		}
 	}
+	if a == &s.foe && (s.pose == "air" || s.pose == "buried") && fig.anims[s.pose] != nil { // whatever hit it
+		return loop(fig.anims[s.pose], s.now, 130*time.Millisecond)
+	}
 	if foe.Last.Reached() {
 		hit := impactOf(foe.Last)
 		if whole := hit.freeze + hit.shake; foe.Last.Age < whole {
@@ -595,6 +626,12 @@ func (s *scene) picture(a *actor, f, foe *core.Fighter) frame {
 	if s.nap && a == &s.foe {
 		return loop(fig.anim("nap"), s.now, 320*time.Millisecond)
 	}
+	if anim := fig.anims[s.pose]; a == &s.foe && anim != nil {
+		if f.Bar.Move != nil {
+			return at(anim, f.Bar.Progress()*1.05)
+		}
+		return loop(anim, s.now, 130*time.Millisecond)
+	}
 	if m := f.Bar.Move; m != nil {
 		return at(fig.anim(a.windUp(m)), f.Bar.Progress()*1.05)
 	}
@@ -604,6 +641,8 @@ func (s *scene) picture(a *actor, f, foe *core.Fighter) frame {
 // strike names the animation of the move that just landed.
 func (a *actor) strike(m *core.Move) string {
 	switch {
+	case m.Skill.ID == "oven_loaf": // it jumps out of the pipe
+		return "loaf"
 	case a.shoots(m):
 		return "shoot"
 	case a.guards(m):

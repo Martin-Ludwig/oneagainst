@@ -32,6 +32,8 @@ type Profile struct {
 	Hunts map[string]int `json:"hunts,omitempty"` // victories over a boss that still has its rare skill, by area
 	// Nights are the trips to an area since its boss was beaten, see tonight.
 	Nights map[string]int `json:"nights,omitempty"`
+	// Trips are all of them, by area. They count since the ninth act.
+	Trips map[string]int `json:"trips,omitempty"`
 	// ScrapParts are what is left of doubles, always fewer than make a scrap.
 	ScrapParts int                 `json:"scrapParts,omitempty"`
 	Raw        map[string]int      `json:"raw,omitempty"`      // raw stones by gem
@@ -65,6 +67,13 @@ type Profile struct {
 	Boosters  int `json:"boosters,omitempty"`  // packs opened
 	DummyHits int `json:"dummyHits,omitempty"` // moves of the hero that reached the dummy in the training
 	Defeats   int `json:"defeats,omitempty"`   // runs lost, without those that were given up
+	Drifted   int `json:"drifted,omitempty"`   // drifted roads taken, see Fork
+
+	Cooled   int      `json:"cooled,omitempty"`   // times the oven was cooled down well
+	Finished []string `json:"finished,omitempty"` // worlds without a finale that were won, by their ids
+
+	Chosen map[string]string `json:"helpers,omitempty"` // who stands at the ring, by area
+	Aided  string            `json:"aided,omitempty"`   // who looks after the hero after a lost run
 
 	Answers []string `json:"answers,omitempty"` // to what scenes asked, see Slide.Asks
 
@@ -104,8 +113,16 @@ func (p *Profile) Owns(id string) bool {
 }
 
 // Found is how many skills of a set the player owns, and how many there are. Those with
-// effects from later acts do not count.
-func (p *Profile) Found(set *Set) (owned, all int) { return p.found(set, someday()) }
+// effects from later worlds count once the player has learned them.
+func (p *Profile) Found(set *Set) (owned, all int) {
+	comes := p.lore()
+	if w := WorldOf(Area{Set: set}); w != nil {
+		for s, known := range w.lore() {
+			comes[s] = comes[s] || known
+		}
+	}
+	return p.found(set, comes)
+}
 
 // found is the same for the skills that are ready with a lore.
 func (p *Profile) found(set *Set, comes lore) (owned, all int) {
@@ -139,13 +156,16 @@ func (p *Profile) mend() {
 	p.Acres.mend()
 	l := p.lore()
 	p.Pack = slices.DeleteFunc(p.Pack, func(id string) bool { return !SkillByID(id).ready(l) }) // to be found later
-	for _, m := range [...]*map[string]int{&p.Scouts, &p.Hunts, &p.Nights, &p.Raw, &p.Gems, &p.Levels, &p.Host} {
+	for _, m := range [...]*map[string]int{&p.Scouts, &p.Hunts, &p.Nights, &p.Trips, &p.Raw, &p.Gems, &p.Levels, &p.Host} {
 		if *m == nil {
 			*m = map[string]int{}
 		}
 	}
 	if p.Rushes == nil {
 		p.Rushes = map[string]time.Duration{}
+	}
+	if p.Chosen == nil {
+		p.Chosen = map[string]string{}
 	}
 	if p.Tallies == nil {
 		p.Tallies = map[string]Tally{}

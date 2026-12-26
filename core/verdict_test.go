@@ -7,28 +7,12 @@ import (
 	"time"
 )
 
-// withRing opens the last finale for one test.
-func withRing(t *testing.T) *World {
-	t.Helper()
-	w := &Worlds[3]
-	if w.Finale.Set != nil {
-		t.Fatal("the finale is open for everybody, so preview can go")
-	}
-	old := *w
-	openRing()
-	t.Cleanup(func() {
-		*w = old
-		w.spot(nowServing.ID).Soon = true
-	})
-	return w
-}
-
 // caseClosed is a player who has done all of the fourth world but its finale.
 func caseClosed() *Game {
 	g := NewGame(Options{})
 	p := &g.Profile
 	p.Rank = Worlds[3].Rank
-	for i := range Worlds {
+	for i := range Worlds[:4] {
 		w := &Worlds[i]
 		for _, a := range w.Areas {
 			p.Challenges = append(p.Challenges, a.ID+"/"+bossKey)
@@ -49,7 +33,7 @@ func caseClosed() *Game {
 }
 
 func TestTheRingWaitsForThreeThings(t *testing.T) {
-	w := withRing(t)
+	w := &Worlds[3]
 	g := caseClosed()
 	p := &g.Profile
 	if !p.MayEnter(w.Finale) || p.next(w).Key != nowServing.ID || p.Serving(w) != 400 || p.Aim() != w.Aims.Fight {
@@ -85,7 +69,7 @@ func through(t *testing.T, g *Game, other bool) (keys []string) {
 }
 
 func TestTheVerdictTakesHerAway(t *testing.T) {
-	w := withRing(t)
+	w := &Worlds[3]
 	g := caseClosed()
 	p := &g.Profile
 	if !p.Duo() {
@@ -194,7 +178,6 @@ func TestStampSkillsAreSound(t *testing.T) {
 
 // Slow players win here at least as often as in the areas before.
 func TestTheRingCanBeWon(t *testing.T) {
-	withRing(t)
 	const runs = 40
 	for i, least := range []int{28, 38, 40} {
 		wins, objections, stops, hp := 0, 0, 0, 0
@@ -218,7 +201,6 @@ func TestTheRingCanBeWon(t *testing.T) {
 
 // While she is away nobody on board may speak for her.
 func TestEveningsWithoutHer(t *testing.T) {
-	withRing(t)
 	p := Profile{Seen: []string{ending.Key, duskArrival.Key, lowArrival.Key, caseArrival.Key, "sandwich", verdict.Key}, LostInARow: lostInARow}
 	if p.Here() != &Worlds[3] {
 		t.Fatal("not in the fourth world")
@@ -231,7 +213,7 @@ func TestEveningsWithoutHer(t *testing.T) {
 			t.Errorf("%q in the morning", l.Key)
 		}
 	}
-	if p.shake().On() || len(p.afterwards()) > 0 {
+	if !p.shake().Alone || len(p.afterwards()) > 0 {
 		t.Error("somebody greets him, or he hears the door for the first time")
 	}
 }

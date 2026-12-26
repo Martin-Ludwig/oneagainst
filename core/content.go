@@ -2,6 +2,7 @@ package core
 
 import (
 	"fmt"
+	"maps"
 	"slices"
 	"time"
 )
@@ -165,42 +166,50 @@ const (
 	textNeedParts = "Needs %d ship parts"
 
 	// Other worlds and the hosts there.
-	textNeedFinale = "Not before %s"
-	textNeedQuest  = "%s needs a favour"
-	textHostWaits  = "%s has something for you"
-	textHostWants  = "%s: %d of %d %s"
-	TextMoreToCome = "The way goes on in the next update"
-	textFly        = "Fly"
-	textOtherWorld = "Other world"
-	TextFavours    = "Favours"
-	TextStoneWaits = "The trader in Highbough has a stone"
-	textNap        = "Night Mayor: Five more minutes, please."
-	textNote       = "The Diva: I can hold this note all night."
-	textBeLoud     = "Riva: Perfects and big moves are loud."
-	textRivaAsleep = "Riva is asleep"
-	textRivaAwake  = "Riva: I was only resting my good arm."
-	textYawn       = "Madame Hush: I am not tired at all."
-	TextLetSleep   = "Let her sleep"
-	TextGoodNight  = "Good night"
-	textAlmost     = "Madame Hush: Almost."
-	textMirrored   = "Ringmaster: Your left is my right."
-	textTides      = "High tide is fast and low tide hits harder."
-	textWaits      = "Old Stag: This tree waits for low tide."
-	textDrifts     = "Quarry King: My blocks drift at high tide."
-	textKiteSwings = "Old Captain: Swing big and my kite swings back."
-	textKiteRests  = "Old Captain: My kite rests while my beard glows."
-	textObject     = "Riva: To object, land a costly move perfectly."
-	textShorter    = "The Surveyor: You are shorter than I wrote down."
-	textLookAway   = "Miss Beige: Please look somewhere else."
-	textCabinet    = "The Archivist: That cabinet was holding me up."
-	textHouseRules = "Inspector Stamp: House rules apply to both of us."
-	textTwoRules   = "Inspector Stamp: The second rule is on page two."
-	textDry        = "An empty stamp makes no rule."
-	textGone       = "There is a clean square where your friend sat."
-	TextObjection  = "Objection"
-	TextHighTide   = "High tide"
-	TextLowTide    = "Low tide"
-	TextAsleep     = "Hit for %d to wake him"
+	textNeedFinale  = "Not before %s"
+	textNeedQuest   = "%s needs a favour"
+	textHostWaits   = "%s has something for you"
+	textHostWants   = "%s: %d of %d %s"
+	TextFork        = "The road splits"
+	TextEasier      = "Easier foe"
+	TextStronger    = "Stronger foe, more loot"
+	textPickRoad    = "Left or right"
+	TextHealth      = "Health %d of %d"
+	textLunch       = "Lunch, a level"
+	textScrapParcel = "%d scrap if you win"
+	textTip         = "Scout's tip if you win"
+	TextMoreToCome  = "The way goes on in the next update"
+	textFly         = "Fly"
+	textOtherWorld  = "Other world"
+	TextFavours     = "Favours"
+	TextStoneWaits  = "The trader in Highbough has a stone"
+	textNap         = "Night Mayor: Five more minutes, please."
+	textNote        = "The Diva: I can hold this note all night."
+	textBeLoud      = "Riva: Perfects and big moves are loud."
+	textRivaAsleep  = "Riva is asleep"
+	textRivaAwake   = "Riva: I was only resting my good arm."
+	textYawn        = "Madame Hush: I am not tired at all."
+	TextLetSleep    = "Let her sleep"
+	TextGoodNight   = "Good night"
+	textAlmost      = "Madame Hush: Almost."
+	textMirrored    = "Ringmaster: Your left is my right."
+	textTides       = "High tide is fast and low tide hits harder."
+	textWaits       = "Old Stag: This tree waits for low tide."
+	textDrifts      = "Quarry King: My blocks drift at high tide."
+	textKiteSwings  = "Old Captain: Swing big and my kite swings back."
+	textKiteRests   = "Old Captain: My kite rests while my beard glows."
+	textObject      = "Riva: To object, land a costly move perfectly."
+	textShorter     = "The Surveyor: You are shorter than I wrote down."
+	textLookAway    = "Miss Beige: Please look somewhere else."
+	textCabinet     = "The Archivist: That cabinet was holding me up."
+	textHouseRules  = "Inspector Stamp: House rules apply to both of us."
+	textTwoRules    = "Inspector Stamp: The second rule is on page two."
+	textDry         = "An empty stamp makes no rule."
+	textGone        = "There is a clean square where your friend sat."
+	TextObjection   = "Objection"
+	TextHighTide    = "High tide"
+	TextLowTide     = "Low tide"
+	TextAsleep      = "Hit for %d to wake him"
 
 	HeroName    = "Tau"
 	PartnerName = "Riva" // only after the first finale, see Profile.Duo
@@ -297,6 +306,7 @@ const (
 	slideAfter         = 400 * time.Millisecond // the same for the slides of the story
 	fleeConfirm        = 3 * time.Second
 	shakeLasts         = 800 * time.Millisecond
+	shakeTwice         = 960 * time.Millisecond // where the fists meet twice
 	gestureShown       = time.Second
 	lostInARow         = 3 // brings the rare evening
 	TripsPerDay        = 3 // then the heroes sleep
@@ -308,6 +318,10 @@ const (
 	newFactor          = 3 // so many times more often than a double comes a skill that the player has not found
 	doubleParts        = 4 // scrap parts for a double, at least
 	doublePartsMost    = 7
+	driftedHP          = 160 // percent of what the foe has on a cleared road
+	driftedPower       = 140 // the same
+	driftedPoints      = 2   // for those who ask for forks, a cleared road counts one
+	parcelScrap        = 2
 	PartsPerScrap      = 10
 	bossLootStep       = 10 // percent that every victory adds to the chance of the rare skill
 	scrapPerPack       = 3
@@ -359,6 +373,16 @@ var Gems = []Gem{
 	{Set: setByID("square"), Stone: "Chalk", Talk: "It draws a line and then forgets it.", Text: "%d damage", Effect: Effect{Do: doDamage, Amount: 3}},
 	{Set: setByID("alley"), Stone: "Carnelian", Talk: "It was the last red one in stock.", Text: "%d Rage", Effect: Effect{Do: doApply, Status: Rage, Amount: 1, To: bySelf}},
 	{Set: setByID("office"), Stone: "Slate", Talk: "Every mistake wipes off.", Text: "Shake off %d debuffs", Effect: Effect{Do: doCleanse, Amount: 1}},
+	{Set: setByID("parcel"), Stone: "Selenite", Talk: "The moon left it as a tip.", Text: "%d shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 2, To: bySelf}},
+	{Set: setByID("mail"), Stone: "Lapis", Talk: "You remember it better at night.", Text: "%d Cracked", Effect: Effect{Do: doApply, Status: Cracked, Amount: 1, To: byFoe}},
+	{Set: setByID("freight"), Stone: "Pearl", Talk: "The oyster wants it to have a good home.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
+	{Set: setByID("doors"), Stone: "Rock Crystal", Talk: "It looks like ice and never melts.", Text: "Slow for %d seconds", Effect: Effect{Do: doApply, Status: Slow, Amount: 2, To: byFoe}},
+	{Set: setByID("noses"), Stone: "Coral", Talk: "It has the colour of a very good nose.", Text: "%d rage", Effect: Effect{Do: doApply, Status: Rage, Amount: 1, To: bySelf}},
+	{Set: setByID("july"), Stone: "Citrine", Talk: "A bit of July got stuck in it.", Text: "%d burn", Effect: Effect{Do: doApply, Status: Burn, Amount: 1, To: byFoe}},
+	{Set: setByID("kitchen"), Stone: "Sunstone", Talk: "It stood next to an oven for years.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
+	{Set: setByID("crystal"), Stone: "Agate", Talk: "Hold it to your ear and be patient.", Text: "Haste for %d seconds", Effect: Effect{Do: doApply, Status: Haste, Amount: 2, To: bySelf}},
+	{Set: setByID("shore"), Stone: "Milk Quartz", Talk: "White outside, and it will not say more.", Text: "Regen for %d second", Effect: Effect{Do: doApply, Status: Regen, Amount: 1, To: bySelf}},
+	{Set: setByID("paint"), Stone: "Tanzanite", Talk: "Blue, or not, ask me tomorrow.", Text: "%d shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 2, To: bySelf}},
 }
 
 // The rules of the bar combat.
@@ -422,6 +446,7 @@ var effectTexts = map[Status]string{
 	Cracked: "Every hit hurts the foe more.",
 	Burn:    "Hurts every second, and new Burn makes it last.",
 	Slow:    "Everything the foe does takes longer.",
+	Regen:   "You heal a little every second.",
 }
 
 // statusTexts say exactly what a status does, for the info about a skill. The
@@ -516,7 +541,9 @@ var (
 	guideLoud    = guideText{"loud", "Loud moves", "A perfect, an interruption, a big move that hits and a follow-up that is used."}
 	guideTides   = guideText{"tides", "Tides", "At high tide all bars load faster, and at low tide big moves hit harder."}
 	guideStamps  = guideText{"stamps", "Stamped rules", "A rule on the floor holds for both. To lift it, finish a move early that costs energy."}
+	guideRing    = guideText{"helpers", "Helpers at the ring", "Every move that lands fills the sign beside you, a perfect one twice. When it is full, your helper acts."}
 	guideHooks   = guideText{"hooks", "Loadouts", "A hook in the ship holds four skills under one name."}
+	guideForks   = guideText{"forks", "Forks", "A drifted road has a stronger foe and more loot."}
 	guideGems    = guideText{"gems", "Gems", fmt.Sprintf("%d shards of a kind make a gem, which adds a small effect to a piece of equipment.", CutPrice)}
 )
 
@@ -574,6 +601,9 @@ var sleepers = map[string]sleeper{
 
 	"storm_rain": {[]Status{Regen}, "Heal 18. Finished early: heal 6 more."},
 	"storm_eye":  {[]Status{Haste}, "Hit for 20."},
+
+	"shore_tea":       {[]Status{Regen}, "Heal 16."},
+	"shore_driftwood": {[]Status{Regen}, "Shield 8."},
 }
 
 // What goes first when only some can be removed.
@@ -619,6 +649,16 @@ var scoutLines = map[string]string{
 	"square":    "They wanted to stamp the tin, so I ran.",
 	"alley":     "The tin is red under the paint.",
 	"office":    "I had to sign for my own tin.",
+	"parcel":    "It was the only box with a dent.",
+	"mail":      "I dreamed of a tin and woke up with one.",
+	"freight":   "It floated up to me and burped.",
+	"doors":     "It was behind the ninth door, and I knocked.",
+	"noses":     "I paid two buttons and sneezed once.",
+	"july":      "A seal watched me the whole time.",
+	"kitchen":   "Both bakers say the tin was theirs.",
+	"crystal":   "I called for a tin, and one rolled out.",
+	"shore":     "I found the tin because it was not white.",
+	"paint":     "I have no word for the colour of this tin.",
 }
 
 // packLots is the loot table of the booster packs: how many lots a skill of each kind
@@ -635,6 +675,10 @@ var rareSkills = []string{
 	"mesmer_fright",
 	"forest_oak", "earth_crash", "frost_icicle", "storm_bolt",
 	"square_blow", "alley_print", "office_stamp",
+	"parcel_heavy", "mail_return", "freight_express",
+	"doors_load", "noses_drop", "july_flop",
+	"kitchen_iron", "crystal_geode",
+	"shore_wave", "paint_tins",
 }
 
 // Pieces is what the heroes wear, one piece for each skill of a loadout.
@@ -675,6 +719,9 @@ var Quests = []Quest{
 	{"tide", "Miller", "Does the tide move mills as well?", winRuns(1, "forest"), Reward{Shards: 1}, ""},
 	{"receipts", "Trader", "They want a receipt for every joke I sold.", beatFoes(20, "alley"), Reward{Scrap: 5}, ""},
 	{"stand", "Miller", "Somebody has to stand on the meadow.", winRuns(1, "square"), Reward{Gold: 110}, ""},
+	{"ticks", "Inspector Stamp", "I tick off everything that goes home.", beatFoes(20, "parcel"), Reward{Scrap: 6}, ""},
+	{"look", "Trader", "I will not sell it, I only want to look.", winRuns(1, "mail"), Reward{Gold: 120}, ""},
+	{"lamplight", "Keeper", "Bring some home for the lighthouse.", winRuns(1, "freight"), Reward{Shards: 1}, ""},
 	{"floor", "Lookout", "I can see a light on a floor that is not there.", winRuns(1, "office"), Reward{Shards: 1}, ""},
 }
 
@@ -683,6 +730,13 @@ var halfway = map[string]string{
 	"shade":   "Hopper: I packed the grass, but not the smell.",
 	"blanket": "Patchwork: Is this a heart or a potato?",
 	"numbers": "The clock says five to five, as it did before.",
+	"refund":  "Crate: Something in me is still ticking.",
+	"awake":   "Soot Owl: Somebody here dreams of me.",
+	"boxes":   "The crates have started to slosh in time.",
+
+	"nose":       "One of the doors has been opened from inside.",
+	"footprints": "Pepper Mill: I am sorry about your cousin.",
+	"towel":      "The ball has moved by the width of a thumb.",
 }
 
 // Tales are the stories the people of the village tell in their quests. The keys are
@@ -735,7 +789,7 @@ const dummyPause = 5 * time.Second
 
 func init() {
 	dummySwing.link()
-	for _, s := range slices.Concat(magpieSkills, keeperSkills, divaSkills, hushSkills, puddleSkills, stampSkills, gavelSkills, []*Skill{captainKite}) {
+	for _, s := range slices.Concat(magpieSkills, keeperSkills, divaSkills, hushSkills, puddleSkills, stampSkills, gavelSkills, claimantSkills, dealerSkills, nanaSkills, []*Skill{captainKite, shovelPile}) {
 		s.link()
 	}
 	setByID("clockwork").Boss.own = keeperSkills
@@ -756,24 +810,30 @@ func init() {
 // name, its enemies and the skills to find there come from its set.
 type Area struct {
 	*Set
-	Supplies int    // cost to enter
-	Rank     int    // rank needed to enter
-	Parts    int    // of the ship needed to enter
-	After    string // the area whose boss has to be beaten before, maybe none
-	Quest    string // the quest of the host that has to be done before, maybe none
-	Stages   int
-	Gold     int         // per enemy
-	Cold     int         // so much percent harder the foes strike until the player knows Burn
-	Teaches  Status      // the effect the player learns from the first victory, maybe none
-	Won      string      // what is written over a victory instead of the usual words
-	Lost     string      // the same for a defeat
-	Alone    bool        // one champion for each side: his partner only watches
-	Duel     bool        // only one fight, against somebody who gets away
-	Hall     bool        // it is fought before an audience, see Hall
-	Guests   []EnemyKind // old friends from other areas who fight here as well
-	Rules    []Rule      // that are stamped on the floor there, see Stamps
-	Opening  Scene       // before the first trip: who waits there and what the fight is about, maybe none
-	Words    []string    // what is said before the first fight with the boss, one line for every press
+	Supplies  int    // cost to enter
+	Rank      int    // rank needed to enter
+	Parts     int    // of the ship needed to enter
+	After     string // the area whose boss has to be beaten before, maybe none
+	Quest     string // the quest of the host that has to be done before, maybe none
+	Stages    int
+	Gold      int         // per enemy
+	Cold      int         // so much percent harder the foes strike until the player knows Burn
+	Teaches   Status      // the effect the player learns from the first victory, maybe none
+	Unspoiled bool        // and its foes do without it until then
+	Instead   string      // the key of a challenge that opens what comes next as well as the boss does, maybe none
+	Won       string      // what is written over a victory instead of the usual words
+	Lost      string      // the same for a defeat
+	Alone     bool        // one champion for each side: his partner only watches
+	Duel      bool        // only one fight, against somebody who gets away
+	Hall      bool        // it is fought before an audience, see Hall
+	Rescue    bool        // the finale of the first saga, see rescue
+	Lid       bool        // the finale on the market, see Lid
+	Search    bool        // one box has to be found before the first trip
+	Guests    []EnemyKind // old friends from other areas who fight here as well
+	Rules     []Rule      // that are stamped on the floor there, see Stamps
+	Forks     Forks       // where the road splits, see Fork
+	Opening   Scene       // before the first trip: who waits there and what the fight is about, maybe none
+	Words     []string    // what is said before the first fight with the boss, one line for every press
 
 	Challenges []Challenge
 }
@@ -782,7 +842,10 @@ type Area struct {
 func (a Area) Reward() int { return a.Gold * challengeGold }
 
 // allAreas lists every area in the order they unlock.
-var allAreas = []Area{
+var allAreas = slices.Concat(homeAreas, depotAreas, augustAreas, roundsAreas, bayAreas)
+
+// homeAreas are those of the first four worlds.
+var homeAreas = []Area{
 	{Set: setByID("basic"), Teaches: Poison, Supplies: 0, Rank: 1, Stages: 8, Gold: 5, Words: []string{
 		"Ship: That door is my hatch, it fell on her meadow.",
 		"Locust: I found it, so it is my door now.",
@@ -988,12 +1051,12 @@ var (
 	duskAreas  = allAreas[6:9:9]
 	lowAreas   = allAreas[9:13:13]
 	caseAreas  = allAreas[13:16:16]
-	Areas      = allAreas[:16:16]
+	Areas      = allAreas[:26:26]
 )
 
 // finds are what the bosses give back, in the order of the areas. Those of the first world
 // open by rank, so every clue has to make sense on its own.
-var finds = [...]Part{
+var finds = slices.Concat([]Part{
 	{Key: "hatch", Area: "basic", Name: "Hatch", Clue: "It was unlocked from inside, and not by you.",
 		Speaker: "Locust", Line: "Take it, but let me look out sometimes."},
 	{Key: "hearth", Area: "fire", Name: "Hearth", Clue: "You live alone, but two bowls were used.",
@@ -1029,7 +1092,7 @@ var finds = [...]Part{
 		Speaker: "Miss Beige", Line: "Nobody laughs at you when you are beige."},
 	{Key: "file", Area: "office", Name: "File", Clue: "Page 13, the fee: This page has been removed.",
 		Speaker: "The Archivist", Line: "I had it in my left cheek, it is a bit damp."},
-}
+}, depotFinds, augustFinds, roundsFinds, bayFinds)
 
 // Parts are those of them that the ship needs.
 var Parts = finds[:shipParts:shipParts]
@@ -1038,7 +1101,10 @@ var Parts = finds[:shipParts:shipParts]
 // have a color in front of what they say, see Speaker.
 var voices = []string{HeroName, PartnerName, textShip, TextTrader, TextSmith, textScout, "Another", "Baron Magpie", "Children", "Harbour Master", "Lookout", "Madame Hush", "Miller",
 	"Admiral Puddle", "Choir Leader", "Keeper", "Swimmer", "Inspector Stamp",
-	"Sign", "Board", "The Old Gavel", "Grandpa Hopper", "Full Bellows", "Oldest Zombie"}
+	"Emil", "Old man", "Sign", "Board", "The Old Gavel", "Grandpa Hopper", "Full Bellows", "Oldest Zombie",
+	"Little one", "Postmaster Snail", "Visitor",
+	"Baker", "Other baker", "Old Oven", "Echo", "Old woman",
+	"Mayor", "Painter", "Flag Bearer"}
 
 // prologueKey is how it is saved that the prologue was seen. When the prologue has
 // changed so much that old players should see it once more, it gets another number.
@@ -1083,6 +1149,7 @@ var visits = []Scene{
 		{Key: "deep", Lines: []string{"Quarry King: Is this how you sit down?", "Ship: I lie still now, so your loadouts stay sorted."}},
 		{Key: "gulls", Lines: []string{"Admiral Puddle: Somebody here is hiding a cup of tea."}},
 	}, quarrel.Slides)},
+	oneEvening,
 	{Key: chairs, Parts: 13, Tells: promise.Key, Slides: slices.Concat([]Slide{
 		{Key: "nest", Lines: []string{"Old Captain: You bowed like that in Case 288, too."}, Button: "Say it"},
 		{Key: "nest", Lines: []string{"Tau: I won your sea for somebody else.", "Old Captain: You were very good that day."}},
@@ -1112,6 +1179,11 @@ var (
 	nextDoor = Scene{Key: "room", Slides: []Slide{
 		{Key: "room", Lines: []string{"Riva: I slept next door and never dared to knock.", "Tau: I would have opened."}},
 	}}
+	// oneEvening says what became of the lake, and whom to look for after its last guard.
+	oneEvening = Scene{Key: "evening_lake", Parts: 12, Slides: []Slide{
+		{Key: "thaw", Lines: []string{"The ice melts, and for one evening there is a lake."}},
+		{Key: "mud", Lines: []string{"Keeper: The Admiral took it all with a teaspoon.", "Lake Queen: It was an evening worth the mud."}},
+	}}
 	// In the quarrel both are right, so it does not end on the same evening.
 	quarrel = Scene{Key: "quarrel", Slides: []Slide{
 		{Key: "quarrel", Lines: []string{"Tau: You knew what I won here, all this time.", "Riva: You were so proud of that day."}},
@@ -1128,6 +1200,7 @@ var additions = []addition{
 	{whomToShow, sixOpening.Key, "Ship: My projector can show any person you miss."},
 	{nextDoor, twoBowls.Key, "This was the room that Riva had rented."},
 	{quarrel, "deep", "This was the evening after the quarry."},
+	{oneEvening, chairs, "This was on the evening after you beat the Lake Queen."},
 }
 
 // lateMakeUp waits for a run after a late quarrel, see afterwards.
@@ -1135,7 +1208,7 @@ var lateMakeUp = addition{promise, chairs, "This was a few evenings later."}
 
 // evenings are what is said on board before the night, in the order in which it comes: those
 // of the world first, then those that fit anywhere. See day.go.
-var evenings = []lineOfDay{
+var evenings = append([]lineOfDay{
 	{Key: "act1_spoons", World: "green", Lines: []string{"Tau: I washed one spoon and dried two.", "Ship: Then you were very thorough."}, When: (*Profile).alone},
 	{Key: "act1_chair", World: "green", Lines: []string{"Tau: The other chair is still warm.", "Ship: The kitchen is a warm room."}, When: (*Profile).alone},
 	{Key: "stove", World: "green", Lines: []string{"Tau: Who put soup on the stove?", "Ship: It looked like a soup evening."}, When: (*Profile).alone},
@@ -1184,9 +1257,9 @@ var evenings = []lineOfDay{
 	{Key: "act4_cake", World: "case", Lines: []string{"Riva: The queue saved us two pieces of cake."}, When: (*Profile).settled},
 	{Key: "act4_fridge", World: "case", Lines: []string{"Tau: Who put a form in the fridge?", "Riva: It asked to stay cool."}, When: (*Profile).settled},
 	{Key: "act4_nothing", World: "case", Lines: []string{"Riva: Move over, I also want to look at nothing."}, When: (*Profile).settled},
-	{Key: "act4_days", World: "case", Lines: []string{"Tau: You made enough soup for a week.", "Riva: Then nobody has to cook tomorrow."}, When: told("sandwich")},
-	{Key: "act4_key", World: "case", Lines: []string{"Riva: Where do we keep the spare key?", "Tau: In the pot, as always."}, When: told("sandwich")},
-	{Key: "act4_quiet", World: "case", Lines: []string{"Ship: You are both very quiet tonight.", "Riva: I am counting the spoons."}, When: told("sandwich")},
+	{Key: "act4_days", World: "case", Lines: []string{"Tau: You made enough soup for a week.", "Riva: Then nobody has to cook tomorrow."}, When: (*Profile).secretive},
+	{Key: "act4_key", World: "case", Lines: []string{"Riva: Where do we keep the spare key?", "Tau: In the pot, as always."}, When: (*Profile).secretive},
+	{Key: "act4_quiet", World: "case", Lines: []string{"Ship: You are both very quiet tonight.", "Riva: I am counting the spoons."}, When: (*Profile).secretive},
 	{Key: "soup", Lines: []string{"Riva: I made soup, and it is mostly successful."}, When: (*Profile).settled, Picture: "breakfast"},
 	{Key: "any_bowl", Lines: []string{"Riva: There is a crack in your bowl.", "Tau: That is how I know it is mine."}, When: (*Profile).settled},
 	{Key: "any_scarf", Lines: []string{"Riva: Your scarf is fraying at one end.", "Tau: So is yours, at the same end."}, When: (*Profile).settled},
@@ -1203,10 +1276,10 @@ var evenings = []lineOfDay{
 	{Key: "any_jar", Lines: []string{"Tau: Can your arm open this jar?", "Riva: It can, but the jar has to ask."}, When: (*Profile).settled},
 	{Key: "any_socks", Lines: []string{"Tau: My socks were not broken.", "Riva: One of them looked a little thoughtful."}, When: (*Profile).settled},
 	{Key: "any_dishes", Lines: []string{"Tau: I will do the dishes today.", "Riva: You said the same on Tuesday."}, When: (*Profile).settled},
-}
+}, slices.Concat(augustEvenings, roundsEvenings, bayEvenings)...)
 
 // mornings say where the supplies come from.
-var mornings = []lineOfDay{
+var mornings = append([]lineOfDay{
 	{Key: "morning_step", World: "green", Lines: []string{"Ship: Somebody put a basket on the step."}, When: (*Profile).alone},
 	{Key: "morning_hopper", World: "green", Lines: []string{"Ship: The hoppers left something by the hatch."}},
 	{Key: "morning_miller", World: "green", Lines: []string{"Ship: The Miller sent bread up with the wind."}},
@@ -1218,7 +1291,7 @@ var mornings = []lineOfDay{
 	{Key: "morning_clock", Lines: []string{"Riva: I mended a clock, and they paid in food."}, When: (*Profile).settled},
 	{Key: "morning_thanks", Lines: []string{"Tau: Somebody I said yes to says thank you."}},
 	{Key: "morning_cold", Lines: []string{"Ship: This stood in front of both of your doors."}, Averse: true},
-}
+}, slices.Concat(augustMornings, roundsMornings, bayMornings)...)
 
 // halfABlanket is what the two of them look like after lostInARow lost runs.
 var halfABlanket = Slide{Key: "doze"}
@@ -1227,7 +1300,10 @@ var halfABlanket = Slide{Key: "doze"}
 var lightLeftOn = Slide{Key: "homely", Lines: []string{"Ship: I left the light on for both of you."}}
 
 // settled is when any of the usual evenings fits: she is on board, and nothing is on her mind.
-func (p *Profile) settled() bool { return p.Duo() && !p.has("sandwich") }
+func (p *Profile) settled() bool { return p.Duo() && (!p.has("sandwich") || p.Returned()) }
+
+// secretive is when she keeps something from him.
+func (p *Profile) secretive() bool { return p.has("sandwich") && !p.Returned() }
 
 // told, since and until say when a line fits.
 func told(scene string) func(*Profile) bool { return func(p *Profile) bool { return p.has(scene) } }
@@ -1236,8 +1312,8 @@ func until(area string) func(*Profile) bool {
 	return func(p *Profile) bool { return !p.beaten(area) }
 }
 
-// caseVisits come after the finds of the fourth act, each after the boss of its area.
-var caseVisits = []Scene{
+// caseVisits come after the finds of the fourth act and of those after it, each after the boss of its area.
+var caseVisits = slices.Concat([]Scene{
 	{Key: "rollout", After: "square", Slides: []Slide{
 		{Key: "rollout", Lines: []string{"The meadow does not quite fit and lies askew.", "Tau: It looks right to me."}},
 		{Key: "plan", Lines: []string{"Riva: I had to win this world for the Claimant.", "Riva: So I lowered my sword instead."}},
@@ -1260,7 +1336,7 @@ var caseVisits = []Scene{
 		{Key: "stove", Lines: []string{"Tau: What was on page 13?", "Riva: Soup recipes, mostly."}},
 		{Key: "stove", Lines: []string{"Tau: Can we cook one of them?", "Riva: I would like that very much."}},
 	}},
-}
+}, depotVisits, augustVisits, roundsVisits)
 
 // The openings of the areas say who waits there, what they want and why there is a fight.
 var (
@@ -1392,6 +1468,18 @@ var outfits = []outfit{
 	{scene: chairs, figure: "hero_salt"},
 	{scene: "case", figure: "partner_court", hers: true},
 	{scene: "tipped", figure: "hero_brush"},
+	{scene: "sewing", figure: "hero_double"}, // her half of the red cloth is sewn to his
+	{scene: "sewing", figure: "partner_plain", hers: true},
+	{scene: "verdict", figure: "hero_brush"},
+	{scene: "depot", figure: "hero_patch"},
+	{scene: "depot", figure: "partner_court", hers: true},
+	{scene: feastKey, figure: "hero_sewn"},
+	{scene: "august", figure: "hero_spade"},
+	{scene: "august", figure: "partner_vest", hers: true},
+	{scene: "glass", figure: "hero_knit"},
+	{scene: ovenHome.Key, figure: "hero_holder"},
+	{scene: echoHome.Key, figure: "partner_cave", hers: true},
+	{scene: bayEnding.Key, figure: "hero_skies"},
 }
 
 // duskArrival is the first flight to Long Dusk.
@@ -1770,6 +1858,8 @@ var nights = map[string][]Night{
 	},
 }
 
+func init() { maps.Copy(nights, depotNights) }
+
 // greenSpots are the spots of Green World in the order of the road. An area is
 // open by its rank, not by the road.
 var greenSpots = []Spot{
@@ -1787,6 +1877,12 @@ var greenSpots = []Spot{
 		{"frost", "Miller: You brought the cold in with you."},
 		{"storm", "Miller: The wind smells of salt this morning."},
 		{"bath", "Miller: They say a whole town took off its hats."},
+		{"parcel", "Miller: Now I have two moons and one mill."},
+		{"mail", "Miller: I dreamed of flour, and it was snowing."},
+		{"freight", "Miller: Even my well tastes of salt today."},
+		{"drawer", "Miller: Two bowls of soup, as you always say."},
+		{"noses", "Miller: Somebody ordered forty carrots."},
+		{"crystal", "Miller: I said hello, and the hill was polite."},
 		{"dawn", "Miller: I waved from the mill when you flew over."},
 		{"dawn", "Miller: I am glad that it is Tuesday again."},
 	}},
@@ -1828,6 +1924,17 @@ var greenSpots = []Spot{
 			{"frost", "Trader: Ice is a hard thing to keep in stock."},
 			{"storm", "Lookout: I hear waves and I live on a hill."},
 			{"bath", "Trader: Somebody ordered a bucket for a crab."},
+			{"parcel", "Lookout: There are two moons and I need more paper."},
+			{"mail", "Smith: The baby counted to two today."},
+			{"freight", "Trader: Low Tide needs a new name now."},
+			{"drawer", "Smith: The baby shook my hand, but twice."},
+			{"drawer", "Lookout: No ring has lit up all night."},
+			{"doors", "Trader: I sold a snow shovel to a snow shovel."},
+			{"july", "Smith: The baby blows a whistle now."},
+			{"thaw", "Lookout: One white star has a green dot."},
+			{"kitchen", "Smith: I have never met an oven with feelings."},
+			{"shore", "Lookout: One star has no colour, or a new one."},
+			{"skies", "Trader: I sold a tin of Almost as nearly full."},
 			{"dawn", "Lookout: I saw your ship fly past the moon."},
 			{"dawn", "Smith: The baby waved at your ship."},
 			{"dawn", "Trader: Bring me something rare when you fly."},
@@ -1864,9 +1971,19 @@ var duskSpots = []Spot{
 		{"illusion", "Harbour Master: The thief lives at the opera."},
 		{"mesmer", "Harbour Master: The town fell asleep in the opera."},
 		{"hush", "Harbour Master: Do you hear my bell again?"},
+		{"hush", "Usher: I liked it better before, to be honest."},
 		{"square", "Night Mayor: Nobody measures an evening here."},
 		{"alley", "Ringmaster: I would have paid to see her tail."},
 		{"office", "Night Mayor: The letter S sounds comfortable."},
+		{"parcel", "Night Mayor: The other moon says hello to ours."},
+		{"mail", "Ringmaster: She smiled at my tent."},
+		{"freight", "Night Mayor: Somebody sent us a wave."},
+		{"drawer", "Harbour Master: The usual room, or are you home now?"},
+		{"doors", "Harbour Master: You left snow on my stairs."},
+		{"noses", "Ringmaster: My clowns want real noses now."},
+		{"july", "Night Mayor: A whole July in one night, how rude."},
+		{"thaw", "Harbour Master: Somebody rented a room for a tan."},
+		{"skies", "Night Mayor: I always said that stripe was Almost."},
 	}},
 	{Key: "pillow", Name: "Roof pillow", At: Point{282, 262}, Stop: &Stop{
 		Before: "shadow", At: Point{306, 276}, Touch: Point{290, 268}, Gold: 60,
@@ -1897,16 +2014,25 @@ var duskSpots = []Spot{
 // lowSpots are the spots of Low Tide, where a sea used to be. The road starts at the
 // lighthouse on the old shore and ends at the lowest point.
 var lowSpots = []Spot{
-	{Key: "shore", Name: "Tiebreaker", At: Point{76, 178}},
+	{Key: "lowshore", Name: "Tiebreaker", At: Point{76, 178}},
 	{Key: "drydock", Name: "Drydock", At: Point{178, 200}, Host: true, Lines: []string{"Keeper: The boats still lift at high tide."}, News: []Hearsay{
 		{"forest", "Keeper: There is a forest where I learned to swim."},
 		{"earth", "Keeper: We dug forty-one harbours for nine boats."},
-		{"frost", "Keeper: He took it all with a teaspoon."},
+		{"earth", "Swimmer: The hill was further left yesterday."},
+		{"frost", "Keeper: I still count the spoons every evening."},
 		{"storm", "Keeper: He never once looked down at my lamp."},
 		{"bath", "Swimmer: It is much wetter than the lawn."},
 		{"square", "Swimmer: Is a lawn still a lawn when it is rolled up?"},
 		{"alley", "Keeper: Our lamp turned red for a minute."},
 		{"office", "Quarry King: A sandwich is a good reason."},
+		{"parcel", "Keeper: The tide pulls twice as hard tonight."},
+		{"mail", "Swimmer: I dreamed that the lawn was wet."},
+		{"freight", "Quarry King: I wrote the date very neatly."},
+		{"drawer", "Swimmer: I swam to the edge and back, twice."},
+		{"doors", "Keeper: Half of my lamp has a white hat."},
+		{"noses", "Swimmer: I tried a carrot, it does not float."},
+		{"july", "Quarry King: He guards ice, I respect that."},
+		{"thaw", "Keeper: They invited us for a swim in August."},
 	}},
 	{Key: "board", Name: "Notice board", At: Point{237, 187}, Stop: &Stop{
 		Before: "forest", At: Point{252, 204}, Touch: Point{254, 212}, Gold: 60,
@@ -1961,6 +2087,8 @@ var caseSpots = []Spot{
 		{"alley", "Locust: They measured my door and gave it a grade."},
 		{"alley", "Smith: The baby hides her red blanket at night."},
 		{"office", "Baron Magpie: I have come to like this place in line."},
+		{"parcel", "Lookout: The board is dark, but we still stand here."},
+		{"drawer", "Smith: We only queue for soup now."},
 	}},
 	{Key: "last", Name: "Baron Magpie", At: Point{250, 300}, Stop: &Stop{
 		Before: "square", At: Point{238, 330}, Touch: Point{244, 318}, Gold: 100,
@@ -1982,7 +2110,7 @@ var caseSpots = []Spot{
 		Text: "On a file: King, name to follow.",
 	}},
 	{Key: "office", At: Point{520, 122}, Way: []Point{{558, 180}}},
-	{Key: "ring", Name: "Now Serving 400", At: Point{318, 132}, Way: []Point{{430, 92}}, Soon: true},
+	{Key: "ring", Name: "Now Serving 400", At: Point{318, 132}, Way: []Point{{430, 92}}},
 }
 
 // Worlds group the areas. The names are preliminary, like all others.
@@ -2034,8 +2162,7 @@ var Worlds = []World{
 		{Key: "skills", Name: "Full Tackle Box", Text: "Find every skill of this world", count: skillsFound},
 		{Key: "challenges", Name: "High Water Mark", Text: "Finish every challenge of this world", count: challengesDone},
 	}},
-	// The finale of this world is nowServing. It opens together with the act after it.
-	{ID: "case", Name: "Case 400", Areas: caseAreas, Spots: caseSpots, After: "bath", Rank: 11, Arrival: caseArrival, Table: "court", Blanket: halfABlanket, Serving: 397, Host: Tale{
+	{ID: "case", Name: "Case 400", Areas: caseAreas, Finale: nowServing, Spots: caseSpots, After: "bath", Rank: 11, Arrival: caseArrival, Meeting: caseMeeting, Ending: verdict, Table: "court", Blanket: halfABlanket, Serving: 397, Host: Tale{
 		{"shade", "Miller", "Please find out where my shade went.", beatFoes(20, "square"), Reward{Gold: 200, Supplies: 5}, "It was rolled up with the meadow and is still cool."},
 		{"blanket", "Smith", "The baby only sleeps in a red blanket.", beatFoes(20, "alley"), Reward{Gold: 220, Supplies: 5}, "The baby is asleep, so I am whispering this."},
 		{"numbers", "Lookout", "Stop them before they number more.", stopThem(20, "office"), Reward{Gold: 240, Supplies: 5}, "I have crossed out the numbers and said hello."},
@@ -2052,6 +2179,10 @@ var Worlds = []World{
 		{Key: "skills", Name: "Complete Records", Text: "Find every skill of Case 400", count: skillsFound},
 		{Key: "challenges", Name: "Nothing to Declare", Text: "Finish every challenge of Case 400", count: challengesDone},
 	}},
+	depot,
+	august,
+	rounds,
+	bay,
 }
 
 // The boss rush, see rush.go.
@@ -2255,6 +2386,7 @@ const (
 	textNextRegion  = "Next page"
 	textLand        = "Land"
 	textAfterFinale = "After the finale of %s"
+	textAfterWorld  = "After %s"
 )
 
 var guideChart = guideText{"chart", "Star chart", "The name of a world on its map leads to the chart, and so does the ship."}
@@ -2263,26 +2395,26 @@ var guideChart = guideText{"chart", "Star chart", "The name of a world on its ma
 // Worlds, and its planet gets a picture from art/chart.py.
 var Regions = []Region{
 	{Name: "Home Stars", Planets: []Planet{
-		{Key: "green", At: Point{132, 254}, Veil: "large"},
-		{Key: "dusk", At: Point{370, 164}, Veil: "plain"},
-		{Key: "low", At: Point{540, 246}, Veil: "large"},
-		{At: Point{372, 336}, Veil: "ring"},
+		{Key: "green", At: Point{122, 256}, Veil: "large"},
+		{Key: "dusk", At: Point{312, 162}, Veil: "plain"},
+		{Key: "low", At: Point{542, 192}, Veil: "large"},
+		{Key: "depot", At: Point{416, 290}, Veil: "ring"},
 	}, Sites: []Site{
 		{World: "green", Planet: 0, At: Point{-40, 8}},
 		{World: "dusk", Planet: 1},
 		{World: "low", Planet: 2},
 		{World: "case", Planet: 0, At: Point{42, 8}},
-		{Planet: 3},
+		{World: "depot", Planet: 3},
 	}},
 	{Name: "Far Stars", Planets: []Planet{
-		{At: Point{72, 306}, Veil: "small"},
-		{At: Point{152, 186}, Veil: "moon"},
-		{At: Point{238, 312}, Veil: "small"},
+		{Key: "august", At: Point{72, 306}, Veil: "small"},
+		{Key: "rounds", At: Point{152, 186}, Veil: "moon"},
+		{Key: "bay", At: Point{238, 312}, Veil: "small"},
 		{At: Point{312, 150}, Veil: "small"},
 		{At: Point{352, 270}, Veil: "ring"},
 		{At: Point{456, 336}, Veil: "small"},
 		{At: Point{436, 166}, Veil: "moon"},
 		{At: Point{548, 246}, Veil: "small"},
 		{At: Point{580, 126}, Veil: "small"},
-	}, Sites: []Site{{Planet: 0}, {Planet: 1}, {Planet: 2}, {Planet: 3}, {Planet: 4}, {Planet: 5}, {Planet: 6}, {Planet: 7}, {Planet: 8}}},
+	}, Sites: []Site{{World: "august", Planet: 0}, {World: "rounds", Planet: 1}, {World: "bay", Planet: 2}, {Planet: 3}, {Planet: 4}, {Planet: 5}, {Planet: 6}, {Planet: 7}, {Planet: 8}}},
 }

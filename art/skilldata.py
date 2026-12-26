@@ -17,7 +17,8 @@ CAST = set('''fire_kindling fire_flash fire_haze fire_sunfall wild_roar ritual_b
     shadow_smoke illusion_shard illusion_glass illusion_door illusion_mirage illusion_cards
     storm_bolt storm_kite storm_eye clock_cuckoo mesmer_hush mesmer_echo mesmer_debt mesmer_calm
     neon_pistol neon_emp neon_rail neon_glitch
-    square_weight alley_print office_staple office_form office_stamp'''.split())
+    square_weight alley_print office_staple office_form office_stamp
+    doors_load noses_drop noses_pepper'''.split())
 STRUCK = {'wild_bear'}
 
 # Numbers that the simulation in core/balance_test.go asked to change, as

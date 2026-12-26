@@ -23,6 +23,12 @@ type Skill struct {
 	Passive  *Passive      // nil if it has none
 	Lasting  *Passive      // works from the first use to the end of the fight, nil if it has none
 	Stages   []Move
+
+	Drawer bool `json:"-"` // of the last foe of the first saga: an interruption empties it for good
+	Loose  bool `json:"-"` // a big move that costs energy stops it like an interruption, see august.go
+	Knits  bool `json:"-"` // it brings a shield while it loads
+	Vents  bool `json:"-"` // it opens the door of the oven, see oven.go
+	Coats  bool `json:"-"` // it covers a foe with wet paint, see bay.go
 }
 
 // The kinds of skills. The data knows only the first three. Free ones are Elite
@@ -128,6 +134,7 @@ const (
 	doRewind         = "rewind" // gives both the HP they had some seconds ago
 	doHold           = "hold"   // while the move is in the bar, the foe loses so much energy every second
 	doFlood          = "flood"  // starts a whole high tide at once
+	doLaugh          = "laugh"  // Rage for whoever was perfect last
 	doSpeedCooldowns = "speed_cooldowns"
 	doModify         = "modify" // only for passives that always work
 )
@@ -292,6 +299,9 @@ type Chain struct {
 	On       bool          // its lasting power works until the fight ends
 	Called   bool          // it is up for sale, using it now keeps it
 	Sold     time.Duration // until it comes back
+	Taped    time.Duration // the same for a skill that is taped shut
+	Tape     int           // perfect moves that tear it open before
+	Empty    bool          // a drawer without anything in it
 	Rests    bool          // it cannot be used for now, see Rush
 	uses     int           // moves that took effect
 
@@ -364,6 +374,7 @@ func (c *Chain) advance(dt time.Duration, charging bool) {
 func (c *Chain) recover(dt time.Duration) {
 	c.Cooldown = max(c.Cooldown-dt, 0)
 	c.Sold = max(c.Sold-dt, 0)
+	c.Taped = max(c.Taped-dt, 0)
 	c.Refused = max(c.Refused-dt, 0)
 	c.Fired = max(c.Fired-dt, 0)
 	c.Sparkled = max(c.Sparkled-dt, 0)

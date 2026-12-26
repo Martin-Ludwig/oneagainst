@@ -17,7 +17,11 @@ var skillX = [...]float32{70, 207, 433, 570}
 func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	hero, foe := &r.Hero, &r.Enemy.Fighter
 	view.visit(r.Area.Set)
-	view.still, view.nap = r.Paused, r.Enemy.Asleep > 0 || r.Hall != nil && r.Hall.Tired
+	view.beside, view.crate, view.slosh = r.Ring, r.Lid, r.Enemy.Slosh
+	view.drifted = r.Road != nil && r.Road.Drifted
+	view.still, view.nap = r.Paused, r.Enemy.Asleep > 0 || r.Enemy.Dozes > 0 || r.Hall != nil && r.Hall.Tired
+	view.freed = g.Profile.Beaten(r.Area.Set)
+	view.form, view.pose = formOf(r), poseOf(r)
 	if view.greeting = r.Shake; view.moment.Gesture != core.Relief && r.Moment.Gesture == core.Relief {
 		view.breathe()
 	}
@@ -37,7 +41,10 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 		view.morning = approach(view.morning, r.Enemy.Morning(), 2.5, rl.GetFrameTime())
 		progress = view.morning
 	}
-	view.floor = func() { h.stamped(r.Stamps) }
+	view.floor = func() {
+		h.stamped(r.Stamps)
+		towel(r.Enemy.Whistle)
+	}
 	view.gladly(r)
 	view.draw(hero, foe, progress)
 	view.floor = nil
@@ -59,6 +66,13 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 		h.words(r)
 		return
 	}
+	if r.Forking() {
+		h.fork(r)
+		return
+	}
+	if r.Shake.On() && r.Shake.Firm { // nothing else counts now
+		return
+	}
 	h.greeting, h.gallery = r.Intro > 0, r.Hall != nil
 	if r.Hall != nil {
 		view.audience(r.Hall, h)
@@ -74,6 +88,7 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	if r.Hall != nil {
 		h.quiet(r.Hall)
 	}
+	h.ringside(r)
 	if r.Paused {
 		h.paused(r)
 		return
@@ -86,14 +101,7 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 		show = 1
 	}
 	if r.Fleeing() {
-		confirm := r.Buttons[len(r.Buttons)-1]
-		a := confirm.Area
-		box(float32(a.X), 4, float32(a.W), float32(a.H)-8, with(ink, 0.88))
-		h.corners(core.Rect{X: a.X - 4, Y: 0, W: a.W + 8, H: a.H})
-		h.text(confirm.Label, 320, 24, 4, 0.5, ivory)
-		if h.keys {
-			h.key("B", float32(a.X+a.W), 14)
-		}
+		h.confirm(r.Buttons[len(r.Buttons)-1])
 	} else {
 		h.leave(0.6)
 		if show > 0 && r.Hall == nil {
@@ -103,7 +111,7 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 				h.text(core.Clock(r.Time), 578, 18, 3, 1, with(ivory, show))
 			}
 			if !r.Between() {
-				if r.Stage == 1 {
+				if r.Stage == 1 && !r.Twist.Shown() {
 					h.text(r.Area.Place, heroX, 52, 3, 0.5, with(ivory, show)) // the foe has its name on the other side
 					if r.Night != nil {
 						h.text(r.Night.Name, heroX, 78, 2, 0.5, with(gold, show))
@@ -117,9 +125,12 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 			}
 		}
 	}
-	under := float32(58) // of what is said above the hero
+	under, edge := float32(58), float32(12) // of what is said above the hero
 	if r.Hall != nil {
 		under = 68
+	}
+	if r.Ring != nil { // its sign is there
+		edge = 70
 	}
 	if r.LevelUp > 0 {
 		h.text("Level "+strconv.Itoa(r.Level), heroX, 84, 3, 0.5, with(rl.White, float32(r.LevelUp)/float32(400*time.Millisecond)))
@@ -128,10 +139,10 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 		h.text(core.TextMorning, heroX, 54, 3*pop(e.Since), 0.5, with(gold, 4*(1-float32(e.Since)/float32(morningShown))))
 	} else if t := r.Twist; t.Shown() && !r.Fleeing() {
 		z, c := 2*pop(t.Age), with(gold, 4*(1-float32(t.Age)/float32(core.TwistShown)))
-		if wide := float32(290); textWidth(t.Text, 2) > wide { // the right half belongs to the calls of the foe
-			h.paragraph(t.Text, heroX, under, 2, 0.5, wide, c)
+		if wide := 302 - edge; textWidth(t.Text, 2) > wide { // the right half belongs to the calls of the foe
+			h.paragraph(t.Text, max(heroX, edge+wide/2), under, 2, 0.5, wide, c)
 		} else {
-			h.text(t.Text, onLeft(t.Text, z), under, z, 0.5, c)
+			h.text(t.Text, max(onLeft(t.Text, z), textWidth(t.Text, z)/2+edge), under, z, 0.5, c)
 		}
 	} else if r.Enemy.Asleep > 0 && !r.Fleeing() {
 		hint := fmt.Sprintf(core.TextAsleep, core.NapHit)
@@ -140,6 +151,17 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 		h.headline(r)
 	}
 	h.frame(r.ButtonList)
+}
+
+// confirm asks once more before a run is given up.
+func (h *hud) confirm(b core.Button) {
+	a := b.Area
+	box(float32(a.X), 4, float32(a.W), float32(a.H)-8, with(ink, 0.88))
+	h.corners(core.Rect{X: a.X - 4, Y: 0, W: a.W + 8, H: a.H})
+	h.text(b.Label, 320, 24, 4, 0.5, ivory)
+	if h.keys {
+		h.key("B", float32(a.X+a.W), 14)
+	}
 }
 
 // words are said before the fight, on the side of who says them.
@@ -219,7 +241,9 @@ func drawArrival(r *core.Run, view *scene, h *hud) {
 
 func drawTraining(g *core.Game, t *core.Training, view *scene, h *hud) {
 	view.visit(home())
-	view.still, view.greeting, view.moment = false, core.Shake{}, core.Moment{}
+	view.still, view.greeting, view.moment, view.beside = false, core.Shake{}, core.Moment{}, nil
+	view.freed, view.form, view.pose = false, "", ""
+	view.crate, view.drifted = nil, false
 	view.follow(&t.Hero, &t.Dummy, -1)
 	view.draw(&t.Hero, &t.Dummy, 0.2)
 	h.shade()
@@ -263,7 +287,11 @@ func (h *hud) duel(view *scene, hero, foe *core.Fighter, overtime int, names boo
 	h.health(hero, heroX)
 	h.statuses(&h.hero, hero, heroX-122, -1)
 	h.hits(hero, foe, heroX, -1)
-	h.hits(foe, hero, foeX+view.dial().r-88, 1) // beside a large body, too
+	beside := foeX + view.dial().r - 88 // a large body, too
+	if foe.Oven != nil {                // and beside its thermometer
+		beside -= 44
+	}
+	h.hits(foe, hero, beside, 1)
 	h.verdict(hero, foe, foeX+84)
 	h.verdict(foe, hero, heroX-84)
 	h.callout(hero, heroX, 132, 4)
@@ -303,7 +331,7 @@ func (h *hud) danger() {
 
 // health shows the HP between the flowers.
 func (h *hud) health(f *core.Fighter, x float32) {
-	if !f.Alive() {
+	if !f.Alive() || f.Safe { // nobody can lose any more
 		return
 	}
 	z, y, c := float32(3), float32(311), ivory
@@ -838,6 +866,7 @@ func (h *hud) skill(f, foe *core.Fighter, i int, x float32, names bool) {
 		h.shine(x, y, 260, 260, with(rl.ColorLerp(color, rl.White, 0.4), 0.6*q))
 	}
 
+	h.taped(&now, at, y)
 	h.pips(c.Skill, c.Stage, x, 448, 1)
 	if c.Stage > 0 && !charging { // the time left to go on
 		w := 104 * min(max(c.Remaining(), 0), 1)

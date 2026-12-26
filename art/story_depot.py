@@ -85,9 +85,9 @@ def bag(s, x, y, k):
     stand(s, done(c), x, y, k)
 
 
-def mitt(c, at, T):
+def mitt(c, at, T, k=1.):
     """One of her oven mitts, scorched at the tip and mended with her thread."""
-    q = lambda *v: np.array(at, float) + T @ np.array(v, float); c.tube([q(0, 0, 0), q(0, 9, 0), q(0, 20, 0)], [6.4, 7.4, 6], 'check'); c.tube([q(5, 7, 1), q(11, 12, 2), q(12, 16, 2)], [3.4, 3], 'check'); c.tube([q(0, -3, 0), q(0, 2, 0)], [8], 'pillow' if 'pillow' in MATS else 'white'); c.tube([q(-5, 17, 5), q(0, 21, 5), q(4, 17, 5)], [.8], 'thread')
+    q = lambda *v: np.array(at, float) + T @ np.array(v, float) * k; c.tube([q(0, 0, 0), q(0, 9, 0), q(0, 20, 0)], [6.4 * k, 7.4 * k, 6 * k], 'check'); c.tube([q(5, 7, 1), q(11, 12, 2), q(12, 16, 2)], [3.4 * k, 3 * k], 'check'); c.tube([q(0, -3, 0), q(0, 2, 0)], [8 * k], 'pillow' if 'pillow' in MATS else 'white'); c.tube([q(-5, 17, 5), q(0, 21, 5), q(4, 17, 5)], [.8 * k], 'thread')
 
 
 def spoon(c, at, T): q = lambda *v: np.array(at, float) + T @ np.array(v, float); c.tube([q(0, 0, 0), q(0, 17, 0)], [1.5, 1.2], 'enamel'); c.blob(q(0, 22, 0), (4, 5.4, 1.8), 'enamel', R=T)

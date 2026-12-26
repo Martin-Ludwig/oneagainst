@@ -54,7 +54,7 @@ func TestAdditionsAreCaughtUp(t *testing.T) {
 		"first world":  {[]string{"ending"}, []string{"fist"}},
 		"side by side": {[]string{"ending", "duo", "dusk"}, []string{"fist", "nudge"}},
 		"at the fair":  {[]string{"ending", "duo", "six"}, []string{"fist", "nudge", "whom"}},
-		"all of it":    {[]string{"ending", "duo", "six", "bowls", "deep", "chairs", "basin"}, []string{"fist", "nudge", "whom", "room", "quarrel"}},
+		"all of it":    {[]string{"ending", "duo", "six", "bowls", "deep", "chairs", "basin"}, []string{"fist", "nudge", "whom", "room", "quarrel", "thaw", "mud"}},
 		"told already": {[]string{"ending", "fist", "duo", "nudge"}, nil},
 	} {
 		g := NewGame(Options{})
@@ -316,6 +316,38 @@ func TestGestures(t *testing.T) {
 		r.Moment, r.Hero.Duo = Moment{}, false
 		if r.react(c.low, frame); r.Moment.Gesture != NoGesture {
 			t.Errorf("%s: a gesture for nobody", name)
+		}
+	}
+}
+
+func TestTheGalleyFillsUp(t *testing.T) {
+	var p Profile
+	for i, s := range Souvenirs {
+		if s.AtHome(&p) {
+			t.Errorf("%q is there from the start", s.Key)
+		}
+		p.Seen = append(p.Seen, s.After)
+		if !s.AtHome(&p) {
+			t.Errorf("%q (%d) never comes", s.Key, i)
+		}
+	}
+}
+
+// Before she comes on board nothing in the morning may tell that somebody will.
+func TestTheMorningKeepsTheSecret(t *testing.T) {
+	for _, duo := range []bool{false, true} {
+		g := NewGame(Options{})
+		if duo {
+			g.Profile.Seen = append(g.Profile.Seen, ending.Key)
+		}
+		g.Profile.Day.Trips = TripsPerDay
+		g.nightfall(func() {})
+		slides, want := g.Screen.(*Story).Slides, "basket"
+		if g.Profile.Duo() {
+			want = "basket_two"
+		}
+		if duo != g.Profile.Duo() || slides[len(slides)-1].Key != want {
+			t.Errorf("duo %v: %q", duo, slides[len(slides)-1].Key)
 		}
 	}
 }

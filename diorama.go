@@ -21,6 +21,10 @@ func (s *scene) draw(hero, foe *core.Fighter, progress float32) {
 	night := rl.ColorLerp(rl.White, s.here.night, s.hush)
 	sky, land = times(sky, night), times(land, night)
 
+	if dim := s.here.drift.dims; s.drifted && dim.A > 0 {
+		sky, land = times(sky, dim), times(land, dim)
+	}
+
 	t := float32(s.now.Seconds())
 	zoom := 1.015 + 0.05*s.punch + 0.02*s.hush
 	s.push = zoom - 1
@@ -41,8 +45,15 @@ func (s *scene) draw(hero, foe *core.Fighter, progress float32) {
 		s.shade(&s.hero, hf, hero)
 	}
 	s.shade(&s.foe, ff, foe)
-	s.dim(&s.foe, foe)
-	s.dim(&s.hero, hero)
+	if s.drifted && s.here.drift.dims.A > 0 { // whoever stands in the dark needs light behind it
+		s.light(func() {
+			s.halo(&s.foe, foe)
+			s.halo(&s.hero, hero)
+		})
+	} else {
+		s.dim(&s.foe, foe)
+		s.dim(&s.hero, hero)
+	}
 
 	s.light(func() { // what charges a big move glows from behind
 		for _, a := range []*actor{&s.hero, &s.foe} {
@@ -62,9 +73,11 @@ func (s *scene) draw(hero, foe *core.Fighter, progress float32) {
 	case rests:
 		s.drawRest()
 	default:
+		s.drawHelper(s.beside)
 		s.drawMate(hero)
 	}
 	s.drawCabinet(foe)
+	s.drawCrate()
 	s.drawCompany(&s.foe, ff, foe)
 	s.drawCompany(&s.hero, hf, hero)
 	first, second := func() { s.drawActor(&s.foe, ff, foe, hero) }, func() {
@@ -77,6 +90,12 @@ func (s *scene) draw(hero, foe *core.Fighter, progress float32) {
 	}
 	first()
 	second()
+	if s.drifted && s.here.drift.deep {
+		s.wade(land)
+	} else if s.drifted {
+		s.drawDrift(foe, hero)
+	}
+	s.drawTilt()
 	if s.foe.leaps() && !foe.Alive() {
 		s.drawTickets()
 	}
@@ -213,6 +232,15 @@ func (s *scene) shade(a *actor, f frame, state *core.Fighter) {
 // dim makes it darker behind a fighter, so that it stands out in every place.
 func (s *scene) dim(a *actor, state *core.Fighter) {
 	drawAround(s.shadow, a.home+a.x-a.knock*a.dir, 212, a.ring*2.8, 230, 0, white(0.38*a.presence(state)*(1-s.hush)))
+}
+
+// halo is the opposite of dim for a place without lamps.
+func (s *scene) halo(a *actor, state *core.Fighter) {
+	x := a.home + a.x - a.knock*a.dir
+	if a.dir > 0 { // it reaches the other one, too
+		x -= 30
+	}
+	drawAround(s.glow, x, 212, a.ring*3.4, 270, 0, rl.Fade(s.here.bloom, 0.42*a.presence(state)*(1-0.6*s.hush)))
 }
 
 // keyLight falls on the fighters only.

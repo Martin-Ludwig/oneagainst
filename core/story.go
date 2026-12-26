@@ -16,6 +16,7 @@ type Slide struct {
 	Reply  []string      // what is said after that instead, and only Button is left. Without it both go on
 	Asks   string        // saves which of the two was pressed under this key: never rename it
 	After  string        // the key of such a question. The answer is added to the name of the picture
+	Beaten string        // an area: once its boss is beaten, the picture is another one, with "_too" in its name
 	Stands time.Duration // it cannot be left before, for what has to be quiet
 }
 
@@ -42,6 +43,9 @@ func (p *Profile) told(s Slide) Slide {
 		}
 		s.Key += "_" + a
 	}
+	if s.Beaten != "" && p.beaten(s.Beaten) {
+		s.Key += "_too"
+	}
 	return s
 }
 
@@ -62,8 +66,8 @@ func (p *Profile) has(scene string) bool { return slices.Contains(p.Seen, scene)
 // met reports whether the first finale has shown who the other one is.
 func (p *Profile) met() bool { return p.saw(ending) }
 
-// Gone reports whether she has left. The next act has to bring her back here.
-func (p *Profile) Gone() bool { return p.saw(verdict) }
+// Gone reports whether she has left. The end of the next act brings her back.
+func (p *Profile) Gone() bool { return p.saw(verdict) && !p.Returned() }
 
 // Duo reports whether both heroes fight. While he is alone he uses all four pieces.
 // Everything that shows or names her goes by this.
@@ -114,7 +118,7 @@ func (p *Profile) visits() []Scene {
 			due = append(due, s)
 		}
 	}
-	return due
+	return append(due, deliveries[:p.delivered()]...)
 }
 
 // untold are those of the scenes that are new to the player and no part of another one of them.

@@ -97,8 +97,8 @@ def last(open_):
 
 def wheel(turn):
     """A roll of tape as large as a mill. It turns whenever somebody packs, so always."""
-    c = canvas(44, 44, 0); c.pitch = 0; K = rot('z', turn); at = np.array([0, 14, 0])
-    c.tube([at + (9 * np.cos(a), 9 * np.sin(a), 0) for a in np.linspace(0, 6.3, 25)], [3], 'tape'); c.tube([at + (5.4 * np.cos(a), 5.4 * np.sin(a), 1.4) for a in np.linspace(0, 6.3, 17)], [1], 'core')
+    c = Canvas(28, 28, 14, 14, yaw=0, pitch=0); K = rot('z', turn); at = np.zeros(3)                       # as large as on every other map
+    c.tube([at + (8.4 * np.cos(a), 8.4 * np.sin(a), 0) for a in np.linspace(0, 6.3, 25)], [3], 'tape'); c.tube([at + (5.4 * np.cos(a), 5.4 * np.sin(a), 1.4) for a in np.linspace(0, 6.3, 17)], [1], 'core')
     for i in range(3): c.tube([at, at + K @ rot('z', 120 * i) @ np.array([5, 0, 1.])], [.8], 'bark')
     return c.finish(MATS, front=1)[0]
 
@@ -144,7 +144,10 @@ def paint(open_way=False, back=0):
     top = np.clip(1 - (yy - 0) / 44, 0, 1)[..., None] * .8; s.a = s.a * (1 - top) + np.array([.82, .86, .91]) * top; return s.a                                                         # the shelves end in the haze
 
 
+NOTE = ("..oooooooo....", "..oPPPPPPoo...", "..oPkkkkPoPo..", "..oPPPPPPooo..", "..oPkkkkkkPo..", "..oPPPPPPPPo..", "..oPkkkkkPPo..", "..oPPPPPPPPo..", "..oPkkPPRRPo..", "..oPPPPPRRPo..", "..oooooooooo..")
 FINDS = dict(
-    tape=("....oooooo....", "..ooTTTTTToo..", ".oTTYYYYYTTTo.", ".oTYooooooYTo.", "oTTYo....oYTTo", "oTTYo....oYTTo", ".oTYooooooYTo.", ".oTTYYYYYTTTo.", "..ooTTTTTTooo.", "....oooooooTTo", "..........oooo"),
-    jar=("....oooooo....", "....obbbbo....", "...oooooooo...", "...oWwwwwwo...", "...oWwPPwwo...", "...oWPPPPwo...", "...oWwPPPwo...", "...oWwwPwwo...", "...oWwwwwwo...", "...owwwwwwo...", "....oooooo...."),
-    cork=("..............", "....oooooo....", "...oBBBBBBo...", "...obbbbbbo...", "....obbbBo....", "....obBbbo....", "....obbbbo....", "....obbBbo....", "....obbbbo....", ".....oooo.....", ".............."))
+    sign=(".....g..g.....", "....g....g....", "oooooooooooooo", "oPPPPPPPPPPPPo", "oPkPPkPkkkkPPo", "oPkkPkPkPPkPPo", "oPkPkkPkPPkPPo", "oPkPPkPkkkkPPo", "oPPPPPPPPPPPPo", "oooooooooooooo", ".............."),
+    note1=NOTE,
+    flat=("..............", "..oooooooooo..", ".oCCCCCCCCCCo.", ".oCPBPBPBPBCo.", ".oCBPBPBPBPCo.", ".oCPBPBPBPBCo.", ".oCCCCCCCCCCo.", ".occccccccccoo", ".oPPPkkkccccco", ".occccccccccoo", "..oooooooooo.."),
+    note2=NOTE,
+    note3=NOTE)

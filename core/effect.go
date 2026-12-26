@@ -127,11 +127,15 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 	case foe.Has(Decoy) > 0:
 		foe.use(Decoy)
 		l.Missed = true
+	case foe.Scarf:
+		foe.Scarf = false
+		l.Missed = true
 	case foe.mimics && repeated && f.ruled(NoRepeats):
 		l.Missed, l.Bounced = true, true
 	}
 
 	f.Energy = addEnergy(f.Energy, f.Price(m))
+	healed, shielded := 0, 0
 	hit, broke, slowed := false, false, foe.Has(Slow) > 0
 	for _, t := range list {
 		if t.aims() && l.Missed {
@@ -142,7 +146,9 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 			hit = true
 			damage := int(float64(t.Amount*max(t.Hits, 1)+t.more)*factor + 0.5)
 			l.Damage += damage
+			whole := foe.layers()
 			l.Blocked += foe.hurt(damage, max(t.Hits, 1))
+			f.Deeds.Torn += whole - foe.layers()
 		case doInterrupt:
 			if foe.interrupted() {
 				broke = true
@@ -152,8 +158,17 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 		case doSpeedCooldowns:
 			f.speedUp(i, t.Seconds)
 		default:
+			switch {
+			case t.Do == doHeal:
+				healed += t.Amount + t.more
+			case t.Do == doApply && t.Status == Shield && t.To != byFoe:
+				shielded += t.Amount
+			}
 			f.do(t, foe)
 		}
+	}
+	if !l.Missed && !broke && f.tips(m, foe) {
+		broke, l.Resisted = true, false
 	}
 	if hit {
 		f.drop(Veil)
@@ -173,11 +188,33 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 	chain.step()
 	f.Last = l
 	f.sparkle(i, foe, l.Missed)
+	if f.Oven != nil && m.Skill.Vents {
+		f.Oven.vent()
+	}
+	if f.Paint != nil && m.Skill.Coats {
+		f.Paint.coat()
+	}
 
 	d := &f.Deeds
 	d.Hardest = max(d.Hardest, l.Damage)
+	if !l.Missed {
+		d.Landed++
+		f.cued()
+		d.Cooled += one(foe.Oven.cool(m))
+		foe.Ears.hear(m, l.Damage, healed, shielded)
+		if aims {
+			f.touched(m, foe)
+		}
+		if early {
+			d.Clean++
+		}
+		if hit && foe.Barrel != nil && foe.Barrel.Aloft > 0 {
+			d.Aloft++
+		}
+	}
 	if early {
 		f.object(m)
+		f.peel()
 		d.Perfects++
 		d.Streak++
 	} else if !f.atOnce(i) {
@@ -277,6 +314,8 @@ func (f *Fighter) do(t todo, foe *Fighter) {
 		}
 	case doRewind:
 		f.rewind(foe)
+	case doLaugh:
+		f.laugh(foe, t.Amount)
 	case doGainEnergy:
 		f.Energy = addEnergy(f.Energy, t.Amount)
 	case doDrainEnergy:
@@ -373,5 +412,12 @@ func (f *Fighter) factor(foe *Fighter) float64 {
 	if f.Has(Weak) > 0 {
 		product = product * float64(100-percent(Weak)) / 100
 	}
-	return product
+	if s := foe.Barrel; s != nil {
+		if s.Aloft > 0 {
+			product *= aloftHits
+		} else {
+			product *= seatedHits
+		}
+	}
+	return product * f.turn() * f.Oven.heat() * f.Flag.courage()
 }

@@ -1,6 +1,6 @@
 # The Adventures of Tau & Riva: Skills
 
-113 Skills in 16 Sets, 127 Stufen (so viele Bilder), 63 Gegner. Alles baut auf denselben 16 Zuständen auf, deshalb bleibt jeder Skill reine Datei.
+161 Skills in 26 Sets, 183 Stufen (so viele Bilder), 87 Gegner. Alles baut auf denselben 16 Zuständen auf, deshalb bleibt jeder Skill reine Datei.
 
 Als Erstes bauen: **Basic + Fire**. Die Reihenfolge danach steht am Ende.
 
@@ -10,14 +10,14 @@ Diese Datei entsteht aus `skills.json` (`python3 render.py`). Dort ändern, hier
 
 | Slot | Regel | Auswahl |
 |---|---|---|
-| 1 | Autoangriff. Kostet nie etwas, gibt Kraft | 19 |
-| 2 | Heilt immer, manchmal mit Schaden. Kosten frei | 20 |
-| 3 und 4 | Alles andere | 74 |
+| 1 | Autoangriff. Kostet nie etwas, gibt Kraft | 29 |
+| 2 | Heilt immer, manchmal mit Schaden. Kosten frei | 30 |
+| 3 und 4 | Alles andere | 102 |
 
-- **Combo:** denselben Skill mehrmals hintereinander benutzen. 103 Skills haben keine, 6 haben zwei Stufen, 4 haben drei oder vier.
+- **Combo:** denselben Skill mehrmals hintereinander benutzen. 145 Skills haben keine, 10 haben zwei Stufen, 6 haben drei oder vier.
 - **Bleibt oben:** die letzte Stufe wiederholt sich, solange man dranbleibt.
 - **Passiv:** 24 Skills wirken schon dadurch, dass sie ausgerüstet sind, und haben trotzdem einen Knopf.
-- **Sofort:** 27 Skills laufen ohne Balken, dafür mit Abklingzeit (CD).
+- **Sofort:** 40 Skills laufen ohne Balken, dafür mit Abklingzeit (CD).
 
 ## Vokabular
 
@@ -826,6 +826,380 @@ Ein Büro ohne Ende: gleiche Topfpflanzen, gleiche Lampen, Schränke bis zur Dec
 |---|---|---|---|
 | Boss: **The Archivist**<br>Hamster mit Ärmelschonern und vollen Backen | 245 Leben<br>38 % Power<br>0,5 s Pause | Stapler, Decaf, Wrong Form, Big Stamp | Der offene Schrank ist seine Schwäche |
 
+## Parcels
+
+**Sicher verpackt: schnelle Schnitte, Polster und ein sehr schweres Paket.**
+
+Farben: `#C89A5C` `#FFF0C0` `#7C94C8` `#241C2C`
+
+| Skill | Slot | Zeit, Kraft | Text im Spiel |
+|---|---|---|---|
+| **Letter Opener** | 1 Auto<br>3er-Combo | 0,5 / 0,5 / 0,7 s<br>Kraft +1 / +1 / +2 | Three cuts, and the last one gives 2 energy. |
+| **Care Package** | 2 Heilung<br>Einzeln | 0,7 s<br>Kraft −2<br>CD 11 s | Heal 18 and shake off one debuff.<br>*Next: A hit heals 6.* |
+| **Bubble Wrap** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −2<br>CD 9 s | Shield 14 at once.<br>*Next: Any other skill gives you Shield 5.* |
+| **Heavy Parcel** | 3/4 Frei<br>Einzeln | 1,1 s<br>Kraft −4 | Drop it on the foe for 24.<br>*Link: A slowed foe takes 8 more.*<br>*Next: A hit does 12 more.* |
+
+**Was man beim Treffer sieht**
+
+- **Letter Opener**
+  - *Letter Opener:* Ein schmaler, heller Schnitt von links nach rechts.
+  - *Along the Fold:* Ein zweiter Schnitt zurück, ein Papierstreifen löst sich.
+  - *Torn Open:* Der Umschlag springt auf und Schnipsel fliegen.
+- **Care Package:** Ein kleines Paket fällt dem Helden in die Hände und leuchtet warm auf.
+- **Bubble Wrap:** Luftpolster legen sich um den Helden, ein paar platzen leise.
+- **Heavy Parcel:** Ein riesiges Paket fällt von oben, der Boden staubt.
+
+**Synergien**
+
+- Bubble Wrap + Heavy Parcel: Hinter dem Polster ist Zeit für das schwere Paket
+- Heavy Parcel + Wrong Form: Wer gebremst ist, kann nicht ausweichen
+
+### Area: The Moon Aisle
+
+Endlose graue Regale im Dunst. Zwischen zweien hängt ein Mond in Packpapier und leuchtet durch jede Ritze.
+
+| Gegner | Werte | Skills | Trick |
+|---|---|---|---|
+| **Crate**<br>Eine schüchterne Kiste, aus der nur zwei Augen schauen | 140 Leben<br>31 % Power<br>0,6 s Pause | Letter Opener, Bubble Wrap, Heavy Parcel | Zieht sich in sich selbst zurück |
+| Boss: **The Packer**<br>Krake mit acht Rollen Klebeband | 245 Leben<br>39 % Power<br>0,5 s Pause | Letter Opener, Heavy Parcel | Jeder Treffer reißt nur eine Schicht Papier ab |
+
+## Night Mail
+
+**Leise Post: zählen, warten und im richtigen Moment zurückschicken.**
+
+Farben: `#8C7CD8` `#FFE0A0` `#F0ECFF` `#1E1838`
+
+| Skill | Slot | Zeit, Kraft | Text im Spiel |
+|---|---|---|---|
+| **Counting Sheep** | 1 Auto<br>3er-Combo | 0,45 / 0,45 / 0,65 s<br>Kraft +1 / +1 / +1 | The third sheep jumps the hardest. |
+| **Warm Milk** | 2 Heilung<br>Einzeln | sofort<br>Kraft −3<br>CD 12 s | Heal 14 and Shield 8 at once.<br>*Link: If the foe is cracked, heal 5 more.*<br>*Next: Any other skill gives 1 energy.* |
+| **Address Label** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −2<br>CD 5 s | Hit for 5. Cracks armour.<br>*Link: With a Shield it cracks once more.* |
+| **Back to Sender** | 3/4 Frei<br>Einzeln | 1 s<br>Kraft −4 | Hit for 14. During a big move: 20 more.<br>*Next: A hit gives 2 energy.* |
+
+**Was man beim Treffer sieht**
+
+- **Counting Sheep**
+  - *One Sheep:* Ein kleines Schaf aus Licht hüpft über den Gegner.
+  - *Two Sheep:* Zwei Schafe hüpfen hintereinander.
+  - *Three Sheep:* Drei Schafe, und das letzte landet mitten auf dem Gegner.
+- **Warm Milk:** Ein Becher dampft, ein heller Schimmer legt sich um den Helden.
+- **Address Label:** Ein Etikett klatscht auf den Gegner und bekommt einen Sprung.
+- **Back to Sender:** Ein roter Pfeil wirft alles zurück, was der Gegner gerade holt.
+
+**Synergien**
+
+- Address Label + Back to Sender: Erst ein Sprung in der Rüstung, dann alles zurück
+- Address Label + Glass Shard: Scherben finden jeden Sprung
+
+### Area: The Dream Aisle
+
+Regale voller Gläser mit warmem Licht. Es ist der einzige Gang, der atmet.
+
+| Gegner | Werte | Skills | Trick |
+|---|---|---|---|
+| **Label**<br>Ein Etikett an einer Schnur, das etwas sucht | 115 Leben<br>31 % Power<br>0,45 s Pause | Counting Sheep, Address Label | Klebt sich an und knackt die Rüstung |
+| Boss: **The Stocktaker**<br>Sehr großes Schaf mit Klemmbrett | 255 Leben<br>43 % Power<br>0,5 s Pause | Counting Sheep, Warm Milk, Address Label, Back to Sender | Wer den siebten Zug macht, den überrennt die Herde |
+
+## Sea Freight
+
+**Mit der Strömung: Haken, Abkürzung und eine Welle, die Kraft gibt.**
+
+Farben: `#2CA0B8` `#D8FFF4` `#E8A048` `#0C2838`
+
+| Skill | Slot | Zeit, Kraft | Text im Spiel |
+|---|---|---|---|
+| **Boat Hook** | 1 Auto<br>2er-Combo | 0,7 / 0,7 s<br>Kraft +1 / +2 | A pull and a push. |
+| **Message Bottle** | 2 Heilung<br>Einzeln | 0,6 s<br>Kraft −2<br>CD 12 s | Heal 17.<br>*Link: With Rage, heal 6 more.*<br>*Next: The basic attack does 8 more.* |
+| **Shortcut** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −3<br>CD 10 s | Shield 10. Cooldowns run 5 seconds shorter.<br>*Next: Any other skill gives 1 energy.* |
+| **Express** | 3/4 Frei<br>Einzeln | 0,8 s<br>Kraft −4 | Hit for 17 and gain 1 Rage.<br>*Link: With a Shield, 1 more Rage.* |
+
+**Was man beim Treffer sieht**
+
+- **Boat Hook**
+  - *Boat Hook:* Der Haken zieht den Gegner ein Stück heran.
+  - *Push Off:* Und stößt ihn wieder weg, Wasser spritzt.
+- **Message Bottle:** Eine Flasche rollt heran, der Zettel darin leuchtet.
+- **Shortcut:** Eine kleine Tür geht im Boden auf, der Held ist schon da.
+- **Express:** Eine Welle trägt den Helden quer durch den Ring.
+
+**Synergien**
+
+- Shortcut + Express: Hinter dem Schild gibt die Welle doppelt Kraft
+- Message Bottle + Bone Pact: Mit Rage heilt die Flasche mehr
+
+### Area: The Sea Cellar
+
+Tausende gleiche Kisten unter dem Depot, aus jeder tropft es ein wenig.
+
+| Gegner | Werte | Skills | Trick |
+|---|---|---|---|
+| **Rolling Ladder**<br>Eine Leiter auf Rädern mit unruhigen Knien | 130 Leben<br>33 % Power<br>0,5 s Pause | Boat Hook, Express | Groß, schnell und schlecht zu bremsen |
+| Boss: **The Stopper**<br>Walross mit einem Korken auf jedem Stoßzahn | 265 Leben<br>40 % Power<br>0,6 s Pause | Boat Hook, Message Bottle, Express | Sitzend hält er viel aus, in der Luft nichts |
+
+## Hundred Doors
+
+**Klopfen, wärmen, abladen: Wer langsam ist, bekommt die ganze Ladung.**
+
+Farben: `#7C9CE0` `#F8FCFF` `#E8B848` `#24305C`
+
+| Skill | Slot | Zeit, Kraft | Text im Spiel |
+|---|---|---|---|
+| **Hand Shovel** | 1 Auto<br>Einzeln | 0,9 s<br>Kraft +2 | A small shovel with a long swing. |
+| **Soup to Go** | 2 Heilung<br>Einzeln | 0,8 s<br>Kraft −2<br>CD 10 s | Heal 20.<br>*Next: Any other skill gives Shield 9.* |
+| **Snow Load** | 3/4 Frei<br>Einzeln | 1,2 s<br>Kraft −5 | Hit for 24. Slow for 3 seconds.<br>*Link: If the foe is slow, 8 more damage.*<br>*Next: A hit does 8 more.* |
+| **Knock Knock** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −2<br>CD 9 s | Interrupts and dazes the foe.<br>*Link: If the foe is cracked, hit for 8.*<br>*Next: A hit gives 2 energy.* |
+| **Doormat** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −2<br>CD 9 s | Shield 22.<br>*This fight: Whoever hits you is slow for 2 seconds, every 4 seconds.* |
+
+**Was man beim Treffer sieht**
+
+- **Hand Shovel:** Eine kleine Schaufel Schnee trifft und stiebt auseinander.
+- **Soup to Go:** Dampf steigt auf, der Held wärmt sich die Hände.
+- **Snow Load:** Eine ganze Dachlawine rutscht auf den Gegner.
+- **Knock Knock:** Zwei kurze Schläge, der Gegner hält inne und horcht.
+- **Doormat:** Eine Fußmatte klappt hoch wie ein Schild.
+
+**Synergien**
+
+- Doormat + Snow Load: Wer die Matte trifft, wird langsam, und dann rutscht das Dach
+- Knock Knock + Address Label: Erst ein Sprung in der Rüstung, dann klopfen
+
+### Area: Doorstep Pass
+
+Hundert Haustüren im Schnee, ohne die Häuser dahinter.
+
+| Gegner | Werte | Skills | Trick |
+|---|---|---|---|
+| **Letterbox**<br>Ein Briefkasten auf einem Bein, die Klappe steht offen | 140 Leben<br>30 % Power<br>0,7 s Pause | Blade, Doormat | Hebt gern den Schild und wartet |
+| Boss: **Sir Shovel**<br>Eine Schneeschaufel in Rüstung | 280 Leben<br>40 % Power<br>0,5 s Pause | Hand Shovel, Snow Load | Sein Haufen fällt auf ihn, wenn man ihn stört |
+
+## Carrot Trade
+
+**Handeln und zuschlagen: Rage macht jeden kleinen Preis größer.**
+
+Farben: `#F08838` `#FFE8C0` `#78A848` `#4C2C40`
+
+| Skill | Slot | Zeit, Kraft | Text im Spiel |
+|---|---|---|---|
+| **Price Tag** | 1 Auto<br>Einzeln | 0,45 s<br>Kraft +1 | One quick flick.<br>*Link: With Rage, 3 more damage.* |
+| **Carrot** | 2 Heilung<br>Einzeln | sofort<br>Kraft −2<br>CD 12 s | Heal 15 at once.<br>*Next: A hit gives 1 Rage.* |
+| **Crate Drop** | 3/4 Frei<br>Einzeln | 1,1 s<br>Kraft −5 | Hit for 22. Cracks armour.<br>*Next: A hit does 10 more.* |
+| **Pepper** | 3/4 Frei<br>Einzeln | 0,5 s<br>Kraft −2<br>CD 5 s | Hit for 12.<br>*Link: If the foe burns, hit for 8 more.*<br>*Next: Any other skill gives 2 energy.* |
+| **Haggle** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −2<br>CD 8 s | Shield 10 and 1 Rage at once.<br>*Next: A hit does 5 more.* |
+
+**Was man beim Treffer sieht**
+
+- **Price Tag:** Ein Preisschild schnippt durch die Luft.
+- **Carrot:** Ein lauter Biss, Krümel fliegen.
+- **Crate Drop:** Eine Kiste fällt von oben und platzt, Karotten rollen weg.
+- **Pepper:** Eine dunkle Wolke, der Gegner niest.
+- **Haggle:** Zwei Handflächen klatschen zusammen, der Handel gilt.
+
+**Synergien**
+
+- Haggle + Price Tag: Nach dem Handeln trifft jedes Preisschild härter
+- Pepper + Ember Fists: Pfeffer auf Feuer
+
+### Area: Carrot Market
+
+Buden unter Schneehauben, Karotten nach Größe sortiert.
+
+| Gegner | Werte | Skills | Trick |
+|---|---|---|---|
+| **Sunshade**<br>Ein Sonnenschirm mit Schneemütze | 135 Leben<br>30 % Power<br>0,65 s Pause | Quick Jab, Haggle | Der Schild steht oft, der große Zug muss warten |
+| **Pepper Mill**<br>Eine Pfeffermühle mit Kurbel | 120 Leben<br>29 % Power<br>0,5 s Pause | Price Tag, Pepper | Viele kleine Treffer |
+| Boss: **The Nose Dealer**<br>Ein Kaninchen im langen Mantel voller Karotten | 260 Leben<br>42 % Power<br>0,4 s Pause | Price Tag | Beißt ab und heilt sich, wenn man es lässt |
+
+## Last Swim
+
+**Schwer und breit: einmal Anlauf, dann platscht es.**
+
+Farben: `#40B8D0` `#FFF4C8` `#F07C9C` `#143C5C`
+
+| Skill | Slot | Zeit, Kraft | Text im Spiel |
+|---|---|---|---|
+| **Volley** | 1 Auto<br>2er-Combo | 0,5 / 0,8 s<br>Kraft +1 / +1 | A pass and a smash. |
+| **Ice Cream** | 2 Heilung<br>Einzeln | 1 s<br>Kraft −2<br>CD 12 s | Heal 18 and Shield 6.<br>*This fight: You take 10% less damage.* |
+| **Belly Flop** | 3/4 Frei<br>Einzeln | 1,3 s<br>Kraft −6 | One wide splash for 34.<br>*Next: A hit gives Shield 10.* |
+| **Towel Snap** | 3/4 Frei<br>Einzeln | 0,3 s<br>Kraft −2<br>CD 4 s | Hit for 9. Slow for 3 seconds.<br>*Next: A hit does 6 more.* |
+
+**Was man beim Treffer sieht**
+
+- **Volley**
+  - *Volley:* Der Ball steigt kurz auf.
+  - *Smash:* Und schlägt flach über das Netz ein.
+- **Ice Cream:** Drei Kugeln, der Held bekommt eine kalte Nase.
+- **Belly Flop:** Der Boden bebt, Wasser und Eis spritzen bis an den Rand.
+- **Towel Snap:** Ein Handtuch knallt wie eine Peitsche.
+
+**Synergien**
+
+- Towel Snap + Snow Load: Das Handtuch macht langsam, die Ladung trifft härter
+- Belly Flop + Soup to Go: Nach dem Platscher schützt die Suppe
+
+### Area: The Last of July
+
+Ein Strandbad, in dem die Zeit am letzten Julitag steht.
+
+| Gegner | Werte | Skills | Trick |
+|---|---|---|---|
+| **Beach Ball**<br>Ein Wasserball, der den Boden nie ganz berührt | 115 Leben<br>30 % Power<br>0,45 s Pause | Volley, Kick | Unterbricht gern |
+| Boss: **The Lifeguard**<br>Ein Seehund auf einem Hochsitz | 265 Leben<br>44 % Power<br>0,4 s Pause | Blade, Belly Flop, Towel Snap | Nach jedem Pfiff gehört die Reihe dem anderen |
+
+## Kitchen
+
+**Warm und schwer: heilen, abwarten, und dann die Pfanne.**
+
+Farben: `#F09A48` `#FFF0C8` `#5C7CA8` `#20202C`
+
+| Skill | Slot | Zeit, Kraft | Text im Spiel |
+|---|---|---|---|
+| **Ladle** | 1 Auto<br>Einzeln | 0,65 s<br>Kraft +1 | One whack with the ladle for 8.<br>*Link: A burning foe takes 3 more.* |
+| **Second Helping** | 2 Heilung<br>Einzeln | 1 s<br>Kraft −2<br>CD 12 s | Heal 24.<br>*Next: A hit heals 9.* |
+| **Cast Iron** | 3/4 Frei<br>Einzeln | 1,2 s<br>Kraft −5 | Hit for 27 and crack its armour.<br>*Next: A hit adds 2 Burn.* |
+| **Pot Lid** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −1<br>CD 8 s | Shield 12 at once.<br>*Next: A hit does 5 more.* |
+| **Leftovers** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −2<br>CD 10 s | Gain 2 Rage.<br>*This fight: Heals 3 every 4 seconds.* |
+
+**Was man beim Treffer sieht**
+
+- **Ladle:** Die Kelle trifft mit einem hellen Klang, ein Tropfen Suppe spritzt.
+- **Second Helping:** Eine zweite Schüssel dampft in den Händen, warmes Licht steigt auf.
+- **Cast Iron:** Eine schwere Pfanne kracht herunter, der Boden bebt, am Rand glüht sie nach.
+- **Pot Lid:** Ein Topfdeckel schnellt vor die beiden und klingt nach.
+- **Leftovers:** Ein Bissen aus der Dose, die Augen leuchten.
+
+**Synergien**
+
+- Cast Iron + Ladle: Die Pfanne lässt Glut zurück, und die Kelle trifft sie härter
+- Ladle + Ember Fists: Jede Quelle für Burn macht die Kelle stärker
+
+### Area: Crumbly Corner
+
+Ein Haus mit zwei Türen und einer Backstube, warmes Licht, blauer Regen davor.
+
+| Gegner | Werte | Skills | Trick |
+|---|---|---|---|
+| **Dumpling**<br>Ein zugedrehter Teigbeutel mit zwei Augen | 125 Leben<br>30 % Power<br>0,6 s Pause | Blade, Second Helping | Heilt sich: den großen Zug für danach sparen |
+| **Whisk**<br>Ein Stiel mit bauchigem Drahtkopf, der nie stillsteht | 110 Leben<br>30 % Power<br>0,4 s Pause | Quick Jab, Kick | Viele schnelle Züge: rechtzeitig den Schild |
+| Boss: **The Old Oven**<br>Breit, auf vier kurzen Beinen, die Klappe ist sein Mund | 285 Leben<br>37 % Power<br>0,45 s Pause | Ladle, Cast Iron, Pot Lid | Wird jede Sekunde heißer, bei offener Klappe kühlt ihn jeder Zug |
+
+## Crystal
+
+**Ein Riss, ein Nachklang: kleine Züge bereiten den nächsten vor.**
+
+Farben: `#9C7CE0` `#C8FFF4` `#38B0A8` `#181430`
+
+| Skill | Slot | Zeit, Kraft | Text im Spiel |
+|---|---|---|---|
+| **Chisel** | 1 Auto<br>2er-Combo | 0,5 / 0,8 s<br>Kraft +1 / +1 | A tap for 5 and a blow for 10.<br>*Link: A cracked foe takes 3 more.* |
+| **Salt Bath** | 2 Heilung<br>Einzeln | 0,9 s<br>Kraft −2<br>CD 10 s | Heal 25.<br>*Next: A hit slows the foe for 3 seconds.* |
+| **Geode** | 3/4 Frei<br>Einzeln | 1 s<br>Kraft −4 | Throw it at the foe for 17.<br>*Next: It opens: a hit does 14 more.* |
+| **Tuning Fork** | 3/4 Frei<br>Einzeln | 0,4 s<br>Kraft −1<br>CD 4 s | Hit for 11 and crack its armour.<br>*Link: A slowed foe takes 6 more.*<br>*Next: Any other skill gives 2 energy.* |
+| **Call Back** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −3<br>CD 10 s | Shield 8 at once.<br>*This fight: An early finish hits for 3.* |
+
+**Was man beim Treffer sieht**
+
+- **Chisel**
+  - *Chisel:* Ein kurzer Schlag, ein Splitter springt ab.
+  - *Split:* Der zweite Schlag spaltet, Splitter fliegen im Bogen.
+- **Salt Bath:** Weiße Kristalle steigen wie Blasen um die beiden auf.
+- **Geode:** Eine graue Kugel trifft und bekommt einen leuchtenden Riss.
+- **Tuning Fork:** Die Gabel summt, Ringe laufen durch den Gegner.
+- **Call Back:** Ein Ruf läuft als Ring um die beiden und bleibt dort.
+
+**Synergien**
+
+- Salt Bath + Tuning Fork: Wer langsam ist, hört die Gabel besser
+- Chisel + Heavy Swing: Risse machen den zweiten Schlag härter
+
+### Area: Singing Caves
+
+Dunkles Violett und Türkis, Kristalle nur am Rand.
+
+| Gegner | Werte | Skills | Trick |
+|---|---|---|---|
+| **Glimmer**<br>Ein kantiger Stein mit winzigen Flügeln | 105 Leben<br>27 % Power<br>0,55 s Pause | Quick Jab, Geode | Sein großer Zug kommt früh: unterbrechen |
+| **Tuner Bat**<br>Hängt kopfüber, Ohren wie eine Stimmgabel | 120 Leben<br>27 % Power<br>0,55 s Pause | Blade | Stiehlt Energie: vorher ausgeben |
+| Boss: **The Echo**<br>Ein offener Mund aus Staubringen, zwei Ohren aus Kristall | 280 Leben<br>28 % Power<br>0,45 s Pause | Chisel, Tuning Fork | Der letzte Zug, den es hört, kommt schwächer zurück |
+
+## Shore
+
+**Ruhig und nass: heilen über Zeit, und dann kommt die Welle.**
+
+Farben: `#B7A6C4` `#F6F1E4` `#5E8FB0` `#26222E`
+
+| Skill | Slot | Zeit, Kraft | Text im Spiel |
+|---|---|---|---|
+| **Wet Slap** | 1 Auto<br>2er-Combo | 0,6 / 0,7 s<br>Kraft +1 / +1 | Two wet slaps, 7 and then 11. |
+| **Tea Break** | 2 Heilung<br>Einzeln | 0,8 s<br>Kraft −2<br>CD 9 s | Heal 16, then 2 HP each second for 5 seconds.<br>*Next: A hit gives 1 energy.* |
+| **High Wave** | 3/4 Frei<br>Einzeln | 1,1 s<br>Kraft −5 | A wave breaks for 29.<br>*Next: It runs back: a hit does 10 more.* |
+| **Sand Wall** | 3/4 Frei<br>Einzeln | 0,5 s<br>Kraft −3<br>CD 9 s | Shield 20.<br>*Next: Any other skill gives you Shield 6.* |
+| **Driftwood** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −2<br>CD 10 s | Shield 8. Regen for 4 seconds.<br>*Next: A hit does 5 more.* |
+| **Undertow** | 3/4 Frei<br>Einzeln | 0,4 s<br>Kraft −2<br>CD 5 s | Hit for 12. Slow for 3 seconds.<br>*Link: With Regen on you, 6 more damage.*<br>*Next: A hit gives 1 energy.* |
+
+**Was man beim Treffer sieht**
+
+- **Wet Slap**
+  - *Wet Slap:* Ein nasses Tuch klatscht auf den Gegner, Tropfen fliegen.
+  - *Back Again:* Das Tuch kommt von der anderen Seite zurück und klatscht lauter.
+- **Tea Break:** Eine Tasse dampft in den Händen, danach steigt jede Sekunde ein grüner Tropfen auf.
+- **High Wave:** Eine Welle aus Tuschelinien bäumt sich auf, bricht über den Gegner und läuft zurück.
+- **Sand Wall:** Eine Mauer aus nassem Sand mit Zinnen wächst vor den beiden hoch.
+- **Driftwood:** Ein Stück Treibholz schiebt sich davor, ein grünes Blatt sitzt noch daran.
+- **Undertow:** Das Wasser zieht dem Gegner die Füße weg.
+
+**Synergien**
+
+- Undertow + Tea Break: Die Teepause bringt Regen, und damit zieht der Sog härter
+- Driftwood + Old Oak: Jede Quelle für Regen macht die Eiche stärker
+
+### Area: The White Beach
+
+Papier mit dünnen Tuschelinien, warmweiß, ohne Himmel und ohne Schatten.
+
+| Gegner | Werte | Skills | Trick |
+|---|---|---|---|
+| **Drip**<br>Ein Wassertropfen, der sich mit beiden Händen an einem Faden festhält | 105 Leben<br>36 % Power<br>0,5 s Pause | Blade, Tea Break | Heilt sich: den großen Zug bereithalten |
+| **Raincoat**<br>Ein leerer Regenmantel mit Kapuze über zwei Stiefeln | 130 Leben<br>36 % Power<br>0,65 s Pause | Quick Jab, Guard | Steht hinter einem Schild: warten, bis er weg ist |
+| Boss: **The Lighthouse Painter**<br>Ein geduckter Storch mit Eimer und Leiter, der sich selbst anstreicht | 275 Leben<br>46 % Power<br>0,45 s Pause | Wet Slap, High Wave | Nass heilt er sich, aber jeder Treffer färbt ab |
+
+## Paint
+
+**Genau und geduldig: grundieren, abkleben, dann der breite Strich.**
+
+Farben: `#A98BB6` `#FFE2B0` `#6E8C7C` `#26222E`
+
+| Skill | Slot | Zeit, Kraft | Text im Spiel |
+|---|---|---|---|
+| **Broad Brush** | 1 Auto<br>Einzeln | 0,7 s<br>Kraft +1 | One broad stroke for 9.<br>*Link: With Regen on you, 3 more damage.* |
+| **Touch Up** | 2 Heilung<br>Einzeln | 0,9 s<br>Kraft −2<br>CD 11 s | Heal 21.<br>*This fight: An early finish gives Shield 3, once a second.* |
+| **Forty Tins** | 3/4 Frei<br>Einzeln | 1,2 s<br>Kraft −5 | Forty tins fall for 24. Slow for 3 seconds.<br>*Next: A hit gives Regen for 3 seconds.* |
+| **Primer** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −2<br>CD 9 s | Shield 12.<br>*Next: A hit does 7 more.* |
+| **Masking Tape** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −3<br>CD 9 s | Interrupts.<br>*Next: A hit gives you Shield 8.* |
+| **Palette Knife** | 3/4 Frei<br>Einzeln | 0,5 s<br>Kraft −2<br>CD 4 s | Hit for 13.<br>*Link: A slowed foe takes 6 more.*<br>*Next: Any other skill gives 1 energy.* |
+
+**Was man beim Treffer sieht**
+
+- **Broad Brush:** Ein breiter Pinsel zieht einen dicken Strich über den Gegner.
+- **Touch Up:** Ein kleiner Pinsel bessert die Schrammen aus, danach glänzt der Umriss.
+- **Forty Tins:** Ein Turm aus Farbdosen kippt um und rollt über den Gegner.
+- **Primer:** Eine helle Grundierung legt sich über die beiden.
+- **Masking Tape:** Ein Streifen Klebeband hält fest, was der Gegner gerade tut.
+- **Palette Knife:** Eine biegsame Klinge schabt einmal quer.
+
+**Synergien**
+
+- Palette Knife + Forty Tins: Die Dosen machen langsam, und das Messer trifft Langsame härter
+- Broad Brush + Tea Break: Mit Regen wird der Pinsel stärker
+
+### Area: Almost Town
+
+Alles in stumpfem Pflaumengrau, nur die Fenster leuchten warm.
+
+| Gegner | Werte | Skills | Trick |
+|---|---|---|---|
+| **Paint Pot**<br>Ein Eimer mit Henkel, aus dem ein Pinsel ragt | 135 Leben<br>35 % Power<br>0,6 s Pause | Broad Brush, Forty Tins | Der große Zug macht langsam: unterbrechen |
+| Boss: **The Flag Bearer**<br>Ein senkrechter Flamingo auf einem Bein unter einer zu großen Fahne | 275 Leben<br>42 % Power<br>0,45 s Pause | Broad Brush, Forty Tins, Primer | Oben heilt die Fahne ihn, ein großer Zug senkt sie |
+
 ## Balance
 
 Rechengröße: 1 Punkt = 1 Schaden. Ein Skill darf wert sein:
@@ -896,6 +1270,16 @@ Geordnet nach neuen Regeln: Jedes Set braucht möglichst wenig, was der Code noc
 | 14 | **Survey**<br>The Clean Square, Rang 8, 10 Ebenen | nichts | Vierter Akt, erstes Gebiet: nur Daten. |
 | 15 | **Paint**<br>Grey Alley, Rang 8, 10 Ebenen | nichts | Vierter Akt, zweites Gebiet: nur Daten. |
 | 16 | **Office**<br>Room 101, Rang 8, 10 Ebenen | nichts | Vierter Akt, drittes Gebiet: nur Daten. |
+| 17 | **Parcels**<br>The Moon Aisle, Rang 13, 6 Ebenen | nichts | Fünfter Akt, erstes Gebiet: nur Daten. |
+| 18 | **Night Mail**<br>The Dream Aisle, Rang 13, 6 Ebenen | nichts | Fünfter Akt, zweites Gebiet: nur Daten. |
+| 19 | **Sea Freight**<br>The Sea Cellar, Rang 13, 5 Ebenen | nichts | Fünfter Akt, drittes Gebiet: nur Daten. |
+| 20 | **Hundred Doors**<br>Doorstep Pass, Rang 15, 5 Ebenen | nichts | Sechster Akt, erstes Gebiet: nur Daten. |
+| 21 | **Carrot Trade**<br>Carrot Market, Rang 15, 5 Ebenen | nichts | Sechster Akt, zweites Gebiet: nur Daten. |
+| 22 | **Last Swim**<br>The Last of July, Rang 15, 5 Ebenen | nichts | Sechster Akt, drittes Gebiet: nur Daten. |
+| 23 | **Kitchen**<br>Crumbly Corner, Rang 16, 10 Ebenen | nichts | Siebter Akt: nur Daten. |
+| 24 | **Crystal**<br>Singing Caves, Rang 16, 10 Ebenen | nichts | Achter Akt: nur Daten. |
+| 25 | **Shore**<br>The White Beach, Rang 17, 10 Ebenen | nichts | Neunter Akt, erstes Gebiet: nur Daten. |
+| 26 | **Paint**<br>Almost Town, Rang 17, 10 Ebenen | nichts | Neunter Akt, zweites Gebiet: nur Daten. |
 
 ## Noch offen
 

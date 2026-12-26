@@ -302,7 +302,7 @@ class Canvas:
                     if glows[y, x] or 0 <= X < w and 0 <= Y < h and glows[Y, X]: continue
                     if 0 <= X < w and 0 <= Y < h and MM[Y, X] >= 0 and P[Y, X] != P[y, x] and zmean[Y, X] - zmean[y, x] > 1.6:
                         k = 0 if crisp and zmean[Y, X] - zmean[y, x] > 2.6 else max(0, min(k, 2) - 1); break
-                img[y, x] = (*paint.get((y, x), ramp[k]), 255)
+                img[y, x] = (*paint.get((y, x), ramp[min(k, len(ramp) - 1)]), 255)
         if ember is not None:  # in three steps, so that it stays pixel art
             spill = np.maximum(gaussian_filter(glows * 1., 1.6) * 1.9, gaussian_filter(glows * 1., 5) * 1.5)
             foot = np.clip(1 - (h - self.oy - np.arange(h)) / 46, 0, 1)[:, None]

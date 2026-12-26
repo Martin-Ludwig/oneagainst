@@ -107,7 +107,7 @@ def machine_arm(s):
 
 def dress(s):
     c, p = s.c, s.p; worn = p.get('worn')
-    cape(s)
+    if not p.get('plain'): cape(s)
     if worn: shield(s, s.at((-6.8, 7.4, .5)), 8, back=True)
     s.legs('pants', 'boot', 'dark', high=.42)
     court = p.get('court')
@@ -137,7 +137,7 @@ def dress(s):
         g = left + V(1, 1, 1); c.tube([g + V(-1.4, -3, 0), g + V(3.4, 7, 0)], [1.3], 'steel')
         for z in (-1, 1): c.tube([g + V(3.4, 7, 0), g + V(4 + 2.2 * z, 10.4 - 1.0 * z, 0)], [1.6], 'steel')
     q, d = machine_arm(s); s.off = s.tip = s.fist; s.hilt = q(4)
-    c.blob(s.neck + s.T @ V(-.4, -1.0, 0), (6.6, 2.8, 7.2), 'scarf', R=s.T); c.blob(s.neck + s.T @ V(5.4, -1.6, 2.2), 1.9, 'trim')
+    if not p.get('plain'): c.blob(s.neck + s.T @ V(-.4, -1.0, 0), (6.6, 2.8, 7.2), 'scarf', R=s.T); c.blob(s.neck + s.T @ V(5.4, -1.6, 2.2), 1.9, 'trim')
     h = s.skull(); Hd = s.Hd; w = np.sin(p['wind'] * 2 * np.pi)
     c.tube([h((-7, 6, 0)), h((-13, 9.6 + w * .4, 0)), h((-19, 5 + w, 0)), h((-22, -3 + w * 1.8, 0))], [3.6, 5.2, 4.4, .8], 'hair')       # ponytail
     c.blob(h((-8.6, 7.2, 0)), 3.0, 'teal')
@@ -153,6 +153,7 @@ def draw(p): return rig.render(p, BUILD, MATS, dress)
 def draw_vest(p): return rig.render(p | dict(vest=True), BUILD, VEST, dress)
 def draw_cave(p): return rig.render(p | dict(vest=True, cave=True), BUILD, VEST | {'silk': (R('44388c', '6c68c0', '94a8e0', 'b8e8ec', 'f4ffff'), .6, .1)}, dress)
 def draw_court(p): return rig.render(p | dict(court=True), BUILD, COURT, dress)
+def draw_plain(p): return rig.render(p | dict(court=True, plain=True), BUILD, COURT, dress)      # her red cloth is on his scarf now
 
 
 IDLE = pose(handR=(9.5, 22.5, 13), handL=(22, 30, -6), footR=(-7.5, 0, 4.5), footL=(7, 0, -4), elbowR=(-1, -.2, .6))

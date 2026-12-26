@@ -10,7 +10,7 @@ import (
 
 // goalAreas are all places with challenges, listed or not.
 func goalAreas() []Area {
-	return append(slices.Clone(Areas), firstLight, goodNight)
+	return append(slices.Clone(Areas), firstLight, goodNight, twoSkies)
 }
 
 func TestChallengesAreWellFormed(t *testing.T) {
@@ -19,11 +19,20 @@ func TestChallengesAreWellFormed(t *testing.T) {
 			t.Errorf("%s has %d challenges, the briefing shows 5", a.Place, len(a.Challenges))
 		}
 		first := "Beat the " + strings.TrimPrefix(a.Boss.Name, "The ")
-		if a.Duel || strings.HasPrefix(a.Boss.Name, "Miss ") { // a name of its own
+		if a.Duel || strings.HasPrefix(a.Boss.Name, "Miss ") || strings.HasPrefix(a.Boss.Name, "Sir ") { // a name of its own
 			first = "Beat " + a.Boss.Name
 		}
 		if a.Hall {
 			first = "Put " + a.Boss.Name + " to sleep"
+		}
+		if a.Lid {
+			first = "Shut the lid" // she cannot be beaten
+		}
+		if a.ID == "shore" {
+			first = "Beat the Painter" // the whole name is too long for the briefing
+		}
+		if a.ID == twoSkies.ID {
+			first = "Calm Old Blue down" // nobody beats a sky
 		}
 		if a.Challenges[0].Goal.Text != first {
 			t.Errorf("%s: %q, but the boss is %s", a.Place, a.Challenges[0].Goal.Text, a.Boss.Name)
@@ -241,6 +250,18 @@ func TestChallengesAreFair(t *testing.T) {
 		{"hush", "almost", defaultLoadout, nil, 25},
 		{"hush", "noheal", Loadout{"wild_claw", "basic_breather", "wild_croc", "basic_kick"}, []func(*Run){noHeal}, 10},
 		{"hush", "time", defaultLoadout, nil, 10},
+		{"shore", "dry", defaultLoadout, nil, 10},
+		{"shore", "perfects", defaultLoadout, nil, 5},
+		{"shore", "healthy", defaultLoadout, nil, 10},
+		{"shore", "time", defaultLoadout, nil, 5},
+		{"paint", "flag", defaultLoadout, nil, 10},
+		{"paint", "perfects", defaultLoadout, nil, 5},
+		{"paint", "unhurt", Loadout{"clock_gears", "wild_bear", "basic_heavy", "clock_shell"}, nil, 10},
+		{"paint", "stops", Loadout{"basic_jab", "basic_breather", "basic_poison", "basic_kick"}, nil, 10},
+		{"skies", "waves", defaultLoadout, nil, 15},
+		{"skies", "noheal", Loadout{"wild_claw", "basic_breather", "wild_croc", "basic_kick"}, []func(*Run){noHeal}, 5},
+		{"skies", "healthy", defaultLoadout, nil, 5},
+		{"skies", "time", defaultLoadout, nil, 5},
 	} {
 		t.Run(c.area+"/"+c.key, func(t *testing.T) {
 			t.Parallel()

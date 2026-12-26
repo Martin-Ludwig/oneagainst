@@ -134,4 +134,5 @@ def paint(open_way=True, oven=False, echo=False, picnic=0):
     return s.a
 
 
-FINDS = dict(holder=(['.ooooooo.', 'occccccco', 'ocscscsco', 'occccccco', 'ocscscsbo', 'occcccbbo', 'ocscsbbbo', '.oooooo..'], 88, 124), cloth=(['..oooooo.', '.ossssslo', 'osslssso.', 'osssslso.', '.oslsssso', '..osssslo', '...ooooo.'], 214, 96))
+# Two signs at one door. Where one can listen, the game draws the rings.
+FINDS = dict(signs=("...oooooooo...", "..oPPPkPPPPo..", ".oPPkkkPPPPo..", "..oPPPkPPPPo..", "...ooooooooo..", "...ooooooooo..", "..oFFFFkFFFFo.", "..oFFFkkkFFFo.", "...ooooooooo..", ".....obbo.....", "......oo......"))

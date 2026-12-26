@@ -40,6 +40,18 @@ type EnemyKind struct {
 	mimics    bool        // for a boss: it knows the skill that hurt it last, and hides what it loads once half of its HP is gone
 	files     bool        // for a boss: it puts its debuffs into a cabinet
 	stamps    stampPlan   // for a boss: its own rules instead of those of the area
+	wraps     bool        // for a boss: it has layers of paper around it
+	counts    bool        // for a boss: it counts all moves, see Herd
+	sits      bool        // for a boss: it is hard to hurt as long as it sits
+	heaps     bool        // for a boss: it heaps up snow
+	nibbles   bool        // for a boss: it has carrots in its coat
+	whistles  bool        // for a boss: it says whose turn it is
+	knits     bool        // for a boss: its shield grows, and may become a scarf
+	heats     bool        // for a boss: it gets hotter all the time, see Oven
+	echoes    bool        // for a boss: it gives back what it hears, see Ears
+	paints    bool        // for a boss: it paints itself, see Paint
+	flies     bool        // for a boss: a flag flies over it, see Flag
+	sloshes   bool        // for a boss: waves come out of it, see Slosh
 	answer    *Skill      // for a boss: what it answers a big move of the hero with, unless it loads one itself
 }
 

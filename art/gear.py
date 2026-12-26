@@ -25,6 +25,12 @@ GEMS = {'amber': ramp('7a3208', 'c8641a', 'ffa437', 'ffd070', 'fff3c4'), 'ruby':
         'aqua': ramp('14506c', '2c98b4', '68dce0', 'b8f8f4', 'ffffff'), 'topaz': ramp('7c4c0c', 'd09418', 'ffdc3c', 'fff4a0', 'ffffff'),
         'chalk': ramp('6c7088', 'a8b0c0', 'dce4ec', 'f8fcff', 'ffffff'), 'carnelian': ramp('5c1814', 'a83420', 'e46838', 'ffa468', 'ffe0c0'),
         'slate': ramp('141c2c', '2c3c54', '50688c', '88a4c4', 'd4e8f8'),
+        'selenite': ramp('585070', '9890b0', 'd8d0e4', 'fcf4e4', 'ffffff'), 'lapis': ramp('0c1448', '1c3088', '3450c8', '7088ec', 'ffe08c'),
+        'pearl': ramp('78607c', 'b8a0b0', 'e8d4d8', 'e0f4f0', 'ffffff'),
+        'crystal': ramp('5878a8', '94bcdc', 'd4f0fc', 'ffffff', 'ffffff'), 'coral': ramp('7c2418', 'c84c28', 'f8844c', 'ffb888', 'fff0e0'),
+        'citrine': ramp('705010', 'b8941c', 'f0dc50', 'fcf8a4', 'ffffff'),
+        'sunstone': ramp('5c1c3c', 'c84c5c', 'ff9c58', 'ffe088', 'ffffff'), 'agate': ramp('402c5c', '8c5c94', 'f0dce8', '94c4c8', 'fffcf4'),
+        'quartz': ramp('6c6474', 'b4a8ac', 'ece4dc', 'fffcf4', 'ffffff'), 'tanzanite': ramp('2c2054', '5444a0', '7c70d4', 'b8a4ec', 'f0ecff'),
         'none': ramp('1c1626', '282036', '342a46', '443858', '5a4c70')}
 MATS = dict(champion.MATS, groove=(ramp('2c3454', '4c5a80', '7484a8'), .2), silver=(ramp('3c3a54', '6a6a8a', 'a4a6c0', 'd8dae6', 'ffffff'), .6),
             leather=(ramp('2c1620', '56282c', '8a4634', 'b86c44', 'e0a068'), .2), cloth=(ramp('161c40', '243666', '34568f', '4f84ba', '94c8e2'), .15))

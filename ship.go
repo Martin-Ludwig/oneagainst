@@ -39,8 +39,19 @@ func (h *hud) ship(g *core.Game, s *core.Ship, view *scene) {
 			h.shine(x+56, y+62, 130, 130, with(amber, 0.3))
 		}
 		h.partSign(p, part, x+56, y+110, 1)
-		h.text(part.Name, x+110, y+44, 2, 0, color)
-		h.text(word, x+110, y+66, 2, 0, how)
+		name := y + 44
+		if textWidth(part.Name, 2) > 88 {
+			name = y + 24
+		}
+		left := x + 102
+		for _, line := range lines(part.Name, 2, 88) { // a long word begins above the sign
+			left = min(left, x+190-textWidth(line, 2))
+		}
+		h.paragraph(part.Name, left, name, 2, 0, 88, color)
+		h.text(word, x+102, y+66, 2, 0, how)
+	}
+	if at := len(s.Parts) + 2; at < len(s.Buttons) && s.Buttons[at].Label == core.TextBowl {
+		h.bowl(s.Buttons[at])
 	}
 	h.tale(p, s.Focus)
 	h.action(s.Buttons[len(s.Parts)].Label, s.Buttons[len(s.Parts)].Area, true)
