@@ -121,6 +121,23 @@ def wrap(s, mat='scarf', r=(6.0, 6.6), rows=((-2.0, 1.9, -1.3, .4), (-.2, 1.7, -
         s.c.tube(pts, [thick * (1 + .13 * np.sin(q * 5 + i * 2)) for q in a], mat)
 
 
+def coat(s, fl):
+    c, p = s.c, s.p; g = 30; long = -9 - p.get('long', 0); P = s.lathe([(long, 9.0 + 2 * fl, 9.4 + fl, -2.2 - 2.4 * fl), (-4.4, 7.4 + fl, 7.9, -1.2 - fl), (0, 6.0, 6.7, -.4), (3.0, 5.0, 5.2, -.1), (7.2, 5.4, 5.9, .1), (11.6, 5.6, 6.7, .3), (14.0, 4.6, 5.8, .2), (15.4, 3.4, 3.8, .2)], 'coat', g + 6, 360 - g - 6, n=72, fold=0.)
+    for j in (0, -1): c.tube(P[:, j][::2], [.42], 'trim', sides=8)
+    c.tube(P[0], [.45], 'trim', sides=8)
+    for sg in (-1, 1):                                                                       # lapels and buttons
+        c.poly([s.at(v) for v in ((5.2, 13.6, 2.0 * sg), (5.9, 11.6, 5.0 * sg), (6.3, 8.6, 3.4 * sg), (5.7, 5.6, 2.9 * sg))], 'lapel')
+        for y in (4.8, 6.9): c.blob(s.at((5.0, y, 3.9 * sg)), .62, 'trim')
+
+
+def jersey(s):
+    """What Tau wears since Low Tide: a jersey with a wide stripe round the chest and a short hem."""
+    s.lathe([(-1.6, 6.5, 7.3, -.3), (.4, 5.9, 6.5, -.1), (2.6, 5.0, 5.2, 0), (7.2, 5.4, 5.9, .1), (11.6, 5.6, 6.7, .3), (14.0, 4.6, 5.8, .2), (15.4, 3.4, 3.8, .2)], 'coat', fold=.02)
+    for y, r, mat in ((8.2, (5.62, 6.22), 'stripe'), (-1.4, (6.55, 7.35), 'trim')):
+        a = np.linspace(0, 2 * np.pi, 48); h = 1.5 if mat == 'stripe' else .35; x = .15 if mat == 'stripe' else -.3
+        s.c.surface([[s.at((x + r[0] * np.cos(t), y + v, r[1] * np.sin(t))) for t in a] for v in np.linspace(-h, h, 5)], mat)
+
+
 def tau_dress(s):
     c, p = s.c, s.p; w = p['wind'] * 2 * np.pi; fl = p['flare']; s.sunny = p.get('sunny', 1); c.mats.update(FACE)
     # two ends of the scarf fly behind him
@@ -132,20 +149,18 @@ def tau_dress(s):
     s.lathe([(-1.5, 3.6, 3.6, 0), (1.5, 4.3, 4.3, 0), (7, 4.7, 5.1, .2), (11.5, 4.9, 5.9, .4), (14, 3.8, 5.0, .4), (15.6, 2.4, 2.6, .5)], 'shirt')
     s.lathe([(-3.0, 3.4, 4.2, -.1), (0, 4.5, 4.6, 0), (2.2, 4.4, 4.45, 0)], 'pants', new=False)
     s.lathe([(1.2, 4.75, 4.75, 0), (2.4, 4.95, 4.95, 0), (3.5, 4.75, 4.75, 0)], 'grip'); c.hull(s.at((5.1, 2.4, 0)), slab(.5, 1.5, 1.6, .5), 'trim', R=s.Tw); c.hull(s.at((5.5, 2.4, 0)), slab(.35, .8, .9, .3), 'grip', R=s.Tw)
-    g = 30; long = -9 - p.get('long', 0); P = s.lathe([(long, 9.0 + 2 * fl, 9.4 + fl, -2.2 - 2.4 * fl), (-4.4, 7.4 + fl, 7.9, -1.2 - fl), (0, 6.0, 6.7, -.4), (3.0, 5.0, 5.2, -.1), (7.2, 5.4, 5.9, .1), (11.6, 5.6, 6.7, .3), (14.0, 4.6, 5.8, .2), (15.4, 3.4, 3.8, .2)], 'coat', g + 6, 360 - g - 6, n=72, fold=0.)
-    for j in (0, -1): c.tube(P[:, j][::2], [.42], 'trim', sides=8)
-    c.tube(P[0], [.45], 'trim', sides=8)
-    for sg in (-1, 1):                                                                       # lapels and buttons
-        c.poly([s.at(v) for v in ((5.2, 13.6, 2.0 * sg), (5.9, 11.6, 5.0 * sg), (6.3, 8.6, 3.4 * sg), (5.7, 5.6, 2.9 * sg))], 'lapel')
-        for y in (4.8, 6.9): c.blob(s.at((5.0, y, 3.9 * sg)), .62, 'trim')
+    low = p.get('low')
+    if low: jersey(s)
+    else: coat(s, fl)
     left, dl = s.sleeve(-1, 'coat', 'skin', 'shirt'); right, dr = s.sleeve(1, 'coat', 'skin', 'shirt')
     s.off = s.hilt = s.tip = right
     hold = p.get('hold', 'both')
     if hold in ('both', 'gun'): hero.pistol(s, left + V(1.2, 0, 0) * .6, p['aim']); u = rot('z', p['aim']) @ V(.25, 1, 0); s.hand(left - dl * .8, rot('z', p['aim']) @ V(1, 0, 0), u, -1, curl=1.0, k=1.2)
     else: s.hand(left, p.get('dirL', dl), p.get('upL', (0, 0, 1) if abs(dl[2]) < .7 else (0, 1, 0)), -1, curl=p.get('curlL', .35), spread=p.get('spreadL', 0), thumb=p.get('thumbL', .5))
-    if hold in ('both', 'dagger'): B = rot('z', p['blade'][1]); hero.dagger(s, right, p['blade'][1]); s.hand(right - B @ V(0, 0, 0), B @ V(0, -1, 0) if p['blade'][1] > -100 else B @ V(0, 1, 0), B @ V(1, 0, 0), 1, curl=1.0)
+    if hold in ('both', 'dagger'): B = rot('z', p['blade'][1]); (hero.brush if low == 'court' else hero.dagger)(s, right, p['blade'][1]); s.hand(right - B @ V(0, 0, 0), B @ V(0, -1, 0) if p['blade'][1] > -100 else B @ V(0, 1, 0), B @ V(1, 0, 0), 1, curl=1.0)
     else: s.hand(right, p.get('dirR', dr), p.get('upR', (0, 0, -1) if abs(dr[2]) < .7 else (0, 1, 0)), 1, curl=p.get('curlR', .35), spread=p.get('spreadR', 0), thumb=p.get('thumbR', .5))
     c.tube([s.at((.6, 13.6, 0)), s.neck + s.U @ V(.8, 5, 0)], [3.0, 2.8], 'skin'); wrap(s)
+    if low: c.tube([s.neck + s.T @ around(q, -2.9, (7.5, 8.2), .4, -1.4) for q in np.linspace(0, 2 * np.pi, 48)], [.5], 'salt')     # the sea left a hem
     # head
     s.skull_(size=(7.5, 7.9, 7.2), jaw=.24, chin=1.0); h = s.h; k = p.get('eye', {})
     for sg in (-1, 1): s.eye(25 * sg, -3, sg, 'iris', '_ink', 'hair', **({'thick': .7, 'open_': .86 if p['eyes'] == 'open' else .7 if p['eyes'] == 'fierce' else .1, 'angry': .8 if p['eyes'] == 'fierce' else .12} | k))
@@ -193,6 +208,17 @@ def hair_strip(s, pts, w0, mat='hair', lift=0., new=True):
     s.c.tube([s.h(V(*q)) for q in pts], w0, mat, curve=True, new=new, sides=14)
 
 
+def suit(s, fl):
+    """The suit that Riva borrowed from a doorman: wide lapels, two rows of buttons and a teal tie."""
+    c = s.c; P = s.lathe([(-6.6, 7.0 + fl, 7.6, -.6), (-2.4, 5.9, 6.5, -.3), (1.6, 4.9, 5.2, 0), (5, 4.8, 5.0, .1), (8.6, 5.6, 5.7, .5), (11.6, 5.1, 6.1, .3), (13.6, 3.9, 5.2, .3), (15, 2.7, 3.2, .4)], 'suit', 14, 346, n=60)
+    for y0, y1, n in ((2.6, 8, 1.4), (8, 13.2, 3.2)): c.poly([s.at(v) for v in ((5.15, y0, n - .8), (6.35 if y1 < 9 else 5.5, y1, n), (6.35 if y1 < 9 else 5.5, y1, -n), (5.15, y0, .8 - n))], 'shirt')
+    c.tube([s.at((6.0, 12.4, 0)), s.at((6.75, 8.4, .2)), s.at((5.7, 3.4, .3))], [.8, 1.35, .5], 'tie', curve=True)
+    for sg in (-1, 1):
+        c.poly([s.at(v) for v in ((5.0, 13.4, 1.8 * sg), (5.9, 11.0, 4.6 * sg), (6.5, 7.8, 3.6 * sg), (5.4, 3.6, 1.0 * sg))], 'suit')
+        for y in (-.6, 2.6): c.blob(s.at((5.6 if y < 0 else 5.2, y, 2.9 * sg)), .55, 'trim')
+    c.tube(P[0], [.35], 'suit', sides=8)
+
+
 def riva_dress(s):
     c, p = s.c, s.p; w = p['wind'] * 2 * np.pi; fl = p['flare']; worn = p.get('worn'); s.sunny = p.get('sunny', 1); c.mats.update(FACE)
     # cape
@@ -206,10 +232,13 @@ def riva_dress(s):
     s.limbs('pants', 'boot', 'dark', 'grip', high=.42, knee='dark')
     s.lathe([(-3.0, 3.6, 4.4, -.1), (0, 4.7, 5.0, 0), (3, 4.2, 4.2, 0)], 'pants', new=False); s.lathe([(1.0, 4.2, 4.2, 0), (5, 4.0, 4.1, .1), (8.6, 5.0, 5.0, .5), (11.4, 4.6, 5.4, .3), (13.4, 3.4, 4.6, .3), (15, 2.1, 2.2, .4)], 'shirt')
     s.lathe([(1.4, 4.7, 4.7, 0), (2.4, 4.9, 4.9, 0), (3.4, 4.6, 4.6, 0)], 'grip'); c.hull(s.at((4.9, 2.4, 0)), slab(.5, 1.3, 1.5, .4), 'trim', R=s.Tw)
-    s.lathe([(3.0, 4.5, 4.4, .1), (6, 4.45, 4.5, .3), (9.2, 5.2, 5.2, .6)], 'pants', -46, 46, n=26)
-    for z in (3.0, -3.0): c.tube([s.at((5.2, 9.2, z)), s.at((4.6, 12.4, z * 1.1)), s.at((1.5, 14.4, z * 1.2)), s.at((-3.4, 12.5, z * 1.1))], [.85], 'pants', curve=True); c.blob(s.at((5.7, 8.9, z)), .75, 'trim')
-    c.hull(s.at((4.9, 6.2, 0)), slab(.4, 1.3, 1.9, .3), 'pants', R=s.Tw)
-    left, dl = s.sleeve(-1, 'shirt', 'skin', 'shirt', roll=.12)
+    court = p.get('court')
+    if court: suit(s, fl)
+    else: s.lathe([(3.0, 4.5, 4.4, .1), (6, 4.45, 4.5, .3), (9.2, 5.2, 5.2, .6)], 'pants', -46, 46, n=26)
+    for z in () if court else (3.0, -3.0): c.tube([s.at((5.2, 9.2, z)), s.at((4.6, 12.4, z * 1.1)), s.at((1.5, 14.4, z * 1.2)), s.at((-3.4, 12.5, z * 1.1))], [.85], 'pants', curve=True); c.blob(s.at((5.7, 8.9, z)), .75, 'trim')
+    if not court: c.hull(s.at((4.9, 6.2, 0)), slab(.4, 1.3, 1.9, .3), 'pants', R=s.Tw)
+    left, dl = s.sleeve(-1, 'suit' if court else 'shirt', 'skin', 'shirt', roll=.74 if court else .12)
+    if court: c.hull(s.sh[-1] + s.Tw @ V(0, 1.0, -.6), slab(3.9, 2.0, 4.2, 1.3), 'suit', R=s.Tw)                 # shoulders of somebody else
     if not worn: partner.shield(s, left + s.T @ V(2.4, 0, 1.0), p.get('shield_turn', -12)); s.hand(left, V(0, 0, 1), V(0, 1, 0), -1)
     elif p.get('bowl'): bowl(s, V(*p['bowl_at']) if 'bowl_at' in p else (left + s.hands[1]) / 2 + V(2.6, 1.0, 0)); s.hand(left, p.get('dirL', V(1, .1, .5)), p.get('upL', V(0, 1, .0)), -1, curl=.45, thumb=.2)
     else: s.hand(left, p.get('dirL', dl), p.get('upL', (0, 0, 1) if abs(dl[2]) < .7 else (0, 1, 0)), -1, curl=p.get('curlL', .4), spread=p.get('spreadL', 0), thumb=p.get('thumbL', .5))
