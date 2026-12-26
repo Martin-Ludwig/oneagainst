@@ -112,7 +112,7 @@ func newScene() *scene {
 		slash: loadTexture("slash", crisp), props: loadTexture("props", crisp),
 		figures: map[string]*figure{}, layers: map[string]*layers{},
 	}
-	s.pair.wears = "hero"
+	s.pair.his, s.pair.hers = "hero", "partner"
 	s.visit(home())
 	s.hero = actor{fig: s.figure("hero"), tint: rl.White, ring: ringOf("hero"), home: heroX, dir: 1, hp: 1}
 	s.pair.him, s.pair.her = s.figure("hero"), s.figure("partner")
@@ -133,7 +133,7 @@ func (s *scene) visit(area *core.Set) {
 	}
 	s.visits, s.here, s.fights = area, sceneryOf(area.Place), nil
 
-	stay := append(figuresOf(area), s.pair.wears, "partner")
+	stay := append(figuresOf(area), s.pair.his, s.pair.hers)
 	for name, f := range s.figures {
 		if !slices.Contains(stay, name) {
 			f.unload()

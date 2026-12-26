@@ -343,10 +343,10 @@ var Gems = []Gem{
 	{Set: setByID("forest"), Stone: "Moss Agate", Talk: "It was a pebble with a garden.", Text: "%d poison", Effect: Effect{Do: doApply, Status: Poison, Amount: 1, To: byFoe}},
 	{Set: setByID("earth"), Stone: "Flint", Talk: "It sparks when you are late.", Text: "Weak for %d seconds", Effect: Effect{Do: doApply, Status: Weak, Amount: 2, To: byFoe}},
 	{Set: setByID("frost"), Stone: "Aquamarine", Talk: "Hide it from the Admiral.", Text: "Slow for %d seconds", Effect: Effect{Do: doApply, Status: Slow, Amount: 2, To: byFoe}},
+	{Set: setByID("storm"), Stone: "Topaz", Talk: "It hums before it rains.", Text: "%d rage", Effect: Effect{Do: doApply, Status: Rage, Amount: 1, To: bySelf}},
 	{Set: setByID("square"), Stone: "Chalk", Talk: "It draws a line and then forgets it.", Text: "%d damage", Effect: Effect{Do: doDamage, Amount: 3}},
 	{Set: setByID("alley"), Stone: "Carnelian", Talk: "It was the last red one in stock.", Text: "%d Rage", Effect: Effect{Do: doApply, Status: Rage, Amount: 1, To: bySelf}},
 	{Set: setByID("office"), Stone: "Slate", Talk: "Every mistake wipes off.", Text: "Shake off %d debuffs", Effect: Effect{Do: doCleanse, Amount: 1}},
-	{Set: setByID("storm"), Stone: "Topaz", Talk: "It hums before it rains.", Text: "%d rage", Effect: Effect{Do: doApply, Status: Rage, Amount: 1, To: bySelf}},
 }
 
 // The rules of the bar combat.
@@ -1186,14 +1186,16 @@ var (
 	}}
 )
 
-// outfits are what Tau wears once a scene was told, the last one counts. Each has a
-// figure of its own.
+// outfits are what the two wear once a scene was told, the last one counts. Each has
+// a figure of its own.
 var outfits = []outfit{
 	{scene: "tucked", figure: "hero_dusk"},
 	{scene: "steps", figure: "hero_daybreak"},
 	{scene: "low", figure: "hero_low"},
 	{scene: "bench", figure: "hero_splinter"},
 	{scene: "chairs", figure: "hero_salt"},
+	{scene: "case", figure: "partner_court", hers: true},
+	{scene: "tipped", figure: "hero_brush"},
 }
 
 // duskArrival is the first flight to Long Dusk.
