@@ -22,6 +22,8 @@ func tap(t *testing.T, g *Game, label string) {
 	switch s := g.Screen.(type) {
 	case *Map:
 		list = s.ButtonList
+	case *Chart:
+		list = s.ButtonList
 	case *Menu:
 		list = s.ButtonList
 	case *Run:
