@@ -96,3 +96,24 @@ func TestTheEchoHearsOnlySkills(t *testing.T) {
 		t.Error("a perfect is not heard")
 	}
 }
+
+// What waits for a heal is still there after the basic attack, which cannot use it.
+func TestTheBasicAttackWastesNoFollowUp(t *testing.T) {
+	for _, c := range []struct {
+		on   string
+		kept bool
+	}{{byHeal, true}, {byHit, false}} {
+		r := untouched(atMarrowBay(), bayAreas[1])
+		hero, foe := &r.Hero, &r.Enemy.Fighter
+		striker(r, Move{Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 1}}, Follow: &Follow{On: c.on, Effects: []Effect{{Do: doHeal, Amount: 5}}}})
+		strike(r, shoes, false)
+		hero.goOn(foe)
+		hero.Bar.Charged = hero.Bar.Time
+		if waits := hero.Follows(1, foe) != nil; waits != c.kept {
+			t.Errorf("%s: the heal would get it: %v", c.on, waits)
+		}
+		if hero.land(0, foe, false); hero.Waiting != nil != c.kept {
+			t.Errorf("%s: still there: %v", c.on, hero.Waiting != nil)
+		}
+	}
+}

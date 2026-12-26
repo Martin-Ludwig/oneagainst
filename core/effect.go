@@ -30,7 +30,7 @@ func (f *Fighter) holds(c Condition, foe *Fighter, early bool) bool {
 	case isHPBelow:
 		return who.HP*100 < who.MaxHP*c.Percent
 	case isFoeBigMove:
-		return foe.LoadsBig()
+		return foe.Swings() // nobody is caught by a basic attack that goes on by itself
 	case isEarly:
 		return early
 	case isEnergy:
@@ -191,7 +191,9 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 	if l.Missed {
 		l.Followed, l.Linked = nil, noStatus
 	}
-	f.leave(m, l.Missed)
+	if !f.Tireless || i > 0 || l.Followed != nil { // by itself it wastes nothing that waits for a skill
+		f.leave(m, l.Missed)
+	}
 	if !l.Missed {
 		l.TurnedOn = !chain.On && m.Skill.Lasting != nil
 		chain.turnOn()

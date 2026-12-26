@@ -10,7 +10,7 @@ import (
 
 const (
 	helperNeeds = 16 // points until somebody at the ring helps
-	teamNeeds   = 7 // the same where four take turns
+	teamNeeds   = 7  // the same where four take turns
 	dozeLasts   = 2 * time.Second
 	swiftLasts  = 5 * time.Second
 	HelpShown   = 700 * time.Millisecond

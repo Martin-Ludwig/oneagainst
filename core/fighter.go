@@ -255,8 +255,11 @@ func (f *Fighter) Ahead(i int) (energy int, chain Chain) {
 func (f *Fighter) Follows(i int, foe *Fighter) *Move {
 	from := f.Waiting
 	if f.finishes(i) {
-		if from = nil; f.Bar.Move.Follow != nil {
-			from = f.Bar.Move
+		switch m := f.Bar.Move; {
+		case m.Follow != nil:
+			from = m
+		case !f.Strikes() || f.follows(from, m, foe, true): // the basic attack only takes what suits it
+			from = nil
 		}
 	}
 	_, chain := f.Ahead(i)
