@@ -34,6 +34,9 @@ func TestChallengesAreWellFormed(t *testing.T) {
 		if a.ID == "picnic" {
 			first = "Beat King Ant" // too long as well
 		}
+		if a.ID == "post" {
+			first = "Beat Night Mail"
+		}
 		if a.ID == "house" {
 			first = "Beat Number 44"
 		}

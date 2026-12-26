@@ -75,6 +75,8 @@ func (s *scene) draw(hero, foe *core.Fighter, progress float32) {
 			}
 		}
 	})
+	s.drawHaste(&s.foe, foe)
+	s.drawHaste(&s.hero, hero)
 	switch {
 	case greets:
 		s.drawGreeting(s.greeting)
@@ -108,7 +110,9 @@ func (s *scene) draw(hero, foe *core.Fighter, progress float32) {
 	if s.foe.leaps() && !foe.Alive() {
 		s.drawTickets()
 	}
-	s.drawFlowers(&s.foe, foe)
+	if foe.Ends == nil { // the string has a bar for each end instead
+		s.drawFlowers(&s.foe, foe)
+	}
 	s.drawFlowers(&s.hero, hero)
 	s.drawTufts(land, false)
 	s.light(func() {

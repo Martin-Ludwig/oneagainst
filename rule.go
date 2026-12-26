@@ -139,6 +139,8 @@ func formOf(r *core.Run) string {
 		if n := (e.Oven.Strokes()*heatForms + core.OvenHeat/2) / core.OvenHeat; n > 0 {
 			return "_" + strconv.Itoa(n)
 		}
+	case e.Ends != nil:
+		return mailForm(e.Ends)
 	case e.Paint != nil || e.Flag != nil || e.Slosh != nil:
 		if n, ok := bayForm(e); ok {
 			return "_" + strconv.Itoa(n)
@@ -169,6 +171,8 @@ func poseOf(r *core.Run) string {
 		return "frozen" // as if it had always stood there
 	case e.Paint != nil || e.Flag != nil:
 		return bayPose(e)
+	case e.Rails != nil || e.Ends != nil:
+		return mailPose(e)
 	case e.Temper != nil || e.Asking != nil:
 		return moodPose(e)
 	case e.House != nil && e.House.Tips:

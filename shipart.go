@@ -45,9 +45,9 @@ var shipParts = map[string]frame{
 	"keel":       {X: 1, Y: 275, W: 101, H: 78, Left: -52, Top: -73},
 	"cooling":    {X: 58, Y: 355, W: 65, H: 65, Left: -32, Top: -60},
 	"antenna":    {X: 74, Y: 98, W: 42, H: 89, Left: -23, Top: -86},
-	"meadow":     {X: 1, Y: 602, W: 44, H: 30, Left: -31, Top: -25},
+	"meadow":     {X: 76, Y: 602, W: 44, H: 30, Left: -31, Top: -25},
 	"red":        {X: 1, Y: 550, W: 35, H: 50, Left: -18, Top: -47},
-	"file":       {X: 47, Y: 602, W: 48, H: 28, Left: -24, Top: -23},
+	"file":       {X: 160, Y: 602, W: 48, H: 28, Left: -24, Top: -23},
 	"moon":       {X: 186, Y: 275, W: 56, H: 73, Left: -28, Top: -68},
 	"dream":      {X: 1, Y: 491, W: 52, H: 57, Left: -26, Top: -52},
 	"sea":        {X: 125, Y: 355, W: 54, H: 65, Left: -27, Top: -57},
@@ -61,7 +61,9 @@ var shipParts = map[string]frame{
 	"papercrown": {X: 117, Y: 491, W: 54, H: 52, Left: -28, Top: -44},
 	"poster":     {X: 124, Y: 426, W: 43, H: 60, Left: -23, Top: -62},
 	"laugh":      {X: 1, Y: 426, W: 64, H: 63, Left: -34, Top: -58},
-	"wallpaper":  {X: 97, Y: 602, W: 72, H: 28, Left: -36, Top: -20},
+	"wallpaper":  {X: 1, Y: 642, W: 72, H: 28, Left: -36, Top: -20},
+	"key":        {X: 1, Y: 602, W: 73, H: 38, Left: -44, Top: -34},
+	"nameless":   {X: 122, Y: 602, W: 36, H: 29, Left: -18, Top: -26},
 }
 
 // carrier is Another with the core, from between the feet.

@@ -55,6 +55,8 @@ type Deeds struct {
 	Merry      int // the same in a row
 	Caught     int // times the falling house was caught
 	Spilled    int // and times it was not
+	Derailed   int // times Night Mail was thrown off the rails
+	Ends       int // of the string at which a move was stopped, one bit each
 	Loud       int // perfects, interruptions, big moves that landed and follow-ups used
 }
 
@@ -62,7 +64,8 @@ type Deeds struct {
 // is checked, so the two cannot differ.
 
 func beatBoss(name string) Goal {
-	if !strings.HasPrefix(name, "King Ant") && !strings.HasPrefix(name, "Miss ") && !strings.HasPrefix(name, "Sir ") && !strings.HasPrefix(name, "Number ") {
+	named := func(prefix string) bool { return strings.HasPrefix(name, prefix) }
+	if !slices.ContainsFunc([]string{"King Ant", "Miss ", "Sir ", "Number ", "Night Mail"}, named) {
 		name = "the " + strings.TrimPrefix(name, "The ")
 	}
 	return Goal{"Beat " + name, (*Run).won, noStatus}
@@ -202,12 +205,12 @@ func (w *World) places() []Area {
 // won reports whether the finale of a world was won.
 //
 // A world without one is won when all its areas are done. That is saved, so that an area
-// that is added later does not shut anything again.
+// that is added later does not shut anything again. If it has an ending, that has to be told.
 func (p *Profile) won(w *World) bool {
 	if w.Finale.Set != nil {
 		return p.beaten(w.Finale.ID)
 	}
-	return slices.Contains(p.Finished, w.ID) || !slices.ContainsFunc(w.first(), func(a Area) bool { return !p.through(a) })
+	return slices.Contains(p.Finished, w.ID) || (w.Ending.Key == "" || p.saw(w.Ending)) && !slices.ContainsFunc(w.first(), func(a Area) bool { return !p.through(a) })
 }
 
 // through reports whether nothing holds the player in an area any more: its boss was

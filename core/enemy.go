@@ -114,6 +114,10 @@ func newEnemy(k EnemyKind, stage int, boss bool) Enemy {
 		e.Asking = &Asking{Clock: asksFirst, Age: time.Hour}
 	case k.tips:
 		e.House = &House{Tips: true, Lean: Forward}
+	case k.drives:
+		e.Rails = &Rails{At: -1}
+	case k.ends:
+		e.Ends = newEnds(hp)
 	case k.laughs:
 		e.Temper = &Temper{need: laughNeeds, laughs: true}
 	}
@@ -160,6 +164,12 @@ func (e *Enemy) act(dt time.Duration, hero *Fighter, rng *rand.Rand) {
 	if e.House != nil && e.House.Tips && e.sway(dt, hero) {
 		return
 	}
+	switch {
+	case e.Rails != nil:
+		e.brake(dt, hero)
+	case e.Ends != nil:
+		e.dangle(dt)
+	}
 	if e.Asleep > 0 {
 		e.nap(dt, hero)
 		return
@@ -200,6 +210,7 @@ func (e *Enemy) act(dt time.Duration, hero *Fighter, rng *rand.Rand) {
 		return
 	}
 	e.press(e.choose(hero, rng), hero)
+	e.departs()
 	e.call(hero, rng)
 	e.wait = e.pause
 }

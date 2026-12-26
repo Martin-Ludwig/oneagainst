@@ -81,7 +81,8 @@ func moodPose(e *core.Enemy) string {
 
 // lingers reports whether a pose goes on although the foe loads a move.
 func lingers(pose string) bool {
-	return pose == "ask" || pose == "wait" || pose == "stall" || pose == "caught" || pose == "spilled"
+	return pose == "ask" || pose == "wait" || pose == "stall" || pose == "caught" || pose == "spilled" ||
+		pose == "off" || pose == "curve" || pose == "brake" || pose == "quick" || pose == "slow"
 }
 
 // drawFace draws one of the faces around x, y, z times as large as usual.

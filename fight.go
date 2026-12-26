@@ -345,6 +345,10 @@ func (h *hud) health(f *core.Fighter, x float32) {
 	if !f.Alive() || f.Safe { // nobody can lose any more
 		return
 	}
+	if f.Ends != nil {
+		h.twoEnds(f)
+		return
+	}
 	z, y, c := float32(3), float32(311), ivory
 	if low(f) {
 		z, y = 4, 307

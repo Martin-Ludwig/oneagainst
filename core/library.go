@@ -55,6 +55,8 @@ type EnemyKind struct {
 	asks      bool        // for a boss: he asks something and waits for the answer, see Asking
 	laughs    bool        // for a boss: its moods weigh on both, see Temper
 	tips      bool        // for a boss: it falls over, see House
+	drives    bool        // for a boss: he gets faster with every move, see Rails
+	ends      bool        // for a boss: it has two ends, see Ends
 	sloshes   bool        // for a boss: waves come out of it, see Slosh
 	answer    *Skill      // for a boss: what it answers a big move of the hero with, unless it loads one itself
 }

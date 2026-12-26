@@ -107,6 +107,8 @@ func (p *Profile) Aim() string {
 		return w.Aims.Last
 	case missing > 0:
 		return w.Aims.Find
+	case w.Finale.Set == nil && w.Ending.Key != "":
+		return w.Aims.Find
 	case w.Finale.Set == nil:
 		return TextMoreToCome
 	}

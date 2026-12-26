@@ -387,6 +387,8 @@ var Gems = []Gem{
 	{Set: setByID("fair"), Stone: "Rose Quartz", Talk: "It blushes when you praise it.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
 	{Set: setByID("jokes"), Stone: "Jasper", Talk: "It has a face if you look long enough.", Text: "%d energy", Effect: Effect{Do: doGainEnergy, Amount: 1}},
 	{Set: setByID("house"), Stone: "Fluorite", Talk: "If you hold it up, you see further.", Text: "%d shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 2, To: bySelf}},
+	{Set: setByID("post"), Stone: "Malachite", Talk: "Its rings show how long it waited.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
+	{Set: setByID("waiting"), Stone: "Jade", Talk: "Everybody touches it, and it does not mind.", Text: "%d shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 2, To: bySelf}},
 }
 
 // The rules of the bar combat.
@@ -424,7 +426,7 @@ var statusRules = [statusCount]statusRule{
 
 	Shield: {key: "shield", buff: true, clock: shared, lasts: 4 * time.Second, most: 40},          // takes hits
 	Regen:  {key: "regen", buff: true, clock: timed, most: 8, tick: 2, every: time.Second},        // heals
-	Haste:  {key: "haste", buff: true, clock: timed, most: 6, amount: 20},                         // percent on the bar
+	Haste:  {key: "haste", buff: true, clock: timed, most: 6, amount: 30},                         // percent on the bar
 	Rage:   {key: "rage", buff: true, clock: shared, lasts: 8 * time.Second, most: 5, amount: 6},  // percent on own hits
 	Veil:   {key: "veil", buff: true, clock: shared, lasts: 6 * time.Second, most: 1, amount: 50}, // percent on the next hit
 	Decoy:  {key: "decoy", buff: true, clock: forever, most: 3},                                   // each takes one move
@@ -451,6 +453,7 @@ var effectTexts = map[Status]string{
 	Burn:    "Hurts every second, and new Burn makes it last.",
 	Slow:    "Everything the foe does takes longer.",
 	Regen:   "You heal a little every second.",
+	Haste:   "Your bars fill faster.",
 }
 
 // statusTexts say exactly what a status does, for the info about a skill. The
@@ -669,6 +672,8 @@ var scoutLines = map[string]string{
 	"fair":      "I won the tin, and nobody clapped.",
 	"jokes":     "The tin giggled until I opened it.",
 	"house":     "The tin lay under the bed, with slippers on.",
+	"post":      "They wanted to post me together with the tin.",
+	"waiting":   "I waited for it, and it was my turn.",
 }
 
 // packLots is the loot table of the booster packs: how many lots a skill of each kind
@@ -689,7 +694,7 @@ var rareSkills = []string{
 	"doors_load", "noses_drop", "july_flop",
 	"kitchen_iron", "crystal_geode",
 	"shore_wave", "paint_tins", "picnic_crown",
-	"fair_shoes", "jokes_cushion", "house_slam",
+	"fair_shoes", "jokes_cushion", "house_slam", "post_cart", "waiting_knot",
 }
 
 // Pieces is what the heroes wear, one piece for each skill of a loadout.
@@ -857,7 +862,7 @@ type Area struct {
 func (a Area) Reward() int { return a.Gold * challengeGold }
 
 // allAreas lists every area in the order they unlock.
-var allAreas = slices.Concat(homeAreas, depotAreas, augustAreas, roundsAreas, bayAreas, picnicAreas, guffawAreas, houseAreas)
+var allAreas = slices.Concat(homeAreas, depotAreas, augustAreas, roundsAreas, bayAreas, picnicAreas, guffawAreas, houseAreas, postAreas)
 
 // homeAreas are those of the first four worlds.
 var homeAreas = []Area{
@@ -1066,7 +1071,7 @@ var (
 	duskAreas  = allAreas[6:9:9]
 	lowAreas   = allAreas[9:13:13]
 	caseAreas  = allAreas[13:16:16]
-	Areas      = allAreas[:30:30]
+	Areas      = allAreas[:32:32]
 )
 
 // finds are what the bosses give back, in the order of the areas. Those of the first world
@@ -1107,7 +1112,7 @@ var finds = slices.Concat([]Part{
 		Speaker: "Miss Beige", Line: "Nobody laughs at you when you are beige."},
 	{Key: "file", Area: "office", Name: "File", Clue: "Page 13, the fee: This page has been removed.",
 		Speaker: "The Archivist", Line: "I had it in my left cheek, it is a bit damp."},
-}, depotFinds, augustFinds, roundsFinds, bayFinds, picnicFinds, guffawFinds, houseFinds)
+}, depotFinds, augustFinds, roundsFinds, bayFinds, picnicFinds, guffawFinds, houseFinds, postFinds)
 
 // Parts are those of them that the ship needs.
 var Parts = finds[:shipParts:shipParts]
@@ -1122,7 +1127,8 @@ var voices = []string{HeroName, PartnerName, textShip, TextTrader, TextSmith, te
 	"Mayor", "Painter", "Flag Bearer",
 	"Old king", "King Ant", "King Tofollow",
 	"Clown", "Straight Man", "Old Laugh", "Giggles",
-	"Lodger", "Number 44"}
+	"Lodger", "Number 44",
+	"Everybody", "Night Mail", "String", "Quarry King", "Scrapcat", "Miss Beige"}
 
 // prologueKey is how it is saved that the prologue was seen. When the prologue has
 // changed so much that old players should see it once more, it gets another number.
@@ -1294,7 +1300,7 @@ var evenings = append([]lineOfDay{
 	{Key: "any_jar", Lines: []string{"Tau: Can your arm open this jar?", "Riva: It can, but the jar has to ask."}, When: (*Profile).settled},
 	{Key: "any_socks", Lines: []string{"Tau: My socks were not broken.", "Riva: One of them looked a little thoughtful."}, When: (*Profile).settled},
 	{Key: "any_dishes", Lines: []string{"Tau: I will do the dishes today.", "Riva: You said the same on Tuesday."}, When: (*Profile).settled},
-}, slices.Concat(houseEvenings, guffawEvenings, picnicEvenings, augustEvenings, roundsEvenings, bayEvenings)...)
+}, slices.Concat(postEvenings, houseEvenings, guffawEvenings, picnicEvenings, augustEvenings, roundsEvenings, bayEvenings)...)
 
 // mornings say where the supplies come from.
 var mornings = append([]lineOfDay{
@@ -1309,7 +1315,7 @@ var mornings = append([]lineOfDay{
 	{Key: "morning_clock", Lines: []string{"Riva: I mended a clock, and they paid in food."}, When: (*Profile).settled},
 	{Key: "morning_thanks", Lines: []string{"Tau: Somebody I said yes to says thank you."}},
 	{Key: "morning_cold", Lines: []string{"Ship: This stood in front of both of your doors."}, Averse: true},
-}, slices.Concat(houseMornings, guffawMornings, picnicMornings, augustMornings, roundsMornings, bayMornings)...)
+}, slices.Concat(postMornings, houseMornings, guffawMornings, picnicMornings, augustMornings, roundsMornings, bayMornings)...)
 
 // halfABlanket is what the two of them look like after lostInARow lost runs.
 var halfABlanket = Slide{Key: "doze"}
@@ -1474,7 +1480,7 @@ var (
 )
 
 // firstAnswers are what counts for those who never saw a question, by its key.
-var firstAnswers = map[string]string{"window": "riva"}
+var firstAnswers = map[string]string{"window": "riva", senderKey: "somebody"}
 
 // outfits are what the two wear once a scene was told, the last one counts. Each has
 // a figure of its own.
@@ -1501,6 +1507,7 @@ var outfits = []outfit{
 	{scene: picnicHome.Key, figure: "hero_picnic"},
 	{scene: guffawEnding.Key, figure: "hero_tent"},
 	{scene: houseEnd.Key, figure: "partner_hills", hers: true},
+	{scene: postEnding.Key, figure: "partner_parcel", hers: true},
 }
 
 // duskArrival is the first flight to Long Dusk.
@@ -1959,6 +1966,7 @@ var greenSpots = []Spot{
 			{"picnic", "Miller: A king came by and asked for nothing."},
 			{"jokes", "Smith: The baby laughs at my hat now."},
 			{"house", "Lookout: I can see somebody's kitchen from here."},
+			{"waiting", "Trader: I thought that parcel was for me as well."},
 			{"dawn", "Lookout: I saw your ship fly past the moon."},
 			{"dawn", "Smith: The baby waved at your ship."},
 			{"dawn", "Trader: Bring me something rare when you fly."},
@@ -2210,6 +2218,7 @@ var Worlds = []World{
 	rounds,
 	bay,
 	guffaw,
+	post,
 }
 
 // The boss rush, see rush.go.
@@ -2438,10 +2447,10 @@ var Regions = []Region{
 		{Key: "rounds", At: Point{152, 186}, Veil: "moon"},
 		{Key: "bay", At: Point{238, 312}, Veil: "small"},
 		{Key: "guffaw", At: Point{312, 150}, Veil: "small"},
-		{At: Point{352, 270}, Veil: "ring"},
+		{Key: "post", At: Point{352, 270}, Veil: "ring"},
 		{At: Point{456, 336}, Veil: "small"},
 		{At: Point{436, 166}, Veil: "moon"},
 		{At: Point{548, 246}, Veil: "small"},
 		{At: Point{580, 126}, Veil: "small"},
-	}, Sites: []Site{{World: "august", Planet: 0}, {World: "rounds", Planet: 1}, {World: "bay", Planet: 2}, {World: "guffaw", Planet: 3}, {Planet: 4}, {Planet: 5}, {Planet: 6}, {Planet: 7}, {Planet: 8}}},
+	}, Sites: []Site{{World: "august", Planet: 0}, {World: "rounds", Planet: 1}, {World: "bay", Planet: 2}, {World: "guffaw", Planet: 3}, {World: "postoffice", Planet: 4}, {Planet: 5}, {Planet: 6}, {Planet: 7}, {Planet: 8}}},
 }

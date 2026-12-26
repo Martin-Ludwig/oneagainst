@@ -153,6 +153,12 @@ var mapLives = map[string]struct {
 			{512, 180, 130, 0.3, rl.Color{R: 150, G: 240, B: 225, A: 255}},
 		},
 	},
+	"postoffice": { // the shell and the waiting room
+		lights: []mapLight{
+			{212, 150, 120, 0.3, rl.Color{R: 255, G: 224, B: 160, A: 255}},
+			{480, 156, 120, 0.25, rl.Color{R: 255, G: 210, B: 150, A: 255}},
+		},
+	},
 	"guffaw": { // the tent and the hat with its lamps
 		lights: []mapLight{
 			{188, 150, 120, 0.3, rl.Color{R: 255, G: 224, B: 150, A: 255}},

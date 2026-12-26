@@ -50,7 +50,7 @@ func townOf(s *core.Spot) string {
 }
 
 // changingMaps are the worlds whose map looks different after everything that was brought back.
-var changingMaps = []string{"depot", "august", openMap, coast, serious}
+var changingMaps = []string{"depot", "august", openMap, coast, serious, waitingRoom}
 
 // openMap is the one of them where the order is free: its pictures count in bits, and a
 // town of ants shows up when the story leads back there, and later there is fog around a
@@ -64,6 +64,9 @@ const coast = "bay"
 
 // serious is a town that looks different once it can laugh again.
 const serious = "guffaw"
+
+// waitingRoom is the world where people queue until somebody has read the note to them.
+const waitingRoom = "postoffice"
 
 // laughs reports whether it can.
 func laughs(w *core.World, p *core.Profile) bool { return p.Freed(w) == len(w.Areas) }
@@ -99,6 +102,12 @@ func mapOf(w *core.World, p *core.Profile) string {
 		}
 		return name
 	}
+	if w.ID == waitingRoom {
+		if p.Over(w) {
+			name += "_1"
+		}
+		return name
+	}
 	if n := p.Freed(w); slices.Contains(changingMaps, w.ID) && n > 0 {
 		name += "_" + strconv.Itoa(n)
 	}
@@ -119,7 +128,7 @@ func mapsOf(w *core.World) []string {
 		if w.ID == coast {
 			last = core.CoastLooks
 		}
-		if w.ID == serious {
+		if w.ID == serious || w.ID == waitingRoom {
 			last = 1
 		}
 		for i := range last {
@@ -178,6 +187,7 @@ var extras = map[string][]string{"The Surveyor": {"surveyor_short"}, "The Archiv
 	"The Lighthouse Painter": {"lightpainter_1", "lightpainter_2", "lightpainter_3", "lightpainter_4"},
 	"The Flag Bearer":        {"flagbearer_3", "flagbearer_2", "flagbearer_1", "flagbearer_0"},
 	"Old Blue":               {"oldblue_1", "oldblue_2"},
+	"The String":             {"thestring_quick", "thestring_slow"},
 	"The Old Oven":           {"oven_1", "oven_2", "oven_3", "oven_4"},
 }
 

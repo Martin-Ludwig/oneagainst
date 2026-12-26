@@ -37,6 +37,15 @@ def wallpaper(s):
     s.line(q(2.2, 2.9), q(2.8, 2.9), hexc('ffe890')); [s.line(q(x, y), q(x, y + .7), hexc('90ecd4')) for x, y in ((-4, 3.8), (4, 3.6), (-4, -4), (4, -4.2))]
 
 
+def parcelled(s):
+    """Brown paper around the upper half of her machine arm. Nobody can sew on steel, so it is tied: the string crosses as on a parcel and ends in a bow."""
+    c = s.c; sh = s.sh[1] + s.Tw @ V(0, .4, 1.8); el, _ = ik(sh, s.hands[1], 8.4, 11.0, s.p['elbowR']); d = (el - sh) / np.linalg.norm(el - sh); v = c.toward(1); v = v / np.linalg.norm(v); w = v - (v @ d) * d; w /= np.linalg.norm(w) + 1e-6; u = np.cross(w, d); at = lambda t: sh + d * 8.4 * t; r = 5.4
+    c.tube([at(.16), at(.5), at(.86)], [r - .5, r, r - .5], 'kraft'); c.poly([at(.2) + w * (r + .1) - u * 3, at(.2) + w * (r + .1) + u * 1, at(.5) + w * (r + .5) - u * 1], 'kraft', normal=w + d * .8)
+    c.tube([at(.52) + (u * np.cos(a) + w * np.sin(a)) * (r + .3) for a in np.linspace(0, 6.3, 17)], [.55], 'string', new=False)
+    k = at(.52) + w * (r + 1.2); c.tube([at(.08) + w * (r + .1), k, at(.94) + w * (r + .1)], [.55], 'string', new=False); c.blob(k, 1.5, 'string')
+    for x in (-1, 1): c.tube([k, k + V(2.6 * x, 2.6, .8), k + V(4 * x, .4, .8)], [.6], 'string')
+
+
 def pockets(s):
     """Three large ones on her side and one on her back, and a screw or a letter looks out of each."""
     c = s.c
@@ -144,7 +153,7 @@ def dress(s):
     if p.get('tool'):
         g = left + V(1, 1, 1); c.tube([g + V(-1.4, -3, 0), g + V(3.4, 7, 0)], [1.3], 'steel')
         for z in (-1, 1): c.tube([g + V(3.4, 7, 0), g + V(4 + 2.2 * z, 10.4 - 1.0 * z, 0)], [1.6], 'steel')
-    q, d = machine_arm(s); s.off = s.tip = s.fist; s.hilt = q(4)
+    q, d = machine_arm(s); p.get('parcelled') and parcelled(s); s.off = s.tip = s.fist; s.hilt = q(4)
     if not p.get('plain'): c.blob(s.neck + s.T @ V(-.4, -1.0, 0), (6.6, 2.8, 7.2), 'scarf', R=s.T); c.blob(s.neck + s.T @ V(5.4, -1.6, 2.2), 1.9, 'trim')
     h = s.skull(); Hd = s.Hd; w = np.sin(p['wind'] * 2 * np.pi)
     c.tube([h((-7, 6, 0)), h((-13, 9.6 + w * .4, 0)), h((-19, 5 + w, 0)), h((-22, -3 + w * 1.8, 0))], [3.6, 5.2, 4.4, .8], 'hair')       # ponytail
@@ -161,6 +170,7 @@ def draw(p): return rig.render(p, BUILD, MATS, dress)
 def draw_vest(p): return rig.render(p | dict(vest=True), BUILD, VEST, dress)
 def draw_cave(p): return rig.render(p | dict(vest=True, cave=True), BUILD, VEST | {'silk': (R('44388c', '6c68c0', '94a8e0', 'b8e8ec', 'f4ffff'), .6, .1)}, dress)
 def draw_hills(p): return rig.render(p | dict(vest=True, cave=True, hills=True), BUILD, VEST | {'silk': (R('44388c', '6c68c0', '94a8e0', 'b8e8ec', 'f4ffff'), .6, .1), 'paper': (R('7cac9c', '9cccb0', 'c8e8c8', 'e8fce0'), 0, .1)}, dress)
+def draw_parcel(p): return rig.render(p | dict(vest=True, cave=True, hills=True, parcelled=True), BUILD, VEST | {'kraft': (R('54341c', '80502c', 'ac7840', 'd09c5c'), 0, .1), 'string': (R('d8c8a8', 'f4e8c8', 'fff8e4', 'ffffff'), 0, .1), 'silk': (R('44388c', '6c68c0', '94a8e0', 'b8e8ec', 'f4ffff'), .6, .1), 'paper': (R('7cac9c', '9cccb0', 'c8e8c8', 'e8fce0'), 0, .1)}, dress)
 def draw_court(p): return rig.render(p | dict(court=True), BUILD, COURT, dress)
 def draw_plain(p): return rig.render(p | dict(court=True, plain=True), BUILD, COURT, dress)      # her red cloth is on his scarf now
 
