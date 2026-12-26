@@ -82,7 +82,7 @@ const (
 	textLooked        = "You took everything"
 	textBought        = "1 supply bought"
 	textBoughtMore    = "%d supplies bought"
-	textScoutBack     = "Scout is back: %d of %d for a pack"
+	textScoutBack     = "Scout is back: %d of %d for a lunch tin"
 	textNeedGold      = "You need %d gold"
 	textNeedRank      = "Opens at rank %d"
 	textNeedSupply    = "Buy supplies first"
@@ -102,7 +102,7 @@ const (
 	// Effects come one after the other.
 	textNeedEffect   = "Needs %s"
 	textEffectSkills = "Your skills can do more now"
-	textEffectPacks  = "Booster packs bring skills with it"
+	textEffectPacks  = "Lunch tins bring skills with it"
 	textFirstGem     = "A gem adds a small effect to a piece of your equipment."
 	textGemHint      = "Two shards make one"
 
@@ -142,12 +142,14 @@ const (
 	TextBlocked     = "Blocked"
 	TextInterrupted = "Interrupted"
 	TextResisted    = "Immune"
-	TextPack        = "Booster pack"
-	TextInPack      = "You found"
-	TextDouble      = "Double: +%d parts"
-	TextParts       = "%d/%d scrap parts"
+	TextPack        = "Lunch tin"
+	TextDouble      = "+%d scrap parts"
+	TextKnown       = "Your gear knows this one already."
+	TextTenParts    = "Ten parts make one scrap."
+	textRattle      = "Two rivets rattle inside."
+	textFirstTin    = "A move done a thousand times stays in the metal."
+	textScout       = "Scout"
 	TextRareSkill   = "Rare skill"
-	TextMaterial    = "Material"
 	TextMaterialFor = "Use it at the ship or at the smith"
 	TextInSkill     = "When you use %s:"
 	TextInUse       = "In use"
@@ -163,9 +165,9 @@ const (
 	TextLater       = "Later"
 	TextNewEffect   = "New effect"
 	TextNewGems     = "Gems"
-	TextFrom        = "Booster packs from %s bring it"
+	TextFrom        = "Lunch tins from %s bring it"
 	TextFromBoss    = "Rare. %s drops it"
-	TextShardsFrom  = "Shards: booster packs from %s"
+	TextShardsFrom  = "Shards: lunch tins from %s"
 
 	TextChallenge   = "Challenge"
 	TextAchievement = "Achievement"
@@ -208,7 +210,6 @@ const (
 	imprintScrap       = 2
 	imprintRaw         = 1 // for a great skill
 	noteShown          = 2200 * time.Millisecond
-	packShown          = 900 * time.Millisecond // until everything has come out
 	enemyHPPerStage    = 10
 	enemyPowerPerStage = 1
 	bossHP             = 320 // percent of what its kind has, because the hero has grown on the way
@@ -374,6 +375,28 @@ var (
 	defaultLoadout = Loadout{"basic_blade", "basic_breather", "basic_heavy", "basic_kick"}
 	starterSkills  = []string{"basic_jab", "basic_blood", "basic_poison"}
 )
+
+// How a lunch tin is opened. Players see it often, so it is short.
+const (
+	TinLift     = 450 * time.Millisecond // the strap and the lid
+	TinTurns    = 950 * time.Millisecond // a rivet rolls out and turns on its edge
+	TinShake    = 550 * time.Millisecond // a double before it breaks
+	TinHop      = 320 * time.Millisecond // a part on its way into its notch
+	tinApart    = 450 * time.Millisecond // from one rivet to the next
+	tinHopApart = 80 * time.Millisecond
+	tinPress    = 550 * time.Millisecond // a full row becomes scrap
+	tinRest     = 250 * time.Millisecond
+)
+
+// scoutLines are what a scout says about the first lunch tin from an area.
+var scoutLines = map[string]string{
+	"basic":     "It smells of grass and a little of cheese.",
+	"fire":      "The lid was still warm.",
+	"wild":      "An ape wanted to trade for it.",
+	"ritual":    "Somebody down there said thank you.",
+	"clockwork": "The lid clicks thirteen times.",
+	"neon":      "I only had to say please to the door.",
+}
 
 // packLots is the loot table of the booster packs: how many lots a skill of each kind
 // has. Skills that everybody owns anyway have starterLot.

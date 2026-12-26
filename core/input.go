@@ -16,6 +16,11 @@ func (in Input) moved() bool {
 	return in.Up || in.Down || in.Left || in.Right
 }
 
+// pressed reports whether the player pressed anything that is not the d-pad.
+func (in Input) pressed() bool {
+	return in.Confirm || in.Back || in.Key != NoKey || in.Tap != nil
+}
+
 // Key is one of the buttons besides the d-pad, A and B. In a fight each of them
 // is a skill, in a menu it is written on the item it triggers.
 type Key int

@@ -55,7 +55,7 @@ func (h *hud) briefing(g *core.Game, m *core.Menu, view *scene) {
 	if a.Scoutable() { // what the scouts are for
 		box(16, 334, 608, 38, with(ink, 0.78))
 		h.mark("scout", 41, 366, 2, solid, amber)
-		h.text("3 wins or scouts bring a booster pack", 72, 346, 2, 0, ivory)
+		h.text("3 wins or scouts bring a lunch tin", 72, 346, 2, 0, ivory)
 		h.steps(p.Scouted(a), 574, 344, 18, 1, false)
 	}
 

@@ -148,7 +148,7 @@ func TestButtonsAreLargeEnough(t *testing.T) {
 	g.goHome()
 	check("closed pack", g.Screen.(*Pack).ButtonList)
 	tap(t, g, textOpen)
-	wait(g, packShown+frame)
+	wait(g, g.Screen.(*Pack).Plan.End+frame)
 	check("open pack", g.Screen.(*Pack).ButtonList)
 	r := beat(t, g, 0)
 	check("result", r.ButtonList)

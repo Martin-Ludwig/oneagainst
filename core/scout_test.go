@@ -70,7 +70,7 @@ func TestFinishedTaskBringsAPack(t *testing.T) {
 	if g.Screen != Screen(p) {
 		t.Fatal("the new skills were gone at once")
 	}
-	wait(g, packShown+frame)
+	wait(g, g.Screen.(*Pack).Plan.End+frame)
 	tap(t, g, textContinue)
 	if m, ok := g.Screen.(*Menu); !ok || m.Kind != Town {
 		t.Errorf("screen %T, want the town", g.Screen)
@@ -133,7 +133,7 @@ func TestHiringFinishesATask(t *testing.T) {
 		t.Fatalf("screen %T, want the pack", g.Screen)
 	}
 	g.Update(Input{Confirm: true}, 0) // with a gamepad
-	wait(g, packShown+frame)
+	wait(g, g.Screen.(*Pack).Plan.End+frame)
 	s := p.Cards[p.Focus].Skill
 	if p.State(s) != Found {
 		t.Fatalf("%s is not new", s.Name)

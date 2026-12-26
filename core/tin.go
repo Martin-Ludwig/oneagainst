@@ -10,8 +10,8 @@ import (
 // those that are doubles break, and their parts hop into the ten notches of the
 // tin. A full row is pressed into scrap.
 
-// reveal is the plan, in times since the tin was opened.
-type reveal struct {
+// Reveal is the plan, in times since the tin was opened.
+type Reveal struct {
 	Falls   []time.Duration // when every rivet lies still and shows its skill
 	Breaks  []time.Duration // when it breaks, 0 if it does not
 	Hops    []Hop           // the parts, in their order
@@ -26,23 +26,20 @@ type Hop struct {
 }
 
 // planReveal plans the opening of a tin with before parts in its notches.
-func planReveal(cards []Card, before int) reveal {
-	r := reveal{Breaks: make([]time.Duration, len(cards))}
-	still := TinLift
-	for i, c := range cards {
-		falls := TinLift + time.Duration(i)*tinApart + c.Turns()
-		if i > 0 {
-			falls = max(falls, still+tinApart)
-		}
+func planReveal(cards []Card, before int) Reveal {
+	r := Reveal{Breaks: make([]time.Duration, len(cards))}
+	last := TinLift
+	for i := range cards {
+		falls := TinLift + time.Duration(i)*tinApart + TinTurns
 		r.Falls = append(r.Falls, falls)
-		still = falls
+		last = falls
 	}
-	at, notch := time.Duration(0), before
+	at, notch := last, before
 	for i, c := range cards {
 		if c.Parts == 0 {
 			continue
 		}
-		at = max(at, still, r.Falls[i]) + TinShake
+		at += TinShake
 		r.Breaks[i] = at
 		for range c.Parts {
 			r.Hops = append(r.Hops, Hop{i, notch, at})
@@ -56,12 +53,12 @@ func planReveal(cards []Card, before int) reveal {
 		}
 		at += TinHop
 	}
-	r.End = max(at, still) + tinRest
+	r.End = at + tinRest
 	return r
 }
 
 // Notches is how many notches are full at the time t, starting with before.
-func (r *reveal) Notches(before int, t time.Duration) int {
+func (r *Reveal) Notches(before int, t time.Duration) int {
 	n := before
 	for _, h := range r.Hops {
 		if h.At+TinHop <= t {
@@ -72,7 +69,7 @@ func (r *reveal) Notches(before int, t time.Duration) int {
 }
 
 // Pressed is how many rows have become scrap at the time t.
-func (r *reveal) Pressed(t time.Duration) int {
+func (r *Reveal) Pressed(t time.Duration) int {
 	n := 0
 	for _, at := range r.Presses {
 		if at <= t {
@@ -82,14 +79,8 @@ func (r *reveal) Pressed(t time.Duration) int {
 	return n
 }
 
-// Turns is how long the rivet of a card rolls and turns until it lies. A rare one
-// takes its time.
-func (c Card) Turns() time.Duration {
-	if c.Skill.Rare() {
-		return tinTurnsRare
-	}
-	return tinTurns
-}
+// firstTin is the key of the line about rivets.
+const firstTin = "rivets"
 
 // tinLine is what stands below a closed tin: the first time what the player
 // should know about rivets, then once for every area what the scout has to say.

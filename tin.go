@@ -91,17 +91,12 @@ func (h *hud) openTin(p *core.Pack) {
 	h.tinShadow(top, 1)
 	wide, high := tinBase.Width*pixel, tinBase.Height*pixel
 	back := share(now, core.TinLift*2/3, core.TinLift/3) // the lid leans back behind the tin
-	h.tinPart(tinInner, tinX, top+14-tinInner.Height*pixel*back, wide, tinInner.Height*pixel*back, rl.Color{R: 190, G: 184, B: 206, A: 255})
+	h.tinPart(tinInner, tinX, top+14-18*back, wide, 18*back, rl.Color{R: 190, G: 184, B: 206, A: 255})
 	h.tinPart(tinBase, tinX, top, wide, high, rl.White)
 
-	h.tinSign(tinSandwich, 560, top+62, pixel, rl.White)
-	h.rough(core.GemOf(p.Set.ID), 562, top+118, pixel, rl.White)
-	h.text(fmt.Sprintf("+%d", p.Raw), 562, top+146, 2, 0.5, rl.White)
-	h.text("shard", 562, top+164, 2, 0.5, ivory)
-	h.tinSign(scrapCube, 78, top+84, pixel, rl.White)
-	h.text(fmt.Sprintf("+%d", p.Scrap), 78, top+114, 2, 0.5, rl.White)
-	h.text("scrap", 78, top+132, 2, 0.5, ivory)
-
+	if len(p.Cards) <= 2 { // else a third rivet needs the room
+		h.leftovers(p, top)
+	}
 	h.notches(p, top)
 	if lift < 1 {
 		up := smooth(share(now, core.TinLift/4, core.TinLift/2))
@@ -123,6 +118,17 @@ func (h *hud) openTin(p *core.Pack) {
 	}
 }
 
+// leftovers are what else is in the tin: scrap, a shard and half a sandwich.
+func (h *hud) leftovers(p *core.Pack, top float32) {
+	h.tinSign(tinSandwich, 560, top+62, pixel, rl.White)
+	h.rough(core.GemOf(p.Set.ID), 562, top+118, pixel, rl.White)
+	h.text(fmt.Sprintf("+%d", p.Raw), 562, top+146, 2, 0.5, rl.White)
+	h.text("shard", 562, top+164, 2, 0.5, ivory)
+	h.tinSign(scrapCube, 78, top+84, pixel, rl.White)
+	h.text(fmt.Sprintf("+%d", p.Scrap), 78, top+114, 2, 0.5, rl.White)
+	h.text("scrap", 78, top+132, 2, 0.5, ivory)
+}
+
 func cardX(p *core.Pack, i int) float32 {
 	a := p.Buttons[i].Area
 	return float32(a.X) + float32(a.W)/2
@@ -136,12 +142,15 @@ func notchAt(i int, top float32) (x, y float32) {
 // notches shows the parts that are collected, and the scrap that ten of them make.
 func (h *hud) notches(p *core.Pack, top float32) {
 	plan, now := &p.Plan, p.Age
-	h.write("Scrap", 134, top+212, 2, 1, 0, ink)
-	h.write("parts", 134, top+230, 2, 1, 0, ink)
+	h.write("Scrap", 134, top+206, 2, 1, 0, ink)
+	h.write("parts", 134, top+223, 2, 1, 0, ink)
 	n := plan.Notches(p.PartsBefore, now)
 	for i := range n {
 		x, y := notchAt(i, top)
 		h.tinSign(scrapParts[(i*3+1)%len(scrapParts)], x, y, pixel, rl.White)
+	}
+	if len(plan.Hops) > 0 && now >= plan.Hops[0].At {
+		h.paragraph(core.TextTenParts, 236, 6, 2, 0, 185, amber)
 	}
 	pressed := plan.Pressed(now)
 	if pressed == 0 {
@@ -155,7 +164,7 @@ func (h *hud) notches(p *core.Pack, top float32) {
 		w := (right - left + 26) * (1 - t)
 		box(right+13-w, y-10, w, 20, white(1-t*0.5))
 	}
-	x, y := float32(528), top+228-40*(1-t)*(1-t)
+	x, y := float32(528), top+222-40*(1-t)*(1-t)
 	h.shine(x, y, 150, 120, with(gold, 0.6*(1-share(now, plan.Presses[pressed-1], time.Second))))
 	h.tinSign(scrapCube, x, y, pixel, rl.White)
 	h.write("+"+strconv.Itoa(pressed), 556, top+221, 2, 0, 0, ink)
@@ -165,19 +174,15 @@ func (h *hud) notches(p *core.Pack, top float32) {
 func (h *hud) lying(p *core.Pack, i int, c core.Card) {
 	now, falls, breaks := p.Age, p.Plan.Falls[i], p.Plan.Breaks[i]
 	x, y := cardX(p, i), float32(rivetY)
-	begins := falls - c.Turns()
+	begins := falls - core.TinTurns
 	if now < begins {
 		return
 	}
 	light := hue(c.Skill.Color)
 	if now < falls { // it rolls to its place and turns on its edge, slower and slower
 		const rolls = 350 * time.Millisecond
-		in, left := smooth(share(now, begins, rolls)), 1-share(now, begins, c.Turns())
-		turns := float64(3)
-		if c.Skill.Rare() {
-			turns = 6
-			h.shine(x, y, 260, 240, with(gold, 0.5*pulse(3)))
-		}
+		in, left := smooth(share(now, begins, rolls)), 1-share(now, begins, core.TinTurns)
+		const turns = 3
 		turn := float32(math.Cos(2 * math.Pi * turns * math.Pow(float64(left), 1.7)))
 		h.rivet(c.Skill, 320+(x-320)*in, y-34*(1-in)-10*left, turn, 1, rl.White)
 		return
@@ -198,7 +203,7 @@ func (h *hud) lying(p *core.Pack, i int, c core.Card) {
 	h.nameplate(p, i, c, smooth(lies))
 }
 
-// nameplate says below a rivet which skill it is, and above it whether it is new.
+// nameplate says below a rivet which skill it is, and whether it is new.
 func (h *hud) nameplate(p *core.Pack, i int, c core.Card, alpha float32) {
 	x, top := cardX(p, i), float32(200)
 	settled := p.Age >= p.Plan.End
@@ -209,27 +214,18 @@ func (h *hud) nameplate(p *core.Pack, i int, c core.Card, alpha float32) {
 	}
 	box(x-98, top, 196, 38, face)
 	h.text(c.Skill.Name, x, top+3, 2, 0.5, with(ivory, alpha))
-	word, color := "For "+pieceNames[core.PieceFor(c.Skill)], locked
-	if c.Skill.Rare() {
-		word, color = "Rare, for "+pieceNames[core.PieceFor(c.Skill)], gold
-	}
-	if c.Parts > 0 {
-		if p.Age < p.Plan.Breaks[i] {
-			return
-		}
-		word, color = "+"+plural(c.Parts, "scrap part"), ivory
-	}
-	h.text(word, x, top+21, 2, 0.5, with(color, alpha))
-	if c.Parts > 0 {
-		return
-	}
 	state := core.Found
 	if settled {
 		state = p.State(c.Skill)
 	}
-	w := textWidth(states[state], 2) + 16
-	box(x-98, 68, w, 24, with(ink, alpha))
-	h.write(states[state], x-90, 73, 2, 0, 0, with(stateColors[state], alpha))
+	word, color := states[state]+", for "+pieceNames[core.PieceFor(c.Skill)], stateColors[state]
+	if c.Parts > 0 {
+		if p.Age < p.Plan.Breaks[i] {
+			return
+		}
+		word, color = fmt.Sprintf(core.TextDouble, c.Parts), amber
+	}
+	h.text(word, x, top+21, 2, 0.5, with(color, alpha))
 }
 
 // rivet draws the head of a rivet with the picture of its skill. turn is how much

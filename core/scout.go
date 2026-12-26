@@ -7,7 +7,8 @@ import (
 )
 
 // Every area has a task for scouts. Each run won there completes a step, and
-// so does a scout hired for gold. A finished task brings a booster pack.
+// so does a scout hired for gold. A finished task brings a booster pack,
+// which the player knows as a lunch tin.
 
 // ScoutPrice is what a scout costs who completes one step in a.
 func ScoutPrice(a Area) int {
@@ -145,13 +146,16 @@ type Pack struct {
 	Raw   int // shards of the gem of the set
 	Open  bool
 	Age   time.Duration // since it was opened, or shown as long as it is closed
+	Line  string        // below the closed one
+	Plan  Reveal        // what happens once it is open
 
 	// The scrap parts of the player before and after the pack was opened, and the
 	// scrap that was made of them on the way.
 	PartsBefore, PartsNow, PartsScrap int
 
-	back func()
-	game *Game
+	heard string // the key of the line if it comes only once
+	back  func()
+	game  *Game
 }
 
 // Card is one skill in a pack.
@@ -172,6 +176,9 @@ func (g *Game) openPack(back func()) {
 	for _, id := range g.Profile.Pack {
 		p.Cards = append(p.Cards, Card{Skill: SkillByID(id)})
 	}
+	if len(p.Cards) == skillsPerPack { // older games may have kept more or less
+		p.heard, p.Line = g.Profile.tinLine(p.Set.ID)
+	}
 	p.layout()
 	g.Screen = p
 }
@@ -183,10 +190,10 @@ func (g *Game) goHome() {
 
 func (p *Pack) layout() {
 	if !p.Open {
-		p.Buttons = []Button{{Label: textOpen, Area: Rect{190, 90, 260, 390}, Do: p.open}}
+		p.Buttons = []Button{{Label: textOpen, Area: Rect{20, 100, 600, 380}, Do: p.open}}
 		return
 	}
-	early := p.Age < packShown
+	early := p.Age < p.Plan.End
 	if len(p.Cards) == 0 {
 		p.Buttons = []Button{{Label: textContinue, Area: Rect{190, 392, 260, 88}, Disabled: early, Do: p.back}}
 		return
@@ -194,7 +201,7 @@ func (p *Pack) layout() {
 	p.Buttons = p.Buttons[:0]
 	left := 320 - 106*int32(len(p.Cards))
 	for i, c := range p.Cards {
-		p.Buttons = append(p.Buttons, Button{Label: c.Name, Area: Rect{left + 212*int32(i) + 2, 76, 208, 208}, Disabled: early, Do: func() {
+		p.Buttons = append(p.Buttons, Button{Label: c.Name, Area: Rect{left + 212*int32(i) + 2, 60, 208, 196}, Disabled: early, Do: func() {
 			p.Focus = i
 			p.layout()
 			p.next(p.game.Keys)
@@ -230,6 +237,10 @@ func (p *Pack) open() {
 		p.PartsScrap += profile.addParts(c.Parts)
 	}
 	p.PartsNow = profile.ScrapParts
+	p.Plan = planReveal(p.Cards, p.PartsBefore)
+	if p.heard != "" {
+		profile.Heard = append(profile.Heard, p.heard)
+	}
 	profile.gather(profile.Loot)
 	profile.Pack, profile.Loot = nil, ""
 	for i := range Worlds {
@@ -243,7 +254,12 @@ func (p *Pack) open() {
 
 // Update handles one frame: input first, then time passes.
 func (p *Pack) Update(in Input, dt time.Duration) {
-	if in.Back && p.Open && p.Age >= packShown {
+	if p.Open && p.Age < p.Plan.End && in.pressed() { // whoever cannot wait sees everything at once
+		p.Age = p.Plan.End
+		p.layout()
+		return
+	}
+	if in.Back && p.Open {
 		p.back()
 		return
 	}
