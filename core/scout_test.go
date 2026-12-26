@@ -10,6 +10,7 @@ const fire = 1 // an area with seven skills, none of which a new player owns
 
 func TestWinningPaysOnlyGoldAndXP(t *testing.T) {
 	g := NewGame(Options{})
+	g.Profile.Skills = append(g.Profile.Skills, "fire_sunfall") // the boss may drop it
 	owned := len(g.Profile.Skills)
 	r := beat(t, g, fire)
 	if r.Gold != r.Area.Gold*bossGoldFactor || r.XP == 0 {

@@ -208,7 +208,7 @@ func (p *Pack) layout() {
 		b.Disabled = b.Disabled || early
 		p.Buttons = append(p.Buttons, b)
 	}
-	info := p.game.infoButton(p.Focus)
+	info := p.game.infoButton(p.Cards[p.Focus].Skill)
 	info.Disabled = early
 	p.Buttons = append(p.Buttons, info)
 }

@@ -113,7 +113,7 @@ Im Doc offen, so umgesetzt:
 
 **Freischalten:** Ein gewonnener Lauf gibt nur Gold und Erfahrung. Skills finden die Scouts: Jedes Gebiet hat einen Auftrag mit drei Schritten. Ein gewonnener Lauf füllt einen, ein angeheuerter Scout für Gold auch (Preis: das Zehnfache des Goldes je Gegner, etwas weniger als ein Lauf einbringt). Ein fertiger Auftrag bringt ein Booster-Pack mit zwei Skills des Gebiets, danach beginnt er von vorn. Bei Niederlage gibt es keinen Schritt. Außerdem liegt in jedem Pack Material (siehe „Edelsteine“), aber nie Gold. Neue Spieler und alte Spielstände besitzen Blade, Breather, Heavy Swing, Kick und Quick Jab. Poison kommt mit dem ersten Boss dazu, Blood erst mit Bleed.
 
-**Booster-Packs (Vorgabe, seit 0.36.0):** Zwei Skills je Pack, beide einzeln aus einer Loottable gezogen (`core/scout.go`, Zahlen in `core/content.go`).
+**Booster-Packs (Vorgabe, seit 0.37.0):** Zwei Skills je Pack, beide einzeln aus einer Loottable gezogen (`core/scout.go`, Zahlen in `core/content.go`).
 
 - **Loottable** (`packLots`): Angriff, Heilung und Unterstützung haben je 4 Lose, Elite 2, Skills, die jeder von Anfang an hat, 1. Was man noch nicht hat, zählt dreifach (`newFactor`). Auch derselbe Skill kann zweimal im Pack liegen.
 - **Doppelte** werden beim Öffnen zu 4 bis 7 Scrap Parts. 10 Scrap Parts werden sofort zu 1 Schrott, der Rest bleibt gespeichert (`Profile.ScrapParts`).
