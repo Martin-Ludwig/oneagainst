@@ -55,7 +55,7 @@ func TestTheFinaleTellsItsStoryOnce(t *testing.T) {
 			if !ok || s.Slide().Key != want[i].Key {
 				t.Fatalf("%T instead of slide %s", g.Screen, want[i].Key)
 			}
-			wait(g, slideAfter+frame)
+			wait(g, max(slideAfter, s.Slide().Stands)+frame)
 			tap(t, g, textContinue)
 		}
 	}
@@ -93,6 +93,7 @@ func TestTheFinaleTellsItsStoryOnce(t *testing.T) {
 	tap(t, g, textStart) // they have met
 	fight(true)
 	slides(ending.Slides)
+	slides(afterRoof.Slides)
 	for _, want := range []string{"Burn"} { // what the victory brings
 		l, ok := g.Screen.(*Lesson)
 		if !ok || l.Name != want {
@@ -132,7 +133,7 @@ func TestOlderGamesSeeTheFinale(t *testing.T) {
 		if !ok || s.Slide().Key != first {
 			t.Fatalf("%T instead of the scene %s", g.Screen, first)
 		}
-		wait(g, slideAfter+frame)
+		wait(g, lastAfter+frame)
 		g.Update(Input{Back: true}, 0)
 	}
 	win := func() {
@@ -146,6 +147,7 @@ func TestOlderGamesSeeTheFinale(t *testing.T) {
 	skip(meeting.Slides[0].Key) // no visits, for the ship flies already
 	win()
 	skip(ending.Slides[0].Key)
+	skip(afterRoof.Slides[0].Key) // it does not go with the rest
 	g = NewGame(Options{Store: store})
 	g.enter(firstLight)
 	skip(partners.Slides[0].Key)

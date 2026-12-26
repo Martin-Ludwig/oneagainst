@@ -96,8 +96,8 @@ func TestTheVerdictTakesHerAway(t *testing.T) {
 	if !ok {
 		t.Fatalf("no ending but %T", g.Screen)
 	}
-	if last := s.Slides[len(s.Slides)-1].Key; last != "light_tau" {
-		t.Errorf("the last picture is %q", last)
+	if last := s.Slides[len(s.Slides)-2:]; last[0].Key != "light_tau" || last[1].Key != afterCase.Slides[0].Key {
+		t.Errorf("the last pictures are %q", last)
 	}
 	through(t, g, true)
 	if !p.Gone() || p.Duo() || p.hero(p.Loadout).Duo {

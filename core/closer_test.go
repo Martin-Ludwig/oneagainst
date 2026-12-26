@@ -51,11 +51,11 @@ func TestAdditionsAreCaughtUp(t *testing.T) {
 		want []string
 	}{
 		"new":          {nil, nil},
-		"first world":  {[]string{"ending"}, []string{"fist"}},
-		"side by side": {[]string{"ending", "duo", "dusk"}, []string{"fist", "nudge"}},
-		"at the fair":  {[]string{"ending", "duo", "six"}, []string{"fist", "nudge", "whom"}},
-		"all of it":    {[]string{"ending", "duo", "six", "bowls", "deep", "chairs", "basin"}, []string{"fist", "nudge", "whom", "room", "quarrel", "thaw", "mud"}},
-		"told already": {[]string{"ending", "fist", "duo", "nudge"}, nil},
+		"first world":  {[]string{"ending"}, []string{"fist", "after_bidder"}},
+		"side by side": {[]string{"ending", "duo", "dusk"}, []string{"fist", "after_bidder", "nudge"}},
+		"at the fair":  {[]string{"ending", "duo", "six"}, []string{"fist", "after_bidder", "nudge", "whom"}},
+		"all of it":    {[]string{"ending", "duo", "six", "bowls", "deep", "chairs", "basin"}, []string{"fist", "after_bidder", "nudge", "whom", "room", "after_successor", "quarrel", "thaw", "mud", "after_meadow_square"}},
+		"told already": {[]string{"ending", "fist", "after_bidder", "duo", "nudge"}, nil},
 	} {
 		g := NewGame(Options{})
 		g.Profile.Seen = append([]string{prologueKey}, c.seen...)
@@ -114,7 +114,7 @@ func TestAdditionsArePartsOfTheirScenes(t *testing.T) {
 		g.Update(Input{Confirm: true}, 0)
 	}
 	for _, a := range append(slices.Clone(additions), lateMakeUp) {
-		if a.Key != firstFist.Key && !g.Profile.saw(a.Scene) {
+		if a.Key != firstFist.Key && !a.Last && !g.Profile.saw(a.Scene) {
 			t.Errorf("%s is not told with %s", a.Key, a.In)
 		}
 	}
