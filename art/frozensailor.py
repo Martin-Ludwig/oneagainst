@@ -1,9 +1,9 @@
 """Frozen Sailor: nobody ever relieved him. He stands in his block of ice and waits for land."""
 import numpy as np
-from raster import slab
+from raster import hexc, slab
 from tide import BASE, SEA, Figure, disc, drum, eye, frames as moves, rot, sleepy
 
-MATS = SEA
+MATS = SEA | {'block': ([hexc(c) for c in ('38649c', '5c90c4', '88b8e0', 'acd8f0', 'd8f4ff')], .1)}
 SIZE = W, H, OX, OY = 160, 136, 84, 12
 REST = BASE | dict(handN=(21, 24, 18), handF=(22, 28, -17), aimN=70., lean=1, footN=(4, 0, 7), footF=(2, 0, -7))
 
@@ -12,7 +12,8 @@ def draw(p):
     f = Figure(p, SIZE, 1.1); c, at = f.c, f.at
     for s in (-1, 1): f.leg(s, (0, 9, 7 * s), 5, 5, [4.4, 4], 'navy', 'black', (6.4, 2.8, 3.8))
     far, _, _ = f.arm(-1, (4, 32, -15), 11, 11, [4.4, 3.8], 'navy', cuff='white'); c.blob(far, 3.8, 'skin')
-    c.hull(at((0, 25, 0)), slab(14, 17 * f.q, 16, 6), 'ice', R=f.T); c.hull(at((-3, 41, 4)), slab(8, 4, 9, 4), 'ice', R=f.T @ rot('x', 12), new=False)
+    c.hull(at((-4, 25, 0)), slab(18, 17.4 * f.q, 17.4, 1.6), 'block', R=f.T); c.hull(at((-13, 45, -3)), slab(8, 4.4, 11, 1), 'block', R=f.T @ rot('x', 6), new=False)     # a block with corners, higher behind him
+    side = lambda x, y: at((x, y, 17.9)); c.poly([side(-20, 40), side(-11, 40), side(-20, 28)], 'snow', normal=(0, .2, 1)); c.blob(side(-10, 22), (5.6, 3.6, .8), 'coral', R=f.T); c.poly([side(-15, 22), side(-20, 26), side(-20, 18)], 'coral', normal=(0, .2, 1), new=False); c.dot(side(-6.6, 23), 1, 1, (28, 18, 48))   # and somebody keeps him company
     x = 14.6                                                # what one sees of him through the ice
     for z in (-7, 7): c.hull(at((x, 23, z)), slab(.6, 11, 3, .4), 'deep', R=f.T)
     c.hull(at((x, 27, 0)), slab(.7, 8, 8.4, .4), 'deep', R=f.T)
