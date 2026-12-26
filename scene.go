@@ -50,6 +50,8 @@ type scene struct {
 	pair      pair
 	greeting  core.Shake
 	beside    *core.Ring // who stands beside the fight, maybe nobody
+	crate     *core.Lid  // stands between them, maybe not
+	drifted   bool       // the foe comes from the harder road of a fork
 	moment    core.Moment
 	stage     int
 	fights    *core.Fighter // with the stage it tells a new foe
@@ -590,7 +592,7 @@ func (s *scene) picture(a *actor, f, foe *core.Fighter) frame {
 			return at(anim, float32(f.Last.Age)/float32(whole))
 		}
 	}
-	if a == &s.foe && s.pose == "air" && fig.anims[s.pose] != nil {
+	if a == &s.foe && (s.pose == "air" || s.pose == "buried") && fig.anims[s.pose] != nil { // whatever hit it
 		return loop(fig.anims[s.pose], s.now, 130*time.Millisecond)
 	}
 	if foe.Last.Reached() {

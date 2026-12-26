@@ -140,6 +140,9 @@ func (p *Profile) guideLater() []Entry {
 	if p.saw(caseArrival) {
 		texts = append(texts, guideStamps)
 	}
+	if p.has(forkKey) {
+		texts = append(texts, guideForks)
+	}
 	if p.saw(depotArrival) {
 		texts = append(texts, guideRing)
 	}

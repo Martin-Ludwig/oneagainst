@@ -66,6 +66,7 @@ func (s *scene) draw(hero, foe *core.Fighter, progress float32) {
 		s.drawMate(hero)
 	}
 	s.drawCabinet(foe)
+	s.drawCrate()
 	s.drawCompany(&s.foe, ff, foe)
 	s.drawCompany(&s.hero, hf, hero)
 	first, second := func() { s.drawActor(&s.foe, ff, foe, hero) }, func() {
@@ -78,6 +79,9 @@ func (s *scene) draw(hero, foe *core.Fighter, progress float32) {
 	}
 	first()
 	second()
+	if s.drifted {
+		s.drawDrift(foe)
+	}
 	if s.foe.leaps() && !foe.Alive() {
 		s.drawTickets()
 	}

@@ -42,6 +42,15 @@ type Enemy struct {
 	seen  int           // of its own moves that landed, for its rule
 	told  int           // and of its empty drawers
 
+	// Of the first world of the second saga, see august.go.
+	Heaps    bool // it heaps up snow
+	Nibbles  bool // it eats carrots
+	Carrots  int  // that are left
+	Scarves  int  // that were finished
+	knits    bool
+	stitches int // that were on the needles before
+	fallen   int // of what was spilled, already seen to
+
 	little      []EnemyKind // those it sends once half of its HP is gone
 	past        []moment    // the last seconds, the oldest first
 	sinceMoment time.Duration
@@ -79,6 +88,13 @@ func newEnemy(k EnemyKind, stage int, boss bool) Enemy {
 	case k.sits:
 		e.Barrel = &Barrel{}
 	}
+	e.Heaps, e.Nibbles, e.knits = k.heaps, k.nibbles, k.knits
+	if k.nibbles {
+		e.Carrots = CarrotsAtFirst
+	}
+	if k.whistles {
+		e.Whistle = &Whistle{}
+	}
 	if k.answer != nil {
 		e.answer, e.even = k.answer.ID, true
 		e.Chains = append(e.Chains, Chain{Skill: k.answer})
@@ -90,6 +106,9 @@ func newEnemy(k EnemyKind, stage int, boss bool) Enemy {
 // moment and leaves that skill alone until it is steady again.
 func (e *Enemy) act(dt time.Duration, hero *Fighter, rng *rand.Rand) {
 	e.house(dt, hero, rng)
+	if e.Whistle != nil {
+		e.Whistle.pass(dt)
+	}
 	if e.Asleep > 0 {
 		e.nap(dt, hero)
 		return

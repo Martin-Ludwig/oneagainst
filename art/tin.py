@@ -113,6 +113,9 @@ LIDS = {
     'parcel': ('4c3020 74482c a87040 cc9858 e8c48c fcecc4', R('541020 94202c d43840 f8705c ffc0a8 fff0e8')),
     'mail': ('1c2048 303870 505c9c 7c8cc4 b4c4e8 e8f0ff', R('5c5878 9890b0 ccc8dc f0ecf4 ffffff ffffff')),
     'freight': ('082430 0c4450 187080 3ca0a4 80d0c8 d8f8ec', R('32161c 5e2c24 94502e cc8644 f4c87c fff0c8')),
+    'doors': ('1c2c5c 345094 5c84c8 90b4e8 c4dcfc f4fcff', BRASS),
+    'noses': ('4c2418 843c1c c86428 f09040 ffbc70 ffe8c4', R('28204c 4c4080 7c6cb4 a89cd8 d4ccf0 f8f4ff')),
+    'july': ('0c3c4c 146478 2898a8 58c8cc 9ce8e0 e4fff8', R('7c5418 c08c28 f0c448 ffe488 fff8cc ffffff')),
     '': ('2a2c34 444850 646a72 868e94 aab2b4 dce2e0', TIN),
 }
 
@@ -247,7 +250,25 @@ def barrel(u, v):
     return 'ccecdc', [(cask, 'b87844'), (cask & (abs(abs(u) - 4) < .5), '845030'), (hoop, '4c5468'), (seg(u, v, (1, 1), (3, 13), 1.3, 1.8), '3c98d8'), (oval(u, v, 0, 0, 2.6, 2.6), '4c2c20'), (oval(u, v, -.6, -.6, 1, 1), 'e8c080')]
 
 
-STICKERS = {'parcel': tentacle, 'mail': asleep, 'freight': barrel, 'square': ruler, 'alley': bucket, 'office': stamped, 'basic': hopper, 'fire': flame, 'wild': paw, 'ritual': bell, 'clockwork': cog, 'neon': bolt, 'shadow': nightcap, 'illusion': mask, 'mesmer': bubble, 'forest': mushroom, 'earth': shovel, 'frost': flake, 'storm': umbrella, '': smile}
+def doorway(u, v):
+    """A door in the snow, and somebody has swept the step."""
+    door = (abs(u) < 6) & (v > -11) & (v < 9); snow = oval(u, v, 0, 11, 13, 4) | oval(u, v, 0, -11.6, 8.4, 2.6)
+    return '6c94d4', [((abs(u) < 8) & (v > -12) & (v < 10), 'f0ece4'), (door, 'e8b040'), (door & (abs(abs(u) - 3) < 1.7) & (abs(abs(v + 1) - 5) < 3.4), 'b87c24'), (oval(u, v, 4, .4, 1.2, 1.2), '6c3c1c'), (snow, 'ffffff')]
+
+
+def nose(u, v):
+    """A snowman with a very good nose."""
+    head = oval(u, v, 0, 1, 11, 10.4); tip = seg(u, v, (-1, 1), (11, 4), 2.8, .7)
+    return '8474b8', [(head, 'f8fcff'), (head & (v > 6), 'c4d4f0'), (oval(u, v, -5, -3, 1.6, 1.9) | oval(u, v, 3, -3, 1.6, 1.9), '282040'), (tip, 'f08030'), (seg(u, v, (0, 0), (7, 2), .7), 'ffc080'), (oval(u, v, -5, 6.4, .9, .9) | oval(u, v, -2, 7.8, .9, .9) | oval(u, v, 1.6, 7.8, .9, .9), '282040')]
+
+
+def shade(u, v):
+    """A sunshade with a cap of snow."""
+    roof = oval(u, v, 0, 1, 12, 11) & (v < 1); a = np.arctan2(u, 5 - v)
+    return 'fcd860', [((abs(u) < .9) & (v > 0) & (v < 13), '7c5440'), (roof, 'f8f4e8'), (roof & (np.floor(a * 3.4 + .5) % 2 == 0), '34a8b4'), (oval(u, v, 0, -8.4, 7, 3), 'ffffff'), (oval(u, v, 0, 13, 9, 2.4), 'fff8d8')]
+
+
+STICKERS = {'doors': doorway, 'noses': nose, 'july': shade, 'parcel': tentacle, 'mail': asleep, 'freight': barrel, 'square': ruler, 'alley': bucket, 'office': stamped, 'basic': hopper, 'fire': flame, 'wild': paw, 'ritual': bell, 'clockwork': cog, 'neon': bolt, 'shadow': nightcap, 'illusion': mask, 'mesmer': bubble, 'forest': mushroom, 'earth': shovel, 'frost': flake, 'storm': umbrella, '': smile}
 
 
 def lid(name):

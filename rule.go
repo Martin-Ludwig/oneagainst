@@ -133,6 +133,8 @@ func formOf(r *core.Run) string {
 		return "_leak"
 	case r.Area.Rescue && r.Outcome == core.Won:
 		return "_0"
+	case e.Nibbles && e.Carrots < core.CarrotsAtFirst:
+		return "_" + strconv.Itoa(e.Carrots)
 	case e.Drawers() && e.Size() < core.DrawerSizes:
 		return "_" + strconv.Itoa(e.Size())
 	}
@@ -149,6 +151,10 @@ func poseOf(r *core.Run) string {
 		return "home"
 	case e.Barrel != nil && e.Barrel.Aloft > 0:
 		return "air"
+	case r.Lid != nil && r.Lid.Open:
+		return "push"
+	case e.Heaps || e.Nibbles || e.Whistle != nil || r.Lid != nil:
+		return hostPose(r)
 	case e.Bar.Move != nil:
 		return pulls[e.Bar.Move.Skill.ID]
 	}

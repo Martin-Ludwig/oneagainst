@@ -12,7 +12,7 @@ Writes assets/chart.png and chartart.go. Like on the maps a pixel is two of the 
 import os, sys
 import numpy as np
 from PIL import Image
-import build, map as green, map_depot as depot, map_dusk as dusk, map_low as low, ship
+import build, map as green, map_august as august, map_depot as depot, map_dusk as dusk, map_low as low, ship
 from raster import SUN, Canvas, crag, hexc, rot
 from scene import noise
 
@@ -187,7 +187,18 @@ def the_depot():
     return s.finish('d8e4f4')
 
 
-PLANETS = dict(depot=the_depot, green=green_world, dusk=long_dusk, low=low_tide)
+def whitecap():
+    """A summer resort that has been snowed in: the beach still looks out below, and one spot on it is green."""
+    s = Ball(34, 83); sea = s.high < .47; s.paint(s.on, ('88a8dc', 'a8c4ec', 'c4dcf6', 'e0f0fe', 'f8fcff')); s.paint(sea & (s.y < .62), ('4c94bc', '64b0cc', '8cd0dc', 'b4e8ec')); s.edge(sea & (s.y < .62), 'f8ffff'); beach = ~sea & (s.high < .50) & (s.y < .62); s.paint(beach, ('d8b080', 'f0d09c', 'fce8bc'))
+    m = s.near(.42, .30, .21) > .5; s.paint(m, ('2c6c48', '4c9c50', '90cc5c')); s.edge(m, '1c4c44')
+    trail = s.on & (np.abs(s.y - .02 - .26 * np.sin(s.x * 3.1 + 2.2)) < .034); s.a[trail, :3] = rgb('ffffff') / 255; s.a[np.roll(trail, 1, 0) & ~trail & s.on, :3] = rgb('8098c4') / 255
+    s.light(); a = august; s.put(a, lambda: a.glasshouse(True), .42, .30, .62); s.put(a, a.parlour, .02, .99, .64); s.put(a, lambda: a.shade('aqua', 1), -.34, -.40, .86); s.put(a, lambda: a.shade('candy', 2), .10, -.62, .82); s.put(a, a.slide, -.99, -.10, .62); s.put(a, lambda: a.stall('wool', 1), -.22, .34, .66)
+    for i, (x, y, k) in enumerate(((-.84, .56, .74), (-.62, .80, .66), (-.38, .93, .58))): s.put(a, lambda i=i: a.door(('aqua', 'candy', 'post')[i], 1.), x, y, k)
+    for i, (x, y) in enumerate(((.62, .80), (.86, .52), (.99, -.16), (-.66, .24), (.70, -.72), (-.72, -.70), (.26, .66))): s.put(a, lambda i=i: a.fir(i), x, y, .8)
+    return s.finish('e8f4ff')
+
+
+PLANETS = dict(august=whitecap, depot=the_depot, green=green_world, dusk=long_dusk, low=low_tide)
 
 
 # ---- what nobody knows yet, and everything small

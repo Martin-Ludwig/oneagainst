@@ -17,7 +17,8 @@ var skillX = [...]float32{70, 207, 433, 570}
 func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	hero, foe := &r.Hero, &r.Enemy.Fighter
 	view.visit(r.Area.Set)
-	view.beside = r.Ring
+	view.beside, view.crate = r.Ring, r.Lid
+	view.drifted = r.Road != nil && r.Road.Drifted
 	view.still, view.nap = r.Paused, r.Enemy.Asleep > 0 || r.Enemy.Dozes > 0 || r.Hall != nil && r.Hall.Tired
 	view.freed = g.Profile.Beaten(r.Area.Set)
 	view.form, view.pose = formOf(r), poseOf(r)
@@ -40,7 +41,10 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 		view.morning = approach(view.morning, r.Enemy.Morning(), 2.5, rl.GetFrameTime())
 		progress = view.morning
 	}
-	view.floor = func() { h.stamped(r.Stamps) }
+	view.floor = func() {
+		h.stamped(r.Stamps)
+		towel(r.Enemy.Whistle)
+	}
 	view.gladly(r)
 	view.draw(hero, foe, progress)
 	view.floor = nil
@@ -60,6 +64,10 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	}
 	if r.Speaking() {
 		h.words(r)
+		return
+	}
+	if r.Forking() {
+		h.fork(r)
 		return
 	}
 	if r.Shake.On() && r.Shake.Firm { // nothing else counts now
@@ -93,14 +101,7 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 		show = 1
 	}
 	if r.Fleeing() {
-		confirm := r.Buttons[len(r.Buttons)-1]
-		a := confirm.Area
-		box(float32(a.X), 4, float32(a.W), float32(a.H)-8, with(ink, 0.88))
-		h.corners(core.Rect{X: a.X - 4, Y: 0, W: a.W + 8, H: a.H})
-		h.text(confirm.Label, 320, 24, 4, 0.5, ivory)
-		if h.keys {
-			h.key("B", float32(a.X+a.W), 14)
-		}
+		h.confirm(r.Buttons[len(r.Buttons)-1])
 	} else {
 		h.leave(0.6)
 		if show > 0 && r.Hall == nil {
@@ -150,6 +151,17 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 		h.headline(r)
 	}
 	h.frame(r.ButtonList)
+}
+
+// confirm asks once more before a run is given up.
+func (h *hud) confirm(b core.Button) {
+	a := b.Area
+	box(float32(a.X), 4, float32(a.W), float32(a.H)-8, with(ink, 0.88))
+	h.corners(core.Rect{X: a.X - 4, Y: 0, W: a.W + 8, H: a.H})
+	h.text(b.Label, 320, 24, 4, 0.5, ivory)
+	if h.keys {
+		h.key("B", float32(a.X+a.W), 14)
+	}
 }
 
 // words are said before the fight, on the side of who says them.
@@ -231,6 +243,7 @@ func drawTraining(g *core.Game, t *core.Training, view *scene, h *hud) {
 	view.visit(home())
 	view.still, view.greeting, view.moment, view.beside = false, core.Shake{}, core.Moment{}, nil
 	view.freed, view.form, view.pose = false, "", ""
+	view.crate, view.drifted = nil, false
 	view.follow(&t.Hero, &t.Dummy, -1)
 	view.draw(&t.Hero, &t.Dummy, 0.2)
 	h.shade()
@@ -314,7 +327,7 @@ func (h *hud) danger() {
 
 // health shows the HP between the flowers.
 func (h *hud) health(f *core.Fighter, x float32) {
-	if !f.Alive() {
+	if !f.Alive() || f.Safe { // nobody can lose any more
 		return
 	}
 	z, y, c := float32(3), float32(311), ivory

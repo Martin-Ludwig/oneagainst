@@ -110,7 +110,7 @@ var Helpers = [...]Helper{
 		Key: "hush", Name: "Madame Hush", Deed: "Lights Out", Text: "Puts the foe to sleep", Won: "mail",
 		Call: "Madame Hush: Close your eyes for me, dear.", Lost: "Madame Hush: I made cocoa, dear, most of it is left.",
 		Views: map[string]string{
-			"parcel":  "Paper rustles so, I may need a while.",
+			"parcel":  "Paper rustles, so I may need a while.",
 			"mail":    "They count, so I will hum.",
 			"freight": "He is asleep from the knees down.",
 		},

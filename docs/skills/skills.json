@@ -809,6 +809,33 @@
    "supplies": 9,
    "newVocabulary": [],
    "why": "Fünfter Akt, drittes Gebiet: nur Daten."
+  },
+  {
+   "step": 20,
+   "set": "doors",
+   "rank": 15,
+   "stages": 5,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Sechster Akt, erstes Gebiet: nur Daten."
+  },
+  {
+   "step": 21,
+   "set": "noses",
+   "rank": 15,
+   "stages": 5,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Sechster Akt, zweites Gebiet: nur Daten."
+  },
+  {
+   "step": 22,
+   "set": "july",
+   "rank": 15,
+   "stages": 5,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Sechster Akt, drittes Gebiet: nur Daten."
   }
  ],
  "sets": [
@@ -2500,6 +2527,213 @@
     ],
     "look": "Walross mit einem Korken auf jedem Stoßzahn",
     "trick": "Sitzend hält er viel aus, in der Luft nichts"
+   }
+  },
+  {
+   "id": "doors",
+   "name": "Hundred Doors",
+   "playstyle": "Klopfen, wärmen, abladen: Wer langsam ist, bekommt die ganze Ladung.",
+   "palette": [
+    "#7C9CE0",
+    "#F8FCFF",
+    "#E8B848",
+    "#24305C"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "doors_mat",
+      "doors_load"
+     ],
+     "text": "Wer die Matte trifft, wird langsam, und dann rutscht das Dach"
+    },
+    {
+     "skills": [
+      "doors_knock",
+      "mail_label"
+     ],
+     "text": "Erst ein Sprung in der Rüstung, dann klopfen"
+    }
+   ],
+   "area": {
+    "id": "doorstep_pass",
+    "name": "Doorstep Pass",
+    "look": "Hundert Haustüren im Schnee, ohne die Häuser dahinter."
+   },
+   "enemies": [
+    {
+     "id": "letterbox",
+     "name": "Letterbox",
+     "hp": 140,
+     "power": 30,
+     "pauseMs": 700,
+     "skills": [
+      "basic_blade",
+      "doors_mat"
+     ],
+     "look": "Ein Briefkasten auf einem Bein, die Klappe steht offen",
+     "trick": "Hebt gern den Schild und wartet"
+    }
+   ],
+   "guests": [
+    "snowhare",
+    "wick",
+    "penguin"
+   ],
+   "boss": {
+    "id": "sir_shovel",
+    "name": "Sir Shovel",
+    "hp": 280,
+    "power": 40,
+    "pauseMs": 500,
+    "skills": [
+     "doors_shovel",
+     "doors_load"
+    ],
+    "look": "Eine Schneeschaufel in Rüstung",
+    "trick": "Sein Haufen fällt auf ihn, wenn man ihn stört"
+   }
+  },
+  {
+   "id": "noses",
+   "name": "Carrot Trade",
+   "playstyle": "Handeln und zuschlagen: Rage macht jeden kleinen Preis größer.",
+   "palette": [
+    "#F08838",
+    "#FFE8C0",
+    "#78A848",
+    "#4C2C40"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "noses_haggle",
+      "noses_tag"
+     ],
+     "text": "Nach dem Handeln trifft jedes Preisschild härter"
+    },
+    {
+     "skills": [
+      "noses_pepper",
+      "fire_gloves"
+     ],
+     "text": "Pfeffer auf Feuer"
+    }
+   ],
+   "area": {
+    "id": "carrot_market",
+    "name": "Carrot Market",
+    "look": "Buden unter Schneehauben, Karotten nach Größe sortiert."
+   },
+   "enemies": [
+    {
+     "id": "sunshade",
+     "name": "Sunshade",
+     "hp": 135,
+     "power": 30,
+     "pauseMs": 650,
+     "skills": [
+      "basic_jab",
+      "noses_haggle"
+     ],
+     "look": "Ein Sonnenschirm mit Schneemütze",
+     "trick": "Der Schild steht oft, der große Zug muss warten"
+    },
+    {
+     "id": "pepper_mill",
+     "name": "Pepper Mill",
+     "hp": 120,
+     "power": 29,
+     "pauseMs": 500,
+     "skills": [
+      "noses_tag",
+      "noses_pepper"
+     ],
+     "look": "Eine Pfeffermühle mit Kurbel",
+     "trick": "Viele kleine Treffer"
+    }
+   ],
+   "guests": [
+    "ice_fisher",
+    "snowhare"
+   ],
+   "boss": {
+    "id": "nose_dealer",
+    "name": "The Nose Dealer",
+    "hp": 260,
+    "power": 42,
+    "pauseMs": 400,
+    "skills": [
+     "noses_tag"
+    ],
+    "look": "Ein Kaninchen im langen Mantel voller Karotten",
+    "trick": "Beißt ab und heilt sich, wenn man es lässt"
+   }
+  },
+  {
+   "id": "july",
+   "name": "Last Swim",
+   "playstyle": "Schwer und breit: einmal Anlauf, dann platscht es.",
+   "palette": [
+    "#40B8D0",
+    "#FFF4C8",
+    "#F07C9C",
+    "#143C5C"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "july_snap",
+      "doors_load"
+     ],
+     "text": "Das Handtuch macht langsam, die Ladung trifft härter"
+    },
+    {
+     "skills": [
+      "july_flop",
+      "doors_soup"
+     ],
+     "text": "Nach dem Platscher schützt die Suppe"
+    }
+   ],
+   "area": {
+    "id": "last_of_july",
+    "name": "The Last of July",
+    "look": "Ein Strandbad, in dem die Zeit am letzten Julitag steht."
+   },
+   "enemies": [
+    {
+     "id": "beach_ball",
+     "name": "Beach Ball",
+     "hp": 115,
+     "power": 30,
+     "pauseMs": 450,
+     "skills": [
+      "july_volley",
+      "basic_kick"
+     ],
+     "look": "Ein Wasserball, der den Boden nie ganz berührt",
+     "trick": "Unterbricht gern"
+    }
+   ],
+   "guests": [
+    "sunshade",
+    "frozen_sailor",
+    "pebbler"
+   ],
+   "boss": {
+    "id": "lifeguard",
+    "name": "The Lifeguard",
+    "hp": 265,
+    "power": 44,
+    "pauseMs": 400,
+    "skills": [
+     "basic_blade",
+     "july_flop",
+     "july_snap"
+    ],
+    "look": "Ein Seehund auf einem Hochsitz",
+    "trick": "Nach jedem Pfiff gehört die Reihe dem anderen"
    }
   }
  ],
@@ -8956,6 +9190,642 @@
       ],
       "text": "With a Shield, 1 more Rage."
      }
+    }
+   ]
+  },
+  {
+   "id": "doors_shovel",
+   "set": "doors",
+   "name": "Hand Shovel",
+   "slot": "auto",
+   "text": "A small shovel with a long swing.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Hand Shovel",
+     "chargeMs": 900,
+     "energy": 2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 11
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Eine kleine Schaufel Schnee trifft und stiebt auseinander.",
+     "icon": "A short wooden hand shovel with a brass edge and a scoop of snow."
+    }
+   ]
+  },
+  {
+   "id": "doors_soup",
+   "set": "doors",
+   "name": "Soup to Go",
+   "slot": "heal",
+   "text": "Heal 20.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 10,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Soup to Go",
+     "chargeMs": 800,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 20
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 9,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 9."
+     },
+     "impact": "Dampf steigt auf, der Held wärmt sich die Hände.",
+     "icon": "A small lidded pot of soup with a spoon and steam."
+    }
+   ]
+  },
+  {
+   "id": "doors_load",
+   "set": "doors",
+   "name": "Snow Load",
+   "slot": "free",
+   "text": "Hit for 24. Slow for 3 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Snow Load",
+     "chargeMs": 1200,
+     "energy": -5,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 24
+      },
+      {
+       "do": "apply",
+       "status": "slow",
+       "amount": 3,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "A hit does 8 more."
+     },
+     "impact": "Eine ganze Dachlawine rutscht auf den Gegner.",
+     "icon": "A roof edge from which a thick load of snow slides down.",
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "slow",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "If the foe is slow, 8 more damage."
+     }
+    }
+   ]
+  },
+  {
+   "id": "doors_knock",
+   "set": "doors",
+   "name": "Knock Knock",
+   "slot": "free",
+   "text": "Interrupts and dazes the foe.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Knock Knock",
+     "chargeMs": 0,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "interrupt"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "gain_energy",
+        "amount": 2
+       }
+      ],
+      "text": "A hit gives 2 energy."
+     },
+     "impact": "Zwei kurze Schläge, der Gegner hält inne und horcht.",
+     "icon": "A knuckle at a door with two small sound arcs.",
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "cracked",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "If the foe is cracked, hit for 8."
+     }
+    }
+   ]
+  },
+  {
+   "id": "doors_mat",
+   "set": "doors",
+   "name": "Doormat",
+   "slot": "free",
+   "text": "Shield 22.",
+   "passive": null,
+   "lasting": {
+    "trigger": "hit_taken",
+    "seconds": 4,
+    "if": null,
+    "effects": [
+     {
+      "do": "apply",
+      "status": "slow",
+      "amount": 2,
+      "to": "foe"
+     }
+    ],
+    "text": "Whoever hits you is slow for 2 seconds, every 4 seconds."
+   },
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Doormat",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 22,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Eine Fußmatte klappt hoch wie ein Schild.",
+     "icon": "A rough doormat with a turquoise border, standing upright."
+    }
+   ]
+  },
+  {
+   "id": "noses_tag",
+   "set": "noses",
+   "name": "Price Tag",
+   "slot": "auto",
+   "text": "One quick flick.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Price Tag",
+     "chargeMs": 450,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 5
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein Preisschild schnippt durch die Luft.",
+     "icon": "A paper price tag on a string, spinning.",
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "self",
+       "status": "rage",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 3
+       }
+      ],
+      "text": "With Rage, 3 more damage."
+     }
+    }
+   ]
+  },
+  {
+   "id": "noses_carrot",
+   "set": "noses",
+   "name": "Carrot",
+   "slot": "heal",
+   "text": "Heal 15 at once.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 12,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Carrot",
+     "chargeMs": 0,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 15
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "rage",
+        "amount": 1,
+        "to": "self"
+       }
+      ],
+      "text": "A hit gives 1 Rage."
+     },
+     "impact": "Ein lauter Biss, Krümel fliegen.",
+     "icon": "A crooked carrot with a bite taken out of the tip."
+    }
+   ]
+  },
+  {
+   "id": "noses_drop",
+   "set": "noses",
+   "name": "Crate Drop",
+   "slot": "free",
+   "text": "Hit for 22. Cracks armour.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Crate Drop",
+     "chargeMs": 1100,
+     "energy": -5,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 22
+      },
+      {
+       "do": "apply",
+       "status": "cracked",
+       "amount": 1,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 10
+       }
+      ],
+      "text": "A hit does 10 more."
+     },
+     "impact": "Eine Kiste fällt von oben und platzt, Karotten rollen weg.",
+     "icon": "A wooden crate of carrots falling, one board loose."
+    }
+   ]
+  },
+  {
+   "id": "noses_pepper",
+   "set": "noses",
+   "name": "Pepper",
+   "slot": "free",
+   "text": "Hit for 12.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 5,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Pepper",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 12
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "gain_energy",
+        "amount": 2
+       }
+      ],
+      "text": "Any other skill gives 2 energy."
+     },
+     "impact": "Eine dunkle Wolke, der Gegner niest.",
+     "icon": "A cloud of pepper grains out of a turned wooden mill.",
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "burn",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "If the foe burns, hit for 8 more."
+     }
+    }
+   ]
+  },
+  {
+   "id": "noses_haggle",
+   "set": "noses",
+   "name": "Haggle",
+   "slot": "free",
+   "text": "Shield 10 and 1 Rage at once.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 8,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Haggle",
+     "chargeMs": 0,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 10,
+       "to": "self"
+      },
+      {
+       "do": "apply",
+       "status": "rage",
+       "amount": 1,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 5
+       }
+      ],
+      "text": "A hit does 5 more."
+     },
+     "impact": "Zwei Handflächen klatschen zusammen, der Handel gilt.",
+     "icon": "Two hands that shake over three buttons."
+    }
+   ]
+  },
+  {
+   "id": "july_volley",
+   "set": "july",
+   "name": "Volley",
+   "slot": "auto",
+   "text": "A pass and a smash.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Volley",
+     "chargeMs": 500,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 5
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Der Ball steigt kurz auf.",
+     "icon": "A striped beach ball tapped upwards."
+    },
+    {
+     "name": "Smash",
+     "chargeMs": 800,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 11
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Und schlägt flach über das Netz ein.",
+     "icon": "A striped beach ball with speed lines going down."
+    }
+   ]
+  },
+  {
+   "id": "july_icecream",
+   "set": "july",
+   "name": "Ice Cream",
+   "slot": "heal",
+   "text": "Heal 18 and Shield 6.",
+   "passive": null,
+   "lasting": {
+    "trigger": "always",
+    "seconds": 0,
+    "if": null,
+    "effects": [
+     {
+      "do": "modify",
+      "stat": "damage_taken",
+      "amount": -10
+     }
+    ],
+    "text": "You take 10% less damage."
+   },
+   "cooldown": 12,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Ice Cream",
+     "chargeMs": 1000,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 18
+      },
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 6,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Drei Kugeln, der Held bekommt eine kalte Nase.",
+     "icon": "A cone with three scoops, one of them dripping."
+    }
+   ]
+  },
+  {
+   "id": "july_flop",
+   "set": "july",
+   "name": "Belly Flop",
+   "slot": "free",
+   "text": "One wide splash for 34.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Belly Flop",
+     "chargeMs": 1300,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 34
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 10,
+        "to": "self"
+       }
+      ],
+      "text": "A hit gives Shield 10."
+     },
+     "impact": "Der Boden bebt, Wasser und Eis spritzen bis an den Rand.",
+     "icon": "A round belly landing flat on water, a crown of splashes."
+    }
+   ]
+  },
+  {
+   "id": "july_snap",
+   "set": "july",
+   "name": "Towel Snap",
+   "slot": "free",
+   "text": "Hit for 9. Slow for 3 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 4,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Towel Snap",
+     "chargeMs": 300,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 9
+      },
+      {
+       "do": "apply",
+       "status": "slow",
+       "amount": 3,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 6
+       }
+      ],
+      "text": "A hit does 6 more."
+     },
+     "impact": "Ein Handtuch knallt wie eine Peitsche.",
+     "icon": "A rolled turquoise towel cracking at its tip."
     }
    ]
   }
