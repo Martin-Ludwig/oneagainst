@@ -156,7 +156,7 @@ const (
 	textStoneHint    = "Set it into a piece under Equipment"
 	textStoneForSale = "Trader: Now I sell stones for favours."
 	textStoneSold    = "Trader: I can invent a price but not a favour."
-	textNeedFavours  = "You need %d favours, every quest pays one"
+	textNeedFavours  = "You need %d favours from quests"
 
 	// The ship and what is missing in it.
 	textPartCount = "%d of %d parts"
@@ -467,7 +467,7 @@ var effectTexts = map[Status]string{
 // words in brackets are numbers of its rule.
 var statusTexts = [statusCount]string{
 	Poison:  "Each Poison takes {hp} HP every second for {time} seconds.",
-	Burn:    "Each Burn takes {hp} HP every second. New Burn starts the {time} seconds over.",
+	Burn:    "Each Burn takes {hp} HP every second, until {time} seconds after the last one.",
 	Bleed:   "Takes {hp} HP every second.",
 	Slow:    "Moves load {n}% slower.",
 	Weak:    "Hits do {n}% less damage.",
@@ -487,8 +487,8 @@ var statusTexts = [statusCount]string{
 // termTexts explain the other words that skills use.
 var termTexts = map[string]struct{ name, text string }{
 	termCombo:     {"Combo", fmt.Sprintf("Use the skill again within %v seconds for its next move.", chainWindow.Seconds())},
-	termFollow:    {"Next", "Helps your next move and is used up by it. The same skill does not count."},
-	termLink:      {"Link", "Works while the effect in it is at work. Your other skills can bring that."},
+	termFollow:    {"Next", "Helps your next move with another skill and is used up by it."},
+	termLink:      {"Link", "Works as long as the effect that it names is active."},
 	termPassive:   {"Passive", "Works on its own while the skill is equipped."},
 	termLasting:   {"This fight", "Starts when you use the skill and works until the fight ends."},
 	termInterrupt: {"Interrupt", fmt.Sprintf("Stops what the foe is loading and dazes it, at most every %v seconds.", steadyTime.Seconds())},
@@ -496,7 +496,7 @@ var termTexts = map[string]struct{ name, text string }{
 	termBig:       {"Big move", "A heavy move that takes long to load."},
 	termDebuff:    {"Debuff", "A harmful effect that stays for a while."},
 	termBuff:      {"Buff", "A helpful effect that stays for a while."},
-	termEnergy:    {"Energy", fmt.Sprintf("Pays for skills. You can hold %d.", MaxEnergy)},
+	termEnergy:    {"Energy", fmt.Sprintf("Pays for skills, and you can hold up to %d.", MaxEnergy)},
 	termCooldown:  {"Cooldown", "The time until you can use a skill again."},
 }
 
@@ -510,7 +510,7 @@ var guideFights = []guideText{
 	{Key: termEarly},
 	{"tooearly", "Too early", "If you press before the marked end of the ring, the move that loads is lost."},
 	{"health", "Health", "Each of the ten flowers is a tenth of your HP."},
-	{"basic", "Basic attack", "It is free, and every move of it gives energy."},
+	{"basic", "Basic attack", "A free skill that gives energy with every move."},
 	{Key: termEnergy},
 	{Key: termCooldown},
 	{Key: termCombo},
@@ -551,11 +551,11 @@ var guideTravel = []guideText{
 var (
 	guideDuo     = guideText{"duo", "Duo", "Weapon and jewelry are his, gloves and armor are hers."}
 	guideNights  = guideText{"nights", "Special trips", "Some areas change from trip to trip once their boss is beaten."}
-	guideFavours = guideText{"favours", "Favours", "Every quest pays one. The trader in Highbough sells for them what no gold can buy."}
+	guideFavours = guideText{"favours", "Favours", "Every quest pays one, and the trader in Highbough takes them instead of gold."}
 	guideLoud    = guideText{"loud", "Loud moves", "A perfect, an interruption, a big move that hits and a follow-up that is used."}
 	guideTides   = guideText{"tides", "Tides", "At high tide all bars load faster, and at low tide big moves hit harder."}
-	guideStamps  = guideText{"stamps", "Stamped rules", "A rule on the floor holds for both. To lift it, finish a move early that costs energy."}
-	guideRing    = guideText{"helpers", "Helpers at the ring", "Every move that lands fills the sign beside you, a perfect one twice. When it is full, your helper acts."}
+	guideStamps  = guideText{"stamps", "Stamped rules", "A rule on the floor holds for both until you finish a costly move early."}
+	guideRing    = guideText{"helpers", "Helpers at the ring", "Moves that land fill the sign beside you, perfect ones twice, and a full sign calls your helper."}
 	guideHooks   = guideText{"hooks", "Loadouts", "A hook in the ship holds four skills under one name."}
 	guideForks   = guideText{"forks", "Forks", "A drifted road has a stronger foe and more loot."}
 	guideGems    = guideText{"gems", "Gems", fmt.Sprintf("%d shards of a kind make a gem, which adds a small effect to a piece of equipment.", CutPrice)}
@@ -580,16 +580,16 @@ var sleepers = map[string]sleeper{
 	"fire_sear":    {[]Status{Burn}, "Heal 18."},
 	"fire_sunfall": {[]Status{Burn}, "Call down a small sun for 42 damage."},
 	"fire_ash":     {[]Status{Thorns}, "Shield 16."},
-	"wild_claw":    {[]Status{Bleed}, "Gets stronger while you keep it up."},
+	"wild_claw":    {[]Status{Bleed}, "Three claws, each stronger than the last."},
 	"wild_wolves":  {[]Status{Bleed}, ""},
 	"wild_croc":    {[]Status{Bleed}, "Bite for 26."},
 	"wild_shell":   {[]Status{Thorns}, "Shield 16."},
 	"ritual_bell":  {[]Status{Ally}, "One slow toll."},
 	"ritual_meal":  {[]Status{Ally}, "Heal 20."},
 	"ritual_ward":  {[]Status{Weak}, "Hit for 10 and Shield 16."},
-	"clock_rewind": {[]Status{Haste}, "Heal 14. Cooldowns run 4 seconds shorter."},
+	"clock_rewind": {[]Status{Haste}, "Heal 14 and cut cooldowns by 4 seconds."},
 	"clock_shell":  {[]Status{Thorns}, "Shield 16."},
-	"neon_rail":    {[]Status{Cracked}, "Hit for 28. With 10 energy: 10 more."},
+	"neon_rail":    {[]Status{Cracked}, "Hit for 28, or for 38 if you hold 10 energy."},
 	"neon_glitch":  {[]Status{Decoy}, "Hit for 21."},
 
 	"shadow_dagger": {[]Status{Blind}, "Two quick cuts."},
@@ -597,11 +597,11 @@ var sleepers = map[string]sleeper{
 
 	"illusion_shard":  {[]Status{Decoy}, "One quick throw."},
 	"illusion_tea":    {[]Status{Decoy}, "Heal 19."},
-	"illusion_door":   {[]Status{Blind}, "Hit for 18. Cracks armour."},
+	"illusion_door":   {[]Status{Blind}, "Hit for 18 and crack the armour."},
 	"illusion_mirage": {[]Status{Decoy}, "Hit for 24."},
 
 	"mesmer_whip":   {[]Status{Hex}, "Three lashes."},
-	"mesmer_fright": {[]Status{Weak}, "Hit for 19. During a big move: 24 more."},
+	"mesmer_fright": {[]Status{Weak}, "Hit for 19, or for 43 during a big move."},
 	"mesmer_calm":   {[]Status{Slow}, "Hit for 17 and remove a buff."},
 
 	"forest_sap":   {[]Status{Regen}, "Heal 20."},
@@ -611,9 +611,9 @@ var sleepers = map[string]sleeper{
 
 	"earth_slide": {[]Status{Slow}, "Three rocks hit for 9 each."},
 
-	"frost_breath": {[]Status{Weak}, "Hit for 17. Slow for 4 seconds."},
+	"frost_breath": {[]Status{Weak}, "Hit for 17 and slow for 4 seconds."},
 
-	"storm_rain": {[]Status{Regen}, "Heal 18. Finished early: heal 6 more."},
+	"storm_rain": {[]Status{Regen}, "Heal 18, or 24 if finished early."},
 	"storm_eye":  {[]Status{Haste}, "Hit for 20."},
 
 	"shore_tea":       {[]Status{Regen}, "Heal 16."},
