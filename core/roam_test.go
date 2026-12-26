@@ -359,7 +359,7 @@ func TestTripIsSaved(t *testing.T) {
 	r.Phase = OnQuests
 	r.plead(Job{Zone: 0, Step: JobOpen}, Job{Zone: 1}, Job{Zone: 2, Chapter: 2, Step: JobOpen})
 	things := r.things(&r.Jobs[0])
-	r.Jobs[0].Got, r.Jobs[0].Have = things[:2], 2
+	r.Jobs[0].Got, r.Jobs[0].Have = slices.Clone(things[:2]), 2 // one more may lie on the way
 	r.HP, r.Level = 33, 4
 	send(t, g, r, Point{24, 41})
 	g.Update(Input{Back: true}, frame)
@@ -378,7 +378,7 @@ func TestTripIsSaved(t *testing.T) {
 			left++
 		}
 	}
-	if left != 3 {
+	if left != 5-len(r.Jobs[0].Got) || left > 3 {
 		t.Errorf("%d stones are left", left)
 	}
 	g.Update(Input{Back: true}, frame)
