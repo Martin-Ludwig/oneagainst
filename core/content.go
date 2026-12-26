@@ -245,6 +245,7 @@ const (
 	textFirstTin    = "A move done a thousand times stays in the metal."
 	textScout       = "Scout"
 	TextRareSkill   = "Rare skill"
+	TextRareChance  = "Rare skill %d%%"
 	TextMaterialFor = "Use it at the ship or at the smith"
 	TextUnlockAt    = "Unlock and equip it at your ship"
 	TextInSkill     = "When you use %s:"
@@ -485,7 +486,7 @@ var guideTravel = []guideText{
 	{"gold", "Gold", "It pays for supplies, for scouts and for the people of the village."},
 	{"supplies", "Supplies", "A trip into any area but the first one costs some."},
 	{"gear", "Equipment", "Each of the four pieces holds one skill and helps you a little."},
-	{"scouts", "Scouts", fmt.Sprintf("%d trips won or scouts hired in an area bring a lunch tin.", ScoutSteps)},
+	{"scouts", "Scouts", fmt.Sprintf("%d boss fights or hired scouts in an area bring a lunch tin.", ScoutSteps)},
 	{"tins", "Lunch tins", fmt.Sprintf("Each one holds %d skills, %d scrap and a shard.", skillsPerPack, scrapPerPack)},
 	{"scrap", "Scrap", fmt.Sprintf("It puts new skills into your equipment, and %d scrap parts make one.", PartsPerScrap)},
 	{"shards", "Shards", "You need one to equip a great skill."},
