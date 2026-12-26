@@ -217,40 +217,45 @@ func (h *hud) quests(g *core.Game, b *core.QuestBoard, view *scene) {
 	h.purse(g.Profile)
 	for i := range b.Rows {
 		row, a := &b.Rows[i], b.Buttons[i].Area
-		e, q, done := row.Errand, row.Quest(), row.Done()
 		x, y, w, height := float32(a.X), float32(a.Y), float32(a.W), float32(a.H)
-		tight := height < 120
-		face, title, quiet := with(ink, 0.8), ivory, locked
-		if done {
-			face, title, quiet = ivory, ink, rl.Color{R: 92, G: 78, B: 100, A: 255}
-		}
-		box(x, y, w, height, face)
-		if row.Host {
-			box(x, y, 6, height, gold)
-		}
 		if said := row.Thanks; said != nil {
 			h.thanks(g, said, x, y, w, height)
 			continue
 		}
-		at := [...]float32{y + 14, y + 40, y + 88} // the lines on the card
-		if tight {
-			at = [...]float32{y + 9, y + 30, y + 64}
-		}
-		h.write(q.Who+": "+q.Line, x+16, at[0], 2, 0, 0, quiet)
-		h.write(q.Text, x+16, at[1], 3, 0, 0, title)
-		if done {
-			h.write(core.TextReward, x+16, at[2], 3, 0, 0, ink)
-		} else { // how far it is
-			const wide = 170
-			box(x+16, at[2]-3, wide, 24, veiled)
-			box(x+18, at[2]-1, wide-4, 20, ink)
-			box(x+18, at[2]-1, round((wide-4)*float32(e.Have)/float32(q.Need)), 20, amber)
-			h.text(fmt.Sprintf("%d/%d", e.Have, q.Need), x+16+wide+14, at[2]+2, 2, 0, ivory)
-		}
-		h.chapters(q, x+w-16, at[1]+9, quiet, title)
-		h.reward(g, q, x+w-16, at[2]+9, title)
+		h.request(g, &row.Errand, row.Host, x, y, w, height)
 	}
 	h.selection(b.ButtonList)
+}
+
+// request is the card with what somebody asks for and how far it is.
+func (h *hud) request(g *core.Game, e *core.Errand, host bool, x, y, w, height float32) {
+	q, done := e.Quest(), e.Done()
+	tight := height < 120
+	face, title, quiet := with(ink, 0.8), ivory, locked
+	if done {
+		face, title, quiet = ivory, ink, rl.Color{R: 92, G: 78, B: 100, A: 255}
+	}
+	box(x, y, w, height, face)
+	if host {
+		box(x, y, 6, height, gold)
+	}
+	at := [...]float32{y + 14, y + 40, y + 88} // the lines on the card
+	if tight {
+		at = [...]float32{y + 9, y + 30, y + 64}
+	}
+	h.write(q.Who+": "+q.Line, x+16, at[0], 2, 0, 0, quiet)
+	h.write(q.Text, x+16, at[1], 3, 0, 0, title)
+	if done {
+		h.write(core.TextReward, x+16, at[2], 3, 0, 0, ink)
+	} else { // how far it is
+		const wide = 170
+		box(x+16, at[2]-3, wide, 24, veiled)
+		box(x+18, at[2]-1, wide-4, 20, ink)
+		box(x+18, at[2]-1, round((wide-4)*float32(e.Have)/float32(q.Need)), 20, amber)
+		h.text(fmt.Sprintf("%d/%d", e.Have, q.Need), x+16+wide+14, at[2]+2, 2, 0, ivory)
+	}
+	h.chapters(q, x+w-16, at[1]+9, quiet, title)
+	h.reward(g, q, x+w-16, at[2]+9, title)
 }
 
 // townBack is the picture of a town without people to go to.

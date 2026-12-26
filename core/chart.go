@@ -82,7 +82,7 @@ func (p *Profile) sites(r *Region) []*Site {
 
 // Bosses is how many bosses of a world were beaten.
 func (p *Profile) Bosses(w *World) (have, all int) {
-	for _, a := range w.places() {
+	for _, a := range p.all(w) {
 		if all++; p.beaten(a.ID) {
 			have++
 		}
@@ -124,6 +124,8 @@ func (g *Game) showChart(from *World) {
 	to := from
 	if ahead := g.Profile.Ahead(); ahead != nil {
 		to = ahead
+	} else if g.Profile.home() != nil {
+		to = g.Profile.Here()
 	}
 	c := &Chart{game: g, from: from}
 	c.turn(regionOf(to))
@@ -253,7 +255,7 @@ func (p *Profile) Unreached(s *Site) string {
 // where the player is. It is empty if there is more in between.
 func (p *Profile) Before(s *Site) string {
 	w := s.Where()
-	if w == nil || p.Site(s) != SiteDark || p.Here().End() != w.After {
+	if w == nil || p.Site(s) != SiteDark || !p.Here().follows(w) {
 		return ""
 	}
 	if p.Here().Finale.Set == nil {

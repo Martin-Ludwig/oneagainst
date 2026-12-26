@@ -165,10 +165,11 @@ func (p *Profile) next(w *World) *Spot {
 		return &w.Spots[0]
 	}
 	if p.shutAhead(w) != nil {
-		return w.spot(w.Areas[len(w.Areas)-1].ID)
+		open := p.areas(w)
+		return w.spot(open[len(open)-1].ID)
 	}
 	if p.won(w) {
-		if ahead := p.Ahead(); ahead != nil && ahead.After == w.End() {
+		if ahead := p.Ahead(); ahead != nil && w.follows(ahead) {
 			return &w.Spots[0]
 		}
 		if w.Finale.Set != nil {
@@ -193,7 +194,7 @@ func (p *Profile) next(w *World) *Spot {
 		return w.spot(id)
 	}
 	if e := p.hosts(w); e != nil {
-		if e.Done() {
+		if e.Done() && host != nil {
 			return host
 		}
 		return w.spot(e.Quest().Area)
@@ -306,6 +307,11 @@ func (m *Map) layout() {
 		Button{Label: textTrophies, Area: Rect{380, 392, 72, 88}, Key: KeyY, Do: func() { m.game.showTrophies(m.World, m.Spot().Key) }},
 		Button{Label: textBack, Area: Corner, Do: m.game.showTown},
 	)
+	if key := m.Spot().Key; key == picnicAreas[0].ID && m.game.Profile.beaten(key) {
+		m.Buttons = append(m.Buttons, Button{Label: TextAnts, Area: Rect{304, 392, 72, 88}, Key: KeyX, Do: func() {
+			m.game.showAnts(func() { m.game.showMap(key) })
+		}})
+	}
 	if chart := func() { m.game.showChart(m.World) }; m.game.Profile.Flies() {
 		m.Buttons = append(m.Buttons,
 			Button{Label: textChart, Area: worldArea, Key: KeyR, Do: chart},
@@ -334,6 +340,9 @@ func (m *Map) action() Button {
 	switch a := s.Area(); {
 	case g.Profile.Calls(s):
 		step := g.Profile.home()
+		if step.To != "" {
+			back = func() { g.showMap(step.To) }
+		}
 		b.Label, b.Do = step.Label, func() { g.tellOnce([]Scene{step.Scene(&g.Profile)}, back) }
 	case s.Soon:
 		b.Label, b.Disabled, b.Why = textGo, true, TextMoreToCome

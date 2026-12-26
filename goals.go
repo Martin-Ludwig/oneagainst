@@ -216,6 +216,9 @@ func (h *hud) reached(r *core.Run, y, alpha float32) {
 	if r.RankUp != "" { // what it opens matters most
 		rows = append(rows, row{"star", r.RankUp})
 	}
+	if r.Crumbs > 0 {
+		rows = append(rows, row{"", fmt.Sprintf(core.TextCrumbFound, r.Crumbs)})
+	}
 	for _, n := range r.News {
 		switch {
 		case n.Loot: // before the goals, of which some may not fit
@@ -233,7 +236,11 @@ func (h *hud) reached(r *core.Run, y, alpha float32) {
 		at := y + float32(i)*24
 		w := textWidth(n.text, 2) + 30
 		box(320-w/2-6, at-4, w+12, 22, with(ink, 0.7*alpha))
-		h.mark(n.sign, 320-w/2+8, at+15, 1, solid, with(gold, alpha))
+		if n.sign == "" { // a Star Crumb
+			h.crumb(320-w/2+8, at+7, 1, white(alpha))
+		} else {
+			h.mark(n.sign, 320-w/2+8, at+15, 1, solid, with(gold, alpha))
+		}
 		h.text(n.text, 320-w/2+24, at, 2, 0, with(ivory, alpha))
 	}
 }

@@ -21,29 +21,38 @@ type Piece struct {
 	Trait Effect // always at work, the smith makes it stronger
 }
 
-// trait is what the piece does after the smith improved it so many times.
-func (p *Piece) trait(level int) Effect {
+// trait is what the piece does after the smith improved it and raised it so many times.
+func (p *Piece) trait(level, tier int) Effect {
 	e := p.Trait
+	more := level*improveStep + tier*tierStep
 	if e.Amount < 0 {
-		level = -level
+		more = -more
 	}
-	e.Amount += level * improveStep
+	e.Amount += more
 	return e
 }
 
-// Describe says what the trait does at a level.
-func (p *Piece) Describe(level int) string {
-	n := p.trait(level).Amount
-	return fmt.Sprintf(p.Text, max(n, -n))
+// amount is the number of the trait without its sign.
+func (p *Piece) amount(level, tier int) int {
+	n := p.trait(level, tier).Amount
+	return max(n, -n)
+}
+
+// Describe says what the trait does at a level and a tier.
+func (p *Piece) Describe(level, tier int) string {
+	return fmt.Sprintf(p.Text, p.amount(level, tier))
 }
 
 // Level is how many times the piece in a slot was improved.
 func (p *Profile) Level(slot int) int { return p.Levels[Pieces[slot].ID] }
 
-// ImprovePrice is what the smith takes for the next level of the piece in a slot.
-// It is not ok if the piece is as good as it gets.
+// ImprovePrice is what the smith takes for the next level of the piece in a slot, or for
+// the next tier after the last one. It is not ok if the piece is as good as it gets.
 func (p *Profile) ImprovePrice(slot int) (price Improvement, ok bool) {
 	level := p.Level(slot)
+	if p.Raises(slot) {
+		return tiers[p.Tier(slot)+1].Price, true
+	}
 	if level >= len(Improvements) {
 		return Improvement{}, false
 	}
@@ -53,6 +62,7 @@ func (p *Profile) ImprovePrice(slot int) (price Improvement, ok bool) {
 // Improvement is the price of a level and what the smith says about the work.
 type Improvement struct {
 	Gold, Scrap int
+	Crumbs      int // Star Crumbs, only for a tier
 	Talk        string
 }
 
@@ -159,7 +169,7 @@ func (p *Profile) hero(l Loadout) Fighter {
 	f.Duo = p.Duo()
 	for i := range f.Chains {
 		f.Chains[i].Gem = p.GemIn(i)
-		f.Traits = append(f.Traits, Pieces[i].trait(p.Level(i)))
+		f.Traits = append(f.Traits, Pieces[i].trait(p.Level(i), p.Tier(i)))
 	}
 	return f
 }
@@ -168,9 +178,10 @@ func (p *Profile) hero(l Loadout) Fighter {
 // its gem. Everything the player changes about them starts here.
 type Equipment struct {
 	ButtonList
-	Slot     int  // the one described
-	Practice bool // the loadout of the training
-	Smith    bool // is here and can improve the pieces
+	Slot     int      // the one described
+	Practice bool     // the loadout of the training
+	Smith    bool     // is here and can improve the pieces
+	Raise    *Raising // while a piece gets its frame
 	back     func()
 	game     *Game
 }
@@ -202,6 +213,11 @@ func (g *Game) showSmith(slot int, back func()) {
 	e := g.Screen.(*Equipment)
 	e.Smith = true
 	e.layout()
+	if p := &g.Profile; p.Called() {
+		p.Heard = append(p.Heard, crumbsKey)
+		g.save()
+		g.tell(textFirstCrumbs)
+	}
 }
 
 // layout adds the buttons for the chosen piece.
@@ -274,10 +290,21 @@ func (e *Equipment) improvement() Button {
 		b.Disabled, b.Why = true, fmt.Sprintf(textNeedGold, price.Gold)
 	case p.Scrap < price.Scrap:
 		b.Disabled, b.Why = true, fmt.Sprintf(textNeedScrap, price.Scrap)
+	case p.Crumbs < price.Crumbs:
+		b.Disabled, b.Why = true, fmt.Sprintf(textNeedCrumbs, price.Crumbs)
+	}
+	raises := p.Raises(e.Slot)
+	if raises {
+		b.Label = TextRaise
 	}
 	b.Do = func() {
 		p.Gold -= price.Gold
 		p.Scrap -= price.Scrap
+		p.Crumbs -= price.Crumbs
+		if raises {
+			e.raise()
+			return
+		}
 		p.Levels[Pieces[e.Slot].ID]++
 		e.game.save()
 		e.game.tell(TextSmith + ": " + price.Talk) // the piece itself shows what it can do now
@@ -292,7 +319,13 @@ func (e *Equipment) skills() {
 func (e *Equipment) gems() { e.game.showGems(e.Slot, e.again) }
 
 // Update handles one frame of input.
-func (e *Equipment) Update(in Input, _ time.Duration) {
+func (e *Equipment) Update(in Input, dt time.Duration) {
+	if e.Raise != nil {
+		if e.Raise.Age += dt; e.Raise.Age >= RaiseShown || in.pressed() || in.Back {
+			e.raised()
+		}
+		return
+	}
 	if in.Back {
 		e.back()
 		return

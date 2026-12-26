@@ -1,6 +1,6 @@
 # The Adventures of Tau & Riva: Skills
 
-161 Skills in 26 Sets, 183 Stufen (so viele Bilder), 87 Gegner. Alles baut auf denselben 16 Zuständen auf, deshalb bleibt jeder Skill reine Datei.
+167 Skills in 27 Sets, 191 Stufen (so viele Bilder), 90 Gegner. Alles baut auf denselben 16 Zuständen auf, deshalb bleibt jeder Skill reine Datei.
 
 Als Erstes bauen: **Basic + Fire**. Die Reihenfolge danach steht am Ende.
 
@@ -10,14 +10,14 @@ Diese Datei entsteht aus `skills.json` (`python3 render.py`). Dort ändern, hier
 
 | Slot | Regel | Auswahl |
 |---|---|---|
-| 1 | Autoangriff. Kostet nie etwas, gibt Kraft | 29 |
-| 2 | Heilt immer, manchmal mit Schaden. Kosten frei | 30 |
-| 3 und 4 | Alles andere | 102 |
+| 1 | Autoangriff. Kostet nie etwas, gibt Kraft | 30 |
+| 2 | Heilt immer, manchmal mit Schaden. Kosten frei | 31 |
+| 3 und 4 | Alles andere | 106 |
 
-- **Combo:** denselben Skill mehrmals hintereinander benutzen. 145 Skills haben keine, 10 haben zwei Stufen, 6 haben drei oder vier.
+- **Combo:** denselben Skill mehrmals hintereinander benutzen. 150 Skills haben keine, 10 haben zwei Stufen, 7 haben drei oder vier.
 - **Bleibt oben:** die letzte Stufe wiederholt sich, solange man dranbleibt.
 - **Passiv:** 24 Skills wirken schon dadurch, dass sie ausgerüstet sind, und haben trotzdem einen Knopf.
-- **Sofort:** 40 Skills laufen ohne Balken, dafür mit Abklingzeit (CD).
+- **Sofort:** 41 Skills laufen ohne Balken, dafür mit Abklingzeit (CD).
 
 ## Vokabular
 
@@ -417,7 +417,7 @@ Farben: `#BFEFFF` `#5AA9E6` `#1F3A5F` `#FFFFFF`
 |---|---|---|---|
 | **Ice Pick** | 1 Auto<br>Einzeln | 0,65 s<br>Kraft +1 | One solid hit. A slowed foe takes 3 more. |
 | **Igloo** | 2 Heilung<br>Einzeln | 1,2 s<br>CD 16 s | Rest inside: heal 24 and Shield 12.<br>*This fight: You take 10% less damage.* |
-| **Cold Breath** | 3/4 Frei<br>Einzeln | 0,75 s<br>Kraft −3<br>CD 6 s | Hit for 17. Slow for 4 seconds and Weak for 2.<br>*Next: A hit gives you Shield 8.* |
+| **Cold Breath** | 3/4 Frei<br>Einzeln | 0,75 s<br>Kraft −3<br>CD 6 s | Hit for 14. Slow for 4 seconds and Weak for 2.<br>*Next: A hit gives you Shield 8.* |
 | **Icicle Drop** | 3/4 Frei<br>Einzeln | 0,9 s<br>Kraft −4 | Hit for 20. A slowed foe takes 14 more.<br>*Next: A hit slows the foe for 3 seconds.* |
 | **Ice Cube** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −3<br>CD 9 s | Interrupts, hits for 6 and slows for 5 seconds.<br>*Next: A hit does 10 more.* |
 | **Cold Heart** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −3<br>CD 9 s | Hit for 6, Shield 18 and Slow for 4 seconds.<br>*Passive: Slowed foes deal 10% less damage to you.* |
@@ -1200,6 +1200,49 @@ Alles in stumpfem Pflaumengrau, nur die Fenster leuchten warm.
 | **Paint Pot**<br>Ein Eimer mit Henkel, aus dem ein Pinsel ragt | 135 Leben<br>35 % Power<br>0,6 s Pause | Broad Brush, Forty Tins | Der große Zug macht langsam: unterbrechen |
 | Boss: **The Flag Bearer**<br>Ein senkrechter Flamingo auf einem Bein unter einer zu großen Fahne | 275 Leben<br>42 % Power<br>0,45 s Pause | Broad Brush, Forty Tins, Primer | Oben heilt die Fahne ihn, ein großer Zug senkt sie |
 
+## Picnic
+
+**Viel Proviant und viele Hände: bremsen, aufessen, und am Ende fällt der ganze Korb.**
+
+Farben: `#F0C870` `#FFF4D0` `#F0B4C0` `#241830`
+
+| Skill | Slot | Zeit, Kraft | Text im Spiel |
+|---|---|---|---|
+| **Crumb Throw** | 1 Auto<br>3er-Combo | 0,3 / 0,3 / 0,65 s<br>Kraft +1 / +1 / +1 | Two small crumbs and a large one, 3, 3 and 8. |
+| **Jam Sandwich** | 2 Heilung<br>Einzeln | 0,7 s<br>Kraft −1<br>CD 11 s | Heal 22. Regen for 4 seconds.<br>*Link: If the foe is slow, heal 6 more.* |
+| **Picnic Basket** | 3/4 Frei<br>Einzeln | 1,3 s<br>Kraft −6 | The whole basket lands for 28.<br>*Link: With a Shield, 10 more damage.*<br>*Next: Any other skill heals 6.* |
+| **Jam Jar** | 3/4 Frei<br>Einzeln | 0,5 s<br>Kraft −2<br>CD 7 s | Hit for 14. Slow for 3 seconds.<br>*This fight: An early finish slows the foe for 1 second.* |
+| **Ant Line** | 3/4 Frei<br>Einzeln | 0,8 s<br>Kraft −3<br>CD 8 s | Call 3 Helpers.<br>*Next: Any other skill gives 2 energy.* |
+| **Paper Crown** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −2<br>CD 10 s | Shield 14.<br>*This fight: All your healing is 20% stronger.* |
+
+**Was man beim Treffer sieht**
+
+- **Crumb Throw**
+  - *Crumb Throw:* Ein Krümel prallt mit einem leisen Tock ab.
+  - *Another Crumb:* Ein zweiter Krümel kommt gleich hinterher.
+  - *Large Crumb:* Ein Brocken Brot zerplatzt am Gegner, Krümel regnen.
+- **Jam Sandwich:** Ein Sandwich klappt zu, dunkle Marmelade quillt heraus.
+- **Picnic Basket:** Der ganze Korb fällt von oben auf den Gegner, alles klappert.
+- **Jam Jar:** Ein Glas kippt um, und der Gegner steht in dunkler Marmelade.
+- **Ant Line:** Drei Ameisen laufen los, jede mit einem Krümel.
+- **Paper Crown:** Eine gelbe Papierkrone sinkt von oben und leuchtet kurz auf.
+
+**Synergien**
+
+- Jam Jar + Jam Sandwich: Wer in der Marmelade steht, lässt Zeit für ein größeres Sandwich
+- Paper Crown + Picnic Basket: Hinter dem Schild der Krone trifft der Korb härter
+- Paper Crown + Sap Drink: Mit dem Schild der Krone heilt das Harz mehr
+
+### Area: Checkered Hill
+
+Eine blassrosa karierte Decke im hellen Gras, darauf eine Stadt aus Krümeln.
+
+| Gegner | Werte | Skills | Trick |
+|---|---|---|---|
+| **Crumb Guard**<br>Eine Ameise mit einem Brotkrumen als Schild und einem Zahnstocher | 140 Leben<br>39 % Power<br>0,65 s Pause | Crumb Throw, Paper Crown | Steht hinter dem Krumen: warten, bis er weg ist |
+| **Sugar Porter**<br>Ein Zuckerwürfel, darunter nur sechs Beine | 120 Leben<br>41 % Power<br>0,55 s Pause | Quick Jab, Jam Sandwich | Heilt sich: schnell sein |
+| Boss: **King Ant the Heavy**<br>Eine daumengroße Ameise mit Papierkrone auf einem umgedrehten Becher | 340 Leben<br>68 % Power<br>0,45 s Pause | Quick Jab, Heavy Swing | Er hebt immer Schwereres: im letzten Drittel stoppen |
+
 ## Balance
 
 Rechengröße: 1 Punkt = 1 Schaden. Ein Skill darf wert sein:
@@ -1280,6 +1323,7 @@ Geordnet nach neuen Regeln: Jedes Set braucht möglichst wenig, was der Code noc
 | 24 | **Crystal**<br>Singing Caves, Rang 16, 10 Ebenen | nichts | Achter Akt: nur Daten. |
 | 25 | **Shore**<br>The White Beach, Rang 17, 10 Ebenen | nichts | Neunter Akt, erstes Gebiet: nur Daten. |
 | 26 | **Paint**<br>Almost Town, Rang 17, 10 Ebenen | nichts | Neunter Akt, zweites Gebiet: nur Daten. |
+| 27 | **Picnic**<br>Checkered Hill, Rang 18, 10 Ebenen | nichts | Zehnter Akt: nur Daten. |
 
 ## Noch offen
 

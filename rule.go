@@ -161,10 +161,12 @@ func poseOf(r *core.Run) string {
 		return "air"
 	case r.Lid != nil && r.Lid.Open:
 		return "push"
-	case e.Heaps || e.Nibbles || e.Whistle != nil || r.Lid != nil:
+	case e.Lifts || e.Heaps || e.Nibbles || e.Whistle != nil || r.Lid != nil:
 		return hostPose(r)
 	case e.Oven != nil || e.Ears != nil:
 		return roundsPose(e)
+	case e.Bar.Move == nil && r.Area.ID == "picnic" && lookOf(e.Name).figure == "gnome":
+		return "frozen" // as if it had always stood there
 	case e.Paint != nil || e.Flag != nil:
 		return bayPose(e)
 	case e.Bar.Move != nil:

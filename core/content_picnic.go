@@ -1,0 +1,165 @@
+package core
+
+import (
+	"fmt"
+	"maps"
+	"time"
+)
+
+// All names, texts and numbers of the fifth act of the second saga: an old king goes home,
+// and somebody else lives there now. It takes place on the map of The Rounds. With it comes
+// the first tier of the equipment, see tier.go. content.go puts it together with the others.
+
+const (
+	halfwayUp = 1. / 3 // where the bar begins once he has less than half of his HP
+
+	textWholeBasket = "King Ant: Now I take the whole basket."
+
+	starCrumbsGift = 20 // from the king, for one piece
+	bossesBetween  = 3  // others that have to be beaten until a boss has found another one
+	CrumbPrice     = 1000
+	tierStep       = 4 // points for every tier
+
+	TextRaise       = "Raise"
+	TextStarCrumb   = "Star Crumb"
+	TextCrumbFound  = "%d Star Crumb"
+	TextAnts        = "Ants"
+	TextForSale     = "1 Star Crumb"
+	textOneANight   = "One a night"
+	textNeedCrumbs  = "You need %d Star Crumbs"
+	textFirstCrumbs = TextSmith + ": The strong ones collect them to show off."
+	TextSixtyOfUs   = "Crumb Guard: One star crumb, sixty of us carried it."
+)
+
+// dropHurts is what each load does to him when it comes down.
+var dropHurts = [...]int{Biscuit: 6, JamJar: 18, Basket: 38}
+
+// tiers are what the smith can raise a piece to, one after the other. Every piece begins
+// with the first one.
+var tiers = []Tier{
+	{Name: "Basic"},
+	{Name: "Common", Price: Improvement{Gold: 5000, Scrap: 8, Crumbs: starCrumbsGift}, Talks: [4]string{
+		"It hums a little now, that is the star in it.",
+		"These gloves could carry my anvil home.",
+		"I took the tiny hammer and held my breath.",
+		"The baby bit the armor, and it held.",
+	}},
+}
+
+var guideRarity = guideText{"rarity", "Rarity", "The smith raises a piece for 20 Star Crumbs, and bosses with a bright crumb on the map have one."}
+
+var kingAntSkills = []*Skill{
+	{ID: "ant_crumb", Name: "Crumb", Slot: Auto, Color: "#F0C870", Spark: "#FFF4D0", Stages: []Move{
+		{Name: "Crumb", Time: 750 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 8}}},
+	}},
+	{ID: "ant_lift", Name: "Lift", Slot: Free, Loose: true, Color: "#E0A860", Spark: "#FFF4D0", Cooldown: 5 * time.Second, Stages: []Move{
+		{Name: "Lift", Time: 4500 * time.Millisecond, Energy: -1, Big: true, Effects: []Effect{{Do: doDamage, Amount: 34}}},
+	}},
+}
+
+func init() {
+	for _, s := range kingAntSkills {
+		s.link()
+	}
+	king := &setByID("picnic").Boss
+	king.lifts, king.Skills, king.own = true, nil, kingAntSkills
+	maps.Copy(nights, picnicNights)
+}
+
+// picnicAreas lie in The Rounds, see sequels.
+var picnicAreas = []Area{
+	{Set: setByID("picnic"), After: "skies", Rank: 18, Forks: Forks{Before: []int{3, 6, 8}, Names: [2]string{"Short grass", "Tall grass"}, Line: "Emil: The tall grass has the better parcels."},
+		Supplies: 9, Stages: 10, Gold: 33, Opening: picnicArrival, Guests: []EnemyKind{
+			kindOf("basic", "gnome").strong(41), kindOf("basic", "hopper").strong(43),
+		}, Words: []string{
+			"King Ant: This blanket is my kingdom.",
+			"Tau: It belonged to this old king before.",
+			"King Ant: He left, and we built a whole town on it.",
+			"Riva: We share one pot, so it can be done.",
+			"King Ant: Only if you two can beat me.",
+		}, Challenges: []Challenge{
+			{"boss", beatBoss("King Ant")},
+			{"heavy", dropBasket()},
+			{"drifted", onlyTall()},
+			{"perfects", perfectsInARow(14)},
+			{"healthy", winHealthy(60)},
+		}},
+}
+
+func dropBasket() Goal {
+	return Goal{"Drop the basket on King Ant", func(r *Run) bool { return r.Hero.Deeds.Baskets > 0 }, noStatus}
+}
+
+// onlyTall is onlyDrifted without snow.
+func onlyTall() Goal {
+	g := onlyDrifted()
+	g.Text = "Walk only through tall grass"
+	return g
+}
+
+// picnicNights are what else goes on there.
+var picnicNights = map[string][]Night{
+	"picnic": {
+		{
+			Name:     "Crumb convoy",
+			Foes:     []EnemyKind{kindOf("picnic", "crumb_guard"), kindOf("picnic", "crumb_guard"), kindOf("picnic", "sugar_porter"), kindOf("basic", "hopper").strong(43)},
+			Champion: kindOf("picnic", "crumb_guard").as("Heaviest Crumb", 155, "picnic_throw", "picnic_crown", "basic_heavy"),
+		},
+		{
+			Name:     "Nobody looks",
+			Foes:     []EnemyKind{kindOf("basic", "gnome").strong(41), kindOf("basic", "gnome").strong(41), kindOf("basic", "hopper").strong(43), kindOf("picnic", "crumb_guard")},
+			Champion: kindOf("basic", "gnome").strong(41).as("Boldest Gnome", 145, "basic_jab", "picnic_sandwich", "basic_heavy"),
+		},
+	},
+}
+
+// sequels are the acts that lead back to a world.
+var sequels = []Sequel{
+	{World: "rounds", Area: "picnic", From: "quay", Scene: picnicArrival, Aim: "Bring a king home", Done: "Both kings have a seat"},
+}
+
+// picnicTale is what the new neighbour of the old king asks for in the end.
+var picnicTale = Tale{
+	{"halfhill", "King Ant", "Fourteen of mine still camp on his half.", beatFoes(14, "picnic"), Reward{Gold: 360, Supplies: 5}, "All moved, and they took the jam along."},
+}
+
+var picnicFinds = []Part{
+	{Key: "papercrown", Area: "picnic", Name: "Paper crown", Clue: "On the inside: One size fits all kings.",
+		Speaker: "King Ant", Line: "Good, now let me read his label."},
+}
+
+var (
+	picnicArrival = Scene{Key: "hill", Slides: []Slide{
+		{Key: "kingwaits", Lines: []string{"Ship: He lost his kingdom in Case 88.", "Ship: He forgot his own name along with it."}},
+		{Key: "kingbench", Lines: []string{"Tau: Would you like to go home?", "Old king: Very much, if somebody knows where that is."}},
+		{Key: "kinglabel", Lines: []string{"Emil: The kingdom has shelf 88 and is quite small.", "Emil: On the label: King, name to follow."}},
+		{Key: "kingstain", Lines: []string{"Old king: I know this stain.", "Riva: Your kingdom is a picnic blanket."}},
+		{Key: "anttown", Lines: []string{"Tau: Somebody else lives here now.", "Riva: Then we ask them first."}},
+		{Key: "antgate", Lines: []string{"Crumb Guard: To see our king, you have to wrestle us."}},
+	}}
+	// picnicHome ends with the first Star Crumbs, and the smith knows what to do with them.
+	picnicHome = Scene{Key: "hill_home", After: "picnic", Slides: []Slide{
+		{Key: "twokings", Lines: []string{"Old king: It only says that my name comes later.", "King Ant: It says here that your name is To Follow."}},
+		{Key: "kingrises", Lines: []string{"Old king: Tofollow, that is me.", "Tau: It was on the label the whole time."}},
+		{Key: "kinglabel", Lines: []string{"Emil: I read it every day for years."}},
+		{Key: "twohalves", Lines: []string{"King Ant: I take the crumbs.", "King Tofollow: And I take the view."}},
+		{Key: "clothfold", Lines: []string{"One side is very strong, the other is very tall."}},
+		{Key: "stargift", Lines: []string{"King Ant: It fell off a star, and we cannot eat it.", "King Ant: Your smith has a hammer, so take this one."}},
+		{Key: "staranvil", Lines: []string{fmt.Sprintf("%d Star Crumbs are enough to raise one piece.", starCrumbsGift)}},
+		{Key: "case88", Lines: []string{"King, name To Follow."}},
+		{Key: "longarm", Lines: []string{"Riva: How long is your arm?", "Tau: Long enough for the bread."}},
+	}}
+	picnicVisits = []Scene{picnicHome}
+)
+
+// picnicEvenings and picnicMornings are what is said on board meanwhile.
+var (
+	picnicEvenings = []lineOfDay{
+		{Key: "act10_soup", World: "rounds", Lines: []string{"Tau: There is an ant in the soup.", "Riva: She says that it is her soup."}, When: lostAt("hill", "picnic")},
+		{Key: "act10_bowed", World: "rounds", Lines: []string{"Tau: I bowed to two kings today.", "Riva: One of them was standing in your shoe."}, When: since("picnic")},
+		{Key: "act10_labels", World: "rounds", Lines: []string{"Emil: What if other labels are names as well?", "Ship: Then we have a lot of reading to do."}, When: since("picnic")},
+	}
+	picnicMornings = []lineOfDay{
+		{Key: "morning_crumb", World: "rounds", Lines: []string{"King Ant: Please accept this very large crumb."}, When: since("picnic")},
+	}
+)

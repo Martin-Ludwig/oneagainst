@@ -31,6 +31,9 @@ func TestChallengesAreWellFormed(t *testing.T) {
 		if a.ID == "shore" {
 			first = "Beat the Painter" // the whole name is too long for the briefing
 		}
+		if a.ID == "picnic" {
+			first = "Beat King Ant" // too long as well
+		}
 		if a.ID == twoSkies.ID {
 			first = "Calm Old Blue down" // nobody beats a sky
 		}

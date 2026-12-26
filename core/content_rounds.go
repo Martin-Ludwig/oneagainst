@@ -2,6 +2,7 @@ package core
 
 import (
 	"maps"
+	"slices"
 	"time"
 )
 
@@ -178,7 +179,13 @@ var roundsSpots = []Spot{
 		Hint: textCalled,
 		Text: "Echo: Is there anybody without a name?",
 	}},
-	{Key: "checkered", Name: "Checkered Hill", At: Point{344, 100}, Way: []Point{{520, 164}, {432, 116}}, Soon: true},
+	{Key: "mainstreet", Name: "Main Street", At: Point{432, 116}, Stop: &Stop{
+		Before: "picnic", At: Point{452, 134}, Touch: Point{452, 130}, Supplies: 4,
+		Hint:  "A tiny sign stands in the crumbs",
+		Text:  "Main Street, please do not sneeze.",
+		Later: "On the ant map: New lake, shaped like a boot.", When: func(p *Profile) bool { return p.Trips["picnic"] > 0 },
+	}},
+	{Key: "picnic", At: Point{344, 100}, Way: []Point{{520, 164}, {432, 116}}},
 	{Key: "water", Name: "Still water", From: "crystal", At: Point{490, 240}, Stop: &Stop{
 		Before: "crystal", At: Point{552, 244}, Touch: Point{560, 262}, Supplies: 4, Listen: true,
 		Hint: textCalled,
@@ -271,11 +278,11 @@ func (p *Profile) delivered() int {
 
 // rounds is the whole world.
 var rounds = World{
-	ID: "rounds", Name: "The Rounds", Areas: roundsAreas, Spots: roundsSpots,
+	ID: "rounds", Name: "The Rounds", Areas: slices.Concat(roundsAreas, picnicAreas), Spots: roundsSpots,
 	After: "thaw", Rank: 16, Arrival: Scene{Key: "rounds", Slides: []Slide{
 		{Key: "crates", Lines: []string{"Emil: Which one shall we take first?"}},
 	}},
-	Table: "hatchlight", Blanket: halfABlanket, Aims: Aims{
+	Table: "hatchlight", Blanket: halfABlanket, Host: picnicTale, Aims: Aims{
 		Fly:  "Two crates are next",
 		Find: "Deliver the oven and the echo",
 		Last: "One crate to go",

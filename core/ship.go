@@ -33,6 +33,11 @@ func (w *World) parts() []*Part {
 	return all
 }
 
+// parts are those of a world that the story has come to.
+func (p *Profile) parts(w *World) []*Part {
+	return slices.DeleteFunc(w.parts(), func(part *Part) bool { return !p.reached(part.Place()) })
+}
+
 // PartOf is the part to be found in an area, nil if there is none.
 func PartOf(area string) *Part {
 	for i := range finds {
@@ -77,8 +82,17 @@ func (p *Profile) Aim() string {
 	}
 	w := p.Here()
 	missing := 0
-	for _, part := range w.parts() {
+	for _, part := range p.parts(w) {
 		missing += one(!p.Has(part))
+	}
+	if s := p.sequel(); s != nil && p.Ahead() == nil {
+		switch {
+		case !p.reached(s.area()):
+			return fmt.Sprintf(textRankOpens, s.area().Rank, s.area().Place)
+		case p.beaten(s.Area):
+			return s.Done
+		}
+		return s.Aim
 	}
 	switch ahead := p.Ahead(); {
 	case p.shutAhead(w) != nil:
@@ -152,7 +166,7 @@ type Ship struct {
 func (g *Game) showShip(back func()) { g.showParts(g.Profile.Here(), back) }
 
 func (g *Game) showParts(w *World, back func()) {
-	s := &Ship{Heading: textShip, World: w, Parts: w.parts(), game: g, back: back}
+	s := &Ship{Heading: textShip, World: w, Parts: g.Profile.parts(w), game: g, back: back}
 	s.Focus = s.Parts[0]
 	for i, part := range s.Parts {
 		x, y := int32(i%3), int32(i/3)
