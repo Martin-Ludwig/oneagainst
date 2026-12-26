@@ -179,7 +179,7 @@ def skin(c):
     for x in (112, 119, 126): c.hull(on(x, row(46), .4)[0], slab(2.6, .7, .5), 'dark')
 
 
-def ship(have=(), yaw=-14, turn=0., legs=True, words=True, name=False):
+def ship(have=(), yaw=-14, turn=0., legs=True, words=True, name=False, held=False):
     """The ship from its side, its nose on the right. have: the parts that are back. name: the plate behind the door is back.
     Returns the canvas."""
     c = Canvas(320, 176, 150, 14, yaw=yaw, pitch=8); c.world = rot('z', turn)
@@ -321,7 +321,7 @@ def ship(have=(), yaw=-14, turn=0., legs=True, words=True, name=False):
         c.tube([(-58, 62, 43), (-52, 66, 43), (-52, 74, 42)], [1.6], 'steel')
     if 'antenna' in have: dish(c, np.array([90, 98, 0.]), .44)
     from agreeable import dent
-    dent(c, lambda u, v: on(103 + u, np.interp(-(35 + v), -BODY[int((202 + u) / 251 * (len(XS) - 1)), FS > .2, 1], FS[FS > .2]), 1)[0], '485074', '8c98b4')  # somebody has held it once, and nobody has ever asked who
+    dent(c, lambda u, v: on(103 + u, np.interp(-(35 + v), -BODY[int((202 + u) / 251 * (len(XS) - 1)), FS > .2, 1], FS[FS > .2]), 1)[0], '485074', '8c98b4', held)  # somebody has held it once, and nobody has ever asked who
     return c
 
 

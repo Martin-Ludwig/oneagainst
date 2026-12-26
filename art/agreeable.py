@@ -61,9 +61,10 @@ def seam(c, pts, tone, gap=0., near=.85):
         for t in (np.arange(n) + .5) / n if gap else np.linspace(0, 1, n + 1): c.mark(p + (q - p) * t, tone, near)
 
 
-def dent(c, at, deep, lip):
+def dent(c, at, deep, lip, held=False):
     """A shallow place under the keel, as if somebody had once held the ship in one hand. Both ships have it, and nobody has ever said a word about it.
-    at(u, v) is a point just above the skin, u along the ship and v up. deep and lip: the colors of its hollow and of the light on its lower edge."""
+    at(u, v) is a point just above the skin, u along the ship and v up. deep and lip: the colors of its hollow and of the light on its lower edge. held: a tone clearer, for the one picture in which it may be found."""
+    if held: deep = '%02x%02x%02x' % tuple(int(int(deep[i:i + 2], 16) * .74) for i in (0, 2, 4)); lip = '%02x%02x%02x' % tuple(int(255 - (255 - int(lip[i:i + 2], 16)) * .55) for i in (0, 2, 4))
     def hand(u, v): return ((u + 1) / 6.6) ** 2 + ((v + 1.6) / 3.9) ** 2 < 1 or any(abs(u - (-5.8 + 3.4 * i)) < 1.2 and -1 < v < (5, 6.6, 6.2, 4.4)[i] for i in range(4)) or abs((u - 6.4) * .7 - (v - .8) * .7) < 1.3 and 4 < u < 9.4
     for u in np.arange(-10, 11, .5):
         for v in np.arange(-8, 9, .5): hand(u, v) and c.dot(at(u, v), 1, 1, hexc(deep)) or not hand(u, v) and hand(u, v + 1) and c.dot(at(u, v), 1, 1, hexc(lip))
@@ -89,7 +90,7 @@ def lettering(c, line, x, y, size, back=False):
         x += (w + .34) * size
 
 
-def agreeable(yaw=-14, lean=0., open_=True, legs=True, eyes=.45, warm=True, sign=True, mirror=False):
+def agreeable(yaw=-14, lean=0., open_=True, legs=True, eyes=.45, warm=True, sign=True, mirror=False, held=False):
     """Her from the side, her nose on the right. lean: she bends towards somebody, in degrees. eyes: how far the blinds of her bridge are down. mirror: her name for a picture that is turned round afterwards."""
     c = Canvas(W, H, OX, OY, yaw=yaw, pitch=8); c.world = rot('z', lean) if lean else np.eye(3); lit = 'glowing' if warm else 'pane'; g = np.random.default_rng(4)
     if legs:                                                                                                                     # four feet, and each one stands on a cushion
@@ -156,7 +157,7 @@ def agreeable(yaw=-14, lean=0., open_=True, legs=True, eyes=.45, warm=True, sign
     for i, (x0, y0, w) in enumerate(((-118, 118, 9), (-124, 128, 8), (-131, 137, 6.4), (-139, 143, 4.6))): c.blob((x0, y0, 0), (w * 1.3, w, w * .7), ('milk', 'milk2')[i % 2], new=True, R=rot('z', -40))
     c.blob((-146, 146, 0), 3, 'glowing')
     if sign: lettering(c, 'Agreeable', -30, 104, 9, mirror)
-    dent(c, lambda u, v: on(112 + u, height(112 + u, 43 + v), 1)[0], '74647f', 'c8b8c0')
+    dent(c, lambda u, v: on(112 + u, height(112 + u, 43 + v), 1)[0], '74647f', 'c8b8c0', held)
     return c
 
 
@@ -168,7 +169,7 @@ def tone(img, k): out = img.copy(); out[..., :3] = np.clip(img[..., :3] * np.arr
 
 def beside(k=2, lean=4., eyes=.45):
     """Both of them on one lawn: the same people have built them, and nobody knows it yet."""
-    a, b = finish(agreeable(lean=lean, eyes=eyes, mirror=True))[:, ::-1], ship.finish(ship.ship(ship.ORDER, turn=0)); img = np.zeros((250, 700, 3), np.uint8); y = np.linspace(0, 1, 250)[:, None, None]; img[:] = (np.array(hexc('5c88b8')) * (1 - y) + np.array(hexc('e8c8a8')) * y); img[196:] = hexc('6c9468')
+    a, b = finish(agreeable(lean=lean, eyes=eyes, mirror=True))[:, ::-1], ship.finish(ship.ship(ship.ALL, turn=0, name=True)); img = np.zeros((250, 700, 3), np.uint8); y = np.linspace(0, 1, 250)[:, None, None]; img[:] = (np.array(hexc('5c88b8')) * (1 - y) + np.array(hexc('e8c8a8')) * y); img[196:] = hexc('6c9468')
     for q, x, y0 in ((b, -8, 226 - 162), (a, 275, 232 - 216)): h, w = q.shape[:2]; w = min(w, 700 - max(x, 0)); m = q[:250 - y0, max(-x, 0):, 3] > 0; t = img[y0:y0 + h, max(x, 0):max(x, 0) + m.shape[1]]; m = m[:t.shape[0], :t.shape[1]]; t[m] = q[:t.shape[0], max(-x, 0):max(-x, 0) + t.shape[1], :3][m]
     return Image.fromarray(img).resize((700 * k, 250 * k), 0)
 

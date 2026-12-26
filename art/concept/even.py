@@ -243,7 +243,8 @@ def neighbors():
 def still(n, *a, name=None): import story_evenfield; getattr(story_evenfield, n)(*a).save(f'{OUT}/szene-{name or n}.png', 2)
 
 
-SCENES = {}
+SCENES = {f'szene_{i + 1}': functools.partial(still, n, *a, name=f'{i + 1:02d}-{t}') for i, (t, n, *a) in enumerate((('zwei-schiffe', 'side_by_side'), ('sie-neigt-sich', 'side_by_side', True), ('innen', 'inside'), ('schrank', 'cupboard'), ('garten-verwildert', 'overgrown'), ('nachbarn', 'both_smile'), ('nachbarn-tor', 'both_smile', True), ('fuss-im-beet', 'my_foot'),
+    ('hand-vor-dem-mund', 'hush'), ('blaetter-einzeln', 'papers', False), ('blaetter-nebeneinander', 'papers'), ('stimmzettel', 'ballot'), ('zweites-tor', 'settled'), ('an-einer-feder', 'envoy'), ('stille', 'silence'), ('zaun', 'too_far'), ('fenster', 'windows'), ('suppe', 'soup'), ('schief-am-himmel', 'crooked'), ('derselbe-ton', 'same_note'), ('logbuch', 'logbook')))}
 JOBS = dict(bosses=bosses, knobs=knobs, clothes=clothes, neighbors=neighbors, ships=ships, topiary=topiary, dials=dials, fight=fight, foes=foes, twins=twins, speaker=speaker, nod=nod, known=known, shapes=shapes) | {f'ort_{n}': functools.partial(place, n) for n in PLACES}
 
 
