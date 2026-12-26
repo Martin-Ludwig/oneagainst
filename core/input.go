@@ -11,7 +11,7 @@ type Input struct {
 	Tap                   *Point // position on the 640x480 screen, nil if not tapped
 
 	Held  Pad    // the d-pad as long as it is down
-	Touch *Point // where the finger is, nil while none is down
+	Touch *Point // where the first finger is, maybe beside the screen, nil while none is down
 }
 
 // Pad is the state of a d-pad.

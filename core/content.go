@@ -1263,6 +1263,8 @@ const (
 	textWokeUp     = "You wake up at a campfire"
 	textTakeQuests = "Take quests"
 	textQuestsOpen = "Three quests are open"
+	textLight      = "Light"
+	textLit        = "Candle %d of %d"
 	textQuestWon   = "Quest done, level up"
 	textFoundTin   = "Somebody's lunch, level up"
 	TextRoamWon    = "Chest open"
@@ -1272,10 +1274,12 @@ const (
 
 const (
 	stepTime       = 185 * time.Millisecond // for one tile
-	holdAfter      = 250 * time.Millisecond // a finger that stays down longer leads the way
+	stickRests     = 14                     // pixels around the middle of the stick in which nobody walks
+	StickReach     = 44
+	ChestOpens     = 2200 * time.Millisecond
 	BurstShown     = 700 * time.Millisecond
 	backAfter      = 1100 * time.Millisecond // from the end of a fight to the map
-	roamQuests     = 3
+	questsPerTrip  = 3
 	groupsPerField = 2
 	foesPerGroup   = 3
 	foesPerLevel   = 8
@@ -1291,17 +1295,22 @@ var roamStart = Point{27, 41}
 var roamZones = map[byte]string{'g': "ritual", 'n': "neon", 'c': "fire", 'm': "basic"}
 
 var roamGoals = [...]string{
-	AtGate: "Get into the fort", AtBoard: "Read the board in the fort", OnQuests: "Beat the marked foes",
+	AtGate: "Get into the fort", AtBoard: "Read the board in the fort",
 	AtLastFoe: "Someone is in the fort", AtChest: "Open the chest",
 }
+
+// RoamQuests are what the board asks for. A spot names the one it belongs to, from 1.
+var RoamQuests = [...]string{"Light the candles", "Beat Patchwork", "Beat Slagback", "Clear the tall grass"}
 
 var roamSpots = []RoamSpot{
 	{Kind: Guard, At: Point{28, 28}, Wide: true, Set: "basic", Foe: setByID("basic").Boss.grown(150, 125)},
 	{Kind: Guard, At: Point{32, 15}, Wide: true, Set: "neon", Foe: kindOf("neon", "doorman").grown(130, 110)},
-	{Kind: Champion, At: Point{9, 9}, Set: "ritual", Foe: kindOf("ritual", "phantom").grown(260, 170)},
-	{Kind: Champion, At: Point{45, 4}, Set: "neon", Foe: kindOf("neon", "patchwork").grown(260, 150)},
-	{Kind: Champion, At: Point{54, 27}, Set: "fire", Foe: kindOf("fire", "slagback").grown(240, 160)},
-	{Kind: Champion, At: Point{10, 36}, Set: "basic", Foe: kindOf("basic", "blue_hopper").grown(300, 170)},
+	{Kind: Candle, Quest: 1, At: Point{9, 9}},
+	{Kind: Candle, Quest: 1, At: Point{16, 5}},
+	{Kind: Candle, Quest: 1, At: Point{15, 14}},
+	{Kind: Champion, Quest: 2, At: Point{45, 4}, Set: "neon", Foe: kindOf("neon", "patchwork").grown(260, 150)},
+	{Kind: Champion, Quest: 3, At: Point{54, 27}, Set: "fire", Foe: kindOf("fire", "slagback").grown(240, 160)},
+	{Kind: Thicket, Quest: 4, At: Point{14, 30}},
 	{Kind: Fort, At: Point{31, 21}, Set: "clockwork", Foe: setByID("clockwork").Boss.grown(300, 160)},
 	{Kind: Campfire, At: Point{19, 24}},
 	{Kind: Campfire, At: Point{43, 24}},

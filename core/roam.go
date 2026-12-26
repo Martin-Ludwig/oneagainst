@@ -3,6 +3,8 @@ package core
 import (
 	_ "embed"
 	"encoding/json"
+	"fmt"
+	"math"
 	"math/rand/v2"
 	"slices"
 	"strings"
@@ -32,7 +34,9 @@ type SpotKind int
 
 const (
 	Guard    SpotKind = iota // shuts a gate of the fort
-	Champion                 // the foe of a quest
+	Champion                 // one strong foe
+	Candle                   // one of several to light
+	Thicket                  // a field of grass to clear, it takes up no tile
 	Fort                     // the quests, then the last foe, then the chest
 	Campfire
 	Find // a small surprise, in another place every time
@@ -47,6 +51,8 @@ type RoamSpot struct {
 	Foe  EnemyKind
 	Done bool
 	On   bool // this time it is there
+
+	Quest int // the one it belongs to, 0 for none
 }
 
 // RoamPhase is how far the hero is.
@@ -80,17 +86,17 @@ type Roam struct {
 	Burst            time.Duration // until the fight begins
 	ZoneAge          time.Duration // since the hero came into this area
 	Asking           time.Duration // time left to confirm the way out
+	Opened           time.Duration // since the hero opened the chest, 0 before
 
-	power   int
-	quiet   int     // so many steps in the grass until foes come
-	path    []Point // where the hero goes by itself
-	touched time.Duration
-	holds   bool // the finger is down and began on the map
-	foes    []EnemyKind
-	set     *Set
-	won     func() // after the fight that begins or goes on
-	own     *Game  // with the copy of the saved game
-	game    *Game
+	power int
+	quiet int     // so many steps in the grass until foes come
+	path  []Point // where the hero goes by itself
+	thumb *stick
+	foes  []EnemyKind
+	set   *Set
+	won   func() // after the fight that begins or goes on
+	own   *Game  // with the copy of the saved game
+	game  *Game
 }
 
 // copied is a second profile that shares nothing with p.
@@ -117,7 +123,10 @@ func (g *Game) showRoam() {
 	for i := range r.Groups {
 		r.Groups[i] = groupsPerField
 	}
-	r.choose(Champion, roamQuests)
+	quests := r.own.rng.Perm(len(RoamQuests))[:questsPerTrip]
+	for i := range r.Spots {
+		r.Spots[i].On = r.Spots[i].Quest > 0 && slices.Contains(quests, r.Spots[i].Quest-1)
+	}
 	r.choose(Find, 1)
 	r.calm()
 	r.layout()
@@ -146,16 +155,23 @@ func (r *Roam) Seen(s *RoamSpot) bool {
 	switch s.Kind {
 	case Guard:
 		return !s.Done
-	case Champion:
+	case Champion, Thicket:
 		return s.On && !s.Done && r.Phase == OnQuests
+	case Candle:
+		return s.On && r.Phase >= OnQuests
 	case Find:
 		return s.On && !s.Done
 	}
 	return true
 }
 
-func (s *RoamSpot) covers(p Point) bool {
-	return p == s.At || s.Wide && p == Point{s.At.X + 1, s.At.Y}
+// covers reports whether a spot takes up a tile now.
+func (r *Roam) covers(s *RoamSpot, p Point) bool {
+	if !r.Seen(s) || s.Kind == Thicket {
+		return false
+	}
+	return p == s.At || s.Wide && p == Point{s.At.X + 1, s.At.Y} ||
+		s.Kind == Fort && r.Phase == AtChest && p.Y == s.At.Y && max(p.X-s.At.X, s.At.X-p.X) == 1 // it is a large one
 }
 
 func onMap(p Point) bool { return p.X >= 0 && p.Y >= 0 && p.X < RoamW && p.Y < RoamH }
@@ -174,7 +190,7 @@ func (r *Roam) free(p Point) bool {
 		return false
 	}
 	for i := range r.Spots {
-		if s := &r.Spots[i]; s.covers(p) && r.Seen(s) {
+		if r.covers(&r.Spots[i], p) {
 			return false
 		}
 	}
@@ -197,11 +213,11 @@ func (r *Roam) Zone() *Set { return ZoneAt(r.At) }
 func (r *Roam) near() *RoamSpot {
 	for i := range r.Spots {
 		s := &r.Spots[i]
-		if !r.Seen(s) {
+		if s.Kind == Candle && s.Done {
 			continue
 		}
 		for _, d := range steps {
-			if s.covers(Point{r.At.X + d.X, r.At.Y + d.Y}) {
+			if r.covers(s, Point{r.At.X + d.X, r.At.Y + d.Y}) {
 				return s
 			}
 		}
@@ -212,13 +228,35 @@ func (r *Roam) near() *RoamSpot {
 // steps are the ways to the eight tiles around one, the straight ones first.
 var steps = [...]Point{{1, 0}, {0, 1}, {-1, 0}, {0, -1}, {1, 1}, {-1, 1}, {-1, -1}, {1, -1}}
 
-// Goal is what to do next.
-func (r *Roam) Goal() string { return roamGoals[r.Phase] }
+// Goal is what to do next. Of the quests it is the one that is closest.
+func (r *Roam) Goal() string {
+	if r.Phase != OnQuests {
+		return roamGoals[r.Phase]
+	}
+	var next *RoamSpot
+	for i := range r.Spots {
+		if s := &r.Spots[i]; s.Quest > 0 && s.On && !s.Done && (next == nil || away(s.At, r.At) < away(next.At, r.At)) {
+			next = s
+		}
+	}
+	if next == nil {
+		return ""
+	}
+	text := RoamQuests[next.Quest-1]
+	switch done, all := r.progress(next.Quest); {
+	case next.Kind == Thicket:
+		left := r.Groups[FieldAt(next.At)]
+		return fmt.Sprintf("%s %d/%d", text, groupsPerField-left, groupsPerField)
+	case all > 1:
+		return fmt.Sprintf("%s %d/%d", text, done, all)
+	}
+	return text
+}
 
-// QuestsDone is how many of the quests are done.
-func (r *Roam) QuestsDone() (done, all int) {
+// progress is how much of a quest is done.
+func (r *Roam) progress(quest int) (done, all int) {
 	for _, s := range r.Spots {
-		if s.Kind == Champion && s.On {
+		if s.Quest == quest && s.On {
 			all++
 			if s.Done {
 				done++
@@ -226,6 +264,33 @@ func (r *Roam) QuestsDone() (done, all int) {
 		}
 	}
 	return done, all
+}
+
+// QuestsDone is how many of the quests are done.
+func (r *Roam) QuestsDone() (done, all int) {
+	for i := range RoamQuests {
+		if part, whole := r.progress(i + 1); whole > 0 {
+			all++
+			if part == whole {
+				done++
+			}
+		}
+	}
+	return done, all
+}
+
+// finish does a part of a quest, which may be the last one of all.
+func (r *Roam) finish(s *RoamSpot) {
+	s.Done = true
+	if done, all := r.progress(s.Quest); done < all {
+		r.game.tell(fmt.Sprintf(textLit, done, all))
+		return
+	}
+	r.levelUp()
+	r.game.tell(textQuestWon)
+	if done, all := r.QuestsDone(); done == all {
+		r.Phase = AtLastFoe
+	}
 }
 
 // Fires is how many campfires still burn.
@@ -243,7 +308,7 @@ func (r *Roam) Aims() []Point {
 	var at []Point
 	for i := range r.Spots {
 		s := &r.Spots[i]
-		if s.Kind == Champion && r.Seen(s) || s.Kind == Fort && r.Phase != OnQuests {
+		if s.Quest > 0 && !s.Done && r.Seen(s) || s.Kind == Fort && r.Phase != OnQuests {
 			at = append(at, s.At)
 		}
 	}
@@ -277,8 +342,12 @@ func (r *Roam) Moving() bool { return r.Share < 1 }
 
 // Update handles one frame: input first, then the hero walks.
 func (r *Roam) Update(in Input, dt time.Duration) {
-	if in.Touch == nil {
-		r.holds = false
+	if r.Opened > 0 && r.Outcome == Fighting {
+		if r.Opened += dt; r.Opened >= ChestOpens {
+			r.Opened, r.Outcome = ChestOpens, Won
+			r.layout()
+		}
+		return
 	}
 	if r.Burst > 0 {
 		if r.Burst -= dt; r.Burst <= 0 {
@@ -287,18 +356,21 @@ func (r *Roam) Update(in Input, dt time.Duration) {
 		}
 		return
 	}
+	if r.Outcome != Fighting {
+		r.press(in)
+		return
+	}
 	r.Asking = max(r.Asking-dt, 0)
 	r.layout()
 	switch {
-	case r.Outcome != Fighting:
-		r.press(in)
-		return
 	case in.Back && r.ShowsMap, in.Pause:
 		r.ShowsMap = !r.ShowsMap
 	case in.Back:
 		r.leave()
 	case in.Tap != nil && !r.hit(*in.Tap):
-		r.tapped(*in.Tap)
+		if r.thumb == nil { // a second finger only presses buttons
+			r.tapped(in)
+		}
 	case in.Tap != nil, in.Confirm, in.Key != NoKey:
 		in.Up, in.Down, in.Left, in.Right = false, false, false, false
 		r.press(in)
@@ -309,7 +381,8 @@ func (r *Roam) Update(in Input, dt time.Duration) {
 	if !r.ShowsMap {
 		r.Time += dt
 		r.ZoneAge += dt
-		r.follow(in, dt)
+		r.steer(in)
+		in.Held = in.Held.with(r.Thumb().pad())
 		r.walk(in, dt)
 	}
 	r.layout()
@@ -320,27 +393,77 @@ func (r *Roam) hit(p Point) bool {
 	return slices.ContainsFunc(r.Buttons, func(b Button) bool { return b.Area.Contains(p) })
 }
 
-// tapped sends the hero to a place, on the large map as well.
-func (r *Roam) tapped(p Point) {
-	if r.ShowsMap {
+// tapped sends the hero to a place on the large map, or puts the thumb down.
+func (r *Roam) tapped(in Input) {
+	switch {
+	case r.ShowsMap:
 		r.ShowsMap = false
-		r.path = r.route(Point{p.X * RoamW / 640, p.Y * RoamH / 480}, 0)
-		return
+		r.path = r.route(Point{in.Tap.X * RoamW / 640, in.Tap.Y * RoamH / 480})
+	case in.Touch != nil:
+		r.thumb = &stick{Stick: Stick{From: *in.Touch, To: *in.Touch}, tap: *in.Tap}
+	default: // it is gone already
+		r.path = r.route(r.tileUnder(*in.Tap))
 	}
-	r.holds, r.touched = true, 0
-	r.path = r.route(r.tileUnder(p), 0)
 }
 
-// follow lets the hero go after a finger that stays down.
-func (r *Roam) follow(in Input, dt time.Duration) {
-	if !r.holds {
-		return
+// Stick is where a thumb came down, anywhere on the screen or beside it, and where it
+// is now. The way from one to the other is where the hero walks.
+type Stick struct{ From, To Point }
+
+type stick struct {
+	Stick
+	tap   Point
+	moved bool // it is no tap any more
+}
+
+// Thumb is the stick while it is in use, nil otherwise.
+func (r *Roam) Thumb() *Stick {
+	if r.thumb == nil || !r.thumb.moved {
+		return nil
 	}
-	if r.touched += dt; r.touched < holdAfter || r.Moving() {
-		return
+	return &r.thumb.Stick
+}
+
+// steer follows the thumb. One that goes up again without moving was a tap on a place.
+func (r *Roam) steer(in Input) {
+	t := r.thumb
+	switch {
+	case t == nil:
+	case in.Touch == nil:
+		if r.thumb = nil; !t.moved {
+			r.path = r.route(r.tileUnder(t.tap))
+		}
+	default:
+		t.To = *in.Touch
+		dx, dy := float64(t.To.X-t.From.X), float64(t.To.Y-t.From.Y)
+		far := math.Hypot(dx, dy)
+		if far >= stickRests {
+			t.moved = true
+		}
+		if far > StickReach { // it comes along, so that turning back is always as close
+			t.From.X += int32(dx * (1 - StickReach/far))
+			t.From.Y += int32(dy * (1 - StickReach/far))
+		}
 	}
-	to := r.tileUnder(*in.Touch)
-	r.path = r.route(to, 3*max(to.X-r.At.X, r.At.X-to.X, to.Y-r.At.Y, r.At.Y-to.Y)+8)
+}
+
+// pad is the direction of the stick, one of eight. Near the middle it is none.
+func (s *Stick) pad() Pad {
+	if s == nil {
+		return Pad{}
+	}
+	dx, dy := float64(s.To.X-s.From.X), float64(s.To.Y-s.From.Y)
+	if math.Hypot(dx, dy) < stickRests {
+		return Pad{}
+	}
+	const slope = 0.4142 // half of the way from straight to slanted
+	aside, along := math.Abs(dx) > slope*math.Abs(dy), math.Abs(dy) > slope*math.Abs(dx)
+	return Pad{Up: along && dy < 0, Down: along && dy > 0, Left: aside && dx < 0, Right: aside && dx > 0}
+}
+
+// with is what two pads say together.
+func (p Pad) with(o Pad) Pad {
+	return Pad{p.Up || o.Up, p.Down || o.Down, p.Left || o.Left, p.Right || o.Right}
 }
 
 // heading is the next step the player wants.
@@ -441,7 +564,14 @@ func (r *Roam) arrive() {
 	for i := range foes {
 		foes[i] = set.Enemies[r.own.rng.IntN(len(set.Enemies))].grown(roamHP, roamPower)
 	}
-	r.meet(set, foes, func() { r.Groups[field]-- })
+	r.meet(set, foes, func() {
+		r.Groups[field]--
+		for i := range r.Spots {
+			if s := &r.Spots[i]; s.Kind == Thicket && r.Seen(s) && FieldAt(s.At) == field && r.Groups[field] == 0 {
+				r.finish(s)
+			}
+		}
+	})
 }
 
 // grown returns k with so many percent of its HP and power.
@@ -453,7 +583,7 @@ func (k EnemyKind) grown(hp, power int) EnemyKind {
 // meet begins a fight after a short moment.
 func (r *Roam) meet(set *Set, foes []EnemyKind, won func()) {
 	r.set, r.foes, r.won = set, foes, won
-	r.path, r.holds, r.Burst = nil, false, BurstShown
+	r.path, r.thumb, r.Burst = nil, nil, BurstShown
 }
 
 func (r *Roam) begin() {
@@ -579,13 +709,9 @@ func (r *Roam) offer() (Button, bool) {
 			}
 		}), true
 	case Champion:
-		return fight(func() {
-			r.levelUp()
-			r.game.tell(textQuestWon)
-			if done, all := r.QuestsDone(); done == all {
-				r.Phase = AtLastFoe
-			}
-		}), true
+		return fight(func() { r.finish(s) }), true
+	case Candle:
+		return Button{Label: textLight, Do: func() { r.finish(s) }}, true
 	case Campfire:
 		return Button{Label: textRest, Disabled: s.Done || r.HP == r.MaxHP, Why: map[bool]string{true: textBurnedDown, false: textRested}[s.Done], Do: func() {
 			s.Done, r.HP = true, r.MaxHP
@@ -604,13 +730,22 @@ func (r *Roam) offer() (Button, bool) {
 		return Button{Label: textTakeQuests, Do: func() {
 			r.Phase = OnQuests
 			r.ShowsMap = true
+			for _, s := range r.Spots {
+				if s.Kind == Thicket && s.On { // whoever was there before finds new ones
+					r.Groups[FieldAt(s.At)] = groupsPerField
+				}
+			}
 		}}, true
 	case OnQuests:
 		return Button{Label: textTakeQuests, Disabled: true, Why: textQuestsOpen}, true
 	case AtLastFoe:
-		return fight(func() { r.Phase = AtChest }), true
+		return fight(func() {
+			r.Phase = AtChest
+			r.At, r.From, r.Before = Point{s.At.X, s.At.Y + 1}, Point{s.At.X - 1, s.At.Y + 1}, Point{s.At.X - 1, s.At.Y + 1}
+			r.Facing, r.Mate = Point{0, -1}, Point{1, 0}
+		}), true
 	}
-	return Button{Label: textOpen, Do: func() { r.Outcome = Won }}, true
+	return Button{Label: textOpen, Do: func() { r.Opened = 1 }}, true
 }
 
 // leave ends the trip. It asks once.
@@ -626,9 +761,8 @@ func (r *Roam) leave() {
 func (r *Roam) Beside() *RoamSpot { return r.near() }
 
 // route finds the best way to a tile, or to the one closest to it that can be
-// reached. It goes around tall grass where foes are, unless it leads there. A way
-// that is longer than most steps is none, 0 allows any.
-func (r *Roam) route(to Point, most int32) []Point {
+// reached. It goes around tall grass where foes are, unless it leads there.
+func (r *Roam) route(to Point) []Point {
 	if !onMap(to) {
 		return nil
 	}
@@ -674,9 +808,6 @@ func (r *Roam) route(to Point, most int32) []Point {
 	var path []Point
 	for p := best; p != r.At; p = from[p.Y][p.X] {
 		path = append(path, p)
-	}
-	if most > 0 && int32(len(path)) > most {
-		return nil
 	}
 	slices.Reverse(path)
 	return path
