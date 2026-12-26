@@ -154,7 +154,7 @@ SCENES = ('wait', 'beside', 'tag', 'stain', 'town', 'kings', 'rises', 'halves', 
 
 
 def scene(n):
-    import story_picnic; getattr(story_picnic, n)().save(f'{OUT}/szene-{n}.png', 2)
+    import story_picnic; getattr(story_picnic, story_picnic.NAMES.get(n, n))().save(f'{OUT}/szene-{n}.png', 2)
 
 
 def run(n): scene(n) if n in SCENES else JOBS[n]()

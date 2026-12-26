@@ -144,9 +144,11 @@ func (p *Profile) spend() {
 			}
 		}
 		price, ok := p.ImprovePrice(slot)
-		if !ok || p.Gold < price.Gold || p.Scrap < price.Scrap || p.Crumbs < price.Crumbs {
+		missing := max(price.Scrap-p.Scrap, 0)
+		if !ok || p.Gold < price.Gold+missing*ScrapPrice || p.Crumbs < price.Crumbs {
 			break
 		}
+		p.Gold, p.Scrap = p.Gold-missing*ScrapPrice, p.Scrap+missing // the trader has it
 		p.Gold, p.Scrap, p.Crumbs = p.Gold-price.Gold, p.Scrap-price.Scrap, p.Crumbs-price.Crumbs
 		if p.Raises(slot) {
 			p.Tiers[Pieces[slot].ID]++

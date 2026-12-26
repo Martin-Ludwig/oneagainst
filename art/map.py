@@ -309,7 +309,8 @@ def main(*worlds):
     if not worlds or 'august' in worlds:                                       # there a stamp falls after every boss, and in the end one house is green
         for won in range(1, 5): sheet(f'august_{won}', lambda o: map_august.paint(o, max(3 - won, 0), won == 4), map_august.wheel, map_august.FINDS)
     if not worlds or 'rounds' in worlds:                                       # there the order is free: one bit for every crate that is home
-        for home in range(1, 4): sheet(f'rounds_{home}', lambda o: map_rounds.paint(o, oven=bool(home & 1), echo=bool(home & 2)), sails, map_rounds.FINDS)
+        for home, ants in ((1, 0), (2, 0), (3, 0), (1, 1), (3, 1), (5, 2), (7, 2)):  # and ants, once the story leads back there
+            sheet(f'rounds_{home}' + '_ants' * (ants == 1), lambda o: map_rounds.paint(o, oven=bool(home & 1), echo=bool(home & 2), picnic=ants), sails, map_rounds.FINDS)
     if any(p[:10] != places['green'][:10] for p in places.values()): sys.exit('what turns has another size on one of the maps')
     at = places['green']; box = lambda b: '{X: %d, Y: %d, Width: %d, Height: %d}' % b; n = lambda w: len(made[w][2])
     rects = lambda first: [f'\t"{name}": {box(b)},' for w in made for name, b in zip(made[w][2], places[w][10 + first * n(w):][:n(w)])]

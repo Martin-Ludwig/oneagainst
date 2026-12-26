@@ -3,7 +3,7 @@ from anywhere: python3 art/gear.py
 
 The sheet: the pieces in the order of core.Pieces and the heads of the heroes. Below them a row with the
 empty socket, scrap and the cut gems in the order of core.Gems, and under the
-gems the raw ones. The places are repeated in gear.go.
+gems the raw ones, under the scrap a Star Crumb. The places are repeated in gear.go.
 """
 import os
 import numpy as np
@@ -30,6 +30,8 @@ GEMS = {'amber': ramp('7a3208', 'c8641a', 'ffa437', 'ffd070', 'fff3c4'), 'ruby':
         'crystal': ramp('5878a8', '94bcdc', 'd4f0fc', 'ffffff', 'ffffff'), 'coral': ramp('7c2418', 'c84c28', 'f8844c', 'ffb888', 'fff0e0'),
         'citrine': ramp('705010', 'b8941c', 'f0dc50', 'fcf8a4', 'ffffff'),
         'sunstone': ramp('5c1c3c', 'c84c5c', 'ff9c58', 'ffe088', 'ffffff'), 'agate': ramp('402c5c', '8c5c94', 'f0dce8', '94c4c8', 'fffcf4'),
+        'milk': ramp('8c7c94', 'd0c4cc', 'fcf4ec', 'fffcf4', 'ffffff'), 'tanzanite': ramp('1c1450', '4430a0', '6c64dc', 'a8b8fc', 'f0f4ff'),
+        'garnet': ramp('3c0818', '7c1830', 'b83848', 'ec7c70', 'ffd8c8'),
         'none': ramp('1c1626', '282036', '342a46', '443858', '5a4c70')}
 MATS = dict(champion.MATS, groove=(ramp('2c3454', '4c5a80', '7484a8'), .2), silver=(ramp('3c3a54', '6a6a8a', 'a4a6c0', 'd8dae6', 'ffffff'), .6),
             leather=(ramp('2c1620', '56282c', '8a4634', 'b86c44', 'e0a068'), .2), cloth=(ramp('161c40', '243666', '34568f', '4f84ba', '94c8e2'), .15))
@@ -174,6 +176,16 @@ for i, piece in enumerate((weapon, gloves, amulet, armor)): put(piece(), i * 80,
 for i, inks in enumerate((INKS, INKS | FAIR)): put(head(HEADS[i], inks), 328 + i * 40, 0)
 put(cut('none'), 0, 84)
 put(cube(), 24, 84)
+def star_crumb():
+    """The material for a tier: as small as a nut, with light in its holes."""
+    from picnic import PICNIC, starcrumb
+    c = Canvas(24, 24, 12, 12, yaw=20, pitch=12); starcrumb(c, (0, -.4, 0), 1.18); img = c.finish(PICNIC, front=1)[0]
+    for x, y in ((4, 5), (20, 7), (18, 20)):
+        img[y, x] = (255, 244, 176, 255)
+        for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            if img[y + b, x + a, 3] < 9: img[y + b, x + a] = (248, 208, 96, 255)
+    return img
+put(star_crumb(), 24, 108)
 for i, gem in enumerate(list(GEMS)[:-1]):
     put(cut(gem), 48 + i * 24, 84)
     put(raw(gem), 48 + i * 24, 108)

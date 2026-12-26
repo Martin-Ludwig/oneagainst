@@ -44,6 +44,7 @@ type drift struct {
 	speed       float32  // of what is in the air, in pixels per second; less than 0 rises, 0 is nothing
 	ground      string   // the picture of another floor, whose dirt also sticks to the foe
 	dims        rl.Color // the light on everything, where the harder road is a dark one
+	blades      string   // the picture of what grows in front of whoever fights there, instead of heaps
 }
 
 // snowed is the drift of every place where it snows.
@@ -540,6 +541,24 @@ var sceneries = map[string]scenery{
 			{count: 18, vx: 3, vy: -5, size: 5, color: rl.Color{R: 150, G: 244, B: 228, A: 255}, glows: true, flicker: 1.3}, // dust that hangs there
 		},
 	},
+	"Checkered Hill": {
+		layers: "hill", early: rl.Vector2{X: 26, Y: 286}, light: [2]rl.Color{rl.White, rl.White},
+		day: [3][2]rl.Color{ // a long afternoon
+			{{R: 255, G: 255, B: 255, A: 255}, {R: 255, G: 255, B: 255, A: 255}},
+			{{R: 255, G: 248, B: 236, A: 255}, {R: 255, G: 248, B: 240, A: 255}},
+			{{R: 255, G: 234, B: 210, A: 255}, {R: 255, G: 238, B: 220, A: 255}},
+		},
+		night:  rl.Color{R: 96, G: 72, B: 120, A: 255},
+		rays:   [2]float32{0.5, 0.9},
+		flower: "lolly", petals: [2]rl.Color{{R: 255, G: 214, B: 224, A: 255}, {R: 176, G: 226, B: 200, A: 255}},
+		bloom: rl.Color{R: 255, G: 226, B: 176, A: 255}, soul: rl.Color{R: 255, G: 244, B: 216, A: 255},
+		stands: hillStands,
+		drift: drift{light: rl.Color{R: 164, G: 220, B: 112, A: 255}, dark: rl.Color{R: 60, G: 132, B: 76, A: 255},
+			ground: "hill_tall_ground", blades: "hill_drift"},
+		air: []weather{
+			{count: 16, vx: 9, vy: -3, size: 3, color: rl.Color{R: 255, G: 250, B: 236, A: 255}}, // seeds on their way
+		},
+	},
 	"The Lowest Drawer": {
 		layers: "drawer", freed: true, early: rl.Vector2{X: 24, Y: 286}, light: [2]rl.Color{rl.White, rl.White},
 		day: [3][2]rl.Color{ // it gets lighter with every drawer that is empty
@@ -737,6 +756,11 @@ var looks = map[string]look{
 	"Hopeful Bellows":       {"bellows", rl.Color{R: 255, G: 222, B: 170, A: 255}},
 	"Most Precious Glimmer": {"glimmer", rl.Color{R: 255, G: 200, B: 226, A: 255}},
 	"Sleepless Tuner":       {"tunerbat", rl.Color{R: 190, G: 232, B: 255, A: 255}},
+	"Crumb Guard":           {"crumbguard", rl.White},
+	"Sugar Porter":          {"sugarporter", rl.White},
+	"King Ant the Heavy":    {"kingant", rl.White},
+	"Heaviest Crumb":        {"crumbguard_big", rl.White},
+	"Boldest Gnome":         {"gnome", rl.Color{R: 255, G: 222, B: 170, A: 255}},
 	"Letterbox":             {"letterbox", rl.White},
 	"Sunshade":              {"sunshade", rl.White},
 	"Pepper Mill":           {"peppermill", rl.White},
@@ -782,7 +806,7 @@ func lookOf(foe string) look {
 var rings = map[string]float32{"locust": 108, "mother": 113, "lich": 113, "mantis": 106, "keeper": 118, "mainframe": 118, "magpie": 108, "nightmayor": 113, "ringmaster": 113, "diva": 113, "hush": 113, "oldstag": 113, "quarryking": 118, "lakequeen": 113, "oldcaptain": 108, "puddle": 118,
 	"surveyor": 113, "surveyor_short": 100, "beige": 113, "archivist": 113, "inspector": 118, "gavel": 100,
 	"packer": 118, "stocktaker": 113, "stopper": 118, "claimant": 118, "claimant_3": 118, "claimant_2": 113, "claimant_1": 100,
-	"sirshovel": 113, "echo": 113, "lifeguard": 113, "nanaflake": 118}
+	"sirshovel": 113, "echo": 113, "kingant": 118, "lifeguard": 113, "nanaflake": 118}
 
 func ringOf(figure string) float32 {
 	switch {

@@ -52,8 +52,11 @@ func townOf(s *core.Spot) string {
 // changingMaps are the worlds whose map looks different after everything that was brought back.
 var changingMaps = []string{"depot", "august", openMap}
 
-// openMap is the one of them where the order is free: its pictures count in bits.
+// openMap is the one of them where the order is free: its pictures count in bits, and a
+// town of ants shows up when the story leads back there.
 const openMap = "rounds"
+
+var openMaps = []string{"1", "2", "3", "1_ants", "3_ants", "5", "7"}
 
 // mapOf names the map of a world as it looks now.
 func mapOf(w *core.World, p *core.Profile) string {
@@ -61,6 +64,9 @@ func mapOf(w *core.World, p *core.Profile) string {
 	if w.ID == openMap {
 		if n := p.Homes(w); n > 0 {
 			name += "_" + strconv.Itoa(n)
+		}
+		if a := &w.Areas[len(w.Areas)-1]; p.Reached(a) && p.Homes(w) < 1<<(len(w.Areas)-1) {
+			name += "_ants"
 		}
 		return name
 	}
@@ -74,11 +80,13 @@ func mapOf(w *core.World, p *core.Profile) string {
 func mapsOf(w *core.World) []string {
 	names := []string{"map_" + w.ID}
 	if slices.Contains(changingMaps, w.ID) {
-		last := len(w.Areas) + 1
 		if w.ID == openMap {
-			last = 1<<len(w.Areas) - 1
+			for _, n := range openMaps {
+				names = append(names, "map_"+w.ID+"_"+n)
+			}
+			return names
 		}
-		for i := range last {
+		for i := range len(w.Areas) + 1 {
 			names = append(names, "map_"+w.ID+"_"+strconv.Itoa(i+1))
 		}
 	}
@@ -99,6 +107,9 @@ func (s scenery) pictures() []string {
 	}
 	if s.drift.ground != "" {
 		names = append(names, s.drift.ground)
+	}
+	if s.drift.blades != "" {
+		names = append(names, s.drift.blades)
 	}
 	if s.crowd != "" {
 		names = append(names, s.crowd)

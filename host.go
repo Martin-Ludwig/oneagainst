@@ -26,6 +26,9 @@ var (
 // hostPose names what these bosses do that others do not.
 func hostPose(r *core.Run) string {
 	e, m := &r.Enemy, r.Enemy.Bar.Move
+	if e.Lifts {
+		return liftPose(e)
+	}
 	if _, fell := e.Pile(); fell {
 		return "buried"
 	}
@@ -57,6 +60,10 @@ func (h *hud) hosted(r *core.Run) {
 		h.thermometer(e.Oven)
 	case e.Ears != nil:
 		h.ears(e.Ears)
+	case e.Lifts:
+		if load, fell := e.Carries(); load != core.NoLoad {
+			h.lifted(e, load, fell, e.Shaky(&r.Hero))
+		}
 	case e.Heaps:
 		if share, fell := e.Pile(); share > 0 {
 			h.heaped(share, fell, e.Shaky(&r.Hero))
@@ -275,6 +282,12 @@ func (s *scene) drawCrate() {
 func (s *scene) drawDrift(foe, hero *core.Fighter) {
 	d, a := s.here.drift, &s.foe
 	if d.light.A == 0 {
+		return
+	}
+	if d.blades != "" {
+		if t := s.backdrop().blades; t.ID > 0 {
+			s.layer(t, 0, 232, 120, rl.White)
+		}
 		return
 	}
 	x, fade := a.home+a.x-a.knock*a.dir, a.presence(foe)
