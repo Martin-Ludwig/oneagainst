@@ -73,6 +73,7 @@ def frames():
         t = i / 6; s, k = np.sin(2 * np.pi * t), np.cos(2 * np.pi * t)
         F['idle'].append(pose(pos=(0, .8 + .8 * s, 0), lean=8 + s, handN=(27, 13 + s, 16), glassN=66 + 5 * k, handF=(24 + 3 * k, 40 - abs(k), -20), shardF=80 - 26 * k, nod=4 * k, tail=.5 * s, ear=.4 * k))
     idle = F['idle'][0]; go, back = sheet(idle, mix); mad = dict(eyes='fierce')
+    F['ovation'] = [pose(eyes='shut', handN=(25, 38, 5 + 11 * k), handF=(25, 38, -5 - 11 * k), glassN=92., shardF=90., nod=-6, tail=.6, ear=1., pos=(0, 2, 0)) for k in (1, 0, 1, 0)]                                # it claps with the mirror, and so does the one in it
     a = pose(pos=(-6, -2, 0), lean=-8, twist=-34, handN=(-10, 40, 17), glassN=140, handF=(17, 24, -10), footN=(-9, 0, 9), tail=1, ear=-1, **mad); F['wind'] = go(a)
     b = pose(pos=(11, -1, 0), lean=26, twist=26, handN=(33, 18, 8), glassN=-20, handF=(-6, 24, -15), shardF=130, footN=(-10, 0, 8), footF=(17, 0, -7), tail=-.8, ear=1, **mad); F['slash'] = [b, b | dict(glassN=-36, handN=(32, 13, 8))] + back(b, **mad)
     d = pose(pos=(-5, -3, 0), lean=12, twist=26, handN=(8, 14, 16), glassN=30, handF=(-11, 32, -13), shardF=60, footN=(-9, 0, 8), tail=.9, **mad); F['draw'] = go(d)

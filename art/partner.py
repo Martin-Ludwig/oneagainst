@@ -124,6 +124,18 @@ def molted(s):
     o = s.neck + s.T @ V(5.6, -1.8, 2.2); c.blob(o, (1.6, 1.9, 2.3), 'button'); c.tube([o + V(0, -1.4, .3), o + V(.4, -3.6, .3)], [.7, .3], 'button')                          # the smallest one of all closes her cape
 
 
+def robe(s):
+    """Guest Robe: a bathrobe of the white ship, thick as a towel and one size too large for everybody. She has turned up the sleeve twice."""
+    c, p, b = s.c, s.p, s.b; ch, cz = b['chest']; w, wz = b['waist']
+    c.blob(s.at((-2, 9, 0)), (ch + 1.5, 6, cz + 2.2), 'terry', R=s.Tw); fl = p['flare']; [c.blob(s.pel + V(-.4 - 1.4 * t - 3 * t * fl, 1.6 - 12 * t + 1.6 * t * fl, 0), (7.4 + 3.4 * t + 1.6 * t * fl, 2, 7.6 + 3 * t), 'terry', new=t == 0) for t in np.linspace(0, 1, 8)]
+    for side in (-1, 1): c.blob(s.sh[side] + s.Tw @ V(0, .8, .4 * side), (4.6, 3.6, 4), 'terry', R=s.Tw, new=side > 0)
+    c.tube([s.at((w + 1.4, 1.8, -.6)), s.at((ch + 2.2, 7.4, -3)), s.at((ch - .4, 13.2, -5)), s.at((-4.6, 15, -3.4)), s.at((-5, 15, 3.4)), s.at((ch - .4, 13.2, 5)), s.at((ch + 2.4, 7.2, 3.4)), s.at((w + 1.8, 1.8, .4))], [1.7, 2.3, 2.3, 2.5, 2.5, 2.3, 2.5, 1.8], 'collar')          # a shawl collar that never lies flat
+    c.tube([s.pel + s.T @ V((w + 2.6) * np.cos(a), 2.4, (wz + 2.4) * np.sin(a)) for a in np.linspace(0, 6.283, 21)], [1.5], 'cord'); k = s.pel + s.T @ V(w + 3.4, 2.2, 1.6); c.blob(k, 1.9, 'cord')
+    for z, l in ((2.6, 10), (-1.4, 7)): c.tube([k, k + V(1.4, -l * .5, z), k + V(.4 - 3 * p['flare'], -l, z * 1.4)], [1.2, 1.1, 1.4], 'cord')
+    a = [s.pel + V(-2.6 * p['flare'] - 1 + (11.4 + 1.6 * p['flare']) * np.cos(q), -10.4 + 1.2 * p['flare'], 11.2 * np.sin(q)) for q in np.linspace(-.3, 1.9, 9)]; [s.line(u, v, hexc('8cc8b8')) for u, v in zip(a, a[1:])]          # piping along the hem
+    o = s.at((ch + 1., 9.4, 5.6)); [c.mark(o + s.Tw @ V(0, 1.7 * np.sin(q), 1.7 * np.cos(q)), hexc('7c9cc8'), 3) for q in np.linspace(0, 5.6, 9)]; s.line(o + V(.4, 1.8, 0), o + V(.4, -1.8, 0), hexc('7c9cc8'))                                  # stitched on: a ball with a line exactly in the middle
+
+
 def cape(s):
     """It falls from the shoulders and swings."""
     c, p = s.c, s.p; w = p['wind'] * 2 * np.pi; fl = p['flare']
@@ -187,8 +199,9 @@ def dress(s):
     else: s.legs('pants', 'boot', 'dark', high=.42)
     court = p.get('court')
     if court: s.skirt('suit', 'suit', length=5, wide=6.4, tail=1)
-    if p.get('vest'): s.skirt('vest', 'vest', length=11, wide=8.8, tail=2)
-    s.trunk('suit' if court else 'vest' if p.get('vest') else 'shirt', belt='grip', buckle='trim')
+    if p.get('robe'): s.skirt('terry', 'collar', length=14, wide=9.8, tail=2)
+    elif p.get('vest'): s.skirt('vest', 'vest', length=11, wide=8.8, tail=2)
+    s.trunk('terry' if p.get('robe') else 'suit' if court else 'vest' if p.get('vest') else 'shirt', belt='grip', buckle='trim')
     c.new(); w = s.b['chest'][0]                                                               # the bib of her overalls
     if court:                                                       # the shirt between the lapels, a tie, two rows of buttons
         for y0, y1, n in ((3.2, 8, 1.6), (8, 12.8, 3.4)): c.poly([s.at(v) for v in ((w + .2, y0, n - 1), (w + 1.2, y1, n), (w + 1.2, y1, -n), (w + .2, y0, 1 - n))], 'shirt', normal=(.5, .4, .6), new=False)
@@ -197,9 +210,10 @@ def dress(s):
         c.new()
     for y in () if court or p.get('vest') else np.linspace(2.6, 5.4, 4) if child else np.linspace(3.6, 8.6, 5): c.blob(s.at((.5, y, 0)), (w + .1, 1.6, 4.4), 'pants', R=s.Tw, new=False)
     for z in () if court or p.get('vest') else (3.2, -3.2): c.tube([s.at((w, 6 if child else 9, z)), s.at((w - .6, 8.6 if child else 12.4, z * 1.1)), s.at((-1, 9.4 if child else 13.6, z * 1.2))], [1.1], 'pants', new=False)
-    if p.get('vest'): c.poly([s.at(v) for v in ((w + .4, 7, .8), (w + 1.1, 12.8, 3), (w + 1.1, 12.8, -3), (w + .4, 7, -.8))], 'shirt', normal=(.5, .4, .6)); c.tube([s.at((-3.6, 13.4, 5)), s.at((-6.6, 12, 0)), s.at((-3.6, 13.4, -5))], [2.2], 'vest'); c.blob(s.at((-3.4, 8, 1.4)), (4.6, 6.6, 6.4), 'vest', R=s.Tw); pockets(s); p.get('cave') and rustling(s); p.get('hills') and wallpaper(s)
+    if p.get('robe'): robe(s)
+    elif p.get('vest'): c.poly([s.at(v) for v in ((w + .4, 7, .8), (w + 1.1, 12.8, 3), (w + 1.1, 12.8, -3), (w + .4, 7, -.8))], 'shirt', normal=(.5, .4, .6)); c.tube([s.at((-3.6, 13.4, 5)), s.at((-6.6, 12, 0)), s.at((-3.6, 13.4, -5))], [2.2], 'vest'); c.blob(s.at((-3.4, 8, 1.4)), (4.6, 6.6, 6.4), 'vest', R=s.Tw); pockets(s); p.get('cave') and rustling(s); p.get('hills') and wallpaper(s)
     if p.get('molted'): molted(s)
-    left = s.arm(-1, 'suit' if court else 'shirt', 'skin', 'skin', 'shirt' if court else None, roll=.86 if court else .2, wrap=.3)
+    left = s.arm(-1, 'terry', 'skin', 'skin', 'collar', roll=.44, wrap=.5) if p.get('robe') else s.arm(-1, 'suit' if court else 'shirt', 'skin', 'skin', 'shirt' if court else None, roll=.86 if court else .2, wrap=.3)
     if court:                                                       # shoulders of somebody else
         for i in (-1, 1): c.hull(s.sh[i] + s.Tw @ V(0, 1.6, 1.2 * i), slab(4.6, 2.6, 5.4, 1.6), 'suit', R=s.Tw)
     if not worn: hold(s, left + s.T @ V(*((3.4, -7.6, 1.0) if child else (2.0, 0, 1.0))), -12)
@@ -238,8 +252,10 @@ def draw_parcel(p): return rig.render(p | dict(vest=True, cave=True, hills=True,
 # Out at sea: over the vest she wears what Old Cobalt has walked out of. The salt has taken a little color out of the cape.
 MOLT = PARCEL | {'molt': (R('080c20', '101a38', '1c2c54', '2c4678', '5c8cc4'), .5, 0), 'rimlit': (R('28487c', '4c7cb0', '88bce0'), .3, .02), 'glint': (R('7ca8d0', 'c4e4f4', 'ffffff'), .8, .1), 'button': (R('54444c', 'a4886c', 'e4d0a4', 'fff8e0'), .5, .1), 'scarf': (R('702c44', 'a83c4c', 'd8564c', 'ee7c64', 'ffb090'), .2), 'wetdrop': (R('58b0e0', 'b0e4fc', 'ffffff'), .9, .1)}
 HOUSE = PARCEL | {'felt': (R('8c6424', 'c89838', 'f0c864', 'fff0a8'), .02, .08), 'sole': (R('4c3440', '7c5c5c', 'a88878'), .1, .05), 'cream': (R('b49c8c', 'e4d4bc', 'fcf4e0', 'ffffff'), .05, .1), 'wetdrop': (R('58b0e0', 'b0e4fc', 'ffffff'), .9, .1)}
+ROBE = HOUSE | {'terry': (R('9c98b4', 'ccc8d4', 'f0ece4', 'fffcf4', 'ffffff'), 0, .12), 'collar': (R('b4a8b8', 'e4dcd8', 'fffaf0', 'ffffff'), 0, .2), 'cord': (R('5c5490', '8c80bc', 'c0b4e0', 'ece4fc'), .1, .1)}
 DAMP = {'hair': (R('4c2414', '7c4c1c', 'b07c30', 'dcac50', 'f8e0a0'), .8, .02)}
 def draw_molted(p): return rig.render(p | dict(vest=True, cave=True, hills=True, parcelled=True, molted=True), BUILD, MOLT | (DAMP if p.get('wet') else {}), dress)
+def draw_robe(p): return rig.render(p | dict(vest=True, parcelled=True, robe=True), BUILD, ROBE, dress)      # a guest of the white ship, and her own patches are safe below
 def draw_house(p): return rig.render(p | dict(vest=True, cave=True, hills=True, parcelled=True, slippers=True), BUILD, HOUSE | (DAMP if p.get('wet') else {}), dress)      # she only wanted to see the sea
 # For Yesterday: the arm and the mask are cardboard and string, and the chain is made of paper.
 CHILD = BUILD | dict(leg=6.6, thigh=3.5, shin=3.0, hip=2.8, foot=1.05, torso=10.4, waist=(4.1, 4.1), chest=(4.6, 4.8), sho=5.4, sho_y=8.6, arm=6.4, upper=2.7, fore=2.4, fist=2.6, stance=.84, lean=1, head_x=1.0, head_y=8.2, size=.84)

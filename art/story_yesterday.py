@@ -508,10 +508,11 @@ def ask_first():
 
 
 def another_morning():
-    """In the morning a second ship stands there. It is of the same make, and it has not got a single scratch."""
-    s = place('meadow', sky=(1, .90, .84), land=(1, .94, .88), rays=.7, show=lambda x, k: k < .5); f32(s); im = ship.finish(ship.ship(ship.ORDER, turn=0, words=False)); g = im[..., :3].astype(float).mean(-1) / 255; sat = im[..., :3].max(-1).astype(int) - im[..., :3].min(-1); new = im.copy(); col = ramp(clip(g * 1.18 + .06), [(0, '2c4c5c'), (.35, '5ca49c'), (.65, 'c0ecd8'), (1, 'ffffff')]); acc = sat > 90; col[acc] = ramp(clip(g * 1.1), [(0, '6c4c50'), (.5, 'f0b8a0'), (1, 'fff4e0')])[acc]; new[..., :3] = (col * 255).astype(np.uint8)
-    big(s, (new[:, ::-1], new.shape[1] - 150, 162), 436, 330, 2); big(s, (im, 150, 162), 84, 372, 2, tint=np.array([.96, .92, .92], np.float32)); r = np.random.default_rng(4)
-    for i in range(9): px, py = r.uniform(290, 600), r.uniform(130, 270); rect(s, px - 6, py, px + 8, py + 2, 'ffffff'); rect(s, px, py - 6, px + 2, py + 8, 'ffffff')
+    """In the morning a second ship stands there. It is white and round all over, and it has not got a single scratch."""
+    from story_evenfield import her
+    s = place('meadow', sky=(1, .90, .84), land=(1, .94, .88), rays=.7, show=lambda x, k: k < .5); f32(s); im = ship.finish(ship.ship(ship.ORDER, turn=0, words=False))
+    big(s, her(sign=False), 470, 334, 2); big(s, (im, 150, 162), 84, 372, 2, tint=np.array([.96, .92, .92], np.float32)); r = np.random.default_rng(4)
+    for i in range(9): px, py = r.uniform(330, 610), r.uniform(120, 260); rect(s, px - 6, py, px + 8, py + 2, 'ffffff'); rect(s, px, py - 6, px + 2, py + 8, 'ffffff')
     f32(s); big(s, tau('rest', 1), 250, 410, 3); big(s, riva('rest', 1), 336, 412, 3); s.vignette(); dark(s, 420, 450, .2); return s
 
 

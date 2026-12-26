@@ -212,4 +212,5 @@ def frames(kind):
     low = pose(pos=(4, -20.5, 0), pitch=6, armN=(20, 26, 13), armF=(24, 27, -8), clawN=-8, clawF=-4, nod=30, head=(1, -8), eyes='shut', ant=-12,
                footN=(-20, 0, 11), footF=(-15, 0, -11), midN=(20, 0, 14), midF=(25, 0, -9), wing=.1, curl=.75, jaw=1)
     F['down'] = [mix(hurt, fall, .6) | dict(eyes='shut'), fall, low]
+    if not boss: F['ovation'] = [pose(pos=(0, 3, 0), pitch=-20, armN=(25, 42, 3 + 11 * k), armF=(25, 42, -3 - 11 * k), clawN=70, clawF=70, nod=12, eyes='shut', ant=3 * k) for k in (1, 0, 1, 0)]                      # in Evenfield everybody claps
     return {a: [(kind, p) for p in ps] for a, ps in F.items()}
