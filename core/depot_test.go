@@ -58,12 +58,12 @@ func TestTheSignFillsAndStays(t *testing.T) {
 	strike(r, shoes, false)
 	strike(r, shoes, true)
 	wait(g, 2*frame)
-	if r.Ring.Points != 3 {
+	if r.Ring.Points != moveCounts*3 {
 		t.Errorf("%d points for a plain and a perfect move", r.Ring.Points)
 	}
 	r.Enemy.HP = 0
 	wait(g, stagePause+5*frame)
-	if r.Stage != 2 || r.Ring.Points != 3 {
+	if r.Stage != 2 || r.Ring.Points != moveCounts*3 {
 		t.Errorf("stage %d, %d points", r.Stage, r.Ring.Points)
 	}
 }

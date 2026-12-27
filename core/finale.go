@@ -20,10 +20,10 @@ var firstLight = Area{
 	Parts: 6, Stages: 1, Gold: 8, Duel: true, Teaches: Burn,
 	Challenges: []Challenge{
 		{bossKey, Goal{"Beat " + magpie.Name, (*Run).won, noStatus}},
-		{"perfects", perfectsInARow(10)},
+		{"perfects", perfectsInARow(7)},
 		{"noheal", winWithoutHealing()},
 		{"time", winWithin(22 * time.Second)},
-		{"healthy", winHealthy(80)},
+		{"healthy", winHealthy(45)},
 	},
 }
 
@@ -161,4 +161,4 @@ var nowServing = Area{
 
 // Buckets are how many the town has filled from the tub: one for every big move that
 // hits. They change nothing in the fight.
-func (r *Run) Buckets() int { return min(r.Hero.Deeds.Big, TubBuckets) }
+func (r *Run) Buckets() int { return min(moveCounts*r.Hero.Deeds.Big, TubBuckets) }

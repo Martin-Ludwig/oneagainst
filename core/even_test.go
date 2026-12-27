@@ -23,6 +23,7 @@ func inEvenfield(t *testing.T, id string) (*Game, *Run) {
 func TestTheSameSkillGetsNods(t *testing.T) {
 	_, r := inEvenfield(t, "plot")
 	h, e := &r.Hero, &r.Enemy
+	h.Might = 0
 	e.Hedge = nil
 	s, other := pricey(20, 0, 0), pricey(20, 0, 0)
 	free := &Skill{ID: "test_free", Slot: Free, Stages: []Move{{Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 8}}}}}

@@ -96,7 +96,7 @@ func (r *Run) listen(dt time.Duration) {
 	for i := range h.Seats {
 		h.Seats[i].Since += dt
 	}
-	h.wake(hero.Deeds.Loud - h.loud)
+	h.wake(moveCounts * (hero.Deeds.Loud - h.loud))
 	h.loud = hero.Deeds.Loud
 	for ; h.lulled < foe.Deeds.Big; h.lulled++ {
 		h.lull(lullabyPutsDown)

@@ -86,14 +86,14 @@ func TestGemsStayInTheirPiece(t *testing.T) {
 }
 
 func TestGemsRest(t *testing.T) {
-	// Every use of a skill comes a second after the last.
+	// Every use of a skill comes two seconds after the last.
 	for _, c := range []struct{ slot, uses, want int }{{0, 1, 1}, {0, 4, 1}, {0, 5, 2}, {2, 8, 2}, {2, 9, 4}} {
 		f, foe := newHero(defaultLoadout), newHero(defaultLoadout)
 		f.Chains[c.slot].Gem = &Gems[0]
 		f.Energy = 0
 		for i := range c.uses {
 			if i > 0 {
-				f.Chains[c.slot].gemRest = max(f.Chains[c.slot].gemRest-time.Second, 0)
+				f.Chains[c.slot].gemRest = max(f.Chains[c.slot].gemRest-2*time.Second, 0)
 			}
 			f.sparkle(c.slot, &foe, false)
 		}

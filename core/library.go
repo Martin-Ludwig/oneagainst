@@ -134,6 +134,20 @@ func (s *Skill) prepare() {
 	for i := range s.Stages {
 		s.Stages[i].Time *= time.Millisecond
 	}
+	s.Text = heroic(s.Text)
+	for _, p := range []*Passive{s.Passive, s.Lasting} {
+		if p != nil {
+			p.Text = heroic(p.Text)
+		}
+	}
+	for i := range s.Stages {
+		if l := s.Stages[i].Link; l != nil {
+			l.Text = heroic(l.Text)
+		}
+		if l := s.Stages[i].Follow; l != nil {
+			l.Text = heroic(l.Text)
+		}
+	}
 	s.link()
 }
 

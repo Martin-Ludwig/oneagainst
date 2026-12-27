@@ -116,7 +116,7 @@ func startMeadow(t *testing.T, g *Game) *Run {
 func TestTheBasicAttackGoesOnByItself(t *testing.T) {
 	g := NewGame(Options{})
 	r := startMeadow(t, g)
-	wait(g, 2*time.Second)
+	wait(g, 4*time.Second)
 	if r.Hero.Bar.Counter < 3 {
 		t.Errorf("counter = %d, want several attacks", r.Hero.Bar.Counter)
 	}

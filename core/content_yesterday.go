@@ -147,9 +147,9 @@ var yesterdayAreas = []Area{
 			"Night Mayor: Does not.",
 		}, Challenges: []Challenge{
 			{"boss", beatBoss("Night Mayor")},
-			{"excuses", putToSleep(3)},
+			{"excuses", putToSleep(2)},
 			{"drifted", onlyRoad("Take only the shady way")},
-			{"perfects", perfectsInARow(14)},
+			{"perfects", perfectsInARow(9)},
 			{"healthy", winHealthy(97)},
 		}},
 	{Set: setByID("noon"), After: "lane", Quest: "supper_ready", Forks: yesterdayForks("Dry Sand", "Wet Sand", "Riva: Parcels wash up where it's wet.", 2, 6, 9),
@@ -166,7 +166,7 @@ var yesterdayAreas = []Area{
 		}, Challenges: []Challenge{
 			{"boss", beatBoss("Quarry Prince")},
 			{"wave", loseTowers(2)},
-			{"perfects", perfectsInARow(14)},
+			{"perfects", perfectsInARow(9)},
 			{"noheal", winWithoutHealing()},
 			{"time", winWithin(time.Minute)},
 		}},
@@ -184,7 +184,7 @@ var yesterdayAreas = []Area{
 			{"boss", beatBoss("Tablecloth")},
 			{"glasses", Goal{"Let every glass stand", func(r *Run) bool { return r.Hero.Deeds.Glasses > 0 }, noStatus}},
 			{"drifted", onlyRoad("Take only the kitchen way")},
-			{"perfects", perfectsInARow(16)},
+			{"perfects", perfectsInARow(11)},
 			{"healthy", winHealthy(95)},
 		}},
 }
@@ -208,7 +208,7 @@ var lastCollection = Area{
 	Words: []string{"Emil: What lands on him twice dries his trail."}, // the rest was said before the fight
 	Challenges: []Challenge{
 		{bossKey, Goal{textRing, func(r *Run) bool { return r.Hero.Deeds.Rang }, noStatus}},
-		{"dry", Goal{"Dry his trail 5 times", func(r *Run) bool { return r.Hero.Deeds.Dried >= 5 }, noStatus}},
+		{"dry", Goal{"Dry his trail 3 times", func(r *Run) bool { return r.Hero.Deeds.Dried >= 3 }, noStatus}},
 		{"noheal", winWithoutHealing()},
 		{"time", winWithin(40 * time.Second)},
 	},
@@ -260,7 +260,7 @@ var yesterdayTale = Tale{
 		"Little one: Will you tell the big people it's supper? They won't come when I call!",
 		"Little one: They say in a minute, and then it's the same minute again.",
 	}, []string{"Little one: Why are the big people so small?"}},
-	{"august_hat", "Nana Flake", "My August is in there, lambs, without a hat!", landCostly(60, "noon"), Reward{Gold: 440, Supplies: 6}, []string{
+	{"august_hat", "Nana Flake", "My August is in there, lambs, without a hat!", landCostly(32, "noon"), Reward{Gold: 440, Supplies: 6}, []string{
 		"Nana Flake: My August is in there, lambs, and it went without a hat. In that sun.",
 		"Nana Flake: Wrap up the parcels nicely and it will come along by itself, it always liked a ribbon.",
 	}, []string{"Nana Flake: Home again, a bit sunburnt, the poor lamb."}},

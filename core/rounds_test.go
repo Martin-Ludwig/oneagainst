@@ -94,6 +94,7 @@ func listening(t *testing.T) *Run {
 	t.Helper()
 	r := started(onTheRounds(), roundsAreas[1])
 	r.Hero.MaxHP, r.Hero.HP, r.Enemy.MaxHP, r.Enemy.HP = 9999, 9999, 9999, 9999
+	r.Hero.Pace, r.Hero.Might = 0, 0 // the numbers of the data
 	s := r.Enemy.Ears
 	if i := r.Enemy.choose(&r.Hero, r.game.rng); r.Enemy.Chains[i].Skill.ID != "echo_first" {
 		t.Fatalf("it opens with %s", r.Enemy.Chains[i].Skill.Name)

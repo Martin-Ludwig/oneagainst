@@ -33,7 +33,7 @@ const (
 	gladHurts  = 1.5 // times the damage
 
 	adviceEvery = 5 * time.Second
-	beansShield = 12
+	beansShield = 24
 	peasHaste   = 4
 	nodKeeps    = 20 // percent of his HP that nobody takes before she has spoken
 	rivaSees    = 1800 * time.Millisecond
@@ -152,9 +152,9 @@ var evenAreas = []Area{
 			"Tau: Then we'll be rude.",
 		}, Challenges: []Challenge{
 			{"boss", beatBoss("Topiary")},
-			{"nods", switchInTime(5)},
+			{"nods", switchInTime(3)},
 			{"drifted", onlyRoad("Take only the overgrown way")},
-			{"perfects", perfectsInARow(14)},
+			{"perfects", perfectsInARow(9)},
 			{"healthy", winHealthy(94)},
 		}},
 	{Set: setByID("hedge"), After: "plot", Quest: "tidy_garden", Forks: evenForks([]int{3, 6, 9}, "Front Doors", "Back Doors", "Doorbell: Good parcels go to the back, it is quieter."),
@@ -175,8 +175,8 @@ var evenAreas = []Area{
 			{"boss", beatBoss("Twins Next Door")},
 			{"sleeve", breakSleeves(3)},
 			{"noheal", winWithoutHealing()},
-			{"perfects", perfectsInARow(14)},
-			{"time", winWithin(time.Minute)},
+			{"perfects", perfectsInARow(9)},
+			{"time", winWithin(70 * time.Second)},
 		}},
 	{Set: setByID("hall"), After: "hedge", Quest: "ring_once", Forks: evenForks([]int{2, 7, 9}, "Floor", "Balcony", "Raised Hand: All in favour of the balcony parcels?"),
 		Supplies: 9, Stages: 10, Gold: 38, Guests: []EnemyKind{hallYesBird, hallPaper, hallDoorbell}, Hails: []string{
@@ -193,10 +193,10 @@ var evenAreas = []Area{
 			"Madam Speaker: Without an objection I cannot reopen anything. So. Any objections?",
 		}, Challenges: []Challenge{
 			{"boss", beatBoss("Madam Speaker")},
-			{"no", voteNo(5)},
+			{"no", voteNo(3)},
 			{"drifted", onlyRoad("Take only the balcony way")},
-			{"perfects", perfectsInARow(16)},
-			{"healthy", winHealthy(97)},
+			{"perfects", perfectsInARow(11)},
+			{"healthy", winHealthy(90)},
 		}},
 }
 
@@ -284,7 +284,7 @@ var evenTale = Tale{
 		"Neighbour: Tidy my garden, would you? He mustn't know. He'd think that I think it's mine.",
 		"Neighbour: It is mine. But I wouldn't want him to know that I know.",
 	}, []string{"Neighbour: I'm to thank you, and I'm not to know for what. Someone's left me a peach."}},
-	{"ring_once", "Doorbell", "One ring would be nice, not that I'd ask.", landCostly(50, "hedge"), Reward{Gold: 500, Supplies: 6}, []string{"Doorbell: One ring would be nice, not that I'd ask. They all wave from the gate now, so as not to disturb."}, []string{"Doorbell: Lovely, if a little loud."}},
+	{"ring_once", "Doorbell", "One ring would be nice, not that I'd ask.", landCostly(28, "hedge"), Reward{Gold: 500, Supplies: 6}, []string{"Doorbell: One ring would be nice, not that I'd ask. They all wave from the gate now, so as not to disturb."}, []string{"Doorbell: Lovely, if a little loud."}},
 	{"somebody_wins", "Madam Speaker", "Show them that one can win against somebody.", winFights(15, "hall"), Reward{Gold: 520, Supplies: 6}, []string{"Madam Speaker: Show them that one can win against somebody, and still have lunch together."}, []string{"Madam Speaker: Three members disagreed over lunch, noted. One of them had seconds."}},
 }
 

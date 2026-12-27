@@ -221,14 +221,17 @@ func (s *Skill) Energy() int {
 	return n
 }
 
-// Loads is how long all stages of s take together.
+// Loads is how long all stages of s take the player together.
 func (s *Skill) Loads() time.Duration {
 	var all time.Duration
 	for i := range s.Stages {
 		all += s.Stages[i].Time
 	}
-	return all
+	return paced(all, heroPace)
 }
+
+// Rests is how long the cooldown of s takes the player.
+func (s *Skill) Rests() time.Duration { return paced(s.Cooldown, heroPace) }
 
 // Instant reports whether s works at once, while the own bar goes on charging.
 func (s *Skill) Instant() bool {
@@ -334,6 +337,7 @@ type Chain struct {
 	Rests    bool          // it cannot be used for now, see Rush
 	Free     bool          // the next use costs nothing
 	uses     int           // moves that took effect
+	pace     int           // of the fighter
 
 	// Only for display.
 	Refused  time.Duration // time left to show that it could not be used
@@ -355,7 +359,7 @@ func (c *Chain) Next() *Move {
 
 // Remaining is the share of time left to continue an open combo, from 1 to 0.
 func (c *Chain) Remaining() float32 {
-	return float32(c.left) / float32(chainWindow)
+	return float32(c.left) / float32(paced(chainWindow, c.pace))
 }
 
 // turnOn starts the lasting power. Using the skill again adds nothing to it, so
@@ -366,7 +370,7 @@ func (c *Chain) turnOn() {
 	}
 	c.On, c.onRest = true, 0
 	if c.Skill.Lasting.Trigger == onInterval {
-		c.onRest = c.Skill.Lasting.Seconds
+		c.onRest = paced(c.Skill.Lasting.Seconds, c.pace)
 	}
 }
 
@@ -375,9 +379,9 @@ func (c *Chain) step() {
 	switch {
 	case c.Stage < len(c.Skill.Stages)-1:
 		c.Stage++
-		c.left = chainWindow
+		c.left = paced(chainWindow, c.pace)
 	case c.Skill.Hold:
-		c.left = chainWindow
+		c.left = paced(chainWindow, c.pace)
 	default:
 		c.close()
 	}
@@ -385,8 +389,11 @@ func (c *Chain) step() {
 
 // close ends the combo. Only then the cooldown starts.
 func (c *Chain) close() {
-	c.Stage, c.left, c.Cooldown = 0, 0, c.Skill.Cooldown
+	c.Stage, c.left, c.Cooldown = 0, 0, c.Rest()
 }
+
+// Rest is how long the cooldown of the skill takes.
+func (c *Chain) Rest() time.Duration { return paced(c.Skill.Cooldown, c.pace) }
 
 // advance lets time pass. An open combo does not run out while its next move
 // is charging.
@@ -411,5 +418,5 @@ func (c *Chain) recover(dt time.Duration) {
 }
 
 func (c *Chain) speedUp(seconds int) {
-	c.Cooldown = max(c.Cooldown-time.Duration(seconds)*time.Second, 0)
+	c.Cooldown = max(c.Cooldown-paced(time.Duration(seconds)*time.Second, c.pace), 0)
 }

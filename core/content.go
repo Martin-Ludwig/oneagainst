@@ -343,8 +343,8 @@ const (
 	imprintScrap       = 2
 	imprintRaw         = 1 // for a great skill
 	noteShown          = 2200 * time.Millisecond
-	enemyHP            = 110 // percent of what its kind has, because the basic attack never rests
-	enemyPower         = 105 // percent, because their basic attacks leave a follow-up alone as well
+	enemyHP            = 100 // percent of what its kind has
+	enemyPower         = 100 // the same for its damage
 	enemyHPPerStage    = 10
 	enemyPowerPerStage = 1
 	bossHP             = 320 // percent of what its kind has, because the hero has grown on the way
@@ -415,8 +415,17 @@ var Gems = []Gem{
 // strengths are what the difficulties give the foes.
 var strengths = map[string]strength{
 	Easy:   {heavy: 30, heavyAtFirst: 30, power: 5, step: 1},
-	Normal: {heavy: 400, heavyAtFirst: 240, power: 30, step: 20},
+	Normal: {heavy: 270, heavyAtFirst: 190, power: 22, step: 14},
 }
+
+// How the player fights, compared with the data of the skills, in percent. Later sagas may
+// raise the pace.
+const (
+	heroPace  = 50  // of all that loads, cools down or runs out
+	heroMight = 200 // of damage, healing and Shield
+
+	moveCounts = 2 // what a move of the hero is worth for rules that wait for many
+)
 
 // The rules of the bar combat.
 const (
@@ -506,7 +515,7 @@ var statusTexts = [statusCount]string{
 
 // termTexts explain the other words that skills use.
 var termTexts = map[string]struct{ name, text string }{
-	termCombo:     {"Combo", fmt.Sprintf("Use the skill again within %v seconds for its next move.", chainWindow.Seconds())},
+	termCombo:     {"Combo", fmt.Sprintf("Use the skill again within %v seconds for its next move.", paced(chainWindow, heroPace).Seconds())},
 	termFollow:    {"Next", "Helps the next other skill that you press. The basic attack only uses it if the text names it."},
 	termLink:      {"Link", "Works as long as the effect that it names is active."},
 	termPassive:   {"Passive", "Works on its own while the skill is equipped."},
@@ -761,11 +770,11 @@ var Improvements = []Improvement{
 // a shut area are left out until the next round.
 var Quests = []Quest{
 	{"hat", "Miller", "They ate my Sunday hat.", beatFoes(10, "basic"), Reward{Gold: 30, Scrap: 1}, []string{"Miller: I put my Sunday hat down on the grass, and they ate it. Slowly. The ribbon went last."}, nil},
-	{"clean", "Lookout", "Clean work, please, I'm watching.", finishPerfect(25), Reward{Scrap: 3}, []string{
+	{"clean", "Lookout", "Clean work, please, I'm watching.", finishPerfect(15), Reward{Scrap: 3}, []string{
 		"Lookout: From up here I see every swing. Yours wobble.",
 		"Lookout: Clean work, please, right on the golden end. I'm watching, and I'm writing it down.",
 	}, nil},
-	{"loud", "Smith", "Big moves wake baby.", stopMoves(5), Reward{Gold: 40}, []string{
+	{"loud", "Smith", "Big moves wake baby.", stopMoves(4), Reward{Gold: 40}, []string{
 		"Smith: Baby sleeps fine when I hammer. It's the big moves out there, they shake the cradle.",
 		"Smith: Stop a few before they land, will you? Pay's on the anvil.",
 	}, nil},
@@ -785,7 +794,7 @@ var Quests = []Quest{
 		"Trader: My best fruit grows in that jungle, sweeter than anything you've ever eaten.",
 		"Trader: I haven't been in myself, it's got teeth. Clear me a way to the tree, would you?",
 	}, nil},
-	{"rhythm", "Smith", "Iron wants rhythm.", finishPerfect(80), Reward{Scrap: 6}, []string{
+	{"rhythm", "Smith", "Iron wants rhythm.", finishPerfect(45), Reward{Scrap: 6}, []string{
 		"Smith: Listened to you fight. Sounds like a drawer falling downstairs.",
 		"Smith: Iron wants rhythm. Wait for the gold, then hit, and keep on till you stop thinking about it.",
 	}, nil},
@@ -797,7 +806,7 @@ var Quests = []Quest{
 		"Miller: My clock keeps nodding off. On Tuesday it slept until Wednesday.",
 		"Miller: It started when the tower over there went quiet. Ask those people what they've done to it.",
 	}, nil},
-	{"shadow", "Lookout", "Big bird, overhead, second time.", stopMoves(15), Reward{Gold: 70, Supplies: 2}, []string{
+	{"shadow", "Lookout", "Big bird, overhead, second time.", stopMoves(9), Reward{Gold: 70, Supplies: 2}, []string{
 		"Lookout: Big bird, overhead, second time. It had a notebook.",
 		"Lookout: I need both eyes for it, so keep the big moves down out there. They make my ladder jump.",
 	}, nil},
@@ -861,7 +870,7 @@ var Tales = []Tale{
 			"Miller: My mill makes flour, and I've never put any grain in. I didn't like to mention it before.",
 			"Miller: Keep the hoppers off the sacks for a bit, and I'll find out what it tastes like.",
 		}, []string{"Miller: It's so good that it keeps me awake. I got up twice to have another look at it."}},
-		{"soup", "Miller", "The mill turns faster when you fight.", stopMoves(8), Reward{Gold: 60}, []string{
+		{"soup", "Miller", "The mill turns faster when you fight.", stopMoves(5), Reward{Gold: 60}, []string{
 			"Miller: The mill turns faster when you fight. Yesterday it threw my soup at the wall.",
 			"Miller: It's the big moves that do it. Could you stop a few, at least around supper?",
 		}, []string{"Miller: My soup stayed in the bowl, thank you. I'd forgotten that it has carrots."}},
@@ -887,7 +896,7 @@ var Tales = []Tale{
 			"Lookout: Old clock tower, painted dial, moons all round the edge. I can't make them out from here.",
 			"Lookout: Go up and count them for me, twice if you can.",
 		}, []string{"Lookout: Two moons, and one's been painted over. That's no mistake, that's a tin of paint."}},
-		{"ladder", "Lookout", "Ladder up, hold it steady.", finishPerfect(100), Reward{Gold: 150, Scrap: 4}, []string{
+		{"ladder", "Lookout", "Ladder up, hold it steady.", finishPerfect(60), Reward{Gold: 150, Scrap: 4}, []string{
 			"Lookout: I'm going up the long ladder tonight, right to the top, with the good telescope.",
 			"Lookout: Hold it steady. If you fight, fight evenly.",
 		}, []string{"Lookout: Second moon, sold by a bird. It's got its own page in his book. Buyer: left empty."}},
@@ -901,11 +910,11 @@ var Tales = []Tale{
 			"Smith: Her little ones run after every noise. Mine does the same, crawled into the bellows once.",
 			"Smith: See that they don't follow you out of the gate.",
 		}, []string{"Smith: Told baby about them, got a laugh. First one this week that wasn't about my nose."}},
-		{"lid", "Smith", "Making her a lid, need a clean edge.", finishPerfect(60), Reward{Scrap: 6}, []string{
+		{"lid", "Smith", "Making her a lid, need a clean edge.", finishPerfect(35), Reward{Scrap: 6}, []string{
 			"Smith: Making her a lid. That furnace of hers always lets the draught in.",
 			"Smith: Need to see a clean edge to copy, so do it properly out there.",
 		}, []string{"Smith: Fits. Never measured it. Hands still know her size."}},
-		{"hum", "Smith", "Can't hear her hum over the loud ones.", stopMoves(10), Reward{Gold: 120, Scrap: 4}, []string{
+		{"hum", "Smith", "Can't hear her hum over the loud ones.", stopMoves(6), Reward{Gold: 120, Scrap: 4}, []string{
 			"Smith: On still evenings I used to hear her hum, all the way over here. Now it's just bangs.",
 			"Smith: Quieten the loud ones for me. Only want to hear one verse.",
 		}, []string{"Smith: Heard it. Same tune I hum to baby, and I never noticed where I had it from."}},
@@ -1006,7 +1015,7 @@ var homeAreas = []Area{
 		{"boss", beatBoss("Locust")},
 		{"perfects", perfectsInARow(5)},
 		{"poison", foeHas(9, Poison, "Poison")},
-		{"stops", stopBigMoves(5)},
+		{"stops", stopBigMoves(4)},
 		{"healthy", winHealthy(80)},
 	}},
 	{Set: setByID("fire"), Cold: 30, Supplies: 2, Rank: 2, Stages: 10, Gold: 8, Words: []string{
@@ -1021,8 +1030,8 @@ var homeAreas = []Area{
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Foundry Mother")},
 		{"burn", foeHas(5, Burn, "Burn")},
-		{"hit", hitFor(130)},
-		{"stops", stopBigMoves(7)},
+		{"hit", hitFor(270)},
+		{"stops", stopBigMoves(5)},
 		{"time", winWithin(65 * time.Second)},
 	}},
 	{Set: setByID("wild"), Teaches: Rage, Supplies: 2, Rank: 2, Stages: 10, Gold: 8, Words: []string{
@@ -1037,8 +1046,8 @@ var homeAreas = []Area{
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Mantis")},
 		{"wolves", heroHas(2, Ally, "Helpers")},
-		{"counter", movesInARow(80)},
-		{"unhurt", unhurtFight()},
+		{"counter", movesInARow(45)},
+		{"unhurt", unhurtFights(2)},
 		{"noheal", winWithoutHealing()},
 	}},
 	{Set: setByID("ritual"), Teaches: Ally, Supplies: 4, Rank: 3, Stages: 12, Gold: 12, Guests: []EnemyKind{kindOf("wild", "spider").strong(18)}, Words: []string{
@@ -1052,7 +1061,7 @@ var homeAreas = []Area{
 		"Lich: Defeat me, and I shall tell them you were next.",
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Lich")},
-		{"perfects", perfectsInARow(12)},
+		{"perfects", perfectsInARow(8)},
 		{"helpers", heroHas(3, Ally, "Helpers")},
 		{"time", winWithin(75 * time.Second)},
 		{"set", winWithSet("ritual")},
@@ -1068,8 +1077,8 @@ var homeAreas = []Area{
 		"The Timekeeper: You see. It is 11:59 now, and nothing falls. I will not let you start it.",
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("The Timekeeper")},
-		{"perfects", perfectsInARow(14)},
-		{"stops", stopBigMoves(6)},
+		{"perfects", perfectsInARow(9)},
+		{"stops", stopBigMoves(5)},
 		{"time", winWithin(75 * time.Second)},
 		{"set", winWithSet("clockwork")},
 	}},
@@ -1083,7 +1092,7 @@ var homeAreas = []Area{
 		"Mainframe: One of us goes dark tonight. We would prefer you.",
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Mainframe")},
-		{"counter", movesInARow(150)},
+		{"counter", movesInARow(80)},
 		{"time", winWithin(75 * time.Second)},
 		{"cracked", winHealthy(75)}, // the key is older than the goal
 		{"set", winWithSet("neon")},
@@ -1100,7 +1109,7 @@ var homeAreas = []Area{
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Night Mayor")},
 		{"unhurt", unhurtFight()},
-		{"perfects", perfectsInARow(15)},
+		{"perfects", perfectsInARow(10)},
 		{"time", winWithin(75 * time.Second)},
 		{"set", winWithSet("shadow")},
 	}},
@@ -1114,9 +1123,9 @@ var homeAreas = []Area{
 		"Ringmaster: He said that to all five of us! The projector stays!",
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Ringmaster")},
-		{"hit", hitFor(150)},
-		{"interrupt", stopBigMoves(6)},
-		{"counter", movesInARow(150)},
+		{"hit", hitFor(320)},
+		{"interrupt", stopBigMoves(5)},
+		{"counter", movesInARow(80)},
 		{"set", winWithSet("illusion")},
 	}},
 	{Set: setByID("mesmer"), Opening: ariaOpening, Parts: 8, Quest: "laughter", Supplies: 7, Stages: 12, Gold: 19, Guests: []EnemyKind{kindOf("ritual", "phantom").strong(24)}, Words: []string{
@@ -1130,7 +1139,7 @@ var homeAreas = []Area{
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("The Diva")},
 		{"noheal", winWithoutHealing()},
-		{"healthy", winHealthy(60)},
+		{"healthy", winHealthy(75)},
 		{"burn", foeHas(6, Burn, "Burn")},
 		{"time", winWithin(80 * time.Second)},
 	}},
@@ -1149,8 +1158,8 @@ var homeAreas = []Area{
 		"Old Stag: It always begins, with one spade.",
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Old Stag")},
-		{"light", perfectsAtHighTide(20)},
-		{"stops", stopBigMoves(4)},
+		{"light", perfectsAtHighTide(11)},
+		{"stops", stopBigMoves(3)},
 		{"time", winWithin(60 * time.Second)},
 		{"set", winWithSet("forest")},
 	}},
@@ -1172,7 +1181,7 @@ var homeAreas = []Area{
 		"Quarry King: Who told you?",
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Quarry King")},
-		{"heavy", bigHitsAtLowTide(12)},
+		{"heavy", bigHitsAtLowTide(7)},
 		{"healthy", winHealthy(75)},
 		{"unhurt", unhurtFight()},
 		{"set", winWithSet("earth")},
@@ -1195,7 +1204,7 @@ var homeAreas = []Area{
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Lake Queen")},
 		{"cold", beatSlowed()},
-		{"perfects", perfectsInARow(14)},
+		{"perfects", perfectsInARow(9)},
 		{"noheal", winWithoutHealing()},
 		{"set", winWithSet("frost")},
 	}},
@@ -1215,7 +1224,7 @@ var homeAreas = []Area{
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Old Captain")},
 		{"three", stopBoss(3, "Interrupt 3 lightnings")},
-		{"counter", movesInARow(150)},
+		{"counter", movesInARow(80)},
 		{"time", winWithin(75 * time.Second)},
 		{"set", winWithSet("storm")},
 	}},
@@ -1232,7 +1241,7 @@ var homeAreas = []Area{
 		"The Surveyor: Hands off until I am done, in 9 years.",
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Surveyor")},
-		{"objection", liftRules(8)},
+		{"objection", liftRules(5)},
 		{"time", winWithin(65 * time.Second)},
 		{"healthy", winHealthy(75)},
 		{"unhurt", unhurtFight()},
@@ -1250,8 +1259,8 @@ var homeAreas = []Area{
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Miss Beige")},
 		{"twice", withoutBounce("Miss Beige")},
-		{"stops", stopBigMoves(5)},
-		{"perfects", perfectsInARow(14)},
+		{"stops", stopBigMoves(3)},
+		{"perfects", perfectsInARow(9)},
 		{"noheal", winWithoutHealing()},
 	}},
 	{Set: setByID("office"), After: "alley", Quest: "blanket", Supplies: 8, Stages: 10, Gold: 26, Rules: []Rule{PleaseWait}, Opening: officeOpening, Guests: []EnemyKind{
@@ -1274,7 +1283,7 @@ var homeAreas = []Area{
 		{"overtime", winUnder(PleaseWait)},
 		{"time", winWithin(70 * time.Second)},
 		{"set", winWithSet("office")},
-		{"counter", movesInARow(150)},
+		{"counter", movesInARow(80)},
 	}},
 }
 
@@ -3226,7 +3235,7 @@ var Worlds = []World{
 			"Harbour Master: The sound's gone out of my bell. Taken, clean out, while it was hanging there.",
 			"Harbour Master: The fair's open all evening, they see everybody who goes by. Ask there.",
 		}, []string{"Harbour Master: The children drew me a guest in slippers. I know those slippers. Room at the opera."}},
-		{"slippers", "Harbour Master", "Get my bell out of the opera.", beLoud(110, "mesmer"), Reward{Gold: 140, Supplies: 4}, []string{
+		{"slippers", "Harbour Master", "Get my bell out of the opera.", beLoud(60, "mesmer"), Reward{Gold: 140, Supplies: 4}, []string{
 			"Harbour Master: It's a guest at the opera, and she's got my bell. The clapper's here, the ding's over there.",
 			"Harbour Master: Get it out, and be loud about it. It'll hear you.",
 		}, []string{"Harbour Master: Checked in to a jam jar, it had. I let it out on the pier, and it rang for an hour."}},
@@ -3248,7 +3257,7 @@ var Worlds = []World{
 			"Keeper: There's a forest where I used to fish. Must be puddles in it, there's always puddles.",
 			"Keeper: Count them for me, will you? I'd go myself, but I'd only stand there.",
 		}, []string{"Keeper: No puddles, and nine nets full of birds. Well. At least they're good nets."}},
-		{"dinner", "Keeper", "Knock at low tide and tell him dinner's ready.", knock(60, "earth"), Reward{Gold: 140, Supplies: 4}, []string{
+		{"dinner", "Keeper", "Knock at low tide and tell him dinner's ready.", knock(35, "earth"), Reward{Gold: 140, Supplies: 4}, []string{
 			"Keeper: He's been down that hole since Monday, digging. Can't hear a thing at high tide.",
 			"Keeper: Knock at low tide and tell him dinner's ready. Knock hard. It's potatoes.",
 		}, []string{"Keeper: One plate's still full. He came up, he looked at it, and he asked what dinner is."}},
@@ -3282,7 +3291,7 @@ var Worlds = []World{
 			"Smith: Baby only sleeps in a red blanket. It's grey now. Baby looked at it, then at me.",
 			"Smith: That was Tuesday. I've not sat down since.",
 		}, []string{"Smith: Asleep. Whisper."}},
-		{"numbers", "Lookout", "They're numbering my stars, stop them.", stopThem(20, "office"), Reward{Gold: 240, Supplies: 5}, []string{
+		{"numbers", "Lookout", "They're numbering my stars, stop them.", stopThem(15, "office"), Reward{Gold: 240, Supplies: 5}, []string{
 			"Lookout: They're numbering my stars. Little labels, on a long pole.",
 			"Lookout: The one over the mill's called Doris, and they've made her 1,117. Stop them.",
 		}, []string{"Lookout: Numbers crossed out, stars greeted. Doris says thank you."}},
@@ -3331,7 +3340,7 @@ const (
 var RushRules = [...]RushRule{
 	{Name: "Plain", Text: "All bosses in a row", Heals: 40},
 	{Key: "tired", Name: "Tired Arms", Text: "Your most used skill rests until the next boss is at half HP", Heals: 60, Tires: true},
-	{Key: "nerves", Name: "Calm Nerves", Text: "Every Perfect heals 4 HP", Perfect: 4},
+	{Key: "nerves", Name: "Calm Nerves", Text: "Every Perfect heals 8 HP", Perfect: 8},
 }
 
 // The free roam, see roam.go and trip.go.

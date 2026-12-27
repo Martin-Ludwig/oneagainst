@@ -14,7 +14,7 @@ const (
 	pullEvery  = 8 * time.Second
 	pullLast   = 4 * time.Second // the same once her hem is empty
 	pullDrifts = time.Second
-	pullHolds  = 4 * time.Second // after a move of hers
+	pullHolds  = 7 * time.Second // after a move of hers
 	grassLies  = time.Second     // before it comes
 
 	tuckAfter    = 2 * time.Second // the pull, then comes her big move
@@ -86,7 +86,7 @@ var shelfAreas = []Area{
 		}, Challenges: []Challenge{
 			{"boss", beatBoss("The Undertow")},
 			{"hold", holdOn(4)},
-			{"perfects", perfectsInARow(12)},
+			{"perfects", perfectsInARow(8)},
 			{"healthy", winHealthy(90)},
 			{"unhurt", unhurtFights(3)},
 		}},

@@ -847,7 +847,7 @@ func (h *hud) skill(f, foe *core.Fighter, i int, names bool) {
 
 	cools := now.Sold == 0 && c.Cooldown > 0
 	if cools {
-		share := 1 - float32(c.Cooldown)/float32(c.Skill.Cooldown)
+		share := 1 - float32(c.Cooldown)/float32(c.Rest())
 		h.pictureShare(c.Skill, c.Stage, at, y, skillSize, share, rl.Color{R: 190, G: 184, B: 200, A: 255})
 	}
 	if now.Rests {

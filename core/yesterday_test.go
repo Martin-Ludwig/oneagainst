@@ -17,6 +17,7 @@ func inYesterday(t *testing.T, id string) (*Game, *Run) {
 	r := g.Screen.(*Run)
 	r.Shake = Shake{}
 	r.Hero.HP, r.Hero.MaxHP, r.Hero.Traits, r.Hero.Tireless = 9999, 9999, nil, false
+	r.Hero.Pace, r.Hero.Might = 0, 0 // the numbers of the data
 	return g, r
 }
 
