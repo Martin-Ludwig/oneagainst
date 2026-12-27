@@ -161,7 +161,7 @@ func (h *hud) town(g *core.Game, m *core.Menu, view *scene) {
 			h.mark(m.Signs[i], x+w/2, y+68, 3, solid, ivory)
 			if m.Signs[i] == "house" && p.QuestsDone() > 0 {
 				h.ready(x+w/2+36, y+26)
-			} else if m.Signs[i] == "house" && p.NewVillage() {
+			} else if m.Signs[i] == "house" && p.NewVillage() || m.Signs[i] == "tunic" && p.NewSkills() {
 				h.text(core.TextNew, x+w-12, y+12, 2, 1, gold)
 			}
 			h.text(b.Label, x+w/2, y+82, 2, 0.5, rl.White)
