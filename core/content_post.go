@@ -202,7 +202,7 @@ var postAchievements = []Achievement{
 }
 
 var postFinds = []Part{
-	{Key: "key", Area: "post", Name: "Small key", Clue: "Night Mail: There's one letter he can't sort.",
+	{Key: "key", Area: "post", Name: "Small key", Clue: "Night Mail: There's one letter the Postmaster can't sort.",
 		Lines: []string{
 			"Night Mail: It never had a name on it. You'll have to ask around, quick.",
 			"Tau: Whom do we ask?",

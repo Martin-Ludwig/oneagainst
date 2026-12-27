@@ -491,7 +491,7 @@ var (
 		{Key: "ring_out", Lines: []string{"Ship: Nothing is owed, so the case is closed."}, Stands: time.Second},
 		{Key: "ring_out", Lines: []string{"All the rings everywhere go out. In Midnight, on Low Tide, in the meadow, one after the other."}},
 		{Key: "spoons", Lines: []string{
-			"Tau: The key was in your glove the whole time?",
+			"Tau: Our spoons were in your glove the whole time?",
 			"Riva: Yes. I had a whole speech for you, I practised it in there.",
 			"Tau: What did you want to say?",
 			"Riva: Now I've forgotten all of it.",

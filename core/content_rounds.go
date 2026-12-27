@@ -101,7 +101,7 @@ var roundsAreas = []Area{
 			"The Old Oven: I waited for 399 cases. Every evening I thought they would light me tomorrow. It was fine.",
 			"Tau: And now you're standing in the rain.",
 			"The Old Oven: The new oven is inside, where it is dry. He is very shiny, he has a little window. It is fine.",
-			"Riva: He's getting awfully hot, Tau.",
+			"Riva: The old one's getting awfully hot, Tau.",
 			"The Old Oven: I only steam. I have a hundred loaves in me that nobody asked for.",
 			"The Old Oven: They would all like to come out at once. Please step back.",
 			"Tau: Then let's cool him down before he bursts.",

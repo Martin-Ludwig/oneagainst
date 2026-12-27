@@ -278,7 +278,7 @@ var (
 		{Key: "matching", Lines: []string{
 			"Patchwork: I only came for the day, years ago.",
 			"Riva: You match the houses.",
-			"Patchwork: I do. That's why it was so hard to leave again.",
+			"Patchwork: I do. That's why I never left.",
 		}},
 	}}
 )

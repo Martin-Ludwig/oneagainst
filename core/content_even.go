@@ -283,7 +283,7 @@ var evenTale = Tale{
 	{"tidy_garden", "Neighbour", "Tidy my garden, he mustn't know.", beatFoes(20, "plot"), Reward{Gold: 480, Supplies: 6}, []string{
 		"Neighbour: Tidy my garden, would you? He mustn't know. He'd think that I think it's mine.",
 		"Neighbour: It is mine. But I wouldn't want him to know that I know.",
-	}, []string{"Neighbour: I don't know what you did, of course. But thank you, and somebody's left me a peach."}},
+	}, []string{"Neighbour: I don't know what you did, of course. But thank you. Somebody's left me a peach."}},
 	{"ring_once", "Doorbell", "One ring would be nice, not that I'd ask.", landCostly(28, "hedge"), Reward{Gold: 500, Supplies: 6}, []string{"Doorbell: One ring would be nice, not that I'd ask. They all wave from the gate now, so as not to disturb."}, []string{"Doorbell: That was lovely, if a little loud."}},
 	{"somebody_wins", "Madam Speaker", "Show them that one can win against somebody.", winFights(15, "hall"), Reward{Gold: 520, Supplies: 6}, []string{"Madam Speaker: Show them that one can win against somebody, and still have lunch together."}, []string{"Madam Speaker: Three members disagreed over lunch today, and one of them even had seconds."}},
 }
@@ -407,7 +407,7 @@ var (
 		}},
 		{Key: "even_both_smile", Lines: []string{"Riva: It names one neighbour. \"The garden is yours alone.\" But she gave it to two."}},
 		{Key: "even_at_the_gate", Lines: []string{
-			"Riva: The two of them haven't said a word to each other since then.",
+			"Riva: The two of them haven't said a word to each other since she left.",
 			"Tau: That's not quiet, that's just nobody talking.",
 		}, Button: "Open the gate"},
 		{Key: "even_my_foot", Lines: []string{"Turnip: That was my foot."}},

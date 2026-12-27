@@ -914,7 +914,7 @@ var Tales = []Tale{
 			"Smith: I'm making Foundry Mother a lid. That furnace of hers always lets the draught in.",
 			"Smith: I want to give it a clean edge. Show me some clean hits out there, so I can copy them.",
 		}, []string{"Smith: It fits, and I never even measured it. My hands still know her size."}},
-		{"hum", "Smith", "Can't hear her hum over the loud ones.", stopMoves(6), Reward{Gold: 120, Scrap: 4}, []string{
+		{"hum", "Smith", "I can't hear her hum over the loud ones.", stopMoves(6), Reward{Gold: 120, Scrap: 4}, []string{
 			"Smith: On quiet evenings I could hear her hum all the way over here. Now I only hear bangs.",
 			"Smith: Could you quieten the loud ones for me? I only want to hear one verse.",
 		}, []string{"Smith: I heard it. I hum that tune to Baby every night, and I'd forgotten where I had it from."}},
@@ -931,7 +931,7 @@ var Tales = []Tale{
 		{"button", "Trader", "I was paid with a button, find me its coat.", beatFoes(20, "neon"), Reward{Gold: 100, Shards: 1}, []string{
 			"Trader: Somebody bought soup bowls from me and paid with a button. It's a good one, though, it's teal.",
 			"Trader: Find me the coat that's missing it. Try the bright street, they notice coats there.",
-		}, []string{"Trader: So it's off a teal coat? Then I know who to thank, whenever she comes back for more bowls."}},
+		}, []string{"Trader: So it's off a teal coat? Then I know who to thank, if that coat ever comes back for more bowls."}},
 		{"enormous", "Trader", "Make it safe, I want to go there myself.", beatFoes(40, ""), Reward{Gold: 100, Supplies: 5}, []string{
 			"Trader: I tell everybody about my great travels. Between you and me, I've never been past the well.",
 			"Trader: Make it safe out there, I want to go and see it all myself.",
