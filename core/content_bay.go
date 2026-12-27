@@ -166,7 +166,7 @@ var twoSkies = Area{
 		{bossKey, Goal{"Calm Old Blue down", (*Run).won, noStatus}},
 		{"waves", catchWaves(3, "Old Blue")},
 		{"noheal", winWithoutHealing()},
-		{"healthy", winHealthy(93)},
+		{"healthy", perfectsInARow(5)}, // the key is older than the goal
 		{"time", winWithin(24 * time.Second)},
 	},
 }
