@@ -39,11 +39,11 @@ var dropHurts = [...]int{Biscuit: 6, JamJar: 18, Basket: 38}
 var tiers = []Tier{
 	{Name: "Basic"},
 	{Name: "Common", Price: Improvement{Gold: 5000, Scrap: 8, Crumbs: starCrumbsGift}, Talks: [len(Pieces)]string{
-		"Hums now, that's the star in it.",
-		"Gloves like that could carry my anvil.",
-		"Tiny hammer, held my breath.",
-		"Baby bit the armor, armor held.",
-		"Shoes ran round shop twice, had to catch them.",
+		"It hums now, that's the star in it.",
+		"With these gloves you could carry my anvil.",
+		"That took a tiny hammer.",
+		"Baby bit the armor, and it held.",
+		"I had to catch these shoes twice.",
 	}},
 }
 
@@ -75,13 +75,13 @@ var picnicAreas = []Area{
 		}, Words: []string{
 			"King Ant: We are six hundred, and we speak with one mouth. This blanket is ours, crumbs included.",
 			"Tau: It was this old king's before.",
-			"King Ant: He left. There was one cheese rind on it, and no roof.",
+			"King Ant: He left it. When we came, there was nothing on it but a cheese rind.",
 			"King Ant: We built the roof. We built the road to the jam, and we have had nine weddings on it.",
 			"Old king: I didn't leave, I was... taken off it.",
 			"Riva: We share one pot on board, all of us. It can be done.",
 			"King Ant: How big is the pot?",
-			"Riva: Too small. That's how it works.",
-			"King Ant: Hm. We shall discuss it. First beat us, and the crumbs.",
+			"Riva: It's too small, but we manage.",
+			"King Ant: We shall discuss it. But first you have to beat us, and the crumbs.",
 		}, Challenges: []Challenge{
 			{"boss", beatBoss("King Ant")},
 			{"heavy", dropBasket()},
@@ -130,7 +130,7 @@ var picnicTale = Tale{
 	{"halfhill", "King Ant", "Fourteen of us still camp on his half.", beatFoes(14, "picnic"), Reward{Gold: 360, Supplies: 5}, []string{
 		"King Ant: Fourteen of us still camp on his half. We have written to them. They have eaten the letter.",
 		"King Ant: Go and tell them. Bend down when you do it.",
-	}, []string{"King Ant: All of us moved, and the jam too. It took one night and a song."}},
+	}, []string{"King Ant: Now all of us have moved, and the jam too. It took one night."}},
 }
 
 var picnicFinds = []Part{
@@ -153,7 +153,7 @@ var (
 			"Tau: Would you like to go home?",
 			"Old king: Very much, if I knew where that...",
 			"Tau: What do you remember?",
-			"Old king: Sun. And something sticky.",
+			"Old king: There was sun. And something sticky.",
 		}},
 		{Key: "kinglabel", Lines: []string{
 			"Emil: The kingdom has shelf 88 and is quite small. Sorry, I don't mean that rudely, it's folded.",
@@ -187,7 +187,7 @@ var (
 		}},
 		{Key: "kinglabel", Lines: []string{
 			"Emil: I read it every day, on every round. I'm so sorry.",
-			"King Tofollow: You read it out, my boy. That was very... company.",
+			"King Tofollow: You read it out to me, my boy. That was very... kind.",
 		}},
 		{Key: "twohalves", Lines: []string{"King Ant: We take the crumbs.", "King Tofollow: And I take the... oh, the view."}},
 		{Key: "clothfold", Lines: []string{

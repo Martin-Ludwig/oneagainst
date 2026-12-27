@@ -25,10 +25,10 @@ const (
 	silenceHurts = 20
 
 	textMoods      = "Squib: Small hits cheer us up, costly ones annoy us."
-	textLastAct    = "Straight Man: Show me, the last act is a pie fight."
+	textLastAct    = "Straight Man: Show me that you can fight with pies."
 	textSoup       = "Straight Man: Why did the soup cross the ring?"
 	textFromTheTop = "Straight Man: I will start again from the top."
-	textReversed   = "Old Laugh: Ha, wrong place, now it is all reversed."
+	textReversed   = "Old Laugh: Ha, that was the wrong place to laugh. Now it's all the other way round."
 )
 
 var guideMoods = guideText{"moods", "Moods", "Two basic hits in a row cheer a foe up, and it pays double. A move that costs energy annoys it, and it takes more damage."}
@@ -101,12 +101,12 @@ var guffawAreas = []Area{
 			"The Old Laugh: In my day I was this town's laugh. I filled that tent.",
 			"The Old Laugh: They held on to each other so as not to fall off the benches.",
 			"Tau: Good, they're all waiting for you.",
-			"The Old Laugh: Are they? I tried them with the king and the clock. I tried them with the wet trousers.",
-			"The Old Laugh: Not one joke of mine do they get.",
+			"The Old Laugh: Are they? I tried the joke about the king and the clock, and the one about the wet trousers.",
+			"The Old Laugh: They don't get a single one of my jokes.",
 			"Riva: So you laugh at their hats instead.",
 			"The Old Laugh: Well, one of us ought to be laughing. I'm a laugh, girl. If I stop, what am I?",
 			"Tau: They'd like to laugh with you. It isn't the same as being laughed at.",
-			"The Old Laugh: Then I laugh until they laugh along.",
+			"The Old Laugh: Then I'll go on laughing until they laugh along.",
 		}, Challenges: []Challenge{
 			{"boss", beatBoss("Old Laugh")},
 			{"moods", merryInARow(4)},
@@ -162,7 +162,7 @@ var guffawNights = map[string][]Night{
 // guffawTale is what the town asks for.
 var guffawTale = Tale{
 	{"pies", "Clown", "Sorry, could you test all the pies, please?", beatFoes(20, "fair"), Reward{Gold: 360, Supplies: 5}, []string{
-		"Clown: Sorry, could you test all the pies, please? They ought to fly straight and land softly.",
+		"Clown: Sorry, could you test all the pies, please? They should fly straight and land softly.",
 		"Clown: We used to test them on each other, and it made people sad.",
 	}, []string{"Clown: They all fly beautifully, thank you, sorry. You've got a bit there. And there."}},
 	{"smile", "Straight Man", "If you could make them happy, I might...", beatCheerful(10), Reward{Gold: 380, Supplies: 5}, []string{
@@ -205,9 +205,9 @@ var guffawAchievements = []Achievement{
 }
 
 var guffawFinds = []Part{
-	{Key: "poster", Area: "fair", Name: "Old poster", Clue: "Straight Man: She always had the second half.",
+	{Key: "poster", Area: "fair", Name: "Old poster", Clue: "Straight Man: She always told the second half.",
 		Lines: []string{
-			"The Straight Man: Not funny, but at last an...",
+			"The Straight Man: It wasn't funny, but at last it had an...",
 			"Tau: End?",
 			"The Straight Man: Thank you.",
 		}},
@@ -292,17 +292,17 @@ var (
 			"Straight Man: Why did the soup cross the ring?",
 			"Giggles: I know how that joke ends.",
 			"Straight Man: You always...",
-			"Giggles: Did.",
+			"Giggles: I always did.",
 		}},
 		{Key: "case351", Lines: []string{"Case 351, one laugh.", "Returned, slightly used."}},
 		{Key: "cork", Lines: []string{
 			"Tau: There's a cork in this wall. In my half of it.",
-			"Riva: Didn't want my light to wake you.",
+			"Riva: That was me. I didn't want my light to wake you.",
 		}},
 		{Key: "cork", Lines: []string{
 			"Riva: I told you I never dared to knock.",
 			"Tau: You could've pulled the cork.",
-			"Riva: Did, once. You were singing.",
+			"Riva: I did, once. You were singing.",
 		}},
 	}}
 	guffawVisits = []Scene{guffawEnding}

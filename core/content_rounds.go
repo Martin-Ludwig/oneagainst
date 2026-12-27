@@ -35,7 +35,7 @@ const (
 	textShh      = "Shh"
 	textAllHeard = "Challenge done, %d gold"
 
-	textSmellsGood = "The Old Oven: That smell, it is fine, it is only me."
+	textSmellsGood = "The Old Oven: Do not mind the smell. It is fine, it is only me."
 	textTwoAtOnce  = "The Echo: Now I remember two at once."
 )
 
@@ -98,10 +98,10 @@ var roundsAreas = []Area{
 		Supplies: 9, Stages: 10, Gold: 31, Opening: ovenArrival, Guests: []EnemyKind{
 			kindOf("fire", "bellows").strong(31), kindOf("fire", "toast").strong(31),
 		}, Words: []string{
-			"The Old Oven: 399 cases I waited. Every evening I thought, tomorrow they will light me. It was fine.",
+			"The Old Oven: I waited for 399 cases. Every evening I thought they would light me tomorrow. It was fine.",
 			"Tau: And now you're standing in the rain.",
-			"The Old Oven: Behind the new one. He is very shiny. He has a little window. It is fine.",
-			"Riva: He's getting awfully hot, Tau.",
+			"The Old Oven: The new oven is inside, where it is dry. He is very shiny, he has a little window. It is fine.",
+			"Riva: The old one's getting awfully hot, Tau.",
 			"The Old Oven: I only steam. I have a hundred loaves in me that nobody asked for.",
 			"The Old Oven: They would all like to come out at once. Please step back.",
 			"Tau: Then let's cool him down before he bursts.",
@@ -116,14 +116,14 @@ var roundsAreas = []Area{
 		Supplies: 9, Stages: 10, Gold: 31, Opening: echoArrival, Guests: []EnemyKind{
 			kindOf("earth", "pebbler").strong(28), kindOf("shadow", "soot_owl").strong(28),
 		}, Words: []string{
-			"The Echo: What others say, I say, what others say.",
+			"The Echo: I only say what others say, what others say.",
 			"Tau: Good evening. An old yes is stuck in here, and there's a man who'd like to hear it. May we have it?",
 			"The Echo: May we have it, may we have it. They all want what the others said.",
-			"The Echo: All my life the last word, and it was never mine.",
+			"The Echo: I have had the last word all my life, and it was never my own.",
 			"Riva: What would you say, if you could go first?",
 			"The Echo: Go first?",
-			"The Echo: I answer nobody until I have been first.",
-			"Riva: Then you start, we answer.",
+			"The Echo: Yes. From now on I want to be first, and I will fight for it.",
+			"Riva: Then you start, and we'll answer.",
 		}, Challenges: []Challenge{
 			{"boss", beatBoss("Echo")},
 			{"listen", listenAt("entrance", "water", "deep")},
@@ -227,9 +227,9 @@ var roundsFinds = []Part{
 		}},
 	{Key: "cloth", Area: "crystal", Name: "Rustling cloth", Clue: "It rustles a moment after you move it.",
 		Lines: []string{
-			"The Echo: You listened, you listened to me first.",
+			"The Echo: I spoke first, and you listened, you listened.",
 			"Tau: What does it feel like?",
-			"The Echo: Quiet. Before it, it is quiet. I never knew that.",
+			"The Echo: It is so quiet before you speak. I never knew that.",
 		}},
 }
 
@@ -237,7 +237,7 @@ var roundsFinds = []Part{
 var (
 	ovenArrival = Scene{Key: "oven", Slides: []Slide{
 		{Key: "oven_deck", Lines: []string{
-			"Ship: This is the oven from your very first case. Two bakers, one oven, light rain.",
+			"Ship: This is the oven from your very first case. Two bakers wanted it, and it rained a little.",
 			"Tau: I remember the rain. Both of them wanted it, and one of them won.",
 		}},
 		{Key: "oven_shelf", Lines: []string{
@@ -262,7 +262,7 @@ var (
 		}},
 		{Key: "dough", Lines: []string{
 			"Something heavy falls over in the kitchen.",
-			"Baker: That's the dough. My kitchen's fighting over ovens now, old one or new one.",
+			"Baker: That's the dough. My whole kitchen's fighting over whether the old oven or the new one is better.",
 			"Tau: Let us through, we just want to talk.",
 		}},
 	}}
@@ -306,8 +306,8 @@ var (
 		{Key: "window", Lines: []string{
 			"Tau: Would you like to have him back?",
 			"Baker: No.",
-			"Other baker: No. We'd be shouting again by Tuesday, and I'd win.",
-			"Baker: And she even agrees with me.",
+			"Other baker: No. We'd be shouting at each other again by Tuesday, and I'd win.",
+			"Baker: You see, she even agrees with me for once.",
 		}},
 		{Key: "pot", Lines: []string{
 			"Tau: And you? Would you like to live with them?",
@@ -324,7 +324,7 @@ var (
 			"Riva: Whitecap.",
 		}},
 		{Key: "warm", Beaten: "crystal", Lines: []string{
-			"Nana Flake: August sleeps on Mondays, so he can stay. They've got nowhere to warm their mittens.",
+			"Nana Flake: The oven can stay here, lamb. My little ones have nowhere to warm their mittens.",
 			"Tau: How is it?",
 			"Old Oven: They stand very close to me, all sixty. One of them has asked for bread. It is fine.",
 			"Tau: Really fine?",
@@ -416,7 +416,7 @@ var (
 			"Riva: He's read it aloud eleven times.",
 		}, When: since("kitchen")},
 		{Key: "act8_twice", World: "rounds", Lines: []string{"Tau: Good night.", "Ship: Good night, good night."}, When: since("crystal")},
-		{Key: "act8_waved", World: "rounds", Lines: []string{"Riva: Waved at the cave today.", "Tau: Did it wave back?"}, When: told("echo")},
+		{Key: "act8_waved", World: "rounds", Lines: []string{"Riva: I waved at the cave today.", "Tau: Did it wave back?"}, When: told("echo")},
 	}
 	roundsMornings = []lineOfDay{
 		{Key: "morning_burned", World: "rounds", Lines: []string{"Other baker: Baked by me, burned by him."}, When: since("kitchen")},

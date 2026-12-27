@@ -26,9 +26,9 @@ const (
 	catchHeals = 3  // the heroes, by a cup of tea
 	teaScalds  = 14 // the heroes, if nobody catches it
 
-	textFloorsLean  = "Lodger: From the third floor up, every floor leans."
+	textFloorsLean  = "Lodger: Above the third floor, every floor leans."
 	textBanister    = "Riva mended a banister that was not broken."
-	textWhichWay    = "Riva: Tipped our way they hit hard, tipped back fast."
+	textWhichWay    = "Riva: They hit harder when it tips our way, and they're faster when it tips back."
 	textItFalls     = "Number 44: Oh dear, I am falling, so sorry."
 	textOnTiptoe    = "Number 44: Careful, there is tea on the top floor."
 	TextFloor       = "Floor %d"
@@ -64,7 +64,7 @@ var (
 
 // houseAreas lie in The Rounds, see sequels.
 var houseAreas = []Area{
-	{Set: setByID("house"), After: "jokes", Rank: 20, Crooked: true, Forks: Forks{Before: []int{2, 6, 8}, Names: [2]string{"Front stairs", "Back stairs"}, Line: "Lodger: Good biscuits, up the back stairs."},
+	{Set: setByID("house"), After: "jokes", Rank: 20, Crooked: true, Forks: Forks{Before: []int{2, 6, 8}, Names: [2]string{"Front stairs", "Back stairs"}, Line: "Lodger: There are good biscuits on the back stairs."},
 		Supplies: 9, Stages: 10, Gold: 35, Opening: houseArrival, Guests: []EnemyKind{phantomLodger, cuckooLodger}, Words: []string{
 			"Number 44: I am told that I stand in the way. Tea?",
 			"Tau: Thank you, yes. It's only that the view behind you is coming back.",
@@ -119,7 +119,7 @@ var houseFinds = []Part{
 	{Key: "wallpaper", Area: "house", Name: "Wallpaper", Clue: "On the roll: Hills, washable.",
 		Lines: []string{
 			"Number 44: You caught me.",
-			"Riva: Bit heavy on the left.",
+			"Riva: You're a bit heavy on the left.",
 			"Number 44: That is the piano. Would you stay for tea?",
 		}},
 }
@@ -133,14 +133,14 @@ var (
 			"Emil: Upright, please.",
 		}},
 		{Key: "housefog", Lines: []string{
-			"Lodger: Only fog here back then. Good for building, fog, nobody complains about what you're blocking.",
-			"Lodger: Have a look at my wallpaper, hills all over. Hung it myself. I always wondered what was out there.",
+			"Lodger: There was only fog here when they built the house. So nobody noticed that it blocks a view.",
+			"Lodger: Look, I even put up wallpaper with hills on it. I always wondered what was out there.",
 		}},
 		{Key: "stuck", Lines: []string{
 			"Tau: The view belongs exactly where the house is.",
 			"Riva: And the house has lodgers.",
 			"Tau: How many?",
-			"Riva: All of them, by the look of the washing.",
+			"Riva: The house is full, by the look of the washing.",
 		}},
 		{Key: "tiptoe", Lines: []string{
 			"Lodger: Shh. It heard you. It's nervous, it's been told that it's in the way. Biscuit?",
@@ -162,15 +162,15 @@ var (
 		}, Button: textOpenWindows},
 		{Key: "through"},
 		{Key: "viewkitchen", Lines: []string{
-			"Lodger: Would you look at that. All of it. Even the bit behind the stove.",
-			"Lodger: Smaller wallpaper, that'll do me nicely.",
+			"Lodger: Would you look at that. You can see all of it, even from behind the stove.",
+			"Lodger: I'll need less wallpaper now, that suits me.",
 		}},
 		{Key: "viewkitchen", Lines: []string{
 			"Tau: I won this view and never came to see it.",
 			"Lodger: Have the good chair, it faces the view. No, no, sit. I've got every morning.",
 		}},
 		{Key: "snailletter"},
-		{Key: "viewboard", Lines: []string{"Riva: So people really do leave windows open."}},
+		{Key: "viewboard", Lines: []string{"Riva: Look, they've left all their windows open for us."}},
 		{Key: "case44", Lines: []string{"Case 44, one view.", "Returned, now with kitchen."}},
 	}}
 )
