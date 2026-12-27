@@ -172,11 +172,11 @@ func TestTapeTearsOrGivesWay(t *testing.T) {
 	if i < 1 || r.Hero.CanPress(i) {
 		t.Fatalf("skill %d is taped", i)
 	}
-	strike(r, shoes, true)
+	strike(r, 0, true) // any other may be the one, and cool down
 	if r.Hero.CanPress(i) {
 		t.Error("one perfect move is enough")
 	}
-	strike(r, shoes, true)
+	strike(r, 0, true)
 	if !r.Hero.CanPress(i) {
 		t.Error("two are not enough")
 	}
