@@ -287,10 +287,10 @@ func TestGestures(t *testing.T) {
 	}{
 		"nothing": {func(r *Run) {}, true, NoGesture},
 		"healed in need": {func(r *Run) {
-			r.Hero.Last, r.Hero.Hits = Landing{Move: hers}, []Hit{{HP: 9}}
+			r.Hero.Last, r.Hero.Hits = Landing{Move: hers, Hers: true}, []Hit{{HP: 9}}
 		}, true, Thanks},
 		"healed": {func(r *Run) {
-			r.Hero.Last, r.Hero.Hits = Landing{Move: hers}, []Hit{{HP: 9}}
+			r.Hero.Last, r.Hero.Hits = Landing{Move: hers, Hers: true}, []Hit{{HP: 9}}
 		}, false, NoGesture},
 		"shielded":  {func(r *Run) { r.Enemy.Last = Landing{Move: blow, Blocked: 3} }, false, Relief},
 		"hit":       {func(r *Run) { r.Enemy.Last = Landing{Move: blow} }, false, NoGesture},

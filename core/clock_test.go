@@ -5,7 +5,7 @@ import (
 	"time"
 )
 
-const quick = 2 // the gloves
+const jewel = 2
 
 // The clock of the basic attack finishes whatever is in the bar, once per move.
 func TestClockFinishesEarly(t *testing.T) {
@@ -43,13 +43,13 @@ func TestClockFinishesEarly(t *testing.T) {
 		}
 
 		h.Energy = MaxEnergy
-		h.press(quick, &r.Enemy.Fighter)
-		if !h.Charging(quick) {
+		h.press(jewel, &r.Enemy.Fighter)
+		if !h.Charging(jewel) {
 			continue // one that works at once
 		}
 		h.Bar.Charged = h.Bar.Time * 95 / 100
 		h.strike(&r.Enemy.Fighter)
-		if h.Charging(quick) || h.Last.Move == nil || h.Last.Move.Skill != h.Chains[quick].Skill {
+		if h.Charging(jewel) || h.Last.Move == nil || h.Last.Move.Skill != h.Chains[jewel].Skill {
 			t.Errorf("%s: it does not finish a skill", name)
 		}
 	}

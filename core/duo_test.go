@@ -70,3 +70,61 @@ func TestSheIsIntroducedOnce(t *testing.T) {
 		}
 	}
 }
+
+// The two take turns with the basic attack: after a whole combo, and whoever used a skill
+// goes on with it.
+func TestTheyTakeTurnsWithTheBasicAttack(t *testing.T) {
+	const hers = 1
+	g := complete(firstLight.Parts)
+	g.Profile.Seen = []string{"ending"}
+	hero, foe := g.Profile.hero(g.Profile.Loadout), &Fighter{HP: 1000000, MaxHP: 1000000}
+	combo := len(hero.Chains[0].Skill.Stages)
+	strike := func(times int, want bool) {
+		t.Helper()
+		for range times {
+			hero.goOn(foe)
+			if hero.Hers(hero.Bar.Move) != want {
+				t.Fatalf("stage %d: hers is %v", hero.Chains[0].Stage, !want)
+			}
+			hero.finishNow(foe)
+			if hero.Last.Hers != want {
+				t.Fatal("the landing names the other one")
+			}
+		}
+	}
+	strike(combo, false)
+	strike(combo, true)
+	strike(1, false)
+
+	hero.Energy = MaxEnergy
+	hero.press(hers, foe)
+	hero.finishNow(foe)
+	strike(combo-1, true) // she ends the combo that he began
+	strike(1, false)
+
+	hero.goOn(foe)
+	hero.interrupted()
+	strike(1, false)
+
+	hero.Chains[hers].Cooldown, hero.steady = 0, 0
+	hero.press(hers, foe)
+	if hero.Charging(hers) {
+		hero.interrupted()
+		strike(combo-2, true) // she tries again
+	}
+
+	hero.PartnerSleeps = true
+	hero.Bar.Move = nil
+	strike(combo+2, false)
+
+	hero.Duo, hero.PartnerSleeps = false, false
+	strike(2*combo, false)
+}
+
+// finishNow lets the move in the bar land.
+func (f *Fighter) finishNow(foe *Fighter) {
+	if f.Bar.Move != nil {
+		f.Bar.Charged = f.Bar.Time
+		f.finish(foe)
+	}
+}

@@ -73,9 +73,6 @@ func (h *hud) clock(f, foe *core.Fighter) {
 	if h.keys {
 		h.key(keyNames[core.KeyA], clockX+clockR*0.85, clockY-clockR*0.85)
 	}
-	if f.Duo {
-		h.head(false, clockX-clockR*0.85, clockY+clockR, tint)
-	}
 	x, y, edge := clockX+clockR*0.85+refusal(refused), float32(clockY+clockR), with(ivory, 0.8)
 	if refused > 0 {
 		edge = rl.White

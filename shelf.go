@@ -132,7 +132,7 @@ func (s *scene) drawSomebody(hero *core.Fighter, front bool) {
 		drawFrame(fig.base, loop(fig.anim("held"), s.now, 260*time.Millisecond), -20, 236, rl.White)
 		return
 	}
-	m := acting(hero)
+	m, _ := acting(hero)
 	if !unseen(hero, m) || m.Aims() == front {
 		return
 	}
