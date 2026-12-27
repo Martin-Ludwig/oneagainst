@@ -332,6 +332,24 @@ func (f *Fighter) press(i int, foe *Fighter) {
 	}
 }
 
+// strikeAfter is how old a move has to be until pressing the clock counts as a try: a double
+// tap that finished the move before does no harm.
+const strikeAfter = 300 * time.Millisecond
+
+// strike presses the clock of the basic attack: at the golden end it finishes the running
+// move early, whatever that is. Too early it only spends the one try that every move has, or
+// hammering on it would make each move perfect.
+func (f *Fighter) strike(foe *Fighter) {
+	switch b := &f.Bar; {
+	case !foe.Alive():
+	case b.InZone() && !b.Missed:
+		f.finish(foe)
+	case b.Move == nil || b.Charged >= strikeAfter:
+		b.Missed = true
+		f.Chains[0].Refused = refusedShown
+	}
+}
+
 // finish lets the running move take effect early, or throws it away.
 func (f *Fighter) finish(foe *Fighter) {
 	if m := f.Bar.stop(); m != nil {
