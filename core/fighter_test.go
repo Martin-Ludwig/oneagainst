@@ -155,16 +155,16 @@ func TestPoisonAndBleeding(t *testing.T) {
 	}
 }
 
-// The first combo must stay possible: open with poison, and the attack that follows
+// The first combo must stay possible: open with poison, and the kick that follows
 // feels every stack of it.
 func TestFirstCombo(t *testing.T) {
 	hero, foe := duel(startEnergy)
 	const reaction = 150 * time.Millisecond
 	use(hero, foe, poison)
 	pass(hero, foe, reaction)
-	use(hero, foe, attack)
-	if l := hero.Last; l.Damage != 5+3*3 || l.Followed != &poisonSkill.Stages[0] {
-		t.Errorf("last = %+v, want 14 damage with the help of poison", l)
+	use(hero, foe, kick)
+	if l := hero.Last; l.Damage != 3+3*3 || l.Followed != &poisonSkill.Stages[0] {
+		t.Errorf("last = %+v, want 12 damage with the help of poison", l)
 	}
 	pass(hero, foe, reaction)
 	use(hero, foe, attack)
