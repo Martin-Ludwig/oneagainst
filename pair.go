@@ -57,8 +57,8 @@ func (s *scene) changePlaces(hero *core.Fighter, dt float32) {
 	p := &s.pair
 	p.both = hero.Duo || hero.Watched
 	hers := p.ahead && p.both && !s.greeting.On()
-	if m := acting(hero); m != nil {
-		hers = hero.Hers(m)
+	if m, by := acting(hero); m != nil {
+		hers = by
 	}
 	if hers != p.ahead {
 		p.ahead = hers
@@ -74,18 +74,19 @@ func (s *scene) changePlaces(hero *core.Fighter, dt float32) {
 	}
 }
 
-// acting is the move to be seen: the last one until its blow is done, then the next.
-func acting(f *core.Fighter) *core.Move {
+// acting is the move to be seen and whether she makes it: the last one until its blow is
+// done, then the next.
+func acting(f *core.Fighter) (m *core.Move, hers bool) {
 	shown := 220 * time.Millisecond
 	if m := f.Last.Move; m != nil {
 		if m.Big {
 			shown = 400 * time.Millisecond
 		}
 		if f.Last.Age < shown {
-			return m
+			return m, f.Last.Hers
 		}
 	}
-	return f.Bar.Move
+	return f.Bar.Move, f.Hers(f.Bar.Move)
 }
 
 // drawMate draws the one behind.

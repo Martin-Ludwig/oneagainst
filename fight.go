@@ -181,7 +181,9 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	} else if !r.Fleeing() {
 		h.headline(r)
 	}
-	h.frame(r.ButtonList)
+	if r.Skills == 0 { // in a fight every button has its key
+		h.frame(r.ButtonList)
+	}
 }
 
 // confirm asks once more before a run is given up.

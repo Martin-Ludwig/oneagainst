@@ -112,7 +112,7 @@ func (h *hud) worn(view *scene, p *core.Profile, l *core.Loadout, chosen int, bu
 			tierFrame(framedPiece(mid, y+wornAt), p.Tier(i), 1)
 		}
 		at := mid
-		if p.Together() {
+		if p.Together() && i > 0 { // the basic attack belongs to both
 			view.drawHead(core.Pieces[i].Hers, x+26, y+height-26, rl.White)
 			at += 22
 		}

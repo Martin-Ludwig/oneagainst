@@ -115,7 +115,7 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 	factor = factor * float64(share) / 100
 	praise := f.praised(m)
 	factor = factor * float64(100+praise) / 100
-	l := Landing{Move: m, Early: early, Heavy: m.Big && low, Share: share, Parries: early && f.parry(foe)}
+	l := Landing{Move: m, Hers: f.Hers(m), Early: early, Heavy: m.Big && low, Share: share, Parries: early && f.parry(foe)}
 	if f.follows(f.Waiting, m, foe, early) {
 		l.Followed = f.Waiting
 	}
@@ -209,6 +209,7 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 	chain.Free = chain.Free && begun
 	f.begun = f.begun && !begun
 	f.Last = l
+	f.takeTurns(i, m)
 	f.sparkle(i, foe, l.Missed)
 	if f.Oven != nil && m.Skill.Vents {
 		f.Oven.vent()

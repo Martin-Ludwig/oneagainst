@@ -327,7 +327,7 @@ Dazu gehören Bilder: die Karte (ein Maler wie `art/map_dusk.py`, angemeldet in 
 
 **Die zwei Helden (seit 0.48.0; Achtung, verrät das Ende von Akt 1):** Tau und Riva stehen beide im Kampf. Es gibt keinen Knopf zum Wechseln, der Skill entscheidet.
 
-- Waffe, Schmuck und Schuhe gehören Tau, Handschuhe und Rüstung Riva (`Piece.Hers`, `Fighter.Hers`). Leben, Kraft, Ring und alle Zahlen sind gemeinsam und unverändert, deshalb gilt die Balance weiter.
+- Waffe, Schmuck und Schuhe gehören Tau, Handschuhe und Rüstung Riva (`Piece.Hers`, `Fighter.Hers`). Der Basis-Angriff gehört beiden (Martins Idee, seit 0.91.0): Nach jeder ganzen Kombo ist der andere dran. Wer einen Skill benutzt, bleibt vorn und führt die Kombo zu Ende, auch nach einer Unterbrechung. Deshalb haben die Uhr und die Waffe keinen Kopf (`takeTurns`). Leben, Kraft, Ring und alle Zahlen sind gemeinsam und unverändert, deshalb gilt die Balance weiter.
 - Bis zum ersten Sieg im Finale ist Tau allein und macht alle vier Züge (`Profile.Duo`). Danach nimmt Another die Maske ab (Szene `unmasking`), und vor dem nächsten Kampf erklärt ein Bild die Regel (Szene `partners`). Wer das Finale schon kannte, sieht beides beim nächsten Aufbruch einmal (`introductions`).
 - `pair.go` zeigt es: Wer am Zug ist, tritt nach vorn, der andere wartet dahinter. Köpfe auf der rechten unteren Ecke der Knöpfe (gezeichnet in `art/gear.py`) und an der Ausrüstung sagen, wem etwas gehört. Tau schießt bei den Zügen in `shots`, sonst kämpft er mit dem Dolch. Riva hebt den Schild bei allem, was den Gegner nicht trifft, sonst zerlegt sich ihr Unterarm in Kettenglieder und schlägt zu, oder sie streckt die Hand aus.
 - **Begrüßung** (`core/shake.go`, `greet.go`): Vor jedem Lauf treffen sich zwei Fäuste, dann berührt jeder sein rotes Tuch. Das dauert 0,8 Sekunden, die Zeit des Kampfs steht still, und jeder Druck beendet es und zählt schon. Nach dem Streit in Akt 3 schauen sie dabei weg. Ein späterer Akt ändert die Begrüßung in `Profile.shake`.
@@ -469,7 +469,7 @@ HD-2D: Pixel-Figuren in einem Diorama mit Tiefe, Licht und Partikeln, ohne Shade
 | Bedeutung | Anzeige |
 |---|---|
 | Leben | Zehn Blumen je Kämpfer und eine Zahl, bei den Gegnern der Cinder Works Flammen, im Jungle Hibiskus, auf dem Graveyard kalte Kerzen, die herunterbrennen, im Midnight Tower Zahnräder, in der Neon Alley Blüten aus Leuchtröhren. Vergiftete sind grün |
-| Basis-Angriff | Uhr zwischen den Daumen (`clock.go`): rundes Bild, darum der Ring, der sich füllt, außen 15 Striche für die Kraft und die Zahl im Kristall. Grau, solange ein Skill lädt |
+| Basis-Angriff | Uhr zwischen den Daumen (`clock.go`): rundes Bild, darum der Ring, der sich füllt, außen 15 Striche für die Kraft und die Zahl im Kristall. Grau, solange ein Skill lädt. Am goldenen Ende leuchtet sie: Antippen oder A schließt den laufenden Zug früh ab und pariert. Zu früh gedrückt läuft der Zug normal weiter, aber die Uhr nimmt für ihn keinen zweiten Versuch an, sonst machte Dauerdrücken jeden Zug perfekt |
 | Balken des Helden | Ring um den Gegner, nur solange ein Skill lädt oder ein perfektes Ende parieren würde. Am Ende das Gate (Early Finish), zwei Punkte geben den Takt vor |
 | Button | Bild der nächsten Stufe. Dunkel mit leerem Kristall = zu wenig Kraft, dunkel mit Zahl = Abklingzeit, leuchtend = großer Zug bereit oder hilft gerade gegen einen |
 | Combo | Kleine Kästchen unter dem Bild, darunter läuft die Restzeit ab |

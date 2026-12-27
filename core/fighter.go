@@ -32,6 +32,7 @@ type Fighter struct {
 	Mirrored bool // its buttons stand the other way round
 
 	Duo           bool  // the hero fights with a partner, see Hers
+	second        bool  // the partner goes on with the basic attack, see Hers
 	Watched       bool  // she stands by and does nothing, because this is a case
 	PartnerSleeps bool  // so nobody can use her pieces
 	Pace, Might   int   // percent of what the data of the skills says, 0 for all of it
@@ -108,6 +109,7 @@ type Hit struct {
 // Landing is the last move of a fighter that took effect.
 type Landing struct {
 	Move     *Move  // nil if there was none
+	Hers     bool   // the partner of the hero made it
 	Early    bool   // the player finished it early
 	Missed   bool   // blinded, or it met a decoy, or it bounced
 	Bounced  bool   // off a foe that knows this skill already
@@ -150,10 +152,26 @@ func newHero(l Loadout) Fighter {
 	return f
 }
 
-// Hers reports whether the partner of the hero makes the move. Both share everything
-// else, so only the piece that holds the skill decides who steps forward.
+// Hers reports whether the partner of the hero makes the move now. Both share everything
+// else, so the piece that holds the skill decides who steps forward. The basic attack belongs
+// to both: whoever made the last move goes on with it until its combo is complete, then it is
+// the turn of the other one.
 func (f *Fighter) Hers(m *Move) bool {
-	return f.Duo && m != nil && Pieces[PieceFor(m.Skill)].Hers
+	switch {
+	case !f.Duo || m == nil:
+		return false
+	case m.Skill == f.Chains[0].Skill:
+		return f.second && !f.PartnerSleeps
+	}
+	return Pieces[PieceFor(m.Skill)].Hers
+}
+
+// takeTurns decides who goes on after m of skill i has landed.
+func (f *Fighter) takeTurns(i int, m *Move) {
+	f.second = f.Hers(m)
+	if i == 0 && m.Stage == len(m.Skill.Stages)-1 {
+		f.second = !f.second
+	}
 }
 
 // Alive reports whether the fighter can still fight.
@@ -326,9 +344,28 @@ func (f *Fighter) press(i int, foe *Fighter) {
 	f.finish(foe)
 	f.charging, f.begun, f.Parried = i, false, false
 	m := f.Chains[i].Next()
+	f.second = f.Hers(m) // and stays in front if a foe breaks it
 	f.Bar.start(m, f.takes(m.Time))
 	if m.Time == 0 {
 		f.Bar.Time = instantCharge
+	}
+}
+
+// strikeAfter is how old a move has to be until pressing the clock counts as a try: a double
+// tap that finished the move before does no harm.
+const strikeAfter = 300 * time.Millisecond
+
+// strike presses the clock of the basic attack: at the golden end it finishes the running
+// move early, whatever that is. Too early it only spends the one try that every move has, or
+// hammering on it would make each move perfect.
+func (f *Fighter) strike(foe *Fighter) {
+	switch b := &f.Bar; {
+	case !foe.Alive():
+	case b.InZone() && !b.Missed:
+		f.finish(foe)
+	case b.Move == nil || b.Charged >= strikeAfter:
+		b.Missed = true
+		f.Chains[0].Refused = refusedShown
 	}
 }
 

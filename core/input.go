@@ -29,8 +29,8 @@ func (in Input) pressed() bool {
 	return in.Confirm || in.Back || in.Key != NoKey || in.Tap != nil
 }
 
-// Key is one of the buttons besides the d-pad, A and B. In a fight each of them
-// is a skill, in a menu it is written on the item it triggers.
+// Key is one of the buttons besides the d-pad and B. In a fight each of them is a skill and A
+// the clock, in a menu it is written on the item it triggers, and A confirms (Input.Confirm).
 type Key int
 
 const (
@@ -39,6 +39,7 @@ const (
 	KeyX
 	KeyY
 	KeyR
+	KeyA // only in a fight
 )
 
 // Point is a position on the screen.

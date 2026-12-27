@@ -31,7 +31,7 @@ const (
 	TextEasyIs      = "Relaxed fights that forgive mistakes."
 	TextNormalIs    = "Big moves of the foe hit hard until you parry them."
 	TextChangeLater = "You can change it in the options."
-	textParry       = "Press any skill at the golden end to parry"
+	textParry       = "Press the clock at the golden end to parry"
 	textErase       = "Delete saved game"
 	textCancel      = "Cancel"
 	textQuit        = "Quit"
@@ -521,7 +521,7 @@ var termTexts = map[string]struct{ name, text string }{
 	termPassive:   {"Passive", "Works on its own while the skill is equipped."},
 	termLasting:   {"This fight", "Starts when you use the skill and works until the fight ends."},
 	termInterrupt: {"Interrupt", fmt.Sprintf("Stops what the foe is loading and dazes it, at most every %v seconds.", steadyTime.Seconds())},
-	termEarly:     {"Early finish", "Press any skill just before the ring is full, and your move lands at once."},
+	termEarly:     {"Early finish", "Press the clock or a skill just before the ring is full, and your move lands at once."},
 	termBig:       {"Big move", "A heavy move that takes long to load."},
 	termDebuff:    {"Debuff", "A harmful effect that stays for a while."},
 	termBuff:      {"Buff", "A helpful effect that stays for a while."},
@@ -538,7 +538,7 @@ var guideFights = []guideText{
 	{"ring", "Ring", "It fills while your move loads, and the move lands when it is full."},
 	{Key: termEarly},
 	{"parry", "Parry", "A perfect finish while the foe loads a big move takes most of its damage away."},
-	{"tooearly", "Too early", "If you load another skill before the marked end of the ring, the skill that loads is lost."},
+	{"tooearly", "Too early", "A skill pressed before the marked end replaces the skill that loads, and the clock has one try per move."},
 	{"health", "Health", "Each of the ten flowers is a tenth of your HP."},
 	{"basic", "Basic attack", "It goes on by itself, gives energy with every hit and waits while a skill loads."},
 	{Key: termEnergy},

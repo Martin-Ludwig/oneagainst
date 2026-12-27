@@ -9,8 +9,9 @@ type Bar struct {
 	Move    *Move         // nil while the bar rests
 	Time    time.Duration // until it takes effect
 	Charged time.Duration
-	Counter int // moves in a row, early finishes count twice
-	Bonus   int // percent the early finish zone is larger, without limit
+	Counter int  // moves in a row, early finishes count twice
+	Bonus   int  // percent the early finish zone is larger, without limit
+	Missed  bool // the clock was pressed too early, it takes no second try for this move
 }
 
 // Threshold is the percentage from which pressing finishes early. At zero or
@@ -35,7 +36,7 @@ func (b *Bar) InZone() bool {
 
 // start begins charging m from zero, for time t.
 func (b *Bar) start(m *Move, t time.Duration) {
-	b.Move, b.Time, b.Charged = m, t, 0
+	b.Move, b.Time, b.Charged, b.Missed = m, t, 0, false
 }
 
 // stop empties the bar because another move was pressed. It returns the
