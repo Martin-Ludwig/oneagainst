@@ -22,6 +22,7 @@ type Profile struct {
 	Sound      bool           `json:"sound"`                // off unless the player turns it on
 	Difficulty string         `json:"difficulty,omitempty"` // Easy or Normal, empty until the player has chosen
 	Skills     []string       `json:"skills"`               // all that the player owns
+	Looked     []string       `json:"looked,omitempty"`     // found skills that the player has seen in the list, see NewSkill
 	Loadout    Loadout        `json:"loadout"`              // in the order of Pieces
 	Scouts     map[string]int `json:"scouts,omitempty"`     // steps done of the task in an area, by its id
 	Pack       []string       `json:"finds,omitempty"`      // skills in a pack still closed; until 0.6 one to pick, hence the key

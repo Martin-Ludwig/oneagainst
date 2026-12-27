@@ -109,6 +109,25 @@ func (p *Profile) canImprint(s *Skill) bool {
 	return p.Owns(s.ID) && s.ready(p.lore()) && !p.Imprinted(s) && p.Scrap >= scrap && p.Raw[s.Set] >= raw
 }
 
+// NewSkill reports whether there is a skill for the piece in a slot that the player could
+// unlock now and has not looked at yet.
+func (p *Profile) NewSkill(slot int) bool {
+	return slices.ContainsFunc(p.Skills, func(id string) bool {
+		s := SkillByID(id)
+		return s != nil && PieceFor(s) == slot && p.canImprint(s) && !slices.Contains(p.Looked, id)
+	})
+}
+
+// NewSkills reports whether there is one for any piece.
+func (p *Profile) NewSkills() bool {
+	for i := range Pieces {
+		if p.NewSkill(i) {
+			return true
+		}
+	}
+	return false
+}
+
 // imprint pays for a skill and uses it from now on. The piece keeps all others.
 func (p *Profile) imprint(s *Skill) {
 	scrap, raw := ImprintPrice(s)

@@ -100,7 +100,9 @@ func (h *hud) worn(view *scene, p *core.Profile, l *core.Loadout, chosen int, bu
 			name -= 14
 		}
 		h.text(pieceNames[i], name, y+10, 2, 0.5, ivory)
-		if i == 0 {
+		if p.NewSkill(i) {
+			h.text(core.TextNew, mid, y+30, 2, 0.5, gold)
+		} else if i == 0 {
 			h.text(core.TextAuto, mid, y+30, 2, 0.5, gold)
 		}
 		h.piece(i, mid, y+wornAt, wornSize)

@@ -241,3 +241,32 @@ func TestASecondPressGoesOn(t *testing.T) {
 		}
 	}
 }
+
+// A found skill calls from its piece while it can be unlocked, until the player looks at it.
+func TestNewSkillsCall(t *testing.T) {
+	store := &memStore{}
+	g := NewGame(Options{Store: store})
+	p := &g.Profile
+	var s *Skill
+	for _, one := range Skills {
+		if one.Kind() != Elite && !p.Owns(one.ID) && one.ready(p.lore()) {
+			s = one
+			break
+		}
+	}
+	if s == nil || p.NewSkills() {
+		t.Fatalf("a new game: skill %v, new %v", s, p.NewSkills())
+	}
+	p.Skills, p.Scrap = append(p.Skills, s.ID), 0
+	if p.NewSkills() {
+		t.Error("it calls although it cannot be paid")
+	}
+	p.Scrap = 99
+	if slot := PieceFor(s); !p.NewSkill(slot) || p.NewSkill((slot+1)%len(Pieces)) {
+		t.Error("the wrong piece calls")
+	}
+	g.showSkills(s, g.showTown)
+	if p.NewSkills() || NewGame(Options{Store: store}).Profile.NewSkills() {
+		t.Error("it still calls")
+	}
+}
