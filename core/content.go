@@ -245,7 +245,8 @@ const (
 	TextTooEarly   = "Too early"
 	TextParried    = "Parried"
 
-	TextFollow      = "Next: %s"
+	TextFollow      = "Next skill: %s"
+	TextFollowBasic = "Next: %s"
 	TextLink        = "Link: %s"
 	TextLasting     = "This fight: %s"
 	TextTurnedOn    = "For this fight"
@@ -343,6 +344,7 @@ const (
 	imprintRaw         = 1 // for a great skill
 	noteShown          = 2200 * time.Millisecond
 	enemyHP            = 110 // percent of what its kind has, because the basic attack never rests
+	enemyPower         = 105 // percent, because their basic attacks leave a follow-up alone as well
 	enemyHPPerStage    = 10
 	enemyPowerPerStage = 1
 	bossHP             = 320 // percent of what its kind has, because the hero has grown on the way
@@ -505,7 +507,7 @@ var statusTexts = [statusCount]string{
 // termTexts explain the other words that skills use.
 var termTexts = map[string]struct{ name, text string }{
 	termCombo:     {"Combo", fmt.Sprintf("Use the skill again within %v seconds for its next move.", chainWindow.Seconds())},
-	termFollow:    {"Next", "Helps your next move with another skill and is used up by it."},
+	termFollow:    {"Next", "Helps the next other skill that you press. The basic attack only uses it if the text names it."},
 	termLink:      {"Link", "Works as long as the effect that it names is active."},
 	termPassive:   {"Passive", "Works on its own while the skill is equipped."},
 	termLasting:   {"This fight", "Starts when you use the skill and works until the fight ends."},
@@ -1019,7 +1021,7 @@ var homeAreas = []Area{
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Foundry Mother")},
 		{"burn", foeHas(5, Burn, "Burn")},
-		{"hit", hitFor(120)},
+		{"hit", hitFor(130)},
 		{"stops", stopBigMoves(7)},
 		{"time", winWithin(65 * time.Second)},
 	}},
@@ -1112,7 +1114,7 @@ var homeAreas = []Area{
 		"Ringmaster: He said that to all five of us! The projector stays!",
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Ringmaster")},
-		{"hit", hitFor(130)},
+		{"hit", hitFor(150)},
 		{"interrupt", stopBigMoves(6)},
 		{"counter", movesInARow(150)},
 		{"set", winWithSet("illusion")},

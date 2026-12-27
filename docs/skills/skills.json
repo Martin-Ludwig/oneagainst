@@ -316,7 +316,7 @@
   "follows": [
    {
     "id": "hit",
-    "rule": "Ein Zug, der Schaden macht"
+    "rule": "Ein Skill, der Schaden macht, nie der Grundangriff"
    },
    {
     "id": "auto",
@@ -328,7 +328,7 @@
    },
    {
     "id": "any",
-    "rule": "Jeder Zug. Nur für Wirkungen auf einen selbst, damit ein Zug ohne Ziel nicht verfehlen kann"
+    "rule": "Jeder Skill außer dem Grundangriff. Nur für Wirkungen auf einen selbst, damit ein Zug ohne Ziel nicht verfehlen kann"
    }
   ],
   "effects": [
@@ -6397,7 +6397,7 @@
         "amount": 3
        }
       ],
-      "text": "Any move gives 3 energy more."
+      "text": "Any other skill gives 3 energy more."
      },
      "impact": "Die Geister fliegen in den Helden, je Geist eine grüne Zahl.",
      "icon": "A bowl with a small smiling ghost rising from it like steam."
@@ -8311,7 +8311,7 @@
         "amount": 3
        }
       ],
-      "text": "Any move gives 3 energy more."
+      "text": "Any other skill gives 3 energy more."
      },
      "impact": "Alles läuft für einen Moment rückwärts, dann schnellt der Held vor.",
      "icon": "A pocket watch whose hands leave a backwards arrow."

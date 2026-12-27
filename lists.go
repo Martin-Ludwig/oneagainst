@@ -249,13 +249,13 @@ func (h *hud) describe(p *core.Profile, s *core.Skill, state core.Known, button 
 	}
 }
 
-// leaves says what s leaves behind, for the next move or for the whole fight.
+// leaves says what s leaves behind, for the next skill or for the whole fight.
 func leaves(s *core.Skill) string {
 	if s.Lasting != nil {
 		return fmt.Sprintf(core.TextLasting, s.Lasting.Text)
 	}
 	if l := s.Stages[0].Follow; l != nil {
-		return fmt.Sprintf(core.TextFollow, l.Text)
+		return l.Says()
 	}
 	return ""
 }

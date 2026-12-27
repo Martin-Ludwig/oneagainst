@@ -97,22 +97,28 @@ func TestTheEchoHearsOnlySkills(t *testing.T) {
 	}
 }
 
-// What waits for a heal is still there after the basic attack, which cannot use it.
+// Which skill comes next is a decision, so what waits for one is still there after the basic
+// attack, also when the player finishes it.
 func TestTheBasicAttackWastesNoFollowUp(t *testing.T) {
 	for _, c := range []struct {
-		on   string
-		kept bool
-	}{{byHeal, true}, {byHit, false}} {
+		on    string
+		early bool
+		kept  bool
+	}{{byHeal, false, true}, {byHit, false, true}, {byHit, true, true}, {byAny, true, true}, {byAuto, false, false}} {
 		r := untouched(atMarrowBay(), bayAreas[1])
 		hero, foe := &r.Hero, &r.Enemy.Fighter
 		striker(r, Move{Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 1}}, Follow: &Follow{On: c.on, Effects: []Effect{{Do: doHeal, Amount: 5}}}})
 		strike(r, shoes, false)
 		hero.goOn(foe)
 		hero.Bar.Charged = hero.Bar.Time
-		if waits := hero.Follows(1, foe) != nil; waits != c.kept {
-			t.Errorf("%s: the heal would get it: %v", c.on, waits)
+		slot := 2 // hits
+		if c.on == byHeal {
+			slot = 1
 		}
-		if hero.land(0, foe, false); hero.Waiting != nil != c.kept {
+		if waits := hero.Follows(slot, foe) != nil; waits != c.kept {
+			t.Errorf("%s: the next skill would get it: %v", c.on, waits)
+		}
+		if hero.land(0, foe, c.early); hero.Waiting != nil != c.kept {
 			t.Errorf("%s: still there: %v", c.on, hero.Waiting != nil)
 		}
 	}

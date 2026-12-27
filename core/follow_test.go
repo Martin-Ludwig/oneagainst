@@ -26,16 +26,16 @@ func TestFollowUpsWaitForTheirMove(t *testing.T) {
 		next  *Skill // the basic attack if nil
 		want  bool
 	}{
-		{"a hit", byHit, nil, 0, nil, true},
+		{"the basic attack is no skill to press", byHit, nil, 0, nil, false},
 		{"a hit of a skill", byHit, nil, 0, moves(hit(3)), true},
 		{"healing is no hit", byHit, nil, 0, healing(), false},
 		{"the basic attack", byAuto, nil, 0, nil, true},
 		{"a skill is no basic attack", byAuto, nil, 0, moves(hit(3)), false},
 		{"healing", byHeal, nil, 0, healing(), true},
-		{"a hit does not heal", byHeal, nil, 0, nil, false},
+		{"a hit does not heal", byHeal, nil, 0, moves(hit(3)), false},
 		{"anything", byAny, nil, 0, healing(), true},
-		{"the condition holds", byHit, bleeds, 2, nil, true},
-		{"the condition fails", byHit, bleeds, 0, nil, false},
+		{"the condition holds", byHit, bleeds, 2, moves(hit(3)), true},
+		{"the condition fails", byHit, bleeds, 0, moves(hit(3)), false},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			hero, foe := duel(0)
@@ -54,8 +54,8 @@ func TestFollowUpsWaitForTheirMove(t *testing.T) {
 			if got := hero.Has(Shield) == 7; got != tt.want || (hero.Last.Followed != nil) != tt.want {
 				t.Errorf("shield %d, followed %v; want %v", hero.Has(Shield), hero.Last.Followed, tt.want)
 			}
-			if hero.Waiting != nil {
-				t.Error("the next move should use it up")
+			if kept := next == attack && tt.on != byAuto; (hero.Waiting != nil) != kept {
+				t.Errorf("still there: %v, want %v", hero.Waiting != nil, kept)
 			}
 		})
 	}
@@ -64,7 +64,7 @@ func TestFollowUpsWaitForTheirMove(t *testing.T) {
 // Repeating a skill must not be the best way to use it.
 func TestASkillDoesNotFollowItself(t *testing.T) {
 	hero, foe := duel(0)
-	i := hero.with(leaving(byHit, nil, hit(10)))
+	i, next := hero.with(leaving(byHit, nil, hit(10))), hero.with(moves(hit(5)))
 	for range 3 {
 		hero.land(i, foe, false)
 		if hero.Follows(i, foe) != nil {
@@ -74,7 +74,7 @@ func TestASkillDoesNotFollowItself(t *testing.T) {
 	if got := 1000 - foe.HP; got != 3 {
 		t.Errorf("damage %d, want 3", got)
 	}
-	hero.land(attack, foe, false)
+	hero.land(next, foe, false)
 	if got := 1000 - foe.HP; got != 3+5+10 {
 		t.Errorf("damage %d, want 18: the follow-up is still there, once", got)
 	}
@@ -82,14 +82,14 @@ func TestASkillDoesNotFollowItself(t *testing.T) {
 
 func TestFollowUpsOutlastAMissButNotTheFight(t *testing.T) {
 	hero, foe := duel(0)
-	i := hero.with(leaving(byHit, nil, hit(10)))
+	i, next := hero.with(leaving(byHit, nil, hit(10))), hero.with(moves(hit(5)))
 	hero.land(i, foe, false)
 	hero.give(Blind, 1, foe)
-	hero.land(attack, foe, false)
+	hero.land(next, foe, false)
 	if hero.Waiting == nil || hero.Last.Followed != nil {
 		t.Error("a miss should not use it up")
 	}
-	hero.land(attack, foe, false)
+	hero.land(next, foe, false)
 	if got := 1000 - foe.HP; got != 1+5+10 {
 		t.Errorf("damage %d, want 16", got)
 	}
@@ -104,17 +104,17 @@ func TestFollowUpsOutlastAMissButNotTheFight(t *testing.T) {
 // The button already counts the move that the press would finish early.
 func TestFollowUpOfTheRunningMove(t *testing.T) {
 	hero, foe := duel(0)
-	i := hero.with(leaving(byHit, nil, hit(10)))
+	i, next := hero.with(leaving(byHit, nil, hit(10))), hero.with(moves(hit(5)))
 	hero.press(i, foe)
 	hero.Bar.Charged = hero.Bar.Time / 2
-	if hero.Follows(attack, foe) != nil {
+	if hero.Follows(next, foe) != nil {
 		t.Error("too early, the running move would be thrown away")
 	}
 	hero.Bar.Charged = hero.Bar.Time * 95 / 100
-	if hero.Follows(attack, foe) == nil {
+	if hero.Follows(next, foe) == nil {
 		t.Error("pressing now should show the follow-up")
 	}
-	hero.press(attack, foe)
+	hero.press(next, foe)
 	pass(hero, foe, blade.Stages[0].Time)
 	if hero.Last.Damage != 15 {
 		t.Errorf("damage %d, want 15", hero.Last.Damage)
@@ -125,7 +125,7 @@ func TestFollowUpNeedsAnEarlyFinish(t *testing.T) {
 	for _, early := range []bool{false, true} {
 		hero, foe := duel(0)
 		hero.land(hero.with(leaving(byHit, &Condition{Is: isEarly}, hit(10))), foe, false)
-		hero.land(attack, foe, early)
+		hero.land(hero.with(moves(hit(5))), foe, early)
 		if got := hero.Last.Damage == 15; got != early {
 			t.Errorf("early %v: damage %d", early, hero.Last.Damage)
 		}

@@ -76,10 +76,10 @@ Skills, die Kraft kosten, haben keine Combo. Sie sind ein einzelner Zug und hint
 
 | Wartet auf | Welcher Zug ihn auslöst |
 |---|---|
-| `hit` | Ein Zug, der Schaden macht |
+| `hit` | Ein Skill, der Schaden macht, nie der Grundangriff |
 | `auto` | Der Grundangriff |
 | `heal` | Der Heil-Skill |
-| `any` | Jeder Zug. Nur für Wirkungen auf einen selbst, damit ein Zug ohne Ziel nicht verfehlen kann |
+| `any` | Jeder Skill außer dem Grundangriff. Nur für Wirkungen auf einen selbst, damit ein Zug ohne Ziel nicht verfehlen kann |
 
 ### Effekte
 
@@ -371,7 +371,7 @@ Farben: `#7FE0C3` `#E6E1CF` `#5B3A6B` `#1D2A2E`
 | Skill | Slot | Zeit, Kraft | Text im Spiel |
 |---|---|---|---|
 | **Grave Bell** | 1 Auto<br>Einzeln | 0,8 s<br>Kraft +2 | One slow toll, 3 stronger with a Helper beside you. |
-| **Spirit Meal** | 2 Heilung<br>Einzeln | 0,7 s<br>CD 12 s | Heal 20 and 9 more for each Helper, who then leaves.<br>*Next: Any move gives 3 energy more.* |
+| **Spirit Meal** | 2 Heilung<br>Einzeln | 0,7 s<br>CD 12 s | Heal 20 and 9 more for each Helper, who then leaves.<br>*Next: Any other skill gives 3 energy more.* |
 | **Call Guests** | 3/4 Frei<br>Einzeln | 0,7 s<br>Kraft −2 | Lose 3 HP and call 2 Helpers.<br>*This fight: A new Helper comes every 4 seconds.* |
 | **Bone Pact** | 3/4 Frei<br>Einzeln | sofort<br>CD 9 s | Lose 3 HP to gain 5 energy and 2 Rage.<br>*This fight: You deal 20% more damage.*<br>*Link: With Rage you also get Shield 10.* |
 | **Parting Howl** | 3/4 Frei<br>Einzeln | 0,9 s<br>Kraft −3 | Hit for 15 and 14 more for each Helper, who then leaves.<br>*Next: A hit calls one Helper back.* |
@@ -593,7 +593,7 @@ Farben: `#D9A441` `#8C5A2B` `#2F4858` `#F5EBD0`
 | **Oil Can** | 2 Heilung<br>Einzeln | sofort<br>Kraft −2<br>CD 8 s | Heal 14 and take 2 seconds off the other cooldowns.<br>*This fight: The early finish zone is 5% larger.*<br>*Link: A burning foe takes 10 damage.* |
 | **Wound Spring** | 3/4 Frei<br>Einzeln | 1 s<br>Kraft −5 | Hit for 20 and gain 2 Rage.<br>*Next: A hit does 14 more.* |
 | **Cuckoo** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −2<br>CD 8 s | Interrupts and hits for 7.<br>*Passive: A small bird pecks for 4 every 6 seconds.*<br>*Next: A basic attack hits for 8 more.* |
-| **Turn Back** | 3/4 Frei<br>Einzeln | 0,65 s<br>Kraft −3<br>CD 12 s | Heal 14, gain Haste for 4 seconds and cut cooldowns by 4.<br>*Next: Any move gives 3 energy more.* |
+| **Turn Back** | 3/4 Frei<br>Einzeln | 0,65 s<br>Kraft −3<br>CD 12 s | Heal 14, gain Haste for 4 seconds and cut cooldowns by 4.<br>*Next: Any other skill gives 3 energy more.* |
 | **Pendulum** | 3/4 Frei<br>Einzeln | 0,95 s<br>Kraft −4 | Swings for 22.<br>*Next: A hit does 18 more.* |
 | **Brass Shell** | 3/4 Frei<br>Einzeln | 0,5 s<br>Kraft −3<br>CD 12 s | Shield 16 and Thorns for 3 seconds.<br>*Passive: Every fight starts with Shield 6.*<br>*Next: A hit does 8 more.* |
 | **Steady Hands** | 2 Heilung<br>Einzeln | 0,7 s<br>Kraft −2<br>CD 9 s | Heal 14.<br>*Passive: Every Perfect heals 4.* |
