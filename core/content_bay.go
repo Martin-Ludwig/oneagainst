@@ -12,7 +12,7 @@ import (
 const (
 	PaintWet   = 4 * time.Second
 	paintHeals = 8 // a second
-	rubHeals   = 4 // the hero, for every move that lands on wet paint
+	rubHeals   = 8 // the hero, for every move that lands on wet paint
 
 	FlagDown  = 4 * time.Second
 	flagHeals = 4   // a second
@@ -108,8 +108,8 @@ var bayAreas = []Area{
 			"The Lighthouse Painter: Not while I can hold a brush.",
 		}, Challenges: []Challenge{
 			{"boss", Goal{"Beat the Painter", (*Run).won, noStatus}},
-			{"dry", rubPaint(5, "Painter")},
-			{"perfects", perfectsInARow(12)},
+			{"dry", rubPaint(4, "Painter")},
+			{"perfects", perfectsInARow(8)},
 			{"healthy", winHealthy(90)},
 			{"time", winWithin(65 * time.Second)},
 		}},
@@ -128,9 +128,9 @@ var bayAreas = []Area{
 		}, Challenges: []Challenge{
 			{"boss", beatBoss("Flag Bearer")},
 			{"flag", lowerFlag(4)},
-			{"perfects", perfectsInARow(14)},
+			{"perfects", perfectsInARow(9)},
 			{"unhurt", unhurtFight()},
-			{"stops", stopBigMoves(5)},
+			{"stops", stopBigMoves(4)},
 		}},
 }
 
@@ -166,7 +166,7 @@ var twoSkies = Area{
 		{bossKey, Goal{"Calm Old Blue down", (*Run).won, noStatus}},
 		{"waves", catchWaves(3, "Old Blue")},
 		{"noheal", winWithoutHealing()},
-		{"healthy", winHealthy(90)},
+		{"healthy", winHealthy(93)},
 		{"time", winWithin(24 * time.Second)},
 	},
 }
@@ -205,7 +205,7 @@ var bayTale = Tale{
 		"Mayor: Find out whether our waves are still there. We folded them ourselves, one per household.",
 		"Mayor: Mine's the third from the left. It isn't very good.",
 	}, []string{"Mayor: We counted twelve waves, all say good morning. Even mine."}},
-	{"fence", "Mayor", "We need the fence done before the paint dries.", collectPoints(150, "paint"), Reward{Gold: 340, Supplies: 5}, []string{"Mayor: We need the fence done before the paint dries. It's taken eleven meetings to agree on a height."}, []string{"Mayor: Still wet, but we voted that it's finished. Nine to four, and one leaned on it."}},
+	{"fence", "Mayor", "We need the fence done before the paint dries.", collectPoints(90, "paint"), Reward{Gold: 340, Supplies: 5}, []string{"Mayor: We need the fence done before the paint dries. It's taken eleven meetings to agree on a height."}, []string{"Mayor: Still wet, but we voted that it's finished. Nine to four, and one leaned on it."}},
 }
 
 // baySpots lie around the steps, from where every road begins.

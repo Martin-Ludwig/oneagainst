@@ -110,6 +110,7 @@ func TestTheWhistleForbidsNothing(t *testing.T) {
 func TestAScarfLetsOneHitMiss(t *testing.T) {
 	r := started(inWhitecap(), firstOfAugust)
 	hero, foe := &r.Hero, &r.Enemy
+	hero.Might = 0
 	loads(foe, "nana_knit", 4*time.Second)
 	for i := range knitStitches {
 		foe.Bar.Charged = time.Duration(i+1) * stitchEvery
@@ -192,7 +193,7 @@ func TestEveryLandedMovePushes(t *testing.T) {
 	r.shut(frame)
 	strike(r, shoes, true)
 	r.shut(frame)
-	if got := r.Lid.Steps - before; got != 1+2 {
+	if got := r.Lid.Steps - before; got != moveCounts*(1+2) {
 		t.Errorf("%d steps for a plain and a perfect move", got)
 	}
 	r.Lid.Steps, r.Lid.Since = 1, summerPushes-frame

@@ -219,7 +219,7 @@ func TestNormalHitsDoNotInterrupt(t *testing.T) {
 func TestLostMovesAreRemembered(t *testing.T) {
 	hero, foe := newHero(classic), newHero(classic)
 	hero.press(0, &foe)
-	hero.advance(250*time.Millisecond, &foe)
+	hero.advance(500*time.Millisecond, &foe)
 	hero.press(poison, &foe) // much too early
 	if l := hero.Lost; l.Move != &blade.Stages[0] || l.Progress != 0.5 {
 		t.Errorf("lost = %+v, want half a strike", l)

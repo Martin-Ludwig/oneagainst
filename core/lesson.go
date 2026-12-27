@@ -120,7 +120,7 @@ func (s *Skill) ready(l lore) bool { return len(s.lacks(l)) == 0 }
 func (s *Skill) under(l lore) *Skill {
 	c, changed := *s, len(s.missing(l)) > 0
 	if early := sleepers[s.ID]; changed && early.Text != "" {
-		c.Text = early.Text
+		c.Text = heroic(early.Text)
 	}
 	if p := s.Passive; p != nil && !(l.may(p.If) && l.all(p.Effects)) {
 		c.Passive, changed = nil, true

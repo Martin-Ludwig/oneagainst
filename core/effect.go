@@ -45,13 +45,15 @@ func (f *Fighter) read(m *Move, foe *Fighter, early bool) []todo {
 	var list []todo
 	add := func(effects []Effect) {
 		for _, e := range effects {
-			t := todo{Effect: e}
+			t := f.todo(e)
 			if e.Per != nil {
 				who := f
 				if e.Per.Who == byFoe {
 					who = foe
 				}
-				t.more = e.Per.Amount * who.Has(e.Per.Status)
+				if t.more = e.Per.Amount * who.Has(e.Per.Status); e.Per.Status != Shield { // that has grown already
+					t.more = f.might(t.more)
+				}
 			}
 			list = append(list, t)
 		}
@@ -314,7 +316,7 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 	}
 	if f.Has(Hex) > 0 && foe.Alive() {
 		f.use(Hex)
-		f.lose(foe.powered(statusRules[Hex].amount), Hex)
+		f.lose(foe.powered(foe.might(statusRules[Hex].amount)), Hex)
 	}
 }
 
@@ -388,9 +390,11 @@ func (f *Fighter) trigger(when string, foe *Fighter) {
 			if p == nil || p.Trigger != when || *rest > 0 || !f.allows(p, foe) {
 				return
 			}
-			*rest, c.Fired = p.Seconds, firedShown
+			*rest, c.Fired = f.takes(p.Seconds), firedShown
 			for _, e := range p.Effects {
-				f.do(todo{Effect: e, passive: true}, foe)
+				t := f.todo(e)
+				t.passive = true
+				f.do(t, foe)
 			}
 		}
 		work(c.Skill.Passive, &c.rest)

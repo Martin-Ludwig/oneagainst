@@ -21,7 +21,7 @@ const (
 
 	tipsAt     = 160 // so much damage of the heroes makes it fall over
 	tiptoeTips = 120 // the same below half of its HP
-	catchIn    = 3 * time.Second
+	catchIn    = 4 * time.Second
 	catchHurts = 50 // the house, by the fright
 	catchHeals = 3  // the heroes, by a cup of tea
 	teaScalds  = 14 // the heroes, if nobody catches it
@@ -78,7 +78,7 @@ var houseAreas = []Area{
 			{"boss", beatBoss("Number 44")},
 			{"catch", catchHouse(2)},
 			{"drifted", onlyRoad("Take only the back stairs")},
-			{"perfects", perfectsInARow(14)},
+			{"perfects", perfectsInARow(9)},
 			{"healthy", winHealthy(60)},
 		}},
 }

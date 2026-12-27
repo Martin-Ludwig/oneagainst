@@ -86,7 +86,7 @@ var picnicAreas = []Area{
 			{"boss", beatBoss("King Ant")},
 			{"heavy", dropBasket()},
 			{"drifted", onlyTall()},
-			{"perfects", perfectsInARow(14)},
+			{"perfects", perfectsInARow(9)},
 			{"healthy", winHealthy(60)},
 		}},
 }

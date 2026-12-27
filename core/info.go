@@ -125,7 +125,7 @@ func (s *Skill) facts() []Fact {
 		out = append(out, Fact{termLoad, fmt.Sprintf(textLoads, s.Loads().Seconds())})
 	}
 	if s.Cooldown > 0 {
-		out = append(out, Fact{termCooldown, fmt.Sprintf(textRests, s.Cooldown.Seconds())})
+		out = append(out, Fact{termCooldown, fmt.Sprintf(textRests, s.Rests().Seconds())})
 	}
 	return out
 }
@@ -221,15 +221,25 @@ func (s Status) explain() Term {
 	}
 	r := &statusRules[s]
 	t := Term{Key: r.key, Status: s, Name: s.Name()}
+	n, most := r.amount, r.most
+	if s == Hex {
+		n = n * heroMight / 100
+	}
+	switch {
+	case s == Shield:
+		most = most * heroMight / 100
+	case r.clock == timed:
+		most = most * 100 / heroPace
+	}
 	t.Text = strings.NewReplacer(
 		"{hp}", fmt.Sprint(r.tick), "{every}", fmt.Sprint(r.every.Seconds()),
-		"{time}", fmt.Sprint(r.lasts.Seconds()), "{n}", fmt.Sprint(r.amount),
+		"{time}", fmt.Sprint(paced(r.lasts, heroPace).Seconds()), "{n}", fmt.Sprint(n),
 	).Replace(statusTexts[s])
 	switch {
 	case r.clock == timed:
-		t.Most = fmt.Sprintf(textMostTime, r.most)
+		t.Most = fmt.Sprintf(textMostTime, most)
 	case r.most > 1:
-		t.Most = fmt.Sprintf(textMost, r.most)
+		t.Most = fmt.Sprintf(textMost, most)
 	}
 	return t
 }

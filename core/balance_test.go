@@ -62,6 +62,7 @@ func (b *bot) value(f, foe *Fighter, i int) (total float64, energy int, takes ti
 	}
 	factor := f.factor(foe)
 	missing := float64(f.MaxHP - f.HP)
+	grown := float64(f.might(100)) / 100 // everything counts in the HP of the hero
 	tally := func(effects []Effect) (total float64) {
 		for _, e := range effects {
 			amount := e.Amount * max(e.Hits, 1)
@@ -70,13 +71,13 @@ func (b *bot) value(f, foe *Fighter, i int) (total float64, energy int, takes ti
 			}
 			switch e.Do {
 			case doDamage:
-				damage := float64(amount) * factor
+				damage := float64(amount) * factor * grown
 				if foe.Has(Decoy) > 0 {
 					damage *= 0.3
 				}
 				total += min(damage, float64(foe.HP+foe.Has(Shield))+4)
 			case doHeal:
-				healed := min(float64(amount), missing)
+				healed := min(float64(amount)*grown, missing)
 				if missing*10 > float64(f.MaxHP*4) {
 					healed *= 1.6
 				}
@@ -88,7 +89,11 @@ func (b *bot) value(f, foe *Fighter, i int) (total float64, energy int, takes ti
 					room = e.Amount - have(onFoe, e.Status)
 				}
 				room = max(min(room, e.Amount), 0)
-				v := worth[e.Status] * float64(room)
+				if s := e.Status; s == Shield || statusRules[s].clock == timed { // the room is in grown points
+					room = min(int(grown)*e.Amount, int(grown)*statusRules[s].most) - have(onFoe, s)
+					room = max(room, 0) / int(grown)
+				}
+				v := worth[e.Status] * float64(room) * grown
 				if (e.Status == Blind || e.Status == Shield || e.Status == Weak) && foe.LoadsBig() {
 					v *= 2
 				}
@@ -122,9 +127,9 @@ func (b *bot) value(f, foe *Fighter, i int) (total float64, energy int, takes ti
 					}
 				}
 			case doGainEnergy:
-				total += 2.5 * float64(min(amount, MaxEnergy-f.Energy))
+				total += 2.5 * grown * float64(min(amount, MaxEnergy-f.Energy))
 			case doDrainEnergy:
-				total += 3 * float64(min(amount, foe.Energy))
+				total += 3 * grown * float64(min(amount, foe.Energy))
 			case doLoseHP:
 				if total -= 0.8 * float64(amount); f.HP*10 < f.MaxHP*4 {
 					total -= 2.2 * float64(amount)
@@ -146,7 +151,7 @@ func (b *bot) value(f, foe *Fighter, i int) (total float64, energy int, takes ti
 		return f.holds(c, foe, b.early > 50)
 	}
 	for _, m := range s.Stages[f.Chains[i].Stage:] {
-		takes += m.Time
+		takes += f.takes(m.Time)
 		energy += m.Energy
 		effects := slices.Clone(m.Effects)
 		for _, bonus := range m.Bonus {
@@ -170,9 +175,9 @@ func (b *bot) value(f, foe *Fighter, i int) (total float64, energy int, takes ti
 		total += lasts(p, f, foe)
 	}
 	if f.Energy < 11 {
-		total += 2.5 * float64(energy)
+		total += 2.5 * grown * float64(energy)
 	} else {
-		total += 0.6 * float64(energy)
+		total += 0.6 * grown * float64(energy)
 	}
 	return total, energy, takes
 }
@@ -242,7 +247,7 @@ func (b *bot) instant(f, foe *Fighter) int {
 		if !answers && energy < 0 && c.Skill.Slot != Heal && f.Energy+energy < b.reserve(f) {
 			continue
 		}
-		if total > 0.55*(3*float64(max(-energy, 0))+1.5*c.Skill.Cooldown.Seconds()) {
+		if total > 0.55*float64(f.might(100))/100*(3*float64(max(-energy, 0))+1.5*c.Skill.Cooldown.Seconds()) {
 			return i
 		}
 	}

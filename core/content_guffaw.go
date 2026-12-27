@@ -20,7 +20,7 @@ const (
 	asksSooner   = 5 * time.Second // once half of his HP is gone
 	asksFirst    = 2 * time.Second // sooner than later, or a quick fight never sees it
 	asksFor      = 800 * time.Millisecond
-	answerIn     = 1300 * time.Millisecond
+	answerIn     = 2200 * time.Millisecond
 	topples      = 22
 	silenceHurts = 20
 
@@ -93,7 +93,7 @@ var guffawAreas = []Area{
 			{"boss", beatBoss("Straight Man")},
 			{"answer", answerHim(3)},
 			{"crowded", onlyRoad("Walk only through the crowd")},
-			{"perfects", perfectsInARow(12)},
+			{"perfects", perfectsInARow(8)},
 			{"healthy", winHealthy(60)},
 		}},
 	{Set: setByID("jokes"), After: "fair", Quest: "pies", Moody: true, Forks: guffawForks("Wide", "Narrow", "Emil: The big parcels got stuck in the narrow lane.", 2, 3, 8),
@@ -110,7 +110,7 @@ var guffawAreas = []Area{
 		}, Challenges: []Challenge{
 			{"boss", beatBoss("Old Laugh")},
 			{"moods", merryInARow(4)},
-			{"perfects", perfectsInARow(14)},
+			{"perfects", perfectsInARow(9)},
 			{"noheal", winWithoutHealing()},
 			{"time", winWithin(70 * time.Second)},
 		}},

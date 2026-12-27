@@ -93,7 +93,7 @@ var postAreas = []Area{
 			{"boss", beatBoss("Night Mail")},
 			{"curve", derail(2)},
 			{"drifted", onlyRoad("Take only the slide")},
-			{"perfects", perfectsInARow(14)},
+			{"perfects", perfectsInARow(9)},
 			{"healthy", winHealthy(60)},
 		}},
 	{Set: setByID("waiting"), After: "post", Quest: "flying", Forks: Forks{Before: []int{3, 7, 8}, Names: [2]string{"Aisle", "Queue"}, Line: "Tau: The queue's slow, but it has better stories."},
@@ -109,7 +109,7 @@ var postAreas = []Area{
 		}, Challenges: []Challenge{
 			{"boss", beatBoss("String")},
 			{"ends", stopBothEnds()},
-			{"perfects", perfectsInARow(14)},
+			{"perfects", perfectsInARow(9)},
 			{"noheal", winWithoutHealing()},
 			{"time", winWithin(70 * time.Second)},
 		}},

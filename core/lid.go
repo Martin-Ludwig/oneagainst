@@ -60,7 +60,7 @@ func (r *Run) shut(dt time.Duration) {
 	l.Since += dt
 	l.Gust += dt
 	d := &hero.Deeds
-	l.Steps += d.Landed - l.landed + d.Clean - l.clean + l.crossed(nanaPushes, dt)
+	l.Steps += moveCounts*(d.Landed-l.landed+d.Clean-l.clean) + l.crossed(nanaPushes, dt)
 	l.landed, l.clean = d.Landed, d.Clean
 	if l.Steps < LidSteps && l.crossed(summerPushes, dt) > 0 {
 		l.Steps = max(l.Steps-summerSteps, 0)

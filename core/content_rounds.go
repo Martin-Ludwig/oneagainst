@@ -21,7 +21,7 @@ const (
 	firstMove     = 1 // the skill with which the echo opens the fight
 	echoWaits     = 1500 * time.Millisecond
 	echoEvery     = 6 * time.Second
-	echoListens   = 2 * time.Second
+	echoListens   = 3 * time.Second
 	echoRaises    = 700 * time.Millisecond // before it listens one sees it coming
 	echoHolds     = 2 * time.Second
 	echoApart     = 500 * time.Millisecond
@@ -108,7 +108,7 @@ var roundsAreas = []Area{
 		}, Challenges: []Challenge{
 			{"boss", beatBoss("Old Oven")},
 			{"cool", coolDown(3, "the Old Oven")},
-			{"perfects", perfectsInARow(12)},
+			{"perfects", perfectsInARow(8)},
 			{"healthy", winHealthy(70)},
 			{"time", winWithin(80 * time.Second)},
 		}},

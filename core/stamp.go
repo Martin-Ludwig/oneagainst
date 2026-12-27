@@ -203,9 +203,11 @@ func (e *Enemy) file(dt time.Duration, hero *Fighter) {
 	if e.halved() {
 		c.Fell, c.Open = true, 0
 		e.remark(textCabinet)
+		as := *hero
+		as.Pace = 0 // what lies in it has its time already
 		for s, n := range c.filed {
 			if n > 0 {
-				e.give(Status(s), n, hero)
+				e.give(Status(s), n, &as)
 			}
 		}
 		return

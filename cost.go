@@ -35,7 +35,7 @@ func costs(s *core.Skill) []cost {
 	}
 	out = append(out, cost{"cast", loadTime(s)})
 	if s.Cooldown > 0 {
-		out = append(out, cost{"recharge", seconds(s.Cooldown.Seconds())})
+		out = append(out, cost{"recharge", seconds(s.Rests().Seconds())})
 	}
 	return out
 }

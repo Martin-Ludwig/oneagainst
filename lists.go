@@ -200,7 +200,7 @@ func (h *hud) describe(p *core.Profile, s *core.Skill, state core.Known, button 
 		x -= 26
 	}
 	if s.Cooldown > 0 {
-		after("recharge", seconds(s.Cooldown.Seconds())+"s")
+		after("recharge", seconds(s.Rests().Seconds())+"s")
 	}
 	after("cast", loadTime(s)+"s")
 	for i := len(s.Stages) - 1; i >= 0; i-- {

@@ -48,7 +48,7 @@ func (g *Gem) Describe(slot int) string {
 	if strings.Contains(text, "%d") {
 		text = fmt.Sprintf(text, e.Amount)
 	}
-	return fmt.Sprintf("%s, every %d seconds", text, int(rest.Seconds()))
+	return heroic(fmt.Sprintf("%s, every %d seconds", text, int(rest.Seconds())))
 }
 
 // sparkle lets the gem of skill i work after a move, if it does not rest.
@@ -61,8 +61,10 @@ func (f *Fighter) sparkle(i int, foe *Fighter, missed bool) {
 	if e.aims() && (missed || !foe.Alive()) {
 		return // it waits for a hit
 	}
-	c.gemRest, c.Sparkled = rest, firedShown
-	f.do(todo{Effect: e, passive: true}, foe)
+	c.gemRest, c.Sparkled = f.takes(rest), firedShown
+	t := f.todo(e)
+	t.passive = true
+	f.do(t, foe)
 }
 
 // Open reports whether the piece in a slot has a socket for a gem.

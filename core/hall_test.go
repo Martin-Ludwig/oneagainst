@@ -24,7 +24,7 @@ func TestNoiseWakesTheHall(t *testing.T) {
 	}
 	r.Hero.Deeds.Loud++
 	g.Update(Input{}, frame)
-	if r.Hall.Awake() != 1 || r.Hero.PartnerSleeps {
+	if r.Hall.Awake() != moveCounts || r.Hero.PartnerSleeps {
 		t.Errorf("%d awake, she sleeps: %v", r.Hall.Awake(), r.Hero.PartnerSleeps)
 	}
 	r.Hero.Deeds.Loud += 20

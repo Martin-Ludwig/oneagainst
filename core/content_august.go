@@ -31,7 +31,7 @@ const (
 	gustHurtsHero = 3
 	gustHurtsFoe  = 8
 	nanaPushes    = 2 * time.Second
-	summerPushes  = 4 * time.Second
+	summerPushes  = 5 * time.Second
 	summerSteps   = 2
 
 	// TextAugust is the name of the bar once the lid is open.
@@ -113,7 +113,7 @@ var augustAreas = []Area{
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Sir Shovel")},
 		{"drifted", onlyDrifted()},
-		{"perfects", perfectsInARow(12)},
+		{"perfects", perfectsInARow(8)},
 		{"healthy", winHealthy(75)},
 		{"time", winWithin(80 * time.Second)},
 	}},
@@ -133,7 +133,7 @@ var augustAreas = []Area{
 		{"hungry", Goal{"Stop 2 bites of the Nose Dealer", func(r *Run) bool { return r.Hero.Deeds.Bites >= 2 }, noStatus}},
 		{"unhurt", unhurtFight()},
 		{"noheal", winWithoutHealing()},
-		{"stops", stopBigMoves(5)},
+		{"stops", stopBigMoves(3)},
 	}},
 	{Set: setByID("july"), After: "noses", Quest: "footprints", Forks: snowForks("Emil: Sorry, a parcel got lost in the deep snow.", 4, 6, 8), Supplies: 9, Stages: 10, Gold: 30, Opening: julyOpening, Guests: []EnemyKind{
 		kindOf("noses", "sunshade"), kindOf("frost", "frozen_sailor").strong(30), kindOf("earth", "pebbler").strong(31),
@@ -150,8 +150,8 @@ var augustAreas = []Area{
 		"The Lifeguard: Since then I have thirteen rules, and nobody gets past the second.",
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Lifeguard")},
-		{"whistle", Goal{"Land 4 moves right after a whistle", func(r *Run) bool { return r.Hero.Deeds.Cued >= 4 }, noStatus}},
-		{"perfects", perfectsInARow(14)},
+		{"whistle", Goal{"Land 3 moves right after a whistle", func(r *Run) bool { return r.Hero.Deeds.Cued >= 3 }, noStatus}},
+		{"perfects", perfectsInARow(9)},
 		{"healthy", winHealthy(60)},
 		{"time", winWithin(85 * time.Second)},
 	}},
@@ -226,7 +226,7 @@ var augustTale = Tale{
 		"Sir Shovel: Hear ye. Clear the market path, for guests may come. They wrote so themselves.",
 		"Sir Shovel: I would do it, but I am guarding two footprints.",
 	}, []string{"Sir Shovel: Hear ye, a guest came. Small, with a bag, and what fine footprints."}},
-	{"towel", "The Lifeguard", "Rule 7, no towels left lying about in July.", haltThem(20, "july"), Reward{Gold: 320, Supplies: 5}, []string{
+	{"towel", "The Lifeguard", "Rule 7, no towels left lying about in July.", haltThem(15, "july"), Reward{Gold: 320, Supplies: 5}, []string{
 		"The Lifeguard: Rule 7, no towels left lying about in July.",
 		"The Lifeguard: I have found nine this week. Put a stop to it, before one of them slips.",
 	}, []string{"The Lifeguard: The towel with the anchor was mine. Rule 7 was broken by me, how embarrassing."}},

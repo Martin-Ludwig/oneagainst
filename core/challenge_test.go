@@ -272,7 +272,7 @@ func TestChallengesAreFair(t *testing.T) {
 		{"shore", "perfects", defaultLoadout, nil, 5},
 		{"shore", "healthy", defaultLoadout, nil, 10},
 		{"shore", "time", defaultLoadout, nil, 5},
-		{"paint", "flag", defaultLoadout, nil, 10},
+		{"paint", "flag", defaultLoadout, nil, 2},
 		{"paint", "perfects", defaultLoadout, nil, 5},
 		{"paint", "unhurt", Loadout{"clock_gears", "wild_bear", "basic_heavy", "clock_shell", "basic_kick"}, nil, 10},
 		{"paint", "stops", Loadout{"basic_jab", "basic_breather", "basic_poison", "basic_guard", "basic_kick"}, nil, 10},

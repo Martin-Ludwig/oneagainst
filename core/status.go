@@ -117,15 +117,19 @@ func (f *Fighter) give(s Status, amount int, by *Fighter) {
 	}
 	switch r.clock {
 	case timed:
-		st.left = max(st.left, time.Duration(min(amount, r.most))*time.Second)
+		st.left = max(st.left, by.takes(time.Duration(min(amount, r.most))*time.Second))
 	case shared:
-		st.n, st.left = min(st.n+amount, r.most), f.Weather.lasts(s, r.lasts)
+		most := r.most
+		if s == Shield {
+			most = by.might(most)
+		}
+		st.n, st.left = min(st.n+amount, most), by.takes(f.Weather.lasts(s, r.lasts))
 		st.tick = r.tick * by.Power // rounded, the burn of a weak enemy would do nothing
 	case forever:
 		st.n = min(st.n+amount, r.most)
 	case own:
 		for range amount {
-			st.stacks = append(st.stacks, stack{ticks: int(f.Weather.lasts(s, r.lasts) / r.every), tick: by.powered(r.tick)})
+			st.stacks = append(st.stacks, stack{ticks: int(by.takes(f.Weather.lasts(s, r.lasts)) / r.every), tick: by.powered(r.tick)})
 		}
 		st.stacks = st.stacks[max(len(st.stacks)-r.most, 0):] // the oldest make room
 	}

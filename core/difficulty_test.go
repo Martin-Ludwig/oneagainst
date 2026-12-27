@@ -28,17 +28,23 @@ func TestDifficulties(t *testing.T) {
 			t.Run(level+"/"+a.ID, func(t *testing.T) {
 				t.Parallel()
 				wins, hp := make([]int, len(all)), make([]int, len(all))
+				var fighting time.Duration
+				fights := 0
 				for i, b := range all {
 					b.level, b.knows = level, true
 					for seed := range uint64(runs) {
-						if f := b.explore(a, defaultLoadout, seed); f.won {
+						f := b.explore(a, defaultLoadout, seed)
+						if b.name == "average" {
+							fighting, fights = fighting+f.fighting, fights+f.stages
+						}
+						if f.won {
 							wins[i]++
 							hp[i] += f.hp
 						}
 					}
 					hp[i] /= max(wins[i], 1)
 				}
-				t.Logf("idle, lazy, slow, average, good: won %2v of %d with %2v%% HP left", wins, runs, hp)
+				t.Logf("idle, lazy, slow, average, good: won %2v of %d with %2v%% HP left, %.1f s per fight", wins, runs, hp, fighting.Seconds()/float64(max(fights, 1)))
 				if *search {
 					return
 				}

@@ -34,6 +34,7 @@ type Fighter struct {
 	Duo           bool  // the hero fights with a partner, see Hers
 	Watched       bool  // she stands by and does nothing, because this is a case
 	PartnerSleeps bool  // so nobody can use her pieces
+	Pace, Might   int   // percent of what the data of the skills says, 0 for all of it
 	Waiting       *Move // left a follow-up for the next skill, nil if there is none
 
 	// Only for display.
@@ -139,10 +140,14 @@ type Loss struct {
 
 // newHero returns the hero as a run starts.
 func newHero(l Loadout) Fighter {
-	return Fighter{
+	f := Fighter{
 		Name: HeroName, HP: heroHP, MaxHP: heroHP, Power: 100, Energy: startEnergy,
-		Chains: equip(l[:]),
+		Pace: heroPace, Might: heroMight, Chains: equip(l[:]),
 	}
+	for i := range f.Chains {
+		f.Chains[i].pace = f.Pace
+	}
+	return f
 }
 
 // Hers reports whether the partner of the hero makes the move. Both share everything
@@ -177,7 +182,7 @@ func (f *Fighter) Basic() float32 {
 	if f.Charging(0) {
 		return f.Bar.Progress()
 	}
-	return min(float32(f.held)/float32(f.Chains[0].Next().Time), 1)
+	return min(float32(f.held)/float32(f.takes(f.Chains[0].Next().Time)), 1)
 }
 
 // goOn puts the basic attack into a bar that rests, where it was before a skill took its
@@ -188,8 +193,8 @@ func (f *Fighter) goOn(foe *Fighter) {
 	}
 	m := f.Chains[0].Next()
 	f.charging, f.begun = 0, false
-	f.Bar.start(m, m.Time)
-	f.Bar.Charged, f.held = min(f.held, m.Time), 0
+	f.Bar.start(m, f.takes(m.Time))
+	f.Bar.Charged, f.held = min(f.held, f.Bar.Time), 0
 }
 
 // finishes reports whether pressing skill i now finishes the running move early. For the
@@ -218,7 +223,7 @@ func (f *Fighter) Answers(i int, foe *Fighter) bool {
 	if f.Chains[i].Called && big.Sells() {
 		return true
 	}
-	if m.Time >= foe.Bar.Time-foe.Bar.Charged { // too late
+	if f.takes(m.Time) >= foe.Bar.Time-foe.Bar.Charged { // too late
 		return false
 	}
 	return (m.Interrupts() || f.linked(m, foe) && m.Link.interrupts()) && !foe.firm() ||
@@ -321,7 +326,7 @@ func (f *Fighter) press(i int, foe *Fighter) {
 	f.finish(foe)
 	f.charging, f.begun, f.Parried = i, false, false
 	m := f.Chains[i].Next()
-	f.Bar.start(m, m.Time)
+	f.Bar.start(m, f.takes(m.Time))
 	if m.Time == 0 {
 		f.Bar.Time = instantCharge
 	}
@@ -423,7 +428,7 @@ func (f *Fighter) begin(foe *Fighter) {
 		c := &f.Chains[i]
 		c.rest, c.gemRest = 0, 0
 		if p := c.Skill.Passive; p != nil && p.Trigger == onInterval {
-			c.rest = p.Seconds
+			c.rest = f.takes(p.Seconds)
 		}
 	}
 	f.trigger(onFightStart, foe)

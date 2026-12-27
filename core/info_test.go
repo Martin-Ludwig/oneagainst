@@ -71,7 +71,7 @@ func TestInfoFollowsWhatIsKnown(t *testing.T) {
 	if !slices.Contains(got, "Poison") || slices.Contains(got, "Slow") {
 		t.Errorf("Poison is explained with %v", got)
 	}
-	if text := Poison.explain().Text; text != "Each Poison takes 2 HP every second for 5 seconds." {
+	if text := Poison.explain().Text; text != "Each Poison takes 2 HP every second for 10 seconds." {
 		t.Errorf("Poison: %q", text)
 	}
 }

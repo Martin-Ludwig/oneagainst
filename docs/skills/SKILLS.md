@@ -284,7 +284,7 @@ Farben: `#B98A4E` `#7D7F86` `#4A3A2E` `#E9D3A3`
 | **Rockslide** | 3/4 Frei<br>Einzeln | 1 s<br>Kraft −5 | Three rocks hit for 9 each and slow for 3 seconds.<br>*Next: A hit on a slowed foe cracks its armour twice.* |
 | **Heavy Foot** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −3<br>CD 5 s | Interrupts, hits for 16 and cracks armour.<br>*Next: A hit does 10 more.* |
 | **Shield Crash** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −2<br>CD 4 s | Hit for 16 and 1 more for each point of Shield.<br>*Next: Any other skill gives you Shield 6.* |
-| **Shield Ram** | 3/4 Frei<br>Einzeln | 0,7 s<br>Kraft −3<br>CD 6 s | Hit for 6, and 1 more for each point of Shield.<br>*Passive: Every hit you take gives you Shield 3.* |
+| **Shield Ram** | 3/4 Frei<br>Einzeln | 0,7 s<br>Kraft −3<br>CD 6 s | Hit for 6, and 1 more for each point of Shield.<br>*Passive: Every hit you take gives you Shield 2.* |
 
 **Was man beim Treffer sieht**
 
@@ -330,7 +330,7 @@ Farben: `#3F7D3A` `#A7D65B` `#6B4A2B` `#E8F2C2`
 | **Bramble Coat** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −2<br>CD 10 s | Thorns for 6 seconds and Shield 10.<br>*Passive: Grows 1 second of Thorns every 4 seconds.* |
 | **Spore Burst** | 3/4 Frei<br>Einzeln | 0,9 s<br>Kraft −4 | Hit for 10 and give the foe 2 Poison.<br>*Next: A hit adds 1 more Poison and slows the foe.* |
 | **Old Oak** | 3/4 Frei<br>Einzeln | 1,2 s<br>Kraft −5 | A tree falls for 28, or for 38 with Regen on you.<br>*Passive: All your healing is 15% stronger.* |
-| **Drip** | 1 Auto<br>Einzeln | 0,6 s<br>Kraft +1 | Hit for 2 and 1 more for each Poison, then add 1. |
+| **Drip** | 1 Auto<br>Einzeln | 0,6 s<br>Kraft +1 | Hit for 2 and 1 more for each Poison, then add 1 Poison. |
 
 **Was man beim Treffer sieht**
 
@@ -377,7 +377,7 @@ Farben: `#7FE0C3` `#E6E1CF` `#5B3A6B` `#1D2A2E`
 | **Parting Howl** | 3/4 Frei<br>Einzeln | 0,9 s<br>Kraft −3 | Hit for 15 and 14 more for each Helper, who then leaves.<br>*Next: A hit calls one Helper back.* |
 | **Grave Ward** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −3<br>CD 9 s | Hit for 10, Weak for 4 seconds and Shield 16.<br>*Passive: Once per fight, below 30% HP, you gain Shield 16.*<br>*Next: A hit heals 4.* |
 | **Wailing Urn** | 3/4 Frei<br>Einzeln | 0,7 s<br>Kraft −3 | Hit for 8 and add 2 Hex.<br>*This fight: The urn adds 1 Hex every 5 seconds.* |
-| **Full House** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −3<br>CD 7 s | Hit for 8 and 8 more for each Helper, then call 2. |
+| **Full House** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −3<br>CD 7 s | Hit for 8 and 8 more for each Helper, then call two. |
 
 **Was man beim Treffer sieht**
 
@@ -1172,7 +1172,7 @@ Farben: `#A98BB6` `#FFE2B0` `#6E8C7C` `#26222E`
 | Skill | Slot | Zeit, Kraft | Text im Spiel |
 |---|---|---|---|
 | **Broad Brush** | 1 Auto<br>Einzeln | 0,7 s<br>Kraft +1 | One broad stroke for 9.<br>*Link: With Regen you hit for 3 more.* |
-| **Touch Up** | 2 Heilung<br>Einzeln | 0,9 s<br>Kraft −2<br>CD 11 s | Heal 21.<br>*This fight: An early finish gives Shield 3, once a second.* |
+| **Touch Up** | 2 Heilung<br>Einzeln | 0,9 s<br>Kraft −2<br>CD 11 s | Heal 21.<br>*This fight: An early finish gives Shield 3, every 1 second.* |
 | **Forty Tins** | 3/4 Frei<br>Einzeln | 1,2 s<br>Kraft −5 | Forty tins fall for 24 and slow for 3 seconds.<br>*Next: A hit gives Regen for 3 seconds.* |
 | **Primer** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −2<br>CD 9 s | Shield 12.<br>*Next: A hit does 7 more.* |
 | **Masking Tape** | 3/4 Frei<br>Einzeln | sofort<br>Kraft −3<br>CD 9 s | Interrupts.<br>*Next: A hit gives you Shield 8.* |

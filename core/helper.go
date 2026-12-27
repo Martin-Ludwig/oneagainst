@@ -93,7 +93,7 @@ func (p *Profile) HelperFor(a Area) *Helper {
 func (r *Run) cheer(dt time.Duration) {
 	g, d := r.Ring, &r.Hero.Deeds
 	g.Since += dt
-	g.Points = min(g.Points+d.Landed-g.landed+d.Clean-g.clean, g.Need)
+	g.Points = min(g.Points+moveCounts*(d.Landed-g.landed+d.Clean-g.clean), g.Need)
 	g.landed, g.clean = d.Landed, d.Clean
 	if !g.Full() || !r.Enemy.Alive() || !r.Hero.Alive() {
 		return

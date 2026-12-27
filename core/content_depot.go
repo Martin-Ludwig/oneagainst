@@ -16,7 +16,7 @@ const (
 	HelpShown   = 700 * time.Millisecond
 
 	PaperLayers = 4
-	paperHolds  = 14              // damage that a layer takes at most
+	paperHolds  = 28              // damage that a layer takes at most
 	wrapsAfter  = 7 * time.Second // since the last layer was torn
 	tapeHolds   = 8 * time.Second
 	tapeStrips  = 2 // perfect moves that tear it
@@ -201,8 +201,8 @@ var depotAreas = []Area{
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Stocktaker")},
 		{"herd", Goal{"Win before the herd gets you", func(r *Run) bool { return r.won() && r.Hero.Deeds.Trampled == 0 }, noStatus}},
-		{"perfects", perfectsInARow(14)},
-		{"stops", stopBigMoves(4)},
+		{"perfects", perfectsInARow(9)},
+		{"stops", stopBigMoves(3)},
 		{"noheal", winWithoutHealing()},
 	}},
 	{Set: setByID("freight"), After: "mail", Quest: "awake", Search: true, Supplies: 9, Stages: 12, Gold: 29, Guests: []EnemyKind{
@@ -297,7 +297,7 @@ var depotTale = Tale{
 		"Baron Magpie: There is a receipt in there with my name on it, my friend. A small matter.",
 		"Baron Magpie: I have sold a great deal in my life, and I never asked where it went. I'd pay well.",
 	}, []string{"Baron Magpie: One button paid, one button returned. How odd. It is lighter than I remember."}},
-	{"awake", "Madame Hush", "Be loud, dear, I have to stay awake.", loudTimes(60, "mail"), Reward{Gold: 280, Supplies: 5}, []string{"Madame Hush: Be loud, dear, I have to stay awake. If I fall asleep in here, they will put a label on me."}, []string{"Madame Hush: I heard every step, dear, and did not mind."}},
+	{"awake", "Madame Hush", "Be loud, dear, I have to stay awake.", loudTimes(35, "mail"), Reward{Gold: 280, Supplies: 5}, []string{"Madame Hush: Be loud, dear, I have to stay awake. If I fall asleep in here, they will put a label on me."}, []string{"Madame Hush: I heard every step, dear, and did not mind."}},
 	{"boxes", "Admiral Puddle", "Count the boxes for me, dear crew.", beatFoes(20, "freight"), Reward{Gold: 300, Supplies: 5}, []string{
 		"Admiral Puddle: Count the boxes for me, dear crew.",
 		"Admiral Puddle: I wish to know how much one can guard, if one really makes an effort.",
