@@ -37,12 +37,12 @@ const (
 	TextWhoHelps   = "Who stands at the ring with you?"
 	textOnlyHelper = "Nobody else is here yet"
 	textPaper      = "The Packer: Ah, you won't get through my paper."
-	textTaped      = "The Packer: That one too, ah, I'll wrap it."
-	textHerd       = "The Stocktaker: Seven gets the herd."
-	textBackwards  = "The Stocktaker: Three, two, one, now backwards."
-	textSeated     = "The Stopper: I. Sit. Nothing. Moves. Me."
-	textLifted     = "The Stopper: My. Big. Move. Lifts. Me. Off."
-	textTwoHoles   = "The Stopper: Two. Holes. One. Me."
+	textTaped      = "The Packer: Ah, I'll wrap that one too."
+	textHerd       = "The Stocktaker: At seven I send the herd."
+	textBackwards  = "The Stocktaker: And now I count backwards."
+	textSeated     = "The Stopper: I'm sitting here. Nothing moves me."
+	textLifted     = "The Stopper: I have to get up for my big move."
+	textTwoHoles   = "The Stopper: There are two holes and only one of me."
 	textDrawerFree = "That drawer is free."
 	TextTaped      = "Taped shut"
 
@@ -51,7 +51,7 @@ const (
 	textAlwaysSo   = "Emil: Sorry, yes, that's how it always goes."
 	textLeaveEmpty = "Riva: You can also leave it empty."
 	textBowlWarm   = "Riva: Somebody kept my soup warm."
-	textBowlKept   = "Riva: You kept my bowl in its place."
+	textBowlKept   = "Riva: You kept my bowl where it belongs."
 
 	textSundaysRiva = "Riva: You can have the window on Sundays."
 	textSundaysTau  = "Tau: Please take the window on Sundays."
@@ -98,11 +98,11 @@ var shrinksAt = [...]int{80, 60, 40}
 var Helpers = [...]Helper{
 	{
 		Key: "magpie", Name: "Baron Magpie", Deed: "Going, Gone", Text: "Sells the next big move",
-		Call: "Baron Magpie: That big move, sold!", Lost: "Baron Magpie: I did the dishes, free of charge.",
+		Call: "Baron Magpie: That big move is sold!", Lost: "Baron Magpie: I did the dishes, free of charge.",
 		Views: map[string]string{
 			"parcel":  "Somebody in there swings big.",
-			"mail":    "Few big moves here, a poor market.",
-			"freight": "Wet goods, and still they sell.",
+			"mail":    "There are few big moves here to sell.",
+			"freight": "I can sell even wet goods.",
 		},
 		help: sellMove,
 	},
@@ -110,8 +110,8 @@ var Helpers = [...]Helper{
 		Key: "hush", Name: "Madame Hush", Deed: "Lights Out", Text: "Puts the foe to sleep", Won: "mail",
 		Call: "Madame Hush: Close your eyes for me, dear.", Lost: "Madame Hush: I made cocoa, dear, most of it is left.",
 		Views: map[string]string{
-			"parcel":  "All that rustling, dear, I may need a while.",
-			"mail":    "They count sheep, dear, how thoughtful.",
+			"parcel":  "It rustles so much, dear, I may need a while.",
+			"mail":    "They already count sheep in there, dear.",
 			"freight": "His legs are asleep already, dear.",
 		},
 		help: lightsOut,
@@ -120,9 +120,9 @@ var Helpers = [...]Helper{
 		Key: "puddle", Name: "Admiral Puddle", Deed: "My Tide", Text: "Speeds up your moves", Won: "freight",
 		Call: "Admiral Puddle: All hands, the tide is in.", Lost: "Admiral Puddle: Sit down, crew, the tide comes back.",
 		Views: map[string]string{
-			"parcel":  "Quick hands, crew, tear that paper.",
-			"mail":    "Dry land, crew, steady now.",
-			"freight": "A slow one, crew, bring the tide.",
+			"parcel":  "Be quick, crew, and tear that paper.",
+			"mail":    "It is dry in there, crew, so stay calm.",
+			"freight": "This one is slow, crew, so bring the tide.",
 		},
 		help: comeIn,
 	},
@@ -169,7 +169,7 @@ var depotAreas = []Area{
 		"Crate: No, but it is nice to be asked.",
 	}, Words: []string{
 		"Baron Magpie: That's my moon. I sold it, I'd know it anywhere, it's got my thumb on it.",
-		"The Packer: Ah, careful. I've got it in nine layers, and it hasn't had a scratch since.",
+		"The Packer: Ah, careful. I wrapped it in nine layers, and it hasn't had a scratch since.",
 		"Tau: But nobody can see it in there.",
 		"The Packer: Nobody can drop it, either. I had a vase once, ah, a lovely vase. I looked at it every day.",
 		"Tau: What happened to it?",
@@ -191,9 +191,9 @@ var depotAreas = []Area{
 		"Tau: Then just write Riva.",
 	}, Words: []string{
 		"Madame Hush: My dream is on a shelf here, dear. I would so like to know how it ends.",
-		"The Stocktaker: Zero things leave until I've counted. One, two, three, a jar, five.",
+		"The Stocktaker: Nothing leaves until I've counted it all. One, two, three, a jar, five.",
 		"Tau: How far do you usually get?",
-		"The Stocktaker: Forty. Then it's all very even and soft, and I doze off, and I start at one.",
+		"The Stocktaker: I get to forty. Then I doze off, and I have to start again at one.",
 		"Tau: Then she'll never get it back.",
 		"The Stocktaker: Eleven, twelve. One more word, and I lose count.",
 		"Tau: Sorry.",
@@ -213,14 +213,14 @@ var depotAreas = []Area{
 		"Rolling Ladder: Nobody yet, but I want to be there.",
 	}, Words: []string{
 		"Admiral Puddle: Crew, that barrel holds my sea. I can hear it. It is not used to the dark.",
-		"The Stopper: I. Am. The. Plug.",
+		"The Stopper: I'm the plug.",
 		"Tau: How long have you been sitting there?",
-		"The Stopper: I. Sit. Since. Case. 288.",
+		"The Stopper: I've been sitting here since Case 288.",
 		"Tau: That's my fault, I'm afraid. Wouldn't you like to get up for a moment?",
-		"The Stopper: I. Stand. Up. Sea. Gets. Out.",
+		"The Stopper: I can't. If I stand up, the sea gets out.",
 		"Tau: That's what we came for.",
-		"The Stopper: Nobody. Told. Me. What. Then.",
-		"The Stopper: So. Push. Me.",
+		"The Stopper: Nobody ever told me what happens then.",
+		"The Stopper: I won't get up by myself. You'll have to push me.",
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Stopper")},
 		{"aloft", Goal{"Hit him off his barrel 3 times", func(r *Run) bool { return r.Hero.Deeds.Aloft >= 3 }, noStatus}},
@@ -243,7 +243,7 @@ var lowestDrawer = Area{
 		"Tau: Did anybody ask who lost it?",
 		"The Claimant: Nobody asked me either, when I lost. It was all quite correct.",
 		"The Claimant: They took my chair, and the plate that stood before it.",
-		"The Claimant: So I learned how it is done, and I have won ever since. I give nothing back, not even her.",
+		"The Claimant: So I learned how to win, and I have won ever since. I give nothing back, not even her.",
 		"Tau: What do you do with it all?",
 		"The Claimant: I keep it. Nobody can take it from me again.",
 		"Riva: Tau, you forgot the spoon, didn't you?",
@@ -296,12 +296,12 @@ var depotTale = Tale{
 	{"refund", "Baron Magpie", "There's a receipt in there for me, I'd pay well.", beatFoes(20, "parcel"), Reward{Gold: 260, Supplies: 5}, []string{
 		"Baron Magpie: There is a receipt in there with my name on it, my friend. A small matter.",
 		"Baron Magpie: I have sold a great deal in my life, and I never asked where it went. I'd pay well.",
-	}, []string{"Baron Magpie: One button paid, one button returned. How odd. It is lighter than I remember."}},
+	}, []string{"Baron Magpie: So all I ever paid with was a button. It is lighter than I remember."}},
 	{"awake", "Madame Hush", "Be loud, dear, I have to stay awake.", loudTimes(35, "mail"), Reward{Gold: 280, Supplies: 5}, []string{"Madame Hush: Be loud, dear, I have to stay awake. If I fall asleep in here, they will put a label on me."}, []string{"Madame Hush: I heard every step, dear, and did not mind."}},
 	{"boxes", "Admiral Puddle", "Count the boxes for me, dear crew.", beatFoes(20, "freight"), Reward{Gold: 300, Supplies: 5}, []string{
 		"Admiral Puddle: Count the boxes for me, dear crew.",
 		"Admiral Puddle: I wish to know how much one can guard, if one really makes an effort.",
-	}, []string{"Admiral Puddle: That many, crew, and I guarded one bath tub."}},
+	}, []string{"Admiral Puddle: So many boxes, crew, and I guarded only one bathtub."}},
 }
 
 // depotSpots lead from the ship through the door and down the aisles to the letter A.
@@ -314,10 +314,10 @@ var depotSpots = []Spot{
 		More: []string{"Ship: Those are my letters."},
 	}},
 	{Key: "door", Name: "The Depot", At: Point{180, 200}, Way: []Point{{128, 142}}, Host: true, Lines: []string{"Inspector Stamp: Every return opens a door."}, News: []Hearsay{
-		{"parcel", []string{"Inspector Stamp: One moon out, ticked off."}},
-		{"mail", []string{"Inspector Stamp: One dream out, signature missing."}},
-		{"freight", []string{"Inspector Stamp: One sea out, both shoes wet."}},
-		{"drawer", []string{"Inspector Stamp: Door open, key no longer needed."}},
+		{"parcel", []string{"Inspector Stamp: The moon is out and has been ticked off."}},
+		{"mail", []string{"Inspector Stamp: The dream is out, but a signature is missing."}},
+		{"freight", []string{"Inspector Stamp: The sea is out, and the whole hall is wet."}},
+		{"drawer", []string{"Inspector Stamp: The door is open, so the key is no longer needed."}},
 	}},
 	{Key: "note1", Name: "Note", At: Point{250, 210}, Stop: &Stop{
 		Before: "parcel", At: Point{258, 226}, Touch: Point{258, 224}, Supplies: 3,
@@ -334,7 +334,7 @@ var depotSpots = []Spot{
 	{Key: "note2", Name: "Note", At: Point{470, 128}, Stop: &Stop{
 		Before: "mail", At: Point{488, 112}, Touch: Point{484, 118}, Supplies: 4,
 		Hint: "The next note hangs a little higher",
-		Text: "Riva: Filed under A, by the way, not under R.",
+		Text: "Riva: They filed me under A, by the way, not under R.",
 		More: []string{"Tau: I'll start looking at A, then.", "A label picks up the note and carries it away."},
 	}},
 	{Key: "mail", At: Point{552, 168}, Way: []Point{{404, 150}, {470, 128}}},
@@ -364,7 +364,7 @@ var depotFinds = []Part{
 		Lines: []string{
 			"The Packer: Ah, hold it by the ribbon, please.",
 			"Tau: I will. Would you like to come and see where it goes?",
-			"The Packer: Outside? With all that air?",
+			"The Packer: You mean outside? In all that wind?",
 		}},
 	{Key: "dream", Area: "mail", Name: "Dream", Clue: "The oldest crate: One seat at a table, lost.",
 		Lines: []string{
@@ -374,9 +374,9 @@ var depotFinds = []Part{
 		}},
 	{Key: "sea", Area: "freight", Name: "Sea", Clue: "The first form: The loser gives up everything.",
 		Lines: []string{
-			"The Stopper: My. Legs. Fell. Asleep. Years. Ago.",
-			"Tau: Lean on me. Left one first.",
-			"The Stopper: Which. One. Is. Left.",
+			"The Stopper: I can't stand up. My legs fell asleep years ago.",
+			"Tau: Then lean on me. Try the left one first.",
+			"The Stopper: Which one is the left one?",
 		}},
 }
 
@@ -386,7 +386,7 @@ var depotVisits = []Scene{
 		{Key: "ribbon", Lines: []string{"The moon shines through every fold of the paper. Nine layers, and it is still too bright to look at."}, Button: "Pull the ribbon"},
 		{Key: "moonrise", Lines: []string{
 			"The moon floats out of the door and goes home.",
-			"Baron Magpie: My first refund ever, I feel faint.",
+			"Baron Magpie: I have never given a refund before. I feel faint.",
 			"Tau: You did the right thing.",
 			"Baron Magpie: Do not say it so loudly.",
 		}},
@@ -408,7 +408,7 @@ var depotVisits = []Scene{
 		{Key: "coat_of_shelves", Lines: []string{
 			"The Claimant: You are giving away what I won.",
 			"Tau: Have you ever looked inside one of these?",
-			"The Claimant: Please touch nothing.",
+			"The Claimant: Please do not touch anything.",
 		}},
 	}},
 	{Key: "barrel", After: "freight", Slides: []Slide{
@@ -425,7 +425,7 @@ var depotVisits = []Scene{
 		{Key: "shoreline", Lines: []string{
 			"The Quarry King writes the date on his harbour. Then he puts the spade away.",
 			"The Stopper is allowed to go swimming.",
-			"The Stopper: It. Is. Wet.",
+			"The Stopper: It's so wet in here.",
 		}},
 	}},
 }
@@ -444,12 +444,12 @@ var (
 		{Key: "nothing_broken", Lines: []string{"Tau: I know, and I'm going anyway."}},
 		{Key: "patches", Lines: []string{
 			"Everybody you helped brings a patch for your coat. The Miller's is still a bit floury.",
-			"Smith: Dagger's sharp. Kept the notches, thought you'd want them.",
-			"Tau: How many patches are there?",
-			"Smith: Stopped counting. Baby sewed one.",
+			"Smith: I sharpened your dagger. I left the notches in, I thought you'd want to keep them.",
+			"Tau: Thank you. And how many patches are on the coat?",
+			"Smith: I stopped counting. Baby sewed one of them.",
 		}},
 		{Key: "guidance", Lines: []string{
-			"Baron Magpie: All that a case ever cost ends up here. Moons, seas, one or two summers.",
+			"Baron Magpie: Whatever somebody loses in a case ends up here. Moons, seas, one or two summers.",
 			"Baron Magpie: So Riva must be in there, too.",
 			"Tau: Why are you helping me?",
 			"Baron Magpie: I sold tickets to that fight, my friend. I have been trying to give them back.",
@@ -461,9 +461,9 @@ var (
 		}},
 		{Key: "doorman", Lines: []string{
 			"Inspector Stamp: Every return opens a door. That is in the small print, and nobody has ever tried it.",
-			"Baron Magpie: No bell, so it cannot be a shop.",
+			"Baron Magpie: There is no bell at the door, so it cannot be a shop.",
 		}},
-		{Key: "shelves", Lines: []string{"The Claimant: Welcome, please touch nothing."}},
+		{Key: "shelves", Lines: []string{"The Claimant: Welcome. Please do not touch anything."}},
 	}}
 	// letterA comes before the first fight for the lowest drawer.
 	letterA = Scene{Key: "letter", Slides: []Slide{
@@ -483,7 +483,7 @@ var (
 		{Key: "emil", Lines: []string{
 			"Emil: Sorry, is it over? May I come out?",
 			"Tau: Who are you?",
-			"Emil: I lost first, and they took it all. In the end there was only a drawer left.",
+			"Emil: I'm Emil. I lost the very first case, and they took it all. In the end I only had this drawer.",
 		}},
 		{Key: "emil", Lines: []string{"The ring still glows, for the loser owes something."}},
 	}}
@@ -491,10 +491,10 @@ var (
 		{Key: "ring_out", Lines: []string{"Ship: Nothing is owed, so the case is closed."}, Stands: time.Second},
 		{Key: "ring_out", Lines: []string{"All the rings everywhere go out. In Midnight, on Low Tide, in the meadow, one after the other."}},
 		{Key: "spoons", Lines: []string{
-			"Tau: They were in your glove the whole time.",
-			"Riva: I practised it too long in there.",
-			"Tau: Practised what?",
-			"Riva: What I'd say. Forgot all of it.",
+			"Tau: The key was in your glove the whole time?",
+			"Riva: Yes. I had a whole speech for you, I practised it in there.",
+			"Tau: What did you want to say?",
+			"Riva: Now I've forgotten all of it.",
 		}},
 		{Key: "spoons"}, // see nothingOwed
 	}
@@ -503,19 +503,19 @@ var (
 		{Key: "no_sign", Lines: []string{"Riva takes the sign off the door."}},
 		{Key: "same_side", Lines: []string{
 			"Tau: You promised to tell me, even at breakfast.",
-			"Riva: I know. You would've lost the case for me. On purpose, and with a bow.",
+			"Riva: I know. But you would've lost the case for me, on purpose, and with a bow.",
 			"Tau: Yes.",
 			"Riva: And then there'd be no meadow.",
 		}},
 		{Key: "same_side", Lines: []string{
-			"Tau: I saw it, you know. The gloves, the chair, all that soup. I saw it, and I only asked once.",
-			"Riva: Would've said it was nothing.",
+			"Tau: I did notice, you know. The gloves, the chair, all that soup. And I only asked once.",
+			"Riva: I would've said it was nothing.",
 			"Tau: Then I should've asked twice.",
 			"Riva: Next time I'll say it first.",
 		}},
 		{Key: "whole_name", Lines: []string{"The sign belongs in front of the other two."}, Stands: time.Second},
 		{Key: "still_mill", Lines: []string{
-			"Miller: Mill's stood still since last night. It's awful, I've been wide awake.",
+			"Miller: The mill's stood still since last night. It's awful, I've been wide awake.",
 			"Miller: It's been humming under there for years, and now it's stopped.",
 			"Miller: I put my ear to the floor. I think they're playing cards.",
 		}},
@@ -550,7 +550,7 @@ var (
 		{Key: "crooked", Lines: []string{
 			"Tau sews the two halves of the cloth together. It takes him all evening, and he will not let anybody help.",
 			"Tau: It's a bit crooked.",
-			"Riva: Never looked better.",
+			"Riva: It's never looked better.",
 		}},
 		{Key: "recipe", Lines: []string{
 			"Tau: Is that page 13?",
@@ -559,7 +559,7 @@ var (
 		{Key: "full_shelves", Lines: []string{
 			"Riva: The shelves are still full.",
 			"Tau: How many boxes?",
-			"Riva: Didn't see the end of it.",
+			"Riva: I don't know. I never saw the end of the shelves.",
 			"Tau: Then we've got a lot to bring back.",
 		}},
 		{Key: "off_again", Stands: 2 * time.Second},

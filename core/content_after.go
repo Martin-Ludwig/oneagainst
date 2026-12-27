@@ -33,8 +33,8 @@ var (
 	}}
 	afterDepot = Scene{Key: "after_unstamped", Slides: []Slide{
 		{Key: "after_unstamped", Lines: []string{
-			"Postmaster Snail: One moon, one dream and one sea.",
-			"Postmaster Snail: Sent off. Received. Unpacked, even. And nobody has stamped any of them.",
+			"Postmaster Snail: Here are one moon, one dream and one sea.",
+			"Postmaster Snail: They were all sent, received and even unpacked. And nobody has stamped a single one.",
 		}},
 	}}
 	afterAugust = Scene{Key: "after_letter", Slides: []Slide{
@@ -55,7 +55,7 @@ var (
 		{Key: "after_chuckle", Lines: []string{"Ship: Something on the shelf is laughing at us.", "Riva: Nobody's told a joke."}},
 	}}
 	afterGuffaw = Scene{Key: "after_porthole", Slides: []Slide{
-		{Key: "after_porthole", Lines: []string{"Postmaster Snail: Behind glass, and mornings only.", "Postmaster Snail: Not one of them is as it was."}},
+		{Key: "after_porthole", Lines: []string{"Postmaster Snail: One is behind glass, and one works only in the mornings.", "Postmaster Snail: Not one of them is as it was."}},
 	}}
 	afterHouse = Scene{Key: "after_time", Slides: []Slide{
 		{Key: "after_plenty_of_time", Lines: []string{"Number 44: A snail is on the way to Whitecap.", "Lodger: Then there's plenty of time."}},
@@ -64,9 +64,9 @@ var (
 		{Key: "after_collector", Lines: []string{"Little one: Did you come to see the summer?", "Postmaster Snail: To collect it."}},
 	}}
 	afterLetter = Scene{Key: "after_wash", Slides: []Slide{
-		{Key: "after_wash_day", Lines: []string{"Riva: That makes 399, all of them clean.", "Riva: So which one do I put on?"}},
+		{Key: "after_wash_day", Lines: []string{"Riva: I've washed all 399 costumes.", "Riva: So which one do I put on now?"}},
 	}}
 	afterEven = Scene{Key: "after_flat", Slides: []Slide{
-		{Key: "after_flat", Lines: []string{"Foundry Mother: Listen, little one, there are two.", "Foundry Mother: And they're both flat."}},
+		{Key: "after_flat", Lines: []string{"Foundry Mother: Listen, little one, there are two of them humming.", "Foundry Mother: And they're both out of tune."}},
 	}}
 )

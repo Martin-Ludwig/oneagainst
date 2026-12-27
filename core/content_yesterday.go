@@ -144,7 +144,7 @@ var yesterdayAreas = []Area{
 			"Tau: They're all lying awake, waiting for you.",
 			"Night Mayor: It's never bedtime here, so I'm staying.",
 			"Riva: Each parcel that lands twice makes him yawn.",
-			"Night Mayor: Does not.",
+			"Night Mayor: No, it doesn't.",
 		}, Challenges: []Challenge{
 			{"boss", beatBoss("Night Mayor")},
 			{"excuses", putToSleep(2)},
@@ -159,10 +159,10 @@ var yesterdayAreas = []Area{
 			"Riva: The same wave gets it every noon.",
 			"Quarry Prince: Today it won't. I've made the wall thicker.",
 			"Tau: Did you make it thicker yesterday, too?",
-			"Quarry Prince: Every day. It's three spades now.",
+			"Quarry Prince: I do that every day. It's three spades thick now.",
 			"Tau: There's no tomorrow here. Come with us, and it'll still be standing in the evening.",
 			"Quarry Prince: Not till it's finished.",
-			"Riva: The wave takes everything, ours too.",
+			"Riva: Careful, that wave takes everything, even our shields.",
 		}, Challenges: []Challenge{
 			{"boss", beatBoss("Quarry Prince")},
 			{"wave", loseTowers(2)},
@@ -174,12 +174,12 @@ var yesterdayAreas = []Area{
 		Supplies: 9, Stages: 10, Gold: 38, Opening: supperOpening, Guests: []EnemyKind{oldSleepwalker, oldLamplighter, lateToast}, Words: []string{
 			"The Tablecloth: Nobody leaves this table tonight. There is pudding.",
 			"Tau: It smells lovely. We only want to take our friends home.",
-			"The Tablecloth: This is the last evening before it all began, dears.",
+			"The Tablecloth: This is the last evening before the very first case, dears.",
 			"The Tablecloth: In the morning they will quarrel over a chair, and I shall be folded up and put in a box.",
 			"The Tablecloth: If they get up, my evening is over.",
 			"Riva: It's over already. They're only sitting there because you're holding on to their knees.",
 			"The Tablecloth: Do stay, dears, I'll tuck you in.",
-			"Riva: One perfect costly pull, and no glass falls.",
+			"Riva: If you pull at the perfect moment, no glass falls over.",
 		}, Challenges: []Challenge{
 			{"boss", beatBoss("Tablecloth")},
 			{"glasses", Goal{"Let every glass stand", func(r *Run) bool { return r.Hero.Deeds.Glasses > 0 }, noStatus}},
@@ -205,7 +205,7 @@ var lastCollection = Area{
 	},
 	After: "supper", Quest: "free_chair", Stages: 1, Gold: 14, Duel: true,
 	Won: "Somebody rang", Lost: "Postmaster Snail: Come back yesterday.",
-	Words: []string{"Emil: What lands on him twice dries his trail."}, // the rest was said before the fight
+	Words: []string{"Emil: Whatever lands on him twice dries his trail."}, // the rest was said before the fight
 	Challenges: []Challenge{
 		{bossKey, Goal{textRing, func(r *Run) bool { return r.Hero.Deeds.Rang }, noStatus}},
 		{"dry", Goal{"Dry his trail 3 times", func(r *Run) bool { return r.Hero.Deeds.Dried >= 3 }, noStatus}},
@@ -263,8 +263,8 @@ var yesterdayTale = Tale{
 	{"august_hat", "Nana Flake", "My August is in there, lambs, without a hat!", landCostly(32, "noon"), Reward{Gold: 440, Supplies: 6}, []string{
 		"Nana Flake: My August is in there, lambs, and it went without a hat. In that sun.",
 		"Nana Flake: Wrap up the parcels nicely and it will come along by itself, it always liked a ribbon.",
-	}, []string{"Nana Flake: Home again, a bit sunburnt, the poor lamb."}},
-	{"free_chair", "Emil", "Please keep the chair next to me free.", winFights(15, "supper"), Reward{Gold: 460, Supplies: 6}, []string{"Emil: Please keep the chair next to me free. If that's all right. People do tend to sit."}, []string{"Emil: Still free, I checked, thank you."}},
+	}, []string{"Nana Flake: August is home again, the poor lamb, and a bit sunburnt."}},
+	{"free_chair", "Emil", "Please keep the chair next to me free.", winFights(15, "supper"), Reward{Gold: 460, Supplies: 6}, []string{"Emil: Please keep the chair next to me free. If that's all right. People do tend to sit."}, []string{"Emil: The chair's still free. I checked. Thank you."}},
 }
 
 // yesterdaySpots lie on four postcards, and the road is a silver trail.
@@ -315,12 +315,12 @@ var yesterdayFinds = []Part{
 		Lines: []string{
 			"Quarry Prince: Take me along, I want a tomorrow.",
 			"Tau: What would you like to do with it?",
-			"Quarry Prince: Dig a bigger one.",
+			"Quarry Prince: I'd dig a bigger harbour.",
 		},
 		Before: Scene{Key: "one_page", Slides: []Slide{{Key: "past_lastpage", Lines: []string{"It was lying under the sand."}}}}},
 	{Key: "blotting", Area: "supper", Name: "Blotting paper", Clue: "Emil, back then: I hope he says yes.",
 		Lines: []string{
-			"Tablecloth: Up you get, dears, but one chair stays free.",
+			"Tablecloth: You may get up now, dears. But one chair stays free.",
 			"Tau: For whom?",
 			"Tablecloth: He was invited. He never came, and nobody has moved it since.",
 		}},
@@ -347,7 +347,7 @@ var yesterdayVisits = []Scene{
 var (
 	yesterdayArrival = Scene{Key: "yesterday", Slides: []Slide{
 		{Key: "past_glasshouse", Lines: []string{
-			"Nana Flake: The Postmaster took our August back, lamb. Folded it up and carried it off, cricket and all.",
+			"Nana Flake: The Postmaster took our August back, lamb. He folded it up and carried it off, with the cricket.",
 			"Ship: The blue is gone as well, and so is the laugh.",
 		}},
 		{Key: "past_gate", Lines: []string{
@@ -415,8 +415,8 @@ var (
 			"Postmaster Snail: Nobody ever asks. It is noticed only when something is late.",
 		}},
 		{Key: "past_pocket", Lines: []string{
-			"Postmaster Snail: Late once, and never again.",
-			"Tau: What was it, that one time?",
+			"Postmaster Snail: The post was late once. That will never happen again.",
+			"Tau: What happened, that one time?",
 			"Postmaster Snail: It is five to six.",
 			"Tau: Let them go home, please.",
 		}},
@@ -429,7 +429,7 @@ var (
 	yesterdayEnding = Scene{Key: "at_six", Slides: []Slide{
 		{Key: "past_crack", Lines: []string{
 			"Postmaster Snail: Nobody has ever rung at this door.",
-			"Emil: Sorry. I didn't know if you were in.",
+			"Emil: Sorry, I wasn't sure if you were in.",
 		}},
 		{Key: "past_crack", Lines: []string{
 			"Postmaster Snail: No name means nobody can have it.",
@@ -440,8 +440,8 @@ var (
 		{Key: "past_six", Lines: []string{
 			"Postmaster Snail: Nobody writes to me.",
 			"Emil: I did.",
-			"Emil: You always stood in the doorway with your bag, and it smelled of soup.",
-			"Emil: And you said you had four more streets. So I wrote it down properly.",
+			"Emil: I invited you to supper once. You stood in the doorway with your bag, and it smelled of soup.",
+			"Emil: You said you still had four more streets to do. So I wrote you a proper invitation.",
 		}},
 		{Key: "past_letter"},
 		{Key: "past_letter", Lines: []string{"Postmaster Snail: I am on time."}},
@@ -504,7 +504,7 @@ var (
 			"Riva: It's the middle of the night.",
 			"Postmaster Snail: Yes. I wanted to see what that is like.",
 			"Riva: And?",
-			"Postmaster Snail: Dark. I shall do it again.",
+			"Postmaster Snail: It is dark. I shall do it again.",
 		}, When: since("closing")},
 	}
 	yesterdayMornings = []lineOfDay{

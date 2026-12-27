@@ -16,8 +16,8 @@ const (
 	derailHurts = 50
 	endHurries  = 40 // percent that an end gets faster at the most
 
-	textFaster    = "Night Mail: Faster, faster, but I do brake in bends."
-	textInTheBend = "Riva: Then a costly move in the bend tips him over."
+	textFaster    = "Night Mail: I'm going faster, but I still brake in the bends."
+	textInTheBend = "Riva: So a costly move in a bend tips him over."
 	textHoldOn    = "Night Mail: Next stop, hold your hat, hold your hat."
 	textWhichEnd  = "String: Whichever end swings is the one you hit."
 	textForgotten = "Riva: And the end we forget gets faster."
@@ -79,16 +79,16 @@ var postAreas = []Area{
 			"Riva: Where do you have to go?",
 			"Paper Plane: Nobody wrote it on me.",
 		}, Words: []string{
-			"Night Mail: Late, late, quick. What have you got? Parcel. For whom?",
+			"Night Mail: I'm late, so be quick. What have you got? A parcel? Who is it for?",
 			"Tau: We don't know. That's what we want to find out.",
-			"Night Mail: No name, no parcel, no no no.",
+			"Night Mail: If there's no name, there's no parcel. No, no, no.",
 			"Riva: It's sitting right here.",
-			"Night Mail: On paper it isn't. Rule says shelf, so shelf, quick.",
-			"Night Mail: Had one like it once. Left it on the counter one night, one, and forty people wept on it.",
+			"Night Mail: But not on paper. The rule says it goes on the shelf, so give it here, quick.",
+			"Night Mail: I had one like it once. I left it on the counter overnight, and forty people wept on it.",
 			"Tau: Why did they weep?",
-			"Night Mail: Didn't ask. Letters to do.",
+			"Night Mail: I didn't ask, I had letters to deliver.",
 			"Riva: It's waited on a shelf long enough.",
-			"Night Mail: Catch me then, quick, before I file it.",
+			"Night Mail: Then catch me, quick, before I put it back there.",
 		}, Challenges: []Challenge{
 			{"boss", beatBoss("Night Mail")},
 			{"curve", derail(2)},
@@ -101,7 +101,7 @@ var postAreas = []Area{
 			"The String: Both my ends hold this parcel shut.",
 			"Tau: Everybody here says it's theirs. So we'd like to look inside.",
 			"The String: One end wants it. The other end wants it too.",
-			"The String: As long as they pull, nobody has to hear that it was for another.",
+			"The String: As long as they both pull, nobody has to hear that it was for somebody else.",
 			"Riva: That's a lot of work for a bit of string.",
 			"The String: I am not a bit of string. I am the reason why forty people sit in one room and talk to each other.",
 			"Tau: We'll open it for everybody.",
@@ -153,10 +153,10 @@ var postNights = map[string][]Night{
 
 // postTale is what the two ask for who work there.
 var postTale = Tale{
-	{"flying", "Night Mail", "Letters still flying, bring them, quick quick.", beatFoes(20, "post"), Reward{Gold: 380, Supplies: 5}, []string{
-		"Night Mail: Letters, still flying. Been up there since the window was left open. Twenty, about.",
-		"Night Mail: Bring them, quick quick, there are people under them.",
-	}, []string{"Night Mail: Landed, landed, all landed, thank you. One was for me. Read it later. Quick."}},
+	{"flying", "Night Mail", "Letters are flying about, bring them, quick.", beatFoes(20, "post"), Reward{Gold: 380, Supplies: 5}, []string{
+		"Night Mail: There are letters flying about. Somebody left a window open. It's about twenty of them.",
+		"Night Mail: Please bring them back, quick, before one lands in somebody's tea.",
+	}, []string{"Night Mail: They've all landed, thank you. One was for me. I'll read it later, when I'm not so late."}},
 	{"door", "Inspector Stamp", "I quit, and now I would like to hold a door.", beatFoes(20, "waiting"), Reward{Gold: 400, Supplies: 6}, []string{
 		"Inspector Stamp: I quit, and now I would like to hold a door. I have shut so many.",
 		"Inspector Stamp: It must be safe in there first. I do not wish to hold it for a scuffle.",
@@ -202,16 +202,16 @@ var postAchievements = []Achievement{
 }
 
 var postFinds = []Part{
-	{Key: "key", Area: "post", Name: "Small key", Clue: "Night Mail: One letter, one, he can't sort it.",
+	{Key: "key", Area: "post", Name: "Small key", Clue: "Night Mail: There's one letter he can't sort.",
 		Lines: []string{
-			"Night Mail: No name, never had one, ask around, quick.",
+			"Night Mail: It never had a name on it. You'll have to ask around, quick.",
 			"Tau: Whom do we ask?",
-			"Night Mail: Waiting room. Bring a chair. Bring two.",
+			"Night Mail: Ask in the waiting room. And bring a chair, it takes a while.",
 		},
 		Before: Scene{Key: "five", Slides: []Slide{
 			{Key: "post_five", Lines: []string{
 				"On the shelf stands a small box. It says: Five to six.",
-				"Night Mail: That one's his. Looks every night on the way out. Empty, always empty.",
+				"Night Mail: That box is the Postmaster's own. He looks into it every night, and it's always empty.",
 			}},
 		}}},
 	{Key: "nameless", Area: "waiting", Name: "The parcel", Clue: "Emil: This one has no case and no name.",
@@ -219,7 +219,7 @@ var postFinds = []Part{
 			"The String: Open me at both ends, with everybody watching.",
 			"Riva: I could use a good piece of string. For the curtains.",
 			"The String: Would I have to hold anything shut?",
-			"Riva: Open.",
+			"Riva: Only open.",
 		}},
 }
 
@@ -252,10 +252,10 @@ var (
 			"Riva: The room gets longer with every guest. It had one window when we came in.",
 		}},
 		{Key: "post_full", Lines: []string{
-			"Quarry King: They forgot to tell me to go home. Forty-one times. I expect that's what's in it.",
+			"Quarry King: They forgot to tell me to stop digging, forty-one times. I expect they're sorry about that.",
 			"Scrapcat: I was called a cat in an unkind way.",
 			"Tau: But you are a cat.",
-			"Scrapcat: In an unkind way.",
+			"Scrapcat: Yes, but they said it in an unkind way.",
 		}},
 		{Key: "post_full", Lines: []string{
 			"Miss Beige: They laughed, and nobody said a word.",
@@ -307,17 +307,17 @@ var (
 			"Emil: May I ask what a post office smells like?",
 			"Tau: Would you like to come along next time?",
 			"Emil: No, no. I only wanted to know the smell.",
-			"Riva: Glue. And wet wool.",
+			"Riva: It smells of glue and wet wool.",
 			"Emil: Yes. That's what I thought.",
 		}, When: since("post")},
 		{Key: "act13_said", World: "postoffice", Lines: []string{
-			"Riva: Did anybody ever say it to you? Sorry, I mean.",
+			"Riva: Did anybody ever say sorry to you?",
 			"Tau: You did, and I wasn't even cross.",
 			"Riva: That's not how it works.",
 			"Tau: It worked quite well.",
 		}, When: told("for_everybody")},
 	}
 	postMornings = []lineOfDay{
-		{Key: "morning_mail", World: "postoffice", Lines: []string{"Night Mail: Breakfast, quick, it was never lost."}, When: since("post")},
+		{Key: "morning_mail", World: "postoffice", Lines: []string{"Night Mail: Here's your breakfast, quick, it's still warm."}, When: since("post")},
 	}
 )
