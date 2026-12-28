@@ -96,6 +96,13 @@ def base():
 # The lacquer of the lids and what shows at their edge.
 LIDS = {
     'pass': ('54402c 84643c b08c50 d4b46c f0d898 fff4cc', BRASS),
+    'lamps': ('181c4c 30387c 5c5ca8 9484c8 ccb4e0 f8ecff', R('5c380c a87418 e4ac40 fcd880 fff0c0 ffffff')),
+    'carfour': ('101c40 1c3468 34589c 6488c8 a8c4ec ecf4ff', R('5c380c a87418 dca83c f4d07c fcecb0 ffffff')),
+    'carnine': ('0c2838 144c5c 2c7c8c 60b0b4 a4dcd8 f0fffc', R('3c2838 6c4450 a47470 d4a898 f0d4bc ffffff')),
+    'bottleneck': ('0c3438 1c5c54 3c9080 74c4a4 b4ecc8 ecfff0', R('6c5438 9c7c50 c8a870 e4cc98 f8ecc8 ffffff')),
+    'slope': ('1c3468 2c5490 4c80bc 80b0dc b4d8f4 ecf8ff', R('5c6c94 8494b8 b0c0d8 d8e4f0 f4f8fc ffffff')),
+    'cable': ('0c3440 185c64 2c8480 58aca0 98d4c0 dcf8e8', BRASS),
+    'huts': ('3c1c28 643038 90503c b87c50 dcac78 f8dcac', R('5c6c94 8494b8 b0c0d8 d8e4f0 f4f8fc ffffff')),
     'deck': ('24406c 3c68a0 6ca0d0 a4cce8 d8f0fc ffffff', BRASS),
     'lecture': ('1c3434 2c5048 44705c 6c987c a4c8a4 dcf0d4', R('5c3c2c 8c6040 bc8c5c e0b888 f8e0b8 fffcec')),
     'corridor': ('24284c 3c4474 5c689c 8c98c4 bcc8e8 f0f4ff', R('1c5458 2c8488 50b8b0 90e4d4 d4fcf0 ffffff')),
@@ -479,7 +486,48 @@ def pass_it(u, v):
     return 'fce0a8', [(a, '8a4e32'), (b, 'f8cfa8'), (a & (u < -9.4), '3478c8'), (b & (u > 9.4), 'd8564c'), (pot_, 'fcfcff'), (pot_ & (u > 1.6), 'c8d0e4'), (top, 'b0b8d0'), (hole, '3c3454')]
 
 
-STICKERS = {'slag': a_bell, 'pattern': first_plan, 'cooling': left_on, 'deck': finger_up, 'lecture': corrected, 'corridor': two_halves, 'concord': very_folded, 'table': pass_it, 'gangway': two_bowls, 'avenue': for_everybody, 'bakery': with_soap, 'pass': after_you, 'plot': two_labels, 'hedge': two_necks, 'hall': for_it, 'shelf': moved_out, 'lane': on_the_wire, 'noon': high_noon, 'supper': still_warm, 'post': on_its_way, 'waiting': still_free, 'house': tiptoe, 'fair': top_tent, 'jokes': straight_face, 'picnic': carrier, 'shore': almost_there, 'paint': brushed, 'kitchen': two_loaves, 'crystal': tuned, 'doors': doorway, 'noses': nose, 'july': shade, 'parcel': tentacle, 'mail': asleep, 'freight': barrel, 'square': ruler, 'alley': bucket, 'office': stamped, 'basic': hopper, 'fire': flame, 'wild': paw, 'ritual': bell, 'clockwork': cog, 'neon': bolt, 'shadow': nightcap, 'illusion': mask, 'mesmer': bubble, 'forest': mushroom, 'earth': shovel, 'frost': flake, 'storm': umbrella, '': smile}
+def in_a_sock(u, v):
+    """A bell that wears a sock."""
+    v = -v; w = np.interp(v, (-3, 0, 4, 6.4, 7.4), (7.4, 6, 4.8, 3, .8)); a = (np.abs(u) < w) & (v > -3) & (v < 7.4); cuff = rounded(u, v, 0, -3.8, 8.4, 2.2, 1.4) > 0
+    return 'c8dcf4', [(oval(u, v, 0, -7.4, 2.2, 1.8), '503c4c'), (a, 'a870b0'), (a & (np.abs((v + .3 * np.abs(u)) % 4 - 2) < .8), 'f4d068'), (cuff, 'fcf8f0'), (cuff & (np.abs(u % 2.4 - 1.2) < .4), 'c0b4c8'), (oval(u, v, 0, 8.6, 1.8, 1.4), 'fcf8f0')]
+
+
+def goes_up(u, v):
+    """A cabin on its rope, and somebody's rucksack looks out of it."""
+    rope = np.abs(v + 9 - .22 * u) < .7; arm = (np.abs(u) < .8) & (v < -2.4) & (v > -9.4); house_ = rounded(u, v, 0, 3, 9, 6.4, 2.6) > 0; roof_ = rounded(u, v, 0, -3.2, 10, 1.6, 1) > 0; pane = (np.abs(np.abs(u) - 4) < 3) & (v > -.4) & (v < 4); return 'fce8c8', [(rope, '3c3454'), (arm, '3c3454'), (house_, 'd89c38'), (house_ & (v > 6), 'a06c28'), (roof_, '6c4038'), (pane, '2c4c80'), (oval(u, v, 4, 3.2, 2.6, 2.6) & pane, 'c08050')]
+
+
+def one_hook(u, v):
+    """Three hooks. Only one of them is ever used."""
+    v = -v; board_ = rounded(u, v, 0, 5, 12, 2.4, 1) > 0; hook = np.logical_or.reduce([np.abs(np.hypot(u - x, v - .6) - 1.7) < .7 for x in (-8, 0, 8)]) | np.logical_or.reduce([(np.abs(u - x) < .7) & (v > 2) & (v < 4) for x in (-8, 0, 8)]); hat = oval(u, v, 0, -3.6, 5, 4.2) & (v > -5); brim = rounded(u, v, 0, -5.6, 6, 1.6, 1.4) > 0
+    return 'f0dcc0', [(board_, '8c5840'), (hook, 'd0a040'), (hat, '3c8c80'), (brim, 'fcf4e4'), (oval(u, v, 0, 1, 1.8, 1.6), 'fcf4e4')]
+
+
+def still_busy(u, v):
+    """A ship in a bottle, and both are smaller than the thumb of the one who builds it."""
+    v = -v; belly = rounded(u, v, 2.4, 0, 9, 6, 4) > 0; neck = rounded(u, v, -8.4, 0, 4, 2, .8) > 0; lip = rounded(u, v, -12, 0, .9, 2.8, .6) > 0; hull_ = (v > -3.8) & (v < -.8) & (np.abs(u - 3) < 4.6 + .5 * (v + .8)); mast = (np.abs(u - 3) < .5) & (v > -1) & (v < 4.4); sail_ = (u > 3.4) & (v > .2) & (v < 4) & (u < 7.4 - .7 * (v - .2))
+    return 'f8e8c0', [(neck, '58a890'), (belly, '88ccac'), (belly & (v > 3.4) & (np.abs(u) < 6), 'e8fcec'), (lip, '2c7868'), (hull_, '94583c'), (mast, '5c3828'), (sail_, 'fcf8ec'), ((v > -5) & (v < -3.8) & belly, 'e0c488')]
+
+
+def shoes_off(u, v):
+    """Two slippers in front of a door. Whoever wants to come in takes off their shoes."""
+    v = -v; door = rounded(u, v, 0, 2.6, 5.2, 8.6, .8) > 0; pane = rounded(u, v, 0, 5.4, 2.6, 3.4, .6) > 0; shoe = lambda x: (rounded(u, v, x, -9.6, 3.6, 1.9, 1.8) > 0) | (np.hypot(u - x + 1.8, v + 8.6) < 2.2); hole = lambda x: np.hypot((u - x - 1.6) / 1.7, (v + 8.6) / .9) < 1
+    return 'f8ecd0', [(door, 'a86c48'), (pane, 'ffdc90'), (np.hypot(u - 3.7, v - .4) < .8, 'f0c040'), (shoe(-4.6), 'a078b8'), (shoe(4.6), 'a078b8'), (hole(-4.6), '4c2c5c'), (hole(4.6), '4c2c5c'), (np.hypot(u + 7, v + 7.4) < 1.1, 'fcf4e0'), (np.hypot(u - 2.2, v + 7.4) < 1.1, 'fcf4e0')]
+
+
+def kept_free(u, v):
+    """A cushion with a hollow, and over it a small sign: somebody will want to sit here."""
+    v = -v; seat = rounded(u, v, 0, -4.6, 9.4, 4.4, 2.4) > 0; hollow = np.hypot(u / 5.4, (v + 2.2) / 1.9) < 1; sign = rounded(u, v, 0, 6.2, 5.8, 3, .8) > 0
+    return 'f4e4c4', [(seat, '2c7c8c'), (seat & (v > -2), '54a8b0'), (hollow, '185464'), (sign, 'fffcf0'), *[((np.abs(v - y) < .55) & (np.abs(u + d) < w), '4c5878') for y, w, d in ((7.4, 3.8, 0), (5.2, 2.4, 1.2))], ((np.abs(np.abs(u) - 4.8) < .4) & (v > -.2) & (v < 3.4), 'c49a50')]
+
+
+def two_cups(u, v):
+    """Two cups of tea on one saucer, and one of them is always fresh."""
+    v = -v; cup = lambda x: (v > -6 + .16 * (u - x) ** 2 * (v < -2)) & (v < 2.4) & (np.abs(u - x) < 4); ear = lambda x, s: (np.hypot(u - x - 4.6 * s, v + 1) < 2.4) & (np.hypot(u - x - 4.6 * s, v + 1) > 1.2); steam = (np.abs(u - 4.8 - .9 * np.sin(v * 1.1)) < .6) & (v > 4) & (v < 10.4); s2 = (np.abs(u - 7 - .9 * np.sin(v * 1.1 + 1)) < .6) & (v > 4) & (v < 8.6)
+    return 'e4e8fc', [(np.hypot(u / 12, (v + 7.4) / 1.8) < 1, '3c4c88'), (ear(-5, -1), '5c84c4'), (ear(5, 1), 'c88c40'), (cup(-5), '5c84c4'), (cup(5), 'e8b458'), ((np.hypot((u + 5) / 3.4, (v - 1.8) / .8) < 1) | (np.hypot((u - 5) / 3.4, (v - 1.8) / .8) < 1), '7c4424'), (steam | s2, '94a4d8')]
+
+
+STICKERS = {'lamps': two_cups, 'carfour': shoes_off, 'carnine': kept_free, 'bottleneck': still_busy, 'slope': in_a_sock, 'cable': goes_up, 'huts': one_hook, 'slag': a_bell, 'pattern': first_plan, 'cooling': left_on, 'deck': finger_up, 'lecture': corrected, 'corridor': two_halves, 'concord': very_folded, 'table': pass_it, 'gangway': two_bowls, 'avenue': for_everybody, 'bakery': with_soap, 'pass': after_you, 'plot': two_labels, 'hedge': two_necks, 'hall': for_it, 'shelf': moved_out, 'lane': on_the_wire, 'noon': high_noon, 'supper': still_warm, 'post': on_its_way, 'waiting': still_free, 'house': tiptoe, 'fair': top_tent, 'jokes': straight_face, 'picnic': carrier, 'shore': almost_there, 'paint': brushed, 'kitchen': two_loaves, 'crystal': tuned, 'doors': doorway, 'noses': nose, 'july': shade, 'parcel': tentacle, 'mail': asleep, 'freight': barrel, 'square': ruler, 'alley': bucket, 'office': stamped, 'basic': hopper, 'fire': flame, 'wild': paw, 'ritual': bell, 'clockwork': cog, 'neon': bolt, 'shadow': nightcap, 'illusion': mask, 'mesmer': bubble, 'forest': mushroom, 'earth': shovel, 'frost': flake, 'storm': umbrella, '': smile}
 LIDS |= acts.merged('LIDS'); STICKERS |= acts.merged('STICKERS')
 
 

@@ -6,8 +6,9 @@ SIZE = W, H, OX, OY = 150, 130, 78, 12
 REST = BASE | dict(handN=(18, 26, 19), handF=(17, 28, -17), aimN=30., lean=0)
 
 
-def draw(p):
-    f = Figure(p, SIZE, 1.1, yaw=46, pitch=10); c, at, T = f.c, f.at, f.T; hop = 2.4 * max(0, np.sin(p['phase'] * 6.283)); up = lambda v: at(np.array(v, float) + (0, hop, 0))
+def draw(p, size=SIZE, S=1.1):
+    """big: the one that guards the third hut, under as much snow as fits on top of it."""
+    big = p.get('big', 0.); f = Figure(p, size, S, yaw=46, pitch=10); c, at, T = f.c, f.at, f.T; hop = 2.4 * max(0, np.sin(p['phase'] * 6.283)); up = lambda v: at(np.array(v, float) + (0, hop, 0))
     c.blob(np.array([2, 2 + hop * .6, 0]) + f.o * (1, 0, 1), (7, 3, 6), 'soot'); c.tube([np.array([0, 3 + hop * .6, 0]) + f.o * (1, 0, 1), up((0, 22, 0))], [2.8, 2.8], 'wood'); c.tube([up((-1, 10, 0)), up((-1, 13, 0))], [3.6], 'edge')
     far, _, _ = f.arm(-1, (0, 34 + hop, -13), 10, 10, [2, 1.8], 'soot'); c.blob(far, 3.4, 'cream')
     X, Y, Z = 11, 14, 13.5; q = lambda x, y, z: up((x, 36 + y, z))
@@ -21,6 +22,7 @@ def draw(p):
     for y in (4, 0, -4): line(c, q(-6, y - 3, Z + .5), q(5 - (y == -4) * 5, y - 3, Z + .5), hexc('8c5418'))                                              # whom it belongs to
     k = 4 if p['eyes'] == 'fierce' else -30 + 10 * p['sway']; F = T @ rot('z', k); b = q(-5, 9, Z + 1.4); c.tube([b, b + F @ np.array([0, 13, 0])], [1.1], 'steel'); c.hull(b + F @ np.array([4, 11.4, 0]), slab(4, 2.6, .6, .2), 'aqua', R=F)   # the flag: there is post
     cap(c, lambda v: q(*v), T, -1, Y + 11, 0, (13, 8, 11), 5)
+    if big: cap(c, lambda v: q(*v), T, -2, Y + 15, 0, (17, 12, 15), 8); cap(c, lambda v: q(*v), T, -4, Y + 23, 1, (11, 9, 9), 4); [c.tube([q(X + .6, Y + 6, z), q(X + .9, Y + 6 - l, z)], [2, .3], 'ice') for z, l in ((-11, 9), (11, 11))]
     for z, l in ((-7, 4), (2, 6), (8, 3)): c.tube([q(X + .6, Y + 7, z * .8), q(X + .8, Y + 7 - l, z * .8)], [1.5, .3], 'ice')
     near, _, _ = f.arm(1, (1, 34 + hop, 14), 10, 10, [2, 1.8], 'soot'); D = rot('z', p['aimN']); r = lambda *v: near + D @ np.array(v, float)
     c.hull(r(9, 0, 0), slab(9, 6, .8, .2), 'paper', R=D); line(c, r(1, 5, 1), r(9, -.5, 1), hexc('a89888')); line(c, r(17, 5, 1), r(9, -.5, 1), hexc('a89888')); c.hull(r(14.6, 3.2, 1), slab(1.6, 1.6, .4, .1), 'aqua', R=D); c.blob(near, 3.6, 'cream')     # a letter it has written to itself
