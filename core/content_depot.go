@@ -482,8 +482,9 @@ var (
 		{Key: "emil", Lines: []string{"The lowest drawer opens from the inside."}, Stands: time.Second},
 		{Key: "emil", Lines: []string{
 			"Emil: Sorry, is it over? May I come out?",
-			"Tau: Who are you?",
-			"Emil: I'm Emil. I lost the very first case, and they took it all. In the end I only had this drawer.",
+			"Tau: Are you the Claimant?",
+			"Emil: That was only my coat, I'm Emil. I lost the very first case, and they took everything I had.",
+			"Emil: So I kept putting on shelves, until nobody could reach me. In the end I only had this drawer.",
 		}},
 		{Key: "emil", Lines: []string{"The ring still glows, for the loser owes something."}},
 	}}
