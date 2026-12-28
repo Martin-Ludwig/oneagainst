@@ -12,7 +12,7 @@ Writes assets/chart.png and chartart.go. Like on the maps a pixel is two of the 
 import os, sys
 import numpy as np
 from PIL import Image
-import build, map as green, map_august as august, map_bay as bay_map, map_depot as depot, map_even as evenly, map_dusk as dusk, map_guffaw as fair, map_low as low, map_post as office, map_rounds as rounds, map_smooth as smooth, map_yesterday as cards, ship
+import build, map as green, map_august as august, map_bay as bay_map, map_depot as depot, map_even as evenly, map_dusk as dusk, map_guffaw as fair, map_low as low, map_post as office, map_rounds as rounds, map_smooth as smooth, map_yard as casting, map_yesterday as cards, ship
 from raster import SUN, Canvas, crag, hexc, rot
 from scene import noise
 
@@ -291,7 +291,18 @@ def road(over=False):
     return a
 
 
-PLANETS = dict(smooth=road, smooth_1=lambda: road(True), evenfield=halves, evenfield_1=lambda: halves(True), yesterday=postcards, yesterday_1=lambda: postcards(True), post=envelope, guffaw=guffaw, bay=two_skies, august=whitecap, rounds=parcel, depot=the_depot, green=green_world, dusk=long_dusk, low=low_tide)
+def yard(over=False):
+    """A round yard with a wall, a furnace that one sees from afar, and seven hollows in the sand. over: afterwards, with flowers in five of them."""
+    s = Ball(34, 157); s.free = True; s.paint(s.on, ('8c7c7c', 'a4948c', 'bcac9c', 'd0c4ac') if not over else ('749468', '8cac74', 'accc88', 'ccdca0')); e = np.hypot(s.x / .88, (s.y - .16) / .72); m = s.on & (e < 1); s.paint(m, ('c4a484', 'd8bc98', 'ecd4b0', 'fce8cc')); m = s.on & (np.abs(e - 1) < .08); s.a[m, :3] = rgb('5c343c') / 255; m = s.on & (np.abs(e - 1.0) < .045); s.a[m, :3] = rgb('bc8064') / 255
+    s.light()
+    for i, a in enumerate(np.linspace(-2.9, -.24, 7)):
+        x, y = .62 * np.cos(a), .22 + .52 * np.sin(a); d = np.hypot((s.x - x) / 1.4, s.y - y); full = over and i in (2, 4); s.a[s.on & (d < .070), :3] = rgb('6c4844' if not over or full else '5c9454') / 255; m = s.on & (d < .040); s.a[m, :3] = rgb('ffc060' if full else '483038' if not over else ('f8a8c4', 'fff0a8')[i % 2]) / 255
+    s.put(casting, lambda: casting.furnace_(over), .03, .97, .50); s.put(casting, casting.loft, -.64, .76, .42); s.put(casting, casting.slagheap, -.95, .22, .42); s.put(casting, casting.crane_, .76, .62, .44)
+    for i, (x, y) in enumerate(((-.90, -.36), (.95, -.16), (-.52, -.76), (.56, -.74), (.10, -.90))): s.put(green, lambda i=i: green.tree(i, 'y tree' if over else 'y deep', .8), x, y, .56)
+    return s.finish('ffe0b8')
+
+
+PLANETS = dict(yard=yard, yard_1=lambda: yard(True), smooth=road, smooth_1=lambda: road(True), evenfield=halves, evenfield_1=lambda: halves(True), yesterday=postcards, yesterday_1=lambda: postcards(True), post=envelope, guffaw=guffaw, bay=two_skies, august=whitecap, rounds=parcel, depot=the_depot, green=green_world, dusk=long_dusk, low=low_tide)
 
 
 # ---- what nobody knows yet, and everything small

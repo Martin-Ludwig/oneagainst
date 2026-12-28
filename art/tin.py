@@ -96,6 +96,9 @@ def base():
 LIDS = {
     'queue': ('54402c 84643c b08c50 d4b46c f0d898 fff4cc', BRASS),
     'avenue': ('3c5c84 5c84ac 88b0cc b4d4e0 dcf0f0 fcffff', BRASS),
+    'slag': ('341c24 54303c 784850 a0686a cc988c f0ccb4', R('7c2c14 b84c1c f08030 ffb048 ffd888 fff4c8')),
+    'pattern': ('7c5430 a87848 cca068 e4c48c f4e0b4 fffadc', R('1c3870 3058a8 5488d8 88b8f0 c0e0ff f4fcff')),
+    'cooling': ('18204c 28346c 40508c 6478ac 94a8cc d0dcec', BRASS),
     'gangway': ('74646c a8949c d4c4c0 f0e4d4 fff8ec ffffff', R('2c5c64 4c8c90 84c0b8 c0e8d8 ecfff4 ffffff')),
     'bakery': ('6c3c40 9c6458 cc9478 ecc09c fce4c4 fffcec', R('3c6468 649c98 a0d4c4 d4f4e4 fcffff ffffff')),
     'plot': ('1c4c48 2c7068 449484 6cb8a0 a4dcc0 e0fcec', BRASS),
@@ -422,7 +425,25 @@ def two_bowls(u, v):
     a = oval(u, v, -6.4, 2, 5.4, 5.4) & (v > 2); b = (np.abs(u - 6.4) < 5 - .28 * (v - 2)) & (v > 2) & (v < 7.4); line = np.abs(v - (-5.4 + 3.2 * (1 - (u / 7) ** 2))) < .9; line &= np.abs(u) < 7; post = (np.abs(np.abs(u) - 6.8) < 1) & (v > -6.4) & (v < 2); return 'a4c8e0', [(a, 'fffcf4'), (a & (v < 3.4), '84c0b8'), (b, '5c6c90'), (b & (v < 3.4), 'f0a050'), (post, '4c3c44'), (line, '8c5c34')]
 
 
-STICKERS = {'gangway': two_bowls, 'avenue': for_everybody, 'bakery': with_soap, 'queue': after_you, 'plot': two_labels, 'hedge': two_necks, 'hall': for_it, 'shelf': moved_out, 'lane': on_the_wire, 'noon': high_noon, 'supper': still_warm, 'post': on_its_way, 'waiting': still_free, 'house': tiptoe, 'fair': top_tent, 'jokes': straight_face, 'picnic': carrier, 'shore': almost_there, 'paint': brushed, 'kitchen': two_loaves, 'crystal': tuned, 'doors': doorway, 'noses': nose, 'july': shade, 'parcel': tentacle, 'mail': asleep, 'freight': barrel, 'square': ruler, 'alley': bucket, 'office': stamped, 'basic': hopper, 'fire': flame, 'wild': paw, 'ritual': bell, 'clockwork': cog, 'neon': bolt, 'shadow': nightcap, 'illusion': mask, 'mesmer': bubble, 'forest': mushroom, 'earth': shovel, 'frost': flake, 'storm': umbrella, '': smile}
+def a_bell(u, v):
+    """A bell with two lumps in it."""
+    v = -v
+    w = np.interp(v, (-3.6, -2.4, 0, 3, 5, 6), (6.6, 5.6, 4.3, 3.6, 2.6, .6)); a = (np.abs(u) < w) & (v > -3.6) & (v < 6); rim = (np.abs(u) < 6.8) & (np.abs(v + 3.2) < 1); lump = oval(u, v, -3.6, 1.6, 2.2, 2) | oval(u, v, 4.2, -.4, 2, 2.4); return 'f0cc9c', [(oval(u, v, 0, -4.8, 1.8, 1.7), '5c3c44'), (a, 'f0a830'), (a & (u < -.6) & (u > -2.2) & (v > 0), 'ffe49c'), (rim, 'b86c24'), (lump, '6c4c50')]
+
+
+def first_plan(u, v):
+    """White lines on blue: a ship around a table."""
+    v = -v
+    d = np.abs(np.hypot(u / 7.4, v / 5.2) - 1) * 6 < .72; table = (np.abs(u) < 3) & (np.abs(v - .4) < .7) | (np.abs(np.abs(u) - 1.9) < .55) & (v < .4) & (v > -2.8); return '3c68c8', [(d, 'f4faff'), (table, 'f4faff'), ((np.abs(np.abs(u) - 4.6) < .55) & (v < .2) & (v > -2.8) | (np.abs(np.abs(u) - 4.2) < .9) & (np.abs(v + .5) < .5), 'b0d0f8')]
+
+
+def left_on(u, v):
+    """A lantern that is still on."""
+    v = -v
+    glow = np.hypot(u, v + .4) < 7.2; ring_ = np.abs(np.hypot(u, v - 5.8) - 1.7) < .6; body_ = (np.abs(u) < 3.6) & (np.abs(v + .6) < 3.8); return '2c3c74', [(glow, '8c84a4'), (np.hypot(u, v + .4) < 5.6, 'd8b088'), (ring_, 'd89838'), (body_, 'fff0a0'), (oval(u, v, 0, -1, 1.3, 2.2), 'ffffff'), (body_ & (np.abs(u) > 2.7), 'd89838'), ((np.abs(u) < 4.8) & (np.abs(v + 4.9) < .9), 'd89838'), ((np.abs(u) < 4.6 - (v - 3) * 1.3) & (v > 2.8) & (v < 5), 'd89838')]
+
+
+STICKERS = {'slag': a_bell, 'pattern': first_plan, 'cooling': left_on, 'gangway': two_bowls, 'avenue': for_everybody, 'bakery': with_soap, 'queue': after_you, 'plot': two_labels, 'hedge': two_necks, 'hall': for_it, 'shelf': moved_out, 'lane': on_the_wire, 'noon': high_noon, 'supper': still_warm, 'post': on_its_way, 'waiting': still_free, 'house': tiptoe, 'fair': top_tent, 'jokes': straight_face, 'picnic': carrier, 'shore': almost_there, 'paint': brushed, 'kitchen': two_loaves, 'crystal': tuned, 'doors': doorway, 'noses': nose, 'july': shade, 'parcel': tentacle, 'mail': asleep, 'freight': barrel, 'square': ruler, 'alley': bucket, 'office': stamped, 'basic': hopper, 'fire': flame, 'wild': paw, 'ritual': bell, 'clockwork': cog, 'neon': bolt, 'shadow': nightcap, 'illusion': mask, 'mesmer': bubble, 'forest': mushroom, 'earth': shovel, 'frost': flake, 'storm': umbrella, '': smile}
 
 
 def lid(name):

@@ -5,7 +5,7 @@ import numpy as np
 from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from stage import *
-import passage, sugar
+import gear, passage, sugar
 from august import line_up
 from passage import INK, finish, grey, of, tau as tau_
 from sugar import glyph, riva
@@ -103,12 +103,59 @@ def fights3(): sheet_of([fight('cooling_yard', of('nightwatch'), (90, .8, 272), 
 def fights4(): sheet_of([fight('furnace', mum(), (90, .9, 297), .4, None), fight('furnace', mum('wind', 2), (80, .6, 198), .5, None, hot=True), fight('furnace', mum('ladle', 3), (60, .33, 110), None, lambda s: lines(s, 1), hot=True)], 'anzeigen-4-finale')
 
 
-JOBS = dict(fights1=fights1, fights2=fights2, fights3=fights3, fights4=fights4, clothes=clothes, yards=yards, hall=hall, more=more, mother=mother, clinker=clinker, plan=plan, watch=watch, foes=foes, shapes=shapes)
+SKILLS = (('slag_ladle', 0, 'Casting Ladle'), ('slag_ladle', 1, 'Pour Over'), ('slag_toll', 0, 'Bell Toll'), ('slag_offcut', 0, 'Offcut Throw'), ('slag_crust', 0, 'Slag Crust'), ('pattern_plane', 0, 'Hand Plane'), ('pattern_plane', 1, 'Second Pass'), ('pattern_plane', 2, 'Smooth Finish'), ('pattern_glue', 0, 'Wood Glue'), ('pattern_horse', 0, 'Horse Kick'), ('pattern_plan', 0, 'Unfolded Plan'), ('cooling_lamp', 0, 'Night Lantern'), ('cooling_sandbag', 0, 'Sandbag Drop'), ('cooling_tongs', 0, 'Tongs Grip'), ('cooling_song', 0, 'Sing Along'))
+def icons(): [sugar.round_icons(__import__('skillicons_yard').PAINT, S, f'{OUT}/skills-{i + 1}.png') for i, S in enumerate((SKILLS[:8], SKILLS[8:]))]
 
 
-def one(n): JOBS[n]()
+STONES = {'obsidian': gear.ramp('08080f', '14121f', '2c2840', '5c5478', 'a89cd0'), 'petrified': gear.ramp('4c2c20', '845034', 'bc7c4c', 'e4b47c', 'fce8c0'), 'hematite': gear.ramp('181c24', '343844', '5c6070', '8c94a4', 'b8c0cc')}
+def blank(w, h): s = Stage(w, h); s.a = np.zeros_like(s.a, dtype=np.float32) + hx('3c3454'); return s
+def put(s, im, x, y, k): s.paint(np.kron(np.asarray(im).astype(np.float32) / 255, np.ones((k, k, 1), np.float32)), x, y); s.a = s.a.astype(np.float32)
+def cap(s, t, x, y): s.text(t, x, y, 'f0dcc8', 2, None, True)
+
+
+def world():
+    """The map before the finale and after it, and the planet on the star chart."""
+    import map_yard as m, chart; s = blank(1280, 830); [put(s, np.dstack([np.clip(a, 0, 1) * 255, np.full(a.shape[:2], 255.)]), 640 * i, 0, 2) for i, a in enumerate((m.paint(True, 1), m.paint(True, 3, True)))]
+    for i, (n, t) in enumerate((('yard', 'before'), ('yard_1', 'afterwards'))): im = chart.PLANETS[n](); put(s, im, 250 + 420 * i, 410, 3); cap(s, t, 250 + 420 * i + im.shape[1] * 3 // 2, 800)
+    s.save(f'{OUT}/karte-und-planet.png', 2)
+
+
+def small():
+    """The lids, the stones, what is found, and what hangs in the galley afterwards."""
+    import tin, story_yard as S; gear.MATS |= {k: (v, .3) for k, v in STONES.items()}; s = blank(1900, 900); yy, xx = np.mgrid[0:24, 0:24]
+    for i, (n, t) in enumerate((('slag', 'Slag Heap'), ('pattern', 'Pattern Loft'), ('cooling', 'Cooling Yard'))): im = Image.fromarray(tin.lid(n)); put(s, im.resize((im.width * 2, im.height * 2), 0), 10 + 630 * i, 10, 1); cap(s, t, 320 + 630 * i, 290)
+    for i, (n, t) in enumerate((('obsidian', 'Obsidian'), ('petrified', 'Petrified Wood'), ('hematite', 'Hematite'))):
+        for q, x, y, k in ((gear.cut(n).copy(), 0, 0, 8), (gear.raw(n).copy(), 210, 90, 4)):
+            m = (q[..., 3] > 0) & (q[..., :3].astype(int).sum(-1) > 130)
+            if n == 'petrified': v = m & (np.sin(np.hypot(xx - 9, (yy - 15) * 1.3) * 1.9) > .72); q[v, :3] = (q[v, :3] * .74).astype(np.uint8)         # its rings are still there
+            if n == 'hematite': v = m & (np.abs(yy - 14 + .3 * xx) < 3.2) & ((xx + yy) % 6 < 3); q[v, :3] = (180, 60, 52)                                                   # it writes in red
+            put(s, q, 60 + 630 * i + x, 340 + y, k)
+        cap(s, t, 210 + 630 * i, 560)
+    for i, (f, t, k) in enumerate(((S.scrap_of_plan, 'Margin note', 3), (S.list_, 'Night list', 3), (functools.partial(S.clay, 6), 'the seventh model', 4), (S.bent_spoon, 'hangs in the galley', 3))): im = f()[0]; put(s, im, 120 + 450 * i, 860 - im.shape[0] * k - 10, k); cap(s, t, 120 + 450 * i + im.shape[1] * k // 2, 870)
+    s.save(f'{OUT}/kleine-dinge.png', 1)
+
+
+def pour():
+    """The mould as a screen. From the left something flows to the right, below stands what comes of it, and two buttons do it or undo it."""
+    import skills, skillicons_yard as K, story_yard as S; s = Stage(640, 480); s.a = np.zeros_like(s.a, dtype=np.float32) + hx('241c38'); s.glow(320, 170, 640, 400, 'a85c3c', .34); s.a = s.a.astype(np.float32); yy, xx = np.mgrid[0:480, 0:640]
+    im, ox, oy = S.form(); s.sprite(im, ox, oy, 320, 292, 4); s.a = s.a.astype(np.float32); m = np.hypot(xx - 47.5, yy - 47.5) < 47
+    for n, k, x in (('slag_ladle', 1, 212), ('cooling_lamp', 0, 428)):
+        q = np.kron(np.asarray(skills.paint(K.PAINT, n, k).convert('RGB')).astype(np.float32) / 255, np.ones((2, 2, 1), np.float32)); a = np.dstack([q, m[:96, :96]]).astype(np.float32); s.paint(a, x - 48, 196 - 48); s.a = s.a.astype(np.float32)
+    for x, t, c in ((132, 'Take it out', '3c3458'), (364, 'Pour', '94482c')): b = (xx >= x) & (xx < x + 144) & (yy >= 380) & (yy < 452); s.a[b] = hx('f0b860'); b = (xx >= x + 2) & (xx < x + 142) & (yy >= 382) & (yy < 450); s.a[b] = hx(c); cap(s, t, x + 72, 410)
+    cap(s, 'Pour Over', 212, 24); cap(s, 'Night Lantern', 428, 24); cap(s, 'What the left one leaves behind comes with the right one', 320, 338); s.save(f'{OUT}/schirm-gussform.png', 2)
+
+
+def still(name, title): import story_yard; getattr(story_yard, name)().save(f'{OUT}/szene-{title}.png', 2)
+def scenes(): import story_yard; return {f'scene_{n}': functools.partial(still, n, f'{i + 1:02d}-{t}') for i, (n, t) in enumerate(story_yard.SCENES.items())}
+
+
+SCENES = scenes()
+JOBS = dict(world=world, small=small, pour=pour, icons=icons, fights1=fights1, fights2=fights2, fights3=fights3, fights4=fights4, clothes=clothes, yards=yards, hall=hall, more=more, mother=mother, clinker=clinker, plan=plan, watch=watch, foes=foes, shapes=shapes)
+
+
+def one(n): (JOBS | SCENES)[n]()
 
 
 if __name__ == '__main__':
-    os.makedirs(OUT, exist_ok=True); L = sys.argv[2:] or list(JOBS)
+    os.makedirs(OUT, exist_ok=True); L = sys.argv[2:] or list(JOBS | SCENES)
     with ProcessPoolExecutor(4) as ex: list(ex.map(one, L))

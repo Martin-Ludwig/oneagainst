@@ -71,8 +71,8 @@ def far_cooling_yard():
 def ship_in(img, im, x, y, wide, tilt): moor.paste(img, im, x, y, wide, tilt, .04)
 
 
-def far_furnace():
-    """The hall. In the middle the furnace, to the left our ship and to the right the white one, both up to their bellies in sand."""
+def hall(ships=True):
+    """The hall. In the middle the furnace, to the left our ship and to the right the white one, both up to their bellies in sand. Without ships there is room for what stills need."""
     n, f = noise(H, W, 60, 3, 4), noise(H, W, 6, 2, 8); r = np.hypot((XX - 360) / 1.5, YY - 150); img = ramp(clamp(.92 - r / 330 + .14 * (n - .5) + .06 * (f - .5)), [(0, '3c2c50'), (.4, '74506c'), (.7, 'b87c6c'), (1, 'f4c488')])
     for x in (8, 128, 236, 484, 592, 712): box(img, x - 7, 0, x + 7, H, '5c4060'); box(img, x - 7, 0, x - 3, H, '9c6c70')
     for y in (18, 34): box(img, 0, y, W, y + 5, '5c4060')
@@ -80,10 +80,14 @@ def far_furnace():
     m = (np.abs(XX - 360) < 84 - (YY - 40) * -.16) & (YY > 40); img[m] = ramp(clamp(.62 - np.abs(XX - 344) / 150 + .3 * (f - .5)), [(0, '3c2c48'), (.5, '6c5068'), (1, 'a88488')])[m]                                       # the furnace: a broad tower with a round mouth
     for y in (52, 92, 214): box(img, 262 if y > 60 else 268, y, 458 if y > 60 else 452, y + 9, '4c3850'); [box(img, x, y + 3, x + 4, y + 6, 'd8a868') for x in range(274, 450, 18)]
     box(img, 318, 0, 402, 44, '5c4460'); box(img, 318, 0, 330, 44, '8c6c78'); d = np.hypot((XX - 360), (YY - 156) * 1.05); img[d < 52] = C('3c2840'); q = d < 45; img[q] = ramp(clamp(1 - d / 50 + .3 * (n - .4)), [(0, 'f08030'), (.4, 'ffb848'), (.8, 'ffe890'), (1, 'fffbe0')])[q]; glow(img, 360, 156, 120, 'ffb050', .34)
+    if not ships: return img
     ship_in(img, moor.ours(), 142, 142, 264, -3); ship_in(img, moor.hers(), 580, 138, 282, 3)
     for x, w_ in ((142, 132), (580, 138)):                                    # the moulds: a frame of iron round a bed of sand
         n2 = noise(H, W, 7, 2, 3); m = (np.abs(XX - x) < w_) & (YY > 172 + 4 * np.sin(XX / 14)); img[m] = ramp(clamp(.7 - (YY - 170) / 90 + .3 * (n2 - .5)), [(0, '84604c'), (1, 'e4bc88')])[m]; box(img, x - w_ - 6, 192, x + w_ + 6, 236, '4c3850'); box(img, x - w_ - 6, 192, x + w_ + 6, 197, '9c7c84'); [box(img, a, 206, a + 5, 211, 'c8a078') for a in range(x - w_ + 6, x + w_ - 4, 26)]
-    finish(img, 'furnace', .5, .10)
+    return img
+
+
+def far_furnace(): finish(hall(), 'furnace', .5, .10)
 
 
 # ---------------------------------------------------------------- what stands there
