@@ -2,7 +2,8 @@
 // land (the arrival), map (before), road (its area), after (the map in the end), boss (one step before the end of the way is not saved: play it with HITS).
 // The other words are those of even.js.
 const {before, seen} = require('./yesterday.js');
-const after = [...require('fs').readFileSync('core/content_after.go', 'utf8').matchAll(/Scene{Key: "(\w+)"/g)].map(m => m[1]).filter(k => k !== 'after_lines');
+const fs = require('fs'), later = ['smooth', 'after_you', 'after_lines', 'armbands'];
+const after = fs.readdirSync('core').filter(f => /^content.*\.go$/.test(f)).flatMap(f => [...fs.readFileSync('core/' + f, 'utf8').matchAll(/Key: *"(\w+)", (?:After|Slides|Stop)/g)].map(m => m[1])).filter(k => !later.includes(k)); // every scene before this act
 const done = ['plot', 'hedge', 'hall', 'gate'];
 
 module.exports = async ({shot, tap, wait, save, page}) => {
@@ -15,7 +16,7 @@ module.exports = async ({shot, tap, wait, save, page}) => {
     skills: ['basic_jab', 'basic_blade', 'basic_heavy', 'basic_guard', 'basic_kick', 'plot_fork', 'plot_tea', 'plot_turnip', 'plot_beans', 'plot_robe', 'hall_mallet', 'hall_air', 'hall_point', 'hall_hands', 'queue_stick', 'queue_after', 'queue_tip', 'queue_push', 'queue_rope', 'queue_turn'],
     loadout: JSON.parse(process.env.LOADOUT || '["queue_stick","queue_after","queue_tip","queue_rope","queue_turn"]'),
     nights: {pass: night - 1}, trips: process.env.AGAIN ? {pass: 1} : {}, host: {tidy_garden: 20, ring_once: 60, somebody_wins: 20},
-    seen: [...seen, ...after, 'yesterday', 'five_to_six', 'at_six', 'spare_bowl', 'found_her', 'shelf_home', 'another_morning', 'evenfield', 'one_name', 'both_papers', 'the_day_before', 'second_gate', 'first_row', ...(part !== 'land' ? ['smooth'] : []), ...(won ? ['after_you', ...(process.env.VISITS ? [] : ['after_lines'])] : []), ...(process.env.SEEN || '').split(',').filter(Boolean)],
+    seen: [...seen, ...after, 'owed', 'yesterday', 'five_to_six', 'at_six', 'spare_bowl', 'found_her', 'shelf_home', 'another_morning', 'evenfield', 'one_name', 'both_papers', 'the_day_before', 'second_gate', 'first_row', ...(part !== 'land' ? ['smooth'] : []), ...(won ? ['after_you', ...(process.env.VISITS ? [] : ['after_lines'])] : []), ...(process.env.SEEN || '').split(',').filter(Boolean)],
     told: ['nets', 'dinner', 'ferry', 'lamp', 'shade', 'blanket', 'numbers', 'refund', 'awake', 'boxes', 'nose', 'footprints', 'towel', 'ripples', 'fence', 'halfhill', 'pies', 'cups', 'flying', 'door', 'supper_ready', 'august_hat', 'free_chair', 'tidy_garden', 'ring_once', 'somebody_wins'],
     challenges: [...before, 'lane', 'noon', 'supper', 'closing', 'shelf', ...done, ...(won ? ['pass'] : [])].map(i => i + '/boss'), finished: ['rounds', 'bay', 'guffaw', 'postoffice', 'yesterday', 'evenfield'],
   });
