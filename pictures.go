@@ -186,6 +186,9 @@ func (s scenery) pictures() []string {
 	if s.cloud != "" {
 		names = append(names, s.cloud)
 	}
+	if s.wall != "" {
+		names = append(names, s.wall, s.layers+"_folk")
+	}
 	if s.crowd != "" {
 		names = append(names, s.crowd)
 	}

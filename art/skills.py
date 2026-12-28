@@ -19,13 +19,14 @@ EXTRA = [('magpie_gavel', 2), ('magpie_auction', 1), ('magpie_shiny', 1), ('magp
          ('ant_crumb', 1), ('ant_lift', 1), ('straight_line', 1), ('straight_bow', 1), ('laugh_ha', 1), ('laugh_old', 1),
          ('house_door', 1), ('house_tile', 1),
          ('mail_run', 1), ('mail_handcar', 1), ('string_ends', 2),
-         ('small_torch', 1), ('small_awake', 1), ('prince_shovel', 1), ('prince_bucket', 1), ('cloth_fold', 1), ('cloth_smooth', 1), ('snail_postmark', 1), ('snail_sack', 1), ('undertow_fold', 1), ('undertow_tuck', 1), ('even_ovation', 1), ('topiary_fan', 1), ('topiary_pour', 1), ('twins_tug', 1), ('twins_sleeve', 1), ('speaker_bell', 1), ('speaker_motion', 1), ('nod_bob', 1), ('nod_agreement', 1)]    # of a single foe, not in the design
+         ('small_torch', 1), ('small_awake', 1), ('prince_shovel', 1), ('prince_bucket', 1), ('cloth_fold', 1), ('cloth_smooth', 1), ('snail_postmark', 1), ('snail_sack', 1), ('undertow_fold', 1), ('undertow_tuck', 1), ('even_ovation', 1), ('topiary_fan', 1), ('topiary_pour', 1), ('twins_tug', 1), ('twins_sleeve', 1), ('speaker_bell', 1), ('speaker_motion', 1), ('nod_bob', 1), ('nod_agreement', 1),
+         ('bolster_swing', 2), ('bolster_night', 1), ('bolster_fluff', 1)]    # of a single foe, not in the design
 COLS = 12
 
 
 def painters():
     out = {}
-    for s in [*SETS, 'magpie', 'puddle', 'stamp', 'acres', 'claimant', 'yesterday', 'evenfield']:
+    for s in [*SETS, 'magpie', 'puddle', 'stamp', 'acres', 'claimant', 'yesterday', 'evenfield', 'bolster']:
         try: m = importlib.import_module('skillicons_' + s)
         except ModuleNotFoundError as e:
             if e.name != 'skillicons_' + s: raise

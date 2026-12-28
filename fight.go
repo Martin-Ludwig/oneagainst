@@ -17,6 +17,7 @@ var skillX = [...]float32{70, 207, 433, 570}
 func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	hero, foe := &r.Hero, &r.Enemy.Fighter
 	view.visit(r.Area.Set)
+	view.siege = r.Siege()
 	view.beside, view.crate, view.slosh = r.Ring, r.Lid, r.Enemy.Slosh
 	view.drifted = r.Road != nil && r.Road.Drifted
 	view.waiting, view.leaves = r.Waiting(), r.Leaves
@@ -45,6 +46,9 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	progress := float32(1)                    // the boss comes at dusk
 	if r.Area.Stages > 1 {
 		progress = float32(r.Stage-1) / float32(r.Area.Stages-1)
+	}
+	if s := view.siege; s != nil { // night falls until the boss comes
+		progress = 1 - float32(s.Left())/float32(core.RaidLasts)
 	}
 	if r.Hall != nil { // the lamps go on for everybody who wakes
 		view.morning = approach(view.morning, float32(r.Hall.Awake())/core.HallSeats, 2.5, rl.GetFrameTime())
@@ -91,6 +95,10 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 		h.fork(r)
 		return
 	}
+	if s := view.siege; s != nil && r.Asking() {
+		h.volunteers(s, r, view)
+		return
+	}
 	if r.Shake.On() && r.Shake.Firm { // nothing else counts now
 		return
 	}
@@ -133,7 +141,9 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 		h.confirm(r.Buttons[len(r.Buttons)-1])
 	} else {
 		h.leave(0.6)
-		if show > 0 && r.Hall == nil {
+		if view.siege != nil {
+			h.besieged(view.siege, show)
+		} else if show > 0 && r.Hall == nil {
 			stages, stage := r.Way()
 			h.trail(stages, stage, 320, 28, 22, show)
 			if n := r.Floor(); n > 0 {
@@ -252,8 +262,9 @@ func (h *hud) pause(alpha float32) {
 // paused lies over a fight that stands still. How far it is stays visible.
 func (h *hud) paused(r *core.Run) {
 	box(0, 0, screenWidth, screenHeight, with(ink, 0.78))
-	stages, stage := r.Way()
-	h.trail(stages, stage, 320, 28, 22, 1)
+	if stages, stage := r.Way(); stages > 1 {
+		h.trail(stages, stage, 320, 28, 22, 1)
+	}
 	h.text(core.Clock(r.Time), 620, 18, 3, 1, ivory)
 	h.text(core.TextPaused, 320, 88, 7, 0.5, rl.White)
 	goOn, giveUp := r.Buttons[0], r.Buttons[1]

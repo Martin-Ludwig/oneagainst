@@ -46,6 +46,8 @@ func (s *scene) draw(hero, foe *core.Fighter, progress float32) {
 	if s.floor != nil {
 		s.floor()
 	}
+	s.drawCrowd()
+	s.drawWall()
 
 	hf, ff := s.picture(&s.hero, hero, foe), s.picture(&s.foe, foe, hero)
 	greets, rests := s.greeting.On(), s.moment.Shown() && s.moment.Gesture == core.Rest
@@ -126,6 +128,7 @@ func (s *scene) draw(hero, foe *core.Fighter, progress float32) {
 		s.drawImpact()
 		s.drawMotes(true)
 	})
+	s.drawThrown()
 	s.drawMotes(false)
 	s.drawParticles()
 	if s.pace.less == 0 {

@@ -66,7 +66,8 @@ type Profile struct {
 	// Rushes are the worlds that were once complete, with the best time against all bosses.
 	Rushes map[string]time.Duration `json:"rushes,omitempty"`
 
-	Acres Acres `json:"acres,omitzero"` // the free roam
+	Acres Acres  `json:"acres,omitzero"` // the free roam
+	Raids Raided `json:"raids,omitzero"` // attacks on the village
 
 	// What is only counted so far.
 	Boosters int `json:"boosters,omitempty"` // packs opened
