@@ -417,8 +417,8 @@ var Gems = []Gem{
 
 // strengths are what the difficulties give the foes.
 var strengths = map[string]strength{
-	Easy:   {heavy: 30, heavyAtFirst: 30, power: 5, step: 1, later: 1},
-	Normal: {heavy: 270, heavyAtFirst: 190, power: 22, step: 14, later: 2},
+	Easy:   {heavy: 30, heavyAtFirst: 30, power: 5, step: 1, later: 1, finale: 25},
+	Normal: {heavy: 270, heavyAtFirst: 190, power: 22, step: 14, later: 2, finale: 70},
 }
 
 // laterAfter is the last area, counted from 0, before the foes start to keep up with what
@@ -2781,7 +2781,7 @@ var hushSkills = []*Skill{
 }
 
 // puddle holds the tides himself.
-var puddle = EnemyKind{ID: "puddle", Name: "Admiral Puddle", HP: 200, Power: 50, Pause: 500 * time.Millisecond, own: puddleSkills}
+var puddle = EnemyKind{ID: "puddle", Name: "Admiral Puddle", HP: 200, Power: 56, Pause: 500 * time.Millisecond, own: puddleSkills}
 
 // puddleSkills are what a very small admiral throws out of a very large tub.
 var puddleSkills = []*Skill{
@@ -2800,7 +2800,7 @@ var puddleSkills = []*Skill{
 }
 
 // inspector stamps all three rules, see inspect.
-var inspector = EnemyKind{ID: "inspector", Name: "Inspector Stamp", HP: 180, Power: 50, Pause: 500 * time.Millisecond, own: stampSkills,
+var inspector = EnemyKind{ID: "inspector", Name: "Inspector Stamp", HP: 180, Power: 57, Pause: 500 * time.Millisecond, own: stampSkills,
 	stamps: stampPlan{rules: []Rule{SmallSteps, NoRepeats, PleaseWait}, lasts: 8 * time.Second, rest: 3 * time.Second}}
 
 // stampSkills are what somebody does who fights strictly by the book.

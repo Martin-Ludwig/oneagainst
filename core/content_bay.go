@@ -62,7 +62,7 @@ var blueSkills = []*Skill{
 }
 
 // oldBlue is a sky that came home to a town with another one.
-var oldBlue = EnemyKind{ID: "old_blue", Name: "Old Blue", HP: 205, Power: 46, Pause: 500 * time.Millisecond, own: blueSkills, sloshes: true}
+var oldBlue = EnemyKind{ID: "old_blue", Name: "Old Blue", HP: 205, Power: 39, Pause: 500 * time.Millisecond, own: blueSkills, sloshes: true}
 
 // raincoat has a helmet that comes from Midnight.
 var raincoat = func() EnemyKind {
