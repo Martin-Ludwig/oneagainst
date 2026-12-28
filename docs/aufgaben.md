@@ -119,6 +119,7 @@ Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, e
 | 101 | Story der Akte 1 bis 16 für die Veröffentlichung verfeinern: Gründe für jeden Kampf, Folgen danach, Seeds und Auflösungen, Widersprüche, flache Stellen, Entwicklung von Tau und Riva (nur Texte in `core/content*.go`; Achtung, Spoiler: Martin nichts davon verraten) | Projekt, `claude/project-thread-mqzo5b` | belegt 28.12.2026 |
 | 102 | Eine Schnittstelle für alles, was länger ist als ein Kampf (`journey` in `core/run.go`, ersetzt `roam` und `rush` im `Run`), damit neue Modi keine eigenen Haken brauchen. Darauf zwei Modi unter Options > Prototypes: viele schwache Gegner vor dem Boss, und ein Boss, der nach jeweils 25 % geht und wiederkommt (neu: `core/horde.go`, `horde.go`; Haken in `core/town.go`, `draw.go`, Texte am Ende von `core/content.go`) | Projekt, `claude/project-thread-ke3vul` | belegt 28.12.2026 |
 | 103 | Free roam weiterbauen (`core/roam.go`, `core/trip.go`, `roam.go`, `roamZones` in `core/content.go`, `art/acres.py`) | Projekt, `claude/project-thread-ke3vul` | belegt 28.12.2026, nach 102 |
+| 104 | Ambush Survival: Überfall auf Highbough, alle 20 Sekunden ein Helfer aus dreien, nach 2:30 Minuten der Boss (neu: `core/ambush.go`, `core/content_ambush.go`, `ambush.go`, `art/ambush.py`; kleine Haken in `core/town.go`, `core/day.go`, `core/map.go`, `fight.go`, `map.go`) | Projekt, `claude/project-thread-nc3ifi` | belegt 28.12.2026 |
 
 Höchstens zwei Gebiete gleichzeitig. Aufgabe 1 zuerst, denn jedes weitere Gebiet macht den Start sonst schwerer.
 
