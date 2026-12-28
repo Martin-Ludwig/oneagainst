@@ -100,6 +100,8 @@ func (f *Fighter) leave(m *Move, missed bool) {
 func (f *Fighter) land(i int, foe *Fighter, early bool) {
 	chain := &f.Chains[i]
 	m := chain.Next()
+	skilled := !f.Tireless || i > 0
+	gap := skilled && foe.gapes()
 	chosen := !f.Tireless || i > 0 || early // and not only the basic attack that goes on by itself
 	list, factor := f.read(m, foe, early), f.factor(foe)*f.force(m)
 	low := f.low()
@@ -107,7 +109,7 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 		factor = factor * (100 + tideHeavy) / 100
 	}
 	repeated, share := false, 100
-	if !f.Tireless || i > 0 { // the rules on the floor are for what one chooses to do
+	if skilled { // the rules on the floor are for what one chooses to do
 		repeated = f.repeats(*chain)
 		chain.repeated, f.before = repeated, m.Skill
 		share = f.stamped(m, repeated)
@@ -115,7 +117,7 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 	factor = factor * float64(share) / 100
 	praise := f.praised(m)
 	factor = factor * float64(100+praise) / 100
-	l := Landing{Move: m, Hers: f.Hers(m), Early: early, Heavy: m.Big && low, Share: share, Parries: early && f.parry(foe)}
+	l := Landing{Move: m, Hers: f.Hers(m), Early: early, Heavy: m.Big && low, Share: share, Parries: early && !gap && f.parry(foe)}
 	if f.follows(f.Waiting, m, foe, early) {
 		l.Followed = f.Waiting
 	}
@@ -211,6 +213,7 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 	f.Last = l
 	f.takeTurns(i, m)
 	f.sparkle(i, foe, l.Missed)
+	f.Manners.bow()
 	if f.Oven != nil && m.Skill.Vents {
 		f.Oven.vent()
 	}
@@ -239,8 +242,9 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 		foe.Hedge.feel(m, l.Damage)
 		foe.Sweater.feel(m, l.Damage, broke && foe.Lost.Move.Big)
 		foe.Votes.feel(m, early, l.Damage, foe.Voting() || broke && foe.Lost.Move.Skill == motionCarried)
-		if !f.Tireless || i > 0 {
+		if skilled {
 			foe.Nodder.hear(i, begun)
+			foe.Manners.feel(gap)
 		}
 		d.Costly += one(m.Energy < 0)
 		if aims {
@@ -466,5 +470,5 @@ func (f *Fighter) factor(foe *Fighter) float64 {
 			product *= seatedHits
 		}
 	}
-	return product * f.turn() * f.Oven.heat() * f.Flag.courage() * f.Temper.loud() * f.House.weight() * foe.Temper.sore() * foe.Sleepy.sore() * foe.Votes.sore() * f.Hem.gentle(f.charging)
+	return product * f.turn() * f.Oven.heat() * f.Flag.courage() * f.Temper.loud() * f.House.weight() * foe.Temper.sore() * foe.Sleepy.sore() * foe.Votes.sore() * foe.Manners.sore() * f.Manners.extra() * f.Hem.gentle(f.charging)
 }

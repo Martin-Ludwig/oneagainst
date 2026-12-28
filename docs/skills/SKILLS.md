@@ -1,6 +1,6 @@
 # The Adventures of Tau & Riva: Skills
 
-229 Skills in 39 Sets, 271 Stufen (so viele Bilder), 122 Gegner. Alles baut auf denselben 16 Zuständen auf, deshalb bleibt jeder Skill reine Datei.
+235 Skills in 40 Sets, 279 Stufen (so viele Bilder), 126 Gegner. Alles baut auf denselben 16 Zuständen auf, deshalb bleibt jeder Skill reine Datei.
 
 Als Erstes bauen: **Basic + Fire**. Die Reihenfolge danach steht am Ende.
 
@@ -10,11 +10,11 @@ Diese Datei entsteht aus `skills.json` (`python3 render.py`). Dort ändern, hier
 
 | Slot | Regel | Auswahl |
 |---|---|---|
-| 1 | Autoangriff. Kostet nie etwas, gibt Kraft | 42 |
-| 2 | Heilt immer, manchmal mit Schaden. Kosten frei | 44 |
-| 3 und 4 | Alles andere | 143 |
+| 1 | Autoangriff. Kostet nie etwas, gibt Kraft | 43 |
+| 2 | Heilt immer, manchmal mit Schaden. Kosten frei | 46 |
+| 3 und 4 | Alles andere | 146 |
 
-- **Combo:** denselben Skill mehrmals hintereinander benutzen. 201 Skills haben keine, 15 haben zwei Stufen, 13 haben drei oder vier.
+- **Combo:** denselben Skill mehrmals hintereinander benutzen. 206 Skills haben keine, 15 haben zwei Stufen, 14 haben drei oder vier.
 - **Bleibt oben:** die letzte Stufe wiederholt sich, solange man dranbleibt.
 - **Passiv:** 24 Skills wirken schon dadurch, dass sie ausgerüstet sind, und haben trotzdem einen Knopf.
 - **Sofort:** 42 Skills laufen ohne Balken, dafür mit Abklingzeit (CD).
@@ -1728,6 +1728,50 @@ Ein Saal mit hundert Sitzen, in dem alle dafür sind.
 | **Raised Hand**<br>Ein Ärmel mit einer Hand, die seit Jahren oben ist | 125 Leben<br>31 % Power<br>0,55 s Pause | Quick Jab, Heavy Swing | Holt weit aus: den großen Zug unterbrechen |
 | Boss: **Madam Speaker**<br>Eine Gans am Pult mit einem Glöckchen | 350 Leben<br>38 % Power<br>0,45 s Pause | Quick Jab, Heavy Swing | Während der Abstimmung perfekt treffen gilt als Nein, drei davon machen sie sprachlos |
 
+## Queue
+
+**Höflich warten und dann im richtigen Moment vordrängeln.**
+
+Farben: `#D8B45C` `#FFF8E0` `#4C8C94` `#28243C`
+
+| Skill | Slot | Zeit, Kraft | Text im Spiel |
+|---|---|---|---|
+| **Walking Stick** | 1 Auto<br>3er-Combo | 0,35 / 0,35 / 0,85 s<br>Kraft +1 / +1 / +1 | Taps twice for 4, then pokes for 13. |
+| **After You** | 2 Heilung<br>Einzeln | 0,8 s<br>Kraft −2<br>CD 11 s | Heal 29.<br>*Next: A hit does 12 more.* |
+| **Hat Tip** | 2 Heilung<br>Einzeln | 0,5 s<br>Kraft −1<br>CD 9 s | Heal 18 and shake off one debuff.<br>*Next: Any other skill gives Haste for 4 seconds.* |
+| **Push In** | 3/4 Frei<br>Einzeln | 0,9 s<br>Kraft −5 | Hit for 31.<br>*Link: A slowed foe takes 10 more.*<br>*Next: A hit does 8 more.* |
+| **Velvet Rope** | 3/4 Frei<br>Einzeln | 0,6 s<br>Kraft −2<br>CD 10 s | Shield 20.<br>*This fight: The foe is slowed for 2 seconds every 6 seconds.* |
+| **Wait Your Turn** | 3/4 Frei<br>Einzeln | 0,5 s<br>Kraft −2<br>CD 8 s | Interrupts and hits for 20.<br>*Next: Any other skill gives Shield 9.* |
+
+**Was man beim Treffer sieht**
+
+- **Walking Stick**
+  - *Walking Stick:* Ein Spazierstock tippt kurz an.
+  - *Second Tap:* Der Stock tippt gleich noch einmal.
+  - *Firm Poke:* Der Stock schiebt den Gegner einen Schritt weiter.
+- **After You:** Eine Hand im weißen Handschuh weist nach vorn.
+- **Hat Tip:** Ein Hut hebt sich kurz und setzt sich wieder.
+- **Push In:** Eine Schulter schiebt sich vor alle anderen.
+- **Velvet Rope:** Eine Kordel spannt sich zwischen zwei Pfosten.
+- **Wait Your Turn:** Eine Hand hält alles auf, ein Schuh tippt auf den Boden.
+
+**Synergien**
+
+- Velvet Rope + Push In: Die Kordel bremst, das Vordrängeln trifft den Langsamen
+- Good Fence + Push In: Auch der Zaun bremst
+- Hat Tip + Wait Your Turn: Nach dem Hut kommt der Einwurf schneller
+
+### Area: The Long Queue
+
+Eine Passstraße, auf der alle in einer Reihe wohnen und warten.
+
+| Gegner | Werte | Skills | Trick |
+|---|---|---|---|
+| **Hat Tipper**<br>Ein Hut, der sich selbst zieht, niemand ist darunter | 115 Leben<br>29 % Power<br>0,45 s Pause | Quick Jab, Guard | Schnell, mit Schild |
+| **Folding Chair**<br>Ein Klappstuhl, der sich anbietet und es sich anders überlegt | 140 Leben<br>27 % Power<br>0,65 s Pause | Blade, Heavy Swing | Holt weit aus |
+| **Price Tag**<br>Ein Preisschild an einer Schnur, das Plätze ganz hinten verkauft | 120 Leben<br>27 % Power<br>0,5 s Pause | Quick Jab, Kick | Unterbricht |
+| Boss: **The Doorman**<br>Der Türsteher aus Midnight im Urlaub, mit Sonnenhut | 340 Leben<br>42 % Power<br>0,45 s Pause | Quick Jab, Heavy Swing | Wartet nach jedem Zug, bis der Spieler einen Skill benutzt. Wer in die zweite Hälfte seines großen Zugs trifft, drängelt sich vor |
+
 ## Balance
 
 Rechengröße: 1 Punkt = 1 Schaden. Ein Skill darf wert sein:
@@ -1821,6 +1865,7 @@ Geordnet nach neuen Regeln: Jedes Set braucht möglichst wenig, was der Code noc
 | 37 | **Plot**<br>The Shared Garden, Rang 24, 10 Ebenen | nichts | Sechzehnter Akt: nur Daten. |
 | 38 | **Hedge**<br>Hedge Street, Rang 24, 10 Ebenen | nichts | Sechzehnter Akt: nur Daten. |
 | 39 | **Hall**<br>The Quiet Parliament, Rang 24, 10 Ebenen | nichts | Sechzehnter Akt: nur Daten. |
+| 40 | **Queue**<br>The Long Queue, Rang 25, 10 Ebenen | nichts | Siebzehnter Akt: nur Daten. |
 
 ## Noch offen
 

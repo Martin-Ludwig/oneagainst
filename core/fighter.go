@@ -93,6 +93,7 @@ type Fighter struct {
 	Sweater   *Sweater      // nil if nobody shares one
 	Votes     *Votes        // nil if it does not wait for a no
 	Nodder    *Nodder       // nil if it says no as well
+	Manners   *Manners      // nil if it does not let anybody go first
 	begun     bool          // the running move was in the bar before she saw through the last boss there
 }
 

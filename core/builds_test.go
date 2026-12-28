@@ -124,6 +124,19 @@ func (s *Skill) gives(st Status) bool {
 
 // someBuilds are up to count different builds: all there are, or a random choice of them.
 func someBuilds(of map[string][]string, kinds [len(Loadout{})]string, count int) []Loadout {
+	rng, all := rand.New(rand.NewPCG(5, 5)), 1
+	for _, kind := range kinds {
+		all *= len(of[kind])
+	}
+	if all > 100*count { // too many to write them all down, and hardly any comes twice
+		builds := make([]Loadout, count)
+		for i := range builds {
+			for k, kind := range kinds {
+				builds[i][k] = of[kind][rng.IntN(len(of[kind]))]
+			}
+		}
+		return builds
+	}
 	builds := []Loadout{{}}
 	for k, kind := range kinds {
 		var more []Loadout
@@ -135,7 +148,6 @@ func someBuilds(of map[string][]string, kinds [len(Loadout{})]string, count int)
 		}
 		builds = more
 	}
-	rng := rand.New(rand.NewPCG(5, 5))
 	rng.Shuffle(len(builds), func(i, j int) { builds[i], builds[j] = builds[j], builds[i] })
 	return builds[:min(count, len(builds))]
 }

@@ -94,6 +94,7 @@ type Run struct {
 	switched  int  // and for the changes after enough nods
 	sleeves   int  // and for the broken ones
 	noes      int  // and for the votes against
+	pushed    int  // and for whoever went first
 	bossStops int  // big moves of the boss that were interrupted
 	hints     bool // the tides still have to be explained
 	merry     int  // and for the cheerful foes

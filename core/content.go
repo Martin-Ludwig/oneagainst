@@ -409,6 +409,7 @@ var Gems = []Gem{
 	{Set: setByID("shelf"), Stone: "Linarite", Talk: "Copper blue, from a very old family.", Text: "%d energy", Effect: Effect{Do: doGainEnergy, Amount: 1}},
 	{Set: setByID("plot"), Stone: "Peridot", Talk: "Grown on the side nobody mows.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
 	{Set: setByID("hedge"), Stone: "Ametrine", Talk: "Two colours for the price of one.", Text: "%d shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 2, To: bySelf}},
+	{Set: setByID("pass"), Stone: "Zircon", Talk: "I wanted the big one, but the seller insisted I take this one.", Text: "%d damage", Effect: Effect{Do: doDamage, Amount: 3}},
 	{Set: setByID("hall"), Stone: "Howlite", Talk: "Goes with everything, that one.", Text: "Regen for %d second", Effect: Effect{Do: doApply, Status: Regen, Amount: 1, To: bySelf}},
 }
 
@@ -718,6 +719,7 @@ var scoutLines = map[string]string{
 	"plot":      "Both neighbours insisted that I take it.",
 	"hedge":     "I rang, and the tin was put outside.",
 	"hall":      "They voted that I had found it already.",
+	"pass":      "I let three people take it before me, and it was still there.",
 }
 
 // packLots is the loot table of the booster packs: how many lots a skill of each kind
@@ -742,6 +744,7 @@ var rareSkills = []string{
 	"lane_kart", "noon_castle", "supper_ten",
 	"shelf_anchor",
 	"plot_turnip", "hedge_sweater", "hall_counter",
+	"queue_push",
 }
 
 // given are those that are in no pack either: a scene hands them out, see Scene.Gives.
@@ -987,6 +990,7 @@ type Area struct {
 	Forks     Forks       // where the road splits, see Fork
 	Opening   Scene       // before the first trip: who waits there and what the fight is about, maybe none
 	Midway    Midway      // a scene in the middle of a run, maybe none
+	Counts    bool        // its fights are places in a queue, counted from behind
 	Pulls     bool        // a current goes through the ring instead of the tides, see Pull
 	FirstTin  bool        // the first victory brings a tin at once, because there is only one run
 	Hails     []string    // what is said before the very first fight, by the foe who begins
@@ -999,7 +1003,7 @@ type Area struct {
 func (a Area) Reward() int { return a.Gold * challengeGold }
 
 // allAreas lists every area in the order they unlock.
-var allAreas = slices.Concat(homeAreas, depotAreas, augustAreas, roundsAreas, bayAreas, picnicAreas, guffawAreas, houseAreas, postAreas, yesterdayAreas, shelfAreas, evenAreas)
+var allAreas = slices.Concat(homeAreas, depotAreas, augustAreas, roundsAreas, bayAreas, picnicAreas, guffawAreas, houseAreas, postAreas, yesterdayAreas, shelfAreas, evenAreas, smoothAreas)
 
 // homeAreas are those of the first four worlds.
 var homeAreas = []Area{
@@ -1293,7 +1297,7 @@ var (
 	duskAreas  = allAreas[6:9:9]
 	lowAreas   = allAreas[9:13:13]
 	caseAreas  = allAreas[13:16:16]
-	Areas      = allAreas[:39:39]
+	Areas      = allAreas[:40:40]
 )
 
 // finds are what the bosses give back, in the order of the areas. Those of the first world
@@ -1421,7 +1425,7 @@ var finds = slices.Concat([]Part{
 			"Tau: That doesn't matter. Thank you for looking after it.",
 			"The Archivist: You're the first to say that. But there's a page missing, and I'd never lose a page.",
 		}},
-}, depotFinds, augustFinds, roundsFinds, bayFinds, picnicFinds, guffawFinds, houseFinds, postFinds, yesterdayFinds, shelfFinds, evenFinds)
+}, depotFinds, augustFinds, roundsFinds, bayFinds, picnicFinds, guffawFinds, houseFinds, postFinds, yesterdayFinds, shelfFinds, evenFinds, smoothFinds)
 
 // Parts are those of them that the ship needs.
 var Parts = finds[:shipParts:shipParts]
@@ -1441,6 +1445,7 @@ var voices = []string{HeroName, PartnerName, textShip, TextTrader, TextSmith, te
 	"Emil, back then", "Night Mayor", "Quarry Prince", "Tablecloth", "Agreeable",
 	"Undertow", "Note", TextOldCobalt,
 	"Neighbour", "Other neighbour", "Topiary", "Twins",
+	"First in line", "Second in line",
 	"Polite voice"}
 
 // prologueKey is how it is saved that the prologue was seen. When the prologue has
@@ -1713,6 +1718,7 @@ var additions = []addition{
 	{Scene: afterPost, In: postEnding.Key, Lead: "This was in Whitecap, after you opened the parcel.", Last: true},
 	{Scene: afterLetter, In: yesterdayEnding.Key, Lead: "This was on deck, after the last letter.", Last: true},
 	{Scene: afterEven, In: evenEnding.Key, Lead: "This was at Cinder Works, after you left Evenfield.", Last: true},
+	{Scene: afterQueue, In: queueEnd.Key, Lead: "This was in the tunnel, after everybody had gone.", Last: true},
 }
 
 // lateMakeUp waits for a run after a late quarrel, see afterwards.
@@ -1999,7 +2005,7 @@ var evenings = append([]lineOfDay{
 		"Tau: How is the goat?",
 		"Riva: She sends her regards.",
 	}, When: (*Profile).settled},
-}, slices.Concat(evenEvenings, shelfEvenings, yesterdayEvenings, postEvenings, houseEvenings, guffawEvenings, picnicEvenings, augustEvenings, roundsEvenings, bayEvenings)...)
+}, slices.Concat(smoothEvenings, evenEvenings, shelfEvenings, yesterdayEvenings, postEvenings, houseEvenings, guffawEvenings, picnicEvenings, augustEvenings, roundsEvenings, bayEvenings)...)
 
 // mornings say where the supplies come from.
 var mornings = append([]lineOfDay{
@@ -2014,7 +2020,7 @@ var mornings = append([]lineOfDay{
 	{Key: "morning_clock", Lines: []string{"Riva: I mended a clock, and they paid me in food."}, When: (*Profile).settled},
 	{Key: "morning_thanks", Lines: []string{"Tau: A person I said yes to says thank you."}},
 	{Key: "morning_cold", Lines: []string{"Ship: This stood in front of both of your doors."}, Averse: true},
-}, slices.Concat(evenMornings, shelfMornings, yesterdayMornings, postMornings, houseMornings, guffawMornings, picnicMornings, augustMornings, roundsMornings, bayMornings)...)
+}, slices.Concat(smoothMornings, evenMornings, shelfMornings, yesterdayMornings, postMornings, houseMornings, guffawMornings, picnicMornings, augustMornings, roundsMornings, bayMornings)...)
 
 // halfABlanket is what the two of them look like after lostInARow lost runs.
 var halfABlanket = Slide{Key: "doze"}
@@ -2118,7 +2124,7 @@ var caseVisits = slices.Concat([]Scene{
 		}},
 		{Key: "stove", Lines: []string{"Tau: Can we cook one of them?", "Riva: I would like that very much."}},
 	}},
-}, depotVisits, augustVisits, roundsVisits, picnicVisits, guffawVisits, yesterdayVisits, evenVisits)
+}, depotVisits, augustVisits, roundsVisits, picnicVisits, guffawVisits, yesterdayVisits, evenVisits, smoothVisits)
 
 // The openings of the areas say who waits there, what they want and why there is a fight.
 var (
@@ -2471,6 +2477,8 @@ var outfits = []outfit{
 	{scene: evenArrival.Key, figure: "hero_fork"},
 	{scene: evenArrival.Key, figure: "partner_robe", hers: true},
 	{scene: evenEnding.Key, figure: "hero_glove"},
+	{scene: smoothArrival.Key, figure: "hero_cane"},
+	{scene: queueEnd.Key, figure: "partner_band", hers: true},
 }
 
 // duskArrival is the first flight to Long Dusk.
@@ -3014,6 +3022,7 @@ var greenSpots = []Spot{
 			{"plot", []string{"Miller: My hedge asked me what it should be."}},
 			{"hedge", []string{"Trader: I sold one sweater to two people."}},
 			{"gate", []string{"Smith: Baby shouted, and we clapped."}},
+			{"pass", []string{"Trader: A man held the door for me until I'd bought it from him. That's service."}},
 			{"dawn", []string{"Lookout: I saw your ship fly past the moon. That looked nice."}},
 			{"dawn", []string{"Smith: Baby waved at your ship."}},
 			{"dawn", []string{"Trader: Bring me something rare, I pay well."}},
@@ -3316,6 +3325,7 @@ var Worlds = []World{
 	post,
 	yesterday,
 	evenfield,
+	smooth,
 }
 
 // The boss rush, see rush.go.
@@ -3552,12 +3562,12 @@ var Regions = []Region{
 	}, Sites: []Site{{World: "august", Planet: 0}, {World: "rounds", Planet: 1}, {World: "bay", Planet: 2}, {World: "guffaw", Planet: 3}, {World: "postoffice", Planet: 4}, {World: "yesterday", Planet: 5}, {Planet: 6}, {Planet: 7}, {Planet: 8}}},
 	{Name: "Quiet Stars", Planets: []Planet{
 		{Key: "evenfield", At: Point{84, 300}, Veil: "plain"},
-		{At: Point{168, 176}, Veil: "small"},
+		{Key: "smooth", At: Point{168, 176}, Veil: "small"},
 		{At: Point{236, 318}, Veil: "moon"},
 		{At: Point{320, 208}, Veil: "small"},
 		{At: Point{404, 326}, Veil: "small"},
 		{At: Point{436, 160}, Veil: "ring"},
 		{At: Point{524, 280}, Veil: "small"},
 		{At: Point{578, 150}, Veil: "large"},
-	}, Sites: []Site{{World: "evenfield", Planet: 0}, {Planet: 1}, {Planet: 2}, {Planet: 3}, {Planet: 4}, {Planet: 5}, {Planet: 6}, {Planet: 7}}},
+	}, Sites: []Site{{World: "evenfield", Planet: 0}, {World: "smooth", Planet: 1}, {Planet: 2}, {Planet: 3}, {Planet: 4}, {Planet: 5}, {Planet: 6}, {Planet: 7}}},
 }

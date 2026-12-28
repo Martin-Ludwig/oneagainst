@@ -11,7 +11,7 @@ import (
 // the end sees it nevertheless, and one more press leaves it.
 func TestOnePictureComesAfterEveryAct(t *testing.T) {
 	acts := []Scene{ending, twoBowls, bathEnding, verdict, (&Profile{}).feast(), glassEnding, deliveries[0], deliveries[1],
-		bayEnding, picnicHome, guffawEnding, houseEnd, postEnding, yesterdayEnding, evenEnding}
+		bayEnding, picnicHome, guffawEnding, houseEnd, postEnding, yesterdayEnding, evenEnding, queueEnd}
 	n := 0
 	for _, a := range additions {
 		if !a.Last {
