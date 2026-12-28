@@ -171,6 +171,28 @@ def butter(s, hand, deg):
     s.line(q(9, -1.4, 1.4), q(23, -1.4, 1.4), hexc('8494b0')); c.blob(q(22.4, 2.6, 1.4), (4, 2.4, 1.8), 'pat', R=B); c.blob(q(19.4, 3.4, 1.2), (2, 1.6, 1.5), 'pat', R=B, new=False); return q(4), q(27)
 
 
+def dipper(s, hand, deg):
+    """Casting Ladle: small enough for one hand, and its rim is still glowing."""
+    c, B = s.c, rot('z', deg); q = lambda x, y=0, z=0: hand + B @ V(x, y, z); c.tube([q(-9), q(-2), q(12)], [1.7, 1.4, 1.3], 'handle'); c.blob(q(-9.6), 1.9, 'trim'); o = q(19.6, 1.4); c.blob(o + V(0, -2.6, 0), (6.2, 5.2, 6.2), 'pan')
+    c.tube([o + V(6.3 * np.cos(a), 1.4, 6.3 * np.sin(a)) for a in np.linspace(0, 6.283, 21)], [1.3], 'ember'); c.blob(o + V(0, 1.2, 0), (5.4, .9, 5.4), 'ember'); return q(4), q(26, 2)
+
+
+def smocked(s):
+    """An apron of leather over the coat. Every spark has burnt a small star into it."""
+    c = s.c; q = lambda a, y, k=1.: s.at(((6.9 + .10 * max(0, 4 - y)) * k * np.cos(a), y, (7.5 + .10 * max(0, 4 - y)) * k * np.sin(a)))
+    for y in np.arange(5.6, -7.6, -.9): w = 1.35 if y > -5.5 else 1.1; c.tube([q(a, y) for a in np.linspace(-w, w, 13)], [1.], 'smock', new=y > 5.5)
+    c.tube([q(a, 5.4, 1.06) for a in np.linspace(-1.9, 1.9, 17)], [1.2], 'strapp')
+    for a, y in ((.1, 2.4), (.8, 1.6), (1.2, -3), (.4, -3.6)):
+        o = q(a, y, 1.13); Z = s.T @ V(np.cos(a), 0, np.sin(a)); X = s.T @ V(-np.sin(a), 0, np.cos(a)); Y = s.T @ V(0, 1, 0)
+        for u, v in ((0, 0), (0, 1), (0, -1), (1, 0), (-1, 0)): c.mark(o + X * u + Y * v, hexc('ffc460' if u or v else '3c1c18'), 2)
+
+
+def scorched(s, hand):
+    """A round piece of leather with a burn in it, on the sleeve of the arm that holds the pistol, for there every spark has landed."""
+    c = s.c; el = ik(s.sh[-1], hand, s.b['arm'], s.b['arm'], s.p['elbowL'])[0]; o = lerp(s.sh[-1], el, .80) + c.toward(2.6); F = np.linalg.inv(c.V @ c.world); F = F / np.linalg.norm(F, axis=0); q = lambda x, y, z=0.: o + F @ V(x, y, z)
+    c.blob(o, (3.1, 3.1, 2), 'hide'); [c.mark(q(x, y, 2.4), hexc('2c1418' if x * x + y * y < 1.2 else 'fcac48'), 6) for x in np.arange(-1.6, 1.7, .5) for y in np.arange(-1.6, 1.7, .5) if x * x + y * y < 3]
+
+
 def moored(s):
     """A piece of tarred rope, tied round the red cloth below his chin. It still remembers both ends, so both of them hang down."""
     c = s.c; q = lambda a, y=0., k=1.: s.neck + s.T @ V(.4 + 7.4 * k * np.cos(a), .4 + y, 7.9 * k * np.sin(a)); A = np.linspace(-1.9, 2.6, 25); c.tube([q(a) for a in A], [1.15], 'tarred', new=True); [c.mark(q(a, y * .9, 1.18) , hexc('5c3c28'), 2) for a in A[1::2] for y in (-1, 0, 1)]
@@ -248,6 +270,7 @@ def dress(s):
     elif p.get('cloth') == 'short': s.tails(((14, -5, 2, 0, [2.6, 3.4, 3.8, 3.0, .9]), (10, -9, -2, 1.7, [2.4, 3.0, 2.8, .8]), (15, -1, 4, .5, [2.2, 2.4, 1.6, .5])), s.at((-4.2, 13.6, 2.4)))       # torn, with threads that hang
     elif p.get('cloth') == 'double': s.tails(((45, -9, 2, 0, [2.6, 3.6, 4.2, 4.2, 4.0, 3.4, 1.4]), (37, -21, -3, 1.7, [2.4, 3.2, 3.8, 3.8, 3.2, 1.2])), s.at((-4.2, 13.6, 2.4)))   # with her half sewn on
     elif p.get('cloth') == 'half' and p.get('ironed'): ironed(s)
+    elif p.get('cloth') == 'back': s.tails(((11, -19, 1, 0, [2.6, 3.4, 4.0, 4.0, 3.2, 1.4]), (6, -23, -2, 1.7, [2.4, 3.0, 3.4, 2.8, 1.2])), s.at((-4.6, 12.6, 1.4)))       # out of the way of the sparks
     elif p.get('cloth') == 'half':                                  # his half, and a hem in the color of her thread
         for (ln, dr, zz, ph, rs) in ((23, -4, 2, 0, [2.6, 3.4, 4.0, 3.6, 2.4]), (16, -11, -3, 1.7, [2.4, 3.0, 3.2, 1.8])):
             s.tails(((ln, dr, zz, ph, rs),), s.at((-4.2, 13.6, 2.4))); q = lambda t, y: s.at((-4.2, 13.6, 2.4)) + V(-ln * t, dr * t * t + np.sin(ph + p['wind'] * 2 * np.pi - t * 5.2) * 2.7 * t * min(1.6, ln / 26) + 1.5 * np.sin(t * 3.1) + y, zz * t + 3.6)
@@ -278,13 +301,15 @@ def dress(s):
     if p.get('patch'):
         s.elbow = ik(s.sh[1], right, s.b['arm'], s.b['arm'], p['elbowR'])[0]; patches(s); p.get('sail') and salted(s, right)
     s.off = left if p.get('bare') else popgun(s, left, p['aim']) if child else pistol(s, left, p['aim']); s.hilt = s.tip = right
-    if not p.get('sheathed'): s.hilt, s.tip = stick(s, right, p['blade'][1]) if child else butter(s, right, p['blade'][1]) if p.get('butter') else popper(s, right, p['blade'][1]) if p.get('popper') else rolling(s, right, p['blade'][1]) if p.get('pin') else cane(s, right, p['blade'][1]) if p.get('cane') else fork(s, right, p['blade'][1]) if p.get('fork') else spade(s, right, p['blade'][1]) if p.get('spade') else brush(s, right, p['blade'][1]) if low == 'court' else dagger(s, right, p['blade'][1], p.get('glass'))
+    if not p.get('sheathed'): s.hilt, s.tip = stick(s, right, p['blade'][1]) if child else dipper(s, right, p['blade'][1]) if p.get('dipper') else butter(s, right, p['blade'][1]) if p.get('butter') else popper(s, right, p['blade'][1]) if p.get('popper') else rolling(s, right, p['blade'][1]) if p.get('pin') else cane(s, right, p['blade'][1]) if p.get('cane') else fork(s, right, p['blade'][1]) if p.get('fork') else spade(s, right, p['blade'][1]) if p.get('spade') else brush(s, right, p['blade'][1]) if low == 'court' else dagger(s, right, p['blade'][1], p.get('glass'))
     if p.get('patch') and not p.get('sheathed') and not p.get('spade'):                    # it remembers more than it lets on
         B = rot('z', p['blade'][1]); [s.line(right + B @ V(x, 3.0 - .1 * abs(x - 12), .9), right + B @ V(x + .6, 1.8, .9), hexc('20243c')) for x in (10, 15, 19)]; s.line(right + B @ V(4.6, -1.6, .9), right + B @ V(6.6, 1.6, .9), hexc('34b0a8'))
     if low == 'head': c.blob(s.neck + s.T @ V(.2, -.6, 0), (5.6, 2.2, 6.0), 'stripe', R=s.T)
     else: c.blob(s.neck + s.T @ V(.2, -.4, 0), (6.8, 3.0, 7.2), 'scarf', R=s.T); c.blob(s.neck + s.T @ V(1.0, 1.8, 0), (5.8, 2.2, 6.0), 'scarf', R=s.T, new=False)
     if p.get('apron'): tied(s)
     if p.get('rope'): moored(s)
+    if p.get('smock'): smocked(s)
+    if p.get('scorch'): scorched(s, left)
     if low in ('salt', 'court'): c.tube([s.neck + s.T @ V(.2 + 7.2 * np.cos(a), -2.2, 7.5 * np.sin(a)) for a in np.linspace(-1.7, 1.7, 15)], [.9], 'salt')
     h = s.skull(); Hd = s.Hd; w = np.sin(p['wind'] * 2 * np.pi) * .4
     c.blob(h((1.6, .2, 0)), (7.6, 7.4, 7.4), 'skin', R=Hd); c.blob(h((3.4, -3.6, 0)), (5.6, 4.0, 5.8), 'skin', R=Hd, new=False)
@@ -341,6 +366,10 @@ def draw_bow(p): return rig.render(p | WORN | dict(cane=True, glove=True, apron=
 MOOR = SUGAR | {'ivory': (R('8c7c78', 'd0c0b0', 'f4e8d4', 'fffcf4'), .3, .1), 'pat': (R('c89028', 'f0c848', 'fce888', 'fffcd0'), .3, .12), 'tarred': (R('3c2824', '74503c', 'a87c4c', 'd8b078'), .1, .06)}
 def draw_butter(p, **kw): return rig.render(p | WORN | dict(butter=True, glove=True, apron=True) | kw, BUILD, MOOR, dress)
 def draw_rope(p, **kw): return rig.render(p | WORN | dict(butter=True, glove=True, apron=True, rope=True) | kw, BUILD, MOOR, dress)
+CAST = MOOR | {'smock': (R('1c1420', '3c2430', '603c40', '8c5c54'), .2, .04), 'hide': (R('4c2818', '844c2c', 'b87c48', 'dca870'), .15, .06), 'strapp': (R('643c28', 'a87040', 'e0b070'), .2, 0), 'pan': (R('242840', '484e68', '8088a0', 'c0c8d4'), .6, .05), 'handle': (R('5c3820', '9c6834', 'd49c54'), .1, .04), 'ember': (R('f08028', 'ffb440', 'ffe488', 'fffbd8'), 'glow')}
+def draw_dipper(p, **kw): return rig.render(p | WORN | dict(dipper=True, glove=True, apron=True, rope=True) | kw, BUILD, CAST, dress)
+def draw_smock(p, **kw): return draw_dipper(p, smock=True, cloth='back', **kw)
+def draw_scorch(p, **kw): return draw_dipper(p, scorch=True, **kw)
 # In the white ship he sits in a bathrobe, his coat hangs on a hook. It is the same one that Riva has, only larger.
 GUEST = EVEN | {'coat': (R('9c98b4', 'ccc8d4', 'f0ece4', 'fffcf4', 'ffffff'), 0, .12), 'lining': (R('b4a8b8', 'e4dcd8', 'fffaf0', 'ffffff'), 0, .2), 'grip': (R('5c5490', '8c80bc', 'c0b4e0', 'ece4fc'), .1, .1)}
 def draw_robe(p): return rig.render(p | dict(long=True, cloth='half', robe=True), BUILD, GUEST, dress)
