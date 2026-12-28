@@ -3347,15 +3347,15 @@ var RushRules = [...]RushRule{
 
 // The modes that are only to be tried so far, see arena.go.
 var Modes = [...]Mode{
-	{Key: "crowd", Name: "Crowd Control", Text: "Many weak foes stand before the boss. Damage that one foe does not need hits the next one."},
-	{Key: "feud", Name: "Unfinished Business", Text: "The boss leaves after every quarter of its HP and comes back with something new.", Returns: true},
+	{Key: "crowd", Name: "Crowd Control", Text: "You fight many weak foes before the boss. Damage left over from one foe hits the next."},
+	{Key: "feud", Name: "Unfinished Business", Text: "The boss runs away after every quarter of its HP and comes back with something new.", Returns: true},
 }
 
 const (
 	textCrowdWon   = "You beat all %d of them"
 	textCrowdLost  = "You beat %d foes"
 	textFeudWon    = "%s is not coming back"
-	textFeudLost   = "%s has %d %% HP left"
+	textFeudLost   = "%s has %d%% HP left"
 	textOneBlow    = "%d with one blow"
 	textCarrier    = "This %s carries soup"
 	textFeudLeaves = "%s runs away"
