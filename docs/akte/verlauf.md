@@ -7,6 +7,7 @@
 | 18 | Eine Challenge war nebenbei zu schaffen | `fair` nennt, wie oft jede Challenge gelingt |
 | 19 | Ein zweiter Himmel im Kampf, Andenken standen fest in den gemeinsamen Dateien | `scenery.fars`, `display.far`, `SOUVENIRS` und `hangs` |
 | Probe 24, 29 | Schaden ohne Zug, Stillstand der Helden, Zeilen hintereinander, zweite Regel eines Orts, langsamer nur für einen | `b.Harm`, `b.Halt`, `b.Strike`, `b.Say(a, b)`, `Area.Also`, `Edges.Tau` und `Riva`, `m.Of()` |
+| 20 | Züge der Bosse trugen nur einen Buchstaben, die Orte des Zeichners hießen anders als im Auftrag, eine Bitte aus Akt 18 sperrte alles danach | Test `TestEveryMoveOfABossHasAPicture` und `actLook.icons`, `wishes` übergeht Bitten der Rückkehrer nicht mehr |
 
 ## Was ein Akt kostet
 
@@ -18,6 +19,7 @@ Nur das Bauen, ohne Planung, Texte und Zeichnungen. Dollar nach der Preisliste d
 | 16 | Opus, alles in einem Gespräch | 63 min | etwa 18 $ | |
 | 18 | Sonnet: Regeln (109k Token, 3,5 min), Bilder (199k, 12 min), Anzeige (142k, 4 min) | 20 min | etwa 3 $ | keiner in den Regeln, vier Lücken der Vorlage |
 | 19 | Sonnet: Regeln (116k Token, 2,7 min), Anzeige (128k, 2,6 min). Haiku: Bilder (161k, 16 min) | 16 min | etwa 2 $ | keiner in den Regeln, zwei Lücken der Vorlage |
+| 20 | Sonnet: Regeln (114k Token, 5 min), Anzeige (127k, 7 min). Haiku: Bilder (177k, 11 min). Opus: das Umgießen mit Bildschirm, Abnahme (192k, 29 min) | 65 min | nicht gerechnet | eine Sperre in der Geschichte (aus Akt 18), eine unmögliche Challenge, zwei fehlende Hinweise |
 
 ## Welches Modell für was
 

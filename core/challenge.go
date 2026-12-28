@@ -85,12 +85,17 @@ func (d *Deeds) count(key string) {
 // The goals a challenge can have. The text is made from the same number that
 // is checked, so the two cannot differ.
 
-// Whoever has a name instead of a title is not "the" anybody.
+// beatBoss is for a boss with a title. The names in the list are from before beatNamed.
 func beatBoss(name string) Goal {
 	named := func(prefix string) bool { return strings.HasPrefix(name, prefix) }
 	if !slices.ContainsFunc([]string{"King Ant", "Miss ", "Madam ", "Sir ", "Number ", "Night Mail", "Old Clinker", "Foundry Mother", "Actually", "Agreeable"}, named) {
 		name = "the " + strings.TrimPrefix(name, "The ")
 	}
+	return beatNamed(name)
+}
+
+// beatNamed is for a boss who has a name, so that nobody says "the" before it.
+func beatNamed(name string) Goal {
 	name, _, _ = strings.Cut(name, ",") // nobody has to say how old he is
 	return Goal{"Beat " + name, (*Run).won, noStatus}
 }

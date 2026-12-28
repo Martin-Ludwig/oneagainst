@@ -177,5 +177,11 @@ func iconOf(s *core.Skill) string {
 	if s.ID == "keeper_midnight" {
 		return "clock_rewind"
 	}
+	if other, ok := sameIcon[s.ID]; ok {
+		return other
+	}
 	return s.ID
 }
+
+// sameIcon are moves of bosses that have the picture of a skill, see icons in actLook.
+var sameIcon = map[string]string{}

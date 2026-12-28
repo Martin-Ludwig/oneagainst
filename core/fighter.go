@@ -88,6 +88,7 @@ type Fighter struct {
 	Pull      *Pull         // that the heroes hold on in, nil anywhere but on the sea floor
 	Drift     time.Duration // left in which the pull carries it along, and its bar stands still
 	Halt      time.Duration // left in which its bar stands still because of a trick
+	Poured    time.Duration // left until what the mould holds comes again
 	Hem       *Hem          // nil if it has none
 	Strange   bool          // her pieces work, but nobody has found her yet
 	Applause  *Applause     // nil anywhere but where everybody nods
@@ -286,8 +287,9 @@ func (f *Fighter) Follows(i int, foe *Fighter) *Move {
 	from := f.Waiting
 	if f.finishes(i) {
 		switch m := f.Bar.Move; {
-		case m.Follow != nil:
+		case f.leaves(m):
 			from = m
+		case m.Pours > 0 && from != nil && from.Skill == m.Skill: // it still waits from the last time
 		case m.Skill.Slot != Auto || f.follows(from, m, foe, true): // the basic attack only takes what is meant for it
 			from = nil
 		}
@@ -534,6 +536,7 @@ func (f *Fighter) advance(dt time.Duration, foe *Fighter) {
 // recover lets the cooldowns and everything that is only shown run out.
 func (f *Fighter) recover(dt time.Duration) {
 	f.Interrupted = max(f.Interrupted-dt, 0)
+	f.Poured = max(f.Poured-dt, 0)
 	f.Last.Age += dt
 	f.Lost.Age += dt
 	for i := range f.Chains {

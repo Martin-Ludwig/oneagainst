@@ -8,7 +8,7 @@ Der Ordner des Akts, `/mnt/project-files/akte/<NR>/`:
 
 | Datei | Inhalt | Von |
 |---|---|---|
-| `akt.go` | alles, was Daten sind: Welt, Gebiete, Szenen, Bitten, Challenges, Texte, ein `Act{…}` am Ende. Wer in einem Fund (`Finds`) spricht und kein Boss ist, steht in `Voices`. Vorlage: `core/content_even.go` | Game Designer |
+| `akt.go` | alles, was Daten sind: Welt, Gebiete, Szenen, Bitten, Challenges, Texte, ein `Act{…}` am Ende. Wer in einem Fund (`Finds`) spricht und kein Boss ist, steht in `Voices`. Ein Boss mit Titel ist `beatBoss("The Baker")`, einer mit Namen `beatNamed("Miss Beige")`, dann steht kein „the“ davor. Vorlage: `core/content_even.go` | Game Designer |
 | `skills.json` | nur neue `sets` und `skills`, Format wie `docs/skills/skills.json` | Game Designer |
 | `auftrag.md` | höchstens zwei Seiten: Regeln der Bosse als Zustände mit Zahlen, je 3 bis 6 Testfälle, Zielwerte, Bilderliste mit Namen und Posen | Game Designer |
 | Texte | `/mnt/project-files/story/akt-<NR>-texte.md`, gelesen nach `docs/text-qa.md` | Schreiber |

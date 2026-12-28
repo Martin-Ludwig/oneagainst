@@ -32,6 +32,7 @@ func init() {
 
 	white := func(figure string) look { return look{figure, rl.White} }
 	actLook{
+		icons:  map[string]string{"rope_tug": "gangway_heave", "rope_jerk": "gangway_swing"},
 		places: map[string]scenery{"The Gangway": gangway, "Our Deck": ourdeck},
 		looks: map[string]look{
 			"The Mooring Rope": white("mooring"),

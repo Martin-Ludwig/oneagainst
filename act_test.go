@@ -19,3 +19,14 @@ func TestEveryTrickHasADisplay(t *testing.T) {
 		}
 	}
 }
+
+// TestEveryMoveOfABossHasAPicture: without one only a letter stands on it.
+func TestEveryMoveOfABossHasAPicture(t *testing.T) {
+	for _, a := range core.Places() {
+		for _, s := range a.Boss.Own() {
+			if len(skillIcons[iconOf(s)]) == 0 {
+				t.Errorf("%s of %s has no picture: put it into ICONS or icons, see art/acts.py and act.go", s.ID, a.Boss.Name)
+			}
+		}
+	}
+}

@@ -214,10 +214,10 @@ def release(what, kind=''):
         p = sh(c)
         if p.returncode: sys.exit(f'{c}\n{p.stdout}{p.stderr}')
     sh('git worktree remove --force /tmp/act/main')
-    for _ in range(40):
+    for _ in range(80):
         time.sleep(15)
         if f'v{v}' in sh('git ls-remote --tags origin').stdout: print(f'{v} is live'); return True
-    print(f'{v} is on main, but the tag did not come within ten minutes: look at the Actions'); return False
+    print(f'{v} is on main, but the tag did not come within twenty minutes: look at the Actions'); return False
 
 
 def art(branch, *places):

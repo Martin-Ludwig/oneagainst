@@ -12,6 +12,7 @@ from scene import C, W, blur, clamp, noise, over, ramp, save
 from scene_even import box
 from scene_low import H, XX, YY, finish, glow
 from scene_peak import drift
+from minihopper import small
 
 low.SCRIPT = 'scene_train.py'
 low.SEA = {k: v for k, v in TRAIN.items() if k not in low.SEA} | low.SEA
@@ -41,12 +42,12 @@ def wall(night=1.):
     e = lowr & (XX % 60 < 1.8); img[e] *= .6; e = lowr & (XX % 60 > 5) & (XX % 60 < 55) & (YY > 168) & (YY < 222) & ((XX % 60 < 7) | (XX % 60 > 53) | (YY < 170) | (YY > 220)); img[e] *= .72; box(img, 0, 155, W, 159, 'c49a50'); box(img, 0, 159, W, 161, '3c2838'); return img
 
 
-def nets(img, x0, x1, seed, frog=False):
+def nets(img, x0, x1, seed, who=False):
     """A net for luggage under the roof, and what lies in it."""
     r = np.random.default_rng(seed); x = x0 + 10
     while x < x1 - 34:
         w, h = r.uniform(26, 44), r.uniform(10, 17); c, l = (('8c5840', 'c08c60'), ('2c7480', '5cb0ac'), ('6c4c84', 'a07cb4'), ('b08838', 'e4c068'))[r.integers(4)]; box(img, x, 36 - h, x + w, 36, c); box(img, x, 36 - h, x + w, 36 - h + 2, l); [box(img, x + q, 36 - h, x + q + 3, 36, '3c2838') for q in (6, w - 9)]; box(img, x + w / 2 - 4, 33 - h, x + w / 2 + 4, 35 - h, '3c2838'); x += w + r.uniform(3, 18)
-    if frog: x = x0 + 62; [img.__setitem__(np.hypot((XX - x - dx) / a, (YY - y) / b) < 1, C(c)) for dx, y, a, b, c in ((0, 29, 8, 7, '4c9c50'), (0, 23, 6.6, 5, '6cbc64'), (-3, 18, 2.6, 2.6, '6cbc64'), (3, 18, 2.6, 2.6, '6cbc64'))]; [box(img, x + d, 17, x + d + 1.6, 19.6, '181428') for d in (-3.6, 2.4)]; box(img, x + 7, 24, x + 16, 29, 'f8ecd0')
+    if who: small(img, XX, YY, C, x0 + 62, 38, 2)
     m = (YY > 24) & (YY < 41) & (XX > x0) & (XX < x1); g = m & ((np.abs((XX + YY) % 9 - 4.5) < .7) | (np.abs((XX - YY) % 9 - 4.5) < .7)); img[g] = img[g] * .4 + C('dcc890') * .6; box(img, x0 - 4, 40, x1 + 4, 43, 'd8b060'); box(img, x0 - 4, 43, x1 + 4, 45, '5c4028'); [box(img, x, 36, x + 3, 52, 'b08848') for x in (x0, x1 - 3)]
 
 

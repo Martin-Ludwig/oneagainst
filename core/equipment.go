@@ -189,6 +189,9 @@ func (p *Profile) mendEquipment() {
 func (p *Profile) hero(l Loadout) Fighter {
 	f := newHero(l)
 	f.know(p.lore())
+	for i := range f.Chains {
+		f.Chains[i].Skill = p.poured(f.Chains[i].Skill)
+	}
 	f.Duo = p.Duo()
 	f.Tireless = true
 	for i := range f.Chains {
@@ -270,6 +273,11 @@ func (e *Equipment) layout() {
 	if e.Hooks() {
 		e.Buttons = append(e.Buttons, Button{Label: TextLoadouts, Area: Rect{0, 74, 76, 100}, Do: func() {
 			e.game.showRack(0, e.again)
+		}})
+	}
+	if !e.Smith && e.game.Profile.Pours() {
+		e.Buttons = append(e.Buttons, Button{Label: TextMould, Area: Rect{0, 176, 76, 84}, Do: func() {
+			e.game.showMould(e.again)
 		}})
 	}
 	info := e.game.infoButton(SkillByID(e.Loadout()[e.Slot]))

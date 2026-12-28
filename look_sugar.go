@@ -41,6 +41,11 @@ func init() {
 
 	white := func(figure string) look { return look{figure, rl.White} }
 	actLook{
+		icons: map[string]string{
+			"portrait_brush": "painter_dab", "portrait_varnish": "painter_coat",
+			"layer_crumb": "oven_crust", "layer_slice": "bakery_layers",
+			"baker_knead": "bakery_pin", "baker_recipe": "oven_loaf",
+		},
 		places: map[string]scenery{
 			"Compliment Avenue": avenue, "Shouting Side": shouting,
 			"The Back Kitchen": shelves, "Past the Ovens": ovens,

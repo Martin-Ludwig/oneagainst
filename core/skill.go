@@ -70,6 +70,12 @@ type Move struct {
 	Link    *Link   // nil if no other skill makes it stronger
 	Follow  *Follow // nil if it leaves nothing for the next move
 
+	// Of a follow-up that was poured into it, see Mould: it comes at most so often, 0 for one of
+	// its own, and From is the skill that it was taken from.
+	Pours time.Duration `json:"-"`
+	From  *Skill        `json:"-"`
+	Lent  *Skill        `json:"-"` // the one that has the follow-up of this move instead
+
 	Skill *Skill `json:"-"`
 	Stage int    `json:"-"`
 }

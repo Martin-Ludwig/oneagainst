@@ -182,17 +182,16 @@ func (p *Profile) hosts(w *World) *Errand {
 // area of a sequel asks for something of their own, whatever the others wait for.
 func (p *Profile) wishes(w *World) []Errand {
 	var all []Errand
+	waits := false // one of the others is still to be done
 	for _, q := range w.Host {
 		alone := sequelTo(q.Area) != nil
 		switch {
-		case slices.Contains(p.Told, q.Key):
+		case slices.Contains(p.Told, q.Key), waits && !alone:
 			continue
 		case p.asks(&q):
 			all = append(all, Errand{Key: q.Key, Have: p.Host[q.Key]})
 		}
-		if !alone {
-			break
-		}
+		waits = waits || !alone
 	}
 	return all
 }

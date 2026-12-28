@@ -54,6 +54,19 @@ def lamp_(on): c = canvas(10, 26, 0); c.tube([(0, 0, 0), (0, 13, 0)], [.9], 'y i
 def shed(yaw): return house('y brick', 'y roof', yaw, 6)
 
 
+AXLE = (300, 40)                                                               # above the roof of the little shed
+FINDS = {}                                                                     # bucket, form and hollows are painted on the map
+
+
+def wheel(turn):
+    """A fan on the roof of the shed, for whoever works next to a furnace."""
+    c = Canvas(28, 28, 14, 14, yaw=12, pitch=6)
+    for i in range(4):
+        q = np.radians(turn) + i * np.pi / 2; d, k = np.array([np.cos(q), np.sin(q), 0]), np.array([-np.sin(q), np.cos(q), 0])
+        c.poly([d * 1.2 - k * .8, d * 7.6 - k * .6, d * 7.6 + k * 2.6, d * 1.6 + k * 1.2], ('y iron', 'y roof')[i % 2], normal=(.2, .5 - .2 * (i % 2), .8), new=True)
+    c.blob((0, 0, 1), 1.6, 'y gold'); return c.finish(MATS, front=1)[0]
+
+
 def way(): p = [PLACES['ship']]; [p.extend(BEND.get(k, []) + [PLACES[k[1]]]) for k in zip(WAY, WAY[1:])]; return curve(p)
 
 

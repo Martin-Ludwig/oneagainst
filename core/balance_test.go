@@ -22,6 +22,7 @@ type bot struct {
 	notices  time.Duration // until it does
 
 	sockets map[string]string // the gems in its equipment
+	mould   Mould             // what it has poured
 	beaten  []Area            // the bosses it has beaten, nil for those of all areas before
 	knows   bool              // how the finale in the opera ends
 	drifts  bool              // takes the drifted roads
@@ -344,6 +345,7 @@ func (b *bot) run(a Area, l Loadout, seed uint64, each ...func(r *Run)) *Run {
 	for _, a := range beaten {
 		g.Profile.Challenges = append(g.Profile.Challenges, a.ID+"/"+bossKey)
 	}
+	g.Profile.Mould = b.mould
 	g.Profile.Nights = map[string]int{a.ID: int(seed)} // whoever comes back sees all of them
 	g.startRun(a)
 	r := g.Screen.(*Run)

@@ -172,7 +172,7 @@ func (f *Fighter) know(l lore) {
 func (p *Profile) View(s *Skill) *Skill {
 	for _, l := range []lore{p.lore(), someday()} {
 		if s.ready(l) {
-			return s.under(l)
+			return p.poured(s.under(l))
 		}
 	}
 	return s

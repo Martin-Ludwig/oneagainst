@@ -7,4 +7,5 @@ var acts = []Act{
 	smoothAct,
 	sugarAct,
 	moorAct,
+	yardAct,
 }

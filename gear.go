@@ -81,9 +81,12 @@ func (h *hud) worn(view *scene, p *core.Profile, l *core.Loadout, chosen int, bu
 	if smith && p.Rarity() {
 		h.purseOfSmith(p)
 	} else {
-		h.scrap(38, 198, pixel, rl.White)
-		h.text(strconv.Itoa(p.Scrap), 38, 224, 2, 0.5, ivory)
-		h.text("Scrap", 38, 242, 2, 0.5, locked)
+		// Once there is a mould, that has the place, and the lists of skills and gems show it.
+		if smith || !p.Pours() {
+			h.scrap(38, 198, pixel, rl.White)
+			h.text(strconv.Itoa(p.Scrap), 38, 224, 2, 0.5, ivory)
+			h.text("Scrap", 38, 242, 2, 0.5, locked)
+		}
 	}
 	for i, id := range l {
 		a := buttons[i].Area
@@ -187,6 +190,12 @@ func (h *hud) equipment(g *core.Game, e *core.Equipment, view *scene) {
 			mid := float32(b.Area.X + b.Area.W/2)
 			h.mark("hook", mid, float32(b.Area.Y)+58, 3, solid, ivory)
 			h.text(b.Label, mid, float32(b.Area.Y)+66, 1.8, 0.5, ivory)
+			continue
+		}
+		if b.Label == core.TextMould {
+			mid := float32(b.Area.X + b.Area.W/2)
+			mouldSign(mid, float32(b.Area.Y)+28)
+			h.text(b.Label, mid, float32(b.Area.Y)+58, 1.8, 0.5, ivory)
 			continue
 		}
 		if i > 0 {
