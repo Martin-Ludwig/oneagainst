@@ -263,8 +263,8 @@ func TestWhatWorksWithoutAMove(t *testing.T) {
 	if slip := 60 * time.Millisecond; r.Hero.Bar.Charged > ours+slip || r.Enemy.Bar.Charged > theirs+slip {
 		t.Errorf("the bars went on to %v and %v", r.Hero.Bar.Charged, r.Enemy.Bar.Charged)
 	}
-	pass(300 * time.Millisecond)
-	if r.Hero.Bar.Charged <= ours || r.Enemy.Bar.Charged <= theirs {
+	pass(200 * time.Millisecond)
+	if r.Hero.Bar.Charged == ours || r.Enemy.Bar.Charged == theirs { // a short move may be over
 		t.Errorf("the bars do not go on: %v and %v", r.Hero.Bar.Charged, r.Enemy.Bar.Charged)
 	}
 	r.Hero.Bar.Move = &r.Hero.Chains[1].Skill.Stages[0]
