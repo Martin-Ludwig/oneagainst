@@ -210,7 +210,7 @@ def dress(s):
         c.new()
     for y in () if court or p.get('vest') else np.linspace(2.6, 5.4, 4) if child else np.linspace(3.6, 8.6, 5): c.blob(s.at((.5, y, 0)), (w + .1, 1.6, 4.4), 'pants', R=s.Tw, new=False)
     for z in () if court or p.get('vest') else (3.2, -3.2): c.tube([s.at((w, 6 if child else 9, z)), s.at((w - .6, 8.6 if child else 12.4, z * 1.1)), s.at((-1, 9.4 if child else 13.6, z * 1.2))], [1.1], 'pants', new=False)
-    if p.get('napkin'): c.poly([s.at((w + 2, 12.6, 4.8)), s.at((w + 2, 12.6, -4)), s.at((w + 2.6, 1.8, .4))], 'scarf', normal=(.6, .3, .7)); c.tube([s.at((w + 2, 12.6, 4.8)), s.at((w + 2.8, 1.8, .4)), s.at((w + 2, 12.6, -4))], [.9], 'scarf', new=False)
+    if p.get('napkin'): near, far, tip, mid = s.at((w - 4.6, 13.4, 6.4)), s.at((w + 2, 12.8, -4)), s.at((w + 1, .8, 6)), s.at((w + 3, 8, 4)); c.poly([near, far, mid], 'scarf', normal=(.4, .6, .6)); c.poly([near, mid, tip], 'scarf', normal=(.1, .2, 1), new=False); c.poly([far, mid, tip], 'scarf', normal=(.9, .1, .3), new=False); c.tube([near, tip, far], [.9], 'scarf', new=False)
     if p.get('robe'): robe(s)
     elif p.get('vest'): c.poly([s.at(v) for v in ((w + .4, 7, .8), (w + 1.1, 12.8, 3), (w + 1.1, 12.8, -3), (w + .4, 7, -.8))], 'shirt', normal=(.5, .4, .6)); c.tube([s.at((-3.6, 13.4, 5)), s.at((-6.6, 12, 0)), s.at((-3.6, 13.4, -5))], [2.2], 'vest'); c.blob(s.at((-3.4, 8, 1.4)), (4.6, 6.6, 6.4), 'vest', R=s.Tw); pockets(s); p.get('cave') and rustling(s); p.get('hills') and wallpaper(s)
     if p.get('molted'): molted(s)

@@ -204,8 +204,8 @@ def dined(s):
 
 def napkin(s):
     """The red cloth, folded and tucked into the collar. It is not what it was made for."""
-    c, b = s.c, s.b; ch = b['chest'][0]; top = [s.at((ch + .8, 13.4, z)) for z in (-4.6, 5.2)]; tip = s.at((ch + 3.0, 1.6, .6)); mid = s.at((ch + 3.8, 8, .4))
-    c.poly([top[0], top[1], mid], 'scarf', normal=(.7, .4, .5)); c.poly([top[1], tip, mid], 'scarf', normal=(.4, .2, .8), new=False); c.poly([top[0], mid, tip], 'scarf', normal=(.8, 0, .1), new=False); c.tube([top[1], tip, top[0]], [.8], 'scarf', new=False)
+    c, b = s.c, s.b; ch = b['chest'][0]; near, far, tip, mid = s.at((ch - 5.4, 14, 8.6)), s.at((ch + 2.6, 13.6, -4.4)), s.at((ch + .8, 1.6, 8.6)), s.at((ch + 4.2, 9.4, 7.6))
+    c.poly([near, far, mid], 'scarf', normal=(.4, .6, .6)); c.poly([near, mid, tip], 'scarf', normal=(.1, .2, 1), new=False); c.poly([far, mid, tip], 'scarf', normal=(.9, .1, .3), new=False); c.tube([near, tip, far], [.9], 'scarf', new=False); s.line(mid, tip, hexc('7c1c2c')); [s.line(lerp(near, tip, t), lerp(near, tip, t + .07) + V(.6, .3, .6), hexc('90ecd4')) for t in np.arange(.2, .95, .14)]
 
 
 def moored(s):

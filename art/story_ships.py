@@ -5,7 +5,7 @@ drawn yet: whoever builds these acts puts them into tau() and riva(), and every 
 import functools
 import numpy as np
 import actually, agreeable as white, board as plank, emil, footnote, hero, inspector, needle, partner, scene_ships as sc, ship
-from clock import drum
+from clock import R, drum
 from raster import Canvas, bezier, hexc, rot, slab
 from scene import noise, ramp
 from stage import *
@@ -376,4 +376,202 @@ def magpie_(): import magpie; return magpie.draw(magpie.stills()['reach'] | dict
 
 
 ACT22 = dict(my_pillow='mein-kissen', two_corners='vier-zipfel', two_doors='zwei-tueren', round_the_corner='ein-hut', grown='der-lange-flur', one_knock='einmal-klopfen', already_there='sie-steht-schon-da', sewing='naehen', lights_out='die-lichter-gehen-aus', two_thin_ones='zwei-kissen', logbook22='logbuch', no_prices='nach-dem-ende')
-SCENES = {21: ACT21, 22: ACT22}
+
+
+# ---------------------------------------------------------------- twenty-third act: the table of everybody
+
+def guest_t(pose='rest', i=1, **kw): return tau(pose, i, hero.draw_napkin, spoon=False, **kw)
+def guest_r(pose='rest', i=1, **kw): return riva(pose, i, partner.draw_napkin, **kw)
+def after_t(pose='rest', i=1, **kw): return tau(pose, i, hero.draw_dinner, spoon=False, **kw)                    # with their cloth where it belongs
+def after_r(pose='rest', i=1, **kw): return riva(pose, i, partner.draw_dinner, **kw)
+
+
+# The friends at the table, each of them once quiet and once loud. Loud is how one knows them.
+QUIET = dict(magpie=dict(pose='sit', handN=(27, 33, 18), handF=(27, 34, 6), eyes='shut', nod=4, pos=(0, 0, 0)), hush=dict(pose='idle', lean=0, squash=1.08, wing=-.25, eyes='open', nod=0, handL=(-13, 30, 26), handR=(13, 30, 26)),
+    inspector=dict(pose='idle', eyes='shut', nod=9, lean=3), puddle=dict(pose='idle', eyes='shut', handN=(24, 56, 20), handF=(26, 58, -8), aimN=80.))
+LOUD = dict(magpie=dict(pose='call'), hush=dict(pose='final', i=2), inspector=dict(pose='raise', i=2, eyes='fierce'), puddle=dict(pose='raise', i=2))
+
+
+def friend(name, loud=False):
+    """Who sits there."""
+    k = dict((LOUD if loud else QUIET)[name]); pose, i = k.pop('pose'), k.pop('i', 0); m = __import__(name); F = moves(name) | (m.stills() if hasattr(m, 'stills') else {}); f = F[pose]; p = (f if isinstance(f, dict) else f[min(i, len(f) - 1)]) | k; q = m.draw(p); return (q[0] if isinstance(q, tuple) else q), m.OX, m.H - m.OY
+
+
+def host(pose='idle', i=0, **kw): return of('hostess', pose, i, **kw)
+
+
+def hall():
+    """The hall behind the table, without anybody in it, a little out of focus."""
+    s = Stage(); im = np.clip(back_of_hall(), 0, 1); s.a[:] = np.kron(im, np.ones((2, 2, 1)))[:480, 40:680]; rect(s, 0, 300, 640, 480, '4c4464'); return f32(s)
+
+
+@functools.cache
+def back_of_hall():
+    img = np.zeros((sc.H, sc.W, 3)); sc.hall_(img); [sc.curtain(img, x, 24, 22, sc.Y0, '6c5c94', 'a498c8', '443868') for x in (30, 178, 542, 690)]; return img
+
+
+def spread(s, y=256, x0=0, x1=640, plates=(), candles=(), bottom=338):
+    """The white cloth of the long table, from in front. Whoever sits behind it has no legs."""
+    yy, xx = grid(); on = (xx >= x0) & (xx < x1); m = on & (yy > y - 12) & (yy < y + 6); s.a[m] = hx('fcf4ec'); m = on & (yy >= y + 6) & (yy < bottom + 5 * np.sin(xx / 23)); f = .5 + .5 * np.sin(xx / 17 + .9 * np.sin(xx / 61)); s.a[m] = (hx('a8a0b8') * (1 - f)[..., None] + hx('d4ccd4') * f[..., None])[m]; m = on & (np.abs(yy - y - 18 - 8 * np.abs(np.sin(xx / 46))) < 2); s.a[m] = hx('d8b060'); m = on & (np.abs(yy - y - 6) < 1.5); s.a[m] = hx('ecdcd4')
+    for x in plates:
+        for r, c in ((34, 'b8acbc'), (32, 'ffffff'), (22, 'd8d0dc'), (20, 'e8b46c')): m = np.hypot(xx - x, (yy - y + 3) * 4.4) < r; s.a[m] = hx(c)
+    f32(s)
+    for x in candles: big(s, prop(sc.candelabra, 1), x, y + 2, 2); s.glow(x, y - 120, 190, 170, 'ffd890', .3)
+    return f32(s)
+
+
+def no_end():
+    """A hall without an end, one single table, and nobody says a word."""
+    s = f32(place('longtable', rays=.4, show=lambda x, k: False)); big(s, tau('rest', 1), 118, 334, 3); big(s, riva('rest', 1), 46, 330, 3); s.glow(360, 110, 420, 220, 'fff0dc', .2); return done(f32(s))
+
+
+def folded_hands():
+    """He has folded his hands. Nobody has ever seen both of them so far from a price."""
+    s = hall(); big(s, friend('magpie'), 400, 300, 4); f32(s); spread(s, 262, plates=(250, 410, 570), candles=(560,)); big(s, tau('rest', 1, handR=(12, 24, 8)), 130, 336, 4); f32(s); yy, xx = grid(); x, y = 186, 226
+    m = (np.abs(xx - x) < 2.4) & (yy > y - 34) & (yy < y + 6); s.a[m] = hx('fcfcff'); [s.a.__setitem__((np.abs(xx - x - d) < 1.6) & (yy > y - 54) & (yy < y - 32), hx('fcfcff')) for d in (-7, 0, 7)]; m = (np.abs(xx - x) < 9) & (yy > y - 36) & (yy < y - 32); s.a[m] = hx('c4ccdc'); return done(f32(s))
+
+
+def bolt_upright():
+    """The one sits as straight as a candle, the other nods at everything that is said."""
+    s = hall(); big(s, friend('hush'), 312, 322, 2); big(s, friend('inspector'), 514, 326, 2); f32(s); spread(s, 266, plates=(306, 500), candles=(410,)); big(s, riva('rest', 1), 78, 334, 4); big(s, tau('rest', 1), 172, 338, 4); return done(f32(s))
+
+
+def above_the_table():
+    """She stands at the head of it and is friendly to everybody, all the time."""
+    s = f32(place('tablehead', rays=.3, show=lambda x, k: False)); big(s, host('idle', 1), 336, 352, 3); f32(s); spread(s, 262, plates=(60, 180, 460, 580), candles=(116, 524), bottom=364); s.glow(336, 120, 330, 300, 'fff0d4', .24); return done(f32(s))
+
+
+def folded_in():
+    """It lies in his collar, folded three times, and it was done with so much love."""
+    s = hall(); s.a *= .82; f32(s); spread(s, 270, plates=(70, 560), candles=(130, 500)); big(s, guest_r('rest', 1), 410, 338, 4, True); big(s, guest_t('rest', 1, nod=-16), 236, 340, 4); s.glow(250, 200, 300, 300, 'ffe0b0', .26); return done(f32(s))
+
+
+def this_far_apart():
+    """Two free chairs, one at either end, and in between is everything that makes it nice."""
+    s = f32(place('tablehead', rays=.2, show=lambda x, k: False)); big(s, host('idle', 0), 330, 292, 2); f32(s); spread(s, 264, 96, 548, plates=(150, 230, 420, 500), candles=(196, 330, 464))
+    big(s, guest_t('sit'), 46, 334, 3); big(s, guest_r('sit'), 598, 334, 3, True); s.glow(330, 130, 300, 260, 'fff0d4', .2); return done(f32(s))
+
+
+def held_breath():
+    """For the first time she has an opinion, and the whole table hears it."""
+    s = f32(place('tablehead', rays=.3, show=lambda x, k: False)); big(s, host('contradict', 0), 338, 356, 3); big(s, friend('hush'), 480, 330, 2); big(s, friend('magpie'), 600, 322, 2); f32(s); spread(s, 266, plates=(480, 590), bottom=368); big(s, after_t('rest', 1), 72, 336, 3); big(s, after_r('rest', 1, nod=-14), 162, 334, 3); s.glow(336, 130, 330, 300, 'ffe8b8', .3); return done(f32(s))
+
+
+def small_table(c, seed=0):
+    c.hull((0, 24, 0), drum(1.4, 22, 26), 'milk'); c.hull((0, 19, 0), drum(4.6, 21, 26, 22), 'milk2'); c.tube([(0, 16, 0), (0, 3, 0)], [2.6], 'wood'); c.hull((0, 1.6, 0), drum(1.6, 9, 18), 'wood'); r = np.random.default_rng(seed); [(c.hull((x, 26, z), drum(.8, 5, 14), 'enamel'), c.blob((x, 27.4, z), (3.2, 1.2, 3), ('copper', 'crust', 'teal')[int(r.integers(3))])) for x, z in ((-11, 6), (9, 8), (1, -10))]
+
+
+def tables_apart():
+    """The long table is many small ones now. At each of them somebody is wrong, and says so."""
+    s = f32(place('concord', rays=.5, show=lambda x, k: False)); t = lambda x, y, k, n: big(s, made(60, 44, functools.partial(small_table, seed=n), 0, 14, 6), x, y, k)
+    t(330, 252, 1, 5); t(60, 256, 1, 6); t(520, 250, 1, 7)
+    big(s, friend('puddle', True), 330, 306, 1); big(s, friend('hush', True), 214, 322, 1); t(262, 326, 2, 2); big(s, friend('inspector', True), 92, 330, 2, True); t(112, 340, 2, 1); big(s, friend('magpie', True), 584, 334, 3); t(478, 340, 3, 3); big(s, host('joy', 0), 402, 320, 2); s.glow(330, 190, 560, 330, 'ffe0a8', .34); return done(f32(s))
+
+
+def from_below():
+    """The little oven far below, and somebody large who listens to the noise from above and is content."""
+    import mother
+    s = Stage(); yy, xx = grid(); n = noise(480, 640, 40, 3, 5)[..., None] - .5; s.a[:] = hx('3c3454') + .10 * n; m = (xx % 88 < 3) | (yy % 74 < 3); s.a[m] = hx('2c2444'); rect(s, 0, 292, 640, 480, '4c3c4c'); rect(s, 0, 288, 640, 294, '2c2444'); rect(s, 0, 0, 640, 40, '241c38'); rect(s, 0, 40, 640, 46, '6c5c7c'); rect(s, 380, 0, 520, 40, 'ffe0a0'); [rect(s, x, 0, x + 4, 40, '4c3c58') for x in range(396, 520, 20)]; f32(s)
+    m = (yy > 40) & (yy < 292) & (np.abs(xx - 450) < 70 + (yy - 40) * .26); s.a[m] = s.a[m] * .80 + hx('ffd890') * .20
+    big(s, prop(sc.low.crane, 74), 548, 330, 2, True); f32(s)
+    big(s, (mother.draw(moves('mother')['idle'][1] | dict(eyes='shut', lids=.1))[0], mother.OX, mother.H - mother.OY), 236, 334, 3, True); f32(s)
+    def stove(c): c.hull((0, 14, 0), slab(13, 11, 10, 1.4), 'dark'); c.hull((0, 26, 0), slab(15, 1.4, 12, .4), 'brass'); c.hull((0, 13, 10.4), slab(7, 5, .8, .6), 'flame'); [c.tube([(x, 3, z), (x, 0, z)], [1.4], 'brass') for x in (-10, 10) for z in (-7, 7)]; c.tube([(8, 27, -5), (8, 52, -5), (16, 60, -5)], [2.6], 'dark'); pot(c, -3, 27)
+    big(s, made(50, 74, stove, 14, 10, 6), 396, 334, 2); f32(s); steam(s, (392, 214)); s.glow(396, 306, 200, 120, 'ff9848', .5); s.glow(270, 180, 380, 330, 'ffb868', .24); return done(f32(s))
+
+
+def three_at_night():
+    """Three ships side by side, all of them awake. One hears them argue from far away, and nobody casts off."""
+    s = heaven(((0, '0c1030'), (.45, '1c2454'), (.8, '4c4c8c'), (1, '8c6ca0')), 9, .60); yy, xx = grid(); s.a *= .92; r = np.random.default_rng(6); f32(s)
+    for x, y, b in zip(r.uniform(0, 640, 150), r.uniform(0, 210, 150) ** 1., r.uniform(0, 1, 150)): rect(s, int(x) // 2 * 2, int(y) // 2 * 2, int(x) // 2 * 2 + 2 + 2 * (b > .93), int(y) // 2 * 2 + 2 + 2 * (b > .93), 'fff8e0' if b > .6 else '8c98d0')
+    f32(s)
+    def moored(q, x, y, lights, tone=(.50, .54, .84)):
+        im, ox, oy = q; a = np.array(im).astype(np.float32); c = a[..., :3]; Y, X = np.mgrid[0:a.shape[0], 0:a.shape[1]]; m = np.zeros(X.shape, bool)
+        for u, v, p, r in lights: m |= ((X - u) / p) ** 2 + ((Y - v) / r) ** 2 < 1
+        a[..., :3] = np.where(m[..., None], c * .35 + c.mean(-1, keepdims=True) * np.array([.78, .62, .30]), c * np.array(tone)); big(s, (np.minimum(a, 255).astype(np.uint8), ox, oy), x, y, 1); f32(s)
+        for u, v, p, r in lights: s.glow(x - ox + u, y - oy + v, 7 * p ** .8 + 26, 7 * r ** .8 + 26, 'ffc060', .5)
+        f32(s)
+    def rope(a, b, sag): P = [(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t + sag * 4 * t * (1 - t)) for t in np.linspace(0, 1, 24)]; [s.a.__setitem__(seg(xx, yy, p, q) < 1.3, hx('b88c6c')) for p, q in zip(P, P[1:])]
+    rope((326, 142), (372, 150), 16); rope((196, 176), (170, 244), 20); rope((470, 206), (430, 262), 18)
+    moored(her(eyes=.62), 180, 196, [(110, 145, 13, 16), (147, 145, 13, 16), (183, 145, 13, 16), (218, 143, 13, 16), (286, 164, 26, 29), (173, 82, 46, 9), (345, 137, 20, 20)]); moored(tie(), 486, 206, [(127, 118, 12, 13), (163, 118, 12, 13), (120, 58, 36, 7), (207, 109, 8, 7), (274, 92, 22, 24)], (.62, .62, .90))
+    moored(needle.picture(lit=tuple(range(40)), wind=.3), 330, 318, [(60 + 19.8 * i, 109 - .05 * max(0, i - 8) ** 2 * 3.4, 7, 7) for i in range(15)] + [(150, 60, 14, 5), (166, 70, 44, 5), (180, 84, 84, 5)], (.52, .58, .88))
+    n = noise(480, 640, 70, 5, 12); m = clip((yy - 292 - 60 * (n - .5)) / 30); s.a = s.a * (1 - m[..., None]) + ramp(clip(1.1 - (yy - 280) / 150 + .5 * (n - .5)), [(0, '141838'), (.5, '34386c'), (1, '7c74ac')]) * m[..., None]; return done(f32(s))
+
+
+def doors_open():
+    """Night, and both doors stand open. So one can hear the other, and that is what they are for."""
+    s = Stage(); yy, xx = grid(); n = noise(480, 640, 8, 2, 5)[..., None] - .5; s.a[:] = np.where((xx < 320)[..., None], hx('34486c'), hx('5c4458')) + .05 * n; m = xx % 64 < 2; s.a[m] *= .8; rect(s, 0, 292, 640, 480, '342c48'); rect(s, 0, 286, 640, 293, '241e38')
+    for a, b in ((256, 278), (362, 384)): rect(s, a, 0, b, 292, '1c2444'); rect(s, a, 0, a + 4, 292, '6c7ca4'); rect(s, b - 4, 0, b, 292, '6c7ca4')
+    rect(s, 278, 0, 362, 292, '3c4870'); rect(s, 278, 286, 362, 480, '26425c')
+    for a, b, d in ((252, 282, -1), (358, 388, 1)): rect(s, a, 66, b, 292, 'c88c50' if d < 0 else 'a86c58'); rect(s, a + 4, 72, b - 4, 292, '3c4870')                                                              # both of them are open
+    for x in (112, 528): d = np.hypot(xx - x, yy - 92); s.a[d < 56] = hx('1c2444'); s.a[d < 53] = hx('b88c50'); m = d < 42; s.a[m] = ramp(clip((yy - 50) / 84), [(0, '101c44'), (1, '4c5494')])[m]; r = np.random.default_rng(x); [rect(s, int(u), int(v), int(u) + 2, int(v) + 2, 'fff4d0') for u, v in zip(r.uniform(x - 38, x + 38, 16), r.uniform(54, 128, 16)) if np.hypot(u - x, v - 92) < 38]
+    f32(s)
+    for x, who, c, fl in ((124, pj('sit', nod=4), 'lilac', False), (516, pr('sit', nod=4), 'teal', True)):
+        big(s, made(140, 60, lambda q: bed_(q, 3., c), 0, 14, 8), x, 334, 2, fl); big(s, who, x - 34 if not fl else x + 34, 326, 3, fl); big(s, made(140, 60, lambda q: [q.blob((v, 17.4, 1), (12, 8.6, 22), c, new=v == -10) for v in (-10, 4, 20, 36, 46)], 0, 14, 8), x, 332, 2, fl)
+    s.glow(320, 200, 200, 330, 'ffc878', .5); return done(f32(s))
+
+
+def night_kitchen(): s = kitchen(heaven(((0, '0c1030'), (1, '2c3468')), 4, .7).a * .8, .2); s.a *= np.array([.80, .76, .94], np.float32); return f32(s)
+
+
+def saltbox(c, x, z=0, full=True): c.hull((x, 25, z), drum(4, 5, 16, 4.4), 'enamel'); c.hull((x, 29.4, z), drum(.6, 5, 16), 'teal'); full and c.blob((x, 30, z), (4, 2, 4), 'milk')
+
+
+def half_back():
+    """Nobody sees her. She has the salt in her hand and pours half of it back."""
+    s = night_kitchen(); board(s, lambda c: (pot(c, 10), saltbox(c, -12))); f32(s); steam(s, (362, 176)); big(s, riva('rest', 1, handL=(18, 27, 6), handR=(-3, 16, 10), nod=-14), 196, 380, 5); f32(s); yy, xx = grid(); r = np.random.default_rng(2)
+    for i in range(46): t = r.uniform(); x, y = 278 + 4 * np.sin(t * 5) + r.uniform(-3, 3) * (1 + 2 * t), 246 + 28 * t; rect(s, int(x) // 2 * 2, int(y), int(x) // 2 * 2 + 3, int(y) + 3, 'ffffff')
+    s.glow(330, 210, 360, 260, 'ffb868', .4); return done(f32(s))
+
+
+def tastes():
+    """He tastes. And for the first time he does not say at once that it is good."""
+    s = kitchen(heaven(((0, '7cb0dc'), (.6, 'fce0c0'), (1, 'ffd090')), 4, .6).a, .1); t = tau('sit', nod=-14, handR=(12, 30, 9)); seat(s, t, 130, False); seat(s, riva('sit', nod=-4), 520, True); board(s, lambda c: (pot(c, 2), saltbox(c, 16, 2), bowl_(c, -16, crack=True))); f32(s); yy, xx = grid()
+    m = seg(xx, yy, (178, 268), (196, 252)) < 2.4; s.a[m] = hx('d8a868'); m = np.hypot((xx - 200) / 8, (yy - 250) / 5) < 1; s.a[m] = hx('e8b878'); m = np.hypot((xx - 200) / 5, (yy - 249) / 2.6) < 1; s.a[m] = hx('e08c3c'); f32(s); steam(s, (330, 180)); return done(f32(s))
+
+
+def in_the_middle():
+    """The salt in the middle of the table, where both can reach it, and beside it a second bell."""
+    s = Stage(); w = kitchen(heaven(((0, '7cb0dc'), (.6, 'fce0c0'), (1, 'ffd090')), 4, .6).a, .1).a; s.a[:] = np.kron(w[60:300:1, 160:480:1], np.ones((2, 2, 1)))[:480, :640]; s.a *= .8; f32(s)
+    from scipy.ndimage import gaussian_filter; s.a = np.stack([gaussian_filter(s.a[..., i], 4) for i in range(3)], -1); f32(s); yy, xx = grid(); n = noise(480, 640, 5, 2, 9); g = noise(480, 640, 48, 3, 2); m = yy > 250; v = clip((yy - 250) / 230); s.a[m] = ramp(clip(.72 - .5 * v + .24 * (n - .5) + .2 * np.sin(yy / 7 + 5 * g)), [(0, '4c2c2c'), (.5, '9c6444'), (1, 'd8a068')])[m]; rect(s, 0, 248, 640, 253, 'f0c088'); f32(s)
+    def salt(c): c.hull((0, 10, 0), drum(9, 14, 26, 12), 'enamel'); c.hull((0, 20, 0), drum(1.4, 14.6, 26), 'teal'); c.blob((0, 21, 0), (12, 5, 12), 'milk'); c.tube([(3, 24, 3), (16, 36, 6)], [1.2], 'wood'); c.blob((2, 24, 3), (3.4, 2, 3), 'wood')
+    def bell_(ribbon):
+        def f(c):
+            prof = ((0, 10.6), (2, 10.4), (5, 8.4), (10, 7), (14, 5.4), (16.4, 2.6)); [c.hull((0, 3 + a + (b - a) * t, 0), drum(.7, r0 + (r1 - r0) * t, 24), 'brass', new=a == 0 and t == 0) for (a, r0), (b, r1) in zip(prof, prof[1:]) for t in np.linspace(0, 1, 5)[:-1]]
+            c.tube([(0, 19, 0), (0, 32, 0)], [1.6, 2.4], 'wood'); c.blob((0, 33, 0), 2.8, 'wood'); c.hull((0, 20.6, 0), drum(1, 3.4, 14), ribbon); [c.tube([(0, 20.6, 3), (5 * k, 24, 4), (6 * k, 18, 4), (0, 20.6, 3)], [1.1], ribbon) for k in (-1, 1)]
+        return f
+    big(s, made(60, 54, salt, 0, 16, 10), 318, 316, 4); big(s, made(40, 54, bell_('teal'), 0, 16, 10), 452, 322, 4); f32(s)
+    for x, crack in ((96, True), (584, False)): big(s, made(40, 30, lambda c: bowl_(c, 0, crack=crack), 0, 22, -16, k=1.8), x, 414, 4)
+    s.glow(320, 150, 560, 330, 'ffe8b8', .22); return done(f32(s))
+
+
+def no_tin():
+    """The morning. The mat lies where it always lies, and nothing lies on it."""
+    s = front(0, 0, mid=False, morning=True); yy, xx = grid(); rect(s, 214, 24, 426, 292, '4c5478'); rect(s, 220, 30, 420, 292, 'c4ccdc'); m = (np.abs(xx - 320) < 90) & (yy > 40) & (yy < 292); s.a[m] = ramp(clip((yy - 40) / 250), [(0, '90c0e8'), (.6, 'f4e4d0'), (1, 'fff8ec')])[m]; f32(s)
+    c = noise(480, 640, 60, 4, 8); m &= (yy > 214 + 50 * (c - .5)); s.a[m] = hx('fcfcff'); m = (yy >= 292) & (yy < 340) & (np.abs(xx - 320) < 90 + (yy - 292) * .8); s.a[m] = s.a[m] * .62 + hx('fff0d0') * .38; f32(s)
+    m = (yy > 300) & (yy < 326) & (np.abs(xx - 330) < 76 + (yy - 300) * .5); s.a[m] = hx('8c6448'); m = (yy > 303) & (yy < 323) & (np.abs(xx - 330) < 71 + (yy - 300) * .5); s.a[m] = hx('b88858'); m &= (xx // 4 + yy // 4) % 3 == 0; s.a[m] = hx('a07448'); f32(s); big(s, of('emil', 'stand', 0), 478, 334, 4, False); s.glow(320, 150, 330, 330, 'fff4d8', .3); return done(f32(s))
+
+
+def logbook23():
+    def draw(s, pen, loop):                                                                                        # three ships that lie side by side, and the smoke of three stoves that becomes one
+        a = np.linspace(0, 6.3, 25); pen([(104, 236), (112, 212), (164, 208), (186, 226), (178, 244), (116, 246), (104, 236)]); loop(130, 228, 5); loop(150, 226, 5); pen([(220 + 38 * np.cos(t), 206 + 26 * np.sin(t)) for t in a]); loop(208, 204, 5); loop(230, 204, 5); pen([(110, 172), (140, 152), (250, 152), (296, 162), (250, 172), (140, 176), (110, 172)]); [loop(150 + 18 * i, 163, 3.6) for i in range(5)]
+        for x, y in ((132, 208), (222, 180), (200, 152)): pen([(x + (200 - x) * t * t + 5 * np.sin(t * 9), y - (y - 78) * t) for t in np.linspace(0, 1, 14)], '8c98c0', 1.4)
+        pen([(268, 262), (276, 254), (284, 262), (276, 270), (268, 262)], '34b0a8')
+    return book((('Three ships,', 0), ('one breakfast.', 1), ('We are still', 3), ('arguing.', 4)), draw)
+
+
+def three_hats():
+    """Three hats, one on top of the other, and the snow of a whole night on the uppermost."""
+    s = Stage(); yy, xx = grid(); n = noise(480, 640, 90, 4, 3); s.a[:] = ramp(clip(yy / 300), [(0, '3c4c84'), (.6, '8c94c4'), (1, 'e0c8d0')]); hill = 218 + 26 * np.sin(xx / 120 + 1) + 14 * (n - .5); m = yy > hill; s.a[m] = ramp(clip(.95 - (yy - 218) / 190 + .5 * (n - .5)), [(0, '6c7cb4'), (.5, 'b4c4e8'), (1, 'f8fcff')])[m]; f32(s)
+    for i in range(7): x, y = 640 - 50 * i, 262 - 9 * i + 6 * (i % 2); m = np.hypot((xx - x) / (12 - i), (yy - y) / (5 - .4 * i)) < 1; s.a[m] = hx('8c9ccc')                                              # somebody has gone, and only once
+    def hats(c):
+        c.hull((0, 8, 0), drum(1.4, 25, 30), 'hatgreen'); c.hull((0, 17, 0), drum(8, 15.6, 26, 13.6), 'hatgreen'); c.hull((0, 11.4, 0), drum(2, 16.2, 26), 'brass'); c.tube(bezier([(12, 13, 8), (18, 24, 9), (24, 34, 6), (30, 36, 2)], 12), [1.4, 2.6, .5], 'honeyfeather')
+        T = rot('z', 5); o = np.array([-1, 26, 0.]); c.hull(o + T @ np.array([0, 6, 0]), drum(6.4, 15, 26, 14), 'hatpost', R=T); c.hull(o + T @ np.array([0, 13, 0]), drum(1.6, 16.6, 26), 'hatpost', R=T); c.hull(o + T @ np.array([-13, .8, 5]), slab(8, 1.2, 9, .5), 'dark', R=T @ rot('z', 8)); c.hull(o + T @ np.array([-7, 7, 13.4]), slab(4.4, 3, .8, .6), 'brass', R=T)
+        o = np.array([-2, 42, 0.]); c.blob(o + (0, 8, 0), (15.4, 13, 15), 'hatwool'); [c.tube([o + (15.2 * np.cos(a), 1, 15 * np.sin(a)), o + (10.8 * np.cos(a), 14.6, 10.6 * np.sin(a)), o + (2 * np.cos(a), 21, 2 * np.sin(a))], [1.6, 1.4, .8], 'hatwool', new=False) for a in np.linspace(0, 6.283, 17)[:-1]]
+        c.tube([o + (15.8 * np.cos(a), 1.4, 15.4 * np.sin(a)) for a in np.linspace(0, 6.283, 33)], [3.6], 'hatrib'); [c.tube([o + (15.4 * np.cos(a), y, 15 * np.sin(a)) for a in np.linspace(-.6, 3.6, 21)], [1.1], 'hatrib', new=False) for y in (8,)]; c.blob(o + (0, 23.6, 0), (5.4, 5, 5.4), 'hatrib'); c.blob(o + (-1, 26.8, 0), (5.4, 2.4, 5.2), 'milk'); [c.blob(o + (x, y, z), r, 'milk', new=False) for x, y, z, r in ((-8, 17, 6, (6, 2.6, 5)), (6, 18, 6, (6, 2.4, 5)), (0, 19, 8, (5, 2.2, 4)))]
+        [c.blob((x, 10.4, z), (6, 1.8, 4), 'milk') for x, z in ((-19, 8), (19, 9), (-8, 19), (8, 20))]
+    big(s, made(100, 96, hats, 0, 12, 10), 306, 322, 4); f32(s); base = 306 + 8 * np.sin(xx / 31) - 10 * np.exp(-((xx - 306) / 150) ** 4) + 4 * (n - .5); m = (yy > base) & (yy < 372); s.a[m] = ramp(clip(1 - (yy - base) / 80), [(0, 'b4c4e8'), (1, 'ffffff')])[m]; f32(s); r = np.random.default_rng(9); [rect(s, int(x), int(y), int(x) + 3, int(y) + 3, 'ffffff') for x, y in zip(r.uniform(0, 640, 70), r.uniform(0, 330, 70))]; s.glow(306, 170, 420, 330, 'ffe8d8', .16); return done(f32(s))
+
+
+HOME.setdefault('milk', MATS['milk']); MATS |= {'hatgreen': (R('1c4438', '2c6c50', '4c9c6c', '8ccc8c'), .1, .08), 'hatpost': (R('1c2c5c', '2c4c8c', '4c7cc0', '94b8e4'), .1, .08), 'hatwool': (R('7c3c28', 'b06838', 'd8984c', 'f0c880'), 0, .1), 'hatrib': (R('502c34', '7c4438', 'a86444', 'd0946c'), 0, .1), 'honeyfeather': (R('c88c38', 'f0c468', 'fff0b0'), .1, .1)}
+ACT23 = dict(no_end='saal-ohne-ende', folded_hands='gefaltete-haende', bolt_upright='kerzengerade', above_the_table='ueber-dem-tisch', folded_in='tuch-als-serviette', this_far_apart='zwei-freie-stuehle', held_breath='alle-halten-die-luft-an', tables_apart='tische-ruecken', from_below='von-oben-laerm', three_at_night='drei-schiffe-bei-nacht', doors_open='tueren-offen', half_back='die-haelfte-zurueck', tastes='tau-kostet', in_the_middle='salz-in-der-mitte', no_tin='keine-dose', logbook23='logbuch', three_hats='drei-huete')
+SCENES = {21: ACT21, 22: ACT22, 23: ACT23}
