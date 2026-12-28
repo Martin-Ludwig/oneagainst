@@ -23,6 +23,11 @@ func (p *Profile) Scouted(a Area) int {
 // Scoutable reports whether there is something to find in the area.
 func (a Area) Scoutable() bool { return GemOf(a.ID) != nil }
 
+// FirstTin reports whether the first victory in the area brings a pack at once, so that
+// everybody sees what can be found there on the way through the story. The very first area
+// shows how the task of the scouts goes.
+func (a Area) FirstTin() bool { return a.ID != Areas[0].ID }
+
 // canHire reports whether a scout is of use in a and the player can pay.
 func (g *Game) canHire(a Area) bool {
 	return g.Profile.MayEnter(a) && g.Profile.Gold >= ScoutPrice(a)

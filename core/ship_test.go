@@ -73,7 +73,7 @@ func TestAPartIsFoundOnce(t *testing.T) {
 			wait(g, continueAfter+frame)
 			tap(t, g, textContinue)
 		}
-		if _, ok := g.Screen.(*Pack); ok && a.FirstTin {
+		if _, ok := g.Screen.(*Pack); ok && a.FirstTin() {
 			g.Profile.Pack, g.Profile.Loot = nil, ""
 			continue
 		}

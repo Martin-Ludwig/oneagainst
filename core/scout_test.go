@@ -8,6 +8,20 @@ import (
 
 const fire = 1 // an area with seven skills, none of which a new player owns
 
+func TestTheFirstVictoryBringsATin(t *testing.T) {
+	for i, tins := range []bool{false, true, true} {
+		g := NewGame(Options{})
+		beat(t, g, i)
+		if p := &g.Profile; len(p.Pack) > 0 != tins || (p.Scouted(Areas[i]) == 0) != tins {
+			t.Errorf("%s: %d skills, %d steps", Areas[i].Place, len(p.Pack), p.Scouted(Areas[i]))
+		}
+		g.Profile.Pack, g.Profile.Loot = nil, ""
+		if beat(t, g, i); len(g.Profile.Pack) > 0 {
+			t.Errorf("%s: another tin at once", Areas[i].Place)
+		}
+	}
+}
+
 func TestWinningPaysOnlyGoldAndXP(t *testing.T) {
 	g := NewGame(Options{})
 	g.Profile.Skills = append(g.Profile.Skills, "fire_sunfall") // the boss may drop it
@@ -16,9 +30,10 @@ func TestWinningPaysOnlyGoldAndXP(t *testing.T) {
 	if r.Gold != r.Area.Gold*bossGoldFactor || r.XP == 0 {
 		t.Errorf("gold %d, XP %d", r.Gold, r.XP)
 	}
-	if len(g.Profile.Skills) != owned || g.Profile.Scouted(r.Area) != 1 {
-		t.Errorf("%d skills, %d steps; want no new skill and one step", len(g.Profile.Skills), g.Profile.Scouted(r.Area))
+	if len(g.Profile.Skills) != owned {
+		t.Errorf("%d skills, want no new one before the tin is open", len(g.Profile.Skills))
 	}
+	g.Profile.Pack, g.Profile.Loot = nil, "" // that of the first victory
 	tap(t, g, textContinue)
 	wait(g, continueAfter+frame)
 	tap(t, g, textContinue) // past the part of the ship
@@ -28,7 +43,9 @@ func TestWinningPaysOnlyGoldAndXP(t *testing.T) {
 	if _, ok := g.Screen.(*Map); !ok {
 		t.Errorf("screen = %T, want the map after the first victory", g.Screen)
 	}
-	beat(t, g, fire)
+	if beat(t, g, fire); len(g.Profile.Skills) != owned || g.Profile.Scouted(r.Area) != 1 {
+		t.Errorf("%d skills, %d steps; want no new skill and one step", len(g.Profile.Skills), g.Profile.Scouted(r.Area))
+	}
 	tap(t, g, textContinue)
 	if m, ok := g.Screen.(*Menu); !ok || m.Kind != Briefing {
 		t.Errorf("screen = %T, want the area", g.Screen)

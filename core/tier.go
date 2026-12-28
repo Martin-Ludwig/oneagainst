@@ -129,7 +129,7 @@ func (p *Profile) opens(area string) bool {
 }
 
 // Neighbors is the screen of those who live in such an area. They ask for something as long
-// as nobody has done it, and the ants sell one Star Crumb every night.
+// as nobody has done it, and the ants sell a few Star Crumbs every night.
 type Neighbors struct {
 	ButtonList
 	Area   string
@@ -160,8 +160,8 @@ func (a *Neighbors) layout() {
 		return
 	}
 	switch {
-	case p.Day.Sold:
-		sale.Disabled, sale.Why = true, textOneANight
+	case p.Day.Sold >= crumbsANight:
+		sale.Disabled, sale.Why = true, textThreeANight
 	case p.Gold < CrumbPrice:
 		sale.Disabled, sale.Why = true, fmt.Sprintf(textNeedGold, CrumbPrice)
 	}
@@ -179,7 +179,7 @@ func (a *Neighbors) buy() {
 	p := &a.game.Profile
 	p.Gold -= CrumbPrice
 	p.Crumbs++
-	p.Day.Sold = true
+	p.Day.Sold++
 	a.game.save()
 	a.game.tell(fmt.Sprintf(textBoughtOne, TextStarCrumb))
 	a.layout()

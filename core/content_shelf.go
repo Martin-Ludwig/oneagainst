@@ -68,7 +68,7 @@ var warmSailor = kindOf("frost", "frozen_sailor").strong(34)
 
 // shelfAreas lie in Low Tide, see sequels.
 var shelfAreas = []Area{
-	{Set: setByID("shelf"), After: "closing", Rank: 23, Pulls: true, FirstTin: true,
+	{Set: setByID("shelf"), After: "closing", Rank: 23, Pulls: true,
 		Supplies: 9, Stages: 9, Gold: 38, Opening: shelfArrival, Midway: Midway{After: 4, Scene: shelfFound}, Guests: []EnemyKind{warmSailor}, Hails: []string{
 			"Drifter: Just passing through.",
 			"Tau: Have you seen a boat?",

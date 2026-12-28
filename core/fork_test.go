@@ -98,6 +98,7 @@ func TestParcels(t *testing.T) {
 		g := NewGame(Options{})
 		r := atFork(t, g, forked())
 		p := &g.Profile
+		p.Challenges = append(p.Challenges, r.Area.ID+"/"+bossKey) // no tin for the first victory
 		scrap, steps := p.Scrap, 0
 		for r.Outcome == Fighting {
 			level := r.Level

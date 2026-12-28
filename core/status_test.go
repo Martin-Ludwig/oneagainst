@@ -20,8 +20,8 @@ func TestStatusesThatTick(t *testing.T) {
 		{Burn, 3, 5 * time.Second, 12, 0},
 		{Bleed, 3, 2 * time.Second, 4, 1},
 		{Bleed, 3, 5 * time.Second, 6, 0},
-		{Ally, 2, 4 * time.Second, 12, 2},
-		{Ally, 2, 11 * time.Second, 30, 0},
+		{Ally, 2, 4 * time.Second, 16, 2},
+		{Ally, 2, 11 * time.Second, 40, 0},
 	} {
 		hero, foe := duel(0)
 		hero.land(hero.with(moves(give(tt.status, tt.amount))), foe, false)
