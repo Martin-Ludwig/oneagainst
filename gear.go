@@ -148,7 +148,6 @@ func (h *hud) equipment(g *core.Game, e *core.Equipment, view *scene) {
 	}
 
 	piece, s := core.Pieces[e.Slot], p.View(core.SkillByID(e.Loadout()[e.Slot]))
-	light := rl.ColorLerp(hue(s.Color), rl.White, 0.3)
 	box(0, 262, screenWidth, screenHeight-262, with(ink, 0.9))
 	h.text(piece.Name, 16, 267, 4, 0, ivory)
 	trait := piece.Describe(p.Level(e.Slot), p.Tier(e.Slot))
@@ -178,30 +177,7 @@ func (h *hud) equipment(g *core.Game, e *core.Equipment, view *scene) {
 		}
 		h.text(next, 16, 329, 2, 0, good)
 	}
-	h.framed(s, 0, 42, 380, 48, 2, hue(s.Color), rl.White)
-	h.infoSign(20, 404, 11)
-	h.text(s.Name, 80, 351, 3, 0, light)
-	y := h.paragraph(s.Text, 80, 378, 2, 0, 366, rl.White)
-	if k := linkOf(s); k != nil {
-		y = h.paragraph(fmt.Sprintf(core.TextLink, k.Text), 80, y+3, 2, 0, 366, light)
-	}
-	if s.Passive != nil {
-		y = h.paragraph(s.Passive.Text, 80, y+3, 2, 0, 366, light)
-	}
-	if text := leaves(s); text != "" {
-		y = h.paragraph(text, 80, y+3, 2, 0, 366, light)
-	}
-	if gem := p.GemIn(e.Slot); gem != nil {
-		h.stone(gem, 42, max(y+16, 424), 1, rl.White)
-		h.paragraph(gem.Describe(e.Slot), 80, max(y+4, 412), 2, 0, 366, rl.ColorLerp(hue(gem.Color), rl.White, 0.3))
-	} else if p.HasGems() || p.ForSale() != nil {
-		h.stone(nil, 42, max(y+16, 424), 1, rl.White)
-		text := core.TextNoGem
-		if p.ForSale() != nil {
-			text = core.TextStoneWaits
-		}
-		h.paragraph(text, 80, max(y+4, 412), 2, 0, 366, locked)
-	}
+	h.about(s, p, e.Slot, e.Smith)
 	for i, b := range e.Buttons[e.Skills : len(e.Buttons)-2] {
 		if b.Label == core.TextImprove || b.Label == core.TextRaise {
 			h.improve(p, e.Slot, b)
@@ -225,6 +201,81 @@ func (h *hud) equipment(g *core.Game, e *core.Equipment, view *scene) {
 		return
 	}
 	h.selection(e.ButtonList)
+}
+
+// The words about the skill of a piece stand between its trait and the edge of the screen,
+// beside the buttons.
+const (
+	aboutTop  = 378 // the first line, below the name of the skill
+	aboutRise = 26  // so far it moves up if there is much to say
+	aboutFoot = 482
+	aboutWide = 366
+)
+
+// aboutLine is one of the things there are to say.
+type aboutLine struct {
+	text  string
+	color rl.Color
+}
+
+// aboutLines are what there is to say about s, and how high all of it is.
+func aboutLines(s *core.Skill) (all []aboutLine, height float32) {
+	light := rl.ColorLerp(hue(s.Color), rl.White, 0.3)
+	all = []aboutLine{{s.Text, rl.White}}
+	if k := linkOf(s); k != nil {
+		all = append(all, aboutLine{fmt.Sprintf(core.TextLink, k.Text), light})
+	}
+	if s.Passive != nil {
+		all = append(all, aboutLine{s.Passive.Text, light})
+	}
+	if text := leaves(s); text != "" {
+		all = append(all, aboutLine{text, light})
+	}
+	for _, l := range all {
+		height += float32(len(lines(l.text, 2, aboutWide)))*20 + 3
+	}
+	return all, height
+}
+
+// about says what the skill of a piece does, and then its gem if there is room. At the smith
+// the next level of the piece stands above, so nothing moves up and the end is left out.
+func (h *hud) about(s *core.Skill, p *core.Profile, slot int, smith bool) {
+	const gemHigh = 24
+	all, height := aboutLines(s)
+	gem := p.GemIn(slot)
+	socket := gem != nil || p.HasGems() || p.ForSale() != nil
+	rise := float32(aboutRise)
+	if smith {
+		rise = 0
+	}
+	if socket && aboutTop-rise+height+gemHigh > aboutFoot {
+		socket = false
+	} else if socket {
+		height += gemHigh
+	}
+	y := min(aboutTop, max(aboutFoot-height, aboutTop-rise))
+	h.framed(s, 0, 42, y+2, 48, 2, hue(s.Color), rl.White)
+	h.infoSign(20, y+26, 11)
+	h.text(s.Name, 80, y-27, 3, 0, rl.ColorLerp(hue(s.Color), rl.White, 0.3))
+	for _, l := range all {
+		if y+float32(len(lines(l.text, 2, aboutWide)))*20 > aboutFoot {
+			return
+		}
+		y = h.paragraph(l.text, 80, y, 2, 0, aboutWide, l.color) + 3
+	}
+	if !socket {
+		return
+	}
+	text, c := core.TextNoGem, locked
+	switch {
+	case gem != nil:
+		text, c = gem.Describe(slot), rl.ColorLerp(hue(gem.Color), rl.White, 0.3)
+	case p.ForSale() != nil:
+		text = core.TextStoneWaits
+	}
+	y = max(y+1, min(412, aboutFoot-gemHigh))
+	h.stone(gem, 42, max(y+12, 424), 1, rl.White)
+	h.paragraph(text, 80, y, 2, 0, aboutWide, c)
 }
 
 // improve is the button of the smith with the price of the next level.
