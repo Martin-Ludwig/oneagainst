@@ -2047,8 +2047,9 @@ var caseVisits = slices.Concat([]Scene{
 		}},
 		{Key: "plan", Lines: []string{
 			"Tau: On the plan it says that the champion of the Claimant is Another. That's you.",
+			"Riva: Yes. You asked me why I didn't fight you that day.",
 			"Riva: I was supposed to win this world for the Claimant. I had the letter in my pocket for a week.",
-			"Riva: And then I lowered my sword instead.",
+			"Riva: And then I stood in front of you, and I lowered my sword instead.",
 			"Tau: For the hoppers?",
 			"Riva: For the hoppers too.",
 		}},
@@ -2560,7 +2561,8 @@ var (
 			"Ship: I can fly, if nobody leans on the left side. Seven parts are still missing.",
 			"Tau: And Case 400?",
 			"Ship: It has no winner, so it is not over.",
-			"Riva: Fine. I'll get my bowl.",
+			"Tau: Why didn't you fight me that day?",
+			"Riva: I'll tell you, but not tonight. First I'll get my bowl.",
 		}}, {Key: "notice"},
 	})}
 	// unmasking is a part of the ending. Whoever had seen that before it was new sees it
