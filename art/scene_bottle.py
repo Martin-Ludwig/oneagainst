@@ -6,6 +6,7 @@ import functools
 import sys
 import numpy as np
 import scene_low as low
+from minihopper import sits
 from bottle import BOTTLE
 from clock import disc, drum
 from raster import Canvas, bezier, hexc, lerp, rot, slab
@@ -37,7 +38,7 @@ def ship(stage=0, k=1., watch=True, dot=False):
     if stage < 1: c.tube([q(-66, 64, 19), q(60, 73, 19)], [2.6 * s, 1.8 * s], 'ribs'); c.hull(q(44, 74, 19), drum(4 * s, 6 * s, 14, 8 * s), 'planks', R=rot('z', -86))                                                          # the mast lies across the deck, with its nest
     else:
         c.tube([q(14, 60), q(14, 170)], [3 * s, 1.8 * s], 'ribs'); c.hull(q(14, 142), drum(4.4 * s, 8 * s, 16, 10.4 * s), 'planks'); c.tube([q(14 + 10.4 * np.cos(a), 147, 10.4 * np.sin(a)) for a in np.linspace(0, 6.283, 21)], [1.1 * s], 'gold'); c.tube([q(-24, 128), q(50, 128)], [1.7 * s], 'ribs'); c.tube([q(-28, 82), q(56, 82)], [1.8 * s], 'ribs')
-        if watch: c.blob(q(14, 152, 3), (4.4 * s, 5.4 * s, 4 * s), 'firm'); c.blob(q(13, 158.6, 4), (3.8 * s, 3.4 * s, 3.4 * s), 'firm', new=False); [c.tube([q(12 + 3 * d, 161, 5), q(11 + 6 * d, 169, 4)], [.8 * s, .5 * s], 'firm') for d in (-1, 1)]; [c.dot(q(11.4 + 3 * d, 159.4, 8), 1, 2, hexc('181c34')) for d in (0, 1)]                   # the little Hopper keeps watch
+        if watch: sits(c, lambda x, y, z: q(13 + x, 148 + y, 3 + z), .95 * s, 'firm', 'planks')                                                    # the little Hopper keeps watch
     if stage > 1:
         for x in (-62, -48, 62, 76): c.tube([q(14, 138, 2), q(x, 64 - max(0, x - 58) * .3, 12)], [.9 * s], 'twine')
         n = 9

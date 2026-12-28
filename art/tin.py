@@ -94,6 +94,7 @@ def base():
 
 # The lacquer of the lids and what shows at their edge.
 LIDS = {
+    'tallorder': ('143028 1c5040 34805c 60ac7c a0d8a4 e8fce0', R('8c6c54 c0a484 e8d4b4 f8ecd4 fffaf0 ffffff')),
     'lamps': ('181c4c 30387c 5c5ca8 9484c8 ccb4e0 f8ecff', R('5c380c a87418 e4ac40 fcd880 fff0c0 ffffff')),
     'carfour': ('101c40 1c3468 34589c 6488c8 a8c4ec ecf4ff', R('5c380c a87418 dca83c f4d07c fcecb0 ffffff')),
     'carnine': ('0c2838 144c5c 2c7c8c 60b0b4 a4dcd8 f0fffc', R('3c2838 6c4450 a47470 d4a898 f0d4bc ffffff')),
@@ -526,7 +527,14 @@ def two_cups(u, v):
     return 'e4e8fc', [(np.hypot(u / 12, (v + 7.4) / 1.8) < 1, '3c4c88'), (ear(-5, -1), '5c84c4'), (ear(5, 1), 'c88c40'), (cup(-5), '5c84c4'), (cup(5), 'e8b458'), ((np.hypot((u + 5) / 3.4, (v - 1.8) / .8) < 1) | (np.hypot((u - 5) / 3.4, (v - 1.8) / .8) < 1), '7c4424'), (steam | s2, '94a4d8')]
 
 
-STICKERS = {'lamps': two_cups, 'carfour': shoes_off, 'carnine': kept_free, 'bottleneck': still_busy, 'slope': in_a_sock, 'cable': goes_up, 'huts': one_hook, 'slag': a_bell, 'pattern': first_plan, 'cooling': left_on, 'deck': finger_up, 'lecture': corrected, 'corridor': two_halves, 'concord': very_folded, 'table': pass_it, 'gangway': two_bowls, 'avenue': for_everybody, 'bakery': with_soap, 'queue': after_you, 'plot': two_labels, 'hedge': two_necks, 'hall': for_it, 'shelf': moved_out, 'lane': on_the_wire, 'noon': high_noon, 'supper': still_warm, 'post': on_its_way, 'waiting': still_free, 'house': tiptoe, 'fair': top_tent, 'jokes': straight_face, 'picnic': carrier, 'shore': almost_there, 'paint': brushed, 'kitchen': two_loaves, 'crystal': tuned, 'doors': doorway, 'noses': nose, 'july': shade, 'parcel': tentacle, 'mail': asleep, 'freight': barrel, 'square': ruler, 'alley': bucket, 'office': stamped, 'basic': hopper, 'fire': flame, 'wild': paw, 'ritual': bell, 'clockwork': cog, 'neon': bolt, 'shadow': nightcap, 'illusion': mask, 'mesmer': bubble, 'forest': mushroom, 'earth': shovel, 'frost': flake, 'storm': umbrella, '': smile}
+def eleven(u, v):
+    """A very large hand waves, and on its forefinger sits a very small hat."""
+    v = -v; bar = lambda x0, y0, x1, y1, r: np.hypot(u - x0 - np.clip(((u - x0) * (x1 - x0) + (v - y0) * (y1 - y0)) / ((x1 - x0) ** 2 + (y1 - y0) ** 2), 0, 1) * (x1 - x0), v - y0 - np.clip(((u - x0) * (x1 - x0) + (v - y0) * (y1 - y0)) / ((x1 - x0) ** 2 + (y1 - y0) ** 2), 0, 1) * (y1 - y0)) < r
+    hand = (rounded(u, v, 0, -3, 4.8, 4.8, 2.4) > 0) | bar(-3.6, 1, -5.4, 6.4, 1.5) | bar(-1.2, 2, -1.2, 9, 1.5) | bar(1.6, 2, 2.4, 8.2, 1.5) | bar(4, 0, 6, 5.4, 1.4) | bar(-4, -4, -8.4, -.4, 1.5); cuff = rounded(u, v, 0, -10, 5.4, 2.6, .8) > 0; rim = rounded(u, v, 0, -7.8, 6, 1.1, .8) > 0
+    return 'bce0f4', [(hand, 'f0b898'), (cuff, '4c8c5c'), (rim, 'fcf4dc'), (rounded(u, v, -1.2, 10.4, 3.4, .7, .5) > 0, 'e0a030'), (rounded(u, v, -1.2, 11.8, 1.8, 1.4, .6) > 0, 'e0a030'), (bar(-3, -2, 3, -1, .4), 'c88470')]
+
+
+STICKERS = {'tallorder': eleven, 'lamps': two_cups, 'carfour': shoes_off, 'carnine': kept_free, 'bottleneck': still_busy, 'slope': in_a_sock, 'cable': goes_up, 'huts': one_hook, 'slag': a_bell, 'pattern': first_plan, 'cooling': left_on, 'deck': finger_up, 'lecture': corrected, 'corridor': two_halves, 'concord': very_folded, 'table': pass_it, 'gangway': two_bowls, 'avenue': for_everybody, 'bakery': with_soap, 'queue': after_you, 'plot': two_labels, 'hedge': two_necks, 'hall': for_it, 'shelf': moved_out, 'lane': on_the_wire, 'noon': high_noon, 'supper': still_warm, 'post': on_its_way, 'waiting': still_free, 'house': tiptoe, 'fair': top_tent, 'jokes': straight_face, 'picnic': carrier, 'shore': almost_there, 'paint': brushed, 'kitchen': two_loaves, 'crystal': tuned, 'doors': doorway, 'noses': nose, 'july': shade, 'parcel': tentacle, 'mail': asleep, 'freight': barrel, 'square': ruler, 'alley': bucket, 'office': stamped, 'basic': hopper, 'fire': flame, 'wild': paw, 'ritual': bell, 'clockwork': cog, 'neon': bolt, 'shadow': nightcap, 'illusion': mask, 'mesmer': bubble, 'forest': mushroom, 'earth': shovel, 'frost': flake, 'storm': umbrella, '': smile}
 
 
 def lid(name):

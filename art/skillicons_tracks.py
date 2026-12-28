@@ -192,3 +192,64 @@ def f(c):
 def f(c):
     c.bg(B_DEEP, 14, 24, 42, 1.1, rays=11, seed=1207); c.put(rect(29, 34, 40, 45, 1.4), WOOD_, 2); c.put(poly((45, 22), (45, 31), (28, 32), (17, 41), (10, 43), (10, 9), (17, 12), (28, 21)), BRASS, 5); c.put(rect(43, 19, 47.4, 34, 1.4), STEEL, 1.6); c.put(ell(11, 26, 5.4, 17.4), BRASS, 2.2); c.flat(ell(11, 26, 3.2, 14), '3c2408')
     [c.flat(line(p, 2.2), 'e8f8ff') for p in (((4, 15), (0, 12)), ((3, 26), (-2, 26)), ((4, 37), (0, 40)))]
+
+
+# --- the village in the elbow ------------------------------------------------------------------------------------------
+
+B_SKY = ramp('1c4c84 3478b4 60a8d8 98d0ec d0ecf8 fff8e8')
+SKIN_ = ramp('8c4c44 c88470 f0b898 ffdcc0 fff4e4')
+CRUST = ramp('6c3418 a85c24 dc9444 f8c878 fff0c4')
+BUTTER = ramp('c89030 f0c050 fce080 fff4b8 ffffe8')
+WOOL = ramp('1c3c30 2c6044 4c8c5c 80b87c bce0a4')
+DOOR_ = ramp('143c4c 1c6470 3c949c 7cc4c0 c4ece0')
+STONE_ = ramp('3c3c50 646478 9494a0 c0c0c4 ecece8')
+
+
+@icon('tallorder_paddle')
+def f(c):
+    c.bg(B_WARM, 14, 34, 42, 1.1, seed=1301)
+    with at(27, 20, 38): c.put(line([(0, 8), (0, 36)], 5), WOOD_, 2); c.put(blob((-13, -8), (-9, -20), (0, -22), (9, -20), (13, -8), (11, 5), (4, 12), (-4, 12), (-11, 5)), WOOD_, 4); [c.flat(line([(x, -14), (x * .8, 4)], 1.2), '8c5434') for x in (-6, 0, 6)]
+
+
+@icon('tallorder_paddle', 1)
+def f(c):
+    c.bg(B_WARM, 24, 14, 42, 1.1, rays=9, seed=1302)
+    with at(24, 38, 84): c.put(line([(0, 8), (0, 36)], 5), WOOD_, 2); c.put(blob((-8, -10), (-6, -24), (0, -26), (6, -24), (8, -10), (6, 8), (-6, 8)), WOOD_, 3)
+    with at(25, 15, -18): c.put(blob((-15, 3), (-13, -6), (-4, -10), (6, -10), (14, -5), (15, 4), (10, 8), (-10, 8)), CRUST, 4.6); [c.flat(line([(x, -7), (x + 4, 1)], 2.2), 'fff0c4') for x in (-9, -1, 7)]
+    [c.flat(line(p, 2.2), 'fffcd0') for p in (((9, 27), (6, 21)), ((40, 26), (43, 20)))]
+
+
+@icon('tallorder_butter')
+def f(c):
+    c.bg(B_SKY, 24, 30, 42, 1., seed=1303)
+    c.put(blob((8, 40), (7, 22), (4, 13), (12, 7), (24, 9), (36, 7), (44, 13), (41, 22), (40, 40), (24, 42)), CRUST, 3.4); c.put(blob((12, 36), (11, 22), (9, 15), (15, 12), (24, 13.4), (33, 12), (39, 15), (37, 22), (36, 36), (24, 38)), ramp('dcac6c f4d49c fce8c0 fff4dc fffcf0'), 2)
+    c.put(blob((13, 26), (15, 17), (25, 18), (34, 16), (36, 24), (32, 27), (31, 34), (27, 34), (26, 28), (20, 29), (19, 32), (15, 32)), BUTTER, 3)
+
+
+@icon('tallorder_push')
+def f(c):
+    c.bg(B_SKY, 40, 24, 42, 1.1, seed=1304); c.put(rect(35, -2, 52, 50, 4), WOOL, 4); [c.flat(line([(35, y), (52, y)], 1.6), '1c3c30') for y in (9, 22, 35)]
+    for x, y, r in ((22, 9, WOOD_), (13, 19, LIVERY), (24, 28, PLUSH), (12, 38, BRASS), (24, 45, DOOR_)):
+        c.put(line([(-4, y + 3), (x + 2, y)], 7), r, 2.6); c.put(rect(x + 2, y - 5, x + 8, y + 5, 2.4), SKIN_, 1.8); [c.flat(line([(x + 5, y + q), (x + 9, y + q)], .8), 'c88470') for q in (-2, 1.6)]
+
+
+@icon('tallorder_door')
+def f(c):
+    c.bg(B_WARM, 20, 22, 42, 1.1, seed=1305); c.put(rect(6, 3, 34, 39, 2), WOOD_, 2.4); c.flat(rect(10, 7, 30, 39, 1), 'ffe8a0'); c.halo(rect(12, 9, 28, 36, 2), 'fff8d0', 6, .7); c.put(poly((30, 6), (45, 10), (45, 45), (30, 39)), DOOR_, 3); c.put(ell(41.4, 27, 2, 2.2), BRASS, 1); c.put(poly((33, 12), (42, 14.4), (42, 22), (33, 21)), DOOR_, 1.4)
+    c.put(rect(3, 36, 33, 46, 2.4), STONE_, 3); [c.flat(ell(x, 40.4, 1.6, 2), '241c2c') for x in (13, 22)]; c.flat(line([(16, 43.6), (19, 43.6)], 1.2), '241c2c')
+
+
+@icon('tallorder_wave')
+def f(c):
+    c.bg(B_SKY, 24, 24, 42, 1.1, seed=1306)
+    with at(21, 29, 12):
+        [c.put(line(p, 7), SKIN_, 2.6) for p in (((-9, -3), (-12, -20)), ((-3, -6), (-3, -25)), ((4, -6), (6, -23)), ((10, -2), (14, -16)))]; c.put(line([(-11, 7), (-20, -3)], 7), SKIN_, 2.6); c.put(rect(-12, -7, 13, 13, 6), SKIN_, 4.4); c.put(rect(-10, 13, 11, 24, 1), WOOL, 2); c.put(rect(-12, 11, 13, 15.4, 1.6), SNOW, 1.4)
+    for x, y, a, r in ((40, 9, 24, BRASS), (42, 32, -20, PLUSH)):
+        with at(x, y, a): c.put(rect(-8, 1, 8, 3.8, 1), r, 1); c.put(rect(-4.6, -6, 4.6, 2, 1.6), r, 1.8); c.flat(rect(-4.6, -1, 4.6, 1, 0), 'fff4dc')
+    [c.flat(line(p, 2), 'ffffff') for p in (((32, 14), (27, 16)), ((34, 38), (29, 37)))]
+
+
+@icon('tallorder_thumb')
+def f(c):
+    c.bg(B_SKY, 24, 40, 42, 1.1, rays=10, seed=1307); c.put(blob((14, -6), (38, -6), (37, 14), (35, 27), (30, 34), (22, 35), (15, 31), (13, 20)), SKIN_, 7); c.put(blob((18, 17), (24, 14.4), (31, 17), (31, 26), (28, 31.4), (21, 31.4), (17.4, 26)), ramp('d89c84 f4c8a8 ffe4d0 fff4ec ffffff'), 2.4); [c.flat(line([(17, y), (34, y)], 1.4), 'c88470') for y in (4, 8)]
+    c.put(rect(5, 38, 43, 45, 2), WOOL, 2); [c.flat(line(p, 2.4), 'fffcd0') for p in (((9, 34), (4, 29)), ((40, 34), (45, 29)), ((7, 24), (2, 22)), ((42, 24), (47, 22)))]

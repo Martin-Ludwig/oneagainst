@@ -6,6 +6,7 @@ round table stands on the ridge, its lanterns lead down to the ship, and a track
 import numpy as np
 import map as green, ship
 from clock import drum
+from minihopper import sits
 from map import LAND, MATS, W, Map, canvas, curve, done as cut, rgb, rock
 from map_even import shrunk
 from raster import Canvas, crag, hexc, slab
@@ -26,10 +27,10 @@ def cap(c, x, y, z, w, d, h, over=1.4):
 
 
 def hut_(lit=True, yaw=26, s=1., who=False):
-    """A hut on the ridge. who: a frog sits on its roof, and beside him his small case."""
+    """A hut on the ridge. who: the little Hopper sits on its roof, and beside him his small case."""
     c = canvas(46, 48, yaw); c.hull((0, 6 * s, 0), slab(8.4 * s, 6 * s, 6.4 * s), 'h wood'); cap(c, 0, 12 * s, 0, 10.6 * s, 8.6 * s, 7 * s, 1.8); c.tube([(-5 * s, 16 * s, -2), (-5 * s, 22 * s, -2)], [1.7 * s], 'h rock'); c.blob((-5 * s, 22.6 * s, -2), (2.2 * s, 1.2 * s, 2.2 * s), 'h snow')
     c.hull((3.4 * s, 4.2 * s, 6.8 * s), slab(2 * s, 4 * s, .4), 'h dark'); c.hull((-3.4 * s, 6.6 * s, 6.8 * s), slab(2.4 * s, 2.2 * s, .4), 'h lamp' if lit else 'h dark')
-    if who: c.blob((1, 23, 2), (2.8, 2.4, 2.4), 'h leaf'); [c.blob((1 + d, 25.6, 3), 1.2, 'h leaf') for d in (-1.4, 1.4)]; c.hull((6.4, 20.4, 3), slab(2, 1.6, 1), 'h case')
+    if who: sits(c, lambda x, y, z: np.array([1 + x, 20 + y, 2 + z], float), .62, 'h leaf', 'h wood', 'h case', slab)
     return cut(c)
 
 
