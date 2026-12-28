@@ -545,6 +545,13 @@ Unter Options > Prototypes liegt, was ausprobiert werden soll, bevor es seinen P
 - Karte und Felder kommen aus `art/acres.py`, die laufenden Figuren aus `art/walk.py`, die Truhe aus `art/chest.py`, der letzte Gegner aus `art/gavel.py`. Bilder zum Prüfen: `art/shots/roam.js`.
 - **Schwierigkeit** (`go test ./core -run RoamBalance -search -v`, Start-Skills): Durchschnittliche Spieler gewinnen immer und brauchen gut ein Feuer, langsame gewinnen gut jeden vierten Lauf. Gemessene Zeit rund fünf Minuten, echte Spieler brauchen etwa das 2,7-fache.
 
+**Crowd Control und Unfinished Business** (`core/arena.go`, `arena.go`, Texte und Zahlen vor dem Free roam in `core/content.go`). Beide nehmen ein Gebiet, das der Spieler schon geschafft hat, mit dessen Gegnern und Boss (Welten 1 bis 3, `arenaWorlds`). Sie speichern nichts und zahlen nichts, solange sie Prototypen sind.
+
+- **Crowd Control:** drei Wellen zu zwölf Gegnern, dann der Boss. Elf davon sind schwach (18 % HP, 60 % Kraft), der letzte ist ein gewöhnlicher. Schaden, den ein Gegner nicht mehr braucht, trifft den nächsten (`Fighter.spare`), so fallen mehrere mit einem Hieb. Für den Helden ist alles ein Kampf (`Run.whole`): Schild, Folgeeffekte und Kräfte bleiben. In jeder Welle trägt jemand Suppe, die 20 % heilt. Wer als Nächstes kommt, steht klein dahinter (`Run.Waiting`).
+- **Unfinished Business:** Der Boss geht nach jedem Viertel seiner HP (`Enemy.floor`) und kommt mit denselben Wunden wieder, dazwischen 3, 3, 2 und 1 andere Gegner. Erst bringt er ein Schild mit, dann hat er es eilig, zuletzt ist er wütend und kann alles, auch seine Überraschung bei halben HP. Jedes Mal, wenn er geht, bringt das dem Helden ein Level und 15 % HP.
+- **Gemessen** (`go test ./core -run ArenaBalance -search -v`, Start-Skills): Durchschnittliche Spieler gewinnen auf Easy immer, auf Normal meist (am schwersten: Neon Alley mit 9 von 24 in der Menge, Silent Lake mit 11 von 24 gegen den Boss). Reine Kampfzeit 1:20 bis 2:15 und 1:05 bis 1:40.
+- **Schnittstelle:** Alles, was länger ist als ein Kampf (Free roam, Boss Rush, diese Modi), ist ein `venture` (`core/venture.go`). Es sagt, wer als Nächstes kommt, was ein gefallener Gegner bringt und wohin es danach geht. `core/run.go` braucht für einen neuen Modus keine eigenen Haken.
+
 ## Später
 
 - Karten beim Levelaufstieg, Talente.

@@ -19,6 +19,7 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	view.visit(r.Area.Set)
 	view.beside, view.crate, view.slosh = r.Ring, r.Lid, r.Enemy.Slosh
 	view.drifted = r.Road != nil && r.Road.Drifted
+	view.waiting, view.leaves = r.Waiting(), r.Leaves
 	view.still, view.nap = r.Paused, r.Enemy.Asleep > 0 || r.Enemy.Dozes > 0 || r.Hall != nil && r.Hall.Tired
 	view.freed = g.Profile.Beaten(r.Area.Set)
 	view.form, view.pose = formOf(r), poseOf(r)
@@ -118,6 +119,7 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 		return
 	}
 	h.pause(0.6)
+	h.before(r)
 
 	// The way to the boss and the names show only while nothing else happens.
 	show := smooth(float32(r.Intro) / float32(400*time.Millisecond))
@@ -284,7 +286,7 @@ func (h *hud) duel(view *scene, hero, foe *core.Fighter, overtime int, names boo
 	if low(hero) && hero.Alive() {
 		h.danger()
 	}
-	if foe.Alive() {
+	if foe.Alive() && !view.leaves {
 		d := view.dial()
 		if hero.Drift > 0 {
 			h.slack(d, hero)

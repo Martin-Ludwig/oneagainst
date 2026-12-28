@@ -170,7 +170,7 @@ func TestRushRules(t *testing.T) {
 	}
 
 	m.Beaten, m.Time = len(m.Bosses)-1, time.Minute
-	m.after(&Run{Outcome: Won, Hero: r.Hero})
+	m.over(&Run{Outcome: Won, Hero: r.Hero})
 	if p.BestRush(w, m.Rule) != time.Minute || p.BestRush(w, &RushRules[0]) != 0 || p.Gold < RushGold {
 		t.Errorf("best times: %v", p.Rushes)
 	}

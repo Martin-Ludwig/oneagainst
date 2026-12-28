@@ -42,6 +42,8 @@ type Run struct {
 	Lid    *Lid    // on the crate, nil anywhere but in the finale on the market
 	Hall   *Hall   // the audience, nil anywhere but in the opera at night
 
+	Leaves bool // the foe walks away and comes back later, see feud
+
 	Pull *Pull // the current, nil anywhere but on the sea floor
 
 	theirs *Post // what the foes have sent, nil anywhere but where everything lands twice
@@ -70,8 +72,8 @@ type Run struct {
 	aside    *Enemy      // the boss, while its little ones fight
 	little   []EnemyKind // those that still come
 	part     *Part       // of the ship, if this run brought it back
-	roam     *Roam       // the trip over the free map that this fight belongs to
-	rush     *Rush       // the same for a row of bosses
+	whole    bool        // all its foes are one fight: what works on the hero stays from one to the next
+	venture  venture     // what this fight is a part of, nil for a trip into an area
 
 	// What the forks need, see next.
 	held    int      // the skill that was selected before
@@ -172,13 +174,20 @@ func (r *Run) open() {
 
 func (r *Run) nextStage() {
 	r.Stage++
-	foe := r.opponent()
-	r.Enemy = newEnemy(foe, r.Stage, r.roam == nil && r.Stage == r.Area.Stages)
-	if r.game.Profile.addFoe(foe.ID) {
+	var id string
+	if r.venture != nil {
+		id, r.Enemy = r.venture.foe(r)
+	} else {
+		k := r.opponent()
+		id, r.Enemy = k.ID, newEnemy(k, r.Stage, r.Stage == r.Area.Stages)
+	}
+	if r.game.Profile.addFoe(id) {
 		r.game.save()
 	}
 	r.meet()
-	r.Hero.begin(&r.Enemy.Fighter)
+	if r.Leaves = false; !r.whole || r.Stage == 1 {
+		r.Hero.begin(&r.Enemy.Fighter)
+	}
 	r.Enemy.begin(&r.Hero)
 	r.Intro, r.Moment = introShown, Moment{}
 	r.speak()
@@ -214,10 +223,6 @@ func (r *Run) meet() {
 func (r *Run) Between() bool {
 	return r.pause > 0
 }
-
-// Passes reports whether the fight is a part of something longer, the free roam or a boss
-// rush. It brings nothing by itself, and goes on by itself.
-func (r *Run) Passes() bool { return r.roam != nil || r.rush != nil }
 
 // Fleeing reports whether the run asks if the player wants to give up.
 func (r *Run) Fleeing() bool {
@@ -255,6 +260,10 @@ func (r *Run) layout() {
 			{Label: textContinue, Area: Rect{0, 72, 640, 408}, Disabled: r.Words.Age < slideAfter, Do: r.hear},
 			{Label: TextSkip, Area: Rect{528, 0, 112, 72}, Disabled: r.Words.Age < slideAfter, Do: r.skip},
 		}
+		return
+	}
+	if r.Asking() {
+		r.Buttons, r.Skills = r.venture.asks(r), 0
 		return
 	}
 	switch t := r.Enemy.Trail; {
@@ -330,12 +339,8 @@ func (r *Run) flee() {
 // first victory over the boss it is the map, where the story goes on. What the run
 // brought is shown first.
 func (r *Run) leave() {
-	if r.roam != nil {
-		r.roam.back(r)
-		return
-	}
-	if r.rush != nil {
-		r.rush.after(r)
+	if r.venture != nil {
+		r.venture.over(r)
 		return
 	}
 	g := r.game
@@ -391,6 +396,13 @@ func (r *Run) Update(in Input, dt time.Duration) {
 	}
 	if r.Forking() && !r.Paused {
 		r.choose(in, dt)
+		return
+	}
+	if r.Asking() && !in.Pause {
+		r.press(in)
+		if r.game.Screen == Screen(r) {
+			r.layout()
+		}
 		return
 	}
 	paused := r.Paused
@@ -523,6 +535,9 @@ func (r *Run) advance(dt time.Duration) {
 		r.cheer(dt)
 	}
 
+	if r.venture != nil {
+		r.venture.act(r, dt)
+	}
 	r.react(low, dt)
 	switch {
 	case !hero.Alive():
@@ -538,7 +553,9 @@ func (r *Run) advance(dt time.Duration) {
 	case !enemy.Alive() && r.aside != nil: // the fight goes on
 		r.pause = littlePause
 	case !enemy.Alive():
-		hero.rest()
+		if !r.whole {
+			hero.rest()
+		}
 		r.cleared()
 	case len(enemy.little) > 0 && enemy.halved():
 		r.callLittle()
@@ -549,12 +566,8 @@ func (r *Run) advance(dt time.Duration) {
 		enemy.mirrors, hero.Mirrored = false, true
 		r.say(textMirrored)
 	}
-	if r.roam != nil && r.Outcome == Fighting && r.roam.halted(r) {
-		r.roam.beat(r)
-		r.Outcome = Won
-	}
-	if r.rush != nil {
-		r.rush.watch(r)
+	if r.venture != nil {
+		r.venture.watch(r)
 	}
 	r.watch(!enemy.Alive() && r.aside == nil)
 	if r.Outcome == Fighting {
@@ -564,18 +577,13 @@ func (r *Run) advance(dt time.Duration) {
 
 // cleared rewards a fallen enemy and moves on, or ends the run after the boss.
 func (r *Run) cleared() {
-	if r.rush != nil {
-		r.pause, r.Outcome = 0, Won
-		return
-	}
-	r.game.Profile.Aided = ""
-	if r.roam != nil {
-		r.roam.beat(r)
-		if r.pause = stagePause; r.Stage == r.Area.Stages {
-			r.pause, r.Outcome = 0, Won
+	if r.venture != nil {
+		if r.pause = r.venture.fell(r); r.pause == 0 {
+			r.Outcome = Won
 		}
 		return
 	}
+	r.game.Profile.Aided = ""
 	if r.Hero.Deeds.Hurt == r.hurt {
 		r.flawless++
 	}

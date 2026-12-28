@@ -379,6 +379,7 @@ var evenVisits = []Scene{
 var (
 	evenArrival = Scene{Key: "evenfield", Slides: []Slide{
 		{Key: "even_side_by_side", Lines: []string{
+			"Ship: There is another ship beside us, and she has parked very politely.",
 			"Agreeable: You look well, sister. A little square.",
 			"Ship: I do not have a sister.",
 			"Ship: And it is not square. It is roomy.",
@@ -488,9 +489,9 @@ var (
 var evenAct = Act{
 	World: evenfield,
 	Gems: []Gem{
-		{Set: setByID("plot"), Stone: "Peridot", Talk: "Grown on the side nobody mows.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
-		{Set: setByID("hedge"), Stone: "Ametrine", Talk: "Two colours for the price of one.", Text: "%d shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 2, To: bySelf}},
-		{Set: setByID("hall"), Stone: "Howlite", Talk: "Goes with everything, that one.", Text: "Regen for %d second", Effect: Effect{Do: doApply, Status: Regen, Amount: 1, To: bySelf}},
+		{Set: setByID("plot"), Stone: "Peridot", Talk: "It grew on the side that nobody mows.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
+		{Set: setByID("hedge"), Stone: "Ametrine", Talk: "Two colours for the price of one.", Text: "%d Shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 2, To: bySelf}},
+		{Set: setByID("hall"), Stone: "Howlite", Talk: "That one goes with everything.", Text: "Regen for %d second", Effect: Effect{Do: doApply, Status: Regen, Amount: 1, To: bySelf}},
 	},
 	Tins: map[string]string{
 		"plot":  "Both neighbours insisted that I take it.",
