@@ -105,7 +105,7 @@ var nodSkills = []*Skill{
 }
 
 // theNod agreed before anybody came in.
-var theNod = EnemyKind{ID: "the_nod", Name: "The Nod", HP: 230, Power: 47, Pause: 450 * time.Millisecond, own: nodSkills, nods: true}
+var theNod = EnemyKind{ID: "the_nod", Name: "The Nod", HP: 230, Power: 54, Pause: 450 * time.Millisecond, own: nodSkills, nods: true}
 
 func init() {
 	topiary, twins, speaker := &setByID("plot").Boss, &setByID("hedge").Boss, &setByID("hall").Boss

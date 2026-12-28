@@ -20,6 +20,7 @@ type strength struct {
 	heavy, heavyAtFirst int // for big moves, the second one in the first area
 	power, step         int // for everything, reached in steps from area to area
 	later               int // more for every area after laterAfter, because the hero finds better skills and gems
+	finale              int // more in a finale, where the hero comes fresh and fights only once
 }
 
 // weigh makes a new enemy as strong as the difficulty wants it. The first areas are gentle.
@@ -39,6 +40,12 @@ func (r *Run) weigh() {
 		more = min(i*s.step, s.power)
 	}
 	more += s.later * max(max(i, at(r.Area.After))-laterAfter, 0) // a finale comes after an area
+	if r.Area.Duel {
+		more += s.finale
+		if r.Area.ID == firstLight.ID { // nobody has fought alone like that before
+			more -= s.finale / 2
+		}
+	}
 	e.Power += (e.Power*more + 50) / 100
 }
 

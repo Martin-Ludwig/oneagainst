@@ -3979,7 +3979,7 @@
      "id": "empty_shell",
      "name": "Empty Shell",
      "hp": 125,
-     "power": 35,
+     "power": 31,
      "pauseMs": 700,
      "skills": [
       "basic_blade",
@@ -4230,7 +4230,7 @@
      "id": "raised_hand",
      "name": "Raised Hand",
      "hp": 125,
-     "power": 31,
+     "power": 27,
      "pauseMs": 550,
      "skills": [
       "basic_jab",
