@@ -23,7 +23,7 @@ from threeships import SHIPS, coin
 MATS = SHELF | HOME | white.MATS | plank.MATS | SHIPS | sc.low.SEA
 HF, PF = hero.frames() | hero.stills(), partner.frames() | partner.stills()
 pick = lambda F, k, i: F[k] if isinstance(F[k], dict) else F[k][min(i, len(F[k]) - 1)]
-TAU, RIVA = hero.draw_rope, partner.draw_band                                                                       # the clothes of the two
+TAU, RIVA = hero.draw_scorch, partner.draw_band                                                                       # the clothes of the two
 
 
 def tau(pose='rest', i=1, look=None, **kw): return (look or TAU)(pick(HF, pose, i) | dict(sheathed=True, bare=True) | kw)[0], hero.OX, hero.H - hero.OY

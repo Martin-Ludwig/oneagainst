@@ -424,11 +424,11 @@ def draw_dipper(p, **kw): return rig.render(p | WORN | dict(dipper=True, glove=T
 def draw_smock(p, **kw): return draw_dipper(p, smock=True, cloth='back', **kw)
 def draw_scorch(p, **kw): return draw_dipper(p, scorch=True, **kw)
 # At the table of everybody he wears what the coat check had left, and his red cloth is a napkin until he takes it back.
-TABLE = MOOR | {'coat': (R('241438', '3c2458', '5c3c80', '8460a8', 'b494d0'), .25, .05), 'satin': (R('4c3868', '8468a0', 'bca4d4', 'f0e4fc'), .6, .1), 'tie': (R('0c4450', '18747c', '34b0a8', '90ecd4'), .3, .1), 'towel': (R('a898b8', 'dcd0e4', 'fcf8ff', 'ffffff'), 0, .1), 'broth': (R('a84c28', 'e08c3c', 'f8c468', 'fff0b0'), .6, .1)}
+TABLE = CAST | {'coat': (R('241438', '3c2458', '5c3c80', '8460a8', 'b494d0'), .25, .05), 'satin': (R('4c3868', '8468a0', 'bca4d4', 'f0e4fc'), .6, .1), 'tie': (R('0c4450', '18747c', '34b0a8', '90ecd4'), .3, .1), 'towel': (R('a898b8', 'dcd0e4', 'fcf8ff', 'ffffff'), 0, .1), 'broth': (R('a84c28', 'e08c3c', 'f8c468', 'fff0b0'), .6, .1)}
 def draw_napkin(p, **kw): return rig.render(p | dict(dinner=True, glove=True, stamp=True, cloth='napkin') | (dict(spoon=True) | kw), BUILD, TABLE, dress)
 def draw_dinner(p, **kw): return rig.render(p | dict(dinner=True, glove=True, stamp=True, cloth='half') | (dict(spoon=True) | kw), BUILD, TABLE, dress)
 def draw_towel(p, **kw): return draw_spoon(p, towel=True, **kw)          # after the dinner
-def draw_spoon(p, **kw): return rig.render(p | WORN | dict(spoon=True, glove=True, apron=True, rope=True) | kw, BUILD, TABLE | {'coat': MOOR['coat']}, dress)
+def draw_spoon(p, **kw): return rig.render(p | WORN | dict(spoon=True, glove=True, apron=True, rope=True, scorch=True) | kw, BUILD, TABLE | {'coat': MOOR['coat']}, dress)
 # In the white ship he sits in a bathrobe, his coat hangs on a hook. It is the same one that Riva has, only larger.
 GUEST = EVEN | {'coat': (R('9c98b4', 'ccc8d4', 'f0ece4', 'fffcf4', 'ffffff'), 0, .12), 'lining': (R('b4a8b8', 'e4dcd8', 'fffaf0', 'ffffff'), 0, .2), 'grip': (R('5c5490', '8c80bc', 'c0b4e0', 'ece4fc'), .1, .1)}
 def draw_robe(p): return rig.render(p | dict(long=True, cloth='half', robe=True), BUILD, GUEST, dress)
