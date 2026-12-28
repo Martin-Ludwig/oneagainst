@@ -99,6 +99,9 @@ func (p *Profile) beaten(area string) bool {
 // Beaten reports whether an area was won once.
 func (p *Profile) Beaten(a *Set) bool { return p.beaten(a.ID) }
 
+// Passed reports whether an area was won or a scene was told, by its key.
+func (p *Profile) Passed(key string) bool { return p.beaten(key) || p.has(key) }
+
 // Freed counts the areas of a world that were won once, with its finale.
 func (p *Profile) Freed(w *World) int {
 	n := 0
@@ -180,15 +183,16 @@ func (p *Profile) next(w *World) *Spot {
 		}
 		return &w.Spots[0]
 	}
-	if s := p.sequel(); s != nil && s.World == w.ID && p.reached(s.area()) && !p.beaten(s.Area) {
-		return w.spot(s.Area)
+	if s := p.sequel(); s != nil && s.World == w.ID && p.reached(s.area()) && !p.beaten(s.last()) {
+		area, _ := s.next(p)
+		return w.spot(area)
 	}
 	if p.shutAhead(w) != nil {
 		open := p.areas(w)
 		return w.spot(open[len(open)-1].ID)
 	}
 	if p.won(w) {
-		if ahead := p.Ahead(); ahead != nil && w.follows(ahead) {
+		if ahead := p.Ahead(); ahead != nil && (w.follows(ahead) || p.MayFly(ahead)) { // also on the map of an old world
 			return &w.Spots[0]
 		}
 		if w.Finale.Set != nil {
@@ -299,6 +303,17 @@ func (g *Game) showMap(key string) {
 	g.Screen = m
 }
 
+// onward reports whether the story goes on somewhere else in the world of an area than when
+// the player looked at its map: the host waits with thanks, or the rank is high enough.
+func (g *Game) onward(a Area) bool {
+	w := WorldOf(a)
+	if g.Profile.HostDone(w) {
+		return true
+	}
+	next := g.Profile.next(w)
+	return g.next != "" && next != nil && next.Key != g.next
+}
+
 func (m *Map) index(key string) int {
 	return slices.IndexFunc(m.Spots, func(s *Spot) bool { return s.Key == key })
 }
@@ -406,7 +421,7 @@ func (m *Map) Sight() string {
 		return s.Stop.Hint
 	case m.Turned > 0:
 		return m.more(s)[m.Turned-1]
-	case s.Stop.Asks != nil:
+	case s.Stop.Asks != nil && len(s.Stop.Asks.Choices) > 0:
 		return fmt.Sprintf(textSender, s.Stop.Asks.chosen(&m.game.Profile))
 	}
 	return s.Stop.Text

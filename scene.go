@@ -53,19 +53,24 @@ type scene struct {
 	hero, foe actor
 	pair      pair
 	greeting  core.Shake
-	beside    *core.Ring   // who stands beside the fight, maybe nobody
-	crate     *core.Lid    // stands between them, maybe not
-	boss      bool         // stands there now
-	sour      bool         // the foe was annoyed in the last frame
-	fallen    float32      // how far a foe is that falls over in the middle of it, or that goes into his house
-	nodder    *core.Nodder // the neighbours help against him, maybe nobody does
-	voting    bool         // all hands behind the foe are up
-	sand      *core.Sand   // what is built there, nil if nobody builds
-	again     bool         // they have been here before
-	drifted   bool         // the foe comes from the harder road of a fork
-	tea       *core.House  // the one that may spill it, nil if nothing falls here
-	tilt      float32      // how far the room leans, 1 is towards the heroes and -1 away from them
-	decor     rl.Texture2D // what hangs in it
+	siege     *core.Siege      // the village behind the wall is attacked, nil most of the time
+	waiting   []core.EnemyKind // stand in line behind the foe
+	leaves    bool             // the foe walks away and comes back later
+	beside    *core.Ring       // who stands beside the fight, maybe nobody
+	crate     *core.Lid        // stands between them, maybe not
+	boss      bool             // stands there now
+	sour      bool             // the foe was annoyed in the last frame
+	fallen    float32          // how far a foe is that falls over in the middle of it, or that goes into his house
+	nodder    *core.Nodder     // the neighbours help against him, maybe nobody does
+	fight     int              // the number of the fight on the way
+	far       string           // the sky that a trick asks for, see scenery.fars
+	voting    bool             // all hands behind the foe are up
+	sand      *core.Sand       // what is built there, nil if nobody builds
+	again     bool             // they have been here before
+	drifted   bool             // the foe comes from the harder road of a fork
+	tea       *core.House      // the one that may spill it, nil if nothing falls here
+	tilt      float32          // how far the room leans, 1 is towards the heroes and -1 away from them
+	decor     rl.Texture2D     // what hangs in it
 	moment    core.Moment
 	stage     int
 	pull      *core.Pull    // of the sea floor, maybe nil
@@ -91,14 +96,17 @@ type scene struct {
 
 // layers are the pictures of a scenery.
 type layers struct {
-	votes                                    rl.Texture2D  // the sky while everybody raises a hand
-	far, home, mid, ground, near, rays, lava rl.Texture2D  // home is the sky of a place that was freed
-	twice                                    rl.Texture2D  // the ground with the trail of the heroes on it as well
-	rough, blades                            rl.Texture2D  // the ground of the harder road, and what grows in front of the fighters
-	blue                                     rl.Texture2D  // a second sky
-	cloud                                    rl.Texture2D  // what giggles in the sky until the boss comes
-	lowMid, lowGround                        rl.Texture2D  // while the grass lies down
-	seen                                     time.Duration // when they were drawn last
+	votes                                    rl.Texture2D            // the sky while everybody raises a hand
+	fars                                     map[string]rl.Texture2D // see scenery.fars
+	closer                                   [2]rl.Texture2D         // the sky with what one walks to, see scenery.nears
+	far, home, mid, ground, near, rays, lava rl.Texture2D            // home is the sky of a place that was freed
+	twice                                    rl.Texture2D            // the ground with the trail of the heroes on it as well
+	rough, blades                            rl.Texture2D            // the ground of the harder road, and what grows in front of the fighters
+	blue                                     rl.Texture2D            // a second sky
+	cloud                                    rl.Texture2D            // what giggles in the sky until the boss comes
+	lowMid, lowGround                        rl.Texture2D            // while the grass lies down
+	wall, folk                               rl.Texture2D            // from which people help, and those people
+	seen                                     time.Duration           // when they were drawn last
 }
 
 // actor is what the scene remembers about a fighter between two frames.
@@ -205,6 +213,12 @@ func (s *scene) figure(name string) *figure {
 	if f := s.figures[name]; f != nil {
 		return f
 	}
+	pictures := []string{name, name + "_light"} // of a guest from another area
+	if have(pictures...) {
+		s.figures[name] = loadFigure(name)
+		return s.figures[name]
+	}
+	fetch(pictures)
 	if s.figures["hopper"] == nil {
 		s.figures["hopper"] = loadFigure("hopper")
 	}
@@ -249,6 +263,10 @@ func (s *scene) layersOf(place *scenery) *layers {
 			return loadTexture(place.layers+"_"+layer, rl.FilterBilinear)
 		}
 		l = &layers{far: load("far"), mid: load("mid"), ground: load("ground"), near: load("near"), rays: load("rays")}
+		l.fars = map[string]rl.Texture2D{}
+		for _, name := range place.fars {
+			l.fars[name] = loadTexture(place.layers+"_"+name+"_far", rl.FilterPoint)
+		}
 		if place.lava[1] > 0 {
 			l.lava = load("lava")
 		}
@@ -271,8 +289,16 @@ func (s *scene) layersOf(place *scenery) *layers {
 			l.lowMid = loadTexture(place.layers+"_low_mid", rl.FilterPoint)
 			l.lowGround = loadTexture(place.layers+"_pull_ground", rl.FilterBilinear)
 		}
+		if place.wall != "" {
+			l.wall, l.folk = loadTexture(place.wall, rl.FilterPoint), loadTexture(place.layers+"_folk", rl.FilterPoint)
+		}
 		if place.votes {
 			l.votes = loadTexture(place.layers+"_votes_far", rl.FilterPoint)
+		}
+		if place.nears {
+			for i, name := range place.closer() {
+				l.closer[i] = loadTexture(name, rl.FilterPoint)
+			}
 		}
 		if place.freed {
 			l.home = loadTexture(place.layers+"_home_far", rl.FilterPoint)
@@ -299,7 +325,7 @@ func (s *scene) forget(after time.Duration) {
 		if slices.Contains(rooms, name) || s.now-l.seen < after {
 			continue
 		}
-		for _, t := range [...]rl.Texture2D{l.far, l.votes, l.home, l.mid, l.ground, l.near, l.rays, l.lava, l.rough, l.cloud, l.blades, l.blue, l.twice, l.lowMid, l.lowGround} {
+		for _, t := range [...]rl.Texture2D{l.far, l.votes, l.home, l.mid, l.ground, l.near, l.rays, l.lava, l.rough, l.cloud, l.blades, l.blue, l.twice, l.lowMid, l.lowGround, l.wall, l.folk} {
 			if t.ID > 0 {
 				rl.UnloadTexture(t)
 			}
@@ -342,6 +368,9 @@ func (s *scene) follow(hero, foe *core.Fighter, stage int) {
 		s.stage, s.fights = stage, foe
 		s.foe = actor{fig: s.figure(l.figure), tint: l.tint, ring: ringOf(l.figure), home: foeX, dir: -1, hp: 1, x: 190, flowers: 10}
 		s.morning, s.tide, s.lean = 1, borders[0], 0
+	}
+	if s.leaves {
+		s.foe.home += 230 * dt
 	}
 	s.changePlaces(hero, dt)
 	if w := s.slosh; w != nil {
@@ -657,7 +686,7 @@ func (s *scene) picture(a *actor, f, foe *core.Fighter) frame {
 			return at(anim, float32(f.Last.Age)/float32(whole))
 		}
 	}
-	if a == &s.foe && (s.pose == "air" || s.pose == "edge" || s.pose == "buried" || s.pose == "off" || strings.HasPrefix(s.pose, "under_")) && fig.anims[s.pose] != nil { // whatever hit it
+	if a == &s.foe && (s.pose == "air" || s.pose == "edge" || s.pose == "buried" || s.pose == "off" || s.pose == "shock" || strings.HasPrefix(s.pose, "under_")) && fig.anims[s.pose] != nil { // whatever hit it
 		return loop(fig.anims[s.pose], s.now, 130*time.Millisecond)
 	}
 	if foe.Last.Reached() {

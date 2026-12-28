@@ -68,9 +68,31 @@ func (f *Fighter) read(m *Move, foe *Fighter, early bool) []todo {
 		add(m.Link.Effects)
 	}
 	if f.follows(f.Waiting, m, foe, early) {
+		n := len(list)
 		add(f.Waiting.Follow.Effects)
+		if more := f.edge(noEdge, func(e Edges) int { return e.Follow }); more != 0 {
+			for i := range list[n:] {
+				t := &list[n+i]
+				t.Amount, t.more = t.Amount*(100+more)/100, t.more*(100+more)/100
+			}
+		}
 	}
 	return list
+}
+
+// damage is what the effect does, multiplied with factor.
+func (t todo) damage(factor float64) int {
+	return int(float64(t.Amount*max(t.Hits, 1)+t.more)*factor + 0.5)
+}
+
+// raw is the damage of a whole move before any trick.
+func raw(list []todo, factor float64) (damage int) {
+	for _, t := range list {
+		if t.Do == doDamage {
+			damage += t.damage(factor)
+		}
+	}
+	return damage
 }
 
 // linked reports whether the status is there that m has a link with.
@@ -100,6 +122,8 @@ func (f *Fighter) leave(m *Move, missed bool) {
 func (f *Fighter) land(i int, foe *Fighter, early bool) {
 	chain := &f.Chains[i]
 	m := chain.Next()
+	skilled := !f.Tireless || i > 0
+	gap := skilled && foe.gapes()
 	chosen := !f.Tireless || i > 0 || early // and not only the basic attack that goes on by itself
 	list, factor := f.read(m, foe, early), f.factor(foe)*f.force(m)
 	low := f.low()
@@ -107,7 +131,7 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 		factor = factor * (100 + tideHeavy) / 100
 	}
 	repeated, share := false, 100
-	if !f.Tireless || i > 0 { // the rules on the floor are for what one chooses to do
+	if skilled { // the rules on the floor are for what one chooses to do
 		repeated = f.repeats(*chain)
 		chain.repeated, f.before = repeated, m.Skill
 		share = f.stamped(m, repeated)
@@ -115,7 +139,7 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 	factor = factor * float64(share) / 100
 	praise := f.praised(m)
 	factor = factor * float64(100+praise) / 100
-	l := Landing{Move: m, Hers: f.Hers(m), Early: early, Heavy: m.Big && low, Share: share, Parries: early && f.parry(foe)}
+	l := Landing{Move: m, Hers: f.Hers(m), Early: early, Heavy: m.Big && low, Share: share, Parries: early && !gap && f.parry(foe)}
 	if f.follows(f.Waiting, m, foe, early) {
 		l.Followed = f.Waiting
 	}
@@ -123,6 +147,7 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 		l.Linked = m.Link.If.Status
 	}
 
+	blow := Blow{Index: i, Move: m, Pressed: !f.Tireless || i > 0, Early: early, Hers: l.Hers, Theirs: len(f.Tricks) > 0, Parried: m.Big && f.Weight > 0 && f.Parried}
 	aims := false
 	for _, t := range list {
 		aims = aims || t.aims()
@@ -140,11 +165,19 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 		l.Missed = true
 	case foe.mimics && repeated && f.ruled(NoRepeats):
 		l.Missed, l.Bounced = true, true
+	case f.slips(blow, foe):
+		l.Missed = true
 	}
 
 	f.Energy = addEnergy(f.Energy, f.Price(m))
 	healed, shielded := 0, 0
 	hit, broke, slowed := false, false, foe.Has(Slow) > 0
+	blow.Raw = raw(list, factor)
+	left, weighed := blow.Raw, 0
+	if blow.Raw > 0 && !l.Missed {
+		blow.Damage = blow.Raw
+		weighed = f.weighed(blow, foe)
+	}
 	for _, t := range list {
 		if t.aims() && l.Missed {
 			continue
@@ -152,7 +185,11 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 		switch t.Do {
 		case doDamage:
 			hit = true
-			damage := int(float64(t.Amount*max(t.Hits, 1)+t.more)*factor + 0.5)
+			damage := 0 // its share of what the tricks have left of the whole move
+			if part := t.damage(factor); left > 0 {
+				damage = weighed * part / left
+				left, weighed = left-part, weighed-damage
+			}
 			l.Damage += damage
 			whole := foe.layers()
 			if foe.Sand != nil {
@@ -211,6 +248,7 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 	f.Last = l
 	f.takeTurns(i, m)
 	f.sparkle(i, foe, l.Missed)
+	f.Manners.bow()
 	if f.Oven != nil && m.Skill.Vents {
 		f.Oven.vent()
 	}
@@ -239,8 +277,13 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 		foe.Hedge.feel(m, l.Damage)
 		foe.Sweater.feel(m, l.Damage, broke && foe.Lost.Move.Big)
 		foe.Votes.feel(m, early, l.Damage, foe.Voting() || broke && foe.Lost.Move.Skill == motionCarried)
-		if !f.Tireless || i > 0 {
+		if skilled {
 			foe.Nodder.hear(i, begun)
+			foe.Manners.feel(gap)
+		}
+		if len(f.against) > 0 || len(f.Tricks) > 0 {
+			blow.Damage, blow.Stopped = l.Damage, broke
+			f.blows = append(f.blows, blow)
 		}
 		d.Costly += one(m.Energy < 0)
 		if aims {
@@ -466,5 +509,6 @@ func (f *Fighter) factor(foe *Fighter) float64 {
 			product *= seatedHits
 		}
 	}
-	return product * f.turn() * f.Oven.heat() * f.Flag.courage() * f.Temper.loud() * f.House.weight() * foe.Temper.sore() * foe.Sleepy.sore() * foe.Votes.sore() * f.Hem.gentle(f.charging)
+	product *= float64(100+f.edge(foeForce, heroForce)) / 100
+	return product * f.turn() * f.Oven.heat() * f.Flag.courage() * f.Temper.loud() * f.House.weight() * foe.Temper.sore() * foe.Sleepy.sore() * foe.Votes.sore() * foe.Manners.sore() * f.Manners.extra() * f.Hem.gentle(f.charging)
 }

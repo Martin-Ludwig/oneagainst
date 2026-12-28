@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"math"
+	"slices"
 	"strconv"
 	"time"
 
@@ -17,12 +18,14 @@ var skillX = [...]float32{70, 207, 433, 570}
 func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	hero, foe := &r.Hero, &r.Enemy.Fighter
 	view.visit(r.Area.Set)
+	view.siege = r.Siege()
 	view.beside, view.crate, view.slosh = r.Ring, r.Lid, r.Enemy.Slosh
 	view.drifted = r.Road != nil && r.Road.Drifted
+	view.waiting, view.leaves = r.Waiting(), r.Leaves
 	view.still, view.nap = r.Paused, r.Enemy.Asleep > 0 || r.Enemy.Dozes > 0 || r.Hall != nil && r.Hall.Tired
 	view.freed = g.Profile.Beaten(r.Area.Set)
 	view.form, view.pose = formOf(r), poseOf(r)
-	view.boss = r.Enemy.Boss
+	view.boss, view.fight = r.Enemy.Boss, r.Stage
 	view.nodder, view.voting = r.Enemy.Nodder, r.Enemy.Voting()
 	view.flows(r)
 	view.soured(r.Enemy.Temper)
@@ -45,6 +48,9 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	if r.Area.Stages > 1 {
 		progress = float32(r.Stage-1) / float32(r.Area.Stages-1)
 	}
+	if s := view.siege; s != nil { // night falls until the boss comes
+		progress = 1 - float32(s.Left())/float32(core.RaidLasts)
+	}
 	if r.Hall != nil { // the lamps go on for everybody who wakes
 		view.morning = approach(view.morning, float32(r.Hall.Awake())/core.HallSeats, 2.5, rl.GetFrameTime())
 		progress = view.morning
@@ -55,10 +61,18 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 		view.morning = approach(view.morning, r.Enemy.Morning(), 2.5, rl.GetFrameTime())
 		progress = view.morning
 	}
+	h.peace = slices.ContainsFunc(signsOf(r), func(s display) bool { return s.peace })
+	view.far = ""
+	for _, s := range signsOf(r) {
+		if s.far != "" {
+			view.far = s.far
+		}
+	}
 	view.floor = func() {
 		h.stamped(r.Stamps)
 		towel(r.Enemy.Whistle)
 		h.mailed(r)
+		h.under(r)
 	}
 	view.gladly(r)
 	view.draw(hero, foe, progress)
@@ -66,6 +80,10 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	h.flood(r.Enemy.Sand)
 	h.shade()
 
+	if r.Outcome != core.Fighting && r.Leaves { // nobody has won yet
+		h.text(r.Twist.Text, 320, 60, 4*pop(r.Ended), 0.5, rl.White)
+		return
+	}
 	if r.Outcome != core.Fighting && r.Passes() {
 		text, z := core.TextVictory, float32(7)
 		if r.Outcome == core.Lost {
@@ -84,6 +102,10 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	}
 	if r.Forking() {
 		h.fork(r)
+		return
+	}
+	if s := view.siege; s != nil && r.Asking() {
+		h.volunteers(s, r, view)
 		return
 	}
 	if r.Shake.On() && r.Shake.Firm { // nothing else counts now
@@ -111,12 +133,14 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	}
 	h.ringside(r)
 	h.twoOfThem(view, &r.Enemy)
+	h.tricks(r, view)
 	h.mood(r)
 	if r.Paused {
 		h.paused(r)
 		return
 	}
 	h.pause(0.6)
+	h.before(r)
 
 	// The way to the boss and the names show only while nothing else happens.
 	show := smooth(float32(r.Intro) / float32(400*time.Millisecond))
@@ -127,11 +151,16 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 		h.confirm(r.Buttons[len(r.Buttons)-1])
 	} else {
 		h.leave(0.6)
-		if show > 0 && r.Hall == nil {
+		if view.siege != nil {
+			h.besieged(view.siege, show)
+		} else if show > 0 && r.Hall == nil {
 			stages, stage := r.Way()
 			h.trail(stages, stage, 320, 28, 22, show)
 			if n := r.Floor(); n > 0 {
 				h.text(fmt.Sprintf(core.TextFloor, n), 200, 21, 2, 1, with(ivory, show)) // before the way to the boss
+			}
+			if r.Area.Counts && !r.Passes() {
+				h.text(core.PlaceInLine(stages-stage+1), 200, 21, 2, 1, with(ivory, show))
 			}
 			if r.Time > 0 { // for the challenges against the clock
 				h.text(core.Clock(r.Time), 578, 18, 3, 1, with(ivory, show))
@@ -246,8 +275,9 @@ func (h *hud) pause(alpha float32) {
 // paused lies over a fight that stands still. How far it is stays visible.
 func (h *hud) paused(r *core.Run) {
 	box(0, 0, screenWidth, screenHeight, with(ink, 0.78))
-	stages, stage := r.Way()
-	h.trail(stages, stage, 320, 28, 22, 1)
+	if stages, stage := r.Way(); stages > 1 {
+		h.trail(stages, stage, 320, 28, 22, 1)
+	}
 	h.text(core.Clock(r.Time), 620, 18, 3, 1, ivory)
 	h.text(core.TextPaused, 320, 88, 7, 0.5, rl.White)
 	goOn, giveUp := r.Buttons[0], r.Buttons[1]
@@ -283,7 +313,7 @@ func (h *hud) duel(view *scene, hero, foe *core.Fighter, overtime int, names boo
 	if low(hero) && hero.Alive() {
 		h.danger()
 	}
-	if foe.Alive() {
+	if foe.Alive() && !view.leaves {
 		d := view.dial()
 		if hero.Drift > 0 {
 			h.slack(d, hero)
@@ -295,6 +325,7 @@ func (h *hud) duel(view *scene, hero, foe *core.Fighter, overtime int, names boo
 		h.ruling(hero.Stamps)
 		h.counter(d, hero)
 		h.applause(d, hero, foe)
+		h.queued(d, foe)
 		h.intent(d, foe, hero)
 		h.health(foe, foeX)
 		h.clothed(foe.Hem)
@@ -356,7 +387,7 @@ func (h *hud) danger() {
 
 // health shows the HP between the flowers.
 func (h *hud) health(f *core.Fighter, x float32) {
-	if !f.Alive() || f.Safe { // nobody can lose any more
+	if !f.Alive() || f.Safe || h.peace { // nobody can lose any more
 		return
 	}
 	if f.Ends != nil {
@@ -385,7 +416,7 @@ func pop(age time.Duration) float32 {
 // move that hits several times come one after the other.
 func (h *hud) hits(f, by *core.Fighter, x, side float32) {
 	for _, hit := range f.Hits {
-		if hit.Age < 0 {
+		if hit.Age < 0 || h.peace && hit.HP <= 0 {
 			continue
 		}
 		age := float32(hit.Age) / float32(core.HitShown)
@@ -442,6 +473,7 @@ func (h *hud) verdict(f, foe *core.Fighter, x float32) {
 			say(core.TextMissed, l.Age, 178, 5, rl.White)
 		case l.Resisted:
 			say(core.TextResisted, l.Age, 122, 3, blue)
+		case h.peace:
 		case l.Blocked > 0 && l.Blocked >= l.Damage:
 			say(core.TextBlocked, l.Age, 178, 4, blue)
 		case l.Blocked > 0:
@@ -935,8 +967,7 @@ func (h *hud) skill(f, foe *core.Fighter, i int, names bool) {
 		if core.Pieces[i].Kind == core.Support {
 			who = core.TextSomeoneArm
 		}
-		wide := textWidth(who, 2) / 2 // clear of the frame around the first button
-		h.text(who, min(max(x, 146+wide), 636-wide), 456, 2, 0.5, chainRim)
+		h.text(who, min(x, 636-textWidth(who, 2)/2), 456, 2, 0.5, chainRim)
 	} else if names {
 		h.text(next.Name, x, 456, 2, 0.5, ivory)
 	}

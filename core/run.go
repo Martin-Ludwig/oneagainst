@@ -1,6 +1,9 @@
 package core
 
-import "time"
+import (
+	"slices"
+	"time"
+)
 
 // Outcome says whether a run is still going.
 type Outcome int
@@ -42,6 +45,8 @@ type Run struct {
 	Lid    *Lid    // on the crate, nil anywhere but in the finale on the market
 	Hall   *Hall   // the audience, nil anywhere but in the opera at night
 
+	Leaves bool // the foe walks away and comes back later, see feud
+
 	Pull *Pull // the current, nil anywhere but on the sea floor
 
 	theirs *Post // what the foes have sent, nil anywhere but where everything lands twice
@@ -66,11 +71,13 @@ type Run struct {
 	fleeAsks time.Duration // time left to confirm
 	chosen   int           // the button that was selected before the pause
 	game     *Game
-	first    bool        // the boss was never beaten before
-	aside    *Enemy      // the boss, while its little ones fight
-	little   []EnemyKind // those that still come
-	part     *Part       // of the ship, if this run brought it back
-	venture  venture     // what this fight is a part of, nil for a trip into an area
+	first    bool          // the boss was never beaten before
+	aside    *Enemy        // the boss, while its little ones fight
+	little   []EnemyKind   // those that still come
+	part     *Part         // of the ship, if this run brought it back
+	whole    bool          // all its foes are one fight: what works on the hero stays from one to the next
+	asked    time.Duration // since the venture asks something
+	venture  venture       // what this fight is a part of, nil for a trip into an area
 
 	// What the forks need, see next.
 	held    int      // the skill that was selected before
@@ -80,26 +87,29 @@ type Run struct {
 	walked  int      // points for the quests, see Road.points
 
 	// For the challenges and achievements.
-	flawless  int  // fights won without losing HP
-	hurt      int  // HP lost before this fight
-	perfects  int  // already counted
-	stopped   int  // the same for big moves
-	loud      int  // and for all that was loud
-	knocks    int  // and for the hits at low tide
-	broken    int  // and for all interruptions
-	cooled    int  // and for the oven
-	holds     int  // and for the pulls
-	points    int  // and for all moves that landed
-	switched  int  // and for the changes after enough nods
-	sleeves   int  // and for the broken ones
-	noes      int  // and for the votes against
-	bossStops int  // big moves of the boss that were interrupted
-	hints     bool // the tides still have to be explained
-	merry     int  // and for the cheerful foes
-	costly    int  // and for the costly moves
-	mood      Mood // in which the last foe left
-	narrow    bool // the last fight was a close one
-	told      int  // so many news were shown
+	flawless  int            // fights won without losing HP
+	hurt      int            // HP lost before this fight
+	perfects  int            // already counted
+	stopped   int            // the same for big moves
+	loud      int            // and for all that was loud
+	knocks    int            // and for the hits at low tide
+	broken    int            // and for all interruptions
+	cooled    int            // and for the oven
+	holds     int            // and for the pulls
+	points    int            // and for all moves that landed
+	switched  int            // and for the changes after enough nods
+	sleeves   int            // and for the broken ones
+	noes      int            // and for the votes against
+	pushed    int            // and for whoever went first
+	bossStops int            // big moves of the boss that were interrupted
+	hints     bool           // the tides still have to be explained
+	merry     int            // and for the cheerful foes
+	costly    int            // and for the costly moves
+	counts    map[string]int // and for what the tricks count
+	place     []Trick        // the rules of the place, which stay for the whole run
+	mood      Mood           // in which the last foe left
+	narrow    bool           // the last fight was a close one
+	told      int            // so many news were shown
 	newsAge   time.Duration
 }
 
@@ -110,7 +120,7 @@ func (g *Game) startRun(a Area) {
 	night := g.Profile.tonight(a)
 	g.save()
 	r := &Run{Area: a, Night: night, Level: 1, Hero: g.Profile.hero(g.Profile.Loadout), game: g}
-	if r.Shake = g.Profile.shake(); g.Profile.Astray() && !a.Pulls { // nobody knows yet how she got there
+	if r.Shake = g.Profile.shake(); g.Profile.Astray() && !a.Pulls { // there is nobody to greet
 		r.Shake = Shake{}
 	}
 	if p := &g.Profile; a.Search && r.Shake.Alone && !p.has(bumpKey) {
@@ -140,7 +150,7 @@ func (r *Run) open() {
 		r.Hero.Pull = r.Pull
 		r.Hero.Strange = g.Profile.Astray()
 	}
-	r.Hero.Duo = r.Hero.Duo && !r.Hero.Strange
+	r.Hero.Duo = r.Hero.Duo && !g.Profile.Astray()
 	r.Hero.Watched = r.Hero.Duo && a.Alone
 	r.Hero.Duo = r.Hero.Duo && !a.Alone && !a.Rescue
 	r.Ring = g.Profile.newRing(a)
@@ -181,7 +191,9 @@ func (r *Run) nextStage() {
 		r.game.save()
 	}
 	r.meet()
-	r.Hero.begin(&r.Enemy.Fighter)
+	if r.Leaves = false; !r.whole || r.Stage == 1 {
+		r.Hero.begin(&r.Enemy.Fighter)
+	}
 	r.Enemy.begin(&r.Hero)
 	r.Intro, r.Moment = introShown, Moment{}
 	r.speak()
@@ -207,6 +219,19 @@ func (r *Run) meet() {
 		r.Enemy.Chains = append(r.Enemy.Chains, Chain{Skill: ovation, Empty: true})
 	}
 	r.slant()
+	if r.place == nil {
+		r.place = r.Area.tricks()
+	}
+	r.Enemy.Tricks = append(r.Enemy.Tricks, r.place...)
+	r.Enemy.tells = func(key, line string) bool {
+		seen := r.game.Profile.has(key)
+		r.sayOnce(key, line)
+		return !seen
+	}
+	r.Enemy.asEnemy, r.Hero.against = &r.Enemy, r.Enemy.Tricks
+	for _, t := range r.Enemy.Tricks {
+		t.Begin(&Bout{Foe: &r.Enemy, Heroes: &r.Hero, Rng: r.game.rng})
+	}
 }
 
 // Between reports whether the run pauses between two enemies.
@@ -254,6 +279,9 @@ func (r *Run) layout() {
 	}
 	if r.Asking() {
 		r.Buttons, r.Skills = r.venture.asks(r), 0
+		for i := range r.Buttons {
+			r.Buttons[i].Disabled = r.Buttons[i].Disabled || r.asked < askedAfter
+		}
 		return
 	}
 	switch t := r.Enemy.Trail; {
@@ -262,7 +290,9 @@ func (r *Run) layout() {
 	case t != nil && t.Closed:
 		r.Buttons, r.Skills = []Button{{Label: textRing, Area: BellArea, Disabled: !t.Opens(), Do: r.ring}}, 0
 	default:
-		r.setSkills(&r.Hero, &r.Enemy.Fighter)
+		if r.Buttons, r.Skills = r.offers(), 0; len(r.Buttons) == 0 {
+			r.setSkills(&r.Hero, &r.Enemy.Fighter)
+		}
 	}
 	if h := r.Hall; h != nil {
 		for i := range r.Buttons {
@@ -326,16 +356,18 @@ func (r *Run) flee() {
 }
 
 // leave goes back to the area, where the next try is one press away. After the
-// first victory over the boss it is the map, where the story goes on. What the run
-// brought is shown first.
+// first victory over the boss it is the map, where the story goes on, and so it is once
+// the run has opened the way to somewhere else. What the run brought is shown first.
 func (r *Run) leave() {
 	if r.venture != nil {
 		r.venture.over(r)
+		r.game.save()
 		return
 	}
 	g := r.game
+	g.save() // quests and challenges count what was done in a fight that was given up
 	area := func() {
-		if r.first {
+		if r.first || g.onward(r.Area) {
 			g.showMap(r.Area.ID)
 			if towns := g.Profile.opened(r.Area); towns != "" {
 				g.tell(towns)
@@ -343,6 +375,7 @@ func (r *Run) leave() {
 			return
 		}
 		g.showBriefing(r.Area)
+		g.consoles()
 	}
 	home := func() { g.openPack(area) } // after a scene the evening can wait
 	switch {
@@ -352,7 +385,7 @@ func (r *Run) leave() {
 				g.tellOnce(append(g.Profile.afterwards(), g.Profile.visits()...), func() { g.showLessons(r.Area, home) })
 			})
 		})
-	case r.won() && r.Area.Duel && !r.game.Profile.saw(WorldOf(r.Area).Ending): // the ship leaves, and in town one sees it
+	case r.won() && WorldOf(r.Area).ends(r.Area.ID) && !r.game.Profile.saw(WorldOf(r.Area).Ending): // the ship leaves, and in town one sees it
 		g.tellOnce([]Scene{WorldOf(r.Area).Ending}, func() {
 			if step := g.Profile.home(); step != nil {
 				g.showMap(step.Spot)
@@ -389,12 +422,14 @@ func (r *Run) Update(in Input, dt time.Duration) {
 		return
 	}
 	if r.Asking() && !in.Pause {
+		r.asked += dt
 		r.press(in)
 		if r.game.Screen == Screen(r) {
 			r.layout()
 		}
 		return
 	}
+	r.asked = 0
 	paused := r.Paused
 	switch {
 	case in.Pause && r.Outcome == Fighting, in.Back && r.Paused:
@@ -404,9 +439,10 @@ func (r *Run) Update(in Input, dt time.Duration) {
 	default:
 		if r.fights() { // nothing is selected there, every button has its key
 			in.Up, in.Down, in.Left, in.Right = false, false, false, false
-			if in.Confirm {
-				in.Confirm, in.Key = false, KeyA
+			if in.Confirm && in.Key == NoKey { // a skill in the same moment counts more
+				in.Key = KeyA
 			}
+			in.Confirm = false
 		}
 		r.press(in)
 	}
@@ -488,6 +524,10 @@ func (r *Run) advance(dt time.Duration) {
 		r.close(dt)
 		return
 	}
+	if len(r.offers()) > 0 {
+		r.wait(dt)
+		return
+	}
 	low := hero.HP*4 < hero.MaxHP
 	// The hero acts first; whoever falls does not strike back.
 	hero.goOn(&enemy.Fighter)
@@ -497,6 +537,7 @@ func (r *Run) advance(dt time.Duration) {
 	if hero.Applause != nil {
 		r.applaud(dt)
 	}
+	enemy.feel(hero)
 	if enemy.Alive() && hero.Alive() {
 		enemy.act(dt, hero, r.game.rng)
 		if m := enemy.Bar.Move; m != nil && enemy.Bar.Charged == 0 {
@@ -533,6 +574,7 @@ func (r *Run) advance(dt time.Duration) {
 		if r.Outcome = Lost; r.Passes() {
 			break
 		}
+		r.game.lost++
 		r.game.Profile.ended(false)
 		r.aided()
 		if r.Stage == r.Area.Stages && r.Area.Scoutable() { // whoever got to the boss has not come for nothing
@@ -541,8 +583,11 @@ func (r *Run) advance(dt time.Duration) {
 		r.game.save()
 	case !enemy.Alive() && r.aside != nil: // the fight goes on
 		r.pause = littlePause
-	case !enemy.Alive():
-		hero.rest()
+	case !enemy.Alive() || enemy.yields:
+		r.fallen()
+		if !r.whole {
+			hero.rest()
+		}
 		r.cleared()
 	case len(enemy.little) > 0 && enemy.halved():
 		r.callLittle()
@@ -556,7 +601,7 @@ func (r *Run) advance(dt time.Duration) {
 	if r.venture != nil {
 		r.venture.watch(r)
 	}
-	r.watch(!enemy.Alive() && r.aside == nil)
+	r.watch((!enemy.Alive() || enemy.yields) && r.aside == nil)
 	if r.Outcome == Fighting {
 		r.rescue()
 	}
@@ -604,10 +649,14 @@ func (r *Run) cleared() {
 	points := r.Level - 1
 	xp := r.health / max(r.Area.Stages, fullRun)
 	p := &r.game.Profile
+	if !p.beaten(r.Area.ID) && slices.ContainsFunc(Worlds, func(w World) bool { return w.After == r.Area.ID && p.Rank < w.Rank }) {
+		xp += finaleXP
+	}
+	r.game.lost = 0
 	p.ended(true)
 	if r.Area.Scoutable() {
 		r.Scouted = r.game.scout(r.Area)
-		for r.Area.FirstTin && !p.beaten(r.Area.ID) && r.Scouted < ScoutSteps {
+		for r.Area.FirstTin() && !p.beaten(r.Area.ID) && r.Scouted < ScoutSteps {
 			r.Scouted = r.game.scout(r.Area)
 		}
 	}

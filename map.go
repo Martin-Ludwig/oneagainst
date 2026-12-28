@@ -140,17 +140,26 @@ func stampMap(t rl.Texture2D, src rl.Rectangle, x, y float32, left bool, tint rl
 	rl.DrawTexturePro(t, src, rl.Rectangle{X: round(x - w/2), Y: round(y - height/2), Width: w, Height: height}, rl.Vector2{}, 0, tint)
 }
 
-// mapLives are what moves on the maps: the smoke rises from these chimneys, and these
-// lights glow. Every world has something that turns, see mapAxles.
-var mapLives = map[string]struct {
+// mapLife is what moves on a map.
+type mapLife struct {
 	smoke  []rl.Vector2
 	drift  float32 // where the wind takes it
 	lights []mapLight
-}{
+}
+
+// mapLives are what moves on the maps: the smoke rises from these chimneys, and these
+// lights glow. Every world has something that turns, see mapAxles.
+var mapLives = map[string]mapLife{
 	"rounds": { // both doors of the bakery, the ship and the caves
 		lights: []mapLight{
 			{124, 200, 110, 0.4, rl.Color{R: 255, G: 190, B: 110, A: 255}},
 			{512, 180, 130, 0.3, rl.Color{R: 150, G: 240, B: 225, A: 255}},
+		},
+	},
+	"smooth": { // the open door and the tents
+		lights: []mapLight{
+			{282, 206, 100, 0.3, rl.Color{R: 255, G: 236, B: 180, A: 255}},
+			{184, 262, 110, 0.25, rl.Color{R: 255, G: 224, B: 160, A: 255}},
 		},
 	},
 	"evenfield": { // the soup in front of the second gate

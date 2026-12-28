@@ -48,7 +48,10 @@ func (g *Game) enter(a Area) {
 	if !g.Profile.beaten(a.ID) {
 		scenes = append(scenes, g.Profile.visits()...)
 	}
-	g.tellOnce(append(scenes, WorldOf(a).Meeting), start)
+	if w := WorldOf(a); w.ends(a.ID) { // that of an act that leads back has only its opening
+		scenes = append(scenes, w.Meeting)
+	}
+	g.tellOnce(scenes, start)
 }
 
 // Foes are all who may wait before the boss.

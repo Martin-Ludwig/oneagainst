@@ -19,21 +19,32 @@ const parryKey = "parry"
 type strength struct {
 	heavy, heavyAtFirst int // for big moves, the second one in the first area
 	power, step         int // for everything, reached in steps from area to area
+	later               int // more for every area after laterAfter, because the hero finds better skills and gems
+	finale              int // more in a finale, where the hero comes fresh and fights only once
 }
 
 // weigh makes a new enemy as strong as the difficulty wants it. The first areas are gentle.
 func (r *Run) weigh() {
+	r.Enemy.easy = r.game.Profile.Difficulty == Easy
 	s, ok := strengths[r.game.Profile.Difficulty]
 	if !ok {
 		return
 	}
-	e, i := &r.Enemy, slices.IndexFunc(Areas, func(a Area) bool { return a.ID == r.Area.ID })
+	at := func(id string) int { return slices.IndexFunc(Areas, func(a Area) bool { return a.ID == id }) }
+	e, i := &r.Enemy, at(r.Area.ID)
 	more := s.power
 	if e.Weight = s.heavy; i == 0 {
 		e.Weight = s.heavyAtFirst
 	}
 	if i >= 0 {
 		more = min(i*s.step, s.power)
+	}
+	more += s.later * max(max(i, at(r.Area.After))-laterAfter, 0) // a finale comes after an area
+	if r.Area.Duel {
+		more += s.finale
+		if r.Area.ID == firstLight.ID { // nobody has fought alone like that before
+			more -= s.finale / 2
+		}
 	}
 	e.Power += (e.Power*more + 50) / 100
 }
@@ -72,6 +83,14 @@ func (r *Run) teachParry() {
 	}
 	p.Seen = append(p.Seen, parryKey)
 	r.say(textParry)
+}
+
+// consoles reminds a player who loses again and again on Normal that there is Easy.
+func (g *Game) consoles() {
+	if g.Profile.Difficulty == Normal && g.lost >= tooManyLost {
+		g.lost = 0
+		g.tell(textEasier)
+	}
 }
 
 // askDifficulty lets the player choose, before anything else is told, and goes on with then.

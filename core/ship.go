@@ -88,16 +88,18 @@ func (p *Profile) Aim() string {
 		switch {
 		case !p.reached(s.area()):
 			return fmt.Sprintf(textRankOpens, s.area().Rank, s.area().Place)
-		case p.beaten(s.Area) && s.Wish != "" && !p.granted(s.Area):
+		case p.beaten(s.last()) && s.Wish != "" && !p.granted(s.Area):
 			return s.Wish
-		case p.beaten(s.Area):
+		case p.beaten(s.last()) && s.Left != "" && !p.granted(s.Area):
+			return s.Left
+		case p.beaten(s.last()):
 			return s.Done
 		case s.Search != "" && !p.saw(s.area().Midway.Scene):
 			return s.Search
 		case s.Found != "":
 			return s.Found
 		}
-		return s.Aim
+		return s.aim(p)
 	}
 	switch ahead := p.Ahead(); {
 	case p.shutAhead(w) != nil:

@@ -2,6 +2,7 @@ package core
 
 import (
 	_ "embed"
+	"fmt"
 	"math"
 	"slices"
 	"strings"
@@ -36,8 +37,11 @@ const (
 	Thing                    // one of several to pick up, nobody bumps into it
 	Fort                     // the board, then the last foe, then the chest
 	Campfire
-	Find // a small surprise, in another place every time
-	Door // leads to the other one
+	Find   // a small surprise, in another place every time
+	Door   // leads to the other one
+	Crowd  // many weak foes, for whoever wants to
+	Stray  // a strong one that runs away twice
+	Seller // lights a fire again
 )
 
 // RoamSpot is a place where one can do something. It takes up its tile.
@@ -78,6 +82,8 @@ type Roam struct {
 	thumb *stick
 	foes  []EnemyKind
 	set   *Set
+	swarm        // while a pack fights
+	pack  bool   // the foes are weak and many
 	stops int    // so many big moves interrupted end the fight as well, 0 for none
 	won   func() // after the fight that begins or goes on
 	said  func() // after the words
@@ -120,6 +126,7 @@ func (r *Roam) speak(lines []string, then func()) {
 func (r *Roam) tellOnce(key string, lines []string, then func()) {
 	if p := &r.game.Profile; !p.saw(Scene{Key: key}) {
 		p.Seen = append(p.Seen, key)
+		r.game.save()
 		r.speak(lines, then)
 		return
 	}
@@ -554,18 +561,46 @@ func (r *Roam) arrive() {
 	}
 	r.Quiet = 1 // whoever leaves now meets them again
 	set := setByID(fieldSets[field])
-	foes := make([]EnemyKind, foesPerGroup)
-	for i := range foes {
-		foes[i] = set.Enemies[r.game.rng.IntN(len(set.Enemies))].grown(roamHP, roamPower)
-	}
-	r.meet(set, foes, func() {
+	foes, pack := r.group(set)
+	won := func() {
 		r.Groups[field]--
 		for i := range r.Jobs {
 			if t := &r.Jobs[i]; t.Step == JobOpen && t.chapter().Kind == Hunt && t.zone().Set == set.ID {
 				r.count(t)
 			}
 		}
-	})
+	}
+	r.meet(set, foes, won)
+	r.pack = pack
+}
+
+// group is who comes out of the grass: mostly a few usual foes, now and then many weak ones
+// or a single big one.
+func (r *Roam) group(set *Set) (foes []EnemyKind, pack bool) {
+	hp, power := r.harder()
+	hp, power = roamHP*hp/100, roamPower*power/100
+	n := foesPerGroup
+	switch luck := r.game.rng.IntN(100); {
+	case luck < packLuck:
+		n, pack, hp, power = foesPerPack, true, hp*weakHP/100, power*weakPower/100
+	case luck < packLuck+bigLuck:
+		n, hp, power = 1, hp*bigSize/100, power*bigPower/100
+	}
+	return r.mixed(set, n, hp, power), pack
+}
+
+// mixed are n foes of an area, never the same one twice in a row.
+func (r *Roam) mixed(set *Set, n, hp, power int) []EnemyKind {
+	foes := make([]EnemyKind, n)
+	last := -1
+	for i := range foes {
+		at := r.game.rng.IntN(len(set.Enemies))
+		if at == last {
+			at = (at + 1) % len(set.Enemies)
+		}
+		foes[i], last = set.Enemies[at].grown(hp, power), at
+	}
+	return foes
 }
 
 // grown returns k with so many percent of its HP and power.
@@ -576,7 +611,7 @@ func (k EnemyKind) grown(hp, power int) EnemyKind {
 
 // meet begins a fight after a short moment.
 func (r *Roam) meet(set *Set, foes []EnemyKind, won func()) {
-	r.set, r.foes, r.won, r.stops = set, foes, won, 0
+	r.set, r.foes, r.won, r.stops, r.pack, r.swarm = set, foes, won, 0, false, swarm{}
 	r.path, r.thumb, r.Burst = nil, nil, BurstShown
 	r.game.save()
 }
@@ -585,7 +620,7 @@ func (r *Roam) begin() {
 	hero := r.game.Profile.hero(r.game.Profile.Loadout)
 	hero.HP, hero.MaxHP, hero.Power = r.HP, r.MaxHP, r.power
 	hero.Weather = r.Weather()
-	run := &Run{Area: Area{Set: r.set, Stages: len(r.foes)}, Level: r.Level, Hero: hero, game: r.game, venture: r}
+	run := &Run{Area: Area{Set: r.set, Stages: len(r.foes)}, Level: r.Level, Hero: hero, game: r.game, venture: r, whole: r.pack}
 	r.game.Screen = run
 	run.nextStage()
 	run.layout()
@@ -593,15 +628,46 @@ func (r *Roam) begin() {
 
 // foe is the next one of those who came out of the grass.
 func (r *Roam) foe(run *Run) (string, Enemy) {
-	k := r.foes[run.Stage-1]
-	return k.ID, newEnemy(k, run.Stage, false)
+	k, stage := r.foes[run.Stage-1], run.Stage
+	if r.pack {
+		stage = 1 + (stage-1)/packCounts
+	}
+	e := newEnemy(k, stage, false)
+	if r.pack {
+		r.meets(&e)
+	}
+	if r.straying() {
+		e.HP = max(e.MaxHP*r.Stray.HP/100, 1)
+		e.floor = e.MaxHP * (strayMeetings - 1 - r.Stray.Met) / strayMeetings
+	}
+	return k.ID, e
 }
 
 func (r *Roam) fell(run *Run) time.Duration {
-	if r.beat(run); run.Stage == len(r.foes) {
+	if !r.pack || run.Stage%packCounts == 0 {
+		r.beat(run)
+	}
+	if run.Stage == len(r.foes) {
 		return 0
 	}
+	if r.pack {
+		r.falls(run)
+		return crowdPause
+	}
 	return stagePause
+}
+
+// act lets a stray foe run away once it has lost enough.
+func (r *Roam) act(run *Run, _ time.Duration) {
+	e := &run.Enemy
+	if r.pack {
+		r.stands(e)
+	}
+	if r.straying() && run.Hero.Alive() && e.Alive() && e.HP <= e.floor {
+		e.Bar.Move = nil
+		run.Leaves, run.Outcome = true, Won
+		run.say(fmt.Sprintf(textFeudLeaves, e.Name))
+	}
 }
 
 // watch ends the fight once the foe was interrupted as often as somebody asked for.
@@ -612,7 +678,12 @@ func (r *Roam) watch(run *Run) {
 	}
 }
 
-func (r *Roam) way(run *Run) (stages, stage int) { return len(r.foes), run.Stage }
+func (r *Roam) way(run *Run) (stages, stage int) {
+	if r.pack {
+		return 1, 1
+	}
+	return len(r.foes), run.Stage
+}
 
 // over is called when a fight is over: the walk goes on.
 func (r *Roam) over(run *Run) {
@@ -621,6 +692,9 @@ func (r *Roam) over(run *Run) {
 	r.game.Screen = r
 	r.calm()
 	defer r.keep()
+	if r.straying() {
+		r.Stray.HP = 100 * run.Enemy.HP / run.Enemy.MaxHP
+	}
 	if run.Outcome == Won {
 		r.won()
 		return
@@ -733,7 +807,7 @@ func (r *Roam) offer() (Button, bool) {
 	switch s.Kind {
 	case Guard:
 		return Button{Label: TextFightFoe, Do: func() {
-			r.meet(setByID(s.Set), []EnemyKind{s.Foe}, func() {
+			r.meet(setByID(s.Set), []EnemyKind{s.Foe.grown(r.harder())}, func() {
 				r.Done = append(r.Done, s.At)
 				if r.Phase == AtGate {
 					r.Phase = AtBoard
@@ -743,6 +817,10 @@ func (r *Roam) offer() (Button, bool) {
 		}}, true
 	case Champion, Giver:
 		return r.help(s)
+	case Crowd, Stray:
+		return Button{Label: TextFightFoe, Do: func() { r.dare(s) }}, true
+	case Seller:
+		return r.deal(), true
 	case Campfire:
 		if s.Done || r.HP == r.MaxHP {
 			return equipment, true
@@ -788,7 +866,7 @@ func (r *Roam) offer() (Button, bool) {
 
 // last is the fight for the chest.
 func (r *Roam) last(s *RoamSpot) {
-	foe := s.Foe
+	foe := s.Foe.grown(r.harder())
 	if r.helped("ritual") {
 		foe = foe.grown(100-ghostsTire, 100)
 	}

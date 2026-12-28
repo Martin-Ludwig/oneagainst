@@ -31,8 +31,8 @@ const (
 	textHoldingOn   = "Undertow: You are holding on to each other."
 	textTryBeard    = "Undertow: Try this costume on, it has a beard."
 	textHemEmpty    = "Undertow: Now I am all alone, please do not go."
-	TextSomeoneHand = "Somebody's Hand"
-	TextSomeoneArm  = "Somebody's Shield"
+	TextSomeoneHand = "Whose hand?"
+	TextSomeoneArm  = "Whose shield?"
 	TextOldCobalt   = "Old Cobalt"
 
 	pullKey  = "pull"  // the player knows what the grass means
@@ -68,7 +68,7 @@ var warmSailor = kindOf("frost", "frozen_sailor").strong(34)
 
 // shelfAreas lie in Low Tide, see sequels.
 var shelfAreas = []Area{
-	{Set: setByID("shelf"), After: "closing", Rank: 23, Pulls: true, FirstTin: true,
+	{Set: setByID("shelf"), After: "closing", Rank: 23, Pulls: true,
 		Supplies: 9, Stages: 9, Gold: 38, Opening: shelfArrival, Midway: Midway{After: 4, Scene: shelfFound}, Guests: []EnemyKind{warmSailor}, Hails: []string{
 			"Drifter: Just passing through.",
 			"Tau: Have you seen a boat?",

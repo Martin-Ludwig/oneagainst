@@ -13,7 +13,7 @@ SKILLS = [('carpet_beater', 0, 'Carpet Beater'), ('carpet_beater', 1, 'Once More
 
 def world(name, first, title, more=()):
     """The map with a picture for every step, and the planet on the star chart."""
-    import chart; pics = [first(*q) for q, _ in title]; s = blank(1300, 440 * ((len(pics) + 1) // 2) + 330)
+    import chart, acts; pics = [first(*q) for q, _ in title]; s = blank(1300, 440 * ((len(pics) + 1) // 2) + 330)
     for i, (a, (_, t)) in enumerate(zip(pics, title)): lay(s, np.dstack([np.clip(a, 0, 1) * 255, np.full(a.shape[:2], 255.)]), 650 * (i % 2), 440 * (i // 2), 2); label(s, t, 650 * (i % 2) + 320, 440 * (i // 2) + 415)
     y = 440 * ((len(pics) + 1) // 2)
     for i, n in enumerate(name): im = chart.PLANETS[n](); lay(s, im, 120 + 440 * i, y, 2); label(s, n, 120 + 440 * i + im.shape[1], y + 300)

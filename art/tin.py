@@ -6,6 +6,7 @@ and reduced to a ramp per material. A new area needs a line in LIDS and a sticke
 plain lid.
 """
 import os
+import acts
 import numpy as np
 from PIL import Image
 from raster import hexc
@@ -94,10 +95,7 @@ def base():
 
 # The lacquer of the lids and what shows at their edge.
 LIDS = {
-    'carpet': ('3c2430 6c4448 a07060 d0a07c ecc8a0 fff0d4', R('5c4478 8064a0 a88cc0 ccb4dc e8d8f0 ffffff')),
-    'costumes': ('2c2044 4c3868 785c90 a88cb8 d0b8d8 f8ecfc', R('7c5820 b08838 dcb850 f4dc84 fcf0b8 ffffff')),
-    'porch': ('1c2c44 34506c 58809c 8cb0c4 c0d8e0 f4fcff', R('6c4028 a06c48 cc9c6c ecc89c fce8c8 ffffff')),
-    'tallorder': ('143028 1c5040 34805c 60ac7c a0d8a4 e8fce0', R('8c6c54 c0a484 e8d4b4 f8ecd4 fffaf0 ffffff')),
+    'pass': ('54402c 84643c b08c50 d4b46c f0d898 fff4cc', BRASS),
     'lamps': ('181c4c 30387c 5c5ca8 9484c8 ccb4e0 f8ecff', R('5c380c a87418 e4ac40 fcd880 fff0c0 ffffff')),
     'carfour': ('101c40 1c3468 34589c 6488c8 a8c4ec ecf4ff', R('5c380c a87418 dca83c f4d07c fcecb0 ffffff')),
     'carnine': ('0c2838 144c5c 2c7c8c 60b0b4 a4dcd8 f0fffc', R('3c2838 6c4450 a47470 d4a898 f0d4bc ffffff')),
@@ -110,7 +108,6 @@ LIDS = {
     'corridor': ('24284c 3c4474 5c689c 8c98c4 bcc8e8 f0f4ff', R('1c5458 2c8488 50b8b0 90e4d4 d4fcf0 ffffff')),
     'concord': ('34244c 543c74 7c60a0 a88cc8 d4bce8 f8ecff', BRASS),
     'table': ('8c7c90 b8a8b4 dcd0d4 f4ece4 fffcf4 ffffff', R('3c2458 5c3c80 8460a8 b494d0 dcc8ec ffffff')),
-    'queue': ('54402c 84643c b08c50 d4b46c f0d898 fff4cc', BRASS),
     'avenue': ('3c5c84 5c84ac 88b0cc b4d4e0 dcf0f0 fcffff', BRASS),
     'slag': ('341c24 54303c 784850 a0686a cc988c f0ccb4', R('7c2c14 b84c1c f08030 ffb048 ffd888 fff4c8')),
     'pattern': ('7c5430 a87848 cca068 e4c48c f4e0b4 fffadc', R('1c3870 3058a8 5488d8 88b8f0 c0e0ff f4fcff')),
@@ -530,34 +527,8 @@ def two_cups(u, v):
     return 'e4e8fc', [(np.hypot(u / 12, (v + 7.4) / 1.8) < 1, '3c4c88'), (ear(-5, -1), '5c84c4'), (ear(5, 1), 'c88c40'), (cup(-5), '5c84c4'), (cup(5), 'e8b458'), ((np.hypot((u + 5) / 3.4, (v - 1.8) / .8) < 1) | (np.hypot((u - 5) / 3.4, (v - 1.8) / .8) < 1), '7c4424'), (steam | s2, '94a4d8')]
 
 
-def eleven(u, v):
-    """A very large hand waves, and on its forefinger sits a very small hat."""
-    v = -v; bar = lambda x0, y0, x1, y1, r: np.hypot(u - x0 - np.clip(((u - x0) * (x1 - x0) + (v - y0) * (y1 - y0)) / ((x1 - x0) ** 2 + (y1 - y0) ** 2), 0, 1) * (x1 - x0), v - y0 - np.clip(((u - x0) * (x1 - x0) + (v - y0) * (y1 - y0)) / ((x1 - x0) ** 2 + (y1 - y0) ** 2), 0, 1) * (y1 - y0)) < r
-    hand = (rounded(u, v, 0, -3, 4.8, 4.8, 2.4) > 0) | bar(-3.6, 1, -5.4, 6.4, 1.5) | bar(-1.2, 2, -1.2, 9, 1.5) | bar(1.6, 2, 2.4, 8.2, 1.5) | bar(4, 0, 6, 5.4, 1.4) | bar(-4, -4, -8.4, -.4, 1.5); cuff = rounded(u, v, 0, -10, 5.4, 2.6, .8) > 0; rim = rounded(u, v, 0, -7.8, 6, 1.1, .8) > 0
-    return 'bce0f4', [(hand, 'f0b898'), (cuff, '4c8c5c'), (rim, 'fcf4dc'), (rounded(u, v, -1.2, 10.4, 3.4, .7, .5) > 0, 'e0a030'), (rounded(u, v, -1.2, 11.8, 1.8, 1.4, .6) > 0, 'e0a030'), (bar(-3, -2, 3, -1, .4), 'c88470')]
-
-
-def one_nose(u, v):
-    """Three blankets, one above the other, and out of them looks a nose."""
-    v = -v; b = lambda y, w: rounded(u, v, 0, y, w, 3.2, 1.4) > 0; ch = lambda y: b(y, 9.4) & ((np.floor(u / 3) + np.floor(v / 3)) % 2 == 0)
-    return 'f8dcb0', [(np.hypot(u, v - 6) < 6.4, 'c88c64'), (rounded(u, v, 0, 10.4, 6.6, 2.4, 2) > 0, '3c3050'), (np.hypot(u - 2.6, v - 7.4) < .9, '241c30'), (np.hypot(u + 2.6, v - 7.4) < .9, '241c30'), (b(1.6, 8), 'a888bc'), (b(-3.4, 9), 'e0b048'), (b(-8.4, 10), '4c988c'), (np.hypot(u, v - 5) < 1.5, 'a86c4c')]
-
-
-def number_399(u, v):
-    """A hanger, and below it a label with a number."""
-    v = -v; seg = lambda x0, y0, x1, y1, r: np.hypot(u - x0 - np.clip(((u - x0) * (x1 - x0) + (v - y0) * (y1 - y0)) / ((x1 - x0) ** 2 + (y1 - y0) ** 2), 0, 1) * (x1 - x0), v - y0 - np.clip(((u - x0) * (x1 - x0) + (v - y0) * (y1 - y0)) / ((x1 - x0) ** 2 + (y1 - y0) ** 2), 0, 1) * (y1 - y0)) < r
-    hook = (np.abs(np.hypot(u, v - 9.4) - 2.6) < .8) & ~((u < 0) & (v < 9.4)) | seg(0, 4.4, 0, 6.8, .8); wood = seg(0, 4.4, -10, -.6, 1.3) | seg(0, 4.4, 10, -.6, 1.3) | seg(-10, -.6, 10, -.6, 1); L = [(hook, '7c84a0'), (wood, 'a8703c'), (rounded(u, v, 0, -7, 7.4, 4, 1) > 0, 'fff4d8')]
-    for x, d in ((-4.4, 3), (0, 9), (4.4, 9)): L += [(seg(x - 1.1, y, x + 1.1, y, .5), '4c3060') for y in (-4.6, -7, -9.4)] + [(seg(x + 1.2, -4.6, x + 1.2, -9.4, .5), '4c3060')] + ([(seg(x - 1.2, -4.6, x - 1.2, -7, .5), '4c3060')] if d == 9 else [])
-    return 'c8a8cc', L
-
-
-def both_ends(u, v):
-    """A dog so long that he needs two stickers. This one has the front."""
-    v = -v; el = lambda x, y, a, b: np.hypot((u - x) / a, (v - y) / b) < 1
-    return 'b4d0e4', [(rounded(u, v, 5, -4, 12, 4, 3.4) > 0, 'd8a874'), ((np.abs(u - 5) < 1.6) & (np.abs(v + 4) < 4), 'e8c050'), ((np.abs(u - 10) < 1.4) & (np.abs(v + 4) < 4), '4c988c'), (el(-4, 2, 5, 4.6), 'd8a874'), (el(-9, .4, 4.6, 2.4), 'd8a874'), (el(-13, 1.2, 1.4, 1.3), '241c30'), (el(-1, .4, 2, 4.6), '8c5434'), (el(-6, 3.4, .8, 1.1), '241c30'), (rounded(u, v, -4, -8.6, 3.4, 1.4, 1) > 0, 'a86c44')]
-
-
-STICKERS = {'carpet': one_nose, 'costumes': number_399, 'porch': both_ends, 'tallorder': eleven, 'lamps': two_cups, 'carfour': shoes_off, 'carnine': kept_free, 'bottleneck': still_busy, 'slope': in_a_sock, 'cable': goes_up, 'huts': one_hook, 'slag': a_bell, 'pattern': first_plan, 'cooling': left_on, 'deck': finger_up, 'lecture': corrected, 'corridor': two_halves, 'concord': very_folded, 'table': pass_it, 'gangway': two_bowls, 'avenue': for_everybody, 'bakery': with_soap, 'queue': after_you, 'plot': two_labels, 'hedge': two_necks, 'hall': for_it, 'shelf': moved_out, 'lane': on_the_wire, 'noon': high_noon, 'supper': still_warm, 'post': on_its_way, 'waiting': still_free, 'house': tiptoe, 'fair': top_tent, 'jokes': straight_face, 'picnic': carrier, 'shore': almost_there, 'paint': brushed, 'kitchen': two_loaves, 'crystal': tuned, 'doors': doorway, 'noses': nose, 'july': shade, 'parcel': tentacle, 'mail': asleep, 'freight': barrel, 'square': ruler, 'alley': bucket, 'office': stamped, 'basic': hopper, 'fire': flame, 'wild': paw, 'ritual': bell, 'clockwork': cog, 'neon': bolt, 'shadow': nightcap, 'illusion': mask, 'mesmer': bubble, 'forest': mushroom, 'earth': shovel, 'frost': flake, 'storm': umbrella, '': smile}
+STICKERS = {'lamps': two_cups, 'carfour': shoes_off, 'carnine': kept_free, 'bottleneck': still_busy, 'slope': in_a_sock, 'cable': goes_up, 'huts': one_hook, 'slag': a_bell, 'pattern': first_plan, 'cooling': left_on, 'deck': finger_up, 'lecture': corrected, 'corridor': two_halves, 'concord': very_folded, 'table': pass_it, 'gangway': two_bowls, 'avenue': for_everybody, 'bakery': with_soap, 'pass': after_you, 'plot': two_labels, 'hedge': two_necks, 'hall': for_it, 'shelf': moved_out, 'lane': on_the_wire, 'noon': high_noon, 'supper': still_warm, 'post': on_its_way, 'waiting': still_free, 'house': tiptoe, 'fair': top_tent, 'jokes': straight_face, 'picnic': carrier, 'shore': almost_there, 'paint': brushed, 'kitchen': two_loaves, 'crystal': tuned, 'doors': doorway, 'noses': nose, 'july': shade, 'parcel': tentacle, 'mail': asleep, 'freight': barrel, 'square': ruler, 'alley': bucket, 'office': stamped, 'basic': hopper, 'fire': flame, 'wild': paw, 'ritual': bell, 'clockwork': cog, 'neon': bolt, 'shadow': nightcap, 'illusion': mask, 'mesmer': bubble, 'forest': mushroom, 'earth': shovel, 'frost': flake, 'storm': umbrella, '': smile}
+LIDS |= acts.merged('LIDS'); STICKERS |= acts.merged('STICKERS')
 
 
 def lid(name):
@@ -654,7 +625,7 @@ def cube():
 
 
 def main():
-    names = list(LIDS); lids = [lid(n) for n in names]; items = [('tinBase', base()), ('tinInner', inner()), ('tinStrap', strap()), ('rivetIron', rivet()), ('rivetBrass', rivet(True)), ('rivetBack', rivet(back=True)), ('rivetBrassBack', rivet(True, True)), ('tinSandwich', sandwich()), ('scrapCube', cube())]
+    names = acts.built(LIDS); lids = [lid(n) for n in names]; items = [('tinBase', base()), ('tinInner', inner()), ('tinStrap', strap()), ('rivetIron', rivet()), ('rivetBrass', rivet(True)), ('rivetBack', rivet(back=True)), ('rivetBrassBack', rivet(True, True)), ('tinSandwich', sandwich()), ('scrapCube', cube())]
     items += [(f'part{i}', p) for i, p in enumerate(parts())]; wide = 2 * W + 2; tall = (len(lids) + 2) // 2 * (H + 1); at = {}
     sheet = np.zeros((tall + 200, wide, 4), np.uint8)
     for i, im in enumerate(lids + [items[0][1]]): X, Y = i % 2 * (W + 1), i // 2 * (H + 1); sheet[Y:Y + H, X:X + W] = im; at[(names + ['base'])[i]] = (X, Y, W, H)

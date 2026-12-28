@@ -66,19 +66,22 @@ type Profile struct {
 	// Rushes are the worlds that were once complete, with the best time against all bosses.
 	Rushes map[string]time.Duration `json:"rushes,omitempty"`
 
-	Acres Acres `json:"acres,omitzero"` // the free roam
+	Acres Acres  `json:"acres,omitzero"` // the free roam
+	Raids Raided `json:"raids,omitzero"` // attacks on the village
 
 	// What is only counted so far.
 	Boosters int `json:"boosters,omitempty"` // packs opened
 	Defeats  int `json:"defeats,omitempty"`  // runs lost, without those that were given up
 	Drifted  int `json:"drifted,omitempty"`  // drifted roads taken, see Fork
 
-	Cooled   int      `json:"cooled,omitempty"`   // times the oven was cooled down well
-	Holds    int      `json:"holds,omitempty"`    // pulls in which the heroes held on
-	Switched int      `json:"switched,omitempty"` // times the heroes changed to another skill after enough nods
-	Sleeves  int      `json:"sleeves,omitempty"`  // of the Twins that were broken
-	Noes     int      `json:"noes,omitempty"`     // that Madam Speaker heard
-	Finished []string `json:"finished,omitempty"` // worlds without a finale that were won, by their ids
+	Cooled   int            `json:"cooled,omitempty"`   // times the oven was cooled down well
+	Holds    int            `json:"holds,omitempty"`    // pulls in which the heroes held on
+	Switched int            `json:"switched,omitempty"` // times the heroes changed to another skill after enough nods
+	Sleeves  int            `json:"sleeves,omitempty"`  // of the Twins that were broken
+	Noes     int            `json:"noes,omitempty"`     // that Madam Speaker heard
+	Pushes   int            `json:"pushes,omitempty"`   // in front of the Doorman
+	Counts   map[string]int `json:"counts,omitempty"`   // what the tricks have counted, by their keys
+	Finished []string       `json:"finished,omitempty"` // worlds without a finale that were won, by their ids
 
 	Chosen map[string]string `json:"helpers,omitempty"` // who stands at the ring, by area
 	Aided  string            `json:"aided,omitempty"`   // who looks after the hero after a lost run
@@ -98,13 +101,10 @@ type Store interface {
 	Aside([]byte) error // keeps data that cannot be read, so that saving does not destroy it
 }
 
-// NextRankXP is the experience needed to leave the current rank. After the first world it
-// stays the same, so that every later act can ask for a rank.
+// NextRankXP is the experience needed to leave the current rank. It soon stays the same, so
+// that every later act can ask for a rank.
 func (p *Profile) NextRankXP() int {
-	if p.Rank >= lastGreenRank {
-		return rankXPLater
-	}
-	return rankXPBase + (p.Rank-1)*rankXPPerRank
+	return min(rankXPBase+(p.Rank-1)*rankXPPerRank, rankXPLater)
 }
 
 func (p *Profile) addXP(xp int) {
@@ -164,7 +164,7 @@ func (p *Profile) mend() {
 	p.Acres.mend()
 	l := p.lore()
 	p.Pack = slices.DeleteFunc(p.Pack, func(id string) bool { return !SkillByID(id).ready(l) }) // to be found later
-	for _, m := range [...]*map[string]int{&p.Scouts, &p.Hunts, &p.Nights, &p.Trips, &p.Raw, &p.Gems, &p.Levels, &p.Host, &p.Tiers, &p.Since} {
+	for _, m := range [...]*map[string]int{&p.Scouts, &p.Hunts, &p.Nights, &p.Trips, &p.Raw, &p.Gems, &p.Levels, &p.Host, &p.Tiers, &p.Since, &p.Counts} {
 		if *m == nil {
 			*m = map[string]int{}
 		}

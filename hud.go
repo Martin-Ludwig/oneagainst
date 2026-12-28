@@ -63,6 +63,7 @@ type hud struct {
 	portraits                                           map[string]rl.Texture2D // of the foes on a page of the guide
 	moods                                               moodFaces
 	roam                                                map[string]rl.Texture2D // the free map while it is played
+	peace                                               bool                    // nobody can lose HP, see display
 	gallery                                             bool                    // an audience sits above the fight
 	greeting                                            bool                    // the name of a new foe is shown
 	hidden                                              bool                    // the foe does not let anybody see what it loads
@@ -315,10 +316,14 @@ func (h *hud) frame(l core.ButtonList) {
 	}
 }
 
-// selection is the frame of a menu, where every button also shows its key. The
-// way back shows its own.
+// selection is the frame of a menu, where every button also shows its key.
 func (h *hud) selection(l core.ButtonList) {
 	h.frame(l)
+	h.keySigns(l)
+}
+
+// keySigns writes on every button which key presses it. The way back shows its own.
+func (h *hud) keySigns(l core.ButtonList) {
 	if !h.keys {
 		return
 	}

@@ -9,8 +9,8 @@ import (
 // Every skill of the game has to follow the rules. loadSkills checks them, a
 // broken file would already have stopped the game.
 func TestSkillsAreComplete(t *testing.T) {
-	if len(Sets) != 39 || len(Skills) != 229 {
-		t.Errorf("%d sets and %d skills, want 39 and 229", len(Sets), len(Skills))
+	if len(Sets) < 39 || len(Skills) < 229 { // only to see that none gets lost
+		t.Errorf("%d sets and %d skills, want at least 39 and 229", len(Sets), len(Skills))
 	}
 	ids := map[string]bool{}
 	for _, s := range Skills {
@@ -27,15 +27,22 @@ func TestSkillsAreComplete(t *testing.T) {
 			}
 		}
 	}
-	for _, set := range Sets {
+	for _, w := range Worlds { // each brings something for all four slots, its areas share that
 		kinds := map[string]int{}
-		for _, s := range Skills {
-			if s.Set == set.ID {
-				kinds[s.Slot]++
+		for _, a := range w.Areas {
+			n := 0
+			for _, s := range Skills {
+				if s.Set == a.ID {
+					kinds[s.Slot]++
+					n++
+				}
+			}
+			if n < 4 && !a.Duel {
+				t.Errorf("%s has only %d skills", a.ID, n)
 			}
 		}
 		if kinds[Auto] == 0 || kinds[Heal] == 0 || kinds[Free] < 2 {
-			t.Errorf("%s: %v do not fill four slots", set.ID, kinds)
+			t.Errorf("%s: %v do not fill four slots", w.ID, kinds)
 		}
 	}
 }

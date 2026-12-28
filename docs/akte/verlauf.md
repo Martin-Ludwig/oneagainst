@@ -1,0 +1,27 @@
+# Was die Akte an der Vorlage geändert haben
+
+| Akt | Was nicht aufgefangen wurde | Was sich dadurch geändert hat |
+|---|---|---|
+| 17 | Der Akt lag noch in `core/content.go` verstreut | Umgezogen: ein `Act`, die Karte wächst über `steps` |
+| 18 | Karte braucht ein Bild je Schritt, alte Gäste brauchen neue Posen, HP ausblenden, Zeichnen hinter den Helden | `steps` und `LATER`, `POSES`, `display.peace`, `display.below` |
+| 18 | Eine Challenge war nebenbei zu schaffen | `fair` nennt, wie oft jede Challenge gelingt |
+| 19 | Ein zweiter Himmel im Kampf, Andenken standen fest in den gemeinsamen Dateien | `scenery.fars`, `display.far`, `SOUVENIRS` und `hangs` |
+| Probe 24, 29 | Schaden ohne Zug, Stillstand der Helden, Zeilen hintereinander, zweite Regel eines Orts, langsamer nur für einen | `b.Harm`, `b.Halt`, `b.Strike`, `b.Say(a, b)`, `Area.Also`, `Edges.Tau` und `Riva`, `m.Of()` |
+
+## Was ein Akt kostet
+
+Nur das Bauen, ohne Planung, Texte und Zeichnungen. Dollar nach der Preisliste der API.
+
+| Akt | Wer | Dauer | Kosten | Fehler, die erst die Abnahme fand |
+|---|---|---|---|---|
+| 15 | Opus, alles in einem Gespräch | rund 1 h | etwa 20 $ | |
+| 16 | Opus, alles in einem Gespräch | 63 min | etwa 18 $ | |
+| 18 | Sonnet: Regeln (109k Token, 3,5 min), Bilder (199k, 12 min), Anzeige (142k, 4 min) | 20 min | etwa 3 $ | keiner in den Regeln, vier Lücken der Vorlage |
+| 19 | Sonnet: Regeln (116k Token, 2,7 min), Anzeige (128k, 2,6 min). Haiku: Bilder (161k, 16 min) | 16 min | etwa 2 $ | keiner in den Regeln, zwei Lücken der Vorlage |
+
+## Welches Modell für was
+
+- **Regeln: Sonnet.** Zweimal gegen Haiku getestet (Akt 21, Akt 24). Haiku ist zehnmal billiger, ließ aber eine Regel aus oder prüfte eine falsch. Den Fehler zu finden kostet mehr als der Unterschied.
+- **Bilder anschließen: Haiku.** Bei Akt 19 vollständig, es braucht nur mehr Zeit (16 statt 12 Minuten).
+- **Anzeige: Sonnet.** Es muss die Bögen ansehen und urteilen.
+- **Abnahme, neue Haken: Opus.**

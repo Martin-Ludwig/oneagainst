@@ -174,6 +174,13 @@ func (h *hud) folk(g *core.Game, r *core.Roam, x, y float32) {
 		}
 		all = append(all, one{sy, func() {
 			switch {
+			case s.Kind == core.Crowd: // the last ones are the closest
+				for i, at := range crowdAt {
+					h.standsSized(who, sx+at[0], sy+at[1], 0.6, time.Duration(i)*170*time.Millisecond)
+				}
+			case s.Kind == core.Seller:
+				h.logs(sx+30, sy)
+				h.stands(who, sx, sy)
 			case stands:
 				h.stands(who, sx, sy)
 			case s.Kind == core.Campfire:
@@ -221,8 +228,23 @@ func (h *hud) folk(g *core.Game, r *core.Roam, x, y float32) {
 	}
 }
 
+// crowdAt is where the first few of a crowd stand, from the back to the front.
+var crowdAt = [...][2]float32{{-24, -22}, {6, -26}, {30, -18}, {-10, -4}, {20, 0}}
+
+// logs are the firewood of whoever sells it.
+func (h *hud) logs(x, foot float32) {
+	x, foot = round(x), round(foot)
+	for i, at := range [...][2]float32{{-12, -8}, {0, -8}, {12, -8}, {-6, -18}, {6, -18}} {
+		box(x+at[0]-6, foot+at[1]-2, 12, 10, ink)
+		box(x+at[0]-4, foot+at[1], 8, 6, rl.Color{R: 214, G: 160, B: 104, A: 255})
+		box(x+at[0]-2+float32(i%2)*2, foot+at[1]+2, 2, 2, rl.Color{R: 132, G: 84, B: 56, A: 255})
+	}
+}
+
 // stands draws a foe that waits, in the pixels of the heroes.
-func (h *hud) stands(name string, x, foot float32) {
+func (h *hud) stands(name string, x, foot float32) { h.standsSized(name, x, foot, 1, 0) }
+
+func (h *hud) standsSized(name string, x, foot, size float32, late time.Duration) {
 	l := lookOf(name)
 	t, ok := h.portraits[l.figure]
 	if !ok {
@@ -234,10 +256,10 @@ func (h *hud) stands(name string, x, foot float32) {
 		h.portraits[l.figure] = t
 	}
 	idle := atlas[l.figure]["idle"]
-	f := idle[int(rl.GetTime()/0.15)%len(idle)]
+	f := idle[int((rl.GetTime()+late.Seconds())/0.15)%len(idle)]
 	x, foot = round(x), round(foot)
-	rl.DrawEllipse(int32(x), int32(foot-2), 24, 7, with(ink, 0.4))
-	rl.DrawTexturePro(t, f.source(), rl.Rectangle{X: x + f.Left, Y: foot + f.Top, Width: f.W, Height: f.H}, rl.Vector2{}, 0, l.tint)
+	rl.DrawEllipse(int32(x), int32(foot-2), 24*size, 7*size, with(ink, 0.4))
+	rl.DrawTexturePro(t, f.source(), rl.Rectangle{X: x + f.Left*size, Y: foot + f.Top*size, Width: f.W * size, Height: f.H * size}, rl.Vector2{}, 0, l.tint)
 }
 
 // campfire burns until somebody has used it.
@@ -509,6 +531,16 @@ func (h *hud) wholeMap(g *core.Game, r *core.Roam) {
 	h.keepPortraits(nil)
 	t := h.roam["acres"]
 	rl.DrawTexturePro(t, whole(t), rl.Rectangle{Width: screenWidth, Height: screenHeight}, rl.Vector2{}, 0, rl.White)
+	if r.Phase == core.OnQuests { // who wants what, where the map has only trees
+		box(0, 430, screenWidth, 50, with(ink, 0.7))
+		for i := range r.Jobs {
+			c := ivory
+			if r.Jobs[i].Step == core.JobDone {
+				c = locked
+			}
+			h.text(r.Jobs[i].Text(), 162+316*float32(i%2), 434+float32(i/2)*21, 2, 0.5, c)
+		}
+	}
 	const scale = float32(screenWidth) / core.RoamW
 	place := func(p core.Point) (x, y float32) { return (float32(p.X) + 0.5) * scale, (float32(p.Y) + 0.5) * scale }
 	for i := range r.Spots {
@@ -524,6 +556,8 @@ func (h *hud) wholeMap(g *core.Game, r *core.Roam) {
 			diamond(x, y, 5, gold)
 		case s.Kind == core.Door:
 			h.mark("door", x, y+12, 1.5, solid, ivory)
+		case s.Kind == core.Crowd, s.Kind == core.Stray, s.Kind == core.Seller:
+			h.text("?", x, y-14, 3, 0.5, ivory)
 		}
 	}
 	for _, at := range r.Aims() {
@@ -542,16 +576,6 @@ func (h *hud) wholeMap(g *core.Game, r *core.Roam) {
 	h.text(aim(r), 320, 12, 3, 0.5, ivory)
 	if w := r.Weather(); r.Phase != core.OnQuests {
 		h.text(w.Name+": "+w.Text, 320, 48, 2, 0.5, gold)
-		return
-	}
-	// Who wants what, below each other, where the map has only trees.
-	box(0, 416, screenWidth, 64, with(ink, 0.7))
-	for i := range r.Jobs {
-		c := ivory
-		if r.Jobs[i].Step == core.JobDone {
-			c = locked
-		}
-		h.text(r.Jobs[i].Text(), 320, 420+float32(i)*20, 2, 0.5, c)
 	}
 }
 
@@ -642,10 +666,13 @@ func (h *hud) acresGate(g *core.Game, m *core.AcresGate, view *scene) {
 	if m.Chance > 0 {
 		luck = fmt.Sprintf(core.TextChestLuck, m.Chance)
 	}
-	h.text(luck, 320, 354, 2, 0.5, ivory)
-	if m.Trip != nil {
-		h.action(m.Buttons[last-1].Label, m.Buttons[last-1].Area, false)
+	size := core.TextShortTrip
+	if m.Long {
+		size = core.TextLongTrip
 	}
+	h.text(size, 320, 346, 2, 0.5, gold)
+	h.text(luck, 320, 366, 2, 0.5, ivory)
+	h.action(m.Buttons[last-1].Label, m.Buttons[last-1].Area, false)
 	h.action(m.Buttons[last].Label, m.Buttons[last].Area, true)
 	h.selection(m.ButtonList)
 }

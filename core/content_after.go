@@ -69,4 +69,7 @@ var (
 	afterEven = Scene{Key: "after_flat", Slides: []Slide{
 		{Key: "after_flat", Lines: []string{"Foundry Mother: Listen, little one, there are two of them humming.", "Foundry Mother: And they're both out of tune."}},
 	}}
+	afterQueue = Scene{Key: "after_lines", Slides: []Slide{
+		{Key: "pass_seven_lines", Lines: []string{"Little one: Somebody drew seven lines on this wall, and two of them are ticked.", "Little one: What were they counting?"}},
+	}}
 )

@@ -182,6 +182,12 @@ def seven_lines():
     f32(s); big(s, q.little('look'), 206, 332, 5); f32(s); s.glow(286, 206, 110, 110, 'ffe8a8', .45); return done(f32(s))
 
 
+def town_tents():
+    """Behind the queue stand their tents. They have been here since spring, and everybody has a place of their own."""
+    s = road(.62, name='passback'); [big(s, q.waits(w), x, y, 2, m) for x, y, w, m in ((70, 292, 1, False), (566, 290, 6, True), (150, 306, 4, False))]
+    big(s, q.little(), 236, 318, 3); big(s, q.second('please'), 404, 326, 4, True); return done(f32(s), (404, 220, 380, 260, 'fff0c8', .14))
+
+
 SCENES = dict(horizon='schlange-bis-zum-horizont', after_you='nach-dir', called_me='beide-staunen', last_place='ganz-hinten', turn_round='alle-drehen-sich-um', armbands='schwimmfluegel', nobody_goes='niemand-geht', push_in='vor-dem-tunnel', mouths_open='offene-muender', after_her='alle-hinterher', no_light='kein-licht', there_it_is='licht', logbook='logbuch', seven_lines='sieben-striche')
 NAMES = {f'pass_{n}': n for n in SCENES}
 ALL = tuple(NAMES)

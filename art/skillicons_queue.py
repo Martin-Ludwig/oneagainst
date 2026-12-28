@@ -1,4 +1,4 @@
-"""Icons of the Queue set. They fill the round button: what counts lies inside the circle of the picture, few large shapes on a calm ground."""
+"""Icons of the Queue set and of the Doorman. They fill the round button: what counts lies inside the circle of the picture, few large shapes on a calm ground."""
 from skillparts import *
 
 PAINT = {}
@@ -87,3 +87,18 @@ def f(c):
     c.bg(B_ROAD, 28, 30, 38, 1.1, seed=908); c.put(blob((-2, 39), (24, 37), (50, 39), (50, 50), (-2, 50)), ramp('4c3844 846454 c0987c e8cca0'), 3)
     c.put(blob((10, 8), (24, 8), (25, 24), (39, 28), (44, 34), (43, 38), (9, 38), (8, 24)), SHOE, 6); c.put(rect(8, 36.4, 44, 40, 1.4), ramp('140c20 2c1c34 54385c 7c5c7c'), 1.2); c.put(rect(11, 35.6, 20, 40, .6), ramp('140c20 2c1c34 54385c 7c5c7c'), 1.2); c.flat(line([(29, 29), (36, 31)], 2.4), 'ffffff', .9); c.flat(line([(14, 12), (13, 22)], 2), 'e4d4f0', .7)
     for y in (13, 18): c.put(line([(16, y), (25, y + 1)], 1.8, False), GOLD, .8)
+
+
+@icon('doorman_aside')
+def f(c):
+    c.bg(B_PASS, 30, 24, 40, 1.2, seed=909)
+    for x in (8, 40): c.put(rect(x - 2.4, 12, x + 2.4, 42), GOLD, 2); c.put(ell(x, 9, 4.4), GOLD, 2.4)
+    c.put(line([(8, 16), (15, 23), (24, 25), (33, 23), (40, 16)], 7), LILAC, 3)
+    with at(17, 36, 10, .95): glove(c, GOLD)
+
+
+@icon('doorman_insist')
+def f(c):
+    c.bg(B_ROAD, 24, 24, 42, 1.4, rays=14, seed=910); c.halo(ell(24, 26, 14), 'fff0b0', 8, .7)
+    with at(26, 32, 34, 1.24): hat(c, LILAC)
+    with at(10, 38, -58, .7): glove(c)

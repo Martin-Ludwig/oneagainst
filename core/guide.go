@@ -146,6 +146,9 @@ func written(texts []guideText) []Entry {
 // guideLater explains what the player has only once it was unlocked.
 func (p *Profile) guideLater() []Entry {
 	var texts []guideText
+	if p.Raids.Seen > 0 {
+		texts = append(texts, guideRaid)
+	}
 	if p.Duo() {
 		texts = append(texts, guideDuo)
 	}
@@ -191,8 +194,10 @@ func (p *Profile) guideLater() []Entry {
 	if p.has(pullKey) {
 		texts = append(texts, guidePull)
 	}
-	if p.has(nodsKey) {
-		texts = append(texts, guideNods)
+	for _, g := range guideActs {
+		if p.has(g.Key) {
+			texts = append(texts, g.guideText)
+		}
 	}
 	if p.Rarity() {
 		texts = append(texts, guideRarity)
@@ -287,7 +292,7 @@ func (p *Profile) guideFoe(k EnemyKind, a Area, boss bool) Entry {
 		stage, text = a.Stages, textBoss
 	}
 	if !p.beaten(a.ID) { // what only a boss can do stays a surprise
-		k.own = nil
+		k.own, k.folds = nil, false // folding is one of its own moves
 	}
 	foe := newEnemy(k, stage, boss)
 	l := p.lore()

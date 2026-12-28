@@ -28,6 +28,7 @@ func main() {
 	view, hud := newScene(), newHUD()
 
 	for !rl.WindowShouldClose() && !g.Done() {
+		probe(g)
 		in, waits := input(), view.awaits(g)
 		if !waits {
 			g.Update(in, time.Duration(rl.GetFrameTime()*float32(time.Second)))

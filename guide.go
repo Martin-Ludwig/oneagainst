@@ -16,7 +16,7 @@ var guideMarks = map[string]string{
 	"trip": "path", "day": "moon", "rank": "star", "gold": "coin", "supplies": "packSmall", "gear": "anvil", "scouts": "scout", "tins": "pack",
 	"scrap": "gear", "shards": "slots", "trader": "coin", "quests": "house", "smith": "anvil", "challenges": "trophy",
 	"achievements": "trophy", "parts": "ship", "nights": "path", "gems": "slots", "favours": "ribbon", "loud": "star",
-	"tides": "wave", "helpers": "check", "hooks": "hook", "stamps": "hourglass", "forks": "fork", "rarity": "anvil", "moods": "star", "floors": "house", "twice": "twice", "pull": "wave", "nods": "check",
+	"tides": "wave", "helpers": "check", "hooks": "hook", "stamps": "hourglass", "forks": "fork", "rarity": "anvil", "moods": "star", "floors": "house", "twice": "twice", "pull": "wave", "raid": "shield",
 }
 
 // guide is the manual: its chapters, or the entries of one of them.
@@ -101,6 +101,9 @@ func (h *hud) entrySign(p *core.Profile, e *core.Entry, x, y float32) {
 // signOf is the mark for the key of an entry.
 func signOf(key string) string {
 	if sign, ok := guideMarks[key]; ok {
+		return sign
+	}
+	if sign := core.GuideMark(key); sign != "" { // of a rule that came with an act
 		return sign
 	}
 	return termMarks[key]

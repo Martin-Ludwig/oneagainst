@@ -163,7 +163,7 @@ def small():
     """The lid of the tin, the stone and the hatband as it is found."""
     import tin, gear; from PIL import Image; from raster import Canvas, rot; from clock import drum
     s = Stage(1380, 470); s.a = np.zeros_like(s.a, dtype=np.float32) + hx('3c3454'); cap = lambda t, x, y: s.text(t, x, y, 'f0dcc8', 2, None, True); put_ = lambda im, x, y, k: s.paint(np.kron(im.astype(np.float32) / 255, np.ones((k, k, 1), np.float32)), x, y)
-    put_(np.asarray(Image.fromarray(tin.lid('queue')).resize((600, 252), 0)), 10, 60, 1); cap('the tin of The Long Queue', 310, 340)
+    put_(np.asarray(Image.fromarray(tin.lid('pass')).resize((600, 252), 0)), 10, 60, 1); cap('the tin of The Long Queue', 310, 340)
     a, b = zircon(gear); put_(a, 640, 70, 8); put_(b, 840, 90, 4); put_(a, 850, 210, 2); put_(a, 910, 222, 1); cap('Zircon', 760, 340)
     import hattipper; c = Canvas(110, 84, 55, 44, yaw=20, pitch=24); c.world = np.eye(3) * 1.7; c.stretched = True                                                          # a ring of ribbon, still round from the hat, with its bow
     p = [(20 * np.cos(t), 0, 20 * np.sin(t)) for t in np.linspace(0, 2 * np.pi, 33)]; [c.tube([np.add(q, (0, y, 0)) for q in p], [2.4], 'lilac', new=y == -3) for y in (-3, 0, 3)]

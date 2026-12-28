@@ -41,6 +41,12 @@ func (s *scene) drawDepth(l *layers, place *scenery, sky, land, embers rl.Color,
 	if s.freed && l.home.ID > 0 {
 		far = l.home
 	}
+	if step := min((s.fight-1)/fightsNearer, len(l.closer)); step > 0 && l.closer[step-1].ID > 0 {
+		far = l.closer[step-1]
+	}
+	if other, ok := l.fars[s.far]; ok {
+		far = other
+	}
 	if s.voting && l.votes.ID > 0 {
 		far = l.votes
 	}

@@ -32,7 +32,7 @@ func (r *Run) say(text string) { r.Twist = Twist{Text: text} }
 func (t Twist) Shown() bool { return t.Text != "" && t.Age < TwistShown }
 
 // halved reports whether the enemy has lost half of its HP.
-func (e *Enemy) halved() bool { return e.Alive() && e.HP*2 < e.MaxHP }
+func (f *Fighter) halved() bool { return f.Alive() && f.HP*2 < f.MaxHP }
 
 // callLittle lets the boss step aside for its little ones, once.
 func (r *Run) callLittle() {
@@ -118,6 +118,21 @@ func (f *Fighter) rewind(foe *Fighter) {
 func (e *Enemy) remark(line string) {
 	if !slices.Contains(e.said, line) {
 		e.said, e.line = append(e.said, line), line
+	}
+}
+
+// says is remark for a trick: a second line waits until the first was read.
+func (e *Enemy) says(line string) {
+	if !slices.Contains(e.said, line) {
+		e.said, e.saying = append(e.said, line), append(e.saying, line)
+		e.speak(0)
+	}
+}
+
+// speak lets the time pass in which a line is read, and then shows the next one.
+func (e *Enemy) speak(dt time.Duration) {
+	if e.silent = max(e.silent-dt, 0); e.silent == 0 && len(e.saying) > 0 {
+		e.line, e.saying, e.silent = e.saying[0], e.saying[1:], TwistShown
 	}
 }
 

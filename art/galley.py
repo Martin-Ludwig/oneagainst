@@ -6,6 +6,7 @@ part of the story was told (galley.go), in every still that shows the room."""
 import os, sys
 import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'concept'))
+import acts
 from clock import drum
 from raster import Canvas, hexc, rot
 from scene import noise, ramp
@@ -17,7 +18,7 @@ MATS = {k: ([hexc(c) for c in cs], .1) for k, cs in dict(
     copper=('4c2430', '94483c', 'cc7848', 'f0b070', 'ffe0a8'), black=('1c1a2c', '34344c', '545874', '8088a0'), enamel=('6c6480', 'b0a8b8', 'e4dcd8', 'ffffff'), blue=('24406c', '3c70a0', '6cacc8', 'b8e0e8'),
     rose=('6c2c48', 'a8486c', 'd87c8c', 'f8b8b0'), green=('24402c', '3c6c40', '6c9c50', 'a8cc70'), straw=('5c3c34', '94683c', 'c89c58', 'f0d490'), white=('5c5470', 'a8a0b4', 'e4dcd8', 'ffffff'), red=('5c1c34', '9c3040', 'd04c4c', 'f08870'), mustard=('74482c', 'b8782c', 'e4ac48', 'f8dc88'),
     wood=('2c1c34', '4c3044', '74484c', '9c6c54', 'c89868'), leather=('2c1a24', '54303c', '845040', 'b88058'), brass=('6c4420', 'b07c30', 'e8bc50', 'fff0a0'), dark=('0c0a14', '1c1828', '2c2840')).items()}
-PEG, PIN, NOTE = (116, 60), (440, 132), (436, 180)                                                   # where a ring hangs, and where notes are pinned beside the stove
+PEG, PIN, NOTE, MEDAL = (116, 60), (440, 132), (436, 180), (492, 176)                                  # where a ring hangs, and where notes are pinned beside the stove
 TAP = 4                                                                               # a pixel of the room, as large as one of the figures
 
 
@@ -179,7 +180,17 @@ def recipe():
     a[0:2, 4, :3] = (hx('d04c4c') * 255).astype(np.uint8); a[0:2, 4, 3] = 255; return a
 
 
-THINGS = (lifebelt, number, recipe)                                                              # in the order of the sheet, see galley.go
+def medal():
+    """The medal for modesty. The baker does not need it any more."""
+    ink = dict(l='a884dc', d='6c4cac', w='fff8e4', g='f0c040'); rows = ('  lllll  ', ' lwwwwwl ', 'llwgggwll', 'dlwgggwld', 'llwgggwll', ' lwwwwwl ', '  lllll  ', ' ll   ll ', ' dl   ld ', ' ll   ll ', ' l     l ')
+    a = np.zeros((len(rows), 9, 4), np.uint8)
+    for y, row in enumerate(rows):
+        for x, q in enumerate(row):
+            if q != ' ': a[y, x] = (*(hx(ink[q]) * 255).astype(np.uint8), 255)
+    return a
+
+
+THINGS = (lifebelt, number, recipe, medal, *acts.merged('SOUVENIRS').values())                                                              # in the order of the sheet, see galley.go
 CELL = 24
 
 
@@ -196,5 +207,5 @@ if __name__ == '__main__':
     out = things()
     if len(sys.argv) > 1:                                                                # galley.py picture.png [alone]
         s = kitchen(hers='alone' not in sys.argv)
-        for i, at in enumerate((PEG, PIN, NOTE)): s.sprite(out[:, i * CELL:(i + 1) * CELL], CELL // 2, 0, *at, TAP)
+        for i, at in enumerate((PEG, PIN, NOTE, MEDAL)): s.sprite(out[:, i * CELL:(i + 1) * CELL], CELL // 2, 0, *at, TAP)
         s.save(sys.argv[1], 2)

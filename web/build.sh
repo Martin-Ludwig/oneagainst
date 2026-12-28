@@ -11,7 +11,7 @@ cd "$ROOT"
 rm -rf "$OUT"
 mkdir -p "$OUT/icons" "$OUT/assets"
 
-GOOS=js GOARCH=wasm CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o "$OUT/app.wasm" .
+GOOS=js GOARCH=wasm CGO_ENABLED=0 go build ${PROBE:+-tags probe} -trimpath -ldflags="-s -w" -o "$OUT/app.wasm" .
 
 # raylib itself comes prebuilt with raylib-go, the Go glue with the toolchain.
 RL="$(go list -m -f '{{.Dir}}' github.com/gen2brain/raylib-go/raylib)"

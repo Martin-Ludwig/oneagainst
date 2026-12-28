@@ -22,7 +22,7 @@ func TestEveryAreaHasAPart(t *testing.T) {
 		}
 		if !slices.ContainsFunc(part.Lines, func(l string) bool {
 			who, _ := Said(l)
-			return who != "" && (strings.Contains(a.Boss.Name, who) || who == textShip || neighbors[a.ID] == who)
+			return who != "" && (strings.Contains(a.Boss.Name, who) || who == textShip || neighbors[a.ID] == who || actOf(a) != nil && slices.Contains(actOf(a).Voices, who))
 		}) {
 			t.Errorf("%s: nobody who lives there says anything", a.Set.Place)
 		}
@@ -73,7 +73,7 @@ func TestAPartIsFoundOnce(t *testing.T) {
 			wait(g, continueAfter+frame)
 			tap(t, g, textContinue)
 		}
-		if _, ok := g.Screen.(*Pack); ok && a.FirstTin {
+		if _, ok := g.Screen.(*Pack); ok && a.FirstTin() {
 			g.Profile.Pack, g.Profile.Loot = nil, ""
 			continue
 		}

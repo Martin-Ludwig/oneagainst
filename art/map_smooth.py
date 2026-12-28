@@ -19,6 +19,19 @@ DOOR = (140, 99)                                                               #
 CLEAR = dict(edge=((278, 72, 60), (10, 190, 70), (10, 110, 60), (60, 190, 60), (10, 60, 50), (240, 40, 60), (200, 30, 50), (160, 160, 60), (100, 160, 60), (60, 60, 70), (280, 150, 70), (310, 100, 70), (240, 170, 60)), town=((224, 104, 52), (184, 140, 26), (210, 150, 44), (250, 140, 30)), queue=((128, 112, 54), (142, 56, 56), (84, 132, 30), (172, 122, 28)))
 
 
+AXLE = (142, 24)                                                               # on the highest of the three peaks
+
+
+def vane(turn):
+    """An arrow on the peak. Somebody in the queue asked it to go first."""
+    c = Canvas(28, 28, 14, 14, yaw=0, pitch=26); T = rot('y', turn); g = lambda *v: T @ np.array(v, float); c.tube([g(-8, 0, 0), g(8, 0, 0)], [1], 's wood')
+    c.poly([g(11, 0, 0), g(6, 3, 0), g(6, -3, 0)], 's gold', normal=T @ np.array([0, .3, 1.])); c.poly([g(-10, 3, 0), g(-5, 3, 0), g(-5, -3, 0), g(-10, -3, 0)], 's lilac', normal=T @ np.array([0, .3, 1.]))
+    c.blob((0, 0, 0), 2, 's gold'); return c.finish(MATS, front=1)[0]
+
+
+FINDS = dict(birthrock=("......ooo.....", "....ooWWWo....", "...oWWWWWWo...", "..oWWWWYYWWo..", "..oWWWWYYWWWo.", ".oWWkWWWWWWWo.", ".oWWWkkWWWWWWo", ".oWWWWWWWWWWWo", "..ooooooooooo."))
+
+
 def summit():
     """The mountain with the tunnel in it, and the door that stands open."""
     c = canvas(112, 92, 0)

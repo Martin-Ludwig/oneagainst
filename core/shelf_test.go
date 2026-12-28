@@ -13,8 +13,8 @@ func afterYesterday() *Game {
 	p := &g.Profile
 	for i := range Worlds {
 		w := &Worlds[i]
-		if w.ID == "evenfield" {
-			break
+		if slices.ContainsFunc(acts, func(a Act) bool { return a.World.ID == w.ID }) {
+			break // everything from there on comes later
 		}
 		p.Seen = append(p.Seen, w.Arrival.Key, w.Ending.Key)
 		for _, a := range w.places() {
@@ -29,14 +29,20 @@ func afterYesterday() *Game {
 		}
 	}
 	for _, s := range slices.Concat(p.visits(), []Scene{ending, unmasking, partners}) {
-		if !slices.ContainsFunc(evenVisits, func(v Scene) bool { return v.Key == s.Key }) {
+		later := func(a Act) bool {
+			return slices.ContainsFunc(a.Visits, func(v Scene) bool { return v.Key == s.Key })
+		}
+		if !slices.ContainsFunc(acts, later) {
 			p.Seen = append(p.Seen, s.Key)
 		}
 	}
 	for i := range homeSteps {
 		p.Seen = append(p.Seen, homeSteps[i].Scene(p).Key)
 	}
-	for _, s := range sequels[:len(sequels)-1] {
+	for _, s := range sequels {
+		if s.Area == "shelf" {
+			break
+		}
 		p.Seen = append(p.Seen, s.Scene.Key, s.Home.Key)
 	}
 	p.Seen = append(p.Seen, owedKey, hailsKey(shelfAreas[0]), wordsKey(shelfAreas[0]), pullKey, holdKey)
@@ -140,6 +146,12 @@ func TestSheIsFoundInTheMiddleOfTheRun(t *testing.T) {
 	if !r.Hero.Duo || r.Hero.Strange || p.Astray() {
 		t.Error("she is still away")
 	}
+	g.Profile.Seen = slices.DeleteFunc(p.Seen, func(k string) bool { return k == shelfFound.Key })
+	g.startRun(Areas[0])
+	if h := g.Screen.(*Run).Hero; h.Duo || h.Watched || h.Strange {
+		t.Error("she is seen somewhere else meanwhile")
+	}
+	p.Seen = append(p.Seen, shelfFound.Key)
 	g.startRun(shelfAreas[0]) // that one was lost
 	if r = g.Screen.(*Run); !r.Hero.Duo || r.Hero.Strange {
 		t.Error("she is lost again")
@@ -316,7 +328,7 @@ func TestTheDaysWithoutHer(t *testing.T) {
 	for _, a := range []Area{Areas[0], shelfAreas[0]} {
 		g.startRun(a)
 		r := g.Screen.(*Run)
-		if r.Shake.Lasts != 0 && !r.Shake.Alone || r.Hero.Duo != (a.ID != "shelf") {
+		if r.Shake.Lasts != 0 && !r.Shake.Alone || r.Hero.Duo {
 			t.Errorf("%s: %+v, both %v", a.Place, r.Shake, r.Hero.Duo)
 		}
 	}

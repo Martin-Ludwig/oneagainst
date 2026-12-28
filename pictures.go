@@ -74,6 +74,9 @@ const blotted = "yesterday"
 // silent is the world that is grey until people there talk to each other again.
 const silent = "evenfield"
 
+// queue is the world where nobody goes through an open door until somebody pushes in.
+const queue = "smooth"
+
 // floor is the bottom of a sea that is gone. Somebody has rowed out to where it is not.
 const floor = "low"
 
@@ -111,11 +114,16 @@ func mapOf(w *core.World, p *core.Profile) string {
 		}
 		return name
 	}
-	if w.ID == waitingRoom || w.ID == blotted || w.ID == silent {
+	if slices.Contains(overWorlds, w.ID) {
 		if p.Over(w) {
 			name += "_1"
 		}
 		return name
+	}
+	for _, s := range mapSteps {
+		if s.world == w.ID && p.Passed(s.after) {
+			name = s.picture
+		}
 	}
 	if w.ID == floor {
 		if p.Reached(&w.Areas[len(w.Areas)-1]) {
@@ -143,11 +151,16 @@ func mapsOf(w *core.World) []string {
 		if w.ID == coast {
 			last = core.CoastLooks
 		}
-		if w.ID == serious || w.ID == waitingRoom || w.ID == blotted || w.ID == silent || w.ID == floor {
+		if w.ID == serious || w.ID == floor || slices.Contains(overWorlds, w.ID) {
 			last = 1
 		}
 		for i := range last {
 			names = append(names, "map_"+w.ID+"_"+strconv.Itoa(i+1))
+		}
+	}
+	for _, s := range mapSteps {
+		if s.world == w.ID {
+			names = append(names, s.picture)
 		}
 	}
 	return names
@@ -171,6 +184,12 @@ func (s scenery) pictures() []string {
 	if s.votes {
 		names = append(names, s.layers+"_votes_far")
 	}
+	for _, name := range s.fars {
+		names = append(names, s.layers+"_"+name+"_far")
+	}
+	if s.nears {
+		names = append(names, s.closer()...)
+	}
 	if s.freed {
 		names = append(names, s.layers+"_home_far")
 	}
@@ -185,6 +204,9 @@ func (s scenery) pictures() []string {
 	}
 	if s.cloud != "" {
 		names = append(names, s.cloud)
+	}
+	if s.wall != "" {
+		names = append(names, s.wall, s.layers+"_folk")
 	}
 	if s.crowd != "" {
 		names = append(names, s.crowd)

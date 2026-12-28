@@ -18,6 +18,7 @@ const (
 	starCrumbsGift = 20 // from the king, for one piece
 	bossesBetween  = 3  // others that have to be beaten until a boss has found another one
 	CrumbPrice     = 1000
+	crumbsANight   = 3 // that the ants sell
 	tierStep       = 4 // points for every tier
 
 	TextRaise       = "Raise"
@@ -25,7 +26,7 @@ const (
 	TextCrumbFound  = "%d Star Crumb"
 	TextAnts        = "Ants"
 	TextForSale     = "1 Star Crumb"
-	textOneANight   = "One a night"
+	textThreeANight = "Three a night"
 	textNeedCrumbs  = "You need %d Star Crumbs"
 	textFirstCrumbs = TextSmith + ": The strong ones collect them to show off."
 	TextSixtyOfUs   = "Crumb Guard: One star crumb, sixty of us carried it."
@@ -120,7 +121,7 @@ var picnicNights = map[string][]Night{
 
 // sequels are the acts that lead back to a world, in the order of the story.
 var sequels = []Sequel{
-	{World: "rounds", Area: "picnic", From: "quay", Scene: picnicArrival, Aim: "Bring a king home", Done: "Both kings have a seat"},
+	{World: "rounds", Area: "picnic", From: "quay", Scene: picnicArrival, Aim: "Bring a king home", Left: "Help the last ants move", Done: "Both kings have a seat"},
 	{World: "rounds", Area: "house", From: "house", Scene: houseArrival, Aim: "Bring back a view", Wish: "Serve tea on every floor", Home: houseEnd, Done: "The house has a view"},
 	{World: "low", Area: "shelf", From: "lowshore", Scene: shelfArrival, Aim: "Follow the lantern out to sea", Search: "Find the boat", Found: "Bring Riva home for breakfast", Home: shelfHome, Gentle: true, Done: "Everybody is up for breakfast"},
 }

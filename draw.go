@@ -14,7 +14,7 @@ func draw(g *core.Game, view *scene, h *hud) {
 	h.keys = g.Keys
 	view.dress(&g.Profile, young(g))
 	switch s := g.Screen.(type) {
-	case *core.Guide, *core.Roam, *core.Rush:
+	case *core.Guide, *core.Roam, *core.Rush, *core.Arena:
 	case *core.Menu:
 		if s.Kind != core.Briefing { // a helper may stand there
 			h.keepPortraits(nil)
@@ -76,8 +76,12 @@ func draw(g *core.Game, view *scene, h *hud) {
 		h.lesson(g, s, view)
 	case *core.Roam:
 		h.roaming(g, s, view)
+	case *core.Siege:
+		h.siege(g, s, view)
 	case *core.Rush:
 		h.rush(g, s, view)
+	case *core.Arena:
+		h.arena(s, view)
 	case *core.AcresGate:
 		h.acresGate(g, s, view)
 	case *core.Menu:
@@ -231,10 +235,14 @@ var favour = rl.Color{R: 255, G: 150, B: 132, A: 255}
 // title is the headline of a screen that has a page for every world. The arrow says that
 // it leads to the next one.
 func (h *hud) title(l core.ButtonList, name string, y float32) {
-	h.text(name, 84, y, 4, 0, ivory)
+	z := float32(4)
+	if textWidth(name, z) > 310 { // the coins stand beside it
+		z, y = 3, y+4
+	}
+	h.text(name, 84, y, z, 0, ivory)
 	for _, b := range l.Buttons {
 		if b.Key == core.KeyR {
-			h.mark("onward", 84+textWidth(name, 4)+20, y+26, 2, solid, amber)
+			h.mark("onward", 84+textWidth(name, z)+20, y+26, 2, solid, amber)
 		}
 	}
 }
@@ -309,6 +317,6 @@ func (h *hud) prototypes(m *core.Menu, view *scene) {
 			c = locked
 		}
 		h.plate(b.Area)
-		h.text(b.Label, 320, float32(b.Area.Y)+38, 3, 0.5, c)
+		h.text(b.Label, 320, float32(b.Area.Y+b.Area.H/2)-10, 3, 0.5, c)
 	}
 }

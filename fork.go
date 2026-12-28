@@ -34,8 +34,8 @@ func (h *hud) fork(r *core.Run) {
 	}
 	h.pause(0.6)
 	h.text(fmt.Sprintf(core.TextHealth, r.Hero.HP, r.Hero.MaxHP), 320, 392, 3, 0.5, with(ivory, in))
-	if line := r.Area.Forks.Line; f.First && line != "" {
-		h.text(line, 320, 436, 2, 0.5, with(ivory, in))
+	if f.Line != "" {
+		h.text(f.Line, 320, 436, 2, 0.5, with(ivory, in))
 	}
 	h.frame(r.ButtonList)
 }

@@ -3,10 +3,10 @@ module.exports = async ({shot, tap, wait, save, page}) => {
   const go = async (x, y, ms = 500) => { await tap(x, y); await wait(ms); };
   const key = async (...names) => { for (const n of names) { await page.keyboard.press(n); await wait(350); } };
   const beaten = (...ids) => ids.map(id => id + '/boss');
-  const mine = {rank: 6, gold: 300, scrap: 9, raw: {basic: 2, fire: 2},
+  const mine = {seen: ['prologue/2','prologue'], rank: 6, gold: 300, scrap: 9, raw: {basic: 2, fire: 2},
     skills: ['basic_guard', 'fire_kindling', 'fire_flash', 'ritual_call', 'ritual_howl', 'ritual_meal'],
     challenges: beaten('basic', 'fire', 'wild', 'ritual', 'clockwork', 'neon', 'dawn')};
-  await save({rank: 1});
+  await save({rank:1, seen:['prologue/2','prologue']});
   await go(64, 425);
   await shot('info-equipment-new');
   await go(42, 374);
