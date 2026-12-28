@@ -94,6 +94,7 @@ area fire
 area forest
 area freight
 area frost
+area gangway
 area gate
 area hall
 area hedge
@@ -215,6 +216,11 @@ challenge frost/cold
 challenge frost/noheal
 challenge frost/perfects
 challenge frost/set
+challenge gangway/boss
+challenge gangway/drifted
+challenge gangway/healthy
+challenge gangway/perfects
+challenge gangway/pull
 challenge gate/boss
 challenge gate/no_thanks
 challenge gate/noheal
@@ -423,6 +429,7 @@ find scanner
 find sea
 find sketch
 find sketchbook
+find tarred_rope
 find torch
 find voice
 find wallpaper
@@ -439,6 +446,7 @@ gem fire
 gem forest
 gem freight
 gem frost
+gem gangway
 gem hall
 gem hedge
 gem house
@@ -471,6 +479,7 @@ gem wild
 quest august_hat
 quest awake
 quest blanket
+quest both_bowls
 quest boxes
 quest cups
 quest dinner
@@ -507,6 +516,7 @@ scene
 scene after_flat
 scene after_lines
 scene after_painted_over
+scene after_white_light
 scene after_you
 scene armbands
 scene both_papers
@@ -515,10 +525,12 @@ scene first_row
 scene first_slice
 scene one_name
 scene second_gate
+scene ship_to_ship
 scene smooth
 scene sugarloaf
 scene terrible_at_last
 scene the_day_before
+scene two_kitchens
 set alley
 set avenue
 set bakery
@@ -532,6 +544,7 @@ set fire
 set forest
 set freight
 set frost
+set gangway
 set hall
 set hedge
 set house
@@ -643,6 +656,12 @@ skill frost_icicle
 skill frost_igloo
 skill frost_pick
 skill frost_snowball
+skill gangway_breakfast
+skill gangway_hatch
+skill gangway_heave
+skill gangway_knife
+skill gangway_pillow
+skill gangway_swing
 skill hall_air
 skill hall_counter
 skill hall_hands
@@ -920,6 +939,8 @@ spot smooth/avenue
 spot smooth/bakery
 spot smooth/baking
 spot smooth/birthrock
+spot smooth/cabin
+spot smooth/gangway
 spot smooth/pass
 spot smooth/passfoot
 spot smooth/prizes

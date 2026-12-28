@@ -1016,6 +1016,15 @@
    "supplies": 9,
    "newVocabulary": [],
    "why": "Nur Daten."
+  },
+  {
+   "step": 43,
+   "set": "gangway",
+   "rank": 0,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Nur Daten."
   }
  ],
  "sets": [
@@ -4504,6 +4513,96 @@
     ],
     "look": "Ein schiefer Kuchenturm aus sieben Schichten mit einer Kirsche",
     "trick": "Jede zweite Schicht hat ihre eigene Regel"
+   }
+  },
+  {
+   "id": "gangway",
+   "name": "Gangway",
+   "playstyle": "Zwei Frühstücke: gemütlich, dann mit einem Ruck.",
+   "palette": [
+    "#D0A878",
+    "#F8F0E4",
+    "#7CB8D8",
+    "#2C3448"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "gangway_swing",
+      "gangway_heave"
+     ],
+     "text": "Der Schwung bringt Haste, dann zieht der Ruck härter"
+    },
+    {
+     "skills": [
+      "storm_sail",
+      "gangway_heave"
+     ],
+     "text": "Haste aus dem Segel für den Ruck"
+    }
+   ],
+   "area": {
+    "id": "the_gangway",
+    "name": "The Gangway",
+    "look": "Eine Planke zwischen zwei Schiffen, darunter nur Himmel."
+   },
+   "enemies": [
+    {
+     "id": "toast_rack",
+     "name": "Toast Rack",
+     "hp": 140,
+     "power": 23,
+     "pauseMs": 650,
+     "skills": [
+      "basic_blade",
+      "basic_guard"
+     ],
+     "look": "Ein Toastständer in Habachtstellung",
+     "trick": "Mit Schild: Geduld"
+    },
+    {
+     "id": "porthole",
+     "name": "Porthole",
+     "hp": 125,
+     "power": 24,
+     "pauseMs": 550,
+     "skills": [
+      "basic_jab",
+      "basic_kick"
+     ],
+     "look": "Ein Bullauge, das immer zum anderen Schiff schaut",
+     "trick": "Tritt gern"
+    },
+    {
+     "id": "tea_egg",
+     "name": "Tea Egg",
+     "hp": 110,
+     "power": 23,
+     "pauseMs": 700,
+     "skills": [
+      "basic_jab",
+      "basic_heavy"
+     ],
+     "look": "Ein Tee-Ei an einer Kette, das immer zu lange zieht",
+     "trick": "Lange laden: unterbrechen oder früher sein"
+    }
+   ],
+   "guests": [
+    "deckhand"
+   ],
+   "boss": {
+    "id": "mooring_rope",
+    "name": "The Mooring Rope",
+    "hp": 340,
+    "power": 40,
+    "pauseMs": 450,
+    "skills": [
+     "gangway_knife",
+     "gangway_heave",
+     "gangway_breakfast"
+    ],
+    "look": "Ein liegender Achter aus Tau mit einem Gesicht auf dem Knoten",
+    "trick": "Beide müssen zufassen"
    }
   }
  ],
@@ -16550,6 +16649,275 @@
      },
      "impact": "Ein Stiefel rutscht über Seifenlauge in das Ziel.",
      "icon": "A brown boot slipping on soapy water."
+    }
+   ]
+  },
+  {
+   "id": "gangway_knife",
+   "set": "gangway",
+   "name": "Butter Knife",
+   "slot": "auto",
+   "text": "Spreads twice, 4 and 12.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Butter Knife",
+     "chargeMs": 350,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 4
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein rundes Messer streicht einmal quer.",
+     "icon": "A round butter knife with butter on it."
+    },
+    {
+     "name": "Thick Toast",
+     "chargeMs": 750,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 12
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Das Messer schneidet tief, eine Scheibe fällt.",
+     "icon": "A butter knife cutting a thick slice of bread."
+    }
+   ]
+  },
+  {
+   "id": "gangway_breakfast",
+   "set": "gangway",
+   "name": "Two Breakfasts",
+   "slot": "heal",
+   "text": "Heal 28.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 12,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Two Breakfasts",
+     "chargeMs": 900,
+     "energy": -3,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 28
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "gain_energy",
+        "amount": 2
+       }
+      ],
+      "text": "Any other skill gives 2 energy."
+     },
+     "impact": "Zwei Teller mit Toast und Suppe schieben sich nebeneinander.",
+     "icon": "Two breakfast plates side by side."
+    }
+   ]
+  },
+  {
+   "id": "gangway_heave",
+   "set": "gangway",
+   "name": "Heave Ho",
+   "slot": "free",
+   "text": "Hit for 31.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Heave Ho",
+     "chargeMs": 1200,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 31
+      }
+     ],
+     "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "self",
+       "status": "haste",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 10
+       }
+      ],
+      "text": "With Haste it does 10 more."
+     },
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "A hit does 8 more."
+     },
+     "impact": "Ein Tau spannt sich mit einem Ruck quer durchs Bild.",
+     "icon": "Two hands heaving on a thick rope."
+    }
+   ]
+  },
+  {
+   "id": "gangway_hatch",
+   "set": "gangway",
+   "name": "Closed Hatch",
+   "slot": "free",
+   "text": "Shield 29.",
+   "passive": null,
+   "lasting": {
+    "trigger": "always",
+    "seconds": 0,
+    "if": null,
+    "effects": [
+     {
+      "do": "modify",
+      "stat": "damage_taken",
+      "amount": -8
+     }
+    ],
+    "text": "You take 8% less damage."
+   },
+   "cooldown": 12,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Closed Hatch",
+     "chargeMs": 600,
+     "energy": -3,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 29,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Eine runde Luke fällt zu, ein bisschen lauter als sonst.",
+     "icon": "A round steel hatch, shut tight."
+    }
+   ]
+  },
+  {
+   "id": "gangway_pillow",
+   "set": "gangway",
+   "name": "Soft Pillow",
+   "slot": "free",
+   "text": "Shield 12 and Regen for 4 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Soft Pillow",
+     "chargeMs": 500,
+     "energy": -1,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 12,
+       "to": "self"
+      },
+      {
+       "do": "apply",
+       "status": "regen",
+       "amount": 4,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 5
+       }
+      ],
+      "text": "Any other skill heals 5."
+     },
+     "impact": "Ein weißes Kissen bläht sich vor dem Helden auf.",
+     "icon": "A plump white pillow with mint seams."
+    }
+   ]
+  },
+  {
+   "id": "gangway_swing",
+   "set": "gangway",
+   "name": "Swing Across",
+   "slot": "free",
+   "text": "Hit for 14.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 8,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Swing Across",
+     "chargeMs": 550,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 14
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "haste",
+        "amount": 3,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Haste for 3 seconds."
+     },
+     "impact": "Jemand schwingt am Seil quer durchs Bild und trifft mit beiden Füßen.",
+     "icon": "A figure swinging on a rope over clouds."
     }
    ]
   }
