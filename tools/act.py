@@ -193,7 +193,7 @@ def release(what):
     v = max(tags); v = f'{v[0]}.{v[1] + 1}.0'
     open(f'{ROOT}/core/VERSION', 'w').write(v + '\n')
     if not check('long'): sys.exit('nothing was published')
-    trailer = sh('git log -1 --format=%b').stdout
+    trailer = sh('git log -1 --no-merges --format=%b').stdout
     trailer = '\n'.join(l for l in trailer.splitlines() if l.startswith(('Co-Authored-By', 'Claude-Session')))
     for c in (f"git commit -qam '{what}, {v}' -m '{trailer}'", 'git push origin HEAD:dev', 'rm -rf /tmp/act/main && git worktree prune && git worktree add -q --detach /tmp/act/main origin/main',
               f"cd /tmp/act/main && git merge --no-ff -q -m 'Release {v}' -m '{trailer}' {sh('git rev-parse HEAD').stdout.strip() and 'origin/dev'} && git push origin HEAD:main"):

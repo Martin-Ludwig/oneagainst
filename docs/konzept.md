@@ -319,6 +319,14 @@ Dazu gehören Bilder: die Karte (ein Maler wie `art/map_dusk.py`, angemeldet in 
 - **Gemessen (0.96.0):** Zwei Läufe. Ohne Schwierigkeit gewinnen alle, der Boss dauert 18 bis 27 s (`go test ./core -run TestQueue -search -v`). Auf Normal verlieren durchschnittliche Spieler jeden zwanzigsten Lauf und behalten 75 % Leben, gute verlieren nie (`-run Pace`).
 - **Bilder:** Landschaft `art/scene_pass.py`, Karte `art/map_smooth.py`, Standbilder `art/story_passage.py`, Symbole `art/skillicons_queue.py`. **Ansehen:** `PART=<Teil> node art/shots/shoot.js dist/web /tmp/shots art/shots/queue.js`.
 
+**Der achtzehnte Akt (Achtung, verrät ihn):** Sugarloaf, zwei Gebiete (`avenue`, `bakery`) und ein Duell (`baking`) auf derselben Karte, ab Rang 26, eine `Sequel`. Namen, Texte und Zahlen stehen in `core/content_sugar.go`, die Regeln in `core/sugar.go`, das Aussehen in `look_sugar.go`. Der erste Akt aus dem Baukasten in `docs/akte/`.
+
+- **Komplimente (`Compliments`, in beiden Gebieten):** Alle 5 s lobt der Gegner die Helden: 20 % mehr Schaden, aber 15 % langsamer, oder 15 % schneller, aber 15 % weniger Schaden. Ein perfekter Skill oder zwei gedrückte weisen das Lob zurück und leeren den Balken des Gegners. Der Grundangriff zählt nicht.
+- **The Portrait** malt die Helden alle 9 s für 4,5 s schön: Skills machen 30 % mehr, der Grundangriff halb so viel. Bei halbem Leben ist die Farbe alle.
+- **The Seventh Layer** wird Schicht für Schicht gegessen, kein Treffer geht in die nächste hinein. Schicht 2 verstärkt große Züge beider, Schicht 4 schwächt sie, bis ein perfekter Skill mit Kosten den Stempel löst, Schicht 6 lobt, in der letzten ist er langsam.
+- **Der Backwettbewerb (`BakingContest`)** kostet niemanden HP: Wer zuerst 24 Zutaten hat, beendet ihn, und gewonnen ist er immer. Besser backen ist eine eigene Challenge.
+- **Gemessen:** Durchschnittliche Spieler gewinnen auf Leicht und Normal alle 60 Läufe, die Bosse dauern 24 bis 44 s (`python3 tools/act.py fair avenue bakery baking`).
+
 **Schlafen:** Gegner der zweiten Welt fallen nicht um, sie schlafen ein (Animation `nap`). Der Night Mayor schläft bei halben HP kurz ein, und ein Treffer mit genug Schaden weckt ihn (`NapHit`, `core/twist.go`).
 
 **Fortschritt einer Welt (seit 0.41.0):** Ist das Finale geschafft, steht auf der Karte unter dem Namen der Welt, wie viel Prozent man hat (`Profile.Completion`). Daneben stehen Achievements und Skills einzeln, wie „3/6“. Die eine Hälfte der Prozente sind die gefundenen Skills der Welt, die andere ihre Achievements, jedes so weit, wie es gekommen ist. Die Challenges zählen dadurch über „Nothing Left“ mit. Es wird abgerundet, 100 % heißt also wirklich alles. Skills mit Effekten aus späteren Welten zählen nicht (`World.lore`), damit eine fertige Welt fertig bleibt.
