@@ -138,6 +138,9 @@ func TestActIsFair(t *testing.T) {
 		strengths[level] = s
 	}
 	for _, a := range chosenAreas(t) {
+		if a.Told { // nobody can lose there
+			continue
+		}
 		t.Run(a.ID, func(t *testing.T) {
 			t.Parallel()
 			m := gauge(a)

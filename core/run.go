@@ -116,7 +116,9 @@ type Run struct {
 func (g *Game) startRun(a Area) {
 	g.Profile.Supplies -= a.Supplies
 	g.Profile.Day.Spent += a.Supplies
-	g.Profile.Trips[a.ID]++
+	if !a.Told {
+		g.Profile.Trips[a.ID]++
+	}
 	night := g.Profile.tonight(a)
 	g.save()
 	r := &Run{Area: a, Night: night, Level: 1, Hero: g.Profile.hero(g.Profile.Loadout), game: g}
@@ -156,6 +158,9 @@ func (r *Run) open() {
 	r.Ring = g.Profile.newRing(a)
 	if r.Ring != nil && a.Rescue {
 		r.Shake = Shake{}
+	}
+	if a.Told {
+		r.Hero.floor = 1
 	}
 	r.nextStage()
 	if a.Hall {
@@ -399,6 +404,8 @@ func (r *Run) leave() {
 		})
 	case r.Outcome != Fighting && len(g.Profile.untold(g.Profile.afterwards())) > 0:
 		g.tellOnce(g.Profile.afterwards(), home)
+	case r.Area.Told:
+		home()
 	default:
 		g.openPack(func() { g.nightfall(area) })
 	}
@@ -635,6 +642,9 @@ func (r *Run) cleared() {
 	if r.Pays = r.Area.Gold; r.cheered() {
 		r.Pays *= gladPays
 	}
+	if r.retold() {
+		r.Pays = 0
+	}
 	if r.Stage < r.Area.Stages {
 		r.gold += r.Pays
 		r.pause = stagePause
@@ -645,6 +655,10 @@ func (r *Run) cleared() {
 		r.say(textThinkAbout)
 	}
 
+	if r.retold() {
+		r.Outcome = Won
+		return
+	}
 	r.gold += r.Area.Gold * bossGoldFactor
 	points := r.Level - 1
 	xp := r.health / max(r.Area.Stages, fullRun)
@@ -652,8 +666,10 @@ func (r *Run) cleared() {
 	if !p.beaten(r.Area.ID) && slices.ContainsFunc(Worlds, func(w World) bool { return w.After == r.Area.ID && p.Rank < w.Rank }) {
 		xp += finaleXP
 	}
-	r.game.lost = 0
-	p.ended(true)
+	if !r.Area.Told {
+		r.game.lost = 0
+		p.ended(true)
+	}
 	if r.Area.Scoutable() {
 		r.Scouted = r.game.scout(r.Area)
 		for r.Area.FirstTin() && !p.beaten(r.Area.ID) && r.Scouted < ScoutSteps {

@@ -510,6 +510,10 @@ func (r *Run) watch(cleared bool) {
 		return
 	}
 	p := &r.game.Profile
+	if r.Area.Told {
+		r.hearOut()
+		return
+	}
 	world := WorldOf(r.Area)
 	if world == nil {
 		return
@@ -540,19 +544,7 @@ func (r *Run) watch(cleared bool) {
 	}
 	p.Tallies[world.ID] = tally
 
-	fresh := false
-	for _, c := range r.Area.Challenges {
-		if !p.Done(r.Area, c) && c.Goal.reached(r) {
-			p.Challenges = append(p.Challenges, r.Area.ID+"/"+c.Key)
-			if c.Key == bossKey {
-				r.first, r.part = true, PartOf(r.Area.ID)
-				p.learn()
-			}
-			p.Gold += r.Area.Reward()
-			r.News = append(r.News, News{Text: c.Goal.Text})
-			fresh = true
-		}
-	}
+	fresh := r.challenged()
 	if r.won() {
 		if s := r.game.bossLoot(r.Area); s != nil {
 			r.News = append(r.News, News{Text: s.Name, Loot: true})
@@ -579,6 +571,25 @@ func (r *Run) watch(cleared bool) {
 	if fresh || cleared || r.Outcome != Fighting {
 		r.game.save()
 	}
+}
+
+// challenged writes down the challenges that were done just now, and pays for them.
+func (r *Run) challenged() (fresh bool) {
+	p := &r.game.Profile
+	for _, c := range r.Area.Challenges {
+		if p.Done(r.Area, c) || !c.Goal.reached(r) {
+			continue
+		}
+		p.Challenges = append(p.Challenges, r.Area.ID+"/"+c.Key)
+		if c.Key == bossKey {
+			r.first, r.part = true, PartOf(r.Area.ID)
+			p.learn()
+		}
+		p.Gold += r.Area.Reward()
+		r.News = append(r.News, News{Text: c.Goal.Text})
+		fresh = true
+	}
+	return fresh
 }
 
 func (r *Run) won() bool { return r.Outcome == Won }

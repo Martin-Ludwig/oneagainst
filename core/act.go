@@ -37,7 +37,7 @@ type Act struct {
 
 	Souvenirs []Souvenir // what hangs in the galley from then on
 
-	Region string // the page of the star chart whose next empty place it takes
+	Region string // the page of the star chart whose next empty place it takes, a new page for a new name
 	Planet Planet
 	Guide  []lesser
 }
@@ -86,6 +86,9 @@ func (a *Act) join() {
 		if boss.trick = rule.Trick; len(rule.Moves) > 0 {
 			boss.Skills, boss.own = nil, rule.Moves
 		}
+	}
+	for _, b := range append(a.World.places(), a.Areas...) {
+		b.mustBeInOrder()
 	}
 	areas := slices.Clone(a.World.Areas)
 	if a.World.ID != "" {
@@ -151,6 +154,9 @@ func (a *Act) land() {
 	if a.World.ID == "" {
 		return
 	}
+	if a.Region != "" && !slices.ContainsFunc(Regions, func(r Region) bool { return r.Name == a.Region }) {
+		Regions = append(Regions, newRegion(a.Region))
+	}
 	for i := range Regions {
 		r := &Regions[i]
 		if r.Name != a.Region {
@@ -164,4 +170,22 @@ func (a *Act) land() {
 			p.At = a.Planet.At
 		}
 	}
+}
+
+// newRegion is a page of the star chart for a new saga, with nothing but dark places.
+func newRegion(name string) Region {
+	r := Region{Name: name, Planets: []Planet{
+		{At: Point{84, 296}, Veil: "small"},
+		{At: Point{176, 168}, Veil: "large"},
+		{At: Point{252, 312}, Veil: "small"},
+		{At: Point{336, 196}, Veil: "ring"},
+		{At: Point{412, 320}, Veil: "moon"},
+		{At: Point{464, 164}, Veil: "small"},
+		{At: Point{540, 288}, Veil: "plain"},
+		{At: Point{584, 148}, Veil: "small"},
+	}}
+	for i := range r.Planets {
+		r.Sites = append(r.Sites, Site{Planet: i})
+	}
+	return r
 }
