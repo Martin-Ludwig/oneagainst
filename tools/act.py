@@ -226,6 +226,8 @@ def art(branch, *places):
 def brief(folder, part):
     order = open(f'{ROOT}/docs/akte/{part}.md', encoding='utf-8').read()
     n = re.sub(r'\D', '', os.path.basename(folder.rstrip('/')))
+    rules = open(f'{ROOT}/.claude/agents/act-builder.md', encoding='utf-8').read().split('---\n')[-1].strip()
+    print(rules + '\n')
     print(order.replace('<ORDNER>', folder.rstrip('/')).replace('<NR>', n))
     return True
 

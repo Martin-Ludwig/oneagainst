@@ -32,7 +32,7 @@ Alles auf dem eigenen Branch, von frischem `origin/dev`. Aufgabe in `docs/aufgab
 | 8 Prüfen | Skript | `A check` | „all good“ |
 | 9 Release | Skript | `docs/konzept.md` ergänzen, committen, `A release "Siebzehnter Akt"` | „… is live“ |
 
-**So startet man einen Agenten:** Modell setzen und als Auftrag nur diesen einen Satz geben: „Führe in `<Repo>` `python3 tools/act.py brief <Ordner> <Teil>` aus und erledige genau diesen Auftrag.“ Nichts dazuerklären. Jeder Teil bekommt einen neuen Agenten, denn ein langer Kontext kostet mehr als alles andere.
+**So startet man einen Agenten:** Typ `act-builder` (hat nur vier Werkzeuge und startet deshalb klein; kennt die Sitzung ihn nicht, dann `general-purpose`), Modell setzen und als Auftrag nur diesen einen Satz geben: „Führe in `<Repo>` `python3 tools/act.py brief <Ordner> <Teil>` aus und erledige genau diesen Auftrag.“ Nichts dazuerklären. Jeder Teil bekommt einen neuen Agenten, denn ein langer Kontext kostet mehr als alles andere.
 
 Nach jedem Schritt committen (mit den Zeilen der Session, ohne Inhalte des Akts zu verraten).
 
