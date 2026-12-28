@@ -257,4 +257,4 @@ for i, gem in enumerate(list(GEMS)[:-1]):
     grown = GROWN.get(gem, lambda img: img)
     put(grown(cut(gem)), 48 + i * 24, 84)
     put(grown(raw(gem)), 48 + i * 24, 108)
-Image.fromarray(sheet, 'RGBA').save(os.path.join(HERE, '..', 'assets', 'gear.png'), optimize=True)
+if __name__ == '__main__': Image.fromarray(sheet, 'RGBA').save(os.path.join(HERE, '..', 'assets', 'gear.png'), optimize=True)

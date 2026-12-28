@@ -18,14 +18,21 @@ LIDS    {set: (colors of the tin, rim)} and STICKERS {set: painter}
 GEMS    {stone: ramp}, SHINE {stone: 0 to 1}, GROWN {stone: painter}
 POSES   {figure: {pose: changes of idle}} for guests from older acts, e.g. label=dict(shy=dict(eyes='shut'))
 PARTS   {key: picture} of what is found
+SOUVENIRS {key: painter} for the wall of the galley, at most 24 wide, its place is hangs in look_<name>.go
 """
 import glob, importlib, os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
+def order(path):
+    """The place of an act in the story, as in core/acts.go: sheets of pictures go on in this order."""
+    name = os.path.basename(path)[4:-3]; story = open(f'{HERE}/../core/acts.go', encoding='utf-8').read(); at = story.find(name + 'Act')
+    return (at < 0, at, name)
+
+
 def modules():
-    return [importlib.import_module(os.path.basename(p)[:-3]) for p in sorted(glob.glob(f'{HERE}/act_*.py'))]
+    return [importlib.import_module(os.path.basename(p)[:-3]) for p in sorted(glob.glob(f'{HERE}/act_*.py'), key=order)]
 
 
 def value(module, name, empty):

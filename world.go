@@ -24,6 +24,7 @@ type scenery struct {
 	eyes   []rl.Vector2   // where something looks out of the dark, the bold ones first
 	blue   string         // the picture of a second sky that comes in from the right
 	votes  bool           // everybody there raises a hand now and then, <layers>_votes_far
+	fars   []string       // other skies that a trick asks for, <layers>_<name>_far, see display.far
 	nears  bool           // what one walks to gets nearer after every three fights, <layers>2_far and 3_far
 	twice  bool           // the ground looks different from the second trip on, <layers>_two_ground
 	freed  bool           // there is a second sky for the time after it was won, <layers>_home_far

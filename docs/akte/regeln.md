@@ -20,8 +20,10 @@ Du baust die Regeln der Bosse und Orte aus `<ORDNER>/auftrag.md` in Go, mit Test
 - Kein Boss verlangt einen bestimmten Skill.
 - Ein Treffer kann beliebig stark sein. Darf der Boss eine Schwelle nicht überspringen, setzt du `b.Keep(prozent)` schon in `Begin` und lässt erst los, wenn die Schwelle erreicht ist. Teste es mit einem Treffer von 9999.
 - „Sein Balken bleibt stehen“ heißt: `Pass` gibt true zurück und sonst nichts, was er lädt, geht danach weiter. `b.Empty()` ist nur für „vergisst, was er lädt“. „Unser Balken bleibt stehen“ ist `b.Halt(dauer)`.
-- Schaden ohne Zug (Lawine, Ofen, Welle) ist `b.Harm(hp)`, er zählt genau so viel, wie dasteht. HP des Duos nimmt nur ein Zug des Gegners.
+- Schaden ohne Zug (Lawine, Ofen, Welle) ist `b.Harm(hp)`, er zählt genau so viel, wie dasteht. Ein Schlag des Gegners neben seinem Balken (Schwanz, zweiter Arm) ist `b.Strike(grundschaden)`.
 - Wessen Skill es war, sagt `m.Of()` (`Tau`, `Riva`, `Nobody` beim Grundangriff), wer gerade einen lädt `b.Loading()`.
+- Langsamer oder schneller nur für einen der beiden: `Edges{Tau: -20}`, `Edges{Riva: 10}`.
+- Eine Regel, die in späteren Akten wiederkommt, bekommt einen eigenen Typ in einer eigenen Datei mit neutralem Namen und kommt an jedes Gebiet in `Area.Also`. Sag in der Antwort, wie sie heißt.
 - Mehrere Zeilen hintereinander: `b.Say(a, b)`, die zweite wartet, bis die erste gelesen ist. Eine Zeile, die nur einmal im ganzen Spiel kommt, ist `b.Once`.
 - „Alle N Sekunden“ ist die ganze Periode, das erste Mal nach N Sekunden. Was „teurer Zug“ heißt, gilt für beide Seiten nur, wenn er landet.
 - `Weigh` bekommt den ganzen Zug auf einmal, `m.Raw` ist sein Schaden vor allen Regeln. Den angesagten Schaden des Gegners sagt `b.Coming()`, die leichte Stufe `b.Easy()`.
@@ -38,4 +40,4 @@ Du baust die Regeln der Bosse und Orte aus `<ORDNER>/auftrag.md` in Go, mit Test
 ## Fertig
 `gofmt -l core`, `go vet ./core` und `go test ./core -run '<deine Tests>|Keys|Trick'` sind sauber. Danach einmal `python3 tools/act.py fair`. Nie das ganze `go test ./core`, es rechnet über zehn Minuten: das macht am Ende die Leitung.
 
-Antworte in höchstens zehn Zeilen: welche Typen und Felder die Anzeige zeigen muss, was `fair` sagt, was im Auftrag unklar war. Hängst du zweimal am selben Fehler oder fehlt ein Haken in `Trick`: hör auf und sag genau das.
+Antworte in höchstens zehn Zeilen: welche Typen und Felder die Anzeige zeigen muss, was `fair` sagt, was im Auftrag unklar war. Baust du eine Zeile des Auftrags nicht oder anders, steht das als Erstes da. Hängst du zweimal am selben Fehler oder fehlt ein Haken in `Trick`: hör auf und sag genau das.

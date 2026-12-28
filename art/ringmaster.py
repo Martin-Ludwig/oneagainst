@@ -15,7 +15,7 @@ MATS = SHOW | {
 W, H, OX, OY = 226, 164, 116, 14
 SIZE = (W, H, OX, OY)
 BASE = dict(pos=(0, 0, 0), lean=3, twist=0, squash=1.0, handN=(29, 27, 22), handF=(27, 46, -22), whip=-20.0, crack=0.0, shardF=70.0, footN=(-4, 0, 9), footF=(5, 0, -8), nod=0, turn=0, eyes='open',
-            fan=1.0, reach=1.0, wheel=0.0, tilt=0.0, puff=0.0, sway=0.0, sleep=-1.0, phase=0.0, broken=0.0)
+            fan=1.0, reach=1.0, wheel=0.0, tilt=0.0, puff=0.0, sway=0.0, sleep=-1.0, phase=0.0, broken=0.0, tune=0.0)
 
 
 def pose(**kw): return make(BASE, **kw)
@@ -26,7 +26,7 @@ def draw(p):
     o = np.array(p['pos'], float) + (0, 22, 0); B = rot('z', -p['lean']); T = B @ rot('y', p['twist']); at = lambda v: o + T @ (np.array(v, float) * (1, q, 1))
     # the wheel of his reflections. Each of them looks a moment later than he does
     hub = at((-9, 30, 0)) - c.toward(30)
-    for i in range(5):
+    for i in range(0 if p['tune'] else 5):                    # with a trumpet in his hand he is only himself
         a = 90 + (i - 2) * 41 * p['fan'] + p['wheel']; D = Z @ rot('z', a); r = (43 - 3 * abs(i - 2) + 1.4 * np.sin(6.283 * p['phase'] + i * 1.3)) * p['reach']
         m = hub + D @ np.array([r, 0, 0]); f = Z @ rot('z', a - 90 + p['tilt'] * (i - 2)); c.tube([hub, hub + D @ np.array([max(r - 14, 1), 0, 0])], [1.8], 'gold')
         c.blob(m, (12.4, 16.2, 2.4), 'gold', R=f); c.blob(m + c.toward(1.6), (9.8, 13.6, 2), 'pane', R=f)
@@ -44,7 +44,7 @@ def draw(p):
     def arm(hand, s):
         sh = at((2, 36, 14 * s)); hand = np.array(hand, float) + p['pos']; el, hand = ik(sh, hand, 17, 17, (-.5, -.8, .7 * s))
         c.tube([sh, el, lerp(el, hand, .72)], [6.4, 4.8, 5.4], 'coat' if s > 0 else 'tails'); c.tube([lerp(el, hand, .7), lerp(el, hand, .82)], [6.2], 'frill'); c.blob(sh + (0, 3, 0), (7.4, 4, 7), 'gold'); c.blob(hand, (4.6, 4.4, 4.6), 'skin'); return hand
-    far = arm(p['handF'], -1); shard(c, far, p['shardF'], 1.25)
+    far = arm(p['handF'], -1); p['tune'] or shard(c, far, p['shardF'], 1.25)
     c.blob(at((1, 8, 0)), (13, 11, 13.4), 'coat', R=T); c.blob(at((0, 24, 0)), (14, 17, 15), 'coat', R=T, new=False)
     c.blob(at((6, 24, 0)), (9.6, 15, 9.6), 'frill', R=T); c.tube([at((13, 10, -8)), at((14.6, 10, 0)), at((13, 10, 8))], [2.4], 'gold')
     for s in (-1, 1):
@@ -66,10 +66,15 @@ def draw(p):
         
         if p['eyes'] == 'fierce': c.tube([h((13, 5.8, 2.8 * s)), h((10, 9.2, 9 * s))], [1.1], 'coat')
     near = arm(p['handN'], 1); D = rot('z', p['whip']); g = lambda v: near + D @ np.array(v, float)
-    c.tube([g((-5, 0, 0)), g((9, 0, 0))], [1.9], 'gold'); k = p['crack']; n = 26
-    line = [g((9 + 34 * t * (.55 + .45 * k), (1 - k) * (9 * np.sin(t * 9.4) * (1 - .3 * t) + 4 * t) - 3 * k * np.sin(3.1 * t), (1 - k) * 8 * np.cos(t * 9.4))) for t in np.linspace(0, 1, n)]
-    for i in range(0, n - 1, 3): c.tube(line[i:i + 4], [2.2 - 1.5 * i / n, 2.1 - 1.5 * i / n], 'glass' if i % 2 else 'rose', new=i % 6 == 0)
-    tip = line[-1]; c.blob(tip, 1.8 + 2.4 * k, 'gem')
+    if p['tune']:                                              # a trumpet: he can be heard on the other side of any mountain
+        g = lambda x, y=0.: h((14 + x, -7 + .24 * x + y, 3)); tip = g(34); c.tube([g(0), g(26)], [1.7, 1.9], 'gold'); c.tube([g(6), g(4, -8), g(19, -8), g(21)], [1.5], 'gold')
+        for x in (9, 13, 17): c.tube([g(x, 1), g(x, 5)], [1.4], 'gold')
+        for i in range(6): c.tube([g(25 + 1.7 * i), g(26.5 + 1.7 * i)], [2 + 1.2 * i + .16 * i * i], 'gold', new=i == 0)
+    else:
+        c.tube([g((-5, 0, 0)), g((9, 0, 0))], [1.9], 'gold'); k = p['crack']; n = 26
+        line = [g((9 + 34 * t * (.55 + .45 * k), (1 - k) * (9 * np.sin(t * 9.4) * (1 - .3 * t) + 4 * t) - 3 * k * np.sin(3.1 * t), (1 - k) * 8 * np.cos(t * 9.4))) for t in np.linspace(0, 1, n)]
+        for i in range(0, n - 1, 3): c.tube(line[i:i + 4], [2.2 - 1.5 * i / n, 2.1 - 1.5 * i / n], 'glass' if i % 2 else 'rose', new=i % 6 == 0)
+        tip = line[-1]; c.blob(tip, 1.8 + 2.4 * k, 'gem')
     if p['sleep'] >= 0: sleepy(c, h((16, 14, 12)), p['sleep'])
     c.cut(H - OY + 5); img, twin = c.finish(MATS, front=-1, ember=GLOW); ax = axes(c, W, H, OX, OY)
     return img, twin, dict(hilt=ax(near), tip=ax(tip), off=ax(far))

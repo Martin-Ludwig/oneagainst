@@ -206,6 +206,13 @@ def machine_arm(s):
     return q, d
 
 
+def furred(s, left):
+    """What one wears on a mountain: fleece round the collar, the hem and the boots, a mitten for her hand and a huge one over the fist of the machine. That one has room for tea."""
+    c, p, b = s.c, s.p, s.b; c.tube([s.at((7.4 * np.cos(a) - .6, 12.6, 8 * np.sin(a))) for a in np.linspace(0, 6.283, 25)], [2.3], 'fleece'); c.blob(left, (b['fist'] * 1.24,) * 3, 'mitt')
+    d = s.fist - s.at((0, 8, 6)); d = d / np.linalg.norm(d); c.blob(s.fist + d * 1.2, (6.6, 6.2, 6), 'mitt'); c.blob(s.fist + V(1, 5, 1.6), (2.6, 3, 2.6), 'mitt', new=False); c.tube([s.fist - d * 5, s.fist - d * 3.4], [5.6], 'fleece')
+    for i in (-1, 1): f, F = V(*p['footL' if i < 0 else 'footR']) * (b['stance'], b['leg'] / 9, 1), rot('z', p['toeL' if i < 0 else 'toeR']); hip = s.pel + V(0, -.5, b['hip'] * i); knee, ankle = rig.ik(hip, f + F @ V(-.8, 3.6, 0), b['leg'], b['leg'], (1, .15, .12 * i)); o = lerp(ankle, knee, .6); u = (knee - ankle) / np.linalg.norm(knee - ankle); c.tube([o - u * .7, o + u * .7], [b['shin'] * 1.4], 'fleece')
+
+
 def dress(s):
     c, p = s.c, s.p; worn = p.get('worn')
     if not p.get('plain') and not p.get('napkin'): cape(s)
@@ -246,6 +253,7 @@ def dress(s):
         g = left + V(1, 1, 1); c.tube([g + V(-1.4, -3, 0), g + V(3.4, 7, 0)], [1.3], 'steel')
         for z in (-1, 1): c.tube([g + V(3.4, 7, 0), g + V(4 + 2.2 * z, 10.4 - 1.0 * z, 0)], [1.6], 'steel')
     q, d = machine_arm(s); p.get('parcelled') and parcelled(s); s.off = s.tip = s.fist; s.hilt = q(4)
+    if p.get('snow'): furred(s, left)
     if p.get('napkin'): c.tube([s.neck + s.T @ V(-.2 + 5.8 * np.cos(a), -1.2, 6.2 * np.sin(a)) for a in np.linspace(0, 6.283, 17)], [1.5], 'shirt')
     elif not p.get('plain'): c.blob(s.neck + s.T @ V(-.4, -1.0, 0), (6.6, 2.8, 7.2), 'scarf', R=s.T); p.get('molted') or c.blob(s.neck + s.T @ V(5.4, -1.6, 2.2), 1.9, 'trim')
     h = s.skull(); Hd = s.Hd; w = np.sin(p['wind'] * 2 * np.pi)
@@ -291,6 +299,9 @@ def draw_dinner(p, **kw): return rig.render(p | dict(court=True, parcelled=True,
 SEWN = ROBE | BAND | {'slate_': (R('143028', '24483c', '346450', '5c8c70'), 0, .06), 'case_': (R('a4acd0', 'd4dcf0', 'f8fcff', 'ffffff'), 0, .1)}
 def draw_slate(p, **kw): return rig.render(p | dict(vest=True, parcelled=True, robe=True, band=True, slated=True) | kw, BUILD, SEWN, dress)
 def draw_feather(p, **kw): return draw_slate(p, feathered=True, **kw)
+# On the mountain. With the knot her cape is drawn together to one side, where his cloth begins.
+PEAK = SEWN | {'fleece': (R('8c7480', 'bca49c', 'e4d4bc', 'fcf4dc', 'ffffff'), 0, .12), 'mitt': (R('5c380c', '98641c', 'd09830', 'f0c860', 'fff0b0'), .1, .08)}
+def draw_snow(p, **kw): return rig.render(p | dict(vest=True, parcelled=True, band=True, slated=True, feathered=True, snow=True) | kw, BUILD, PEAK, dress)
 def draw_house(p): return rig.render(p | dict(vest=True, cave=True, hills=True, parcelled=True, slippers=True), BUILD, HOUSE | (DAMP if p.get('wet') else {}), dress)      # she only wanted to see the sea
 # For Yesterday: the arm and the mask are cardboard and string, and the chain is made of paper.
 CHILD = BUILD | dict(leg=6.6, thigh=3.5, shin=3.0, hip=2.8, foot=1.05, torso=10.4, waist=(4.1, 4.1), chest=(4.6, 4.8), sho=5.4, sho_y=8.6, arm=6.4, upper=2.7, fore=2.4, fist=2.6, stance=.84, lean=1, head_x=1.0, head_y=8.2, size=.84)

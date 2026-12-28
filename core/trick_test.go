@@ -1,6 +1,7 @@
 package core
 
 import (
+	"slices"
 	"testing"
 	"time"
 )
@@ -285,5 +286,55 @@ func TestLinesWaitForEachOther(t *testing.T) {
 	letPass(r, TwistShown)
 	if r.Twist.Text != "Two." {
 		t.Errorf("%q is said afterwards", r.Twist.Text)
+	}
+}
+
+// Quilt lies on one of the two only.
+type Quilt struct {
+	noTrick
+	On bool
+}
+
+func (q *Quilt) Edges() Edges {
+	if q.On {
+		return Edges{Tau: -20}
+	}
+	return Edges{}
+}
+
+func TestOneOfTheTwoIsSlower(t *testing.T) {
+	r, q := ring[*Quilt](t, func() Trick { return &Quilt{} })
+	for i, c := range r.Hero.Chains {
+		m := &c.Skill.Stages[0]
+		q.On = false
+		usual := r.Hero.speed(m)
+		q.On = true
+		if slower, want := r.Hero.speed(m) < usual, i > 0 && heroOf(c.Skill) == Tau; slower != want {
+			t.Errorf("%s is slower: %v, want %v", c.Skill.Name, slower, want)
+		}
+	}
+}
+
+func TestAStrikeWithoutTheBar(t *testing.T) {
+	r, _ := ring[*Avalanche](t, func() Trick { return &Avalanche{} })
+	b := &Bout{Foe: &r.Enemy, Heroes: &r.Hero}
+	hp := r.Hero.HP
+	b.Strike(10)
+	if lost := hp - r.Hero.HP; lost != int(10*r.Enemy.factor(&r.Hero)+0.5) || lost == 0 {
+		t.Errorf("lost %d HP", lost)
+	}
+}
+
+// A place may have a second rule, and both stay for the whole run.
+func TestAPlaceHasTwoRules(t *testing.T) {
+	a := Areas[0]
+	a.Trick, a.Also = func() Trick { return &Quilt{} }, []func() Trick{func() Trick { return &Avalanche{} }}
+	r := started(NewGame(Options{Store: &memStore{}}), a)
+	first := slices.Clone(r.Enemy.Tricks)
+	r.Enemy.HP = 1
+	press(r, 0, false)
+	r.next()
+	if len(first) != 2 || !slices.Equal(first, r.Enemy.Tricks) {
+		t.Errorf("%v, then %v", first, r.Enemy.Tricks)
 	}
 }

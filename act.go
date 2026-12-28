@@ -3,6 +3,8 @@ package main
 import (
 	"maps"
 
+	rl "github.com/gen2brain/raylib-go/raylib"
+
 	"oneagainst/core"
 )
 
@@ -14,8 +16,9 @@ type actLook struct {
 	places  map[string]scenery
 	looks   map[string]look
 	rings   map[string]float32
-	figures map[string][]string // more figures of a boss: other forms, or what belongs to it
-	steps   []mapStep           // for a world on whose map several acts leave something
+	figures map[string][]string   // more figures of a boss: other forms, or what belongs to it
+	steps   []mapStep             // for a world on whose map several acts leave something
+	hangs   map[string]rl.Vector2 // souvenirs on the wall of the galley, see souvenirsAt
 }
 
 // mapStep is what a map looks like after an area was won or a scene was told. The last step
@@ -36,6 +39,7 @@ func (a actLook) join() {
 	mapSteps = append(mapSteps, a.steps...)
 	maps.Copy(sceneries, a.places)
 	maps.Copy(looks, a.looks)
+	maps.Copy(souvenirsAt, a.hangs)
 	maps.Copy(rings, a.rings)
 	maps.Copy(extras, a.figures)
 }
@@ -45,6 +49,7 @@ func (a actLook) join() {
 // means that nobody can lose HP, so nothing about HP and damage is shown.
 type display struct {
 	pose, form string
+	far        string // the sky behind it, one of scenery.fars
 	draw       func(h *hud, view *scene)
 	below      func(h *hud)
 	peace      bool

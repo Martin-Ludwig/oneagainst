@@ -62,6 +62,12 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 		progress = view.morning
 	}
 	h.peace = slices.ContainsFunc(signsOf(r), func(s display) bool { return s.peace })
+	view.far = ""
+	for _, s := range signsOf(r) {
+		if s.far != "" {
+			view.far = s.far
+		}
+	}
 	view.floor = func() {
 		h.stamped(r.Stamps)
 		towel(r.Enemy.Whistle)

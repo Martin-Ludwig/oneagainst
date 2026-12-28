@@ -306,5 +306,9 @@ def bit():
 
 
 SCENES = dict(moored='zwei-schiffe', nods='sie-neigt-sich', nine_jams='der-gedeckte-tisch', two_plates='zwei-leere-teller', louder='die-geschlossene-luke', in_the_middle='emil-auf-der-planke', which_ship='toast-rack', half_open='alle-am-tisch', you_are='der-satz-ohne-ende', lets_go='sie-loest-das-seil', her_dent='ihre-delle', our_dent='unsere-delle', nothing_cooked='der-leere-topf', quiet='neben-der-luke', later='spaeter-dieselben-sterne', logbook='logbuch', this_way='das-weisse-licht', without='weichste-kabine', with_pillow='weichste-kabine-mit-kissen')
-NAMES = {f'moor_{n}': n for n in SCENES}
+# the keys of the act (core/content_moor.go) for each still; the function names stay as they are
+NAMES = dict(moor_two_ships='moored', moor_leans='nods', moor_table='nine_jams', moor_two_plates='two_plates', moor_hatch_shut='louder',
+             moor_plank='in_the_middle', moor_half_open='half_open', moor_unfinished='you_are', moor_unties='lets_go', moor_her_dent='her_dent',
+             moor_our_dent='our_dent', moor_empty_pot='nothing_cooked', moor_night_hatch='quiet', moor_stars_moved='later', moor_logbook='logbook',
+             moor_white_light='this_way', moor_cabin='without', moor_which_ship='which_ship')
 ALL = tuple(NAMES)

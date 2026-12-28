@@ -22,9 +22,9 @@ Alles auf dem eigenen Branch, von frischem `origin/dev`. Aufgabe in `docs/aufgab
 
 | Schritt | Wer | Befehl oder Auftrag | Fertig, wenn |
 |---|---|---|---|
-| 1 Daten | Skript | `A new O name`, dann `A art <Branch des Zeichners> <Orte aus auftrag.md>` | „ok keys“, „merged“ |
+| 1 Daten | Skript | `A new O name`, dann `A art <Branch des Zeichners> <Orte aus auftrag.md>` | „ok keys“, „merged“. Liegt in `O/probe/` schon etwas, zuerst `LIES.md` dort |
 | 2 Regeln | Sonnet, eigener Agent | `A brief O regeln` | seine Tests grün |
-| 3 Bilder | Sonnet, eigener Agent, gleichzeitig mit 2 | `A brief O bilder` | `go test .` grün |
+| 3 Bilder | Haiku, eigener Agent, gleichzeitig mit 2 | `A brief O bilder` | `go test .` grün |
 | 4 Anzeige | Sonnet, eigener Agent, nach 2 und 3 | `A brief O anzeige` | Bögen aus `A shots` stimmen |
 | 5 Balance | Skript, Sonnet nur wenn nötig | `A fair`, dann `A fair tune` und `A power` | alles PASS |
 | 6 Wortlaut | Skript | `A words O <Welt oder Gebiet>` | „every line is from the text file“ |

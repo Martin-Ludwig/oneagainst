@@ -106,7 +106,7 @@ type Run struct {
 	merry     int            // and for the cheerful foes
 	costly    int            // and for the costly moves
 	counts    map[string]int // and for what the tricks count
-	trick     Trick          // the rule of the place
+	place     []Trick        // the rules of the place, which stay for the whole run
 	mood      Mood           // in which the last foe left
 	narrow    bool           // the last fight was a close one
 	told      int            // so many news were shown
@@ -219,12 +219,10 @@ func (r *Run) meet() {
 		r.Enemy.Chains = append(r.Enemy.Chains, Chain{Skill: ovation, Empty: true})
 	}
 	r.slant()
-	if r.Area.Trick != nil {
-		if r.trick == nil {
-			r.trick = r.Area.Trick()
-		}
-		r.Enemy.Tricks = append(r.Enemy.Tricks, r.trick)
+	if r.place == nil {
+		r.place = r.Area.tricks()
 	}
+	r.Enemy.Tricks = append(r.Enemy.Tricks, r.place...)
 	r.Enemy.tells = func(key, line string) bool {
 		seen := r.game.Profile.has(key)
 		r.sayOnce(key, line)
