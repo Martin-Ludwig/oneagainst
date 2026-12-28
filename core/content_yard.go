@@ -58,6 +58,8 @@ const (
 	textChooseFrom    = "Choose what to pour"
 	textChooseInto    = "Choose what to pour it into"
 	textPours         = "%s. %s"
+	textPourRests     = " Once every %.0f seconds."
+	TextLent          = "Its follow-up is in %s"
 	textPoured        = "%s now goes with %s"
 	textTookOut       = "Both skills are as before"
 	textMouldEmpty    = "The mould is empty"

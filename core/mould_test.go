@@ -5,6 +5,7 @@ import (
 	"math/rand/v2"
 	"runtime"
 	"slices"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -66,7 +67,7 @@ func TestPouring(t *testing.T) {
 	if h.Chains[a].Skill.Stages[0].Follow != nil {
 		t.Error("the source still leaves something behind")
 	}
-	if got := h.Chains[b].Skill.Stages[0].Follow; got == nil || got.Text != from.Stages[0].Follow.Text {
+	if got := h.Chains[b].Skill.Stages[0].Follow; got == nil || !strings.HasPrefix(got.Text, from.Stages[0].Follow.Text) {
 		t.Error("the target leaves", got)
 	}
 	h.land(b, foe, false)
@@ -118,7 +119,7 @@ func TestKickInBellToll(t *testing.T) {
 	if p.mendMould(); p.Mould.From == "" {
 		t.Fatal("Bell Toll does not take it")
 	}
-	if a, b := follow(kick), follow(toll); a != "" || b != kicks {
+	if a, b := follow(kick), follow(toll); a != "" || !strings.HasPrefix(b, kicks+" Once every") {
 		t.Errorf("poured, Kick leaves %q and Bell Toll %q", a, b)
 	}
 	p.Mould = Mould{}

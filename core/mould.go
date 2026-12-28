@@ -46,13 +46,20 @@ func (p *Profile) poured(s *Skill) *Skill {
 	c.Stages = slices.Clone(s.Stages)
 	m := &c.Stages[0]
 	if s.ID == p.Mould.From {
-		m.Follow = nil
+		m.Follow, m.Lent = nil, SkillByID(p.Mould.Into)
 	} else {
 		from := SkillByID(p.Mould.From)
-		m.Follow, m.Pours, m.From = from.under(p.lore()).Stages[0].Follow, max(from.Cooldown, pourRest), from
+		m.Follow, m.Pours, m.From = p.pours(from), max(from.Cooldown, pourRest), from
 	}
 	c.link()
 	return &c
+}
+
+// pours is what from leaves behind once it was poured, and its text says how often.
+func (p *Profile) pours(from *Skill) *Follow {
+	f := *from.under(p.lore()).Stages[0].Follow
+	f.Text += fmt.Sprintf(textPourRests, paced(max(from.Cooldown, pourRest), heroPace).Round(time.Second).Seconds())
+	return &f
 }
 
 // leaves reports whether m would leave something behind now. What was poured into it does so
@@ -90,7 +97,7 @@ func (c *Caster) Text() string {
 	case c.Into == nil:
 		return textChooseInto
 	}
-	return fmt.Sprintf(textPours, c.Into.Name, c.From.under(c.game.Profile.lore()).Stages[0].Follow.Says())
+	return fmt.Sprintf(textPours, c.Into.Name, c.game.Profile.pours(c.From).Says())
 }
 
 func (c *Caster) layout() {
