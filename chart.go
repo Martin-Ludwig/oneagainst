@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"math"
+	"slices"
 	"time"
 
 	"oneagainst/core"
@@ -112,7 +113,7 @@ func (h *hud) planet(t rl.Texture2D, painted bool, p *core.Profile, c *core.Char
 	}
 	f, ok := chartPlanets[planet.Key]
 	for i := range core.Worlds {
-		if w := &core.Worlds[i]; (w.ID == blotted || w.ID == silent) && planet.Key == w.ID && p.Over(w) || w.ID == queue && planet.Key == queue && p.Freed(w) > 0 { // it has rained, or they talk again, or they are through
+		if w := &core.Worlds[i]; w.ID != waitingRoom && slices.Contains(overWorlds, w.ID) && planet.Key == w.ID && p.Over(w) || w.ID == queue && planet.Key == queue && p.Freed(w) > 0 { // it has rained, or they talk again
 			f = chartPlanets[w.ID+"_1"]
 		}
 	}

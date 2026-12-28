@@ -12,7 +12,7 @@ Writes assets/chart.png and chartart.go. Like on the maps a pixel is two of the 
 import os, sys
 import numpy as np
 from PIL import Image
-import build, map as green, map_august as august, map_bay as bay_map, map_depot as depot, map_even as evenly, map_dusk as dusk, map_guffaw as fair, map_low as low, map_post as office, map_rounds as rounds, map_smooth as smooth, map_yesterday as cards, ship
+import acts, build, map as green, map_august as august, map_bay as bay_map, map_depot as depot, map_even as evenly, map_dusk as dusk, map_guffaw as fair, map_low as low, map_post as office, map_rounds as rounds, map_smooth as smooth, map_yard as casting, map_yesterday as cards, ship
 from raster import SUN, Canvas, crag, hexc, rot
 from scene import noise
 
@@ -291,7 +291,37 @@ def road(over=False):
     return a
 
 
-PLANETS = dict(smooth=road, smooth_1=lambda: road(True), evenfield=halves, evenfield_1=lambda: halves(True), yesterday=postcards, yesterday_1=lambda: postcards(True), post=envelope, guffaw=guffaw, bay=two_skies, august=whitecap, rounds=parcel, depot=the_depot, green=green_world, dusk=long_dusk, low=low_tide)
+def yard(over=False):
+    """A round yard with a wall, a furnace that one sees from afar, and seven hollows in the sand. over: afterwards, with flowers in five of them."""
+    s = Ball(34, 157); s.free = True; s.paint(s.on, ('8c7c7c', 'a4948c', 'bcac9c', 'd0c4ac') if not over else ('749468', '8cac74', 'accc88', 'ccdca0')); e = np.hypot(s.x / .88, (s.y - .16) / .72); m = s.on & (e < 1); s.paint(m, ('c4a484', 'd8bc98', 'ecd4b0', 'fce8cc')); m = s.on & (np.abs(e - 1) < .08); s.a[m, :3] = rgb('5c343c') / 255; m = s.on & (np.abs(e - 1.0) < .045); s.a[m, :3] = rgb('bc8064') / 255
+    s.light()
+    for i, a in enumerate(np.linspace(-2.9, -.24, 7)):
+        x, y = .62 * np.cos(a), .22 + .52 * np.sin(a); d = np.hypot((s.x - x) / 1.4, s.y - y); full = over and i in (2, 4); s.a[s.on & (d < .070), :3] = rgb('6c4844' if not over or full else '5c9454') / 255; m = s.on & (d < .040); s.a[m, :3] = rgb('ffc060' if full else '483038' if not over else ('f8a8c4', 'fff0a8')[i % 2]) / 255
+    s.put(casting, lambda: casting.furnace_(over), .03, .97, .50); s.put(casting, casting.loft, -.64, .76, .42); s.put(casting, casting.slagheap, -.95, .22, .42); s.put(casting, casting.crane_, .76, .62, .44)
+    for i, (x, y) in enumerate(((-.90, -.36), (.95, -.16), (-.52, -.76), (.56, -.74), (.10, -.90))): s.put(green, lambda i=i: green.tree(i, 'y tree' if over else 'y deep', .8), x, y, .56)
+    return s.finish('ffe0b8')
+
+
+def flotilla(over=False):
+    """Three ships that lie so close together that one takes them for a planet: below them only clouds, and a gangway from each to the next. over: they have got light in every window."""
+    import agreeable, map_ships as m, needle
+    s = Ball(33, 151); s.free = True; s.paint(s.on, ('5c94c4', '7cb4d8', 'a4d0e8', 'c8e4f0')); s.paint(s.on & (s.high > .5), ('b8cce4', 'dce8f0', 'f8f8f4', 'ffffff')); s.edge(s.on & (s.high > .5), '88a8cc'); s.light(); cut_ = lambda a, ox, oy, k: (lambda: m.shrunk(a, ox, oy, k))
+    pics = ((cut_(needle.picture(lit=tuple(range(15)) if over else ())[0], needle.OX, needle.H - needle.OY, 6), -.02, .66), (cut_(ship.finish(ship.ship(ship.ALL, turn=0, words=False, legs=False)), 150, 162, 8), -.52, -.14), (cut_(agreeable.finish(agreeable.agreeable(lean=0., legs=False, open_=False)), agreeable.OX, agreeable.H - agreeable.OY, 9), .46, -.44))
+    for make, x, y in pics:
+        im, ox, oy = make(); s_put(s, im, ox, oy, x, y)
+    for (x0, y0), (x1, y1) in (((-.44, .28), (-.34, .62)), ((-.18, -.02), (.18, -.16))):
+        for t in np.linspace(0, 1, 40): d = np.hypot(s.x - x0 - (x1 - x0) * t, s.y - y0 - (y1 - y0) * t + .06 * np.sin(np.pi * t)); s.a[d < .032, :3] = rgb('d8a868') / 255
+    return s.finish('e0f0ff')
+
+
+def s_put(s, im, ox, oy, x, y):
+    """A finished small picture on the ball, its foot at x, y."""
+    h, w = im.shape[:2]; r = (s.on.any(0).sum()) / 2; X, Y = int(round(s.m + x * r - ox)), int(round(s.m - y * r - oy))
+    for v, u in zip(*np.nonzero(im[..., 3])):
+        if 0 <= Y + v < s.a.shape[0] and 0 <= X + u < s.a.shape[1]: s.a[Y + v, X + u] = (*(im[v, u, :3] / 255.), 1)
+
+
+PLANETS = acts.merged('PLANETS') | dict(yard=yard, yard_1=lambda: yard(True), ships=flotilla, ships_1=lambda: flotilla(True), smooth=road, smooth_1=lambda: road(True), evenfield=halves, evenfield_1=lambda: halves(True), yesterday=postcards, yesterday_1=lambda: postcards(True), post=envelope, guffaw=guffaw, bay=two_skies, august=whitecap, rounds=parcel, depot=the_depot, green=green_world, dusk=long_dusk, low=low_tide)
 
 
 # ---- what nobody knows yet, and everything small
@@ -342,7 +372,7 @@ def sky():
 
 
 def main():
-    pics = [('planet', k, f()) for k, f in PLANETS.items()] + [('veil', k, veil(*v)) for k, v in VEILS.items()] + [('', 'chartShip', vessel()), ('', 'chartMoon', moon())]
+    known = acts.built(PLANETS); pics = [('planet', k, f()) for k, f in PLANETS.items() if k in known] + [('veil', k, veil(*v)) for k, v in VEILS.items()] + [('', 'chartShip', vessel()), ('', 'chartMoon', moon())]
     boxes = [build.crop(p) for _, _, p in pics]; at, high = build.pack([(b[2] - b[0], b[3] - b[1]) for b in boxes], W); sheet = np.zeros((H + high, W, 4), np.uint8); sheet[:H] = sky(); rows = []
     for (kind, name, p), b, (x, y) in zip(pics, boxes, at):
         w, h = b[2] - b[0], b[3] - b[1]; sheet[H + y:H + y + h, x:x + w] = p[b[1]:b[3], b[0]:b[2]]; rows.append((kind, name, x, H + y, w, h, b[0] - p.shape[1] // 2, b[1] - p.shape[0] // 2))

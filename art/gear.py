@@ -8,7 +8,7 @@ gems the raw ones, under the scrap a Star Crumb. The places are repeated in gear
 import os
 import numpy as np
 from PIL import Image
-import champion
+import acts, champion
 from raster import Canvas, hexc, slab
 from tin import cube
 
@@ -39,11 +39,14 @@ GEMS = {'amber': ramp('7a3208', 'c8641a', 'ffa437', 'ffd070', 'fff3c4'), 'ruby':
         'spinel': ramp('28104c', '5c2488', '9844c0', 'b868dc', 'e0a4f4'),
         'linarite': ramp('08103c', '101c78', '1c38bc', '3c68e4', '8cb4fc'),
         'peridot': ramp('24400c', '4c7c14', '88b824', 'c4e858', 'f8ffb8'), 'ametrine': ramp('30144c', '5c2c94', '9058cc', 'c498f0', 'f4e4ff'), 'howlite': ramp('747088', 'aca8b8', 'dcdae0', 'f8f8f8', 'ffffff'), 'zircon': ramp('54405c', 'a08494', 'e0bc9c', 'f8dcb0', 'fff4d8'),
+        'pyrite': ramp('4c3818', '8c6c28', 'd0a83c', 'f4dc7c', 'fffcd8'), 'calcite': ramp('8c5c34', 'd09c5c', 'f4cc90', 'fcecc4', 'ffffff'), 'celestine': ramp('4c6c94', '84a8cc', 'b4d4ec', 'dcf0fc', 'ffffff'),
+        'talc': ramp('5c746c', '94b0a0', 'c4d8c4', 'e4f0e0', 'fcfff8'), 'sodalite': ramp('101c4c', '20347c', '3450a4', '6c84c8', 'f4f4fc'),
         'none': ramp('1c1626', '282036', '342a46', '443858', '5a4c70')}
+GEMS = {k: v for k, v in GEMS.items() if k != 'none'} | acts.merged('GEMS') | {'none': GEMS['none']}
 MATS = dict(champion.MATS, groove=(ramp('2c3454', '4c5a80', '7484a8'), .2), silver=(ramp('3c3a54', '6a6a8a', 'a4a6c0', 'd8dae6', 'ffffff'), .6),
             copper=(ramp('2c4c44', '4c7c68', '6cac88', 'a4d8a8', 'd8f4c8'), .2),
             leather=(ramp('2c1620', '56282c', '8a4634', 'b86c44', 'e0a068'), .2), cloth=(ramp('161c40', '243666', '34568f', '4f84ba', '94c8e2'), .15))
-MATS |= {name: (colors, {'turquoise': .35, 'larimar': .35, 'spinel': .8, 'linarite': .9, 'peridot': .8, 'ametrine': .8, 'howlite': .3, 'zircon': .4}.get(name, .7)) for name, colors in GEMS.items()} | {'golden half': (ramp('6c3c0c', 'b87418', 'f0b038', 'fcdc80', 'fffce0'), .8)}
+MATS |= {name: (colors, {'turquoise': .35, 'larimar': .35, 'spinel': .8, 'linarite': .9, 'peridot': .8, 'ametrine': .8, 'howlite': .3, 'zircon': .4, **acts.merged('SHINE')}.get(name, .7)) for name, colors in GEMS.items()} | {'golden half': (ramp('6c3c0c', 'b87418', 'f0b038', 'fcdc80', 'fffce0'), .8)}
 circle = lambda n: np.linspace(0, 2 * np.pi, n)
 
 def stone(c, gem, cy, z, w, h):
@@ -249,7 +252,7 @@ def fiery(img):
     for x, y, c in ((7, 9, 'ff9c58'), (8, 9, 'ffdc6c'), (15, 7, '74d8f0'), (16, 7, '7ce8a8'), (12, 16, 'b48cf0'), (13, 16, 'f49cd0'), (17, 13, 'ffdc6c'), (6, 14, '74d8f0')) if whole else ((12, 8, 'ff9c58'), (12, 9, 'ffdc6c'), (17, 13, '74d8f0'), (8, 15, 'b48cf0'), (13, 16, '7ce8a8')):
         if img[y, x, :3].astype(int).sum() > 200: img[y:y + 2, x, :3] = [int(c[i:i + 2], 16) for i in (0, 2, 4)]
     return img
-GROWN = dict(zircon=fiery, ametrine=halved, howlite=marbled, linarite=coppery, turquoise=veined, larimar=rippled, fluorite=banded, malachite=ringed, jade=polished)
+GROWN = dict(zircon=fiery, ametrine=halved, howlite=marbled, linarite=coppery, turquoise=veined, larimar=rippled, fluorite=banded, malachite=ringed, jade=polished) | acts.merged('GROWN')
 for i, gem in enumerate(list(GEMS)[:-1]):
     grown = GROWN.get(gem, lambda img: img)
     put(grown(cut(gem)), 48 + i * 24, 84)

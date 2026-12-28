@@ -13,8 +13,8 @@ func afterYesterday() *Game {
 	p := &g.Profile
 	for i := range Worlds {
 		w := &Worlds[i]
-		if w.ID == "evenfield" {
-			break
+		if slices.ContainsFunc(acts, func(a Act) bool { return a.World.ID == w.ID }) {
+			break // everything from there on comes later
 		}
 		p.Seen = append(p.Seen, w.Arrival.Key, w.Ending.Key)
 		for _, a := range w.places() {
@@ -29,14 +29,20 @@ func afterYesterday() *Game {
 		}
 	}
 	for _, s := range slices.Concat(p.visits(), []Scene{ending, unmasking, partners}) {
-		if !slices.ContainsFunc(evenVisits, func(v Scene) bool { return v.Key == s.Key }) {
+		later := func(a Act) bool {
+			return slices.ContainsFunc(a.Visits, func(v Scene) bool { return v.Key == s.Key })
+		}
+		if !slices.ContainsFunc(acts, later) {
 			p.Seen = append(p.Seen, s.Key)
 		}
 	}
 	for i := range homeSteps {
 		p.Seen = append(p.Seen, homeSteps[i].Scene(p).Key)
 	}
-	for _, s := range sequels[:len(sequels)-1] {
+	for _, s := range sequels {
+		if s.Area == "shelf" {
+			break
+		}
 		p.Seen = append(p.Seen, s.Scene.Key, s.Home.Key)
 	}
 	p.Seen = append(p.Seen, owedKey, hailsKey(shelfAreas[0]), wordsKey(shelfAreas[0]), pullKey, holdKey)

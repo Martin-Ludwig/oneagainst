@@ -2,7 +2,7 @@ package core
 
 import (
 	"fmt"
-	"maps"
+	"slices"
 	"time"
 )
 
@@ -108,16 +108,10 @@ var nodSkills = []*Skill{
 var theNod = EnemyKind{ID: "the_nod", Name: "The Nod", HP: 230, Power: 54, Pause: 450 * time.Millisecond, own: nodSkills, nods: true}
 
 func init() {
-	for _, all := range [][]*Skill{{ovation}, topiarySkills, twinsSkills, speakerSkills, nodSkills} {
-		for _, s := range all {
-			s.link()
-		}
-	}
 	topiary, twins, speaker := &setByID("plot").Boss, &setByID("hedge").Boss, &setByID("hall").Boss
 	topiary.turns, topiary.Skills, topiary.own = true, nil, topiarySkills[:1]
 	twins.shares, twins.Skills, twins.own = true, nil, twinsSkills
 	speaker.votes, speaker.Skills, speaker.own = true, nil, speakerSkills
-	maps.Copy(nights, evenNights)
 }
 
 // Those who were here before as well, each as strong as it fits the place.
@@ -234,7 +228,7 @@ var secondGate = Area{
 		{bossKey, beatBoss("Nod")},
 		{"no_thanks", Goal{"Surprise the Nod", func(r *Run) bool { return r.Hero.Deeds.Refused }, noStatus}},
 		{"noheal", winWithoutHealing()},
-		{"time", winWithin(40 * time.Second)},
+		{"time", winWithin(20 * time.Second)},
 	},
 }
 
@@ -490,3 +484,39 @@ var (
 		{Key: "morning_beans", World: "evenfield", Lines: []string{"Neighbour: I brought you some beans. All of them are straight."}},
 	}
 )
+
+// evenAct is all of it.
+var evenAct = Act{
+	World: evenfield,
+	Gems: []Gem{
+		{Set: setByID("plot"), Stone: "Peridot", Talk: "It grew on the side that nobody mows.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
+		{Set: setByID("hedge"), Stone: "Ametrine", Talk: "Two colours for the price of one.", Text: "%d Shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 2, To: bySelf}},
+		{Set: setByID("hall"), Stone: "Howlite", Talk: "That one goes with everything.", Text: "Regen for %d second", Effect: Effect{Do: doApply, Status: Regen, Amount: 1, To: bySelf}},
+	},
+	Tins: map[string]string{
+		"plot":  "Both neighbours insisted that I take it.",
+		"hedge": "I rang, and the tin was put outside.",
+		"hall":  "They voted that I had found it already.",
+	},
+	Rare:     []string{"plot_turnip", "hedge_sweater", "hall_counter"},
+	Nights:   evenNights,
+	Moves:    slices.Concat([]*Skill{ovation}, topiarySkills, twinsSkills, speakerSkills, nodSkills),
+	Finds:    evenFinds,
+	Visits:   evenVisits,
+	Voices:   []string{"Neighbour", "Other neighbour", "Topiary", "Twins"},
+	Evenings: evenEvenings,
+	Mornings: evenMornings,
+	Outfits: []outfit{
+		{scene: evenArrival.Key, figure: "hero_fork"},
+		{scene: evenArrival.Key, figure: "partner_robe", hers: true},
+		{scene: evenEnding.Key, figure: "hero_glove"},
+	},
+	Gossip: []Hearsay{
+		{"plot", []string{"Miller: My hedge asked me what it should be."}},
+		{"hedge", []string{"Trader: I sold one sweater to two people."}},
+		{"gate", []string{"Smith: Baby shouted, and we clapped."}},
+	},
+	Last:   addition{Scene: afterEven, In: evenEnding.Key, Lead: "This was at Cinder Works, after you left Evenfield."},
+	Region: "Quiet Stars", Planet: Planet{Key: "evenfield", Veil: "plain"},
+	Guide: []lesser{{guideNods, nodsKey, "check"}},
+}

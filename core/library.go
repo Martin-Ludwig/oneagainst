@@ -30,45 +30,46 @@ type EnemyKind struct {
 	Pause  time.Duration `json:"pauseMs"` // between two moves
 	Skills []string      // the first is the basic attack
 
-	own       []*Skill    // those that nobody can find
-	little    []EnemyKind // for a boss: who comes out once half of its HP is gone
-	naps      bool        // for a boss: it falls asleep then
-	mirrors   bool        // for a boss: it swaps the buttons of the hero then
-	waits     string      // for a boss: the skill that it keeps until it lands at low tide, once half of its HP is gone
-	drifts    bool        // for a boss: its shield is loose at high tide, and it is slow at low tide
-	stretches bool        // for a boss: long it hits harder, short it is harder to hurt
-	mimics    bool        // for a boss: it knows the skill that hurt it last, and hides what it loads once half of its HP is gone
-	files     bool        // for a boss: it puts its debuffs into a cabinet
-	stamps    stampPlan   // for a boss: its own rules instead of those of the area
-	wraps     bool        // for a boss: it has layers of paper around it
-	counts    bool        // for a boss: it counts all moves, see Herd
-	sits      bool        // for a boss: it is hard to hurt as long as it sits
-	heaps     bool        // for a boss: it heaps up snow
-	nibbles   bool        // for a boss: it has carrots in its coat
-	whistles  bool        // for a boss: it says whose turn it is
-	knits     bool        // for a boss: its shield grows, and may become a scarf
-	heats     bool        // for a boss: it gets hotter all the time, see Oven
-	echoes    bool        // for a boss: it gives back what it hears, see Ears
-	paints    bool        // for a boss: it paints itself, see Paint
-	flies     bool        // for a boss: a flag flies over it, see Flag
-	lifts     bool        // for a boss: he lifts heavier and heavier loads, see picnic.go
-	asks      bool        // for a boss: he asks something and waits for the answer, see Asking
-	laughs    bool        // for a boss: its moods weigh on both, see Temper
-	tips      bool        // for a boss: it falls over, see House
-	drives    bool        // for a boss: he gets faster with every move, see Rails
-	ends      bool        // for a boss: it has two ends, see Ends
-	sleepy    bool        // for a boss: he should be in bed, see Sleepy
-	builds    bool        // for a boss: he builds towers of sand, see Sand
-	covers    bool        // for a boss: it lies down on everything, see Cloth
-	crawls    bool        // for a boss: he leaves a trail, see Trail
-	sloshes   bool        // for a boss: waves come out of it, see Slosh
-	folds     bool        // for a boss: she wears what lies in her hem, see Hem
-	turns     bool        // for a boss: it has two sides, see Hedge
-	shares    bool        // for a boss: two of them wear one sweater, see Sweater
-	votes     bool        // for a boss: she waits for a no, see Votes
-	nods      bool        // for a boss: he agrees with everything he knows, see Nodder
-	insists   bool        // for a boss: he lets everybody go first, see Manners
-	answer    *Skill      // for a boss: what it answers a big move of the hero with, unless it loads one itself
+	own       []*Skill     // those that nobody can find
+	little    []EnemyKind  // for a boss: who comes out once half of its HP is gone
+	naps      bool         // for a boss: it falls asleep then
+	mirrors   bool         // for a boss: it swaps the buttons of the hero then
+	waits     string       // for a boss: the skill that it keeps until it lands at low tide, once half of its HP is gone
+	drifts    bool         // for a boss: its shield is loose at high tide, and it is slow at low tide
+	stretches bool         // for a boss: long it hits harder, short it is harder to hurt
+	mimics    bool         // for a boss: it knows the skill that hurt it last, and hides what it loads once half of its HP is gone
+	files     bool         // for a boss: it puts its debuffs into a cabinet
+	stamps    stampPlan    // for a boss: its own rules instead of those of the area
+	wraps     bool         // for a boss: it has layers of paper around it
+	counts    bool         // for a boss: it counts all moves, see Herd
+	sits      bool         // for a boss: it is hard to hurt as long as it sits
+	heaps     bool         // for a boss: it heaps up snow
+	nibbles   bool         // for a boss: it has carrots in its coat
+	whistles  bool         // for a boss: it says whose turn it is
+	knits     bool         // for a boss: its shield grows, and may become a scarf
+	heats     bool         // for a boss: it gets hotter all the time, see Oven
+	echoes    bool         // for a boss: it gives back what it hears, see Ears
+	paints    bool         // for a boss: it paints itself, see Paint
+	flies     bool         // for a boss: a flag flies over it, see Flag
+	lifts     bool         // for a boss: he lifts heavier and heavier loads, see picnic.go
+	asks      bool         // for a boss: he asks something and waits for the answer, see Asking
+	laughs    bool         // for a boss: its moods weigh on both, see Temper
+	tips      bool         // for a boss: it falls over, see House
+	drives    bool         // for a boss: he gets faster with every move, see Rails
+	ends      bool         // for a boss: it has two ends, see Ends
+	sleepy    bool         // for a boss: he should be in bed, see Sleepy
+	builds    bool         // for a boss: he builds towers of sand, see Sand
+	covers    bool         // for a boss: it lies down on everything, see Cloth
+	crawls    bool         // for a boss: he leaves a trail, see Trail
+	sloshes   bool         // for a boss: waves come out of it, see Slosh
+	folds     bool         // for a boss: she wears what lies in her hem, see Hem
+	turns     bool         // for a boss: it has two sides, see Hedge
+	shares    bool         // for a boss: two of them wear one sweater, see Sweater
+	votes     bool         // for a boss: she waits for a no, see Votes
+	nods      bool         // for a boss: he agrees with everything he knows, see Nodder
+	insists   bool         // for a boss: he lets everybody go first, see Manners
+	trick     func() Trick // for a boss: its rule
+	answer    *Skill       // for a boss: what it answers a big move of the hero with, unless it loads one itself
 }
 
 // Generated by art/skilldata.py out of the skill design.

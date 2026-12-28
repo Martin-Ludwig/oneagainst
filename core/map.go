@@ -99,6 +99,9 @@ func (p *Profile) beaten(area string) bool {
 // Beaten reports whether an area was won once.
 func (p *Profile) Beaten(a *Set) bool { return p.beaten(a.ID) }
 
+// Passed reports whether an area was won or a scene was told, by its key.
+func (p *Profile) Passed(key string) bool { return p.beaten(key) || p.has(key) }
+
 // Freed counts the areas of a world that were won once, with its finale.
 func (p *Profile) Freed(w *World) int {
 	n := 0
@@ -180,8 +183,9 @@ func (p *Profile) next(w *World) *Spot {
 		}
 		return &w.Spots[0]
 	}
-	if s := p.sequel(); s != nil && s.World == w.ID && p.reached(s.area()) && !p.beaten(s.Area) {
-		return w.spot(s.Area)
+	if s := p.sequel(); s != nil && s.World == w.ID && p.reached(s.area()) && !p.beaten(s.last()) {
+		area, _ := s.next(p)
+		return w.spot(area)
 	}
 	if p.shutAhead(w) != nil {
 		open := p.areas(w)
@@ -417,7 +421,7 @@ func (m *Map) Sight() string {
 		return s.Stop.Hint
 	case m.Turned > 0:
 		return m.more(s)[m.Turned-1]
-	case s.Stop.Asks != nil:
+	case s.Stop.Asks != nil && len(s.Stop.Asks.Choices) > 0:
 		return fmt.Sprintf(textSender, s.Stop.Asks.chosen(&m.game.Profile))
 	}
 	return s.Stop.Text

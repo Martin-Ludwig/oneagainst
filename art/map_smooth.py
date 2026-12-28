@@ -1,7 +1,7 @@
 """The map of The Smooth Road, painted by art/map.py: one road for three acts. It climbs to a pass, goes through a mountain and runs down to the edge.
 
 paint(open_way, done=0): as long as nobody has disagreed a grey veil lies over the road (map_even.veil). done says how many of the places
-are through with it: 1 gives the pass its colors back, the rest of the road stays grey. The two later places have a shape, but no name."""
+are through with it: 1 gives the pass its colors back, 2 the town as well, 3 all of the road. moored: the white ship lies at the edge. Later places have a shape, but no name."""
 import numpy as np
 import map as green, ship
 from map import LAND, MATS, W, Map, canvas, curve, done as cut, drum, house, rgb, tree
@@ -16,7 +16,7 @@ PLACES = dict(ship=(32, 158), queue=(124, 122), town=(224, 128), edge=(278, 72))
 WAY = ['ship', 'queue', 'town', 'edge']
 BEND = {('ship', 'queue'): [(72, 164), (92, 134)], ('queue', 'town'): [(141, 106), (146, 94), (176, 92), (190, 112)], ('town', 'edge'): [(248, 134), (256, 96)]}
 DOOR = (140, 99)                                                               # where the road goes into the mountain
-CLEAR = dict(queue=((128, 112, 54), (142, 56, 56), (84, 132, 30), (172, 122, 28)))
+CLEAR = dict(edge=((278, 72, 60), (10, 190, 70), (10, 110, 60), (60, 190, 60), (10, 60, 50), (240, 40, 60), (200, 30, 50), (160, 160, 60), (100, 160, 60), (60, 60, 70), (280, 150, 70), (310, 100, 70), (240, 170, 60)), town=((224, 104, 52), (184, 140, 26), (210, 150, 44), (250, 140, 30)), queue=((128, 112, 54), (142, 56, 56), (84, 132, 30), (172, 122, 28)))
 
 
 AXLE = (142, 24)                                                               # on the highest of the three peaks
@@ -49,22 +49,23 @@ def someone(m, hat=None): c = canvas(12, 16, 20); c.hull((0, 2.8, 0), drum(2.8, 
 
 
 def lovely():
-    """The second place. Garlands from roof to roof, nothing else is known of it."""
-    c = canvas(70, 44, 0)
-    for x, h, m in ((-20, 8, 's tent'), (0, 12, 's mint'), (20, 8, 's tent')): c.hull((x, h / 2, -2), slab(6, h / 2, 5), m); green.roof(c, x, h, -2, 7.4, 6.4, 5.4, 's lilac'); c.hull((x, 3, 3.4), slab(1.6, 3, .4), 's wood')
-    for a, b in ((-20, 0), (0, 20)): p = [(a + (b - a) * t, 13 - 5 * np.sin(np.pi * t) + 2, 5) for t in np.linspace(0, 1, 9)]; c.tube(p, [.4], 's tent'); [c.blob(q, 1.2, ('s gold', 's mint', 's lilac')[i % 3]) for i, q in enumerate(p[1:-1])]
-    return cut(c)
+    """The second place: five houses, every one like the next, below a hill like a loaf of sugar, and a cake in the middle that is higher than the doors."""
+    c = canvas(96, 78, 0); c.hull((0, 27, -16), drum(27, 23, 16, 7), 's snow'); c.blob((0, 53, -16), (7.4, 6, 6), 's snow', new=False)
+    for x in (-34, -17, 17, 34): c.hull((x, 6, -2), slab(6, 6, 5), 's tent'); green.roof(c, x, 12, -2, 7.4, 6.6, 6.4, 's lilac'); c.hull((x, 3.4, 3.4), slab(1.7, 3.4, .4), 's mint'); [c.dot((x + d, 8.4, 3.6), 2, 2, hexc('5c84b0')) for d in (-3, 3)]
+    for a, b in ((-34, -17), (-17, 0), (0, 17), (17, 34)): p = [(a + (b - a) * t, 20 - 4 * np.sin(np.pi * t), 5) for t in np.linspace(0, 1, 7)]; c.tube(p, [.4], 's tent'); [c.blob(q, 1.3, ('s gold', 's mint', 's lilac')[i % 3]) for i, q in enumerate(p[1:-1])]
+    for i in range(4): c.hull((.5 * (-1) ** i, 2.4 + 4.2 * i, 6), drum(2.1, 7.4 - 1.4 * i, 14), ('s gold', 's tent', 's mint', 's tent')[i])
+    c.blob((0, 19, 6), 1.8, 's wood'); return cut(c)
 
 
-def landing():
-    """The third place, at the very edge: two posts and nobody between them."""
-    c = canvas(58, 34, 0); c.hull((0, 1, 0), slab(20, 1, 8), 's wood'); [c.hull((x, 6, 5), drum(6, 2, 10, 1.7), 's wood') for x in (-13, 13)]; [c.hull((x, 12.4, 5), drum(.8, 2.8, 10), 's gold') for x in (-13, 13)]; return cut(c)
+def landing(moored=False):
+    """The third place, at the very edge: two posts and nobody between them. moored: both ships lie there, and the line runs over to the white one."""
+    c = canvas(58, 34, 0); moored and c.tube([(13, 11, 5), (20, 8, 6), (28, 12, 6)], [.7], 's wood'); c.hull((0, 1, 0), slab(20, 1, 8), 's wood'); [c.hull((x, 6, 5), drum(6, 2, 10, 1.7), 's wood') for x in (-13, 13)]; [c.hull((x, 12.4, 5), drum(.8, 2.8, 10), 's gold') for x in (-13, 13)]; return cut(c)
 
 
 def way(): p = [PLACES['ship']]; [p.extend(BEND.get(k, []) + [PLACES[k[1]]]) for k in zip(WAY, WAY[1:])]; return curve(p)
 
 
-def paint(open_way=True, done=0):
+def paint(open_way=True, done=0, moored=False):
     yy, xx = np.mgrid[0:LAND, 0:W].astype(float); s = Map(); n, fine, broad = (noise(LAND, W, *q) for q in ((60, 4, 71), (6, 2, 9), (90, 3, 23))); pick = lambda pal, v: np.array([rgb(c) for c in pal], float)[np.clip(np.asarray(v).astype(int), 0, len(pal) - 1)] / 255
     s.a[:] = pick(('6ca070', '88b87c', 'a8d08c', 'c8e4a4'), 1.5 + 2.8 * (broad - .5) + 1.5 * (fine - .5))
     top = yy < 34 + 9 * np.sin(xx / 41 + 1) + 6 * np.sin(xx / 17); s.a[top] = pick(('8c94a8', 'a8b0bc', 'c8ccd0'), 1 + 1.8 * (broad - .5) + (fine - .5) + .05 * (34 - yy))[top]
@@ -72,7 +73,8 @@ def paint(open_way=True, done=0):
     path = way(); D = np.hypot(xx - path[:, 0][:, None, None], (yy - path[:, 1][:, None, None]) * 1.25).min(0)
     for q, c in ((6.4, '6c6458'), (5, 'f4e4bc' if open_way else 'b8b0b0')): s.a[D < q] = rgb(c) / 255
     for x, y in path[3::5]: s.a[int(y), int(x):int(x) + 2] = rgb('ccb088') / 255
-    T = [(142, 101, summit(), .35), (224, 122, lovely(), .35), (278, 74, landing(), .3), (31, 168, shrunk(ship.finish(ship.ship(ship.ALL, turn=0, words=False)), 150, 162, 5), .3)]
+    T = [(142, 101, summit(), .35), (224, 122, lovely(), .35), (278, 74, landing(moored), .3), (31, 168, shrunk(ship.finish(ship.ship(ship.ALL, turn=0, words=False)), 150, 162, 5), .3)]
+    if moored: import agreeable; T += [(301, 70, shrunk(agreeable.finish(agreeable.agreeable(mirror=True, legs=False, open_=False))[:, ::-1], 224, 216, 7), .2)]
     T += [(x, y, tent(m, a), .35) for x, y, m, a in ((96, 118, 's mint', 30), (78, 142, 's tent', 34), (112, 146, 's lilac', -28), (54, 150, 's mint', 26))] + [(104, 132, linen(), .3)]
     line = path[(path[:, 0] < 134) & (path[:, 0] > 66)][::4] if not done else [(x, y) for q in ((184, 106), (188, 114), (176, 112), (170, 126), (160, 134), (178, 132), (152, 122)) for x, y in (q, q)]                 # afterwards they are all on the other side
     T += [(x + 1, y + 1, someone(('s lilac', 's gold', 's mint', 's tent')[i % 4], (None, 's wood', 's gold')[i % 3]), .3) for i, (x, y) in enumerate(line[::2])]
@@ -80,5 +82,5 @@ def paint(open_way=True, done=0):
     T += [(x, y, house('s tent', 's lilac', a, 4.6), .35) for x, y, a in ((184, 152, 30), (238, 152, -28), (208, 158, 26))]
     for x, y, t, k in sorted(T, key=lambda t: t[1]): s.put(t, x, y, k)
     clear = np.clip((8 - D) / 2, 0, 1) * (xx < 60)
-    for x, y, q in ((32, 154, 32),) + tuple(p for k in ('queue',)[:done] for p in CLEAR[k]): clear = np.maximum(clear, np.clip(3.4 - 2.8 * np.hypot(xx - x, (yy - y) * 1.1) / q, 0, 1))
+    for x, y, q in ((32, 154, 32),) + tuple(p for k in ('queue', 'town', 'edge')[:done] for p in CLEAR[k]): clear = np.maximum(clear, np.clip(3.4 - 2.8 * np.hypot(xx - x, (yy - y) * 1.1) / q, 0, 1))
     return veil(s.a, clear)

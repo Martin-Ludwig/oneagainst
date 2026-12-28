@@ -1,18 +1,23 @@
 package core
 
-import "slices"
+import (
+	"cmp"
+	"slices"
+)
 
 // Sequel is an act that leads back to a world where the player is done already: one more
 // area there, with an arrival of its own. The world itself stays done, and nothing shows
 // the area before the story comes to it.
 type Sequel struct {
 	World string
-	Area  string // its After and its Rank say when the act begins
+	Area  string // the first one. Its After and its Rank say when the act begins
+	Last  string // the one that ends the act, if it has several
 	From  string // the spot where the arrival waits
 	Scene Scene  // the arrival
 	Aim   string
-	Left  string // the aim after it as long as somebody there has a wish, empty if nobody has
-	Done  string // the aim after that
+	Each  []string // instead of it: an aim for every area
+	Left  string   // the aim after it as long as somebody there has a wish, empty if nobody has
+	Done  string   // the aim after that
 
 	// Only where whoever lives there asks for something at once, and the end waits for it.
 	Wish string // the aim while the boss is beaten and the wish is not done
@@ -21,6 +26,33 @@ type Sequel struct {
 	Gentle bool   // the end does not wait for any wish
 	Search string // the aim until the scene in the middle of its first run was told, and
 	Found  string // after that
+
+	areas []string // all that the act added, none if that is only Area
+}
+
+// last is the area with which the act ends.
+func (s *Sequel) last() string { return cmp.Or(s.Last, s.Area) }
+
+// has reports whether the act added an area.
+func (s *Sequel) has(area string) bool { return s.Area == area || slices.Contains(s.areas, area) }
+
+// next is the first area that the player has not beaten yet, and how many are done.
+func (s *Sequel) next(p *Profile) (area string, done int) {
+	for _, id := range s.areas {
+		if !p.beaten(id) {
+			return id, done
+		}
+		done++
+	}
+	return s.Area, done
+}
+
+// aim is what to do there now.
+func (s *Sequel) aim(p *Profile) string {
+	if _, done := s.next(p); done < len(s.Each) {
+		return s.Each[done]
+	}
+	return s.Aim
 }
 
 // area is the one that the act is about.
@@ -28,12 +60,13 @@ func (s *Sequel) area() Area { return areaByID(s.Area) }
 
 // ends reports whether the end of the act can be told now, once.
 func (p *Profile) ends(s *Sequel) bool {
-	return s.Home.Key != "" && !p.saw(s.Home) && p.beaten(s.Area) && p.granted(s.Area)
+	return s.Home.Key != "" && !p.saw(s.Home) && p.beaten(s.last()) && p.granted(s.Area)
 }
 
 // granted reports whether nobody who lives in an area of a sequel has a wish left.
 func (p *Profile) granted(area string) bool {
-	return sequelTo(area).Gentle || !slices.ContainsFunc(worldByID(sequelTo(area).World).Host, func(q Quest) bool { return q.Area == area && !slices.Contains(p.Told, q.Key) })
+	s := sequelTo(area)
+	return s.Gentle || !slices.ContainsFunc(worldByID(s.World).Host, func(q Quest) bool { return s.has(q.Area) && !slices.Contains(p.Told, q.Key) })
 }
 
 func worldByID(id string) *World {
@@ -42,7 +75,7 @@ func worldByID(id string) *World {
 
 // sequelTo is the act that added an area to its world later, nil for all other areas.
 func sequelTo(area string) *Sequel {
-	if i := slices.IndexFunc(sequels, func(s Sequel) bool { return s.Area == area }); i >= 0 {
+	if i := slices.IndexFunc(sequels, func(s Sequel) bool { return s.has(area) }); i >= 0 {
 		return &sequels[i]
 	}
 	return nil
@@ -52,7 +85,8 @@ func sequelTo(area string) *Sequel {
 func (p *Profile) sequel() *Sequel {
 	for i := range sequels {
 		s := &sequels[i]
-		left := slices.ContainsFunc(Worlds, func(w World) bool { return w.After == s.Area && p.Arrived(&w) })
+		left := slices.ContainsFunc(Worlds, func(w World) bool { return w.After == s.last() && p.Arrived(&w) }) ||
+			slices.ContainsFunc(sequels, func(b Sequel) bool { return b.area().After == s.last() && p.past(s.last()) })
 		if !left && p.past(s.area().After) {
 			return s
 		}
@@ -101,7 +135,7 @@ func (p *Profile) begin() *homeStep {
 	case s == nil:
 		return nil
 	case p.ends(s):
-		return &homeStep{Spot: s.Area, Label: textVisit, Aim: s.Aim, Scene: func(*Profile) Scene { return s.Home }}
+		return &homeStep{Spot: s.last(), Label: textVisit, Aim: s.Aim, Scene: func(*Profile) Scene { return s.Home }}
 	case p.reached(s.area()) || p.Rank < s.area().Rank:
 		return nil
 	}
@@ -109,10 +143,10 @@ func (p *Profile) begin() *homeStep {
 	if s.From == s.Area {
 		label = textVisit
 	}
-	return &homeStep{Spot: s.From, To: s.Area, Label: label, Aim: s.Aim, Scene: func(*Profile) Scene { return s.Scene }}
+	return &homeStep{Spot: s.From, To: s.Area, Label: label, Aim: s.aim(p), Scene: func(*Profile) Scene { return s.Scene }}
 }
 
 // follows reports whether the story leads from w right to the next world.
 func (w *World) follows(next *World) bool {
-	return next.After == w.End() || slices.ContainsFunc(sequels, func(s Sequel) bool { return s.World == w.ID && s.Area == next.After })
+	return next.After == w.End() || slices.ContainsFunc(sequels, func(s Sequel) bool { return s.World == w.ID && s.last() == next.After })
 }

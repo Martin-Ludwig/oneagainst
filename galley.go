@@ -12,6 +12,7 @@ var souvenirsAt = map[string]rl.Vector2{
 	"lifebelt": {X: 116, Y: 60},
 	"number":   {X: 440, Y: 132},
 	"recipe":   {X: 436, Y: 180},
+	"medal":    {X: 492, Y: 176},
 }
 
 // galleyLight are the slides that show the galley, and the light in it.

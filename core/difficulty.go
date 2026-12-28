@@ -25,6 +25,7 @@ type strength struct {
 
 // weigh makes a new enemy as strong as the difficulty wants it. The first areas are gentle.
 func (r *Run) weigh() {
+	r.Enemy.easy = r.game.Profile.Difficulty == Easy
 	s, ok := strengths[r.game.Profile.Difficulty]
 	if !ok {
 		return

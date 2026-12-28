@@ -87,6 +87,7 @@ type Fighter struct {
 	Trail     *Trail        // nil if it does not leave one
 	Pull      *Pull         // that the heroes hold on in, nil anywhere but on the sea floor
 	Drift     time.Duration // left in which the pull carries it along, and its bar stands still
+	Halt      time.Duration // left in which its bar stands still because of a trick
 	Hem       *Hem          // nil if it has none
 	Strange   bool          // her pieces work, but nobody has found her yet
 	Applause  *Applause     // nil anywhere but where everybody nods
@@ -94,6 +95,10 @@ type Fighter struct {
 	Sweater   *Sweater      // nil if nobody shares one
 	Votes     *Votes        // nil if it does not wait for a no
 	Nodder    *Nodder       // nil if it says no as well
+	asEnemy   *Enemy        // for the tricks, nil for the heroes
+	Tricks    []Trick       // the rules of this foe and of its place
+	against   []Trick       // those of the foe that this one fights
+	blows     []Blow        // that landed and that the tricks have not heard of
 	Manners   *Manners      // nil if it does not let anybody go first
 	begun     bool          // the running move was in the bar before she saw through the last boss there
 }
@@ -396,7 +401,7 @@ func (f *Fighter) interrupted() bool {
 }
 
 // firm reports whether nothing interrupts the fighter now.
-func (f *Fighter) firm() bool { return f.steady > 0 || f.Trail.Wet() }
+func (f *Fighter) firm() bool { return f.steady > 0 || f.Trail.Wet() || f.unshaken() }
 
 // powered is damage with the power of the fighter, rounded.
 func (f *Fighter) powered(damage int) int {
@@ -420,6 +425,7 @@ func (f *Fighter) hurt(damage, hits int) (blocked int) {
 		torn += f.Sand.hold(part - torn)
 		torn += f.Hem.swallow(part - torn)
 		torn += f.Sweater.hold(part - torn)
+		torn += f.catch(part - torn)
 		part -= torn
 		blocked += torn
 		f.change(Hit{HP: -part})
@@ -484,7 +490,7 @@ func (f *Fighter) rest() {
 	}
 	f.states = [statusCount]state{}
 	f.steady, f.Waiting, f.before = 0, nil, nil
-	f.Covered, f.Drift = false, 0
+	f.Covered, f.Drift, f.Halt = false, 0, 0
 }
 
 // advance lets time pass: first for what works on the fighter, then for the bar.
@@ -496,6 +502,9 @@ func (f *Fighter) advance(dt time.Duration, foe *Fighter) {
 	speed := f.speed(f.Bar.Move)
 	if f.Drift > 0 {
 		f.Drift, speed = max(f.Drift-dt, 0), 0
+	}
+	if f.Halt > 0 {
+		f.Halt, speed = max(f.Halt-dt, 0), 0
 	}
 	f.suffer(dt, foe)
 	if !f.Alive() || !foe.Alive() {

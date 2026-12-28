@@ -1,0 +1,9 @@
+package core
+
+// acts are those that came as a whole, in the order of the story. The older ones are
+// spread over content.go.
+var acts = []Act{
+	evenAct,
+	smoothAct,
+	sugarAct,
+}

@@ -194,8 +194,10 @@ func (p *Profile) guideLater() []Entry {
 	if p.has(pullKey) {
 		texts = append(texts, guidePull)
 	}
-	if p.has(nodsKey) {
-		texts = append(texts, guideNods)
+	for _, g := range guideActs {
+		if p.has(g.Key) {
+			texts = append(texts, g.guideText)
+		}
 	}
 	if p.Rarity() {
 		texts = append(texts, guideRarity)

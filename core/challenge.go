@@ -70,14 +70,25 @@ type Deeds struct {
 	Pushed     int // times the heroes went in front of the Doorman
 	Refused    bool
 	Loud       int // perfects, interruptions, big moves that landed and follow-ups used
+
+	Counts map[string]int // what the tricks count, see Bout.Count
+}
+
+// count adds one to what a trick counts.
+func (d *Deeds) count(key string) {
+	if d.Counts == nil {
+		d.Counts = map[string]int{}
+	}
+	d.Counts[key]++
 }
 
 // The goals a challenge can have. The text is made from the same number that
 // is checked, so the two cannot differ.
 
+// Whoever has a name instead of a title is not "the" anybody.
 func beatBoss(name string) Goal {
 	named := func(prefix string) bool { return strings.HasPrefix(name, prefix) }
-	if !slices.ContainsFunc([]string{"King Ant", "Miss ", "Madam ", "Sir ", "Number ", "Night Mail"}, named) {
+	if !slices.ContainsFunc([]string{"King Ant", "Miss ", "Madam ", "Sir ", "Number ", "Night Mail", "Old Clinker", "Foundry Mother", "Actually", "Agreeable"}, named) {
 		name = "the " + strings.TrimPrefix(name, "The ")
 	}
 	name, _, _ = strings.Cut(name, ",") // nobody has to say how old he is
@@ -263,7 +274,9 @@ func (w *World) End() string {
 
 // past reports whether the story has come to such an end.
 func (p *Profile) past(end string) bool {
-	if s := sequelTo(end); s != nil { // whoever lives there has one more wish
+	if s := sequelTo(end); s != nil && s.last() != end { // the act goes on there
+		return p.beaten(end)
+	} else if s != nil { // whoever lives there has one more wish
 		return p.beaten(end) && p.granted(end) && (s.Home.Key == "" || p.saw(s.Home))
 	}
 	return p.beaten(end) || slices.ContainsFunc(Worlds, func(w World) bool { return w.Finale.Set == nil && w.ID == end && p.won(&w) })
@@ -512,6 +525,7 @@ func (r *Run) watch(cleared bool) {
 	p.Pushes += r.Hero.Deeds.Pushed - r.pushed
 	r.switched, r.sleeves, r.noes, r.pushed = r.Hero.Deeds.Switched, r.Hero.Deeds.Sleeves, r.Hero.Deeds.Noes, r.Hero.Deeds.Pushed
 	d := deed{foe: cleared, won: r.won(), perfects: r.Hero.Deeds.Perfects - r.perfects, stopped: r.Hero.Deeds.Stopped - r.stopped, loud: r.Hero.Deeds.Loud - r.loud, knocks: r.Hero.Deeds.Knocks - r.knocks, broken: r.Hero.Deeds.Broken - r.broken, points: r.Hero.Deeds.Landed + r.Hero.Deeds.Clean - r.points, forks: r.walked, cheered: r.Hero.Deeds.Cheered - r.merry, costly: r.Hero.Deeds.Costly - r.costly}
+	d.counted = r.tally()
 	if r.Enemy.Boss {
 		r.bossStops += d.stopped
 	}

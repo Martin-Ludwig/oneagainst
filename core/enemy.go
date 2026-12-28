@@ -10,11 +10,14 @@ import (
 type Enemy struct {
 	Fighter
 	Boss     bool
-	Overtime int           // how often it grew stronger because the fight takes so long
-	pause    time.Duration // between two moves
-	wait     time.Duration // until the next one
-	shy      int           // the skill that was interrupted, 0 for none
-	plan     int           // the skill it saves up for, 0 for none
+	Overtime int                         // how often it grew stronger because the fight takes so long
+	tells    func(key, line string) bool // see Bout.Once
+	easy     bool                        // see Bout.Easy
+	yields   bool                        // the fight is won although it still stands
+	pause    time.Duration               // between two moves
+	wait     time.Duration               // until the next one
+	shy      int                         // the skill that was interrupted, 0 for none
+	plan     int                         // the skill it saves up for, 0 for none
 	fighting time.Duration
 
 	Late  bool          // it lost half of its HP and sells the morning
@@ -29,6 +32,8 @@ type Enemy struct {
 	answer  string        // the skill that answers big moves
 	line    string        // what it says about its own rule, for the run to show
 	said    []string      // what it has said already
+	saying  []string      // what waits until the line before was read
+	silent  time.Duration // left until then
 	mirrors bool          // it still turns the hero around, at the same moment
 
 	formLeft time.Duration // until it changes its form
@@ -135,6 +140,8 @@ func newEnemy(k EnemyKind, stage int, boss bool) Enemy {
 	case k.nods:
 		e.Nodder = &Nodder{Since: time.Hour}
 		e.floor = hp * nodKeeps / 100
+	case k.trick != nil:
+		e.Tricks = []Trick{k.trick()}
 	case k.insists:
 		e.Manners = &Manners{Waits: mannersWait, Since: time.Hour, opens: true}
 	case k.folds:
@@ -161,6 +168,9 @@ func (e *Enemy) act(dt time.Duration, hero *Fighter, rng *rand.Rand) {
 		e.dress(dt)
 	}
 	if e.agree(dt, hero) || !e.Alive() {
+		return
+	}
+	if e.play(dt, hero, rng) || !e.Alive() || !hero.Alive() {
 		return
 	}
 	e.house(dt, hero, rng)
@@ -237,7 +247,7 @@ func (e *Enemy) act(dt time.Duration, hero *Fighter, rng *rand.Rand) {
 		e.hold(dt, hero)
 		return
 	}
-	if e.Drift > 0 { // it does not get to do anything
+	if e.Drift > 0 || e.Halt > 0 { // it does not get to do anything
 		return
 	}
 	e.wait -= dt

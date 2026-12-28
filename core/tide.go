@@ -67,6 +67,7 @@ func (f *Fighter) speedAt(m *Move, high bool) time.Duration {
 	if f.Sweater != nil && f.Sweater.Torn {
 		speed = speed * (100 + tornFast) / 100
 	}
+	speed = speed * (100 + f.edge(foeSpeed, heroSpeed)) / 100
 	return time.Duration(f.House.pace(speed))
 }
 

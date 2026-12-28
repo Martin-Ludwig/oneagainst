@@ -10,6 +10,8 @@ MATS = FIRE | IRON | {
     'door':  (R('1c1018', '3a2026', '643630', '945844', 'd09468'), .4),
     'pool':  (R('f86a1c', 'ff9628', 'ffbe46', 'ffe27c', 'fffbd0'), 'glow'),
     'soot':  (R('100c16', '1c1622', '2c2432', '453a48', '6c6068'), .2),
+    'apron': (R('4c2818', '804c2c', 'b47c48', 'd8a870', 'f4d8a8'), .2, .05),      # leather, and every spark has left a hole in it
+    'strap': (R('38201c', '643c28', '94603c', 'bc8854', 'e4bc88'), .2),
 }
 W, H, OX, OY = 190, 138, 100, 14
 SIZE = (W, H, OX, OY)
@@ -58,16 +60,23 @@ def draw(p):
         c.blob(el, 6.0, 'pot')
         return el, hand
     el, far = arm((3, 42, -31), p['handF'], -1)
-    a, r = p['ladle']
+    a, r = p['ladle']; big, fill = p.get('big', 0.), p.get('fill', 1.)
     D = rot('z', a) @ rot('x', r)
     l = lambda v: far + D @ np.array(v, float)
     c.tube([l((-7, 0, 0)), l((17, 0, 0))], [1.7], 'rust')
     c.blob(far, (5.6, 5.4, 5.4), 'pot')
     for z in (-2.6, .4, 3.4): c.tube([far + np.array([3, 3, z]), far + np.array([5, -2.4, z])], [1.9], 'band')
-    c.new()
-    for k in np.linspace(0, 1, 9): c.blob(l((23, 0, 0)) + np.array([0, -9 + 10 * k, 0]), (3.4 + 5.2 * k ** .5, 1.4, 3.4 + 5.2 * k ** .5), 'band' if k == 1 else 'pot', new=k == 1)
-    c.blob(l((23, 0, 0)) + np.array([0, 1.6, 0]), (6.8, 1.5, 6.8), {'lava': 'pool'}.get(fire, fire))
-    if p['burn'] and hot > .45: flame(c, l((23, 0, 0)) + np.array([0, 1.5, 0]), 14 + 6 * p['burn'], 5.6, (-7 * p['burn'], 0), ph + .4, 3)
+    if big:                                    # the ladle for whole ships
+        c.tube([l((-16, 0, 0)), l((34, 0, 0))], [2.4], 'rust'); q0 = l((40, 0, 0)); Q = rot('z', p.get('tip', 0.)); c.new()
+        for k in np.linspace(0, 1, 11): c.blob(q0 + Q @ np.array([0, -15 + 17 * k, 0]), (6 + 10 * k ** .5, 1.8, 6 + 10 * k ** .5), 'band' if k == 1 else 'pot', R=Q, new=k == 1)
+        c.blob(q0 + Q @ np.array([0, 2.6, 0]), (13.6, 1.6, 13.6), 'soot', R=Q); c.blob(q0 + Q @ np.array([-15, 2, 5]), (4.4, 1.6, 4), 'band', R=Q)
+        if fill > .05: c.blob(q0 + Q @ np.array([0, 3.2, 0]), (13 * min(1, .35 + .7 * fill), 2 + 1.6 * fill, 13 * min(1, .35 + .7 * fill)), 'pool', R=Q)
+        if fill > 1: [c.tube([q0 + Q @ np.array([15 * np.cos(t), 2, 15 * np.sin(t)]), q0 + Q @ np.array([16.4 * np.cos(t), -4, 16.4 * np.sin(t)]), q0 + Q @ np.array([15 * np.cos(t), -6 - n, 15 * np.sin(t)])], [2.4, 2, 2.6], 'lava') for t, n in ((.4, 9), (1.4, 14), (2.5, 7))]
+    else:
+        c.new()
+        for k in np.linspace(0, 1, 9): c.blob(l((23, 0, 0)) + np.array([0, -9 + 10 * k, 0]), (3.4 + 5.2 * k ** .5, 1.4, 3.4 + 5.2 * k ** .5), 'band' if k == 1 else 'pot', new=k == 1)
+        c.blob(l((23, 0, 0)) + np.array([0, 1.6, 0]), (6.8, 1.5, 6.8), {'lava': 'pool'}.get(fire, fire))
+    if p['burn'] and hot > .45 and not big: flame(c, l((23, 0, 0)) + np.array([0, 1.5, 0]), 14 + 6 * p['burn'], 5.6, (-7 * p['burn'], 0), ph + .4, 3)
 
     # the pot
     c.blob(at((0, 26, 0)), (33.5, 27 * q, 33.5), 'pot', R=T)
@@ -117,6 +126,16 @@ def draw(p):
     for z in (-10, 10): c.tube([hinge + F @ np.array([.4, 0, z - 2.5]), hinge + F @ np.array([.4, 0, z + 2.5])], [2.2], 'brass')
     c.blob(g((4.6, 20.5, 0)), (1.6, 1.3, 4.6), 'brass', R=O)
 
+    if p.get('apron'):                         # tied on below the furnace door
+        G = lambda a_, y, r_: at(rot('y', -p['face'] - a_) @ np.array([r_, 0, 0]) + (0, y, 0)); A_ = np.arange(-78, 78.1, 6); rim = lambda a_, y: 28 + 9.5 * np.exp(-(a_ / 34) ** 4) + (8 - y) * .10
+        for y in np.arange(8.4, -3.9, -1.1): c.tube([G(a_, y, rim(a_, y)) for a_ in A_ if y > -4 + 5 * (abs(a_) / 78) ** 4], [1.5], 'apron', new=y > 8)
+        c.tube([G(a_, 9.4, rim(a_, 8) + .6) for a_ in np.arange(-100, 100.1, 6)], [1.9], 'strap'); [c.tube([G(-62, 9, 31), G(-62 + d, 9 + e, 36), G(-62 + d * 1.2, 4 + e, 35)], [2, 1.7], 'strap') for d, e in ((-9, 4), (9, 3))]
+        for a_, y, r0 in ((-40, 2.4, 5.), (0, 1.6, 5.4), (40, 2.6, 5.), (66, 1, 3.6)):                    # the holes look like stars
+            o_, n_ = G(a_, y, rim(a_, y) + 1.8), rot('y', -p['face'] - a_)
+            for u in np.arange(-r0, r0 + .1, .45):
+                for v in np.arange(-r0, r0 + .1, .45):
+                    t = np.arctan2(v, u); R0 = np.hypot(u, v); R0 <= r0 * (.42 + .58 * abs(np.cos(2.5 * (t - np.pi / 2))) ** 3) and c.mark(o_ + n_ @ np.array([0, v, u]), hexc('ffb040' if hot > .3 else '2c1820') if R0 < r0 * .62 else hexc('5c2c18'), 3)
+
     # eyes under heavy brows
     for s in (-1, 1):
         E = F @ rot('y', -23 * s)
@@ -128,7 +147,7 @@ def draw(p):
             c.blob(e((31.2, 47.2, 0)), (2.0, 4.7, 4.7), 'lava', R=E)
             c.dot(e((33.4, 46.8, 0)), 2, 4, hexc('5a1210'))
         low = 1 if shut else p['lids']
-        tilt = {'fierce': 24, 'open': -10, 'shut': -4}[p['eyes']]
+        tilt = {'fierce': 24, 'open': -10, 'shut': -4, 'soft': -18}[p['eyes']]
         c.hull(e((31.0, 53.6 - 6.4 * low, 0)), slab(3.6, 2.4 + 3.4 * (low == 1), 7.6, 1.8), 'pot', R=E @ rot('x', -tilt * s))
     for a in range(-80, 130, 15):                       # rivets
         d = rot('y', -a) @ np.array([1., 0, 0])
@@ -190,3 +209,17 @@ def frames():
     k2 = pose(pos=(2, -9, 0), lean=17, face=30, door=.85, heat=.1, handN=(26, 7, 48), handF=(38, 10, -38), ladle=(-14, 0), eyes='shut', slosh=1.5, pipes=0, footNF=(28, 0, 28), footFF=(30, 0, -24), footNB=(-22, 0, 27), footFB=(-20, 0, -24), squash=.94)
     F['down'] = [mix(hurt, k1, .6) | dict(eyes='shut'), k1, k2 | dict(heat=.3), k2]
     return F
+
+
+HOME = dict(apron=True, big=1., fill=0., eyes='soft', lids=.18, heat=.6)            # as she is in her own yard
+
+
+def at_home():
+    """The same moves in an apron and with the large ladle, and what she does only there."""
+    F = {k: [q | dict(apron=True, big=1., fill=.0) for q in v] for k, v in frames().items()}; idle = frames()['idle']
+    F['idle'] = [q | HOME for q in idle]; up = dict(handF=(16, 70, -34), ladle=(28, 0), lean=-5, eyes='soft', lids=.3, pipes=.8)
+    F['ladle'] = [q | HOME | up | dict(fill=f) for q, f in zip(idle, (0., .2, .4, .6, .8, 1.))]                            # it fills in ten seconds
+    F['spill'] = [q | HOME | up | dict(fill=1.4, tip=t, eyes='open', lids=.1) for q, t in zip(idle, (10, 18, 10))]
+    F['laid'] = [q | HOME | dict(handF=(30, 13, -40), ladle=(-4, 0), handN=(16, 16, 40), lean=3, pipes=.3, fill=0.) for q in idle]
+    F['sit'] = [q | HOME | dict(pos=(0, -10, 0), big=0., ladle=(20, 0), handF=(26, 30, -34), handN=(24, 24, 40), footNF=(46, 2, 24), footFF=(48, 2, -14), footNB=(24, 0, 28), footFB=(22, 0, -24), pipes=.3) for q in idle]
+    F['hum'] = [q | dict(eyes='shut') for q in F['sit']]; return F

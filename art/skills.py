@@ -6,7 +6,7 @@ With set names, only a contact sheet of these sets is written to check-<set>.png
 import importlib, json, os, subprocess, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
-import skillpaint as sp
+import acts, skillpaint as sp
 
 SETS = 'basic fire wild earth forest ritual frost shadow illusion storm clockwork mesmer neon square alley office parcel mail freight doors noses july kitchen crystal shore paint picnic fair jokes house post waiting lane noon supper shelf plot hedge hall pass'.split()
 EXTRA = [('magpie_gavel', 2), ('magpie_auction', 1), ('magpie_shiny', 1), ('magpie_print', 1), ('diva_note', 1), ('hush_slipper', 1), ('hush_dust', 1), ('hush_may', 1), ('hush_lullaby', 1),
@@ -21,6 +21,7 @@ EXTRA = [('magpie_gavel', 2), ('magpie_auction', 1), ('magpie_shiny', 1), ('magp
          ('mail_run', 1), ('mail_handcar', 1), ('string_ends', 2),
          ('small_torch', 1), ('small_awake', 1), ('prince_shovel', 1), ('prince_bucket', 1), ('cloth_fold', 1), ('cloth_smooth', 1), ('snail_postmark', 1), ('snail_sack', 1), ('undertow_fold', 1), ('undertow_tuck', 1), ('even_ovation', 1), ('topiary_fan', 1), ('topiary_pour', 1), ('twins_tug', 1), ('twins_sleeve', 1), ('speaker_bell', 1), ('speaker_motion', 1), ('nod_bob', 1), ('nod_agreement', 1),
          ('bolster_swing', 2), ('bolster_night', 1), ('bolster_fluff', 1), ('doorman_aside', 1), ('doorman_insist', 1)]    # of a single foe, not in the design
+EXTRA += acts.all_of('MOVES')
 COLS = 12
 
 
@@ -32,6 +33,7 @@ def painters():
             if e.name != 'skillicons_' + s: raise
             continue
         out.update(m.PAINT)
+    for m in acts.all_of('ICONS'): out.update(m.PAINT)
     return out
 
 

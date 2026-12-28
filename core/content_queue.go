@@ -2,13 +2,12 @@ package core
 
 import (
 	"fmt"
-	"maps"
 	"time"
 )
 
 // All names, texts and numbers of the second act of the third saga: a queue in front of an
 // open door. It lies on a road that later acts go on with. The rule of its boss is in
-// queue.go, content.go puts it together with the others.
+// queue.go, smoothAct puts everything together.
 
 const (
 	mannersWait   = 2 * time.Second
@@ -46,12 +45,8 @@ var doormanSkills = []*Skill{
 }
 
 func init() {
-	for _, s := range doormanSkills {
-		s.link()
-	}
 	boss := &setByID("pass").Boss
 	boss.insists, boss.Skills, boss.own = true, nil, doormanSkills
-	maps.Copy(nights, queueNights)
 }
 
 // queueTicketMan hands out numbers for a queue that does not move.
@@ -256,3 +251,29 @@ var (
 		{Key: "morning_queue", World: "smooth", Lines: []string{"First in line: We each packed you something. Please open mine second."}},
 	}
 )
+
+// smoothAct is everything that this act adds to the game.
+var smoothAct = Act{
+	World: smooth,
+	Gems: []Gem{
+		{Set: setByID("pass"), Stone: "Zircon", Talk: "The seller insisted that I take this one.", Text: "%d damage", Effect: Effect{Do: doDamage, Amount: 3}},
+	},
+	Tins:     map[string]string{"pass": "I let three people take it before me, and it was still there."},
+	Rare:     []string{"queue_push"},
+	Nights:   queueNights,
+	Moves:    doormanSkills,
+	Finds:    smoothFinds,
+	Visits:   smoothVisits,
+	Voices:   []string{"First in line", "Second in line"},
+	Evenings: smoothEvenings,
+	Mornings: smoothMornings,
+	Outfits: []outfit{
+		{scene: smoothArrival.Key, figure: "hero_cane"},
+		{scene: queueEnd.Key, figure: "partner_band", hers: true},
+	},
+	Gossip: []Hearsay{
+		{"pass", []string{"Trader: A man held the door for me until I'd bought it from him. That's service."}},
+	},
+	Last:   addition{Scene: afterQueue, In: queueEnd.Key, Lead: "This was in the tunnel, after everybody had gone."},
+	Region: "Quiet Stars", Planet: Planet{Key: "smooth", Veil: "small"},
+}
