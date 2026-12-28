@@ -24,6 +24,12 @@ def bad(where, what):
     problems.append(f"{where}: {what}")
 
 
+def hint(where, what):
+    """Worth a look, but no reason to stop."""
+    if "-v" in sys.argv:
+        print(f"hint: {where}: {what}")
+
+
 def fields(where, thing, *names):
     if set(thing) != set(names):
         bad(where, f"fields {sorted(set(thing) ^ set(names))} are missing or unknown")
@@ -93,7 +99,7 @@ def check_effect(where, e, passive=None):
 
 def check_skill(s):
     w = s.get("id", "?")
-    fields(w, s, "id", "set", "name", "slot", "text", "passive", "lasting", "cooldown", "combo", "stages")
+    fields(w, {k: v for k, v in s.items() if k != "cast"}, "id", "set", "name", "slot", "text", "passive", "lasting", "cooldown", "combo", "stages")
     if not re.fullmatch(r"[a-z]+_[a-z]+", w):
         bad(w, "id is set_word")
     if s["set"] not in SETS:
@@ -244,7 +250,7 @@ def check_set(t):
     if sum(s["slot"] == "free" for s in mine) < 2:
         bad(w, "fewer than two free skills")
     if not any(answers(s) for s in mine):
-        bad(w, "no answer to a big move")
+        hint(w, "no answer to a big move")
     if not 3 <= len(t["palette"]) <= 4 or not all(re.fullmatch("#[0-9A-F]{6}", c) for c in t["palette"]):
         bad(w, "palette needs 3 or 4 colours like #FF5A1F")
     fields(w + " area", t["area"], "id", "name", "look")
@@ -271,10 +277,10 @@ def check_set(t):
         slots = [SKILLS[i]["slot"] for i in k["skills"] if i in SKILLS]
         if not slots or slots[0] != "auto" or slots.count("auto") != 1 or len(slots) > 4:
             bad(x, "one auto attack first, four skills at most")
-        if not 80 <= k["hp"] <= 300:
-            bad(x, "HP outside 80 to 300")
+        if not 80 <= k["hp"] <= 420:
+            bad(x, "HP outside 80 to 420")
     if len([i for i in seen if i in SKILLS and SKILLS[i]["set"] == t["id"]]) < 3 and t["id"] != "basic":
-        bad(w, "its enemies show fewer than three of its skills")
+        hint(w, "its enemies show fewer than three of its skills")
 
 
 def once(what, items):

@@ -1,0 +1,207 @@
+#!/usr/bin/env python3
+"""Everything about building an act that needs no thinking. See docs/akte/README.md.
+
+  tools/act.py new <folder> <name>   puts akt.go and skills.json of the folder into the game
+  tools/act.py brief <folder> <part> the whole order for one part: regeln, bilder, anzeige, abnahme
+  tools/act.py check [fast]          every check of the repository, one line each
+  tools/act.py fair [areas] [tune]   how the bots do there, with tune also the numbers that would be fair
+  tools/act.py power <id> <n> [hp]   writes a power (and HP) of a foe into the design
+  tools/act.py shots <act> [part]    pictures of everything in the act, as sheets in /tmp/act
+  tools/act.py script <act>          every word of the act in the order in which one hears it
+  tools/act.py words <folder> <act>  finds lines of the game that are not in the text file of the act
+  tools/act.py release <words>       next version, dev, main, and waits until it is live
+
+The output is short on purpose. Whole logs lie in /tmp/act.
+"""
+import concurrent.futures as cf, glob, json, os, re, shutil, subprocess, sys, time
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+LOGS = '/tmp/act'
+DESIGN = f'{ROOT}/docs/skills/skills.json'
+SLOW = ['TestTurtlesAreNotTheBest', 'TestGemBalance', 'TestBalance', 'TestChallengesAreFair', 'TestNightsAreFair', 'TestDriftedAreasAreWinnable', 'TestActIsFair', 'TestActChallenges', 'TestDifficulties']
+os.makedirs(LOGS, exist_ok=True)
+
+
+def run(name, command, env=None, show=12):
+    """Runs a command and says in one line how it went. What failed follows, nothing else."""
+    start = time.time()
+    p = subprocess.run(command, cwd=ROOT, shell=True, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env={**os.environ, **(env or {})})
+    open(f'{LOGS}/{name.replace(" ", "_")}.log', 'w').write(p.stdout)
+    good = p.returncode == 0
+    lines = [f'{"ok  " if good else "FAIL"} {name}, {time.time() - start:.0f} s']
+    if not good:
+        bad = [l.rstrip()[:300] for l in p.stdout.splitlines() if l.strip() and not re.match(r'\s*(---|===|ok|PASS|FAIL|exit)', l)]
+        lines += ['     ' + l.strip() for l in bad[:show]] + ([f'     ... {len(bad) - show} more in {LOGS}/{name.replace(" ", "_")}.log'] if len(bad) > show else [])
+    print('\n'.join(lines), flush=True)
+    return good
+
+
+def together(jobs, at_once=4):
+    with cf.ThreadPoolExecutor(at_once) as ex:
+        return all([f.result() for f in [ex.submit(run, *j) for j in jobs]])
+
+
+def design(): return json.load(open(DESIGN, encoding='utf-8'))
+
+
+def save(d):
+    with open(DESIGN, 'w', encoding='utf-8') as f: f.write(json.dumps(d, ensure_ascii=False, indent=1) + '\n')
+    return run('design', 'python3 docs/skills/validate.py && python3 art/skilldata.py docs/skills/skills.json')
+
+
+def new(folder, name):
+    if not re.fullmatch('[a-z]+', name): sys.exit('the name of an act is one short word in small letters')
+    src = open(f'{folder}/akt.go', encoding='utf-8').read()
+    var = re.search(r'^var (\w+Act) = Act\{', src, re.M)
+    if not var: sys.exit('akt.go has no "var ...Act = Act{"')
+    shutil.copy(f'{folder}/akt.go', f'{ROOT}/core/content_{name}.go')
+    acts = f'{ROOT}/core/acts.go'; s = open(acts).read()
+    if var[1] not in s: open(acts, 'w').write(s.rstrip().removesuffix('}') + f'\t{var[1]},\n}}\n')
+    d, more = design(), json.load(open(f'{folder}/skills.json', encoding='utf-8'))
+    for kind in ('sets', 'skills'):
+        at = {x['id']: i for i, x in enumerate(d[kind])}
+        for x in more[kind]:
+            if x['id'] in at: d[kind][at[x['id']]] = x
+            else: d[kind].append(x)
+    good = save(d)
+    for path, text in ((f'{ROOT}/art/act_{name}.py', ART), (f'{ROOT}/look_{name}.go', LOOK)):
+        if not os.path.exists(path): open(path, 'w').write(text.replace('NAME', name))
+    run('gofmt', f'gofmt -w core/content_{name}.go core/acts.go look_{name}.go')
+    good = run('core builds', 'go vet ./core') and good
+    good = good and run('keys', 'go test ./core -run TestKeysStay -update')
+    print(f'core/content_{name}.go, look_{name}.go, art/act_{name}.py are there' if good else 'the data is not right yet, see above')
+    return good
+
+
+ART = '''"""The pictures of the act "NAME". acts.py says what may stand here."""
+'''
+LOOK = '''package main
+
+// How the act "NAME" looks. Its rules lie in core/NAME.go.
+
+func init() {
+	actLook{}.join()
+}
+'''
+
+
+def check(fast=False):
+    good = together([
+        ('format', 'test -z "$(gofmt -l . )" || (gofmt -l .; false)'),
+        ('design', 'python3 docs/skills/validate.py && cp core/skills.json /tmp/act/skills.json && python3 art/skilldata.py docs/skills/skills.json && cmp core/skills.json /tmp/act/skills.json'),
+        ('vet core', 'go vet ./core'),
+        ('vet web', 'GOOS=js GOARCH=wasm go vet .'),
+    ])
+    if not good: return False
+    run('compile', 'go test -c -o /tmp/act/core.test ./core')
+    names = subprocess.run('/tmp/act/core.test -test.list .', shell=True, cwd=f'{ROOT}/core', text=True, capture_output=True).stdout.split()
+    quick = [n for n in names if n not in SLOW]
+    core = lambda part, some: (part, f'cd core && /tmp/act/core.test -test.run "^({"|".join(some)})$"')
+    jobs = [core(f'core tests {i + 1} of 3', quick[i::3]) for i in range(3)]
+    if fast: jobs += [core('fair', ['TestActIsFair'])]
+    jobs += [('interface tests', 'CGO_ENABLED=0 go test .')]
+    if not fast: jobs += [core(n, [n]) for n in SLOW if n in names] + [('web build', 'web/build.sh')]
+    good = together(jobs)
+    print('all good' if good else 'not done yet')
+    return good
+
+
+def fair(*args):
+    tune, areas = 'tune' in args, [a for a in args if a != 'tune']
+    p = subprocess.run(f'go test ./core -run "TestActIsFair|TestActChallenges" -v {"-in " + areas[0] if areas else ""} {"-tune" if tune else ""}', shell=True, cwd=ROOT, text=True, capture_output=True)
+    if 'act_test.go' not in p.stdout: print((p.stdout + p.stderr)[:1500])
+    for l in p.stdout.splitlines():
+        if m := re.search(r'act_test.go:\d+: (.*)', l): print('  ' + m[1])
+        elif m := re.match(r'\s*--- (PASS|FAIL): \w+/(\S+)', l): print(f'{m[1]} {m[2]}')
+    return p.returncode == 0
+
+
+def power(who, n, hp=None):
+    d = design()
+    for t in d['sets']:
+        for e in t['enemies'] + [t['boss']]:
+            if e['id'] == who:
+                print(f'{who}: power {e["power"]} -> {n}' + (f', HP {e["hp"]} -> {hp}' if hp else ''))
+                e['power'] = int(n)
+                if hp: e['hp'] = int(hp)
+                return save(d)
+    sys.exit(f'{who} is not in the design. Guests and finales have their numbers in the content file of the act.')
+
+
+def shots(act, part=''):
+    if not run('web build with probe', 'PROBE=1 web/build.sh'): return False
+    out = f'{LOGS}/shots'
+    shutil.rmtree(out, ignore_errors=True)
+    good = together([(f'shots {i + 1} of 4', f'node art/shots/shoot.js dist/web {out} art/shots/probe.js', dict(ACT=act, ONLY=part, SHARD=f'{i}/4')) for i in range(4)])
+    from PIL import Image, ImageDraw
+    files = sorted(glob.glob(out + '/*.png'))
+    for old in glob.glob(f'{LOGS}/sheet-*.png'): os.remove(old)
+    w, h, cols = 320, 240, 5
+    for k in range(0, len(files), cols * 4):
+        some = files[k:k + cols * 4]
+        sheet = Image.new('RGB', (cols * w, -(-len(some) // cols) * (h + 14))); d = ImageDraw.Draw(sheet)
+        for i, f in enumerate(some):
+            x, y = i % cols * w, i // cols * (h + 14)
+            sheet.paste(Image.open(f).convert('RGB').resize((w, h)), (x, y + 14)); d.text((x + 2, y + 1), os.path.basename(f)[:-4], fill='white')
+        sheet.save(f'{LOGS}/sheet-{k // (cols * 4)}.png')
+    print(f'{len(files)} pictures in {out}, look at the sheets: ' + ' '.join(sorted(glob.glob(f'{LOGS}/sheet-*.png'))))
+    return good
+
+
+def script(act):
+    p = subprocess.run(['go', 'test', './core', '-run', 'TestScript', '-v', '-in', act], cwd=ROOT, text=True, capture_output=True)
+    text = p.stdout.split('=== RUN   TestScript\n')[-1].split('--- PASS')[0].strip()
+    print(text or p.stderr or 'there is no such act')
+    return text
+
+
+def plain(s): return re.sub(r'[^a-z0-9]+', ' ', s.lower().replace('’', "'").replace("'", '')).strip()
+
+
+def words(folder, act):
+    n = re.sub(r'\D', '', os.path.basename(folder.rstrip('/')))
+    source = ' ' + plain(re.sub(r'<[^>]+>|\*', ' ', ''.join(open(f, encoding='utf-8').read() for f in glob.glob(f'{folder}/../../story/akt-{n}*.md') + glob.glob(f'{folder}/*.md')))) + ' '
+    p = subprocess.run(['go', 'test', './core', '-run', 'TestScript', '-v', '-in', act], cwd=ROOT, text=True, capture_output=True).stdout
+    odd, where = 0, ''
+    for l in p.splitlines():
+        if l.startswith('## '): where = l[3:]; continue
+        if not l.strip() or l[0] in '[-=' or l.startswith(('PASS', 'ok ')): continue
+        said = l.removeprefix('> ').split(': ', 1)[-1]
+        if plain(said) and f' {plain(said)} ' not in source: odd += 1; print(f'{where} | {l}')
+    print(f'{odd} lines are not in the text file' if odd else 'every line is from the text file')
+    return not odd
+
+
+def release(what):
+    sh = lambda c: subprocess.run(c, shell=True, cwd=ROOT, text=True, capture_output=True)
+    if sh('git status --porcelain').stdout.strip(): sys.exit('commit first')
+    sh('git fetch origin dev main --tags')
+    if sh('git merge --no-edit origin/dev').returncode: sh('git merge --abort'); sys.exit('origin/dev does not merge by itself, look at the conflict')
+    tags = [tuple(map(int, t[1:].split('.'))) for t in sh('git tag').stdout.split() if re.fullmatch(r'v\d+\.\d+\.\d+', t)]
+    v = max(tags); v = f'{v[0]}.{v[1] + 1}.0'
+    open(f'{ROOT}/core/VERSION', 'w').write(v + '\n')
+    if not check(): sys.exit('nothing was published')
+    trailer = sh('git log -1 --format=%b').stdout
+    trailer = '\n'.join(l for l in trailer.splitlines() if l.startswith(('Co-Authored-By', 'Claude-Session')))
+    for c in (f"git commit -qam '{what}, {v}' -m '{trailer}'", 'git push origin HEAD:dev', 'rm -rf /tmp/act/main && git worktree prune && git worktree add -q --detach /tmp/act/main origin/main',
+              f"cd /tmp/act/main && git merge --no-ff -q -m 'Release {v}' -m '{trailer}' {sh('git rev-parse HEAD').stdout.strip() and 'origin/dev'} && git push origin HEAD:main"):
+        p = sh(c)
+        if p.returncode: sys.exit(f'{c}\n{p.stdout}{p.stderr}')
+    sh('git worktree remove --force /tmp/act/main')
+    for _ in range(40):
+        time.sleep(15)
+        if f'v{v}' in sh('git ls-remote --tags origin').stdout: print(f'{v} is live'); return True
+    print(f'{v} is on main, but the tag did not come within ten minutes: look at the Actions'); return False
+
+
+def brief(folder, part):
+    order = open(f'{ROOT}/docs/akte/{part}.md', encoding='utf-8').read()
+    n = re.sub(r'\D', '', os.path.basename(folder.rstrip('/')))
+    print(order.replace('<ORDNER>', folder.rstrip('/')).replace('<NR>', n))
+    return True
+
+
+if __name__ == '__main__':
+    commands = dict(new=new, brief=brief, check=lambda *a: check('fast' in a), fair=fair, power=power, shots=shots, script=script, words=words, release=release)
+    if len(sys.argv) < 2 or sys.argv[1] not in commands: sys.exit(__doc__)
+    sys.exit(not commands[sys.argv[1]](*sys.argv[2:]))

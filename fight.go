@@ -111,6 +111,7 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	}
 	h.ringside(r)
 	h.twoOfThem(view, &r.Enemy)
+	h.tricks(r, view)
 	h.mood(r)
 	if r.Paused {
 		h.paused(r)

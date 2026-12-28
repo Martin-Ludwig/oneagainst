@@ -111,7 +111,7 @@ func mapOf(w *core.World, p *core.Profile) string {
 		}
 		return name
 	}
-	if w.ID == waitingRoom || w.ID == blotted || w.ID == silent {
+	if slices.Contains(overWorlds, w.ID) {
 		if p.Over(w) {
 			name += "_1"
 		}
@@ -143,7 +143,7 @@ func mapsOf(w *core.World) []string {
 		if w.ID == coast {
 			last = core.CoastLooks
 		}
-		if w.ID == serious || w.ID == waitingRoom || w.ID == blotted || w.ID == silent || w.ID == floor {
+		if w.ID == serious || w.ID == floor || slices.Contains(overWorlds, w.ID) {
 			last = 1
 		}
 		for i := range last {

@@ -124,6 +124,11 @@ func (h *hud) unknown(x, y, size float32, c rl.Color) {
 
 // formOf names the form that a foe has taken: it follows the name of its figure.
 func formOf(r *core.Run) string {
+	for _, s := range signsOf(r) {
+		if s.form != "" {
+			return s.form
+		}
+	}
 	switch e := &r.Enemy; {
 	case e.Form < 0: // it stretches and pulls together
 		return "_short"
@@ -158,6 +163,11 @@ var pulls = map[string]string{"claimant_august": "pull_a", "claimant_echo": "pul
 
 // poseOf names what a foe does that others do not.
 func poseOf(r *core.Run) string {
+	for _, s := range signsOf(r) {
+		if s.pose != "" {
+			return s.pose
+		}
+	}
 	switch e := &r.Enemy; {
 	case e.Rises():
 		return "ovation"

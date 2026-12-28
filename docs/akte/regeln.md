@@ -1,0 +1,31 @@
+# Auftrag: die Regeln von Akt <NR>
+
+Du baust die Regeln der Bosse und Orte aus `<ORDNER>/auftrag.md` in Go, mit Tests. Nichts sonst: keine Bilder, keine Texte, keine Balance. Verrate in Commits und Dateinamen nichts, was über „Akt <NR>“ hinausgeht.
+
+## Lies, in dieser Reihenfolge, und sonst nichts
+1. `<ORDNER>/auftrag.md`
+2. `core/trick.go` ganz: die Schnittstelle
+3. `core/trick_test.go` ganz: ein vollständiges Beispiel mit Test. So soll deine Datei aussehen.
+4. `grep -n "Act = Act{" -A60 core/content_<name>.go`: wo die Regeln angemeldet werden. `<name>` steht als Letztes in `core/acts.go`.
+
+## Bau
+- Eine Datei `core/<name>.go`, ein exportierter Typ je Boss oder Ort (die Anzeige braucht ihn), dazu `core/<name>_test.go`. Zustand, den man sehen soll, in exportierte Felder mit Kommentar.
+- Anmelden: Boss in `Bosses` des Akts (`"gebiet": {Moves: …, Trick: newX}`), Ort in `Area.Trick`. Eigene Züge eines Bosses sind `[]*Skill` nach dem Muster von `nodSkills` in `core/content_even.go`, der Grundangriff zuerst.
+- Zählen für Challenges und Bitten: `b.Count("key")`, dann `counted`, `countedOnce` oder `countUp` in der Inhaltsdatei. Die Schlüssel werden gespeichert: nie umbenennen.
+- Zahlen als Konstanten mit Namen oben in deiner Datei.
+- Jede Zahl aus dem Auftrag gilt so, wie sie dasteht. Zeiten sind Sekunden der Uhr auf dem Schirm.
+
+## Regeln, die für jeden Boss gelten
+- Der Grundangriff läuft von selbst. Eine Tat des Spielers ist nur `m.Pressed`. Was Energie kosten soll, ist `m.Costly()`. „Skill mit Schaden“ heißt `m.Damage > 0`.
+- Kein Boss verlangt einen bestimmten Skill.
+- Steht der Boss still, gibt `Pass` true zurück. Soll er vergessen, was er lädt: `b.Empty()`.
+- Die Regel endet auch dann sauber, wenn der Boss mitten darin fällt oder unterbrochen wird.
+
+## Tests
+- Jeder Testfall des Auftrags ist ein Test, dazu immer: Der Grundangriff allein löst nichts aus, auch perfekt beendet.
+- Benutze `ring`, `press` und `letPass` aus `core/trick_test.go`. Prüfe Verhalten, nicht nur Felder.
+
+## Fertig
+`gofmt -l core`, `go vet ./core` und `go test ./core -run '<deine Tests>|Keys|Trick'` sind sauber. Danach einmal `python3 tools/act.py fair`.
+
+Antworte in höchstens zehn Zeilen: welche Typen und Felder die Anzeige zeigen muss, was `fair` sagt, was im Auftrag unklar war. Hängst du zweimal am selben Fehler oder fehlt ein Haken in `Trick`: hör auf und sag genau das.

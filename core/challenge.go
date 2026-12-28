@@ -69,6 +69,16 @@ type Deeds struct {
 	Noes       int // that Madam Speaker heard
 	Refused    bool
 	Loud       int // perfects, interruptions, big moves that landed and follow-ups used
+
+	Counts map[string]int // what the tricks count, see Bout.Count
+}
+
+// count adds one to what a trick counts.
+func (d *Deeds) count(key string) {
+	if d.Counts == nil {
+		d.Counts = map[string]int{}
+	}
+	d.Counts[key]++
 }
 
 // The goals a challenge can have. The text is made from the same number that
@@ -510,6 +520,7 @@ func (r *Run) watch(cleared bool) {
 	p.Noes += r.Hero.Deeds.Noes - r.noes
 	r.switched, r.sleeves, r.noes = r.Hero.Deeds.Switched, r.Hero.Deeds.Sleeves, r.Hero.Deeds.Noes
 	d := deed{foe: cleared, won: r.won(), perfects: r.Hero.Deeds.Perfects - r.perfects, stopped: r.Hero.Deeds.Stopped - r.stopped, loud: r.Hero.Deeds.Loud - r.loud, knocks: r.Hero.Deeds.Knocks - r.knocks, broken: r.Hero.Deeds.Broken - r.broken, points: r.Hero.Deeds.Landed + r.Hero.Deeds.Clean - r.points, forks: r.walked, cheered: r.Hero.Deeds.Cheered - r.merry, costly: r.Hero.Deeds.Costly - r.costly}
+	d.counted = r.tally()
 	if r.Enemy.Boss {
 		r.bossStops += d.stopped
 	}

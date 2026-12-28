@@ -51,12 +51,13 @@ func (q *Quest) XP() int {
 type deed struct {
 	foe, won          bool // one was beaten, the whole run was won
 	perfects, stopped int
-	loud, knocks      int // see Deeds
-	broken            int // moves of the foe that were interrupted
-	points            int // moves that landed, and a perfect one twice
-	cheered           int // foes beaten in a good mood
-	costly            int // moves that landed and cost energy
-	forks             int // points for the roads, see Road.points
+	loud, knocks      int             // see Deeds
+	broken            int             // moves of the foe that were interrupted
+	points            int             // moves that landed, and a perfect one twice
+	cheered           int             // foes beaten in a good mood
+	costly            int             // moves that landed and cost energy
+	forks             int             // points for the roads, see Road.points
+	counted           *map[string]int // what the tricks have counted, nil if nothing
 }
 
 func beatFoes(n int, area string) Task {

@@ -505,6 +505,17 @@ Offen:
 
 Bilder neu erzeugen: `python3 art/build.py` (alle Figuren, rund zwei Minuten; mit Namen dahinter nur diese), `art/tin.py` (Brotdose, Nieten, Scrap Parts), `art/scene.py`, `art/scene_meadow.py`, `art/scene_cinder.py`, `art/scene_jungle.py`, `art/scene_graveyard.py`, `art/scene_tower.py` und `art/scene_neon.py` (Landschaft), `art/ui.py` (Zeichen), `art/font.py` (Schrift: EB Garamond aus `art/fonts`, kleine Größen im kräftigeren Schnitt), `art/gear.py` (Ausrüstung, Steine, Material), danach `gofmt -w atlas.go marks.go letters.go`. Eine Figur beim Zeichnen ansehen: `art/preview.py wick <Bild>`. Skill-Daten: `art/skilldata.py docs/skills/skills.json`. Skill-Bilder: `art/skills.py docs/skills/skills.json <Ordner>`, daraus `skills.png` nach `assets/` und `icons.go` ins Hauptverzeichnis.
 
+## Baukasten für neue Akte
+
+Ein Akt liegt in einer Datei und meldet sich an einer Stelle an. Der Ablauf und die Aufträge für die einzelnen Teile stehen in `docs/akte/`, `tools/act.py` nimmt alles ab, was kein Nachdenken braucht.
+
+- **Daten** (`core/act.go`): `Act` hält die Welt oder den Rückweg in eine alte, Gebiete, Szenen, Bitten, Edelsteine, Nächte und Texte. `core/acts.go` zählt die Akte auf. Ab dem sechzehnten Akt, die älteren liegen noch verteilt in `core/content.go`.
+- **Regeln** (`core/trick.go`): Ein `Trick` ist die Regel eines Bosses oder eines Ortes. Er erfährt von jedem Treffer beider Seiten und kann Tempo, Kraft und Schaden ändern, den Gegner anhalten, seinen Balken leeren und zählen (`Profile.Counts`). Der Kampf selbst kennt keinen einzelnen Boss mehr.
+- **Aussehen** (`act.go`): `actLook` für Orte und Figuren, `show` für das, was eine Regel zeigt. `TestEveryTrickHasADisplay` meldet fehlende.
+- **Bilder** (`art/acts.py`): Jede Datei `art/act_<name>.py` wird von allen Skripten gefunden.
+- **Alles ansehen** (`core/probe.go`, `probe_js.go`, nur mit `PROBE=1 web/build.sh`): stellt jeden Kampf, jede Szene und jede Karte eines Akts nach, ohne dorthin zu spielen.
+- **Schlüssel** (`core/testdata/keys.txt`): alles, was ein Spielstand kennt. Ein Schlüssel, der dort steht, darf nie verschwinden.
+
 ## Boss Rush
 
 Der Lohn für einen Akt, in dem nichts mehr offen ist (`core/rush.go`, `rush.go`). Der Eingang steht bei den Achievements eines Akts, sobald das Finale gewonnen ist, und öffnet bei 100 % (`Profile.Completion`). Einmal offen bleibt er offen, auch wenn später Skills dazukommen (`Profile.Rushes`).

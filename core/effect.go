@@ -242,6 +242,9 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 		if !f.Tireless || i > 0 {
 			foe.Nodder.hear(i, begun)
 		}
+		if len(f.against) > 0 || len(f.Tricks) > 0 {
+			f.blows = append(f.blows, Blow{Index: i, Move: m, Pressed: !f.Tireless || i > 0, Early: early, Damage: l.Damage, Stopped: broke, Hers: l.Hers})
+		}
 		d.Costly += one(m.Energy < 0)
 		if aims {
 			if chosen {
@@ -466,5 +469,6 @@ func (f *Fighter) factor(foe *Fighter) float64 {
 			product *= seatedHits
 		}
 	}
+	product *= float64(100+f.edge(foeForce, heroForce)) / 100
 	return product * f.turn() * f.Oven.heat() * f.Flag.courage() * f.Temper.loud() * f.House.weight() * foe.Temper.sore() * foe.Sleepy.sore() * foe.Votes.sore() * f.Hem.gentle(f.charging)
 }

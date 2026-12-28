@@ -135,6 +135,8 @@ func newEnemy(k EnemyKind, stage int, boss bool) Enemy {
 	case k.nods:
 		e.Nodder = &Nodder{Since: time.Hour}
 		e.floor = hp * nodKeeps / 100
+	case k.trick != nil:
+		e.Tricks = []Trick{k.trick()}
 	case k.folds:
 		e.Hem = &Hem{Since: time.Hour}
 		e.Chains[tuckMove].Empty = true // or she would choose it
@@ -159,6 +161,9 @@ func (e *Enemy) act(dt time.Duration, hero *Fighter, rng *rand.Rand) {
 		e.dress(dt)
 	}
 	if e.agree(dt, hero) || !e.Alive() {
+		return
+	}
+	if e.play(dt, hero, rng) || !e.Alive() || !hero.Alive() {
 		return
 	}
 	e.house(dt, hero, rng)

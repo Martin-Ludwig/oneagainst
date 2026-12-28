@@ -1,0 +1,74 @@
+package main
+
+import (
+	"maps"
+
+	"oneagainst/core"
+)
+
+// actLook is how the places, foes and rules of an act look. It lives in a file of its own,
+// which calls join in an init. Nothing else has to be registered for pictures.
+type actLook struct {
+	over    string  // the world whose map and planet change once its end was told, to map_<world>_1 and <world>_1
+	life    mapLife // what moves on the map of that world
+	places  map[string]scenery
+	looks   map[string]look
+	rings   map[string]float32
+	figures map[string][]string // more figures of a boss: other forms, or what belongs to it
+}
+
+// overWorlds are the worlds whose map changes once at the end.
+var overWorlds = []string{waitingRoom, blotted, silent}
+
+func (a actLook) join() {
+	if a.over != "" {
+		overWorlds, changingMaps = append(overWorlds, a.over), append(changingMaps, a.over)
+		mapLives[a.over] = a.life
+	}
+	maps.Copy(sceneries, a.places)
+	maps.Copy(looks, a.looks)
+	maps.Copy(rings, a.rings)
+	maps.Copy(extras, a.figures)
+}
+
+// display is what the screen shows of a trick of core: the animation of the foe, the ending
+// of its other figure, and what is drawn on top of the fight.
+type display struct {
+	pose, form string
+	draw       func(h *hud, view *scene)
+}
+
+// signs find the one of a trick. Every trick has one, a test says which is missing.
+var signs []func(t core.Trick, r *core.Run) (display, bool)
+
+// show says how all tricks of one type look, in the init of the file that draws them.
+func show[T core.Trick](of func(t T, r *core.Run) display) {
+	signs = append(signs, func(t core.Trick, r *core.Run) (display, bool) {
+		if t, ok := t.(T); ok {
+			return of(t, r), true
+		}
+		return display{}, false
+	})
+}
+
+// signsOf are those of the running fight, that of the boss before that of the place.
+func signsOf(r *core.Run) []display {
+	var all []display
+	for _, t := range r.Enemy.Tricks {
+		for _, of := range signs {
+			if s, ok := of(t, r); ok {
+				all = append(all, s)
+			}
+		}
+	}
+	return all
+}
+
+// tricks draws what the rules of the fight show.
+func (h *hud) tricks(r *core.Run, view *scene) {
+	for _, s := range signsOf(r) {
+		if s.draw != nil {
+			s.draw(h, view)
+		}
+	}
+}

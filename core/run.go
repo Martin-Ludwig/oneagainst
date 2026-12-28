@@ -81,26 +81,27 @@ type Run struct {
 	walked  int      // points for the quests, see Road.points
 
 	// For the challenges and achievements.
-	flawless  int  // fights won without losing HP
-	hurt      int  // HP lost before this fight
-	perfects  int  // already counted
-	stopped   int  // the same for big moves
-	loud      int  // and for all that was loud
-	knocks    int  // and for the hits at low tide
-	broken    int  // and for all interruptions
-	cooled    int  // and for the oven
-	holds     int  // and for the pulls
-	points    int  // and for all moves that landed
-	switched  int  // and for the changes after enough nods
-	sleeves   int  // and for the broken ones
-	noes      int  // and for the votes against
-	bossStops int  // big moves of the boss that were interrupted
-	hints     bool // the tides still have to be explained
-	merry     int  // and for the cheerful foes
-	costly    int  // and for the costly moves
-	mood      Mood // in which the last foe left
-	narrow    bool // the last fight was a close one
-	told      int  // so many news were shown
+	flawless  int            // fights won without losing HP
+	hurt      int            // HP lost before this fight
+	perfects  int            // already counted
+	stopped   int            // the same for big moves
+	loud      int            // and for all that was loud
+	knocks    int            // and for the hits at low tide
+	broken    int            // and for all interruptions
+	cooled    int            // and for the oven
+	holds     int            // and for the pulls
+	points    int            // and for all moves that landed
+	switched  int            // and for the changes after enough nods
+	sleeves   int            // and for the broken ones
+	noes      int            // and for the votes against
+	bossStops int            // big moves of the boss that were interrupted
+	hints     bool           // the tides still have to be explained
+	merry     int            // and for the cheerful foes
+	costly    int            // and for the costly moves
+	counts    map[string]int // and for what the tricks count
+	mood      Mood           // in which the last foe left
+	narrow    bool           // the last fight was a close one
+	told      int            // so many news were shown
 	newsAge   time.Duration
 }
 
@@ -203,6 +204,10 @@ func (r *Run) meet() {
 		r.Enemy.Chains = append(r.Enemy.Chains, Chain{Skill: ovation, Empty: true})
 	}
 	r.slant()
+	if r.Area.Trick != nil {
+		r.Enemy.Tricks = append(r.Enemy.Tricks, r.Area.Trick())
+	}
+	r.Hero.against = r.Enemy.Tricks
 }
 
 // Between reports whether the run pauses between two enemies.
@@ -490,6 +495,7 @@ func (r *Run) advance(dt time.Duration) {
 	if hero.Applause != nil {
 		r.applaud(dt)
 	}
+	enemy.feel(hero)
 	if enemy.Alive() && hero.Alive() {
 		enemy.act(dt, hero, r.game.rng)
 		if m := enemy.Bar.Move; m != nil && enemy.Bar.Charged == 0 {

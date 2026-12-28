@@ -11,7 +11,8 @@ COLORS = {'basic': (1, 0), 'forest': (1, 3), 'frost': (1, 0), 'shadow': (1, 3), 
 # Basic skills keep the colors they had before there were sets.
 OWN = {'basic_poison': '#7BE35A', 'basic_breather': '#7BE35A', 'basic_recovery': '#7BE35A', 'basic_blood': '#FF6AC1'}
 # Moves are struck with the weapon in hand or cast from afar. Without damage or
-# with healing they are cast, and so is everything of these skills.
+# with healing they are cast, and so is everything of these skills. A newer skill says it
+# by itself with "cast": true.
 CAST = set('''fire_kindling fire_flash fire_haze fire_sunfall wild_roar ritual_bell ritual_call ritual_howl ritual_urn
     earth_slide forest_spores forest_roots forest_oak frost_breath frost_icicle frost_cube frost_snowball frost_heart
     shadow_smoke illusion_shard illusion_glass illusion_door illusion_mirage illusion_cards
@@ -78,7 +79,7 @@ def stage(s, st):
     out = {k: st[k] for k in ('name', 'chargeMs', 'energy') if st[k]}
     if st['big']:
         out['big'] = True
-    if s['id'] not in STRUCK and (s['id'] in CAST or 'damage' not in does or 'heal' in does):
+    if s['id'] not in STRUCK and (s['id'] in CAST or s.get('cast') or 'damage' not in does or 'heal' in does):
         out['cast'] = True
     out['effects'] = st['effects']
     if st['bonus']:

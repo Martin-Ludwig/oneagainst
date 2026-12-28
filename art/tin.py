@@ -6,6 +6,7 @@ and reduced to a ramp per material. A new area needs a line in LIDS and a sticke
 plain lid.
 """
 import os
+import acts
 import numpy as np
 from PIL import Image
 from raster import hexc
@@ -396,6 +397,8 @@ def for_it(u, v):
 
 
 STICKERS = {'plot': two_labels, 'hedge': two_necks, 'hall': for_it, 'shelf': moved_out, 'lane': on_the_wire, 'noon': high_noon, 'supper': still_warm, 'post': on_its_way, 'waiting': still_free, 'house': tiptoe, 'fair': top_tent, 'jokes': straight_face, 'picnic': carrier, 'shore': almost_there, 'paint': brushed, 'kitchen': two_loaves, 'crystal': tuned, 'doors': doorway, 'noses': nose, 'july': shade, 'parcel': tentacle, 'mail': asleep, 'freight': barrel, 'square': ruler, 'alley': bucket, 'office': stamped, 'basic': hopper, 'fire': flame, 'wild': paw, 'ritual': bell, 'clockwork': cog, 'neon': bolt, 'shadow': nightcap, 'illusion': mask, 'mesmer': bubble, 'forest': mushroom, 'earth': shovel, 'frost': flake, 'storm': umbrella, '': smile}
+
+LIDS |= acts.merged('LIDS'); STICKERS |= acts.merged('STICKERS')
 
 
 def lid(name):

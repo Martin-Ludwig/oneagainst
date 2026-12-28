@@ -93,6 +93,9 @@ type Fighter struct {
 	Sweater   *Sweater      // nil if nobody shares one
 	Votes     *Votes        // nil if it does not wait for a no
 	Nodder    *Nodder       // nil if it says no as well
+	Tricks    []Trick       // the rules of this foe and of its place
+	against   []Trick       // those of the foe that this one fights
+	blows     []Blow        // that landed and that the tricks have not heard of
 	begun     bool          // the running move was in the bar before she saw through the last boss there
 }
 
@@ -418,6 +421,7 @@ func (f *Fighter) hurt(damage, hits int) (blocked int) {
 		torn += f.Sand.hold(part - torn)
 		torn += f.Hem.swallow(part - torn)
 		torn += f.Sweater.hold(part - torn)
+		torn += f.catch(part - torn)
 		part -= torn
 		blocked += torn
 		f.change(Hit{HP: -part})
