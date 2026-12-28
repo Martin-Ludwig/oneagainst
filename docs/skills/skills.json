@@ -1025,6 +1025,33 @@
    "supplies": 9,
    "newVocabulary": [],
    "why": "Nur Daten."
+  },
+  {
+   "step": 44,
+   "set": "slag",
+   "rank": 0,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Nur Daten."
+  },
+  {
+   "step": 45,
+   "set": "pattern",
+   "rank": 0,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Nur Daten."
+  },
+  {
+   "step": 46,
+   "set": "cooling",
+   "rank": 0,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Nur Daten."
   }
  ],
  "sets": [
@@ -4603,6 +4630,235 @@
     ],
     "look": "Ein liegender Achter aus Tau mit einem Gesicht auf dem Knoten",
     "trick": "Beide müssen zufassen"
+   }
+  },
+  {
+   "id": "slag",
+   "name": "Slag",
+   "playstyle": "Gießen: schwer treffen und Glut dalassen.",
+   "palette": [
+    "#E8843C",
+    "#FFE0A0",
+    "#6C6470",
+    "#2C2024"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "slag_offcut",
+      "fire_flash"
+     ],
+     "text": "Noch mehr Burn"
+    },
+    {
+     "skills": [
+      "supper_salt",
+      "slag_toll"
+     ],
+     "text": "Das Salz bringt Cracked, die Glocke trifft dann härter"
+    },
+    {
+     "skills": [
+      "slag_crust",
+      "basic_heavy"
+     ],
+     "text": "Nach der Kruste heilt auch der schwere Schlag"
+    }
+   ],
+   "area": {
+    "id": "slag_heap",
+    "name": "The Slag Heap",
+    "look": "Ein Berg aus misslungenen Güssen im Abendlicht, nichts davon wurde weggeworfen."
+   },
+   "enemies": [
+    {
+     "id": "offcut",
+     "name": "Offcut",
+     "hp": 115,
+     "power": 25,
+     "pauseMs": 500,
+     "skills": [
+      "basic_jab",
+      "basic_kick"
+     ],
+     "look": "Ein gezackter Metallrest mit einer glatten Schnittkante als Gesicht",
+     "trick": "Schnell"
+    },
+    {
+     "id": "tongs",
+     "name": "Tongs",
+     "hp": 130,
+     "power": 24,
+     "pauseMs": 600,
+     "skills": [
+      "basic_blade",
+      "basic_heavy"
+     ],
+     "look": "Eine Zange auf zwei Griffen, die etwas Unsichtbares festhält",
+     "trick": "Großer Zug, dann perfekt beenden"
+    }
+   ],
+   "guests": [
+    "bellows",
+    "slagback"
+   ],
+   "boss": {
+    "id": "old_clinker",
+    "name": "Old Clinker",
+    "hp": 330,
+    "power": 38,
+    "pauseMs": 450,
+    "skills": [
+     "slag_ladle",
+     "slag_toll",
+     "slag_offcut"
+    ],
+    "look": "Ein Klumpen mit einem einzigen glatten Fleck",
+    "trick": "Den glatten Fleck abwarten"
+   }
+  },
+  {
+   "id": "pattern",
+   "name": "Pattern",
+   "playstyle": "Handwerk: sparen und im richtigen Moment ausschlagen.",
+   "palette": [
+    "#B88C5C",
+    "#F4E4C0",
+    "#5C84B4",
+    "#33261C"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "pattern_plan",
+      "slag_toll"
+     ],
+     "text": "Der Plan gibt Kraft für teure Skills"
+    },
+    {
+     "skills": [
+      "pattern_glue",
+      "shelf_tight"
+     ],
+     "text": "Beide geben Shield"
+    }
+   ],
+   "area": {
+    "id": "pattern_loft",
+    "name": "The Pattern Loft",
+    "look": "Ein Dachboden voller Holzformen, durch die Bretter fällt Licht."
+   },
+   "enemies": [
+    {
+     "id": "sawhorse",
+     "name": "Sawhorse",
+     "hp": 135,
+     "power": 26,
+     "pauseMs": 600,
+     "skills": [
+      "basic_blade",
+      "basic_kick"
+     ],
+     "look": "Ein Sägebock mit einer Mähne aus Spänen",
+     "trick": "Tritt gern"
+    },
+    {
+     "id": "knothole",
+     "name": "Knothole",
+     "hp": 110,
+     "power": 27,
+     "pauseMs": 550,
+     "skills": [
+      "basic_jab",
+      "basic_guard"
+     ],
+     "look": "Ein Astloch in einem kurzen Brett, das alles ansieht",
+     "trick": "Mit Schild: Geduld"
+    }
+   ],
+   "guests": [
+    "soot_owl",
+    "sprig"
+   ],
+   "boss": {
+    "id": "blueprint",
+    "name": "The Blueprint",
+    "hp": 340,
+    "power": 42,
+    "pauseMs": 450,
+    "skills": [
+     "pattern_plane",
+     "basic_heavy",
+     "pattern_glue"
+    ],
+    "look": "Ein riesiger blauer Plan, der sich selbst faltet",
+    "trick": "Es zeigt jeden Zug vorher"
+   }
+  },
+  {
+   "id": "cooling",
+   "name": "Cooling",
+   "playstyle": "Ruhe: bremsen, warten und mitsummen.",
+   "palette": [
+    "#7C94B8",
+    "#FCE8B0",
+    "#C8B088",
+    "#20283C"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "cooling_lamp",
+      "cooling_song"
+     ],
+     "text": "Die Laterne bringt Regen, dann gibt das Lied Shield"
+    },
+    {
+     "skills": [
+      "cooling_sandbag",
+      "shelf_anchor"
+     ],
+     "text": "Slow für den Anker"
+    }
+   ],
+   "area": {
+    "id": "cooling_yard",
+    "name": "The Cooling Yard",
+    "look": "Ein Hof bei Nacht mit sieben Mulden im Sand und einem Kran mit Laterne."
+   },
+   "enemies": [
+    {
+     "id": "sandbag",
+     "name": "Sandbag",
+     "hp": 145,
+     "power": 24,
+     "pauseMs": 700,
+     "skills": [
+      "basic_blade",
+      "basic_guard"
+     ],
+     "look": "Ein praller Sandsack mit verschränkten Zipfeln",
+     "trick": "Träge, hält viel aus"
+    }
+   ],
+   "guests": [
+    "tongs",
+    "wick",
+    "snowhare"
+   ],
+   "boss": {
+    "id": "night_watch",
+    "name": "The Night Watch",
+    "hp": 340,
+    "power": 40,
+    "pauseMs": 450,
+    "skills": [
+     "basic_blade",
+     "cooling_sandbag",
+     "cooling_lamp"
+    ],
+    "look": "Ein alter Kran mit langem Hals und einer Laterne",
+    "trick": "Im Licht lädt man schneller"
    }
   }
  ],
@@ -16918,6 +17174,566 @@
      },
      "impact": "Jemand schwingt am Seil quer durchs Bild und trifft mit beiden Füßen.",
      "icon": "A figure swinging on a rope over clouds."
+    }
+   ]
+  },
+  {
+   "id": "slag_ladle",
+   "set": "slag",
+   "name": "Casting Ladle",
+   "slot": "auto",
+   "text": "Swings twice for 6 and 14.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Casting Ladle",
+     "chargeMs": 450,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 6
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Eine kleine Gießkelle schwingt, Funken fliegen heraus.",
+     "icon": "A small casting ladle with a glowing rim."
+    },
+    {
+     "name": "Pour Over",
+     "chargeMs": 900,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 14
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Die Kelle kippt, und ein glühender Bogen trifft.",
+     "icon": "The casting ladle tipped, a glowing arc."
+    }
+   ]
+  },
+  {
+   "id": "slag_toll",
+   "set": "slag",
+   "name": "Bell Toll",
+   "slot": "free",
+   "text": "Hit for 34.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Bell Toll",
+     "chargeMs": 1300,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 34
+      }
+     ],
+     "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "cracked",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "A cracked foe takes 8 more."
+     },
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 9
+       }
+      ],
+      "text": "A hit does 9 more."
+     },
+     "impact": "Eine unförmige Glocke schwingt einmal quer durchs Bild.",
+     "icon": "A lumpy bell swinging."
+    }
+   ]
+  },
+  {
+   "id": "slag_offcut",
+   "set": "slag",
+   "name": "Offcut Throw",
+   "slot": "free",
+   "text": "Hit for 13 and give 2 Burn.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 8,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Offcut Throw",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 13
+      },
+      {
+       "do": "apply",
+       "status": "burn",
+       "amount": 2,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 6
+       }
+      ],
+      "text": "A hit does 6 more."
+     },
+     "impact": "Ein noch warmer Metallrest fliegt und glimmt nach.",
+     "icon": "A glowing metal offcut with sparks."
+    }
+   ]
+  },
+  {
+   "id": "slag_crust",
+   "set": "slag",
+   "name": "Slag Crust",
+   "slot": "free",
+   "text": "Shield 26.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 10,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Slag Crust",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 26,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 6
+       }
+      ],
+      "text": "Any other skill heals 6."
+     },
+     "impact": "Schlacke erstarrt zu einer dunklen Kruste mit glühenden Ritzen.",
+     "icon": "A dark crust with glowing cracks."
+    }
+   ]
+  },
+  {
+   "id": "pattern_plane",
+   "set": "pattern",
+   "name": "Hand Plane",
+   "slot": "auto",
+   "text": "Planes three times for 5, 5 and 12.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Hand Plane",
+     "chargeMs": 400,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 5
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein Hobel fährt kurz über das Ziel.",
+     "icon": "A wooden hand plane."
+    },
+    {
+     "name": "Second Pass",
+     "chargeMs": 400,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 5
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Der Hobel fährt zurück, ein Span rollt sich.",
+     "icon": "The hand plane with a curled shaving."
+    },
+    {
+     "name": "Smooth Finish",
+     "chargeMs": 800,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 12
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein langer Zug, und viele Späne fliegen.",
+     "icon": "The hand plane throwing many shavings."
+    }
+   ]
+  },
+  {
+   "id": "pattern_glue",
+   "set": "pattern",
+   "name": "Wood Glue",
+   "slot": "heal",
+   "text": "Heal 24.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Wood Glue",
+     "chargeMs": 800,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 24
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 6,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 6."
+     },
+     "impact": "Ein Leimtopf mit Pinsel, zwei Teile rücken zusammen.",
+     "icon": "A pot of glue with a brush."
+    }
+   ]
+  },
+  {
+   "id": "pattern_horse",
+   "set": "pattern",
+   "name": "Horse Kick",
+   "slot": "free",
+   "text": "Hit for 18.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 8,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Horse Kick",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 18
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "A hit does 8 more."
+     },
+     "impact": "Ein Sägebock schlägt mit beiden Hinterbeinen aus.",
+     "icon": "A sawhorse kicking out."
+    }
+   ]
+  },
+  {
+   "id": "pattern_plan",
+   "set": "pattern",
+   "name": "Unfolded Plan",
+   "slot": "free",
+   "text": "Shield 18.",
+   "passive": null,
+   "lasting": {
+    "trigger": "interval",
+    "seconds": 5,
+    "if": null,
+    "effects": [
+     {
+      "do": "gain_energy",
+      "amount": 1
+     }
+    ],
+    "text": "You gain 1 energy every 5 seconds."
+   },
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Unfolded Plan",
+     "chargeMs": 700,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 18,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein blauer Plan klappt auf und stellt sich davor.",
+     "icon": "A blueprint unfolding with white lines."
+    }
+   ]
+  },
+  {
+   "id": "cooling_lamp",
+   "set": "cooling",
+   "name": "Night Lantern",
+   "slot": "heal",
+   "text": "Heal 18 and gain Regen for 4 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Night Lantern",
+     "chargeMs": 800,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 18
+      },
+      {
+       "do": "apply",
+       "status": "regen",
+       "amount": 4,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "gain_energy",
+        "amount": 1
+       }
+      ],
+      "text": "Any other skill gives 1 energy."
+     },
+     "impact": "Eine Laterne wird hochgehalten, ihr Licht ist warm.",
+     "icon": "A hand lantern with a warm glow."
+    }
+   ]
+  },
+  {
+   "id": "cooling_sandbag",
+   "set": "cooling",
+   "name": "Sandbag Drop",
+   "slot": "free",
+   "text": "Hit for 28 and slow the foe for 4 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Sandbag Drop",
+     "chargeMs": 1300,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 28
+      },
+      {
+       "do": "apply",
+       "status": "slow",
+       "amount": 4,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 6,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 6."
+     },
+     "impact": "Ein schwerer Sandsack fällt vom Kran.",
+     "icon": "A sandbag falling from a hook."
+    }
+   ]
+  },
+  {
+   "id": "cooling_tongs",
+   "set": "cooling",
+   "name": "Tongs Grip",
+   "slot": "free",
+   "text": "Interrupts and hits for 10.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Tongs Grip",
+     "chargeMs": 400,
+     "energy": -1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 10
+      },
+      {
+       "do": "interrupt"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 6
+       }
+      ],
+      "text": "A hit does 6 more."
+     },
+     "impact": "Eine lange Zange schnappt zu und hält fest.",
+     "icon": "Long black tongs snapping shut."
+    }
+   ]
+  },
+  {
+   "id": "cooling_song",
+   "set": "cooling",
+   "name": "Sing Along",
+   "slot": "free",
+   "text": "Gain Haste for 4 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 12,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Sing Along",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "haste",
+       "amount": 4,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "self",
+       "status": "regen",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 10,
+        "to": "self"
+       }
+      ],
+      "text": "With Regen you also get Shield 10."
+     },
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 6
+       }
+      ],
+      "text": "Any other skill heals 6."
+     },
+     "impact": "Drei Notenbänder in Rot, Türkis und Weiß ziehen vorbei.",
+     "icon": "Three ribbons with music notes."
     }
    ]
   }
