@@ -184,6 +184,9 @@ func (s scenery) pictures() []string {
 	if s.votes {
 		names = append(names, s.layers+"_votes_far")
 	}
+	for _, name := range s.fars {
+		names = append(names, s.layers+"_"+name+"_far")
+	}
 	if s.nears {
 		names = append(names, s.closer()...)
 	}

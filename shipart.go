@@ -67,11 +67,12 @@ var shipParts = map[string]frame{
 	"torch":        {X: 1, Y: 756, W: 53, H: 26, Left: -26, Top: -35},
 	"calendar":     {X: 1, Y: 426, W: 52, H: 65, Left: -26, Top: -61},
 	"blotting":     {X: 38, Y: 617, W: 82, H: 48, Left: -41, Top: -44},
-	"buttonshell":  {X: 56, Y: 756, W: 40, H: 16, Left: -22, Top: -13},
+	"buttonshell":  {X: 125, Y: 756, W: 40, H: 16, Left: -22, Top: -13},
 	"deed_left":    {X: 55, Y: 426, W: 58, H: 65, Left: -29, Top: -61},
 	"deed_right":   {X: 115, Y: 426, W: 58, H: 65, Left: -29, Top: -61},
 	"old_ballot":   {X: 58, Y: 355, W: 56, H: 66, Left: -28, Top: -62},
 	"hatband":      {X: 1, Y: 717, W: 46, H: 37, Left: -23, Top: -34},
+	"tarred_rope":  {X: 56, Y: 756, W: 67, H: 23, Left: -33, Top: -27},
 	"sketch":       {X: 57, Y: 669, W: 58, H: 45, Left: -29, Top: -37},
 	"first_recipe": {X: 117, Y: 669, W: 58, H: 45, Left: -29, Top: -37},
 }

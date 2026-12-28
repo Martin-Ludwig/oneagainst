@@ -6,6 +6,7 @@ part of the story was told (galley.go), in every still that shows the room."""
 import os, sys
 import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'concept'))
+import acts
 from clock import drum
 from raster import Canvas, hexc, rot
 from scene import noise, ramp
@@ -189,7 +190,7 @@ def medal():
     return a
 
 
-THINGS = (lifebelt, number, recipe, medal)                                                              # in the order of the sheet, see galley.go
+THINGS = (lifebelt, number, recipe, medal, *acts.merged('SOUVENIRS').values())                                                              # in the order of the sheet, see galley.go
 CELL = 24
 
 

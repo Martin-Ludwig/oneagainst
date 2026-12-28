@@ -63,6 +63,7 @@ type scene struct {
 	fallen    float32          // how far a foe is that falls over in the middle of it, or that goes into his house
 	nodder    *core.Nodder     // the neighbours help against him, maybe nobody does
 	fight     int              // the number of the fight on the way
+	far       string           // the sky that a trick asks for, see scenery.fars
 	voting    bool             // all hands behind the foe are up
 	sand      *core.Sand       // what is built there, nil if nobody builds
 	again     bool             // they have been here before
@@ -95,16 +96,17 @@ type scene struct {
 
 // layers are the pictures of a scenery.
 type layers struct {
-	votes                                    rl.Texture2D    // the sky while everybody raises a hand
-	closer                                   [2]rl.Texture2D // the sky with what one walks to, see scenery.nears
-	far, home, mid, ground, near, rays, lava rl.Texture2D    // home is the sky of a place that was freed
-	twice                                    rl.Texture2D    // the ground with the trail of the heroes on it as well
-	rough, blades                            rl.Texture2D    // the ground of the harder road, and what grows in front of the fighters
-	blue                                     rl.Texture2D    // a second sky
-	cloud                                    rl.Texture2D    // what giggles in the sky until the boss comes
-	lowMid, lowGround                        rl.Texture2D    // while the grass lies down
-	wall, folk                               rl.Texture2D    // from which people help, and those people
-	seen                                     time.Duration   // when they were drawn last
+	votes                                    rl.Texture2D            // the sky while everybody raises a hand
+	fars                                     map[string]rl.Texture2D // see scenery.fars
+	closer                                   [2]rl.Texture2D         // the sky with what one walks to, see scenery.nears
+	far, home, mid, ground, near, rays, lava rl.Texture2D            // home is the sky of a place that was freed
+	twice                                    rl.Texture2D            // the ground with the trail of the heroes on it as well
+	rough, blades                            rl.Texture2D            // the ground of the harder road, and what grows in front of the fighters
+	blue                                     rl.Texture2D            // a second sky
+	cloud                                    rl.Texture2D            // what giggles in the sky until the boss comes
+	lowMid, lowGround                        rl.Texture2D            // while the grass lies down
+	wall, folk                               rl.Texture2D            // from which people help, and those people
+	seen                                     time.Duration           // when they were drawn last
 }
 
 // actor is what the scene remembers about a fighter between two frames.
@@ -261,6 +263,10 @@ func (s *scene) layersOf(place *scenery) *layers {
 			return loadTexture(place.layers+"_"+layer, rl.FilterBilinear)
 		}
 		l = &layers{far: load("far"), mid: load("mid"), ground: load("ground"), near: load("near"), rays: load("rays")}
+		l.fars = map[string]rl.Texture2D{}
+		for _, name := range place.fars {
+			l.fars[name] = loadTexture(place.layers+"_"+name+"_far", rl.FilterPoint)
+		}
 		if place.lava[1] > 0 {
 			l.lava = load("lava")
 		}
