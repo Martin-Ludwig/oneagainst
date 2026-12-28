@@ -156,6 +156,12 @@ var mapLives = map[string]mapLife{
 			{512, 180, 130, 0.3, rl.Color{R: 150, G: 240, B: 225, A: 255}},
 		},
 	},
+	"smooth": { // the open door and the tents
+		lights: []mapLight{
+			{282, 206, 100, 0.3, rl.Color{R: 255, G: 236, B: 180, A: 255}},
+			{184, 262, 110, 0.25, rl.Color{R: 255, G: 224, B: 160, A: 255}},
+		},
+	},
 	"evenfield": { // the soup in front of the second gate
 		lights: []mapLight{
 			{456, 212, 110, 0.35, rl.Color{R: 255, G: 224, B: 160, A: 255}},

@@ -68,12 +68,13 @@ type Run struct {
 	fleeAsks time.Duration // time left to confirm
 	chosen   int           // the button that was selected before the pause
 	game     *Game
-	first    bool        // the boss was never beaten before
-	aside    *Enemy      // the boss, while its little ones fight
-	little   []EnemyKind // those that still come
-	part     *Part       // of the ship, if this run brought it back
-	whole    bool        // all its foes are one fight: what works on the hero stays from one to the next
-	venture  venture     // what this fight is a part of, nil for a trip into an area
+	first    bool          // the boss was never beaten before
+	aside    *Enemy        // the boss, while its little ones fight
+	little   []EnemyKind   // those that still come
+	part     *Part         // of the ship, if this run brought it back
+	whole    bool          // all its foes are one fight: what works on the hero stays from one to the next
+	asked    time.Duration // since the venture asks something
+	venture  venture       // what this fight is a part of, nil for a trip into an area
 
 	// What the forks need, see next.
 	held    int      // the skill that was selected before
@@ -96,6 +97,7 @@ type Run struct {
 	switched  int            // and for the changes after enough nods
 	sleeves   int            // and for the broken ones
 	noes      int            // and for the votes against
+	pushed    int            // and for whoever went first
 	bossStops int            // big moves of the boss that were interrupted
 	hints     bool           // the tides still have to be explained
 	merry     int            // and for the cheerful foes
@@ -115,7 +117,7 @@ func (g *Game) startRun(a Area) {
 	night := g.Profile.tonight(a)
 	g.save()
 	r := &Run{Area: a, Night: night, Level: 1, Hero: g.Profile.hero(g.Profile.Loadout), game: g}
-	if r.Shake = g.Profile.shake(); g.Profile.Astray() && !a.Pulls { // nobody knows yet how she got there
+	if r.Shake = g.Profile.shake(); g.Profile.Astray() && !a.Pulls { // there is nobody to greet
 		r.Shake = Shake{}
 	}
 	if p := &g.Profile; a.Search && r.Shake.Alone && !p.has(bumpKey) {
@@ -145,7 +147,7 @@ func (r *Run) open() {
 		r.Hero.Pull = r.Pull
 		r.Hero.Strange = g.Profile.Astray()
 	}
-	r.Hero.Duo = r.Hero.Duo && !r.Hero.Strange
+	r.Hero.Duo = r.Hero.Duo && !g.Profile.Astray()
 	r.Hero.Watched = r.Hero.Duo && a.Alone
 	r.Hero.Duo = r.Hero.Duo && !a.Alone && !a.Rescue
 	r.Ring = g.Profile.newRing(a)
@@ -276,6 +278,9 @@ func (r *Run) layout() {
 	}
 	if r.Asking() {
 		r.Buttons, r.Skills = r.venture.asks(r), 0
+		for i := range r.Buttons {
+			r.Buttons[i].Disabled = r.Buttons[i].Disabled || r.asked < askedAfter
+		}
 		return
 	}
 	switch t := r.Enemy.Trail; {
@@ -355,9 +360,11 @@ func (r *Run) flee() {
 func (r *Run) leave() {
 	if r.venture != nil {
 		r.venture.over(r)
+		r.game.save()
 		return
 	}
 	g := r.game
+	g.save() // quests and challenges count what was done in a fight that was given up
 	area := func() {
 		if r.first {
 			g.showMap(r.Area.ID)
@@ -367,6 +374,7 @@ func (r *Run) leave() {
 			return
 		}
 		g.showBriefing(r.Area)
+		g.consoles()
 	}
 	home := func() { g.openPack(area) } // after a scene the evening can wait
 	switch {
@@ -413,12 +421,14 @@ func (r *Run) Update(in Input, dt time.Duration) {
 		return
 	}
 	if r.Asking() && !in.Pause {
+		r.asked += dt
 		r.press(in)
 		if r.game.Screen == Screen(r) {
 			r.layout()
 		}
 		return
 	}
+	r.asked = 0
 	paused := r.Paused
 	switch {
 	case in.Pause && r.Outcome == Fighting, in.Back && r.Paused:
@@ -428,9 +438,10 @@ func (r *Run) Update(in Input, dt time.Duration) {
 	default:
 		if r.fights() { // nothing is selected there, every button has its key
 			in.Up, in.Down, in.Left, in.Right = false, false, false, false
-			if in.Confirm {
-				in.Confirm, in.Key = false, KeyA
+			if in.Confirm && in.Key == NoKey { // a skill in the same moment counts more
+				in.Key = KeyA
 			}
+			in.Confirm = false
 		}
 		r.press(in)
 	}
@@ -562,6 +573,7 @@ func (r *Run) advance(dt time.Duration) {
 		if r.Outcome = Lost; r.Passes() {
 			break
 		}
+		r.game.lost++
 		r.game.Profile.ended(false)
 		r.aided()
 		if r.Stage == r.Area.Stages && r.Area.Scoutable() { // whoever got to the boss has not come for nothing
@@ -636,10 +648,11 @@ func (r *Run) cleared() {
 	points := r.Level - 1
 	xp := r.health / max(r.Area.Stages, fullRun)
 	p := &r.game.Profile
+	r.game.lost = 0
 	p.ended(true)
 	if r.Area.Scoutable() {
 		r.Scouted = r.game.scout(r.Area)
-		for r.Area.FirstTin && !p.beaten(r.Area.ID) && r.Scouted < ScoutSteps {
+		for r.Area.FirstTin() && !p.beaten(r.Area.ID) && r.Scouted < ScoutSteps {
 			r.Scouted = r.game.scout(r.Area)
 		}
 	}

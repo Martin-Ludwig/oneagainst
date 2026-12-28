@@ -31,6 +31,7 @@ const (
 	TextEasyIs      = "Relaxed fights that forgive mistakes."
 	TextNormalIs    = "Big moves of the foe hit hard until you parry them."
 	TextChangeLater = "You can change it in the options."
+	textEasier      = "You can switch to Easy in the options"
 	textParry       = "Press the clock at the golden end to parry"
 	textErase       = "Delete saved game"
 	textCancel      = "Cancel"
@@ -312,6 +313,7 @@ const (
 	introShown         = 1600 * time.Millisecond
 	levelUpShown       = 1400 * time.Millisecond
 	continueAfter      = 800 * time.Millisecond // so that no stray tap skips the result
+	askedAfter         = 400 * time.Millisecond // so that none chooses, see venture
 	lastAfter          = time.Second            // the picture after the end of an act stays so long
 	perLetter          = 34 * time.Millisecond  // how fast somebody speaks, slow enough to read along
 	breath             = 130 * time.Millisecond // after a comma, twice as long after a sentence
@@ -411,9 +413,16 @@ var Gems = []Gem{
 
 // strengths are what the difficulties give the foes.
 var strengths = map[string]strength{
-	Easy:   {heavy: 30, heavyAtFirst: 30, power: 5, step: 1},
-	Normal: {heavy: 270, heavyAtFirst: 190, power: 22, step: 14},
+	Easy:   {heavy: 30, heavyAtFirst: 30, power: 5, step: 1, later: 1},
+	Normal: {heavy: 270, heavyAtFirst: 190, power: 22, step: 14, later: 2},
 }
+
+// laterAfter is the last area, counted from 0, before the foes start to keep up with what
+// the hero finds.
+const laterAfter = 9
+
+// tooManyLost is how many trips in a row somebody has to lose on Normal to hear of Easy.
+const tooManyLost = 3
 
 // How the player fights, compared with the data of the skills, in percent. Later sagas may
 // raise the pace.
@@ -464,7 +473,7 @@ var statusRules = [statusCount]statusRule{
 	Veil:   {key: "veil", buff: true, clock: shared, lasts: 6 * time.Second, most: 1, amount: 50}, // percent on the next hit
 	Decoy:  {key: "decoy", buff: true, clock: forever, most: 3},                                   // each takes one move
 	Thorns: {key: "thorns", buff: true, clock: timed, most: 8, amount: 3},                         // HP for who hits it
-	Ally:   {key: "ally", buff: true, clock: own, lasts: 10 * time.Second, most: 3, tick: 3, every: 2 * time.Second, amount: 7},
+	Ally:   {key: "ally", buff: true, clock: own, lasts: 10 * time.Second, most: 3, tick: 4, every: 2 * time.Second, amount: 7},
 }
 
 // firstEffects are known from the start. The others are taught by the bosses, see
@@ -562,7 +571,7 @@ var guideTravel = []guideText{
 	{"supplies", "Supplies", "Every trip costs some, except into the first area."},
 	{"day", "Day and night", fmt.Sprintf("A day ends after %d trips or a lost one, and in the morning you find some supplies.", TripsPerDay)},
 	{"gear", "Equipment", "Each of the five pieces holds one skill and helps you a little."},
-	{"scouts", "Scouts", fmt.Sprintf("%d boss fights or hired scouts in an area bring a lunch tin.", ScoutSteps)},
+	{"scouts", "Scouts", fmt.Sprintf("%d boss fights or hired scouts in an area bring a lunch tin, and later areas give one for the first victory.", ScoutSteps)},
 	{"tins", "Lunch tins", fmt.Sprintf("Each one holds %d skills, %d scrap and a shard.", skillsPerPack, scrapPerPack)},
 	{"scrap", "Scrap", fmt.Sprintf("It puts new skills into your equipment, and %d scrap parts make one.", PartsPerScrap)},
 	{"shards", "Shards", "The strongest skills take one the first time you equip them."},
@@ -602,7 +611,7 @@ type sleeper struct {
 
 // sleepers are those skills. All others wait until everything is known.
 var sleepers = map[string]sleeper{
-	"basic_poison": {[]Status{Slow}, "Give the foe 3 Poison."},
+	"basic_poison": {[]Status{Slow}, "Give the foe 4 Poison."},
 	"basic_heavy":  {[]Status{Cracked}, "One huge blow for 30."},
 	"fire_sear":    {[]Status{Burn}, "Heal 18."},
 	"fire_sunfall": {[]Status{Burn}, "Call down a small sun for 42 damage."},
@@ -624,12 +633,12 @@ var sleepers = map[string]sleeper{
 
 	"illusion_shard":  {[]Status{Decoy}, "One quick throw."},
 	"illusion_tea":    {[]Status{Decoy}, "Heal 19."},
-	"illusion_door":   {[]Status{Blind}, "Hit for 18 and crack the armor."},
+	"illusion_door":   {[]Status{Blind}, "Hit for 21 and crack the armor."},
 	"illusion_mirage": {[]Status{Decoy}, "Hit for 24."},
 
 	"mesmer_whip":   {[]Status{Hex}, "Three lashes."},
-	"mesmer_fright": {[]Status{Weak}, "Hit for 19, or for 43 during a big move."},
-	"mesmer_calm":   {[]Status{Slow}, "Hit for 17 and remove a buff."},
+	"mesmer_fright": {[]Status{Weak}, "Hit for 16, or for 40 during a big move."},
+	"mesmer_calm":   {[]Status{Slow}, "Hit for 20 and remove a buff."},
 
 	"forest_sap":   {[]Status{Regen}, "Heal 20."},
 	"forest_bloom": {[]Status{Regen}, "Heal 22."},
@@ -638,7 +647,7 @@ var sleepers = map[string]sleeper{
 
 	"earth_slide": {[]Status{Slow}, "Three rocks hit for 9 each."},
 
-	"frost_breath": {[]Status{Weak}, "Hit for 17 and slow for 4 seconds."},
+	"frost_breath": {[]Status{Weak}, "Hit for 21 and slow for 4 seconds."},
 
 	"storm_rain": {[]Status{Regen}, "Heal 18, or 24 if finished early."},
 	"storm_eye":  {[]Status{Haste}, "Hit for 20."},
@@ -692,7 +701,7 @@ var scoutLines = map[string]string{
 	"square":    "They wanted to stamp the tin, so I ran.",
 	"alley":     "The tin is red under the paint.",
 	"office":    "I had to sign for my own tin.",
-	"parcel":    "It was the only box with a dent.",
+	"parcel":    "It was the only box without an address.",
 	"mail":      "I dreamed of a tin and woke up with one.",
 	"freight":   "It floated up to me and burped.",
 	"doors":     "It was behind the ninth door I knocked on.",
@@ -982,7 +991,7 @@ type Area struct {
 	Midway    Midway       // a scene in the middle of a run, maybe none
 	Trick     func() Trick // the rule of the place, which holds in all of its fights, maybe none
 	Pulls     bool         // a current goes through the ring instead of the tides, see Pull
-	FirstTin  bool         // the first victory brings a tin at once, because there is only one run
+	Counts    bool         // its fights are places in a queue, counted from behind
 	Hails     []string     // what is said before the very first fight, by the foe who begins
 	Words     []string     // what is said before the first fight with the boss, one line for every press
 
@@ -1008,7 +1017,7 @@ var homeAreas = []Area{
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Locust")},
 		{"perfects", perfectsInARow(5)},
-		{"poison", foeHas(9, Poison, "Poison")},
+		{"poison", foeHas(8, Poison, "Poison")},
 		{"stops", stopBigMoves(4)},
 		{"healthy", winHealthy(80)},
 	}},
@@ -1133,7 +1142,7 @@ var homeAreas = []Area{
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("The Diva")},
 		{"noheal", winWithoutHealing()},
-		{"healthy", winHealthy(75)},
+		{"healthy", winHealthy(85)},
 		{"burn", foeHas(6, Burn, "Burn")},
 		{"time", winWithin(80 * time.Second)},
 	}},
@@ -1430,6 +1439,7 @@ var voices = []string{HeroName, PartnerName, textShip, TextTrader, TextSmith, te
 	"Mayor", "Painter", "Flag Bearer",
 	"Old king", "King Ant", "King Tofollow",
 	"Clown", "Straight Man", "Old Laugh", "Giggles",
+	"Old Bolster",
 	"Lodger", "Number 44",
 	"Everybody", "Night Mail", "String", "Quarry King", "Scrapcat", "Miss Beige",
 	"Emil, back then", "Night Mayor", "Quarry Prince", "Tablecloth", "Agreeable",
@@ -1728,6 +1738,10 @@ var evenings = append([]lineOfDay{
 		"Ship: Leave the rest where it is. The pot is always empty in the morning.",
 		"Tau: Always?",
 	}, When: (*Profile).alone},
+	{Key: "act1_root", World: "green", Lines: []string{
+		"Tau: I was lucky today. The Locust tripped over a root.",
+		"Ship: There was no root there when we landed.",
+	}, When: func(p *Profile) bool { return p.alone() && p.beaten("basic") }},
 	{Key: "act1_fire", World: "green", Lines: []string{
 		"Tau: The fire was lit before I came in.",
 		"Ship: Yes, that is right.",
@@ -1985,6 +1999,30 @@ var evenings = append([]lineOfDay{
 		"Riva: Good jar.",
 	}, When: (*Profile).settled},
 	{Key: "any_socks", Lines: []string{"Tau: My socks were not broken.", "Riva: One of them looked a bit thoughtful."}, When: (*Profile).settled},
+	{Key: "any_crank", Lines: []string{
+		"Tau: What's this brass crank for? It was in the drawer.",
+		"Riva: I don't know any more. I've tried it on everything, even the soup.",
+	}, When: (*Profile).settled},
+	{Key: "any_six", Lines: []string{
+		"Tau: You were up at six again.",
+		"Riva: I always am. Something used to wake me, and I can't remember what.",
+	}, When: (*Profile).settled},
+	{Key: "any_kick", Lines: []string{
+		"Ship: Somebody has kicked our stove.",
+		"Tau: That was me. The Old Captain left me a note that says the stove needs a kick now and then.",
+		"Riva: Did it help?",
+		"Tau: No, but now my foot's warm.",
+	}, When: func(p *Profile) bool { return p.settled() && p.beaten("storm") }},
+	{Key: "any_knock", Lines: []string{
+		"Riva: Did you ever knock on my wall, back then?",
+		"Tau: No. I didn't know that there was anybody behind it.",
+		"Riva: Then it must have been the pipe.",
+	}, When: (*Profile).settled},
+	{Key: "any_door", Lines: []string{
+		"Tau: There's a tiny door at the top of the Timekeeper's clock.",
+		"Riva: What's behind it?",
+		"Tau: Nobody opened. But when I put my ear to it, I heard a very deep breath.",
+	}, When: func(p *Profile) bool { return p.settled() && p.beaten("clockwork") }},
 	{Key: "any_dishes", Lines: []string{
 		"Tau: I'll do the dishes today.",
 		"Riva: You said that on Tuesday. You did one cup, very well, and then someone rang and needed help with a goat.",
@@ -3398,10 +3436,21 @@ const (
 	textStartOver  = "Start over"
 	TextRoamWon    = "Chest open"
 	TextRoamLost   = "No campfire left"
-	TextRoamKept   = "You keep what the helped ones paid"
-	TextChestLuck  = "The chest holds one of them with %d %%"
+	TextRoamKept   = "You keep what the neighbours paid you"
+	TextChestLuck  = "Chance for one of these skills: %d%%"
 	TextChestAll   = "You have all skills of this chest"
-	TextNextChance = "No skill this time, the next chance is %d %%"
+	TextNextChance = "No skill this time, the next chance is %d%%"
+	textMakeLong   = "Longer trip"
+	textMakeShort  = "Shorter trip"
+	TextShortTrip  = "Short trip: 3 neighbours"
+	TextLongTrip   = "Long trip: 4 neighbours and stronger foes"
+	textCrowdSpot  = "A whole crowd"
+	textCrowdGone  = "The crowd is gone"
+	textRanTo      = "It ran to %s"
+	textStrayWon   = "It will not run away again"
+	textStrayLuck  = "Your chance for a skill is now %d%%"
+	textFirewood   = "Firewood, %d gold"
+	textFiresBurn  = "All campfires still burn"
 	TextFromChest  = "The chest of " + RoamName + " may hold it"
 )
 
@@ -3413,6 +3462,7 @@ const (
 	BurstShown     = 700 * time.Millisecond
 	backAfter      = 1100 * time.Millisecond // from the end of a fight to the map
 	tasksPerTrip   = 3
+	foesGrow       = 10 // percent with every level of the hero
 	groupsPerField = 2
 	foesPerGroup   = 3
 	foesPerLevel   = 8
@@ -3423,6 +3473,29 @@ const (
 	searchReach    = 13 // tiles around who lost something, to each side
 	searchApart    = 5  // tiles between two things at least
 	ghostsTire     = 15 // percent of the HP of the last foe
+
+	// Who comes out of the grass, in percent of all groups. The others are usual ones.
+	packLuck    = 25
+	bigLuck     = 20
+	foesPerPack = 7
+	packCounts  = 3   // so many weak ones count as one foe
+	bigSize     = 230 // percent of a usual foe
+	bigPower    = 125
+
+	// What nobody asks for.
+	foesPerCrowd  = 13
+	strayMeetings = 3
+	strayLuck     = 10 // percent more for a skill
+	firewoodCosts = 150
+	cornersApart  = 9 // tiles between two such places at least
+	peopleApart   = 4 // the same from somebody who stands there
+	fortReach     = 9 // tiles around the middle of the fort
+
+	// A long trip.
+	tasksPerLong = 4
+	longHP       = 125 // percent
+	longPower    = 120
+	longLuck     = 2 // times the chance for a skill
 
 	// What the gate, every neighbour and the last foe bring, and the chest.
 	stepGold   = 100
@@ -3450,6 +3523,9 @@ var roamGuards = []RoamSpot{
 // roamSets lend their foes and scenery, by the letters in acres.txt.
 var roamSets = map[byte]string{'g': "ritual", 'n': "neon", 'c': "fire", 'm': "basic"}
 
+// roamWhere is how one says where an area is.
+var roamWhere = map[string]string{"ritual": "the Graveyard", "neon": "Neon Alley", "fire": "the Cinder Works", "basic": "the Green Meadow"}
+
 var roamGoals = [...]string{
 	AtGate: "Get into the fort", AtBoard: "Read the board in the fort",
 	AtLastFoe: "Someone is in the fort", AtChest: "Open the chest",
@@ -3462,18 +3538,30 @@ var Weathers = []Weather{
 	{Key: "moon", Name: "Full Moon", Text: "Shields and helpers last twice as long", Longer: []Status{Shield, Ally}, Skills: []string{"earth_ram", "ritual_house"}},
 }
 
+// strays run away twice, before they stay. They come from areas that are not on the map.
+var strays = []EnemyKind{
+	kindOf("clockwork", "cuckoo_bird").as("Runaway Cuckoo", 420, "basic_jab", "clock_cuckoo", "clock_spring").strong(46),
+	kindOf("wild", "ape").as("Runaway Ape", 440, "basic_jab", "wild_roar", "wild_croc").strong(42),
+}
+
 // What is said on the free map besides the stories of its areas.
+const sellerName = "Polisher"
+
 var (
-	roamOpening = []string{
-		"Sign: Unsold Acres. Nobody bid for any of this.",
-		"Riva: Then the chest in the middle is nobody's.",
-		"Tau: Two big guards at the gates disagree.",
+	sellerWords = []string{
+		"Polisher: Thank you. I'll light the closest fire for you.",
+		"Polisher: You'll see it at once, I polished every single log.",
 	}
-	roamBoard = []string{"Board: The chest opens for whoever helps three neighbours."}
+	roamOpening = []string{
+		"Sign: Unsold Acres. Nobody has made a bid for any of this.",
+		"Riva: Then the chest in that fort doesn't belong to anybody.",
+		"Tau: The two guards at the gates might see that differently.",
+	}
+	roamBoard = []string{"Board: Help the neighbours who are marked on the map, and the chest opens."}
 	roamLast  = []string{
-		"The Old Gavel: Last lot of the day! Any bids?",
-		"Riva: Is that hammer running an auction?",
-		"The Old Gavel: One chest! I hit everybody who does not bid.",
+		"The Old Gavel: Last lot of the day! One chest! Do I hear a bid?",
+		"Riva: Is that hammer holding an auction all by itself?",
+		"The Old Gavel: Whoever doesn't bid gets hit! Going once!",
 	}
 )
 
@@ -3481,47 +3569,146 @@ var (
 var roamZones = []RoamZone{
 	{Set: "basic", Home: Point{12, 35}, Help: "A door leads to the fort now", Chapters: []Plea{
 		{Who: "Locust", Kind: Search, Goal: "Find the painted stones", Thing: "stone", Need: 5, Return: true,
-			Ask:   []string{"Locust: My other meadow, and a bird took it.", "Locust: I painted five stones here, go look."},
-			After: []string{"Locust: My stones, so it's my other meadow."}},
+			Ask: []string{
+				"Locust: You again. This is my other meadow, just so you know.",
+				"Tau: You told us about it. How did it get all the way out here?",
+				"Locust: A big bird took it. But I painted five stones when it was mine.",
+				"Locust: Find them, and I can prove it.",
+			},
+			After: []string{
+				"Locust: Red flowers, painted by me. So the meadow is mine.",
+				"Riva: Nobody said it wasn't.",
+				"Locust: The bird did.",
+			}},
 		{Who: "Blue Hopper", Kind: Beat, Goal: "Beat Grandpa Hopper", At: Point{4, 19}, Foe: kindOf("basic", "blue_hopper").as("Grandpa Hopper", 330, "basic_blade", "basic_guard", "basic_heavy").strong(48),
-			Ask:   []string{"Blue Hopper: Grandpa lets nobody in from over there.", "Blue Hopper: Beat him once, then he listens."},
-			After: []string{"Grandpa Hopper: You come from our old meadow?", "Grandpa Hopper: We thought she had forgotten us."}},
+			Ask: []string{
+				"Blue Hopper: Are you from the first meadow? My cousins still live there.",
+				"Blue Hopper: Grandpa won't let anybody from there come in. He only listens to people who beat him.",
+				"Tau: Can't we just ask him nicely?",
+				"Blue Hopper: I've been trying that since I was an egg.",
+			},
+			After: []string{
+				"Grandpa Hopper: All right, you may stay. Did Locust send you?",
+				"Tau: She's looking for this meadow. She even painted stones for it.",
+				"Grandpa Hopper: Then she didn't give us away. All these years we thought she had forgotten us.",
+			}},
 		{Who: "Locust", Kind: Hunt, Goal: "Greet the shy ones in the grass", Need: 3, Return: true,
-			Ask:   []string{"Locust: My shy ones won't wave, they hide.", "Locust: They'll only come out for a fight."},
-			After: []string{"Locust: I said no while standing in the other one.", "Locust: I knocked, and this time somebody opened."}},
+			Ask: []string{
+				"Locust: The little ones over here don't know me. They hide in the grass when I wave.",
+				"Riva: And what are we supposed to do about that?",
+				"Locust: Fight three groups of them. After a good fight, a hopper always says hello.",
+			},
+			After: []string{
+				"Locust: They came out, and one of them waved back at me.",
+				"Locust: The bird asked me if I still needed my meadow. I was standing on the other one, so I said no.",
+				"Locust: Now I've put up a door between the two. I knocked, and this time they opened.",
+			}},
 	}},
 	{Set: "fire", Home: Point{54, 27}, Help: "A new fire burns at the works", Chapters: []Plea{
 		{Who: "Slagback", Kind: Halt, Goal: "Interrupt Bellows 3 times", Need: 3, At: Point{41, 22}, Foe: kindOf("fire", "bellows").as("Full Bellows", 300, "basic_jab", "fire_kindling").strong(44),
-			Ask:   []string{"Slagback: Bellows took a deep breath the day we came.", "Slagback: He kept it, so make him breathe out."},
-			After: []string{"Full Bellows: Thank you, my cheeks hurt.", "Full Bellows: I could not say no with my mouth full."}},
+			Ask: []string{
+				"Slagback: Bellows took a deep breath on the day they moved us here. He still hasn't let it out.",
+				"Tau: Since that day? Is he all right?",
+				"Slagback: He's purple. Interrupt him three times, and he'll have to breathe out.",
+			},
+			After: []string{
+				"Full Bellows: Thank you. My cheeks hurt so much.",
+				"Full Bellows: The bird asked if anybody minded him taking our works. I did, but my mouth was full.",
+				"Tau: That's not your fault.",
+			}},
 		{Who: "Wick", Kind: Hunt, Goal: "Collect embers in the grass", Need: 3, Return: true,
-			Ask:   []string{"Wick: Everybody took a bit of the big fire home.", "Wick: Now it is out, so get the bits back."},
-			After: []string{"Wick: Mine was under my pillow the whole time."}},
+			Ask: []string{
+				"Wick: We used to have a really big fire. When they moved us, everybody saved a little piece of it.",
+				"Wick: Now the big one is out, and they're all hiding in the grass with their pieces.",
+				"Riva: So we go and collect them.",
+				"Wick: Three groups should be enough. They won't like it.",
+			},
+			After: []string{
+				"Wick: That's nearly all of it. The last piece is mine.",
+				"Riva: Where did you hide it?",
+				"Wick: Under my pillow. It was so nice and warm there.",
+			}},
 		{Who: "Foundry Mother", Kind: Beat, Goal: "Wake The Big Fire", At: Point{41, 22}, Foe: kindOf("fire", "wick").as("The Big Fire", 360, "fire_gloves", "fire_kindling", "fire_flash").strong(46), Return: true,
-			Ask:   []string{"Foundry Mother: The big fire sleeps, and supper is raw.", "Foundry Mother: It is a good fire, so wake it gently."},
-			After: []string{"Foundry Mother: Breathe out, dear, supper is on."}},
+			Ask: []string{
+				"Foundry Mother: There you are, little ones. The big fire has fallen asleep, and supper is still raw.",
+				"Foundry Mother: Would you wake it up for me? Be careful, it's always grumpy before supper.",
+			},
+			After: []string{
+				"Foundry Mother: Look how nicely it burns. Thank you, little ones.",
+				"Foundry Mother: And you, Bellows, stop worrying about that bird. Nobody was ever angry with you.",
+				"Foundry Mother: Now sit down, all of you. Supper is ready.",
+			}},
 	}},
 	{Set: "ritual", Home: Point{10, 9}, Help: "The dead tire out the last foe", Chapters: []Plea{
 		{Who: "Phantom", Kind: Hunt, Goal: "Send the loud guests home", Need: 3, Return: true,
-			Ask:   []string{"Phantom: Every night I throw a party for one man.", "Phantom: Only loud people come, so send them home."},
-			After: []string{"Phantom: He would have hated the loud ones too."}},
+			Ask: []string{
+				"Phantom: I give a party here every evening, and it's all for one guest.",
+				"Phantom: He never comes. Only loud people come, and they eat his sandwiches.",
+				"Tau: Shall we ask them to leave?",
+				"Phantom: Please do. Three groups of them are still in the grass.",
+			},
+			After: []string{
+				"Phantom: How quiet it is now. Thank you.",
+				"Riva: Who is this guest you're waiting for?",
+				"Phantom: I've forgotten his name. I only know his size.",
+			}},
 		{Who: "Ghoul", Kind: Halt, Goal: "Interrupt Oldest Zombie 3 times", Need: 3, At: Point{16, 5}, Foe: kindOf("ritual", "zombie").as("Oldest Zombie", 330, "basic_blade", "basic_heavy").strong(40),
-			Ask:   []string{"Ghoul: I ring, but the first in line never comes.", "Ghoul: He swings at everybody who wakes him."},
-			After: []string{"Oldest Zombie: Is it my turn already?", "Oldest Zombie: I forgot what I am waiting for."}},
+			Ask: []string{
+				"Ghoul: I ring the bell for dinner every night, but the first man in the queue never comes in.",
+				"Ghoul: He's asleep on his feet. And if you wake him, he starts swinging.",
+				"Riva: Then we stop him until he's properly awake.",
+			},
+			After: []string{
+				"Oldest Zombie: I'm awake, I'm awake. Is it my turn?",
+				"Tau: Your turn for what?",
+				"Oldest Zombie: I've been standing here for so long that I don't remember.",
+			}},
 		{Who: "Phantom", Kind: Search, Goal: "Find the shirt buttons", Thing: "button", Need: 5, Return: true,
-			Ask:   []string{"Phantom: The first in line comes to dinner tonight.", "Phantom: I cannot meet him with five buttons missing."},
-			After: []string{"Oldest Zombie: It was a warm day when the bird asked.", "Lich: I kept his plate warm for years."}},
+			Ask: []string{
+				"Phantom: The first man in the queue is coming to dinner tonight. I think he's my guest.",
+				"Phantom: But I've lost five buttons, and I can't meet him like this.",
+				"Riva: I can sew them back on. We just have to find them.",
+			},
+			After: []string{
+				"Oldest Zombie: That's my shirt. That's what I've been queuing for.",
+				"Oldest Zombie: A bird asked me if I still needed it. It was a warm day, so I said no.",
+				"Lich: Do come in, sir. I have kept your plate warm for years.",
+			}},
 	}},
 	{Set: "neon", Home: Point{45, 4}, Help: "The lights are on, the grass is empty", Chapters: []Plea{
-		{Who: "Doorman", Kind: Beat, Goal: "Beat Doorman", Foe: kindOf("neon", "doorman").grown(270, 145),
-			Ask:   []string{"Doorman: You are not on the list.", "Doorman: Nobody gets into the club without a fight."},
-			After: []string{"Doorman: There is no list, it was sold with the club."}},
+		{Who: "Doorman", Kind: Beat, Goal: "Beat the Doorman", Foe: kindOf("neon", "doorman").grown(270, 145),
+			Ask: []string{
+				"Doorman: You're not on the list.",
+				"Tau: Which list?",
+				"Doorman: The list for the club behind me. If you want to go in, you have to get past me.",
+			},
+			After: []string{
+				"Doorman: Fine, go in. There isn't any list.",
+				"Riva: Then why do you ask for it?",
+				"Doorman: There used to be one, but it was sold together with the club.",
+			}},
 		{Who: "Patchwork", Kind: Search, Goal: "Find the letters of the sign", Thing: "letter", Need: 5, Return: true,
-			Ask:   []string{"Patchwork: Five letters fell off the old club.", "Patchwork: Without them nobody finds the door."},
-			After: []string{"Patchwork: L, A, T, E, R. The club is called LATER.", "Patchwork: I thought those were the opening hours."}},
+			Ask: []string{
+				"Patchwork: There's a club here somewhere, but five letters have fallen off its sign.",
+				"Patchwork: Without them nobody finds the door. Could you look for them? They still glow.",
+			},
+			After: []string{
+				"Patchwork: L, A, T, E and R. The club is called LATER.",
+				"Riva: What did you think it said?",
+				"Patchwork: I thought it meant they were closed. I've been coming back later for years.",
+			}},
 		{Who: "Doorman", Kind: Halt, Goal: "Interrupt Mainframe 3 times", Need: 3, At: Point{24, 3}, Foe: setByID("neon").Boss.grown(170, 115),
-			Ask:   []string{"Doorman: The big eye turns the lights off each night.", "Doorman: Interrupt it, and the club can open."},
-			After: []string{"Mainframe: The bird said a sold club can never close.", "Mainframe: I will watch the door, you may dance."}},
+			Ask: []string{
+				"Doorman: Mainframe switches off all the lights of the club, every single night.",
+				"Tau: But it loves lights. Why would it do that?",
+				"Doorman: Ask it yourselves. You'll have to interrupt it three times before it listens.",
+			},
+			After: []string{
+				"Mainframe: Result accepted. The lights stay on.",
+				"Mainframe: We sold this club ourselves. The bird said that a sold club never has to close.",
+				"Riva: But nobody could visit it any more.",
+				"Mainframe: We had not calculated that. Please go in and dance.",
+			}},
 	}},
 }
 

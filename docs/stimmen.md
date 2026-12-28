@@ -103,18 +103,19 @@ Zuerst kommt normales gesprochenes Englisch, dann die Stimme. Wo dieses Blatt et
 | Neighbours | höflich verfeindet | Zäune und Bohnen | Your beans were always crooked. |
 | Twins, Topiary | zwei Meinungen in einem | „we“ / „both“ | We share one sweater and one opinion. |
 
+| First und Second in line | wetteifern um Höflichkeit | altmodisch, lassen immer den anderen vor | I insisted first, back in spring. |
+| Doorman | steht gern im Weg | Einladungen, die wie Drohungen klingen | Not while I'm standing in one. |
+
 ## Bitte nicht ändern
 
 Diese Zeilen kommen später wieder und behalten ihren Wortlaut: alles von Ship, „Soup recipes, mostly.“, „I slept next door and never dared to knock.“, „I would have opened.“, „That is how I know it is mine.“, „I like it when somebody asks me.“, „Stay there, I will come and get you.“, „I always cooked for two, you never asked.“, „I am Riva, and you are Tau.“
 
-## Saga 3, Akte 2 bis 4 (noch nicht gebaut)
+## Saga 3, Akte 3 und 4 (noch nicht gebaut)
 
 Neue Zeilen: saga-3-akte-2-bis-4.tsv.
 
 | Figur | Eigenschaft | So redet sie | Probe |
 |---|---|---|---|
-| First und Second in line | wetteifern um Höflichkeit | altmodisch, lassen immer den anderen vor | I shall complain, after you have. |
-| Doorman | steht gern im Weg | Einladungen, die wie Drohungen klingen | All are welcome, once I step aside. |
 | Townsfolk | trauen sich nicht, etwas zu kritisieren | „lovely“ | Lovely, he loves it, bring him another. |
 | Baker (Sugarloaf) | sehnt sich nach Kritik | trocken, ehrlich, mit Kurzformen | Did that, they called me modest. |
 | Portrait | malt alle schöner | spricht über Anwesende in der Vergangenheit | He was braver when I still had blue. |

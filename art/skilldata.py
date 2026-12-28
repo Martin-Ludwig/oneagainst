@@ -60,17 +60,19 @@ TUNE = {
     ('tape_measure', 'power'): 21, ('clip', 'power'): 28, ('surveyor', 'power'): 25, ('surveyor', 'hp'): 180, ('paper_stack', 'power'): 39, ('miss_beige', 'power'): 64, ('archivist', 'power'): 49,
     # In the depot the last blow of the boss decided, and only slow players lost to it.
     ('packer', 'power'): 30, ('stopper', 'power'): 28,
+    # Two places stood out where only those won who had looked after their equipment.
+    ('glimmer', 'power'): 25, ('tuner_bat', 'power'): 25, ('paper_plane', 'power'): 34, ('glue_bug', 'power'): 33, ('night_mail', 'power'): 46,
     # HP carries over from fight to fight, so hiding was worth more than striking.
     # A shield mostly runs out before it is used up: only the time matters.
     ('wild_shell', 'cooldown'): 14,
     ('wild_shell', 'stages', 0, 'energy'): -3,
     ('fire_ash', 'cooldown'): 13,
     ('ritual_ward', 'cooldown'): 11,
-    ('basic_breather', 'cooldown'): 15,
+    ('basic_breather', 'cooldown'): 13,
     # And paying with HP was worth less.
-    ('ritual_pact', 'stages', 0, 'effects', 0, 'amount'): 3,
+    ('ritual_pact', 'stages', 0, 'effects', 0, 'amount'): 2,
     ('ritual_pact', 'stages', 0, 'effects', 2, 'amount'): 2,
-    ('ritual_pact', 'text'): 'Lose 3 HP to gain 5 energy and 2 Rage.',
+    ('ritual_pact', 'text'): 'Lose 2 HP to gain 5 energy and 2 Rage.',
 }
 
 

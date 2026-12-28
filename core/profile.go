@@ -66,7 +66,8 @@ type Profile struct {
 	// Rushes are the worlds that were once complete, with the best time against all bosses.
 	Rushes map[string]time.Duration `json:"rushes,omitempty"`
 
-	Acres Acres `json:"acres,omitzero"` // the free roam
+	Acres Acres  `json:"acres,omitzero"` // the free roam
+	Raids Raided `json:"raids,omitzero"` // attacks on the village
 
 	// What is only counted so far.
 	Boosters int `json:"boosters,omitempty"` // packs opened
@@ -78,6 +79,7 @@ type Profile struct {
 	Switched int            `json:"switched,omitempty"` // times the heroes changed to another skill after enough nods
 	Sleeves  int            `json:"sleeves,omitempty"`  // of the Twins that were broken
 	Noes     int            `json:"noes,omitempty"`     // that Madam Speaker heard
+	Pushes   int            `json:"pushes,omitempty"`   // in front of the Doorman
 	Counts   map[string]int `json:"counts,omitempty"`   // what the tricks have counted, by their keys
 	Finished []string       `json:"finished,omitempty"` // worlds without a finale that were won, by their ids
 

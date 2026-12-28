@@ -13,12 +13,12 @@ HANDS = {None: ((14, 14, 8), (-14, 14, 8)), 'lamp': ((22, 38, 12), (-14, 14, 8))
          'up': ((16, 62, 4), (-16, 62, 4)), 'jersey': ((14, 28, 16), (-14, 28, 16)), 'cup': ((12, 27, 17), (6, 25, 18)), 'lap': ((9, 12, 16), (-9, 12, 16))}
 
 
-def folk(coat='navy', hat='gold', prop=None, S=1., hair='silver', yaw=32, look='calm', hatless=False, build='round', gear=None, trousers='denim', sit=False):
+def folk(coat='navy', hat='gold', prop=None, S=1., hair='silver', yaw=32, look='calm', hatless=False, build='round', gear=None, trousers='denim', sit=False, room=0):
     """Somebody from the harbour. Everybody there wears a hat, the pictures say when they take it off.
 
-    prop is what the hands do, gear is what this one always has along: lamp, scarf, fork, net, buoy, pail or rope."""
-    b = BUILDS[build]; leg, wide = b['leg'], b['wide']; down = 22 if sit else 0; W, H = int(96 * S) + 30, int((104 + down) * S) + 20
-    c = Canvas(W, H, W / 2, 6 + int(down * S), yaw=yaw, pitch=8); f = lambda *v: np.array(v, float) * S
+    prop is what the hands do, gear is what this one always has along: lamp, scarf, fork, net, buoy, pail or rope. room: so many more pixels to the sides."""
+    b = BUILDS[build]; leg, wide = b['leg'], b['wide']; down = 22 if sit else 0; W, H = int(96 * S) + 30 + room, int((104 + down) * S) + 20 + (10 if room else 0)
+    c = Canvas(W, H, W / 2, (16 if room else 6) + int(down * S), yaw=yaw, pitch=8); f = lambda *v: np.array(v, float) * S
     if sit: leg = 6
     sh = leg + b['tall']; up = sh - 33                                                                      # the shoulders, and how far they are from where the hands expect them
     lean = lambda y: b['lean'] * np.clip((y - leg) / b['tall'], 0, 1.3); g = lambda x, y, z: f(x, y + up, z + lean(y + up)); r = 13 * wide

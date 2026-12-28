@@ -4,4 +4,5 @@ package core
 // spread over content.go.
 var acts = []Act{
 	evenAct,
+	smoothAct,
 }

@@ -67,6 +67,7 @@ type Deeds struct {
 	Switched   int // times the heroes changed to another skill after enough nods
 	Sleeves    int // of the Twins that were broken
 	Noes       int // that Madam Speaker heard
+	Pushed     int // times the heroes went in front of the Doorman
 	Refused    bool
 	Loud       int // perfects, interruptions, big moves that landed and follow-ups used
 
@@ -520,7 +521,8 @@ func (r *Run) watch(cleared bool) {
 	p.Switched += r.Hero.Deeds.Switched - r.switched
 	p.Sleeves += r.Hero.Deeds.Sleeves - r.sleeves
 	p.Noes += r.Hero.Deeds.Noes - r.noes
-	r.switched, r.sleeves, r.noes = r.Hero.Deeds.Switched, r.Hero.Deeds.Sleeves, r.Hero.Deeds.Noes
+	p.Pushes += r.Hero.Deeds.Pushed - r.pushed
+	r.switched, r.sleeves, r.noes, r.pushed = r.Hero.Deeds.Switched, r.Hero.Deeds.Sleeves, r.Hero.Deeds.Noes, r.Hero.Deeds.Pushed
 	d := deed{foe: cleared, won: r.won(), perfects: r.Hero.Deeds.Perfects - r.perfects, stopped: r.Hero.Deeds.Stopped - r.stopped, loud: r.Hero.Deeds.Loud - r.loud, knocks: r.Hero.Deeds.Knocks - r.knocks, broken: r.Hero.Deeds.Broken - r.broken, points: r.Hero.Deeds.Landed + r.Hero.Deeds.Clean - r.points, forks: r.walked, cheered: r.Hero.Deeds.Cheered - r.merry, costly: r.Hero.Deeds.Costly - r.costly}
 	d.counted = r.tally()
 	if r.Enemy.Boss {

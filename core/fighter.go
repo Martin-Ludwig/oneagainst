@@ -98,6 +98,7 @@ type Fighter struct {
 	Tricks    []Trick       // the rules of this foe and of its place
 	against   []Trick       // those of the foe that this one fights
 	blows     []Blow        // that landed and that the tricks have not heard of
+	Manners   *Manners      // nil if it does not let anybody go first
 	begun     bool          // the running move was in the bar before she saw through the last boss there
 }
 

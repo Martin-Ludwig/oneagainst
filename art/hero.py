@@ -141,6 +141,13 @@ def fork(s, hand, deg):
     return q(4, 0), q(22, 0)
 
 
+def cane(s, hand, deg):
+    """Walking Stick: found in the queue, polished by waiting. A straight dark stick, a crook to hold it by, a ferrule of brass, and nothing else."""
+    c, B = s.c, rot('z', deg); q = lambda x, y, z=0: hand + B @ V(x, y, z)
+    c.tube([q(-5, 0), q(23, 0)], [2.0, 1.6], 'cane'); c.tube([q(-5, 0), q(-9, -.4), q(-11.6, -3.6), q(-10.2, -7.4), q(-6.6, -8)], [2.0, 2.1, 2.1, 2.0, 1.7], 'cane', new=False); c.tube([q(4.4, 0), q(6.8, 0)], [2.5], 'trim'); c.tube([q(22.6, 0), q(27, 0)], [2.2, 1.7], 'trim')
+    s.line(q(8, .5, 1.6), q(21, .5, 1.4), hexc('f0bc88')); return q(4, 0), q(27, 0)
+
+
 def ironed(s):
     """The red cloth as the white ship gives it back: washed, starched and folded, it sticks out behind him like a board."""
     c = s.c; o = s.at((-4.2, 13.6, 2.4))
@@ -235,7 +242,7 @@ def dress(s):
     if p.get('patch'):
         s.elbow = ik(s.sh[1], right, s.b['arm'], s.b['arm'], p['elbowR'])[0]; patches(s); p.get('sail') and salted(s, right)
     s.off = left if p.get('bare') else popgun(s, left, p['aim']) if child else pistol(s, left, p['aim']); s.hilt = s.tip = right
-    if not p.get('sheathed'): s.hilt, s.tip = stick(s, right, p['blade'][1]) if child else fork(s, right, p['blade'][1]) if p.get('fork') else spade(s, right, p['blade'][1]) if p.get('spade') else brush(s, right, p['blade'][1]) if low == 'court' else dagger(s, right, p['blade'][1], p.get('glass'))
+    if not p.get('sheathed'): s.hilt, s.tip = stick(s, right, p['blade'][1]) if child else cane(s, right, p['blade'][1]) if p.get('cane') else fork(s, right, p['blade'][1]) if p.get('fork') else spade(s, right, p['blade'][1]) if p.get('spade') else brush(s, right, p['blade'][1]) if low == 'court' else dagger(s, right, p['blade'][1], p.get('glass'))
     if p.get('patch') and not p.get('sheathed') and not p.get('spade'):                    # it remembers more than it lets on
         B = rot('z', p['blade'][1]); [s.line(right + B @ V(x, 3.0 - .1 * abs(x - 12), .9), right + B @ V(x + .6, 1.8, .9), hexc('20243c')) for x in (10, 15, 19)]; s.line(right + B @ V(4.6, -1.6, .9), right + B @ V(6.6, 1.6, .9), hexc('34b0a8'))
     if low == 'head': c.blob(s.neck + s.T @ V(.2, -.6, 0), (5.6, 2.2, 6.0), 'stripe', R=s.T)
@@ -285,6 +292,8 @@ def draw_sail(p): return rig.render(p | WORN, BUILD, SAIL, dress)
 EVEN = SAIL | {'glove': (R('6c5030', 'a07c48', 'd4b074', 'f4dca4'), 0, .1), 'hem': (R('3c6448', '64946c', 'a0c898'), 0, .1), 'cord': (R('2c6860', '449c88', '84d0b0'), .1, .1), 'soil': (R('3c2828', '644434', '8c6448'), 0, .05), 'leaf': (R('2c6840', '58a458', 'a8dc80'), .1, .1)}
 def draw_fork(p): return rig.render(p | WORN | dict(fork=True), BUILD, EVEN, dress)
 def draw_glove(p): return rig.render(p | WORN | dict(fork=True, glove=True), BUILD, EVEN, dress)
+# On The Smooth Road he has a walking stick.
+def draw_cane(p): return rig.render(p | WORN | dict(cane=True, glove=True), BUILD, EVEN | {'cane': (R('34182c', '6c3430', 'a05c3c', 'd0905c'), .3, .1)}, dress)
 # In the white ship he sits in a bathrobe, his coat hangs on a hook. It is the same one that Riva has, only larger.
 GUEST = EVEN | {'coat': (R('9c98b4', 'ccc8d4', 'f0ece4', 'fffcf4', 'ffffff'), 0, .12), 'lining': (R('b4a8b8', 'e4dcd8', 'fffaf0', 'ffffff'), 0, .2), 'grip': (R('5c5490', '8c80bc', 'c0b4e0', 'ece4fc'), .1, .1)}
 def draw_robe(p): return rig.render(p | dict(long=True, cloth='half', robe=True), BUILD, GUEST, dress)

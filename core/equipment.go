@@ -231,6 +231,7 @@ func (g *Game) showEquipment(slot int, back func()) {
 	g.Screen = e
 	if e.Hooks() && !slices.Contains(g.Profile.Heard, "hooks") {
 		g.Profile.Heard = append(g.Profile.Heard, "hooks")
+		g.save()
 		g.tell(textHooks)
 	}
 }

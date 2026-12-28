@@ -12,7 +12,7 @@ Writes assets/chart.png and chartart.go. Like on the maps a pixel is two of the 
 import os, sys
 import numpy as np
 from PIL import Image
-import acts, build, map as green, map_august as august, map_bay as bay_map, map_depot as depot, map_even as evenly, map_dusk as dusk, map_guffaw as fair, map_low as low, map_post as office, map_rounds as rounds, map_yesterday as cards, ship
+import acts, build, map as green, map_august as august, map_bay as bay_map, map_depot as depot, map_even as evenly, map_dusk as dusk, map_guffaw as fair, map_low as low, map_post as office, map_rounds as rounds, map_smooth as smooth, map_yesterday as cards, ship
 from raster import SUN, Canvas, crag, hexc, rot
 from scene import noise
 
@@ -278,7 +278,20 @@ def halves(over=False):
     return a
 
 
-PLANETS = acts.merged('PLANETS') | dict(evenfield=halves, evenfield_1=lambda: halves(True), yesterday=postcards, yesterday_1=lambda: postcards(True), post=envelope, guffaw=guffaw, bay=two_skies, august=whitecap, rounds=parcel, depot=the_depot, green=green_world, dusk=long_dusk, low=low_tide)
+def road(over=False):
+    """One road around the whole ball, with a line of people on it that ends at an open tunnel. It is grey until somebody goes first. over: afterwards."""
+    s = Ball(34, 143); s.free = True; sea = s.high < .34; s.paint(s.on, ('6ca070', '88b87c', 'a8d08c', 'c8e4a4')); s.paint(sea, ('5c94bc', '7cb0d0', '9cc8dc', 'c0e0ec')); s.edge(~sea, 'f4ecc8')
+    lane = s.y + .16 - .20 * np.sin(s.x * 2.6 + .4); m = s.on & (np.abs(lane) < .13); s.a[m, :3] = rgb('6c6458') / 255; m = s.on & (np.abs(lane) < .095); s.a[m, :3] = rgb('f4e4bc') / 255; at_ = lambda x: .20 * np.sin(x * 2.6 + .4) - .16
+    s.light(); e = smooth; s.put(e, e.summit, .05, .94, .46); s.put(e, e.landing, .92, .40, .5)
+    for i, x in enumerate((-.76, -.54, -.32, -.10) if not over else (.24, .46, .68)): s.put(e, lambda i=i: e.someone(('s lilac', 's gold', 's mint', 's tent')[i % 4], (None, 's wood')[i % 2]), x, at_(x) - .03, .95)
+    for x, y, m_ in ((-.62, .34, 's mint'), (-.30, .40, 's tent'), (-.74, -.42, 's lilac')): s.put(e, lambda m_=m_: e.tent(m_), x, y, .6)
+    for i, (x, y) in enumerate(((.42, .52), (.62, .30), (-.40, -.62), (.10, -.66), (.52, -.52))): s.put(green, lambda i=i: smooth.fir(i) if i < 2 else green.tree(i, 'leaf', .8), x, y, .56)
+    a = s.finish('e4ecd8')
+    if not over: q = a[..., :3] / 255.; g = q @ np.array([.34, .54, .12]); g = .22 + .62 * g; dark_ = q.max(-1) < .16; a[..., :3] = (np.where(dark_[..., None], q, np.stack([g * .98, g, g * 1.06], -1)) * 255).clip(0, 255).astype(np.uint8)
+    return a
+
+
+PLANETS = acts.merged('PLANETS') | dict(smooth=road, smooth_1=lambda: road(True), evenfield=halves, evenfield_1=lambda: halves(True), yesterday=postcards, yesterday_1=lambda: postcards(True), post=envelope, guffaw=guffaw, bay=two_skies, august=whitecap, rounds=parcel, depot=the_depot, green=green_world, dusk=long_dusk, low=low_tide)
 
 
 # ---- what nobody knows yet, and everything small

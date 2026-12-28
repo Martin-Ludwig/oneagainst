@@ -57,6 +57,25 @@ func (p *Profile) missed() []Scene {
 	return scenes
 }
 
+// interrupted are the scenes that the victories so far lead to. Some are still to be told
+// if the game was closed between the victory and its scene. What comes after the last
+// fight of the saga has its own steps, see resume.
+func (p *Profile) interrupted() []Scene {
+	var scenes []Scene
+	for i := range Worlds {
+		w := &Worlds[i]
+		for _, part := range w.parts() {
+			if p.Has(part) && part.Before.Key != "" {
+				scenes = append(scenes, part.Before)
+			}
+		}
+		if w.Finale.Set != nil && p.beaten(w.Finale.ID) && w.Finale.ID != lowestDrawer.ID {
+			scenes = append(scenes, w.Ending)
+		}
+	}
+	return scenes
+}
+
 // afterwards are the scenes that a run leads to, whatever its area was: the first one of
 // all, and the end of the quarrel for whoever had finished that act before there was one,
 // so that a run lies between the two. In Whitecap something lies on the deck afterwards.

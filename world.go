@@ -24,6 +24,7 @@ type scenery struct {
 	eyes   []rl.Vector2   // where something looks out of the dark, the bold ones first
 	blue   string         // the picture of a second sky that comes in from the right
 	votes  bool           // everybody there raises a hand now and then, <layers>_votes_far
+	nears  bool           // what one walks to gets nearer after every three fights, <layers>2_far and 3_far
 	twice  bool           // the ground looks different from the second trip on, <layers>_two_ground
 	freed  bool           // there is a second sky for the time after it was won, <layers>_home_far
 	flower string         // stands for the life of a foe
@@ -44,7 +45,14 @@ type scenery struct {
 	low    []stand    // what stands there when a pull lays it down, with pictures of their own
 	yard   string     // the scenery where the boss waits, if that is another place
 	hangs  []hanging  // what hangs on the walls and from the ceiling
+	wall   string     // the picture of a wall from which people help, who are in <layers>_folk
 }
+
+// fightsNearer are the fights after which a place with nears shows its next sky.
+const fightsNearer = 3
+
+// closer names the skies of a place where one can see how far one has come.
+func (s scenery) closer() []string { return []string{s.layers + "2_far", s.layers + "3_far"} }
 
 // room is the part of a place one fights in: its first road, the harder one, what comes
 // after the scene in the middle, or where the boss is.
@@ -217,6 +225,21 @@ var sceneries = map[string]scenery{
 			{count: 15, vx: -7, size: 9, color: rl.Color{R: 70, G: 236, B: 212, A: 255}, glows: true, flicker: 1.6, low: 130},            // wisps
 			{count: 7, vx: -16, vy: 13, size: 3, color: rl.Color{R: 150, G: 122, B: 168, A: 255}},                                        // leaves
 		},
+	},
+
+	"Highbough Gate": {
+		layers: "ambush", early: rl.Vector2{X: -80, Y: 286}, light: [2]rl.Color{rl.White, rl.White},
+		day: [3][2]rl.Color{ // the lamps are lit, and then the night comes
+			{{R: 255, G: 244, B: 236, A: 255}, {R: 214, G: 208, B: 226, A: 255}},
+			{{R: 226, G: 214, B: 250, A: 255}, {R: 190, G: 184, B: 220, A: 255}},
+			{{R: 176, G: 170, B: 236, A: 255}, {R: 160, G: 152, B: 206, A: 255}},
+		},
+		night:  rl.Color{R: 50, G: 48, B: 100, A: 255},
+		rays:   [2]float32{0.7, 0.5},
+		flower: "candle", petals: [2]rl.Color{{R: 255, G: 214, B: 140, A: 255}, {R: 200, G: 196, B: 220, A: 255}},
+		bloom: rl.Color{R: 255, G: 190, B: 110, A: 255}, soul: rl.Color{R: 240, G: 236, B: 255, A: 255},
+		tufts: "grass", bend: 1, stands: ambushStands, wall: "ambush_wall",
+		air: []weather{{count: 14, vx: -9, size: 5, color: rl.Color{R: 255, G: 210, B: 130, A: 255}, glows: true, flicker: 1.4}}, // fireflies
 	},
 
 	"Dusk Rooftops": {
@@ -816,6 +839,26 @@ func init() { // the shelf is blue and still, and somebody has left a light on
 	sceneries["The Quiet Shelf"], sceneries["Shelf with a lamp"], sceneries["Edge of the shelf"] = shelf, lamp, edge
 }
 
+func init() { // the queue stands in the sun, and whoever pushes past walks behind its tents
+	road := scenery{
+		layers: "passroad", nears: true, light: [2]rl.Color{rl.White, rl.White},
+		day: [3][2]rl.Color{
+			{rl.White, rl.White},
+			{rl.White, rl.White},
+			{{R: 255, G: 244, B: 226, A: 255}, {R: 255, G: 246, B: 230, A: 255}},
+		},
+		night:  rl.Color{R: 60, G: 60, B: 116, A: 255},
+		rays:   [2]float32{0.4, 0.55},
+		flower: "ticket", petals: [2]rl.Color{{R: 255, G: 246, B: 220, A: 255}, {R: 176, G: 148, B: 232, A: 255}},
+		bloom: rl.Color{R: 255, G: 240, B: 200, A: 255}, soul: rl.Color{R: 244, G: 240, B: 255, A: 255},
+		stands: passroadStands, stairs: "Behind the Tents",
+		air: []weather{{count: 14, vx: -14, vy: 3, size: 3, color: rl.Color{R: 255, G: 252, B: 240, A: 255}, flicker: 1}}, // seeds from the meadow
+	}
+	back := road
+	back.layers, back.stands, back.stairs = "passback", passbackStands, ""
+	sceneries["The Long Queue"], sceneries["Behind the Tents"] = road, back
+}
+
 func init() { // Evenfield is tidy, and whatever stands on one side stands on the other one as well
 	plot := scenery{
 		layers: "evenplot", early: rl.Vector2{X: 320, Y: 286}, light: [2]rl.Color{rl.White, rl.White},
@@ -903,6 +946,8 @@ var looks = map[string]look{
 	"Full Bellows":   {"bellows", rl.Color{R: 255, G: 200, B: 190, A: 255}},
 	"The Big Fire":   {"wick", rl.Color{R: 255, G: 190, B: 120, A: 255}},
 	"The Old Gavel":  {"gavel", rl.White},
+	"Runaway Cuckoo": {"cuckoo", rl.Color{R: 190, G: 226, B: 255, A: 255}},
+	"Runaway Ape":    {"ape", rl.Color{R: 255, G: 206, B: 160, A: 255}},
 
 	"Oldest Zombie": {"zombie", rl.Color{R: 190, G: 220, B: 255, A: 255}},
 	"Crypt Spider":  {"spider", rl.Color{R: 200, G: 190, B: 255, A: 255}},
@@ -945,10 +990,11 @@ var looks = map[string]look{
 	"Sloth":  {"sloth", rl.White},
 	"Mantis": {"mantis", rl.White},
 
-	"Zombie":  {"zombie", rl.White},
-	"Ghoul":   {"ghoul", rl.White},
-	"Phantom": {"phantom", rl.White},
-	"Lich":    {"lich", rl.White},
+	"Zombie":      {"zombie", rl.White},
+	"Ghoul":       {"ghoul", rl.White},
+	"Phantom":     {"phantom", rl.White},
+	"Old Bolster": {"bolster", rl.White},
+	"Lich":        {"lich", rl.White},
 
 	"Sprig":       {"sprig", rl.White},
 	"Bristle":     {"bristle", rl.White},
@@ -1068,6 +1114,12 @@ var looks = map[string]look{
 	"The Twins Next Door":     {"twins", rl.White},
 	"Madam Speaker":           {"speaker", rl.White},
 	"The Nod":                 {"thenod", rl.White},
+	"Hat Tipper":              {"hattipper", rl.White},
+	"The Doorman":             {"doorman_away", rl.White},
+	"Folding Chair":           {"foldingchair", rl.White},
+	"Price Tag":               {"pricetag", rl.White},
+	"Highest Hat":             {"hattipper_big", rl.White},
+	"Kindest Chair":           {"foldingchair_big", rl.White},
 	"Tangle":                  {"tangle", rl.White},
 	"Empty Shell":             {"emptyshell", rl.White},
 	"Drifter":                 {"drifter", rl.White},
@@ -1146,12 +1198,12 @@ func lookOf(foe string) look {
 }
 
 // rings are the radii of the ring that fits around a large figure.
-var rings = map[string]float32{"locust": 108, "mother": 113, "lich": 113, "mantis": 106, "keeper": 118, "mainframe": 118, "magpie": 108, "nightmayor": 113, "ringmaster": 113, "diva": 113, "hush": 113, "oldstag": 113, "quarryking": 118, "lakequeen": 113, "oldcaptain": 108, "puddle": 118,
+var rings = map[string]float32{"locust": 108, "mother": 113, "lich": 113, "bolster": 113, "mantis": 106, "keeper": 118, "mainframe": 118, "magpie": 108, "nightmayor": 113, "ringmaster": 113, "diva": 113, "hush": 113, "oldstag": 113, "quarryking": 118, "lakequeen": 113, "oldcaptain": 108, "puddle": 118,
 	"surveyor": 113, "surveyor_short": 100, "beige": 113, "archivist": 113, "inspector": 118, "gavel": 100,
 	"packer": 118, "stocktaker": 113, "stopper": 118, "claimant": 118, "claimant_3": 118, "claimant_2": 113, "claimant_1": 100,
 	"sirshovel": 113, "echo": 113, "kingant": 118, "number44": 118, "lifeguard": 113, "nanaflake": 118,
 	"nightboy": 100, "quarryprince": 104, "tablecloth": 113, "postsnail": 118,
-	"topiary": 113, "twins": 113, "speaker": 113, "thenod": 118, "nightmail": 100, "thestring": 100, "thestring_quick": 100, "thestring_slow": 100}
+	"topiary": 113, "twins": 113, "speaker": 113, "thenod": 118, "doorman_away": 113, "nightmail": 100, "thestring": 100, "thestring_quick": 100, "thestring_slow": 100}
 
 func ringOf(figure string) float32 {
 	switch {

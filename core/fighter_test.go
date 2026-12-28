@@ -22,6 +22,14 @@ func (p *Profile) graduate() {
 	p.learn()
 }
 
+// hearAll leaves no scene to be told when the game starts.
+func (p *Profile) hearAll() {
+	for _, s := range p.interrupted() {
+		p.Seen = append(p.Seen, s.Key)
+	}
+	p.Seen = append(p.Seen, owedKey, flightHome.Key)
+}
+
 // The order of the skills in it.
 const (
 	attack = iota
@@ -129,9 +137,9 @@ func TestEarlyFinishCountsTheRunningMove(t *testing.T) {
 		}
 	})
 	t.Run("cost", func(t *testing.T) {
-		hero, foe := duel(7)
+		hero, foe := duel(6)
 		hero.press(poison, foe)
-		pass(hero, foe, 950*time.Millisecond)
+		pass(hero, foe, 850*time.Millisecond)
 		hero.press(blood, foe) // needs 4, only 3 are left
 		if hero.Bar.Move != &poisonSkill.Stages[0] || foe.Has(Poison) != 0 {
 			t.Error("the press should be ignored")
@@ -143,7 +151,7 @@ func TestPoisonAndBleeding(t *testing.T) {
 	hero, foe := duel(15)
 	use(hero, foe, poison)
 	pass(hero, foe, 6*time.Second)
-	if want := 1000 - 3*10; foe.HP != want || foe.Has(Poison) != 0 {
+	if want := 1000 - 4*10; foe.HP != want || foe.Has(Poison) != 0 {
 		t.Errorf("after poison: HP %d, stacks %d; want %d, 0", foe.HP, foe.Has(Poison), want)
 	}
 
@@ -163,8 +171,8 @@ func TestFirstCombo(t *testing.T) {
 	use(hero, foe, poison)
 	pass(hero, foe, reaction)
 	use(hero, foe, kick)
-	if l := hero.Last; l.Damage != 3+3*3 || l.Followed != &poisonSkill.Stages[0] {
-		t.Errorf("last = %+v, want 12 damage with the help of poison", l)
+	if l := hero.Last; l.Damage != 3+4*3 || l.Followed != &poisonSkill.Stages[0] {
+		t.Errorf("last = %+v, want 15 damage with the help of poison", l)
 	}
 	pass(hero, foe, reaction)
 	use(hero, foe, attack)
@@ -179,9 +187,9 @@ func TestPowerScalesAllDamage(t *testing.T) {
 	hero.Chains[attack].Stage = 2
 	hero.land(attack, foe, false) // 12 * 0.4 = 4.8
 	hero.land(poison, foe, false)
-	pass(hero, foe, time.Second) // three times 2 * 0.4 = 0.8
-	if got := 1000 - foe.HP; got != 8 {
-		t.Errorf("damage = %d, want 5 and 3", got)
+	pass(hero, foe, time.Second) // four times 2 * 0.4 = 0.8
+	if got := 1000 - foe.HP; got != 9 {
+		t.Errorf("damage = %d, want 5 and 4", got)
 	}
 }
 

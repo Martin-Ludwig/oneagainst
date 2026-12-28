@@ -139,6 +139,8 @@ func newEnemy(k EnemyKind, stage int, boss bool) Enemy {
 		e.floor = hp * nodKeeps / 100
 	case k.trick != nil:
 		e.Tricks = []Trick{k.trick()}
+	case k.insists:
+		e.Manners = &Manners{Waits: mannersWait, Since: time.Hour, opens: true}
 	case k.folds:
 		e.Hem = &Hem{Since: time.Hour}
 		e.Chains[tuckMove].Empty = true // or she would choose it

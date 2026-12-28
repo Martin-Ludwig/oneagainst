@@ -76,6 +76,8 @@ func draw(g *core.Game, view *scene, h *hud) {
 		h.lesson(g, s, view)
 	case *core.Roam:
 		h.roaming(g, s, view)
+	case *core.Siege:
+		h.siege(g, s, view)
 	case *core.Rush:
 		h.rush(g, s, view)
 	case *core.Arena:
@@ -233,10 +235,14 @@ var favour = rl.Color{R: 255, G: 150, B: 132, A: 255}
 // title is the headline of a screen that has a page for every world. The arrow says that
 // it leads to the next one.
 func (h *hud) title(l core.ButtonList, name string, y float32) {
-	h.text(name, 84, y, 4, 0, ivory)
+	z := float32(4)
+	if textWidth(name, z) > 310 { // the coins stand beside it
+		z, y = 3, y+4
+	}
+	h.text(name, 84, y, z, 0, ivory)
 	for _, b := range l.Buttons {
 		if b.Key == core.KeyR {
-			h.mark("onward", 84+textWidth(name, 4)+20, y+26, 2, solid, amber)
+			h.mark("onward", 84+textWidth(name, z)+20, y+26, 2, solid, amber)
 		}
 	}
 }

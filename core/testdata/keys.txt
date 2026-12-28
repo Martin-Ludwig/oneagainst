@@ -64,6 +64,12 @@ achievement rounds/master
 achievement rounds/narrow
 achievement rounds/perfects
 achievement rounds/skills
+achievement smooth/challenges
+achievement smooth/foes
+achievement smooth/master
+achievement smooth/narrow
+achievement smooth/perfects
+achievement smooth/skills
 achievement yesterday/challenges
 achievement yesterday/foes
 achievement yesterday/master
@@ -103,6 +109,7 @@ area noses
 area office
 area paint
 area parcel
+area pass
 area picnic
 area plot
 area post
@@ -281,6 +288,11 @@ challenge parcel/healthy
 challenge parcel/paper
 challenge parcel/sold
 challenge parcel/time
+challenge pass/boss
+challenge pass/drifted
+challenge pass/healthy
+challenge pass/perfects
+challenge pass/push
 challenge picnic/boss
 challenge picnic/drifted
 challenge picnic/healthy
@@ -373,6 +385,7 @@ find feather
 find file
 find garden
 find glasskey
+find hatband
 find hatch
 find hearth
 find holder
@@ -422,6 +435,7 @@ gem noses
 gem office
 gem paint
 gem parcel
+gem pass
 gem picnic
 gem plot
 gem post
@@ -447,6 +461,7 @@ quest flying
 quest footprints
 quest free_chair
 quest halfhill
+quest hold_beard
 quest lamp
 quest laughter
 quest left_boot
@@ -469,11 +484,15 @@ quest tidy_garden
 quest towel
 scene 
 scene after_flat
+scene after_lines
+scene after_you
+scene armbands
 scene both_papers
 scene evenfield
 scene first_row
 scene one_name
 scene second_gate
+scene smooth
 scene the_day_before
 set alley
 set basic
@@ -502,6 +521,7 @@ set noses
 set office
 set paint
 set parcel
+set pass
 set picnic
 set plot
 set post
@@ -687,6 +707,12 @@ skill post_cart
 skill post_cut
 skill post_horn
 skill post_wax
+skill queue_after
+skill queue_push
+skill queue_rope
+skill queue_stick
+skill queue_tip
+skill queue_turn
 skill ritual_bell
 skill ritual_call
 skill ritual_house
@@ -853,6 +879,12 @@ spot rounds/picnic
 spot rounds/signs
 spot rounds/van
 spot rounds/water
+spot smooth/birthrock
+spot smooth/pass
+spot smooth/passfoot
+spot smooth/roadbend
+spot smooth/roadend
+spot smooth/tents
 spot yesterday/archway
 spot yesterday/busstop
 spot yesterday/closing
@@ -873,4 +905,5 @@ world guffaw
 world low
 world postoffice
 world rounds
+world smooth
 world yesterday

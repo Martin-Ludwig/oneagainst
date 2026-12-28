@@ -173,6 +173,8 @@ func poseOf(r *core.Run) string {
 		return "ovation"
 	case e.Hedge != nil || e.Sweater != nil || e.Votes != nil || e.Nodder != nil:
 		return nodPose(e)
+	case e.Manners != nil:
+		return queuePose(e)
 	case r.Area.Rescue && r.Outcome == core.Won:
 		return "home"
 	case e.Barrel != nil && e.Barrel.Aloft > 0:
