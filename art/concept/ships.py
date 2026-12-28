@@ -22,6 +22,16 @@ def row(n, m, lead=None, extra=()):
 
 def foes21(): line_up(f'{OUT}/21-gegner.png', [row('Footnote', 'footnote', 'Longest Footnote'), row('Life Ring', 'lifering', 'Freshest Ring'), row('Chalk', 'chalk', 'Squeakiest Chalk')], k=2, back=BACK, width=2700)
 
+def foes22(): line_up(f'{OUT}/22-gegner.png', [row('Slipper', 'slipper', 'Left Slipper'), row('Draught', 'draught', 'Coldest Draught')], k=2, back=BACK, width=2700)
+def bosses22():
+    P = functools.partial(of, 'thepillow'); line_up(f'{OUT}/22-the-pillow.png', [row('at rest', 'thepillow'), [('thin, below half', P('thin')), ('thin, strike', P('thin_slash')), ('thin, hit', P('thin_hurt')), ('sighs', P('sigh', 2)), ('falls onto you', P('fall')), ('falls, 2', P('fall', 1)), ('afterwards', P('soft'))]], k=2, back=BACK, width=2900)
+def foes23(): line_up(f'{OUT}/23-gegner.png', [row('Napkin Ring', 'napkinring', 'Tightest Ring'), row('Coaster', 'coaster', 'Cleanest Coaster'), row('Centerpiece', 'centerpiece', 'Tallest Centerpiece')], k=2, back=BACK, width=2700)
+def maitre():
+    P = functools.partial(of, 'maitre'); line_up(f'{OUT}/23-the-maitre.png', [row('with his sign', 'maitre'), [('knows it already', P('knows')), ('sign, empty for the game', P(sign=2.)), ('writes a new one', P('write')), ('writes, 2', P('write', 1)), ('writes, hit', P('write_hurt')), ('without a sign', P('free'))]], k=2, back=BACK, width=2900)
+def toasting():
+    P = functools.partial(of, 'thetoast'); line_up(f'{OUT}/23-the-toast.png', [row('at rest', 'thetoast'), [('his speech', P('speak')), ('his speech, 2', P('speak', 1)), ('one sheet less', P('speak2')), ('two sheets less', P('speak1')), ('nothing left to say', P('lost'))]], k=2, back=BACK, width=2700)
+def host():
+    P = functools.partial(of, 'hostess'); line_up(f'{OUT}/23-agreeable.png', [row('at rest', 'hostess'), [('does not know what to do', P('lost')), ('asks', P('ask', 1)), ('contradicts', P('contradict')), ('contradicts, 2', P('contradict', 1)), ('afterwards', P('joy'))]], k=2, back=BACK, width=2700)
 
 
 def bosses21():
@@ -81,7 +91,7 @@ def map22(): import map_ships as m; side([m.corridor(True), m.corridor(False, 1)
 def map23(): import map_ships as m; side([m.concord(), m.concord(True)], '23-karte'); side([m.paint(True, 3)], '23-karte-danach')
 
 
-JOBS = dict(map21=map21, map22=map22, map23=map23, icons21=icons21, icons22=icons22, icons23=icons23, places21=places21, places22=places22, places23=places23, foes21=foes21, bosses21=bosses21)
+JOBS = dict(map21=map21, map22=map22, map23=map23, icons21=icons21, icons22=icons22, icons23=icons23, places21=places21, places22=places22, places23=places23, foes21=foes21, bosses21=bosses21, foes22=foes22, bosses22=bosses22, foes23=foes23, maitre=maitre, toasting=toasting, host=host)
 def one(n):
     if ':' in n: act, k = n.split(':'); still(int(act), k)
     else: JOBS[n]()
