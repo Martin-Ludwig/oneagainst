@@ -94,6 +94,7 @@ def base():
 
 # The lacquer of the lids and what shows at their edge.
 LIDS = {
+    'lamps': ('181c4c 30387c 5c5ca8 9484c8 ccb4e0 f8ecff', R('5c380c a87418 e4ac40 fcd880 fff0c0 ffffff')),
     'carfour': ('101c40 1c3468 34589c 6488c8 a8c4ec ecf4ff', R('5c380c a87418 dca83c f4d07c fcecb0 ffffff')),
     'carnine': ('0c2838 144c5c 2c7c8c 60b0b4 a4dcd8 f0fffc', R('3c2838 6c4450 a47470 d4a898 f0d4bc ffffff')),
     'bottleneck': ('0c3438 1c5c54 3c9080 74c4a4 b4ecc8 ecfff0', R('6c5438 9c7c50 c8a870 e4cc98 f8ecc8 ffffff')),
@@ -519,7 +520,13 @@ def kept_free(u, v):
     return 'f4e4c4', [(seat, '2c7c8c'), (seat & (v > -2), '54a8b0'), (hollow, '185464'), (sign, 'fffcf0'), *[((np.abs(v - y) < .55) & (np.abs(u + d) < w), '4c5878') for y, w, d in ((7.4, 3.8, 0), (5.2, 2.4, 1.2))], ((np.abs(np.abs(u) - 4.8) < .4) & (v > -.2) & (v < 3.4), 'c49a50')]
 
 
-STICKERS = {'carfour': shoes_off, 'carnine': kept_free, 'bottleneck': still_busy, 'slope': in_a_sock, 'cable': goes_up, 'huts': one_hook, 'slag': a_bell, 'pattern': first_plan, 'cooling': left_on, 'deck': finger_up, 'lecture': corrected, 'corridor': two_halves, 'concord': very_folded, 'table': pass_it, 'gangway': two_bowls, 'avenue': for_everybody, 'bakery': with_soap, 'queue': after_you, 'plot': two_labels, 'hedge': two_necks, 'hall': for_it, 'shelf': moved_out, 'lane': on_the_wire, 'noon': high_noon, 'supper': still_warm, 'post': on_its_way, 'waiting': still_free, 'house': tiptoe, 'fair': top_tent, 'jokes': straight_face, 'picnic': carrier, 'shore': almost_there, 'paint': brushed, 'kitchen': two_loaves, 'crystal': tuned, 'doors': doorway, 'noses': nose, 'july': shade, 'parcel': tentacle, 'mail': asleep, 'freight': barrel, 'square': ruler, 'alley': bucket, 'office': stamped, 'basic': hopper, 'fire': flame, 'wild': paw, 'ritual': bell, 'clockwork': cog, 'neon': bolt, 'shadow': nightcap, 'illusion': mask, 'mesmer': bubble, 'forest': mushroom, 'earth': shovel, 'frost': flake, 'storm': umbrella, '': smile}
+def two_cups(u, v):
+    """Two cups of tea on one saucer, and one of them is always fresh."""
+    v = -v; cup = lambda x: (v > -6 + .16 * (u - x) ** 2 * (v < -2)) & (v < 2.4) & (np.abs(u - x) < 4); ear = lambda x, s: (np.hypot(u - x - 4.6 * s, v + 1) < 2.4) & (np.hypot(u - x - 4.6 * s, v + 1) > 1.2); steam = (np.abs(u - 4.8 - .9 * np.sin(v * 1.1)) < .6) & (v > 4) & (v < 10.4); s2 = (np.abs(u - 7 - .9 * np.sin(v * 1.1 + 1)) < .6) & (v > 4) & (v < 8.6)
+    return 'e4e8fc', [(np.hypot(u / 12, (v + 7.4) / 1.8) < 1, '3c4c88'), (ear(-5, -1), '5c84c4'), (ear(5, 1), 'c88c40'), (cup(-5), '5c84c4'), (cup(5), 'e8b458'), ((np.hypot((u + 5) / 3.4, (v - 1.8) / .8) < 1) | (np.hypot((u - 5) / 3.4, (v - 1.8) / .8) < 1), '7c4424'), (steam | s2, '94a4d8')]
+
+
+STICKERS = {'lamps': two_cups, 'carfour': shoes_off, 'carnine': kept_free, 'bottleneck': still_busy, 'slope': in_a_sock, 'cable': goes_up, 'huts': one_hook, 'slag': a_bell, 'pattern': first_plan, 'cooling': left_on, 'deck': finger_up, 'lecture': corrected, 'corridor': two_halves, 'concord': very_folded, 'table': pass_it, 'gangway': two_bowls, 'avenue': for_everybody, 'bakery': with_soap, 'queue': after_you, 'plot': two_labels, 'hedge': two_necks, 'hall': for_it, 'shelf': moved_out, 'lane': on_the_wire, 'noon': high_noon, 'supper': still_warm, 'post': on_its_way, 'waiting': still_free, 'house': tiptoe, 'fair': top_tent, 'jokes': straight_face, 'picnic': carrier, 'shore': almost_there, 'paint': brushed, 'kitchen': two_loaves, 'crystal': tuned, 'doors': doorway, 'noses': nose, 'july': shade, 'parcel': tentacle, 'mail': asleep, 'freight': barrel, 'square': ruler, 'alley': bucket, 'office': stamped, 'basic': hopper, 'fire': flame, 'wild': paw, 'ritual': bell, 'clockwork': cog, 'neon': bolt, 'shadow': nightcap, 'illusion': mask, 'mesmer': bubble, 'forest': mushroom, 'earth': shovel, 'frost': flake, 'storm': umbrella, '': smile}
 
 
 def lid(name):

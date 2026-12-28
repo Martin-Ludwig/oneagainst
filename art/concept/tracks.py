@@ -43,7 +43,7 @@ def places25(): sheet_of([at('bottleneck', of('tweezers')), at('bottleneck', of(
 
 
 def sets(which, name): import skillicons_tracks as K; sugar.round_icons(K.OWN, [(i, n, t) for i, n, t in SKILLS if i.split('_')[0] in which], f'{OUT}/{name}.png')
-SKILLS = [('carfour_oil', 0, 'Drop of Oil'), ('carfour_slippers', 0, 'Soft Slippers'), ('carfour_squeak', 0, 'Squeak'), ('carfour_rack', 0, 'Luggage Rack'), ('carnine_thermos', 0, 'Shared Thermos'), ('carnine_seat', 0, 'Window Seat'), ('carnine_brake', 0, 'Hand Brake'), ('carnine_express', 0, 'Night Express'), ('bottleneck_tweezers', 0, 'Fine Tweezers'), ('bottleneck_tweezers', 1, 'Again'), ('bottleneck_tweezers', 2, 'Got It'), ('bottleneck_plaster', 0, 'Sticky Plaster'), ('bottleneck_anchor', 0, 'Tiny Anchor'), ('bottleneck_cork', 0, 'Cork Pop'), ('bottleneck_glass', 0, 'Behind Glass'), ('bottleneck_stool', 0, 'Quiet Stool')]
+SKILLS = [('lamps_hook', 0, 'Mooring Hook'), ('lamps_hook', 1, 'Made Fast'), ('lamps_sugar', 0, 'Two Sugars'), ('lamps_ice', 0, 'Thin Ice'), ('lamps_lantern', 0, 'Boat Lantern'), ('lamps_cup', 0, 'Another Cup'), ('lamps_foghorn', 0, 'Foghorn'), ('carfour_oil', 0, 'Drop of Oil'), ('carfour_slippers', 0, 'Soft Slippers'), ('carfour_squeak', 0, 'Squeak'), ('carfour_rack', 0, 'Luggage Rack'), ('carnine_thermos', 0, 'Shared Thermos'), ('carnine_seat', 0, 'Window Seat'), ('carnine_brake', 0, 'Hand Brake'), ('carnine_express', 0, 'Night Express'), ('bottleneck_tweezers', 0, 'Fine Tweezers'), ('bottleneck_tweezers', 1, 'Again'), ('bottleneck_tweezers', 2, 'Got It'), ('bottleneck_plaster', 0, 'Sticky Plaster'), ('bottleneck_anchor', 0, 'Tiny Anchor'), ('bottleneck_cork', 0, 'Cork Pop'), ('bottleneck_glass', 0, 'Behind Glass'), ('bottleneck_stool', 0, 'Quiet Stool')]
 def icons25(): sets(('bottleneck',), 'skills')
 
 
@@ -55,7 +55,7 @@ def world():
     s.save(f'{OUT}/karte-und-planet.png', 1)
 
 
-STONES = dict(labradorite=(gear.ramp('1c2430', '34505c', '2c8c94', '6cd0c0', '586878'), .3), jet=(gear.ramp('08080c', '14141c', '24242e', '3c3c4a', '5c5c6c'), .05), **{'smoky quartz': (gear.ramp('2c1c18', '5c4034', '946c54', 'd0ac8c', 'fcecd8'), .8)})
+STONES = dict(prehnite=(gear.ramp('3c5c44', '6c9470', 'a0c89c', 'd0e8c0', 'f0fce4'), .12), labradorite=(gear.ramp('1c2430', '34505c', '2c8c94', '6cd0c0', '586878'), .3), jet=(gear.ramp('08080c', '14141c', '24242e', '3c3c4a', '5c5c6c'), .05), **{'smoky quartz': (gear.ramp('2c1c18', '5c4034', '946c54', 'd0ac8c', 'fcecd8'), .8)})
 def small(lids, stones, things, name='kleines'):
     """The lids, the stones, and what one finds."""
     import tin; gear.MATS |= STONES; n = max(len(lids) + len(stones), 1); s = blank(max(640 * len(lids) + 330 * len(stones), 330 * len(things)) + 20, 640)
@@ -122,11 +122,32 @@ def midnight26():
 def small26():
     import story_carriage as S; m = lambda w, h, f, yaw=-10, oy=8: story_evenfield.made(w, h, f, yaw, 14, oy)[0]
     def pin(c): c.hull((0, 14, 0), drum(12, 3.4, 16), 'copper'); c.hull((0, 27.4, 0), drum(1.8, 6, 18), 'gold'); c.hull((0, 25, 0), drum(.6, 4.4, 18), 'copper'); c.mark((-1.4, 19, 5), hexc('fff8dc'), 4); c.mark((-1.4, 14, 5), hexc('fff8dc'), 4)
-    small([('carfour', 'Car Four'), ('carnine', 'Car Nine')], [('jet', 'Jet'), ('smoky quartz', 'Smoky Quartz')], [(m(30, 40, pin), 'Hinge pin', 5), (S.paper_(('Reserved', 'for W.'), 128, 66, 'f8ecd0'), 'Window seat sign', 2), (S.paper_(('No trumpets', 'No crisps', 'No good news'), 164, 100, 'f8ecd0'), 'Forbidden sounds, first run', 2), (S.paper_(('No trumpets', 'No crisps', 'No good news'), 164, 128, 'f8ecd0', 'Tau'), 'from the second run', 2), (S.two_pillows(), 'Passenger with two pillows', 3), (np.dstack([S.timetable().a.clip(0, 1) * 255, np.full((220, 300), 255.)]), 'Souvenir beside the hatch', 1)])
+    small([('carfour', 'Car Four'), ('carnine', 'Car Nine')], [('jet', 'Jet'), ('smoky quartz', 'Smoky Quartz')], [(m(30, 40, pin), 'Hinge pin', 5), (S.paper_(('Reserved', 'for W.'), 128, 66, 'f8ecd0'), 'Window seat sign', 2), (S.paper_(('No trumpets', 'No crisps', 'No good news'), 190, 100, 'f8ecd0'), 'Forbidden sounds, first run', 2), (S.paper_(('No trumpets', 'No crisps', 'No good news'), 190, 128, 'f8ecd0', 'Tau'), 'from the second run', 2), (S.two_pillows(), 'Passenger with two pillows', 3), (np.dstack([S.timetable().a.clip(0, 1) * 255, np.full((220, 300), 255.)]), 'Souvenir beside the hatch', 1)])
 
 
-ACTS = {'26': [icons26, bubble26, midnight26, small26, foes26, door, conductor, shapes26, sleeping, places26, rule26], '25': [foes25, finnick, shapes25, places25, icons25, world, small25]}
-STILLS = {'26': 'story_carriage', '25': 'story_bottle'}
+ICE = (('Lantern Fish', 'lanternfish', 'Brightest Fish'), ('Bollard', 'bollard', 'Firmest Bollard'))
+def foes27(): rows(ICE, 'gegner', 2300, dict(bollard=[('shield', 'guard', 0)]))
+def tusk(): boss('Old Tusk', 'oldtusk', [('hand on the table', 'table', 1), ('before the chair', 'before', 0), ('snow on him', 'shaken', 0), ('he shakes it off', 'shaken', 2), ('he laughs', 'laugh', 0), ('he tells', 'tells', 1), ('he drinks', 'sips', 0)], 2700)
+def girl(): line_up(f'{OUT}/hafenmaedchen.png', [[('Harbour girl', of('harbourgirl')), ('she talks', of('harbourgirl', 'talk', 1)), ('glad', of('harbourgirl', 'glad', 1)), ('quietly', of('harbourgirl', 'whisper', 0))]], k=2, back=BACK, width=1100)
+def shapes27(): shapes_([(n, m) for n, m, _ in ICE] + [('Old Tusk', 'oldtusk')], 'silhouetten')
+
+def places27(): sheet_of([at('lamps', of('lanternfish')), at('lamps', of('bollard'), 'lamps_far_1'), at('lamps', of('oldtusk', 'before', 0)), on_the_ground()], 'ort-lamps')
+
+
+def on_the_ground():
+    """The fight is over: the two of them sit in the snow, and the chair stays free."""
+    import story; s = story.place('lamps', rays=.35, far='lamps_far_1'); return sugar.two(s, him=tau('sit', 0), her=riva('sit', 0), foe=of('oldtusk', 'tells', 1))
+
+
+def icons27(): sets(('lamps',), 'skills')
+def small27():
+    import story_harbour as S, scene_harbour as B; m = lambda w, h, f, yaw=-10, oy=8: story_evenfield.made(w, h, f, yaw, 14, oy)[0]
+    def bag(c): c.hull((0, 9, 0), slab(8, 9, 2, 2), 'whisk'); c.hull((0, 18, 0), slab(5, 2, 1.6, .6), 'whisk'); c.tube([(0, 19, 0), (3, 27, 0), (13, 29, 0), (17, 22, 0)], [.7], 'creamw'); c.hull((19, 18, 0), slab(4, 5, .6, .6), 'creamw'); c.hull((19, 18, .8), slab(2, 2, .4, .4), 'teal')
+    small([('lamps', 'Lamp Harbour')], [('prehnite', 'Prehnite')], [(m(56, 44, bag), 'Tea bag, dried carefully', 5), (S.prop(B.post, 1)[0], 'A lamp', 3), (S.prop(B.cosy, 1)[0], 'after the run: every lamp', 3), (S.chair_()[0], 'His chair', 3), (S.little()[0], 'little Hopper minds a lamp', 3)])
+
+
+ACTS = {'27': [icons27, small27, places27, foes27, tusk, girl, shapes27], '26': [icons26, bubble26, midnight26, small26, foes26, door, conductor, shapes26, sleeping, places26, rule26], '25': [foes25, finnick, shapes25, places25, icons25, world, small25]}
+STILLS = {'27': 'story_harbour', '26': 'story_carriage', '25': 'story_bottle'}
 JOBS = {f.__name__: f for q in ACTS.values() for f in q}
 for a_, m_ in STILLS.items(): JOBS |= scenes(m_, a_)
 
