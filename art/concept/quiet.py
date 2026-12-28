@@ -84,6 +84,15 @@ def asleep29():
 STONES |= {'charoite': (gear.ramp('2c1850', '583090', '8c5cc4', 'c49cec', 'f4e4ff'), .22), "cat's eye": (gear.ramp('5c3c0c', '9c6c18', 'd8a430', 'f8dc78', 'ffffe0'), .5), 'snow quartz': (gear.ramp('8c94b0', 'b8c0d8', 'dce0ec', 'f4f6fc', 'ffffff'), .12)}
 
 
+# ---------------------------------------------------------------- the bridge that is made of cake
+
+CAKE = (('Cake Fork', 'cakefork', 'Sharpest Fork'), ('Doily', 'doily', 'Whitest Doily'))
+def foes30(): rows(CAKE, 'gegner', 2300, dict(doily=[('shield', 'shield', 0)]))
+def nibs30(): boss('Nibs', 'nibs', [('she hides', 'hides', 0), ('and looks through', 'peeps', 0), ('startled', 'startled', 0), ('she is sorry', 'sorry', 0), ('one paw down', 'onepaw', 0), ('glad', 'glad', 0)], 2700)
+def shapes30(): shapes_([(n, m) for n, m, _ in CAKE] + [('Nibs', 'nibs')], 'silhouetten')
+def places30(): sheet_of([fight29('cakebridge', of('cakefork')), fight29('cakebridge', of('nibs')), fight29('cakebridge', of('nibs', 'peeps', 0)), fight29('cakebridge', of('nibs', 'sorry', 0))], 'ort')
+
+
 def cut_out(paint, box):
     """What is painted straight onto a still, cut out: once on black and once on white, and the difference says where nothing is."""
     from story_giant import Stage, f32
@@ -109,7 +118,8 @@ def small29():
     small([], [], [(S.prop(B.mat_, 1)[0], 'a mat with a worn edge', 2), (cut_out(nose, (18, 18, 142, 200)), 'a cold nose in the gap', 1), (m(60, 40, duck), 'the doorstop', 3)], 'kleines-2')
 
 
-ACTS = {'29': [galley29, small29, foes29, chair29, doll29, dog29, aunt29, shapes29, fenna, places29, rule29, bosses29, icons29, map29, asleep29]}
+ACTS = {'30': [foes30, nibs30, shapes30, places30],
+    '29': [galley29, small29, foes29, chair29, doll29, dog29, aunt29, shapes29, fenna, places29, rule29, bosses29, icons29, map29, asleep29]}
 STILLS = {'29': 'story_inside'}
 JOBS = {f.__name__: f for q in ACTS.values() for f in q}
 for a_, m_ in STILLS.items(): JOBS |= scenes(m_, a_)
