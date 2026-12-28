@@ -94,6 +94,7 @@ def base():
 
 # The lacquer of the lids and what shows at their edge.
 LIDS = {
+    'queue': ('54402c 84643c b08c50 d4b46c f0d898 fff4cc', BRASS),
     'plot': ('1c4c48 2c7068 449484 6cb8a0 a4dcc0 e0fcec', BRASS),
     'hedge': ('3c3468 54488c 7468ac 9c90cc c4bce8 f0ecff', R('a8a0b4 c8c0cc e4dce0 f4f0ec fffcf8 ffffff')),
     'hall': ('34406c 4c5c8c 6c80ac 94a8c8 c0d0e4 f0f8ff', BRASS),
@@ -395,7 +396,13 @@ def for_it(u, v):
     return '6c5ca4', [(sleeve, '3c3468'), (hand, 'fffcf4'), (hand & (u > 4) & (v > -2), 'd4cce4'), (np.logical_or.reduce([seg(u, v, (x, -.6), (x, 2), .45) for x in (-1.6, 1, 3.4)]), 'b4a8cc'), (cuff, 'fcd468'), (cuff & (v > 8.4), 'd89c3c'), (near, 'fce89c')]
 
 
-STICKERS = {'plot': two_labels, 'hedge': two_necks, 'hall': for_it, 'shelf': moved_out, 'lane': on_the_wire, 'noon': high_noon, 'supper': still_warm, 'post': on_its_way, 'waiting': still_free, 'house': tiptoe, 'fair': top_tent, 'jokes': straight_face, 'picnic': carrier, 'shore': almost_there, 'paint': brushed, 'kitchen': two_loaves, 'crystal': tuned, 'doors': doorway, 'noses': nose, 'july': shade, 'parcel': tentacle, 'mail': asleep, 'freight': barrel, 'square': ruler, 'alley': bucket, 'office': stamped, 'basic': hopper, 'fire': flame, 'wild': paw, 'ritual': bell, 'clockwork': cog, 'neon': bolt, 'shadow': nightcap, 'illusion': mask, 'mesmer': bubble, 'forest': mushroom, 'earth': shovel, 'frost': flake, 'storm': umbrella, '': smile}
+def after_you(u, v):
+    """A hat that lifts itself. Nobody is below it, only politeness."""
+    c, s_ = np.cos(.34), np.sin(.34); a, b = u * c - (v + 3) * s_, u * s_ + (v + 3) * c; crown = (np.abs(a) < 6.4) & (b > -8) & (b < 5); brim = (np.abs(a) < 10.4) & (b >= 4) & (b < 6.8); band = (np.abs(a) < 6.4) & (b > 1) & (b < 4.2); shoes = oval(u, v, -4, 12, 3.2, 1.9) | oval(u, v, 4, 12, 3.2, 1.9)
+    return 'c4e4dc', [(shoes, '3c3468'), (crown | brim, '34607c'), (crown & (a > 3), '4c84a0'), (band, 'fcd468')]
+
+
+STICKERS = {'queue': after_you, 'plot': two_labels, 'hedge': two_necks, 'hall': for_it, 'shelf': moved_out, 'lane': on_the_wire, 'noon': high_noon, 'supper': still_warm, 'post': on_its_way, 'waiting': still_free, 'house': tiptoe, 'fair': top_tent, 'jokes': straight_face, 'picnic': carrier, 'shore': almost_there, 'paint': brushed, 'kitchen': two_loaves, 'crystal': tuned, 'doors': doorway, 'noses': nose, 'july': shade, 'parcel': tentacle, 'mail': asleep, 'freight': barrel, 'square': ruler, 'alley': bucket, 'office': stamped, 'basic': hopper, 'fire': flame, 'wild': paw, 'ritual': bell, 'clockwork': cog, 'neon': bolt, 'shadow': nightcap, 'illusion': mask, 'mesmer': bubble, 'forest': mushroom, 'earth': shovel, 'frost': flake, 'storm': umbrella, '': smile}
 
 
 def lid(name):
