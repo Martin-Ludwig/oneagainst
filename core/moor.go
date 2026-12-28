@@ -68,7 +68,7 @@ func (r *Rope) Feel(b *Bout, m Blow) {
 		b.Once(ropeHeldKey, line)
 		return
 	}
-	r.Rest = Pause(ropeRests)
+	r.Rest = Pause(RopeRests)
 	b.Count(heldKey)
 	b.Once(ropeRestKey, textNobodyPull)
 }

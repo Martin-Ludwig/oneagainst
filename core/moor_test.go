@@ -76,11 +76,11 @@ func TestRopeRestsWithBothEndsHeld(t *testing.T) {
 		t.Fatalf("an end does not stay held over the turn: %+v", rope)
 	}
 	press(r, riva, false) // a heal counts as well
-	if rope.Rest != Pause(ropeRests) || r.Hero.Deeds.Counts[heldKey] != 1 || rope.Pulling() {
+	if rope.Rest != Pause(RopeRests) || r.Hero.Deeds.Counts[heldKey] != 1 || rope.Pulling() {
 		t.Fatalf("%+v", rope)
 	}
 	clock := rope.Turn.Clock
-	if !pull(r, rope, ropeRests-time.Millisecond) || !rope.Left || !rope.Right {
+	if !pull(r, rope, RopeRests-time.Millisecond) || !rope.Left || !rope.Right {
 		t.Error("the rest ends too early")
 	}
 	if pull(r, rope, time.Millisecond) || rope.Rest != 0 || rope.Left || rope.Right {
@@ -101,7 +101,7 @@ func TestRopeKeepsWhatItLoadsWhileItRests(t *testing.T) {
 	press(r, tau, false)
 	press(r, riva, false)
 	hp := r.Hero.HP
-	letPass(r, ropeRests-2*frame)
+	letPass(r, RopeRests-2*frame)
 	if r.Enemy.Bar.Move != jerk || r.Enemy.Bar.Charged != jerk.Time/2 || r.Hero.HP != hp {
 		t.Fatalf("the bar went on to %v, HP %d of %d", r.Enemy.Bar.Charged, r.Hero.HP, hp)
 	}
@@ -204,7 +204,7 @@ func TestRopeTakesMoreWhileItRests(t *testing.T) {
 	for _, slack := range []bool{false, true} {
 		got, _ := lost(t, tau, func(rope *Rope) {
 			rope.Turn.Other = slack
-			rope.Left, rope.Right, rope.Rest = true, true, Pause(ropeRests)
+			rope.Left, rope.Right, rope.Rest = true, true, Pause(RopeRests)
 		})
 		if !near(got, base, 100+ropeOpen) {
 			t.Errorf("slack %v: %d, want 125%% of %d", slack, got, base)
@@ -218,10 +218,10 @@ func TestRopeHoldsNothingWhileItRests(t *testing.T) {
 	press(r, riva, false)
 	press(r, tau, false)
 	press(r, riva, false)
-	if rope.Rest != Pause(ropeRests) || r.Hero.Deeds.Counts[heldKey] != 1 {
+	if rope.Rest != Pause(RopeRests) || r.Hero.Deeds.Counts[heldKey] != 1 {
 		t.Fatalf("%+v", rope)
 	}
-	pull(r, rope, ropeRests)
+	pull(r, rope, RopeRests)
 	if rope.Left || rope.Right {
 		t.Errorf("an end is held afterwards: %+v", rope)
 	}
@@ -253,10 +253,10 @@ func TestRopeSaysEachLineOnce(t *testing.T) {
 	said(textRivaHolds)
 	press(r, tau, false)
 	said(textNobodyPull)
-	pull(r, rope, ropeRests)
+	pull(r, rope, RopeRests)
 	press(r, tau, false)
 	press(r, riva, false)
-	pull(r, rope, ropeRests)
+	pull(r, rope, RopeRests)
 	pull(r, rope, ropeTurns)
 	pull(r, rope, ropeTurns)
 	said("")

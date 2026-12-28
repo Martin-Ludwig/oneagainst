@@ -327,6 +327,12 @@ Dazu gehören Bilder: die Karte (ein Maler wie `art/map_dusk.py`, angemeldet in 
 - **Der Backwettbewerb (`BakingContest`)** kostet niemanden HP: Wer zuerst 24 Zutaten hat, beendet ihn, und gewonnen ist er immer. Besser backen ist eine eigene Challenge.
 - **Gemessen:** Durchschnittliche Spieler gewinnen auf Leicht und Normal alle 60 Läufe, die Bosse dauern 24 bis 44 s (`python3 tools/act.py fair avenue bakery baking`).
 
+**Der neunzehnte Akt (Achtung, verrät ihn):** The Gangway, ein Gebiet auf derselben Karte, ab Rang 27, eine `Sequel`, die mit ihrem Boss endet. Namen, Texte und Zahlen stehen in `core/content_moor.go`, die Regel in `core/moor.go`, das Aussehen in `look_moor.go`.
+
+- **The Mooring Rope (`Rope`)** ist im Wechsel 6 s straff (alles 20 % schneller, aber schwächer) und 6 s schlaff (umgekehrt), für beide Seiten. Ein gedrückter Skill von Tau hält das linke Ende, einer von Riva das rechte. Sind beide gehalten, ruht es 3 s und nimmt 25 % mehr Schaden.
+- **Der Himmel** zeigt, welches Schiff zieht (`scenery.fars`, `display.far`). Die Antwort auf die Frage nach dem Kissen liegt unter `pillow`, ein späterer Akt liest sie.
+- **Gemessen:** Durchschnittliche Spieler gewinnen auf Leicht und Normal alle 60 Läufe, auf dem schweren Weg 56, der Boss dauert 24 s.
+
 **Schlafen:** Gegner der zweiten Welt fallen nicht um, sie schlafen ein (Animation `nap`). Der Night Mayor schläft bei halben HP kurz ein, und ein Treffer mit genug Schaden weckt ihn (`NapHit`, `core/twist.go`).
 
 **Fortschritt einer Welt (seit 0.41.0):** Ist das Finale geschafft, steht auf der Karte unter dem Namen der Welt, wie viel Prozent man hat (`Profile.Completion`). Daneben stehen Achievements und Skills einzeln, wie „3/6“. Die eine Hälfte der Prozente sind die gefundenen Skills der Welt, die andere ihre Achievements, jedes so weit, wie es gekommen ist. Die Challenges zählen dadurch über „Nothing Left“ mit. Es wird abgerundet, 100 % heißt also wirklich alles. Skills mit Effekten aus späteren Welten zählen nicht (`World.lore`), damit eine fertige Welt fertig bleibt.

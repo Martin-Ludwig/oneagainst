@@ -10,7 +10,7 @@ const (
 	ropeWarns = time.Second // before it turns, the ship that pulls next begins to move
 	ropeFast  = 20          // percent that all bars run faster while it is taut, or slower while it is slack
 	ropeSoft  = 20          // percent less damage of both while it is taut, or more while it is slack
-	ropeRests = 3 * time.Second
+	RopeRests = 3 * time.Second
 	ropeOpen  = 25 // percent more damage that it takes meanwhile
 
 	heldKey   = "held_rope"
