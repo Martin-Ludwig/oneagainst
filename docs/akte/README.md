@@ -22,7 +22,7 @@ Alles auf dem eigenen Branch, von frischem `origin/dev`. Aufgabe in `docs/aufgab
 
 | Schritt | Wer | Befehl oder Auftrag | Fertig, wenn |
 |---|---|---|---|
-| 1 Daten | Skript | `A new O name` | „ok keys“ |
+| 1 Daten | Skript | `A new O name`, dann `A art <Branch des Zeichners> <Orte aus auftrag.md>` | „ok keys“, „merged“ |
 | 2 Regeln | Sonnet, eigener Agent | `A brief O regeln` | seine Tests grün |
 | 3 Bilder | Sonnet, eigener Agent, gleichzeitig mit 2 | `A brief O bilder` | `go test .` grün |
 | 4 Anzeige | Sonnet, eigener Agent, nach 2 und 3 | `A brief O anzeige` | Bögen aus `A shots` stimmen |
