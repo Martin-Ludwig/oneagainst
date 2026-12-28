@@ -41,9 +41,11 @@ func (r *Roam) listen(g *Game) {
 	}
 }
 
-// plead gives the trip these chapters.
+// plead gives the trip these chapters. Whoever nobody asked for steps aside for them, as
+// at the start of a real trip.
 func (r *Roam) plead(jobs ...Job) {
 	r.Jobs = jobs
+	r.scatter(rand.New(rand.NewPCG(rand.Uint64(), 0)))
 	r.arrange()
 }
 
