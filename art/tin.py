@@ -95,6 +95,8 @@ def base():
 # The lacquer of the lids and what shows at their edge.
 LIDS = {
     'queue': ('54402c 84643c b08c50 d4b46c f0d898 fff4cc', BRASS),
+    'avenue': ('3c5c84 5c84ac 88b0cc b4d4e0 dcf0f0 fcffff', BRASS),
+    'bakery': ('6c3c40 9c6458 cc9478 ecc09c fce4c4 fffcec', R('3c6468 649c98 a0d4c4 d4f4e4 fcffff ffffff')),
     'plot': ('1c4c48 2c7068 449484 6cb8a0 a4dcc0 e0fcec', BRASS),
     'hedge': ('3c3468 54488c 7468ac 9c90cc c4bce8 f0ecff', R('a8a0b4 c8c0cc e4dce0 f4f0ec fffcf8 ffffff')),
     'hall': ('34406c 4c5c8c 6c80ac 94a8c8 c0d0e4 f0f8ff', BRASS),
@@ -402,7 +404,19 @@ def after_you(u, v):
     return 'c4e4dc', [(shoes, '3c3468'), (crown | brim, '34607c'), (crown & (a > 3), '4c84a0'), (band, 'fcd468')]
 
 
-STICKERS = {'queue': after_you, 'plot': two_labels, 'hedge': two_necks, 'hall': for_it, 'shelf': moved_out, 'lane': on_the_wire, 'noon': high_noon, 'supper': still_warm, 'post': on_its_way, 'waiting': still_free, 'house': tiptoe, 'fair': top_tent, 'jokes': straight_face, 'picnic': carrier, 'shore': almost_there, 'paint': brushed, 'kitchen': two_loaves, 'crystal': tuned, 'doors': doorway, 'noses': nose, 'july': shade, 'parcel': tentacle, 'mail': asleep, 'freight': barrel, 'square': ruler, 'alley': bucket, 'office': stamped, 'basic': hopper, 'fire': flame, 'wild': paw, 'ritual': bell, 'clockwork': cog, 'neon': bolt, 'shadow': nightcap, 'illusion': mask, 'mesmer': bubble, 'forest': mushroom, 'earth': shovel, 'frost': flake, 'storm': umbrella, '': smile}
+def for_everybody(u, v):
+    """A ribbon for everybody. It says one because there are only ones."""
+    a = np.arctan2(v + 2.6, u); r = np.hypot(u, v + 2.6); rim = r < 8 + 1 * np.cos(10 * a); core = r < 5.2; tails = (v > 2) & (v < 13.4) & (np.minimum(np.abs(u - 1 - .42 * v), np.abs(u + 1 + .42 * v)) < 2.4) & (v < 12.6 - np.abs((np.abs(u) - 1 - .42 * v)) * .8 + .8); one = (np.abs(u - .3) < 1) & (np.abs(v + 2.6) < 3.2) | seg(u, v, (-2, -4), (0, -5.4), .8)
+    return 'fce8bc', [(tails, '7c5cb8'), (rim, 'a884dc'), (rim & (np.cos(10 * a) < -.6), '7c5cb8'), (core, 'fffcf4'), (one, '4c3480')]
+
+
+def with_soap(u, v):
+    """A slice of cake. The bubbles belong to the recipe by now."""
+    side = (v > -3) & (v < 9) & (u > -9) & (u < 9); top = (v > -8 + .28 * np.abs(u - 9)) & (v <= -2.4) & (u > -9 - .2 * v) & (u < 9.6); lay = side & (np.abs(v - 3) < 1.1); drip = side & (v < -1 + 1.8 * np.cos(u * 1.3)); berry = oval(u, v, 3, -8.6, 2.7, 2.6); bubbles = oval(u, v, -9, -8, 3, 3) | oval(u, v, 11.4, 2, 2.2, 2.2) | oval(u, v, -4.6, -12, 1.8, 1.8); shine = oval(u, v, -9.8, -9, .9, .9) | oval(u, v, 10.8, 1.2, .7, .7)
+    return '5c9ca4', [(side, 'fcd888'), (lay, 'b494e4'), (drip, 'fffcf8'), (top, 'fffcf8'), (berry, '64285c'), (bubbles, 'd4f8f4'), (shine, 'ffffff')]
+
+
+STICKERS = {'avenue': for_everybody, 'bakery': with_soap, 'queue': after_you, 'plot': two_labels, 'hedge': two_necks, 'hall': for_it, 'shelf': moved_out, 'lane': on_the_wire, 'noon': high_noon, 'supper': still_warm, 'post': on_its_way, 'waiting': still_free, 'house': tiptoe, 'fair': top_tent, 'jokes': straight_face, 'picnic': carrier, 'shore': almost_there, 'paint': brushed, 'kitchen': two_loaves, 'crystal': tuned, 'doors': doorway, 'noses': nose, 'july': shade, 'parcel': tentacle, 'mail': asleep, 'freight': barrel, 'square': ruler, 'alley': bucket, 'office': stamped, 'basic': hopper, 'fire': flame, 'wild': paw, 'ritual': bell, 'clockwork': cog, 'neon': bolt, 'shadow': nightcap, 'illusion': mask, 'mesmer': bubble, 'forest': mushroom, 'earth': shovel, 'frost': flake, 'storm': umbrella, '': smile}
 
 
 def lid(name):

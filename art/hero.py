@@ -2,6 +2,7 @@
 import numpy as np
 import champion, rig
 from rig import OX, OY, SIZE, W, H, R, V, mix, pose
+from clock import drum
 from raster import hexc, ik, lerp, rot, slab
 
 BUILD = dict(leg=10.4, thigh=3.7, shin=3.2, hip=2.9, foot=1.2, torso=15, waist=(4.2, 4.2), chest=(5.4, 6.2), sho=7.0, sho_y=12.6, arm=8.6, upper=3.1, fore=2.5, fist=3.2, stance=1.05, lean=-3, head_x=1.0, head_y=9.4)
@@ -148,6 +149,28 @@ def cane(s, hand, deg):
     s.line(q(8, .5, 1.6), q(21, .5, 1.4), hexc('f0bc88')); return q(4, 0), q(27, 0)
 
 
+def popper(s, hand, deg):
+    """Party Popper: a paper cone with gold bands. He holds it like a dagger, and the paper comes out at the wide end."""
+    c, B = s.c, rot('z', deg); q = lambda x, y=0, z=0: hand + B @ V(x, y, z)
+    c.tube([q(-4), q(-8, -1.6), q(-11, .6)], [.7], 'cord'); R_ = B @ rot('z', -90); [c.hull(q((a + b) / 2), drum((b - a) / 2, 1.6 + .27 * (a + 4), 14, 1.6 + .27 * (b + 4)), m, R=R_, new=a < 0) for a, b, m in ((-4, 3, 'cone'), (3, 6.4, 'trim'), (6.4, 13, 'cone'), (13, 16.4, 'trim'), (16.4, 22, 'cone'))]; c.hull(q(22.4), drum(.5, 6.6, 14), 'mouth', R=R_)
+    for i, (x, y, z) in enumerate(((26, 3, 1), (28, -2, 2), (25, -4.6, -1), (30, 1.4, -2))): c.blob(q(x, y, z), 1.2, ('trim', 'cord', 'cone', 'gum')[i])
+    return q(4), q(27)
+
+
+def rolling(s, hand, deg):
+    """Rolling Pin: from the kitchen in which it had nothing to do for two years. Flour still sticks to it."""
+    c, B = s.c, rot('z', deg); q = lambda x, y=0, z=0: hand + B @ V(x, y, z)
+    c.tube([q(-5), q(6)], [1.7, 1.7], 'wood'); c.blob(q(-6), 2.2, 'wood'); c.tube([q(6.4), q(23)], [4, 4], 'beech'); c.tube([q(23), q(28)], [1.7], 'wood'); c.blob(q(28.6), 2.2, 'wood')
+    [c.blob(q(x, y, 3.4), (1.6, 1.1, .8), 'gum', R=B) for x, y in ((11, 1), (18, -1))]; return q(4), q(27)
+
+
+def tied(s):
+    """A piece of the baker's apron string, tied into the red cloth where it leaves his shoulder. It came out crooked."""
+    c, w = s.c, s.p['wind'] * 2 * np.pi; t = .42; o = s.at((-4.2, 13.6, 2.4)) + V(-23 * t, -4 * t * t + np.sin(w - t * 5.2) * 2.7 * t + 1.5 * np.sin(t * 3.1), 2 * t + 4.4); D = rot('y', -90) @ rot('x', 12) * 1.15; q = lambda x, y, z=0: o + D @ V(z, y, x)
+    for k in (-1, 1): c.tube([q(0, 0, .6), q(2.6 * k, 2.1, 1), q(4.7 * k, 1.0, .6), q(3.8 * k, -1.2, .6), q(0, 0, .6)], [1.05], 'apron', new=True); c.tube([q(.4 * k, -.4, .8), q(2.0 * k, -3.6, 1), q((2.4 if k > 0 else 3.6) * k, -6.6 if k > 0 else -5, .6)], [1.0, .9, 1.1], 'apron', new=False)
+    c.blob(q(0, 0, 1.6), 1.5, 'apron')
+
+
 def ironed(s):
     """The red cloth as the white ship gives it back: washed, starched and folded, it sticks out behind him like a board."""
     c = s.c; o = s.at((-4.2, 13.6, 2.4))
@@ -242,11 +265,12 @@ def dress(s):
     if p.get('patch'):
         s.elbow = ik(s.sh[1], right, s.b['arm'], s.b['arm'], p['elbowR'])[0]; patches(s); p.get('sail') and salted(s, right)
     s.off = left if p.get('bare') else popgun(s, left, p['aim']) if child else pistol(s, left, p['aim']); s.hilt = s.tip = right
-    if not p.get('sheathed'): s.hilt, s.tip = stick(s, right, p['blade'][1]) if child else cane(s, right, p['blade'][1]) if p.get('cane') else fork(s, right, p['blade'][1]) if p.get('fork') else spade(s, right, p['blade'][1]) if p.get('spade') else brush(s, right, p['blade'][1]) if low == 'court' else dagger(s, right, p['blade'][1], p.get('glass'))
+    if not p.get('sheathed'): s.hilt, s.tip = stick(s, right, p['blade'][1]) if child else popper(s, right, p['blade'][1]) if p.get('popper') else rolling(s, right, p['blade'][1]) if p.get('pin') else cane(s, right, p['blade'][1]) if p.get('cane') else fork(s, right, p['blade'][1]) if p.get('fork') else spade(s, right, p['blade'][1]) if p.get('spade') else brush(s, right, p['blade'][1]) if low == 'court' else dagger(s, right, p['blade'][1], p.get('glass'))
     if p.get('patch') and not p.get('sheathed') and not p.get('spade'):                    # it remembers more than it lets on
         B = rot('z', p['blade'][1]); [s.line(right + B @ V(x, 3.0 - .1 * abs(x - 12), .9), right + B @ V(x + .6, 1.8, .9), hexc('20243c')) for x in (10, 15, 19)]; s.line(right + B @ V(4.6, -1.6, .9), right + B @ V(6.6, 1.6, .9), hexc('34b0a8'))
     if low == 'head': c.blob(s.neck + s.T @ V(.2, -.6, 0), (5.6, 2.2, 6.0), 'stripe', R=s.T)
     else: c.blob(s.neck + s.T @ V(.2, -.4, 0), (6.8, 3.0, 7.2), 'scarf', R=s.T); c.blob(s.neck + s.T @ V(1.0, 1.8, 0), (5.8, 2.2, 6.0), 'scarf', R=s.T, new=False)
+    if p.get('apron'): tied(s)
     if low in ('salt', 'court'): c.tube([s.neck + s.T @ V(.2 + 7.2 * np.cos(a), -2.2, 7.5 * np.sin(a)) for a in np.linspace(-1.7, 1.7, 15)], [.9], 'salt')
     h = s.skull(); Hd = s.Hd; w = np.sin(p['wind'] * 2 * np.pi) * .4
     c.blob(h((1.6, .2, 0)), (7.6, 7.4, 7.4), 'skin', R=Hd); c.blob(h((3.4, -3.6, 0)), (5.6, 4.0, 5.8), 'skin', R=Hd, new=False)
@@ -294,6 +318,11 @@ def draw_fork(p): return rig.render(p | WORN | dict(fork=True), BUILD, EVEN, dre
 def draw_glove(p): return rig.render(p | WORN | dict(fork=True, glove=True), BUILD, EVEN, dress)
 # On The Smooth Road he has a walking stick.
 def draw_cane(p): return rig.render(p | WORN | dict(cane=True, glove=True), BUILD, EVEN | {'cane': (R('34182c', '6c3430', 'a05c3c', 'd0905c'), .3, .1)}, dress)
+# Sugarloaf: the popper from the street and the pin from the kitchen, and then the baker ties a bow into the red cloth.
+SUGAR = EVEN | {'cane': (R('34182c', '6c3430', 'a05c3c', 'd0905c'), .3, .1), 'cone': (R('44307c', '7454b8', 'a484e0', 'dcc8fc'), .2, .1), 'mouth': (R('201440', '34205c', '54388c'), 0, 0), 'beech': (R('8c5c3c', 'c8986c', 'f0cc9c', 'fff0cc'), .2, .08), 'apron': (R('a88c6c', 'e4d0a4', 'fff4d4', 'ffffff'), 0, .1)}
+def draw_popper(p, **kw): return rig.render(p | WORN | dict(popper=True, glove=True) | kw, BUILD, SUGAR, dress)
+def draw_pin(p, **kw): return rig.render(p | WORN | dict(pin=True, glove=True) | kw, BUILD, SUGAR, dress)
+def draw_bow(p): return rig.render(p | WORN | dict(cane=True, glove=True, apron=True), BUILD, SUGAR, dress)
 # In the white ship he sits in a bathrobe, his coat hangs on a hook. It is the same one that Riva has, only larger.
 GUEST = EVEN | {'coat': (R('9c98b4', 'ccc8d4', 'f0ece4', 'fffcf4', 'ffffff'), 0, .12), 'lining': (R('b4a8b8', 'e4dcd8', 'fffaf0', 'ffffff'), 0, .2), 'grip': (R('5c5490', '8c80bc', 'c0b4e0', 'ece4fc'), .1, .1)}
 def draw_robe(p): return rig.render(p | dict(long=True, cloth='half', robe=True), BUILD, GUEST, dress)
