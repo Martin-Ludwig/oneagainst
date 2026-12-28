@@ -233,6 +233,7 @@ def dress(s):
         for z in (-1.6, 1.4): c.tube([h((-7, 6, z)), h((-11.4, 6.4, z)), h((-13.6, -1, z)), h((-13, -9 - w * .4, z * .6)), h((-14, -15 + z, z * .4))], [3, 3.4, 3, 2.2, .5], 'hair', new=z < 0)
         c.tube([h((3, 7, 6.6)), h((5.6, 0, 7.8)), h((5, -8.4, 7))], [1.8, 1.5, .4], 'hair'); [c.tube([h((x, y, z)), h((x, y - 1.6, z))], [.9, .6], 'wetdrop') for x, y, z in ((-14, -17 - 2 * w, .4), (5, -10.6, 7))]
     else: c.tube([h((-7, 6, 0)), h((-13, 9.6 + w * .4, 0)), h((-19, 5 + w, 0)), h((-22, -3 + w * 1.8, 0))], [3.6, 5.2, 4.4, .8], 'hair')       # ponytail
+    if p.get('band'): c.tube([h((-9.6 + 1.2 * np.cos(a), 8 + 6 * np.sin(a), 5.8 * np.cos(a))) for a in np.linspace(0, 6.283, 17)], [1.7], 'band')                   # the band of a hat that has been lifted very often
     c.blob(h((-8.6, 7.2, 0)), 3.0, 'teal')
     c.blob(h((1.2, 0, 0)), (8.0, 7.8, 7.8), 'skin', R=Hd); c.blob(h((3.0, -3.6, 0)), (5.4, 4.0, 5.4), 'skin', R=Hd, new=False); c.blob(h((9.0, -1.8, .4)), (1.2, 1.2, 1.3), 'skin', R=Hd, new=False)
     c.blob(h((-1.8, 3.6, 0)), (8.8, 7.6, 8.8), 'hair', R=Hd); c.blob(h((-4.6, -.6, 0)), (4.8, 6.0, 7.6), 'hair', R=Hd, new=False)
@@ -256,6 +257,7 @@ ROBE = HOUSE | {'terry': (R('9c98b4', 'ccc8d4', 'f0ece4', 'fffcf4', 'ffffff'), 0
 DAMP = {'hair': (R('4c2414', '7c4c1c', 'b07c30', 'dcac50', 'f8e0a0'), .8, .02)}
 def draw_molted(p): return rig.render(p | dict(vest=True, cave=True, hills=True, parcelled=True, molted=True), BUILD, MOLT | (DAMP if p.get('wet') else {}), dress)
 def draw_robe(p): return rig.render(p | dict(vest=True, parcelled=True, robe=True), BUILD, ROBE, dress)      # a guest of the white ship, and her own patches are safe below
+def draw_band(p): return rig.render(p | dict(vest=True, parcelled=True, robe=True, band=True), BUILD, ROBE | {'band': (R('44307c', '7454b8', 'a484e0', 'dcc8fc'), .2, .1)}, dress)      # after the queue: her ponytail wears the hatband
 def draw_house(p): return rig.render(p | dict(vest=True, cave=True, hills=True, parcelled=True, slippers=True), BUILD, HOUSE | (DAMP if p.get('wet') else {}), dress)      # she only wanted to see the sea
 # For Yesterday: the arm and the mask are cardboard and string, and the chain is made of paper.
 CHILD = BUILD | dict(leg=6.6, thigh=3.5, shin=3.0, hip=2.8, foot=1.05, torso=10.4, waist=(4.1, 4.1), chest=(4.6, 4.8), sho=5.4, sho_y=8.6, arm=6.4, upper=2.7, fore=2.4, fist=2.6, stance=.84, lean=1, head_x=1.0, head_y=8.2, size=.84)

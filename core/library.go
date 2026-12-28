@@ -67,6 +67,7 @@ type EnemyKind struct {
 	shares    bool        // for a boss: two of them wear one sweater, see Sweater
 	votes     bool        // for a boss: she waits for a no, see Votes
 	nods      bool        // for a boss: he agrees with everything he knows, see Nodder
+	insists   bool        // for a boss: he lets everybody go first, see Manners
 	answer    *Skill      // for a boss: what it answers a big move of the hero with, unless it loads one itself
 }
 

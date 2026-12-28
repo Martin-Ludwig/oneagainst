@@ -989,6 +989,15 @@
    "supplies": 9,
    "newVocabulary": [],
    "why": "Sechzehnter Akt: nur Daten."
+  },
+  {
+   "step": 40,
+   "set": "pass",
+   "rank": 25,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Siebzehnter Akt: nur Daten."
   }
  ],
  "sets": [
@@ -4230,6 +4239,102 @@
     ],
     "look": "Eine Gans am Pult mit einem Glöckchen",
     "trick": "Während der Abstimmung perfekt treffen gilt als Nein, drei davon machen sie sprachlos"
+   }
+  },
+  {
+   "id": "pass",
+   "name": "Queue",
+   "playstyle": "Höflich warten und dann im richtigen Moment vordrängeln.",
+   "palette": [
+    "#D8B45C",
+    "#FFF8E0",
+    "#4C8C94",
+    "#28243C"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "queue_rope",
+      "queue_push"
+     ],
+     "text": "Die Kordel bremst, das Vordrängeln trifft den Langsamen"
+    },
+    {
+     "skills": [
+      "hedge_fence",
+      "queue_push"
+     ],
+     "text": "Auch der Zaun bremst"
+    },
+    {
+     "skills": [
+      "queue_tip",
+      "queue_turn"
+     ],
+     "text": "Nach dem Hut kommt der Einwurf schneller"
+    }
+   ],
+   "area": {
+    "id": "long_queue",
+    "name": "The Long Queue",
+    "look": "Eine Passstraße, auf der alle in einer Reihe wohnen und warten."
+   },
+   "enemies": [
+    {
+     "id": "hat_tipper",
+     "name": "Hat Tipper",
+     "hp": 115,
+     "power": 29,
+     "pauseMs": 450,
+     "skills": [
+      "basic_jab",
+      "basic_guard"
+     ],
+     "look": "Ein Hut, der sich selbst zieht, niemand ist darunter",
+     "trick": "Schnell, mit Schild"
+    },
+    {
+     "id": "folding_chair",
+     "name": "Folding Chair",
+     "hp": 140,
+     "power": 27,
+     "pauseMs": 650,
+     "skills": [
+      "basic_blade",
+      "basic_heavy"
+     ],
+     "look": "Ein Klappstuhl, der sich anbietet und es sich anders überlegt",
+     "trick": "Holt weit aus"
+    },
+    {
+     "id": "queue_tag",
+     "name": "Price Tag",
+     "hp": 120,
+     "power": 27,
+     "pauseMs": 500,
+     "skills": [
+      "basic_jab",
+      "basic_kick"
+     ],
+     "look": "Ein Preisschild an einer Schnur, das Plätze ganz hinten verkauft",
+     "trick": "Unterbricht"
+    }
+   ],
+   "guests": [
+    "ticket_man"
+   ],
+   "boss": {
+    "id": "doorman_away",
+    "name": "The Doorman",
+    "hp": 340,
+    "power": 42,
+    "pauseMs": 450,
+    "skills": [
+     "basic_jab",
+     "basic_heavy"
+    ],
+    "look": "Der Türsteher aus Midnight im Urlaub, mit Sonnenhut",
+    "trick": "Wartet nach jedem Zug, bis der Spieler einen Skill benutzt. Wer in die zweite Hälfte seines großen Zugs trifft, drängelt sich vor"
    }
   }
  ],
@@ -15529,6 +15634,293 @@
      "follow": null,
      "impact": "Zwei Hände gehen hoch und kommen mit.",
      "icon": "Two raised hands with striped cuffs."
+    }
+   ]
+  },
+  {
+   "id": "queue_stick",
+   "set": "pass",
+   "name": "Walking Stick",
+   "slot": "auto",
+   "text": "Taps twice for 4, then pokes for 13.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Walking Stick",
+     "chargeMs": 350,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 4
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein Spazierstock tippt kurz an.",
+     "icon": "A wooden walking stick with a round handle."
+    },
+    {
+     "name": "Second Tap",
+     "chargeMs": 350,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 4
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Der Stock tippt gleich noch einmal.",
+     "icon": "The walking stick beside two small marks."
+    },
+    {
+     "name": "Firm Poke",
+     "chargeMs": 850,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 13
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Der Stock schiebt den Gegner einen Schritt weiter.",
+     "icon": "The walking stick pushing forward."
+    }
+   ]
+  },
+  {
+   "id": "queue_after",
+   "set": "pass",
+   "name": "After You",
+   "slot": "heal",
+   "text": "Heal 29.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "After You",
+     "chargeMs": 800,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 29
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 12
+       }
+      ],
+      "text": "A hit does 12 more."
+     },
+     "impact": "Eine Hand im weißen Handschuh weist nach vorn.",
+     "icon": "A gloved hand showing the way."
+    }
+   ]
+  },
+  {
+   "id": "queue_tip",
+   "set": "pass",
+   "name": "Hat Tip",
+   "slot": "heal",
+   "text": "Heal 18 and shake off one debuff.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Hat Tip",
+     "chargeMs": 500,
+     "energy": -1,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 18
+      },
+      {
+       "do": "cleanse",
+       "amount": 1
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "haste",
+        "amount": 4,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Haste for 4 seconds."
+     },
+     "impact": "Ein Hut hebt sich kurz und setzt sich wieder.",
+     "icon": "A hat lifted by two fingers."
+    }
+   ]
+  },
+  {
+   "id": "queue_push",
+   "set": "pass",
+   "name": "Push In",
+   "slot": "free",
+   "text": "Hit for 31.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Push In",
+     "chargeMs": 900,
+     "energy": -5,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 31
+      }
+     ],
+     "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "slow",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 10
+       }
+      ],
+      "text": "A slowed foe takes 10 more."
+     },
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "A hit does 8 more."
+     },
+     "impact": "Eine Schulter schiebt sich vor alle anderen.",
+     "icon": "A shoulder pushing into a row of people."
+    }
+   ]
+  },
+  {
+   "id": "queue_rope",
+   "set": "pass",
+   "name": "Velvet Rope",
+   "slot": "free",
+   "text": "Shield 20.",
+   "passive": null,
+   "lasting": {
+    "trigger": "interval",
+    "seconds": 6,
+    "if": null,
+    "effects": [
+     {
+      "do": "apply",
+      "status": "slow",
+      "amount": 2,
+      "to": "foe"
+     }
+    ],
+    "text": "The foe is slowed for 2 seconds every 6 seconds."
+   },
+   "cooldown": 10,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Velvet Rope",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 20,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Eine Kordel spannt sich zwischen zwei Pfosten.",
+     "icon": "A thick rope between two brass posts."
+    }
+   ]
+  },
+  {
+   "id": "queue_turn",
+   "set": "pass",
+   "name": "Wait Your Turn",
+   "slot": "free",
+   "text": "Interrupts and hits for 20.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 8,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Wait Your Turn",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 20
+      },
+      {
+       "do": "interrupt"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 9,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 9."
+     },
+     "impact": "Eine Hand hält alles auf, ein Schuh tippt auf den Boden.",
+     "icon": "A raised palm above a polished shoe."
     }
    ]
   }

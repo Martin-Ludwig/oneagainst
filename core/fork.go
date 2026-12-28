@@ -34,6 +34,7 @@ type Forks struct {
 	Before []int     // these fights
 	Names  [2]string // of the usual road and of the harder one
 	Line   string    // that is said at the first one
+	Lines  []string  // or one for each of them, in every run
 }
 
 // Road is one way to go on, with the foe who waits there.
@@ -56,7 +57,8 @@ func (r *Road) points() int {
 type Fork struct {
 	Roads [2]Road // the cleared one and the drifted one
 	Age   time.Duration
-	First bool // those of the area still have to be explained
+	First bool   // those of the area still have to be explained
+	Line  string // what somebody says about it, maybe nothing
 }
 
 // roadless is what is selected as long as no road is: no button at all.
@@ -93,6 +95,12 @@ func (r *Run) next() {
 	r.Fork = &Fork{
 		Roads: [2]Road{{Foe: cleared}, {Foe: drifted.grown(driftedHP, driftedPower), Drifted: true, Parcel: r.parcels[i%len(r.parcels)]}},
 		First: !r.game.Profile.has(forkKey + "/" + r.Area.ID),
+	}
+	switch forks := &r.Area.Forks; {
+	case len(forks.Lines) > 0:
+		r.Fork.Line = forks.Lines[i]
+	case r.Fork.First:
+		r.Fork.Line = forks.Line
 	}
 	if r.held = r.Selected; r.held >= r.Skills { // the corners
 		r.held = 0

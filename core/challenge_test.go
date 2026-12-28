@@ -300,6 +300,8 @@ func TestChallengesAreFair(t *testing.T) {
 		{"hedge", "time", defaultLoadout, nil, 5},
 		{"hall", "perfects", defaultLoadout, nil, 5},
 		{"hall", "healthy", defaultLoadout, nil, 5},
+		{"pass", "perfects", defaultLoadout, nil, 5},
+		{"pass", "healthy", defaultLoadout, nil, 5},
 	} {
 		t.Run(c.area+"/"+c.key, func(t *testing.T) {
 			t.Parallel()

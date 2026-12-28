@@ -24,7 +24,7 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	view.still, view.nap = r.Paused, r.Enemy.Asleep > 0 || r.Enemy.Dozes > 0 || r.Hall != nil && r.Hall.Tired
 	view.freed = g.Profile.Beaten(r.Area.Set)
 	view.form, view.pose = formOf(r), poseOf(r)
-	view.boss = r.Enemy.Boss
+	view.boss, view.fight = r.Enemy.Boss, r.Stage
 	view.nodder, view.voting = r.Enemy.Nodder, r.Enemy.Voting()
 	view.flows(r)
 	view.soured(r.Enemy.Temper)
@@ -148,6 +148,9 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 			h.trail(stages, stage, 320, 28, 22, show)
 			if n := r.Floor(); n > 0 {
 				h.text(fmt.Sprintf(core.TextFloor, n), 200, 21, 2, 1, with(ivory, show)) // before the way to the boss
+			}
+			if r.Area.Counts && !r.Passes() {
+				h.text(core.PlaceInLine(stages-stage+1), 200, 21, 2, 1, with(ivory, show))
 			}
 			if r.Time > 0 { // for the challenges against the clock
 				h.text(core.Clock(r.Time), 578, 18, 3, 1, with(ivory, show))
@@ -312,6 +315,7 @@ func (h *hud) duel(view *scene, hero, foe *core.Fighter, overtime int, names boo
 		h.ruling(hero.Stamps)
 		h.counter(d, hero)
 		h.applause(d, hero, foe)
+		h.queued(d, foe)
 		h.intent(d, foe, hero)
 		h.health(foe, foeX)
 		h.clothed(foe.Hem)
