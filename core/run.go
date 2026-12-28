@@ -1,6 +1,9 @@
 package core
 
-import "time"
+import (
+	"slices"
+	"time"
+)
 
 // Outcome says whether a run is still going.
 type Outcome int
@@ -336,8 +339,8 @@ func (r *Run) flee() {
 }
 
 // leave goes back to the area, where the next try is one press away. After the
-// first victory over the boss it is the map, where the story goes on. What the run
-// brought is shown first.
+// first victory over the boss it is the map, where the story goes on, and so it is once
+// the run has opened the way to somewhere else. What the run brought is shown first.
 func (r *Run) leave() {
 	if r.venture != nil {
 		r.venture.over(r)
@@ -347,7 +350,7 @@ func (r *Run) leave() {
 	g := r.game
 	g.save() // quests and challenges count what was done in a fight that was given up
 	area := func() {
-		if r.first {
+		if r.first || g.onward(r.Area) {
 			g.showMap(r.Area.ID)
 			if towns := g.Profile.opened(r.Area); towns != "" {
 				g.tell(towns)
@@ -623,6 +626,9 @@ func (r *Run) cleared() {
 	points := r.Level - 1
 	xp := r.health / max(r.Area.Stages, fullRun)
 	p := &r.game.Profile
+	if !p.beaten(r.Area.ID) && slices.ContainsFunc(Worlds, func(w World) bool { return w.After == r.Area.ID && p.Rank < w.Rank }) {
+		xp += finaleXP
+	}
 	r.game.lost = 0
 	p.ended(true)
 	if r.Area.Scoutable() {

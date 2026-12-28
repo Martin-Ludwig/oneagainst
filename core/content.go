@@ -357,10 +357,10 @@ const (
 	rankXPBase         = 65 // one good run
 	rankXPPerRank      = 125
 	rankXPLater        = 300 // from the last rank of the first world on, about four runs
-	lastGreenRank      = 5
 	questXP            = 30  // rank experience for a quest on the board
 	hostXP             = 60  // for one that opens an area
 	chestXP            = 250 // for the chest of the free roam
+	finaleXP           = 300 // for the first victory in a finale if the world after it needs a higher rank: nobody should have to wait right after it
 )
 
 // How long a gem rests after it worked.
@@ -781,7 +781,7 @@ var Improvements = []Improvement{
 // Quests are what the people of the village ask for, one after the other. Those of
 // a shut area are left out until the next round.
 var Quests = []Quest{
-	{"hat", "Miller", "They ate my Sunday hat.", beatFoes(10, "basic"), Reward{Gold: 30, Scrap: 1}, []string{"Miller: I put my Sunday hat down on the grass, and they ate it. Slowly. The ribbon went last."}, nil},
+	{"hat", "Miller", "They ate my Sunday hat.", beatFoes(8, "basic"), Reward{Gold: 30, Scrap: 1}, []string{"Miller: I put my Sunday hat down on the grass, and they ate it. Slowly. The ribbon went last."}, nil},
 	{"clean", "Lookout", "Finish cleanly, I'm watching.", finishPerfect(15), Reward{Scrap: 3}, []string{
 		"Lookout: From up here I see every swing, and yours wobble.",
 		"Lookout: Try to finish right on the golden end. I'm watching, and I'm writing it down.",
@@ -3279,7 +3279,7 @@ var Worlds = []World{
 			"Harbour Master: There are thieves on my roof. They don't take anything, they just can't sleep.",
 			"Harbour Master: Would you put them to bed for me? Be gentle, they're my guests now.",
 		}, []string{"Harbour Master: All eleven of them are asleep in my hammock. I won't charge them for tonight."}},
-		{"laughter", "Harbour Master", "Ask the fair who stole my bell.", beatFoes(30, "illusion"), Reward{Gold: 120, Supplies: 4}, []string{
+		{"laughter", "Harbour Master", "Ask the fair who stole my bell.", beatFoes(24, "illusion"), Reward{Gold: 120, Supplies: 4}, []string{
 			"Harbour Master: The sound's gone out of my bell. Somebody took it while the bell was hanging there.",
 			"Harbour Master: The fair's open all evening, and they see everybody who goes by. Could you ask there?",
 		}, []string{"Harbour Master: The children drew a lady in slippers. I know those slippers, she lives at the opera."}},
@@ -3301,7 +3301,7 @@ var Worlds = []World{
 		{Key: "challenges", Name: "Wide Awake", Text: "Finish every challenge of this world", count: challengesDone},
 	}},
 	{ID: "low", Name: "Low Tide", Areas: slices.Concat(lowAreas, shelfAreas), Finale: bathTime, Spots: lowSpots, After: "hush", Rank: 8, Arrival: lowArrival, Meeting: bathMeeting, Ending: bathEnding, Table: "supper", Blanket: Slide{Key: "beam", Lines: []string{"Keeper: Just checking that you're home."}}, Tides: true, Host: append(Tale{
-		{"nets", "Keeper", "Count the puddles in the forest for me.", beatFoes(30, "forest"), Reward{Gold: 120, Supplies: 4}, []string{
+		{"nets", "Keeper", "Count the puddles in the forest for me.", beatFoes(20, "forest"), Reward{Gold: 120, Supplies: 4}, []string{
 			"Keeper: There's a forest now where I used to fish. There must be a few puddles left in it.",
 			"Keeper: Count them for me, will you? I'd go myself, but I'd only stand there.",
 		}, []string{"Keeper: No puddles, just nine nets full of birds. Well, at least the nets still work."}},
@@ -3309,7 +3309,7 @@ var Worlds = []World{
 			"Keeper: The Quarry King's been digging down there since Monday. At high tide he can't hear a thing.",
 			"Keeper: Knock hard at low tide and tell him dinner's ready. We're having potatoes.",
 		}, []string{"Keeper: He did come up. He looked at his plate for a long time, and then he asked me what dinner is."}},
-		{"ferry", "Keeper", "My ferry is stuck in the ice, see how she is.", beatFoes(30, "frost"), Reward{Gold: 160, Supplies: 5}, []string{
+		{"ferry", "Keeper", "My ferry is stuck in the ice, see how she is.", beatFoes(24, "frost"), Reward{Gold: 160, Supplies: 5}, []string{
 			"Keeper: We used to have a ferry. She sailed on Sundays, with a band. I still wave at two o'clock.",
 			"Keeper: She's stuck in the ice now. Could you go and see how she is?",
 		}, []string{"Keeper: There isn't a scratch on her? And she still remembers the band? Does she remember me?"}},
