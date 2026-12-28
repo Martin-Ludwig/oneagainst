@@ -3,7 +3,7 @@ from mountain import *
 
 W, H, OX, OY = SIZE = (290, 205, 154, 14)
 MATS = HUSH
-REST = BASE | dict(lean=0, la=(-34, 42), lb=(33, 40), tilt=0., spread=0., fly=0., worry=1., shake=0., rug=1., snowy=0.)
+REST = BASE | dict(bare=0, lean=0, la=(-34, 42), lb=(33, 40), tilt=0., spread=0., fly=0., worry=1., shake=0., rug=1., snowy=0.)
 
 
 def quilt(c, h, x0, x1, y0, y1, zf):
@@ -30,11 +30,12 @@ def draw(p):
     for s in (-1, 1): c.blob(h(17 * s, 5, 7), (13, 6, 13), 'bearf'); [c.mark(h(17 * s - 5 + 4 * i, 3 + u, 20), -2, 5) for i in range(4) for u in (0, .6)]
     # a coat like a bedspread: it hangs down straight, so that she is a door
     P = lambda y: 37 + 3 * np.sin(y * .03) - 7 * max(0, (y - 74) / 26) ** 2
-    c.new(); [c.blob(h(0, y, 0), (P(y), 13, 24 - .07 * y), 'teal', R=T, new=False) for y in np.arange(21, 90, 3)]
-    c.tube([h(x, 11, 24 * np.sqrt(max(0, 1 - (x / 39.5) ** 2))) for x in np.linspace(-39, 39, 27)], [4.4], 'bearf')                                        # a hem of fur
-    zf = lambda x, y: (24 - .07 * y) * np.sqrt(max(0, 1 - (x / (P(y) + .1)) ** 2)); quilt(c, h, lambda y: -P(y) * .97, lambda y: P(y) * .97, 16, 92, zf)
-    c.tube([h(1, y, zf(1, y) + 1) for y in np.arange(16, 86, 4)], [2.2], 'bearf'); [c.blob(h(7, y, zf(7, y) + 1.4), (2.8, 2.8, 1.6), 'gold', R=T) for y in (28, 46, 64)]
-    c.hull(h(-19, 34, zf(-19, 34) + .6), slab(9, 8, 1.4, 1), 'plum', R=T); c.tube([h(-22, 41, zf(-22, 41) + 2), h(-23, 48, zf(-23, 48) + 2)], [2.6], 'creamw')                            # in the pocket is always one more tissue
+    bare = p['bare']; c.new(); [c.blob(h(0, y, 0), (P(y) - 5 * bare, 13, 24 - .07 * y), 'bearf' if bare else 'teal', R=T, new=False) for y in np.arange(21, 90, 3)]
+    if bare: [shag(c, h(0, y, 0), T, (P(y) - 6, 9, 22 - .07 * y), 'bearf', 11, 5, 5, (-2.9, -.2)) for y in (26, 46, 66)]                         # she has left without it
+    else: c.tube([h(x, 11, 24 * np.sqrt(max(0, 1 - (x / 39.5) ** 2))) for x in np.linspace(-39, 39, 27)], [4.4], 'bearf')                                        # a hem of fur
+    zf = lambda x, y: (24 - .07 * y) * np.sqrt(max(0, 1 - (x / (P(y) + .1)) ** 2)); bare or quilt(c, h, lambda y: -P(y) * .97, lambda y: P(y) * .97, 16, 92, zf)
+    if not bare: c.tube([h(1, y, zf(1, y) + 1) for y in np.arange(16, 86, 4)], [2.2], 'bearf'); [c.blob(h(7, y, zf(7, y) + 1.4), (2.8, 2.8, 1.6), 'gold', R=T) for y in (28, 46, 64)]
+    if not bare: c.hull(h(-19, 34, zf(-19, 34) + .6), slab(9, 8, 1.4, 1), 'plum', R=T); c.tube([h(-22, 41, zf(-22, 41) + 2), h(-23, 48, zf(-23, 48) + 2)], [2.6], 'creamw')                            # in the pocket is always one more tissue
     if p['rug'] > 0 and not p['spread'] and not p['fly']:                                   # the next blanket lies over her arm
         r = h(p['lb'][0] * .92, p['lb'][1] + 3, 26); blanket(c, r, T, 10, 30)
     # her head sits on the shawl, small and round, with two small ears
@@ -45,7 +46,7 @@ def draw(p):
     look(c, lambda x, y: k(x, 6 + y, 16), 9, p['eyes'], (2.2, 3), worry=p['worry'], lid=.22)
     c.tube([h(x, 89 - 6 * np.cos(x * .055), 25 * np.sqrt(max(0, 1 - (x / 36) ** 2)) + 2) for x in np.linspace(-34, 34, 23)], [7.4], 'plum'); c.tube([h(-6, 84, 28), h(-11, 74, 30), h(-14, 63, 29)], [4.6, 5.4, 5], 'plum'); c.blob(h(-5, 85, 31), 4.6, 'plum')
     def arm(e, s, z):
-        a = h(31 * s, 80, 4); b = g(e[0], e[1], z); m = lerp(a, b, .5) + G @ np.array([7 * s, -6, 5]); c.tube(bezier([a, m, m, b], 11), [12.4, 12, 10.4], 'teal'); d = b - m; d = d / (np.linalg.norm(d) + 1e-6); c.tube([b - d * 1, b + d * 1.4], [11.4], 'bearf'); c.blob(b + d * 7, (10, 9, 8.4), 'bearf', new=False); [c.tube([b + d * 14 + G @ np.array([3.4 * i, 1.4 - abs(i), 5]), b + d * 17 + G @ np.array([3.6 * i, -abs(i), 5])], [1.3, .5], 'nose') for i in (-1, 0, 1)]
+        a = h(31 * s, 80, 4); b = g(e[0], e[1], z); m = lerp(a, b, .5) + G @ np.array([7 * s, -6, 5]); c.tube(bezier([a, m, m, b], 11), [12.4, 12, 10.4], 'bearf' if bare else 'teal'); d = b - m; d = d / (np.linalg.norm(d) + 1e-6); c.tube([b - d * 1, b + d * 1.4], [11.4], 'bearf'); c.blob(b + d * 7, (10, 9, 8.4), 'bearf', new=False); [c.tube([b + d * 14 + G @ np.array([3.4 * i, 1.4 - abs(i), 5]), b + d * 17 + G @ np.array([3.6 * i, -abs(i), 5])], [1.3, .5], 'nose') for i in (-1, 0, 1)]
         return b + d * 7
     B = arm(p['lb'], 1, 22); A = arm(p['la'], -1, 25)
     if p['spread'] > 0: m = lerp(A, B, .5) + G @ np.array([0, 6, 9]); blanket(c, m, G, np.linalg.norm((A - B) @ G[:, :2]) / 2 + 3, 62 * p['spread'], .6)
@@ -64,4 +65,6 @@ def frames():
     F['snowed'] = [REST | dict(snowy=.1, eyes='shut', tilt=3), REST | dict(snowy=.12, eyes='open', tilt=-2)]
     F['shake'] = [REST | dict(snowy=u, shake=1., phase=u * .7, eyes='shut', tilt=9 * (-1) ** i, rug=0., la=(-44, 54), lb=(42, 54)) for i, u in enumerate((.32, .5, .72, .95))]
     F['kind'] = [REST | dict(worry=0., eyes='glad', la=(-24, 58), lb=(33, 40), tilt=4 * u) for u in (.4, 1.)]
-    F['lean'] = [REST | dict(lean=-7, la=(-44, 52), lb=(44, 52), rug=0., tilt=6, worry=.6, eyes='shut', phase=i / 4) for i in range(2)]; return F
+    F['lean'] = [REST | dict(lean=-7, la=(-44, 52), lb=(44, 52), rug=0., tilt=6, worry=.6, eyes='shut', phase=i / 4) for i in range(2)]
+    # both paws hold a door shut, or she lifts one because she feels a draught
+    F['hold'] = [REST | no | dict(lean=9 + 4 * i, la=(-62, 84), lb=(-40, 60), worry=1., pos=(4 - 3 * i, 0, 0), tilt=4 * i) for i in range(2)]; F['paw'] = [REST | no | dict(la=(-40, 92), worry=1.)]; return F

@@ -7,6 +7,7 @@ import map as green, ship
 from clock import disc, drum
 from map import LAND, MATS, W, Map, canvas, curve, done as cut, rgb
 from map_even import shrunk
+from minihopper import sits
 from raster import Canvas, bezier, crag, hexc, rot, slab
 from scene import noise
 
@@ -73,7 +74,7 @@ def house(seed, s=1., lit=True, church=False):
     return cut(c)
 
 
-def hopper(): c = canvas(18, 20, 10); c.blob((0, 3, 0), (2.6, 2.6, 2.4), 't leaf'); [c.blob((d, 6, 1), 1.2, 't leaf') for d in (-1.4, 1.4)]; c.hull((5, 1.6, 1), slab(2, 1.6, 1), 't case'); return cut(c)
+def hopper(): c = canvas(24, 26, 10); sits(c, lambda x, y, z: np.array([x, y, z], float), .62, 't leaf', 't wood', 't case', slab); return cut(c)
 
 
 def road(a, b): p = [PLACES[a]]; k = WAY[WAY.index(a):WAY.index(b) + 1]; [p.extend(BEND.get(q, []) + [PLACES[q[1]]]) for q in zip(k, k[1:])]; return p
@@ -107,7 +108,7 @@ def paint(open_way=True, step=1):
     if step > 1: T += [(226, 162, car(), .3), (263, 146, car(yaw=-30), .3), (298, 126, car(True, yaw=-40), .3), (262, 174, sign_(), .3)]
     T += [(256, 108, lantern(1.1), .3)] if step > 1 else []
     boats = [(204, 84, 't teal', 24, .8), (232, 80, 't plum', -20, .7), (250, 94, 't gold', 30, .75), (218, 98, 't teal', -16, .95), (190, 94, 't plum', 26, .8)]; T += [(x, y, boat(c, step > 2, a, k), .2) for x, y, c, a, k in boats]
-    if step > 2: T += [(236, 92, hopper(), .2)]
+    if step > 2: T += [(228, 96, hopper(), .2)]
     homes = [(96, 78, 0, .7), (112, 72, 1, .75), (128, 84, 2, .95), (146, 76, 3, .8), (108, 88, 3, .85), (146, 92, 5, .9), (90, 90, 6, .8), (162, 86, 4, .7)]; T += [(x, y, house(i, k, step > 3, i == 2), .3) for x, y, i, k in homes]
     T += [(x, y, fir(i, k), .3) for i, (x, y, k) in enumerate(((8, 146, .9), (46, 146, .8), (60, 152, .7), (92, 156, .8), (52, 194, .8), (126, 192, 1.), (96, 194, .8), (182, 194, .8), (222, 190, .9), (244, 194, 1.), (306, 186, .9), (290, 194, .8), (276, 184, .7), (184, 138, .8), (196, 144, .7), (170, 134, .6), (306, 104, .7), (286, 86, .6), (298, 82, .7), (274, 78, .5), (52, 96, .7), (36, 104, .8), (14, 100, .7), (68, 108, .7), (24, 122, .8), (60, 126, .6), (120, 122, .7), (134, 126, .8), (202, 62, .5), (228, 66, .5))) if not (step == 5 and (x, y) == (14, 100))]
     T += [(x, y, boulder(i, k), .3) for i, (x, y, k) in enumerate(((84, 134, .7), (232, 132, .6), (150, 188, .6), (310, 164, .7), (44, 116, .5), (218, 124, .5)))]

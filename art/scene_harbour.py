@@ -5,6 +5,7 @@ lamps_far_1 is the same harbour from the second visit on: in the boat in front t
 import sys
 import numpy as np
 import scene_low as low
+from minihopper import sits, small
 from clock import drum
 from harbour import HARBOUR
 from oldtusk import cup_
@@ -54,19 +55,19 @@ def far_lamps(second=False):
     r = np.random.default_rng(4)
     for i, (x, y, k) in enumerate(((40, 178, .5), (96, 174, .42), (170, 180, .55), (244, 175, .44), (306, 181, .56), (372, 175, .44), (436, 181, .55), (508, 175, .42), (590, 180, .54), (660, 176, .46), (76, 196, .8), (200, 199, .84), (330, 197, .8), (630, 199, .86))): rowing(img, x, y, k, *(('2c4c70', '5c84a8'), ('4c3868', '806ca0'), ('5c4048', 'a07868'), ('24545c', '58949c'))[i % 4], True, 1 if i % 3 else -1)
     # in one of them sits somebody small and minds the lamp
-    x, y = 214, 189; [img.__setitem__(np.hypot((XX - x - dx) / a, (YY - y - dy) / b) < 1, C(c)) for dx, dy, a, b, c in ((0, 0, 5, 4.6, '3c8c54'), (0, -5, 4.4, 3.4, '5cb064'), (-2.2, -8, 1.8, 1.8, '5cb064'), (2.2, -8, 1.8, 1.8, '5cb064'))]; box(img, x + 5, y - 1, x + 11, y + 3, 'f0e4c8')
+    small(img, XX, YY, C, 214, 197, 2)
     rowing(img, *EMPTY, '34486c', '6c88b4', second); finish(img, 'lamps', .55, .12)
     return img
 
 
 # ---------------------------------------------------------------- what stands there
 
-def skiff(seed=1, frog=False):
+def skiff(seed=1, who=False):
     """A boat on the ice, seen from near, and in it a lantern on a pole."""
     def paint(c):
         c.new(); [c.blob((30 * t, 9 + 7 * abs(t) ** 3, 0), (6, 9, 13 * (1 - abs(t) ** 2.4) ** .5 + 1), ('teal', 'plum', 'livery')[seed % 3], new=False) for t in np.linspace(-1, 1, 15)]; c.tube([(33 * t, 17.4 + 7.6 * abs(t) ** 3, 13 * (1 - abs(t) ** 2.4) ** .5 + 1.4) for t in np.linspace(-1, 1, 17)], [1.8], 'planks'); c.hull((4, 17, 0), slab(4, 1.2, 13), 'planks')
         c.blob((0, 1, 6), (37, 3, 15), 'snowm'); c.tube([(-12, 10, 0), (-12, 54, 0), (-3, 56, 0)], [1.6], 'planks2'); c.hull((-3, 47, 0), drum(5, 4.6, 14), 'glowy'); c.hull((-3, 53, 0), drum(1.4, 5.4, 14, 2), 'gold'); c.hull((-3, 41.4, 0), drum(1.2, 5.4, 14), 'gold')
-        if frog: c.blob((14, 22, 3), (6.4, 6, 6), 'leaf'); c.blob((13, 30, 4), (6, 4.6, 5), 'leaf'); [(c.blob((13 + d, 34, 6), 2.2, 'leaf'), c.dot((12.6 + d, 34, 9), 2, 2, (24, 20, 40))) for d in (-3.4, 3.4)]; c.hull((24, 20, 4), slab(4, 3, 3, .6), 'whisk')
+        if who: sits(c, lambda x, y, z: np.array([13 + x, 18 + y, 4 + z], float), 1.25, case='whisk', slab=slab)
     return 84, 66, 24, 10, paint, None
 
 

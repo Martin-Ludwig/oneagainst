@@ -12,7 +12,7 @@ Writes assets/chart.png and chartart.go. Like on the maps a pixel is two of the 
 import os, sys
 import numpy as np
 from PIL import Image
-import acts, build, map as green, map_august as august, map_bay as bay_map, map_depot as depot, map_even as evenly, map_dusk as dusk, map_guffaw as fair, map_low as low, map_peak as peak, map_tracks as tracks, map_post as office, map_rounds as rounds, map_smooth as smooth, map_yard as casting, map_yesterday as cards, ship
+import acts, build, map as green, map_august as august, map_bay as bay_map, map_depot as depot, map_even as evenly, map_dusk as dusk, map_guffaw as fair, map_inside as indoors, map_low as low, map_peak as peak, map_tracks as tracks, map_post as office, map_rounds as rounds, map_smooth as smooth, map_yard as casting, map_yesterday as cards, ship
 from raster import SUN, Canvas, crag, hexc, rot
 from scene import noise
 
@@ -316,6 +316,16 @@ def snowfield(over=0):
     return s.finish('dce4fc')
 
 
+def indoor(over=False):
+    """A ball that somebody has wrapped in a quilt, and on top of it a house. over: afterwards its door has a gap."""
+    s = Ball(34, 191); s.free = True; u, v = np.arctan2(s.x, np.sqrt(np.clip(1 - s.x ** 2 - s.y ** 2, .01, 1))) * 3.4 + 40.5, np.arcsin(np.clip(s.y, -1, 1)) * 3.4 + 40.5; c = (np.floor(u).astype(int) + 2 * np.floor(v).astype(int)) % 4; a, b = np.abs(u % 1 - .5), np.abs(v % 1 - .5)
+    for i, pal in enumerate((('8c6cb0', 'a484c4', 'bca0d4'), ('e0b050', 'f0c868', 'f8dc90'), ('48988c', '64b0a0', '88c8b4'), ('d49870', 'e4b08c', 'f0c8a8'))): s.paint(s.on & (c == i), pal)
+    e = s.on & (np.maximum(a, b) > .43); s.a[e, :3] = rgb('fcf4dc') / 255; e = s.on & (np.abs(np.maximum(a, b) - .30) < .035) & (np.floor((u + v) * 9) % 2 == 0); s.a[e, :3] = np.clip(s.a[e, :3] * 1.25, 0, 1)
+    snow = s.on & (s.y > .56 + .07 * np.sin(s.x * 9)); s.paint(snow, ('b8c8ec', 'd8e4f8', 'f8fcff')); s.light(.7); s.put(indoors, lambda: indoors.cottage(over), .0, .92, .66)
+    for i, (x, y) in enumerate(((-.58, .80), (.60, .78), (.80, .60))): s.put(peak, lambda i=i: peak.fir(i, .8), x, y, .56)
+    s.put(indoors, indoors.dog, .02, -.10, .8); return s.finish('ffe8c8')
+
+
 def yard(over=False):
     """A round yard with a wall, a furnace that one sees from afar, and seven hollows in the sand. over: afterwards, with flowers in five of them."""
     s = Ball(34, 157); s.free = True; s.paint(s.on, ('8c7c7c', 'a4948c', 'bcac9c', 'd0c4ac') if not over else ('749468', '8cac74', 'accc88', 'ccdca0')); e = np.hypot(s.x / .88, (s.y - .16) / .72); m = s.on & (e < 1); s.paint(m, ('c4a484', 'd8bc98', 'ecd4b0', 'fce8cc')); m = s.on & (np.abs(e - 1) < .08); s.a[m, :3] = rgb('5c343c') / 255; m = s.on & (np.abs(e - 1.0) < .045); s.a[m, :3] = rgb('bc8064') / 255
@@ -346,7 +356,7 @@ def s_put(s, im, ox, oy, x, y):
         if 0 <= Y + v < s.a.shape[0] and 0 <= X + u < s.a.shape[1]: s.a[Y + v, X + u] = (*(im[v, u, :3] / 255.), 1)
 
 
-PLANETS = acts.merged('PLANETS') | dict(tracks=snowfield, **{f'tracks_{i}': (lambda i=i: snowfield(i)) for i in (1, 2, 3)}, hushmount=hushed, hushmount_1=lambda: hushed(True), yard=yard, yard_1=lambda: yard(True), ships=flotilla, ships_1=lambda: flotilla(True), smooth=road, smooth_1=lambda: road(True), evenfield=halves, evenfield_1=lambda: halves(True), yesterday=postcards, yesterday_1=lambda: postcards(True), post=envelope, guffaw=guffaw, bay=two_skies, august=whitecap, rounds=parcel, depot=the_depot, green=green_world, dusk=long_dusk, low=low_tide)
+PLANETS = acts.merged('PLANETS') | dict(inside=indoor, inside_1=lambda: indoor(True), tracks=snowfield, **{f'tracks_{i}': (lambda i=i: snowfield(i)) for i in (1, 2, 3)}, hushmount=hushed, hushmount_1=lambda: hushed(True), yard=yard, yard_1=lambda: yard(True), ships=flotilla, ships_1=lambda: flotilla(True), smooth=road, smooth_1=lambda: road(True), evenfield=halves, evenfield_1=lambda: halves(True), yesterday=postcards, yesterday_1=lambda: postcards(True), post=envelope, guffaw=guffaw, bay=two_skies, august=whitecap, rounds=parcel, depot=the_depot, green=green_world, dusk=long_dusk, low=low_tide)
 
 
 # ---- what nobody knows yet, and everything small
