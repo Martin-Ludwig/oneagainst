@@ -5,7 +5,7 @@ from passage import riva as riva_, tau as tau_
 
 CALM = dict(sheathed=True, bare=True)
 tau, riva = functools.partial(tau_, look='bigbow'), functools.partial(riva_, look='sash')
-OWN = {'34': 'skillicons_bill'}
+OWN = {'34': 'skillicons_bill', '35': 'skillicons_piggy'}
 def sets(act, which, name, names): SKILLS.extend((i, 0, t) if len(q) == 0 else (i, q[0], t) for i, t, *q in names); K = __import__(OWN[act]); sugar.round_icons(K.OWN, [(i, n, t) for i, n, t in SKILLS if i.split('_')[0] in which], f'{OUT}/{name}.png')
 
 
@@ -56,8 +56,38 @@ def small34():
     import map_nestborough as m; im = m.bucket_(); line_up(f'{OUT}/loeffeleimer.png', [[('on the map', im)]], k=6, back=BACK, width=360)
 
 
-ACTS = {'34': [look34, foes34, tidy34, carat34, arm34, tare34, shapes34, places34, icons34, map34, rule34, small34]}
-STILLS = {'34': 'story_bill'}
+# ---------------------------------------------------------------- the small room
+
+ROOM = (('Tin Soldier', 'tinsoldier', 'Bravest Soldier'), ('Jack-in-the-Box', 'jackinthebox', ''))
+def pig(full, a='idle', i=0): import clink; q = clink.draw(clink.level(clink.frames(), full)[a][i])[0]; return q, clink.OX, clink.H - clink.OY
+def foes35(): rows(ROOM, 'gegner', 2700, dict(jackinthebox=[('shut', 'raise', 2)]))
+def pig35():
+    boss('Clink', 'clink', [('is shaken', 'shaken', 0), ('and again', 'shaken', 1), ('says no', 'tells', 1), ('the last thing in it', 'spools', 0)], 3300)
+    line_up(f'{OUT}/boss-clink-fuellstand.png', [[('full', pig(1.)), ('at half', pig(.5)), ('last quarter', pig(.2, 'idle', 1)), ('empty', pig(0., 'idle', 1)), ('empty, strike', pig(0., 'slash', 0)), ('empty, big', pig(0., 'final', 1))]], k=2, back=BACK, width=2600)
+def bo35(): line_up(f'{OUT}/bo.png', [[('Bo', of('bo')), ('says something', of('bo', 'talk', 0)), ('glad', of('bo', 'glad', 0)), ('hugs', of('bo', 'hugs', 0)), ('waits', of('bo', 'waits', 0)), ('walks', of('bo', 'walk', 0)), ('only his head', of('bo', 'peeks', 0)), ('beside Tau', tau())]], k=3, back=BACK, width=2300)
+def shapes35(): shapes_([(n, m) for n, m, _ in ROOM] + [('Clink', 'clink'), ('Bo', 'bo')], 'silhouetten')
+def places35(): sheet_of([fight29('nursery', of('tinsoldier'), him=tau(), her=riva()), fight29('nursery', of('jackinthebox'), him=tau(), her=riva()), fight29('nursery', pig(1.), him=tau(), her=riva()), fight29('nursery', pig(0., 'idle', 1), far='nursery_home_far', him=tau(), her=riva())], 'ort')
+
+def rule35():
+    Q = []
+    for lost, a, i in ((0, 'idle', 0), (7, 'shaken', 0), (13, 'idle', 1)):
+        s = fight29('nursery', pig(1 - lost / 14, a, i), him=tau(), her=riva()); Q.append(coins(s, lost))
+    sheet_of(Q, 'regel')
+def coins(s, n):
+    """What has been shaken out of it lies in front of it, one coin for every hit."""
+    Y, X = np.mgrid[0:s.a.shape[0], 0:s.a.shape[1]]; X, Y = X // 2 * 2, Y // 2 * 2; r = np.random.default_rng(5)
+    for i in range(n):
+        x, y = 296 + 26 * (i % 9) + int(r.integers(-6, 7)), 300 + 12 * (i // 5) + int(r.integers(-4, 5))
+        for a, b, d, c in ((11, 7, 0, '5c3414'), (9, 5, -1, 'e0ac40'), (5, 2.6, -2, 'fce08c')): s.a[np.hypot((X - x) / a, (Y - y - d) / b) < 1] = hx(c)
+    return s
+def small35(): 
+    import story_piggy as S; small([('nursery', 'The Small Room')], [('chrysoprase', 'Chrysoprase')], [(S.prop(S.SN.horse)[0], 'eleven coins', 1), (cut_out(lambda s: S.postboat(s, 130, 130, 1), (60, 10, 210, 140)), 'the post boat', 1)], 'kleines')
+def icons35(): SKILLS.clear(); sets('35', ('nursery',), 'skills', [('nursery_marbles', 'Marbles'), ('nursery_milk', 'Cup of Cocoa'), ('nursery_lid', 'Surprise'), ('nursery_horse', 'Rocking Horse'), ('nursery_fort', 'Pillow Fort'), ('nursery_lamp', 'Night Light')])
+
+
+ACTS = {'35': [foes35, pig35, bo35, shapes35, places35, rule35, icons35, small35],
+    '34': [look34, foes34, tidy34, carat34, arm34, tare34, shapes34, places34, icons34, map34, rule34, small34]}
+STILLS = {'34': 'story_bill', '35': 'story_piggy'}
 JOBS = {f.__name__: f for q in ACTS.values() for f in q}
 for a_, m_ in STILLS.items(): JOBS |= scenes(m_, a_)
 
