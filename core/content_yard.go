@@ -150,7 +150,7 @@ var yardAreas = []Area{
 			{"follow", counted(followedKey, 20, "Use up 20 follow-ups")},
 			{"noheal", winWithoutHealing()},
 			{"perfects", perfectsInARow(9)},
-			{"time", winWithin(22 * time.Second)},
+			{"time", winWithin(65 * time.Second)},
 		}},
 	{Set: setByID("cooling"), After: "pattern",
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Right Side", "Left Side"}, Line: "Night Watch: Sorry, it's dark on the left. I've only got one lamp."},
