@@ -42,6 +42,8 @@ type Run struct {
 	Lid    *Lid    // on the crate, nil anywhere but in the finale on the market
 	Hall   *Hall   // the audience, nil anywhere but in the opera at night
 
+	Leaves bool // the foe walks away and comes back later, see feud
+
 	Pull *Pull // the current, nil anywhere but on the sea floor
 
 	theirs *Post // what the foes have sent, nil anywhere but where everything lands twice
@@ -70,6 +72,7 @@ type Run struct {
 	aside    *Enemy      // the boss, while its little ones fight
 	little   []EnemyKind // those that still come
 	part     *Part       // of the ship, if this run brought it back
+	whole    bool        // all its foes are one fight: what works on the hero stays from one to the next
 	venture  venture     // what this fight is a part of, nil for a trip into an area
 
 	// What the forks need, see next.
@@ -181,7 +184,9 @@ func (r *Run) nextStage() {
 		r.game.save()
 	}
 	r.meet()
-	r.Hero.begin(&r.Enemy.Fighter)
+	if r.Leaves = false; !r.whole || r.Stage == 1 {
+		r.Hero.begin(&r.Enemy.Fighter)
+	}
 	r.Enemy.begin(&r.Hero)
 	r.Intro, r.Moment = introShown, Moment{}
 	r.speak()
@@ -542,7 +547,9 @@ func (r *Run) advance(dt time.Duration) {
 	case !enemy.Alive() && r.aside != nil: // the fight goes on
 		r.pause = littlePause
 	case !enemy.Alive():
-		hero.rest()
+		if !r.whole {
+			hero.rest()
+		}
 		r.cleared()
 	case len(enemy.little) > 0 && enemy.halved():
 		r.callLittle()

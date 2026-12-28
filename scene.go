@@ -53,19 +53,21 @@ type scene struct {
 	hero, foe actor
 	pair      pair
 	greeting  core.Shake
-	beside    *core.Ring   // who stands beside the fight, maybe nobody
-	crate     *core.Lid    // stands between them, maybe not
-	boss      bool         // stands there now
-	sour      bool         // the foe was annoyed in the last frame
-	fallen    float32      // how far a foe is that falls over in the middle of it, or that goes into his house
-	nodder    *core.Nodder // the neighbours help against him, maybe nobody does
-	voting    bool         // all hands behind the foe are up
-	sand      *core.Sand   // what is built there, nil if nobody builds
-	again     bool         // they have been here before
-	drifted   bool         // the foe comes from the harder road of a fork
-	tea       *core.House  // the one that may spill it, nil if nothing falls here
-	tilt      float32      // how far the room leans, 1 is towards the heroes and -1 away from them
-	decor     rl.Texture2D // what hangs in it
+	waiting   []core.EnemyKind // stand in line behind the foe
+	leaves    bool             // the foe walks away and comes back later
+	beside    *core.Ring       // who stands beside the fight, maybe nobody
+	crate     *core.Lid        // stands between them, maybe not
+	boss      bool             // stands there now
+	sour      bool             // the foe was annoyed in the last frame
+	fallen    float32          // how far a foe is that falls over in the middle of it, or that goes into his house
+	nodder    *core.Nodder     // the neighbours help against him, maybe nobody does
+	voting    bool             // all hands behind the foe are up
+	sand      *core.Sand       // what is built there, nil if nobody builds
+	again     bool             // they have been here before
+	drifted   bool             // the foe comes from the harder road of a fork
+	tea       *core.House      // the one that may spill it, nil if nothing falls here
+	tilt      float32          // how far the room leans, 1 is towards the heroes and -1 away from them
+	decor     rl.Texture2D     // what hangs in it
 	moment    core.Moment
 	stage     int
 	pull      *core.Pull    // of the sea floor, maybe nil
@@ -342,6 +344,9 @@ func (s *scene) follow(hero, foe *core.Fighter, stage int) {
 		s.stage, s.fights = stage, foe
 		s.foe = actor{fig: s.figure(l.figure), tint: l.tint, ring: ringOf(l.figure), home: foeX, dir: -1, hp: 1, x: 190, flowers: 10}
 		s.morning, s.tide, s.lean = 1, borders[0], 0
+	}
+	if s.leaves {
+		s.foe.home += 230 * dt
 	}
 	s.changePlaces(hero, dt)
 	if w := s.slosh; w != nil {
