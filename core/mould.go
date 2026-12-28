@@ -185,6 +185,14 @@ type Moulds struct {
 // Pages is the number of pages to look through.
 func (m *Moulds) Pages() int { return pagesFor(len(m.skills)) }
 
+// Title says what to choose.
+func (m *Moulds) Title() string {
+	if m.Into {
+		return textChooseInto
+	}
+	return textChooseFrom
+}
+
 // Plain is what the described skill is without the mould.
 func (m *Moulds) Plain() *Skill { return m.Focus.under(m.game.Profile.lore()) }
 

@@ -458,9 +458,9 @@ var (
 var yardAct = Act{
 	World: castingYard,
 	Gems: []Gem{
-		{Set: setByID("slag"), Stone: "Obsidian", Talk: "It cooled so fast that it turned into glass, so it's sold as a rush order.", Text: "%d damage", Effect: Effect{Do: doDamage, Amount: 3}},
+		{Set: setByID("slag"), Stone: "Obsidian", Talk: "It cooled too fast and turned into glass. A rush order.", Text: "%d damage", Effect: Effect{Do: doDamage, Amount: 3}},
 		{Set: setByID("pattern"), Stone: "Petrified Wood", Talk: "This used to be a tree. I charge by the year.", Text: "%d Shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 2, To: bySelf}},
-		{Set: setByID("cooling"), Stone: "Hematite", Talk: "It looks grey, but it writes in red. Good for bills.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
+		{Set: setByID("cooling"), Stone: "Hematite", Talk: "It looks grey and writes in red, like my bills.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
 	},
 	Tins: map[string]string{
 		"slag":    "It was the only thing in the whole heap with a lid.",

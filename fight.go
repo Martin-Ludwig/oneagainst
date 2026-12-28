@@ -914,6 +914,8 @@ func (h *hud) skill(f, foe *core.Fighter, i int, names bool) {
 		size := 30 + 4*pulse(2)
 		h.shine(left+14, top+82, 90, 90, with(lightOf(from), 0.7))
 		h.framed(from.Skill, from.Stage, left+14, top+82, size, 2, rl.White, rl.White)
+	} else {
+		h.pouredSign(f, next, left+14, top+82)
 	}
 	if s := f.Linked(i, foe); s != 0 && can { // an effect of another skill makes it stronger
 		h.shine(left+14, top+48, 80, 80, with(colorOf(s), 0.5+0.2*pulse(2)))

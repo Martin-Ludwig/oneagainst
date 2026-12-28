@@ -138,6 +138,9 @@ func Shots(id string) []string {
 			}
 		}
 	}
+	if slices.ContainsFunc(act.Guide, func(l lesser) bool { return l.Key == guideMouldAfter }) {
+		all = append(all, "mould/0", "mould/1", "mould/2", "mould/3", "mould/4")
+	}
 	if act.Sequel != nil {
 		scene(act.Sequel.Home)
 	} else {
@@ -178,6 +181,42 @@ func (g *Game) Shoot(name string) {
 			return
 		}
 		g.showChart(w)
+		return
+	case "mould": // the equipment, the mould empty, a list, the mould full, and a fight with it
+		g.Profile = upTo("")
+		p, pair := &g.Profile, Mould{From: "wild_kick", Into: "basic_heavy"}
+		for _, s := range Skills {
+			if len(p.Skills) < 90 {
+				p.Skills = append(p.Skills, s.ID)
+			}
+		}
+		for _, s := range Skills {
+			if p.springs(s) {
+				pair.From = s.ID
+			}
+		}
+		for _, id := range p.Loadout {
+			if s := SkillByID(id); p.holds(s) && id != pair.From {
+				pair.Into = id
+			}
+		}
+		if number(0) > 2 {
+			p.Mould = pair
+		}
+		switch number(0) {
+		case 0:
+			g.showEquipment(1, func() {})
+		case 4:
+			g.startRun(areaByID("cooling"))
+			r := g.Screen.(*Run)
+			r.Night, r.Shake, r.Hero.Safe = nil, Shake{}, true
+			r.probe(6 * time.Second)
+		default:
+			g.showMould(func() {})
+			if number(0) == 2 {
+				g.Screen.(*Caster).choose(false)
+			}
+		}
 		return
 	case "over":
 		g.Profile = upTo("")

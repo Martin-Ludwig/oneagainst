@@ -58,6 +58,7 @@ type hud struct {
 	closed                                              bool                    // the foe is in his house and there is only a bell
 	cups                                                rl.Texture2D            // of the house that falls
 	stillThere                                          rl.Texture2D            // the last slide of the story
+	mould                                               rl.Texture2D            // the mould of mould.go
 	galley                                              rl.Texture2D            // the souvenirs in the galley
 	stillOf                                             string                  // its name
 	portraits                                           map[string]rl.Texture2D // of the foes on a page of the guide

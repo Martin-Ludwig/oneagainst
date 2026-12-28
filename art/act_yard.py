@@ -87,8 +87,8 @@ def mould():
     """The mould of the screen in mould.go: with something in it, and empty. python3 art/act_yard.py paints assets/mould.png."""
     from PIL import Image
     import story_yard
-    ims = [np.asarray(Image.fromarray(np.asarray(story_yard.form(1.6, full)[0])).convert('RGBA')) for full in (True, False)]
-    Image.fromarray(np.concatenate(ims, 0)).save(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'mould.png'), optimize=True)
+    ims = [np.asarray(Image.fromarray(np.asarray(story_yard.form(2., full)[0])).convert('RGBA')) for full in (True, False)]
+    x0, y0, x1, y1 = Image.fromarray(ims[0]).getbbox(); Image.fromarray(np.concatenate([a[y0:y1, x0:x1] for a in ims], 0)).save(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'mould.png'), optimize=True)
 
 
 if __name__ == '__main__': mould()
