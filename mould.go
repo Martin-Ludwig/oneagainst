@@ -21,7 +21,7 @@ func (h *hud) caster(c *core.Caster, view *scene) {
 	h.text(core.TextMould, 100, 18, 4, 0, ivory)
 	h.shine(320, 180, 620, 380, with(amber, 0.25))
 	left := float32(screenWidth-2*mouldW) / 2
-	if have("mould") {
+	if fetch([]string{"mould"}); have("mould") {
 		if h.mould.ID == 0 {
 			h.mould = loadTexture("mould", rl.FilterPoint)
 		}
@@ -58,6 +58,19 @@ func (h *hud) caster(c *core.Caster, view *scene) {
 		h.action(b.Label, b.Area, i == 1)
 	}
 	h.selection(c.ButtonList)
+}
+
+// mouldSign is the mould, small: one full half and an empty one, and the way between them.
+func mouldSign(x, y float32) {
+	x, y = round(x), round(y)
+	for i, c := range [...]rl.Color{amber, ink} {
+		left := x - 30 + float32(i)*34
+		box(left-2, y-15, 30, 30, ink)
+		box(left, y-13, 26, 26, ivory)
+		box(left+5, y-8, 16, 16, c)
+	}
+	box(x-12, y-4, 24, 8, ink)
+	box(x-10, y-2, 20, 4, amber)
 }
 
 // moulds is the list for one half of the mould.

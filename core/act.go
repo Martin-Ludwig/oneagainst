@@ -48,6 +48,9 @@ type Master struct {
 	Trick func() Trick // maybe none
 }
 
+// Own are the moves that only this foe has, none for most.
+func (k EnemyKind) Own() []*Skill { return k.own }
+
 // lesser is a page of the guide that opens once a key was seen, see Run.sayOnce.
 type lesser struct {
 	guideText

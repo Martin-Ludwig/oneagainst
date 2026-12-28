@@ -18,6 +18,7 @@ type actLook struct {
 	rings   map[string]float32
 	figures map[string][]string   // more figures of a boss: other forms, or what belongs to it
 	steps   []mapStep             // for a world on whose map several acts leave something
+	icons   map[string]string     // moves of bosses that look like a skill
 	hangs   map[string]rl.Vector2 // souvenirs on the wall of the galley, see souvenirsAt
 }
 
@@ -41,6 +42,7 @@ func (a actLook) join() {
 	maps.Copy(looks, a.looks)
 	maps.Copy(souvenirsAt, a.hangs)
 	maps.Copy(rings, a.rings)
+	maps.Copy(sameIcon, a.icons)
 	maps.Copy(extras, a.figures)
 }
 

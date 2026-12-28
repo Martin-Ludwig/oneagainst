@@ -150,7 +150,7 @@ var yardAreas = []Area{
 			{"follow", counted(followedKey, 20, "Use up 20 follow-ups")},
 			{"noheal", winWithoutHealing()},
 			{"perfects", perfectsInARow(9)},
-			{"time", winWithin(75 * time.Second)},
+			{"time", winWithin(22 * time.Second)},
 		}},
 	{Set: setByID("cooling"), After: "pattern",
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Right Side", "Left Side"}, Line: "Night Watch: Sorry, it's dark on the left. I've only got one lamp."},
@@ -176,9 +176,9 @@ var yardAreas = []Area{
 var bigFurnace = Area{
 	Set: &Set{
 		ID: "furnace", Name: "The Big Ladle", Place: "The Big Furnace", Color: "#E8843C", Spark: "#FFE0A0",
-		Boss: EnemyKind{ID: "mother_at_home", Name: "Foundry Mother", HP: 330, Power: 38, Pause: 450 * time.Millisecond},
+		Boss: EnemyKind{ID: "mother_at_home", Name: "Foundry Mother", HP: 330, Power: 33, Pause: 450 * time.Millisecond},
 	},
-	After: "cooling", Stages: 1, Gold: 16, Duel: true,
+	After: "cooling", Stages: 1, Gold: 16, Duel: true, Won: "The ladle stays empty",
 	Words: []string{
 		"Foundry Mother: There you are, just in time. Wash your hands, then you can pass me the big ladle.",
 		"Tau: Please don't do it. They'd forget everything.",
@@ -195,7 +195,7 @@ var bigFurnace = Area{
 		{bossKey, beatBoss("Foundry Mother")},
 		{"song", counted(inTimeKey, 1, "Finish the song before the ladle is full")},
 		{"noheal", winWithoutHealing()},
-		{"time", winWithin(50 * time.Second)},
+		{"time", winWithin(36 * time.Second)},
 	},
 }
 
@@ -458,7 +458,7 @@ var (
 var yardAct = Act{
 	World: castingYard,
 	Gems: []Gem{
-		{Set: setByID("slag"), Stone: "Obsidian", Talk: "It cooled too fast and turned into glass. A rush order.", Text: "%d damage", Effect: Effect{Do: doDamage, Amount: 3}},
+		{Set: setByID("slag"), Stone: "Obsidian", Talk: "It turned into glass because it was in a hurry.", Text: "%d damage", Effect: Effect{Do: doDamage, Amount: 3}},
 		{Set: setByID("pattern"), Stone: "Petrified Wood", Talk: "This used to be a tree. I charge by the year.", Text: "%d Shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 2, To: bySelf}},
 		{Set: setByID("cooling"), Stone: "Hematite", Talk: "It looks grey and writes in red, like my bills.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
 	},
@@ -488,5 +488,5 @@ var yardAct = Act{
 	},
 	Last:   addition{Scene: afterYard, In: yardEnding.Key, Lead: "This was that night, somewhere between the stars."},
 	Region: "Quiet Stars", Planet: Planet{Key: "yard", Veil: "moon"},
-	Guide: []lesser{{guideMould, guideMouldAfter, "cast"}},
+	Guide: []lesser{{guideMould, guideMouldAfter, "onward"}},
 }
