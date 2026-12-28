@@ -5,7 +5,7 @@ from passage import riva as riva_, tau as tau_
 
 CALM = dict(sheathed=True, bare=True)
 tau, riva = functools.partial(tau_, look='bigbow'), functools.partial(riva_, look='sash')
-OWN = {'34': 'skillicons_bill', '35': 'skillicons_piggy'}
+OWN = {"34": "skillicons_bill", "35": "skillicons_piggy", "36": "skillicons_ball"}
 def sets(act, which, name, names): SKILLS.extend((i, 0, t) if len(q) == 0 else (i, q[0], t) for i, t, *q in names); K = __import__(OWN[act]); sugar.round_icons(K.OWN, [(i, n, t) for i, n, t in SKILLS if i.split('_')[0] in which], f'{OUT}/{name}.png')
 
 
@@ -85,9 +85,31 @@ def small35():
 def icons35(): SKILLS.clear(); sets('35', ('nursery',), 'skills', [('nursery_marbles', 'Marbles'), ('nursery_milk', 'Cup of Cocoa'), ('nursery_lid', 'Surprise'), ('nursery_horse', 'Rocking Horse'), ('nursery_fort', 'Pillow Fort'), ('nursery_lamp', 'Night Light')])
 
 
-ACTS = {'35': [foes35, pig35, bo35, shapes35, places35, rule35, icons35, small35],
+# ---------------------------------------------------------------- the guessing ball
+
+BALL = (('Canape', 'canape', 'Finest Canape'), ('Dance Card', 'dancecard', 'Fullest Card'), ('Chandelier Arm', 'chandelierarm', 'Brightest Arm'))
+def foes36(): rows(BALL, 'gegner', 2700)
+def wall36(): boss('The Wallflower', 'wallflower', [('to the wall', 'turned', 0), ('dances', 'dances', 0), ('and', 'dances', 2)], 3000)
+def bidder36(): boss('The Highest Bidder', 'bidder', [('bids', 'bids', 0), ('and more', 'bids', 1)], 3300)
+def lady36(): line_up(f'{OUT}/alte-dame.png', [[('Old Lady', of('grandma')), ('asks', of('grandma', 'asks', 0)), ('talks', of('grandma', 'talk', 0)), ('dances', of('grandma', 'dances', 0)), ('dances', of('grandma', 'dances', 2)), ('reads', of('grandma', 'reads', 0)), ('beside Tau', tau())]], k=3, back=BACK, width=2300)
+def hat36(): line_up(f'{OUT}/hut.png', [[(str(n), of('hat', f'coins{n}')) for n in range(5)] + [('wobbles', of('hat', 'wobbles', 0)), ('tips', of('hat', 'tips', 1)), ('five', of('hat', 'tips', 2))]], k=3, back=BACK, width=2300)
+def shapes36(): shapes_([(n, m) for n, m, _ in BALL] + [('Wallflower', 'wallflower'), ('Highest Bidder', 'bidder'), ('Old Lady', 'grandma')], 'silhouetten')
+def with_hat(place, foe_, n, an=None, far=None):
+    from story_ball import pic
+    s = fight29(place, foe_, far=far, him=tau(), her=riva()); s.a = s.a.astype(np.float32); pic(s, of('hat', an or f'coins{n}', 0), 306, 312, 1); return s
+def places36(): sheet_of([with_hat('cheapfloor', of('canape'), 0), with_hat('cheapfloor', of('wallflower'), 2), with_hat('gallery', of('chandelierarm'), 1), with_hat('gallery', of('bidder'), 3)], 'orte')
+def rule36(): sheet_of([with_hat('cheapfloor', of('dancecard'), 2), with_hat('cheapfloor', of('dancecard', 'raise', 0), 4, 'wobbles'), with_hat('cheapfloor', of('dancecard', 'hurt', 0), 5, 'tips')], 'regel')
+
+def icons36(): SKILLS.clear(); sets('36', ('cheapfloor', 'gallery'), 'skills', [('cheapfloor_cane', 'Dancing Cane', 0), ('cheapfloor_cane', 'And Two', 1), ('cheapfloor_cane', 'And Turn', 2), ('cheapfloor_shoes', 'Wrong Foot'), ('cheapfloor_punch', 'Bowl of Punch'), ('cheapfloor_waltz', 'Slow Waltz'), ('gallery_fan', 'Paper Fan'), ('gallery_bid', 'Higher Bid'), ('gallery_canape', 'Canape Plate'), ('gallery_sash', 'Long Sash'), ('gallery_chandelier', 'Chandelier')])
+def map36(): import map_favours as m; world(('favours', 'favours_1', 'favours_4'), m.paint, tuple(((True, i), t) for i, t in ((1, 'favours_1, act 36'), (2, 'favours_2, act 37'), (3, 'favours_3, act 38'), (4, 'favours_4, the pier stands'))))
+def small36():
+    import story_ball as S; small([('cheapfloor', 'The Cheap Floor'), ('gallery', 'The Gallery')], [('kunzite', 'Kunzite'), ('benitoite', 'Benitoite')], [(S.prop(S.SA.buffet)[0], 'the buffet', 1), (S.prop(S.SA.candles)[0], 'five candles', 1)], 'kleines')
+
+
+ACTS = {'36': [foes36, wall36, bidder36, lady36, hat36, shapes36, places36, rule36, icons36, map36, small36],
+    '35': [foes35, pig35, bo35, shapes35, places35, rule35, icons35, small35],
     '34': [look34, foes34, tidy34, carat34, arm34, tare34, shapes34, places34, icons34, map34, rule34, small34]}
-STILLS = {'34': 'story_bill', '35': 'story_piggy'}
+STILLS = {'34': 'story_bill', '35': 'story_piggy', '36': 'story_ball'}
 JOBS = {f.__name__: f for q in ACTS.values() for f in q}
 for a_, m_ in STILLS.items(): JOBS |= scenes(m_, a_)
 
