@@ -64,6 +64,12 @@ achievement rounds/master
 achievement rounds/narrow
 achievement rounds/perfects
 achievement rounds/skills
+achievement ships/challenges
+achievement ships/foes
+achievement ships/master
+achievement ships/narrow
+achievement ships/perfects
+achievement ships/skills
 achievement smooth/challenges
 achievement smooth/foes
 achievement smooth/master
@@ -93,6 +99,7 @@ area closing
 area cooling
 area crystal
 area dawn
+area deck
 area doors
 area drawer
 area earth
@@ -113,6 +120,8 @@ area jokes
 area july
 area kitchen
 area lane
+area lastword
+area lecture
 area mail
 area mesmer
 area neon
@@ -191,6 +200,11 @@ challenge dawn/healthy
 challenge dawn/noheal
 challenge dawn/perfects
 challenge dawn/time
+challenge deck/boss
+challenge deck/drifted
+challenge deck/healthy
+challenge deck/perfects
+challenge deck/small
 challenge doors/boss
 challenge doors/drifted
 challenge doors/healthy
@@ -289,6 +303,15 @@ challenge lane/drifted
 challenge lane/excuses
 challenge lane/healthy
 challenge lane/perfects
+challenge lastword/boss
+challenge lastword/healthy
+challenge lastword/noheal
+challenge lastword/time
+challenge lecture/boss
+challenge lecture/glasses
+challenge lecture/noheal
+challenge lecture/perfects
+challenge lecture/time
 challenge mail/boss
 challenge mail/herd
 challenge mail/noheal
@@ -420,6 +443,7 @@ challenge wild/noheal
 challenge wild/unhurt
 challenge wild/wolves
 find antenna
+find bent_pointer
 find blotting
 find bunks
 find buttonshell
@@ -438,6 +462,7 @@ find file
 find first_recipe
 find garden
 find glasskey
+find guest_book
 find hatband
 find hatch
 find hearth
@@ -472,6 +497,7 @@ gem basic
 gem clockwork
 gem cooling
 gem crystal
+gem deck
 gem doors
 gem earth
 gem fair
@@ -488,6 +514,7 @@ gem jokes
 gem july
 gem kitchen
 gem lane
+gem lecture
 gem mail
 gem mesmer
 gem neon
@@ -534,6 +561,7 @@ quest nose
 quest numbers
 quest old_shells
 quest pies
+quest read_me
 quest real_horse
 quest refund
 quest ring_once
@@ -542,6 +570,7 @@ quest scarf
 quest shade
 quest slippers
 quest smile
+quest some_noise
 quest somebody_wins
 quest stay_awake
 quest supper_ready
@@ -555,6 +584,7 @@ scene after_corrected
 scene after_flat
 scene after_lines
 scene after_painted_over
+scene after_place_cards
 scene after_white_light
 scene after_you
 scene armbands
@@ -564,6 +594,8 @@ scene evenfield
 scene first_row
 scene first_slice
 scene her_song
+scene last_word
+scene lovly
 scene no_number
 scene one_name
 scene second_gate
@@ -574,6 +606,7 @@ scene sugarloaf
 scene table_first
 scene terrible_at_last
 scene the_day_before
+scene third_ship
 scene two_hollows
 scene two_kitchens
 set alley
@@ -583,6 +616,7 @@ set basic
 set clockwork
 set cooling
 set crystal
+set deck
 set doors
 set earth
 set fair
@@ -599,6 +633,7 @@ set jokes
 set july
 set kitchen
 set lane
+set lecture
 set mail
 set mesmer
 set neon
@@ -664,6 +699,10 @@ skill crystal_call
 skill crystal_chisel
 skill crystal_fork
 skill crystal_geode
+skill deck_footnote
+skill deck_strike
+skill deck_sun
+skill deck_word
 skill doors_knock
 skill doors_load
 skill doors_mat
@@ -756,6 +795,10 @@ skill lane_kart
 skill lane_promise
 skill lane_rope
 skill lane_scrape
+skill lecture_answer
+skill lecture_chalk
+skill lecture_glasses
+skill lecture_potato
 skill mail_label
 skill mail_milk
 skill mail_return
@@ -995,6 +1038,15 @@ spot rounds/picnic
 spot rounds/signs
 spot rounds/van
 spot rounds/water
+spot ships/blackboard
+spot ships/chess
+spot ships/concord
+spot ships/corridor
+spot ships/deck
+spot ships/lastword
+spot ships/lecture
+spot ships/roundtable
+spot ships/threeship
 spot smooth/avenue
 spot smooth/bakery
 spot smooth/baking
@@ -1036,6 +1088,7 @@ world guffaw
 world low
 world postoffice
 world rounds
+world ships
 world smooth
 world yard
 world yesterday

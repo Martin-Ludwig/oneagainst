@@ -1052,6 +1052,24 @@
    "supplies": 9,
    "newVocabulary": [],
    "why": "Nur Daten."
+  },
+  {
+   "step": 47,
+   "set": "deck",
+   "rank": 0,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Nur Daten."
+  },
+  {
+   "step": 48,
+   "set": "lecture",
+   "rank": 0,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Nur Daten."
   }
  ],
  "sets": [
@@ -4859,6 +4877,150 @@
     ],
     "look": "Ein alter Kran mit langem Hals und einer Laterne",
     "trick": "Im Licht lädt man schneller"
+   }
+  },
+  {
+   "id": "deck",
+   "name": "Deck",
+   "playstyle": "Rotstift: Schwachstellen markieren und durchstreichen.",
+   "palette": [
+    "#D8504C",
+    "#F8F4EC",
+    "#7CA8C8",
+    "#1E2A38"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "deck_footnote",
+      "slag_toll"
+     ],
+     "text": "Die Fußnote bringt Cracked"
+    },
+    {
+     "skills": [
+      "deck_strike",
+      "hedge_trim"
+     ],
+     "text": "Beide entfernen einen Buff"
+    }
+   ],
+   "area": {
+    "id": "empty_deck",
+    "name": "The Empty Deck",
+    "look": "Ein makelloses weißes Deck, an jeder Tür eine Nummer, nirgends ein Mensch."
+   },
+   "enemies": [
+    {
+     "id": "footnote",
+     "name": "Footnote",
+     "hp": 105,
+     "power": 25,
+     "pauseMs": 450,
+     "skills": [
+      "basic_jab",
+      "basic_kick"
+     ],
+     "look": "Ein kleiner roter Stern auf zwei Beinen",
+     "trick": "Klein und schnell"
+    },
+    {
+     "id": "life_ring",
+     "name": "Life Ring",
+     "hp": 135,
+     "power": 24,
+     "pauseMs": 600,
+     "skills": [
+      "basic_blade",
+      "basic_guard"
+     ],
+     "look": "Ein Rettungsring mit einem Seil als Arme, frisch gestrichen",
+     "trick": "Mit Schild: Geduld"
+    }
+   ],
+   "guests": [
+    "deck_chair",
+    "tape_measure"
+   ],
+   "boss": {
+    "id": "dictionary",
+    "name": "The Dictionary",
+    "hp": 340,
+    "power": 40,
+    "pauseMs": 450,
+    "skills": [
+     "deck_word",
+     "deck_strike",
+     "deck_sun"
+    ],
+    "look": "Ein dickes Buch auf kurzen Beinen mit Lesebändchen",
+    "trick": "Der aufgeschlagene Skill kostet nichts"
+   }
+  },
+  {
+   "id": "lecture",
+   "name": "Lecture",
+   "playstyle": "Lehrstunde: vorbereiten, dann die richtige Antwort.",
+   "palette": [
+    "#4C7C64",
+    "#F4F0E0",
+    "#D8B05C",
+    "#1C2A24"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "lecture_chalk",
+      "lecture_answer"
+     ],
+     "text": "Die Kreide bremst, dann trifft die Antwort härter"
+    },
+    {
+     "skills": [
+      "lecture_glasses",
+      "deck_strike"
+     ],
+     "text": "Die Brille macht alles stärker"
+    }
+   ],
+   "area": {
+    "id": "lecture_hall",
+    "name": "The Lecture Hall",
+    "look": "Ein steiler Hörsaal mit einer Tafel, auf der alles schon beantwortet ist."
+   },
+   "enemies": [
+    {
+     "id": "chalk",
+     "name": "Chalk",
+     "hp": 115,
+     "power": 24,
+     "pauseMs": 500,
+     "skills": [
+      "basic_jab",
+      "basic_heavy"
+     ],
+     "look": "Ein Stück Kreide mit spitzem Mund",
+     "trick": "Quietscht vor dem großen Zug"
+    }
+   ],
+   "guests": [
+    "footnote",
+    "yesbird",
+    "raised_hand"
+   ],
+   "boss": {
+    "id": "pointer",
+    "name": "The Pointer",
+    "hp": 330,
+    "power": 38,
+    "pauseMs": 450,
+    "skills": [
+     "basic_blade",
+     "basic_heavy",
+     "lecture_chalk"
+    ],
+    "look": "Ein Zeigestock mit runder Brille",
+    "trick": "Genau das tun, worauf er zeigt"
    }
   }
  ],
@@ -17734,6 +17896,383 @@
      },
      "impact": "Drei Notenbänder in Rot, Türkis und Weiß ziehen vorbei.",
      "icon": "Three ribbons with music notes."
+    }
+   ]
+  },
+  {
+   "id": "deck_word",
+   "set": "deck",
+   "name": "Long Word",
+   "slot": "auto",
+   "text": "Spells three times for 4, 6 and 12.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Long Word",
+     "chargeMs": 350,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 4
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein roter Buchstabe klatscht auf.",
+     "icon": "A red letter with a hyphen."
+    },
+    {
+     "name": "And Longer",
+     "chargeMs": 450,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 6
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Zwei Buchstaben klatschen nebeneinander auf.",
+     "icon": "Two red letters side by side."
+    },
+    {
+     "name": "Full Stop",
+     "chargeMs": 800,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 12
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein dicker roter Punkt beendet das Wort.",
+     "icon": "A big red full stop."
+    }
+   ]
+  },
+  {
+   "id": "deck_sun",
+   "set": "deck",
+   "name": "Sun Deck",
+   "slot": "heal",
+   "text": "Heal 24.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Sun Deck",
+     "chargeMs": 800,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 24
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "regen",
+        "amount": 4,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Regen for 4 seconds."
+     },
+     "impact": "Eine Sonne geht über einem leeren Deck auf, jemand lehnt sich zurück.",
+     "icon": "A ship deck with a low sun and a cushion."
+    }
+   ]
+  },
+  {
+   "id": "deck_footnote",
+   "set": "deck",
+   "name": "Footnote",
+   "slot": "free",
+   "text": "Hit for 10 and give 2 Cracked.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Footnote",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 10
+      },
+      {
+       "do": "apply",
+       "status": "cracked",
+       "amount": 2,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 6
+       }
+      ],
+      "text": "A hit does 6 more."
+     },
+     "impact": "Ein kleiner Stern fällt von unten nach oben.",
+     "icon": "A small red asterisk."
+    }
+   ]
+  },
+  {
+   "id": "deck_strike",
+   "set": "deck",
+   "name": "Cross Out",
+   "slot": "free",
+   "text": "Hit for 32 and remove a buff.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Cross Out",
+     "chargeMs": 1300,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 32
+      },
+      {
+       "do": "strip",
+       "amount": 1
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "A hit does 8 more."
+     },
+     "impact": "Ein dicker roter Strich geht quer durch das Ziel.",
+     "icon": "A thick red line crossing out a word."
+    }
+   ]
+  },
+  {
+   "id": "lecture_chalk",
+   "set": "lecture",
+   "name": "Chalk Dust",
+   "slot": "free",
+   "text": "Shield 14 and slow the foe for 3 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 10,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Chalk Dust",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 14,
+       "to": "self"
+      },
+      {
+       "do": "apply",
+       "status": "slow",
+       "amount": 3,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 6
+       }
+      ],
+      "text": "A hit does 6 more."
+     },
+     "impact": "Zwei Schwämme klopfen aneinander, alles wird weiß.",
+     "icon": "Two chalky sponges in a cloud of dust."
+    }
+   ]
+  },
+  {
+   "id": "lecture_glasses",
+   "set": "lecture",
+   "name": "Glasses On",
+   "slot": "free",
+   "text": "Shield 14.",
+   "passive": null,
+   "lasting": {
+    "trigger": "always",
+    "seconds": 0,
+    "if": null,
+    "effects": [
+     {
+      "do": "modify",
+      "stat": "damage",
+      "amount": 10
+     }
+    ],
+    "text": "You deal 10% more damage."
+   },
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Glasses On",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 14,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Eine Brille setzt sich auf und blitzt einmal.",
+     "icon": "Round glasses with a glint."
+    }
+   ]
+  },
+  {
+   "id": "lecture_potato",
+   "set": "lecture",
+   "name": "Half a Potato",
+   "slot": "heal",
+   "text": "Heal 20 and shake off one debuff.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 10,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Half a Potato",
+     "chargeMs": 700,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 20
+      },
+      {
+       "do": "cleanse",
+       "amount": 1
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "gain_energy",
+        "amount": 1
+       }
+      ],
+      "text": "Any other skill gives 1 energy."
+     },
+     "impact": "Eine halbe geschälte Kartoffel plumpst in den Topf.",
+     "icon": "A peeled half potato over a pot."
+    }
+   ]
+  },
+  {
+   "id": "lecture_answer",
+   "set": "lecture",
+   "name": "Right Answer",
+   "slot": "free",
+   "text": "Hit for 15.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 7,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Right Answer",
+     "chargeMs": 450,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 15
+      }
+     ],
+     "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "slow",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 5
+       }
+      ],
+      "text": "A slowed foe takes 5 more."
+     },
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "A hit does 8 more."
+     },
+     "impact": "Ein roter Haken setzt sich auf das Ziel.",
+     "icon": "A big red tick."
     }
    ]
   }
