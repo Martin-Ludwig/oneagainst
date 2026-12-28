@@ -75,6 +75,25 @@ func TestGuideKnowsWhomThePlayerMet(t *testing.T) {
 }
 
 // Once everything is done, nothing is hidden but skills to be found.
+// Whoever lost to a boss reads about it before it is beaten.
+func TestGuideKnowsWhoWon(t *testing.T) {
+	g := NewGame(Options{})
+	for _, w := range Worlds {
+		for _, a := range w.places() {
+			for _, beaten := range []bool{false, true} {
+				g.Profile.Challenges = nil
+				if beaten {
+					g.Profile.Challenges = []string{a.ID + "/" + bossKey}
+				}
+				g.Profile.Met = []string{a.Boss.ID}
+				if e := g.Profile.guideFoe(a.Boss, a, true); !e.Known {
+					t.Errorf("%s, beaten %v: %+v", a.Boss.Name, beaten, e)
+				}
+			}
+		}
+	}
+}
+
 func TestGuideOpensUp(t *testing.T) {
 	g := NewGame(Options{})
 	g.Profile.graduate()

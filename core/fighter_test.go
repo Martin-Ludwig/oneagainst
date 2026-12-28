@@ -22,6 +22,14 @@ func (p *Profile) graduate() {
 	p.learn()
 }
 
+// hearAll leaves no scene to be told when the game starts.
+func (p *Profile) hearAll() {
+	for _, s := range p.interrupted() {
+		p.Seen = append(p.Seen, s.Key)
+	}
+	p.Seen = append(p.Seen, owedKey, flightHome.Key)
+}
+
 // The order of the skills in it.
 const (
 	attack = iota

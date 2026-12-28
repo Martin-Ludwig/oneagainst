@@ -126,6 +126,7 @@ func (r *Roam) speak(lines []string, then func()) {
 func (r *Roam) tellOnce(key string, lines []string, then func()) {
 	if p := &r.game.Profile; !p.saw(Scene{Key: key}) {
 		p.Seen = append(p.Seen, key)
+		r.game.save()
 		r.speak(lines, then)
 		return
 	}

@@ -140,6 +140,12 @@ func TestSheIsFoundInTheMiddleOfTheRun(t *testing.T) {
 	if !r.Hero.Duo || r.Hero.Strange || p.Astray() {
 		t.Error("she is still away")
 	}
+	g.Profile.Seen = slices.DeleteFunc(p.Seen, func(k string) bool { return k == shelfFound.Key })
+	g.startRun(Areas[0])
+	if h := g.Screen.(*Run).Hero; h.Duo || h.Watched || h.Strange {
+		t.Error("she is seen somewhere else meanwhile")
+	}
+	p.Seen = append(p.Seen, shelfFound.Key)
 	g.startRun(shelfAreas[0]) // that one was lost
 	if r = g.Screen.(*Run); !r.Hero.Duo || r.Hero.Strange {
 		t.Error("she is lost again")
@@ -316,7 +322,7 @@ func TestTheDaysWithoutHer(t *testing.T) {
 	for _, a := range []Area{Areas[0], shelfAreas[0]} {
 		g.startRun(a)
 		r := g.Screen.(*Run)
-		if r.Shake.Lasts != 0 && !r.Shake.Alone || r.Hero.Duo != (a.ID != "shelf") {
+		if r.Shake.Lasts != 0 && !r.Shake.Alone || r.Hero.Duo {
 			t.Errorf("%s: %+v, both %v", a.Place, r.Shake, r.Hero.Duo)
 		}
 	}
