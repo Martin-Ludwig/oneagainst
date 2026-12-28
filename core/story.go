@@ -18,6 +18,7 @@ type Slide struct {
 	Choices []string      // instead of the two: three things to choose from
 	After   string        // the key of such a question. The answer is added to the name of the picture
 	Beaten  string        // an area: once its boss is beaten, the picture is another one, with "_too" in its name
+	Again   []Look        // what Other shows instead, one after the other: the label names the picture. After the last only Button is left
 	Looks   []Look        // things to look at as often as one likes, each with a line of its own
 	Stands  time.Duration // it cannot be left before, for what has to be quiet
 }
@@ -338,6 +339,15 @@ func (s *Story) decide(label string) {
 			later := &s.Slides[s.Now+1+i]
 			*later = s.game.Profile.told(*later)
 		}
+	}
+	if label == slide.Other && len(slide.Again) > 0 {
+		next := slide.Again[0]
+		slide.Key, slide.Lines, slide.Again = next.Label, []string{next.Line}, slide.Again[1:]
+		if len(slide.Again) == 0 {
+			slide.Other = ""
+		}
+		s.begin()
+		return
 	}
 	if label == slide.Other && len(slide.Reply) > 0 {
 		slide.Lines, slide.Other = slide.Reply, ""

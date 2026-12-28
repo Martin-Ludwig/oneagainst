@@ -216,7 +216,7 @@ func TestKeysStay(t *testing.T) {
 	for _, s := range everyScene() {
 		add("scene", s.Key)
 		for _, slide := range s.Slides {
-			for _, c := range slide.Choices {
+			for _, c := range slices.Concat(slide.Choices, asked(slide)) {
 				add("choice", slide.Asks+"/"+strings.ToLower(c))
 			}
 		}
@@ -264,6 +264,14 @@ func TestKeysStay(t *testing.T) {
 	}
 }
 
+// asked are the two answers of a slide whose answer is kept.
+func asked(s Slide) []string {
+	if s.Asks == "" || s.Other == "" {
+		return nil
+	}
+	return []string{s.Button, s.Other}
+}
+
 // TestScript writes down every word that is said in an act, in the order in which a player
 // hears it: go test ./core -run TestScript -v -in <world or area>
 func TestScript(t *testing.T) {
@@ -290,8 +298,14 @@ func script(a *Act) string {
 		var lines []string
 		for _, slide := range s.Slides {
 			lines = append(append(lines, "["+slide.Key+"]"), slide.Lines...)
-			if slide.Button != "" {
-				lines = append(lines, "> "+slide.Button)
+			lines = append(lines, slide.Reply...)
+			for _, l := range slices.Concat(slide.Again, slide.Looks) {
+				lines = append(lines, "("+l.Label+") "+l.Line)
+			}
+			for _, b := range append(slices.Clone(slide.Choices), slide.Other, slide.Button) {
+				if b != "" {
+					lines = append(lines, "> "+b)
+				}
 			}
 		}
 		say(title, lines...)

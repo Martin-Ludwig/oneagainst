@@ -85,6 +85,71 @@ func press(r *Run, i int, early bool) {
 	r.Enemy.feel(&r.Hero)
 }
 
+// scales are for the test of what the example does not need: they weigh, miss and offer.
+type scales struct {
+	noTrick
+	Foes, Asked int
+	Open        bool
+}
+
+func (s *scales) Begin(*Bout)                 { s.Foes++ }
+func (s *scales) Misses(_ *Bout, m Blow) bool { return !m.Theirs && m.Pressed }
+func (s *scales) Weigh(_ *Bout, m Blow) int {
+	if m.Theirs {
+		return 1
+	}
+	return min(m.Damage, 3)
+}
+func (s *scales) Edges() Edges { return Edges{Firm: true} }
+func (s *scales) Offers() []string {
+	if s.Open {
+		return []string{"Yes", "No"}
+	}
+	return nil
+}
+func (s *scales) Pressed(b *Bout, i int) {
+	if s.Asked++; i == 1 {
+		b.Win()
+	}
+}
+
+func TestATrickWeighsAndAsks(t *testing.T) {
+	r, s := ring[*scales](t, func() Trick { return &scales{} })
+	r.Enemy.HP = 100
+	if press(r, r.Hero.chain("basic_heavy"), false); r.Enemy.HP != 100 {
+		t.Error("a pressed skill hits")
+	}
+	if press(r, 0, false); r.Enemy.HP < 97 || r.Enemy.HP == 100 {
+		t.Errorf("the basic attack does %d", 100-r.Enemy.HP)
+	}
+	hp := r.Hero.HP
+	if r.Enemy.land(0, &r.Hero, false); r.Hero.HP != hp-1 && r.Hero.Has(Shield) == 0 {
+		t.Errorf("the foe does %d", hp-r.Hero.HP)
+	}
+	r.Enemy.Bar.start(r.Enemy.Chains[0].Next(), time.Second)
+	if r.Enemy.interrupted() {
+		t.Error("something interrupts it")
+	}
+	s.Open = true
+	r.layout()
+	if r.Offered() != 2 || r.Skills != 0 || r.Buttons[1].Label != "No" {
+		t.Fatalf("the buttons are %v", r.Buttons)
+	}
+	hp = r.Hero.HP
+	if letPass(r, 5*time.Second); r.Hero.HP != hp || r.Enemy.HP == 0 {
+		t.Error("the fight goes on behind the buttons")
+	}
+	r.Buttons[0].Do()
+	letPass(r, frame)
+	if s.Asked != 1 || r.Outcome != Fighting {
+		t.Error("the first button ends it")
+	}
+	r.Buttons[1].Do()
+	if letPass(r, 2*frame); r.Outcome != Won || r.Enemy.HP == 0 {
+		t.Error("the second one does not")
+	}
+}
+
 func TestATrickRunsAFight(t *testing.T) {
 	r, l := ring[*Lantern](t, newLantern)
 	if l.Side.Other || r.Hero.edge(foeSpeed, heroSpeed) != lanternSpeeds || r.Enemy.edge(foeSpeed, heroSpeed) != 0 {

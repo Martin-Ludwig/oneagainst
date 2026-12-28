@@ -123,6 +123,7 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 		l.Linked = m.Link.If.Status
 	}
 
+	blow := Blow{Index: i, Move: m, Pressed: !f.Tireless || i > 0, Early: early, Hers: l.Hers, Theirs: len(f.Tricks) > 0}
 	aims := false
 	for _, t := range list {
 		aims = aims || t.aims()
@@ -140,6 +141,8 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 		l.Missed = true
 	case foe.mimics && repeated && f.ruled(NoRepeats):
 		l.Missed, l.Bounced = true, true
+	case f.slips(blow, foe):
+		l.Missed = true
 	}
 
 	f.Energy = addEnergy(f.Energy, f.Price(m))
@@ -153,6 +156,8 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 		case doDamage:
 			hit = true
 			damage := int(float64(t.Amount*max(t.Hits, 1)+t.more)*factor + 0.5)
+			blow.Damage = damage
+			damage = f.weighed(blow, foe)
 			l.Damage += damage
 			whole := foe.layers()
 			if foe.Sand != nil {
@@ -243,7 +248,8 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 			foe.Nodder.hear(i, begun)
 		}
 		if len(f.against) > 0 || len(f.Tricks) > 0 {
-			f.blows = append(f.blows, Blow{Index: i, Move: m, Pressed: !f.Tireless || i > 0, Early: early, Damage: l.Damage, Stopped: broke, Hers: l.Hers})
+			blow.Damage, blow.Stopped = l.Damage, broke
+			f.blows = append(f.blows, blow)
 		}
 		d.Costly += one(m.Energy < 0)
 		if aims {

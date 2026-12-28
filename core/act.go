@@ -89,6 +89,11 @@ func (a *Act) join() {
 		Worlds = append(Worlds, a.World)
 	} else {
 		a.grow(worldByID(a.Sequel.World))
+		if a.Sequel.areas = nil; len(a.Areas) > 1 {
+			for _, b := range a.Areas {
+				a.Sequel.areas = append(a.Sequel.areas, b.ID)
+			}
+		}
 		sequels = append(sequels, *a.Sequel)
 		areas = a.Areas
 	}
@@ -115,12 +120,14 @@ func (a *Act) join() {
 	a.land()
 }
 
-// boss is the one of an area or of the finale, to be changed.
+// boss is the one of an area or of a finale, to be changed.
 func (a *Act) boss(area string) *EnemyKind {
-	if a.World.ends(area) {
-		return &a.World.Finale.Boss
+	for _, b := range append(a.World.places(), a.Areas...) {
+		if b.ID == area {
+			return &b.Set.Boss
+		}
 	}
-	return &setByID(area).Boss
+	panic("the act has no area " + area)
 }
 
 // grow adds the places of an act that leads back to its world.

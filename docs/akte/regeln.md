@@ -5,7 +5,7 @@ Du baust die Regeln der Bosse und Orte aus `<ORDNER>/auftrag.md` in Go, mit Test
 ## Lies, in dieser Reihenfolge, und sonst nichts
 1. `<ORDNER>/auftrag.md`
 2. `core/trick.go` ganz: die Schnittstelle
-3. `core/trick_test.go` ganz: ein vollständiges Beispiel mit Test. So soll deine Datei aussehen.
+3. `core/trick_test.go` ganz: zwei vollständige Beispiele mit Tests. So sollen deine Dateien aussehen.
 4. `grep -n "Act = Act{" -A60 core/content_<name>.go`: wo die Regeln angemeldet werden. `<name>` steht als Letztes in `core/acts.go`.
 
 ## Bau
@@ -18,6 +18,8 @@ Du baust die Regeln der Bosse und Orte aus `<ORDNER>/auftrag.md` in Go, mit Test
 ## Regeln, die für jeden Boss gelten
 - Der Grundangriff läuft von selbst. Eine Tat des Spielers ist nur `m.Pressed`. Was Energie kosten soll, ist `m.Costly()`. „Skill mit Schaden“ heißt `m.Damage > 0`.
 - Kein Boss verlangt einen bestimmten Skill.
+- Was für den Rest des Laufs gilt, gehört in den Trick des Ortes (`Area.Trick`), er sieht jeden Gegner. Was mit dem nächsten Gegner neu beginnt, setzt er in `Begin` zurück.
+- Skills der Helden erreichst du mit `b.Skill(i)`, i von 1 bis 4: `Free` macht den nächsten Einsatz kostenlos, `Rests` sperrt ihn, bis du ihn wieder freigibst.
 - Steht der Boss still, gibt `Pass` true zurück. Soll er vergessen, was er lädt: `b.Empty()`.
 - Die Regel endet auch dann sauber, wenn der Boss mitten darin fällt oder unterbrochen wird.
 

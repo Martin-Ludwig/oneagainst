@@ -3,17 +3,31 @@ package core
 import (
 	"maps"
 	"math/rand/v2"
+	"slices"
 	"time"
 )
 
 // Trick is the rule of one boss (EnemyKind.trick) or of a whole place (Area.Trick). Each is
 // a type with a file of its own that embeds noTrick and has only the methods it needs. The
-// state it shows on the screen lies in exported fields, see tricks in trick.go of the
-// interface. A new one exists for every fight.
+// state it shows on the screen lies in exported fields, see act.go of the interface. That of a
+// boss is new for every fight, that of a place stays for a whole run and sees every foe.
 type Trick interface {
+	// Begin is called when a foe comes in. A place forgets here what does not go on.
+	Begin(b *Bout)
+	// Misses makes a move of either side miss, before it lands. It must change nothing.
+	Misses(b *Bout, m Blow) bool
+	// Weigh is the damage of a move of either side, before a shield. It must change nothing.
+	Weigh(b *Bout, m Blow) int
+	// Offers are the buttons that take the place of the skills, at most three, usually none.
+	// As long as there are any, the fight stands still and nobody can lose HP. Pass goes on.
+	Offers() []string
+	// Pressed is told which of them was pressed.
+	Pressed(b *Bout, i int)
 	// Pass lets time go by, before the foe does anything. It reports whether the foe does
 	// nothing at all for now.
 	Pass(b *Bout) (idle bool)
+	// Won is told that the foe has lost, however that came.
+	Won(b *Bout)
 	// Feel is told of every move of the heroes that did not miss.
 	Feel(b *Bout, m Blow)
 	// Struck is told of every move of the foe that did not miss.
@@ -27,17 +41,26 @@ type Trick interface {
 // Edges are percents that come on top, 0 if nothing changes.
 type Edges struct {
 	FoeSpeed, FoeForce, HeroSpeed, HeroForce int
-	Taken                                    int // damage that the foe takes
+	Taken                                    int  // damage that the foe takes
+	Big                                      int  // damage of big moves, for both sides
+	Pressed, Basic                           int  // damage of the heroes with what somebody pressed, and with the basic attack
+	Firm                                     bool // nothing interrupts the foe
 }
 
 // noTrick has every method and does nothing.
 type noTrick struct{}
 
-func (noTrick) Pass(*Bout) bool    { return false }
-func (noTrick) Feel(*Bout, Blow)   {}
-func (noTrick) Struck(*Bout, Blow) {}
-func (noTrick) Catch(int) int      { return 0 }
-func (noTrick) Edges() Edges       { return Edges{} }
+func (noTrick) Won(*Bout)                 {}
+func (noTrick) Begin(*Bout)               {}
+func (noTrick) Misses(*Bout, Blow) bool   { return false }
+func (noTrick) Weigh(_ *Bout, m Blow) int { return m.Damage }
+func (noTrick) Offers() []string          { return nil }
+func (noTrick) Pressed(*Bout, int)        {}
+func (noTrick) Pass(*Bout) bool           { return false }
+func (noTrick) Feel(*Bout, Blow)          {}
+func (noTrick) Struck(*Bout, Blow)        {}
+func (noTrick) Catch(int) int             { return 0 }
+func (noTrick) Edges() Edges              { return Edges{} }
 
 // Bout is the fight as a trick sees it.
 type Bout struct {
@@ -47,15 +70,16 @@ type Bout struct {
 	Rng    *rand.Rand    // only in Pass
 }
 
-// Blow is a move that landed.
+// Blow is a move that landed, or that is about to in Misses and Weigh.
 type Blow struct {
 	Index   int // of its skill
 	Move    *Move
 	Pressed bool // somebody chose it: false for every hit of the basic attack, however it ended
 	Early   bool // a perfect finish
-	Damage  int
+	Damage  int  // of all its hits
 	Stopped bool // it interrupted a move, which is Foe.Lost.Move
 	Hers    bool // Riva has made it
+	Theirs  bool // the foe has made it
 }
 
 // Costly reports whether it cost energy.
@@ -76,6 +100,20 @@ func (b *Bout) Loads() *Move { return b.Foe.Bar.Move }
 
 // Empty stops what the foe loads. It begins again after its usual pause.
 func (b *Bout) Empty() { b.Foe.drowse() }
+
+// Once shows a line only once in a saved game, and reports whether that was now. It opens the
+// page of the guide with this key, see lesser. The key is saved: never rename it.
+func (b *Bout) Once(key, line string) bool { return b.Foe.tells(key, line) }
+
+// Boss reports whether the foe is the boss.
+func (b *Bout) Boss() bool { return b.Foe.Boss }
+
+// Win ends the fight in this frame although the foe still stands.
+func (b *Bout) Win() { b.Foe.yields = true }
+
+// Skill is a button of the heroes, 0 is the basic attack. Free makes its next use cost
+// nothing, Rests keeps it from being used until the trick lets go of it.
+func (b *Bout) Skill(i int) *Chain { return &b.Heroes.Chains[i] }
 
 // Keep lets the foe not fall below so many percent of its HP, 0 lets it fall.
 func (b *Bout) Keep(percent int) { b.Foe.floor = b.Foe.MaxHP * percent / 100 }
@@ -99,6 +137,79 @@ func (e *Enemy) play(dt time.Duration, hero *Fighter, rng *rand.Rand) (idle bool
 		idle = t.Pass(&b) || idle
 	}
 	return idle
+}
+
+// rules are the tricks of the fight, asked from either side, and that fight.
+func (f *Fighter) rules(foe *Fighter) ([]Trick, *Bout) {
+	if len(f.Tricks) > 0 {
+		return f.Tricks, &Bout{Foe: f.asEnemy, Heroes: foe}
+	}
+	return f.against, &Bout{Foe: foe.asEnemy, Heroes: f}
+}
+
+// slips reports whether a trick makes the move miss.
+func (f *Fighter) slips(m Blow, foe *Fighter) bool {
+	tricks, b := f.rules(foe)
+	return slices.ContainsFunc(tricks, func(t Trick) bool { return t.Misses(b, m) })
+}
+
+// weighed is the damage of a move after all tricks.
+func (f *Fighter) weighed(m Blow, foe *Fighter) int {
+	tricks, b := f.rules(foe)
+	for _, t := range tricks {
+		e, more := t.Edges(), 0
+		if m.Move.Big {
+			more = e.Big
+		}
+		switch {
+		case m.Theirs:
+		case m.Pressed:
+			more += e.Pressed
+		default:
+			more += e.Basic
+		}
+		m.Damage = max(t.Weigh(b, m), 0) * max(100+more, 0) / 100
+	}
+	return m.Damage
+}
+
+// offers are the buttons of a trick in place of the skills, and what they do.
+func (r *Run) offers() (all []Button) {
+	for _, t := range r.Enemy.Tricks {
+		list := t.Offers()
+		for i, label := range list {
+			w := (BellArea.W - 12*int32(len(list)-1)) / int32(len(list))
+			all = append(all, Button{Label: label, Area: Rect{BellArea.X + int32(i)*(w+12), BellArea.Y, w, BellArea.H}, Do: func() {
+				t.Pressed(&Bout{Foe: &r.Enemy, Heroes: &r.Hero}, i)
+			}})
+		}
+	}
+	return all
+}
+
+// Offered is how many of the buttons, from the first one on, a trick puts in place of the skills.
+func (r *Run) Offered() int { return len(r.offers()) }
+
+// fallen tells the tricks that the foe has lost.
+func (r *Run) fallen() {
+	for _, t := range r.Enemy.Tricks {
+		t.Won(&Bout{Foe: &r.Enemy, Heroes: &r.Hero, Rng: r.game.rng})
+	}
+}
+
+// wait lets only the tricks go on, while they have an offer.
+func (r *Run) wait(dt time.Duration) {
+	r.Enemy.rest()
+	r.Enemy.play(dt, &r.Hero, r.game.rng)
+	r.Hero.recover(dt)
+	r.Enemy.recover(dt)
+	if r.Enemy.yields {
+		r.fallen()
+		r.cleared()
+		r.watch(true)
+		return
+	}
+	r.watch(false)
 }
 
 // catch lets the tricks take damage in place of the fighter.
@@ -140,6 +251,11 @@ func (f *Fighter) edge(own, theirs func(Edges) int) (percent int) {
 		percent += theirs(t.Edges())
 	}
 	return max(percent, -90)
+}
+
+// unshaken reports whether a trick keeps the foe from being interrupted.
+func (f *Fighter) unshaken() bool {
+	return slices.ContainsFunc(f.Tricks, func(t Trick) bool { return t.Edges().Firm })
 }
 
 // tally moves what the tricks have counted since the last frame into the profile, nil if

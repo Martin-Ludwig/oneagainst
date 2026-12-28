@@ -25,6 +25,9 @@ func TestEverySceneIsPainted(t *testing.T) {
 	}
 	for _, s := range scenes {
 		for _, slide := range s.Slides {
+			for _, next := range slide.Again {
+				need("story_" + next.Label)
+			}
 			if slide.After == "" { // else the player has chosen it
 				need(pictureOf(slide))
 				if slide.Beaten != "" {

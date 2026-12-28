@@ -71,4 +71,9 @@ func (h *hud) tricks(r *core.Run, view *scene) {
 			s.draw(h, view)
 		}
 	}
+	if n := r.Offered(); n < len(r.Buttons) && r.Skills == 0 && !r.Paused && !r.Fleeing() {
+		for _, b := range r.Buttons[:n] {
+			h.deed(b)
+		}
+	}
 }

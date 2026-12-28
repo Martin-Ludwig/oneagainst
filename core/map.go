@@ -180,8 +180,9 @@ func (p *Profile) next(w *World) *Spot {
 		}
 		return &w.Spots[0]
 	}
-	if s := p.sequel(); s != nil && s.World == w.ID && p.reached(s.area()) && !p.beaten(s.Area) {
-		return w.spot(s.Area)
+	if s := p.sequel(); s != nil && s.World == w.ID && p.reached(s.area()) && !p.beaten(s.last()) {
+		area, _ := s.next(p)
+		return w.spot(area)
 	}
 	if p.shutAhead(w) != nil {
 		open := p.areas(w)

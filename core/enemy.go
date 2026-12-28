@@ -10,11 +10,13 @@ import (
 type Enemy struct {
 	Fighter
 	Boss     bool
-	Overtime int           // how often it grew stronger because the fight takes so long
-	pause    time.Duration // between two moves
-	wait     time.Duration // until the next one
-	shy      int           // the skill that was interrupted, 0 for none
-	plan     int           // the skill it saves up for, 0 for none
+	Overtime int                         // how often it grew stronger because the fight takes so long
+	tells    func(key, line string) bool // see Bout.Once
+	yields   bool                        // the fight is won although it still stands
+	pause    time.Duration               // between two moves
+	wait     time.Duration               // until the next one
+	shy      int                         // the skill that was interrupted, 0 for none
+	plan     int                         // the skill it saves up for, 0 for none
 	fighting time.Duration
 
 	Late  bool          // it lost half of its HP and sells the morning

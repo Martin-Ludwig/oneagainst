@@ -272,7 +272,9 @@ func (w *World) End() string {
 
 // past reports whether the story has come to such an end.
 func (p *Profile) past(end string) bool {
-	if s := sequelTo(end); s != nil { // whoever lives there has one more wish
+	if s := sequelTo(end); s != nil && s.last() != end { // the act goes on there
+		return p.beaten(end)
+	} else if s != nil { // whoever lives there has one more wish
 		return p.beaten(end) && p.granted(end) && (s.Home.Key == "" || p.saw(s.Home))
 	}
 	return p.beaten(end) || slices.ContainsFunc(Worlds, func(w World) bool { return w.Finale.Set == nil && w.ID == end && p.won(&w) })

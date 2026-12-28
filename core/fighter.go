@@ -94,6 +94,7 @@ type Fighter struct {
 	Sweater   *Sweater      // nil if nobody shares one
 	Votes     *Votes        // nil if it does not wait for a no
 	Nodder    *Nodder       // nil if it says no as well
+	asEnemy   *Enemy        // for the tricks, nil for the heroes
 	Tricks    []Trick       // the rules of this foe and of its place
 	against   []Trick       // those of the foe that this one fights
 	blows     []Blow        // that landed and that the tricks have not heard of
@@ -398,7 +399,7 @@ func (f *Fighter) interrupted() bool {
 }
 
 // firm reports whether nothing interrupts the fighter now.
-func (f *Fighter) firm() bool { return f.steady > 0 || f.Trail.Wet() }
+func (f *Fighter) firm() bool { return f.steady > 0 || f.Trail.Wet() || f.unshaken() }
 
 // powered is damage with the power of the fighter, rounded.
 func (f *Fighter) powered(damage int) int {
