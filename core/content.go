@@ -1745,6 +1745,10 @@ var evenings = append([]lineOfDay{
 		"Ship: Leave the rest where it is. The pot is always empty in the morning.",
 		"Tau: Always?",
 	}, When: (*Profile).alone},
+	{Key: "act1_root", World: "green", Lines: []string{
+		"Tau: I was lucky today. The Locust tripped over a root.",
+		"Ship: There was no root there when we landed.",
+	}, When: func(p *Profile) bool { return p.alone() && p.beaten("basic") }},
 	{Key: "act1_fire", World: "green", Lines: []string{
 		"Tau: The fire was lit before I came in.",
 		"Ship: Yes, that is right.",
@@ -2016,6 +2020,16 @@ var evenings = append([]lineOfDay{
 		"Riva: Did it help?",
 		"Tau: No, but now my foot's warm.",
 	}, When: func(p *Profile) bool { return p.settled() && p.beaten("storm") }},
+	{Key: "any_knock", Lines: []string{
+		"Riva: Did you ever knock on my wall, back then?",
+		"Tau: No. I didn't know that there was anybody behind it.",
+		"Riva: Then it must have been the pipe.",
+	}, When: (*Profile).settled},
+	{Key: "any_door", Lines: []string{
+		"Tau: There's a tiny door at the top of the Timekeeper's clock.",
+		"Riva: What's behind it?",
+		"Tau: Nobody opened. But when I put my ear to it, I heard a very deep breath.",
+	}, When: func(p *Profile) bool { return p.settled() && p.beaten("clockwork") }},
 	{Key: "any_dishes", Lines: []string{
 		"Tau: I'll do the dishes today.",
 		"Riva: You said that on Tuesday. You did one cup, very well, and then someone rang and needed help with a goat.",
