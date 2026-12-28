@@ -133,7 +133,7 @@ var Helpers = [...]Helper{
 }
 
 // nobodysFoe is so large because of all that he has collected.
-var nobodysFoe = EnemyKind{ID: "claimant", Name: "The Claimant", HP: 263, Power: 44, Pause: 500 * time.Millisecond, own: claimantSkills}
+var nobodysFoe = EnemyKind{ID: "claimant", Name: "The Claimant", HP: 263, Power: 50, Pause: 500 * time.Millisecond, own: claimantSkills}
 
 // claimantSkills are drawers but for the first one.
 var claimantSkills = []*Skill{
