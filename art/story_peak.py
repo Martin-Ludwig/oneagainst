@@ -5,7 +5,7 @@ least of all: her brows are always worried. Red is the cloth of the two and noth
 import functools
 import numpy as np
 from PIL import Image
-import auntwinter, bellringer, hero, latch, letterbox, scene_low as L, scene_peak as P, story_yard as Y, story_shelf, townsfolk
+import auntwinter, bellringer, hero, latch, letterbox, ringmaster, scene_low as L, scene_peak as P, story_yard as Y, story_shelf, townsfolk
 from clock import drum
 from mountain import HUSH
 from raster import Canvas, bezier, crag, hexc, rot, slab
@@ -245,7 +245,7 @@ def warm_stool():
     return done(f32(s))
 
 
-LIST = (('Tau', 'soup', 'c44c3c'), ('Emil', 'cheese', 'e0a838'), ('Smith', 'stew', '94603c'), ('Nana Flake', 'pie', 'b4d0e8'), ('Hopper', 'jam', '7c4c9c'), ('Bell Ringer', 'oats', 'd8b888'))
+LIST = (('Tau', 'soup', 'c44c3c'), ('Emil', 'nuts', 'b07c40'), ('Smith', 'stew', '94603c'), ('Nana Flake', 'pie', 'b4d0e8'), ('Hopper', 'jam', '7c4c9c'), ('Bell Ringer', 'oats', 'd8b888'))
 
 
 def the_list():
@@ -319,10 +319,15 @@ def on_the_ridge():
     big(s, rim_light(scout(1.), 'd8e8ff'), 424, 178, 2); snowy(s, 268, ('24346c', '5068a8', 'a4b8e8'), 8, 6); trail(s, [(210, 330), (290, 300), (360, 262), (418, 186)], 1.3, .4, 12, '5468ac'); big(s, riva('rest', 1), 74, 338, 4, tint=DUSK); big(s, tau('rest', 1, nod=-6, tied=True), 168, 338, 4, tint=DUSK); return done(flakes_(f32(s), 60, 3))
 
 
+def master(call=False):
+    """The Ringmaster from Long Dusk. He has a trumpet along, and he has been waiting for years that somebody asks him to use it."""
+    return foe(ringmaster, 'idle', 1, tune=1., lean=-4 if call else 3, nod=-16 if call else 6, handN=(33, 58 if call else 44, 18), handF=(27, 54 if call else 40, -6), eyes='shut' if call else 'open')
+
+
 def friends(call=False):
     """Who has come along, from the left to the right: figure, x, y, size, turned round. Every one of them has brought a lantern."""
     F = lambda **kw: _folk(**(kw | dict(look='sing' if call else 'calm')))
-    return [(F(coat='mint', hat='mustard', hair='gold', build='tall', prop='lamp'), 34, 300, 2, False), (F(coat='plum', hat='cream', prop='lamp'), 100, 314, 2, False), (smith(), 168, 304, 2, False), (ringer('ask' if not call else 'hush', 0, mouth=.8 * call), 460, 308, 2, True), (F(coat='navy', hat='gold', build='bent', prop='lamp'), 554, 316, 2, True), (F(coat='mustard', hat='navy', build='tall', hair='silver', prop='lamp'), 604, 302, 2, True)]
+    return [(F(coat='mint', hat='mustard', hair='gold', build='tall', prop='lamp'), 34, 300, 2, False), (F(coat='plum', hat='cream', prop='lamp'), 100, 314, 2, False), (smith(), 168, 304, 2, False), (master(call), 566, 310, 2, False), (ringer('ears' if call else 'ask', 0), 462, 318, 2, True), (F(coat='mustard', hat='navy', build='tall', hair='silver', prop='lamp'), 616, 300, 2, True)]
 
 
 @functools.cache
@@ -332,7 +337,7 @@ def _folk(**q):
 
 def crowd(call=False, tint=DUSK):
     s = ridge(.95); [s.glow(x, 250, 170, 150, 'ffc060', .34) for x in (90, 250, 420, 560)]; f32(s)
-    for im, x, y, k, fl in friends(call): big(s, im, x, y, k, fl, tint=tint * (1.12, 1.0, .86)); f32(s)
+    for im, x, y, k, fl in sorted(friends(call), key=lambda f: f[2]): big(s, im, x, y, k, fl, tint=tint * (1.12, 1.0, .86)); f32(s)
     big(s, prop(P.skied, 1, yaw=0, pitch=14), 320, 326, 3); f32(s); big(s, mouse('idle', 1), 286, 234, 2, tint=DUSK * (1.12, 1., .86)); i, ox, oy = little(); big(s, (half(i), ox // 2, oy // 2), 378, 236, 2, tint=DUSK * (1.12, 1., .86)); f32(s)
     for x, y, k in ((66, 326, 2), (138, 332, 2), (508, 332, 2), (578, 326, 2)): big(s, lantern_(), x, y, k); s.glow(x, y - 20, 120, 100, 'ffc060', .40); f32(s)
     return s
@@ -344,14 +349,12 @@ def table_on_skis():
 
 
 def trumpet():
-    """All of them call at once, one has a trumpet, and above them the snow comes loose."""
+    """All of them call at once, the Ringmaster has a trumpet, the Bell Ringer holds both ears, and above them the snow comes loose."""
     s = crowd(True); yy, xx = grid(); n = noise(480, 640, 40, 3, 4)
-    def horn(c): c.tube([(-20, 0, 0), (12, 0, 0)], [1.5, 1.8], 'gold'); c.tube([(-8, 0, 0), (-10, -7, 0), (4, -7, 0), (6, 0, 0)], [1.3], 'gold'); [c.hull((x, 2, 0), drum(3.4, 1.1, 8), 'gold') for x in (-5, -1, 3)]; [c.hull((12 + i * 1.6, 0, 0), drum(1., 2 + i * 1.3 + i * i * .25, 16), 'gold', R=rot('z', 90), new=i == 0) for i in range(6)]
-    big(s, made(60, 26, horn, 0, 4, 13), 510, 226, 2, True); f32(s)
     low_ = 78 + 22 * np.sin(xx / 58 + 1) + 10 * np.sin(xx / 21) + 30 * (n - .5); m = yy < low_; s.a[m & (yy > low_ - 6)] = hx('5468ac'); q = m & (yy <= low_ - 6); s.a[q] = ramp(clip(.35 + (yy + 10) / 120 + .3 * (n - .5)), [(0, '7c94d4'), (.5, 'bcd0f4'), (1, 'f8fcff')])[q]
     c = q & (np.abs(yy - low_ * .52 - 6 * np.sin(xx / 13)) < 2.4); s.a[c] = hx('3c5098'); f32(s); r = np.random.default_rng(4)
     for _ in range(26): x, y, z = r.integers(10, 630), r.integers(86, 132), r.integers(3, 8); d = np.hypot(xx - x, yy - y); s.a[d < z + 2] = hx('3c5098'); s.a[d < z] = hx('dce8fc'); s.a[(d < z) & (yy < y)] = hx('ffffff')
-    for x, y, f in ((112, 176, 1), (164, 196, 1), (470, 178, -1), (548, 170, -1)):
+    for x, y, f in ((112, 176, 1), (164, 196, 1), (478, 128, -1), (486, 160, -1)):
         for a in (-.5, 0, .5): p = (x + f * 14 * np.cos(a), y + 14 * np.sin(a)); s.a[seg(xx, yy, p, (p[0] + f * 11 * np.cos(a), p[1] + 11 * np.sin(a))) < 1.7] = hx('fff0c0')
     return done(f32(s))
 

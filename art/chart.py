@@ -12,7 +12,7 @@ Writes assets/chart.png and chartart.go. Like on the maps a pixel is two of the 
 import os, sys
 import numpy as np
 from PIL import Image
-import build, map as green, map_august as august, map_bay as bay_map, map_depot as depot, map_even as evenly, map_dusk as dusk, map_guffaw as fair, map_low as low, map_peak as peak, map_post as office, map_rounds as rounds, map_smooth as smooth, map_yard as casting, map_yesterday as cards, ship
+import build, map as green, map_august as august, map_bay as bay_map, map_depot as depot, map_even as evenly, map_dusk as dusk, map_guffaw as fair, map_low as low, map_peak as peak, map_tracks as tracks, map_post as office, map_rounds as rounds, map_smooth as smooth, map_yard as casting, map_yesterday as cards, ship
 from raster import SUN, Canvas, crag, hexc, rot
 from scene import noise
 
@@ -303,6 +303,19 @@ def hushed(over=False):
     return s.finish('d8e4fc')
 
 
+def snowfield(over=0):
+    """A ball of snow, and one track of footprints goes round it as a long S. over: how far one has followed it, from 0 to 3."""
+    s = Ball(34, 181); s.free = True; s.paint(s.on, ('a0b0e0', 'bcccec', 'dce6f8', 'f6faff')); ice = s.on & ((((s.x - .30) / .52) ** 2 + ((s.y - .30) / .17) ** 2) < 1); s.paint(ice, ('60a0cc', '8cc4e0', 'b8e0f0')); s.light(.6); e = tracks
+    way = lambda y: .56 * np.sin(y * 3.7); band = s.on & (np.abs(s.x - way(s.y)) < .13) & (np.abs(s.y) < .93); s.a[band, :3] = s.a[band, :3] * .3 + rgb('fcfeff') / 255 * .7
+    for i, y in enumerate(np.linspace(-.86, .82, 15)): m = s.on & (np.hypot(s.x - way(y) - (.055, -.055)[i % 2], s.y - y) < .046); s.a[m, :3] = rgb('4458a8') / 255
+    s.put(e, e.bottle_, -.02, .98, .74); s.put(e, lambda: e.car(lit=over > 0), -.80, .58, .56); s.put(e, lambda: e.boat('t teal', over > 1, 24, 1.2), .52, .22, .5)
+    for i, (x, y) in enumerate(((.60, .78), (.78, .58), (.92, .34))): s.put(e, lambda i=i: e.house((1, 2, 3)[i], 1.1, over > 2, i == 1), x, y, .56)
+    for on, x, y, r in ((over > 1, .50, .34, .20), (over > 2, .70, .56, .24), (over > 0, -.72, .52, .20)):
+        if on: d = np.hypot(s.x - x, s.y - y); k = np.clip(1 - d / r, 0, 1)[..., None] * .6 * s.on[..., None]; s.a[..., :3] = s.a[..., :3] * (1 - k) + rgb('ffc860') / 255 * k
+    for i, (x, y) in enumerate(((-.97, .16), (-.94, -.24), (.95, -.14), (.66, -.74), (-.56, -.80), (.10, -.98))): s.put(peak, lambda i=i: peak.fir(i, .8), x, y, .56)
+    return s.finish('dce4fc')
+
+
 def yard(over=False):
     """A round yard with a wall, a furnace that one sees from afar, and seven hollows in the sand. over: afterwards, with flowers in five of them."""
     s = Ball(34, 157); s.free = True; s.paint(s.on, ('8c7c7c', 'a4948c', 'bcac9c', 'd0c4ac') if not over else ('749468', '8cac74', 'accc88', 'ccdca0')); e = np.hypot(s.x / .88, (s.y - .16) / .72); m = s.on & (e < 1); s.paint(m, ('c4a484', 'd8bc98', 'ecd4b0', 'fce8cc')); m = s.on & (np.abs(e - 1) < .08); s.a[m, :3] = rgb('5c343c') / 255; m = s.on & (np.abs(e - 1.0) < .045); s.a[m, :3] = rgb('bc8064') / 255
@@ -333,7 +346,7 @@ def s_put(s, im, ox, oy, x, y):
         if 0 <= Y + v < s.a.shape[0] and 0 <= X + u < s.a.shape[1]: s.a[Y + v, X + u] = (*(im[v, u, :3] / 255.), 1)
 
 
-PLANETS = dict(hushmount=hushed, hushmount_1=lambda: hushed(True), yard=yard, yard_1=lambda: yard(True), ships=flotilla, ships_1=lambda: flotilla(True), smooth=road, smooth_1=lambda: road(True), evenfield=halves, evenfield_1=lambda: halves(True), yesterday=postcards, yesterday_1=lambda: postcards(True), post=envelope, guffaw=guffaw, bay=two_skies, august=whitecap, rounds=parcel, depot=the_depot, green=green_world, dusk=long_dusk, low=low_tide)
+PLANETS = dict(tracks=snowfield, **{f'tracks_{i}': (lambda i=i: snowfield(i)) for i in (1, 2, 3)}, hushmount=hushed, hushmount_1=lambda: hushed(True), yard=yard, yard_1=lambda: yard(True), ships=flotilla, ships_1=lambda: flotilla(True), smooth=road, smooth_1=lambda: road(True), evenfield=halves, evenfield_1=lambda: halves(True), yesterday=postcards, yesterday_1=lambda: postcards(True), post=envelope, guffaw=guffaw, bay=two_skies, august=whitecap, rounds=parcel, depot=the_depot, green=green_world, dusk=long_dusk, low=low_tide)
 
 
 # ---- what nobody knows yet, and everything small

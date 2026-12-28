@@ -94,6 +94,7 @@ def base():
 
 # The lacquer of the lids and what shows at their edge.
 LIDS = {
+    'bottleneck': ('0c3438 1c5c54 3c9080 74c4a4 b4ecc8 ecfff0', R('6c5438 9c7c50 c8a870 e4cc98 f8ecc8 ffffff')),
     'slope': ('1c3468 2c5490 4c80bc 80b0dc b4d8f4 ecf8ff', R('5c6c94 8494b8 b0c0d8 d8e4f0 f4f8fc ffffff')),
     'cable': ('0c3440 185c64 2c8480 58aca0 98d4c0 dcf8e8', BRASS),
     'huts': ('3c1c28 643038 90503c b87c50 dcac78 f8dcac', R('5c6c94 8494b8 b0c0d8 d8e4f0 f4f8fc ffffff')),
@@ -498,7 +499,13 @@ def one_hook(u, v):
     return 'f0dcc0', [(board_, '8c5840'), (hook, 'd0a040'), (hat, '3c8c80'), (brim, 'fcf4e4'), (oval(u, v, 0, 1, 1.8, 1.6), 'fcf4e4')]
 
 
-STICKERS = {'slope': in_a_sock, 'cable': goes_up, 'huts': one_hook, 'slag': a_bell, 'pattern': first_plan, 'cooling': left_on, 'deck': finger_up, 'lecture': corrected, 'corridor': two_halves, 'concord': very_folded, 'table': pass_it, 'gangway': two_bowls, 'avenue': for_everybody, 'bakery': with_soap, 'queue': after_you, 'plot': two_labels, 'hedge': two_necks, 'hall': for_it, 'shelf': moved_out, 'lane': on_the_wire, 'noon': high_noon, 'supper': still_warm, 'post': on_its_way, 'waiting': still_free, 'house': tiptoe, 'fair': top_tent, 'jokes': straight_face, 'picnic': carrier, 'shore': almost_there, 'paint': brushed, 'kitchen': two_loaves, 'crystal': tuned, 'doors': doorway, 'noses': nose, 'july': shade, 'parcel': tentacle, 'mail': asleep, 'freight': barrel, 'square': ruler, 'alley': bucket, 'office': stamped, 'basic': hopper, 'fire': flame, 'wild': paw, 'ritual': bell, 'clockwork': cog, 'neon': bolt, 'shadow': nightcap, 'illusion': mask, 'mesmer': bubble, 'forest': mushroom, 'earth': shovel, 'frost': flake, 'storm': umbrella, '': smile}
+def still_busy(u, v):
+    """A ship in a bottle, and both are smaller than the thumb of the one who builds it."""
+    v = -v; belly = rounded(u, v, 2.4, 0, 9, 6, 4) > 0; neck = rounded(u, v, -8.4, 0, 4, 2, .8) > 0; lip = rounded(u, v, -12, 0, .9, 2.8, .6) > 0; hull_ = (v > -3.8) & (v < -.8) & (np.abs(u - 3) < 4.6 + .5 * (v + .8)); mast = (np.abs(u - 3) < .5) & (v > -1) & (v < 4.4); sail_ = (u > 3.4) & (v > .2) & (v < 4) & (u < 7.4 - .7 * (v - .2))
+    return 'f8e8c0', [(neck, '58a890'), (belly, '88ccac'), (belly & (v > 3.4) & (np.abs(u) < 6), 'e8fcec'), (lip, '2c7868'), (hull_, '94583c'), (mast, '5c3828'), (sail_, 'fcf8ec'), ((v > -5) & (v < -3.8) & belly, 'e0c488')]
+
+
+STICKERS = {'bottleneck': still_busy, 'slope': in_a_sock, 'cable': goes_up, 'huts': one_hook, 'slag': a_bell, 'pattern': first_plan, 'cooling': left_on, 'deck': finger_up, 'lecture': corrected, 'corridor': two_halves, 'concord': very_folded, 'table': pass_it, 'gangway': two_bowls, 'avenue': for_everybody, 'bakery': with_soap, 'queue': after_you, 'plot': two_labels, 'hedge': two_necks, 'hall': for_it, 'shelf': moved_out, 'lane': on_the_wire, 'noon': high_noon, 'supper': still_warm, 'post': on_its_way, 'waiting': still_free, 'house': tiptoe, 'fair': top_tent, 'jokes': straight_face, 'picnic': carrier, 'shore': almost_there, 'paint': brushed, 'kitchen': two_loaves, 'crystal': tuned, 'doors': doorway, 'noses': nose, 'july': shade, 'parcel': tentacle, 'mail': asleep, 'freight': barrel, 'square': ruler, 'alley': bucket, 'office': stamped, 'basic': hopper, 'fire': flame, 'wild': paw, 'ritual': bell, 'clockwork': cog, 'neon': bolt, 'shadow': nightcap, 'illusion': mask, 'mesmer': bubble, 'forest': mushroom, 'earth': shovel, 'frost': flake, 'storm': umbrella, '': smile}
 
 
 def lid(name):
