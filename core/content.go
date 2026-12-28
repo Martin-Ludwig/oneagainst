@@ -313,6 +313,7 @@ const (
 	introShown         = 1600 * time.Millisecond
 	levelUpShown       = 1400 * time.Millisecond
 	continueAfter      = 800 * time.Millisecond // so that no stray tap skips the result
+	askedAfter         = 400 * time.Millisecond // so that none chooses, see venture
 	lastAfter          = time.Second            // the picture after the end of an act stays so long
 	perLetter          = 34 * time.Millisecond  // how fast somebody speaks, slow enough to read along
 	breath             = 130 * time.Millisecond // after a comma, twice as long after a sentence
@@ -703,7 +704,7 @@ var scoutLines = map[string]string{
 	"square":    "They wanted to stamp the tin, so I ran.",
 	"alley":     "The tin is red under the paint.",
 	"office":    "I had to sign for my own tin.",
-	"parcel":    "It was the only box with a dent.",
+	"parcel":    "It was the only box without an address.",
 	"mail":      "I dreamed of a tin and woke up with one.",
 	"freight":   "It floated up to me and burped.",
 	"doors":     "It was behind the ninth door I knocked on.",
@@ -1443,6 +1444,7 @@ var voices = []string{HeroName, PartnerName, textShip, TextTrader, TextSmith, te
 	"Mayor", "Painter", "Flag Bearer",
 	"Old king", "King Ant", "King Tofollow",
 	"Clown", "Straight Man", "Old Laugh", "Giggles",
+	"Old Bolster",
 	"Lodger", "Number 44",
 	"Everybody", "Night Mail", "String", "Quarry King", "Scrapcat", "Miss Beige",
 	"Emil, back then", "Night Mayor", "Quarry Prince", "Tablecloth", "Agreeable",
@@ -2000,6 +2002,20 @@ var evenings = append([]lineOfDay{
 		"Riva: Good jar.",
 	}, When: (*Profile).settled},
 	{Key: "any_socks", Lines: []string{"Tau: My socks were not broken.", "Riva: One of them looked a bit thoughtful."}, When: (*Profile).settled},
+	{Key: "any_crank", Lines: []string{
+		"Tau: What's this brass crank for? It was in the drawer.",
+		"Riva: I don't know any more. I've tried it on everything, even the soup.",
+	}, When: (*Profile).settled},
+	{Key: "any_six", Lines: []string{
+		"Tau: You were up at six again.",
+		"Riva: I always am. Something used to wake me, and I can't remember what.",
+	}, When: (*Profile).settled},
+	{Key: "any_kick", Lines: []string{
+		"Ship: Somebody has kicked our stove.",
+		"Tau: The Old Captain left me a note about it. It said that the stove needs one now and then.",
+		"Riva: Did it help?",
+		"Tau: No, but now my foot's warm.",
+	}, When: func(p *Profile) bool { return p.settled() && p.beaten("storm") }},
 	{Key: "any_dishes", Lines: []string{
 		"Tau: I'll do the dishes today.",
 		"Riva: You said that on Tuesday. You did one cup, very well, and then someone rang and needed help with a goat.",
@@ -3351,6 +3367,49 @@ var RushRules = [...]RushRule{
 	{Key: "tired", Name: "Tired Arms", Text: "Your most used skill rests until the next boss is at half HP", Heals: 60, Tires: true},
 	{Key: "nerves", Name: "Calm Nerves", Text: "Every Perfect heals 8 HP", Perfect: 8},
 }
+
+// The modes that are only to be tried so far, see arena.go.
+var Modes = [...]Mode{
+	{Key: "crowd", Name: "Crowd Control", Text: "You fight many weak foes before the boss. Damage left over from one foe hits the next."},
+	{Key: "feud", Name: "Unfinished Business", Text: "The boss runs away after every quarter of its HP and comes back with something new.", Returns: true},
+}
+
+const (
+	textCrowdWon   = "You beat all %d of them"
+	textCrowdLost  = "You beat %d foes"
+	textFeudWon    = "%s is not coming back"
+	textFeudLost   = "%s has %d%% HP left"
+	textOneBlow    = "%d with one blow"
+	textCarrier    = "This %s carries soup"
+	textFeudLeaves = "%s runs away"
+	textBefore     = "%d before the boss"
+
+	arenaWorlds = 3 // whose bosses may come in a mode
+
+	crowdWaves  = 3
+	crowdWave   = 12 // foes, the last one of them is a usual one
+	crowdLevels = 2  // for each wave
+	crowdSeen   = 5  // of those who still wait
+	crowdPause  = 350 * time.Millisecond
+	weakHP      = 18 // percent of a usual foe
+	weakPower   = 60
+	soupHeals   = 20 // percent
+
+	feudMeetings = 4
+	feudLevel    = 4 // at the start, every meeting brings one more
+	feudSkills   = 3 // that the boss uses at first, with the basic attack
+	feudShield   = 15
+	feudHaste    = 60 // percent of its pause
+	feudRage     = 20
+	feudHeals    = 15 // percent, whenever the boss leaves
+	feudPause    = 1500 * time.Millisecond
+)
+
+// feudOthers are the foes before every meeting with the boss. It has less and less time.
+var feudOthers = [feudMeetings]int{3, 3, 2, 1}
+
+// feudReturns say what the boss brings when it comes back.
+var feudReturns = [feudMeetings - 1]string{"%s is back with a shield", "%s is back and in a hurry", "%s is back and very angry"}
 
 // The free roam, see roam.go and trip.go.
 const (

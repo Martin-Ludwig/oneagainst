@@ -14,7 +14,7 @@ func draw(g *core.Game, view *scene, h *hud) {
 	h.keys = g.Keys
 	view.dress(&g.Profile, young(g))
 	switch s := g.Screen.(type) {
-	case *core.Guide, *core.Roam, *core.Rush:
+	case *core.Guide, *core.Roam, *core.Rush, *core.Arena:
 	case *core.Menu:
 		if s.Kind != core.Briefing { // a helper may stand there
 			h.keepPortraits(nil)
@@ -76,8 +76,12 @@ func draw(g *core.Game, view *scene, h *hud) {
 		h.lesson(g, s, view)
 	case *core.Roam:
 		h.roaming(g, s, view)
+	case *core.Siege:
+		h.siege(g, s, view)
 	case *core.Rush:
 		h.rush(g, s, view)
+	case *core.Arena:
+		h.arena(s, view)
 	case *core.AcresGate:
 		h.acresGate(g, s, view)
 	case *core.Menu:
@@ -309,6 +313,6 @@ func (h *hud) prototypes(m *core.Menu, view *scene) {
 			c = locked
 		}
 		h.plate(b.Area)
-		h.text(b.Label, 320, float32(b.Area.Y)+38, 3, 0.5, c)
+		h.text(b.Label, 320, float32(b.Area.Y+b.Area.H/2)-10, 3, 0.5, c)
 	}
 }

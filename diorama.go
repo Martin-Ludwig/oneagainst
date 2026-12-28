@@ -46,6 +46,8 @@ func (s *scene) draw(hero, foe *core.Fighter, progress float32) {
 	if s.floor != nil {
 		s.floor()
 	}
+	s.drawCrowd()
+	s.drawWall()
 
 	hf, ff := s.picture(&s.hero, hero, foe), s.picture(&s.foe, foe, hero)
 	greets, rests := s.greeting.On(), s.moment.Shown() && s.moment.Gesture == core.Rest
@@ -75,6 +77,7 @@ func (s *scene) draw(hero, foe *core.Fighter, progress float32) {
 			}
 		}
 	})
+	s.drawQueue(land)
 	s.drawHaste(&s.foe, foe)
 	s.drawHaste(&s.hero, hero)
 	switch {
@@ -125,6 +128,7 @@ func (s *scene) draw(hero, foe *core.Fighter, progress float32) {
 		s.drawImpact()
 		s.drawMotes(true)
 	})
+	s.drawThrown()
 	s.drawMotes(false)
 	s.drawParticles()
 	if s.pace.less == 0 {
@@ -281,6 +285,22 @@ func (a *actor) presence(f *core.Fighter) float32 {
 	return 1 - smooth(float32(a.dead-450*time.Millisecond)/float32(400*time.Millisecond))
 }
 
+// queueAt are the places of those who wait behind the foe, the next one first.
+var queueAt = [...]rl.Vector2{{X: 548, Y: 268}, {X: 590, Y: 274}, {X: 516, Y: 258}, {X: 626, Y: 264}, {X: 566, Y: 254}}
+
+// drawQueue shows who stands in line behind the foe: half as large, and darker the longer
+// they still have to wait.
+func (s *scene) drawQueue(land rl.Color) {
+	for i := len(s.waiting) - 1; i >= 0; i-- {
+		at, l := queueAt[i], lookIn(s.visits.Place, s.waiting[i].Name)
+		fig := s.figure(l.figure)
+		f := loop(fig.anim("idle"), s.now+time.Duration(i)*170*time.Millisecond, 130*time.Millisecond)
+		shade := rl.ColorLerp(times(l.tint, land), rl.Color{R: 40, G: 32, B: 60, A: 255}, 0.25+0.08*float32(i))
+		drawAround(s.shadow, at.X, at.Y+1, 60, 13, 0, white(0.6))
+		drawSized(fig.base, f, at.X, at.Y, 1, pixel/2, shade)
+	}
+}
+
 func (s *scene) drawActor(a *actor, f frame, state, foe *core.Fighter) {
 	x, y, fade := a.home+a.x-a.knock*a.dir, groundY-a.up, a.presence(state)
 	if foe.Last.Reached() && state.Alive() {
@@ -298,6 +318,10 @@ func (s *scene) drawActor(a *actor, f frame, state, foe *core.Fighter) {
 	}
 	if state.Drift > 0 {
 		drawGhosts(a.fig, f, x, y, a.adrift)
+	}
+	if a == &s.foe && s.leaves { // it turns its back on the fight
+		drawFacing(a.fig.base, f, x, y, -1, with(tinted(a.tint, tint), fade))
+		return
 	}
 	drawFrame(a.fig.base, f, x, y, with(tinted(a.tint, tint), fade))
 

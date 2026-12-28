@@ -42,6 +42,8 @@ type Run struct {
 	Lid    *Lid    // on the crate, nil anywhere but in the finale on the market
 	Hall   *Hall   // the audience, nil anywhere but in the opera at night
 
+	Leaves bool // the foe walks away and comes back later, see feud
+
 	Pull *Pull // the current, nil anywhere but on the sea floor
 
 	theirs *Post // what the foes have sent, nil anywhere but where everything lands twice
@@ -66,11 +68,13 @@ type Run struct {
 	fleeAsks time.Duration // time left to confirm
 	chosen   int           // the button that was selected before the pause
 	game     *Game
-	first    bool        // the boss was never beaten before
-	aside    *Enemy      // the boss, while its little ones fight
-	little   []EnemyKind // those that still come
-	part     *Part       // of the ship, if this run brought it back
-	venture  venture     // what this fight is a part of, nil for a trip into an area
+	first    bool          // the boss was never beaten before
+	aside    *Enemy        // the boss, while its little ones fight
+	little   []EnemyKind   // those that still come
+	part     *Part         // of the ship, if this run brought it back
+	whole    bool          // all its foes are one fight: what works on the hero stays from one to the next
+	asked    time.Duration // since the venture asks something
+	venture  venture       // what this fight is a part of, nil for a trip into an area
 
 	// What the forks need, see next.
 	held    int      // the skill that was selected before
@@ -181,7 +185,9 @@ func (r *Run) nextStage() {
 		r.game.save()
 	}
 	r.meet()
-	r.Hero.begin(&r.Enemy.Fighter)
+	if r.Leaves = false; !r.whole || r.Stage == 1 {
+		r.Hero.begin(&r.Enemy.Fighter)
+	}
 	r.Enemy.begin(&r.Hero)
 	r.Intro, r.Moment = introShown, Moment{}
 	r.speak()
@@ -254,6 +260,9 @@ func (r *Run) layout() {
 	}
 	if r.Asking() {
 		r.Buttons, r.Skills = r.venture.asks(r), 0
+		for i := range r.Buttons {
+			r.Buttons[i].Disabled = r.Buttons[i].Disabled || r.asked < askedAfter
+		}
 		return
 	}
 	switch t := r.Enemy.Trail; {
@@ -390,12 +399,14 @@ func (r *Run) Update(in Input, dt time.Duration) {
 		return
 	}
 	if r.Asking() && !in.Pause {
+		r.asked += dt
 		r.press(in)
 		if r.game.Screen == Screen(r) {
 			r.layout()
 		}
 		return
 	}
+	r.asked = 0
 	paused := r.Paused
 	switch {
 	case in.Pause && r.Outcome == Fighting, in.Back && r.Paused:
@@ -544,7 +555,9 @@ func (r *Run) advance(dt time.Duration) {
 	case !enemy.Alive() && r.aside != nil: // the fight goes on
 		r.pause = littlePause
 	case !enemy.Alive():
-		hero.rest()
+		if !r.whole {
+			hero.rest()
+		}
 		r.cleared()
 	case len(enemy.little) > 0 && enemy.halved():
 		r.callLittle()

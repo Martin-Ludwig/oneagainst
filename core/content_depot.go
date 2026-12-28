@@ -296,7 +296,7 @@ var depotTale = Tale{
 	{"refund", "Baron Magpie", "There's a receipt in there for me, I'd pay well.", beatFoes(20, "parcel"), Reward{Gold: 260, Supplies: 5}, []string{
 		"Baron Magpie: There is a receipt in there with my name on it, my friend. A small matter.",
 		"Baron Magpie: I have sold a great deal in my life, and I never asked where it went. I'd pay well.",
-	}, []string{"Baron Magpie: So all I ever paid with was a button. It is lighter than I remember."}},
+	}, []string{"Baron Magpie: One wooden button, sewn on at night. It does not say what it cost, so I cannot sell it."}},
 	{"awake", "Madame Hush", "Be loud, dear, I have to stay awake.", loudTimes(35, "mail"), Reward{Gold: 280, Supplies: 5}, []string{"Madame Hush: Be loud, dear, I have to stay awake. If I fall asleep in here, they will put a label on me."}, []string{"Madame Hush: I heard every step, dear, and did not mind."}},
 	{"boxes", "Admiral Puddle", "Count the boxes for me, dear crew.", beatFoes(20, "freight"), Reward{Gold: 300, Supplies: 5}, []string{
 		"Admiral Puddle: Count the boxes for me, dear crew.",

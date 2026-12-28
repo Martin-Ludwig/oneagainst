@@ -259,14 +259,18 @@ func (g *Game) showPrototypes() {
 		g.showOptions()
 		g.Screen.(*Menu).Selected = 2
 	}
-	g.Screen = &Menu{
-		Kind: PrototypeList, Heading: textPrototypes, back: back,
-		ButtonList: ButtonList{Buttons: []Button{
-			{Label: textRoam, Area: Rect{60, 96, 520, 96}, Disabled: !g.Profile.Duo(), Why: why, Do: g.showAcres},
-			{Label: textRushTrial, Area: Rect{60, 208, 520, 96}, Disabled: !g.Profile.Duo(), Why: why, Do: func() { g.showRush(&Worlds[0], true, g.showPrototypes) }},
-			{Label: textBack, Area: Corner, Do: back},
-		}},
+	m := &Menu{Kind: PrototypeList, Heading: textPrototypes, back: back}
+	add := func(label string, do func()) { // a row for each, there is room for five
+		m.Buttons = append(m.Buttons, Button{Label: label, Area: optionRow(int32(len(m.Buttons))), Disabled: !g.Profile.Duo(), Why: why, Do: do})
 	}
+	add(textRoam, g.showAcres)
+	add(textRushTrial, func() { g.showRush(&Worlds[0], true, g.showPrototypes) })
+	for i := range Modes {
+		add(Modes[i].Name, func() { g.showArena(&Modes[i], g.showPrototypes) })
+	}
+	add(TextRaid, func() { g.showRaid(&Raids[0], true, g.showPrototypes) })
+	m.Buttons = append(m.Buttons, Button{Label: textBack, Area: Corner, Do: back})
+	g.Screen = m
 }
 
 // askReset makes sure that nobody deletes the saved game by accident. Cancel is

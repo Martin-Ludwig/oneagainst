@@ -102,10 +102,15 @@ func (f frame) facing(dir float32) (src rl.Rectangle, left float32) {
 
 // drawFacing draws f as drawFrame does, turned around if dir is -1.
 func drawFacing(t rl.Texture2D, f frame, x, y, dir float32, tint rl.Color) {
+	drawSized(t, f, x, y, dir, pixel, tint)
+}
+
+// drawSized draws every pixel of f so many pixels large.
+func drawSized(t rl.Texture2D, f frame, x, y, dir, size float32, tint rl.Color) {
 	x, y = float32(int(x)), float32(int(y))
 	src, left := f.facing(dir)
 	rl.DrawTexturePro(t, src, rl.Rectangle{
-		X: x + left*pixel, Y: y + f.Top*pixel, Width: f.W * pixel, Height: f.H * pixel,
+		X: x + left*size, Y: y + f.Top*size, Width: f.W * size, Height: f.H * size,
 	}, rl.Vector2{}, 0, tint)
 }
 
