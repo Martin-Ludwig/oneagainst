@@ -4442,7 +4442,7 @@
    "set": "basic",
    "name": "Blood",
    "slot": "heal",
-   "text": "Hit for 10, heal 12 and make the foe bleed for 4 s.",
+   "text": "Hit for 10, heal 12 and make the foe bleed for 4 seconds.",
    "passive": null,
    "lasting": null,
    "cooldown": 5,
@@ -4595,7 +4595,7 @@
    "set": "basic",
    "name": "Guard",
    "slot": "free",
-   "text": "Shield 16, or 26 with 2 energy against a big move.",
+   "text": "Shield 16, or 26 against a big move, which gives 2 energy back.",
    "passive": null,
    "lasting": null,
    "cooldown": 9,
@@ -4654,7 +4654,7 @@
    "set": "basic",
    "name": "Heavy Swing",
    "slot": "free",
-   "text": "One huge blow for 30 that cracks the armour.",
+   "text": "One huge blow for 30 that cracks the armor.",
    "passive": null,
    "lasting": {
     "trigger": "auto_hit",
@@ -4769,7 +4769,7 @@
       "to": "foe"
      }
     ],
-    "text": "Auto attacks make the foe bleed for 2 seconds."
+    "text": "Basic attacks make the foe bleed for 2 seconds."
    },
    "lasting": null,
    "cooldown": 0,
@@ -5232,7 +5232,7 @@
    "set": "wild",
    "name": "Tiger Claw",
    "slot": "auto",
-   "text": "Three claws, each stronger, and the third one bleeds.",
+   "text": "Three claws, each stronger, and the last makes the foe bleed.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -5462,7 +5462,7 @@
         "amount": 10
        }
       ],
-      "text": "A heal gives 10 more."
+      "text": "A heal restores 10 more."
      },
      "impact": "Ein Kiefer schnappt von unten und oben zu. Blutet der Gegner, schüttelt er ihn und die Zahl springt.",
      "icon": "Wide open crocodile jaws from the side."
@@ -5647,7 +5647,7 @@
    "set": "earth",
    "name": "Stone Maul",
    "slot": "auto",
-   "text": "Two slow, heavy blows that end in cracked armour.",
+   "text": "Two slow, heavy blows, and the second cracks the armor.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -5834,7 +5834,7 @@
         "to": "foe"
        }
       ],
-      "text": "A hit on a slowed foe cracks its armour twice."
+      "text": "A hit on a slowed foe cracks its armor twice."
      },
      "impact": "Der Hang kommt herunter: drei Einschläge mit Beben, der Gegner steckt bis zu den Knien im Geröll.",
      "icon": "A whole slope of huge rocks tumbling down, filling the frame."
@@ -5846,7 +5846,7 @@
    "set": "earth",
    "name": "Heavy Foot",
    "slot": "free",
-   "text": "Interrupts, hits for 16 and cracks armour.",
+   "text": "Interrupts, hits for 16 and cracks the armor.",
    "passive": null,
    "lasting": null,
    "cooldown": 5,
@@ -5945,7 +5945,7 @@
    "set": "forest",
    "name": "Vine Lash",
    "slot": "auto",
-   "text": "Two lashes that leave 1 Poison.",
+   "text": "Two lashes, and the second adds 1 Poison.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -6170,7 +6170,7 @@
       "to": "self"
      }
     ],
-    "text": "Grows 1 second of Thorns every 4 seconds."
+    "text": "You grow 1 second of Thorns every 4 seconds."
    },
    "lasting": null,
    "cooldown": 10,
@@ -6260,7 +6260,7 @@
    "set": "forest",
    "name": "Old Oak",
    "slot": "free",
-   "text": "A tree falls for 28, or for 38 with Regen on you.",
+   "text": "A tree falls for 28, or for 38 if you have Regen.",
    "passive": {
     "trigger": "always",
     "seconds": 0,
@@ -6397,7 +6397,7 @@
         "amount": 3
        }
       ],
-      "text": "Any other skill gives 3 energy more."
+      "text": "Any other skill gives 3 more energy."
      },
      "impact": "Die Geister fliegen in den Helden, je Geist eine grüne Zahl.",
      "icon": "A bowl with a small smiling ghost rising from it like steam."
@@ -6576,7 +6576,7 @@
    "set": "ritual",
    "name": "Grave Ward",
    "slot": "free",
-   "text": "Hit for 10, Weak for 4 seconds and Shield 16.",
+   "text": "Hit for 10, weaken the foe for 4 seconds and gain Shield 16.",
    "passive": {
     "trigger": "low_hp",
     "seconds": 0,
@@ -6779,7 +6779,7 @@
    "set": "frost",
    "name": "Cold Breath",
    "slot": "free",
-   "text": "Hit for 17, slow for 4 seconds and weaken for 2.",
+   "text": "Hit for 17, slow for 4 seconds and weaken for 2 seconds.",
    "passive": null,
    "lasting": null,
    "cooldown": 6,
@@ -6936,7 +6936,7 @@
    "set": "frost",
    "name": "Cold Heart",
    "slot": "free",
-   "text": "Hit for 6, Shield 18 and Slow for 4 seconds.",
+   "text": "Hit for 6, slow the foe for 4 seconds and gain Shield 18.",
    "passive": {
     "trigger": "always",
     "seconds": 0,
@@ -7114,7 +7114,7 @@
    "set": "shadow",
    "name": "Night Sip",
    "slot": "heal",
-   "text": "Hit for 10 and heal 12, or 18 out of a Veil.",
+   "text": "Hit for 10 and heal 12, or 18 if you have Veil.",
    "passive": null,
    "lasting": null,
    "cooldown": 8,
@@ -7209,7 +7209,7 @@
    "set": "shadow",
    "name": "Smoke Vial",
    "slot": "free",
-   "text": "Hit for 10, blind the foe and weaken it for 3 s.",
+   "text": "Hit for 10, blind the foe and weaken it for 3 seconds.",
    "passive": null,
    "lasting": null,
    "cooldown": 5,
@@ -7510,7 +7510,7 @@
    "set": "illusion",
    "name": "Body Double",
    "slot": "free",
-   "text": "2 Decoys and Haste for 3 seconds.",
+   "text": "Gain 2 Decoys and Haste for 3 seconds.",
    "passive": null,
    "lasting": null,
    "cooldown": 9,
@@ -7598,7 +7598,7 @@
    "set": "illusion",
    "name": "Wrong Door",
    "slot": "free",
-   "text": "Hit for 18, blind the foe and crack its armour.",
+   "text": "Hit for 18, blind the foe and crack the armor.",
    "passive": null,
    "lasting": null,
    "cooldown": 4,
@@ -7699,7 +7699,7 @@
    "set": "illusion",
    "name": "Card Trick",
    "slot": "free",
-   "text": "Black cuts for 14, red adds 2 Burn.",
+   "text": "The black card cuts for 14, and the red one adds 2 Burn.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -7734,7 +7734,7 @@
         "to": "foe"
        }
       ],
-      "text": "A hit brings green and adds 1 Poison."
+      "text": "A hit plays the green card and adds 1 Poison."
      },
      "impact": "Die schwarze Karte dreht sich riesig vor dem Gegner um und schneidet ihn, die rote fängt Feuer. Die grüne kommt mit dem nächsten Treffer.",
      "icon": "A fan of three cards, the front one black with a white star, glowing."
@@ -8016,7 +8016,7 @@
    "set": "storm",
    "name": "Storm Eye",
    "slot": "free",
-   "text": "Hit for 20, or for 30 with Haste on you.",
+   "text": "Hit for 20, or for 30 if you have Haste.",
    "passive": {
     "trigger": "early_finish",
     "seconds": 2,
@@ -8027,7 +8027,7 @@
       "amount": 3
      }
     ],
-    "text": "Early finish zaps for 3, every 2 seconds."
+    "text": "An early finish zaps for 3, every 2 seconds."
    },
    "lasting": null,
    "cooldown": 0,
@@ -8071,7 +8071,7 @@
    "set": "clockwork",
    "name": "Tick Tock",
    "slot": "auto",
-   "text": "Tick gives 2 energy, Tock hits for 10.",
+   "text": "Tick gives 2 energy, and Tock hits for 10.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -8274,7 +8274,7 @@
    "set": "clockwork",
    "name": "Turn Back",
    "slot": "free",
-   "text": "Heal 14, gain Haste for 4 seconds and cut cooldowns by 4.",
+   "text": "Heal 14, gain Haste for 4 seconds and cut cooldowns by 4 seconds.",
    "passive": null,
    "lasting": null,
    "cooldown": 12,
@@ -8311,7 +8311,7 @@
         "amount": 3
        }
       ],
-      "text": "Any other skill gives 3 energy more."
+      "text": "Any other skill gives 3 more energy."
      },
      "impact": "Alles läuft für einen Moment rückwärts, dann schnellt der Held vor.",
      "icon": "A pocket watch whose hands leave a backwards arrow."
@@ -8639,7 +8639,7 @@
    "set": "mesmer",
    "name": "Stage Fright",
    "slot": "free",
-   "text": "Hit for 19, or during a big move for 43 and Weak.",
+   "text": "Hit for 19, or for 43 and Weak during a big move.",
    "passive": null,
    "lasting": {
     "trigger": "always",
@@ -9065,7 +9065,7 @@
    "set": "neon",
    "name": "Rail Shot",
    "slot": "free",
-   "text": "Hit for 28 and crack twice, for 38 if you hold 10 energy.",
+   "text": "Hit for 28, or 38 if you hold 10 energy, and add 2 Cracked.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -9134,7 +9134,7 @@
       "amount": 1
      }
     ],
-    "text": "Early finish gives 1 energy, every 3 seconds."
+    "text": "An early finish gives 1 energy, every 3 seconds."
    },
    "lasting": null,
    "cooldown": 4,
@@ -9198,7 +9198,7 @@
    "set": "square",
    "name": "Red Pen",
    "slot": "auto",
-   "text": "Strike out one line for 9.",
+   "text": "One stroke of the red pen for 9.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -9307,7 +9307,7 @@
    "set": "square",
    "name": "Paper Weight",
    "slot": "free",
-   "text": "Drop 14 on the foe and crack its armour.",
+   "text": "Drop 14 on the foe and crack the armor.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -9556,7 +9556,7 @@
    "set": "alley",
    "name": "Fine Print",
    "slot": "free",
-   "text": "Hit for 24 with what nobody has read.",
+   "text": "Hit for 24 with the small print.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -9708,7 +9708,7 @@
    "set": "office",
    "name": "Filing Cabinet",
    "slot": "free",
-   "text": "Shield 20 and file away one debuff.",
+   "text": "Shield 20 and shake off one debuff.",
    "passive": null,
    "lasting": null,
    "cooldown": 9,
@@ -10274,7 +10274,7 @@
    "set": "mail",
    "name": "Counting Sheep",
    "slot": "auto",
-   "text": "The third sheep jumps the hardest.",
+   "text": "Three sheep jump for 4, 6 and 13.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -10395,7 +10395,7 @@
    "set": "mail",
    "name": "Address Label",
    "slot": "free",
-   "text": "Hit for 5 and crack the armour.",
+   "text": "Hit for 5 and crack the armor.",
    "passive": null,
    "lasting": null,
    "cooldown": 5,
@@ -10498,7 +10498,7 @@
    "set": "freight",
    "name": "Boat Hook",
    "slot": "auto",
-   "text": "A pull and a push.",
+   "text": "A pull for 8 and a push for 11, which gives 2 energy.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -10570,7 +10570,7 @@
         "amount": 8
        }
       ],
-      "text": "The basic attack does 8 more."
+      "text": "A basic attack does 8 more."
      },
      "impact": "Eine Flasche rollt heran, der Zettel darin leuchtet.",
      "icon": "A green bottle with a rolled letter.",
@@ -10597,7 +10597,7 @@
    "set": "freight",
    "name": "Shortcut",
    "slot": "free",
-   "text": "Shield 10, and cooldowns run 5 seconds shorter.",
+   "text": "Shield 10 and take 5 seconds off the other cooldowns.",
    "passive": null,
    "lasting": null,
    "cooldown": 10,
@@ -10694,7 +10694,7 @@
    "set": "doors",
    "name": "Hand Shovel",
    "slot": "auto",
-   "text": "A small shovel with a long swing.",
+   "text": "One long swing for 11 that gives 2 energy.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -10891,7 +10891,7 @@
       "to": "foe"
      }
     ],
-    "text": "Whoever hits you is slow for 2 seconds, every 4 seconds."
+    "text": "Whoever hits you is slowed for 2 seconds, every 4 seconds."
    },
    "cooldown": 9,
    "combo": "loop",
@@ -10921,7 +10921,7 @@
    "set": "noses",
    "name": "Price Tag",
    "slot": "auto",
-   "text": "One quick flick.",
+   "text": "One quick flick for 5.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -11006,7 +11006,7 @@
    "set": "noses",
    "name": "Crate Drop",
    "slot": "free",
-   "text": "Hit for 22 and crack the armour.",
+   "text": "Hit for 22 and crack the armor.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -11152,7 +11152,7 @@
    "set": "july",
    "name": "Volley",
    "slot": "auto",
-   "text": "A pass and a smash.",
+   "text": "A pass for 5 and a smash for 11.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -11413,7 +11413,7 @@
    "set": "kitchen",
    "name": "Cast Iron",
    "slot": "free",
-   "text": "Hit for 27 and crack its armour.",
+   "text": "Hit for 27 and crack the armor.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -11683,7 +11683,7 @@
    "set": "crystal",
    "name": "Tuning Fork",
    "slot": "free",
-   "text": "Hit for 11 and crack its armour.",
+   "text": "Hit for 11 and crack the armor.",
    "passive": null,
    "lasting": null,
    "cooldown": 4,
@@ -11785,7 +11785,7 @@
    "set": "shore",
    "name": "Wet Slap",
    "slot": "auto",
-   "text": "Two wet slaps, 7 and then 11.",
+   "text": "Two wet slaps for 7 and 11.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -12332,7 +12332,7 @@
    "set": "picnic",
    "name": "Crumb Throw",
    "slot": "auto",
-   "text": "Two small crumbs and a large one, 3, 3 and 8.",
+   "text": "Two small crumbs and a large one for 3, 3 and 8.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -12629,7 +12629,7 @@
    "set": "fair",
    "name": "Juggling Pins",
    "slot": "auto",
-   "text": "Three pins, 4, 4 and 9.",
+   "text": "Three pins for 4, 4 and 9.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -12875,7 +12875,7 @@
    "set": "jokes",
    "name": "Slow Clap",
    "slot": "auto",
-   "text": "One slow clap for 12, and it gives 2 energy.",
+   "text": "One slow clap for 12 that gives 2 energy.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -13079,7 +13079,7 @@
    "set": "house",
    "name": "Doorbell",
    "slot": "auto",
-   "text": "Rings twice and then for long, 4, 4 and 10.",
+   "text": "Two short rings and a long one for 4, 4 and 10.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -13366,7 +13366,7 @@
    "set": "post",
    "name": "Paper Cut",
    "slot": "auto",
-   "text": "Three quick cuts, 4, 4 and 10.",
+   "text": "Three quick cuts for 4, 4 and 10.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -13472,7 +13472,7 @@
    "set": "post",
    "name": "Runaway Cart",
    "slot": "free",
-   "text": "A cart runs down for 33.",
+   "text": "A cart runs the foe down for 33.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -13609,7 +13609,7 @@
    "set": "waiting",
    "name": "Loose End",
    "slot": "auto",
-   "text": "A flick, then the whole rope, 5 and 13.",
+   "text": "A flick for 5, then the whole rope for 13.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -13833,7 +13833,7 @@
    "set": "lane",
    "name": "Skipping Rope",
    "slot": "auto",
-   "text": "Three quick skips and a jump, 2, 3, 3 and 9.",
+   "text": "Three quick skips and a jump for 2, 3, 3 and 9.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -14095,7 +14095,7 @@
    "set": "noon",
    "name": "Toy Shovel",
    "slot": "auto",
-   "text": "A scoop, then the whole shovel, 5 and 15.",
+   "text": "A scoop for 5, then the whole shovel for 15.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -14335,7 +14335,7 @@
    "set": "supper",
    "name": "Bread Knife",
    "slot": "auto",
-   "text": "Two thin slices and a thick one, 5, 5 and 13.",
+   "text": "Two thin slices and a thick one for 5, 5 and 13.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -14569,7 +14569,7 @@
    "set": "shelf",
    "name": "Razor Clam",
    "slot": "auto",
-   "text": "Snaps twice, 6 and 12.",
+   "text": "Snaps twice for 6 and 12.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -14839,7 +14839,7 @@
    "set": "plot",
    "name": "Garden Fork",
    "slot": "auto",
-   "text": "Digs three times, 5, 5 and 13.",
+   "text": "Digs three times for 5, 5 and 13.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -15092,7 +15092,7 @@
    "set": "hedge",
    "name": "Long Shears",
    "slot": "auto",
-   "text": "Snips twice, 4 and 13.",
+   "text": "Snips twice for 4 and 13.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -15313,7 +15313,7 @@
    "set": "hall",
    "name": "Little Mallet",
    "slot": "auto",
-   "text": "Knocks twice, 5 and 15.",
+   "text": "Knocks twice for 5 and 15.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
