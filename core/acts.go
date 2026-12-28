@@ -9,4 +9,5 @@ var acts = []Act{
 	moorAct,
 	yardAct,
 	lastAct,
+	nightAct,
 }

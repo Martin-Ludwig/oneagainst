@@ -1070,6 +1070,15 @@
    "supplies": 9,
    "newVocabulary": [],
    "why": "Nur Daten."
+  },
+  {
+   "step": 49,
+   "set": "corridor",
+   "rank": 0,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Nur Daten."
   }
  ],
  "sets": [
@@ -5021,6 +5030,84 @@
     ],
     "look": "Ein Zeigestock mit runder Brille",
     "trick": "Genau das tun, worauf er zeigt"
+   }
+  },
+  {
+   "id": "corridor",
+   "name": "Corridor",
+   "playstyle": "Kissenschlacht: weich, langsam, ausdauernd.",
+   "palette": [
+    "#4CBCB4",
+    "#FFF4E4",
+    "#B8885C",
+    "#241E34"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "corridor_feet",
+      "shelf_anchor"
+     ],
+     "text": "Slow für den Anker"
+    },
+    {
+     "skills": [
+      "corridor_door",
+      "corridor_swing"
+     ],
+     "text": "Hinter der Tür ausholen"
+    }
+   ],
+   "area": {
+    "id": "corridor",
+    "name": "The Corridor",
+    "look": "Der Flur zwischen den Kojen bei Nacht, viel zu lang, eine Lampe schaukelt."
+   },
+   "enemies": [
+    {
+     "id": "slipper",
+     "name": "Slipper",
+     "hp": 110,
+     "power": 25,
+     "pauseMs": 500,
+     "skills": [
+      "basic_jab",
+      "basic_kick"
+     ],
+     "look": "Ein karierter Hausschuh, allein",
+     "trick": "Schnell"
+    },
+    {
+     "id": "draught",
+     "name": "Draught",
+     "hp": 120,
+     "power": 24,
+     "pauseMs": 550,
+     "skills": [
+      "basic_jab",
+      "basic_heavy"
+     ],
+     "look": "Ein Luftzug mit Zipfelmütze aus Staub",
+     "trick": "Großer Zug, dann perfekt beenden"
+    }
+   ],
+   "guests": [
+    "phantom",
+    "cuckoo_bird"
+   ],
+   "boss": {
+    "id": "the_pillow",
+    "name": "The Pillow",
+    "hp": 330,
+    "power": 40,
+    "pauseMs": 450,
+    "skills": [
+     "corridor_swing",
+     "corridor_feathers",
+     "corridor_feet"
+    ],
+    "look": "Ein Kissen mit vier Zipfeln, das atmet",
+    "trick": "Schwere Züge wirbeln Federn auf"
    }
   }
  ],
@@ -18273,6 +18360,223 @@
      },
      "impact": "Ein roter Haken setzt sich auf das Ziel.",
      "icon": "A big red tick."
+    }
+   ]
+  },
+  {
+   "id": "corridor_swing",
+   "set": "corridor",
+   "name": "Pillow Swing",
+   "slot": "auto",
+   "text": "Swings twice for 5 and 14.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Pillow Swing",
+     "chargeMs": 400,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 5
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein Kissen schwingt an einem Zipfel.",
+     "icon": "A pillow held by one corner."
+    },
+    {
+     "name": "Other Side",
+     "chargeMs": 900,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 14
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Das Kissen kommt von der anderen Seite, Federn fliegen.",
+     "icon": "The pillow swinging back with feathers."
+    }
+   ]
+  },
+  {
+   "id": "corridor_feathers",
+   "set": "corridor",
+   "name": "Feather Fall",
+   "slot": "free",
+   "text": "Hit for 28 and slow the foe for 3 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Feather Fall",
+     "chargeMs": 1300,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 28
+      },
+      {
+       "do": "apply",
+       "status": "slow",
+       "amount": 3,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 6
+       }
+      ],
+      "text": "Any other skill heals 6."
+     },
+     "impact": "Sehr viele Federn fallen auf einmal und sind schwerer als gedacht.",
+     "icon": "A heap of feathers falling."
+    }
+   ]
+  },
+  {
+   "id": "corridor_feet",
+   "set": "corridor",
+   "name": "Cold Feet",
+   "slot": "free",
+   "text": "Hit for 12 and slow the foe for 2 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 7,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Cold Feet",
+     "chargeMs": 450,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 12
+      },
+      {
+       "do": "apply",
+       "status": "slow",
+       "amount": 2,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 7
+       }
+      ],
+      "text": "A hit does 7 more."
+     },
+     "impact": "Zwei sehr kalte Füße berühren kurz das Ziel.",
+     "icon": "Two blue bare feet."
+    }
+   ]
+  },
+  {
+   "id": "corridor_seam",
+   "set": "corridor",
+   "name": "Turquoise Seam",
+   "slot": "heal",
+   "text": "Heal 22.",
+   "passive": null,
+   "lasting": {
+    "trigger": "always",
+    "seconds": 0,
+    "if": null,
+    "effects": [
+     {
+      "do": "modify",
+      "stat": "damage_taken",
+      "amount": -6
+     }
+    ],
+    "text": "You take 6% less damage."
+   },
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Turquoise Seam",
+     "chargeMs": 800,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 22
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Eine Nadel zieht einen türkisen Faden durch.",
+     "icon": "A needle with turquoise thread."
+    }
+   ]
+  },
+  {
+   "id": "corridor_door",
+   "set": "corridor",
+   "name": "Shut the Door",
+   "slot": "free",
+   "text": "Shield 27.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 10,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Shut the Door",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 27,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "A hit does 8 more."
+     },
+     "impact": "Eine Kojentür fällt ins Schloss.",
+     "icon": "A small cabin door slamming shut."
     }
    ]
   }

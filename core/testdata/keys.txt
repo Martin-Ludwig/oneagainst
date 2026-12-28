@@ -97,6 +97,7 @@ area bath
 area clockwork
 area closing
 area cooling
+area corridor
 area crystal
 area dawn
 area deck
@@ -190,6 +191,11 @@ challenge cooling/drifted
 challenge cooling/healthy
 challenge cooling/light
 challenge cooling/perfects
+challenge corridor/boss
+challenge corridor/drifted
+challenge corridor/healthy
+challenge corridor/noheal
+challenge corridor/perfects
 challenge crystal/boss
 challenge crystal/listen
 challenge crystal/noheal
@@ -478,6 +484,7 @@ find nameless
 find night_list
 find old_ballot
 find papercrown
+find pillowcase
 find postcards
 find poster
 find projector
@@ -496,6 +503,7 @@ gem bakery
 gem basic
 gem clockwork
 gem cooling
+gem corridor
 gem crystal
 gem deck
 gem doors
@@ -560,6 +568,7 @@ quest nets
 quest nose
 quest numbers
 quest old_shells
+quest other_slipper
 quest pies
 quest read_me
 quest real_horse
@@ -583,6 +592,7 @@ scene
 scene after_corrected
 scene after_flat
 scene after_lines
+scene after_no_prices
 scene after_painted_over
 scene after_place_cards
 scene after_white_light
@@ -596,6 +606,7 @@ scene first_slice
 scene her_song
 scene last_word
 scene lovly
+scene my_pillow
 scene no_number
 scene one_name
 scene second_gate
@@ -609,12 +620,14 @@ scene the_day_before
 scene third_ship
 scene two_hollows
 scene two_kitchens
+scene two_pillows
 set alley
 set avenue
 set bakery
 set basic
 set clockwork
 set cooling
+set corridor
 set crystal
 set deck
 set doors
@@ -694,6 +707,11 @@ skill cooling_lamp
 skill cooling_sandbag
 skill cooling_song
 skill cooling_tongs
+skill corridor_door
+skill corridor_feathers
+skill corridor_feet
+skill corridor_seam
+skill corridor_swing
 skill crystal_bath
 skill crystal_call
 skill crystal_chisel
@@ -1042,7 +1060,9 @@ spot ships/blackboard
 spot ships/chess
 spot ships/concord
 spot ships/corridor
+spot ships/crooked
 spot ships/deck
+spot ships/four_doors
 spot ships/lastword
 spot ships/lecture
 spot ships/roundtable
