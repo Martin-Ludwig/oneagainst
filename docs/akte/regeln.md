@@ -18,6 +18,10 @@ Du baust die Regeln der Bosse und Orte aus `<ORDNER>/auftrag.md` in Go, mit Test
 ## Regeln, die für jeden Boss gelten
 - Der Grundangriff läuft von selbst. Eine Tat des Spielers ist nur `m.Pressed`. Was Energie kosten soll, ist `m.Costly()`. „Skill mit Schaden“ heißt `m.Damage > 0`.
 - Kein Boss verlangt einen bestimmten Skill.
+- Ein Treffer kann beliebig stark sein. Darf der Boss eine Schwelle nicht überspringen, setzt du `b.Keep(prozent)` schon in `Begin` und lässt erst los, wenn die Schwelle erreicht ist. Teste es mit einem Treffer von 9999.
+- „Der Balken bleibt stehen“ heißt: `Pass` gibt true zurück und sonst nichts. `b.Empty()` ist nur für „vergisst, was er lädt“.
+- `Weigh` bekommt den ganzen Zug auf einmal, `m.Raw` ist sein Schaden vor allen Regeln. Den angesagten Schaden des Gegners sagt `b.Coming()`, die leichte Stufe `b.Easy()`.
+- Ob der große Zug des Gegners pariert wurde, steht in `m.Parried`. Sein Schaden ist dann schon gemindert.
 - Was für den Rest des Laufs gilt, gehört in den Trick des Ortes (`Area.Trick`), er sieht jeden Gegner. Was mit dem nächsten Gegner neu beginnt, setzt er in `Begin` zurück.
 - Skills der Helden erreichst du mit `b.Skill(i)`, i von 1 bis 4: `Free` macht den nächsten Einsatz kostenlos, `Rests` sperrt ihn, bis du ihn wieder freigibst.
 - Steht der Boss still, gibt `Pass` true zurück. Soll er vergessen, was er lädt: `b.Empty()`.
@@ -28,6 +32,6 @@ Du baust die Regeln der Bosse und Orte aus `<ORDNER>/auftrag.md` in Go, mit Test
 - Benutze `ring`, `press` und `letPass` aus `core/trick_test.go`. Prüfe Verhalten, nicht nur Felder.
 
 ## Fertig
-`gofmt -l core`, `go vet ./core` und `go test ./core -run '<deine Tests>|Keys|Trick'` sind sauber. Danach einmal `python3 tools/act.py fair`.
+`gofmt -l core`, `go vet ./core` und `go test ./core -run '<deine Tests>|Keys|Trick'` sind sauber. Danach einmal `python3 tools/act.py fair`. Nie das ganze `go test ./core`, es rechnet über zehn Minuten: das macht am Ende die Leitung.
 
 Antworte in höchstens zehn Zeilen: welche Typen und Felder die Anzeige zeigen muss, was `fair` sagt, was im Auftrag unklar war. Hängst du zweimal am selben Fehler oder fehlt ein Haken in `Trick`: hör auf und sag genau das.

@@ -16,7 +16,8 @@ type Trick interface {
 	Begin(b *Bout)
 	// Misses makes a move of either side miss, before it lands. It must change nothing.
 	Misses(b *Bout, m Blow) bool
-	// Weigh is the damage of a move of either side, before a shield. It must change nothing.
+	// Weigh is the damage of a whole move of either side, before a shield. It must change
+	// nothing, and Coming asks it as well.
 	Weigh(b *Bout, m Blow) int
 	// Offers are the buttons that take the place of the skills, at most three, usually none.
 	// As long as there are any, the fight stands still and nobody can lose HP. Pass goes on.
@@ -44,6 +45,7 @@ type Edges struct {
 	Taken                                    int  // damage that the foe takes
 	Big                                      int  // damage of big moves, for both sides
 	Pressed, Basic                           int  // damage of the heroes with what somebody pressed, and with the basic attack
+	Follow                                   int  // what a follow-up of the heroes adds
 	Firm                                     bool // nothing interrupts the foe
 }
 
@@ -77,7 +79,9 @@ type Blow struct {
 	Pressed bool // somebody chose it: false for every hit of the basic attack, however it ended
 	Early   bool // a perfect finish
 	Damage  int  // of all its hits
+	Raw     int  // the same before any trick has weighed it
 	Stopped bool // it interrupted a move, which is Foe.Lost.Move
+	Parried bool // a move of the foe of which little was left because of a perfect finish
 	Hers    bool // Riva has made it
 	Theirs  bool // the foe has made it
 }
@@ -97,6 +101,18 @@ func (b *Bout) Halved() bool { return b.Foe.halved() }
 
 // Loads is what the foe loads, nil if it does nothing.
 func (b *Bout) Loads() *Move { return b.Foe.Bar.Move }
+
+// Coming is the damage that the move in the bar of the foe would do if it landed now, after
+// all tricks and before a shield. It is 0 if the foe does nothing.
+func (b *Bout) Coming() int {
+	if b.Loads() == nil {
+		return 0
+	}
+	return b.Foe.foresee(b.Heroes)
+}
+
+// Easy reports whether the player has chosen the gentle difficulty.
+func (b *Bout) Easy() bool { return b.Foe.easy }
 
 // Empty stops what the foe loads. It begins again after its usual pause.
 func (b *Bout) Empty() { b.Foe.drowse() }
@@ -120,7 +136,7 @@ func (b *Bout) Keep(percent int) { b.Foe.floor = b.Foe.MaxHP * percent / 100 }
 
 // EveryTrick is one of each, for a look at all of them.
 func EveryTrick() (all []Trick) {
-	for _, a := range Areas {
+	for _, a := range Places() {
 		for _, make := range []func() Trick{a.Trick, a.Boss.trick} {
 			if make != nil {
 				all = append(all, make())
@@ -171,6 +187,18 @@ func (f *Fighter) weighed(m Blow, foe *Fighter) int {
 		m.Damage = max(t.Weigh(b, m), 0) * max(100+more, 0) / 100
 	}
 	return m.Damage
+}
+
+// foresee is the damage of the move in the bar, reckoned the way land does it for a foe.
+func (f *Fighter) foresee(foe *Fighter) int {
+	m := f.Bar.Move
+	factor := f.factor(foe) * f.force(m)
+	if m.Big && f.low() {
+		factor = factor * (100 + tideHeavy) / 100
+	}
+	blow := Blow{Index: f.charging, Move: m, Pressed: true, Theirs: true, Raw: raw(f.read(m, foe, false), factor)}
+	blow.Damage = blow.Raw
+	return f.weighed(blow, foe)
 }
 
 // offers are the buttons of a trick in place of the skills, and what they do.
@@ -236,12 +264,13 @@ func (e *Enemy) feel(hero *Fighter) {
 	}
 }
 
-// The four numbers that a move asks for: that of the foe if the fighter has tricks, that of
+// The numbers that a move asks for: that of the foe if the fighter has tricks, that of
 // the heroes if it fights somebody who has.
 func foeSpeed(e Edges) int  { return e.FoeSpeed }
 func foeForce(e Edges) int  { return e.FoeForce }
 func heroSpeed(e Edges) int { return e.HeroSpeed }
 func heroForce(e Edges) int { return e.HeroForce + e.Taken }
+func noEdge(Edges) int      { return 0 }
 
 func (f *Fighter) edge(own, theirs func(Edges) int) (percent int) {
 	for _, t := range f.Tricks {

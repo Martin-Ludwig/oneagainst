@@ -384,7 +384,7 @@ func (r *Run) leave() {
 				g.tellOnce(append(g.Profile.afterwards(), g.Profile.visits()...), func() { g.showLessons(r.Area, home) })
 			})
 		})
-	case r.won() && r.Area.Duel && !r.game.Profile.saw(WorldOf(r.Area).Ending): // the ship leaves, and in town one sees it
+	case r.won() && WorldOf(r.Area).ends(r.Area.ID) && !r.game.Profile.saw(WorldOf(r.Area).Ending): // the ship leaves, and in town one sees it
 		g.tellOnce([]Scene{WorldOf(r.Area).Ending}, func() {
 			if step := g.Profile.home(); step != nil {
 				g.showMap(step.Spot)

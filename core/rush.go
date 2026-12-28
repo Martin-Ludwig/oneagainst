@@ -53,9 +53,10 @@ func (p *Profile) MayRush(w *World) bool {
 // BestRush is the best time against all bosses of a world under a rule, 0 if there is none.
 func (p *Profile) BestRush(w *World, r *RushRule) time.Duration { return p.Rushes[r.keyOf(w)] }
 
-// rivals are the bosses of a world, but nobody from a later act whom the player has not beaten.
+// rivals are the bosses of a world, but nobody from a later act whom the player has not beaten
+// or whose finale stands on its own.
 func (p *Profile) rivals(w *World) []Area {
-	return slices.DeleteFunc(w.places(), func(a Area) bool { return sequelTo(a.ID) != nil && !p.beaten(a.ID) })
+	return slices.DeleteFunc(w.places(), func(a Area) bool { return sequelTo(a.ID) != nil && (a.Duel || !p.beaten(a.ID)) })
 }
 
 // keyOf is what the best time is saved under. The plain one says as well that the bosses are open.

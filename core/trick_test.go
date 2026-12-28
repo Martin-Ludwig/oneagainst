@@ -150,6 +150,45 @@ func TestATrickWeighsAndAsks(t *testing.T) {
 	}
 }
 
+// cap3 lets no move do more than its cap, and makes follow-ups twice as strong.
+type cap3 struct {
+	noTrick
+	raw, coming int
+}
+
+func (c *cap3) Weigh(_ *Bout, m Blow) int { return min(m.Damage, 3) }
+func (c *cap3) Edges() Edges              { return Edges{Follow: 100} }
+func (c *cap3) Feel(_ *Bout, m Blow)      { c.raw = m.Raw }
+func (c *cap3) Pass(b *Bout) bool {
+	c.coming = b.Coming()
+	return false
+}
+
+func TestATrickWeighsAWholeMove(t *testing.T) {
+	r, c := ring[*cap3](t, func() Trick { return &cap3{} })
+	twice := &Move{Name: "Twice", Time: time.Second, Effects: []Effect{{Do: doDamage, Amount: 40, Hits: 2}, {Do: doDamage, Amount: 40}}, Skill: r.Hero.Chains[1].Skill}
+	r.Hero.Chains[1].Skill = &Skill{ID: "twice", Name: "Twice", Stages: []Move{*twice}}
+	r.Hero.Chains[1].Skill.link()
+	if press(r, 1, false); r.Enemy.HP != r.Enemy.MaxHP-3 || c.raw < 100 {
+		t.Errorf("two effects do %d of %d, want 3", r.Enemy.MaxHP-r.Enemy.HP, c.raw)
+	}
+	if letPass(r, frame); r.Enemy.Bar.Move != nil && c.coming != 3 {
+		t.Errorf("%d is coming, want 3", c.coming)
+	}
+	for i := 0; i < 200 && r.Enemy.Bar.Move == nil; i++ {
+		letPass(r, frame)
+	}
+	if letPass(r, frame); c.coming < 1 || c.coming > 3 {
+		t.Errorf("%d is coming, want up to 3", c.coming)
+	}
+	follow := &Move{Skill: &Skill{ID: "before"}, Follow: &Follow{Effects: []Effect{{Do: doDamage, Amount: 8}}}}
+	r.Hero.Waiting = follow
+	list := r.Hero.read(r.Hero.Chains[1].Next(), &r.Enemy.Fighter, false)
+	if n := list[len(list)-1].Amount; !r.Hero.follows(follow, r.Hero.Chains[1].Next(), &r.Enemy.Fighter, false) || n < 16 {
+		t.Errorf("the follow-up does %d, want twice as much", n)
+	}
+}
+
 func TestATrickRunsAFight(t *testing.T) {
 	r, l := ring[*Lantern](t, newLantern)
 	if l.Side.Other || r.Hero.edge(foeSpeed, heroSpeed) != lanternSpeeds || r.Enemy.edge(foeSpeed, heroSpeed) != 0 {

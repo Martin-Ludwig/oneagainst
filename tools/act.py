@@ -3,7 +3,8 @@
 
   tools/act.py new <folder> <name>   puts akt.go and skills.json of the folder into the game
   tools/act.py brief <folder> <part> the whole order for one part: regeln, bilder, anzeige, abnahme
-  tools/act.py check [fast]          every check of the repository, one line each
+  tools/act.py check [fast|long]     every check of the repository, one line each. fast leaves out the web build and the long
+                                     simulations, long adds the two that take a quarter of an hour (release does)
   tools/act.py fair [areas] [tune]   how the bots do there, with tune also the numbers that would be fair
   tools/act.py power <id> <n> [hp]   writes a power (and HP) of a foe into the design
   tools/act.py shots <act> [part]    pictures of everything in the act, as sheets in /tmp/act
@@ -18,7 +19,8 @@ import concurrent.futures as cf, glob, json, os, re, shutil, subprocess, sys, ti
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LOGS = '/tmp/act'
 DESIGN = f'{ROOT}/docs/skills/skills.json'
-SLOW = ['TestTurtlesAreNotTheBest', 'TestGemBalance', 'TestBalance', 'TestChallengesAreFair', 'TestNightsAreFair', 'TestDriftedAreasAreWinnable', 'TestActIsFair', 'TestActChallenges', 'TestDifficulties']
+LONG = ['TestTurtlesAreNotTheBest', 'TestGemBalance']
+SLOW = ['TestBalance', 'TestChallengesAreFair', 'TestNightsAreFair', 'TestDriftedAreasAreWinnable', 'TestActIsFair', 'TestActChallenges', 'TestDifficulties']
 os.makedirs(LOGS, exist_ok=True)
 
 
@@ -49,6 +51,12 @@ def save(d):
     return run('design', 'python3 docs/skills/validate.py && python3 art/skilldata.py docs/skills/skills.json')
 
 
+def order(d):
+    """The build order says for every set which words of the vocabulary are new with it. validate.py knows them."""
+    for t in d['sets'][len(d['buildOrder']):]:
+        d['buildOrder'].append(dict(step=len(d['buildOrder']) + 1, set=t['id'], rank=t.get('rank', 0), stages=10, supplies=9, newVocabulary=[], why='Nur Daten.'))
+
+
 def new(folder, name):
     if not re.fullmatch('[a-z]+', name): sys.exit('the name of an act is one short word in small letters')
     src = open(f'{folder}/akt.go', encoding='utf-8').read()
@@ -63,6 +71,7 @@ def new(folder, name):
         for x in more[kind]:
             if x['id'] in at: d[kind][at[x['id']]] = x
             else: d[kind].append(x)
+    order(d)
     good = save(d)
     for path, text in ((f'{ROOT}/art/act_{name}.py', ART), (f'{ROOT}/look_{name}.go', LOOK)):
         if not os.path.exists(path): open(path, 'w').write(text.replace('NAME', name))
@@ -85,7 +94,8 @@ func init() {
 '''
 
 
-def check(fast=False):
+def check(how=''):
+    fast = how == 'fast'
     good = together([
         ('format', 'test -z "$(gofmt -l . )" || (gofmt -l .; false)'),
         ('design', 'python3 docs/skills/validate.py && cp core/skills.json /tmp/act/skills.json && python3 art/skilldata.py docs/skills/skills.json && cmp core/skills.json /tmp/act/skills.json'),
@@ -95,14 +105,14 @@ def check(fast=False):
     if not good: return False
     run('compile', 'go test -c -o /tmp/act/core.test ./core')
     names = subprocess.run('/tmp/act/core.test -test.list .', shell=True, cwd=f'{ROOT}/core', text=True, capture_output=True).stdout.split()
-    quick = [n for n in names if n not in SLOW]
+    quick = [n for n in names if n not in SLOW + LONG]
     core = lambda part, some: (part, f'cd core && /tmp/act/core.test -test.run "^({"|".join(some)})$"')
     jobs = [core(f'core tests {i + 1} of 3', quick[i::3]) for i in range(3)]
     if fast: jobs += [core('fair', ['TestActIsFair'])]
     jobs += [('interface tests', 'CGO_ENABLED=0 go test .')]
-    if not fast: jobs += [core(n, [n]) for n in SLOW if n in names] + [('web build', 'web/build.sh')]
+    if not fast: jobs += [core(n, [n]) for n in SLOW + (LONG if how == 'long' else []) if n in names] + [('web build', 'web/build.sh')]
     good = together(jobs)
-    print('all good' if good else 'not done yet')
+    print('not done yet' if not good else 'all good' if how else 'all good, the two long simulations run with the release')
     return good
 
 
@@ -162,6 +172,7 @@ def words(folder, act):
     n = re.sub(r'\D', '', os.path.basename(folder.rstrip('/')))
     source = ' ' + plain(re.sub(r'<[^>]+>|\*', ' ', ''.join(open(f, encoding='utf-8').read() for f in glob.glob(f'{folder}/../../story/akt-{n}*.md') + glob.glob(f'{folder}/*.md')))) + ' '
     p = subprocess.run(['go', 'test', './core', '-run', 'TestScript', '-v', '-in', act], cwd=ROOT, text=True, capture_output=True).stdout
+    if '## ' not in p: print(f'no act has the world or area {act}'); return False
     odd, where = 0, ''
     for l in p.splitlines():
         if l.startswith('## '): where = l[3:]; continue
@@ -180,7 +191,7 @@ def release(what):
     tags = [tuple(map(int, t[1:].split('.'))) for t in sh('git tag').stdout.split() if re.fullmatch(r'v\d+\.\d+\.\d+', t)]
     v = max(tags); v = f'{v[0]}.{v[1] + 1}.0'
     open(f'{ROOT}/core/VERSION', 'w').write(v + '\n')
-    if not check(): sys.exit('nothing was published')
+    if not check('long'): sys.exit('nothing was published')
     trailer = sh('git log -1 --format=%b').stdout
     trailer = '\n'.join(l for l in trailer.splitlines() if l.startswith(('Co-Authored-By', 'Claude-Session')))
     for c in (f"git commit -qam '{what}, {v}' -m '{trailer}'", 'git push origin HEAD:dev', 'rm -rf /tmp/act/main && git worktree prune && git worktree add -q --detach /tmp/act/main origin/main',
@@ -202,6 +213,6 @@ def brief(folder, part):
 
 
 if __name__ == '__main__':
-    commands = dict(new=new, brief=brief, check=lambda *a: check('fast' in a), fair=fair, power=power, shots=shots, script=script, words=words, release=release)
+    commands = dict(new=new, brief=brief, check=check, fair=fair, power=power, shots=shots, script=script, words=words, release=release)
     if len(sys.argv) < 2 or sys.argv[1] not in commands: sys.exit(__doc__)
     sys.exit(not commands[sys.argv[1]](*sys.argv[2:]))

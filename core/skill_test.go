@@ -27,15 +27,22 @@ func TestSkillsAreComplete(t *testing.T) {
 			}
 		}
 	}
-	for _, set := range Sets {
+	for _, w := range Worlds { // each brings something for all four slots, its areas share that
 		kinds := map[string]int{}
-		for _, s := range Skills {
-			if s.Set == set.ID {
-				kinds[s.Slot]++
+		for _, a := range w.Areas {
+			n := 0
+			for _, s := range Skills {
+				if s.Set == a.ID {
+					kinds[s.Slot]++
+					n++
+				}
+			}
+			if n < 4 && !a.Duel {
+				t.Errorf("%s has only %d skills", a.ID, n)
 			}
 		}
 		if kinds[Auto] == 0 || kinds[Heal] == 0 || kinds[Free] < 2 {
-			t.Errorf("%s: %v do not fill four slots", set.ID, kinds)
+			t.Errorf("%s: %v do not fill four slots", w.ID, kinds)
 		}
 	}
 }

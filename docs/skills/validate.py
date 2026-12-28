@@ -246,7 +246,7 @@ def check_set(t):
         bad(w, "its skill ids begin differently")
     for slot in ("auto", "heal"):
         if not any(s["slot"] == slot for s in mine):
-            bad(w, f"no {slot} skill")
+            hint(w, f"no {slot} skill, another set of its world has to bring one")
     if sum(s["slot"] == "free" for s in mine) < 2:
         bad(w, "fewer than two free skills")
     if not any(answers(s) for s in mine):

@@ -10,17 +10,24 @@ import (
 // Every act ends with a picture of something that the two do not see, once. Whoever skips
 // the end sees it nevertheless, and one more press leaves it.
 func TestOnePictureComesAfterEveryAct(t *testing.T) {
-	acts := []Scene{ending, twoBowls, bathEnding, verdict, (&Profile{}).feast(), glassEnding, deliveries[0], deliveries[1],
-		bayEnding, picnicHome, guffawEnding, houseEnd, postEnding, yesterdayEnding, evenEnding, queueEnd}
+	ends := []Scene{ending, twoBowls, bathEnding, verdict, (&Profile{}).feast(), glassEnding, deliveries[0], deliveries[1],
+		bayEnding, picnicHome, guffawEnding, houseEnd, postEnding, yesterdayEnding}
+	for _, a := range acts { // the newer ones say themselves where they end
+		i := slices.IndexFunc(everyScene(), func(s Scene) bool { return s.Key == a.Last.In })
+		if i < 0 {
+			t.Fatalf("no scene is called %q", a.Last.In)
+		}
+		ends = append(ends, everyScene()[i])
+	}
 	n := 0
 	for _, a := range additions {
 		if !a.Last {
 			continue
 		}
-		if n == len(acts) || a.In != acts[n].Key {
+		if n == len(ends) || a.In != ends[n].Key {
 			t.Fatalf("%s comes after %s", a.Key, a.In)
 		}
-		act := acts[n]
+		act := ends[n]
 		n++
 		if _, err := os.Stat("../assets/story_" + a.Slides[0].Key + ".png"); err != nil {
 			t.Error(err)
@@ -62,7 +69,7 @@ func TestOnePictureComesAfterEveryAct(t *testing.T) {
 			t.Errorf("%s comes again", a.Key)
 		}
 	}
-	if n != len(acts) {
+	if n != len(ends) {
 		t.Errorf("only %d acts have one", n)
 	}
 }

@@ -407,7 +407,7 @@ func (m *Map) Sight() string {
 		return s.Stop.Hint
 	case m.Turned > 0:
 		return m.more(s)[m.Turned-1]
-	case s.Stop.Asks != nil:
+	case s.Stop.Asks != nil && len(s.Stop.Asks.Choices) > 0:
 		return fmt.Sprintf(textSender, s.Stop.Asks.chosen(&m.game.Profile))
 	}
 	return s.Stop.Text

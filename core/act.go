@@ -10,8 +10,9 @@ import (
 type Act struct {
 	World World // a new one, or nothing for an act that leads back to an older one
 
-	// For an act that leads back: what it adds to the world of its sequel. A spot takes the
-	// place of the one with the same key, so that a shut place can open.
+	// For an act that leads back: what it adds to the world of its sequel. An area with Duel is
+	// a finale: nothing can be found there. The order of the spots is the road, so a spot with
+	// the key of an older one, maybe a shut place, moves from there to the end.
 	Sequel *Sequel
 	Areas  []Area
 	Spots  []Spot
@@ -33,6 +34,8 @@ type Act struct {
 	Mornings []lineOfDay
 	Gossip   []Hearsay // in the first town
 	Last     addition  // the picture after the end
+
+	Souvenirs []Souvenir // what hangs in the galley from then on
 
 	Region string // the page of the star chart whose next empty place it takes
 	Planet Planet
@@ -95,8 +98,9 @@ func (a *Act) join() {
 			}
 		}
 		sequels = append(sequels, *a.Sequel)
-		areas = a.Areas
+		areas = slices.Clone(a.Areas)
 	}
+	areas = slices.DeleteFunc(areas, func(b Area) bool { return b.Duel })
 	allAreas = append(allAreas, areas...)
 	Areas = append(Areas, areas...)
 
@@ -106,6 +110,7 @@ func (a *Act) join() {
 	maps.Copy(nights, a.Nights)
 	finds = append(finds, a.Finds...)
 	caseVisits = append(caseVisits, a.Visits...)
+	Souvenirs = append(Souvenirs, a.Souvenirs...)
 	voices = append(voices, a.Voices...)
 	outfits = append(outfits, a.Outfits...)
 	evenings = append(slices.Clone(a.Evenings), evenings...) // the newest first
@@ -135,14 +140,10 @@ func (a *Act) grow(w *World) {
 	w.Areas = append(slices.Clip(w.Areas), a.Areas...)
 	w.Paths = append(slices.Clip(w.Paths), a.Paths...)
 	w.Host = append(slices.Clip(w.Host), a.Host...)
-	w.Spots = slices.Clone(w.Spots)
-	for _, s := range a.Spots {
-		if old := w.spot(s.Key); old != nil {
-			*old = s
-			continue
-		}
-		w.Spots = append(w.Spots, s)
-	}
+	w.Spots = slices.DeleteFunc(slices.Clone(w.Spots), func(old Spot) bool {
+		return slices.ContainsFunc(a.Spots, func(s Spot) bool { return s.Key == old.Key })
+	})
+	w.Spots = append(w.Spots, a.Spots...)
 }
 
 // land gives a new world the next free place on its page of the star chart.

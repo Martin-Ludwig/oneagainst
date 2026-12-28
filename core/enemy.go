@@ -12,6 +12,7 @@ type Enemy struct {
 	Boss     bool
 	Overtime int                         // how often it grew stronger because the fight takes so long
 	tells    func(key, line string) bool // see Bout.Once
+	easy     bool                        // see Bout.Easy
 	yields   bool                        // the fight is won although it still stands
 	pause    time.Duration               // between two moves
 	wait     time.Duration               // until the next one

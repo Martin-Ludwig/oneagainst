@@ -68,9 +68,31 @@ func (f *Fighter) read(m *Move, foe *Fighter, early bool) []todo {
 		add(m.Link.Effects)
 	}
 	if f.follows(f.Waiting, m, foe, early) {
+		n := len(list)
 		add(f.Waiting.Follow.Effects)
+		if more := f.edge(noEdge, func(e Edges) int { return e.Follow }); more != 0 {
+			for i := range list[n:] {
+				t := &list[n+i]
+				t.Amount, t.more = t.Amount*(100+more)/100, t.more*(100+more)/100
+			}
+		}
 	}
 	return list
+}
+
+// damage is what the effect does, multiplied with factor.
+func (t todo) damage(factor float64) int {
+	return int(float64(t.Amount*max(t.Hits, 1)+t.more)*factor + 0.5)
+}
+
+// raw is the damage of a whole move before any trick.
+func raw(list []todo, factor float64) (damage int) {
+	for _, t := range list {
+		if t.Do == doDamage {
+			damage += t.damage(factor)
+		}
+	}
+	return damage
 }
 
 // linked reports whether the status is there that m has a link with.
@@ -125,7 +147,7 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 		l.Linked = m.Link.If.Status
 	}
 
-	blow := Blow{Index: i, Move: m, Pressed: !f.Tireless || i > 0, Early: early, Hers: l.Hers, Theirs: len(f.Tricks) > 0}
+	blow := Blow{Index: i, Move: m, Pressed: !f.Tireless || i > 0, Early: early, Hers: l.Hers, Theirs: len(f.Tricks) > 0, Parried: m.Big && f.Weight > 0 && f.Parried}
 	aims := false
 	for _, t := range list {
 		aims = aims || t.aims()
@@ -150,6 +172,12 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 	f.Energy = addEnergy(f.Energy, f.Price(m))
 	healed, shielded := 0, 0
 	hit, broke, slowed := false, false, foe.Has(Slow) > 0
+	blow.Raw = raw(list, factor)
+	left, weighed := blow.Raw, 0
+	if blow.Raw > 0 && !l.Missed {
+		blow.Damage = blow.Raw
+		weighed = f.weighed(blow, foe)
+	}
 	for _, t := range list {
 		if t.aims() && l.Missed {
 			continue
@@ -157,9 +185,11 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 		switch t.Do {
 		case doDamage:
 			hit = true
-			damage := int(float64(t.Amount*max(t.Hits, 1)+t.more)*factor + 0.5)
-			blow.Damage = damage
-			damage = f.weighed(blow, foe)
+			damage := 0 // its share of what the tricks have left of the whole move
+			if part := t.damage(factor); left > 0 {
+				damage = weighed * part / left
+				left, weighed = left-part, weighed-damage
+			}
 			l.Damage += damage
 			whole := foe.layers()
 			if foe.Sand != nil {

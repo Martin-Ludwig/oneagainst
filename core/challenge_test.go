@@ -22,6 +22,9 @@ func TestChallengesAreWellFormed(t *testing.T) {
 		if a.Duel || strings.HasPrefix(a.Boss.Name, "Miss ") || strings.HasPrefix(a.Boss.Name, "Sir ") { // a name of its own
 			first = "Beat " + a.Boss.Name
 		}
+		if actOf(a) != nil || a.Boss.Name == "Foundry Mother" { // nobody has to write down how each of them is called
+			first = beatBoss(a.Boss.Name).Text
+		}
 		if a.Hall {
 			first = "Put " + a.Boss.Name + " to sleep"
 		}
