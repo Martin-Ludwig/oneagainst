@@ -122,6 +122,7 @@ func TestAdditionsArePartsOfTheirScenes(t *testing.T) {
 func sleep(t *testing.T, g *Game) (evening, morning Slide) {
 	t.Helper()
 	g.Profile.Day.Trips = TripsPerDay
+	g.Profile.Raids.Quiet = -1 // nobody attacks tonight
 	g.nightfall(g.goHome)
 	s, ok := g.Screen.(*Story)
 	if !ok || len(s.Slides) != 2 {

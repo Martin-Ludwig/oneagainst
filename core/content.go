@@ -312,6 +312,7 @@ const (
 	introShown         = 1600 * time.Millisecond
 	levelUpShown       = 1400 * time.Millisecond
 	continueAfter      = 800 * time.Millisecond // so that no stray tap skips the result
+	askedAfter         = 400 * time.Millisecond // so that none chooses, see venture
 	lastAfter          = time.Second            // the picture after the end of an act stays so long
 	perLetter          = 34 * time.Millisecond  // how fast somebody speaks, slow enough to read along
 	breath             = 130 * time.Millisecond // after a comma, twice as long after a sentence
@@ -695,7 +696,7 @@ var scoutLines = map[string]string{
 	"square":    "They wanted to stamp the tin, so I ran.",
 	"alley":     "The tin is red under the paint.",
 	"office":    "I had to sign for my own tin.",
-	"parcel":    "It was the only box with a dent.",
+	"parcel":    "It was the only box without an address.",
 	"mail":      "I dreamed of a tin and woke up with one.",
 	"freight":   "It floated up to me and burped.",
 	"doors":     "It was behind the ninth door I knocked on.",
@@ -1436,6 +1437,7 @@ var voices = []string{HeroName, PartnerName, textShip, TextTrader, TextSmith, te
 	"Mayor", "Painter", "Flag Bearer",
 	"Old king", "King Ant", "King Tofollow",
 	"Clown", "Straight Man", "Old Laugh", "Giggles",
+	"Old Bolster",
 	"Lodger", "Number 44",
 	"Everybody", "Night Mail", "String", "Quarry King", "Scrapcat", "Miss Beige",
 	"Emil, back then", "Night Mayor", "Quarry Prince", "Tablecloth", "Agreeable",

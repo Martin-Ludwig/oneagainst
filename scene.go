@@ -53,6 +53,7 @@ type scene struct {
 	hero, foe actor
 	pair      pair
 	greeting  core.Shake
+	siege     *core.Siege      // the village behind the wall is attacked, nil most of the time
 	waiting   []core.EnemyKind // stand in line behind the foe
 	leaves    bool             // the foe walks away and comes back later
 	beside    *core.Ring       // who stands beside the fight, maybe nobody
@@ -100,6 +101,7 @@ type layers struct {
 	blue                                     rl.Texture2D  // a second sky
 	cloud                                    rl.Texture2D  // what giggles in the sky until the boss comes
 	lowMid, lowGround                        rl.Texture2D  // while the grass lies down
+	wall, folk                               rl.Texture2D  // from which people help, and those people
 	seen                                     time.Duration // when they were drawn last
 }
 
@@ -273,6 +275,9 @@ func (s *scene) layersOf(place *scenery) *layers {
 			l.lowMid = loadTexture(place.layers+"_low_mid", rl.FilterPoint)
 			l.lowGround = loadTexture(place.layers+"_pull_ground", rl.FilterBilinear)
 		}
+		if place.wall != "" {
+			l.wall, l.folk = loadTexture(place.wall, rl.FilterPoint), loadTexture(place.layers+"_folk", rl.FilterPoint)
+		}
 		if place.votes {
 			l.votes = loadTexture(place.layers+"_votes_far", rl.FilterPoint)
 		}
@@ -301,7 +306,7 @@ func (s *scene) forget(after time.Duration) {
 		if slices.Contains(rooms, name) || s.now-l.seen < after {
 			continue
 		}
-		for _, t := range [...]rl.Texture2D{l.far, l.votes, l.home, l.mid, l.ground, l.near, l.rays, l.lava, l.rough, l.cloud, l.blades, l.blue, l.twice, l.lowMid, l.lowGround} {
+		for _, t := range [...]rl.Texture2D{l.far, l.votes, l.home, l.mid, l.ground, l.near, l.rays, l.lava, l.rough, l.cloud, l.blades, l.blue, l.twice, l.lowMid, l.lowGround, l.wall, l.folk} {
 			if t.ID > 0 {
 				rl.UnloadTexture(t)
 			}

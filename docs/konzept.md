@@ -518,6 +518,19 @@ Der Lohn für einen Akt, in dem nichts mehr offen ist (`core/rush.go`, `rush.go`
 - Unter Options > Prototypes lässt sich der Boss Rush des ersten Akts nach dessen Finale ausprobieren, ohne Zeit und Gold.
 - Simuliert (`go test ./core -run RushBalance -search -v`, Start-Skills): Durchschnittliche Spieler gewinnen fast immer, langsame kommen bis zum zweiten Boss. Ein Sieg im ersten Akt dauert gemessen rund drei Minuten.
 
+## Ambush Survival
+
+An manchen Abenden wird ein Ort angegriffen, an dem Leute wohnen (`core/ambush.go`, Texte und Zahlen in `core/content_ambush.go`, Bild in `ambush.go`). Tau und Riva stehen vor dem Tor, die Leute helfen von der Mauer. Vorbild ist Vampire Survivors, aber ohne Laufen und ohne Hunderte Gegner auf dem Feld: ein Gegner steht vorn, die übrigen warten sichtbar dahinter.
+
+- **Ablauf:** 2:30 Minuten lang kommen Gegner, dann der Boss (30 bis 45 Sekunden), ein Lebensbalken für alles. Am Anfang und alle 20 Sekunden wählt man einen von drei Helfern. Der Kampf steht dabei still, und die Wahl kommt immer zwischen zwei Gegnern.
+- **Helfer** (`Folk`): sechs, höchstens vier auf der Mauer, drei Stufen. Drei schlagen nur zu, drei schützen und schlagen halb so stark. Im Angebot steht immer einer von jeder Art, solange es sie gibt, beim ersten Mal nur solche, die zuschlagen.
+- **Schützen ist die Aufgabe des Spielers.** Ein großer Zug, der Leben kostet, wirft einen Helfer für 8 Sekunden um. Wird er pariert oder unterbrochen, schlagen alle sofort zusammen zu (`Siege.rally`). Die Helfer machen rund zwei Drittel des Schadens.
+- **Wann** (`Game.raided`): frühestens nach dem ersten Finale, wenn beide zusammen und nicht zerstritten sind, nie nach einem verlorenen Lauf. Das erste Mal am zweiten Abend, danach zwei ruhige Tage, dann jeden Abend mit 1 zu 3, am fünften sicher. "Not today" kostet nichts, und eine Niederlage beendet nichts.
+- **Lohn:** Gold wie etwa drei Läufe im besten geschafften Gebiet (`Profile.wage`), 80 Rang-Erfahrung, beim ersten Sieg eine Lunch tin. Wer verliert, bekommt etwas Gold für jede Wahl. Nichts davon zählt zu den 100 %.
+- **Schwierigkeit** (`go test ./core -run Raid -v -search`): Auf Normal hält ein durchschnittlicher Spieler mit zufälligen Helfern das Tor in etwa 7 von 10 Versuchen, ein guter in 9 von 10. Nur Schläger auf der Mauer gehen meist schief. Wer nichts drückt, gewinnt nie. Auf Easy machen die Gegner zusätzlich 25 % weniger Schaden.
+- Ein neuer Angriff ist ein Eintrag in `Raids`: Ort (`sceneries` mit `wall`), Gegner, Boss, Helfer und Gespräche. Die Bilder kommen aus `art/ambush.py` (Helfer), `art/scene_ambush.py` (Tor und Mauer) und `art/bolster.py`, zum Prüfen `art/shots/ambush.js`.
+- Zum Ausprobieren liegt der erste unter Options > Prototypes, dort wird nichts gespeichert.
+
 ## Prototypen
 
 Unter Options > Prototypes liegt, was ausprobiert werden soll, bevor es seinen Platz im Spiel bekommt.

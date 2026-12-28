@@ -16,6 +16,14 @@ func TestEveryAreaIsPainted(t *testing.T) {
 			places = append(places, w.Finale)
 		}
 	}
+	for _, r := range core.Raids {
+		places = append(places, r.Area)
+		for _, f := range r.Folk {
+			if _, ok := folkRows[f.Key]; !ok {
+				t.Errorf("%s: no picture of %s", r.Name, f.Name)
+			}
+		}
+	}
 	for _, a := range places {
 		s, ok := sceneries[a.Place]
 		if !ok {
