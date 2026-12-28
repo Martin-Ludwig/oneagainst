@@ -84,8 +84,33 @@ def asleep29():
 STONES |= {'charoite': (gear.ramp('2c1850', '583090', '8c5cc4', 'c49cec', 'f4e4ff'), .22), "cat's eye": (gear.ramp('5c3c0c', '9c6c18', 'd8a430', 'f8dc78', 'ffffe0'), .5), 'snow quartz': (gear.ramp('8c94b0', 'b8c0d8', 'dce0ec', 'f4f6fc', 'ffffff'), .12)}
 
 
-ACTS = {'29': [foes29, chair29, doll29, dog29, aunt29, shapes29, fenna, places29, rule29, bosses29, icons29, map29, asleep29]}
-STILLS = {}
+def cut_out(paint, box):
+    """What is painted straight onto a still, cut out: once on black and once on white, and the difference says where nothing is."""
+    from story_giant import Stage, f32
+    a, b = Stage(), Stage(); [f32(t) for t in (a, b)]; a.a[:] = 0; b.a[:] = 1; paint(a); paint(b); al = 1 - np.abs(b.a - a.a).mean(-1); x0, y0, x1, y1 = box; return np.dstack([np.clip(a.a, 0, 1) * 255, np.where(al > .9, 255, 0)]).astype(np.uint8)[y0:y1, x0:x1]
+
+
+def galley29():
+    import story_inside as S; sheet_of([S.galley_with(w) for w in ('smith', 'trader', 'anvil', 'dog')], 'kombuese')
+
+
+def small29():
+    import story_inside as S, scene_inside as B; m = lambda w, h, f, yaw=-10, oy=8: story_evenfield.made(w, h, f, yaw, 14, oy)[0]
+    def snuffer(c): [c.hull((-10, 6 + 3 * i, 0), drum(1.8, 8 - 1.5 * i, 16), 'gold') for i in range(5)]; c.blob((-10, 21, 0), 1.6, 'gold'); c.tube([(-3, 9, 0), (12, 15, 0), (27, 20, 0)], [1.5], 'gold'); c.blob((29, 21, 0), (3, 3, 1.6), 'gold')
+    def thread(c): c.tube([(-20 + 40 * t, 14 + 8 * np.sin(t * 9) * (1 - t * .4), 6 * np.cos(t * 9)) for t in np.linspace(0, 1, 60)], [1.2], 'dachs'); c.hull((-23, 10, 0), slab(5, 9, 3, 1), 'uphol')
+    def umbrellas(c): [(c.tube([(x, 8, 0), (x + 1, 24, 0), (x + 2, 44, 0)], [1.4, 5, 3.4], col), c.tube([(x + 2, 44, 0), (x + 2, 52, 0), (x + 6, 55, 0), (x + 9, 51, 0)], [1.3], 'planks'), c.blob((x, 1, 3), (7, 1.4, 5), 'water')) for x, col in ((-34, 'petrol'), (-17, 'mustard'), (0, 'mauve'), (17, 'uphol'), (34, 'livery'))]
+    def duck(c): c.blob((0, 9, 0), (15, 9, 8), 'castm'); c.tube([(10, 12, 0), (12, 22, 0)], [5, 4], 'castm', new=False); c.blob((13, 25, 0), (6.4, 6, 5.6), 'castm'); c.hull((21, 24, 0), slab(4, 1.6, 3, .6), 'gold'); c.tube([(-12, 13, 0), (-20, 19, 0)], [4.6, 1.6], 'castm', new=False); c.mark((15, 26.6, 5.4), hexc('241c2c'), 5); c.hull((2, 1.6, 0), slab(16, 1.6, 9, .4), 'planks')
+    def welcome(open_): return lambda s: (S.rect(s, 30, 20, 130, 200, '3c2430'), S.rect(s, 36, 26, 124, 200, '34806c' if not open_ else 'f0c890'), open_ and S.rect(s, 36, 26, 70, 200, '205c50'), S.sign(s, 80 if not open_ else 97, 74, 'Welcome' if not open_ else '', 78 if not open_ else 46, 5.6))
+    coat = lambda s: S.on_the_line(s, 80, 20, 'coat', ('1c5c5c', '48a090', 'a0dcc4'), 'f0c050', 1.2)
+    hook = lambda s: (S.hook_(s, 74, 66, 1.8), S.sign(s, 80, 30, 'Wim', 84, 13.))
+    def tag(s): S.rect(s, 10, 20, 210, 100, '3c2430'); S.rect(s, 13, 23, 207, 97, 'f4dcac'); S.write(s, 'Thursday', 34, 68, 13, '4c4c60', 5, k=2.4)
+    def nose(s): S.rect(s, 20, 20, 140, 200, '3c2430'); S.rect(s, 26, 26, 134, 200, '7c5444'); S.rect(s, 76, 26, 92, 200, 'e4f0ff'); yy, xx = np.mgrid[0:480, 0:640]; X, Y = xx // 2 * 2, yy // 2 * 2; s.a[np.hypot((X - 80) / 18, (Y - 168) / 13) < 1] = hx('d8a878'); s.a[np.hypot((X - 70) / 9, (Y - 162) / 7) < 1] = hx('241c2c'); s.a[np.hypot((X - 67) / 2.6, (Y - 160) / 1.8) < 1] = 1.
+    small([('carpet', 'The Warm Corridor'), ('costumes', 'The Dressing Room'), ('porch', 'The Porch')], [('charoite', 'Charoite'), ("cat's eye", "Cat's Eye"), ('snow quartz', 'Snow Quartz')], [(cut_out(coat, (10, 5, 150, 175)), 'Quilted Coat', 1), (m(80, 40, snuffer), 'Candle Snuffer', 3), (cut_out(hook, (30, 10, 134, 140)), 'Empty hook', 2), (cut_out(tag, (8, 18, 212, 102)), 'Costume tag, on the back', 1), (m(60, 36, thread), 'Loose thread', 4), (cut_out(welcome(False), (28, 18, 132, 200)), 'Welcome, on both sides', 1), (B.napper and S.prop(B.napper, 1)[0], 'from run 2: one more asleep', 2), (m(104, 66, umbrellas), 'very wet umbrellas', 2)], 'kleines-1')
+    small([], [], [(S.prop(B.mat_, 1)[0], 'a mat with a worn edge', 2), (cut_out(nose, (18, 18, 142, 200)), 'a cold nose in the gap', 1), (m(60, 40, duck), 'the doorstop', 3)], 'kleines-2')
+
+
+ACTS = {'29': [galley29, small29, foes29, chair29, doll29, dog29, aunt29, shapes29, fenna, places29, rule29, bosses29, icons29, map29, asleep29]}
+STILLS = {'29': 'story_inside'}
 JOBS = {f.__name__: f for q in ACTS.values() for f in q}
 for a_, m_ in STILLS.items(): JOBS |= scenes(m_, a_)
 
