@@ -79,6 +79,10 @@ func (g *Game) resume() {
 	case p.Returned() && !p.saw(flightHome):
 		home()
 	default:
+		if left := p.untold(p.interrupted()); len(left) > 0 {
+			g.tellOnce(left, g.resume)
+			return
+		}
 		g.goHome()
 	}
 }

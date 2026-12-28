@@ -287,7 +287,7 @@ func (p *Profile) guideFoe(k EnemyKind, a Area, boss bool) Entry {
 		stage, text = a.Stages, textBoss
 	}
 	if !p.beaten(a.ID) { // what only a boss can do stays a surprise
-		k.own = nil
+		k.own, k.folds = nil, false // folding is one of its own moves
 	}
 	foe := newEnemy(k, stage, boss)
 	l := p.lore()

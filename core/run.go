@@ -140,7 +140,7 @@ func (r *Run) open() {
 		r.Hero.Pull = r.Pull
 		r.Hero.Strange = g.Profile.Astray()
 	}
-	r.Hero.Duo = r.Hero.Duo && !r.Hero.Strange
+	r.Hero.Duo = r.Hero.Duo && !g.Profile.Astray()
 	r.Hero.Watched = r.Hero.Duo && a.Alone
 	r.Hero.Duo = r.Hero.Duo && !a.Alone && !a.Rescue
 	r.Ring = g.Profile.newRing(a)
@@ -334,6 +334,7 @@ func (r *Run) leave() {
 		return
 	}
 	g := r.game
+	g.save() // quests and challenges count what was done in a fight that was given up
 	area := func() {
 		if r.first {
 			g.showMap(r.Area.ID)
@@ -404,9 +405,10 @@ func (r *Run) Update(in Input, dt time.Duration) {
 	default:
 		if r.fights() { // nothing is selected there, every button has its key
 			in.Up, in.Down, in.Left, in.Right = false, false, false, false
-			if in.Confirm {
-				in.Confirm, in.Key = false, KeyA
+			if in.Confirm && in.Key == NoKey { // a skill in the same moment counts more
+				in.Key = KeyA
 			}
+			in.Confirm = false
 		}
 		r.press(in)
 	}

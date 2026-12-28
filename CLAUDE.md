@@ -71,6 +71,7 @@
 - The free roam (`core/roam.go`, `core/trip.go`, `roam.go`) lies under Options > Prototypes until the owner decides where it opens, and plays with the real saved game. A trip is saved as a `Trip`, and `arrange` makes from it what stands on the map. Its stories are `roamZones` in `core/content.go`. Skills in `Weathers` come only from its chest. `Input.Held` and `Input.Touch` tell what is held down, for walking.
 - Screen is always 640x480. Touch targets are at least 72 px high.
 - Idiomatic Go: `gofmt`, small types, no premature interfaces or abstractions.
+- `core/monkey_test.go` presses buttons at random, closes the game now and then and checks that nothing is lost. After a change to screens, scenes or saving let it play longer: `go test ./core -run Monkeys -monkeys 8 -frames 1000000`. A scene that a victory leads to also belongs into `Profile.interrupted` (`core/late.go`), or it is lost when the game is closed too early.
 - Before calling something done: `go test ./...`, `go vet ./...`, `go build .` and `web/build.sh` pass.
 
 ## Branches and versions
