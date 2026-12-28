@@ -34,6 +34,7 @@ var mapAxles = map[string]rl.Vector2{
 	"yesterday":  {X: 276, Y: 40},
 	"evenfield":  {X: 160, Y: 17},
 	"smooth":     {X: 142, Y: 24},
+	"yard":       {X: 300, Y: 40},
 }
 
 // mapHero is the hero, small.

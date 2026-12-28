@@ -189,6 +189,9 @@ func (p *Profile) mendEquipment() {
 func (p *Profile) hero(l Loadout) Fighter {
 	f := newHero(l)
 	f.know(p.lore())
+	for i := range f.Chains {
+		f.Chains[i].Skill = p.poured(f.Chains[i].Skill)
+	}
 	f.Duo = p.Duo()
 	f.Tireless = true
 	for i := range f.Chains {

@@ -111,8 +111,9 @@ func (f *Fighter) follows(from, m *Move, foe *Fighter, early bool) bool {
 func (f *Fighter) leave(m *Move, missed bool) {
 	switch {
 	case missed:
-	case m.Follow != nil:
-		f.Waiting = m
+	case f.leaves(m):
+		f.Waiting, f.Poured = m, max(f.Poured, f.takes(m.Pours))
+	case m.Pours > 0 && f.Waiting != nil && f.Waiting.Skill == m.Skill: // it still waits from the last time
 	default:
 		f.Waiting = nil
 	}

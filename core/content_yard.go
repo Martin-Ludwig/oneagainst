@@ -19,6 +19,7 @@ const (
 	ladleFills    = 10 * time.Second
 	ladleSpills   = 30 // HP
 	ladleEasy     = 20 // the same on Easy
+	ladleKeeps    = 33 // percent of her HP that nothing takes
 	songLines     = 3
 
 	pourRest = 6 * time.Second // of the data: a poured effect comes at most so often
@@ -43,6 +44,26 @@ var songOf = [songLines]string{
 	"The ship hums, and this time it is not the pipes.",
 	"The white ship hums, and nobody told her to.",
 }
+
+// The screen with the mould.
+const (
+	guideMouldAfter = "seventh_model" // the scene that brings it
+
+	TextMould         = "Mould"
+	textPourFrom      = "What it leaves"
+	textPourInto      = "Where it goes"
+	textPour          = "Pour"
+	textTakeItOut     = "Take it out"
+	textChoose        = "Choose"
+	textChooseFrom    = "Choose what to pour"
+	textChooseInto    = "Choose what to pour it into"
+	textPours         = "%s. %s"
+	textPoured        = "%s now goes with %s"
+	textTookOut       = "Both skills are as before"
+	textMouldEmpty    = "The mould is empty"
+	textIsPoured      = "That's in the mould already"
+	textNothingToPour = "None of your skills fits"
+)
 
 var guideMould = guideText{"mould", "Mould", "What one skill leaves behind can be poured into another skill. You can always take it back."}
 
@@ -113,7 +134,7 @@ var yardAreas = []Area{
 			{"perfects", perfectsInARow(9)},
 			{"healthy", winHealthy(90)},
 		}},
-	{Set: setByID("pattern"), After: "slag",
+	{Set: setByID("pattern"), After: "slag", Trick: newTracing,
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Stairs", "Ladder"}, Line: "Riva: That ladder's missing half its rungs. I like it."},
 		Supplies: 9, Stages: 10, Gold: 40, Guests: []EnemyKind{patternOwl, patternSprig}, Words: []string{
 			"Blueprint: Stand back. Do not touch the edges, and please do not breathe on the ink.",
@@ -289,7 +310,7 @@ var yardFinds = []Part{
 
 // yardVisits come after the finds. The first one brings the mould.
 var yardVisits = []Scene{
-	{Key: "seventh_model", After: "slag", Slides: []Slide{
+	{Key: guideMouldAfter, After: "slag", Slides: []Slide{
 		{Key: "yard_seven_models", Button: "Turn it around"},
 		{Key: "yard_empty_string", Lines: []string{
 			"Riva: Six of them have a name on a string. This one only has the string.",
@@ -449,10 +470,10 @@ var yardAct = Act{
 	Rare:   []string{"slag_toll", "pattern_plan", "cooling_song"},
 	Nights: yardNights,
 	Bosses: map[string]Master{
-		"slag":    {Moves: clinkerSkills},
-		"pattern": {Moves: blueprintSkills},
-		"cooling": {Moves: watchSkills},
-		"furnace": {Moves: motherSkills},
+		"slag":    {Moves: clinkerSkills, Trick: newPatch},
+		"pattern": {Moves: blueprintSkills, Trick: newPlan},
+		"cooling": {Moves: watchSkills, Trick: newLamp},
+		"furnace": {Moves: motherSkills, Trick: newLadle},
 	},
 	Finds:    yardFinds,
 	Visits:   yardVisits,
@@ -467,5 +488,5 @@ var yardAct = Act{
 	},
 	Last:   addition{Scene: afterYard, In: yardEnding.Key, Lead: "This was that night, somewhere between the stars."},
 	Region: "Quiet Stars", Planet: Planet{Key: "yard", Veil: "moon"},
-	Guide: []lesser{{guideMould, "seventh_model", "cast"}},
+	Guide: []lesser{{guideMould, guideMouldAfter, "cast"}},
 }

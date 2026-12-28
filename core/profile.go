@@ -44,6 +44,7 @@ type Profile struct {
 	Sockets    map[string]string   `json:"sockets,omitempty"`  // the gem in every piece that has a socket, maybe none
 
 	Presets []Preset       `json:"presets,omitempty"` // loadouts with a name, one for every hook
+	Mould   Mould          `json:"mould,omitzero"`    // what was poured from one skill into another
 	Levels  map[string]int `json:"levels,omitempty"`  // how often the smith improved every piece
 	Tiers   map[string]int `json:"tiers,omitempty"`   // and raised it, see tier.go
 	Crumbs  int            `json:"crumbs,omitempty"`  // Star Crumbs
@@ -180,6 +181,7 @@ func (p *Profile) mend() {
 	}
 	p.mendEquipment()
 	p.mendPresets()
+	p.mendMould()
 	p.mendErrands()
 	for i := range Worlds {
 		p.award(&Worlds[i]) // what older games had reached already
