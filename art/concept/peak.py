@@ -165,11 +165,34 @@ def small():
     s.save(f'{OUT}/dosen-und-steine.png', 1)
 
 
+def ringer():
+    import bellringer as b; line_up(f'{OUT}/bell-ringer.png', [[(t, of('bellringer', a, i)) for t, a, i in (('at rest', 'idle', 0), ('greets', 'idle', 1), ('whispers', 'hush', 0), ('hush', 'hush', 1), ('asks', 'ask', 0), ('too loud', 'ears', 0))]], k=2, back=BACK, width=1700)
+
+
+def drydock():
+    """The map with Drydock after this act: over the town lies a cap of snow with a door, and before it a knitted dachshund."""
+    import map_low as d, map_peak as m; a = np.clip(d.paint(), 0, 1)[:196]; M = m.Map(); M.a = a.copy(); x, y = d.PLACES['drydock']; M.put(m.snowed_in(), x, y + 10); s = blank(1280, 400)
+    lay(s, np.dstack([M.a * 255, np.full(a.shape[:2], 255.)]), 0, 0, 2); q = M.a[max(y - 34, 0):y + 32, max(x - 44, 0):x + 52]; lay(s, np.dstack([q * 255, np.full(q.shape[:2], 255.)]), 670, 0, 6); s.save(f'{OUT}/karte-schneehaube.png', 2)
+
+
+def found():
+    """What stands by the wayside and what one finds, each with the line that belongs to it."""
+    import story_peak as S, scene_peak as P; s = blank(1900, 760); wall = S.hut_room(window=None).a
+    for i, (f, t, k) in enumerate(((S.green_hat, 'Green hat', 3), (S.post_hat, 'Post hat', 3), (S.wool_hat, 'Woolly hat', 3), (S.tin_, 'Tin of the day', 3), (S.lantern_, 'Lantern', 4), (S.scout, 'The scout, only from behind', 3))): im = f()[0]; lay(s, im, 60 + 300 * i, 300 - im.shape[0] * k, k); label(s, t, 60 + 300 * i + im.shape[1] * k // 2, 320)
+    for i, (f, t) in enumerate(((S.sock_bell, 'A bell wears a sock'), (S.striped_bell, 'from run 2 on'), (S.two_dents, 'A seat with two dents'))): im = f()[0]; lay(s, im, 60 + 300 * i, 690 - im.shape[0] * 3, 3); label(s, t, 60 + 300 * i + im.shape[1] * 3 // 2, 710)
+    for i, q in enumerate((False, True)): w = S.three_hooks(q).a[40:330, 150:490]; s.a[400:690, 1010 + 430 * i:1350 + 430 * i] = w; label(s, ('A wall with three hooks', 'after the finale')[i], 1180 + 430 * i, 710)
+    s.save(f'{OUT}/funde-und-wegrand.png', 1)
+
+
+def still(name, title): import story_peak; getattr(story_peak, name)().save(f'{OUT}/szene-{title}.png', 2)
+def scenes(): import story_peak; return {f'scene_{n}': functools.partial(still, n, f'{i + 1:02d}-{t}') for i, (n, t) in enumerate(story_peak.SCENES.items())}
+
+
 def icons(): [sugar.round_icons(__import__('skillicons_peak').PAINT, S, f'{OUT}/skills-{i + 1}.png') for i, S in enumerate((SKILLS[:7], SKILLS[7:]))]
 
 
 BOSSES = (('The Rescuer', 'rescuer'), ('The Sentry', 'sentry'), ('Letterbox', 'doorbox'), ('Aunt Winter', 'auntwinter'), ('Colonel Latch', 'latch'))
-JOBS = {f.__name__: f for f in (foes, shapes, rescuer, sentry, aunt, box, latch, places, finale, more, fights1, fights2, fights3, fights4, clothes, lies, icons, world, small)}
+JOBS = {f.__name__: f for f in (foes, shapes, rescuer, sentry, aunt, box, latch, places, finale, more, fights1, fights2, fights3, fights4, clothes, lies, icons, world, small, ringer, found, drydock)} | scenes()
 
 
 def run(n): JOBS[n](); return n

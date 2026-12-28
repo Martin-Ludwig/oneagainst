@@ -56,6 +56,12 @@ def lantern(): c = canvas(12, 18, 10); c.hull((0, 1, 0), slab(2, .8, 2), 'h iron
 def table(): c = canvas(36, 26, 14); [c.tube([(-10, .6, z), (9, .6, z), (12, 3, z)], [.9], 'h teal') for z in (-4, 4)]; [c.tube([(x, 1, z), (x * .6, 7, z * .6)], [.9], 'h wood') for x in (-6, 6) for z in (-4, 4)]; c.hull((0, 8, 0), drum(1, 10, 20), 'h wood'); [(c.hull((x, 10, z), slab(1.3, 1.5, 1.3), 'h lamp'), c.hull((x, 12, z), slab(1.5, .5, 1.5), 'h iron')) for x, z in ((-6, 0), (0, 4), (6, 0))]; return cut(c)
 
 
+def snowed_in():
+    """Lies over a town that Aunt Winter has put to bed: a cap of snow, a door in it, and a knitted dachshund that keeps the draught out."""
+    c = Canvas(58, 56, 29, 20, yaw=0, pitch=24); c.blob((0, 5, 0), (22, 14, 15), 'h snow'); c.blob((-12, 4, 5), (11, 9, 9), 'h snow', new=False); c.blob((12, 4, 4), (12, 10, 10), 'h snow', new=False); c.hull((0, 7, 13), slab(5.4, 8, 1.6), 'h rock'); c.hull((0, 6.6, 14.4), slab(4.2, 7, .8), 'h teal'); c.blob((2.6, 6, 15.6), .9, 'h gold')
+    c.hull((0, 11, 15.4), slab(2.2, 1.6, .3), 'h iron'); c.tube([(-8, 1.6, 19), (7, 1.6, 19)], [2.8], 'h wool'); c.blob((-9.8, 3.6, 19), (3.4, 3, 2.8), 'h wool'); c.blob((-13, 2.8, 19.4), (1.8, 1.4, 1.4), 'h dark'); c.tube([(7, 2.4, 19), (10, 5, 19)], [.9], 'h wool'); [c.blob((x, 1.8, 20.8), (1., 2.4, 1.4), 'h gold') for x in (-3, 1, 5)]; return cut(c)
+
+
 def summit(over=False):
     """The peak as one sees it from far away, for the star chart: a hut and its light just below the top."""
     c = canvas(74, 84, 20); [c.hull((x, h, z), drum(h, r, 7, .8), 'h rock') for x, h, r, z in ((0, 28, 19, 0), (-13, 14, 13, 4), (14, 17, 13, 2))]; [c.hull((x, y, z), drum(h, r, 7, .8), 'h snow') for x, y, h, r, z in ((0, 43, 14, 10.4, 0), (-13, 22, 7, 7.4, 4), (14, 26, 9, 7.6, 2))]
