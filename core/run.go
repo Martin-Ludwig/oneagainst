@@ -1,6 +1,9 @@
 package core
 
-import "time"
+import (
+	"slices"
+	"time"
+)
 
 // Outcome says whether a run is still going.
 type Outcome int
@@ -622,6 +625,9 @@ func (r *Run) cleared() {
 	points := r.Level - 1
 	xp := r.health / max(r.Area.Stages, fullRun)
 	p := &r.game.Profile
+	if !p.beaten(r.Area.ID) && slices.ContainsFunc(Worlds, func(w World) bool { return w.After == r.Area.ID && p.Rank < w.Rank }) {
+		xp += finaleXP
+	}
 	r.game.lost = 0
 	p.ended(true)
 	if r.Area.Scoutable() {

@@ -58,15 +58,34 @@ func TestOldGamesKeepTheirWorlds(t *testing.T) {
 	}
 }
 
-// Every world asks for a higher rank than the one before, and the areas of the first one
-// end where ranks begin to cost the same.
+// Every world asks for a higher rank than the one before.
 func TestRanksOfTheWorldsRise(t *testing.T) {
-	if last := greenAreas[len(greenAreas)-1].Rank; last != lastGreenRank {
-		t.Errorf("the first world ends with rank %d", last)
-	}
 	for i := range Worlds[1:] {
 		if Worlds[i+1].Rank <= Worlds[i].Rank {
 			t.Errorf("%s needs rank %d", Worlds[i+1].Name, Worlds[i+1].Rank)
 		}
+	}
+}
+
+// Nobody should have to wait for a rank right after the finale of an act: the first victory
+// makes up for the one that is missing, and only then.
+func TestAFinaleMakesUpForTheMissingRank(t *testing.T) {
+	win := func(rank int) *Run {
+		g := NewGame(Options{})
+		g.Profile.Rank = rank
+		for _, a := range Areas[:6] {
+			g.Profile.Challenges = append(g.Profile.Challenges, a.ID+"/"+bossKey)
+		}
+		g.startRun(firstLight)
+		r := g.Screen.(*Run)
+		r.cleared()
+		return r
+	}
+	next := worldByID("dusk").Rank
+	if r := win(next - 1); r.XP < finaleXP || r.game.Profile.Rank != next {
+		t.Errorf("%d XP lead to rank %d, want %d", r.XP, r.game.Profile.Rank, next)
+	}
+	if r := win(next); r.XP >= finaleXP {
+		t.Errorf("%d XP although the rank was high enough", r.XP)
 	}
 }

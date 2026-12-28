@@ -952,8 +952,7 @@ func (h *hud) skill(f, foe *core.Fighter, i int, names bool) {
 		if core.Pieces[i].Kind == core.Support {
 			who = core.TextSomeoneArm
 		}
-		wide := textWidth(who, 2) / 2 // clear of the frame around the first button
-		h.text(who, min(max(x, 146+wide), 636-wide), 456, 2, 0.5, chainRim)
+		h.text(who, min(x, 636-textWidth(who, 2)/2), 456, 2, 0.5, chainRim)
 	} else if names {
 		h.text(next.Name, x, 456, 2, 0.5, ivory)
 	}
