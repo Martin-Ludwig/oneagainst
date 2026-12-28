@@ -340,6 +340,7 @@ func (r *Run) flee() {
 func (r *Run) leave() {
 	if r.venture != nil {
 		r.venture.over(r)
+		r.game.save()
 		return
 	}
 	g := r.game
