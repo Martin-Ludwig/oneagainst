@@ -69,6 +69,36 @@ func chooseEasy(t *testing.T, g *Game) {
 	tap(t, g, textEasy)
 }
 
+func TestWhoeverKeepsLosingHearsOfEasy(t *testing.T) {
+	for _, level := range []string{Easy, Normal} {
+		g := NewGame(Options{})
+		g.Profile.Difficulty = level
+		for n := range tooManyLost + 1 {
+			g.startRun(Areas[0])
+			r := g.Screen.(*Run)
+			r.Hero.HP = 0
+			for range 60 * 20 {
+				if r.Outcome == Lost && r.Ended > continueAfter {
+					break
+				}
+				g.Update(Input{}, frame)
+			}
+			g.noted = 0
+			r.leave()
+			for range 40 { // through the evening
+				if m, ok := g.Screen.(*Menu); ok && m.Kind == Briefing {
+					break
+				}
+				g.Update(Input{Confirm: true}, slideAfter+frame)
+			}
+			note, _ := g.Note()
+			if want := level == Normal && n == tooManyLost-1; (note == textEasier) != want {
+				t.Errorf("%s, lost %d times: %q", level, n+1, note)
+			}
+		}
+	}
+}
+
 // duelists are a hero and a foe whose big move is in the bar.
 func duelists(weight int) (hero, foe Fighter) {
 	hero, foe = newHero(defaultLoadout), newHero(defaultLoadout)

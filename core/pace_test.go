@@ -216,7 +216,7 @@ func (b *bot) journey(seed uint64, asks, buys bool) journey {
 	return out
 }
 
-// spend improves and raises the pieces in turn and buys a Star Crumb every night.
+// spend improves and raises the pieces in turn and buys Star Crumbs every night.
 func (p *Profile) spend() {
 	for range len(Pieces) * (len(Improvements) + 1) {
 		slot := 0
@@ -238,8 +238,8 @@ func (p *Profile) spend() {
 			p.Levels[Pieces[slot].ID]++
 		}
 	}
-	if p.Rarity() && !p.Day.Sold && p.Gold >= CrumbPrice+SupplyPrice*20 {
-		p.Gold, p.Crumbs, p.Day.Sold = p.Gold-CrumbPrice, p.Crumbs+1, true
+	for p.Rarity() && p.Day.Sold < crumbsANight && p.Gold >= CrumbPrice+SupplyPrice*20 {
+		p.Gold, p.Crumbs, p.Day.Sold = p.Gold-CrumbPrice, p.Crumbs+1, p.Day.Sold+1
 	}
 }
 

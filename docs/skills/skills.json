@@ -9847,11 +9847,11 @@
      {
       "do": "apply",
       "status": "shield",
-      "amount": 2,
+      "amount": 1,
       "to": "self"
      }
     ],
-    "text": "Every hit you take gives you Shield 2."
+    "text": "Every hit you take gives you Shield 1."
    },
    "lasting": null,
    "cooldown": 6,

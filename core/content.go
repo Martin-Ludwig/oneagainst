@@ -31,6 +31,7 @@ const (
 	TextEasyIs      = "Relaxed fights that forgive mistakes."
 	TextNormalIs    = "Big moves of the foe hit hard until you parry them."
 	TextChangeLater = "You can change it in the options."
+	textEasier      = "You can switch to Easy in the options"
 	textParry       = "Press the clock at the golden end to parry"
 	textErase       = "Delete saved game"
 	textCancel      = "Cancel"
@@ -421,6 +422,9 @@ var strengths = map[string]strength{
 // laterAfter is the last area, counted from 0, before the foes start to keep up with what
 // the hero finds.
 const laterAfter = 9
+
+// tooManyLost is how many trips in a row somebody has to lose on Normal to hear of Easy.
+const tooManyLost = 3
 
 // How the player fights, compared with the data of the skills, in percent. Later sagas may
 // raise the pace.
@@ -1017,7 +1021,7 @@ var homeAreas = []Area{
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Locust")},
 		{"perfects", perfectsInARow(5)},
-		{"poison", foeHas(9, Poison, "Poison")},
+		{"poison", foeHas(8, Poison, "Poison")},
 		{"stops", stopBigMoves(4)},
 		{"healthy", winHealthy(80)},
 	}},
@@ -1142,7 +1146,7 @@ var homeAreas = []Area{
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("The Diva")},
 		{"noheal", winWithoutHealing()},
-		{"healthy", winHealthy(75)},
+		{"healthy", winHealthy(85)},
 		{"burn", foeHas(6, Burn, "Burn")},
 		{"time", winWithin(80 * time.Second)},
 	}},

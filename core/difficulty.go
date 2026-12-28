@@ -77,6 +77,14 @@ func (r *Run) teachParry() {
 	r.say(textParry)
 }
 
+// consoles reminds a player who loses again and again on Normal that there is Easy.
+func (g *Game) consoles() {
+	if g.Profile.Difficulty == Normal && g.lost >= tooManyLost {
+		g.lost = 0
+		g.tell(textEasier)
+	}
+}
+
 // askDifficulty lets the player choose, before anything else is told, and goes on with then.
 func (g *Game) askDifficulty(then func()) {
 	choose := func(difficulty string) func() {
