@@ -335,8 +335,8 @@ func (r *Run) flee() {
 }
 
 // leave goes back to the area, where the next try is one press away. After the
-// first victory over the boss it is the map, where the story goes on. What the run
-// brought is shown first.
+// first victory over the boss it is the map, where the story goes on, and so it is once
+// the run has opened the way to somewhere else. What the run brought is shown first.
 func (r *Run) leave() {
 	if r.venture != nil {
 		r.venture.over(r)
@@ -344,7 +344,7 @@ func (r *Run) leave() {
 	}
 	g := r.game
 	area := func() {
-		if r.first {
+		if r.first || g.onward(r.Area) {
 			g.showMap(r.Area.ID)
 			if towns := g.Profile.opened(r.Area); towns != "" {
 				g.tell(towns)
