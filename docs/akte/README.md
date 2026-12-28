@@ -18,6 +18,8 @@ Fehlt etwas davon, nicht anfangen und nichts davon selbst erfinden, sondern sage
 
 ## Ablauf
 
+Mit einer neuen Saga braucht die Sternkarte eine neue Seite: Im ersten Akt einfach `Region` mit dem neuen Namen angeben, sie entsteht von selbst. Neue Bilder gehören nur in `art/act_<name>.py`, nie in gemeinsame Skripte.
+
 Alles auf dem eigenen Branch, von frischem `origin/dev`. Aufgabe in `docs/aufgaben.md` belegen. `A` steht für `python3 tools/act.py`, `O` für den Ordner, `name` ist ein kurzes Wort in kleinen Buchstaben.
 
 | Schritt | Wer | Befehl oder Auftrag | Fertig, wenn |
