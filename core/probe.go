@@ -32,7 +32,7 @@ func upTo(area string) Profile {
 		}
 	}
 	p := newProfile()
-	p.Rank, p.Supplies, p.Gold, p.Scrap, p.Loadout = 60, 99, 9999, 99, defaultLoadout
+	p.Rank, p.Supplies, p.Gold, p.Scrap, p.Loadout = 999, 99, 9999, 99, defaultLoadout
 	p.Heard = append(p.Heard, villageKey)
 	see := func(scenes ...Scene) {
 		for _, s := range scenes {
