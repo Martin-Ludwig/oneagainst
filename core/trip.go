@@ -31,6 +31,49 @@ type Trip struct {
 	Quiet   int           `json:"quiet"`  // so many steps in the grass until foes come
 	Time    time.Duration `json:"time"`
 	Finding int           `json:"finding"` // which place has the small surprise
+	Long    bool          `json:"long,omitempty"`
+	Crowd   *Point        `json:"crowd,omitempty"`  // where many weak foes stand
+	Seller  *Point        `json:"seller,omitempty"` // where one can buy firewood
+	Stray   *StrayFoe     `json:"stray,omitempty"`
+	Luck    int           `json:"luck,omitempty"` // percent more for a skill in the chest
+}
+
+// StrayFoe is a strong foe that runs away and waits somewhere else, with the same wounds.
+type StrayFoe struct {
+	Kind int   `json:"kind"` // in strays
+	At   Point `json:"at"`
+	HP   int   `json:"hp"`  // percent that are left
+	Met  int   `json:"met"` // so many times it has run away
+}
+
+// jobsOn is how many neighbours want help on a trip.
+func jobsOn(long bool) int {
+	if long {
+		return tasksPerLong
+	}
+	return tasksPerTrip
+}
+
+// harder is how much stronger the foes are, in percent of their HP and power. They grow with
+// the hero, a little less.
+func (t *Trip) harder() (hp, power int) {
+	up := (t.Level - 1) * foesGrow
+	if t.Long {
+		return longHP + up, longPower + up
+	}
+	return 100 + up, 100 + up
+}
+
+// chance is how likely the chest at the end has a skill, in percent.
+func (p *Profile) chance(t *Trip) int {
+	c := p.ChestChance(t.Weather())
+	if c == 0 {
+		return 0
+	}
+	if t.Long {
+		c *= longLuck
+	}
+	return min(c+t.Luck, 100)
 }
 
 // RoamPhase is how far the hero is.
@@ -169,8 +212,8 @@ var grass, fieldSets = func() (all []Point, sets [10]string) {
 
 // newTrip is a trip in some weather. The areas with the least of their story told come
 // first, and one stays away.
-func (g *Game) newTrip(w *Weather) *Trip {
-	t := &Trip{Seed: g.rng.Uint64(), Sky: w.Key, At: roamStart, Level: 1, Finding: g.rng.IntN(len(roamFinds)), Quiet: quietMost}
+func (g *Game) newTrip(w *Weather, long bool) *Trip {
+	t := &Trip{Seed: g.rng.Uint64(), Sky: w.Key, At: roamStart, Level: 1, Finding: g.rng.IntN(len(roamFinds)), Quiet: quietMost, Long: long}
 	t.HP = g.Profile.hero(g.Profile.Loadout).MaxHP
 	for i := range t.Groups {
 		t.Groups[i] = groupsPerField
@@ -178,7 +221,7 @@ func (g *Game) newTrip(w *Weather) *Trip {
 	told := g.Profile.Acres.Told
 	order := g.rng.Perm(len(roamZones))
 	slices.SortStableFunc(order, func(a, b int) int { return told[roamZones[a].Set] - told[roamZones[b].Set] })
-	order = order[:tasksPerTrip]
+	order = order[:jobsOn(long)]
 	slices.Sort(order)
 	for _, i := range order {
 		z := &roamZones[i]
@@ -188,13 +231,68 @@ func (g *Game) newTrip(w *Weather) *Trip {
 		}
 		t.Jobs = append(t.Jobs, Job{Zone: i, Chapter: c})
 	}
+	t.scatter(g.rng)
 	return t
+}
+
+// scatter puts down what nobody asked for: a crowd, a seller of firewood and a stray foe.
+func (t *Trip) scatter(rng *rand.Rand) {
+	crowd := t.corner(rng, nil)
+	seller := t.corner(rng, []Point{crowd})
+	stray := StrayFoe{Kind: rng.IntN(len(strays)), At: t.corner(rng, []Point{crowd, seller}), HP: 100}
+	t.Crowd, t.Seller, t.Stray = &crowd, &seller, &stray
+}
+
+// aside reports whether everybody can still walk around whoever stands on a tile: what is
+// free around it is all in one piece.
+func aside(p Point) bool {
+	ring := [...]Point{{1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, -1}, {0, -1}, {1, -1}}
+	free, ends := 0, 0
+	for i, d := range ring {
+		o := ring[(i+1)%len(ring)]
+		here, next := acres[p.Y+d.Y][p.X+d.X] != '#', acres[p.Y+o.Y][p.X+o.X] != '#'
+		if here {
+			free++
+		}
+		if here && !next {
+			ends++
+		}
+	}
+	return free >= 5 && ends <= 1
+}
+
+// corner is a place outside of the fort with room around it where nothing else ever stands,
+// and as far as possible from those in others.
+func (t *Trip) corner(rng *rand.Rand, others []Point) Point {
+	others = slices.Clone(others)
+	people := slices.Concat(roamFires, roamFinds, roamDoors[:])
+	for i := range roamZones {
+		for k := range roamZones[i].Chapters {
+			people = append(people, roamZones[i].Home, roamZones[i].Chapters[k].place(&roamZones[i]))
+		}
+	}
+	for i := range t.Jobs {
+		if t.Jobs[i].chapter().Kind == Search {
+			others = append(others, t.things(&t.Jobs[i])...)
+		}
+	}
+	for tries := 0; ; tries++ {
+		apart := max(cornersApart-int32(tries/1000), 5) // where everything is full, closer ones do as well
+		p := Point{2 + rng.Int32N(RoamW-4), 2 + rng.Int32N(RoamH-4)}
+		room := acres[p.Y][p.X] == '.' && !taken(p) && away(p, roamFort) > fortReach*fortReach && away(p, roamStart) > apart*apart
+		room = room && aside(p)
+		room = room && !slices.ContainsFunc(people, func(o Point) bool { return away(o, p) < peopleApart*peopleApart })
+		if room && !slices.ContainsFunc(others, func(o Point) bool { return away(o, p) < apart*apart }) {
+			return p
+		}
+	}
 }
 
 // sound reports whether a saved trip can go on in this version of the game.
 func (t *Trip) sound() bool {
 	return t.Weather() != nil && t.HP > 0 && t.Level > 0 && t.Phase >= AtGate && t.Phase <= AtChest && onMap(t.At) &&
-		t.Finding >= 0 && t.Finding < len(roamFinds) && len(t.Jobs) == tasksPerTrip &&
+		t.Finding >= 0 && t.Finding < len(roamFinds) && len(t.Jobs) == jobsOn(t.Long) &&
+		(t.Stray == nil || t.Stray.Kind >= 0 && t.Stray.Kind < len(strays) && t.Stray.Met >= 0 && t.Stray.Met < strayMeetings && onMap(t.Stray.At)) &&
 		!slices.ContainsFunc(t.Jobs, func(k Job) bool {
 			return k.Zone < 0 || k.Zone >= len(roamZones) || k.Chapter < 0 || k.Chapter >= len(roamZones[k.Zone].Chapters)
 		})
@@ -271,6 +369,17 @@ func (r *Roam) arrange() {
 			r.Spots = append(r.Spots, RoamSpot{Kind: Door, At: p})
 		}
 	}
+	if r.Crowd != nil && !used(*r.Crowd) {
+		set := setAt(*r.Crowd)
+		r.Spots = append(r.Spots, RoamSpot{Kind: Crowd, At: *r.Crowd, Set: set, Who: setByID(set).Enemies[0].Name, Foe: EnemyKind{Name: textCrowdSpot}})
+	}
+	if r.Seller != nil && !used(*r.Seller) {
+		r.Spots = append(r.Spots, RoamSpot{Kind: Seller, At: *r.Seller, Who: sellerName})
+	}
+	if r.Stray != nil {
+		foe := strays[r.Stray.Kind]
+		r.Spots = append(r.Spots, RoamSpot{Kind: Stray, At: r.Stray.At, Who: foe.Name, Set: setAt(r.Stray.At), Foe: foe})
+	}
 	for i := range r.Jobs {
 		t := &r.Jobs[i]
 		z, c := t.zone(), t.chapter()
@@ -289,12 +398,85 @@ func (r *Roam) arrange() {
 	}
 }
 
+// straying reports whether the fight is one with the stray foe.
+func (r *Roam) straying() bool {
+	return r.Stray != nil && len(r.foes) == 1 && r.foes[0].Name == strays[r.Stray.Kind].Name
+}
+
+// dare is a fight that nobody asked for.
+func (r *Roam) dare(s *RoamSpot) {
+	set := setByID(s.Set)
+	hp, power := r.harder()
+	if s.Kind == Stray {
+		r.meet(set, []EnemyKind{s.Foe.grown(hp, power)}, r.ranAway)
+		return
+	}
+	hp, power = roamHP*hp/100, roamPower*power/100
+	foes := r.mixed(set, foesPerCrowd-1, hp*weakHP/100, power*weakPower/100)
+	last := r.mixed(set, 1, hp*bigSize/200, power)[0]
+	r.meet(set, append(foes, last), func() {
+		r.Done = append(r.Done, s.At)
+		r.levelUp()
+		r.HP = min(r.HP+r.MaxHP*soupHeals/100, r.MaxHP)
+		r.game.tell(r.pay(textCrowdGone))
+	})
+	r.pack = true
+}
+
+// ranAway is the end of a fight with the stray foe. The third time it stays.
+func (r *Roam) ranAway() {
+	s := r.Stray
+	if s.Met++; s.Met < strayMeetings {
+		s.At = r.corner(r.game.rng, []Point{s.At, r.At, *r.Crowd, *r.Seller})
+		r.game.tell(fmt.Sprintf(textRanTo, roamWhere[setAt(s.At)]))
+		return
+	}
+	r.Stray = nil
+	r.Luck += strayLuck
+	r.levelUp()
+	text := textStrayWon
+	if c := r.game.Profile.chance(r.Trip); c > 0 {
+		text = fmt.Sprintf(textStrayLuck, c)
+	}
+	r.game.tell(r.pay(text))
+}
+
+// deal is what the seller of firewood offers: a fire that has burnt down burns again.
+func (r *Roam) deal() Button {
+	p := &r.game.Profile
+	out := func(q *RoamSpot) bool { return q.Kind == Campfire && q.Done }
+	b := Button{Label: fmt.Sprintf(textFirewood, firewoodCosts)}
+	i := slices.IndexFunc(r.Spots, func(q RoamSpot) bool { return out(&q) })
+	switch {
+	case i < 0:
+		b.Disabled, b.Why = true, textFiresBurn
+	case p.Gold < firewoodCosts:
+		b.Disabled, b.Why = true, fmt.Sprintf(textNeedGold, firewoodCosts)
+	}
+	b.Do = func() {
+		for k := range r.Spots { // the closest one
+			if q := &r.Spots[k]; out(q) && away(q.At, r.At) < away(r.Spots[i].At, r.At) {
+				i = k
+			}
+		}
+		fire := r.Spots[i].At
+		p.Gold -= firewoodCosts
+		r.Done = slices.DeleteFunc(r.Done, func(o Point) bool { return o == fire })
+		r.speak(sellerWords, func() {
+			r.Done = append(r.Done, *r.Seller)
+			r.keep()
+		})
+		r.keep()
+	}
+	return b
+}
+
 // help is what the hero can do for whoever stands there.
 func (r *Roam) help(s *RoamSpot) (Button, bool) {
 	t := &r.Jobs[s.task]
 	c := t.chapter()
 	fight := func() {
-		r.meet(setByID(s.Set), []EnemyKind{s.Foe}, func() { r.count(t) })
+		r.meet(setByID(s.Set), []EnemyKind{s.Foe.grown(r.harder())}, func() { r.count(t) })
 		if c.Kind == Halt {
 			r.stops = c.Need
 		}
@@ -450,8 +632,11 @@ func (p *Profile) ChestChance(w *Weather) int {
 func (g *Game) openChest(t *Trip) Haul {
 	p := &g.Profile
 	h := Haul{Gold: chestGold, Scrap: chestScrap, Tins: chestTins, XP: chestXP}
+	if t.Long {
+		h.Gold, h.Scrap, h.Tins, h.XP = h.Gold*2, h.Scrap*2, h.Tins+1, h.XP*3/2
+	}
 	if skills := p.chestSkills(t.Weather()); len(skills) > 0 {
-		if g.rng.IntN(100) < p.ChestChance(t.Weather()) {
+		if g.rng.IntN(100) < p.chance(t) {
 			h.Skill = skills[g.rng.IntN(len(skills))]
 			p.Skills = append(p.Skills, h.Skill.ID)
 			p.Acres.Misses = 0
@@ -481,6 +666,7 @@ func (g *Game) openChest(t *Trip) Haul {
 type AcresGate struct {
 	ButtonList
 	Weather *Weather
+	Long    bool
 	Trip    *Trip // the one that goes on, nil if there is none
 	Chance  int
 	Sure    bool // asked once whether the trip should really end
@@ -491,7 +677,7 @@ type AcresGate struct {
 func (g *Game) showAcres() {
 	m := &AcresGate{Trip: g.Profile.Acres.Trip, game: g}
 	if m.Weather = &Weathers[g.Profile.Acres.Chests%len(Weathers)]; m.Trip != nil {
-		m.Weather = m.Trip.Weather()
+		m.Weather, m.Long = m.Trip.Weather(), m.Trip.Long
 	}
 	m.layout()
 	m.Selected = len(m.Buttons) - 1
@@ -503,7 +689,11 @@ func skillPlace(i int) Rect { return Rect{16 + 308*int32(i), 184, 300, 156} }
 
 func (m *AcresGate) layout() {
 	g := m.game
-	m.Chance = g.Profile.ChestChance(m.Weather)
+	t := m.Trip
+	if t == nil {
+		t = &Trip{Sky: m.Weather.Key, Long: m.Long}
+	}
+	m.Chance = g.Profile.chance(t)
 	m.Buttons = m.Buttons[:0]
 	back := Button{Label: textBack, Area: Corner, Do: g.showPrototypes}
 	if m.Trip == nil {
@@ -522,8 +712,15 @@ func (m *AcresGate) layout() {
 	}
 	m.Buttons = append(m.Buttons, back)
 	if m.Trip == nil {
-		m.Buttons = append(m.Buttons, Button{Label: textSetOut, Area: Rect{190, 392, 260, 80}, Do: func() {
-			g.Profile.Acres.Trip = g.newTrip(m.Weather)
+		size := Button{Label: textMakeLong, Area: Rect{60, 392, 252, 80}, Key: KeyX, Do: func() {
+			m.Long = !m.Long
+			m.layout()
+		}}
+		if m.Long {
+			size.Label = textMakeShort
+		}
+		m.Buttons = append(m.Buttons, size, Button{Label: textSetOut, Area: Rect{328, 392, 252, 80}, Do: func() {
+			g.Profile.Acres.Trip = g.newTrip(m.Weather, m.Long)
 			g.save()
 			g.play()
 		}})
@@ -563,7 +760,10 @@ func (m *AcresGate) Update(in Input, _ time.Duration) {
 
 // RoamNames are all who stand on the free map, and RoamTalk is everything they say.
 func RoamNames() (names []string) {
-	names = append(names, gavel.Name)
+	names = append(names, gavel.Name, sellerName)
+	for _, k := range strays {
+		names = append(names, k.Name)
+	}
 	for _, s := range roamGuards {
 		names = append(names, s.Foe.Name)
 	}
@@ -578,7 +778,7 @@ func RoamNames() (names []string) {
 }
 
 func RoamTalk() []string {
-	lines := slices.Concat(roamOpening, roamBoard, roamLast)
+	lines := slices.Concat(roamOpening, roamBoard, roamLast, sellerWords)
 	for _, z := range roamZones {
 		for _, c := range z.Chapters {
 			lines = slices.Concat(lines, c.Ask, c.After)
