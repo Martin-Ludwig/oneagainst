@@ -124,12 +124,20 @@ func chosenAreas(t *testing.T) []Area {
 }
 
 // The newest act is fair, or the areas chosen with -in. With -tune it says which numbers would be.
+// The bots have only the first skills, so what the foes add for better equipment is left out.
+// Whether that fits is what TestPace looks at.
 func TestActIsFair(t *testing.T) {
+	was := maps.Clone(strengths)
+	t.Cleanup(func() { strengths = was })
+	for level, s := range strengths {
+		s.later = 0
+		strengths[level] = s
+	}
 	for _, a := range chosenAreas(t) {
 		t.Run(a.ID, func(t *testing.T) {
 			t.Parallel()
 			m := gauge(a)
-			if t.Logf("as it is: %v", m); m.fair() {
+			if t.Logf(a.ID+" as it is: %v", m); m.fair() {
 				return
 			}
 			if !*tune {

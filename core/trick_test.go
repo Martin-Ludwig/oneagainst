@@ -172,14 +172,15 @@ func TestATrickWeighsAWholeMove(t *testing.T) {
 	if press(r, 1, false); r.Enemy.HP != r.Enemy.MaxHP-3 || c.raw < 100 {
 		t.Errorf("two effects do %d of %d, want 3", r.Enemy.MaxHP-r.Enemy.HP, c.raw)
 	}
-	if letPass(r, frame); r.Enemy.Bar.Move != nil && c.coming != 3 {
-		t.Errorf("%d is coming, want 3", c.coming)
+	if letPass(r, frame); r.Enemy.Bar.Move != nil {
+		t.Fatal("the foe moves too early")
 	}
-	for i := 0; i < 200 && r.Enemy.Bar.Move == nil; i++ {
-		letPass(r, frame)
+	r.Enemy.Bar.start(r.Enemy.Chains[0].Next(), time.Second)
+	if r.Enemy.charging = 0; c.coming != 0 {
+		t.Errorf("%d is coming from a foe that rests", c.coming)
 	}
 	if letPass(r, frame); c.coming < 1 || c.coming > 3 {
-		t.Errorf("%d is coming, want up to 3", c.coming)
+		t.Errorf("%d is coming, want at most 3", c.coming)
 	}
 	follow := &Move{Skill: &Skill{ID: "before"}, Follow: &Follow{Effects: []Effect{{Do: doDamage, Amount: 8}}}}
 	r.Hero.Waiting = follow
