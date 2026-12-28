@@ -16,7 +16,7 @@ def finger(c, A, F, up, k=1.):
 
 
 def draw(p):
-    f, c, T, g = stand(p, SIZE, 1.04, tip=-20); D = T @ rot('z', p['tilt']); o = g(0, 40 + p['hop']); h = lambda x, y, z=0.: o + D @ np.array([x, y, z], float); b = p['blow']; t = p['phase'] * 6.283; tired = p['tired']
+    f, c, T, g = stand(p, SIZE, .88, tip=-20); D = T @ rot('z', p['tilt']); o = g(0, 40 + p['hop']); h = lambda x, y, z=0.: o + D @ np.array([x, y, z], float); b = p['blow']; t = p['phase'] * 6.283; tired = p['tired']
     # the console of the bow on which she stands: a scroll, a needle of white planks, and one of her portholes
     G = lambda x, y, z=0.: f.o * (1, 0, 1) + T @ np.array([x, y, z], float)
     c.hull(G(4, 3, 0), slab(29, 3, 17, 1), 'ink', R=T); c.hull(G(4, 7.4, 0), slab(26, 1.8, 15, .8), 'gold', R=T); c.hull(G(5, 23, 0), slab(20, 14, 13, 3), 'lacquer', R=T); c.hull(G(-14, 24, 0), [((-.55, 0, .83), 10.6), ((-.55, 0, -.83), 10.6), ((1, 0, 0), 6), ((-.62, -.78, 0), 11), ((0, 1, 0), 13.4), ((0, -1, 0), 14)], 'lacquer', R=T, new=False)

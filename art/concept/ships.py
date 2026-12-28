@@ -31,7 +31,16 @@ def bosses21():
     line_up(f'{OUT}/21-actually.png', [row('at rest', 'actually'), [('corrects', A('correct')), ('corrects, 2', A('correct', 2)), ('out of breath', A('tired')), ('alone with her sentence', A('alone')), ('afterwards', A('soft'))]], k=2, back=BACK, width=2900)
 
 
-JOBS = dict(foes21=foes21, bosses21=bosses21)
+# ---------------------------------------------------------------- the places
+
+def at(place, *foe, him=None, her=None, **kw): import story; return two(story.place(place, rays=.35), him=him, her=her or riva(), foe=of(*foe, **kw) if foe else None)
+def sheet_of(a, name): import passage; passage.OUT = OUT; passage.sheet_of(a, name)
+def places21(): sheet_of([at('emptydeck', 'lifering'), at('lecture', 'pointer'), at('bow', 'actually')], '21-orte')
+def places22(): sheet_of([at('corridor', 'footnote'), at('concord', 'footnote')], '22-ort')
+def places23(): sheet_of([at('concord', 'footnote'), at('longtable', 'footnote'), at('tablehead', 'footnote')], '23-orte')
+
+
+JOBS = dict(places21=places21, places22=places22, places23=places23, foes21=foes21, bosses21=bosses21)
 def one(n): JOBS[n]()
 
 

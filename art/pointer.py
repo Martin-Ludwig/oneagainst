@@ -8,7 +8,7 @@ REST = BASE | dict(lean=0, tilt=-9., la=(-42, 66), lb=(20, 52), specs=1., aim=0.
 
 
 def draw(p):
-    f, c, T, g = stand(p, SIZE, 1.06, tip=-12); D = T @ rot('z', p['tilt']); o = g(0, 16 + p['hop'] - p['drop']); h = lambda x, y, z=0.: o + D @ np.array([x, y, z], float)
+    f, c, T, g = stand(p, SIZE, .88, tip=-12); D = T @ rot('z', p['tilt']); o = g(0, 16 + p['hop'] - p['drop']); h = lambda x, y, z=0.: o + D @ np.array([x, y, z], float)
     for s in (-1, 1): ft = f.o * (1, 0, 1) + T @ np.array([8 * s, 2.6, 4.]) + np.array([0, max(f.o[1], 0), 0]); c.tube([h(2 * s, 4), lerp(h(2 * s, 4), ft, .6) + T @ np.array([1 * s, 1, 2.]), ft], [2.4, 2], 'ink'); c.blob(ft + T @ np.array([-3, 0, 2.]), (7.4, 2.8, 4.4), 'ink', R=T)
     c.tube([h(0, 0), h(0, 78), h(0, 132)], [5.6, 4.6, 3.], 'maple'); c.hull(h(0, 2), drum(3, 6.8, 16), 'gold', R=D); c.hull(h(0, 124), drum(5, 3.8, 14, 3.2), 'ink', R=D); c.blob(h(0, 133), 3.8, 'lacquer')                                        # wood, brass and a rubber tip
     for y in (110, 114): c.hull(h(0, y), drum(.9, 4.6, 14), 'gold', R=D)
