@@ -3,7 +3,7 @@ import tracks
 from tracks import *
 
 K_ = 'inside'
-SETS = {'29': 'skillicons_inside', '30': 'skillicons_slice'}
+SETS = {'29': 'skillicons_inside', '30': 'skillicons_slice', '31': 'skillicons_alone'}
 
 
 def sets(act, which, name, extra=()): K = __import__(SETS[act]); sugar.round_icons(K.OWN, [(i, n, t) for i, n, t in SKILLS if i.split('_')[0] in which], f'{OUT}/{name}.png')
@@ -130,9 +130,55 @@ def small30():
     small([('cakebridge', 'Cakebridge')], [('unakite', 'Unakite')], [(cut_out(note, (18, 18, 122, 86)), 'Folded note', 2), (cut_out(plate(False), (18, 30, 222, 128)), 'A plate on the railing', 1), (cut_out(plate(True), (18, 30, 222, 128)), 'after Nibs', 1)], 'kleines')
 
 
-ACTS = {'30': [foes30, nibs30, shapes30, places30, icons30, map30, small30],
+# ---------------------------------------------------------------- the island on which nothing is wrong
+
+GUESTS = (('Casserole', 'casserole', 'Hottest Casserole'), ('Get-Well Card', 'card', 'Loudest Card'), ('Metronome', 'metronome', 'Strictest Metronome'), ('House Plant', 'houseplant', ''))
+def foes31(): rows(GUESTS, 'gegner', 2300, dict(card=[('sings', 'sings', 1)], metronome=[('waves', 'wave', 1)], houseplant=[('waves', 'wave', 1)])); line_up(f'{OUT}/sonnenschirm-winkt.png', [[('Sunshade', of('sunshade')), ('says goodbye', of('sunshade', 'wave', 0)), ('and again', of('sunshade', 'wave', 1))]], k=3, back=BACK, width=900)
+def goose31(): boss('The Concerned Goose', 'goose', [('asks', 'asks', 1), ('pats', 'pats', 0), ('offers a casserole', 'offers', 1), ('glad', 'glad', 1)], 2900)
+def philippa31(): line_up(f'{OUT}/boss-philippa.png', [[('Philippa', of('philippa')), ('plays', of('philippa', 'plays', 1)), ('over her shoulder', of('philippa', 'looks', 0)), ('nods', of('philippa', 'nods', 0))], [('a skill hits her', of('philippa', 'hurt', 0)), ('tired', of('philippa', 'down', 3)), ('the lid is shut', of('philippa', 'closed', 0)), ('without her piano', of('philippa', 'stands', 0))]], k=2, back=BACK, width=2300)
+def shapes31(): shapes_([(n, m) for n, m, _ in GUESTS] + [('The Concerned Goose', 'goose'), ('Philippa', 'philippa')], 'silhouetten')
+def places31(): sheet_of([fight29('ringboats', of('casserole')), fight29('ringboats', of('goose')), fight29('oneroom', of('metronome')), fight29('oneroom', of('philippa', 'plays', 1), far='oneroom_philippa_far')], 'orte')
+
+
+POTS = [('ringboats_casserole', 0, 'Casserole'), ('ringboats_number', 0, 'Number 31'), ('ringboats_oar', 0, 'Oar Slap'), ('ringboats_pots', 0, 'Thirty Pots'), ('oneroom_goodbye', 0, 'Nice Goodbye'), ('oneroom_window', 0, 'Open Window'), ('oneroom_lid', 0, 'Piano Lid'), ('oneroom_piano', 0, 'Grand Piano')]
+def icons31(): SKILLS.extend(POTS); sets('31', ('ringboats', 'oneroom'), 'skills')
+
+
+def _px(s, x0, y0, x1, y1, c): s.a[y0:y1, x0:x1] = hx(c)
+
+
+def wave_button(s, on, k=2):
+    """Above the skills and 72 px high. The small hand waves, and while a foe attacks it is grey and hangs down."""
+    S_ = __import__('story_alone'); S_.rect(s, 196, 276, 444, 348, '241c34'); S_.rect(s, 200, 280, 440, 344, '3c7468' if on else '4c4858'); S_.rect(s, 200, 280, 440, 284, '6cb498' if on else '686478')
+    m = np.zeros((19, 18), bool)
+    for x, y0 in ((5, 2), (8, 1), (11, 1), (14, 3)): m[y0:9, x:x + 2] = True                   # four fingers with air between them, then the palm and the thumb
+    m[8:14, 5:16] = True; m[14:15, 6:15] = True; m[9:11, 2:5] = True; m[7:10, 1:3] = True; cuff = np.zeros_like(m); cuff[15:18, 7:14] = True; e = np.zeros_like(m); q = m | cuff
+    for a in (-1, 0, 1):
+        for b in (-1, 0, 1): e |= np.roll(q, (a, b), (0, 1))
+    m, cuff, e = (v if on else v[::-1] for v in (m, cuff, e))
+    for v, col in ((e, '241c34'), (m, 'fcd8a8' if on else 'a8a0a8'), (cuff, 'fff4d8' if on else '847c8c')): [_px(s, 210 + 3 * i, 284 + 3 * j, 213 + 3 * i, 287 + 3 * j, col) for j, i in zip(*np.nonzero(v))]
+    on and [s.a.__setitem__((slice(y, y + 8), slice(x, x + 4)), hx('fff4d8')) for x, y in ((206, 288), (202, 298), (264, 288), (268, 298))]; s.text('Leave in peace', 356, 304, 'fff4d8' if on else 'a49cb0', 2, None, True); s.a = s.a.astype(np.float32)
+def bar_(s, x, w, full):
+    y = 40; s.a[y:y + 16, x:x + w] = hx('241c34'); s.a[y + 3:y + 13, x + 3:x + w - 3] = hx('5c5468')
+    if full is None: s.a[y + 5:y + 11, x + 5:x + w - 5] = hx('342c44')
+    else: s.a[y + 3:y + 13, x + 3:x + 3 + int((w - 6) * full)] = hx('e8b050')
+def ring__(s): yy, xx = np.mgrid[0:480, 0:640]; d = np.hypot(xx - 320, yy - 382); s.a[np.abs(d - 58) < 8] = hx('241c34'); s.a[np.abs(d - 58) < 5] = hx('fcdc8c'); s.a[d < 50] = hx('342848'); s.a = s.a.astype(np.float32)
+def rule31():
+    pot = lambda n, a='': (lambda s: (ring__(s), s.sprite(*of('potring', a or ('one', 'two', 'three')[n - 1], 0), 320, 404, 1, shadow=0)))
+    sheet_of([fight29('oneroom', of('metronome', 'wave', 1), extra=lambda s: (bar_(s, 386, 160, None), wave_button(s, True))), fight29('ringboats', of('card', 'sings', 1), extra=lambda s: (bar_(s, 386, 160, .6), wave_button(s, False))), fight29('oneroom', of('philippa', 'looks', 0), far='oneroom_philippa_far', extra=lambda s: (bar_(s, 386, 160, None), wave_button(s, True)))], 'regel-in-ruhe-lassen')
+    sheet_of([fight29('ringboats', of('goose', 'pats', 0), extra=ring__), fight29('ringboats', of('goose', 'offers', 1), extra=pot(1)), fight29('ringboats', of('goose', 'asks', 1), extra=pot(2)), fight29('ringboats', of('goose', 'glad', 1), extra=pot(3))], 'regel-auflaeufe')
+
+
+def small31():
+    import story_alone as S, scene_alone as B; m = lambda w, h, f, yaw=-10, oy=8: story_evenfield.made(w, h, f, yaw, 14, oy)[0]
+    def biscuit(c): c.new(); [c.hull((x, 2.6, 0), drum(2, np.sqrt(max(1, 256 - x * x)) * .5, 16), 'spongec', new=False) for x in np.arange(-15, 1, 2)]; [c.blob((x, 5, z), 1.4, 'planks2') for x, z in ((-10, 3), (-5, -4), (-4, 5), (-9, -3))]; c.hull((16, 1, 0), slab(11, .8, 8, .2), 'icing_', R=rot('y', 12)); [c.mark((x, 2, z), hexc('6c6880'), 4) for z in (-4, 0, 4) for x in np.arange(9, 23, .5)]
+    bench = lambda s: (S.rect(s, 20, 40, 300, 74, '4c3440'), S.rect(s, 24, 44, 296, 70, 'c8946c'), [S.rect(s, x0, 34, x1, 52, 'f4f6ff') for x0, x1 in ((24, 110), (210, 296))], [S.rect(s, x, 44, x + 3, 70, '7c5444') for x in (114, 204)])
+    small([('ringboats', 'The Ring of Boats'), ('oneroom', 'One Room')], [('variscite', 'Variscite'), ('serpentine', 'Serpentine')], [(cut_out(bench, (18, 30, 302, 76)), 'Empty boat', 1), (m(70, 30, biscuit), 'Half a biscuit, and a note', 3), (S.prop(B.pots, 1)[0], 'A stack of clean pots', 2), (S.prop(B.ticket, 1)[0], 'the machine with the numbers', 2), (S.thing(S.MQ.tree_)[0], 'A tree with one chair', 3)], 'kleines')
+
+
+ACTS = {'31': [foes31, goose31, philippa31, shapes31, places31, rule31, icons31, small31], '30': [foes30, nibs30, shapes30, places30, icons30, map30, small30],
     '29': [galley29, small29, foes29, chair29, doll29, dog29, aunt29, shapes29, fenna, places29, rule29, bosses29, icons29, map29, asleep29]}
-STILLS = {'29': 'story_inside', '30': 'story_slice'}
+STILLS = {'29': 'story_inside', '30': 'story_slice', '31': 'story_alone'}
 JOBS = {f.__name__: f for q in ACTS.values() for f in q}
 for a_, m_ in STILLS.items(): JOBS |= scenes(m_, a_)
 
