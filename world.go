@@ -44,6 +44,7 @@ type scenery struct {
 	low    []stand    // what stands there when a pull lays it down, with pictures of their own
 	yard   string     // the scenery where the boss waits, if that is another place
 	hangs  []hanging  // what hangs on the walls and from the ceiling
+	wall   string     // the picture of a wall from which people help, who are in <layers>_folk
 }
 
 // room is the part of a place one fights in: its first road, the harder one, what comes
@@ -217,6 +218,21 @@ var sceneries = map[string]scenery{
 			{count: 15, vx: -7, size: 9, color: rl.Color{R: 70, G: 236, B: 212, A: 255}, glows: true, flicker: 1.6, low: 130},            // wisps
 			{count: 7, vx: -16, vy: 13, size: 3, color: rl.Color{R: 150, G: 122, B: 168, A: 255}},                                        // leaves
 		},
+	},
+
+	"Highbough Gate": {
+		layers: "ambush", early: rl.Vector2{X: -80, Y: 286}, light: [2]rl.Color{rl.White, rl.White},
+		day: [3][2]rl.Color{ // the lamps are lit, and then the night comes
+			{{R: 255, G: 244, B: 236, A: 255}, {R: 214, G: 208, B: 226, A: 255}},
+			{{R: 226, G: 214, B: 250, A: 255}, {R: 190, G: 184, B: 220, A: 255}},
+			{{R: 176, G: 170, B: 236, A: 255}, {R: 160, G: 152, B: 206, A: 255}},
+		},
+		night:  rl.Color{R: 50, G: 48, B: 100, A: 255},
+		rays:   [2]float32{0.7, 0.5},
+		flower: "candle", petals: [2]rl.Color{{R: 255, G: 214, B: 140, A: 255}, {R: 200, G: 196, B: 220, A: 255}},
+		bloom: rl.Color{R: 255, G: 190, B: 110, A: 255}, soul: rl.Color{R: 240, G: 236, B: 255, A: 255},
+		tufts: "grass", bend: 1, stands: ambushStands, wall: "ambush_wall",
+		air: []weather{{count: 14, vx: -9, size: 5, color: rl.Color{R: 255, G: 210, B: 130, A: 255}, glows: true, flicker: 1.4}}, // fireflies
 	},
 
 	"Dusk Rooftops": {
@@ -945,10 +961,11 @@ var looks = map[string]look{
 	"Sloth":  {"sloth", rl.White},
 	"Mantis": {"mantis", rl.White},
 
-	"Zombie":  {"zombie", rl.White},
-	"Ghoul":   {"ghoul", rl.White},
-	"Phantom": {"phantom", rl.White},
-	"Lich":    {"lich", rl.White},
+	"Zombie":      {"zombie", rl.White},
+	"Ghoul":       {"ghoul", rl.White},
+	"Phantom":     {"phantom", rl.White},
+	"Old Bolster": {"bolster", rl.White},
+	"Lich":        {"lich", rl.White},
 
 	"Sprig":       {"sprig", rl.White},
 	"Bristle":     {"bristle", rl.White},
@@ -1146,7 +1163,7 @@ func lookOf(foe string) look {
 }
 
 // rings are the radii of the ring that fits around a large figure.
-var rings = map[string]float32{"locust": 108, "mother": 113, "lich": 113, "mantis": 106, "keeper": 118, "mainframe": 118, "magpie": 108, "nightmayor": 113, "ringmaster": 113, "diva": 113, "hush": 113, "oldstag": 113, "quarryking": 118, "lakequeen": 113, "oldcaptain": 108, "puddle": 118,
+var rings = map[string]float32{"locust": 108, "mother": 113, "lich": 113, "bolster": 113, "mantis": 106, "keeper": 118, "mainframe": 118, "magpie": 108, "nightmayor": 113, "ringmaster": 113, "diva": 113, "hush": 113, "oldstag": 113, "quarryking": 118, "lakequeen": 113, "oldcaptain": 108, "puddle": 118,
 	"surveyor": 113, "surveyor_short": 100, "beige": 113, "archivist": 113, "inspector": 118, "gavel": 100,
 	"packer": 118, "stocktaker": 113, "stopper": 118, "claimant": 118, "claimant_3": 118, "claimant_2": 113, "claimant_1": 100,
 	"sirshovel": 113, "echo": 113, "kingant": 118, "number44": 118, "lifeguard": 113, "nanaflake": 118,

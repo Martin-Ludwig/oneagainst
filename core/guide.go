@@ -146,6 +146,9 @@ func written(texts []guideText) []Entry {
 // guideLater explains what the player has only once it was unlocked.
 func (p *Profile) guideLater() []Entry {
 	var texts []guideText
+	if p.Raids.Seen > 0 {
+		texts = append(texts, guideRaid)
+	}
 	if p.Duo() {
 		texts = append(texts, guideDuo)
 	}

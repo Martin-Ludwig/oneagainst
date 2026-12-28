@@ -68,12 +68,13 @@ type Run struct {
 	fleeAsks time.Duration // time left to confirm
 	chosen   int           // the button that was selected before the pause
 	game     *Game
-	first    bool        // the boss was never beaten before
-	aside    *Enemy      // the boss, while its little ones fight
-	little   []EnemyKind // those that still come
-	part     *Part       // of the ship, if this run brought it back
-	whole    bool        // all its foes are one fight: what works on the hero stays from one to the next
-	venture  venture     // what this fight is a part of, nil for a trip into an area
+	first    bool          // the boss was never beaten before
+	aside    *Enemy        // the boss, while its little ones fight
+	little   []EnemyKind   // those that still come
+	part     *Part         // of the ship, if this run brought it back
+	whole    bool          // all its foes are one fight: what works on the hero stays from one to the next
+	asked    time.Duration // since the venture asks something
+	venture  venture       // what this fight is a part of, nil for a trip into an area
 
 	// What the forks need, see next.
 	held    int      // the skill that was selected before
@@ -259,6 +260,9 @@ func (r *Run) layout() {
 	}
 	if r.Asking() {
 		r.Buttons, r.Skills = r.venture.asks(r), 0
+		for i := range r.Buttons {
+			r.Buttons[i].Disabled = r.Buttons[i].Disabled || r.asked < askedAfter
+		}
 		return
 	}
 	switch t := r.Enemy.Trail; {
@@ -394,12 +398,14 @@ func (r *Run) Update(in Input, dt time.Duration) {
 		return
 	}
 	if r.Asking() && !in.Pause {
+		r.asked += dt
 		r.press(in)
 		if r.game.Screen == Screen(r) {
 			r.layout()
 		}
 		return
 	}
+	r.asked = 0
 	paused := r.Paused
 	switch {
 	case in.Pause && r.Outcome == Fighting, in.Back && r.Paused:

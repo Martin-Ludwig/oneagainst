@@ -268,6 +268,7 @@ func (g *Game) showPrototypes() {
 	for i := range Modes {
 		add(Modes[i].Name, func() { g.showArena(&Modes[i], g.showPrototypes) })
 	}
+	add(TextRaid, func() { g.showRaid(&Raids[0], true, g.showPrototypes) })
 	m.Buttons = append(m.Buttons, Button{Label: textBack, Area: Corner, Do: back})
 	g.Screen = m
 }
