@@ -191,7 +191,7 @@ def machine_arm(s):
 
 def dress(s):
     c, p = s.c, s.p; worn = p.get('worn')
-    if not p.get('plain'): cape(s)
+    if not p.get('plain') and not p.get('napkin'): cape(s)
     child = p.get('child'); hold = lid if child else shield
     if worn: hold(s, s.at((-6.8, 5.4 if child else 7.4, .5)), 8, back=True)
     if child: s.shorts('pants', 'skin', 'sock', 'boot')
@@ -210,6 +210,7 @@ def dress(s):
         c.new()
     for y in () if court or p.get('vest') else np.linspace(2.6, 5.4, 4) if child else np.linspace(3.6, 8.6, 5): c.blob(s.at((.5, y, 0)), (w + .1, 1.6, 4.4), 'pants', R=s.Tw, new=False)
     for z in () if court or p.get('vest') else (3.2, -3.2): c.tube([s.at((w, 6 if child else 9, z)), s.at((w - .6, 8.6 if child else 12.4, z * 1.1)), s.at((-1, 9.4 if child else 13.6, z * 1.2))], [1.1], 'pants', new=False)
+    if p.get('napkin'): c.poly([s.at((w + 2, 12.6, 4.8)), s.at((w + 2, 12.6, -4)), s.at((w + 2.6, 1.8, .4))], 'scarf', normal=(.6, .3, .7)); c.tube([s.at((w + 2, 12.6, 4.8)), s.at((w + 2.8, 1.8, .4)), s.at((w + 2, 12.6, -4))], [.9], 'scarf', new=False)
     if p.get('robe'): robe(s)
     elif p.get('vest'): c.poly([s.at(v) for v in ((w + .4, 7, .8), (w + 1.1, 12.8, 3), (w + 1.1, 12.8, -3), (w + .4, 7, -.8))], 'shirt', normal=(.5, .4, .6)); c.tube([s.at((-3.6, 13.4, 5)), s.at((-6.6, 12, 0)), s.at((-3.6, 13.4, -5))], [2.2], 'vest'); c.blob(s.at((-3.4, 8, 1.4)), (4.6, 6.6, 6.4), 'vest', R=s.Tw); pockets(s); p.get('cave') and rustling(s); p.get('hills') and wallpaper(s)
     if p.get('molted'): molted(s)
@@ -227,7 +228,8 @@ def dress(s):
         g = left + V(1, 1, 1); c.tube([g + V(-1.4, -3, 0), g + V(3.4, 7, 0)], [1.3], 'steel')
         for z in (-1, 1): c.tube([g + V(3.4, 7, 0), g + V(4 + 2.2 * z, 10.4 - 1.0 * z, 0)], [1.6], 'steel')
     q, d = machine_arm(s); p.get('parcelled') and parcelled(s); s.off = s.tip = s.fist; s.hilt = q(4)
-    if not p.get('plain'): c.blob(s.neck + s.T @ V(-.4, -1.0, 0), (6.6, 2.8, 7.2), 'scarf', R=s.T); p.get('molted') or c.blob(s.neck + s.T @ V(5.4, -1.6, 2.2), 1.9, 'trim')
+    if p.get('napkin'): c.tube([s.neck + s.T @ V(-.2 + 5.8 * np.cos(a), -1.2, 6.2 * np.sin(a)) for a in np.linspace(0, 6.283, 17)], [1.5], 'shirt')
+    elif not p.get('plain'): c.blob(s.neck + s.T @ V(-.4, -1.0, 0), (6.6, 2.8, 7.2), 'scarf', R=s.T); p.get('molted') or c.blob(s.neck + s.T @ V(5.4, -1.6, 2.2), 1.9, 'trim')
     h = s.skull(); Hd = s.Hd; w = np.sin(p['wind'] * 2 * np.pi)
     if p.get('wet'):                                                # it has been to the sea: everything hangs, and it drips
         for z in (-1.6, 1.4): c.tube([h((-7, 6, z)), h((-11.4, 6.4, z)), h((-13.6, -1, z)), h((-13, -9 - w * .4, z * .6)), h((-14, -15 + z, z * .4))], [3, 3.4, 3, 2.2, .5], 'hair', new=z < 0)
@@ -258,6 +260,14 @@ DAMP = {'hair': (R('4c2414', '7c4c1c', 'b07c30', 'dcac50', 'f8e0a0'), .8, .02)}
 def draw_molted(p): return rig.render(p | dict(vest=True, cave=True, hills=True, parcelled=True, molted=True), BUILD, MOLT | (DAMP if p.get('wet') else {}), dress)
 def draw_robe(p): return rig.render(p | dict(vest=True, parcelled=True, robe=True), BUILD, ROBE, dress)      # a guest of the white ship, and her own patches are safe below
 def draw_band(p): return rig.render(p | dict(vest=True, parcelled=True, robe=True, band=True), BUILD, ROBE | {'band': (R('44307c', '7454b8', 'a484e0', 'dcc8fc'), .2, .1)}, dress)      # after the queue: her ponytail wears the hatband
+BAND = {'band': (R('44307c', '7454b8', 'a484e0', 'dcc8fc'), .2, .1)}
+# Between two doors, at night: a nightgown with a collar and a cord in the color of her thread, and the red cape round her shoulders like a shawl.
+NIGHT = ROBE | BAND | {'terry': (R('8c84b4', 'bcb4d8', 'e4dcf4', 'fcf8ff', 'ffffff'), 0, .1), 'collar': (R('18747c', '34b0a8', '90ecd4', 'dcfcf0'), .1, .1), 'cord': (R('0c4450', '18747c', '34b0a8', '90ecd4'), .1, .1)}
+def draw_night(p): return rig.render(p | dict(vest=True, parcelled=True, robe=True, band=True, slippers=True), BUILD, NIGHT, dress)
+# At the table of everybody: the same jacket that he has, out of the same coat check, and her cape is a napkin until she takes it back.
+TABLE = PARCEL | BAND | {'suit': (R('241438', '3c2458', '5c3c80', '8460a8', 'b494d0'), .25, .05), 'pants': (R('1c1434', '302450', '4c3c74', '745c9c', 'a48cc4'), .1, .02), 'tie': (R('0c4450', '18747c', '34b0a8', '90ecd4'), .3, .1)}
+def draw_napkin(p, **kw): return rig.render(p | dict(court=True, napkin=True, parcelled=True, band=True) | kw, BUILD, TABLE, dress)
+def draw_dinner(p, **kw): return rig.render(p | dict(court=True, parcelled=True, band=True) | kw, BUILD, TABLE, dress)
 def draw_house(p): return rig.render(p | dict(vest=True, cave=True, hills=True, parcelled=True, slippers=True), BUILD, HOUSE | (DAMP if p.get('wet') else {}), dress)      # she only wanted to see the sea
 # For Yesterday: the arm and the mask are cardboard and string, and the chain is made of paper.
 CHILD = BUILD | dict(leg=6.6, thigh=3.5, shin=3.0, hip=2.8, foot=1.05, torso=10.4, waist=(4.1, 4.1), chest=(4.6, 4.8), sho=5.4, sho_y=8.6, arm=6.4, upper=2.7, fore=2.4, fist=2.6, stance=.84, lean=1, head_x=1.0, head_y=8.2, size=.84)

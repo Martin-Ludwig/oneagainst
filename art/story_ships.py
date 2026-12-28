@@ -23,7 +23,7 @@ from threeships import SHIPS, coin
 MATS = SHELF | HOME | white.MATS | plank.MATS | SHIPS | sc.low.SEA
 HF, PF = hero.frames() | hero.stills(), partner.frames() | partner.stills()
 pick = lambda F, k, i: F[k] if isinstance(F[k], dict) else F[k][min(i, len(F[k]) - 1)]
-TAU, RIVA = hero.draw_cane, partner.draw_band                                                                       # the clothes of the two
+TAU, RIVA = hero.draw_rope, partner.draw_band                                                                       # the clothes of the two
 
 
 def tau(pose='rest', i=1, look=None, **kw): return (look or TAU)(pick(HF, pose, i) | dict(sheathed=True, bare=True) | kw)[0], hero.OX, hero.H - hero.OY
@@ -193,4 +193,187 @@ def place_cards():
 
 
 ACT21 = dict(third_ship='drei-schiffe', into_wind='im-wind', cabins='kabinen', not_soup='die-schuessel', sleeve='aermel-hoch', turns_round='sie-dreht-sich-um', nobody='leerer-gang', finger_sinks='der-finger-sinkt', round_table='am-tisch', nothing_to_add='nichts-hinzuzufuegen', second_helping='nur-die-beiden', in_the_queue='schlange-vor-dem-topf', logbook='logbuch', lovly='licht-in-117', place_cards='nach-dem-ende')
-SCENES = {21: ACT21}
+
+
+# ---------------------------------------------------------------- twenty-second act: one night
+
+def pj(pose='rest', i=1, **kw): return tau(pose, i, hero.draw_night, **kw)                                       # both in what they sleep in
+def pr(pose='rest', i=1, **kw): return riva(pose, i, partner.draw_night, **kw)
+
+
+def pillow_(c, x=0, y=0, w=20, fat=8, a=0., mat='milk'):
+    """A pillow, fat or thin: a cushion with four corners and a border in the color of her thread."""
+    R = rot('z', a); q = lambda u, v, z: np.array([x, y, 0]) + R @ np.array([u, v, z], float); c.blob(q(0, 0, 0), (w * .86, fat, 13), mat, R=R); c.blob(q(0, 0, 0), (w * .96, fat * .62, 15), mat, R=R, new=False); [c.blob(q(w * .92 * i, 0, 13 * j), (3.4, fat * .4 + 1, 3.4), mat, R=R, new=False) for i in (-1, 1) for j in (-1, 1)]
+    [c.mark(q(w * (.98 - .05 * abs(z) / 14), .4, z), hexc('34b0a8'), 3) for z in np.arange(-12, 13, .8)]
+
+
+def bed_(c, pillow=8., cover='lilac', end='wood'):
+    c.hull((0, 9, 0), slab(56, 5, 22, 1.5), end); c.hull((-57, 19, 0), slab(3, 19, 23, 1.5), end); c.hull((57, 13, 0), slab(3, 13, 23, 1.5), end); c.blob((0, 16, 0), (54, 6, 20), 'milk')
+    if pillow: pillow_(c, -38, 21 + pillow * .7, 15, pillow, -14)
+    [c.blob((x, 17.4, 1), (12, 7, 22), cover, new=x == -12) for x in (-12, 4, 20, 36, 46)]; c.tube([(-18, 23.6, 14), (-18, 24.6, 4), (-18, 23.4, -10)], [2.6], 'milk')
+
+
+@functools.cache
+def plume(turn, small=False):
+    """One feather: a little bent, with a quill that looks out at its end."""
+    R = rot('z', turn); q = lambda x, y, z=0: R @ np.array([x, y, z], float)
+    def paint(c): c.tube([q(-7, -1), q(-2, .8), q(4, .8), q(8, -1)], [2.2, 3.6, 3.2, .6], 'milk'); c.tube([q(8, -1), q(12, -3)], [.7], 'satin2'); [c.mark(q(x, .8 + .3 * (x < 0), 3.6), hexc('a8b4d4'), 5) for x in np.arange(-5, 8, .6)]
+    return made(32, 32, paint, 0, 0, 16, k=.62 if small else .9)
+
+
+def plumes(s, n, x0, y0, x1, y1, seed=1, k=2, small=True):
+    """Feathers wherever one looks."""
+    r = np.random.default_rng(seed)
+    for _ in range(n): big(s, plume(int(r.integers(0, 12)) * 30, small), int(r.uniform(x0, x1)), int(y0 + (y1 - y0) * r.uniform() ** .8), k)
+    return f32(s)
+
+
+def heap(s, x, y, w, h, seed=2, k=2):
+    """A heap of feathers: the ones behind first, soft at its edge."""
+    yy, xx = grid(); r = np.random.default_rng(seed); m = ((xx - x) / w) ** 2 + ((yy - y) / h) ** 2 < 1; m &= yy < y + 4; s.a[m] = (hx('b4b8d8') + (hx('f8f8ff') - hx('b4b8d8')) * clip((y - yy) / h)[..., None])[m]; f32(s)
+    for i in range(int(w * h / 90)): a, q = r.uniform(0, np.pi), r.uniform(.3, 1.02) ** .5; big(s, plume(int(r.integers(0, 12)) * 30, True), int(x + w * q * np.cos(a)), int(y - h * q * np.sin(a) + 4), k)
+    return f32(s)
+
+
+def room(cols=('34486c', '26365c', '4c6890'), floor='3c3450', window=((0, '101c44'), (.7, '283c74'), (1, '4c5c94')), lit=.5, wx=440):
+    """His cabin. The window is here, and the lamp, and the warm pipe."""
+    s = Stage(); yy, xx = grid(); a, b, c = map(hx, cols); n = noise(480, 640, 8, 2, 5)[..., None] - .5; s.a[:] = a + .05 * n; m = xx % 66 < 3; s.a[m] = b; m = (xx % 66 > 2) & (xx % 66 < 5); s.a[m] = c; rect(s, 0, 214, 640, 220, cols[2]); m = yy > 220; s.a[m] = (s.a * .86)[m]; rect(s, 0, 292, 640, 480, floor); rect(s, 0, 286, 640, 293, cols[1])
+    for y in (322, 360, 410): rect(s, 0, y, 640, y + 2, '28223c')
+    d = np.hypot(xx - wx, yy - 106); s.a[d < 66] = hx('1c2444'); s.a[d < 62] = hx('b88c50'); s.a[d < 50] = hx('6c4830'); m = d < 47; s.a[m] = ramp(clip((yy - 58) / 96), list(window))[m]; f32(s)
+    if lit < .9:
+        r = np.random.default_rng(3); [rect(s, int(x), int(y), int(x) + 2, int(y) + 2, 'fff4d0') for x, y in zip(r.uniform(wx - 42, wx + 42, 26), r.uniform(66, 146, 26)) if np.hypot(x - wx, y - 106) < 43]
+    rect(s, 600, 0, 616, 292, 'a86c40'); rect(s, 602, 0, 606, 292, 'f0b878'); [rect(s, 596, y, 620, y + 10, '7c4830') for y in (60, 190)]                                                 # the warm pipe
+    return f32(s)
+
+
+def doorway(s, x=92, y=300, w=52, h=236, col='ffdca0', inside='c88c58'):
+    yy, xx = grid(); rect(s, x - w - 10, y - h - 10, x + w + 10, y, '1c2444'); rect(s, x - w - 6, y - h - 6, x + w + 6, y, '8c98b8'); m = (np.abs(xx - x) < w) & (yy > y - h) & (yy < y); s.a[m] = ramp(clip((yy - y + h) / h), [(0, inside), (1, col)])[m]
+    m = (yy >= y) & (yy < y + 70) & (np.abs(xx - x - (yy - y) * .5) < w + (yy - y) * .5); s.a[m] = s.a[m] * .5 + hx(col) * .5 * np.interp(yy, [y, y + 70], [1, .1])[..., None][m]; return f32(s)
+
+
+def bedroom(pillow=8., him=None, lit=.4):
+    s = room(lit=lit); doorway(s); rect(s, 540, 196, 584, 202, 'a86c40'); rect(s, 556, 170, 568, 196, 'd8a860'); yy, xx = grid(); m = (np.abs(xx - 562) < 16 + (yy - 140) * .3) & (yy > 140) & (yy < 172); s.a[m] = hx('ffe8a8'); f32(s); s.glow(562, 166, 280, 220, 'ffc878', .5)
+    big(s, made(140, 60, functools.partial(bed_, pillow=pillow), 0, 14, 8), 396, 330, 3)
+    if him:                                                                                                       # he sits in it, and his legs are under the blanket
+        big(s, him, 356, 316, 3); m = made(140, 60, lambda c: [c.blob((x, 17.4, 1), (12, 7.6, 22), 'lilac', new=x == -10) for x in (-10, 4, 20, 36, 46)], 0, 14, 8); big(s, m, 396, 326, 3)
+    return f32(s)
+
+
+def my_pillow():
+    """She stands in his door, and he already sits in his bed. Behind his back is a pillow that knows both of them."""
+    s = bedroom(9., pj('sit', nod=6)); big(s, pr('rest', 1), 104, 312, 3); return done(f32(s))
+
+
+def two_corners():
+    """Each of them holds two corners of it, and both are very polite."""
+    s = bedroom(0); s.a *= .8; f32(s); cloth = lambda c: (pillow_(c, 0, 14, 30, 9), [c.tube([(26 * i, 16 + 3 * j, 8), (12 * i, 14 + 2 * j, 12)], [.6], 'satin2') for i in (-1, 1) for j in (-1, 0, 1)])
+    big(s, pr('rest', 1, handL=(15, 22, -5), handR=(23, 31, 5), elbowR=(-.3, -1, .4), lean=-9, nod=6), 178, 342, 4); big(s, pj('rest', 1, handL=(17, 24, -5), handR=(17, 24, 7), lean=-9, nod=6), 462, 342, 4, True); f32(s); big(s, made(90, 44, cloth, 0, 8, 8), 320, 268, 3)
+    s.glow(320, 200, 360, 260, 'ffd8a0', .2); return done(f32(s))
+
+
+def front(left=1, right=1, dim=1., mid=True, morning=False, four=False):
+    """The corridor seen from the front: two doors that belong together, and the wall between them."""
+    s = Stage(); yy, xx = grid(); n = noise(480, 640, 8, 2, 3)[..., None] - .5; wall, dark_, lite = ('8494a8', '64748c', 'b4c4cc') if morning else ('3c4870', '283458', '58688c'); s.a[:] = hx(wall) + .05 * n; m = xx % 58 < 2; s.a[m] = hx(dark_); rect(s, 0, 0, 640, 26, dark_); rect(s, 0, 26, 640, 31, lite); rect(s, 0, 288, 640, 480, '4c6c74' if morning else '26425c'); rect(s, 0, 282, 640, 290, dark_); rect(s, 0, 300, 640, 303, '3c5c68' if morning else '3c5c74')
+    for x, on, c in ((74, left, '3c5c78'), (236, left, '5c4458'), (404, right, '486858'), (566, right, '78504c')) if four else ((112, left, '3c5c78'), (528, right, '78504c')):
+        rect(s, x - 70, 44, x + 70, 290, '1c2444'); rect(s, x - 64, 50, x + 64, 290, '98a0b8'); rect(s, x - 56, 58, x + 56, 290, c); s.a[(np.abs(xx - x + 53) < 3) & (yy > 58) & (yy < 290)] *= 1.35; [rect(s, x - 40, a, x + 40, b, '1c2444') or rect(s, x - 38, a + 2, x + 38, b - 2, c) for a, b in ((150, 206), (216, 272))]; d = np.hypot(xx - x, yy - 104); s.a[d < 30] = hx('1c2444'); s.a[d < 28] = hx('c89c58'); s.a[d < 21] = hx('ffd890' if on else '1c2848'); rect(s, x + 40, 206, x + 50, 214, 'e8c070')
+        if on: rect(s, x - 54, 285, x + 54, 291, 'fff0b0')
+    f32(s)
+    if mid:                                                                                                                                                                                                                                                                # the feast, and it hangs crooked
+        a = 0 if morning else np.radians(-7); u, v = (xx - 320) * np.cos(a) + (yy - 126) * np.sin(a), -(xx - 320) * np.sin(a) + (yy - 126) * np.cos(a); q = lambda w, h, c, x=0, y=0: s.a.__setitem__((np.abs(u - x) < w) & (np.abs(v - y) < h), hx(c)); q(82, 50, '1c2444'); q(80, 48, 'b88c50'); q(72, 40, '5c3c58'); q(72, 12, 'c8a47c', 0, 28); q(66, 4, 'fff4e0', 0, 18)
+        for i, c in enumerate(('e8a878', '8cc4b0', 'f0d080', 'a88cd0', 'e88c78', '9cc0e8')): m = np.hypot(u + 55 - 22 * i, v - 2 + 3 * (i % 2)) < 8; s.a[m] = hx(c); q(7, 8, c, -55 + 22 * i, 14); q(1.6, 1.4, '281c30', -58 + 22 * i, 0); q(1.6, 1.4, '281c30', -52 + 22 * i, 0); q(3, 1.6, '5c2434', -55 + 22 * i, 6)
+    f32(s); [on and s.glow(x, 296, 230, 80, 'ffc878', .5) for x, on in (((74, left), (236, left), (404, right), (566, right)) if four else ((112, left), (528, right)))]; s.a = s.a * dim; return f32(s)
+
+
+def two_doors():
+    """Two doors have been shut, both at the same moment, and the picture between them still swings."""
+    s = front(); yy, xx = grid()
+    for x, k in ((112, 1), (528, -1)):
+        for i, a in enumerate((-.5, 0, .5)): m = seg(xx, yy, (x + k * 84, 170 + 60 * a), (x + k * (112 + 8 * (i == 1)), 170 + 100 * a)) < 2; s.a[m] = hx('c8d4f0')
+    return done(f32(s))
+
+
+def round_the_corner():
+    """First comes a hat, and then for a long time nothing."""
+    s = front(dim=.84); big(s, of('emil', 'idle', 0), 548, 338, 4, False); f32(s); yy, xx = grid(); m = xx > 566; s.a[m] = (hx('28305c') + .04 * (noise(480, 640, 8, 2, 9)[..., None] - .5))[m]; rect(s, 562, 0, 568, 480, '6c7ca4'); rect(s, 556, 0, 562, 480, '181e40'); s.glow(520, 200, 200, 240, 'ffd8a0', .22); return done(f32(s))
+
+
+NIGHT = ('4c5c8c', '8c94bc', '38447c', '28706c', '5c4a70')
+
+
+def grown():
+    """It were four steps. Now nobody can see the other end, and something runs over the floor that has no feet."""
+    s = Stage(); alley(s, 372, 150, NIGHT, .8, 1.2, end='fff0c0', numbers=False); big(s, of('slipper', 'slash', 0), 470, 312, 2, False); yy, xx = grid(); [rect(s, 540 + 14 * i, 262 + 9 * i, 588 + 20 * i, 265 + 9 * i, 'a8b4dc') for i in range(3)]; big(s, pj('rest', 1, nod=-4), 150, 336, 4); s.glow(372, 150, 200, 180, 'ffe0a0', .3); return done(f32(s))
+
+
+def armful(s, x, y, k=2, seed=5):
+    """The empty case, and what was in it."""
+    big(s, made(60, 40, lambda c: (c.blob((0, 9, 0), (21, 6, 12), 'milk'), c.blob((12, 5, 4), (13, 5, 11), 'milk', new=False), c.tube([(-16, 12, 8), (0, 15, 9), (18, 10, 9)], [1.], 'teal')), 0, 10, 6), x, y, k); f32(s); heap(s, x, y - 16 * k // 2 - 4, 44, 40, seed, 2); return s
+
+
+def one_knock():
+    """He carries everything that is left of it through the corridor, and at every step he loses some."""
+    s = f32(place('corridor', rays=.2, show=lambda x, k: k < .4)); plumes(s, 34, 0, 296, 300, 332, 4); big(s, pj('rest', 1, handL=(14, 20, -6), handR=(13, 18, 8)), 330, 334, 4); armful(s, 392, 254); plumes(s, 9, 170, 90, 420, 230, 8); s.glow(400, 200, 330, 280, 'ffd8a0', .22); return done(f32(s))
+
+
+def already_there():
+    """She stands there already, with a needle, a thread and a second case. So she has thought about it as well."""
+    s = front(right=0, mid=False); doorway(s, 472, 292, 74, 246); s.glow(472, 180, 300, 330, 'ffc878', .4); big(s, pj('rest', 1, handL=(14, 20, -6), handR=(13, 18, 8)), 180, 336, 4); armful(s, 242, 256); plumes(s, 14, 40, 300, 330, 332, 4)
+    big(s, pr('rest', 1, handL=(16, 24, -6), handR=(8, 15, 11), nod=4), 486, 334, 4, True); f32(s); yy, xx = grid(); big(s, made(40, 34, lambda c: (c.blob((0, 12, 0), (15, 11, 3), 'lilac'), c.blob((3, 10, 1), (12, 11, 3), 'lilac', new=False)), 0, 4, 4), 516, 288, 3); f32(s)
+    x, y = 404, 226; m = seg(xx, yy, (x - 9, y - 22), (x + 3, y + 8)) < 1.7; s.a[m] = hx('f4f8ff'); P = [(x - 9 + t * 74, y - 20 + 46 * np.sin(t * 3.1) + 4 * np.sin(t * 9)) for t in np.linspace(0, 1, 20)]; [s.a.__setitem__(seg(xx, yy, a, b) < 1.6, hx('58dccc')) for a, b in zip(P, P[1:])]; return done(f32(s))
+
+
+def sewing(on=(1, 1), out=False):
+    """Both sit on the floor of the corridor, where the bed of nobody is, and sew. All around them it has snowed."""
+    s = front(*on, dim=.6 if out else .84, mid=False, four=True); yy, xx = grid()
+    s.glow(320, 236, 520, 330, 'ffb868', .62 if not out else .7); plumes(s, 46, 20, 292, 620, 338, 6); big(s, pj('sit', nod=-12, handL=(16, 18, -7), handR=(15, 17, 9)), 214, 348, 4); big(s, pr('sit', nod=-12, handL=(15, 21, -7), handR=(15, 17, 10)), 430, 348, 4, True); f32(s)
+    big(s, made(20, 32, lantern, 0, 8, 4), 326, 292, 4); f32(s); s.glow(326, 226, 200, 180, 'ffd080', .5)
+    big(s, made(70, 34, lambda c: (c.blob((0, 9, 0), (29, 6, 11), 'milk'), c.blob((-16, 9, 3), (13, 7, 10), 'milk', new=False), c.blob((17, 8, 3), (13, 6, 10), 'milk', new=False), c.tube([(x, 14.6 + .8 * np.sin(x), 6) for x in np.linspace(-4, 24, 15)], [.9], 'teal')), 0, 10, 6), 322, 296, 3); f32(s)
+    P = [(388 + 26 * t, 262 - 60 * np.sin(np.pi * t * .8) + 10 * t) for t in np.linspace(0, 1, 16)]; [s.a.__setitem__(seg(xx, yy, a, b) < 1.7, hx('58dccc')) for a, b in zip(P, P[1:])]
+    for x, w, h, k in ((196, 84, 26, 3), (446, 84, 26, 5), (322, 70, 18, 7)): heap(s, x, 348, w, h, k, 2)
+    plumes(s, 12, 120, 60, 520, 200, 12)
+    if out: s.a = s.a * np.array([.66, .66, .84], np.float32); s.glow(326, 236, 330, 230, 'ffb860', .4)
+    return done(f32(s))
+
+
+def lights_out():
+    """The same picture, only later. Under all doors it has become dark, and nobody has said good night too early."""
+    return sewing((0, 0), True)
+
+
+def two_thin_ones():
+    """The morning. Two beds, a wall between them, and on each a pillow that has only half of everything."""
+    s = Stage(); yy, xx = grid(); n = noise(480, 640, 8, 2, 5)[..., None] - .5; s.a[:] = np.where((xx < 320)[..., None], hx('9cb4c8'), hx('c8a8a8')) + .05 * n; m = xx % 64 < 2; s.a[m] *= .84; rect(s, 0, 292, 640, 480, '8c6c64'); rect(s, 0, 286, 640, 293, '6c5460'); rect(s, 304, 0, 336, 480, '4c5478'); rect(s, 304, 0, 308, 480, '98a4c4'); rect(s, 332, 0, 336, 480, '98a4c4')
+    for x in (160, 480): d = np.hypot(xx - x, yy - 92); s.a[d < 58] = hx('4c3c58'); s.a[d < 55] = hx('d8a860'); m = d < 43; s.a[m] = ramp(clip((yy - 48) / 88), [(0, '90c0e8'), (.6, 'fce0c0'), (1, 'ffd090')])[m]
+    f32(s); big(s, made(140, 60, lambda c: bed_(c, 3., 'lilac'), 0, 16, 8), 164, 334, 2 + 0); big(s, made(140, 60, lambda c: bed_(c, 3., 'teal'), 0, 16, 8), 478, 334, 2, True); f32(s)
+    for x in (160, 480): m = (yy > 60) & (yy < 330) & (np.abs(xx - x - (yy - 92) * .32) < 34 + (yy - 92) * .10); s.a[m] = s.a[m] * .84 + hx('fff0c8') * .16
+    plumes(s, 5, 30, 306, 290, 334, 3); plumes(s, 4, 350, 306, 610, 334, 4); s.glow(320, 140, 640, 330, 'ffe8b8', .24); return done(f32(s))
+
+
+def logbook22():
+    def draw(s, pen, loop):                                                                                        # two pillows side by side, and a thread that goes from one to the other
+        for x, y in ((106, 150), (212, 196)): pen([(x, y), (x + 40, y - 7), (x + 80, y), (x + 86, y + 26), (x + 80, y + 52), (x + 40, y + 46), (x, y + 52), (x - 5, y + 26), (x, y)]); pen([(x + 14, y + 14), (x + 30, y + 20)]); pen([(x + 60, y + 34), (x + 72, y + 30)])
+        pen([(176, 188), (196, 176), (208, 214), (232, 206)], '34b0a8', 2.); pen([(140, 262), (150, 252), (162, 250), (154, 260), (140, 262)]); pen([(238, 124), (250, 114), (262, 113), (252, 122), (238, 124)])
+    return book((('One pillow,', 0), ('two sides.', 1), ('Now it is', 3), ('two pillows.', 4)), draw)
+
+
+def no_prices():
+    """The shop of the Baron. All the price tags lie on the floor, and he reads a white card."""
+    import magpie
+    s = Stage(); yy, xx = grid(); n = noise(480, 640, 8, 2, 5)[..., None] - .5; s.a[:] = hx('4c3450') + .05 * n; m = xx % 54 < 2; s.a[m] = hx('382440'); rect(s, 0, 292, 640, 480, '6c4844'); [rect(s, 0, y, 640, y + 2, '50343c') for y in (318, 350, 396)]; rng = np.random.default_rng(8); f32(s)
+    for y in (96, 176, 256):
+        rect(s, 24, y, 616, y + 10, '8c5c40'); rect(s, 24, y, 616, y + 3, 'c08858'); x = 34
+        while x < 590:
+            w, h, c = int(rng.integers(16, 36)), int(rng.integers(20, 54)), ('9c6c84', '5c8c94', 'c89c5c', '7c74ac', '6c9474', 'b87c5c')[int(rng.integers(6))]; (rect(s, x, y - h, x + w, y, '281830'), rect(s, x + 2, y - h + 2, x + w - 2, y, c), rect(s, x + 4, y - h + 4, x + 7, y - 4, 'f0dcc0'), rng.random() < .4 and rect(s, x + w // 2 - 4, y - h - 6, x + w // 2 + 4, y - h, '281830')); x += w + int(rng.integers(4, 16))
+    s.a[:292] *= .62; f32(s); s.glow(330, 60, 460, 420, 'ffb868', .55); big(s, magpie_(), 330, 334, 3); f32(s); paper(s, 216, 190, 262, 222, 'fffdf4', (), 3); [rect(s, 224, y, 254 - 8 * (y > 208), y + 2, '8ca4c0') for y in (200, 206, 212)]
+    for i in range(26):
+        x, y, a = int(rng.uniform(20, 610)), int(rng.uniform(302, 334)), rng.uniform(-.5, .5); u, v = (xx - x) * np.cos(a) + (yy - y) * np.sin(a) * 1.6, -(xx - x) * np.sin(a) + (yy - y) * np.cos(a) * 1.6
+        if abs(x - 330) < 60 and y < 316: continue
+        m = (np.abs(u) < 13) & (np.abs(v) < 8); s.a[m] = hx('4c3040'); m = (np.abs(u) < 11.4) & (np.abs(v) < 6.4); s.a[m] = hx(('f8e4b0', 'fff4d4', 'f0d090')[i % 3]); m = (np.abs(u - 2) < 5) & (np.abs(v) < 1.4); s.a[m] = hx('a84c58'); m = np.hypot(u + 8, v) < 2; s.a[m] = hx('4c3040')
+    return done(f32(s))
+
+
+def magpie_(): import magpie; return magpie.draw(magpie.stills()['reach'] | dict(pos=(0, 0, 0), lean=4, reach=0, handN=(34, 44, 14), eyes='sly', nod=-6, up=.1, tip=0))[0], magpie.OX, magpie.H - magpie.OY
+
+
+ACT22 = dict(my_pillow='mein-kissen', two_corners='vier-zipfel', two_doors='zwei-tueren', round_the_corner='ein-hut', grown='der-lange-flur', one_knock='einmal-klopfen', already_there='sie-steht-schon-da', sewing='naehen', lights_out='die-lichter-gehen-aus', two_thin_ones='zwei-kissen', logbook22='logbuch', no_prices='nach-dem-ende')
+SCENES = {21: ACT21, 22: ACT22}

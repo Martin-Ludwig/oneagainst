@@ -60,6 +60,14 @@ def sheet(act):
     w.save(f'{OUT}/{act}-alle-szenen.png')
 
 
+def clothes22():
+    import story_ships as st, hero, partner; t = lambda n, i=1: st.tau(n, i, hero.draw_night); r = lambda n, i=1: st.riva(n, i, partner.draw_night)
+    line_up(f'{OUT}/22-kleidung.png', [[('Tau at night', t('rest')), ('walks', t('idle', 3)), ('sits', t('sit')), ('Riva at night', r('rest')), ('walks', r('idle', 3)), ('sits', r('sit'))]], k=4, back=BACK, width=2400)
+def clothes23():
+    import story_ships as st, hero, partner; t = lambda f, n, i=1, **k: st.tau(n, i, f, **k); r = lambda f, n, i=1: st.riva(n, i, f); w = dict(sheathed=False, bare=False)
+    line_up(f'{OUT}/23-kleidung.png', [[('spoon', t(hero.draw_spoon, 'idle', 1, **w)), ('spoon, strikes', t(hero.draw_spoon, 'slash', 1, **w)), ('jacket, cloth as napkin', t(hero.draw_napkin, 'idle', 1, **w)), ('at rest', t(hero.draw_napkin, 'rest')), ('cloth taken back', t(hero.draw_dinner, 'rest')), ('in a fight', t(hero.draw_dinner, 'slash', 1, **w))], [('jacket, cape as napkin', r(partner.draw_napkin, 'idle')), ('at rest', r(partner.draw_napkin, 'rest')), ('sits', r(partner.draw_napkin, 'sit')), ('cape taken back', r(partner.draw_dinner, 'rest')), ('in a fight', r(partner.draw_dinner, 'slash'))]], k=3, back=BACK, width=2600)
+
+
 # ---------------------------------------------------------------- the skills
 
 ICONS = {21: (('deck_word', 0, 'Long Word'), ('deck_word', 1, 'second'), ('deck_word', 2, 'third'), ('deck_sun', 0, 'Sun Deck'), ('deck_footnote', 0, 'Footnote'), ('deck_strike', 0, 'Cross Out'), ('lecture_chalk', 0, 'Chalk Dust'), ('lecture_glasses', 0, 'Glasses On'), ('lecture_potato', 0, 'Half a Potato'), ('lecture_answer', 0, 'Right Answer')),
@@ -91,7 +99,7 @@ def map22(): import map_ships as m; side([m.corridor(True), m.corridor(False, 1)
 def map23(): import map_ships as m; side([m.concord(), m.concord(True)], '23-karte'); side([m.paint(True, 3)], '23-karte-danach')
 
 
-JOBS = dict(map21=map21, map22=map22, map23=map23, icons21=icons21, icons22=icons22, icons23=icons23, places21=places21, places22=places22, places23=places23, foes21=foes21, bosses21=bosses21, foes22=foes22, bosses22=bosses22, foes23=foes23, maitre=maitre, toasting=toasting, host=host)
+JOBS = dict(clothes22=clothes22, clothes23=clothes23, map21=map21, map22=map22, map23=map23, icons21=icons21, icons22=icons22, icons23=icons23, places21=places21, places22=places22, places23=places23, foes21=foes21, bosses21=bosses21, foes22=foes22, bosses22=bosses22, foes23=foes23, maitre=maitre, toasting=toasting, host=host)
 def one(n):
     if ':' in n: act, k = n.split(':'); still(int(act), k)
     else: JOBS[n]()
