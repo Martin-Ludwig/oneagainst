@@ -31,8 +31,8 @@ const (
 	textHoldingOn   = "Undertow: You are holding on to each other."
 	textTryBeard    = "Undertow: Try this costume on, it has a beard."
 	textHemEmpty    = "Undertow: Now I am all alone, please do not go."
-	TextSomeoneHand = "Somebody's Hand"
-	TextSomeoneArm  = "Somebody's Shield"
+	TextSomeoneHand = "Whose hand?"
+	TextSomeoneArm  = "Whose shield?"
 	TextOldCobalt   = "Old Cobalt"
 
 	pullKey  = "pull"  // the player knows what the grass means

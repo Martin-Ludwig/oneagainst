@@ -100,13 +100,10 @@ type Store interface {
 	Aside([]byte) error // keeps data that cannot be read, so that saving does not destroy it
 }
 
-// NextRankXP is the experience needed to leave the current rank. After the first world it
-// stays the same, so that every later act can ask for a rank.
+// NextRankXP is the experience needed to leave the current rank. It soon stays the same, so
+// that every later act can ask for a rank.
 func (p *Profile) NextRankXP() int {
-	if p.Rank >= lastGreenRank {
-		return rankXPLater
-	}
-	return rankXPBase + (p.Rank-1)*rankXPPerRank
+	return min(rankXPBase+(p.Rank-1)*rankXPPerRank, rankXPLater)
 }
 
 func (p *Profile) addXP(xp int) {

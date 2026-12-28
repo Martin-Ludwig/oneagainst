@@ -11,7 +11,8 @@ type Sequel struct {
 	From  string // the spot where the arrival waits
 	Scene Scene  // the arrival
 	Aim   string
-	Done  string // the aim after it
+	Left  string // the aim after it as long as somebody there has a wish, empty if nobody has
+	Done  string // the aim after that
 
 	// Only where whoever lives there asks for something at once, and the end waits for it.
 	Wish string // the aim while the boss is beaten and the wish is not done
