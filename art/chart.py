@@ -12,7 +12,7 @@ Writes assets/chart.png and chartart.go. Like on the maps a pixel is two of the 
 import os, sys
 import numpy as np
 from PIL import Image
-import build, map as green, map_august as august, map_bay as bay_map, map_depot as depot, map_even as evenly, map_dusk as dusk, map_guffaw as fair, map_low as low, map_post as office, map_rounds as rounds, map_smooth as smooth, map_yard as casting, map_yesterday as cards, ship
+import build, map as green, map_august as august, map_bay as bay_map, map_depot as depot, map_even as evenly, map_dusk as dusk, map_guffaw as fair, map_low as low, map_peak as peak, map_post as office, map_rounds as rounds, map_smooth as smooth, map_yard as casting, map_yesterday as cards, ship
 from raster import SUN, Canvas, crag, hexc, rot
 from scene import noise
 
@@ -291,6 +291,18 @@ def road(over=False):
     return a
 
 
+def hushed(over=False):
+    """One mountain on a ball of snow, so steep that it looks over the rim, with a single light high up on it. over: afterwards there are lanterns all the way down."""
+    s = Ball(34, 173); s.free = True; s.paint(s.on, ('98acdc', 'b4c8ec', 'd4e0f4', 'f0f6fc')); cliff = s.on & (np.abs(s.y - .30 - .10 * np.sin(s.x * 6) - .04 * np.sin(s.x * 21)) < .10 + .03 * np.sin(s.x * 11)); s.paint(cliff, ('34407c', '445498', '6c80bc')); s.edge(~cliff & s.on, 'fcfeff', -1)
+    road = s.on & (np.abs(s.x - .34 * np.sin(s.y * 6.4 + .4) * np.clip(1.1 - s.y, 0, 1)) < .055) & ~cliff & (s.y < .8); s.a[road, :3] = rgb('8494cc') / 255; s.light(.6); e = peak
+    if over:
+        for i, y in enumerate(np.linspace(-.82, .72, 9)):
+            x = .34 * np.sin(y * 6.4 + .4) * min(1.1 - y, 1) + (.10, -.10)[i % 2]; d = np.hypot(s.x - x, s.y - y); m = s.on & (d < .11); s.a[m, :3] = s.a[m, :3] * .5 + rgb('ffc050') / 255 * .5; m = s.on & (d < .045); s.a[m, :3] = rgb('fff4c0') / 255
+    s.put(e, lambda: e.summit(over), .02, .96, .66); s.put(e, lambda: e.hut_(over), -.66, .72, .52); s.put(e, lambda: e.hut_(over, 20), .74, .64, .52); s.put(e, e.bells_, -.98, -.10, .52); s.put(e, e.small_bell, .97, -.12, .50)
+    for i, (x, y) in enumerate(((-.92, .32), (.95, .24), (-.62, -.78), (.66, -.76), (-.88, -.46), (.90, -.44), (.04, -.99))): s.put(e, lambda i=i: e.fir(i, .8), x, y, .56)
+    return s.finish('d8e4fc')
+
+
 def yard(over=False):
     """A round yard with a wall, a furnace that one sees from afar, and seven hollows in the sand. over: afterwards, with flowers in five of them."""
     s = Ball(34, 157); s.free = True; s.paint(s.on, ('8c7c7c', 'a4948c', 'bcac9c', 'd0c4ac') if not over else ('749468', '8cac74', 'accc88', 'ccdca0')); e = np.hypot(s.x / .88, (s.y - .16) / .72); m = s.on & (e < 1); s.paint(m, ('c4a484', 'd8bc98', 'ecd4b0', 'fce8cc')); m = s.on & (np.abs(e - 1) < .08); s.a[m, :3] = rgb('5c343c') / 255; m = s.on & (np.abs(e - 1.0) < .045); s.a[m, :3] = rgb('bc8064') / 255
@@ -321,7 +333,7 @@ def s_put(s, im, ox, oy, x, y):
         if 0 <= Y + v < s.a.shape[0] and 0 <= X + u < s.a.shape[1]: s.a[Y + v, X + u] = (*(im[v, u, :3] / 255.), 1)
 
 
-PLANETS = dict(yard=yard, yard_1=lambda: yard(True), ships=flotilla, ships_1=lambda: flotilla(True), smooth=road, smooth_1=lambda: road(True), evenfield=halves, evenfield_1=lambda: halves(True), yesterday=postcards, yesterday_1=lambda: postcards(True), post=envelope, guffaw=guffaw, bay=two_skies, august=whitecap, rounds=parcel, depot=the_depot, green=green_world, dusk=long_dusk, low=low_tide)
+PLANETS = dict(hushmount=hushed, hushmount_1=lambda: hushed(True), yard=yard, yard_1=lambda: yard(True), ships=flotilla, ships_1=lambda: flotilla(True), smooth=road, smooth_1=lambda: road(True), evenfield=halves, evenfield_1=lambda: halves(True), yesterday=postcards, yesterday_1=lambda: postcards(True), post=envelope, guffaw=guffaw, bay=two_skies, august=whitecap, rounds=parcel, depot=the_depot, green=green_world, dusk=long_dusk, low=low_tide)
 
 
 # ---- what nobody knows yet, and everything small

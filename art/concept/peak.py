@@ -137,8 +137,39 @@ def lies():
     import story; s = sugar.two(story.place('slope', rays=.35), him=tau(), her=riva()); s.sprite(*of('rescuer', 'cover', 3), 236, 300, 2, shadow=.3); s.a = s.a.astype(np.float32); t = sugar.two(story.place('ridge', rays=.35), him=tau(), her=riva(), foe=of('auntwinter', 'shake', 2)); t.sprite(*of('latch', 'stuck', 1), 318, 240, 1); t.a = t.a.astype(np.float32); sheet_of([s, t], 'retter-und-latch')
 
 
+SKILLS = (('slope_axe', 0, 'Ice Axe'), ('slope_axe', 1, 'Goes In'), ('slope_barrel', 0, 'Little Barrel'), ('slope_shake', 0, 'Shake It Up'), ('slope_breath', 0, 'Held Breath'), ('cable_mitten', 0, 'Big Mitten'), ('cable_card', 0, 'Punched Card'), ('cable_cabin', 0, 'Cabin Drop'), ('cable_line', 0, 'Safety Line'), ('huts_stool', 0, 'Warm Stool'), ('huts_boots', 0, 'Boots Off'), ('huts_slide', 0, 'Small Slide'), ('huts_light', 0, 'Light on Top'))
+STONES = {'chalcedony': gear.ramp('142448', '24407c', '3c68b0', '6c9cd8', 'a8ccf0'), 'angelite': gear.ramp('34607c', '5c94b4', '80b8d4', 'a4d4e8', 'c8ecf8'), 'iolite': gear.ramp('18143c', '2c2468', '4c409c', '7c70cc', 'b8b0f0')}
+def blank(w, h): s = Stage(w, h); s.a = np.zeros_like(s.a, dtype=np.float32) + hx('3c3454'); return s
+def lay(s, im, x, y, k): s.paint(np.kron(np.asarray(im).astype(np.float32) / 255, np.ones((k, k, 1), np.float32)), x, y); s.a = s.a.astype(np.float32)
+def label(s, t, x, y): s.text(t, x, y, 'f0dcc8', 2, None, True)
+
+
+def world():
+    """The map before the finale and after it, and the planet on the star chart."""
+    import map_peak as m, chart; s = blank(1280, 830); [lay(s, np.dstack([np.clip(a, 0, 1) * 255, np.full(a.shape[:2], 255.)]), 640 * i, 0, 2) for i, a in enumerate((m.paint(True, 1), m.paint(True, 3, True)))]
+    for i, (n, t) in enumerate((('hushmount', 'before'), ('hushmount_1', 'afterwards'))): im = chart.PLANETS[n](); lay(s, im, 250 + 420 * i, 410, 3); label(s, t, 250 + 420 * i + im.shape[1] * 3 // 2, 800)
+    s.save(f'{OUT}/karte-und-planet.png', 2)
+
+
+def small():
+    """The lids, the stones, and what one finds."""
+    import tin; gear.MATS |= {k: (v, .1 if k == 'chalcedony' else .3) for k, v in STONES.items()}; s = blank(1900, 580); yy, xx = np.mgrid[0:24, 0:24]
+    for i, (n, t) in enumerate((('slope', 'Quiet Slope'), ('cable', 'The Last Gondola'), ('huts', 'Three Huts'))): im = Image.fromarray(tin.lid(n)); lay(s, im.resize((im.width * 2, im.height * 2), 0), 10 + 630 * i, 10, 1); label(s, t, 320 + 630 * i, 290)
+    for i, (n, t) in enumerate((('chalcedony', 'Chalcedony'), ('angelite', 'Angelite'), ('iolite', 'Iolite'))):
+        for q, x, y, k in ((gear.cut(n).copy(), 0, 0, 8), (gear.raw(n).copy(), 210, 90, 4)):
+            m = (q[..., 3] > 0) & (q[..., :3].astype(int).sum(-1) > 130)
+            if n == 'chalcedony': v = m & (np.abs(np.sin((yy + 1.6 * np.sin(xx / 3)) * .9)) > .94); q[v, :3] = (q[v, :3] * .84 + 24).astype(np.uint8)                       # bands, and no glint
+            if n == 'iolite': v = m & (np.abs(xx + yy - 26) < 2.6); q[v, :3] = (q[v, :3] * .3 + np.array([250, 206, 90]) * .7).astype(np.uint8)                              # turned round it is yellow
+            lay(s, q, 60 + 630 * i + x, 340 + y, k)
+        label(s, t, 210 + 630 * i, 560)
+    s.save(f'{OUT}/dosen-und-steine.png', 1)
+
+
+def icons(): [sugar.round_icons(__import__('skillicons_peak').PAINT, S, f'{OUT}/skills-{i + 1}.png') for i, S in enumerate((SKILLS[:7], SKILLS[7:]))]
+
+
 BOSSES = (('The Rescuer', 'rescuer'), ('The Sentry', 'sentry'), ('Letterbox', 'doorbox'), ('Aunt Winter', 'auntwinter'), ('Colonel Latch', 'latch'))
-JOBS = {f.__name__: f for f in (foes, shapes, rescuer, sentry, aunt, box, latch, places, finale, more, fights1, fights2, fights3, fights4, clothes, lies)}
+JOBS = {f.__name__: f for f in (foes, shapes, rescuer, sentry, aunt, box, latch, places, finale, more, fights1, fights2, fights3, fights4, clothes, lies, icons, world, small)}
 
 
 def run(n): JOBS[n](); return n
