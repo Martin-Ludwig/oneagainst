@@ -76,7 +76,8 @@ func TestTheEndWaitsForBoth(t *testing.T) {
 			tap(t, g, TextLodger)
 			a := g.Screen.(*Neighbors)
 			a.answer() // paid
-			a.answer() // and thanked
+			wait(g, slideAfter+frame)
+			g.Update(Input{Back: true}, 0) // and thanked
 		}
 		first, second := win, serve
 		if last == "boss" {
@@ -226,16 +227,7 @@ func TestTheHouseIsCaught(t *testing.T) {
 	}
 }
 
-func TestHouseLinesFit(t *testing.T) {
-	for _, s := range []Scene{houseArrival, houseEnd} {
-		for _, slide := range s.Slides {
-			for _, l := range slide.Lines {
-				if len(l) > 53 {
-					t.Errorf("%s: %q has %d characters", slide.Key, l, len(l))
-				}
-			}
-		}
-	}
+func TestTheGuideKnowsTheHouse(t *testing.T) {
 	p := &atTheHouse().Profile
 	knows := func() bool {
 		return slices.ContainsFunc(p.guideLater(), func(e Entry) bool { return e.Key == guideFloors.Key })

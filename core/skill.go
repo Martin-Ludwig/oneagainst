@@ -1,6 +1,7 @@
 package core
 
 import (
+	"fmt"
 	"slices"
 	"time"
 )
@@ -90,8 +91,8 @@ type Link struct {
 }
 
 // Follow is what a move leaves behind for the next move of another skill, which
-// does these effects on top of its own. The next move uses it up even if it does
-// not fit. The skill itself only renews it, so that nobody has to repeat it.
+// does these effects on top of its own. The next skill uses it up even if it does
+// not fit, the basic attack leaves it alone. The skill itself only renews it, so that nobody has to repeat it.
 type Follow struct {
 	On      string
 	If      *Condition // nil if there is none
@@ -101,8 +102,8 @@ type Follow struct {
 
 // The moves that a follow-up can wait for.
 const (
-	byAny  = "any"
-	byHit  = "hit"  // one that deals damage
+	byAny  = "any"  // every skill but the basic attack
+	byHit  = "hit"  // a skill that deals damage
 	byAuto = "auto" // the basic attack
 	byHeal = "heal" // the healing skill
 )
@@ -211,19 +212,34 @@ func (s *Skill) link() {
 	}
 }
 
+// Energy is what all stages of s give together, or cost if it is below 0.
+func (s *Skill) Energy() int {
+	n := 0
+	for i := range s.Stages {
+		n += s.Stages[i].Energy
+	}
+	return n
+}
+
+// Loads is how long all stages of s take the player together.
+func (s *Skill) Loads() time.Duration {
+	var all time.Duration
+	for i := range s.Stages {
+		all += s.Stages[i].Time
+	}
+	return paced(all, heroPace)
+}
+
+// Rests is how long the cooldown of s takes the player.
+func (s *Skill) Rests() time.Duration { return paced(s.Cooldown, heroPace) }
+
 // Instant reports whether s works at once, while the own bar goes on charging.
 func (s *Skill) Instant() bool {
 	return s.Stages[0].Time == 0
 }
 
 // cost is the energy needed to play the whole combo from its start.
-func (s *Skill) cost() int {
-	sum := 0
-	for _, m := range s.Stages {
-		sum += m.Energy
-	}
-	return max(-sum, 0)
-}
+func (s *Skill) cost() int { return max(-s.Energy(), 0) }
 
 // Interrupts reports whether m throws away what the foe is charging.
 func (m *Move) Interrupts() bool {
@@ -272,15 +288,27 @@ func (m *Move) Hits() bool {
 	return slices.ContainsFunc(m.Effects, func(e Effect) bool { return e.Do == doDamage })
 }
 
-// suits reports whether m is the kind of move that l waits for.
+// suits reports whether m is the kind of move that l waits for. The basic attack only
+// takes what is meant for it: which skill comes next is the choice of whoever fights.
 func (l *Follow) suits(m *Move) bool {
+	basic := m.Skill.Slot == Auto
 	switch l.On {
+	case byAuto:
+		return basic
+	case byHeal:
+		return m.Skill.Slot == Heal
 	case byHit:
-		return m.Hits()
-	case byAuto, byHeal:
-		return m.Skill.Slot == l.On
+		return !basic && m.Hits()
 	}
-	return true
+	return !basic
+}
+
+// Says tells the player what l does and what it waits for.
+func (l *Follow) Says() string {
+	if l.On == byAuto {
+		return fmt.Sprintf(TextFollowBasic, l.Text)
+	}
+	return fmt.Sprintf(TextFollow, l.Text)
 }
 
 // Gives reports whether m puts the status on someone.
@@ -309,6 +337,7 @@ type Chain struct {
 	Rests    bool          // it cannot be used for now, see Rush
 	Free     bool          // the next use costs nothing
 	uses     int           // moves that took effect
+	pace     int           // of the fighter
 
 	// Only for display.
 	Refused  time.Duration // time left to show that it could not be used
@@ -330,7 +359,7 @@ func (c *Chain) Next() *Move {
 
 // Remaining is the share of time left to continue an open combo, from 1 to 0.
 func (c *Chain) Remaining() float32 {
-	return float32(c.left) / float32(chainWindow)
+	return float32(c.left) / float32(paced(chainWindow, c.pace))
 }
 
 // turnOn starts the lasting power. Using the skill again adds nothing to it, so
@@ -341,7 +370,7 @@ func (c *Chain) turnOn() {
 	}
 	c.On, c.onRest = true, 0
 	if c.Skill.Lasting.Trigger == onInterval {
-		c.onRest = c.Skill.Lasting.Seconds
+		c.onRest = paced(c.Skill.Lasting.Seconds, c.pace)
 	}
 }
 
@@ -350,9 +379,9 @@ func (c *Chain) step() {
 	switch {
 	case c.Stage < len(c.Skill.Stages)-1:
 		c.Stage++
-		c.left = chainWindow
+		c.left = paced(chainWindow, c.pace)
 	case c.Skill.Hold:
-		c.left = chainWindow
+		c.left = paced(chainWindow, c.pace)
 	default:
 		c.close()
 	}
@@ -360,8 +389,11 @@ func (c *Chain) step() {
 
 // close ends the combo. Only then the cooldown starts.
 func (c *Chain) close() {
-	c.Stage, c.left, c.Cooldown = 0, 0, c.Skill.Cooldown
+	c.Stage, c.left, c.Cooldown = 0, 0, c.Rest()
 }
+
+// Rest is how long the cooldown of the skill takes.
+func (c *Chain) Rest() time.Duration { return paced(c.Skill.Cooldown, c.pace) }
 
 // advance lets time pass. An open combo does not run out while its next move
 // is charging.
@@ -386,5 +418,5 @@ func (c *Chain) recover(dt time.Duration) {
 }
 
 func (c *Chain) speedUp(seconds int) {
-	c.Cooldown = max(c.Cooldown-time.Duration(seconds)*time.Second, 0)
+	c.Cooldown = max(c.Cooldown-paced(time.Duration(seconds)*time.Second, c.pace), 0)
 }

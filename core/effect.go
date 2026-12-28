@@ -30,7 +30,7 @@ func (f *Fighter) holds(c Condition, foe *Fighter, early bool) bool {
 	case isHPBelow:
 		return who.HP*100 < who.MaxHP*c.Percent
 	case isFoeBigMove:
-		return foe.LoadsBig()
+		return foe.Swings() // nobody is caught by a basic attack that goes on by itself
 	case isEarly:
 		return early
 	case isEnergy:
@@ -45,13 +45,15 @@ func (f *Fighter) read(m *Move, foe *Fighter, early bool) []todo {
 	var list []todo
 	add := func(effects []Effect) {
 		for _, e := range effects {
-			t := todo{Effect: e}
+			t := f.todo(e)
 			if e.Per != nil {
 				who := f
 				if e.Per.Who == byFoe {
 					who = foe
 				}
-				t.more = e.Per.Amount * who.Has(e.Per.Status)
+				if t.more = e.Per.Amount * who.Has(e.Per.Status); e.Per.Status != Shield { // that has grown already
+					t.more = f.might(t.more)
+				}
 			}
 			list = append(list, t)
 		}
@@ -82,7 +84,7 @@ func (f *Fighter) follows(from, m *Move, foe *Fighter, early bool) bool {
 		(from.Follow.If == nil || f.holds(*from.Follow.If, foe, early))
 }
 
-// leave keeps the follow-up of m for the next move. The one that was waiting is
+// leave keeps the follow-up of m for the next skill. The one that was waiting is
 // used up by now, or renewed. A miss changes nothing.
 func (f *Fighter) leave(m *Move, missed bool) {
 	switch {
@@ -98,18 +100,22 @@ func (f *Fighter) leave(m *Move, missed bool) {
 func (f *Fighter) land(i int, foe *Fighter, early bool) {
 	chain := &f.Chains[i]
 	m := chain.Next()
+	chosen := !f.Tireless || i > 0 || early // and not only the basic attack that goes on by itself
 	list, factor := f.read(m, foe, early), f.factor(foe)*f.force(m)
 	low := f.low()
 	if m.Big && low {
 		factor = factor * (100 + tideHeavy) / 100
 	}
-	repeated := f.repeats(*chain)
-	chain.repeated, f.before = repeated, m.Skill
-	share := f.stamped(m, repeated)
+	repeated, share := false, 100
+	if !f.Tireless || i > 0 { // the rules on the floor are for what one chooses to do
+		repeated = f.repeats(*chain)
+		chain.repeated, f.before = repeated, m.Skill
+		share = f.stamped(m, repeated)
+	}
 	factor = factor * float64(share) / 100
 	praise := f.praised(m)
 	factor = factor * float64(100+praise) / 100
-	l := Landing{Move: m, Early: early, Heavy: m.Big && low, Share: share, Parries: early && f.parry(foe)}
+	l := Landing{Move: m, Hers: f.Hers(m), Early: early, Heavy: m.Big && low, Share: share, Parries: early && f.parry(foe)}
 	if f.follows(f.Waiting, m, foe, early) {
 		l.Followed = f.Waiting
 	}
@@ -149,6 +155,9 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 			damage := int(float64(t.Amount*max(t.Hits, 1)+t.more)*factor + 0.5)
 			l.Damage += damage
 			whole := foe.layers()
+			if foe.Sand != nil {
+				foe.Sand.passed = !chosen
+			}
 			l.Blocked += foe.hurt(damage, max(t.Hits, 1))
 			f.Deeds.Torn += whole - foe.layers()
 		case doInterrupt:
@@ -184,7 +193,9 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 	if l.Missed {
 		l.Followed, l.Linked = nil, noStatus
 	}
-	f.leave(m, l.Missed)
+	if m.Skill.Slot != Auto || l.Followed != nil { // the basic attack wastes nothing that waits for a skill
+		f.leave(m, l.Missed)
+	}
 	if !l.Missed {
 		l.TurnedOn = !chain.On && m.Skill.Lasting != nil
 		chain.turnOn()
@@ -198,6 +209,7 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 	chain.Free = chain.Free && begun
 	f.begun = f.begun && !begun
 	f.Last = l
+	f.takeTurns(i, m)
 	f.sparkle(i, foe, l.Missed)
 	if f.Oven != nil && m.Skill.Vents {
 		f.Oven.vent()
@@ -209,11 +221,11 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 	d := &f.Deeds
 	d.Hardest = max(d.Hardest, l.Damage)
 	if !l.Missed {
-		d.Landed++
-		f.cued()
-		d.Cooled += one(foe.Oven.cool(m))
-		foe.Ears.hear(m, l.Damage, healed, shielded)
-		if i > 0 || early || !f.Tireless { // the player did it, not the basic attack by itself
+		if chosen {
+			d.Landed++
+			f.cued()
+			d.Cooled += one(foe.Oven.cool(m))
+			foe.Ears.hear(m, l.Damage, healed, shielded)
 			foe.Asking.hear(m)
 			foe.Trail.feel()
 		}
@@ -227,16 +239,20 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 		foe.Hedge.feel(m, l.Damage)
 		foe.Sweater.feel(m, l.Damage, broke && foe.Lost.Move.Big)
 		foe.Votes.feel(m, early, l.Damage, foe.Voting() || broke && foe.Lost.Move.Skill == motionCarried)
-		foe.Nodder.hear(i, begun)
+		if !f.Tireless || i > 0 {
+			foe.Nodder.hear(i, begun)
+		}
 		d.Costly += one(m.Energy < 0)
 		if aims {
-			f.touched(m, foe)
+			if chosen {
+				f.touched(m, foe)
+			}
 			foe.Temper.feel(m, early, l.Damage)
 		}
 		if early {
 			d.Clean++
 		}
-		if hit && foe.Barrel != nil && foe.Barrel.Aloft > 0 {
+		if chosen && hit && foe.Barrel != nil && foe.Barrel.Aloft > 0 {
 			d.Aloft++
 		}
 	}
@@ -260,7 +276,8 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 	if l.Bounced {
 		d.Bounced++
 	}
-	if m.Big && !l.Missed {
+	big := chosen && m.Big && !l.Missed
+	if big {
 		d.Big++
 		if slowed && l.Damage > 0 && !foe.Alive() {
 			d.Cold++
@@ -269,14 +286,14 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 	if early && f.high() {
 		d.Light++
 	}
-	if low && l.Damage > 0 {
+	if chosen && low && l.Damage > 0 {
 		d.Knocks++
 		if m.Big {
 			d.Heavy++
 			d.Knocks += bigKnock - 1
 		}
 	}
-	for _, loud := range [...]bool{early, broke, m.Big && !l.Missed, l.Followed != nil} {
+	for _, loud := range [...]bool{early, broke, big, chosen && l.Followed != nil} {
 		if loud {
 			d.Loud++
 		}
@@ -300,7 +317,7 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 	}
 	if f.Has(Hex) > 0 && foe.Alive() {
 		f.use(Hex)
-		f.lose(foe.powered(statusRules[Hex].amount), Hex)
+		f.lose(foe.powered(foe.might(statusRules[Hex].amount)), Hex)
 	}
 }
 
@@ -374,9 +391,11 @@ func (f *Fighter) trigger(when string, foe *Fighter) {
 			if p == nil || p.Trigger != when || *rest > 0 || !f.allows(p, foe) {
 				return
 			}
-			*rest, c.Fired = p.Seconds, firedShown
+			*rest, c.Fired = f.takes(p.Seconds), firedShown
 			for _, e := range p.Effects {
-				f.do(todo{Effect: e, passive: true}, foe)
+				t := f.todo(e)
+				t.passive = true
+				f.do(t, foe)
 			}
 		}
 		work(c.Skill.Passive, &c.rest)

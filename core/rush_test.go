@@ -162,10 +162,10 @@ func TestRushRules(t *testing.T) {
 	r.Hero.HP = 50
 	r.Hero.Deeds.Perfects = 2
 	g.Update(Input{}, frame)
-	if r.Hero.HP != 58 {
+	if r.Hero.HP != 66 {
 		t.Errorf("two perfects heal to %d HP", r.Hero.HP)
 	}
-	if r = fight(); r.Hero.HP != 58 {
+	if r = fight(); r.Hero.HP != 66 {
 		t.Errorf("%d HP after the first boss", r.Hero.HP)
 	}
 

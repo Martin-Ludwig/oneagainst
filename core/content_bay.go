@@ -12,7 +12,7 @@ import (
 const (
 	PaintWet   = 4 * time.Second
 	paintHeals = 8 // a second
-	rubHeals   = 2 // the hero, for every move that lands on wet paint
+	rubHeals   = 8 // the hero, for every move that lands on wet paint
 
 	FlagDown  = 4 * time.Second
 	flagHeals = 4   // a second
@@ -25,7 +25,7 @@ const (
 	lineRises = 2 // trips to the beach until the painter gets higher
 
 	textWatchSleeves = "Painter: I paint myself now, so watch your sleeves."
-	textOneLeg       = "Flag Bearer: To this leg, my only one for years."
+	textOneLeg       = "Flag Bearer: To this leg, I have stood on it for years."
 )
 
 // textSmaller is said each time he shrinks.
@@ -99,15 +99,17 @@ var bayAreas = []Area{
 		Supplies: 9, Stages: 10, Gold: 32, Opening: shoreOpening, Guests: []EnemyKind{
 			kindOf("basic", "blue_hopper").strong(36), kindOf("storm", "weathercock").strong(36),
 		}, Words: []string{
-			"The Lighthouse Painter: I paint this tower in Almost, my own colour.",
-			"Tau: We're bringing back the real blue.",
-			"The Lighthouse Painter: Then nobody needs my colour anymore.",
+			"The Lighthouse Painter: Mind the ladder. I paint this tower in Almost, my own colour, every spring.",
+			"Tau: It's beautiful. We've brought back the real blue.",
+			"The Lighthouse Painter: I know. I used to paint the sea, blue on blue, and nobody looked twice.",
+			"The Lighthouse Painter: Then the blue was gone, and they all came to me to ask what it had looked like.",
+			"The Lighthouse Painter: If the real one's back, nobody needs mine anymore.",
 			"Riva: The town can still decide.",
 			"The Lighthouse Painter: Not while I can hold a brush.",
 		}, Challenges: []Challenge{
 			{"boss", Goal{"Beat the Painter", (*Run).won, noStatus}},
-			{"dry", rubPaint(7, "Painter")},
-			{"perfects", perfectsInARow(12)},
+			{"dry", rubPaint(4, "Painter")},
+			{"perfects", perfectsInARow(8)},
 			{"healthy", winHealthy(90)},
 			{"time", winWithin(65 * time.Second)},
 		}},
@@ -115,17 +117,20 @@ var bayAreas = []Area{
 		Supplies: 9, Stages: 10, Gold: 33, Opening: paintOpening, Guests: []EnemyKind{
 			raincoat.strong(35), kindOf("neon", "patchwork").strong(35), kindOf("basic", "gnome").strong(35),
 		}, Words: []string{
-			"The Flag Bearer: To my pink, lost with the blue.",
+			"The Flag Bearer: I drink to my pink feathers. I lost the colour on the same morning as the blue.",
 			"Tau: Then be glad, it's back.",
+			"The Flag Bearer: When I came to this town, I was as grey as a dishcloth.",
+			"The Flag Bearer: Nobody asked me why. They let me hold their flag. If the blue wins, they won't need it.",
 			"Riva: Would you give your scarf back, Tau?",
-			"The Flag Bearer: To this flag, it took me in grey.",
-			"The Flag Bearer: To you, if you get this flag down.",
+			"Tau: No.",
+			"The Flag Bearer: You see? And I won't give up this flag.",
+			"The Flag Bearer: But I'll drink to you, if you get it down.",
 		}, Challenges: []Challenge{
 			{"boss", beatBoss("Flag Bearer")},
 			{"flag", lowerFlag(4)},
-			{"perfects", perfectsInARow(14)},
+			{"perfects", perfectsInARow(9)},
 			{"unhurt", unhurtFight()},
-			{"stops", stopBigMoves(5)},
+			{"stops", stopBigMoves(4)},
 		}},
 }
 
@@ -150,17 +155,18 @@ var twoSkies = Area{
 	After: "paint", Quest: "fence", Stages: 1, Gold: 12, Duel: true,
 	Won: "The bay is calm", Lost: "Old Blue: I am sorry, I am very wide.",
 	Words: []string{
-		"Old Blue: Sorry, I was the sky, may I come in?",
+		"Old Blue: Sorry. I was the sky. May I come in?",
 		"Riva: They've made themselves a new one.",
-		"Old Blue: I only want to go home.",
+		"Old Blue: I can see that. It is very nice. Is it warm? Sorry, I only want to go home.",
 		"Tau: You're washing their houses away.",
+		"Old Blue: I am? Oh dear. I have been folded up in a box, and I thought, when I get out, I shall stretch.",
 		"Old Blue: Sorry, how does one get smaller?",
 	},
 	Challenges: []Challenge{
 		{bossKey, Goal{"Calm Old Blue down", (*Run).won, noStatus}},
-		{"waves", catchWaves(4, "Old Blue")},
+		{"waves", catchWaves(3, "Old Blue")},
 		{"noheal", winWithoutHealing()},
-		{"healthy", winHealthy(95)},
+		{"healthy", perfectsInARow(5)}, // the key is older than the goal
 		{"time", winWithin(24 * time.Second)},
 	},
 }
@@ -195,18 +201,21 @@ var bayNights = map[string][]Night{
 
 // bayTale is told on the steps of the town.
 var bayTale = Tale{
-	{"ripples", "Mayor", "Find out whether our waves are still there.", beatFoes(20, "shore"), Reward{Gold: 320, Supplies: 5}, "We counted twelve waves, all say good morning."},
-	{"fence", "Mayor", "We need the fence done before the paint dries.", collectPoints(300, "paint"), Reward{Gold: 340, Supplies: 5}, "Still wet, but we voted that it's finished."},
+	{"ripples", "Mayor", "Find out whether our waves are still there.", beatFoes(20, "shore"), Reward{Gold: 320, Supplies: 5}, []string{
+		"Mayor: Find out whether our waves are still there. We folded them ourselves, one per household.",
+		"Mayor: Mine's the third from the left. It isn't very good.",
+	}, []string{"Mayor: So all twelve waves are still there. Even mine."}},
+	{"fence", "Mayor", "We need the fence done before the paint dries.", collectPoints(90, "paint"), Reward{Gold: 340, Supplies: 5}, []string{"Mayor: We need the fence done before the paint dries. It's taken eleven meetings to agree on a height."}, []string{"Mayor: The paint's still wet, but we voted nine to four that the fence is finished."}},
 }
 
 // baySpots lie around the steps, from where every road begins.
 var baySpots = []Spot{
 	{Key: "quay", Name: "Tiebreaker", At: Point{88, 316}},
 	{Key: "townsteps", Name: "Town Steps", At: Point{300, 244}, Way: []Point{{168, 284}, {232, 272}}, Host: true, Lines: []string{"Mayor: Mind the paint, it's always a little wet."}, News: []Hearsay{
-		{"shore", "Mayor: We asked around, you have steady hands."},
-		{"paint", "Mayor: The flag waved, so we all waved back."},
-		{"skies", "Mayor: On blue mornings I need a second coffee."},
-		{"closing", "Flag Bearer: To two feathers now, but quietly."},
+		{"shore", []string{"Mayor: We asked around, you have steady hands."}},
+		{"paint", []string{"Mayor: The flag waved, so we all waved back."}},
+		{"skies", []string{"Mayor: On blue mornings I need a second coffee."}},
+		{"closing", []string{"Flag Bearer: To two feathers now, but quietly."}},
 	}},
 	{Key: "paintline", Name: "Paint line", At: Point{212, 156}, Stop: &Stop{
 		Before: "shore", At: Point{132, 168}, Touch: Point{114, 174}, Supplies: 4,
@@ -225,7 +234,7 @@ var baySpots = []Spot{
 	{Key: "beachtowel", Name: "Beach towel", From: "townsteps", At: Point{328, 278}, Stop: &Stop{
 		Before: "skies", At: Point{272, 316}, Touch: Point{270, 320}, Supplies: 5,
 		Hint:  "Somebody swims very fast",
-		Text:  "Swimmer: Looked for blue! Found only wet!",
+		Text:  "Swimmer: I looked for blue! I only found wet!",
 		Later: "Swimmer: I swam through the new blue! It tickles!", When: since("skies"),
 	}},
 	{Key: "skies", At: Point{356, 332}, Way: []Point{{344, 300}}},
@@ -243,45 +252,113 @@ var bayAchievements = []Achievement{
 
 var bayFinds = []Part{
 	{Key: "sketchbook", Area: "shore", Name: "Sketchbook", Clue: "In the sketchbook: I forget a little more each year.",
-		Speaker: "The Lighthouse Painter", Line: "Ask the town first, I would say in green."},
+		Lines: []string{
+			"The Lighthouse Painter: Ask the town first, I would say in green.",
+			"Tau: Could I look through your sketchbook?",
+			"The Lighthouse Painter: The first pages are quite blue. I forgot a little more each year, and they got better.",
+		}},
 	{Key: "feather", Area: "paint", Name: "Grey feather", Clue: "Flag Bearer: This was pink once.",
-		Speaker: "The Flag Bearer", Line: "To the Mayor, whom you should ask nicely."},
+		Lines: []string{
+			"The Flag Bearer: To the Mayor, whom you should ask nicely.",
+			"Riva: You could write a toast down now and then. You must be hoarse.",
+			"The Flag Bearer: To throat sweets.",
+		}},
 }
 
 // The openings say who waits there and what the two want from them.
 var (
 	shoreOpening = Scene{Key: "drips", Slides: []Slide{
-		{Key: "drips", Lines: []string{"Drip: Please do not make me fall.", "Tau: We only want to get to the lighthouse."}},
+		{Key: "drips", Lines: []string{
+			"Drip: Please do not make me fall. I have been hanging here since the second coat.",
+			"Tau: We only want to get to the lighthouse.",
+			"Drip: Then walk softly. Everything here is still a little wet.",
+		}},
 	}}
 	paintOpening = Scene{Key: "matching", Slides: []Slide{
-		{Key: "matching", Lines: []string{"Patchwork: I only came for the day, years ago.", "Riva: You match the houses."}},
+		{Key: "matching", Lines: []string{
+			"Patchwork: I only came for the day, years ago.",
+			"Riva: You match the houses.",
+			"Patchwork: I do. That's why I never left.",
+		}},
 	}}
 )
 
 var (
 	bayArrival = Scene{Key: "bay", Slides: []Slide{
-		{Key: "cracks", Lines: []string{"Ship: This crate holds the colour blue.", "Ship: This coast lost it in Case 150."}},
-		{Key: "papersea", Lines: []string{"Tau: They have had no sky since then.", "Riva: This time we ask before we open it."}},
-		{Key: "almost", Lines: []string{"Mayor: We made a colour, we voted, it's Almost.", "Mayor: Our sky is Almost, and we're fond of it."}},
-		{Key: "handlid", Lines: []string{"Tau: Would you like to have your blue back?", "Mayor: I'll have to ask the painter and the flag."}},
-		{Key: "guards", Lines: []string{"Mayor: They guard our colour and will fight for it.", "Riva: Then let's hear what they say."}},
+		{Key: "cracks", Lines: []string{
+			"Ship: This crate holds the colour blue. It comes through the cracks, so I have closed my eyes at that end.",
+			"Ship: This coast lost it in Case 150.",
+		}},
+		{Key: "papersea", Lines: []string{
+			"Tau: They have had no sky since then. And the sea's made of paper.",
+			"Riva: This time we ask before we open it.",
+			"Tau: Yes. I'll sit on the lid.",
+		}},
+		{Key: "almost", Lines: []string{
+			"Mayor: Welcome. Yes, it was a shock. We woke up one day, and there was nothing up there.",
+			"Mayor: We cried for a week. Then everybody brought a pot, and we mixed one, and voted. It's called Almost.",
+			"Tau: It's got a bit of green in it.",
+			"Mayor: And a bit of soup. We're fond of it.",
+		}},
+		{Key: "handlid", Lines: []string{
+			"Tau: Would you like to have your blue back?",
+			"Mayor: It's kind of you to ask. Last time nobody did.",
+			"Mayor: I'll have to ask the painter and the flag.",
+		}},
+		{Key: "guards", Lines: []string{
+			"Mayor: They guard our colour, and they'll fight you for it. Please don't take it personally.",
+			"Riva: Then let's hear what they say.",
+		}},
 	}}
 	// saidNo comes before the first fight on the quay.
 	saidNo = Scene{Key: "saidno", Slides: []Slide{
-		{Key: "saidno", Lines: []string{"Tau: So, would you like to have it back?", "Mayor: No, thank you."}},
-		{Key: "sitdown", Lines: []string{"Tau: Then we'll take it home again.", "Riva: That was a good answer to a no."}},
-		{Key: "postcap", Lines: []string{"Postmaster Snail: It says Marrow Bay, so I open it.", "Emil is gone again."}},
+		{Key: "saidno", Lines: []string{
+			"Tau: So, would you like to have it back?",
+			"Mayor: We've talked about it all night. There was a show of hands.",
+			"Mayor: No, thank you.",
+		}},
+		{Key: "sitdown", Lines: []string{
+			"Tau sits down on the crate.",
+			"Tau: Then we'll take it home again.",
+			"Riva: You took that no very well.",
+		}},
+		{Key: "postcap", Lines: []string{
+			"Postmaster Snail: Marrow Bay. It says Marrow Bay, so I open it.",
+			"Riva: They've just said they don't want it.",
+			"Postmaster Snail: The label does not say that.",
+			"Emil is gone again.",
+		}},
 		{Key: "bluerun", Lines: []string{"Mayor: Hold on to your houses, everybody."}},
 	}}
 	bayEnding = Scene{Key: "twoskies", Slides: []Slide{
-		{Key: "bluelook", Lines: []string{"Painter: So that is what you look like."}},
-		{Key: "skystroke", Lines: []string{"Painter: Mornings can be blue and evenings Almost.", "Old Blue: Mornings are plenty, thank you, sorry."}},
+		{Key: "bluelook", Lines: []string{"Painter: So that is what you look like. I had you a bit wider."}},
+		{Key: "skystroke", Lines: []string{
+			"Painter: Mornings can be blue and evenings Almost.",
+			"Mayor: All in favour?",
+			"Old Blue: Mornings are plenty, thank you, sorry.",
+		}},
 		{Key: "skystroke", Lines: []string{"Mayor: You won our sky and never looked up.", "Tau: I'm looking now."}},
-		{Key: "pinkfeather", Lines: []string{"Flag Bearer: To one pink feather, do not stare."}},
-		{Key: "notepad", Lines: []string{"Postmaster Snail: Refusal noted, delivery follows.", "Riva: Next time, please listen to the no."}},
-		{Key: "railblue", Lines: []string{"Riva: You asked, and you let them say no.", "Tau: I didn't know what to do next."}},
+		{Key: "pinkfeather", Lines: []string{
+			"Flag Bearer: To my first pink feather. Please don't stare.",
+			"Everybody stares.",
+		}},
+		{Key: "notepad", Lines: []string{
+			"Postmaster Snail: Your refusal has been noted. The parcel was delivered anyway.",
+			"Riva: Next time, please listen to the no.",
+			"Postmaster Snail: There is no box for a no.",
+			"Riva: I know. There ought to be.",
+		}},
+		{Key: "railblue", Lines: []string{
+			"Riva: You asked, and you let them say no.",
+			"Tau: And then I just sat there. I didn't know what to do next.",
+		}},
 		{Key: "railalmost", Lines: []string{"Riva: That's what it feels like, yes."}},
-		{Key: "parcelbench", Lines: []string{"Tau: Would you like to have it back?", "Riva: I don't know yet, can I say that?"}},
+		{Key: "parcelbench", Lines: []string{
+			"Your parcel is on the bench between them, still closed.",
+			"Tau: Would you like to have it back?",
+			"Riva: I don't know yet, can I say that?",
+			"Tau: You can say that as long as you like.",
+		}},
 		{Key: "case150", Lines: []string{"Case 150, one blue.", "Returned, mornings only."}},
 	}}
 )
@@ -301,9 +378,20 @@ var bay = World{
 // bayEvenings and bayMornings are what is said on board at the coast.
 var (
 	bayEvenings = []lineOfDay{
-		{Key: "act9_nose", World: "bay", Lines: []string{"Riva: Your nose is a bit Almost, suits you."}, When: func(p *Profile) bool { return p.LostInARow > 0 && !p.beaten("skies") }},
-		{Key: "act9_scarf", World: "bay", Lines: []string{"Tau: What colour is my scarf in this light?", "Riva: Still red, I checked."}},
-		{Key: "act9_cross", World: "bay", Lines: []string{"Emil: They didn't want it, and nobody was cross.", "Riva: Happens more often than you'd think."}, When: since("skies")},
+		{Key: "act9_nose", World: "bay", Lines: []string{"Riva: You've got a bit of Almost on your nose. It suits you."}, When: func(p *Profile) bool { return p.LostInARow > 0 && !p.beaten("skies") }},
+		{Key: "act9_scarf", World: "bay", Lines: []string{
+			"Tau: What colour is my scarf in this light?",
+			"Riva: It's still red, I checked.",
+			"Tau: Do you check often?",
+			"Riva: Every evening. The light here can't be trusted.",
+		}},
+		{Key: "act9_cross", World: "bay", Lines: []string{
+			"Emil: They didn't want it, and nobody was cross.",
+			"Riva: That happens more often than you'd think.",
+			"Emil: Sorry, may I try? I don't want any more soup.",
+			"Tau: All right.",
+			"Emil: Oh, that's wonderful. May I have some more soup?",
+		}, When: since("skies")},
 		{Key: "act9_outside", World: "bay", Lines: []string{"Ship: Good evening, it is Almost outside.", "Tau: Then we should go and look."}, When: since("skies")},
 	}
 	bayMornings = []lineOfDay{

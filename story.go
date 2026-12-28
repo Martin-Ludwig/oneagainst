@@ -33,29 +33,18 @@ func (h *hud) story(s *core.Story, p *core.Profile, view *scene) {
 		}
 	}
 	in := smooth(float32(s.Age) / float32(300*time.Millisecond))
-	y := float32(384)
-	waits := slide.Button != "" || len(slide.Choices) > 0
-	if waits { // it takes the place of the words
-		y = 346
-	}
-	lines := slide.Lines
-	if len(slide.Looks) > 0 { // said above, there are buttons below
-		lines = nil
-	}
-	if len(lines) > 0 { // many pictures are bright where the words stand
-		top := int32(y) - 44
-		rl.DrawRectangleGradientV(0, top, screenWidth, 64, with(ink, 0), with(ink, 0.72*in))
-		rl.DrawRectangle(0, top+64, screenWidth, screenHeight-top-64, with(ink, 0.72*in))
-	}
-	for _, line := range lines {
-		y = h.paragraph(line, 320, y, 2, 0.5, 600, with(ivory, in)) + 8
-	}
-
-	if len(slide.Looks) > 0 {
-		h.looks(s, in)
+	if len(slide.Looks) > 0 { // there are buttons below
+		h.looks(s)
 		return
 	}
-	if waits {
+	asks := s.Asking()
+	if line := s.Saying(); line != "" {
+		letters, all := core.Heard(line, s.Spoken)
+		h.talk(line, letters, all && !asks)
+	} else if !asks {
+		h.mark("onward", 610, 466+3*pulse(0.7), 2, solid, with(ivory, in))
+	}
+	if asks {
 		for i, b := range s.Buttons {
 			if h.keys && i != s.Selected {
 				h.action(b.Label, b.Area, false)
@@ -66,12 +55,8 @@ func (h *hud) story(s *core.Story, p *core.Profile, view *scene) {
 		return
 	}
 	if len(s.Buttons) > 1 {
-		h.text(s.Buttons[1].Label, 580, 28, 2, 0.5, with(ivory, 0.8))
-		if h.keys {
-			h.key("B", 624, 36)
-		}
+		h.skip(in)
 	}
-	h.mark("onward", 610, 466+3*pulse(0.7), 2, solid, with(ivory, in))
 }
 
 // pictureOf names the picture of a slide. Those of towns have their own prefix.

@@ -155,16 +155,16 @@ func TestPoisonAndBleeding(t *testing.T) {
 	}
 }
 
-// The first combo must stay possible: open with poison, and the attack that follows
+// The first combo must stay possible: open with poison, and the kick that follows
 // feels every stack of it.
 func TestFirstCombo(t *testing.T) {
 	hero, foe := duel(startEnergy)
 	const reaction = 150 * time.Millisecond
 	use(hero, foe, poison)
 	pass(hero, foe, reaction)
-	use(hero, foe, attack)
-	if l := hero.Last; l.Damage != 5+3*3 || l.Followed != &poisonSkill.Stages[0] {
-		t.Errorf("last = %+v, want 14 damage with the help of poison", l)
+	use(hero, foe, kick)
+	if l := hero.Last; l.Damage != 3+3*3 || l.Followed != &poisonSkill.Stages[0] {
+		t.Errorf("last = %+v, want 12 damage with the help of poison", l)
 	}
 	pass(hero, foe, reaction)
 	use(hero, foe, attack)
@@ -219,7 +219,7 @@ func TestNormalHitsDoNotInterrupt(t *testing.T) {
 func TestLostMovesAreRemembered(t *testing.T) {
 	hero, foe := newHero(classic), newHero(classic)
 	hero.press(0, &foe)
-	hero.advance(250*time.Millisecond, &foe)
+	hero.advance(500*time.Millisecond, &foe)
 	hero.press(poison, &foe) // much too early
 	if l := hero.Lost; l.Move != &blade.Stages[0] || l.Progress != 0.5 {
 		t.Errorf("lost = %+v, want half a strike", l)

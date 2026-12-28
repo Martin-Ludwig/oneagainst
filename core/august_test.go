@@ -25,12 +25,16 @@ func loads(e *Enemy, id string, takes time.Duration) *Move {
 	return m
 }
 
-// striker makes the first skill of the hero do what m says.
+// shoes is the place of a skill that is pressed, for the basic attack goes on by itself and
+// the rules leave it alone.
+const shoes = 4
+
+// striker makes that skill of the hero do what m says.
 func striker(r *Run, m Move) {
 	s := &Skill{ID: "test", Slot: Free}
 	m.Skill = s
 	s.Stages = []Move{m}
-	r.Hero.Chains[0] = Chain{Skill: s}
+	r.Hero.Chains[shoes] = Chain{Skill: s}
 }
 
 func TestTheHeapFalls(t *testing.T) {
@@ -45,7 +49,7 @@ func TestTheHeapFalls(t *testing.T) {
 		r := started(inWhitecap(), augustAreas[0])
 		striker(r, c.move)
 		loads(&r.Enemy, "shovel_pile", 2400*time.Millisecond)
-		strike(r, 0, false)
+		strike(r, shoes, false)
 		before := r.Enemy.HP
 		r.Enemy.host(&r.Hero)
 		if fell := r.Enemy.Bar.Move == nil; fell != c.fell || (before-r.Enemy.HP == heapHurts) != c.fell {
@@ -64,7 +68,7 @@ func TestWhoStopsABiteGetsIt(t *testing.T) {
 			t.Fatalf("%d carrots after %d", e.Carrots, n)
 		}
 		loads(e, "dealer_carrot", time.Second)
-		strike(r, 0, false)
+		strike(r, shoes, false)
 		e.host(&r.Hero)
 	}
 	if r.Hero.HP != 10+CarrotsAtFirst*carrotHeals || r.Hero.Deeds.Bites != CarrotsAtFirst {
@@ -87,7 +91,7 @@ func TestTheWhistleForbidsNothing(t *testing.T) {
 	hit := func(w Whistle) int {
 		*hero.Whistle = w
 		before := foe.HP
-		strike(r, 0, false)
+		strike(r, shoes, false)
 		return before - foe.HP
 	}
 	theirs, cue, mine := hit(Whistle{}), hit(Whistle{Hero: true}), hit(Whistle{Hero: true, Age: whistleCue})
@@ -106,6 +110,7 @@ func TestTheWhistleForbidsNothing(t *testing.T) {
 func TestAScarfLetsOneHitMiss(t *testing.T) {
 	r := started(inWhitecap(), firstOfAugust)
 	hero, foe := &r.Hero, &r.Enemy
+	hero.Might = 0
 	loads(foe, "nana_knit", 4*time.Second)
 	for i := range knitStitches {
 		foe.Bar.Charged = time.Duration(i+1) * stitchEvery
@@ -122,7 +127,7 @@ func TestAScarfLetsOneHitMiss(t *testing.T) {
 	}
 	striker(r, Move{Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 20}}})
 	for i, missed := range []bool{true, false} {
-		if strike(r, 0, false); hero.Last.Missed != missed {
+		if strike(r, shoes, false); hero.Last.Missed != missed {
 			t.Errorf("hit %d missed: %v", i+1, hero.Last.Missed)
 		}
 	}
@@ -184,15 +189,15 @@ func TestEveryLandedMovePushes(t *testing.T) {
 	_, r := nanaTurns(t)
 	striker(r, Move{Energy: 1, Effects: []Effect{{Do: doGainEnergy, Amount: 1}}})
 	before := r.Lid.Steps
-	strike(r, 0, false)
+	strike(r, shoes, false)
 	r.shut(frame)
-	strike(r, 0, true)
+	strike(r, shoes, true)
 	r.shut(frame)
-	if got := r.Lid.Steps - before; got != 1+2 {
+	if got := r.Lid.Steps - before; got != moveCounts*(1+2) {
 		t.Errorf("%d steps for a plain and a perfect move", got)
 	}
 	r.Lid.Steps, r.Lid.Since = 1, summerPushes-frame
-	r.Hero.Chains[0].Skill.Slot = Free // so that nothing begins by itself
+	r.Hero.Tireless = false // so that nothing begins by itself
 	r.shut(frame)
 	if r.Lid.Steps > 1 || r.Lid.Gusts == 0 {
 		t.Errorf("%d steps after the summer pushed", r.Lid.Steps)

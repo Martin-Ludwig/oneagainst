@@ -316,7 +316,7 @@
   "follows": [
    {
     "id": "hit",
-    "rule": "Ein Zug, der Schaden macht"
+    "rule": "Ein Skill, der Schaden macht, nie der Grundangriff"
    },
    {
     "id": "auto",
@@ -328,7 +328,7 @@
    },
    {
     "id": "any",
-    "rule": "Jeder Zug. Nur für Wirkungen auf einen selbst, damit ein Zug ohne Ziel nicht verfehlen kann"
+    "rule": "Jeder Skill außer dem Grundangriff. Nur für Wirkungen auf einen selbst, damit ein Zug ohne Ziel nicht verfehlen kann"
    }
   ],
   "effects": [
@@ -6397,7 +6397,7 @@
         "amount": 3
        }
       ],
-      "text": "Any move gives 3 energy more."
+      "text": "Any other skill gives 3 energy more."
      },
      "impact": "Die Geister fliegen in den Helden, je Geist eine grüne Zahl.",
      "icon": "A bowl with a small smiling ghost rising from it like steam."
@@ -8311,7 +8311,7 @@
         "amount": 3
        }
       ],
-      "text": "Any move gives 3 energy more."
+      "text": "Any other skill gives 3 energy more."
      },
      "impact": "Alles läuft für einen Moment rückwärts, dann schnellt der Held vor.",
      "icon": "A pocket watch whose hands leave a backwards arrow."
@@ -9847,11 +9847,11 @@
      {
       "do": "apply",
       "status": "shield",
-      "amount": 3,
+      "amount": 2,
       "to": "self"
      }
     ],
-    "text": "Every hit you take gives you Shield 3."
+    "text": "Every hit you take gives you Shield 2."
    },
    "lasting": null,
    "cooldown": 6,
@@ -9885,7 +9885,7 @@
    "set": "forest",
    "name": "Drip",
    "slot": "auto",
-   "text": "Hit for 2 and 1 more for each Poison, then add 1.",
+   "text": "Hit for 2 and 1 more for each Poison, then add 1 Poison.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -10033,7 +10033,7 @@
    "set": "ritual",
    "name": "Full House",
    "slot": "free",
-   "text": "Hit for 8 and 8 more for each Helper, then call 2.",
+   "text": "Hit for 8 and 8 more for each Helper, then call two.",
    "passive": null,
    "lasting": null,
    "cooldown": 7,
@@ -12122,7 +12122,7 @@
       "to": "self"
      }
     ],
-    "text": "An early finish gives Shield 3, once a second."
+    "text": "An early finish gives Shield 3, every 1 second."
    },
    "cooldown": 11,
    "combo": "loop",

@@ -67,9 +67,6 @@ func TestAdditionsAreCaughtUp(t *testing.T) {
 				if !slices.Contains(got, slide.Key) {
 					got = append(got, slide.Key)
 				}
-				if len(slide.Lines) > 2 {
-					t.Errorf("%s: %q has too many lines", name, slide.Key)
-				}
 			}
 			pastStory(t, g)
 		}
@@ -148,7 +145,7 @@ func TestNobodySaysTheSameEveryEvening(t *testing.T) {
 			for range 60 {
 				g.Profile.LostInARow = 0
 				evening, morning := sleep(t, g)
-				if len(evening.Lines) > 2 || len(morning.Lines) > 2 || evening.Key == "" {
+				if evening.Key == "" {
 					t.Errorf("%s: %+v, %+v", w.Name, evening, morning)
 				}
 				line := evening.Lines[0]
@@ -180,11 +177,6 @@ func TestLinesOfTheDayAreSound(t *testing.T) {
 			t.Errorf("%+v", l)
 		}
 		keys[l.Key] = true
-		for _, line := range l.Lines {
-			if len(line) > 54 {
-				t.Errorf("%s: %q is too long", l.Key, line)
-			}
-		}
 	}
 }
 
@@ -295,10 +287,10 @@ func TestGestures(t *testing.T) {
 	}{
 		"nothing": {func(r *Run) {}, true, NoGesture},
 		"healed in need": {func(r *Run) {
-			r.Hero.Last, r.Hero.Hits = Landing{Move: hers}, []Hit{{HP: 9}}
+			r.Hero.Last, r.Hero.Hits = Landing{Move: hers, Hers: true}, []Hit{{HP: 9}}
 		}, true, Thanks},
 		"healed": {func(r *Run) {
-			r.Hero.Last, r.Hero.Hits = Landing{Move: hers}, []Hit{{HP: 9}}
+			r.Hero.Last, r.Hero.Hits = Landing{Move: hers, Hers: true}, []Hit{{HP: 9}}
 		}, false, NoGesture},
 		"shielded":  {func(r *Run) { r.Enemy.Last = Landing{Move: blow, Blocked: 3} }, false, Relief},
 		"hit":       {func(r *Run) { r.Enemy.Last = Landing{Move: blow} }, false, NoGesture},

@@ -177,6 +177,7 @@ func (h *hud) neighbors(g *core.Game, a *core.Neighbors, view *scene) {
 	}
 	h.leave(0.9)
 	p := &g.Profile
+	defer h.chat(&a.Talk)
 	h.text(a.Name(), 84, 24, 4, 0, ivory)
 	h.purse(*p)
 	if a.Sells() {
@@ -184,14 +185,10 @@ func (h *hud) neighbors(g *core.Game, a *core.Neighbors, view *scene) {
 		h.text(fmt.Sprintf(core.TextHave, p.Crumbs), 120, 84, 2, 0, gold)
 	}
 	i := 0
-	if a.Thanks != nil || a.Errand != nil {
+	if a.Errand != nil {
 		b := a.Buttons[i].Area
 		x, y, w, height := float32(b.X), float32(b.Y), float32(b.W), float32(b.H)
-		if a.Thanks != nil {
-			h.thanks(g, a.Thanks, x, y, w, height)
-		} else {
-			h.request(g, a.Errand, true, x, y, w, height)
-		}
+		h.request(g, a.Errand, true, x, y, w, height)
 		i++
 	}
 	if !a.Sells() {

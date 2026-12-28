@@ -2,10 +2,16 @@
 
 SPOILER, nicht an Martin. Stand 26.12.2026. Gilt vor dem Tab „Figuren“, wo sich beide unterscheiden.
 
-Probe: Zeile ohne Namen lesen. Wer sie auch jemand anderem geben könnte, schreibt sie um.
+Zuerst kommt normales gesprochenes Englisch, dann die Stimme. Wo dieses Blatt etwas anderes nahelegt, gilt dieser Satz.
+
+- Probe 1: Zeile laut lesen. Würde ein Mensch das so zu jemandem sagen, der vor ihm steht?
+- Probe 2: Wer nur das bisher Gespielte kennt, versteht, wovon die Rede ist. „It“ und „she“ brauchen etwas, worauf sie zeigen.
+- Probe 3: Zeile ohne Namen lesen. Die Figur erkennt man daran, was ihr wichtig ist und was ihr auffällt.
 
 ## Regeln für alle
 
+- Ganze Sätze in normaler Wortstellung: Subjekt, Verb, Objekt. Nie umgestellt („Hummed before every gong, you did.“), nie Bruchstücke, denen Subjekt oder Artikel fehlen („Counts.“), auch nicht als Eigenart. Kurze Antworten wie „No.“ oder „Two for me, please.“ sind in Ordnung.
+- Eine Zeile antwortet auf die davor. Keine Sprüche, die nur klug klingen.
 - Eine Zeile sagt eine Sache. Kein kurzer Satz mit angehängtem zweitem, der erklärt oder den Witz nachliefert.
 - Der alte Einheitston war „X tat Y, und Z“ in ganzen, ruhigen Sätzen. Diese Form nur noch, wenn sie zur Figur passt.
 - **Kurzformen (it's, don't, I'll)** trennen die Figuren in zwei Lager. Ganze Wörter sprechen nur: Ship, Agreeable, Inspector Stamp, Postmaster Snail, The Claimant, The Timekeeper, Mainframe, Lich, Lake Queen, Old Stag, Madame Hush, Miss Beige, Baron Magpie, The Diva, Admiral Puddle, Number 44, The Old Oven, Old Blue. Alle anderen kürzen.
@@ -13,14 +19,14 @@ Probe: Zeile ohne Namen lesen. Wer sie auch jemand anderem geben könnte, schrei
 - **„Somebody“ gehört Ship.** So weicht es aus, ohne zu lügen. Andere sagen, wen sie meinen. Stehen gelassen sind zwölf Zeilen, in denen das Wort gebraucht wird.
 - Ausrufezeichen nur für Swimmer (Pia), Ringmaster und Auktionsrufe. Drei Punkte nur für Night Mayor, The Straight Man und Old king.
 - Im Streit reden Tau und Riva in ganzen Wörtern und sehr höflich (Abende nach dem Streit in Akt 3). Darum sind diese Zeilen unverändert.
-- Höchstens 53 Zeichen mit Sprecher.
+- Höchstens 110 Zeichen mit Sprecher je Textfenster (drei Zeilen, ein Test prüft es). Ein Gespräch liest man in 10 bis 15 Sekunden, also 35 bis 50 Wörter; die Längen sind absichtlich verschieden.
 
 ## Die drei an Bord und Emil
 
 | Figur | Eigenschaft | So redet sie | Probe |
 |---|---|---|---|
 | Tau | sagt ja, bevor er die Frage kennt | ganze, freundliche Sätze, bitte und danke, entschuldigt sich beim Gegner, fragt zurück | I'm sorry, my ship can't fly without it. |
-| Riva | repariert, statt etwas zu sagen | lässt „I“ weg, trocken, antwortet auf Gefühle mit einem Ding | Fixed the ladder of the lighthouse. |
+| Riva | repariert, statt etwas zu sagen | trocken, sachlich, wechselt bei Gefühlen das Thema zu etwas, das kaputt ist | I fixed the ladder of the lighthouse. |
 | Ship | lügt nie und lässt etwas weg | ganze Wörter, höflich wie ein Hotel, „somebody“ | Somebody taught it to me long ago. |
 | Emil | bittet um Erlaubnis | Sorry, may I, if that's any help; kennt Regalnummern | Which one first, if I may ask? |
 
@@ -40,31 +46,31 @@ Probe: Zeile ohne Namen lesen. Wer sie auch jemand anderem geben könnte, schrei
 | Ringmaster | ist sich nie sicher, wer er ist | Ansager, laut | Behold! Your left is my right! |
 | The Diva | braucht Publikum | „darling“, redet über ihre Stimme | Come back, darling, and learn silence. |
 | Madame Hush | müde und streitet es ab | „dear“, wird zum Ende leiser | After ten, dear, every sound is mine. |
-| Old Stag | lange allein gewesen | langsam, Pausen durch Kommas | I lay down here alone, for so many years. |
+| Old Stag | lange allein gewesen | ruhig, spricht von Jahren und Bäumen | I lay on this sand for many years, all alone. |
 | Quarry King | gräbt weiter, auch wenn es reicht | zählt Häfen, Spaten, Gründe | Then the forty-second will be right. |
 | Lake Queen | sagt nein, ohne unhöflich zu werden | ganze, förmliche Bitten | Then I must ask you to leave, politely. |
-| Old Captain | hört dem Meer nach | stellt um, das Meer ist „her“ | Hummed before every gong, you did. |
-| Keeper | zählt, was noch da ist | beginnt oft mit einer Zahl | One sea we had, and one case took it. |
+| Old Captain | hört dem Meer nach | freundlich, erinnert sich genau, spricht vom Meer | At night I can hear the lost sea in that antenna. |
+| Keeper | zählt, was noch da ist | nüchtern und gastfreundlich, weiß von allem, wie viel noch da ist | There used to be a sea here. Then we lost it in a court case. |
 | Swimmer (Pia) | begeistert von Wasser | Kind, außer Atem, Ausrufezeichen | Swam to the edge and back! Twice! |
 | Admiral Puddle | befiehlt einer Mannschaft, die es nicht gibt | „crew“ | Crew, secure that soup. |
-| Inspector Stamp | versteckt sich hinter der Vorschrift | ohne „I“; erst nach seiner Kündigung in Akt 5 sagt er „I“ | No form exists for two. |
+| Inspector Stamp | versteckt sich hinter der Vorschrift | förmlich, ganze Sätze über Formulare und Regeln; erst nach seiner Kündigung in Akt 5 sagt er „I“ | There is no form for two. |
 | The Surveyor | misst alles, und es stimmt nie | eine Zahl in fast jeder Zeile | You are 9 cm shorter than I wrote down. |
 | Miss Beige | hat Angst, ausgelacht zu werden | lobt, als wäre es ein Vorwurf | The last red, how brave. Hand it over. |
 | The Archivist | bewacht ein altes Unglück | verlegen, umständlich | Awful business, a file went missing. |
 | The Packer | will, dass nichts zerbricht | seufzt „ah“ | Ah, I wrapped it, so it can't break. |
-| The Stocktaker | schläft beim Zählen ein | beginnt mit einer Zahl | Forty, then I doze and start again. |
-| The Stopper | sitzt | Punkt nach jedem Wort | I. Am. The. Plug. I. Sit. |
-| The Claimant | glaubt, im Recht zu sein | kalt, Passiv, kurze Feststellungen | Everything here was lost fairly. |
+| The Stocktaker | schläft beim Zählen ein | müde, erzählt vom Zählen | I get to forty, then I fall asleep and start again. |
+| The Stopper | sitzt | sehr kurze ganze Sätze | I am the plug. I sit here. |
+| The Claimant | glaubt, im Recht zu sein | kalt, ruhig, ganze Feststellungen | Everything here was lost fairly. |
 | Miller | schläfrig, verkauft auch Wochentage | gähnt, Wetter und Suppe | Tuesday again, I've missed it. |
-| Lookout | meldet, ohne zu deuten | Funkspruch: Ort, Ding | Third star, snoring. |
-| Smith | redet nur über das Baby gern | lässt Artikel weg, sehr kurz | Baby bit an official, good teeth. |
+| Lookout | meldet, ohne zu deuten | sachlich, sagt wo und was, ohne sich zu wundern | The third star is snoring. |
+| Smith | redet nur über das Baby gern | müde und stolz, kommt immer auf das Baby | Baby bit an official with her new teeth. |
 | Trader | freut sich über jedes Geschäft | Preis und Ware | One bucket, for a crab, don't ask. |
 
 ## Saga 2, Akt 15 und 16
 
 | Figur | Eigenschaft | So redet sie | Probe |
 |---|---|---|---|
-| Postmaster Snail | war einmal zu spät | Formular ohne „I“, bis ihm jemand schreibt; dann „I am on time.“ | Refusal noted, delivery follows. |
+| Postmaster Snail | war einmal zu spät | förmlich wie die Post, ohne „I“, bis ihm jemand schreibt; dann „I am on time.“ | Your refusal has been noted. The parcel will be delivered. |
 | Nana Flake | stellt sich vor alle | „lambs“, lobt vor dem Schlag | In you come, lambs, and shut the door. |
 | Little one | fragt alles | meistens eine Frage | What's a summer? |
 | Sir Shovel | dient einem leeren Weg | Diener bei Hof: hear ye, alas | Alas, your boots are ruining my road. |

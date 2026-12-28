@@ -131,7 +131,7 @@ func (e *Enemy) replies(hero *Fighter) bool {
 	case e.LoadsBig():
 		e.remark(textKiteRests)
 		return false
-	case !hero.LoadsBig() || hero.steady > 0 || e.Charging(i) || !e.CanPress(i):
+	case !hero.Swings() || hero.steady > 0 || e.Charging(i) || !e.CanPress(i):
 		return false
 	}
 	e.remark(textKiteSwings)

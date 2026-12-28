@@ -40,9 +40,9 @@ func (r *Run) react(low bool, dt time.Duration) {
 	}
 	mine, theirs := hero.Last, foe.Last
 	switch {
-	case done && mine.Reached() && mine.Move.Big && !hero.Hers(mine.Move):
+	case done && mine.Reached() && mine.Move.Big && !mine.Hers:
 		r.Moment = Moment{Gesture: Praise}
-	case low && mine.Age <= dt && hero.Hers(mine.Move) && hero.healed(dt):
+	case low && mine.Age <= dt && mine.Hers && hero.healed(dt):
 		r.Moment = Moment{Gesture: Thanks}
 	case theirs.Reached() && theirs.Age <= dt && theirs.Move.Big && theirs.Blocked > 0:
 		r.Moment = Moment{Gesture: Relief}

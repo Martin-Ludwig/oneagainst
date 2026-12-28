@@ -110,11 +110,19 @@ func (m *SkillList) turn(pages int) {
 
 // layout rebuilds the buttons for the page and the skill described.
 func (m *SkillList) layout() {
+	if p := &m.game.Profile; m.State(m.Focus) == Found && !slices.Contains(p.Looked, m.Focus.ID) {
+		p.Looked = append(p.Looked, m.Focus.ID)
+		m.game.save()
+	}
 	first := m.Page * cellsPerPage
 	m.Cells = m.skills[first:min(first+cellsPerPage, len(m.skills))]
 	m.Buttons = m.Buttons[:0]
 	for i, s := range m.Cells {
 		m.Buttons = append(m.Buttons, Button{Label: s.Name, Area: cellArea(i), Do: func() {
+			if m.Focus == s && m.State(s) == Ready { // a second press equips it, as long as that is free
+				m.do(m.Buttons[m.Action()])
+				return
+			}
 			m.Focus = s
 			m.layout()
 			m.next(m.game.Keys)

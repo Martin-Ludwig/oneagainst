@@ -10,7 +10,8 @@ import (
 )
 
 // The clock between the thumbs shows the basic attack, which goes on by itself: its picture
-// in a ring that fills, and around it the energy that it brings.
+// in a ring that fills, and around it the energy that it brings. Pressed at the golden end it
+// finishes the running move early.
 const (
 	clockX, clockY = 320, 382
 	clockR         = 37 // of the ring
@@ -28,36 +29,49 @@ func ringed(hero, foe *core.Fighter) bool {
 
 func (h *hud) clock(f, foe *core.Fighter) {
 	refused := time.Duration(0)
-	for i, c := range f.Chains {
-		if energy, _ := f.Ahead(i); energy+f.Price(c.Next()) < 0 {
+	for i, c := range f.Chains[1:] {
+		if energy, _ := f.Ahead(i + 1); energy+f.Price(c.Next()) < 0 {
 			refused = max(refused, c.Refused)
 		}
 	}
+	c, waits := f.Chains[0], !f.Strikes()
+	hot := f.Bar.InZone() && !f.Bar.Missed && foe.Alive()
 	at := rl.Vector2{X: clockX, Y: clockY}
+	if hot {
+		h.shine(clockX, clockY, 6*clockR, 6*clockR, rl.White)
+	}
 	rl.DrawCircleV(at, clockR+20, ink)
 	notches(clockX, clockY, clockR+13, f.Energy)
 
-	c, waits := f.Chains[0], !f.Strikes()
 	color, tint := hue(c.Skill.Color), rl.White
+	gate := with(ivory, 0.55)
+	switch {
+	case hot:
+		gate = rl.White
+	case c.Refused > 0: // too early
+		gate = bad
+	case f.Bar.Missed:
+		gate = locked
+	}
 	if waits { // a skill has its place in the bar
 		color, tint = locked, rl.Color{R: 150, G: 144, B: 164, A: 255}
 	}
 	d := dial{x: clockX, y: clockY, r: clockR + 2.5}
 	d.arc(d.r, 0, 1, 5, rl.Color{R: 74, G: 58, B: 78, A: 255})
-	d.arc(d.r, float32(max(f.Bar.Threshold(), 0))/100, 1, 5, with(ivory, 0.55))
+	d.arc(d.r, float32(max(f.Bar.Threshold(), 0))/100, 1, 5, gate)
 	if !waits {
 		h.parry(d, f, foe)
 	}
 	d.arc(d.r, 0, f.Basic(), 5, color)
-	h.round(c.Skill, c.Stage, clockX, clockY, 2*(clockR-1), tint)
+	h.round(c.Skill, c.Stage, clockX+refusal(c.Refused), clockY, 2*(clockR-1), tint)
 	if l := f.Last; l.Move != nil && l.Move.Skill == c.Skill && l.Age < buttonFlash {
 		q := 1 - float32(l.Age)/float32(buttonFlash)
 		h.shine(clockX, clockY, 4*clockR, 4*clockR, with(color, q))
 		rl.DrawCircleV(at, clockR-1, with(rl.White, 0.5*q*q))
 	}
 
-	if f.Duo {
-		h.head(false, clockX-clockR*0.85, clockY+clockR, tint)
+	if h.keys {
+		h.key(keyNames[core.KeyA], clockX+clockR*0.85, clockY-clockR*0.85)
 	}
 	x, y, edge := clockX+clockR*0.85+refusal(refused), float32(clockY+clockR), with(ivory, 0.8)
 	if refused > 0 {

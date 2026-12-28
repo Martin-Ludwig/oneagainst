@@ -98,7 +98,7 @@ func TestTheKingLifts(t *testing.T) {
 		if load, fell := e.Carries(); load != c.load || fell {
 			t.Errorf("%s: he holds %v, fell %v", c.name, load, fell)
 		}
-		strike(r, 0, false)
+		strike(r, shoes, false)
 		left := e.HP
 		wait(r.game, 2*frame)
 		load, fell := e.Carries()
@@ -175,24 +175,17 @@ func TestTheKingPays(t *testing.T) {
 	p.Host = map[string]int{"halfhill": 14}
 	a.layout()
 	a.answer()
-	if p.Gold != gold+360 || a.Thanks == nil || p.hosts(&rounds) != nil {
-		t.Errorf("%d gold, thanks %v", p.Gold-gold, a.Thanks)
+	if p.Gold != gold+360 || !a.Talk.Speaking() || p.hosts(&rounds) != nil {
+		t.Errorf("%d gold, thanks %v", p.Gold-gold, a.Talk.Lines)
 	}
-	if a.answer(); a.Thanks != nil || len(a.Buttons) != 2 {
+	wait(g, slideAfter+frame)
+	g.Update(Input{Back: true}, 0)
+	if a.Talk.Speaking() || len(a.Buttons) != 2 {
 		t.Errorf("%d buttons are left", len(a.Buttons))
 	}
 }
 
-func TestPicnicLinesFit(t *testing.T) {
-	for _, s := range []Scene{picnicArrival, picnicHome} {
-		for _, slide := range s.Slides {
-			for _, l := range slide.Lines {
-				if len(l) > 53 {
-					t.Errorf("%s: %q has %d characters", slide.Key, l, len(l))
-				}
-			}
-		}
-	}
+func TestTheGuideKnowsTheTiers(t *testing.T) {
 	p := &afterTheHill().Profile
 	if !slices.ContainsFunc(p.guideLater(), func(e Entry) bool { return e.Key == guideRarity.Key }) {
 		t.Error("the guide says nothing about the tiers")

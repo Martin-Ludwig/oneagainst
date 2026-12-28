@@ -60,7 +60,7 @@ func TestEnemyGrowsStrongerInOvertime(t *testing.T) {
 	hero.HP, hero.MaxHP = 10000, 10000
 	e := newEnemy(spitter, 1, false)
 	fightBack(&e, &hero, overtimeAfter-time.Second)
-	if e.Power != spitter.Power || e.Overtime != 0 {
+	if e.Power != spitter.Power*enemyPower/100 || e.Overtime != 0 {
 		t.Errorf("power = %d before the overtime", e.Power)
 	}
 	fightBack(&e, &hero, overtimeEvery+2*time.Second)

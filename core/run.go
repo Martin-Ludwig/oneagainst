@@ -81,7 +81,7 @@ type Run struct {
 	walked  int      // points for the quests, see Road.points
 
 	// For the challenges and achievements.
-	flawless  bool // a fight was won without losing HP
+	flawless  int  // fights won without losing HP
 	hurt      int  // HP lost before this fight
 	perfects  int  // already counted
 	stopped   int  // the same for big moves
@@ -248,7 +248,7 @@ func (r *Run) layout() {
 		}
 		r.Buttons = []Button{
 			{Label: textContinue, Area: Rect{0, 72, 640, 408}, Disabled: r.Words.Age < slideAfter, Do: r.hear},
-			{Label: textSkip, Area: Rect{528, 0, 112, 72}, Disabled: r.Words.Age < slideAfter, Do: r.skip},
+			{Label: TextSkip, Area: Rect{528, 0, 112, 72}, Disabled: r.Words.Age < slideAfter, Do: r.skip},
 		}
 		return
 	}
@@ -275,11 +275,25 @@ func (r *Run) layout() {
 			}
 		}
 	}
+	if r.fights() {
+		r.Buttons = append(r.Buttons, Button{Label: TextAuto, Area: clockArea, Key: KeyA, Do: func() {
+			if r.Hall != nil && r.Hall.Tired {
+				r.disturb()
+				return
+			}
+			r.Hero.strike(&r.Enemy.Fighter)
+		}})
+	}
 	flee := Button{Label: textFlee, Area: Corner, Do: r.flee}
 	if r.Fleeing() { // somewhere else, so that a double tap does not flee
 		flee.Label, flee.Area = textConfirm, Rect{210, 0, 220, 76}
 	}
 	r.Buttons = append(r.Buttons, Button{Label: textPause, Area: PauseCorner, Do: r.togglePause}, flee)
+}
+
+// fights reports whether the skills and the clock can be pressed.
+func (r *Run) fights() bool {
+	return r.Skills > 0 && r.Outcome == Fighting && !r.Paused && !r.Forking()
 }
 
 // togglePause stops the fight, or goes on with the same skill selected as before.
@@ -381,6 +395,12 @@ func (r *Run) Update(in Input, dt time.Duration) {
 	case in.Back && r.Outcome == Fighting:
 		r.flee()
 	default:
+		if r.fights() { // nothing is selected there, every button has its key
+			in.Up, in.Down, in.Left, in.Right = false, false, false, false
+			if in.Confirm {
+				in.Confirm, in.Key = false, KeyA
+			}
+		}
 		r.press(in)
 	}
 	if r.game.Screen != Screen(r) {
@@ -551,7 +571,7 @@ func (r *Run) cleared() {
 		return
 	}
 	if r.Hero.Deeds.Hurt == r.hurt {
-		r.flawless = true
+		r.flawless++
 	}
 	r.hurt = r.Hero.Deeds.Hurt
 	r.narrow = r.Hero.HP <= narrowHP

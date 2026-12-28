@@ -292,7 +292,7 @@ func (h *hud) corners(a core.Rect) {
 }
 
 // keyNames are what is written on the buttons of the handheld.
-var keyNames = [...]string{core.KeyL: "L", core.KeyX: "X", core.KeyY: "Y", core.KeyR: "R"}
+var keyNames = [...]string{core.KeyL: "L", core.KeyX: "X", core.KeyY: "Y", core.KeyR: "R", core.KeyA: "A"}
 
 // key draws a button of the handheld around x, y: a round one, or a flat one like
 // Start and the two on the shoulders.

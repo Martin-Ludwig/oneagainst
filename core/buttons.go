@@ -20,7 +20,7 @@ type ButtonList struct {
 }
 
 // setSkills makes the skills of hero the first buttons and drops all others. The basic
-// attack has none, because it goes on by itself.
+// attack is not among them, because it goes on by itself.
 // They are named after their next move and always stay in the same place.
 func (l *ButtonList) setSkills(hero, foe *Fighter) {
 	l.Buttons = l.Buttons[:0]
@@ -37,6 +37,10 @@ func (l *ButtonList) setSkills(hero, foe *Fighter) {
 // thumb. The basic attack has no place among them.
 var places = [len(Pieces)]int{-1, 2, 1, 3, 0}
 
+// PlaceOf is the place of a piece on every screen that shows all of them side by side,
+// the weapon first.
+func PlaceOf(slot int) int { return places[slot] + 1 }
+
 // Place is where the button of the i-th skill stands, counted from the left.
 func (f *Fighter) Place(i int) int {
 	if f.Mirrored {
@@ -48,8 +52,11 @@ func (f *Fighter) Place(i int) int {
 // skillSlot is the fixed place of the i-th of four buttons at the bottom, two
 // for each thumb.
 func skillSlot(i int) Rect {
-	return Rect{[...]int32{0, 148, 344, 492}[i], 330, 148, 150}
+	return Rect{[...]int32{0, 138, 380, 502}[i], 330, [...]int32{138, 122, 122, 138}[i], 150}
 }
+
+// clockArea is the clock of the basic attack, between the thumbs.
+var clockArea = Rect{260, 330, 120, 150}
 
 // Corner is where every screen is left.
 var Corner = Rect{0, 0, 72, 72}

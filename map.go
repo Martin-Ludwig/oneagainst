@@ -435,6 +435,17 @@ func pointer(x, y float32) {
 	}
 }
 
+// barWide is the room for words in the bar, beside its three buttons.
+const barWide = 280
+
+// fitted is a line that gets a bit smaller if it is wider than there is room.
+func (h *hud) fitted(s string, x, y, z, width float32, c rl.Color) {
+	if w := textWidth(s, z); w > width {
+		z *= width / w
+	}
+	h.text(s, x, y, z, 0, c)
+}
+
 // mapBar tells about the chosen spot. The large button next to it acts.
 func (h *hud) mapBar(p *core.Profile, m *core.Map) {
 	box(0, mapHeight, screenWidth, screenHeight-mapHeight, rl.Color{R: 24, G: 18, B: 34, A: 255})
@@ -448,16 +459,16 @@ func (h *hud) mapBar(p *core.Profile, m *core.Map) {
 		h.fightSign(32, 412, 12, false)
 		title = 54
 	}
-	h.text(s.Title(), title, 402, 3, 0, ivory)
+	h.fitted(s.Title(), title, 402, 3, barWide+18-title, ivory)
 	switch {
 	case s.Stop != nil && p.Spot(s) == core.SpotFound:
-		h.paragraph(m.Sight(), 18, 432, 2, 0, 350, ivory)
+		h.paragraph(m.Sight(), 18, 432, 2, 0, barWide, ivory)
 	case s.Stop != nil:
-		h.paragraph(m.Sight(), 18, 432, 2, 0, 350, amber)
+		h.paragraph(m.Sight(), 18, 432, 2, 0, barWide, amber)
 	case s.Soon:
-		h.paragraph(core.TextMoreToCome, 18, 432, 2, 0, 350, amber)
+		h.paragraph(core.TextMoreToCome, 18, 432, 2, 0, barWide, amber)
 	case a == nil && p.Spot(s) == core.SpotShut:
-		h.paragraph(s.Needs(), 18, 432, 2, 0, 350, amber)
+		h.paragraph(s.Needs(), 18, 432, 2, 0, barWide, amber)
 	case a == nil && s.Town():
 		h.text(core.TextQuiet, 18, 434, 2, 0, locked)
 		if s.Market {
@@ -466,12 +477,12 @@ func (h *hud) mapBar(p *core.Profile, m *core.Map) {
 			h.text(core.TextQuests, 18, 456, 2, 0, ivory)
 		}
 	case a == nil:
-		h.text(p.Aim(), 18, 432, 2, 0, locked)
+		h.fitted(p.Aim(), 18, 432, 2, barWide, locked)
 		h.text(p.PartCount(), 18, 454, 2, 0, gold)
 	case p.Calls(s): // the story comes first
-		h.text(p.Aim(), 18, 432, 2, 0, amber)
+		h.fitted(p.Aim(), 18, 432, 2, barWide, amber)
 	case !p.MayEnter(*a):
-		h.paragraph(p.Needs(*a), 18, 432, 2, 0, 350, amber)
+		h.paragraph(p.Needs(*a), 18, 432, 2, 0, barWide, amber)
 	default:
 		if part := core.PartOf(a.ID); part != nil {
 			word, c := "The boss has: ", amber
@@ -479,39 +490,48 @@ func (h *hud) mapBar(p *core.Profile, m *core.Map) {
 				word, c = "Found: ", gold
 			}
 			if waits := p.Waits(m.World); s == m.Next && waits != "" {
-				h.text(waits, 18, 432, 2, 0, amber)
+				h.fitted(waits, 18, 432, 2, barWide, amber)
 			} else {
-				h.text(word+part.Name, 18, 432, 2, 0, c)
+				h.fitted(word+part.Name, 18, 432, 2, barWide, c)
 			}
 		} else {
-			h.text(p.Aim(), 18, 432, 2, 0, amber)
+			h.fitted(p.Aim(), 18, 432, 2, barWide, amber)
 		}
 		h.mark("trophy", 27, 471, 1, solid, gold)
 		h.text(fmt.Sprintf("%d/%d", p.ChallengesDone(*a), len(a.Challenges)), 42, 456, 2, 0, ivory)
 		if found, all := p.Found(a.Set); all > 0 {
-			h.mark("slots", 117, 471, 1, solid, hue(a.Color))
-			h.text(fmt.Sprintf("%d/%d", found, all), 132, 456, 2, 0, ivory)
+			h.mark("slots", 107, 471, 1, solid, hue(a.Color))
+			h.text(fmt.Sprintf("%d/%d", found, all), 122, 456, 2, 0, ivory)
 		}
 		cost := "Free"
 		if a.Supplies > 0 {
 			cost = "Costs " + strconv.Itoa(a.Supplies)
 		}
-		h.mark("packSmall", 217, 471, 1, solid, amber)
-		h.text(cost, 232, 456, 2, 0, ivory)
+		h.mark("packSmall", 191, 471, 1, solid, amber)
+		h.text(cost, 205, 456, 2, 0, ivory)
 	}
 
 	b := m.Buttons[m.Action()+1]
 	h.plate(b.Area)
 	h.mark("trophy", float32(b.Area.X)+36, float32(b.Area.Y)+66, 3, solid, gold)
 
-	if i := slices.IndexFunc(m.Buttons, func(b core.Button) bool { return b.Label == core.TextAnts || b.Label == core.TextLodger }); i >= 0 {
+	if i := slices.IndexFunc(m.Buttons, func(b core.Button) bool { return b.Key == core.KeyX }); i >= 0 {
 		b, name := m.Buttons[i].Area, m.Buttons[i].Label
 		h.plate(b)
 		mid := float32(b.X + b.W/2)
-		if name == core.TextAnts {
+		switch name { // the equipment, or somebody who lives there
+		case core.TextAnts:
 			h.crumb(mid, float32(b.Y)+34, 1.5, rl.White)
-		} else {
+		case core.TextLodger:
 			h.teacup(2, mid, float32(b.Y)+34, 1)
+		case core.TextOldCobalt:
+			h.mark("house", mid, float32(b.Y)+52, 2, solid, ivory)
+		default:
+			h.stampMark("tunic", mid, float32(b.Y)+44, 3, ivory)
+			name = ""
+			if p.NewSkills() {
+				h.text(core.TextNew, mid, float32(b.Y)+64, 2, 0.5, gold)
+			}
 		}
 		h.text(name, mid, float32(b.Y)+62, 2, 0.5, ivory)
 	}

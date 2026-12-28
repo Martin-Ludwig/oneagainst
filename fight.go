@@ -181,7 +181,9 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	} else if !r.Fleeing() {
 		h.headline(r)
 	}
-	h.frame(r.ButtonList)
+	if r.Skills == 0 { // in a fight every button has its key
+		h.frame(r.ButtonList)
+	}
 }
 
 // confirm asks once more before a run is given up.
@@ -195,25 +197,14 @@ func (h *hud) confirm(b core.Button) {
 	}
 }
 
-// words are said before the fight, on the side of who says them.
+// words are said before the fight.
 func (h *hud) words(r *core.Run) {
-	const top = 318
-	box(0, top, screenWidth, screenHeight-top, with(ink, 0.9))
-	box(0, top, screenWidth, 2, with(gold, 0.7))
-	in := smooth(float32(r.Words.Age) / float32(200*time.Millisecond))
 	if r.Words.Button() != "" {
 		h.deed(r.Buttons[0])
 		return
 	}
-	who, line := r.Words.Line()
-	h.text(who, 28, top+16, 3, 0, voiceColor(who, ivory))
-	h.paragraph(line, 28, top+54, 3, 0, 584, with(ivory, in))
-	skip := r.Buttons[1]
-	h.text(skip.Label, 580, 28, 2, 0.5, with(ivory, 0.8))
-	if h.keys {
-		h.key("B", 624, 36)
-	}
-	h.mark("onward", 610, 466+3*pulse(0.7), 2, solid, with(ivory, in))
+	h.say(r.Words)
+	h.skip(1)
 }
 
 // backing is a dark plate behind lines of size 2 around x, where the sky may be bright.
@@ -858,7 +849,7 @@ func (h *hud) skill(f, foe *core.Fighter, i int, names bool) {
 
 	cools := now.Sold == 0 && c.Cooldown > 0
 	if cools {
-		share := 1 - float32(c.Cooldown)/float32(c.Skill.Cooldown)
+		share := 1 - float32(c.Cooldown)/float32(c.Rest())
 		h.pictureShare(c.Skill, c.Stage, at, y, skillSize, share, rl.Color{R: 190, G: 184, B: 200, A: 255})
 	}
 	if now.Rests {

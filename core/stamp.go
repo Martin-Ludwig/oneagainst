@@ -66,7 +66,7 @@ func (s *Stamps) pass(dt time.Duration, hero *Fighter) bool {
 		s.Active = slices.DeleteFunc(s.Active, func(a Stamp) bool { return a.Left <= 0 })
 		return false
 	}
-	if s.next -= dt; s.next > 0 && !(s.plan.big && s.fallen > 0 && hero.LoadsBig()) {
+	if s.next -= dt; s.next > 0 && !(s.plan.big && s.fallen > 0 && hero.Swings()) {
 		return false
 	}
 	n := 1
@@ -140,7 +140,7 @@ func (f *Fighter) repeats(chain Chain) bool {
 func (f *Fighter) wouldRepeat(i int) bool {
 	_, chain := f.Ahead(i)
 	switch {
-	case !f.finishes(i):
+	case !f.finishes(i) || f.Strikes(): // the basic attack is no skill between two others
 		return f.repeats(chain)
 	case i != f.charging:
 		return chain.Stage > 0 && chain.repeated
@@ -203,9 +203,11 @@ func (e *Enemy) file(dt time.Duration, hero *Fighter) {
 	if e.halved() {
 		c.Fell, c.Open = true, 0
 		e.remark(textCabinet)
+		as := *hero
+		as.Pace = 0 // what lies in it has its time already
 		for s, n := range c.filed {
 			if n > 0 {
-				e.give(Status(s), n, hero)
+				e.give(Status(s), n, &as)
 			}
 		}
 		return

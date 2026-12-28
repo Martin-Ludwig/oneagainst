@@ -71,7 +71,7 @@ func (h *hud) roaming(g *core.Game, r *core.Roam, view *scene) {
 		return
 	}
 	if r.Speaking() {
-		h.spoken(r.Words)
+		h.say(r.Words)
 		return
 	}
 	if r.Opened == 0 {
@@ -144,18 +144,6 @@ func (h *hud) sky(w *core.Weather) {
 			box(x, y, 2+2*float32(i%2), 2+2*float32(i%2), with(rl.Color{R: 214, G: 224, B: 255, A: 255}, 0.2+0.5*abs(sin(now+float32(i)))))
 		})
 	}
-}
-
-// spoken shows a line of whoever talks, over the map.
-func (h *hud) spoken(w core.Words) {
-	const top = 340
-	box(0, top, screenWidth, screenHeight-top, with(ink, 0.9))
-	box(0, top, screenWidth, 2, with(gold, 0.7))
-	in := smooth(float32(w.Age) / float32(200*time.Millisecond))
-	who, line := w.Line()
-	h.text(who, 28, top+16, 3, 0, voiceColor(who, ivory))
-	h.paragraph(line, 28, top+54, 3, 0, 584, with(ivory, in))
-	h.mark("onward", 610, 466+3*pulse(0.7), 2, solid, with(ivory, in))
 }
 
 // folk draws the heroes and everything that stands on the map, from the back to

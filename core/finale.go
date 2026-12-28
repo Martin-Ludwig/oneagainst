@@ -20,10 +20,10 @@ var firstLight = Area{
 	Parts: 6, Stages: 1, Gold: 8, Duel: true, Teaches: Burn,
 	Challenges: []Challenge{
 		{bossKey, Goal{"Beat " + magpie.Name, (*Run).won, noStatus}},
-		{"perfects", perfectsInARow(10)},
+		{"perfects", perfectsInARow(7)},
 		{"noheal", winWithoutHealing()},
 		{"time", winWithin(22 * time.Second)},
-		{"healthy", winHealthy(80)},
+		{"healthy", winHealthy(45)},
 	},
 }
 
@@ -128,7 +128,7 @@ var bathTime = Area{
 	Parts: 13, Quest: "lamp", Stages: 1, Gold: 8, Duel: true,
 	Challenges: []Challenge{
 		{bossKey, Goal{"Beat " + puddle.Name, (*Run).won, noStatus}},
-		{"buckets", Goal{fmt.Sprintf("Fill all %d buckets in 10 seconds", TubBuckets), func(r *Run) bool { return r.Buckets() == TubBuckets && r.Time <= 10*time.Second }, noStatus}},
+		{"buckets", Goal{fmt.Sprintf("Fill all %d buckets in 12 seconds", TubBuckets), func(r *Run) bool { return r.Buckets() == TubBuckets && r.Time <= 12*time.Second }, noStatus}},
 		{"water", stopBoss(2, "Interrupt High Water twice")},
 		{"noheal", winWithoutHealing()},
 		{"time", winWithin(20 * time.Second)},
@@ -161,4 +161,4 @@ var nowServing = Area{
 
 // Buckets are how many the town has filled from the tub: one for every big move that
 // hits. They change nothing in the fight.
-func (r *Run) Buckets() int { return min(r.Hero.Deeds.Big, TubBuckets) }
+func (r *Run) Buckets() int { return min(moveCounts*r.Hero.Deeds.Big, TubBuckets) }

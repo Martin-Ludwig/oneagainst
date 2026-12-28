@@ -84,6 +84,17 @@ func wait(g *Game, d time.Duration) {
 	}
 }
 
+// hearOut waits until everything on a slide is said and it may be left.
+func hearOut(g *Game) {
+	for s, ok := g.Screen.(*Story); ok && (!s.said() || s.early()); {
+		wait(g, frame)
+		if !s.said() {
+			s.onward()
+			s.layout()
+		}
+	}
+}
+
 // pastStory skips what is told at home.
 func pastStory(t *testing.T, g *Game) {
 	t.Helper()
@@ -105,7 +116,7 @@ func startMeadow(t *testing.T, g *Game) *Run {
 func TestTheBasicAttackGoesOnByItself(t *testing.T) {
 	g := NewGame(Options{})
 	r := startMeadow(t, g)
-	wait(g, 2*time.Second)
+	wait(g, 4*time.Second)
 	if r.Hero.Bar.Counter < 3 {
 		t.Errorf("counter = %d, want several attacks", r.Hero.Bar.Counter)
 	}

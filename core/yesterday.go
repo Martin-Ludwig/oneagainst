@@ -170,7 +170,8 @@ type Sand struct {
 	Stare time.Duration // left in which he looks after the last one
 	Waves int
 
-	built bool // before this wave
+	built  bool // before this wave
+	passed bool // the next hit goes past the tower, because nobody has aimed it
 }
 
 // Tide is how far the water has come, from 0 to 1.
@@ -178,7 +179,7 @@ func (s *Sand) Tide() float32 { return float32(s.Clock) / float32(SandWaves) }
 
 // hold takes the damage that the tower catches and returns it.
 func (s *Sand) hold(damage int) int {
-	if s == nil || s.HP == 0 || damage <= 0 {
+	if s == nil || s.HP == 0 || s.passed || damage <= 0 {
 		return 0
 	}
 	held := min(damage, s.HP)

@@ -23,7 +23,7 @@ func TestTheVillageComesWithTheFirstBoss(t *testing.T) {
 	store := &memStore{}
 	g := NewGame(Options{Store: store})
 	g.showTown()
-	if m := g.Screen.(*Menu); has(m.ButtonList, textVillage) || len(m.Signs) != 4 {
+	if m := g.Screen.(*Menu); has(m.ButtonList, textVillage) || len(m.Signs) != 5 {
 		t.Errorf("a new game starts with %v", m.Signs)
 	}
 	for _, name := range [...]string{TextTrader, TextQuests, TextSmith} {
@@ -187,4 +187,86 @@ func TestSkillKeys(t *testing.T) {
 		g.Update(Input{Key: KeyL}, frame)
 	}
 	t.Error("the first key does not use the shoes")
+}
+
+// The equipment is one press away from the main menu, from every spot of a map and from
+// the last stop before an area, and the way back leads to the same place.
+func TestTheEquipmentIsNear(t *testing.T) {
+	g := NewGame(Options{})
+	area := Areas[0]
+	for _, show := range []func(){g.showTown, func() { g.showMap(area.ID) }, func() { g.showBriefing(area) }} {
+		show()
+		from := g.Screen
+		tap(t, g, textEquipment)
+		if _, ok := g.Screen.(*Equipment); !ok {
+			t.Fatalf("%T instead of the equipment", g.Screen)
+		}
+		g.Update(Input{Back: true}, frame)
+		if m, ok := g.Screen.(*Map); ok {
+			if m.Spot().Key != area.ID {
+				t.Errorf("back at %s", m.Spot().Key)
+			}
+			continue
+		}
+		if m, ok := g.Screen.(*Menu); !ok || m.Kind != from.(*Menu).Kind {
+			t.Errorf("back on %T", g.Screen)
+		}
+	}
+}
+
+// A second press on a piece opens its skills, a second one on a skill equips it if that is free.
+func TestASecondPressGoesOn(t *testing.T) {
+	g := NewGame(Options{})
+	g.showEquipment(0, g.showTown)
+	at := pieceSlot(1)
+	tapAt := func(a Rect) { g.Update(Input{Tap: &Point{a.X + a.W/2, a.Y + a.H/2}}, frame) }
+	tapAt(at)
+	if _, ok := g.Screen.(*Equipment); !ok {
+		t.Fatalf("the first press opens %T", g.Screen)
+	}
+	tapAt(at)
+	if m, ok := g.Screen.(*SkillList); !ok || m.Slot != 1 {
+		t.Fatalf("the second press opens %T", g.Screen)
+	}
+
+	g.showSkills(SkillByID(g.Profile.Loadout[0]), g.showTown)
+	m := g.Screen.(*SkillList)
+	for i, s := range m.Cells {
+		if state := m.State(s); state != InUse {
+			tapAt(cellArea(i))
+			tapAt(cellArea(i))
+			if used := g.Profile.Loadout[0] == s.ID; used != (state == Ready) {
+				t.Errorf("%s in state %d is equipped: %v", s.Name, state, used)
+			}
+		}
+	}
+}
+
+// A found skill calls from its piece while it can be unlocked, until the player looks at it.
+func TestNewSkillsCall(t *testing.T) {
+	store := &memStore{}
+	g := NewGame(Options{Store: store})
+	p := &g.Profile
+	var s *Skill
+	for _, one := range Skills {
+		if one.Kind() != Elite && !p.Owns(one.ID) && one.ready(p.lore()) {
+			s = one
+			break
+		}
+	}
+	if s == nil || p.NewSkills() {
+		t.Fatalf("a new game: skill %v, new %v", s, p.NewSkills())
+	}
+	p.Skills, p.Scrap = append(p.Skills, s.ID), 0
+	if p.NewSkills() {
+		t.Error("it calls although it cannot be paid")
+	}
+	p.Scrap = 99
+	if slot := PieceFor(s); !p.NewSkill(slot) || p.NewSkill((slot+1)%len(Pieces)) {
+		t.Error("the wrong piece calls")
+	}
+	g.showSkills(s, g.showTown)
+	if p.NewSkills() || NewGame(Options{Store: store}).Profile.NewSkills() {
+		t.Error("it still calls")
+	}
 }

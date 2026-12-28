@@ -94,15 +94,14 @@ func TestVillageTextsFit(t *testing.T) {
 	for _, q := range quests {
 		fits(q.Who+": "+q.Line, 2, 592, 1)
 		fits(q.Text, 3, 592, 1)
-		fits(q.Thanks, 3, 592, 2)
 	}
 	for _, w := range core.Worlds {
 		for _, s := range w.Spots {
-			for _, line := range s.Lines {
-				fits(line, 2, 600, 1)
+			if len(s.Lines) > 0 {
+				fits(s.Lines[0], 2, 600, 2) // it stays above the people
 			}
 			for _, n := range s.News {
-				fits(n.Line, 2, 600, 1)
+				fits(n.Lines[0], 2, 600, 2)
 			}
 		}
 	}
