@@ -19,12 +19,16 @@ Du baust die Regeln der Bosse und Orte aus `<ORDNER>/auftrag.md` in Go, mit Test
 - Der Grundangriff läuft von selbst. Eine Tat des Spielers ist nur `m.Pressed`. Was Energie kosten soll, ist `m.Costly()`. „Skill mit Schaden“ heißt `m.Damage > 0`.
 - Kein Boss verlangt einen bestimmten Skill.
 - Ein Treffer kann beliebig stark sein. Darf der Boss eine Schwelle nicht überspringen, setzt du `b.Keep(prozent)` schon in `Begin` und lässt erst los, wenn die Schwelle erreicht ist. Teste es mit einem Treffer von 9999.
-- „Der Balken bleibt stehen“ heißt: `Pass` gibt true zurück und sonst nichts. `b.Empty()` ist nur für „vergisst, was er lädt“.
+- „Sein Balken bleibt stehen“ heißt: `Pass` gibt true zurück und sonst nichts, was er lädt, geht danach weiter. `b.Empty()` ist nur für „vergisst, was er lädt“. „Unser Balken bleibt stehen“ ist `b.Halt(dauer)`.
+- Schaden ohne Zug (Lawine, Ofen, Welle) ist `b.Harm(hp)`, er zählt genau so viel, wie dasteht. HP des Duos nimmt nur ein Zug des Gegners.
+- Wessen Skill es war, sagt `m.Of()` (`Tau`, `Riva`, `Nobody` beim Grundangriff), wer gerade einen lädt `b.Loading()`.
+- Mehrere Zeilen hintereinander: `b.Say(a, b)`, die zweite wartet, bis die erste gelesen ist. Eine Zeile, die nur einmal im ganzen Spiel kommt, ist `b.Once`.
+- „Alle N Sekunden“ ist die ganze Periode, das erste Mal nach N Sekunden. Was „teurer Zug“ heißt, gilt für beide Seiten nur, wenn er landet.
 - `Weigh` bekommt den ganzen Zug auf einmal, `m.Raw` ist sein Schaden vor allen Regeln. Den angesagten Schaden des Gegners sagt `b.Coming()`, die leichte Stufe `b.Easy()`.
+- Regeln, die zusammenspielen (der Ort und sein Boss), fragen einander über ein kleines Interface: `for _, t := range b.Foe.Tricks { if t, ok := t.(catcher); ok { … } }`.
 - Ob der große Zug des Gegners pariert wurde, steht in `m.Parried`. Sein Schaden ist dann schon gemindert.
 - Was für den Rest des Laufs gilt, gehört in den Trick des Ortes (`Area.Trick`), er sieht jeden Gegner. Was mit dem nächsten Gegner neu beginnt, setzt er in `Begin` zurück.
 - Skills der Helden erreichst du mit `b.Skill(i)`, i von 1 bis 4: `Free` macht den nächsten Einsatz kostenlos, `Rests` sperrt ihn, bis du ihn wieder freigibst.
-- Steht der Boss still, gibt `Pass` true zurück. Soll er vergessen, was er lädt: `b.Empty()`.
 - Die Regel endet auch dann sauber, wenn der Boss mitten darin fällt oder unterbrochen wird.
 
 ## Tests

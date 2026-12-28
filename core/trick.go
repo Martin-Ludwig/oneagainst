@@ -25,7 +25,7 @@ type Trick interface {
 	// Pressed is told which of them was pressed.
 	Pressed(b *Bout, i int)
 	// Pass lets time go by, before the foe does anything. It reports whether the foe does
-	// nothing at all for now.
+	// nothing at all for now: it begins no move, and one that it loads waits.
 	Pass(b *Bout) (idle bool)
 	// Won is told that the foe has lost, however that came.
 	Won(b *Bout)
@@ -89,8 +89,56 @@ type Blow struct {
 // Costly reports whether it cost energy.
 func (m Blow) Costly() bool { return m.Move.Energy < 0 }
 
-// Say shows a line above the foe, once in every fight.
-func (b *Bout) Say(line string) { b.Foe.remark(line) }
+// Of is the hero whose piece the skill of the move comes from. It is Nobody for a move of the
+// foe and for the basic attack, which both share.
+func (m Blow) Of() Hero {
+	if m.Theirs || !m.Pressed {
+		return Nobody
+	}
+	return heroOf(m.Move.Skill)
+}
+
+// Hero is one of the two.
+type Hero int
+
+const (
+	Nobody Hero = iota
+	Tau
+	Riva
+)
+
+func heroOf(s *Skill) Hero {
+	switch i := PieceFor(s); {
+	case i <= 0: // the weapon is for both
+		return Nobody
+	case Pieces[i].Hers:
+		return Riva
+	}
+	return Tau
+}
+
+// Loading is the hero who loads a skill, Nobody if that is the basic attack or nothing.
+func (b *Bout) Loading() Hero {
+	if m := b.Heroes.Bar.Move; m != nil && m.Skill != b.Heroes.Chains[0].Skill {
+		return heroOf(m.Skill)
+	}
+	return Nobody
+}
+
+// Harm takes HP from the foe without a move, with a number that is just what it says: neither
+// the pace of the heroes nor any trick changes it. A shield still holds it.
+func (b *Bout) Harm(hp int) { b.Foe.hurt(hp, 1) }
+
+// Halt lets the bar of the heroes stand still for so long. What it loads goes on afterwards.
+// For the foe that is what Pass reports.
+func (b *Bout) Halt(d time.Duration) { b.Heroes.Halt = max(b.Heroes.Halt, d) }
+
+// Say shows lines above the foe, each once in every fight, one after the other.
+func (b *Bout) Say(lines ...string) {
+	for _, line := range lines {
+		b.Foe.says(line)
+	}
+}
 
 // Count adds one to what the player did, for challenges and requests, see counted. The key
 // is saved: never rename it.
@@ -152,6 +200,10 @@ func (e *Enemy) play(dt time.Duration, hero *Fighter, rng *rand.Rand) (idle bool
 	for _, t := range e.Tricks {
 		idle = t.Pass(&b) || idle
 	}
+	if idle {
+		e.Halt = max(e.Halt, dt)
+	}
+	e.speak(dt)
 	return idle
 }
 

@@ -121,6 +121,21 @@ func (e *Enemy) remark(line string) {
 	}
 }
 
+// says is remark for a trick: a second line waits until the first was read.
+func (e *Enemy) says(line string) {
+	if !slices.Contains(e.said, line) {
+		e.said, e.saying = append(e.said, line), append(e.saying, line)
+		e.speak(0)
+	}
+}
+
+// speak lets the time pass in which a line is read, and then shows the next one.
+func (e *Enemy) speak(dt time.Duration) {
+	if e.silent = max(e.silent-dt, 0); e.silent == 0 && len(e.saying) > 0 {
+		e.line, e.saying, e.silent = e.saying[0], e.saying[1:], TwistShown
+	}
+}
+
 // replies lets an enemy break the big move that the hero is loading. It cannot do that
 // while it loads one itself, which is the moment for the hero to swing.
 func (e *Enemy) replies(hero *Fighter) bool {

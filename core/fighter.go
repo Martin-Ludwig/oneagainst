@@ -87,6 +87,7 @@ type Fighter struct {
 	Trail     *Trail        // nil if it does not leave one
 	Pull      *Pull         // that the heroes hold on in, nil anywhere but on the sea floor
 	Drift     time.Duration // left in which the pull carries it along, and its bar stands still
+	Halt      time.Duration // left in which its bar stands still because of a trick
 	Hem       *Hem          // nil if it has none
 	Strange   bool          // her pieces work, but nobody has found her yet
 	Applause  *Applause     // nil anywhere but where everybody nods
@@ -489,7 +490,7 @@ func (f *Fighter) rest() {
 	}
 	f.states = [statusCount]state{}
 	f.steady, f.Waiting, f.before = 0, nil, nil
-	f.Covered, f.Drift = false, 0
+	f.Covered, f.Drift, f.Halt = false, 0, 0
 }
 
 // advance lets time pass: first for what works on the fighter, then for the bar.
@@ -501,6 +502,9 @@ func (f *Fighter) advance(dt time.Duration, foe *Fighter) {
 	speed := f.speed(f.Bar.Move)
 	if f.Drift > 0 {
 		f.Drift, speed = max(f.Drift-dt, 0), 0
+	}
+	if f.Halt > 0 {
+		f.Halt, speed = max(f.Halt-dt, 0), 0
 	}
 	f.suffer(dt, foe)
 	if !f.Alive() || !foe.Alive() {

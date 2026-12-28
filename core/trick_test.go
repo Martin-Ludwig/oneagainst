@@ -231,3 +231,59 @@ func TestATrickRunsAFight(t *testing.T) {
 		t.Errorf("%d hits are kept, want 3", n)
 	}
 }
+
+// Avalanche uses what works on both sides without a move.
+type Avalanche struct {
+	noTrick
+	Still Pause
+}
+
+func (a *Avalanche) Pass(b *Bout) bool { return a.Still.Pass(b.Dt) }
+
+func TestWhatWorksWithoutAMove(t *testing.T) {
+	r, a := ring[*Avalanche](t, func() Trick { return &Avalanche{} })
+	b := &Bout{Foe: &r.Enemy, Heroes: &r.Hero}
+	hp := r.Enemy.HP
+	b.Harm(25)
+	if r.Enemy.HP != hp-25 {
+		t.Errorf("the foe lost %d HP, want 25", hp-r.Enemy.HP)
+	}
+	pass := func(d time.Duration) {
+		for ; d > 0; d -= frame {
+			r.Update(Input{}, frame)
+		}
+	}
+	for r.Intro > 0 || r.Hero.Bar.Charged == 0 || r.Enemy.Bar.Charged == 0 {
+		pass(frame)
+	}
+	ours, theirs := r.Hero.Bar.Charged, r.Enemy.Bar.Charged
+	a.Still = Pause(time.Second)
+	b.Halt(time.Second)
+	pass(900 * time.Millisecond)
+	if slip := 60 * time.Millisecond; r.Hero.Bar.Charged > ours+slip || r.Enemy.Bar.Charged > theirs+slip {
+		t.Errorf("the bars went on to %v and %v", r.Hero.Bar.Charged, r.Enemy.Bar.Charged)
+	}
+	pass(300 * time.Millisecond)
+	if r.Hero.Bar.Charged <= ours || r.Enemy.Bar.Charged <= theirs {
+		t.Errorf("the bars do not go on: %v and %v", r.Hero.Bar.Charged, r.Enemy.Bar.Charged)
+	}
+	r.Hero.Bar.Move = &r.Hero.Chains[1].Skill.Stages[0]
+	if want := heroOf(r.Hero.Chains[1].Skill); b.Loading() != want || want == Nobody {
+		t.Errorf("%v loads, want %v", b.Loading(), want)
+	}
+}
+
+func TestLinesWaitForEachOther(t *testing.T) {
+	r, _ := ring[*Avalanche](t, func() Trick { return &Avalanche{} })
+	b := &Bout{Foe: &r.Enemy, Heroes: &r.Hero}
+	b.Say("One.", "Two.")
+	b.Say("One.")
+	letPass(r, time.Second)
+	if r.Twist.Text != "One." {
+		t.Errorf("%q is said first", r.Twist.Text)
+	}
+	letPass(r, TwistShown)
+	if r.Twist.Text != "Two." {
+		t.Errorf("%q is said afterwards", r.Twist.Text)
+	}
+}

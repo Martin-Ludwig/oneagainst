@@ -32,6 +32,8 @@ type Enemy struct {
 	answer  string        // the skill that answers big moves
 	line    string        // what it says about its own rule, for the run to show
 	said    []string      // what it has said already
+	saying  []string      // what waits until the line before was read
+	silent  time.Duration // left until then
 	mirrors bool          // it still turns the hero around, at the same moment
 
 	formLeft time.Duration // until it changes its form
@@ -245,7 +247,7 @@ func (e *Enemy) act(dt time.Duration, hero *Fighter, rng *rand.Rand) {
 		e.hold(dt, hero)
 		return
 	}
-	if e.Drift > 0 { // it does not get to do anything
+	if e.Drift > 0 || e.Halt > 0 { // it does not get to do anything
 		return
 	}
 	e.wait -= dt
