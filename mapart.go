@@ -33,6 +33,7 @@ var mapAxles = map[string]rl.Vector2{
 	"postoffice": {X: 110, Y: 25},
 	"yesterday":  {X: 276, Y: 40},
 	"evenfield":  {X: 160, Y: 17},
+	"smooth":     {X: 142, Y: 24},
 }
 
 // mapHero is the hero, small.
@@ -92,6 +93,7 @@ var mapFinds = map[string]rl.Rectangle{
 	"yours":      {X: 285, Y: 197, Width: 14, Height: 9},
 	"curtain":    {X: 300, Y: 197, Width: 14, Height: 8},
 	"laws":       {X: 0, Y: 232, Width: 14, Height: 9},
+	"birthrock":  {X: 285, Y: 197, Width: 14, Height: 9},
 }
 
 // mapFresh are the same as long as nobody looked at them.
@@ -139,4 +141,5 @@ var mapFresh = map[string]rl.Rectangle{
 	"yours":      {X: 15, Y: 232, Width: 16, Height: 11},
 	"curtain":    {X: 32, Y: 232, Width: 16, Height: 10},
 	"laws":       {X: 49, Y: 232, Width: 16, Height: 11},
+	"birthrock":  {X: 300, Y: 197, Width: 16, Height: 11},
 }

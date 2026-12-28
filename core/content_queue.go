@@ -20,9 +20,11 @@ const (
 
 	insistMove = 1 // the skill with which he opens the fight
 
+	textDontPush    = "Doorman: Please don't push in while I'm bowing."
 	textInsistTwice = "Doorman: Now I insist twice as much."
 	textYouPushed   = "Doorman: You pushed me, and everybody saw it."
 	TextPlace       = "Place %d"
+	TextOutraged    = "Outraged"
 )
 
 // doormanSkills are polite.
@@ -55,7 +57,7 @@ var smoothAreas = []Area{
 		"Hat Tipper: Whichever you like. After you.",
 	}},
 		Supplies: 9, Stages: 10, Gold: 38, Midway: Midway{After: 4, Scene: queueMidway}, Counts: true, Guests: []EnemyKind{queueTicketMan}, Hails: []string{
-			"Hat Tipper: Good evening. I believe I was here before you.",
+			"Hat Tipper: Good day. I believe I was here before you.",
 		}, Words: []string{
 			"Doorman: Oh, it's you again. My shoulder still hurts from Neon Alley.",
 			"Doorman: Lovely tunnel, isn't it? I came here on holiday and found the door open, with nobody guarding it.",
@@ -76,7 +78,7 @@ var smoothAreas = []Area{
 
 // pushIn counts over all runs.
 func pushIn(n int) Goal {
-	return Goal{fmt.Sprintf("Push in front of the Doorman %d times", n), func(r *Run) bool { return r.game.Profile.Pushes >= n }, noStatus}
+	return Goal{fmt.Sprintf("Push past the Doorman %d times", n), func(r *Run) bool { return r.game.Profile.Pushes >= n }, noStatus}
 }
 
 // queueNights are what else goes on there.
@@ -110,7 +112,7 @@ var smoothSpots = []Spot{
 		{"pass", []string{"Second in line: Everybody's through now, but we still hold the door for each other."}},
 	}},
 	{Key: "birthrock", Name: "Little rock", At: Point{248, 244}, Stop: &Stop{
-		Before: "pass", At: Point{232, 298}, Touch: Point{262, 306}, Gold: 150,
+		Before: "pass", At: Point{256, 326}, Touch: Point{284, 332}, Gold: 150,
 		Hint:  "Somebody was born in this queue",
 		Text:  "She is six, and she has never pushed.",
 		Later: "The first beard is braided now.", When: wentTo("pass"),
@@ -222,8 +224,8 @@ var smooth = World{
 	After: "gate", Rank: 25, Arrival: smoothArrival,
 	Table: "hatchlight", Blanket: halfABlanket, Host: smoothTale, Aims: Aims{
 		Fly:  "Visit the next place on the list",
-		Find: "Get the queue through the open door",
-		Done: "The queue is through",
+		Find: "Get the queue through the door",
+		Done: "The whole queue is through",
 	}, Achievements: smoothAchievements,
 }
 

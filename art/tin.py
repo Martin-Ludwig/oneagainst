@@ -94,7 +94,7 @@ def base():
 
 # The lacquer of the lids and what shows at their edge.
 LIDS = {
-    'queue': ('54402c 84643c b08c50 d4b46c f0d898 fff4cc', BRASS),
+    'pass': ('54402c 84643c b08c50 d4b46c f0d898 fff4cc', BRASS),
     'plot': ('1c4c48 2c7068 449484 6cb8a0 a4dcc0 e0fcec', BRASS),
     'hedge': ('3c3468 54488c 7468ac 9c90cc c4bce8 f0ecff', R('a8a0b4 c8c0cc e4dce0 f4f0ec fffcf8 ffffff')),
     'hall': ('34406c 4c5c8c 6c80ac 94a8c8 c0d0e4 f0f8ff', BRASS),
@@ -402,7 +402,7 @@ def after_you(u, v):
     return 'c4e4dc', [(shoes, '3c3468'), (crown | brim, '34607c'), (crown & (a > 3), '4c84a0'), (band, 'fcd468')]
 
 
-STICKERS = {'queue': after_you, 'plot': two_labels, 'hedge': two_necks, 'hall': for_it, 'shelf': moved_out, 'lane': on_the_wire, 'noon': high_noon, 'supper': still_warm, 'post': on_its_way, 'waiting': still_free, 'house': tiptoe, 'fair': top_tent, 'jokes': straight_face, 'picnic': carrier, 'shore': almost_there, 'paint': brushed, 'kitchen': two_loaves, 'crystal': tuned, 'doors': doorway, 'noses': nose, 'july': shade, 'parcel': tentacle, 'mail': asleep, 'freight': barrel, 'square': ruler, 'alley': bucket, 'office': stamped, 'basic': hopper, 'fire': flame, 'wild': paw, 'ritual': bell, 'clockwork': cog, 'neon': bolt, 'shadow': nightcap, 'illusion': mask, 'mesmer': bubble, 'forest': mushroom, 'earth': shovel, 'frost': flake, 'storm': umbrella, '': smile}
+STICKERS = {'pass': after_you, 'plot': two_labels, 'hedge': two_necks, 'hall': for_it, 'shelf': moved_out, 'lane': on_the_wire, 'noon': high_noon, 'supper': still_warm, 'post': on_its_way, 'waiting': still_free, 'house': tiptoe, 'fair': top_tent, 'jokes': straight_face, 'picnic': carrier, 'shore': almost_there, 'paint': brushed, 'kitchen': two_loaves, 'crystal': tuned, 'doors': doorway, 'noses': nose, 'july': shade, 'parcel': tentacle, 'mail': asleep, 'freight': barrel, 'square': ruler, 'alley': bucket, 'office': stamped, 'basic': hopper, 'fire': flame, 'wild': paw, 'ritual': bell, 'clockwork': cog, 'neon': bolt, 'shadow': nightcap, 'illusion': mask, 'mesmer': bubble, 'forest': mushroom, 'earth': shovel, 'frost': flake, 'storm': umbrella, '': smile}
 
 
 def lid(name):

@@ -50,7 +50,7 @@ func townOf(s *core.Spot) string {
 }
 
 // changingMaps are the worlds whose map looks different after everything that was brought back.
-var changingMaps = []string{"depot", "august", openMap, coast, serious, waitingRoom, blotted, silent, floor}
+var changingMaps = []string{"depot", "august", openMap, coast, serious, waitingRoom, blotted, silent, queue, floor}
 
 // openMap is the one of them where the order is free: its pictures count in bits, and a
 // town of ants shows up when the story leads back there, and later there is fog around a
@@ -73,6 +73,9 @@ const blotted = "yesterday"
 
 // silent is the world that is grey until people there talk to each other again.
 const silent = "evenfield"
+
+// queue is the world where nobody goes through an open door until somebody pushes in.
+const queue = "smooth"
 
 // floor is the bottom of a sea that is gone. Somebody has rowed out to where it is not.
 const floor = "low"
@@ -117,6 +120,12 @@ func mapOf(w *core.World, p *core.Profile) string {
 		}
 		return name
 	}
+	if w.ID == queue {
+		if p.Freed(w) > 0 {
+			name += "_1"
+		}
+		return name
+	}
 	if w.ID == floor {
 		if p.Reached(&w.Areas[len(w.Areas)-1]) {
 			name += "_1"
@@ -143,7 +152,7 @@ func mapsOf(w *core.World) []string {
 		if w.ID == coast {
 			last = core.CoastLooks
 		}
-		if w.ID == serious || w.ID == waitingRoom || w.ID == blotted || w.ID == silent || w.ID == floor {
+		if w.ID == serious || w.ID == waitingRoom || w.ID == blotted || w.ID == silent || w.ID == queue || w.ID == floor {
 			last = 1
 		}
 		for i := range last {
@@ -170,6 +179,9 @@ func (s scenery) pictures() []string {
 	}
 	if s.votes {
 		names = append(names, s.layers+"_votes_far")
+	}
+	if s.nears {
+		names = append(names, s.closer()...)
 	}
 	if s.freed {
 		names = append(names, s.layers+"_home_far")

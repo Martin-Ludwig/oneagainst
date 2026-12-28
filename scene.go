@@ -59,6 +59,7 @@ type scene struct {
 	sour      bool         // the foe was annoyed in the last frame
 	fallen    float32      // how far a foe is that falls over in the middle of it, or that goes into his house
 	nodder    *core.Nodder // the neighbours help against him, maybe nobody does
+	fight     int          // the number of the fight on the way
 	voting    bool         // all hands behind the foe are up
 	sand      *core.Sand   // what is built there, nil if nobody builds
 	again     bool         // they have been here before
@@ -91,14 +92,15 @@ type scene struct {
 
 // layers are the pictures of a scenery.
 type layers struct {
-	votes                                    rl.Texture2D  // the sky while everybody raises a hand
-	far, home, mid, ground, near, rays, lava rl.Texture2D  // home is the sky of a place that was freed
-	twice                                    rl.Texture2D  // the ground with the trail of the heroes on it as well
-	rough, blades                            rl.Texture2D  // the ground of the harder road, and what grows in front of the fighters
-	blue                                     rl.Texture2D  // a second sky
-	cloud                                    rl.Texture2D  // what giggles in the sky until the boss comes
-	lowMid, lowGround                        rl.Texture2D  // while the grass lies down
-	seen                                     time.Duration // when they were drawn last
+	votes                                    rl.Texture2D    // the sky while everybody raises a hand
+	closer                                   [2]rl.Texture2D // the sky with what one walks to, see scenery.nears
+	far, home, mid, ground, near, rays, lava rl.Texture2D    // home is the sky of a place that was freed
+	twice                                    rl.Texture2D    // the ground with the trail of the heroes on it as well
+	rough, blades                            rl.Texture2D    // the ground of the harder road, and what grows in front of the fighters
+	blue                                     rl.Texture2D    // a second sky
+	cloud                                    rl.Texture2D    // what giggles in the sky until the boss comes
+	lowMid, lowGround                        rl.Texture2D    // while the grass lies down
+	seen                                     time.Duration   // when they were drawn last
 }
 
 // actor is what the scene remembers about a fighter between two frames.
@@ -274,6 +276,11 @@ func (s *scene) layersOf(place *scenery) *layers {
 		if place.votes {
 			l.votes = loadTexture(place.layers+"_votes_far", rl.FilterPoint)
 		}
+		if place.nears {
+			for i, name := range place.closer() {
+				l.closer[i] = loadTexture(name, rl.FilterPoint)
+			}
+		}
 		if place.freed {
 			l.home = loadTexture(place.layers+"_home_far", rl.FilterPoint)
 		}
@@ -299,7 +306,7 @@ func (s *scene) forget(after time.Duration) {
 		if slices.Contains(rooms, name) || s.now-l.seen < after {
 			continue
 		}
-		for _, t := range [...]rl.Texture2D{l.far, l.votes, l.home, l.mid, l.ground, l.near, l.rays, l.lava, l.rough, l.cloud, l.blades, l.blue, l.twice, l.lowMid, l.lowGround} {
+		for _, t := range [...]rl.Texture2D{l.far, l.closer[0], l.closer[1], l.votes, l.home, l.mid, l.ground, l.near, l.rays, l.lava, l.rough, l.cloud, l.blades, l.blue, l.twice, l.lowMid, l.lowGround} {
 			if t.ID > 0 {
 				rl.UnloadTexture(t)
 			}
@@ -657,7 +664,7 @@ func (s *scene) picture(a *actor, f, foe *core.Fighter) frame {
 			return at(anim, float32(f.Last.Age)/float32(whole))
 		}
 	}
-	if a == &s.foe && (s.pose == "air" || s.pose == "edge" || s.pose == "buried" || s.pose == "off" || strings.HasPrefix(s.pose, "under_")) && fig.anims[s.pose] != nil { // whatever hit it
+	if a == &s.foe && (s.pose == "air" || s.pose == "edge" || s.pose == "buried" || s.pose == "off" || s.pose == "shock" || strings.HasPrefix(s.pose, "under_")) && fig.anims[s.pose] != nil { // whatever hit it
 		return loop(fig.anims[s.pose], s.now, 130*time.Millisecond)
 	}
 	if foe.Last.Reached() {

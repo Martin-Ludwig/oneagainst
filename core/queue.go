@@ -102,6 +102,7 @@ func (e *Enemy) courtesy(dt time.Duration, hero *Fighter) (idle bool) {
 	e.wait = e.pause
 	if m.opens {
 		m.opens = false
+		e.remark(textDontPush)
 		e.Energy = addEnergy(e.Energy, -e.Chains[insistMove].Skill.Stages[0].Energy) // the first one is free
 		e.charging, e.plan = insistMove, 0
 		next := e.Chains[insistMove].Next()
