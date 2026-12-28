@@ -10,9 +10,9 @@ import (
 // clock on the wall: after TripsPerDay of them, or after a lost one, they are back on the
 // ship for the night.
 type Day struct {
-	Trips int  `json:"trips,omitempty"` // finished since the morning, given up ones do not count
-	Spent int  `json:"spent,omitempty"` // supplies that they took
-	Sold  bool `json:"sold,omitempty"`  // the ants had their Star Crumb for this day
+	Trips int `json:"trips,omitempty"`  // finished since the morning, given up ones do not count
+	Spent int `json:"spent,omitempty"`  // supplies that they took
+	Sold  int `json:"crumbs,omitempty"` // Star Crumbs that the ants had for this day
 }
 
 // Over reports whether it is evening.

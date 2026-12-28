@@ -4520,7 +4520,7 @@
    "stages": [
     {
      "name": "Recovery",
-     "chargeMs": 900,
+     "chargeMs": 600,
      "energy": -2,
      "big": false,
      "effects": [
@@ -4601,7 +4601,7 @@
    "set": "basic",
    "name": "Poison",
    "slot": "free",
-   "text": "Give the foe 3 Poison and slow it for 2 seconds.",
+   "text": "Give the foe 4 Poison and slow it for 2 seconds.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -4609,14 +4609,14 @@
    "stages": [
     {
      "name": "Poison",
-     "chargeMs": 1000,
-     "energy": -4,
+     "chargeMs": 900,
+     "energy": -3,
      "big": true,
      "effects": [
       {
        "do": "apply",
        "status": "poison",
-       "amount": 3,
+       "amount": 4,
        "to": "foe"
       },
       {
@@ -4949,7 +4949,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 3
+       "amount": 4
       },
       {
        "do": "apply",
@@ -4971,7 +4971,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 3
+       "amount": 4
       },
       {
        "do": "apply",
@@ -5128,7 +5128,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 4,
+       "amount": 8,
        "per": {
         "who": "foe",
         "status": "burn",
@@ -5629,7 +5629,7 @@
    "set": "wild",
    "name": "Viper Kiss",
    "slot": "free",
-   "text": "A fast bite for 8 that adds 1 Poison.",
+   "text": "A fast bite for 7 that adds 1 Poison.",
    "passive": null,
    "lasting": {
     "trigger": "auto_hit",
@@ -5656,7 +5656,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 8
+       "amount": 7
       },
       {
        "do": "apply",
@@ -5701,11 +5701,11 @@
      {
       "do": "apply",
       "status": "shield",
-      "amount": 3,
+      "amount": 2,
       "to": "self"
      }
     ],
-    "text": "When hit, gain Shield 3, every 6 seconds."
+    "text": "When hit, gain Shield 2, every 6 seconds."
    },
    "lasting": null,
    "cooldown": 10,
@@ -5766,7 +5766,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 9
+       "amount": 13
       }
      ],
      "bonus": [],
@@ -5782,7 +5782,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 12
+       "amount": 19
       },
       {
        "do": "apply",
@@ -5823,7 +5823,7 @@
    "stages": [
     {
      "name": "Mud Bath",
-     "chargeMs": 1100,
+     "chargeMs": 700,
      "energy": -2,
      "big": false,
      "effects": [
@@ -5951,7 +5951,7 @@
    "set": "earth",
    "name": "Heavy Foot",
    "slot": "free",
-   "text": "Interrupts, hits for 16 and cracks the armor.",
+   "text": "Interrupts, hits for 18 and cracks the armor.",
    "passive": null,
    "lasting": null,
    "cooldown": 5,
@@ -5965,7 +5965,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 16
+       "amount": 18
       },
       {
        "do": "interrupt"
@@ -5999,7 +5999,7 @@
    "set": "earth",
    "name": "Shield Crash",
    "slot": "free",
-   "text": "Hit for 16 and 1 more for each point of Shield.",
+   "text": "Hit for 20 and 1 more for each point of Shield.",
    "passive": null,
    "lasting": null,
    "cooldown": 4,
@@ -6013,7 +6013,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 16,
+       "amount": 20,
        "per": {
         "who": "self",
         "status": "shield",
@@ -6064,7 +6064,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 5
+       "amount": 6
       }
      ],
      "bonus": [],
@@ -6080,7 +6080,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 3
+       "amount": 4
       },
       {
        "do": "apply",
@@ -6435,7 +6435,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 9
+       "amount": 10
       }
      ],
      "bonus": [
@@ -6514,7 +6514,7 @@
    "set": "ritual",
    "name": "Call Guests",
    "slot": "free",
-   "text": "Lose 3 HP and call 2 Helpers.",
+   "text": "Call 2 Helpers.",
    "passive": null,
    "lasting": {
     "trigger": "interval",
@@ -6539,10 +6539,6 @@
      "energy": -2,
      "big": false,
      "effects": [
-      {
-       "do": "lose_hp",
-       "amount": 3
-      },
       {
        "do": "apply",
        "status": "ally",
@@ -6630,7 +6626,7 @@
    "set": "ritual",
    "name": "Parting Howl",
    "slot": "free",
-   "text": "Hit for 15 and 14 more for each Helper, who then leaves.",
+   "text": "Hit for 19 and 14 more for each Helper, who then leaves.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -6644,7 +6640,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 15,
+       "amount": 19,
        "per": {
         "who": "self",
         "status": "ally",
@@ -6857,7 +6853,7 @@
    "stages": [
     {
      "name": "Igloo",
-     "chargeMs": 1200,
+     "chargeMs": 900,
      "energy": 0,
      "big": false,
      "effects": [
@@ -6884,7 +6880,7 @@
    "set": "frost",
    "name": "Cold Breath",
    "slot": "free",
-   "text": "Hit for 17, slow for 4 seconds and weaken for 2 seconds.",
+   "text": "Hit for 21, slow for 4 seconds and weaken for 2 seconds.",
    "passive": null,
    "lasting": null,
    "cooldown": 6,
@@ -6898,7 +6894,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 17
+       "amount": 21
       },
       {
        "do": "apply",
@@ -7466,7 +7462,7 @@
    "set": "shadow",
    "name": "Knife Fan",
    "slot": "free",
-   "text": "Throw two knives for 6 each.",
+   "text": "Throw two knives for 7 each.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -7480,7 +7476,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 6,
+       "amount": 7,
        "hits": 2
       }
      ],
@@ -7703,7 +7699,7 @@
    "set": "illusion",
    "name": "Wrong Door",
    "slot": "free",
-   "text": "Hit for 18, blind the foe and crack the armor.",
+   "text": "Hit for 21, blind the foe and crack the armor.",
    "passive": null,
    "lasting": null,
    "cooldown": 4,
@@ -7717,7 +7713,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 18
+       "amount": 21
       },
       {
        "do": "apply",
@@ -8476,11 +8472,11 @@
      {
       "do": "apply",
       "status": "shield",
-      "amount": 6,
+      "amount": 3,
       "to": "self"
      }
     ],
-    "text": "Every fight starts with Shield 6."
+    "text": "Every fight starts with Shield 3."
    },
    "lasting": null,
    "cooldown": 12,
@@ -8744,7 +8740,7 @@
    "set": "mesmer",
    "name": "Stage Fright",
    "slot": "free",
-   "text": "Hit for 19, or for 43 and Weak during a big move.",
+   "text": "Hit for 16, or for 40 and Weak during a big move.",
    "passive": null,
    "lasting": {
     "trigger": "always",
@@ -8770,7 +8766,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 19
+       "amount": 16
       }
      ],
      "bonus": [
@@ -8872,7 +8868,7 @@
    "set": "mesmer",
    "name": "Cold Applause",
    "slot": "free",
-   "text": "Hit for 17, remove a buff and slow for 4 seconds.",
+   "text": "Hit for 20, remove a buff and slow for 4 seconds.",
    "passive": {
     "trigger": "interrupt",
     "seconds": 0,
@@ -8897,7 +8893,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 17
+       "amount": 20
       },
       {
        "do": "strip",
@@ -9303,7 +9299,7 @@
    "set": "square",
    "name": "Red Pen",
    "slot": "auto",
-   "text": "One stroke of the red pen for 9.",
+   "text": "One stroke of the red pen for 10.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -9317,7 +9313,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 9
+       "amount": 10
       }
      ],
      "bonus": [],
@@ -9412,7 +9408,7 @@
    "set": "square",
    "name": "Paper Weight",
    "slot": "free",
-   "text": "Drop 14 on the foe and crack the armor.",
+   "text": "Drop 17 on the foe and crack the armor.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -9426,7 +9422,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 14
+       "amount": 17
       },
       {
        "do": "apply",
@@ -9614,7 +9610,7 @@
    "set": "alley",
    "name": "Queue Number",
    "slot": "free",
-   "text": "Shield 14 and slow the foe for 4 seconds.",
+   "text": "Shield 12 and slow the foe for 4 seconds.",
    "passive": null,
    "lasting": null,
    "cooldown": 8,
@@ -9629,7 +9625,7 @@
       {
        "do": "apply",
        "status": "shield",
-       "amount": 14,
+       "amount": 12,
        "to": "self"
       },
       {
@@ -9730,7 +9726,7 @@
    "set": "office",
    "name": "Decaf",
    "slot": "heal",
-   "text": "Heal 15 at once.",
+   "text": "Heal 18 at once.",
    "passive": null,
    "lasting": null,
    "cooldown": 12,
@@ -9744,7 +9740,7 @@
      "effects": [
       {
        "do": "heal",
-       "amount": 15
+       "amount": 18
       }
      ],
      "bonus": [],
@@ -9769,7 +9765,7 @@
    "set": "office",
    "name": "Wrong Form",
    "slot": "free",
-   "text": "Interrupts and slows for 4 seconds.",
+   "text": "Hit for 5, interrupt and slow for 4 seconds.",
    "passive": null,
    "lasting": null,
    "cooldown": 9,
@@ -9781,6 +9777,10 @@
      "energy": -3,
      "big": false,
      "effects": [
+      {
+       "do": "damage",
+       "amount": 5
+      },
       {
        "do": "interrupt"
       },
@@ -9911,10 +9911,10 @@
     "effects": [
      {
       "do": "heal",
-      "amount": 4
+      "amount": 3
      }
     ],
-    "text": "Every Perfect heals 4."
+    "text": "Every Perfect heals 3."
    },
    "lasting": null,
    "cooldown": 9,
@@ -9952,11 +9952,11 @@
      {
       "do": "apply",
       "status": "shield",
-      "amount": 2,
+      "amount": 1,
       "to": "self"
      }
     ],
-    "text": "Every hit you take gives you Shield 2."
+    "text": "Every hit you take gives you Shield 1."
    },
    "lasting": null,
    "cooldown": 6,
@@ -10138,7 +10138,7 @@
    "set": "ritual",
    "name": "Full House",
    "slot": "free",
-   "text": "Hit for 8 and 8 more for each Helper, then call two.",
+   "text": "Hit for 12 and 8 more for each Helper, then call two.",
    "passive": null,
    "lasting": null,
    "cooldown": 7,
@@ -10152,7 +10152,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 8,
+       "amount": 12,
        "per": {
         "who": "self",
         "status": "ally",
@@ -10500,7 +10500,7 @@
    "set": "mail",
    "name": "Address Label",
    "slot": "free",
-   "text": "Hit for 5 and crack the armor.",
+   "text": "Hit for 9 and crack the armor.",
    "passive": null,
    "lasting": null,
    "cooldown": 5,
@@ -10514,7 +10514,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 5
+       "amount": 9
       },
       {
        "do": "apply",
@@ -10552,7 +10552,7 @@
    "set": "mail",
    "name": "Back to Sender",
    "slot": "free",
-   "text": "Hit for 14, or for 34 during a big move.",
+   "text": "Hit for 20, or for 40 during a big move.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -10566,7 +10566,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 14
+       "amount": 20
       }
      ],
      "bonus": [
@@ -10648,7 +10648,7 @@
    "set": "freight",
    "name": "Message Bottle",
    "slot": "heal",
-   "text": "Heal 17.",
+   "text": "Heal 21.",
    "passive": null,
    "lasting": null,
    "cooldown": 12,
@@ -10662,7 +10662,7 @@
      "effects": [
       {
        "do": "heal",
-       "amount": 17
+       "amount": 21
       }
      ],
      "bonus": [],
@@ -10799,7 +10799,7 @@
    "set": "doors",
    "name": "Hand Shovel",
    "slot": "auto",
-   "text": "One long swing for 11 that gives 2 energy.",
+   "text": "One long swing for 15 that gives 2 energy.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -10813,7 +10813,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 11
+       "amount": 15
       }
      ],
      "bonus": [],
@@ -10929,7 +10929,7 @@
    "set": "doors",
    "name": "Knock Knock",
    "slot": "free",
-   "text": "Interrupts and dazes the foe.",
+   "text": "Hit for 8 and interrupt.",
    "passive": null,
    "lasting": null,
    "cooldown": 9,
@@ -10941,6 +10941,10 @@
      "energy": -2,
      "big": false,
      "effects": [
+      {
+       "do": "damage",
+       "amount": 8
+      },
       {
        "do": "interrupt"
       }
@@ -11070,7 +11074,7 @@
    "set": "noses",
    "name": "Carrot",
    "slot": "heal",
-   "text": "Heal 15 at once.",
+   "text": "Heal 18 at once.",
    "passive": null,
    "lasting": null,
    "cooldown": 12,
@@ -11084,7 +11088,7 @@
      "effects": [
       {
        "do": "heal",
-       "amount": 15
+       "amount": 18
       }
      ],
      "bonus": [],
@@ -11156,7 +11160,7 @@
    "set": "noses",
    "name": "Pepper",
    "slot": "free",
-   "text": "Hit for 12.",
+   "text": "Hit for 15.",
    "passive": null,
    "lasting": null,
    "cooldown": 5,
@@ -11170,7 +11174,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 12
+       "amount": 15
       }
      ],
      "bonus": [],
@@ -11271,7 +11275,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 5
+       "amount": 6
       }
      ],
      "bonus": [],
@@ -11287,7 +11291,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 11
+       "amount": 12
       }
      ],
      "bonus": [],
@@ -11322,7 +11326,7 @@
    "stages": [
     {
      "name": "Ice Cream",
-     "chargeMs": 1000,
+     "chargeMs": 700,
      "energy": -2,
      "big": false,
      "effects": [
@@ -11606,7 +11610,7 @@
    "set": "kitchen",
    "name": "Leftovers",
    "slot": "free",
-   "text": "Gain 2 Rage.",
+   "text": "Gain 3 Rage.",
    "passive": null,
    "lasting": {
     "trigger": "interval",
@@ -11632,7 +11636,7 @@
       {
        "do": "apply",
        "status": "rage",
-       "amount": 2,
+       "amount": 3,
        "to": "self"
       }
      ],
@@ -11648,7 +11652,7 @@
    "set": "crystal",
    "name": "Chisel",
    "slot": "auto",
-   "text": "A tap for 5 and a blow for 10.",
+   "text": "A tap for 6 and a blow for 11.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -11662,7 +11666,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 5
+       "amount": 6
       }
      ],
      "bonus": [],
@@ -11678,7 +11682,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 10
+       "amount": 11
       }
      ],
      "bonus": [],
@@ -11788,7 +11792,7 @@
    "set": "crystal",
    "name": "Tuning Fork",
    "slot": "free",
-   "text": "Hit for 11 and crack the armor.",
+   "text": "Hit for 14 and crack the armor.",
    "passive": null,
    "lasting": null,
    "cooldown": 4,
@@ -11802,7 +11806,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 11
+       "amount": 14
       },
       {
        "do": "apply",
@@ -12383,7 +12387,7 @@
    "set": "paint",
    "name": "Palette Knife",
    "slot": "free",
-   "text": "Hit for 13.",
+   "text": "Hit for 16.",
    "passive": null,
    "lasting": null,
    "cooldown": 4,
@@ -12397,7 +12401,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 13
+       "amount": 16
       }
      ],
      "bonus": [],
@@ -12602,7 +12606,7 @@
    "set": "picnic",
    "name": "Jam Jar",
    "slot": "free",
-   "text": "Hit for 14 and slow for 3 seconds.",
+   "text": "Hit for 18 and slow for 3 seconds.",
    "passive": null,
    "lasting": {
     "trigger": "early_finish",
@@ -12629,7 +12633,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 14
+       "amount": 18
       },
       {
        "do": "apply",
@@ -12658,8 +12662,8 @@
    "stages": [
     {
      "name": "Ant Line",
-     "chargeMs": 800,
-     "energy": -3,
+     "chargeMs": 600,
+     "energy": -2,
      "big": false,
      "effects": [
       {
@@ -12980,7 +12984,7 @@
    "set": "jokes",
    "name": "Slow Clap",
    "slot": "auto",
-   "text": "One slow clap for 12 that gives 2 energy.",
+   "text": "One slow clap for 16 that gives 2 energy.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -12994,7 +12998,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 12
+       "amount": 16
       }
      ],
      "bonus": [],
@@ -13245,7 +13249,7 @@
    "set": "house",
    "name": "Teapot",
    "slot": "heal",
-   "text": "Heal 22.",
+   "text": "Heal 19.",
    "passive": null,
    "lasting": null,
    "cooldown": 9,
@@ -13259,7 +13263,7 @@
      "effects": [
       {
        "do": "heal",
-       "amount": 22
+       "amount": 19
       }
      ],
      "bonus": [],
@@ -13340,7 +13344,7 @@
    "set": "house",
    "name": "Spare Key",
    "slot": "free",
-   "text": "Hit for 16 and add 1 Cracked.",
+   "text": "Hit for 19 and add 1 Cracked.",
    "passive": null,
    "lasting": null,
    "cooldown": 6,
@@ -13354,7 +13358,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 16
+       "amount": 19
       },
       {
        "do": "apply",
@@ -13429,7 +13433,7 @@
    "set": "house",
    "name": "Nightcap",
    "slot": "free",
-   "text": "Regen for 7 seconds.",
+   "text": "Heal 8 and gain Regen for 7 seconds.",
    "passive": null,
    "lasting": {
     "trigger": "interval",
@@ -13452,6 +13456,10 @@
      "energy": -2,
      "big": false,
      "effects": [
+      {
+       "do": "heal",
+       "amount": 8
+      },
       {
        "do": "apply",
        "status": "regen",
@@ -13672,7 +13680,7 @@
    "set": "post",
    "name": "Air Mail",
    "slot": "free",
-   "text": "Hit for 16.",
+   "text": "Hit for 20.",
    "passive": null,
    "lasting": {
     "trigger": "early_finish",
@@ -13699,7 +13707,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 16
+       "amount": 20
       }
      ],
      "bonus": [],
@@ -14343,7 +14351,7 @@
    "set": "noon",
    "name": "Splash",
    "slot": "free",
-   "text": "Hit for 18 and slow for 3 seconds.",
+   "text": "Hit for 22 and slow for 3 seconds.",
    "passive": null,
    "lasting": null,
    "cooldown": 8,
@@ -14357,7 +14365,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 18
+       "amount": 22
       },
       {
        "do": "apply",
@@ -14588,7 +14596,7 @@
    "set": "supper",
    "name": "Folded Swan",
    "slot": "free",
-   "text": "Hit for 16 and gain Haste for 3 seconds.",
+   "text": "Hit for 20 and gain Haste for 3 seconds.",
    "passive": null,
    "lasting": null,
    "cooldown": 9,
@@ -14602,7 +14610,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 16
+       "amount": 20
       },
       {
        "do": "apply",
@@ -15328,7 +15336,7 @@
    "set": "hedge",
    "name": "Hedge Trim",
    "slot": "free",
-   "text": "Hit for 19 and remove a buff.",
+   "text": "Hit for 24 and remove a buff.",
    "passive": null,
    "lasting": null,
    "cooldown": 8,
@@ -15342,7 +15350,7 @@
      "effects": [
       {
        "do": "damage",
-       "amount": 19
+       "amount": 24
       },
       {
        "do": "strip",
