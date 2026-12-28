@@ -122,7 +122,7 @@ var bayAreas = []Area{
 			"The Flag Bearer: When I came to this town, I was as grey as a dishcloth.",
 			"The Flag Bearer: Nobody asked me why. They let me hold their flag. If the blue wins, they won't need it.",
 			"Riva: Would you give your scarf back, Tau?",
-			"Tau: No.",
+			"Tau: I'd never give that back.",
 			"The Flag Bearer: You see? And I won't give up this flag.",
 			"The Flag Bearer: But I'll drink to you, if you get it down.",
 		}, Challenges: []Challenge{
