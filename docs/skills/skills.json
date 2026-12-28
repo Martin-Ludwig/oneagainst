@@ -998,6 +998,24 @@
    "supplies": 9,
    "newVocabulary": [],
    "why": "Siebzehnter Akt: nur Daten."
+  },
+  {
+   "step": 41,
+   "set": "avenue",
+   "rank": 0,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Nur Daten."
+  },
+  {
+   "step": 42,
+   "set": "bakery",
+   "rank": 0,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Nur Daten."
   }
  ],
  "sets": [
@@ -4335,6 +4353,157 @@
     ],
     "look": "Der Türsteher aus Midnight im Urlaub, mit Sonnenhut",
     "trick": "Wartet nach jedem Zug, bis der Spieler einen Skill benutzt. Wer in die zweite Hälfte seines großen Zugs trifft, drängelt sich vor"
+   }
+  },
+  {
+   "id": "avenue",
+   "name": "Avenue",
+   "playstyle": "Festumzug: großzügig austeilen und sich dabei schützen.",
+   "palette": [
+    "#B898E0",
+    "#F4D070",
+    "#8CCCB0",
+    "#3C2C54"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "basic_cry",
+      "avenue_toss"
+     ],
+     "text": "Der Schrei bringt Rage, dann trifft der Strauß härter"
+    },
+    {
+     "skills": [
+      "avenue_words",
+      "bakery_layers"
+     ],
+     "text": "Mehr Schaden für die sieben Schichten"
+    }
+   ],
+   "area": {
+    "id": "compliment_avenue",
+    "name": "Compliment Avenue",
+    "look": "Eine Straße mit gleich schönen Häusern und Girlanden, alle winken."
+   },
+   "enemies": [
+    {
+     "id": "bouquet",
+     "name": "Bouquet",
+     "hp": 115,
+     "power": 27,
+     "pauseMs": 500,
+     "skills": [
+      "basic_jab",
+      "basic_guard"
+     ],
+     "look": "Ein Strauß, der sich selbst überreicht, mit Kärtchen",
+     "trick": "Mit Schild: Geduld"
+    },
+    {
+     "id": "applause",
+     "name": "Applause",
+     "hp": 130,
+     "power": 26,
+     "pauseMs": 600,
+     "skills": [
+      "basic_blade",
+      "basic_heavy"
+     ],
+     "look": "Zwei Handschuhe mit je einem Auge, die nur zusammen klatschen",
+     "trick": "Großer Zug, dann perfekt beenden"
+    }
+   ],
+   "guests": [
+    "label",
+    "yesbird"
+   ],
+   "boss": {
+    "id": "portrait",
+    "name": "The Portrait",
+    "hp": 330,
+    "power": 40,
+    "pauseMs": 450,
+    "skills": [
+     "avenue_popper",
+     "avenue_toss",
+     "avenue_curtsy"
+    ],
+    "look": "Ein Bild im Goldrahmen auf drei Beinen, das zurücktritt und den Kopf schief legt",
+    "trick": "Starke Skills für den Glanz aufsparen"
+   }
+  },
+  {
+   "id": "bakery",
+   "name": "Bakery",
+   "playstyle": "Backstube: Schicht um Schicht, warm und rutschig.",
+   "palette": [
+    "#ECC09C",
+    "#F8F0E4",
+    "#649C98",
+    "#4C3028"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "basic_heavy",
+      "bakery_layers"
+     ],
+     "text": "Der schwere Schlag bringt Cracked, dann treffen die Schichten härter"
+    },
+    {
+     "skills": [
+      "bakery_mitt",
+      "fire_flash"
+     ],
+     "text": "Der Handschuh legt Burn nach"
+    },
+    {
+     "skills": [
+      "bakery_floor",
+      "shelf_anchor"
+     ],
+     "text": "Slow für den Anker"
+    }
+   ],
+   "area": {
+    "id": "back_kitchen",
+    "name": "The Back Kitchen",
+    "look": "Eine Backstube mit Regalen voller Preise, überall Seifenblasen."
+   },
+   "enemies": [
+    {
+     "id": "bitter_almond",
+     "name": "Bitter Almond",
+     "hp": 105,
+     "power": 26,
+     "pauseMs": 450,
+     "skills": [
+      "basic_jab",
+      "basic_kick"
+     ],
+     "look": "Klein und spitz, Arme verschränkt",
+     "trick": "Klein und schnell"
+    }
+   ],
+   "guests": [
+    "applause",
+    "dumpling",
+    "toast"
+   ],
+   "boss": {
+    "id": "seventh_layer",
+    "name": "The Seventh Layer",
+    "hp": 370,
+    "power": 38,
+    "pauseMs": 450,
+    "skills": [
+     "bakery_pin",
+     "bakery_layers",
+     "bakery_bubbles"
+    ],
+    "look": "Ein schiefer Kuchenturm aus sieben Schichten mit einer Kirsche",
+    "trick": "Jede zweite Schicht hat ihre eigene Regel"
    }
   }
  ],
@@ -15921,6 +16090,466 @@
      },
      "impact": "Eine Hand hält alles auf, ein Schuh tippt auf den Boden.",
      "icon": "A raised palm above a polished shoe."
+    }
+   ]
+  },
+  {
+   "id": "avenue_popper",
+   "set": "avenue",
+   "name": "Party Popper",
+   "slot": "auto",
+   "text": "Pops twice, 4 and 14.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Party Popper",
+     "chargeMs": 400,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 4
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Eine lila Tüte knallt klein, drei Schnipsel fliegen.",
+     "icon": "A purple party popper with paper scraps."
+    },
+    {
+     "name": "Second Pop",
+     "chargeMs": 850,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 14
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Der zweite Knall ist groß, ein goldener Stern schießt heraus.",
+     "icon": "A party popper with a golden burst."
+    }
+   ]
+  },
+  {
+   "id": "avenue_words",
+   "set": "avenue",
+   "name": "Kind Words",
+   "slot": "heal",
+   "text": "Heal 24.",
+   "passive": null,
+   "lasting": {
+    "trigger": "always",
+    "seconds": 0,
+    "if": null,
+    "effects": [
+     {
+      "do": "modify",
+      "stat": "damage",
+      "amount": 6
+     }
+    ],
+    "text": "You deal 6% more damage."
+   },
+   "cooldown": 12,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Kind Words",
+     "chargeMs": 900,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 24
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Eine Sprechblase mit einem Herzen steigt auf.",
+     "icon": "A white speech bubble with a pink heart."
+    }
+   ]
+  },
+  {
+   "id": "avenue_toss",
+   "set": "avenue",
+   "name": "Bouquet Toss",
+   "slot": "free",
+   "text": "Hit for 26.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Bouquet Toss",
+     "chargeMs": 1000,
+     "energy": -5,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 26
+      }
+     ],
+     "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "self",
+       "status": "rage",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 10
+       }
+      ],
+      "text": "With Rage it does 10 more."
+     },
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 8
+       }
+      ],
+      "text": "Any other skill heals 8."
+     },
+     "impact": "Ein Strauß fliegt im hohen Bogen und platzt in Blüten auf.",
+     "icon": "A flying bouquet of golden flowers."
+    }
+   ]
+  },
+  {
+   "id": "avenue_curtsy",
+   "set": "avenue",
+   "name": "Curtsy",
+   "slot": "free",
+   "text": "Shield 18 and shake off one debuff.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Curtsy",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 18,
+       "to": "self"
+      },
+      {
+       "do": "cleanse",
+       "amount": 1
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "A hit does 8 more."
+     },
+     "impact": "Ein weiter Rock schwingt vor und fängt alles ab.",
+     "icon": "A mint dress in a deep curtsy."
+    }
+   ]
+  },
+  {
+   "id": "avenue_bow",
+   "set": "avenue",
+   "name": "Take a Bow",
+   "slot": "free",
+   "text": "Hit for 17.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 8,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Take a Bow",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 17
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 7,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 7."
+     },
+     "impact": "Eine tiefe Verbeugung trifft mit der Stirn, ein Vorhang fällt.",
+     "icon": "A figure bowing between purple curtains."
+    }
+   ]
+  },
+  {
+   "id": "bakery_pin",
+   "set": "bakery",
+   "name": "Rolling Pin",
+   "slot": "auto",
+   "text": "Rolls twice, 6 and 15.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Rolling Pin",
+     "chargeMs": 500,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 6
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein Nudelholz rollt kurz über das Ziel.",
+     "icon": "A wooden rolling pin."
+    },
+    {
+     "name": "Flat Dough",
+     "chargeMs": 950,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 15
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Das Nudelholz schlägt flach auf, Mehl staubt.",
+     "icon": "A rolling pin hitting dough with a star."
+    }
+   ]
+  },
+  {
+   "id": "bakery_bubbles",
+   "set": "bakery",
+   "name": "Soap Bubbles",
+   "slot": "heal",
+   "text": "Heal 18 and gain Shield 9.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Soap Bubbles",
+     "chargeMs": 800,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 18
+      },
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 9,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 6
+       }
+      ],
+      "text": "Any other skill heals 6."
+     },
+     "impact": "Seifenblasen steigen auf und legen sich um den Helden.",
+     "icon": "Four shining soap bubbles."
+    }
+   ]
+  },
+  {
+   "id": "bakery_layers",
+   "set": "bakery",
+   "name": "Seven Layers",
+   "slot": "free",
+   "text": "Seven layers hit for 5 each.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Seven Layers",
+     "chargeMs": 1300,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 5,
+       "hits": 7
+      }
+     ],
+     "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "cracked",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "A cracked foe takes 8 more."
+     },
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 9
+       }
+      ],
+      "text": "A hit does 9 more."
+     },
+     "impact": "Sieben Kuchenschichten fallen nacheinander aufeinander.",
+     "icon": "A tower of seven cake layers with a cherry."
+    }
+   ]
+  },
+  {
+   "id": "bakery_mitt",
+   "set": "bakery",
+   "name": "Oven Mitt",
+   "slot": "free",
+   "text": "Shield 23.",
+   "passive": null,
+   "lasting": {
+    "trigger": "interval",
+    "seconds": 5,
+    "if": null,
+    "effects": [
+     {
+      "do": "apply",
+      "status": "burn",
+      "amount": 1,
+      "to": "foe"
+     }
+    ],
+    "text": "The foe gets 1 Burn every 5 seconds."
+   },
+   "cooldown": 10,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Oven Mitt",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 23,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein dicker Ofenhandschuh hält alles ab und glüht am Rand.",
+     "icon": "A thick mint oven mitt with stitches."
+    }
+   ]
+  },
+  {
+   "id": "bakery_floor",
+   "set": "bakery",
+   "name": "Slippery Floor",
+   "slot": "free",
+   "text": "Hit for 13 and slow the foe for 3 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 8,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Slippery Floor",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 13
+      },
+      {
+       "do": "apply",
+       "status": "slow",
+       "amount": 3,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 7
+       }
+      ],
+      "text": "A hit does 7 more."
+     },
+     "impact": "Ein Stiefel rutscht über Seifenlauge in das Ziel.",
+     "icon": "A brown boot slipping on soapy water."
     }
    ]
   }

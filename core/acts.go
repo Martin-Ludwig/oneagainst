@@ -5,4 +5,5 @@ package core
 var acts = []Act{
 	evenAct,
 	smoothAct,
+	sugarAct,
 }
