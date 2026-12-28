@@ -72,6 +72,7 @@ def new(folder, name):
         for x in more[kind]:
             if x['id'] in at: d[kind][at[x['id']]] = x
             else: d[kind].append(x)
+    subprocess.run('git checkout -q HEAD -- core/testdata/keys.txt', shell=True, cwd=ROOT)  # keys of an earlier try would stay for ever
     order(d)
     good = save(d)
     for path, text in ((f'{ROOT}/art/act_{name}.py', ART), (f'{ROOT}/look_{name}.go', LOOK)):
