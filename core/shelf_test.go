@@ -322,7 +322,7 @@ func TestTheDaysWithoutHer(t *testing.T) {
 	for _, a := range []Area{Areas[0], shelfAreas[0]} {
 		g.startRun(a)
 		r := g.Screen.(*Run)
-		if r.Shake.Lasts != 0 && !r.Shake.Alone || r.Hero.Duo != (a.ID != "shelf") {
+		if r.Shake.Lasts != 0 && !r.Shake.Alone || r.Hero.Duo {
 			t.Errorf("%s: %+v, both %v", a.Place, r.Shake, r.Hero.Duo)
 		}
 	}
