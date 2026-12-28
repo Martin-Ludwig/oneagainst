@@ -143,7 +143,7 @@ def in_the_queue():
     s = f32(place('emptydeck', sky=(.62, .58, .84), land=(.70, .64, .82), rays=.2, show=lambda x, k: k < .4)); big(s, prop(sc.tureen, 1, k=2.), 92, 328, 2); s.glow(92, 236, 240, 220, 'ffd090', .5); f32(s); steam(s, (92, 150), (112, 164)); big(s, of('inspector'), 300, 332, 2, True); big(s, of('footnote'), 470, 332, 2, True); return done(f32(s))
 
 
-GLYPHS.setdefault('O', (1.1, [arc(.5, .9, .5, .9, 90, 450, 18)])); GLYPHS.setdefault('W', (1.6, [[(0, 1.75), (.4, 0), (.78, 1.3), (1.15, 0), (1.55, 1.75)]])); GLYPHS.setdefault('q', (1., [arc(.45, .5, .45, .5, 90, 450, 14), [(.92, 1.), (.9, -.7)]])); GLYPHS.setdefault('L', (.9, [[(0, 1.78), (.02, .02), (.84, .04)]]))
+GLYPHS.setdefault('I', (.4, [[(.16, 1.78), (.16, .02)]])); GLYPHS.setdefault('1', (.7, [[(.1, 1.4), (.4, 1.78), (.4, .02)]])); GLYPHS.setdefault('O', (1.1, [arc(.5, .9, .5, .9, 90, 450, 18)])); GLYPHS.setdefault('W', (1.6, [[(0, 1.75), (.4, 0), (.78, 1.3), (1.15, 0), (1.55, 1.75)]])); GLYPHS.setdefault('q', (1., [arc(.45, .5, .45, .5, 90, 450, 14), [(.92, 1.), (.9, -.7)]])); GLYPHS.setdefault('L', (.9, [[(0, 1.78), (.02, .02), (.84, .04)]]))
 
 
 def book(lines, draw):
@@ -190,9 +190,6 @@ def place_cards():
             cx, cy = 320 + q * (y - hy) * .48, y + 4 * k; i == 2 and q == 1 or (rect(s, cx - 17 * k, cy - 24 * k, cx + 17 * k, cy, '9c8c9c'), rect(s, cx - 15 * k, cy - 22 * k, cx + 15 * k, cy - 2 * k, 'fffcf0'), k > .5 and [rect(s, cx - 10 * k, cy - (16 - 6 * j) * k, cx + (9 - 5 * j) * k, cy - (13.6 - 6 * j) * k, '7c98b8') for j in range(2)])
     f32(s); arm = lambda c: (c.tube([(52, 40, -4), (34, 32, -2), (14, 20, 0)], [11, 10, 7.4], 'milk'), c.tube([(20, 24, 0), (15, 20.6, 0)], [8.8, 8.8], 'satin'), c.blob((6, 14, 0), (9, 7.4, 8), 'milk'), [c.tube([(2, 13 + 2.4 * z, 3 * z), (-6, 10 + 1.4 * z, 3 * z), (-9, 4, 2.6 * z)], [3.4, 3, 2.6], 'milk') for z in (-1, 0, 1)], c.tube([(4, 12, 7), (-3, 6, 7), (-8, 3, 4)], [3.2, 2.6], 'milk'), c.hull((-11, -3, 1), slab(9, 7, .7, .2), 'page', R=rot('z', 8)), [c.hull((-12 + 2 * j, -1 - 4 * j, 2), slab(5 - 2 * j, .6, .3), 'sea', R=rot('z', 8)) for j in range(2)])
     big(s, made(140, 80, arm, 0, 10, 20), 440, 208, 3); s.glow(320, 110, 360, 220, 'fff4dc', .2); return done(f32(s))
-
-
-ACT21 = dict(third_ship='drei-schiffe', into_wind='im-wind', cabins='kabinen', not_soup='die-schuessel', sleeve='aermel-hoch', turns_round='sie-dreht-sich-um', nobody='leerer-gang', finger_sinks='der-finger-sinkt', round_table='am-tisch', nothing_to_add='nichts-hinzuzufuegen', second_helping='nur-die-beiden', in_the_queue='schlange-vor-dem-topf', logbook='logbuch', lovly='licht-in-117', place_cards='nach-dem-ende')
 
 
 # ---------------------------------------------------------------- twenty-second act: one night
@@ -373,9 +370,6 @@ def no_prices():
 
 
 def magpie_(): import magpie; return magpie.draw(magpie.stills()['reach'] | dict(pos=(0, 0, 0), lean=4, reach=0, handN=(34, 44, 14), eyes='sly', nod=-6, up=.1, tip=0))[0], magpie.OX, magpie.H - magpie.OY
-
-
-ACT22 = dict(my_pillow='mein-kissen', two_corners='vier-zipfel', two_doors='zwei-tueren', round_the_corner='ein-hut', grown='der-lange-flur', one_knock='einmal-klopfen', already_there='sie-steht-schon-da', sewing='naehen', lights_out='die-lichter-gehen-aus', two_thin_ones='zwei-kissen', logbook22='logbuch', no_prices='nach-dem-ende')
 
 
 # ---------------------------------------------------------------- twenty-third act: the table of everybody
@@ -573,5 +567,106 @@ def three_hats():
 
 
 HOME.setdefault('milk', MATS['milk']); MATS |= {'hatgreen': (R('1c4438', '2c6c50', '4c9c6c', '8ccc8c'), .1, .08), 'hatpost': (R('1c2c5c', '2c4c8c', '4c7cc0', '94b8e4'), .1, .08), 'hatwool': (R('7c3c28', 'b06838', 'd8984c', 'f0c880'), 0, .1), 'hatrib': (R('502c34', '7c4438', 'a86444', 'd0946c'), 0, .1), 'honeyfeather': (R('c88c38', 'f0c468', 'fff0b0'), .1, .1)}
-ACT23 = dict(no_end='saal-ohne-ende', folded_hands='gefaltete-haende', bolt_upright='kerzengerade', above_the_table='ueber-dem-tisch', folded_in='tuch-als-serviette', this_far_apart='zwei-freie-stuehle', held_breath='alle-halten-die-luft-an', tables_apart='tische-ruecken', from_below='von-oben-laerm', three_at_night='drei-schiffe-bei-nacht', doors_open='tueren-offen', half_back='die-haelfte-zurueck', tastes='tau-kostet', in_the_middle='salz-in-der-mitte', no_tin='keine-dose', logbook23='logbuch', three_hats='drei-huete')
-SCENES = {21: ACT21, 22: ACT22, 23: ACT23}
+
+
+def guest_book():
+    """The guest book of the third ship. Somebody had a nice time, and somebody else had a red pencil."""
+    def draw(s, pen, loop):
+        for y, n in ((98, 9), (132, 7)): pen([(104 + 4 * i, y - 5 * abs(np.sin(i * 1.7)) - 2) for i in range(n * 5)], '8c94b4', 1.3)
+    s = book((('I had a', 1), ('lovly time.', 2)), draw); yy, xx = grid()
+    def red_(pts, w=2.2): [s.a.__setitem__(seg(xx, yy, p, q) < w, hx('d83c68')) for p, q in zip(pts, pts[1:])]
+    red_([(342 + 7 * i, 174 + 2 * np.sin(i * 1.9)) for i in range(12)]); red_([(384, 180), (390, 190), (396, 180)]); write(s, 'e', 385, 206, 10, 'd83c68', 4, k=2.6); red_([(478 + 26 * np.cos(a), 254 + 24 * np.sin(a)) for a in np.linspace(0, 6.6, 30)]); write(s, '1', 474, 262, 14, 'd83c68', 5, k=3.); return f32(s)
+
+
+def cloakroom():
+    """What they have had to hand in hangs here on hangers, with a number on each."""
+    s = Stage(); yy, xx = grid(); n = noise(480, 640, 8, 2, 5)[..., None] - .5; s.a[:] = hx('4c4464') + .05 * n; rect(s, 0, 296, 640, 480, '3c3454'); rect(s, 0, 288, 640, 297, 'ecdcb8'); rect(s, 0, 0, 640, 22, 'ecdcb8'); rect(s, 0, 50, 640, 58, 'e0b858'); rect(s, 0, 50, 640, 52, 'fff0b0'); f32(s)
+    def hung(x, y=58):
+        for a, b in (((x, y), (x, y + 18)), ((x, y + 16), (x - 44, y + 42)), ((x, y + 16), (x + 44, y + 42)), ((x - 44, y + 42), (x + 44, y + 42))): m = seg(xx, yy, a, b) < 2.6; s.a[m] = hx('d8a860')
+        rect(s, x + 26, y + 44, x + 50, y + 62, '8c5c40'); rect(s, x + 28, y + 46, x + 48, y + 60, 'fff4dc')
+    for x in (246, 356, 466, 576): hung(x)
+    for r, c in ((30, '4c3c78'), (27, 'c4b4ec'), (20, 'e8dcfc'), (12, '6c4c94')): m = np.hypot((xx - 246) / 1.12, yy - 150) < r; s.a[m] = hx(c)                                                    # a yawn
+    for i, (a, b) in enumerate(((284, 128), (296, 116), (306, 106))): m = np.hypot(xx - a, yy - b) < 5 - i; s.a[m] = hx('e8dcfc')
+    rect(s, 341, 100, 371, 248, '6c4424'); rect(s, 344, 103, 368, 245, 'f0cc70'); [rect(s, 344, y, 356 if i % 2 else 362, y + 2, '6c4424') for i, y in enumerate(range(110, 244, 9))]                                                                          # a ruler
+    u, v = xx - 466, yy - 156; m = (np.abs(u) < 34) & (v > -40 + .8 * np.abs(u)) & (v < 34); s.a[m] = hx('6c4424'); m = (np.abs(u) < 31) & (v > -36 + .8 * np.abs(u)) & (v < 31); s.a[m] = hx('fff0c8'); m = np.hypot(u, v + 24) < 5; s.a[m] = hx('6c4424'); rect(s, 448, 152, 484, 158, 'a84c58'); rect(s, 454, 166, 478, 171, 'a84c58')            # a price
+    m = (np.abs(xx - 576) < 40) & (yy > 104) & (yy < 112); s.a[m] = hx('8c5c40')                                                                                                                                                                                         # a very small crew, who sit in a row
+    for i, x in enumerate((548, 566, 584, 602)): m = np.hypot(xx - x, yy - 94) < 8; s.a[m] = hx('2c1c38'); m = np.hypot(xx - x, yy - 94) < 6.4; s.a[m] = hx('e87858'); rect(s, x - 9, 82, x + 9, 88, '28407c'); rect(s, x - 4, 78, x + 4, 83, '28407c'); rect(s, x - 3, 93, x - 1, 96, '1c1230'); rect(s, x + 2, 93, x + 4, 96, '1c1230')
+    f32(s); s.glow(246, 150, 150, 150, 'c4a8ff', .25); big(s, guest_t('rest', 1), 60, 336, 3); big(s, guest_r('rest', 1, handL=(17, 31, -6)), 150, 334, 3); f32(s); s.glow(330, 90, 560, 240, 'ffe8b0', .2); return done(f32(s))
+
+
+def like_a_guest(back=False):
+    """He looks at the napkin that is his cloth. back: he has taken it back, and it is crooked, and it is his."""
+    s = hall(); s.a *= .86; f32(s); spread(s, 292, plates=(96,), candles=(80, 560)); t, r = (after_t, after_r) if back else (guest_t, guest_r)
+    big(s, r('rest', 1, nod=-4), 440, 338, 4, True); big(s, t('cloth' if back else 'rest', 1, nod=4 if back else -18), 250, 342, 4); s.glow(260, 200, 330, 320, 'ffe0b0', .26); return done(f32(s))
+
+
+def crooked_again(): return like_a_guest(True)
+
+
+# ---------------------------------------------------------------- small things, and what hangs in the galley afterwards
+
+def half_pencil():
+    """Half a red pencil. She has broken it herself, and one end of it still looks surprised."""
+    def paint(c):
+        c.tube([(0, 66, 0), (0, 54, 0)], [.9], 'twine_'); c.hull((0, 38, 0), drum(14, 6, 6), 'pencil_'); c.hull((0, 50, 0), drum(1.8, 6.5, 14), 'brass'); c.hull((0, 53, 0), drum(2.2, 5.4, 14), 'eraser_')
+        c.hull((0, 20, 0), drum(4.2, 5.6, 6, 2.6), 'wood'); [c.tube([(x, 24, z), (x * 1.1, 17 + d, z)], [1.3, .3], 'wood') for x, z, d in ((-4, 2, 0), (-1, 5, 3), (3, 4, -1), (4.4, -1, 2))]; c.tube([(0, 24, 2), (0, 15, 2)], [1.7, 1.2], 'pencil_'); c.tube(bezier([(-5, 53, 4), (-9, 60, 0), (0, 64, 0)], 7), [.8], 'twine_')
+    return made(34, 78, paint, 24, 8, 4)
+
+
+def feather_glass():
+    """One of the feathers, in a jar with a turquoise thread round its neck."""
+    def paint(c):
+        c.hull((0, 2, 0), drum(2, 13, 24), 'glassy'); [c.hull((0, 4 + 3 * i, 0), drum(1.7, 13.4, 24), 'glassy', new=i == 0) for i in range(9)]; c.hull((0, 32, 0), drum(2, 10, 20), 'glassy'); c.hull((0, 37, 0), drum(3, 9, 18), 'wood'); c.tube([(10.4 * np.cos(a), 33, 10.4 * np.sin(a)) for a in np.linspace(0, 6.3, 25)], [1.1], 'teal'); c.blob((4, 33, 10.6), 1.7, 'teal'); [c.tube([(4, 33, 11), (4 + d, 26, 12)], [.8], 'teal') for d in (-2, 2)]; c.tube([(0, 60, 0), (0, 40, 0)], [.9], 'twine_')
+        c.tube([(-3, 8, 15), (1, 17, 15), (3, 27, 15)], [2.4, 4.4, .8], 'milk'); c.tube([(-5, 5, 15.4), (-1, 14, 19), (3, 26, 16)], [.6], 'satin2'); [c.mark((-8.6, y, 11), hexc('ffffff'), 4) for y in np.arange(8, 27, .7)]
+    return made(40, 72, paint, 0, 8, 6)
+
+
+def second_bell():
+    """The second bell. Whoever does not agree may ring it, and so it hangs where everybody can reach it."""
+    def paint(c):
+        prof = ((0, 13), (2, 12.6), (6, 10), (13, 8.2), (18, 6.4), (21, 2.8)); [c.hull((0, 10 + a + (b - a) * t, 0), drum(.8, r0 + (r1 - r0) * t, 24), 'brass', new=a == 0 and t == 0) for (a, r0), (b, r1) in zip(prof, prof[1:]) for t in np.linspace(0, 1, 6)[:-1]]
+        c.blob((0, 8.4, 0), 3, 'wood'); c.tube([(0, 31, 0), (0, 62, 0)], [1.1], 'twine_'); c.blob((0, 33, 0), 2.2, 'brass'); [c.tube([(0, 33, 2), (7 * k, 38, 4), (8 * k, 29, 4), (0, 33, 2)], [1.5], 'teal') for k in (-1, 1)]
+    return made(40, 72, paint, 0, 10, 4)
+
+
+def slate_cloth():
+    def paint(c): c.hull((0, 20, 0), slab(20, 15, 1.4, 1), 'slate_', R=rot('z', -7)); [c.mark(rot('z', -7) @ np.array([x, 6 + 1.6 * np.sin(x * .9), 2]) + (0, 20, 0), hexc('e4f4e8'), 4) for x in np.arange(-13, 8, .4)]; [c.mark(rot('z', -7) @ np.array([x, -4 + 1.4 * np.sin(x * 1.2 + 1), 2]) + (0, 20, 0), hexc('9cc0a8'), 4) for x in np.arange(-12, 1, .4)]; c.tube([(-18, 32, 2), (-12, 38, 3), (-4, 35, 2)], [1.2], 'teal')
+    return made(56, 50, paint, 0, 6, 6)
+
+
+def pillow_corner():
+    def paint(c): c.hull((0, 20, 0), slab(19, 15, 1.4, 3), 'milk', R=rot('z', 6)); c.tube([(-8, 11, 3), (0, 21, 3.4), (9, 30, 3)], [1.8, 3.6, .6], 'satin2'); c.tube([(-11, 8, 4), (0, 21, 7), (9, 30, 4)], [.6], 'lilac'); [c.mark((x, 5.4 + .1 * x + 1.4 * (int(x) % 2), 2.4), hexc('34b0a8'), 4) for x in np.arange(-17, 18, .8)]
+    return made(56, 50, paint, 0, 6, 6)
+
+
+def half_napkin():
+    def paint(c):
+        c.hull((-5, 20, 0), slab(13, 15, 1, 1), 'milk'); [c.hull((8 + d, y, 0), slab(2.4, 2.3, .9, .4), 'milk', new=False) for y, d in ((33, 1), (28.4, -1), (23.6, 1.6), (18.8, 0), (14, 2), (9, -.6))]; [c.tube([a, b], [.8], 'grape_') for a, b in (((-15, 32, 1.4), (6, 32, 1.4)), ((-15, 32, 1.4), (-15, 8, 1.4)), ((-15, 8, 1.4), (6, 8, 1.4)))]
+        [c.tube([(10 + d, y, 0), (15 + d, y + e, 1)], [.6], 'satin2') for y, d, e in ((33, 1, 1), (28, -1, -1), (23, 1, 1), (18, 0, -1), (13, 2, 1), (9, 0, -1))]
+    return made(56, 50, paint, 0, 6, 6)
+
+
+def place_cards_():
+    """Two place cards that touch. From the second run on somebody has written real names on them."""
+    out = []
+    for named in (False, True):
+        s = Stage(260, 120); s.a = np.zeros_like(s.a, dtype=np.float32) + hx('dcd4d4'); yy, xx = np.mgrid[0:120, 0:260]
+        for x0, t in ((14, 'Magpie' if named else 'You'), (132, 'Hush' if named else 'You Too')): rect_(s, xx, yy, x0, 26, x0 + 116, 94, '8c7c9c'); rect_(s, xx, yy, x0 + 2, 28, x0 + 114, 92, 'fffcf4'); rect_(s, xx, yy, x0 + 2, 86, x0 + 114, 92, 'd8b060'); s.text(t, x0 + 58, 52, '3c4c80' if named else 'a898b0', 2, None, True)
+        out.append(s.a)
+    return out
+
+
+def rect_(s, xx, yy, x0, y0, x1, y1, c): s.a[(xx >= x0) & (xx < x1) & (yy >= y0) & (yy < y1)] = hx(c)
+
+
+MATS |= {'pencil_': (R('7c1c44', 'c03868', 'f06c94', 'ffb4c8'), .4, .1), 'eraser_': (R('8c8ca8', 'd0d0e0', 'fcfcff'), 0, .1), 'twine_': (R('6c4c34', 'a88054', 'd8b884'), 0, .1), 'glassy': (R('5c8ca0', '8cc0cc', 'b4e0e4', 'e4fcfc', 'ffffff'), .8, .1), 'slate_': (R('143028', '24483c', '346450', '5c8c70'), 0, .06), 'grape_': (R('4c3074', '7c5cb8', 'a88cd8'), 0, .1)}
+
+# The keys of the pictures as the acts call them, and who paints them. art/story.py finds them by NAMES and ALL.
+NAMES = dict(last_pointed_ship='third_ship', last_into_the_wind='into_wind', last_cabins='cabins', last_bowl='not_soup', last_sleeve='sleeve', last_lovly='guest_book', last_open_doors='nobody', last_finger_sinks='finger_sinks', last_porthole='round_table', last_steaming_pot='nothing_to_add',
+    last_two_at_the_pot='second_helping', last_soup_queue='in_the_queue', last_logbook='logbook', last_cabin_117='lovly', last_place_cards='place_cards',
+    night_my_pillow='my_pillow', night_four_corners='two_corners', night_two_doors='two_doors', night_emils_hat='round_the_corner', night_long_corridor='grown', night_her_door='one_knock', night_needle='already_there', night_sewing='sewing', night_lights_out='lights_out', night_thin_pillows='two_thin_ones', night_logbook='logbook22', night_white_card='no_prices',
+    table_no_end='no_end', table_magpie='folded_hands', table_hush_and_stamp='bolt_upright', table_opinions='above_the_table', table_folded='folded_in', table_cloakroom='cloakroom', table_napkin='like_a_guest', table_crooked='crooked_again', table_two_chairs='this_far_apart', table_she_laughs='held_breath', table_moved_apart='tables_apart', table_small_oven='from_below',
+    table_three_at_night='three_at_night', table_open_doors='doors_open', table_salt_back='half_back', table_a_little_salt='tastes', table_second_bell='in_the_middle', table_no_tin='no_tin', table_logbook='logbook23', table_three_hats='three_hats')
+ALL = tuple(NAMES)
+SCENES = {a: {f: k for k, f in NAMES.items() if k.startswith(p)} for a, p in ((21, 'last_'), (22, 'night_'), (23, 'table_'))}
+SCENES[21]['turns_round'] = 'last_words_before'                                                                    # no slide: a picture for the talk before the last fight, if somebody wants one

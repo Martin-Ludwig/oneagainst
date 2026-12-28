@@ -147,6 +147,23 @@ def cape(s):
         if p.get('vest'): q = [top + V(-(17 + 6 * fl) * t - 1.4 * np.sin(w - 4 * t + z * .2) * t - 1, -(19 - 7 * fl) * t ** 1.3 + 1.6 * np.sin(w - 5 * t) * t, z * (.6 + .6 * t) + 2) for t in (.86, .97)]; s.line(q[0], q[1], hexc('90ecd4'))
 
 
+def slated(s):
+    """A strip of the cloth that wiped the blackboard, tied round her front boot. There is still half a word on it, and it is spelled right."""
+    c, p, b = s.c, s.p, s.b; f, F = V(*p['footR']) * (b['stance'], b['leg'] / 9, 1), rot('z', p['toeR']); hip = s.pel + V(0, -.5, b['hip']); knee, ankle = ik(hip, f + F @ V(-.8, 3.6, 0), b['leg'], b['leg'], (1, .15, .12))
+    d = (knee - ankle) / np.linalg.norm(knee - ankle); u = V(d[1], -d[0], 0); u /= np.linalg.norm(u); z = np.cross(d, u); o = ankle + d * 3.4; r = b['shin'] + .7; q = lambda a, y=0., k=1.: o + (u * np.cos(a) + z * np.sin(a)) * r * k + d * y
+    for y in (-.9, .9): c.tube([q(a, y) for a in np.linspace(0, 6.283, 21)], [1.25], 'slate_', new=y < 0)
+    [c.mark(q(a, .5 + .7 * np.sin(a * 7), 1.3), hexc('e4f4e8'), 3) for a in np.arange(-2.4, 2.4, .12)]; k = q(np.pi * .92, .4, 1.2)
+    for l, e in ((4.6, 1.6), (3.4, -2)): c.tube([k, k + V(-l * .6, e * .4, 1), k + V(-l, e - 1.4, 1.4)], [1.1, 1.3, .9], 'slate_', new=False)
+    c.blob(k, 1.2, 'teal')
+
+
+def feathered(s, h):
+    """A scrap of the pillowcase, knotted into the hatband, and in the knot is one of the feathers."""
+    c = s.c; w = .5 * np.sin(s.p['wind'] * 2 * np.pi); k = h((-10.4, 12.6, 4.6)); c.tube([k, h((-12.4, 15.6 + w, 5)), h((-17.4 - w, 18.6, 5)), h((-23 - w, 18.4 + w, 4.6))], [.9, 2.6, 2.8, .4], 'case_'); s.line(h((-11, 14, 8)), h((-20 - w, 18.6, 8)), hexc('8c9cc8'))
+    for x, y in ((-6.4, -4.4), (-1.6, -6.4)): c.tube([k, k + s.Hd @ V(x * .5, y * .4, 1), k + s.Hd @ V(x, y + w, 1)], [1.1, 1.8, 1.4], 'case_', new=False)
+    c.blob(k, 1.9, 'case_'); c.mark(k + V(0, 0, 2.4), hexc('34b0a8'), 3)
+
+
 def shield(s, at, turn=0, back=False):
     """A hatch of the ship: a rim with bolts, a clean plate and one window."""
     c = s.c; B = s.T @ rot('y', turn); f = B @ V(-1.0 if back else 1.0, 0, 0)
@@ -197,6 +214,7 @@ def dress(s):
     if child: s.shorts('pants', 'skin', 'sock', 'boot')
     elif p.get('slippers'): s.legs('pants', 'pants', None, high=.9); slippers(s)
     else: s.legs('pants', 'boot', 'dark', high=.42)
+    if p.get('slated'): slated(s)
     court = p.get('court')
     if court: s.skirt('suit', 'suit', length=5, wide=6.4, tail=1)
     if p.get('robe'): s.skirt('terry', 'collar', length=14, wide=9.8, tail=2)
@@ -236,6 +254,7 @@ def dress(s):
         c.tube([h((3, 7, 6.6)), h((5.6, 0, 7.8)), h((5, -8.4, 7))], [1.8, 1.5, .4], 'hair'); [c.tube([h((x, y, z)), h((x, y - 1.6, z))], [.9, .6], 'wetdrop') for x, y, z in ((-14, -17 - 2 * w, .4), (5, -10.6, 7))]
     else: c.tube([h((-7, 6, 0)), h((-13, 9.6 + w * .4, 0)), h((-19, 5 + w, 0)), h((-22, -3 + w * 1.8, 0))], [3.6, 5.2, 4.4, .8], 'hair')       # ponytail
     if p.get('band'): c.tube([h((-9.6 + 1.2 * np.cos(a), 8 + 6 * np.sin(a), 5.8 * np.cos(a))) for a in np.linspace(0, 6.283, 17)], [1.7], 'band')                   # the band of a hat that has been lifted very often
+    if p.get('feathered'): feathered(s, h)
     c.blob(h((-8.6, 7.2, 0)), 3.0, 'teal')
     c.blob(h((1.2, 0, 0)), (8.0, 7.8, 7.8), 'skin', R=Hd); c.blob(h((3.0, -3.6, 0)), (5.4, 4.0, 5.4), 'skin', R=Hd, new=False); c.blob(h((9.0, -1.8, .4)), (1.2, 1.2, 1.3), 'skin', R=Hd, new=False)
     c.blob(h((-1.8, 3.6, 0)), (8.8, 7.6, 8.8), 'hair', R=Hd); c.blob(h((-4.6, -.6, 0)), (4.8, 6.0, 7.6), 'hair', R=Hd, new=False)
@@ -268,6 +287,10 @@ def draw_night(p): return rig.render(p | dict(vest=True, parcelled=True, robe=Tr
 TABLE = PARCEL | BAND | {'suit': (R('241438', '3c2458', '5c3c80', '8460a8', 'b494d0'), .25, .05), 'pants': (R('1c1434', '302450', '4c3c74', '745c9c', 'a48cc4'), .1, .02), 'tie': (R('0c4450', '18747c', '34b0a8', '90ecd4'), .3, .1)}
 def draw_napkin(p, **kw): return rig.render(p | dict(court=True, napkin=True, parcelled=True, band=True) | kw, BUILD, TABLE, dress)
 def draw_dinner(p, **kw): return rig.render(p | dict(court=True, parcelled=True, band=True) | kw, BUILD, TABLE, dress)
+# From the three ships: first the cloth of the blackboard on her knee, then a corner of the pillow in her cape.
+SEWN = ROBE | BAND | {'slate_': (R('143028', '24483c', '346450', '5c8c70'), 0, .06), 'case_': (R('a4acd0', 'd4dcf0', 'f8fcff', 'ffffff'), 0, .1)}
+def draw_slate(p, **kw): return rig.render(p | dict(vest=True, parcelled=True, robe=True, band=True, slated=True) | kw, BUILD, SEWN, dress)
+def draw_feather(p, **kw): return draw_slate(p, feathered=True, **kw)
 def draw_house(p): return rig.render(p | dict(vest=True, cave=True, hills=True, parcelled=True, slippers=True), BUILD, HOUSE | (DAMP if p.get('wet') else {}), dress)      # she only wanted to see the sea
 # For Yesterday: the arm and the mask are cardboard and string, and the chain is made of paper.
 CHILD = BUILD | dict(leg=6.6, thigh=3.5, shin=3.0, hip=2.8, foot=1.05, torso=10.4, waist=(4.1, 4.1), chest=(4.6, 4.8), sho=5.4, sho_y=8.6, arm=6.4, upper=2.7, fore=2.4, fist=2.6, stance=.84, lean=1, head_x=1.0, head_y=8.2, size=.84)

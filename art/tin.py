@@ -94,6 +94,11 @@ def base():
 
 # The lacquer of the lids and what shows at their edge.
 LIDS = {
+    'deck': ('24406c 3c68a0 6ca0d0 a4cce8 d8f0fc ffffff', BRASS),
+    'lecture': ('1c3434 2c5048 44705c 6c987c a4c8a4 dcf0d4', R('5c3c2c 8c6040 bc8c5c e0b888 f8e0b8 fffcec')),
+    'corridor': ('24284c 3c4474 5c689c 8c98c4 bcc8e8 f0f4ff', R('1c5458 2c8488 50b8b0 90e4d4 d4fcf0 ffffff')),
+    'concord': ('34244c 543c74 7c60a0 a88cc8 d4bce8 f8ecff', BRASS),
+    'table': ('8c7c90 b8a8b4 dcd0d4 f4ece4 fffcf4 ffffff', R('3c2458 5c3c80 8460a8 b494d0 dcc8ec ffffff')),
     'queue': ('54402c 84643c b08c50 d4b46c f0d898 fff4cc', BRASS),
     'avenue': ('3c5c84 5c84ac 88b0cc b4d4e0 dcf0f0 fcffff', BRASS),
     'gangway': ('74646c a8949c d4c4c0 f0e4d4 fff8ec ffffff', R('2c5c64 4c8c90 84c0b8 c0e8d8 ecfff4 ffffff')),
@@ -422,7 +427,37 @@ def two_bowls(u, v):
     a = oval(u, v, -6.4, 2, 5.4, 5.4) & (v > 2); b = (np.abs(u - 6.4) < 5 - .28 * (v - 2)) & (v > 2) & (v < 7.4); line = np.abs(v - (-5.4 + 3.2 * (1 - (u / 7) ** 2))) < .9; line &= np.abs(u) < 7; post = (np.abs(np.abs(u) - 6.8) < 1) & (v > -6.4) & (v < 2); return 'a4c8e0', [(a, 'fffcf4'), (a & (v < 3.4), '84c0b8'), (b, '5c6c90'), (b & (v < 3.4), 'f0a050'), (post, '4c3c44'), (line, '8c5c34')]
 
 
-STICKERS = {'gangway': two_bowls, 'avenue': for_everybody, 'bakery': with_soap, 'queue': after_you, 'plot': two_labels, 'hedge': two_necks, 'hall': for_it, 'shelf': moved_out, 'lane': on_the_wire, 'noon': high_noon, 'supper': still_warm, 'post': on_its_way, 'waiting': still_free, 'house': tiptoe, 'fair': top_tent, 'jokes': straight_face, 'picnic': carrier, 'shore': almost_there, 'paint': brushed, 'kitchen': two_loaves, 'crystal': tuned, 'doors': doorway, 'noses': nose, 'july': shade, 'parcel': tentacle, 'mail': asleep, 'freight': barrel, 'square': ruler, 'alley': bucket, 'office': stamped, 'basic': hopper, 'fire': flame, 'wild': paw, 'ritual': bell, 'clockwork': cog, 'neon': bolt, 'shadow': nightcap, 'illusion': mask, 'mesmer': bubble, 'forest': mushroom, 'earth': shovel, 'frost': flake, 'storm': umbrella, '': smile}
+def finger_up(u, v):
+    """A finger that points straight up. It is right."""
+    palm = (np.abs(u) < 5.4) & (v > -.6) & (v < 6.6); fing = [seg(u, v, (x, 1), (x, 3.4), 1.7) for x in (-1.4, 1.6, 4.4)]; index = seg(u, v, (-4, 1), (-4, -9.4), 1.7); thumb = seg(u, v, (-5, 4), (.4, 4.4), 1.5); cuff = (np.abs(u - .2) < 6) & (v > 6.4) & (v < 10.4)
+    return 'fff0b8', [(cuff, '3c68a0'), (cuff & (v < 7.6), '6ca0d0'), (palm | index | np.logical_or.reduce(fing), 'fcfcff'), (np.logical_or.reduce([seg(u, v, (x, -.6), (x, 3), .45) for x in (-2.8, .1, 3)]), '94a8c8'), (thumb, 'e4ecf8')]
+
+
+def corrected(u, v):
+    """A word on a blackboard, and somebody has crossed it out in red."""
+    board = (np.abs(u) < 11) & (np.abs(v) < 7.6); inner = (np.abs(u) < 9.8) & (np.abs(v) < 6.4); chalk = np.logical_or.reduce([np.abs(v - y - .9 * np.sin(u * 1.9)) < .7 for y in (-2.4, 2.4)]) & (np.abs(u) < 7.4) & inner & ((v < 0) | (u < 2)); red_ = seg(u, v, (-8.4, .4), (8.4, -5), .9)
+    return 'f0d8a8', [(board, 'a87848'), (inner, '24483c'), (chalk, 'f8fcf4'), (red_, 'e84c70')]
+
+
+def two_halves(u, v):
+    """One pillow and a seam exactly in its middle."""
+    q = (np.abs(u) / 10.4) ** 3.4 + (np.abs(v - .6) / 6.6) ** 3 < 1; ear = np.logical_or.reduce([oval(u, v, 9.4 * a, .6 + 5.4 * b, 2.2, 1.8) for a in (-1, 1) for b in (-1, 1)]); seam = (np.abs(u - .9 * np.sign(np.sin(v * 2.2))) < 1.0) & (np.abs(v - .6) < 5.6)
+    return '3c4474', [(q | ear, 'fcfcff'), ((q | ear) & (v > 4), 'c4cce8'), (seam, '34b0a8')]
+
+
+def very_folded(u, v):
+    """A napkin like a swan. It took somebody an hour, and nobody has asked for it."""
+    body = (v > -1) & (v < 8.6) & (np.abs(u + 1) < 9.6 - .5 * np.abs(v - 5)); wing = (v > -5.6 + .7 * np.abs(u + 5)) & (v < 4) & (u < 2.6) & (u > -11); neck = seg(u, v, (6, 4), (8, -3), 1.7) | seg(u, v, (8, -3), (5.6, -8), 1.6); head = seg(u, v, (5.6, -8), (8.4, -7.4), 1.5); beak = seg(u, v, (9.6, -7), (11.6, -6.2), .8)
+    return '7c60a0', [(body, 'f4ece4'), (neck | head, 'fffcf4'), (wing, 'ffffff'), (wing & (np.abs((u - v) % 4 - 2) < .5), 'c4b4d4'), (beak, 'f0a83c')]
+
+
+def pass_it(u, v):
+    """The salt, and two hands that want it."""
+    pot_ = (np.abs(u) < 3.6 + .1 * v) & (v > -4) & (v < 7.4); top = oval(u, v, 0, -4.6, 3.8, 2.6); hole = np.logical_or.reduce([oval(u, v, x, -5.4, .6, .6) for x in (-1.5, 0, 1.5)]); a = seg(u, v, (-12, 3), (-6, 1), 1.9); b = seg(u, v, (12, 3), (6, 1), 1.9)
+    return 'fce0a8', [(a, '8a4e32'), (b, 'f8cfa8'), (a & (u < -9.4), '3478c8'), (b & (u > 9.4), 'd8564c'), (pot_, 'fcfcff'), (pot_ & (u > 1.6), 'c8d0e4'), (top, 'b0b8d0'), (hole, '3c3454')]
+
+
+STICKERS = {'deck': finger_up, 'lecture': corrected, 'corridor': two_halves, 'concord': very_folded, 'table': pass_it, 'gangway': two_bowls, 'avenue': for_everybody, 'bakery': with_soap, 'queue': after_you, 'plot': two_labels, 'hedge': two_necks, 'hall': for_it, 'shelf': moved_out, 'lane': on_the_wire, 'noon': high_noon, 'supper': still_warm, 'post': on_its_way, 'waiting': still_free, 'house': tiptoe, 'fair': top_tent, 'jokes': straight_face, 'picnic': carrier, 'shore': almost_there, 'paint': brushed, 'kitchen': two_loaves, 'crystal': tuned, 'doors': doorway, 'noses': nose, 'july': shade, 'parcel': tentacle, 'mail': asleep, 'freight': barrel, 'square': ruler, 'alley': bucket, 'office': stamped, 'basic': hopper, 'fire': flame, 'wild': paw, 'ritual': bell, 'clockwork': cog, 'neon': bolt, 'shadow': nightcap, 'illusion': mask, 'mesmer': bubble, 'forest': mushroom, 'earth': shovel, 'frost': flake, 'storm': umbrella, '': smile}
 
 
 def lid(name):

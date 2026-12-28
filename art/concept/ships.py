@@ -52,7 +52,7 @@ def places23(): sheet_of([at('concord', 'footnote'), at('longtable', 'footnote')
 
 # ---------------------------------------------------------------- the stills
 
-def still(act, name): import story_ships as st; N = st.SCENES[act]; s = getattr(st, name)(); s.save(f'{OUT}/{act}-szene-{list(N).index(name) + 1:02d}-{N[name]}.png', 1)
+def still(act, name): import story_ships as st; N = st.SCENES[act]; s = getattr(st, name)(); s.save(f'{OUT}/{act}-szene-{list(N).index(name) + 1:02d}-{N[name].replace("_", "-")}.png', 1)
 def sheet(act):
     """All stills of an act on one page, to look at them quickly."""
     from PIL import Image; import glob; P = sorted(glob.glob(f'{OUT}/{act}-szene-*.png')); w = Image.new('RGB', (4 * 480, -(-len(P) // 4) * 360))
@@ -66,6 +66,39 @@ def clothes22():
 def clothes23():
     import story_ships as st, hero, partner; t = lambda f, n, i=1, **k: st.tau(n, i, f, **k); r = lambda f, n, i=1: st.riva(n, i, f); w = dict(sheathed=False, bare=False)
     line_up(f'{OUT}/23-kleidung.png', [[('spoon', t(hero.draw_spoon, 'idle', 1, **w)), ('spoon, strikes', t(hero.draw_spoon, 'slash', 1, **w)), ('jacket, cloth as napkin', t(hero.draw_napkin, 'idle', 1, **w)), ('at rest', t(hero.draw_napkin, 'rest')), ('cloth taken back', t(hero.draw_dinner, 'rest')), ('in a fight', t(hero.draw_dinner, 'slash', 1, **w))], [('jacket, cape as napkin', r(partner.draw_napkin, 'idle')), ('at rest', r(partner.draw_napkin, 'rest')), ('sits', r(partner.draw_napkin, 'sit')), ('cape taken back', r(partner.draw_dinner, 'rest')), ('in a fight', r(partner.draw_dinner, 'slash'))]], k=3, back=BACK, width=2600)
+
+
+def small(act):
+    """The lids, the stones, the patch as a thing and as they wear it, and what hangs in the galley afterwards."""
+    import tin, gear, story_ships as S, hero, partner
+    from PIL import Image
+    sets, stones, patch, keep = {21: (('deck', 'lecture'), ('pyrite', 'calcite'), S.slate_cloth, S.half_pencil), 22: (('corridor',), ('celestine',), S.pillow_corner, S.feather_glass), 23: (('concord', 'table'), ('talc', 'sodalite'), S.half_napkin, S.second_bell)}[act]
+    worn = {21: ('Blackboard cloth', 'Half a red pencil', S.riva('rest', 1, partner.draw_slate)), 22: ('Pillowcase', 'Feather in a jar', S.riva('rest', 1, partner.draw_feather)), 23: ('Half a napkin', 'The second bell', S.tau('rest', 1, hero.draw_towel))}[act]
+    s = Stage(1760, 700); s.a = np.zeros_like(s.a, dtype=np.float32) + hx('3c3454'); cap = lambda t, x, y: s.text(t, x, y, 'f0dcc8', 2, None, True); put = lambda im, x, y, k: s.paint(np.kron(np.asarray(im).astype(np.float32) / 255, np.ones((k, k, 1), np.float32)), x, y)
+    for i, n in enumerate(sets): put(tin.lid(n), 20 + 620 * i, 20, 2); cap('the tin: ' + n, 320 + 620 * i, 288)
+    for i, n in enumerate(stones): x = 1270 + 240 * i; put(gear.cut(n), x, 30, 6); put(gear.raw(n), x + 150, 50, 3); put(gear.cut(n), x + 160, 140, 1); cap(n.title(), x + 100, 200)
+    put(patch()[0], 60, 370, 4); cap(worn[0], 170, 640); L = (S.riva('idle', 1, {21: partner.draw_slate, 22: partner.draw_feather}[act]) if act < 23 else S.tau('shoot', 2, hero.draw_towel, sheathed=False, bare=False)); [put(im, x - ox * 4, 640 - oy * 4, 4) for (im, ox, oy), x in ((worn[2], 500), (L, 800))]; cap('as they wear it', 640, 660); put(keep()[0], 1080, 340, 4); cap('in the galley: ' + worn[1], 1160, 660)
+    if act == 23:
+        for i, a in enumerate(S.place_cards_()): s.a[340 + 150 * i:460 + 150 * i, 1400:1660] = a
+        cap('the place cards, before and after', 1530, 640)
+    s.a = s.a.astype(np.float32); s.save(f'{OUT}/{act}-kleines.png', 1)
+def small21(): small(21)
+def small22(): small(22)
+def small23(): small(23)
+
+
+def shapes(act):
+    """Everybody as a black shape: one has to know them all by it."""
+    F = {21: (('Footnote', 'footnote', 'Longest Footnote'), ('Life Ring', 'lifering', 'Freshest Ring'), ('Chalk', 'chalk', 'Squeakiest Chalk'), ('The Dictionary', 'dictionary', 0), ('The Pointer', 'pointer', 0), ('Actually', 'actually', 0)), 22: (('Slipper', 'slipper', 'Left Slipper'), ('Draught', 'draught', 'Coldest Draught'), ('The Pillow', 'thepillow', 0)),
+        23: (('Napkin Ring', 'napkinring', 'Tightest Ring'), ('Coaster', 'coaster', 'Cleanest Coaster'), ('Centerpiece', 'centerpiece', 'Tallest Centerpiece'), ('The Maitre', 'maitre', 0), ('The Toast', 'thetoast', 0), ('Agreeable', 'hostess', 0))}[act]
+    line_up(f'{OUT}/{act}-silhouetten.png', [[(n, black(of(m))) for n, m, _ in F], [(l, black(of(m, big=1.))) for _, m, l in F if l] + [(n + ', big', black(of(m, 'raise', 3))) for n, m, _ in F]], k=2, back='a8c4d8', width=2700)
+def shapes21(): shapes(21)
+def shapes22(): shapes(22)
+def shapes23(): shapes(23)
+
+
+def friends():
+    import story_ships as S; line_up(f'{OUT}/23-freunde.png', [[(f'{n}, {w}', S.friend(n, k)) for n in S.QUIET] for k, w in ((False, 'quiet'), (True, 'loud'))], k=2, back=BACK, width=1700)
 
 
 # ---------------------------------------------------------------- the skills
@@ -99,7 +132,7 @@ def map22(): import map_ships as m; side([m.corridor(True), m.corridor(False, 1)
 def map23(): import map_ships as m; side([m.concord(), m.concord(True)], '23-karte'); side([m.paint(True, 3)], '23-karte-danach')
 
 
-JOBS = dict(clothes22=clothes22, clothes23=clothes23, map21=map21, map22=map22, map23=map23, icons21=icons21, icons22=icons22, icons23=icons23, places21=places21, places22=places22, places23=places23, foes21=foes21, bosses21=bosses21, foes22=foes22, bosses22=bosses22, foes23=foes23, maitre=maitre, toasting=toasting, host=host)
+JOBS = dict(small21=small21, small22=small22, small23=small23, shapes21=shapes21, shapes22=shapes22, shapes23=shapes23, friends=friends, clothes22=clothes22, clothes23=clothes23, map21=map21, map22=map22, map23=map23, icons21=icons21, icons22=icons22, icons23=icons23, places21=places21, places22=places22, places23=places23, foes21=foes21, bosses21=bosses21, foes22=foes22, bosses22=bosses22, foes23=foes23, maitre=maitre, toasting=toasting, host=host)
 def one(n):
     if ':' in n: act, k = n.split(':'); still(int(act), k)
     else: JOBS[n]()

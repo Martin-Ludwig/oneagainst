@@ -123,6 +123,15 @@ def gloved(s):
     for x, y in ((-2.8, 1.6), (-1.2, 3.2), (1, 3.3), (-3, -.8)): s.line(o + K @ V(x * .8, y * .8, 1.4), o + K @ V(x * 1.3, y * 1.3, .8), hexc('90ecd4'))
 
 
+def toweled(s, hand):
+    """Half a napkin, tied round the sleeve of the arm that holds the pistol. The other half is still somewhere on the table."""
+    from raster import ik
+    c, p, b = s.c, s.p, s.b; el, _ = ik(s.sh[-1], hand, b['arm'], b['arm'], p['elbowL']); d = (hand - el) / np.linalg.norm(hand - el); u = np.cross(d, (0, 0, 1.)); u /= np.linalg.norm(u); z = np.cross(d, u); o = lerp(el, hand, .34); q = lambda a, y=0., k=1.: o + (u * np.cos(a) + z * np.sin(a)) * (b['upper'] + .5) * k + d * y
+    for y in (-1.5, 0, 1.5): c.tube([q(a, y) for a in np.linspace(0, 6.283, 19)], [1.2], 'towel', new=y < -1)
+    [c.mark(q(a, 1.8, 1.42), hexc('7c5cb8'), 3) for a in np.arange(0, 6.2, .14)]; k = o + V(0, -b['upper'] - .6, 1.6)
+    for x, l in ((-2.4, 6.4), (1.6, 5.2)): c.tube([k, k + V(x * .6, -l * .55, .6), k + V(x, -l, .8)], [1.2, 1.7, 1.5], 'towel', new=False)
+
+
 def bathed(s):
     """The collar of the Guest Robe, and the bow of its cord."""
     c, p, b = s.c, s.p, s.b; ch, w = b['chest'][0], b['waist'][0]
@@ -313,6 +322,7 @@ def dress(s):
     if p.get('dinner'): dined(s)
     if p.get('cloth') == 'napkin': napkin(s)
     left = s.arm(-1, 'coat', 'skin', 'skin', 'shirt', roll=.16, wrap=.3); right = s.arm(1, 'coat', 'skin', 'skin', 'shirt', roll=.16, wrap=.3); fingers(s, 1); fingers(s, -1)
+    if p.get('towel'): toweled(s, left)
     if long and not p.get('patch') and not p.get('robe'):                                # mended many times
         at = s.sh[1] + s.Tw @ V(1.0, .6, 3.0); c.blob(at, (2.9, 2.7, 1.6), 'patch', R=s.Tw)
         for x, y in ((-2.6, 1.6), (0, 2.8), (2.6, 1.4), (2.2, -1.8), (-2.2, -1.8)): s.line(at + s.Tw @ V(x * .8, y * .8, 1.4), at + s.Tw @ V(x * 1.4, y * 1.4, .8), hexc('90ecd4'))
@@ -385,9 +395,10 @@ MOOR = SUGAR | {'ivory': (R('8c7c78', 'd0c0b0', 'f4e8d4', 'fffcf4'), .3, .1), 'p
 def draw_butter(p, **kw): return rig.render(p | WORN | dict(butter=True, glove=True, apron=True) | kw, BUILD, MOOR, dress)
 def draw_rope(p, **kw): return rig.render(p | WORN | dict(butter=True, glove=True, apron=True, rope=True) | kw, BUILD, MOOR, dress)
 # At the table of everybody he wears what the coat check had left, and his red cloth is a napkin until he takes it back.
-TABLE = MOOR | {'coat': (R('241438', '3c2458', '5c3c80', '8460a8', 'b494d0'), .25, .05), 'satin': (R('4c3868', '8468a0', 'bca4d4', 'f0e4fc'), .6, .1), 'tie': (R('0c4450', '18747c', '34b0a8', '90ecd4'), .3, .1), 'broth': (R('a84c28', 'e08c3c', 'f8c468', 'fff0b0'), .6, .1)}
+TABLE = MOOR | {'coat': (R('241438', '3c2458', '5c3c80', '8460a8', 'b494d0'), .25, .05), 'satin': (R('4c3868', '8468a0', 'bca4d4', 'f0e4fc'), .6, .1), 'tie': (R('0c4450', '18747c', '34b0a8', '90ecd4'), .3, .1), 'towel': (R('a898b8', 'dcd0e4', 'fcf8ff', 'ffffff'), 0, .1), 'broth': (R('a84c28', 'e08c3c', 'f8c468', 'fff0b0'), .6, .1)}
 def draw_napkin(p, **kw): return rig.render(p | dict(dinner=True, glove=True, stamp=True, cloth='napkin') | (dict(spoon=True) | kw), BUILD, TABLE, dress)
 def draw_dinner(p, **kw): return rig.render(p | dict(dinner=True, glove=True, stamp=True, cloth='half') | (dict(spoon=True) | kw), BUILD, TABLE, dress)
+def draw_towel(p, **kw): return draw_spoon(p, towel=True, **kw)          # after the dinner
 def draw_spoon(p, **kw): return rig.render(p | WORN | dict(spoon=True, glove=True, apron=True, rope=True) | kw, BUILD, TABLE | {'coat': MOOR['coat']}, dress)
 # In the white ship he sits in a bathrobe, his coat hangs on a hook. It is the same one that Riva has, only larger.
 GUEST = EVEN | {'coat': (R('9c98b4', 'ccc8d4', 'f0ece4', 'fffcf4', 'ffffff'), 0, .12), 'lining': (R('b4a8b8', 'e4dcd8', 'fffaf0', 'ffffff'), 0, .2), 'grip': (R('5c5490', '8c80bc', 'c0b4e0', 'ece4fc'), .1, .1)}
