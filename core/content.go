@@ -3345,6 +3345,49 @@ var RushRules = [...]RushRule{
 	{Key: "nerves", Name: "Calm Nerves", Text: "Every Perfect heals 8 HP", Perfect: 8},
 }
 
+// The modes that are only to be tried so far, see arena.go.
+var Modes = [...]Mode{
+	{Key: "crowd", Name: "Crowd Control", Text: "You fight many weak foes before the boss. Damage left over from one foe hits the next."},
+	{Key: "feud", Name: "Unfinished Business", Text: "The boss runs away after every quarter of its HP and comes back with something new.", Returns: true},
+}
+
+const (
+	textCrowdWon   = "You beat all %d of them"
+	textCrowdLost  = "You beat %d foes"
+	textFeudWon    = "%s is not coming back"
+	textFeudLost   = "%s has %d%% HP left"
+	textOneBlow    = "%d with one blow"
+	textCarrier    = "This %s carries soup"
+	textFeudLeaves = "%s runs away"
+	textBefore     = "%d before the boss"
+
+	arenaWorlds = 3 // whose bosses may come in a mode
+
+	crowdWaves  = 3
+	crowdWave   = 12 // foes, the last one of them is a usual one
+	crowdLevels = 2  // for each wave
+	crowdSeen   = 5  // of those who still wait
+	crowdPause  = 350 * time.Millisecond
+	weakHP      = 18 // percent of a usual foe
+	weakPower   = 60
+	soupHeals   = 20 // percent
+
+	feudMeetings = 4
+	feudLevel    = 4 // at the start, every meeting brings one more
+	feudSkills   = 3 // that the boss uses at first, with the basic attack
+	feudShield   = 15
+	feudHaste    = 60 // percent of its pause
+	feudRage     = 20
+	feudHeals    = 15 // percent, whenever the boss leaves
+	feudPause    = 1500 * time.Millisecond
+)
+
+// feudOthers are the foes before every meeting with the boss. It has less and less time.
+var feudOthers = [feudMeetings]int{3, 3, 2, 1}
+
+// feudReturns say what the boss brings when it comes back.
+var feudReturns = [feudMeetings - 1]string{"%s is back with a shield", "%s is back and in a hurry", "%s is back and very angry"}
+
 // The free roam, see roam.go and trip.go.
 const (
 	textPrototypes = "Prototypes"
