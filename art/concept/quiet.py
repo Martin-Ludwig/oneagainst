@@ -3,7 +3,7 @@ import tracks
 from tracks import *
 
 K_ = 'inside'
-SETS = {'29': 'skillicons_inside', '30': 'skillicons_slice', '31': 'skillicons_alone', '32': 'skillicons_gong'}
+SETS = {'29': 'skillicons_inside', '30': 'skillicons_slice', '31': 'skillicons_alone', '32': 'skillicons_gong', '33': 'skillicons_chair'}
 
 
 def sets(act, which, name, extra=()): K = __import__(SETS[act]); sugar.round_icons(K.OWN, [(i, n, t) for i, n, t in SKILLS if i.split('_')[0] in which], f'{OUT}/{name}.png')
@@ -214,9 +214,63 @@ def small32():
     small([('ringroom', 'The Ring Room')], [('marcasite', 'Marcasite')], [(cut_out(list_, (18, 18, 132, 172)), 'Chalk list', 1), (cut_out(notches, (18, 18, 242, 132)), 'notches, afterwards', 1), (S.cap_and_hopper(1.4)[0], 'somebody holds his cap', 3), (S.chair(1.)[0], 'his chair', 2)], 'kleines')
 
 
-ACTS = {'32': [foes32, gong32, shapes32, places32, rule32, icons32, small32], '31': [foes31, goose31, philippa31, shapes31, places31, rule31, icons31, small31], '30': [foes30, nibs30, shapes30, places30, icons30, map30, small30],
+
+# ---------------------------------------------------------------- the end of the track
+
+SILENT = (('Footprint', 'footprint', ''), ('Snowdrift', 'snowdrift', 'Deepest Drift'), ('Curtain', 'curtain', 'Heaviest Curtain'), ('Window Seat', 'windowseat', 'Warmest Seat'))
+def glass(n, an='idle', i=0): import reflection as r; q = r.draw(r.with_hats(n)[an][i])[0]; return q, r.OX, r.H - r.OY
+def foes33(): rows(SILENT, 'gegner', 2700, dict(snowdrift=[('guard', 'guard', 2), ('shield', 'shield', 0)], curtain=[('closes', 'closes', 1), ('shut', 'closes', 2)], windowseat=[('guard', 'guard', 2), ('shield', 'shield', 0)]))
+def eraser33(): boss('The Eraser', 'eraser', [('lowers its shield', 'lowers', 1), ('down', 'lowers', 2), ('rubs it out', 'rubs', 0), ('leaves it', 'lifts', 0)], 2700)
+def glass33(): line_up(f'{OUT}/boss-reflection.png', [[('The Reflection', glass(3)), ('strike, start', glass(3, 'wind', 2)), ('strike', glass(3, 'slash', 0)), ('tips its hat', glass(3, 'tips', 1)), ('hit', glass(3, 'hurt', 0)), ('two hats', glass(2)), ('lifts the horn', glass(2, 'post', 0)), ('blows it', glass(2, 'post', 2))], [('the last hat', glass(1)), ('strike', glass(1, 'slash', 0)), ('the bobble', glass(1, 'bobble', 0)), ('catches a blow', glass(1, 'bobble', 1)), ('big', glass(1, 'final', 0)), ('no hat', glass(0))]], k=2, back=BACK, width=2900)
+def latch33(): boss('Colonel Latch', 'colonel', [('takes out a lock', 'locks', 0), ('and hangs it up', 'locks', 1), ('salutes', 'salute', 0), ('his list', 'reads', 0), ('the slope comes down', 'snowed', 0), ('he says nothing', 'snowed', 2), ('goes downhill', 'rides', 0)], 3500)
+def wim33():
+    line_up(f'{OUT}/wim.png', [[(t, of('wim', turn=a)) for t, a in (('Wim', 0), ('from the front', 24), ('from the side', -45), ('from behind', 180))] + [('with his rucksack', of('wim', 'behind', 0)), ('beside Tau', tau()), ('and Riva', riva())],
+        [('sits, on the edge', of('wim', 'sits', 1)), ('half risen', of('wim', 'half', 0)), ('steps back', of('wim', 'backs', 0)), ('laughs', of('wim', 'laughs', 0)), ('waves', of('wim', 'waves', 0)), ('glad', of('wim', 'sitwaves', 1))],
+        [('his half', of('wim', 'bread', 0)), ('offers it', of('wim', 'bread', 1)), ('standing', of('wim', 'offers', 0)), ('hides a shoe', of('wim', 'tucks', 0)), ('listens', of('wim', 'shut', 0)), ('soup', of('wim', 'soup', 0))]], k=3, back=BACK, width=2300)
+def shapes33(): shapes_([(n, m) for n, m, _ in SILENT], 'silhouetten'); line_up(f'{OUT}/silhouetten-bosse.png', [[('The Eraser', black(of('eraser'))), ('The Reflection', black(glass(3))), ('Colonel Latch', black(of('colonel'))), ('Wim', black(of('wim')))]], k=2, back=BACK, width=1900)
+def places33():
+    sheet_of([fight29('whitepage', of('footprint')), fight29('whitepage', of('eraser'), far='whitepage_1_far'), fight29('windows', of('curtain')), fight29('windows', glass(3))], 'orte'); sheet_of([fight29('saynothing', of('colonel')), fight29('saynothing', of('colonel', 'locks', 1), far='saynothing_1_far'), fight29('saynothing', of('colonel', 'snowed', 1), far='saynothing_2_far')], 'ort-finale')
+
+
+def rule33():
+    """Up to five tracks lie between the two and the foe, one for every costly move. The lock hangs on one button, so the other three stay where they were."""
+    import story_peak as P, skillicons_chair as K; N = (('whitepage_socks', '80c880'), ('whitepage_soup', '70b8d0'), ('windows_half', 'e8b050'), ('windows_trumpet', '70b8d0'))
+    def track(s, n):
+        for i in range(n): x, y = 236 + 26 * i, 300 + 9 * (i % 2); P.step(s, x, y, 1.7, -8, 'f4f8ff'); P.step(s, x, y - 1, 1.35, -8, '3c5cb0')
+    def lock_(s, x, y, left):
+        s.a = s.a.astype(np.float32); yy, xx = np.mgrid[0:480, 0:640]; d = np.hypot(xx - x, yy - y); s.a[d < 35] *= .42; a = (np.degrees(np.arctan2(xx - x, y - yy)) % 360) / 360; s.a[(d > 35) & (d < 41)] = hx('241c34'); s.a[(d > 35.5) & (d < 40) & (a < left)] = hx('f4e0a0')
+        r_ = np.hypot(xx - x, yy - y + 8); m = (r_ < 14) & (r_ > 4) & (yy < y - 3) | (np.abs(xx - x) < 14) & (yy > y - 7) & (yy < y + 19) & (np.abs(xx - x) > 3); s.a[(r_ < 15) & (yy < y - 4) | (np.abs(xx - x) < 18) & (yy > y - 8) & (yy < y + 21)] = hx('241c34'); s.a[(r_ < 13) & (r_ > 8) & (yy < y - 5)] = hx('dce4f4'); s.a[(np.abs(xx - x) < 16) & (yy > y - 6) & (yy < y + 19)] = hx('d8a040'); s.a[(np.abs(xx - x) < 16) & (yy > y - 6) & (yy < y - 1)] = hx('fce08c'); s.a[(np.hypot(xx - x, yy - y - 4) < 4) | (np.abs(xx - x) < 1.6) & (yy > y + 4) & (yy < y + 14)] = hx('241c34')
+    def look(n, which=None, left=1.):
+        def e(s):
+            track(s, n)
+            for i, (k, ring) in enumerate(N): button(s, 92 + 152 * i, 404, face_of(K, k), ring)
+            which is None or lock_(s, 92 + 152 * which, 404, left)
+        return e
+    sheet_of([fight29('whitepage', of('eraser'), extra=look(3)), fight29('whitepage', of('eraser', 'rubs', 0), far='whitepage_1_far', extra=look(5))], 'regel-spuren')
+    sheet_of([fight29('saynothing', of('colonel', 'locks', 1), extra=look(0, 2, 1.)), fight29('saynothing', of('colonel'), far='saynothing_1_far', extra=look(0, 2, .4))], 'regel-schloss')
+
+
+QUIETLY = [('whitepage_socks', 0, 'Sock Boots'), ('whitepage_soup', 0, 'Quiet Soup'), ('whitepage_track', 0, 'Deep Track'), ('whitepage_sweep', 0, 'Snow Sweep'), ('whitepage_out', 0, 'White Out'), ('windows_half', 0, 'Other Half'), ('windows_hat', 0, 'Woolly Hat'), ('windows_glass', 0, 'Foggy Window'), ('windows_trumpet', 0, 'Loud Trumpet')]
+def icons33(): SKILLS.extend(QUIETLY); sets('33', ('whitepage', 'windows'), 'skills')
+
+
+def small33():
+    import story_chair as S
+    def six(s):
+        S.rect(s, 20, 20, 210, 110, '3c3450'); S.rect(s, 24, 24, 206, 106, 'fcf4e0'); [S.rect(s, 24, y, 206, y + 1, 'b0a4c0') for y in (44, 54, 64, 74, 84)]
+        for i, y in enumerate((80, 70, 60, 60, 70, 50)): x = 40 + 27 * i; S.rect(s, x, y, x + 10, y + 8, '3c3450'); S.rect(s, x + 8, y - 24, x + 10, y + 4, '3c3450')
+    def boots(s):
+        for x in (30, 92): S.rect(s, x, 20, x + 34, 76, '241c34'); S.rect(s, x, 60, x + 52, 92, '241c34'); S.rect(s, x + 3, 23, x + 31, 74, 'dca04c'); S.rect(s, x + 3, 62, x + 49, 86, 'dca04c'); [S.rect(s, x + 3, y, x + 31, y + 6, 'fcf0e8') for y in (22, 30, 38)]; S.rect(s, x + 3, 86, x + 49, 90, '6c4834'); S.rect(s, x + 38, 62, x + 49, 84, 'fcf0e8')
+    def track(s): s.a[20:120, 20:240] = hx('e8f0ff'); [S.step(s, 40 + 30 * i, 62 + 12 * (i % 2), 2, 0, '7c90cc') for i in range(7)]
+    def book(s): S.rect(s, 20, 20, 110, 140, '1c2448'); S.rect(s, 24, 24, 106, 136, '34508c'); S.rect(s, 24, 24, 34, 136, '243868'); S.rect(s, 46, 44, 96, 70, 'fcf4e0'); S.rect(s, 52, 52, 90, 54, '34508c'); S.rect(s, 52, 60, 80, 62, '34508c'); S.rect(s, 100, 72, 112, 88, 'd8a040')
+    def letter(s): S.rect(s, 20, 20, 170, 120, '5c3c1c'); S.rect(s, 23, 23, 167, 117, 'e0ac40'); S.rect(s, 28, 28, 162, 112, 'fff8e4'); [S.rect(s, 28 + i, 28 + int(i * .62), 31 + i, 31 + int(i * .62), 'd8c498') or S.rect(s, 159 - i, 28 + int(i * .62), 162 - i, 31 + int(i * .62), 'd8c498') for i in range(0, 67)]; S.rect(s, 84, 60, 106, 82, '6c4890'); S.rect(s, 88, 64, 102, 78, '9470b8')
+    small([('whitepage', 'The White Page'), ('windows', "Everybody's Window")], [('azurite', 'Azurite'), ('apophyllite', 'Apophyllite')], [(cut_out(boots, (18, 18, 146, 94)), 'Sock Boots', 1), (cut_out(track, (20, 20, 240, 120)), 'One long track', 1), (cut_out(book, (18, 18, 114, 142)), 'Notebook', 1), (cut_out(six, (18, 18, 212, 112)), 'six notes', 1), (cut_out(letter, (18, 18, 172, 122)), 'envelope, golden edge', 1)], 'kleines')
+    line_up(f'{OUT}/stuhl-mit-dach.png', [[('new', S.chair_out('new')), ('in the snow', S.chair_out(True)), ('the last morning', S.chair_out(True, True, True))]], k=3, back=BACK, width=1100)
+
+
+ACTS = {'33': [foes33, eraser33, glass33, latch33, wim33, shapes33, places33, rule33, icons33, small33], '32': [foes32, gong32, shapes32, places32, rule32, icons32, small32], '31': [foes31, goose31, philippa31, shapes31, places31, rule31, icons31, small31], '30': [foes30, nibs30, shapes30, places30, icons30, map30, small30],
     '29': [galley29, small29, foes29, chair29, doll29, dog29, aunt29, shapes29, fenna, places29, rule29, bosses29, icons29, map29, asleep29]}
-STILLS = {'29': 'story_inside', '30': 'story_slice', '31': 'story_alone', '32': 'story_gong'}
+STILLS = {'29': 'story_inside', '30': 'story_slice', '31': 'story_alone', '32': 'story_gong', '33': 'story_chair'}
 JOBS = {f.__name__: f for q in ACTS.values() for f in q}
 for a_, m_ in STILLS.items(): JOBS |= scenes(m_, a_)
 
