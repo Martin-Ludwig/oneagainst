@@ -164,6 +164,19 @@ def rolling(s, hand, deg):
     [c.blob(q(x, y, 3.4), (1.6, 1.1, .8), 'gum', R=B) for x, y in ((11, 1), (18, -1))]; return q(4), q(27)
 
 
+def butter(s, hand, deg):
+    """Butter Knife: from a table that does not wobble. It has no edge at all, and there is still butter on it."""
+    c, B = s.c, rot('z', deg); q = lambda x, y=0, z=0: hand + B @ V(x, y, z)
+    c.tube([q(-8), q(-3), q(6)], [2.4, 1.7, 1.5], 'ivory'); c.hull(q(6.6), slab(1, 2.2, 2, .5), 'trim', R=B); c.hull(q(15.6, .4), slab(8.6, 2.9, .9, .7), 'steel', R=B); c.blob(q(24, 1), (4.6, 4.1, 1.2), 'steel', R=B, new=False)
+    s.line(q(9, -1.4, 1.4), q(23, -1.4, 1.4), hexc('8494b0')); c.blob(q(22.4, 2.6, 1.4), (4, 2.4, 1.8), 'pat', R=B); c.blob(q(19.4, 3.4, 1.2), (2, 1.6, 1.5), 'pat', R=B, new=False); return q(4), q(27)
+
+
+def moored(s):
+    """A piece of tarred rope, tied round the red cloth below his chin. It still remembers both ends, so both of them hang down."""
+    c = s.c; q = lambda a, y=0., k=1.: s.neck + s.T @ V(.4 + 7.4 * k * np.cos(a), .4 + y, 7.9 * k * np.sin(a)); A = np.linspace(-1.9, 2.6, 25); c.tube([q(a) for a in A], [1.15], 'tarred', new=True); [c.mark(q(a, y * .9, 1.18) , hexc('5c3c28'), 2) for a in A[1::2] for y in (-1, 0, 1)]
+    k = q(.75, -.4, 1.16); [c.tube([k, k + s.T @ V(.8 + 1.2 * u, -3.4, 1.2 - u), k + s.T @ V(.6 + 2.2 * u, -l, 1 - 1.6 * u)], [1.3, 1.2, 1.6], 'tarred') for u, l in ((-1, 5.), (1, 6.6))]; c.blob(k, 2.1, 'tarred')
+
+
 def tied(s):
     """A piece of the baker's apron string, tied into the red cloth where it leaves his shoulder. It came out crooked."""
     c, w = s.c, s.p['wind'] * 2 * np.pi; t = .42; o = s.at((-4.2, 13.6, 2.4)) + V(-23 * t, -4 * t * t + np.sin(w - t * 5.2) * 2.7 * t + 1.5 * np.sin(t * 3.1), 2 * t + 4.4); D = rot('y', -90) @ rot('x', 12) * 1.15; q = lambda x, y, z=0: o + D @ V(z, y, x)
@@ -265,12 +278,13 @@ def dress(s):
     if p.get('patch'):
         s.elbow = ik(s.sh[1], right, s.b['arm'], s.b['arm'], p['elbowR'])[0]; patches(s); p.get('sail') and salted(s, right)
     s.off = left if p.get('bare') else popgun(s, left, p['aim']) if child else pistol(s, left, p['aim']); s.hilt = s.tip = right
-    if not p.get('sheathed'): s.hilt, s.tip = stick(s, right, p['blade'][1]) if child else popper(s, right, p['blade'][1]) if p.get('popper') else rolling(s, right, p['blade'][1]) if p.get('pin') else cane(s, right, p['blade'][1]) if p.get('cane') else fork(s, right, p['blade'][1]) if p.get('fork') else spade(s, right, p['blade'][1]) if p.get('spade') else brush(s, right, p['blade'][1]) if low == 'court' else dagger(s, right, p['blade'][1], p.get('glass'))
+    if not p.get('sheathed'): s.hilt, s.tip = stick(s, right, p['blade'][1]) if child else butter(s, right, p['blade'][1]) if p.get('butter') else popper(s, right, p['blade'][1]) if p.get('popper') else rolling(s, right, p['blade'][1]) if p.get('pin') else cane(s, right, p['blade'][1]) if p.get('cane') else fork(s, right, p['blade'][1]) if p.get('fork') else spade(s, right, p['blade'][1]) if p.get('spade') else brush(s, right, p['blade'][1]) if low == 'court' else dagger(s, right, p['blade'][1], p.get('glass'))
     if p.get('patch') and not p.get('sheathed') and not p.get('spade'):                    # it remembers more than it lets on
         B = rot('z', p['blade'][1]); [s.line(right + B @ V(x, 3.0 - .1 * abs(x - 12), .9), right + B @ V(x + .6, 1.8, .9), hexc('20243c')) for x in (10, 15, 19)]; s.line(right + B @ V(4.6, -1.6, .9), right + B @ V(6.6, 1.6, .9), hexc('34b0a8'))
     if low == 'head': c.blob(s.neck + s.T @ V(.2, -.6, 0), (5.6, 2.2, 6.0), 'stripe', R=s.T)
     else: c.blob(s.neck + s.T @ V(.2, -.4, 0), (6.8, 3.0, 7.2), 'scarf', R=s.T); c.blob(s.neck + s.T @ V(1.0, 1.8, 0), (5.8, 2.2, 6.0), 'scarf', R=s.T, new=False)
     if p.get('apron'): tied(s)
+    if p.get('rope'): moored(s)
     if low in ('salt', 'court'): c.tube([s.neck + s.T @ V(.2 + 7.2 * np.cos(a), -2.2, 7.5 * np.sin(a)) for a in np.linspace(-1.7, 1.7, 15)], [.9], 'salt')
     h = s.skull(); Hd = s.Hd; w = np.sin(p['wind'] * 2 * np.pi) * .4
     c.blob(h((1.6, .2, 0)), (7.6, 7.4, 7.4), 'skin', R=Hd); c.blob(h((3.4, -3.6, 0)), (5.6, 4.0, 5.8), 'skin', R=Hd, new=False)
@@ -323,6 +337,10 @@ SUGAR = EVEN | {'cane': (R('34182c', '6c3430', 'a05c3c', 'd0905c'), .3, .1), 'co
 def draw_popper(p, **kw): return rig.render(p | WORN | dict(popper=True, glove=True) | kw, BUILD, SUGAR, dress)
 def draw_pin(p, **kw): return rig.render(p | WORN | dict(pin=True, glove=True) | kw, BUILD, SUGAR, dress)
 def draw_bow(p): return rig.render(p | WORN | dict(cane=True, glove=True, apron=True), BUILD, SUGAR, dress)
+# Between the two ships: a knife for butter, and a piece of the rope that held them together.
+MOOR = SUGAR | {'ivory': (R('8c7c78', 'd0c0b0', 'f4e8d4', 'fffcf4'), .3, .1), 'pat': (R('c89028', 'f0c848', 'fce888', 'fffcd0'), .3, .12), 'tarred': (R('3c2824', '74503c', 'a87c4c', 'd8b078'), .1, .06)}
+def draw_butter(p, **kw): return rig.render(p | WORN | dict(butter=True, glove=True, apron=True) | kw, BUILD, MOOR, dress)
+def draw_rope(p, **kw): return rig.render(p | WORN | dict(butter=True, glove=True, apron=True, rope=True) | kw, BUILD, MOOR, dress)
 # In the white ship he sits in a bathrobe, his coat hangs on a hook. It is the same one that Riva has, only larger.
 GUEST = EVEN | {'coat': (R('9c98b4', 'ccc8d4', 'f0ece4', 'fffcf4', 'ffffff'), 0, .12), 'lining': (R('b4a8b8', 'e4dcd8', 'fffaf0', 'ffffff'), 0, .2), 'grip': (R('5c5490', '8c80bc', 'c0b4e0', 'ece4fc'), .1, .1)}
 def draw_robe(p): return rig.render(p | dict(long=True, cloth='half', robe=True), BUILD, GUEST, dress)

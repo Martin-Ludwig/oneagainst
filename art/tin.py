@@ -96,6 +96,7 @@ def base():
 LIDS = {
     'queue': ('54402c 84643c b08c50 d4b46c f0d898 fff4cc', BRASS),
     'avenue': ('3c5c84 5c84ac 88b0cc b4d4e0 dcf0f0 fcffff', BRASS),
+    'gangway': ('74646c a8949c d4c4c0 f0e4d4 fff8ec ffffff', R('2c5c64 4c8c90 84c0b8 c0e8d8 ecfff4 ffffff')),
     'bakery': ('6c3c40 9c6458 cc9478 ecc09c fce4c4 fffcec', R('3c6468 649c98 a0d4c4 d4f4e4 fcffff ffffff')),
     'plot': ('1c4c48 2c7068 449484 6cb8a0 a4dcc0 e0fcec', BRASS),
     'hedge': ('3c3468 54488c 7468ac 9c90cc c4bce8 f0ecff', R('a8a0b4 c8c0cc e4dce0 f4f0ec fffcf8 ffffff')),
@@ -416,7 +417,12 @@ def with_soap(u, v):
     return '5c9ca4', [(side, 'fcd888'), (lay, 'b494e4'), (drip, 'fffcf8'), (top, 'fffcf8'), (berry, '64285c'), (bubbles, 'd4f8f4'), (shine, 'ffffff')]
 
 
-STICKERS = {'avenue': for_everybody, 'bakery': with_soap, 'queue': after_you, 'plot': two_labels, 'hedge': two_necks, 'hall': for_it, 'shelf': moved_out, 'lane': on_the_wire, 'noon': high_noon, 'supper': still_warm, 'post': on_its_way, 'waiting': still_free, 'house': tiptoe, 'fair': top_tent, 'jokes': straight_face, 'picnic': carrier, 'shore': almost_there, 'paint': brushed, 'kitchen': two_loaves, 'crystal': tuned, 'doors': doorway, 'noses': nose, 'july': shade, 'parcel': tentacle, 'mail': asleep, 'freight': barrel, 'square': ruler, 'alley': bucket, 'office': stamped, 'basic': hopper, 'fire': flame, 'wild': paw, 'ritual': bell, 'clockwork': cog, 'neon': bolt, 'shadow': nightcap, 'illusion': mask, 'mesmer': bubble, 'forest': mushroom, 'earth': shovel, 'frost': flake, 'storm': umbrella, '': smile}
+def two_bowls(u, v):
+    """Two bowls and one line between them. One bowl is round, the other has corners."""
+    a = oval(u, v, -6.4, 2, 5.4, 5.4) & (v > 2); b = (np.abs(u - 6.4) < 5 - .28 * (v - 2)) & (v > 2) & (v < 7.4); line = np.abs(v - (-5.4 + 3.2 * (1 - (u / 7) ** 2))) < .9; line &= np.abs(u) < 7; post = (np.abs(np.abs(u) - 6.8) < 1) & (v > -6.4) & (v < 2); return 'a4c8e0', [(a, 'fffcf4'), (a & (v < 3.4), '84c0b8'), (b, '5c6c90'), (b & (v < 3.4), 'f0a050'), (post, '4c3c44'), (line, '8c5c34')]
+
+
+STICKERS = {'gangway': two_bowls, 'avenue': for_everybody, 'bakery': with_soap, 'queue': after_you, 'plot': two_labels, 'hedge': two_necks, 'hall': for_it, 'shelf': moved_out, 'lane': on_the_wire, 'noon': high_noon, 'supper': still_warm, 'post': on_its_way, 'waiting': still_free, 'house': tiptoe, 'fair': top_tent, 'jokes': straight_face, 'picnic': carrier, 'shore': almost_there, 'paint': brushed, 'kitchen': two_loaves, 'crystal': tuned, 'doors': doorway, 'noses': nose, 'july': shade, 'parcel': tentacle, 'mail': asleep, 'freight': barrel, 'square': ruler, 'alley': bucket, 'office': stamped, 'basic': hopper, 'fire': flame, 'wild': paw, 'ritual': bell, 'clockwork': cog, 'neon': bolt, 'shadow': nightcap, 'illusion': mask, 'mesmer': bubble, 'forest': mushroom, 'earth': shovel, 'frost': flake, 'storm': umbrella, '': smile}
 
 
 def lid(name):
