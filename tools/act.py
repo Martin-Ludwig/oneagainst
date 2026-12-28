@@ -11,7 +11,7 @@
   tools/act.py shots <act> [part]    pictures of everything in the act, as sheets in /tmp/act
   tools/act.py script <act>          every word of the act in the order in which one hears it
   tools/act.py words <folder> <act>  finds lines of the game that are not in the text file of the act
-  tools/act.py release <words>       next version, dev, main, and waits until it is live
+  tools/act.py release <words> [fix]  next version, dev, main, and waits until it is live; fix for a small repair (0.99.1)
 
 The output is short on purpose. Whole logs lie in /tmp/act.
 """
@@ -185,13 +185,14 @@ def words(folder, act):
     return not odd
 
 
-def release(what):
+def release(what, kind=''):
+    after = lambda v: f'{v[0]}.{v[1]}.{v[2] + 1}' if kind == 'fix' else f'{v[0]}.{v[1] + 1}.0'
     sh = lambda c: subprocess.run(c, shell=True, cwd=ROOT, text=True, capture_output=True)
     if sh('git status --porcelain').stdout.strip(): sys.exit('commit first')
     sh('git fetch origin dev main --tags')
     if sh('git merge --no-edit origin/dev').returncode: sh('git merge --abort'); sys.exit('origin/dev does not merge by itself, look at the conflict')
     tags = [tuple(map(int, t[1:].split('.'))) for t in sh('git tag').stdout.split() if re.fullmatch(r'v\d+\.\d+\.\d+', t)]
-    v = max(tags); v = f'{v[0]}.{v[1] + 1}.0'
+    v = after(max(tags))
     open(f'{ROOT}/core/VERSION', 'w').write(v + '\n')
     if not check('long'): sys.exit('nothing was published')
     trailer = sh('git log -1 --no-merges --format=%b').stdout
@@ -202,7 +203,7 @@ def release(what):
         sh('git fetch origin dev main --tags')
         if sh('git merge --no-edit origin/dev').returncode: sh('git merge --abort'); sys.exit('origin/dev has moved and does not merge by itself. Solve it, check fast, and push: only what is new needs a look')
         if f'v{v}' in sh('git tag').stdout:
-            v = f"{v.split('.')[0]}.{int(v.split('.')[1]) + 1}.0"
+            v = after(tuple(map(int, v.split('.'))))
             open(f'{ROOT}/core/VERSION', 'w').write(v + '\n')
             sh(f"git commit -qam '{what}, {v}' -m '{trailer}'")
         print('origin/dev has moved, checking again')
