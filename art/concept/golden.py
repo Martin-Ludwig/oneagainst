@@ -5,7 +5,7 @@ from passage import riva as riva_, tau as tau_
 
 CALM = dict(sheathed=True, bare=True)
 tau, riva = functools.partial(tau_, look='bigbow'), functools.partial(riva_, look='sash')
-OWN = {"34": "skillicons_bill", "35": "skillicons_piggy", "36": "skillicons_ball"}
+OWN = {"34": "skillicons_bill", "35": "skillicons_piggy", "36": "skillicons_ball", "37": "skillicons_jail"}
 def sets(act, which, name, names): SKILLS.extend((i, 0, t) if len(q) == 0 else (i, q[0], t) for i, t, *q in names); K = __import__(OWN[act]); sugar.round_icons(K.OWN, [(i, n, t) for i, n, t in SKILLS if i.split('_')[0] in which], f'{OUT}/{name}.png')
 
 
@@ -106,10 +106,40 @@ def small36():
     import story_ball as S; small([('cheapfloor', 'The Cheap Floor'), ('gallery', 'The Gallery')], [('kunzite', 'Kunzite'), ('benitoite', 'Benitoite')], [(S.prop(S.SA.buffet)[0], 'the buffet', 1), (S.prop(S.SA.candles)[0], 'five candles', 1)], 'kleines')
 
 
-ACTS = {'36': [foes36, wall36, bidder36, lady36, hat36, shapes36, places36, rule36, icons36, map36, small36],
+# ---------------------------------------------------------------- the unbreakable jail
+
+JAIL = (('Door Knob', 'doorknob', 'Reddest Knob'), ('Ball and Chain', 'ballchain', 'Heaviest Pair'), ('Master Key', 'masterkey', 'Master Key'))
+def foes37(): rows(JAIL, 'gegner', 2700, dict(doorknob=[('blushes', 'blushes', 1)]))
+def warden37(): boss('Warden Wicket', 'wardenwicket', [('opens', 'opens', 0), ('and more', 'opens', 1), ('open', 'stands', 0)], 3300)
+def ball_of(n, a='idle', i=0): import tumbler as t; return t.draw(t.locked(t.frames(), n)[a][i])[0], t.OX, t.H - t.OY
+def tumbler37():
+    boss('Tumbler', 'tumbler', [('breaks out', 'bang', 0)], 3000); line_up(f'{OUT}/tumbler-schloesser.png', [[(f'{n} locks', ball_of(n)) for n in range(6)]], k=2, back=BACK, width=2900)
+    line_up(f'{OUT}/tumbler-in-zivil.png', [[('Tumbler', of('tumbler', 'home', 0)), ('says something', of('tumbler', 'home_talk', 0)), ('beside Tau', tau())]], k=3, back=BACK, width=1200)
+def shapes37(): shapes_([(n, m) for n, m, _ in JAIL] + [('Warden Wicket', 'wardenwicket'), ('Tumbler', 'tumbler')], 'silhouetten')
+def places37(): sheet_of([fight29('outerdoors', of('ballchain'), him=tau(), her=riva()), fight29('outerdoors', of('wardenwicket'), him=tau(), her=riva()), fight29('innercell', of('masterkey'), him=tau(), her=riva()), fight29('innercell', ball_of(4), him=tau(), her=riva())], 'orte')
+
+def rule37():
+    """Two cells above the ring: empty, one filled, both filled."""
+    import skillicons_jail as K, story_jail as S; Q = []
+    for full in (0, 1, 2):
+        s = fight29('outerdoors', of('doorknob', *(('idle', 0), ('hurt', 0), ('blushes', 1))[full]), him=tau(), her=riva()); s.a = s.a.astype(np.float32)
+        for j, n in enumerate(('outerdoors_knocker', 'outerdoors_chain')):
+            x = 290 + 60 * j; S.pic(s, of('jailcell'), x, 84, 1)
+            if j < full: S.pic(s, (cut_icon(K.OWN[n, 0]), 13, 13), x, 65, 1); S.pic(s, of('jailcell', 'bars'), x, 84, 1)
+        Q.append(s)
+    sheet_of(Q, 'regel')
+def cut_icon(f):
+    import skills; return np.asarray(skills.paint({('x', 0): f}, 'x', 0).convert('RGBA').resize((26, 26), Image.BOX))
+def icons37(): SKILLS.clear(); sets('37', ('outerdoors', 'innercell'), 'skills', [('outerdoors_knocker', 'Door Knocker'), ('outerdoors_lunch', 'Picnic Cake'), ('outerdoors_bars', 'Behind Bars'), ('outerdoors_chain', 'Iron Ball'), ('innercell_hairpin', 'Hairpin'), ('innercell_oil', 'Lock Oil'), ('innercell_tea', 'Tea in Jail'), ('innercell_bolt', 'Double Bolt'), ('innercell_breakout', 'Breakout')])
+def small37():
+    import story_jail as S; small([('outerdoors', 'The Outer Doors'), ('innercell', 'The Innermost Cell')], [('aventurine', 'Aventurine'), ('astrophyllite', 'Astrophyllite')], [(S.prop(S.SJ.picnic)[0], 'since lunch', 1), (S.prop(S.SJ.lockpile, 2)[0], 'not good enough', 1)], 'kleines')
+
+
+ACTS = {'37': [foes37, warden37, tumbler37, shapes37, places37, icons37, small37, rule37],
+    '36': [foes36, wall36, bidder36, lady36, hat36, shapes36, places36, rule36, icons36, map36, small36],
     '35': [foes35, pig35, bo35, shapes35, places35, rule35, icons35, small35],
     '34': [look34, foes34, tidy34, carat34, arm34, tare34, shapes34, places34, icons34, map34, rule34, small34]}
-STILLS = {'34': 'story_bill', '35': 'story_piggy', '36': 'story_ball'}
+STILLS = {'34': 'story_bill', '35': 'story_piggy', '36': 'story_ball', '37': 'story_jail'}
 JOBS = {f.__name__: f for q in ACTS.values() for f in q}
 for a_, m_ in STILLS.items(): JOBS |= scenes(m_, a_)
 
