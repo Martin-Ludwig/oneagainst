@@ -14,11 +14,12 @@ module.exports = async ({page, shot, tap, wait, save}) => {
   const press = async n => { for (let i = 0; i < n; i++) for (const x of [70, 207, 433, 570]) { await tap(x, 430); await wait(110); } };
   await go(); await shot('gate'); await tap(180, 430); await wait(300); await shot('long');
   await go({at: {X: 30, Y: 13}}); await shot('goes'); await tap(450, 430); await wait(1800); await shot('seller');
-  await tap(320, 430); await wait(2500); await shot('sold'); await tap(320, 430); await wait(300); await tap(320, 430); await wait(300);
+  await tap(320, 430); await wait(2500); await shot('sold'); for (let i = 0; i < 3; i++) { await tap(320, 430); await wait(900); }
   await tap(600, 30); await wait(300); await shot('map');
   await go({at: {X: 15, Y: 14}}); await tap(450, 430); await wait(1800); await shot('crowd');
   await tap(320, 430); await wait(2500); await press(4); await shot('crowdfight');
-  await go({at: {X: 9, Y: 38}}); await tap(450, 430); await wait(1800); await shot('stray');
+  await go({at: {X: 9, Y: 38}, stray: {kind: 0, at: {X: 9, Y: 37}, hp: 68, met: 0}}); // it runs away soon
+  await tap(450, 430); await wait(1800); await shot('stray');
   await tap(320, 430); await wait(2500);
-  for (let i = 0; i < 8; i++) { await press(3); await shot('stray' + i); }
+  for (let i = 0; i < 14; i++) { await press(1); await shot('stray' + i); }
 };

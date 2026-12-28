@@ -531,6 +531,16 @@ func (h *hud) wholeMap(g *core.Game, r *core.Roam) {
 	h.keepPortraits(nil)
 	t := h.roam["acres"]
 	rl.DrawTexturePro(t, whole(t), rl.Rectangle{Width: screenWidth, Height: screenHeight}, rl.Vector2{}, 0, rl.White)
+	if r.Phase == core.OnQuests { // who wants what, where the map has only trees
+		box(0, 430, screenWidth, 50, with(ink, 0.7))
+		for i := range r.Jobs {
+			c := ivory
+			if r.Jobs[i].Step == core.JobDone {
+				c = locked
+			}
+			h.text(r.Jobs[i].Text(), 162+316*float32(i%2), 434+float32(i/2)*21, 2, 0.5, c)
+		}
+	}
 	const scale = float32(screenWidth) / core.RoamW
 	place := func(p core.Point) (x, y float32) { return (float32(p.X) + 0.5) * scale, (float32(p.Y) + 0.5) * scale }
 	for i := range r.Spots {
@@ -566,17 +576,6 @@ func (h *hud) wholeMap(g *core.Game, r *core.Roam) {
 	h.text(aim(r), 320, 12, 3, 0.5, ivory)
 	if w := r.Weather(); r.Phase != core.OnQuests {
 		h.text(w.Name+": "+w.Text, 320, 48, 2, 0.5, gold)
-		return
-	}
-	// Who wants what, below each other, where the map has only trees.
-	top := screenHeight - 4 - 20*float32(len(r.Jobs))
-	box(0, top, screenWidth, screenHeight-top, with(ink, 0.7))
-	for i := range r.Jobs {
-		c := ivory
-		if r.Jobs[i].Step == core.JobDone {
-			c = locked
-		}
-		h.text(r.Jobs[i].Text(), 320, top+4+float32(i)*20, 2, 0.5, c)
 	}
 }
 

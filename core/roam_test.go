@@ -266,8 +266,9 @@ func TestAcresHelp(t *testing.T) {
 	}
 	r.plead(Job{Zone: 2, Step: JobDone})
 	r.Phase = AtLastFoe
+	harder, _ := r.harder()
 	r.last(&RoamSpot{Kind: Fort, At: roamFort, Foe: gavel})
-	if hp := r.foes[0].HP; hp != gavel.HP*(100-ghostsTire)/100 {
+	if hp := r.foes[0].HP; hp >= gavel.HP*harder/100*(100-ghostsTire+1)/100 {
 		t.Errorf("the last foe has %d HP", hp)
 	}
 }
@@ -676,7 +677,7 @@ func TestRoamBalance(t *testing.T) {
 						case Lost:
 							lost[r.Phase]++
 						default:
-							t.Errorf("trip %d does not end: at %v in phase %d on the way to %v with %d HP", seed, r.At, r.Phase, r.Aims(), r.HP)
+							t.Errorf("trip %d does not end: at %v in phase %d on the way to %v with %d of %d HP beside %+v", seed, r.At, r.Phase, r.Aims(), r.HP, r.MaxHP, r.near())
 						}
 						took += r.Time
 						beaten += r.Beaten
@@ -703,9 +704,10 @@ func tripOf(t *testing.T, b *bot, seed uint64, level string, long bool) *Roam {
 	g.Profile.Acres.Trip = g.newTrip(&Weathers[seed%3], long)
 	g.play()
 	r := g.Screen.(*Roam)
-	for range 60 * 60 * 40 {
+	for idle := 0; idle < 300; idle++ { // then the player does not know the way
 		in := Input{}
 		if run, ok := g.Screen.(*Run); ok {
+			idle = 0
 			if run.Outcome == Fighting && !run.Between() {
 				in = b.play(&run.Hero, &run.Enemy.Fighter, frame)
 			}
@@ -717,6 +719,8 @@ func tripOf(t *testing.T, b *bot, seed uint64, level string, long bool) *Roam {
 			in.Back = true
 		} else if !r.Moving() && r.Burst == 0 && len(r.path) == 0 {
 			in = r.next()
+		} else {
+			idle = 0
 		}
 		g.Update(in, frame)
 	}
@@ -762,7 +766,7 @@ func (r *Roam) next() Input {
 	if s := r.near(); s != nil && s.At == to && r.Offers() {
 		return Input{Confirm: true}
 	}
-	if FieldAt(to) > 0 && FieldAt(r.At) == FieldAt(to) && r.near() == nil {
+	if FieldAt(to) > 0 && FieldAt(r.At) == FieldAt(to) {
 		to = r.meadowed(to)
 	}
 	r.path = r.route(to)

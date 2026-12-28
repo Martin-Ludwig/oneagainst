@@ -3415,7 +3415,7 @@ const (
 	textStartOver  = "Start over"
 	TextRoamWon    = "Chest open"
 	TextRoamLost   = "No campfire left"
-	TextRoamKept   = "You keep what the helped ones paid"
+	TextRoamKept   = "You keep what the neighbours paid you"
 	TextChestLuck  = "Chance for one of these skills: %d%%"
 	TextChestAll   = "You have all skills of this chest"
 	TextNextChance = "No skill this time, the next chance is %d%%"
@@ -3425,7 +3425,7 @@ const (
 	TextLongTrip   = "Long trip: 4 neighbours and stronger foes"
 	textCrowdSpot  = "A whole crowd"
 	textCrowdGone  = "The crowd is gone"
-	textRanTo      = "%s ran to %s"
+	textRanTo      = "It ran to %s"
 	textStrayWon   = "It will not run away again"
 	textStrayLuck  = "Your chance for a skill is now %d%%"
 	textFirewood   = "Firewood, %d gold"
@@ -3441,6 +3441,7 @@ const (
 	BurstShown     = 700 * time.Millisecond
 	backAfter      = 1100 * time.Millisecond // from the end of a fight to the map
 	tasksPerTrip   = 3
+	foesGrow       = 10 // percent with every level of the hero
 	groupsPerField = 2
 	foesPerGroup   = 3
 	foesPerLevel   = 8
@@ -3466,13 +3467,13 @@ const (
 	strayLuck     = 10 // percent more for a skill
 	firewoodCosts = 150
 	cornersApart  = 9 // tiles between two such places at least
-	peopleApart   = 5 // the same from somebody who stands there
+	peopleApart   = 4 // the same from somebody who stands there
 	fortReach     = 9 // tiles around the middle of the fort
 
 	// A long trip.
 	tasksPerLong = 4
-	longHP       = 115 // percent
-	longPower    = 115
+	longHP       = 125 // percent
+	longPower    = 120
 	longLuck     = 2 // times the chance for a skill
 
 	// What the gate, every neighbour and the last foe bring, and the chest.
@@ -3500,6 +3501,9 @@ var roamGuards = []RoamSpot{
 
 // roamSets lend their foes and scenery, by the letters in acres.txt.
 var roamSets = map[byte]string{'g': "ritual", 'n': "neon", 'c': "fire", 'm': "basic"}
+
+// roamWhere is how one says where an area is.
+var roamWhere = map[string]string{"ritual": "the Graveyard", "neon": "Neon Alley", "fire": "the Cinder Works", "basic": "the Green Meadow"}
 
 var roamGoals = [...]string{
 	AtGate: "Get into the fort", AtBoard: "Read the board in the fort",
@@ -3575,7 +3579,7 @@ var roamZones = []RoamZone{
 			},
 			After: []string{
 				"Locust: They came out, and one of them waved back at me.",
-				"Locust: The bird asked me if I still needed my meadow. I was standing on the first one, so I said no.",
+				"Locust: The bird asked me if I still needed my meadow. I was standing on the other one, so I said no.",
 				"Locust: Now I've put up a door between the two. I knocked, and this time they opened.",
 			}},
 	}},
@@ -3588,7 +3592,7 @@ var roamZones = []RoamZone{
 			},
 			After: []string{
 				"Full Bellows: Thank you. My cheeks hurt so much.",
-				"Full Bellows: The bird asked if anybody minded that he takes our works. I did, but my mouth was full.",
+				"Full Bellows: The bird asked if anybody minded him taking our works. I did, but my mouth was full.",
 				"Tau: That's not your fault.",
 			}},
 		{Who: "Wick", Kind: Hunt, Goal: "Collect embers in the grass", Need: 3, Return: true,
@@ -3651,7 +3655,7 @@ var roamZones = []RoamZone{
 			}},
 	}},
 	{Set: "neon", Home: Point{45, 4}, Help: "The lights are on, the grass is empty", Chapters: []Plea{
-		{Who: "Doorman", Kind: Beat, Goal: "Beat Doorman", Foe: kindOf("neon", "doorman").grown(270, 145),
+		{Who: "Doorman", Kind: Beat, Goal: "Beat the Doorman", Foe: kindOf("neon", "doorman").grown(270, 145),
 			Ask: []string{
 				"Doorman: You're not on the list.",
 				"Tau: Which list?",
@@ -3670,7 +3674,7 @@ var roamZones = []RoamZone{
 			After: []string{
 				"Patchwork: L, A, T, E and R. The club is called LATER.",
 				"Riva: What did you think it said?",
-				"Patchwork: I thought it was closed. I've been coming back later for years.",
+				"Patchwork: I thought it meant they were closed. I've been coming back later for years.",
 			}},
 		{Who: "Doorman", Kind: Halt, Goal: "Interrupt Mainframe 3 times", Need: 3, At: Point{24, 3}, Foe: setByID("neon").Boss.grown(170, 115),
 			Ask: []string{

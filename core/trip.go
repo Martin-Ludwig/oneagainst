@@ -54,12 +54,14 @@ func jobsOn(long bool) int {
 	return tasksPerTrip
 }
 
-// harder is how much stronger the foes are, in percent of their HP and power.
+// harder is how much stronger the foes are, in percent of their HP and power. They grow with
+// the hero, a little less.
 func (t *Trip) harder() (hp, power int) {
+	up := (t.Level - 1) * foesGrow
 	if t.Long {
-		return longHP, longPower
+		return longHP + up, longPower + up
 	}
-	return 100, 100
+	return 100 + up, 100 + up
 }
 
 // chance is how likely the chest at the end has a skill, in percent.
@@ -241,11 +243,29 @@ func (t *Trip) scatter(rng *rand.Rand) {
 	t.Crowd, t.Seller, t.Stray = &crowd, &seller, &stray
 }
 
+// aside reports whether everybody can still walk around whoever stands on a tile: what is
+// free around it is all in one piece.
+func aside(p Point) bool {
+	ring := [...]Point{{1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, -1}, {0, -1}, {1, -1}}
+	free, ends := 0, 0
+	for i, d := range ring {
+		o := ring[(i+1)%len(ring)]
+		here, next := acres[p.Y+d.Y][p.X+d.X] != '#', acres[p.Y+o.Y][p.X+o.X] != '#'
+		if here {
+			free++
+		}
+		if here && !next {
+			ends++
+		}
+	}
+	return free >= 5 && ends <= 1
+}
+
 // corner is a place outside of the fort with room around it where nothing else ever stands,
 // and as far as possible from those in others.
 func (t *Trip) corner(rng *rand.Rand, others []Point) Point {
 	others = slices.Clone(others)
-	var people []Point
+	people := slices.Concat(roamFires, roamFinds, roamDoors[:])
 	for i := range roamZones {
 		for k := range roamZones[i].Chapters {
 			people = append(people, roamZones[i].Home, roamZones[i].Chapters[k].place(&roamZones[i]))
@@ -257,12 +277,10 @@ func (t *Trip) corner(rng *rand.Rand, others []Point) Point {
 		}
 	}
 	for tries := 0; ; tries++ {
-		apart := max(cornersApart-int32(tries/1000), 1) // where everything is full, closer ones do as well
+		apart := max(cornersApart-int32(tries/1000), 5) // where everything is full, closer ones do as well
 		p := Point{2 + rng.Int32N(RoamW-4), 2 + rng.Int32N(RoamH-4)}
 		room := acres[p.Y][p.X] == '.' && !taken(p) && away(p, roamFort) > fortReach*fortReach && away(p, roamStart) > apart*apart
-		for _, d := range steps {
-			room = room && acres[p.Y+d.Y][p.X+d.X] != '#'
-		}
+		room = room && aside(p)
 		room = room && !slices.ContainsFunc(people, func(o Point) bool { return away(o, p) < peopleApart*peopleApart })
 		if room && !slices.ContainsFunc(others, func(o Point) bool { return away(o, p) < apart*apart }) {
 			return p
@@ -408,10 +426,9 @@ func (r *Roam) dare(s *RoamSpot) {
 // ranAway is the end of a fight with the stray foe. The third time it stays.
 func (r *Roam) ranAway() {
 	s := r.Stray
-	name := strays[s.Kind].Name
 	if s.Met++; s.Met < strayMeetings {
 		s.At = r.corner(r.game.rng, []Point{s.At, r.At, *r.Crowd, *r.Seller})
-		r.game.tell(fmt.Sprintf(textRanTo, name, ZoneAt(s.At).Place))
+		r.game.tell(fmt.Sprintf(textRanTo, roamWhere[setAt(s.At)]))
 		return
 	}
 	r.Stray = nil
