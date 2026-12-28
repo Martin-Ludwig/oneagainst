@@ -214,8 +214,8 @@ var guffawFinds = []Part{
 	{Key: "laugh", Area: "jokes", Name: "The laugh", Clue: "On its crate: Please keep dry.",
 		Lines: []string{
 			"The Old Laugh: In my day they knew all my jokes.",
-			"Tau: Tell me one. I'm very easy.",
-			"The Old Laugh: He would be.",
+			"Tau: Tell me one. I'm a very good listener.",
+			"The Old Laugh: So is a chair, lad. I want somebody who laughs.",
 		}},
 }
 

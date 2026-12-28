@@ -385,6 +385,7 @@ var evenVisits = []Scene{
 var (
 	evenArrival = Scene{Key: "evenfield", Slides: []Slide{
 		{Key: "even_side_by_side", Lines: []string{
+			"Ship: There is another ship beside us, and she has parked very politely.",
 			"Agreeable: You look well, sister. A little square.",
 			"Ship: I do not have a sister.",
 			"Ship: And it is not square. It is roomy.",
