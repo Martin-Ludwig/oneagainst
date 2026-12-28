@@ -303,6 +303,10 @@ func (r *Run) fallen() {
 func (r *Run) wait(dt time.Duration) {
 	r.Enemy.rest()
 	r.Enemy.play(dt, &r.Hero, r.game.rng)
+	if line := r.Enemy.line; line != "" {
+		r.say(line)
+		r.Enemy.line = ""
+	}
 	r.Hero.recover(dt)
 	r.Enemy.recover(dt)
 	if r.Enemy.yields {

@@ -81,7 +81,7 @@ var (
 
 // lastAreas are on board of the third ship.
 var lastAreas = []Area{
-	{Set: setByID("deck"),
+	{Set: setByID("deck"), Trick: newCorrection,
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Sunny Side", "Windy Side"}, Line: "Actually: The sunny side is warmer by exactly four degrees."},
 		Supplies: 9, Stages: 10, Gold: 42, Guests: []EnemyKind{deckChair, deckTape}, Words: []string{
 			"Dictionary: Halt. That is a verb. It means that you stop now.",
@@ -98,7 +98,7 @@ var lastAreas = []Area{
 			{"perfects", perfectsInARow(9)},
 			{"healthy", winHealthy(90)},
 		}},
-	{Set: setByID("lecture"), After: "deck",
+	{Set: setByID("lecture"), After: "deck", Trick: newCorrection,
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Front Row", "Back Row"}, Line: "Pointer: Those who sit at the back get harder questions."},
 		Supplies: 9, Stages: 10, Gold: 42, Guests: []EnemyKind{lectureNote, lectureBird, lectureRaised}, Words: []string{
 			"Pointer: You there, with the arm. First question: what is behind me?",
@@ -124,9 +124,9 @@ var lastAreas = []Area{
 var lastWord = Area{
 	Set: &Set{
 		ID: "lastword", Name: "The Last Word", Place: "The Bow", Color: "#D86058", Spark: "#FFF4E8",
-		Boss: EnemyKind{ID: "actually", Name: "Actually", HP: 380, Power: 38, Pause: 450 * time.Millisecond},
+		Boss: EnemyKind{ID: "actually", Name: "Actually", HP: 380, Power: 31, Pause: 450 * time.Millisecond},
 	},
-	After: "lecture", Stages: 1, Gold: 17, Duel: true,
+	After: "lecture", Stages: 1, Gold: 17, Duel: true, Trick: newLastCorrection,
 	Won: "She stopped in the middle of a sentence",
 	Words: []string{
 		"Actually: You have come to tell me something. People do that. It takes me one minute to correct them.",
@@ -141,7 +141,7 @@ var lastWord = Area{
 	Challenges: []Challenge{
 		{bossKey, beatBoss("Actually")},
 		{"noheal", winWithoutHealing()},
-		{"healthy", winHealthy(60)},
+		{"healthy", winHealthy(80)},
 		{"time", winWithin(40 * time.Second)},
 	},
 }
@@ -342,8 +342,8 @@ var (
 var lastAct = Act{
 	World: threeShips,
 	Gems: []Gem{
-		{Set: setByID("deck"), Stone: "Pyrite", Talk: "It isn't gold. She told all my customers, so it's cheap today.", Text: "%d damage", Effect: Effect{Do: doDamage, Amount: 3}},
-		{Set: setByID("lecture"), Stone: "Calcite", Talk: "Look through it and you see everything twice. The price is only there once.", Text: "%d Shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 2, To: bySelf}},
+		{Set: setByID("deck"), Stone: "Pyrite", Talk: "It isn't gold, and she told everybody.", Text: "%d damage", Effect: Effect{Do: doDamage, Amount: 3}},
+		{Set: setByID("lecture"), Stone: "Calcite", Talk: "It shows everything twice, but not the price.", Text: "%d Shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 2, To: bySelf}},
 	},
 	Tins: map[string]string{
 		"deck":    "It was in cabin 117, with a note that says I'm late.",
@@ -352,9 +352,9 @@ var lastAct = Act{
 	Rare:   []string{"deck_strike", "lecture_chalk"},
 	Nights: lastNights,
 	Bosses: map[string]Master{
-		"deck":     {Moves: dictionarySkills},
-		"lecture":  {Moves: pointerSkills},
-		"lastword": {Moves: figureheadSkills},
+		"deck":     {Moves: dictionarySkills, Trick: newDictionary},
+		"lecture":  {Moves: pointerSkills, Trick: newPointer},
+		"lastword": {Moves: figureheadSkills, Trick: newFigurehead},
 	},
 	Finds:    lastFinds,
 	Visits:   lastVisits,
@@ -365,7 +365,9 @@ var lastAct = Act{
 		{"deck", []string{"Miller: I've always spelt it \"bred\", and it rises anyway."}},
 		{"lastword", []string{"Smith: Your third ship counted my rivets, and I was one short. The baby had it."}},
 	},
-	Last:   addition{Scene: afterLast, In: lastEnding.Key, Lead: "This was that same evening, at a very long table."},
-	Region: "Quiet Stars", Planet: Planet{Key: "ships", Veil: "small"},
+	Last:      addition{Scene: afterLast, In: lastEnding.Key, Lead: "This was that same evening, at a very long table."},
+	Souvenirs: []Souvenir{{"half_pencil", lastEnding.Key}},
+	Outfits:   []outfit{{scene: lastEnding.Key, figure: "partner_slate", hers: true}},
+	Region:    "Quiet Stars", Planet: Planet{Key: "ships", Veil: "small"},
 	Guide: []lesser{{guideCorrection, correctedKey, "check"}},
 }
