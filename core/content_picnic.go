@@ -18,6 +18,7 @@ const (
 	starCrumbsGift = 20 // from the king, for one piece
 	bossesBetween  = 3  // others that have to be beaten until a boss has found another one
 	CrumbPrice     = 1000
+	crumbsANight   = 3 // that the ants sell
 	tierStep       = 4 // points for every tier
 
 	TextRaise       = "Raise"
@@ -25,7 +26,7 @@ const (
 	TextCrumbFound  = "%d Star Crumb"
 	TextAnts        = "Ants"
 	TextForSale     = "1 Star Crumb"
-	textOneANight   = "One a night"
+	textThreeANight = "Three a night"
 	textNeedCrumbs  = "You need %d Star Crumbs"
 	textFirstCrumbs = TextSmith + ": The strong ones collect them to show off."
 	TextSixtyOfUs   = "Crumb Guard: One star crumb, sixty of us carried it."

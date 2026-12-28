@@ -38,6 +38,7 @@ type Game struct {
 	options Options
 	rng     *rand.Rand
 	quit    bool
+	lost    int // trips in a row
 }
 
 // NewGame loads the saved progress and returns a game that starts in town,

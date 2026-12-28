@@ -31,6 +31,7 @@ const (
 	TextEasyIs      = "Relaxed fights that forgive mistakes."
 	TextNormalIs    = "Big moves of the foe hit hard until you parry them."
 	TextChangeLater = "You can change it in the options."
+	textEasier      = "You can switch to Easy in the options"
 	textParry       = "Press the clock at the golden end to parry"
 	textErase       = "Delete saved game"
 	textCancel      = "Cancel"
@@ -415,9 +416,16 @@ var Gems = []Gem{
 
 // strengths are what the difficulties give the foes.
 var strengths = map[string]strength{
-	Easy:   {heavy: 30, heavyAtFirst: 30, power: 5, step: 1},
-	Normal: {heavy: 270, heavyAtFirst: 190, power: 22, step: 14},
+	Easy:   {heavy: 30, heavyAtFirst: 30, power: 5, step: 1, later: 1},
+	Normal: {heavy: 270, heavyAtFirst: 190, power: 22, step: 14, later: 2},
 }
+
+// laterAfter is the last area, counted from 0, before the foes start to keep up with what
+// the hero finds.
+const laterAfter = 9
+
+// tooManyLost is how many trips in a row somebody has to lose on Normal to hear of Easy.
+const tooManyLost = 3
 
 // How the player fights, compared with the data of the skills, in percent. Later sagas may
 // raise the pace.
@@ -468,7 +476,7 @@ var statusRules = [statusCount]statusRule{
 	Veil:   {key: "veil", buff: true, clock: shared, lasts: 6 * time.Second, most: 1, amount: 50}, // percent on the next hit
 	Decoy:  {key: "decoy", buff: true, clock: forever, most: 3},                                   // each takes one move
 	Thorns: {key: "thorns", buff: true, clock: timed, most: 8, amount: 3},                         // HP for who hits it
-	Ally:   {key: "ally", buff: true, clock: own, lasts: 10 * time.Second, most: 3, tick: 3, every: 2 * time.Second, amount: 7},
+	Ally:   {key: "ally", buff: true, clock: own, lasts: 10 * time.Second, most: 3, tick: 4, every: 2 * time.Second, amount: 7},
 }
 
 // firstEffects are known from the start. The others are taught by the bosses, see
@@ -566,7 +574,7 @@ var guideTravel = []guideText{
 	{"supplies", "Supplies", "Every trip costs some, except into the first area."},
 	{"day", "Day and night", fmt.Sprintf("A day ends after %d trips or a lost one, and in the morning you find some supplies.", TripsPerDay)},
 	{"gear", "Equipment", "Each of the five pieces holds one skill and helps you a little."},
-	{"scouts", "Scouts", fmt.Sprintf("%d boss fights or hired scouts in an area bring a lunch tin.", ScoutSteps)},
+	{"scouts", "Scouts", fmt.Sprintf("%d boss fights or hired scouts in an area bring a lunch tin, and later areas give one for the first victory.", ScoutSteps)},
 	{"tins", "Lunch tins", fmt.Sprintf("Each one holds %d skills, %d scrap and a shard.", skillsPerPack, scrapPerPack)},
 	{"scrap", "Scrap", fmt.Sprintf("It puts new skills into your equipment, and %d scrap parts make one.", PartsPerScrap)},
 	{"shards", "Shards", "The strongest skills take one the first time you equip them."},
@@ -606,7 +614,7 @@ type sleeper struct {
 
 // sleepers are those skills. All others wait until everything is known.
 var sleepers = map[string]sleeper{
-	"basic_poison": {[]Status{Slow}, "Give the foe 3 Poison."},
+	"basic_poison": {[]Status{Slow}, "Give the foe 4 Poison."},
 	"basic_heavy":  {[]Status{Cracked}, "One huge blow for 30."},
 	"fire_sear":    {[]Status{Burn}, "Heal 18."},
 	"fire_sunfall": {[]Status{Burn}, "Call down a small sun for 42 damage."},
@@ -628,12 +636,12 @@ var sleepers = map[string]sleeper{
 
 	"illusion_shard":  {[]Status{Decoy}, "One quick throw."},
 	"illusion_tea":    {[]Status{Decoy}, "Heal 19."},
-	"illusion_door":   {[]Status{Blind}, "Hit for 18 and crack the armor."},
+	"illusion_door":   {[]Status{Blind}, "Hit for 21 and crack the armor."},
 	"illusion_mirage": {[]Status{Decoy}, "Hit for 24."},
 
 	"mesmer_whip":   {[]Status{Hex}, "Three lashes."},
-	"mesmer_fright": {[]Status{Weak}, "Hit for 19, or for 43 during a big move."},
-	"mesmer_calm":   {[]Status{Slow}, "Hit for 17 and remove a buff."},
+	"mesmer_fright": {[]Status{Weak}, "Hit for 16, or for 40 during a big move."},
+	"mesmer_calm":   {[]Status{Slow}, "Hit for 20 and remove a buff."},
 
 	"forest_sap":   {[]Status{Regen}, "Heal 20."},
 	"forest_bloom": {[]Status{Regen}, "Heal 22."},
@@ -642,7 +650,7 @@ var sleepers = map[string]sleeper{
 
 	"earth_slide": {[]Status{Slow}, "Three rocks hit for 9 each."},
 
-	"frost_breath": {[]Status{Weak}, "Hit for 17 and slow for 4 seconds."},
+	"frost_breath": {[]Status{Weak}, "Hit for 21 and slow for 4 seconds."},
 
 	"storm_rain": {[]Status{Regen}, "Heal 18, or 24 if finished early."},
 	"storm_eye":  {[]Status{Haste}, "Hit for 20."},
@@ -696,7 +704,7 @@ var scoutLines = map[string]string{
 	"square":    "They wanted to stamp the tin, so I ran.",
 	"alley":     "The tin is red under the paint.",
 	"office":    "I had to sign for my own tin.",
-	"parcel":    "It was the only box with a dent.",
+	"parcel":    "It was the only box without an address.",
 	"mail":      "I dreamed of a tin and woke up with one.",
 	"freight":   "It floated up to me and burped.",
 	"doors":     "It was behind the ninth door I knocked on.",
@@ -989,7 +997,6 @@ type Area struct {
 	Opening   Scene       // before the first trip: who waits there and what the fight is about, maybe none
 	Midway    Midway      // a scene in the middle of a run, maybe none
 	Pulls     bool        // a current goes through the ring instead of the tides, see Pull
-	FirstTin  bool        // the first victory brings a tin at once, because there is only one run
 	Hails     []string    // what is said before the very first fight, by the foe who begins
 	Words     []string    // what is said before the first fight with the boss, one line for every press
 
@@ -1015,7 +1022,7 @@ var homeAreas = []Area{
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Locust")},
 		{"perfects", perfectsInARow(5)},
-		{"poison", foeHas(9, Poison, "Poison")},
+		{"poison", foeHas(8, Poison, "Poison")},
 		{"stops", stopBigMoves(4)},
 		{"healthy", winHealthy(80)},
 	}},
@@ -1140,7 +1147,7 @@ var homeAreas = []Area{
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("The Diva")},
 		{"noheal", winWithoutHealing()},
-		{"healthy", winHealthy(75)},
+		{"healthy", winHealthy(85)},
 		{"burn", foeHas(6, Burn, "Burn")},
 		{"time", winWithin(80 * time.Second)},
 	}},
@@ -1995,6 +2002,20 @@ var evenings = append([]lineOfDay{
 		"Riva: Good jar.",
 	}, When: (*Profile).settled},
 	{Key: "any_socks", Lines: []string{"Tau: My socks were not broken.", "Riva: One of them looked a bit thoughtful."}, When: (*Profile).settled},
+	{Key: "any_crank", Lines: []string{
+		"Tau: What's this brass crank for? It was in the drawer.",
+		"Riva: I don't know any more. I've tried it on everything, even the soup.",
+	}, When: (*Profile).settled},
+	{Key: "any_six", Lines: []string{
+		"Tau: You were up at six again.",
+		"Riva: I always am. Something used to wake me, and I can't remember what.",
+	}, When: (*Profile).settled},
+	{Key: "any_kick", Lines: []string{
+		"Ship: Somebody has kicked our stove.",
+		"Tau: The Old Captain left me a note about it. It said that the stove needs one now and then.",
+		"Riva: Did it help?",
+		"Tau: No, but now my foot's warm.",
+	}, When: func(p *Profile) bool { return p.settled() && p.beaten("storm") }},
 	{Key: "any_dishes", Lines: []string{
 		"Tau: I'll do the dishes today.",
 		"Riva: You said that on Tuesday. You did one cup, very well, and then someone rang and needed help with a goat.",

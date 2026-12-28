@@ -29,6 +29,7 @@ type bot struct {
 	parries int    // percent of the heavy moves that it tries to parry
 	lazy    bool   // presses what is ready and never looks at the foe
 	idles   bool   // presses nothing at all
+	grows   bool   // tries out what it finds, see tries
 
 	idle, seen time.Duration
 	loads      *Move         // in its bar, as it saw it last
