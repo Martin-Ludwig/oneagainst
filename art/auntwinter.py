@@ -64,4 +64,6 @@ def frames():
     F['snowed'] = [REST | dict(snowy=.1, eyes='shut', tilt=3), REST | dict(snowy=.12, eyes='open', tilt=-2)]
     F['shake'] = [REST | dict(snowy=u, shake=1., phase=u * .7, eyes='shut', tilt=9 * (-1) ** i, rug=0., la=(-44, 54), lb=(42, 54)) for i, u in enumerate((.32, .5, .72, .95))]
     F['kind'] = [REST | dict(worry=0., eyes='glad', la=(-24, 58), lb=(33, 40), tilt=4 * u) for u in (.4, 1.)]
-    F['lean'] = [REST | dict(lean=-7, la=(-44, 52), lb=(44, 52), rug=0., tilt=6, worry=.6, eyes='shut', phase=i / 4) for i in range(2)]; return F
+    F['lean'] = [REST | dict(lean=-7, la=(-44, 52), lb=(44, 52), rug=0., tilt=6, worry=.6, eyes='shut', phase=i / 4) for i in range(2)]
+    # both paws hold a door shut, or she lifts one because she feels a draught
+    F['hold'] = [REST | no | dict(lean=9 + 4 * i, la=(-62, 84), lb=(-40, 60), worry=1., pos=(4 - 3 * i, 0, 0), tilt=4 * i) for i in range(2)]; F['paw'] = [REST | no | dict(la=(-40, 92), worry=1.)]; return F

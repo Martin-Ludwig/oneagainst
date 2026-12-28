@@ -164,7 +164,7 @@ def giant_long_ladder():
     f32(s); a, b = np.array([520., 330.]), np.array([372., 92.]); u = (b - a) / np.linalg.norm(b - a); v = np.array([-u[1], u[0]])
     for q in (-11, 11): e = seg(X, Y, a + v * q, b + v * q); s.a[e < 4.4] = hx('1c1838'); s.a[e < 2.6] = hx('b08858')
     for t in np.arange(12, np.linalg.norm(b - a), 18): p = a + u * t; e = seg(X, Y, p - v * 11, p + v * 11); s.a[e < 2.6] = hx('d8b078')
-    f32(s); big(s, lock('lock', 1), 398, 142, 2, True, tint=DUSK); f32(s); q = np.abs(X - 462) + np.abs(Y - 66); star = (np.minimum(np.abs(X - 462) * 4 + np.abs(Y - 52), np.abs(X - 462) + np.abs(Y - 52) * 4) < 34); s.a[star] = hx('fff8d0'); f32(s); s.glow(462, 66, 130, 130, 'ffe8a0', .7); return done(f32(s))
+    f32(s); big(s, lock('lock', 1), 398, 142, 2, True, tint=DUSK); f32(s); q = np.abs(X - 462) + np.abs(Y - 66); star = (np.minimum(np.abs(X - 462) * 4 + np.abs(Y - 66), np.abs(X - 462) + np.abs(Y - 66) * 4) < 34); s.a[star] = hx('fff8d0'); f32(s); s.glow(462, 66, 130, 130, 'ffe8a0', .7); return done(f32(s))
 
 
 SCENES = dict(giant_bakery='die-baeckerei', giant_hats_fly='guten-morgen', giant_invited='eingeladen', giant_measured='gemessen', giant_sleeves_up='aermel-hoch', giant_arm_in_the_hatch='so-weit-er-passt', giant_table_on_his_hand='der-tisch', giant_stretches='er-streckt-sich', giant_pocket='die-tasche', giant_candle='kissen-und-kerze', giant_laurel_leaf='ein-blatt', giant_the_door_didnt='die-tuer', giant_logbook='logbuch', giant_long_ladder='die-lange-leiter')

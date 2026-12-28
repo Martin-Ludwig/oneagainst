@@ -1,0 +1,100 @@
+"""Concept drawings of the acts 29 to 33 (SPOILER for Martin): python3 art/concept/quiet.py <folder> <act or picture ...>"""
+import tracks
+from tracks import *
+
+K_ = 'inside'
+SETS = {'29': 'skillicons_inside'}
+
+
+def sets(act, which, name, extra=()): K = __import__(SETS[act]); sugar.round_icons(K.OWN, [(i, n, t) for i, n, t in SKILLS if i.split('_')[0] in which], f'{OUT}/{name}.png')
+SKILLS = [('carpet_beater', 0, 'Carpet Beater'), ('carpet_beater', 1, 'Once More'), ('carpet_beater', 2, 'Clean'), ('carpet_bottle', 0, 'Hot Bottle'), ('carpet_coat', 0, 'Quilted Coat'), ('carpet_snuffer', 0, 'Candle Snuffer'), ('carpet_story', 0, 'Endless Story'),
+          ('costumes_patch', 0, 'Sewn Patch'), ('costumes_hanger', 0, 'Hanger Throw'), ('costumes_disguise', 0, 'Old Disguise'), ('costumes_hat', 0, 'Top Hat'), ('dressed', 0, 'in a costume'), ('porch_ears', 0, 'Ear Scratch'), ('porch_umbrella', 0, 'Wet Umbrella'), ('porch_gap', 0, 'Door Gap'), ('porch_tail', 0, 'Long Tail')]
+
+
+def world(name, first, title, more=()):
+    """The map with a picture for every step, and the planet on the star chart."""
+    import chart; pics = [first(*q) for q, _ in title]; s = blank(1300, 440 * ((len(pics) + 1) // 2) + 330)
+    for i, (a, (_, t)) in enumerate(zip(pics, title)): lay(s, np.dstack([np.clip(a, 0, 1) * 255, np.full(a.shape[:2], 255.)]), 650 * (i % 2), 440 * (i // 2), 2); label(s, t, 650 * (i % 2) + 320, 440 * (i // 2) + 415)
+    y = 440 * ((len(pics) + 1) // 2)
+    for i, n in enumerate(name): im = chart.PLANETS[n](); lay(s, im, 120 + 440 * i, y, 2); label(s, n, 120 + 440 * i + im.shape[1], y + 300)
+    s.save(f'{OUT}/karte-und-planet.png', 1)
+
+
+# ---------------------------------------------------------------- the house of Aunt Winter
+
+HOUSE = (('Hot Water Bottle', 'waterbottle', 'Warmest Bottle'), ('Tea Cosy', 'teacosy', ''), ('Coat Hanger', 'coathanger', 'Widest Hanger'), ('Costume 212', 'costume212', 'Bravest Costume'), ('Umbrella Stand', 'umbrellastand', 'Fullest Stand'))
+def foes29(): rows(HOUSE, 'gegner', 2300, dict(teacosy=[('shield', 'shield', 0)], umbrellastand=[('shield', 'shield', 0)], costume212=[('bows', 'bow', 0)]))
+def chair29(): import armchair; boss('The Armchair', 'armchair', [('tells', 'tells', 1), ('tells', 'tells', 3), ('they sit', 'hosts', 1)], 2500)
+def doll29(): boss("The Tailor's Doll", 'tailorsdoll', [('measures', 'measures', 0), ('dresses them', 'dresses', 0), ('and again', 'dresses', 1)], 2500)
+def dog29(): line_up(f'{OUT}/boss-sausage.png', [[('Sausage', of('sausage')), ('a wave, 1', of('sausage', 'wave', 1)), ('a wave, 2', of('sausage', 'wave', 3)), ('and at his tail', of('sausage', 'wave', 7))], [('the tail strikes', of('sausage', 'strike', 1)), ('he wags', of('sausage', 'wag', 0)), ('big, start', of('sausage', 'raise', 3)), ('big', of('sausage', 'final', 1))], [('hit', of('sausage', 'hurt')), ('lies down', of('sausage', 'down', 3)), ('his front half', of('sausage', 'front', 0)), ('his back half', of('sausage', 'back', 0))]], k=2, back=BACK, width=2900)
+def aunt29(): line_up(f'{OUT}/aunt-winter.png', [[('Aunt Winter', of('auntwinter')), ('both paws at the door', of('auntwinter', 'hold', 0)), ('and she leans', of('auntwinter', 'hold', 1)), ('one cold paw', of('auntwinter', 'paw', 0)), ('a blanket flies', of('auntwinter', 'slash', 0))]], k=2, back=BACK, width=2500)
+def shapes29(): shapes_([(n, m) for n, m, _ in HOUSE], 'silhouetten'); shapes_([('The Armchair', 'armchair'), ("The Tailor's Doll", 'tailorsdoll'), ('Sausage', 'sausage'), ('Fenna', 'fenna')], 'silhouetten-bosse')
+
+
+def fenna():
+    """Her reference sheet: from four sides, what she does, and the colors."""
+    line_up(f'{OUT}/fenna.png', [[(t, of('fenna', turn=a)) for t, a in (('Fenna', 0), ('from the front', 20), ('from the side', -45), ('from behind', 180))] + [('beside Tau', tau()), ('and Riva', riva())],
+        [('talks', of('fenna', 'talk', 1)), ('shouts', of('fenna', 'shout', 0)), ('rings', of('fenna', 'ring', 0)), ('glad', of('fenna', 'glad', 1)), ('drives', of('fenna', 'drive', 0)), ('cross', of('fenna', 'cross', 0)), ('tucked in', of('fenna', 'tucked', 0))]], k=3, back=BACK, width=2300)
+
+
+def warm(s, n):
+    """One, two or three blankets lie on both of them."""
+    k = ('', 'one', 'two', 'three')[n]
+    if n: s.sprite(*of('bedding', k), 112, 280, 2); s.sprite(*of('bedding', k), 184, 288, 2)
+def fight29(place, foe, n=0, far=None, over=None, extra=None, him=None, her=None):
+    import story; s = story.place(place, rays=.35, **({'far': far} if far else {})); s = sugar.two(s, him=him or tau(), her=her or riva(), foe=foe); s.a = s.a.astype(np.float32); warm(s, n); over and s.sprite(*of('bedding', *over[:2]), *over[2:], 2); extra and extra(s); s.a = s.a.astype(np.float32); return s
+
+
+def places29(): sheet_of([fight29('carpet', of('waterbottle')), fight29('costumes', of('costume212')), fight29('porch', of('sausage')), fight29('halfopen', of('auntwinter', 'hold', 0))], 'orte')
+def rule29(): sheet_of([fight29('carpet', of('teacosy'), 1), fight29('carpet', of('waterbottle'), 2, over=('fly', 1, 330, 262)), fight29('costumes', of('coathanger'), 3), fight29('porch', of('waterbottle'), 1, over=('over', 1, 456, 316))], 'regel-decken')
+
+
+def seated(s):
+    import armchair, hero, partner; s.sprite(*armchair.stool(), 150, 298, 2)
+    s.sprite(partner.draw_snow(partner.stills()['sit'] | dict(tool=False))[0], partner.OX, partner.H - partner.OY, 110, 262, 2); s.sprite(hero.draw_snow(hero.stills()['sit'] | dict(axe=False, sheathed=True, bare=True))[0], hero.OX, hero.H - hero.OY, 188, 264, 2)
+def on_the_seat():
+    import story; s = story.place('carpet', rays=.35); s.a = s.a.astype(np.float32); s.sprite(*of('armchair', 'hosts', 1), 456, 290, 2); seated(s); s.a = s.a.astype(np.float32); return s
+
+
+def button(s, x, y, im, ring, key=None): S_ = im.shape[0]; yy, xx = np.mgrid[0:480, 0:640]; d = np.hypot(xx - x, yy - y); s.a[d < 37] = hx('241c34'); s.a[d < 35] = hx(ring); s.a = s.a.astype(np.float32); lay(s, im, int(x - S_ / 2), int(y - S_ / 2), 1)
+def buttons_(s, dressed):
+    """The four buttons keep their place, the color of their rim and their key. Only the picture is another one."""
+    import skillicons_inside as K
+    for i, (n, ring) in enumerate((('carpet_story', 'e8b050'), ('carpet_coat', '70b8d0'), ('costumes_hanger', '70b8d0'), ('carpet_bottle', '80c880'))): button(s, 92 + 152 * i, 404, face_of(K, 'dressed' if dressed else n), ring)
+def face_of(K, n):
+    import skills; im = skills.paint(K.OWN, n, 0).convert('RGB').resize((66, 66), Image.LANCZOS); yy, xx = np.mgrid[0:66, 0:66] - 32.5; return np.dstack([np.asarray(im).astype(float), 255. * (np.hypot(xx, yy) < 33)])
+
+
+def door_bar(s, n):
+    """Four steps of the door: what is open is bright. While it cannot close, a wedge lies below."""
+    for i in range(4): x = 150 + 38 * i; s.a[44:66, x:x + 30] = hx('241c34'); s.a[46:64, x + 2:x + 28] = hx('d8ecff' if i < n else '5c4c74'); s.a[46:50, x + 2:x + 28] = hx('ffffff' if i < n else '7c6c94')
+def tail_bar(s, full, wave):
+    """His back end has a bar of its own, above the tail. The wave runs below him as a bright spot."""
+    s.a[128:144, 372:500] = hx('241c34'); s.a[131:141, 375:497] = hx('4c3c50'); s.a[131:141, 375:375 + int(122 * full)] = hx('e8a868'); s.a[131:134, 375:375 + int(122 * full)] = hx('fcd8a0')
+def bosses29(): sheet_of([on_the_seat(), fight29('costumes', of('tailorsdoll', 'dresses', 0), extra=lambda s: buttons_(s, False)), fight29('costumes', of('tailorsdoll'), extra=lambda s: buttons_(s, True))], 'bosse-1'); sheet_of([fight29('porch', of('sausage', 'wave', 3), 1, extra=lambda s: tail_bar(s, .7, .4)), fight29('porch', of('sausage', 'strike', 1), 1, extra=lambda s: tail_bar(s, 0, 0)), fight29('porch', of('sausage', 'wag', 0), far='porch_far_1')], 'bosse-2'); sheet_of([fight29('halfopen', of('auntwinter', 'hold', i % 2), far='halfopen_far' + (f'_{i}' if i else ''), extra=lambda s, i=i: door_bar(s, i)) for i in (0, 1, 2, 3, 4)], 'finale-fuenf-tueren')
+
+
+def icons29(): sets('29', ('carpet', 'costumes', 'dressed'), 'skills-1'); sets('29', ('porch',), 'skills-2')
+def map29(): import map_inside as m; world(('inside', 'inside_1'), m.paint, (((True, False), 'inside'), ((True, True), 'inside_1, after the finale')))
+def asleep29():
+    """The map of Highbough while the whole village is locked: a cap of snow, a door, and in front of it somebody long."""
+    import map as m, map_peak; here = os.path.dirname(m.__file__); g = np.asarray(Image.open(f'{here}/../assets/map_green.png').convert('RGBA'))[:196].astype(float); M = m.Map(); M.a = g[..., :3] / 255.; x, y = m.PLACES['highbough']; M.put(map_peak.snowed_in(), x, y + 8); s = blank(1300, 440); lay(s, g, 0, 0, 2); lay(s, np.dstack([M.a * 255, np.full(M.a.shape[:2], 255.)]), 650, 0, 2); label(s, 'before', 320, 415); label(s, 'until the end of act 33', 970, 415); s.save(f'{OUT}/karte-highbough.png', 1)
+
+
+STONES |= {'charoite': (gear.ramp('2c1850', '583090', '8c5cc4', 'c49cec', 'f4e4ff'), .22), "cat's eye": (gear.ramp('5c3c0c', '9c6c18', 'd8a430', 'f8dc78', 'ffffe0'), .5), 'snow quartz': (gear.ramp('8c94b0', 'b8c0d8', 'dce0ec', 'f4f6fc', 'ffffff'), .12)}
+
+
+ACTS = {'29': [foes29, chair29, doll29, dog29, aunt29, shapes29, fenna, places29, rule29, bosses29, icons29, map29, asleep29]}
+STILLS = {}
+JOBS = {f.__name__: f for q in ACTS.values() for f in q}
+for a_, m_ in STILLS.items(): JOBS |= scenes(m_, a_)
+
+
+def run(n): JOBS[n](); return n
+
+
+if __name__ == '__main__':
+    os.makedirs(OUT, exist_ok=True); want = []
+    for a in sys.argv[2:]: want += [f.__name__ for f in ACTS[a]] + [n for n in JOBS if n.startswith(a + '_')] if a in ACTS else [a]
+    with ProcessPoolExecutor(4) as ex:
+        for n in ex.map(run, want): print(n)
