@@ -124,6 +124,7 @@ Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, e
 | 105 | Alle übrigen Texte lesen und in klares Englisch bringen: Skill-Beschreibungen, Edelsteine, Handbuch, Menüs, Meldungen. Nur Texte, keine Zahlen (`docs/skills/skills.json` nur `text`, `core/skills.json`, Texte in `core/content.go`) | Projekt, `claude/project-thread-o4w9cw` | fertig 28.12.2026, 0.91.3 |
 | 107 | Alle 16 Akte auf Easy und Normal durchmessen und spielen: Wände, lange Strecken, Belohnungen, Zahlen der Skills (`core/skills.json` über `docs/skills/skills.json` und `TUNE`, Zahlen in `core/content*.go`, `core/pace_test.go`, `core/difficulty_test.go`; keine Dialoge. Achtung, Spoiler: Martin nichts davon verraten) | Projekt, `claude/project-thread-visi0r` | fertig 28.12.2026 (0.94.0, 0.97.0, 0.98.0) |
 | 108 | Baukasten für neue Akte: ein Akt meldet sich an einer Stelle an (`core/act.go`, `core/acts.go`, `core/trick.go`, `act.go`, `art/acts.py`), Prüfskripte (`tools/act.py`), feste Vorlage (`docs/akte/`). Akte 16 bis 19 liegen darin | Projekt, `claude/project-thread-sehs0e` | fertig 28.12.2026 (0.99.0) |
+| 110 | Zwanzigster bis dreiundzwanzigster Akt, einer nach dem anderen (Achtung, Spoiler: Martin nichts davon verraten): je ein Akt nach `docs/akte/README.md`, dazu die Skill-Verbesserungen beim Schmied | Projekt, `claude/project-thread-c8zzn2` | belegt 28.12.2026 |
 
 Höchstens zwei Gebiete gleichzeitig. Aufgabe 1 zuerst, denn jedes weitere Gebiet macht den Start sonst schwerer.
 
