@@ -220,6 +220,10 @@ func (h *hud) equipment(g *core.Game, e *core.Equipment, view *scene) {
 		}
 		h.action(b.Label, b.Area, i == 0)
 	}
+	if e.Selected == e.Slot { // it has a frame of its own, and corners would hide its numbers
+		h.keySigns(e.ButtonList)
+		return
+	}
 	h.selection(e.ButtonList)
 }
 

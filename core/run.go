@@ -114,7 +114,7 @@ func (g *Game) startRun(a Area) {
 	night := g.Profile.tonight(a)
 	g.save()
 	r := &Run{Area: a, Night: night, Level: 1, Hero: g.Profile.hero(g.Profile.Loadout), game: g}
-	if r.Shake = g.Profile.shake(); g.Profile.Astray() && !a.Pulls { // nobody knows yet how she got there
+	if r.Shake = g.Profile.shake(); g.Profile.Astray() && !a.Pulls { // there is nobody to greet
 		r.Shake = Shake{}
 	}
 	if p := &g.Profile; a.Search && r.Shake.Alone && !p.has(bumpKey) {
@@ -144,7 +144,7 @@ func (r *Run) open() {
 		r.Hero.Pull = r.Pull
 		r.Hero.Strange = g.Profile.Astray()
 	}
-	r.Hero.Duo = r.Hero.Duo && !r.Hero.Strange
+	r.Hero.Duo = r.Hero.Duo && !g.Profile.Astray()
 	r.Hero.Watched = r.Hero.Duo && a.Alone
 	r.Hero.Duo = r.Hero.Duo && !a.Alone && !a.Rescue
 	r.Ring = g.Profile.newRing(a)
@@ -340,9 +340,11 @@ func (r *Run) flee() {
 func (r *Run) leave() {
 	if r.venture != nil {
 		r.venture.over(r)
+		r.game.save()
 		return
 	}
 	g := r.game
+	g.save() // quests and challenges count what was done in a fight that was given up
 	area := func() {
 		if r.first || g.onward(r.Area) {
 			g.showMap(r.Area.ID)
@@ -416,9 +418,10 @@ func (r *Run) Update(in Input, dt time.Duration) {
 	default:
 		if r.fights() { // nothing is selected there, every button has its key
 			in.Up, in.Down, in.Left, in.Right = false, false, false, false
-			if in.Confirm {
-				in.Confirm, in.Key = false, KeyA
+			if in.Confirm && in.Key == NoKey { // a skill in the same moment counts more
+				in.Key = KeyA
 			}
+			in.Confirm = false
 		}
 		r.press(in)
 	}

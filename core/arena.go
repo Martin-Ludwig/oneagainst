@@ -160,11 +160,45 @@ func (m *Arena) Result() string {
 type crowd struct {
 	plain
 	*Arena
+	swarm
 	steps []crowdStep
 	line  []EnemyKind // who comes at every step
-	spare int         // damage that the last foe did not need
-	row   int         // so many fell in a row through the same blow
 }
+
+// swarm is what weak foes have in common who come one right after the other: the damage
+// that one of them did not need hits the next.
+type swarm struct {
+	spare int // of that damage
+	row   int // so many fell in a row through the same blow
+	most  int // the longest such row
+}
+
+func (s *swarm) meets(e *Enemy) {
+	if s.spare > 0 {
+		e.change(Hit{HP: -s.spare})
+		s.spare = 0
+	}
+}
+
+func (s *swarm) falls(r *Run) {
+	s.spare = r.Enemy.spare
+	if s.row++; s.row > 1 {
+		r.say(fmt.Sprintf(textOneBlow, s.row))
+	}
+	if s.most = max(s.most, s.row); s.spare == 0 {
+		s.row = 0
+	}
+}
+
+// stands forgets the row once a foe has survived the blow that hit it.
+func (s *swarm) stands(e *Enemy) {
+	if e.Alive() {
+		s.row = 0
+	}
+}
+
+// soup is what the one brings who carries it.
+func (r *Run) soup() { r.Hero.change(Hit{HP: r.Hero.MaxHP * soupHeals / 100, Tick: true}) }
 
 type crowdStep int
 
@@ -209,10 +243,7 @@ func (c *crowd) foe(r *Run) (string, Enemy) {
 	if step == carrier {
 		r.say(fmt.Sprintf(textCarrier, whole.Name))
 	}
-	if c.spare > 0 {
-		e.change(Hit{HP: -c.spare})
-		c.spare = 0
-	}
+	c.meets(&e)
 	return whole.ID, e
 }
 
@@ -222,16 +253,11 @@ func (c *crowd) fell(r *Run) time.Duration {
 	if step == finalBoss {
 		return 0
 	}
-	c.spare = r.Enemy.spare
-	if c.row++; c.row > 1 {
-		r.say(fmt.Sprintf(textOneBlow, c.row))
-	}
-	if c.Most = max(c.Most, c.row); c.spare == 0 {
-		c.row = 0
-	}
+	c.falls(r)
+	c.Most = c.most
 	switch step {
 	case carrier:
-		r.Hero.change(Hit{HP: r.Hero.MaxHP * soupHeals / 100, Tick: true})
+		r.soup()
 	case leader:
 		for range crowdLevels {
 			r.levelUp()
@@ -241,12 +267,7 @@ func (c *crowd) fell(r *Run) time.Duration {
 	return crowdPause
 }
 
-// act forgets the row once a foe has survived the blow that hit it.
-func (c *crowd) act(r *Run, _ time.Duration) {
-	if r.Enemy.Alive() {
-		c.row = 0
-	}
-}
+func (c *crowd) act(r *Run, _ time.Duration) { c.stands(&r.Enemy) }
 
 func (c *crowd) way(r *Run) (stages, stage int) {
 	return crowdWaves + 1, (r.Stage-1)/crowdWave + 1
@@ -330,11 +351,16 @@ func (f *feud) way(*Run) (stages, stage int) { return feudMeetings, f.Met + 1 }
 
 // Waiting are the next few who stand in line behind the foe, nobody anywhere but in a crowd.
 func (r *Run) Waiting() []EnemyKind {
-	c, ok := r.venture.(*crowd)
-	if !ok {
-		return nil
+	var line []EnemyKind
+	switch v := r.venture.(type) {
+	case *crowd:
+		line = v.line
+	case *Roam:
+		if v.pack {
+			line = v.foes
+		}
 	}
-	return c.line[r.Stage:min(r.Stage+crowdSeen, len(c.line))]
+	return line[min(r.Stage, len(line)):min(r.Stage+crowdSeen, len(line))]
 }
 
 // BeforeBoss says how many foes still stand before the boss.
