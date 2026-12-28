@@ -1995,6 +1995,20 @@ var evenings = append([]lineOfDay{
 		"Riva: Good jar.",
 	}, When: (*Profile).settled},
 	{Key: "any_socks", Lines: []string{"Tau: My socks were not broken.", "Riva: One of them looked a bit thoughtful."}, When: (*Profile).settled},
+	{Key: "any_crank", Lines: []string{
+		"Tau: What's this brass crank for? It was in the drawer.",
+		"Riva: I don't know any more. I've tried it on everything, even the soup.",
+	}, When: (*Profile).settled},
+	{Key: "any_six", Lines: []string{
+		"Tau: You were up at six again.",
+		"Riva: I always am. Something used to wake me, and I can't remember what.",
+	}, When: (*Profile).settled},
+	{Key: "any_kick", Lines: []string{
+		"Ship: Somebody has kicked our stove.",
+		"Tau: The Old Captain left me a note about it. It said that the stove needs one now and then.",
+		"Riva: Did it help?",
+		"Tau: No, but now my foot's warm.",
+	}, When: func(p *Profile) bool { return p.settled() && p.beaten("storm") }},
 	{Key: "any_dishes", Lines: []string{
 		"Tau: I'll do the dishes today.",
 		"Riva: You said that on Tuesday. You did one cup, very well, and then someone rang and needed help with a goat.",
