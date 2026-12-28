@@ -2,6 +2,7 @@
 """Everything about building an act that needs no thinking. See docs/akte/README.md.
 
   tools/act.py new <folder> <name>   puts akt.go and skills.json of the folder into the game
+  tools/act.py art <branch> [places] merges the scripts of the artist, and the finished pictures of these places only
   tools/act.py brief <folder> <part> the whole order for one part: regeln, bilder, anzeige, abnahme
   tools/act.py check [fast|long]     every check of the repository, one line each. fast leaves out the web build and the long
                                      simulations, long adds the two that take a quarter of an hour (release does)
@@ -205,6 +206,23 @@ def release(what):
     print(f'{v} is on main, but the tag did not come within ten minutes: look at the Actions'); return False
 
 
+def art(branch, *places):
+    """The branch of the artist holds acts that nobody builds yet. Their scripts may come along, their pictures would only make the game larger."""
+    sh = lambda c: subprocess.run(c, shell=True, cwd=ROOT, text=True, capture_output=True)
+    if sh('git status --porcelain').stdout.strip(): sys.exit('commit first')
+    branch = 'origin/' + branch.removeprefix('origin/')
+    sh(f'git fetch origin {branch.removeprefix("origin/")}')
+    sh(f'git merge --no-commit --no-ff {branch}')
+    ours = lambda f: re.fullmatch(rf'assets/({"|".join(places) or "-"})_\w+\.png|stands_({"|".join(places) or "-"})\.go', f)
+    for f in sh('git diff --cached --name-only --diff-filter=A HEAD').stdout.split():
+        if f.startswith(('assets/', 'stands_')) and not ours(f): sh(f'git rm -q -f --cached {f}'); os.remove(f'{ROOT}/{f}')
+    for f in sh(f'git ls-tree -r --name-only {branch}').stdout.split():
+        if ours(f): sh(f'git checkout {branch} -- {f}')
+    if left := sh('git diff --name-only --diff-filter=U').stdout.split(): print('solve these by hand, then commit: ' + ' '.join(left)); return False
+    if sh('git status --porcelain').stdout.strip() or os.path.exists(f'{ROOT}/.git/MERGE_HEAD'): sh("git commit -q -m 'Merge the scripts of the artist'")
+    print('merged, now with ' + (', '.join(places) or 'no places')); return True
+
+
 def brief(folder, part):
     order = open(f'{ROOT}/docs/akte/{part}.md', encoding='utf-8').read()
     n = re.sub(r'\D', '', os.path.basename(folder.rstrip('/')))
@@ -213,6 +231,6 @@ def brief(folder, part):
 
 
 if __name__ == '__main__':
-    commands = dict(new=new, brief=brief, check=check, fair=fair, power=power, shots=shots, script=script, words=words, release=release)
+    commands = dict(new=new, brief=brief, check=check, fair=fair, power=power, shots=shots, script=script, words=words, release=release, art=art)
     if len(sys.argv) < 2 or sys.argv[1] not in commands: sys.exit(__doc__)
     sys.exit(not commands[sys.argv[1]](*sys.argv[2:]))
