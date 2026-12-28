@@ -2012,7 +2012,7 @@ var evenings = append([]lineOfDay{
 	}, When: (*Profile).settled},
 	{Key: "any_kick", Lines: []string{
 		"Ship: Somebody has kicked our stove.",
-		"Tau: The Old Captain left me a note about it. It said that the stove needs one now and then.",
+		"Tau: That was me. The Old Captain left me a note that says the stove needs a kick now and then.",
 		"Riva: Did it help?",
 		"Tau: No, but now my foot's warm.",
 	}, When: func(p *Profile) bool { return p.settled() && p.beaten("storm") }},
