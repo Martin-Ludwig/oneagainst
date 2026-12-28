@@ -573,7 +573,7 @@ var guideTravel = []guideText{
 	{"supplies", "Supplies", "Every trip costs some, except into the first area."},
 	{"day", "Day and night", fmt.Sprintf("A day ends after %d trips or a lost one, and in the morning you find some supplies.", TripsPerDay)},
 	{"gear", "Equipment", "Each of the five pieces holds one skill and helps you a little."},
-	{"scouts", "Scouts", fmt.Sprintf("%d boss fights or hired scouts in an area bring a lunch tin.", ScoutSteps)},
+	{"scouts", "Scouts", fmt.Sprintf("%d boss fights or hired scouts in an area bring a lunch tin, and later areas give one for the first victory.", ScoutSteps)},
 	{"tins", "Lunch tins", fmt.Sprintf("Each one holds %d skills, %d scrap and a shard.", skillsPerPack, scrapPerPack)},
 	{"scrap", "Scrap", fmt.Sprintf("It puts new skills into your equipment, and %d scrap parts make one.", PartsPerScrap)},
 	{"shards", "Shards", "The strongest skills take one the first time you equip them."},
