@@ -322,6 +322,8 @@ def main(*worlds):
     if not worlds or 'low' in worlds: sheet('low_1', lambda o: map_low.paint(o, True), map_low.wheel, map_low.FINDS)  # somebody has rowed out
     for w, late in acts.merged('OVER').items():
         if not worlds or w in worlds: sheet(f'{w}_1', late, *made[w][1:])
+    for name, (w, later) in acts.merged('LATER').items():
+        if not worlds or w in worlds: sheet(name, later, *made[w][1:])
     if any(p[:10] != places['green'][:10] for p in places.values()): sys.exit('what turns has another size on one of the maps')
     at = places['green']; box = lambda b: '{X: %d, Y: %d, Width: %d, Height: %d}' % b; n = lambda w: len(made[w][2])
     rects = lambda first: [f'\t"{name}": {box(b)},' for w in made for name, b in zip(made[w][2], places[w][10 + first * n(w):][:n(w)])]

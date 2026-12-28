@@ -25,17 +25,18 @@ const (
 	fairNormal = 54 // average and good players on Normal
 	bossShort  = 18 // seconds for average players
 	bossLong   = 40
+	duelLong   = 50 // for a finale, which has no way before it
 )
 
 // measured is what the bots reached in an area.
 type measured struct {
 	easy, normal, hard int     // the worst count of wins, the last one on the hard road on Normal
 	slow               int     // slow players on Normal, only to know
-	boss               float64 // seconds on Normal
+	boss, long         float64 // seconds on Normal, and how many it may be
 }
 
 func (m measured) fair() bool {
-	return m.easy >= fairEasy && m.normal >= fairNormal && m.hard >= fairNormal && m.boss >= bossShort && m.boss <= bossLong
+	return m.easy >= fairEasy && m.normal >= fairNormal && m.hard >= fairNormal && m.boss >= bossShort && m.boss <= m.long
 }
 
 func (m measured) String() string {
@@ -43,7 +44,10 @@ func (m measured) String() string {
 }
 
 func gauge(a Area) measured {
-	m := measured{easy: fairRuns, normal: fairRuns, hard: fairRuns}
+	m := measured{easy: fairRuns, normal: fairRuns, hard: fairRuns, long: bossLong}
+	if a.Duel {
+		m.long = duelLong
+	}
 	for i, b := range bots {
 		b.knows = true
 		wins := func(level string, drifts bool) (n int, boss float64) {
@@ -141,11 +145,11 @@ func TestActIsFair(t *testing.T) {
 				return
 			}
 			if !*tune {
-				t.Errorf("not fair, want easy %d, normal and hard road %d, boss %d to %d s", fairEasy, fairNormal, bossShort, bossLong)
+				t.Errorf("not fair, want easy %d, normal and hard road %d, boss %d to %.0f s", fairEasy, fairNormal, bossShort, m.long)
 				return
 			}
 			hp := 100
-			if m.boss < bossShort || m.boss > bossLong {
+			if m.boss < bossShort || m.boss > m.long {
 				hp = int(100 * 24 / max(m.boss, 1))
 			}
 			for _, power := range []int{115, 108, 100, 94, 88, 82, 76, 70} {

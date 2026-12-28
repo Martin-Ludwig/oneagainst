@@ -12,9 +12,11 @@ STILLS  modules with ALL, the keys of the pictures they paint
 TOWNS   {spot: painter}
 MAPS    {world: module} with paint(open), wheel(size, turn), AXLE and FINDS
 OVER    {world: painter} the map after the end, paint(open)
+LATER   {map: (world, painter)} a map after an act that leads back, e.g. smooth_2, see steps in act.go
 PLANETS {key: painter}
 LIDS    {set: (colors of the tin, rim)} and STICKERS {set: painter}
 GEMS    {stone: ramp}, SHINE {stone: 0 to 1}, GROWN {stone: painter}
+POSES   {figure: {pose: changes of idle}} for guests from older acts, e.g. label=dict(shy=dict(eyes='shut'))
 PARTS   {key: picture} of what is found
 """
 import glob, importlib, os
@@ -49,6 +51,14 @@ def built(keys):
 
 def big(frames):
     return {a: [p | dict(big=1.) for p in ps] for a, ps in frames.items()}
+
+
+def taught(name, frames):
+    """The frames of a figure, and what POSES says that it has learned for a later act."""
+    more = {}
+    for m in modules(): more |= value(m, 'POSES', {}).get(name, {})
+    still = frames.get('idle') or [{}]
+    return frames | {a: [still[min(1, len(still) - 1)] | p] * 4 for a, p in more.items() if a not in frames}
 
 
 def states():

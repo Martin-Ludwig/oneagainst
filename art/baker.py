@@ -13,8 +13,8 @@ townsfolk.HANDS |= dict(knead=((8, 17, 21), (-8, 17, 21)), knead2=((9, 13, 22), 
 POSES = dict(rest=(None, 'tired', 30), wring=('wring', 'tired', 30), knead=('knead', 'tired', 24), knead2=('knead2', 'tired', 24), pour=('pour', 'tired', 24), taste=('taste', 'shut', 24), sour=('taste', 'sour', 18), peek=('peek', 'side', 40), hug=('hug', 'glad', 34), happy=('show', 'glad', 26))
 
 
-def baker(pose='rest', table=None, S=1.06, flip=False, room=40):
-    """Returns the picture and where his feet are. table: whether he stands behind his work."""
+def baker(pose='rest', table=None, S=1.06, flip=False, room=40, twin=False):
+    """Returns the picture and where his feet are. table: whether he stands behind his work. twin: its light twin as the picture."""
     prop, look, yaw = POSES[pose]; table = pose in ('knead', 'knead2', 'pour', 'taste', 'sour', 'peek') if table is None else table
     c = townsfolk.folk('shirtb', 'milk', prop, S=S, hair='fox', build='tall', look='shut', hatless=True, trousers='case', yaw=yaw, room=room); h, k = head('tall', S); f = lambda *v: np.array(v, float) * S
     c.dots = []                                                               # his face is painted here
@@ -41,4 +41,4 @@ def baker(pose='rest', table=None, S=1.06, flip=False, room=40):
         else: c.blob(f(9, 10.6, 26), f(6, 3.4, 5), 'dough')
         if pose == 'pour': a = f(18, 45, 20); c.hull(a, drum(5.4 * S, 4.4 * S, 14, 4 * S), 'mintp', R=rot('z', 74)); c.tube([a + f(-6, 1, 0), f(-1, 38, 25), f(-10, 28, 26), f(-12, 18, 26)], [1.6 * S, 1.2 * S], 'milk')
     if prop == 'taste': a = f(6, 49, 21); c.tube([a + f(5, -5, 1), a + f(-3, 1.4, 0)], [1 * S], 'bench'); c.blob(a + f(-4.4, 2, 0), f(2.8, 2, 2.2), 'dough')
-    im = c.finish(MATS, front=1)[0]; c.oy -= 10 * table; return (im[:, ::-1], im.shape[1] - c.ox, c.h - c.oy) if flip else (im, c.ox, c.h - c.oy)
+    im = c.finish(MATS, front=1)[int(twin)]; c.oy -= 10 * table; return (im[:, ::-1], im.shape[1] - c.ox, c.h - c.oy) if flip else (im, c.ox, c.h - c.oy)

@@ -50,7 +50,7 @@ func townOf(s *core.Spot) string {
 }
 
 // changingMaps are the worlds whose map looks different after everything that was brought back.
-var changingMaps = []string{"depot", "august", openMap, coast, serious, waitingRoom, blotted, silent, queue, floor}
+var changingMaps = []string{"depot", "august", openMap, coast, serious, waitingRoom, blotted, silent, floor}
 
 // openMap is the one of them where the order is free: its pictures count in bits, and a
 // town of ants shows up when the story leads back there, and later there is fog around a
@@ -120,11 +120,10 @@ func mapOf(w *core.World, p *core.Profile) string {
 		}
 		return name
 	}
-	if w.ID == queue {
-		if p.Freed(w) > 0 {
-			name += "_1"
+	for _, s := range mapSteps {
+		if s.world == w.ID && p.Passed(s.after) {
+			name = s.picture
 		}
-		return name
 	}
 	if w.ID == floor {
 		if p.Reached(&w.Areas[len(w.Areas)-1]) {
@@ -152,11 +151,16 @@ func mapsOf(w *core.World) []string {
 		if w.ID == coast {
 			last = core.CoastLooks
 		}
-		if w.ID == serious || w.ID == queue || w.ID == floor || slices.Contains(overWorlds, w.ID) {
+		if w.ID == serious || w.ID == floor || slices.Contains(overWorlds, w.ID) {
 			last = 1
 		}
 		for i := range last {
 			names = append(names, "map_"+w.ID+"_"+strconv.Itoa(i+1))
+		}
+	}
+	for _, s := range mapSteps {
+		if s.world == w.ID {
+			names = append(names, s.picture)
 		}
 	}
 	return names

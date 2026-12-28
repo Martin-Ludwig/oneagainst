@@ -15,7 +15,15 @@ type actLook struct {
 	looks   map[string]look
 	rings   map[string]float32
 	figures map[string][]string // more figures of a boss: other forms, or what belongs to it
+	steps   []mapStep           // for a world on whose map several acts leave something
 }
+
+// mapStep is what a map looks like after an area was won or a scene was told. The last step
+// that has come counts, so an act adds its own at the end.
+type mapStep struct{ world, after, picture string }
+
+// mapSteps are in the order of the acts.
+var mapSteps = []mapStep{{queue, "pass", "map_smooth_1"}}
 
 // overWorlds are the worlds whose map changes once at the end.
 var overWorlds = []string{waitingRoom, blotted, silent}
@@ -25,6 +33,7 @@ func (a actLook) join() {
 		overWorlds, changingMaps = append(overWorlds, a.over), append(changingMaps, a.over)
 		mapLives[a.over] = a.life
 	}
+	mapSteps = append(mapSteps, a.steps...)
 	maps.Copy(sceneries, a.places)
 	maps.Copy(looks, a.looks)
 	maps.Copy(rings, a.rings)

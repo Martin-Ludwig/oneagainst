@@ -97,7 +97,7 @@ var (
 
 // sugarAreas lie on the Smooth Road, see its sequel.
 var sugarAreas = []Area{
-	{Set: setByID("avenue"), After: "pass", Rank: 26, Opening: sugarArrival,
+	{Set: setByID("avenue"), Trick: newCompliments, After: "pass", Rank: 26, Opening: sugarArrival,
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Flower Side", "Shouting Side"}, Line: "Townsfolk: Both sides are lovely. That side is lovely and loud."},
 		Supplies: 9, Stages: 10, Gold: 38, Guests: []EnemyKind{avenueLabel, avenueYesBird}, Words: []string{
 			"Portrait: Chin up. A little more to the left. There, you're beautiful.",
@@ -114,7 +114,7 @@ var sugarAreas = []Area{
 			{"perfects", perfectsInARow(9)},
 			{"healthy", winHealthy(90)},
 		}},
-	{Set: setByID("bakery"), After: "avenue",
+	{Set: setByID("bakery"), Trick: newCompliments, After: "avenue",
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Past the Shelves", "Past the Ovens"}, Line: "Baker: The ovens are quicker, but they're hot, and so are the cooks."},
 		Supplies: 9, Stages: 10, Gold: 38, Guests: []EnemyKind{bakeryApplause, bakeryDumpling, bakeryToast}, Words: []string{
 			"The Cake: Oh, visitors. Please don't come any closer. I'm so sorry about the smell.",
@@ -133,7 +133,7 @@ var sugarAreas = []Area{
 		}},
 	{Set: &Set{
 		ID: bakingContest, Name: "The Baking Contest", Place: "The Market Square", Color: "#ECC09C", Spark: "#FFF8E8",
-		Boss: EnemyKind{ID: "baker", Name: "The Baker", HP: 100, Power: 100, Pause: 450 * time.Millisecond},
+		Boss: EnemyKind{ID: "baker", Name: "The Baker", HP: 100, Power: 100, Pause: 380 * time.Millisecond},
 	}, After: "bakery", Quest: whatTheyThink, Stages: 1, Gold: 14, Duel: true, Opening: sugarPlate, Words: []string{
 		"Baker: I've waited two years for somebody to say that. Now bake against me, and show me how it's done.",
 	}, Challenges: []Challenge{
@@ -341,12 +341,13 @@ var sugarAct = Act{
 		"avenue": "They told me it was the finest tin ever found, and they hadn't opened it.",
 		"bakery": "It was behind the soap, where the flour goes.",
 	},
-	Rare:   []string{"avenue_toss", "bakery_layers"},
-	Nights: sugarNights,
+	Rare:      []string{"avenue_toss", "bakery_layers"},
+	Souvenirs: []Souvenir{{"medal", sugarEnding.Key}},
+	Nights:    sugarNights,
 	Bosses: map[string]Master{
-		"avenue":      {Moves: portraitSkills},
-		"bakery":      {Moves: layerSkills},
-		bakingContest: {Moves: bakerSkills},
+		"avenue":      {Moves: portraitSkills, Trick: newPortrait},
+		"bakery":      {Moves: layerSkills, Trick: newSeventhLayer},
+		bakingContest: {Moves: bakerSkills, Trick: newBakingContest},
 	},
 	Finds:    sugarFinds,
 	Voices:   []string{"Townsfolk", "Portrait", "The Cake"},

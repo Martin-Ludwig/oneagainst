@@ -99,6 +99,9 @@ func (p *Profile) beaten(area string) bool {
 // Beaten reports whether an area was won once.
 func (p *Profile) Beaten(a *Set) bool { return p.beaten(a.ID) }
 
+// Passed reports whether an area was won or a scene was told, by its key.
+func (p *Profile) Passed(key string) bool { return p.beaten(key) || p.has(key) }
+
 // Freed counts the areas of a world that were won once, with its finale.
 func (p *Profile) Freed(w *World) int {
 	n := 0

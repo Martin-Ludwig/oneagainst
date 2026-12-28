@@ -469,7 +469,7 @@ if __name__ == '__main__':
         for name, fr, fn, ox, oy, h in figs:
             if only and name not in only:
                 go += [f'\t"{name}": {{', old[name].rstrip('\n'), '\t},']; continue
-            an = figure(name, fr, fn, ox, oy, h, ex)
+            an = figure(name, acts.taught(name, fr), fn, ox, oy, h, ex)
             go.append(f'\t"{name}": {{')
             for a, fs in an.items():
                 go.append(f'\t\t"{a}": {{')

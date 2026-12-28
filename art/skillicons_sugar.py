@@ -94,7 +94,7 @@ def f(c):
     with at(25, 20, 74): pin(c)
 
 
-@icon('bakery_soap')
+@icon('bakery_bubbles')
 def f(c):
     c.bg(B_TILE, 24, 20, 40, 1.1, seed=919)
     for x, y, r in ((19, 28, 13), (35, 17, 9), (34, 36, 6), (15, 9, 5)):
