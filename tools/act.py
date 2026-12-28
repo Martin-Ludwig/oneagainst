@@ -18,7 +18,8 @@ The output is short on purpose. Whole logs lie in /tmp/act.
 import concurrent.futures as cf, glob, json, os, re, shutil, subprocess, sys, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-LOGS = '/tmp/act'
+LOGS = '/tmp/act'                                                               # a second worktree, act21, has its own: /tmp/act/act21
+if os.path.isfile(f'{ROOT}/.git'): LOGS += '/' + os.path.basename(ROOT)
 DESIGN = f'{ROOT}/docs/skills/skills.json'
 LONG = ['TestTurtlesAreNotTheBest', 'TestGemBalance']
 SLOW = ['TestBalance', 'TestChallengesAreFair', 'TestNightsAreFair', 'TestDriftedAreasAreWinnable', 'TestActIsFair', 'TestActChallenges', 'TestDifficulties']
@@ -100,15 +101,15 @@ def check(how=''):
     fast = how == 'fast'
     good = together([
         ('format', 'test -z "$(gofmt -l . )" || (gofmt -l .; false)'),
-        ('design', 'python3 docs/skills/validate.py && cp core/skills.json /tmp/act/skills.json && python3 art/skilldata.py docs/skills/skills.json && cmp core/skills.json /tmp/act/skills.json'),
+        ('design', f'python3 docs/skills/validate.py && cp core/skills.json {LOGS}/skills.json && python3 art/skilldata.py docs/skills/skills.json && cmp core/skills.json {LOGS}/skills.json'),
         ('vet core', 'go vet ./core'),
         ('vet web', 'GOOS=js GOARCH=wasm go vet .'),
     ])
     if not good: return False
-    run('compile', 'go test -c -o /tmp/act/core.test ./core')
-    names = subprocess.run('/tmp/act/core.test -test.list .', shell=True, cwd=f'{ROOT}/core', text=True, capture_output=True).stdout.split()
+    run('compile', f'go test -c -o {LOGS}/core.test ./core')
+    names = subprocess.run(f'{LOGS}/core.test -test.list .', shell=True, cwd=f'{ROOT}/core', text=True, capture_output=True).stdout.split()
     quick = [n for n in names if n not in SLOW + LONG]
-    core = lambda part, some: (part, f'cd core && GOGC=800 /tmp/act/core.test -test.run "^({"|".join(some)})$"')
+    core = lambda part, some: (part, f'cd core && GOGC=800 {LOGS}/core.test -test.run "^({"|".join(some)})$"')
     jobs = [core(f'core tests {i + 1} of 3', quick[i::3]) for i in range(3)]
     if fast: jobs += [core('fair', ['TestActIsFair'])]
     jobs += [('interface tests', 'CGO_ENABLED=0 go test .')]
@@ -209,11 +210,11 @@ def release(what, kind=''):
         print('origin/dev has moved, checking again')
         if not check('fast'): sys.exit('nothing was published')
     else: sys.exit('origin/dev moves faster than the check')
-    for c in ('rm -rf /tmp/act/main && git worktree prune && git worktree add -q --detach /tmp/act/main origin/main',
-              f"cd /tmp/act/main && git merge --no-ff -q -m 'Release {v}' -m '{trailer}' {sh('git rev-parse HEAD').stdout.strip() and 'origin/dev'} && git push origin HEAD:main"):
+    for c in (f'rm -rf {LOGS}/main && git worktree prune && git worktree add -q --detach {LOGS}/main origin/main',
+              f"cd {LOGS}/main && git merge --no-ff -q -m 'Release {v}' -m '{trailer}' {sh('git rev-parse HEAD').stdout.strip() and 'origin/dev'} && git push origin HEAD:main"):
         p = sh(c)
         if p.returncode: sys.exit(f'{c}\n{p.stdout}{p.stderr}')
-    sh('git worktree remove --force /tmp/act/main')
+    sh(f'git worktree remove --force {LOGS}/main')
     for _ in range(80):
         time.sleep(15)
         if f'v{v}' in sh('git ls-remote --tags origin').stdout: print(f'{v} is live'); return True
