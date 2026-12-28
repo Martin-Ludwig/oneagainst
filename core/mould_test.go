@@ -1,6 +1,11 @@
 package core
 
 import (
+	"cmp"
+	"math/rand/v2"
+	"runtime"
+	"slices"
+	"sync"
 	"testing"
 	"time"
 )
@@ -146,5 +151,84 @@ func TestMouldScreen(t *testing.T) {
 	}
 	if c.Buttons[2].Do(); g.Profile.Mould != (Mould{}) {
 		t.Error("nothing was taken out")
+	}
+}
+
+// TestPouredBuilds looks for a pair that is too strong: the best loadouts, first as they are
+// and then with whatever can be poured into one of their skills, against foes at which half
+// of all loadouts fail:
+//
+//	go test ./core -run PouredBuilds -search -v -in cooling
+func TestPouredBuilds(t *testing.T) {
+	if !*search {
+		t.Skip("only with -search")
+	}
+	a := areaByID(cmp.Or(*buildsIn, "cooling"))
+	b := bots[1]
+	b.level, b.beaten = Normal, before(a)
+	kinds := [len(Loadout{})]string{Auto, Heal, Elite, Support, Attack}
+	builds := someBuilds(choices(a), kinds, 800)
+	a = tougher(a, b.hardness(a, builds[:300]))
+	results := b.playAll(a, builds, 4)
+	slices.SortStableFunc(results, func(a, b tried) int { return b.wins - a.wins })
+	score := func(b bot, l Loadout, seeds int) float64 { // HP left, 0 for a lost run
+		hp := 0
+		for seed := range uint64(seeds) {
+			if f := b.explore(a, l, seed+100); f.won {
+				hp += f.hp
+			}
+		}
+		return float64(hp) / float64(seeds)
+	}
+	type pair struct {
+		l         Loadout
+		m         Mould
+		hp, plain float64
+	}
+	var pairs []pair
+	p := upTo("")
+	for _, all := range choices(a) {
+		p.Skills = append(p.Skills, all...)
+	}
+	rng := rand.New(rand.NewPCG(3, 3))
+	for _, r := range results[:12] {
+		for _, id := range r.l {
+			if !p.holds(SkillByID(id)) {
+				continue
+			}
+			for _, s := range Skills {
+				if s.ID != id && p.springs(s) && rng.IntN(4) == 0 {
+					pairs = append(pairs, pair{l: r.l, m: Mould{s.ID, id}})
+				}
+			}
+		}
+	}
+	each := func(all []pair, seeds int) {
+		var wg sync.WaitGroup
+		for part := range runtime.NumCPU() {
+			wg.Go(func() {
+				for i := part; i < len(all); i += runtime.NumCPU() {
+					c, d := b, b
+					c.mould = all[i].m
+					all[i].hp, all[i].plain = score(c, all[i].l, seeds), score(d, all[i].l, seeds)
+				}
+			})
+		}
+		wg.Wait()
+		slices.SortFunc(all, func(a, b pair) int { return cmp.Compare(b.hp, a.hp) })
+	}
+	each(pairs, 6)
+	t.Log(len(pairs), "pairs")
+	pairs = pairs[:min(24, len(pairs))]
+	each(pairs, 60)
+	best := 0.
+	for _, r := range pairs {
+		best = max(best, r.plain)
+	}
+	for _, r := range pairs {
+		t.Logf("%3.0f HP, %3.0f without, %v in %v", r.hp, r.plain, r.m, r.l)
+	}
+	if pairs[0].hp > best*1.1 {
+		t.Errorf("a poured loadout keeps %.0f HP, the best without it %.0f", pairs[0].hp, best)
 	}
 }
