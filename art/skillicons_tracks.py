@@ -76,3 +76,64 @@ def f(c):
 def f(c):
     c.bg(B_SAND, 24, 16, 40, 1., seed=1008); c.halo(ell(24, 18, 15, 11), 'ffe8a8', 12, .7); c.flat(ell(24, 42, 17, 3.4), '6c4c38')
     [c.put(line(p, 4.2), WOOD_, 1.7) for p in (((24, 24), (24, 38)), ((15, 24), (10.6, 42)), ((33, 24), (37.4, 42)))]; c.put(line([(12.8, 34), (35.2, 34)], 2.8), WOOD_, 1.2); c.put(ell(24, 23, 15.4, 5.4), WOOD_, 2); c.put(ell(24, 20.6, 15.4, 5), ramp('6c3834 a05c40 d8a064 f4cc90 ffecc0'), 2.4)
+
+
+# --- the night train ---------------------------------------------------------------------------------------------------
+
+B_TRAIN = ramp('0c1434 1c2c5c 344c8c 5c78b8 98b0dc d8e4ff')
+B_TEAL = ramp('0c2834 184c58 2c7480 54a0a4 98d0c8 e8fff4')
+COPPER = ramp('5c2c1c a05434 d88858 f4bc8c fff0d8')
+PLUSH = ramp('4c2c5c 7c5090 b088c0 dcbce4 fff4ff')
+LIVERY = ramp('101844 24408c 4870bc 88acE4 e8f4ff')
+SEAT = ramp('103848 1c6474 3c94a0 80c8c8 e4fff8')
+
+
+@icon('carfour_oil')
+def f(c):
+    c.bg(B_TRAIN, 32, 34, 42, 1.1, seed=1101); c.put(ell(9.6, 26, 7, 8) & ~ell(9.6, 26, 3.6, 4.8), BRASS, 1.6); c.put(line([(23, 18), (31, 9), (41, 13)], 3.6), COPPER, 1.6); c.put(poly((10, 36), (13, 18), (27, 18), (30, 36)), COPPER, 4); c.put(rect(9, 35, 31, 40, 1.6), BRASS, 1.8); c.put(rect(14.6, 14, 25.4, 19, 1.4), BRASS, 1.6)
+    c.halo(ell(41, 29, 4, 5), 'ffe890', 8, .8); c.put(poly((41, 18.6), (45.4, 28), (36.6, 28)) | ell(41, 29.6, 4.7, 5), GOLD, 2)
+
+
+@icon('carfour_slippers')
+def f(c):
+    c.bg(B_TEAL, 24, 30, 42, 1.1, seed=1102)
+    for x, y, a in ((17, 32, -8), (32, 19, -28)):
+        with at(x, y, a): c.put(blob((-13, -3), (-6, -7), (0, -4), (8, -6), (14, 0), (13, 6), (0, 7.6), (-13, 6)), PLUSH, 4); c.flat(ell(-5.6, -3, 5.4, 2.7), '3c1c4c'); c.put(rect(-14, 5, 14, 8.6, 1.6), CORK, 1.4); c.put(ell(8, -5.6, 3.6, 3.4), SNOW, 1.8)
+    [c.flat(line(p, 2.2), 'e8fff4') for p in (((2, 18), (11, 18)), ((4, 24), (10, 24)), ((14, 8), (22, 8)))]
+
+
+@icon('carfour_squeak')
+def f(c):
+    c.bg(B_SAND, 16, 24, 42, 1.1, seed=1103); [c.put(q, BRASS, 2.2) for q in (rect(3, 9, 15, 39, 2), rect(19, 9, 31, 39, 2))]; [c.put(rect(13, y, 21, y + 6.6, 1.6), STEEL, 2) for y in (8, 15.4, 22.8, 30.2)]; c.put(ell(17, 6, 4.4, 3.4), STEEL, 1.8); [c.flat(ell(x, y, 1.8, 1.8), '5c380c') for x in (8, 26) for y in (14.6, 24, 33.4)]
+    for r in (8, 14): c.flat(line([(31 + r * np.cos(t), 24 + r * 1.2 * np.sin(t)) for t in np.linspace(-.95, .95, 9)], 2.8), 'fffcf0')
+
+
+@icon('carfour_rack')
+def f(c):
+    c.bg(B_TRAIN, 24, 36, 42, 1.1, rays=9, seed=1104); c.put(line([(0, 7), (48, 7)], 4.4), BRASS, 1.8); [c.flat(line([(x, 9), (x + 6 * q, 18)], 1.5), 'c8a878') for x in range(0, 50, 7) for q in (-1, 1)]; c.flat(line([(0, 18), (12, 20), (17, 14)], 2), 'f0d8a8'); c.flat(line([(48, 18), (38, 20), (33, 13)], 2), 'f0d8a8')
+    with at(25, 31, 18): c.put(rect(-4.6, -14, 4.6, -8, 2) & ~rect(-2, -11.6, 2, -8, .6), BRASS, 1.2); c.put(rect(-14, -9.6, 14, 9.6, 2.4), COPPER, 3); [c.put(rect(x - 2, -9.6, x + 2, 9.6, .4), CORK, 1.2) for x in (-8, 8)]; c.put(rect(-2.4, -3, 2.4, 1.4, .8), BRASS, 1)
+
+
+@icon('carnine_thermos')
+def f(c):
+    c.bg(B_WARM, 24, 26, 42, 1.1, seed=1105); c.put(rect(16, 12, 30, 43, 3), LIVERY, 4); c.put(rect(15, 6, 31, 14, 2), STEEL, 2.6); c.put(rect(16, 24, 30, 29, .4), BRASS, 1.6)
+    for x, q in ((7.4, -1), (39.4, 1)): c.put(ell(x + 5.6 * q, 35, 4, 4.4) & ~ell(x + 5.6 * q, 35, 1.8, 2.2), GLUE, 1.2); c.put(poly((x - 6, 28), (x + 6, 28), (x + 4.6, 42), (x - 4.6, 42)), GLUE, 2.6); c.flat(ell(x, 28.4, 5.2, 1.7), '6c3820'); [c.flat(line([(x + d, 24), (x + d + 1.6, 20), (x + d, 16)], 1.8), 'fff8e4') for d in (-2, 2.6)]
+
+
+@icon('carnine_seat')
+def f(c):
+    c.bg(B_TRAIN, 30, 14, 42, 1., seed=1106); c.put(rect(19, 3, 46, 25, 3), BRASS, 1.8); c.flat(rect(21.6, 5.6, 43.4, 22.4, 1.6), '1c2c64'); c.flat(rect(21.6, 5.6, 43.4, 22.4, 1.6) & poly((18, 23), (31, 12), (46, 23)), 'a8bce8'); c.flat(ell(38, 10, 2.2, 2.2), 'fff0b8')
+    c.put(rect(4, 9, 16, 38, 4), SEAT, 3.4); c.put(rect(5, 29, 42, 39, 3), SEAT, 3); c.put(blob((15, 29), (18, 24), (28, 25.4), (38, 24), (41, 29), (28, 31)), ramp('8c5420 c88c3c f4c874 ffe8b0 fffcec'), 2.6); [c.put(rect(x - 1.8, 38, x + 1.8, 44, .8), BRASS, 1) for x in (9, 38)]
+
+
+@icon('carnine_brake')
+def f(c):
+    c.bg(B_TRAIN, 24, 32, 42, 1.2, seed=1107); c.put(rect(20.6, 0, 27.4, 25, 1), STEEL, 2.4); c.halo(line([(9, 30), (39, 30)], 9), 'ffd860', 9, .7)
+    with at(24, 30, -8): c.put(line([(0, -8), (0, 0)], 6), GOLD, 2.4); c.put(line([(-14, 0), (14, 0)], 9), GOLD, 3.4)
+    [c.flat(poly((x, y - r), (x + r * .3, y - r * .3), (x + r, y), (x + r * .3, y + r * .3), (x, y + r), (x - r * .3, y + r * .3), (x - r, y), (x - r * .3, y - r * .3)), 'fffcd0') for x, y, r in ((9, 17, 4.4), (39.6, 15, 5), (13, 42, 4), (35, 42, 4.6))]
+
+
+@icon('carnine_express')
+def f(c):
+    c.bg(B_TRAIN, 14, 30, 34, .8, seed=1108); c.flat(poly((18, 30), (-6, 18), (-6, 46)), 'fff0b0'); c.flat(rect(0, 41, 48, 44, 0), '0c1028'); [c.put(ell(x, 39, 4.4, 4.4), STEEL, 1.6) for x in (21, 31, 42)]
+    c.put(rect(22, 2, 30, 15, 1), ramp('0c1028 1c2450 34407c 5c70ac 98acd8'), 2); c.put(blob((13, 36), (13, 22), (18, 13), (30, 12), (52, 12), (52, 37)), ramp('0c1030 182454 2c4080 5070b0 a0bce4'), 4.4); c.flat(rect(24, 19, 48, 21.2, 0), 'd8b060'); [c.flat(rect(x, 23, x + 6, 30, 1), '0c1434') for x in (28, 37, 46)]; c.halo(ell(17, 27, 5, 5), 'fff0a0', 8, .8); c.put(ell(17, 27, 5.4, 5.4), GOLD, 1.8); c.flat(ell(16.6, 27, 2.8, 2.8), 'fffff0')

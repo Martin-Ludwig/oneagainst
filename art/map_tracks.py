@@ -11,7 +11,7 @@ from raster import Canvas, bezier, crag, hexc, rot, slab
 from scene import noise
 
 R = lambda *c: [hexc(x) for x in c]
-MATS |= {'t snow': (R('6c80b8', '9cb0dc', 'ccd8f0', 'f0f6fc', 'ffffff'), .1), 't firm': (R('5c70ac', '8ca0d0', 'b0c4e8'), .1), 't wood': (R('3c2434', '6c4440', 'a06c4c', 'cc9864', 'ecc890'), .1), 't dark': (R('241c34', '3c2c44', '584058'), .1), 't glass': (R('184c48', '2c7868', '58a890', 'a0dcc0', 'e4fcec'), .8),
+MATS |= {'t warm': (R('f08828', 'f89c38', 'ffb048', 'ffc860'), 'glow'), 't snow': (R('6c80b8', '9cb0dc', 'ccd8f0', 'f0f6fc', 'ffffff'), .1), 't firm': (R('5c70ac', '8ca0d0', 'b0c4e8'), .1), 't wood': (R('3c2434', '6c4440', 'a06c4c', 'cc9864', 'ecc890'), .1), 't dark': (R('241c34', '3c2c44', '584058'), .1), 't glass': (R('184c48', '2c7868', '58a890', 'a0dcc0', 'e4fcec'), .8),
          't cork': (R('6c4428', 'a06c40', 'cc9860', 'ecc890'), .1), 't blue': (R('141c44', '24346c', '3c5498', '6484c4', 'a4c0e8'), .3), 't gold': (R('8c5820', 'd09030', 'f8d060', 'fff0a8'), .3), 't iron': (R('2c3048', '50566c', '808898', 'b4bcc8', 'e8ecf0'), .3), 't teal': (R('144850', '1c7074', '3ca09c', '84d0c0'), .1),
          't lamp': (R('f8a838', 'ffd468', 'fff0b0', 'ffffff'), 'glow'), 't pine': (R('16344c', '1c4c58', '2c6c68', '4c9080'), .1), 't plum': (R('4c2c5c', '7c4c88', 'a878b0', 'd8b0d8'), .1), 't leaf': (R('2c6440', '4c9450', '88c464'), .1), 't roof': (R('5c3c30', '94603c', 'c48c50', 'e4b87c'), .1), 't case': (R('5c3424', '905838', 'c48c50'), .1)}
 PLACES = dict(ship=(26, 170), rest=(70, 176), cork=(110, 172), bottleneck=(148, 158), platform=(186, 172), carfour=(224, 156), sign=(262, 166), carnine=(292, 132), lantern=(256, 106), lamps=(216, 90), ladder=(172, 106), tallorder=(128, 90))
@@ -124,3 +124,14 @@ if __name__ == '__main__':
     import functools
     with ProcessPoolExecutor(4) as ex: a = list(ex.map(functools.partial(paint, True), (1, 2, 4, 5)))
     a = np.concatenate([np.concatenate(a[:2], 1), np.concatenate(a[2:], 1)]); Image.fromarray(np.uint8(np.clip(a, 0, 1) * 255)).resize((1920, a.shape[0] * 3), 0).save('/tmp/v.png')
+
+
+def neon_asleep(green):
+    """The map of Midnight from the end of the twenty-sixth act: Neon Alley sleeps under a cap of snow, and below it somebody has left the light on."""
+    s = Map(); s.a = green[..., :3] / 255.; yy, xx = np.mgrid[0:s.a.shape[0], 0:s.a.shape[1]].astype(float); x, y = 233, 86
+    c = Canvas(80, 72, 40, 14, yaw=0, pitch=24); R_ = np.random.default_rng(4)
+    for hx_, hz, w, h in ((-10, -12, 7, 17), (9, -13, 7, 22), (-21, -2, 7, 9), (20, -2, 7, 11), (-1, 0, 7.4, 13), (-11, 11, 7, 6), (12, 11, 7, 7)):                     # seven houses, and their roofs carry so much snow that it hangs together
+        h += 3; c.hull((hx_, h / 2, hz), slab(w, h / 2, 6), 't blue'); [c.hull((hx_ + q * (w * .46), 3.4, hz + 6.4), slab(1.7, 2, .3), 't warm') for q in (-1, 1)]; c.blob((hx_, h + 2.4, hz + 1), (w + 4, 5.2, 9), 't snow'); c.blob((hx_ + R_.uniform(-4, 4), h + 1.4, hz + 6), (5, 3, 3.4), 't snow', new=False)
+    c.tube([(9, 26, -13), (9, 34, -13)], [1.8], 't wood'); c.blob((9, 35, -13), (3, 1.4, 3), 't snow'); im = cut(c); im = np.asarray(im[0] if isinstance(im, tuple) else im, float); h, w = im.shape[:2]; py, px = y - h + 26, x - w // 2; a = im[..., 3] > 0
+    glow = np.exp(-(((xx - x) / 34) ** 2 + ((yy - y - 12) / 17) ** 2) ** 1.4)[..., None] * .55; s.a = s.a * (1 - glow) + np.array(rgb('ffa848')) / 255 * glow; s.a[py:py + h, px:px + w][a] = im[..., :3][a] / 255
+    return np.dstack([np.clip(s.a, 0, 1) * 255, np.full(s.a.shape[:2], 255.)])

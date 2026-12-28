@@ -43,7 +43,7 @@ def places25(): sheet_of([at('bottleneck', of('tweezers')), at('bottleneck', of(
 
 
 def sets(which, name): import skillicons_tracks as K; sugar.round_icons(K.OWN, [(i, n, t) for i, n, t in SKILLS if i.split('_')[0] in which], f'{OUT}/{name}.png')
-SKILLS = [('bottleneck_tweezers', 0, 'Fine Tweezers'), ('bottleneck_tweezers', 1, 'Again'), ('bottleneck_tweezers', 2, 'Got It'), ('bottleneck_plaster', 0, 'Sticky Plaster'), ('bottleneck_anchor', 0, 'Tiny Anchor'), ('bottleneck_cork', 0, 'Cork Pop'), ('bottleneck_glass', 0, 'Behind Glass'), ('bottleneck_stool', 0, 'Quiet Stool')]
+SKILLS = [('carfour_oil', 0, 'Drop of Oil'), ('carfour_slippers', 0, 'Soft Slippers'), ('carfour_squeak', 0, 'Squeak'), ('carfour_rack', 0, 'Luggage Rack'), ('carnine_thermos', 0, 'Shared Thermos'), ('carnine_seat', 0, 'Window Seat'), ('carnine_brake', 0, 'Hand Brake'), ('carnine_express', 0, 'Night Express'), ('bottleneck_tweezers', 0, 'Fine Tweezers'), ('bottleneck_tweezers', 1, 'Again'), ('bottleneck_tweezers', 2, 'Got It'), ('bottleneck_plaster', 0, 'Sticky Plaster'), ('bottleneck_anchor', 0, 'Tiny Anchor'), ('bottleneck_cork', 0, 'Cork Pop'), ('bottleneck_glass', 0, 'Behind Glass'), ('bottleneck_stool', 0, 'Quiet Stool')]
 def icons25(): sets(('bottleneck',), 'skills')
 
 
@@ -55,7 +55,7 @@ def world():
     s.save(f'{OUT}/karte-und-planet.png', 1)
 
 
-STONES = dict(labradorite=(gear.ramp('1c2430', '34505c', '2c8c94', '6cd0c0', '586878'), .3))
+STONES = dict(labradorite=(gear.ramp('1c2430', '34505c', '2c8c94', '6cd0c0', '586878'), .3), jet=(gear.ramp('08080c', '14141c', '24242e', '3c3c4a', '5c5c6c'), .05), **{'smoky quartz': (gear.ramp('2c1c18', '5c4034', '946c54', 'd0ac8c', 'fcecd8'), .8)})
 def small(lids, stones, things, name='kleines'):
     """The lids, the stones, and what one finds."""
     import tin; gear.MATS |= STONES; n = max(len(lids) + len(stones), 1); s = blank(max(640 * len(lids) + 330 * len(stones), 330 * len(things)) + 20, 640)
@@ -77,8 +77,56 @@ def still(mod, name, title): m = __import__(mod); getattr(m, name)().save(f'{OUT
 def scenes(mod, act): m = __import__(mod); return {f'{act}_{n}': functools.partial(still, mod, n, f'{i + 1:02d}-{t}') for i, (n, t) in enumerate(m.SCENES.items())}
 
 
-ACTS = {'25': [foes25, finnick, shapes25, places25, icons25, world, small25]}
-STILLS = {'25': 'story_bottle'}
+TRAIN = (('Tea Trolley', 'teatrolley', 'Shyest Trolley'), ('Sleep Mask', 'sleepmask', ''), ('Snore', 'snoreling', 'Deepest Snore'))
+def foes26(): rows(TRAIN, 'gegner', 2500, dict(sleepmask=[('shield', 'guard', 0)]))
+def door(): boss('The Squeaky Door', 'squeakydoor', [('it trembles', 'tremble', 0), ('it opens', 'open', 1), ('open', 'ajar', 0), ('with oil', 'soft', 1)], 2700)
+def conductor(): boss('The Conductor', 'conductor', [('he dodges', 'dodge', 2), ('he tucks in', 'tuck', 0), ('too loud', 'ears', 0), ('he writes', 'write', 0)], 2900)
+def shapes26(): shapes_([(n, m) for n, m, _ in TRAIN] + [('The Squeaky Door', 'squeakydoor'), ('The Conductor', 'conductor')], 'silhouetten')
+
+
+def bubble(s, kind, x, y):
+    """Over the foe: what comes next. A small claw for a strike, a star for the big move, a shield."""
+    yy, xx = np.mgrid[0:s.h, 0:s.w]; X, Y = (xx // 2 * 2 + 1. - x), (yy // 2 * 2 + 1. - y); put = lambda m, c: s.a.__setitem__(m, hx(c)); r = np.hypot(X, Y); tail = (np.abs(X) < 9 - (Y - 16) * .8) & (Y > 14) & (Y < 28); put((r < 25) | ((np.abs(X) < 12 - (Y - 16) * .8) & (Y > 14) & (Y < 32)), INK); put((r < 22) | tail, 'fcf4e0')
+    if kind == 'strike':
+        for k in (-7, 0, 7): m = (np.abs(X - k + Y * .45) < 2.6 - np.abs(Y) * .10) & (np.abs(Y) < 14); put(m, '4c5c90')
+    elif kind == 'big': a = np.arctan2(Y, X); q = r < 9 + 7 * np.abs(np.cos(a * 4)) ** 3; put(q, 'e09020'); put(r < 7, 'fce488')
+    else: w = np.where(Y < 2, 12, 12 * np.sqrt(np.clip(1 - ((Y - 2) / 15) ** 2, 0, 1))); m = (np.abs(X) < w) & (Y > -12) & (Y < 17); put(m, '2c7480'); put(m & (X < 0), '5cb4b0'); put(m & (np.abs(X) < 1.6), 'fcf4e0')
+    s.a = s.a.astype(np.float32)
+
+
+def carriage(place, foe, who=('idle',) * 3, far=None, hint=None, row=True, him=None):
+    """The sleepers sit behind the two fighters. In the tunnel nobody sees them."""
+    import story; s = story.place(place, rays=.35, **({'far': far} if far else {})); s.a = s.a.astype(np.float32)
+    if far and 'tunnel' in far: s.a = (s.a * np.array([.50, .52, .74])).astype(np.float32); s.glow(210, 150, 240, 260, 'ffd890', .30)
+    if row:
+        import sleepers; s.sprite(*sleepers.bank(), 300, 232, 1, tint=np.array([.80, .84, .96], np.float32))
+        for i, w in enumerate(who): s.sprite(*of('sleepers', w, i, kind=i), 250 + 48 * i, 226, 1, tint=np.array([.86, .90, 1.0], np.float32))
+    s = sugar.two(s, him=him or tau(), her=riva(), foe=foe); s.a = s.a.astype(np.float32); hint and bubble(s, hint[0], 456, hint[1]); return s
+
+
+Z, A_, S_ = 'idle', 'awake', 'hiss'
+def places26(): sheet_of([carriage('carfour', of('teatrolley'), hint=('strike', 90)), carriage('carfour', of('squeakydoor'), (A_, Z, Z)), carriage('carnine', of('conductor'), (A_, A_, Z)), carriage('carnine', of('conductor', 'raise', 3), far='carnine_tunnel_far', row=False)], 'orte')
+def rule26(): sheet_of([carriage('carfour', of('snoreling'), hint=('big', 70)), carriage('carfour', of('sleepmask', 'hurt'), (A_, A_, Z), him=tau('slash', 1)), carriage('carfour', of('sleepmask'), (S_, S_, S_)), carriage('carnine', of('conductor', 'tuck', 1), (A_, A_, A_))], 'regel-schlaefer')
+def sleeping(): line_up(f'{OUT}/schlaefer.png', [[(t, of('sleepers', a, i, kind=k)) for k in range(3) for t, a, i in (('asleep', Z, 2), ('awake', A_, 0), ('hisses', S_, 0))]], k=2, back=BACK, width=1700)
+
+
+def icons26(): sets(('carfour', 'carnine'), 'skills')
+def one(kind): q = Stage(72, 68); q.a = np.zeros_like(q.a, dtype=np.float32) + hx('344070'); bubble(q, kind, 36, 32); return np.dstack([q.a.clip(0, 1) * 255, np.full((68, 72), 255.)])
+def bubble26(): s = blank(1960, 330); [(lay(s, one(k), 60 + 650 * i, 10, 4), label(s, t, 210 + 650 * i, 300)) for i, (k, t) in enumerate((('strike', 'a hit'), ('big', 'a big hit'), ('shield', 'a shield')))]; s.save(f'{OUT}/naechster-zug.png', 1)
+
+
+def midnight26():
+    import map_tracks as m; chart_dir = os.path.dirname(m.__file__); s = blank(1300, 440); green = np.asarray(Image.open(f'{chart_dir}/../assets/map_green.png').convert('RGBA'))[:196].astype(float); lay(s, green, 0, 0, 2); lay(s, m.neon_asleep(green), 650, 0, 2); label(s, 'before', 320, 415); label(s, 'from the end of act 26', 970, 415); s.save(f'{OUT}/karte-midnight.png', 1)
+
+
+def small26():
+    import story_carriage as S; m = lambda w, h, f, yaw=-10, oy=8: story_evenfield.made(w, h, f, yaw, 14, oy)[0]
+    def pin(c): c.hull((0, 14, 0), drum(12, 3.4, 16), 'copper'); c.hull((0, 27.4, 0), drum(1.8, 6, 18), 'gold'); c.hull((0, 25, 0), drum(.6, 4.4, 18), 'copper'); c.mark((-1.4, 19, 5), hexc('fff8dc'), 4); c.mark((-1.4, 14, 5), hexc('fff8dc'), 4)
+    small([('carfour', 'Car Four'), ('carnine', 'Car Nine')], [('jet', 'Jet'), ('smoky quartz', 'Smoky Quartz')], [(m(30, 40, pin), 'Hinge pin', 5), (S.paper_(('Reserved', 'for W.'), 128, 66, 'f8ecd0'), 'Window seat sign', 2), (S.paper_(('No trumpets', 'No crisps', 'No good news'), 164, 100, 'f8ecd0'), 'Forbidden sounds, first run', 2), (S.paper_(('No trumpets', 'No crisps', 'No good news'), 164, 128, 'f8ecd0', 'Tau'), 'from the second run', 2), (S.two_pillows(), 'Passenger with two pillows', 3), (np.dstack([S.timetable().a.clip(0, 1) * 255, np.full((220, 300), 255.)]), 'Souvenir beside the hatch', 1)])
+
+
+ACTS = {'26': [icons26, bubble26, midnight26, small26, foes26, door, conductor, shapes26, sleeping, places26, rule26], '25': [foes25, finnick, shapes25, places25, icons25, world, small25]}
+STILLS = {'26': 'story_carriage', '25': 'story_bottle'}
 JOBS = {f.__name__: f for q in ACTS.values() for f in q}
 for a_, m_ in STILLS.items(): JOBS |= scenes(m_, a_)
 

@@ -94,6 +94,8 @@ def base():
 
 # The lacquer of the lids and what shows at their edge.
 LIDS = {
+    'carfour': ('101c40 1c3468 34589c 6488c8 a8c4ec ecf4ff', R('5c380c a87418 dca83c f4d07c fcecb0 ffffff')),
+    'carnine': ('0c2838 144c5c 2c7c8c 60b0b4 a4dcd8 f0fffc', R('3c2838 6c4450 a47470 d4a898 f0d4bc ffffff')),
     'bottleneck': ('0c3438 1c5c54 3c9080 74c4a4 b4ecc8 ecfff0', R('6c5438 9c7c50 c8a870 e4cc98 f8ecc8 ffffff')),
     'slope': ('1c3468 2c5490 4c80bc 80b0dc b4d8f4 ecf8ff', R('5c6c94 8494b8 b0c0d8 d8e4f0 f4f8fc ffffff')),
     'cable': ('0c3440 185c64 2c8480 58aca0 98d4c0 dcf8e8', BRASS),
@@ -505,7 +507,19 @@ def still_busy(u, v):
     return 'f8e8c0', [(neck, '58a890'), (belly, '88ccac'), (belly & (v > 3.4) & (np.abs(u) < 6), 'e8fcec'), (lip, '2c7868'), (hull_, '94583c'), (mast, '5c3828'), (sail_, 'fcf8ec'), ((v > -5) & (v < -3.8) & belly, 'e0c488')]
 
 
-STICKERS = {'bottleneck': still_busy, 'slope': in_a_sock, 'cable': goes_up, 'huts': one_hook, 'slag': a_bell, 'pattern': first_plan, 'cooling': left_on, 'deck': finger_up, 'lecture': corrected, 'corridor': two_halves, 'concord': very_folded, 'table': pass_it, 'gangway': two_bowls, 'avenue': for_everybody, 'bakery': with_soap, 'queue': after_you, 'plot': two_labels, 'hedge': two_necks, 'hall': for_it, 'shelf': moved_out, 'lane': on_the_wire, 'noon': high_noon, 'supper': still_warm, 'post': on_its_way, 'waiting': still_free, 'house': tiptoe, 'fair': top_tent, 'jokes': straight_face, 'picnic': carrier, 'shore': almost_there, 'paint': brushed, 'kitchen': two_loaves, 'crystal': tuned, 'doors': doorway, 'noses': nose, 'july': shade, 'parcel': tentacle, 'mail': asleep, 'freight': barrel, 'square': ruler, 'alley': bucket, 'office': stamped, 'basic': hopper, 'fire': flame, 'wild': paw, 'ritual': bell, 'clockwork': cog, 'neon': bolt, 'shadow': nightcap, 'illusion': mask, 'mesmer': bubble, 'forest': mushroom, 'earth': shovel, 'frost': flake, 'storm': umbrella, '': smile}
+def shoes_off(u, v):
+    """Two slippers in front of a door. Whoever wants to come in takes off their shoes."""
+    v = -v; door = rounded(u, v, 0, 2.6, 5.2, 8.6, .8) > 0; pane = rounded(u, v, 0, 5.4, 2.6, 3.4, .6) > 0; shoe = lambda x: (rounded(u, v, x, -9.6, 3.6, 1.9, 1.8) > 0) | (np.hypot(u - x + 1.8, v + 8.6) < 2.2); hole = lambda x: np.hypot((u - x - 1.6) / 1.7, (v + 8.6) / .9) < 1
+    return 'f8ecd0', [(door, 'a86c48'), (pane, 'ffdc90'), (np.hypot(u - 3.7, v - .4) < .8, 'f0c040'), (shoe(-4.6), 'a078b8'), (shoe(4.6), 'a078b8'), (hole(-4.6), '4c2c5c'), (hole(4.6), '4c2c5c'), (np.hypot(u + 7, v + 7.4) < 1.1, 'fcf4e0'), (np.hypot(u - 2.2, v + 7.4) < 1.1, 'fcf4e0')]
+
+
+def kept_free(u, v):
+    """A cushion with a hollow, and over it a small sign: somebody will want to sit here."""
+    v = -v; seat = rounded(u, v, 0, -4.6, 9.4, 4.4, 2.4) > 0; hollow = np.hypot(u / 5.4, (v + 2.2) / 1.9) < 1; sign = rounded(u, v, 0, 6.2, 5.8, 3, .8) > 0
+    return 'f4e4c4', [(seat, '2c7c8c'), (seat & (v > -2), '54a8b0'), (hollow, '185464'), (sign, 'fffcf0'), *[((np.abs(v - y) < .55) & (np.abs(u + d) < w), '4c5878') for y, w, d in ((7.4, 3.8, 0), (5.2, 2.4, 1.2))], ((np.abs(np.abs(u) - 4.8) < .4) & (v > -.2) & (v < 3.4), 'c49a50')]
+
+
+STICKERS = {'carfour': shoes_off, 'carnine': kept_free, 'bottleneck': still_busy, 'slope': in_a_sock, 'cable': goes_up, 'huts': one_hook, 'slag': a_bell, 'pattern': first_plan, 'cooling': left_on, 'deck': finger_up, 'lecture': corrected, 'corridor': two_halves, 'concord': very_folded, 'table': pass_it, 'gangway': two_bowls, 'avenue': for_everybody, 'bakery': with_soap, 'queue': after_you, 'plot': two_labels, 'hedge': two_necks, 'hall': for_it, 'shelf': moved_out, 'lane': on_the_wire, 'noon': high_noon, 'supper': still_warm, 'post': on_its_way, 'waiting': still_free, 'house': tiptoe, 'fair': top_tent, 'jokes': straight_face, 'picnic': carrier, 'shore': almost_there, 'paint': brushed, 'kitchen': two_loaves, 'crystal': tuned, 'doors': doorway, 'noses': nose, 'july': shade, 'parcel': tentacle, 'mail': asleep, 'freight': barrel, 'square': ruler, 'alley': bucket, 'office': stamped, 'basic': hopper, 'fire': flame, 'wild': paw, 'ritual': bell, 'clockwork': cog, 'neon': bolt, 'shadow': nightcap, 'illusion': mask, 'mesmer': bubble, 'forest': mushroom, 'earth': shovel, 'frost': flake, 'storm': umbrella, '': smile}
 
 
 def lid(name):
