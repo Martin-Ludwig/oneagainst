@@ -283,7 +283,7 @@ func measure(t *testing.T, areas []Area) {
 								all[name] = s
 							}
 							s.runs++
-							s.off += r.Hero.Deeds.Derailed
+							s.off += r.Hero.Deeds.Derailed + r.Hero.Deeds.Pushed
 							s.atBoss += one(boss > 0)
 							s.boss += boss
 							if r.Outcome == Won {
@@ -292,7 +292,7 @@ func measure(t *testing.T, areas []Area) {
 							}
 						}
 						for name, s := range all {
-							t.Logf("%-12s geared %-5v %-8s hard road %-5v %-13s won %2d of %d, %2d%% HP left, boss %.0f s, derailed %.1f",
+							t.Logf("%-12s geared %-5v %-8s hard road %-5v %-13s won %2d of %d, %2d%% HP left, boss %.0f s, derailed or pushed %.1f",
 								a.Place, geared, b.name, drifts, name, s.won, s.runs, s.hp/max(s.won, 1), s.boss.Seconds()/float64(max(s.atBoss, 1)), float64(s.off)/float64(max(s.atBoss, 1)))
 						}
 					})

@@ -123,7 +123,7 @@ func (e *Enemy) speechless() bool {
 	return e.Hedge.still() || e.Votes.Glad()
 }
 
-// agree lets time pass for the bosses of this place. It reports whether the boss does
+// agree lets time pass for the bosses of this place, and for the one in queue.go. It reports whether the boss does
 // nothing for now.
 func (e *Enemy) agree(dt time.Duration, hero *Fighter) (idle bool) {
 	switch {
@@ -135,6 +135,8 @@ func (e *Enemy) agree(dt time.Duration, hero *Fighter) (idle bool) {
 		return e.callVote(dt, hero)
 	case e.Nodder != nil:
 		e.nod(dt, hero)
+	case e.Manners != nil:
+		return e.courtesy(dt, hero)
 	}
 	return false
 }

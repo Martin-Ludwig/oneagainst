@@ -32,7 +32,7 @@ func (r *Run) say(text string) { r.Twist = Twist{Text: text} }
 func (t Twist) Shown() bool { return t.Text != "" && t.Age < TwistShown }
 
 // halved reports whether the enemy has lost half of its HP.
-func (e *Enemy) halved() bool { return e.Alive() && e.HP*2 < e.MaxHP }
+func (f *Fighter) halved() bool { return f.Alive() && f.HP*2 < f.MaxHP }
 
 // callLittle lets the boss step aside for its little ones, once.
 func (r *Run) callLittle() {
