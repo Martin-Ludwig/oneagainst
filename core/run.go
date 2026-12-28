@@ -354,6 +354,7 @@ func (r *Run) leave() {
 			return
 		}
 		g.showBriefing(r.Area)
+		g.consoles()
 	}
 	home := func() { g.openPack(area) } // after a scene the evening can wait
 	switch {
@@ -547,6 +548,7 @@ func (r *Run) advance(dt time.Duration) {
 		if r.Outcome = Lost; r.Passes() {
 			break
 		}
+		r.game.lost++
 		r.game.Profile.ended(false)
 		r.aided()
 		if r.Stage == r.Area.Stages && r.Area.Scoutable() { // whoever got to the boss has not come for nothing
@@ -620,10 +622,11 @@ func (r *Run) cleared() {
 	points := r.Level - 1
 	xp := r.health / max(r.Area.Stages, fullRun)
 	p := &r.game.Profile
+	r.game.lost = 0
 	p.ended(true)
 	if r.Area.Scoutable() {
 		r.Scouted = r.game.scout(r.Area)
-		for r.Area.FirstTin && !p.beaten(r.Area.ID) && r.Scouted < ScoutSteps {
+		for r.Area.FirstTin() && !p.beaten(r.Area.ID) && r.Scouted < ScoutSteps {
 			r.Scouted = r.game.scout(r.Area)
 		}
 	}

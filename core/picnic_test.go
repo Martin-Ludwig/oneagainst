@@ -129,29 +129,28 @@ func TestBelowHalfHeStartsHigher(t *testing.T) {
 	}
 }
 
-func TestTheAntsSellOneANight(t *testing.T) {
+func TestTheAntsSellThreeANight(t *testing.T) {
 	g := afterTheHill()
 	p := &g.Profile
-	p.Gold = 2500
+	p.Gold = crumbsANight*CrumbPrice + CrumbPrice*3/2
 	g.showMap("picnic")
 	tap(t, g, TextAnts)
 	a := g.Screen.(*Neighbors)
 	reachable(t, "ants", a.ButtonList)
 	had := p.Crumbs
-	tap(t, g, TextForSale)
-	tap(t, g, TextForSale)
-	if p.Crumbs != had+1 || p.Gold != 2500-CrumbPrice {
+	for range crumbsANight + 1 {
+		tap(t, g, TextForSale)
+	}
+	if p.Crumbs != had+crumbsANight || p.Gold != CrumbPrice*3/2 {
 		t.Errorf("%d crumbs more, %d gold left", p.Crumbs-had, p.Gold)
 	}
-	if note, _ := g.Note(); note != textOneANight {
-		t.Errorf("the second one: %q", note)
+	if note, _ := g.Note(); note != textThreeANight {
+		t.Errorf("the last one: %q", note)
 	}
 	p.Day = Day{}
 	a.layout()
 	tap(t, g, TextForSale)
-	p.Day = Day{}
-	a.layout()
-	if tap(t, g, TextForSale); p.Crumbs != had+2 {
+	if tap(t, g, TextForSale); p.Crumbs != had+crumbsANight+1 {
 		t.Error("they give one away")
 	}
 	tap(t, g, textBack)
