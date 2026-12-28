@@ -1,8 +1,10 @@
 package core
 
 import (
+	"fmt"
 	"math/rand/v2"
 	"slices"
+	"sync"
 	"testing"
 	"time"
 )
@@ -215,7 +217,7 @@ func TestAcresStory(t *testing.T) {
 	g := acresGame(t, nil)
 	told := g.Profile.Acres.Told
 	for trip := range 12 {
-		tr := g.newTrip(&Weathers[0])
+		tr := g.newTrip(&Weathers[0], false)
 		for _, j := range tr.Jobs {
 			set := j.zone().Set
 			if told[set] < 3 && j.Chapter != told[set] {
@@ -325,7 +327,7 @@ func TestChestSkills(t *testing.T) {
 	for range 200 {
 		w := &Weathers[0]
 		before := p.ChestChance(w)
-		h := g.openChest(g.newTrip(w))
+		h := g.openChest(g.newTrip(w, false))
 		since++
 		if h.Skill != nil {
 			if before == 0 || !h.Skill.ChestSkill() {
@@ -422,6 +424,154 @@ func TestRoamDefeat(t *testing.T) {
 	}
 }
 
+// A stray foe runs away twice and keeps its wounds, then it stays.
+func TestStray(t *testing.T) {
+	for kind := range strays {
+		g, r := roaming(t)
+		r.Phase = OnQuests
+		for _, s := range roamGuards {
+			r.Done = append(r.Done, s.At)
+		}
+		r.Stray.Kind = kind
+		r.arrange()
+		level, chance := r.Level, g.Profile.chance(r.Trip)
+		for met := range strayMeetings {
+			at := r.Stray.At
+			r.place(at)
+			g.Update(Input{}, frame)
+			g.Update(Input{Confirm: true}, frame)
+			wait(g, BurstShown+2*frame)
+			run := g.Screen.(*Run)
+			if want := 100 - met*100/strayMeetings; r.Stray.HP > want || r.Stray.HP < want-2 {
+				t.Errorf("meeting %d begins with %d%%", met, r.Stray.HP)
+			}
+			run.Enemy.change(Hit{HP: -10000})
+			g.Update(Input{}, frame)
+			last := met == strayMeetings-1
+			if run.Outcome != Won || run.Leaves == last || run.Enemy.Alive() == last {
+				t.Fatalf("meeting %d: outcome %v, leaves %v, %d HP", met, run.Outcome, run.Leaves, run.Enemy.HP)
+			}
+			wait(g, backAfter+4*frame)
+			if g.Screen != Screen(r) {
+				t.Fatal("the way back leads somewhere else")
+			}
+			if !last && (r.Stray == nil || away(r.Stray.At, at) < cornersApart*cornersApart) {
+				t.Error("it does not get far")
+			}
+		}
+		if r.Stray != nil || r.Level != level+1 || g.Profile.chance(r.Trip) != chance+strayLuck {
+			t.Errorf("level %d, chance %d", r.Level, g.Profile.chance(r.Trip))
+		}
+	}
+}
+
+// Whoever loses against it meets it with the same wounds.
+func TestStrayRemembers(t *testing.T) {
+	g, r := roaming(t)
+	r.Phase = OnQuests
+	r.arrange()
+	r.place(r.Stray.At)
+	g.Update(Input{}, frame)
+	g.Update(Input{Confirm: true}, frame)
+	wait(g, BurstShown+2*frame)
+	run := g.Screen.(*Run)
+	run.Enemy.HP, run.Hero.HP = run.Enemy.MaxHP*80/100, 0
+	wait(g, backAfter+4*frame)
+	if r.Stray.HP < 78 || r.Stray.HP > 80 || r.Stray.Met != 0 {
+		t.Errorf("%+v", r.Stray)
+	}
+}
+
+func TestRoamCrowd(t *testing.T) {
+	g, r := roaming(t)
+	r.Phase = OnQuests
+	r.arrange()
+	level, at := r.Level, *r.Crowd
+	r.place(at)
+	g.Update(Input{}, frame)
+	g.Update(Input{Confirm: true}, frame)
+	wait(g, BurstShown+2*frame)
+	run := g.Screen.(*Run)
+	if len(run.Waiting()) != crowdSeen {
+		t.Errorf("%d are waiting", len(run.Waiting()))
+	}
+	run.Enemy.change(Hit{HP: -run.Enemy.MaxHP * 5 / 2})
+	for range 60 * 60 {
+		if g.Screen == Screen(r) {
+			break
+		}
+		g.Update(Input{}, frame)
+		if run.Stage > 2 && !run.Between() {
+			run.Enemy.change(Hit{HP: -10000})
+		}
+	}
+	if r.most < 2 {
+		t.Error("one blow does not go on to the next foe")
+	}
+	if r.Level < level+1 || !slices.Contains(r.Done, at) {
+		t.Errorf("level %d after %d foes", r.Level, run.Stage)
+	}
+}
+
+func TestFirewood(t *testing.T) {
+	g, r := roaming(t)
+	r.Phase = OnQuests
+	r.arrange()
+	at := *r.Seller
+	r.place(at)
+	g.Update(Input{}, frame)
+	if !r.Buttons[0].Disabled {
+		t.Error("the seller sells although all fires burn")
+	}
+	r.Done = append(r.Done, roamFires[0], roamFires[1])
+	r.arrange()
+	g.Profile.Gold = firewoodCosts
+	burnt, _ := r.Fires()
+	g.Update(Input{}, frame)
+	g.Update(Input{Confirm: true}, frame)
+	r.listen(g)
+	if now, _ := r.Fires(); now != burnt+1 || g.Profile.Gold != 0 || !slices.Contains(r.Done, at) {
+		t.Errorf("%d fires, %d gold", now, g.Profile.Gold)
+	}
+}
+
+// What nobody asked for stands in the open, wherever a trip puts it.
+func TestCorners(t *testing.T) {
+	g := acresGame(t, nil)
+	for i := range 300 {
+		tr := g.newTrip(&Weathers[0], i%2 == 1)
+		if len(tr.Jobs) != jobsOn(tr.Long) || !tr.sound() {
+			t.Fatalf("%d jobs", len(tr.Jobs))
+		}
+		all := []Point{*tr.Crowd, *tr.Seller, tr.Stray.At}
+		for i, p := range all {
+			for _, o := range all[:i] {
+				if away(p, o) < cornersApart*cornersApart {
+					t.Errorf("%v and %v are too close", p, o)
+				}
+			}
+			for k := range tr.Jobs {
+				if tr.Jobs[k].chapter().Kind == Search && slices.Contains(tr.things(&tr.Jobs[k]), p) {
+					t.Errorf("something lies under %v", p)
+				}
+			}
+		}
+	}
+}
+
+func TestLongTrip(t *testing.T) {
+	g := acresGame(t, nil)
+	short := g.Screen.(*AcresGate).Chance
+	tap(t, g, textMakeLong)
+	if m := g.Screen.(*AcresGate); m.Chance != longLuck*short {
+		t.Errorf("the chance is %d instead of %d", m.Chance, longLuck*short)
+	}
+	tap(t, g, textSetOut)
+	if tr := g.Profile.Acres.Trip; !tr.Long || len(tr.Jobs) != tasksPerLong {
+		t.Errorf("%+v", tr)
+	}
+}
+
 func TestRoamInput(t *testing.T) {
 	g, r := roaming(t)
 	at := r.At
@@ -507,49 +657,70 @@ func TestRoamBalance(t *testing.T) {
 		t.Skip("only with -search")
 	}
 	for _, b := range bots {
-		won, took, fires, beaten := 0, time.Duration(0), 0, 0
-		lost := map[RoamPhase]int{}
-		const trips = 40
-		for seed := range uint64(trips) {
-			b := b.fresh(seed)
-			g := acresGame(t, nil)
-			g.rng = rand.New(rand.NewPCG(seed, 3))
-			g.Profile.Seen = append(g.Profile.Seen, "acres", "words/gavel")
-			for _, z := range roamZones {
-				g.Profile.Acres.Told[z.Set] = int(seed) % 4
-			}
-			g.Profile.Acres.Trip = g.newTrip(&Weathers[seed%3])
-			g.play()
-			r := g.Screen.(*Roam)
-			for range 60 * 60 * 40 {
-				in := Input{}
-				if run, ok := g.Screen.(*Run); ok {
-					if run.Outcome == Fighting && !run.Between() {
-						in = b.play(&run.Hero, &run.Enemy.Fighter, frame)
+		for _, level := range []string{Easy, Normal} {
+			for _, long := range []bool{false, true} {
+				t.Run(fmt.Sprintf("%s/%s/%v", b.name, level, long), func(t *testing.T) {
+					const trips = 16
+					var all [trips]*Roam
+					var wait sync.WaitGroup
+					for seed := range uint64(trips) {
+						wait.Go(func() { all[seed] = tripOf(t, b.fresh(seed), seed, level, long) })
 					}
-				} else if r.Outcome != Fighting || g.Screen != Screen(r) {
-					break
-				} else if r.Speaking() {
-					in.Confirm = true
-				} else if r.ShowsMap {
-					in.Back = true
-				} else if !r.Moving() && r.Burst == 0 && len(r.path) == 0 {
-					in = r.next()
-				}
-				g.Update(in, frame)
+					wait.Wait()
+					won, took, fires, beaten, levels := 0, time.Duration(0), 0, 0, 0
+					lost := map[RoamPhase]int{}
+					for seed, r := range all {
+						switch r.Outcome {
+						case Won:
+							won++
+						case Lost:
+							lost[r.Phase]++
+						default:
+							t.Errorf("trip %d does not end: at %v in phase %d on the way to %v with %d HP", seed, r.At, r.Phase, r.Aims(), r.HP)
+						}
+						took += r.Time
+						beaten += r.Beaten
+						levels += r.Level
+						burn, all := r.Fires()
+						fires += all - burn
+					}
+					t.Logf("wins %d of %d, %v, %d foes, level %d, %.1f fires, lost in %v", won, trips, (took / trips).Round(time.Second), beaten/trips, levels/trips, float64(fires)/trips, lost)
+				})
 			}
-			if r.Outcome == Won {
-				won++
-			} else {
-				lost[r.Phase]++
-			}
-			took += r.Time
-			beaten += r.Beaten
-			burn, all := r.Fires()
-			fires += all - burn
 		}
-		t.Logf("%-8s wins %d of %d, %v, %d foes, %.1f fires, lost in %v", b.name, won, trips, (took / trips).Round(time.Second), beaten/trips, float64(fires)/trips, lost)
 	}
+}
+
+// tripOf plays a trip to its end.
+func tripOf(t *testing.T, b *bot, seed uint64, level string, long bool) *Roam {
+	g := acresGame(t, nil)
+	g.rng = rand.New(rand.NewPCG(seed, 3))
+	g.Profile.Seen = append(g.Profile.Seen, "acres", "words/gavel")
+	for _, z := range roamZones {
+		g.Profile.Acres.Told[z.Set] = int(seed) % 4
+	}
+	g.Profile.Difficulty = level
+	g.Profile.Acres.Trip = g.newTrip(&Weathers[seed%3], long)
+	g.play()
+	r := g.Screen.(*Roam)
+	for range 60 * 60 * 40 {
+		in := Input{}
+		if run, ok := g.Screen.(*Run); ok {
+			if run.Outcome == Fighting && !run.Between() {
+				in = b.play(&run.Hero, &run.Enemy.Fighter, frame)
+			}
+		} else if r.Outcome != Fighting || g.Screen != Screen(r) {
+			break
+		} else if r.Speaking() {
+			in.Confirm = true
+		} else if r.ShowsMap {
+			in.Back = true
+		} else if !r.Moving() && r.Burst == 0 && len(r.path) == 0 {
+			in = r.next()
+		}
+		g.Update(in, frame)
+	}
+	return r
 }
 
 // meadowed is any tile in the field around a place.
@@ -572,6 +743,11 @@ func (r *Roam) next() Input {
 		for i := range r.Jobs {
 			if p, ok := r.aim(&r.Jobs[i]); ok && away(p, r.At) < best {
 				to, best = p, away(p, r.At)
+			}
+		}
+		for _, s := range r.Spots {
+			if (s.Kind == Crowd || s.Kind == Stray) && r.HP*10 > r.MaxHP*7 && away(s.At, r.At) < best {
+				to, best = s.At, away(s.At, r.At)
 			}
 		}
 	}

@@ -207,6 +207,12 @@ func (s *scene) figure(name string) *figure {
 	if f := s.figures[name]; f != nil {
 		return f
 	}
+	pictures := []string{name, name + "_light"} // of a guest from another area
+	if have(pictures...) {
+		s.figures[name] = loadFigure(name)
+		return s.figures[name]
+	}
+	fetch(pictures)
 	if s.figures["hopper"] == nil {
 		s.figures["hopper"] = loadFigure("hopper")
 	}

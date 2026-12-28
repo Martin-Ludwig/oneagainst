@@ -13,13 +13,12 @@ func TestRoamPeople(t *testing.T) {
 		}
 	}
 	for _, line := range core.RoamTalk() {
-		who := core.Speaker(line)
-		if who == "" {
+		if core.Speaker(line) == "" {
 			t.Errorf("nobody says %q", line)
 			continue
 		}
-		if n := len(lines(line[len(who)+2:], 3, 584)); n > 2 {
-			t.Errorf("%q takes %d lines", line, n)
+		if !talkFits(line) {
+			t.Errorf("%q does not fit", line)
 		}
 	}
 	for _, name := range append(picturesOf(core.LastLot), roamPictures...) {

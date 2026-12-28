@@ -903,6 +903,8 @@ var looks = map[string]look{
 	"Full Bellows":   {"bellows", rl.Color{R: 255, G: 200, B: 190, A: 255}},
 	"The Big Fire":   {"wick", rl.Color{R: 255, G: 190, B: 120, A: 255}},
 	"The Old Gavel":  {"gavel", rl.White},
+	"Runaway Cuckoo": {"cuckoo", rl.Color{R: 190, G: 226, B: 255, A: 255}},
+	"Runaway Ape":    {"ape", rl.Color{R: 255, G: 206, B: 160, A: 255}},
 
 	"Oldest Zombie": {"zombie", rl.Color{R: 190, G: 220, B: 255, A: 255}},
 	"Crypt Spider":  {"spider", rl.Color{R: 200, G: 190, B: 255, A: 255}},
