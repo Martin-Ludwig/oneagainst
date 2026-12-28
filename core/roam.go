@@ -56,6 +56,7 @@ type RoamSpot struct {
 // Roam is a trip while it is played.
 type Roam struct {
 	ButtonList
+	plain
 	*Trip
 	From, Before Point   // the hero goes from From to At, the partner from Before to From
 	Share        float32 // of that way, 1 when it is done
@@ -584,14 +585,37 @@ func (r *Roam) begin() {
 	hero := r.game.Profile.hero(r.game.Profile.Loadout)
 	hero.HP, hero.MaxHP, hero.Power = r.HP, r.MaxHP, r.power
 	hero.Weather = r.Weather()
-	run := &Run{Area: Area{Set: r.set, Stages: len(r.foes)}, Level: r.Level, Hero: hero, game: r.game, roam: r}
+	run := &Run{Area: Area{Set: r.set, Stages: len(r.foes)}, Level: r.Level, Hero: hero, game: r.game, venture: r}
 	r.game.Screen = run
 	run.nextStage()
 	run.layout()
 }
 
-// back is called when a fight is over.
-func (r *Roam) back(run *Run) {
+// foe is the next one of those who came out of the grass.
+func (r *Roam) foe(run *Run) (string, Enemy) {
+	k := r.foes[run.Stage-1]
+	return k.ID, newEnemy(k, run.Stage, false)
+}
+
+func (r *Roam) fell(run *Run) time.Duration {
+	if r.beat(run); run.Stage == len(r.foes) {
+		return 0
+	}
+	return stagePause
+}
+
+// watch ends the fight once the foe was interrupted as often as somebody asked for.
+func (r *Roam) watch(run *Run) {
+	if run.Outcome == Fighting && r.halted(run) {
+		r.beat(run)
+		run.Outcome = Won
+	}
+}
+
+func (r *Roam) way(run *Run) (stages, stage int) { return len(r.foes), run.Stage }
+
+// over is called when a fight is over: the walk goes on.
+func (r *Roam) over(run *Run) {
 	r.HP, r.MaxHP, r.power, r.Level = run.Hero.HP, run.Hero.MaxHP, run.Hero.Power, run.Level
 	r.Time += run.Time
 	r.game.Screen = r
