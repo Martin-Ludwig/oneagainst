@@ -27,9 +27,37 @@ def arm34(): boss('The Long Arm', 'grabarm', [('holds the chain', 'holds', 0), (
 def tare34(): line_up(f'{OUT}/mr-tare.png', [[('Mr. Tare', of('mrtare')), ('weighs', of('mrtare', 'weighs', 0)), ('exactly', of('mrtare', 'weighs', 2)), ('reads it out', of('mrtare', 'reads', 1)), ('bows', of('mrtare', 'bows', 0)), ('very low', of('mrtare', 'bows', 1)), ('without his hat', of('mrtare', 'bare', 0))], [(t, of('mrtare', a, i)) for t, a, i in USUAL]], k=2, back=BACK, width=3000)
 def shapes34(): shapes_([(n, m) for n, m, _ in BILL], 'silhouetten'); line_up(f'{OUT}/silhouetten-bosse.png', [[('The Repossessor', black(of('repossessor'))), ('Uncle Carat', black(of('unclecarat'))), ('The Long Arm', black(of('grabarm'))), ('Mr. Tare', black(of('mrtare')))]], k=2, back=BACK, width=2100)
 
+def old(**kw): return tau_(look='hat', **kw), riva_(look='nest', **kw)
+def places34():
+    a, b = old(); mid = tau_(look='nest'), riva_(look='nest')
+    sheet_of([fight29('drop', of('pricegun'), him=a, her=b), fight29('drop', of('repossessor'), him=a, her=b), fight29('ledger', of('fineprint'), him=mid[0], her=mid[1]), fight29('ledger', of('unclecarat'), him=tau(), her=riva())], 'orte')
+    sheet_of([fight29('appraisal', of('grabarm'), him=tau(), her=riva()), fight29('appraisal', of('grabarm', 'jolt', 1), far='appraisal_1_far', him=tau(), her=riva()), fight29('appraisal', of('grabarm', 'lifts', 1), far='appraisal_2_far', him=tau(), her=riva())], 'ort-finale')
 
-ACTS = {'34': [look34, foes34, tidy34, carat34, arm34, tare34, shapes34]}
-STILLS = {}
+BILLS = [('drop_crowbar', 0, 'Crowbar'), ('drop_crowbar', 1, 'It Gives'), ('drop_shower', 0, 'Spoon Shower'), ('drop_bucket', 0, 'Bucket of Tea'), ('drop_piano', 0, 'Half a Piano'), ('drop_helmet', 0, 'Fork Helmet'), ('ledger_gloves', 0, 'White Gloves'), ('ledger_tab', 0, 'Open Tab'), ('ledger_interest', 0, 'Interest'), ('ledger_handprint', 0, 'Large Print'), ('ledger_nightdress', 0, 'Night Dress')]
+def icons34(): SKILLS.clear(); sets('34', ('drop', 'ledger'), 'skills', [(i, t, n) for i, n, t in BILLS])
+def map34(): import map_nestborough as m; world(('nestborough', 'nestborough_1', 'nestborough_5'), m.paint, tuple(((True, i), t) for i, t in ((1, 'nestborough_1, act 34'), (2, 'nestborough_2, act 35'), (3, 'nestborough_3, act 39'), (4, 'nestborough_4, act 40'), (5, 'nestborough_5, act 41'))))
+def rule34():
+    """The last third of a big move is golden. Who hits there gets a card with that move, and it lies on the weapon. A tag makes a skill dearer."""
+    import story_bill as S, skillicons_bill as K; N = (('drop_crowbar', '80c880'), ('drop_shower', '70b8d0'), ('drop_bucket', 'e8b050'), ('drop_helmet', '70b8d0'))
+    def look(t, card=False, tag_=None):
+        def e(s):
+            s.a = s.a.astype(np.float32); S.bar(s, 388, 34, 200, t)
+            for i, (k, ring) in enumerate(N): button(s, 92 + 152 * i, 404, face_of(K, k), ring)
+            s.a = s.a.astype(np.float32)
+            if card: x, y = 126, 366; S.rect(s, x - 21, y - 27, x + 21, y + 27, '3c2030'); S.rect(s, x - 18, y - 24, x + 18, y + 24, 'e0ac40'); S.rect(s, x - 14, y - 20, x + 14, y + 20, 'fff8dc'); yy, xx = np.mgrid[0:480, 0:640]; h = (np.abs(xx - x) + np.abs(yy - y) < 11); s.a[h] = hx('7c4c98'); s.a[(np.abs(xx - x) + np.abs(yy - y) < 5)] = hx('fff4b0')
+            if tag_ is not None: x = 92 + 152 * tag_ + 30; S.tag(s, x, 368, 1.25, a=-8); S.rect(s, x - 12, 360, x + 24, 378, 'fff4d8'); s.a[363:375, x - 4:x] = hx('5c3c6c'); s.a[367:371, x - 8:x + 4] = hx('5c3c6c'); s.a[361:377, x + 12:x + 16] = hx('5c3c6c'); s.a[363:367, x + 8:x + 12] = hx('5c3c6c')
+        return e
+    a, b = old(); sheet_of([fight29('drop', of('tinhelmet', 'raise', 1), him=a, her=b, extra=look(.80)), fight29('drop', of('tinhelmet', 'hurt', 0), him=a, her=b, extra=look(.80, True)), fight29('drop', of('pricegun'), him=a, her=b, extra=look(.30, False, 2))], 'regel')
+
+
+def small34():
+    import story_bill as S
+    small([('drop', 'The Drop'), ('ledger', 'Ledger Lane')], [('heliodor', 'Heliodor'), ('bronzite', 'Bronzite')], [(cut_out(lambda s: S.envelope(s, 110, 80, 168, 96, 3), (18, 18, 206, 142)), 'the bill', 1), (cut_out(lambda s: S.parcel(s, 60, 110, 54, 52, 'teal', 1), (22, 30, 100, 114)), 'one of fourteen', 1), (S.half_piano()[0], 'half a piano', 2), (S.prop(S.SB.tray, 1)[0], 'what fell today', 2)], 'kleines')
+    import map_nestborough as m; im = m.bucket_(); line_up(f'{OUT}/loeffeleimer.png', [[('on the map', im)]], k=6, back=BACK, width=360)
+
+
+ACTS = {'34': [look34, foes34, tidy34, carat34, arm34, tare34, shapes34, places34, icons34, map34, rule34, small34]}
+STILLS = {'34': 'story_bill'}
 JOBS = {f.__name__: f for q in ACTS.values() for f in q}
 for a_, m_ in STILLS.items(): JOBS |= scenes(m_, a_)
 
