@@ -549,6 +549,11 @@ var (
 			"Tau: You were looking at the table.",
 			"Baron Magpie: I was looking at the cake.",
 		}},
+		{Key: "feast", Lines: []string{
+			"Tau drops his fork and looks for it under the table. He is gone for quite a while.",
+			"Riva: Did you find it?",
+			"Tau: Yes. There's nothing down there, only shoes.",
+		}},
 		{Key: "crooked", Lines: []string{
 			"Tau sews the two halves of the cloth together. It takes him all evening, and he will not let anybody help.",
 			"Tau: It's a bit crooked.",

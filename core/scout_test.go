@@ -71,6 +71,8 @@ func TestFinishedTaskBringsAPack(t *testing.T) {
 	if g.Profile.Scouted(Areas[fire]) != 0 {
 		t.Error("the next task does not start afresh")
 	}
+	g.Profile.hearAll()
+	g.save()
 	g = NewGame(Options{Store: store}) // closing the game must not lose the pack
 	p, ok := g.Screen.(*Pack)
 	if !ok || len(p.Cards) != skillsPerPack {
@@ -108,6 +110,7 @@ func TestDoublesTurnIntoScrap(t *testing.T) {
 		store := &memStore{}
 		g := wise(store)
 		g.rng = rand.New(rand.NewPCG(seed, 1))
+		g.Profile.hearAll()
 		g.Profile.Skills = append(g.Profile.Skills, "fire_ash")
 		g.Profile.ScrapParts = 9
 		g.Profile.Loot, g.Profile.Pack = "fire", []string{"fire_ash", "fire_sear", "fire_sear"}

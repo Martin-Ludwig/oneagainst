@@ -71,6 +71,10 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	h.flood(r.Enemy.Sand)
 	h.shade()
 
+	if r.Outcome != core.Fighting && r.Leaves { // nobody has won yet
+		h.text(r.Twist.Text, 320, 60, 4*pop(r.Ended), 0.5, rl.White)
+		return
+	}
 	if r.Outcome != core.Fighting && r.Passes() {
 		text, z := core.TextVictory, float32(7)
 		if r.Outcome == core.Lost {
