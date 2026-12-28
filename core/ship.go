@@ -90,6 +90,8 @@ func (p *Profile) Aim() string {
 			return fmt.Sprintf(textRankOpens, s.area().Rank, s.area().Place)
 		case p.beaten(s.last()) && s.Wish != "" && !p.granted(s.Area):
 			return s.Wish
+		case p.beaten(s.last()) && s.Left != "" && !p.granted(s.Area):
+			return s.Left
 		case p.beaten(s.last()):
 			return s.Done
 		case s.Search != "" && !p.saw(s.area().Midway.Scene):

@@ -33,7 +33,7 @@ func (h *hud) form(f *core.Form, view *scene) {
 		h.write(f.Line, 320, 364, 2, 0.5, 0, inkRed)
 	}
 	b := f.Buttons[len(core.FormBoxes)]
-	h.deed(b)
+	h.action(b.Label, b.Area, true) // the A stands at what is selected
 	h.selection(f.ButtonList)
 }
 

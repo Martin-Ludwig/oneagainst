@@ -51,6 +51,6 @@ func (h *hud) arena(m *core.Arena, view *scene) {
 // before says how many foes there are until the boss, left of the way to it.
 func (h *hud) before(r *core.Run) {
 	if n := r.Before(); n > 0 {
-		h.text(core.BeforeBoss(n), 214, 21, 2, 1, ivory)
+		h.text(core.BeforeBoss(n), 244, 21, 2, 1, ivory)
 	}
 }

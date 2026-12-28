@@ -116,6 +116,7 @@ func TestTheMorningComesBack(t *testing.T) {
 // find for scouts.
 func TestFinalePaysForOneFight(t *testing.T) {
 	g := NewGame(Options{})
+	g.Profile.Rank = worldByID("dusk").Rank // else see TestAFinaleMakesUpForTheMissingRank
 	r := startFinale(g)
 	r.Enemy.HP = 0
 	wait(g, 2*frame)
