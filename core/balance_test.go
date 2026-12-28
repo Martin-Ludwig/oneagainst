@@ -5,6 +5,7 @@ import (
 	"flag"
 	"math/rand/v2"
 	"slices"
+	"sync"
 	"testing"
 	"time"
 )
@@ -405,34 +406,37 @@ var bots = []bot{
 func TestBalance(t *testing.T) {
 	const runs = 60
 	for i, a := range Areas {
-		for _, b := range bots {
-			wins, stages, hp, bosses := 0, 0, 0, 0
-			var fighting, boss time.Duration
-			for seed := range uint64(runs) {
-				f := b.explore(a, defaultLoadout, seed)
-				stages += f.stages
-				fighting += f.fighting
-				if f.won {
-					wins++
-					hp += f.hp
+		t.Run(a.ID, func(t *testing.T) {
+			t.Parallel()
+			for _, b := range bots {
+				wins, stages, hp, bosses := 0, 0, 0, 0
+				var fighting, boss time.Duration
+				for seed := range uint64(runs) {
+					f := b.explore(a, defaultLoadout, seed)
+					stages += f.stages
+					fighting += f.fighting
+					if f.won {
+						wins++
+						hp += f.hp
+					}
+					if f.stages == a.Stages {
+						bosses++
+						boss += f.boss
+					}
 				}
-				if f.stages == a.Stages {
-					bosses++
-					boss += f.boss
+				perBoss := boss.Seconds() / float64(max(bosses, 1))
+				t.Logf("%-13s %-8s won %2d of %d, %4.1f stages, %4.1f s per fight, boss %4.1f s, %2d%% HP left",
+					a.Place, b.name, wins, runs, float64(stages)/runs, fighting.Seconds()/float64(stages), perBoss, hp/max(wins, 1))
+				switch {
+				case i == 0 && wins < runs*3/4:
+					t.Errorf("%s: the %s player won only %d of %d", a.Place, b.name, wins, runs)
+				case b.name == "good" && wins < runs/2:
+					t.Errorf("%s: the good player won only %d of %d", a.Place, wins, runs)
+				case b.name == "good" && i > 0 && (perBoss < 15 || perBoss > 45):
+					t.Errorf("%s: the boss took %.1f s", a.Place, perBoss)
 				}
 			}
-			perBoss := boss.Seconds() / float64(max(bosses, 1))
-			t.Logf("%-13s %-8s won %2d of %d, %4.1f stages, %4.1f s per fight, boss %4.1f s, %2d%% HP left",
-				a.Place, b.name, wins, runs, float64(stages)/runs, fighting.Seconds()/float64(stages), perBoss, hp/max(wins, 1))
-			switch {
-			case i == 0 && wins < runs*3/4:
-				t.Errorf("%s: the %s player won only %d of %d", a.Place, b.name, wins, runs)
-			case b.name == "good" && wins < runs/2:
-				t.Errorf("%s: the good player won only %d of %d", a.Place, wins, runs)
-			case b.name == "good" && i > 0 && (perBoss < 15 || perBoss > 45):
-				t.Errorf("%s: the boss took %.1f s", a.Place, perBoss)
-			}
-		}
+		})
 	}
 }
 
@@ -555,10 +559,11 @@ func TestTurtlesAreNotTheBest(t *testing.T) {
 	// The enemies hit much harder here, or everybody would win.
 	b := bots[1]
 	b.beaten = Places()
+	areas := someAreas(24)
 	measure := func(l Loadout) (stages float64) {
 		var fighting time.Duration
 		wins, count := 0, 0
-		for _, a := range Areas {
+		for _, a := range areas {
 			for seed := range uint64(12) {
 				f := b.explore(tougher(a, 140), l, seed)
 				stages += float64(f.stages) / float64(a.Stages)
@@ -569,17 +574,31 @@ func TestTurtlesAreNotTheBest(t *testing.T) {
 				}
 			}
 		}
-		stages /= float64(12 * len(Areas))
-		t.Logf("%v: %3.0f%% of the way, won %2d of %d, %.1f s per fight", l, 100*stages, wins, 12*len(Areas), fighting.Seconds()/float64(count))
-		return stages + float64(wins)/float64(12*len(Areas))
+		runs := float64(12 * len(areas))
+		stages /= runs
+		t.Logf("%v: %3.0f%% of the way, won %2d of %.0f, %.1f s per fight", l, 100*stages, wins, runs, fighting.Seconds()/float64(count))
+		return stages + float64(wins)/runs
 	}
-	best := func(all []Loadout) (top float64) {
-		for _, l := range all {
-			top = max(top, measure(l))
+	best := func(all []Loadout) float64 {
+		found := make([]float64, len(all))
+		var wait sync.WaitGroup
+		for i, l := range all {
+			wait.Go(func() { found[i] = measure(l) })
 		}
-		return top
+		wait.Wait()
+		return slices.Max(found)
 	}
 	if hide, strike := best(turtles), best(strikers); hide > strike {
 		t.Errorf("turtles %.2f, strikers %.2f", hide, strike)
 	}
+}
+
+// someAreas are n of all areas, spread evenly over the acts. What compares pieces of equipment
+// needs no more, and does not take longer with every act.
+func someAreas(n int) (some []Area) {
+	n = min(n, len(Areas))
+	for i := range n {
+		some = append(some, Areas[i*len(Areas)/n])
+	}
+	return some
 }
