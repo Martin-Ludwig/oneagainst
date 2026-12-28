@@ -310,6 +310,14 @@ Dazu gehören Bilder: die Karte (ein Maler wie `art/map_dusk.py`, angemeldet in 
 - **Gemessen:** Sieben Läufe. Durchschnittliche und gute Spieler gewinnen 60 von 60, langsame je nach Gebiet und Skills 44 bis 60. Die Bosse dauern 14 bis 50 s (`go test ./core -run TestEvenfield$ -search -v`).
 - **Bilder:** Karte `art/map_even.py`, Symbole `art/skillicons_evenfield.py`. **Ansehen:** `PART=<Teil> node art/shots/shoot.js dist/web /tmp/shots art/shots/even.js`.
 
+**Der siebzehnte Akt (Achtung, verrät ihn):** The Smooth Road, eine Straße, die spätere Akte fortsetzen, ab Rang 25, bisher ein Gebiet. Namen, Texte und Zahlen stehen in `core/content_queue.go`, die Regel des Bosses in `core/queue.go`, gezeichnet in `queue.go`. Das Set und das Gebiet heißen `pass`, weil `queue` schon eine Stadt in Case 400 ist. Die Skills heißen trotzdem `queue_*`.
+
+- **Die Schlange (`Area.Counts`):** Über dem Kampf steht, wie viele noch vor einem sind („10th in line“ bis „1st in line“). Der Tunnel kommt nach dem dritten und dem sechsten Kampf näher (`scenery.nears`), der schwere Weg führt hinter die Zelte. `Forks.Lines` gibt jeder Gabelung ihre eigene Zeile.
+- **The Doorman (`Manners`)** lässt den Vortritt: Vor dem Kampf und nach jedem Zug wartet er höchstens 2 s, bis ein Skill mit Kosten trifft, und schlägt dann 25 % härter zu, unter halbem Leben 50 %. Wer in der zweiten Hälfte seines großen Balkens trifft (gestreift), drängelt sich vor: Der Zug ist weg, und er nimmt 3 s lang 50 % mehr Schaden. Unter halbem Leben geht das bei jedem Zug, dauert aber nur 1,5 s. Der Grundangriff zählt für beides nicht.
+- **Die Karte** und der Planet ändern sich, sobald das Gebiet geschafft ist (`map_smooth_1`). Die Welt hat noch kein Finale, zwei Orte sind mit `Spot.Soon` zu.
+- **Gemessen:** Auf Easy gewinnen langsame, durchschnittliche und gute Spieler alle 60 Läufe, auf Normal durchschnittliche 54 bis 60 und gute 59 bis 60. Der Boss dauert 18 bis 27 s (`go test ./core -run TestQueue -search -v`).
+- **Bilder:** Landschaft `art/scene_pass.py`, Karte `art/map_smooth.py`, Standbilder `art/story_passage.py`, Symbole `art/skillicons_queue.py`. **Ansehen:** `PART=<Teil> node art/shots/shoot.js dist/web /tmp/shots art/shots/queue.js`.
+
 **Schlafen:** Gegner der zweiten Welt fallen nicht um, sie schlafen ein (Animation `nap`). Der Night Mayor schläft bei halben HP kurz ein, und ein Treffer mit genug Schaden weckt ihn (`NapHit`, `core/twist.go`).
 
 **Fortschritt einer Welt (seit 0.41.0):** Ist das Finale geschafft, steht auf der Karte unter dem Namen der Welt, wie viel Prozent man hat (`Profile.Completion`). Daneben stehen Achievements und Skills einzeln, wie „3/6“. Die eine Hälfte der Prozente sind die gefundenen Skills der Welt, die andere ihre Achievements, jedes so weit, wie es gekommen ist. Die Challenges zählen dadurch über „Nothing Left“ mit. Es wird abgerundet, 100 % heißt also wirklich alles. Skills mit Effekten aus späteren Welten zählen nicht (`World.lore`), damit eine fertige Welt fertig bleibt.
@@ -518,6 +526,19 @@ Der Lohn für einen Akt, in dem nichts mehr offen ist (`core/rush.go`, `rush.go`
 - Unter Options > Prototypes lässt sich der Boss Rush des ersten Akts nach dessen Finale ausprobieren, ohne Zeit und Gold.
 - Simuliert (`go test ./core -run RushBalance -search -v`, Start-Skills): Durchschnittliche Spieler gewinnen fast immer, langsame kommen bis zum zweiten Boss. Ein Sieg im ersten Akt dauert gemessen rund drei Minuten.
 
+## Ambush Survival
+
+An manchen Abenden wird ein Ort angegriffen, an dem Leute wohnen (`core/ambush.go`, Texte und Zahlen in `core/content_ambush.go`, Bild in `ambush.go`). Tau und Riva stehen vor dem Tor, die Leute helfen von der Mauer. Vorbild ist Vampire Survivors, aber ohne Laufen und ohne Hunderte Gegner auf dem Feld: ein Gegner steht vorn, die übrigen warten sichtbar dahinter.
+
+- **Ablauf:** 2:30 Minuten lang kommen Gegner, dann der Boss (30 bis 45 Sekunden), ein Lebensbalken für alles. Am Anfang und alle 20 Sekunden wählt man einen von drei Helfern. Der Kampf steht dabei still, und die Wahl kommt immer zwischen zwei Gegnern.
+- **Helfer** (`Folk`): sechs, höchstens vier auf der Mauer, drei Stufen. Drei schlagen nur zu, drei schützen und schlagen halb so stark. Im Angebot steht immer einer von jeder Art, solange es sie gibt, beim ersten Mal nur solche, die zuschlagen.
+- **Schützen ist die Aufgabe des Spielers.** Ein großer Zug, der Leben kostet, wirft einen Helfer für 8 Sekunden um. Wird er pariert oder unterbrochen, schlagen alle sofort zusammen zu (`Siege.rally`). Die Helfer machen rund zwei Drittel des Schadens.
+- **Wann** (`Game.raided`): frühestens nach dem ersten Finale, wenn beide zusammen und nicht zerstritten sind, nie nach einem verlorenen Lauf. Das erste Mal am zweiten Abend, danach zwei ruhige Tage, dann jeden Abend mit 1 zu 3, am fünften sicher. "Not today" kostet nichts, und eine Niederlage beendet nichts.
+- **Lohn:** Gold wie etwa drei Läufe im besten geschafften Gebiet (`Profile.wage`), 80 Rang-Erfahrung, beim ersten Sieg eine Lunch tin. Wer verliert, bekommt etwas Gold für jede Wahl. Nichts davon zählt zu den 100 %.
+- **Schwierigkeit** (`go test ./core -run Raid -v -search`): Auf Normal hält ein durchschnittlicher Spieler mit zufälligen Helfern das Tor in etwa 7 von 10 Versuchen, ein guter in 9 von 10. Nur Schläger auf der Mauer gehen meist schief. Wer nichts drückt, gewinnt nie. Auf Easy machen die Gegner zusätzlich 25 % weniger Schaden.
+- Ein neuer Angriff ist ein Eintrag in `Raids`: Ort (`sceneries` mit `wall`), Gegner, Boss, Helfer und Gespräche. Die Bilder kommen aus `art/ambush.py` (Helfer), `art/scene_ambush.py` (Tor und Mauer) und `art/bolster.py`, zum Prüfen `art/shots/ambush.js`.
+- Zum Ausprobieren liegt der erste unter Options > Prototypes, dort wird nichts gespeichert.
+
 ## Prototypen
 
 Unter Options > Prototypes liegt, was ausprobiert werden soll, bevor es seinen Platz im Spiel bekommt.
@@ -533,6 +554,13 @@ Unter Options > Prototypes liegt, was ausprobiert werden soll, bevor es seinen P
 - **Stick:** Auf dem Touchscreen ist er dort, wo der Daumen aufsetzt, auch neben dem Bild; ein kurzer Tipp nennt ein Ziel.
 - Karte und Felder kommen aus `art/acres.py`, die laufenden Figuren aus `art/walk.py`, die Truhe aus `art/chest.py`, der letzte Gegner aus `art/gavel.py`. Bilder zum Prüfen: `art/shots/roam.js`.
 - **Schwierigkeit** (`go test ./core -run RoamBalance -search -v`, Start-Skills): Durchschnittliche Spieler gewinnen immer und brauchen gut ein Feuer, langsame gewinnen gut jeden vierten Lauf. Gemessene Zeit rund fünf Minuten, echte Spieler brauchen etwa das 2,7-fache.
+
+**Crowd Control und Unfinished Business** (`core/arena.go`, `arena.go`, Texte und Zahlen vor dem Free roam in `core/content.go`). Beide nehmen ein Gebiet, das der Spieler schon geschafft hat, mit dessen Gegnern und Boss (Welten 1 bis 3, `arenaWorlds`). Sie speichern nichts und zahlen nichts, solange sie Prototypen sind.
+
+- **Crowd Control:** drei Wellen zu zwölf Gegnern, dann der Boss. Elf davon sind schwach (18 % HP, 60 % Kraft), der letzte ist ein gewöhnlicher. Schaden, den ein Gegner nicht mehr braucht, trifft den nächsten (`Fighter.spare`), so fallen mehrere mit einem Hieb. Für den Helden ist alles ein Kampf (`Run.whole`): Schild, Folgeeffekte und Kräfte bleiben. In jeder Welle trägt jemand Suppe, die 20 % heilt. Wer als Nächstes kommt, steht klein dahinter (`Run.Waiting`).
+- **Unfinished Business:** Der Boss geht nach jedem Viertel seiner HP (`Enemy.floor`) und kommt mit denselben Wunden wieder, dazwischen 3, 3, 2 und 1 andere Gegner. Erst bringt er ein Schild mit, dann hat er es eilig, zuletzt ist er wütend und kann alles, auch seine Überraschung bei halben HP. Jedes Mal, wenn er geht, bringt das dem Helden ein Level und 15 % HP.
+- **Gemessen** (`go test ./core -run ArenaBalance -search -v`, Start-Skills): Durchschnittliche Spieler gewinnen auf Easy immer, auf Normal meist (am schwersten: Neon Alley mit 9 von 24 in der Menge, Silent Lake mit 11 von 24 gegen den Boss). Reine Kampfzeit 1:20 bis 2:15 und 1:05 bis 1:40.
+- **Schnittstelle:** Alles, was länger ist als ein Kampf (Free roam, Boss Rush, diese Modi), ist ein `venture` (`core/venture.go`). Es sagt, wer als Nächstes kommt, was ein gefallener Gegner bringt und wohin es danach geht. `core/run.go` braucht für einen neuen Modus keine eigenen Haken.
 
 ## Später
 

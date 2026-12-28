@@ -14,7 +14,7 @@ import windup, cuckoo, polisher, keeper
 import graveyard, zombie, ghoul, phantom, lich
 import ape, spider, troll, mantis, jungle_props
 import neon, scrapcat, doorman, patchwork, mainframe
-import magpie, gavel
+import magpie, gavel, bolster
 import pickpocket, sootowl, lamplighter, nightmayor
 import monkey, cardshark, ticketman, ringmaster, usher, prompter, understudy, diva, hush
 import sprig, bristle, sporecap, oldstag, pebbler, mudling, quarryking, snowhare, icefisher, frozensailor, lakequeen, sparkfly, deckhand, oldcaptain, puddle, shore
@@ -413,7 +413,7 @@ if __name__ == '__main__':
         figs[-1:-1] = [(f'partner_{k}', partner.frames(), getattr(partner, f'draw_{k}'), partner.OX, partner.OY, partner.H) for k in ('court', 'plain', 'vest', 'cave', 'hills', 'parcel', 'molted', 'robe', 'band', 'child')]
         for k in ('hopper', 'blue', 'locust'):
             w, h, ox, oy = hopper.KINDS[k]['size']; figs.append((k, hopper.frames(k), hopper.draw, ox, oy, h))
-        for m in (wick, bellows, slagback, mother, windup, cuckoo, polisher, keeper, zombie, ghoul, phantom, lich, ape, spider, troll, mantis, scrapcat, doorman, patchwork, mainframe, magpie, gavel,
+        for m in (wick, bellows, slagback, mother, windup, cuckoo, polisher, keeper, zombie, ghoul, phantom, lich, ape, spider, troll, mantis, scrapcat, doorman, patchwork, mainframe, magpie, gavel, bolster,
                   pickpocket, sootowl, lamplighter, nightmayor,
                   monkey, cardshark, ticketman, ringmaster, usher, prompter, understudy, diva, hush,
                   sprig, bristle, sporecap, oldstag, pebbler, mudling, quarryking, snowhare, icefisher, frozensailor, lakequeen, sparkfly, deckhand, oldcaptain, puddle,

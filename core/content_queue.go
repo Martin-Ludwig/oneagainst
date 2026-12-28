@@ -21,11 +21,19 @@ const (
 	insistMove = 1 // the skill with which he opens the fight
 
 	textDontPush    = "Doorman: Please don't push in while I'm bowing."
-	textInsistTwice = "Doorman: Now I insist twice as much."
+	textInsistTwice = "Doorman: From now on I'll insist twice as hard."
 	textYouPushed   = "Doorman: You pushed me, and everybody saw it."
-	TextPlace       = "Place %d"
 	TextOutraged    = "Outraged"
 )
+
+// PlaceInLine says how many are still in front, the heroes included.
+func PlaceInLine(n int) string {
+	ending := "th"
+	if n <= 3 { // no queue here is longer than ten
+		ending = [...]string{"st", "nd", "rd"}[n-1]
+	}
+	return fmt.Sprintf("%d%s in line", n, ending)
+}
 
 // doormanSkills are polite.
 var doormanSkills = []*Skill{
@@ -70,7 +78,7 @@ var smoothAreas = []Area{
 		}, Challenges: []Challenge{
 			{"boss", beatBoss("The Doorman")},
 			{"push", pushIn(3)},
-			{"drifted", onlyRoad("Always push past the queue")},
+			{"drifted", onlyRoad("Choose Push Past at every fork")},
 			{"perfects", perfectsInARow(9)},
 			{"healthy", winHealthy(93)},
 		}},

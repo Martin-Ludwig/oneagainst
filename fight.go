@@ -17,8 +17,10 @@ var skillX = [...]float32{70, 207, 433, 570}
 func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	hero, foe := &r.Hero, &r.Enemy.Fighter
 	view.visit(r.Area.Set)
+	view.siege = r.Siege()
 	view.beside, view.crate, view.slosh = r.Ring, r.Lid, r.Enemy.Slosh
 	view.drifted = r.Road != nil && r.Road.Drifted
+	view.waiting, view.leaves = r.Waiting(), r.Leaves
 	view.still, view.nap = r.Paused, r.Enemy.Asleep > 0 || r.Enemy.Dozes > 0 || r.Hall != nil && r.Hall.Tired
 	view.freed = g.Profile.Beaten(r.Area.Set)
 	view.form, view.pose = formOf(r), poseOf(r)
@@ -44,6 +46,9 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	progress := float32(1)                    // the boss comes at dusk
 	if r.Area.Stages > 1 {
 		progress = float32(r.Stage-1) / float32(r.Area.Stages-1)
+	}
+	if s := view.siege; s != nil { // night falls until the boss comes
+		progress = 1 - float32(s.Left())/float32(core.RaidLasts)
 	}
 	if r.Hall != nil { // the lamps go on for everybody who wakes
 		view.morning = approach(view.morning, float32(r.Hall.Awake())/core.HallSeats, 2.5, rl.GetFrameTime())
@@ -86,6 +91,10 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 		h.fork(r)
 		return
 	}
+	if s := view.siege; s != nil && r.Asking() {
+		h.volunteers(s, r, view)
+		return
+	}
 	if r.Shake.On() && r.Shake.Firm { // nothing else counts now
 		return
 	}
@@ -117,6 +126,7 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 		return
 	}
 	h.pause(0.6)
+	h.before(r)
 
 	// The way to the boss and the names show only while nothing else happens.
 	show := smooth(float32(r.Intro) / float32(400*time.Millisecond))
@@ -127,14 +137,16 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 		h.confirm(r.Buttons[len(r.Buttons)-1])
 	} else {
 		h.leave(0.6)
-		if show > 0 && r.Hall == nil {
+		if view.siege != nil {
+			h.besieged(view.siege, show)
+		} else if show > 0 && r.Hall == nil {
 			stages, stage := r.Way()
 			h.trail(stages, stage, 320, 28, 22, show)
 			if n := r.Floor(); n > 0 {
 				h.text(fmt.Sprintf(core.TextFloor, n), 200, 21, 2, 1, with(ivory, show)) // before the way to the boss
 			}
 			if r.Area.Counts && !r.Passes() {
-				h.text(fmt.Sprintf(core.TextPlace, stages-stage+1), 200, 21, 2, 1, with(ivory, show))
+				h.text(core.PlaceInLine(stages-stage+1), 200, 21, 2, 1, with(ivory, show))
 			}
 			if r.Time > 0 { // for the challenges against the clock
 				h.text(core.Clock(r.Time), 578, 18, 3, 1, with(ivory, show))
@@ -249,8 +261,9 @@ func (h *hud) pause(alpha float32) {
 // paused lies over a fight that stands still. How far it is stays visible.
 func (h *hud) paused(r *core.Run) {
 	box(0, 0, screenWidth, screenHeight, with(ink, 0.78))
-	stages, stage := r.Way()
-	h.trail(stages, stage, 320, 28, 22, 1)
+	if stages, stage := r.Way(); stages > 1 {
+		h.trail(stages, stage, 320, 28, 22, 1)
+	}
 	h.text(core.Clock(r.Time), 620, 18, 3, 1, ivory)
 	h.text(core.TextPaused, 320, 88, 7, 0.5, rl.White)
 	goOn, giveUp := r.Buttons[0], r.Buttons[1]
@@ -286,7 +299,7 @@ func (h *hud) duel(view *scene, hero, foe *core.Fighter, overtime int, names boo
 	if low(hero) && hero.Alive() {
 		h.danger()
 	}
-	if foe.Alive() {
+	if foe.Alive() && !view.leaves {
 		d := view.dial()
 		if hero.Drift > 0 {
 			h.slack(d, hero)

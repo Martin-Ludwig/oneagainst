@@ -19,6 +19,7 @@ type RushRule struct {
 // with one health bar. The screen before it is also the one after it.
 type Rush struct {
 	ButtonList
+	plain
 	World   *World
 	Rule    *RushRule
 	Bosses  []Area
@@ -122,7 +123,7 @@ func (m *Rush) next() {
 	if hero.HP = m.hp; m.Beaten == 0 {
 		hero.HP = hero.MaxHP
 	}
-	r := &Run{Area: a, Stage: a.Stages - 1, Level: rushLevel, Hero: hero, game: m.game, rush: m}
+	r := &Run{Area: a, Stage: a.Stages - 1, Level: rushLevel, Hero: hero, game: m.game, venture: m}
 	r.open()
 	if m.rest > 0 {
 		c := &r.Hero.Chains[m.rest]
@@ -130,6 +131,15 @@ func (m *Rush) next() {
 		r.say(fmt.Sprintf(textTired, c.Skill.Name))
 	}
 }
+
+// foe is the boss of the place, as it is in a run.
+func (m *Rush) foe(r *Run) (string, Enemy) {
+	return r.Area.Boss.ID, newEnemy(r.Area.Boss, r.Stage, true)
+}
+
+func (m *Rush) fell(*Run) time.Duration { return 0 }
+
+func (m *Rush) way(*Run) (stages, stage int) { return len(m.Bosses), m.Beaten + 1 }
 
 // watch wakes the tired skill at half of the HP of the boss, and lets a perfect finish heal
 // if the rule says so.
@@ -154,8 +164,8 @@ func tired(f *Fighter) int {
 	return most
 }
 
-// after is called when one of the fights is over.
-func (m *Rush) after(r *Run) {
+// over goes on with the next boss, or ends the row.
+func (m *Rush) over(r *Run) {
 	m.Time += r.Time
 	p := &m.game.Profile
 	if r.Outcome != Won {
@@ -204,12 +214,4 @@ func (m *Rush) Result() string {
 		return textRushWon
 	}
 	return ""
-}
-
-// Way is how many fights there are in a row, and which one this is.
-func (r *Run) Way() (stages, stage int) {
-	if r.rush != nil {
-		return len(r.rush.Bosses), r.rush.Beaten + 1
-	}
-	return r.Area.Stages, r.Stage
 }

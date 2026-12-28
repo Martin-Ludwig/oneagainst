@@ -53,20 +53,23 @@ type scene struct {
 	hero, foe actor
 	pair      pair
 	greeting  core.Shake
-	beside    *core.Ring   // who stands beside the fight, maybe nobody
-	crate     *core.Lid    // stands between them, maybe not
-	boss      bool         // stands there now
-	sour      bool         // the foe was annoyed in the last frame
-	fallen    float32      // how far a foe is that falls over in the middle of it, or that goes into his house
-	nodder    *core.Nodder // the neighbours help against him, maybe nobody does
-	fight     int          // the number of the fight on the way
-	voting    bool         // all hands behind the foe are up
-	sand      *core.Sand   // what is built there, nil if nobody builds
-	again     bool         // they have been here before
-	drifted   bool         // the foe comes from the harder road of a fork
-	tea       *core.House  // the one that may spill it, nil if nothing falls here
-	tilt      float32      // how far the room leans, 1 is towards the heroes and -1 away from them
-	decor     rl.Texture2D // what hangs in it
+	siege     *core.Siege      // the village behind the wall is attacked, nil most of the time
+	waiting   []core.EnemyKind // stand in line behind the foe
+	leaves    bool             // the foe walks away and comes back later
+	beside    *core.Ring       // who stands beside the fight, maybe nobody
+	crate     *core.Lid        // stands between them, maybe not
+	boss      bool             // stands there now
+	sour      bool             // the foe was annoyed in the last frame
+	fallen    float32          // how far a foe is that falls over in the middle of it, or that goes into his house
+	nodder    *core.Nodder     // the neighbours help against him, maybe nobody does
+	fight     int              // the number of the fight on the way
+	voting    bool             // all hands behind the foe are up
+	sand      *core.Sand       // what is built there, nil if nobody builds
+	again     bool             // they have been here before
+	drifted   bool             // the foe comes from the harder road of a fork
+	tea       *core.House      // the one that may spill it, nil if nothing falls here
+	tilt      float32          // how far the room leans, 1 is towards the heroes and -1 away from them
+	decor     rl.Texture2D     // what hangs in it
 	moment    core.Moment
 	stage     int
 	pull      *core.Pull    // of the sea floor, maybe nil
@@ -100,6 +103,7 @@ type layers struct {
 	blue                                     rl.Texture2D    // a second sky
 	cloud                                    rl.Texture2D    // what giggles in the sky until the boss comes
 	lowMid, lowGround                        rl.Texture2D    // while the grass lies down
+	wall, folk                               rl.Texture2D    // from which people help, and those people
 	seen                                     time.Duration   // when they were drawn last
 }
 
@@ -273,6 +277,9 @@ func (s *scene) layersOf(place *scenery) *layers {
 			l.lowMid = loadTexture(place.layers+"_low_mid", rl.FilterPoint)
 			l.lowGround = loadTexture(place.layers+"_pull_ground", rl.FilterBilinear)
 		}
+		if place.wall != "" {
+			l.wall, l.folk = loadTexture(place.wall, rl.FilterPoint), loadTexture(place.layers+"_folk", rl.FilterPoint)
+		}
 		if place.votes {
 			l.votes = loadTexture(place.layers+"_votes_far", rl.FilterPoint)
 		}
@@ -306,7 +313,7 @@ func (s *scene) forget(after time.Duration) {
 		if slices.Contains(rooms, name) || s.now-l.seen < after {
 			continue
 		}
-		for _, t := range [...]rl.Texture2D{l.far, l.closer[0], l.closer[1], l.votes, l.home, l.mid, l.ground, l.near, l.rays, l.lava, l.rough, l.cloud, l.blades, l.blue, l.twice, l.lowMid, l.lowGround} {
+		for _, t := range [...]rl.Texture2D{l.far, l.votes, l.home, l.mid, l.ground, l.near, l.rays, l.lava, l.rough, l.cloud, l.blades, l.blue, l.twice, l.lowMid, l.lowGround, l.wall, l.folk} {
 			if t.ID > 0 {
 				rl.UnloadTexture(t)
 			}
@@ -349,6 +356,9 @@ func (s *scene) follow(hero, foe *core.Fighter, stage int) {
 		s.stage, s.fights = stage, foe
 		s.foe = actor{fig: s.figure(l.figure), tint: l.tint, ring: ringOf(l.figure), home: foeX, dir: -1, hp: 1, x: 190, flowers: 10}
 		s.morning, s.tide, s.lean = 1, borders[0], 0
+	}
+	if s.leaves {
+		s.foe.home += 230 * dt
 	}
 	s.changePlaces(hero, dt)
 	if w := s.slosh; w != nil {

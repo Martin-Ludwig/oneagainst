@@ -129,3 +129,11 @@ func TestTheEndOfTheQueue(t *testing.T) {
 }
 
 func TestQueue(t *testing.T) { measure(t, smoothAreas) }
+
+func TestPlaceInLine(t *testing.T) {
+	for n, want := range map[int]string{1: "1st in line", 2: "2nd in line", 3: "3rd in line", 4: "4th in line", 10: "10th in line"} {
+		if got := PlaceInLine(n); got != want {
+			t.Errorf("place %d reads %q, want %q", n, got, want)
+		}
+	}
+}
