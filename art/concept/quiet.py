@@ -3,7 +3,7 @@ import tracks
 from tracks import *
 
 K_ = 'inside'
-SETS = {'29': 'skillicons_inside', '30': 'skillicons_slice', '31': 'skillicons_alone'}
+SETS = {'29': 'skillicons_inside', '30': 'skillicons_slice', '31': 'skillicons_alone', '32': 'skillicons_gong'}
 
 
 def sets(act, which, name, extra=()): K = __import__(SETS[act]); sugar.round_icons(K.OWN, [(i, n, t) for i, n, t in SKILLS if i.split('_')[0] in which], f'{OUT}/{name}.png')
@@ -176,9 +176,47 @@ def small31():
     small([('ringboats', 'The Ring of Boats'), ('oneroom', 'One Room')], [('variscite', 'Variscite'), ('serpentine', 'Serpentine')], [(cut_out(bench, (18, 30, 302, 76)), 'Empty boat', 1), (m(70, 30, biscuit), 'Half a biscuit, and a note', 3), (S.prop(B.pots, 1)[0], 'A stack of clean pots', 2), (S.prop(B.ticket, 1)[0], 'the machine with the numbers', 2), (S.thing(S.MQ.tree_)[0], 'A tree with one chair', 3)], 'kleines')
 
 
-ACTS = {'31': [foes31, goose31, philippa31, shapes31, places31, rule31, icons31, small31], '30': [foes30, nibs30, shapes30, places30, icons30, map30, small30],
+
+# ---------------------------------------------------------------- the ring room
+
+ROPES = (('Skipping Rope', 'skippingrope', 'Longest Rope'),)
+def foes32(): rows(ROPES, 'gegner', 2300, dict(skippingrope=[('trips', 'trips', 0), ('on purpose', 'trips', 1)])); line_up(f'{OUT}/anfuehrer.png', [[('Longest Rope', of('skippingrope', big=1.)), ('Quietest Polisher', of('polisher', big=1.))]], k=3, back=BACK, width=900)
+def gong32(): boss('The Gong', 'thegong', [('first third', 'swing', 0), ('second third', 'swing', 1), ('last third', 'swing', 2), ('and he strikes himself', 'swing', 3), ('calls', 'calls', 0), ('bows', 'bows', 0), ('on his own chair', 'sits', 0)], 3300)
+def shapes32(): shapes_([(n, m) for n, m, _ in ROPES] + [('The Gong', 'thegong')], 'silhouetten')
+def places32(): sheet_of([fight29('ringroom', of('skippingrope')), fight29('ringroom', of('polisher', big=1.)), fight29('ringroom', of('thegong'), far='ringroom_the_gong_far'), fight29('ringroom', of('thegong', 'swing', 3), far='ringroom_the_gong_far')], 'ort')
+
+
+def swing_bar(s, at, cross=None, note=None):
+    """The bar of the gong: three equal parts with chalk strokes between them. at: how far it is, cross: in which part the last skill landed."""
+    x0, y0, w = 354, 312, 204; s.a[y0:y0 + 26, x0:x0 + w] = hx('241c34'); s.a[y0 + 3:y0 + 23, x0 + 3:x0 + w - 3] = hx('4c3c50'); n = x0 + 3 + int((w - 6) * at); s.a[y0 + 3:y0 + 23, x0 + 3:n] = hx('d09c38'); s.a[y0 + 3:y0 + 7, x0 + 3:n] = hx('f4cc68')
+    for i in (1, 2): x = x0 + 3 + 66 * i; s.a[y0 - 3:y0 + 29, x - 1:x + 2] = hx('f8f4f0')
+    if cross is not None:
+        cx, cy = x0 + 36 + 66 * cross, y0 + 13
+        for e, col in ((3, '241c34'), (0, 'fcfcff')):
+            for q in range(-8, 9):
+                for sg in (-1, 1): s.a[cy + q * sg - 1 - e // 2:cy + q * sg + 2 + e // 2, cx + q - 1 - e // 2:cx + q + 2 + e // 2] = hx(col)
+    s.a = s.a.astype(np.float32)
+def rule32(): F = lambda i, at, x=None: fight29('ringroom', of('thegong', 'swing', i), far='ringroom_the_gong_far', extra=lambda s: swing_bar(s, at, x)); sheet_of([F(0, .22), F(1, .52, 0), F(2, .84, 1), F(3, 1., 1)], 'regel-kreidekreuz')
+
+
+CHAIRS = [('ringroom_chair', 0, 'Own Chair'), ('ringroom_mat', 0, 'Rolled Mat'), ('ringroom_rope', 0, 'Double Skip'), ('ringroom_cross', 0, 'Chalk Cross'), ('ringroom_gong', 0, 'Gong Strike')]
+def icons32(): SKILLS.extend(CHAIRS); sets('32', ('ringroom',), 'skills')
+
+
+def small32():
+    import story_gong as S, scene_gong as B
+    def notches(s): S.rect(s, 20, 20, 240, 130, '3c3450'); S.rect(s, 24, 24, 236, 126, '7c5c5c'); [S.rect(s, 24, y, 236, y + 2, '5c4048') for y in (58, 92)]; [(S.rect(s, x, y, x + 4, y + h, '2c1c28'), S.rect(s, x + 4, y, x + 6, y + h, 'c09c84')) for x, y, h in ((44, 34, 22), (60, 34, 22), (76, 34, 34), (92, 34, 22), (108, 34, 50))]; S.write(s, 'Today', 134, 76, 13, 'fcfaff', 5, k=2.4)
+    def list_(s):
+        S.rect(s, 20, 20, 130, 170, '3c2c48'); S.rect(s, 24, 24, 126, 166, '4c5468'); r = np.random.default_rng(2)
+        for j in range(6):
+            for i in range(4 if j < 5 else 2): x, y = 34 + 22 * i, 36 + 21 * j; [S.rect(s, x + 4 * q, y + int(r.integers(2)), x + 4 * q + 2, y + 13, 'f0ecf4') for q in range(4)]; [S.rect(s, x - 1 + 2 * q, y + 11 - q, x + 1 + 2 * q, y + 13 - q, 'f0ecf4') for q in range(9)]
+        [S.rect(s, 92 + 3 * i, 142 + 3 * j, 95 + 3 * i, 145 + 3 * j, 'f0a0c0') for j, q in enumerate(('0110110', '1111111', '1111111', '0111110', '0011100', '0001000')) for i, on in enumerate(q) if on == '1']
+    small([('ringroom', 'The Ring Room')], [('marcasite', 'Marcasite')], [(cut_out(list_, (18, 18, 132, 172)), 'Chalk list', 1), (cut_out(notches, (18, 18, 242, 132)), 'notches, afterwards', 1), (S.cap_and_hopper(1.4)[0], 'somebody holds his cap', 3), (S.chair(1.)[0], 'his chair', 2)], 'kleines')
+
+
+ACTS = {'32': [foes32, gong32, shapes32, places32, rule32, icons32, small32], '31': [foes31, goose31, philippa31, shapes31, places31, rule31, icons31, small31], '30': [foes30, nibs30, shapes30, places30, icons30, map30, small30],
     '29': [galley29, small29, foes29, chair29, doll29, dog29, aunt29, shapes29, fenna, places29, rule29, bosses29, icons29, map29, asleep29]}
-STILLS = {'29': 'story_inside', '30': 'story_slice', '31': 'story_alone'}
+STILLS = {'29': 'story_inside', '30': 'story_slice', '31': 'story_alone', '32': 'story_gong'}
 JOBS = {f.__name__: f for q in ACTS.values() for f in q}
 for a_, m_ in STILLS.items(): JOBS |= scenes(m_, a_)
 
