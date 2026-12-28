@@ -969,31 +969,32 @@ type Area struct {
 	After     string // the area whose boss has to be beaten before, maybe none
 	Quest     string // the quest of the host that has to be done before, maybe none
 	Stages    int
-	Gold      int          // per enemy
-	Cold      int          // so much percent harder the foes strike until the player knows Burn
-	Teaches   Status       // the effect the player learns from the first victory, maybe none
-	Unspoiled bool         // and its foes do without it until then
-	Instead   string       // the key of a challenge that opens what comes next as well as the boss does, maybe none
-	Won       string       // what is written over a victory instead of the usual words
-	Lost      string       // the same for a defeat
-	Alone     bool         // one champion for each side: his partner only watches
-	Duel      bool         // only one fight, against somebody who gets away
-	Hall      bool         // it is fought before an audience, see Hall
-	Rescue    bool         // the finale of the first saga, see rescue
-	Lid       bool         // the finale on the market, see Lid
-	Moody     bool         // its foes have moods, see Temper
-	Crooked   bool         // the upper floors lean, see House
-	Search    bool         // one box has to be found before the first trip
-	Guests    []EnemyKind  // old friends from other areas who fight here as well
-	Rules     []Rule       // that are stamped on the floor there, see Stamps
-	Forks     Forks        // where the road splits, see Fork
-	Opening   Scene        // before the first trip: who waits there and what the fight is about, maybe none
-	Midway    Midway       // a scene in the middle of a run, maybe none
-	Trick     func() Trick // the rule of the place, which holds in all of its fights, maybe none
-	Pulls     bool         // a current goes through the ring instead of the tides, see Pull
-	Counts    bool         // its fights are places in a queue, counted from behind
-	Hails     []string     // what is said before the very first fight, by the foe who begins
-	Words     []string     // what is said before the first fight with the boss, one line for every press
+	Gold      int            // per enemy
+	Cold      int            // so much percent harder the foes strike until the player knows Burn
+	Teaches   Status         // the effect the player learns from the first victory, maybe none
+	Unspoiled bool           // and its foes do without it until then
+	Instead   string         // the key of a challenge that opens what comes next as well as the boss does, maybe none
+	Won       string         // what is written over a victory instead of the usual words
+	Lost      string         // the same for a defeat
+	Alone     bool           // one champion for each side: his partner only watches
+	Duel      bool           // only one fight, against somebody who gets away
+	Hall      bool           // it is fought before an audience, see Hall
+	Rescue    bool           // the finale of the first saga, see rescue
+	Lid       bool           // the finale on the market, see Lid
+	Moody     bool           // its foes have moods, see Temper
+	Crooked   bool           // the upper floors lean, see House
+	Search    bool           // one box has to be found before the first trip
+	Guests    []EnemyKind    // old friends from other areas who fight here as well
+	Rules     []Rule         // that are stamped on the floor there, see Stamps
+	Forks     Forks          // where the road splits, see Fork
+	Opening   Scene          // before the first trip: who waits there and what the fight is about, maybe none
+	Midway    Midway         // a scene in the middle of a run, maybe none
+	Trick     func() Trick   // the rule of the place, which holds in all of its fights, maybe none
+	Also      []func() Trick // more of them, such as one that comes back from an earlier act
+	Pulls     bool           // a current goes through the ring instead of the tides, see Pull
+	Counts    bool           // its fights are places in a queue, counted from behind
+	Hails     []string       // what is said before the very first fight, by the foe who begins
+	Words     []string       // what is said before the first fight with the boss, one line for every press
 
 	Challenges []Challenge
 }

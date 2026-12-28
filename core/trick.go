@@ -42,6 +42,7 @@ type Trick interface {
 // Edges are percents that come on top, 0 if nothing changes.
 type Edges struct {
 	FoeSpeed, FoeForce, HeroSpeed, HeroForce int
+	Tau, Riva                                int  // speed of the heroes while they load a skill of Tau or of Riva
 	Taken                                    int  // damage that the foe takes
 	Big                                      int  // damage of big moves, for both sides
 	Pressed, Basic                           int  // damage of the heroes with what somebody pressed, and with the basic attack
@@ -129,6 +130,15 @@ func (b *Bout) Loading() Hero {
 // the pace of the heroes nor any trick changes it. A shield still holds it.
 func (b *Bout) Harm(hp int) { b.Foe.hurt(hp, 1) }
 
+// Strike hits the heroes without the bar of the foe, for a second arm or a tail: nothing
+// interrupts or parries it. damage is the number of the data, so the strength of the foe, all
+// tricks and a shield count as for any of its moves.
+func (b *Bout) Strike(damage int) {
+	m := Blow{Move: &Move{Time: time.Second}, Theirs: true, Raw: int(float64(damage)*b.Foe.factor(b.Heroes) + 0.5)}
+	m.Damage = m.Raw
+	b.Heroes.hurt(b.Foe.weighed(m, b.Heroes), 1)
+}
+
 // Halt lets the bar of the heroes stand still for so long. What it loads goes on afterwards.
 // For the foe that is what Pass reports.
 func (b *Bout) Halt(d time.Duration) { b.Heroes.Halt = max(b.Heroes.Halt, d) }
@@ -185,11 +195,23 @@ func (b *Bout) Keep(percent int) { b.Foe.floor = b.Foe.MaxHP * percent / 100 }
 // EveryTrick is one of each, for a look at all of them.
 func EveryTrick() (all []Trick) {
 	for _, a := range Places() {
-		for _, make := range []func() Trick{a.Trick, a.Boss.trick} {
+		for _, make := range append([]func() Trick{a.Trick, a.Boss.trick}, a.Also...) {
 			if make != nil {
 				all = append(all, make())
 			}
 		}
+	}
+	return all
+}
+
+// tricks are new ones of a place, for a run.
+func (a Area) tricks() []Trick {
+	all := []Trick{}
+	if a.Trick != nil {
+		all = append(all, a.Trick())
+	}
+	for _, make := range a.Also {
+		all = append(all, make())
 	}
 	return all
 }
@@ -322,7 +344,22 @@ func foeSpeed(e Edges) int  { return e.FoeSpeed }
 func foeForce(e Edges) int  { return e.FoeForce }
 func heroSpeed(e Edges) int { return e.HeroSpeed }
 func heroForce(e Edges) int { return e.HeroForce + e.Taken }
-func noEdge(Edges) int      { return 0 }
+
+// speedOf is heroSpeed with what only one of the two feels.
+func (f *Fighter) speedOf(m *Move) func(Edges) int {
+	if m == nil || m.Skill == nil || m.Skill.Slot == Auto {
+		return heroSpeed
+	}
+	switch heroOf(m.Skill) {
+	case Tau:
+		return func(e Edges) int { return e.HeroSpeed + e.Tau }
+	case Riva:
+		return func(e Edges) int { return e.HeroSpeed + e.Riva }
+	}
+	return heroSpeed
+}
+
+func noEdge(Edges) int { return 0 }
 
 func (f *Fighter) edge(own, theirs func(Edges) int) (percent int) {
 	for _, t := range f.Tricks {
