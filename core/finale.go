@@ -75,9 +75,6 @@ func (r *Run) another(foes []EnemyKind, taken ...string) EnemyKind {
 
 // opponent is the kind of the foe that waits on the stage of the run.
 func (r *Run) opponent() EnemyKind {
-	if r.roam != nil {
-		return r.roam.foes[r.Stage-1]
-	}
 	if r.Road != nil {
 		return r.Road.Foe
 	}
