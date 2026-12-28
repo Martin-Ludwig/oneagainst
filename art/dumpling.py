@@ -1,12 +1,14 @@
 """Dumpling: a small bag of dough, twisted shut, and it wants to know at any price what it is filled with. It has a fork, but not the courage.
 
-empty, 0 to 1: the unfilled one, who has looked and found nothing. Its bag hangs open."""
+empty, 0 to 1: the unfilled one, who has looked and found nothing. Its bag hangs open.
+old: the one from yesterday. It is dry and has a crack, and a price tag that has been written on twice."""
 from oven import MATS as BAKERY
 from snow import *
 
 MATS = BAKERY | {'dough': (R('8c6450', 'c89c74', 'f0d0a0', 'fff0cc', 'fffcf0'), .15, .08), 'fold': (R('6c4838', 'a87c5c', 'd8b080', 'f4dcac'), .1, .05), 'fork': (R('60708c', 'a4b4c8', 'e0ecf4', 'ffffff'), .8, .2), 'flour': (R('dcd0cc', 'fcf4ec', 'ffffff'), 0, .3), 'rosy': (R('b86048', 'e8947c', 'fcbca4'), .1, .1)}
+OLD = {'dough': (R('54504c', '8c8470', 'bcb494', 'dcd4b4', 'f0ecd4'), .05, .05), 'fold': (R('443c38', '6c6454', '9c9478', 'c4bc9c'), .05, .04), 'teal': MATS['fold'], 'tag': (R('9c8c6c', 'e4d8b0', 'fcf4dc', 'ffffff'), .1, .1)}
 SIZE = W, H, OX, OY = 150, 124, 80, 12
-REST = BASE | dict(handN=(3, 13, 21), handF=(17, 23, -14), aimN=82., lean=2, empty=0.)
+REST = BASE | dict(handN=(3, 13, 21), handF=(17, 23, -14), aimN=82., lean=2, empty=0., old=0.)
 
 
 def draw(p):
@@ -30,9 +32,12 @@ def draw(p):
     for i, (a, b) in enumerate(((2.2, 12), (.9, 9), (1.6, 26), (-.2, 28), (2.9, 20))): c.blob(at((15.6 * np.cos(a), b - 3 * e, 16.4 * np.sin(a))), (2.2, 1.6, 2.2), 'flour')
     near, _, _ = f.arm(1, (-1, 22, 15), 9, 9, [3, 2.6], 'dough'); D = rot('z', p['aimN']); g = lambda *v: near + D @ np.array(v, float)
     c.tube([g(-5, 0, 0), g(14, 0, 0)], [1.4, 1.1], 'fork'); c.hull(g(16, 0, 0), slab(2.4, 1, 3.6, .8), 'fork', R=D); [c.tube([g(17, 0, z), g(25, .6, z)], [.9, .6], 'fork') for z in (-3, 0, 3)]; c.blob(near, 3.9, 'dough')
+    if p['old']:                                                                                    # the crack goes from the twist down to the eye, and the tag hangs on the string
+        crack = ((14.4, 13, -8), (16, 9, -9.4), (15.6, 6.4, -7.4), (17, 2.4, -9.6), (16.4, -1, -8.4)); c.tube([h(v) for v in crack], [1.1, .9], 'fold')
+        c.tube([at((2, 40, 2)), at((4, 43, 14)), at((4, 40, 23))], [.7], 'fold'); c.hull(at((5, 33, 24)), slab(1, 7, 5, .8), 'tag', R=f.T @ rot('y', -30)); [c.hull(at((6, 35 - 5 * i, 24.4)), slab(.8, .8, 3.2, .3), 'fold', R=f.T @ rot('y', -30)) for i in (0, 1)]
     if p['glow'] > 0: [c.blob(at((22 * np.cos(i * 1.05 + 2 * p['glow']), 26 + 8 * np.sin(i * 2.1), 20 * np.sin(i * 1.05 + 2 * p['glow']))), 1 + .8 * p['glow'], 'flour') for i in range(8)]
     if p['sleep'] >= 0: sleepy(c, h((8, 22, 8)), p['sleep'])
-    return f.finish(MATS, near, g(25, 0, 0), far, ember=hexc('ffc890'))
+    return f.finish(MATS | OLD if p['old'] else MATS, near, g(25, 0, 0), far, ember=hexc('ffc890'))
 
 
 def frames(): return moves(REST, reach=24, top=44, low=12, step=11, jump=14, heavy=1.1)
