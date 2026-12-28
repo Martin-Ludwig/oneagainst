@@ -90,6 +90,9 @@ func (a *Act) join() {
 			boss.Skills, boss.own = nil, rule.Moves
 		}
 	}
+	for _, b := range append(a.World.places(), a.Areas...) {
+		b.mustBeInOrder()
+	}
 	areas := slices.Clone(a.World.Areas)
 	if a.World.ID != "" {
 		Worlds = append(Worlds, a.World)
