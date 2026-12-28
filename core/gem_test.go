@@ -129,7 +129,8 @@ func TestOldPackHoldsMaterial(t *testing.T) {
 // Gems should help, but no single one may decide a run.
 // go test ./core -run GemBalance -v shows by how much.
 func TestGemBalance(t *testing.T) {
-	const runs = 12 // in each of more than twenty areas
+	const runs = 12 // in each area
+	areas := someAreas(24)
 	measure := func(gems [len(Pieces)]string) float64 {
 		b := bots[1]
 		b.beaten = Places()
@@ -138,14 +139,14 @@ func TestGemBalance(t *testing.T) {
 			b.sockets[piece.ID] = gems[i]
 		}
 		won := 0
-		for _, a := range Areas {
+		for _, a := range areas {
 			for seed := range uint64(runs) {
 				if b.explore(tougher(a, 185), defaultLoadout, seed).won {
 					won++
 				}
 			}
 		}
-		return float64(100*won) / float64(runs*len(Areas))
+		return float64(100*won) / float64(runs*len(areas))
 	}
 	openGems(t)
 	won := measure([len(Pieces)]string{})

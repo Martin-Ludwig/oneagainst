@@ -107,7 +107,7 @@ def check(how=''):
     run('compile', 'go test -c -o /tmp/act/core.test ./core')
     names = subprocess.run('/tmp/act/core.test -test.list .', shell=True, cwd=f'{ROOT}/core', text=True, capture_output=True).stdout.split()
     quick = [n for n in names if n not in SLOW + LONG]
-    core = lambda part, some: (part, f'cd core && /tmp/act/core.test -test.run "^({"|".join(some)})$"')
+    core = lambda part, some: (part, f'cd core && GOGC=800 /tmp/act/core.test -test.run "^({"|".join(some)})$"')
     jobs = [core(f'core tests {i + 1} of 3', quick[i::3]) for i in range(3)]
     if fast: jobs += [core('fair', ['TestActIsFair'])]
     jobs += [('interface tests', 'CGO_ENABLED=0 go test .')]
@@ -195,7 +195,19 @@ def release(what):
     if not check('long'): sys.exit('nothing was published')
     trailer = sh('git log -1 --no-merges --format=%b').stdout
     trailer = '\n'.join(l for l in trailer.splitlines() if l.startswith(('Co-Authored-By', 'Claude-Session')))
-    for c in (f"git commit -qam '{what}, {v}' -m '{trailer}'", 'git push origin HEAD:dev', 'rm -rf /tmp/act/main && git worktree prune && git worktree add -q --detach /tmp/act/main origin/main',
+    sh(f"git commit -qam '{what}, {v}' -m '{trailer}'")
+    for _ in range(4):  # others push while the long check runs
+        if not sh('git push origin HEAD:dev').returncode: break
+        sh('git fetch origin dev main --tags')
+        if sh('git merge --no-edit origin/dev').returncode: sh('git merge --abort'); sys.exit('origin/dev has moved and does not merge by itself. Solve it, check fast, and push: only what is new needs a look')
+        if f'v{v}' in sh('git tag').stdout:
+            v = f"{v.split('.')[0]}.{int(v.split('.')[1]) + 1}.0"
+            open(f'{ROOT}/core/VERSION', 'w').write(v + '\n')
+            sh(f"git commit -qam '{what}, {v}' -m '{trailer}'")
+        print('origin/dev has moved, checking again')
+        if not check('fast'): sys.exit('nothing was published')
+    else: sys.exit('origin/dev moves faster than the check')
+    for c in ('rm -rf /tmp/act/main && git worktree prune && git worktree add -q --detach /tmp/act/main origin/main',
               f"cd /tmp/act/main && git merge --no-ff -q -m 'Release {v}' -m '{trailer}' {sh('git rev-parse HEAD').stdout.strip() and 'origin/dev'} && git push origin HEAD:main"):
         p = sh(c)
         if p.returncode: sys.exit(f'{c}\n{p.stdout}{p.stderr}')
