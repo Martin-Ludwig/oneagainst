@@ -416,7 +416,7 @@ def spread(s, y=256, x0=0, x1=640, plates=(), candles=(), bottom=338):
 
 def no_end():
     """A hall without an end, one single table, and nobody says a word."""
-    s = f32(place('longtable', rays=.4, show=lambda x, k: False)); big(s, tau('rest', 1), 118, 334, 3); big(s, riva('rest', 1), 46, 330, 3); s.glow(360, 110, 420, 220, 'fff0dc', .2); return done(f32(s))
+    s = f32(place('longtable', rays=.4, show=lambda x, k: False)); big(s, tau('rest', 1), 118, 334, 3); big(s, riva('rest', 1, partner.draw_feather), 46, 330, 3); s.glow(360, 110, 420, 220, 'fff0dc', .2); return done(f32(s))
 
 
 def folded_hands():
@@ -427,7 +427,7 @@ def folded_hands():
 
 def bolt_upright():
     """The one sits as straight as a candle, the other nods at everything that is said."""
-    s = hall(); big(s, friend('hush'), 312, 322, 2); big(s, friend('inspector'), 514, 326, 2); f32(s); spread(s, 266, plates=(306, 500), candles=(410,)); big(s, riva('rest', 1), 78, 334, 4); big(s, tau('rest', 1), 172, 338, 4); return done(f32(s))
+    s = hall(); big(s, friend('hush'), 312, 322, 2); big(s, friend('inspector'), 514, 326, 2); f32(s); spread(s, 266, plates=(306, 500), candles=(410,)); big(s, riva('rest', 1, partner.draw_feather), 78, 334, 4); big(s, tau('rest', 1), 172, 338, 4); return done(f32(s))
 
 
 def above_the_table():
@@ -512,14 +512,14 @@ def saltbox(c, x, z=0, full=True): c.hull((x, 25, z), drum(4, 5, 16, 4.4), 'enam
 
 def half_back():
     """Nobody sees her. She has the salt in her hand and pours half of it back."""
-    s = night_kitchen(); board(s, lambda c: (pot(c, 10), saltbox(c, -12))); f32(s); steam(s, (362, 176)); big(s, riva('rest', 1, handL=(18, 27, 6), handR=(-3, 16, 10), nod=-14), 196, 380, 5); f32(s); yy, xx = grid(); r = np.random.default_rng(2)
+    s = night_kitchen(); board(s, lambda c: (pot(c, 10), saltbox(c, -12))); f32(s); steam(s, (362, 176)); big(s, riva('rest', 1, partner.draw_feather, handL=(18, 27, 6), handR=(-3, 16, 10), nod=-14), 196, 380, 5); f32(s); yy, xx = grid(); r = np.random.default_rng(2)
     for i in range(46): t = r.uniform(); x, y = 278 + 4 * np.sin(t * 5) + r.uniform(-3, 3) * (1 + 2 * t), 246 + 28 * t; rect(s, int(x) // 2 * 2, int(y), int(x) // 2 * 2 + 3, int(y) + 3, 'ffffff')
     s.glow(330, 210, 360, 260, 'ffb868', .4); return done(f32(s))
 
 
 def tastes():
     """He tastes. And for the first time he does not say at once that it is good."""
-    s = kitchen(heaven(((0, '7cb0dc'), (.6, 'fce0c0'), (1, 'ffd090')), 4, .6).a, .1); t = tau('sit', nod=-14, handR=(12, 30, 9)); seat(s, t, 130, False); seat(s, riva('sit', nod=-4), 520, True); board(s, lambda c: (pot(c, 2), saltbox(c, 16, 2), bowl_(c, -16, crack=True))); f32(s); yy, xx = grid()
+    s = kitchen(heaven(((0, '7cb0dc'), (.6, 'fce0c0'), (1, 'ffd090')), 4, .6).a, .1); t = tau('sit', 1, hero.draw_towel, nod=-14, handR=(12, 30, 9)); seat(s, t, 130, False); seat(s, riva('sit', 1, partner.draw_feather, nod=-4), 520, True); board(s, lambda c: (pot(c, 2), saltbox(c, 16, 2), bowl_(c, -16, crack=True))); f32(s); yy, xx = grid()
     m = seg(xx, yy, (178, 268), (196, 252)) < 2.4; s.a[m] = hx('d8a868'); m = np.hypot((xx - 200) / 8, (yy - 250) / 5) < 1; s.a[m] = hx('e8b878'); m = np.hypot((xx - 200) / 5, (yy - 249) / 2.6) < 1; s.a[m] = hx('e08c3c'); f32(s); steam(s, (330, 180)); return done(f32(s))
 
 

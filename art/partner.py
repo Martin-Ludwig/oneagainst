@@ -284,9 +284,9 @@ BAND = {'band': (R('44307c', '7454b8', 'a484e0', 'dcc8fc'), .2, .1)}
 NIGHT = ROBE | BAND | {'terry': (R('8c84b4', 'bcb4d8', 'e4dcf4', 'fcf8ff', 'ffffff'), 0, .1), 'collar': (R('18747c', '34b0a8', '90ecd4', 'dcfcf0'), .1, .1), 'cord': (R('0c4450', '18747c', '34b0a8', '90ecd4'), .1, .1)}
 def draw_night(p): return rig.render(p | dict(vest=True, parcelled=True, robe=True, band=True, slippers=True), BUILD, NIGHT, dress)
 # At the table of everybody: the same jacket that he has, out of the same coat check, and her cape is a napkin until she takes it back.
-TABLE = PARCEL | BAND | {'suit': (R('241438', '3c2458', '5c3c80', '8460a8', 'b494d0'), .25, .05), 'pants': (R('1c1434', '302450', '4c3c74', '745c9c', 'a48cc4'), .1, .02), 'tie': (R('0c4450', '18747c', '34b0a8', '90ecd4'), .3, .1)}
-def draw_napkin(p, **kw): return rig.render(p | dict(court=True, napkin=True, parcelled=True, band=True) | kw, BUILD, TABLE, dress)
-def draw_dinner(p, **kw): return rig.render(p | dict(court=True, parcelled=True, band=True) | kw, BUILD, TABLE, dress)
+TABLE = PARCEL | BAND | {'slate_': (R('143028', '24483c', '346450', '5c8c70'), 0, .06), 'case_': (R('a4acd0', 'd4dcf0', 'f8fcff', 'ffffff'), 0, .1), 'suit': (R('241438', '3c2458', '5c3c80', '8460a8', 'b494d0'), .25, .05), 'pants': (R('1c1434', '302450', '4c3c74', '745c9c', 'a48cc4'), .1, .02), 'tie': (R('0c4450', '18747c', '34b0a8', '90ecd4'), .3, .1)}
+def draw_napkin(p, **kw): return rig.render(p | dict(court=True, napkin=True, parcelled=True, band=True, slated=True, feathered=True) | kw, BUILD, TABLE, dress)
+def draw_dinner(p, **kw): return rig.render(p | dict(court=True, parcelled=True, band=True, slated=True, feathered=True) | kw, BUILD, TABLE, dress)
 # From the three ships: first the cloth of the blackboard on her knee, then a corner of the pillow in her cape.
 SEWN = ROBE | BAND | {'slate_': (R('143028', '24483c', '346450', '5c8c70'), 0, .06), 'case_': (R('a4acd0', 'd4dcf0', 'f8fcff', 'ffffff'), 0, .1)}
 def draw_slate(p, **kw): return rig.render(p | dict(vest=True, parcelled=True, robe=True, band=True, slated=True) | kw, BUILD, SEWN, dress)

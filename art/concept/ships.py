@@ -101,6 +101,41 @@ def friends():
     import story_ships as S; line_up(f'{OUT}/23-freunde.png', [[(f'{n}, {w}', S.friend(n, k)) for n in S.QUIET] for k, w in ((False, 'quiet'), (True, 'loud'))], k=2, back=BACK, width=1700)
 
 
+# ---------------------------------------------------------------- a second in a fight
+
+def icon_(name, stage=0, r=23.5):
+    """The round picture of a skill, as the signs and pages show it."""
+    import skills; im = np.asarray(skills.paint(__import__('skillicons_ships').PAINT, name, stage).convert('RGB')).astype(np.float32) / 255; yy, xx = np.mgrid[0:48, 0:48] - 23.5; return np.dstack([im, np.hypot(xx, yy) < r]).astype(np.float32)
+def halo(s, i, col='ffd860'):
+    import even; x = even.CENTERS[i]; yy, xx = np.mgrid[0:s.h, 0:s.w]; d = np.maximum(np.abs(xx - x), np.abs(yy - 388)); s.a[(d > 51) & (d < 56)] = hx(col); s.glow(x, 388, 190, 190, col, .45)
+
+
+def scene_fight(place, foe, title, hp, ring=.5, extra=None, **kw): import sugar; s = sugar.fight(place, foe, title, hp, ring, extra=extra, **kw); s.a = s.a.astype(np.float32); return s
+
+
+def fights21():
+    def struck(s): yy, xx = np.mgrid[0:s.h, 0:s.w]; s.text('60', 420, 96, 'c8bcc8', 4, middle=True); s.a[(np.abs(yy - 112 + .18 * (xx - 420)) < 2.4) & (np.abs(xx - 420) < 30)] = hx('e84c70'); s.text('50', 486, 92, 'fff4dc', 5, middle=True)
+    def aims(s): halo(s, 2, 'ff8ca8')
+    sheet_of([scene_fight('emptydeck', of('lifering', 'hurt'), 'Life Ring', (120, .6, 90), .4, struck, him=tau('slash', 1)), scene_fight('lecture', of('dictionary', 'open', letter='L'), 'The Dictionary', (100, .7, 238), .6, lambda s: halo(s, 1)), scene_fight('lecture', of('pointer', 'aim'), 'The Pointer', (96, .5, 165), .5, aims)], '21-anzeigen')
+
+
+def moves_(m, k): f = __import__(m).frames()[k]; return f if isinstance(f, dict) else f[0]
+
+
+def fights22():
+    import story_ships as S
+    def down(s): r = np.random.default_rng(3); [s.sprite(*S.plume(int(r.integers(0, 12)) * 30, True), int(456 + r.uniform(-46, 46)), int(y), 2) for y in r.uniform(180, 288, 14)]
+    def ours(s): r = np.random.default_rng(5); [s.sprite(*S.plume(int(r.integers(0, 12)) * 30, True), int(150 + r.uniform(-60, 60)), int(y), 2) for y in r.uniform(170, 288, 14)]
+    sheet_of([scene_fight('corridor', of('thepillow', 'idle'), 'The Pillow', (100, 1., 330), .4), scene_fight('corridor', of('thepillow', 'hurt'), 'The Pillow', (90, .7, 230), .4, down, him=tau('final', 1)), scene_fight('corridor', of('thepillow', 'thin'), 'The Pillow', (74, .4, 130), .4, ours)], '22-anzeigen')
+
+
+def fights23():
+    import maitre
+    def sign(s): x, y = maitre.spot(moves_('maitre', 'idle')); s.paint(np.kron(icon_('concord_spoon'), np.ones((1, 1, 1), np.float32)), int(456 + 2 * x) - 24, int(290 - 2 * y) - 24)
+    def agree(s): halo(s, 1); import even; x = even.CENTERS[1]; [s.a.__setitem__((slice(318, 325), slice(x - 47 + 24 * i, x - 27 + 24 * i)), hx('ffd860' if i < 3 else '5c5670')) for i in range(4)]
+    sheet_of([scene_fight('concord', of('napkinring', 'shield'), 'Napkin Ring', (110, .8, 120), .4, agree), scene_fight('concord', of('maitre', 'idle', sign=2.), 'The Maitre', (96, .6, 210), .5, sign), scene_fight('longtable', of('thetoast', 'speak1'), 'The Toast', (90, .5, 175), .7), scene_fight('tablehead', of('hostess', 'lost'), 'Agreeable', (80, .33, 130), None)], '23-anzeigen')
+
+
 # ---------------------------------------------------------------- the skills
 
 ICONS = {21: (('deck_word', 0, 'Long Word'), ('deck_word', 1, 'second'), ('deck_word', 2, 'third'), ('deck_sun', 0, 'Sun Deck'), ('deck_footnote', 0, 'Footnote'), ('deck_strike', 0, 'Cross Out'), ('lecture_chalk', 0, 'Chalk Dust'), ('lecture_glasses', 0, 'Glasses On'), ('lecture_potato', 0, 'Half a Potato'), ('lecture_answer', 0, 'Right Answer')),
@@ -132,7 +167,7 @@ def map22(): import map_ships as m; side([m.corridor(True), m.corridor(False, 1)
 def map23(): import map_ships as m; side([m.concord(), m.concord(True)], '23-karte'); side([m.paint(True, 3)], '23-karte-danach')
 
 
-JOBS = dict(small21=small21, small22=small22, small23=small23, shapes21=shapes21, shapes22=shapes22, shapes23=shapes23, friends=friends, clothes22=clothes22, clothes23=clothes23, map21=map21, map22=map22, map23=map23, icons21=icons21, icons22=icons22, icons23=icons23, places21=places21, places22=places22, places23=places23, foes21=foes21, bosses21=bosses21, foes22=foes22, bosses22=bosses22, foes23=foes23, maitre=maitre, toasting=toasting, host=host)
+JOBS = dict(fights21=fights21, fights22=fights22, fights23=fights23, small21=small21, small22=small22, small23=small23, shapes21=shapes21, shapes22=shapes22, shapes23=shapes23, friends=friends, clothes22=clothes22, clothes23=clothes23, map21=map21, map22=map22, map23=map23, icons21=icons21, icons22=icons22, icons23=icons23, places21=places21, places22=places22, places23=places23, foes21=foes21, bosses21=bosses21, foes22=foes22, bosses22=bosses22, foes23=foes23, maitre=maitre, toasting=toasting, host=host)
 def one(n):
     if ':' in n: act, k = n.split(':'); still(int(act), k)
     else: JOBS[n]()
