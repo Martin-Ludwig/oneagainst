@@ -41,10 +41,13 @@ func (a actLook) join() {
 }
 
 // display is what the screen shows of a trick of core: the animation of the foe, the ending
-// of its other figure, and what is drawn on top of the fight.
+// of its other figure, and what is drawn below the fighters and on top of the fight. peace
+// means that nobody can lose HP, so nothing about HP and damage is shown.
 type display struct {
 	pose, form string
 	draw       func(h *hud, view *scene)
+	below      func(h *hud)
+	peace      bool
 }
 
 // signs find the one of a trick. Every trick has one, a test says which is missing.
@@ -71,6 +74,15 @@ func signsOf(r *core.Run) []display {
 		}
 	}
 	return all
+}
+
+// under draws what lies behind the fighters.
+func (h *hud) under(r *core.Run) {
+	for _, s := range signsOf(r) {
+		if s.below != nil {
+			s.below(h)
+		}
+	}
 }
 
 // tricks draws what the rules of the fight show.

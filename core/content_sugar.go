@@ -29,8 +29,8 @@ const (
 	stampOfLayer = 50 // percent less for them
 	lastLayer    = 50 // percent that its bar runs slower
 
-	bakeNeed   = 24
-	bakeTaste  = 5 // after so many the Baker tries it
+	BakeNeed   = 24
+	BakeTaste  = 5 // after so many the Baker tries it
 	bakeTastes = 2 * time.Second
 	bakeAhead  = 2  // so far in front he waits
 	bakeWaits  = 70 // percent that he is slower then

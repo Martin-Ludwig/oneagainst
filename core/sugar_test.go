@@ -318,7 +318,7 @@ func TestTheBakerWinsAgainstTheBasicAttack(t *testing.T) {
 	for i := 0; i < 20000 && r.Outcome == Fighting; i++ {
 		r.Update(Input{}, frame)
 	}
-	if r.Outcome != Won || c.Theirs != bakeNeed || c.Ours != 0 || r.Hero.Deeds.Hurt != 0 {
+	if r.Outcome != Won || c.Theirs != BakeNeed || c.Ours != 0 || r.Hero.Deeds.Hurt != 0 {
 		t.Fatalf("outcome %v, %d against %d", r.Outcome, c.Ours, c.Theirs)
 	}
 	if r.Hero.Deeds.Counts[betterKey] != 0 {
@@ -328,7 +328,7 @@ func TestTheBakerWinsAgainstTheBasicAttack(t *testing.T) {
 
 func TestATieIsOurs(t *testing.T) {
 	r, c := contest(t)
-	c.Ours, c.Theirs = bakeNeed-1, bakeNeed-1
+	c.Ours, c.Theirs = BakeNeed-1, BakeNeed-1
 	c.Struck(&Bout{Foe: &r.Enemy, Heroes: &r.Hero}, Blow{Move: &bakerSkills[0].Stages[0]})
 	blow(r, 0, 1, false)
 	if letPass(r, 2*frame); r.Outcome != Won || r.Hero.Deeds.Counts[betterKey] != 1 {

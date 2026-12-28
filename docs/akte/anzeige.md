@@ -24,6 +24,9 @@ func init() {
 ```
 
 - `pose` ist eine Animation, die läuft, solange der Boss weder zuschlägt noch getroffen wird. `form` ist eine Endung, die auf eine andere Figur zeigt (`foundry_mother` und `_sits`).
+- `draw` liegt über allem, `below` hinter den Figuren. `peace: true` heißt: Hier verliert niemand HP, dann fehlen HP und Schadenszahlen.
+- Zahlen, die auch die Regel kennt (Anzahl, Dauer), holst du aus `core`: Konstante dort groß schreiben, nie abschreiben.
+- Was nur einen Moment gilt (Karte liegt um, etwas fällt), siehst du auf den Bögen kaum. Dafür reicht, dass du den Fall im Code nennst.
 - Was der Spieler wissen muss, sieht er am Boss oder an der Stelle, wo es passiert, nicht als Text. Eine Zeit ist ein Balken oder Ring, eine Zahl höchstens zweistellig.
 - Frei sind: links und rechts oben neben der Pause, der Boden zwischen den beiden, die Luft über dem Boss bis y = 40. Tabu: die vier Knöpfe, die Uhr, die HP, das Gesicht der Figuren.
 - Farben und Kästen aus `hud.go` (`box`, `ink`, `hollow`, `gold`, `h.shine`, `pulse`). Alles auf gerade Pixel.

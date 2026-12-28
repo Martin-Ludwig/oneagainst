@@ -181,7 +181,7 @@ func (l *SeventhLayer) Edges() Edges {
 // and whoever has all of them first ends the fight, which is won either way.
 type BakingContest struct {
 	noTrick
-	Ours, Theirs int   // ingredients, up to bakeNeed
+	Ours, Theirs int   // ingredients, up to BakeNeed
 	Tasting      Pause // the Baker tries his cake and does nothing
 	done         bool
 }
@@ -208,7 +208,7 @@ func (c *BakingContest) Feel(b *Bout, m Blow) {
 		n++
 		b.Count(flawless)
 	}
-	c.Ours = min(c.Ours+n, bakeNeed)
+	c.Ours = min(c.Ours+n, BakeNeed)
 }
 
 func (c *BakingContest) Struck(b *Bout, m Blow) {
@@ -217,8 +217,8 @@ func (c *BakingContest) Struck(b *Bout, m Blow) {
 		n = 2
 	}
 	before := c.Theirs
-	c.Theirs = min(c.Theirs+n, bakeNeed)
-	if c.Theirs/bakeTaste > before/bakeTaste {
+	c.Theirs = min(c.Theirs+n, BakeNeed)
+	if c.Theirs/BakeTaste > before/BakeTaste {
 		c.Tasting = Pause(bakeTastes)
 		b.Empty()
 	}
@@ -229,9 +229,9 @@ func (c *BakingContest) Pass(b *Bout) bool {
 	switch {
 	case c.done:
 		return true
-	case c.Ours >= bakeNeed:
+	case c.Ours >= BakeNeed:
 		b.Count(betterKey)
-	case c.Theirs >= bakeNeed:
+	case c.Theirs >= BakeNeed:
 		b.Say(textIdEatYours)
 	default:
 		if c.ahead() {

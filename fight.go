@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"math"
+	"slices"
 	"strconv"
 	"time"
 
@@ -60,10 +61,12 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 		view.morning = approach(view.morning, r.Enemy.Morning(), 2.5, rl.GetFrameTime())
 		progress = view.morning
 	}
+	h.peace = slices.ContainsFunc(signsOf(r), func(s display) bool { return s.peace })
 	view.floor = func() {
 		h.stamped(r.Stamps)
 		towel(r.Enemy.Whistle)
 		h.mailed(r)
+		h.under(r)
 	}
 	view.gladly(r)
 	view.draw(hero, foe, progress)
@@ -378,7 +381,7 @@ func (h *hud) danger() {
 
 // health shows the HP between the flowers.
 func (h *hud) health(f *core.Fighter, x float32) {
-	if !f.Alive() || f.Safe { // nobody can lose any more
+	if !f.Alive() || f.Safe || h.peace { // nobody can lose any more
 		return
 	}
 	if f.Ends != nil {
@@ -407,7 +410,7 @@ func pop(age time.Duration) float32 {
 // move that hits several times come one after the other.
 func (h *hud) hits(f, by *core.Fighter, x, side float32) {
 	for _, hit := range f.Hits {
-		if hit.Age < 0 {
+		if hit.Age < 0 || h.peace && hit.HP <= 0 {
 			continue
 		}
 		age := float32(hit.Age) / float32(core.HitShown)
@@ -464,6 +467,7 @@ func (h *hud) verdict(f, foe *core.Fighter, x float32) {
 			say(core.TextMissed, l.Age, 178, 5, rl.White)
 		case l.Resisted:
 			say(core.TextResisted, l.Age, 122, 3, blue)
+		case h.peace:
 		case l.Blocked > 0 && l.Blocked >= l.Damage:
 			say(core.TextBlocked, l.Age, 178, 4, blue)
 		case l.Blocked > 0:
