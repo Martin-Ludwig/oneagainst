@@ -606,7 +606,7 @@ func (r *Run) cleared() {
 	p.ended(true)
 	if r.Area.Scoutable() {
 		r.Scouted = r.game.scout(r.Area)
-		for r.Area.FirstTin && !p.beaten(r.Area.ID) && r.Scouted < ScoutSteps {
+		for r.Area.FirstTin() && !p.beaten(r.Area.ID) && r.Scouted < ScoutSteps {
 			r.Scouted = r.game.scout(r.Area)
 		}
 	}

@@ -175,6 +175,7 @@ func TestBuilds(t *testing.T) {
 			continue
 		}
 		b := bots[*buildsBot]
+		b.level = *level
 		b.beaten = before(a)
 		of := choices(a)
 		builds := someBuilds(of, kinds, *buildsCount)

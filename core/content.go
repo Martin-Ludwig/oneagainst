@@ -414,9 +414,13 @@ var Gems = []Gem{
 
 // strengths are what the difficulties give the foes.
 var strengths = map[string]strength{
-	Easy:   {heavy: 30, heavyAtFirst: 30, power: 5, step: 1},
-	Normal: {heavy: 270, heavyAtFirst: 190, power: 22, step: 14},
+	Easy:   {heavy: 30, heavyAtFirst: 30, power: 5, step: 1, later: 1},
+	Normal: {heavy: 270, heavyAtFirst: 190, power: 22, step: 14, later: 2},
 }
+
+// laterAfter is the last area, counted from 0, before the foes start to keep up with what
+// the hero finds.
+const laterAfter = 9
 
 // How the player fights, compared with the data of the skills, in percent. Later sagas may
 // raise the pace.
@@ -988,7 +992,6 @@ type Area struct {
 	Opening   Scene       // before the first trip: who waits there and what the fight is about, maybe none
 	Midway    Midway      // a scene in the middle of a run, maybe none
 	Pulls     bool        // a current goes through the ring instead of the tides, see Pull
-	FirstTin  bool        // the first victory brings a tin at once, because there is only one run
 	Hails     []string    // what is said before the very first fight, by the foe who begins
 	Words     []string    // what is said before the first fight with the boss, one line for every press
 

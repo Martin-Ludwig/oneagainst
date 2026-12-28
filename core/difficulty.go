@@ -19,6 +19,7 @@ const parryKey = "parry"
 type strength struct {
 	heavy, heavyAtFirst int // for big moves, the second one in the first area
 	power, step         int // for everything, reached in steps from area to area
+	later               int // more for every area after laterAfter, because the hero finds better skills and gems
 }
 
 // weigh makes a new enemy as strong as the difficulty wants it. The first areas are gentle.
@@ -27,7 +28,8 @@ func (r *Run) weigh() {
 	if !ok {
 		return
 	}
-	e, i := &r.Enemy, slices.IndexFunc(Areas, func(a Area) bool { return a.ID == r.Area.ID })
+	at := func(id string) int { return slices.IndexFunc(Areas, func(a Area) bool { return a.ID == id }) }
+	e, i := &r.Enemy, at(r.Area.ID)
 	more := s.power
 	if e.Weight = s.heavy; i == 0 {
 		e.Weight = s.heavyAtFirst
@@ -35,6 +37,7 @@ func (r *Run) weigh() {
 	if i >= 0 {
 		more = min(i*s.step, s.power)
 	}
+	more += s.later * max(max(i, at(r.Area.After))-laterAfter, 0) // a finale comes after an area
 	e.Power += (e.Power*more + 50) / 100
 }
 

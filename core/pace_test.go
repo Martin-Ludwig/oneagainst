@@ -1,6 +1,8 @@
 package core
 
 import (
+	"encoding/json"
+	"flag"
 	"math/rand/v2"
 	"slices"
 	"testing"
@@ -14,6 +16,8 @@ type journey struct {
 	fighting   time.Duration
 	plain, dry int            // runs that brought nothing new, and the most of them in a row
 	visits     map[string]int // runs for each area
+	losses     map[string]int // of them lost
+	left       map[string]int // percent of HP at the end of them, all added up
 	skills     int            // found on the way
 	gold       int            // left at the end
 	common     int            // pieces that the smith raised
@@ -24,10 +28,67 @@ type journey struct {
 
 // stay is how a player came through one act.
 type stay struct {
-	runs   int // from the end of the act before to the victory in the finale
-	waited int // of them only for the rank that the act needs
-	rank   int // at the end
+	runs     int // from the end of the act before to the victory in the finale
+	waited   int // of them only for the rank that the act needs
+	rank     int // at the end
+	lost     int
+	fighting time.Duration
+	hp       int // percent left at the end of every run, 0 after a lost one
+	skills   int // found
+	gold     int // won and not spent on supplies
 }
+
+// tries equips what the player has found where it helps against a, as somebody who likes to
+// try things out would, and sets every gem that there is room for.
+func (b *bot) tries(p *Profile, a Area) {
+	score := func(l Loadout) (total int) {
+		for seed := range uint64(6) {
+			g := NewGame(Options{})
+			data, _ := json.Marshal(p)
+			_ = json.Unmarshal(data, &g.Profile)
+			g.Profile.mend()
+			g.rng = rand.New(rand.NewPCG(seed, 5))
+			g.Profile.Loadout, g.Profile.Supplies = l, a.Supplies
+			g.startRun(a)
+			r, player := g.Screen.(*Run), b.fresh(seed)
+			for range 60 * 1200 {
+				if r.Outcome != Fighting {
+					break
+				}
+				g.Update(player.press(r), frame)
+			}
+			total += r.Stage*100/a.Stages + 2*r.Hero.HP*100/r.Hero.MaxHP
+		}
+		return total
+	}
+	now := -1
+	for _, id := range slices.Clone(p.Skills) {
+		s := SkillByID(id)
+		if !p.canImprint(s) || slices.Contains(p.Looked, id) {
+			continue
+		}
+		p.Looked = append(p.Looked, id)
+		if now < 0 {
+			now = score(p.Loadout)
+		}
+		l := p.Loadout
+		l[PieceFor(s)] = id
+		if then := score(l); then > now {
+			now = then
+			p.imprint(s)
+		}
+	}
+	for i := range Pieces {
+		for _, gem := range p.gems() {
+			if scrap, raw := p.GemPrice(gem, i); p.GemIn(i) == nil && p.Scrap >= scrap && p.Raw[gem.ID] >= raw {
+				p.equipGem(gem, i)
+			}
+		}
+	}
+}
+
+// trace is called after every run, to look at single journeys.
+var trace func(r *Run, p *Profile)
 
 // journeyMost is where a player who is stuck gives up.
 const journeyMost = 150
@@ -41,7 +102,8 @@ func (b *bot) journey(seed uint64, asks, buys bool) journey {
 	g := NewGame(Options{})
 	g.rng = rand.New(rand.NewPCG(seed, 11))
 	p := &g.Profile
-	out := journey{visits: map[string]int{}}
+	p.Difficulty = b.level
+	out := journey{visits: map[string]int{}, losses: map[string]int{}, left: map[string]int{}}
 	owned, dry := len(p.Skills), 0
 	act, acts := stay{}, closings()
 	for len(out.acts) < len(acts) && out.runs < journeyMost {
@@ -56,10 +118,14 @@ func (b *bot) journey(seed uint64, asks, buys bool) journey {
 				act.waited++
 			}
 		}
+		had, knew := p.Gold, len(p.Skills)
 		if buys {
 			p.spend()
 		}
 		a := p.goal()
+		if b.grows {
+			b.tries(p, a)
+		}
 		if q := p.hosts(p.Here()); q != nil && !q.Done() && p.beaten(a.ID) && q.Quest().Area != "" && p.MayEnter(areaByID(q.Quest().Area)) {
 			a = areaByID(q.Quest().Area) // the aim says so
 		}
@@ -82,11 +148,19 @@ func (b *bot) journey(seed uint64, asks, buys bool) journey {
 			}
 			if !r.Between() && g.Screen == Screen(r) {
 				out.fighting += frame
+				act.fighting += frame
 			}
 			g.Update(player.press(r), frame)
 		}
 		out.runs++
+		act.lost += one(r.Outcome != Won)
+		act.hp += r.Hero.HP * 100 / r.Hero.MaxHP
+		if trace != nil {
+			trace(r, p)
+		}
 		out.visits[a.ID]++
+		out.losses[a.ID] += one(r.Outcome != Won)
+		out.left[a.ID] += r.Hero.HP * 100 / r.Hero.MaxHP
 		if r.Outcome != Won {
 			out.lost++
 		}
@@ -120,6 +194,8 @@ func (b *bot) journey(seed uint64, asks, buys bool) journey {
 			}
 		}
 		act.runs++
+		act.gold += p.Gold - had
+		act.skills += len(p.Skills) - knew
 		if s := p.sequel(); s != nil && p.ends(s) {
 			p.Seen = append(p.Seen, s.Home.Key)
 		}
@@ -218,6 +294,11 @@ func (p *Profile) errand(a Area) Area {
 	return a
 }
 
+var (
+	journeys = flag.Int("journeys", 40, "players of each kind for the pace")
+	level    = flag.String("level", Normal, "difficulty for the pace, Easy or Normal")
+)
+
 // How long the acts take and how often they bring something new:
 //
 //	go test ./core -run Pace -search -v
@@ -225,14 +306,16 @@ func TestPace(t *testing.T) {
 	if !*search {
 		t.Skip("only with -search")
 	}
-	const players = 40
+	players := *journeys
 	acts := closings()
 	for i := range 3 * len(bots) {
 		b, asks, buys := bots[i/3], i%3 > 0, i%3 > 1
+		b.level, b.grows, b.knows = *level, buys, true
 		t.Run(b.name+[]string{"", ", with quests", ", with quests and the smith"}[i%3], func(t *testing.T) {
 			t.Parallel()
 			var all journey
-			finished, visits, stays := 0, map[string]int{}, make([][]stay, len(acts))
+			finished, stays := 0, make([][]stay, len(acts))
+			visits, losses, left := map[string]int{}, map[string]int{}, map[string]int{}
 			for seed := range uint64(players) {
 				j := b.journey(seed, asks, buys)
 				if len(j.acts) == len(acts) {
@@ -253,25 +336,32 @@ func TestPace(t *testing.T) {
 				all.gifts += j.gifts
 				for id, n := range j.visits {
 					visits[id] += n
+					losses[id] += j.losses[id]
+					left[id] += j.left[id]
 				}
 			}
-			mean := func(n int) float64 { return float64(n) / players }
+			mean := func(n int) float64 { return float64(n) / float64(players) }
 			t.Logf("%d of %d finished, %.1f runs, %.1f lost, %.0f min of fights, %.1f skills found, %.0f gold left",
-				finished, players, mean(all.runs), mean(all.lost), all.fighting.Minutes()/players, mean(all.skills), mean(all.gold))
+				finished, players, mean(all.runs), mean(all.lost), all.fighting.Minutes()/float64(players), mean(all.skills), mean(all.gold))
 			t.Logf("%.1f pieces raised", mean(all.common))
 			t.Logf("%.1f nights with %.1f supplies found", mean(all.nights), mean(all.gifts))
 			t.Logf("%.1f runs without anything new, at most %d in a row", mean(all.plain), all.dry)
 			for i, all := range stays {
 				runs, waited, most, rank := 0, 0, 0, 0
+				var sum stay
 				for _, s := range all {
+					sum.lost, sum.hp, sum.skills, sum.gold = sum.lost+s.lost, sum.hp+s.hp, sum.skills+s.skills, sum.gold+s.gold
+					sum.fighting += s.fighting
 					runs, waited, most, rank = runs+s.runs, waited+s.waited, max(most, s.waited), rank+s.rank
 				}
 				n := float64(max(len(all), 1))
-				t.Logf("%-12s %d finished, %.1f runs, %.1f of them for the rank, at most %d, rank %.1f at the end",
-					acts[i].name, len(all), float64(runs)/n, float64(waited)/n, most, float64(rank)/n)
+				t.Logf("%-15s %2d finished, %4.1f runs, %.1f of them for the rank, at most %d, rank %4.1f at the end, %4.1f lost, %4.1f min, %2.0f%% HP left, %4.1f skills, %5.0f gold",
+					acts[i].name, len(all), float64(runs)/n, float64(waited)/n, most, float64(rank)/n,
+					float64(sum.lost)/n, sum.fighting.Minutes()/n, float64(sum.hp)/float64(max(runs, 1)), float64(sum.skills)/n, float64(sum.gold)/n)
 			}
 			for _, a := range Places() {
-				t.Logf("%-14s %4.1f runs", a.Place, mean(visits[a.ID]))
+				t.Logf("%-20s %4.1f runs, %2.0f%% lost, %2d%% HP left", a.Place, mean(visits[a.ID]),
+					float64(100*losses[a.ID])/float64(max(visits[a.ID], 1)), left[a.ID]/max(visits[a.ID], 1))
 			}
 		})
 	}
