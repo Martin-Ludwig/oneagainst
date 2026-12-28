@@ -99,6 +99,16 @@ func (g *Game) nightfall(then func()) {
 		then()
 		return
 	}
+	if raid := g.raided(); raid != nil {
+		g.showRaid(raid, false, func() { g.sleep(then) })
+		return
+	}
+	g.sleep(then)
+}
+
+// sleep shows the evening and the morning after it.
+func (g *Game) sleep(then func()) {
+	p := &g.Profile
 	found := 1 + g.rng.IntN(p.Day.Spent/2+1)
 	basket := textFoundSupply
 	if found > 1 {

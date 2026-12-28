@@ -76,6 +76,8 @@ func draw(g *core.Game, view *scene, h *hud) {
 		h.lesson(g, s, view)
 	case *core.Roam:
 		h.roaming(g, s, view)
+	case *core.Siege:
+		h.siege(g, s, view)
 	case *core.Rush:
 		h.rush(g, s, view)
 	case *core.Arena:
