@@ -116,6 +116,7 @@ Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, e
 | 98 | Die Uhr des Basis-Angriffs ist drückbar, per Tippen und mit A: beendet am goldenen Ende den laufenden Zug früh. Tau und Riva wechseln sich beim Basis-Angriff nach jeder Kombo ab (`pair.go`, `core/effect.go`, `core/fighter.go`, `core/bar.go`, `core/buttons.go`, `core/run.go`, `clock.go`) | Projekt, `claude/project-thread-mpvd4s` | fertig 27.12.2026, 0.91.0 |
 | 99 | Jede gesprochene Zeile aller Akte lesen und in normales gesprochenes Englisch bringen, dazu das Stimmenblatt (`core/content*.go`, `docs/stimmen.md`; Achtung, Spoiler: Martin nichts davon verraten). | Projekt, `claude/project-thread-xhndel` | fertig 27.12.2026, 0.91.2 |
 | 100 | Code-Review von allem seit 0.51.1: Speichern und Laden, Tempo des Helden, frühes Beenden, Basis-Angriff im Wechsel, danach die Regeln der Akte und das Zeichnen. Nur kleine Änderungen, Fehler mit Test (`core/`, `store_*.go`, `input_*.go`, `clock.go`, `pair.go`, `web/`) | Projekt, `claude/project-thread-uj3ffm` | belegt 28.12.2026 |
+| 101 | Story der Akte 1 bis 16 für die Veröffentlichung verfeinern: Gründe für jeden Kampf, Folgen danach, Seeds und Auflösungen, Widersprüche, flache Stellen, Entwicklung von Tau und Riva (nur Texte in `core/content*.go`; Achtung, Spoiler: Martin nichts davon verraten) | Projekt, `claude/project-thread-mqzo5b` | belegt 28.12.2026 |
 
 Höchstens zwei Gebiete gleichzeitig. Aufgabe 1 zuerst, denn jedes weitere Gebiet macht den Start sonst schwerer.
 
