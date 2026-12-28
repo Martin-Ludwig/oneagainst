@@ -41,4 +41,4 @@ def baker(pose='rest', table=None, S=1.06, flip=False, room=40):
         else: c.blob(f(9, 10.6, 26), f(6, 3.4, 5), 'dough')
         if pose == 'pour': a = f(18, 45, 20); c.hull(a, drum(5.4 * S, 4.4 * S, 14, 4 * S), 'mintp', R=rot('z', 74)); c.tube([a + f(-6, 1, 0), f(-1, 38, 25), f(-10, 28, 26), f(-12, 18, 26)], [1.6 * S, 1.2 * S], 'milk')
     if prop == 'taste': a = f(6, 49, 21); c.tube([a + f(5, -5, 1), a + f(-3, 1.4, 0)], [1 * S], 'bench'); c.blob(a + f(-4.4, 2, 0), f(2.8, 2, 2.2), 'dough')
-    im = c.finish(MATS, front=1)[0]; return (im[:, ::-1], im.shape[1] - c.ox, c.h - c.oy) if flip else (im, c.ox, c.h - c.oy)
+    im = c.finish(MATS, front=1)[0]; c.oy -= 10 * table; return (im[:, ::-1], im.shape[1] - c.ox, c.h - c.oy) if flip else (im, c.ox, c.h - c.oy)

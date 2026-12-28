@@ -1,10 +1,12 @@
-"""The Seventh Layer: a leaning tower of seven layers. All of it is sorry, and only the lowest one has nothing to be sorry for."""
+"""The Seventh Layer: a leaning tower of seven layers. All of it is sorry, and only the lowest one has nothing to be sorry for.
+
+asleep: on the market square it is still a cake for everybody, without a face and without hands."""
 from sugarloaf import *
 
 W, H, OX, OY = SIZE = (208, 178, 106, 12)
 MATS = SUGAR
 STEP, R0 = 14.4, 33.
-REST = BASE | dict(lean=0, la=(-40, 40), lb=(38, 36), n=7, sag=0., bend=0., cut=0., fork=60., held=1., bubbles=1.)
+REST = BASE | dict(lean=0, la=(-40, 40), lb=(38, 36), n=7, sag=0., bend=0., cut=0., fork=60., held=1., bubbles=1., asleep=0.)
 #        side        icing on it   from the top, the first one has the candle
 LAYERS = (('soapy', 'icing'), ('stale', 'soapy'), ('sponge', 'icing'), ('soapy', 'lilac'), ('stale', 'icing'), ('soapy', 'mintp'), ('sponge', 'creamp'))
 
@@ -21,7 +23,7 @@ def draw(p):
         c.hull(m + D @ np.array([0, half - 1.2, 0]), drum(1.7, r + 1.3, 28, r + .4), top, R=D); g_ = np.random.default_rng(j + 3)
         for i, a in enumerate(np.arange(-3, 4) * .46 + .1 * j): c.tube([at(a, half - 1.4, 1.0), at(a, half - 2.4 - (3.8 if i % 2 else 1.2), 1.0)], [3.6, 2.8], top, new=False)          # a few large drops
         if j == 0: [c.blob(at(a, half + .8, 1.02), 2.6, 'grape' if i % 2 else 'honey') for i, a in enumerate(np.arange(-3, 4) * .42)]                                              # berries, and it still smells of butter
-    h, D = mid(n - 1), turn(n - 1); r = rad(n - 1); face_ = lambda x, y: h + D @ np.array([x, y - 1.2, r + 2.2]); sorry(c, lambda x, y: face_(x, y + 1.6), 6.2, p['eyes']); v = p['mouth']
+    h, D = mid(n - 1), turn(n - 1); r = rad(n - 1); face_ = lambda x, y: h + D @ np.array([x, y - 1.2, r + 2.2 - 60 * (p['asleep'] > .5)]); sorry(c, lambda x, y: face_(x, y + 1.6), 6.2, p['eyes']); v = p['mouth']
     for x in range(-2, 3): c.mark(face_(x, -4.4 + (1 if abs(x) < 2 else 0) * (-1 if p['eyes'] == 'glad' else 1)), INK, 10); v > .3 and abs(x) < 2 and c.mark(face_(x, -5.4), INK, 10)
     for q in (-1, 1): [c.mark(face_(q * (6.2 + k) , 5.6 + .9 * k * -1 + (p['eyes'] == 'fierce') * 0), INK, 10) for k in (0, 1, 2)]                                                    # its brows are always sorry
     # what sticks to the three layers that have a rule: a wave, a stamp, a bow. They sit on the side, so that the face stays free
@@ -39,6 +41,7 @@ def draw(p):
         for i in range(5):
             t = (p['phase'] + i * .37) % 1; j = i % (n - 1) + 1; b = mid(min(j, n - 1)) + T @ np.array([(rad(j) + 7 + 5 * np.sin(i * 2.1)) * (1 if i % 2 else -1), -3 + 13 * t, 5]); c.blob(b, 1.6 + 1.5 * ((i * .61) % 1), 'soapy')
     k = mid(min(max(n - 2, 0), 4)); sh = lambda s_: tuple(np.linalg.solve(T, k + T @ np.array([s_ * rad(min(max(n - 2, 0), 4)) * .92, 0, 6]) - f.o)); dy = -(7 - n) * 5.4
+    if p['asleep'] > .5: return f.finish(MATS, top, top, top)
     A = mitten(c, g, (p['la'][0], max(p['la'][1] + dy + 10, 12), 17), sh(-1), (-3, -5, 3), (2.4, 2.1), 'wood', 'glove', T); B = mitten(c, g, (p['lb'][0], max(p['lb'][1] + dy + 10, 12), 15), sh(1), (3, -5, 3), (2.4, 2.1), 'wood', 'glove', T)
     tip = A
     if p['held'] > .5:                                                        # the server for the big slice

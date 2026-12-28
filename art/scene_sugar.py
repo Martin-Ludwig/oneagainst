@@ -238,7 +238,7 @@ low.PLACES |= {
     'shouting': ('ecd4c4', 'dcd8ec', '4c4064', 'd0c4cc', [(horn, 48, .92, 1), (board, 132, .60, 0), (lamp, 206, .44, 1), (board, 548, .50, 1), (horn, 640, .70, 2), (board, 706, .94, 2), (tub, 330, .36, 3)]),
     'shelves': ('d8d0c8', 'c8d0d8', '3c3450', 'c4c0c8', [(prizes, 60, .86, 1), (flour, 176, .50, 1), (cakes, 560, .56, 1), (prizes, 684, .92, 2), (flour, 420, .36, 2)]),
     'ovens': ('d8a888', 'c89c84', '3c2434', 'd0a890', [(shovel, 40, .90, 1), (cakes, 164, .54, 2), (flour, 560, .50, 1), (shovel, 690, .88, 2), (prizes, 316, .34, 1)]),
-    'baking': ('ecdccc', 'e0e4e8', '4c4464', 'd4c8cc', [(bigfork, 42, .92, 1), (feast, 168, .52, 1), (bigfork, 262, .40, 2), (feast, 566, .56, 2), (bigfork, 672, .86, 3), (tub, 470, .38, 1)]),
+    'baking': ('ecdccc', 'e0e4e8', '4c4464', 'd4c8cc', [(bigfork, 30, .56, 1), (feast, 168, .52, 1), (bigfork, 262, .40, 2), (feast, 566, .56, 2), (bigfork, 672, .86, 3), (tub, 470, .38, 1)]),
 }
 
 
