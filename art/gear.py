@@ -39,6 +39,8 @@ GEMS = {'amber': ramp('7a3208', 'c8641a', 'ffa437', 'ffd070', 'fff3c4'), 'ruby':
         'spinel': ramp('28104c', '5c2488', '9844c0', 'b868dc', 'e0a4f4'),
         'linarite': ramp('08103c', '101c78', '1c38bc', '3c68e4', '8cb4fc'),
         'peridot': ramp('24400c', '4c7c14', '88b824', 'c4e858', 'f8ffb8'), 'ametrine': ramp('30144c', '5c2c94', '9058cc', 'c498f0', 'f4e4ff'), 'howlite': ramp('747088', 'aca8b8', 'dcdae0', 'f8f8f8', 'ffffff'), 'zircon': ramp('54405c', 'a08494', 'e0bc9c', 'f8dcb0', 'fff4d8'),
+        'pyrite': ramp('4c3818', '8c6c28', 'd0a83c', 'f4dc7c', 'fffcd8'), 'calcite': ramp('8c5c34', 'd09c5c', 'f4cc90', 'fcecc4', 'ffffff'), 'celestine': ramp('4c6c94', '84a8cc', 'b4d4ec', 'dcf0fc', 'ffffff'),
+        'talc': ramp('5c746c', '94b0a0', 'c4d8c4', 'e4f0e0', 'fcfff8'), 'sodalite': ramp('101c4c', '20347c', '3450a4', '6c84c8', 'f4f4fc'),
         'none': ramp('1c1626', '282036', '342a46', '443858', '5a4c70')}
 GEMS = {k: v for k, v in GEMS.items() if k != 'none'} | acts.merged('GEMS') | {'none': GEMS['none']}
 MATS = dict(champion.MATS, groove=(ramp('2c3454', '4c5a80', '7484a8'), .2), silver=(ramp('3c3a54', '6a6a8a', 'a4a6c0', 'd8dae6', 'ffffff'), .6),

@@ -41,6 +41,12 @@ def merged(name):
     return {k: v for m in modules() for k, v in value(m, name, {}).items()}
 
 
+def built(keys):
+    """Those of the keys that the game knows by now. The artist is ahead of the builders, and nobody shall find later acts in the files."""
+    text = ''.join(open(f, encoding='utf-8').read() for f in glob.glob(f'{HERE}/../core/content*.go') + [f'{HERE}/../core/skills.json']).lower()
+    return [k for k in keys if not k or f'"{k}"' in text or f'"{k.rsplit("_", 1)[0]}"' in text]
+
+
 def big(frames):
     return {a: [p | dict(big=1.) for p in ps] for a, ps in frames.items()}
 
