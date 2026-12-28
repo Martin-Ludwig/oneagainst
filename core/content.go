@@ -471,7 +471,7 @@ var statusRules = [statusCount]statusRule{
 	Veil:   {key: "veil", buff: true, clock: shared, lasts: 6 * time.Second, most: 1, amount: 50}, // percent on the next hit
 	Decoy:  {key: "decoy", buff: true, clock: forever, most: 3},                                   // each takes one move
 	Thorns: {key: "thorns", buff: true, clock: timed, most: 8, amount: 3},                         // HP for who hits it
-	Ally:   {key: "ally", buff: true, clock: own, lasts: 10 * time.Second, most: 3, tick: 3, every: 2 * time.Second, amount: 7},
+	Ally:   {key: "ally", buff: true, clock: own, lasts: 10 * time.Second, most: 3, tick: 4, every: 2 * time.Second, amount: 7},
 }
 
 // firstEffects are known from the start. The others are taught by the bosses, see
@@ -609,7 +609,7 @@ type sleeper struct {
 
 // sleepers are those skills. All others wait until everything is known.
 var sleepers = map[string]sleeper{
-	"basic_poison": {[]Status{Slow}, "Give the foe 3 Poison."},
+	"basic_poison": {[]Status{Slow}, "Give the foe 4 Poison."},
 	"basic_heavy":  {[]Status{Cracked}, "One huge blow for 30."},
 	"fire_sear":    {[]Status{Burn}, "Heal 18."},
 	"fire_sunfall": {[]Status{Burn}, "Call down a small sun for 42 damage."},
@@ -631,12 +631,12 @@ var sleepers = map[string]sleeper{
 
 	"illusion_shard":  {[]Status{Decoy}, "One quick throw."},
 	"illusion_tea":    {[]Status{Decoy}, "Heal 19."},
-	"illusion_door":   {[]Status{Blind}, "Hit for 18 and crack the armor."},
+	"illusion_door":   {[]Status{Blind}, "Hit for 21 and crack the armor."},
 	"illusion_mirage": {[]Status{Decoy}, "Hit for 24."},
 
 	"mesmer_whip":   {[]Status{Hex}, "Three lashes."},
-	"mesmer_fright": {[]Status{Weak}, "Hit for 19, or for 43 during a big move."},
-	"mesmer_calm":   {[]Status{Slow}, "Hit for 17 and remove a buff."},
+	"mesmer_fright": {[]Status{Weak}, "Hit for 16, or for 40 during a big move."},
+	"mesmer_calm":   {[]Status{Slow}, "Hit for 20 and remove a buff."},
 
 	"forest_sap":   {[]Status{Regen}, "Heal 20."},
 	"forest_bloom": {[]Status{Regen}, "Heal 22."},
@@ -645,7 +645,7 @@ var sleepers = map[string]sleeper{
 
 	"earth_slide": {[]Status{Slow}, "Three rocks hit for 9 each."},
 
-	"frost_breath": {[]Status{Weak}, "Hit for 17 and slow for 4 seconds."},
+	"frost_breath": {[]Status{Weak}, "Hit for 21 and slow for 4 seconds."},
 
 	"storm_rain": {[]Status{Regen}, "Heal 18, or 24 if finished early."},
 	"storm_eye":  {[]Status{Haste}, "Hit for 20."},

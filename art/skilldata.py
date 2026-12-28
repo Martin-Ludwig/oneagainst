@@ -67,11 +67,11 @@ TUNE = {
     ('wild_shell', 'stages', 0, 'energy'): -3,
     ('fire_ash', 'cooldown'): 13,
     ('ritual_ward', 'cooldown'): 11,
-    ('basic_breather', 'cooldown'): 15,
+    ('basic_breather', 'cooldown'): 13,
     # And paying with HP was worth less.
-    ('ritual_pact', 'stages', 0, 'effects', 0, 'amount'): 3,
+    ('ritual_pact', 'stages', 0, 'effects', 0, 'amount'): 2,
     ('ritual_pact', 'stages', 0, 'effects', 2, 'amount'): 2,
-    ('ritual_pact', 'text'): 'Lose 3 HP to gain 5 energy and 2 Rage.',
+    ('ritual_pact', 'text'): 'Lose 2 HP to gain 5 energy and 2 Rage.',
 }
 
 
