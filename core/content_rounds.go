@@ -243,6 +243,7 @@ var (
 		{Key: "oven_shelf", Lines: []string{
 			"Riva: So he's been baking with it?",
 			"Ship: The Claimant kept it as a fee. It has stood on a shelf since, first on the left.",
+			"Emil: I dusted it, but I never dared to light it. Sorry.",
 			"Riva: So nobody's baked with it at all.",
 		}},
 		{Key: "bakers", Lines: []string{
@@ -330,7 +331,7 @@ var (
 			"Tau: Really fine?",
 			"Old Oven: Yes.",
 		}},
-		{Key: "sled", Lines: []string{"Baker: We visit him every Sunday.", "Other baker: Every second Sunday, and he likes mine."}},
+		{Key: "sled", Lines: []string{"Baker: One of us visits him every Sunday.", "Other baker: We take turns, and he likes my Sundays better."}},
 		{Key: "case1", Lines: []string{"Case 1, one oven.", "Returned to somebody else."}},
 	}}
 	echoHome = Scene{Key: "echo_home", After: "crystal", Slides: []Slide{

@@ -122,7 +122,7 @@ const (
 	textReallyDelete  = "Really delete?"
 	textKept          = "%s saved"
 	textDeleted       = "%s deleted"
-	textRenamed       = "Its name is %s now"
+	textRenamed       = "Renamed to %s"
 	textIsOn          = "This loadout is equipped"
 	textHooks         = "Save your skills under one name"
 	textTakenOut      = "%s taken out"
@@ -173,7 +173,7 @@ const (
 
 	// Other worlds and the hosts there.
 	textNeedFinale  = "Not before %s"
-	textNeedQuest   = "%s needs a favour"
+	textNeedQuest   = "%s needs your help"
 	textHostWaits   = "%s has something for you"
 	textHostWants   = "%s: %d of %d %s"
 	TextFork        = "The road splits"
@@ -181,10 +181,10 @@ const (
 	TextStronger    = "Stronger foe, more loot"
 	textPickRoad    = "Left or right"
 	TextHealth      = "Health %d of %d"
-	textLunch       = "Lunch, a level"
+	textLunch       = "One level at once"
 	textScrapParcel = "%d scrap if you win"
-	textTip         = "Scout's tip if you win"
-	TextMoreToCome  = "The way goes on in the next update"
+	textTip         = "A scout's tip if you win"
+	TextMoreToCome  = "More comes in the next update"
 	textFly         = "Fly"
 	textOtherWorld  = "Other world"
 	TextFavours     = "Favours"
@@ -372,44 +372,44 @@ const (
 // is beaten. Those without one wait for a later act, and the first act has none.
 var Gems = []Gem{
 	{Set: setByID("basic"), Stone: "Amber", Talk: "The fly comes free.", Text: "%d energy", Effect: Effect{Do: doGainEnergy, Amount: 1}},
-	{Set: setByID("fire"), Stone: "Ruby", Talk: "Still warm from the shelf.", Text: "%d burn", Effect: Effect{Do: doApply, Status: Burn, Amount: 1, To: byFoe}},
+	{Set: setByID("fire"), Stone: "Ruby", Talk: "Still warm from the shelf.", Text: "%d Burn", Effect: Effect{Do: doApply, Status: Burn, Amount: 1, To: byFoe}},
 	{Set: setByID("wild"), Stone: "Tiger's Eye", Talk: "It blinked.", Text: "Bleed for %d seconds", Effect: Effect{Do: doApply, Status: Bleed, Amount: 3, To: byFoe}},
-	{Set: setByID("ritual"), Quest: "thieves", Price: 3, Stone: "Moonstone", Talk: "The dead pay with these.", Text: "%d shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 1, To: bySelf}},
+	{Set: setByID("ritual"), Quest: "thieves", Price: 3, Stone: "Moonstone", Talk: "The dead pay with these.", Text: "%d Shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 1, To: bySelf}},
 	{Set: setByID("clockwork"), Stone: "Sapphire", Talk: "Hold it close, it ticks.", Text: "Haste for %d seconds", Effect: Effect{Do: doApply, Status: Haste, Amount: 2, To: bySelf}},
-	{Set: setByID("neon"), Stone: "Opal", Talk: "Every colour except the one you came for.", Text: "%d Cracked", Effect: Effect{Do: doApply, Status: Cracked, Amount: 1, To: byFoe}},
+	{Set: setByID("neon"), Stone: "Opal", Talk: "It has every colour but the one you want.", Text: "%d Cracked", Effect: Effect{Do: doApply, Status: Cracked, Amount: 1, To: byFoe}},
 	{Set: setByID("shadow"), Stone: "Onyx", Talk: "Drop it at night and you'll never find it.", Text: "Veil for your next hit", Effect: Effect{Do: doApply, Status: Veil, Amount: 1, To: bySelf}},
-	{Set: setByID("illusion"), Stone: "Desert Glass", Talk: "Cheap sand, melted at great expense.", Text: "Regen for %d second", Effect: Effect{Do: doApply, Status: Regen, Amount: 1, To: bySelf}},
-	{Set: setByID("mesmer"), Stone: "Amethyst", Talk: "Loudest colour the opera allows.", Text: "Steal %d energy", Effect: Effect{Do: doDrainEnergy, Amount: 1}},
-	{Set: setByID("forest"), Stone: "Moss Agate", Talk: "One pebble, garden included.", Text: "%d poison", Effect: Effect{Do: doApply, Status: Poison, Amount: 1, To: byFoe}},
+	{Set: setByID("illusion"), Stone: "Desert Glass", Talk: "It's cheap sand, melted at great expense.", Text: "Regen for %d second", Effect: Effect{Do: doApply, Status: Regen, Amount: 1, To: bySelf}},
+	{Set: setByID("mesmer"), Stone: "Amethyst", Talk: "It's the loudest colour the opera allows.", Text: "Steal %d energy", Effect: Effect{Do: doDrainEnergy, Amount: 1}},
+	{Set: setByID("forest"), Stone: "Moss Agate", Talk: "There's a whole garden in this pebble.", Text: "%d Poison", Effect: Effect{Do: doApply, Status: Poison, Amount: 1, To: byFoe}},
 	{Set: setByID("earth"), Stone: "Flint", Talk: "It sparks when you are late.", Text: "Weak for %d seconds", Effect: Effect{Do: doApply, Status: Weak, Amount: 2, To: byFoe}},
 	{Set: setByID("frost"), Stone: "Aquamarine", Talk: "Hide it from the Admiral.", Text: "Slow for %d seconds", Effect: Effect{Do: doApply, Status: Slow, Amount: 2, To: byFoe}},
-	{Set: setByID("storm"), Stone: "Topaz", Talk: "Hums before rain, sold with an umbrella.", Text: "%d rage", Effect: Effect{Do: doApply, Status: Rage, Amount: 1, To: bySelf}},
-	{Set: setByID("square"), Stone: "Chalk", Talk: "Draws one line, so make it count.", Text: "%d damage", Effect: Effect{Do: doDamage, Amount: 3}},
-	{Set: setByID("alley"), Stone: "Carnelian", Talk: "Last red one in stock.", Text: "%d Rage", Effect: Effect{Do: doApply, Status: Rage, Amount: 1, To: bySelf}},
-	{Set: setByID("office"), Stone: "Slate", Talk: "Every mistake wipes off.", Text: "Shake off %d debuffs", Effect: Effect{Do: doCleanse, Amount: 1}},
-	{Set: setByID("parcel"), Stone: "Selenite", Talk: "The moon tipped me with it.", Text: "%d shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 2, To: bySelf}},
-	{Set: setByID("mail"), Stone: "Lapis", Talk: "Looks twice the price at night.", Text: "%d Cracked", Effect: Effect{Do: doApply, Status: Cracked, Amount: 1, To: byFoe}},
+	{Set: setByID("storm"), Stone: "Topaz", Talk: "It hums whenever it is about to rain.", Text: "%d Rage", Effect: Effect{Do: doApply, Status: Rage, Amount: 1, To: bySelf}},
+	{Set: setByID("square"), Stone: "Chalk", Talk: "It only draws one line, so aim well.", Text: "%d damage", Effect: Effect{Do: doDamage, Amount: 3}},
+	{Set: setByID("alley"), Stone: "Carnelian", Talk: "It's my last red one.", Text: "%d Rage", Effect: Effect{Do: doApply, Status: Rage, Amount: 1, To: bySelf}},
+	{Set: setByID("office"), Stone: "Slate", Talk: "Every mistake wipes right off it.", Text: "Shake off %d debuffs", Effect: Effect{Do: doCleanse, Amount: 1}},
+	{Set: setByID("parcel"), Stone: "Selenite", Talk: "The moon tipped me with it.", Text: "%d Shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 2, To: bySelf}},
+	{Set: setByID("mail"), Stone: "Lapis", Talk: "It looks twice as expensive at night.", Text: "%d Cracked", Effect: Effect{Do: doApply, Status: Cracked, Amount: 1, To: byFoe}},
 	{Set: setByID("freight"), Stone: "Pearl", Talk: "The oyster drove a hard bargain.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
-	{Set: setByID("doors"), Stone: "Rock Crystal", Talk: "Like ice, but it keeps in stock.", Text: "Slow for %d seconds", Effect: Effect{Do: doApply, Status: Slow, Amount: 2, To: byFoe}},
-	{Set: setByID("noses"), Stone: "Coral", Talk: "Same colour as a very good nose.", Text: "%d rage", Effect: Effect{Do: doApply, Status: Rage, Amount: 1, To: bySelf}},
-	{Set: setByID("july"), Stone: "Citrine", Talk: "There's a bit of July in this one.", Text: "%d burn", Effect: Effect{Do: doApply, Status: Burn, Amount: 1, To: byFoe}},
-	{Set: setByID("kitchen"), Stone: "Sunstone", Talk: "Stored next to an oven for years.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
-	{Set: setByID("crystal"), Stone: "Agate", Talk: "Hold it to your ear, no hurry, I'm open.", Text: "Haste for %d seconds", Effect: Effect{Do: doApply, Status: Haste, Amount: 2, To: bySelf}},
-	{Set: setByID("shore"), Stone: "Milk Quartz", Talk: "Milk white, please don't put it in tea.", Text: "Regen for %d second", Effect: Effect{Do: doApply, Status: Regen, Amount: 1, To: bySelf}},
-	{Set: setByID("paint"), Stone: "Tanzanite", Talk: "Blue today, ask again tomorrow.", Text: "%d shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 2, To: bySelf}},
-	{Set: setByID("picnic"), Stone: "Garnet", Talk: "Not jam, I lost a tooth on it.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
+	{Set: setByID("doors"), Stone: "Rock Crystal", Talk: "It's like ice, but it never melts.", Text: "Slow for %d seconds", Effect: Effect{Do: doApply, Status: Slow, Amount: 2, To: byFoe}},
+	{Set: setByID("noses"), Stone: "Coral", Talk: "It's the same colour as a very good nose.", Text: "%d Rage", Effect: Effect{Do: doApply, Status: Rage, Amount: 1, To: bySelf}},
+	{Set: setByID("july"), Stone: "Citrine", Talk: "There's a bit of July in this one.", Text: "%d Burn", Effect: Effect{Do: doApply, Status: Burn, Amount: 1, To: byFoe}},
+	{Set: setByID("kitchen"), Stone: "Sunstone", Talk: "It lay next to an oven for years.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
+	{Set: setByID("crystal"), Stone: "Agate", Talk: "Hold it to your ear and say hello.", Text: "Haste for %d seconds", Effect: Effect{Do: doApply, Status: Haste, Amount: 2, To: bySelf}},
+	{Set: setByID("shore"), Stone: "Milk Quartz", Talk: "Please don't put it in your tea.", Text: "Regen for %d second", Effect: Effect{Do: doApply, Status: Regen, Amount: 1, To: bySelf}},
+	{Set: setByID("paint"), Stone: "Tanzanite", Talk: "It's blue today. Ask again tomorrow.", Text: "%d Shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 2, To: bySelf}},
+	{Set: setByID("picnic"), Stone: "Garnet", Talk: "It's not jam, I lost a tooth on it.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
 	{Set: setByID("fair"), Stone: "Rose Quartz", Talk: "Praise it and it blushes.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
-	{Set: setByID("jokes"), Stone: "Jasper", Talk: "Look long enough, it's got a face.", Text: "%d energy", Effect: Effect{Do: doGainEnergy, Amount: 1}},
-	{Set: setByID("house"), Stone: "Fluorite", Talk: "Hold it up and you'll see further.", Text: "%d shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 2, To: bySelf}},
-	{Set: setByID("post"), Stone: "Malachite", Talk: "Count the rings, that's how long I had it.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
-	{Set: setByID("waiting"), Stone: "Jade", Talk: "Everybody touches it, nobody buys it.", Text: "%d shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 2, To: bySelf}},
-	{Set: setByID("lane"), Stone: "Turquoise", Talk: "I sell it tomorrow, so today it's cheap.", Text: "%d energy", Effect: Effect{Do: doGainEnergy, Amount: 1}},
-	{Set: setByID("noon"), Stone: "Larimar", Talk: "Blue as noon was.", Text: "Regen for %d second", Effect: Effect{Do: doApply, Status: Regen, Amount: 1, To: bySelf}},
-	{Set: setByID("supper"), Stone: "Spinel", Talk: "Last drop of a very good evening.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
-	{Set: setByID("shelf"), Stone: "Linarite", Talk: "Copper blue, from a very old family.", Text: "%d energy", Effect: Effect{Do: doGainEnergy, Amount: 1}},
-	{Set: setByID("plot"), Stone: "Peridot", Talk: "Grown on the side nobody mows.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
-	{Set: setByID("hedge"), Stone: "Ametrine", Talk: "Two colours for the price of one.", Text: "%d shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 2, To: bySelf}},
-	{Set: setByID("hall"), Stone: "Howlite", Talk: "Goes with everything, that one.", Text: "Regen for %d second", Effect: Effect{Do: doApply, Status: Regen, Amount: 1, To: bySelf}},
+	{Set: setByID("jokes"), Stone: "Jasper", Talk: "If you look long enough, it's got a face.", Text: "%d energy", Effect: Effect{Do: doGainEnergy, Amount: 1}},
+	{Set: setByID("house"), Stone: "Fluorite", Talk: "Hold it up and you'll see further.", Text: "%d Shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 2, To: bySelf}},
+	{Set: setByID("post"), Stone: "Malachite", Talk: "The rings show how long I've had it.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
+	{Set: setByID("waiting"), Stone: "Jade", Talk: "Everybody touches it, nobody buys it.", Text: "%d Shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 2, To: bySelf}},
+	{Set: setByID("lane"), Stone: "Turquoise", Talk: "It was more expensive yesterday.", Text: "%d energy", Effect: Effect{Do: doGainEnergy, Amount: 1}},
+	{Set: setByID("noon"), Stone: "Larimar", Talk: "It's as blue as the sky at noon.", Text: "Regen for %d second", Effect: Effect{Do: doApply, Status: Regen, Amount: 1, To: bySelf}},
+	{Set: setByID("supper"), Stone: "Spinel", Talk: "It's the last drop of a very good evening.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
+	{Set: setByID("shelf"), Stone: "Linarite", Talk: "It comes from a very old family.", Text: "%d energy", Effect: Effect{Do: doGainEnergy, Amount: 1}},
+	{Set: setByID("plot"), Stone: "Peridot", Talk: "It grew on the side that nobody mows.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
+	{Set: setByID("hedge"), Stone: "Ametrine", Talk: "Two colours for the price of one.", Text: "%d Shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 2, To: bySelf}},
+	{Set: setByID("hall"), Stone: "Howlite", Talk: "That one goes with everything.", Text: "Regen for %d second", Effect: Effect{Do: doApply, Status: Regen, Amount: 1, To: bySelf}},
 }
 
 // strengths are what the difficulties give the foes.
@@ -538,7 +538,7 @@ var guideFights = []guideText{
 	{"ring", "Ring", "It fills while your move loads, and the move lands when it is full."},
 	{Key: termEarly},
 	{"parry", "Parry", "A perfect finish while the foe loads a big move takes most of its damage away."},
-	{"tooearly", "Too early", "A skill pressed before the marked end replaces the skill that loads, and the clock has one try per move."},
+	{"tooearly", "Too early", "A skill that you press too early replaces the one that loads. The clock has one try per move."},
 	{"health", "Health", "Each of the ten flowers is a tenth of your HP."},
 	{"basic", "Basic attack", "It goes on by itself, gives energy with every hit and waits while a skill loads."},
 	{Key: termEnergy},
@@ -560,15 +560,15 @@ var guideFights = []guideText{
 // guideTravel explain everything around the fights.
 var guideTravel = []guideText{
 	{"trip", "Trip", "You keep the gold and the experience of a trip only if you beat the boss."},
-	{"rank", "Rank", "Trips you win and quests bring experience, and new ranks open new places."},
+	{"rank", "Rank", "Quests and the trips that you win bring experience, and new ranks open new places."},
 	{"gold", "Gold", "It pays for supplies, for scouts and for better equipment."},
-	{"supplies", "Supplies", "A trip into any area but the first one costs some."},
+	{"supplies", "Supplies", "Every trip costs some, except into the first area."},
 	{"day", "Day and night", fmt.Sprintf("A day ends after %d trips or a lost one, and in the morning you find some supplies.", TripsPerDay)},
 	{"gear", "Equipment", "Each of the five pieces holds one skill and helps you a little."},
 	{"scouts", "Scouts", fmt.Sprintf("%d boss fights or hired scouts in an area bring a lunch tin.", ScoutSteps)},
 	{"tins", "Lunch tins", fmt.Sprintf("Each one holds %d skills, %d scrap and a shard.", skillsPerPack, scrapPerPack)},
 	{"scrap", "Scrap", fmt.Sprintf("It puts new skills into your equipment, and %d scrap parts make one.", PartsPerScrap)},
-	{"shards", "Shards", "You need one to equip a great skill."},
+	{"shards", "Shards", "The strongest skills take one the first time you equip them."},
 	{"trader", "Trader", "Sells supplies and scrap, and buys the scrap you can spare."},
 	{"quests", "Quests", "The people of the village ask for help and pay for it."},
 	{"smith", "Smith", "Makes your equipment better for gold and scrap."},
@@ -582,12 +582,12 @@ var (
 	guideDuo     = guideText{"duo", "Duo", "Weapon and jewelry are his, gloves and armor are hers."}
 	guideNights  = guideText{"nights", "Special trips", "Some areas change from trip to trip once their boss is beaten."}
 	guideFavours = guideText{"favours", "Favours", "Every quest pays one, and the trader in Highbough takes them instead of gold."}
-	guideLoud    = guideText{"loud", "Loud moves", "A perfect, an interruption, a big move that hits and a follow-up that is used."}
+	guideLoud    = guideText{"loud", "Loud moves", "Perfect moves, interruptions, big hits and used follow-ups are loud."}
 	guideTides   = guideText{"tides", "Tides", "At high tide all bars load faster, and at low tide big moves hit harder."}
 	guideStamps  = guideText{"stamps", "Stamped rules", "A rule on the floor holds for both until you finish a costly move early."}
 	guideRing    = guideText{"helpers", "Helpers at the ring", "Skills that land and perfect moves fill the sign beside you, and a full sign calls your helper."}
 	guideHooks   = guideText{"hooks", "Loadouts", "A hook in the ship holds the skills of all pieces under one name."}
-	guideForks   = guideText{"forks", "Forks", "A drifted road has a stronger foe and more loot."}
+	guideForks   = guideText{"forks", "Forks", "One of the two roads has a stronger foe and more loot."}
 	guideGems    = guideText{"gems", "Gems", fmt.Sprintf("%d shards of a kind make a gem, which adds a small effect to a piece of equipment.", CutPrice)}
 )
 
@@ -616,10 +616,10 @@ var sleepers = map[string]sleeper{
 	"wild_shell":   {[]Status{Thorns}, "Shield 16."},
 	"ritual_bell":  {[]Status{Ally}, "One slow toll."},
 	"ritual_meal":  {[]Status{Ally}, "Heal 20."},
-	"ritual_ward":  {[]Status{Weak}, "Hit for 10 and Shield 16."},
+	"ritual_ward":  {[]Status{Weak}, "Hit for 10 and gain Shield 16."},
 	"clock_rewind": {[]Status{Haste}, "Heal 14 and cut cooldowns by 4 seconds."},
 	"clock_shell":  {[]Status{Thorns}, "Shield 16."},
-	"neon_rail":    {[]Status{Cracked}, "Hit for 28, or for 38 if you hold 10 energy."},
+	"neon_rail":    {[]Status{Cracked}, "Hit for 28, or 38 if you hold 10 energy."},
 	"neon_glitch":  {[]Status{Decoy}, "Hit for 21."},
 
 	"shadow_dagger": {[]Status{Blind}, "Two quick cuts."},
@@ -627,7 +627,7 @@ var sleepers = map[string]sleeper{
 
 	"illusion_shard":  {[]Status{Decoy}, "One quick throw."},
 	"illusion_tea":    {[]Status{Decoy}, "Heal 19."},
-	"illusion_door":   {[]Status{Blind}, "Hit for 18 and crack the armour."},
+	"illusion_door":   {[]Status{Blind}, "Hit for 18 and crack the armor."},
 	"illusion_mirage": {[]Status{Decoy}, "Hit for 24."},
 
 	"mesmer_whip":   {[]Status{Hex}, "Three lashes."},
@@ -679,7 +679,7 @@ const (
 
 // scoutLines are what a scout says about the first lunch tin from an area.
 var scoutLines = map[string]string{
-	"basic":     "It smells of grass and a little of cheese.",
+	"basic":     "It smells of grass and a little cheese.",
 	"fire":      "The lid was still warm.",
 	"wild":      "An ape wanted to trade for it.",
 	"ritual":    "Somebody down there said thank you.",
@@ -2047,8 +2047,9 @@ var caseVisits = slices.Concat([]Scene{
 		}},
 		{Key: "plan", Lines: []string{
 			"Tau: On the plan it says that the champion of the Claimant is Another. That's you.",
+			"Riva: Yes. You asked me why I didn't fight you that day.",
 			"Riva: I was supposed to win this world for the Claimant. I had the letter in my pocket for a week.",
-			"Riva: And then I lowered my sword instead.",
+			"Riva: And then I stood in front of you, and I lowered my sword instead.",
 			"Tau: For the hoppers?",
 			"Riva: For the hoppers too.",
 		}},
@@ -2560,7 +2561,8 @@ var (
 			"Ship: I can fly, if nobody leans on the left side. Seven parts are still missing.",
 			"Tau: And Case 400?",
 			"Ship: It has no winner, so it is not over.",
-			"Riva: Fine. I'll get my bowl.",
+			"Tau: Why didn't you fight me that day?",
+			"Riva: I'll tell you, but not tonight. First I'll get my bowl.",
 		}}, {Key: "notice"},
 	})}
 	// unmasking is a part of the ending. Whoever had seen that before it was new sees it

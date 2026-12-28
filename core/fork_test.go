@@ -207,7 +207,7 @@ func TestForkWaits(t *testing.T) {
 }
 
 func TestNoForksInARush(t *testing.T) {
-	r := &Run{Area: forked(), rush: &Rush{}}
+	r := &Run{Area: forked(), venture: &Rush{}}
 	for _, a := range allAreas {
 		at := a.Forks.Before
 		if len(at) > 0 && (slices.Max(at) >= a.Stages || slices.Contains(at, a.Stages/2) || !slices.IsSorted(at) || slices.Contains(a.Forks.Names[:], "")) {
