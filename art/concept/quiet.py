@@ -3,7 +3,7 @@ import tracks
 from tracks import *
 
 K_ = 'inside'
-SETS = {'29': 'skillicons_inside'}
+SETS = {'29': 'skillicons_inside', '30': 'skillicons_slice'}
 
 
 def sets(act, which, name, extra=()): K = __import__(SETS[act]); sugar.round_icons(K.OWN, [(i, n, t) for i, n, t in SKILLS if i.split('_')[0] in which], f'{OUT}/{name}.png')
@@ -118,9 +118,21 @@ def small29():
     small([], [], [(S.prop(B.mat_, 1)[0], 'a mat with a worn edge', 2), (cut_out(nose, (18, 18, 142, 200)), 'a cold nose in the gap', 1), (m(60, 40, duck), 'the doorstop', 3)], 'kleines-2')
 
 
-ACTS = {'30': [foes30, nibs30, shapes30, places30],
+CAKES = [('cakebridge_knife', 0, 'Cake Knife'), ('cakebridge_knife', 1, 'Next Slice'), ('cakebridge_knife', 2, 'Last One'), ('cakebridge_slice', 0, 'Last Slice'), ('cakebridge_icing', 0, 'Icing'), ('cakebridge_rail', 0, 'Sugar Railing'), ('cakebridge_plate', 0, 'cakebridge_plate'), ('cakebridge_wedding', 0, 'cakebridge_wedding')]
+def icons30(): SKILLS.extend(CAKES); sets('30', ('cakebridge',), 'skills')
+def map30(): import map_quietside as m; world(('quietside', 'quietside_1', 'quietside_4'), m.paint, tuple(((True, i), f'quietside_{i}, act {29 + i}') for i in (1, 2, 3, 4)))
+
+
+def small30():
+    import story_slice as S
+    def note(s): S.rect(s, 20, 20, 120, 84, '4c3c5c'); S.rect(s, 23, 23, 117, 81, 'fff4d8'); S.rect(s, 69, 23, 71, 81, 'd4bc98'); S.rect(s, 23, 51, 117, 53, 'd4bc98'); [S.rect(s, 32, y, x, y + 3, '6c6880') for y, x in ((32, 104), (41, 96), (62, 108), (71, 74))]
+    def plate(empty): return lambda s: (S.rect(s, 20, 110, 220, 126, '8c84b8'), S.rect(s, 20, 112, 220, 124, 'fcfaff'), S.slice_on(s, 90, 112, 1.) if not empty else [s.a.__setitem__(np.hypot((S.grid()[1] // 2 * 2 - 90) / a, (S.grid()[0] // 2 * 2 - y) / b) < 1, hx(c)) for y, a, b, c in ((109, 50, 12, '5c6498'), (108, 47, 10, 'dce4f8'), (107, 36, 6.4, 'b4bce0'), (106, 8, 1.6, 'ffffff'))], S.rect(s, 150, 60, 212, 100, '4c3458'), S.rect(s, 153, 63, 209, 97, 'e8dcc0'), [S.rect(s, 160, y, x, y + 3, '9c8ca0') for y, x in ((71, 200), (80, 192), (89, 197))], S.rect(s, 178, 100, 184, 112, '6c4c5c'))
+    small([('cakebridge', 'Cakebridge')], [('unakite', 'Unakite')], [(cut_out(note, (18, 18, 122, 86)), 'Folded note', 2), (cut_out(plate(False), (18, 30, 222, 128)), 'A plate on the railing', 1), (cut_out(plate(True), (18, 30, 222, 128)), 'after Nibs', 1)], 'kleines')
+
+
+ACTS = {'30': [foes30, nibs30, shapes30, places30, icons30, map30, small30],
     '29': [galley29, small29, foes29, chair29, doll29, dog29, aunt29, shapes29, fenna, places29, rule29, bosses29, icons29, map29, asleep29]}
-STILLS = {'29': 'story_inside'}
+STILLS = {'29': 'story_inside', '30': 'story_slice'}
 JOBS = {f.__name__: f for q in ACTS.values() for f in q}
 for a_, m_ in STILLS.items(): JOBS |= scenes(m_, a_)
 
