@@ -58,6 +58,8 @@ const (
 	textChooseFrom    = "Choose what to pour"
 	textChooseInto    = "Choose what to pour it into"
 	textPours         = "%s. %s"
+	textPourRests     = " Once every %.0f seconds."
+	TextLent          = "Its follow-up is in %s"
 	textPoured        = "%s now goes with %s"
 	textTookOut       = "Both skills are as before"
 	textMouldEmpty    = "The mould is empty"
@@ -150,7 +152,7 @@ var yardAreas = []Area{
 			{"follow", counted(followedKey, 20, "Use up 20 follow-ups")},
 			{"noheal", winWithoutHealing()},
 			{"perfects", perfectsInARow(9)},
-			{"time", winWithin(22 * time.Second)},
+			{"time", winWithin(65 * time.Second)},
 		}},
 	{Set: setByID("cooling"), After: "pattern",
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Right Side", "Left Side"}, Line: "Night Watch: Sorry, it's dark on the left. I've only got one lamp."},

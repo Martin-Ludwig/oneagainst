@@ -8,7 +8,7 @@ Der Ordner des Akts, `/mnt/project-files/akte/<NR>/`:
 
 | Datei | Inhalt | Von |
 |---|---|---|
-| `akt.go` | alles, was Daten sind: Welt, Gebiete, Szenen, Bitten, Challenges, Texte, ein `Act{…}` am Ende. Vorlage: `core/content_even.go` | Game Designer |
+| `akt.go` | alles, was Daten sind: Welt, Gebiete, Szenen, Bitten, Challenges, Texte, ein `Act{…}` am Ende. Wer in einem Fund (`Finds`) spricht und kein Boss ist, steht in `Voices`. Ein Boss mit Titel ist `beatBoss("The Baker")`, einer mit Namen `beatNamed("Miss Beige")`, dann steht kein „the“ davor. Vorlage: `core/content_even.go` | Game Designer |
 | `skills.json` | nur neue `sets` und `skills`, Format wie `docs/skills/skills.json` | Game Designer |
 | `auftrag.md` | höchstens zwei Seiten: Regeln der Bosse als Zustände mit Zahlen, je 3 bis 6 Testfälle, Zielwerte, Bilderliste mit Namen und Posen | Game Designer |
 | Texte | `/mnt/project-files/story/akt-<NR>-texte.md`, gelesen nach `docs/text-qa.md` | Schreiber |
@@ -28,7 +28,7 @@ Alles auf dem eigenen Branch, von frischem `origin/dev`. Aufgabe in `docs/aufgab
 | 2 Regeln | Sonnet, eigener Agent | `A brief O regeln` | seine Tests grün |
 | 3 Bilder | Haiku, eigener Agent, gleichzeitig mit 2 | `A brief O bilder` | `go test .` grün |
 | 4 Anzeige | Sonnet, eigener Agent, nach 2 und 3 | `A brief O anzeige` | Bögen aus `A shots` stimmen |
-| 5 Balance | Skript, Sonnet nur wenn nötig | `A fair`, dann `A fair tune` und `A power` | alles PASS |
+| 5 Balance | Skript, Sonnet nur wenn nötig | `A fair`, dann `A fair tune` und `A power`. Welche Zahlen man ohne Rückfrage ändern darf, steht in `/mnt/project-files/akte/ZAHLEN.md` | alles PASS, erst nach Schritt 2 gemessen |
 | 6 Wortlaut | Skript | `A words O <Welt oder Gebiet>` | „every line is from the text file“ |
 | 7 Abnahme | Opus, eigener Agent | `A brief O abnahme` | keine offenen Punkte |
 | 8 Prüfen | Skript | `A check` | „all good“ |

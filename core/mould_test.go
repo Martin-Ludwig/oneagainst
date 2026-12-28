@@ -5,6 +5,7 @@ import (
 	"math/rand/v2"
 	"runtime"
 	"slices"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -66,7 +67,7 @@ func TestPouring(t *testing.T) {
 	if h.Chains[a].Skill.Stages[0].Follow != nil {
 		t.Error("the source still leaves something behind")
 	}
-	if got := h.Chains[b].Skill.Stages[0].Follow; got == nil || got.Text != from.Stages[0].Follow.Text {
+	if got := h.Chains[b].Skill.Stages[0].Follow; got == nil || !strings.HasPrefix(got.Text, from.Stages[0].Follow.Text) {
 		t.Error("the target leaves", got)
 	}
 	h.land(b, foe, false)
@@ -95,6 +96,35 @@ func TestPouring(t *testing.T) {
 	h = p.hero(l)
 	if h.Chains[a].Skill.Stages[0].Follow == nil || h.Chains[b].Skill.Stages[0].Follow.Text != into.Stages[0].Follow.Text {
 		t.Error("the two are not as before")
+	}
+}
+
+// TestKickInBellToll is the pair that a player finds first: what both skills say changes with
+// the mould, and is as before once it is empty.
+func TestKickInBellToll(t *testing.T) {
+	p := upTo("")
+	p.Skills = append(p.Skills, "basic_kick", "slag_toll")
+	kick, toll := SkillByID("basic_kick"), SkillByID("slag_toll")
+	follow := func(s *Skill) string {
+		if f := p.View(s).Stages[0].Follow; f != nil {
+			return f.Text
+		}
+		return ""
+	}
+	kicks, tolls := follow(kick), follow(toll)
+	if kicks == "" || kicks == tolls {
+		t.Fatalf("Kick leaves %q and Bell Toll %q", kicks, tolls)
+	}
+	p.Mould = Mould{kick.ID, toll.ID}
+	if p.mendMould(); p.Mould.From == "" {
+		t.Fatal("Bell Toll does not take it")
+	}
+	if a, b := follow(kick), follow(toll); a != "" || !strings.HasPrefix(b, kicks+" Once every") {
+		t.Errorf("poured, Kick leaves %q and Bell Toll %q", a, b)
+	}
+	p.Mould = Mould{}
+	if a, b := follow(kick), follow(toll); a != kicks || b != tolls {
+		t.Errorf("taken out, Kick leaves %q and Bell Toll %q", a, b)
 	}
 }
 

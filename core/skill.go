@@ -74,6 +74,7 @@ type Move struct {
 	// its own, and From is the skill that it was taken from.
 	Pours time.Duration `json:"-"`
 	From  *Skill        `json:"-"`
+	Lent  *Skill        `json:"-"` // the one that has the follow-up of this move instead
 
 	Skill *Skill `json:"-"`
 	Stage int    `json:"-"`

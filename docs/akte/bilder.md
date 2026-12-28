@@ -10,12 +10,12 @@ Die Bilder sind schon gezeichnet. Du bringst sie ins Spiel, du malst nichts um. 
 5. Für ein Gebiet als Muster: `grep -n "plot := scenery" -A35 world.go`. Für Figuren: `grep -n '"topiary"' *.go`.
 
 ## Bau
-1. Skripte und fertige Orte des Zeichners sind schon da. Fehlt ein Ort: `git checkout origin/<branch> -- assets/<ort>_*.png stands_<ort>.go`.
+1. Skripte und fertige Orte des Zeichners sind schon da. Fehlt ein Ort (er kann beim Zeichner anders heißen, siehe `notizen.md`): `git checkout origin/<branch> -- assets/<ort>_*.png stands_<ort>.go`.
 2. `art/act_<name>.py` ausfüllen.
-3. Nur das Neue malen lassen, nie alles (das ändert fremde Bilder): `python3 art/build.py <Figuren>`, `python3 art/scene_<…>.py <Orte>`, `python3 art/story.py <Szenen>`, `python3 art/town.py <Orte>`, `python3 art/map.py <Welt>`, `python3 art/skills.py`, `python3 art/tin.py`, `python3 art/gear.py`, `python3 art/ship.py`, `python3 art/chart.py`, danach `gofmt -w *.go`.
+3. Nur das Neue malen lassen, nie alles (das ändert fremde Bilder): `python3 art/build.py <Figuren>`, `python3 art/scene_<…>.py <Orte>`, `python3 art/story.py <Szenen>`, `python3 art/town.py <Orte>`, `python3 art/map.py <Welt>`, `python3 art/skills.py docs/skills/skills.json /tmp/act/skills` (danach `skills.png` nach `assets/` und `icons.go` in den Hauptordner), `python3 art/tin.py`, `python3 art/gear.py`, `python3 art/ship.py`, `python3 art/chart.py`, danach `gofmt -w *.go`.
 4. `git status --short assets` ansehen: Ein geändertes Bild, das nicht zum Akt gehört und kein Sammelblatt ist, mit `git checkout` zurückholen.
 5. Was die Notizen „noch nicht in gear.py“ nennen (Steine, Funde), kommt nach `art/act_<name>.py` (`GEMS`, `PARTS`), nicht in die gemeinsamen Skripte. Andenken: `SOUVENIRS` in `art/act_<name>.py`, Platz in `hangs`, Schlüssel in `Souvenirs` des Akts, dann `python3 art/galley.py`. Ansehen, dass es niemanden und nichts verdeckt.
-6. `look_<name>.go` ausfüllen: weitere Himmel eines Orts (`<ort>_<name>_far`) in `fars`, ein `scenery` je Gebiet und schwerem Weg, ein `look` je Figur, `rings` für breite Bosse, `over` und `life` für eine neue Welt.
+6. `look_<name>.go` ausfüllen: weitere Himmel eines Orts (`<ort>_<name>_far`) in `fars`, ein `scenery` je Gebiet und schwerem Weg, ein `look` je Figur, `rings` für breite Bosse, `icons` für Züge der Bosse, die das Bild eines passenden Skills bekommen, `over` und `life` für eine neue Welt.
 
 ## Fertig
 `CGO_ENABLED=0 go test .` und `GOOS=js GOARCH=wasm go vet .` sind sauber. Die Tests sagen genau, welches Bild fehlt. Nie `go test ./core` ganz, es rechnet lange.

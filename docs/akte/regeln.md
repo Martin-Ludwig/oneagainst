@@ -31,6 +31,7 @@ Du baust die Regeln der Bosse und Orte aus `<ORDNER>/auftrag.md` in Go, mit Test
 - Ob der große Zug des Gegners pariert wurde, steht in `m.Parried`. Sein Schaden ist dann schon gemindert.
 - Was für den Rest des Laufs gilt, gehört in den Trick des Ortes (`Area.Trick`), er sieht jeden Gegner. Was mit dem nächsten Gegner neu beginnt, setzt er in `Begin` zurück.
 - Skills der Helden erreichst du mit `b.Skill(i)`, i von 1 bis 4: `Free` macht den nächsten Einsatz kostenlos, `Rests` sperrt ihn, bis du ihn wieder freigibst.
+- Ein Gebiet, das nur erzählt wird: `Area.Told` (HP fallen nie unter 1, beim zweiten Mal gibt es nichts, zählt für nichts). Gegner in fester Reihenfolge: `Area.InOrder`, dann genau `Stages-1` Gegner und keine Gäste, Gabelungen und `Hails`. Beides in `core/tale.go`.
 - Die Regel endet auch dann sauber, wenn der Boss mitten darin fällt oder unterbrochen wird.
 
 ## Tests
@@ -38,6 +39,6 @@ Du baust die Regeln der Bosse und Orte aus `<ORDNER>/auftrag.md` in Go, mit Test
 - Benutze `ring`, `press` und `letPass` aus `core/trick_test.go`. Prüfe Verhalten, nicht nur Felder.
 
 ## Fertig
-`gofmt -l core`, `go vet ./core` und `go test ./core -run '<deine Tests>|Keys|Trick'` sind sauber. Danach einmal `python3 tools/act.py fair`. Nie das ganze `go test ./core`, es rechnet über zehn Minuten: das macht am Ende die Leitung.
+`gofmt -l core`, `go vet ./core` und `go test ./core -run '<deine Tests>|Keys|Trick'` sind sauber. Danach einmal `python3 tools/act.py fair`, vorher zählt es nicht: manche Bosse sind nur mit ihrer Regel gerecht. Nie das ganze `go test ./core`, es rechnet über zehn Minuten: das macht am Ende die Leitung.
 
 Antworte in höchstens zehn Zeilen: welche Typen und Felder die Anzeige zeigen muss, was `fair` sagt, was im Auftrag unklar war. Baust du eine Zeile des Auftrags nicht oder anders, steht das als Erstes da. Hängst du zweimal am selben Fehler oder fehlt ein Haken in `Trick`: hör auf und sag genau das.

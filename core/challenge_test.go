@@ -434,3 +434,16 @@ func TestLaterWorldsDoNotCount(t *testing.T) {
 		t.Error("a later world changes what counts for the first one")
 	}
 }
+
+func TestOnlyATitleHasAnArticle(t *testing.T) {
+	for goal, want := range map[string]string{
+		beatBoss("The Baker").Text:    "Beat the Baker",
+		beatBoss("Lich").Text:         "Beat the Lich",
+		beatNamed("Miss Beige").Text:  "Beat Miss Beige",
+		beatNamed("Ada, aged 7").Text: "Beat Ada",
+	} {
+		if goal != want {
+			t.Errorf("%q, want %q", goal, want)
+		}
+	}
+}

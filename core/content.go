@@ -991,6 +991,8 @@ type Area struct {
 	Midway    Midway         // a scene in the middle of a run, maybe none
 	Trick     func() Trick   // the rule of the place, which holds in all of its fights, maybe none
 	Also      []func() Trick // more of them, such as one that comes back from an earlier act
+	InOrder   bool           // its foes come in the order of the list, see tale.go
+	Told      bool           // it is only told by somebody, see tale.go
 	Pulls     bool           // a current goes through the ring instead of the tides, see Pull
 	Counts    bool           // its fights are places in a queue, counted from behind
 	Hails     []string       // what is said before the very first fight, by the foe who begins

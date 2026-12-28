@@ -36,13 +36,21 @@ func (s *Sequel) last() string { return cmp.Or(s.Last, s.Area) }
 // has reports whether the act added an area.
 func (s *Sequel) has(area string) bool { return s.Area == area || slices.Contains(s.areas, area) }
 
-// next is the first area that the player has not beaten yet, and how many are done.
+// next is the first area that the player has not beaten yet, and how many are done. As
+// long as that one is shut, it is the area where the player gets it open.
 func (s *Sequel) next(p *Profile) (area string, done int) {
-	for _, id := range s.areas {
-		if !p.beaten(id) {
-			return id, done
+	for i, id := range s.areas {
+		if p.beaten(id) {
+			done++
+			continue
 		}
-		done++
+		if a := areaByID(id); i > 0 && !p.MayEnter(a) {
+			id = s.areas[i-1]
+			if a.Quest != "" && !slices.Contains(p.Told, a.Quest) {
+				id = cmp.Or(questByKey(a.Quest).Area, id)
+			}
+		}
+		return id, done
 	}
 	return s.Area, done
 }

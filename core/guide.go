@@ -272,6 +272,9 @@ func (p *Profile) guideSkills() []Entry {
 func (p *Profile) guideFoes() []Entry {
 	var all []Entry
 	for _, a := range p.places() {
+		if a.Told { // nobody has really met them
+			continue
+		}
 		for _, k := range a.Foes() {
 			all = append(all, p.guideFoe(k, a, false))
 		}

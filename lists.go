@@ -257,6 +257,9 @@ func leaves(s *core.Skill) string {
 	if l := s.Stages[0].Follow; l != nil {
 		return l.Says()
 	}
+	if into := s.Stages[0].Lent; into != nil {
+		return fmt.Sprintf(core.TextLent, into.Name)
+	}
 	return ""
 }
 
