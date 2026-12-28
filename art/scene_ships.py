@@ -158,7 +158,7 @@ def hall_(img, sky_='4c5890'):
     n = noise(H, W, 60, 3, 4)[..., None]; img[:] = C('8c8098') * (.94 + .10 * n); box(img, 0, 16, W, 24, 'ecdcb8'); box(img, 0, 24, W, 27, '6c607c')
 
 
-def far_longtable():
+def far_longtable(people=True, save=True):
     img = np.zeros((H, W, 3)); hall_(img); hy = 112; vx = 360
     out = ramp(YY / 150, [(0, 'a8b8e0'), (.6, 'e4d4dc'), (1, 'f8ecd4')]); m = YY < hy; img[m] = out[m]                                                      # there is no wall at the end, only light
     m = YY > hy; t = clamp((YY - hy) / (Y0 - hy)); q = t[m][:, None]; img[m] = C('c4b8c4') * (1 - q) + C('746888') * q
@@ -172,14 +172,14 @@ def far_longtable():
         y = hy + (end + 14 - hy) * k; w = side(hy + (end - hy) * k); keep = img.copy()
         for j, s in enumerate((-1, 1)): a = vx + s * (w + 15 * k); box(img, a - 12 * k, y - 46 * k, a + 12 * k, y + 16 * k, 'a88c68'); box(img, a - 9.6 * k, y - 43 * k, a + 9.6 * k, y + 14 * k, '6c9ca0'); guests(img, a, a, y + 6 * k, 1.9 * k ** .95, int(997 * k) + j, 1)
         ch = np.abs(img - keep).sum(-1) > 0; img[ch] = img[ch] * (1 - haze) + C('ecdcd8') * haze
-    for k in row: sitting(k, clamp(1 - k * 2.6) * .6)
+    for k in row if people else (): sitting(k, clamp(1 - k * 2.6) * .6)
     m = (YY > hy) & (YY < end) & (np.abs(XX - vx) < side(YY)); q = clamp((YY - hy) / (end - hy))[..., None]; img[m] = (C('fcf0e4') * (1 - q) + C('c8bcc4') * q)[m]; m = (YY > hy) & (YY < end) & (np.abs(np.abs(XX - vx) - side(YY)) < 1.2); img[m] = C('d8b87c')
     m = (YY >= end) & (YY < Y0 - 3 + 2 * np.sin(XX / 9)) & (np.abs(XX - vx) < side(end) + 1); f = .5 + .5 * np.sin(XX / 8 + .9 * np.sin(XX / 29)); img[m] = (C('948ca8') * (1 - f)[..., None] + C('b8acb8') * f[..., None])[m]; m = (np.abs(YY - end - 9 - 4 * np.abs(np.sin((XX - vx) / 22))) < 1.4) & (np.abs(XX - vx) < side(end)); img[m] = C('c8a868'); m = (np.abs(YY - end) < 1.6) & (np.abs(XX - vx) < side(end) + 2); img[m] = C('ece4e4')
     for i, k in enumerate(row):
         y = hy + (end - 4 - hy) * k; w = side(y)
         for a in (vx - w * .72, vx + w * .72): img[np.hypot((XX - a) / (15 * k), (YY - y) / (4.4 * k)) < 1] = C('f8f4f0'); img[np.hypot((XX - a) / (10 * k), (YY - y) / (2.6 * k)) < 1] = C('c8b070')
         i % 4 == 1 and candle_(img, vx, y, 1.7 * k)
-    glow(img, vx, hy, 120, 'fff4dc', .30); finish(img, 'longtable', .8, .38)
+    glow(img, vx, hy, 120, 'fff4dc', .30); return finish(img, 'longtable', .8, .38) if save else img
 
 
 def far_tablehead(name='tablehead', out='night'):

@@ -40,10 +40,55 @@ def places22(): sheet_of([at('corridor', 'footnote'), at('concord', 'footnote')]
 def places23(): sheet_of([at('concord', 'footnote'), at('longtable', 'footnote'), at('tablehead', 'footnote')], '23-orte')
 
 
-JOBS = dict(places21=places21, places22=places22, places23=places23, foes21=foes21, bosses21=bosses21)
-def one(n): JOBS[n]()
+# ---------------------------------------------------------------- the stills
+
+def still(act, name): import story_ships as st; N = st.SCENES[act]; s = getattr(st, name)(); s.save(f'{OUT}/{act}-szene-{list(N).index(name) + 1:02d}-{N[name]}.png', 1)
+def sheet(act):
+    """All stills of an act on one page, to look at them quickly."""
+    from PIL import Image; import glob; P = sorted(glob.glob(f'{OUT}/{act}-szene-*.png')); w = Image.new('RGB', (4 * 480, -(-len(P) // 4) * 360))
+    for i, p in enumerate(P): w.paste(Image.open(p).convert('RGB').resize((480, 360), Image.LANCZOS), (i % 4 * 480, i // 4 * 360))
+    w.save(f'{OUT}/{act}-alle-szenen.png')
+
+
+# ---------------------------------------------------------------- the skills
+
+ICONS = {21: (('deck_word', 0, 'Long Word'), ('deck_word', 1, 'second'), ('deck_word', 2, 'third'), ('deck_sun', 0, 'Sun Deck'), ('deck_footnote', 0, 'Footnote'), ('deck_strike', 0, 'Cross Out'), ('lecture_chalk', 0, 'Chalk Dust'), ('lecture_glasses', 0, 'Glasses On'), ('lecture_potato', 0, 'Half a Potato'), ('lecture_answer', 0, 'Right Answer')),
+    22: (('corridor_swing', 0, 'Pillow Swing'), ('corridor_swing', 1, 'second'), ('corridor_feathers', 0, 'Feather Fall'), ('corridor_feet', 0, 'Cold Feet'), ('corridor_seam', 0, 'Turquoise Seam'), ('corridor_door', 0, 'Shut the Door')),
+    23: (('concord_spoon', 0, 'Wooden Spoon'), ('concord_spoon', 1, 'second'), ('concord_spoon', 2, 'third'), ('concord_coat', 0, 'Coat Check'), ('concord_nothanks', 0, 'No, Thank You'), ('concord_napkin', 0, 'Napkin Fold'), ('table_speech', 0, 'Long Speech'), ('table_salt', 0, 'Extra Salt'), ('table_glass', 0, 'Clink Clink'), ('table_breakfast', 0, 'Loud Breakfast'))}
+
+
+def icons(act):
+    """The skills as they stand in their round buttons, at three sizes, and in grey."""
+    import skills; from shelf import grey; N = ICONS[act]; P = __import__('skillicons_ships').PAINT; s = Stage(186 * len(N), 330); s.a = np.zeros_like(s.a, dtype=np.float32) + hx('3c3454'); Y, X = np.mgrid[0:s.h, 0:s.w]
+    for i, (n, k, t) in enumerate(N):
+        im = np.asarray(skills.paint(P, n, k).convert('RGB')).astype(np.float32) / 255; yy, xx = np.mgrid[0:48, 0:48] - 23.5; m = np.hypot(xx, yy) < 23.5
+        for q, x, y in ((3, 94 + 186 * i, 100), (2, 60 + 186 * i, 262), (1, 146 + 186 * i, 262)): d = np.hypot(X - x, Y - y); s.a[d < 24 * q + 5] = hx(INK); s.a[np.abs(d - 24 * q - 1.5) < 1.5] = hx('ffb84c'); s.paint(np.kron(np.dstack([im, m]).astype(np.float32), np.ones((q, q, 1), np.float32)), x - 24 * q, y - 24 * q)
+        s.a = s.a.astype(np.float32); s.text(t, 94 + 186 * i, 184, 'f0dcc8', 2, None, True)
+    a = np.concatenate([s.a, grey(s.a)], 0); q = Stage(s.w, 660); q.a = a.astype(np.float32); q.save(f'{OUT}/{act}-skills.png', 1)
+def icons21(): icons(21)
+def icons22(): icons(22)
+def icons23(): icons(23)
+
+
+# ---------------------------------------------------------------- the maps and the planet
+
+def side(a, name): s = Stage(640 * len(a), 392); s.a = np.concatenate([np.kron(np.clip(q, 0, 1), np.ones((2, 2, 1))) for q in a], 1).astype(np.float32); s.save(f'{OUT}/{name}.png', 1)
+def map21():
+    import chart, map_ships as m; side([m.paint(True, k) for k in (0, 1)], '21-karte'); t = Stage(1060, 380); t.a = np.zeros_like(t.a, dtype=np.float32) + hx('14142c')
+    for p, x, name in ((chart.road(True), 130, 'The Smooth Road'), (chart.flotilla(), 400, 'Three Ships'), (chart.flotilla(True), 660, 'afterwards'), (chart.envelope(), 930, 'The Post Office')): t.sprite(p, p.shape[1] // 2, p.shape[0] // 2, x, 212, 3); t.text(name, x, 346, 'f0dcc8', 2, None, True)
+    t.save(f'{OUT}/21-planet.png', 2)
+def map22(): import map_ships as m; side([m.corridor(True), m.corridor(False, 1)], '22-karte'); side([m.paint(True, 2)], '22-karte-danach')
+def map23(): import map_ships as m; side([m.concord(), m.concord(True)], '23-karte'); side([m.paint(True, 3)], '23-karte-danach')
+
+
+JOBS = dict(map21=map21, map22=map22, map23=map23, icons21=icons21, icons22=icons22, icons23=icons23, places21=places21, places22=places22, places23=places23, foes21=foes21, bosses21=bosses21)
+def one(n):
+    if ':' in n: act, k = n.split(':'); still(int(act), k)
+    else: JOBS[n]()
 
 
 if __name__ == '__main__':
-    os.makedirs(OUT, exist_ok=True); L = sys.argv[2:] or list(JOBS)
+    os.makedirs(OUT, exist_ok=True); L = sys.argv[2:] or list(JOBS) + ['stills21', 'stills22', 'stills23']; from story_ships import SCENES
+    acts = [int(q[6:]) for q in L if q.startswith('stills')]; L = [q for q in L if not q.startswith('stills')] + [f'{a}:{k}' for a in acts if a in SCENES for k in SCENES[a]]
     with ProcessPoolExecutor(4) as ex: list(ex.map(one, L))
+    [sheet(a) for a in {*acts, *(int(q.split(':')[0]) for q in L if ':' in q)} if a in SCENES]

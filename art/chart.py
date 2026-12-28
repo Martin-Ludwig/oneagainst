@@ -291,7 +291,26 @@ def road(over=False):
     return a
 
 
-PLANETS = dict(smooth=road, smooth_1=lambda: road(True), evenfield=halves, evenfield_1=lambda: halves(True), yesterday=postcards, yesterday_1=lambda: postcards(True), post=envelope, guffaw=guffaw, bay=two_skies, august=whitecap, rounds=parcel, depot=the_depot, green=green_world, dusk=long_dusk, low=low_tide)
+def flotilla(over=False):
+    """Three ships that lie so close together that one takes them for a planet: below them only clouds, and a gangway from each to the next. over: they have got light in every window."""
+    import agreeable, map_ships as m, needle
+    s = Ball(33, 151); s.free = True; s.paint(s.on, ('5c94c4', '7cb4d8', 'a4d0e8', 'c8e4f0')); s.paint(s.on & (s.high > .5), ('b8cce4', 'dce8f0', 'f8f8f4', 'ffffff')); s.edge(s.on & (s.high > .5), '88a8cc'); s.light(); cut_ = lambda a, ox, oy, k: (lambda: m.shrunk(a, ox, oy, k))
+    pics = ((cut_(needle.picture(lit=tuple(range(15)) if over else ())[0], needle.OX, needle.H - needle.OY, 6), -.02, .66), (cut_(ship.finish(ship.ship(ship.ALL, turn=0, words=False, legs=False)), 150, 162, 8), -.52, -.14), (cut_(agreeable.finish(agreeable.agreeable(lean=0., legs=False, open_=False)), agreeable.OX, agreeable.H - agreeable.OY, 9), .46, -.44))
+    for make, x, y in pics:
+        im, ox, oy = make(); s_put(s, im, ox, oy, x, y)
+    for (x0, y0), (x1, y1) in (((-.44, .28), (-.34, .62)), ((-.18, -.02), (.18, -.16))):
+        for t in np.linspace(0, 1, 40): d = np.hypot(s.x - x0 - (x1 - x0) * t, s.y - y0 - (y1 - y0) * t + .06 * np.sin(np.pi * t)); s.a[d < .032, :3] = rgb('d8a868') / 255
+    return s.finish('e0f0ff')
+
+
+def s_put(s, im, ox, oy, x, y):
+    """A finished small picture on the ball, its foot at x, y."""
+    h, w = im.shape[:2]; r = (s.on.any(0).sum()) / 2; X, Y = int(round(s.m + x * r - ox)), int(round(s.m - y * r - oy))
+    for v, u in zip(*np.nonzero(im[..., 3])):
+        if 0 <= Y + v < s.a.shape[0] and 0 <= X + u < s.a.shape[1]: s.a[Y + v, X + u] = (*(im[v, u, :3] / 255.), 1)
+
+
+PLANETS = dict(ships=flotilla, ships_1=lambda: flotilla(True), smooth=road, smooth_1=lambda: road(True), evenfield=halves, evenfield_1=lambda: halves(True), yesterday=postcards, yesterday_1=lambda: postcards(True), post=envelope, guffaw=guffaw, bay=two_skies, august=whitecap, rounds=parcel, depot=the_depot, green=green_world, dusk=long_dusk, low=low_tide)
 
 
 # ---- what nobody knows yet, and everything small
