@@ -111,7 +111,7 @@ def flattered(s, x, share, him, base=290):
 
 WAVE = ('   www     www   ', '  wwwww   wwwww  ', ' ww   ww ww   ww ', 'ww     www     ww', '                 ', '   www     www   ', '  wwwww   wwwww  ', ' ww   ww ww   ww ', 'ww     www     ww')
 STAMP = ('     www     ', '    wwwww    ', '    wwwww    ', '     www     ', '     www     ', '     www     ', '  wwwwwwwww  ', ' wwwwwwwwwww ', ' wwwwwwwwwww ', '             ', 'wwwwwwwwwwwww')
-RIBBON = (' wwww     wwww ', 'wwwwww   wwwwww', 'wwwwwww wwwwwww', 'www www w ww www'[:15], 'wwwwww www wwww'[:15], 'wwwwww   wwwwww', ' wwww     wwww ', '    www www    ', '   www   www   ', '  www     www  ')
+RIBBON = (' wwww     wwww ', 'wwwwww   wwwwww', 'wwwwwww wwwwwww', 'wwwwwwwwwwwwwww', 'wwwwwwwwwwwwwww', 'wwwwww   wwwwww', ' wwww     wwww ', '    www www    ', '   www   www   ', '  www     www  ')
 SIGNS = (('layer 2', WAVE, '3c8cc8'), ('layer 4', STAMP, '5c4898'), ('layer 6', RIBBON, 'a878e0'))
 
 
@@ -226,7 +226,11 @@ def small():
 
 
 JOBS = dict(clothes=clothes, icons=icons, world=world, small=small, praise=praise, bosses=bosses, contest=contest, signs=signs, portrait=portrait, cake=cake, bake=bake, foes=foes, shapes=shapes, avenue=avenue, kitchen=kitchen)
-SCENES = {}
+def still(name, title): import story_sugar; getattr(story_sugar, name)().save(f'{OUT}/szene-{title}.png', 2)
+def scenes(): import story_sugar; return {f'scene_{n}': functools.partial(still, n, f'{i + 1:02d}-{t}') for i, (n, t) in enumerate(story_sugar.SCENES.items())}
+
+
+SCENES = scenes()
 
 
 def one(n): (JOBS | SCENES)[n]()
