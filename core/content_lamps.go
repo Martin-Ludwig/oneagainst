@@ -51,7 +51,7 @@ var lampsAreas = []Area{
 			{"seat", counted(seatKey, 1, "Never hit the empty side in one fight")},
 			{"drifted", onlyRoad("Always take the way over the ice")},
 			{"perfects", perfectsInARow(9)},
-			{"healthy", winHealthy(70)},
+			{"noheal", winWithHeals(3)},
 		}},
 }
 
