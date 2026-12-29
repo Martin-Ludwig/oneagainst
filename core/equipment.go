@@ -275,12 +275,12 @@ func (e *Equipment) layout() {
 		e.Buttons = append(e.Buttons, Button{Label: label, Area: gem, Do: e.gems})
 	}
 	if e.Hooks() {
-		e.Buttons = append(e.Buttons, Button{Label: TextLoadouts, Area: Rect{0, 74, 76, 100}, Do: func() {
+		e.Buttons = append(e.Buttons, Button{Label: TextLoadouts, Area: Rect{0, 74, 76, 74}, Do: func() {
 			e.game.showRack(0, e.again)
 		}})
 	}
 	if !e.Smith && e.game.Profile.Pours() {
-		e.Buttons = append(e.Buttons, Button{Label: TextMould, Area: Rect{0, 176, 76, 84}, Do: func() {
+		e.Buttons = append(e.Buttons, Button{Label: TextMould, Area: Rect{0, 187, 76, 74}, Do: func() {
 			e.game.showMould(e.again)
 		}})
 	}
