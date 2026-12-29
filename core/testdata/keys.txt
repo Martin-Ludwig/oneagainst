@@ -82,6 +82,12 @@ achievement smooth/master
 achievement smooth/narrow
 achievement smooth/perfects
 achievement smooth/skills
+achievement tracks/challenges
+achievement tracks/foes
+achievement tracks/master
+achievement tracks/narrow
+achievement tracks/perfects
+achievement tracks/skills
 achievement yard/challenges
 achievement yard/foes
 achievement yard/master
@@ -100,6 +106,7 @@ area bakery
 area baking
 area basic
 area bath
+area bottleneck
 area cable
 area clockwork
 area closing
@@ -190,6 +197,11 @@ challenge bath/buckets
 challenge bath/noheal
 challenge bath/time
 challenge bath/water
+challenge bottleneck/boss
+challenge bottleneck/drifted
+challenge bottleneck/healthy
+challenge bottleneck/patience
+challenge bottleneck/perfects
 challenge cable/boss
 challenge cable/knot
 challenge cable/noheal
@@ -548,6 +560,7 @@ find sketch
 find sketchbook
 find tarred_rope
 find third_hut
+find tiny_sail
 find torch
 find voice
 find wallpaper
@@ -555,6 +568,7 @@ gem alley
 gem avenue
 gem bakery
 gem basic
+gem bottleneck
 gem cable
 gem clockwork
 gem concord
@@ -610,6 +624,7 @@ quest awake
 quest blanket
 quest both_bowls
 quest boxes
+quest clear_the_deck
 quest cups
 quest dinner
 quest door
@@ -661,8 +676,10 @@ scene after_painted_over
 scene after_place_cards
 scene after_ready_cup
 scene after_three_hats
+scene after_two_stools
 scene after_white_light
 scene after_you
+scene almost_done
 scene armbands
 scene both_papers
 scene casting_yard
@@ -686,6 +703,7 @@ scene second_hut_seen
 scene seventh_model
 scene ship_to_ship
 scene smooth
+scene somebody_knocks
 scene still_arguing
 scene sugarloaf
 scene table_first
@@ -703,6 +721,7 @@ set alley
 set avenue
 set bakery
 set basic
+set bottleneck
 set cable
 set clockwork
 set concord
@@ -778,6 +797,12 @@ skill basic_jab
 skill basic_kick
 skill basic_poison
 skill basic_recovery
+skill bottleneck_anchor
+skill bottleneck_cork
+skill bottleneck_glass
+skill bottleneck_plaster
+skill bottleneck_stool
+skill bottleneck_tweezers
 skill cable_cabin
 skill cable_card
 skill cable_line
@@ -1197,6 +1222,10 @@ spot smooth/prizes
 spot smooth/roadbend
 spot smooth/roadend
 spot smooth/tents
+spot tracks/big_cork
+spot tracks/bottleneck
+spot tracks/reststop
+spot tracks/trackship
 spot yard/cooling
 spot yard/door_mould
 spot yard/furnace
@@ -1229,5 +1258,6 @@ world postoffice
 world rounds
 world ships
 world smooth
+world tracks
 world yard
 world yesterday
