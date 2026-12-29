@@ -90,7 +90,7 @@ func (h *hud) entrySign(p *core.Profile, e *core.Entry, x, y float32) {
 	case !e.Known:
 		h.mark("lock", x, y+18, 2, solid, locked)
 	case e.Skill != nil:
-		h.framed(e.Skill, 0, x, y, 48, 2, hue(e.Skill.Color), rl.White)
+		h.framed(p.Upgraded(e.Skill), 0, x, y, 48, 2, hue(e.Skill.Color), rl.White)
 	case e.Status != 0:
 		h.status(e.Status, x, y, 48, rl.White)
 	default:
@@ -148,7 +148,7 @@ func (h *hud) entry(p *core.Profile, e *core.Entry) {
 		h.paragraph(e.Text, 16, 348, 2, 0, 600, rl.White)
 		if len(e.Skills) > 0 {
 			h.text(core.TextHaveIt, 16, 392, 2, 0, locked)
-			h.skillRow(e.Skills, 12, 438)
+			h.skillRow(p, e.Skills, 12, 438)
 		}
 	case e.Area != nil:
 		h.paragraph(e.Text, 16, 350, 3, 0, 600, rl.White)
@@ -169,9 +169,9 @@ func (h *hud) moves(skills []*core.Skill, y float32) {
 }
 
 // skillRow shows up to most skills without their names.
-func (h *hud) skillRow(skills []*core.Skill, most int, y float32) {
+func (h *hud) skillRow(p *core.Profile, skills []*core.Skill, most int, y float32) {
 	for i, s := range skills[:min(len(skills), most)] {
-		h.framed(s, 0, 42+float32(i)*50, y, 40, 2, hue(s.Color), rl.White)
+		h.framed(p.Upgraded(s), 0, 42+float32(i)*50, y, 40, 2, hue(s.Color), rl.White)
 	}
 }
 

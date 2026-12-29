@@ -23,7 +23,11 @@ type Skill struct {
 	Hold     bool          // the last stage repeats, instead of the first one following it
 	Passive  *Passive      // nil if it has none
 	Lasting  *Passive      // works from the first use to the end of the fight, nil if it has none
+	Upgrade  *Upgrade      // what the smith can make of it, nil for most, see upgrade.go
 	Stages   []Move
+
+	Charges  int  `json:"-"` // so many uses that fill up one after the other, 0 for a usual skill
+	Upgraded bool `json:"-"` // the smith has worked on it
 
 	Drawer bool `json:"-"` // of the last foe of the first saga: an interruption empties it for good
 	Loose  bool `json:"-"` // a big move that costs energy stops it like an interruption, see august.go
@@ -331,8 +335,9 @@ func (m *Move) does(fits func(Effect) bool) bool {
 // Chain is how far a fighter has come with a skill.
 type Chain struct {
 	Skill    *Skill
-	Stage    int // the next one
-	Cooldown time.Duration
+	Stage    int           // the next one
+	Cooldown time.Duration // until it can be used again
+	Filling  time.Duration // and then until its other charges are full as well, 0 for most skills
 	Gem      *Gem          // nil if none is set
 	On       bool          // its lasting power works until the fight ends
 	Called   bool          // it is up for sale, using it now keeps it
@@ -393,9 +398,40 @@ func (c *Chain) step() {
 	}
 }
 
-// close ends the combo. Only then the cooldown starts.
+// close ends the combo. Only then the cooldown starts, or one more charge has to fill.
 func (c *Chain) close() {
-	c.Stage, c.left, c.Cooldown = 0, 0, c.Rest()
+	c.Stage, c.left = 0, 0
+	spare := time.Duration(c.Most()-1) * c.Rest()
+	c.Filling += c.Rest()
+	c.Cooldown = max(c.Filling-spare, 0)
+	c.Filling -= c.Cooldown
+}
+
+// Most is how many charges there can be, 1 for a usual skill.
+func (c *Chain) Most() int { return max(c.Skill.Charges, 1) }
+
+// Charges is how many times the skill can be used now.
+func (c *Chain) Charges() int {
+	if c.Cooldown > 0 {
+		return 0
+	}
+	return c.Most() - int((c.Filling+c.Rest()-1)/max(c.Rest(), 1))
+}
+
+// Charge is how full the next charge is, from 0 to 1.
+func (c *Chain) Charge() float32 {
+	left := c.Cooldown
+	if left == 0 && c.Filling > 0 {
+		left = (c.Filling-1)%c.Rest() + 1
+	}
+	return 1 - float32(left)/float32(max(c.Rest(), 1))
+}
+
+// cool brings the cooldown closer to its end, and what is over goes into the next charge.
+func (c *Chain) cool(d time.Duration) {
+	first := min(d, c.Cooldown)
+	c.Cooldown -= first
+	c.Filling = max(c.Filling-(d-first), 0)
 }
 
 // Rest is how long the cooldown of the skill takes.
@@ -415,7 +451,7 @@ func (c *Chain) advance(dt time.Duration, charging bool) {
 
 // recover lets the cooldown and everything that is only shown run out.
 func (c *Chain) recover(dt time.Duration) {
-	c.Cooldown = max(c.Cooldown-dt, 0)
+	c.cool(dt)
 	c.Sold = max(c.Sold-dt, 0)
 	c.Taped = max(c.Taped-dt, 0)
 	c.Refused = max(c.Refused-dt, 0)
@@ -424,5 +460,5 @@ func (c *Chain) recover(dt time.Duration) {
 }
 
 func (c *Chain) speedUp(seconds int) {
-	c.Cooldown = max(c.Cooldown-paced(time.Duration(seconds)*time.Second, c.pace), 0)
+	c.cool(paced(time.Duration(seconds)*time.Second, c.pace))
 }

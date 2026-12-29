@@ -43,7 +43,7 @@ func (f *Fighter) todo(e Effect) todo {
 // change: percent, energy, stacks, and the HP of an effect that works every second.
 var (
 	secondsIn = regexp.MustCompile(`\b(\d+) seconds?\b`)
-	numberIn  = regexp.MustCompile(`\b\d+(%| energy| HP each second| HP every second|( more)? (Poison|Burn|Bleed|Rage|Hex|Cracked|Decoys?|Helpers?|wolves|drones|poison|burn|rage|debuffs?)| more energy| more for each point| seconds)?`)
+	numberIn  = regexp.MustCompile(`\b\d+(%| energy| HP each second| HP every second|( more)? (Poison|Burn|Bleed|Rage|Hex|Cracked|Decoys?|Helpers?|wolves|drones|poison|burn|rage|debuffs?|charges)| more energy| more for each point| seconds)?`)
 )
 
 // heroic rewrites the text of a skill or a gem, so that it says what the skill does in the

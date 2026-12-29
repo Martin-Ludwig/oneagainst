@@ -848,7 +848,8 @@ func (h *hud) skill(f, foe *core.Fighter, i int, names bool) {
 	energy, c := f.Ahead(i)
 	next, now := c.Next(), f.Chains[i]
 	charging := f.Charging(i) && !f.Bar.InZone()
-	can := f.CanPress(i)
+	vain := f.InVain(i, foe)
+	can := f.CanPress(i) && !vain
 	color := hue(c.Skill.Color)
 	calls := can && !charging && foe.Alive() && (h.catches && core.Pieces[i].Hers || f.Answers(i, foe) || next.Big)
 	at, y := x+refusal(now.Refused), float32(skillY)
@@ -955,6 +956,7 @@ func (h *hud) skill(f, foe *core.Fighter, i int, names bool) {
 
 	h.taped(&now, at, y)
 	h.pips(c.Skill, c.Stage, x, 448, 1)
+	h.charges(&now, x, 449)
 	if c.Stage > 0 && !charging { // the time left to go on
 		w := 104 * min(max(c.Remaining(), 0), 1)
 		box(x-54, 472, 108, 8, ink)
@@ -970,6 +972,8 @@ func (h *hud) skill(f, foe *core.Fighter, i int, names bool) {
 			who = core.TextSomeoneArm
 		}
 		h.text(who, min(x, 636-textWidth(who, 2)/2), 456, 2, 0.5, chainRim)
+	} else if vain {
+		h.text(core.TextFoeSteady, min(max(x, 8+textWidth(core.TextFoeSteady, 2)/2), 632-textWidth(core.TextFoeSteady, 2)/2), 460, 2, 0.5, chainRim)
 	} else if names {
 		h.text(next.Name, x, 456, 2, 0.5, ivory)
 	}

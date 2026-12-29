@@ -222,7 +222,7 @@ func (p *Profile) guideEffects() []Entry {
 		t := s.explain()
 		e := Entry{Known: true, Name: t.Name, Text: t.Text, Status: s}
 		for _, id := range p.Skills {
-			if skill := SkillByID(id); skill.ready(l) && skill.uses(s) {
+			if skill := SkillByID(id); skill.ready(l) && p.Upgraded(skill).uses(s) {
 				e.Skills = append(e.Skills, skill)
 			}
 		}

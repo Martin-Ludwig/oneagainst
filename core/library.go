@@ -137,6 +137,10 @@ func (s *Skill) prepare() {
 		s.Stages[i].Time *= time.Millisecond
 	}
 	s.Text = heroic(s.Text)
+	if u := s.Upgrade; u != nil {
+		u.Cooldown *= time.Second
+		u.Text = heroic(u.Text)
+	}
 	for _, p := range []*Passive{s.Passive, s.Lasting} {
 		if p != nil {
 			p.Text = heroic(p.Text)
@@ -195,6 +199,11 @@ func (s *Skill) check() error {
 			if err := m.Follow.check(); err != nil {
 				return fmt.Errorf("follow-up: %w", err)
 			}
+		}
+	}
+	if s.Upgrade != nil {
+		if err := s.Upgrade.check(s); err != nil {
+			return fmt.Errorf("upgrade: %w", err)
 		}
 	}
 	if s.Passive != nil {
