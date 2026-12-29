@@ -310,8 +310,8 @@ challenge lane/excuses
 challenge lane/healthy
 challenge lane/perfects
 challenge lastword/boss
-challenge lastword/healthy
 challenge lastword/noheal
+challenge lastword/perfects
 challenge lastword/time
 challenge lecture/boss
 challenge lecture/glasses
