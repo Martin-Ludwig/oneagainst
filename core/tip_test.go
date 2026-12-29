@@ -47,6 +47,9 @@ func TestTipsNameOnlyWhatIsMissing(t *testing.T) {
 
 func TestGemTip(t *testing.T) {
 	p := newProfile()
+	for _, a := range Areas[:5] {
+		p.Challenges = append(p.Challenges, a.ID+"/"+bossKey)
+	}
 	for i := range Pieces {
 		p.Levels[Pieces[i].ID] = len(Improvements)
 	}

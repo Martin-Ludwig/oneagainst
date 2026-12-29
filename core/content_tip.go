@@ -4,7 +4,7 @@ package core
 const (
 	TextTip       = "Tip"
 	textTipSkill  = "A new skill for your %s waits under Equipment"
-	textTipGem    = "You can add a gem to your %s under Equipment"
+	textTipGem    = "The smith in Highbough can add a gem to your %s"
 	textTipShards = "The trader in Highbough sells what you need for a gem in your %s"
 	textTipStone  = "The trader in Highbough has a gem for %d Favours"
 	textTipSmith  = "The smith in Highbough can improve your %s for %d gold and %d scrap"
