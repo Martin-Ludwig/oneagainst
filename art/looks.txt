@@ -1,0 +1,30 @@
+# Stills and figures that python3 art/looks.py leaves alone: the name, then why it is right as it is.
+
+# stills
+asleep           the whole hall sleeps, everybody the way they sat
+bench            Riva sits beside Tau
+carried          two foes walk off with their parts
+duo              both are ready for a fight, back to back
+harbour          Riva hides behind the pillar
+night_my_pillow  Tau has just woken up and has not heard Riva yet
+pass_after_her   Riva leads the queue
+six              six of the same all around
+suitcases        the luggage stands at the edges
+takeoff          Tau looks where they fly
+
+# figures from before this check, looked at in the game: a weapon passes an eye for a moment, or the eye lies deep
+bolster          slash, stab
+cardshark        the eye lies below the brow
+cuckoo           the eye lies below the roof
+lamplighter      gather, raise
+mantis           gather, wind
+monkey           cast, raise
+mother           slash
+pickpocket       raise
+polisher         slash, stab
+slagback         the eye lies between the plates
+sootowl          the eye lies deep in its ring
+spider           a leg passes
+troll            slash
+wick             draw, slash
+windup           draw, final

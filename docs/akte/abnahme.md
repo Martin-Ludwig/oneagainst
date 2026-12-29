@@ -10,7 +10,7 @@ Du hast den Akt nicht gebaut. Such, was falsch ist, und behebe Kleines selbst. V
 
 ## Prüfe
 1. **Regeln:** Jede Zahl und jeder Testfall des Auftrags ist da. Der Grundangriff ist nie eine Tat. Was geschieht, wenn der Boss mitten in der Regel fällt, wenn der Lauf abgebrochen wird, auf Easy, beim Boss Rush (`core/rush.go`)?
-2. **Bilder:** Man erkennt ohne Text, was der Boss gerade tut. Nichts verdeckt HP, Gesichter oder Knöpfe. Figur und Hintergrund heben sich ab.
+2. **Bilder:** Man erkennt ohne Text, was der Boss gerade tut. Nichts verdeckt HP, Gesichter oder Knöpfe. Figur und Hintergrund heben sich ab. Wer spricht, schaut den anderen an, auch im Streit: Ein Rücken als Geste sieht nach einem Fehler aus. `python3 art/looks.py` meldet nur die klaren Fälle, und jede neue Zeile in `art/looks.txt` braucht einen Grund, der stimmt.
 3. **Texte:** `docs/text-qa.md`, Zeile für Zeile, als jemand, der nur kennt, was vorher gespielt wurde. Zuerst das Gespräch lesen, dann den Plan.
 4. **Spaß:** Was gibt es nur in diesem Akt? Warum spielt man danach weiter? Ist jede Challenge zu schaffen, aber nicht nebenbei (Grenzen in `/mnt/project-files/akte/ZAHLEN.md`)?
 5. **Spielstand:** `core/testdata/keys.txt` hat nur neue Zeilen.

@@ -275,10 +275,12 @@ NAMES = dict(friend='friend_', bell='bell_', moth='moth_', beam='beam_')        
 ALL = ('case', 'tiebreaker', 'gong', 'landing', 'carried', 'visit', 'shadow', 'chairs', 'friend', 'scarf', 'escape', 'mask', 'duo', 'bowl', 'takeoff', 'notice')
 
 
-def one(n):
+def one(n, keep=True):
     import acts, story_after, story_august, story_bay, story_case, story_dusk, story_evenfield, story_guffaw, story_home, story_low, story_passage, story_picnic, story_post, story_refund, story_rounds, story_shelf, story_verdict, story_view, story_yesterday
     paint = next((getattr(m, getattr(m, 'NAMES', NAMES).get(n, n)) for m in (story_after, story_dusk, story_low, story_home, story_case, story_verdict, story_refund, story_august, story_rounds, story_bay, story_picnic, story_guffaw, story_view, story_post, story_yesterday, story_shelf, story_evenfield, story_passage, *acts.all_of('STILLS')) if n in m.ALL), None) or globals()[NAMES.get(n, n)]
-    im = Image.fromarray((np.clip(paint().a, 0, 1) * 255).round().astype(np.uint8))
+    a = paint().a
+    if not keep: return                                                             # only to see what is on it, see looks.py
+    im = Image.fromarray((np.clip(a, 0, 1) * 255).round().astype(np.uint8))
     if n not in SIZES: im = im.resize((320, 240), Image.BOX)
     rich = n in SIZES or n in story_home.ALL + story_after.ALL or n in ('breakfast', 'patch', 'gulls'); im.quantize(256 if rich else 128, method=1 if rich else 0, dither=Image.Dither.NONE).save(f'{ART}/../assets/story_{n}.png', optimize=True); return n, os.path.getsize(f'{ART}/../assets/story_{n}.png') // 1024
 

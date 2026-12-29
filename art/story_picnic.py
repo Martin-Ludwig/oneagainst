@@ -188,7 +188,7 @@ def gift():
 
 def gate():
     """The first one who lives there stands in the way with a crumb in front of him, and the town behind him looks on."""
-    s = soften(place('hill', rays=.4, show=lambda x, k: k < .7), 1.); big(s, folk(crumbguard, 'idle', 2), 590, 372, 2, True); big(s, folk(sugarporter, 'idle', 1), 330, 366, 2, True); big(s, tau('rest', 1), 86, 392, 4); big(s, riva('rest', 1), 206, 392, 4); big(s, folk(crumbguard, 'guard', 2), 500, 396, 4, True); s.vignette(); dark(s, 402, 436, .2); return s
+    s = soften(place('hill', rays=.4, show=lambda x, k: k < .7), 1.); big(s, folk(crumbguard, 'idle', 2), 590, 372, 2, True); big(s, folk(sugarporter, 'idle', 1), 330, 366, 2, True); big(s, tau('rest', 1), 86, 392, 4); big(s, riva('rest', 1), 206, 392, 4); big(s, folk(crumbguard, 'idle', 1, handF=(17, 20, 3), lean=-6, eyes='fierce'), 500, 396, 4, True); s.vignette(); dark(s, 402, 436, .2); return s
 
 
 def on_anvil():
