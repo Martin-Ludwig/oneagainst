@@ -119,7 +119,7 @@ func (h *hud) worldMap(g *core.Game, m *core.Map, view *scene) {
 	}
 	h.title(m.ButtonList, m.World.Name, name)
 	h.coins(g.Profile, 620, 7)
-	h.standing(p, 37)
+	h.standing(p, 33)
 	h.mapBar(p, m)
 
 	l := m.ButtonList

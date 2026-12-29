@@ -48,7 +48,7 @@ func (h *hud) chart(g *core.Game, c *core.Chart, view *scene) {
 	h.leave(0.9)
 	h.title(c.ButtonList, c.Region.Name, 24)
 	h.coins(g.Profile, 620, 7)
-	h.rankLine(p, 620, 37)
+	h.rankLine(p, 620, 33)
 	h.chartBar(p, c)
 
 	l := c.ButtonList
