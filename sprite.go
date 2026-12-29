@@ -34,6 +34,11 @@ func loadTexture(name string, filter rl.TextureFilterMode) rl.Texture2D {
 	if data == nil {
 		panic("no picture " + name) // only a typo gets here
 	}
+	return textureOf(data, filter)
+}
+
+// textureOf makes a texture from a PNG file.
+func textureOf(data []byte, filter rl.TextureFilterMode) rl.Texture2D {
 	img := rl.LoadImageFromMemory(".png", data, int32(len(data)))
 	defer rl.UnloadImage(img)
 	t := rl.LoadTextureFromImage(img)
