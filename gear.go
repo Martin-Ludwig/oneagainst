@@ -75,6 +75,14 @@ func (h *hud) scrap(x, y, z float32, tint rl.Color) {
 	h.cell(1, stoneRow, x, y, z, tint)
 }
 
+// plus says that something can be added at x, y.
+func (h *hud) plus(x, y float32) {
+	box(x-7, y-3, 14, 6, ink)
+	box(x-3, y-7, 6, 14, ink)
+	box(x-5, y-1, 10, 2, gold)
+	box(x-1, y-5, 2, 10, gold)
+}
+
 // worn shows the five pieces side by side, each with its skill and its gem.
 func (h *hud) worn(view *scene, p *core.Profile, l *core.Loadout, chosen int, buttons []core.Button, raise *core.Raising, smith bool) {
 	h.leave(0.9)
@@ -133,8 +141,11 @@ func (h *hud) worn(view *scene, p *core.Profile, l *core.Loadout, chosen int, bu
 			all = all[1:]
 		}
 		h.costs(all, mid, y+237, 0.5, ivory)
-		if p.GemIn(i) != nil {
-			h.stone(p.GemIn(i), at+22, y+176, 1, rl.White)
+		if gem := p.GemIn(i); gem != nil || p.HasGems() {
+			h.stone(gem, at+22, y+176, 1, rl.White) // or the empty socket
+		}
+		if p.GemFits(i) {
+			h.plus(at+22, y+176)
 		}
 	}
 }
@@ -200,7 +211,11 @@ func (h *hud) equipment(g *core.Game, e *core.Equipment, view *scene) {
 		}
 		if i > 0 {
 			a := b.Area
-			box(float32(a.X)-2, float32(a.Y)+4, float32(a.W)+4, float32(a.H)-8, locked)
+			edge := locked
+			if b.Label == core.TextAddGem && p.GemFits(e.Slot) {
+				edge = gold
+			}
+			box(float32(a.X)-2, float32(a.Y)+4, float32(a.W)+4, float32(a.H)-8, edge)
 			box(float32(a.X), float32(a.Y)+6, float32(a.W), float32(a.H)-12, ink)
 		}
 		h.action(b.Label, b.Area, i == 0)
@@ -281,6 +296,10 @@ func (h *hud) about(s *core.Skill, p *core.Profile, slot int, smith bool) {
 		text, c = gem.Describe(slot), rl.ColorLerp(hue(gem.Color), rl.White, 0.3)
 	case p.ForSale() != nil:
 		text = core.TextStoneWaits
+	case p.GemFits(slot) && smith:
+		text, c = core.TextGemFits, gold
+	case p.GemFits(slot):
+		text, c = core.TextSmithGems, gold
 	}
 	y = max(y+1, min(412, aboutFoot-gemHigh))
 	h.stone(gem, 42, max(y+12, 424), 1, rl.White)

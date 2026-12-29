@@ -47,6 +47,9 @@ func (p *Profile) skillTip() Advice {
 
 // gemTip is about a piece without a gem, if the player has one for it or can buy what it takes.
 func (p *Profile) gemTip() Advice {
+	if !p.InVillage() {
+		return Advice{}
+	}
 	shop := Advice{}
 	for _, i := range tipOrder {
 		if p.GemIn(i) != nil {
@@ -57,7 +60,7 @@ func (p *Profile) gemTip() Advice {
 			if p.Scrap >= scrap && p.Raw[gem.ID] >= raw {
 				return Advice{"star", fmt.Sprintf(textTipGem, Pieces[i].Name)}
 			}
-			if !shop.On() && p.InVillage() && p.Gold >= p.shopPrice(gem, scrap, raw) {
+			if !shop.On() && p.Gold >= p.shopPrice(gem, scrap, raw) {
 				shop = Advice{"star", fmt.Sprintf(textTipShards, Pieces[i].Name)}
 			}
 		}
