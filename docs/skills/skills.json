@@ -1205,6 +1205,24 @@
    "supplies": 9,
    "newVocabulary": [],
    "why": "Nur Daten."
+  },
+  {
+   "step": 64,
+   "set": "ringboats",
+   "rank": 0,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Nur Daten."
+  },
+  {
+   "step": 65,
+   "set": "oneroom",
+   "rank": 0,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Nur Daten."
   }
  ],
  "sets": [
@@ -6189,6 +6207,148 @@
     ],
     "look": "Eine Waschbärin unter der Brücke, die beide Pfoten vor die Augen hält",
     "trick": "Ruhig bleiben, perfekte Züge erschrecken sie"
+   }
+  },
+  {
+   "id": "ringboats",
+   "name": "Ring of Boats",
+   "playstyle": "Satt und laut: Aufläufe, Ruder, dreißig Töpfe.",
+   "palette": [
+    "#D89858",
+    "#6898A8",
+    "#F0E0C0",
+    "#24343C"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "ringboats_number",
+      "carnine_express"
+     ],
+     "text": "Mit Haste fährt der Nachtzug schneller ein"
+    }
+   ],
+   "area": {
+    "id": "ring_of_boats",
+    "name": "The Ring of Boats",
+    "look": "Dreißig Boote liegen im Kreis um eine Insel, überall dampfen Töpfe."
+   },
+   "enemies": [
+    {
+     "id": "casserole",
+     "name": "Casserole",
+     "hp": 125,
+     "power": 17,
+     "pauseMs": 650,
+     "skills": [
+      "basic_blade",
+      "basic_heavy"
+     ],
+     "look": "Ein dampfender Auflauf mit Topflappen als Händen",
+     "trick": "Großer Zug, dann perfekt beenden"
+    },
+    {
+     "id": "card",
+     "name": "Get-Well Card",
+     "hp": 115,
+     "power": 17,
+     "pauseMs": 500,
+     "skills": [
+      "basic_jab",
+      "basic_kick"
+     ],
+     "look": "Eine Klappkarte, die singt, sobald sie aufgeht",
+     "trick": "Schnell: immer weiter angreifen"
+    }
+   ],
+   "guests": [
+    "deckhand",
+    "sunshade"
+   ],
+   "boss": {
+    "id": "concerned_goose",
+    "name": "The Concerned Goose",
+    "hp": 340,
+    "power": 34,
+    "pauseMs": 450,
+    "skills": [
+     "basic_jab",
+     "basic_heavy",
+     "basic_kick"
+    ],
+    "look": "Eine große Gans mit Kopftuch und Auflauf unter dem Flügel",
+    "trick": "Aufläufe hinausschieben, bevor es drei sind"
+   }
+  },
+  {
+   "id": "oneroom",
+   "name": "One Room",
+   "playstyle": "Ruhig bleiben, dann der ganze Flügel.",
+   "palette": [
+    "#786850",
+    "#E8D8B8",
+    "#88A890",
+    "#2C2830"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "oneroom_window",
+      "lamps_foghorn"
+     ],
+     "text": "Mit Regen heilt das Nebelhorn"
+    }
+   ],
+   "area": {
+    "id": "one_room",
+    "name": "One Room",
+    "look": "Eine kleine Insel, ein Haus mit einem Zimmer, ein Klavier und ein Baum."
+   },
+   "enemies": [
+    {
+     "id": "metronome",
+     "name": "Metronome",
+     "hp": 120,
+     "power": 16,
+     "pauseMs": 500,
+     "skills": [
+      "basic_jab",
+      "basic_kick"
+     ],
+     "look": "Ein Metronom, das nie jemanden geschlagen hat",
+     "trick": "Es greift nie an: in Ruhe lassen"
+    },
+    {
+     "id": "house_plant",
+     "name": "House Plant",
+     "hp": 130,
+     "power": 16,
+     "pauseMs": 700,
+     "skills": [
+      "basic_blade",
+      "basic_guard"
+     ],
+     "look": "Eine Zimmerpflanze, die einfach dasteht",
+     "trick": "Sie greift nie an: in Ruhe lassen"
+    }
+   ],
+   "guests": [
+    "windup",
+    "card"
+   ],
+   "boss": {
+    "id": "philippa",
+    "name": "Philippa",
+    "hp": 150,
+    "power": 38,
+    "pauseMs": 450,
+    "skills": [
+     "basic_jab",
+     "basic_heavy",
+     "basic_kick"
+    ],
+    "look": "Eine Stachelschweindame am Klavier, sehr aufrecht",
+    "trick": "Sie greift nie an: in Ruhe lassen"
    }
   }
  ],
@@ -22732,6 +22892,377 @@
      },
      "impact": "Drei Stockwerke Torte kippen langsam nach vorn.",
      "icon": "A three tier wedding cake toppling."
+    }
+   ]
+  },
+  {
+   "id": "ringboats_casserole",
+   "set": "ringboats",
+   "name": "Casserole",
+   "slot": "heal",
+   "text": "Heal 21 and gain Regen for 2 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Casserole",
+     "chargeMs": 900,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 21
+      },
+      {
+       "do": "apply",
+       "status": "regen",
+       "amount": 2,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 5,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 5."
+     },
+     "impact": "Ein Löffel Auflauf, mit Erbsen.",
+     "icon": "A steaming casserole with peas."
+    }
+   ]
+  },
+  {
+   "id": "ringboats_number",
+   "set": "ringboats",
+   "name": "Number 31",
+   "slot": "free",
+   "text": "Gain Haste for 5 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 12,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Number 31",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "haste",
+       "amount": 5,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 7
+       }
+      ],
+      "text": "A hit does 7 more."
+     },
+     "impact": "Ein Zettel mit einer Nummer, und plötzlich ist man dran.",
+     "icon": "A paper ticket with the number 31."
+    }
+   ]
+  },
+  {
+   "id": "ringboats_oar",
+   "set": "ringboats",
+   "name": "Oar Slap",
+   "slot": "free",
+   "text": "Hit for 16.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 8,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Oar Slap",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 16
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 6,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 6."
+     },
+     "impact": "Ein Ruder klatscht flach aufs Wasser und auf den Gegner.",
+     "icon": "A wooden oar hitting water."
+    }
+   ]
+  },
+  {
+   "id": "ringboats_pots",
+   "set": "ringboats",
+   "name": "Thirty Pots",
+   "slot": "free",
+   "text": "Hit for 11 three times.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Thirty Pots",
+     "chargeMs": 1500,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 11,
+       "hits": 3
+      }
+     ],
+     "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "self",
+       "status": "haste",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "With Haste it does 8 more."
+     },
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 7
+       }
+      ],
+      "text": "Any other skill heals 7."
+     },
+     "impact": "Dreißig Töpfe scheppern auf einmal.",
+     "icon": "A falling tower of cooking pots."
+    }
+   ]
+  },
+  {
+   "id": "oneroom_goodbye",
+   "set": "oneroom",
+   "name": "Nice Goodbye",
+   "slot": "heal",
+   "text": "Heal 16 and gain Shield 10.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Nice Goodbye",
+     "chargeMs": 700,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 16
+      },
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 10,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "gain_energy",
+        "amount": 1
+       }
+      ],
+      "text": "Any other skill gives 1 energy."
+     },
+     "impact": "Jemand winkt genau lange genug.",
+     "icon": "A hand waving from a doorway."
+    }
+   ]
+  },
+  {
+   "id": "oneroom_window",
+   "set": "oneroom",
+   "name": "Open Window",
+   "slot": "free",
+   "text": "Regen for 4 seconds.",
+   "passive": null,
+   "lasting": {
+    "trigger": "interval",
+    "seconds": 8,
+    "if": null,
+    "effects": [
+     {
+      "do": "apply",
+      "status": "shield",
+      "amount": 6,
+      "to": "self"
+     }
+    ],
+    "text": "You gain Shield 6 every 8 seconds."
+   },
+   "cooldown": 12,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Open Window",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "regen",
+       "amount": 4,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein Fenster geht auf, von weit her hört man Musik.",
+     "icon": "An open window with musical notes."
+    }
+   ]
+  },
+  {
+   "id": "oneroom_lid",
+   "set": "oneroom",
+   "name": "Piano Lid",
+   "slot": "free",
+   "text": "Interrupts and hits for 11.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Piano Lid",
+     "chargeMs": 400,
+     "energy": -1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 11
+      },
+      {
+       "do": "interrupt"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 6
+       }
+      ],
+      "text": "A hit does 6 more."
+     },
+     "impact": "Ein Klavierdeckel fällt zu, und alle schweigen.",
+     "icon": "A piano lid slamming shut."
+    }
+   ]
+  },
+  {
+   "id": "oneroom_piano",
+   "set": "oneroom",
+   "name": "Grand Piano",
+   "slot": "free",
+   "text": "Hit for 35.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Grand Piano",
+     "chargeMs": 1600,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 35
+      }
+     ],
+     "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "self",
+       "status": "regen",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "With Regen it does 8 more."
+     },
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "regen",
+        "amount": 3,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Regen for 3 seconds."
+     },
+     "impact": "Ein Flügel landet, alle Saiten klingen.",
+     "icon": "A falling grand piano."
     }
    ]
   }

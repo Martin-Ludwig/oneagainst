@@ -164,6 +164,7 @@ area neon
 area noon
 area noses
 area office
+area oneroom
 area paint
 area parcel
 area pass
@@ -174,6 +175,7 @@ area porch
 area post
 area ridge
 area ring
+area ringboats
 area ritual
 area shadow
 area shelf
@@ -443,6 +445,11 @@ challenge office/counter
 challenge office/overtime
 challenge office/set
 challenge office/time
+challenge oneroom/boss
+challenge oneroom/goodbye
+challenge oneroom/noheal
+challenge oneroom/noise
+challenge oneroom/perfects
 challenge paint/boss
 challenge paint/flag
 challenge paint/perfects
@@ -492,6 +499,11 @@ challenge ring/boss
 challenge ring/healthy
 challenge ring/lawful
 challenge ring/time
+challenge ringboats/boss
+challenge ringboats/drifted
+challenge ringboats/noheal
+challenge ringboats/perfects
+challenge ringboats/pots
 challenge ritual/boss
 challenge ritual/helpers
 challenge ritual/perfects
@@ -594,6 +606,7 @@ find costume_tag
 find deed_left
 find deed_right
 find dream
+find empty_boat
 find empty_hook
 find engine
 find feather
@@ -604,6 +617,7 @@ find folded_note
 find garden
 find glasskey
 find guest_book
+find half_a_biscuit
 find hatband
 find hatch
 find hearth
@@ -682,6 +696,7 @@ gem neon
 gem noon
 gem noses
 gem office
+gem oneroom
 gem paint
 gem parcel
 gem pass
@@ -690,6 +705,7 @@ gem picnic
 gem plot
 gem porch
 gem post
+gem ringboats
 gem ritual
 gem shadow
 gem shelf
@@ -720,6 +736,7 @@ quest footprints
 quest free_chair
 quest halfhill
 quest hold_beard
+quest in_three
 quest lamp
 quest laughter
 quest left_boot
@@ -741,6 +758,7 @@ quest ride_along
 quest ring_once
 quest ring_the_tram
 quest ripples
+quest say_goodbye
 quest scarf
 quest shade
 quest slippers
@@ -760,6 +778,7 @@ quest what_they_think
 quest wrong_door
 quest wrong_pieces
 scene 
+scene a_recipe
 scene about_thursday
 scene after_back_half
 scene after_corrected
@@ -768,6 +787,7 @@ scene after_key_in_the_sky
 scene after_lines
 scene after_new_lamp
 scene after_no_prices
+scene after_open_window
 scene after_painted_over
 scene after_place_cards
 scene after_ready_cup
@@ -805,8 +825,11 @@ scene no_number
 scene no_whistle
 scene nobody_was_angry
 scene not_yet
+scene nothing_is_wrong
+scene number_31
 scene one_name
 scene one_stool
+scene right_at_the_back
 scene scarf_back
 scene second_gate
 scene second_hut_seen
@@ -824,6 +847,7 @@ scene terrible_at_last
 scene the_day_before
 scene the_front_half
 scene third_ship
+scene this_thursday
 scene three_hats
 scene tie_the_knot
 scene two_cups
@@ -832,6 +856,7 @@ scene two_hollows
 scene two_kitchens
 scene two_pillows
 scene we_brought_the_table
+scene what_happened
 set alley
 set avenue
 set bakery
@@ -874,6 +899,7 @@ set neon
 set noon
 set noses
 set office
+set oneroom
 set paint
 set parcel
 set pass
@@ -882,6 +908,7 @@ set picnic
 set plot
 set porch
 set post
+set ringboats
 set ritual
 set shadow
 set shelf
@@ -1122,6 +1149,10 @@ skill office_decaf
 skill office_form
 skill office_stamp
 skill office_staple
+skill oneroom_goodbye
+skill oneroom_lid
+skill oneroom_piano
+skill oneroom_window
 skill paint_brush
 skill paint_knife
 skill paint_primer
@@ -1162,6 +1193,10 @@ skill queue_rope
 skill queue_stick
 skill queue_tip
 skill queue_turn
+skill ringboats_casserole
+skill ringboats_number
+skill ringboats_oar
+skill ringboats_pots
 skill ritual_bell
 skill ritual_call
 skill ritual_house
@@ -1356,9 +1391,13 @@ spot postoffice/numbers
 spot postoffice/post
 spot postoffice/waiting
 spot quietside/cakebridge
+spot quietside/clean_pots
 spot quietside/last_sign
+spot quietside/one_chair
 spot quietside/one_slice
+spot quietside/oneroom
 spot quietside/quietship
+spot quietside/ringboats
 spot rounds/bed
 spot rounds/crystal
 spot rounds/deep
