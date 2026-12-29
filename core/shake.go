@@ -39,3 +39,12 @@ func (p *Profile) shake() Shake {
 	}
 	return s
 }
+
+// Greeting is what is to be seen of it. While a foe talks to them it waits, and they look
+// at the foe. Only the reunion is a talk between the two.
+func (r *Run) Greeting() Shake {
+	if r.Speaking() && !r.Shake.Firm {
+		return Shake{}
+	}
+	return r.Shake
+}

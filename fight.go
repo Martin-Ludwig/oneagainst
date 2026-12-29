@@ -39,7 +39,7 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	if a := r.Enemy.Asking; a != nil {
 		view.fallen = min(float32(a.Age)/float32(stumbles/3), 0.99)
 	}
-	if view.greeting = r.Shake; view.moment.Gesture != core.Relief && r.Moment.Gesture == core.Relief {
+	if view.greeting = r.Greeting(); view.moment.Gesture != core.Relief && r.Moment.Gesture == core.Relief {
 		view.breathe()
 	}
 	view.moment = r.Moment
