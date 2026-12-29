@@ -360,7 +360,7 @@ challenge kitchen/perfects
 challenge kitchen/time
 challenge lamps/boss
 challenge lamps/drifted
-challenge lamps/healthy
+challenge lamps/noheal
 challenge lamps/perfects
 challenge lamps/seat
 challenge lane/boss

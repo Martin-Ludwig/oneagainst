@@ -175,3 +175,15 @@ func TestArenaBalance(t *testing.T) {
 		}
 	}
 }
+
+// A boss whose own rule stops the loss of HP still leaves after every quarter.
+func TestFeudStrongerThanRules(t *testing.T) {
+	k := areaByID("lamps").Boss
+	e := newEnemy(k, 10, true)
+	e.least = e.MaxHP * 3 / 4
+	e.floor = e.MaxHP / 4
+	e.change(Hit{HP: -10000})
+	if e.HP != e.least {
+		t.Errorf("%d HP are left instead of %d", e.HP, e.least)
+	}
+}

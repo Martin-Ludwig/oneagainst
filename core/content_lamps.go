@@ -6,8 +6,8 @@ import "time"
 // everybody who is missed. The rules are in lamps.go.
 
 const (
-	leansEvery = 6 * time.Second // Old Tusk leans in front of the empty chair
-	leansFor   = 3 * time.Second
+	LeansEvery = 6 * time.Second // Old Tusk leans in front of the empty chair
+	LeansFor   = 3 * time.Second
 	leansFirst = time.Second      // before that the flipper lies on the table
 	leansHurt  = 50               // percent of the damage of pressed skills meanwhile
 	restsAt    = 4                // below this part of his HP nobody goes on
@@ -47,11 +47,11 @@ var lampsAreas = []Area{
 			"Tau: I'm sorry. I didn't think.",
 			"Old Tusk: You're all sorry, and you all move his chair. If anybody touches it again, they deal with me.",
 		}, Challenges: []Challenge{
-			{bossKey, beatNamed("Old Tusk")},
+			{bossKey, wonAs("Sit down with Old Tusk")},
 			{"seat", counted(seatKey, 1, "Never hit the empty side in one fight")},
 			{"drifted", onlyRoad("Always take the way over the ice")},
-			{"perfects", perfectsInARow(9)},
-			{"healthy", winHealthy(70)},
+			{"perfects", perfectsInARow(10)},
+			{"noheal", winWithHeals(3)},
 		}},
 }
 

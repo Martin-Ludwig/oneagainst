@@ -14,6 +14,7 @@
 | 24 | `build.py` brach an Figuren künftiger Akte ab, die Karte einer Welt mit Ende kannte keine Zwischenschritte, übliche Gegner waren nach der Senkung immer noch zu stark, Bitten und Sprüche des Händlers zu lang | `build.py` übergeht sie, `steps` gelten auch bei `over` und danach, `NormalIsFair` gehört zu Schritt 5, Startwerte für übliche Gegner Power 16 bis 18 und HP bis 125, eine Bitte hat höchstens rund 68 Zeichen, ein Spruch zu einem Stein rund 40 |
 | 25 | Eine Challenge mit Leben gelang nebenbei, die Stadt hatte kein eigenes Bild, die Bögen zeigten statt der Gegner den Übergang | Reserve ist `noheal` mit drei Heilungen, der Zeichner malt auch jede neue Stadt, die Probe zeigt keine Übergänge |
 | 26 | Der nächste Zug des Gegners war in seiner Pause noch nicht zu sehen, ein Boss, der ausweicht, war ohne Worte nicht zu verstehen, ein Schild am Rand der Karte war abgeschnitten, Leben 70 % gelang wieder nebenbei | `b.Next()`, `Spot.Sign`, eine Regel, die Schaden verhindert, braucht beim ersten Mal in jedem Kampf eine Zeile, die sie erklärt |
+| 27 | Regeln eines Bosses hoben die Schwelle auf, bei der er in „Unfinished Business“ geht; für einen ruhigen Schluss fehlten Haken | `Fighter.least` in `core/fighter.go`, `him`/`her` und `bare` in `display`, `wonAs`, `Area.Won` statt „Victory“ |
 
 ## Was ein Akt kostet
 
@@ -32,6 +33,7 @@ Nur das Bauen, ohne Planung, Texte und Zeichnungen. Dollar nach der Preisliste d
 | 24 | Sonnet: Regeln (101k Token, 3,5 min), Bilder (152k, 14 min), Anzeige (155k, 19 min). Haiku: Bilder, abgebrochen (84k, 4 min). Opus: Karten, Balance, Abnahme (179k, 8 min) | rund 90 min | nicht gerechnet | ein Verrat an einem Abend, zwei verdeckte Gesichter |
 | 25 | Sonnet: Regeln (76k Token, 4 min), Bilder (135k, 9 min), Anzeige (84k, 25 min neben anderem). Opus: Abnahme (142k, 8 min) | rund 50 min | nicht gerechnet | ein Ziel und ein Morgen, die zu früh etwas nannten |
 | 26 | Sonnet: Regeln (99k Token, 6 min), Bilder (151k, 11 min), Anzeige (102k, 15 min). Opus: ein Haken, Balance, Abnahme (147k, 11 min) | rund 60 min | nicht gerechnet | eine unverständliche Regel, ein abgeschnittenes Schild, ein Rücken im Gespräch |
+| 27 | Sonnet: Regeln (66k Token, 2 min), Bilder (90k, 7 min), Anzeige (76k, 3 min). Opus: Haken, Balance, Abnahme (120k, 6 min) | rund 45 min | nicht gerechnet | eine Schwelle, die einen anderen Modus kaputt machte |
 
 ## Welches Modell für was
 
