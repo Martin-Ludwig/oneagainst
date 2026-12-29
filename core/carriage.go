@@ -21,7 +21,7 @@ const listenFirstKey = "listen_first"
 // sleepers, and the third makes all of them hiss. It stays for a whole run.
 type Passengers struct {
 	noTrick
-	Awake int     // of inTheCar
+	Awake int     // of InTheCar
 	Hiss  Pause   // left in which they hiss and neither side gets anywhere
 	Sees  Glimpse // what the foe does next, only while all of them sleep
 	Gone  bool    // in the tunnel: nobody is to be seen and none of the rules holds
@@ -51,7 +51,7 @@ func (p *Passengers) off(b *Bout) bool {
 }
 
 func (p *Passengers) Begin(b *Bout) {
-	if p.Awake >= inTheCar { // whoever was hissing has gone back to sleep
+	if p.Awake >= InTheCar { // whoever was hissing has gone back to sleep
 		p.settle()
 	}
 	p.Hiss, p.Sees, p.Gone = 0, NoGlimpse, false
@@ -107,12 +107,12 @@ func (p *Passengers) Struck(b *Bout, m Blow) {
 }
 
 func (p *Passengers) wake(b *Bout) {
-	if p.Awake >= inTheCar || p.off(b) {
+	if p.Awake >= InTheCar || p.off(b) {
 		return
 	}
-	p.Awake, p.Sees = min(p.Awake+sleepCosts, inTheCar), NoGlimpse
+	p.Awake, p.Sees = min(p.Awake+sleepCosts, InTheCar), NoGlimpse
 	b.Once(listenFirstKey, textListenFirst)
-	if p.Awake < inTheCar {
+	if p.Awake < InTheCar {
 		return
 	}
 	if c := p.carer(b); c != nil {
@@ -124,7 +124,7 @@ func (p *Passengers) wake(b *Bout) {
 	b.Once(sleepSeen, textEverybodyShh)
 }
 
-func (p *Passengers) allAwake() bool { return p.Awake >= inTheCar }
+func (p *Passengers) allAwake() bool { return p.Awake >= InTheCar }
 
 func (p *Passengers) settle() { p.Awake = 0 }
 
@@ -199,7 +199,7 @@ func (c *Conductor) dark(b *Bout) bool {
 }
 
 func (c *Conductor) care(b *Bout) {
-	c.Busy = Pause(busyFor)
+	c.Busy = Pause(BusyFor)
 	b.Count(awakeKey)
 }
 

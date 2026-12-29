@@ -225,7 +225,7 @@ func TestTheThirdSkillWakesTheThirdAndStillMisses(t *testing.T) {
 	if busy == 0 {
 		t.Fatal("it still misses")
 	}
-	if letPass(r, busyFor); c.Busy != 0 || p.Awake != 0 {
+	if letPass(r, BusyFor); c.Busy != 0 || p.Awake != 0 {
 		t.Errorf("busy %v with %d awake", c.Busy, p.Awake)
 	}
 	p.Awake = 3

@@ -6,7 +6,7 @@ import "time"
 // everybody sleeps. The rules are in carriage.go.
 
 const (
-	inTheCar   = 3  // sleepers
+	InTheCar   = 3  // sleepers
 	sleepCosts = 1  // sleepers that a costly move of either side wakes
 	sleepForce = 25 // percent more damage of the next costly skill while all of them sleep
 	hissStops  = 800 * time.Millisecond
@@ -16,7 +16,7 @@ const (
 	doorOpenHurt = 50          // percent of the damage while it stands open
 	doorShakes   = time.Second // before every change
 
-	busyFor  = 5 * time.Second // the Conductor looks after three who are awake
+	BusyFor  = 5 * time.Second // the Conductor looks after three who are awake
 	busyHurt = 50              // percent more damage meanwhile
 
 	asleepKey = "won_while_asleep"
