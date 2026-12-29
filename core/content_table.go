@@ -6,15 +6,16 @@ import "time"
 // which everybody agrees. The rules are in table.go.
 
 const (
-	agreeFull    = 4 // so often the same skill, and it is forgotten
-	agreeOthers  = 2 // so many others bring it back
-	agreeForgets = 8 * time.Second
+	AgreeFull    = 4 // so often the same skill, and it is forgotten
+	AgreeOthers  = 2 // so many others bring it back
+	AgreeForgets = 8 * time.Second
 
-	maitreShows  = 6 * time.Second // his sign foretells one of our skills
+	MaitreShows  = 6 * time.Second // his sign foretells one of our skills
 	maitreWrites = 6 * time.Second
 	maitreWrong  = 20 // percent more damage of everything that he did not foretell
 
-	speechThirds = 3 // pressed skills that end the speech
+	speechThirds = 3                              // pressed skills that end the speech
+	toastLost    = Pause(1200 * time.Millisecond) // so long he looks for his place then
 
 	agreeHeals    = 10              // percent of a hit that she gets back in the beginning
 	callsFrom     = 2.0 / 3         // of her HP
@@ -61,6 +62,9 @@ var disagreements = [...][]string{
 	{"Riva: And look, we've told you all that, and we're all still sitting here."},
 	{"Tau: And your toast was too dark.", "Agreeable: The toast was very good, actually."},
 }
+
+// Disagreements is how often the last button is pressed.
+const Disagreements = len(disagreements)
 
 // toastSkills are a small one and the speech, which begins again at once.
 var toastSkills = []*Skill{

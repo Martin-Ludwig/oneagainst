@@ -11,10 +11,10 @@ import "time"
 type Agreement struct {
 	noTrick
 	Lit       int           // the button that glows, 0 if none
-	Level     int           // of agreeFull
+	Level     int           // of AgreeFull
 	Forgotten int           // the button that is forgotten, 0 if none
 	Left      time.Duration // until it comes back anyway
-	Others    int           // other costly skills since it was forgotten, of agreeOthers
+	Others    int           // other costly skills since it was forgotten, of AgreeOthers
 	uses      []int         // costly moves of every button in this run
 	last      []int         // and which of all of them was the newest
 	moves     int
@@ -62,7 +62,7 @@ func (a *Agreement) Feel(b *Bout, m Blow) {
 	switch {
 	case a.Forgotten > 0:
 		if m.Index != a.Forgotten {
-			if a.Others++; a.Others >= agreeOthers {
+			if a.Others++; a.Others >= AgreeOthers {
 				a.remember(b)
 			}
 		}
@@ -74,7 +74,7 @@ func (a *Agreement) Feel(b *Bout, m Blow) {
 	if a.Forgotten == 0 {
 		a.light(b, a.top())
 	}
-	if a.Level >= agreeFull && a.Forgotten == 0 {
+	if a.Level >= AgreeFull && a.Forgotten == 0 {
 		a.forget(b)
 	}
 	if a.Lit > 0 && b.Once(agreementKey, textSuitsYou) {
@@ -113,7 +113,7 @@ func (a *Agreement) apply(b *Bout) {
 func (a *Agreement) forget(b *Bout) {
 	i := a.Lit
 	a.light(b, 0)
-	a.Forgotten, a.Left, a.Others = i, agreeForgets, 0
+	a.Forgotten, a.Left, a.Others = i, AgreeForgets, 0
 	a.apply(b)
 	b.Count(forgotKey)
 	if b.Once(forgotKey, textItsGone) {
@@ -144,7 +144,7 @@ func (m *Maitre) Pass(b *Bout) bool {
 	if m.Side.Pass(b.Dt) {
 		m.Shows, m.Spared, m.Side.Every = 0, false, maitreWrites
 		if m.Side.Other {
-			m.Side.Every = maitreShows
+			m.Side.Every = MaitreShows
 			var fit []int
 			for i := 1; i < len(b.Heroes.Chains); i++ {
 				if c := b.Skill(i); !c.Empty && !c.Rests {
@@ -186,9 +186,10 @@ func (m *Maitre) Edges() Edges {
 // has to begin again.
 type Toast struct {
 	noTrick
-	Sheets   int  // that have fallen from the speech that loads, of speechThirds
-	Speaking bool // the speech is in his bar
-	begun    bool // he has begun the first one, from then on one follows the other
+	Sheets   int   // that have fallen from the speech that loads, of speechThirds
+	Speaking bool  // the speech is in his bar
+	Lost     Pause // he has lost his place, for all to see
+	begun    bool  // he has begun the first one, from then on one follows the other
 }
 
 const speechID = "toast_speech"
@@ -196,6 +197,7 @@ const speechID = "toast_speech"
 func newToast() Trick { return &Toast{} }
 
 func (t *Toast) Pass(b *Bout) bool {
+	t.Lost.Pass(b.Dt)
 	switch move := b.Loads(); {
 	case move != nil && move.Skill.ID == speechID:
 		if !t.Speaking {
@@ -231,7 +233,7 @@ func (t *Toast) Feel(b *Bout, m Blow) {
 		return
 	}
 	b.Foe.Bar.Move, b.Foe.Bar.Charged = nil, 0
-	t.Sheets, t.Speaking = 0, false
+	t.Sheets, t.Speaking, t.Lost = 0, false, toastLost
 	b.Count(speechKey)
 	b.Say(textAndFinally)
 }

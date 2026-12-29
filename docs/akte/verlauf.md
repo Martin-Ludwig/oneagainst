@@ -10,6 +10,7 @@
 | 20 | Züge der Bosse trugen nur einen Buchstaben, die Orte des Zeichners hießen anders als im Auftrag, eine Bitte aus Akt 18 sperrte alles danach | Test `TestEveryMoveOfABossHasAPicture` und `actLook.icons`, `wishes` übergeht Bitten der Rückkehrer nicht mehr |
 | 21 | Ein Trick sprach nicht, solange der Kampf stillstand, eine Pose hatte kein eigenes Bild beim Treffer, ein Titel nach dem Finale war zu breit | `Run.wait` zeigt die Zeilen, `scene.go` nimmt `<pose>_hurt` von selbst, Test für `Area.Won`, jeder Worktree hat seine eigenen Logs |
 | 22 | Der Abstand der beiden Helden lag fest, eine Haltung hatte keine eigenen Schläge, die Ansage einer Gabelung überschrieb die Zeile davor, zwei Releases zugleich stießen an der Version zusammen | `scene.part`, `<pose>_wind` und `<pose>_slash` von selbst, `sayNext`, `A release` löst das allein |
+| 23 | Ein Skill, der von selbst perfekt endet, ein Fehlschlag ohne Kosten, die Uhr und die Bots liefen weiter, während nur geantwortet wird | `Chain.Sure`, `Misses` kostet keine Energie, `Run.Time` steht bei `Offers`, Bots drücken den ersten Knopf |
 
 ## Was ein Akt kostet
 

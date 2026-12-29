@@ -59,10 +59,10 @@ func TestAgreementForgetsWhatIsUsedTooOften(t *testing.T) {
 func TestOneForgottenSkillComesBackAlone(t *testing.T) {
 	r, a := ring[*Agreement](t, newAgreement)
 	x, _ := costlyButtons(t, r)
-	for range agreeFull {
+	for range AgreeFull {
 		spend(r, x)
 	}
-	if letPass(r, agreeForgets-time.Second); a.Forgotten != x || !r.Hero.Chains[x].Rests {
+	if letPass(r, AgreeForgets-time.Second); a.Forgotten != x || !r.Hero.Chains[x].Rests {
 		t.Fatalf("it is back too early: %+v", a)
 	}
 	if letPass(r, time.Second+frame); a.Forgotten != 0 || r.Hero.Chains[x].Rests || a.Level != 0 || a.Lit != x {
@@ -114,7 +114,7 @@ func TestTheMaitreForetells(t *testing.T) {
 		t.Error("a foretold heal does not work")
 	}
 	r.Hero.Chains[y] = heal
-	if letPass(r, maitreShows); m.Shows != 0 {
+	if letPass(r, MaitreShows); m.Shows != 0 {
 		t.Error("he does not write again")
 	}
 }
