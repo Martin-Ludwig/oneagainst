@@ -27,6 +27,7 @@ type Arena struct {
 	Most    int     // so many fell with one blow
 	Met     int     // so many times the boss was sent away
 	Time    time.Duration
+	Tip     Advice // after a defeat
 
 	back func()
 	game *Game
@@ -73,7 +74,7 @@ func (m *Arena) layout() {
 	m.Buttons = []Button{
 		{Label: start, Area: Rect{328, 388, 252, 84}, Disabled: len(m.Areas) == 0, Why: textRoamShut, Do: m.start},
 		{Label: textEquipment, Area: Rect{60, 388, 252, 84}, Key: KeyX, Do: func() {
-			m.game.showEquipment(0, func() { m.game.Screen = m })
+			m.game.showEquipment(0, func() { m.Tip, m.game.Screen = m.game.still(m.Tip), m })
 		}},
 		{Label: textBack, Area: Corner, Do: m.back},
 	}
@@ -132,6 +133,9 @@ func (r *Run) raise(level int) {
 func (m *Arena) over(r *Run) {
 	if m.Outcome = r.Outcome; m.Outcome == Fighting {
 		m.Outcome = Lost
+	}
+	if m.Tip = (Advice{}); r.Outcome == Lost {
+		m.Tip = m.game.advise()
 	}
 	m.Time = r.Time
 	m.layout()
