@@ -187,7 +187,7 @@ func (h *hud) folk(g *core.Game, r *core.Roam, x, y float32) {
 				h.campfire(sx, sy, !s.Done)
 			case s.Kind == core.Find:
 				h.shine(sx, sy-10, 60+20*pulse(0.7), 60+20*pulse(0.7), with(gold, 0.5))
-				h.mark("packSmall", sx, sy, 2, solid, amber)
+				h.mark("pack", sx, sy, 2, solid, amber)
 			case s.Kind == core.Fort && r.Phase == core.AtChest:
 				h.chest(sx, sy, r.Opened)
 			case s.Kind == core.Thing:
@@ -587,6 +587,7 @@ func (h *hud) roamed(r *core.Roam) {
 		h.text(core.TextRoamLost, 320, 110, 6, 0.5, rl.White)
 		h.text(facts, 320, 200, 3, 0.5, ivory)
 		h.text(core.TextRoamKept, 320, 250, 2, 0.5, locked)
+		h.tip(r.Tip, 316, 1)
 	} else {
 		h.haul(r.Haul, facts)
 	}

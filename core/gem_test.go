@@ -32,15 +32,46 @@ func TestEveryAreaHasAGem(t *testing.T) {
 	}
 }
 
+// Gems are only changed at the smith, whose sign and first piece show where one fits.
+func TestOnlyTheSmithSetsGems(t *testing.T) {
+	openGems(t)
+	g := wise(nil)
+	p := &g.Profile
+	offers := func() bool {
+		return slices.ContainsFunc(g.Screen.(*Equipment).Buttons, func(b Button) bool { return b.Label == TextAddGem || b.Label == textGem })
+	}
+	g.showEquipment(0, g.showTown)
+	if offers() {
+		t.Error("the equipment changes gems")
+	}
+	p.Scrap = 0
+	if p.RoomForGem() >= 0 {
+		t.Error("a gem fits without anything to pay for it")
+	}
+	p.Scrap, p.Raw["basic"] = SocketPrice, 3*CutPrice
+	p.equipGem(&Gems[0], 0)
+	if p.RoomForGem() >= 0 {
+		t.Error("a gem fits without scrap for a socket")
+	}
+	p.Scrap = SocketPrice
+	if slot := p.RoomForGem(); slot < 0 || PlaceOf(slot) != 1 || p.GemFits(0) {
+		t.Errorf("a gem fits first into slot %d, want the shoes", slot)
+	}
+	g.showVillage(village(), theBoard, g.showTown)
+	tap(t, g, TextSmith)
+	if e := g.Screen.(*Equipment); !e.Smith || PlaceOf(e.Slot) != 1 || !offers() {
+		t.Errorf("the smith starts with slot %d", e.Slot)
+	}
+}
+
 // One press makes the gem, opens the socket and puts the gem in.
 func TestFromScrapToGem(t *testing.T) {
 	openGems(t)
 	store := &memStore{data: []byte("{}")}
 	g := wise(store)
 	g.Profile.Scrap, g.Profile.Raw["basic"] = SocketPrice, CutPrice
-	tap(t, g, textShip)
-	tap(t, g, textEquipment)
-	tap(t, g, textAddGem)
+	g.showSmith(0, g.showTown)
+	tap(t, g, TextAddGem)
 	tap(t, g, "Amber") // only describes it
 	if g.Profile.GemIn(0) != nil || g.Profile.Scrap != SocketPrice {
 		t.Fatal("looking at a gem already paid for it")

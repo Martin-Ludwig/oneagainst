@@ -28,6 +28,7 @@ type Rush struct {
 	Outcome Outcome       // Fighting as long as none is over
 	Record  bool          // it was the fastest one
 	First   bool          // and the first that was won
+	Tip     Advice        // after a defeat
 	Trial   bool          // among the prototypes, nothing of it is kept
 
 	hp   int // for the next boss
@@ -82,7 +83,7 @@ func (m *Rush) layout() {
 	m.Buttons = []Button{
 		{Label: start, Area: Rect{328, 388, 252, 84}, Do: m.start},
 		{Label: textEquipment, Area: Rect{60, 388, 252, 84}, Key: KeyX, Do: func() {
-			m.game.showEquipment(0, func() { m.game.Screen = m })
+			m.game.showEquipment(0, func() { m.Tip, m.game.Screen = m.game.still(m.Tip), m })
 		}},
 		{Label: textBack, Area: Corner, Do: m.back},
 	}
@@ -170,6 +171,9 @@ func (m *Rush) over(r *Run) {
 	m.Time += r.Time
 	p := &m.game.Profile
 	if r.Outcome != Won {
+		if m.Tip = (Advice{}); r.Outcome == Lost {
+			m.Tip = m.game.advise()
+		}
 		m.end(Lost)
 		return
 	}

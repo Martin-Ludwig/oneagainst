@@ -29,8 +29,6 @@ def path(u, v):
 def gear(u, v):
     y = 2 * v - 1; r = math.hypot(u, y)
     return .34 < r < (1 if math.cos(math.atan2(y, u) * 6) > .1 else .72)
-def coin(u, v):
-    r = math.hypot(u, 2 * v - 1); return r < 1 and not .4 < r < .62
 def star(u, v):
     return math.sqrt(abs(u)) + math.sqrt(abs(2 * v - 1)) < 1.08
 def lock(u, v):
@@ -64,11 +62,6 @@ def swords(u, v):
     return False
 def house(u, v):
     return abs(u) < .12 + v * 1.75 if v < .5 else abs(u) < .74 and not (v > .64 and abs(u) < .2)
-def ribbon(u, v):  # a knot with two loops and two loose ends
-    if math.hypot(u / .2, (v - .38) / .17) < 1: return True
-    x = abs(u) - .56; loop = (x / .44) ** 2 + ((v - .3 + .1 * x) / .3) ** 2
-    if .28 < loop < 1: return True
-    return .42 < v and abs(abs(u) - (v - .38) * 1.05) < .17
 def book(u, v):
     a = abs(u); d = v - .14 * (1 - math.sin(math.pi * min(a, .95)))
     return a > .07 and 0 < d < .84 and not (.26 < a < .78 and (.2 < d < .3 or .48 < d < .58))
@@ -153,25 +146,104 @@ tunic = drawn("""
 ....#########....
 ....#########....""")  # what the two wear
 
+# What the player collects is painted like the things in the world, with light from the
+# upper left. A painted sign is given as letters of COLORS, a dot is nothing.
+COLORS = dict(a='fff4b8', b='ffd35a', c='e89a2c', d='a85a1c', e='6e3414',  # gold
+              m='ffc0b0', n='f4707a', o='c03450', p='7c1c3c',  # ribbon
+              q='d89a5c', r='a8643a', s='74402c', t='482420',  # leather
+              u='a4ece0', v='48b0a8', w='24686c',  # the blanket on top
+              x='a8d4ff', y='4c86e4', z='2c4ca4', i='fffaf0', j='d0c4c8', k='f0564c', l='a82438')
+
+def painted(text):
+    rows = text.split()
+    assert len({len(row) for row in rows}) == 1
+    return rows
+def shaped(w, h, color):  # color gives a letter for u, v or a dot
+    return [''.join(color((x + .5) / w * 2 - 1, (y + .5) / h) for x in range(w)) for y in range(h)]
+
+def gold_coin(u, v):
+    y = 2 * v - 1; r = math.hypot(u, y); light = -u - y
+    if r > 1.02: return '.'
+    if r > .72: return 'a' if light > .7 else 'b' if light > -.5 else 'c'
+    if abs(u) + abs(y) < .48: return 'a' if light > -.1 else 'b'
+    return 'd'
+def gold_cup(u, v):
+    if not trophy(u, v): return '.'
+    if v > .85: return 'r' if u < .2 else 's'
+    if abs(u) > .6: return 'c'
+    return 'a' if -.42 < u < -.14 else 'b' if u < .22 else 'c'
+def badge(u, v):  # the rank: a shield with a star
+    edge = 1 if v < .5 else math.sqrt(max(0, 1 - ((v - .5) / .52) ** 2))
+    if abs(u) > edge: return '.'
+    if v < .1 or abs(u) > edge - .2 or v > .86: return 'a' if u < -.2 else 'b' if u < .5 else 'c'
+    if math.sqrt(abs(u) / .72) + math.sqrt(abs(v - .44) / .34) < 1.06 and abs(v - .44) < .3: return 'i'
+    return 'x' if v < .2 else 'y' if u < .2 else 'z'
+def target(u, v):  # what an area asks for
+    y = 2 * v - 1; r = math.hypot(u, y)
+    if r > 1.02: return '.'
+    if .4 < r < .7: return 'i' if -u - y > -.3 else 'j'
+    return 'k' if r < .5 or -u - y > -.4 else 'l'
+rucksack = painted("""
+..uuuuuuuuu..
+.uvvvvvvvvvw.
+.wvvwwvwwvww.
+..qqqqqqqqq..
+.qqqqqqqqqrr.
+.qrrrrrrrrrs.
+.rrrrbbbrrrs.
+rsttttbattssr
+qrqqrrcrrrsrs
+rrqrrrrrrrsrs
+rrqrrrrrrrsrs
+.sqrrrrrrrss.
+.sssssssssst.""")  # supplies for a trip
+bow = painted("""
+.mmmn.....mmmn.
+mmnnnn...mmnnno
+mnppnno.mnnppno
+mnpppnnmnnpppno
+nnppnnammonnppo
+.nnnnonmnonnno.
+..oooo.no.ooo..
+....mno.mno....
+...mnno.mnno...
+..mnno...mnno..
+.mnno.....mnno.
+..no.......no..""")  # a favour
+
+PAINTED = {'coin': shaped(13, 13, gold_coin), 'pack': rucksack, 'ribbon': bow, 'badge': shaped(13, 14, badge),
+           'trophy': shaped(15, 16, gold_cup), 'target': shaped(13, 13, target)}
+flat = lambda name: (None, len(PAINTED[name][0]), len(PAINTED[name]))
+
 MARKS = [('steel', steel, 8, 13), ('steelBig', steel, 12, 22), ('venom', venom, 8, 13), ('venomBig', venom, 12, 22),
          ('blood', blood, 8, 13), ('bloodBig', blood, 12, 22), ('kick', kick, 18, 17), ('slow', slow, 7, 11),
-         ('door', door, 11, 10), ('pack', pack, 14, 16), ('packSmall', pack, 11, 12), ('packHuge', pack, 22, 26),
-         ('coin', coin, 11, 11), ('star', star, 11, 11), ('lock', lock, 15, 18), ('path', path, 16, 16),
+         ('door', door, 11, 10), ('pack', *flat('pack')), ('packHuge', pack, 22, 26),
+         ('coin', *flat('coin')), ('star', star, 11, 11), ('lock', lock, 15, 18), ('path', path, 16, 16),
          ('dummy', dummy, 15, 16), ('gear', gear, 16, 16), ('onward', onward, 11, 10), ('slots', slots, 18, 18),
          ('scout', scout, 16, 13),
-         ('trophy', trophy, 15, 16), ('check', check, 14, 12), ('anvil', anvil, 20, 15), ('ship', ship, 24, 15),
-         ('swords', swords, 17, 17), ('house', house, 15, 14), ('book', book, 19, 15), ('ribbon', ribbon, 17, 15),
+         ('trophy', *flat('trophy')), ('check', check, 14, 12), ('anvil', anvil, 20, 15), ('ship', ship, 24, 15),
+         ('swords', swords, 17, 17), ('house', house, 15, 14), ('book', book, 19, 15), ('ribbon', *flat('ribbon')),
          ('wave', wave, 16, 12), ('anchor', anchor, 15, 16), ('hook', hook, 13, 17),
          ('small', small, 14, 18), ('twice', twice, 17, 17), ('hourglass', hourglass, 13, 18),
          ('sun', sun, 13, 13), ('moon', moon, 11, 11), ('fork', fork, 15, 16), ('parcel', parcel, 19, 19),
-         ('cast', cast, 13, 13), ('recharge', recharge, 13, 13), ('tunic', tunic, 17, 15)]
+         ('cast', cast, 13, 13), ('recharge', recharge, 13, 13), ('tunic', tunic, 17, 15), ('badge', *flat('badge')), ('target', *flat('target'))]
 
 CELL, W = 28, 28 * 3
 rows = len(MARKS)
-sheet = np.zeros((rows * CELL, W), bool)
+out = np.zeros((rows * CELL, W, 4), np.uint8)
 go = ['// Code generated by art/ui.py. DO NOT EDIT.', '', 'package main', '',
-      '// marks holds the signs of the interface: their row in the sheet and size.', 'var marks = map[string]mark{']
+      '// marks holds the signs of the interface: their row in the sheet, their size and\n// whether they have colors of their own.', 'var marks = map[string]mark{']
 for r, (name, shape, w, h) in enumerate(MARKS):
+    top = r * CELL + 1
+    go.append(f'"{name}": {{{top}, {w}, {h}, {str(name in PAINTED).lower()}}},')
+    if name in PAINTED:  # in its colors, and twice in gray for what is not there yet
+        for y, row in enumerate(PAINTED[name]):
+            for x, letter in enumerate(row):
+                if letter == '.': continue
+                rgb = [int(COLORS[letter][k:k + 2], 16) for k in (0, 2, 4)]
+                gray = [int(sum(rgb) / 3 * .5 + g) for g in (22, 18, 32)]
+                for c, color in enumerate((rgb, gray, gray)): out[top + y, c * CELL + 1 + x] = (*color, 255)
+        continue
     m = np.zeros((h + 2, w + 2), bool)
     for y in range(h):
         for x in range(w):
@@ -179,9 +251,8 @@ for r, (name, shape, w, h) in enumerate(MARKS):
     rim = m & ~(np.roll(m, 1, 0) & np.roll(m, -1, 0) & np.roll(m, 1, 1) & np.roll(m, -1, 1))
     yy, xx = np.mgrid[0:h + 2, 0:w + 2]
     for c, v in enumerate((m, rim, rim & ((xx + yy) % 2 == 0))):
-        sheet[r * CELL + 1:r * CELL + 1 + h, c * CELL + 1:c * CELL + 1 + w] = v[1:-1, 1:-1]
-    go.append(f'"{name}": {{{r * CELL + 1}, {w}, {h}}},')
+        cell = out[top:top + h, c * CELL + 1:c * CELL + 1 + w]
+        cell[..., :3], cell[..., 3] = 255, v[1:-1, 1:-1] * 255
 go += ['}', '']
-out = np.zeros((*sheet.shape, 4), np.uint8); out[..., :3] = 255; out[..., 3] = sheet * 255
 Image.fromarray(out, 'RGBA').save(os.path.join(HERE, '..', 'assets', 'ui.png'), optimize=True)
 open(os.path.join(HERE, '..', 'marks.go'), 'w').write('\n'.join(go))

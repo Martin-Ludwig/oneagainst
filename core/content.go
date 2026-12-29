@@ -20,7 +20,7 @@ const (
 	textEquipment   = "Equipment"
 	textSkill       = "Change skill"
 	textGem         = "Change gem"
-	textAddGem      = "Add gem"
+	TextAddGem      = "Add gem"
 	textEquip       = "Equip"
 	textTakeOut     = "Take out"
 	textOptions     = "Options"
@@ -160,9 +160,17 @@ const (
 	textEffectPacks  = "Lunch tins bring skills with it"
 	textFirstGem     = "A gem adds a small effect to a piece of your equipment."
 	textGemHint      = "Two shards make one"
-	textStoneHint    = "Set it into a piece under Equipment"
+	textStoneHint    = "Take it to the smith"
 	textStoneForSale = "Trader: I've got stones now, but I only take favours for them."
 	textStoneSold    = "Trader: I can invent a price but not a favour."
+	TextPurse        = "What you collect"
+	textGoldFor      = "Pays for supplies, for scouts and for better equipment."
+	textSuppliesFor  = "Every trip costs some, except into the first area."
+	textRankFor      = "Quests and won trips bring it. A full bar is a new rank, and ranks open new places."
+	textFavoursFor   = "Every quest pays one, and the trader in Highbough sells special goods for them."
+	textScrapUse     = "Puts new skills into your equipment, and the smith needs it to improve a piece."
+	textShardsFor    = "Every area has its own kind. The strongest skills take one the first time you equip them."
+	textCrumbsFor    = "The smith needs them to raise a piece to the next rarity."
 	textNeedFavours  = "You need %d favours from quests"
 
 	// The ship and what is missing in it.
@@ -280,6 +288,8 @@ const (
 	TextReplaces    = "Replaces %s"
 	TextInPiece     = "In your %s now"
 	TextNoGem       = "No gem yet"
+	TextGemFits     = "You can add a gem"
+	TextSmithGems   = "The smith in Highbough can add a gem"
 	TextNotReady    = "Not yet"
 	TextLater       = "Later"
 	TextNewEffect   = "New effect"
@@ -597,7 +607,7 @@ var (
 	guideRing    = guideText{"helpers", "Helpers at the ring", "Skills that land and perfect moves fill the sign beside you, and a full sign calls your helper."}
 	guideHooks   = guideText{"hooks", "Loadouts", "A hook in the ship holds the skills of all pieces under one name."}
 	guideForks   = guideText{"forks", "Forks", "One of the two roads has a stronger foe and more loot."}
-	guideGems    = guideText{"gems", "Gems", fmt.Sprintf("%d shards of a kind make a gem, which adds a small effect to a piece of equipment.", CutPrice)}
+	guideGems    = guideText{"gems", "Gems", fmt.Sprintf("%d shards of a kind make a gem, and the smith adds it to a piece of equipment for a small extra effect.", CutPrice)}
 )
 
 // NameTabs are where the names for loadouts come from.

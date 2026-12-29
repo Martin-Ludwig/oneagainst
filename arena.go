@@ -31,8 +31,15 @@ func (h *hud) arena(m *core.Arena, view *scene) {
 	}
 
 	h.text(m.Area.Place+": "+m.Area.Boss.Name, 320, 222, 3, 0.5, gold)
-	h.paragraph(m.Mode.Text, 320, 256, 2, 0.5, 520, ivory)
-	if text := m.Result(); text != "" {
+	if m.Outcome == core.Lost && m.Tip.On() {
+		h.text(m.Result()+", "+core.Clock(m.Time), 320, 262, 3, 0.5, ivory)
+		h.tip(m.Tip, 336, 1)
+	} else {
+		h.paragraph(m.Mode.Text, 320, 256, 2, 0.5, 520, ivory)
+	}
+	if text := m.Result(); m.Outcome == core.Lost && m.Tip.On() {
+		// it stands above the tip
+	} else if text != "" {
 		c := ivory
 		if m.Outcome == core.Won {
 			c = gold

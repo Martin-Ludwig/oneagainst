@@ -114,12 +114,12 @@ func (g *Game) showVillage(s *Spot, who int, back func()) {
 	for i, b := range [...]Button{
 		theTrader: {Label: TextTrader, Do: func() { g.showShop(again(theTrader)) }},
 		theBoard:  {Label: TextQuests, Do: func() { g.showQuests(again(theBoard)) }},
-		theSmith:  {Label: TextSmith, Do: func() { g.showSmith(0, again(theSmith)) }},
+		theSmith:  {Label: TextSmith, Do: func() { g.showSmith(max(g.Profile.RoomForGem(), 0), again(theSmith)) }},
 	} {
 		b.Area = Rect{4 + 212*int32(i), 84, 208, 392}
 		v.Buttons = append(v.Buttons, b)
 	}
-	v.Buttons = append(v.Buttons, Button{Label: textBack, Area: Corner, Do: back})
+	v.Buttons = append(v.Buttons, Button{Label: textBack, Area: Corner, Do: back}, g.purseButton())
 	v.Selected = who
 	g.Screen = v
 }
