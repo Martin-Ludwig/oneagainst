@@ -6149,7 +6149,7 @@
      "id": "cake_fork",
      "name": "Cake Fork",
      "hp": 115,
-     "power": 20,
+     "power": 17,
      "pauseMs": 500,
      "skills": [
       "basic_blade",
@@ -6162,7 +6162,7 @@
      "id": "doily",
      "name": "Doily",
      "hp": 125,
-     "power": 20,
+     "power": 16,
      "pauseMs": 600,
      "skills": [
       "basic_jab",
@@ -6180,7 +6180,7 @@
     "id": "nibs",
     "name": "Nibs",
     "hp": 340,
-    "power": 44,
+    "power": 38,
     "pauseMs": 450,
     "skills": [
      "basic_jab",

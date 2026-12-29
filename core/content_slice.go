@@ -28,8 +28,8 @@ var nibsSkills = []*Skill{
 
 // Those who were here before as well, each as strong as it fits the place.
 var (
-	bridgePepper     = kindOf("noses", "pepper_mill").strong(20)
-	bridgePickpocket = kindOf("shadow", "pickpocket").strong(20)
+	bridgePepper     = kindOf("noses", "pepper_mill").strong(17)
+	bridgePickpocket = kindOf("shadow", "pickpocket").strong(17)
 )
 
 var sliceAreas = []Area{
@@ -47,7 +47,7 @@ var sliceAreas = []Area{
 			{"calm", counted(calmKey, 1, "Beat Nibs with at most two perfect moves")},
 			{"drifted", onlyRoad("Always take the Slide")},
 			{"perfects", perfectsInARow(9)},
-			{"healthy", winHealthy(70)},
+			{"noheal", winWithHeals(3)},
 		}},
 }
 
@@ -68,7 +68,7 @@ var sliceNights = map[string][]Night{
 
 // sliceTale holds nothing up.
 var sliceTale = Tale{
-	{"ask_the_forks", "Bridge keeper", "Could you find out what the forks say about us? They go quiet whenever I come past.", beatFoes(20, "cakebridge"), Reward{Gold: 720, Supplies: 6},
+	{"ask_the_forks", "Bridge keeper", "Could you find out what the forks say about us?", beatFoes(20, "cakebridge"), Reward{Gold: 720, Supplies: 6},
 		[]string{"Bridge keeper: They only talk when they've lost, and there are twenty of them. I'd like to hear them all."},
 		[]string{"Bridge keeper: Sixty opinions, and every one of them was about crumbs. I feel much better."}},
 }
@@ -171,7 +171,7 @@ var (
 var sliceAct = Act{
 	World: sliceWorld,
 	Gems: []Gem{
-		{Set: setByID("cakebridge"), Stone: "Unakite", Talk: "It's pink and green, like icing on moss. Please don't lick it before you've paid.", Text: "%d Shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 2, To: bySelf}},
+		{Set: setByID("cakebridge"), Stone: "Unakite", Talk: "It's pink and green, like icing on moss.", Text: "%d Shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 2, To: bySelf}},
 	},
 	Tins: map[string]string{
 		"cakebridge": "This is for the railing, in case somebody comes up for it.",

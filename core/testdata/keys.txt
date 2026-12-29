@@ -231,7 +231,7 @@ challenge cable/time
 challenge cakebridge/boss
 challenge cakebridge/calm
 challenge cakebridge/drifted
-challenge cakebridge/healthy
+challenge cakebridge/noheal
 challenge cakebridge/perfects
 challenge carfour/asleep
 challenge carfour/boss
