@@ -122,7 +122,7 @@ var tableAreas = []Area{
 			{"other", counted(otherKey, 15, "Use 15 costly skills that do not glow")},
 			{"drifted", onlyRoad("Always take the Side Door")},
 			{"perfects", perfectsInARow(11)},
-			{"healthy", winHealthy(90)},
+			{"healthy", winHealthy(70)},
 		}},
 	{Set: setByID("table"), After: "concord", Trick: newAgreement,
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Along the Table", "Under the Table"}, Line: "Riva: Nobody's looking under there. I'd go that way."},
@@ -139,7 +139,7 @@ var tableAreas = []Area{
 		}, Challenges: []Challenge{
 			{bossKey, beatBoss("The Toast")},
 			{"speech", counted(speechKey, 3, "Cut the Toast short 3 times")},
-			{"noheal", winWithoutHealing()},
+			{"noheal", winWithHeals(3)},
 			{"perfects", perfectsInARow(9)},
 			{"time", winWithin(68 * time.Second)},
 		}},
@@ -159,7 +159,7 @@ var tableAreas = []Area{
 		"Riva: She means it. She'd rather have them like this than lose them.",
 	}, Challenges: []Challenge{
 		{bossKey, beatBoss("Agreeable")},
-		{"noheal", winWithoutHealing()},
+		{"noheal", winWithHeals(1)},
 		{"perfects", perfectsInARow(7)},
 		{"time", winWithin(29 * time.Second)},
 	}},
