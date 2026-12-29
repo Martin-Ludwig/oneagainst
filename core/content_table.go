@@ -101,7 +101,7 @@ var (
 
 // tableAreas are on board of the white ship. The last one is its finale.
 var tableAreas = []Area{
-	{Set: setByID("concord"), After: "corridor", Rank: 32, Opening: tableArrival,
+	{Set: setByID("concord"), After: "corridor", Rank: 32, Opening: tableArrival, Trick: newAgreement,
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Carpet", "Side Door"}, Line: "Usher: The carpet, please. That door's for people in a hurry."},
 		Supplies: 9, Stages: 10, Gold: 44, Guests: []EnemyKind{concordApplause, concordUsher}, Words: []string{
 			"The Maître: Good evening. Yes, it is through there. No, you may not.",
@@ -120,7 +120,7 @@ var tableAreas = []Area{
 			{"perfects", perfectsInARow(11)},
 			{"healthy", winHealthy(90)},
 		}},
-	{Set: setByID("table"), After: "concord",
+	{Set: setByID("table"), After: "concord", Trick: newAgreement,
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Along the Table", "Under the Table"}, Line: "Riva: Nobody's looking under there. I'd go that way."},
 		Supplies: 9, Stages: 10, Gold: 44, Guests: []EnemyKind{tableCoaster, tableRaised, tableDumpling}, Words: []string{
 			"The Toast: Dear friends, dear friends of friends, dear chairs.",
@@ -137,12 +137,12 @@ var tableAreas = []Area{
 			{"speech", counted(speechKey, 3, "Cut the Toast short 3 times")},
 			{"noheal", winWithoutHealing()},
 			{"perfects", perfectsInARow(9)},
-			{"time", winWithin(75 * time.Second)},
+			{"time", winWithin(68 * time.Second)},
 		}},
 	{Set: &Set{
 		ID: "tablehead", Name: "The Head of the Table", Place: "The Head of the Table", Color: "#A8DCD0", Spark: "#F4FFFC",
-		Boss: EnemyKind{ID: "agreeable", Name: "Agreeable", HP: 390, Power: 37, Pause: 450 * time.Millisecond},
-	}, After: "table", Stages: 1, Gold: 18, Duel: true, Opening: tableMeeting, Won: "They are all still here", Words: []string{
+		Boss: EnemyKind{ID: "agreeable", Name: "Agreeable", HP: 370, Power: 33, Pause: 450 * time.Millisecond},
+	}, After: "table", Trick: newAgreement, Stages: 1, Gold: 18, Duel: true, Opening: tableMeeting, Won: "They are all still here", Words: []string{
 		"Agreeable: Is it not lovely? There are two hundred people here, and nobody is crying.",
 		"Riva: Nobody's saying anything, either.",
 		"Agreeable: You are right. So please stay.",
@@ -156,8 +156,8 @@ var tableAreas = []Area{
 	}, Challenges: []Challenge{
 		{bossKey, beatBoss("Agreeable")},
 		{"noheal", winWithoutHealing()},
-		{"healthy", winHealthy(60)},
-		{"time", winWithin(50 * time.Second)},
+		{"perfects", perfectsInARow(7)},
+		{"time", winWithin(29 * time.Second)},
 	}},
 }
 
@@ -363,9 +363,9 @@ var tableAct = Act{
 	Rare:   []string{"concord_nothanks", "table_speech"},
 	Nights: tableNights,
 	Bosses: map[string]Master{
-		"concord":   {Moves: maitreSkills},
-		"table":     {Moves: toastSkills},
-		"tablehead": {Moves: agreeableSkills},
+		"concord":   {Moves: maitreSkills, Trick: newMaitre},
+		"table":     {Moves: toastSkills, Trick: newToast},
+		"tablehead": {Moves: agreeableSkills, Trick: newAgreeable},
 	},
 	Finds:  tableFinds,
 	Visits: tableVisits,

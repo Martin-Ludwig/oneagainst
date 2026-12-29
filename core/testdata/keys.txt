@@ -447,8 +447,8 @@ challenge table/perfects
 challenge table/speech
 challenge table/time
 challenge tablehead/boss
-challenge tablehead/healthy
 challenge tablehead/noheal
+challenge tablehead/perfects
 challenge tablehead/time
 challenge thaw/boss
 challenge thaw/lid

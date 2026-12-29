@@ -142,7 +142,7 @@ var lastWord = Area{
 		{bossKey, beatBoss("Actually")},
 		{"noheal", winWithoutHealing()},
 		{"perfects", perfectsInARow(7)},
-		{"time", winWithin(34 * time.Second)},
+		{"time", winWithin(26 * time.Second)},
 	},
 }
 

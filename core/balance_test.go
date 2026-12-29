@@ -378,6 +378,12 @@ func (b *bot) press(r *Run) Input {
 	if r.Speaking() || r.Enemy.Trail.Opens() {
 		return Input{Confirm: true}
 	}
+	if r.Offered() > 0 { // it answers, whatever that is
+		if !r.Buttons[0].Disabled {
+			r.Buttons[0].Do()
+		}
+		return Input{}
+	}
 	in := b.play(&r.Hero, &r.Enemy.Fighter, frame)
 	if r.Hall != nil && r.Hall.Tired && (r.Hall.Almost > 0 || b.knows) { // it has understood
 		return Input{}
@@ -389,6 +395,9 @@ func (b *bot) press(r *Run) Input {
 func (b *bot) explore(a Area, l Loadout, seed uint64) fights {
 	var out fights
 	r := b.run(a, l, seed, func(r *Run) {
+		if r.Offered() > 0 { // it is said, not fought
+			return
+		}
 		out.fighting += frame
 		if r.Enemy.Boss || r.aside != nil { // with its little ones
 			out.boss += frame
