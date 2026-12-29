@@ -6,7 +6,7 @@ import rl "github.com/gen2brain/raylib-go/raylib"
 
 // The places in the sheet of the lunch tin.
 var (
-	tinBase        = rl.Rectangle{X: 0, Y: 4064, Width: 300, Height: 126}
+	tinBase        = rl.Rectangle{X: 301, Y: 4064, Width: 300, Height: 126}
 	tinInner       = rl.Rectangle{X: 0, Y: 4191, Width: 300, Height: 14}
 	tinStrap       = rl.Rectangle{X: 301, Y: 4191, Width: 44, Height: 126}
 	rivetIron      = rl.Rectangle{X: 346, Y: 4191, Width: 68, Height: 68}
@@ -82,7 +82,8 @@ var tinLids = map[string]rl.Rectangle{
 	"carpet":     {X: 0, Y: 3810, Width: 300, Height: 126},
 	"costumes":   {X: 301, Y: 3810, Width: 300, Height: 126},
 	"porch":      {X: 0, Y: 3937, Width: 300, Height: 126},
-	"drop":       {X: 301, Y: 3937, Width: 300, Height: 126},
+	"cakebridge": {X: 301, Y: 3937, Width: 300, Height: 126},
+	"drop":       {X: 0, Y: 4064, Width: 300, Height: 126},
 }
 
 // scrapParts are the splinters of a rivet.

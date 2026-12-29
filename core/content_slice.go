@@ -33,7 +33,7 @@ var (
 )
 
 var sliceAreas = []Area{
-	{Set: setByID("cakebridge"), Hails: []string{"Cake Fork: We know all about the thief. I've got three opinions, one on each prong."},
+	{Set: setByID("cakebridge"), Also: []func() Trick{newKnot}, Hails: []string{"Cake Fork: We know all about the thief. I've got three opinions, one on each prong."},
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"The Stairs", "The Slide"}, Line: "Bridge keeper: The stairs are icy. The slide's worse, but it's icing."},
 		Supplies: 9, Stages: 10, Gold: 49, Guests: []EnemyKind{bridgePepper, bridgePickpocket}, Words: []string{
 			"Nibs: It was me. I ate the last slice, and when I was six I took a spoon as well.",
@@ -179,7 +179,7 @@ var sliceAct = Act{
 	Rare:   []string{"cakebridge_wedding"},
 	Nights: sliceNights,
 	Bosses: map[string]Master{
-		"cakebridge": {Moves: nibsSkills},
+		"cakebridge": {Moves: nibsSkills, Trick: newNibs},
 	},
 	Finds:    sliceFinds,
 	Visits:   []Scene{sliceEnding},

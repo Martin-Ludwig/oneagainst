@@ -50,6 +50,19 @@ def bench_():
 def hopper(): c = canvas(24, 26, 10); sits(c, lambda x, y, z: np.array([x, y, z], float), .62, 'q leaf', 'q wood', 'q cake', slab); return cut(c)
 
 
+AXLE = (90, 186)                                                                # a paper wheel that somebody has stuck into the snow
+FINDS = {}                                                                      # everything by the road is painted on the map
+
+
+def wheel(turn):
+    """It turns in the wind, and its stick stays where it is."""
+    c = Canvas(28, 28, 14, 14, yaw=0, pitch=0); c.tube([(0, -11, -2), (0, 0, -2)], [.8], 'q wood')
+    for i in range(4):
+        q = np.radians(turn) + i * np.pi / 2; a, b = np.array([np.cos(q), np.sin(q), 0]), np.array([np.cos(q + .9), np.sin(q + .9), 0])
+        c.poly([a * 0, a * 7, b * 5], ('q berry', 'q mint')[i % 2], normal=(.2, .5, .8), new=True)
+    c.blob((0, 0, 1), 1.3, 'q gold'); return c.finish(MATS, front=1)[0]
+
+
 def road(stops): p = [PLACES[stops[0]]]; [p.extend(BEND.get(q, []) + [PLACES[q[1]]]) for q in zip(stops, stops[1:])]; return np.array(curve(p))
 UNTIL = {1: 'cakebridge', 2: 'oneroom', 3: 'oneroom', 4: 'bench'}
 
