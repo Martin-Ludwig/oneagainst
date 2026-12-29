@@ -28,6 +28,8 @@ Du baust die Regeln der Bosse und Orte aus `<ORDNER>/auftrag.md` in Go, mit Test
 - „Alle N Sekunden“ ist die ganze Periode, das erste Mal nach N Sekunden. Was „teurer Zug“ heißt, gilt für beide Seiten nur, wenn er landet.
 - `Weigh` bekommt den ganzen Zug auf einmal, `m.Raw` ist sein Schaden vor allen Regeln. Den angesagten Schaden des Gegners sagt `b.Coming()`, die leichte Stufe `b.Easy()`.
 - Regeln, die zusammenspielen (der Ort und sein Boss), fragen einander über ein kleines Interface: `for _, t := range b.Foe.Tricks { if t, ok := t.(catcher); ok { … } }`.
+- Weicht ein Boss aus oder schluckt er Schaden, sagt er beim ersten Mal in jedem Kampf mit einer Zeile, warum und bis wann. Fehlt sie im Auftrag, sag es.
+- Was der Gegner als Nächstes tut, auch schon in seiner Pause, sagt `b.Next()` (nur in `Pass`). Ein Skill, dem der Boss mit `Misses` ausweicht, kommt nicht in `Feel` an.
 - Ob der große Zug des Gegners pariert wurde, steht in `m.Parried`. Sein Schaden ist dann schon gemindert.
 - Was für den Rest des Laufs gilt, gehört in den Trick des Ortes (`Area.Trick`), er sieht jeden Gegner. Was mit dem nächsten Gegner neu beginnt, setzt er in `Begin` zurück.
 - Skills der Helden erreichst du mit `b.Skill(i)`, i von 1 bis 4: `Free` macht den nächsten Einsatz kostenlos, `Rests` sperrt ihn, bis du ihn wieder freigibst, `Sure` lässt ihn von selbst perfekt enden (ohne Parade und ohne Zähler). Was `Misses` verfehlen lässt, kostet keine Energie.

@@ -162,6 +162,18 @@ func (b *Bout) Halved() bool { return b.Foe.halved() }
 // Loads is what the foe loads, nil if it does nothing.
 func (b *Bout) Loads() *Move { return b.Foe.Bar.Move }
 
+// Next is what the foe loads, or what it will do after its pause. Only Pass may ask.
+func (b *Bout) Next() *Move {
+	if m := b.Loads(); m != nil {
+		return m
+	}
+	i := b.Foe.choose(b.Heroes, b.Rng)
+	if i > 0 && b.Foe.Chains[i].Stage == 0 {
+		b.Foe.plan = i // it sticks to it
+	}
+	return b.Foe.Chains[i].Next()
+}
+
 // Coming is the damage that the move in the bar of the foe would do if it landed now, after
 // all tricks and before a shield. It is 0 if the foe does nothing.
 func (b *Bout) Coming() int {

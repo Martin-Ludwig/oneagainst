@@ -13,6 +13,7 @@
 | 23 | Ein Skill, der von selbst perfekt endet, ein Fehlschlag ohne Kosten, die Uhr und die Bots liefen weiter, während nur geantwortet wird | `Chain.Sure`, `Misses` kostet keine Energie, `Run.Time` steht bei `Offers`, Bots drücken den ersten Knopf. Der Spieler `casual` verliert an die üblichen Gegner, nicht an den Boss: Power 18 bis 21 für sie |
 | 24 | `build.py` brach an Figuren künftiger Akte ab, die Karte einer Welt mit Ende kannte keine Zwischenschritte, übliche Gegner waren nach der Senkung immer noch zu stark, Bitten und Sprüche des Händlers zu lang | `build.py` übergeht sie, `steps` gelten auch bei `over` und danach, `NormalIsFair` gehört zu Schritt 5, Startwerte für übliche Gegner Power 16 bis 18 und HP bis 125, eine Bitte hat höchstens rund 68 Zeichen, ein Spruch zu einem Stein rund 40 |
 | 25 | Eine Challenge mit Leben gelang nebenbei, die Stadt hatte kein eigenes Bild, die Bögen zeigten statt der Gegner den Übergang | Reserve ist `noheal` mit drei Heilungen, der Zeichner malt auch jede neue Stadt, die Probe zeigt keine Übergänge |
+| 26 | Der nächste Zug des Gegners war in seiner Pause noch nicht zu sehen, ein Boss, der ausweicht, war ohne Worte nicht zu verstehen, ein Schild am Rand der Karte war abgeschnitten, Leben 70 % gelang wieder nebenbei | `b.Next()`, `Spot.Sign`, eine Regel, die Schaden verhindert, braucht beim ersten Mal in jedem Kampf eine Zeile, die sie erklärt |
 
 ## Was ein Akt kostet
 
@@ -30,10 +31,11 @@ Nur das Bauen, ohne Planung, Texte und Zeichnungen. Dollar nach der Preisliste d
 | 23 | Sonnet: Regeln (122k Token, 7 min), Anzeige (136k, 14 min). Haiku: Bilder (159k, 10 min). Opus: Haken, Balance, Abnahme (173k, 22 min) | rund 90 min | nicht gerechnet | ein Skill, den eine Regel weckte und die andere sperrte, ein verdeckter Zugname |
 | 24 | Sonnet: Regeln (101k Token, 3,5 min), Bilder (152k, 14 min), Anzeige (155k, 19 min). Haiku: Bilder, abgebrochen (84k, 4 min). Opus: Karten, Balance, Abnahme (179k, 8 min) | rund 90 min | nicht gerechnet | ein Verrat an einem Abend, zwei verdeckte Gesichter |
 | 25 | Sonnet: Regeln (76k Token, 4 min), Bilder (135k, 9 min), Anzeige (84k, 25 min neben anderem). Opus: Abnahme (142k, 8 min) | rund 50 min | nicht gerechnet | ein Ziel und ein Morgen, die zu früh etwas nannten |
+| 26 | Sonnet: Regeln (99k Token, 6 min), Bilder (151k, 11 min), Anzeige (102k, 15 min). Opus: ein Haken, Balance, Abnahme (147k, 11 min) | rund 60 min | nicht gerechnet | eine unverständliche Regel, ein abgeschnittenes Schild, ein Rücken im Gespräch |
 
 ## Welches Modell für was
 
 - **Regeln: Sonnet.** Zweimal gegen Haiku getestet (Akt 21, Akt 24). Haiku ist zehnmal billiger, ließ aber eine Regel aus oder prüfte eine falsch. Den Fehler zu finden kostet mehr als der Unterschied.
-- **Bilder anschließen: Haiku.** Bei Akt 19 vollständig, es braucht nur mehr Zeit (16 statt 12 Minuten).
+- **Bilder anschließen: Sonnet**, seit Akt 24: Haiku blieb dort am ersten Fehler eines Skripts hängen. Ohne fehlende Teile beim Zeichner reicht Haiku: bei Akt 19 vollständig, es braucht nur mehr Zeit (16 statt 12 Minuten).
 - **Anzeige: Sonnet.** Es muss die Bögen ansehen und urteilen.
 - **Abnahme, neue Haken: Opus.**

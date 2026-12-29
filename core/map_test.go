@@ -264,6 +264,17 @@ func TestTappingTheSignOfAnArea(t *testing.T) {
 	}
 }
 
+func TestSignsOfAreasStayOnTheScreen(t *testing.T) {
+	for i := range Worlds {
+		for j := range Worlds[i].Spots {
+			s := &Worlds[i].Spots[j]
+			if r := s.Sign(); s.Area() != nil && (r.X < 0 || r.X+r.W > 640 || r.Y < 0) {
+				t.Errorf("%s: %v", s.Key, r)
+			}
+		}
+	}
+}
+
 func stops(w *World) []*Spot {
 	var all []*Spot
 	for i := range w.Spots {

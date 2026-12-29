@@ -550,10 +550,14 @@ func (p *Profile) opened(a Area) string {
 // Quiet reports whether nobody fights here: in a town and at the ship.
 func (s *Spot) Quiet() bool { return s.Area() == nil && s.Stop == nil && !s.Soon }
 
-// Sign is where the sign of the spot is: beside an area, above a quiet place.
+// Sign is where the sign of the spot is: beside an area, above a quiet place and above an
+// area at the edge of the map.
 func (s *Spot) Sign() Rect {
 	if s.Quiet() {
 		return Rect{s.At.X - 20, s.At.Y - 86, 40, 48}
+	}
+	if s.At.X+22+48 > 640 { // the screen is that wide
+		return Rect{s.At.X - 24, s.At.Y - 90, 48, 48}
 	}
 	return Rect{s.At.X + 22, s.At.Y - 52, 48, 48}
 }
