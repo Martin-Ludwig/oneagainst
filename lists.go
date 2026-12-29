@@ -37,6 +37,7 @@ func (h *hud) skillList(g *core.Game, m *core.SkillList, view *scene) {
 		if state == core.Unfound || state == core.Asleep {
 			c, tint, words = veiled, rl.Color{R: 70, G: 66, B: 84, A: 255}, locked
 		}
+		s = g.Profile.Upgraded(s)
 		h.framed(s, 0, x+36, y+50, 48, 2, c, tint)
 		if state == core.Unfound || state == core.Asleep {
 			h.mark("lock", x+36, y+62, 2, solid, ivory)
@@ -44,8 +45,11 @@ func (h *hud) skillList(g *core.Game, m *core.SkillList, view *scene) {
 		h.labels(s.Name, states[state], x, y-13, words, stateColors[state])
 		h.costs(costs(s), x+67, y+80, 0, words)
 	}
-	h.describe(&g.Profile, m.Focus, m.State(m.Focus), m.Action() >= 0)
+	h.describe(&g.Profile, m.Focus, m.State(m.Focus), m.Action() >= 0 || m.Upgrade() >= 0)
 	h.equipSkill(m.ButtonList, m.Loadout(), m.Focus, m.State(m.Focus))
+	if i := m.Upgrade(); i >= 0 {
+		h.price(m.Buttons[i], 0, 0, nil)
+	}
 	h.selection(m.ButtonList)
 }
 

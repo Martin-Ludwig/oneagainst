@@ -11,8 +11,8 @@ import (
 // The two heroes share one fighter of the rules. Whoever makes the move stands in
 // front and is the actor, the other one waits a few steps behind.
 
-// apart is how far behind the one in front the other one stands.
-const apart = 100
+// usually is how far behind the one in front the other one stands.
+const usually = 100
 
 type pair struct {
 	him, her *figure
@@ -21,6 +21,7 @@ type pair struct {
 	both     bool    // before the first finale he is alone
 	ahead    bool    // she is in front
 	x        float32 // of the one behind, from its place
+	apart    float32 // how far that place is behind the one in front
 }
 
 // dress gives both the clothes they have by now, or what they wore as children.
@@ -31,6 +32,14 @@ func (s *scene) dress(p *core.Profile, young bool) {
 	}
 	s.wear(&s.pair.him, &s.pair.his, his)
 	s.wear(&s.pair.her, &s.pair.hers, hers)
+}
+
+// part says how far the two stand from each other. They walk there.
+func (s *scene) part(apart float32) {
+	if p := &s.pair; apart != p.apart {
+		p.x += apart - p.apart
+		p.apart = apart
+	}
 }
 
 // wear gives one of them other clothes as soon as their pictures are there.
@@ -62,7 +71,7 @@ func (s *scene) changePlaces(hero *core.Fighter, dt float32) {
 	}
 	if hers != p.ahead {
 		p.ahead = hers
-		p.x, s.hero.x = s.hero.x+apart, p.x-apart
+		p.x, s.hero.x = s.hero.x+p.apart, p.x-p.apart
 	}
 	p.x = approach(p.x, 0, 10, dt)
 	if hero.PartnerSleeps { // she comes from the edge once she is awake
@@ -106,7 +115,7 @@ func (s *scene) drawMate(hero *core.Fighter) {
 	if !hero.Alive() {
 		f = at(fig.anim("down"), float32(s.hero.dead-120*time.Millisecond)/float32(420*time.Millisecond))
 	}
-	x, y := heroX-apart+p.x+s.hero.adrift, float32(groundY-6)
+	x, y := heroX-p.apart+p.x+s.hero.adrift, float32(groundY-6)
 	if hero.Drift > 0 {
 		f = s.drifting(fig)
 		drawGhosts(fig, f, x, y, s.hero.adrift)

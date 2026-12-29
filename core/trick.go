@@ -21,6 +21,7 @@ type Trick interface {
 	Weigh(b *Bout, m Blow) int
 	// Offers are the buttons that take the place of the skills, at most three, usually none.
 	// As long as there are any, the fight stands still and nobody can lose HP. Pass goes on.
+	// An empty label is no button, the fight only stands still.
 	Offers() []string
 	// Pressed is told which of them was pressed.
 	Pressed(b *Bout, i int)
@@ -281,7 +282,7 @@ func (r *Run) offers() (all []Button) {
 		list := t.Offers()
 		for i, label := range list {
 			w := (BellArea.W - 12*int32(len(list)-1)) / int32(len(list))
-			all = append(all, Button{Label: label, Area: Rect{BellArea.X + int32(i)*(w+12), BellArea.Y, w, BellArea.H}, Do: func() {
+			all = append(all, Button{Label: label, Area: Rect{BellArea.X + int32(i)*(w+12), BellArea.Y, w, BellArea.H}, Disabled: label == "", Do: func() {
 				t.Pressed(&Bout{Foe: &r.Enemy, Heroes: &r.Hero}, i)
 			}})
 		}
@@ -303,6 +304,10 @@ func (r *Run) fallen() {
 func (r *Run) wait(dt time.Duration) {
 	r.Enemy.rest()
 	r.Enemy.play(dt, &r.Hero, r.game.rng)
+	if line := r.Enemy.line; line != "" {
+		r.say(line)
+		r.Enemy.line = ""
+	}
 	r.Hero.recover(dt)
 	r.Enemy.recover(dt)
 	if r.Enemy.yields {

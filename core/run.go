@@ -461,7 +461,9 @@ func (r *Run) Update(in Input, dt time.Duration) {
 		return
 	}
 	r.LevelUp = max(r.LevelUp-dt, 0)
-	r.Twist.Age += dt
+	if r.Twist.Age += dt; r.Twist.then != "" && !r.Twist.Shown() {
+		r.say(r.Twist.then)
+	}
 	r.Moment.Age += dt
 	r.tell(dt)
 	if r.Outcome != Fighting {

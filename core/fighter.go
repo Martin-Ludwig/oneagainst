@@ -266,6 +266,13 @@ func (f *Fighter) CanPress(i int) bool {
 	return !chain.Rests && chain.Cooldown == 0 && chain.Sold == 0 && chain.Taped == 0 && !chain.Empty && energy+f.Price(chain.Next()) >= 0
 }
 
+// InVain reports whether skill i keeps its charge for now, because it interrupts and nothing
+// can interrupt the foe. A skill that is up for sale can always be kept by using it.
+func (f *Fighter) InVain(i int, foe *Fighter) bool {
+	c := &f.Chains[i]
+	return c.Most() > 1 && c.Charges() > 0 && !c.Called && c.Next().Interrupts() && foe.Alive() && foe.firm()
+}
+
 // Ahead returns the energy and the chain of skill i as they are when it is
 // pressed now. If that would finish the running move early, the move counts
 // already.
@@ -329,11 +336,11 @@ func (f *Fighter) press(i int, foe *Fighter) {
 	}
 	if f.Tireless && f.finishes(i) {
 		f.finish(foe)
-		if !foe.Alive() || !f.CanPress(i) { // it was only pressed to finish early
+		if !foe.Alive() || !f.CanPress(i) || f.InVain(i, foe) { // it was only pressed to finish early
 			return
 		}
 	}
-	if !f.CanPress(i) {
+	if !f.CanPress(i) || f.InVain(i, foe) {
 		f.Chains[i].Refused = refusedShown
 		return
 	}
@@ -514,7 +521,7 @@ func (f *Fighter) advance(dt time.Duration, foe *Fighter) {
 	}
 	sooner := dt * time.Duration(f.modifier(statCooldown, foe)) / 100
 	for i := range f.Chains {
-		f.Chains[i].Cooldown = max(f.Chains[i].Cooldown-sooner, 0)
+		f.Chains[i].cool(sooner)
 		f.Chains[i].advance(dt, f.Charging(i) || i == 0 && f.held > 0)
 		f.Chains[i].rest = max(f.Chains[i].rest-dt, 0)
 		f.Chains[i].onRest = max(f.Chains[i].onRest-dt, 0)

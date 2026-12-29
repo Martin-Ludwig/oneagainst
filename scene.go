@@ -681,6 +681,9 @@ func (s *scene) picture(a *actor, f, foe *core.Fighter) frame {
 		if f.Last.Move.Big {
 			step = 100 * time.Millisecond
 		}
+		if a == &s.foe && fig.anims[s.pose+"_slash"] != nil { // it strikes in a pose that it keeps
+			name = s.pose + "_slash"
+		}
 		anim := fig.anim(name)
 		if whole := step * time.Duration(len(anim)); f.Last.Age < whole {
 			return at(anim, float32(f.Last.Age)/float32(whole))
@@ -695,6 +698,9 @@ func (s *scene) picture(a *actor, f, foe *core.Fighter) frame {
 			hurt := "hurt"
 			if a == &s.foe && s.pose == "tea" {
 				hurt = "teahurt"
+			}
+			if a == &s.foe && fig.anims[s.pose+"_hurt"] != nil { // hit in a pose that it keeps
+				hurt = s.pose + "_hurt"
 			}
 			return at(fig.anim(hurt), float32(foe.Last.Age)/float32(whole)*0.99)
 		}
@@ -716,6 +722,9 @@ func (s *scene) picture(a *actor, f, foe *core.Fighter) frame {
 	if anim := fig.anims[s.pose]; a == &s.foe && anim != nil {
 		if s.pose == "raise" {
 			return at(anim, f.Bar.Progress()/liftedAt)
+		}
+		if wind := fig.anims[s.pose+"_wind"]; f.Bar.Move != nil && wind != nil {
+			return at(wind, f.Bar.Progress()*1.05)
 		}
 		if f.Bar.Move != nil && !carries(s.pose) && !lingers(s.pose) {
 			return at(anim, f.Bar.Progress()*1.05)

@@ -201,7 +201,7 @@ func (m *Moulds) Title() string {
 }
 
 // Plain is what the described skill is without the mould.
-func (m *Moulds) Plain() *Skill { return m.Focus.under(m.game.Profile.lore()) }
+func (m *Moulds) Plain() *Skill { return m.game.Profile.Upgraded(m.Focus).under(m.game.Profile.lore()) }
 
 func (m *Moulds) layout() {
 	first := m.Page * cellsPerPage

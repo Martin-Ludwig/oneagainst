@@ -26,9 +26,11 @@ func (l *ButtonList) setSkills(hero, foe *Fighter) {
 	l.Buttons = l.Buttons[:0]
 	for i := 1; i < len(hero.Chains); i++ {
 		at := hero.Place(i)
-		l.Buttons = append(l.Buttons, Button{
-			Label: hero.Chains[i].Next().Name, Area: skillSlot(at), Key: Key(at + 1), Do: func() { hero.press(i, foe) },
-		})
+		b := Button{Label: hero.Chains[i].Next().Name, Area: skillSlot(at), Key: Key(at + 1), Do: func() { hero.press(i, foe) }}
+		if hero.InVain(i, foe) { // not disabled, because every button finishes the running move
+			b.Why = TextFoeSteady
+		}
+		l.Buttons = append(l.Buttons, b)
 	}
 	l.Skills = len(l.Buttons)
 }

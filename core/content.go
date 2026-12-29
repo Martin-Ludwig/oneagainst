@@ -542,6 +542,7 @@ var termTexts = map[string]struct{ name, text string }{
 	termDebuff:    {"Debuff", "A harmful effect that stays for a while."},
 	termBuff:      {"Buff", "A helpful effect that stays for a while."},
 	termEnergy:    {"Energy", fmt.Sprintf("Pays for skills, and you can hold up to %d.", MaxEnergy)},
+	termCharges:   {"Charges", "Each use takes one, and they fill up again one after the other."},
 	termCooldown:  {"Cooldown", "The time until you can use a skill again."},
 }
 

@@ -81,6 +81,7 @@ func (h *hud) moulds(g *core.Game, m *core.Moulds, view *scene) {
 	h.pager(m.Page, m.Pages(), m.ButtonList)
 	for i, s := range m.Cells {
 		x, y := h.slab(m.Buttons[i].Area, s == m.Focus)
+		s = g.Profile.Upgraded(s)
 		h.framed(s, 0, x+36, y+50, 48, 2, hue(s.Color), rl.White)
 		h.labels(s.Name, "", x, y-13, ivory, ivory)
 		h.costs(costs(s), x+67, y+80, 0, ivory)

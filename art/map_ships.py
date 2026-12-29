@@ -7,7 +7,7 @@ import numpy as np
 import agreeable, map as green, needle, ship
 from map import LAND, MATS, W, Map, canvas, curve, done as cut, drum, rgb
 from map_even import shrunk, veil
-from raster import hexc, rot, slab
+from raster import Canvas, hexc, rot, slab
 from scene import noise
 from threeships import SHIPS
 
@@ -27,6 +27,19 @@ def gangway(s, a, b, sag=8, dim=1.):
     """Boards on two ropes."""
     t = np.linspace(0, 1, 60); P = np.array([a]) * (1 - t)[:, None] + np.array([b]) * t[:, None]; P[:, 1] += sag * np.sin(np.pi * t); yy, xx = np.mgrid[0:LAND, 0:W]; d = np.array([np.hypot(xx - x, (yy - y) * 1.1) for x, y in P]); D, i = d.min(0), d.argmin(0)
     s.a[D < 4.4] = rgb('3c2c44') / 255; m = D < 3.2; s.a[m] = np.where((i % 5 < 1)[..., None], rgb('8c5c3c') / 255, rgb('d8a868') / 255)[m] * dim; [s.a.__setitem__((min(max(int(y) - 7, 0), LAND - 1), int(x)), rgb('fff0c8') / 255) for x, y in P]
+
+
+AXLE = (286, 36)                                                                 # the steering wheel of the white ship, up in the sky
+FINDS = {}                                                                       # nothing by the road is looked at on the map
+
+
+def wheel(turn):
+    """A steering wheel that turns in the wind, for the white ship up in the clouds."""
+    c = Canvas(28, 28, 14, 14, yaw=14, pitch=8)
+    for i in range(8):
+        a = np.radians(turn + 45 * i); d = np.array([np.cos(a), np.sin(a), 0])
+        c.tube([(0, 0, 0), d * 11], [.5], 'bark')
+    c.blob((0, 0, 1), 1.6, 'brass'); return c.finish(MATS, front=1)[0]
 
 
 def way(): p = [PLACES['ship']]; [p.extend(BEND.get(k, []) + [PLACES[k[1]]]) for k in zip(WAY, WAY[1:])]; return curve(p)

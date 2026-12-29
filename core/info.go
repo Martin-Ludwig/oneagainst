@@ -47,6 +47,7 @@ const (
 	termBuff      = "buff"
 	termEnergy    = "energy"
 	termCooldown  = "cooldown"
+	termCharges   = "charges"
 	termLoad      = "load" // has only a sign
 )
 
@@ -169,6 +170,9 @@ func (s *Skill) terms(l lore) []Term {
 			condition(&b.If)
 			effects(b.Effects)
 		}
+	}
+	if s.Charges > 1 {
+		word(termCharges)
 	}
 	for i := range s.Stages {
 		if k := s.Stages[i].Link; k != nil {

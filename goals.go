@@ -123,7 +123,7 @@ func (h *hud) wearing(p *core.Profile, b core.Button) {
 	h.text(b.Label, at, y+29, 2, 0.5, rl.White)
 	const size, apart = 20, 27
 	for i, id := range p.Loadout {
-		s := core.SkillByID(id)
+		s := p.Upgraded(core.SkillByID(id))
 		h.framed(s, 0, mid+apart*float32(core.PlaceOf(i)-2), y+67, size, 1, hue(s.Color), rl.White)
 	}
 }

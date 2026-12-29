@@ -21,7 +21,8 @@ const (
 // Choosing one only describes it, a button of its own equips it.
 type SkillList struct {
 	ButtonList
-	Slot  int // of the piece
+	Slot  int  // of the piece
+	Smith bool // is here and can make a skill better
 	Page  int
 	Cells []*Skill // the skills on the page, their buttons come first
 	Focus *Skill   // the one described
@@ -126,13 +127,31 @@ func (m *SkillList) layout() {
 			m.Focus = s
 			m.layout()
 			m.next(m.game.Keys)
+			if i := m.Upgrade(); m.game.Keys && i >= 0 && m.Action() < 0 {
+				m.Selected = i
+			}
 		}})
 	}
-	if b, ok := m.game.equipButton(m.Focus, actionArea, func() {
+	equip, equips := m.game.equipButton(m.Focus, actionArea, func() {
 		m.layout()
 		m.Selected = slices.Index(m.Cells, m.Focus)
-	}); ok {
-		m.Buttons = append(m.Buttons, b)
+	})
+	upgrade := Button{Label: TextUpgrade, Area: actionArea, Key: KeyX, Do: func() {
+		m.game.showUpgrade(m.Focus, func() {
+			m.game.Screen = m
+			m.layout()
+			m.Selected = slices.Index(m.Cells, m.Focus)
+		})
+	}}
+	upgrades := m.Smith && m.game.Profile.Loose(m.Focus)
+	if equips && upgrades { // one above the other
+		upgrade.Area, equip.Area = Rect{454, 334, 180, 72}, Rect{454, 407, 180, 72}
+	}
+	if equips {
+		m.Buttons = append(m.Buttons, equip)
+	}
+	if upgrades {
+		m.Buttons = append(m.Buttons, upgrade)
 	}
 	m.Buttons = append(m.Buttons, m.game.infoButton(m.Focus))
 	m.Buttons = append(m.Buttons, pageButtons(m.Pages(), m.turn)...)
@@ -157,6 +176,11 @@ func (m *SkillList) Update(in Input, _ time.Duration) {
 // there is nothing to do.
 func (l *ButtonList) Action() int {
 	return slices.IndexFunc(l.Buttons, func(b Button) bool { return b.Label == textEquip || b.Label == textTakeOut || b.Label == textBuyThis })
+}
+
+// Upgrade is the button that leads to the better skill, or -1 if there is none.
+func (l *ButtonList) Upgrade() int {
+	return slices.IndexFunc(l.Buttons, func(b Button) bool { return b.Label == TextUpgrade })
 }
 
 // next selects that button after a choice with keys, so that the next press does
