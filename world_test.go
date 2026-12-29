@@ -99,9 +99,17 @@ func TestVillageTextsFit(t *testing.T) {
 	for _, tale := range core.Tales {
 		quests = append(quests, tale...)
 	}
-	for _, q := range quests {
-		fits(q.Who+": "+q.Line, 2, 592, 1)
-		fits(q.Text, 3, 592, 1)
+	for _, w := range core.Worlds {
+		quests = append(quests, w.Host...)
+	}
+	for _, q := range quests { // a long one may be a bit smaller
+		if z := fitting(q.Who+": "+q.Line, 2, cardWide); z < 1.5 {
+			t.Errorf("%q would be in size %.2f", q.Line, z)
+		}
+		if z := fitting(q.Text, 3, titleRoom(&q)); z < 2.2 {
+			t.Errorf("%q would be in size %.2f", q.Text, z)
+		}
+		fits(q.Who+": "+q.Line+q.Text, 1, 2000, 1) // every letter is there
 	}
 	for _, w := range core.Worlds {
 		for _, s := range w.Spots {

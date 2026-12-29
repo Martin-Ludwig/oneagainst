@@ -21,7 +21,11 @@ type cost struct{ sign, text string }
 // loadTime is how long s loads, in seconds.
 func loadTime(s *core.Skill) string { return seconds(s.Loads().Seconds()) }
 
+// seconds writes v, from ten on without a fraction, for which there is no room.
 func seconds(v float64) string {
+	if v >= 10 {
+		v = math.Round(v)
+	}
 	return strconv.FormatFloat(math.Round(v*100)/100, 'f', -1, 64)
 }
 

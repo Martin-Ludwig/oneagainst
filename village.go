@@ -252,8 +252,10 @@ func (h *hud) request(g *core.Game, e *core.Errand, host bool, x, y, w, height f
 	if tight {
 		at = [...]float32{y + 9, y + 30, y + 64}
 	}
-	h.write(q.Who+": "+q.Line, x+16, at[0], 2, 0, 0, quiet)
-	h.write(q.Text, x+16, at[1], 3, 0, 0, title)
+	who, room := q.Who+": "+q.Line, titleRoom(q)
+	h.write(who, x+16, at[0], fitting(who, 2, cardWide), 0, 0, quiet)
+	z := fitting(q.Text, 3, room)
+	h.write(q.Text, x+16, at[1]+(3-z)*3.5, z, 0, 0, title)
 	if done {
 		h.write(core.TextReward, x+16, at[2], 3, 0, 0, ink)
 	} else { // how far it is
@@ -263,7 +265,11 @@ func (h *hud) request(g *core.Game, e *core.Errand, host bool, x, y, w, height f
 		box(x+18, at[2]-1, round((wide-4)*float32(e.Have)/float32(q.Need)), 20, amber)
 		h.text(fmt.Sprintf("%d/%d", e.Have, q.Need), x+16+wide+14, at[2]+2, 2, 0, ivory)
 	}
-	h.chapters(q, x+w-16, at[1]+9, quiet, title)
+	tale := gold
+	if done {
+		tale = quiet
+	}
+	h.talePart(q, x+w-16, at[1]+5, tale)
 	h.reward(g, q, x+w-16, at[2]+9, title)
 }
 
@@ -278,21 +284,42 @@ func (h *hud) townBack(s *core.Spot, view *scene, dim float32) {
 	box(0, 0, screenWidth, screenHeight, with(ink, 1-dim))
 }
 
-// chapters draws diamonds in a row up to x, one for every part of a tale and filled up
-// to this one.
-func (h *hud) chapters(q *core.Quest, x, y float32, rest, done rl.Color) {
-	part, of := q.Part()
-	for i := range of {
-		c := rest
-		if i < part {
-			c = done
-		}
-		at := x - 9 - 22*float32(of-1-i)
-		diamond(at, y, 9, c)
-		if i >= part {
-			diamond(at, y, 5, ink)
-		}
+// cardWide is the room for words on the card of a quest.
+const cardWide = 592
+
+// fitting is the size z, or a bit less if s is wider than there is room.
+func fitting(s string, z, width float32) float32 {
+	return min(z, z*width/textWidth(s, z))
+}
+
+// titleRoom is what is left for the text of a quest beside partText.
+func titleRoom(q *core.Quest) float32 {
+	if text := partText(q); text != "" {
+		return cardWide - partWide(text)
 	}
+	return cardWide
+}
+
+// partText says which part of a tale a quest is, empty if it stands alone.
+func partText(q *core.Quest) string {
+	part, of := q.Part()
+	if of == 0 {
+		return ""
+	}
+	return fmt.Sprintf(core.TextPart, part, of)
+}
+
+// partWide is the room that partText needs with its book and a gap in front of it.
+func partWide(text string) float32 { return textWidth(text, 2) + 38 }
+
+// talePart writes it up to x behind an open book, because these quests tell a story.
+func (h *hud) talePart(q *core.Quest, x, y float32, c rl.Color) {
+	text := partText(q)
+	if text == "" {
+		return
+	}
+	h.write(text, x, y, 2, 1, 0, c)
+	h.stampMark("book", x-textWidth(text, 2)-15, y+8, 1, c)
 }
 
 // reward shows what a quest pays, up to x on the right, with its middle at y.
