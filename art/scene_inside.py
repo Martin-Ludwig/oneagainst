@@ -2,8 +2,8 @@
 
 carpet     a corridor that does not end: a thick carpet, a lamp at every door, and in the alcoves friends are asleep
 costumes   the dressing room: rails full of coats, and a mirror that has been turned round
-porch      the last room before the outside: wet umbrellas, boots, and a door with frosted panes. porch_far_1: after the finale there is a gap
-halfopen   the front door from inside. halfopen_far to halfopen_far_4 are the five steps from shut to open"""
+porch      the last room before the outside: wet umbrellas, boots, and a door with frosted panes. porch_home_far: after the finale there is a gap
+halfopen   the front door from inside. halfopen_far to halfopen_4_far are the five steps from shut to open"""
 import os, shutil, sys
 import numpy as np
 import scene_low as low
@@ -243,7 +243,7 @@ def ground(place): keep = low.PLACES[place]; low.PLACES[place] = (*keep[:2], SHA
 
 def far(place):
     here = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets')
-    for i in {'porch': (1, 0), 'halfopen': (4, 3, 2, 1, 0)}.get(place, (0,)): fn = globals()['far_' + place]; fn(i) if place in ('porch', 'halfopen') else fn(); i and shutil.move(f'{here}/{place}_far.png', f'{here}/{place}_far_{i}.png')
+    for i in {'porch': (1, 0), 'halfopen': (4, 3, 2, 1, 0)}.get(place, (0,)): fn = globals()['far_' + place]; fn(i) if place in ('porch', 'halfopen') else fn(); i and shutil.move(f'{here}/{place}_far.png', f"{here}/{place}_{'home' if place == 'porch' else i}_far.png")
 
 
 if __name__ == '__main__':

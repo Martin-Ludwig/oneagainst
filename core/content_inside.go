@@ -116,7 +116,8 @@ var insideCostumesOpening = Scene{Key: "it_sounds_like_wool", Slides: []Slide{
 }}
 
 var insideAreas = []Area{
-	{Set: setByID("carpet"), Midway: Midway{After: 4, Scene: insideThursday}, Opening: insideCarpetOpening,
+	{Set: setByID("carpet"), Trick: newBlankets, Also: []func() Trick{newKnot},
+		Midway: Midway{After: 4, Scene: insideThursday}, Opening: insideCarpetOpening,
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Long Carpet", "Warmer Way"}, Line: "Fenna: Take the carpet. The other way gets warmer and warmer."},
 		Supplies: 9, Stages: 10, Gold: 47, Guests: []EnemyKind{carpetSlipper, carpetToast}, Words: []string{
 			"The Armchair: Sit down, sit down. So that's how they all came to live here. Now, how did it start?",
@@ -133,7 +134,8 @@ var insideAreas = []Area{
 			{"perfects", perfectsInARow(9)},
 			{"noheal", winWithHeals(3)},
 		}},
-	{Set: setByID("costumes"), Midway: Midway{After: 7, Scene: insideNotYet}, Opening: insideCostumesOpening, After: "carpet",
+	{Set: setByID("costumes"), Trick: newBlankets, Also: []func() Trick{newKnot},
+		Midway: Midway{After: 7, Scene: insideNotYet}, Opening: insideCostumesOpening, After: "carpet",
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"The Coats", "The Costumes"}, Line: "Riva: The coats are this way. The costumes are that way."},
 		Supplies: 9, Stages: 10, Gold: 47, Guests: []EnemyKind{costumesCosy, costumesPatchwork}, Words: []string{
 			"The Doll: Shoulders 42, sleeves 60. I have just the thing. Nobody will know that it's you.",
@@ -150,7 +152,8 @@ var insideAreas = []Area{
 			{"perfects", perfectsInARow(9)},
 			{"time", winWithin(75 * time.Second)},
 		}},
-	{Set: setByID("porch"), After: "costumes",
+	{Set: setByID("porch"), Trick: newBlankets, Also: []func() Trick{newKnot},
+		After:    "costumes",
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Dry Boards", "The Umbrellas"}, Line: "Emil: One way's dry. The other way's got umbrellas in it."},
 		Supplies: 9, Stages: 10, Gold: 48, Guests: []EnemyKind{porchBottle, porchDraught, porchHare}, Words: []string{
 			"Tau: There's the door to the outside. And there's a dog in front of it. A lot of dog.",
@@ -172,7 +175,7 @@ var insideFinale = Area{
 		ID: "halfopen", Name: "Half Open", Place: "The Front Door", Color: "#F0D8A8", Spark: "#FFFFFF",
 		Boss: EnemyKind{ID: "aunt_winter", Name: "Aunt Winter", HP: 290, Power: 29, Pause: 450 * time.Millisecond},
 	},
-	After: "porch", Stages: 1, Gold: 20, Duel: true,
+	After: "porch", Stages: 1, Gold: 20, Duel: true, Trick: newBlankets, Also: []func() Trick{newKnot},
 	Words: []string{
 		"Aunt Winter: There is a draught in my house.",
 		"Tau: We've opened the door a little. Some people here would like to go home.",
@@ -484,10 +487,10 @@ var insideAct = Act{
 	Rare:   []string{"carpet_story", "costumes_hat", "porch_tail"},
 	Nights: insideNights,
 	Bosses: map[string]Master{
-		"carpet":   {Moves: armchairSkills},
-		"costumes": {Moves: tailorsDollSkills},
-		"porch":    {Moves: sausageSkills},
-		"halfopen": {Moves: housekeeperSkills},
+		"carpet":   {Moves: armchairSkills, Trick: newArmchair},
+		"costumes": {Moves: tailorsDollSkills, Trick: newTailorsDoll},
+		"porch":    {Moves: sausageSkills, Trick: newSausage},
+		"halfopen": {Moves: housekeeperSkills, Trick: newHousekeeper},
 	},
 	Finds:    insideFinds,
 	Visits:   insideVisits,

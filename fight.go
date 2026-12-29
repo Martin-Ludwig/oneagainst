@@ -66,7 +66,7 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 		progress = view.morning
 	}
 	h.peace = slices.ContainsFunc(signsOf(r), func(s display) bool { return s.peace })
-	h.worn = ""
+	h.dress = ""
 	view.far, view.keeps, view.bare = "", [2]string{}, false
 	if r.ShipDone() {
 		view.far = strconv.Itoa(core.PartsOfShip)
@@ -75,7 +75,7 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 		if s.far != "" {
 			view.far = s.far
 		}
-		view.bare, h.worn = view.bare || s.bare, cmp.Or(s.costume, h.worn)
+		view.bare, h.dress = view.bare || s.bare, cmp.Or(s.costume, h.dress)
 		view.keeps = [2]string{cmp.Or(s.him, view.keeps[0]), cmp.Or(s.her, view.keeps[1])}
 	}
 	view.floor = func() {
@@ -379,8 +379,8 @@ func (h *hud) duel(view *scene, hero, foe *core.Fighter, overtime int, names boo
 	}
 	h.clock(hero, foe)
 	for i := 1; i < len(hero.Chains); i++ {
-		h.costume = h.worn
-		h.skill(hero, foe, i, names && h.worn == "")
+		h.costume = h.dress
+		h.skill(hero, foe, i, names && h.dress == "")
 		h.costume = ""
 	}
 }

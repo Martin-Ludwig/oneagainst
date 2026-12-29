@@ -1,6 +1,7 @@
 package core
 
 import (
+	"reflect"
 	"testing"
 	"time"
 )
@@ -284,5 +285,37 @@ func TestTheDoorOpens(t *testing.T) {
 	hp := r.Hero.HP
 	if letPass(r, time.Duration(doorEnds)+3*frame); r.Outcome != Won || r.Hero.HP < hp {
 		t.Errorf("the door is open %d, outcome %v", h.Door, r.Outcome)
+	}
+}
+
+// Every place there has the blankets and the knot, every boss its rule.
+func TestTheHouseHasItsRules(t *testing.T) {
+	for _, c := range []struct {
+		area Area
+		boss func() Trick
+	}{{insideAreas[0], newArmchair}, {insideAreas[1], newTailorsDoll}, {insideAreas[2], newSausage}, {insideFinale, newHousekeeper}} {
+		if list := c.area.tricks(); len(list) != 2 || reflect.TypeOf(list[0]) != reflect.TypeOf(newBlankets()) || reflect.TypeOf(list[1]) != reflect.TypeOf(newKnot()) {
+			t.Errorf("%s has %v", c.area.Set.ID, list)
+		}
+		if made := insideAct.Bosses[c.area.Set.ID].Trick; made == nil || reflect.TypeOf(made()) != reflect.TypeOf(c.boss()) {
+			t.Errorf("the boss of %s has the wrong rule", c.area.Set.ID)
+		}
+	}
+}
+
+func TestASharedMoveThrowsOneBlanket(t *testing.T) {
+	r, h, l := atTheFrontDoor(t)
+	var k *Knot
+	for _, x := range r.Enemy.Tricks {
+		if x, ok := x.(*Knot); ok {
+			k = x
+		}
+	}
+	r.Enemy.HP = r.Enemy.MaxHP / 3
+	letPass(r, frame)
+	kit(r, Heal, -1, kitHit) // a skill of Riva's
+	k.Tied, k.Turns, l.Lies = true, KnotTurns, 3
+	if press(r, 1, false); l.Lies != 2 || r.Hero.Deeds.Counts[thrownKey] != 1 || h.Door != 2 || h.Held == 0 {
+		t.Errorf("%d lie, %d thrown, door %d", l.Lies, r.Hero.Deeds.Counts[thrownKey], h.Door)
 	}
 }

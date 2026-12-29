@@ -122,7 +122,7 @@ func (a *Armchair) Pass(b *Bout) bool {
 			return false
 		}
 	}
-	if b.Heroes.Strikes() { // a skill loads, the basic attack rests
+	if b.Heroes.Strikes() { // only the basic attack rests, a skill loads on
 		b.Halt(b.Dt)
 	}
 	return true

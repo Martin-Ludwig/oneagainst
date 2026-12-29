@@ -1,5 +1,10 @@
 """The pictures of the act "inside". acts.py says what may stand here."""
+import os, sys
 import numpy as np
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'concept'))         # the small things need the stage
+
+MOVES = [('dressed', 1)]                                                                        # all four buttons while the Doll has dressed them
 
 
 def FOES():
@@ -9,7 +14,70 @@ def FOES():
 
 def BOSSES():
     import armchair, tailorsdoll, sausage, auntwinter
-    return [armchair, tailorsdoll, sausage, auntwinter]
+    held = sausage.frames(); held['shield'] = held['guard'] * 2                                # his guard is his shield too
+    return [armchair, tailorsdoll, (sausage, '', held, {}), auntwinter]
+
+
+def stool(p):
+    import armchair
+    img = armchair.stool()[0]
+    return img, np.zeros_like(img), dict(hilt=(0, 0), tip=(0, 0), off=(0, 0))
+
+
+def FIGURES():
+    """The blankets on the two and on a foe, and the footrest of the Armchair on which they sit."""
+    import bedding
+    return [('bedding', bedding.frames(), bedding.draw, bedding.SIZE[2], bedding.SIZE[3], bedding.SIZE[1]), ('stool', dict(idle=[{}]), stool, 65, 8, 50)]
+
+
+def STILLS():
+    import story_inside
+    return [story_inside]
+
+
+def TOWNS():
+    """The kitchen, the only place in the house that is still theirs."""
+    def kitchen_door():
+        import story_inside as S                                                                 # village needs town.py, so only when it is painted
+        s = S.f32(S.kitchen(None, .34)); S.big(s, S.foe(S.emil, 'stand', 0), 500, 342, 3); return S.done(S.f32(s))
+    return dict(kitchen_door=kitchen_door)
+
+
+def MAPS():
+    import map_inside
+    return dict(inside=map_inside)
+
+
+def OVER():
+    """The front door has a gap."""
+    import map_inside
+    return dict(inside=lambda open_way: map_inside.paint(open_way, True))
+
+
+def LATER():
+    """While the village is locked, Highbough lies under a cap of snow with a door in it."""
+    import map as green, map_peak
+
+    def asleep(open_way):
+        s = green.Map(); s.a[:] = green.paint(open_way); x, y = green.PLACES['highbough']; s.put(map_peak.snowed_in(), x, y + 8); return s.a
+    return dict(green_1=('green', asleep))
+
+
+def PARTS():
+    """The empty hook, the tag of a costume and the loose thread, as in concept/quiet.py."""
+    import story_evenfield, story_inside as S
+    from clock import drum
+    from raster import slab
+
+    def made(paint): return story_evenfield.made(60, 48, paint, -10, 14, 8)[0]
+
+    def hook(c): c.hull((0, 30, 0), slab(10, 6, 2, 1.4), 'gold'); c.tube([(0, 28, 3), (0, 14, 4), (3, 7, 5), (10, 6, 5), (13, 12, 5)], [2.6], 'gold'); c.blob((13, 13, 5), 3, 'gold')
+
+    def tag(c):
+        c.hull((2, 18, 0), slab(18, 11, 1.4, 1), 'creamw'); [c.tube([(-10, y, 2), (16, y, 2)], [.8], 'tar') for y in (14, 20)]; c.tube([(-15, 24, 2), (-20, 32, 2), (-12, 36, 2)], [1], 'mustard')
+
+    def thread(c): c.tube([(-20 + 40 * t, 14 + 8 * np.sin(t * 9) * (1 - t * .4), 6 * np.cos(t * 9)) for t in np.linspace(0, 1, 60)], [1.2], 'dachs'); c.hull((-23, 10, 0), slab(5, 9, 3, 1), 'uphol')
+    return dict(empty_hook=made(hook), costume_tag=made(tag), loose_thread=made(thread))
 
 
 def ICONS():

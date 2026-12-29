@@ -37,6 +37,19 @@ def matt(): c = canvas(28, 14, 0); c.hull((0, .5, 0), slab(8, .5, 4.4), 'i terra
 def keyboard(): c = canvas(30, 30, 0); c.hull((0, 14, 0), slab(8, 3.8, .7), 'i wood'); [(c.tube([(x + 1.4 * np.cos(a), 13.4 + 1.4 * np.sin(a), 1.2) for a in np.linspace(0, 6.283, 9)], [.6], 'i gold'), c.tube([(x, 12, 1.2), (x, 8.6, 1.2)], [.6], 'i gold'), c.tube([(x, 8.8, 1.2), (x + 1.3, 8.8, 1.2)], [.5], 'i gold')) for x in (-5, 0)]; c.blob((5, 13.6, 1.2), .8, 'i iron'); return cut(c)
 
 
+AXLE = (206, 122)                                                              # an umbrella turns above those that drip
+FINDS = {}                                                                     # everything by the road is painted on the map
+
+
+def wheel(turn):
+    """An open umbrella that is turned round to get the snow off."""
+    c = Canvas(28, 28, 14, 14, yaw=12, pitch=6)
+    for i in range(8):
+        q = np.radians(turn) + i * np.pi / 4; a, b = np.array([np.cos(q), np.sin(q), 0]), np.array([np.cos(q + np.pi / 4), np.sin(q + np.pi / 4), 0])
+        c.poly([a * 0, a * 7.6, (a + b) * 3.4, b * 7.6], ('i teal', 'i gold')[i // 2 % 2], normal=(.2, .5, .8), new=True)
+    c.blob((0, 0, 1), 1.4, 'i cream'); return c.finish(MATS, front=1)[0]
+
+
 def dog():
     """He lies in front of the door, once from wall to wall."""
     c = canvas(56, 22, 0); [c.tube([(x, 2.8, 0), (x + 4.4, 2.8, 0)], [2.7], m) for x, m in zip(range(-15, 16, 4), ('i dog', 'i dog', 'i gold', 'i dog', 'i dog', 'i teal', 'i dog', 'i dog'))]; c.blob((-17, 4.6, 1), (3.4, 3.2, 3), 'i dog'); c.tube([(-18, 4, 1.6), (-22.4, 3, 2.4)], [2.2, 1.7], 'i dog'); c.blob((-23.6, 3.6, 2.6), 1.1, 'i dark'); c.tube([(-15.4, 6.4, 2.6), (-14.6, 2.4, 3)], [1.4, 1.7], 'i wood'); c.tube([(18, 3.4, 0), (20.4, 8.6, 0)], [1.1, .7], 'i dog'); c.dot((-18.4, 5.4, 4.4), 1, 1, hexc('141828')); return cut(c)
