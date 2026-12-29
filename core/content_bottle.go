@@ -8,9 +8,9 @@ import "time"
 const (
 	buildsFirst = 3 * time.Second // Finnick reaches for the rope
 	buildsEvery = 5 * time.Second // from the end of one part to the next
-	buildsFor   = 2500 * time.Millisecond
+	BuildsFor   = 2500 * time.Millisecond
 	reachesFor  = time.Second // before that he shows it
-	partsOfShip = 3
+	PartsOfShip = 3
 	crossForce  = 25 // percent more of his next move, if somebody disturbs him
 
 	finishedKey = "ship_finished"
@@ -52,7 +52,7 @@ var bottleAreas = []Area{
 			{"patience", counted(finishedKey, 1, "Let Finnick finish his ship")},
 			{"drifted", onlyRoad("Always take the Right Rail")},
 			{"perfects", perfectsInARow(9)},
-			{"healthy", winHealthy(70)},
+			{"noheal", winWithHeals(3)},
 		}},
 }
 

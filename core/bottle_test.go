@@ -88,7 +88,7 @@ func TestTheShipwrightKeepsHisTimes(t *testing.T) {
 	if r.Enemy.Bar.Move == nil || r.Enemy.Bar.Charged != charged {
 		t.Error("his bar does not stand")
 	}
-	if d := clock(func() bool { return s.Building == 0 }); !near(d+time.Second, buildsFor) {
+	if d := clock(func() bool { return s.Building == 0 }); !near(d+time.Second, BuildsFor) {
 		t.Errorf("he builds for %v", d+time.Second)
 	}
 	if d := clock(func() bool { return s.Building > 0 }); !near(d, buildsEvery) {
@@ -147,7 +147,7 @@ func TestASkillThatLoadedBeforeDoesNotDisturb(t *testing.T) {
 		roll(r, frame)
 	}
 	if r.Hero.Last.Move != costly || s.Building == 0 || s.Spoiled || s.Cross || r.Enemy.HP >= hp {
-		t.Errorf("it lands %v into the part, spoiled %v", buildsFor-s.Building, s.Spoiled)
+		t.Errorf("it lands %v into the part, spoiled %v", BuildsFor-s.Building, s.Spoiled)
 	}
 }
 
@@ -179,7 +179,7 @@ func TestTheShipwrightMayFallWhileBuilding(t *testing.T) {
 	untilBuilding(t, r, s)
 	r.Enemy.HP = 1
 	press(r, 0, false)
-	roll(r, buildsFor+time.Second)
+	roll(r, BuildsFor+time.Second)
 	if r.Outcome != Won || s.Parts != 2 || r.game.Profile.Counts[finishedKey] != 0 {
 		t.Errorf("%v with %d parts", r.Outcome, s.Parts)
 	}

@@ -200,6 +200,7 @@ challenge bath/water
 challenge bottleneck/boss
 challenge bottleneck/drifted
 challenge bottleneck/healthy
+challenge bottleneck/noheal
 challenge bottleneck/patience
 challenge bottleneck/perfects
 challenge cable/boss

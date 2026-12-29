@@ -10,7 +10,7 @@ import "time"
 // all parts has won.
 type Shipwright struct {
 	noTrick
-	Parts    int           // of the ship that are finished, partsOfShip is all of it
+	Parts    int           // of the ship that are finished, PartsOfShip is all of it
 	Wait     time.Duration // until he builds again
 	Reaching bool          // he reaches for his tools: it is nearly time
 	Building time.Duration // left of the part that he builds now, 0 if he does not build
@@ -24,7 +24,7 @@ type Shipwright struct {
 func newShipwright() Trick { return &Shipwright{Wait: buildsFirst} }
 
 func (s *Shipwright) Pass(b *Bout) bool {
-	if !b.Foe.Alive() || s.Parts >= partsOfShip {
+	if !b.Foe.Alive() || s.Parts >= PartsOfShip {
 		return false
 	}
 	// A move is new if it is another one or has started over.
@@ -44,10 +44,10 @@ func (s *Shipwright) Pass(b *Bout) bool {
 		}
 	default:
 		if s.Wait -= b.Dt; s.Wait <= 0 {
-			s.Building, s.Spoiled = buildsFor, false
+			s.Building, s.Spoiled = BuildsFor, false
 		}
 	}
-	s.Reaching = s.Building == 0 && s.Parts < partsOfShip && s.Wait <= reachesFor
+	s.Reaching = s.Building == 0 && s.Parts < PartsOfShip && s.Wait <= reachesFor
 	return s.Building > 0
 }
 
@@ -57,7 +57,7 @@ func (s *Shipwright) built(b *Bout) {
 	if s.Spoiled {
 		return
 	}
-	if s.Parts++; s.Parts < partsOfShip {
+	if s.Parts++; s.Parts < PartsOfShip {
 		return
 	}
 	b.Count(finishedKey)
