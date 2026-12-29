@@ -217,7 +217,7 @@ challenge carfour/perfects
 challenge carnine/awake
 challenge carnine/boss
 challenge carnine/drifted
-challenge carnine/healthy
+challenge carnine/noheal
 challenge carnine/perfects
 challenge clockwork/boss
 challenge clockwork/perfects

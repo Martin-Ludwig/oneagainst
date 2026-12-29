@@ -26,6 +26,7 @@ const (
 	textListenFirst  = "On his card: Listen first."
 	textEverybodyShh = "Everybody: Shh."
 	textThatWasMe    = "The Door: Sorry, that was me. And that was me as well."
+	textDodges       = "On his card: I can dodge you until all three of them wake up."
 	textSinceTuesday = "On his card: I've heard you coming since Tuesday."
 	textTunnel       = "On his card: Tunnel. You can be as loud as you like now."
 )
@@ -94,7 +95,7 @@ var carriageAreas = []Area{
 			{"awake", counted(awakeKey, 5, "Wake all three 5 times near the Conductor")},
 			{"drifted", onlyRoad("Always take the Talkers' Side")},
 			{"perfects", perfectsInARow(9)},
-			{"healthy", winHealthy(70)},
+			{"noheal", winWithHeals(3)},
 		}},
 }
 

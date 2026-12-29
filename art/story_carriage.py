@@ -170,10 +170,10 @@ def locks_a_street():
 
 
 def two_on_thursday():
-    """She stands at the pot, and for a moment she stops stirring."""
+    """She stands at the pot and looks up from it at him, for a moment she stops stirring."""
     s = f32(kitchen(night(250).a, .42)); x, y = HOB
     def pot_(c): c.hull((0, 9, 0), drum(9, 15, 28), 'silver'); c.hull((0, 18.6, 0), drum(1.2, 16, 28), 'silver'); c.hull((0, 19.6, 0), drum(.3, 14, 26), 'copper'); [c.tube([(15 * q, 14, 0), (21 * q, 15, 0), (15 * q, 10, 0)], [1.6], 'gold') for q in (-1, 1)]; c.tube([(-3, 20, 0), (-15, 44, 0)], [1.5], 'planks')
-    big(s, made(56, 60, pot_, 0, 10, 6), x, y + 8, 3); f32(s); big(s, riva('rest', 1, nod=9, eyes='shut'), 268, 340, 4); big(s, tau('rest', 1, nod=-2), 92, 340, 4); f32(s); [pen_steam(s, x + d, y - 44) for d in (4, 30)]; return done(f32(s), (400, 220, 420, 280, 'ffa850', .20))
+    big(s, made(56, 60, pot_, 0, 10, 6), x, y + 8, 3); f32(s); big(s, riva('rest', 1, nod=4), 268, 340, 4); big(s, tau('rest', 1, nod=2), 548, 340, 4, True); f32(s); [pen_steam(s, x + d, y - 44) for d in (4, 30)]; return done(f32(s), (400, 220, 420, 280, 'ffa850', .20))
 
 
 def logbook():

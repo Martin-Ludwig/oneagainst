@@ -1,6 +1,7 @@
 package core
 
 import (
+	"slices"
 	"testing"
 	"time"
 )
@@ -234,6 +235,18 @@ func TestTheThirdSkillWakesTheThirdAndStillMisses(t *testing.T) {
 	spend(r, heavyButton)
 	if usual := hp - r.Enemy.HP; busy <= usual {
 		t.Errorf("%d while busy, %d usually", busy, usual)
+	}
+}
+
+func TestTheConductorSaysHowToHitHim(t *testing.T) {
+	r, _ := carriage(t, newConductor)
+	said := func() bool { return slices.Contains(r.Enemy.said, textDodges) }
+	r.Hero.HP = 100
+	if playFrame(r, healButton); said() {
+		t.Error("he says it although nobody has aimed at him")
+	}
+	if playFrame(r, heavyButton); !said() {
+		t.Error("he steps aside and does not say why")
 	}
 }
 

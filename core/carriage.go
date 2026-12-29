@@ -239,6 +239,7 @@ func (c *Conductor) Pass(b *Bout) bool {
 		for chain := b.Skill(i); c.used[i] < chain.uses; c.used[i]++ {
 			if chain.Skill.Stages[0].Energy < 0 && r != nil && !c.Tunnel {
 				c.Dodged = 0
+				b.Say(textDodges)
 				r.wake(b)
 			}
 		}
