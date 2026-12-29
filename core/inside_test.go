@@ -95,7 +95,7 @@ func TestTheArmchair(t *testing.T) {
 	if letPass(r, SitsAfter+frame); !a.Sits {
 		t.Fatal("nobody sits down")
 	}
-	r.Hero.HP = r.Hero.MaxHP
+	r.Hero.HP, r.Hero.states = r.Hero.MaxHP, [statusCount]state{} // some foes there poison
 	if letPass(r, 3*time.Second); r.Hero.HP != r.Hero.MaxHP || r.Enemy.HP != 1+3*sitsHeals {
 		t.Errorf("after 3 s: we have %d, it has %d", r.Hero.HP, r.Enemy.HP)
 	}

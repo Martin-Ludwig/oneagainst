@@ -95,9 +95,9 @@ var (
 	carpetToast       = kindOf("fire", "toast").strong(17)
 	costumesCosy      = kindOf("carpet", "tea_cosy").strong(17)
 	costumesPatchwork = kindOf("neon", "patchwork").strong(17)
-	porchBottle       = kindOf("carpet", "water_bottle").strong(17)
-	porchDraught      = kindOf("corridor", "draught").strong(17)
-	porchHare         = kindOf("frost", "snowhare").strong(17)
+	porchBottle       = kindOf("carpet", "water_bottle").strong(16)
+	porchDraught      = kindOf("corridor", "draught").strong(16)
+	porchHare         = kindOf("frost", "snowhare").strong(16)
 )
 
 // insideCarpetOpening comes before the first trip there.
