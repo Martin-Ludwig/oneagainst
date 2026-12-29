@@ -113,6 +113,11 @@ func TestVillageTextsFit(t *testing.T) {
 			}
 		}
 	}
+	for _, a := range core.Places() {
+		if w := textWidth(a.Won, 5); w > 600 {
+			t.Errorf("%q is %.0f px wide", a.Won, w)
+		}
+	}
 	for _, g := range core.Gems {
 		fits(g.Talk, 2, 420, 1)
 	}

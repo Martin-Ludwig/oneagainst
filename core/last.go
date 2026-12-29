@@ -83,12 +83,12 @@ func (d *Dictionary) Pass(b *Bout) bool {
 	var fit []int
 	for i := 1; i < len(b.Heroes.Chains); i++ {
 		c := b.Skill(i)
-		if !c.Empty && !c.Rests && c.Sold == 0 && c.Taped == 0 && c.Next().Energy < 0 && c.Cooldown <= wordFree {
+		if !c.Empty && !c.Rests && c.Sold == 0 && c.Taped == 0 && c.Next().Energy < 0 && c.Cooldown <= WordFree {
 			fit = append(fit, i)
 		}
 	}
 	if len(fit) > 0 {
-		d.Skill, d.Left = fit[b.Rng.IntN(len(fit))], wordFree
+		d.Skill, d.Left = fit[b.Rng.IntN(len(fit))], WordFree
 		c := b.Skill(d.Skill)
 		c.Free, d.Letter = true, string([]rune(c.Skill.Name)[:1])
 	}
@@ -141,7 +141,7 @@ func (p *Pointer) Pass(b *Bout) bool {
 			}
 		}
 		if len(fit) > 0 {
-			p.At, p.Left, p.Others = fit[b.Rng.IntN(len(fit))], pointsStays, 0
+			p.At, p.Left, p.Others = fit[b.Rng.IntN(len(fit))], PointsStays, 0
 		}
 	}
 	return p.Off.Pass(b.Dt)
@@ -152,11 +152,11 @@ func (p *Pointer) Feel(b *Bout, m Blow) {
 		return
 	}
 	if m.Index != p.At {
-		if p.Others++; p.Others < otherSkills {
+		if p.Others++; p.Others < OtherSkills {
 			return
 		}
 	}
-	p.At, p.Left, p.Off = 0, 0, Pause(glassesOff)
+	p.At, p.Left, p.Off = 0, 0, Pause(GlassesOff)
 	b.Count(glassesKey)
 	b.Say(textMyGlasses)
 }
@@ -194,7 +194,7 @@ func (f *Figurehead) Pass(b *Bout) bool {
 			}
 			return false
 		}
-		f.Arguing, f.Left = true, lastWordWaits
+		f.Arguing, f.Left = true, LastWordWaits
 		b.Empty()
 	case !f.Closing:
 		if f.Left = max(f.Left-b.Dt, 0); f.Left == 0 {
@@ -211,7 +211,7 @@ func (f *Figurehead) Pressed(b *Bout, i int) {
 		return
 	}
 	b.Say([]string{textCorrect, textMyReasons}[i])
-	f.Left = lastWordWaits
+	f.Left = LastWordWaits
 	if f.Answers++; f.Answers == lastAnswers {
 		f.close(b)
 	}

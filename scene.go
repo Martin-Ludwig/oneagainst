@@ -696,6 +696,9 @@ func (s *scene) picture(a *actor, f, foe *core.Fighter) frame {
 			if a == &s.foe && s.pose == "tea" {
 				hurt = "teahurt"
 			}
+			if a == &s.foe && fig.anims[s.pose+"_hurt"] != nil { // hit in a pose that it keeps
+				hurt = s.pose + "_hurt"
+			}
 			return at(fig.anim(hurt), float32(foe.Last.Age)/float32(whole)*0.99)
 		}
 	}
