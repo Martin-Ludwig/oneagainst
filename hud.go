@@ -29,7 +29,18 @@ var (
 )
 
 // mark is a sign in the sheet.
-type mark struct{ row, w, h float32 }
+type mark struct {
+	row, w, h float32
+	painted   bool // in its own colors, the one it is drawn with only says how much of it shows
+}
+
+// tint is what a sign is drawn with if c was asked for.
+func (m mark) tint(c rl.Color) rl.Color {
+	if m.painted {
+		return rl.Color{R: 255, G: 255, B: 255, A: c.A}
+	}
+	return c
+}
 
 // letter is one of the font: its place in the picture, where it stands and how
 // far the next one is.
@@ -249,6 +260,7 @@ func (h *hud) lot(word string, x, y, swing, alpha float32) {
 // mark draws a sign centered on x with its foot at y.
 func (h *hud) mark(name string, x, y, z float32, how style, c rl.Color) {
 	m := marks[name]
+	c = m.tint(c)
 	left, top := round(x-m.w*z/2), round(y-m.h*z)
 	src := rl.Rectangle{X: 1, Y: m.row, Width: m.w, Height: m.h}
 	if how != solid { // dark inside

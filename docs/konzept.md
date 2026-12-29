@@ -164,6 +164,8 @@ Im Doc offen, so umgesetzt:
 
 Dazu gehören Bilder: die Karte (ein Maler wie `art/map_dusk.py`, angemeldet in `art/map.py`, Bewegung darauf in `mapLives`), Standbilder (`art/story_dusk.py`), eine Stadt (`art/town.py`), ein Platz auf der Sternenkarte (`Regions`, ein neuer Planet in `art/chart.py`), je Gebiet ein Schiffsteil (`art/ship.py`), ein Deckel (`art/tin.py`) und ein Edelstein (`art/gear.py`).
 
+**Was man sammelt:** Gold (Münze), Vorräte (Rucksack), Erfahrung (Schild mit Stern, dasselbe Zeichen wie der Rang), Favours (Schleife), Schrott, Splitter und Star Crumbs. Das i oben rechts im Dorf und bei den Quests (Taste Y) sagt zu jedem, wofür es gut ist (`core/purse.go`, `purse.go`); eine neue Währung braucht dort eine Zeile. Die Zeichen sind gemalt, mit eigenen Farben (`PAINTED` in `art/ui.py`). Die Zielscheibe steht für die Challenges eines Gebiets, der Pokal nur für die Achievements einer Welt. Karte und Sternenkarte zeigen den Rang unter dem Gold.
+
 **Favours:** Eine Währung, die es nur für Quests gibt, ab der zweiten Welt. Sie kauft beim Händler Steine, die sonst nirgends zu finden sind (`Good.Cut`). Man sieht sie nur im Dorf, beim Händler und bei den Quests.
 
 **Szene vor einem Gebiet (`Area.Opening`):** Vor dem ersten Lauf sagt sie in höchstens drei Seiten, wer dort wartet, was er will und warum gekämpft wird. Rätsel dürfen offen bleiben, der Grund für einen Kampf nicht (Rückmeldung von Martin zu Akt 2). Wer das Gebiet schon kennt, sieht eine neue Szene beim nächsten Besuch.

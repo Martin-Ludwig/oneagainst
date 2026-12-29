@@ -187,7 +187,7 @@ func (h *hud) folk(g *core.Game, r *core.Roam, x, y float32) {
 				h.campfire(sx, sy, !s.Done)
 			case s.Kind == core.Find:
 				h.shine(sx, sy-10, 60+20*pulse(0.7), 60+20*pulse(0.7), with(gold, 0.5))
-				h.mark("packSmall", sx, sy, 2, solid, amber)
+				h.mark("pack", sx, sy, 2, solid, amber)
 			case s.Kind == core.Fort && r.Phase == core.AtChest:
 				h.chest(sx, sy, r.Opened)
 			case s.Kind == core.Thing:
