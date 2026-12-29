@@ -127,10 +127,10 @@ def hook_(s, x, y, k=1., worn=0.):
 
 def three():
     """Three hats in the snow before the hatch. Each lies for itself, so that one can tap it."""
-    s = outside(0., 1., 30, 'morning'); snowy(s, 262); trail(s, [(320, 420), (316, 380), (322, 340), (320, 308)], 1.5, 1., 6)
+    s = outside(0., 1., 30, 'morning'); snowy(s, 226); trail(s, [(320, 420), (316, 380), (322, 330), (320, 276)], 1.5, 1., 6)
     yy, xx = grid()
-    for x in (122, 320, 518): m = np.hypot((xx - x) / 78, (yy - 318) / 15) < 1; s.a[m] = s.a[m] * .72 + hx('5c74bc') * .22
-    f32(s); [big(s, h(), x, 322, 3) for h, x in zip(HATS, (122, 320, 518))]; return done(flakes_(s, 34, 4))
+    for x in (122, 320, 518): m = np.hypot((xx - x) / 78, (yy - 270) / 15) < 1; s.a[m] = s.a[m] * .72 + hx('5c74bc') * .22
+    f32(s); [big(s, h(), x, 274, 3) for h, x in zip(HATS, (122, 320, 518))]; return done(flakes_(s, 34, 4))
 
 
 def on_the_table():

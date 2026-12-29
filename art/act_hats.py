@@ -81,3 +81,14 @@ def TOWNS():
         import story_peak                                                                        # village needs town.py, so only when it is painted
         return story_peak.mountain()
     return dict(bells=bells)
+
+
+def LATER():
+    """A hut is lit after every area, and at the end Drydock lies under a cap of snow with a door in it."""
+    import map_low, map_peak
+    from map import Map
+    steps = {f'hushmount_lit_{n}': ('hushmount', lambda open_way, n=n: map_peak.paint(open_way, n)) for n in (1, 2, 3)}
+
+    def asleep(open_way):
+        s = Map(); s.a[:] = map_low.paint(open_way, True); x, y = map_low.PLACES['drydock']; s.put(map_peak.snowed_in(), x, y + 6, .3); return s.a
+    return steps | dict(low_2=('low', asleep))

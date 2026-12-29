@@ -114,27 +114,28 @@ func mapOf(w *core.World, p *core.Profile) string {
 		}
 		return name
 	}
-	if slices.Contains(overWorlds, w.ID) {
-		if p.Over(w) {
-			name += "_1"
-		}
-		return name
+	changes := slices.Contains(overWorlds, w.ID)
+	over := changes && p.Over(w)
+	if over || w.ID == floor && p.Reached(&w.Areas[len(w.Areas)-1]) {
+		name += "_1"
 	}
-	for _, s := range mapSteps {
-		if s.world == w.ID && p.Passed(s.after) {
+	for _, s := range mapSteps { // its own areas are steps on the way to its end, those of later acts come after it
+		if s.world == w.ID && p.Passed(s.after) && !(over && within(w, s.after)) {
 			name = s.picture
 		}
 	}
-	if w.ID == floor {
-		if p.Reached(&w.Areas[len(w.Areas)-1]) {
-			name += "_1"
-		}
+	if changes || w.ID == floor {
 		return name
 	}
 	if n := p.Freed(w); slices.Contains(changingMaps, w.ID) && n > 0 {
 		name += "_" + strconv.Itoa(n)
 	}
 	return name
+}
+
+// within reports whether the area with this key lies in the world.
+func within(w *core.World, area string) bool {
+	return w.Finale.Set != nil && w.Finale.ID == area || slices.ContainsFunc(w.Areas, func(a core.Area) bool { return a.ID == area })
 }
 
 // mapsOf names all maps of a world.

@@ -44,6 +44,10 @@ func init() {
 	white := func(figure string) look { return look{figure, rl.White} }
 	actLook{
 		over: "hushmount",
+		steps: []mapStep{
+			{"hushmount", "slope", "map_hushmount_lit_1"}, {"hushmount", "cable", "map_hushmount_lit_2"}, {"hushmount", "huts", "map_hushmount_lit_3"},
+			{floor, "ridge", "map_low_2"}, // Drydock has been put to bed, act 33 wakes it up
+		},
 		life: mapLife{lights: []mapLight{ // the ship and the lower station of the cabin
 			{56, 316, 100, 0.3, rl.Color{R: 255, G: 224, B: 160, A: 255}},
 			{524, 306, 110, 0.3, rl.Color{R: 255, G: 210, B: 140, A: 255}},

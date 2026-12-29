@@ -228,10 +228,10 @@ var hatsNights = map[string][]Night{
 
 // hatsTale holds nothing up.
 var hatsTale = Tale{
-	{"make_noise", "Bell Ringer", "Could you make some noise for me? Just take care that the snow lands on somebody else.", countUp(fellKey, 6, "slope", "Drop the snow on 6 foes", "foes"), Reward{Gold: 640, Supplies: 6},
+	{"make_noise", "Bell Ringer", "Could you make some noise? Just let the snow land on somebody else.", countUp(fellKey, 6, "slope", "Drop the snow on 6 foes", "foes"), Reward{Gold: 640, Supplies: 6},
 		[]string{"Bell Ringer: I ring bells for a living, and I've been putting socks on them for a year. I miss it."},
 		[]string{"Bell Ringer: That was wonderful. The socks stay on, but now I know what I'm covering up."}},
-	{"ride_along", "Gondola", "Could you ride along for a while? I go up every hour, and most of the time I'm empty.", winFights(15, "cable"), Reward{Gold: 660, Supplies: 6},
+	{"ride_along", "Gondola", "Could you ride along for a while? I'm empty most of the time.", winFights(15, "cable"), Reward{Gold: 660, Supplies: 6},
 		[]string{"Gondola: They get in when somebody's winning. Nobody rides in a gondola where nothing happens."},
 		[]string{"Gondola: You waved when you got out. Only one other person ever does that."}},
 	{"up_there", "Emil", "Could you find out who's still up there? I'm making a list for the soup.", beatFoes(20, "huts"), Reward{Gold: 680, Supplies: 6},
@@ -426,9 +426,9 @@ var (
 var hatsAct = Act{
 	World: hatsWorld,
 	Gems: []Gem{
-		{Set: setByID("slope"), Stone: "Chalcedony", Talk: "It's as blue as the shadow on old snow. The shadow is included.", Text: "%d Shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 2, To: bySelf}},
-		{Set: setByID("cable"), Stone: "Angelite", Talk: "Keep it dry. Water makes it dull, and I don't take it back dull.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
-		{Set: setByID("huts"), Stone: "Iolite", Talk: "Turn it round, and the blue goes yellow. You get two colours for one price.", Text: "%d damage", Effect: Effect{Do: doDamage, Amount: 3}},
+		{Set: setByID("slope"), Stone: "Chalcedony", Talk: "It's as blue as the shadow on old snow.", Text: "%d Shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 2, To: bySelf}},
+		{Set: setByID("cable"), Stone: "Angelite", Talk: "Keep it dry. Water makes it dull.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
+		{Set: setByID("huts"), Stone: "Iolite", Talk: "Turn it round, and the blue goes yellow.", Text: "%d damage", Effect: Effect{Do: doDamage, Amount: 3}},
 	},
 	Tins: map[string]string{
 		"slope": "For whoever is cold. There is bread inside.",
