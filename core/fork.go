@@ -141,7 +141,7 @@ func (r *Run) passed() {
 	default:
 		r.carried = append(r.carried, r.Road.Parcel)
 	}
-	r.say(r.Road.Parcel.Name())
+	r.sayNext(r.Road.Parcel.Name())
 }
 
 // deliver pays out the parcels that wait for the victory.

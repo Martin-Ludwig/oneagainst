@@ -39,7 +39,7 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	if a := r.Enemy.Asking; a != nil {
 		view.fallen = min(float32(a.Age)/float32(stumbles/3), 0.99)
 	}
-	if view.greeting = r.Shake; view.moment.Gesture != core.Relief && r.Moment.Gesture == core.Relief {
+	if view.greeting = r.Greeting(); view.moment.Gesture != core.Relief && r.Moment.Gesture == core.Relief {
 		view.breathe()
 	}
 	view.moment = r.Moment
@@ -188,7 +188,11 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 		edge = 70
 	}
 	if r.LevelUp > 0 {
-		h.text("Level "+strconv.Itoa(r.Level), heroX, 84, 3, 0.5, with(rl.White, float32(r.LevelUp)/float32(400*time.Millisecond)))
+		y := float32(84)
+		if r.Twist.Shown() && textWidth(r.Twist.Text, 2) > 302-edge { // that has two lines
+			y = 108
+		}
+		h.text("Level "+strconv.Itoa(r.Level), heroX, y, 3, 0.5, with(rl.White, float32(r.LevelUp)/float32(400*time.Millisecond)))
 	}
 	if e := &r.Enemy; e.Late && e.Since < morningShown && !r.Fleeing() {
 		h.text(core.TextMorning, heroX, 54, 3*pop(e.Since), 0.5, with(gold, 4*(1-float32(e.Since)/float32(morningShown))))
@@ -997,7 +1001,7 @@ func (h *hud) result(g *core.Game, r *core.Run) {
 			mark  string
 			n     int
 			color rl.Color
-		}{{"coin", r.Gold, gold}, {"star", r.XP, amber}} {
+		}{{"coin", r.Gold, gold}, {"badge", r.XP, amber}} {
 			y := 196 + float32(i)*52
 			h.mark(won.mark, 399, y, 3, solid, with(won.color, in))
 			h.text(fmt.Sprintf("+%d", won.n), 427, y-31, 4, 0, with(ivory, in))

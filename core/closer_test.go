@@ -277,6 +277,28 @@ func TestTheHandshake(t *testing.T) {
 	}
 }
 
+func TestTheyLookAtWhoeverTalks(t *testing.T) {
+	g := NewGame(Options{})
+	g.Profile.Seen = []string{"ending", "duo", "nudge"}
+	for _, a := range Areas {
+		if a.Set.ID == "earth" {
+			g.startRun(a)
+			break
+		}
+	}
+	r, ok := g.Screen.(*Run)
+	if !ok || !r.Speaking() || !r.Shake.On() {
+		t.Fatal("nobody says anything before the greeting")
+	}
+	if r.Greeting().On() {
+		t.Error("they turn away from whoever talks to them")
+	}
+	r.skip()
+	if !r.Greeting().On() {
+		t.Error("they forgot to greet each other")
+	}
+}
+
 func TestGestures(t *testing.T) {
 	his, hers := &Move{Big: true, Skill: SkillByID("basic_blade")}, &Move{Skill: SkillByID("basic_breather")}
 	his.Effects = []Effect{{Do: doDamage, Amount: 1}}

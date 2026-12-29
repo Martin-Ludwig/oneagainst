@@ -13,15 +13,16 @@ import (
 
 const mapHeight = 392 // the bar below tells about the chosen spot
 
-// daytime shows how many trips are left until the night, with the last sign ending at x.
+// daytime shows how many trips are left until the night, with the last sign ending at x
+// and the feet at y.
 func (h *hud) daytime(d core.Day, x, y float32) {
-	h.mark("moon", x-11, y, 2, solid, rl.Color{R: 170, G: 190, B: 255, A: 255})
+	h.mark("moon", x-6, y, 1, solid, rl.Color{R: 170, G: 190, B: 255, A: 255})
 	for i := range core.TripsPerDay {
 		c := amber
 		if i >= core.TripsPerDay-d.Trips {
 			c = with(ivory, 0.4)
 		}
-		h.mark("sun", x-44-float32(i)*31, y, 2, solid, c)
+		h.mark("sun", x-24-float32(i)*18, y, 1, solid, c)
 	}
 }
 
@@ -117,8 +118,8 @@ func (h *hud) worldMap(g *core.Game, m *core.Map, view *scene) {
 		}
 	}
 	h.title(m.ButtonList, m.World.Name, name)
-	h.wealth(g.Profile)
-	h.daytime(p.Day, 620, 80)
+	h.coins(g.Profile, 620, 7)
+	h.standing(p, 33)
 	h.mapBar(p, m)
 
 	l := m.ButtonList
@@ -379,7 +380,7 @@ func pinTip(x, y float32) {
 // stampMark draws a mark with its middle at x, y and without an edge.
 func (h *hud) stampMark(name string, x, y, z float32, c rl.Color) {
 	m := marks[name]
-	h.stamp(rl.Rectangle{X: 1, Y: m.row, Width: m.w, Height: m.h}, round(x-m.w*z/2), round(y-m.h*z/2), z, 0, c)
+	h.stamp(rl.Rectangle{X: 1, Y: m.row, Width: m.w, Height: m.h}, round(x-m.w*z/2), round(y-m.h*z/2), z, 0, m.tint(c))
 }
 
 // find shows what lies at a stop. Once it was looked at, it only stands there.
@@ -506,7 +507,7 @@ func (h *hud) mapBar(p *core.Profile, m *core.Map) {
 		} else {
 			h.fitted(p.Aim(), 18, 432, 2, barWide, amber)
 		}
-		h.mark("trophy", 27, 471, 1, solid, gold)
+		h.mark("target", 27, 471, 1, solid, gold)
 		h.text(fmt.Sprintf("%d/%d", p.ChallengesDone(*a), len(a.Challenges)), 42, 456, 2, 0, ivory)
 		if found, all := p.Found(a.Set); all > 0 {
 			h.mark("slots", 107, 471, 1, solid, hue(a.Color))
@@ -516,7 +517,7 @@ func (h *hud) mapBar(p *core.Profile, m *core.Map) {
 		if a.Supplies > 0 {
 			cost = "Costs " + strconv.Itoa(a.Supplies)
 		}
-		h.mark("packSmall", 191, 471, 1, solid, amber)
+		h.mark("pack", 191, 471, 1, solid, amber)
 		h.text(cost, 205, 456, 2, 0, ivory)
 	}
 

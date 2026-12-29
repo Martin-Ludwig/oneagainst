@@ -58,6 +58,8 @@ func draw(g *core.Game, view *scene, h *hud) {
 		h.village(g, s, view)
 	case *core.Shop:
 		h.shop(g, s, view)
+	case *core.Purse:
+		h.holdings(s, view)
 	case *core.QuestBoard:
 		h.quests(g, s, view)
 	case *core.Neighbors:
@@ -185,9 +187,11 @@ func (h *hud) town(g *core.Game, m *core.Menu, view *scene) {
 	}
 }
 
+func rankText(p *core.Profile) string { return "Rank " + strconv.Itoa(p.Rank) }
+
 // rank shows the rank with its middle at x, and how far the next one is.
 func (h *hud) rank(p *core.Profile, x, y, z, alpha float32, c rl.Color) {
-	h.text("Rank "+strconv.Itoa(p.Rank), x, y, z, 0.5, with(c, alpha))
+	h.text(rankText(p), x, y, z, 0.5, with(c, alpha))
 	y += 7*z + 9
 	const steps = 10
 	edge := 4 * (z - 1)
@@ -210,30 +214,40 @@ func (h *hud) plate(a core.Rect) {
 }
 
 // wealth shows gold and supplies in the top right corner.
-func (h *hud) wealth(p core.Profile) { h.coins(p) }
+func (h *hud) wealth(p core.Profile) { h.coins(p, 620, 23) }
 
-// coins does it and returns where they begin.
-func (h *hud) coins(p core.Profile) float32 {
+// coins shows them up to right and returns where they begin.
+func (h *hud) coins(p core.Profile, right, y float32) float32 {
 	supplies, coins := strconv.Itoa(p.Supplies), strconv.Itoa(p.Gold)
-	h.text(supplies, 620, 23, 3, 1, ivory)
-	x := 620 - textWidth(supplies, 3) - 18
-	h.mark("packSmall", x, 44, 2, solid, amber)
+	h.text(supplies, right, y, 3, 1, ivory)
+	x := right - textWidth(supplies, 3) - 18
+	h.mark("pack", x, y+23, 2, solid, amber)
 	x -= 38
-	h.text(coins, x, 23, 3, 1, ivory)
+	h.text(coins, x, y, 3, 1, ivory)
 	x -= textWidth(coins, 3) + 18
-	h.mark("coin", x, 43, 2, solid, gold)
+	h.mark("coin", x, y+23, 2, solid, gold)
 	return x
 }
 
 // purse shows the favours as well, where they are earned and spent.
-func (h *hud) purse(p core.Profile) {
-	x := h.coins(p) - 28
+func (h *hud) purse(p core.Profile) { h.allCoins(p, 620) }
+
+// explained is the purse beside the button that says what everything in it is for.
+// It returns where it begins.
+func (h *hud) explained(p core.Profile) float32 {
+	h.infoSign(606, 34, 13)
+	return h.allCoins(p, 578)
+}
+
+func (h *hud) allCoins(p core.Profile, right float32) float32 {
+	x := h.coins(p, right, 23) - 28
 	if !p.Favoured() {
-		return
+		return x
 	}
 	favours := strconv.Itoa(p.Favours)
 	h.text(favours, x, 23, 3, 1, ivory)
-	h.mark("ribbon", x-textWidth(favours, 3)-20, 45, 2, solid, favour)
+	h.mark("ribbon", x-textWidth(favours, 3)-20, 46, 2, solid, favour)
+	return x - textWidth(favours, 3) - 36
 }
 
 // favour is the color of the ribbons with a knot.

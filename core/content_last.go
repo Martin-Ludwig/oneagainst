@@ -124,7 +124,7 @@ var lastAreas = []Area{
 var lastWord = Area{
 	Set: &Set{
 		ID: "lastword", Name: "The Last Word", Place: "The Bow", Color: "#D86058", Spark: "#FFF4E8",
-		Boss: EnemyKind{ID: "actually", Name: "Actually", HP: 380, Power: 31, Pause: 450 * time.Millisecond},
+		Boss: EnemyKind{ID: "actually", Name: "Actually", HP: 330, Power: 31, Pause: 450 * time.Millisecond},
 	},
 	After: "lecture", Stages: 1, Gold: 17, Duel: true, Trick: newLastCorrection,
 	Won: "She is out of words",
@@ -141,8 +141,8 @@ var lastWord = Area{
 	Challenges: []Challenge{
 		{bossKey, beatBoss("Actually")},
 		{"noheal", winWithoutHealing()},
-		{"healthy", winHealthy(80)},
-		{"time", winWithin(38 * time.Second)},
+		{"perfects", perfectsInARow(7)},
+		{"time", winWithin(34 * time.Second)},
 	},
 }
 

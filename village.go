@@ -59,8 +59,12 @@ func (h *hud) village(g *core.Game, v *core.Village, view *scene) {
 	h.villageBack(v.Spot, view, 1)
 	rl.DrawRectangleGradientV(0, 0, screenWidth, 110, with(ink, 0.8), with(ink, 0))
 	h.leave(0.9)
-	h.text(v.Spot.Title(), 84, 24, 4, 0, ivory)
-	h.purse(g.Profile)
+	name, room := v.Spot.Title(), h.explained(g.Profile)-94
+	if textWidth(name, 4) > room { // a rich player
+		h.text(name, 84, 28, 3, 0, ivory)
+	} else {
+		h.text(name, 84, 24, 4, 0, ivory)
+	}
 	if !v.Talk.Speaking() {
 		h.paragraph(v.Line, 320, 66, 2, 0.5, 600, ivory)
 	}
@@ -101,7 +105,7 @@ func (h *hud) village(g *core.Game, v *core.Village, view *scene) {
 			h.key("A", float32(b.Area.X+b.Area.W)-22, 392)
 		}
 	}
-	if v.Selected == 3 {
+	if v.Selected >= 3 {
 		h.frame(v.ButtonList)
 	}
 	h.chat(&v.Talk)
@@ -222,7 +226,7 @@ func (h *hud) quests(g *core.Game, b *core.QuestBoard, view *scene) {
 	}
 	h.leave(0.9)
 	h.text(core.TextQuests, 84, 24, 4, 0, ivory)
-	h.purse(g.Profile)
+	h.explained(g.Profile)
 	for i := range b.Rows {
 		row, a := &b.Rows[i], b.Buttons[i].Area
 		x, y, w, height := float32(a.X), float32(a.Y), float32(a.W), float32(a.H)
@@ -306,9 +310,9 @@ func (h *hud) reward(g *core.Game, q *core.Quest, x, y float32, c rl.Color) {
 	if g.Profile.Favoured() {
 		amount(1, func(x float32) { h.mark("ribbon", x, y+13, 2, solid, favour) })
 	}
-	amount(q.XP(), func(x float32) { h.mark("star", x, y+13, 2, solid, amber) })
+	amount(q.XP(), func(x float32) { h.mark("badge", x, y+14, 2, solid, amber) })
 	amount(q.Shards, func(x float32) { h.rough(core.GemOf(q.Area), x, y, 1, rl.White) })
 	amount(q.Scrap, func(x float32) { h.scrap(x, y, 1, rl.White) })
-	amount(q.Supplies, func(x float32) { h.mark("pack", x, y+16, 2, solid, amber) })
-	amount(q.Gold, func(x float32) { h.mark("coin", x, y+11, 2, solid, gold) })
+	amount(q.Supplies, func(x float32) { h.mark("pack", x, y+13, 2, solid, amber) })
+	amount(q.Gold, func(x float32) { h.mark("coin", x, y+13, 2, solid, gold) })
 }

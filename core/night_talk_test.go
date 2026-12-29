@@ -179,6 +179,22 @@ func TestTheLinesThroughTheDoors(t *testing.T) {
 	}
 }
 
+func TestALineIsHeardBeforeTheParcel(t *testing.T) {
+	g := NewGame(Options{Store: &memStore{}})
+	r := corridorRun(g)
+	r.Road = &Road{Foe: r.Area.Enemies[0], Drifted: true, Parcel: ScrapParcel}
+	win(r)
+	if r.Twist.Text != doorLines[0] {
+		t.Fatalf("%q hides the line", r.Twist.Text)
+	}
+	for age := time.Duration(0); age < TwistShown; age += frame {
+		r.Update(Input{}, frame)
+	}
+	if r.Twist.Text != ScrapParcel.Name() || !r.Twist.Shown() {
+		t.Errorf("%q instead of the parcel", r.Twist.Text)
+	}
+}
+
 func TestTheBossNeedsNoLines(t *testing.T) {
 	g := NewGame(Options{Store: &memStore{}})
 	r := corridorRun(g)

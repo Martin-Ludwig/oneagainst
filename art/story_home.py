@@ -18,7 +18,7 @@ MATS = story_low.MATS | story_dusk.MATS | CLOTH
 HF, PF = hero.frames(), partner.frames()
 
 
-def tau(pose, i=-1, draw=hero.draw): p = hero.stills()['sit'] if pose == 'sit' else HF[pose][i]; return draw(p | dict(sheathed=True, bare=True))[0], hero.OX, hero.H - hero.OY
+def tau(pose, i=-1, draw=hero.draw, **more): p = hero.stills()['sit'] if pose == 'sit' else HF[pose][i]; return draw(p | dict(sheathed=True, bare=True) | more)[0], hero.OX, hero.H - hero.OY
 
 
 def her(pose, i=-1, **more): return partner.draw((partner.stills()[pose] if pose in partner.stills() else PF[pose][i]) | more)[0], partner.OX, partner.H - partner.OY
@@ -88,9 +88,9 @@ def nudge():
 
 
 def whom():
-    """He asks, and she looks at something else."""
+    """He asks, and she takes her time with the answer."""
     s = soften(place('fair', rays=.5), 2); s.a *= np.array([.70, .64, .84], np.float32); s.glow(210, 190, 420, 360, 'ff90e0', .2); s.glow(520, 120, 300, 300, 'ffd070', .2)
-    big(s, tau('rest', 1, hero.draw_dusk), 218, 392, 4); big(s, her('away'), 446, 392, 4); dark(s, 352, 396, .12); return s
+    big(s, tau('rest', 1, hero.draw_dusk), 218, 392, 4); big(s, her('away'), 446, 392, 4, True); dark(s, 352, 396, .12); return s
 
 
 def room():
@@ -113,10 +113,10 @@ def room():
 
 
 def quarrel():
-    """Each of them sits at one end of the table with a bowl, and the pot stands on the stove, where neither has to ask for it."""
+    """Each of them sits at one end of the table and looks into a bowl, and the pot stands on the stove, where neither has to ask for it."""
     s = kitchen(story_low.sky().a, .1); c = Canvas(40, 24, 20, 4, yaw=0, pitch=8); pot(c, 0, 0); big(s, done(c, MATS), HOB[0] - 4, HOB[1] + 4, 4); s.a *= np.array([.74, .78, .96], np.float32)
     def things(c): bowl_(c, -40, crack=True); bowl_(c, 40)
-    seat(s, tau('sit', draw=hero.draw_splinter), 84, True); seat(s, her('sit'), 556, False); board(s, things, 48); s.a[:392] *= np.array([.86, .88, 1.], np.float32); dark(s, 344, 392, .1); return s
+    seat(s, tau('sit', draw=hero.draw_splinter, nod=16), 100, False); seat(s, her('sit', nod=14), 544, True); board(s, things, 48); s.a[:392] *= np.array([.86, .88, 1.], np.float32); dark(s, 344, 392, .1); return s
 
 
 def promise():

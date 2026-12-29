@@ -5039,7 +5039,7 @@
     "id": "pointer",
     "name": "The Pointer",
     "hp": 330,
-    "power": 38,
+    "power": 35,
     "pauseMs": 450,
     "skills": [
      "basic_blade",
