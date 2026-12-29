@@ -7,12 +7,6 @@ import (
 
 // The rules of the mountain that takes every noise for a cry for help. Every move that costs
 // energy pushes the snow at the edge one step further, whoever makes it, and when it falls it
-// hits whoever was loud last. From the second place on the heroes are tied together: taking
-// turns pulls a knot tight, and then they strike together. The numbers are in content_hush.go.
-// The basic attack goes on by itself, so it never counts for anything.
-
-// The rules of the mountain that takes every noise for a cry for help. Every move that costs
-// energy pushes the snow at the edge one step further, whoever makes it, and when it falls it
 // hits whoever was loud last. The numbers are in content_hats.go. The basic attack goes on by
 // itself, so it never counts for anything.
 

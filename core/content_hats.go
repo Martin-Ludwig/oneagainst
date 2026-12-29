@@ -38,17 +38,17 @@ const (
 	textNotMe     = "Tau: That wasn't me. That was the mountain."
 	textPull      = "Riva: Pull when I pull."
 	textNotSaved  = "The Rescuer: Hold still, I haven't saved you yet."
-	textSheep     = "The Sentry: Sun, spoons and very sudden sheep."
+	textSheep     = "The Sentry: Watch out for sun, spoons and very sudden sheep."
 	textThickest  = "Aunt Winter: Take this one, dear. It is my thickest."
 	textPullOff   = "Riva: I'll pull it off you. Just keep going."
-	textFirstShut = "Colonel Latch: The first one is shut, and the second as good as."
+	textFirstShut = "Colonel Latch: The first one is shut, and the second nearly is."
 	textTheSnow   = "Tau: Riva, the snow."
 	textThirdShut = "Colonel Latch: The third is locked, apart from the key."
 )
 
-var guideSnow = guideText{"snow", "Snow", "Every skill that costs energy moves the snow. When it falls, it hits whoever was loud last."}
+var guideSnow = guideText{"snow", "Snow", "Every skill that costs energy moves the snow. When it falls, it hits whoever was loud last. A perfect finish makes no noise."}
 
-var guideKnot = guideText{"knot", "The Knot", "Switch between skills of Tau's and Riva's. After three switches, both strike together with the next strong skill."}
+var guideKnot = guideText{"knot", "The Knot", "Switch between Tau's and Riva's skills. After three switches, both strike together with the next strong skill."}
 
 // The skills of the bosses are plain, their rules make the difference.
 var rescuerSkills = []*Skill{
@@ -144,7 +144,7 @@ var hatsAreas = []Area{
 			{"knot", counted(knotKey, 15, "Land 15 moves together")},
 			{"noheal", winWithHeals(3)},
 			{"perfects", perfectsInARow(9)},
-			{"time", winWithin(75 * time.Second)},
+			{"time", winWithin(66 * time.Second)},
 		}},
 	{Set: setByID("huts"), After: "cable", Trick: newSnow, Also: []func() Trick{newKnot},
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"His Tracks", "Deep Drift"}, Line: "Riva: His tracks go round the drift. We could go through it."},
@@ -285,7 +285,7 @@ var hatsAchievements = []Achievement{
 
 var hatsFinds = []Part{
 	{Key: "first_hut", Area: "slope", Name: "First hut", Clue: "There is one hook, one chair, and a tin that is ready to go.",
-		Lines: []string{"The Rescuer: You can walk. I've never had one who could walk. Then the hut is up there, just past the bells."}},
+		Lines: []string{"The Rescuer: You can both walk. Nobody ever lets me finish. The hut is up there, just past the bells."}},
 	{Key: "second_hut", Area: "cable", Name: "Second hut", Clue: "It has the same chair as the first one, and the same tin.",
 		Lines: []string{
 			"The Sentry: You fell over eleven times, and nothing happened to you. Maybe I should ride it myself one day.",
@@ -385,7 +385,7 @@ var hatsWorld = World{
 	ID: "hushmount", Name: "Hush Mountain", Areas: hatsAreas, Finale: hatsFinale, Spots: hatsSpots,
 	After: "tablehead", Rank: 33, Arrival: hatsArrival, Meeting: hatsMeeting, Ending: hatsEnding,
 	Table: "hatchlight", Blanket: halfABlanket, Host: hatsTale, Aims: Aims{
-		Fly: "Find out where the scout went",
+		Fly: "Find out where the scouts went",
 		Each: []string{
 			"Follow the green hat",
 			"Follow the post hat",
@@ -406,7 +406,7 @@ var (
 		{Key: "act24_one_hat", World: "hushmount", Lines: []string{
 			"Emil: One hat is enough work for me. How did he manage with three?",
 			"Riva: It's easy. When you've got a hat on, people talk to the hat.",
-		}, When: until("ridge")},
+		}, When: since("huts")},
 		{Key: "act24_tied", World: "hushmount", Lines: []string{
 			"Tau: We're still tied together.",
 			"Riva: I know. Come with me, I need the salt.",

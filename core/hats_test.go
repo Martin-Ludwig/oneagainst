@@ -404,3 +404,15 @@ func TestTheMountainHasItsRules(t *testing.T) {
 		}
 	}
 }
+
+// That the three scouts are one is told after the last hut, so no evening may say it before.
+func TestNobodyTellsTooEarlyThatItIsOneScout(t *testing.T) {
+	i := slices.IndexFunc(hatsEvenings, func(l lineOfDay) bool { return l.Key == "act24_one_hat" })
+	p := &Profile{Challenges: []string{"slope/" + bossKey, "cable/" + bossKey}}
+	if hatsEvenings[i].When(p) {
+		t.Error("Emil knows it before the third hut")
+	}
+	if p.Challenges = append(p.Challenges, "huts/"+bossKey); !hatsEvenings[i].When(p) {
+		t.Error("Emil never says it")
+	}
+}

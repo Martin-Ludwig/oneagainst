@@ -75,8 +75,8 @@ func init() {
 			"Most Patient Fisher": {"icefisher", rl.Color{R: 220, G: 232, B: 255, A: 255}},
 			"Heaviest Letterbox":  {"letterbox", rl.Color{R: 214, G: 228, B: 255, A: 255}},
 		},
-		rings:   map[string]float32{"rescuer": 118, "doorbox": 118, "auntwinter": 113},
-		figures: map[string][]string{"Aunt Winter": {"latch", "tucked"}}, // Latch walks in the back, the blanket lies on Tau
+		rings:   map[string]float32{"rescuer": 118, "sentry": 104, "doorbox": 118, "auntwinter": 100}, // the snow lies on the ring: above the head of the Sentry, below the chin of Aunt Winter
+		figures: map[string][]string{"Aunt Winter": {"latch", "tucked"}},                              // Latch walks in the back, the blanket lies on Tau
 	}.join()
 }
 
@@ -93,6 +93,7 @@ var quilt struct {
 	of    *core.AuntWinter
 	lies  bool
 	since time.Duration // when it was pulled off
+	view  *scene        // where the fight is drawn, for what lies behind the fighters
 }
 
 func showHats() {
@@ -109,7 +110,7 @@ func showHats() {
 			case d.Protects > 0:
 				// He lies on the two. His own place is empty meanwhile: what the scene does
 				// in the next frame leaves him beyond the right edge.
-				view.foe.x = 380
+				view.foe.x = 560
 				fig := view.foe.fig
 				f := at(fig.anim("cover"), float32(core.DogProtects-time.Duration(d.Protects))/float32(400*time.Millisecond))
 				drawFrame(fig.base, f, 236, 300, rl.White)
@@ -146,9 +147,11 @@ func showHats() {
 	})
 	show(func(w *core.AuntWinter, r *core.Run) display {
 		return display{
+			below: func(h *hud) { latch(quilt.view, w) },
 			draw: func(h *hud, view *scene) {
+				quilt.view = view
 				h.tucked(view, w)
-				h.latch(view, w)
+				h.door(w)
 			},
 		}
 	})
@@ -318,29 +321,39 @@ func (h *hud) tucked(view *scene, w *core.AuntWinter) {
 	}
 }
 
-// latch shows Colonel Latch on his way to the third hut, in the gap between the two sides.
-func (h *hud) latch(view *scene, w *core.AuntWinter) {
-	fig := view.figures["latch"]
-	if fig == nil || !w.Walks && !w.Arrived {
+// latch shows Colonel Latch on his way to the third hut, small and behind the fighters. He
+// starts beside Aunt Winter and goes up to the door.
+func latch(view *scene, w *core.AuntWinter) {
+	if view == nil || !w.Walks && !w.Arrived {
 		return
 	}
-	const from, to, y = 362, 298, 238
+	fig := view.figures["latch"]
+	if fig == nil {
+		return
+	}
+	from, to := rl.Vector2{X: 334, Y: 242}, rl.Vector2{X: 318, Y: 214}
 	share := min(float32(w.Walked)/float32(core.LatchWalks), 1)
-	anim, x := "run", 2*round((from+(to-from)*share)/2)
+	at, anim := rl.Vector2Lerp(from, to, share), "run"
 	switch {
 	case w.Arrived:
-		anim, x = "lock", to
+		anim = "lock"
 	case w.Held > 0:
 		anim = "stuck"
 	}
-	drawFrame(fig.base, loop(fig.anim(anim), view.now, 130*time.Millisecond), x, y, rl.White)
-	if w.Walks { // how far it still is to the door
-		c := amber
-		if w.Held > 0 {
-			c = snowShade
-		}
-		h.timer(320, 254, share, c)
-		box(276, 250, 10, 14, ink)
-		box(278, 254, 6, 8, gold)
+	drawAround(view.shadow, at.X, at.Y+1, 40, 9, 0, white(0.6))
+	drawSized(fig.base, loop(fig.anim(anim), view.now, 130*time.Millisecond), at.X, at.Y, 1, pixel/2, rl.White)
+}
+
+// door says how far it still is for him.
+func (h *hud) door(w *core.AuntWinter) {
+	if !w.Walks {
+		return
 	}
+	c := amber
+	if w.Held > 0 {
+		c = snowShade
+	}
+	h.timer(320, 254, float32(w.Walked)/float32(core.LatchWalks), c)
+	box(276, 250, 10, 14, ink)
+	box(278, 254, 6, 8, gold)
 }

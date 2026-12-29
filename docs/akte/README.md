@@ -28,7 +28,7 @@ Alles auf dem eigenen Branch, von frischem `origin/dev`. Aufgabe in `docs/aufgab
 | 2 Regeln | Sonnet, eigener Agent | `A brief O regeln` | seine Tests grün |
 | 3 Bilder | Haiku, eigener Agent, gleichzeitig mit 2 | `A brief O bilder` | `go test .` grün |
 | 4 Anzeige | Sonnet, eigener Agent, nach 2 und 3 | `A brief O anzeige` | Bögen aus `A shots` stimmen |
-| 5 Balance | Skript, Sonnet nur wenn nötig | `A fair`, dann `A fair tune` und `A power`. Welche Zahlen man ohne Rückfrage ändern darf, steht in `/mnt/project-files/akte/ZAHLEN.md` | alles PASS, erst nach Schritt 2 gemessen |
+| 5 Balance | Skript, Sonnet nur wenn nötig | `A fair`, `go test ./core -run 'NormalIsFair/^(<gebiet>)$' -search -v` (mindestens 80 % und 60 %), dann `A fair tune` und `A power`. Welche Zahlen man ohne Rückfrage ändern darf, steht in `/mnt/project-files/akte/ZAHLEN.md` | alles PASS, erst nach Schritt 2 gemessen |
 | 6 Wortlaut | Skript | `A words O <Welt oder Gebiet>` | „every line is from the text file“ |
 | 7 Abnahme | Opus, eigener Agent | `A brief O abnahme` | keine offenen Punkte |
 | 8 Prüfen | Skript | `A check` | „all good“ |
