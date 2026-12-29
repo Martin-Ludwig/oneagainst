@@ -75,7 +75,7 @@ var smoothAreas = []Area{
 			{"push", pushIn(3)},
 			{"drifted", onlyRoad("Choose Push Past at every fork")},
 			{"perfects", perfectsInARow(9)},
-			{"healthy", winHealthy(93)},
+			{"healthy", winHealthy(70)},
 		}},
 }
 

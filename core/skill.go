@@ -237,7 +237,17 @@ func (s *Skill) Loads() time.Duration {
 }
 
 // Rests is how long the cooldown of s takes the player.
-func (s *Skill) Rests() time.Duration { return paced(s.Cooldown, heroPace) }
+func (s *Skill) Rests() time.Duration { return s.rests(heroPace) }
+
+// rests is the cooldown at a pace. A healing skill of the player is ready sooner than the pace
+// says: one that comes once in five fights is no help in any of them.
+func (s *Skill) rests(pace int) time.Duration {
+	d := paced(s.Cooldown, pace)
+	if s.Slot == Heal && pace != 0 {
+		d = d * healRests / 100
+	}
+	return d
+}
 
 // Instant reports whether s works at once, while the own bar goes on charging.
 func (s *Skill) Instant() bool {
@@ -399,7 +409,7 @@ func (c *Chain) close() {
 }
 
 // Rest is how long the cooldown of the skill takes.
-func (c *Chain) Rest() time.Duration { return paced(c.Skill.Cooldown, c.pace) }
+func (c *Chain) Rest() time.Duration { return c.Skill.rests(c.pace) }
 
 // advance lets time pass. An open combo does not run out while its next move
 // is charging.

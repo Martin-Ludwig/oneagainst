@@ -146,8 +146,13 @@ func winWithin(d time.Duration) Goal {
 	return Goal{"Win within " + limit, func(r *Run) bool { return r.won() && r.Time <= d }, noStatus}
 }
 
-func winWithoutHealing() Goal {
-	return Goal{"Win without a healing skill", func(r *Run) bool { return r.won() && r.Hero.Deeds.Heals == 0 }, noStatus}
+// winWithHeals leaves some healing, because hardly anybody wins without any on Normal.
+func winWithHeals(n int) Goal {
+	text := fmt.Sprintf("Win with at most %d heals", n)
+	if n == 1 {
+		text = "Win with at most 1 heal"
+	}
+	return Goal{text, func(r *Run) bool { return r.won() && r.Hero.Deeds.Heals <= n }, noStatus}
 }
 
 func winWithSet(id string) Goal {

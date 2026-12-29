@@ -150,7 +150,7 @@ var yesterdayAreas = []Area{
 			{"excuses", putToSleep(2)},
 			{"drifted", onlyRoad("Take only the shady way")},
 			{"perfects", perfectsInARow(9)},
-			{"healthy", winHealthy(97)},
+			{"healthy", winHealthy(70)},
 		}},
 	{Set: setByID("noon"), After: "lane", Quest: "supper_ready", Forks: yesterdayForks("Dry Sand", "Wet Sand", "Riva: Parcels wash up where it's wet.", 2, 6, 9),
 		Supplies: 9, Stages: 10, Gold: 38, Opening: noonOpening, Guests: []EnemyKind{freshPie, fallingDrip, loopingBall}, Words: []string{
@@ -167,7 +167,7 @@ var yesterdayAreas = []Area{
 			{"boss", beatBoss("Quarry Prince")},
 			{"wave", loseTowers(2)},
 			{"perfects", perfectsInARow(9)},
-			{"noheal", winWithoutHealing()},
+			{"noheal", winWithHeals(3)},
 			{"time", winWithin(time.Minute)},
 		}},
 	{Set: setByID("supper"), After: "noon", Quest: "august_hat", Forks: yesterdayForks("Garden", "Kitchen", "Emil: The best parcels are always in the kitchen.", 4, 7, 8),
@@ -185,7 +185,7 @@ var yesterdayAreas = []Area{
 			{"glasses", Goal{"Let every glass stand", func(r *Run) bool { return r.Hero.Deeds.Glasses > 0 }, noStatus}},
 			{"drifted", onlyRoad("Take only the kitchen way")},
 			{"perfects", perfectsInARow(11)},
-			{"healthy", winHealthy(95)},
+			{"healthy", winHealthy(70)},
 		}},
 }
 
@@ -209,7 +209,7 @@ var lastCollection = Area{
 	Challenges: []Challenge{
 		{bossKey, Goal{textRing, func(r *Run) bool { return r.Hero.Deeds.Rang }, noStatus}},
 		{"dry", Goal{"Dry his trail 3 times", func(r *Run) bool { return r.Hero.Deeds.Dried >= 3 }, noStatus}},
-		{"noheal", winWithoutHealing()},
+		{"noheal", winWithHeals(1)},
 		{"time", winWithin(40 * time.Second)},
 	},
 }

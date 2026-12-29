@@ -4,8 +4,8 @@ import "slices"
 
 // Both difficulties have the same foes, skills and rewards. The big moves of the foes are
 // heavy: they do much more damage unless the hero finishes a move perfectly while one
-// loads. That parries it, and then little is left of it. On Easy they are only a little
-// heavy, on Normal nobody gets through without parrying, and all foes hit harder as well.
+// loads. That parries it: little is left of it, and the hero heals a little. On Easy they are
+// only a little heavy, on Normal one feels every one of them, and all foes hit harder as well.
 // So the game asks the player to watch the foe, and never to hit it for longer.
 const (
 	Easy   = "easy"
@@ -61,6 +61,7 @@ func (f *Fighter) parry(foe *Fighter) bool {
 		return false
 	}
 	foe.Parried = true
+	f.change(Hit{HP: parryHeals, Tick: true})
 	return true
 }
 
@@ -75,13 +76,17 @@ func (f *Fighter) force(m *Move) float64 {
 	return float64(100+f.Weight) / 100
 }
 
-// teachParry says once how to parry, when there is something to parry for the first time.
+// teachParry says how to parry when there is something to parry for the first time, and once
+// more in a trip after a lost one.
 func (r *Run) teachParry() {
 	p := &r.game.Profile
-	if r.Intro > 0 || !r.Hero.MayParry(&r.Enemy.Fighter) || p.has(parryKey) {
+	again := p.has(parryKey)
+	if r.Intro > 0 || !r.Hero.MayParry(&r.Enemy.Fighter) || r.taught || again && p.LostInARow == 0 {
 		return
 	}
-	p.Seen = append(p.Seen, parryKey)
+	if r.taught = true; !again {
+		p.Seen = append(p.Seen, parryKey)
+	}
 	r.say(textParry)
 }
 

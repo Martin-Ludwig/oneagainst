@@ -27,15 +27,18 @@ type bot struct {
 	knows   bool              // how the finale in the opera ends
 	drifts  bool              // takes the drifted roads
 
-	level   string // the difficulty, Easy if empty
-	parries int    // percent of the heavy moves that it tries to parry
-	lazy    bool   // presses what is ready and never looks at the foe
-	idles   bool   // presses nothing at all
-	grows   bool   // tries out what it finds, see tries
+	level   string        // the difficulty, Easy if empty
+	parries int           // percent of the heavy moves that it tries to parry
+	lazy    bool          // presses what is ready and never looks at the foe
+	idles   bool          // presses nothing at all
+	grows   bool          // tries out what it finds, see tries
+	muddles int           // percent of its choices that are just something ready, not the best
+	looks   time.Duration // how often it looks for something to press, all the time if 0
 
 	idle, seen time.Duration
 	loads      *Move         // in its bar, as it saw it last
 	loaded     time.Duration // and how far that was
+	glance     time.Duration // since it last looked
 	plans      bool          // to finish the running move early
 	keeps      bool          // the called skill
 	rng        *rand.Rand
@@ -220,6 +223,7 @@ func (b *bot) reserve(f *Fighter) int {
 // next picks a skill that fills the bar, 0 if the basic attack should go on.
 func (b *bot) next(f, foe *Fighter) int {
 	best, top := 0, 0.0
+	muddled := b.muddles > 0 && b.rng.IntN(100) < b.muddles
 	for i, c := range f.Chains {
 		total, energy, takes := b.value(f, foe, i)
 		if c.Skill.Instant() || f.Energy+energy < 0 || i > 0 && !f.CanPress(i) {
@@ -228,7 +232,11 @@ func (b *bot) next(f, foe *Fighter) int {
 		if energy < 0 && c.Skill.Slot != Heal && f.Energy+energy < b.reserve(f) {
 			continue
 		}
-		if v := total / takes.Seconds(); v > top {
+		v := total / takes.Seconds()
+		if muddled && i > 0 {
+			v = 1 + 1000*b.rng.Float64()
+		}
+		if v > top {
 			best, top = i, v
 		}
 	}
@@ -280,7 +288,9 @@ func (b *bot) play(f, foe *Fighter, dt time.Duration) Input {
 			}
 		}
 	}
-	if i := b.instant(f, foe); i >= 0 {
+	if b.glance += dt; b.glance < b.looks {
+	} else if i := b.instant(f, foe); i >= 0 {
+		b.glance = 0
 		return Input{Key: Key(f.Place(i) + 1)}
 	}
 	if f.Bar.Move != b.loads || f.Bar.Charged < b.loaded { // a new move
@@ -402,6 +412,10 @@ var bots = []bot{
 	{name: "average", parries: 60, reaction: 200 * time.Millisecond, early: 30, answers: true, heeds: 75, notices: 800 * time.Millisecond},
 	{name: "good", parries: 90, reaction: 100 * time.Millisecond, early: 80, answers: true, heeds: 95, notices: 400 * time.Millisecond},
 }
+
+// casual is a real player on a phone: slow to see things, often late, and with an eye on the
+// fight instead of the numbers. Normal has to be fair for them, see TestNormalIsFair.
+var casual = bot{name: "casual", parries: 25, reaction: 600 * time.Millisecond, early: 20, answers: true, heeds: 50, notices: 1200 * time.Millisecond, muddles: 60, looks: 1200 * time.Millisecond}
 
 // The areas must be winnable with the skills everyone starts out with, the
 // first one by anybody, and a boss should take a while.

@@ -146,10 +146,10 @@ func TestRushRules(t *testing.T) {
 	if r = fight(); !r.Hero.Chains[2].Rests || r.Hero.CanPress(2) || r.Hero.Chains[1].Rests || r.Twist.Text == "" {
 		t.Error("the skill used most does not rest")
 	}
-	r.Enemy.MaxHP, r.Enemy.HP = 300, 150
+	r.Enemy.MaxHP, r.Enemy.HP = 300, 220
 	g.Update(Input{}, frame)
 	if r.Hero.Chains[2].Rests {
-		t.Error("it still rests at half HP")
+		t.Error("it still rests at 75 % HP")
 	}
 	if r = fight(); r.Hero.Chains[2].Rests {
 		t.Error("it rests for a second fight")

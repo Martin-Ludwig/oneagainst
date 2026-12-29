@@ -112,7 +112,7 @@ var sugarAreas = []Area{
 			{"refuse", counted(refusedKey, 10, "Turn down 10 compliments")},
 			{"drifted", onlyRoad("Always take the Shouting Side")},
 			{"perfects", perfectsInARow(9)},
-			{"healthy", winHealthy(90)},
+			{"healthy", winHealthy(70)},
 		}},
 	{Set: setByID("bakery"), Trick: newCompliments, After: "avenue",
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Past the Shelves", "Past the Ovens"}, Line: "Baker: The ovens are quicker, but they're hot, and so are the cooks."},
@@ -127,7 +127,7 @@ var sugarAreas = []Area{
 		}, Challenges: []Challenge{
 			{bossKey, beatBoss("The Seventh Layer")},
 			{"praise", counted(praisedKey, 5, "Win 5 fights while praised")},
-			{"noheal", winWithoutHealing()},
+			{"noheal", winWithHeals(3)},
 			{"perfects", perfectsInARow(9)},
 			{"time", winWithin(75 * time.Second)},
 		}},

@@ -149,7 +149,7 @@ var evenAreas = []Area{
 			{"nods", switchInTime(3)},
 			{"drifted", onlyRoad("Take only the overgrown way")},
 			{"perfects", perfectsInARow(9)},
-			{"healthy", winHealthy(94)},
+			{"healthy", winHealthy(70)},
 		}},
 	{Set: setByID("hedge"), After: "plot", Quest: "tidy_garden", Forks: evenForks([]int{3, 6, 9}, "Front Doors", "Back Doors", "Doorbell: Good parcels go to the back door, it is quieter there."),
 		Supplies: 9, Stages: 10, Gold: 38, Guests: []EnemyKind{streetMonkey, streetClipper}, Hails: []string{
@@ -168,7 +168,7 @@ var evenAreas = []Area{
 		}, Challenges: []Challenge{
 			{"boss", beatBoss("Twins Next Door")},
 			{"sleeve", breakSleeves(3)},
-			{"noheal", winWithoutHealing()},
+			{"noheal", winWithHeals(3)},
 			{"perfects", perfectsInARow(9)},
 			{"time", winWithin(70 * time.Second)},
 		}},
@@ -190,7 +190,7 @@ var evenAreas = []Area{
 			{"no", voteNo(3)},
 			{"drifted", onlyRoad("Take only the balcony way")},
 			{"perfects", perfectsInARow(11)},
-			{"healthy", winHealthy(90)},
+			{"healthy", winHealthy(70)},
 		}},
 }
 
@@ -227,7 +227,7 @@ var secondGate = Area{
 	Challenges: []Challenge{
 		{bossKey, beatBoss("Nod")},
 		{"no_thanks", Goal{"Surprise the Nod", func(r *Run) bool { return r.Hero.Deeds.Refused }, noStatus}},
-		{"noheal", winWithoutHealing()},
+		{"noheal", winWithHeals(1)},
 		{"time", winWithin(20 * time.Second)},
 	},
 }

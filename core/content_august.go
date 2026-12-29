@@ -114,7 +114,7 @@ var augustAreas = []Area{
 		{"boss", beatBoss("Sir Shovel")},
 		{"drifted", onlyDrifted()},
 		{"perfects", perfectsInARow(8)},
-		{"healthy", winHealthy(75)},
+		{"healthy", winHealthy(70)},
 		{"time", winWithin(80 * time.Second)},
 	}},
 	{Set: setByID("noses"), After: "doors", Quest: "nose", Forks: snowForks("Emil: That drift over there smells of lunch.", 2, 6, 9), Supplies: 9, Stages: 10, Gold: 30, Opening: nosesOpening, Guests: []EnemyKind{
@@ -132,7 +132,7 @@ var augustAreas = []Area{
 		{"boss", beatBoss("Nose Dealer")},
 		{"hungry", Goal{"Stop 2 bites of the Nose Dealer", func(r *Run) bool { return r.Hero.Deeds.Bites >= 2 }, noStatus}},
 		{"unhurt", unhurtFight()},
-		{"noheal", winWithoutHealing()},
+		{"noheal", winWithHeals(3)},
 		{"stops", stopBigMoves(3)},
 	}},
 	{Set: setByID("july"), After: "noses", Quest: "footprints", Forks: snowForks("Emil: Sorry, a parcel got lost in the deep snow.", 4, 6, 8), Supplies: 9, Stages: 10, Gold: 30, Opening: julyOpening, Guests: []EnemyKind{
@@ -169,7 +169,7 @@ var firstOfAugust = Area{
 		{bossKey, Goal{"Shut the lid", (*Run).won, noStatus}},
 		{"scarf", winBeforeScarf()},
 		{"lid", shutWithin(8 * time.Second)},
-		{"noheal", winWithoutHealing()},
+		{"noheal", winWithHeals(1)},
 		{"time", winWithin(35 * time.Second)},
 	},
 }
