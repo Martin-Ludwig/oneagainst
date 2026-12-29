@@ -310,8 +310,11 @@ func (h *hud) corners(a core.Rect) {
 var keyNames = [...]string{core.KeyL: "L", core.KeyX: "X", core.KeyY: "Y", core.KeyR: "R", core.KeyA: "A"}
 
 // key draws a button of the handheld around x, y: a round one, or a flat one like
-// Start and the two on the shoulders.
+// Start and the two on the shoulders. The build for the RG 35 has pictures of them.
 func (h *hud) key(name string, x, y float32) {
+	if padKey(name, x, y) {
+		return
+	}
 	if len(name) > 1 || name == "L" || name == "R" {
 		w := max(textWidth(name, 2)+8, 22)
 		box(x-w/2-2, y-11, w+4, 22, ink)
@@ -347,7 +350,7 @@ func (h *hud) keySigns(l core.ButtonList) {
 			name = "A"
 		}
 		if name != "" && !b.Disabled {
-			h.key(name, float32(b.Area.X+b.Area.W)-18, float32(b.Area.Y)+20)
+			h.key(name, float32(b.Area.X+b.Area.W)-keyInset, float32(b.Area.Y)+20)
 		}
 	}
 }
