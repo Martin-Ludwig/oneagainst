@@ -188,7 +188,11 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 		edge = 70
 	}
 	if r.LevelUp > 0 {
-		h.text("Level "+strconv.Itoa(r.Level), heroX, 84, 3, 0.5, with(rl.White, float32(r.LevelUp)/float32(400*time.Millisecond)))
+		y := float32(84)
+		if r.Twist.Shown() && textWidth(r.Twist.Text, 2) > 302-edge { // that has two lines
+			y = 108
+		}
+		h.text("Level "+strconv.Itoa(r.Level), heroX, y, 3, 0.5, with(rl.White, float32(r.LevelUp)/float32(400*time.Millisecond)))
 	}
 	if e := &r.Enemy; e.Late && e.Since < morningShown && !r.Fleeing() {
 		h.text(core.TextMorning, heroX, 54, 3*pop(e.Since), 0.5, with(gold, 4*(1-float32(e.Since)/float32(morningShown))))

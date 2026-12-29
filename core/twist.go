@@ -23,10 +23,20 @@ import (
 type Twist struct {
 	Text string
 	Age  time.Duration
+	then string // what is said once this was read
 }
 
 // say shows the text of a twist.
 func (r *Run) say(text string) { r.Twist = Twist{Text: text} }
+
+// sayNext is say for what can wait until something said in this moment was read.
+func (r *Run) sayNext(text string) {
+	if t := &r.Twist; t.Shown() && t.Age == 0 {
+		t.then = text
+	} else {
+		r.say(text)
+	}
+}
 
 // Shown reports whether the text is still to be read.
 func (t Twist) Shown() bool { return t.Text != "" && t.Age < TwistShown }
