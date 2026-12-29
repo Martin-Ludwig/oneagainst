@@ -61,7 +61,7 @@ var (
 )
 
 var carriageAreas = []Area{
-	{Set: setByID("carfour"), After: "bottleneck", Rank: 35,
+	{Set: setByID("carfour"), After: "bottleneck", Rank: 35, Trick: newPassengers, Also: []func() Trick{newKnot},
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Aisle", "Luggage Rack"}, Line: "On his card: The aisle, please. The luggage rack bites."},
 		Supplies: 9, Stages: 10, Gold: 45, Guests: []EnemyKind{carfourSlipper, carfourOwl}, Words: []string{
 			"The Door: Please don't come through here. I squeak.",
@@ -78,7 +78,7 @@ var carriageAreas = []Area{
 			{"perfects", perfectsInARow(9)},
 			{"healthy", winHealthy(70)},
 		}},
-	{Set: setByID("carnine"), Quest: "let_them_sleep", After: "carfour",
+	{Set: setByID("carnine"), Quest: "let_them_sleep", After: "carfour", Trick: newPassengers, Also: []func() Trick{newKnot},
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Sleepers' Side", "Talkers' Side"}, Line: "On his card: Left for sleepers. On the right they talk."},
 		Supplies: 9, Stages: 10, Gold: 46, Guests: []EnemyKind{carnineTrolley, carnineMask, carnineCuckoo}, Words: []string{
 			"On his card: You two are the loudest people I've ever had on this train.",
@@ -274,14 +274,15 @@ var carriageAct = Act{
 	Rare:   []string{"carfour_rack", "carnine_express"},
 	Nights: carriageNights,
 	Bosses: map[string]Master{
-		"carfour": {Moves: squeakyDoorSkills},
-		"carnine": {Moves: conductorSkills},
+		"carfour": {Moves: squeakyDoorSkills, Trick: newSqueakyDoor},
+		"carnine": {Moves: conductorSkills, Trick: newConductor},
 	},
-	Finds:    carriageFinds,
-	Visits:   carriageVisits,
-	Voices:   []string{"Tau", "The Door", "On his card"},
-	Evenings: carriageEvenings,
-	Mornings: carriageMornings,
+	Finds:     carriageFinds,
+	Visits:    carriageVisits,
+	Voices:    []string{"Tau", "The Door", "On his card"},
+	Souvenirs: []Souvenir{{"timetable", carriageEnding.Key}},
+	Evenings:  carriageEvenings,
+	Mornings:  carriageMornings,
 	Gossip: []Hearsay{
 		{"carnine", []string{"Lookout: A train went by last night. I saw it, but I couldn't hear it, so I counted it twice."}},
 	},

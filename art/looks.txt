@@ -32,3 +32,5 @@ spider           a leg passes
 troll            slash
 wick             draw, slash
 windup           draw, final
+carriage_dark_train       the two look along the train that stands there without a light
+carriage_hand_on_mouth    the two look to where Aunt Winter counts, and Riva tells him to listen
