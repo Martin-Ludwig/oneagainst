@@ -55,6 +55,7 @@ type display struct {
 	him, her   string // animations that Tau and Riva keep up meanwhile, like "sit"
 	draw       func(h *hud, view *scene)
 	below      func(h *hud)
+	costume    string // the picture that all four buttons show instead of their own
 	peace      bool
 	bare       bool // no flowers either, the HP do not matter any more
 }

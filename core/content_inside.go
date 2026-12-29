@@ -91,13 +91,13 @@ var housekeeperSkills = []*Skill{
 
 // Those who were here before as well, each as strong as it fits the place.
 var (
-	carpetSlipper     = kindOf("corridor", "slipper").strong(20)
-	carpetToast       = kindOf("fire", "toast").strong(20)
-	costumesCosy      = kindOf("carpet", "tea_cosy").strong(21)
-	costumesPatchwork = kindOf("neon", "patchwork").strong(21)
-	porchBottle       = kindOf("carpet", "water_bottle").strong(19)
-	porchDraught      = kindOf("corridor", "draught").strong(19)
-	porchHare         = kindOf("frost", "snowhare").strong(19)
+	carpetSlipper     = kindOf("corridor", "slipper").strong(17)
+	carpetToast       = kindOf("fire", "toast").strong(17)
+	costumesCosy      = kindOf("carpet", "tea_cosy").strong(17)
+	costumesPatchwork = kindOf("neon", "patchwork").strong(17)
+	porchBottle       = kindOf("carpet", "water_bottle").strong(17)
+	porchDraught      = kindOf("corridor", "draught").strong(17)
+	porchHare         = kindOf("frost", "snowhare").strong(17)
 )
 
 // insideCarpetOpening comes before the first trip there.
@@ -131,7 +131,7 @@ var insideAreas = []Area{
 			{"sunday", counted(sundayKey, 1, "Win a fight under three blankets")},
 			{"drifted", onlyRoad("Always take the Warmer Way")},
 			{"perfects", perfectsInARow(9)},
-			{"healthy", winHealthy(70)},
+			{"noheal", winWithHeals(3)},
 		}},
 	{Set: setByID("costumes"), Midway: Midway{After: 7, Scene: insideNotYet}, Opening: insideCostumesOpening, After: "carpet",
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"The Coats", "The Costumes"}, Line: "Riva: The coats are this way. The costumes are that way."},
@@ -163,7 +163,7 @@ var insideAreas = []Area{
 			{"throw", counted(thrownKey, 20, "Throw 20 blankets on foes")},
 			{"drifted", onlyRoad("Always take the way past the umbrellas")},
 			{"perfects", perfectsInARow(11)},
-			{"healthy", winHealthy(70)},
+			{"noheal", winWithHeals(3)},
 		}},
 }
 
@@ -231,13 +231,13 @@ var insideNights = map[string][]Night{
 
 // insideTale holds nothing up.
 var insideTale = Tale{
-	{"ring_the_tram", "Fenna", "Could you throw off some blankets? I can't see the carpet, and I'm supposed to drive on it.", countUp(thrownKey, 10, "carpet", "Throw off 10 blankets", "blankets"), Reward{Gold: 680, Supplies: 6},
+	{"ring_the_tram", "Fenna", "Could you throw off some blankets? I can't see the carpet.", countUp(thrownKey, 10, "carpet", "Throw off 10 blankets", "blankets"), Reward{Gold: 680, Supplies: 6},
 		[]string{"Fenna: They even put one over my bell. If you throw off ten, I can ring it again."},
 		[]string{"Fenna: I rang it, and somebody said shh. I've missed that so much."}},
-	{"walk_together", "Costume 212", "Could you show me how two people walk together? I've only ever hung next to someone.", countUp(knotKey, 5, "costumes", "Land 5 moves together", "moves"), Reward{Gold: 700, Supplies: 6},
+	{"walk_together", "Costume 212", "Could you show me how two people walk together?", countUp(knotKey, 5, "costumes", "Land 5 moves together", "moves"), Reward{Gold: 700, Supplies: 6},
 		[]string{"Costume 212: I've got no one inside, so I fall over. When you two hit together, I can see how it's done."},
 		[]string{"Costume 212: I went to the door and back all by myself. Then I went again, because it was nice."}},
-	{"wet_porch", "Madame Hush", "Would you move those people off the porch? They drip, and I am trying to sleep.", beatFoes(20, "porch"), Reward{Gold: 720, Supplies: 6},
+	{"wet_porch", "Madame Hush", "Would you move those people off the porch? They drip.", beatFoes(20, "porch"), Reward{Gold: 720, Supplies: 6},
 		[]string{"Madame Hush: I am lying on the best pillow of my life. Twenty of them are wiping their feet beside it."},
 		[]string{"Madame Hush: I did not hear a thing. I dreamed that you were both very quiet, and it was true."}},
 }
@@ -472,9 +472,9 @@ var (
 var insideAct = Act{
 	World: insideWorld,
 	Gems: []Gem{
-		{Set: setByID("carpet"), Stone: "Charoite", Talk: "It swirls like a blanket in the wash. That's why it costs as much as the blanket.", Text: "%d Shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 2, To: bySelf}},
-		{Set: setByID("costumes"), Stone: "Cat's Eye", Talk: "Turn it, and the stripe looks the other way. It does that when I name the price, too.", Text: "%d damage", Effect: Effect{Do: doDamage, Amount: 3}},
-		{Set: setByID("porch"), Stone: "Snow Quartz", Talk: "It's as white as a window you've breathed on. You can have it for two breaths less.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
+		{Set: setByID("carpet"), Stone: "Charoite", Talk: "It swirls like a blanket in the wash.", Text: "%d Shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 2, To: bySelf}},
+		{Set: setByID("costumes"), Stone: "Cat's Eye", Talk: "Turn it, and the stripe looks away.", Text: "%d damage", Effect: Effect{Do: doDamage, Amount: 3}},
+		{Set: setByID("porch"), Stone: "Snow Quartz", Talk: "It's as white as breath on a window.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
 	},
 	Tins: map[string]string{
 		"carpet":   "This is for her. She never sits down to eat.",

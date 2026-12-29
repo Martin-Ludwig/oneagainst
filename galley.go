@@ -21,6 +21,7 @@ var galleyLight = map[string]rl.Color{
 	"pancakes": rl.White, "breakfast": rl.White, "promise": rl.White, "basket": rl.White, "basket_two": rl.White,
 	"blanket": {R: 209, G: 204, B: 240, A: 255}, "doze": {R: 209, G: 204, B: 240, A: 255},
 	"served": rl.White, "hatchlight": rl.White,
+	"stove_smith": rl.White, "stove_trader": rl.White, "stove_anvil": rl.White, "stove_dog": rl.White,
 	"beam": {R: 184, G: 184, B: 235, A: 255}, "quarrel": {R: 163, G: 176, B: 245, A: 255},
 }
 

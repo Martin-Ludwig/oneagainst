@@ -64,6 +64,9 @@ func (p *Profile) evening() Slide {
 		picture = "together"
 	default:
 		picture = w.Table
+		if p.Aboard() {
+			picture = p.byTheStove()
+		}
 	}
 	return Slide{Key: picture, Lines: e.Lines}
 }
@@ -155,4 +158,20 @@ func (p *Profile) ended(won bool) {
 	p.Defeats++
 	p.LostInARow++
 	p.Day.Trips = max(p.Day.Trips, TripsPerDay) // home, and to bed
+}
+
+// Stove are the pictures of the galley with somebody asleep in the only warm place.
+var Stove = [...]string{"stove_smith", "stove_trader", "stove_anvil", "stove_dog"}
+
+// byTheStove is the one with whoever the player gave that place to, until the dog comes.
+func (p *Profile) byTheStove() string {
+	switch who := p.Answered(warmPlace); {
+	case p.beaten("halfopen"):
+		return Stove[3]
+	case who == "trader":
+		return Stove[1]
+	case who == "the anvil":
+		return Stove[2]
+	}
+	return Stove[0]
 }

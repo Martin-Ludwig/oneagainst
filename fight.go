@@ -25,6 +25,9 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	view.waiting, view.leaves = r.Waiting(), r.Leaves
 	view.still, view.nap = r.Paused, r.Enemy.Asleep > 0 || r.Enemy.Dozes > 0 || r.Hall != nil && r.Hall.Tired
 	view.freed = g.Profile.Beaten(r.Area.Set)
+	if later := view.here.later; later != "" {
+		view.freed = g.Profile.Passed(later)
+	}
 	view.form, view.pose = formOf(r), poseOf(r)
 	view.boss, view.fight = r.Enemy.Boss, r.Stage
 	view.nodder, view.voting = r.Enemy.Nodder, r.Enemy.Voting()
@@ -63,6 +66,7 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 		progress = view.morning
 	}
 	h.peace = slices.ContainsFunc(signsOf(r), func(s display) bool { return s.peace })
+	costume := ""
 	view.far, view.keeps, view.bare = "", [2]string{}, false
 	if r.ShipDone() {
 		view.far = strconv.Itoa(core.PartsOfShip)
@@ -71,7 +75,7 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 		if s.far != "" {
 			view.far = s.far
 		}
-		view.bare = view.bare || s.bare
+		view.bare, costume = view.bare || s.bare, cmp.Or(s.costume, costume)
 		view.keeps = [2]string{cmp.Or(s.him, view.keeps[0]), cmp.Or(s.her, view.keeps[1])}
 	}
 	view.floor = func() {
@@ -375,7 +379,9 @@ func (h *hud) duel(view *scene, hero, foe *core.Fighter, overtime int, names boo
 	}
 	h.clock(hero, foe)
 	for i := 1; i < len(hero.Chains); i++ {
-		h.skill(hero, foe, i, names)
+		h.costume = costume
+		h.skill(hero, foe, i, names && costume == "")
+		h.costume = ""
 	}
 }
 

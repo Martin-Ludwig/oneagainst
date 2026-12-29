@@ -28,6 +28,7 @@ type scenery struct {
 	nears  bool           // what one walks to gets nearer after every three fights, <layers>2_far and 3_far
 	twice  bool           // the ground looks different from the second trip on, <layers>_two_ground
 	freed  bool           // there is a second sky for the time after it was won, <layers>_home_far
+	later  string         // what brings that sky instead: the key of another area or of a scene
 	flower string         // stands for the life of a foe
 	petals [2]rl.Color    // that fall from it
 	bloom  rl.Color       // the light around it

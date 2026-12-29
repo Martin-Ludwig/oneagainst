@@ -308,5 +308,12 @@ func (s *Shop) Update(in Input, _ time.Duration) {
 	}
 }
 
+// Aboard reports whether the village is locked and its people live in the galley. Everything
+// that one can do there goes on as ever.
+func (p *Profile) Aboard() bool { return p.has(insideArrival.Key) && !p.has(openAgain) }
+
+// openAgain is the scene after which they can go home.
+const openAgain = "the_other_half"
+
 // Village is the one whose people the player talks to.
 func (g *Game) Village() *Spot { return village() }

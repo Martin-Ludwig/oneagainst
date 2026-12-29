@@ -10,11 +10,17 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
+// galleyTown is the village as long as its people live on board.
+const galleyTown = "village_aboard"
+
 // villageBack is the village itself, as bright as dim says. The people stand below
 // its picture in the same file.
-func (h *hud) villageBack(s *core.Spot, view *scene, dim float32) {
+func (h *hud) villageBack(p *core.Profile, s *core.Spot, view *scene, dim float32) {
 	view.now += time.Duration(rl.GetFrameTime() * float32(time.Second))
-	name := townOf(s)
+	name, aboard := townOf(s), p.Aboard()
+	if aboard {
+		name = galleyTown
+	}
 	t, ok := h.still(name)
 	if !ok {
 		view.drawMenu(0.3*dim, nil)
@@ -25,8 +31,13 @@ func (h *hud) villageBack(s *core.Spot, view *scene, dim float32) {
 	}
 	rl.DrawTexturePro(t, rl.Rectangle{Width: screenWidth / pixel, Height: screenHeight / pixel}, rl.Rectangle{Width: screenWidth, Height: screenHeight}, rl.Vector2{}, 0, rl.White)
 	now := float32(view.now.Seconds())
-	h.shine(584, 270, 150, 120, with(rl.Color{R: 255, G: 140, B: 60, A: 255}, 0.25+0.2*pulse(1.7)*pulse(0.6)))
-	for k := range 7 { // sparks out of the furnace
+	sparks := 7 // out of the furnace
+	if aboard {
+		sparks = 0
+	} else {
+		h.shine(584, 270, 150, 120, with(rl.Color{R: 255, G: 140, B: 60, A: 255}, 0.25+0.2*pulse(1.7)*pulse(0.6)))
+	}
+	for k := range sparks {
 		age := mod(now*0.5+float32(k)/7, 1)
 		x, y := 584+14*float32(k%3-1)-26*age, 262-90*age
 		box(round(x/2)*2, round(y/2)*2, 2, 2, with(gold, 1-age))
@@ -56,10 +67,13 @@ func (h *hud) person(t rl.Texture2D, i int, x float32, now time.Duration) {
 
 // village shows the place with a sign for everybody one can go to.
 func (h *hud) village(g *core.Game, v *core.Village, view *scene) {
-	h.villageBack(v.Spot, view, 1)
+	h.villageBack(&g.Profile, v.Spot, view, 1)
 	rl.DrawRectangleGradientV(0, 0, screenWidth, 110, with(ink, 0.8), with(ink, 0))
 	h.leave(0.9)
 	name, room := v.Spot.Title(), h.explained(g.Profile)-94
+	if g.Profile.Aboard() {
+		name = core.TextAboard
+	}
 	if textWidth(name, 4) > room { // a rich player
 		h.text(name, 84, 28, 3, 0, ivory)
 	} else {
@@ -135,7 +149,7 @@ func (h *hud) good(good *core.Good, x, y float32) {
 
 // shop is what the trader sells.
 func (h *hud) shop(g *core.Game, s *core.Shop, view *scene) {
-	h.villageBack(g.Village(), view, 0.35)
+	h.villageBack(&g.Profile, g.Village(), view, 0.35)
 	h.leave(0.9)
 	h.text(core.TextTrader, 84, 24, 4, 0, ivory)
 	h.purse(g.Profile)
@@ -220,7 +234,7 @@ func (h *hud) trade(b core.Button, sign string, price int, usual bool) {
 // and then all four rows are lower.
 func (h *hud) quests(g *core.Game, b *core.QuestBoard, view *scene) {
 	if b.World == nil {
-		h.villageBack(g.Village(), view, 0.35)
+		h.villageBack(&g.Profile, g.Village(), view, 0.35)
 	} else {
 		h.townBack(b.World.HostTown(), view, 0.35)
 	}

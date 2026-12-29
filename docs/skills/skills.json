@@ -5938,8 +5938,8 @@
     {
      "id": "water_bottle",
      "name": "Hot Water Bottle",
-     "hp": 130,
-     "power": 20,
+     "hp": 125,
+     "power": 17,
      "pauseMs": 600,
      "skills": [
       "basic_blade",
@@ -5951,8 +5951,8 @@
     {
      "id": "tea_cosy",
      "name": "Tea Cosy",
-     "hp": 140,
-     "power": 20,
+     "hp": 125,
+     "power": 16,
      "pauseMs": 650,
      "skills": [
       "basic_jab",
@@ -5970,7 +5970,7 @@
     "id": "armchair",
     "name": "The Armchair",
     "hp": 340,
-    "power": 40,
+    "power": 35,
     "pauseMs": 450,
     "skills": [
      "basic_jab",
@@ -6010,7 +6010,7 @@
      "id": "coat_hanger",
      "name": "Coat Hanger",
      "hp": 115,
-     "power": 20,
+     "power": 17,
      "pauseMs": 500,
      "skills": [
       "basic_blade",
@@ -6023,7 +6023,7 @@
      "id": "costume",
      "name": "Costume 212",
      "hp": 125,
-     "power": 20,
+     "power": 17,
      "pauseMs": 550,
      "skills": [
       "basic_jab",
@@ -6041,7 +6041,7 @@
     "id": "tailors_doll",
     "name": "The Tailor's Doll",
     "hp": 340,
-    "power": 40,
+    "power": 35,
     "pauseMs": 450,
     "skills": [
      "basic_jab",
@@ -6080,8 +6080,8 @@
     {
      "id": "umbrella_stand",
      "name": "Umbrella Stand",
-     "hp": 135,
-     "power": 19,
+     "hp": 125,
+     "power": 16,
      "pauseMs": 650,
      "skills": [
       "basic_jab",
@@ -6100,7 +6100,7 @@
     "id": "sausage",
     "name": "Sausage",
     "hp": 320,
-    "power": 36,
+    "power": 34,
     "pauseMs": 450,
     "skills": [
      "basic_jab",
