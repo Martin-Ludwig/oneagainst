@@ -70,6 +70,7 @@ type Roam struct {
 	Spots        []RoamSpot
 	MaxHP        int
 	Outcome      Outcome
+	Tip          Advice // after a defeat
 	ShowsMap     bool
 	Burst        time.Duration // until the fight begins
 	ZoneAge      time.Duration // since the hero came into this area
@@ -709,7 +710,7 @@ func (r *Roam) over(run *Run) {
 	if fire == nil {
 		p := &r.game.Profile
 		p.Defeats++
-		p.Acres.Trip, r.Outcome = nil, Lost
+		p.Acres.Trip, r.Outcome, r.Tip = nil, Lost, r.game.advise()
 		return
 	}
 	r.Done, r.HP = append(r.Done, fire.At), r.MaxHP

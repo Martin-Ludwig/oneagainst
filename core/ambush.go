@@ -82,6 +82,7 @@ type Siege struct {
 	Gold    int
 	XP      int
 	RankUp  string
+	Tip     Advice        // after a defeat
 	Rally   time.Duration // since all struck at once
 	Trial   bool          // among the prototypes, nothing of it is kept
 	Age     time.Duration // of the phase
@@ -446,9 +447,12 @@ func (s *Siege) over(r *Run) {
 		s.back()
 		return
 	}
-	s.Gold, s.XP, s.RankUp, s.First = 0, 0, "", false
+	s.Gold, s.XP, s.RankUp, s.First, s.Tip = 0, 0, "", false, Advice{}
 	if !s.Trial {
 		s.pay()
+	}
+	if s.Outcome == Lost {
+		s.Tip = s.game.advise()
 	}
 	s.turn(Dusk)
 	s.game.Screen = s
