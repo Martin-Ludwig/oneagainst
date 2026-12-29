@@ -130,6 +130,7 @@ Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, e
 | 112 | Normal fairer machen: Stärke der Gegner, Abklingzeit der Heil-Skills, Parieren, Boss Rush, Ambush Survival, Zahlen der Herausforderungen und Erfolge (`core/difficulty.go`, `core/challenge.go`, `core/rush.go`, `core/ambush.go`, Zahlen in `core/content*.go`, Simulation in `core/balance_test.go`) | Projekt, `claude/project-thread-ynjop6` | belegt 29.12.2026 |
 | 113 | Kurze Übergänge zwischen den Bildschirmen: Flug zu den Sternen, Beginn eines Kampfs, sonst eine kurze Blende (neu: `passage.go`; Haken in `main.go`) | Projekt, `claude/project-thread-71j10q` | fertig 29.12.2026, 0.101.0 |
 | 117 | Zeichen für Währungen im Stil der Spielbilder, ein Bildschirm, der sie erklärt, Rang und Tageszeit oben auf der Karte, eigenes Zeichen für die Herausforderungen eines Gebiets (`art/ui.py`, `draw.go`, `map.go`, `goals.go`, `guide.go`, `village.go`, neu: `core/purse.go`, `purse.go`; je ein Knopf in `core/village.go` und `core/quest.go`) | Projekt, `claude/project-thread-43op6g` | belegt 29.12.2026 |
+| 118 | Blickrichtungen: Vor dem ersten Kampf schauen Tau und Riva den Gegner an, der spricht (`core/shake.go`), Bilder `quarrel`, `coat`, `whom`, `stove`, `helmet`, `plug` gedreht, Gesicht und Blasen von Admiral Puddle (`art/puddle.py`) | Projekt, `claude/project-thread-k16xfa` | fertig 29.12.2026, 0.102.1 |
 
 Höchstens zwei Gebiete gleichzeitig. Aufgabe 1 zuerst, denn jedes weitere Gebiet macht den Start sonst schwerer.
 
