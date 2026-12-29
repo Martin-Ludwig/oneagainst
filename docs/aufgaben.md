@@ -134,6 +134,7 @@ Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, e
 | 117 | Zeichen für Währungen im Stil der Spielbilder, ein Bildschirm, der sie erklärt, Rang und Tageszeit oben auf der Karte, eigenes Zeichen für die Herausforderungen eines Gebiets (`art/ui.py`, `draw.go`, `map.go`, `goals.go`, `guide.go`, `village.go`, neu: `core/purse.go`, `purse.go`; je ein Knopf in `core/village.go` und `core/quest.go`) | Projekt, `claude/project-thread-43op6g` | fertig 29.12.2026 |
 | 120 | Akte 24 bis 26, einer nach dem anderen nach `docs/akte/README.md` | Projekt, `claude/project-thread-9jjf0p` | fertig 29.12.2026, 0.107.0 bis 0.109.0 |
 | 121 | Akte 27 bis 33, einer nach dem anderen nach `docs/akte/README.md` | Projekt, `claude/project-thread-n8470a` | belegt 29.12.2026 |
+| 122 | Zeichen der Tasten im Bau für das RG 35 | Projekt, `claude/project-thread-at3sgj` | belegt 29.12.2026 |
 
 Höchstens zwei Gebiete gleichzeitig. Aufgabe 1 zuerst, denn jedes weitere Gebiet macht den Start sonst schwerer.
 
