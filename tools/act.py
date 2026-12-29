@@ -200,7 +200,7 @@ def release(what, kind=''):
         sh('git merge --abort'); return False
     if not join(): sys.exit('origin/dev does not merge by itself, look at the conflict')
     tags = [tuple(map(int, t[1:].split('.'))) for t in sh('git tag').stdout.split() if re.fullmatch(r'v\d+\.\d+\.\d+', t)]
-    v = after(max(tags))
+    v = after(max(*tags, tuple(map(int, open(f'{ROOT}/core/VERSION').read().split('.')))))              # the tag of the last release may still be on its way
     open(f'{ROOT}/core/VERSION', 'w').write(v + '\n')
     if not check('long'): sys.exit('nothing was published')
     trailer = sh('git log -1 --no-merges --format=%b').stdout

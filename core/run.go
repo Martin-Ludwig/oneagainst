@@ -504,7 +504,9 @@ func (r *Run) advance(dt time.Duration) {
 		return
 	}
 	r.Intro = max(r.Intro-dt, 0)
-	r.Time += dt
+	if r.Offered() == 0 { // nobody fights while there is something to answer
+		r.Time += dt
+	}
 	r.stamp(dt)
 	r.flow(dt)
 	if r.Tide != nil {

@@ -96,6 +96,7 @@ area basic
 area bath
 area clockwork
 area closing
+area concord
 area cooling
 area corridor
 area crystal
@@ -146,6 +147,8 @@ area slag
 area square
 area storm
 area supper
+area table
+area tablehead
 area thaw
 area waiting
 area wild
@@ -186,6 +189,11 @@ challenge closing/boss
 challenge closing/dry
 challenge closing/noheal
 challenge closing/time
+challenge concord/boss
+challenge concord/drifted
+challenge concord/healthy
+challenge concord/other
+challenge concord/perfects
 challenge cooling/boss
 challenge cooling/drifted
 challenge cooling/healthy
@@ -433,6 +441,15 @@ challenge supper/drifted
 challenge supper/glasses
 challenge supper/healthy
 challenge supper/perfects
+challenge table/boss
+challenge table/noheal
+challenge table/perfects
+challenge table/speech
+challenge table/time
+challenge tablehead/boss
+challenge tablehead/noheal
+challenge tablehead/perfects
+challenge tablehead/time
 challenge thaw/boss
 challenge thaw/lid
 challenge thaw/noheal
@@ -448,7 +465,11 @@ challenge wild/counter
 challenge wild/noheal
 challenge wild/unhurt
 challenge wild/wolves
+choice breakfast/a potato
+choice breakfast/soup
+choice breakfast/toast
 find antenna
+find bay_leaf
 find bent_pointer
 find blotting
 find bunks
@@ -457,6 +478,7 @@ find calendar
 find clay_ship
 find cloak
 find cloth
+find coat_check
 find cooling
 find core
 find deed_left
@@ -502,6 +524,7 @@ gem avenue
 gem bakery
 gem basic
 gem clockwork
+gem concord
 gem cooling
 gem corridor
 gem crystal
@@ -544,6 +567,7 @@ gem slag
 gem square
 gem storm
 gem supper
+gem table
 gem waiting
 gem wild
 quest august_hat
@@ -564,6 +588,7 @@ quest hold_beard
 quest lamp
 quest laughter
 quest left_boot
+quest lost_yawn
 quest nets
 quest nose
 quest numbers
@@ -587,6 +612,7 @@ quest thieves
 quest tidy_garden
 quest towel
 quest what_they_think
+quest wrong_door
 quest wrong_pieces
 scene 
 scene after_corrected
@@ -595,6 +621,7 @@ scene after_lines
 scene after_no_prices
 scene after_painted_over
 scene after_place_cards
+scene after_three_hats
 scene after_white_light
 scene after_you
 scene armbands
@@ -603,21 +630,26 @@ scene casting_yard
 scene evenfield
 scene first_row
 scene first_slice
+scene good_manners
+scene handed_in
 scene her_song
 scene last_word
 scene lovly
 scene my_pillow
 scene no_number
 scene one_name
+scene scarf_back
 scene second_gate
 scene seventh_model
 scene ship_to_ship
 scene smooth
+scene still_arguing
 scene sugarloaf
 scene table_first
 scene terrible_at_last
 scene the_day_before
 scene third_ship
+scene two_ends
 scene two_hollows
 scene two_kitchens
 scene two_pillows
@@ -626,6 +658,7 @@ set avenue
 set bakery
 set basic
 set clockwork
+set concord
 set cooling
 set corridor
 set crystal
@@ -668,6 +701,7 @@ set slag
 set square
 set storm
 set supper
+set table
 set waiting
 set wild
 skill alley_blanket
@@ -703,6 +737,10 @@ skill clock_rewind
 skill clock_shell
 skill clock_spring
 skill clock_steady
+skill concord_coat
+skill concord_napkin
+skill concord_nothanks
+skill concord_spoon
 skill cooling_lamp
 skill cooling_sandbag
 skill cooling_song
@@ -933,6 +971,10 @@ skill supper_knife
 skill supper_salt
 skill supper_swan
 skill supper_ten
+skill table_breakfast
+skill table_glass
+skill table_salt
+skill table_speech
 skill waiting_chair
 skill waiting_end
 skill waiting_knot
@@ -1063,10 +1105,15 @@ spot ships/corridor
 spot ships/crooked
 spot ships/deck
 spot ships/four_doors
+spot ships/in_a_row
 spot ships/lastword
 spot ships/lecture
+spot ships/place_cards
 spot ships/roundtable
+spot ships/table
+spot ships/tablehead
 spot ships/threeship
+spot ships/wishes
 spot smooth/avenue
 spot smooth/bakery
 spot smooth/baking

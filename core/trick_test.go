@@ -338,3 +338,36 @@ func TestAPlaceHasTwoRules(t *testing.T) {
 		t.Errorf("%v, then %v", first, r.Enemy.Tricks)
 	}
 }
+
+// A sure skill ends perfectly by itself. That parries nothing and counts for nobody.
+func TestASureSkillNeedsNobody(t *testing.T) {
+	for _, sure := range []bool{false, true} {
+		r, _ := ring[*scales](t, func() Trick { return &scales{} })
+		r.Hero.against = nil
+		i := slices.IndexFunc(r.Hero.Chains[1:], func(c Chain) bool { return c.Next().Time > 0 }) + 1
+		r.Hero.Chains[i].Sure, r.Hero.Energy = sure, 100
+		r.Hero.press(i, &r.Enemy.Fighter)
+		if r.Hero.Bar.Move == nil {
+			t.Fatal("nothing loads")
+		}
+		for range 2000 {
+			if r.Hero.Bar.Move == nil {
+				break
+			}
+			r.Hero.advance(frame, &r.Enemy.Fighter)
+		}
+		if l := r.Hero.Last; l.Move == nil || l.Early != sure || l.Parries || r.Hero.Deeds.Perfects != 0 {
+			t.Errorf("sure %v: %+v with %d perfects", sure, l, r.Hero.Deeds.Perfects)
+		}
+	}
+}
+
+func TestATrickedMoveCostsNothing(t *testing.T) {
+	r, _ := ring[*scales](t, func() Trick { return &scales{} })
+	i := slices.IndexFunc(r.Hero.Chains, func(c Chain) bool { return c.Next().Energy < 0 })
+	r.Hero.Energy = 100
+	press(r, i, true)
+	if !r.Hero.Last.Missed || r.Hero.Energy != 100 {
+		t.Errorf("%+v leaves %d energy", r.Hero.Last, r.Hero.Energy)
+	}
+}

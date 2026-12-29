@@ -101,6 +101,7 @@ type Fighter struct {
 	against   []Trick       // those of the foe that this one fights
 	blows     []Blow        // that landed and that the tricks have not heard of
 	Manners   *Manners      // nil if it does not let anybody go first
+	given     bool          // the move that lands is perfect without anybody's doing, see Chain.Sure
 	begun     bool          // the running move was in the bar before she saw through the last boss there
 }
 
@@ -495,7 +496,7 @@ func (f *Fighter) rest() {
 	f.Bar.Move, f.Bar.Charged, f.held = nil, 0, 0
 	for i := range f.Chains {
 		c := &f.Chains[i]
-		c.Stage, c.left, c.On, c.Free = 0, 0, false, false
+		c.Stage, c.left, c.On, c.Free, c.Sure = 0, 0, false, false, false
 	}
 	f.states = [statusCount]state{}
 	f.steady, f.Waiting, f.before = 0, nil, nil
@@ -536,7 +537,9 @@ func (f *Fighter) advance(dt time.Duration, foe *Fighter) {
 		return
 	}
 	if m := f.Bar.advance(dt * speed / 100); m != nil {
-		f.land(f.charging, foe, false)
+		f.given = f.Chains[f.charging].Sure
+		f.land(f.charging, foe, f.given)
+		f.given = false
 	}
 }
 

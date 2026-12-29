@@ -30,7 +30,7 @@ Du baust die Regeln der Bosse und Orte aus `<ORDNER>/auftrag.md` in Go, mit Test
 - Regeln, die zusammenspielen (der Ort und sein Boss), fragen einander über ein kleines Interface: `for _, t := range b.Foe.Tricks { if t, ok := t.(catcher); ok { … } }`.
 - Ob der große Zug des Gegners pariert wurde, steht in `m.Parried`. Sein Schaden ist dann schon gemindert.
 - Was für den Rest des Laufs gilt, gehört in den Trick des Ortes (`Area.Trick`), er sieht jeden Gegner. Was mit dem nächsten Gegner neu beginnt, setzt er in `Begin` zurück.
-- Skills der Helden erreichst du mit `b.Skill(i)`, i von 1 bis 4: `Free` macht den nächsten Einsatz kostenlos, `Rests` sperrt ihn, bis du ihn wieder freigibst.
+- Skills der Helden erreichst du mit `b.Skill(i)`, i von 1 bis 4: `Free` macht den nächsten Einsatz kostenlos, `Rests` sperrt ihn, bis du ihn wieder freigibst, `Sure` lässt ihn von selbst perfekt enden (ohne Parade und ohne Zähler). Was `Misses` verfehlen lässt, kostet keine Energie.
 - Ein Gebiet, das nur erzählt wird: `Area.Told` (HP fallen nie unter 1, beim zweiten Mal gibt es nichts, zählt für nichts). Gegner in fester Reihenfolge: `Area.InOrder`, dann genau `Stages-1` Gegner und keine Gäste, Gabelungen und `Hails`. Beides in `core/tale.go`.
 - Die Regel endet auch dann sauber, wenn der Boss mitten darin fällt oder unterbrochen wird.
 

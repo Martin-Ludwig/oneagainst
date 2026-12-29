@@ -140,7 +140,7 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 	factor = factor * float64(share) / 100
 	praise := f.praised(m)
 	factor = factor * float64(100+praise) / 100
-	l := Landing{Move: m, Hers: f.Hers(m), Early: early, Heavy: m.Big && low, Share: share, Parries: early && !gap && f.parry(foe)}
+	l := Landing{Move: m, Hers: f.Hers(m), Early: early, Heavy: m.Big && low, Share: share, Parries: early && !gap && !f.given && f.parry(foe)}
 	if f.follows(f.Waiting, m, foe, early) {
 		l.Followed = f.Waiting
 	}
@@ -149,7 +149,7 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 	}
 
 	blow := Blow{Index: i, Move: m, Pressed: !f.Tireless || i > 0, Early: early, Hers: l.Hers, Theirs: len(f.Tricks) > 0, Parried: m.Big && f.Weight > 0 && f.Parried}
-	aims := false
+	aims, spared := false, false
 	for _, t := range list {
 		aims = aims || t.aims()
 	}
@@ -167,10 +167,12 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 	case foe.mimics && repeated && f.ruled(NoRepeats):
 		l.Missed, l.Bounced = true, true
 	case f.slips(blow, foe):
-		l.Missed = true
+		l.Missed, spared = true, true
 	}
 
-	f.Energy = addEnergy(f.Energy, f.Price(m))
+	if !spared {
+		f.Energy = addEnergy(f.Energy, f.Price(m))
+	}
 	healed, shielded := 0, 0
 	hit, broke, slowed := false, false, foe.Has(Slow) > 0
 	blow.Raw = raw(list, factor)
@@ -293,19 +295,21 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 			}
 			foe.Temper.feel(m, early, l.Damage)
 		}
-		if early {
+		if early && !f.given {
 			d.Clean++
 		}
 		if chosen && hit && foe.Barrel != nil && foe.Barrel.Aloft > 0 {
 			d.Aloft++
 		}
 	}
-	if early {
+	switch {
+	case f.given:
+	case early:
 		f.object(m)
 		f.peel()
 		d.Perfects++
 		d.Streak++
-	} else if !f.atOnce(i) {
+	case !f.atOnce(i):
 		d.Streak = 0
 	}
 	if m.Heals() || m.Skill.Slot == Heal {

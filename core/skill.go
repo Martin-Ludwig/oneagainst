@@ -248,7 +248,7 @@ func (s *Skill) Rests() time.Duration { return s.rests(heroPace) }
 func (s *Skill) rests(pace int) time.Duration {
 	d := paced(s.Cooldown, pace)
 	if s.Slot == Heal && pace != 0 {
-		d = d * healRests / 100
+		d = (d * healRests / 100).Round(time.Second) // in whole seconds, as they stand on the skill
 	}
 	return d
 }
@@ -357,6 +357,7 @@ type Chain struct {
 	Empty    bool          // a drawer without anything in it
 	Rests    bool          // it cannot be used for now, see Rush
 	Free     bool          // the next use costs nothing
+	Sure     bool          // it ends perfectly by itself, but only who presses parries or gets the praise for it
 	uses     int           // moves that took effect
 	pace     int           // of the fighter
 
