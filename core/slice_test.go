@@ -86,12 +86,12 @@ func TestNibsIsStartledAndCalmed(t *testing.T) {
 	if r.Enemy.edge(foeSpeed, heroSpeed) != usual+startledSpeed {
 		t.Error("she does not load faster")
 	}
-	letPass(r, startledFor/2)
+	letPass(r, StartledFor/2)
 	r.Hero.Energy = MaxEnergy
-	if press(r, costly, true); n.Startled != Pause(startledFor) {
+	if press(r, costly, true); n.Startled != Pause(StartledFor) {
 		t.Errorf("another one leaves %v", n.Startled)
 	}
-	if letPass(r, startledFor-2*frame); n.Startled == 0 {
+	if letPass(r, StartledFor-2*frame); n.Startled == 0 {
 		t.Error("she is calm too early")
 	}
 	if letPass(r, 3*frame); r.Enemy.edge(foeSpeed, heroSpeed) != usual {
@@ -112,7 +112,7 @@ func TestNibsDoesNotMindTheBasicAttack(t *testing.T) {
 	if press(r, 0, true); n.Startled != 0 || n.Perfects != 0 {
 		t.Errorf("startled %v, %d perfects", n.Startled, n.Perfects)
 	}
-	n.Startled = Pause(startledFor)
+	n.Startled = Pause(StartledFor)
 	if press(r, 0, true); n.Startled == 0 {
 		t.Error("it calms her")
 	}
@@ -130,14 +130,14 @@ func TestNibsSaysSorryForTheTowel(t *testing.T) {
 }
 
 func TestNibsKeptCalm(t *testing.T) {
-	for perfects := range calmMost + 2 {
+	for perfects := range CalmMost + 2 {
 		r, _ := nibsRing(t)
 		for range perfects {
 			r.Hero.Energy = MaxEnergy
 			press(r, r.Hero.chain("basic_heavy"), true)
 		}
 		r.fallen()
-		if got := r.Hero.Deeds.Counts[calmKey]; (got == 1) != (perfects <= calmMost) {
+		if got := r.Hero.Deeds.Counts[calmKey]; (got == 1) != (perfects <= CalmMost) {
 			t.Errorf("%d perfects count %d", perfects, got)
 		}
 	}

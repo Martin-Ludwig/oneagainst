@@ -36,7 +36,7 @@ func (n *Nibs) Feel(_ *Bout, m Blow) {
 	case !m.Costly():
 		n.Startled = 0
 	case m.Early:
-		n.Startled = Pause(startledFor)
+		n.Startled = Pause(StartledFor)
 	}
 }
 
@@ -53,7 +53,7 @@ func (n *Nibs) Struck(b *Bout, m Blow) {
 }
 
 func (n *Nibs) Won(b *Bout) {
-	if n.Perfects <= calmMost {
+	if n.Perfects <= CalmMost {
 		b.Count(calmKey)
 	}
 }
