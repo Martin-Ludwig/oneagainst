@@ -10,13 +10,9 @@ const (
 	sitsBeat = time.Second           // between two heals in the armchair
 	doorEnds = 2 * Pause(TwistShown) // the open door, long enough for both lines
 	sundayAt = "blanket_sunday"      // textSunday was said
-	tailName = "Tail"                // the move at the far end of the dog
 	ArgueAt  = 2                     // the part of the finale from two thirds on
 	DoorAt   = 3                     // the part with the door, from one third on
 )
-
-// tailMove is the blow of the far end. It loads in a bar of its own.
-var tailMove = Move{Name: tailName, Time: TailEvery, Effects: []Effect{{Do: doDamage, Amount: tailHurt}}}
 
 // bedding is what the last boss there asks the place about its blankets.
 type bedding interface {
@@ -188,22 +184,13 @@ func (s *Sausage) Pass(b *Bout) bool {
 	s.Swung += b.Dt
 	if s.Tail += b.Dt; s.Tail >= TailEvery {
 		s.Tail -= TailEvery
-		s.swing(b)
+		s.Swung = 0
+		b.Strike(tailHurt)
 	}
 	if s.Wave > 0 && !s.Wave.Pass(b.Dt) {
 		s.Tail /= 2 // after the blow, if both are due now
 	}
 	return false
-}
-
-// swing is a move of the foe without its bar: nothing interrupts or parries it. All rules
-// weigh it like any other, and a shield takes it first.
-func (s *Sausage) swing(b *Bout) {
-	s.Swung = 0
-	m := Blow{Move: &tailMove, Pressed: true, Theirs: true}
-	m.Raw = int(float64(tailHurt)*b.Foe.factor(b.Heroes) + 0.5)
-	m.Damage = m.Raw
-	b.Heroes.hurt(b.Foe.weighed(m, b.Heroes), 1)
 }
 
 func (s *Sausage) Feel(_ *Bout, m Blow) {

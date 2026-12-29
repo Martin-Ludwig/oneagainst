@@ -312,6 +312,14 @@ func (s *Shop) Update(in Input, _ time.Duration) {
 // that one can do there goes on as ever.
 func (p *Profile) Aboard() bool { return p.has(insideArrival.Key) && !p.has(openAgain) }
 
+// Where puts the right place into a text that sends the player to the people of the village.
+func (p *Profile) Where(text string) string {
+	if p.Aboard() {
+		return strings.ReplaceAll(text, "in Highbough", "on board")
+	}
+	return text
+}
+
 // openAgain is the scene after which they can go home.
 const openAgain = "the_other_half"
 

@@ -319,3 +319,57 @@ func TestASharedMoveThrowsOneBlanket(t *testing.T) {
 		t.Errorf("%d lie, %d thrown, door %d", l.Lies, r.Hero.Deeds.Counts[thrownKey], h.Door)
 	}
 }
+
+// While the village is locked its people sleep on board: nobody attacks it, and whoever got
+// the warm place lies there until the dog comes.
+func TestTheVillageIsAboard(t *testing.T) {
+	g := NewGame(Options{Store: &memStore{}})
+	g.Profile = upTo("")
+	p := &g.Profile
+	if !p.Aboard() {
+		t.Fatal("nobody is on board")
+	}
+	p.LostInARow, p.Seen = 0, append(p.Seen, promise.Key) // on good terms
+	for range 10 * raidSurely {
+		if g.raided() != nil {
+			t.Fatal("a locked village is attacked")
+		}
+	}
+	p.Seen = append(p.Seen, openAgain)
+	attacked := false
+	for range 10 * raidSurely {
+		attacked = attacked || g.raided() != nil
+	}
+	if p.Aboard() || !attacked {
+		t.Error("nothing goes on once it is open again")
+	}
+	early := upTo("halfopen")
+	for label, want := range map[string]string{"Smith": "stove_smith", "Trader": "stove_trader", "The anvil": "stove_anvil"} {
+		early.Answers = []string{answer(warmPlace, label)}
+		if got := early.byTheStove(); got != want {
+			t.Errorf("%s: %s", label, got)
+		}
+	}
+	if got := p.byTheStove(); got != "stove_dog" {
+		t.Errorf("after the finale: %s", got)
+	}
+}
+
+func TestWhoSaysNothingKnocks(t *testing.T) {
+	g := NewGame(Options{Store: &memStore{}})
+	told := false
+	g.showStory([]Slide{{Key: "a", Button: "Sorry", Other: "Yes", Quiet: "Knock.", Lines: []string{"Riva: Well?"}}}, func() { told = true })
+	s := g.Screen.(*Story)
+	wait(g, 3*time.Second)
+	if !s.Asking() || s.Saying() == "Knock." {
+		t.Fatal("it does not ask")
+	}
+	wait(g, quietFor)
+	if s.Saying() != "Knock." || s.Asking() {
+		t.Fatalf("after a long silence: %q", s.Saying())
+	}
+	wait(g, 2*time.Second)
+	if g.Update(Input{Confirm: true}, frame); !told {
+		t.Error("it does not go on")
+	}
+}

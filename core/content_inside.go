@@ -150,7 +150,7 @@ var insideAreas = []Area{
 			{"light", counted(lightKey, 8, "Win 8 fights with at most one blanket at the end")},
 			{"noheal", winWithHeals(3)},
 			{"perfects", perfectsInARow(9)},
-			{"time", winWithin(75 * time.Second)},
+			{"time", winWithin(71 * time.Second)},
 		}},
 	{Set: setByID("porch"), Trick: newBlankets, Also: []func() Trick{newKnot},
 		After:    "costumes",
@@ -173,7 +173,7 @@ var insideAreas = []Area{
 var insideFinale = Area{
 	Set: &Set{
 		ID: "halfopen", Name: "Half Open", Place: "The Front Door", Color: "#F0D8A8", Spark: "#FFFFFF",
-		Boss: EnemyKind{ID: "aunt_winter", Name: "Aunt Winter", HP: 290, Power: 29, Pause: 450 * time.Millisecond},
+		Boss: EnemyKind{ID: "aunt_winter", Name: "Aunt Winter", HP: 290, Power: 26, Pause: 450 * time.Millisecond},
 	},
 	After: "porch", Stages: 1, Gold: 20, Duel: true, Trick: newBlankets, Also: []func() Trick{newKnot},
 	Words: []string{
@@ -188,8 +188,8 @@ var insideFinale = Area{
 	Challenges: []Challenge{
 		{bossKey, beatNamed("Aunt Winter")},
 		{"noheal", winWithHeals(1)},
-		{"perfects", perfectsInARow(6)},
-		{"time", winWithin(42 * time.Second)},
+		{"perfects", perfectsInARow(7)},
+		{"time", winWithin(41 * time.Second)},
 	},
 }
 
@@ -313,7 +313,7 @@ var insideVisits = []Scene{
 			"Tau: Soup recipes?",
 			"Riva: Yes. Soup recipes.",
 		}},
-		{Key: "inside_open_door", Button: "I'm sorry", Other: "I would've knocked", Lines: []string{
+		{Key: "inside_open_door", Button: "I'm sorry", Other: "I would've knocked", Quiet: "Tau knocks on the floorboards, twice.", Lines: []string{
 			"Riva: When I wore these, I left my door open a little, every night.",
 			"Tau: On the ship? I always thought you'd forgotten to close it.",
 			"Riva: I wanted somebody to look in. I didn't want to have to ask.",
