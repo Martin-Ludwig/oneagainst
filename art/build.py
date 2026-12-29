@@ -466,7 +466,8 @@ if __name__ == '__main__':
         figs.append(('summerbox', summerbox.frames(), summerbox.framed, summerbox.OX, summerbox.OY, summerbox.H + 40))
         for name, who in (('neighbour', 'one'), ('neighbour_tall', 'other')): figs.append((name, dict(idle=[dict(nod=b) for b in (0, 1.5, 3, 1.5)], cast=[dict(does='arm')]), partial(nextdoor.figure, who), nextdoor.OX, nextdoor.OY, nextdoor.H))
         figs += [(f'{m.__name__}_{k}', m.frames(), getattr(m, f'draw_{k}'), m.OX, m.OY, m.H) for m, clothes in ((hero, 'HERO'), (partner, 'PARTNER')) for k in acts.all_of(clothes)] + acts.all_of('FIGURES')
-        for name, fr, fn, ox, oy, h in figs:
+        for name, fr, fn, ox, oy, h in {f[0]: f for f in figs}.values():                                        # two acts may bring the same one
+            if only and name not in only and name not in old: continue                                        # of an act that nobody has built yet
             if only and name not in only:
                 go += [f'\t"{name}": {{', old[name].rstrip('\n'), '\t},']; continue
             an = figure(name, acts.taught(name, fr), fn, ox, oy, h, ex)

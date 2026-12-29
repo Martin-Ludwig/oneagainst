@@ -6,26 +6,26 @@ import "time"
 // every noise for a cry for help. The rules are in hats.go.
 
 const (
-	snowSteps = 5                       // costly moves of either side until it falls
+	SnowSteps = 5                       // costly moves of either side until it falls
 	snowHits  = 25                      // damage to a foe
 	snowStops = 1500 * time.Millisecond // so long the bar of the heroes stands
-	knotTurns = 3                       // changes between Tau and Riva until the knot is tight
+	KnotTurns = 3                       // changes between Tau and Riva until the knot is tight
 	knotDoes  = 100                     // percent more damage of the shared move
 
 	earsEvery   = 9 * time.Second // the Rescuer listens
-	earsStay    = 3 * time.Second
-	dogProtects = 2 * time.Second
+	EarsStay    = 3 * time.Second
+	DogProtects = 2 * time.Second
 
 	hidesEvery = 8 * time.Second // the Sentry goes into the snow
-	hidesFor   = 3 * time.Second
-	comesOut   = 2 * time.Second
+	HidesFor   = 3 * time.Second
+	ComesOut   = 2 * time.Second
 	comesTakes = 25 // percent more damage
 
 	quiltEvery = 12 * time.Second // below two thirds
-	quiltStays = 8 * time.Second
+	QuiltStays = 8 * time.Second
 	quiltSlows = 20               // percent, only moves of Tau
 	quiltKeeps = 20               // percent less damage for both
-	latchWalks = 20 * time.Second // below a third
+	LatchWalks = 20 * time.Second // below a third
 	latchWaits = 5 * time.Second
 
 	fellKey  = "snow_on_foe"
@@ -109,7 +109,7 @@ var hatsCableOpening = Scene{Key: "tie_the_knot", Slides: []Slide{
 }}
 
 var hatsAreas = []Area{
-	{Set: setByID("slope"),
+	{Set: setByID("slope"), Trick: newSnow,
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Lower Path", "Upper Path"}, Line: "Bell Ringer: The lower path, please. The upper one wakes easily."},
 		Supplies: 9, Stages: 10, Gold: 44, Guests: []EnemyKind{slopeHare, slopePenguin}, Words: []string{
 			"The Rescuer: There you are! No. Quietly. There you are. Don't worry, I'll dig you out in a moment.",
@@ -128,7 +128,7 @@ var hatsAreas = []Area{
 			{"perfects", perfectsInARow(9)},
 			{"healthy", winHealthy(70)},
 		}},
-	{Set: setByID("cable"), Opening: hatsCableOpening, After: "slope",
+	{Set: setByID("cable"), Opening: hatsCableOpening, After: "slope", Trick: newSnow, Also: []func() Trick{newKnot},
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"First Cabin", "Tilted Cabin"}, Line: "Ticket Man: Both cabins go up. That one goes up sideways."},
 		Supplies: 9, Stages: 10, Gold: 44, Guests: []EnemyKind{gondolaIcicle, gondolaFisher, gondolaTickets}, Words: []string{
 			"The Sentry: Stop. This gondola isn't safe. There's ice, there's wind, there are wolves, and very steep cheese.",
@@ -146,7 +146,7 @@ var hatsAreas = []Area{
 			{"perfects", perfectsInARow(9)},
 			{"time", winWithin(75 * time.Second)},
 		}},
-	{Set: setByID("huts"), After: "cable",
+	{Set: setByID("huts"), After: "cable", Trick: newSnow, Also: []func() Trick{newKnot},
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"His Tracks", "Deep Drift"}, Line: "Riva: His tracks go round the drift. We could go through it."},
 		Supplies: 9, Stages: 10, Gold: 44, Guests: []EnemyKind{hutsGlobe, hutsLetterbox, hutsSailor}, Words: []string{
 			"Letterbox: He's out. I'm guarding this door until he's back.",
@@ -168,7 +168,7 @@ var hatsFinale = Area{
 		ID: "ridge", Name: "Draught Excluder", Place: "The Ridge", Color: "#A8C0E8", Spark: "#FFFFFF",
 		Boss: EnemyKind{ID: "aunt_winter", Name: "Aunt Winter", HP: 350, Power: 36, Pause: 450 * time.Millisecond},
 	},
-	After: "huts", Stages: 1, Gold: 18, Duel: true,
+	After: "huts", Stages: 1, Gold: 18, Duel: true, Trick: newSnow, Also: []func() Trick{newKnot},
 	Words: []string{
 		"Aunt Winter: There is a man out there in the snow, without a hat. That cannot stay like this.",
 		"Tau: I think he wants to be out there.",
@@ -438,10 +438,10 @@ var hatsAct = Act{
 	Rare:   []string{"slope_shake", "cable_cabin", "huts_slide"},
 	Nights: hatsNights,
 	Bosses: map[string]Master{
-		"slope": {Moves: rescuerSkills},
-		"cable": {Moves: sentrySkills},
+		"slope": {Moves: rescuerSkills, Trick: newRescuer},
+		"cable": {Moves: sentrySkills, Trick: newSentry},
 		"huts":  {Moves: bigLetterboxSkills},
-		"ridge": {Moves: auntWinterSkills},
+		"ridge": {Moves: auntWinterSkills, Trick: newAuntWinter},
 	},
 	Finds:    hatsFinds,
 	Visits:   hatsVisits,

@@ -69,6 +69,19 @@ def summit(over=False):
     c.hull((2, 25, 17), slab(5.4, 4.4, 4), 'h wood'); cap(c, 2, 29.4, 17, 7, 6, 5, 1.6); c.hull((1.4, 25.4, 21.4), slab(2.6, 2.6, .4), 'h lamp'); return cut(c)
 
 
+AXLE = (262, 141)                                                               # on the roof of the lower station of the cabin
+FINDS = {}                                                                      # everything by the road is painted on the map
+
+
+def wheel(turn):
+    """A little wind wheel on the roof of the lower station, so that one knows before the ride."""
+    c = Canvas(28, 28, 14, 14, yaw=12, pitch=6)
+    for i in range(4):
+        q = np.radians(turn) + i * np.pi / 2; d, k = np.array([np.cos(q), np.sin(q), 0]), np.array([-np.sin(q), np.cos(q), 0])
+        c.poly([d * 1.2 - k * .8, d * 6.6 - k * .6, d * 6.6 + k * 2.4, d * 1.6 + k * 1.2], ('h iron', 'h teal')[i % 2], normal=(.2, .5 - .2 * (i % 2), .8), new=True)
+    c.blob((0, 0, 1), 1.6, 'h gold'); return c.finish(MATS, front=1)[0]
+
+
 def way(): p = [PLACES['ship']]; [p.extend(BEND.get(k, []) + [PLACES[k[1]]]) for k in zip(WAY, WAY[1:])]; return curve(p)
 
 
