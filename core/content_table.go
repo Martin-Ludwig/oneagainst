@@ -193,7 +193,7 @@ var tableNights = map[string][]Night{
 
 // tableTale holds nothing up.
 var tableTale = Tale{
-	{"wrong_door", "Usher", "Could you go in through the wrong door, just once? I'd like to see what happens.", beatFoes(20, "concord"), Reward{Gold: 660, Supplies: 6},
+	{"wrong_door", "Usher", "Could you go through the wrong door, just once? I'd like to see what happens.", beatFoes(20, "concord"), Reward{Gold: 660, Supplies: 6},
 		[]string{"Usher: I've shown two hundred people to their seats, and I haven't got one myself."},
 		[]string{"Usher: You really did it, and the hall is still standing."}},
 	{"lost_yawn", "Madame Hush", "Please make some noise, dear. I am so well rested that I cannot sleep.", landCostly(40, "table"), Reward{Gold: 680, Supplies: 6},
