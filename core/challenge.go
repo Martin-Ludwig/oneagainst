@@ -100,6 +100,9 @@ func beatNamed(name string) Goal {
 	return Goal{"Beat " + name, (*Run).won, noStatus}
 }
 
+// wonAs is for a boss whom nobody beats, with the words for it.
+func wonAs(text string) Goal { return Goal{text, (*Run).won, noStatus} }
+
 func perfectsInARow(n int) Goal {
 	return Goal{fmt.Sprintf("%d perfects in a row", n), func(r *Run) bool { return r.Hero.Deeds.Streak >= n }, noStatus}
 }

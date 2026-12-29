@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"fmt"
 	"math"
 	"slices"
@@ -62,7 +63,7 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 		progress = view.morning
 	}
 	h.peace = slices.ContainsFunc(signsOf(r), func(s display) bool { return s.peace })
-	view.far = ""
+	view.far, view.keeps, view.bare = "", [2]string{}, false
 	if r.ShipDone() {
 		view.far = strconv.Itoa(core.PartsOfShip)
 	}
@@ -70,6 +71,8 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 		if s.far != "" {
 			view.far = s.far
 		}
+		view.bare = view.bare || s.bare
+		view.keeps = [2]string{cmp.Or(s.him, view.keeps[0]), cmp.Or(s.her, view.keeps[1])}
 	}
 	view.floor = func() {
 		h.stamped(r.Stamps)
@@ -324,7 +327,7 @@ func (h *hud) duel(view *scene, hero, foe *core.Fighter, overtime int, names boo
 		d := view.dial()
 		if hero.Drift > 0 {
 			h.slack(d, hero)
-		} else if ringed(hero, foe) {
+		} else if !h.closed && ringed(hero, foe) {
 			h.ring(d, hero)
 			h.parry(d, hero, foe)
 		}

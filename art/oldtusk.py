@@ -63,6 +63,7 @@ def frames():
     F['table'] = [REST | dict(lean=5 + 2 * i, la=(-50, 50), tilt=5, eyes='open') for i in range(2)]                                                                            # a second before he leans over
     F['before'] = [REST | dict(lean=24, tilt=-9, la=(-76 + s(i / 4), 86), lb=(-8, 52), eyes='fierce', phase=i / 4) for i in range(4)]
     F['shaken'] = [REST | dict(snowy=u, shake=float(u > .2), phase=u * .7, eyes='shut', tilt=9 * (-1) ** i * (u > .2), la=(-42, 52), lb=(50, 52)) for i, u in enumerate((.1, .32, .55, .85))]
+    F['straight'] = [dict(p, phase=i / 4) for i, p in enumerate(F['down'])]                                                                                                   # so he stays after the fight
     F['laugh'] = [REST | dict(laugh=1., phase=i / 4, mouth=1. - .3 * (i % 2), eyes='glad', tilt=-6 + 4 * (i % 2), la=(-20, 50), lb=(46, 58 + 5 * (i % 2))) for i in range(4)]
     F['tells'] = [REST | dict(la=(-52, 74 + 8 * s(i / 4)), lb=(56, 74 - 8 * s(i / 4)), eyes='glad' if i < 2 else 'open', mouth=.5 * (i % 2), tilt=3 * s(i / 4)) for i in range(4)]
     F['sips'] = [REST | dict(cup=1., la=(-22, 70 + 2 * i), tilt=4, eyes='shut') for i in range(2)]; return F

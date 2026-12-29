@@ -1,7 +1,7 @@
 """Paints Lamp Harbour: python3 art/scene_harbour.py [layer]
 
 lamps     a harbour that has frozen over, in the evening. In every boat a lantern burns, for somebody whom somebody misses
-lamps_far_1 is the same harbour from the second visit on: in the boat in front that was empty there is a light as well"""
+lamps_home_far is the same harbour from the second visit on: in the boat in front that was empty there is a light as well"""
 import sys
 import numpy as np
 import scene_low as low
@@ -114,7 +114,7 @@ def ground(place): keep = low.PLACES[place]; low.PLACES[place] = (*keep[:2], '3c
 
 
 def far(place):
-    import os, shutil; here = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets'); far_lamps(True); shutil.move(f'{here}/lamps_far.png', f'{here}/lamps_far_1.png'); far_lamps()
+    import os, shutil; here = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets'); far_lamps(True); shutil.move(f'{here}/lamps_far.png', f'{here}/lamps_home_far.png'); far_lamps()
 
 
 if __name__ == '__main__':

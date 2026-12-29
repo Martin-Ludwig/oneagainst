@@ -640,6 +640,7 @@ func (r *Roam) foe(run *Run) (string, Enemy) {
 	if r.straying() {
 		e.HP = max(e.MaxHP*r.Stray.HP/100, 1)
 		e.floor = e.MaxHP * (strayMeetings - 1 - r.Stray.Met) / strayMeetings
+		e.least = e.floor
 	}
 	return k.ID, e
 }
@@ -664,7 +665,7 @@ func (r *Roam) act(run *Run, _ time.Duration) {
 	if r.pack {
 		r.stands(e)
 	}
-	if r.straying() && run.Hero.Alive() && e.Alive() && e.HP <= e.floor {
+	if r.straying() && run.Hero.Alive() && e.Alive() && e.HP <= e.least {
 		e.Bar.Move = nil
 		run.Leaves, run.Outcome = true, Won
 		run.say(fmt.Sprintf(textFeudLeaves, e.Name))

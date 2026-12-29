@@ -1151,6 +1151,15 @@
    "supplies": 9,
    "newVocabulary": [],
    "why": "Nur Daten."
+  },
+  {
+   "step": 58,
+   "set": "lamps",
+   "rank": 0,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Nur Daten."
   }
  ],
  "sets": [
@@ -5721,6 +5730,77 @@
     ],
     "look": "Eine Fledermaus in Uniform, kopfüber, mit großen Karten",
     "trick": "Erst alle wecken, dann treffen"
+   }
+  },
+  {
+   "id": "lamps",
+   "name": "Lamps",
+   "playstyle": "Warm halten: Tee, Laterne, und dann das Nebelhorn.",
+   "palette": [
+    "#F0C878",
+    "#6C88B0",
+    "#D8E4F0",
+    "#1C2840"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "lamps_lantern",
+      "carnine_express"
+     ],
+     "text": "Mit der Laterne im Rücken in den Zug"
+    }
+   ],
+   "area": {
+    "id": "lamp_harbour",
+    "name": "Lamp Harbour",
+    "look": "Ein Hafen im Eis, in jedem Boot brennt eine Laterne."
+   },
+   "enemies": [
+    {
+     "id": "lantern_fish",
+     "name": "Lantern Fish",
+     "hp": 110,
+     "power": 17,
+     "pauseMs": 500,
+     "skills": [
+      "basic_jab",
+      "basic_heavy"
+     ],
+     "look": "Ein Fisch unter dem Eis mit einer Laterne an der Stirn",
+     "trick": "Kurz und hell: vor dem großen Zug fertig werden"
+    },
+    {
+     "id": "bollard",
+     "name": "Bollard",
+     "hp": 125,
+     "power": 16,
+     "pauseMs": 700,
+     "skills": [
+      "basic_blade",
+      "basic_guard"
+     ],
+     "look": "Ein Poller mit Tau um den Bauch, der alles festhält",
+     "trick": "Mit Schild: Geduld"
+    }
+   ],
+   "guests": [
+    "frozen_sailor",
+    "lamplighter"
+   ],
+   "boss": {
+    "id": "old_tusk",
+    "name": "Old Tusk",
+    "hp": 380,
+    "power": 35,
+    "pauseMs": 450,
+    "skills": [
+     "basic_jab",
+     "basic_heavy",
+     "basic_kick"
+    ],
+    "look": "Ein altes Walross vor zwei Tassen, neben ihm ein leerer Stuhl",
+    "trick": "Neben ihn zielen, nie auf den Stuhl"
    }
   }
  ],
@@ -20793,6 +20873,284 @@
      },
      "impact": "Ein Nachtzug fährt einmal quer durch den Kampf.",
      "icon": "A dark night train with one light."
+    }
+   ]
+  },
+  {
+   "id": "lamps_hook",
+   "set": "lamps",
+   "name": "Mooring Hook",
+   "slot": "auto",
+   "text": "Pulls for 6, then hits for 13.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Mooring Hook",
+     "chargeMs": 500,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 6
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein Bootshaken greift zu.",
+     "icon": "A brass mooring hook on a rope."
+    },
+    {
+     "name": "Pull",
+     "chargeMs": 800,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 13
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Er zieht kräftig an.",
+     "icon": "A rope pulled tight over a bollard."
+    }
+   ]
+  },
+  {
+   "id": "lamps_sugar",
+   "set": "lamps",
+   "name": "Two Sugars",
+   "slot": "heal",
+   "text": "Heal 11 twice.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Two Sugars",
+     "chargeMs": 800,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 11
+      },
+      {
+       "do": "heal",
+       "amount": 11
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 5,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 5."
+     },
+     "impact": "Zwei Stück Zucker fallen in eine Tasse.",
+     "icon": "Two sugar cubes above a cup."
+    }
+   ]
+  },
+  {
+   "id": "lamps_ice",
+   "set": "lamps",
+   "name": "Thin Ice",
+   "slot": "free",
+   "text": "Hit for 14 and slow the foe for 4 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Thin Ice",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 14
+      },
+      {
+       "do": "apply",
+       "status": "slow",
+       "amount": 4,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 6
+       }
+      ],
+      "text": "A hit does 6 more."
+     },
+     "impact": "Unter dem Gegner knackt das Eis.",
+     "icon": "Cracked ice with dark water below."
+    }
+   ]
+  },
+  {
+   "id": "lamps_lantern",
+   "set": "lamps",
+   "name": "Boat Lantern",
+   "slot": "free",
+   "text": "Shield 20.",
+   "passive": null,
+   "lasting": {
+    "trigger": "interval",
+    "seconds": 7,
+    "if": null,
+    "effects": [
+     {
+      "do": "apply",
+      "status": "regen",
+      "amount": 2,
+      "to": "self"
+     }
+    ],
+    "text": "You gain Regen for 2 seconds every 7 seconds."
+   },
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Boat Lantern",
+     "chargeMs": 700,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 20,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Eine Laterne geht an und hält alles Dunkle fern.",
+     "icon": "A glowing lantern in a small boat."
+    }
+   ]
+  },
+  {
+   "id": "lamps_cup",
+   "set": "lamps",
+   "name": "Another Cup",
+   "slot": "free",
+   "text": "Gain Regen for 5 seconds and 1 energy.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 12,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Another Cup",
+     "chargeMs": 600,
+     "energy": 0,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "regen",
+       "amount": 5,
+       "to": "self"
+      },
+      {
+       "do": "gain_energy",
+       "amount": 1
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 5
+       }
+      ],
+      "text": "Any other skill heals 5."
+     },
+     "impact": "Jemand schenkt noch einmal nach.",
+     "icon": "A teapot pouring into the second cup."
+    }
+   ]
+  },
+  {
+   "id": "lamps_foghorn",
+   "set": "lamps",
+   "name": "Foghorn",
+   "slot": "free",
+   "text": "Hit for 32.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Foghorn",
+     "chargeMs": 1300,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 32
+      }
+     ],
+     "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "self",
+       "status": "regen",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 8
+       }
+      ],
+      "text": "With Regen it heals 8 as well."
+     },
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "A hit does 8 more."
+     },
+     "impact": "Ein Nebelhorn, das man im Bauch spürt.",
+     "icon": "A large brass foghorn."
     }
    ]
   }

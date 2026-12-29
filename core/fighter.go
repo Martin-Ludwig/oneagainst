@@ -48,6 +48,7 @@ type Fighter struct {
 
 	states    [statusCount]state
 	floor     int           // HP that nothing takes away
+	least     int           // the same for one that comes back later, no rule of a boss lets go of it
 	spare     int           // damage that it did not need any more
 	charging  int           // the chain whose move is in the bar, or was the last one there
 	earlier   int           // HP some seconds ago, as long as the enemy remembers
@@ -467,7 +468,7 @@ func (f *Fighter) change(h Hit) {
 		f.Hem.wear(-h.HP)
 	} else {
 		f.spare += max(-f.HP-h.HP, 0)
-		f.HP = max(min(f.HP+h.HP, f.MaxHP), f.floor)
+		f.HP = max(min(f.HP+h.HP, f.MaxHP), f.floor, f.least)
 	}
 	f.Ends.take(-h.HP)
 	f.Deeds.Hurt += max(-h.HP, 0)

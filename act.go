@@ -52,9 +52,11 @@ func (a actLook) join() {
 type display struct {
 	pose, form string
 	far        string // the sky behind it, one of scenery.fars
+	him, her   string // animations that Tau and Riva keep up meanwhile, like "sit"
 	draw       func(h *hud, view *scene)
 	below      func(h *hud)
 	peace      bool
+	bare       bool // no flowers either, the HP do not matter any more
 }
 
 // signs find the one of a trick. Every trick has one, a test says which is missing.
