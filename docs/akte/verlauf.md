@@ -15,6 +15,7 @@
 | 25 | Eine Challenge mit Leben gelang nebenbei, die Stadt hatte kein eigenes Bild, die Bögen zeigten statt der Gegner den Übergang | Reserve ist `noheal` mit drei Heilungen, der Zeichner malt auch jede neue Stadt, die Probe zeigt keine Übergänge |
 | 26 | Der nächste Zug des Gegners war in seiner Pause noch nicht zu sehen, ein Boss, der ausweicht, war ohne Worte nicht zu verstehen, ein Schild am Rand der Karte war abgeschnitten, Leben 70 % gelang wieder nebenbei | `b.Next()`, `Spot.Sign`, eine Regel, die Schaden verhindert, braucht beim ersten Mal in jedem Kampf eine Zeile, die sie erklärt |
 | 27 | Regeln eines Bosses hoben die Schwelle auf, bei der er in „Unfinished Business“ geht; für einen ruhigen Schluss fehlten Haken | `Fighter.least` in `core/fighter.go`, `him`/`her` und `bare` in `display`, `wonAs`, `Area.Won` statt „Victory“ |
+| 28 | Eine Zeile lag über dem Bild, das sie erklärte; eine Szene hatte einen Text aus der Regie statt der Dialoge | Zeilen zu etwas, das man sehen soll, kommen erst danach. Vor dem Einsetzen `akt.go` nach deutschen Wörtern absuchen |
 
 ## Was ein Akt kostet
 
@@ -34,6 +35,7 @@ Nur das Bauen, ohne Planung, Texte und Zeichnungen. Dollar nach der Preisliste d
 | 25 | Sonnet: Regeln (76k Token, 4 min), Bilder (135k, 9 min), Anzeige (84k, 25 min neben anderem). Opus: Abnahme (142k, 8 min) | rund 50 min | nicht gerechnet | ein Ziel und ein Morgen, die zu früh etwas nannten |
 | 26 | Sonnet: Regeln (99k Token, 6 min), Bilder (151k, 11 min), Anzeige (102k, 15 min). Opus: ein Haken, Balance, Abnahme (147k, 11 min) | rund 60 min | nicht gerechnet | eine unverständliche Regel, ein abgeschnittenes Schild, ein Rücken im Gespräch |
 | 27 | Sonnet: Regeln (66k Token, 2 min), Bilder (90k, 7 min), Anzeige (76k, 3 min). Opus: Haken, Balance, Abnahme (120k, 6 min) | rund 45 min | nicht gerechnet | eine Schwelle, die einen anderen Modus kaputt machte |
+| 28 | Sonnet: Regeln (85k Token, 3 min), Bilder (65k, 9 min), Anzeige (76k, 22 min neben anderem). Opus: Balance, Abnahme (103k, 8 min) | rund 50 min | nicht gerechnet | eine Pointe unter einer Sprechblase, ein Zeichen unter dem Knoten |
 
 ## Welches Modell für was
 

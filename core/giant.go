@@ -40,7 +40,10 @@ func (l *Little) Pass(b *Bout) (idle bool) {
 	l.hold(b)
 	l.Forgot.Pass(b.Dt)
 	if l.Fallen {
-		if l.Since += b.Dt; l.Since >= ChurchDown {
+		if l.Since += b.Dt; l.Since >= ChurchDown/2 { // first one sees it fall
+			b.Say(textChurch)
+		}
+		if l.Since >= ChurchDown {
 			l.Fallen, l.Since = false, 0
 		}
 	}
@@ -96,7 +99,6 @@ func (l *Little) Struck(b *Bout, m Blow) {
 		return
 	}
 	l.Waving, l.Fallen, l.Since = false, true, 0
-	b.Say(textChurch)
 }
 
 func (l *Little) Won(*Bout) { l.Waving, l.Fallen, l.Since, l.Still, l.Forgot = false, false, 0, 0, 0 }

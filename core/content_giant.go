@@ -155,7 +155,7 @@ var (
 		{Key: "act28_butter", World: "tracks", Lines: []string{
 			"Emil: I've got butter on my collar.",
 			"Ship: I have butter on my chimney.",
-			"Riva: I've found the spoon. It was in the butter.",
+			"Riva: I've found a spoon. It was in the butter.",
 		}, When: since("tallorder"), Soon: true},
 	}
 	giantMornings = []lineOfDay{

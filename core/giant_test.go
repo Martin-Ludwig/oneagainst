@@ -134,7 +134,7 @@ func TestTheChurchFallsAndStandsAgain(t *testing.T) {
 			letPass(r, frame)
 		}
 		letPass(r, frame)
-		if !l.Fallen || l.Since > 2*frame || !slices.Contains(r.Enemy.said, textChurch) {
+		if !l.Fallen || l.Since > 2*frame || slices.Contains(r.Enemy.said, textChurch) {
 			t.Errorf("parried %v: fallen %v since %v", parried, l.Fallen, l.Since)
 		}
 		if letPass(r, ChurchDown-500*time.Millisecond); !l.Fallen {

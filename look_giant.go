@@ -10,8 +10,9 @@ import (
 
 // How the act "giant" looks. Its rules lie in core/giant.go.
 
-// ticklesX, ticklesY is the room next to the HP of the hand.
-const ticklesX, ticklesY = 364, 312
+// ticklesX, ticklesY is the room above the end of the knot and left of the HP of the hand, which
+// are large and red by then. The flowers there have fallen before he is ticklish.
+const ticklesX, ticklesY = 356, 296
 
 func init() {
 	show(func(l *core.Little, r *core.Run) display {
@@ -80,7 +81,7 @@ func (h *hud) tickles(l *core.Little) {
 	}
 	pink := rl.Color{R: 255, G: 156, B: 172, A: 255}
 	if l.Still > 0 {
-		h.shine(ticklesX+24, ticklesY+8, 90, 50, with(pink, 0.3+0.3*pulse(3)))
+		h.shine(ticklesX+32, ticklesY+8, 90, 50, with(pink, 0.3+0.3*pulse(3)))
 		h.timer(ticklesX+32, ticklesY+4, float32(time.Duration(l.Still))/float32(core.TickleHolds), pink)
 		return
 	}
