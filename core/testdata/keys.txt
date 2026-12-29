@@ -212,7 +212,7 @@ challenge cable/time
 challenge carfour/asleep
 challenge carfour/boss
 challenge carfour/drifted
-challenge carfour/healthy
+challenge carfour/noheal
 challenge carfour/perfects
 challenge carnine/awake
 challenge carnine/boss

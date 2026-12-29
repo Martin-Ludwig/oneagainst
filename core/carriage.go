@@ -5,7 +5,7 @@ import "time"
 // The rules of the night train: three who sleep behind the ring, a door that opens and shuts,
 // and a conductor who steps aside. The numbers are in content_carriage.go.
 
-// Glimpse is the small picture of the move that the foe loads.
+// Glimpse is the small picture of the next move of the foe.
 type Glimpse int
 
 const (
@@ -23,7 +23,7 @@ type Passengers struct {
 	noTrick
 	Awake int     // of inTheCar
 	Hiss  Pause   // left in which they hiss and neither side gets anywhere
-	Sees  Glimpse // what the foe loads, only while all of them sleep
+	Sees  Glimpse // what the foe does next, only while all of them sleep
 	Gone  bool    // in the tunnel: nobody is to be seen and none of the rules holds
 }
 
@@ -69,8 +69,8 @@ func (p *Passengers) Pass(b *Bout) bool {
 		}
 		p.settle()
 	}
-	if m := b.Loads(); m != nil && p.Awake == 0 {
-		p.Sees = glimpse(m)
+	if p.Awake == 0 {
+		p.Sees = glimpse(b.Next())
 	}
 	return false
 }

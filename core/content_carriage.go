@@ -55,9 +55,9 @@ var conductorSkills = []*Skill{
 var (
 	carfourSlipper = kindOf("corridor", "slipper").strong(17)
 	carfourOwl     = kindOf("shadow", "soot_owl").strong(17)
-	carnineTrolley = kindOf("carfour", "tea_trolley").strong(17)
-	carnineMask    = kindOf("carfour", "sleep_mask").strong(17)
-	carnineCuckoo  = kindOf("clockwork", "cuckoo_bird").strong(17)
+	carnineTrolley = kindOf("carfour", "tea_trolley").strong(16)
+	carnineMask    = kindOf("carfour", "sleep_mask").strong(16)
+	carnineCuckoo  = kindOf("clockwork", "cuckoo_bird").strong(16)
 )
 
 var carriageAreas = []Area{
@@ -76,7 +76,7 @@ var carriageAreas = []Area{
 			{"asleep", counted(asleepKey, 10, "Win 10 fights while all three sleep")},
 			{"drifted", onlyRoad("Always take the Luggage Rack")},
 			{"perfects", perfectsInARow(9)},
-			{"healthy", winHealthy(70)},
+			{"noheal", winWithHeals(3)},
 		}},
 	{Set: setByID("carnine"), Quest: "let_them_sleep", After: "carfour", Trick: newPassengers, Also: []func() Trick{newKnot},
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Sleepers' Side", "Talkers' Side"}, Line: "On his card: Left for sleepers. On the right they talk."},
