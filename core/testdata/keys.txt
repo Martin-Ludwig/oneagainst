@@ -70,6 +70,12 @@ achievement postoffice/master
 achievement postoffice/narrow
 achievement postoffice/perfects
 achievement postoffice/skills
+achievement quietside/challenges
+achievement quietside/foes
+achievement quietside/master
+achievement quietside/narrow
+achievement quietside/perfects
+achievement quietside/skills
 achievement rounds/challenges
 achievement rounds/foes
 achievement rounds/master
@@ -114,6 +120,7 @@ area basic
 area bath
 area bottleneck
 area cable
+area cakebridge
 area carfour
 area carnine
 area carpet
@@ -221,6 +228,11 @@ challenge cable/knot
 challenge cable/noheal
 challenge cable/perfects
 challenge cable/time
+challenge cakebridge/boss
+challenge cakebridge/calm
+challenge cakebridge/drifted
+challenge cakebridge/healthy
+challenge cakebridge/perfects
 challenge carfour/asleep
 challenge carfour/boss
 challenge carfour/drifted
@@ -588,6 +600,7 @@ find feather
 find file
 find first_hut
 find first_recipe
+find folded_note
 find garden
 find glasskey
 find guest_book
@@ -633,6 +646,7 @@ gem bakery
 gem basic
 gem bottleneck
 gem cable
+gem cakebridge
 gem carfour
 gem carnine
 gem carpet
@@ -689,6 +703,7 @@ gem table
 gem tallorder
 gem waiting
 gem wild
+quest ask_the_forks
 quest august_hat
 quest awake
 quest blanket
@@ -757,6 +772,7 @@ scene after_painted_over
 scene after_place_cards
 scene after_ready_cup
 scene after_three_hats
+scene after_two_plates
 scene after_two_stools
 scene after_white_light
 scene after_window_seat
@@ -764,6 +780,7 @@ scene after_you
 scene almost_done
 scene armbands
 scene both_papers
+scene cakebridge_welcome
 scene casting_yard
 scene count_the_windows
 scene does_not_fit
@@ -786,6 +803,7 @@ scene lovly
 scene my_pillow
 scene no_number
 scene no_whistle
+scene nobody_was_angry
 scene not_yet
 scene one_name
 scene one_stool
@@ -820,6 +838,7 @@ set bakery
 set basic
 set bottleneck
 set cable
+set cakebridge
 set carfour
 set carnine
 set carpet
@@ -911,6 +930,12 @@ skill cable_cabin
 skill cable_card
 skill cable_line
 skill cable_mitten
+skill cakebridge_icing
+skill cakebridge_knife
+skill cakebridge_plate
+skill cakebridge_rail
+skill cakebridge_slice
+skill cakebridge_wedding
 skill carfour_oil
 skill carfour_rack
 skill carfour_slippers
@@ -1330,6 +1355,10 @@ spot postoffice/note
 spot postoffice/numbers
 spot postoffice/post
 spot postoffice/waiting
+spot quietside/cakebridge
+spot quietside/last_sign
+spot quietside/one_slice
+spot quietside/quietship
 spot rounds/bed
 spot rounds/crystal
 spot rounds/deep
@@ -1411,6 +1440,7 @@ world hushmount
 world inside
 world low
 world postoffice
+world quietside
 world rounds
 world ships
 world smooth
