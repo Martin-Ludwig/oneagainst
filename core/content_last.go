@@ -127,7 +127,7 @@ var lastWord = Area{
 		Boss: EnemyKind{ID: "actually", Name: "Actually", HP: 380, Power: 31, Pause: 450 * time.Millisecond},
 	},
 	After: "lecture", Stages: 1, Gold: 17, Duel: true, Trick: newLastCorrection,
-	Won: "She stopped in the middle of a sentence",
+	Won: "She is out of words",
 	Words: []string{
 		"Actually: You have come to tell me something. People do that. It takes me one minute to correct them.",
 		"Riva: And after that nobody talks to you any more.",
