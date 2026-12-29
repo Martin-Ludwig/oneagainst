@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"strconv"
 	"time"
 
@@ -57,7 +58,7 @@ func (h *hud) picture(s *core.Skill, stage int, x, y, size float32, tint rl.Colo
 // pictureShare draws only the lower part of the icon, from below up to share.
 func (h *hud) pictureShare(s *core.Skill, stage int, x, y, size, share float32, tint rl.Color) {
 	left, top, cut := round(x-size/2), round(y-size/2), round(size*(1-share))
-	cells := skillIcons[iconOf(s)]
+	cells := skillIcons[cmp.Or(h.costume, iconOf(s))]
 	if len(cells) == 0 {
 		box(left, top+cut, size, size-cut, tinted(hue(s.Color), tint))
 		if share == 1 {

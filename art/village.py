@@ -4,7 +4,7 @@ The picture is half as large as the screen and dark below y = 336, where the sig
 people are. They stand in cells below the picture, because the game lets them breathe: the trader,
 the one with the quests and the smith.
 """
-import os
+import os, sys
 import numpy as np
 from PIL import Image
 import map as chart
@@ -125,7 +125,16 @@ def highbough():
     dark(s, 330, 384, .13); return s
 
 
+def aboard():
+    """While the village is locked its people live in the galley: the empty room, and below it the same three."""
+    from galley import kitchen
+    im = Image.fromarray((np.clip(kitchen(None).a, 0, 1) * 255).round().astype(np.uint8)).resize((320, 240), Image.BOX).convert('RGBA')
+    old = Image.open(f'{chart.ART}/../assets/village_highbough.png').convert('RGBA'); all = Image.new('RGBA', old.size); all.paste(im); all.paste(old.crop((0, 240, *old.size)), (0, 240))
+    path = f'{chart.ART}/../assets/village_aboard.png'; all.quantize(256, method=2, dither=Image.Dither.NONE).save(path, optimize=True); print(os.path.getsize(path) // 1024, 'KB')
+
+
 if __name__ == '__main__':
+    if sys.argv[1:] == ['aboard']: aboard(); sys.exit()
     im = Image.fromarray((np.clip(highbough().a, 0, 1) * 255).round().astype(np.uint8)).resize((320, 240), Image.BOX).convert('RGBA')
     all = Image.new('RGBA', (320, 240 + CELL[1])); all.paste(im)
     for i, who in enumerate((someone('green', 'linen', 'ginger', 'ginger', 'cloth'), someone('blue', 'blue', 'hair', 'hair', hold='scroll'), someone('linen', 'leather', 'bark', 'bark', hold='hammer', big=1.16))): all.paste(Image.fromarray(who[0]), (i * CELL[0], 240))

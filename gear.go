@@ -306,11 +306,11 @@ func (h *hud) about(s *core.Skill, p *core.Profile, slot int, smith bool) {
 	case gem != nil:
 		text, c = gem.Describe(slot), rl.ColorLerp(hue(gem.Color), rl.White, 0.3)
 	case p.ForSale() != nil:
-		text = core.TextStoneWaits
+		text = p.Where(core.TextStoneWaits)
 	case p.GemFits(slot) && smith:
 		text, c = core.TextGemFits, gold
 	case p.GemFits(slot):
-		text, c = core.TextSmithGems, gold
+		text, c = p.Where(core.TextSmithGems), gold
 	}
 	y = max(y+1, min(412, aboutFoot-gemHigh))
 	h.stone(gem, 42, max(y+12, 424), 1, rl.White)
