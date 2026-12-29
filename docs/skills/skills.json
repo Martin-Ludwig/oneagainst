@@ -5334,8 +5334,8 @@
     {
      "id": "snow_globe",
      "name": "Snow Globe",
-     "hp": 125,
-     "power": 19,
+     "hp": 115,
+     "power": 17,
      "pauseMs": 600,
      "skills": [
       "basic_blade",
@@ -5348,7 +5348,7 @@
      "id": "icicle",
      "name": "Icicle",
      "hp": 105,
-     "power": 19,
+     "power": 17,
      "pauseMs": 500,
      "skills": [
       "basic_jab",
@@ -5366,7 +5366,7 @@
     "id": "rescuer",
     "name": "The Rescuer",
     "hp": 330,
-    "power": 36,
+    "power": 34,
     "pauseMs": 450,
     "skills": [
      "basic_jab",
@@ -5405,8 +5405,8 @@
     {
      "id": "hole_punch",
      "name": "Hole Punch",
-     "hp": 135,
-     "power": 21,
+     "hp": 120,
+     "power": 18,
      "pauseMs": 650,
      "skills": [
       "basic_jab",
@@ -5425,7 +5425,7 @@
     "id": "sentry",
     "name": "The Sentry",
     "hp": 340,
-    "power": 40,
+    "power": 36,
     "pauseMs": 450,
     "skills": [
      "basic_jab",
@@ -5464,8 +5464,8 @@
     {
      "id": "boot_rack",
      "name": "Boot Rack",
-     "hp": 140,
-     "power": 21,
+     "hp": 125,
+     "power": 18,
      "pauseMs": 650,
      "skills": [
       "basic_blade",
@@ -5484,7 +5484,7 @@
     "id": "big_letterbox",
     "name": "Big Letterbox",
     "hp": 340,
-    "power": 38,
+    "power": 35,
     "pauseMs": 450,
     "skills": [
      "basic_blade",

@@ -89,14 +89,14 @@ var auntWinterSkills = []*Skill{
 
 // Those who were here before as well, each as strong as it fits the place.
 var (
-	slopeHare      = kindOf("frost", "snowhare").strong(18)
-	slopePenguin   = kindOf("frost", "penguin").strong(18)
-	gondolaIcicle  = kindOf("slope", "icicle").strong(21)
-	gondolaFisher  = kindOf("frost", "ice_fisher").strong(21)
-	gondolaTickets = kindOf("illusion", "ticket_man").strong(21)
-	hutsGlobe      = kindOf("slope", "snow_globe").strong(21)
-	hutsLetterbox  = kindOf("doors", "letterbox").strong(21)
-	hutsSailor     = kindOf("frost", "frozen_sailor").strong(21)
+	slopeHare      = kindOf("frost", "snowhare").strong(16)
+	slopePenguin   = kindOf("frost", "penguin").strong(16)
+	gondolaIcicle  = kindOf("slope", "icicle").strong(18)
+	gondolaFisher  = kindOf("frost", "ice_fisher").strong(18)
+	gondolaTickets = kindOf("illusion", "ticket_man").strong(18)
+	hutsGlobe      = kindOf("slope", "snow_globe").strong(18)
+	hutsLetterbox  = kindOf("doors", "letterbox").strong(18)
+	hutsSailor     = kindOf("frost", "frozen_sailor").strong(18)
 )
 
 // hatsCableOpening comes before the first trip there.
