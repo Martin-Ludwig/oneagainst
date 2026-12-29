@@ -302,7 +302,7 @@ func (h *hud) dusk(g *core.Game, s *core.Siege, view *scene) {
 		h.text(fmt.Sprintf("+%d", s.Gold), 254, 326, 3, 0, ivory)
 	}
 	if s.XP > 0 {
-		h.mark("star", 372, 350, 2, solid, amber)
+		h.mark("badge", 372, 350, 2, solid, amber)
 		h.text(fmt.Sprintf("+%d", s.XP), 394, 326, 3, 0, ivory)
 	}
 	h.tip(s.Tip, 346, in)
