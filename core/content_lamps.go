@@ -47,10 +47,10 @@ var lampsAreas = []Area{
 			"Tau: I'm sorry. I didn't think.",
 			"Old Tusk: You're all sorry, and you all move his chair. If anybody touches it again, they deal with me.",
 		}, Challenges: []Challenge{
-			{bossKey, beatNamed("Old Tusk")},
+			{bossKey, wonAs("Sit down with Old Tusk")},
 			{"seat", counted(seatKey, 1, "Never hit the empty side in one fight")},
 			{"drifted", onlyRoad("Always take the way over the ice")},
-			{"perfects", perfectsInARow(9)},
+			{"perfects", perfectsInARow(10)},
 			{"noheal", winWithHeals(3)},
 		}},
 }

@@ -16,7 +16,7 @@ func init() {
 		switch {
 		case v.Resting:
 			// Nobody fights any more: no skills and no clock behind the one button.
-			d := display{peace: true, below: func(h *hud) { h.closed = true }}
+			d := display{peace: true, bare: true, below: func(h *hud) { h.closed = true }}
 			if v.RivaSits {
 				d.her = "sit"
 			}

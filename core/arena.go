@@ -310,6 +310,7 @@ func (f *feud) foe(r *Run) (string, Enemy) {
 		e.HP = f.hp
 	}
 	e.floor = e.MaxHP * (feudMeetings - 1 - f.Met) / feudMeetings
+	e.least = e.floor
 	if !last { // one more skill every time
 		e.Chains = e.Chains[:min(len(e.Chains), feudSkills+f.Met)]
 	}
@@ -330,7 +331,7 @@ func (f *feud) foe(r *Run) (string, Enemy) {
 // act lets the boss leave as soon as it has lost its quarter.
 func (f *feud) act(r *Run, _ time.Duration) {
 	e := &r.Enemy
-	if !e.Boss || f.Met == feudMeetings-1 || e.HP > e.floor || !r.Hero.Alive() {
+	if !e.Boss || f.Met == feudMeetings-1 || e.HP > e.least || !r.Hero.Alive() {
 		return
 	}
 	f.hp = e.HP
