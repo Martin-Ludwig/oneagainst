@@ -83,17 +83,8 @@ func TestWhoeverKeepsLosingHearsOfEasy(t *testing.T) {
 				}
 				g.Update(Input{}, frame)
 			}
-			g.noted = 0
-			r.leave()
-			for range 40 { // through the evening
-				if m, ok := g.Screen.(*Menu); ok && m.Kind == Briefing {
-					break
-				}
-				g.Update(Input{Confirm: true}, slideAfter+frame)
-			}
-			note, _ := g.Note()
-			if want := level == Normal && n == tooManyLost-1; (note == textEasier) != want {
-				t.Errorf("%s, lost %d times: %q", level, n+1, note)
+			if want := level == Normal && n == tooManyLost-1; (r.Tip.Text == textEasier) != want {
+				t.Errorf("%s, lost %d times: %q", level, n+1, r.Tip.Text)
 			}
 		}
 	}

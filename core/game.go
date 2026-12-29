@@ -39,6 +39,7 @@ type Game struct {
 	rng     *rand.Rand
 	quit    bool
 	lost    int // trips in a row
+	advised int // so many tips were given, see advise
 }
 
 // NewGame loads the saved progress and returns a game that starts in town,

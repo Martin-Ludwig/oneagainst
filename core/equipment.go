@@ -202,7 +202,7 @@ func (p *Profile) hero(l Loadout) Fighter {
 }
 
 // Equipment is the screen that shows the five pieces, each with its skill and
-// its gem. Everything the player changes about them starts here.
+// its gem. The skills can be changed everywhere, the gems only at the smith.
 type Equipment struct {
 	ButtonList
 	Slot  int      // the one described
@@ -255,16 +255,17 @@ func (g *Game) showSmith(slot int, back func()) {
 // layout adds the buttons for the chosen piece.
 func (e *Equipment) layout() {
 	e.Buttons = e.Buttons[:e.Skills]
-	skill, gem := actionArea, Rect{454, 280, 180, 92}
+	gems := e.Smith && e.game.Profile.HasGems()
+	skill, gem := actionArea, Rect{}
 	if e.Smith {
-		if e.game.Profile.HasGems() { // three buttons
+		if gems { // three buttons
 			skill, gem = Rect{454, 334, 180, 72}, Rect{454, 407, 180, 72}
 		}
 		e.Buttons = append(e.Buttons, e.improvement())
 	}
 	e.Buttons = append(e.Buttons, Button{Label: textSkill, Area: skill, Do: e.skills})
-	if e.game.Profile.HasGems() {
-		label := textAddGem
+	if gems {
+		label := TextAddGem
 		if e.game.Profile.GemIn(e.Slot) != nil {
 			label = textGem
 		}

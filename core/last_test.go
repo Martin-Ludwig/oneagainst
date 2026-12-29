@@ -202,6 +202,9 @@ func argue(t *testing.T) (*Run, *Figurehead) {
 	if !f.Arguing || r.Offered() != 2 || r.Buttons[0].Label != textYouAreRight || r.Buttons[1].Label != textYouAreWrong {
 		t.Fatalf("%+v with %v", f, r.Buttons)
 	}
+	if r.Twist.Text != textNeverLost {
+		t.Errorf("the player answers to %q", r.Twist.Text)
+	}
 	return r, f
 }
 
@@ -222,11 +225,17 @@ func TestTwoAnswersAreEnough(t *testing.T) {
 	r, f := argue(t)
 	hero := r.Hero.HP
 	r.Buttons[0].Do()
+	if letPass(r, 2*frame); r.Twist.Text != textCorrect {
+		t.Errorf("she answers %q", r.Twist.Text)
+	}
 	if letPass(r, LastWordWaits-time.Second); r.Outcome != Fighting || f.Answers != 1 {
 		t.Fatalf("after one answer: %+v", f)
 	}
 	r.Buttons[1].Do()
 	r.Buttons[1].Do()
+	if letPass(r, frame); r.Offered() != 1 || !r.Buttons[0].Disabled {
+		t.Error("her last sentence can be answered")
+	}
 	if letPass(r, 2*TwistShown+time.Second); r.Outcome != Won || f.Answers != 2 || r.Hero.HP < hero {
 		t.Errorf("outcome %v, %+v, %d HP", r.Outcome, f, r.Hero.HP)
 	}

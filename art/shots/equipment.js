@@ -1,4 +1,4 @@
-// From a hired scout to a skill and a gem in the equipment, the way a new player
+// From a hired scout to a skill in the equipment, the way a new player
 // goes: by tapping, then with the keys of the handheld.
 module.exports = async ({shot, tap, wait, save, page}) => {
   const go = async (x, y, ms = 2600) => { await tap(x, y); await wait(ms); };
@@ -29,15 +29,6 @@ module.exports = async ({shot, tap, wait, save, page}) => {
   await go(110, 235);
   await shot('skills-unfound');
   await go(36, 36);
-  await go(544, 325); // add gem
-  await shot('gems');
-  await go(544, 430, 500);
-  await shot('gems-equipped');
-  await go(530, 235);
-  await go(544, 430, 500); // not enough
-  await shot('gems-refused');
-  await go(36, 36);
-  await shot('equipment-gem');
   await save({...mine, loot: 'fire'});
   await go(320, 430);
   await shot('pack-material');
