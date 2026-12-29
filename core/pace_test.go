@@ -308,8 +308,9 @@ func TestPace(t *testing.T) {
 	}
 	players := *journeys
 	acts := closings()
-	for i := range 3 * len(bots) {
-		b, asks, buys := bots[i/3], i%3 > 0, i%3 > 1
+	everybody := append([]bot{casual}, bots...)
+	for i := range 3 * len(everybody) {
+		b, asks, buys := everybody[i/3], i%3 > 0, i%3 > 1
 		b.level, b.grows, b.knows = *level, buys, true
 		t.Run(b.name+[]string{"", ", with quests", ", with quests and the smith"}[i%3], func(t *testing.T) {
 			t.Parallel()
