@@ -138,6 +138,7 @@ area illusion
 area jokes
 area july
 area kitchen
+area lamps
 area lane
 area lastword
 area lecture
@@ -356,6 +357,11 @@ challenge kitchen/cool
 challenge kitchen/healthy
 challenge kitchen/perfects
 challenge kitchen/time
+challenge lamps/boss
+challenge lamps/drifted
+challenge lamps/healthy
+challenge lamps/perfects
+challenge lamps/seat
 challenge lane/boss
 challenge lane/drifted
 challenge lane/excuses
@@ -572,6 +578,7 @@ find second_hut
 find sketch
 find sketchbook
 find tarred_rope
+find tea_bag
 find third_hut
 find tiny_sail
 find torch
@@ -608,6 +615,7 @@ gem illusion
 gem jokes
 gem july
 gem kitchen
+gem lamps
 gem lane
 gem lecture
 gem mail
@@ -655,6 +663,7 @@ quest lamp
 quest laughter
 quest left_boot
 quest let_them_sleep
+quest light_the_lamps
 quest lost_yawn
 quest make_noise
 quest nets
@@ -689,6 +698,7 @@ scene
 scene after_corrected
 scene after_flat
 scene after_lines
+scene after_new_lamp
 scene after_no_prices
 scene after_painted_over
 scene after_place_cards
@@ -709,6 +719,7 @@ scene first_row
 scene first_slice
 scene good_manners
 scene handed_in
+scene he_is_late
 scene he_walked_on
 scene her_song
 scene last_word
@@ -734,6 +745,7 @@ scene the_day_before
 scene third_ship
 scene three_hats
 scene tie_the_knot
+scene two_cups
 scene two_ends
 scene two_hollows
 scene two_kitchens
@@ -769,6 +781,7 @@ set illusion
 set jokes
 set july
 set kitchen
+set lamps
 set lane
 set lecture
 set mail
@@ -960,6 +973,12 @@ skill kitchen_iron
 skill kitchen_ladle
 skill kitchen_leftovers
 skill kitchen_lid
+skill lamps_cup
+skill lamps_foghorn
+skill lamps_hook
+skill lamps_ice
+skill lamps_lantern
+skill lamps_sugar
 skill lane_catapult
 skill lane_kart
 skill lane_promise
@@ -1258,6 +1277,8 @@ spot tracks/big_cork
 spot tracks/bottleneck
 spot tracks/carfour
 spot tracks/carnine
+spot tracks/knitted_lamp
+spot tracks/lamps
 spot tracks/loud_list
 spot tracks/reststop
 spot tracks/trackship
