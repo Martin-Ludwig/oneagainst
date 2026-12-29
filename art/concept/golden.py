@@ -124,8 +124,8 @@ def rule37():
     for full in (0, 1, 2):
         s = fight29('outerdoors', of('doorknob', *(('idle', 0), ('hurt', 0), ('blushes', 1))[full]), him=tau(), her=riva()); s.a = s.a.astype(np.float32)
         for j, n in enumerate(('outerdoors_knocker', 'outerdoors_chain')):
-            x = 290 + 60 * j; S.pic(s, of('jailcell'), x, 84, 1)
-            if j < full: S.pic(s, (cut_icon(K.OWN[n, 0]), 13, 13), x, 65, 1); S.pic(s, of('jailcell', 'bars'), x, 84, 1)
+            x = 280 + 84 * j; S.pic(s, of('jailcell'), x, 100, 2)
+            if j < full: S.pic(s, (cut_icon(K.OWN[n, 0]), 13, 13), x, 62, 2); S.pic(s, of('jailcell', 'bars'), x, 100, 2)
         Q.append(s)
     sheet_of(Q, 'regel')
 def cut_icon(f):
