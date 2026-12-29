@@ -5,7 +5,7 @@ from passage import riva as riva_, tau as tau_
 
 CALM = dict(sheathed=True, bare=True)
 tau, riva = functools.partial(tau_, look='bigbow'), functools.partial(riva_, look='sash')
-OWN = {"34": "skillicons_bill", "35": "skillicons_piggy", "36": "skillicons_ball", "37": "skillicons_jail"}
+OWN = {"34": "skillicons_bill", "35": "skillicons_piggy", "36": "skillicons_ball", "37": "skillicons_jail", "38": "skillicons_beak"}
 def sets(act, which, name, names): SKILLS.extend((i, 0, t) if len(q) == 0 else (i, q[0], t) for i, t, *q in names); K = __import__(OWN[act]); sugar.round_icons(K.OWN, [(i, n, t) for i, n, t in SKILLS if i.split('_')[0] in which], f'{OUT}/{name}.png')
 
 
@@ -135,11 +135,25 @@ def small37():
     import story_jail as S; small([('outerdoors', 'The Outer Doors'), ('innercell', 'The Innermost Cell')], [('aventurine', 'Aventurine'), ('astrophyllite', 'Astrophyllite')], [(S.prop(S.SJ.picnic)[0], 'since lunch', 1), (S.prop(S.SJ.lockpile, 2)[0], 'not good enough', 1)], 'kleines')
 
 
-ACTS = {'37': [foes37, warden37, tumbler37, shapes37, places37, icons37, small37, rule37],
+# ---------------------------------------------------------------- the harbour without a pier
+
+HARBOUR = (('Buoy', 'buoy', 'Buoy'), ('Fish Crate', 'fishcrate', 'Ripest Crate'))
+def foes38(): rows(HARBOUR, 'gegner', 2700)
+def bill38():
+    boss('Captain Bill', 'captainbill', [('swallows Tau', 'tau_in', 0), ('swallows Riva', 'riva_in', 0), ('sneezes', 'sneeze', 2)], 3300); line_up(f'{OUT}/captain-bill-schnabel.png', [[('full', of('captainbill')), ('empty', of('captainbill', 'empty')), ('open', of('captainbill', 'opens', 1)), ('about to sneeze', of('captainbill', 'sneeze', 1)), ('empty and glad', of('captainbill', 'empty_glad')), ('holds still', of('captainbill', 'write'))]], k=2, back=BACK, width=3000)
+def shapes38(): shapes_([(n, m) for n, m, _ in HARBOUR] + [('Captain Bill', 'captainbill')], 'silhouetten')
+def places38(): sheet_of([fight29('pier', of('fishcrate'), him=tau(), her=riva()), fight29('pier', of('captainbill'), him=tau(), her=riva()), fight29('pier', of('buoy'), far='pier_back_far', him=tau(), her=riva()), fight29('pier', of('captainbill', 'empty_glad'), far='pier_night_far', him=tau(), her=riva())], 'orte')
+def icons38(): SKILLS.clear(); sets('38', ('pier',), 'skills', [('pier_oar', 'Harbour Pole'), ('pier_oar', 'Shove', 1), ('pier_herring', 'Cold Herring'), ('pier_chowder', 'Fish Soup'), ('pier_tuba', 'Tuba'), ('pier_plank', 'Whole Pier'), ('pier_ferry', 'Noon Ferry')])
+def small38():
+    import story_beak as S; small([('pier', 'The Missing Pier')], [('hemimorphite', 'Hemimorphite')], [(S.tuba_()[0], 'a little damp', 1), (S.prop(S.SB.gap_sign)[0], 'mind the gap', 1), (S.kiosk_()[0], 'the kiosk', 1)], 'kleines')
+
+
+ACTS = {'38': [foes38, bill38, shapes38, places38, icons38, small38],
+    '37': [foes37, warden37, tumbler37, shapes37, places37, icons37, small37, rule37],
     '36': [foes36, wall36, bidder36, lady36, hat36, shapes36, places36, rule36, icons36, map36, small36],
     '35': [foes35, pig35, bo35, shapes35, places35, rule35, icons35, small35],
     '34': [look34, foes34, tidy34, carat34, arm34, tare34, shapes34, places34, icons34, map34, rule34, small34]}
-STILLS = {'34': 'story_bill', '35': 'story_piggy', '36': 'story_ball', '37': 'story_jail'}
+STILLS = {'34': 'story_bill', '35': 'story_piggy', '36': 'story_ball', '37': 'story_jail', '38': 'story_beak'}
 JOBS = {f.__name__: f for q in ACTS.values() for f in q}
 for a_, m_ in STILLS.items(): JOBS |= scenes(m_, a_)
 

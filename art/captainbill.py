@@ -3,13 +3,13 @@
 full: how full the pouch is, 0 to 1. open: how far the beak stands open. who: 'tau' or 'riva' looks out of it."""
 from nest import *
 
-W, H, OX, OY = SIZE = (232, 190, 128, 14)
+W, H, OX, OY = SIZE = (200, 182, 110, 12)
 MATS = NEST | {'peli': (R('6c84ac', 'a4b8d4', 'dce8f4', 'fcfeff', 'ffffff'), .1, .05), 'peld': (R('28385c', '40588c', '6c8cb8', 'a4c4dc'), .12, .05), 'beaku': (R('8c4c14', 'd08c28', 'f8c850', 'fcec9c', 'fffce0'), .6, .03), 'pouch': (R('94501c', 'cc8038', 'f0b064', 'fcd89c', 'fff0cc'), .35, .03), 'webb': (R('8c4818', 'cc7c28', 'f4b450', 'fce09c'), .2, .03), 'capb': (R('141c44', '243870', '3c5ca4', '7ca0d4', 'c4dcf4'), .2, .03), 'mouthp': (R('4c1c3c', '843c5c', 'b8687c'), .05, .02)}
 REST = BASE | dict(lean=0, full=.75, open=0., la=(-6, 44), ra=(66, 40), step=0., tilt=0., who='', only=False, feather=0.)
 
 
 def bird(p, only=False):
-    f, c, T, g = stand(p, SIZE, 1., tip=-14); st, fu, op = p['step'], p['full'], p['open']; D = T @ rot('z', p['lean']); k = lambda x, y, z=0.: g(0, 0) + D @ np.array([x, y * p['squash'], z], float); n = D @ rot('z', p['nod']); h0 = k(10, 124, 0); v = lambda x, y, z=0.: h0 + n @ np.array([x, y, z], float)
+    f, c, T, g = stand(p, SIZE, .84, tip=-14); st, fu, op = p['step'], p['full'], p['open']; D = T @ rot('z', p['lean']); k = lambda x, y, z=0.: g(0, 0) + D @ np.array([x, y * p['squash'], z], float); n = D @ rot('z', p['nod']); h0 = k(10, 124, 0); v = lambda x, y, z=0.: h0 + n @ np.array([x, y, z], float)
     if not only:
         for s in (-1, 1): b = g(32 + 12 * s + 8 * st * s, 4 + 5 * max(0, st * s), 7 * s); c.tube([k(32 + 11 * s, 24, 7 * s), b + T @ np.array([2, 4, 0])], [4, 3.4], 'webb'); [c.tube([b + T @ np.array([3, 1, 0]), b + T @ np.array([-15, -1.4, z])], [3, 2.4], 'webb') for z in (-6, 0, 6)]; c.blob(b + T @ np.array([-6, -1, 0]), (9, 2, 8), 'webb')
         c.blob(k(34, 48, 0), (40, 34, 30), 'peli', R=D @ rot('z', -16)); [c.tube([k(62, 52, z), k(88, 44 + 3 * z / 6, z)], [8, 3], 'peld') for z in (-7, 0, 7)]
@@ -36,7 +36,7 @@ def draw(p):
     # somebody looks out of the beak: first the bird, then the head, then the bag before it
     import hero, partner
     im = np.array(out[0]); front = np.asarray(bird(p, True)[0]); F = hero.frames()['idle'][0] | dict(sheathed=True, bare=True, flip=False) if p['who'] == 'tau' else partner.frames()['idle'][0] | dict(tool=False)
-    a = np.asarray((hero.draw_bigbow if p['who'] == 'tau' else partner.draw_sash)(F)[0]); ys, xs = np.nonzero(a[..., 3] > 40); top = ys.min(); a = a[top:top + 52]; ox = hero.OX if p['who'] == 'tau' else partner.OX; m = front[..., 3] > 40; ay, ax = np.nonzero(m); cx = int(ax.min() + (ax.max() - ax.min()) * .50); col = np.nonzero(m[:, cx])[0]; y0 = int(col.min()) - 36 + int(4 * p['full']); x0 = cx - ox
+    a = np.asarray((hero.draw_bigbow if p['who'] == 'tau' else partner.draw_sash)(F)[0]); ys, xs = np.nonzero(a[..., 3] > 40); top = ys.min(); a = a[top:top + 52, ::-1]; ox = a.shape[1] - 1 - (hero.OX if p['who'] == 'tau' else partner.OX); m = front[..., 3] > 40; ay, ax = np.nonzero(m); cx = int(ax.min() + (ax.max() - ax.min()) * .50); col = np.nonzero(m[:, cx])[0]; y0 = int(col.min()) - 36 + int(4 * p['full']); x0 = cx - ox
     for y in range(a.shape[0]):
         for x in range(a.shape[1]):
             Y, X = y0 + y, x0 + x
