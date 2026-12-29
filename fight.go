@@ -326,7 +326,7 @@ func (h *hud) duel(view *scene, hero, foe *core.Fighter, overtime int, names boo
 		d := view.dial()
 		if hero.Drift > 0 {
 			h.slack(d, hero)
-		} else if ringed(hero, foe) {
+		} else if !h.closed && ringed(hero, foe) {
 			h.ring(d, hero)
 			h.parry(d, hero, foe)
 		}

@@ -8,11 +8,15 @@ import (
 
 // How the act "lamps" looks. Its rules lie in core/lamps.go.
 
+// seatX, seatY is the air above the empty chair.
+const seatX, seatY = 284, 128
+
 func init() {
 	show(func(v *core.Vigil, _ *core.Run) display {
 		switch {
 		case v.Resting:
-			d := display{peace: true}
+			// Nobody fights any more: no skills and no clock behind the one button.
+			d := display{peace: true, below: func(h *hud) { h.closed = true }}
 			if v.RivaSits {
 				d.her = "sit"
 			}
@@ -21,7 +25,15 @@ func init() {
 			}
 			return d
 		case v.Leaning:
-			return display{pose: "before"}
+			// The empty side shines, and a bar above the chair says how long he leans.
+			return display{pose: "before", draw: func(h *hud, _ *scene) {
+				if h.greeting {
+					return
+				}
+				left := 1 - float32(v.Clock%core.LeansEvery)/float32(core.LeansFor)
+				h.shine(seatX, seatY+70, 110, 160, with(gold, 0.25+0.2*pulse(2)))
+				h.timer(seatX, seatY, left, gold)
+			}}
 		case v.Flipper:
 			return display{pose: "table"}
 		}

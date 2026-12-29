@@ -165,7 +165,7 @@ func TestATouchedChairDoesNotCount(t *testing.T) {
 
 func TestTheBasicAttackLeavesTheChairAlone(t *testing.T) {
 	r, v := vigil(t)
-	clockTo(r, v, leansEvery+frame)
+	clockTo(r, v, LeansEvery+frame)
 	press(r, 0, false)
 	press(r, 0, true)
 	if v.Touched || v.Resting || len(r.Enemy.said) != 0 {

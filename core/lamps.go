@@ -39,9 +39,9 @@ func (v *Vigil) rest(b *Bout) {
 func (v *Vigil) Pass(b *Bout) bool {
 	if v.rest(b); !v.Resting {
 		v.Clock += b.Dt
-		phase := v.Clock % leansEvery
-		v.Leaning = v.Clock >= leansEvery && phase < leansFor
-		v.Flipper = phase >= leansEvery-leansFirst
+		phase := v.Clock % LeansEvery
+		v.Leaning = v.Clock >= LeansEvery && phase < LeansFor
+		v.Flipper = phase >= LeansEvery-leansFirst
 		return false
 	}
 	v.Waited += b.Dt
