@@ -10,12 +10,13 @@ DAY, STAR = np.array([1.02, 1.0, .97], np.float32), np.array([.62, .70, 1.0], np
 
 
 def fist(an='idle', i=0, **kw): return foe(hand_, an, i, **kw)
-def elbow(stage=0, show=None): return f32(place('tallorder', rays=.3, show=show or NONE, **({'far': f'tallorder_far_{stage}'} if stage else {})))
+def sky_(stage): return ('tallorder_sleeps_far', 'tallorder_far', 'tallorder_down_far', 'tallorder_half_far')[stage]                                            # asleep, awake, the church down, half up
+def elbow(stage=0, show=None): return f32(place('tallorder', rays=.3, show=show or NONE, far=sky_(stage)))
 def folks(i, look='calm'): return _folk(look=look, **(dict(coat='cream', hat='cream', hair='gold'), dict(coat='mustard', hat='navy', build='tall', hair='silver'), dict(coat='plum', hat='gold', build='bent'), dict(coat='mint', hat='mustard', build='tall', hair='gold'))[i])
 
 
 def raw_far(stage=1):
-    from PIL import Image; import os; return np.asarray(Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', f'tallorder_far_{stage}.png' if stage else 'tallorder_far.png')).convert('RGB')).astype(np.float32) / 255
+    from PIL import Image; import os; return np.asarray(Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', sky_(stage) + '.png')).convert('RGB')).astype(np.float32) / 255
 
 
 def close(stage, x0, y0, k, tint=(1, 1, 1), night=False):

@@ -70,7 +70,7 @@ var giantNights = map[string][]Night{
 
 // giantTale holds nothing up.
 var giantTale = Tale{
-	{"quiet_street", "Baker", "Could you keep the street quiet? When it tickles, he sneezes, and I've got a cake in the oven.", beatFoes(10, "tallorder"), Reward{Gold: 660, Supplies: 6},
+	{"quiet_street", "Baker", "Could you keep the street quiet? When it tickles, he sneezes.", beatFoes(10, "tallorder"), Reward{Gold: 660, Supplies: 6},
 		[]string{"Baker: It's the shoehorns. They run up and down his sleeve and try to fit things in."},
 		[]string{"Baker: He sneezed anyway. The cake's in the next village now, and they say that it's very good."}},
 }
@@ -173,7 +173,7 @@ var giantAct = Act{
 	Spots: giantSpots,
 	Host:  giantTale,
 	Gems: []Gem{
-		{Set: setByID("tallorder"), Stone: "Amazonite", Talk: "Nobody ever found one in that river.", Text: "%d damage", Effect: Effect{Do: doDamage, Amount: 3}},
+		{Set: setByID("tallorder"), Stone: "Amazonite", Talk: "It's named after a river.", Text: "%d damage", Effect: Effect{Do: doDamage, Amount: 3}},
 	},
 	Tins: map[string]string{
 		"tallorder": "This is for somebody large. I packed eleven.",
