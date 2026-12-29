@@ -47,6 +47,7 @@ type scene struct {
 	tide      float32     // where the second sky begins
 	lean      float32     // to which side the water runs, from -1 to 1
 	form      string      // how the foe looks now, see formOf
+	keeps     [2]string   // what Tau and Riva do for as long as a trick wants it, see display
 	pose      string      // what it does as long as it neither strikes nor is hurt
 	nap       bool        // the foe sleeps in the middle of it
 	pace      pace
@@ -663,6 +664,9 @@ func (a *actor) flower(i int) (x, y float32) {
 // picture picks the frame that shows what f is doing.
 func (s *scene) picture(a *actor, f, foe *core.Fighter) frame {
 	fig := a.fig
+	if keeps := s.kept(s.pair.ahead); a == &s.hero && keeps != "" {
+		return loop(fig.anim(keeps), s.now, 300*time.Millisecond)
+	}
 	if !f.Alive() && a.leaps() {
 		_, _, f := a.leap()
 		return f

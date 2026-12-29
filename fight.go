@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"fmt"
 	"math"
 	"slices"
@@ -62,7 +63,7 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 		progress = view.morning
 	}
 	h.peace = slices.ContainsFunc(signsOf(r), func(s display) bool { return s.peace })
-	view.far = ""
+	view.far, view.keeps = "", [2]string{}
 	if r.ShipDone() {
 		view.far = strconv.Itoa(core.PartsOfShip)
 	}
@@ -70,6 +71,7 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 		if s.far != "" {
 			view.far = s.far
 		}
+		view.keeps = [2]string{cmp.Or(s.him, view.keeps[0]), cmp.Or(s.her, view.keeps[1])}
 	}
 	view.floor = func() {
 		h.stamped(r.Stamps)

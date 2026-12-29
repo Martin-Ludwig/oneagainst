@@ -19,7 +19,7 @@ def little(): return prop(HB.skiff, 0, True)
 
 def harbour(second=False, show=None, tint=(1, 1, 1)):
     """The harbour, and over the ice in front fresh snow, for that is where the text stands."""
-    s = f32(place('lamps', rays=.3, show=show or NONE, **({'far': 'lamps_far_1'} if second else {}))); s.a = clip(s.a * np.array(tint, np.float32)); return f32(s)
+    s = f32(place('lamps', rays=.3, show=show or NONE, **({'far': 'lamps_home_far'} if second else {}))); s.a = clip(s.a * np.array(tint, np.float32)); return f32(s)
 
 
 def dawn(second=True):

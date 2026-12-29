@@ -98,6 +98,14 @@ func acting(f *core.Fighter) (m *core.Move, hers bool) {
 	return f.Bar.Move, f.Hers(f.Bar.Move)
 }
 
+// kept is what a trick lets one of them do, see display.
+func (s *scene) kept(hers bool) string {
+	if hers {
+		return s.keeps[1]
+	}
+	return s.keeps[0]
+}
+
 // drawMate draws the one behind.
 func (s *scene) drawMate(hero *core.Fighter) {
 	p := &s.pair
@@ -111,6 +119,9 @@ func (s *scene) drawMate(hero *core.Fighter) {
 	f := loop(fig.anim("idle"), s.now+300*time.Millisecond, 130*time.Millisecond)
 	if name, ok := s.gestureOf(!p.ahead); ok {
 		f = at(fig.anim(name), float32(s.moment.Age)/float32(240*time.Millisecond))
+	}
+	if keeps := s.kept(!p.ahead); keeps != "" {
+		f = loop(fig.anim(keeps), s.now+400*time.Millisecond, 300*time.Millisecond)
 	}
 	if !hero.Alive() {
 		f = at(fig.anim("down"), float32(s.hero.dead-120*time.Millisecond)/float32(420*time.Millisecond))

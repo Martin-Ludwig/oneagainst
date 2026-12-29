@@ -36,9 +36,9 @@ var (
 )
 
 var lampsAreas = []Area{
-	{Set: setByID("lamps"), After: "carnine", Rank: 36,
+	{Set: setByID("lamps"), After: "carnine", Rank: 36, Also: []func() Trick{newKnot},
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"The Pier", "Over the Ice"}, Line: "Harbour girl: Go by the pier. Over the ice you wake the fish."},
-		Supplies: 9, Stages: 10, Gold: 46, Guests: []EnemyKind{lampsSailor, lampsLighter}, Words: []string{
+		Supplies: 9, Stages: 10, Gold: 46, Won: "You stayed for tea", Guests: []EnemyKind{lampsSailor, lampsLighter}, Words: []string{
 			"Old Tusk: Please get up. That chair's taken.",
 			"Tau: I only wanted to keep you company.",
 			"Old Tusk: That's what the bear said, and then she carried it away.",
@@ -72,7 +72,7 @@ var lampsNights = map[string][]Night{
 
 // lampsTale holds nothing up.
 var lampsTale = Tale{
-	{"light_the_lamps", "Harbour girl", "Could you help me light the lamps? I'd like to be done before it gets dark.", beatFoes(10, "lamps"), Reward{Gold: 650, Supplies: 6},
+	{"light_the_lamps", "Harbour girl", "Could you help me light the lamps before it gets dark?", beatFoes(10, "lamps"), Reward{Gold: 650, Supplies: 6},
 		[]string{"Harbour girl: The fish keep swimming off with the light, and the bollards won't let me past."},
 		[]string{"Harbour girl: That's forty lamps, and yesterday it was thirty-nine. Somebody must have brought one."}},
 }
@@ -173,7 +173,7 @@ var lampsAct = Act{
 	Spots: lampsSpots,
 	Host:  lampsTale,
 	Gems: []Gem{
-		{Set: setByID("lamps"), Stone: "Prehnite", Talk: "It's as green as tea. I had a customer who bought two, so I didn't ask, and I rounded down.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
+		{Set: setByID("lamps"), Stone: "Prehnite", Talk: "It's as green as tea. I rounded down.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
 	},
 	Tins: map[string]string{
 		"lamps": "This is for him, and there is one in it for his husband.",
@@ -181,7 +181,7 @@ var lampsAct = Act{
 	Rare:   []string{"lamps_foghorn"},
 	Nights: lampsNights,
 	Bosses: map[string]Master{
-		"lamps": {Moves: oldTuskSkills},
+		"lamps": {Moves: oldTuskSkills, Trick: newVigil},
 	},
 	Finds:    lampsFinds,
 	Voices:   []string{"Tau", "Harbour girl"},
