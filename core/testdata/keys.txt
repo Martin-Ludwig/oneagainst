@@ -826,10 +826,12 @@ scene no_whistle
 scene nobody_was_angry
 scene not_yet
 scene nothing_is_wrong
+scene now_i_am_tired
 scene number_31
 scene one_name
 scene one_stool
 scene right_at_the_back
+scene right_length
 scene scarf_back
 scene second_gate
 scene second_hut_seen

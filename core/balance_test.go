@@ -394,6 +394,9 @@ func (b *bot) press(r *Run) Input {
 		}
 		return Input{}
 	}
+	if r.Hero.Polite && !r.Between() && r.fights() { // a foe who never attacks: every second one is left in peace
+		return Input{Key: [...]Key{KeyA, KeySelect}[b.rng.IntN(2)]}
+	}
 	in := b.play(&r.Hero, &r.Enemy.Fighter, frame)
 	if r.Hall != nil && r.Hall.Tired && (r.Hall.Almost > 0 || b.knows) { // it has understood
 		return Input{}

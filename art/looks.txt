@@ -35,3 +35,6 @@ windup           draw, final
 carriage_dark_train       the two look along the train that stands there without a light
 carriage_hand_on_mouth    the two look to where Aunt Winter counts, and Riva tells him to listen
 lamps_all_night           the two look at the trodden snow and the footprints behind the shed
+
+# of an older act: her own shade lies over her eye while she winds up and raises it
+sunshade         she ducks under her own shade

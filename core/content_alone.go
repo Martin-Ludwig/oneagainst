@@ -56,14 +56,14 @@ var philippaSkills = []*Skill{
 
 // Those who were here before as well, each as strong as it fits the place.
 var (
-	boatsDeckhand = kindOf("storm", "deckhand").strong(17)
+	boatsDeckhand = kindOf("storm", "deckhand").strong(13)
 	boatsSunshade = kindOf("noses", "sunshade").strong(17)
 	roomWindup    = kindOf("clockwork", "windup").strong(17)
 	roomCard      = kindOf("ringboats", "card").strong(17)
 )
 
 var aloneAreas = []Area{
-	{Set: setByID("ringboats"), After: "cakebridge", Rank: 41, Peaceful: []string{"sunshade"},
+	{Set: setByID("ringboats"), After: "cakebridge", Rank: 41, Peaceful: []string{"sunshade"}, Also: []func() Trick{newKnot},
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Small Boats", "Soup Boats"}, Line: "Deckhand: Take the small boats. The big ones have soup in them."},
 		Supplies: 9, Stages: 10, Gold: 49, Guests: []EnemyKind{boatsDeckhand, boatsSunshade}, Words: []string{
 			"Goose: You can't go in now. That poor lady lives all alone, and nobody's looking after her.",
@@ -80,7 +80,7 @@ var aloneAreas = []Area{
 			{"perfects", perfectsInARow(9)},
 			{"noheal", winWithHeals(3)},
 		}},
-	{Set: setByID("oneroom"), Opening: aloneAtThePiano, Midway: Midway{After: 5, Scene: aloneRecipe}, After: "ringboats", Peaceful: []string{"metronome", "house_plant"},
+	{Set: setByID("oneroom"), Opening: aloneAtThePiano, Midway: Midway{After: 5, Scene: aloneRecipe}, After: "ringboats", Peaceful: []string{"metronome", "house_plant"}, Trick: newNoise, Also: []func() Trick{newKnot},
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"The Path", "The Bushes"}, Line: "Riva: The path's quiet. There's singing in the bushes."},
 		Supplies: 9, Stages: 10, Gold: 50, Guests: []EnemyKind{roomWindup, roomCard}, Words: []string{
 			"Philippa: You are number 31. I do not need another casserole, but thank you for thinking of me.",
@@ -297,8 +297,8 @@ var aloneAct = Act{
 	Rare:   []string{"ringboats_pots", "oneroom_piano"},
 	Nights: aloneNights,
 	Bosses: map[string]Master{
-		"ringboats": {Moves: gooseSkills},
-		"oneroom":   {Moves: philippaSkills, Peaceful: true},
+		"ringboats": {Moves: gooseSkills, Trick: newGoose},
+		"oneroom":   {Moves: philippaSkills, Trick: newRecital, Peaceful: true},
 	},
 	Finds:    aloneFinds,
 	Visits:   aloneVisits,
