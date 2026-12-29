@@ -39,7 +39,7 @@ def finnick(): boss('Finnick', 'finnick', [('takes the rope', 'reach', 2), ('he 
 def shapes25(): shapes_([(n, m) for n, m, _ in BOTTLE] + [('Finnick', 'finnick')], 'silhouetten')
 
 def at(place, foe, far=None): import story; return sugar.two(story.place(place, rays=.35, **({'far': far} if far else {})), him=tau(), her=riva(), foe=foe)
-def places25(): sheet_of([at('bottleneck', of('tweezers')), at('bottleneck', of('gluepot'), 'bottleneck_far_1'), at('bottleneck', of('finnick', 'build', 1), 'bottleneck_far_2'), at('bottleneck', of('finnick', 'done', 0), 'bottleneck_far_3')], 'ort-vier-stufen')
+def places25(): sheet_of([at('bottleneck', of('tweezers')), at('bottleneck', of('gluepot'), 'bottleneck_1_far'), at('bottleneck', of('finnick', 'build', 1), 'bottleneck_2_far'), at('bottleneck', of('finnick', 'done', 0), 'bottleneck_3_far')], 'ort-vier-stufen')
 
 
 def sets(which, name): import skillicons_tracks as K; sugar.round_icons(K.OWN, [(i, n, t) for i, n, t in SKILLS if i.split('_')[0] in which], f'{OUT}/{name}.png')

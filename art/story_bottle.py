@@ -9,7 +9,7 @@ WARM = np.array([1.06, .98, .86], np.float32)
 
 
 def crab(an='idle', i=0, **kw): return foe(finnick, an, i, **kw)
-def inside(stage=0, show=None, tint=(1, 1, 1)): s = f32(place('bottleneck', rays=.35, show=show or NONE, far='bottleneck_far' + (f'_{stage}' if stage else ''))); s.a = s.a * np.array(tint, np.float32); return f32(s)
+def inside(stage=0, show=None, tint=(1, 1, 1)): s = f32(place('bottleneck', rays=.35, show=show or NONE, far='bottleneck' + (f'_{stage}' if stage else '') + '_far')); s.a = s.a * np.array(tint, np.float32); return f32(s)
 def stool_(): return prop(B.stool, 1)
 def bottle_(empty=True):
     """An empty bottle, held upright. There is room for one more ship in it."""
@@ -94,7 +94,7 @@ def our_ship():
 
 def in_his_light():
     """They walk on. Behind them the bottle shines, and in it somebody is at work."""
-    s = yard_(True, stage=1, lamp=1.2, box=(236, 560, 186, 74), crabk=(('build', 1), (376, 244, 1, False), {})); s.glow(440, 200, 460, 300, 'ffd890', .26); f32(s); drift_(s, 262, True); trail(s, [(120, 330), (220, 300), (290, 276)], .9, .4, 9, '5468ac'); s.glow(400, 300, 420, 90, 'ffd890', .16); f32(s); big(s, riva('rest', 1, nod=-4), 78, 340, 3, True, tint=DUSK); big(s, tau('rest', 1, nod=10), 176, 340, 3, True, tint=DUSK); return done(flakes_(f32(s), 26, 5))
+    s = yard_(True, stage=1, lamp=1.2, box=(236, 560, 186, 74), crabk=(('build', 1), (376, 244, 1, False), {})); s.glow(440, 200, 460, 300, 'ffd890', .26); f32(s); drift_(s, 262, True); trail(s, [(120, 330), (220, 300), (290, 276)], .9, .4, 9, '5468ac'); s.glow(400, 300, 420, 90, 'ffd890', .16); f32(s); big(s, riva('rest', 1, nod=-4), 78, 340, 3, tint=DUSK); big(s, tau('rest', 1, nod=10), 176, 340, 3, True, tint=DUSK); return done(flakes_(f32(s), 26, 5))
 
 
 def page(lines, seed=3, gap=34, k=2.6, size=13.4):
@@ -130,3 +130,4 @@ def stool_at_night():
 
 SCENES = dict(two_stools='zwei-hocker', the_builder='der-baumeister', mast_falls='der-mast-faellt', best_visit='bester-besuch', next_one='die-naechste-flasche', until_evening='bis-zum-abend', our_ship='unser-schiff', in_his_light='in-seinem-licht', logbook='logbuch', stool_at_night='hocker-bei-nacht')
 NAMES = {'bottle_' + n: n for n in SCENES}                                    # what the game calls them
+ALL = tuple(NAMES)

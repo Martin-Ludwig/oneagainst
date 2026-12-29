@@ -32,12 +32,12 @@ var finnickSkills = []*Skill{
 
 // Those who were here before as well, each as strong as it fits the place.
 var (
-	bottleDeckhand = kindOf("storm", "deckhand").strong(18)
-	bottleClip     = kindOf("square", "clip").strong(18)
+	bottleDeckhand = kindOf("storm", "deckhand").strong(17)
+	bottleClip     = kindOf("square", "clip").strong(17)
 )
 
 var bottleAreas = []Area{
-	{Set: setByID("bottleneck"),
+	{Set: setByID("bottleneck"), Also: []func() Trick{newKnot},
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Left Rail", "Right Rail"}, Line: "Deckhand: The deck's sticky on the left. On the right it's angry."},
 		Supplies: 9, Stages: 10, Gold: 45, Guests: []EnemyKind{bottleDeckhand, bottleClip}, Words: []string{
 			"Finnick: That was the mast. It took me since spring to get it to stand up.",
@@ -188,7 +188,7 @@ var bottleAct = Act{
 	Rare:   []string{"bottleneck_cork"},
 	Nights: bottleNights,
 	Bosses: map[string]Master{
-		"bottleneck": {Moves: finnickSkills},
+		"bottleneck": {Moves: finnickSkills, Trick: newShipwright},
 	},
 	Finds:    bottleFinds,
 	Visits:   []Scene{bottleEnding},

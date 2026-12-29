@@ -5533,7 +5533,7 @@
      "id": "tweezers",
      "name": "Tweezers",
      "hp": 115,
-     "power": 18,
+     "power": 17,
      "pauseMs": 500,
      "skills": [
       "basic_jab",
@@ -5545,8 +5545,8 @@
     {
      "id": "glue_pot",
      "name": "Glue Pot",
-     "hp": 135,
-     "power": 19,
+     "hp": 125,
+     "power": 18,
      "pauseMs": 650,
      "skills": [
       "basic_blade",
