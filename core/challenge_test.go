@@ -215,7 +215,15 @@ func TestPoisonChallengeWorksWithTheBasicSkills(t *testing.T) {
 // skills.
 func TestChallengesAreFair(t *testing.T) {
 	const runs = 30
-	noHeal := func(r *Run) { r.Hero.Chains[1].Cooldown = time.Minute }
+	noHeal := func(r *Run) { // spares the healing skill as the goal asks for
+		most := 3
+		if r.Area.Duel {
+			most = 1
+		}
+		if r.Hero.Deeds.Heals >= most {
+			r.Hero.Chains[1].Cooldown = time.Minute
+		}
+	}
 	for _, c := range []struct {
 		area, key string
 		loadout   Loadout
@@ -309,6 +317,7 @@ func TestChallengesAreFair(t *testing.T) {
 			area := areas[slices.IndexFunc(areas, func(a Area) bool { return a.ID == c.area })]
 			goal := area.Challenges[slices.IndexFunc(area.Challenges, func(x Challenge) bool { return x.Key == c.key })]
 			count := func(b bot, l Loadout, each ...func(*Run)) (done int) {
+				b.level = Normal      // the goals are made for it
 				if c.key != bossKey { // whoever comes back knows everything
 					b.beaten = Places()
 					b.knows = b.name == "good"

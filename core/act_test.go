@@ -179,7 +179,7 @@ func TestActChallenges(t *testing.T) {
 			t.Run(a.ID+"/"+c.Key, func(t *testing.T) {
 				t.Parallel()
 				done := func(b bot) (n int) {
-					b.beaten, b.knows = Places(), true
+					b.beaten, b.knows, b.level = Places(), true, Normal // the goals are made for it
 					for seed := range uint64(runs) {
 						n += one(b.run(a, defaultLoadout, seed).game.Profile.Done(a, c))
 					}

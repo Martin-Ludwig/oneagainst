@@ -87,8 +87,8 @@ var shelfAreas = []Area{
 			{"boss", beatBoss("The Undertow")},
 			{"hold", holdOn(4)},
 			{"perfects", perfectsInARow(8)},
-			{"healthy", winHealthy(90)},
-			{"unhurt", unhurtFights(3)},
+			{"healthy", winHealthy(70)},
+			{"unhurt", unhurtFights(2)},
 		}},
 }
 

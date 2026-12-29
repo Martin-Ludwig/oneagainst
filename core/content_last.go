@@ -96,7 +96,7 @@ var lastAreas = []Area{
 			{"small", counted(smallKey, 5, "Win 5 fights without a corrected hit")},
 			{"drifted", onlyRoad("Always take the Windy Side")},
 			{"perfects", perfectsInARow(9)},
-			{"healthy", winHealthy(90)},
+			{"healthy", winHealthy(70)},
 		}},
 	{Set: setByID("lecture"), After: "deck", Trick: newCorrection,
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Front Row", "Back Row"}, Line: "Pointer: Those who sit at the back get harder questions."},
@@ -114,7 +114,7 @@ var lastAreas = []Area{
 		}, Challenges: []Challenge{
 			{bossKey, beatBoss("The Pointer")},
 			{"glasses", counted(glassesKey, 3, "Knock off the Pointer's glasses 3 times")},
-			{"noheal", winWithoutHealing()},
+			{"noheal", winWithHeals(3)},
 			{"perfects", perfectsInARow(9)},
 			{"time", winWithin(69 * time.Second)},
 		}},
@@ -140,7 +140,7 @@ var lastWord = Area{
 	},
 	Challenges: []Challenge{
 		{bossKey, beatBoss("Actually")},
-		{"noheal", winWithoutHealing()},
+		{"noheal", winWithHeals(1)},
 		{"perfects", perfectsInARow(7)},
 		{"time", winWithin(26 * time.Second)},
 	},

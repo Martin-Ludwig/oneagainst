@@ -81,10 +81,10 @@ var nightAreas = []Area{
 			"The Pillow: Good, because when you do, you start pulling. Go back to bed, or I'll throw you there myself.",
 		}, Challenges: []Challenge{
 			{bossKey, beatBoss("The Pillow")},
-			{"noheal", winWithoutHealing()},
+			{"noheal", winWithHeals(3)},
 			{"drifted", onlyRoad("Always take the Creaky Boards")},
 			{"perfects", perfectsInARow(11)},
-			{"healthy", winHealthy(90)},
+			{"healthy", winHealthy(70)},
 		}},
 }
 

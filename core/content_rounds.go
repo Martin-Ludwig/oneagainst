@@ -128,7 +128,7 @@ var roundsAreas = []Area{
 			{"boss", beatBoss("Echo")},
 			{"listen", listenAt("entrance", "water", "deep")},
 			{"unhurt", unhurtFight()},
-			{"noheal", winWithoutHealing()},
+			{"noheal", winWithHeals(3)},
 			{"time", winWithin(85 * time.Second)},
 		}},
 }

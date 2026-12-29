@@ -12,7 +12,7 @@ type RushRule struct {
 	Key, Name, Text string
 	Heals           int  // percent of all HP after every boss
 	Perfect         int  // HP for every perfect finish
-	Tires           bool // the skill used most rests until the next boss is at half of its HP, the basic attack never does
+	Tires           bool // the skill used most rests until the next boss has lost a quarter of its HP, the basic attack never does
 }
 
 // Rush is the reward for a world in which nothing is left to do: all its bosses in a row
@@ -143,10 +143,10 @@ func (m *Rush) fell(*Run) time.Duration { return 0 }
 
 func (m *Rush) way(*Run) (stages, stage int) { return len(m.Bosses), m.Beaten + 1 }
 
-// watch wakes the tired skill at half of the HP of the boss, and lets a perfect finish heal
+// watch wakes the tired skill once the boss has lost a quarter of its HP, and lets a perfect finish heal
 // if the rule says so.
 func (m *Rush) watch(r *Run) {
-	if c := &r.Hero.Chains[m.rest]; c.Rests && 2*r.Enemy.HP <= r.Enemy.MaxHP {
+	if c := &r.Hero.Chains[m.rest]; c.Rests && 4*r.Enemy.HP <= 3*r.Enemy.MaxHP {
 		c.Rests, c.Fired = false, firedShown
 	}
 	n := r.Hero.Deeds.Perfects - r.perfects

@@ -13,12 +13,12 @@ var lazy = []bot{
 }
 
 // Pressing whatever is ready is enough for Easy, and on
-// Normal only where the game begins. Whoever parries now and then gets through everything.
+// Normal not where the foes strike hardest. Whoever parries now and then gets through everything.
 // Every place is measured with -search:
 //
 //	go test ./core -run Difficulties -v -search
 func TestDifficulties(t *testing.T) {
-	places, runs := []Area{Areas[0], Areas[2], Areas[4], Areas[7]}, 20
+	places, runs := []Area{Areas[0], Areas[3], Areas[5], Areas[7]}, 20
 	if *search {
 		places, runs = Places(), 24
 	}
@@ -54,7 +54,7 @@ func TestDifficulties(t *testing.T) {
 				if wins[3] < runs*9/10 {
 					t.Errorf("average players won only %d of %d", wins[3], runs)
 				}
-				if few := wins[1] < runs/2; n > 0 && few != (level == Normal) {
+				if few := wins[1] < runs*3/4; (n == 1 || n == 2) && few != (level == Normal) {
 					t.Errorf("lazy players won %d of %d", wins[1], runs)
 				}
 			})

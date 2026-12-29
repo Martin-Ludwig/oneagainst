@@ -17,14 +17,14 @@ const (
 	raidOffer = 3
 	raidTeam  = 4 // so many helpers have a place on the wall
 	raidDown  = 8 * time.Second
-	raidHeals = 30 // HP with every choice
+	raidHeals = 45 // HP with every choice
 	raidPause = 700 * time.Millisecond
 
 	raidLevel  = 5                // of the heroes, all the time
 	raidStage  = 3                // of the foes
 	raidHP     = 80               // percent more with every choice
-	raidPower  = 9                // the same for their damage
-	raidBossHP = 6400             // with all that the helpers do
+	raidPower  = 7                // the same for their damage
+	raidBossHP = 5800             // with all that the helpers do
 	raidEasy   = 75               // percent of their damage on Easy
 	raidCalm   = 20 * time.Second // that the boss takes longer than others until it grows stronger
 

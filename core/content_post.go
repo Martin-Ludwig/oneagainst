@@ -110,7 +110,7 @@ var postAreas = []Area{
 			{"boss", beatBoss("String")},
 			{"ends", stopBothEnds()},
 			{"perfects", perfectsInARow(9)},
-			{"noheal", winWithoutHealing()},
+			{"noheal", winWithHeals(3)},
 			{"time", winWithin(70 * time.Second)},
 		}},
 }
