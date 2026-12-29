@@ -34,7 +34,7 @@ var (
 )
 
 var giantAreas = []Area{
-	{Set: setByID("tallorder"), After: "lamps", Rank: 37,
+	{Set: setByID("tallorder"), After: "lamps", Rank: 37, Also: []func() Trick{newKnot},
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"The Sleeve", "The Elbow"}, Line: "Baker: Along the sleeve, please. The elbow's steep and moves."},
 		Supplies: 9, Stages: 10, Gold: 47, Guests: []EnemyKind{tallApe, tallGnome}, Words: []string{
 			"Riva: All right, Little. You keep still, and we push you through the door.",
@@ -181,7 +181,7 @@ var giantAct = Act{
 	Rare:   []string{"tallorder_thumb"},
 	Nights: giantNights,
 	Bosses: map[string]Master{
-		"tallorder": {Moves: littleSkills},
+		"tallorder": {Moves: littleSkills, Trick: newLittle},
 	},
 	Finds:    giantFinds,
 	Voices:   []string{"Baker", "On the note"},

@@ -513,7 +513,7 @@ challenge tablehead/time
 challenge tallorder/boss
 challenge tallorder/church
 challenge tallorder/drifted
-challenge tallorder/healthy
+challenge tallorder/noheal
 challenge tallorder/perfects
 challenge thaw/boss
 challenge thaw/lid
