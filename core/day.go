@@ -102,7 +102,7 @@ func (g *Game) nightfall(then func()) {
 		then()
 		return
 	}
-	if raid := g.raided(); raid != nil {
+	if raid := g.raided(); raid != nil && p.occasion() == nil {
 		g.showRaid(raid, false, func() { g.sleep(then) })
 		return
 	}
@@ -117,7 +117,12 @@ func (g *Game) sleep(then func()) {
 	if found > 1 {
 		basket = fmt.Sprintf(textFoundSupplies, found)
 	}
-	evening, morning := p.evening(), p.lineOf(mornings)
+	special := p.occasion()
+	var evening []Slide
+	if special == nil {
+		evening = []Slide{p.evening()}
+	}
+	morning := p.lineOf(mornings)
 	table := "basket"
 	if p.Together() { // by now there are curtains
 		table = "basket_two"
@@ -125,15 +130,33 @@ func (g *Game) sleep(then func()) {
 	p.Supplies += found
 	p.Day = Day{}
 	g.save()
-	g.showStory([]Slide{evening, {Key: table, Lines: append(slices.Clone(morning.Lines), basket)}}, func() { g.tellOnce(p.wakes(), then) })
+	night := func() {
+		g.showStory(append(evening, Slide{Key: table, Lines: append(slices.Clone(morning.Lines), basket)}), func() { g.tellOnce(p.wakes(), then) })
+	}
+	if special != nil {
+		g.tellOnce([]Scene{*special}, night)
+		return
+	}
+	night()
+}
+
+// occasion is the scene that takes the place of this evening, nil if it is one like all others.
+func (p *Profile) occasion() *Scene {
+	for i := range caseVisits {
+		s := &caseVisits[i]
+		if a := sequelTo(s.After); s.Evening && p.beaten(s.After) && !p.saw(*s) && (a == nil || !p.ends(a)) && p.Together() {
+			return s
+		}
+	}
+	return nil
 }
 
 // early reports whether something is to be said that cannot wait for the end of the day.
 func (p *Profile) early() bool {
 	here := p.Here().ID
-	return p.Day.Trips > 0 && slices.ContainsFunc(evenings, func(l lineOfDay) bool {
+	return p.Day.Trips > 0 && (p.occasion() != nil || slices.ContainsFunc(evenings, func(l lineOfDay) bool {
 		return l.Soon && l.World == here && !slices.Contains(p.Evenings, l.Key)
-	})
+	}))
 }
 
 // wakes are the scenes that begin with a morning.

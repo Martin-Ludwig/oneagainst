@@ -89,6 +89,9 @@ type Run struct {
 
 	// For the challenges and achievements.
 	taught    bool           // how to parry
+	quiet     int            // foes so far who never attack
+	parting   bool           // the player has just left one in peace
+	usual     bool           // the boss was left in peace again, which pays little
 	flawless  int            // fights won without losing HP
 	hurt      int            // HP lost before this fight
 	perfects  int            // already counted
@@ -197,6 +200,7 @@ func (r *Run) nextStage() {
 	if r.game.Profile.addFoe(id) {
 		r.game.save()
 	}
+	r.greet(id)
 	r.meet()
 	if r.Leaves = false; !r.whole || r.Stage == 1 {
 		r.Hero.begin(&r.Enemy.Fighter)
@@ -325,6 +329,7 @@ func (r *Run) layout() {
 			r.Hero.strike(&r.Enemy.Fighter)
 		}})
 	}
+	r.offerPeace()
 	flee := Button{Label: textFlee, Area: Corner, Do: r.flee}
 	if r.Fleeing() { // somewhere else, so that a double tap does not flee
 		flee.Label, flee.Area = textConfirm, Rect{210, 0, 220, 76}
@@ -602,6 +607,8 @@ func (r *Run) advance(dt time.Duration) {
 			hero.rest()
 		}
 		r.cleared()
+	case r.parting:
+		r.leaveInPeace()
 	case len(enemy.little) > 0 && enemy.halved():
 		r.callLittle()
 	case enemy.naps && enemy.halved():
@@ -629,11 +636,11 @@ func (r *Run) cleared() {
 		return
 	}
 	r.game.Profile.Aided = ""
-	if r.Hero.Deeds.Hurt == r.hurt {
+	if r.Hero.Deeds.Hurt == r.hurt && !r.Enemy.Parted {
 		r.flawless++
 	}
 	r.hurt = r.Hero.Deeds.Hurt
-	r.narrow = r.Hero.HP <= narrowHP
+	r.narrow = r.Hero.HP <= narrowHP && !r.Enemy.Parted
 
 	share := r.Hero.HP * 100 / r.Hero.MaxHP
 	r.health += share
@@ -665,7 +672,7 @@ func (r *Run) cleared() {
 		r.Outcome = Won
 		return
 	}
-	r.gold += r.Area.Gold * bossGoldFactor
+	r.gold += r.Area.Gold * r.bossPays()
 	points := r.Level - 1
 	xp := r.health / max(r.Area.Stages, fullRun)
 	p := &r.game.Profile

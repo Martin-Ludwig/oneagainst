@@ -75,6 +75,9 @@ type Scene struct {
 	After  string // the area whose boss has to be beaten before, maybe none
 	Tells  string // the key of another scene that is a part of it
 	Gives  string // a skill that the player gets with it, maybe none
+
+	Evening bool                  // a visit that takes the place of the next evening, once the end of its act was told
+	When    func(p *Profile) bool // a visit right after the run with which this becomes true, nil for all others
 }
 
 // saw reports whether the player has seen the scene.
@@ -119,6 +122,16 @@ func (p *Profile) Outfits() (his, hers string) {
 	return his, hers
 }
 
+// runVisits are those that wait for something the player does, not for a victory alone.
+func (p *Profile) runVisits() (due []Scene) {
+	for _, s := range caseVisits {
+		if s.When != nil && p.beaten(s.After) && s.When(p) {
+			due = append(due, s)
+		}
+	}
+	return due
+}
+
 // introductions are what has to be told before they fight side by side.
 func (p *Profile) introductions() []Scene {
 	if !p.met() {
@@ -136,13 +149,13 @@ func (p *Profile) visits() []Scene {
 		}
 	}
 	for _, s := range caseVisits {
-		if p.beaten(s.After) {
+		if p.beaten(s.After) && s.When == nil && !s.Evening {
 			due = append(due, s)
 		}
 	}
 	for i := range sequels {
 		if p.ends(&sequels[i]) {
-			due = append(due, sequels[i].Home)
+			due = append(due, sequels[i].end(p))
 		}
 	}
 	return append(due, deliveries[:p.delivered()]...)

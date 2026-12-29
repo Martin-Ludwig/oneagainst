@@ -21,6 +21,7 @@ const (
 	noisyKey    = "noisy_guests"
 	philippaKey = "philippa_left_in_peace"
 	peaceSeen   = "peace_seen"
+	shadeKey    = "mind_the_shade"
 
 	TextLeavePeace = "Leave in peace"
 
@@ -62,7 +63,7 @@ var (
 )
 
 var aloneAreas = []Area{
-	{Set: setByID("ringboats"), After: "cakebridge", Rank: 41,
+	{Set: setByID("ringboats"), After: "cakebridge", Rank: 41, Peaceful: []string{"sunshade"},
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Small Boats", "Soup Boats"}, Line: "Deckhand: Take the small boats. The big ones have soup in them."},
 		Supplies: 9, Stages: 10, Gold: 49, Guests: []EnemyKind{boatsDeckhand, boatsSunshade}, Words: []string{
 			"Goose: You can't go in now. That poor lady lives all alone, and nobody's looking after her.",
@@ -79,7 +80,7 @@ var aloneAreas = []Area{
 			{"perfects", perfectsInARow(9)},
 			{"noheal", winWithHeals(3)},
 		}},
-	{Set: setByID("oneroom"), Opening: aloneAtThePiano, Midway: Midway{After: 5, Scene: aloneRecipe}, After: "ringboats",
+	{Set: setByID("oneroom"), Opening: aloneAtThePiano, Midway: Midway{After: 5, Scene: aloneRecipe}, After: "ringboats", Peaceful: []string{"metronome", "house_plant"},
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"The Path", "The Bushes"}, Line: "Riva: The path's quiet. There's singing in the bushes."},
 		Supplies: 9, Stages: 10, Gold: 50, Guests: []EnemyKind{roomWindup, roomCard}, Words: []string{
 			"Philippa: You are number 31. I do not need another casserole, but thank you for thinking of me.",
@@ -159,6 +160,21 @@ var aloneFinds = []Part{
 }
 
 var aloneVisits = []Scene{
+	{Key: "right_length", After: "oneroom", When: func(p *Profile) bool { return p.Counts[philippaKey] > 0 }, Slides: []Slide{
+		{Key: "alone_right_length", Lines: []string{"Philippa: Thank you. That was exactly the right length for a visit."}},
+		{Key: "alone_he_looked_back", Lines: []string{
+			"Philippa: Your friend was here, too. He listened from a boat, and he never came to the door.",
+			"Philippa: He is not like me, though. When I go somewhere, I do not look back. He looked back twice.",
+			"Tau: So he didn't really want to go.",
+		}},
+	}},
+	{Key: "now_i_am_tired", After: "oneroom", When: func(p *Profile) bool { return p.Counts[philippaKey] == 0 }, Slides: []Slide{
+		{Key: "alone_tired", Lines: []string{
+			"Philippa: Now I am tired, and nothing is any better than before.",
+			"Riva: She didn't even hit back.",
+			"Tau: I know. I feel awful.",
+		}},
+	}},
 	{Key: "right_at_the_back", After: "ringboats", Slides: []Slide{
 		{Key: "alone_snowless_bench", Stands: 2 * time.Second},
 		{Key: "alone_all_night", Lines: []string{
@@ -166,7 +182,7 @@ var aloneVisits = []Scene{
 			"Riva: Without a casserole.",
 		}},
 	}},
-	{Key: "this_thursday", After: "oneroom", Slides: []Slide{
+	{Key: "this_thursday", After: "oneroom", Evening: true, Slides: []Slide{
 		{Key: "alone_friday_is_fine", Lines: []string{
 			"Lookout: Are you free on Thursday? I've found my house, but I can't see the door.",
 			"Tau: On Thursday I've got something on. On Friday I'm all yours.",
@@ -211,24 +227,9 @@ var (
 			"Philippa: There was a letter. It was a recipe for bread.",
 		}},
 	}}
-	alonePeace = Scene{Key: "right_length", Slides: []Slide{
-		{Key: "alone_right_length", Lines: []string{"Philippa: Thank you. That was exactly the right length for a visit."}},
-		{Key: "alone_he_looked_back", Lines: []string{
-			"Philippa: Your friend was here, too. He listened from a boat, and he never came to the door.",
-			"Philippa: He is not like me, though. When I go somewhere, I do not look back. He looked back twice.",
-			"Tau: So he didn't really want to go.",
-		}},
-	}}
-	aloneTired = Scene{Key: "now_i_am_tired", Slides: []Slide{
-		{Key: "alone_tired", Lines: []string{
-			"Philippa: Now I am tired, and nothing is any better than before.",
-			"Riva: She didn't even hit back.",
-			"Tau: I know. I feel awful.",
-		}},
-	}}
-	aloneHint = Scene{Key: "he_looked_back_twice", Slides: []Slide{
+	aloneHint = []Slide{
 		{Key: "alone_empty_boat_talk", Lines: []string{"Swimmer: Somebody listened from that empty boat! He looked back twice when he left!"}},
-	}}
+	}
 	aloneEnding = Scene{Key: "nothing_is_wrong", Slides: []Slide{
 		{Key: "alone_go_home", Lines: []string{
 			"Tau: She's fine. You can all go home.",
@@ -278,7 +279,9 @@ var aloneAct = Act{
 		Each: []string{
 			"Get past thirty casseroles",
 			"Ask Philippa about our friend",
-		}, Home: aloneEnding, Done: "Look for his door", Gentle: true,
+		}, Home: aloneEnding, Detour: Detour{
+			Behind: "alone_towel", Slides: aloneHint, When: func(p *Profile) bool { return p.Counts[philippaKey] == 0 },
+		}, Done: "Look for his door", Gentle: true,
 	},
 	Areas: aloneAreas,
 	Spots: aloneSpots,
@@ -295,7 +298,7 @@ var aloneAct = Act{
 	Nights: aloneNights,
 	Bosses: map[string]Master{
 		"ringboats": {Moves: gooseSkills},
-		"oneroom":   {Moves: philippaSkills},
+		"oneroom":   {Moves: philippaSkills, Peaceful: true},
 	},
 	Finds:    aloneFinds,
 	Visits:   aloneVisits,

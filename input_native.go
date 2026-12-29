@@ -48,6 +48,8 @@ var (
 		core.KeyX: {keys: []int32{rl.KeyTwo, rl.KeyX}, buttons: []int32{rl.GamepadButtonRightFaceLeft}},
 		core.KeyY: {keys: []int32{rl.KeyThree, rl.KeyY}, buttons: []int32{rl.GamepadButtonRightFaceUp}},
 		core.KeyR: {keys: []int32{rl.KeyFour, rl.KeyR}, buttons: []int32{rl.GamepadButtonRightTrigger1}},
+
+		core.KeySelect: {keys: []int32{rl.KeyFive, rl.KeyS}, buttons: []int32{rl.GamepadButtonMiddleLeft}},
 	}
 )
 

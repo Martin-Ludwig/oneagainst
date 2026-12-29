@@ -20,7 +20,7 @@ const keyInset = 14 // from the right edge of a button to the middle of its key,
 var keysSheet rl.Texture2D
 
 // padKeys are the names that hud.key knows, in the order of the picture. Nothing listens
-// to the last three yet.
+// to L2 and R2.
 var padKeys = []string{"A", "B", "X", "Y", "L", "R", "Start", "L2", "R2", "Select"}
 
 // padKey draws the picture of a button around x, y and reports whether there is one.

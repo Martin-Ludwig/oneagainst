@@ -69,6 +69,7 @@ func FoesOf(s *Set) []EnemyKind {
 
 // another picks one of the foes, but nobody twice in a row and none of those who are taken.
 func (r *Run) another(foes []EnemyKind, taken ...string) EnemyKind {
+	foes = r.noisy(foes)
 	others := slices.DeleteFunc(slices.Clone(foes), func(k EnemyKind) bool { return k.Name == r.Enemy.Name || slices.Contains(taken, k.Name) })
 	if len(others) == 0 {
 		others = foes

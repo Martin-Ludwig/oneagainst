@@ -988,6 +988,7 @@ type Area struct {
 	Gold      int            // per enemy
 	Cold      int            // so much percent harder the foes strike until the player knows Burn
 	Teaches   Status         // the effect the player learns from the first victory, maybe none
+	Peaceful  []string       // foes, by ID, who never attack here, see peace.go
 	Unspoiled bool           // and its foes do without it until then
 	Instead   string         // the key of a challenge that opens what comes next as well as the boss does, maybe none
 	Won       string         // what is written over a victory instead of the usual words

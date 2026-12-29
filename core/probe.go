@@ -148,6 +148,9 @@ func Shots(id string) []string {
 	}
 	if act.Sequel != nil {
 		scene(act.Sequel.Home)
+		if d := act.Sequel.Detour; d.When != nil {
+			scene(Scene{Key: act.Sequel.Home.Key, Slides: d.Slides})
+		}
 	} else {
 		scene(act.World.Ending)
 		all = append(all, "table/"+id)
@@ -323,7 +326,7 @@ func everyScene() []Scene {
 			all = append(all, area.Opening, area.Midway.Scene)
 		}
 		if a.Sequel != nil {
-			all = append(all, a.Sequel.Scene, a.Sequel.Home)
+			all = append(all, a.Sequel.Scene, a.Sequel.Home, Scene{Slides: a.Sequel.Detour.Slides})
 		}
 		all = append(all, a.Visits...)
 	}

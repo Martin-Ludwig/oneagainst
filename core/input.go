@@ -39,7 +39,8 @@ const (
 	KeyX
 	KeyY
 	KeyR
-	KeyA // only in a fight
+	KeyA      // only in a fight
+	KeySelect // the same
 )
 
 // Point is a position on the screen.

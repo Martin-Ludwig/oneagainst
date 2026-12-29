@@ -46,6 +46,8 @@ type Act struct {
 type Master struct {
 	Moves []*Skill     // instead of those in the design, the basic attack first
 	Trick func() Trick // maybe none
+
+	Peaceful bool // it never attacks, see peace.go
 }
 
 // Own are the moves that only this foe has, none for most.
@@ -86,6 +88,7 @@ func (a *Act) join() {
 		for _, s := range rule.Moves {
 			s.link()
 		}
+		boss.peaceful = rule.Peaceful
 		if boss.trick = rule.Trick; len(rule.Moves) > 0 {
 			boss.Skills, boss.own = nil, rule.Moves
 		}

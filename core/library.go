@@ -32,6 +32,7 @@ type EnemyKind struct {
 
 	own       []*Skill     // those that nobody can find
 	little    []EnemyKind  // for a boss: who comes out once half of its HP is gone
+	peaceful  bool         // it never attacks, see peace.go
 	naps      bool         // for a boss: it falls asleep then
 	mirrors   bool         // for a boss: it swaps the buttons of the hero then
 	waits     string       // for a boss: the skill that it keeps until it lands at low tide, once half of its HP is gone
