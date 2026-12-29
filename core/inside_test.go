@@ -64,10 +64,10 @@ func TestRivaThrowsABlanket(t *testing.T) {
 		t.Fatalf("one throw: %d lie, %d counted", l.Lies, r.Hero.Deeds.Counts[thrownKey])
 	}
 	letPass(r, 2*time.Second)
-	if press(r, 1, false); l.Slowed != Pause(thrownFor) || r.Enemy.edge(foeSpeed, heroSpeed) != -thrownSlow {
+	if press(r, 1, false); l.Slowed != Pause(ThrownFor) || r.Enemy.edge(foeSpeed, heroSpeed) != -thrownSlow {
 		t.Errorf("slowed for %v, %d percent", time.Duration(l.Slowed), r.Enemy.edge(foeSpeed, heroSpeed))
 	}
-	if letPass(r, thrownFor+frame); r.Enemy.edge(foeSpeed, heroSpeed) != 0 {
+	if letPass(r, ThrownFor+frame); r.Enemy.edge(foeSpeed, heroSpeed) != 0 {
 		t.Error("the foe stays slow")
 	}
 }
@@ -92,7 +92,7 @@ func TestTheArmchair(t *testing.T) {
 	r, a := calm[*Armchair](t, newArmchair)
 	nothing(r)
 	r.Hero.HP, r.Enemy.HP = r.Hero.MaxHP, 1
-	if letPass(r, sitsAfter+frame); !a.Sits {
+	if letPass(r, SitsAfter+frame); !a.Sits {
 		t.Fatal("nobody sits down")
 	}
 	r.Hero.HP = r.Hero.MaxHP
@@ -106,14 +106,14 @@ func TestTheArmchair(t *testing.T) {
 	if nothing(r); !a.Sits {
 		t.Error("the basic attack stands up")
 	}
-	if letPass(r, sitsLongest); a.Sits && a.Sat > time.Second {
+	if letPass(r, SitsLongest); a.Sits && a.Sat > time.Second {
 		t.Error("nobody slides down")
 	}
 }
 
 func TestASkillStandsUpWhenItLands(t *testing.T) {
 	r, a := calm[*Armchair](t, newArmchair)
-	letPass(r, sitsAfter+frame)
+	letPass(r, SitsAfter+frame)
 	kit(r, Attack, -1, kitHit)
 	r.Hero.press(1, &r.Enemy.Fighter)
 	r.Update(Input{}, frame) // the halt of the basic attack is still running out
@@ -139,13 +139,13 @@ func TestASkillStandsUpWhenItLands(t *testing.T) {
 func TestTheTailorsDollDresses(t *testing.T) {
 	r, d := calm[*TailorsDoll](t, newTailorsDoll)
 	nothing(r)
-	if letPass(r, dressEvery-time.Second); d.Dressed != 0 {
+	if letPass(r, DressEvery-time.Second); d.Dressed != 0 {
 		t.Error("too early")
 	}
 	if letPass(r, time.Second+frame); d.Dressed == 0 || r.Enemy.edge(foeSpeed, heroSpeed) != 0 || r.Hero.edge(foeSpeed, heroSpeed) != 0 {
 		t.Error("no costumes, or they change the fight")
 	}
-	if letPass(r, dressFor); d.Dressed != 0 {
+	if letPass(r, DressFor); d.Dressed != 0 {
 		t.Error("they stay")
 	}
 }
@@ -161,7 +161,7 @@ func TestTheTailStrikes(t *testing.T) {
 	if s.Wave != 0 {
 		t.Error("the basic attack sends a wave")
 	}
-	if letPass(r, tailEvery+frame); hp-r.Hero.HP != tailHurt {
+	if letPass(r, TailEvery+frame); hp-r.Hero.HP != tailHurt {
 		t.Errorf("the tail does %d", hp-r.Hero.HP)
 	}
 	kit(r, Attack, -1, kitHit)
@@ -174,7 +174,7 @@ func TestTheTailStrikes(t *testing.T) {
 	}
 	// The wave arrives in the frame in which the tail strikes.
 	hp = r.Hero.HP
-	s.Tail, s.Wave = tailEvery-frame, Pause(frame)
+	s.Tail, s.Wave = TailEvery-frame, Pause(frame)
 	letPass(r, frame)
 	if hp == r.Hero.HP || s.Wave != 0 || s.Tail != 0 {
 		t.Errorf("the blow does %d, then %v are loaded", hp-r.Hero.HP, s.Tail)
@@ -216,7 +216,7 @@ func TestAuntWinterArgues(t *testing.T) {
 	}
 	r.Enemy.HP = r.Enemy.MaxHP * 6 / 10
 	letPass(r, frame)
-	if h.Part != argueAt || r.Hero.edge(foeSpeed, heroSpeed) != argueHelps {
+	if h.Part != ArgueAt || r.Hero.edge(foeSpeed, heroSpeed) != argueHelps {
 		t.Errorf("part %d, we are %d percent faster", h.Part, r.Hero.edge(foeSpeed, heroSpeed))
 	}
 	l.Lies = 2
@@ -227,7 +227,7 @@ func TestAuntWinterArgues(t *testing.T) {
 	kit(r, Attack, -1, Effect{Do: doDamage, Amount: 9999})
 	press(r, 1, false)
 	letPass(r, frame)
-	if r.Enemy.HP != r.Enemy.MaxHP/3 || h.Part != doorAt || l.Lies != 0 || h.Door != 0 {
+	if r.Enemy.HP != r.Enemy.MaxHP/3 || h.Part != DoorAt || l.Lies != 0 || h.Door != 0 {
 		t.Fatalf("after a hit of 9999: %d of %d, part %d, %d blankets, door %d", r.Enemy.HP, r.Enemy.MaxHP, h.Part, l.Lies, h.Door)
 	}
 	r.Enemy.lose(9999, Poison)

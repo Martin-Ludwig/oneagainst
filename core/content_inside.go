@@ -11,23 +11,23 @@ const (
 	blanketSafe  = 15 // percent less damage from the foe for each
 	blanketSlow  = 12 // percent slower for each
 	thrownSlow   = 20 // percent, the foe
-	thrownFor    = 4 * time.Second
+	ThrownFor    = 4 * time.Second
 
-	sitsAfter   = 6 * time.Second // without a pressed skill
-	sitsLongest = 10 * time.Second
+	SitsAfter   = 6 * time.Second // without a pressed skill
+	SitsLongest = 10 * time.Second
 	sitsHeals   = 2  // HP every second, both
 	sitsForce   = 25 // percent more of the costly skill that ends it
 
-	dressEvery = 10 * time.Second
-	dressFor   = 4 * time.Second
+	DressEvery = 10 * time.Second
+	DressFor   = 4 * time.Second
 
-	tailEvery = 5 * time.Second
+	TailEvery = 5 * time.Second
 	tailHurt  = 5               // of the numbers of the data
-	waveNeeds = 3 * time.Second // from the head to the tail
+	WaveNeeds = 3 * time.Second // from the head to the tail
 	headSlow  = 25              // percent
 
 	argueHelps    = 12 // percent faster for the side that is helped
-	doorSteps     = 4
+	DoorSteps     = 4
 	doorSharedFor = 2 * time.Second // a shared move opens two and holds them
 
 	thrownKey   = "blankets_thrown"

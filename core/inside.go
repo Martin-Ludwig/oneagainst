@@ -11,12 +11,12 @@ const (
 	doorEnds = 2 * Pause(TwistShown) // the open door, long enough for both lines
 	sundayAt = "blanket_sunday"      // textSunday was said
 	tailName = "Tail"                // the move at the far end of the dog
-	argueAt  = 2                     // the part of the finale from two thirds on
-	doorAt   = 3                     // the part with the door, from one third on
+	ArgueAt  = 2                     // the part of the finale from two thirds on
+	DoorAt   = 3                     // the part with the door, from one third on
 )
 
 // tailMove is the blow of the far end. It loads in a bar of its own.
-var tailMove = Move{Name: tailName, Time: tailEvery, Effects: []Effect{{Do: doDamage, Amount: tailHurt}}}
+var tailMove = Move{Name: tailName, Time: TailEvery, Effects: []Effect{{Do: doDamage, Amount: tailHurt}}}
 
 // bedding is what the last boss there asks the place about its blankets.
 type bedding interface {
@@ -56,7 +56,7 @@ func (l *Blankets) Feel(b *Bout, m Blow) {
 		return
 	}
 	l.Lies--
-	l.Slowed = Pause(thrownFor)
+	l.Slowed = Pause(ThrownFor)
 	b.Count(thrownKey)
 	b.Once(blanketSeen, textHaveIt)
 }
@@ -107,7 +107,7 @@ func (a *Armchair) Pass(b *Bout) bool {
 		b.Say(textGoBack)
 	}
 	if !a.Sits {
-		if a.Idle += b.Dt; a.Idle < sitsAfter {
+		if a.Idle += b.Dt; a.Idle < SitsAfter {
 			return false
 		}
 		a.Sits, a.Sat = true, 0
@@ -117,7 +117,7 @@ func (a *Armchair) Pass(b *Bout) bool {
 			b.Heroes.change(Hit{HP: sitsHeals, Tick: true})
 			b.Foe.change(Hit{HP: sitsHeals, Tick: true})
 		}
-		if a.Sat >= sitsLongest {
+		if a.Sat >= SitsLongest {
 			a.stand()
 			return false
 		}
@@ -160,9 +160,9 @@ func (d *TailorsDoll) Pass(b *Bout) bool {
 		b.Say(textNobodyInside)
 	}
 	d.Dressed.Pass(b.Dt)
-	if d.Clock += b.Dt; d.Clock >= dressEvery {
-		d.Clock -= dressEvery
-		d.Dressed = Pause(dressFor)
+	if d.Clock += b.Dt; d.Clock >= DressEvery {
+		d.Clock -= DressEvery
+		d.Dressed = Pause(DressFor)
 		b.Say(textOtherClothes)
 	}
 	return false
@@ -174,7 +174,7 @@ func (d *TailorsDoll) Won(*Bout) { d.Dressed = 0 }
 // A costly skill sends a wave through the wool that halves that bar when it gets there.
 type Sausage struct {
 	noTrick
-	Tail  time.Duration // loaded in the bar of the tail, of tailEvery
+	Tail  time.Duration // loaded in the bar of the tail, of TailEvery
 	Wave  Pause         // left until the wave is at the back, 0 if none runs
 	Swung time.Duration // since the tail has struck
 }
@@ -186,8 +186,8 @@ func (s *Sausage) Pass(b *Bout) bool {
 		b.Say(textTailWags)
 	}
 	s.Swung += b.Dt
-	if s.Tail += b.Dt; s.Tail >= tailEvery {
-		s.Tail -= tailEvery
+	if s.Tail += b.Dt; s.Tail >= TailEvery {
+		s.Tail -= TailEvery
 		s.swing(b)
 	}
 	if s.Wave > 0 && !s.Wave.Pass(b.Dt) {
@@ -208,7 +208,7 @@ func (s *Sausage) swing(b *Bout) {
 
 func (s *Sausage) Feel(_ *Bout, m Blow) {
 	if s.Wave == 0 && m.Pressed && m.Costly() {
-		s.Wave = Pause(waveNeeds)
+		s.Wave = Pause(WaveNeeds)
 	}
 }
 
@@ -220,8 +220,8 @@ func (s *Sausage) Won(*Bout) { s.Wave, s.Tail = 0, 0 }
 // decide who is faster. At one third her HP stay, and the fight is about the door.
 type Housekeeper struct {
 	noTrick
-	Part int   // 1 while she only throws blankets, argueAt, doorAt
-	Door int   // steps that it is open, of doorSteps
+	Part int   // 1 while she only throws blankets, ArgueAt, DoorAt
+	Door int   // steps that it is open, of DoorSteps
 	Held Pause // left in which nothing closes it
 	Open Pause // left in which it stands wide open, then the fight is won
 
@@ -240,12 +240,12 @@ func (h *Housekeeper) Begin(b *Bout) {
 }
 
 func (h *Housekeeper) Pass(b *Bout) bool {
-	if h.Part < argueAt && b.Foe.HP*3 <= b.Foe.MaxHP*2 {
-		h.Part = argueAt
+	if h.Part < ArgueAt && b.Foe.HP*3 <= b.Foe.MaxHP*2 {
+		h.Part = ArgueAt
 		b.Say(textCloseIt, textLeaveOpen)
 	}
-	if h.Part < doorAt && b.Foe.HP <= b.Foe.floor {
-		h.Part = doorAt
+	if h.Part < DoorAt && b.Foe.HP <= b.Foe.floor {
+		h.Part = DoorAt
 		b.Say(textFallOut, textDriveThrough)
 		if h.bed != nil {
 			h.bed.drop()
@@ -253,7 +253,7 @@ func (h *Housekeeper) Pass(b *Bout) bool {
 	}
 	h.Held.Pass(b.Dt)
 	switch {
-	case h.Door < doorSteps:
+	case h.Door < DoorSteps:
 		return false
 	case h.Open == 0:
 		h.Open, b.Heroes.Safe = doorEnds, true
@@ -265,31 +265,31 @@ func (h *Housekeeper) Pass(b *Bout) bool {
 }
 
 func (h *Housekeeper) Feel(_ *Bout, m Blow) {
-	if h.Part == doorAt && m.Pressed {
+	if h.Part == DoorAt && m.Pressed {
 		h.open()
 	}
 }
 
-func (h *Housekeeper) open() { h.Door = min(h.Door+1, doorSteps) }
+func (h *Housekeeper) open() { h.Door = min(h.Door+1, DoorSteps) }
 
 // pulled is told by the knot that the two have struck together: that is a second step, and
 // then the door is held. No snow falls here.
 func (h *Housekeeper) pulled(*Bout) {
-	if h.Part == doorAt {
+	if h.Part == DoorAt {
 		h.open()
 		h.Held = Pause(doorSharedFor)
 	}
 }
 
 func (h *Housekeeper) Struck(_ *Bout, m Blow) {
-	if m.Move.Big && h.Held == 0 && h.Door < doorSteps {
+	if m.Move.Big && h.Held == 0 && h.Door < DoorSteps {
 		h.Door = max(h.Door-1, 0)
 	}
 }
 
 func (h *Housekeeper) Edges() Edges {
 	switch {
-	case h.Part != argueAt || h.bed == nil:
+	case h.Part != ArgueAt || h.bed == nil:
 		return Edges{}
 	case h.bed.lying() <= 1:
 		return Edges{HeroSpeed: argueHelps}

@@ -1,10 +1,25 @@
 package main
 
-import rl "github.com/gen2brain/raylib-go/raylib"
+import (
+	"strconv"
+	"time"
+
+	rl "github.com/gen2brain/raylib-go/raylib"
+
+	"oneagainst/core"
+)
 
 // How the act "inside" looks. Its rules lie in core/inside.go.
 
 func init() {
+	showInside()
+	// The wave through the wool and the blow of the tail follow the rules, not the clock of
+	// the picture: every frame is an animation of its own.
+	for _, anim := range []string{"wave", "strike"} {
+		for i := range atlas["sausage"][anim] {
+			atlas["sausage"][anim+strconv.Itoa(i)] = atlas["sausage"][anim][i : i+1]
+		}
+	}
 	carpet := scenery{
 		layers: "carpet", stands: carpetStands, stairs: "Warmer Way", light: [2]rl.Color{rl.White, rl.White},
 		day: [3][2]rl.Color{
@@ -69,6 +84,220 @@ func init() {
 			"Costume 212": blanket, "Bravest Costume": blanket, "Umbrella Stand": blanket, "Fullest Stand": blanket,
 			"Slipper": blanket, "Toast": blanket, "Crispest Toast": blanket, "Patchwork": blanket, "Draught": blanket, "Snowhare": blanket, "Politest Hare": blanket,
 			"The Armchair": {"bedding", "stool"}, "The Tailor's Doll": blanket, "Sausage": blanket,
+			"Aunt Winter": {"latch", "tucked", "bedding"}, // the first two are those of look_hats.go
 		},
 	}.join()
+}
+
+// thrown remembers how many blankets lay on the two, so that one sees them come and go.
+var thrown struct {
+	of         *core.Blankets
+	lies       int
+	came, fell time.Duration
+	gone       int
+	view       *scene // where the fight is drawn, for what lies behind the fighters
+}
+
+// How long one sees a blanket fly to the two, and all of them fall down.
+const blanketFlies, blanketFalls = 300 * time.Millisecond, 600 * time.Millisecond
+
+var (
+	lampLight = rl.Color{R: 255, G: 232, B: 196, A: 255}
+	doorLight = rl.Color{R: 224, G: 240, B: 255, A: 255}
+)
+
+func showInside() {
+	show(func(l *core.Blankets, r *core.Run) display {
+		return display{draw: func(h *hud, view *scene) {
+			if !h.greeting {
+				h.blankets(view, l, r)
+			}
+		}}
+	})
+	show(func(a *core.Armchair, r *core.Run) display {
+		out := display{
+			below: func(h *hud) {
+				if a.Sits && thrown.view != nil {
+					footrest(thrown.view)
+				}
+			},
+			draw: func(h *hud, view *scene) {
+				thrown.view = view
+				switch {
+				case h.greeting || !r.Enemy.Alive():
+				case a.Sits: // until the two slide off by themselves
+					h.timer(gapX, gapY, 1-float32(a.Sat)/float32(core.SitsLongest), snowShade)
+				default: // until the two sit down
+					h.timer(gapX, gapY, float32(a.Idle)/float32(core.SitsAfter), amber)
+				}
+			},
+		}
+		if a.Sits {
+			out.pose, out.him, out.her = "tells", "sit", "sit"
+		}
+		return out
+	})
+	show(func(d *core.TailorsDoll, r *core.Run) display {
+		out := display{}
+		switch {
+		case d.Dressed > 0:
+			out.pose, out.costume = "dresses", "dressed"
+		case core.DressEvery-d.Clock < 2*time.Second: // she takes measure
+			out.pose = "measures"
+		}
+		return out
+	})
+	show(func(s *core.Sausage, r *core.Run) display {
+		out := display{draw: func(h *hud, view *scene) {
+			if h.greeting || !r.Enemy.Alive() {
+				return
+			}
+			// The bar of the tail, above it.
+			const x, y = 440, 134
+			c := amber
+			if s.Wave > 0 {
+				c = lampLight
+			}
+			box(x-62, y-2, 124, 16, ink)
+			box(x-60, y, 120, 12, hollow)
+			box(x-60, y, 2*round(60*min(float32(s.Tail)/float32(core.TailEvery), 1)), 12, c)
+		}}
+		const swings = 500 * time.Millisecond
+		switch {
+		case s.Swung < swings/2:
+			out.pose = "strike1"
+		case s.Swung < swings:
+			out.pose = "strike0"
+		case s.Wave > 0:
+			share := 1 - float32(s.Wave)/float32(core.WaveNeeds)
+			out.pose = "wave" + strconv.Itoa(min(int(share*8), 7))
+		case r.Enemy.HP*2 <= r.Enemy.MaxHP:
+			out.pose = "wag"
+		}
+		return out
+	})
+	show(func(k *core.Housekeeper, r *core.Run) display {
+		out := display{draw: func(h *hud, view *scene) {
+			if !h.greeting {
+				h.frontDoor(k, r)
+			}
+		}}
+		if k.Door > 0 {
+			out.far = strconv.Itoa(k.Door)
+		}
+		switch {
+		case k.Open > 0:
+			out.pose = "kind"
+		case k.Part == core.DoorAt:
+			out.pose = "hold"
+		}
+		return out
+	})
+}
+
+// blankets draws what lies on the two, what is on its way and what lies on the foe.
+func (h *hud) blankets(view *scene, l *core.Blankets, r *core.Run) {
+	if thrown.of != l {
+		thrown.of, thrown.lies, thrown.came, thrown.fell, thrown.gone = l, l.Lies, -time.Hour, -time.Hour, 0
+	}
+	switch {
+	case l.Off && thrown.lies > 0:
+		thrown.fell, thrown.gone = view.now, thrown.lies
+	case l.Lies > thrown.lies:
+		thrown.came = view.now
+	}
+	thrown.lies = l.Lies
+	fig := view.figures["bedding"]
+	if fig == nil {
+		return
+	}
+	tau, riva := pairAt(view)
+	both := []rl.Vector2{riva, tau} // the one in front last
+	if view.pair.ahead {
+		both = []rl.Vector2{tau, riva}
+	}
+	foe := rl.Vector2{X: view.foe.home + view.foe.x, Y: groundY}
+	on := func(name string, p rl.Vector2) {
+		drawFrame(fig.base, fig.anim(name)[0], p.X, p.Y, rl.White)
+	}
+	if r.Hero.Alive() {
+		if off := view.now - thrown.fell; off < blanketFalls {
+			for _, p := range both {
+				drawFrame(fig.base, at(fig.anim("off"), float32(off)/float32(blanketFalls)), p.X, p.Y, rl.White)
+			}
+		}
+		if l.Lies > 0 {
+			most, sink := 3, float32(0)
+			if sitting(r) { // their heads are lower, the third would lie over the faces
+				most, sink = 2, 34
+			}
+			name := [...]string{"one", "two", "three"}[min(l.Lies, most)-1]
+			for _, p := range both {
+				on(name, rl.Vector2{X: p.X, Y: p.Y + sink})
+			}
+		}
+		if since := view.now - thrown.came; since < blanketFlies && r.Enemy.Alive() { // from the foe
+			p := rl.Vector2Lerp(foe, tau, float32(since)/float32(blanketFlies))
+			drawFrame(fig.base, fig.anim("fly")[2], p.X, p.Y, rl.White)
+		}
+	}
+	if l.Slowed == 0 || !r.Enemy.Alive() {
+		return
+	}
+	const lands, slides = 250 * time.Millisecond, 400 * time.Millisecond
+	switch age, left := core.ThrownFor-time.Duration(l.Slowed), time.Duration(l.Slowed); {
+	case age < blanketFlies:
+		drawFrame(fig.base, at(fig.anim("fly"), float32(age)/float32(blanketFlies)), foe.X, foe.Y, rl.White)
+	case left < slides:
+		drawFrame(fig.base, at(fig.anim("off"), 1-float32(left)/float32(slides)), foe.X, foe.Y, rl.White)
+	default:
+		drawFrame(fig.base, at(fig.anim("over"), float32(age-blanketFlies)/float32(lands)), foe.X, foe.Y, rl.White)
+	}
+}
+
+// sitting reports whether the two sit on the footrest of the Armchair.
+func sitting(r *core.Run) bool {
+	for _, t := range r.Enemy.Tricks {
+		if a, ok := t.(*core.Armchair); ok {
+			return a.Sits
+		}
+	}
+	return false
+}
+
+// footrest is what the Armchair pushes behind the two while they sit.
+func footrest(view *scene) {
+	if fig := view.figures["stool"]; fig != nil {
+		tau, riva := pairAt(view)
+		drawFrame(fig.base, fig.anim("idle")[0], 2*round((tau.X+riva.X)/4), groundY, rl.White)
+	}
+}
+
+// frontDoor shows who is faster while they argue, and then how far the door is open.
+func (h *hud) frontDoor(k *core.Housekeeper, r *core.Run) {
+	switch {
+	case k.Part == core.ArgueAt && r.Enemy.Alive():
+		x := float32(574) // she is
+		for _, t := range r.Enemy.Tricks {
+			if l, ok := t.(*core.Blankets); ok && l.Lies <= 1 {
+				x = 66 // the two are
+			}
+		}
+		h.shine(x, 126, 90, 90, with(gold, 0.3+0.3*pulse(2)))
+		h.status(core.Haste, x, 126, 32, rl.White)
+	case k.Part == core.DoorAt:
+		for i := range core.DoorSteps {
+			x, c := float32(152+38*i), hollow
+			if i < k.Door {
+				c = doorLight
+				h.shine(x+14, 53, 60, 50, with(doorLight, 0.35))
+			}
+			edge := ink
+			if k.Held > 0 {
+				edge = gold
+			}
+			box(x-2, 42, 32, 22, edge)
+			box(x, 44, 28, 18, c)
+		}
+	}
 }
