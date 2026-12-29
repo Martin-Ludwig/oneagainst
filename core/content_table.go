@@ -353,8 +353,8 @@ var tableAct = Act{
 	Spots: tableSpots,
 	Host:  tableTale,
 	Gems: []Gem{
-		{Set: setByID("concord"), Stone: "Talc", Talk: "It's the softest stone there is. I couldn't even haggle with it.", Text: "%d Shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 2, To: bySelf}},
-		{Set: setByID("table"), Stone: "Sodalite", Talk: "There's salt in the name. At that table, nobody would've passed it to you.", Text: "%d damage", Effect: Effect{Do: doDamage, Amount: 3}},
+		{Set: setByID("concord"), Stone: "Talc", Talk: "It's so soft I couldn't haggle with it.", Text: "%d Shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 2, To: bySelf}},
+		{Set: setByID("table"), Stone: "Sodalite", Talk: "There's salt in it. Nobody will pass it to you.", Text: "%d damage", Effect: Effect{Do: doDamage, Amount: 3}},
 	},
 	Tins: map[string]string{
 		"concord": "They all thanked me for taking it, at exactly the same time.",
