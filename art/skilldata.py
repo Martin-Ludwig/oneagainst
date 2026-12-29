@@ -104,6 +104,8 @@ def skill(s):
     for kind in ('passive', 'lasting'):
         if s[kind]:
             out[kind] = {k: v for k, v in s[kind].items() if v}
+    if s.get('upgrade'):
+        out['upgrade'] = s['upgrade']
     out['stages'] = [stage(s, st) for st in s['stages']]
     return out
 

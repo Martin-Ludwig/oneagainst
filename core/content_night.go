@@ -13,6 +13,26 @@ const (
 	textBothSnore = "The Pillow: You both snore, and I never said a word."
 )
 
+// What the smith does once the act is over: he hammers the rivet of a skill tight. What
+// becomes of the skills stands with them, see Upgrade.
+const (
+	guideUpgradeAfter = "two_pillows" // the scene that brings it
+
+	upgradeGold  = 1000
+	upgradeScrap = 4
+	upgradeRaw   = 3 // shards of the area of the skill
+
+	TextUpgrade   = "Upgrade"
+	TextUpgraded  = "Upgraded"
+	TextToday     = "Now"
+	TextBefore    = "Before"
+	textLoose     = TextSmith + ": Every skill hangs on a rivet, and yours have come loose. Shall I hammer one tight?"
+	textTight     = TextSmith + ": There, that one's tight. The baby slept right through it."
+	TextFoeSteady = "Foe is steady"
+)
+
+var guideUpgrades = guideText{"upgrades", "Upgrades", "The smith in Highbough can make some skills better for good."}
+
 // doorLines are what the two say through the doors, one after every fight that is won.
 // Where they are is saved with the number of those that were heard.
 var doorLines = []string{
@@ -143,7 +163,7 @@ var (
 			"Slipper: She said that too, on the other side. I'm not letting either of you through.",
 		}},
 	}}
-	nightEnding = Scene{Key: "two_pillows", After: "corridor", Slides: []Slide{
+	nightEnding = Scene{Key: guideUpgradeAfter, After: "corridor", Slides: []Slide{
 		{Key: "night_her_door", Button: "Knock"},
 		{Key: "night_needle", Lines: []string{
 			"Tau: I was wrong about the side.",
@@ -207,5 +227,6 @@ var nightAct = Act{
 	Gossip: []Hearsay{
 		{"corridor", []string{"Miller: We argued about the blanket all night. It was lovely, we haven't talked that long for years."}},
 	},
-	Last: addition{Scene: afterNight, In: nightEnding.Key, Lead: "This was the next morning, in the shop of the magpie."},
+	Guide: []lesser{{guideUpgrades, guideUpgradeAfter, "anvil"}},
+	Last:  addition{Scene: afterNight, In: nightEnding.Key, Lead: "This was the next morning, in the shop of the magpie."},
 }

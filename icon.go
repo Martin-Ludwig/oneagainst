@@ -84,6 +84,9 @@ func (h *hud) framed(s *core.Skill, stage int, x, y, size, edge float32, c, tint
 	box(round(x)-half-edge-2, round(y)-half-edge-2, size+2*edge+4, size+2*edge+4, with(ink, float32(tint.A)/255))
 	box(round(x)-half-edge, round(y)-half-edge, size+2*edge, size+2*edge, c)
 	h.picture(s, stage, x, y, size, tint)
+	if s.Upgraded {
+		rivetHead(round(x)+round(size*0.16), round(y)-half, max(round(size/14), 3), tint)
+	}
 }
 
 // statusOrder is the most important first, for there is not room for all.

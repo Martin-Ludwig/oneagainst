@@ -551,6 +551,15 @@ Ein Akt liegt in einer Datei und meldet sich an einer Stelle an. Der Ablauf und 
 
 Ab dem zwanzigsten Akt gibt es an der Ausrüstung den Knopf „Mould“: Was ein Skill für den nächsten hinterlässt (`Follow`), geht in einen anderen Skill, der Energie kostet und keine Wirkung für den ganzen Kampf hat. Es gibt eine Form, Umgießen ist kostenlos und jederzeit rückgängig. Die Quelle muss gefunden sein, aber nicht getragen werden, und hinterlässt solange nichts. Der Effekt kommt höchstens so oft, wie die Abklingzeit der Quelle erlaubt, mindestens alle 6 s der Daten, sonst wäre ein Skill ohne Abklingzeit das beste Ziel für alles. Gemessen behalten die besten umgegossenen Loadouts 87 HP, die besten ohne 83. Gespeichert werden zwei Schlüssel (`Profile.Mould`), Loadouts ändern die Form nicht. Code: `core/mould.go`, `mould.go`.
 
+## Skillverbesserungen
+
+Ein verbesserter Skill kann etwas Neues, statt höhere Zahlen zu haben. Bisher gibt es zwei: Kick hat zwei Ladungen, Breather gibt auch Regen. Der Smith macht sie, sobald der zweiundzwanzigste Akt fertig ist, vorher zeigt nichts darauf. In seiner Skillliste steht der Knopf „Upgrade“, davor stehen beide Fassungen nebeneinander. Preis je Skill: 1000 Gold, 4 Scrap, 3 Splitter des Gebiets, aus dem der Skill kommt. Es gilt für immer, eine kleine Niete am Bild zeigt es.
+
+- **Daten:** das optionale Feld `upgrade` am Skill (`text`, `cooldown`, `charges`, `effects`), geprüft von `validate.py` und vom Lader. Nur Skills mit einer Stufe, nie der Grundangriff.
+- **Ladungen** füllen sich nacheinander, auch zwischen den Kämpfen, und alles, was Abklingzeiten verkürzt, wirkt auf sie. Ist der Gegner nicht zu unterbrechen, behält Kick seine Ladung, und am Knopf steht, warum.
+- **Gespeichert** werden die Schlüssel der Skills (`Profile.Upgrades`). Umgießen, Edelsteine und Loadouts ändern sich nicht, Gegner behalten den einfachen Skill.
+- **Messen:** `bot.better` in `core/balance_test.go`, `go test ./core -run Pace -search -v -upgraded`.
+
 ## Boss Rush
 
 Der Lohn für einen Akt, in dem nichts mehr offen ist (`core/rush.go`, `rush.go`). Der Eingang steht bei den Achievements eines Akts, sobald das Finale gewonnen ist, und öffnet bei 100 % (`Profile.Completion`). Einmal offen bleibt er offen, auch wenn später Skills dazukommen (`Profile.Rushes`).

@@ -188,6 +188,9 @@ func (p *Profile) mendEquipment() {
 // traits and its gems, and with the effects that are known.
 func (p *Profile) hero(l Loadout) Fighter {
 	f := newHero(l)
+	for i := range f.Chains {
+		f.Chains[i].Skill = p.Upgraded(f.Chains[i].Skill)
+	}
 	f.know(p.lore())
 	for i := range f.Chains {
 		f.Chains[i].Skill = p.poured(f.Chains[i].Skill)
@@ -344,6 +347,11 @@ func (e *Equipment) improvement() Button {
 
 func (e *Equipment) skills() {
 	e.game.showSkills(SkillByID(e.Loadout()[e.Slot]), e.again)
+	if e.Smith {
+		m := e.game.Screen.(*SkillList)
+		m.Smith = true
+		m.layout()
+	}
 }
 
 func (e *Equipment) gems() { e.game.showGems(e.Slot, e.again) }

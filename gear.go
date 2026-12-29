@@ -103,7 +103,7 @@ func (h *hud) worn(view *scene, p *core.Profile, l *core.Loadout, chosen int, bu
 			name -= 14
 		}
 		h.text(pieceNames[i], name, y+10, 2, 0.5, ivory)
-		if p.NewSkill(i) {
+		if p.NewSkill(i) || smith && p.NewUpgrade(i) {
 			h.text(core.TextNew, mid, y+30, 2, 0.5, gold)
 		} else if i == 0 {
 			h.text(core.TextAuto, mid, y+30, 2, 0.5, gold)
@@ -119,7 +119,7 @@ func (h *hud) worn(view *scene, p *core.Profile, l *core.Loadout, chosen int, bu
 			view.drawHead(core.Pieces[i].Hers, x+26, y+height-26, rl.White)
 			at += 22
 		}
-		s := core.SkillByID(id)
+		s := p.Upgraded(core.SkillByID(id))
 		h.framed(s, 0, at, y+196, 48, 2, hue(s.Color), rl.White)
 		all := costs(s)
 		if all[0].sign == "" { // its crystal sits on the picture, as in a fight
@@ -321,7 +321,7 @@ func (h *hud) price(b core.Button, scrap, raw int, gem *core.Gem) {
 	}
 	box(x-90, y+6, 180, float32(b.Area.H)-12, face)
 	if scrap == 0 && raw == 0 {
-		h.write(b.Label, x, y+36, 3, 0.5, 0, color)
+		h.write(b.Label, x, y+float32(b.Area.H)/2-10, 3, 0.5, 0, color)
 		return
 	}
 	h.write(b.Label, x, y+20, 3, 0.5, 0, color)

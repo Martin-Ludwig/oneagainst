@@ -5224,6 +5224,17 @@
    "lasting": null,
    "cooldown": 14,
    "combo": "loop",
+   "upgrade": {
+    "text": "Heal 20, shake off one debuff and gain Regen for 4 seconds.",
+    "effects": [
+     {
+      "do": "apply",
+      "status": "regen",
+      "amount": 4,
+      "to": "self"
+     }
+    ]
+   },
    "stages": [
     {
      "name": "Breather",
@@ -5436,6 +5447,11 @@
    "lasting": null,
    "cooldown": 8,
    "combo": "loop",
+   "upgrade": {
+    "text": "Interrupts and dazes the foe. Holds 2 charges.",
+    "cooldown": 10,
+    "charges": 2
+   },
    "stages": [
     {
      "name": "Kick",
