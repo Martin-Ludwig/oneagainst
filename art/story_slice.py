@@ -125,3 +125,4 @@ def slice_second_plate():
 
 SCENES = {n: i for n, i in zip(('slice_sugar_railing', 'slice_two_eyes', 'slice_through_the_paws', 'slice_old_couple', 'slice_one_paw_down', 'slice_his_writing', 'slice_logbook', 'slice_second_plate'), ('das-gelaender', 'zwei-augen', 'durch-die-pfoten', 'das-brautpaar', 'eine-pfote', 'seine-schrift', 'logbuch', 'der-zweite-teller'))}
 NAMES = {n: n for n in SCENES}
+ALL = tuple(SCENES)

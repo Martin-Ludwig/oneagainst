@@ -1196,6 +1196,15 @@
    "supplies": 9,
    "newVocabulary": [],
    "why": "Nur Daten."
+  },
+  {
+   "step": 63,
+   "set": "cakebridge",
+   "rank": 0,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Nur Daten."
   }
  ],
  "sets": [
@@ -6109,6 +6118,77 @@
     ],
     "look": "Ein gestrickter Dackel, vier Meter lang, vor einer Tür",
     "trick": "Vorne laut sein, damit hinten Ruhe ist"
+   }
+  },
+  {
+   "id": "cakebridge",
+   "name": "Cakebridge",
+   "playstyle": "Süß und rutschig: Zuckerguss, Torte, teilen.",
+   "palette": [
+    "#F0C8D0",
+    "#F8F0E0",
+    "#88B0A0",
+    "#3C2C3C"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "cakebridge_icing",
+      "carfour_rack"
+     ],
+     "text": "Auf Zuckerguss fällt der Koffer schwerer"
+    }
+   ],
+   "area": {
+    "id": "cakebridge",
+    "name": "Cakebridge",
+    "look": "Eine Brücke mit Häusern, die Geländer aus Zuckerguss, darunter ein kleines Zuhause."
+   },
+   "enemies": [
+    {
+     "id": "cake_fork",
+     "name": "Cake Fork",
+     "hp": 115,
+     "power": 17,
+     "pauseMs": 500,
+     "skills": [
+      "basic_blade",
+      "basic_kick"
+     ],
+     "look": "Eine Kuchengabel mit drei Zinken und drei Meinungen",
+     "trick": "Schnell: immer weiter angreifen"
+    },
+    {
+     "id": "doily",
+     "name": "Doily",
+     "hp": 125,
+     "power": 16,
+     "pauseMs": 600,
+     "skills": [
+      "basic_jab",
+      "basic_guard"
+     ],
+     "look": "Ein Spitzendeckchen, das sich überall darunterlegt",
+     "trick": "Mit Schild: Geduld"
+    }
+   ],
+   "guests": [
+    "pepper_mill",
+    "pickpocket"
+   ],
+   "boss": {
+    "id": "nibs",
+    "name": "Nibs",
+    "hp": 340,
+    "power": 38,
+    "pauseMs": 450,
+    "skills": [
+     "basic_jab",
+     "basic_heavy",
+     "basic_kick"
+    ],
+    "look": "Eine Waschbärin unter der Brücke, die beide Pfoten vor die Augen hält",
+    "trick": "Ruhig bleiben, perfekte Züge erschrecken sie"
    }
   }
  ],
@@ -22361,6 +22441,297 @@
      },
      "impact": "Erst kommt der Kopf, viel später der Schwanz.",
      "icon": "A very long knitted dog."
+    }
+   ]
+  },
+  {
+   "id": "cakebridge_knife",
+   "set": "cakebridge",
+   "name": "Cake Knife",
+   "slot": "auto",
+   "text": "Cuts for 5 twice, then for 12.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Cake Knife",
+     "chargeMs": 400,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 5
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein Tortenmesser schneidet ein Stück ab.",
+     "icon": "A cake knife with icing."
+    },
+    {
+     "name": "Next Slice",
+     "chargeMs": 400,
+     "energy": 0,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 5
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Noch ein Stück.",
+     "icon": "A slice of cake sliding away."
+    },
+    {
+     "name": "Last One",
+     "chargeMs": 800,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 12
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Das letzte Stück ist das größte.",
+     "icon": "A cake knife stuck in a large slice."
+    }
+   ]
+  },
+  {
+   "id": "cakebridge_slice",
+   "set": "cakebridge",
+   "name": "Last Slice",
+   "slot": "heal",
+   "text": "Heal 28.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 12,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Last Slice",
+     "chargeMs": 900,
+     "energy": -3,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 28
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "gain_energy",
+        "amount": 1
+       }
+      ],
+      "text": "Any other skill gives 1 energy."
+     },
+     "impact": "Das letzte Stück Torte, und niemand ist böse.",
+     "icon": "One slice of cake on a plate."
+    }
+   ]
+  },
+  {
+   "id": "cakebridge_icing",
+   "set": "cakebridge",
+   "name": "Icing",
+   "slot": "free",
+   "text": "Hit for 14 and slow the foe for 4 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Icing",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 14
+      },
+      {
+       "do": "apply",
+       "status": "slow",
+       "amount": 4,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 6
+       }
+      ],
+      "text": "A hit does 6 more."
+     },
+     "impact": "Ein Klecks Zuckerguss, und alles klebt und rutscht.",
+     "icon": "A piping bag squirting icing."
+    }
+   ]
+  },
+  {
+   "id": "cakebridge_rail",
+   "set": "cakebridge",
+   "name": "Sugar Railing",
+   "slot": "free",
+   "text": "Shield 24.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Sugar Railing",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 24,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "haste",
+        "amount": 2,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Haste for 2 seconds."
+     },
+     "impact": "Ein Geländer aus Zuckerguss wächst hoch.",
+     "icon": "A white sugar railing."
+    }
+   ]
+  },
+  {
+   "id": "cakebridge_plate",
+   "set": "cakebridge",
+   "name": "Second Plate",
+   "slot": "free",
+   "text": "Regen for 4 seconds and Shield 10.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Second Plate",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "regen",
+       "amount": 4,
+       "to": "self"
+      },
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 10,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 5
+       }
+      ],
+      "text": "Any other skill heals 5."
+     },
+     "impact": "Da steht noch ein Teller, für irgendwen.",
+     "icon": "Two plates side by side."
+    }
+   ]
+  },
+  {
+   "id": "cakebridge_wedding",
+   "set": "cakebridge",
+   "name": "Wedding Cake",
+   "slot": "free",
+   "text": "Hit for 34.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Wedding Cake",
+     "chargeMs": 1500,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 34
+      }
+     ],
+     "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "slow",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "A slowed foe takes 8 more."
+     },
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 8,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 8."
+     },
+     "impact": "Drei Stockwerke Torte kippen langsam nach vorn.",
+     "icon": "A three tier wedding cake toppling."
     }
    ]
   }

@@ -12,6 +12,40 @@ def BOSSES():
     return [nibs]
 
 
+def STILLS():
+    import story_slice
+    return [story_slice]
+
+
+def TOWNS():
+    """The last sign: after it there is only snow, and one row of footprints."""
+    def last_sign():
+        import story_slice as S                                                                  # village needs town.py, so only when it is painted
+        s = S.winter(S.Stage(), 216); S.deck(s, 252)
+        for i, t in enumerate(range(9)):                                                        # one left, one right, and always at the same distance
+            y = 452 - 22 * t; x = 330 + 9 * t + (-1) ** i * (15 - t); r = 1 - t * .08; yy, xx = S.grid(); m = ((xx // 2 * 2 - x) / (11 * r)) ** 2 + ((yy // 2 * 2 - y) / (6 * r)) ** 2 < 1; s.a[m] = S.hx('6c78b4')
+        S.rect(s, 191, 232, 209, 362, '4c3458'); S.rect(s, 195, 236, 205, 358, '8c6450'); S.rect(s, 130, 196, 282, 266, '4c3458'); S.rect(s, 135, 201, 277, 261, 'b88c68'); S.rect(s, 130, 188, 282, 200, 'fcfaff'); S.rect(s, 184, 354, 216, 366, 'fcfaff')
+        for y, x in ((214, 250), (228, 232), (242, 258)): S.rect(s, 150, y, x, y + 5, '6c4c50')
+        S.f32(s); S.big(s, S.keeper(), 520, 372, 3, True); return S.f32(s)
+    return dict(last_sign=last_sign)
+
+
+def MAPS():
+    import map_quietside
+    return dict(quietside=map_quietside)
+
+
+def PARTS():
+    """The note that somebody has folded twice, as in concept/quiet.py."""
+    import story_slice as S
+
+    def note(s):
+        S.rect(s, 20, 20, 120, 84, '4c3c5c'); S.rect(s, 23, 23, 117, 81, 'fff4d8'); S.rect(s, 69, 23, 71, 81, 'd4bc98'); S.rect(s, 23, 51, 117, 53, 'd4bc98')
+        for y, x in ((32, 104), (41, 96), (62, 108), (71, 74)): S.rect(s, 32, y, x, y + 3, '6c6880')
+    a = S.Stage(); note(S.f32(a)); part = np.uint8(np.clip(a.a[20:84:2, 20:120:2], 0, 1) * 255)
+    return dict(folded_note=np.dstack([part, np.full(part.shape[:2], 255, np.uint8)]))
+
+
 def ICONS():
     import skillicons_slice
     return [skillicons_slice]
@@ -45,7 +79,7 @@ SHINE = {'unakite': .1}
 
 def PLANETS():
     """Nobody has drawn a map of it, so its ball is almost white. What the story has found stands on it."""
-    return dict(quietside=quiet, **{f'quietside_{i}': (lambda i=i: quiet(i)) for i in (1, 2, 3, 4)})
+    return dict(quietside=quiet)
 
 
 def quiet(step=0):

@@ -17,6 +17,7 @@
 | 27 | Regeln eines Bosses hoben die Schwelle auf, bei der er in „Unfinished Business“ geht; für einen ruhigen Schluss fehlten Haken | `Fighter.least` in `core/fighter.go`, `him`/`her` und `bare` in `display`, `wonAs`, `Area.Won` statt „Victory“ |
 | 28 | Eine Zeile lag über dem Bild, das sie erklärte; eine Szene hatte einen Text aus der Regie statt der Dialoge | Zeilen zu etwas, das man sehen soll, kommen erst danach. Vor dem Einsetzen `akt.go` nach deutschen Wörtern absuchen |
 | 29 | Ein Dorf, das zu ist, wirkte an vielen Stellen weiter (Tipps, Überfälle, Bild); vier Knöpfe mit demselben Bild; eine Frage, auf die man schweigen darf | `Profile.Aboard`, `Where`, `display.costume`, `scenery.frees`, `Slide.Quiet` |
+| 30 | Der Name eines Planeten am Rand war abgeschnitten; ein Zeichen zeigte nicht, dass die Aufgabe schon verloren war | Namen auf der Sternkarte rücken in den Bildschirm. Ein Zähler für eine Challenge braucht drei Zustände: frei, verbraucht, verloren |
 
 ## Was ein Akt kostet
 
@@ -38,6 +39,7 @@ Nur das Bauen, ohne Planung, Texte und Zeichnungen. Dollar nach der Preisliste d
 | 27 | Sonnet: Regeln (66k Token, 2 min), Bilder (90k, 7 min), Anzeige (76k, 3 min). Opus: Haken, Balance, Abnahme (120k, 6 min) | rund 45 min | nicht gerechnet | eine Schwelle, die einen anderen Modus kaputt machte |
 | 28 | Sonnet: Regeln (85k Token, 3 min), Bilder (65k, 9 min), Anzeige (76k, 22 min neben anderem). Opus: Balance, Abnahme (103k, 8 min) | rund 50 min | nicht gerechnet | eine Pointe unter einer Sprechblase, ein Zeichen unter dem Knoten |
 | 29 | Sonnet: Regeln aus der Probe (72k Token, 3 min), Bilder (163k, 23 min), Anzeige (125k, 7 min). Opus: Haken, Balance, Abnahme (169k, 16 min) | rund 100 min | nicht gerechnet | ein Überfall auf ein Dorf, in dem niemand war |
+| 30 | Sonnet: Regeln (65k Token, 2 min), Bilder (114k, 9 min), Anzeige (79k, 14 min). Opus: Abnahme (80k, 7 min) | rund 45 min neben anderem | nicht gerechnet | ein Zeichen ohne letzten Zustand |
 
 ## Welches Modell für was
 

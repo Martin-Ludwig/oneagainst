@@ -77,3 +77,6 @@ def f(c):
         for y, w, h in ((13, 17, 10), (3, 12, 10), (-7, 7.4, 10)): c.put(rect(-w, y - h + 1, w, y + 1, 1.4), SPONGE if False else FROST_, 3); c.flat(rect(-w + .6, y - 2.6, w - .6, y - .6, 0), 'b468b4'); [c.flat(ell(-w + 3 + q * (2 * w - 6) / 3, y - h + 3.4, 1.8, 1.8), 'f8d068') for q in range(4)]
         berry(c, 0, -20, 4)
     [c.flat(line(p, 2.4), 'fff4f4') for p in (((5, 14), (10, 9)), ((3, 24), (8, 20)), ((13, 6), (18, 2)))]
+
+
+PAINT = OWN                                                                     # what skills.py asks for
