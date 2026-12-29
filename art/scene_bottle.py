@@ -1,7 +1,7 @@
 """Paints the inside of the bottle: python3 art/scene_bottle.py [layer]
 
 It lies on its side and is as large as a house: green glass, sand on the floor, and in the middle a ship that has been almost done for eleven years.
-The far layer comes four times, as the ship grows during the fight: bottleneck_far, then _1, _2 and _3 with one, two and three more parts."""
+The far layer comes four times, as the ship grows during the fight: bottleneck_far, then bottleneck_1_far, _2_far and _3_far with one, two and three more parts."""
 import functools
 import sys
 import numpy as np
@@ -79,7 +79,7 @@ def far(stage=0):
         m = (np.abs(XX - x) < w) & (YY < y) & (YY > y - h); img[m] = C(col); img[m & (XX > x + w * .4)] *= .82; img[m & (XX < x - w * .5)] = img[m & (XX < x - w * .5)] * .6 + .4; img[(np.abs(XX - x) < w + 1) & (YY < y - h + 2) & (YY > y - h - 3)] = C(lid)
     sand = 220 - 7 * noise(1, W, 60, 2, 5)[0][None, :] - 16 * clamp((np.abs(XX - 360) - 230) / 130); v = low.soft(YY - sand, 1.5); img = over(img, C('ecd49c') * (1 - .22 * g[..., None]), v)
     for i, k in ((0, 1),): x, y = 372, 229; img = img * (1 - .22 * np.exp(-(((XX - x) / 130) ** 2 + ((YY - y) / 8) ** 2)))[..., None]; paste(img, ship(stage, 1.12, stage > 0), x, y)
-    img = blur(clamp(img), .5); img *= (1 - .06 * np.exp(-(((XX - 360) / 200) ** 2 + ((YY - 200) / 50) ** 2)))[..., None]; img = np.concatenate([np.repeat(img[:1], 20, 0), img]); save('bottleneck_far' + (f'_{stage}' if stage else ''), clamp(img), np.ones(img.shape[:2]), scale=2, quant=5, colours=180)
+    img = blur(clamp(img), .5); img *= (1 - .06 * np.exp(-(((XX - 360) / 200) ** 2 + ((YY - 200) / 50) ** 2)))[..., None]; img = np.concatenate([np.repeat(img[:1], 20, 0), img]); save('bottleneck' + (f'_{stage}' if stage else '') + '_far', clamp(img), np.ones(img.shape[:2]), scale=2, quant=5, colours=180)
 
 
 # ---------------------------------------------------------------- what stands there

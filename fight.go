@@ -63,6 +63,9 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	}
 	h.peace = slices.ContainsFunc(signsOf(r), func(s display) bool { return s.peace })
 	view.far = ""
+	if r.ShipDone() {
+		view.far = strconv.Itoa(core.PartsOfShip)
+	}
 	for _, s := range signsOf(r) {
 		if s.far != "" {
 			view.far = s.far

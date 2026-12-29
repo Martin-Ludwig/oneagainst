@@ -12,6 +12,7 @@
 | 22 | Der Abstand der beiden Helden lag fest, eine Haltung hatte keine eigenen Schläge, die Ansage einer Gabelung überschrieb die Zeile davor, zwei Releases zugleich stießen an der Version zusammen | `scene.part`, `<pose>_wind` und `<pose>_slash` von selbst, `sayNext`, `A release` löst das allein |
 | 23 | Ein Skill, der von selbst perfekt endet, ein Fehlschlag ohne Kosten, die Uhr und die Bots liefen weiter, während nur geantwortet wird | `Chain.Sure`, `Misses` kostet keine Energie, `Run.Time` steht bei `Offers`, Bots drücken den ersten Knopf. Der Spieler `casual` verliert an die üblichen Gegner, nicht an den Boss: Power 18 bis 21 für sie |
 | 24 | `build.py` brach an Figuren künftiger Akte ab, die Karte einer Welt mit Ende kannte keine Zwischenschritte, übliche Gegner waren nach der Senkung immer noch zu stark, Bitten und Sprüche des Händlers zu lang | `build.py` übergeht sie, `steps` gelten auch bei `over` und danach, `NormalIsFair` gehört zu Schritt 5, Startwerte für übliche Gegner Power 16 bis 18 und HP bis 125, eine Bitte hat höchstens rund 68 Zeichen, ein Spruch zu einem Stein rund 40 |
+| 25 | Eine Challenge mit Leben gelang nebenbei, die Stadt hatte kein eigenes Bild, die Bögen zeigten statt der Gegner den Übergang | Reserve ist `noheal` mit drei Heilungen, der Zeichner malt auch jede neue Stadt, die Probe zeigt keine Übergänge |
 
 ## Was ein Akt kostet
 
@@ -28,6 +29,7 @@ Nur das Bauen, ohne Planung, Texte und Zeichnungen. Dollar nach der Preisliste d
 | 22 | Sonnet: Regeln (86k Token, 3 min), Anzeige (82k, 4 min). Haiku: Bilder (113k, 6 min). Opus: zwei Haken, Abnahme (125k, 10 min) | rund 30 min | nicht gerechnet | drei Zeilen, die niemand lesen konnte |
 | 23 | Sonnet: Regeln (122k Token, 7 min), Anzeige (136k, 14 min). Haiku: Bilder (159k, 10 min). Opus: Haken, Balance, Abnahme (173k, 22 min) | rund 90 min | nicht gerechnet | ein Skill, den eine Regel weckte und die andere sperrte, ein verdeckter Zugname |
 | 24 | Sonnet: Regeln (101k Token, 3,5 min), Bilder (152k, 14 min), Anzeige (155k, 19 min). Haiku: Bilder, abgebrochen (84k, 4 min). Opus: Karten, Balance, Abnahme (179k, 8 min) | rund 90 min | nicht gerechnet | ein Verrat an einem Abend, zwei verdeckte Gesichter |
+| 25 | Sonnet: Regeln (76k Token, 4 min), Bilder (135k, 9 min), Anzeige (84k, 25 min neben anderem). Opus: Abnahme (142k, 8 min) | rund 50 min | nicht gerechnet | ein Ziel und ein Morgen, die zu früh etwas nannten |
 
 ## Welches Modell für was
 

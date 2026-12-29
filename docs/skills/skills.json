@@ -1124,6 +1124,15 @@
    "supplies": 9,
    "newVocabulary": [],
    "why": "Nur Daten."
+  },
+  {
+   "step": 55,
+   "set": "bottleneck",
+   "rank": 0,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Nur Daten."
   }
  ],
  "sets": [
@@ -5493,6 +5502,77 @@
     ],
     "look": "Ein sehr großer gelber Briefkasten mit Schneehaube vor einer Tür",
     "trick": "Ohne eigene Regel"
+   }
+  },
+  {
+   "id": "bottleneck",
+   "name": "Bottle",
+   "playstyle": "Geduldig: kleben, warten, dann knallt der Korken.",
+   "palette": [
+    "#A8D0C8",
+    "#D88858",
+    "#F0D8A8",
+    "#2C3C44"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "slope_breath",
+      "bottleneck_cork"
+     ],
+     "text": "Mit Schild knallt der Korken lauter"
+    }
+   ],
+   "area": {
+    "id": "bottleneck",
+    "name": "Bottleneck",
+    "look": "Eine liegende Flasche, groß wie ein Haus, innen ein halb fertiges Schiff."
+   },
+   "enemies": [
+    {
+     "id": "tweezers",
+     "name": "Tweezers",
+     "hp": 115,
+     "power": 17,
+     "pauseMs": 500,
+     "skills": [
+      "basic_jab",
+      "basic_kick"
+     ],
+     "look": "Eine Pinzette auf zwei Beinen, sehr genau",
+     "trick": "Schnell: immer weiter angreifen"
+    },
+    {
+     "id": "glue_pot",
+     "name": "Glue Pot",
+     "hp": 125,
+     "power": 18,
+     "pauseMs": 650,
+     "skills": [
+      "basic_blade",
+      "basic_heavy"
+     ],
+     "look": "Ein Leimtopf mit Pinselmütze, der klebt",
+     "trick": "Großer Zug, dann perfekt beenden"
+    }
+   ],
+   "guests": [
+    "deckhand",
+    "clip"
+   ],
+   "boss": {
+    "id": "finnick",
+    "name": "Finnick",
+    "hp": 340,
+    "power": 38,
+    "pauseMs": 450,
+    "skills": [
+     "basic_jab",
+     "basic_heavy",
+     "basic_kick"
+    ],
+    "look": "Eine Krabbe mit zwei Pinzetten und einer Lupenbrille",
+    "trick": "In Ruhe bauen lassen oder schneller sein"
    }
   }
  ],
@@ -19898,6 +19978,296 @@
      },
      "impact": "Weit oben geht ein kleines Fenster an.",
      "icon": "A tiny lit window on a dark mountain."
+    }
+   ]
+  },
+  {
+   "id": "bottleneck_tweezers",
+   "set": "bottleneck",
+   "name": "Fine Tweezers",
+   "slot": "auto",
+   "text": "Pinches for 3 twice, then hits for 14.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Fine Tweezers",
+     "chargeMs": 300,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 3
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Eine Pinzette zwickt einmal.",
+     "icon": "Fine tweezers holding a tiny flag."
+    },
+    {
+     "name": "Again",
+     "chargeMs": 300,
+     "energy": 0,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 3
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Sie zwickt noch einmal.",
+     "icon": "Tweezers pinching."
+    },
+    {
+     "name": "Got It",
+     "chargeMs": 900,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 14
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Sie hat etwas erwischt und zieht kräftig.",
+     "icon": "Tweezers pulling out a splinter."
+    }
+   ]
+  },
+  {
+   "id": "bottleneck_plaster",
+   "set": "bottleneck",
+   "name": "Sticky Plaster",
+   "slot": "heal",
+   "text": "Heal 20 and gain Regen for 3 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Sticky Plaster",
+     "chargeMs": 800,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 20
+      },
+      {
+       "do": "apply",
+       "status": "regen",
+       "amount": 3,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "gain_energy",
+        "amount": 1
+       }
+      ],
+      "text": "Any other skill gives 1 energy."
+     },
+     "impact": "Ein Pflaster klebt sich fest, ein wenig schief.",
+     "icon": "A crooked sticking plaster with a glue drop."
+    }
+   ]
+  },
+  {
+   "id": "bottleneck_anchor",
+   "set": "bottleneck",
+   "name": "Tiny Anchor",
+   "slot": "free",
+   "text": "Hit for 15 and slow the foe for 3 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Tiny Anchor",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 15
+      },
+      {
+       "do": "apply",
+       "status": "slow",
+       "amount": 3,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 6,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 6."
+     },
+     "impact": "Ein winziger Anker trifft überraschend schwer.",
+     "icon": "A very small anchor on a thread."
+    }
+   ]
+  },
+  {
+   "id": "bottleneck_cork",
+   "set": "bottleneck",
+   "name": "Cork Pop",
+   "slot": "free",
+   "text": "Hit for 32.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Cork Pop",
+     "chargeMs": 1300,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 32
+      }
+     ],
+     "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "self",
+       "status": "shield",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "With Shield it does 8 more."
+     },
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 7
+       }
+      ],
+      "text": "Any other skill heals 7."
+     },
+     "impact": "Der Korken knallt heraus und trifft.",
+     "icon": "A cork flying out of a bottle."
+    }
+   ]
+  },
+  {
+   "id": "bottleneck_glass",
+   "set": "bottleneck",
+   "name": "Behind Glass",
+   "slot": "free",
+   "text": "Shield 24.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Behind Glass",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 24,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 6
+       }
+      ],
+      "text": "A hit does 6 more."
+     },
+     "impact": "Eine Glaswand wölbt sich um den Helden.",
+     "icon": "A curved wall of green glass."
+    }
+   ]
+  },
+  {
+   "id": "bottleneck_stool",
+   "set": "bottleneck",
+   "name": "Quiet Stool",
+   "slot": "free",
+   "text": "Shield 14.",
+   "passive": null,
+   "lasting": {
+    "trigger": "interval",
+    "seconds": 8,
+    "if": null,
+    "effects": [
+     {
+      "do": "heal",
+      "amount": 6
+     }
+    ],
+    "text": "You heal 6 every 8 seconds."
+   },
+   "cooldown": 12,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Quiet Stool",
+     "chargeMs": 700,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 14,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein kleiner Hocker, auf dem es still wird.",
+     "icon": "A tiny wooden stool in soft light."
     }
    ]
   }

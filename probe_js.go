@@ -13,6 +13,9 @@ import (
 var asked []string
 
 func init() {
+	for i := range passageTimes { // a picture shall not catch the way to it
+		passageTimes[i] = 1
+	}
 	js.Global().Set("shots", js.FuncOf(func(_ js.Value, args []js.Value) any {
 		return strings.Join(core.Shots(args[0].String()), " ")
 	}))

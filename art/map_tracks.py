@@ -28,9 +28,22 @@ def boulder(i, s=1.): c = canvas(26, 22); c.hull((0, 3 * s, 0), crag(i, 6 * s, 6
 
 def rest_stop():
     """A place to rest: a post with three arms, a kettle over a small fire, and a board full of notes."""
-    c = canvas(56, 40, 14); c.tube([(-12, 0, 0), (-12, 22, 0)], [1.3], 't wood'); [c.hull((-12 + d * 5, y, 1.4), slab(6, 1.9, .7), m) for d, y, m in ((1, 19, 't gold'), (-1, 14.6, 't teal'), (1, 10.4, 't plum'))]; c.blob((-12, 22.6, 0), (2.2, 1.4, 2.2), 't snow')
+    c = canvas(56, 40, 14); c.tube([(-12, 0, 0), (-12, 22, 0)], [1.3], 't wood'); [c.hull((-12 + d * 5, y, 1.4), slab(6, 1.9, .7), m) for d, y, m in ((1, 19, 't gold'), (-1, 14.6, 't teal'), (1, 10.4, 't plum'))]; c.blob((-12, 22.6, 0), (2.2, 1.4, 2.2), 't snow'); c.tube([(-12, 22, 0), (-12, 29, 0)], [.8], 't wood')
     [c.tube([(x, 0, 0), (x, 13, 0)], [1.1], 't wood') for x in (6, 20)]; c.hull((13, 10, .6), slab(8.6, 5, .8), 't case'); c.hull((13, 15.6, .6), slab(9.6, 1.2, 2.4), 't snow'); [c.hull((x, y, 1.8), slab(1.7, 1.5, .3), m) for x, y, m in ((8, 11.6, 't snow'), (12.4, 9, 't gold'), (17.4, 11.6, 't snow'))]
     c.blob((-1, 2.6, 8), (3.6, 2.8, 3.4), 't iron'); c.tube([(-4, 3, 8), (-6.4, 4.8, 8)], [.8], 't iron'); c.tube([(-3, 5, 8), (-1, 7.6, 8), (1, 5, 8)], [.6], 't iron'); return cut(c)
+
+
+AXLE = (58, 145)                                                                # on the post of the Rest Stop
+FINDS = {}                                                                     # the cork and the rest are painted on the map
+
+
+def wheel(turn):
+    """A paper pinwheel on the signpost, for whoever walks past."""
+    c = Canvas(28, 28, 14, 14, yaw=12, pitch=6)
+    for i in range(4):
+        q = np.radians(turn) + i * np.pi / 2; d, k = np.array([np.cos(q), np.sin(q), 0]), np.array([-np.sin(q), np.cos(q), 0])
+        c.poly([d * .8 - k * .5, d * 6 - k * .5, d * 4.4 + k * 3.4], ('t gold', 't teal', 't plum', 't snow')[i], normal=(.2, .5, .8), new=True)
+    c.blob((0, 0, 1), 1.2, 't dark'); return c.finish(MATS, front=1)[0]
 
 
 def cork_(): c = canvas(24, 22, 30); c.hull((0, 4.4, 0), drum(6, 4.2, 14, 5), 't cork', R=rot('z', 78)); c.blob((0, 8.4, 0), (4.4, 1.2, 3), 't snow'); return cut(c)
