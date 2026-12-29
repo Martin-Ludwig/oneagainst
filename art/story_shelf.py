@@ -388,8 +388,8 @@ def towel(c, o=(0, 0, 0), mats=('cream', 'quilt'), w=9, h=24):
 
 def crew(s, k=2, coat=True):
     """Half of the ship has got up, and nobody asks anything."""
-    big(s, captain(coat), 424, 344, k, True); big(s, low.person('puddle', 'idle', 0), 584, 372, k, True); f32(s)
-    big(s, mouse('stand', 0, nod=-4, handN=(12, 20, 5)), 494, 374, k + 1, True)
+    big(s, captain(coat), 424, 344, k); big(s, low.person('puddle', 'idle', 0), 584, 372, k); f32(s)
+    big(s, mouse('stand', 0, nod=-4, handN=(12, 20, 5)), 494, 374, k + 1)
     big(s, made(40, 44, lambda c: towel(c, (0, 22, 0), ('cream', 'quilt'), 7, 18), 0, 6, 4), 460, 382, k + 1); big(s, made(44, 44, lambda c: towel(c, (0, 22, 0), ('cream', 'yarn'), 8, 18), 0, 6, 4), 536, 390, k); f32(s)
 
 

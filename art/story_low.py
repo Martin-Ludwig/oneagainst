@@ -206,7 +206,7 @@ def bench():
 
 def deep():
     """Forty-one harbours, and the one who dug them sits down for the first time."""
-    s = place('quarry', rays=.6); img, ox, oy = person('quarryking', 'down', 3); big(s, (img, ox, oy), 236, 384, 3); big(s, tau(draw=hero.draw_splinter), 470, 384, 3, True); big(s, riva('away'), 566, 384, 3, True); s.glow(236, 200, 420, 300, 'ffe0a0', .2); dark(s, 352, 398, .12); return s
+    s = place('quarry', rays=.6); img, ox, oy = person('quarryking', 'down', 1); big(s, (img, ox, oy), 236, 384, 3, True); big(s, tau(draw=hero.draw_splinter), 470, 384, 3, True); big(s, riva('away'), 566, 384, 3, True); s.glow(236, 200, 420, 300, 'ffe0a0', .2); dark(s, 352, 398, .12); return s
 
 
 def tubship(s, x, y, k, anim='idle', i=0): big(s, person('puddle', anim, i), x, y, k)
@@ -273,9 +273,9 @@ def shore(water):
     s.a *= np.array([1.06, .84, .86] if water else [1.05, .98, .92], np.float32); s.a = np.minimum(s.a + hx('e08870' if water else 'c8a8a0') * np.interp(np.arange(480), [60, 236, 260], [0, .42 if water else .30, .1])[:, None, None], 1).astype(np.float32); return s
 
 
-def afloat(s, who, x, y, k, line):
+def afloat(s, who, x, y, k, line, flip=False):
     """Somebody whose lower part is below the line."""
-    keep = s.a.copy(); big(s, who, x, y, k); s.a[line:] = keep[line:]
+    keep = s.a.copy(); big(s, who, x, y, k, flip); s.a[line:] = keep[line:]
 
 
 def thaw():
@@ -307,7 +307,7 @@ def mud():
         for e in (-1, 1): X, Y = int(x + e * 48 * k) // 2 * 2, int(y) // 2 * 2; s.a[Y:Y + h // 2 + 2, X:X + h + 2] = hx('3c2430'); [s.a.__setitem__((slice(Y - 4, Y), slice(X + j, X + j + 2)), hx('3c2430')) for j in range(0, h + 2, 4)]
     r = np.random.default_rng(4)
     for _ in range(34): x, y, k = way(r.uniform(0, .95)); X, Y, q = int(x + r.normal(0, 16 * k)) // 2 * 2, int(y + r.normal(0, 4)) // 2 * 2, max(int(8 * k * r.uniform(.4, 1)) // 2 * 2, 2); s.a[Y:Y + q, X:X + q] = hx('d8e4f8'); s.a[Y:Y + 2, X:X + 2] = hx('ffffff')   # and foam
-    s.a = s.a.astype(np.float32); afloat(s, person('lakequeen', 'idle', 0), 208, 350, 3, 330)
+    s.a = s.a.astype(np.float32); afloat(s, person('lakequeen', 'idle', 0), 208, 350, 3, 330, True)
     for x in range(94, 326, 2): h = int(4 + 4 * np.sin(x * .13) + 3 * np.sin(x * .31)) // 2 * 2; s.a[326 - h:334, x:x + 2] = hx('5c3c44'); s.a[326 - h:328 - h, x:x + 2] = hx('a47c6c')
     big(s, keeper('point'), 588, 370, 3); c = Canvas(60, 40, 30, 14, yaw=0, pitch=10); c.tube([(-14, 5, 0), (8, 1, 0)], [1.3], 'silver'); c.blob((-18, 6, 0), (5.4, 3.4, 1.8), 'silver', R=rot('z', -10)); stand(s, done(c), 462, 350, 2); dark(s, 358, 398, .13); return s
 

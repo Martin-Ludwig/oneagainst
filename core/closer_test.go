@@ -277,25 +277,29 @@ func TestTheHandshake(t *testing.T) {
 	}
 }
 
+// In every area whose first foe says something they look at that foe, and greet each other
+// afterwards.
 func TestTheyLookAtWhoeverTalks(t *testing.T) {
-	g := NewGame(Options{})
-	g.Profile.Seen = []string{"ending", "duo", "nudge"}
+	talks := 0
 	for _, a := range Areas {
-		if a.Set.ID == "earth" {
-			g.startRun(a)
-			break
+		g := NewGame(Options{})
+		g.Profile.Seen = []string{"ending", "duo", "nudge"}
+		g.startRun(a)
+		r, ok := g.Screen.(*Run)
+		if !ok || !r.Speaking() || !r.Shake.On() {
+			continue
+		}
+		talks++
+		if r.Greeting().On() {
+			t.Errorf("%s: they turn away from whoever talks to them", a.ID)
+		}
+		r.skip()
+		if !r.Speaking() && !r.Greeting().On() {
+			t.Errorf("%s: they forgot to greet each other", a.ID)
 		}
 	}
-	r, ok := g.Screen.(*Run)
-	if !ok || !r.Speaking() || !r.Shake.On() {
-		t.Fatal("nobody says anything before the greeting")
-	}
-	if r.Greeting().On() {
-		t.Error("they turn away from whoever talks to them")
-	}
-	r.skip()
-	if !r.Greeting().On() {
-		t.Error("they forgot to greet each other")
+	if talks < 5 {
+		t.Errorf("only %d foes say anything before the greeting", talks)
 	}
 }
 
