@@ -419,6 +419,8 @@ Dazu gehören Bilder: die Karte (ein Maler wie `art/map_dusk.py`, angemeldet in 
 
 **Menüs:** Titelbild (`core/title.go`, `title.go`, jeder Druck führt weiter), Startbildschirm, dann die Karte, dann der letzte Halt vor dem Gebiet, dann der Kampf. Zurück ist immer oben links und auf B.
 
+**Übergänge** (`passage.go`): Beim Abflug schrumpft die Karte zu ihrem Planeten, bei der Landung wächst sie aus ihm heraus. Vor einem Kampf zerschneidet ein Hieb mit einem einzelnen Blitz den Bildschirm. Alles andere blendet in 0,16 Sekunden über. Kein Übergang dauert eine halbe Sekunde, und der neue Bildschirm nimmt sofort Eingaben an. Bilder davon macht `art/shots/passages.js`.
+
 - Jeder Bildschirm hat einen hellen Button für den üblichen nächsten Schritt. Alles, was Gold kostet, steht in Worten auf dem Button.
 - **Die Karte** (`core/map.go`, `map.go`, Orte und Texte als `greenSpots` in `core/content.go`) ersetzt die Gebietsliste. Eine Karte zeigt auf einen Blick, wo man war und wohin es geht. Orte sind Gebiete, Städte (ein Bild mit einem Satz) und das Schiff.
   - Antippen oder Steuerkreuz wählt einen Ort nur aus, der Held läuft hin (0,45 s, man muss nicht warten), und die Leiste beschreibt ihn. Bei einem gesperrten Ort bleibt der Held stehen, die Leiste sagt, was ihn öffnet. Der helle Button handelt: „Go“, „Visit“, „View“. Wer den gewählten Ort noch einmal antippt oder A drückt, geht ebenfalls hin.
