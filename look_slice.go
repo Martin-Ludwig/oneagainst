@@ -60,7 +60,8 @@ func init() {
 }
 
 // nibs shows next to her HP how long she stays startled and loads faster, and how many perfect
-// moves she can still take calmly. What she gives back flies over to the two.
+// moves she can still take calmly. Both eyes are crossed out after one
+// too many. What she gives back flies over to the two.
 func (h *hud) nibs(n *core.Nibs) {
 	if h.greeting {
 		return
@@ -78,6 +79,16 @@ func (h *hud) nibs(n *core.Nibs) {
 			box(x+4, 32, 2, 4, ivory)
 			box(x+6, 34, 8, 2, ivory)
 			box(x+14, 32, 2, 4, ivory)
+		}
+	}
+	if n.Perfects > core.CalmMost {
+		for i := range core.CalmMost {
+			x := float32(530 + 24*i)
+			for _, side := range [...]float32{-1, 1} {
+				a, b := rl.Vector2{X: x - 8, Y: 34 - 8*side}, rl.Vector2{X: x + 8, Y: 34 + 8*side}
+				rl.DrawLineEx(a, b, 7, ink)
+				rl.DrawLineEx(a, b, 3, rl.Color{R: 236, G: 72, B: 64, A: 255})
+			}
 		}
 	}
 	if n.Startled > 0 {

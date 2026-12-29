@@ -191,6 +191,8 @@ func (h *hud) site(p *core.Profile, c *core.Chart, i int, s *core.Site) {
 	if i == c.Focus {
 		color = ivory
 	}
+	half := textWidth(w.Name, 2)/2 + 8
+	name = min(max(name, half), screenWidth-half) // a planet at the edge
 	h.text(w.Name, name, below, 2, 0.5, color)
 	have, all := p.Bosses(w)
 	for k := range all {
