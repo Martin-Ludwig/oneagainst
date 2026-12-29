@@ -101,7 +101,9 @@ func (h *hud) tricks(r *core.Run, view *scene) {
 	}
 	if n := r.Offered(); n < len(r.Buttons) && r.Skills == 0 && !r.Paused && !r.Fleeing() {
 		for _, b := range r.Buttons[:n] {
-			h.deed(b)
+			if b.Label != "" {
+				h.deed(b)
+			}
 		}
 	}
 }

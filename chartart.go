@@ -10,6 +10,8 @@ const chartSky = 196
 var chartPlanets = map[string]frame{
 	"yard":        {X: 138, Y: 197, W: 99, H: 102, Left: -49, Top: -64},
 	"yard_1":      {X: 1, Y: 323, W: 99, H: 102, Left: -49, Top: -64},
+	"ships":       {X: 86, Y: 709, W: 71, H: 83, Left: -34, Top: -49},
+	"ships_1":     {X: 159, Y: 709, W: 71, H: 83, Left: -34, Top: -49},
 	"smooth":      {X: 1, Y: 427, W: 76, H: 96, Left: -35, Top: -61},
 	"smooth_1":    {X: 79, Y: 427, W: 76, H: 96, Left: -35, Top: -61},
 	"evenfield":   {X: 85, Y: 618, W: 78, H: 88, Left: -39, Top: -53},
@@ -18,9 +20,9 @@ var chartPlanets = map[string]frame{
 	"yesterday_1": {X: 1, Y: 618, W: 82, H: 89, Left: -40, Top: -55},
 	"post":        {X: 94, Y: 525, W: 78, H: 90, Left: -39, Top: -56},
 	"guffaw":      {X: 1, Y: 525, W: 91, H: 91, Left: -44, Top: -57},
-	"bay":         {X: 166, Y: 709, W: 76, H: 76, Left: -34, Top: -42},
+	"bay":         {X: 1, Y: 796, W: 76, H: 76, Left: -34, Top: -42},
 	"august":      {X: 157, Y: 427, W: 98, H: 96, Left: -49, Top: -60},
-	"rounds":      {X: 86, Y: 709, W: 78, H: 79, Left: -40, Top: -45},
+	"rounds":      {X: 232, Y: 709, W: 78, H: 79, Left: -40, Top: -45},
 	"depot":       {X: 1, Y: 709, W: 83, H: 85, Left: -40, Top: -43},
 	"green":       {X: 1, Y: 197, W: 135, H: 124, Left: -61, Top: -74},
 	"dusk":        {X: 102, Y: 323, W: 89, H: 102, Left: -47, Top: -55},
@@ -29,13 +31,13 @@ var chartPlanets = map[string]frame{
 
 // chartVeils are the planets that nobody knows.
 var chartVeils = map[string]frame{
-	"plain": {X: 1, Y: 796, W: 66, H: 66, Left: -33, Top: -33},
-	"large": {X: 244, Y: 709, W: 74, H: 74, Left: -37, Top: -37},
-	"ring":  {X: 69, Y: 796, W: 76, H: 52, Left: -38, Top: -26},
-	"moon":  {X: 147, Y: 796, W: 61, H: 52, Left: -35, Top: -26},
-	"small": {X: 210, Y: 796, W: 40, H: 40, Left: -20, Top: -20},
+	"plain": {X: 155, Y: 796, W: 66, H: 66, Left: -33, Top: -33},
+	"large": {X: 79, Y: 796, W: 74, H: 74, Left: -37, Top: -37},
+	"ring":  {X: 223, Y: 796, W: 76, H: 52, Left: -38, Top: -26},
+	"moon":  {X: 1, Y: 874, W: 61, H: 52, Left: -35, Top: -26},
+	"small": {X: 64, Y: 874, W: 40, H: 40, Left: -20, Top: -20},
 }
 
-var chartShip = frame{X: 252, Y: 796, W: 46, H: 25, Left: -23, Top: -12}
+var chartShip = frame{X: 106, Y: 874, W: 46, H: 25, Left: -23, Top: -12}
 
-var chartMoon = frame{X: 1, Y: 864, W: 20, H: 20, Left: -10, Top: -10}
+var chartMoon = frame{X: 154, Y: 874, W: 20, H: 20, Left: -10, Top: -10}

@@ -119,6 +119,13 @@ func (b *bot) journey(seed uint64, asks, buys bool) journey {
 			}
 		}
 		had, knew := p.Gold, len(p.Skills)
+		if buys && *upgraded {
+			for _, id := range p.Loadout {
+				if s := SkillByID(id); p.Loose(s) && p.upgradeNeeds(s) == "" {
+					p.upgrade(s)
+				}
+			}
+		}
 		if buys {
 			p.spend()
 		}
@@ -296,6 +303,7 @@ func (p *Profile) errand(a Area) Area {
 
 var (
 	journeys = flag.Int("journeys", 40, "players of each kind for the pace")
+	upgraded = flag.Bool("upgraded", false, "whoever goes to the smith has him make skills better, too")
 	level    = flag.String("level", Normal, "difficulty for the pace, Easy or Normal")
 )
 

@@ -97,9 +97,29 @@ def check_effect(where, e, passive=None):
             bad(where, f"{e['status']} above its cap")
 
 
+def check_upgrade(w, s):
+    """What the smith makes of a skill. It comes late in the game, so the build order does not count its words."""
+    u = s["upgrade"]
+    if not {"text"} < set(u) <= {"text", "cooldown", "charges", "effects"}:
+        bad(w, f"has the fields {sorted(u)}, it needs a text and something that changes")
+    text(w, u.get("text"), 70, True)
+    if s["slot"] == "auto" or len(s["stages"]) != 1:
+        bad(w, "only for a skill of one stage that is no auto attack")
+    if "cooldown" in u:
+        number(w, u["cooldown"])
+    if "charges" in u:
+        number(w, u["charges"], 2)
+        if not u.get("cooldown", s["cooldown"]):
+            bad(w, "charges need a cooldown")
+    if "effects" in u and not u["effects"]:
+        bad(w, "its effects are empty")
+    for e in u.get("effects", []):
+        check_effect(w, e)
+
+
 def check_skill(s):
     w = s.get("id", "?")
-    fields(w, {k: v for k, v in s.items() if k != "cast"}, "id", "set", "name", "slot", "text", "passive", "lasting", "cooldown", "combo", "stages")
+    fields(w, {k: v for k, v in s.items() if k not in ("cast", "upgrade")}, "id", "set", "name", "slot", "text", "passive", "lasting", "cooldown", "combo", "stages")
     if not re.fullmatch(r"[a-z]+_[a-z]+", w):
         bad(w, "id is set_word")
     if s["set"] not in SETS:
@@ -133,6 +153,9 @@ def check_skill(s):
         bad(w, "a lasting power needs a moment when it starts")
     if s["lasting"] and any(st["follow"] for st in s["stages"]):
         bad(w, "leaves a follow-up or a lasting power, not both")
+
+    if "upgrade" in s:
+        check_upgrade(w + " upgrade", s)
 
     if len(s["stages"]) > 1 and any(st["energy"] < 0 for st in s["stages"]):
         bad(w, "only a free skill has a combo")

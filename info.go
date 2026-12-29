@@ -17,7 +17,7 @@ const (
 // termMarks are the signs of the words that are no status.
 var termMarks = map[string]string{
 	"combo": "swords", "follow": "onward", "link": "hook", "passive": "star", "lasting": "onward", "interrupt": "kick", "early": "check",
-	"big": "steelBig", "debuff": "venom", "buff": "steel", "energy": "", "cooldown": "recharge", "load": "cast",
+	"big": "steelBig", "debuff": "venom", "buff": "steel", "energy": "", "cooldown": "recharge", "charges": "recharge", "load": "cast",
 }
 
 // info explains a skill and below it all the words it uses.

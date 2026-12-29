@@ -23,6 +23,7 @@ type bot struct {
 
 	sockets map[string]string // the gems in its equipment
 	mould   Mould             // what it has poured
+	better  []string          // the skills that the smith made better for it, by their ids
 	beaten  []Area            // the bosses it has beaten, nil for those of all areas before
 	knows   bool              // how the finale in the opera ends
 	drifts  bool              // takes the drifted roads
@@ -246,7 +247,7 @@ func (b *bot) next(f, foe *Fighter) int {
 // instant returns a skill worth using at once, or -1.
 func (b *bot) instant(f, foe *Fighter) int {
 	for i, c := range f.Chains {
-		if !c.Skill.Instant() || !f.CanPress(i) {
+		if !c.Skill.Instant() || !f.CanPress(i) || f.InVain(i, foe) {
 			continue
 		}
 		m := c.Next()
@@ -355,7 +356,7 @@ func (b *bot) run(a Area, l Loadout, seed uint64, each ...func(r *Run)) *Run {
 	for _, a := range beaten {
 		g.Profile.Challenges = append(g.Profile.Challenges, a.ID+"/"+bossKey)
 	}
-	g.Profile.Mould = b.mould
+	g.Profile.Mould, g.Profile.Upgrades = b.mould, b.better
 	g.Profile.Nights = map[string]int{a.ID: int(seed)} // whoever comes back sees all of them
 	g.startRun(a)
 	r := g.Screen.(*Run)

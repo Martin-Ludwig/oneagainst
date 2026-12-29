@@ -43,18 +43,20 @@ type Profile struct {
 	Imprints   map[string][]string `json:"imprints,omitempty"` // the skills in every piece
 	Sockets    map[string]string   `json:"sockets,omitempty"`  // the gem in every piece that has a socket, maybe none
 
-	Presets []Preset       `json:"presets,omitempty"` // loadouts with a name, one for every hook
-	Mould   Mould          `json:"mould,omitzero"`    // what was poured from one skill into another
-	Levels  map[string]int `json:"levels,omitempty"`  // how often the smith improved every piece
-	Tiers   map[string]int `json:"tiers,omitempty"`   // and raised it, see tier.go
-	Crumbs  int            `json:"crumbs,omitempty"`  // Star Crumbs
-	Since   map[string]int `json:"since,omitempty"`   // victories over others since a boss gave a Star Crumb away, by area; without an entry there is one
-	Errands []Errand       `json:"errands,omitempty"` // the quests on the board
-	Asked   int            `json:"asked,omitempty"`   // where in Quests the next one comes from
-	Told    []string       `json:"told,omitempty"`    // the parts of tales that are done
-	Host    map[string]int `json:"host,omitempty"`    // how much of the quests of a host is done, by their keys
-	Favours int            `json:"favours,omitempty"` // what quests pay besides, see Favoured
-	Bought  []string       `json:"bought,omitempty"`  // gems the trader has sold, by the ids of their sets
+	Presets []Preset `json:"presets,omitempty"` // loadouts with a name, one for every hook
+	Mould   Mould    `json:"mould,omitzero"`    // what was poured from one skill into another
+	// Upgrades are the skills that the smith made better, by their ids.
+	Upgrades []string       `json:"upgrades,omitempty"`
+	Levels   map[string]int `json:"levels,omitempty"`  // how often the smith improved every piece
+	Tiers    map[string]int `json:"tiers,omitempty"`   // and raised it, see tier.go
+	Crumbs   int            `json:"crumbs,omitempty"`  // Star Crumbs
+	Since    map[string]int `json:"since,omitempty"`   // victories over others since a boss gave a Star Crumb away, by area; without an entry there is one
+	Errands  []Errand       `json:"errands,omitempty"` // the quests on the board
+	Asked    int            `json:"asked,omitempty"`   // where in Quests the next one comes from
+	Told     []string       `json:"told,omitempty"`    // the parts of tales that are done
+	Host     map[string]int `json:"host,omitempty"`    // how much of the quests of a host is done, by their keys
+	Favours  int            `json:"favours,omitempty"` // what quests pay besides, see Favoured
+	Bought   []string       `json:"bought,omitempty"`  // gems the trader has sold, by the ids of their sets
 
 	Challenges   []string         `json:"challenges,omitempty"`   // reached, as area/key
 	Stops        []string         `json:"stops,omitempty"`        // on the map, where the player had a look
@@ -181,6 +183,7 @@ func (p *Profile) mend() {
 	}
 	p.mendEquipment()
 	p.mendPresets()
+	p.mendUpgrades()
 	p.mendMould()
 	p.mendErrands()
 	for i := range Worlds {

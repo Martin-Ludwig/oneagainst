@@ -8,4 +8,6 @@ var acts = []Act{
 	sugarAct,
 	moorAct,
 	yardAct,
+	lastAct,
+	nightAct,
 }

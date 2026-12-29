@@ -141,6 +141,11 @@ func Shots(id string) []string {
 	if slices.ContainsFunc(act.Guide, func(l lesser) bool { return l.Key == guideMouldAfter }) {
 		all = append(all, "mould/0", "mould/1", "mould/2", "mould/3", "mould/4")
 	}
+	if slices.ContainsFunc(act.Guide, func(l lesser) bool { return l.Key == guideUpgradeAfter }) {
+		for i := range 11 {
+			all = append(all, fmt.Sprintf("upgrade/%d", i))
+		}
+	}
 	if act.Sequel != nil {
 		scene(act.Sequel.Home)
 	} else {
@@ -217,6 +222,9 @@ func (g *Game) Shoot(name string) {
 				g.Screen.(*Caster).choose(false)
 			}
 		}
+		return
+	case "upgrade":
+		g.shootUpgrade(number(0))
 		return
 	case "over":
 		g.Profile = upTo("")
