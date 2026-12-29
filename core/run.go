@@ -24,7 +24,8 @@ type Run struct {
 	Stage   int // 1 to Area.Stages
 	Level   int
 	Outcome Outcome
-	Paused  bool // time stands still until the player goes on
+	Paused  bool   // time stands still until the player goes on
+	Tip     Advice // after a defeat
 
 	// Only for display.
 	Intro   time.Duration // time left to introduce the enemy
@@ -380,7 +381,6 @@ func (r *Run) leave() {
 			return
 		}
 		g.showBriefing(r.Area)
-		g.consoles()
 	}
 	home := func() { g.openPack(area) } // after a scene the evening can wait
 	switch {
@@ -582,6 +582,7 @@ func (r *Run) advance(dt time.Duration) {
 			break
 		}
 		r.game.lost++
+		r.Tip = r.game.console()
 		r.game.Profile.ended(false)
 		r.aided()
 		if r.Stage == r.Area.Stages && r.Area.Scoutable() { // whoever got to the boss has not come for nothing
