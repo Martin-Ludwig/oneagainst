@@ -265,7 +265,11 @@ func (h *hud) dusk(g *core.Game, s *core.Siege, view *scene) {
 		title, c = core.TextRaidWon, gold
 	}
 	h.text(title, 320, 24, 6, 0.5, with(c, in))
-	h.text(fmt.Sprintf(core.TextRaidFell, s.Fell)+", "+core.Clock(s.Clock), 320, 82, 2, 0.5, ivory)
+	facts := fmt.Sprintf(core.TextRaidFell, s.Fell) + ", " + core.Clock(s.Clock)
+	if s.Tip.On() && s.Gold > 0 { // the tip takes the room of the gold
+		facts += fmt.Sprintf(", +%d gold", s.Gold)
+	}
+	h.text(facts, 320, 82, 2, 0.5, ivory)
 
 	const top, tall = 108, 196
 	folk := view.backdrop().folk
@@ -293,7 +297,7 @@ func (h *hud) dusk(g *core.Game, s *core.Siege, view *scene) {
 		box(x+14, top+180, wide-28, 6, with(locked, 0.4))
 		box(x+14, top+180, full*float32(share)/100, 6, amber)
 	}
-	if s.Gold > 0 {
+	if s.Gold > 0 && !s.Tip.On() {
 		h.mark("coin", 232, 350, 2, solid, gold)
 		h.text(fmt.Sprintf("+%d", s.Gold), 254, 326, 3, 0, ivory)
 	}
@@ -301,6 +305,7 @@ func (h *hud) dusk(g *core.Game, s *core.Siege, view *scene) {
 		h.mark("badge", 372, 350, 2, solid, amber)
 		h.text(fmt.Sprintf("+%d", s.XP), 394, 326, 3, 0, ivory)
 	}
+	h.tip(s.Tip, 346, in)
 	if s.RankUp != "" {
 		h.text(s.RankUp, 320, 362, 2, 0.5, gold)
 	}

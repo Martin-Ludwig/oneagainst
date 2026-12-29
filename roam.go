@@ -587,6 +587,7 @@ func (h *hud) roamed(r *core.Roam) {
 		h.text(core.TextRoamLost, 320, 110, 6, 0.5, rl.White)
 		h.text(facts, 320, 200, 3, 0.5, ivory)
 		h.text(core.TextRoamKept, 320, 250, 2, 0.5, locked)
+		h.tip(r.Tip, 316, 1)
 	} else {
 		h.haul(r.Haul, facts)
 	}
