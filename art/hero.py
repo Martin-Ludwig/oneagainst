@@ -391,7 +391,7 @@ def dress(s):
     if p.get('cloth') == 'napkin': napkin(s)
     left = s.arm(-1, 'coat', 'skin', 'skin', 'shirt', roll=.16, wrap=.3); right = s.arm(1, 'coat', 'skin', 'skin', 'shirt', roll=.16, wrap=.3); fingers(s, 1); fingers(s, -1)
     if p.get('towel'): toweled(s, left)
-    if long and not p.get('patch') and not p.get('robe'):                                # mended many times
+    if long and not p.get('patch') and not p.get('robe') and not p.get('smooth'):                                # mended many times
         at = s.sh[1] + s.Tw @ V(1.0, .6, 3.0); c.blob(at, (2.9, 2.7, 1.6), 'patch', R=s.Tw)
         for x, y in ((-2.6, 1.6), (0, 2.8), (2.6, 1.4), (2.2, -1.8), (-2.2, -1.8)): s.line(at + s.Tw @ V(x * .8, y * .8, 1.4), at + s.Tw @ V(x * 1.4, y * 1.4, .8), hexc('90ecd4'))
     if p.get('patch'):
@@ -486,6 +486,9 @@ NEST = TABLE | {'coat': MOOR['coat'], 'teal_': (R('0c4450', '18747c', '34b0a8', 
 def draw_nest(p, **kw): return rig.render(p | WORN | dict(crowbar=True, glove=True, apron=True, rope=True, towel=True) | kw, BUILD, NEST, dress)
 def draw_hat(p, **kw): return draw_nest(p, hat=True, **kw)
 def draw_bigbow(p, **kw): return draw_nest(p, cloth='bow', shoes=True, **kw)
+# For one night in the Cabinet: a dark coat over everything, and only the bow looks out of it.
+CLOAK = NEST | {'coat': (R('0c0e20', '181c38', '2a3054', '444c78', '747ca4'), .12, .05), 'lining': (R('241438', '3c2458', '5c3c80'), .1, .05)}
+def draw_cloak(p, **kw): return rig.render(p | dict(long=True, robe=False, smooth=True, glove=True, shoes=True, cloth='bow') | kw, BUILD, CLOAK, dress)
 # In the white ship he sits in a bathrobe, his coat hangs on a hook. It is the same one that Riva has, only larger.
 GUEST = EVEN | {'coat': (R('9c98b4', 'ccc8d4', 'f0ece4', 'fffcf4', 'ffffff'), 0, .12), 'lining': (R('b4a8b8', 'e4dcd8', 'fffaf0', 'ffffff'), 0, .2), 'grip': (R('5c5490', '8c80bc', 'c0b4e0', 'ece4fc'), .1, .1)}
 def draw_robe(p): return rig.render(p | dict(long=True, cloth='half', robe=True), BUILD, GUEST, dress)

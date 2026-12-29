@@ -317,6 +317,8 @@ PEAK = SEWN | {'fleece': (R('8c7480', 'bca49c', 'e4d4bc', 'fcf4dc', 'ffffff'), 0
 def draw_snow(p, **kw): return rig.render(p | dict(vest=True, parcelled=True, band=True, slated=True, feathered=True, snow=True) | kw, BUILD, PEAK, dress)
 def draw_nest(p, **kw): return rig.render(p | dict(vest=True, parcelled=True, band=True, slated=True, feathered=True) | kw, BUILD, SEWN, dress)
 def draw_sash(p, **kw): return draw_nest(p, sash=True, **kw)      # for a town that looks at one's clothes
+CLOAK = SEWN | {'vest': (R('0c0e20', '181c38', '2a3054', '444c78', '747ca4'), .12, .05), 'terry': (R('0c0e20', '181c38', '2a3054', '444c78', '747ca4'), .12, .05), 'collar': (R('241438', '3c2458', '5c3c80', '8460a8'), .1, .05)}
+def draw_cloak(p, **kw): return rig.render(p | dict(vest=True, band=True, feathered=True, sash=True, dark=True) | kw, BUILD, CLOAK, dress)      # for one night in the Cabinet
 def draw_house(p): return rig.render(p | dict(vest=True, cave=True, hills=True, parcelled=True, slippers=True), BUILD, HOUSE | (DAMP if p.get('wet') else {}), dress)      # she only wanted to see the sea
 # For Yesterday: the arm and the mask are cardboard and string, and the chain is made of paper.
 CHILD = BUILD | dict(leg=6.6, thigh=3.5, shin=3.0, hip=2.8, foot=1.05, torso=10.4, waist=(4.1, 4.1), chest=(4.6, 4.8), sho=5.4, sho_y=8.6, arm=6.4, upper=2.7, fore=2.4, fist=2.6, stance=.84, lean=1, head_x=1.0, head_y=8.2, size=.84)
