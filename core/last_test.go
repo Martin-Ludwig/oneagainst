@@ -119,15 +119,15 @@ func TestTheDictionaryOffersAWord(t *testing.T) {
 	if letPass(r, wordEvery); d.Skill != 0 || d.Turned > time.Second {
 		t.Errorf("a skill that rests is chosen: %+v", d)
 	}
-	r.Hero.Chains[2].Cooldown = wordEvery + wordFree - time.Second
+	r.Hero.Chains[2].Cooldown = wordEvery + WordFree - time.Second
 	if letPass(r, wordEvery); d.Skill != 2 {
 		t.Errorf("a skill that is ready soon is not: %+v", d)
 	}
-	if letPass(r, wordFree+frame); d.Skill != 0 || r.Hero.Chains[2].Free {
+	if letPass(r, WordFree+frame); d.Skill != 0 || r.Hero.Chains[2].Free {
 		t.Error("the offer stays")
 	}
 	r.Hero.Chains[2].Cooldown = 0
-	letPass(r, wordFree)
+	letPass(r, WordFree)
 	d.Won(&Bout{Foe: &r.Enemy, Heroes: &r.Hero})
 	if d.Skill != 0 || r.Hero.Chains[2].Free {
 		t.Error("it is free after the boss has fallen")
@@ -151,7 +151,7 @@ func TestThePointerLosesHisGlasses(t *testing.T) {
 		t.Fatalf("the basic attack counts: %+v", p)
 	}
 	press(r, p.At, false) // without damage
-	if p.Off != Pause(glassesOff) || p.At != 0 || r.Hero.Deeds.Counts[glassesKey] != 1 {
+	if p.Off != Pause(GlassesOff) || p.At != 0 || r.Hero.Deeds.Counts[glassesKey] != 1 {
 		t.Fatalf("%+v", p)
 	}
 	press(r, 1, false)
@@ -160,7 +160,7 @@ func TestThePointerLosesHisGlasses(t *testing.T) {
 		t.Error("they fall twice")
 	}
 	r.Enemy.Bar.start(r.Enemy.Chains[0].Next(), 10*time.Second)
-	letPass(r, glassesOff-2*frame)
+	letPass(r, GlassesOff-2*frame)
 	if r.Enemy.Bar.Charged > 2*frame {
 		t.Errorf("his bar went on to %v", r.Enemy.Bar.Charged)
 	}
@@ -175,7 +175,7 @@ func TestThePointerLosesHisGlasses(t *testing.T) {
 		t.Error("two other skills do nothing")
 	}
 	point()
-	if letPass(r, pointsStays+frame); p.At != 0 {
+	if letPass(r, PointsStays+frame); p.At != 0 {
 		t.Error("he points too long")
 	}
 }
@@ -208,7 +208,7 @@ func argue(t *testing.T) (*Run, *Figurehead) {
 func TestSheWinsNoArgumentWithSilence(t *testing.T) {
 	r, _ := argue(t)
 	hero, foe := r.Hero.HP, r.Enemy.HP
-	letPass(r, lastWordWaits-4*frame)
+	letPass(r, LastWordWaits-4*frame)
 	if r.Outcome != Fighting {
 		t.Fatal("it ends too early")
 	}
@@ -222,7 +222,7 @@ func TestTwoAnswersAreEnough(t *testing.T) {
 	r, f := argue(t)
 	hero := r.Hero.HP
 	r.Buttons[0].Do()
-	if letPass(r, lastWordWaits-time.Second); r.Outcome != Fighting || f.Answers != 1 {
+	if letPass(r, LastWordWaits-time.Second); r.Outcome != Fighting || f.Answers != 1 {
 		t.Fatalf("after one answer: %+v", f)
 	}
 	r.Buttons[1].Do()

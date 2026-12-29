@@ -12,15 +12,15 @@ const (
 	correctsLast  = 30
 
 	wordEvery = 10 * time.Second // the Dictionary opens at a skill
-	wordFree  = 5 * time.Second
+	WordFree  = 5 * time.Second
 
 	pointsEvery = 10 * time.Second
-	pointsStays = 5 * time.Second
-	glassesOff  = 3 * time.Second
-	otherSkills = 2 // so many others knock the glasses off as well
+	PointsStays = 5 * time.Second
+	GlassesOff  = 3 * time.Second
+	OtherSkills = 2 // so many others knock the glasses off as well
 
 	lastWordAt    = 1.0 / 3 // of her HP
-	lastWordWaits = 5 * time.Second
+	LastWordWaits = 5 * time.Second
 	lastAnswers   = 2
 
 	correctedKey = "corrected" // was seen once, opens the page of the guide
