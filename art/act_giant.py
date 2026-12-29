@@ -1,5 +1,8 @@
 """The pictures of the act "giant". acts.py says what may stand here."""
+import os, sys
 import numpy as np
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'concept'))         # the stills and the small things need the stage
 
 
 def FOES():
@@ -42,3 +45,26 @@ def GEMS():
 
 
 SHINE = dict(amazonite=.2)
+
+
+def STILLS():
+    import story_giant
+    story_giant.ALL = tuple(story_giant.NAMES)
+    return [story_giant]
+
+
+def PARTS():
+    """The pocket fluff, as in concept/tracks.py."""
+    import story_harbour
+
+    def fluff(c):
+        c.new(); [c.blob((x, y, z), r, 'liner', new=False) for x, y, z, r in ((0, 13, 0, (17, 11, 12)), (-13, 9, 3, (9, 7, 8)), (13, 10, 2, (10, 8, 8)), (4, 22, 0, (9, 6, 7)))]
+        [c.tube([(9 * np.cos(a) + 2, 13 + 6 * np.sin(a), 12), (23 * np.cos(a), 13 + 16 * np.sin(a), 6), (25 * np.cos(a + .3), 13 + 18 * np.sin(a + .3), 3)], [2.6, 1.6, .6], 'liner', new=False) for a in np.arange(0, 6.2, .52)]
+        c.tube([(-6, 15, 13), (2, 18, 14), (8, 12, 13)], [.7], 'gold')
+    return dict(pocket_fluff=story_harbour.made(60, 48, fluff)[0])
+
+
+def LATER():
+    """The village on the hill."""
+    import map_tracks
+    return dict(tracks_4=('tracks', lambda open_way: map_tracks.paint(open_way, 4)))
