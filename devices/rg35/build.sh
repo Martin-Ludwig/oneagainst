@@ -7,7 +7,7 @@
 # Env:
 #   ENGINE  container runtime (default: podman, e.g. ENGINE=docker)
 #   PKG     Go package to build, relative to the project root (default: .)
-#   TAGS    build tags (default: "sdl es2")
+#   TAGS    build tags (default: "sdl es2 rg35", rg35 shows its buttons as pictures)
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -15,7 +15,7 @@ ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"   # devices/rg35 -> project root
 
 ENGINE="${ENGINE:-podman}"
 PKG="${PKG:-.}"
-TAGS="${TAGS:-sdl es2}"
+TAGS="${TAGS:-sdl es2 rg35}"
 NAME="${1:-$(basename "$ROOT")}"
 IMAGE="rg35-build"
 OUT_REL="dist/rg35/$NAME"
