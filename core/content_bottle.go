@@ -154,7 +154,7 @@ var bottleWorld = World{
 	ID: "tracks", Name: "The Tracks", Areas: bottleAreas, Spots: bottleSpots,
 	After: "ridge", Rank: 34, Arrival: bottleArrival,
 	Table: "hatchlight", Blanket: halfABlanket, Host: bottleTale, Aims: Aims{
-		Fly:  "Ask the builder about the scout",
+		Fly:  "Follow the tracks",
 		Each: []string{"Ask the builder about the scout"},
 		Done: "Follow the tracks",
 	}, Achievements: bottleAchievements,
@@ -172,7 +172,7 @@ var (
 		}, When: since("bottleneck")},
 	}
 	bottleMornings = []lineOfDay{
-		{Key: "morning_dont_float", World: "tracks", Lines: []string{"Finnick: I found these while I was looking for a rope. They don't float."}},
+		{Key: "morning_dont_float", World: "tracks", Lines: []string{"Finnick: I found these while I was looking for a rope. They don't float."}, When: since("bottleneck")},
 	}
 )
 

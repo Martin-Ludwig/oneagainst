@@ -224,6 +224,14 @@ func TestChallengesAreFair(t *testing.T) {
 			r.Hero.Chains[1].Cooldown = time.Minute
 		}
 	}
+	patient := func(r *Run) { // lets Finnick build, and only heals meanwhile
+		if r.Area.ID != "bottleneck" || !r.Enemy.Boss {
+			return
+		}
+		for i := 2; i < len(r.Hero.Chains); i++ {
+			r.Hero.Chains[i].Cooldown = time.Minute
+		}
+	}
 	for _, c := range []struct {
 		area, key string
 		loadout   Loadout
@@ -306,6 +314,8 @@ func TestChallengesAreFair(t *testing.T) {
 		{"supper", "glasses", defaultLoadout, nil, 5},
 		{"supper", "perfects", defaultLoadout, nil, 5},
 		{"supper", "healthy", defaultLoadout, nil, 5},
+		{"bottleneck", "patience", defaultLoadout, []func(*Run){patient}, 5},
+		{"bottleneck", "noheal", Loadout{"wild_claw", "wild_bear", "wild_croc", "wild_shell", "basic_kick"}, []func(*Run){noHeal}, 5},
 		{"shelf", "boss", defaultLoadout, nil, 15},
 		{"shelf", "perfects", defaultLoadout, nil, 5},
 		{"shelf", "healthy", defaultLoadout, nil, 5},

@@ -128,6 +128,23 @@ def stool_at_night():
     f32(s); [step(s, x, y, 1.2, -20, '5468ac') for x, y in ((452, 326), (488, 318), (520, 308), (552, 300))]; return done(flakes_(f32(s), 60, 8))
 
 
+# ---------------------------------------------------------------- the town of the map
+
+def rest_stop():
+    """Where the tracks begin: the post, the kettle and the board of the map from close up. Emil has a note for whoever walks past, and far behind lies the bottle."""
+    def post(c):
+        c.tube([(0, 0, 0), (0, 62, 0)], [2.4], 'hullw')
+        for d, y, m in ((1, 54, 'brass'), (-1, 43, 'teal'), (1, 32, 'plum')): c.hull((d * 9, y, 3), slab(11, 4.4, 1.4, .6), m); c.hull((d * 21, y, 3), slab(2.6, 2.4, 1.2, .6), m, new=False)
+        c.blob((0, 63, 0), (4.6, 2.4, 4), 'creamw')
+    def notes(c):
+        [c.tube([(x, 0, 0), (x, 44, 0)], [2.2], 'hullw') for x in (-23, 23)]; c.hull((0, 29, 1), slab(25, 15, 1.4, .6), 'corkm'); c.hull((0, 46, 1), slab(28, 2.4, 5, 1), 'creamw')
+        for x, y, w, h, m in ((-15, 35, 5, 4, 'creamw'), (-2, 36, 4.4, 5, 'cream'), (12, 34, 6, 4.4, 'creamw'), (-12, 22, 6, 4.4, 'cream'), (3, 23, 5, 4, 'creamw'), (16, 22, 4, 5, 'cream')): c.hull((x, y, 3), slab(w, h, .5, .2), m); c.dot((x, y + h - 1.4, 4), 2, 2, hx('c84c48') * 255)
+    def fire(c): [c.tube([(-9 * np.cos(a), 1.6, 9 * np.sin(a)), (9 * np.cos(a), 2.4, -9 * np.sin(a))], [1.9], 'hullw') for a in (.2, 1.2, 2.3)]; [c.tube([(x, 2, 0), (x * .6, 6, 1), (x * .3, h, 0)], [2.4, 2, .6], 'warm') for x, h in ((-4, 9), (0, 12), (4, 9))]; story_shelf.kettle(c, (0, 11, 0))
+    s = yard_(box=(440, 632, 178, 40), stage=1, lamp=.6); drift_(s, 250); trail(s, [(210, 330), (300, 300), (400, 268), (470, 252)], 1., .4, 12, '7c90cc'); f32(s)
+    big(s, made(80, 80, post, 14, 8, 8), 276, 300, 3); big(s, made(76, 66, notes, -8, 8, 8), 414, 312, 3); f32(s); s.glow(512, 300, 190, 130, 'ffc878', .4); f32(s); big(s, made(44, 46, fire, 0, 10, 8), 512, 330, 3); big(s, mouse('idle', 1), 588, 332, 3); f32(s)
+    big(s, riva('rest', 1), 52, 336, 3, tint=(1, .98, 1.02)); big(s, tau('rest', 1, nod=2), 140, 338, 3, tint=(1, .98, 1.02)); return done(f32(s))
+
+
 SCENES = dict(two_stools='zwei-hocker', the_builder='der-baumeister', mast_falls='der-mast-faellt', best_visit='bester-besuch', next_one='die-naechste-flasche', until_evening='bis-zum-abend', our_ship='unser-schiff', in_his_light='in-seinem-licht', logbook='logbuch', stool_at_night='hocker-bei-nacht')
 NAMES = {'bottle_' + n: n for n in SCENES}                                    # what the game calls them
 ALL = tuple(NAMES)

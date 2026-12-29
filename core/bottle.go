@@ -83,6 +83,12 @@ func (s *Shipwright) Feel(b *Bout, m Blow) {
 	}
 }
 
+// ShipDone reports whether the ship that he has once finished stands behind this fight. In his
+// own fight he always begins with a new one.
+func (r *Run) ShipDone() bool {
+	return r.Area.ID == "bottleneck" && !r.Enemy.Boss && r.game.Profile.Counts[finishedKey] > 0
+}
+
 func (s *Shipwright) Struck(*Bout, Blow) { s.Cross = false }
 
 func (s *Shipwright) Edges() Edges {

@@ -213,3 +213,19 @@ func TestTheStrikeOfTheTwoDisturbs(t *testing.T) {
 		t.Error("it does not disturb")
 	}
 }
+
+// Once he has finished it, the usual fights there show the ship. He himself begins a new one.
+func TestTheFinishedShipStaysBehindTheOthers(t *testing.T) {
+	r, _ := ring[*Shipwright](t, newShipwright)
+	r.Area, r.Enemy.Boss = bottleAreas[0], false
+	if r.ShipDone() {
+		t.Error("it is done too early")
+	}
+	r.game.Profile.Counts = map[string]int{finishedKey: 1}
+	if !r.ShipDone() {
+		t.Error("it is gone")
+	}
+	if r.Enemy.Boss = true; r.ShipDone() {
+		t.Error("he has nothing left to build")
+	}
+}

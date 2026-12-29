@@ -52,8 +52,8 @@ def MAPS():
 
 
 def TOWNS():
-    """The Rest Stop: the two stools beside the bottle."""
+    """The Rest Stop: a post with three arms, a kettle, a board full of notes, and Emil."""
     def reststop():
         import story_bottle                                                                      # village needs town.py, so only when it is painted
-        return story_bottle.two_stools()
+        return story_bottle.rest_stop()
     return dict(reststop=reststop)
