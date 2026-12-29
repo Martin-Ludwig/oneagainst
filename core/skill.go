@@ -347,6 +347,7 @@ type Chain struct {
 	Empty    bool          // a drawer without anything in it
 	Rests    bool          // it cannot be used for now, see Rush
 	Free     bool          // the next use costs nothing
+	Sure     bool          // it ends perfectly by itself, but only who presses parries or gets the praise for it
 	uses     int           // moves that took effect
 	pace     int           // of the fighter
 

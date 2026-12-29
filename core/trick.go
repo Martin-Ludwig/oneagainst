@@ -14,7 +14,8 @@ import (
 type Trick interface {
 	// Begin is called when a foe comes in. A place forgets here what does not go on.
 	Begin(b *Bout)
-	// Misses makes a move of either side miss, before it lands. It must change nothing.
+	// Misses makes a move of either side miss, before it lands. Such a move costs no energy.
+	// It must change nothing.
 	Misses(b *Bout, m Blow) bool
 	// Weigh is the damage of a whole move of either side, before a shield. It must change
 	// nothing, and Coming asks it as well.
