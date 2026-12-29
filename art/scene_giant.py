@@ -1,9 +1,9 @@
 """Paints Tall Order: python3 art/scene_giant.py [layer]
 
 tallorder        a village in the crook of a very large arm. The street runs up the sleeve to the church. He is asleep, and his head is the hill behind the houses
-tallorder_far_1  he is awake, the church stands
-tallorder_far_2  he has waved, and the church lies on its side
-tallorder_far_3  the village puts it up again with two ropes"""
+tallorder_far, he is awake, the church stands
+tallorder_down_far, he has waved, and the church lies on its side
+tallorder_half_far, the village puts it up again with two ropes"""
 import os, shutil, sys
 import numpy as np
 import scene_low as low
@@ -79,8 +79,8 @@ def far_(awake, state):
 
 def far():
     here = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets')
-    for i, state in ((1, 'up'), (2, 'down'), (3, 'half')): far_(True, state); shutil.move(f'{here}/tallorder_far.png', f'{here}/tallorder_far_{i}.png')
-    far_(False, 'up')
+    for name, awake, state in (('sleeps', False, 'up'), ('down', True, 'down'), ('half', True, 'half')): far_(awake, state); shutil.move(f'{here}/tallorder_far.png', f'{here}/tallorder_{name}_far.png')
+    far_(True, 'up')
 
 
 # ---------------------------------------------------------------- what stands there

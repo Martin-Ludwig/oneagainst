@@ -169,6 +169,7 @@ area storm
 area supper
 area table
 area tablehead
+area tallorder
 area thaw
 area waiting
 area wild
@@ -509,6 +510,11 @@ challenge tablehead/boss
 challenge tablehead/noheal
 challenge tablehead/perfects
 challenge tablehead/time
+challenge tallorder/boss
+challenge tallorder/church
+challenge tallorder/drifted
+challenge tallorder/noheal
+challenge tallorder/perfects
 challenge thaw/boss
 challenge thaw/lid
 challenge thaw/noheal
@@ -568,6 +574,7 @@ find night_list
 find old_ballot
 find papercrown
 find pillowcase
+find pocket_fluff
 find postcards
 find poster
 find projector
@@ -641,6 +648,7 @@ gem square
 gem storm
 gem supper
 gem table
+gem tallorder
 gem waiting
 gem wild
 quest august_hat
@@ -672,6 +680,7 @@ quest numbers
 quest old_shells
 quest other_slipper
 quest pies
+quest quiet_street
 quest read_me
 quest real_horse
 quest refund
@@ -697,6 +706,7 @@ quest wrong_pieces
 scene 
 scene after_corrected
 scene after_flat
+scene after_key_in_the_sky
 scene after_lines
 scene after_new_lamp
 scene after_no_prices
@@ -713,6 +723,7 @@ scene armbands
 scene both_papers
 scene casting_yard
 scene count_the_windows
+scene does_not_fit
 scene evenfield
 scene first_hut_seen
 scene first_row
@@ -722,6 +733,7 @@ scene handed_in
 scene he_is_late
 scene he_walked_on
 scene her_song
+scene high_street
 scene last_word
 scene lovly
 scene my_pillow
@@ -807,6 +819,7 @@ set square
 set storm
 set supper
 set table
+set tallorder
 set waiting
 set wild
 skill alley_blanket
@@ -1112,6 +1125,12 @@ skill table_breakfast
 skill table_glass
 skill table_salt
 skill table_speech
+skill tallorder_butter
+skill tallorder_door
+skill tallorder_paddle
+skill tallorder_push
+skill tallorder_thumb
+skill tallorder_wave
 skill waiting_chair
 skill waiting_end
 skill waiting_knot
@@ -1277,10 +1296,12 @@ spot tracks/big_cork
 spot tracks/bottleneck
 spot tracks/carfour
 spot tracks/carnine
+spot tracks/ear_ladder
 spot tracks/knitted_lamp
 spot tracks/lamps
 spot tracks/loud_list
 spot tracks/reststop
+spot tracks/tallorder
 spot tracks/trackship
 spot tracks/two_pillows
 spot yard/cooling
