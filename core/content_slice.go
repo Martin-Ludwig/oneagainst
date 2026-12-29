@@ -7,10 +7,10 @@ import "time"
 
 const (
 	sorryGives    = 3               // Nibs gives back one part in three of what a hit did
-	startledFor   = 4 * time.Second // after a perfect move
+	StartledFor   = 4 * time.Second // after a perfect move
 	startledSpeed = 12              // percent faster
 
-	calmMost = 2 // perfect moves
+	CalmMost = 2 // perfect moves
 	calmKey  = "nibs_kept_calm"
 
 	textSorryTowel = "Nibs: I'm sorry I hit you. I'm sorry about the towel, too, that was in spring."
