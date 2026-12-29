@@ -179,7 +179,10 @@ func newFigurehead() Trick { return &Figurehead{} }
 func (f *Figurehead) Begin(b *Bout) { b.Foe.floor = int(float64(b.Foe.MaxHP) * lastWordAt) }
 
 func (f *Figurehead) Offers() []string {
-	if f.Arguing {
+	switch {
+	case f.Closing:
+		return []string{""} // nobody can answer her last sentence
+	case f.Arguing:
 		return []string{textYouAreRight, textYouAreWrong}
 	}
 	return nil
@@ -189,13 +192,14 @@ func (f *Figurehead) Pass(b *Bout) bool {
 	switch {
 	case !f.Arguing:
 		if b.Foe.HP > b.Foe.floor {
-			if b.Halved() {
-				b.Say(textNeverLost)
+			if 3*b.Foe.HP <= 2*b.Foe.MaxHP {
+				b.Say(textWrongSide)
 			}
 			return false
 		}
 		f.Arguing, f.Left = true, LastWordWaits
 		b.Empty()
+		f.say(b, textNeverLost)
 	case !f.Closing:
 		if f.Left = max(f.Left-b.Dt, 0); f.Left == 0 {
 			f.close(b)
@@ -210,22 +214,22 @@ func (f *Figurehead) Pressed(b *Bout, i int) {
 	if !f.Arguing || f.Closing {
 		return
 	}
-	b.Say([]string{textCorrect, textMyReasons}[i])
+	f.say(b, []string{textCorrect, textMyReasons}[i])
 	f.Left = LastWordWaits
 	if f.Answers++; f.Answers == lastAnswers {
 		f.close(b)
 	}
 }
 
+// say lets her speak at once, whatever still waits to be read.
+func (f *Figurehead) say(b *Bout, line string) {
+	b.Foe.saying, b.Foe.silent = nil, 0
+	b.Say(line)
+}
+
 func (f *Figurehead) close(b *Bout) {
 	f.Closing, f.Left = true, 0
 	b.Say(textWhyNobody)
-}
-
-func (f *Figurehead) Feel(b *Bout, m Blow) {
-	if m.Damage < m.Raw {
-		b.Say(textWrongSide)
-	}
 }
 
 func (f *Figurehead) Won(*Bout) { f.Arguing = false }

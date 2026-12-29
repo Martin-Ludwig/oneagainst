@@ -92,7 +92,7 @@ func (h *hud) pageLetter(d *core.Dictionary, r *core.Run, view *scene) {
 // glasses are what the Pointer can lose. While he points, the two pips count the other
 // skills. While they are down, the bar says how long he stands.
 func (h *hud) glasses(p *core.Pointer) {
-	const x, y = 304, 156
+	const x, y = 600, 128 // at the edge, he and Tau move through the middle
 	down := p.Off > 0
 	if p.At == 0 && !down {
 		return

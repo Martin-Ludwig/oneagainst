@@ -116,7 +116,7 @@ var lastAreas = []Area{
 			{"glasses", counted(glassesKey, 3, "Knock off the Pointer's glasses 3 times")},
 			{"noheal", winWithoutHealing()},
 			{"perfects", perfectsInARow(9)},
-			{"time", winWithin(75 * time.Second)},
+			{"time", winWithin(69 * time.Second)},
 		}},
 }
 
@@ -142,7 +142,7 @@ var lastWord = Area{
 		{bossKey, beatBoss("Actually")},
 		{"noheal", winWithoutHealing()},
 		{"healthy", winHealthy(80)},
-		{"time", winWithin(40 * time.Second)},
+		{"time", winWithin(38 * time.Second)},
 	},
 }
 
@@ -197,14 +197,14 @@ var lastSpots = []Spot{
 		Later: "Somebody has set up the pieces again.", When: wentTo("deck"),
 	}},
 	{Key: "deck", From: "roundtable", At: Point{132, 128}, Way: []Point{{168, 262}, {200, 140}}},
-	{Key: "blackboard", Name: "Blackboard", At: Point{176, 96}, Stop: &Stop{
-		Before: "lecture", At: Point{172, 88}, Touch: Point{160, 56}, Supplies: 5,
+	{Key: "blackboard", Name: "Blackboard", At: Point{232, 104}, Stop: &Stop{
+		Before: "lecture", At: Point{228, 96}, Touch: Point{218, 90}, Supplies: 5,
 		Hint:  "One question on the blackboard",
 		Text:  "Any questions? Below it somebody has written: No.",
 		Later: "The no has been wiped away.", When: since("lastword"),
 	}},
-	{Key: "lecture", From: "deck", At: Point{240, 84}, Way: []Point{{176, 96}}},
-	{Key: "lastword", At: Point{408, 116}, Way: []Point{{320, 112}}},
+	{Key: "lecture", From: "deck", At: Point{284, 120}, Way: []Point{{232, 104}}},
+	{Key: "lastword", At: Point{408, 116}, Way: []Point{{356, 112}}},
 	{Key: "corridor", Name: "Our corridor", From: "threeship", At: Point{340, 324}, Way: []Point{{244, 338}, {284, 342}}, Soon: true},
 	{Key: "concord", Name: "A white ship", From: "threeship", At: Point{432, 330}, Way: []Point{{380, 306}}, Soon: true},
 }
