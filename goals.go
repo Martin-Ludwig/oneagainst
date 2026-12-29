@@ -31,7 +31,8 @@ func (h *hud) briefing(g *core.Game, m *core.Menu, view *scene) {
 	h.heading(m)
 	h.wealth(g.Profile)
 	a, p := m.Area, &g.Profile
-	h.text("Challenges", 18, 74, 2, 0, locked)
+	h.mark("target", 26, 89, 1, solid, rl.White)
+	h.text("Challenges", 40, 74, 2, 0, locked)
 	if n := p.RareChance(a); n > 0 { // what the next victory over the boss may bring
 		text := fmt.Sprintf(core.TextRareChance, n)
 		h.mark("star", 612-textWidth(text, 2)-16, 90, 1, solid, amber)
@@ -105,7 +106,7 @@ func (h *hud) briefing(g *core.Game, m *core.Menu, view *scene) {
 		word, c = "Needs "+strconv.Itoa(a.Supplies), bad
 	}
 	h.write(word, mid-14, y+58, 2, 0.5, 0, c)
-	h.mark("packSmall", mid+textWidth(word, 2)/2+6, y+76, 2, solid, amber)
+	h.mark("pack", mid+textWidth(word, 2)/2+6, y+76, 2, solid, amber)
 }
 
 // wearing is the button for the equipment, with the skills that the player takes along.
@@ -198,7 +199,7 @@ func (h *hud) trophies(g *core.Game, m *core.Menu, view *scene) {
 			continue
 		}
 		reward := "+" + strconv.Itoa(core.AchievementReward)
-		h.mark("packSmall", 604, y+25, 1, solid, amber)
+		h.mark("pack", 604, y+25, 1, solid, amber)
 		h.text(reward, 592, y+11, 2, 1, ivory)
 		have, need := a.Progress(&g.Profile, m.World)
 		h.text(fmt.Sprintf("%d/%d", have, need), 612, y+38, 2, 1, ivory)
@@ -214,20 +215,20 @@ func (h *hud) headline(r *core.Run) {
 	}
 	const slide = 180 * time.Millisecond
 	in := min(smooth(float32(age)/float32(slide)), smooth(float32(core.NewsShown-age)/float32(slide)))
-	kind := core.TextChallenge
+	kind, sign := core.TextChallenge, "target"
 	switch {
 	case n.World:
-		kind = core.TextAchievement
+		kind, sign = core.TextAchievement, "trophy"
 	case n.Quest:
-		kind = core.TextQuestDone
+		kind, sign = core.TextQuestDone, "house"
 	case n.Loot:
-		kind = core.TextRareSkill
+		kind, sign = core.TextRareSkill, "star"
 	}
 	width := max(textWidth(n.Text, 2), textWidth(kind, 2)) + 62
 	x, y := float32(78), 4-56*(1-in)
 	box(x-3, y-3, width+6, 54, gold)
 	box(x, y, width, 48, ink)
-	h.mark("trophy", x+24, y+40, 2, solid, gold)
+	h.mark(sign, x+24, y+40, 2, solid, gold)
 	h.text(kind, x+48, y+7, 2, 0, gold)
 	h.text(n.Text, x+48, y+27, 2, 0, rl.White)
 }
@@ -238,7 +239,7 @@ func (h *hud) reached(r *core.Run, y, alpha float32) {
 	type row struct{ sign, text string }
 	var rows []row
 	if r.RankUp != "" { // what it opens matters most
-		rows = append(rows, row{"star", r.RankUp})
+		rows = append(rows, row{"badge", r.RankUp})
 	}
 	if r.Crumbs > 0 {
 		rows = append(rows, row{"", fmt.Sprintf(core.TextCrumbFound, r.Crumbs)})
@@ -249,12 +250,14 @@ func (h *hud) reached(r *core.Run, y, alpha float32) {
 			rows = slices.Insert(rows, min(len(rows), 1), row{"star", core.TextRareSkill + ": " + n.Text})
 		case n.Quest: // a challenge can ask for the same
 			rows = append(rows, row{"house", core.TextQuest + ": " + n.Text})
-		default:
+		case n.World:
 			rows = append(rows, row{"trophy", n.Text})
+		default:
+			rows = append(rows, row{"target", n.Text})
 		}
 	}
 	if len(rows) > most {
-		rows = append(rows[:most-1], row{"trophy", fmt.Sprintf("%d more", len(rows)-most+1)})
+		rows = append(rows[:most-1], row{"onward", fmt.Sprintf("%d more", len(rows)-most+1)})
 	}
 	for i, n := range rows {
 		at := y + float32(i)*24

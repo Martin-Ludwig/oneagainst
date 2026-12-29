@@ -163,6 +163,14 @@ const (
 	textStoneHint    = "Set it into a piece under Equipment"
 	textStoneForSale = "Trader: I've got stones now, but I only take favours for them."
 	textStoneSold    = "Trader: I can invent a price but not a favour."
+	TextPurse        = "What you collect"
+	textGoldFor      = "Pays for supplies, for scouts and for better equipment."
+	textSuppliesFor  = "Every trip costs some, except into the first area."
+	textRankFor      = "Quests and won trips bring it. A full bar is a new rank, and ranks open new places."
+	textFavoursFor   = "Every quest pays one, and the trader in Highbough sells special goods for them."
+	textScrapUse     = "Puts new skills into your equipment, and the smith needs it to improve a piece."
+	textShardsFor    = "Every area has its own kind. The strongest skills take one the first time you equip them."
+	textCrumbsFor    = "The smith needs them to raise a piece to the next rarity."
 	textNeedFavours  = "You need %d favours from quests"
 
 	// The ship and what is missing in it.

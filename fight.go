@@ -993,7 +993,7 @@ func (h *hud) result(g *core.Game, r *core.Run) {
 			mark  string
 			n     int
 			color rl.Color
-		}{{"coin", r.Gold, gold}, {"star", r.XP, amber}} {
+		}{{"coin", r.Gold, gold}, {"badge", r.XP, amber}} {
 			y := 196 + float32(i)*52
 			h.mark(won.mark, 399, y, 3, solid, with(won.color, in))
 			h.text(fmt.Sprintf("+%d", won.n), 427, y-31, 4, 0, with(ivory, in))
