@@ -1079,6 +1079,24 @@
    "supplies": 9,
    "newVocabulary": [],
    "why": "Nur Daten."
+  },
+  {
+   "step": 50,
+   "set": "concord",
+   "rank": 0,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Nur Daten."
+  },
+  {
+   "step": 51,
+   "set": "table",
+   "rank": 0,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Nur Daten."
   }
  ],
  "sets": [
@@ -5108,6 +5126,157 @@
     ],
     "look": "Ein Kissen mit vier Zipfeln, das atmet",
     "trick": "Schwere Züge wirbeln Federn auf"
+   }
+  },
+  {
+   "id": "concord",
+   "name": "Concord",
+   "playstyle": "Höflich nein sagen: abfangen und dagegenhalten.",
+   "palette": [
+    "#F4ECD8",
+    "#D8B874",
+    "#A8606C",
+    "#2C2430"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "concord_nothanks",
+      "table_speech"
+     ],
+     "text": "Unterbrechen, dann ausreden"
+    },
+    {
+     "skills": [
+      "concord_napkin",
+      "shelf_plate"
+     ],
+     "text": "Schild auf Schild"
+    }
+   ],
+   "area": {
+    "id": "long_hallway",
+    "name": "The Long Hallway",
+    "look": "Ein Flur mit weichem Teppich und einer Garderobe, an der Eigenheiten hängen."
+   },
+   "enemies": [
+    {
+     "id": "napkin_ring",
+     "name": "Napkin Ring",
+     "hp": 120,
+     "power": 25,
+     "pauseMs": 550,
+     "skills": [
+      "basic_blade",
+      "basic_guard"
+     ],
+     "look": "Ein silberner Ring mit steifer Serviette als Kragen",
+     "trick": "Mit Schild: Geduld"
+    },
+    {
+     "id": "coaster",
+     "name": "Coaster",
+     "hp": 130,
+     "power": 25,
+     "pauseMs": 650,
+     "skills": [
+      "basic_jab",
+      "basic_guard"
+     ],
+     "look": "Ein runder Untersetzer, der sich sofort hinlegt",
+     "trick": "Träge"
+    }
+   ],
+   "guests": [
+    "applause",
+    "usher"
+   ],
+   "boss": {
+    "id": "maitre",
+    "name": "The Maître",
+    "hp": 350,
+    "power": 41,
+    "pauseMs": 450,
+    "skills": [
+     "concord_spoon",
+     "basic_heavy",
+     "concord_coat"
+    ],
+    "look": "Ein Schwan mit Tuch über dem Flügel",
+    "trick": "Das tun, was er nicht erwartet"
+   }
+  },
+  {
+   "id": "table",
+   "name": "Table",
+   "playstyle": "Laut am Tisch: Rage sammeln und eine lange Rede halten.",
+   "palette": [
+    "#FCF8F0",
+    "#7CA870",
+    "#D8824C",
+    "#28222C"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "cooling_song",
+      "table_speech"
+     ],
+     "text": "Mit Haste trifft die Rede härter"
+    },
+    {
+     "skills": [
+      "table_salt",
+      "slag_toll"
+     ],
+     "text": "Salz bringt Cracked"
+    },
+    {
+     "skills": [
+      "table_glass",
+      "table_breakfast"
+     ],
+     "text": "Noch mehr Rage"
+    }
+   ],
+   "area": {
+    "id": "table_of_everybody",
+    "name": "The Table of Everybody",
+    "look": "Ein Tisch bis zum Horizont, alle essen dieselbe Suppe, man hört nur Besteck."
+   },
+   "enemies": [
+    {
+     "id": "centerpiece",
+     "name": "Centerpiece",
+     "hp": 140,
+     "power": 25,
+     "pauseMs": 650,
+     "skills": [
+      "basic_blade",
+      "basic_heavy"
+     ],
+     "look": "Ein Blumengesteck, so hoch, dass man nichts sieht",
+     "trick": "Großer Zug, dann perfekt beenden"
+    }
+   ],
+   "guests": [
+    "coaster",
+    "raised_hand",
+    "dumpling"
+   ],
+   "boss": {
+    "id": "the_toast",
+    "name": "The Toast",
+    "hp": 350,
+    "power": 41,
+    "pauseMs": 450,
+    "skills": [
+     "basic_blade",
+     "table_speech",
+     "table_salt"
+    ],
+    "look": "Ein Kelch auf dünnem Bein mit endlosem Redezettel",
+    "trick": "Ihm ins Wort fallen"
    }
   }
  ],
@@ -18593,6 +18762,380 @@
      },
      "impact": "Eine Kojentür fällt ins Schloss.",
      "icon": "A small cabin door slamming shut."
+    }
+   ]
+  },
+  {
+   "id": "concord_spoon",
+   "set": "concord",
+   "name": "Wooden Spoon",
+   "slot": "auto",
+   "text": "Stirs three times for 5, 5 and 12.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Wooden Spoon",
+     "chargeMs": 400,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 5
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein Holzlöffel klopft einmal.",
+     "icon": "A worn wooden spoon."
+    },
+    {
+     "name": "Stir",
+     "chargeMs": 400,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 5
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Der Löffel rührt einmal herum.",
+     "icon": "The wooden spoon drawing a circle."
+    },
+    {
+     "name": "Taste This",
+     "chargeMs": 800,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 12
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Der Löffel kommt voll zurück.",
+     "icon": "The wooden spoon full of soup."
+    }
+   ]
+  },
+  {
+   "id": "concord_coat",
+   "set": "concord",
+   "name": "Coat Check",
+   "slot": "heal",
+   "text": "Heal 22 and shake off one debuff.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Coat Check",
+     "chargeMs": 800,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 22
+      },
+      {
+       "do": "cleanse",
+       "amount": 1
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 6,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 6."
+     },
+     "impact": "Ein Bügel kommt angefahren und gibt etwas zurück.",
+     "icon": "A coat hanger with a yawn on it."
+    }
+   ]
+  },
+  {
+   "id": "concord_nothanks",
+   "set": "concord",
+   "name": "No, Thank You",
+   "slot": "free",
+   "text": "Interrupts and hits for 9.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "No, Thank You",
+     "chargeMs": 400,
+     "energy": -1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 9
+      },
+      {
+       "do": "interrupt"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 6
+       }
+      ],
+      "text": "A hit does 6 more."
+     },
+     "impact": "Eine erhobene Hand hält den Teller auf.",
+     "icon": "A raised hand in front of a plate."
+    }
+   ]
+  },
+  {
+   "id": "concord_napkin",
+   "set": "concord",
+   "name": "Napkin Fold",
+   "slot": "free",
+   "text": "Shield 16.",
+   "passive": null,
+   "lasting": {
+    "trigger": "interval",
+    "seconds": 5,
+    "if": null,
+    "effects": [
+     {
+      "do": "apply",
+      "status": "shield",
+      "amount": 4,
+      "to": "self"
+     }
+    ],
+    "text": "You gain Shield 4 every 5 seconds."
+   },
+   "cooldown": 10,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Napkin Fold",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 16,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Eine Serviette faltet sich zu einem Fächer.",
+     "icon": "A white napkin folded like a fan."
+    }
+   ]
+  },
+  {
+   "id": "table_speech",
+   "set": "table",
+   "name": "Long Speech",
+   "slot": "free",
+   "text": "Hit for 44.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Long Speech",
+     "chargeMs": 1700,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 44
+      }
+     ],
+     "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "self",
+       "status": "haste",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "With Haste it does 8 more."
+     },
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "A hit does 8 more."
+     },
+     "impact": "Ein Papierstapel aus Worten kippt um.",
+     "icon": "A tall stack of speech pages falling over."
+    }
+   ]
+  },
+  {
+   "id": "table_salt",
+   "set": "table",
+   "name": "Extra Salt",
+   "slot": "free",
+   "text": "Hit for 11 and give 2 Cracked.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 8,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Extra Salt",
+     "chargeMs": 450,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 11
+      },
+      {
+       "do": "apply",
+       "status": "cracked",
+       "amount": 2,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 5
+       }
+      ],
+      "text": "Any other skill heals 5."
+     },
+     "impact": "Ein Salzstreuer schüttelt sich dreimal.",
+     "icon": "A salt shaker shaking."
+    }
+   ]
+  },
+  {
+   "id": "table_glass",
+   "set": "table",
+   "name": "Clink Clink",
+   "slot": "free",
+   "text": "Gain 4 Rage.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Clink Clink",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "rage",
+       "amount": 4,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "gain_energy",
+        "amount": 1
+       }
+      ],
+      "text": "Any other skill gives 1 energy."
+     },
+     "impact": "Eine Gabel klopft an ein Glas, alle sehen her.",
+     "icon": "A fork tapping a glass."
+    }
+   ]
+  },
+  {
+   "id": "table_breakfast",
+   "set": "table",
+   "name": "Loud Breakfast",
+   "slot": "heal",
+   "text": "Heal 26.",
+   "passive": null,
+   "lasting": {
+    "trigger": "interval",
+    "seconds": 6,
+    "if": null,
+    "effects": [
+     {
+      "do": "apply",
+      "status": "rage",
+      "amount": 1,
+      "to": "self"
+     }
+    ],
+    "text": "You gain 1 Rage every 6 seconds."
+   },
+   "cooldown": 12,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Loud Breakfast",
+     "chargeMs": 900,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 26
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Suppe, Toast und Kartoffel dampfen zugleich.",
+     "icon": "A bowl of soup, toast and a potato."
     }
    ]
   }
