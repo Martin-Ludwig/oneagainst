@@ -286,18 +286,18 @@ func (h *hud) frontDoor(k *core.Housekeeper, r *core.Run) {
 		h.shine(x, 126, 90, 90, with(gold, 0.3+0.3*pulse(2)))
 		h.status(core.Haste, x, 126, 32, rl.White)
 	case k.Part == core.DoorAt:
-		for i := range core.DoorSteps {
+		for i := range core.DoorSteps { // above what is called out
 			x, c := float32(152+38*i), hollow
 			if i < k.Door {
 				c = doorLight
-				h.shine(x+14, 53, 60, 50, with(doorLight, 0.35))
+				h.shine(x+14, 31, 60, 50, with(doorLight, 0.35))
 			}
 			edge := ink
 			if k.Held > 0 {
 				edge = gold
 			}
-			box(x-2, 42, 32, 22, edge)
-			box(x, 44, 28, 18, c)
+			box(x-2, 20, 32, 22, edge)
+			box(x, 22, 28, 18, c)
 		}
 	}
 }

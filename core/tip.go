@@ -32,6 +32,9 @@ func (p *Profile) tips() []Advice {
 			all = append(all, t)
 		}
 	}
+	for i := range all {
+		all[i].Text = p.Where(all[i].Text)
+	}
 	return all
 }
 

@@ -20,6 +20,7 @@ type Slide struct {
 	Beaten  string        // an area: once its boss is beaten, the picture is another one, with "_too" in its name
 	Again   []Look        // what Other shows instead, one after the other: the label names the picture. After the last only Button is left
 	Looks   []Look        // things to look at as often as one likes, each with a line of its own
+	Quiet   string        // what happens instead if the player presses neither for quietFor, then it goes on
 	Stands  time.Duration // it cannot be left before, for what has to be quiet
 }
 
@@ -226,6 +227,7 @@ type Story struct {
 	Age    time.Duration // of the slide
 	Line   int           // of the slide, the one that is being said
 	Spoken time.Duration // how long it has been said
+	silent time.Duration // how long the player has left a question open
 	then   func()
 	game   *Game
 }
@@ -326,6 +328,9 @@ var (
 	choiceAreas = [3]Rect{{8, 392, 204, 76}, {218, 392, 204, 76}, {428, 392, 204, 76}}
 )
 
+// quietFor is how long nobody has to say anything.
+const quietFor = 6 * time.Second
+
 // waits reports whether the player has to do something here before it goes on.
 func (s *Slide) waits() bool { return s.Button != "" || len(s.Choices) > 0 }
 
@@ -357,9 +362,16 @@ func (s *Story) decide(label string) {
 	s.next()
 }
 
+// fallSilent lets somebody do something because the player has not said anything.
+func (s *Story) fallSilent() {
+	slide := &s.Slides[s.Now]
+	slide.Lines, slide.Button, slide.Other, slide.Quiet = []string{slide.Quiet}, "", "", ""
+	s.begin()
+}
+
 // begin starts what is said on a slide.
 func (s *Story) begin() {
-	s.Age, s.Line, s.Spoken, s.Selected = 0, 0, 0, 0
+	s.Age, s.Line, s.Spoken, s.Selected, s.silent = 0, 0, 0, 0, 0
 	s.layout()
 }
 
@@ -410,6 +422,11 @@ func (s *Story) Update(in Input, dt time.Duration) {
 	s.press(in)
 	s.Age += dt
 	s.Spoken += dt
+	if s.Asking() && s.Slide().Quiet != "" {
+		if s.silent += dt; s.silent >= quietFor {
+			s.fallSilent()
+		}
+	}
 	s.layout()
 }
 
