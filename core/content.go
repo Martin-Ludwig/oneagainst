@@ -88,6 +88,7 @@ const (
 	TextSmith     = "Smith"
 	TextQuestDone = "Quest done"
 	TextReward    = "Take the reward"
+	TextPart      = "Part %d of %d"
 	TextSupply    = "Supply"
 	TextScrap     = "Scrap"
 	TextImprove   = "Improve"
