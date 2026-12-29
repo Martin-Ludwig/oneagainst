@@ -112,6 +112,26 @@ func (p *Profile) gems() []*Gem {
 // HasGems reports whether there are gems for the player at all.
 func (p *Profile) HasGems() bool { return len(p.gems()) > 0 }
 
+// GemFits reports whether the piece in a slot has no gem yet and the player has all it
+// takes to put one there.
+func (p *Profile) GemFits(slot int) bool {
+	return p.GemIn(slot) == nil && slices.ContainsFunc(p.gems(), func(gem *Gem) bool {
+		scrap, raw := p.GemPrice(gem, slot)
+		return p.Scrap >= scrap && p.Raw[gem.ID] >= raw
+	})
+}
+
+// RoomForGem is the first slot in the order of the screen that a gem fits into, or -1.
+func (p *Profile) RoomForGem() int {
+	first := -1
+	for slot := range Pieces {
+		if p.GemFits(slot) && (first < 0 || PlaceOf(slot) < PlaceOf(first)) {
+			first = slot
+		}
+	}
+	return first
+}
+
 // set puts a gem into the piece of a slot, or takes it out if it is nil.
 func (p *Profile) set(gem *Gem, slot int) {
 	id := ""

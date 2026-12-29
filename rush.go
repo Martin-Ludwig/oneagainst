@@ -46,9 +46,16 @@ func (h *hud) rush(g *core.Game, m *core.Rush, view *scene) {
 		}
 	}
 
-	h.text(m.Rule.Text, 320, 278, 2, 0.5, ivory)
-	h.text(fmt.Sprintf(core.TextRushHeals, m.Rule.Heals), 320, 298, 2, 0.5, ivory)
-	if text := m.Result(); text != "" {
+	if m.Outcome == core.Lost && m.Tip.On() {
+		h.text(m.Result()+", "+core.Clock(m.Time), 320, 278, 3, 0.5, ivory)
+		h.tip(m.Tip, 346, 1)
+	} else {
+		h.text(m.Rule.Text, 320, 278, 2, 0.5, ivory)
+		h.text(fmt.Sprintf(core.TextRushHeals, m.Rule.Heals), 320, 298, 2, 0.5, ivory)
+	}
+	if text := m.Result(); m.Outcome == core.Lost && m.Tip.On() {
+		// it stands above the tip
+	} else if text != "" {
 		c := ivory
 		if m.Outcome == core.Won {
 			c = gold

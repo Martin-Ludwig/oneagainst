@@ -1024,7 +1024,14 @@ func (h *hud) result(g *core.Game, r *core.Run) {
 		if r.Area.Lost != "" {
 			last, z = r.Area.Lost, 2
 		}
-		h.text(last, 320, 346, z, 0.5, with(rl.Color{R: 207, G: 198, B: 214, A: 255}, in))
+		y := float32(346)
+		if r.Tip.On() { // that says more
+			y = 258
+			h.tip(r.Tip, 346, in)
+		}
+		if !r.Tip.On() || last != core.TextRunLost {
+			h.text(last, 320, y, z, 0.5, with(rl.Color{R: 207, G: 198, B: 214, A: 255}, in))
+		}
 	}
 	// Goals reached on the way, also in a run that was lost.
 	first := float32(308)
