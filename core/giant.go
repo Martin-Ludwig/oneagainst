@@ -11,15 +11,17 @@ type Little struct {
 	Clock    time.Duration // since the last wave began
 	Waving   bool          // the wave is in his bar
 	Fallen   bool          // the church lies on the ground
-	Since    time.Duration // since it fell, up to churchDown
+	Since    time.Duration // since it fell, up to ChurchDown
 	Ticklish bool          // he is below half
-	Tickles  int           // costly skills towards the next tickle, of tickleHits
+	Tickles  int           // costly skills towards the next tickle, of TickleHits
 	Still    Pause         // he is tickled and his bar stands still
+	Forgot   Pause         // he has just forgotten his wave, one sees it on him
 }
 
 const (
 	waveMove   = 1               // the chain of the wave
-	churchDown = 4 * time.Second // until the village has put it up again
+	ChurchDown = 4 * time.Second // until the village has put it up again
+	forgetting = 900 * time.Millisecond
 )
 
 func newLittle() Trick { return &Little{} }
@@ -36,8 +38,9 @@ func (l *Little) wave(b *Bout) *Move { return b.Foe.Chains[waveMove].Next() }
 
 func (l *Little) Pass(b *Bout) (idle bool) {
 	l.hold(b)
+	l.Forgot.Pass(b.Dt)
 	if l.Fallen {
-		if l.Since += b.Dt; l.Since >= churchDown {
+		if l.Since += b.Dt; l.Since >= ChurchDown {
 			l.Fallen, l.Since = false, 0
 		}
 	}
@@ -77,13 +80,13 @@ func (l *Little) Feel(b *Bout, m Blow) {
 	if !l.Ticklish || !m.Costly() {
 		return
 	}
-	if l.Tickles++; l.Tickles == tickleHits {
-		l.Tickles, l.Still = 0, Pause(tickleHolds)
+	if l.Tickles++; l.Tickles == TickleHits {
+		l.Tickles, l.Still = 0, Pause(TickleHolds)
 	}
 }
 
 func (l *Little) stopped(b *Bout) {
-	l.Waving = false
+	l.Waving, l.Forgot = false, Pause(forgetting)
 	b.Count(wavesKey)
 }
 
@@ -96,4 +99,4 @@ func (l *Little) Struck(b *Bout, m Blow) {
 	b.Say(textChurch)
 }
 
-func (l *Little) Won(*Bout) { l.Waving, l.Fallen, l.Since, l.Still = false, false, 0, 0 }
+func (l *Little) Won(*Bout) { l.Waving, l.Fallen, l.Since, l.Still, l.Forgot = false, false, 0, 0, 0 }

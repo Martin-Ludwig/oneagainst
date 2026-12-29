@@ -96,7 +96,7 @@ func TestTheBasicAttackStopsNothing(t *testing.T) {
 		t.Error("the basic attack counts")
 	}
 	l.Ticklish = true
-	for range tickleHits {
+	for range TickleHits {
 		press(r, 0, true)
 	}
 	if l.Still != 0 || l.Tickles != 0 {
@@ -137,7 +137,7 @@ func TestTheChurchFallsAndStandsAgain(t *testing.T) {
 		if !l.Fallen || l.Since > 2*frame || !slices.Contains(r.Enemy.said, textChurch) {
 			t.Errorf("parried %v: fallen %v since %v", parried, l.Fallen, l.Since)
 		}
-		if letPass(r, churchDown-500*time.Millisecond); !l.Fallen {
+		if letPass(r, ChurchDown-500*time.Millisecond); !l.Fallen {
 			t.Error("it stands too early")
 		}
 		if letPass(r, time.Second); l.Fallen || l.Since != 0 {
@@ -148,7 +148,7 @@ func TestTheChurchFallsAndStandsAgain(t *testing.T) {
 
 func TestBelowHalfHeIsTicklish(t *testing.T) {
 	r, l := little(t)
-	for range tickleHits {
+	for range TickleHits {
 		squeeze(r)
 	}
 	if l.Still != 0 || l.Tickles != 0 {
@@ -167,7 +167,7 @@ func TestBelowHalfHeIsTicklish(t *testing.T) {
 	squeeze(r)
 	letPass(r, 2*frame)
 	at := r.Enemy.Bar.Charged
-	if letPass(r, tickleHolds-200*time.Millisecond); l.Still == 0 || r.Enemy.Bar.Charged != at {
+	if letPass(r, TickleHolds-200*time.Millisecond); l.Still == 0 || r.Enemy.Bar.Charged != at {
 		t.Errorf("his bar goes from %v to %v", at, r.Enemy.Bar.Charged)
 	}
 	if letPass(r, time.Second); l.Still != 0 || r.Enemy.Bar.Charged == at && r.Enemy.Bar.Move != nil {
@@ -183,7 +183,7 @@ func TestTheThirdSkillStopsAndTickles(t *testing.T) {
 	squeeze(r)
 	waving(t, r, l)
 	squeeze(r)
-	if l.Waving || r.Enemy.Bar.Move != nil || r.Hero.Deeds.Counts[wavesKey] != 1 || l.Still != Pause(tickleHolds) {
+	if l.Waving || r.Enemy.Bar.Move != nil || r.Hero.Deeds.Counts[wavesKey] != 1 || l.Still != Pause(TickleHolds) {
 		t.Errorf("waving %v, counted %d, still %v", l.Waving, r.Hero.Deeds.Counts[wavesKey], time.Duration(l.Still))
 	}
 }

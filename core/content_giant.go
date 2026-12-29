@@ -8,8 +8,8 @@ import "time"
 const (
 	wavesEvery  = 9 * time.Second // his big move
 	wavesFor    = 3 * time.Second
-	tickleHits  = 3 // costly moves, below half
-	tickleHolds = 2 * time.Second
+	TickleHits  = 3 // costly moves, below half
+	TickleHolds = 2 * time.Second
 
 	wavesKey = "waves_stopped"
 
