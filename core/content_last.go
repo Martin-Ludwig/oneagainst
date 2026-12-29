@@ -76,7 +76,7 @@ var (
 	deckTape      = kindOf("square", "tape_measure").strong(24)
 	lectureNote   = kindOf("deck", "footnote").strong(23)
 	lectureBird   = kindOf("hedge", "yesbird").strong(23)
-	lectureRaised = kindOf("hall", "raised_hand").strong(23)
+	lectureRaised = kindOf("hall", "raised_hand").strong(17)
 )
 
 // lastAreas are on board of the third ship.

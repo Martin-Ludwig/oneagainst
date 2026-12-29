@@ -248,7 +248,7 @@ func (s *Skill) Rests() time.Duration { return s.rests(heroPace) }
 func (s *Skill) rests(pace int) time.Duration {
 	d := paced(s.Cooldown, pace)
 	if s.Slot == Heal && pace != 0 {
-		d = d * healRests / 100
+		d = (d * healRests / 100).Round(time.Second) // in whole seconds, as they stand on the skill
 	}
 	return d
 }

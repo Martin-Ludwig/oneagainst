@@ -112,9 +112,9 @@ var (
 	slagSlagback = kindOf("fire", "slagback").strong(24)
 	patternOwl   = kindOf("shadow", "soot_owl").strong(26)
 	patternSprig = kindOf("forest", "sprig").strong(26)
-	coolingTongs = kindOf("slag", "tongs").strong(24)
+	coolingTongs = kindOf("slag", "tongs").strong(19)
 	coolingWick  = kindOf("fire", "wick").strong(24)
-	coolingHare  = kindOf("frost", "snowhare").strong(24)
+	coolingHare  = kindOf("frost", "snowhare").strong(20)
 )
 
 // yardAreas are where nothing that went wrong was thrown away.

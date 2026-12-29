@@ -96,10 +96,10 @@ var agreeableSkills = []*Skill{
 
 // Those who were here before as well, each as strong as it fits the place.
 var (
-	concordApplause = kindOf("avenue", "applause").strong(25)
+	concordApplause = kindOf("avenue", "applause").strong(21)
 	concordUsher    = kindOf("mesmer", "usher").strong(25)
 	tableCoaster    = kindOf("concord", "coaster").strong(25)
-	tableRaised     = kindOf("hall", "raised_hand").strong(25)
+	tableRaised     = kindOf("hall", "raised_hand").strong(19)
 	tableDumpling   = kindOf("kitchen", "dumpling").strong(25)
 )
 

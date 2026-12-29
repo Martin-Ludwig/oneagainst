@@ -4732,8 +4732,8 @@
     {
      "id": "tongs",
      "name": "Tongs",
-     "hp": 130,
-     "power": 24,
+     "hp": 110,
+     "power": 19,
      "pauseMs": 600,
      "skills": [
       "basic_blade",
@@ -4876,7 +4876,7 @@
      "id": "sandbag",
      "name": "Sandbag",
      "hp": 145,
-     "power": 24,
+     "power": 21,
      "pauseMs": 700,
      "skills": [
       "basic_blade",
@@ -4895,7 +4895,7 @@
     "id": "night_watch",
     "name": "The Night Watch",
     "hp": 340,
-    "power": 40,
+    "power": 36,
     "pauseMs": 450,
     "skills": [
      "basic_blade",
@@ -5020,7 +5020,7 @@
      "id": "chalk",
      "name": "Chalk",
      "hp": 115,
-     "power": 24,
+     "power": 19,
      "pauseMs": 500,
      "skills": [
       "basic_jab",
@@ -5039,7 +5039,7 @@
     "id": "pointer",
     "name": "The Pointer",
     "hp": 330,
-    "power": 35,
+    "power": 30,
     "pauseMs": 450,
     "skills": [
      "basic_blade",
@@ -5086,7 +5086,7 @@
      "id": "slipper",
      "name": "Slipper",
      "hp": 110,
-     "power": 25,
+     "power": 22,
      "pauseMs": 500,
      "skills": [
       "basic_jab",
@@ -5117,7 +5117,7 @@
     "id": "the_pillow",
     "name": "The Pillow",
     "hp": 330,
-    "power": 40,
+    "power": 36,
     "pauseMs": 450,
     "skills": [
      "corridor_swing",
@@ -5195,7 +5195,7 @@
     "id": "maitre",
     "name": "The Maître",
     "hp": 350,
-    "power": 41,
+    "power": 33,
     "pauseMs": 450,
     "skills": [
      "concord_spoon",
@@ -5248,8 +5248,8 @@
     {
      "id": "centerpiece",
      "name": "Centerpiece",
-     "hp": 140,
-     "power": 25,
+     "hp": 125,
+     "power": 20,
      "pauseMs": 650,
      "skills": [
       "basic_blade",
@@ -5268,7 +5268,7 @@
     "id": "the_toast",
     "name": "The Toast",
     "hp": 350,
-    "power": 41,
+    "power": 38,
     "pauseMs": 450,
     "skills": [
      "basic_blade",
