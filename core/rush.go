@@ -147,7 +147,7 @@ func (m *Rush) way(*Run) (stages, stage int) { return len(m.Bosses), m.Beaten + 
 // if the rule says so.
 func (m *Rush) watch(r *Run) {
 	if c := &r.Hero.Chains[m.rest]; c.Rests && 4*r.Enemy.HP <= 3*r.Enemy.MaxHP {
-		c.Rests, c.Fired = false, firedShown
+		c.Rests, c.Fired, m.rest = false, firedShown, 0 // the rule of a place may still make it rest
 	}
 	n := r.Hero.Deeds.Perfects - r.perfects
 	if r.perfects = r.Hero.Deeds.Perfects; n > 0 && m.Rule.Perfect > 0 && r.Hero.Alive() {

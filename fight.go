@@ -35,7 +35,7 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 		view.fallen = min(float32(t.Since)/float32(500*time.Millisecond), 0.99)
 	}
 	h.catches = r.Enemy.House.Falling()
-	h.closed = r.Enemy.Trail != nil && r.Enemy.Trail.Closed
+	h.closed, h.named = r.Enemy.Trail != nil && r.Enemy.Trail.Closed, 0
 	if a := r.Enemy.Asking; a != nil {
 		view.fallen = min(float32(a.Age)/float32(stumbles/3), 0.99)
 	}
@@ -359,9 +359,9 @@ func (h *hud) duel(view *scene, hero, foe *core.Fighter, overtime int, names boo
 		} else if h.gallery {
 			h.callout(foe, foeX, 66, 3)
 		} else if y >= 32 {
-			h.callout(foe, foeX, y, 4)
+			h.callout(foe, h.beside(foe.Last.Move.Name, foeX, 4), y, 4)
 		} else { // small, because the next move of a tall one is shown right below
-			h.callout(foe, foeX, 16, 3)
+			h.callout(foe, h.beside(foe.Last.Move.Name, foeX, 3), 16, 3)
 		}
 	}
 	if h.closed { // there is nothing left to do but to ring
@@ -714,6 +714,15 @@ func (h *hud) counter(d dial, f *core.Fighter) {
 	}
 }
 
+// beside is the middle of the name of a foe's move that would stand at x, moved to the left
+// if something of the foe stands there.
+func (h *hud) beside(name string, x, z float32) float32 {
+	if h.named > 0 {
+		x = min(x, h.named-textWidth(name, z)/2)
+	}
+	return x
+}
+
 // intent shows over the shoulder of the foe what it is loading and how far it is
 // in its combo. A big move comes flying at the hero: that is the moment to
 // interrupt it or to guard. An auction flies at the skill that is for sale.
@@ -767,7 +776,7 @@ func (h *hud) intent(d dial, f, hero *core.Fighter) {
 		if h.hidden {
 			name = core.TextHidden
 		}
-		h.text(name, d.x, max(d.top-80, 18), 3, 0.5, rl.ColorLerp(lightOf(m), rl.White, 0.4))
+		h.text(name, h.beside(name, d.x, 3), max(d.top-80, 18), 3, 0.5, rl.ColorLerp(lightOf(m), rl.White, 0.4))
 	case h.greeting: // its name is there
 	case m != nil && m.Skill.Slot != core.Auto || c.Stage > 0:
 		next, alpha := c.Next(), float32(1)

@@ -10,7 +10,7 @@
 | 20 | Züge der Bosse trugen nur einen Buchstaben, die Orte des Zeichners hießen anders als im Auftrag, eine Bitte aus Akt 18 sperrte alles danach | Test `TestEveryMoveOfABossHasAPicture` und `actLook.icons`, `wishes` übergeht Bitten der Rückkehrer nicht mehr |
 | 21 | Ein Trick sprach nicht, solange der Kampf stillstand, eine Pose hatte kein eigenes Bild beim Treffer, ein Titel nach dem Finale war zu breit | `Run.wait` zeigt die Zeilen, `scene.go` nimmt `<pose>_hurt` von selbst, Test für `Area.Won`, jeder Worktree hat seine eigenen Logs |
 | 22 | Der Abstand der beiden Helden lag fest, eine Haltung hatte keine eigenen Schläge, die Ansage einer Gabelung überschrieb die Zeile davor, zwei Releases zugleich stießen an der Version zusammen | `scene.part`, `<pose>_wind` und `<pose>_slash` von selbst, `sayNext`, `A release` löst das allein |
-| 23 | Ein Skill, der von selbst perfekt endet, ein Fehlschlag ohne Kosten, die Uhr und die Bots liefen weiter, während nur geantwortet wird | `Chain.Sure`, `Misses` kostet keine Energie, `Run.Time` steht bei `Offers`, Bots drücken den ersten Knopf |
+| 23 | Ein Skill, der von selbst perfekt endet, ein Fehlschlag ohne Kosten, die Uhr und die Bots liefen weiter, während nur geantwortet wird | `Chain.Sure`, `Misses` kostet keine Energie, `Run.Time` steht bei `Offers`, Bots drücken den ersten Knopf. Der Spieler `casual` verliert an die üblichen Gegner, nicht an den Boss: Power 18 bis 21 für sie |
 
 ## Was ein Akt kostet
 
@@ -25,6 +25,7 @@ Nur das Bauen, ohne Planung, Texte und Zeichnungen. Dollar nach der Preisliste d
 | 20 | Sonnet: Regeln (114k Token, 5 min), Anzeige (127k, 7 min). Haiku: Bilder (177k, 11 min). Opus: das Umgießen mit Bildschirm, Abnahme (192k, 29 min) | 65 min | nicht gerechnet | eine Sperre in der Geschichte (aus Akt 18), eine unmögliche Challenge, zwei fehlende Hinweise |
 | 21 | Sonnet: Regeln, Anzeige (115k Token, 12 min). Haiku: Bilder. Opus: Abnahme (174k, 14 min) | rund 40 min | nicht gerechnet | zwei Sätze des Finales zur falschen Zeit, zwei verdeckte Zeichen auf der Karte |
 | 22 | Sonnet: Regeln (86k Token, 3 min), Anzeige (82k, 4 min). Haiku: Bilder (113k, 6 min). Opus: zwei Haken, Abnahme (125k, 10 min) | rund 30 min | nicht gerechnet | drei Zeilen, die niemand lesen konnte |
+| 23 | Sonnet: Regeln (122k Token, 7 min), Anzeige (136k, 14 min). Haiku: Bilder (159k, 10 min). Opus: Haken, Balance, Abnahme (173k, 22 min) | rund 90 min | nicht gerechnet | ein Skill, den eine Regel weckte und die andere sperrte, ein verdeckter Zugname |
 
 ## Welches Modell für was
 

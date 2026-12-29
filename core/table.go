@@ -248,7 +248,7 @@ type Agreeable struct {
 	Open    Pause         // she takes more damage after a call
 	Arguing bool          // the fight stands still
 	Talking bool          // lines are read, there is no button
-	Answers int           // presses of the button, after the fifth Riva turns her head
+	Answers int           // presses of the button
 	Left    time.Duration // until the next line comes by itself
 }
 

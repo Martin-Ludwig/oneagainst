@@ -1,8 +1,6 @@
 package main
 
 import (
-	"slices"
-
 	rl "github.com/gen2brain/raylib-go/raylib"
 
 	"oneagainst/core"
@@ -10,9 +8,9 @@ import (
 
 // How the act "table" looks. Its rules lie in core/content_table.go.
 
-// The middle of the Maître's sign from his feet, see spot in art/maitre.py.
-// While he knows, he holds it higher.
-const maitreSignX, maitreSignY, maitreSignUp = 38 * pixel, 108 * pixel, 12 * pixel
+// signUp is how far the middle of the Maître's sign is above the wing that holds it, see spot
+// in art/maitre.py.
+const signUp = 35 * pixel
 
 var (
 	agreedFrame = rl.Color{R: 255, G: 208, B: 72, A: 255}
@@ -53,14 +51,9 @@ func (h *hud) foretold(m *core.Maitre, r *core.Run, view *scene) {
 	if m.Shows == 0 || a.fig == nil || !r.Enemy.Alive() {
 		return
 	}
-	// The sign is only empty of its question mark in his idle pictures; wherever it moves to
-	// for a moment, the skill stays in its place.
-	x, y := 2*round((a.home+a.x+maitreSignX)/2), float32(groundY-maitreSignY)
-	if slices.Contains(a.fig.anim("knows"), view.picture(a, &r.Enemy.Fighter, &r.Hero)) {
-		y -= maitreSignUp
-	} else {
-		x = 2 * round((a.home+maitreSignX)/2)
-	}
+	f := view.picture(a, &r.Enemy.Fighter, &r.Hero)
+	x := 2 * round((a.home+a.x-a.knock*a.dir+f.OffX*pixel)/2)
+	y := 2 * round((groundY-a.up+f.OffY*pixel-signUp)/2)
 	c := r.Hero.Chains[m.Shows]
 	h.framed(c.Skill, c.Stage, x, y, 40, 2, ivory, rl.White)
 	w := 2 * round(22*float32(m.Side.Left())/float32(core.MaitreShows))
@@ -85,6 +78,7 @@ func init() {
 		}}
 		if m.Shows > 0 {
 			s.pose = "knows"
+			s.below = func(h *hud) { h.named = foeX + 50 } // the sign begins there
 		}
 		return s
 	})

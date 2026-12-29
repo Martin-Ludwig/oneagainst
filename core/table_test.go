@@ -282,3 +282,20 @@ func TestDisagreeingSkipsNothing(t *testing.T) {
 		}
 	}
 }
+
+// A skill that Tired Arms has woken can still be forgotten on board of the white ship.
+func TestWhatTiredArmsWakesCanBeForgotten(t *testing.T) {
+	r, a := ring[*Agreement](t, newAgreement)
+	x, _ := costlyButtons(t, r)
+	m := &Rush{Rule: &RushRules[1], rest: x}
+	r.Hero.Chains[x].Rests = true
+	r.Enemy.HP = r.Enemy.MaxHP / 2
+	if m.watch(r); r.Hero.Chains[x].Rests {
+		t.Fatal("it does not wake")
+	}
+	a.Forgotten, a.Left = x, AgreeForgets
+	letPass(r, frame)
+	if m.watch(r); !r.Hero.Chains[x].Rests {
+		t.Error("the boss rush gives back what was forgotten")
+	}
+}
