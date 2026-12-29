@@ -119,7 +119,7 @@ func (g *Game) showVillage(s *Spot, who int, back func()) {
 		b.Area = Rect{4 + 212*int32(i), 84, 208, 392}
 		v.Buttons = append(v.Buttons, b)
 	}
-	v.Buttons = append(v.Buttons, Button{Label: textBack, Area: Corner, Do: back})
+	v.Buttons = append(v.Buttons, Button{Label: textBack, Area: Corner, Do: back}, g.purseButton())
 	v.Selected = who
 	g.Screen = v
 }

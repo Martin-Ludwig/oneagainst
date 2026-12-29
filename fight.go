@@ -39,7 +39,7 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	if a := r.Enemy.Asking; a != nil {
 		view.fallen = min(float32(a.Age)/float32(stumbles/3), 0.99)
 	}
-	if view.greeting = r.Shake; view.moment.Gesture != core.Relief && r.Moment.Gesture == core.Relief {
+	if view.greeting = r.Greeting(); view.moment.Gesture != core.Relief && r.Moment.Gesture == core.Relief {
 		view.breathe()
 	}
 	view.moment = r.Moment
@@ -993,7 +993,7 @@ func (h *hud) result(g *core.Game, r *core.Run) {
 			mark  string
 			n     int
 			color rl.Color
-		}{{"coin", r.Gold, gold}, {"star", r.XP, amber}} {
+		}{{"coin", r.Gold, gold}, {"badge", r.XP, amber}} {
 			y := 196 + float32(i)*52
 			h.mark(won.mark, 399, y, 3, solid, with(won.color, in))
 			h.text(fmt.Sprintf("+%d", won.n), 427, y-31, 4, 0, with(ivory, in))

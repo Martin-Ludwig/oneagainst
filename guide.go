@@ -13,8 +13,8 @@ import (
 var guideMarks = map[string]string{
 	"chart": "star",
 	"ring":  "steel", "tooearly": "slow", "parry": "steel", "health": "blood", "basic": "swords", "counter": "check", "level": "star", "duo": "swords", "overtime": "slow",
-	"trip": "path", "day": "moon", "rank": "star", "gold": "coin", "supplies": "packSmall", "gear": "anvil", "scouts": "scout", "tins": "pack",
-	"scrap": "gear", "shards": "slots", "trader": "coin", "quests": "house", "smith": "anvil", "challenges": "trophy",
+	"trip": "path", "day": "moon", "rank": "badge", "gold": "coin", "supplies": "pack", "gear": "anvil", "scouts": "scout", "tins": "pack",
+	"scrap": "gear", "shards": "slots", "trader": "coin", "quests": "house", "smith": "anvil", "challenges": "target",
 	"achievements": "trophy", "parts": "ship", "nights": "path", "gems": "slots", "favours": "ribbon", "loud": "star",
 	"tides": "wave", "helpers": "check", "hooks": "hook", "stamps": "hourglass", "forks": "fork", "rarity": "anvil", "moods": "star", "floors": "house", "twice": "twice", "pull": "wave", "raid": "shield",
 }
@@ -181,7 +181,7 @@ func (h *hud) tallies(p *core.Profile, a *core.Area) {
 	row := []struct {
 		sign, word string
 		have, all  int
-	}{{"swords", "Foes", met, foes}, {"trophy", "Challenges", p.ChallengesDone(*a), len(a.Challenges)}}
+	}{{"swords", "Foes", met, foes}, {"target", "Challenges", p.ChallengesDone(*a), len(a.Challenges)}}
 	if found, all := p.Found(a.Set); all > 0 {
 		row = append(row, struct {
 			sign, word string

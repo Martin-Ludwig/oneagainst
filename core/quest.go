@@ -449,7 +449,7 @@ func (b *QuestBoard) layout() {
 	for i := range b.Rows {
 		b.Buttons = append(b.Buttons, Button{Label: b.Rows[i].Quest().Text, Area: Rect{8, 76 + tall*int32(i), 624, tall - 4}, Do: func() { b.answer(b.Rows[i]) }})
 	}
-	b.Buttons = append(b.Buttons, Button{Label: textBack, Area: Corner, Do: b.back})
+	b.Buttons = append(b.Buttons, Button{Label: textBack, Area: Corner, Do: b.back}, b.game.purseButton())
 	b.Selected = min(b.Selected, len(b.Buttons)-1)
 }
 
