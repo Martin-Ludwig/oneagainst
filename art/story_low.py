@@ -149,7 +149,7 @@ def lighthouse():
 
 
 def helmet():
-    """On a cushion behind glass, and somebody looks very hard at something else."""
+    """On a cushion behind glass, and somebody knows it rather well."""
     s = soften(grass(sky(4), 270), 3); s.a *= np.array([.62, .6, .74], np.float32); s.glow(330, 170, 420, 380, 'ffd890', .45)
     c = Canvas(130, 130, 65, 8, yaw=-20, pitch=9); c.hull((0, 11, 0), slab(30, 11, 18, 2), 'wood'); c.hull((0, 23, 0), slab(33, 1.8, 21, 1), 'brass'); c.blob((0, 28, 0), (21, 5, 13), 'red'); c.blob((-16, 28, 9), 3, 'gold'); c.blob((16, 28, 9), 3, 'gold')
     c.blob((0, 48, 0), (17, 17, 16), 'brass'); c.hull((0, 34, 0), drum(2.4, 18, 20, 16), 'brass'); D = rot('y', -90); c.hull((3, 49, 14), disc(1.8, 10, 20), 'cream', R=D); c.hull((3, 49, 16), disc(1, 7.6, 20), 'deep', R=D)
@@ -165,7 +165,7 @@ def helmet():
             e = np.array([x + 11 * np.sin(a), 14 + 11 * np.cos(a) + (i == 1) * 4, 9 + 2 * i]); m = ('coral', 'gold', 'white')[(i + q) % 3]; c.tube([(x, 9, 6), e], [1], 'leaf'); c.blob(e - (0, 6, 1), (3.4, 1.5, 1), 'leaf')
             for t in np.arange(5) * 1.257: c.blob(e + (3.7 * np.sin(t), 3.7 * np.cos(t), 0), (2.7, 2.7, 1.3), m, new=t == 0)
             c.blob(e + (0, 0, 1.6), 1.9, 'brass' if m != 'gold' else 'bark')
-    stand(s, done(c), 324, 412, 3); big(s, keeper('point'), 104, 408, 4, True); big(s, riva('away'), 560, 400, 4); dark(s, 352, 398, .12); return s
+    stand(s, done(c), 324, 412, 3); big(s, keeper('point'), 104, 408, 4, True); big(s, riva('away'), 560, 400, 4, True); dark(s, 352, 398, .12); return s
 
 
 def headscarf():
@@ -217,7 +217,7 @@ def gulls():
     s = sky(-20, .5, 'quarry'); s.layer('quarry_ground', 166, 320, tint=np.array([.96, .9, .98], np.float32)); r = np.random.default_rng(3); pts = [(150 + 34 * i, 60 + int(26 * np.cos(i * 1.7)) - int(22 * np.sin(np.pi * i / 10))) for i in range(11)]; yy, xx = grid()
     for x, y in pts:
         for t in np.linspace(0, 1, 60): X, Y = int(x + (320 + (x - 320) * .36 - x) * t), int(y + (196 - y) * t); s.a[Y:Y + 2, X:X + 2] = hx('5c4c5c')
-    tubship(s, 320, 336, 3, 'cast', 0)
+    tubship(s, 320, 336, 3)
     for x, y in pts: gull(s, x, y, 3, (x // 34) % 2 == 0)
     for _ in range(9): gull(s, int(r.uniform(20, 620)), int(r.uniform(150, 320)), 2, r.random() < .5)
     dark(s, 346, 396, .12); return s
@@ -333,7 +333,7 @@ def tub():
 
 def plug():
     """Behind him a hand is already on the chain, it is his own."""
-    s = soften(place('bath', rays=.8, show=lambda x, k: k < .43), 2.4); s.glow(260, 180, 480, 380, 'fff0d8', .22); tubship(s, 236, 392, 4, 'idle', 2); big(s, child('cup'), 520, 402, 4); dark(s, 356, 398, .12); return s
+    s = soften(place('bath', rays=.8, show=lambda x, k: k < .43), 2.4); s.glow(260, 180, 480, 380, 'fff0d8', .22); big(s, person('puddle', 'idle', 2), 236, 392, 4, True); big(s, child('cup'), 520, 402, 4); dark(s, 356, 398, .12); return s
 
 
 def swim():
