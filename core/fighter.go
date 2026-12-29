@@ -270,7 +270,7 @@ func (f *Fighter) CanPress(i int) bool {
 // can interrupt the foe. A skill that is up for sale can always be kept by using it.
 func (f *Fighter) InVain(i int, foe *Fighter) bool {
 	c := &f.Chains[i]
-	return c.Most() > 1 && !c.Called && c.Next().Interrupts() && foe.Alive() && foe.firm()
+	return c.Most() > 1 && c.Charges() > 0 && !c.Called && c.Next().Interrupts() && foe.Alive() && foe.firm()
 }
 
 // Ahead returns the energy and the chain of skill i as they are when it is

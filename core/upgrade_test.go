@@ -77,6 +77,11 @@ func TestAKickInVainKeepsItsCharge(t *testing.T) {
 	if l.setSkills(&h, foe); l.Buttons[kickAt-1].Why != "" {
 		t.Error("the button still says that the foe is steady")
 	}
+	c.Cooldown = time.Second
+	if l.setSkills(&h, foe); l.Buttons[kickAt-1].Why != "" {
+		t.Error("the button says something about the foe, but no charge is left")
+	}
+	c.Cooldown = 0
 	foe.Bar.start(foe.Chains[0].Next(), time.Second)
 	if !kicks(&h, foe) || foe.Bar.Move != nil || h.InVain(kickAt, foe) != true {
 		t.Error("the first kick does not interrupt, or the second would be wasted")
