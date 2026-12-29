@@ -48,8 +48,8 @@ var (
 // nightAreas are four steps long, and tonight much longer.
 var nightAreas = []Area{
 	{Set: setByID("corridor"), After: "lastword", Rank: 31, Opening: nightArrival,
-		Forks:    Forks{Before: []int{4, 7, 10}, Names: [2]string{"Quiet Boards", "Creaky Boards"}, Line: "Ship: If you must walk, please take the quiet boards."},
-		Supplies: 10, Stages: 13, Gold: 50, Guests: []EnemyKind{corridorPhantom, corridorCuckoo}, Words: []string{
+		Forks: Forks{Before: []int{4, 7, 10}, Names: [2]string{"Quiet Boards", "Creaky Boards"}, Line: "Ship: If you must walk, please take the quiet boards."},
+		Trick: newDoorTalk, Supplies: 10, Stages: 13, Gold: 50, Guests: []EnemyKind{corridorPhantom, corridorCuckoo}, Words: []string{
 			"The Pillow: Mmf. No. I'm not going with either of you. I've had enough.",
 			"Tau: Is that our pillow?",
 			"Riva: It is my pillow.",
@@ -199,7 +199,7 @@ var nightAct = Act{
 	Tins:     map[string]string{"corridor": "It was right outside my door. I never heard anybody put it there."},
 	Rare:     []string{"corridor_feathers"},
 	Nights:   nightNights,
-	Bosses:   map[string]Master{"corridor": {Moves: pillowSkills}},
+	Bosses:   map[string]Master{"corridor": {Moves: pillowSkills, Trick: newPillow}},
 	Finds:    nightFinds,
 	Voices:   []string{"Slipper"},
 	Evenings: nightEvenings,
