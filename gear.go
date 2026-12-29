@@ -83,19 +83,35 @@ func (h *hud) plus(x, y float32) {
 	box(x-1, y-5, 2, 10, gold)
 }
 
+// holds shows gold and scrap at the left edge, in the room that the buttons there leave.
+func (h *hud) holds(p *core.Profile, smith bool) {
+	number := strconv.Itoa(p.Gold)
+	switch {
+	case smith && p.Rarity():
+		h.purseOfSmith(p)
+	case !smith && p.Pours(): // one line between two buttons, the lists of skills and gems show the scrap
+		left := 38 - (24+textWidth(number, 2))/2
+		h.mark("coin", left+10, 178, 1.5, solid, gold)
+		h.text(number, left+24, 158, 2, 0, ivory)
+	case !smith && p.Presetting(): // below the button for the loadouts
+		h.mark("coin", 38, 178, 2, solid, gold)
+		h.text(number, 38, 181, 2, 0.5, ivory)
+		h.scrap(38, 220, 1.5, rl.White)
+		h.text(strconv.Itoa(p.Scrap), 38, 240, 2, 0.5, ivory)
+	default:
+		h.mark("coin", 38, 126, 3, solid, gold)
+		h.text(number, 38, 132, 2, 0.5, ivory)
+		h.text("Gold", 38, 150, 2, 0.5, locked)
+		h.scrap(38, 198, pixel, rl.White)
+		h.text(strconv.Itoa(p.Scrap), 38, 224, 2, 0.5, ivory)
+		h.text("Scrap", 38, 242, 2, 0.5, locked)
+	}
+}
+
 // worn shows the five pieces side by side, each with its skill and its gem.
 func (h *hud) worn(view *scene, p *core.Profile, l *core.Loadout, chosen int, buttons []core.Button, raise *core.Raising, smith bool) {
 	h.leave(0.9)
-	if smith && p.Rarity() {
-		h.purseOfSmith(p)
-	} else {
-		// Once there is a mould, that has the place, and the lists of skills and gems show it.
-		if smith || !p.Pours() {
-			h.scrap(38, 198, pixel, rl.White)
-			h.text(strconv.Itoa(p.Scrap), 38, 224, 2, 0.5, ivory)
-			h.text("Scrap", 38, 242, 2, 0.5, locked)
-		}
-	}
+	h.holds(p, smith)
 	for i, id := range l {
 		a := buttons[i].Area
 		x, y, w, height := float32(a.X)+2, float32(a.Y), float32(a.W)-4, float32(a.H)
@@ -155,11 +171,6 @@ func (h *hud) equipment(g *core.Game, e *core.Equipment, view *scene) {
 	view.drawMenu(0.3, nil)
 	p := &g.Profile
 	h.worn(view, p, e.Loadout(), e.Slot, e.Buttons, e.Raise, e.Smith)
-	if e.Smith && !p.Rarity() { // he also takes gold
-		h.mark("coin", 38, 126, 3, solid, gold)
-		h.text(strconv.Itoa(p.Gold), 38, 132, 2, 0.5, ivory)
-		h.text("Gold", 38, 150, 2, 0.5, locked)
-	}
 
 	piece, s := core.Pieces[e.Slot], p.View(core.SkillByID(e.Loadout()[e.Slot]))
 	box(0, 262, screenWidth, screenHeight-262, with(ink, 0.9))
@@ -199,14 +210,14 @@ func (h *hud) equipment(g *core.Game, e *core.Equipment, view *scene) {
 		}
 		if b.Label == core.TextLoadouts {
 			mid := float32(b.Area.X + b.Area.W/2)
-			h.mark("hook", mid, float32(b.Area.Y)+58, 3, solid, ivory)
-			h.text(b.Label, mid, float32(b.Area.Y)+66, 1.8, 0.5, ivory)
+			h.mark("hook", mid, float32(b.Area.Y)+46, 3, solid, ivory)
+			h.text(b.Label, mid, float32(b.Area.Y)+50, 1.8, 0.5, ivory)
 			continue
 		}
 		if b.Label == core.TextMould {
 			mid := float32(b.Area.X + b.Area.W/2)
 			mouldSign(mid, float32(b.Area.Y)+28)
-			h.text(b.Label, mid, float32(b.Area.Y)+58, 1.8, 0.5, ivory)
+			h.text(b.Label, mid, float32(b.Area.Y)+52, 1.8, 0.5, ivory)
 			continue
 		}
 		if i > 0 {
