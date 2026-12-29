@@ -127,10 +127,10 @@ def hook_(s, x, y, k=1., worn=0.):
 
 def three():
     """Three hats in the snow before the hatch. Each lies for itself, so that one can tap it."""
-    s = outside(0., 1., 30, 'morning'); snowy(s, 262); trail(s, [(320, 420), (316, 380), (322, 340), (320, 308)], 1.5, 1., 6)
+    s = outside(0., 1., 30, 'morning'); snowy(s, 226); trail(s, [(320, 420), (316, 380), (322, 330), (320, 276)], 1.5, 1., 6)
     yy, xx = grid()
-    for x in (122, 320, 518): m = np.hypot((xx - x) / 78, (yy - 318) / 15) < 1; s.a[m] = s.a[m] * .72 + hx('5c74bc') * .22
-    f32(s); [big(s, h(), x, 322, 3) for h, x in zip(HATS, (122, 320, 518))]; return done(flakes_(s, 34, 4))
+    for x in (122, 320, 518): m = np.hypot((xx - x) / 78, (yy - 270) / 15) < 1; s.a[m] = s.a[m] * .72 + hx('5c74bc') * .22
+    f32(s); [big(s, h(), x, 274, 3) for h, x in zip(HATS, (122, 320, 518))]; return done(flakes_(s, 34, 4))
 
 
 def on_the_table():
@@ -472,3 +472,4 @@ def pen_steam(s, x, y): yy, xx = grid(); m = (np.abs(xx - x - 9 * np.sin(yy / 14
 SCENES = dict(three='drei-huete', on_the_table='auf-dem-tisch', three_tracks='drei-spuren', hooks='die-haken', mountain='der-berg', buried_bell='begrabene-glocke', tie_the_knot='den-knoten-binden', first_hut='erste-huette', same_boots='dieselben-stiefel', warm_stool='noch-warm', the_list='die-liste', on_the_ridge='auf-dem-grat', table_on_skis='tisch-auf-skiern',
               trumpet='alle-rufen', white='nur-weiss', lanterns_on='laternen-wieder-an', in_the_hatch='in-der-luke', black_tip='schwarze-spitze', shaken_off='schnee-aus-dem-fell', two_rattles='zweimal-ruetteln', dark_lighthouse='dunkler-leuchtturm', at_the_telescope='am-fernrohr', piece_of_track='stueck-fussspur', logbook='logbuch', ready_cup='die-tasse')
 NAMES = {'hats_' + dict(lanterns_on='lanterns').get(n, n): n for n in SCENES}                # what the game calls them
+ALL = tuple(NAMES)                                                           # the pictures that the game asks for, see story.py

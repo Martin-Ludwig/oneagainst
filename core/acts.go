@@ -11,4 +11,5 @@ var acts = []Act{
 	lastAct,
 	nightAct,
 	tableAct,
+	hatsAct,
 }

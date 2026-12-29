@@ -36,6 +36,7 @@ var mapAxles = map[string]rl.Vector2{
 	"smooth":     {X: 142, Y: 24},
 	"yard":       {X: 300, Y: 40},
 	"ships":      {X: 286, Y: 36},
+	"hushmount":  {X: 262, Y: 141},
 }
 
 // mapHero is the hero, small.

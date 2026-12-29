@@ -1097,6 +1097,33 @@
    "supplies": 9,
    "newVocabulary": [],
    "why": "Nur Daten."
+  },
+  {
+   "step": 52,
+   "set": "slope",
+   "rank": 0,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Nur Daten."
+  },
+  {
+   "step": 53,
+   "set": "cable",
+   "rank": 0,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Nur Daten."
+  },
+  {
+   "step": 54,
+   "set": "huts",
+   "rank": 0,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Nur Daten."
   }
  ],
  "sets": [
@@ -5277,6 +5304,195 @@
     ],
     "look": "Ein Kelch auf dünnem Bein mit endlosem Redezettel",
     "trick": "Ihm ins Wort fallen"
+   }
+  },
+  {
+   "id": "slope",
+   "name": "Slope",
+   "playstyle": "Leise und zäh: atmen, abfangen, schütteln.",
+   "palette": [
+    "#D8E8F4",
+    "#7CA4D8",
+    "#C89058",
+    "#28344C"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "slope_shake",
+      "huts_slide"
+     ],
+     "text": "Slow für die kleine Lawine"
+    }
+   ],
+   "area": {
+    "id": "quiet_slope",
+    "name": "Quiet Slope",
+    "look": "Ein blauer Hang, Glocken mit Socken, überall höfliche Fußspuren."
+   },
+   "enemies": [
+    {
+     "id": "snow_globe",
+     "name": "Snow Globe",
+     "hp": 115,
+     "power": 17,
+     "pauseMs": 600,
+     "skills": [
+      "basic_blade",
+      "basic_heavy"
+     ],
+     "look": "Eine Schneekugel auf zwei Beinen, die sich selbst schüttelt",
+     "trick": "Großer Zug, dann perfekt beenden"
+    },
+    {
+     "id": "icicle",
+     "name": "Icicle",
+     "hp": 105,
+     "power": 17,
+     "pauseMs": 500,
+     "skills": [
+      "basic_jab",
+      "basic_guard"
+     ],
+     "look": "Ein Eiszapfen mit aufgeblasenen Backen",
+     "trick": "Mit Schild: Geduld"
+    }
+   ],
+   "guests": [
+    "snowhare",
+    "penguin"
+   ],
+   "boss": {
+    "id": "rescuer",
+    "name": "The Rescuer",
+    "hp": 330,
+    "power": 34,
+    "pauseMs": 450,
+    "skills": [
+     "basic_jab",
+     "basic_heavy",
+     "basic_kick"
+    ],
+    "look": "Ein riesiger Rettungshund mit Fässchen am Hals",
+    "trick": "Leise bleiben, solange er lauscht"
+   }
+  },
+  {
+   "id": "cable",
+   "name": "Gondola",
+   "playstyle": "Am Seil: sichern, lochen, fallen lassen.",
+   "palette": [
+    "#C84C48",
+    "#F0D070",
+    "#8CA8C8",
+    "#2C2C40"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "slope_breath",
+      "cable_cabin"
+     ],
+     "text": "Schild für die fallende Kabine"
+    }
+   ],
+   "area": {
+    "id": "last_gondola",
+    "name": "The Last Gondola",
+    "look": "Eine alte Kabine aus Holz hoch über einem Abgrund, die Fenster beschlagen."
+   },
+   "enemies": [
+    {
+     "id": "hole_punch",
+     "name": "Hole Punch",
+     "hp": 120,
+     "power": 18,
+     "pauseMs": 650,
+     "skills": [
+      "basic_jab",
+      "basic_heavy"
+     ],
+     "look": "Ein Locher mit Zähnen, unter ihm lauter kleine Kreise",
+     "trick": "Lange laden: unterbrechen oder früher sein"
+    }
+   ],
+   "guests": [
+    "icicle",
+    "ice_fisher",
+    "ticket_man"
+   ],
+   "boss": {
+    "id": "sentry",
+    "name": "The Sentry",
+    "hp": 340,
+    "power": 36,
+    "pauseMs": 450,
+    "skills": [
+     "basic_jab",
+     "basic_heavy",
+     "basic_kick"
+    ],
+    "look": "Ein Murmeltier mit Pfeife, sehr aufrecht",
+    "trick": "Ein lauter Zug holt es aus dem Schnee"
+   }
+  },
+  {
+   "id": "huts",
+   "name": "Huts",
+   "playstyle": "Aufwärmen: Schuhe aus, hinsetzen, Licht an.",
+   "palette": [
+    "#C89868",
+    "#F4D890",
+    "#A8C0E0",
+    "#34283C"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "cable_mitten",
+      "huts_boots"
+     ],
+     "text": "Schild für Schild"
+    }
+   ],
+   "area": {
+    "id": "three_huts",
+    "name": "Three Huts",
+    "look": "Eine kleine Hütte auf dem Grat, davor ein Fernrohr, unten viele Lichter."
+   },
+   "enemies": [
+    {
+     "id": "boot_rack",
+     "name": "Boot Rack",
+     "hp": 125,
+     "power": 18,
+     "pauseMs": 650,
+     "skills": [
+      "basic_blade",
+      "basic_guard"
+     ],
+     "look": "Ein Schuhregal auf eigenen Schuhen",
+     "trick": "Mit Schild: Geduld"
+    }
+   ],
+   "guests": [
+    "snow_globe",
+    "letterbox",
+    "frozen_sailor"
+   ],
+   "boss": {
+    "id": "big_letterbox",
+    "name": "Big Letterbox",
+    "hp": 340,
+    "power": 35,
+    "pauseMs": 450,
+    "skills": [
+     "basic_blade",
+     "basic_heavy",
+     "basic_guard"
+    ],
+    "look": "Ein sehr großer gelber Briefkasten mit Schneehaube vor einer Tür",
+    "trick": "Ohne eigene Regel"
    }
   }
  ],
@@ -19136,6 +19352,552 @@
      "follow": null,
      "impact": "Suppe, Toast und Kartoffel dampfen zugleich.",
      "icon": "A bowl of soup, toast and a potato."
+    }
+   ]
+  },
+  {
+   "id": "slope_axe",
+   "set": "slope",
+   "name": "Ice Axe",
+   "slot": "auto",
+   "text": "Knocks for 4, then hits for 16.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Ice Axe",
+     "chargeMs": 400,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 4
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein Eispickel klopft einmal an.",
+     "icon": "An ice axe knocking on ice."
+    },
+    {
+     "name": "Goes In",
+     "chargeMs": 950,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 16
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Der Pickel fährt tief ins Eis, Splitter fliegen.",
+     "icon": "An ice axe stuck deep in ice, shards flying."
+    }
+   ]
+  },
+  {
+   "id": "slope_barrel",
+   "set": "slope",
+   "name": "Little Barrel",
+   "slot": "heal",
+   "text": "Heal 23.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Little Barrel",
+     "chargeMs": 800,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 23
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 6,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 6."
+     },
+     "impact": "Ein Fässchen kippt, etwas Warmes dampft.",
+     "icon": "A small wooden barrel with steam."
+    }
+   ]
+  },
+  {
+   "id": "slope_shake",
+   "set": "slope",
+   "name": "Shake It Up",
+   "slot": "free",
+   "text": "Hit for 12 and slow the foe for 4 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Shake It Up",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 12
+      },
+      {
+       "do": "apply",
+       "status": "slow",
+       "amount": 4,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 6
+       }
+      ],
+      "text": "A hit does 6 more."
+     },
+     "impact": "Eine Schneekugel wird geschüttelt, alles wirbelt.",
+     "icon": "A snow globe full of whirling snow."
+    }
+   ]
+  },
+  {
+   "id": "slope_breath",
+   "set": "slope",
+   "name": "Held Breath",
+   "slot": "free",
+   "text": "Shield 20 and Regen for 3 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Held Breath",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 20,
+       "to": "self"
+      },
+      {
+       "do": "apply",
+       "status": "regen",
+       "amount": 3,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "gain_energy",
+        "amount": 1
+       }
+      ],
+      "text": "Any other skill gives 1 energy."
+     },
+     "impact": "Tief Luft holen, und um den Helden wird alles still.",
+     "icon": "Two puffed cheeks in cold blue air."
+    }
+   ]
+  },
+  {
+   "id": "cable_mitten",
+   "set": "cable",
+   "name": "Big Mitten",
+   "slot": "heal",
+   "text": "Heal 18 and gain Shield 9.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Big Mitten",
+     "chargeMs": 800,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 18
+      },
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 9,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 6
+       }
+      ],
+      "text": "Any other skill heals 6."
+     },
+     "impact": "Ein viel zu großer Fäustling legt sich um den Helden.",
+     "icon": "One small and one huge woollen mitten."
+    }
+   ]
+  },
+  {
+   "id": "cable_card",
+   "set": "cable",
+   "name": "Punched Card",
+   "slot": "free",
+   "text": "Interrupts and hits for 11.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Punched Card",
+     "chargeMs": 400,
+     "energy": -1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 11
+      },
+      {
+       "do": "interrupt"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 6
+       }
+      ],
+      "text": "A hit does 6 more."
+     },
+     "impact": "Ein Locher schnappt zu, kleine Kreise fliegen.",
+     "icon": "A punched ticket with round holes."
+    }
+   ]
+  },
+  {
+   "id": "cable_cabin",
+   "set": "cable",
+   "name": "Cabin Drop",
+   "slot": "free",
+   "text": "Hit for 33.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Cabin Drop",
+     "chargeMs": 1300,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 33
+      }
+     ],
+     "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "self",
+       "status": "shield",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "With Shield it does 8 more."
+     },
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 9
+       }
+      ],
+      "text": "A hit does 9 more."
+     },
+     "impact": "Eine Kabine saust am Seil herunter.",
+     "icon": "A wooden gondola cabin falling on its rope."
+    }
+   ]
+  },
+  {
+   "id": "cable_line",
+   "set": "cable",
+   "name": "Safety Line",
+   "slot": "free",
+   "text": "Shield 18.",
+   "passive": null,
+   "lasting": {
+    "trigger": "interval",
+    "seconds": 6,
+    "if": null,
+    "effects": [
+     {
+      "do": "apply",
+      "status": "shield",
+      "amount": 5,
+      "to": "self"
+     }
+    ],
+    "text": "You gain Shield 5 every 6 seconds."
+   },
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Safety Line",
+     "chargeMs": 700,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 18,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein Seil spannt sich um beide.",
+     "icon": "A rope tied around two hands."
+    }
+   ]
+  },
+  {
+   "id": "huts_stool",
+   "set": "huts",
+   "name": "Warm Stool",
+   "slot": "heal",
+   "text": "Heal 27.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 12,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Warm Stool",
+     "chargeMs": 900,
+     "energy": -3,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 27
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "regen",
+        "amount": 3,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Regen for 3 seconds."
+     },
+     "impact": "Ein Hocker am Ofen, jemand hat ihn vorgewärmt.",
+     "icon": "A wooden stool beside a glowing stove."
+    }
+   ]
+  },
+  {
+   "id": "huts_boots",
+   "set": "huts",
+   "name": "Boots Off",
+   "slot": "free",
+   "text": "Hit for 17.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 8,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Boots Off",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 17
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 7,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 7."
+     },
+     "impact": "Ein Stiefel fliegt im hohen Bogen vom Fuß.",
+     "icon": "A flying boot with a hole in it."
+    }
+   ]
+  },
+  {
+   "id": "huts_slide",
+   "set": "huts",
+   "name": "Small Slide",
+   "slot": "free",
+   "text": "Hit for 28 and slow the foe for 4 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Small Slide",
+     "chargeMs": 1300,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 28
+      },
+      {
+       "do": "apply",
+       "status": "slow",
+       "amount": 4,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "slow",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "A slowed foe takes 8 more."
+     },
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 7
+       }
+      ],
+      "text": "Any other skill heals 7."
+     },
+     "impact": "Eine Ladung Schnee rutscht vom Dach.",
+     "icon": "Snow sliding off a small roof."
+    }
+   ]
+  },
+  {
+   "id": "huts_light",
+   "set": "huts",
+   "name": "Light on Top",
+   "slot": "free",
+   "text": "Gain Haste for 5 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 12,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Light on Top",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "haste",
+       "amount": 5,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 6
+       }
+      ],
+      "text": "Any other skill heals 6."
+     },
+     "impact": "Weit oben geht ein kleines Fenster an.",
+     "icon": "A tiny lit window on a dark mountain."
     }
    ]
   }

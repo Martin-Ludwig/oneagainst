@@ -147,6 +147,18 @@ def cape(s):
         if p.get('vest'): q = [top + V(-(17 + 6 * fl) * t - 1.4 * np.sin(w - 4 * t + z * .2) * t - 1, -(19 - 7 * fl) * t ** 1.3 + 1.6 * np.sin(w - 5 * t) * t, z * (.6 + .6 * t) + 2) for t in (.86, .97)]; s.line(q[0], q[1], hexc('90ecd4'))
 
 
+def sashed(s):
+    """The cape, folded lengthwise and wound twice round her hips. It is tied behind on the side that one sees, held by its own button, and both ends swing."""
+    c, w, fl = s.c, s.p['wind'] * 2 * np.pi, s.p['flare']; b = s.b['waist'][0]; q = lambda a, y, k=1.: s.pel + V(-.6 + (b + 3.9 + .35 * (2 - y)) * k * np.cos(a), y - .9 * np.cos(a), (b + 3.7 + .35 * (2 - y)) * k * np.sin(a))
+    for y in (3.4, 1.2, -1.0): c.tube([q(a, y) for a in np.linspace(0, 6.283, 29)], [1.75], 'scarf', new=y > 3)
+    for y in (2.3, .1): [s.line(q(a, y, 1.12), q(a + .16, y, 1.12), hexc('8c1a34')) for a in np.arange(.1, 2.5, .16)]
+    k = q(2.2, 1.0, 1.14)
+    for ln, dr, z, ph, r in ((21, -11, 2, 0, [2.2, 3.4, 4.2, 4.4, 3.8]), (13, -16, 5, 1.7, [2.0, 3.0, 3.8, 3.8, 3.2])):
+        P = [k + V(-(ln + 5 * fl) * t - np.sin(w - 4 * t) * t, (dr + 5 * fl) * t ** 1.2 + 1.8 * np.sin(ph + w - 4.6 * t) * t, z * t) for t in np.linspace(0, 1, 10)]; [v.__setitem__(1, max(v[1], -5.5)) for v in P]; c.tube(P, r, 'scarf'); d = P[-1] - P[-3]; d = d / np.linalg.norm(d); u = np.cross(d, (0, 0, 1.)); u = u / np.linalg.norm(u); [s.line(P[-2] + u * v + V(0, 0, 4), P[-2] + u * (v + .8) + V(0, 0, 4), hexc('90ecd4')) for v in np.arange(-3.4, 3.2, 1.6)]
+    for y in (3.8, -1.6): c.blob(k + V(-2.4, y, 1), (2.9, 2.2, 1.9), 'scarf')
+    c.blob(k + V(0, .6, 1.6), 2.3, 'scarf'); c.blob(k + V(.4, .8, 3.4), 1.5, 'trim')
+
+
 def slated(s):
     """A strip of the cloth that wiped the blackboard, tied round her front boot. There is still half a word on it, and it is spelled right."""
     c, p, b = s.c, s.p, s.b; f, F = V(*p['footR']) * (b['stance'], b['leg'] / 9, 1), rot('z', p['toeR']); hip = s.pel + V(0, -.5, b['hip']); knee, ankle = ik(hip, f + F @ V(-.8, 3.6, 0), b['leg'], b['leg'], (1, .15, .12))
@@ -215,7 +227,7 @@ def furred(s, left):
 
 def dress(s):
     c, p = s.c, s.p; worn = p.get('worn')
-    if not p.get('plain') and not p.get('napkin'): cape(s)
+    if not p.get('plain') and not p.get('napkin') and not p.get('sash'): cape(s)
     child = p.get('child'); hold = lid if child else shield
     if worn: hold(s, s.at((-6.8, 5.4 if child else 7.4, .5)), 8, back=True)
     if child: s.shorts('pants', 'skin', 'sock', 'boot')
@@ -239,6 +251,7 @@ def dress(s):
     if p.get('robe'): robe(s)
     elif p.get('vest'): c.poly([s.at(v) for v in ((w + .4, 7, .8), (w + 1.1, 12.8, 3), (w + 1.1, 12.8, -3), (w + .4, 7, -.8))], 'shirt', normal=(.5, .4, .6)); c.tube([s.at((-3.6, 13.4, 5)), s.at((-6.6, 12, 0)), s.at((-3.6, 13.4, -5))], [2.2], 'vest'); c.blob(s.at((-3.4, 8, 1.4)), (4.6, 6.6, 6.4), 'vest', R=s.Tw); pockets(s); p.get('cave') and rustling(s); p.get('hills') and wallpaper(s)
     if p.get('molted'): molted(s)
+    if p.get('sash'): sashed(s)
     left = s.arm(-1, 'terry', 'skin', 'skin', 'collar', roll=.44, wrap=.5) if p.get('robe') else s.arm(-1, 'suit' if court else 'shirt', 'skin', 'skin', 'shirt' if court else None, roll=.86 if court else .2, wrap=.3)
     if court:                                                       # shoulders of somebody else
         for i in (-1, 1): c.hull(s.sh[i] + s.Tw @ V(0, 1.6, 1.2 * i), slab(4.6, 2.6, 5.4, 1.6), 'suit', R=s.Tw)
@@ -255,7 +268,7 @@ def dress(s):
     q, d = machine_arm(s); p.get('parcelled') and parcelled(s); s.off = s.tip = s.fist; s.hilt = q(4)
     if p.get('snow'): furred(s, left)
     if p.get('napkin'): c.tube([s.neck + s.T @ V(-.2 + 5.8 * np.cos(a), -1.2, 6.2 * np.sin(a)) for a in np.linspace(0, 6.283, 17)], [1.5], 'shirt')
-    elif not p.get('plain'): c.blob(s.neck + s.T @ V(-.4, -1.0, 0), (6.6, 2.8, 7.2), 'scarf', R=s.T); p.get('molted') or c.blob(s.neck + s.T @ V(5.4, -1.6, 2.2), 1.9, 'trim')
+    elif not p.get('plain') and not p.get('sash'): c.blob(s.neck + s.T @ V(-.4, -1.0, 0), (6.6, 2.8, 7.2), 'scarf', R=s.T); p.get('molted') or c.blob(s.neck + s.T @ V(5.4, -1.6, 2.2), 1.9, 'trim')
     h = s.skull(); Hd = s.Hd; w = np.sin(p['wind'] * 2 * np.pi)
     if p.get('wet'):                                                # it has been to the sea: everything hangs, and it drips
         for z in (-1.6, 1.4): c.tube([h((-7, 6, z)), h((-11.4, 6.4, z)), h((-13.6, -1, z)), h((-13, -9 - w * .4, z * .6)), h((-14, -15 + z, z * .4))], [3, 3.4, 3, 2.2, .5], 'hair', new=z < 0)
@@ -302,6 +315,10 @@ def draw_feather(p, **kw): return draw_slate(p, feathered=True, **kw)
 # On the mountain. With the knot her cape is drawn together to one side, where his cloth begins.
 PEAK = SEWN | {'fleece': (R('8c7480', 'bca49c', 'e4d4bc', 'fcf4dc', 'ffffff'), 0, .12), 'mitt': (R('5c380c', '98641c', 'd09830', 'f0c860', 'fff0b0'), .1, .08)}
 def draw_snow(p, **kw): return rig.render(p | dict(vest=True, parcelled=True, band=True, slated=True, feathered=True, snow=True) | kw, BUILD, PEAK, dress)
+def draw_nest(p, **kw): return rig.render(p | dict(vest=True, parcelled=True, band=True, slated=True, feathered=True) | kw, BUILD, SEWN, dress)
+def draw_sash(p, **kw): return draw_nest(p, sash=True, **kw)      # for a town that looks at one's clothes
+CLOAK = SEWN | {'vest': (R('0c0e20', '181c38', '2a3054', '444c78', '747ca4'), .12, .05), 'terry': (R('0c0e20', '181c38', '2a3054', '444c78', '747ca4'), .12, .05), 'collar': (R('241438', '3c2458', '5c3c80', '8460a8'), .1, .05)}
+def draw_cloak(p, **kw): return rig.render(p | dict(vest=True, band=True, feathered=True, sash=True, dark=True) | kw, BUILD, CLOAK, dress)      # for one night in the Cabinet
 def draw_house(p): return rig.render(p | dict(vest=True, cave=True, hills=True, parcelled=True, slippers=True), BUILD, HOUSE | (DAMP if p.get('wet') else {}), dress)      # she only wanted to see the sea
 # For Yesterday: the arm and the mask are cardboard and string, and the chain is made of paper.
 CHILD = BUILD | dict(leg=6.6, thigh=3.5, shin=3.0, hip=2.8, foot=1.05, torso=10.4, waist=(4.1, 4.1), chest=(4.6, 4.8), sho=5.4, sho_y=8.6, arm=6.4, upper=2.7, fore=2.4, fist=2.6, stance=.84, lean=1, head_x=1.0, head_y=8.2, size=.84)

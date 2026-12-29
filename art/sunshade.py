@@ -27,4 +27,4 @@ def draw(p):
     return f.finish(MATS, near, g(23, 0, 0), far, ember=GLOW)
 
 
-def frames(): return moves(REST, reach=26, top=44, low=14, step=10, jump=9, heavy=.8)
+def frames(): return moves(REST, reach=26, top=44, low=14, step=10, jump=9, heavy=.8) | {'wave': [REST | dict(handN=(26, 40, 16), aimN=-74. + 60 * (i % 2), mouth=.5) for i in range(4)]}   # wave: whoever leaves it in peace gets a goodbye

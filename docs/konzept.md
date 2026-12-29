@@ -556,6 +556,8 @@ Ein Akt liegt in einer Datei und meldet sich an einer Stelle an. Der Ablauf und 
 - **Daten** (`core/act.go`): `Act` hält die Welt oder den Rückweg in eine alte, Gebiete, Szenen, Bitten, Edelsteine, Nächte und Texte. `core/acts.go` zählt die Akte auf. Ab dem sechzehnten Akt, die älteren liegen noch verteilt in `core/content.go`.
 - **Regeln** (`core/trick.go`): Ein `Trick` ist die Regel eines Bosses oder eines Ortes. Er erfährt von jedem Treffer beider Seiten und kann Tempo, Kraft und Schaden ändern, den Gegner anhalten, seinen Balken leeren und zählen (`Profile.Counts`). Der Kampf selbst kennt keinen einzelnen Boss mehr.
 - **Aussehen** (`act.go`): `actLook` für Orte und Figuren, `show` für das, was eine Regel zeigt. `TestEveryTrickHasADisplay` meldet fehlende.
+- **Karten** ändern sich in Schritten (`actLook.steps`): Gebiete der Welt selbst zählen bis zu ihrem Ende, dann gilt `_1`, und spätere Akte dürfen darauf noch etwas ändern.
+- **Der Knoten** (`core/knot.go`, `knot.go`) ist eine Regel, die ab dem vierundzwanzigsten Akt in mehreren Akten gilt. Sie kommt über `Area.Also` an jedes Gebiet.
 - **Bilder** (`art/acts.py`): Jede Datei `art/act_<name>.py` wird von allen Skripten gefunden.
 - **Alles ansehen** (`core/probe.go`, `probe_js.go`, nur mit `PROBE=1 web/build.sh`): stellt jeden Kampf, jede Szene und jede Karte eines Akts nach, ohne dorthin zu spielen.
 - **Schlüssel** (`core/testdata/keys.txt`): alles, was ein Spielstand kennt. Ein Schlüssel, der dort steht, darf nie verschwinden.

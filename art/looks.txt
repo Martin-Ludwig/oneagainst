@@ -13,8 +13,10 @@ suitcases        the luggage stands at the edges
 takeoff          Tau looks where they fly
 table_cloakroom  the two look at what hangs on the hangers
 table_no_end     the two look into the long hall
+hats_the_list    Tau and Riva read the list on the wall
 
 # figures from before this check, looked at in the game: a weapon passes an eye for a moment, or the eye lies deep
+doorbox          both eyes are free, only their edge lies behind the lid and the letters
 bolster          slash, stab
 cardshark        the eye lies below the brow
 cuckoo           the eye lies below the roof
