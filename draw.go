@@ -13,6 +13,7 @@ import (
 func draw(g *core.Game, view *scene, h *hud) {
 	h.keys = g.Keys
 	view.dress(&g.Profile, young(g))
+	view.part(apart(g))
 	switch s := g.Screen.(type) {
 	case *core.Guide, *core.Roam, *core.Rush, *core.Arena:
 	case *core.Menu:
