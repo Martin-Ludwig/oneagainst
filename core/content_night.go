@@ -20,7 +20,7 @@ const (
 
 	upgradeGold  = 1000
 	upgradeScrap = 4
-	upgradeRaw   = 3 // shards of the area of the skill
+	upgradeRaw   = 1 // shards of the area of the skill, most have one or two left from there
 
 	TextUpgrade   = "Upgrade"
 	TextUpgraded  = "Upgraded"

@@ -556,7 +556,7 @@ Ab dem zwanzigsten Akt gibt es an der Ausrüstung den Knopf „Mould“: Was ein
 
 ## Skillverbesserungen
 
-Ein verbesserter Skill kann etwas Neues, statt höhere Zahlen zu haben. Bisher gibt es zwei: Kick hat zwei Ladungen, Breather gibt auch Regen. Der Smith macht sie, sobald der zweiundzwanzigste Akt fertig ist, vorher zeigt nichts darauf. In seiner Skillliste steht der Knopf „Upgrade“, davor stehen beide Fassungen nebeneinander. Preis je Skill: 1000 Gold, 4 Scrap, 3 Splitter des Gebiets, aus dem der Skill kommt. Es gilt für immer, eine kleine Niete am Bild zeigt es.
+Ein verbesserter Skill kann etwas Neues, statt höhere Zahlen zu haben. Bisher gibt es zwei: Kick hat zwei Ladungen, Breather gibt auch Regen. Der Smith macht sie, sobald der zweiundzwanzigste Akt fertig ist, vorher zeigt nichts darauf. In seiner Skillliste steht der Knopf „Upgrade“, davor stehen beide Fassungen nebeneinander. Preis je Skill: 1000 Gold, 4 Scrap, 1 Splitter des Gebiets, aus dem der Skill kommt. Es gilt für immer, eine kleine Niete am Bild zeigt es.
 
 - **Daten:** das optionale Feld `upgrade` am Skill (`text`, `cooldown`, `charges`, `effects`), geprüft von `validate.py` und vom Lader. Nur Skills mit einer Stufe, nie der Grundangriff.
 - **Ladungen** füllen sich nacheinander, auch zwischen den Kämpfen, und alles, was Abklingzeiten verkürzt, wirkt auf sie. Ist der Gegner nicht zu unterbrechen, behält Kick seine Ladung, und am Knopf steht, warum.
