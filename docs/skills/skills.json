@@ -1160,6 +1160,15 @@
    "supplies": 9,
    "newVocabulary": [],
    "why": "Nur Daten."
+  },
+  {
+   "step": 59,
+   "set": "tallorder",
+   "rank": 0,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Nur Daten."
   }
  ],
  "sets": [
@@ -5801,6 +5810,77 @@
     ],
     "look": "Ein altes Walross vor zwei Tassen, neben ihm ein leerer Stuhl",
     "trick": "Neben ihn zielen, nie auf den Stuhl"
+   }
+  },
+  {
+   "id": "tallorder",
+   "name": "Tall Order",
+   "playstyle": "Butter dran, schieben, und der Daumen drückt mit.",
+   "palette": [
+    "#F0D070",
+    "#D8A878",
+    "#88B078",
+    "#403040"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "tallorder_wave",
+      "carfour_rack"
+     ],
+     "text": "Erst winken, dann fällt der Koffer"
+    }
+   ],
+   "area": {
+    "id": "tall_order",
+    "name": "Tall Order",
+    "look": "Ein Dorf in der Armbeuge eines Riesen, die Straße läuft den Ärmel hinauf."
+   },
+   "enemies": [
+    {
+     "id": "shoehorn",
+     "name": "Shoehorn",
+     "hp": 125,
+     "power": 16,
+     "pauseMs": 550,
+     "skills": [
+      "basic_blade",
+      "basic_kick"
+     ],
+     "look": "Ein langer Schuhlöffel, der alles irgendwo hineinschieben will",
+     "trick": "Schnell: immer weiter angreifen"
+    },
+    {
+     "id": "doorstep",
+     "name": "Doorstep",
+     "hp": 125,
+     "power": 16,
+     "pauseMs": 650,
+     "skills": [
+      "basic_jab",
+      "basic_guard"
+     ],
+     "look": "Eine Türschwelle mit Fußmatte als Schnurrbart",
+     "trick": "Mit Schild: Geduld"
+    }
+   ],
+   "guests": [
+    "ape",
+    "gnome"
+   ],
+   "boss": {
+    "id": "little",
+    "name": "Little",
+    "hp": 340,
+    "power": 35,
+    "pauseMs": 450,
+    "skills": [
+     "basic_jab",
+     "basic_heavy",
+     "basic_kick"
+    ],
+    "look": "Eine riesige freundliche Hand, dahinter zwei Augen wie Monde",
+    "trick": "Beim Winken laut werden"
    }
   }
  ],
@@ -21151,6 +21231,277 @@
      },
      "impact": "Ein Nebelhorn, das man im Bauch spürt.",
      "icon": "A large brass foghorn."
+    }
+   ]
+  },
+  {
+   "id": "tallorder_paddle",
+   "set": "tallorder",
+   "name": "Bread Paddle",
+   "slot": "auto",
+   "text": "Hits for 8, then for 15.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Bread Paddle",
+     "chargeMs": 600,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 8
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein Brotschieber klatscht flach auf.",
+     "icon": "A long wooden bread paddle."
+    },
+    {
+     "name": "Turn Over",
+     "chargeMs": 900,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 15
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Er dreht sich um und trifft noch einmal.",
+     "icon": "A bread paddle flipping a loaf."
+    }
+   ]
+  },
+  {
+   "id": "tallorder_butter",
+   "set": "tallorder",
+   "name": "Butter Bread",
+   "slot": "heal",
+   "text": "Heal 25.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 12,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Butter Bread",
+     "chargeMs": 900,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 25
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "haste",
+        "amount": 2,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Haste for 2 seconds."
+     },
+     "impact": "Ein dickes Butterbrot, und alles ist halb so schlimm.",
+     "icon": "A thick slice of bread with butter."
+    }
+   ]
+  },
+  {
+   "id": "tallorder_push",
+   "set": "tallorder",
+   "name": "All Together",
+   "slot": "free",
+   "text": "Hit for 16.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 8,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "All Together",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 16
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 7,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 7."
+     },
+     "impact": "Ein ganzes Dorf schiebt gleichzeitig.",
+     "icon": "Many small hands pushing."
+    }
+   ]
+  },
+  {
+   "id": "tallorder_door",
+   "set": "tallorder",
+   "name": "Held Door",
+   "slot": "free",
+   "text": "Shield 22.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Held Door",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 22,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "gain_energy",
+        "amount": 1
+       }
+      ],
+      "text": "Any other skill gives 1 energy."
+     },
+     "impact": "Jemand hält eine schwere Tür auf und steht dahinter.",
+     "icon": "An open door held by a doorstep."
+    }
+   ]
+  },
+  {
+   "id": "tallorder_wave",
+   "set": "tallorder",
+   "name": "Friendly Wave",
+   "slot": "free",
+   "text": "Slow the foe for 6 seconds and gain Regen for 3 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 12,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Friendly Wave",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "slow",
+       "amount": 6,
+       "to": "foe"
+      },
+      {
+       "do": "apply",
+       "status": "regen",
+       "amount": 3,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 7
+       }
+      ],
+      "text": "A hit does 7 more."
+     },
+     "impact": "Eine riesige Hand winkt, und alles wackelt.",
+     "icon": "A huge waving hand and flying hats."
+    }
+   ]
+  },
+  {
+   "id": "tallorder_thumb",
+   "set": "tallorder",
+   "name": "Big Thumb",
+   "slot": "free",
+   "text": "Hit for 35.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Big Thumb",
+     "chargeMs": 1500,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 35
+      }
+     ],
+     "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "slow",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 9,
+        "to": "self"
+       }
+      ],
+      "text": "On a slowed foe it gives Shield 9 as well."
+     },
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 7
+       }
+      ],
+      "text": "Any other skill heals 7."
+     },
+     "impact": "Ein Daumen, so groß wie ein Haus, drückt vorsichtig.",
+     "icon": "A giant thumb pressing down."
     }
    ]
   }
