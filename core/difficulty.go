@@ -85,12 +85,14 @@ func (r *Run) teachParry() {
 	r.say(textParry)
 }
 
-// consoles reminds a player who loses again and again on Normal that there is Easy.
-func (g *Game) consoles() {
+// console is the tip after a lost trip. Whoever loses again and again on Normal hears in its
+// place that there is Easy.
+func (g *Game) console() Advice {
 	if g.Profile.Difficulty == Normal && g.lost >= tooManyLost {
 		g.lost = 0
-		g.tell(textEasier)
+		return Advice{"gear", textEasier}
 	}
+	return g.advise()
 }
 
 // askDifficulty lets the player choose, before anything else is told, and goes on with then.
