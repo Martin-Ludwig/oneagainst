@@ -51,8 +51,7 @@ var callsOf = [...]string{
 	"Admiral Puddle: My crew does not like the soup.",
 }
 
-// disagreements are what every press of the last button says. In the fifth one Riva turns
-// her head after the line, without a word.
+// disagreements are what every press of the last button says.
 var disagreements = [...][]string{
 	{"Tau: You're wrong about this.", "Agreeable: You are", "Tau: And I'm still here."},
 	{"Tau: The bathrobe was much too small."},
@@ -194,7 +193,7 @@ var tableNights = map[string][]Night{
 
 // tableTale holds nothing up.
 var tableTale = Tale{
-	{"wrong_door", "Usher", "Could you go in through the wrong door for me, just once? I'd like to see what happens.", beatFoes(20, "concord"), Reward{Gold: 660, Supplies: 6},
+	{"wrong_door", "Usher", "Could you go in through the wrong door, just once? I'd like to see what happens.", beatFoes(20, "concord"), Reward{Gold: 660, Supplies: 6},
 		[]string{"Usher: I've shown two hundred people to their seats, and I haven't got one myself."},
 		[]string{"Usher: You really did it, and the hall is still standing."}},
 	{"lost_yawn", "Madame Hush", "Please make some noise, dear. I am so well rested that I cannot sleep.", landCostly(40, "table"), Reward{Gold: 680, Supplies: 6},
