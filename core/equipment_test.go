@@ -211,7 +211,8 @@ func TestEquipmentWithAGamepad(t *testing.T) {
 		t.Fatalf("screen %T, want the skills for the amulet", g.Screen)
 	}
 	g.Update(Input{Back: true}, 0)
-	tap(t, g, textAddGem)
+	g.showSmith(2, g.showTown)
+	tap(t, g, TextAddGem)
 	if w, ok := g.Screen.(*GemList); !ok || w.Slot != 2 {
 		t.Fatalf("screen %T, want the gem of the amulet", g.Screen)
 	}
