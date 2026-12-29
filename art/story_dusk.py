@@ -212,7 +212,7 @@ def coat():
     s = quay(sky(.4), 300, 236); r = np.random.default_rng(8)
     for _ in range(46):                                                                         # the wind
         x, y, w = int(r.uniform(0, 640)) // 4 * 4, int(r.uniform(20, 380)) // 4 * 4, int(r.uniform(20, 90)); s.a[y:y + 4 if r.random() < .3 else y + 2, x:x + w] = s.a[y:y + 4 if r.random() < .3 else y + 2, x:x + w][:1] * .55 + .42
-    big(s, tau(hero.frames()['rest'][2] | dict(bare=True)), 232, 392, 4); big(s, riva('away'), 470, 392, 4); dark(s, 356, 398, .12); return s
+    big(s, tau(hero.frames()['rest'][2] | dict(bare=True)), 232, 392, 4); big(s, riva('away'), 470, 392, 4, True); dark(s, 356, 398, .12); return s
 
 
 def daybreak():

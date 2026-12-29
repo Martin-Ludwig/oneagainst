@@ -191,7 +191,13 @@ def release(what, kind=''):
     sh = lambda c: subprocess.run(c, shell=True, cwd=ROOT, text=True, capture_output=True)
     if sh('git status --porcelain').stdout.strip(): sys.exit('commit first')
     sh('git fetch origin dev main --tags')
-    if sh('git merge --no-edit origin/dev').returncode: sh('git merge --abort'); sys.exit('origin/dev does not merge by itself, look at the conflict')
+    def join():
+        """Merges origin/dev. Two releases at once always collide in the version, which is raised below anyway."""
+        if not sh('git merge --no-edit origin/dev').returncode: return True
+        if sh('git diff --name-only --diff-filter=U').stdout.split() == ['core/VERSION']:
+            sh('git checkout --theirs core/VERSION && git add core/VERSION && git commit --no-edit'); return True
+        sh('git merge --abort'); return False
+    if not join(): sys.exit('origin/dev does not merge by itself, look at the conflict')
     tags = [tuple(map(int, t[1:].split('.'))) for t in sh('git tag').stdout.split() if re.fullmatch(r'v\d+\.\d+\.\d+', t)]
     v = after(max(tags))
     open(f'{ROOT}/core/VERSION', 'w').write(v + '\n')
@@ -202,9 +208,10 @@ def release(what, kind=''):
     for _ in range(4):  # others push while the long check runs
         if not sh('git push origin HEAD:dev').returncode: break
         sh('git fetch origin dev main --tags')
-        if sh('git merge --no-edit origin/dev').returncode: sh('git merge --abort'); sys.exit('origin/dev has moved and does not merge by itself. Solve it, check fast, and push: only what is new needs a look')
-        if f'v{v}' in sh('git tag').stdout:
-            v = after(tuple(map(int, v.split('.'))))
+        if not join(): sys.exit('origin/dev has moved and does not merge by itself. Solve it, check fast, and push: only what is new needs a look')
+        now = open(f'{ROOT}/core/VERSION').read().strip()
+        if f'v{v}' in sh('git tag').stdout or now != v:
+            v = after(max(tuple(map(int, t.split('.'))) for t in (v, now)))
             open(f'{ROOT}/core/VERSION', 'w').write(v + '\n')
             sh(f"git commit -qam '{what}, {v}' -m '{trailer}'")
         print('origin/dev has moved, checking again')

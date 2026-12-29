@@ -232,7 +232,7 @@ def bag(s, x, y):
 
 def stove():
     """The hearth burns, and nobody is cooking."""
-    s = galley(); stand(s, part('hearth'), 312, 396, 3); s.glow(318, 330, 380, 280, 'ff9848', .45); big(s, riva('away'), 470, 392, 3); big(s, tau(draw=hero.draw_brush), 120, 392, 3); bag(s, 580, 400); dark(s, 358, 400, .14); return s
+    s = galley(); stand(s, part('hearth'), 312, 396, 3); s.glow(318, 330, 380, 280, 'ff9848', .45); big(s, riva('away'), 470, 392, 3, True); big(s, tau(draw=hero.draw_brush), 120, 392, 3); bag(s, 580, 400); dark(s, 358, 400, .14); return s
 
 
 def mended():
