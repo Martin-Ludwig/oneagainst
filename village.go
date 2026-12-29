@@ -69,6 +69,7 @@ func (h *hud) village(g *core.Game, v *core.Village, view *scene) {
 		h.paragraph(v.Line, 320, 66, 2, 0.5, 600, ivory)
 	}
 	done := g.Profile.QuestsDone()
+	fits := g.Profile.RoomForGem() >= 0
 	for i, note := range [...]string{"Supplies and material", "Help people", "Better equipment"} {
 		b := v.Buttons[i]
 		x, w := float32(b.Area.X)+2, float32(b.Area.W)-4
@@ -85,12 +86,16 @@ func (h *hud) village(g *core.Game, v *core.Village, view *scene) {
 		if usual && done > 0 {
 			note = fmt.Sprintf("%d done", done)
 		}
+		gem := i == 2 && fits
+		if gem {
+			note, small = core.TextGemFits, gold
+		}
 		y := float32(428)
 		for _, line := range lines(note, 2, w-20) {
 			h.write(line, mid, y, 2, 0.5, 0, small)
 			y += 20
 		}
-		if usual && done > 0 {
+		if usual && done > 0 || gem {
 			h.ready(x+w-12, 376)
 		}
 	}
