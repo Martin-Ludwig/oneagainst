@@ -180,7 +180,7 @@ var depotAreas = []Area{
 		{"paper", Goal{"Tear off 10 layers of paper", func(r *Run) bool { return r.Hero.Deeds.Torn >= 10 }, noStatus}},
 		{"sold", Goal{"Have the Baron sell 2 big moves", func(r *Run) bool { return r.Ring != nil && r.Ring.Sold >= 2 }, noStatus}},
 		{"time", winWithin(65 * time.Second)},
-		{"healthy", winHealthy(75)},
+		{"healthy", winHealthy(70)},
 	}},
 	{Set: setByID("mail"), After: "parcel", Quest: "refund", Supplies: 9, Stages: 10, Gold: 28, Guests: []EnemyKind{
 		kindOf("freight", "rolling_ladder"), kindOf("shadow", "soot_owl").strong(33), kindOf("shadow", "lamplighter").strong(33),
@@ -203,7 +203,7 @@ var depotAreas = []Area{
 		{"herd", Goal{"Win before the herd gets you", func(r *Run) bool { return r.won() && r.Hero.Deeds.Trampled == 0 }, noStatus}},
 		{"perfects", perfectsInARow(9)},
 		{"stops", stopBigMoves(3)},
-		{"noheal", winWithoutHealing()},
+		{"noheal", winWithHeals(3)},
 	}},
 	{Set: setByID("freight"), After: "mail", Quest: "awake", Search: true, Supplies: 9, Stages: 12, Gold: 29, Guests: []EnemyKind{
 		kindOf("parcel", "crate"), kindOf("storm", "deckhand").strong(33), kindOf("frost", "frozen_sailor").strong(33),
@@ -254,7 +254,7 @@ var lowestDrawer = Area{
 		{"empty", Goal{"Empty all three drawers", func(r *Run) bool { return r.Area.Rescue && r.Enemy.freed >= 3 }, noStatus}},
 		{"time", winWithin(30 * time.Second)},
 		{"healthy", winHealthy(60)},
-		{"noheal", winWithoutHealing()},
+		{"noheal", winWithHeals(1)},
 	},
 }
 

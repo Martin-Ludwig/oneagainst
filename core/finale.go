@@ -21,9 +21,9 @@ var firstLight = Area{
 	Challenges: []Challenge{
 		{bossKey, Goal{"Beat " + magpie.Name, (*Run).won, noStatus}},
 		{"perfects", perfectsInARow(7)},
-		{"noheal", winWithoutHealing()},
-		{"time", winWithin(22 * time.Second)},
-		{"healthy", winHealthy(45)},
+		{"noheal", winWithHeals(1)},
+		{"time", winWithin(20 * time.Second)},
+		{"healthy", winHealthy(70)},
 	},
 }
 
@@ -111,7 +111,7 @@ var goodNight = Area{
 		{bossKey, Goal{"Put " + hush.Name + " to sleep", (*Run).won, noStatus}},
 		{"hall", wakeAll()},
 		{"almost", Goal{"Win without an Almost", func(r *Run) bool { return r.won() && r.Hall != nil && r.Hall.Almost == 0 }, noStatus}},
-		{"noheal", winWithoutHealing()},
+		{"noheal", winWithHeals(1)},
 		{"time", winWithin(20 * time.Second)},
 	},
 }
@@ -132,7 +132,7 @@ var bathTime = Area{
 		{bossKey, Goal{"Beat " + puddle.Name, (*Run).won, noStatus}},
 		{"buckets", Goal{fmt.Sprintf("Fill all %d buckets in 12 seconds", TubBuckets), func(r *Run) bool { return r.Buckets() == TubBuckets && r.Time <= 12*time.Second }, noStatus}},
 		{"water", stopBoss(2, "Interrupt High Water twice")},
-		{"noheal", winWithoutHealing()},
+		{"noheal", winWithHeals(1)},
 		{"time", winWithin(20 * time.Second)},
 	},
 }

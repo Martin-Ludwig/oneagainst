@@ -88,6 +88,7 @@ type Run struct {
 	walked  int      // points for the quests, see Road.points
 
 	// For the challenges and achievements.
+	taught    bool           // how to parry
 	flawless  int            // fights won without losing HP
 	hurt      int            // HP lost before this fight
 	perfects  int            // already counted

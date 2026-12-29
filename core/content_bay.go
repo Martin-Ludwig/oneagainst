@@ -110,7 +110,7 @@ var bayAreas = []Area{
 			{"boss", Goal{"Beat the Painter", (*Run).won, noStatus}},
 			{"dry", rubPaint(4, "Painter")},
 			{"perfects", perfectsInARow(8)},
-			{"healthy", winHealthy(90)},
+			{"healthy", winHealthy(70)},
 			{"time", winWithin(65 * time.Second)},
 		}},
 	{Set: setByID("paint"), After: "shore", Quest: "ripples", Forks: bayForks("Dry", "Wet", "Emil: Fresh paint sticks to every parcel.", 3, 7, 8),
@@ -165,7 +165,7 @@ var twoSkies = Area{
 	Challenges: []Challenge{
 		{bossKey, Goal{"Calm Old Blue down", (*Run).won, noStatus}},
 		{"waves", catchWaves(3, "Old Blue")},
-		{"noheal", winWithoutHealing()},
+		{"noheal", winWithHeals(1)},
 		{"healthy", perfectsInARow(5)}, // the key is older than the goal
 		{"time", winWithin(24 * time.Second)},
 	},

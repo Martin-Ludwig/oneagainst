@@ -134,7 +134,7 @@ var yardAreas = []Area{
 			{"ring", counted(ringKey, 3, "Make Old Clinker ring 3 times")},
 			{"drifted", onlyRoad("Always take the Long Way")},
 			{"perfects", perfectsInARow(9)},
-			{"healthy", winHealthy(90)},
+			{"healthy", winHealthy(70)},
 		}},
 	{Set: setByID("pattern"), After: "slag", Trick: newTracing,
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Stairs", "Ladder"}, Line: "Riva: That ladder's missing half its rungs. I like it."},
@@ -150,7 +150,7 @@ var yardAreas = []Area{
 		}, Challenges: []Challenge{
 			{bossKey, beatBoss("The Blueprint")},
 			{"follow", counted(followedKey, 20, "Use up 20 follow-ups")},
-			{"noheal", winWithoutHealing()},
+			{"noheal", winWithHeals(3)},
 			{"perfects", perfectsInARow(9)},
 			{"time", winWithin(65 * time.Second)},
 		}},
@@ -170,7 +170,7 @@ var yardAreas = []Area{
 			{"light", counted(inLightKey, 8, "Land 8 costly hits in the light")},
 			{"drifted", onlyRoad("Always take the Left Side")},
 			{"perfects", perfectsInARow(11)},
-			{"healthy", winHealthy(90)},
+			{"healthy", winHealthy(70)},
 		}},
 }
 
@@ -196,7 +196,7 @@ var bigFurnace = Area{
 	Challenges: []Challenge{
 		{bossKey, beatBoss("Foundry Mother")},
 		{"song", counted(inTimeKey, 1, "Finish the song before the ladle is full")},
-		{"noheal", winWithoutHealing()},
+		{"noheal", winWithHeals(1)},
 		{"time", winWithin(36 * time.Second)},
 	},
 }

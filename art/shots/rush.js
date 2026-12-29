@@ -3,7 +3,10 @@
 const acts = ['basic/boss', 'fire/boss', 'wild/boss', 'ritual/boss', 'clockwork/boss', 'neon/boss', 'dawn/boss'];
 const seen = ['prologue/2', 'ending', 'fist', 'mask', 'duo', 'nudge', 'acres', ...['basic', 'fire', 'wild', 'ritual', 'clockwork', 'neon', 'dawn'].map(a => 'words/' + a)];
 module.exports = async ({page, shot, tap, wait, save}) => {
-  const game = (more) => save({rank: 6, supplies: 5, gold: 900, autoAttack: true, seen, challenges: acts, ...more});
+  const game = async (more) => {
+    await save({rank: 6, supplies: 5, gold: 900, difficulty: 'normal', seen: [...seen, 'parry'], challenges: acts, ...more});
+    for (let i = 0; i < 6; i++) { await tap(570, 30); await wait(450); } // what this game has not told yet
+  };
   const trophies = async () => { await tap(460, 324); await wait(900); await tap(416, 436); await wait(500); };
   await game({});
   await trophies();

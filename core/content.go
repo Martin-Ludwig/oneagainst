@@ -424,7 +424,7 @@ var Gems = []Gem{
 // strengths are what the difficulties give the foes.
 var strengths = map[string]strength{
 	Easy:   {heavy: 30, heavyAtFirst: 30, power: 5, step: 1, later: 1, finale: 25},
-	Normal: {heavy: 270, heavyAtFirst: 190, power: 22, step: 14, later: 2, finale: 70},
+	Normal: {heavy: 230, heavyAtFirst: 160, power: 16, step: 8, later: 2, finale: 60},
 }
 
 // laterAfter is the last area, counted from 0, before the foes start to keep up with what
@@ -440,6 +440,8 @@ const (
 	heroPace  = 50  // of all that loads, cools down or runs out
 	heroMight = 200 // of damage, healing and Shield
 
+	healRests = 60 // percent of the cooldown that a healing skill keeps
+
 	moveCounts = 2 // what a move of the hero is worth for rules that wait for many
 )
 
@@ -449,6 +451,7 @@ const (
 	chainWindow   = 2500 * time.Millisecond
 
 	parriedShare  = 50                     // percent of a parried move
+	parryHeals    = 8                      // HP for whoever parries, so that every build has some defense
 	steadyTime    = 4 * time.Second        // nobody is interrupted twice within it
 	instantCharge = 600 * time.Millisecond // enemies show their instant skills first
 	lowHP         = 30                     // percent, for passives that wait for it
@@ -554,7 +557,7 @@ type guideText struct{ Key, Name, Text string }
 var guideFights = []guideText{
 	{"ring", "Ring", "It fills while your move loads, and the move lands when it is full."},
 	{Key: termEarly},
-	{"parry", "Parry", "A perfect finish while the foe loads a big move takes most of its damage away."},
+	{"parry", "Parry", "A perfect finish while the foe loads a big move takes most of its damage away and heals you."},
 	{"tooearly", "Too early", "A skill that you press too early replaces the one that loads. The clock has one try per move."},
 	{"health", "Health", "Each of the ten flowers is a tenth of your HP."},
 	{"basic", "Basic attack", "It goes on by itself, gives energy with every hit and waits while a skill loads."},
@@ -1033,7 +1036,7 @@ var homeAreas = []Area{
 		{"perfects", perfectsInARow(5)},
 		{"poison", foeHas(8, Poison, "Poison")},
 		{"stops", stopBigMoves(4)},
-		{"healthy", winHealthy(80)},
+		{"healthy", winHealthy(70)},
 	}},
 	{Set: setByID("fire"), Cold: 30, Supplies: 2, Rank: 2, Stages: 10, Gold: 8, Words: []string{
 		"Ship: That fire inside her is my hearth.",
@@ -1064,8 +1067,8 @@ var homeAreas = []Area{
 		{"boss", beatBoss("Mantis")},
 		{"wolves", heroHas(2, Ally, "Helpers")},
 		{"counter", movesInARow(45)},
-		{"unhurt", unhurtFights(2)},
-		{"noheal", winWithoutHealing()},
+		{"unhurt", unhurtFight()},
+		{"noheal", winWithHeals(3)},
 	}},
 	{Set: setByID("ritual"), Teaches: Ally, Supplies: 4, Rank: 3, Stages: 12, Gold: 12, Guests: []EnemyKind{kindOf("wild", "spider").strong(18)}, Words: []string{
 		"Ship: Those are the bunks from my cabin.",
@@ -1111,7 +1114,7 @@ var homeAreas = []Area{
 		{"boss", beatBoss("Mainframe")},
 		{"counter", movesInARow(80)},
 		{"time", winWithin(75 * time.Second)},
-		{"cracked", winHealthy(75)}, // the key is older than the goal
+		{"cracked", winHealthy(50)}, // the key is older than the goal
 		{"set", winWithSet("neon")},
 	}},
 	{Set: setByID("shadow"), Opening: mayorOpening, After: "dawn", Supplies: 6, Stages: 12, Gold: 17, Guests: []EnemyKind{kindOf("neon", "scrapcat").strong(30)}, Words: []string{
@@ -1155,8 +1158,8 @@ var homeAreas = []Area{
 		"The Diva: No audience has ever said that to me. Then win, darling, and I will have to try.",
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("The Diva")},
-		{"noheal", winWithoutHealing()},
-		{"healthy", winHealthy(85)},
+		{"noheal", winWithHeals(3)},
+		{"healthy", winHealthy(80)},
 		{"burn", foeHas(6, Burn, "Burn")},
 		{"time", winWithin(80 * time.Second)},
 	}},
@@ -1199,7 +1202,7 @@ var homeAreas = []Area{
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Quarry King")},
 		{"heavy", bigHitsAtLowTide(7)},
-		{"healthy", winHealthy(75)},
+		{"healthy", winHealthy(70)},
 		{"unhurt", unhurtFight()},
 		{"set", winWithSet("earth")},
 	}},
@@ -1222,7 +1225,7 @@ var homeAreas = []Area{
 		{"boss", beatBoss("Lake Queen")},
 		{"cold", beatSlowed()},
 		{"perfects", perfectsInARow(9)},
-		{"noheal", winWithoutHealing()},
+		{"noheal", winWithHeals(3)},
 		{"set", winWithSet("frost")},
 	}},
 	{Set: setByID("storm"), Parts: 12, Quest: "ferry", Supplies: 8, Stages: 12, Gold: 23, Guests: []EnemyKind{kindOf("basic", "blue_hopper").strong(rainPower)}, Hails: []string{
@@ -1260,7 +1263,7 @@ var homeAreas = []Area{
 		{"boss", beatBoss("Surveyor")},
 		{"objection", liftRules(5)},
 		{"time", winWithin(65 * time.Second)},
-		{"healthy", winHealthy(75)},
+		{"healthy", winHealthy(70)},
 		{"unhurt", unhurtFight()},
 	}},
 	{Set: setByID("alley"), After: "square", Quest: "shade", Supplies: 8, Stages: 10, Gold: 25, Rules: []Rule{NoRepeats}, Opening: alleyOpening, Guests: []EnemyKind{
@@ -1278,7 +1281,7 @@ var homeAreas = []Area{
 		{"twice", withoutBounce("Miss Beige")},
 		{"stops", stopBigMoves(3)},
 		{"perfects", perfectsInARow(9)},
-		{"noheal", winWithoutHealing()},
+		{"noheal", winWithHeals(3)},
 	}},
 	{Set: setByID("office"), After: "alley", Quest: "blanket", Supplies: 8, Stages: 10, Gold: 26, Rules: []Rule{PleaseWait}, Opening: officeOpening, Guests: []EnemyKind{
 		kindOf("square", "clip"), kindOf("alley", "paper_stack"), kindOf("clockwork", "polisher").strong(30), kindOf("illusion", "ticket_man").strong(22),
@@ -3369,7 +3372,7 @@ const (
 	textRushRecord = "A new best time"
 	TextRushHeals  = "%d %% HP back after each boss"
 	textRushWon    = "All bosses beaten"
-	textTired      = "%s rests until half HP"
+	textTired      = "%s rests until the boss is at 75%% HP"
 
 	rushLevel = 7
 	RushGold  = 500 // for the first win under every rule
@@ -3377,8 +3380,8 @@ const (
 
 // RushRules are the choice before all bosses in a row.
 var RushRules = [...]RushRule{
-	{Name: "Plain", Text: "All bosses in a row", Heals: 40},
-	{Key: "tired", Name: "Tired Arms", Text: "Your most used skill rests until the next boss is at half HP", Heals: 60, Tires: true},
+	{Name: "Plain", Text: "All bosses in a row", Heals: 60},
+	{Key: "tired", Name: "Tired Arms", Text: "Your most used skill rests until the next boss is at 75% HP", Heals: 90, Tires: true},
 	{Key: "nerves", Name: "Calm Nerves", Text: "Every Perfect heals 8 HP", Perfect: 8},
 }
 

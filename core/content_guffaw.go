@@ -111,7 +111,7 @@ var guffawAreas = []Area{
 			{"boss", beatBoss("Old Laugh")},
 			{"moods", merryInARow(4)},
 			{"perfects", perfectsInARow(9)},
-			{"noheal", winWithoutHealing()},
+			{"noheal", winWithHeals(3)},
 			{"time", winWithin(70 * time.Second)},
 		}},
 }
