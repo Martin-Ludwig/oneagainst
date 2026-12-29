@@ -270,7 +270,7 @@ def inside_his_door():
 
 def inside_a_gap():
     """The door stays open, but only a gap. Some snow blows on the carpet, and nobody minds it."""
-    s = room('halfopen', far='halfopen_far_2'); f32(s); big(s, aunt('idle', 0, tilt=-9, worry=.5, rug=0.), 490, 338, 2); big(s, riva('rest', 1), 66, 338, 3); big(s, tau('rest', 1), 160, 340, 3); f32(s); yy, xx = grid(); r = np.random.default_rng(3); [s.a.__setitem__(np.hypot((xx // 2 * 2 - x) / 3, (yy // 2 * 2 - y) / 1.6) < q, hx('eef4ff')) for x, y, q in zip(r.normal(290, 46, 34), r.uniform(290, 334, 34), r.uniform(1.5, 5, 34))]; return done(flakes_(f32(s), 26, 4, (210, 90, 380, 320)))
+    s = room('halfopen', far='halfopen_2_far'); f32(s); big(s, aunt('idle', 0, tilt=-9, worry=.5, rug=0.), 490, 338, 2); big(s, riva('rest', 1), 66, 338, 3); big(s, tau('rest', 1), 160, 340, 3); f32(s); yy, xx = grid(); r = np.random.default_rng(3); [s.a.__setitem__(np.hypot((xx // 2 * 2 - x) / 3, (yy // 2 * 2 - y) / 1.6) < q, hx('eef4ff')) for x, y, q in zip(r.normal(290, 46, 34), r.uniform(290, 334, 34), r.uniform(1.5, 5, 34))]; return done(flakes_(f32(s), 26, 4, (210, 90, 380, 320)))
 
 
 def bed(c):
@@ -285,7 +285,7 @@ def lying_(s, im, x, y, k, deg, rows=62):
 
 def inside_eight_more():
     """He has slept for eight hours, for the first time in his life, and he would like eight more."""
-    s = room('halfopen', far='halfopen_far_1'); s.a = s.a * .92; f32(s); big(s, made(130, 70, bed, 0, 12, 8), 420, 340, 3); f32(s); lying_(s, foe(nightmayor, 'nap', 1)[0], 312, 214, 2, 74); f32(s)
+    s = room('halfopen', far='halfopen_1_far'); s.a = s.a * .92; f32(s); big(s, made(130, 70, bed, 0, 12, 8), 420, 340, 3); f32(s); lying_(s, foe(nightmayor, 'nap', 1)[0], 312, 214, 2, 74); f32(s)
     def cover(c): c.new(); [c.blob((x, 9 + 7 * np.sin((x + 44) / 88 * 3.14) + 1.2 * np.sin(x * .6), 0), (6, 9, 17), 'mustard' if (j // 3) % 2 else 'uphol', new=j % 3 == 0) for j, x in enumerate(range(-40, 41, 3))]; c.tube([(-42, 16, z) for z in range(-14, 16, 3)], [4], 'creamw')
     big(s, made(110, 40, cover, 0, 12, 8), 452, 290, 3); f32(s); big(s, tau('rest', 1, nod=4), 128, 342, 3); f32(s); bowl(s, 206, 268, .8, '34a49c'); steam(s, 206, 242, 2); return done(f32(s))
 
@@ -321,7 +321,7 @@ def inside_sky_is_closed():
 
 def inside_without_a_coat():
     """She runs out. The coat hangs on its hook, and she has not said goodbye."""
-    s = room('halfopen', far='halfopen_far_4'); f32(s); s.glow(330, 180, 300, 320, 'e4f0ff', .30); f32(s); big(s, aunt('draw', 2, bare=1, rug=0., worry=1., lean=16, spread=0., fly=0., la=(-50, 66), lb=(44, 40)), 330, 326, 2, tint=np.array([.96, 1., 1.08], np.float32)); f32(s); yy, xx = grid(); rect(s, 490, 60, 610, 72, '6c4438'); on_the_line(s, 548, 96, 'coat', ('1c5c5c', '48a090', 'a0dcc4'), 'f0c050', 1.5); hook_(s, 548, 66, 1.2); return done(flakes_(f32(s), 50, 4, (200, 40, 460, 330)))
+    s = room('halfopen', far='halfopen_4_far'); f32(s); s.glow(330, 180, 300, 320, 'e4f0ff', .30); f32(s); big(s, aunt('draw', 2, bare=1, rug=0., worry=1., lean=16, spread=0., fly=0., la=(-50, 66), lb=(44, 40)), 330, 326, 2, tint=np.array([.96, 1., 1.08], np.float32)); f32(s); yy, xx = grid(); rect(s, 490, 60, 610, 72, '6c4438'); on_the_line(s, 548, 96, 'coat', ('1c5c5c', '48a090', 'a0dcc4'), 'f0c050', 1.5); hook_(s, 548, 66, 1.2); return done(flakes_(f32(s), 50, 4, (200, 40, 460, 330)))
 
 
 def inside_light_is_back():
@@ -380,4 +380,11 @@ def galley_with(who):
 SCENES = {n: i for n, i in zip(('inside_locked_village', 'inside_warm_place', 'inside_three_favours', 'inside_anvil_bath', 'inside_spoons', 'inside_on_the_mast', 'inside_one_plate', 'inside_still_warm', 'inside_it_knocks', 'inside_shut_behind', 'inside_guest_room', 'inside_one_missing', 'inside_carpet_tram', 'inside_like_wool', 'inside_clean_hook', 'inside_two_blankets', 'inside_under_the_blanket',
     'inside_among_costumes', 'inside_open_door', 'inside_two_bowls', 'inside_she_says_it', 'inside_his_door', 'inside_a_gap', 'inside_eight_more', 'inside_big_hook', 'inside_sky_is_closed', 'inside_without_a_coat', 'inside_light_is_back', 'inside_logbook', 'inside_dog_in_the_kitchen', 'inside_no_job', 'inside_far_tail', 'inside_back_half'),
     ('das-dorf-ist-zu', 'der-warme-platz', 'drei-bitten', 'der-amboss-badet', 'loeffel', 'auf-dem-mast', 'ein-teller', 'noch-warm', 'es-klopft', 'sie-macht-zu', 'das-gaestezimmer', 'einer-fehlt', 'die-strassenbahn', 'wie-wolle', 'der-saubere-haken', 'zwei-decken', 'unter-der-decke', 'zwischen-den-kostuemen', 'die-offene-tuer', 'zwei-schuesseln', 'sie-sagt-es', 'donnerstag', 'ein-spalt', 'acht-weitere', 'der-leere-haken', 'der-himmel-ist-zu', 'ohne-mantel', 'das-licht', 'logbuch', 'ein-hund-in-der-kueche', 'ohne-arbeit', 'das-andere-ende', 'die-hintere-haelfte'))}
-NAMES = {n: n for n in SCENES}
+def stove_smith(): return galley_with('smith')
+def stove_trader(): return galley_with('trader')
+def stove_anvil(): return galley_with('anvil')
+def stove_dog(): return galley_with('dog')
+
+
+ALL = (*SCENES, 'stove_smith', 'stove_trader', 'stove_anvil', 'stove_dog')          # what the game asks for, see story.py
+NAMES = {n: n for n in ALL}

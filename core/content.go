@@ -240,6 +240,7 @@ const (
 
 	TextPaused     = "Paused"
 	TextVictory    = "Victory"
+	TextAboard     = "On board"
 	TextDefeated   = "Defeated"
 	TextRunLost    = "Run lost"
 	TextGotAway    = "%s got away"

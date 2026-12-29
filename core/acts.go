@@ -16,4 +16,5 @@ var acts = []Act{
 	carriageAct,
 	lampsAct,
 	giantAct,
+	insideAct,
 }

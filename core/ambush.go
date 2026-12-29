@@ -105,10 +105,10 @@ type Raided struct {
 }
 
 // raided lets a day pass and says who attacks at its end, nil most of the time. It takes
-// both heroes, on good terms, and never follows a lost run.
+// both heroes, on good terms, and never follows a lost run. A locked village has no attack.
 func (g *Game) raided() *Raid {
 	p := &g.Profile
-	if !p.Together() || p.shake().Averse || p.LostInARow > 0 {
+	if !p.Together() || p.shake().Averse || p.LostInARow > 0 || p.Aboard() {
 		return nil
 	}
 	p.Raids.Quiet++

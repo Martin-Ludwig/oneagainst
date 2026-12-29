@@ -127,3 +127,6 @@ def f(c):
 def f(c):
     """What all four buttons show while the Tailor's Doll has dressed them up: a hood, and nobody in it."""
     c.bg(B_LINING, 24, 22, 42, 1.1, seed=1416); c.put(blob((6, 50), (9, 27), (14, 10), (24, 3), (34, 10), (39, 27), (42, 50)), MAUVE, 4.4); c.put(blob((14, 25), (16, 14), (24, 9), (32, 14), (34, 25), (24, 35)), HOLE, 1.6); [c.flat(poly((x, y - 4), (x + 3, y), (x, y + 4), (x - 3, y)), 'f8dc80') for x, y in ((15, 40), (24, 43), (33, 40))]; c.put(line([(15, 34), (24, 38), (33, 34)], 3), QUILT, 1.2)
+
+
+PAINT = OWN                                                                     # what skills.py asks for
