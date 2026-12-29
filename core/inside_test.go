@@ -271,7 +271,7 @@ func TestTheDoorOpens(t *testing.T) {
 		t.Errorf("her big move leaves %d", h.Door)
 	}
 	h.Feel(nil, Blow{Pressed: true})
-	h.pulled() // a shared move
+	h.pulled(nil) // a shared move
 	if big(); h.Door != 3 {
 		t.Errorf("after a shared move and her big one it is %d", h.Door)
 	}

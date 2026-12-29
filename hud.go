@@ -76,7 +76,7 @@ type hud struct {
 	moods                                               moodFaces
 	roam                                                map[string]rl.Texture2D // the free map while it is played
 	named                                               float32                 // where the name of the foe's move has to end, 0 if there is room, see beside
-	costume                                             string                  // what all four buttons show, see display
+	worn, costume                                       string                  // what all four buttons show, see display, and the picture that is drawn instead of any now
 	peace                                               bool                    // nobody can lose HP, see display
 	gallery                                             bool                    // an audience sits above the fight
 	greeting                                            bool                    // the name of a new foe is shown

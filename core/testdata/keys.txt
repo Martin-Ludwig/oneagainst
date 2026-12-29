@@ -233,7 +233,7 @@ challenge carnine/noheal
 challenge carnine/perfects
 challenge carpet/boss
 challenge carpet/drifted
-challenge carpet/healthy
+challenge carpet/noheal
 challenge carpet/perfects
 challenge carpet/sunday
 challenge clockwork/boss
@@ -463,7 +463,7 @@ challenge plot/nods
 challenge plot/perfects
 challenge porch/boss
 challenge porch/drifted
-challenge porch/healthy
+challenge porch/noheal
 challenge porch/perfects
 challenge porch/throw
 challenge post/boss
