@@ -1169,6 +1169,33 @@
    "supplies": 9,
    "newVocabulary": [],
    "why": "Nur Daten."
+  },
+  {
+   "step": 60,
+   "set": "carpet",
+   "rank": 0,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Nur Daten."
+  },
+  {
+   "step": 61,
+   "set": "costumes",
+   "rank": 0,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Nur Daten."
+  },
+  {
+   "step": 62,
+   "set": "porch",
+   "rank": 0,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Nur Daten."
   }
  ],
  "sets": [
@@ -5881,6 +5908,207 @@
     ],
     "look": "Eine riesige freundliche Hand, dahinter zwei Augen wie Monde",
     "trick": "Beim Winken laut werden"
+   }
+  },
+  {
+   "id": "carpet",
+   "name": "Carpet",
+   "playstyle": "Gemütlich und zäh: warm werden, dann eine lange Geschichte.",
+   "palette": [
+    "#C87858",
+    "#F0D8A8",
+    "#887098",
+    "#342430"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "carpet_coat",
+      "bottleneck_cork"
+     ],
+     "text": "Der Mantel schützt, der Korken knallt"
+    }
+   ],
+   "area": {
+    "id": "warm_corridor",
+    "name": "The Warm Corridor",
+    "look": "Ein Flur ohne Ende, dicker Teppich, viele Lampen, überall schlafen Freunde."
+   },
+   "enemies": [
+    {
+     "id": "water_bottle",
+     "name": "Hot Water Bottle",
+     "hp": 130,
+     "power": 20,
+     "pauseMs": 600,
+     "skills": [
+      "basic_blade",
+      "basic_heavy"
+     ],
+     "look": "Eine Wärmflasche mit Armen, die drücken will",
+     "trick": "Großer Zug, dann perfekt beenden"
+    },
+    {
+     "id": "tea_cosy",
+     "name": "Tea Cosy",
+     "hp": 140,
+     "power": 20,
+     "pauseMs": 650,
+     "skills": [
+      "basic_jab",
+      "basic_guard"
+     ],
+     "look": "Ein gestrickter Kannenwärmer mit Augen unter dem Rand",
+     "trick": "Mit Schild: Geduld"
+    }
+   ],
+   "guests": [
+    "slipper",
+    "toast"
+   ],
+   "boss": {
+    "id": "armchair",
+    "name": "The Armchair",
+    "hp": 340,
+    "power": 40,
+    "pauseMs": 450,
+    "skills": [
+     "basic_jab",
+     "basic_heavy",
+     "basic_kick"
+    ],
+    "look": "Ein alter Ohrensessel, der erzählt",
+    "trick": "Aufstehen, bevor man sitzt"
+   }
+  },
+  {
+   "id": "costumes",
+   "name": "Costumes",
+   "playstyle": "Verkleiden, zustechen, den Hut ziehen.",
+   "palette": [
+    "#B088A8",
+    "#E8C878",
+    "#7898A8",
+    "#2C2438"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "costumes_disguise",
+      "illusion_glass"
+     ],
+     "text": "Mehr Decoys zum Zerbrechen"
+    }
+   ],
+   "area": {
+    "id": "dressing_room",
+    "name": "The Dressing Room",
+    "look": "Lange Stangen voller Mäntel und Kostüme, ein Spiegel, der weggedreht ist."
+   },
+   "enemies": [
+    {
+     "id": "coat_hanger",
+     "name": "Coat Hanger",
+     "hp": 115,
+     "power": 20,
+     "pauseMs": 500,
+     "skills": [
+      "basic_blade",
+      "basic_kick"
+     ],
+     "look": "Ein Kleiderbügel, der aussieht, als zucke er mit den Schultern",
+     "trick": "Schnell: immer weiter angreifen"
+    },
+    {
+     "id": "costume",
+     "name": "Costume 212",
+     "hp": 125,
+     "power": 20,
+     "pauseMs": 550,
+     "skills": [
+      "basic_jab",
+      "basic_heavy"
+     ],
+     "look": "Ein Kostüm, in dem niemand steckt",
+     "trick": "Großer Zug, dann perfekt beenden"
+    }
+   ],
+   "guests": [
+    "tea_cosy",
+    "patchwork"
+   ],
+   "boss": {
+    "id": "tailors_doll",
+    "name": "The Tailor's Doll",
+    "hp": 340,
+    "power": 40,
+    "pauseMs": 450,
+    "skills": [
+     "basic_jab",
+     "basic_heavy",
+     "basic_kick"
+    ],
+    "look": "Eine Schneiderpuppe mit Maßband und Nadelkissen",
+    "trick": "Den Knöpfen trauen, sie bleiben an ihrem Platz"
+   }
+  },
+  {
+   "id": "porch",
+   "name": "Porch",
+   "playstyle": "Frische Luft: nass machen, wedeln, durch den Spalt.",
+   "palette": [
+    "#7890B0",
+    "#C08858",
+    "#D8E4E8",
+    "#28303C"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "porch_umbrella",
+      "tallorder_thumb"
+     ],
+     "text": "Gebremst gibt der Daumen auch Schild"
+    }
+   ],
+   "area": {
+    "id": "the_porch",
+    "name": "The Porch",
+    "look": "Ein Windfang mit nassen Schirmen, vor der Tür ein sehr langer Dackel aus Wolle."
+   },
+   "enemies": [
+    {
+     "id": "umbrella_stand",
+     "name": "Umbrella Stand",
+     "hp": 135,
+     "power": 19,
+     "pauseMs": 650,
+     "skills": [
+      "basic_jab",
+      "basic_guard"
+     ],
+     "look": "Ein Schirmständer, aus dem es tropft",
+     "trick": "Mit Schild: Geduld"
+    }
+   ],
+   "guests": [
+    "water_bottle",
+    "draught",
+    "snowhare"
+   ],
+   "boss": {
+    "id": "sausage",
+    "name": "Sausage",
+    "hp": 320,
+    "power": 36,
+    "pauseMs": 450,
+    "skills": [
+     "basic_jab",
+     "basic_heavy",
+     "basic_guard"
+    ],
+    "look": "Ein gestrickter Dackel, vier Meter lang, vor einer Tür",
+    "trick": "Vorne laut sein, damit hinten Ruhe ist"
    }
   }
  ],
@@ -21502,6 +21730,637 @@
      },
      "impact": "Ein Daumen, so groß wie ein Haus, drückt vorsichtig.",
      "icon": "A giant thumb pressing down."
+    }
+   ]
+  },
+  {
+   "id": "carpet_beater",
+   "set": "carpet",
+   "name": "Carpet Beater",
+   "slot": "auto",
+   "text": "Beats for 6 twice, then hits for 10.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Carpet Beater",
+     "chargeMs": 450,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 6
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein Teppichklopfer trifft, es staubt.",
+     "icon": "A woven carpet beater."
+    },
+    {
+     "name": "Once More",
+     "chargeMs": 450,
+     "energy": 0,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 6
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Noch einmal, noch mehr Staub.",
+     "icon": "Dust flying from a carpet."
+    },
+    {
+     "name": "Clean",
+     "chargeMs": 700,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 10
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Der letzte Schlag sitzt.",
+     "icon": "A carpet beater and a clean spot."
+    }
+   ]
+  },
+  {
+   "id": "carpet_bottle",
+   "set": "carpet",
+   "name": "Hot Bottle",
+   "slot": "heal",
+   "text": "Heal 18 and gain Regen for 4 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 12,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Hot Bottle",
+     "chargeMs": 900,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 18
+      },
+      {
+       "do": "apply",
+       "status": "regen",
+       "amount": 4,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 6,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 6."
+     },
+     "impact": "Eine Wärmflasche, genau da, wo es wehtut.",
+     "icon": "A knitted hot water bottle."
+    }
+   ]
+  },
+  {
+   "id": "carpet_coat",
+   "set": "carpet",
+   "name": "Quilted Coat",
+   "slot": "free",
+   "text": "Shield 18.",
+   "passive": null,
+   "lasting": {
+    "trigger": "interval",
+    "seconds": 8,
+    "if": null,
+    "effects": [
+     {
+      "do": "cleanse",
+      "amount": 1
+     }
+    ],
+    "text": "You shake off one debuff every 8 seconds."
+   },
+   "cooldown": 12,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Quilted Coat",
+     "chargeMs": 800,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 18,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein dicker Mantel schließt sich, es wird still.",
+     "icon": "A quilted coat with big buttons."
+    }
+   ]
+  },
+  {
+   "id": "carpet_snuffer",
+   "set": "carpet",
+   "name": "Candle Snuffer",
+   "slot": "free",
+   "text": "Interrupts and hits for 11.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Candle Snuffer",
+     "chargeMs": 400,
+     "energy": -1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 11
+      },
+      {
+       "do": "interrupt"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "gain_energy",
+        "amount": 1
+       }
+      ],
+      "text": "Any other skill gives 1 energy."
+     },
+     "impact": "Ein Kerzenlöscher macht den Abend höflich zu Ende.",
+     "icon": "A brass candle snuffer over a flame."
+    }
+   ]
+  },
+  {
+   "id": "carpet_story",
+   "set": "carpet",
+   "name": "Endless Story",
+   "slot": "free",
+   "text": "Hit for 30 and heal 6.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Endless Story",
+     "chargeMs": 1500,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 30
+      },
+      {
+       "do": "heal",
+       "amount": 6
+      }
+     ],
+     "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "self",
+       "status": "regen",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "With Regen it does 8 more."
+     },
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 8,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 8."
+     },
+     "impact": "Eine Geschichte, die nicht aufhört.",
+     "icon": "A huge armchair with speech bubbles."
+    }
+   ]
+  },
+  {
+   "id": "costumes_patch",
+   "set": "costumes",
+   "name": "Sewn Patch",
+   "slot": "heal",
+   "text": "Heal 16 and gain Shield 12.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Sewn Patch",
+     "chargeMs": 800,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 16
+      },
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 12,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 6
+       }
+      ],
+      "text": "A hit does 6 more."
+     },
+     "impact": "Ein Flicken wird angenäht und hält.",
+     "icon": "A patch with a needle and thread."
+    }
+   ]
+  },
+  {
+   "id": "costumes_hanger",
+   "set": "costumes",
+   "name": "Hanger Throw",
+   "slot": "free",
+   "text": "Hit for 17.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 8,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Hanger Throw",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 17
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "haste",
+        "amount": 2,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Haste for 2 seconds."
+     },
+     "impact": "Ein Kleiderbügel fliegt im Bogen und kommt zurück.",
+     "icon": "A flying wooden coat hanger."
+    }
+   ]
+  },
+  {
+   "id": "costumes_disguise",
+   "set": "costumes",
+   "name": "Old Disguise",
+   "slot": "free",
+   "text": "Gain 1 Decoy and Haste for 3 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Old Disguise",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "decoy",
+       "amount": 1,
+       "to": "self"
+      },
+      {
+       "do": "apply",
+       "status": "haste",
+       "amount": 3,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 7
+       }
+      ],
+      "text": "A hit does 7 more."
+     },
+     "impact": "Ein Kostüm bleibt stehen, der Held ist schon weg.",
+     "icon": "An empty costume with a mask."
+    }
+   ]
+  },
+  {
+   "id": "costumes_hat",
+   "set": "costumes",
+   "name": "Top Hat",
+   "slot": "free",
+   "text": "Hit for 33.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Top Hat",
+     "chargeMs": 1400,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 33
+      }
+     ],
+     "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "self",
+       "status": "decoy",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "With a Decoy it does 8 more."
+     },
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 7
+       }
+      ],
+      "text": "Any other skill heals 7."
+     },
+     "impact": "Aus einem Zylinder fällt etwas viel zu Großes.",
+     "icon": "A top hat with something heavy falling out."
+    }
+   ]
+  },
+  {
+   "id": "porch_ears",
+   "set": "porch",
+   "name": "Ear Scratch",
+   "slot": "heal",
+   "text": "Heal 22.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 10,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Ear Scratch",
+     "chargeMs": 800,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 22
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "haste",
+        "amount": 2,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Haste for 2 seconds."
+     },
+     "impact": "Jemand krault, und irgendwo wedelt ein Schwanz.",
+     "icon": "A hand scratching a knitted dog ear."
+    }
+   ]
+  },
+  {
+   "id": "porch_umbrella",
+   "set": "porch",
+   "name": "Wet Umbrella",
+   "slot": "free",
+   "text": "Hit for 13 and slow the foe for 5 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Wet Umbrella",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 13
+      },
+      {
+       "do": "apply",
+       "status": "slow",
+       "amount": 5,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 5,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 5."
+     },
+     "impact": "Ein nasser Schirm geht mitten im Gesicht auf.",
+     "icon": "An open dripping umbrella."
+    }
+   ]
+  },
+  {
+   "id": "porch_gap",
+   "set": "porch",
+   "name": "Door Gap",
+   "slot": "free",
+   "text": "Shield 12 and Haste for 4 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Door Gap",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 12,
+       "to": "self"
+      },
+      {
+       "do": "apply",
+       "status": "haste",
+       "amount": 4,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "gain_energy",
+        "amount": 1
+       }
+      ],
+      "text": "Any other skill gives 1 energy."
+     },
+     "impact": "Eine Tür steht einen Spalt offen, frische Luft.",
+     "icon": "A door open by a hand, light behind it."
+    }
+   ]
+  },
+  {
+   "id": "porch_tail",
+   "set": "porch",
+   "name": "Long Tail",
+   "slot": "free",
+   "text": "Hit for 15 twice.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Long Tail",
+     "chargeMs": 1300,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 15,
+       "hits": 2
+      }
+     ],
+     "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "self",
+       "status": "haste",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 9
+       }
+      ],
+      "text": "With Haste it heals 9 as well."
+     },
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "regen",
+        "amount": 3,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Regen for 3 seconds."
+     },
+     "impact": "Erst kommt der Kopf, viel später der Schwanz.",
+     "icon": "A very long knitted dog."
     }
    ]
   }
