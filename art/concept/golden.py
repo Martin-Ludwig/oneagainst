@@ -1,0 +1,168 @@
+"""Concept drawings of the acts 34 to 41 (SPOILER for Martin): python3 art/concept/golden.py <folder> <act or picture ...>"""
+import quiet
+from quiet import *
+from passage import riva as riva_, tau as tau_
+
+CALM = dict(sheathed=True, bare=True)
+tau, riva = functools.partial(tau_, look='bigbow'), functools.partial(riva_, look='sash')
+OWN = {"34": "skillicons_bill", "35": "skillicons_piggy", "36": "skillicons_ball", "37": "skillicons_jail", "38": "skillicons_beak"}
+def sets(act, which, name, names): SKILLS.extend((i, 0, t) if len(q) == 0 else (i, q[0], t) for i, t, *q in names); K = __import__(OWN[act]); sugar.round_icons(K.OWN, [(i, n, t) for i, n, t in SKILLS if i.split('_')[0] in which], f'{OUT}/{name}.png')
+
+
+# ---------------------------------------------------------------- the look of the saga
+
+MOVES = (('at rest', 'idle', 0), ('strike', 'slash', 1), ('big, start', 'raise', 3), ('big', 'final', 1), ('hit', 'hurt', 0), ('beaten', 'down', 3))
+def look34():
+    line_up(f'{OUT}/kleidung-tau.png', [[('until now', tau_('rest', 1, 'nest', **CALM)), ('with a hat', tau_('rest', 1, 'hat', **CALM)), ('look of the saga', tau('rest', 1, **CALM)), ('sits', tau('sit', **CALM)), ('the bow from near by', tau('idle', 2)), ('in the wind', tau('idle', 4))], [(t, tau(a, i)) for t, a, i in MOVES], [('with a hat, ' + t, tau_(a, i, 'hat')) for t, a, i in MOVES[:3]] + [(t, tau(a, i)) for t, a, i in (('aims', 'aim', 3), ('shoots', 'shoot', 1), ('kicks', 'kick', 0))]], k=3, back=BACK, width=2500)
+    line_up(f'{OUT}/kleidung-riva.png', [[('until now', riva_('rest', 1, 'nest', tool=False)), ('look of the saga', riva('rest', 1, tool=False)), ('sits', riva('sit', tool=False)), ('the sash', riva('idle', 2)), ('in the wind', riva('idle', 4)), ('beside him', riva('rest', 3, tool=False)), ('beside her', tau('rest', 3, **CALM))], [(t, riva(a, i)) for t, a, i in MOVES], [(t, riva(a, i)) for t, a, i in (('open hand', 'cast', 0), ('guard', 'guard', 1), ('shield', 'shield', 3), ('kicks', 'kick', 0), ('thumb', 'thumb', 1))]], k=3, back=BACK, width=2500)
+
+
+# ---------------------------------------------------------------- a bill for a childhood
+
+BILL = (('Price Gun', 'pricegun', ''), ('Hard Hat', 'tinhelmet', 'Oldest Hard Hat'), ('Fine Print', 'fineprint', 'Smallest Print'))
+def foes34(): rows(BILL, 'gegner', 2700)
+def tidy34(): boss('The Repossessor', 'repossessor', [('bows to it', 'bows', 1), ('looks up', 'bows', 2), ('takes it', 'takes', 0), ('in the sack', 'takes', 1), ('picks up a spoon', 'spoons', 0), ('somebody\'s hat', 'suits', 0), ('it suits him', 'suits', 1)], 3500)
+def carat34(): boss('Uncle Carat', 'unclecarat', [('dull', 'dull', 0), ('polishes', 'polish', 1), ('shines again', 'polish', 3)], 2900)
+def arm34(): boss('The Long Arm', 'grabarm', [('holds the chain', 'holds', 0), ('it jolts', 'jolt', 1), ('lifts', 'lifts', 1)], 3300)
+def tare34(): line_up(f'{OUT}/mr-tare.png', [[('Mr. Tare', of('mrtare')), ('weighs', of('mrtare', 'weighs', 0)), ('exactly', of('mrtare', 'weighs', 2)), ('reads it out', of('mrtare', 'reads', 1)), ('bows', of('mrtare', 'bows', 0)), ('very low', of('mrtare', 'bows', 1)), ('without his hat', of('mrtare', 'bare', 0))], [(t, of('mrtare', a, i)) for t, a, i in USUAL]], k=2, back=BACK, width=3000)
+def shapes34(): shapes_([(n, m) for n, m, _ in BILL], 'silhouetten'); line_up(f'{OUT}/silhouetten-bosse.png', [[('The Repossessor', black(of('repossessor'))), ('Uncle Carat', black(of('unclecarat'))), ('The Long Arm', black(of('grabarm'))), ('Mr. Tare', black(of('mrtare')))]], k=2, back=BACK, width=2100)
+
+def old(**kw): return tau_(look='hat', **kw), riva_(look='nest', **kw)
+def places34():
+    a, b = old(); mid = tau_(look='nest'), riva_(look='nest')
+    sheet_of([fight29('drop', of('pricegun'), him=a, her=b), fight29('drop', of('repossessor'), him=a, her=b), fight29('ledger', of('fineprint'), him=mid[0], her=mid[1]), fight29('ledger', of('unclecarat'), him=tau(), her=riva())], 'orte')
+    sheet_of([fight29('appraisal', of('grabarm'), him=tau(), her=riva()), fight29('appraisal', of('grabarm', 'jolt', 1), far='appraisal_1_far', him=tau(), her=riva()), fight29('appraisal', of('grabarm', 'lifts', 1), far='appraisal_2_far', him=tau(), her=riva())], 'ort-finale')
+
+BILLS = [('drop_crowbar', 0, 'Crowbar'), ('drop_crowbar', 1, 'It Gives'), ('drop_shower', 0, 'Spoon Shower'), ('drop_bucket', 0, 'Bucket of Tea'), ('drop_piano', 0, 'Half a Piano'), ('drop_helmet', 0, 'Fork Helmet'), ('ledger_gloves', 0, 'White Gloves'), ('ledger_tab', 0, 'Open Tab'), ('ledger_interest', 0, 'Interest'), ('ledger_handprint', 0, 'Large Print'), ('ledger_nightdress', 0, 'Night Dress')]
+def icons34(): SKILLS.clear(); sets('34', ('drop', 'ledger'), 'skills', [(i, t, n) for i, n, t in BILLS])
+def map34(): import map_nestborough as m; world(('nestborough', 'nestborough_1', 'nestborough_5'), m.paint, tuple(((True, i), t) for i, t in ((1, 'nestborough_1, act 34'), (2, 'nestborough_2, act 35'), (3, 'nestborough_3, act 39'), (4, 'nestborough_4, act 40'), (5, 'nestborough_5, act 41'))))
+def rule34():
+    """The last third of a big move is golden. Who hits there gets a card with that move, and it lies on the weapon. A tag makes a skill dearer."""
+    import story_bill as S, skillicons_bill as K; N = (('drop_crowbar', '80c880'), ('drop_shower', '70b8d0'), ('drop_bucket', 'e8b050'), ('drop_helmet', '70b8d0'))
+    def look(t, card=False, tag_=None):
+        def e(s):
+            s.a = s.a.astype(np.float32); S.bar(s, 388, 34, 200, t)
+            for i, (k, ring) in enumerate(N): button(s, 92 + 152 * i, 404, face_of(K, k), ring)
+            s.a = s.a.astype(np.float32)
+            if card: x, y = 126, 366; S.rect(s, x - 21, y - 27, x + 21, y + 27, '3c2030'); S.rect(s, x - 18, y - 24, x + 18, y + 24, 'e0ac40'); S.rect(s, x - 14, y - 20, x + 14, y + 20, 'fff8dc'); yy, xx = np.mgrid[0:480, 0:640]; h = (np.abs(xx - x) + np.abs(yy - y) < 11); s.a[h] = hx('7c4c98'); s.a[(np.abs(xx - x) + np.abs(yy - y) < 5)] = hx('fff4b0')
+            if tag_ is not None: x = 92 + 152 * tag_ + 30; S.tag(s, x, 368, 1.25, a=-8); S.rect(s, x - 12, 360, x + 24, 378, 'fff4d8'); s.a[363:375, x - 4:x] = hx('5c3c6c'); s.a[367:371, x - 8:x + 4] = hx('5c3c6c'); s.a[361:377, x + 12:x + 16] = hx('5c3c6c'); s.a[363:367, x + 8:x + 12] = hx('5c3c6c')
+        return e
+    a, b = old(); sheet_of([fight29('drop', of('tinhelmet', 'raise', 1), him=a, her=b, extra=look(.80)), fight29('drop', of('tinhelmet', 'hurt', 0), him=a, her=b, extra=look(.80, True)), fight29('drop', of('pricegun'), him=a, her=b, extra=look(.30, False, 2))], 'regel')
+
+
+def small34():
+    import story_bill as S
+    small([('drop', 'The Drop'), ('ledger', 'Ledger Lane')], [('heliodor', 'Heliodor'), ('bronzite', 'Bronzite')], [(cut_out(lambda s: S.envelope(s, 110, 80, 168, 96, 3), (18, 18, 206, 142)), 'the bill', 1), (cut_out(lambda s: S.parcel(s, 60, 110, 54, 52, 'teal', 1), (22, 30, 100, 114)), 'one of fourteen', 1), (S.half_piano()[0], 'half a piano', 2), (S.prop(S.SB.tray, 1)[0], 'what fell today', 2)], 'kleines')
+    import map_nestborough as m; im = m.bucket_(); line_up(f'{OUT}/loeffeleimer.png', [[('on the map', im)]], k=6, back=BACK, width=360)
+
+
+# ---------------------------------------------------------------- the small room
+
+ROOM = (('Tin Soldier', 'tinsoldier', 'Bravest Soldier'), ('Jack-in-the-Box', 'jackinthebox', ''))
+def pig(full, a='idle', i=0): import clink; q = clink.draw(clink.level(clink.frames(), full)[a][i])[0]; return q, clink.OX, clink.H - clink.OY
+def foes35(): rows(ROOM, 'gegner', 2700, dict(jackinthebox=[('shut', 'raise', 2)]))
+def pig35():
+    boss('Clink', 'clink', [('is shaken', 'shaken', 0), ('and again', 'shaken', 1), ('says no', 'tells', 1), ('the last thing in it', 'spools', 0)], 3300)
+    line_up(f'{OUT}/boss-clink-fuellstand.png', [[('full', pig(1.)), ('at half', pig(.5)), ('last quarter', pig(.2, 'idle', 1)), ('empty', pig(0., 'idle', 1)), ('empty, strike', pig(0., 'slash', 0)), ('empty, big', pig(0., 'final', 1))]], k=2, back=BACK, width=2600)
+def bo35(): line_up(f'{OUT}/bo.png', [[('Bo', of('bo')), ('says something', of('bo', 'talk', 0)), ('glad', of('bo', 'glad', 0)), ('hugs', of('bo', 'hugs', 0)), ('waits', of('bo', 'waits', 0)), ('walks', of('bo', 'walk', 0)), ('only his head', of('bo', 'peeks', 0)), ('beside Tau', tau())]], k=3, back=BACK, width=2300)
+def shapes35(): shapes_([(n, m) for n, m, _ in ROOM] + [('Clink', 'clink'), ('Bo', 'bo')], 'silhouetten')
+def places35(): sheet_of([fight29('nursery', of('tinsoldier'), him=tau(), her=riva()), fight29('nursery', of('jackinthebox'), him=tau(), her=riva()), fight29('nursery', pig(1.), him=tau(), her=riva()), fight29('nursery', pig(0., 'idle', 1), far='nursery_home_far', him=tau(), her=riva())], 'ort')
+
+def rule35():
+    Q = []
+    for lost, a, i in ((0, 'idle', 0), (7, 'shaken', 0), (13, 'idle', 1)):
+        s = fight29('nursery', pig(1 - lost / 14, a, i), him=tau(), her=riva()); Q.append(coins(s, lost))
+    sheet_of(Q, 'regel')
+def coins(s, n):
+    """What has been shaken out of it lies in front of it, one coin for every hit."""
+    Y, X = np.mgrid[0:s.a.shape[0], 0:s.a.shape[1]]; X, Y = X // 2 * 2, Y // 2 * 2; r = np.random.default_rng(5)
+    for i in range(n):
+        x, y = 296 + 26 * (i % 9) + int(r.integers(-6, 7)), 300 + 12 * (i // 5) + int(r.integers(-4, 5))
+        for a, b, d, c in ((11, 7, 0, '5c3414'), (9, 5, -1, 'e0ac40'), (5, 2.6, -2, 'fce08c')): s.a[np.hypot((X - x) / a, (Y - y - d) / b) < 1] = hx(c)
+    return s
+def small35(): 
+    import story_piggy as S; small([('nursery', 'The Small Room')], [('chrysoprase', 'Chrysoprase')], [(S.prop(S.SN.horse)[0], 'eleven coins', 1), (cut_out(lambda s: S.postboat(s, 130, 130, 1), (60, 10, 210, 140)), 'the post boat', 1)], 'kleines')
+def icons35(): SKILLS.clear(); sets('35', ('nursery',), 'skills', [('nursery_marbles', 'Marbles'), ('nursery_milk', 'Cup of Cocoa'), ('nursery_lid', 'Surprise'), ('nursery_horse', 'Rocking Horse'), ('nursery_fort', 'Pillow Fort'), ('nursery_lamp', 'Night Light')])
+
+
+# ---------------------------------------------------------------- the guessing ball
+
+BALL = (('Canape', 'canape', 'Finest Canape'), ('Dance Card', 'dancecard', 'Fullest Card'), ('Chandelier Arm', 'chandelierarm', 'Brightest Arm'))
+def foes36(): rows(BALL, 'gegner', 2700)
+def wall36(): boss('The Wallflower', 'wallflower', [('to the wall', 'turned', 0), ('dances', 'dances', 0), ('and', 'dances', 2)], 3000)
+def bidder36(): boss('The Highest Bidder', 'bidder', [('bids', 'bids', 0), ('and more', 'bids', 1)], 3300)
+def lady36(): line_up(f'{OUT}/alte-dame.png', [[('Old Lady', of('grandma')), ('asks', of('grandma', 'asks', 0)), ('talks', of('grandma', 'talk', 0)), ('dances', of('grandma', 'dances', 0)), ('dances', of('grandma', 'dances', 2)), ('reads', of('grandma', 'reads', 0)), ('beside Tau', tau())]], k=3, back=BACK, width=2300)
+def hat36(): line_up(f'{OUT}/hut.png', [[(str(n), of('hat', f'coins{n}')) for n in range(5)] + [('wobbles', of('hat', 'wobbles', 0)), ('tips', of('hat', 'tips', 1)), ('five', of('hat', 'tips', 2))]], k=3, back=BACK, width=2300)
+def shapes36(): shapes_([(n, m) for n, m, _ in BALL] + [('Wallflower', 'wallflower'), ('Highest Bidder', 'bidder'), ('Old Lady', 'grandma')], 'silhouetten')
+def with_hat(place, foe_, n, an=None, far=None):
+    from story_ball import pic
+    s = fight29(place, foe_, far=far, him=tau(), her=riva()); s.a = s.a.astype(np.float32); pic(s, of('hat', an or f'coins{n}', 0), 306, 312, 1); return s
+def places36(): sheet_of([with_hat('cheapfloor', of('canape'), 0), with_hat('cheapfloor', of('wallflower'), 2), with_hat('gallery', of('chandelierarm'), 1), with_hat('gallery', of('bidder'), 3)], 'orte')
+def rule36(): sheet_of([with_hat('cheapfloor', of('dancecard'), 2), with_hat('cheapfloor', of('dancecard', 'raise', 0), 4, 'wobbles'), with_hat('cheapfloor', of('dancecard', 'hurt', 0), 5, 'tips')], 'regel')
+
+def icons36(): SKILLS.clear(); sets('36', ('cheapfloor', 'gallery'), 'skills', [('cheapfloor_cane', 'Dancing Cane', 0), ('cheapfloor_cane', 'And Two', 1), ('cheapfloor_cane', 'And Turn', 2), ('cheapfloor_shoes', 'Wrong Foot'), ('cheapfloor_punch', 'Bowl of Punch'), ('cheapfloor_waltz', 'Slow Waltz'), ('gallery_fan', 'Paper Fan'), ('gallery_bid', 'Higher Bid'), ('gallery_canape', 'Canape Plate'), ('gallery_sash', 'Long Sash'), ('gallery_chandelier', 'Chandelier')])
+def map36(): import map_favours as m; world(('favours', 'favours_1', 'favours_4'), m.paint, tuple(((True, i), t) for i, t in ((1, 'favours_1, act 36'), (2, 'favours_2, act 37'), (3, 'favours_3, act 38'), (4, 'favours_4, the pier stands'))))
+def small36():
+    import story_ball as S; small([('cheapfloor', 'The Cheap Floor'), ('gallery', 'The Gallery')], [('kunzite', 'Kunzite'), ('benitoite', 'Benitoite')], [(S.prop(S.SA.buffet)[0], 'the buffet', 1), (S.prop(S.SA.candles)[0], 'five candles', 1)], 'kleines')
+
+
+# ---------------------------------------------------------------- the unbreakable jail
+
+JAIL = (('Door Knob', 'doorknob', 'Reddest Knob'), ('Ball and Chain', 'ballchain', 'Heaviest Pair'), ('Master Key', 'masterkey', 'Master Key'))
+def foes37(): rows(JAIL, 'gegner', 2700, dict(doorknob=[('blushes', 'blushes', 1)]))
+def warden37(): boss('Warden Wicket', 'wardenwicket', [('opens', 'opens', 0), ('and more', 'opens', 1), ('open', 'stands', 0)], 3300)
+def ball_of(n, a='idle', i=0): import tumbler as t; return t.draw(t.locked(t.frames(), n)[a][i])[0], t.OX, t.H - t.OY
+def tumbler37():
+    boss('Tumbler', 'tumbler', [('breaks out', 'bang', 0)], 3000); line_up(f'{OUT}/tumbler-schloesser.png', [[(f'{n} locks', ball_of(n)) for n in range(6)]], k=2, back=BACK, width=2900)
+    line_up(f'{OUT}/tumbler-in-zivil.png', [[('Tumbler', of('tumbler', 'home', 0)), ('says something', of('tumbler', 'home_talk', 0)), ('beside Tau', tau())]], k=3, back=BACK, width=1200)
+def shapes37(): shapes_([(n, m) for n, m, _ in JAIL] + [('Warden Wicket', 'wardenwicket'), ('Tumbler', 'tumbler')], 'silhouetten')
+def places37(): sheet_of([fight29('outerdoors', of('ballchain'), him=tau(), her=riva()), fight29('outerdoors', of('wardenwicket'), him=tau(), her=riva()), fight29('innercell', of('masterkey'), him=tau(), her=riva()), fight29('innercell', ball_of(4), him=tau(), her=riva())], 'orte')
+
+def rule37():
+    """Two cells above the ring: empty, one filled, both filled."""
+    import skillicons_jail as K, story_jail as S; Q = []
+    for full in (0, 1, 2):
+        s = fight29('outerdoors', of('doorknob', *(('idle', 0), ('hurt', 0), ('blushes', 1))[full]), him=tau(), her=riva()); s.a = s.a.astype(np.float32)
+        for j, n in enumerate(('outerdoors_knocker', 'outerdoors_chain')):
+            x = 280 + 84 * j; S.pic(s, of('jailcell'), x, 100, 2)
+            if j < full: S.pic(s, (cut_icon(K.OWN[n, 0]), 13, 13), x, 62, 2); S.pic(s, of('jailcell', 'bars'), x, 100, 2)
+        Q.append(s)
+    sheet_of(Q, 'regel')
+def cut_icon(f):
+    import skills; return np.asarray(skills.paint({('x', 0): f}, 'x', 0).convert('RGBA').resize((26, 26), Image.BOX))
+def icons37(): SKILLS.clear(); sets('37', ('outerdoors', 'innercell'), 'skills', [('outerdoors_knocker', 'Door Knocker'), ('outerdoors_lunch', 'Picnic Cake'), ('outerdoors_bars', 'Behind Bars'), ('outerdoors_chain', 'Iron Ball'), ('innercell_hairpin', 'Hairpin'), ('innercell_oil', 'Lock Oil'), ('innercell_tea', 'Tea in Jail'), ('innercell_bolt', 'Double Bolt'), ('innercell_breakout', 'Breakout')])
+def small37():
+    import story_jail as S; small([('outerdoors', 'The Outer Doors'), ('innercell', 'The Innermost Cell')], [('aventurine', 'Aventurine'), ('astrophyllite', 'Astrophyllite')], [(S.prop(S.SJ.picnic)[0], 'since lunch', 1), (S.prop(S.SJ.lockpile, 2)[0], 'not good enough', 1)], 'kleines')
+
+
+# ---------------------------------------------------------------- the harbour without a pier
+
+HARBOUR = (('Buoy', 'buoy', 'Buoy'), ('Fish Crate', 'fishcrate', 'Ripest Crate'))
+def foes38(): rows(HARBOUR, 'gegner', 2700)
+def bill38():
+    boss('Captain Bill', 'captainbill', [('swallows Tau', 'tau_in', 0), ('swallows Riva', 'riva_in', 0), ('sneezes', 'sneeze', 2)], 3300); line_up(f'{OUT}/captain-bill-schnabel.png', [[('full', of('captainbill')), ('empty', of('captainbill', 'empty')), ('open', of('captainbill', 'opens', 1)), ('about to sneeze', of('captainbill', 'sneeze', 1)), ('empty and glad', of('captainbill', 'empty_glad')), ('holds still', of('captainbill', 'write'))]], k=2, back=BACK, width=3000)
+def shapes38(): shapes_([(n, m) for n, m, _ in HARBOUR] + [('Captain Bill', 'captainbill')], 'silhouetten')
+def places38(): sheet_of([fight29('pier', of('fishcrate'), him=tau(), her=riva()), fight29('pier', of('captainbill'), him=tau(), her=riva()), fight29('pier', of('buoy'), far='pier_back_far', him=tau(), her=riva()), fight29('pier', of('captainbill', 'empty_glad'), far='pier_night_far', him=tau(), her=riva())], 'orte')
+def icons38(): SKILLS.clear(); sets('38', ('pier',), 'skills', [('pier_oar', 'Harbour Pole'), ('pier_oar', 'Shove', 1), ('pier_herring', 'Cold Herring'), ('pier_chowder', 'Fish Soup'), ('pier_tuba', 'Tuba'), ('pier_plank', 'Whole Pier'), ('pier_ferry', 'Noon Ferry')])
+def small38():
+    import story_beak as S; small([('pier', 'The Missing Pier')], [('hemimorphite', 'Hemimorphite')], [(S.tuba_()[0], 'a little damp', 1), (S.prop(S.SB.gap_sign)[0], 'mind the gap', 1), (S.kiosk_()[0], 'the kiosk', 1)], 'kleines')
+
+
+ACTS = {'38': [foes38, bill38, shapes38, places38, icons38, small38],
+    '37': [foes37, warden37, tumbler37, shapes37, places37, icons37, small37, rule37],
+    '36': [foes36, wall36, bidder36, lady36, hat36, shapes36, places36, rule36, icons36, map36, small36],
+    '35': [foes35, pig35, bo35, shapes35, places35, rule35, icons35, small35],
+    '34': [look34, foes34, tidy34, carat34, arm34, tare34, shapes34, places34, icons34, map34, rule34, small34]}
+STILLS = {'34': 'story_bill', '35': 'story_piggy', '36': 'story_ball', '37': 'story_jail', '38': 'story_beak'}
+JOBS = {f.__name__: f for q in ACTS.values() for f in q}
+for a_, m_ in STILLS.items(): JOBS |= scenes(m_, a_)
+
+
+def run(n): JOBS[n](); return n
+
+
+if __name__ == '__main__':
+    os.makedirs(OUT, exist_ok=True); want = []
+    for a in sys.argv[2:]: want += [f.__name__ for f in ACTS[a]] + [n for n in JOBS if n.startswith(a + '_')] if a in ACTS else [a]
+    with ProcessPoolExecutor(4) as ex:
+        for n in ex.map(run, want): print(n)
