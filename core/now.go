@@ -146,6 +146,7 @@ func (*stand) act(r *Run, _ time.Duration) {
 	for _, t := range r.Enemy.Tricks {
 		if t, ok := t.(*RushHour); ok && t.Over {
 			r.Outcome, r.Leaves = Lost, true // nobody has won
+			r.say("")                        // or its last line would stand there as the result
 		}
 	}
 }

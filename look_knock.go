@@ -1,10 +1,75 @@
 package main
 
-import rl "github.com/gen2brain/raylib-go/raylib"
+import (
+	"slices"
+	"strconv"
+
+	rl "github.com/gen2brain/raylib-go/raylib"
+
+	"oneagainst/core"
+)
 
 // How the act "knock" looks. Its rules lie in core/knock.go.
 
+const (
+	portholesX, portholesY = 516, 34 // at the top, beside the pause
+	portholesApart         = 40      // from one porthole of the sign to the next
+)
+
+// knockSeen is the scene of the last picture: the sign with the windows hangs behind the fighters.
+var knockSeen *scene
+
+// portholes draws the three windows as they are now, and under each bright one how long it stays
+// so. While somebody turns over, one bar says how long both stand still.
+func (h *hud) portholes(l *core.NightLight) {
+	if h.greeting || knockSeen == nil {
+		return
+	}
+	fig := knockSeen.figures["windows"]
+	if fig == nil {
+		return
+	}
+	lit := l.Bright()
+	if l.Turning > 0 {
+		h.shine(portholesX, portholesY, 220, 100, with(gold, 0.3+0.3*pulse(2)))
+	}
+	drawSized(fig.base, fig.anim("idle")[lit], portholesX, portholesY, 1, 2, rl.White)
+	if l.Turning > 0 {
+		h.timeLeft(portholesX, portholesY+22, float32(l.Turning)/float32(core.WindowStops), gold)
+		return
+	}
+	left := l.Lit // the sign fills from the left, so the one that lasts longest comes first
+	slices.SortFunc(left[:], func(a, b core.Pause) int { return int(b - a) })
+	for i := range lit {
+		x := float32(portholesX + portholesApart*(i-1))
+		box(x-18, portholesY+20, 36, 10, ink)
+		box(x-16, portholesY+22, 32, 6, hollow)
+		box(x-16, portholesY+22, 2*round(16*float32(left[i])/float32(core.WindowStays)), 6, gold)
+	}
+}
+
 func init() {
+	show(func(l *core.NightLight, r *core.Run) display {
+		d := display{
+			below: func(h *hud) {
+				if r.Outcome == core.Fighting { // the result is written there
+					h.portholes(l)
+				}
+			},
+			draw: func(_ *hud, view *scene) { knockSeen = view },
+		}
+		if n := l.Bright(); n > 0 {
+			d.far = "lit" + strconv.Itoa(n)
+		}
+		switch {
+		case l.Turning > 0:
+			d.pose, d.firm = "still", true
+		case l.Bright() == 2 && r.Enemy.Bar.Move == nil: // one more and somebody wakes
+			d.pose = "hush"
+		}
+		return d
+	})
+
 	ship := scenery{
 		layers: "sleepingship", stands: sleepingshipStands, fars: []string{"lit1", "lit2", "lit3"}, // so many windows are bright
 		light: [2]rl.Color{rl.White, rl.White},

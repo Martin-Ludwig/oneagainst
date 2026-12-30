@@ -87,6 +87,9 @@ func TestNobodyWinsAtTheDoor(t *testing.T) {
 		if hp := r.Hero.HP; hp < nowLeast || hp > nowMost {
 			t.Errorf("plays %v: %d HP are left", plays, hp)
 		}
+		if r.Twist.Text != "" {
+			t.Errorf("%q stands there as the result", r.Twist.Text)
+		}
 		if !r.Leaves || len(r.Buttons) > 0 || p.saw(Scene{Key: "hold_the_door"}) {
 			t.Error("there is a screen for the result")
 		}

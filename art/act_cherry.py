@@ -3,19 +3,32 @@ import numpy as np
 
 
 def FOES():
-    import bench, bunting, cheer, rollingpin
-    return [bunting, rollingpin, bench, cheer]
+    import bunting, cheer, rollingpin
+    return [bunting, rollingpin, cheer]
 
 
 def BOSSES():
     """The last one is Auntie Once (auntieonce.py), whom the players know."""
-    import firstrule, thecrowd
-    return [firstrule, thecrowd]
+    import bench, firstrule, thecrowd
+    from acts import big
+    # The figure "bench" is the one on the night train, so the foe goes under another name.
+    return [firstrule, thecrowd, (bench, '_foe', bench.frames(), {}), (bench, '_big', big(bench.frames()), {})]
+
+
+class Flat:
+    """The figures of cherrybits.py have no light and no points to hold, build.py wants both."""
+
+    def __init__(self, name): self.name = name
+
+    def __call__(self, p):
+        import cherrybits
+        a = getattr(cherrybits, self.name)(p)[0]
+        return a, np.zeros_like(a), dict(hilt=(0, 0), tip=(0, 0), off=(0, 0))
 
 
 def FIGURES():
     import cherrybits, youngemil, youngman
-    return [('youngemil', youngemil.frames(), youngemil.draw, youngemil.OX, youngemil.OY, youngemil.H), ('youngman', youngman.frames(), youngman.draw, youngman.OX, youngman.OY, youngman.H)] + [(n, F, f, ox, oy, h) for n, f, F, w, h, ox, oy in cherrybits.ALL]
+    return [('youngemil', youngemil.frames(), youngemil.draw, youngemil.OX, youngemil.OY, youngemil.H), ('youngman', youngman.frames(), youngman.draw, youngman.OX, youngman.OY, youngman.H)] + [(n, F, Flat(f.__name__), ox, oy, h) for n, f, F, w, h, ox, oy in cherrybits.ALL]
 
 
 def ICONS():

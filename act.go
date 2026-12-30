@@ -75,6 +75,7 @@ type display struct {
 	away       bool    // Riva is in the picture of the foe, she is missing at her place
 	down       string  // the animation in which the foe goes down, draw is not asked any more by then
 	firm       bool    // the pose stays, whether the foe strikes or is hurt, away does this too
+	stays      bool    // the foe does not walk away at the end of a fight that nobody has won
 	bare       bool    // no flowers either, the HP do not matter any more
 }
 
