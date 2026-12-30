@@ -373,8 +373,16 @@ def small60(): small([('lowwater', 'Salt Cellar'), ('saltworks', 'The Big Lump')
 def icons60(): SKILLS.clear(); sets('60', ('lowwater', 'saltworks'), 'skills', [('lowwater_teacup', 'Bailing Teacup'), ('lowwater_boots', 'Wet Boots'), ('lowwater_fish', 'Dried Fish'), ('lowwater_ladder', 'Rising Boat'), ('lowwater_line', 'Tight Rope'), ('saltworks_grains', 'Thrown Salt'), ('saltworks_sneeze', 'Dry Sneeze'), ('saltworks_crust', 'Salt Crust'), ('saltworks_shaker', 'Good Shake'), ('saltworks_wash', 'Quick Rinse')])
 def map60(): map42('sevencourses', (3,), ('sevencourses_3',), 'act_pinch')
 
+def foes61(): rows42((('Small Cube', 'smallcube'), ('Cold Spoon', 'coldspoon')))
+def bosses61(): boss('Brain Freeze', 'brainfreeze', [('waits', 'waits', 0), ('opens the door', 'opens', 0), ('practises', 'practises', 0), ('smaller', 'w1_idle', 0), ('nearly gone', 'w2_idle', 0), ('small bites', 'w2_waves', 0)]); bits('lemonbits', [[('calm spot', 'calmring', 'idle', 0), ('cold fingers', 'calmring', 'cold', 0), ('full', 'lemoncup', 'idle', 0), ('empty', 'lemoncup', 'empty', 0), ('a spoon', 'lemonspoon', 'idle', 0)], [('his own bowl', 'lemonhopper', 'idle', 0), ('handle inside', 'insidedoor', 'idle', 0), ('not a sound', 'insidedoor', 'open', 0)]], 'kleinteile')
+def places61(): q = both58(); F = fight29; sheet_of([F('icebox', of('smallcube'), **q), F('icebox', of('coldspoon'), **q), F('icebox', of('brainfreeze'), **q)], 'orte')
+def small61(): small([('icebox', 'Brain Freeze')], [('cryolite', 'Cryolite')], [], 'kleines')
+def icons61(): SKILLS.clear(); sets('61', ('icebox',), 'skills', [('icebox_cube', 'Cube Down the Neck'), ('icebox_spoonful', 'One Spoonful'), ('icebox_lemon', 'Bitten Lemon'), ('icebox_door', 'Frosty Door'), ('icebox_shiver', 'Cold Shiver')])
+def map61(): map42('sevencourses', (4,), ('sevencourses_4',), 'act_lemon')
 
-ACTS = {'60': [foes60, bosses60, places60, small60, icons60, map60],
+
+ACTS = {'61': [foes61, bosses61, places61, small61, icons61, map61],
+        '60': [foes60, bosses60, places60, small60, icons60, map60],
         '59': [foes59, bosses59, places59, small59, icons59, map59],
         '58': [look58, foes58, bosses58, dishes58, places58, small58, icons58, map58],
         '57': [foes57, bosses57, places57, small57, icons57, map57],
