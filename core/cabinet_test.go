@@ -61,7 +61,7 @@ func TestBellsRing(t *testing.T) {
 		t.Errorf("a stolen move leaves %d bells, stopped %v", l.Rung, l.Stopped)
 	}
 	foeLands(r, true)
-	if foeLands(r, true); l.Rung != bellsMost {
+	if foeLands(r, true); l.Rung != BellsMost {
 		t.Errorf("%d bells ring", l.Rung)
 	}
 	l.Begin(nil)
@@ -113,7 +113,7 @@ func TestNoGuardBeforeTheBoss(t *testing.T) {
 	r := started(g, cabinetAreas[0])
 	r.Area.Stages = 10
 	r.Stage = r.Area.Stages - 1
-	r.place[0].(*Bells).Rung = bellsMost
+	r.place[0].(*Bells).Rung = BellsMost
 	if r.guarded() {
 		t.Error("a guard comes before the boss")
 	}
@@ -145,10 +145,10 @@ func TestTheAttendantHandsOutNumbers(t *testing.T) {
 		t.Error("the basic attack brings it back")
 	}
 	r.Hero.Chains[i].Cooldown = time.Minute
-	if letPass(r, handsInFor); a.Taken != 0 || r.Hero.Chains[i].Rests || r.Hero.Chains[i].Cooldown != 0 {
+	if letPass(r, HandsInFor); a.Taken != 0 || r.Hero.Chains[i].Rests || r.Hero.Chains[i].Cooldown != 0 {
 		t.Errorf("it does not come back ready: %+v", a)
 	}
-	letPass(r, handsInEvery-handsInFor)
+	letPass(r, handsInEvery-HandsInFor)
 	i = a.Taken
 	other := 1 + i%(len(r.Hero.Chains)-1)
 	pressable(t, r, other, true, Tau)
@@ -264,7 +264,7 @@ func TestMrTareWeighs(t *testing.T) {
 	r.Enemy.HP = r.Enemy.MaxHP / 2
 	letPass(r, time.Second)
 	press(r, 1, false)
-	if letPass(r, swapShows); s.His != 8 || s.Turning != 0 { // the foe goes on, so only his side is sure
+	if letPass(r, SwapShows); s.His != 8 || s.Turning != 0 { // the foe goes on, so only his side is sure
 		t.Errorf("stopped: %d and %d", s.His, s.Ours)
 	}
 
@@ -272,11 +272,11 @@ func TestMrTareWeighs(t *testing.T) {
 	s.His, s.Ours = 1, 6
 	r.Enemy.Halt = time.Hour // so that nothing else is put on the scales
 	r.Enemy.HP = r.Enemy.MaxHP / 2
-	letPass(r, swapShows+2*frame)
+	letPass(r, SwapShows+2*frame)
 	if s.His != 6 || s.Ours != 1 || weigh(false) != 125 || weigh(true) != 100 {
 		t.Errorf("after the swap: %d and %d", s.His, s.Ours)
 	}
-	if letPass(r, 2*swapShows); s.His != 6 || s.Fast {
+	if letPass(r, 2*SwapShows); s.His != 6 || s.Fast {
 		t.Error("he swaps twice, or hurries early")
 	}
 	r.Enemy.HP = r.Enemy.MaxHP / 4

@@ -9,7 +9,7 @@ import (
 // through rings one, a stolen move stops one, and two that ring call a guard after the fight.
 type Bells struct {
 	noTrick
-	Rung    int           // bells that ring, 0 to bellsMost
+	Rung    int           // bells that ring, 0 to BellsMost
 	Stopped bool          // the last thing that happened is that a stolen move stopped one
 	Since   time.Duration // since a bell last rang or was stopped
 	Guard   bool          // the foe in the ring is a guard that the bells have called
@@ -27,7 +27,7 @@ const (
 func newBells() Trick { return &Bells{Since: time.Hour} }
 
 func (l *Bells) Begin(*Bout) {
-	if l.Rung >= bellsMost { // also if nobody could follow that fight
+	if l.Rung >= BellsMost { // also if nobody could follow that fight
 		l.Rung = 0
 	}
 	l.Stopped, l.rang = false, false
@@ -48,7 +48,7 @@ func (l *Bells) Struck(b *Bout, m Blow) {
 	if !m.Move.Big || m.Parried || m.Damage <= b.Foe.Last.Blocked {
 		return
 	}
-	l.Rung, l.Stopped, l.Since, l.rang = min(l.Rung+1, bellsMost), false, 0, true
+	l.Rung, l.Stopped, l.Since, l.rang = min(l.Rung+1, BellsMost), false, 0, true
 	b.Once(bellSeen, textOneBell)
 }
 
@@ -79,7 +79,7 @@ func (l *Bells) calls(r *Run) bool {
 		}
 		p.Seen = append(p.Seen, firstGuardSeen)
 		l.first = true
-	} else if l.Rung < bellsMost {
+	} else if l.Rung < BellsMost {
 		return false
 	}
 	l.due = true
@@ -111,7 +111,7 @@ func (a *Attendant) Pass(b *Bout) bool {
 		a.take(b)
 	}
 	if a.Taken > 0 && !a.Hung && !b.Heroes.Charging(a.Taken) {
-		a.Hung, a.Left = true, Pause(handsInFor)
+		a.Hung, a.Left = true, Pause(HandsInFor)
 		b.Skill(a.Taken).Rests = true
 	}
 	return false
@@ -249,7 +249,7 @@ func (t *Tare) Pass(b *Bout) bool {
 	t.Fast = 3*b.Foe.HP < b.Foe.MaxHP
 	switch {
 	case !t.Reached && 3*b.Foe.HP <= 2*b.Foe.MaxHP:
-		t.Reached, t.Turning = true, Pause(swapShows)
+		t.Reached, t.Turning = true, Pause(SwapShows)
 		b.Say(textTurnItRound)
 	case t.Turning > 0 && !t.Turning.Pass(b.Dt):
 		t.His, t.Ours = t.Ours, t.His
