@@ -13,6 +13,7 @@ type Enemy struct {
 	Overtime int                         // how often it grew stronger because the fight takes so long
 	tells    func(key, line string) bool // see Bout.Once
 	easy     bool                        // see Bout.Easy
+	Peaceful bool                        // it never attacks, see peace.go
 	yields   bool                        // the fight is won although it still stands
 	pause    time.Duration               // between two moves
 	wait     time.Duration               // until the next one
@@ -79,6 +80,7 @@ func newEnemy(k EnemyKind, stage int, boss bool) Enemy {
 		},
 		pause: k.Pause, wait: k.Pause, little: k.little, naps: k.naps, mirrors: k.mirrors, waits: k.waits,
 	}
+	e.Peaceful = k.peaceful
 	e.drifts, e.mimics, e.stamps = k.drifts, k.mimics, k.stamps
 	e.inspects = len(k.stamps.rules) == int(ruleCount)
 	if k.stretches {
@@ -170,7 +172,7 @@ func (e *Enemy) act(dt time.Duration, hero *Fighter, rng *rand.Rand) {
 	if e.agree(dt, hero) || !e.Alive() {
 		return
 	}
-	if e.play(dt, hero, rng) || !e.Alive() || !hero.Alive() {
+	if e.play(dt, hero, rng) || !e.Alive() || !hero.Alive() || e.Peaceful {
 		return
 	}
 	e.house(dt, hero, rng)

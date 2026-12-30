@@ -25,6 +25,7 @@ var keys = map[string]core.Input{
 	"p": {Pause: true},
 	"1": {Key: core.KeyL}, "2": {Key: core.KeyX}, "3": {Key: core.KeyY}, "4": {Key: core.KeyR},
 	"l": {Key: core.KeyL}, "x": {Key: core.KeyX}, "y": {Key: core.KeyY}, "r": {Key: core.KeyR},
+	"5": {Key: core.KeySelect}, "s": {Key: core.KeySelect},
 }
 
 // newInputReader returns a function that reads the input of the current frame.

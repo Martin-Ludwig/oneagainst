@@ -18,6 +18,7 @@
 | 28 | Eine Zeile lag über dem Bild, das sie erklärte; eine Szene hatte einen Text aus der Regie statt der Dialoge | Zeilen zu etwas, das man sehen soll, kommen erst danach. Vor dem Einsetzen `akt.go` nach deutschen Wörtern absuchen |
 | 29 | Ein Dorf, das zu ist, wirkte an vielen Stellen weiter (Tipps, Überfälle, Bild); vier Knöpfe mit demselben Bild; eine Frage, auf die man schweigen darf | `Profile.Aboard`, `Where`, `display.costume`, `scenery.frees`, `Slide.Quiet` |
 | 30 | Der Name eines Planeten am Rand war abgeschnitten; ein Zeichen zeigte nicht, dass die Aufgabe schon verloren war | Namen auf der Sternkarte rücken in den Bildschirm. Ein Zähler für eine Challenge braucht drei Zustände: frei, verbraucht, verloren |
+| 31 | Gegner, die nie angreifen, gab es nicht; die Bots warteten bei ihnen ewig; eine Szene hing am Ausgang des Bosskampfs | `core/peace.go` mit Knopf und Abschied, `Sequel.Detour`, `Scene.When`, `Scene.Evening`. Wer eine neue Art Kampf baut, bringt sie zuerst dem Bot in `balance_test.go` bei |
 
 ## Was ein Akt kostet
 
@@ -40,6 +41,7 @@ Nur das Bauen, ohne Planung, Texte und Zeichnungen. Dollar nach der Preisliste d
 | 28 | Sonnet: Regeln (85k Token, 3 min), Bilder (65k, 9 min), Anzeige (76k, 22 min neben anderem). Opus: Balance, Abnahme (103k, 8 min) | rund 50 min | nicht gerechnet | eine Pointe unter einer Sprechblase, ein Zeichen unter dem Knoten |
 | 29 | Sonnet: Regeln aus der Probe (72k Token, 3 min), Bilder (163k, 23 min), Anzeige (125k, 7 min). Opus: Haken, Balance, Abnahme (169k, 16 min) | rund 100 min | nicht gerechnet | ein Überfall auf ein Dorf, in dem niemand war |
 | 30 | Sonnet: Regeln (65k Token, 2 min), Bilder (114k, 9 min), Anzeige (79k, 14 min). Opus: Abnahme (80k, 7 min) | rund 45 min neben anderem | nicht gerechnet | ein Zeichen ohne letzten Zustand |
+| 31 | Opus: Haken. Sonnet: Regeln (73k Token, 16 min), Bilder (114k, 20 min), Anzeige (96k, 4 min). Opus: Abnahme (144k, 12 min) | rund 100 min neben anderem | nicht gerechnet | eine Bossregel, die kaum griff, weil ihre Bedingung (volle HP) selten eintrat |
 
 ## Welches Modell für was
 

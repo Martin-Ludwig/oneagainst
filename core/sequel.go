@@ -23,6 +23,8 @@ type Sequel struct {
 	Wish string // the aim while the boss is beaten and the wish is not done
 	Home Scene  // the end
 
+	Detour Detour // what the end needs in addition if the player has come to it another way
+
 	Gentle bool   // the end does not wait for any wish
 	Search string // the aim until the scene in the middle of its first run was told, and
 	Found  string // after that
@@ -69,6 +71,28 @@ func (s *Sequel) area() Area { return areaByID(s.Area) }
 // ends reports whether the end of the act can be told now, once.
 func (p *Profile) ends(s *Sequel) bool {
 	return s.Home.Key != "" && !p.saw(s.Home) && p.beaten(s.last()) && p.granted(s.Area)
+}
+
+// Detour are slides that come into the end of an act right behind one of its own.
+type Detour struct {
+	Behind string // the key of that slide
+	Slides []Slide
+	When   func(p *Profile) bool
+}
+
+// scene is the detour alone, only to look at it.
+func (d *Detour) scene(s *Sequel) Scene {
+	return Scene{Key: s.Home.Key + "_detour", Slides: d.Slides}
+}
+
+// end is the scene with which the act ends.
+func (s *Sequel) end(p *Profile) Scene {
+	home := s.Home
+	if s.Detour.When != nil && s.Detour.When(p) {
+		at := slices.IndexFunc(home.Slides, func(l Slide) bool { return l.Key == s.Detour.Behind })
+		home.Slides = slices.Insert(slices.Clone(home.Slides), at+1, s.Detour.Slides...)
+	}
+	return home
 }
 
 // granted reports whether nobody who lives in an area of a sequel has a wish left.
@@ -143,7 +167,7 @@ func (p *Profile) begin() *homeStep {
 	case s == nil:
 		return nil
 	case p.ends(s):
-		return &homeStep{Spot: s.last(), Label: textVisit, Aim: s.Aim, Scene: func(*Profile) Scene { return s.Home }}
+		return &homeStep{Spot: s.last(), Label: textVisit, Aim: s.Aim, Scene: s.end}
 	case p.reached(s.area()) || p.Rank < s.area().Rank:
 		return nil
 	}

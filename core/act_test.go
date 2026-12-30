@@ -32,11 +32,12 @@ const (
 type measured struct {
 	easy, normal, hard int     // the worst count of wins, the last one on the hard road on Normal
 	slow               int     // slow players on Normal, only to know
+	short              float64 // seconds the boss has to last, less if it never attacks
 	boss, long         float64 // seconds on Normal, and how many it may be
 }
 
 func (m measured) fair() bool {
-	return m.easy >= fairEasy && m.normal >= fairNormal && m.hard >= fairNormal && m.boss >= bossShort && m.boss <= m.long
+	return m.easy >= fairEasy && m.normal >= fairNormal && m.hard >= fairNormal && m.boss >= m.short && m.boss <= m.long
 }
 
 func (m measured) String() string {
@@ -44,7 +45,10 @@ func (m measured) String() string {
 }
 
 func gauge(a Area) measured {
-	m := measured{easy: fairRuns, normal: fairRuns, hard: fairRuns, long: bossLong}
+	m := measured{easy: fairRuns, normal: fairRuns, hard: fairRuns, long: bossLong, short: bossShort}
+	if a.Boss.peaceful {
+		m.short = 0
+	}
 	if a.Duel {
 		m.long = duelLong
 	}
@@ -148,11 +152,11 @@ func TestActIsFair(t *testing.T) {
 				return
 			}
 			if !*tune {
-				t.Errorf("not fair, want easy %d, normal and hard road %d, boss %d to %.0f s", fairEasy, fairNormal, bossShort, m.long)
+				t.Errorf("not fair, want easy %d, normal and hard road %d, boss %.0f to %.0f s", fairEasy, fairNormal, m.short, m.long)
 				return
 			}
 			hp := 100
-			if m.boss < bossShort || m.boss > m.long {
+			if m.boss < m.short || m.boss > m.long {
 				hp = int(100 * 24 / max(m.boss, 1))
 			}
 			for _, power := range []int{115, 108, 100, 94, 88, 82, 76, 70} {
@@ -392,6 +396,9 @@ func script(a *Act) string {
 	}
 	if a.Sequel != nil {
 		scene("The end", a.Sequel.Home)
+		if d := a.Sequel.Detour; d.When != nil {
+			scene("The end: only for some, behind "+d.Behind, d.scene(a.Sequel))
+		}
 	} else {
 		scene("The end", w.Ending)
 	}

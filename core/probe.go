@@ -148,6 +148,9 @@ func Shots(id string) []string {
 	}
 	if act.Sequel != nil {
 		scene(act.Sequel.Home)
+		if d := act.Sequel.Detour; d.When != nil {
+			scene(d.scene(act.Sequel))
+		}
 	} else {
 		scene(act.World.Ending)
 		all = append(all, "table/"+id)
@@ -170,7 +173,7 @@ func (g *Game) Shoot(name string) {
 	g.options.Store = nil
 	switch kind {
 	case "scene":
-		for _, s := range everyScene() {
+		for _, s := range append(everyScene(), detours()...) {
 			if s.Key == words[0] {
 				g.Profile = upTo(acts[len(acts)-1].first())
 				story := g.Profile.told(s.Slides[number(1)])
@@ -311,6 +314,17 @@ func worldOrArea(id string) *World {
 		return worldByID(s.World)
 	}
 	return worldByID(id)
+}
+
+// detours are the slides that only some players see at the end of an act. They are saved under
+// the key of that end, so everyScene leaves them out.
+func detours() (all []Scene) {
+	for i := range sequels {
+		if d := &sequels[i].Detour; d.When != nil {
+			all = append(all, d.scene(&sequels[i]))
+		}
+	}
+	return all
 }
 
 // everyScene are those of the acts.

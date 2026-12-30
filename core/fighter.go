@@ -89,6 +89,8 @@ type Fighter struct {
 	Pull      *Pull         // that the heroes hold on in, nil anywhere but on the sea floor
 	Drift     time.Duration // left in which the pull carries it along, and its bar stands still
 	Halt      time.Duration // left in which its bar stands still because of a trick
+	Polite    bool          // it does not begin the fight before the player presses something
+	Parted    bool          // it was left in peace: nobody fights any more, and it waves
 	Poured    time.Duration // left until what the mould holds comes again
 	Hem       *Hem          // nil if it has none
 	Strange   bool          // her pieces work, but nobody has found her yet
@@ -216,7 +218,7 @@ func (f *Fighter) Basic() float32 {
 // goOn puts the basic attack into a bar that rests, where it was before a skill took its
 // place.
 func (f *Fighter) goOn(foe *Fighter) {
-	if !f.Tireless || f.Bar.Move != nil || !foe.Alive() {
+	if !f.Tireless || f.Polite || f.Bar.Move != nil || !foe.Alive() {
 		return
 	}
 	m := f.Chains[0].Next()
@@ -333,9 +335,10 @@ func addEnergy(energy, n int) int {
 // press starts the next move of skill i. If it cannot be used nothing happens
 // and the running move goes on.
 func (f *Fighter) press(i int, foe *Fighter) {
-	if !foe.Alive() {
+	if !foe.Alive() || foe.Parted {
 		return
 	}
+	f.Polite = false
 	if f.Tireless && f.finishes(i) {
 		f.finish(foe)
 		if !foe.Alive() || !f.CanPress(i) || f.InVain(i, foe) { // it was only pressed to finish early
@@ -377,8 +380,12 @@ const strikeAfter = 300 * time.Millisecond
 // move early, whatever that is. Too early it only spends the one try that every move has, or
 // hammering on it would make each move perfect.
 func (f *Fighter) strike(foe *Fighter) {
+	if f.Polite && !foe.Parted { // it only begins the fight
+		f.Polite = false
+		return
+	}
 	switch b := &f.Bar; {
-	case !foe.Alive():
+	case !foe.Alive() || foe.Parted:
 	case b.InZone() && !b.Missed:
 		f.finish(foe)
 	case b.Move == nil || b.Charged >= strikeAfter:

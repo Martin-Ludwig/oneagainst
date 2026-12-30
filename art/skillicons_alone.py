@@ -79,3 +79,6 @@ def f(c):
     with at(24, 21, -16, 1.):
         c.put(poly((-14, -7), (14, -19), (19, -17), (16, -5)), PIANO, 1.4); c.put(blob((-19, -4), (17, -4), (20, 1), (17, 7), (-19, 7)), PIANO, 3); c.flat(rect(-19, -1, -9, 3.6, 0), 'fffcf0'); [c.flat(rect(-18 + 3 * i, -1, -16.6 + 3 * i, 1.6, 0), '2c1820') for i in range(3)]; [c.put(rect(x, 7, x + 3.4, 18, 0), PIANO, 1.2) for x in (-16, 1, 12)]
     [c.flat(line(p, 2.4), 'fff0d4') for p in (((8, 3), (8, 10)), ((40, 1), (40, 8)), ((24, 0), (24, 4)))]
+
+
+PAINT = OWN                                                                     # what skills.py asks for

@@ -558,7 +558,7 @@ func (r *Run) watch(cleared bool) {
 	p.Tallies[world.ID] = tally
 
 	fresh := r.challenged()
-	if r.won() {
+	if r.won() && !r.usual {
 		if s := r.game.bossLoot(r.Area); s != nil {
 			r.News = append(r.News, News{Text: s.Name, Loot: true})
 		}
