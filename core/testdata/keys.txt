@@ -170,6 +170,7 @@ area cakebridge
 area carfour
 area carnine
 area carpet
+area catchoftheday
 area cheapfloor
 area clockwork
 area closing
@@ -227,6 +228,7 @@ area lastword
 area lecture
 area ledger
 area longreceipt
+area lowwater
 area mail
 area match
 area mesmer
@@ -262,6 +264,7 @@ area ringroom
 area ritual
 area rug
 area rushhour
+area saltworks
 area saynothing
 area shadow
 area shelf
@@ -368,6 +371,10 @@ challenge carpet/drifted
 challenge carpet/noheal
 challenge carpet/perfects
 challenge carpet/sunday
+challenge catchoftheday/boss
+challenge catchoftheday/noheal
+challenge catchoftheday/perfects
+challenge catchoftheday/time
 challenge cheapfloor/boss
 challenge cheapfloor/drifted
 challenge cheapfloor/hat
@@ -644,6 +651,11 @@ challenge longreceipt/drifted
 challenge longreceipt/noheal
 challenge longreceipt/paid
 challenge longreceipt/perfects
+challenge lowwater/boss
+challenge lowwater/drifted
+challenge lowwater/noheal
+challenge lowwater/perfects
+challenge lowwater/shake
 challenge mail/boss
 challenge mail/herd
 challenge mail/noheal
@@ -814,6 +826,11 @@ challenge rushhour/boss
 challenge rushhour/noheal
 challenge rushhour/perfects
 challenge rushhour/time
+challenge saltworks/boss
+challenge saltworks/drifted
+challenge saltworks/noheal
+challenge saltworks/perfects
+challenge saltworks/rinse
 challenge saynothing/boss
 challenge saynothing/noheal
 challenge saynothing/perfects
@@ -1061,9 +1078,11 @@ find scanner
 find sea
 find second_hut
 find shopping_list
+find silver_tag_on_a_hook
 find sketch
 find sketchbook
 find slice_of_cake
+find small_wooden_spoon
 find spot_of_daylight
 find sugar_cube
 find tarred_rope
@@ -1140,6 +1159,7 @@ gem lastminute
 gem lecture
 gem ledger
 gem longreceipt
+gem lowwater
 gem mail
 gem match
 gem mesmer
@@ -1169,6 +1189,7 @@ gem ringboats
 gem ringroom
 gem ritual
 gem rug
+gem saltworks
 gem shadow
 gem shelf
 gem shifts
@@ -1208,6 +1229,7 @@ quest boxes
 quest cannot_weigh
 quest clear_the_deck
 quest clear_the_pier
+quest could_you_win_quietly
 quest count_again
 quest count_to_twenty
 quest cups
@@ -1229,6 +1251,7 @@ quest half_full_or_empty
 quest halfhill
 quest hat_first
 quest hold_beard
+quest home_to_the_sea
 quest how_many_want_cake
 quest in_three
 quest in_through_the_back
@@ -1259,6 +1282,7 @@ quest old_shells
 quest one_big_knot
 quest one_line_left
 quest only_cardboard
+quest only_one_arm
 quest other_slipper
 quest pay_it_back
 quest pick_me_up
@@ -1318,6 +1342,7 @@ quest without_falling
 quest wrong_door
 quest wrong_pieces
 scene 
+scene a_brick_with_good_manners
 scene a_good_ending
 scene a_hat_on_a_duck
 scene a_hundred_kicks
@@ -1355,6 +1380,7 @@ scene after_seven_courses
 scene after_small_round_hole
 scene after_so_quiet_in_there
 scene after_start_again_tomorrow
+scene after_still_warm
 scene after_still_with_me
 scene after_teabag_sail
 scene after_the_big_drawer
@@ -1396,6 +1422,7 @@ scene count_the_windows
 scene dented_old_thing
 scene dish_of_the_day
 scene does_not_fit
+scene dont_look_down_here
 scene evenfield
 scene every_wall
 scene every_window
@@ -1461,6 +1488,7 @@ scene not_yet
 scene nothing_is_wrong
 scene now_i_am_tired
 scene number_31
+scene number_eight
 scene on_cushions
 scene one_at_a_time
 scene one_drop_left_behind
@@ -1517,6 +1545,7 @@ scene that_is_a_fine
 scene thats_my_whole_job
 scene thats_the_sea
 scene the_bill
+scene the_boats_are_up
 scene the_crank
 scene the_day_before
 scene the_front_half
@@ -1616,6 +1645,7 @@ set lastminute
 set lecture
 set ledger
 set longreceipt
+set lowwater
 set mail
 set match
 set mesmer
@@ -1645,6 +1675,7 @@ set ringboats
 set ringroom
 set ritual
 set rug
+set saltworks
 set shadow
 set shelf
 set shifts
@@ -1963,6 +1994,11 @@ skill longreceipt_milk
 skill longreceipt_sticker
 skill longreceipt_unrolled
 skill longreceipt_wrap
+skill lowwater_boots
+skill lowwater_fish
+skill lowwater_ladder
+skill lowwater_line
+skill lowwater_teacup
 skill mail_label
 skill mail_milk
 skill mail_return
@@ -2113,6 +2149,11 @@ skill rug_lasso
 skill rug_nap
 skill rug_sock
 skill rug_static
+skill saltworks_crust
+skill saltworks_grains
+skill saltworks_shaker
+skill saltworks_sneeze
+skill saltworks_wash
 skill shadow_dagger
 skill shadow_end
 skill shadow_knives
@@ -2461,10 +2502,15 @@ spot rounds/water
 spot sevencourses/a_chair_in_the_queue
 spot sevencourses/a_word_missing
 spot sevencourses/backtable
+spot sevencourses/boat_with_wet_windows
 spot sevencourses/breadboard
+spot sevencourses/catchoftheday
 spot sevencourses/empty_cushion
 spot sevencourses/larder
+spot sevencourses/lowwater
+spot sevencourses/marks_to_the_ceiling
 spot sevencourses/queueup
+spot sevencourses/saltworks
 spot sevencourses/somebodytoeatit
 spot sevencourses/tasteless
 spot ships/blackboard
