@@ -102,7 +102,7 @@ func TestTheLineTurnsAndStumbles(t *testing.T) {
 	}
 	p.Line = []PilePicture{PileStrike, PileBig, PileStrike}
 	press(r, tau, false)
-	if !slices.Equal(p.Line, []PilePicture{PileBig}) || p.Still != Pause(pushStops) || r.Hero.Deeds.Counts[stumbleKey] != 1 {
+	if !slices.Equal(p.Line, []PilePicture{PileBig}) || p.Still != Pause(PushStops) || r.Hero.Deeds.Counts[stumbleKey] != 1 {
 		t.Fatalf("%v, still %v", p.Line, p.Still)
 	}
 	letPass(r, frame)
@@ -111,7 +111,7 @@ func TestTheLineTurnsAndStumbles(t *testing.T) {
 	}
 	r.Enemy.Bar.start(r.Enemy.Chains[0].Next(), time.Second)
 	charged := r.Enemy.Bar.Charged
-	if letPass(r, pushStops/2); r.Enemy.Bar.Charged != charged {
+	if letPass(r, PushStops/2); r.Enemy.Bar.Charged != charged {
 		t.Error("it goes on although it has stumbled")
 	}
 }
@@ -128,7 +128,7 @@ func TestThereAreNeverThreeAlike(t *testing.T) {
 	r, p := pileOf(t, PileStrike, PileBig, PilePause)
 	tau, riva := lineSkill(t, r, Tau), lineSkill(t, r, Riva)
 	for n := range 400 {
-		p.Still, p.Clock = 0, pushEvery
+		p.Still, p.Clock = 0, PushEvery
 		r.Hero.HP = 9999
 		letPass(r, frame)
 		if l := p.Line; len(l) != 3 || l[0] == l[1] || l[1] == l[2] {
@@ -144,12 +144,12 @@ func TestThereAreNeverThreeAlike(t *testing.T) {
 
 func TestThePileDoesWhatIsInFront(t *testing.T) {
 	r, p := pileOf(t, PilePause, PileStrike, PileBig)
-	if letPass(r, pushEvery-4*frame); r.Enemy.Bar.Move != nil {
+	if letPass(r, PushEvery-4*frame); r.Enemy.Bar.Move != nil {
 		t.Error("it moves in its pause")
 	}
 	p.Line, p.Clock = []PilePicture{PileBig, PileStrike, PilePause}, 0
 	big, after := 0, false
-	for range int(pushEvery/frame) - 2 {
+	for range int(PushEvery/frame) - 2 {
 		r.Hero.HP = 9999
 		letPass(r, frame)
 		m := r.Enemy.Bar.Move
@@ -212,7 +212,7 @@ func TestTheMomentsTakeTurns(t *testing.T) {
 		if (slow == -rainSlows) != (want == SpellRain) || (hard == landingHits) != (want == SpellLanding) {
 			t.Errorf("%v: speed %d, force %d", want, slow, hard)
 		}
-		if idle(r, momentLasts-spellShows+2*frame); !o.Soon || o.Next == o.Now {
+		if idle(r, MomentLasts-spellShows+2*frame); !o.Soon || o.Next == o.Now {
 			t.Errorf("%v: the next one does not show", want)
 		}
 		idle(r, spellShows-2*frame)

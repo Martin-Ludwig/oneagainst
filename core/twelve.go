@@ -82,7 +82,7 @@ func (e *ElevenFiftyNine) Feel(b *Bout, m Blow) {
 	if m.Costly() && m.Damage > 0 {
 		e.Hits++
 	}
-	if m.Early || e.Hits >= holdEvery {
+	if m.Early || e.Hits >= HoldEvery {
 		e.Held, e.Hits = true, 0
 		b.Count(lastHeldKey)
 		b.Say(textLookedAtMe)
@@ -134,7 +134,7 @@ func (p *ThePile) Pass(b *Bout) bool {
 	if p.Still.Pass(b.Dt) {
 		return true
 	}
-	if p.Clock += b.Dt; p.Clock >= pushEvery {
+	if p.Clock += b.Dt; p.Clock >= PushEvery {
 		p.Clock, p.swung = 0, false
 		p.Line = p.Line[1:]
 		p.join(b)
@@ -163,7 +163,7 @@ func (p *ThePile) Feel(b *Bout, m Blow) {
 	for i := range len(p.Line) - 1 {
 		if p.Line[i] == p.Line[i+1] {
 			p.Line = slices.Delete(p.Line, i, i+2)
-			p.Still = Pause(pushStops)
+			p.Still = Pause(PushStops)
 			b.Count(stumbleKey)
 			b.Say(textNoImSorry)
 			return
@@ -228,7 +228,7 @@ func (o *OneMinute) after(s Spell) Spell {
 
 // turn makes s the moment of now.
 func (o *OneMinute) turn(s Spell) {
-	o.Now, o.Next, o.In, o.fed = s, o.after(s), momentLasts, 0
+	o.Now, o.Next, o.In, o.fed = s, o.after(s), MomentLasts, 0
 }
 
 func (o *OneMinute) Pass(b *Bout) bool {

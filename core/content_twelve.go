@@ -8,13 +8,13 @@ import "time"
 const (
 	minuteTwiceKey = "minute_twice" // what one of three minutes is saved under, never rename it
 
-	holdEvery = 2 // costly hits, or one perfect one, until Eleven Fifty-Nine is held
+	HoldEvery = 2 // costly hits, or one perfect one, until Eleven Fifty-Nine is held
 
-	pushEvery = 5 * time.Second // the Pile
-	pushStops = 2 * time.Second // two of a kind behind each other stumble
+	PushEvery = 5 * time.Second // the Pile
+	PushStops = 2 * time.Second // two of a kind behind each other stumble
 
 	rushAlone   = 5 * time.Second // like the first time
-	momentLasts = 6 * time.Second // breakfast, rain, the landing
+	MomentLasts = 6 * time.Second // breakfast, rain, the landing
 
 	lastHeldKey = "minute_held"
 	stumbleKey  = "pile_stumbled"
@@ -113,7 +113,7 @@ var twelveFinale = Area{
 		ID: "rushhour", Name: "Twelve", Place: "The Clock Room", Color: "#E07848", Spark: "#FFFFFF",
 		Boss: EnemyKind{ID: "rush_hour", Name: "Rush Hour", HP: 500, Power: 15, Pause: 450 * time.Millisecond},
 	},
-	After: "timepile", Stages: 1, Gold: 40, Duel: true, Also: []func() Trick{newKnot}, Opening: twelveMindTheCake,
+	After: "timepile", Stages: 1, Gold: 40, Duel: true, Won: TextVictory, Also: []func() Trick{newKnot}, Opening: twelveMindTheCake,
 	Words: []string{
 		"Rush Hour: You two again? One after the other? I haven't got time for one after the other!",
 		"Tau: All these people downstairs are waiting for a minute that's stuck in you.",
