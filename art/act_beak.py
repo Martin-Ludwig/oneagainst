@@ -21,10 +21,10 @@ def LATER():
 
 
 def STILLS():
-    """The stills of the act, under the keys of the game. beak_inside has no slide yet."""
+    """The stills of the act, under the keys of the game."""
     from types import SimpleNamespace
     import story_beak as S
-    paint = {n: getattr(S, f) for n, f in S.NAMES.items() if n != 'beak_inside'}
+    paint = {n: getattr(S, f) for n, f in S.NAMES.items()}
     return [SimpleNamespace(ALL=tuple(paint), NAMES={n: n for n in paint}, **paint)]
 
 

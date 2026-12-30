@@ -206,3 +206,15 @@ func TestTheSneezeBringsEverybodyOut(t *testing.T) {
 		t.Errorf("after the win %+v", k)
 	}
 }
+
+// A boss that leaves in the middle of the fight has not lost, see feud: nobody stays in its beak.
+func TestNobodyStaysInTheBeakOfABossThatLeft(t *testing.T) {
+	_, _, r := arena(t, 1)
+	if r.Enemy.Boss {
+		t.Fatal("the boss is there too early")
+	}
+	r.Hero.Inside = Riva // as the boss left it
+	if r.nextStage(); r.Hero.Inside != Nobody {
+		t.Errorf("%v is still away from the ring", r.Hero.Inside)
+	}
+}
