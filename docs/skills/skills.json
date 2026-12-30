@@ -7197,7 +7197,7 @@
    "boss": {
     "id": "captain_bill",
     "name": "Captain Bill",
-    "hp": 330,
+    "hp": 345,
     "power": 23,
     "pauseMs": 450,
     "skills": [
@@ -7238,7 +7238,7 @@
      "id": "night_porter",
      "name": "Night Porter",
      "hp": 125,
-     "power": 11,
+     "power": 13,
      "pauseMs": 600,
      "skills": [
       "basic_blade",
@@ -7256,8 +7256,8 @@
    "boss": {
     "id": "cloakroom_attendant",
     "name": "The Cloakroom Attendant",
-    "hp": 310,
-    "power": 24,
+    "hp": 335,
+    "power": 22,
     "pauseMs": 450,
     "skills": [
      "basic_jab",
@@ -7327,8 +7327,8 @@
    "boss": {
     "id": "grandfather_clause",
     "name": "Grandfather Clause",
-    "hp": 310,
-    "power": 24,
+    "hp": 355,
+    "power": 22,
     "pauseMs": 450,
     "skills": [
      "basic_jab",
@@ -7368,7 +7368,7 @@
      "id": "glass_pane",
      "name": "Glass Pane",
      "hp": 125,
-     "power": 11,
+     "power": 13,
      "pauseMs": 600,
      "skills": [
       "basic_jab",
@@ -7386,8 +7386,8 @@
    "boss": {
     "id": "cabinet_door",
     "name": "The Cabinet Door",
-    "hp": 310,
-    "power": 24,
+    "hp": 335,
+    "power": 23,
     "pauseMs": 500,
     "skills": [
      "basic_jab",

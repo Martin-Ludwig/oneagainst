@@ -93,7 +93,7 @@ func TestTheUncleTripsOverHisRing(t *testing.T) {
 	}
 	r.Enemy.Bar.start(r.Enemy.Chains[0].Next(), 3*time.Second)
 	at := r.Enemy.Bar.Charged
-	if letPass(r, toldStumbles-4*frame); r.Enemy.Bar.Charged != at {
+	if letPass(r, ToldStumbles-4*frame); r.Enemy.Bar.Charged != at {
 		t.Errorf("his bar goes on from %v to %v", at, r.Enemy.Bar.Charged)
 	}
 	if letPass(r, 8*frame); x.Stumble != 0 || r.Enemy.Bar.Move != nil && r.Enemy.Bar.Charged == at {

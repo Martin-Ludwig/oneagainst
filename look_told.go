@@ -16,6 +16,24 @@ var toldSkies = [...]string{"asleep", "nobells", "nochair", "nochair"}
 // toldLooks are drawn figures of foes who live elsewhere as well, see lookIn.
 var toldLooks = map[string]string{"Night Porter": "told_porter", "Applause": "told_applause"}
 
+// toldDown is the bar over the uncle while he lies over his ring, it says for how long.
+func toldDown(left float32) {
+	const w, y = 96, 112
+	box(foeX-w/2-3, y-2, w+4, 12, ink)
+	box(foeX-w/2-1, y, w, 8, hollow)
+	box(foeX-w/2-1, y, 2*round(w/2*left), 8, gold)
+}
+
+// toldHeld circles the HP of the heroes twice, as in crayon: the Baron says that they win,
+// so nothing takes the last one.
+func toldHeld(h *hud) {
+	at := rl.Vector2{X: heroX, Y: 320}
+	h.shine(at.X, at.Y, 80, 60, with(gold, 0.25+0.2*pulse(1)))
+	rl.DrawRing(at, 15, 19, 0, 360, 40, ink)
+	rl.DrawRing(at, 16, 18, 0, 360, 40, gold)
+	rl.DrawRing(rl.Vector2{X: at.X + 2, Y: at.Y - 2}, 18, 20, 200, 410, 40, gold)
+}
+
 func init() {
 	// The last picture of his fall stays, which the pose "fallen" can do.
 	atlas["told_carat"]["fallen"] = atlas["told_carat"]["trips"]
@@ -23,9 +41,15 @@ func init() {
 		d := display{far: toldSkies[min(t.Fight, len(toldSkies)-1)], his: "hero_told", hers: "partner_told"}
 		if t.Stumble > 0 {
 			d.pose = "fallen"
-			d.draw = func(_ *hud, view *scene) {
-				since := 2*time.Second - time.Duration(t.Stumble)
+		}
+		d.draw = func(h *hud, view *scene) {
+			if t.Winning {
+				toldHeld(h)
+			}
+			if t.Stumble > 0 {
+				since := core.ToldStumbles - time.Duration(t.Stumble)
 				view.fallen = min(float32(since)/float32(500*time.Millisecond), 0.99)
+				toldDown(float32(t.Stumble) / float32(core.ToldStumbles))
 			}
 		}
 		return d

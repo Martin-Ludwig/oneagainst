@@ -89,7 +89,7 @@ def beak_receipt():
 
 def beak_chalk():
     """Night at the pier. He has come back alone and writes something under the beak. One does not see what."""
-    s = quay('night'); pic(s, bill('write', 0), 452, 346, 2, tint=NIGHTT); pic(s, baron('reach'), 236, 346, 2, True, tint=NIGHTT); X, Y = XY(); s.a[seg(X, Y, (306, 236), (314, 224)) < 3.4] = hx('fcfcff'); s.glow(310, 226, 34, 30, 'ffffff', .3); r = np.random.default_rng(2); [s.a.__setitem__(np.hypot(X - x, Y - y) < 1.6, hx('dce4fc')) for x, y in zip(r.integers(296, 330, 7), r.integers(240, 300, 7))]; return done(f32(s))
+    s = quay('night'); pic(s, bill('write', 0), 452, 346, 2, tint=NIGHTT); pic(s, foe(fishcrate, "idle", 0), 236, 352, 2, tint=NIGHTT); pic(s, baron("reach"), 236, 292, 2, True, tint=NIGHTT); X, Y = XY(); s.a[seg(X, Y, (306, 236), (314, 224)) < 3.4] = hx('fcfcff'); s.glow(310, 226, 34, 30, 'ffffff', .3); r = np.random.default_rng(2); [s.a.__setitem__(np.hypot(X - x, Y - y) < 1.6, hx('dce4fc')) for x, y in zip(r.integers(296, 330, 7), r.integers(240, 300, 7))]; return done(f32(s))
 
 
 SCENES = dict(beak_what_wrong='was-mache-ich-falsch', beak_no_pier='kein-steg', beak_hire_one='wir-mieten-einen', beak_brass_band='die-blaskapelle', beak_wet_hair='nasse-haare', beak_inside='im-schnabel', beak_sneeze='er-niest', beak_for_friends='fuer-freunde', beak_receipt='die-quittung', beak_chalk='mit-kreide')

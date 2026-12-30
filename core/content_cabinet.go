@@ -81,14 +81,14 @@ var tareSkills = []*Skill{
 
 // Those who were here before as well, each as strong as it fits the place.
 var (
-	coatHanger    = kindOf("costumes", "coat_hanger").strong(11)
-	coatUmbrella  = kindOf("porch", "umbrella_stand").strong(11)
-	coatSoldier   = kindOf("nursery", "tin_soldier").strong(11)
+	coatHanger    = kindOf("costumes", "coat_hanger").strong(13)
+	coatUmbrella  = kindOf("porch", "umbrella_stand").strong(13)
+	coatSoldier   = kindOf("nursery", "tin_soldier").strong(13)
 	hallSoldier   = kindOf("nursery", "tin_soldier").strong(11)
 	hallPorter    = kindOf("coatcheck", "night_porter").strong(11)
-	shelfWindup   = kindOf("clockwork", "windup").strong(11)
-	shelfPolisher = kindOf("clockwork", "polisher").strong(11)
-	shelfLight    = kindOf("favourites", "display_light").strong(11)
+	shelfWindup   = kindOf("clockwork", "windup").strong(13)
+	shelfPolisher = kindOf("clockwork", "polisher").strong(13)
+	shelfLight    = kindOf("favourites", "display_light").strong(13)
 )
 
 var cabinetAreas = []Area{
@@ -142,7 +142,7 @@ var cabinetAreas = []Area{
 var cabinetFinale = Area{
 	Set: &Set{
 		ID: "weighed", Name: "Weighed", Place: "The Cabinet", Color: "#B8A070", Spark: "#FFFFFF",
-		Boss: EnemyKind{ID: "mr_tare", Name: "Mr. Tare", HP: 295, Power: 17, Pause: 450 * time.Millisecond},
+		Boss: EnemyKind{ID: "mr_tare", Name: "Mr. Tare", HP: 305, Power: 18, Pause: 450 * time.Millisecond},
 	},
 	After: "topshelf", Stages: 1, Gold: 26, Duel: true, Also: []func() Trick{newKnot}, Opening: cabinetArmchair,
 	Words: []string{
@@ -157,7 +157,7 @@ var cabinetFinale = Area{
 		{bossKey, beatNamed("Mr. Tare")},
 		{"noheal", winWithHeals(1)},
 		{"perfects", perfectsInARow(6)},
-		{"time", winWithin(37 * time.Second)},
+		{"time", winWithin(25 * time.Second)},
 	},
 }
 
