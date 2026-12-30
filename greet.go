@@ -58,6 +58,12 @@ func (s *scene) drawGreeting(g core.Shake) {
 
 	if g.Age < fistsPart {
 		s.spark(g.Age - fistsMeet)
+		if g.Button && g.Age >= fistsMeet {
+			drawButton(heroX-41, groundY-58)
+		}
+	} else if fade := g.Age - fistsPart; g.Button && fade < fistsPart { // it goes with her
+		k := float32(fade) / float32(fistsPart)
+		drawButton(heroX-41-round(k*30), groundY-58+round(k*10))
 	}
 }
 
@@ -101,4 +107,13 @@ func (s *scene) breathe() {
 		s.add(particle{x: x + 34 + float32(i)*3, y: groundY - 100 - float32(i%3)*4, vx: 26 + 9*float32(i), vy: -6 - 3*float32(i%4),
 			life: 0.6 + 0.07*float32(i), size: 14 + 3*float32(i%3), color: rl.Color{R: 150, G: 160, B: 180, A: 255}, glows: true})
 	}
+}
+
+// drawButton is the small gold button that he leaves in her hand, for as long as the fists touch.
+func drawButton(x, y float32) {
+	rl.DrawCircleV(rl.Vector2{X: x, Y: y}, 9, ink)
+	rl.DrawCircleV(rl.Vector2{X: x, Y: y}, 7, gold)
+	rl.DrawCircleV(rl.Vector2{X: x, Y: y}, 4, amber)
+	box(x-3, y-1, 2, 2, ink)
+	box(x+1, y-1, 2, 2, ink)
 }

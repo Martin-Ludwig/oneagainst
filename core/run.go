@@ -688,7 +688,7 @@ func (r *Run) cleared() {
 	points := r.Level - 1
 	xp := r.health / max(r.Area.Stages, fullRun)
 	p := &r.game.Profile
-	if !p.beaten(r.Area.ID) && slices.ContainsFunc(Worlds, func(w World) bool { return w.After == r.Area.ID && p.Rank < w.Rank }) {
+	if !p.beaten(r.Area.ID) && p.waitsAfter(r.Area) {
 		xp += finaleXP
 	}
 	if !r.Area.Told {
@@ -710,6 +710,13 @@ func (r *Run) cleared() {
 	r.RankUp = p.risen(rank)
 	r.Outcome = Won
 	r.Gold, r.XP = r.gold, xp
+}
+
+// waitsAfter reports whether what follows a finale, a world or a return to one, asks for a
+// higher rank.
+func (p *Profile) waitsAfter(a Area) bool {
+	return slices.ContainsFunc(Worlds, func(w World) bool { return w.After == a.ID && p.Rank < w.Rank }) ||
+		a.Duel && slices.ContainsFunc(sequels, func(s Sequel) bool { return s.area().After == a.ID && p.Rank < s.area().Rank })
 }
 
 func (r *Run) levelUp() {

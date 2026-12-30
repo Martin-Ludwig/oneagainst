@@ -14,8 +14,8 @@ const (
 type Piggy struct {
 	noTrick
 	Out   int  // coins on the floor, of CoinsInside. The last one is the golden thread
+	Fresh int  // of them, those that the last move shook out
 	Light bool // it is in its last quarter
-	Hops  int  // hits that it has taken there, for a hop each
 }
 
 func newPiggy() Trick { return &Piggy{} }
@@ -33,12 +33,11 @@ func (p *Piggy) Pass(b *Bout) bool {
 }
 
 func (p *Piggy) Feel(b *Bout, m Blow) {
+	p.Fresh = 0
 	if m.Damage == 0 {
 		return
 	}
-	if p.weigh(b); p.Light {
-		p.Hops++
-	}
+	p.weigh(b)
 	if !m.Pressed || p.Out == CoinsInside {
 		return
 	}
@@ -47,7 +46,8 @@ func (p *Piggy) Feel(b *Bout, m Blow) {
 		coins = costlyCoins
 	}
 	b.Heroes.Energy = addEnergy(b.Heroes.Energy, coinEnergy)
-	if p.Out = min(p.Out+coins, CoinsInside); p.Out == CoinsInside {
+	p.Fresh = min(coins, CoinsInside-p.Out)
+	if p.Out += p.Fresh; p.Out == CoinsInside {
 		b.Count(coinsKey)
 	}
 }
