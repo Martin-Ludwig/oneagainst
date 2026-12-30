@@ -82,6 +82,7 @@ type Scene struct {
 	Tells  string // the key of another scene that is a part of it
 	Gives  string // a skill that the player gets with it, maybe none
 
+	Fight   *Area                 // comes right after it. The scene is only told once that is over, see now.go
 	Evening bool                  // a visit that takes the place of the next evening, once the end of its act was told
 	When    func(p *Profile) bool // a visit right after the run with which this becomes true, nil for all others
 }
@@ -131,7 +132,7 @@ func (p *Profile) Outfits() (his, hers string) {
 // runVisits are those that wait for something the player does, not for a victory alone.
 func (p *Profile) runVisits() (due []Scene) {
 	for _, s := range caseVisits {
-		if s.When != nil && p.beaten(s.After) && s.When(p) {
+		if s.When != nil && !s.Evening && p.beaten(s.After) && s.When(p) {
 			due = append(due, s)
 		}
 	}
@@ -178,7 +179,20 @@ func (p *Profile) untold(scenes []Scene) []Scene {
 // tellOnce shows the scenes that are new to the player and goes on with then.
 func (g *Game) tellOnce(scenes []Scene, then func()) {
 	p := &g.Profile
+	all := scenes
 	scenes = p.withLast(p.untold(scenes))
+	if i := slices.IndexFunc(scenes, func(s Scene) bool { return s.Fight != nil }); i >= 0 {
+		last := scenes[i]
+		scenes = scenes[:i+1]
+		after := then
+		then = func() {
+			g.hold(last, func() {
+				p.Seen = append(p.Seen, last.Key)
+				g.save()
+				g.tellOnce(all, after)
+			})
+		}
+	}
 	var slides []Slide
 	for _, s := range scenes {
 		for _, slide := range s.Slides {
@@ -191,6 +205,9 @@ func (g *Game) tellOnce(scenes []Scene, then func()) {
 	}
 	g.showStory(slides, func() {
 		for _, s := range scenes {
+			if s.Fight != nil {
+				continue
+			}
 			p.Seen = append(p.Seen, s.Key)
 			if s.Tells != "" && !slices.Contains(p.Seen, s.Tells) {
 				p.Seen = append(p.Seen, s.Tells)

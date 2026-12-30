@@ -108,7 +108,7 @@ var (
 		}},
 	}}
 	shoesEnding = Scene{Key: "two_pairs_of_eyes", After: "underneath", Slides: []Slide{
-		{Key: "shoes_what_hands_do", Looks: []Look{{"Plate", "Foundry Mother is hiding her own cake under the table. She must have tasted it."}, {"Hands", "Whenever the Night Mayor nods off, Madame Hush pinches him very gently."}, {"List", "The Baron is writing a list. \"Bread, a seat, a song.\" There are no prices on it."}, {"Chair", "Emil is sitting on the edge, and his feet don't touch the floor."}}},
+		{Key: "shoes_what_hands_do", Button: "Go on", Looks: []Look{{"Plate", "Foundry Mother is hiding her own cake under the table. She must have tasted it."}, {"Hands", "Whenever the Night Mayor nods off, Madame Hush pinches him very gently."}, {"List", "The Baron is writing a list. \"Bread, a seat, a song.\" There are no prices on it."}, {"Chair", "Emil is sitting on the edge, and his feet don't touch the floor."}}},
 		{Key: "shoes_he_bends_down", Stands: 2 * time.Second},
 		{Key: "shoes_eye_to_eye", Stands: 2 * time.Second},
 		{Key: "shoes_it_gets_louder", Lines: []string{

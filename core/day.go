@@ -172,7 +172,7 @@ func (g *Game) sleep(then func()) {
 func (p *Profile) occasion() *Scene {
 	for i := range caseVisits {
 		s := &caseVisits[i]
-		if a := sequelTo(s.After); s.Evening && p.beaten(s.After) && !p.saw(*s) && (a == nil || !p.ends(a)) && p.Together() {
+		if a := sequelTo(s.After); s.Evening && p.beaten(s.After) && (s.When == nil || s.When(p)) && !p.saw(*s) && (a == nil || !p.ends(a)) && p.Together() {
 			return s
 		}
 	}

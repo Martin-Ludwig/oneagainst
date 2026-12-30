@@ -287,6 +287,11 @@ func (g *Game) Shoot(name string) {
 		r.nextStage()
 		if kind == "boss" {
 			r.Enemy.HP = r.Enemy.MaxHP * number(1) / 100
+			for _, t := range r.Enemy.Tricks {
+				if j, ok := t.(*Jump); ok { // or it jumps back to all of its HP
+					j.Begin(&Bout{Foe: &r.Enemy, Heroes: &r.Hero})
+				}
+			}
 			r.probe(time.Duration(number(2)) * time.Second)
 		}
 		if kind == "beaten" { // how it goes down

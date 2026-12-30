@@ -11,13 +11,13 @@ const (
 	turnFoes  = 25 // percent
 
 	tableHits  = 3 // costly hits until the next move is crossed out
-	tableStops = 3 * time.Second
+	TableStops = 3 * time.Second
 	tableTwice = 2 // corrections until only the strength is on it
 
-	passTakes   = 1200 * time.Millisecond // a bucket on its way through the row
-	bucketEvery = 6 * time.Second         // below a third
-	bucketShows = 1500 * time.Millisecond
-	bucketStops = time.Second
+	PassTakes   = 1200 * time.Millisecond // a bucket on its way through the row
+	BucketEvery = 6 * time.Second         // below a third
+	BucketShows = 1500 * time.Millisecond
+	BucketStops = time.Second
 
 	crossedKey = "table_crossed_out"
 	bothTides  = "fights_in_both_tides" // the smaller of the two counts
