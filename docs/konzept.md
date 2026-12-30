@@ -112,12 +112,12 @@ Im Doc offen, so umgesetzt:
 **Challenges:** Jedes Gebiet hat fünf, wie die Ziele eines Levels in Tony Hawk's Pro Skater. Man sieht sie vor dem Start und kann mehrere in einem Lauf schaffen.
 
 - Geschafft ist geschafft: Eine Challenge zählt sofort, auch wenn der Lauf danach verloren geht. Sie zahlt einmal das Vierfache des Goldes je Gegner.
-- Die erste ist immer der Boss. **Genau eine ist schwer (seit 0.126.0, Wunsch von Martin, `hard` in `core/challenge.go`)**: Sie trägt „Hard“, zahlt das Doppelte und verlangt passende Ausrüstung. Alle anderen schafft auch ein Gelegenheitsspieler, der es darauf anlegt (`trying` in `core/challenge_test.go`). Ein Test zählt die schweren und misst die anderen.
+- Die erste ist immer der Boss. **Genau eine ist schwer (seit 0.127.0, Wunsch von Martin, `hard` in `core/challenge.go`)**: Sie trägt „Hard“, zahlt das Doppelte und verlangt passende Ausrüstung. Alle anderen schafft auch ein Gelegenheitsspieler, der es darauf anlegt (`trying` in `core/challenge_test.go`). Ein Test zählt die schweren und misst die anderen.
 - Der Text sagt, was zählt: „one foe“ ist ein Gegner, „in one trip“ alles zwischen Start und Boss, „the whole trip“ der ganze Lauf. Was sich über mehrere Läufe sammelt (`counted`), zeigt in der Liste seinen Stand, etwa 4/15.
 - Richtwerte, gemessen auf Normal: 5 Perfects in Folge (Finale 4), höchstens 5 Heil-Skills (Finale 1 oder 2), 60 % HP. Schwer: höchstens 3 Heil-Skills, 80 % HP oder eine Zeit, die `trying` mit den ersten Skills in etwa jedem dritten Lauf schafft.
 - Die Regeln stehen in `core/challenge.go`, die Listen und Zahlen in `core/content.go`. Gespeichert wird der Schlüssel (`basic/poison`): Zahlen darf man ändern, Schlüssel nicht.
 - `go test ./core -run Fair -v` zeigt, wie oft simulierte Spieler jede Challenge schaffen, und schlägt an, wenn eine unmöglich ist oder nebenbei passiert.
-- Alle Skills der ersten Welt brauchen 63 bis 93 Siege ohne angeheuerte Scouts (`TestEverySkillOfTheWorldComes`). Eine Welt verlangt dazu 250 Gegner und 300 perfekte Züge (bis 0.125.0 waren es 500), das sind etwa 25 Läufe.
+- Alle Skills der ersten Welt brauchen 63 bis 93 Siege ohne angeheuerte Scouts (`TestEverySkillOfTheWorldComes`). Eine Welt verlangt dazu 250 Gegner und 300 perfekte Züge (bis 0.126.0 waren es 500), das sind etwa 25 Läufe.
 
 **Nächte (seit 0.43.0):** Wer nach dem ersten Sieg über den Boss in ein Gebiet zurückkommt, trifft dort etwas anderes an (`core/night.go`, Listen als `nights` in `core/content.go`). Bisher haben Graveyard und Midnight Tower je drei, weil dort die meisten Wiederholungen anfallen: der Rang öffnet erst danach das nächste Gebiet.
 
