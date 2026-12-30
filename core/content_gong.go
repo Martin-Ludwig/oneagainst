@@ -50,7 +50,7 @@ var gongAreas = []Area{
 			"Tau: Then you'd better start it.",
 		}, Challenges: []Challenge{
 			{bossKey, beatBoss("The Gong")},
-			{"habit", counted(strongerKey, 4, "Land 4 stronger hits on the Gong")},
+			{"habit", counted(strongerKey, 3, "Land 3 stronger hits on the Gong")},
 			{"drifted", onlyRoad("Always take the Right Mat")},
 			{"perfects", perfectsInARow(9)},
 			{"noheal", winWithHeals(3)},
@@ -136,7 +136,7 @@ var (
 			"Tau: Did you say good night to the Gong?",
 			"Riva: Yes. He says that we can start again tomorrow.",
 		}, When: func(p *Profile) bool { return p.LostInARow > 0 && p.Trips["ringroom"] > 0 && !p.beaten("ringroom") }},
-		{Key: "act32_supper", World: "quietside", Lines: []string{
+		{Key: "act32_supper", World: "quietside", Picture: "gong_first_chair", Lines: []string{
 			"Emil: He takes his hat off to eat. I like that.",
 			"The Gong: May I say when supper's ready?",
 			"Ship: Quietly, please. I have only just had my windows done.",

@@ -813,9 +813,7 @@ scene both_papers
 scene cakebridge_welcome
 scene casting_yard
 scene count_the_windows
-scene count_the_windows_detour
 scene does_not_fit
-scene does_not_fit_detour
 scene evenfield
 scene fenna
 scene first_hut_seen
@@ -825,7 +823,6 @@ scene good_manners
 scene half_open
 scene handed_in
 scene he_is_late
-scene he_is_late_detour
 scene he_walked_on
 scene her_song
 scene high_street
@@ -840,14 +837,12 @@ scene no_whistle
 scene nobody_was_angry
 scene not_yet
 scene nothing_is_wrong
-scene nothing_is_wrong_detour
 scene now_i_am_tired
 scene number_31
 scene one_name
 scene one_stool
 scene one_too_many
 scene part_of_the_furniture
-scene part_of_the_furniture_detour
 scene right_at_the_back
 scene right_length
 scene scarf_back
@@ -861,11 +856,9 @@ scene somebody_knocks
 scene soup_for_two
 scene soup_recipes
 scene still_arguing
-scene still_arguing_detour
 scene sugarloaf
 scene table_first
 scene terrible_at_last
-scene terrible_at_last_detour
 scene the_day_before
 scene the_front_half
 scene third_ship
@@ -876,9 +869,7 @@ scene two_cups
 scene two_ends
 scene two_hollows
 scene two_kitchens
-scene two_kitchens_detour
 scene two_pillows
-scene two_pillows_detour
 scene we_brought_the_table
 scene what_happened
 set alley
