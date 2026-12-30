@@ -55,3 +55,6 @@ def f(c):
 @icon('pier_ferry')
 def f(c):
     c.bg(B_SUN, 34, 14, 40, 1.3, seed=2307); c.put(rect(22, 5, 24.6, 20, 0), WOOD, 1); c.put(poly((25, 4), (38, 8), (25, 13)), TEAL_, 1.6); c.put(rect(13, 18, 34, 30, 2), CREAM_, 2.4); [c.put(ell(x, 23.6, 2.6, 2.6), WATER, 1) for x in (18, 24, 30)]; c.put(blob((3, 28), (45, 27), (40, 40), (9, 40)), TEAL_, 4); c.put(line([(4, 29), (44, 28)], 2.6), GOLDG, 1); c.put(blob((-2, 39), (10, 36), (24, 39), (38, 36), (50, 39), (50, 52), (-2, 52)), WATER, 2.4)
+
+
+PAINT = OWN                                                                     # what skills.py asks for

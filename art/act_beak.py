@@ -8,8 +8,24 @@ def FOES():
 
 
 def BOSSES():
+    """He does not fall: he sneezes once and then stands there with an empty beak."""
     import captainbill
-    return [captainbill]
+    f = captainbill.frames()
+    return [(captainbill, '', f | dict(down=f['sneeze'], straight=f['empty_glad']), {})]
+
+
+def LATER():
+    """Steps 3 and 4 of the map of the favours: the harbour without its pier, and with it."""
+    import map_favours
+    return dict(favours_3=('favours', lambda open_way: map_favours.paint(open_way, 3)), favours_4=('favours', lambda open_way: map_favours.paint(open_way, 4)))
+
+
+def STILLS():
+    """The stills of the act, under the keys of the game."""
+    from types import SimpleNamespace
+    import story_beak as S
+    paint = {n: getattr(S, f) for n, f in S.NAMES.items()}
+    return [SimpleNamespace(ALL=tuple(paint), NAMES={n: n for n in paint}, **paint)]
 
 
 def ICONS():

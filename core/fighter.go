@@ -33,6 +33,8 @@ type Fighter struct {
 
 	Duo           bool  // the hero fights with a partner, see Hers
 	second        bool  // the partner goes on with the basic attack, see Hers
+	Inside        Hero  // who is not at the ring for now: the other one goes on, and hits from in there pass a shield
+	open          bool  // a hit that no shield holds lands right now
 	Watched       bool  // she stands by and does nothing, because this is a case
 	PartnerSleeps bool  // so nobody can use her pieces
 	Pace, Might   int   // percent of what the data of the skills says, 0 for all of it
@@ -173,7 +175,7 @@ func (f *Fighter) Hers(m *Move) bool {
 	case !f.Duo || m == nil:
 		return false
 	case m.Skill == f.Chains[0].Skill:
-		return f.second && !f.PartnerSleeps
+		return (f.second || f.Inside == Tau) && f.Inside != Riva && !f.PartnerSleeps
 	}
 	return Pieces[PieceFor(m.Skill)].Hers
 }
@@ -429,7 +431,7 @@ func (f *Fighter) powered(damage int) int {
 // hurt is a hit by a move, shown as several numbers. The shield takes it first;
 // it returns how much of it.
 func (f *Fighter) hurt(damage, hits int) (blocked int) {
-	if shield := f.Has(Shield); shield > 0 && !f.adrift() {
+	if shield := f.Has(Shield); shield > 0 && !f.adrift() && !f.open {
 		blocked = min(shield, damage)
 		if f.states[Shield].n -= blocked; f.states[Shield].n == 0 {
 			f.drop(Shield)

@@ -58,6 +58,18 @@ def pockets(s):
     for a, y, t in ((64, -5.4, 2), (8, -5.2, 'letter'), (122, -5.4, 1)): r = np.radians(a); one(s.pel + s.T @ V(9.4 * np.cos(r) - 1, y, 9.6 * np.sin(r)), s.T @ rot('y', -a) @ rot('z', 12), 3.9, 3.7, t)
 
 
+def thimbled(s):
+    """Half a thimble as a vest, with all its dents, and on the side that one sees a pocket for whoever travels along (rider, see riders.py)."""
+    import riders
+    c = s.c; w, d = s.b['chest']; w += 2.4; d += 2.4; R = lambda y: 1.14 - .018 * y; q = lambda a, y, k=1.: s.at((w * R(y) * k * np.cos(a) - .4, y, d * R(y) * k * np.sin(a)))
+    c.hull(s.at((-.4, 6.2, 0)), riders.drum(6.2, (w + d) / 2 * 1.13, 30, (w + d) / 2 * .95), 'thimble', R=s.Tw)
+    for y in (.2, 12.4): c.tube([q(a, y, 1.02) for a in np.linspace(0, 6.283, 29)], [1.3], 'thimrim')
+    for i, y in enumerate((3.4, 6.6, 9.8)):
+        for a in np.arange(-.6, 2.8, .46): [c.mark(q(a + .23 * (i % 2) + u, y + v, 1.2), hexc('4c5c7c'), 9) for u in (-.05, 0, .05) for v in (-.5, 0, .5)]
+    a = .42; o = q(a, 5.6, 1.2); K = s.Tw @ rot('y', -np.degrees(a)); p = s.p.get('rider'); p and riders.head(c, o + K @ V(.6, 6, 0), riders.turned(c, 1), p)
+    c.hull(o, slab(1.5, 3.3, 3.8, .8), 'pocket', R=K); c.hull(o + K @ V(.5, 3.1, 0), slab(1.5, .7, 4.2, .3), 'vest', R=K); c.blob(o + K @ V(2, .8, 0), .9, 'trim')
+
+
 def links(c, pts, gap=4.6):
     """Large steel links along a line: one shows its hole, the next one its edge."""
     L = np.cumsum([0] + [np.linalg.norm(b - a) for a, b in zip(pts, pts[1:])])
@@ -250,6 +262,7 @@ def dress(s):
     if p.get('napkin'): near, far, tip, mid = s.at((w - 4.6, 13.4, 6.4)), s.at((w + 2, 12.8, -4)), s.at((w + 1, .8, 6)), s.at((w + 3, 8, 4)); c.poly([near, far, mid], 'scarf', normal=(.4, .6, .6)); c.poly([near, mid, tip], 'scarf', normal=(.1, .2, 1), new=False); c.poly([far, mid, tip], 'scarf', normal=(.9, .1, .3), new=False); c.tube([near, tip, far], [.9], 'scarf', new=False)
     if p.get('robe'): robe(s)
     elif p.get('vest'): c.poly([s.at(v) for v in ((w + .4, 7, .8), (w + 1.1, 12.8, 3), (w + 1.1, 12.8, -3), (w + .4, 7, -.8))], 'shirt', normal=(.5, .4, .6)); c.tube([s.at((-3.6, 13.4, 5)), s.at((-6.6, 12, 0)), s.at((-3.6, 13.4, -5))], [2.2], 'vest'); c.blob(s.at((-3.4, 8, 1.4)), (4.6, 6.6, 6.4), 'vest', R=s.Tw); pockets(s); p.get('cave') and rustling(s); p.get('hills') and wallpaper(s)
+    if p.get('thimble'): thimbled(s)
     if p.get('molted'): molted(s)
     if p.get('sash'): sashed(s)
     left = s.arm(-1, 'terry', 'skin', 'skin', 'collar', roll=.44, wrap=.5) if p.get('robe') else s.arm(-1, 'suit' if court else 'shirt', 'skin', 'skin', 'shirt' if court else None, roll=.86 if court else .2, wrap=.3)
@@ -317,6 +330,9 @@ PEAK = SEWN | {'fleece': (R('8c7480', 'bca49c', 'e4d4bc', 'fcf4dc', 'ffffff'), 0
 def draw_snow(p, **kw): return rig.render(p | dict(vest=True, parcelled=True, band=True, slated=True, feathered=True, snow=True) | kw, BUILD, PEAK, dress)
 def draw_nest(p, **kw): return rig.render(p | dict(vest=True, parcelled=True, band=True, slated=True, feathered=True) | kw, BUILD, SEWN, dress)
 def draw_sash(p, **kw): return draw_nest(p, sash=True, **kw)      # for a town that looks at one's clothes
+# Behind the stove: a vest made of a thimble, with room for one Small.
+THIMBLE = SEWN | {'thimble': (R('343c58', '5c6884', '8c98b4', 'bcc8dc', 'f4f8ff'), .9, .02), 'thimrim': (R('5c3414', '9c6420', 'dca038', 'fcd870', 'fffad0'), 1.1, .03)}
+def draw_thimble(p, rider=None, **kw): import riders; return rig.render(p | dict(vest=True, parcelled=True, band=True, slated=True, feathered=True, thimble=True, rider=rider or p.get('rider')) | kw, BUILD, THIMBLE | riders.MATS, dress)
 CLOAK = SEWN | {'vest': (R('0c0e20', '181c38', '2a3054', '444c78', '747ca4'), .12, .05), 'terry': (R('0c0e20', '181c38', '2a3054', '444c78', '747ca4'), .12, .05), 'collar': (R('241438', '3c2458', '5c3c80', '8460a8'), .1, .05)}
 def draw_cloak(p, **kw): return rig.render(p | dict(vest=True, band=True, feathered=True, sash=True, dark=True) | kw, BUILD, CLOAK, dress)      # for one night in the Cabinet
 def draw_house(p): return rig.render(p | dict(vest=True, cave=True, hills=True, parcelled=True, slippers=True), BUILD, HOUSE | (DAMP if p.get('wet') else {}), dress)      # she only wanted to see the sea

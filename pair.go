@@ -70,6 +70,9 @@ func (s *scene) changePlaces(hero *core.Fighter, dt float32) {
 	if m, by := acting(hero); m != nil {
 		hers = by
 	}
+	if hero.Inside != core.Nobody { // the other one is not there
+		hers = hero.Inside == core.Tau
+	}
 	if hers != p.ahead {
 		p.ahead = hers
 		p.x, s.hero.x = s.hero.x+p.apart, p.x-p.apart
@@ -110,7 +113,7 @@ func (s *scene) kept(hers bool) string {
 // drawMate draws the one behind.
 func (s *scene) drawMate(hero *core.Fighter) {
 	p := &s.pair
-	if !p.both || hero.PartnerSleeps {
+	if !p.both || hero.PartnerSleeps || hero.Inside != core.Nobody {
 		return
 	}
 	fig := p.her

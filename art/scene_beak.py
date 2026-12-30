@@ -84,7 +84,7 @@ def ground(place): keep = low.PLACES[place]; low.PLACES[place] = (*keep[:2], SHA
 def far(place):
     here = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets')
     for kind in ('back', 'night'): far_pier(kind); shutil.move(f'{here}/pier_far.png', f'{here}/pier_{kind}_far.png')
-    far_pier()
+    far_pier(); shutil.copy(f'{here}/pier_back_far.png', f'{here}/pier_home_far.png')   # the game asks for it under this name once the area is won
 
 
 if __name__ == '__main__':
