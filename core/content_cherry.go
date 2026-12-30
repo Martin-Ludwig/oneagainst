@@ -107,7 +107,7 @@ var cherryFirstrowOpening = Scene{Key: "benches_for_the_cake", Slides: []Slide{
 }}
 
 var cherryAreas = []Area{
-	{Set: setByID("villagebefore"), Also: []func() Trick{newKnot}, Opening: cherryVillagebeforeOpening, After: "sleepingship", Rank: 66,
+	{Set: setByID("villagebefore"), Also: []func() Trick{newKnot, newFirstTime}, Opening: cherryVillagebeforeOpening, After: "sleepingship", Rank: 66,
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"After the Cake", "After the Noise"}, Line: "Rolling Pin: The cake went left. I'd follow the cake."},
 		Supplies: 9, Stages: 10, Gold: 84, Guests: []EnemyKind{villageChalk, villageGnome}, Words: []string{
 			"The First Rule: Stop, please. I am a rule. One has to win, and one has to lose.",
@@ -123,7 +123,7 @@ var cherryAreas = []Area{
 			{"perfects", perfectsInARow(5)},
 			{"noheal", hard(winWithHeals(3))},
 		}},
-	{Set: setByID("firstrow"), Also: []func() Trick{newKnot}, Opening: cherryFirstrowOpening, After: "villagebefore",
+	{Set: setByID("firstrow"), Also: []func() Trick{newKnot, newFirstTime}, Opening: cherryFirstrowOpening, After: "villagebefore",
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"On the Left", "Under the Bunting"}, Line: "Bunting: Go under me on the right. I'm a bit tangled there."},
 		Supplies: 9, Stages: 10, Gold: 85, Guests: []EnemyKind{rowChalk, rowPebbler}, Words: []string{
 			"The Crowd: Quiet, it's starting. We want to see who wins.",
@@ -145,7 +145,7 @@ var cherryFinale = Area{
 		ID: "notmet", Name: "We Have Not Met", Place: "The Chalk Ring", Color: "#A8D8E8", Spark: "#FFFFFF",
 		Boss: EnemyKind{ID: "auntie_once_again", Name: "Auntie Once", HP: 350, Power: 17, Pause: 450 * time.Millisecond},
 	},
-	After: "firstrow", Stages: 1, Gold: 36, Duel: true, Also: []func() Trick{newKnot}, Opening: cherryTheOneWithTheEars,
+	After: "firstrow", Stages: 1, Gold: 36, Duel: true, Also: []func() Trick{newKnot, newFirstTime}, Opening: cherryTheOneWithTheEars,
 	Words: []string{
 		"Auntie Once: Good evening. I do not think we have met. Is that a cake over there?",
 		"Tau: Yes. We've got a second chair for them. If they get it, nobody ever has to fight about anything.",
@@ -357,9 +357,9 @@ var cherryAct = Act{
 	Rare:   []string{"villagebefore_pin", "firstrow_hats"},
 	Nights: cherryNights,
 	Bosses: map[string]Master{
-		"villagebefore": {Moves: firstruleSkills},
-		"firstrow":      {Moves: crowdSkills},
-		"notmet":        {Moves: auntieagainSkills},
+		"villagebefore": {Moves: firstruleSkills, Trick: newFirstRule},
+		"firstrow":      {Moves: crowdSkills, Trick: newTheCrowd},
+		"notmet":        {Moves: auntieagainSkills, Trick: newAuntieAgain},
 	},
 	Finds:    cherryFinds,
 	Visits:   cherryVisits,
