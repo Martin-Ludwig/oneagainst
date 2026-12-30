@@ -58,9 +58,9 @@ var tumblerSkills = []*Skill{
 var (
 	jailLabel      = kindOf("mail", "label").strong(11)
 	jailDoorman    = kindOf("neon", "doorman").strong(11)
-	cellKnob       = kindOf("outerdoors", "door_knob").strong(11)
-	cellPickpocket = kindOf("shadow", "pickpocket").strong(11)
-	cellLadder     = kindOf("freight", "rolling_ladder").strong(11)
+	cellKnob       = kindOf("outerdoors", "door_knob").strong(10)
+	cellPickpocket = kindOf("shadow", "pickpocket").strong(10)
+	cellLadder     = kindOf("freight", "rolling_ladder").strong(10)
 )
 
 var jailAreas = []Area{

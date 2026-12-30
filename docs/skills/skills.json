@@ -7031,8 +7031,8 @@
    "boss": {
     "id": "warden_wicket",
     "name": "Warden Wicket",
-    "hp": 310,
-    "power": 24,
+    "hp": 320,
+    "power": 23,
     "pauseMs": 450,
     "skills": [
      "basic_jab",
@@ -7072,7 +7072,7 @@
      "id": "master_key",
      "name": "Master Key",
      "hp": 120,
-     "power": 11,
+     "power": 10,
      "pauseMs": 550,
      "skills": [
       "basic_jab",
@@ -7090,8 +7090,8 @@
    "boss": {
     "id": "tumbler",
     "name": "Tumbler",
-    "hp": 310,
-    "power": 24,
+    "hp": 335,
+    "power": 22,
     "pauseMs": 450,
     "skills": [
      "basic_jab",
