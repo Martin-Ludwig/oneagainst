@@ -189,8 +189,11 @@ func TestActChallenges(t *testing.T) {
 					}
 					return n
 				}
-				average, good := done(bots[1]), done(bots[2])
-				t.Logf("%-40s average %2d, good %2d of %d", c.Goal.Text, average, good, runs)
+				average, good, usual := done(bots[1]), done(bots[2]), done(trying)
+				t.Logf("%-40s average %2d, good %2d, casual %2d of %d, hard %v", c.Goal.Text, average, good, usual, runs, c.Goal.Hard)
+				if usual < runs/4 && !c.Goal.Hard && slices.Contains([]string{"perfects", "healthy", "time"}, c.Key) {
+					t.Errorf("%q is not marked as hard, but a casual player who goes for it did it in only %d of %d runs", c.Goal.Text, usual, runs)
+				}
 				if average > runs*9/10 {
 					t.Errorf("%q happens by the way", c.Goal.Text)
 				}

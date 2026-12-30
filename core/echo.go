@@ -143,7 +143,7 @@ func (e *Enemy) answers(a Answer, hero *Fighter) {
 
 // listenAt is reached on the map, see Map.hear.
 func listenAt(places ...string) Goal {
-	return Goal{"Listen at all three places", func(r *Run) bool {
+	return Goal{Text: "Listen at all three places", reached: func(r *Run) bool {
 		return !slices.ContainsFunc(places, func(key string) bool { return !slices.Contains(r.game.Profile.Stops, key) })
-	}, noStatus}
+	}}
 }

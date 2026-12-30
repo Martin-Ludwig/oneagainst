@@ -418,12 +418,12 @@ func (r *Run) tally() *map[string]int {
 
 // counted is the goal of a challenge: a trick has counted key so often, over all runs.
 func counted(key string, n int, text string) Goal {
-	return Goal{text, func(r *Run) bool { return r.game.Profile.Counts[key] >= n }, noStatus}
+	return Goal{Text: text, reached: func(r *Run) bool { return r.game.Profile.Counts[key] >= n }, tally: func(p *Profile) int { return p.Counts[key] }, need: n}
 }
 
 // countedOnce is the same within one run.
 func countedOnce(key string, n int, text string) Goal {
-	return Goal{text, func(r *Run) bool { return r.Hero.Deeds.Counts[key] >= n }, noStatus}
+	return Goal{Text: text, reached: func(r *Run) bool { return r.Hero.Deeds.Counts[key] >= n }}
 }
 
 // countUp is a request for what a trick counts. what names the things for the map.

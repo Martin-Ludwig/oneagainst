@@ -299,6 +299,7 @@ const (
 	TextSmithGems   = "The smith in Highbough can add a gem"
 	TextNotReady    = "Not yet"
 	TextLater       = "Later"
+	TextHard        = "Hard"
 	TextNewEffect   = "New effect"
 	TextNewGems     = "Gems"
 	TextFrom        = "Lunch tins from %s bring it"
@@ -368,6 +369,7 @@ const (
 	enemyHPPerStage    = 10
 	enemyPowerPerStage = 1
 	bossHP             = 320 // percent of what its kind has, because the hero has grown on the way
+	hardPays           = 2   // times the gold of a usual challenge
 	challengeGold      = 4   // times the gold per enemy
 	AchievementReward  = 3   // supplies
 	narrowHP           = 10  // or less left makes a fight a close one
@@ -600,7 +602,7 @@ var guideTravel = []guideText{
 	{"trader", "Trader", "Sells supplies and scrap, and buys the scrap you can spare."},
 	{"quests", "Quests", "Every day the village needs help in one area. A quest that tells a story waits until you have done it."},
 	{"smith", "Smith", "Makes your equipment better for gold and scrap."},
-	{"challenges", "Challenges", "Each one that you finish pays gold."},
+	{"challenges", "Challenges", "Each one pays gold, and the hard one of an area pays double."},
 	{"achievements", "Achievements", "They count over all trips and pay supplies."},
 	{"parts", "Ship parts", "The bosses have what the ship needs to fly."},
 }
@@ -1062,7 +1064,7 @@ type Area struct {
 	Challenges []Challenge
 }
 
-// Reward is the gold for each challenge.
+// Reward is the gold for a usual challenge, see Pays.
 func (a Area) Reward() int { return a.Gold * challengeGold }
 
 // allAreas lists every area in the order they unlock.
@@ -1080,10 +1082,10 @@ var homeAreas = []Area{
 		"Locust: Still mine. If you want it, come and pull it out of my arms.",
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Locust")},
-		{"perfects", perfectsInARow(5)},
+		{"perfects", perfectsInARow(4)},
 		{"poison", foeHas(8, Poison, "Poison")},
-		{"stops", stopBigMoves(4)},
-		{"healthy", winHealthy(70)},
+		{"stops", stopBigMoves(3)},
+		{"healthy", hard(winHealthy(80))},
 	}},
 	{Set: setByID("fire"), Cold: 30, Supplies: 2, Rank: 2, Stages: 10, Gold: 8, Words: []string{
 		"Ship: That fire inside her is my hearth.",
@@ -1097,8 +1099,8 @@ var homeAreas = []Area{
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Foundry Mother")},
 		{"burn", foeHas(5, Burn, "Burn")},
-		{"hit", hitFor(270)},
-		{"stops", stopBigMoves(5)},
+		{"hit", hard(hitFor(270))},
+		{"stops", stopBigMoves(4)},
 		{"time", winWithin(65 * time.Second)},
 	}},
 	{Set: setByID("wild"), Teaches: Rage, Supplies: 2, Rank: 2, Stages: 10, Gold: 8, Words: []string{
@@ -1113,9 +1115,9 @@ var homeAreas = []Area{
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Mantis")},
 		{"wolves", heroHas(2, Ally, "Helpers")},
-		{"counter", movesInARow(45)},
+		{"counter", movesInARow(35)},
 		{"unhurt", unhurtFight()},
-		{"noheal", winWithHeals(3)},
+		{"noheal", hard(winWithHeals(3))},
 	}},
 	{Set: setByID("ritual"), Teaches: Ally, Supplies: 4, Rank: 3, Stages: 12, Gold: 12, Guests: []EnemyKind{kindOf("wild", "spider").strong(18)}, Words: []string{
 		"Ship: Those are the bunks from my cabin.",
@@ -1128,9 +1130,9 @@ var homeAreas = []Area{
 		"Lich: Defeat me, and I shall tell them you were next.",
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Lich")},
-		{"perfects", perfectsInARow(8)},
+		{"perfects", perfectsInARow(5)},
 		{"helpers", heroHas(3, Ally, "Helpers")},
-		{"time", winWithin(75 * time.Second)},
+		{"time", hard(winWithin(80 * time.Second))},
 		{"set", winWithSet("ritual")},
 	}},
 	{Set: setByID("clockwork"), Supplies: 5, Rank: 4, Stages: 12, Gold: 14, Guests: []EnemyKind{kindOf("fire", "bellows").strong(27)}, Words: []string{
@@ -1144,9 +1146,9 @@ var homeAreas = []Area{
 		"The Timekeeper: You see. It is 11:59 now, and nothing falls. I will not let you start it.",
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("The Timekeeper")},
-		{"perfects", perfectsInARow(9)},
-		{"stops", stopBigMoves(5)},
-		{"time", winWithin(75 * time.Second)},
+		{"perfects", perfectsInARow(5)},
+		{"stops", stopBigMoves(4)},
+		{"time", hard(winWithin(80 * time.Second))},
 		{"set", winWithSet("clockwork")},
 	}},
 	{Set: setByID("neon"), Teaches: Cracked, Supplies: 6, Rank: 5, Stages: 12, Gold: 16, Guests: []EnemyKind{kindOf("clockwork", "windup").strong(20)}, Words: []string{
@@ -1159,8 +1161,8 @@ var homeAreas = []Area{
 		"Mainframe: One of us goes dark tonight. We would prefer you.",
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Mainframe")},
-		{"counter", movesInARow(80)},
-		{"time", winWithin(75 * time.Second)},
+		{"counter", movesInARow(45)},
+		{"time", hard(winWithin(75 * time.Second))},
 		{"cracked", winHealthy(50)}, // the key is older than the goal
 		{"set", winWithSet("neon")},
 	}},
@@ -1176,8 +1178,8 @@ var homeAreas = []Area{
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Night Mayor")},
 		{"unhurt", unhurtFight()},
-		{"perfects", perfectsInARow(10)},
-		{"time", winWithin(75 * time.Second)},
+		{"perfects", perfectsInARow(5)},
+		{"time", hard(winWithin(75 * time.Second))},
 		{"set", winWithSet("shadow")},
 	}},
 	{Set: setByID("illusion"), Opening: sixOpening, Parts: 7, Quest: "thieves", Supplies: 7, Stages: 12, Gold: 18, Guests: []EnemyKind{kindOf("clockwork", "windup").strong(21)}, Words: []string{
@@ -1190,9 +1192,9 @@ var homeAreas = []Area{
 		"Ringmaster: He said that to all five of us! The projector stays!",
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Ringmaster")},
-		{"hit", hitFor(320)},
-		{"interrupt", stopBigMoves(5)},
-		{"counter", movesInARow(80)},
+		{"hit", hard(hitFor(320))},
+		{"interrupt", stopBigMoves(4)},
+		{"counter", movesInARow(70)},
 		{"set", winWithSet("illusion")},
 	}},
 	{Set: setByID("mesmer"), Opening: ariaOpening, Parts: 8, Quest: "laughter", Supplies: 7, Stages: 12, Gold: 19, Guests: []EnemyKind{kindOf("ritual", "phantom").strong(24)}, Words: []string{
@@ -1205,10 +1207,10 @@ var homeAreas = []Area{
 		"The Diva: No audience has ever said that to me. Then win, darling, and I will have to try.",
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("The Diva")},
-		{"noheal", winWithHeals(3)},
+		{"noheal", winWithHeals(5)},
 		{"healthy", winHealthy(80)},
 		{"burn", foeHas(6, Burn, "Burn")},
-		{"time", winWithin(80 * time.Second)},
+		{"time", hard(winWithin(80 * time.Second))},
 	}},
 	{Set: setByID("forest"), After: "hush", Supplies: 7, Stages: 10, Gold: 20, Guests: []EnemyKind{kindOf("wild", "spider").strong(27)}, Hails: []string{
 		"Sporecap: Wipe your feet, this forest is new.",
@@ -1227,7 +1229,7 @@ var homeAreas = []Area{
 		{"boss", beatBoss("Old Stag")},
 		{"light", perfectsAtHighTide(11)},
 		{"stops", stopBigMoves(3)},
-		{"time", winWithin(60 * time.Second)},
+		{"time", hard(winWithin(55 * time.Second))},
 		{"set", winWithSet("forest")},
 	}},
 	{Set: setByID("earth"), Parts: 10, Quest: "nets", Supplies: 7, Stages: 10, Gold: 21, Guests: []EnemyKind{kindOf("wild", "troll").strong(30)}, Hails: []string{
@@ -1248,8 +1250,8 @@ var homeAreas = []Area{
 		"Quarry King: Who told you?",
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Quarry King")},
-		{"heavy", bigHitsAtLowTide(7)},
-		{"healthy", winHealthy(70)},
+		{"heavy", bigHitsAtLowTide(5)},
+		{"healthy", hard(winHealthy(80))},
 		{"unhurt", unhurtFight()},
 		{"set", winWithSet("earth")},
 	}},
@@ -1271,8 +1273,8 @@ var homeAreas = []Area{
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Lake Queen")},
 		{"cold", beatSlowed()},
-		{"perfects", perfectsInARow(9)},
-		{"noheal", winWithHeals(3)},
+		{"perfects", perfectsInARow(5)},
+		{"noheal", hard(winWithHeals(3))},
 		{"set", winWithSet("frost")},
 	}},
 	{Set: setByID("storm"), Parts: 12, Quest: "ferry", Supplies: 8, Stages: 12, Gold: 23, Guests: []EnemyKind{kindOf("basic", "blue_hopper").strong(rainPower)}, Hails: []string{
@@ -1290,9 +1292,9 @@ var homeAreas = []Area{
 		"Old Captain: No, keep it on. I wore it myself for four hundred cases. Show me what it has learned.",
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Old Captain")},
-		{"three", stopBoss(3, "Interrupt 3 lightnings")},
-		{"counter", movesInARow(80)},
-		{"time", winWithin(75 * time.Second)},
+		{"three", stopBoss(1, "Interrupt one of his lightnings")},
+		{"counter", movesInARow(70)},
+		{"time", hard(winWithin(60 * time.Second))},
 		{"set", winWithSet("storm")},
 	}},
 	{Set: setByID("square"), After: "bath", Supplies: 8, Stages: 10, Gold: 24, Rules: []Rule{SmallSteps}, Opening: squareOpening, Guests: []EnemyKind{
@@ -1309,8 +1311,8 @@ var homeAreas = []Area{
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Surveyor")},
 		{"objection", liftRules(5)},
-		{"time", winWithin(65 * time.Second)},
-		{"healthy", winHealthy(70)},
+		{"time", hard(winWithin(75 * time.Second))},
+		{"healthy", winHealthy(80)},
 		{"unhurt", unhurtFight()},
 	}},
 	{Set: setByID("alley"), After: "square", Quest: "shade", Supplies: 8, Stages: 10, Gold: 25, Rules: []Rule{NoRepeats}, Opening: alleyOpening, Guests: []EnemyKind{
@@ -1327,8 +1329,8 @@ var homeAreas = []Area{
 		{"boss", beatBoss("Miss Beige")},
 		{"twice", withoutBounce("Miss Beige")},
 		{"stops", stopBigMoves(3)},
-		{"perfects", perfectsInARow(9)},
-		{"noheal", winWithHeals(3)},
+		{"perfects", perfectsInARow(5)},
+		{"noheal", hard(winWithHeals(3))},
 	}},
 	{Set: setByID("office"), After: "alley", Quest: "blanket", Supplies: 8, Stages: 10, Gold: 26, Rules: []Rule{PleaseWait}, Opening: officeOpening, Guests: []EnemyKind{
 		kindOf("square", "clip"), kindOf("alley", "paper_stack"), kindOf("clockwork", "polisher").strong(30), kindOf("illusion", "ticket_man").strong(22),
@@ -1348,9 +1350,9 @@ var homeAreas = []Area{
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Archivist")},
 		{"overtime", winUnder(PleaseWait)},
-		{"time", winWithin(70 * time.Second)},
+		{"time", hard(winWithin(75 * time.Second))},
 		{"set", winWithSet("office")},
-		{"counter", movesInARow(80)},
+		{"counter", movesInARow(70)},
 	}},
 }
 
@@ -3310,8 +3312,8 @@ var Worlds = []World{
 		Done:  "It flies",
 	}, Achievements: []Achievement{
 		{Key: "foes", Name: "Pest Control", Text: "Defeat 250 foes", Need: 250, count: foesBeaten},
-		{Key: "perfects", Name: "Metronome", Text: "Finish 500 moves perfectly", Need: 500, count: perfectsDone},
-		{Key: "narrow", Name: "Close Call", Text: "Win a fight with 10 HP or less left", Need: 1, count: narrowWins},
+		{Key: "perfects", Name: "Metronome", Text: "Finish 300 moves perfectly", Need: 300, count: perfectsDone},
+		{Key: "narrow", Name: "Close Call", Text: "Have 10 HP or less left after beating a foe", Need: 1, count: narrowWins},
 		{Key: "master", Name: "Local Hero", Text: "Finish all challenges of one area", Need: 1, count: areasMastered},
 		{Key: "skills", Name: "Collector", Text: "Find every skill of this world", count: skillsFound},
 		{Key: "challenges", Name: "Nothing Left", Text: "Finish every challenge of this world", count: challengesDone},
@@ -3336,8 +3338,8 @@ var Worlds = []World{
 		Done:  "Four parts left",
 	}, Achievements: []Achievement{
 		{Key: "foes", Name: "Lullaby", Text: "Put 250 foes to sleep", Need: 250, count: foesBeaten},
-		{Key: "perfects", Name: "Night Shift", Text: "Finish 500 moves perfectly on Long Dusk", Need: 500, count: perfectsDone},
-		{Key: "narrow", Name: "Eyes Half Closed", Text: "Win a fight with 10 HP or less left", Need: 1, count: narrowWins},
+		{Key: "perfects", Name: "Night Shift", Text: "Finish 300 moves perfectly on Long Dusk", Need: 300, count: perfectsDone},
+		{Key: "narrow", Name: "Eyes Half Closed", Text: "Have 10 HP or less left after beating a foe", Need: 1, count: narrowWins},
 		{Key: "master", Name: "Regular Guest", Text: "Finish all challenges of one area", Need: 1, count: areasMastered},
 		{Key: "skills", Name: "Full Pillowcase", Text: "Find every skill of this world", count: skillsFound},
 		{Key: "challenges", Name: "Wide Awake", Text: "Finish every challenge of this world", count: challengesDone},
@@ -3366,8 +3368,8 @@ var Worlds = []World{
 		Done:  "All parts are back",
 	}, Achievements: []Achievement{
 		{Key: "foes", Name: "Hats Off", Text: "Make 250 foes tip their hats", Need: 250, count: foesBeaten},
-		{Key: "perfects", Name: "Tide Table", Text: "Finish 500 moves perfectly on Low Tide", Need: 500, count: perfectsDone},
-		{Key: "narrow", Name: "Almost Dry", Text: "Win a fight with 10 HP or less left", Need: 1, count: narrowWins},
+		{Key: "perfects", Name: "Tide Table", Text: "Finish 300 moves perfectly on Low Tide", Need: 300, count: perfectsDone},
+		{Key: "narrow", Name: "Almost Dry", Text: "Have 10 HP or less left after beating a foe", Need: 1, count: narrowWins},
 		{Key: "master", Name: "Harbour Regular", Text: "Finish all challenges of one area", Need: 1, count: areasMastered},
 		{Key: "skills", Name: "Full Tackle Box", Text: "Find every skill of this world", count: skillsFound},
 		{Key: "challenges", Name: "High Water Mark", Text: "Finish every challenge of this world", count: challengesDone},
@@ -3392,8 +3394,8 @@ var Worlds = []World{
 		Done:  "The queue has stopped talking",
 	}, Achievements: []Achievement{
 		{Key: "foes", Name: "Next, Please", Text: "Beat 250 foes in the queue", Need: 250, count: foesBeaten},
-		{Key: "perfects", Name: "Many Objections", Text: "Finish 500 moves perfectly in Case 400", Need: 500, count: perfectsDone},
-		{Key: "narrow", Name: "Last Minute Appeal", Text: "Win a fight with 10 HP or less left", Need: 1, count: narrowWins},
+		{Key: "perfects", Name: "Many Objections", Text: "Finish 300 moves perfectly in Case 400", Need: 300, count: perfectsDone},
+		{Key: "narrow", Name: "Last Minute Appeal", Text: "Have 10 HP or less left after beating a foe", Need: 1, count: narrowWins},
 		{Key: "master", Name: "Model Citizen", Text: "Finish all challenges of one area", Need: 1, count: areasMastered},
 		{Key: "skills", Name: "Complete Records", Text: "Find every skill of Case 400", count: skillsFound},
 		{Key: "challenges", Name: "Nothing to Declare", Text: "Finish every challenge of Case 400", count: challengesDone},

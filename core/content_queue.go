@@ -74,14 +74,14 @@ var smoothAreas = []Area{
 			{"boss", beatBoss("The Doorman")},
 			{"push", pushIn(3)},
 			{"drifted", onlyRoad("Choose Push Past at every fork")},
-			{"perfects", perfectsInARow(9)},
-			{"healthy", winHealthy(70)},
+			{"perfects", perfectsInARow(5)},
+			{"healthy", hard(winHealthy(80))},
 		}},
 }
 
 // pushIn counts over all runs.
 func pushIn(n int) Goal {
-	return Goal{fmt.Sprintf("Push past the Doorman %d times", n), func(r *Run) bool { return r.game.Profile.Pushes >= n }, noStatus}
+	return Goal{Text: fmt.Sprintf("Push past the Doorman %d times", n), reached: func(r *Run) bool { return r.game.Profile.Pushes >= n }, tally: func(p *Profile) int { return p.Pushes }, need: n}
 }
 
 // queueNights are what else goes on there.
@@ -128,8 +128,8 @@ var smoothSpots = []Spot{
 // smoothAchievements are the long goals there.
 var smoothAchievements = []Achievement{
 	{Key: "foes", Name: "Pleased to Meet You", Text: "Meet 250 foes on the Smooth Road", Need: 250, count: foesBeaten},
-	{Key: "perfects", Name: "Flawless Manners", Text: "Finish 500 moves perfectly on this road", Need: 500, count: perfectsDone},
-	{Key: "narrow", Name: "It Was Nothing", Text: "Win a fight with 10 HP or less left", Need: 1, count: narrowWins},
+	{Key: "perfects", Name: "Flawless Manners", Text: "Finish 300 moves perfectly on this road", Need: 300, count: perfectsDone},
+	{Key: "narrow", Name: "It Was Nothing", Text: "Have 10 HP or less left after beating a foe", Need: 1, count: narrowWins},
 	{Key: "master", Name: "A Compliment Earned", Text: "Finish all challenges of one area", Need: 1, count: areasMastered},
 	{Key: "skills", Name: "Seconds, Please", Text: "Find every skill of this world", count: skillsFound},
 	{Key: "challenges", Name: "Honestly Good", Text: "Finish every challenge of this world", count: challengesDone},

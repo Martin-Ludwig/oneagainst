@@ -78,15 +78,15 @@ var houseAreas = []Area{
 			{"boss", beatBoss("Number 44")},
 			{"catch", catchHouse(2)},
 			{"drifted", onlyRoad("Take only the back stairs")},
-			{"perfects", perfectsInARow(9)},
-			{"healthy", winHealthy(60)},
+			{"perfects", perfectsInARow(5)},
+			{"healthy", hard(winHealthy(80))},
 		}},
 }
 
 func catchHouse(n int) Goal {
-	return Goal{"Never spill the tea", func(r *Run) bool {
+	return Goal{Text: "Never spill the tea", reached: func(r *Run) bool {
 		return r.won() && r.Hero.Deeds.Caught >= n && r.Hero.Deeds.Spilled == 0
-	}, noStatus}
+	}}
 }
 
 // houseNights are what else goes on there.

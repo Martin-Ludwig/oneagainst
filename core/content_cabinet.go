@@ -104,8 +104,8 @@ var cabinetAreas = []Area{
 			{bossKey, beatBoss("The Cloakroom Attendant")},
 			{"silent", counted(silentKey, 20, "Win 20 fights without a single bell")},
 			{"drifted", onlyRoad("Always take the way of the burglars")},
-			{"perfects", perfectsInARow(9)},
-			{"noheal", winWithHeals(4)},
+			{"perfects", perfectsInARow(5)},
+			{"noheal", hard(winWithHeals(3))},
 		}},
 	{Set: setByID("favourites"), Trick: newBells, Also: []func() Trick{newKnot}, Opening: cabinetFavourite, After: "coatcheck",
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Between the Lamps", "Behind the Cases"}, Line: "Favourite Toy: That way's short, but the lamps gossip."},
@@ -119,8 +119,8 @@ var cabinetAreas = []Area{
 			{bossKey, beatNamed("Grandfather Clause")},
 			{"clause", counted(exceptionKey, 6, "Use 6 exceptions on Grandfather Clause")},
 			{"drifted", onlyRoad("Always take the way behind the cases")},
-			{"perfects", perfectsInARow(11)},
-			{"noheal", winWithHeals(4)},
+			{"perfects", perfectsInARow(5)},
+			{"noheal", hard(winWithHeals(3))},
 		}},
 	{Set: setByID("topshelf"), Trick: newBells, Also: []func() Trick{newKnot}, Opening: cabinetThursday, After: "favourites",
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Through the Pane", "Round the Pane"}, Line: "Glass Pane: Through me, please. Or round me, if you're shy."},
@@ -135,7 +135,7 @@ var cabinetAreas = []Area{
 			{"guard", counted(guardKey, 3, "Beat 3 extra guards")},
 			{"pinch", counted(stolenKey, 8, "Steal 8 moves")},
 			{"drifted", onlyRoad("Always take the way round the pane")},
-			{"noheal", winWithHeals(4)},
+			{"noheal", hard(winWithHeals(3))},
 		}},
 }
 
@@ -156,8 +156,8 @@ var cabinetFinale = Area{
 	Challenges: []Challenge{
 		{bossKey, beatNamed("Mr. Tare")},
 		{"noheal", winWithHeals(1)},
-		{"perfects", perfectsInARow(6)},
-		{"time", winWithin(25 * time.Second)},
+		{"perfects", perfectsInARow(4)},
+		{"time", hard(winWithin(26 * time.Second))},
 	},
 }
 

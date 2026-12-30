@@ -46,8 +46,8 @@ var sliceAreas = []Area{
 			{bossKey, beatNamed("Nibs")},
 			{"calm", counted(calmKey, 1, "Beat Nibs with at most two perfect moves")},
 			{"drifted", onlyRoad("Always take the Slide")},
-			{"perfects", perfectsInARow(9)},
-			{"noheal", winWithHeals(3)},
+			{"perfects", perfectsInARow(5)},
+			{"noheal", hard(winWithHeals(3))},
 		}},
 }
 
@@ -89,8 +89,8 @@ var sliceSpots = []Spot{
 
 var sliceAchievements = []Achievement{
 	{Key: "foes", Name: "Quiet Company", Text: "Meet 250 foes on the Quiet Side", Need: 250, count: foesBeaten},
-	{Key: "perfects", Name: "Soft Hands", Text: "Finish 500 moves perfectly on the Quiet Side", Need: 500, count: perfectsDone},
-	{Key: "narrow", Name: "One Crumb Left", Text: "Win a fight with 10 HP or less left", Need: 1, count: narrowWins},
+	{Key: "perfects", Name: "Soft Hands", Text: "Finish 300 moves perfectly on the Quiet Side", Need: 300, count: perfectsDone},
+	{Key: "narrow", Name: "One Crumb Left", Text: "Have 10 HP or less left after beating a foe", Need: 1, count: narrowWins},
 	{Key: "master", Name: "Kind Visitor", Text: "Finish all challenges of one area", Need: 1, count: areasMastered},
 	{Key: "skills", Name: "Both Halves", Text: "Find every skill of this world", count: skillsFound},
 	{Key: "challenges", Name: "Room for One More", Text: "Finish every challenge of this world", count: challengesDone},

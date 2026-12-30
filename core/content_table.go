@@ -120,8 +120,8 @@ var tableAreas = []Area{
 			{bossKey, beatBoss("The Maître")},
 			{"other", counted(otherKey, 15, "Use 15 costly skills that do not glow")},
 			{"drifted", onlyRoad("Always take the Side Door")},
-			{"perfects", perfectsInARow(11)},
-			{"healthy", winHealthy(70)},
+			{"perfects", perfectsInARow(5)},
+			{"healthy", hard(winHealthy(80))},
 		}},
 	{Set: setByID("table"), After: "concord", Trick: newAgreement,
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Along the Table", "Under the Table"}, Line: "Riva: Nobody's looking under there. I'd go that way."},
@@ -138,9 +138,9 @@ var tableAreas = []Area{
 		}, Challenges: []Challenge{
 			{bossKey, beatBoss("The Toast")},
 			{"speech", counted(speechKey, 3, "Cut the Toast short 3 times")},
-			{"noheal", winWithHeals(3)},
-			{"perfects", perfectsInARow(9)},
-			{"time", winWithin(68 * time.Second)},
+			{"noheal", winWithHeals(4)},
+			{"perfects", perfectsInARow(5)},
+			{"time", hard(winWithin(65 * time.Second))},
 		}},
 	{Set: &Set{
 		ID: "tablehead", Name: "The Head of the Table", Place: "The Head of the Table", Color: "#A8DCD0", Spark: "#F4FFFC",
@@ -158,9 +158,9 @@ var tableAreas = []Area{
 		"Riva: She means it. She'd rather have them like this than lose them.",
 	}, Challenges: []Challenge{
 		{bossKey, beatBoss("Agreeable")},
-		{"noheal", winWithHeals(1)},
-		{"perfects", perfectsInARow(7)},
-		{"time", winWithin(29 * time.Second)},
+		{"noheal", winWithHeals(2)},
+		{"perfects", perfectsInARow(4)},
+		{"time", hard(winWithin(30 * time.Second))},
 	}},
 }
 

@@ -52,5 +52,5 @@ func (o *Oven) cool(m *Move) bool {
 
 // coolDown asks to use the open door well, in as many runs as it takes.
 func coolDown(n int, name string) Goal {
-	return Goal{"Cool " + name + " down " + times(n, "time"), func(r *Run) bool { return r.game.Profile.Cooled+r.Hero.Deeds.Cooled-r.cooled >= n }, noStatus}
+	return Goal{Text: "Cool " + name + " down " + times(n, "time"), reached: func(r *Run) bool { return r.game.Profile.Cooled+r.Hero.Deeds.Cooled-r.cooled >= n }, tally: func(p *Profile) int { return p.Cooled }, need: n}
 }
