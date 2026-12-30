@@ -81,8 +81,8 @@ var sinkAreas = []Area{
 			{bossKey, beatBoss("The Sponge")},
 			{"current", counted(currentKey, 25, "Ride the current 25 times")},
 			{"drifted", onlyRoad("Always take the way over the plate")},
-			{"perfects", perfectsInARow(9)},
-			{"healthy", winHealthy(70)},
+			{"perfects", perfectsInARow(5)},
+			{"healthy", hard(winHealthy(80))},
 		}},
 	{Set: setByID("whirl"), Trick: newDrain, Also: []func() Trick{newKnot}, Opening: sinkScrubbed, After: "plates",
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Left Round", "Right Round"}, Line: "Deckhand: Left is wet. Right is wet, and it spins."},
@@ -97,8 +97,8 @@ var sinkAreas = []Area{
 			{bossKey, beatBoss("The Plug")},
 			{"standing", counted(standingKey, 1, "Beat the Plug while he stands")},
 			{"drifted", onlyRoad("Always take the way on the right")},
-			{"perfects", perfectsInARow(9)},
-			{"healthy", winHealthy(70)},
+			{"perfects", perfectsInARow(5)},
+			{"healthy", hard(winHealthy(80))},
 		}},
 }
 
