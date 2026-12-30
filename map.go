@@ -313,6 +313,9 @@ func (h *hud) spot(p *core.Profile, m *core.Map, i int) {
 			rl.DrawCircleV(rl.Vector2{X: signX - 20, Y: signY - 16}, 15, ink)
 			h.crumb(signX-20, signY-16, 1, rl.White)
 		}
+		if a := s.Area(); a != nil && p.Wanted(a.ID) {
+			h.wanted(signX+20, signY+14)
+		}
 	}
 	if s == m.Next {
 		pointer(signX, signY-30+round(4*pulse(0.8)))
@@ -337,6 +340,15 @@ func (h *hud) spotName(p *core.Profile, m *core.Map) {
 		}
 	}
 	h.text(title, x, y, 2, 0.5, ivory)
+}
+
+// wanted is a round sign with an exclamation mark: somebody has asked for help there.
+func (h *hud) wanted(x, y float32) {
+	at := rl.Vector2{X: x, Y: y}
+	rl.DrawCircleV(at, 14, ink)
+	rl.DrawCircleV(at, 11, gold)
+	box(x-2, y-7, 4, 8, ink)
+	box(x-2, y+3, 4, 4, ink)
 }
 
 // fightSign is a square with crossed swords around x, y.
@@ -502,6 +514,8 @@ func (h *hud) mapBar(p *core.Profile, m *core.Map) {
 			}
 			if waits := p.Waits(m.World); s == m.Next && waits != "" {
 				h.fitted(waits, 18, 432, 2, barWide, amber)
+			} else if done, all := p.QuestsIn(a.ID); p.Wanted(a.ID) && p.Has(part) {
+				h.fitted(fmt.Sprintf(core.TextQuestsHere, done, all), 18, 432, 2, barWide, gold)
 			} else {
 				h.fitted(word+part.Name, 18, 432, 2, barWide, c)
 			}
