@@ -42,7 +42,7 @@ var (
 )
 
 var lemonAreas = []Area{
-	{Set: setByID("icebox"), Also: []func() Trick{newKnot}, Opening: lemonListen, After: "catchoftheday", Rank: 71,
+	{Set: setByID("icebox"), Trick: newCalmSpot, Also: []func() Trick{newKnot}, Opening: lemonListen, After: "catchoftheday", Rank: 71,
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"The Slippery Left", "The Slippery Right"}, Line: "Cold Spoon: Both ways are slippery. Just don't lick the wall."},
 		Supplies: 9, Stages: 10, Gold: 93, Guests: []EnemyKind{iceDraught, iceFisher}, Words: []string{
 			"Brain Freeze: I'm sitting right behind your eyes, and I'm staying there until you've learned to eat.",
@@ -170,7 +170,7 @@ var lemonAct = Act{
 	Rare:   []string{"icebox_lemon"},
 	Nights: lemonNights,
 	Bosses: map[string]Master{
-		"icebox": {Moves: brainfreezeSkills},
+		"icebox": {Moves: brainfreezeSkills, Trick: newBrainFreeze},
 	},
 	Finds:    lemonFinds,
 	Voices:   []string{"Brain Freeze"},
