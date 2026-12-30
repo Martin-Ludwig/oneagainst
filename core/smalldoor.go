@@ -1,6 +1,9 @@
 package core
 
-import "strings"
+import (
+	"slices"
+	"strings"
+)
 
 // From the end of one act to that of another the small door behind the stove is locked. The
 // heroes cannot leave the map beyond it meanwhile: the fallen box is their shop and their
@@ -26,6 +29,11 @@ var locksIn = false
 
 // Locked reports whether the heroes are locked in.
 func (p *Profile) Locked() bool { return locksIn && p.has(doorShut) && !p.has(doorOpens) }
+
+// near reports whether the quests of a day can be in an area while the door is locked.
+func (p *Profile) near(area string) bool {
+	return slices.ContainsFunc(p.venuesIn(p.Here()), func(a Area) bool { return a.ID == area })
+}
 
 // among reports whether nobody but the two says something there.
 func (l *lineOfDay) among() bool {

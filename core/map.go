@@ -187,7 +187,7 @@ func (p *Profile) next(w *World) *Spot {
 		area, _ := s.next(p)
 		return w.spot(area)
 	}
-	if p.shutAhead(w) != nil {
+	if p.shutAhead(w) != nil || p.shutSequel(w) {
 		open := p.areas(w)
 		return w.spot(open[len(open)-1].ID)
 	}

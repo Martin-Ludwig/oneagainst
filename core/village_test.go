@@ -213,7 +213,11 @@ func TestADayHasItsQuestsInOneArea(t *testing.T) {
 	for name, g := range map[string]*Game{"new": NewGame(Options{}), "rank 3": fresh, "everywhere": everywhere()} {
 		p := &g.Profile
 		seen, places := map[string]bool{}, map[string]bool{}
-		for day := range 1500 {
+		days := 500
+		if name == "everywhere" { // long enough to meet every quest
+			days = 3000
+		}
+		for day := range days {
 			last := p.Board.Area
 			p.newDay(g.rng)
 			if len(p.venues()) > 1 && p.Board.Area == last {

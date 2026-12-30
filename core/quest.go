@@ -291,6 +291,9 @@ func (p *Profile) tell() *Quest {
 		if told < 0 || !p.asks(&t[told]) || slices.ContainsFunc(p.Errands, func(e Errand) bool { return e.Key == t[told].Key }) {
 			continue
 		}
+		if p.Locked() && t[told].Area != "" { // those are all somewhere else
+			continue
+		}
 		here := t[told].Area == "" || t[told].Area == p.Board.Area
 		if next == nil || here && !near || here == near && told < least {
 			next, least, near = &t[told], told, here

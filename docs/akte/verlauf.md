@@ -67,6 +67,7 @@ Nur das Bauen, ohne Planung, Texte und Zeichnungen. Dollar nach der Preisliste d
 | 44 | Sonnet: Regeln (62k, 3 min), Bilder (89k, 15 min), Anzeige (94k, 4 min). Opus: Balance, Abnahme | rund 60 min | nicht gerechnet | eine Figur ist manchmal in einer anderen mitgemalt: `display.away` lässt sie dann an ihrem Platz weg |
 | 45 | Sonnet: Regeln (102k Token, 4 min), Bilder (94k, 10 min), Anzeige (107k, 22 min). Opus: Balance, Abnahme (109k, 13 min) | rund 75 min neben anderem | nicht gerechnet | Figuren, die ein Trick zusätzlich braucht, stehen in `figures` unter dem Namen des Gegners, nicht der Figur |
 | 46 | Sonnet: Regeln (58k Token, 2 min), Bilder (110k, 27 min neben anderem), Anzeige (71k, 4 min). Opus: Balance, Abnahme (83k, 5 min) | rund 60 min neben anderem | nicht gerechnet | nichts, der erste Akt ohne Befund in der Abnahme |
+| 47 | Sonnet: Regeln, Bilder, Anzeige. Opus: Haken für die verschlossene Tür (`core/smalldoor.go`), Balance, Abnahme (197k, 21 min) | rund 120 min neben anderem | nicht gerechnet | Ein Ort, aus dem man nicht hinauskommt, fragt überall `Profile.Locked`. Eine Zeile mit `Soon` und `When` hielt jeden Tag kurz, bis sie gesagt war, jetzt wartet sie auf ihr `When` |
 
 ## Welches Modell für was
 
