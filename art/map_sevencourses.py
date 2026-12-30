@@ -74,6 +74,19 @@ def table_(): c = canvas(56, 40, 10); c.hull((0, 11, 0), drum(1.2, 13, 30), 'b w
 THINGS = {'breadboard': board_, 'backtable': table_, 'tasteless': market, 'larder': bellshelf, 'somebodytoeatit': backdoor, 'queueup': potdeck, 'lowwater': harbour, 'saltworks': shaker, 'catchoftheday': fishsign, 'icebox': icehouse}; WASH = {1: 'fcd0a4', 2: 'd0e4a4', 3: 'a8dce4', 4: 'fcec9c'}
 
 
+AXLE = (297, 62)                                                               # in the free corner of the card
+FINDS = {}                                                                     # nothing lies by the road
+
+
+def wheel(turn):
+    """A paper flag on a cocktail stick that goes round, the kind that marks a good dish."""
+    c = Canvas(28, 28, 14, 14, yaw=12, pitch=6)
+    for i in range(4):
+        q = np.radians(turn) + i * np.pi / 2; d, k = np.array([np.cos(q), np.sin(q), 0]), np.array([-np.sin(q), np.cos(q), 0])
+        c.poly([d * 1.2 - k * .8, d * 7.6 - k * .6, d * 6 + k * 3.6], ('d lid', 'c lemon')[i % 2], normal=(.2, .5 - .2 * (i % 2), .8), new=True)
+    c.blob((0, 0, 1), 1.6, 'b sun'); return c.finish(MATS, front=1)[0]
+
+
 def paint(open_way=True, step=0):
     yy, xx = np.mgrid[0:LAND, 0:W].astype(float); s = Map(); n, fine, broad = (noise(LAND, W, *q) for q in ((40, 4, 291), (6, 2, 239), (90, 3, 257))); c8 = lambda c: rgb(c) / 255
     # the cloth, checked, and on it the card

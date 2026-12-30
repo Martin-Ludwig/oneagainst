@@ -48,4 +48,9 @@ var marks = map[string]mark{
 	"tunic":     {1121, 17, 15, false},
 	"badge":     {1149, 13, 14, true},
 	"target":    {1177, 13, 13, true},
+	"cherry":    {1205, 13, 13, true},
+	"salt":      {1233, 13, 13, true},
+	"leaf":      {1261, 13, 13, true},
+	"flame":     {1289, 13, 13, true},
+	"lemon":     {1317, 13, 13, true},
 }

@@ -27,9 +27,17 @@ def BOSSES():
     return [oldonion, thecrust, missthyme]
 
 
+# the keys of core/content_dish.go, in the order of coursebits.DISHES without the empty plate
+DISHES = ('radish_surprise', 'pea_for_two', 'emils_crust', 'captains_noodles', 'salted_toast', 'lemon_face', 'thimble_stew',
+          'bread_pudding', 'long_chew', 'cherry_something', 'lawn_salad', 'quiet_pickle', 'pocket_lunch')
+
+
 def FIGURES():
     import coursebits
-    return [(n, F, Flat(f.__name__), ox, oy, h) for n, f, F, w, h, ox, oy in coursebits.ALL]
+    out = [(n, F, Flat(f.__name__), ox, oy, h) for n, f, F, w, h, ox, oy in coursebits.ALL if n != 'dish']
+    ox, oy, h = next((ox, oy, h) for n, f, F, w, h, ox, oy in coursebits.ALL if n == 'dish')
+    plates = {key: [dict(k=k)] for key, k in zip(DISHES, coursebits.DISHES[1:])}
+    return out + [('dishes', dict(idle=[dict(k='empty')], plate=[dict(k='empty')], **plates), Flat('dish'), ox, oy, h)]
 
 
 def ICONS():
@@ -42,6 +50,14 @@ def STILLS():
     import story_course
     story_course.ALL = tuple(story_course.SCENES)
     return [story_course]
+
+
+def TOWNS():
+    """The stall of the trader, who minds the back table."""
+    def table():
+        import story_course                                                                      # village needs town.py, so only when it is painted
+        return story_course.course_forty_apples()
+    return dict(backtable=table)
 
 
 def MAPS():
