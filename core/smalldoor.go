@@ -41,7 +41,7 @@ func (p *Profile) Locked() bool { return p.has(doorShut) && !p.has(doorOpens) }
 // open: knock, and now and then lay out a spoon that is a boat the next day. The world beyond
 // has a table of its own, for the evenings with somebody from there.
 func (p *Profile) atTheSmallDoor(evening Slide) Slide {
-	if !p.has(doorOpens) || !p.Together() || p.Shipless() || p.Here().ID == "oldsun" && evening.Key == p.Here().Table {
+	if evening.Other != "" || !p.has(doorOpens) || !p.Together() || p.Shipless() || p.Here().ID == "oldsun" && evening.Key == p.Here().Table {
 		return evening
 	}
 	evening.Button = textGoodNight

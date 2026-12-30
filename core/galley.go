@@ -12,6 +12,7 @@ type Souvenir struct {
 
 // Souvenirs are in the order in which they come, which is that of their pictures.
 var Souvenirs = []Souvenir{
+	{"lists", twoLists.Key, "", ""},
 	{"lifebelt", bathEnding.Key, "", ""},
 	{"number", caseArrival.Key, "", ""},
 	{"recipe", feastKey, "", ""},

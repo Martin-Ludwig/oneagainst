@@ -11,6 +11,7 @@ import (
 // souvenirsAt says where the souvenirs hang on the wall of the galley: the middle of
 // their upper edge. Whoever sits in front of one hides it, see art/taken.py.
 var souvenirsAt = map[string]rl.Vector2{
+	"lists":    {X: 48, Y: 38},
 	"lifebelt": {X: 116, Y: 60},
 	"number":   {X: 440, Y: 132},
 	"recipe":   {X: 436, Y: 180},
