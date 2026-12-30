@@ -172,6 +172,7 @@ area mesmer
 area neon
 area noon
 area noses
+area nursery
 area office
 area oneroom
 area paint
@@ -467,6 +468,11 @@ challenge noses/hungry
 challenge noses/noheal
 challenge noses/stops
 challenge noses/unhurt
+challenge nursery/boss
+challenge nursery/drifted
+challenge nursery/empty
+challenge nursery/healthy
+challenge nursery/perfects
 challenge office/boss
 challenge office/counter
 challenge office/overtime
@@ -632,6 +638,9 @@ challenge windows/perfects
 choice breakfast/a potato
 choice breakfast/soup
 choice breakfast/toast
+choice kept_from_the_pile/the bent spoon
+choice kept_from_the_pile/the mitten
+choice kept_from_the_pile/the silent bell
 choice warm_place/smith
 choice warm_place/the anvil
 choice warm_place/trader
@@ -664,6 +673,7 @@ find first_recipe
 find folded_note
 find garden
 find glasskey
+find golden_thread
 find guest_book
 find half_a_biscuit
 find hatband
@@ -748,6 +758,7 @@ gem mesmer
 gem neon
 gem noon
 gem noses
+gem nursery
 gem office
 gem oneroom
 gem paint
@@ -832,6 +843,7 @@ quest supper_ready
 quest thieves
 quest tidy_garden
 quest towel
+quest toys_off_the_bed
 quest up_there
 quest use_what_we_charge
 quest walk_together
@@ -841,6 +853,7 @@ quest what_they_think
 quest wrong_door
 quest wrong_pieces
 scene 
+scene a_place_nobody_looks
 scene a_recipe
 scene about_thursday
 scene after_back_half
@@ -857,6 +870,7 @@ scene after_painted_over
 scene after_place_cards
 scene after_ready_cup
 scene after_the_number
+scene after_their_lamp
 scene after_three_hats
 scene after_two_plates
 scene after_two_stools
@@ -874,12 +888,14 @@ scene evenfield
 scene every_wall
 scene every_window
 scene fenna
+scene fifteen_in_a_room
 scene first_hut_seen
 scene first_row
 scene first_slice
 scene from_outside
 scene good_manners
 scene half_open
+scene halt
 scene handed_in
 scene he_is_late
 scene he_walked_on
@@ -911,6 +927,7 @@ scene part_of_the_furniture
 scene part_payment
 scene right_at_the_back
 scene right_length
+scene room_for_bo
 scene say_nothing
 scene scarf_back
 scene second_gate
@@ -985,6 +1002,7 @@ set mesmer
 set neon
 set noon
 set noses
+set nursery
 set office
 set oneroom
 set paint
@@ -1244,6 +1262,12 @@ skill noses_drop
 skill noses_haggle
 skill noses_pepper
 skill noses_tag
+skill nursery_fort
+skill nursery_horse
+skill nursery_lamp
+skill nursery_lid
+skill nursery_marbles
+skill nursery_milk
 skill office_cabinet
 skill office_decaf
 skill office_form
@@ -1498,11 +1522,13 @@ spot low/seagrass
 spot low/shelf
 spot low/storm
 spot nestborough/appraisal
+spot nestborough/door_frame
 spot nestborough/drop
 spot nestborough/free_spoons
 spot nestborough/helmetstand
 spot nestborough/ledger
 spot nestborough/nestship
+spot nestborough/nursery
 spot nestborough/tea_stains
 spot postoffice/blank
 spot postoffice/counter

@@ -22,4 +22,5 @@ var acts = []Act{
 	gongAct,
 	chairAct,
 	billAct,
+	piggyAct,
 }
