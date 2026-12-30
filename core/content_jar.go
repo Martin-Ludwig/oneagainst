@@ -67,7 +67,7 @@ var (
 )
 
 var jarAreas = []Area{
-	{Set: setByID("cuckoohouse"), Also: []func() Trick{newKnot}, Hails: []string{"Jam Jar: Please don't open me. I'm somebody's birthday."},
+	{Set: setByID("cuckoohouse"), Also: []func() Trick{newKnot, newBorrow}, Hails: []string{"Jam Jar: Please don't open me. I'm somebody's birthday."},
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"The Birthdays", "The Mondays"}, Line: "Label: On the left are the birthdays. They sing if you wake them."},
 		Supplies: 9, Stages: 10, Gold: 82, Guests: []EnemyKind{cuckooLabel, cuckooSpring, cuckooBird}, Words: []string{"Fullest Jar: There's a whole wedding in me, and I'm not sharing the cake."}, Challenges: []Challenge{
 			{bossKey, beatNamed("Fullest Jar")},
@@ -154,8 +154,20 @@ var jarFinds = []Part{
 		Lines: []string{"Riva: He's built something in the middle of the room. It looks like a night."}},
 }
 
+// towerDoor is where the two hold the door, once. No map, guide or list knows it.
+var towerDoor = Area{
+	Set: &Set{
+		ID: "towerdoor", Name: "The Tower Door", Place: "The Tower Door", Color: "#8C84B8", Spark: "#FFF0C0",
+		Boss: EnemyKind{ID: "rushhour", Name: "Rush Hour", HP: 900, Power: 20, Pause: time.Second, Skills: []string{"basic_jab"}, trick: newRushHour},
+	},
+	Stages: 1, Also: []func() Trick{newKnot},
+}
+
+// afterJars is for what comes right after the end of the world, one scene after the other.
+func afterJars(p *Profile) bool { return p.has("take_it_anyway") }
+
 var jarVisits = []Scene{
-	{Key: "hold_the_door", After: "notneeded", Slides: []Slide{
+	{Key: "hold_the_door", After: "notneeded", When: afterJars, Fight: &towerDoor, Slides: []Slide{
 		{Key: "jar_they_all_want_to_go_home", Lines: []string{
 			"Nearly: They all want to go home, and they all want to go first.",
 			"Nearly: If they get out of this door, then every day there ever was is going to happen today.",
@@ -168,7 +180,7 @@ var jarVisits = []Scene{
 			"Riva: Same as always, Tau. You start, and I finish.",
 		}},
 	}},
-	{Key: "it_doesnt_take_turns", After: "notneeded", Slides: []Slide{
+	{Key: "it_doesnt_take_turns", After: "notneeded", When: afterJars, Slides: []Slide{
 		{Key: "jar_on_the_stairs", Lines: []string{
 			"Riva: Whatever you knocked over was up again before it was my turn.",
 			"Tau: I know. So I hurried, and that made it worse.",
@@ -177,11 +189,11 @@ var jarVisits = []Scene{
 		{Key: "jar_a_good_little_door", Lines: []string{"Nearly: There. That's going to hold for a few nights. It's a good little door."}},
 		{Key: "jar_very_small", Stands: 3 * time.Second},
 	}},
-	{Key: "a_hat_on_a_duck", After: "notneeded", Slides: []Slide{
+	{Key: "a_hat_on_a_duck", After: "notneeded", When: afterJars, Slides: []Slide{
 		{Key: "jar_a_hat_on_a_duck", Lines: []string{"Fenna: The captain sneezed, and his hat landed on a duck. And I laughed so hard that I fell in."}},
 		{Key: "jar_better_with_the_end", Lines: []string{"Nearly: It's a lot better with the end."}},
 	}},
-	{Key: "two_bowls", After: "notneeded", Slides: []Slide{
+	{Key: "two_bowls", After: "notneeded", Evening: true, When: func(p *Profile) bool { return p.has("a_hat_on_a_duck") }, Slides: []Slide{
 		{Key: "jar_both_got_your_name", Lines: []string{
 			"Nearly: I wanted to bring these two myself. They've both got your name on them, Riva.",
 			"Riva: Mine? But I'm not missing anything.",
@@ -291,8 +303,8 @@ var jarAct = Act{
 	Rare:   []string{"cuckoohouse_shelf"},
 	Nights: jarNights,
 	Bosses: map[string]Master{
-		"cuckoohouse": {Moves: fullestjarSkills},
-		"notneeded":   {Moves: nearlySkills},
+		"cuckoohouse": {Moves: fullestjarSkills, Trick: newFullestJar},
+		"notneeded":   {Moves: nearlySkills, Trick: newNearly},
 	},
 	Finds:    jarFinds,
 	Visits:   jarVisits,

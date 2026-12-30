@@ -421,15 +421,17 @@ func (r *Run) leave() {
 		})
 	case r.won() && WorldOf(r.Area).ends(r.Area.ID) && !r.game.Profile.saw(WorldOf(r.Area).Ending): // the ship leaves, and in town one sees it
 		g.tellOnce([]Scene{WorldOf(r.Area).Ending}, func() {
-			if step := g.Profile.home(); step != nil {
-				g.showMap(step.Spot)
-				return
-			}
-			if r.first {
-				g.showLessons(r.Area, g.goHome)
-				return
-			}
-			g.goHome()
+			g.tellOnce(g.Profile.runVisits(), func() {
+				if step := g.Profile.home(); step != nil {
+					g.showMap(step.Spot)
+					return
+				}
+				if r.first {
+					g.showLessons(r.Area, g.goHome)
+					return
+				}
+				g.goHome()
+			})
 		})
 	case r.Outcome != Fighting && len(g.Profile.untold(g.Profile.afterwards())) > 0:
 		g.tellOnce(g.Profile.afterwards(), home)
