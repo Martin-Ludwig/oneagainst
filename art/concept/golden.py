@@ -148,12 +148,23 @@ def small38():
     import story_beak as S; small([('pier', 'The Missing Pier')], [('hemimorphite', 'Hemimorphite')], [(S.tuba_()[0], 'a little damp', 1), (S.prop(S.SB.gap_sign)[0], 'mind the gap', 1), (S.kiosk_()[0], 'the kiosk', 1)], 'kleines')
 
 
-ACTS = {'38': [foes38, bill38, shapes38, places38, icons38, small38],
+# ---------------------------------------------------------------- the plan, as he tells it
+
+def told_of(n, a='idle', i=0):
+    import act_told; _, F, d, ox, oy, h = next(q for q in act_told.FIGURES() if q[0] == n); return d(F[a][i])[0], ox, h - oy
+def told_two(): import hero, partner; return (hero.draw_told(hero.frames()['idle'][0])[0], hero.OX, hero.H - hero.OY), (partner.draw_told(partner.frames()['idle'][0])[0], partner.OX, partner.H - partner.OY)
+def foes39():
+    T, V = told_two(); line_up(f'{OUT}/buntstift.png', [[('Tau', T), ('Riva', V), ('Night Porter', told_of('told_porter')), ('Velvet Rope', told_of('told_rope')), ('Applause', told_of('told_applause'))], [('Tiny Uncle Carat', told_of('told_carat'))] + [(t, told_of('told_carat', a, i)) for t, a, i in (('strike', 'slash', 1), ('big, start', 'raise', 3), ('big', 'final', 1), ('hit', 'hurt', 0), ('trips', 'trips', 1), ('lies there', 'trips', 3))]], k=2, back='f4ecd8', width=2500)
+def places39(): T, V = told_two(); sheet_of([fight29('toldplan', told_of('told_porter'), far='toldplan_asleep_far', him=T, her=V), fight29('toldplan', told_of('told_rope'), far='toldplan_nobells_far', him=T, her=V), fight29('toldplan', told_of('told_applause'), far='toldplan_nochair_far', him=T, her=V), fight29('toldplan', told_of('told_carat'), far='toldplan_nochair_far', him=T, her=V)], 'orte')
+
+
+ACTS = {'39': [foes39, places39],
+    '38': [foes38, bill38, shapes38, places38, icons38, small38],
     '37': [foes37, warden37, tumbler37, shapes37, places37, icons37, small37, rule37],
     '36': [foes36, wall36, bidder36, lady36, hat36, shapes36, places36, rule36, icons36, map36, small36],
     '35': [foes35, pig35, bo35, shapes35, places35, rule35, icons35, small35],
     '34': [look34, foes34, tidy34, carat34, arm34, tare34, shapes34, places34, icons34, map34, rule34, small34]}
-STILLS = {'34': 'story_bill', '35': 'story_piggy', '36': 'story_ball', '37': 'story_jail', '38': 'story_beak'}
+STILLS = {'34': 'story_bill', '35': 'story_piggy', '36': 'story_ball', '37': 'story_jail', '38': 'story_beak', '39': 'story_told'}
 JOBS = {f.__name__: f for q in ACTS.values() for f in q}
 for a_, m_ in STILLS.items(): JOBS |= scenes(m_, a_)
 
