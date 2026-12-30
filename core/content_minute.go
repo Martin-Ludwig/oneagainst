@@ -13,16 +13,16 @@ const (
 
 	turnFast  = 8 // percent for every notch of the Millstone
 	turnsMost = 5
-	wallStops = 3 * time.Second
+	WallStops = 3 * time.Second
 
 	cardFirst = 4 * time.Second // the Prompter
 	cardEvery = 6 * time.Second
-	pageStays = 4 * time.Second
+	PageStays = 4 * time.Second
 	pageLess  = 25 // percent, if he gets what the card says
 	pageMore  = 25 // percent, if he does not
 
 	glassEvery  = 8 * time.Second // Auntie Once
-	greetsFor   = 2 * time.Second
+	GreetsFor   = 2 * time.Second
 	greetsTaken = 33 // percent
 
 	jumpKey   = "jumps_seen"
