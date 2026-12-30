@@ -25,6 +25,7 @@ type Menu struct {
 	ButtonList
 	Kind    MenuKind
 	Heading string
+	Behind  int      // the button of the back door on a briefing, 0 if there is none
 	Signs   []string // of the first buttons in town
 	Area    Area     // of the briefing
 	World   *World   // of the trophies
@@ -158,6 +159,14 @@ func (g *Game) showBriefing(a Area) {
 			g.save()
 			again(KeyR)
 		}})
+	}
+	if g.Profile.BackDoor(a) {
+		door := Button{Label: textBackDoor, Area: HelperArea, Key: KeyR, Disabled: short, Why: why, Do: func() { g.startBehind(a) }}
+		if WorldOf(a).Helped { // the helper stands there
+			door.Area, door.Key = Rect{464, 290, 160, 82}, NoKey
+		}
+		m.Behind = len(m.Buttons)
+		m.Buttons = append(m.Buttons, door)
 	}
 	if a.Supplies > 0 {
 		n := g.Profile.toBuy(a)

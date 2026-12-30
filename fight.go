@@ -29,7 +29,7 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 		view.freed = g.Profile.Passed(later)
 	}
 	view.form, view.pose = formOf(r), poseOf(r)
-	view.boss, view.fight = r.Enemy.Boss, r.Stage
+	view.boss, view.fight = r.Enemy.Boss, r.Depth()
 	view.nodder, view.voting = r.Enemy.Nodder, r.Enemy.Voting()
 	view.flows(r)
 	view.soured(r.Enemy.Temper)
@@ -50,7 +50,7 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	view.follow(hero, foe, r.Stage*10+r.Turn) // every enemy steps up anew
 	progress := float32(1)                    // the boss comes at dusk
 	if r.Area.Stages > 1 {
-		progress = float32(r.Stage-1) / float32(r.Area.Stages-1)
+		progress = float32(r.Depth()-1) / float32(r.Area.Stages-1)
 	}
 	if s := view.siege; s != nil { // night falls until the boss comes
 		progress = 1 - float32(s.Left())/float32(core.RaidLasts)
@@ -183,7 +183,7 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 				h.text(fmt.Sprintf(core.TextFloor, n), 200, 21, 2, 1, with(ivory, show)) // before the way to the boss
 			}
 			if r.Area.Counts && !r.Passes() {
-				h.text(core.PlaceInLine(stages-stage+1), 200, 21, 2, 1, with(ivory, show))
+				h.text(core.PlaceInLine(stages-r.Depth()+1), 200, 21, 2, 1, with(ivory, show))
 			}
 			if r.Time > 0 { // for the challenges against the clock
 				h.text(core.Clock(r.Time), 578, 18, 3, 1, with(ivory, show))

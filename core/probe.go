@@ -360,5 +360,8 @@ func everyScene() []Scene {
 		}
 		all = append(all, a.Visits...)
 	}
+	for _, h := range behinds {
+		all = append(all, h.Scene)
+	}
 	return all
 }

@@ -41,6 +41,9 @@ const (
 	textDoNotThinkWeMet  = "Auntie Once: Good evening. I do not think we have met."
 	textYouWereWinning   = "Tau: We have. We were in the middle of a fight, and you were winning."
 	textHalfEmpty        = "Auntie Once: My glass is half empty. Did I do that?"
+	backDoors            = "back doors"
+	textBackDoor         = "Back door"
+	TextBossFirst        = "The boss comes first"
 	textBackDoors        = "Every place you have finished has a back door now."
 )
 
@@ -205,7 +208,7 @@ var minuteTale = Tale{
 	{"talent_behind_the_scenery", "Understudy", "Would you win a few fights back here, where all the talent is?", winFights(15, "backmeadow"), Reward{Gold: 1160, Supplies: 6},
 		[]string{"Understudy: I know his whole part by heart. All I need is for him to be late once."},
 		[]string{"Understudy: The Prompter asked me what my name is. He's never asked me anything before."}},
-	{"in_through_the_back", "Emil", "Would you go in through a back door and tell me what's there?", countUp(backKey, 1, "backmeadow", "Finish 1 run through a back door", "runs"), Reward{Gold: 1160, Supplies: 6},
+	{"in_through_the_back", "Emil", "Would you go in through a back door and tell me what's there?", countUp(backKey, 1, "backmeadow", "Finish 1 run through a back door", backDoors), Reward{Gold: 1160, Supplies: 6},
 		[]string{"Emil: Any place will do. I only want to know if there's anything scary behind it."},
 		[]string{"Emil: Only nails and boards? Then somebody built it all. That's very comforting."}},
 }
@@ -335,6 +338,16 @@ var (
 		{Key: "minute_fourteen_more", Lines: []string{"Nearly: Fourteen more. And then somebody will have to listen."}},
 	}}
 )
+
+// behinds is what lies behind some of the areas.
+var behinds = []Hidden{
+	{"basic", Scene{Key: "behind_basic", Slides: []Slide{{Key: "minute_behind_meadow", Lines: []string{"Riva: I always came early, so that I'd get a good seat."}}}}},
+	{"fire", Scene{Key: "behind_fire", Slides: []Slide{{Key: "minute_behind_oven", Lines: []string{"On the note: He eats the crust first."}}}}},
+	{"ritual", Scene{Key: "behind_ritual", Slides: []Slide{{Key: "minute_behind_grave", Lines: []string{"On the back: Please knock twice, I'm a deep sleeper."}}}}},
+	{"frost", Scene{Key: "behind_frost", Slides: []Slide{{Key: "minute_behind_lake", Lines: []string{"One of them isn't painted."}}}}},
+	{"illusion", Scene{Key: "behind_illusion", Slides: []Slide{{Key: "minute_behind_mirror", Lines: []string{"On the back: You look fine. Go home."}}}}},
+	{"clockwork", Scene{Key: "behind_clockwork", Slides: []Slide{{Key: "minute_behind_clock", Lines: []string{"Somebody sat here for a very long time."}}}}},
+}
 
 // minuteWorld is all of the place.
 var minuteWorld = World{

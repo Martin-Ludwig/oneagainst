@@ -319,6 +319,10 @@ func (h *hud) spot(p *core.Profile, m *core.Map, i int) {
 		if a := s.Area(); a != nil && p.Wanted(a.ID) {
 			h.wanted(signX+20, signY+14)
 		}
+		if a := s.Area(); a != nil && p.BackDoor(*a) { // the second way in
+			box(signX-32, signY+4, 20, 24, ink)
+			h.mark("door", signX-22, signY+23, 1, solid, ivory)
+		}
 	}
 	if s == m.Next {
 		pointer(signX, signY-30+round(4*pulse(0.8)))

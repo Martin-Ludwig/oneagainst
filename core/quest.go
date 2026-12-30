@@ -322,7 +322,7 @@ func (p *Profile) advance(area string, d deed) []*Quest {
 	for i := range Worlds {
 		for _, e := range p.wishes(&Worlds[i]) {
 			q := e.Quest()
-			if e.Done() || q.Area != area {
+			if e.Done() || q.Area != area && q.What != backDoors {
 				continue
 			}
 			p.Host[q.Key] = min(e.Have+q.count(d), q.Need)

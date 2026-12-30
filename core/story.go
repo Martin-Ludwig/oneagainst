@@ -225,7 +225,7 @@ type Midway struct {
 // the next fight. What was told counts, even if the run is lost afterwards.
 func (r *Run) meets() bool {
 	g, m := r.game, r.Area.Midway
-	if m.After == 0 || r.Stage != m.After || r.Passes() || g.Profile.saw(m.Scene) {
+	if m.After == 0 || r.Stage != m.After || r.Passes() || r.Behind || g.Profile.saw(m.Scene) {
 		return false
 	}
 	g.tellOnce([]Scene{m.Scene}, func() {

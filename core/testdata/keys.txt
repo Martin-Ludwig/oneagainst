@@ -1200,6 +1200,12 @@ scene almost_done
 scene armbands
 scene as_if_we_owned_it
 scene back_for_lunch
+scene behind_basic
+scene behind_clockwork
+scene behind_fire
+scene behind_frost
+scene behind_illusion
+scene behind_ritual
 scene both_papers
 scene cakebridge_welcome
 scene casting_yard
