@@ -108,8 +108,8 @@ var billAreas = []Area{
 			{bossKey, beatBoss("The Repossessor")},
 			{"pinch", counted(stolenKey, 10, "Steal 10 moves")},
 			{"drifted", onlyRoad("Always take the way under the pianos")},
-			{"perfects", perfectsInARow(9)},
-			{"healthy", winHealthy(70)},
+			{"perfects", perfectsInARow(11)},
+			{"noheal", winWithHeals(4)},
 		}},
 	{Set: setByID("ledger"), Opening: billEveryWall, After: "drop", Trick: newPriceTags,
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Paid Side", "Unpaid Side"}, Line: "Baron Magpie: That street is cheaper. This one charges for looking."},
@@ -125,7 +125,7 @@ var billAreas = []Area{
 			{"paid", counted(taggedKey, 15, "Hit with 15 tagged skills")},
 			{"drifted", onlyRoad("Always take the Unpaid Side")},
 			{"perfects", perfectsInARow(11)},
-			{"healthy", winHealthy(70)},
+			{"noheal", winWithHeals(4)},
 		}},
 }
 

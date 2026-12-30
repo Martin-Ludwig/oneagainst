@@ -48,6 +48,12 @@ func (r *Repossessor) Pass(b *Bout) bool {
 	return false
 }
 
+// WearsHat reports whether Tau wears the hat that the Repossessor takes.
+func (r *Run) WearsHat() bool {
+	his, _ := r.game.Profile.Outfits()
+	return his == "hero_hat"
+}
+
 // Since is how long ago he took what he had bowed to, false if he has not.
 func (r *Repossessor) Since() (time.Duration, bool) {
 	return r.wait - BowsFor, r.Wants != TakesNothing && r.Bow == 0

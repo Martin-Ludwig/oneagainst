@@ -104,6 +104,7 @@ func TestTheRepossessorTakes(t *testing.T) {
 		r, x := ring[*Repossessor](t, newRepossessor)
 		p := newPinch().(*Pinch)
 		with(r, p)
+		r.Enemy.Halt = time.Minute // his hits would break the shield before he takes it
 		letPass(r, bowsEvery-time.Second)
 		if x.Bow != 0 {
 			t.Fatal("he bows too early")

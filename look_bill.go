@@ -99,7 +99,10 @@ func showBill() {
 			d.pose = "takes"
 		}
 		if t.Hat {
-			d.form, d.his = "_hat", "hero_nest"
+			d.form = "_hat"
+			if r.WearsHat() { // later he has other clothes, and they stay on
+				d.his = "hero_nest"
+			}
 			if d.pose == "" && t.HatFor < 1500*time.Millisecond {
 				d.pose = "suits"
 			}
@@ -168,29 +171,31 @@ func (h *hud) pinchable(p *core.Pinch, d dial, foe, hero *core.Fighter) {
 	}
 }
 
-// card is the move that was taken, as a small gold card.
-func (h *hud) card(x, y float32) {
-	box(x-17, y-15, 34, 30, ink)
-	box(x-15, y-13, 30, 26, gold)
-	box(x-13, y-11, 26, 22, rl.Color{R: 255, G: 248, B: 228, A: 255})
+// card is the move that was taken, as a small gold card, half its width to each side of x.
+func (h *hud) card(x, y, half float32) {
+	box(x-half, y-15, 2*half, 30, ink)
+	box(x-half+2, y-13, 2*half-4, 26, gold)
+	box(x-half+4, y-11, 2*half-8, 22, rl.Color{R: 255, G: 248, B: 228, A: 255})
 }
 
-// carried lies on every button whose next move would use the card up.
+// carried lies in the corner of every button whose next move would use the card up.
 func (h *hud) carried(p *core.Pinch, hero *core.Fighter) {
 	if p.Card == nil {
 		return
 	}
+	more := fmt.Sprintf("+%d", core.CardHits)
+	half := round(textWidth(more, 2)/2) + 7
 	for i := 1; i < len(hero.Chains) && i <= 4; i++ {
 		_, c := hero.Ahead(i)
 		if !c.Next().Hits() {
 			continue
 		}
-		x, y := skillX[hero.Place(i)]+38, float32(skillY-4)
+		x, y := skillX[hero.Place(i)]+skillSize/2+4-half, float32(skillY-skillSize/2+10)
 		if p.Age < 600*time.Millisecond {
 			h.shine(x, y, 110, 110, with(gold, 1-float32(p.Age)/float32(600*time.Millisecond)))
 		}
-		h.card(x, y)
-		h.write(fmt.Sprintf("+%d", core.CardHits), x, y-10, 2, 0.5, 0, ink)
+		h.card(x, y, half)
+		h.write(more, x, y-12, 2, 0.5, 0, ink)
 	}
 }
 
@@ -223,7 +228,7 @@ func (h *hud) bowsTo(t *core.Repossessor) {
 	timeRing(x, y, float32(t.Bow)/float32(core.BowsFor), bad)
 	switch t.Wants {
 	case core.TakesCard:
-		h.card(x, y)
+		h.card(x, y, 17)
 	case core.TakesEnergy:
 		diamond(x, y, 16, ink)
 		diamond(x, y, 13, force)
