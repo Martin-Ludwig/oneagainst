@@ -7274,8 +7274,8 @@
    "boss": {
     "id": "cloakroom_attendant",
     "name": "The Cloakroom Attendant",
-    "hp": 335,
-    "power": 22,
+    "hp": 375,
+    "power": 21,
     "pauseMs": 450,
     "skills": [
      "basic_jab",
@@ -7345,8 +7345,8 @@
    "boss": {
     "id": "grandfather_clause",
     "name": "Grandfather Clause",
-    "hp": 355,
-    "power": 22,
+    "hp": 395,
+    "power": 20,
     "pauseMs": 450,
     "skills": [
      "basic_jab",
@@ -7404,7 +7404,7 @@
    "boss": {
     "id": "cabinet_door",
     "name": "The Cabinet Door",
-    "hp": 335,
+    "hp": 375,
     "power": 23,
     "pauseMs": 500,
     "skills": [

@@ -144,7 +144,7 @@ var cabinetFinale = Area{
 		ID: "weighed", Name: "Weighed", Place: "The Cabinet", Color: "#B8A070", Spark: "#FFFFFF",
 		Boss: EnemyKind{ID: "mr_tare", Name: "Mr. Tare", HP: 305, Power: 18, Pause: 450 * time.Millisecond},
 	},
-	After: "topshelf", Stages: 1, Gold: 26, Duel: true, Also: []func() Trick{newKnot}, Opening: cabinetArmchair,
+	After: "topshelf", Stages: 1, Gold: 26, Duel: true, Won: TextVictory, Also: []func() Trick{newKnot}, Opening: cabinetArmchair,
 	Words: []string{
 		"Tau: We've come to get our home back.",
 		"Grandmother Magpie: I know what you have come for. I left the door open.",

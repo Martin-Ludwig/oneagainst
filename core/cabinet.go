@@ -272,7 +272,7 @@ func (t *Tare) Feel(_ *Bout, m Blow) {
 }
 
 func (t *Tare) Struck(_ *Bout, m Blow) {
-	if m.Move.Big && m.Damage > 0 {
+	if m.Move.Big && m.Damage > 0 && !m.Parried {
 		t.Ours++
 	}
 }

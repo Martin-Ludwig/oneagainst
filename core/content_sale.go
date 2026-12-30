@@ -117,7 +117,7 @@ var saleFinale = Area{
 	},
 	Challenges: []Challenge{
 		{bossKey, beatNamed("Grandmother Magpie")},
-		{"noheal", winWithHeals(3)},
+		{"noheal", winWithHeals(2)},
 		{"perfects", perfectsInARow(6)},
 		{"time", winWithin(31 * time.Second)},
 	},

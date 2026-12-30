@@ -27,6 +27,7 @@
 | 37 | Gestohlene Züge bleiben für den ganzen Lauf weg | `Chain.Rests` gilt jetzt auch für Gegner (`choose`). Ein Boss braucht zwei große Züge, sobald man ihm einen nehmen kann |
 | 38 | Einer der beiden steht eine Weile nicht am Ring | `Fighter.Inside`: Der andere übernimmt den Grundangriff, Treffer von innen gehen durch Schilde. Eine Figur, die eine Haltung lange behält, braucht auch `_wind`, `_slash` und `_hurt` dazu |
 | 39 | Ein Akt, der nur erzählt wird, und beide in anderen Kleidern | `Area.Told` und `Area.InOrder`, `display.hers` neben `his`, `toldLooks` für Gegner, die es auch woanders gibt. Dauer der Kämpfe messen: `fair` misst bei `Told` nichts |
+| 40 | Ein Gegner mehr zwischen zwei Kämpfen, ein weggenommener Skill, eine Waage, jemand bleibt zurück | `core/guard.go` mit `calls`, `Profile.lent` für den, der an den Abenden fehlt, `Area.Won` für ein Ende, in dem niemand flieht. Lange Namen an einer Gabelung werden kleiner geschrieben |
 
 ## Was ein Akt kostet
 
@@ -58,6 +59,7 @@ Nur das Bauen, ohne Planung, Texte und Zeichnungen. Dollar nach der Preisliste d
 | 37 | Sonnet: Regeln, Bilder, Anzeige (90k Token, 25 min). Opus: Balance, Abnahme (120k, 20 min) | rund 75 min neben anderem | nicht gerechnet | ein Boss, dessen einziger großer Zug gestohlen werden konnte und nie wiederkam |
 | 38 | Sonnet: Regeln (88k Token, 4 min), Bilder (91k, 15 min), Anzeige (75k, 16 min). Opus: Haken, Balance, Abnahme (93k, 20 min) | rund 70 min neben anderem | nicht gerechnet | jemand, der verschluckt blieb, wenn der Boss ohne Niederlage ging |
 | 39 | Sonnet: Regeln (72k Token, 21 min), Bilder (105k, 19 min), Anzeige (56k, 6 min). Opus: Abnahme (129k, 14 min) | rund 60 min neben anderem | nicht gerechnet | Kämpfe von zwei Sekunden, in denen die Antworten nie zu lesen waren |
+| 40 | Sonnet: Regeln (98k Token, 12 min), Bilder (104k, 20 min), Anzeige (104k, 9 min). Opus: Haken, Balance, Abnahme (137k, 12 min) | rund 80 min neben anderem | nicht gerechnet | ein Gewicht für einen parierten Zug, ein Gesicht hinter dem Schiff |
 
 ## Welches Modell für was
 

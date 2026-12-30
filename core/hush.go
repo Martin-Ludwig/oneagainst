@@ -13,6 +13,9 @@ const (
 	NoHealth       // nor the HP of the foe
 )
 
+// Trips is how often the player has set out for this place, this time as well.
+func (r *Run) Trips() int { return r.game.Profile.Trips[r.Area.ID] }
+
 // Hush is what the running fight does not show.
 func (r *Run) Hush() Hush {
 	h := r.Area.Hush
