@@ -40,7 +40,7 @@ def title_tea_is_at_four():
 
 def title_sewing_basket():
     """Her own sewing basket is a castle, and there is light in every window."""
-    s = gate_(); pic(s, sm('speck', 'points', 0), 548, 350, 3, True); return done(f32(two(s, 92, rider='bobbin')))
+    s = gate_(); pic(s, sm('speck', 'points', 0), 548, 350, 3); return done(f32(two(s, 92, rider='bobbin')))
 
 
 def title_hard_biscuits():

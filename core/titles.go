@@ -196,6 +196,9 @@ func (d *Bodkin) shed(b *Bout) {
 				t.take(lost)
 			}
 		}
+		if lost == SashUnmoved { // at the start of a fight it would come by itself
+			b.Heroes.give(Shield, unmovedHero, b.Heroes)
+		}
 		if len(d.Wears) == titlesOfTheDuke-1 {
 			b.Say(textItPinchedMe)
 		}
@@ -260,6 +263,7 @@ func (p *Pinking) aim(b *Bout) {
 	}
 	if len(whole) > 0 {
 		p.Aim = whole[b.Rng.IntN(len(whole))]
+		p.wait = max(p.wait, snipShows) // however late there was one
 	}
 }
 

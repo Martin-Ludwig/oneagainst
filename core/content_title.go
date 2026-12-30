@@ -3,7 +3,7 @@ package core
 import "time"
 
 // All names, texts and numbers of the fourth act of the sixth saga: a court in a sewing
-// basket, where every foe has a title. The rules are in title.go.
+// basket, where every foe has a title. The rules are in titles.go.
 
 const (
 	unmovedFoe   = 10 // Shield at the start
