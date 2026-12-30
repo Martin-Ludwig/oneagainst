@@ -50,6 +50,8 @@ type scene struct {
 	keeps     [2]string   // what Tau and Riva do for as long as a trick wants it, see display
 	clothes   [2]string   // what Tau and Riva wear for as long as a trick wants it, empty for their own
 	bare      bool        // the flowers of both are gone, see display
+	away      bool        // Riva is in the picture of the foe, see display
+	firm      bool        // the foe keeps its pose whatever happens, see display
 	unsaid    bool        // those of the foe are, because nobody says how much HP it has
 	pose      string      // what it does as long as it neither strikes nor is hurt
 	nap       bool        // the foe sleeps in the middle of it
@@ -682,6 +684,9 @@ func (s *scene) picture(a *actor, f, foe *core.Fighter) frame {
 	}
 	if f.Drift > 0 {
 		return s.drifting(fig)
+	}
+	if anim := fig.anims[s.pose]; a == &s.foe && (s.away || s.firm) && anim != nil {
+		return loop(anim, s.now, 130*time.Millisecond)
 	}
 	if f.Last.Move != nil && !unseen(f, f.Last.Move) && (foe.Last.Move == nil || f.Last.Age <= foe.Last.Age) {
 		name, step := a.strike(f.Last.Move), 65*time.Millisecond

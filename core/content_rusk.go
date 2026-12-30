@@ -182,7 +182,7 @@ var ruskAct = Act{
 	Rare:   []string{"crumbs_loaf"},
 	Nights: ruskNights,
 	Bosses: map[string]Master{
-		"crumbs": {Moves: antKingSkills},
+		"crumbs": {Moves: antKingSkills, Trick: newKingAnt},
 	},
 	Finds:    ruskFinds,
 	Voices:   []string{"Bobbin"},
