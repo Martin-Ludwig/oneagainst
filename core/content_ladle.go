@@ -43,7 +43,7 @@ var (
 )
 
 var ladleAreas = []Area{
-	{Set: setByID("queueup"), Also: []func() Trick{newKnot}, Opening: ladleOneAtATime, After: "somebodytoeatit", Rank: 69,
+	{Set: setByID("queueup"), Trick: newStars, Also: []func() Trick{newKnot}, Opening: ladleOneAtATime, After: "somebodytoeatit", Rank: 69,
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Round the Mast", "Along the Rail"}, Line: "Soup Pot: Round the mast it's quicker. By the rail they push."},
 		Supplies: 9, Stages: 10, Gold: 90, Guests: []EnemyKind{queueRing, queuePot}, Words: []string{
 			"The Critic: No stars. I have closed forty-one kitchens, and this pot will be number forty-two.",
@@ -181,7 +181,7 @@ var ladleAct = Act{
 	Rare:   []string{"queueup_pot"},
 	Nights: ladleNights,
 	Bosses: map[string]Master{
-		"queueup": {Moves: thecriticSkills},
+		"queueup": {Moves: thecriticSkills, Trick: newCritic},
 	},
 	Finds:    ladleFinds,
 	Voices:   []string{"The Critic"},
