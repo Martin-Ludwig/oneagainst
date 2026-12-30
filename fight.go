@@ -22,7 +22,7 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	view.siege = r.Siege()
 	view.beside, view.crate, view.slosh = r.Ring, r.Lid, r.Enemy.Slosh
 	view.drifted = r.Road != nil && r.Road.Drifted
-	view.waiting, view.leaves = r.Waiting(), r.Leaves
+	view.waiting, view.leaves = r.Waiting(), r.Leaves && !slices.ContainsFunc(signsOf(r), func(s display) bool { return s.stays })
 	view.still, view.nap = r.Paused, r.Enemy.Asleep > 0 || r.Enemy.Dozes > 0 || r.Hall != nil && r.Hall.Tired
 	view.freed = g.Profile.Beaten(r.Area.Set)
 	if later := view.here.frees; later != "" {

@@ -45,7 +45,7 @@ var shoesAreas = []Area{
 			"The Hour Candle: If I give you a minute, somebody up there has to go to bed early. Not at my table.",
 		}, Challenges: []Challenge{
 			{bossKey, beatBoss("The Hour Candle")},
-			{"low", hard(counted(lowKey, 1, "Beat the Hour Candle before she burns low"))},
+			{"low", hard(counted(lowKey, 1, "Win before the Hour Candle burns low"))},
 			{"drifted", onlyRoad("Always take the dancing shoes")},
 			{"perfects", perfectsInARow(5)},
 			{"noheal", winWithHeals(5)},
