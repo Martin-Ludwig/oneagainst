@@ -15,15 +15,51 @@ def BOSSES():
     return [captainflint, sootking, crumbboss]
 
 
+class Flat:
+    """The figures of lampbits.py have no light and no points to hold, build.py wants both."""
+
+    def __init__(self, name): self.name = name
+
+    def __call__(self, p):
+        import lampbits
+        a = getattr(lampbits, self.name)(p)[0]
+        return a, np.zeros_like(a), dict(hilt=(0, 0), tip=(0, 0), off=(0, 0))
+
+
 def FIGURES():
     """The lamp over the ring and what glows in the dark, the second door in the galley: lampbits.py. The crank is in act_crank.py."""
     import lampbits
-    return [(n, F, f, ox, oy, h) for n, f, F, w, h, ox, oy in lampbits.ALL]
+    return [(n, F, Flat(f.__name__), ox, oy, h) for n, f, F, w, h, ox, oy in lampbits.ALL]
 
 
 def ICONS():
     import skillicons_sunrise
+    skillicons_sunrise.PAINT = skillicons_sunrise.OWN
     return [skillicons_sunrise]
+
+
+def STILLS():
+    import story_sunrise
+    story_sunrise.ALL = tuple(story_sunrise.SCENES)
+    return [story_sunrise]
+
+
+def MAPS():
+    """The small sky has turned what its map turns since act_crank.py."""
+    import map_oldsun
+    return dict(oldsun=map_oldsun)
+
+
+def LATER():
+    """Step 3 of the small sky, up the stove. From six o'clock on the sun is on, there and over the drawer's neighbours."""
+    import map_oldsun as small, map_stove as stove
+    return dict(oldsun_3=('oldsun', lambda open_way: small.paint(open_way, 3)), oldsun_3_lit=('oldsun', lambda open_way: small.paint(open_way, 3, True)),
+                stove_5_lit=('stove', lambda open_way: stove.paint(open_way, 5, lit=True)))
+
+
+def PLANETS():
+    import act_crank, act_spoon
+    return dict(oldsun_3=lambda: act_crank.ball(3), oldsun_lit=lambda: act_crank.ball(3, lit=True), stove_lit=lambda: act_spoon.ball(5, lit=True))
 
 
 def LIDS():

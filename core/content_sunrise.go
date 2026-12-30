@@ -29,8 +29,9 @@ const (
 	fleaFast    = 25 // percent, below a third
 	fleaSoft    = 25 // percent
 
-	dayKey    = "daylight_let_in"
-	swingSeen = "swing_seen"
+	dayKey       = "daylight_let_in"
+	stoveLampKey = "stove_lamps" // lampKey counts those of Match Street too
+	swingSeen    = "swing_seen"
 
 	textWatchHisEyes   = "Riva: When you can't see his bar, watch his eyes. They glow before a big one."
 	textHelmetOff      = "Captain Flint: I am taking the helmet off. I want to see whom I am fighting."
@@ -83,7 +84,7 @@ var (
 )
 
 var sunriseAreas = []Area{
-	{Set: setByID("ovendoor"), Also: []func() Trick{newKnot}, Hails: []string{"Match Guard: I can only get angry once, so I'm waiting for the right moment."}, After: "floor", Rank: 59,
+	{Set: setByID("ovendoor"), Trick: newSwing, Also: []func() Trick{newKnot}, Hails: []string{"Match Guard: I can only get angry once, so I'm waiting for the right moment."}, After: "floor", Rank: 59,
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"The Handle", "The Hinge"}, Line: "Wick: The handle's guarded. The hinge only creaks."},
 		Supplies: 9, Stages: 10, Gold: 74, Guests: []EnemyKind{ovenPepper, ovenWick, ovenToast}, Words: []string{
 			"Captain Flint: Please turn round. I have to say that. The Countess pays me in matches.",
@@ -93,12 +94,12 @@ var sunriseAreas = []Area{
 			"Captain Flint: Four. They sleep in the guardroom, so I would be glad if we could do this quietly.",
 		}, Challenges: []Challenge{
 			{bossKey, beatNamed("Captain Flint")},
-			{"lamps", counted(lampKey, 30, "Light 30 lamps")},
+			{"lamps", counted(stoveLampKey, 30, "Light 30 lamps")},
 			{"drifted", onlyRoad("Always take the hinge")},
 			{"perfects", perfectsInARow(5)},
 			{"noheal", hard(winWithHeals(3))},
 		}},
-	{Set: setByID("flue"), Also: []func() Trick{newKnot}, Hails: []string{"Soot Mite: Light's only a rumour. My uncle believed in it, and he was a bit odd."}, After: "ovendoor",
+	{Set: setByID("flue"), Trick: newSwing, Also: []func() Trick{newKnot}, Hails: []string{"Soot Mite: Light's only a rumour. My uncle believed in it, and he was a bit odd."}, After: "ovendoor",
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Up", "The Other Way"}, Line: "Soot Mite: Up is that way. So is the other one, I'm told."},
 		Supplies: 9, Stages: 10, Gold: 75, Guests: []EnemyKind{flueOwl, flueGuard, flueBellows}, Words: []string{
 			"Speck: That's the Soot King. He fills up the whole pipe, so no light gets out.",
@@ -118,7 +119,7 @@ var sunriseAreas = []Area{
 
 var sunriseFinale = Area{
 	Set: &Set{
-		ID: "hob", Name: "The Old Sun", Place: "The Old Sun", Color: "#F0D070", Spark: "#FFFFFF",
+		ID: "hob", Name: "The Old Sun", Place: "The Stove Top", Color: "#F0D070", Spark: "#FFFFFF",
 		Boss: EnemyKind{ID: "countess_crumb", Name: "Countess Crumb", HP: 370, Power: 19, Pause: 450 * time.Millisecond},
 	},
 	After: "flue", Stages: 1, Gold: 32, Duel: true, Also: []func() Trick{newKnot}, Opening: sunriseGoesIn,
@@ -343,9 +344,9 @@ var sunriseAct = Act{
 	Rare:   []string{"ovendoor_berries", "flue_echo"},
 	Nights: sunriseNights,
 	Bosses: map[string]Master{
-		"ovendoor": {Moves: flintSkills},
-		"flue":     {Moves: sootkingSkills},
-		"hob":      {Moves: countessSkills},
+		"ovendoor": {Moves: flintSkills, Trick: newFlint},
+		"flue":     {Moves: sootkingSkills, Trick: newSootKing},
+		"hob":      {Moves: countessSkills, Trick: newCountess},
 	},
 	Finds:    sunriseFinds,
 	Visits:   sunriseVisits,
