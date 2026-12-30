@@ -32,7 +32,7 @@ def place(name, sky=(1, 1, 1), land=(1, 1, 1), rays=0., show=lambda x, k: True, 
     if far is None or isinstance(far, str): far = np.kron(np.asarray(Image.open(f'{ASSETS}/{far or name + "_far"}.png').convert('RGBA')).astype(np.float32) / 255, np.ones((2, 2, 1), np.float32))
     s.paint(far, -40, -30, tint=np.array(sky, np.float32))
     s.layer(name + '_ground', 216, 270, tint=np.array(land, np.float32)); sheet = picture(name + '_mid'); lit = False
-    for row in re.findall(r'^\t\{(.*)\},$', open(f'{ART}/../stands_{name}.go').read(), re.M):
+    for row in re.findall(r'^\t\{(.*)\},$', open(next(f for f in (f'{ART}/../stands_{name}.go', f'{ART}/../stands_{name}_wall.go') if os.path.exists(f))).read(), re.M):
         u, v, w, h, left, top, x, k, foot = [float(q) for q in row.split(',')[:9]]
         if k >= .45 and not lit: s.layer(name + '_rays', -10, 340, add=True, alpha=rays); lit = True
         if not show(x, k): continue

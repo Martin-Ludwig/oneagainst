@@ -324,7 +324,7 @@ func TestASharedMoveThrowsOneBlanket(t *testing.T) {
 // the warm place lies there until the dog comes.
 func TestTheVillageIsAboard(t *testing.T) {
 	g := NewGame(Options{Store: &memStore{}})
-	g.Profile = upTo("")
+	g.Profile = upTo("whitepage") // the act that opens the village again
 	p := &g.Profile
 	if !p.Aboard() {
 		t.Fatal("nobody is on board")

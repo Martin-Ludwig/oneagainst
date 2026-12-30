@@ -353,6 +353,7 @@ type Chain struct {
 	Called   bool          // it is up for sale, using it now keeps it
 	Sold     time.Duration // until it comes back
 	Taped    time.Duration // the same for a skill that is taped shut
+	Shut     time.Duration // the same for a skill with a lock on it. What is loading already may go on
 	Tape     int           // perfect moves that tear it open before
 	Empty    bool          // a drawer without anything in it
 	Rests    bool          // it cannot be used for now, see Rush
@@ -465,6 +466,7 @@ func (c *Chain) recover(dt time.Duration) {
 	c.cool(dt)
 	c.Sold = max(c.Sold-dt, 0)
 	c.Taped = max(c.Taped-dt, 0)
+	c.Shut = max(c.Shut-dt, 0)
 	c.Refused = max(c.Refused-dt, 0)
 	c.Fired = max(c.Fired-dt, 0)
 	c.Sparkled = max(c.Sparkled-dt, 0)

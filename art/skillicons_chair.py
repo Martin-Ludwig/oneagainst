@@ -76,3 +76,6 @@ def f(c):
     c.bg(B_LAMP, 8, 24, 42, 1.3, rays=11, seed=1809)
     with at(26, 26, 14): c.put(line(((-14, 0), (20, 0)), 4.4), GOLDG, 1.6); c.put(line([(4 + 9 * np.cos(a), 5 + 5.4 * np.sin(a)) for a in np.linspace(0, 6.3, 30)], 3.4), GOLDG, 1.4); c.put(poly((-10, -3), (-24, -13), (-24, 13), (-10, 3)), GOLDG, 4); c.put(rect(-25.4, -14, -22, 14, 1), GOLDG, 1.4); [c.put(rect(x, -8, x + 3, 0, 1), PALE, 1.2) for x in (0, 5, 10)]; c.put(rect(20, -3, 23, 3, 1), GOLDG, 1.2)
     [c.flat(line(p, 2.4), 'fffcf0') for p in (((3, 8), (8, 11)), ((4, 38), (9, 35)))]
+
+
+PAINT = OWN                                                                     # what skills.py asks for

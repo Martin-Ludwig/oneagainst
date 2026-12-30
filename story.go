@@ -13,9 +13,15 @@ import (
 // screen. Without it the words stand in front of the meadow.
 func (h *hud) story(s *core.Story, p *core.Profile, view *scene) {
 	slide := s.Slide()
-	name := pictureOf(slide)
+	name := "story_" + s.Picture()
+	if strings.HasPrefix(slide.Key, "town_") {
+		name = slide.Key
+	}
 	for _, next := range s.Slides { // none of them keeps the player waiting
 		fetch([]string{pictureOf(next), "galley"})
+		if next.Back != "" {
+			fetch([]string{"story_" + next.Back})
+		}
 	}
 	if t, ok := h.still(name); ok {
 		view.now += time.Duration(rl.GetFrameTime() * float32(time.Second))
@@ -37,7 +43,13 @@ func (h *hud) story(s *core.Story, p *core.Profile, view *scene) {
 		h.looks(s)
 		return
 	}
-	asks := s.Asking()
+	asks := s.Asking() && slide.Leave == 0
+	if slide.Leave > 0 {
+		for _, b := range s.Buttons {
+			h.deed(b)
+		}
+		return
+	}
 	if line := s.Saying(); line != "" {
 		letters, all := core.Heard(line, s.Spoken)
 		h.talk(line, letters, all && !asks)

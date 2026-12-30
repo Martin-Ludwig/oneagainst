@@ -68,6 +68,7 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	h.peace = slices.ContainsFunc(signsOf(r), func(s display) bool { return s.peace })
 	h.dress = ""
 	view.far, view.keeps, view.bare = "", [2]string{}, false
+	view.unsaid = r.Hush() >= core.NoHealth
 	if r.ShipDone() {
 		view.far = strconv.Itoa(core.PartsOfShip)
 	}
@@ -131,7 +132,7 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	case "bigstamp":
 		view.approved(foe)
 	}
-	h.hidden = r.Enemy.Hides()
+	h.hidden, h.hush = r.Enemy.Hides(), r.Hush()
 	wide := float32(290)
 	if r.Ring != nil {
 		wide = 232
@@ -403,7 +404,7 @@ func (h *hud) danger() {
 
 // health shows the HP between the flowers.
 func (h *hud) health(f *core.Fighter, x float32) {
-	if !f.Alive() || f.Safe || h.peace { // nobody can lose any more
+	if !f.Alive() || f.Safe || h.peace || h.hush >= core.NoHealth && x == foeX { // nobody can lose any more
 		return
 	}
 	if f.Ends != nil {
@@ -431,6 +432,9 @@ func pop(age time.Duration) float32 {
 // hits lets the latest changes of HP jump out of a figure. The numbers of a
 // move that hits several times come one after the other.
 func (h *hud) hits(f, by *core.Fighter, x, side float32) {
+	if h.hush >= core.NoNumbers {
+		return
+	}
 	for _, hit := range f.Hits {
 		if hit.Age < 0 || h.peace && hit.HP <= 0 {
 			continue
@@ -509,6 +513,9 @@ const calloutShown = 750 * time.Millisecond
 // callout names the move that just took effect, so that nobody has to guess
 // whether it did. Great moves are as large as most.
 func (h *hud) callout(f *core.Fighter, x, y, most float32) {
+	if h.hush >= core.NoNames {
+		return
+	}
 	if l := f.Last; l.Move != nil && l.Age < calloutShown && (f.Lost.Move == nil || l.Age <= f.Lost.Age) {
 		out := with(rl.White, 4*(1-float32(l.Age)/float32(calloutShown)))
 		z := float32(3)
@@ -787,6 +794,9 @@ func (h *hud) intent(d dial, f, hero *core.Fighter) {
 		}
 		if h.hidden {
 			name = core.TextHidden
+		}
+		if h.hush >= core.NoNames {
+			name = ""
 		}
 		h.text(name, h.beside(name, d.x, 3), max(d.top-80, 18), 3, 0.5, rl.ColorLerp(lightOf(m), rl.White, 0.4))
 	case h.greeting: // its name is there

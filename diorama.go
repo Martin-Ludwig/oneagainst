@@ -117,7 +117,7 @@ func (s *scene) draw(hero, foe *core.Fighter, progress float32) {
 	if s.foe.leaps() && !foe.Alive() {
 		s.drawTickets()
 	}
-	if foe.Ends == nil && !s.bare { // the string has a bar for each end instead
+	if foe.Ends == nil && !s.bare && !s.unsaid { // the string has a bar for each end instead
 		s.drawFlowers(&s.foe, foe)
 	}
 	if !s.bare {

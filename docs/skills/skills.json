@@ -1232,6 +1232,24 @@
    "supplies": 9,
    "newVocabulary": [],
    "why": "Nur Daten."
+  },
+  {
+   "step": 67,
+   "set": "whitepage",
+   "rank": 0,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Nur Daten."
+  },
+  {
+   "step": 68,
+   "set": "windows",
+   "rank": 0,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Nur Daten."
   }
  ],
  "sets": [
@@ -6416,6 +6434,148 @@
     ],
     "look": "Ein großer Gong in einem Holzrahmen mit Armen und einer Mütze",
     "trick": "Nicht immer im selben Moment zuschlagen"
+   }
+  },
+  {
+   "id": "whitepage",
+   "name": "White Page",
+   "playstyle": "Lautlos: dicke Socken, tiefe Spuren, alles weiß.",
+   "palette": [
+    "#F0F4FC",
+    "#A8B8D0",
+    "#7888B0",
+    "#28304C"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "whitepage_sweep",
+      "cakebridge_wedding"
+     ],
+     "text": "Gebremst trifft die Torte schwerer"
+    }
+   ],
+   "area": {
+    "id": "white_page",
+    "name": "The White Page",
+    "look": "Alles ist weiß, kein Weg, kein Schild, nur die eigenen Spuren."
+   },
+   "enemies": [
+    {
+     "id": "footprint",
+     "name": "Footprint",
+     "hp": 110,
+     "power": 16,
+     "pauseMs": 500,
+     "skills": [
+      "basic_jab",
+      "basic_kick"
+     ],
+     "look": "Ein Fußabdruck, der seinen Fuß sucht",
+     "trick": "Schnell: immer weiter angreifen"
+    },
+    {
+     "id": "snowdrift",
+     "name": "Snowdrift",
+     "hp": 125,
+     "power": 15,
+     "pauseMs": 700,
+     "skills": [
+      "basic_blade",
+      "basic_guard"
+     ],
+     "look": "Eine Schneewehe, die hinter allen aufräumt",
+     "trick": "Mit Schild: Geduld"
+    }
+   ],
+   "guests": [
+    "lamplighter",
+    "snowhare"
+   ],
+   "boss": {
+    "id": "eraser",
+    "name": "The Eraser",
+    "hp": 340,
+    "power": 33,
+    "pauseMs": 450,
+    "skills": [
+     "basic_jab",
+     "basic_heavy",
+     "basic_guard"
+    ],
+    "look": "Ein Schneepflug aus Radiergummi, der jeden Weg zweimal fährt",
+    "trick": "Gleich nach seinem Zug zuschlagen, das gibt Spuren"
+   }
+  },
+  {
+   "id": "windows",
+   "name": "Windows",
+   "playstyle": "Von draußen: Hut auf, Scheibe beschlagen, Trompete.",
+   "palette": [
+    "#F0C878",
+    "#6C80A8",
+    "#C8D8E8",
+    "#1C2438"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "windows_glass",
+      "costumes_hat"
+     ],
+     "text": "Mit Decoy trifft der Zylinder härter"
+    }
+   ],
+   "area": {
+    "id": "everybodys_window",
+    "name": "Everybody's Window",
+    "look": "Eine lange Hauswand bei Nacht, in jedem Fenster brennt Licht."
+   },
+   "enemies": [
+    {
+     "id": "curtain",
+     "name": "Curtain",
+     "hp": 125,
+     "power": 16,
+     "pauseMs": 650,
+     "skills": [
+      "basic_blade",
+      "basic_heavy"
+     ],
+     "look": "Ein Vorhang, der sich schließt, wenn man zu lange hinsieht",
+     "trick": "Großer Zug, dann perfekt beenden"
+    },
+    {
+     "id": "window_seat",
+     "name": "Window Seat",
+     "hp": 125,
+     "power": 15,
+     "pauseMs": 650,
+     "skills": [
+      "basic_jab",
+      "basic_guard"
+     ],
+     "look": "Eine Fensterbank mit Kissen, die warm hält",
+     "trick": "Mit Schild: Geduld"
+    }
+   ],
+   "guests": [
+    "phantom",
+    "soot_owl"
+   ],
+   "boss": {
+    "id": "reflection",
+    "name": "The Reflection",
+    "hp": 350,
+    "power": 33,
+    "pauseMs": 450,
+    "skills": [
+     "basic_jab",
+     "basic_heavy",
+     "basic_kick"
+    ],
+    "look": "Ein Spiegelbild im Fenster mit drei Hüten übereinander",
+    "trick": "Ein Hut nach dem anderen"
    }
   }
  ],
@@ -23555,6 +23715,425 @@
      },
      "impact": "Ein Schlag, den man noch lange hört.",
      "icon": "A golden gong with sound rings."
+    }
+   ]
+  },
+  {
+   "id": "whitepage_socks",
+   "set": "whitepage",
+   "name": "Sock Boots",
+   "slot": "free",
+   "text": "Gain Haste and Regen for 3 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 12,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Sock Boots",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "haste",
+       "amount": 3,
+       "to": "self"
+      },
+      {
+       "do": "apply",
+       "status": "regen",
+       "amount": 3,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 7
+       }
+      ],
+      "text": "A hit does 7 more."
+     },
+     "impact": "Dicke Socken über den Stiefeln, kein Schritt ist zu hören.",
+     "icon": "Boots with thick knitted socks over them."
+    }
+   ]
+  },
+  {
+   "id": "whitepage_soup",
+   "set": "whitepage",
+   "name": "Quiet Soup",
+   "slot": "heal",
+   "text": "Heal 26.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 12,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Quiet Soup",
+     "chargeMs": 900,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 26
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "gain_energy",
+        "amount": 1
+       }
+      ],
+      "text": "Any other skill gives 1 energy."
+     },
+     "impact": "Suppe, ganz ohne ein Wort.",
+     "icon": "A bowl of soup in the snow."
+    }
+   ]
+  },
+  {
+   "id": "whitepage_track",
+   "set": "whitepage",
+   "name": "Deep Track",
+   "slot": "free",
+   "text": "Hit for 16.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 8,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Deep Track",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 16
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 7,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 7."
+     },
+     "impact": "Ein Fuß tritt tief in den Schnee.",
+     "icon": "One deep footprint in snow."
+    }
+   ]
+  },
+  {
+   "id": "whitepage_sweep",
+   "set": "whitepage",
+   "name": "Snow Sweep",
+   "slot": "free",
+   "text": "Shield 14 and slow the foe for 4 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Snow Sweep",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 14,
+       "to": "self"
+      },
+      {
+       "do": "apply",
+       "status": "slow",
+       "amount": 4,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 5
+       }
+      ],
+      "text": "Any other skill heals 5."
+     },
+     "impact": "Ein Besen fegt Schnee vor die Füße des Gegners.",
+     "icon": "A broom sweeping snow."
+    }
+   ]
+  },
+  {
+   "id": "whitepage_out",
+   "set": "whitepage",
+   "name": "White Out",
+   "slot": "free",
+   "text": "Hit for 34.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "White Out",
+     "chargeMs": 1400,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 34
+      }
+     ],
+     "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "slow",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "A slowed foe takes 8 more."
+     },
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 8,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 8."
+     },
+     "impact": "Einen Augenblick lang ist alles weiß.",
+     "icon": "A white burst with a small dark figure."
+    }
+   ]
+  },
+  {
+   "id": "windows_half",
+   "set": "windows",
+   "name": "Other Half",
+   "slot": "heal",
+   "text": "Heal 13 twice.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Other Half",
+     "chargeMs": 900,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 13
+      },
+      {
+       "do": "heal",
+       "amount": 13
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "regen",
+        "amount": 2,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Regen for 2 seconds."
+     },
+     "impact": "Ein Brot wird geteilt, beide Hälften sind gleich groß.",
+     "icon": "Two halves of a cheese sandwich."
+    }
+   ]
+  },
+  {
+   "id": "windows_hat",
+   "set": "windows",
+   "name": "Woolly Hat",
+   "slot": "free",
+   "text": "Shield 25.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Woolly Hat",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 25,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "gain_energy",
+        "amount": 1
+       }
+      ],
+      "text": "Any other skill gives 1 energy."
+     },
+     "impact": "Eine Mütze, bis über beide Ohren.",
+     "icon": "A woolly hat with a bobble."
+    }
+   ]
+  },
+  {
+   "id": "windows_glass",
+   "set": "windows",
+   "name": "Foggy Window",
+   "slot": "free",
+   "text": "Gain 1 Decoy and Shield 8.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Foggy Window",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "decoy",
+       "amount": 1,
+       "to": "self"
+      },
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 8,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 7
+       }
+      ],
+      "text": "A hit does 7 more."
+     },
+     "impact": "Die Scheibe beschlägt, dahinter sieht man nur Umrisse.",
+     "icon": "A foggy window with a hand print."
+    }
+   ]
+  },
+  {
+   "id": "windows_trumpet",
+   "set": "windows",
+   "name": "Loud Trumpet",
+   "slot": "free",
+   "text": "Hit for 35.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Loud Trumpet",
+     "chargeMs": 1500,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 35
+      }
+     ],
+     "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "self",
+       "status": "decoy",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 8
+       }
+      ],
+      "text": "With a Decoy it heals 8 as well."
+     },
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "haste",
+        "amount": 4,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Haste for 4 seconds."
+     },
+     "impact": "Eine Trompete, und diesmal darf sie laut sein.",
+     "icon": "A golden trumpet with bright sound."
     }
    ]
   }

@@ -43,6 +43,7 @@ func (h *hud) pack(g *core.Game, p *core.Pack, view *scene) {
 	x, y, w, height := float32(b.Area.X), float32(b.Area.Y)+4, float32(b.Area.W)-8, float32(b.Area.H)-30
 	box(x, y, w, height, ivory)
 	h.write(b.Label, x+w/2, y+11, 3, 0.5, 0, ink)
+	h.underSandwich(p)
 	h.selection(p.ButtonList)
 }
 

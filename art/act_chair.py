@@ -54,3 +54,36 @@ def GEMS():
 
 
 SHINE = {'azurite': .3, 'apophyllite': .5}
+
+
+def STILLS():
+    import story_chair
+    story_chair.ALL = tuple(story_chair.SCENES)
+    return [story_chair]
+
+
+def LATER():
+    """Step 4 of the map: nothing but white, then a wall of windows and a bench."""
+    import map_quietside
+    return dict(quietside_4=('quietside', lambda open_way: map_quietside.paint(open_way, 4)))
+
+
+def PARTS():
+    """The one long track and the notebook, as small33 in concept/quiet.py."""
+    from story_giant import Stage, f32, rect
+    from story_chair import step
+
+    def track(s):
+        rect(s, 20, 20, 140, 100, 'e8f0ff')
+        for i in range(4): step(s, 36 + 29 * i, 52 + 18 * (i % 2), 2, 0, '7c90cc')
+
+    def book(s):
+        rect(s, 20, 20, 110, 140, '1c2448'); rect(s, 24, 24, 106, 136, '34508c'); rect(s, 24, 24, 34, 136, '243868'); rect(s, 46, 44, 96, 70, 'fcf4e0')
+        rect(s, 52, 52, 90, 54, '34508c'); rect(s, 52, 60, 80, 62, '34508c'); rect(s, 100, 72, 112, 88, 'd8a040')
+
+    def cut(paint, x1, y1):
+        # painted on black and on white: the difference says where nothing is
+        a, b = f32(Stage()), f32(Stage()); a.a[:] = 0; b.a[:] = 1; paint(a); paint(b); al = 1 - np.abs(b.a - a.a).mean(-1)
+        return np.dstack([np.clip(a.a, 0, 1) * 255, np.where(al > .9, 255, 0)]).astype(np.uint8)[18:y1:2, 18:x1:2]
+
+    return dict(one_long_track=cut(track, 142, 102), his_notebook=cut(book, 114, 142))

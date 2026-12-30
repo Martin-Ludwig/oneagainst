@@ -336,12 +336,12 @@ def chair_he_laughs():
 
 def chair_bad_at_staying():
     """The hatch stands open, and it is warm inside. He stops one step before it."""
-    s = outside(1., 0, 0, 'day'); s.a = s.a * np.array((.70, .72, .96), np.float32); dents_(s, 30, (430, 610, 100, 280)); door(s); snowy(s, 316, ('5c70b0', 'a8b8e4', 'e8f0ff'), 5, 4); big(s, emil_('stand', 1), 336, 326, 3); f32(s); big(s, riva('rest', 1), 66, 340, 3); big(s, tau('rest', 1), 172, 342, 3); f32(s); big(s, wi('idle', 0, brow=1.4), 520, 342, 3); return done(f32(s))
+    s = outside(1., 0, 0, 'day'); s.a = s.a * np.array((.70, .72, .96), np.float32); dents_(s, 30, (430, 610, 100, 280)); door(s); snowy(s, 316, ('5c70b0', 'a8b8e4', 'e8f0ff'), 5, 4); big(s, emil_('stand', 1), 336, 326, 3); f32(s); big(s, riva('rest', 1), 66, 340, 3); big(s, tau('rest', 1), 172, 342, 3); f32(s); big(s, wi('idle', 0, brow=1.4), 500, 342, 3); return done(f32(s))
 
 
 def chair_little_roof():
     """A chair from the kitchen, and above it a small roof. It stands outside, because that is where he likes to be."""
-    s = outside(1., 0, 0, 'day'); dents_(s, 24, (520, 620, 80, 200)); door(s); snowy(s, 316, ('7c90c8', 'c4d0ee', 'f8faff'), 5, 4); big(s, riva('rest', 1), 78, 340, 3); f32(s); big(s, chair_out('new'), 462, 336, 2); big(s, tau('rest', 1, nod=-10), 350, 342, 3); f32(s); X, Y = XY(); s.a[seg(X, Y, (380, 256), (398, 226)) < 5] = hx('241c34'); s.a[seg(X, Y, (380, 256), (398, 226)) < 3] = hx('e8b050'); s.a[seg(X, Y, (398, 226), (410, 206)) < 2.4] = hx('d8e0ec'); f32(s); big(s, wi('idle', 0, eyes='glad'), 584, 342, 3); return done(f32(s))
+    s = outside(1., 0, 0, 'day'); dents_(s, 24, (560, 630, 80, 200)); door(s); snowy(s, 316, ('7c90c8', 'c4d0ee', 'f8faff'), 5, 4); big(s, riva('rest', 1), 78, 340, 3); f32(s); big(s, chair_out('new'), 402, 336, 2); big(s, tau('rest', 1, nod=-10), 290, 342, 3); f32(s); X, Y = XY(); s.a[seg(X, Y, (320, 256), (338, 226)) < 5] = hx('241c34'); s.a[seg(X, Y, (320, 256), (338, 226)) < 3] = hx('e8b050'); s.a[seg(X, Y, (338, 226), (350, 206)) < 2.4] = hx('d8e0ec'); f32(s); big(s, wi('idle', 0, eyes='glad'), 506, 342, 3); return done(f32(s))
 
 
 def chair_he_counts():

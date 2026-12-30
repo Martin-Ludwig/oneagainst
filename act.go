@@ -2,6 +2,7 @@ package main
 
 import (
 	"maps"
+	"slices"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
@@ -26,7 +27,7 @@ type actLook struct {
 // that has come counts, so an act adds its own at the end.
 type mapStep struct{ world, after, picture string }
 
-// mapSteps are in the order of the acts.
+// mapSteps are brought into the order of the acts by join, whatever the files are called.
 var mapSteps = []mapStep{{queue, "pass", "map_smooth_1"}}
 
 // overWorlds are the worlds whose map changes once at the end.
@@ -38,6 +39,7 @@ func (a actLook) join() {
 		mapLives[a.over] = a.life
 	}
 	mapSteps = append(mapSteps, a.steps...)
+	slices.SortStableFunc(mapSteps, func(a, b mapStep) int { return core.ActOf(a.after) - core.ActOf(b.after) })
 	maps.Copy(sceneries, a.places)
 	maps.Copy(looks, a.looks)
 	maps.Copy(souvenirsAt, a.hangs)

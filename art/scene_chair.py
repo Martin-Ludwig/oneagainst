@@ -167,3 +167,5 @@ if __name__ == '__main__':
     a = sys.argv[1:]
     for p in [x for x in a if x in ALL] or ALL:
         for t in [x for x in a if x not in ALL] or ['far', 'mid', 'ground', 'near', 'rays']: far(p) if t == 'far' else ground(p) if t == 'ground' else getattr(low, t)(p)
+    if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'stands_windows.go')):           # Go would build that name for Windows only
+        root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); os.replace(f'{root}/stands_windows.go', f'{root}/stands_windows_wall.go')

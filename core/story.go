@@ -22,6 +22,8 @@ type Slide struct {
 	Looks   []Look        // things to look at as often as one likes, each with a line of its own
 	Quiet   string        // what happens instead if the player presses neither for quietFor, then it goes on
 	Stands  time.Duration // it cannot be left before, for what has to be quiet
+	Leave   time.Duration // it goes on by itself once nobody has pressed Button for so long, and never before. After three presses Button is gone
+	Back    string        // the picture for a moment after Button was pressed there
 }
 
 // Look is one of several things in a still, and what is said about it.
@@ -60,6 +62,9 @@ func (p *Profile) told(s Slide) Slide {
 		}
 		s.Key += "_" + strings.ReplaceAll(a, " ", "_")
 		s.After = ""
+	}
+	if s.Key == dentsKey {
+		s.Lines = p.dents()
 	}
 	if s.Beaten != "" && p.beaten(s.Beaten) {
 		s.Key += "_too"
@@ -241,6 +246,8 @@ type Story struct {
 	Line   int           // of the slide, the one that is being said
 	Spoken time.Duration // how long it has been said
 	silent time.Duration // how long the player has left a question open
+	called int           // how often Button was pressed on a slide that waits for silence
+	backed time.Duration // left in which its other picture is shown
 	then   func()
 	game   *Game
 }
@@ -289,6 +296,13 @@ func (s *Story) onward() {
 
 func (s *Story) layout() {
 	slide := s.Slide()
+	if slide.Leave > 0 {
+		s.Buttons = nil
+		if s.called < callsMost && s.backed == 0 && !s.early() {
+			s.Buttons = []Button{{Label: slide.Button, Area: deedArea, Do: s.call}}
+		}
+		return
+	}
 	early := s.early()
 	above := int32(0)
 	if len(slide.Lines) > 0 { // the window lies below
@@ -347,6 +361,27 @@ const quietFor = 6 * time.Second
 // waits reports whether the player has to do something here before it goes on.
 func (s *Slide) waits() bool { return s.Button != "" || len(s.Choices) > 0 }
 
+// call is what the player does on a slide that waits for silence.
+func (s *Story) call() {
+	s.called, s.silent, s.backed = s.called+1, 0, backShown
+}
+
+// Picture names the picture to see now.
+func (s *Story) Picture() string {
+	if s.backed > 0 {
+		return s.Slide().Back
+	}
+	return s.Slide().Key
+}
+
+// hush lets time pass on a slide that waits for silence.
+func (s *Story) hush(dt time.Duration) {
+	s.backed = max(s.backed-dt, 0)
+	if s.silent += dt; s.silent >= s.Slide().Leave {
+		s.next()
+	}
+}
+
 // decide is what happens when a slide waits for a deed and the player does it.
 func (s *Story) decide(label string) {
 	slide := &s.Slides[s.Now]
@@ -385,6 +420,7 @@ func (s *Story) fallSilent() {
 // begin starts what is said on a slide.
 func (s *Story) begin() {
 	s.Age, s.Line, s.Spoken, s.Selected, s.silent = 0, 0, 0, 0, 0
+	s.called, s.backed = 0, 0
 	s.layout()
 }
 
@@ -428,13 +464,18 @@ func (s *Story) Update(in Input, dt time.Duration) {
 		s.next()
 		return
 	}
-	if in.Back && !s.early() {
+	if in.Back && !s.early() && s.Slide().Leave == 0 {
 		s.skip()
 		return
 	}
 	s.press(in)
 	s.Age += dt
 	s.Spoken += dt
+	if s.Slide().Leave > 0 {
+		s.hush(dt)
+		s.layout()
+		return
+	}
 	if s.Asking() && s.Slide().Quiet != "" {
 		if s.silent += dt; s.silent >= quietFor {
 			s.fallSilent()

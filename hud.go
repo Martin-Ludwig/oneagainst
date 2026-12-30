@@ -80,6 +80,7 @@ type hud struct {
 	peace                                               bool                    // nobody can lose HP, see display
 	gallery                                             bool                    // an audience sits above the fight
 	greeting                                            bool                    // the name of a new foe is shown
+	hush                                                core.Hush               // what the running fight does not show
 	hidden                                              bool                    // the foe does not let anybody see what it loads
 	catches                                             bool                    // the house falls, and her moves catch it
 	keys                                                bool                    // the player has keys, so they are written on the buttons

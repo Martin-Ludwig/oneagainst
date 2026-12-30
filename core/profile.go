@@ -19,6 +19,8 @@ type Profile struct {
 	Gold       int            `json:"gold"`
 	Supplies   int            `json:"supplies"`
 	Points     int            `json:"points"`               // talent points, spent on upgrades later
+	ShowAll    bool           `json:"showAll,omitempty"`    // names and numbers also where it is silent
+	Notes      int            `json:"notes,omitempty"`      // read so far in the tins, see hush.go
 	Sound      bool           `json:"sound"`                // off unless the player turns it on
 	Difficulty string         `json:"difficulty,omitempty"` // Easy or Normal, empty until the player has chosen
 	Skills     []string       `json:"skills"`               // all that the player owns

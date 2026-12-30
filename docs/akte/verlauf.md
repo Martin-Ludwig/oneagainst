@@ -20,6 +20,7 @@
 | 30 | Der Name eines Planeten am Rand war abgeschnitten; ein Zeichen zeigte nicht, dass die Aufgabe schon verloren war | Namen auf der Sternkarte rücken in den Bildschirm. Ein Zähler für eine Challenge braucht drei Zustände: frei, verbraucht, verloren |
 | 31 | Gegner, die nie angreifen, gab es nicht; die Bots warteten bei ihnen ewig; eine Szene hing am Ausgang des Bosskampfs | `core/peace.go` mit Knopf und Abschied, `Sequel.Detour`, `Scene.When`, `Scene.Evening`. Wer eine neue Art Kampf baut, bringt sie zuerst dem Bot in `balance_test.go` bei |
 | 32 | Ein Satz, der nur einmal stimmt („die erste, die mir gehört“), kam in jedem Kampf | `Bout.Once` für Sätze über das erste Mal. `Enemy.Fought` kennt die Nummer des Kampfs. Ein Abend darf nichts zitieren, was vor dem Boss noch keiner gesagt hat |
+| 33 | Namen und Zahlen im Kampf ließen sich nicht abschalten; eine Szene, in der Warten die Lösung ist, gab es nicht; Karten folgten den Dateinamen statt den Akten | `core/hush.go`, `Slide.Leave`, `Chain.Shut`, `core.ActOf`. Eine Datei `*_windows.go` baut Go nur für Windows. Ein Finale zuerst mit `fairly` (casual) messen, `fair` allein merkt nicht, dass es zu schwer ist |
 
 ## Was ein Akt kostet
 
@@ -44,6 +45,7 @@ Nur das Bauen, ohne Planung, Texte und Zeichnungen. Dollar nach der Preisliste d
 | 30 | Sonnet: Regeln (65k Token, 2 min), Bilder (114k, 9 min), Anzeige (79k, 14 min). Opus: Abnahme (80k, 7 min) | rund 45 min neben anderem | nicht gerechnet | ein Zeichen ohne letzten Zustand |
 | 31 | Opus: Haken. Sonnet: Regeln (73k Token, 16 min), Bilder (114k, 20 min), Anzeige (96k, 4 min). Opus: Abnahme (144k, 12 min) | rund 100 min neben anderem | nicht gerechnet | eine Bossregel, die kaum griff, weil ihre Bedingung (volle HP) selten eintrat |
 | 32 | Sonnet: Regeln (72k Token, 3 min), Bilder (89k, 14 min), Anzeige (63k, 3 min). Opus: Abnahme (88k, 7 min) | rund 60 min neben anderem | nicht gerechnet | nichts |
+| 33 | Opus: Haken. Sonnet: Regeln (108k Token, 5 min), Bilder (110k, 24 min), Anzeige (131k, 18 min). Opus: Abnahme | rund 110 min neben anderem | nicht gerechnet | ein zu schweres Finale (10 % mit zufälliger Ausrüstung), ein Knopf weit weg von dem, was er hochhebt |
 
 ## Welches Modell für was
 
