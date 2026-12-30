@@ -131,8 +131,8 @@ var insideAreas = []Area{
 			{bossKey, beatBoss("The Armchair")},
 			{"sunday", counted(sundayKey, 1, "Win a fight under three blankets")},
 			{"drifted", onlyRoad("Always take the Warmer Way")},
-			{"perfects", perfectsInARow(9)},
-			{"noheal", winWithHeals(3)},
+			{"perfects", perfectsInARow(5)},
+			{"noheal", hard(winWithHeals(3))},
 		}},
 	{Set: setByID("costumes"), Trick: newBlankets, Also: []func() Trick{newKnot},
 		Midway: Midway{After: 7, Scene: insideNotYet}, Opening: insideCostumesOpening, After: "carpet",
@@ -147,10 +147,10 @@ var insideAreas = []Area{
 			"The Doll: Hold still. It's only for a while.",
 		}, Challenges: []Challenge{
 			{bossKey, beatBoss("The Tailor's Doll")},
-			{"light", counted(lightKey, 8, "Win 8 fights with at most one blanket at the end")},
-			{"noheal", winWithHeals(3)},
-			{"perfects", perfectsInARow(9)},
-			{"time", winWithin(71 * time.Second)},
+			{"light", counted(lightKey, 8, "Win 8 fights with one blanket or none")},
+			{"noheal", winWithHeals(5)},
+			{"perfects", perfectsInARow(5)},
+			{"time", hard(winWithin(70 * time.Second))},
 		}},
 	{Set: setByID("porch"), Trick: newBlankets, Also: []func() Trick{newKnot},
 		After:    "costumes",
@@ -165,8 +165,8 @@ var insideAreas = []Area{
 			{bossKey, beatNamed("Sausage")},
 			{"throw", counted(thrownKey, 20, "Throw 20 blankets on foes")},
 			{"drifted", onlyRoad("Always take the way past the umbrellas")},
-			{"perfects", perfectsInARow(11)},
-			{"noheal", winWithHeals(3)},
+			{"perfects", perfectsInARow(5)},
+			{"noheal", hard(winWithHeals(3))},
 		}},
 }
 
@@ -188,8 +188,8 @@ var insideFinale = Area{
 	Challenges: []Challenge{
 		{bossKey, beatNamed("Aunt Winter")},
 		{"noheal", winWithHeals(1)},
-		{"perfects", perfectsInARow(7)},
-		{"time", winWithin(41 * time.Second)},
+		{"perfects", perfectsInARow(4)},
+		{"time", hard(winWithin(36 * time.Second))},
 	},
 }
 
@@ -282,8 +282,8 @@ var insideSpots = []Spot{
 
 var insideAchievements = []Achievement{
 	{Key: "foes", Name: "House Guest", Text: "Meet 250 foes on the Inside", Need: 250, count: foesBeaten},
-	{Key: "perfects", Name: "Wide Awake", Text: "Finish 500 moves perfectly on the Inside", Need: 500, count: perfectsDone},
-	{Key: "narrow", Name: "Barely Covered", Text: "Win a fight with 10 HP or less left", Need: 1, count: narrowWins},
+	{Key: "perfects", Name: "Wide Awake", Text: "Finish 300 moves perfectly on the Inside", Need: 300, count: perfectsDone},
+	{Key: "narrow", Name: "Barely Covered", Text: "Have 10 HP or less left after beating a foe", Need: 1, count: narrowWins},
 	{Key: "master", Name: "Made the Bed", Text: "Finish all challenges of one area", Need: 1, count: areasMastered},
 	{Key: "skills", Name: "Full Wardrobe", Text: "Find every skill of this world", count: skillsFound},
 	{Key: "challenges", Name: "Fresh Air", Text: "Finish every challenge of this world", count: challengesDone},

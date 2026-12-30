@@ -51,8 +51,8 @@ var bottleAreas = []Area{
 			{bossKey, beatNamed("Finnick")},
 			{"patience", counted(finishedKey, 1, "Let Finnick finish his ship")},
 			{"drifted", onlyRoad("Always take the Right Rail")},
-			{"perfects", perfectsInARow(9)},
-			{"noheal", winWithHeals(3)},
+			{"perfects", perfectsInARow(5)},
+			{"noheal", hard(winWithHeals(3))},
 		}},
 }
 
@@ -94,8 +94,8 @@ var bottleSpots = []Spot{
 
 var bottleAchievements = []Achievement{
 	{Key: "foes", Name: "On the Way", Text: "Meet 250 foes along the tracks", Need: 250, count: foesBeaten},
-	{Key: "perfects", Name: "Light Steps", Text: "Finish 500 moves perfectly along the tracks", Need: 500, count: perfectsDone},
-	{Key: "narrow", Name: "Thin Ice", Text: "Win a fight with 10 HP or less left", Need: 1, count: narrowWins},
+	{Key: "perfects", Name: "Light Steps", Text: "Finish 300 moves perfectly along the tracks", Need: 300, count: perfectsDone},
+	{Key: "narrow", Name: "Thin Ice", Text: "Have 10 HP or less left after beating a foe", Need: 1, count: narrowWins},
 	{Key: "master", Name: "A Good Guest", Text: "Finish all challenges of one area", Need: 1, count: areasMastered},
 	{Key: "skills", Name: "Nothing Left Behind", Text: "Find every skill of this world", count: skillsFound},
 	{Key: "challenges", Name: "Every Footprint", Text: "Finish every challenge of this world", count: challengesDone},

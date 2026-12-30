@@ -76,8 +76,8 @@ var ballAreas = []Area{
 			{bossKey, beatBoss("The Wallflower")},
 			{"hat", counted(hatKey, 25, "Win the hat 25 times")},
 			{"drifted", onlyRoad("Always take the Dance Floor")},
-			{"perfects", perfectsInARow(9)},
-			{"noheal", winWithHeals(4)},
+			{"perfects", perfectsInARow(5)},
+			{"noheal", hard(winWithHeals(3))},
 		}},
 	{Set: setByID("gallery"), Trick: newHat, Also: []func() Trick{newKnot}, Opening: ballMusic, After: "cheapfloor",
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Small Stairs", "Big Stairs"}, Line: "Canapé: The small stairs. On the big ones everybody bids."},
@@ -93,8 +93,8 @@ var ballAreas = []Area{
 			{bossKey, beatBoss("The Highest Bidder")},
 			{"spill", counted(fullKey, 3, "Win the hat 3 times with 4 coins in it")},
 			{"drifted", onlyRoad("Always take the Big Stairs")},
-			{"perfects", perfectsInARow(9)},
-			{"noheal", winWithHeals(3)},
+			{"perfects", perfectsInARow(5)},
+			{"noheal", hard(winWithHeals(3))},
 		}},
 }
 
@@ -158,8 +158,8 @@ var ballSpots = []Spot{
 
 var ballAchievements = []Achievement{
 	{Key: "foes", Name: "Busy Evening", Text: "Meet 250 foes during three favours", Need: 250, count: foesBeaten},
-	{Key: "perfects", Name: "Neat Work", Text: "Finish 500 moves perfectly during three favours", Need: 500, count: perfectsDone},
-	{Key: "narrow", Name: "Just in Time", Text: "Win a fight with 10 HP or less left", Need: 1, count: narrowWins},
+	{Key: "perfects", Name: "Neat Work", Text: "Finish 300 moves perfectly during three favours", Need: 300, count: perfectsDone},
+	{Key: "narrow", Name: "Just in Time", Text: "Have 10 HP or less left after beating a foe", Need: 1, count: narrowWins},
 	{Key: "master", Name: "One Favour Done", Text: "Finish all challenges of one area", Need: 1, count: areasMastered},
 	{Key: "skills", Name: "Tools of the Trade", Text: "Find every skill of this world", count: skillsFound},
 	{Key: "challenges", Name: "No Fee", Text: "Finish every challenge of this world", count: challengesDone},

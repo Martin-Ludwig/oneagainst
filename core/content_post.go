@@ -93,8 +93,8 @@ var postAreas = []Area{
 			{"boss", beatBoss("Night Mail")},
 			{"curve", derail(2)},
 			{"drifted", onlyRoad("Take only the slide")},
-			{"perfects", perfectsInARow(9)},
-			{"healthy", winHealthy(60)},
+			{"perfects", perfectsInARow(5)},
+			{"healthy", hard(winHealthy(80))},
 		}},
 	{Set: setByID("waiting"), After: "post", Quest: "flying", Forks: Forks{Before: []int{3, 7, 8}, Names: [2]string{"Aisle", "Queue"}, Line: "Tau: The queue's slow, but it has better stories."},
 		Supplies: 9, Stages: 10, Gold: 36, Opening: waitingOpening, Guests: []EnemyKind{waitingPlane, understudy, stackGuest}, Words: []string{
@@ -109,18 +109,18 @@ var postAreas = []Area{
 		}, Challenges: []Challenge{
 			{"boss", beatBoss("String")},
 			{"ends", stopBothEnds()},
-			{"perfects", perfectsInARow(9)},
-			{"noheal", winWithHeals(3)},
-			{"time", winWithin(70 * time.Second)},
+			{"perfects", perfectsInARow(5)},
+			{"noheal", winWithHeals(5)},
+			{"time", hard(winWithin(70 * time.Second))},
 		}},
 }
 
 func derail(n int) Goal {
-	return Goal{"Derail Night Mail twice", func(r *Run) bool { return r.Hero.Deeds.Derailed >= n }, noStatus}
+	return Goal{Text: "Derail Night Mail twice", reached: func(r *Run) bool { return r.Hero.Deeds.Derailed >= n }}
 }
 
 func stopBothEnds() Goal {
-	return Goal{"Stop both ends of the String", func(r *Run) bool { return r.Hero.Deeds.Ends == 3 }, noStatus}
+	return Goal{Text: "Stop both ends of the String", reached: func(r *Run) bool { return r.Hero.Deeds.Ends == 3 }}
 }
 
 // postNights are what else goes on there.
@@ -194,8 +194,8 @@ var postSpots = []Spot{
 // postAchievements are the long goals there.
 var postAchievements = []Achievement{
 	{Key: "foes", Name: "Next Window", Text: "Meet 250 foes in the Post Office", Need: 250, count: foesBeaten},
-	{Key: "perfects", Name: "Stamped Straight", Text: "Finish 500 moves perfectly in the Post Office", Need: 500, count: perfectsDone},
-	{Key: "narrow", Name: "Handle With Luck", Text: "Win a fight with 10 HP or less left", Need: 1, count: narrowWins},
+	{Key: "perfects", Name: "Stamped Straight", Text: "Finish 300 moves perfectly in the Post Office", Need: 300, count: perfectsDone},
+	{Key: "narrow", Name: "Handle With Luck", Text: "Have 10 HP or less left after beating a foe", Need: 1, count: narrowWins},
 	{Key: "master", Name: "Own Key", Text: "Finish all challenges of one area", Need: 1, count: areasMastered},
 	{Key: "skills", Name: "Every Shelf", Text: "Find every skill of this world", count: skillsFound},
 	{Key: "challenges", Name: "Return to Sender", Text: "Finish every challenge of this world", count: challengesDone},

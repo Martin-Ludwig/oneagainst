@@ -50,8 +50,8 @@ var moorAreas = []Area{
 			{bossKey, beatBoss("The Mooring Rope")},
 			{"pull", counted(heldKey, 5, "Hold the rope together 5 times")},
 			{"drifted", onlyRoad("Always take Our Deck")},
-			{"perfects", perfectsInARow(9)},
-			{"healthy", winHealthy(70)},
+			{"perfects", perfectsInARow(5)},
+			{"healthy", hard(winHealthy(80))},
 		}},
 }
 

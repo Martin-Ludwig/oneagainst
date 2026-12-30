@@ -50,8 +50,8 @@ var lampsAreas = []Area{
 			{bossKey, wonAs("Sit down with Old Tusk")},
 			{"seat", counted(seatKey, 1, "Never hit the empty side in one fight")},
 			{"drifted", onlyRoad("Always take the way over the ice")},
-			{"perfects", perfectsInARow(10)},
-			{"noheal", winWithHeals(3)},
+			{"perfects", perfectsInARow(5)},
+			{"noheal", hard(winWithHeals(3))},
 		}},
 }
 
