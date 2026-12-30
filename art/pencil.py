@@ -1,4 +1,5 @@
 """Everything as the Baron draws it: with coloured pencils, on paper, and no line is quite straight."""
+from functools import partial
 import numpy as np
 
 PAPER, LINE = np.array([250., 243, 222]), np.array([62., 70, 124])
@@ -22,12 +23,14 @@ def draw(im, seed=1, much=.62):
 
 
 def drawn(fn, seed=0):
-    """A painter of figures, but with pencils. The lines shiver from frame to frame."""
-    from PIL import Image
+    """A painter of figures, but with pencils. The lines shiver from frame to frame.
+    A partial and no closure, so that build.py can hand it to its other processes."""
+    return partial(_paint, fn, seed)
 
-    def paint(p):
-        out = fn(p); s = seed + int(round(sum(abs(v) for v in p.values() if isinstance(v, (int, float))) * 7)) % 3; im = draw(out[0], s); return (Image.fromarray(im) if hasattr(out[0], 'convert') else im, *out[1:])
-    return paint
+
+def _paint(fn, seed, p):
+    from PIL import Image
+    out = fn(p); s = seed + int(round(sum(abs(v) for v in p.values() if isinstance(v, (int, float))) * 7)) % 3; im = draw(out[0], s); return (Image.fromarray(im) if hasattr(out[0], 'convert') else im, *out[1:])
 
 
 def asset(name):

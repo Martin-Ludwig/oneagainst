@@ -48,7 +48,7 @@ type scene struct {
 	lean      float32     // to which side the water runs, from -1 to 1
 	form      string      // how the foe looks now, see formOf
 	keeps     [2]string   // what Tau and Riva do for as long as a trick wants it, see display
-	clothes   string      // what Tau wears for as long as a trick wants it, empty for his own
+	clothes   [2]string   // what Tau and Riva wear for as long as a trick wants it, empty for their own
 	bare      bool        // the flowers of both are gone, see display
 	unsaid    bool        // those of the foe are, because nobody says how much HP it has
 	pose      string      // what it does as long as it neither strikes nor is hurt

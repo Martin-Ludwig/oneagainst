@@ -31,8 +31,8 @@ func (s *scene) dress(p *core.Profile, young bool) {
 	if young {
 		his, hers = kids[0], kids[1]
 	}
-	s.wear(&s.pair.him, &s.pair.his, cmp.Or(s.clothes, his))
-	s.wear(&s.pair.her, &s.pair.hers, hers)
+	s.wear(&s.pair.him, &s.pair.his, cmp.Or(s.clothes[0], his))
+	s.wear(&s.pair.her, &s.pair.hers, cmp.Or(s.clothes[1], hers))
 }
 
 // part says how far the two stand from each other. They walk there.

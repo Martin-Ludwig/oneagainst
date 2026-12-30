@@ -26,4 +26,5 @@ var acts = []Act{
 	ballAct,
 	jailAct,
 	beakAct,
+	toldAct,
 }
