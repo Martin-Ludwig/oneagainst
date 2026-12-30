@@ -87,7 +87,7 @@ func (f *Flint) Pass(b *Bout) bool {
 }
 
 func (f *Flint) Feel(b *Bout, m Blow) {
-	if m.Pressed && m.Damage > 0 && f.Sparks < sparksMost {
+	if m.Pressed && m.Damage > 0 && f.Sparks < SparksMost {
 		if f.hits++; f.hits == sparkEvery {
 			f.hits = 0
 			f.Sparks++

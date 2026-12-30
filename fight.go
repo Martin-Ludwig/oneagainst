@@ -68,7 +68,7 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	h.peace = slices.ContainsFunc(signsOf(r), func(s display) bool { return s.peace })
 	h.dress = ""
 	view.far, view.keeps, view.bare, view.clothes = "", [2]string{}, false, [2]string{}
-	view.away, view.firm = false, false
+	view.away, view.firm, view.down = false, false, ""
 	h.dark, h.push = false, 0
 	view.unsaid = r.Hush() >= core.NoHealth
 	if r.ShipDone() {
@@ -80,6 +80,7 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 		}
 		view.clothes = [2]string{cmp.Or(s.his, view.clothes[0]), cmp.Or(s.hers, view.clothes[1])}
 		view.away, view.firm = view.away || s.away, view.firm || s.firm
+		view.down = cmp.Or(s.down, view.down)
 		h.dark, h.push = h.dark || s.dark, h.push+s.push
 		if s.push != 0 {
 			view.foe.home = foeX + s.push

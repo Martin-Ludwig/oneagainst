@@ -337,6 +337,9 @@ func (s *Story) layout() {
 	}
 	s.Buttons = []Button{{Label: slide.Button, Area: deedArea.up(above), Disabled: early, Do: func() { s.decide(slide.Button) }}}
 	if slide.Other != "" {
+		if slide.Count != "" { // what is always there lies at the top, clear of the faces
+			above = deedAreas[0].Y - 8
+		}
 		s.Buttons[0].Area = deedAreas[0].up(above)
 		s.Buttons = append(s.Buttons, Button{Label: slide.Other, Area: deedAreas[1].up(above), Disabled: early, Do: func() { s.decide(slide.Other) }})
 	}

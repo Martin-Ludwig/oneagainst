@@ -11,8 +11,8 @@ const (
 	swingFast  = 10              // percent, for the heroes
 	lampsToSee = 8               // in one run, from there on the bar of the foe is always there
 
-	sparkEvery = 2 // pressed hits on Captain Flint
-	sparksMost = 4
+	sparkEvery = 2   // pressed hits on Captain Flint
+	SparksMost = 4   // lamps at the edge of his ring
 	sparkMore  = 5   // percent for every lamp
 	sparkHis   = 2.5 // percent for every lamp
 	flintShows = 200 // percent of the time, for his big moves below a half

@@ -90,10 +90,7 @@ func init() {
 		}
 		knotWas.thin = k.Thin > 0
 		won := r.Outcome == core.Won
-		d := display{draw: func(h *hud, view *scene) {
-			if fig := view.foe.fig; fig != nil {
-				worn(fig, won, fig.anims["holds"], "down")
-			}
+		d := display{down: "holds", draw: func(h *hud, view *scene) {
 			switch {
 			case won || h.greeting:
 			case k.Thin > 0:
@@ -135,7 +132,7 @@ func init() {
 			form = "bare_"
 		}
 		won := r.Outcome == core.Won
-		d := display{draw: func(h *hud, view *scene) {
+		d := display{down: "steps_aside", draw: func(h *hud, view *scene) {
 			fig := view.foe.fig
 			if fig == nil {
 				return
@@ -144,7 +141,6 @@ func init() {
 			for _, m := range crankMoves {
 				worn(fig, form != "", fig.anims[form+m[1]], m[0])
 			}
-			worn(fig, won, fig.anims["steps_aside"], "down")
 		}}
 		switch {
 		case won:
@@ -171,7 +167,7 @@ func init() {
 		}
 		coachWas.clips = c.Clips
 		won := r.Outcome == core.Won
-		d := display{draw: func(h *hud, view *scene) {
+		d := display{down: "locked", draw: func(h *hud, view *scene) {
 			if fig := view.foe.fig; fig != nil {
 				for _, m := range crankMoves {
 					shape := "gap_" + m[1]
@@ -180,7 +176,6 @@ func init() {
 					}
 					worn(fig, c.Sweet || c.Stands, fig.anims[shape], m[0])
 				}
-				worn(fig, won, fig.anims["locked"], "down")
 			}
 			coachWas.fig, coachWas.now = view.figures["coach_clip"], view.now
 		}, below: func(h *hud) {

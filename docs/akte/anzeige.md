@@ -24,6 +24,7 @@ func init() {
 ```
 
 - `pose` ist eine Animation, die läuft, solange der Boss weder zuschlägt noch getroffen wird. `form` ist eine Endung, die auf eine andere Figur zeigt (`foundry_mother` und `_sits`).
+- `firm` hält die Pose, auch wenn der Boss zuschlägt oder getroffen wird. `down` ist die Animation, in der er zu Boden geht: Nach dem Sieg läuft `draw` nicht mehr, `below` schon.
 - `draw` liegt über allem, `below` hinter den Figuren. `peace: true` heißt: Hier verliert niemand HP, dann fehlen HP und Schadenszahlen.
 - `far` tauscht den Himmel hinter dem Kampf: Name aus `scenery.fars`, Bild `<ort>_<name>_far`.
 - Zahlen, die auch die Regel kennt (Anzahl, Dauer), holst du aus `core`: Konstante dort groß schreiben, nie abschreiben.

@@ -73,6 +73,7 @@ type display struct {
 	dark       bool    // nobody sees what the foe loads, nor how much HP it has
 	push       float32 // how far the foe has been pushed from its place
 	away       bool    // Riva is in the picture of the foe, she is missing at her place
+	down       string  // the animation in which the foe goes down, draw is not asked any more by then
 	firm       bool    // the pose stays, whether the foe strikes or is hurt, away does this too
 	bare       bool    // no flowers either, the HP do not matter any more
 }

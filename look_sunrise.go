@@ -16,7 +16,6 @@ const (
 	lampPivotY = -20                    // the chain begins above the screen
 	lampGlides = 300 * time.Millisecond // from one side to the other
 	lampLeans  = time.Second            // before it goes over, it hangs straight
-	flintLamps = 4                      // at the edge of his ring, as many as core lets him light
 	dayBarY    = 46                     // the daylight that is left, in the air above the Soot King
 	helmetOff  = 1200 * time.Millisecond
 	sorryFor   = 1500 * time.Millisecond
@@ -71,6 +70,14 @@ func once(name, anim string, since float64, whole time.Duration) string {
 	return still(anim, min(int(since/whole.Seconds()*float64(n)), n-1))
 }
 
+// reshaped changes the foe that is there. It belongs into below: that is drawn before the foe
+// is, and also while somebody talks and after the fight, where draw is left out.
+func reshaped(change func(fig *figure)) {
+	if v := sunriseSeen.view; v != nil && v.foe.fig != nil {
+		change(v.foe.fig)
+	}
+}
+
 func sunriseRules() {
 	show(func(s *core.Swing, r *core.Run) display {
 		won := r.Outcome == core.Won
@@ -106,9 +113,7 @@ func sunriseRules() {
 			if !won && !h.greeting {
 				flintRing(f.Sparks)
 			}
-		}, draw: func(_ *hud, view *scene) {
-			sunriseSeen.view = view
-			if fig := view.foe.fig; fig != nil {
+			reshaped(func(fig *figure) {
 				stills(fig, "helmet_off")
 				prefix := ""
 				if f.Helmet {
@@ -116,8 +121,8 @@ func sunriseRules() {
 				}
 				arrayed(fig, prefix)
 				worn(fig, won, fig.anims["ladder"], "down")
-			}
-		}}
+			})
+		}, draw: func(_ *hud, view *scene) { sunriseSeen.view = view }}
 		if since := now - seen.bared; !won && since < helmetOff.Seconds() {
 			d.pose, d.firm = once("captainflint", "helmet_off", since, helmetOff), true
 		}
@@ -134,8 +139,8 @@ func sunriseRules() {
 		}
 		left := time.Duration(s.Day)
 		seen.day = max(seen.day, left) // a whole moment of daylight
-		d := display{draw: func(h *hud, view *scene) {
-			if fig := view.foe.fig; fig != nil {
+		d := display{below: func(*hud) {
+			reshaped(func(fig *figure) {
 				stills(fig, "sorry")
 				prefix := ""
 				if left > 0 && !won {
@@ -143,7 +148,9 @@ func sunriseRules() {
 				}
 				arrayed(fig, prefix)
 				worn(fig, won, fig.anims["smiles"], "down")
-			}
+			})
+		}, draw: func(h *hud, view *scene) {
+			sunriseSeen.view = view
 			if left > 0 && !won && !h.greeting {
 				h.daylight(float32(left) / float32(max(seen.day, 1)))
 			}
@@ -179,13 +186,12 @@ func sunriseRules() {
 			if c.Phase == 3 {
 				hole(foeX + holeAside)
 			}
-		}, draw: func(_ *hud, view *scene) {
-			if fig := view.foe.fig; fig != nil {
+			reshaped(func(fig *figure) {
 				stills(fig, "blows")
 				arrayed(fig, prefix)
 				worn(fig, won && c.Phase == 3, fig.anims["tiny_down"], "down")
-			}
-		}}
+			})
+		}, draw: func(_ *hud, view *scene) { sunriseSeen.view = view }}
 		if c.Phase >= 2 {
 			d.far = "lights"
 		}
@@ -276,7 +282,7 @@ func flintRing(lit int) {
 	if lamp == nil {
 		return
 	}
-	for i := range flintLamps {
+	for i := range core.SparksMost {
 		anim := "out"
 		if i < lit {
 			anim = "idle"
@@ -385,11 +391,11 @@ func init() {
 	}.join()
 }
 
-// spoonBoats lie in the harbour, one for every spoon that was laid out behind the stove.
+// spoonBoats lie at the shore above the harbour, one for every spoon that was laid out behind the stove.
 func (h *hud) spoonBoats(p *core.Profile) {
 	dark, silver := rl.Color{R: 28, G: 24, B: 44, A: 255}, rl.Color{R: 220, G: 230, B: 246, A: 255}
 	for i := range min(p.Counts[core.SpoonsKey], 3) {
-		x, y := float32(246+34*i), float32(368+4*(i%2))
+		x, y := float32(424+38*i), float32(250+6*(i%2))
 		box(x-2, y-2, 30, 10, dark)
 		box(x, y, 26, 6, silver)
 		box(x+10, y-20, 4, 20, dark)

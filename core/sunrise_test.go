@@ -131,7 +131,7 @@ func TestFlintLightsLampsAndTakesOffHisHelmet(t *testing.T) {
 	for range 12 {
 		press(r, i, false)
 	}
-	if f.Sparks != sparksMost || r.Hero.edge(foeForce, heroForce) != sparksMost*sparkMore {
+	if f.Sparks != SparksMost || r.Hero.edge(foeForce, heroForce) != SparksMost*sparkMore {
 		t.Errorf("%d lamps", f.Sparks)
 	}
 	if got := f.Weigh(nil, Blow{Theirs: true, Damage: 200}); got != 220 {
@@ -228,5 +228,108 @@ func TestTheCountessShrinks(t *testing.T) {
 	r.fallen()
 	if c.Near != 1 {
 		t.Errorf("near %v at the end", c.Near)
+	}
+}
+
+// Whoever had finished the act that locks the door, or the one after it, before it really was
+// locked comes out again with this act. On the way it stays dark until the crank is turned.
+func TestAnOldGameComesOutOfTheSmallDoor(t *testing.T) {
+	for _, area := range []string{"floor", "ovendoor"} {
+		p := upTo(area)
+		p.Seen = slices.DeleteFunc(p.Seen, func(key string) bool { return key == sequelTo(area).Scene.Key })
+		p.Difficulty = Easy
+		if p.Rank = 70; !p.has(doorShut) || p.has(doorOpens) {
+			t.Fatalf("%s: that is another game", area)
+		}
+		store := &memStore{}
+		old := NewGame(Options{Store: store})
+		old.Profile = p
+		old.save()
+		g := NewGame(Options{Store: store})
+		g.Open()
+		if !g.Profile.Locked() || g.Profile.Here().ID != "oldsun" {
+			t.Fatalf("%s: locked %v in %s", area, g.Profile.Locked(), g.Profile.Here().ID)
+		}
+		b := bots[1]
+		b.level, b.knows = Easy, true
+		w := &walker{bot: &b, g: g}
+		for n := 0; !g.Profile.has(doorOpens); n++ {
+			if w.runs > 60 || n > 400_000 {
+				t.Fatalf("%s: after %d runs the player is still at %T", area, w.runs, g.Screen)
+			}
+			if w.step(t); g.Profile.has(sunriseArrival.Key) && !g.Profile.Owns("ovendoor_berries") {
+				t.Fatalf("%s: nobody has given them the Berry String", area)
+			}
+		}
+		if g.Profile.Locked() || !g.Profile.beaten("hob") {
+			t.Errorf("%s: the door is still shut", area)
+		}
+	}
+}
+
+func TestWhoeverSkipsTheArrivalHasTheBerries(t *testing.T) {
+	g := NewGame(Options{Store: &memStore{}})
+	g.Profile = upTo("ovendoor")
+	p := &g.Profile
+	p.Seen = slices.DeleteFunc(p.Seen, func(key string) bool { return key == sunriseArrival.Key })
+	if p.Owns("ovendoor_berries") {
+		t.Fatal("they are there already")
+	}
+	g.tellOnce([]Scene{sunriseArrival}, g.goHome)
+	s := g.Screen.(*Story)
+	for n := 0; g.Screen == Screen(s); n++ {
+		if n > 20 {
+			t.Fatal("it cannot be skipped")
+		}
+		wait(g, 4*time.Second)
+		s.skip()
+	}
+	if !p.Owns("ovendoor_berries") || !p.has(sunriseArrival.Key) {
+		t.Error("they are missing")
+	}
+	if !slices.Contains(p.Imprints[Pieces[PieceFor(SkillByID("ovendoor_berries"))].ID], "ovendoor_berries") {
+		t.Error("they cost material")
+	}
+}
+
+// Nobody asks any more what the crank is for, or kicks the stove.
+func TestNoOldEveningAfterSunrise(t *testing.T) {
+	p := upTo("")
+	for i := range evenings {
+		l := &evenings[i]
+		if slices.Contains([]string{"any_crank", "any_six", "any_kick"}, l.Key) && l.When(&p) {
+			t.Errorf("%s: %s", l.Key, l.Lines)
+		}
+	}
+}
+
+func TestTackAndHushTravelAlongAfterTheChimney(t *testing.T) {
+	aboard := func(p *Profile) (n int) {
+		for _, s := range p.Smalls() {
+			if s.Key == smallTack || s.Key == smallHush {
+				n++
+			}
+		}
+		return n
+	}
+	g := NewGame(Options{Store: &memStore{}})
+	g.Profile = upTo("ovendoor")
+	p := &g.Profile
+	p.Challenges = append(p.Challenges, "ovendoor/"+bossKey)
+	if aboard(p) != 0 {
+		t.Error("they are there too early")
+	}
+	p.Challenges = append(p.Challenges, "flue/"+bossKey)
+	g.tellOnce(p.visits(), g.goHome)
+	s, ok := g.Screen.(*Story)
+	if !ok || s.Slide().Key != "sunrise_how_this_ends" {
+		t.Fatalf("%T after the chimney", g.Screen)
+	}
+	for n := 0; g.Screen == Screen(s) && n < 20; n++ {
+		wait(g, 4*time.Second)
+		s.skip()
+	}
+	if aboard(p) != 2 {
+		t.Errorf("%d of them", aboard(p))
 	}
 }

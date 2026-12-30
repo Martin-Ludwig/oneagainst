@@ -132,6 +132,7 @@ func Shots(id string) []string {
 		for _, at := range []string{"100/2", "100/5", "100/9", "60/3", "45/3", "45/7", "30/5", "15/4"} { // HP in percent, and seconds
 			all = append(all, "boss/"+a.ID+"/"+at)
 		}
+		all = append(all, "beaten/"+a.ID)
 		for _, s := range act.Visits {
 			if s.After == a.ID {
 				scene(s)
@@ -281,12 +282,20 @@ func (g *Game) Shoot(name string) {
 		r.Night, r.Stage = n, a.Stages/2-1
 		r.nextStage()
 		r.probe(3 * time.Second)
-	case "words", "boss":
+	case "words", "boss", "beaten":
 		r.Stage = a.Stages - 1
 		r.nextStage()
 		if kind == "boss" {
 			r.Enemy.HP = r.Enemy.MaxHP * number(1) / 100
 			r.probe(time.Duration(number(2)) * time.Second)
+		}
+		if kind == "beaten" { // how it goes down
+			r.Hero.Power *= 4
+			r.probe(2 * time.Second)
+			for i := 0; r.Outcome == Fighting && i < 100; i++ {
+				r.Enemy.HP = 1
+				r.probe(time.Second / 2)
+			}
 		}
 	}
 }
