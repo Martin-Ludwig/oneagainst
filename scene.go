@@ -683,6 +683,9 @@ func (s *scene) picture(a *actor, f, foe *core.Fighter) frame {
 	if f.Drift > 0 {
 		return s.drifting(fig)
 	}
+	if a == &s.foe && swollen(s.pose) && fig.anims[s.pose] != nil { // thin again for a blow would look wrong
+		return loop(fig.anims[s.pose], s.now, 130*time.Millisecond)
+	}
 	if f.Last.Move != nil && !unseen(f, f.Last.Move) && (foe.Last.Move == nil || f.Last.Age <= foe.Last.Age) {
 		name, step := a.strike(f.Last.Move), 65*time.Millisecond
 		if f.Last.Move.Big {

@@ -204,6 +204,7 @@ area pass
 area pattern
 area picnic
 area pier
+area plates
 area plot
 area porch
 area post
@@ -231,6 +232,7 @@ area toldplan
 area topshelf
 area waiting
 area weighed
+area whirl
 area whitepage
 area wild
 area windows
@@ -594,6 +596,11 @@ challenge pier/drifted
 challenge pier/inside
 challenge pier/noheal
 challenge pier/perfects
+challenge plates/boss
+challenge plates/current
+challenge plates/drifted
+challenge plates/noheal
+challenge plates/perfects
 challenge plot/boss
 challenge plot/drifted
 challenge plot/healthy
@@ -721,6 +728,11 @@ challenge weighed/boss
 challenge weighed/noheal
 challenge weighed/perfects
 challenge weighed/time
+challenge whirl/boss
+challenge whirl/drifted
+challenge whirl/healthy
+challenge whirl/perfects
+challenge whirl/standing
 challenge whitepage/boss
 challenge whitepage/drifted
 challenge whitepage/noheal
@@ -757,6 +769,7 @@ find bay_leaf
 find bay_leaf_on_velvet
 find bent_pointer
 find blotting
+find bottle_cap
 find bunks
 find buttonshell
 find calendar
@@ -781,6 +794,7 @@ find feather
 find file
 find first_hut
 find first_recipe
+find fishing_hook
 find folded_note
 find garden
 find glasskey
@@ -895,6 +909,7 @@ gem pass
 gem pattern
 gem picnic
 gem pier
+gem plates
 gem plot
 gem porch
 gem post
@@ -914,6 +929,7 @@ gem table
 gem tallorder
 gem topshelf
 gem waiting
+gem whirl
 gem whitepage
 gem wild
 gem windows
@@ -935,12 +951,14 @@ quest door
 quest fence
 quest ferry
 quest fifteen_breezes
+quest floating_by_mistake
 quest flying
 quest footprints
 quest forks_back
 quest free_chair
 quest giant_with_a_face
 quest halfhill
+quest hat_first
 quest hold_beard
 quest in_three
 quest lamp
@@ -962,6 +980,7 @@ quest old_shells
 quest only_cardboard
 quest other_slipper
 quest pies
+quest proper_scrub
 quest quick_fingers
 quest quiet_street
 quest read_me
@@ -996,6 +1015,7 @@ quest wave_for_me
 quest wet_porch
 quest what_they_think
 quest win_the_hat
+quest win_us_a_ship
 quest without_falling
 quest wrong_door
 quest wrong_pieces
@@ -1023,6 +1043,7 @@ scene after_painted_over
 scene after_place_cards
 scene after_put_the_kettle_on
 scene after_ready_cup
+scene after_small_round_hole
 scene after_teabag_sail
 scene after_the_number
 scene after_the_stool
@@ -1060,6 +1081,7 @@ scene from_outside
 scene good_manners
 scene half_open
 scene halt
+scene hand_over_your_ship
 scene handed_in
 scene he_is_late
 scene he_walked_on
@@ -1085,6 +1107,7 @@ scene no_whistle
 scene nobody_was_angry
 scene nobodys_parcels
 scene not_my_money
+scene not_scrubbed
 scene not_yet
 scene nothing_is_wrong
 scene now_i_am_tired
@@ -1124,9 +1147,11 @@ scene sugarloaf
 scene table_first
 scene terrible_at_last
 scene that_is_a_fine
+scene thats_the_sea
 scene the_bill
 scene the_day_before
 scene the_front_half
+scene the_lighthouse
 scene the_other_half
 scene third_ship
 scene this_thursday
@@ -1207,6 +1232,7 @@ set pass
 set pattern
 set picnic
 set pier
+set plates
 set plot
 set porch
 set post
@@ -1226,6 +1252,7 @@ set table
 set tallorder
 set topshelf
 set waiting
+set whirl
 set whitepage
 set wild
 set windows
@@ -1542,6 +1569,11 @@ skill pier_herring
 skill pier_oar
 skill pier_plank
 skill pier_tuba
+skill plates_bath
+skill plates_foam
+skill plates_grease
+skill plates_saucer
+skill plates_wave
 skill plot_beans
 skill plot_fork
 skill plot_robe
@@ -1646,6 +1678,11 @@ skill waiting_end
 skill waiting_knot
 skill waiting_line
 skill waiting_stop
+skill whirl_breath
+skill whirl_hose
+skill whirl_rust
+skill whirl_scrub
+skill whirl_spin
 skill whitepage_out
 skill whitepage_socks
 skill whitepage_soup
@@ -1873,10 +1910,14 @@ spot smooth/tents
 spot stove/freshbox
 spot stove/kick
 spot stove/match
+spot stove/plates
+spot stove/soaking_pan
 spot stove/sootport
+spot stove/spoon_photo
 spot stove/stoveflap
 spot stove/ticket_ladle
 spot stove/warm_crack
+spot stove/whirl
 spot tracks/big_cork
 spot tracks/bottleneck
 spot tracks/carfour

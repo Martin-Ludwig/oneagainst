@@ -28,6 +28,9 @@ func (h *hud) story(s *core.Story, p *core.Profile, view *scene) {
 		wide := float32(t.Width)
 		rl.DrawTexturePro(t, rl.Rectangle{Width: wide, Height: wide * 3 / 4}, rl.Rectangle{Width: screenWidth, Height: screenHeight}, rl.Vector2{}, 0, rl.White)
 		h.souvenirs(slide.Key, p)
+		if slide.Key == "sink_mind_your_head" {
+			h.boatName(p)
+		}
 		if slide.Key == "town_millstead" { // its sails lie below the picture and turn without any wind
 			i := int(view.now.Seconds()*6) % 6
 			stampMap(t, rl.Rectangle{X: float32(i%3) * 100, Y: 240 + float32(i/3)*100, Width: 100, Height: 100}, 456, 126, false, rl.White)

@@ -1385,6 +1385,24 @@
    "supplies": 9,
    "newVocabulary": [],
    "why": "Nur Daten."
+  },
+  {
+   "step": 84,
+   "set": "plates",
+   "rank": 0,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Nur Daten."
+  },
+  {
+   "step": 85,
+   "set": "whirl",
+   "rank": 0,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Nur Daten."
   }
  ],
  "sets": [
@@ -7680,6 +7698,136 @@
     ],
     "look": "Ein feiner Herr aus einer Streichholzschachtel, sechs Hölzer stecken in seinem Hut",
     "trick": "Warten, bis die Hölzer ausgehen"
+   }
+  },
+  {
+   "id": "plates",
+   "name": "Plates",
+   "playstyle": "Abwasch: Schaum, eine Welle, und alles wird rutschig.",
+   "palette": [
+    "#A8C8D8",
+    "#F4F4F0",
+    "#E8C848",
+    "#28343C"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "plates_grease",
+      "nursery_horse"
+     ],
+     "text": "Gebremst trifft das Schaukelpferd schwerer"
+    }
+   ],
+   "area": {
+    "id": "plate_islands",
+    "name": "The Plate Islands",
+    "look": "Ein graues Meer mit Inseln aus Tellern, dazwischen Schaum wie Eisberge."
+   },
+   "enemies": [
+    {
+     "id": "soap_bubble",
+     "name": "Soap Bubble",
+     "hp": 105,
+     "power": 10,
+     "pauseMs": 500,
+     "skills": [
+      "basic_jab",
+      "basic_guard"
+     ],
+     "look": "Eine große Seifenblase, die sehr von sich überzeugt ist",
+     "trick": "Mit Schild: Geduld"
+    },
+    {
+     "id": "fork_pirate",
+     "name": "Fork Pirate",
+     "hp": 120,
+     "power": 11,
+     "pauseMs": 600,
+     "skills": [
+      "basic_blade",
+      "basic_heavy"
+     ],
+     "look": "Eine Kuchengabel mit Kopftuch und vier Haken, ohne Schiff",
+     "trick": "Großer Zug: im goldenen Teil treffen"
+    }
+   ],
+   "guests": [
+    "napkin_ring",
+    "mudling"
+   ],
+   "boss": {
+    "id": "the_sponge",
+    "name": "The Sponge",
+    "hp": 250,
+    "power": 20,
+    "pauseMs": 500,
+    "skills": [
+     "basic_jab",
+     "basic_heavy",
+     "basic_kick"
+    ],
+    "look": "Ein großer gelber Schwamm mit gekränktem Gesicht, er tropft",
+    "trick": "Er schluckt kleine Treffer, ein teurer trifft ihn, wenn er sich auswringt"
+   }
+  },
+  {
+   "id": "whirl",
+   "name": "Whirl",
+   "playstyle": "Strudel: schrubben, drehen, tief Luft holen.",
+   "palette": [
+    "#5890A8",
+    "#D8E8F0",
+    "#C86858",
+    "#1C2C38"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "whirl_rust",
+      "topshelf_collapse"
+     ],
+     "text": "Mit Riss trifft der Einsturz schwerer"
+    }
+   ],
+   "area": {
+    "id": "the_whirl",
+    "name": "The Whirl",
+    "look": "Das Wasser dreht sich um einen dunklen Abfluss, eine Bürste treibt im Kreis."
+   },
+   "enemies": [
+    {
+     "id": "bottle_brush",
+     "name": "Bottle Brush",
+     "hp": 120,
+     "power": 10,
+     "pauseMs": 650,
+     "skills": [
+      "basic_blade",
+      "basic_heavy"
+     ],
+     "look": "Eine lange Flaschenbürste, alle Borsten stehen ab",
+     "trick": "Großer Zug: im goldenen Teil treffen"
+    }
+   ],
+   "guests": [
+    "soap_bubble",
+    "deckhand",
+    "ice_fisher"
+   ],
+   "boss": {
+    "id": "the_plug",
+    "name": "The Plug",
+    "hp": 420,
+    "power": 16,
+    "pauseMs": 450,
+    "skills": [
+     "basic_jab",
+     "basic_heavy",
+     "basic_kick"
+    ],
+    "look": "Ein schwerer schwarzer Stöpsel mit Kette und Koffer",
+    "trick": "Steht er auf, setzen ihn zwei teure Treffer wieder hin"
    }
   }
  ],
@@ -28581,6 +28729,492 @@
      },
      "impact": "Ein Funke springt aus der Tasche.",
      "icon": "A spark with a tiny bag."
+    }
+   ]
+  },
+  {
+   "id": "plates_grease",
+   "set": "plates",
+   "name": "Gravy Spill",
+   "slot": "free",
+   "text": "Hit for 13 and slow the foe for 4 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Gravy Spill",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 13
+      },
+      {
+       "do": "apply",
+       "status": "slow",
+       "amount": 4,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 5
+       }
+      ],
+      "text": "Any other skill heals 5."
+     },
+     "impact": "Soße läuft über den Tellerrand.",
+     "icon": "A tipping gravy boat."
+    }
+   ]
+  },
+  {
+   "id": "plates_bath",
+   "set": "plates",
+   "name": "Warm Suds",
+   "slot": "heal",
+   "text": "Heal 20 and shake off one debuff.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Warm Suds",
+     "chargeMs": 800,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 20
+      },
+      {
+       "do": "cleanse",
+       "amount": 1
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 6,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 6."
+     },
+     "impact": "Warmer Schaum bis zum Kinn.",
+     "icon": "A bowl full of foam."
+    }
+   ]
+  },
+  {
+   "id": "plates_wave",
+   "set": "plates",
+   "name": "Dish Wave",
+   "slot": "free",
+   "text": "Hit for 35.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Dish Wave",
+     "chargeMs": 1500,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 35
+      }
+     ],
+     "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "slow",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "A slowed foe takes 8 more."
+     },
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 8
+       }
+      ],
+      "text": "Any other skill heals 8."
+     },
+     "impact": "Eine Welle voller Geschirr bricht über dem Gegner.",
+     "icon": "A wave with plates in it."
+    }
+   ]
+  },
+  {
+   "id": "plates_foam",
+   "set": "plates",
+   "name": "Foam Collar",
+   "slot": "free",
+   "text": "Shield 20.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Foam Collar",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 20,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 7
+       }
+      ],
+      "text": "A hit does 7 more."
+     },
+     "impact": "Schaum türmt sich zu einem Kragen.",
+     "icon": "A high collar of foam."
+    }
+   ]
+  },
+  {
+   "id": "plates_saucer",
+   "set": "plates",
+   "name": "Flying Saucer",
+   "slot": "free",
+   "text": "Hit for 17 and remove a buff.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Flying Saucer",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 17
+      },
+      {
+       "do": "strip",
+       "amount": 1
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "gain_energy",
+        "amount": 1
+       }
+      ],
+      "text": "Any other skill gives 1 energy."
+     },
+     "impact": "Eine Untertasse fliegt flach über den Ring.",
+     "icon": "A spinning saucer."
+    }
+   ]
+  },
+  {
+   "id": "whirl_hose",
+   "set": "whirl",
+   "name": "Bottle Brush",
+   "slot": "auto",
+   "text": "Scrubs for 4 twice, then hits for 14.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Scrub",
+     "chargeMs": 350,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 4
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Einmal kräftig schrubben.",
+     "icon": "A brush with foam."
+    },
+    {
+     "name": "Scrub Again",
+     "chargeMs": 350,
+     "energy": 0,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 4
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Noch einmal, in die andere Richtung.",
+     "icon": "A brush with twice the foam."
+    },
+    {
+     "name": "Rinse",
+     "chargeMs": 850,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 14
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein Schwall Wasser spült alles weg.",
+     "icon": "A gush of water."
+    }
+   ]
+  },
+  {
+   "id": "whirl_rust",
+   "set": "whirl",
+   "name": "Rusty Spot",
+   "slot": "free",
+   "text": "Hit for 12 and crack the armor.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Rusty Spot",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 12
+      },
+      {
+       "do": "apply",
+       "status": "cracked",
+       "amount": 1,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 6
+       }
+      ],
+      "text": "A hit does 6 more."
+     },
+     "impact": "Ein Rostfleck breitet sich aus.",
+     "icon": "A rusty spot on steel."
+    }
+   ]
+  },
+  {
+   "id": "whirl_breath",
+   "set": "whirl",
+   "name": "Deep Breath",
+   "slot": "heal",
+   "text": "Heal 16 and take 3 seconds off the other cooldowns.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Deep Breath",
+     "chargeMs": 700,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 16
+      },
+      {
+       "do": "speed_cooldowns",
+       "seconds": 3
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "haste",
+        "amount": 3,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Haste for 3 seconds."
+     },
+     "impact": "Einmal tief Luft holen, dann untertauchen.",
+     "icon": "Puffed cheeks under water."
+    }
+   ]
+  },
+  {
+   "id": "whirl_scrub",
+   "set": "whirl",
+   "name": "Spin Cycle",
+   "slot": "free",
+   "text": "Hit for 9 four times.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Spin Cycle",
+     "chargeMs": 1600,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 9,
+       "hits": 4
+      }
+     ],
+     "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "cracked",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "A cracked foe takes 8 more."
+     },
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 8,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 8."
+     },
+     "impact": "Der ganze Strudel dreht sich um den Gegner.",
+     "icon": "A whirlpool from above."
+    }
+   ]
+  },
+  {
+   "id": "whirl_spin",
+   "set": "whirl",
+   "name": "Life Ring",
+   "slot": "free",
+   "text": "Shield 14 and Regen for 3 seconds.",
+   "passive": null,
+   "lasting": {
+    "trigger": "interval",
+    "seconds": 8,
+    "if": null,
+    "effects": [
+     {
+      "do": "apply",
+      "status": "shield",
+      "amount": 5,
+      "to": "self"
+     }
+    ],
+    "text": "You gain Shield 5 every 8 seconds."
+   },
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Life Ring",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 14,
+       "to": "self"
+      },
+      {
+       "do": "apply",
+       "status": "regen",
+       "amount": 3,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein Serviettenring hält über Wasser.",
+     "icon": "A napkin ring as a lifebelt."
     }
    ]
   }
