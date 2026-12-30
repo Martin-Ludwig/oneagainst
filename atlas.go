@@ -37368,6 +37368,9 @@ var atlas5 = map[string]map[string][]frame{
 			{94, 569, 68, 136, -52, -134, -48.1, -80, -48.1, -80, -48.1, -35.2},
 		},
 	},
+}
+
+var atlas6 = map[string]map[string][]frame{
 	"sausage": {
 		"idle": {
 			{1, 218, 175, 68, -89, -65, -84.3, -18.1, -84.3, -18.1, 0, -12.8},
@@ -37766,9 +37769,6 @@ var atlas5 = map[string]map[string][]frame{
 			{356, 289, 82, 135, -73, -134, -3.8, -58.9, -3.8, -58.9, -21.1, -107.5},
 		},
 	},
-}
-
-var atlas6 = map[string]map[string][]frame{
 	"thegong": {
 		"idle": {
 			{314, 792, 142, 141, -68, -139, 47.9, -43.2, 47.9, -43.2, -1.4, -60.2},
@@ -46324,6 +46324,9 @@ var atlas6 = map[string]map[string][]frame{
 			{199, 760, 63, 63, -40, -52, -2.8, -10.7, 10.7, -7.7, 10.7, -7.7},
 		},
 	},
+}
+
+var atlas7 = map[string]map[string][]frame{
 	"partner_cloak": {
 		"idle": {
 			{307, 81, 69, 75, -37, -73, -3.9, -24.3, 8.1, -16.4, 8.1, -16.4},
@@ -46984,9 +46987,6 @@ var atlas6 = map[string]map[string][]frame{
 			{187, 706, 60, 68, -38, -56, 3.2, -12.4, 3.2, -12.4, 15.5, -15},
 		},
 	},
-}
-
-var atlas7 = map[string]map[string][]frame{
 	"bellows_big": {
 		"idle": {
 			{213, 88, 70, 71, -34, -66, -17.4, -28.9, -31.6, -22.4, -31.6, -22.4},
@@ -50086,6 +50086,9 @@ var atlas7 = map[string]map[string][]frame{
 			{424, 1, 50, 102, -23, -96, -1.8, -23.9, -4.3, -32.6, -12.5, -71.8},
 		},
 	},
+}
+
+var atlas8 = map[string]map[string][]frame{
 	"shoeseat": {
 		"idle": {
 			{1, 1, 89, 122, -51, -121, 0, 0, 0, 0, 0, 0},
@@ -50146,9 +50149,6 @@ var atlas7 = map[string]map[string][]frame{
 			{245, 1, 120, 114, -60, -113, 0, 0, 0, 0, 0, 0},
 		},
 	},
-}
-
-var atlas8 = map[string]map[string][]frame{
 	"drawing": {
 		"idle": {
 			{1, 1, 90, 52, -45, -52, 0, 0, 0, 0, 0, 0},
