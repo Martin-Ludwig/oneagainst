@@ -73,8 +73,12 @@ func (r *Run) Forking() bool { return r.Fork != nil }
 
 // next leads to the next fight, or to a fork before it.
 func (r *Run) next() {
-	r.Road = nil
+	r.Road, r.Guard = nil, false
 	if r.meets() {
+		return
+	}
+	if r.called {
+		r.callGuard()
 		return
 	}
 	i := slices.Index(r.Area.Forks.Before, r.Stage+1)

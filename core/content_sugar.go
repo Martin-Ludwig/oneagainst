@@ -342,7 +342,7 @@ var sugarAct = Act{
 		"bakery": "It was behind the soap, where the flour goes.",
 	},
 	Rare:      []string{"avenue_toss", "bakery_layers"},
-	Souvenirs: []Souvenir{{"medal", sugarEnding.Key}},
+	Souvenirs: []Souvenir{{"medal", sugarEnding.Key, ""}},
 	Nights:    sugarNights,
 	Bosses: map[string]Master{
 		"avenue":      {Moves: portraitSkills, Trick: newPortrait},

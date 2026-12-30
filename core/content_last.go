@@ -366,7 +366,7 @@ var lastAct = Act{
 		{"lastword", []string{"Smith: Your third ship counted my rivets, and I was one short. The baby had it."}},
 	},
 	Last:      addition{Scene: afterLast, In: lastEnding.Key, Lead: "This was that same evening, at a very long table."},
-	Souvenirs: []Souvenir{{"half_pencil", lastEnding.Key}},
+	Souvenirs: []Souvenir{{"half_pencil", lastEnding.Key, ""}},
 	Outfits:   []outfit{{scene: lastEnding.Key, figure: "partner_slate", hers: true}},
 	Region:    "Quiet Stars", Planet: Planet{Key: "ships", Veil: "small"},
 	Guide: []lesser{{guideCorrection, correctedKey, "check"}},

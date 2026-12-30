@@ -11,7 +11,28 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Every act makes the simulations longer, so four machines share the tests.
+  test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      matrix:
+        part: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - run: |
+          go test -c -o core.test ./core
+          cd core
+          names=$(../core.test -test.list . | awk 'NR % 4 == ${{ matrix.part }}' | paste -sd '|')
+          test -n "$names"
+          ../core.test -test.timeout 30m -test.run "^($names)$"
+
   build:
+    needs: test
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -20,7 +41,6 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
-      - run: go test -timeout 30m ./core/
       - run: web/build.sh
       - uses: actions/upload-pages-artifact@v5
         with:

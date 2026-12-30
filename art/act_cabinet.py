@@ -25,8 +25,9 @@ def FIGURES():
 
 
 def ICONS():
+    from types import SimpleNamespace
     import skillicons_cabinet
-    return [skillicons_cabinet]
+    return [SimpleNamespace(PAINT=skillicons_cabinet.OWN)]
 
 
 def LIDS():
@@ -60,3 +61,17 @@ def GEMS():
 
 
 SHINE = {'sugilite': .7, 'morganite': 1.1, 'danburite': 1.4}
+
+
+def LATER():
+    """Step 4 of the map of the tree: the lower bough with its cabinets."""
+    import map_nestborough as m
+    return {'nestborough_4': ('nestborough', lambda o: m.paint(o, 4))}
+
+
+def STILLS():
+    """The stills of the act, under the keys of the game."""
+    from types import SimpleNamespace
+    import story_cabinet as S
+    paint = {n: getattr(S, f) for n, f in S.NAMES.items()}
+    return [SimpleNamespace(ALL=tuple(paint), NAMES={n: n for n in paint}, **paint)]

@@ -2494,7 +2494,7 @@ var (
 )
 
 // firstAnswers are what counts for those who never saw a question, by its key.
-var firstAnswers = map[string]string{"window": "riva", senderKey: "somebody"}
+var firstAnswers = map[string]string{"window": "riva", senderKey: "somebody", keptKey: "the mitten"}
 
 // outfits are what the two wear once a scene was told, the last one counts. Each has
 // a figure of its own.

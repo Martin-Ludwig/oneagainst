@@ -16,8 +16,8 @@ def BOSSES():
 
 
 def FIGURES():
-    import titlesash
-    return [('titlesash', titlesash.frames(), titlesash.draw, titlesash.OX, titlesash.OY, titlesash.H)]
+    import titlesash as t
+    return [('title_sash', t.frames(), t.draw, t.OX, t.OY, t.H)]
 
 
 def ICONS():
