@@ -1439,6 +1439,24 @@
    "supplies": 9,
    "newVocabulary": [],
    "why": "Nur Daten."
+  },
+  {
+   "step": 90,
+   "set": "bands",
+   "rank": 0,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Nur Daten."
+  },
+  {
+   "step": 91,
+   "set": "keys",
+   "rank": 0,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Nur Daten."
   }
  ],
  "sets": [
@@ -8136,6 +8154,136 @@
     ],
     "look": "Eine alte Wollmaus mit Brille, an ihr hängen elf Socken",
     "trick": "Mit kleinen Treffern groß machen, dann ein teurer"
+   }
+  },
+  {
+   "id": "bands",
+   "name": "Bands",
+   "playstyle": "Spannung: dehnen, laden, loslassen.",
+   "palette": [
+    "#D87850",
+    "#5878A0",
+    "#F0D8A0",
+    "#2C2828"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "bands_tangle",
+      "cakebridge_wedding"
+     ],
+     "text": "Gebremst trifft die Torte schwerer"
+    }
+   ],
+   "area": {
+    "id": "rubber_bands",
+    "name": "Rubber Bands",
+    "look": "Der vordere Teil einer riesigen Schublade, Gummibänder spannen sich über den Weg."
+   },
+   "enemies": [
+    {
+     "id": "battery",
+     "name": "Battery",
+     "hp": 120,
+     "power": 11,
+     "pauseMs": 600,
+     "skills": [
+      "basic_blade",
+      "basic_heavy"
+     ],
+     "look": "Eine Batterie auf einer Bank, sie weiß nicht, ob sie voll ist",
+     "trick": "Großer Zug: im goldenen Teil treffen"
+    },
+    {
+     "id": "dried_pen",
+     "name": "Dried Pen",
+     "hp": 115,
+     "power": 11,
+     "pauseMs": 550,
+     "skills": [
+      "basic_jab",
+      "basic_heavy"
+     ],
+     "look": "Ein trockener Filzstift, der jeden Strich spart",
+     "trick": "Großer Zug: im goldenen Teil treffen"
+    }
+   ],
+   "guests": [
+    "tape_measure",
+    "windup"
+   ],
+   "boss": {
+    "id": "knot_of_bands",
+    "name": "The Knot of Bands",
+    "hp": 400,
+    "power": 18,
+    "pauseMs": 450,
+    "skills": [
+     "basic_jab",
+     "basic_heavy",
+     "basic_kick"
+    ],
+    "look": "Ein Ball aus vierzig Gummibändern, eins davon ist neu",
+    "trick": "Teuer treffen, wenn es dünn wird"
+   }
+  },
+  {
+   "id": "keys",
+   "name": "Keys",
+   "playstyle": "Schlüssel: klimpern, aufschließen, nachschlagen.",
+   "palette": [
+    "#A8A090",
+    "#D8B048",
+    "#6C5848",
+    "#24242C"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "keys_scratch",
+      "favourites_train"
+     ],
+     "text": "Sieht der Gegner nichts, heilt die Eisenbahn dazu"
+    }
+   ],
+   "area": {
+    "id": "lost_keys",
+    "name": "Lost Keys",
+    "look": "Ganz hinten in der Schublade, Schlüssel hängen wie Bäume von der Decke."
+   },
+   "enemies": [
+    {
+     "id": "old_manual",
+     "name": "Old Manual",
+     "hp": 120,
+     "power": 10,
+     "pauseMs": 700,
+     "skills": [
+      "basic_blade",
+      "basic_guard"
+     ],
+     "look": "Eine dicke Anleitung mit Eselsohren und acht Sprachen",
+     "trick": "Mit Schild: Geduld"
+    }
+   ],
+   "guests": [
+    "battery",
+    "cuckoo_bird",
+    "master_key"
+   ],
+   "boss": {
+    "id": "spare_key",
+    "name": "Spare Key",
+    "hp": 390,
+    "power": 17,
+    "pauseMs": 450,
+    "skills": [
+     "basic_jab",
+     "basic_heavy",
+     "basic_kick"
+    ],
+    "look": "Ein alter Schlüssel mit drei Bärten, er steht vor allem und passt auf",
+    "trick": "Mit den Skills der anderen Person treffen"
    }
   }
  ],
@@ -30465,6 +30613,495 @@
      },
      "impact": "Es knistert, und dann funkt es.",
      "icon": "A spark between finger and wool."
+    }
+   ]
+  },
+  {
+   "id": "bands_tangle",
+   "set": "bands",
+   "name": "Rubber Tangle",
+   "slot": "free",
+   "text": "Hit for 13 and slow the foe for 4 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Rubber Tangle",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 13
+      },
+      {
+       "do": "apply",
+       "status": "slow",
+       "amount": 4,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "gain_energy",
+        "amount": 1
+       }
+      ],
+      "text": "Any other skill gives 1 energy."
+     },
+     "impact": "Ein Gummiband wickelt sich um die Beine.",
+     "icon": "A tangled rubber band."
+    }
+   ]
+  },
+  {
+   "id": "bands_plaster",
+   "set": "bands",
+   "name": "Elastic Wrap",
+   "slot": "heal",
+   "text": "Heal 22 and gain Shield 6.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Elastic Wrap",
+     "chargeMs": 800,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 22
+      },
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 6,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 5,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 5."
+     },
+     "impact": "Ein elastischer Verband sitzt genau.",
+     "icon": "An elastic bandage."
+    }
+   ]
+  },
+  {
+   "id": "bands_charge",
+   "set": "bands",
+   "name": "Full Battery",
+   "slot": "free",
+   "text": "Hit for 34.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Full Battery",
+     "chargeMs": 1500,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 34
+      }
+     ],
+     "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "slow",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "A slowed foe takes 8 more."
+     },
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "haste",
+        "amount": 4,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Haste for 4 seconds."
+     },
+     "impact": "Eine Batterie entlädt sich auf einmal.",
+     "icon": "A battery with lightning."
+    }
+   ]
+  },
+  {
+   "id": "bands_ink",
+   "set": "bands",
+   "name": "Final Ink",
+   "slot": "free",
+   "text": "Hit for 15 and weaken the foe for 3 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Final Ink",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 15
+      },
+      {
+       "do": "apply",
+       "status": "weak",
+       "amount": 3,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 7
+       }
+      ],
+      "text": "A hit does 7 more."
+     },
+     "impact": "Ein dicker Strich quer über den Gegner.",
+     "icon": "A thick stroke of ink."
+    }
+   ]
+  },
+  {
+   "id": "bands_belt",
+   "set": "bands",
+   "name": "Stretchy Belt",
+   "slot": "free",
+   "text": "Shield 18.",
+   "passive": null,
+   "lasting": {
+    "trigger": "interval",
+    "seconds": 7,
+    "if": null,
+    "effects": [
+     {
+      "do": "apply",
+      "status": "haste",
+      "amount": 1,
+      "to": "self"
+     }
+    ],
+    "text": "You gain Haste for 1 second every 7 seconds."
+   },
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Stretchy Belt",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 18,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein breites Gummiband hält alles zusammen.",
+     "icon": "A belt made of rubber bands."
+    }
+   ]
+  },
+  {
+   "id": "keys_bunch",
+   "set": "keys",
+   "name": "Bunch of Keys",
+   "slot": "auto",
+   "text": "Jingles for 4 twice, then hits for 14.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Jingle",
+     "chargeMs": 350,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 4
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein Schlüsselbund klimpert.",
+     "icon": "A ring with many keys."
+    },
+    {
+     "name": "Jangle",
+     "chargeMs": 350,
+     "energy": 0,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 4
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Er klimpert zurück.",
+     "icon": "A swinging ring of keys."
+    },
+    {
+     "name": "It Fits",
+     "chargeMs": 850,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 14
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein Schlüssel passt, und es macht klack.",
+     "icon": "A key in a lock."
+    }
+   ]
+  },
+  {
+   "id": "keys_scratch",
+   "set": "keys",
+   "name": "Scratched Lock",
+   "slot": "free",
+   "text": "Hit for 14 and blind the foe.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Scratched Lock",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 14
+      },
+      {
+       "do": "apply",
+       "status": "blind",
+       "amount": 1,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 5
+       }
+      ],
+      "text": "Any other skill heals 5."
+     },
+     "impact": "Späne fliegen dem Gegner in die Augen.",
+     "icon": "Sparks around a keyhole."
+    }
+   ]
+  },
+  {
+   "id": "keys_oil",
+   "set": "keys",
+   "name": "Spare Part",
+   "slot": "heal",
+   "text": "Heal 17 and take 3 seconds off the other cooldowns.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Spare Part",
+     "chargeMs": 700,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 17
+      },
+      {
+       "do": "speed_cooldowns",
+       "seconds": 3
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 6,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 6."
+     },
+     "impact": "Ein Ersatzteil passt endlich irgendwo.",
+     "icon": "A small brass wheel."
+    }
+   ]
+  },
+  {
+   "id": "keys_manual",
+   "set": "keys",
+   "name": "Heavy Manual",
+   "slot": "free",
+   "text": "Hit for 37.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Heavy Manual",
+     "chargeMs": 1700,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 37
+      }
+     ],
+     "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "blind",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "A blinded foe takes 8 more."
+     },
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 7
+       }
+      ],
+      "text": "Any other skill heals 7."
+     },
+     "impact": "Eine Anleitung in acht Sprachen fällt um.",
+     "icon": "A very thick booklet falling."
+    }
+   ]
+  },
+  {
+   "id": "keys_ring",
+   "set": "keys",
+   "name": "Key Coat",
+   "slot": "free",
+   "text": "Shield 14 and Thorns for 4 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Key Coat",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 14,
+       "to": "self"
+      },
+      {
+       "do": "apply",
+       "status": "thorns",
+       "amount": 4,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 6
+       }
+      ],
+      "text": "A hit does 6 more."
+     },
+     "impact": "Ein Mantel, an dem lauter Schlüssel hängen.",
+     "icon": "A coat covered with keys."
     }
    ]
   }
