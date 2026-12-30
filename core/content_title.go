@@ -86,7 +86,7 @@ var titleAreas = []Area{
 			{"titles", counted(titleKey, 20, "Win 20 fights with a title")},
 			{"drifted", onlyRoad("Always take the back stairs")},
 			{"perfects", perfectsInARow(5)},
-			{"healthy", hard(winHealthy(80))},
+			{"noheal", hard(winWithHeals(3))},
 		}},
 	{Set: setByID("ribbons"), Trick: newTitles, Also: []func() Trick{newKnot}, Opening: titleYouMay, After: "pins",
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"The Silk", "The Velvet"}, Line: "Usher: The silk's quicker, sir. The velvet's more polite."},
@@ -102,7 +102,7 @@ var titleAreas = []Area{
 			{"snip", counted(snipKey, 4, "Hit with 4 snipped skills")},
 			{"drifted", onlyRoad("Always take the velvet")},
 			{"perfects", perfectsInARow(5)},
-			{"healthy", hard(winHealthy(80))},
+			{"noheal", hard(winWithHeals(3))},
 		}},
 }
 
