@@ -410,6 +410,7 @@ var minuteAct = Act{
 	Finds:    minuteFinds,
 	Visits:   minuteVisits,
 	Voices:   []string{"Nearly", "Shopkeeper"},
+	Outfits:  []outfit{{scene: minuteArrival.Key, figure: "hero_thursday"}, {scene: minuteArrival.Key, figure: "partner_thursday", hers: true}},
 	Evenings: minuteEvenings,
 	Mornings: minuteMornings,
 	Gossip: []Hearsay{

@@ -15,10 +15,21 @@ def BOSSES():
     return [themillstone, theprompter, auntieonce]
 
 
+class Flat:
+    """The figures of boardbits.py have no light and no points to hold, build.py wants both."""
+
+    def __init__(self, name): self.name = name
+
+    def __call__(self, p):
+        import boardbits
+        a = getattr(boardbits, self.name)(p)[0]
+        return a, np.zeros_like(a), dict(hilt=(0, 0), tip=(0, 0), off=(0, 0))
+
+
 def FIGURES():
     """The small thief who holds the door, and what lies on the way: boardbits.py."""
     import boardbits, nearly
-    return [('nearly', nearly.frames(), nearly.draw, nearly.OX, nearly.OY, nearly.H)] + [(n, F, f, ox, oy, h) for n, f, F, w, h, ox, oy in boardbits.ALL]
+    return [('nearly', nearly.frames(), nearly.draw, nearly.OX, nearly.OY, nearly.H)] + [(n, F, Flat(f.__name__), ox, oy, h) for n, f, F, w, h, ox, oy in boardbits.ALL]
 
 
 def ICONS():
@@ -37,6 +48,14 @@ def MAPS():
     """Yesterday from behind. What the small cog on it turns like is in map_backstage.wheel."""
     import map_backstage
     return dict(backstage=map_backstage)
+
+
+def TOWNS():
+    """The Green Room has no still of its own: the boards behind the meadow, with nobody on them."""
+    def greenroom():
+        import story_minute                                                                     # village needs town.py, so only when it is painted
+        return story_minute.at_('backmeadow')
+    return dict(greenroom=greenroom)
 
 
 def PLANETS(): return dict(backstage=lambda: ball(1))
