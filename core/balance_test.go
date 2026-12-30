@@ -377,6 +377,9 @@ func (b *bot) run(a Area, l Loadout, seed uint64, each ...func(r *Run)) *Run {
 
 // press is what the player does in one frame of a run.
 func (b *bot) press(r *Run) Input {
+	if r.Drills() { // nobody gets around that
+		return Input{Key: KeyA}
+	}
 	if r.Forking() {
 		r.take(one(b.drifts))
 		return Input{}

@@ -189,7 +189,7 @@ func TestTheTailStrikes(t *testing.T) {
 func atTheFrontDoor(t *testing.T) (*Run, *Housekeeper, *Blankets) {
 	t.Helper()
 	g := NewGame(Options{Store: &memStore{}})
-	g.Profile.Difficulty = Normal
+	g.Profile.Difficulty, g.Profile.Seen = Normal, append(g.Profile.Seen, parryKey)
 	r := started(g, insideFinale)
 	r.Hero.HP, r.Hero.MaxHP, r.Intro = 9999, 9999, 0
 	var h *Housekeeper

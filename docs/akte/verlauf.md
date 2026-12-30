@@ -63,6 +63,8 @@ Nur das Bauen, ohne Planung, Texte und Zeichnungen. Dollar nach der Preisliste d
 | 40 | Sonnet: Regeln (98k Token, 12 min), Bilder (104k, 20 min), Anzeige (104k, 9 min). Opus: Haken, Balance, Abnahme (137k, 12 min) | rund 80 min neben anderem | nicht gerechnet | ein Gewicht für einen parierten Zug, ein Gesicht hinter dem Schiff |
 | 41 | Sonnet: Regeln (96k Token, 7 min), Bilder (104k, 17 min), Anzeige (142k, 8 min). Opus: Haken, Balance, Abnahme (160k, 15 min) | rund 90 min | nicht gerechnet | ein fehlendes Mitbringsel aus Akt 20, seit dem jedes spätere das falsche Bild hatte, und Glocken auf Gesichtern |
 | 42 | Sonnet: Regeln (105k Token, 4 min), Bilder (134k, 13 min), Anzeige (92k, 5 min). Opus: Haken (Pocket), Balance, Abnahme (159k, 24 min) | rund 90 min | nicht gerechnet | die Bilderliste war für einen Befehl in `web/build.sh` zu lang, Schatten auf dunklem Boden unsichtbar |
+| 43 | Sonnet: Regeln, Bilder, Anzeige. Opus: Balance, Abnahme (139k Token, 14 min) | rund 70 min | nicht gerechnet | ein Boss wurde beim Zuschlagen kurz wieder dünn (seit Akt 44 hält `display.firm` die Haltung), in zwei Bildern fehlte, wer spricht |
+| 44 | Sonnet: Regeln (62k, 3 min), Bilder (89k, 15 min), Anzeige (94k, 4 min). Opus: Balance, Abnahme | rund 60 min | nicht gerechnet | eine Figur ist manchmal in einer anderen mitgemalt: `display.away` lässt sie dann an ihrem Platz weg |
 
 ## Welches Modell für was
 
@@ -70,5 +72,3 @@ Nur das Bauen, ohne Planung, Texte und Zeichnungen. Dollar nach der Preisliste d
 - **Bilder anschließen: Sonnet**, seit Akt 24: Haiku blieb dort am ersten Fehler eines Skripts hängen. Ohne fehlende Teile beim Zeichner reicht Haiku: bei Akt 19 vollständig, es braucht nur mehr Zeit (16 statt 12 Minuten).
 - **Anzeige: Sonnet.** Es muss die Bögen ansehen und urteilen.
 - **Abnahme, neue Haken: Opus.**
-| 43 | Sonnet: Regeln, Bilder, Anzeige. Opus: Balance, Abnahme (139k Token, 14 min) | rund 70 min | nicht gerechnet | ein Boss wurde beim Zuschlagen kurz wieder dünn (seit Akt 44 hält `display.firm` die Haltung), in zwei Bildern fehlte, wer spricht |
-| 44 | Sonnet: Regeln (62k, 3 min), Bilder (89k, 15 min), Anzeige (94k, 4 min). Opus: Balance, Abnahme | rund 60 min | nicht gerechnet | Riva ist in der Figur des Bosses mitgemalt: `display.away` lässt sie an ihrem Platz weg |

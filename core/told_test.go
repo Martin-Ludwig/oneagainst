@@ -17,7 +17,7 @@ func wordless() Area {
 func planned(t *testing.T) (*Run, *Telling) {
 	t.Helper()
 	g := NewGame(Options{Store: &memStore{}})
-	g.Profile.Difficulty = Normal
+	g.Profile.Difficulty, g.Profile.Seen = Normal, append(g.Profile.Seen, parryKey)
 	g.startRun(wordless())
 	r := g.Screen.(*Run)
 	r.Shake.Lasts = 0

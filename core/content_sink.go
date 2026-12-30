@@ -22,7 +22,7 @@ const (
 	plugShows  = 1500 * time.Millisecond
 	PlugStands = 10 * time.Second
 	PlugSits   = 8 * time.Second
-	plugMore   = 50 // percent, while he stands
+	plugMore   = 40 // percent, while he stands
 	PlugDrains = 3 * time.Second
 	PlugNeeds  = 2 // costly hits
 

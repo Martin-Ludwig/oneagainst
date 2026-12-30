@@ -10,7 +10,7 @@ import (
 func saleFight[T Trick](t *testing.T, a Area) (*Run, T) {
 	t.Helper()
 	g := NewGame(Options{Store: &memStore{}})
-	g.Profile.Difficulty = Normal
+	g.Profile.Difficulty, g.Profile.Seen = Normal, append(g.Profile.Seen, parryKey)
 	r := started(g, a)
 	r.Hero.HP, r.Hero.MaxHP, r.Enemy.HP, r.Enemy.MaxHP = 9999, 9999, 9999, 9999
 	r.Hero.Energy = MaxEnergy
