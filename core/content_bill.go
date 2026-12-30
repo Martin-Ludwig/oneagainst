@@ -77,8 +77,8 @@ var armSkills = []*Skill{
 
 // Those who were here before as well, each as strong as it fits the place.
 var (
-	dropScrapcat = kindOf("neon", "scrapcat").strong(16)
-	dropCrate    = kindOf("parcel", "crate").strong(15)
+	dropScrapcat = kindOf("neon", "scrapcat").strong(13)
+	dropCrate    = kindOf("parcel", "crate").strong(12)
 	ledgerGun    = kindOf("drop", "price_gun").strong(16)
 	ledgerStack  = kindOf("alley", "paper_stack").strong(16)
 	ledgerClip   = kindOf("square", "clip").strong(16)
@@ -132,7 +132,7 @@ var billAreas = []Area{
 var billFinale = Area{
 	Set: &Set{
 		ID: "appraisal", Name: "The Appraisal", Place: "The Scale", Color: "#D8A848", Spark: "#FFFFFF",
-		Boss: EnemyKind{ID: "grab_arm", Name: "The Long Arm", HP: 350, Power: 22, Pause: 450 * time.Millisecond},
+		Boss: EnemyKind{ID: "grab_arm", Name: "The Long Arm", HP: 285, Power: 17, Pause: 450 * time.Millisecond},
 	},
 	After: "ledger", Stages: 1, Gold: 24, Duel: true, Also: []func() Trick{newPriceTags},
 	Words: []string{
@@ -145,7 +145,7 @@ var billFinale = Area{
 		{bossKey, beatBoss("The Long Arm")},
 		{"noheal", winWithHeals(1)},
 		{"perfects", perfectsInARow(6)},
-		{"time", winWithin(35 * time.Second)},
+		{"time", winWithin(29 * time.Second)},
 	},
 }
 
