@@ -25,7 +25,7 @@ func (j *FullestJar) Feel(_ *Bout, m Blow) {
 		return
 	}
 	if j.Last != Nobody && who != j.Last {
-		j.Open = Pause(jarOpens)
+		j.Open = Pause(JarOpens)
 	}
 	j.Last = who
 }
@@ -51,18 +51,18 @@ type Nearly struct {
 	Open   Pause         // nothing but a hoarse sound came, and he takes more
 	Cough  Pause         // he does nothing
 
-	tried bool // the first breath is over, which nothing stops
+	Tried bool // the first breath is over, which nothing stops
 }
 
 const (
-	jarFlies   = time.Second // a skill that lands meanwhile catches the jar
-	breathHits = 2           // costly ones make him cough
+	JarFlies   = time.Second // a skill that lands meanwhile catches the jar
+	BreathHits = 2           // costly ones make him cough
 	breathMore = 25          // percent, while he is open
 
 	nearlyWaits = 33 // percent that he keeps until his first breath
 )
 
-func newNearly() Trick { return &Nearly{Next: jarsEvery} }
+func newNearly() Trick { return &Nearly{Next: JarsEvery} }
 
 func (n *Nearly) Begin(b *Bout) { b.Keep(nearlyWaits) }
 
@@ -78,7 +78,7 @@ func (n *Nearly) Pass(b *Bout) (idle bool) {
 	}
 	if b.Foe.HP*3 < b.Foe.MaxHP*2 {
 		if n.Next -= b.Dt; n.Next <= 0 {
-			n.Next, n.Flying = n.Next+jarsEvery, Pause(jarFlies)
+			n.Next, n.Flying = n.Next+JarsEvery, Pause(JarFlies)
 			b.Say(textThrowThemOver)
 		}
 	}
@@ -93,14 +93,14 @@ func (n *Nearly) breathe(b *Bout) {
 	if n.Breath == 0 {
 		n.Hits = 0
 		b.Say(textListenEverybody)
-		if !n.tried {
+		if !n.Tried {
 			b.Keep(1)
 		}
 	}
-	if n.Breath += b.Dt; n.Breath < breathTakes {
+	if n.Breath += b.Dt; n.Breath < BreathTakes {
 		return
 	}
-	n.Breath, n.Open, n.tried = 0, Pause(breathOpen), true
+	n.Breath, n.Open, n.Tried = 0, Pause(BreathOpen), true
 	b.Keep(0)
 	b.Say(textTipOfMyTongue)
 }
@@ -125,12 +125,12 @@ func (n *Nearly) Feel(b *Bout, m Blow) {
 	if !m.Costly() || m.Damage == 0 {
 		return
 	}
-	n.Shut = Pause(doorShuts)
-	if n.Breath == 0 || !n.tried {
+	n.Shut = Pause(DoorShuts)
+	if n.Breath == 0 || !n.Tried {
 		return
 	}
-	if n.Hits++; n.Hits == breathHits {
-		n.Breath, n.Hits, n.Cough = 0, 0, Pause(coughStops)
+	if n.Hits++; n.Hits == BreathHits {
+		n.Breath, n.Hits, n.Cough = 0, 0, Pause(CoughStops)
 	}
 }
 
