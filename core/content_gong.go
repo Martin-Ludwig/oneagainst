@@ -11,7 +11,8 @@ const (
 	sameLess   = 25 // percent less for a costly skill in the same part as the last one
 	otherMore  = 25 // percent more in another part
 
-	strongerKey = "stronger_on_the_gong"
+	strongerKey    = "stronger_on_the_gong"
+	fightNumberKey = "his_own_fight"
 
 	textFightNumber = "The Gong: That was fight number %s, and it's the first one that's mine."
 	textStrikeThere = "The Gong: You always strike there. I've had a long time to listen."
@@ -135,7 +136,7 @@ var (
 		{Key: "act32_good_night", World: "quietside", Lines: []string{
 			"Tau: Did you say good night to the Gong?",
 			"Riva: Yes. He says that we can start again tomorrow.",
-		}, When: func(p *Profile) bool { return p.LostInARow > 0 && p.Trips["ringroom"] > 0 && !p.beaten("ringroom") }},
+		}, When: func(p *Profile) bool { return p.LostInARow > 0 && p.has("words/ringroom") && !p.beaten("ringroom") }},
 		{Key: "act32_supper", World: "quietside", Picture: "gong_first_chair", Lines: []string{
 			"Emil: He takes his hat off to eat. I like that.",
 			"The Gong: May I say when supper's ready?",

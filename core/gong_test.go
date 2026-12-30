@@ -165,3 +165,26 @@ func TestTheGongHasHisRule(t *testing.T) {
 		t.Errorf("%v with %s", r.Enemy.Tricks, r.Enemy.Chains[0].Skill.Name)
 	}
 }
+
+func TestTheGongKeepsHisRuleInTheRush(t *testing.T) {
+	i := slices.IndexFunc(Areas, func(a Area) bool { return a.ID == "ringroom" })
+	r, _ := ring[*Chalkmark](t, newChalkmark)
+	r.Area = Areas[i]
+	_, e := new(Rush).foe(r)
+	if !slices.ContainsFunc(e.Tricks, func(t Trick) bool { c, ok := t.(*Chalkmark); return ok && c.Cross == 0 }) {
+		t.Errorf("only %v", e.Tricks)
+	}
+}
+
+// Before that the two do not know that he can talk.
+func TestNobodyQuotesTheGongBeforeHeHasSpoken(t *testing.T) {
+	i := slices.IndexFunc(gongEvenings, func(l lineOfDay) bool { return l.Key == "act32_good_night" })
+	p := &Profile{LostInARow: 1, Trips: map[string]int{"ringroom": 1}}
+	if gongEvenings[i].When(p) {
+		t.Error("Riva quotes him after a run that has ended before his fight")
+	}
+	at := slices.IndexFunc(Areas, func(a Area) bool { return a.ID == "ringroom" })
+	if p.Seen = append(p.Seen, wordsKey(Areas[at])); !gongEvenings[i].When(p) {
+		t.Error("the evening after a lost fight with him is missing")
+	}
+}
