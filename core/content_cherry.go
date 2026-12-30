@@ -136,14 +136,14 @@ var cherryAreas = []Area{
 			{"hoarse", counted(hoarseKey, 3, "Shout the Crowd hoarse 3 times")},
 			{"drifted", onlyRoad("Always take the way under the bunting")},
 			{"perfects", perfectsInARow(5)},
-			{"time", hard(winWithin(75 * time.Second))},
+			{"time", hard(winWithin(52 * time.Second))},
 		}},
 }
 
 var cherryFinale = Area{
 	Set: &Set{
 		ID: "notmet", Name: "We Have Not Met", Place: "The Chalk Ring", Color: "#A8D8E8", Spark: "#FFFFFF",
-		Boss: EnemyKind{ID: "auntie_once_again", Name: "Auntie Once", HP: 350, Power: 17, Pause: 450 * time.Millisecond},
+		Boss: EnemyKind{ID: "auntie_once_again", Name: "Auntie Once", HP: 390, Power: 20, Pause: 450 * time.Millisecond},
 	},
 	After: "firstrow", Stages: 1, Gold: 36, Duel: true, Also: []func() Trick{newKnot, newFirstTime}, Opening: cherryTheOneWithTheEars,
 	Words: []string{
@@ -159,7 +159,7 @@ var cherryFinale = Area{
 		{bossKey, beatNamed("Auntie Once")},
 		{"noheal", winWithHeals(1)},
 		{"perfects", perfectsInARow(4)},
-		{"time", hard(winWithin(38 * time.Second))},
+		{"time", hard(winWithin(29 * time.Second))},
 	},
 }
 

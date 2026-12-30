@@ -9183,8 +9183,8 @@
    "boss": {
     "id": "the_first_rule",
     "name": "The First Rule",
-    "hp": 400,
-    "power": 17,
+    "hp": 425,
+    "power": 16,
     "pauseMs": 450,
     "skills": [
      "basic_jab",
@@ -9254,7 +9254,7 @@
    "boss": {
     "id": "the_crowd",
     "name": "The Crowd",
-    "hp": 400,
+    "hp": 455,
     "power": 17,
     "pauseMs": 450,
     "skills": [
