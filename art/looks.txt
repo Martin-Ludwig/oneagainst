@@ -47,5 +47,4 @@ chair_every_window       Tau looks along the track that leads past the windows
 
 # act 36
 ball_zero                the old lady has turned Tau around to read the tag on his back
-ball_ninety_thousand     Riva turns to the column and holds on to it, laughing with her eyes shut
 rabbit_big               the cards that the rabbit deals fly past its own eyes

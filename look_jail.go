@@ -1,10 +1,88 @@
 package main
 
-import rl "github.com/gen2brain/raylib-go/raylib"
+import (
+	"strconv"
+
+	rl "github.com/gen2brain/raylib-go/raylib"
+
+	"oneagainst/core"
+)
 
 // How the act "jail" looks. Its rules lie in core/jail.go.
 
+const (
+	cellX, cellY   = 320, 300 // the two cells, on the floor above the ring
+	aheadX, aheadY = 612, 88  // what the Warden does next, below the pause
+	locksX, locksY = 584, 68  // the places for the locks of Tumbler
+)
+
+// cells draws the two cells: empty, or with the sign of the stolen move behind bars.
+func (h *hud) cells(view *scene, c *core.Cells) {
+	fig := view.figures["jailcell"]
+	if fig == nil || h.greeting {
+		return
+	}
+	for i := range core.CellsMost {
+		x := float32(cellX + 40*i - 20*(core.CellsMost-1))
+		drawSized(fig.base, fig.anim("idle")[0], x, cellY, 1, 1, rl.White) // small: half the size of the figures
+		if i < len(c.Held) {
+			h.picture(c.Held[i].Move.Skill, 0, x, cellY-18, 24, rl.White)
+			drawSized(fig.base, fig.anim("bars")[0], x, cellY, 1, 1, white(0.55)) // the sign has to show through
+		}
+	}
+}
+
+// ahead shows the next two moves of the Warden, the first one larger. With both big ones
+// locked up, he is in a hurry.
+func (h *hud) ahead(w *core.Wicket) {
+	if h.greeting {
+		return
+	}
+	for i, m := range w.Ahead {
+		if m == nil {
+			return
+		}
+		y, size := float32(aheadY+38*i), float32(32-8*i)
+		h.framed(m.Skill, 0, aheadX, y, size, 2, hue(m.Skill.Color), rl.White)
+	}
+	if w.Fast {
+		h.status(core.Haste, aheadX, aheadY+74, 32, rl.White)
+	}
+}
+
+// locks has a place for every lock that fits on the ball, and a bar until the next one.
+func (h *hud) locks(u *core.Tumbler) {
+	if h.greeting {
+		return
+	}
+	for i := range core.LocksMost {
+		x, c := float32(locksX-36+18*i), hollow
+		if i < u.Locks {
+			c = gold
+		}
+		box(x-8, locksY, 16, 14, ink)
+		box(x-6, locksY+2, 12, 10, c)
+	}
+	if u.Locks < core.LocksMost {
+		h.timer(locksX, locksY+18, float32(u.Clock)/float32(core.LockEvery), amber)
+	}
+}
+
 func init() {
+	show(func(c *core.Cells, _ *core.Run) display {
+		return display{draw: func(h *hud, view *scene) { h.cells(view, c) }}
+	})
+	show(func(w *core.Wicket, _ *core.Run) display {
+		return display{draw: func(h *hud, _ *scene) { h.ahead(w) }}
+	})
+	show(func(u *core.Tumbler, _ *core.Run) display {
+		d := display{draw: func(h *hud, _ *scene) { h.locks(u) }}
+		if u.Locks > 0 {
+			d.form = "_" + strconv.Itoa(u.Locks)
+		}
+		return d
+	})
+
 	lawn := scenery{
 		layers: "outerdoors", light: [2]rl.Color{rl.White, rl.White},
 		day: [3][2]rl.Color{
