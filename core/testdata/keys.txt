@@ -215,6 +215,7 @@ area kick
 area kitchen
 area lamps
 area lane
+area lastminute
 area lastword
 area lecture
 area ledger
@@ -252,6 +253,7 @@ area ringboats
 area ringroom
 area ritual
 area rug
+area rushhour
 area saynothing
 area shadow
 area shelf
@@ -269,6 +271,7 @@ area table
 area tablehead
 area tallorder
 area thaw
+area timepile
 area toldplan
 area topshelf
 area underneath
@@ -602,6 +605,11 @@ challenge lane/drifted
 challenge lane/excuses
 challenge lane/healthy
 challenge lane/perfects
+challenge lastminute/boss
+challenge lastminute/drifted
+challenge lastminute/held
+challenge lastminute/noheal
+challenge lastminute/perfects
 challenge lastword/boss
 challenge lastword/noheal
 challenge lastword/perfects
@@ -782,6 +790,10 @@ challenge rug/boss
 challenge rug/drifted
 challenge rug/noheal
 challenge rug/perfects
+challenge rushhour/boss
+challenge rushhour/noheal
+challenge rushhour/perfects
+challenge rushhour/time
 challenge saynothing/boss
 challenge saynothing/noheal
 challenge saynothing/perfects
@@ -865,6 +877,11 @@ challenge thaw/lid
 challenge thaw/noheal
 challenge thaw/scarf
 challenge thaw/time
+challenge timepile/boss
+challenge timepile/drifted
+challenge timepile/perfects
+challenge timepile/stumble
+challenge timepile/time
 challenge toldplan/boss
 challenge topshelf/boss
 challenge topshelf/drifted
@@ -919,6 +936,9 @@ choice breakfast/toast
 choice kept_from_the_pile/the bent spoon
 choice kept_from_the_pile/the mitten
 choice kept_from_the_pile/the silent bell
+choice minute_twice/the feast
+choice minute_twice/the first breakfast
+choice minute_twice/the landing
 choice warm_place/smith
 choice warm_place/the anvil
 choice warm_place/trader
@@ -986,10 +1006,12 @@ find loose_thread
 find low_hook
 find margin_note
 find meadow
+find minute_with_a_name
 find mitten
 find moon
 find nameless
 find night_list
+find nightcap
 find old_ballot
 find one_long_track
 find other_slipper
@@ -1081,6 +1103,7 @@ gem keys
 gem kitchen
 gem lamps
 gem lane
+gem lastminute
 gem lecture
 gem ledger
 gem longreceipt
@@ -1125,6 +1148,7 @@ gem storm
 gem supper
 gem table
 gem tallorder
+gem timepile
 gem topshelf
 gem underneath
 gem villagebefore
@@ -1188,6 +1212,7 @@ quest my_own_front_door
 quest names_on_the_cells
 quest need_the_exercise
 quest nets
+quest nobody_is_listening
 quest nose
 quest numbers
 quest off_my_field
@@ -1228,6 +1253,7 @@ quest stretch_a_little
 quest supper_ready
 quest talent_behind_the_scenery
 quest the_sky_is_a_kitchen
+quest they_were_humming
 quest thieves
 quest tidy_garden
 quest tie_up_politely
@@ -1237,6 +1263,7 @@ quest toys_off_the_bed
 quest turn_my_spoon
 quest up_there
 quest use_what_we_charge
+quest wake_the_others
 quest walk_together
 quest wave_for_me
 quest wear_my_titles
@@ -1284,6 +1311,7 @@ scene after_place_cards
 scene after_practising_with_eggs
 scene after_put_the_kettle_on
 scene after_ready_cup
+scene after_seven_courses
 scene after_small_round_hole
 scene after_still_with_me
 scene after_teabag_sail
@@ -1314,6 +1342,7 @@ scene behind_frost
 scene behind_illusion
 scene behind_ritual
 scene benches_for_the_cake
+scene both_came_at_once
 scene both_papers
 scene cakebridge_welcome
 scene case_288_today
@@ -1336,6 +1365,7 @@ scene first_row
 scene first_slice
 scene fourteen_pairs_of_shoes
 scene fourteen_presents
+scene friday
 scene from_behind
 scene from_his_scarf
 scene from_outside
@@ -1367,6 +1397,7 @@ scene last_word
 scene lot_one
 scene lovly
 scene lunch
+scene mind_the_cake
 scene mind_your_step
 scene missing_a_minute
 scene more_of_the_same
@@ -1453,7 +1484,9 @@ scene three_favours
 scene three_hats
 scene three_of_her_roots
 scene tie_the_knot
+scene time_we_dont
 scene too_heavy_for_me
+scene twelve
 scene twelve_people_out
 scene two_bowls
 scene two_cups
@@ -1527,6 +1560,7 @@ set keys
 set kitchen
 set lamps
 set lane
+set lastminute
 set lecture
 set ledger
 set longreceipt
@@ -1571,6 +1605,7 @@ set storm
 set supper
 set table
 set tallorder
+set timepile
 set topshelf
 set underneath
 set villagebefore
@@ -1851,6 +1886,11 @@ skill lane_kart
 skill lane_promise
 skill lane_rope
 skill lane_scrape
+skill lastminute_alarm
+skill lastminute_five
+skill lastminute_gown
+skill lastminute_hands
+skill lastminute_twelve
 skill lecture_answer
 skill lecture_chalk
 skill lecture_glasses
@@ -2077,6 +2117,11 @@ skill tallorder_paddle
 skill tallorder_push
 skill tallorder_thumb
 skill tallorder_wave
+skill timepile_egg
+skill timepile_luggage
+skill timepile_queue
+skill timepile_snow
+skill timepile_umbrella
 skill topshelf_collapse
 skill topshelf_cutter
 skill topshelf_flask
@@ -2249,11 +2294,16 @@ spot littledoor/ferrydoor
 spot littledoor/firstrow
 spot littledoor/hat_keeps_a_seat
 spot littledoor/jar_without_sound
+spot littledoor/lastminute
+spot littledoor/meadow_behind_a_door
 spot littledoor/notmet
 spot littledoor/notneeded
+spot littledoor/rushhour
 spot littledoor/ship_with_a_teapot
 spot littledoor/sleepingship
 spot littledoor/soupferry
+spot littledoor/tea_since_thursday
+spot littledoor/timepile
 spot littledoor/villagebefore
 spot littledoor/well_without_bucket
 spot low/basin
