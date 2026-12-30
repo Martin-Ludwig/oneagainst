@@ -138,7 +138,7 @@ def cabinet_exactly_the_same():
 
 def cabinet_enough():
     """He puts the ship into his friend's arms."""
-    s = there('weighed', blur_=5); s.glow(320, 200, 260, 190, 'ffe8b8', .34); f32(s); pic(s, tau_c(nod=-4), 150, 350, 4); pic(s, baron_c('reach', eyes='open', beak=.2, nod=8), 520, 350, 4); ship_at(s, 262, 254, 1.05, 0); return done(f32(s))
+    s = there('weighed', blur_=5); s.glow(320, 200, 260, 190, 'ffe8b8', .34); f32(s); pic(s, tau_c(nod=-4), 150, 350, 4); pic(s, baron_c('reach', eyes='open', beak=.2, nod=8), 520, 350, 4); ship_at(s, 308, 262, .85, 0); return done(f32(s))
 
 
 def cabinet_shuts_the_door():

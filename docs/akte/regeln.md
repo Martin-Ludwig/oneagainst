@@ -24,6 +24,7 @@ Du baust die Regeln der Bosse und Orte aus `<ORDNER>/auftrag.md` in Go, mit Test
 - Wessen Skill es war, sagt `m.Of()` (`Tau`, `Riva`, `Nobody` beim Grundangriff), wer gerade einen lädt `b.Loading()`.
 - Langsamer oder schneller nur für einen der beiden: `Edges{Tau: -20}`, `Edges{Riva: 10}`.
 - Steht einer der beiden eine Weile nicht am Ring: `b.Heroes.Inside = Tau` (oder `Riva`, danach und in `Begin` wieder `Nobody`). Der Grundangriff gehört so lange dem anderen, Treffer dessen, der fehlt, gehen durch jeden Schild, und die Kulisse lässt ihn weg.
+- Ein Gegner mehr zwischen zwei Kämpfen (eine Wache): Der Trick des Ortes bekommt die Methode `calls(r *Run) bool` (`core/guard.go`). Sie wird nach jedem Kampf einmal gefragt, dem eine Wache folgen darf. Alles andere (75 % HP, doppeltes Gold, 10 HP, höchstens zwei, keine vor dem Boss) macht der Lauf, `r.Guard` sagt, dass dieser Gegner eine ist.
 - Eine Regel, die in späteren Akten wiederkommt, bekommt einen eigenen Typ in einer eigenen Datei mit neutralem Namen und kommt an jedes Gebiet in `Area.Also`. Sag in der Antwort, wie sie heißt.
 - Mehrere Zeilen hintereinander: `b.Say(a, b)`, die zweite wartet, bis die erste gelesen ist. Eine Zeile, die nur einmal im ganzen Spiel kommt, ist `b.Once`.
 - „Alle N Sekunden“ ist die ganze Periode, das erste Mal nach N Sekunden. Was „teurer Zug“ heißt, gilt für beide Seiten nur, wenn er landet.

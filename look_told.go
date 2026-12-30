@@ -75,7 +75,7 @@ func init() {
 	actLook{
 		places: map[string]scenery{"The Plan": plan},
 		looks: map[string]look{
-			"Night Porter": white("told_porter"), "Velvet Rope": white("told_rope"),
+			"Velvet Rope":      white("told_rope"),
 			"Tiny Uncle Carat": white("told_carat"),
 		},
 		icons: map[string]string{"told_tiny_slap": "ledger_handprint", "told_ring_too_big": "ledger_interest"},

@@ -1322,6 +1322,33 @@
    "supplies": 9,
    "newVocabulary": [],
    "why": "Nur Daten."
+  },
+  {
+   "step": 77,
+   "set": "coatcheck",
+   "rank": 0,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Nur Daten."
+  },
+  {
+   "step": 78,
+   "set": "favourites",
+   "rank": 0,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Nur Daten."
+  },
+  {
+   "step": 79,
+   "set": "topshelf",
+   "rank": 0,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Nur Daten."
   }
  ],
  "sets": [
@@ -7180,6 +7207,195 @@
     ],
     "look": "Ein riesiger Pelikan mit Kapitänsmütze, der Schnabel ist voll",
     "trick": "Wer im Schnabel sitzt, trifft härter"
+   }
+  },
+  {
+   "id": "coatcheck",
+   "name": "Coat Check",
+   "playstyle": "Garderobe: Haken, Futter, ein Berg aus Mänteln.",
+   "palette": [
+    "#A84858",
+    "#F0E0C8",
+    "#6C5070",
+    "#241C2C"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "coatcheck_hook",
+      "drop_piano"
+     ],
+     "text": "Gebremst trifft das Klavier schwerer"
+    }
+   ],
+   "area": {
+    "id": "coat_check",
+    "name": "The Coat Check",
+    "look": "Eine Garderobe mit rotem Teppich, an der Decke hängen zwei Klingeln."
+   },
+   "enemies": [
+    {
+     "id": "night_porter",
+     "name": "Night Porter",
+     "hp": 125,
+     "power": 13,
+     "pauseMs": 600,
+     "skills": [
+      "basic_blade",
+      "basic_heavy"
+     ],
+     "look": "Ein Nachtwächter mit sehr sauberer Uniform und Laterne",
+     "trick": "Großer Zug: stehlen, sonst läutet eine Klingel"
+    }
+   ],
+   "guests": [
+    "coat_hanger",
+    "umbrella_stand",
+    "tin_soldier"
+   ],
+   "boss": {
+    "id": "cloakroom_attendant",
+    "name": "The Cloakroom Attendant",
+    "hp": 375,
+    "power": 21,
+    "pauseMs": 450,
+    "skills": [
+     "basic_jab",
+     "basic_heavy",
+     "basic_kick"
+    ],
+    "look": "Eine Dame aus lauter Kleiderbügeln hinter einer Theke mit Nummern",
+    "trick": "Was sie nimmt, gibt sie zurück, nach einem Treffer sofort"
+   }
+  },
+  {
+   "id": "favourites",
+   "name": "Favourites",
+   "playstyle": "Lieblingsdinge hinter Glas: Licht, Bär, kleine Eisenbahn.",
+   "palette": [
+    "#F0D070",
+    "#8C6A48",
+    "#D88898",
+    "#2C2430"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "favourites_ribbon",
+      "outerdoors_chain"
+     ],
+     "text": "Gebremst trifft die Kugel schwerer"
+    }
+   ],
+   "area": {
+    "id": "hall_of_favourites",
+    "name": "The Hall of Favourites",
+    "look": "Ein langer Saal voller Vitrinen, in jeder steht ein Lieblingsding."
+   },
+   "enemies": [
+    {
+     "id": "display_light",
+     "name": "Display Light",
+     "hp": 115,
+     "power": 11,
+     "pauseMs": 550,
+     "skills": [
+      "basic_jab",
+      "basic_kick"
+     ],
+     "look": "Eine Lampe, die jeden schön aussehen lassen will",
+     "trick": "Schnell: immer weiter angreifen"
+    },
+    {
+     "id": "favourite_toy",
+     "name": "Favourite Toy",
+     "hp": 125,
+     "power": 11,
+     "pauseMs": 650,
+     "skills": [
+      "basic_blade",
+      "basic_heavy"
+     ],
+     "look": "Ein Teddy mit einem Ohr, der auf eine bestimmte Hand wartet",
+     "trick": "Großer Zug: stehlen, sonst läutet eine Klingel"
+    }
+   ],
+   "guests": [
+    "tin_soldier",
+    "night_porter"
+   ],
+   "boss": {
+    "id": "grandfather_clause",
+    "name": "Grandfather Clause",
+    "hp": 395,
+    "power": 20,
+    "pauseMs": 450,
+    "skills": [
+     "basic_jab",
+     "basic_heavy",
+     "basic_kick"
+    ],
+    "look": "Eine Standuhr mit Bart aus Spinnweben, sie hütet eine Leiter",
+    "trick": "Seine Ausnahme nutzen, die über dem Ring steht"
+   }
+  },
+  {
+   "id": "topshelf",
+   "name": "Top Shelf",
+   "playstyle": "Lautlos hinauf: Glas schneiden, und das Regal kippt.",
+   "palette": [
+    "#A8D0D8",
+    "#D8B060",
+    "#F0F4F8",
+    "#1C2434"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "topshelf_ladder",
+      "costumes_hat"
+     ],
+     "text": "Mit Decoy trifft der Zylinder härter"
+    }
+   ],
+   "area": {
+    "id": "top_shelf",
+    "name": "The Top Shelf",
+    "look": "Das oberste Regal eines riesigen Schranks, ganz hinten steht ein kleines Raumschiff."
+   },
+   "enemies": [
+    {
+     "id": "glass_pane",
+     "name": "Glass Pane",
+     "hp": 125,
+     "power": 13,
+     "pauseMs": 600,
+     "skills": [
+      "basic_jab",
+      "basic_guard"
+     ],
+     "look": "Eine Glasscheibe, die glaubt, dass niemand sie sieht",
+     "trick": "Mit Schild: Geduld"
+    }
+   ],
+   "guests": [
+    "windup",
+    "polisher",
+    "display_light"
+   ],
+   "boss": {
+    "id": "cabinet_door",
+    "name": "The Cabinet Door",
+    "hp": 375,
+    "power": 23,
+    "pauseMs": 500,
+    "skills": [
+     "basic_jab",
+     "basic_heavy",
+     "basic_kick"
+    ],
+    "look": "Eine große Glastür in einem goldenen Rahmen, mit Scharnieren als Armen",
+    "trick": "Ihr großer Zug lässt sich stehlen"
    }
   }
  ],
@@ -26613,6 +26829,582 @@
      },
      "impact": "Die Fähre kommt doch noch.",
      "icon": "A small ferry with a flag."
+    }
+   ]
+  },
+  {
+   "id": "coatcheck_hook",
+   "set": "coatcheck",
+   "name": "Coat Hook",
+   "slot": "free",
+   "text": "Hit for 13 and slow the foe for 4 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Coat Hook",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 13
+      },
+      {
+       "do": "apply",
+       "status": "slow",
+       "amount": 4,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 6
+       }
+      ],
+      "text": "A hit does 6 more."
+     },
+     "impact": "Ein Kleiderhaken hält den Gegner fest.",
+     "icon": "A brass coat hook."
+    }
+   ]
+  },
+  {
+   "id": "coatcheck_lining",
+   "set": "coatcheck",
+   "name": "Warm Lining",
+   "slot": "heal",
+   "text": "Heal 20 and gain Shield 8.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Warm Lining",
+     "chargeMs": 800,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 20
+      },
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 8,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "gain_energy",
+        "amount": 1
+       }
+      ],
+      "text": "Any other skill gives 1 energy."
+     },
+     "impact": "Ein Mantel mit warmem Futter legt sich um die Schultern.",
+     "icon": "A coat with a soft lining."
+    }
+   ]
+  },
+  {
+   "id": "coatcheck_number",
+   "set": "coatcheck",
+   "name": "Number Nine",
+   "slot": "free",
+   "text": "Shield 20 and shake off one debuff.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Number Nine",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 20,
+       "to": "self"
+      },
+      {
+       "do": "cleanse",
+       "amount": 1
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 5
+       }
+      ],
+      "text": "Any other skill heals 5."
+     },
+     "impact": "Eine Messingnummer, und alles ist in guten Händen.",
+     "icon": "A brass tag with a nine."
+    }
+   ]
+  },
+  {
+   "id": "coatcheck_avalanche",
+   "set": "coatcheck",
+   "name": "Coat Mountain",
+   "slot": "free",
+   "text": "Hit for 34.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Coat Mountain",
+     "chargeMs": 1500,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 34
+      }
+     ],
+     "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "slow",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "A slowed foe takes 8 more."
+     },
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 9,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 9."
+     },
+     "impact": "Ein Berg aus Mänteln stürzt um.",
+     "icon": "A falling pile of coats."
+    }
+   ]
+  },
+  {
+   "id": "favourites_spot",
+   "set": "favourites",
+   "name": "Limelight",
+   "slot": "free",
+   "text": "Hit for 15 and blind the foe.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Limelight",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 15
+      },
+      {
+       "do": "apply",
+       "status": "blind",
+       "amount": 1,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "gain_energy",
+        "amount": 1
+       }
+      ],
+      "text": "Any other skill gives 1 energy."
+     },
+     "impact": "Eine kleine Lampe strahlt genau ins Gesicht.",
+     "icon": "A bright display lamp."
+    }
+   ]
+  },
+  {
+   "id": "favourites_bear",
+   "set": "favourites",
+   "name": "One-Eared Bear",
+   "slot": "heal",
+   "text": "Heal 18 and gain Regen for 4 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "One-Eared Bear",
+     "chargeMs": 900,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 18
+      },
+      {
+       "do": "apply",
+       "status": "regen",
+       "amount": 4,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 5,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 5."
+     },
+     "impact": "Ein alter Teddy, den man sehr fest drücken darf.",
+     "icon": "A teddy with one ear."
+    }
+   ]
+  },
+  {
+   "id": "favourites_ribbon",
+   "set": "favourites",
+   "name": "Velvet Ribbon",
+   "slot": "free",
+   "text": "Shield 14 and slow the foe for 4 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Velvet Ribbon",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 14,
+       "to": "self"
+      },
+      {
+       "do": "apply",
+       "status": "slow",
+       "amount": 4,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 7
+       }
+      ],
+      "text": "A hit does 7 more."
+     },
+     "impact": "Ein Samtband sperrt den Weg ab.",
+     "icon": "A ribbon made of velvet."
+    }
+   ]
+  },
+  {
+   "id": "favourites_train",
+   "set": "favourites",
+   "name": "Toy Train",
+   "slot": "free",
+   "text": "Hit for 9 four times.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Toy Train",
+     "chargeMs": 1600,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 9,
+       "hits": 4
+      }
+     ],
+     "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "blind",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 8
+       }
+      ],
+      "text": "On a blinded foe you heal 8 as well."
+     },
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "haste",
+        "amount": 4,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Haste for 4 seconds."
+     },
+     "impact": "Eine kleine Eisenbahn, und jeder Wagen trifft.",
+     "icon": "A small toy train with three cars."
+    }
+   ]
+  },
+  {
+   "id": "topshelf_cutter",
+   "set": "topshelf",
+   "name": "Glass Cutter",
+   "slot": "free",
+   "text": "Hit for 10 and crack the armor twice.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Glass Cutter",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 10
+      },
+      {
+       "do": "apply",
+       "status": "cracked",
+       "amount": 2,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 5
+       }
+      ],
+      "text": "Any other skill heals 5."
+     },
+     "impact": "Ein sauberer Kreis im Glas.",
+     "icon": "A glass cutter and a round hole."
+    }
+   ]
+  },
+  {
+   "id": "topshelf_ladder",
+   "set": "topshelf",
+   "name": "Last Ladder",
+   "slot": "free",
+   "text": "Gain 1 Decoy and Haste for 3 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Last Ladder",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "decoy",
+       "amount": 1,
+       "to": "self"
+      },
+      {
+       "do": "apply",
+       "status": "haste",
+       "amount": 3,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 7
+       }
+      ],
+      "text": "A hit does 7 more."
+     },
+     "impact": "Eine Leiter hinauf, und unten steht nur noch ein Schatten.",
+     "icon": "A tall library ladder."
+    }
+   ]
+  },
+  {
+   "id": "topshelf_flask",
+   "set": "topshelf",
+   "name": "Thursday Soup",
+   "slot": "heal",
+   "text": "Heal 28.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 12,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Thursday Soup",
+     "chargeMs": 900,
+     "energy": -3,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 28
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 6,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 6."
+     },
+     "impact": "Suppe aus der Thermoskanne, mit zwei verbeulten Löffeln.",
+     "icon": "A flask and two dented spoons."
+    }
+   ]
+  },
+  {
+   "id": "topshelf_collapse",
+   "set": "topshelf",
+   "name": "Falling Shelf",
+   "slot": "free",
+   "text": "Hit for 37.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Falling Shelf",
+     "chargeMs": 1600,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 37
+      }
+     ],
+     "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "cracked",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "A cracked foe takes 8 more."
+     },
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 8,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 8."
+     },
+     "impact": "Das ganze Regal kippt, sehr langsam und dann sehr schnell.",
+     "icon": "A tilting shelf."
     }
    ]
   }
