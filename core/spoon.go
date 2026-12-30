@@ -145,7 +145,7 @@ func (d *Dockmaster) Pass(b *Bout) bool {
 	if m := b.Heroes.Bar.Move; m != nil && m.Skill == b.Skill(d.Wiggles).Skill {
 		return false
 	}
-	d.clock += clampEvery
+	d.clock = clampEvery // from now on, or the next one falls into the time of this one and is left out
 	d.Held, d.Wiggles, d.Loose, d.Since = d.Wiggles, 0, 0, 0
 	b.Skill(d.Held).Rests = true
 	b.Say(textStaysAtThePier)
