@@ -121,7 +121,7 @@ var plankFinale = Area{
 		ID: "bucketchain", Name: "The Bucket Chain", Place: "The Beach", Color: "#8890A0", Spark: "#FFFFFF",
 		Boss: EnemyKind{ID: "the_bucket_chain", Name: "The Bucket Chain", HP: 370, Power: 13, Pause: 450 * time.Millisecond},
 	},
-	After: "frontseats", Stages: 1, Gold: 34, Duel: true, Trick: newEbb, Also: []func() Trick{newKnot}, Opening: plankWholeSea,
+	After: "frontseats", Stages: 1, Gold: 34, Duel: true, Won: TextVictory, Trick: newEbb, Also: []func() Trick{newKnot}, Opening: plankWholeSea,
 	Words: []string{
 		"The Bucket Chain: Excuse us. One sea, to be gone by this evening. It goes to the Depot.",
 		"Tau: We don't want it back. We'd only like to keep one drop.",
