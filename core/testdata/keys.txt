@@ -64,6 +64,12 @@ achievement low/master
 achievement low/narrow
 achievement low/perfects
 achievement low/skills
+achievement nestborough/challenges
+achievement nestborough/foes
+achievement nestborough/master
+achievement nestborough/narrow
+achievement nestborough/perfects
+achievement nestborough/skills
 achievement postoffice/challenges
 achievement postoffice/foes
 achievement postoffice/master
@@ -113,6 +119,7 @@ achievement yesterday/narrow
 achievement yesterday/perfects
 achievement yesterday/skills
 area alley
+area appraisal
 area avenue
 area bakery
 area baking
@@ -135,6 +142,7 @@ area dawn
 area deck
 area doors
 area drawer
+area drop
 area earth
 area fair
 area fire
@@ -158,6 +166,7 @@ area lamps
 area lane
 area lastword
 area lecture
+area ledger
 area mail
 area mesmer
 area neon
@@ -201,6 +210,10 @@ challenge alley/noheal
 challenge alley/perfects
 challenge alley/stops
 challenge alley/twice
+challenge appraisal/boss
+challenge appraisal/noheal
+challenge appraisal/perfects
+challenge appraisal/time
 challenge avenue/boss
 challenge avenue/drifted
 challenge avenue/healthy
@@ -308,6 +321,11 @@ challenge drawer/empty
 challenge drawer/healthy
 challenge drawer/noheal
 challenge drawer/time
+challenge drop/boss
+challenge drop/drifted
+challenge drop/noheal
+challenge drop/perfects
+challenge drop/pinch
 challenge earth/boss
 challenge earth/healthy
 challenge earth/heavy
@@ -419,6 +437,11 @@ challenge lecture/glasses
 challenge lecture/noheal
 challenge lecture/perfects
 challenge lecture/time
+challenge ledger/boss
+challenge ledger/drifted
+challenge ledger/noheal
+challenge ledger/paid
+challenge ledger/perfects
 challenge mail/boss
 challenge mail/herd
 challenge mail/noheal
@@ -613,6 +636,7 @@ choice warm_place/smith
 choice warm_place/the anvil
 choice warm_place/trader
 find antenna
+find barons_page
 find bay_leaf
 find bent_pointer
 find blotting
@@ -667,6 +691,7 @@ find postcards
 find poster
 find projector
 find red
+find returned_gifts
 find scanner
 find sea
 find second_hut
@@ -698,6 +723,7 @@ gem costumes
 gem crystal
 gem deck
 gem doors
+gem drop
 gem earth
 gem fair
 gem fire
@@ -716,6 +742,7 @@ gem kitchen
 gem lamps
 gem lane
 gem lecture
+gem ledger
 gem mail
 gem mesmer
 gem neon
@@ -763,6 +790,7 @@ quest fence
 quest ferry
 quest flying
 quest footprints
+quest forks_back
 quest free_chair
 quest halfhill
 quest hold_beard
@@ -781,6 +809,7 @@ quest numbers
 quest old_shells
 quest other_slipper
 quest pies
+quest quick_fingers
 quest quiet_street
 quest read_me
 quest real_horse
@@ -792,6 +821,7 @@ quest ripples
 quest say_goodbye
 quest scarf
 quest shade
+quest since_may
 quest slippers
 quest smile
 quest some_noise
@@ -803,6 +833,7 @@ quest thieves
 quest tidy_garden
 quest towel
 quest up_there
+quest use_what_we_charge
 quest walk_together
 quest wave_for_me
 quest wet_porch
@@ -825,6 +856,7 @@ scene after_open_window
 scene after_painted_over
 scene after_place_cards
 scene after_ready_cup
+scene after_the_number
 scene after_three_hats
 scene after_two_plates
 scene after_two_stools
@@ -839,6 +871,7 @@ scene casting_yard
 scene count_the_windows
 scene does_not_fit
 scene evenfield
+scene every_wall
 scene every_window
 scene fenna
 scene first_hut_seen
@@ -853,6 +886,7 @@ scene he_walked_on
 scene her_song
 scene high_street
 scene his_name_is_wim
+scene i_weigh_things
 scene it_sounds_like_wool
 scene last_word
 scene lovly
@@ -863,6 +897,7 @@ scene no_number
 scene no_trumpet
 scene no_whistle
 scene nobody_was_angry
+scene nobodys_parcels
 scene not_yet
 scene nothing_is_wrong
 scene now_i_am_tired
@@ -871,7 +906,9 @@ scene one_name
 scene one_stool
 scene one_too_many
 scene own_track
+scene page_two
 scene part_of_the_furniture
+scene part_payment
 scene right_at_the_back
 scene right_length
 scene say_nothing
@@ -889,6 +926,7 @@ scene still_arguing
 scene sugarloaf
 scene table_first
 scene terrible_at_last
+scene the_bill
 scene the_day_before
 scene the_front_half
 scene the_other_half
@@ -901,6 +939,7 @@ scene two_ends
 scene two_hollows
 scene two_kitchens
 scene two_pillows
+scene watch_the_gold
 scene we_brought_the_table
 scene what_happened
 set alley
@@ -921,6 +960,7 @@ set costumes
 set crystal
 set deck
 set doors
+set drop
 set earth
 set fair
 set fire
@@ -939,6 +979,7 @@ set kitchen
 set lamps
 set lane
 set lecture
+set ledger
 set mail
 set mesmer
 set neon
@@ -1064,6 +1105,11 @@ skill doors_load
 skill doors_mat
 skill doors_shovel
 skill doors_soup
+skill drop_bucket
+skill drop_crowbar
+skill drop_helmet
+skill drop_piano
+skill drop_shower
 skill earth_crash
 skill earth_maul
 skill earth_mud
@@ -1165,6 +1211,11 @@ skill lecture_answer
 skill lecture_chalk
 skill lecture_glasses
 skill lecture_potato
+skill ledger_gloves
+skill ledger_handprint
+skill ledger_interest
+skill ledger_nightdress
+skill ledger_tab
 skill mail_label
 skill mail_milk
 skill mail_return
@@ -1446,6 +1497,13 @@ spot low/lowshore
 spot low/seagrass
 spot low/shelf
 spot low/storm
+spot nestborough/appraisal
+spot nestborough/drop
+spot nestborough/free_spoons
+spot nestborough/helmetstand
+spot nestborough/ledger
+spot nestborough/nestship
+spot nestborough/tea_stains
 spot postoffice/blank
 spot postoffice/counter
 spot postoffice/folds
@@ -1548,6 +1606,7 @@ world guffaw
 world hushmount
 world inside
 world low
+world nestborough
 world postoffice
 world quietside
 world rounds

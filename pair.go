@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"time"
 
 	"oneagainst/core"
@@ -30,7 +31,7 @@ func (s *scene) dress(p *core.Profile, young bool) {
 	if young {
 		his, hers = kids[0], kids[1]
 	}
-	s.wear(&s.pair.him, &s.pair.his, his)
+	s.wear(&s.pair.him, &s.pair.his, cmp.Or(s.clothes, his))
 	s.wear(&s.pair.her, &s.pair.hers, hers)
 }
 

@@ -39,7 +39,11 @@ func (h *hud) chart(g *core.Game, c *core.Chart, view *scene) {
 	}
 	x, y, flies, left := c.Ship()
 	if painted {
-		h.vesselAt(t, x, y, flies, left, now)
+		if !p.Shipless() {
+			h.vesselAt(t, x, y, flies, left, now)
+		} else {
+			h.postBoat(chartBoat, x, y, left)
+		}
 	} else {
 		h.stampMark("ship", x, y, 2, ivory)
 	}

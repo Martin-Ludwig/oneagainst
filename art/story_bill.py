@@ -84,7 +84,7 @@ def egg(s, x, y, k=1.):
 
 def bill_gold_envelope():
     """On the bread lies an envelope with a golden rim, and it is so heavy that the basket gives way."""
-    s = f32(kitchen(None, .46)); s.a = blurred(s.a, 2); f32(s); pic(s, baron('sit'), 136, 312, 3); table_edge(s, 268); basket(s, 336, 306, 1.15); envelope(s, 336, 214, 168, 96, 3); pic(s, emil_('stand', 0), 528, 306, 3); egg(s, 206, 300, 1.2); return done(f32(s))
+    s = f32(kitchen(None, .46)); s.a = blurred(s.a, 2); f32(s); pic(s, baron('sit'), 124, 312, 3, True); table_edge(s, 268); basket(s, 336, 306, 1.15); envelope(s, 336, 214, 168, 96, 3); pic(s, emil_('stand', 0), 528, 306, 3); egg(s, 206, 300, 1.2); return done(f32(s))
 
 
 def bill_rolls_out():
@@ -146,7 +146,7 @@ def bar(s, x, y, w, t, gold=True):
 
 def bill_watch_the_gold():
     """The Baron points at the bar of the other one. Its last part is golden, and that is the moment."""
-    s = drop_(); pic(s, riva_o('rest', 1), 60, 338, 3); pic(s, tau_h('rest', 1), 158, 340, 3); pic(s, foe(tinhelmet, 'raise', 1), 546, 322, 2); pic(s, baron('reach'), 334, 338, 2, True); bar(s, 416, 62, 196, .80); s.glow(588, 68, 90, 60, 'ffe070', .6); return done(f32(s))
+    s = drop_(); pic(s, riva_o('rest', 1), 60, 338, 3); pic(s, tau_h('rest', 1), 158, 340, 3); pic(s, foe(tinhelmet, 'raise', 1), 356, 322, 2); pic(s, baron('reach'), 556, 338, 2); bar(s, 258, 62, 196, .80); s.glow(430, 68, 90, 60, 'ffe070', .6); return done(f32(s))
 
 
 def bill_fourteen_parcels():
@@ -297,3 +297,4 @@ def bill_the_number():
 SCENES = dict(bill_gold_envelope='der-umschlag', bill_rolls_out='rollt-hinaus', bill_lullabies='wiegenlieder', bill_head_in_the_basket='kopf-im-brotkorb', bill_nestborough='nestborough', bill_watch_the_gold='auf-das-gold-achten', bill_fourteen_parcels='vierzehn-paeckchen', bill_every_wall='jede-wand', bill_page_two='seite-zwei', bill_the_curtain='der-vorhang', bill_mr_tare='mr-tare', bill_one_ship='ein-schiff',
     bill_we_won='gewonnen', bill_second_claw='die-zweite-kralle', bill_in_the_cabinet='in-der-vitrine', bill_receipt='die-quittung', bill_none_of_it_will_do='nichts-davon-reicht', bill_not_yet='noch-nicht', bill_no_logbook='ohne-logbuch', bill_the_number='die-zahl')
 NAMES = {n: n for n in SCENES}
+ALL = tuple(SCENES)
