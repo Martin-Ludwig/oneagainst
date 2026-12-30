@@ -99,7 +99,7 @@ func (j *Jump) show(b *Bout) {
 }
 
 func (j *Jump) Pass(b *Bout) bool {
-	if asking(b) {
+	if asking(b) || !b.Foe.Alive() || !b.Heroes.Alive() { // whoever has fallen stays down
 		return false
 	}
 	j.now += b.Dt
