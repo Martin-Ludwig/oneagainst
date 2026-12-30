@@ -37,6 +37,8 @@ func toldHeld(h *hud) {
 func init() {
 	// The last picture of his fall stays, which the pose "fallen" can do.
 	atlas["told_carat"]["fallen"] = atlas["told_carat"]["trips"]
+	down := atlas["told_carat"]["trips"]
+	atlas["told_carat"]["fallen_hurt"] = down[len(down)-1:] // a hit does not put him back on his feet
 	show(func(t *core.Telling, _ *core.Run) display {
 		d := display{far: toldSkies[min(t.Fight, len(toldSkies)-1)], his: "hero_told", hers: "partner_told"}
 		if t.Stumble > 0 {
