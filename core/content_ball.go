@@ -12,6 +12,10 @@ const (
 	coinCosts = 1 // HP for a hero for every coin
 	tipCosts  = 5 // HP, when it falls on a hero
 
+	buttonsMost = 5 // that he presses into her hand
+	buttonsKey  = "buttons_given"
+	buttonsBack = "one_plan" // the scene in which she gives them back
+
 	offendedAfter = 6 * time.Second // the Wallflower
 	offendedSpeed = 12              // percent
 	bidderThrows  = 2

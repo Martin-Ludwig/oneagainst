@@ -127,7 +127,12 @@ func (g *Game) startRun(a Area) {
 	night := g.Profile.tonight(a)
 	g.save()
 	r := &Run{Area: a, Night: night, Level: 1, Hero: g.Profile.hero(g.Profile.Loadout), game: g}
-	if r.Shake = g.Profile.shake(); g.Profile.Astray() && !a.Pulls { // there is nobody to greet
+	r.Shake = g.Profile.shake()
+	if r.Shake.Button {
+		g.Profile.Counts[buttonsKey]++
+		g.save()
+	}
+	if g.Profile.Astray() && !a.Pulls { // there is nobody to greet
 		r.Shake = Shake{}
 	}
 	if p := &g.Profile; a.Search && r.Shake.Alone && !p.has(bumpKey) {
