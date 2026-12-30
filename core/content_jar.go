@@ -71,7 +71,7 @@ var jarAreas = []Area{
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"The Birthdays", "The Mondays"}, Line: "Label: On the left are the birthdays. They sing if you wake them."},
 		Supplies: 9, Stages: 10, Gold: 82, Guests: []EnemyKind{cuckooLabel, cuckooSpring, cuckooBird}, Words: []string{"Fullest Jar: There's a whole wedding in me, and I'm not sharing the cake."}, Challenges: []Challenge{
 			{bossKey, beatNamed("Fullest Jar")},
-			{"borrowed", counted(byBorrow, 5, "Finish 5 foes with a borrowed move")},
+			{"borrowed", counted(byBorrow, 3, "Finish 3 foes with a borrowed move")},
 			{"drifted", onlyRoad("Always take the Mondays")},
 			{"perfects", perfectsInARow(5)},
 			{"noheal", hard(winWithHeals(3))},
