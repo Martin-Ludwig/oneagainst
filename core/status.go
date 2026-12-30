@@ -135,6 +135,28 @@ func (f *Fighter) give(s Status, amount int, by *Fighter) {
 	}
 }
 
+// harms reports whether s takes HP from the one who has it, again and again.
+func (s Status) harms() bool { return !s.Buff() && statusRules[s].tick > 0 }
+
+// passesKey is how it is saved that the player knows what passes on.
+const passesKey = "passes"
+
+// passOn gives the new enemy what still took HP from the last one when it fell, with the time
+// that is left. So nothing is wasted on somebody who falls soon. Nobody begins like that with
+// a foe who does not fight.
+func (r *Run) passOn(last *Enemy) {
+	if last.Alive() || last.Parted || r.Enemy.Peaceful {
+		return
+	}
+	for s := range statusCount {
+		if st := last.states[s]; s.harms() && st.on() {
+			st.stacks = slices.Clone(st.stacks)
+			r.Enemy.states[s] = st
+			r.sayOnce(passesKey, fmt.Sprintf(textPassesOn, effectNames[s]))
+		}
+	}
+}
+
 // drop removes a status altogether.
 func (f *Fighter) drop(s Status) {
 	f.states[s] = state{}

@@ -12,8 +12,8 @@ const (
 	Normal = "normal"
 )
 
-// parryKey is how it is saved that the player was told how to parry.
-const parryKey = "parry"
+// parryKey is how it is saved that the player has parried once, see Run.drill.
+const parryKey = "parried"
 
 // strength is what a difficulty gives the foes, in percent on top of their damage.
 type strength struct {
@@ -76,17 +76,44 @@ func (f *Fighter) force(m *Move) float64 {
 	return float64(100+f.Weight) / 100
 }
 
-// teachParry says how to parry when there is something to parry for the first time, and once
-// more in a trip after a lost one.
+// drill lets the player parry once: the first time that a perfect finish would, the fight
+// stands still until something is pressed. It reports whether it does.
+func (r *Run) drill() bool {
+	p := &r.game.Profile
+	waits := r.Twist.Text == textParryNow
+	if p.has(parryKey) || r.Intro > 0 || r.Twist.Shown() && !waits {
+		return false
+	}
+	if waits && r.Hero.Last.Parries {
+		p.Seen = append(p.Seen, parryKey)
+		r.taught = true
+		r.say(textParryDone)
+		r.Twist.then = textParryIsNot
+		return false
+	}
+	if !r.fights() || r.Hall != nil || !r.Hero.Bar.InZone() || !r.Hero.MayParry(&r.Enemy.Fighter) {
+		return false
+	}
+	if !waits {
+		r.say(textParryNow)
+	}
+	r.Twist.Age = min(r.Twist.Age, TwistShown/4) // it stays until then
+	r.Hero.Bar.Missed = false
+	return true
+}
+
+// Drills reports whether the fight stands still until the player parries.
+func (r *Run) Drills() bool {
+	return r.Twist.Text == textParryNow && r.Twist.Shown() && r.Hero.MayParry(&r.Enemy.Fighter)
+}
+
+// teachParry says again how to parry in a trip after a lost one.
 func (r *Run) teachParry() {
 	p := &r.game.Profile
-	again := p.has(parryKey)
-	if r.Intro > 0 || !r.Hero.MayParry(&r.Enemy.Fighter) || r.taught || again && p.LostInARow == 0 {
+	if r.Intro > 0 || !r.Hero.MayParry(&r.Enemy.Fighter) || r.taught || !p.has(parryKey) || p.LostInARow == 0 {
 		return
 	}
-	if r.taught = true; !again {
-		p.Seen = append(p.Seen, parryKey)
-	}
+	r.taught = true
 	r.say(textParry)
 }
 

@@ -33,6 +33,10 @@ const (
 	TextChangeLater = "You can change it in the options."
 	textEasier      = "You can switch to Easy in the options"
 	textParry       = "Press the clock at the golden end to parry"
+	textParryNow    = "The foe loads a big move. Press the clock now to parry it."
+	textParryDone   = "A parry softens the hit and heals you."
+	textParryIsNot  = "An interrupt stops a move completely."
+	textPassesOn    = "%s passes on to the next foe"
 	textErase       = "Delete saved game"
 	textCancel      = "Cancel"
 	textQuit        = "Quit"
@@ -567,7 +571,7 @@ type guideText struct{ Key, Name, Text string }
 var guideFights = []guideText{
 	{"ring", "Ring", "It fills while your move loads, and the move lands when it is full."},
 	{Key: termEarly},
-	{"parry", "Parry", "A perfect finish while the foe loads a big move takes most of its damage away and heals you."},
+	{"parry", "Parry", "A perfect finish while the foe loads a big move takes most of its damage away and heals you. A parried move still lands, while an interrupt stops it."},
 	{"tooearly", "Too early", "A skill that you press too early replaces the one that loads. The clock has one try per move."},
 	{"health", "Health", "Each of the ten flowers is a tenth of your HP."},
 	{"basic", "Basic attack", "It goes on by itself, gives energy with every hit and waits while a skill loads."},
@@ -582,6 +586,7 @@ var guideFights = []guideText{
 	{Key: termLasting},
 	{Key: termBuff},
 	{Key: termDebuff},
+	{"passing", "Passing on", "What still takes HP from a foe when it falls passes on to the next one."},
 	{"counter", "Counter", "It counts your moves in a row, and an early finish counts twice."},
 	{"level", "Level", "You grow stronger with every level until the trip ends."},
 	{"overtime", "Long fights", fmt.Sprintf("After %v seconds the foe hits harder and harder.", overtimeAfter.Seconds())},
@@ -635,7 +640,7 @@ type sleeper struct {
 
 // sleepers are those skills. All others wait until everything is known.
 var sleepers = map[string]sleeper{
-	"basic_poison": {[]Status{Slow}, "Give the foe 4 Poison."},
+	"basic_poison": {[]Status{Slow}, "Give the foe 5 Poison."},
 	"basic_heavy":  {[]Status{Cracked}, "One huge blow for 30."},
 	"fire_sear":    {[]Status{Burn}, "Heal 18."},
 	"fire_sunfall": {[]Status{Burn}, "Call down a small sun for 42 damage."},
@@ -1163,7 +1168,7 @@ var homeAreas = []Area{
 		{"boss", beatBoss("Mainframe")},
 		{"counter", movesInARow(45)},
 		{"time", hard(winWithin(75 * time.Second))},
-		{"cracked", winHealthy(50)}, // the key is older than the goal
+		{"cracked", winHealthy(60)}, // the key is older than the goal
 		{"set", winWithSet("neon")},
 	}},
 	{Set: setByID("shadow"), Opening: mayorOpening, After: "dawn", Supplies: 6, Stages: 12, Gold: 17, Guests: []EnemyKind{kindOf("neon", "scrapcat").strong(30)}, Words: []string{

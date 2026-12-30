@@ -151,7 +151,7 @@ func TestPoisonAndBleeding(t *testing.T) {
 	hero, foe := duel(15)
 	use(hero, foe, poison)
 	pass(hero, foe, 6*time.Second)
-	if want := 1000 - 4*10; foe.HP != want || foe.Has(Poison) != 0 {
+	if want := 1000 - 5*10; foe.HP != want || foe.Has(Poison) != 0 {
 		t.Errorf("after poison: HP %d, stacks %d; want %d, 0", foe.HP, foe.Has(Poison), want)
 	}
 
@@ -171,8 +171,8 @@ func TestFirstCombo(t *testing.T) {
 	use(hero, foe, poison)
 	pass(hero, foe, reaction)
 	use(hero, foe, kick)
-	if l := hero.Last; l.Damage != 3+4*3 || l.Followed != &poisonSkill.Stages[0] {
-		t.Errorf("last = %+v, want 15 damage with the help of poison", l)
+	if l := hero.Last; l.Damage != 3+5*4 || l.Followed != &poisonSkill.Stages[0] {
+		t.Errorf("last = %+v, want 23 damage with the help of poison", l)
 	}
 	pass(hero, foe, reaction)
 	use(hero, foe, attack)
@@ -187,9 +187,9 @@ func TestPowerScalesAllDamage(t *testing.T) {
 	hero.Chains[attack].Stage = 2
 	hero.land(attack, foe, false) // 12 * 0.4 = 4.8
 	hero.land(poison, foe, false)
-	pass(hero, foe, time.Second) // four times 2 * 0.4 = 0.8
-	if got := 1000 - foe.HP; got != 9 {
-		t.Errorf("damage = %d, want 5 and 4", got)
+	pass(hero, foe, time.Second) // five times 2 * 0.4 = 0.8
+	if got := 1000 - foe.HP; got != 10 {
+		t.Errorf("damage = %d, want 5 and 5", got)
 	}
 }
 
