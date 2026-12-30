@@ -27,15 +27,15 @@ var toldCaratSkills = []*Skill{
 var toldFinale = Area{
 	Set: &Set{
 		Enemies: []EnemyKind{
-			{ID: "told_porter", Name: "Night Porter", HP: 130, Power: 18, Pause: 600 * time.Millisecond, Skills: []string{"basic_jab", "basic_heavy"}},
-			{ID: "told_rope", Name: "Velvet Rope", HP: 130, Power: 18, Pause: 600 * time.Millisecond, Skills: []string{"basic_jab", "basic_heavy"}},
-			{ID: "told_applause", Name: "Applause", HP: 130, Power: 18, Pause: 600 * time.Millisecond, Skills: []string{"basic_jab", "basic_heavy"}},
+			{ID: "told_porter", Name: "Night Porter", HP: 650, Power: 18, Pause: 600 * time.Millisecond, Skills: []string{"basic_jab", "basic_heavy"}},
+			{ID: "told_rope", Name: "Velvet Rope", HP: 650, Power: 18, Pause: 600 * time.Millisecond, Skills: []string{"basic_jab", "basic_heavy"}},
+			{ID: "told_applause", Name: "Applause", HP: 650, Power: 18, Pause: 600 * time.Millisecond, Skills: []string{"basic_jab", "basic_heavy"}},
 		},
 		ID: "toldplan", Name: "The Plan", Place: "The Plan", Color: "#F0D070", Spark: "#FFFFFF",
-		Boss: EnemyKind{ID: "told_carat", Name: "Tiny Uncle Carat", HP: 170, Power: 14, Pause: 450 * time.Millisecond},
+		Boss: EnemyKind{ID: "told_carat", Name: "Tiny Uncle Carat", HP: 595, Power: 14, Pause: 450 * time.Millisecond},
 	},
 	After: "pier", Rank: 49, Stages: 4, InOrder: true, Told: true, Trick: newTelling,
-	Gold: 30, Duel: true,
+	Gold: 30, Duel: true, Won: TextVictory, // the uncle in the plan does not get away
 	Words: []string{
 		"Baron Magpie: Then my uncle comes in. He is tiny, and he is afraid of me.",
 		"Uncle Carat: Please do not hurt me, dear nephew. You were always the clever one.",

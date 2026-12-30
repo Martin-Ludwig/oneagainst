@@ -48,7 +48,11 @@ func (h *hud) road(r *core.Run, road *core.Road, b core.Button, in float32) {
 	if road.Drifted {
 		c = amber
 	}
-	h.text(b.Label, x, y+18, 4, 0.5, with(c, in))
+	if textWidth(b.Label, 4) > float32(b.Area.W-16) {
+		h.text(b.Label, x, y+22, 3, 0.5, with(c, in))
+	} else {
+		h.text(b.Label, x, y+18, 4, 0.5, with(c, in))
+	}
 	if road.Drifted && r.Fork.First {
 		h.text(core.TextStronger, x, y+54, 2, 0.5, with(ivory, in))
 	}

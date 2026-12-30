@@ -6,20 +6,20 @@ import "time"
 // and a pair of scales. The rules are in cabinet.go.
 
 const (
-	bellsMost  = 2  // the second one calls a guard
+	BellsMost  = 2  // the second one calls a guard
 	guardHP    = 75 // percent of a usual foe
 	guardGold  = 2  // times as much
 	guardHeals = 10 // HP, a plaster between the two fights
 	guardsMost = 2  // in one run
 
 	handsInEvery  = 8 * time.Second // the Attendant takes a skill, never the weapon
-	handsInFor    = 6 * time.Second
+	HandsInFor    = 6 * time.Second
 	exceptionMore = 50 // percent, for keeping to the rule of the Clause
 
 	weightHits  = 2               // on his side, for a costly hit; one on hers when he lands a big move
 	weightForce = 5               // percent for every weight
 	weightMost  = 25              // percent
-	swapShows   = 3 * time.Second // at two thirds; a costly hit stops it
+	SwapShows   = 3 * time.Second // at two thirds; a costly hit stops it
 	tareFaster  = 12              // percent, below a third
 
 	quietKey     = "stolen_before_a_bell"
