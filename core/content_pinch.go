@@ -76,7 +76,7 @@ var (
 )
 
 var pinchAreas = []Area{
-	{Set: setByID("lowwater"), Also: []func() Trick{newKnot}, Opening: pinchDontLookDown, After: "queueup", Rank: 70,
+	{Set: setByID("lowwater"), Trick: newSalt, Also: []func() Trick{newKnot}, Opening: pinchDontLookDown, After: "queueup", Rank: 70,
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"The Shallow Side", "The Deep Side"}, Line: "Lifebuoy: The deep side needs me more. I'd go the deep side."},
 		Supplies: 9, Stages: 10, Gold: 91, Guests: []EnemyKind{lowLifebuoy, lowBucket, lowPenguin}, Words: []string{
 			"Salt Cellar: Nine hundred and three, nine hundred and four. All the salt in the sea is in here with me.",
@@ -91,7 +91,7 @@ var pinchAreas = []Area{
 			{"perfects", perfectsInARow(5)},
 			{"noheal", hard(winWithHeals(3))},
 		}},
-	{Set: setByID("saltworks"), Also: []func() Trick{newKnot}, Opening: pinchNumberEight, After: "lowwater",
+	{Set: setByID("saltworks"), Trick: newSalt, Also: []func() Trick{newKnot}, Opening: pinchNumberEight, After: "lowwater",
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"The Dusty Side", "The Clean Side"}, Line: "Dry Cough: It's dusty on the left. I beg your pardon."},
 		Supplies: 9, Stages: 10, Gold: 92, Guests: []EnemyKind{saltMill, lowBucket}, Words: []string{
 			"The Big Lump: Stop there, please. We are three hundred grains, and we got damp.",
@@ -113,7 +113,7 @@ var pinchFinale = Area{
 		ID: "catchoftheday", Name: "Catch of the Day", Place: "The Nets", Color: "#5888A8", Spark: "#FFFFFF",
 		Boss: EnemyKind{ID: "the_catch", Name: "The Catch", HP: 390, Power: 18, Pause: 450 * time.Millisecond},
 	},
-	After: "saltworks", Stages: 1, Gold: 42, Duel: true, Won: TextVictory, Also: []func() Trick{newKnot},
+	After: "saltworks", Stages: 1, Gold: 42, Duel: true, Won: TextVictory, Trick: newSalt, Also: []func() Trick{newKnot},
 	Words: []string{
 		"The Catch: Good evening, ladies and gentlemen. It's my turn today. Look, it's written on the hook.",
 		"Tau: You know that you could swim away?",
@@ -296,9 +296,9 @@ var pinchAct = Act{
 	Rare:   []string{"lowwater_ladder", "saltworks_shaker"},
 	Nights: pinchNights,
 	Bosses: map[string]Master{
-		"lowwater":      {Moves: saltcellarSkills},
+		"lowwater":      {Moves: saltcellarSkills, Trick: newSaltCellar},
 		"saltworks":     {Moves: thebiglumpSkills},
-		"catchoftheday": {Moves: thecatchSkills},
+		"catchoftheday": {Moves: thecatchSkills, Trick: newCatch},
 	},
 	Finds:    pinchFinds,
 	Voices:   []string{"Salt Cellar", "The Catch", "The Big Lump"},
