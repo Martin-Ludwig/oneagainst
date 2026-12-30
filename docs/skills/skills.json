@@ -1556,6 +1556,24 @@
    "supplies": 9,
    "newVocabulary": [],
    "why": "Nur Daten."
+  },
+  {
+   "step": 103,
+   "set": "villagebefore",
+   "rank": 0,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Nur Daten."
+  },
+  {
+   "step": 104,
+   "set": "firstrow",
+   "rank": 0,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Nur Daten."
   }
  ],
  "sets": [
@@ -9104,6 +9122,148 @@
     ],
     "look": "Ein kleiner leuchtender Pilz mit Stecker, sie steht mitten im Gang",
     "trick": "Nicht zu viel Licht machen, sonst dreht sich jemand um"
+   }
+  },
+  {
+   "id": "villagebefore",
+   "name": "First Village",
+   "playstyle": "Ein Fest vorbereiten: Kreide, Bänder, Kuchen.",
+   "palette": [
+    "#F0E0B8",
+    "#D85848",
+    "#80B068",
+    "#2C2830"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "villagebefore_line",
+      "nursery_horse"
+     ],
+     "text": "Gebremst trifft das Schaukelpferd schwerer"
+    }
+   ],
+   "area": {
+    "id": "the_village_before",
+    "name": "The Village Before",
+    "look": "Fünf Häuser in der Morgensonne ohne Hausnummern, halb aufgehängte Wimpel."
+   },
+   "enemies": [
+    {
+     "id": "bunting",
+     "name": "Bunting",
+     "hp": 115,
+     "power": 11,
+     "pauseMs": 500,
+     "skills": [
+      "basic_jab",
+      "basic_kick"
+     ],
+     "look": "Eine Wimpelkette, in sich selbst verknotet",
+     "trick": "Schnell: immer weiter angreifen"
+    },
+    {
+     "id": "rolling_pin",
+     "name": "Rolling Pin",
+     "hp": 120,
+     "power": 11,
+     "pauseMs": 650,
+     "skills": [
+      "basic_blade",
+      "basic_heavy"
+     ],
+     "look": "Ein Nudelholz mit Mehl auf der Nase, stolz auf den Kuchen",
+     "trick": "Großer Zug: im goldenen Teil treffen"
+    }
+   ],
+   "guests": [
+    "chalk",
+    "gnome"
+   ],
+   "boss": {
+    "id": "the_first_rule",
+    "name": "The First Rule",
+    "hp": 400,
+    "power": 17,
+    "pauseMs": 450,
+    "skills": [
+     "basic_jab",
+     "basic_heavy",
+     "basic_kick"
+    ],
+    "look": "Ein Blatt Papier auf vielen dünnen Füßen, unten noch nass",
+    "trick": "Eine nasse Zeile mit zwei Skills verwischen"
+   }
+  },
+  {
+   "id": "firstrow",
+   "name": "First Row",
+   "playstyle": "Zuschauen: jubeln, Hüte werfen, Platz machen.",
+   "palette": [
+    "#A86848",
+    "#F0D890",
+    "#486888",
+    "#282028"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "firstrow_cheer",
+      "costumes_hat"
+     ],
+     "text": "Mit Decoy wirkt der Hut stärker"
+    }
+   ],
+   "area": {
+    "id": "the_first_row",
+    "name": "The First Row",
+    "look": "Vier Bänke rund um einen Kreidekreis, viele Hüte, kein Gesicht ist zu sehen."
+   },
+   "enemies": [
+    {
+     "id": "bench",
+     "name": "Bench",
+     "hp": 120,
+     "power": 11,
+     "pauseMs": 700,
+     "skills": [
+      "basic_blade",
+      "basic_guard"
+     ],
+     "look": "Eine Holzbank, die sich dazwischenschiebt",
+     "trick": "Mit Schild: Geduld"
+    },
+    {
+     "id": "cheer",
+     "name": "Cheer",
+     "hp": 115,
+     "power": 11,
+     "pauseMs": 500,
+     "skills": [
+      "basic_jab",
+      "basic_kick"
+     ],
+     "look": "Ein Hurra auf zwei Beinen, viel zu früh dran",
+     "trick": "Schnell: immer weiter angreifen"
+    }
+   ],
+   "guests": [
+    "chalk",
+    "pebbler"
+   ],
+   "boss": {
+    "id": "the_crowd",
+    "name": "The Crowd",
+    "hp": 400,
+    "power": 17,
+    "pauseMs": 450,
+    "skills": [
+     "basic_jab",
+     "basic_heavy",
+     "basic_kick"
+    ],
+    "look": "Ein Haufen Hüte mit vierzig Armen",
+    "trick": "Sie jubelt dem Letzten zu, der teuer trifft, bis sie heiser ist"
    }
   }
  ],
@@ -34518,6 +34678,476 @@
      "follow": null,
      "impact": "Eine Decke, die jemand ordentlich gefaltet hat.",
      "icon": "A neatly folded quilt."
+    }
+   ]
+  },
+  {
+   "id": "villagebefore_line",
+   "set": "villagebefore",
+   "name": "Chalk Line",
+   "slot": "free",
+   "text": "Hit for 13 and slow the foe for 4 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Chalk Line",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 13
+      },
+      {
+       "do": "apply",
+       "status": "slow",
+       "amount": 4,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 7
+       }
+      ],
+      "text": "A hit does 7 more."
+     },
+     "impact": "Ein Strich am Boden, und jemand bleibt davor stehen.",
+     "icon": "A white chalk line."
+    }
+   ]
+  },
+  {
+   "id": "villagebefore_ribbon",
+   "set": "villagebefore",
+   "name": "First Ribbon",
+   "slot": "free",
+   "text": "Hit for 10 and gain 1 Rage.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "First Ribbon",
+     "chargeMs": 400,
+     "energy": -1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 10
+      },
+      {
+       "do": "apply",
+       "status": "rage",
+       "amount": 1,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 5,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 5."
+     },
+     "impact": "Eine Schleife, die man sich erst verdienen will.",
+     "icon": "A red ribbon rosette."
+    }
+   ]
+  },
+  {
+   "id": "villagebefore_slice",
+   "set": "villagebefore",
+   "name": "Cherry Slice",
+   "slot": "heal",
+   "text": "Heal 18 and gain Regen for 4 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Cherry Slice",
+     "chargeMs": 800,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 18
+      },
+      {
+       "do": "apply",
+       "status": "regen",
+       "amount": 4,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "haste",
+        "amount": 3,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Haste for 3 seconds."
+     },
+     "impact": "Das Stück mit der Kirsche.",
+     "icon": "A slice of cake with a cherry."
+    }
+   ]
+  },
+  {
+   "id": "villagebefore_pin",
+   "set": "villagebefore",
+   "name": "Rolled Flat",
+   "slot": "free",
+   "text": "Hit for 37.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Rolled Flat",
+     "chargeMs": 1700,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 37
+      }
+     ],
+     "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "slow",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "A slowed foe takes 8 more."
+     },
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 8
+       }
+      ],
+      "text": "Any other skill heals 8."
+     },
+     "impact": "Das Nudelholz rollt einmal über alles hinweg.",
+     "icon": "A giant rolling pin."
+    }
+   ]
+  },
+  {
+   "id": "villagebefore_fence",
+   "set": "villagebefore",
+   "name": "Low Fence",
+   "slot": "free",
+   "text": "Shield 14 and Thorns for 4 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Low Fence",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 14,
+       "to": "self"
+      },
+      {
+       "do": "apply",
+       "status": "thorns",
+       "amount": 4,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "gain_energy",
+        "amount": 1
+       }
+      ],
+      "text": "Any other skill gives 1 energy."
+     },
+     "impact": "Ein Zaun, der gerade erst gestrichen ist.",
+     "icon": "A small white fence."
+    }
+   ]
+  },
+  {
+   "id": "firstrow_cheer",
+   "set": "firstrow",
+   "name": "Early Cheer",
+   "slot": "free",
+   "text": "Gain 1 Decoy and hit for 8.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Early Cheer",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "decoy",
+       "amount": 1,
+       "to": "self"
+      },
+      {
+       "do": "damage",
+       "amount": 8
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 6,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 6."
+     },
+     "impact": "Hurra, und alle schauen in die falsche Richtung.",
+     "icon": "A megaphone with stars."
+    }
+   ]
+  },
+  {
+   "id": "firstrow_hats",
+   "set": "firstrow",
+   "name": "Forty Hats",
+   "slot": "free",
+   "text": "Hit for 6 six times.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Forty Hats",
+     "chargeMs": 1500,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 6,
+       "hits": 6
+      }
+     ],
+     "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "self",
+       "status": "decoy",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "With a Decoy it does 8 more."
+     },
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 8,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 8."
+     },
+     "impact": "Vierzig Hüte fliegen auf einmal.",
+     "icon": "Many flying hats."
+    }
+   ]
+  },
+  {
+   "id": "firstrow_seat",
+   "set": "firstrow",
+   "name": "Shared Bench",
+   "slot": "free",
+   "text": "Shield 19.",
+   "passive": null,
+   "lasting": {
+    "trigger": "interval",
+    "seconds": 8,
+    "if": null,
+    "effects": [
+     {
+      "do": "apply",
+      "status": "shield",
+      "amount": 5,
+      "to": "self"
+     }
+    ],
+    "text": "You gain Shield 5 every 8 seconds."
+   },
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Shared Bench",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 19,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Wer zusammenrückt, sitzt sicherer.",
+     "icon": "A bench with two cushions."
+    }
+   ]
+  },
+  {
+   "id": "firstrow_water",
+   "set": "firstrow",
+   "name": "Glass of Water",
+   "slot": "heal",
+   "text": "Heal 17 and take 3 seconds off the other cooldowns.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Glass of Water",
+     "chargeMs": 700,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 17
+      },
+      {
+       "do": "speed_cooldowns",
+       "seconds": 3
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 4
+       }
+      ],
+      "text": "Any other skill heals 4."
+     },
+     "impact": "Ein Glas Wasser für eine heisere Stimme.",
+     "icon": "A glass of water."
+    }
+   ]
+  },
+  {
+   "id": "firstrow_chair",
+   "set": "firstrow",
+   "name": "Second Chair",
+   "slot": "free",
+   "text": "Hit for 17.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Second Chair",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 17
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "gain_energy",
+        "amount": 1
+       }
+      ],
+      "text": "Any other skill gives 1 energy."
+     },
+     "impact": "Ein Klappstuhl klappt im richtigen Moment.",
+     "icon": "A folding chair snapping shut."
     }
    ]
   }

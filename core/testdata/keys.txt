@@ -186,6 +186,7 @@ area earth
 area fair
 area favourites
 area fire
+area firstrow
 area floor
 area flue
 area forest
@@ -226,6 +227,7 @@ area neon
 area noon
 area noses
 area notforsale
+area notmet
 area notneeded
 area nursery
 area office
@@ -270,6 +272,7 @@ area thaw
 area toldplan
 area topshelf
 area underneath
+area villagebefore
 area waiting
 area weighed
 area whirl
@@ -460,6 +463,11 @@ challenge fire/burn
 challenge fire/hit
 challenge fire/stops
 challenge fire/time
+challenge firstrow/boss
+challenge firstrow/drifted
+challenge firstrow/hoarse
+challenge firstrow/perfects
+challenge firstrow/time
 challenge floor/boss
 challenge floor/bristle
 challenge floor/drifted
@@ -652,6 +660,10 @@ challenge notforsale/boss
 challenge notforsale/noheal
 challenge notforsale/perfects
 challenge notforsale/time
+challenge notmet/boss
+challenge notmet/noheal
+challenge notmet/perfects
+challenge notmet/time
 challenge notneeded/boss
 challenge notneeded/noheal
 challenge notneeded/perfects
@@ -864,6 +876,11 @@ challenge underneath/drifted
 challenge underneath/low
 challenge underneath/noheal
 challenge underneath/perfects
+challenge villagebefore/boss
+challenge villagebefore/drifted
+challenge villagebefore/noheal
+challenge villagebefore/perfects
+challenge villagebefore/wet
 challenge waiting/boss
 challenge waiting/ends
 challenge waiting/noheal
@@ -915,6 +932,7 @@ find bay_leaf
 find bay_leaf_on_velvet
 find bent_bristle
 find bent_pointer
+find blank_door_sign
 find blotting
 find bottle_cap
 find bunks
@@ -992,6 +1010,7 @@ find sea
 find second_hut
 find sketch
 find sketchbook
+find slice_of_cake
 find spot_of_daylight
 find sugar_cube
 find tarred_rope
@@ -1040,6 +1059,7 @@ gem earth
 gem fair
 gem favourites
 gem fire
+gem firstrow
 gem floor
 gem flue
 gem forest
@@ -1107,6 +1127,7 @@ gem table
 gem tallorder
 gem topshelf
 gem underneath
+gem villagebefore
 gem waiting
 gem whirl
 gem whitepage
@@ -1146,8 +1167,10 @@ quest half_full_or_empty
 quest halfhill
 quest hat_first
 quest hold_beard
+quest how_many_want_cake
 quest in_three
 quest in_through_the_back
+quest is_he_smiling
 quest keep_a_gap_free
 quest lamp
 quest laughter
@@ -1170,6 +1193,7 @@ quest numbers
 quest off_my_field
 quest off_my_shelf
 quest old_shells
+quest one_big_knot
 quest one_line_left
 quest only_cardboard
 quest other_slipper
@@ -1275,10 +1299,12 @@ scene after_two_stools
 scene after_which_cake
 scene after_white_light
 scene after_window_seat
+scene after_wobble
 scene after_you
 scene almost_done
 scene armbands
 scene as_if_we_owned_it
+scene at_once
 scene back_for_lunch
 scene before_you_turn_up
 scene behind_basic
@@ -1287,6 +1313,7 @@ scene behind_fire
 scene behind_frost
 scene behind_illusion
 scene behind_ritual
+scene benches_for_the_cake
 scene both_papers
 scene cakebridge_welcome
 scene case_288_today
@@ -1330,6 +1357,7 @@ scene how_we_steal_it
 scene i_weigh_things
 scene im_a_beetle
 scene in_front_of_a_spoon
+scene is_this_seat_taken
 scene it_doesnt_take_turns
 scene it_is_all_back
 scene it_ought_to
@@ -1341,7 +1369,9 @@ scene lovly
 scene lunch
 scene mind_your_step
 scene missing_a_minute
+scene more_of_the_same
 scene my_pillow
+scene never_a_case_one
 scene never_here
 scene no_number
 scene no_trumpet
@@ -1413,6 +1443,7 @@ scene the_generous
 scene the_good_bowl
 scene the_last_row
 scene the_lighthouse
+scene the_one_with_the_ears
 scene the_other_half
 scene the_pipe_isnt
 scene the_tea
@@ -1432,6 +1463,7 @@ scene two_kitchens
 scene two_pairs_of_eyes
 scene two_pillows
 scene under_her_arm
+scene up_here
 scene watch_the_gold
 scene we_brought_the_table
 scene were_down_here
@@ -1473,6 +1505,7 @@ set earth
 set fair
 set favourites
 set fire
+set firstrow
 set floor
 set flue
 set forest
@@ -1540,6 +1573,7 @@ set table
 set tallorder
 set topshelf
 set underneath
+set villagebefore
 set waiting
 set whirl
 set whitepage
@@ -1700,6 +1734,11 @@ skill fire_haze
 skill fire_kindling
 skill fire_sear
 skill fire_sunfall
+skill firstrow_chair
+skill firstrow_cheer
+skill firstrow_hats
+skill firstrow_seat
+skill firstrow_water
 skill floor_board
 skill floor_dust
 skill floor_gust
@@ -2047,6 +2086,11 @@ skill underneath_crumbs
 skill underneath_feast
 skill underneath_shoe
 skill underneath_wax
+skill villagebefore_fence
+skill villagebefore_line
+skill villagebefore_pin
+skill villagebefore_ribbon
+skill villagebefore_slice
 skill waiting_chair
 skill waiting_end
 skill waiting_knot
@@ -2202,11 +2246,16 @@ spot inside/wet_umbrellas
 spot inside/worn_mat
 spot littledoor/cuckoohouse
 spot littledoor/ferrydoor
+spot littledoor/firstrow
+spot littledoor/hat_keeps_a_seat
 spot littledoor/jar_without_sound
+spot littledoor/notmet
 spot littledoor/notneeded
 spot littledoor/ship_with_a_teapot
 spot littledoor/sleepingship
 spot littledoor/soupferry
+spot littledoor/villagebefore
+spot littledoor/well_without_bucket
 spot low/basin
 spot low/bath
 spot low/board
