@@ -8866,8 +8866,8 @@
    "boss": {
     "id": "loudest_gull",
     "name": "Loudest Gull",
-    "hp": 450,
-    "power": 16,
+    "hp": 500,
+    "power": 15,
     "pauseMs": 450,
     "skills": [
      "basic_jab",

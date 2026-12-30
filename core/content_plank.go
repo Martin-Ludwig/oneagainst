@@ -112,14 +112,14 @@ var plankAreas = []Area{
 			{"tides", counted(bothTides, 10, "Win 10 fights in each tide")},
 			{"drifted", onlyRoad("Always take row one")},
 			{"perfects", perfectsInARow(5)},
-			{"time", hard(winWithin(75 * time.Second))},
+			{"time", hard(winWithin(60 * time.Second))},
 		}},
 }
 
 var plankFinale = Area{
 	Set: &Set{
 		ID: "bucketchain", Name: "The Bucket Chain", Place: "The Beach", Color: "#8890A0", Spark: "#FFFFFF",
-		Boss: EnemyKind{ID: "the_bucket_chain", Name: "The Bucket Chain", HP: 330, Power: 13, Pause: 450 * time.Millisecond},
+		Boss: EnemyKind{ID: "the_bucket_chain", Name: "The Bucket Chain", HP: 370, Power: 13, Pause: 450 * time.Millisecond},
 	},
 	After: "frontseats", Stages: 1, Gold: 34, Duel: true, Trick: newEbb, Also: []func() Trick{newKnot}, Opening: plankWholeSea,
 	Words: []string{
@@ -133,7 +133,7 @@ var plankFinale = Area{
 		{bossKey, beatBoss("The Bucket Chain")},
 		{"noheal", winWithHeals(1)},
 		{"perfects", perfectsInARow(4)},
-		{"time", hard(winWithin(38 * time.Second))},
+		{"time", hard(winWithin(28 * time.Second))},
 	},
 }
 
