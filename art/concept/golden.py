@@ -5,7 +5,7 @@ from passage import riva as riva_, tau as tau_
 
 CALM = dict(sheathed=True, bare=True)
 tau, riva = functools.partial(tau_, look='bigbow'), functools.partial(riva_, look='sash')
-OWN = {"34": "skillicons_bill", "35": "skillicons_piggy", "36": "skillicons_ball", "37": "skillicons_jail", "38": "skillicons_beak", "40": "skillicons_cabinet", "41": "skillicons_sale", "42": "skillicons_spoon", "43": "skillicons_sink", "44": "skillicons_rusk", "45": "skillicons_title", "46": "skillicons_sock", "47": "skillicons_crank"}
+OWN = {"34": "skillicons_bill", "35": "skillicons_piggy", "36": "skillicons_ball", "37": "skillicons_jail", "38": "skillicons_beak", "40": "skillicons_cabinet", "41": "skillicons_sale", "42": "skillicons_spoon", "43": "skillicons_sink", "44": "skillicons_rusk", "45": "skillicons_title", "46": "skillicons_sock", "47": "skillicons_crank", "48": "skillicons_broom"}
 def sets(act, which, name, names): SKILLS.extend((i, 0, t) if len(q) == 0 else (i, q[0], t) for i, t, *q in names); K = __import__(OWN[act]); sugar.round_icons(K.OWN, [(i, n, t) for i, n, t in SKILLS if i.split('_')[0] in which], f'{OUT}/{name}.png')
 
 
@@ -258,9 +258,17 @@ def places47(): q = both42(); sheet_of([fight29('bands', of('battery'), **q), fi
 def small47(): small([('bands', 'Rubber Bands'), ('keys', 'Lost Keys')], [('scapolite', 'Scapolite'), ('staurolite', 'Staurolite')], [], 'kleines')
 def icons47(): SKILLS.clear(); sets('47', ('bands', 'keys'), 'skills', [('bands_tangle', 'Rubber Tangle'), ('bands_plaster', 'Elastic Wrap'), ('bands_charge', 'Full Battery'), ('bands_ink', 'Final Ink'), ('bands_belt', 'Stretchy Belt'), ('keys_bunch', 'Jingle'), ('keys_scratch', 'Scratched Lock'), ('keys_oil', 'Spare Part'), ('keys_manual', 'Heavy Manual'), ('keys_ring', 'Key Coat')])
 def map47(): map42('oldsun', (1, 2, 3, 'lit'), ('oldsun', 'oldsun_1', 'oldsun_3', 'oldsun_lit'), 'act_crank')
+def foes48(): rows42((('Splinter', 'splinter'),))
+def bosses48():
+    boss('The Broom', 'thebroom', [('one bristle bent', 'b1_idle', 0), ('two bent', 'b2_idle', 0), ('rests', 'rests', 0), ('falls', 'falls', 3)])
+    line_up(f'{OUT}/schatten.png', [[(t, of('broomshadow', t, 0)) for t in ('far', 'near', 'here')]], k=2); line_up(f'{OUT}/hopper-am-besen.png', [[('holds on', of('bighopper', 'rides', 0)), ('faster', of('bighopper', 'rides', 2))]], k=2)
+def places48(): q = both42(); sheet_of([fight29('floor', of('splinter'), **q), fight29('floor', of('thebroom', 'raise', 1), far='floor_fenna_far', **q), fight29('floor', of('thebroom', 'rests', 0), far='floor_kneel_far', **q)], 'orte')
+def small48(): small([('floor', 'The Long Floor')], [('goshenite', 'Goshenite')], [], 'kleines')
+def icons48(): SKILLS.clear(); sets('48', ('floor',), 'skills', [('floor_nail', 'Bent Nail'), ('floor_dust', 'Dust Bath'), ('floor_plank', 'Loose Plank'), ('floor_gust', 'Broom Gust'), ('floor_board', 'Deep Gap')])
 
 
-ACTS = {'47': [foes47, bosses47, places47, small47, icons47, map47],
+ACTS = {'48': [foes48, bosses48, places48, small48, icons48],
+    '47': [foes47, bosses47, places47, small47, icons47, map47],
     '46': [foes46, bosses46, places46, small46, icons46],
     '45': [foes45, bosses45, places45, small45, icons45],
     '44': [foes44, bosses44, places44, small44, icons44],
@@ -274,7 +282,7 @@ ACTS = {'47': [foes47, bosses47, places47, small47, icons47, map47],
     '36': [foes36, wall36, bidder36, lady36, hat36, shapes36, places36, rule36, icons36, map36, small36],
     '35': [foes35, pig35, bo35, shapes35, places35, rule35, icons35, small35],
     '34': [look34, foes34, tidy34, carat34, arm34, tare34, shapes34, places34, icons34, map34, rule34, small34]}
-STILLS = {'34': 'story_bill', '35': 'story_piggy', '36': 'story_ball', '37': 'story_jail', '38': 'story_beak', '39': 'story_told', '40': 'story_cabinet', '41': 'story_sale', '42': 'story_spoon', '43': 'story_sink', '44': 'story_rusk', '45': 'story_title', '46': 'story_sock', '47': 'story_crank'}
+STILLS = {'34': 'story_bill', '35': 'story_piggy', '36': 'story_ball', '37': 'story_jail', '38': 'story_beak', '39': 'story_told', '40': 'story_cabinet', '41': 'story_sale', '42': 'story_spoon', '43': 'story_sink', '44': 'story_rusk', '45': 'story_title', '46': 'story_sock', '47': 'story_crank', '48': 'story_broom'}
 JOBS = {f.__name__: f for q in ACTS.values() for f in q}
 for a_, m_ in STILLS.items(): JOBS |= scenes(m_, a_)
 
