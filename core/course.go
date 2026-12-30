@@ -170,3 +170,13 @@ func (t *MissThyme) Pass(b *Bout) (idle bool) {
 	}
 	return true
 }
+
+// For the picture of Miss Thyme.
+const (
+	ThymeSlip  = thymeSlip
+	ThymeStove = thymeStove
+	ThymeBag   = thymeBag
+)
+
+// OnionCoats is how many coats Old Onion wears.
+const OnionCoats = coats

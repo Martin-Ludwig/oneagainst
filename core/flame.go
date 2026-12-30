@@ -92,3 +92,10 @@ func (f *Flame) raise(b *Bout, theirs bool, line string) {
 }
 
 func (f *Flame) Edges() Edges { return Edges{HeroForce: flameMore * f.Step} }
+
+// For the picture of the flame.
+const (
+	FlameMost  = flameMost
+	FlameAfter = flameAfter
+	FlameCools = flameCools
+)
