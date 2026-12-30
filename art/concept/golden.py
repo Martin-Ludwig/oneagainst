@@ -366,8 +366,16 @@ def small59(): small([('queueup', 'The Critic')], [('petalite', 'Petalite')], []
 def icons59(): SKILLS.clear(); sets('59', ('queueup',), 'skills', [('queueup_bowl', 'Empty Bowl'), ('queueup_bread', 'Dipped Bread'), ('queueup_pot', 'Bottom of Pot'), ('queueup_place', 'My Place'), ('queueup_review', 'Sharp Pencil')])
 def map59(): map42('sevencourses', (2,), ('sevencourses_2',), 'act_ladle')
 
+def foes60(): rows42((('Sunk Buoy', 'sunkbuoy'), ('Grain', 'grain'), ('Dry Cough', 'drycough')))
+def bosses60(): boss('Salt Cellar', 'saltcellar', [('counts', 'counts', 0), ('trickles', 'trickles', 1), ('half empty', 'l_idle', 0), ('thank you', 'thanks', 0)]); boss('The Big Lump', 'thebiglump', [('they let go', 'breaks', 1), ('all of them', 'breaks', 3)]); boss('The Catch', 'thecatch', [('on himself', 'idle', 0), ('on you', 'f_idle', 0), ('floats', 'floats', 0), ('it is out', 'd_idle', 0), ('anybody there?', 'looks', 0), ('bows', 'bows', 1), ('his chair', 'tells', 0)]); bits('pinchbits', [[('none', 'saltgrains', 'n0', 0), ('one', 'saltgrains', 'idle', 0), ('three', 'saltgrains', 'n3', 0), ('five carry', 'saltgrains', 'n5', 0), ('on somebody', 'onegrain', 'idle', 0), ('with five', 'onegrain', 'shine', 0)], [('reads', 'floathopper', 'idle', 0), ('bales', 'wetboat', 'idle', 0), ('afterwards', 'wetboat', 'after', 0)], [('counted', 'tally', 'idle', 0), ('enough', 'tally', 'after', 0), ('one pinch', 'onepinch', 'idle', 0), ('open', 'opennet', 'idle', 0)]], 'kleinteile')
+def places60(): q = both58(); F = fight29; sheet_of([F('lowwater', of('sunkbuoy'), **q), F('lowwater', of('saltcellar'), **q), F('saltworks', of('grain'), **q), F('saltworks', of('thebiglump'), **q), F('catchoftheday', of('thecatch'), **q)], 'orte')
+def small60(): small([('lowwater', 'Salt Cellar'), ('saltworks', 'The Big Lump')], [('wavellite', 'Wavellite'), ('halite', 'Halite')], [], 'kleines')
+def icons60(): SKILLS.clear(); sets('60', ('lowwater', 'saltworks'), 'skills', [('lowwater_teacup', 'Bailing Teacup'), ('lowwater_boots', 'Wet Boots'), ('lowwater_fish', 'Dried Fish'), ('lowwater_ladder', 'Rising Boat'), ('lowwater_line', 'Tight Rope'), ('saltworks_grains', 'Thrown Salt'), ('saltworks_sneeze', 'Dry Sneeze'), ('saltworks_crust', 'Salt Crust'), ('saltworks_shaker', 'Good Shake'), ('saltworks_wash', 'Quick Rinse')])
+def map60(): map42('sevencourses', (3,), ('sevencourses_3',), 'act_pinch')
 
-ACTS = {'59': [foes59, bosses59, places59, small59, icons59, map59],
+
+ACTS = {'60': [foes60, bosses60, places60, small60, icons60, map60],
+        '59': [foes59, bosses59, places59, small59, icons59, map59],
         '58': [look58, foes58, bosses58, dishes58, places58, small58, icons58, map58],
         '57': [foes57, bosses57, places57, small57, icons57, map57],
         '56': [foes56, bosses56, places56, small56, icons56, map56],
