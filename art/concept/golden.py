@@ -1,5 +1,5 @@
 """Concept drawings of the acts 34 to 41 (SPOILER for Martin): python3 art/concept/golden.py <folder> <act or picture ...>"""
-import quiet
+import os, quiet
 from quiet import *
 from passage import riva as riva_, tau as tau_
 
@@ -311,7 +311,8 @@ ACTS = {'50': [look50, foes50, bosses50, bits50, places50, small50, icons50, map
     '34': [look34, foes34, tidy34, carat34, arm34, tare34, shapes34, places34, icons34, map34, rule34, small34]}
 STILLS = {'34': 'story_bill', '35': 'story_piggy', '36': 'story_ball', '37': 'story_jail', '38': 'story_beak', '39': 'story_told', '40': 'story_cabinet', '41': 'story_sale', '42': 'story_spoon', '43': 'story_sink', '44': 'story_rusk', '45': 'story_title', '46': 'story_sock', '47': 'story_crank', '48': 'story_broom', '49': 'story_sunrise', '50': 'story_minute', '51': 'story_scarf', '52': 'story_plank', '53': 'story_shoes', '54': 'story_jar', '55': 'story_knock', '56': 'story_cherry', '57': 'story_twelve'}
 JOBS = {f.__name__: f for q in ACTS.values() for f in q}
-for a_, m_ in STILLS.items(): JOBS |= scenes(m_, a_)
+for a_, m_ in STILLS.items():
+    if os.path.exists(f"{os.path.dirname(os.path.dirname(os.path.abspath(__file__)))}/{m_}.py"): JOBS |= scenes(m_, a_)      # only what is painted already
 
 
 def run(n): JOBS[n](); return n
