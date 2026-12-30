@@ -176,6 +176,7 @@ area post
 area ridge
 area ring
 area ringboats
+area ringroom
 area ritual
 area shadow
 area shelf
@@ -504,6 +505,11 @@ challenge ringboats/drifted
 challenge ringboats/noheal
 challenge ringboats/perfects
 challenge ringboats/pots
+challenge ringroom/boss
+challenge ringroom/drifted
+challenge ringroom/habit
+challenge ringroom/noheal
+challenge ringroom/perfects
 challenge ritual/boss
 challenge ritual/helpers
 challenge ritual/perfects
@@ -596,6 +602,7 @@ find blotting
 find bunks
 find buttonshell
 find calendar
+find chalk_list
 find clay_ship
 find cloak
 find cloth
@@ -706,6 +713,7 @@ gem plot
 gem porch
 gem post
 gem ringboats
+gem ringroom
 gem ritual
 gem shadow
 gem shelf
@@ -726,6 +734,7 @@ quest blanket
 quest both_bowls
 quest boxes
 quest clear_the_deck
+quest count_again
 quest cups
 quest dinner
 quest door
@@ -782,6 +791,7 @@ scene a_recipe
 scene about_thursday
 scene after_back_half
 scene after_corrected
+scene after_counting_chairs
 scene after_flat
 scene after_key_in_the_sky
 scene after_lines
@@ -803,7 +813,9 @@ scene both_papers
 scene cakebridge_welcome
 scene casting_yard
 scene count_the_windows
+scene count_the_windows_detour
 scene does_not_fit
+scene does_not_fit_detour
 scene evenfield
 scene fenna
 scene first_hut_seen
@@ -813,6 +825,7 @@ scene good_manners
 scene half_open
 scene handed_in
 scene he_is_late
+scene he_is_late_detour
 scene he_walked_on
 scene her_song
 scene high_street
@@ -821,15 +834,20 @@ scene it_sounds_like_wool
 scene last_word
 scene lovly
 scene my_pillow
+scene never_here
 scene no_number
 scene no_whistle
 scene nobody_was_angry
 scene not_yet
 scene nothing_is_wrong
+scene nothing_is_wrong_detour
 scene now_i_am_tired
 scene number_31
 scene one_name
 scene one_stool
+scene one_too_many
+scene part_of_the_furniture
+scene part_of_the_furniture_detour
 scene right_at_the_back
 scene right_length
 scene scarf_back
@@ -843,9 +861,11 @@ scene somebody_knocks
 scene soup_for_two
 scene soup_recipes
 scene still_arguing
+scene still_arguing_detour
 scene sugarloaf
 scene table_first
 scene terrible_at_last
+scene terrible_at_last_detour
 scene the_day_before
 scene the_front_half
 scene third_ship
@@ -856,7 +876,9 @@ scene two_cups
 scene two_ends
 scene two_hollows
 scene two_kitchens
+scene two_kitchens_detour
 scene two_pillows
+scene two_pillows_detour
 scene we_brought_the_table
 scene what_happened
 set alley
@@ -911,6 +933,7 @@ set plot
 set porch
 set post
 set ringboats
+set ringroom
 set ritual
 set shadow
 set shelf
@@ -1199,6 +1222,11 @@ skill ringboats_casserole
 skill ringboats_number
 skill ringboats_oar
 skill ringboats_pots
+skill ringroom_chair
+skill ringroom_cross
+skill ringroom_gong
+skill ringroom_mat
+skill ringroom_rope
 skill ritual_bell
 skill ritual_call
 skill ritual_house
@@ -1400,6 +1428,8 @@ spot quietside/one_slice
 spot quietside/oneroom
 spot quietside/quietship
 spot quietside/ringboats
+spot quietside/ringroom
+spot quietside/three_notches
 spot rounds/bed
 spot rounds/crystal
 spot rounds/deep
