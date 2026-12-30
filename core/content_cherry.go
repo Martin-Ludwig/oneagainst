@@ -3,7 +3,7 @@ package core
 import "time"
 
 // All names, texts and numbers of the seventh act of the seventh saga: one chair, a cake, and
-// something that two people could do all along. The rules are in first.go, cherry.go and once.go.
+// something that two people could do all along. The rules are in first.go, cherry.go and atonce.go.
 
 const (
 	firstTwice = 2  // times as hard, for the heroes
@@ -36,6 +36,7 @@ const (
 	TextAtOnce            = "At Once"
 	textSparks            = "%d of %d sparks"
 	textSecondsLeft       = "%d seconds left"
+	textSecondLeft        = "1 second left"
 	textTauAway           = "Tau is not at the ring"
 	textRivaAway          = "Riva is not at the ring"
 	textFirstTime         = "Emil: Nobody's ever had a fight here before. The first time you do something counts double."
@@ -49,7 +50,7 @@ const (
 	textMindTheChalk      = "Auntie Once: Please, not one step further. Mind the chalk."
 )
 
-var guideFirstTime = guideText{"firsttime", "The first time", "Each skill hits twice as hard the first time you use it in a fight. The star shows which are still new."}
+var guideFirstTime = guideText{"firsttime", "The first time", "A costly skill hits twice as hard the first time in a fight. The star shows which are still new. Foes do it, too."}
 
 var guideAtOnce = guideText{"atonce", "At Once", "Every change between a skill of Tau's and one of Riva's gives a spark. With 12 you both act at once."}
 
@@ -118,7 +119,7 @@ var cherryAreas = []Area{
 			"Tau: They will. For four hundred cases.",
 		}, Challenges: []Challenge{
 			{bossKey, beatBoss("The First Rule")},
-			{"wet", counted(wetKey, 3, "Smudge 3 lines of the First Rule")},
+			{"wet", counted(wetKey, 2, "Smudge 2 lines of the First Rule")},
 			{"drifted", onlyRoad("Always take the way after the noise")},
 			{"perfects", perfectsInARow(5)},
 			{"noheal", hard(winWithHeals(3))},
@@ -133,7 +134,7 @@ var cherryAreas = []Area{
 			"The Crowd: We were here first. And you're blocking our view, so go away or join in.",
 		}, Challenges: []Challenge{
 			{bossKey, beatBoss("The Crowd")},
-			{"hoarse", counted(hoarseKey, 3, "Shout the Crowd hoarse 3 times")},
+			{"hoarse", counted(hoarseKey, 2, "Shout the Crowd hoarse twice")},
 			{"drifted", onlyRoad("Always take the way under the bunting")},
 			{"perfects", perfectsInARow(5)},
 			{"time", hard(winWithin(52 * time.Second))},
@@ -145,7 +146,7 @@ var cherryFinale = Area{
 		ID: "notmet", Name: "We Have Not Met", Place: "The Chalk Ring", Color: "#A8D8E8", Spark: "#FFFFFF",
 		Boss: EnemyKind{ID: "auntie_once_again", Name: "Auntie Once", HP: 390, Power: 20, Pause: 450 * time.Millisecond},
 	},
-	After: "firstrow", Stages: 1, Gold: 36, Duel: true, Also: []func() Trick{newKnot, newFirstTime}, Opening: cherryTheOneWithTheEars,
+	After: "firstrow", Stages: 1, Gold: 36, Duel: true, Won: TextVictory, Also: []func() Trick{newKnot, newFirstTime}, Opening: cherryTheOneWithTheEars,
 	Words: []string{
 		"Auntie Once: Good evening. I do not think we have met. Is that a cake over there?",
 		"Tau: Yes. We've got a second chair for them. If they get it, nobody ever has to fight about anything.",
@@ -159,7 +160,7 @@ var cherryFinale = Area{
 		{bossKey, beatNamed("Auntie Once")},
 		{"noheal", winWithHeals(1)},
 		{"perfects", perfectsInARow(4)},
-		{"time", hard(winWithin(29 * time.Second))},
+		{"time", hard(winWithin(27 * time.Second))},
 	},
 }
 
