@@ -297,3 +297,4 @@ def bill_the_number():
 SCENES = dict(bill_gold_envelope='der-umschlag', bill_rolls_out='rollt-hinaus', bill_lullabies='wiegenlieder', bill_head_in_the_basket='kopf-im-brotkorb', bill_nestborough='nestborough', bill_watch_the_gold='auf-das-gold-achten', bill_fourteen_parcels='vierzehn-paeckchen', bill_every_wall='jede-wand', bill_page_two='seite-zwei', bill_the_curtain='der-vorhang', bill_mr_tare='mr-tare', bill_one_ship='ein-schiff',
     bill_we_won='gewonnen', bill_second_claw='die-zweite-kralle', bill_in_the_cabinet='in-der-vitrine', bill_receipt='die-quittung', bill_none_of_it_will_do='nichts-davon-reicht', bill_not_yet='noch-nicht', bill_no_logbook='ohne-logbuch', bill_the_number='die-zahl')
 NAMES = {n: n for n in SCENES}
+ALL = tuple(SCENES)

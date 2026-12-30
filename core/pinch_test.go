@@ -26,7 +26,11 @@ func TestTakingABigMove(t *testing.T) {
 		taken       bool
 	}{{66, 1, false}, {67, 1, true}, {90, 0, false}, {90, 1, true}} {
 		r, p := thief(t, c.full)
-		press(r, c.skill, c.skill == 0)
+		i := c.skill
+		if i > 0 {
+			i = r.Hero.chain("basic_heavy")
+		}
+		press(r, i, i == 0)
 		if got := p.Card != nil; got != c.taken || r.Hero.Deeds.Counts[stolenKey] != map[bool]int{true: 1}[c.taken] {
 			t.Errorf("skill %d at %d %%: taken %t, counted %d", c.skill, c.full, got, r.Hero.Deeds.Counts[stolenKey])
 		}
@@ -35,14 +39,14 @@ func TestTakingABigMove(t *testing.T) {
 
 func TestABigMoveIsTakenOnce(t *testing.T) {
 	r, p := thief(t, 80)
-	press(r, 1, false)
-	press(r, 1, false)
+	press(r, r.Hero.chain("basic_heavy"), false)
+	press(r, r.Hero.chain("basic_heavy"), false)
 	if p.Card != nil || r.Hero.Deeds.Counts[stolenKey] != 1 {
 		t.Errorf("card %v, %d taken: the second hit only plays it", p.Card, r.Hero.Deeds.Counts[stolenKey])
 	}
 	loading(r, 10)
 	loading(r, 80)
-	press(r, 1, false)
+	press(r, r.Hero.chain("basic_heavy"), false)
 	if p.Card == nil || r.Hero.Deeds.Counts[stolenKey] != 2 {
 		t.Error("the next big move can be taken again")
 	}
@@ -60,7 +64,7 @@ func TestInterruptingTakesItToo(t *testing.T) {
 
 func TestTheCardStrikesHarderAndStays(t *testing.T) {
 	r, p := thief(t, 80)
-	press(r, 1, false)
+	press(r, r.Hero.chain("basic_heavy"), false)
 	b := &Bout{Foe: &r.Enemy, Heroes: &r.Hero}
 	hit := Blow{Move: &Move{}, Pressed: true, Damage: 10}
 	if n := p.Weigh(b, hit); n != 10+cardHits {

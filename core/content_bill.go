@@ -34,12 +34,13 @@ const (
 	pinchSeen = "pinch_seen" // opens the page of the guide
 	tagSeen   = "tag_seen"
 
-	textNotNoticed    = "Baron Magpie: Lovely. He has not noticed a thing."
-	textPriceOnIt     = "Riva: He's put a price on that skill. Use it anyway, and you get the energy back."
-	textSuitsMe       = "The Repossessor: It suits me. Many thanks."
-	textAnotherNinety = "Uncle Carat: That scratch adds another ninety."
-	textGotTheChain   = "Emil: We've got the chain, all of us. Hurry up!"
-	textTakeAgain     = "Baron Magpie: Again! Take something else from it!"
+	textNotNoticed      = "Baron Magpie: Lovely. He has not noticed a thing."
+	textPriceOnIt       = "Riva: He's put a price on that skill. Use it anyway, and you get the energy back."
+	textSuitsMe         = "The Repossessor: It suits me. Many thanks."
+	textFreshlyPolished = "Uncle Carat: I am freshly polished. Expensive things slide off me until I am scratched."
+	textAnotherNinety   = "Uncle Carat: That scratch adds another ninety."
+	textGotTheChain     = "Emil: We've got the chain, all of us. Hurry up!"
+	textTakeAgain       = "Baron Magpie: Again! Take something else from it!"
 )
 
 var guidePinch = guideText{"pinch", "The Pinch", "Hit a foe in the gold part of a big move, and your weapon carries a copy of that move."}
@@ -110,7 +111,7 @@ var billAreas = []Area{
 			{"perfects", perfectsInARow(9)},
 			{"healthy", winHealthy(70)},
 		}},
-	{Set: setByID("ledger"), Opening: billEveryWall, After: "drop",
+	{Set: setByID("ledger"), Opening: billEveryWall, After: "drop", Trick: newPriceTags,
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Paid Side", "Unpaid Side"}, Line: "Baron Magpie: That street is cheaper. This one charges for looking."},
 		Supplies: 9, Stages: 10, Gold: 55, Guests: []EnemyKind{ledgerGun, ledgerStack, ledgerClip}, Words: []string{
 			"Uncle Carat: That is far enough. Nobody sees her without paying at the gate.",
@@ -133,7 +134,7 @@ var billFinale = Area{
 		ID: "appraisal", Name: "The Appraisal", Place: "The Scale", Color: "#D8A848", Spark: "#FFFFFF",
 		Boss: EnemyKind{ID: "grab_arm", Name: "The Long Arm", HP: 350, Power: 22, Pause: 450 * time.Millisecond},
 	},
-	After: "ledger", Stages: 1, Gold: 24, Duel: true,
+	After: "ledger", Stages: 1, Gold: 24, Duel: true, Also: []func() Trick{newPriceTags},
 	Words: []string{
 		"A voice: Lift it, please.",
 		"Tau: That's our home. You can't take it for something he ate when he was three.",
@@ -180,7 +181,7 @@ var billTale = Tale{
 	{"quick_fingers", "Baron Magpie", "Take six moves for me, my friend. Say sorry quietly while you do it.", countUp(stolenKey, 6, "drop", "Steal 6 moves", "moves"), Reward{Gold: 780, Supplies: 6},
 		[]string{"Baron Magpie: The gate to Ledger Lane only opens for people with quick fingers. Mine shake today."},
 		[]string{"Baron Magpie: Six, and nobody noticed. I have never been so proud of a person who says please."}},
-	{"forks_back", "Helmet Maker", "Could you get my forks back? It rained cutlery, and that lot picked it all up.", beatFoes(20, "drop"), Reward{Gold: 780, Supplies: 6},
+	{"forks_back", "Helmet Maker", "Could you get my forks back? That lot picked up everything that fell.", beatFoes(20, "drop"), Reward{Gold: 780, Supplies: 6},
 		[]string{"Helmet Maker: I hammer helmets out of forks. If you knock those people over, the forks fall out."},
 		[]string{"Helmet Maker: That's sixty forks. Now it can rain soup, for all I care."}},
 	{"use_what_we_charge", "Fine Print", "Please use what we charge you for.", countUp(taggedKey, 8, "ledger", "Hit with 8 tagged skills", "tags"), Reward{Gold: 800, Supplies: 6},
@@ -352,8 +353,8 @@ var (
 var billAct = Act{
 	World: billWorld,
 	Gems: []Gem{
-		{Set: setByID("drop"), Stone: "Heliodor", Talk: "It's as yellow as the last sun on a roof. I only sell it in the afternoon.", Text: "%d damage", Effect: Effect{Do: doDamage, Amount: 3}},
-		{Set: setByID("ledger"), Stone: "Bronzite", Talk: "It shines like an old door handle, and it's been touched about as often.", Text: "%d Shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 2, To: bySelf}},
+		{Set: setByID("drop"), Stone: "Heliodor", Talk: "It's as yellow as the last sun on a roof.", Text: "%d damage", Effect: Effect{Do: doDamage, Amount: 3}},
+		{Set: setByID("ledger"), Stone: "Bronzite", Talk: "It shines like an old door handle.", Text: "%d Shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 2, To: bySelf}},
 	},
 	Tins: map[string]string{
 		"drop":   "Baron Magpie: Half a sandwich. That is two coins. No, with the note it is three.",
@@ -362,9 +363,9 @@ var billAct = Act{
 	Rare:   []string{"drop_piano", "ledger_handprint"},
 	Nights: billNights,
 	Bosses: map[string]Master{
-		"drop":      {Moves: repossessorSkills},
-		"ledger":    {Moves: uncleCaratSkills},
-		"appraisal": {Moves: armSkills},
+		"drop":      {Moves: repossessorSkills, Trick: newRepossessor},
+		"ledger":    {Moves: uncleCaratSkills, Trick: newUncleCarat},
+		"appraisal": {Moves: armSkills, Trick: newLongArm},
 	},
 	Finds:  billFinds,
 	Visits: billVisits,

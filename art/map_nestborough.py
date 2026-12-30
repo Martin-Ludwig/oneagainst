@@ -68,6 +68,19 @@ def nest_(k=1., m='n gold'):
     c = canvas(int(30 * k) + 6, int(26 * k) + 8, 10); c.hull((0, 4 * k, 0), drum(4 * k, 6 * k, 16, 9.4 * k), 'n nest'); c.hull((0, 8 * k, 0), drum(1 * k, 9.8 * k, 16), 'n nest'); [c.tube([(x * k, 7 * k, 0), (x * k * 1.2, h * k, 0)], [w * k], q) for x, h, w, q in ((-5, 14, 1.1, 'n silv'), (0, 17, 1.6, m), (5, 13, 1.2, 'n gold'))]; return cut(c)
 
 
+AXLE = (68, 148)                                                               # above the roof of the helmet stand
+FINDS = {}                                                                     # the bucket of spoons and the page are painted on the map
+
+
+def wheel(turn):
+    """A little wheel of spoons that turns on the helmet stand."""
+    c = Canvas(28, 28, 14, 14, yaw=12, pitch=6)
+    for i in range(4):
+        q = np.radians(turn) + i * np.pi / 2; d = np.array([np.cos(q), np.sin(q), 0])
+        c.tube([(0, 0, 0), d * 6], [.5], 'n silv'); c.blob(d * 6.6, (2, 2, .8), 'n silv')
+    c.blob((0, 0, 1), 1.5, 'n gold'); return c.finish(MATS, front=1)[0]
+
+
 def paint(open_way=True, step=1):
     yy, xx = np.mgrid[0:LAND, 0:W].astype(float); s = Map(); n, fine, broad = (noise(LAND, W, *q) for q in ((40, 4, 61), (6, 2, 9), (90, 3, 27))); pick = lambda pal, v: np.array([rgb(c) for c in pal], float)[np.clip(np.asarray(v).astype(int), 0, len(pal) - 1)] / 255
     s.a[:] = pick(('f4d48c', 'f8dc98', 'fae4a8', 'fcecbc'), .4 + 3 * (1 - yy / 150) + 1.2 * (broad - .5))                                                 # the light in which the tree stands
