@@ -7818,7 +7818,7 @@
    "boss": {
     "id": "the_plug",
     "name": "The Plug",
-    "hp": 400,
+    "hp": 420,
     "power": 16,
     "pauseMs": 450,
     "skills": [
