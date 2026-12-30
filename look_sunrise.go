@@ -370,6 +370,10 @@ func init() {
 			"sootking_smudge": "basic_jab", "sootking_lights_out": "flue_cough",
 			"countess_crank_handle": "basic_jab", "countess_curtsy": "basic_guard",
 		},
+		onMap: map[string]func(*hud, *core.Profile){"stove": func(h *hud, p *core.Profile) {
+			h.streetLight(p)
+			h.spoonBoats(p)
+		}},
 		steps: []mapStep{
 			{"oldsun", "from_his_scarf", "map_oldsun_3"}, {"oldsun", "six_o_clock", "map_oldsun_3_lit"},
 			{"stove", "six_o_clock", "map_stove_5_lit"},
@@ -379,4 +383,16 @@ func init() {
 			{"stove", "six_o_clock", "stove_lit"},
 		},
 	}.join()
+}
+
+// spoonBoats lie in the harbour, one for every spoon that was laid out behind the stove.
+func (h *hud) spoonBoats(p *core.Profile) {
+	dark, silver := rl.Color{R: 28, G: 24, B: 44, A: 255}, rl.Color{R: 220, G: 230, B: 246, A: 255}
+	for i := range min(p.Counts[core.SpoonsKey], 3) {
+		x, y := float32(246+34*i), float32(368+4*(i%2))
+		box(x-2, y-2, 30, 10, dark)
+		box(x, y, 26, 6, silver)
+		box(x+10, y-20, 4, 20, dark)
+		box(x+14, y-18, 10, 12, []rl.Color{{R: 52, G: 160, B: 160, A: 255}, {R: 232, G: 160, B: 48, A: 255}, {R: 140, G: 88, B: 176, A: 255}}[i])
+	}
 }

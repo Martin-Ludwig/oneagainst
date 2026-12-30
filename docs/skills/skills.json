@@ -8401,7 +8401,7 @@
      "id": "match_guard",
      "name": "Match Guard",
      "hp": 120,
-     "power": 10,
+     "power": 12,
      "pauseMs": 650,
      "skills": [
       "basic_blade",
@@ -8419,8 +8419,8 @@
    "boss": {
     "id": "captain_flint",
     "name": "Captain Flint",
-    "hp": 400,
-    "power": 17,
+    "hp": 420,
+    "power": 19,
     "pauseMs": 450,
     "skills": [
      "basic_jab",
@@ -8460,7 +8460,7 @@
      "id": "soot_mite",
      "name": "Soot Mite",
      "hp": 110,
-     "power": 10,
+     "power": 12,
      "pauseMs": 500,
      "skills": [
       "basic_jab",
@@ -8478,8 +8478,8 @@
    "boss": {
     "id": "soot_king",
     "name": "The Soot King",
-    "hp": 400,
-    "power": 17,
+    "hp": 420,
+    "power": 19,
     "pauseMs": 500,
     "skills": [
      "basic_jab",

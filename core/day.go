@@ -71,7 +71,7 @@ func (p *Profile) evening() Slide {
 	case picture != "":
 	case e.Averse:
 		picture = quarrel.Key
-	case w == &Worlds[0] && p.Duo():
+	case w == &Worlds[0] && p.Duo(), p.has(doorOpens) && w.ID == "oldsun" && e.among():
 		picture = "together"
 	default:
 		picture = w.Table
@@ -79,7 +79,7 @@ func (p *Profile) evening() Slide {
 			picture = p.byTheStove()
 		}
 	}
-	return Slide{Key: picture, Lines: e.Lines}
+	return p.atTheSmallDoor(Slide{Key: picture, Lines: e.Lines})
 }
 
 // lineOf picks the first line that fits and that nobody has heard, those of the world

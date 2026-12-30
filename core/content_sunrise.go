@@ -75,12 +75,12 @@ var countessSkills = []*Skill{
 
 // Those who were here before as well, each as strong as it fits the place.
 var (
-	ovenPepper  = kindOf("sootport", "pepper_guard").strong(10)
-	ovenWick    = kindOf("fire", "wick").strong(10)
-	ovenToast   = kindOf("fire", "toast").strong(10)
-	flueOwl     = kindOf("shadow", "soot_owl").strong(10)
-	flueGuard   = kindOf("ovendoor", "match_guard").strong(10)
-	flueBellows = kindOf("fire", "bellows").strong(10)
+	ovenPepper  = kindOf("sootport", "pepper_guard").strong(12)
+	ovenWick    = kindOf("fire", "wick").strong(12)
+	ovenToast   = kindOf("fire", "toast").strong(12)
+	flueOwl     = kindOf("shadow", "soot_owl").strong(12)
+	flueGuard   = kindOf("ovendoor", "match_guard").strong(12)
+	flueBellows = kindOf("fire", "bellows").strong(12)
 )
 
 var sunriseAreas = []Area{
@@ -120,7 +120,7 @@ var sunriseAreas = []Area{
 var sunriseFinale = Area{
 	Set: &Set{
 		ID: "hob", Name: "The Old Sun", Place: "The Stove Top", Color: "#F0D070", Spark: "#FFFFFF",
-		Boss: EnemyKind{ID: "countess_crumb", Name: "Countess Crumb", HP: 370, Power: 19, Pause: 450 * time.Millisecond},
+		Boss: EnemyKind{ID: "countess_crumb", Name: "Countess Crumb", HP: 350, Power: 14, Pause: 450 * time.Millisecond},
 	},
 	After: "flue", Stages: 1, Gold: 32, Duel: true, Also: []func() Trick{newKnot}, Opening: sunriseGoesIn,
 	Words: []string{
@@ -134,7 +134,7 @@ var sunriseFinale = Area{
 		{bossKey, beatNamed("Countess Crumb")},
 		{"noheal", winWithHeals(1)},
 		{"perfects", perfectsInARow(4)},
-		{"time", hard(winWithin(28 * time.Second))},
+		{"time", hard(winWithin(30 * time.Second))},
 	},
 }
 
@@ -224,7 +224,7 @@ var sunriseVisits = []Scene{
 }
 
 var (
-	sunriseArrival = Scene{Key: "saturday_night", Slides: []Slide{
+	sunriseArrival = Scene{Key: "saturday_night", Gives: "ovendoor_berries", Slides: []Slide{
 		{Key: "sunrise_not_for_strangers", Lines: []string{
 			"Speck: She's got the crank up there, on top of the stove. If the stove's warm by sunrise, they won't lift it.",
 			"Old Small: That's a long way up. Nobody here climbs that for two strangers.",
@@ -341,7 +341,7 @@ var sunriseAct = Act{
 		"ovendoor": "Captain Flint: My little ones like the crust best. May I take it to them?",
 		"flue":     "The Soot King: May I hold the bread with a napkin? I would like to leave it white.",
 	},
-	Rare:   []string{"ovendoor_berries", "flue_echo"},
+	Rare:   []string{"flue_echo"},
 	Nights: sunriseNights,
 	Bosses: map[string]Master{
 		"ovendoor": {Moves: flintSkills, Trick: newFlint},
