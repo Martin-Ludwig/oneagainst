@@ -30,6 +30,7 @@ type bot struct {
 	drifts  bool              // takes the drifted roads
 	behind  bool              // comes in through the back door
 
+	dish    *Dish         // eaten before the run
 	level   string        // the difficulty, Easy if empty
 	parries int           // percent of the heavy moves that it tries to parry
 	lazy    bool          // presses what is ready and never looks at the foe
@@ -399,6 +400,13 @@ func (b *bot) run(a Area, l Loadout, seed uint64, each ...func(r *Run)) *Run {
 		g.Profile.Seen = append(g.Profile.Seen, ending.Key, sparkSeen)
 	}
 	g.Profile.Nights = map[string]int{a.ID: int(seed)} // whoever comes back sees all of them
+	if b.dish != nil {
+		g.Profile.Seen = append(g.Profile.Seen, platesKey)
+		g.Profile.Dish, g.Profile.Cooked = b.dish.Key, true
+		for _, d := range dishes {
+			g.Profile.Dishes = append(g.Profile.Dishes, d.Key)
+		}
+	}
 	if b.behind {
 		g.startBehind(a)
 	} else {

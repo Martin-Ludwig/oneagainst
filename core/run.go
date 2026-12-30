@@ -27,6 +27,7 @@ type Run struct {
 	Outcome Outcome
 	Paused  bool   // time stands still until the player goes on
 	Tip     Advice // after a defeat
+	meal    *Meal  // that the heroes have eaten before, nil without one
 
 	// Only for display.
 	Intro   time.Duration // time left to introduce the enemy
@@ -145,6 +146,7 @@ func (g *Game) startRun(a Area) {
 		p.Seen = append(p.Seen, bumpKey)
 		g.save()
 	}
+	r.eat()
 	r.open()
 }
 
@@ -224,6 +226,9 @@ func (r *Run) nextStage() {
 	if r.game.Profile.AtOnce() && (!r.whole || r.Stage == 1) {
 		r.Hero.Energy = addEnergy(r.Hero.Energy, onceEnergy)
 	}
+	if r.meal.is(Sour) {
+		r.Hero.Energy = addEnergy(r.Hero.Energy, r.meal.Good)
+	}
 	r.passOn(&last)
 	r.Intro, r.Moment = introShown, Moment{}
 	r.speak()
@@ -260,6 +265,9 @@ func (r *Run) meet() {
 		}
 		if p := &r.game.Profile; p.AtOnce() {
 			r.place = append(r.place, newAtOnce(p))
+		}
+		if r.meal != nil {
+			r.place = append(r.place, r.meal)
 		}
 	}
 	r.Enemy.Tricks = append(r.Enemy.Tricks, r.place...)
@@ -752,6 +760,7 @@ func (r *Run) cleared() {
 	if r.Behind {
 		r.through()
 	}
+	r.digested()
 	r.Gold, r.XP = r.gold, xp
 }
 
