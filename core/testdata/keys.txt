@@ -190,6 +190,7 @@ area parcel
 area pass
 area pattern
 area picnic
+area pier
 area plot
 area porch
 area post
@@ -538,6 +539,11 @@ challenge picnic/drifted
 challenge picnic/healthy
 challenge picnic/heavy
 challenge picnic/perfects
+challenge pier/boss
+challenge pier/drifted
+challenge pier/inside
+challenge pier/noheal
+challenge pier/perfects
 challenge plot/boss
 challenge plot/drifted
 challenge plot/healthy
@@ -690,6 +696,7 @@ find coat_check
 find cooling
 find core
 find costume_tag
+find damp_ticket
 find dance_card
 find deed_left
 find deed_right
@@ -804,6 +811,7 @@ gem parcel
 gem pass
 gem pattern
 gem picnic
+gem pier
 gem plot
 gem porch
 gem post
@@ -837,6 +845,7 @@ quest dinner
 quest door
 quest fence
 quest ferry
+quest fifteen_breezes
 quest flying
 quest footprints
 quest forks_back
@@ -900,6 +909,7 @@ scene a_proper_breakout
 scene a_recipe
 scene about_thursday
 scene after_back_half
+scene after_chalk
 scene after_corrected
 scene after_counting_chairs
 scene after_flat
@@ -949,10 +959,12 @@ scene her_song
 scene high_street
 scene his_name_is_wim
 scene i_weigh_things
+scene it_is_all_back
 scene it_sounds_like_wool
 scene last_word
 scene lovly
 scene lunch
+scene mind_your_step
 scene my_pillow
 scene never_here
 scene no_number
@@ -960,6 +972,7 @@ scene no_trumpet
 scene no_whistle
 scene nobody_was_angry
 scene nobodys_parcels
+scene not_my_money
 scene not_yet
 scene nothing_is_wrong
 scene now_i_am_tired
@@ -1064,6 +1077,7 @@ set parcel
 set pass
 set pattern
 set picnic
+set pier
 set plot
 set porch
 set post
@@ -1369,6 +1383,12 @@ skill picnic_jar
 skill picnic_line
 skill picnic_sandwich
 skill picnic_throw
+skill pier_chowder
+skill pier_ferry
+skill pier_herring
+skill pier_oar
+skill pier_plank
+skill pier_tuba
 skill plot_beans
 skill plot_fork
 skill plot_robe
@@ -1544,9 +1564,11 @@ spot favours/favourboat
 spot favours/gallery
 spot favours/innercell
 spot favours/lost_tags
+spot favours/mind_the_gap
 spot favours/noticewall
 spot favours/outerdoors
 spot favours/picnic_blanket
+spot favours/pier
 spot favours/warm_chair
 spot green/basic
 spot green/bottle
