@@ -327,7 +327,7 @@ func (m *Map) layout() {
 	m.Buttons = m.Buttons[:0]
 	for i, s := range m.Spots {
 		b := Button{
-			Label: s.Title(),
+			Label: m.game.Profile.Title(s),
 			Area:  Rect{s.At.X - spotSize/2, s.At.Y - spotSize/2, spotSize, spotSize},
 			Do:    func() { m.choose(i) },
 		}

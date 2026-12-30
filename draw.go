@@ -151,7 +151,13 @@ func (h *hud) town(g *core.Game, m *core.Menu, view *scene) {
 		return g.Profile.Has(core.PartByKey(part))
 	}
 	view.pair.both = g.Profile.Together()
-	view.drawMenu(1, func() { drawShip(h.vessel, 300, 286, has, rl.White) })
+	view.drawMenu(1, func() {
+		if g.Profile.Shipless() {
+			h.postBoat(menuBoat, 300, 286, false)
+			return
+		}
+		drawShip(h.vessel, 300, 286, has, rl.White)
+	})
 	h.shade()
 	p := &g.Profile
 	h.aim(p)

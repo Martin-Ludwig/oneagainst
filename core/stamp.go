@@ -92,10 +92,19 @@ func (f *Fighter) Price(m *Move) int {
 	if m.Energy < 0 && slices.ContainsFunc(f.Chains, func(c Chain) bool { return c.Free && c.Skill == m.Skill }) {
 		return 0
 	}
-	if m.Energy < 0 && f.ruled(PleaseWait) {
-		return m.Energy - waitCosts
+	if m.Energy >= 0 {
+		return m.Energy
 	}
-	return m.Energy
+	price := m.Energy
+	if f.ruled(PleaseWait) {
+		price -= waitCosts
+	}
+	for i := range f.Chains {
+		if c := &f.Chains[i]; c.Extra > 0 && c.Skill == m.Skill {
+			price = min(max(price-c.Extra, -MaxEnergy), price)
+		}
+	}
+	return price
 }
 
 // stamped is the share of its damage that a move keeps under the rules, in percent.

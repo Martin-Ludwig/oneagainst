@@ -1,4 +1,7 @@
 """The pictures of the act "bill". acts.py says what may stand here."""
+import os
+import sys
+
 import numpy as np
 
 
@@ -16,6 +19,31 @@ def FIGURES():
     """The polite man with the hat that he took, and the one who weighs."""
     import mrtare as m, repossessor as r
     return [('repossessor_hat', r.hats(r.frames()), r.draw, r.OX, r.OY, r.H), ('mr_tare', m.frames(), m.draw, m.OX, m.OY, m.H)]
+
+
+HERO = ('nest', 'hat', 'bigbow')
+PARTNER = ('nest', 'sash')
+
+
+def STILLS():
+    """The stills of the act, and the one of the next act that the evenings without a ship need already."""
+    from types import SimpleNamespace
+    import story_bill, story_piggy
+    branch = 'piggy_in_the_gutter'
+    return [story_bill, SimpleNamespace(ALL=(branch,), NAMES={branch: branch}, **{branch: getattr(story_piggy, branch)})]
+
+
+def MAPS():
+    import map_nestborough
+    return dict(nestborough=map_nestborough)
+
+
+def TOWNS():
+    """The helmet stand, as it stands before anything falls on it."""
+    def stand():
+        import story_bill
+        return story_bill.drop_()
+    return dict(helmetstand=stand)
 
 
 def ICONS():
@@ -53,8 +81,8 @@ SHINE = {'heliodor': .5, 'bronzite': .7}
 
 
 def PLANETS():
-    """One tree has grown round the whole ball. nestborough is the look before anything is told, _1 to _5 follow the steps of the map."""
-    return dict(nestborough=nest, **{f'nestborough_{i}': (lambda i=i: nest(i)) for i in range(1, 6)})
+    """One tree has grown round the whole ball."""
+    return dict(nestborough=nest)
 
 
 def nest(step=0):
@@ -77,3 +105,21 @@ def crown():
     import map_nestborough as m
     c = m.canvas(70, 80, 0); c.tube([(0, -4, 0), (1, 14, 0), (-1, 30, 0)], [7, 5, 4], 'n bark'); [c.tube([(0, 20, 0), (x, 30, 0)], [2.6, 1.6], 'n bark') for x in (-15, 16)]
     [c.blob(p, r, 'n leaf') for p, r in (((-17, 34, 0), (13, 9, 10)), ((17, 35, 1), (13, 9, 10)), ((0, 44, -1), (16, 12, 11)), ((-3, 33, 5), (11, 7, 7)))]; [c.blob(p, 1.9, 'n lamp') for p in ((-19, 32, 11), (5, 41, 11), (17, 33, 11), (-4, 48, 11))]; return m.cut(c)
+
+
+def boats():
+    """The boat of the post, which stands where the ship stood: assets/boat_menu.png for the main menu and
+    assets/boat_chart.png for the star chart. Both are the one of the stills. python3 art/act_bill.py paints them."""
+    from PIL import Image
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'concept'))   # the stills stand on its stage.py
+    import story_piggy
+    from raster import hexc
+    story_piggy.pic = lambda s, im, x, y, k: im                                     # the boat alone, not in a still
+    img = np.asarray(story_piggy.postboat(None, 0, 0)[0]); im = Image.fromarray(img); im = im.crop(im.getbbox()); here = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets')
+    im.save(os.path.join(here, 'boat_menu.png'), optimize=True)
+    a = np.array(im.resize((40, round(im.height * 40 / im.width)), Image.LANCZOS)); a[..., 3] = np.where(a[..., 3] > 110, 255, 0); a = np.pad(a, ((1, 1), (1, 1), (0, 0))); m = a[..., 3] > 0
+    a[~m & (np.roll(m, 1, 0) | np.roll(m, -1, 0) | np.roll(m, 1, 1) | np.roll(m, -1, 1))] = (*hexc('181230'), 255)
+    Image.fromarray(a).save(os.path.join(here, 'boat_chart.png'), optimize=True)
+
+
+if __name__ == '__main__': boats()

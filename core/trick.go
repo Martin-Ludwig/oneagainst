@@ -200,7 +200,8 @@ func (b *Bout) Boss() bool { return b.Foe.Boss }
 func (b *Bout) Win() { b.Foe.yields = true }
 
 // Skill is a button of the heroes, 0 is the basic attack. Free makes its next use cost
-// nothing, Rests keeps it from being used until the trick lets go of it.
+// nothing, Rests keeps it from being used until the trick lets go of it, Extra makes it cost
+// more until the trick sets it back.
 func (b *Bout) Skill(i int) *Chain { return &b.Heroes.Chains[i] }
 
 // Keep lets the foe not fall below so many percent of its HP, 0 lets it fall.
@@ -208,6 +209,7 @@ func (b *Bout) Keep(percent int) { b.Foe.floor = b.Foe.MaxHP * percent / 100 }
 
 // EveryTrick is one of each, for a look at all of them.
 func EveryTrick() (all []Trick) {
+	all = append(all, newPinch())
 	for _, a := range Places() {
 		for _, make := range append([]func() Trick{a.Trick, a.Boss.trick}, a.Also...) {
 			if make != nil {

@@ -504,7 +504,7 @@ func (f *Fighter) rest() {
 	f.Bar.Move, f.Bar.Charged, f.held = nil, 0, 0
 	for i := range f.Chains {
 		c := &f.Chains[i]
-		c.Stage, c.left, c.On, c.Free, c.Sure = 0, 0, false, false, false
+		c.Stage, c.left, c.On, c.Free, c.Sure, c.Extra = 0, 0, false, false, false, 0
 	}
 	f.states = [statusCount]state{}
 	f.steady, f.Waiting, f.before = 0, nil, nil

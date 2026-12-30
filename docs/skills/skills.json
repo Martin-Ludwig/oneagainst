@@ -1250,6 +1250,24 @@
    "supplies": 9,
    "newVocabulary": [],
    "why": "Nur Daten."
+  },
+  {
+   "step": 69,
+   "set": "drop",
+   "rank": 0,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Nur Daten."
+  },
+  {
+   "step": 70,
+   "set": "ledger",
+   "rank": 0,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Nur Daten."
   }
  ],
  "sets": [
@@ -6576,6 +6594,136 @@
     ],
     "look": "Ein Spiegelbild im Fenster mit drei Hüten übereinander",
     "trick": "Ein Hut nach dem anderen"
+   }
+  },
+  {
+   "id": "drop",
+   "name": "The Drop",
+   "playstyle": "Was herunterfällt, trifft: Löffel, Eimer, halbe Klaviere.",
+   "palette": [
+    "#F0D070",
+    "#8898B0",
+    "#C87848",
+    "#28283C"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "drop_shower",
+      "cakebridge_wedding"
+     ],
+     "text": "Gebremst trifft die Torte schwerer"
+    }
+   ],
+   "area": {
+    "id": "the_drop",
+    "name": "The Drop",
+    "look": "Der Boden unter einem riesigen Baum, von oben fällt Besteck."
+   },
+   "enemies": [
+    {
+     "id": "price_gun",
+     "name": "Price Gun",
+     "hp": 115,
+     "power": 13,
+     "pauseMs": 500,
+     "skills": [
+      "basic_jab",
+      "basic_heavy"
+     ],
+     "look": "Eine Preispistole auf zwei Beinen, sie wird rot, wenn sie trifft",
+     "trick": "Großer Zug: im goldenen Teil treffen"
+    },
+    {
+     "id": "tin_helmet",
+     "name": "Hard Hat",
+     "hp": 125,
+     "power": 13,
+     "pauseMs": 650,
+     "skills": [
+      "basic_blade",
+      "basic_heavy"
+     ],
+     "look": "Ein Helm aus Gabeln, der immer nach oben schaut",
+     "trick": "Großer Zug: im goldenen Teil treffen"
+    }
+   ],
+   "guests": [
+    "scrapcat",
+    "crate"
+   ],
+   "boss": {
+    "id": "repossessor",
+    "name": "The Repossessor",
+    "hp": 300,
+    "power": 22,
+    "pauseMs": 450,
+    "skills": [
+     "basic_jab",
+     "basic_heavy",
+     "basic_kick"
+    ],
+    "look": "Ein sehr höflicher Mann in Grau mit einem großen Sack",
+    "trick": "Ausgeben, was er haben will"
+   }
+  },
+  {
+   "id": "ledger",
+   "name": "Ledger",
+   "playstyle": "Fein und teuer: weiße Handschuhe, Zinsen, ein Handabdruck.",
+   "palette": [
+    "#E8E4D8",
+    "#A8D8E8",
+    "#B89048",
+    "#2C2C40"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "ledger_tab",
+      "drop_piano"
+     ],
+     "text": "Gebremst trifft das Klavier schwerer"
+    }
+   ],
+   "area": {
+    "id": "ledger_lane",
+    "name": "Ledger Lane",
+    "look": "Eine enge Straße, alle Wände sind voller Zahlen."
+   },
+   "enemies": [
+    {
+     "id": "fine_print",
+     "name": "Fine Print",
+     "hp": 110,
+     "power": 16,
+     "pauseMs": 500,
+     "skills": [
+      "basic_jab",
+      "basic_kick"
+     ],
+     "look": "Ein winziger Zettel mit sehr viel Text",
+     "trick": "Schnell: immer weiter angreifen"
+    }
+   ],
+   "guests": [
+    "price_gun",
+    "paper_stack",
+    "clip"
+   ],
+   "boss": {
+    "id": "uncle_carat",
+    "name": "Uncle Carat",
+    "hp": 340,
+    "power": 34,
+    "pauseMs": 450,
+    "skills": [
+     "basic_jab",
+     "basic_heavy",
+     "basic_kick"
+    ],
+    "look": "Ein kleiner dicker Vogel, der wie ein Edelstein glänzt",
+    "trick": "Stumpf schlagen, dann zählt alles mehr"
    }
   }
  ],
@@ -24134,6 +24282,466 @@
      },
      "impact": "Eine Trompete, und diesmal darf sie laut sein.",
      "icon": "A golden trumpet with bright sound."
+    }
+   ]
+  },
+  {
+   "id": "drop_crowbar",
+   "set": "drop",
+   "name": "Crowbar",
+   "slot": "auto",
+   "text": "Pries for 6, then hits for 16.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Crowbar",
+     "chargeMs": 500,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 6
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein Brecheisen hebelt an.",
+     "icon": "A small crowbar."
+    },
+    {
+     "name": "It Gives",
+     "chargeMs": 900,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 16
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Etwas gibt nach, Splitter fliegen.",
+     "icon": "A crowbar and flying splinters."
+    }
+   ]
+  },
+  {
+   "id": "drop_shower",
+   "set": "drop",
+   "name": "Spoon Shower",
+   "slot": "free",
+   "text": "Hit for 14 and slow the foe for 3 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Spoon Shower",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 14
+      },
+      {
+       "do": "apply",
+       "status": "slow",
+       "amount": 3,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 6
+       }
+      ],
+      "text": "A hit does 6 more."
+     },
+     "impact": "Es regnet Löffel auf den Gegner.",
+     "icon": "Falling spoons."
+    }
+   ]
+  },
+  {
+   "id": "drop_bucket",
+   "set": "drop",
+   "name": "Bucket of Tea",
+   "slot": "heal",
+   "text": "Heal 26.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 12,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Bucket of Tea",
+     "chargeMs": 900,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 26
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "gain_energy",
+        "amount": 1
+       }
+      ],
+      "text": "Any other skill gives 1 energy."
+     },
+     "impact": "Ein ganzer Eimer Tee, warm.",
+     "icon": "A tin bucket with steaming tea."
+    }
+   ]
+  },
+  {
+   "id": "drop_piano",
+   "set": "drop",
+   "name": "Half a Piano",
+   "slot": "free",
+   "text": "Hit for 35.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Half a Piano",
+     "chargeMs": 1500,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 35
+      }
+     ],
+     "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "slow",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "A slowed foe takes 8 more."
+     },
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 8,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 8."
+     },
+     "impact": "Ein halbes Klavier fällt aus dem Baum.",
+     "icon": "Half a piano in the air."
+    }
+   ]
+  },
+  {
+   "id": "drop_helmet",
+   "set": "drop",
+   "name": "Fork Helmet",
+   "slot": "free",
+   "text": "Shield 20 and Thorns for 3 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Fork Helmet",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 20,
+       "to": "self"
+      },
+      {
+       "do": "apply",
+       "status": "thorns",
+       "amount": 3,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 5
+       }
+      ],
+      "text": "Any other skill heals 5."
+     },
+     "impact": "Ein Helm aus Gabeln, sehr stachelig.",
+     "icon": "A helmet made of forks."
+    }
+   ]
+  },
+  {
+   "id": "ledger_gloves",
+   "set": "ledger",
+   "name": "White Gloves",
+   "slot": "heal",
+   "text": "Heal 20 and shake off one debuff.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "White Gloves",
+     "chargeMs": 800,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 20
+      },
+      {
+       "do": "cleanse",
+       "amount": 1
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 6,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 6."
+     },
+     "impact": "Zwei weiße Handschuhe glätten alles.",
+     "icon": "A pair of white gloves."
+    }
+   ]
+  },
+  {
+   "id": "ledger_tab",
+   "set": "ledger",
+   "name": "Open Tab",
+   "slot": "free",
+   "text": "Hit for 12, slow the foe for 2 seconds and steal 1 energy.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Open Tab",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 12
+      },
+      {
+       "do": "apply",
+       "status": "slow",
+       "amount": 2,
+       "to": "foe"
+      },
+      {
+       "do": "drain_energy",
+       "amount": 1
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "gain_energy",
+        "amount": 1
+       }
+      ],
+      "text": "Any other skill gives 1 energy."
+     },
+     "impact": "Ein langer Zettel wickelt sich um den Gegner.",
+     "icon": "A long paper bill."
+    }
+   ]
+  },
+  {
+   "id": "ledger_interest",
+   "set": "ledger",
+   "name": "Interest",
+   "slot": "free",
+   "text": "Hit for 13.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Interest",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 13
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 14
+       }
+      ],
+      "text": "A hit does 14 more."
+     },
+     "impact": "Eine Zahl wächst und trifft.",
+     "icon": "A growing number."
+    }
+   ]
+  },
+  {
+   "id": "ledger_handprint",
+   "set": "ledger",
+   "name": "Large Print",
+   "slot": "free",
+   "text": "Hit for 33 and crack the armor.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Large Print",
+     "chargeMs": 1400,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 33
+      },
+      {
+       "do": "apply",
+       "status": "cracked",
+       "amount": 1,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 7
+       }
+      ],
+      "text": "Any other skill heals 7."
+     },
+     "impact": "Ein sehr großer Handabdruck landet auf dem Gegner.",
+     "icon": "One very large white hand print."
+    }
+   ]
+  },
+  {
+   "id": "ledger_nightdress",
+   "set": "ledger",
+   "name": "Night Dress",
+   "slot": "free",
+   "text": "Shield 16 and Haste for 3 seconds.",
+   "passive": null,
+   "lasting": {
+    "trigger": "interval",
+    "seconds": 8,
+    "if": null,
+    "effects": [
+     {
+      "do": "apply",
+      "status": "shield",
+      "amount": 5,
+      "to": "self"
+     }
+    ],
+    "text": "You gain Shield 5 every 8 seconds."
+   },
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Night Dress",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 16,
+       "to": "self"
+      },
+      {
+       "do": "apply",
+       "status": "haste",
+       "amount": 3,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein dunkler Mantel mit Platz für ein Brecheisen.",
+     "icon": "A dark evening coat."
     }
    ]
   }
