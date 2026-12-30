@@ -286,6 +286,7 @@ def one(n, keep=True):
 
 
 if __name__ == '__main__':
+    if len(sys.argv) < 2: sys.exit('which ones? "all" paints every picture anew and changes those of other acts')
     import acts, story_after, story_august, story_bay, story_case, story_dusk, story_evenfield, story_guffaw, story_home, story_low, story_passage, story_picnic, story_post, story_refund, story_rounds, story_shelf, story_verdict, story_view, story_yesterday
     with ProcessPoolExecutor(4) as ex:
-        for n, kb in ex.map(one, sys.argv[1:] or ALL + story_dusk.ALL + story_low.ALL + story_home.ALL + story_case.ALL + story_verdict.ALL + story_refund.ALL + story_august.ALL + story_rounds.ALL + story_bay.ALL + story_picnic.ALL + story_guffaw.ALL + story_view.ALL + story_post.ALL + story_yesterday.ALL + story_shelf.ALL + story_evenfield.ALL + story_passage.ALL + story_after.ALL + tuple(n for m in acts.all_of("STILLS") for n in m.ALL)): print(n, kb, 'KB')
+        for n, kb in ex.map(one, (sys.argv[1:] if sys.argv[1] != 'all' else None) or ALL + story_dusk.ALL + story_low.ALL + story_home.ALL + story_case.ALL + story_verdict.ALL + story_refund.ALL + story_august.ALL + story_rounds.ALL + story_bay.ALL + story_picnic.ALL + story_guffaw.ALL + story_view.ALL + story_post.ALL + story_yesterday.ALL + story_shelf.ALL + story_evenfield.ALL + story_passage.ALL + story_after.ALL + tuple(n for m in acts.all_of("STILLS") for n in m.ALL)): print(n, kb, 'KB')

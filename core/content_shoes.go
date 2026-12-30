@@ -7,9 +7,9 @@ import "time"
 
 const (
 	candleBurns = 1  // percent of her HP for every move of hers
-	candleWarm  = 10 // percent harder, below two thirds
-	candleHot   = 20 // percent harder, below a third
-	candleLow   = 9  // percent that she may burn, for the challenge
+	CandleWarm  = 10 // percent harder, below two thirds
+	CandleHot   = 20 // percent harder, below a third
+	CandleLow   = 9  // percent that she may burn, for the challenge
 
 	lowKey = "candle_not_burnt"
 

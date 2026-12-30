@@ -144,7 +144,7 @@ func (*TideTable) force(b *Bout, m *Move) int {
 }
 
 func (t *TideTable) Feel(b *Bout, m Blow) {
-	if t.Crossed > 0 || !m.Pressed { // there is nothing to cross out while it writes
+	if t.Crossed > 0 || !m.Pressed || !b.Foe.Alive() { // there is nothing to cross out while it writes, or once it has lost
 		return
 	}
 	third := false
