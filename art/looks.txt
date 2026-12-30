@@ -52,3 +52,6 @@ rabbit_big               the cards that the rabbit deals fly past its own eyes
 # act 43
 sink_come_in             the two look at the door of the lighthouse
 sink_washing_up          the two in the spoon look up at the water that falls
+
+# act 46
+sock_she_walks_ahead     Riva walks ahead of Tau on purpose, her eyes are on the way
