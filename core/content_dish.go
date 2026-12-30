@@ -13,23 +13,23 @@ const (
 	textClearPlate    = "Clear plate"
 	textEmilHasAnIdea = "Emil has an idea."
 
-	textSweet  = "Heal %d%% more, load %d%% slower"
-	textSalty  = "Foes hit for %d less, heal %d%% less"
-	textBitter = "Big moves hit %d%% harder, basic attacks %d%% weaker"
-	textHot    = "Everybody loads %d%% faster"
+	textSweet   = "Heal %d%% more, load %d%% slower"
+	textSalty   = "Foes hit for %d less, heal %d%% less"
+	textBitter  = "Big moves hit %d%% harder, basic attacks %d%% weaker"
+	textHot     = "Everybody loads %d%% faster"
 	textHotDish = "You load %d%% faster, foes %d%%"
-	textSour   = "Start with %d more energy and %d%% less HP"
+	textSour    = "Start with %d more energy and %d%% less HP"
 )
 
 var guideDish = guideText{"dish", "Dish of the Day", "Eat one meal before a run. Each of the five tastes has a good side and a bad side."}
 
 // tastes are what every taste does, with a single dish of it.
 var tastes = map[Taste]tasteRule{
-	Sweet:  {Good: 20, Bad: 5, Text: textSweet},   // percent
-	Salty:  {Good: 1, Bad: 25, Text: textSalty},   // HP of every hit, percent
-	Bitter: {Good: 20, Bad: 10, Text: textBitter}, // percent
+	Sweet:  {Good: 20, Bad: 5, Text: textSweet},    // percent
+	Salty:  {Good: 1, Bad: 25, Text: textSalty},    // HP of every hit, percent
+	Bitter: {Good: 20, Bad: 10, Text: textBitter},  // percent
 	Hot:    {Good: 10, Bad: 10, Text: textHotDish}, // percent
-	Sour:   {Good: 2, Bad: 8, Text: textSour},     // energy, percent
+	Sour:   {Good: 2, Bad: 8, Text: textSour},      // energy, percent
 }
 
 // dishes are all there will be. One whose area is not in the game does not exist yet.
