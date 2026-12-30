@@ -12,9 +12,20 @@ def BOSSES():
     return [hourcandle]
 
 
+class Flat:
+    """The figures of shoebits.py have no light and no points to hold, build.py wants both."""
+
+    def __init__(self, name): self.name = name
+
+    def __call__(self, p):
+        import shoebits
+        a = getattr(shoebits, self.name)(p)[0]
+        return a, np.zeros_like(a), dict(hilt=(0, 0), tip=(0, 0), off=(0, 0))
+
+
 def FIGURES():
     import shoebits
-    return [(n, F, f, ox, oy, h) for n, f, F, w, h, ox, oy in shoebits.ALL]
+    return [(n, F, Flat(f.__name__), ox, oy, h) for n, f, F, w, h, ox, oy in shoebits.ALL]
 
 
 def ICONS():
