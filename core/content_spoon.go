@@ -177,7 +177,7 @@ var spoonFinale = Area{
 		{bossKey, beatBoss("The Wheel")},
 		{"noheal", winWithHeals(1)},
 		{"perfects", perfectsInARow(4)},
-		{"time", hard(winWithin(26 * time.Second))},
+		{"time", hard(winWithin(27 * time.Second))},
 	},
 }
 
