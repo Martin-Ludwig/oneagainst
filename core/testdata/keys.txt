@@ -4,6 +4,12 @@ achievement august/master
 achievement august/narrow
 achievement august/perfects
 achievement august/skills
+achievement backstage/challenges
+achievement backstage/foes
+achievement backstage/master
+achievement backstage/narrow
+achievement backstage/perfects
+achievement backstage/skills
 achievement bay/challenges
 achievement bay/foes
 achievement bay/master
@@ -139,6 +145,7 @@ achievement yesterday/skills
 area alley
 area appraisal
 area avenue
+area backmeadow
 area bakery
 area baking
 area bands
@@ -180,6 +187,7 @@ area furnace
 area gallery
 area gangway
 area gate
+area goodevening
 area halfopen
 area hall
 area hedge
@@ -203,6 +211,7 @@ area longreceipt
 area mail
 area match
 area mesmer
+area millworks
 area neon
 area noon
 area noses
@@ -267,6 +276,11 @@ challenge avenue/drifted
 challenge avenue/healthy
 challenge avenue/perfects
 challenge avenue/refuse
+challenge backmeadow/boss
+challenge backmeadow/drifted
+challenge backmeadow/noheal
+challenge backmeadow/perfects
+challenge backmeadow/undone
 challenge bakery/boss
 challenge bakery/noheal
 challenge bakery/perfects
@@ -466,6 +480,10 @@ challenge gate/boss
 challenge gate/no_thanks
 challenge gate/noheal
 challenge gate/time
+challenge goodevening/boss
+challenge goodevening/noheal
+challenge goodevening/perfects
+challenge goodevening/time
 challenge halfopen/boss
 challenge halfopen/noheal
 challenge halfopen/perfects
@@ -577,6 +595,11 @@ challenge mesmer/burn
 challenge mesmer/healthy
 challenge mesmer/noheal
 challenge mesmer/time
+challenge millworks/boss
+challenge millworks/crash
+challenge millworks/drifted
+challenge millworks/noheal
+challenge millworks/perfects
 challenge neon/boss
 challenge neon/counter
 challenge neon/cracked
@@ -834,6 +857,7 @@ choice what_we_bid/a tuesday
 choice what_we_bid/half a sandwich
 choice what_we_bid/my seat
 find antenna
+find back_of_the_sun
 find barons_page
 find bay_leaf
 find bay_leaf_on_velvet
@@ -919,6 +943,7 @@ find the_last_match
 find the_last_metres
 find thimble_vest
 find third_hut
+find tiny_feather
 find tiny_sail
 find toothpick
 find torch
@@ -929,6 +954,7 @@ find wallpaper
 find window_seat
 gem alley
 gem avenue
+gem backmeadow
 gem bakery
 gem bands
 gem basic
@@ -980,6 +1006,7 @@ gem longreceipt
 gem mail
 gem match
 gem mesmer
+gem millworks
 gem neon
 gem noon
 gem noses
@@ -1027,6 +1054,7 @@ quest ask_the_forks
 quest august_hat
 quest awake
 quest before_the_bell
+quest between_the_cogs
 quest blanket
 quest both_bowls
 quest boxes
@@ -1051,6 +1079,7 @@ quest halfhill
 quest hat_first
 quest hold_beard
 quest in_three
+quest in_through_the_back
 quest keep_a_gap_free
 quest lamp
 quest laughter
@@ -1102,10 +1131,12 @@ quest squeaky_wheels
 quest stay_awake
 quest stretch_a_little
 quest supper_ready
+quest talent_behind_the_scenery
 quest the_sky_is_a_kitchen
 quest thieves
 quest tidy_garden
 quest tie_up_politely
+quest too_shy_to_ring
 quest towel
 quest toys_off_the_bed
 quest turn_my_spoon
@@ -1116,6 +1147,7 @@ quest wave_for_me
 quest wear_my_titles
 quest wet_porch
 quest what_they_think
+quest where_the_tree_goes
 quest win_quietly
 quest win_the_hat
 quest win_us_a_ship
@@ -1135,6 +1167,7 @@ scene after_counted_that_hill
 scene after_counting_chairs
 scene after_flat
 scene after_forty_years
+scene after_fourteen_more
 scene after_gold_edge
 scene after_it_asks_for_a_reason
 scene after_key_in_the_sky
@@ -1186,6 +1219,7 @@ scene first_hut_seen
 scene first_row
 scene first_slice
 scene fourteen_presents
+scene from_behind
 scene from_his_scarf
 scene from_outside
 scene good_for_something
@@ -1194,6 +1228,7 @@ scene half_open
 scene halt
 scene hand_over_your_ship
 scene handed_in
+scene hard_boiled
 scene he_is_late
 scene he_walked_on
 scene her_song
@@ -1212,6 +1247,7 @@ scene lot_one
 scene lovly
 scene lunch
 scene mind_your_step
+scene missing_a_minute
 scene my_pillow
 scene never_here
 scene no_number
@@ -1227,10 +1263,12 @@ scene nothing_is_wrong
 scene now_i_am_tired
 scene number_31
 scene one_friend_short
+scene one_little_root
 scene one_name
 scene one_nightmare
 scene one_plan
 scene one_stool
+scene one_thief_found
 scene one_too_many
 scene only_tall
 scene over_the_rug
@@ -1261,6 +1299,7 @@ scene somebodys_favourite
 scene soup_for_two
 scene soup_recipes
 scene still_arguing
+scene still_thursday
 scene sugarloaf
 scene table_first
 scene tea_is_at_four
@@ -1300,6 +1339,7 @@ scene you_may_later
 scene zero
 set alley
 set avenue
+set backmeadow
 set bakery
 set bands
 set basic
@@ -1351,6 +1391,7 @@ set longreceipt
 set mail
 set match
 set mesmer
+set millworks
 set neon
 set noon
 set noses
@@ -1401,6 +1442,11 @@ skill avenue_curtsy
 skill avenue_popper
 skill avenue_toss
 skill avenue_words
+skill backmeadow_cue
+skill backmeadow_rope
+skill backmeadow_sun
+skill backmeadow_tea
+skill backmeadow_tree
 skill bakery_bubbles
 skill bakery_floor
 skill bakery_layers
@@ -1668,6 +1714,11 @@ skill mesmer_fright
 skill mesmer_hush
 skill mesmer_sip
 skill mesmer_whip
+skill millworks_bread
+skill millworks_cog
+skill millworks_flour
+skill millworks_scoop
+skill millworks_turn
 skill neon_drone
 skill neon_emp
 skill neon_glitch
@@ -1891,6 +1942,13 @@ spot august/silver
 spot august/snowbank
 spot august/thaw
 spot august/towels
+spot backstage/backmeadow
+spot backstage/goodevening
+spot backstage/greenroom
+spot backstage/milldoor
+spot backstage/millworks
+spot backstage/spare_cloud
+spot backstage/thursday_pages
 spot bay/beachtowel
 spot bay/paint
 spot bay/paintline
@@ -2152,6 +2210,7 @@ spot yesterday/noon
 spot yesterday/supper
 spot yesterday/timetable
 world august
+world backstage
 world bay
 world case
 world depot
