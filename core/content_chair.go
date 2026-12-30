@@ -7,7 +7,7 @@ import "time"
 
 const (
 	trackWithin = time.Second // after a move of the foe
-	tracksSlow  = 5           // tracks on the Eraser until it slows down
+	TracksSlow  = 5           // tracks on the Eraser until it slows down
 	eraserSlow  = 25          // percent
 	wipesEvery  = 8 * time.Second
 	wipesShows  = time.Second
@@ -20,7 +20,7 @@ const (
 	bobbleEvery = 6 * time.Second
 
 	locksEvery  = 10 * time.Second // the Colonel
-	locksFor    = 6 * time.Second
+	LocksFor    = 6 * time.Second
 	lockShorter = 2 * time.Second // for every costly hit
 	slideNeeds  = 2               // costly hits below two thirds
 	slideHits   = 25
@@ -105,7 +105,7 @@ var (
 )
 
 var chairAreas = []Area{
-	{Set: setByID("whitepage"), Hush: NoNames, Also: []func() Trick{newKnot}, Opening: chairOwnTrack, After: "ringroom", Rank: 43,
+	{Set: setByID("whitepage"), Hush: NoNames, Also: []func() Trick{newKnot, newTracks}, Opening: chairOwnTrack, After: "ringroom", Rank: 43,
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"White", "Deeper White"}, Line: "Lamplighter: It's all white. That way's just a bit deeper."},
 		Supplies: 9, Stages: 10, Gold: 51, Guests: []EnemyKind{whiteLamplighter, whiteHare}, Words: []string{
 			"The Eraser: There was a track here a moment ago. I've made it nice and flat.",
@@ -122,7 +122,7 @@ var chairAreas = []Area{
 			{"perfects", perfectsInARow(9)},
 			{"noheal", winWithHeals(3)},
 		}},
-	{Set: setByID("windows"), Hush: NoNumbers, Also: []func() Trick{newKnot}, Midway: Midway{After: 5, Scene: chairFromOutside}, After: "whitepage",
+	{Set: setByID("windows"), Hush: NoNumbers, Also: []func() Trick{newKnot, newCosts}, Midway: Midway{After: 5, Scene: chairFromOutside}, After: "whitepage",
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Along the Wall", "In the Light"}, Line: "Riva: Along the wall it's dark. In the light they see us."},
 		Supplies: 9, Stages: 10, Gold: 52, Guests: []EnemyKind{windowsPhantom, windowsOwl}, Words: []string{
 			"The Reflection: Good evening, sir, madam. Parcel for you? Or is it the green hat today?",
@@ -144,7 +144,7 @@ var chairAreas = []Area{
 var chairFinale = Area{
 	Set: &Set{
 		ID: "saynothing", Name: "Say Nothing", Place: "The Bench", Color: "#A8C0E8", Spark: "#FFFFFF",
-		Boss: EnemyKind{ID: "colonel_latch", Name: "Colonel Latch", HP: 450, Power: 26, Pause: 450 * time.Millisecond},
+		Boss: EnemyKind{ID: "colonel_latch", Name: "Colonel Latch", HP: 380, Power: 17, Pause: 450 * time.Millisecond},
 	},
 	Also: []func() Trick{newKnot}, After: "windows", Stages: 1, Gold: 22, Duel: true, Opening: chairSayNothing,
 	Words: []string{
@@ -387,9 +387,9 @@ var chairAct = Act{
 	Rare:   []string{"whitepage_out", "windows_trumpet"},
 	Nights: chairNights,
 	Bosses: map[string]Master{
-		"whitepage":  {Moves: eraserSkills},
-		"windows":    {Moves: reflectionSkills},
-		"saynothing": {Moves: latchSkills},
+		"whitepage":  {Moves: eraserSkills, Trick: newEraser},
+		"windows":    {Moves: reflectionSkills, Trick: newReflection},
+		"saynothing": {Moves: latchSkills, Trick: newLatch},
 	},
 	Finds:    chairFinds,
 	Visits:   chairVisits,

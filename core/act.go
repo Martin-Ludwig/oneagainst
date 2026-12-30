@@ -71,6 +71,20 @@ func GuideMark(key string) string {
 	return ""
 }
 
+// ActOf is the place in the story of the act that brings an area or a scene with this key, -1
+// for the acts that are spread over content.go.
+func ActOf(key string) int {
+	return slices.IndexFunc(acts, func(a Act) bool {
+		w := &a.World
+		scenes := append([]Scene{w.Arrival, w.Meeting, w.Ending}, a.Visits...)
+		if a.Sequel != nil {
+			scenes = append(scenes, a.Sequel.Scene, a.Sequel.Home)
+		}
+		return slices.ContainsFunc(append(w.places(), a.Areas...), func(b Area) bool { return b.ID == key }) ||
+			slices.ContainsFunc(scenes, func(s Scene) bool { return s.Key == key })
+	})
+}
+
 // This file comes first, so everything else that begins with the lists finds them complete.
 func init() {
 	for i := range acts {
