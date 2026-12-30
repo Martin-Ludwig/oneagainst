@@ -2,9 +2,22 @@
 
 package main
 
+import "maps"
+
 // atlas holds every frame of every figure. Offsets count sprite pixels from
 // the point between the feet; hilt, tip and off are where light gathers.
-var atlas = map[string]map[string][]frame{
+var atlas = joined(atlas0, atlas1, atlas2, atlas3, atlas4, atlas5, atlas6, atlas7, atlas8)
+
+// joined makes one map of all parts, see parted in art/build.py.
+func joined(parts ...map[string]map[string][]frame) map[string]map[string][]frame {
+	all := map[string]map[string][]frame{}
+	for _, p := range parts {
+		maps.Copy(all, p)
+	}
+	return all
+}
+
+var atlas0 = map[string]map[string][]frame{
 	"hero": {
 		"idle": {
 			{57, 167, 80, 77, -37, -75, -9.2, -17.9, 8.6, -3.8, 41.5, -40.6},
@@ -6732,6 +6745,9 @@ var atlas = map[string]map[string][]frame{
 			{162, 341, 46, 77, -25, -71, -2.5, -0.7, -7, 1, -16.5, -4.2},
 		},
 	},
+}
+
+var atlas1 = map[string]map[string][]frame{
 	"icefisher": {
 		"idle": {
 			{359, 214, 71, 71, -52, -67, -6.9, -21.9, -43.4, -25.5, -23.3, -29},
@@ -12602,6 +12618,9 @@ var atlas = map[string]map[string][]frame{
 			{344, 1009, 97, 97, -37, -91, -28.3, -11.7, -32.8, -11.2, -9.3, -7.7},
 		},
 	},
+}
+
+var atlas2 = map[string]map[string][]frame{
 	"paperplane": {
 		"idle": {
 			{410, 241, 85, 44, -36, -67, -34.9, -32.3, -38.8, -31.6, 47.4, -32.3},
@@ -18641,6 +18660,9 @@ var atlas = map[string]map[string][]frame{
 			{363, 489, 51, 69, -25, -69, -3.5, -67.5, -3.5, -67.5, 6, -67.5},
 		},
 	},
+}
+
+var atlas3 = map[string]map[string][]frame{
 	"bitteralmond": {
 		"idle": {
 			{66, 1, 39, 79, -19, -77, 1.9, -24.4, 1.9, -24.4, -11.8, -27.6},
@@ -24757,6 +24779,9 @@ var atlas = map[string]map[string][]frame{
 			{251, 118, 91, 107, -54, -105, -44.4, -65.6, -44.4, -65.6, 25.3, -26.7},
 		},
 	},
+}
+
+var atlas4 = map[string]map[string][]frame{
 	"houseplant": {
 		"idle": {
 			{197, 369, 97, 117, -48, -116, -42.9, -76.9, -42.9, -76.9, 20.2, -44.7},
@@ -30723,6 +30748,9 @@ var atlas = map[string]map[string][]frame{
 			{1, 1, 72, 122, -40, -120, -34.6, -38.4, 25.9, -99.8, -4.9, -58.6},
 		},
 	},
+}
+
+var atlas5 = map[string]map[string][]frame{
 	"oldmanual": {
 		"idle": {
 			{117, 318, 102, 94, -55, -92, -48.4, -38.4, 40.5, -38.4, -2.9, -57.6},
@@ -37738,6 +37766,9 @@ var atlas = map[string]map[string][]frame{
 			{356, 289, 82, 135, -73, -134, -3.8, -58.9, -3.8, -58.9, -21.1, -107.5},
 		},
 	},
+}
+
+var atlas6 = map[string]map[string][]frame{
 	"thegong": {
 		"idle": {
 			{314, 792, 142, 141, -68, -139, 47.9, -43.2, 47.9, -43.2, -1.4, -60.2},
@@ -46953,6 +46984,9 @@ var atlas = map[string]map[string][]frame{
 			{187, 706, 60, 68, -38, -56, 3.2, -12.4, 3.2, -12.4, 15.5, -15},
 		},
 	},
+}
+
+var atlas7 = map[string]map[string][]frame{
 	"bellows_big": {
 		"idle": {
 			{213, 88, 70, 71, -34, -66, -17.4, -28.9, -31.6, -22.4, -31.6, -22.4},
@@ -50112,6 +50146,9 @@ var atlas = map[string]map[string][]frame{
 			{245, 1, 120, 114, -60, -113, 0, 0, 0, 0, 0, 0},
 		},
 	},
+}
+
+var atlas8 = map[string]map[string][]frame{
 	"drawing": {
 		"idle": {
 			{1, 1, 90, 52, -45, -52, 0, 0, 0, 0, 0, 0},

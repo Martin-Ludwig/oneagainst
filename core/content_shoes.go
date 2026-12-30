@@ -48,7 +48,7 @@ var shoesAreas = []Area{
 			{"low", hard(counted(lowKey, 1, "Win before the Hour Candle burns low"))},
 			{"drifted", onlyRoad("Always take the dancing shoes")},
 			{"perfects", perfectsInARow(5)},
-			{"noheal", winWithHeals(5)},
+			{"noheal", winWithHeals(4)},
 		}},
 }
 

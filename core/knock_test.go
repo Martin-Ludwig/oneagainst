@@ -1,6 +1,7 @@
 package core
 
 import (
+	"slices"
 	"testing"
 	"time"
 )
@@ -82,5 +83,19 @@ func TestLettingSomebodySleepCounts(t *testing.T) {
 		if n := r.game.Profile.Counts[wokeNobodyKey]; n != want {
 			t.Errorf("%d windows: counted %d, want %d", hits, n, want)
 		}
+	}
+}
+
+// Riva takes the knock for the pipe only until she has opened the jar.
+func TestTheKnockIsNoLongerThePipe(t *testing.T) {
+	i := slices.IndexFunc(evenings, func(l lineOfDay) bool { return l.Key == "any_knock" })
+	p := upTo("sleepingship")
+	p.Seen = slices.DeleteFunc(p.Seen, func(key string) bool { return key == knockArrival.Key })
+	if !evenings[i].When(&p) {
+		t.Error("the evening is missing before the jar")
+	}
+	p.Seen = append(p.Seen, knockArrival.Key)
+	if evenings[i].When(&p) {
+		t.Error("she still thinks that it was the pipe")
 	}
 }

@@ -15,6 +15,8 @@ import (
 const (
 	clockX, clockY = 320, 382
 	clockR         = 37 // of the ring
+
+	lowClockY, lowClockR = 441, 22 // below the button of atonce.go
 )
 
 // landedShown is how long the ring around the foe stays after a skill took effect.
@@ -34,14 +36,25 @@ func (h *hud) clock(f, foe *core.Fighter) {
 			refused = max(refused, c.Refused)
 		}
 	}
-	c, waits := f.Chains[0], !f.Strikes()
-	hot := f.Bar.InZone() && !f.Bar.Missed && foe.Alive()
+	c, waits, bar, basic := f.Chains[0], !f.Strikes(), f.Bar, f.Basic()
+	owner, both := laneOf(f, f.ClockOf())
+	if both { // it belongs to the one who lands next
+		waits, bar, basic = !owner.Strikes, owner.Bar, owner.Basic
+		if owner.Strikes {
+			c.Stage = bar.Move.Stage
+		}
+	}
+	hot := bar.InZone() && !bar.Missed && foe.Alive()
+	clockY, clockR, around := float32(clockY), float32(clockR), float32(20)
+	if h.low {
+		clockY, clockR, around = lowClockY, lowClockR, 16
+	}
 	at := rl.Vector2{X: clockX, Y: clockY}
 	if hot {
 		h.shine(clockX, clockY, 6*clockR, 6*clockR, rl.White)
 	}
-	rl.DrawCircleV(at, clockR+20, ink)
-	notches(clockX, clockY, clockR+13, f.Energy)
+	rl.DrawCircleV(at, clockR+around, ink)
+	notches(clockX, clockY, clockR+around-7, f.Energy)
 
 	color, tint := hue(c.Skill.Color), rl.White
 	gate := with(ivory, 0.55)
@@ -50,7 +63,7 @@ func (h *hud) clock(f, foe *core.Fighter) {
 		gate = rl.White
 	case c.Refused > 0: // too early
 		gate = bad
-	case f.Bar.Missed:
+	case bar.Missed:
 		gate = locked
 	}
 	if waits { // a skill has its place in the bar
@@ -58,11 +71,15 @@ func (h *hud) clock(f, foe *core.Fighter) {
 	}
 	d := dial{x: clockX, y: clockY, r: clockR + 2.5}
 	d.arc(d.r, 0, 1, 5, rl.Color{R: 74, G: 58, B: 78, A: 255})
-	d.arc(d.r, float32(max(f.Bar.Threshold(), 0))/100, 1, 5, gate)
-	if !waits {
+	d.arc(d.r, float32(max(bar.Threshold(), 0))/100, 1, 5, gate)
+	if both { // each bar at the foe shows it as well
+		if bar.Move != nil && f.MayParry(foe) {
+			d.arc(d.r, float32(max(bar.Threshold(), 0))/100, 1, 8, gold)
+		}
+	} else if !waits {
 		h.parry(d, f, foe)
 	}
-	d.arc(d.r, 0, f.Basic(), 5, color)
+	d.arc(d.r, 0, basic, 5, color)
 	h.round(c.Skill, c.Stage, clockX+refusal(c.Refused), clockY, 2*(clockR-1), tint)
 	if l := f.Last; l.Move != nil && l.Move.Skill == c.Skill && l.Age < buttonFlash {
 		q := 1 - float32(l.Age)/float32(buttonFlash)
@@ -74,6 +91,9 @@ func (h *hud) clock(f, foe *core.Fighter) {
 		h.key(keyNames[core.KeyA], clockX+clockR*0.85, clockY-clockR*0.85)
 	}
 	x, y, edge := clockX+clockR*0.85+refusal(refused), float32(clockY+clockR), with(ivory, 0.8)
+	if h.low { // or it leaves the screen
+		x, y = x+12, y-6
+	}
 	if refused > 0 {
 		edge = rl.White
 	}
@@ -84,6 +104,9 @@ func (h *hud) clock(f, foe *core.Fighter) {
 		h.text(strconv.Itoa(f.Energy), x, y-10, 3, 0.5, rl.White)
 	} else { // or it hides the crystal
 		h.text(strconv.Itoa(f.Energy), x, y-7, 2, 0.5, rl.White)
+	}
+	if h.low {
+		return
 	}
 	h.pips(c.Skill, c.Stage, clockX, clockY+clockR+31, 1)
 	h.text(core.TextAuto, clockX, clockY+clockR+42, 2, 0.5, ivory)

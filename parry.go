@@ -48,9 +48,14 @@ func (h *hud) difficulty(m *core.Menu, view *scene) {
 // meanwhile.
 func (h *hud) drill() {
 	const top = 332
+	tip := float32(top)
+	if h.low { // the button above the clock is dark as well
+		tip = lowClockY - lowClockR - 16
+		rl.DrawRectangle(clockX-clockR-22, top-6, 2*(clockR+22), int32(tip)-top+6, with(ink, 0.6))
+	}
 	rl.DrawRectangle(0, top-6, clockX-clockR-22, screenHeight-top+6, with(ink, 0.6))
 	rl.DrawRectangle(clockX+clockR+22, top-6, screenWidth-clockX-clockR-22, screenHeight-top+6, with(ink, 0.6))
-	y := float32(top-10) - 8*pulse(1.5)
+	y := tip - 10 - 8*pulse(1.5)
 	down := func(wide, y float32, c rl.Color) {
 		rl.DrawTriangle(rl.Vector2{X: clockX - wide, Y: y - wide}, rl.Vector2{X: clockX, Y: y}, rl.Vector2{X: clockX + wide, Y: y - wide}, c)
 	}

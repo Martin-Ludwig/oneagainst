@@ -9,7 +9,7 @@ module.exports = async ({page, wait, shot}) => {
   for (const [i, name] of all.entries()) {
     if (i % shards !== mine) continue;
     await page.evaluate(n => window.shoot(n), name);
-    await wait(/^scene|^words|^hails/.test(name) ? 2600 : /^map|^chart|^over/.test(name) ? 1500 : 1100);
+    await wait(/^scene|^words|^hails|^atonce/.test(name) ? 2600 : /^map|^chart|^over/.test(name) ? 1500 : 1100);
     await shot(String(i).padStart(3, '0') + '_' + name.replace(/\//g, '_'));
     console.log(name);
   }

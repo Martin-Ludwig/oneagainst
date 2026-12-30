@@ -147,6 +147,7 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 		wide = 232
 	}
 	h.crowded = r.Twist.Shown() && textWidth(r.Twist.Text, 2) > wide
+	h.low = r.AtOnce() != nil
 	h.duel(view, hero, foe, r.Enemy.Overtime, g.Profile.Rank == 1)
 	if r.Hall != nil {
 		h.quiet(r.Hall)
@@ -344,6 +345,8 @@ func (h *hud) duel(view *scene, hero, foe *core.Fighter, overtime int, names boo
 		d := view.dial()
 		if hero.Drift > 0 {
 			h.slack(d, hero)
+		} else if !h.closed && hero.Duet != nil {
+			h.bothBars(d, hero, foe)
 		} else if !h.closed && ringed(hero, foe) {
 			h.ring(d, hero)
 			h.parry(d, hero, foe)
@@ -642,7 +645,12 @@ func (h *hud) ring(d dial, f *core.Fighter) {
 		h.framed(m.Skill, m.Stage, x, y, size, edge, c, rl.White)
 	}
 
-	// An early finish bursts outwards, a move thrown away crumbles.
+	h.ending(d, f, gate)
+}
+
+// ending shows how the last move ended: an early finish bursts outwards, a move thrown away
+// crumbles.
+func (h *hud) ending(d dial, f *core.Fighter, gate float32) {
 	if l := f.Last; l.Move != nil && l.Early && l.Age < 350*time.Millisecond {
 		e := float32(l.Age) / float32(350*time.Millisecond)
 		out := smooth(e)
@@ -913,7 +921,8 @@ func (h *hud) skill(f, foe *core.Fighter, i int, names bool) {
 	x := skillX[place]
 	energy, c := f.Ahead(i)
 	next, now := c.Next(), f.Chains[i]
-	charging := f.Charging(i) && !f.Bar.InZone()
+	bar := barFor(f, i)
+	charging := f.Charging(i) && !bar.InZone()
 	vain := f.InVain(i, foe)
 	can := f.CanPress(i) && !vain
 	color := hue(c.Skill.Color)

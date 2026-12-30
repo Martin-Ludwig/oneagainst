@@ -67,6 +67,7 @@ type hud struct {
 	hero, foe                                           watch
 	crowded                                             bool                    // something long is said above the hero
 	clocked                                             bool                    // the clock of the Jump hangs beside the head of a tall foe
+	low                                                 bool                    // the clock leaves room for the button above it, see atonce.go
 	closed                                              bool                    // the foe is in his house and there is only a bell
 	cups                                                rl.Texture2D            // of the house that falls
 	behindSign                                          rl.Texture2D            // the sign of the second way in, on maps

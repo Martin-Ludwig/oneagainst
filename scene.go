@@ -58,6 +58,7 @@ type scene struct {
 	nap       bool        // the foe sleeps in the middle of it
 	pace      pace
 	hero, foe actor
+	both      together // what each of them does while both act at once
 	pair      pair
 	greeting  core.Shake
 	siege     *core.Siege      // the village behind the wall is attacked, nil most of the time
@@ -452,6 +453,10 @@ func (s *scene) act(a, other *actor, f, foe *core.Fighter, dt float32) {
 		s.landed(a, other, f, foe)
 	}
 	a.last = f.Last
+	last, bar := f.Last, f.Bar
+	if a == &s.hero && s.both.on {
+		last, bar = s.both.of(f, s.pair.ahead)
+	}
 	if f.Interrupted > a.dazed { // the gathered light breaks like glass
 		s.flash, s.shake, s.punch = 1, 7, 0.6
 		for range 26 {
@@ -476,15 +481,15 @@ func (s *scene) act(a, other *actor, f, foe *core.Fighter, dt float32) {
 
 	// It creeps closer while the bar fills, strikes and jumps back.
 	target := float32(0)
-	if m := f.Bar.Move; m != nil && f.Alive() && f.Bar.Progress() > 0.72 && a.jumps(m) && !unseen(f, m) {
-		target = 40 * smooth((f.Bar.Progress()-0.72)/0.28)
+	if m := bar.Move; m != nil && f.Alive() && bar.Progress() > 0.72 && a.jumps(m) && !unseen(f, m) {
+		target = 40 * smooth((bar.Progress()-0.72)/0.28)
 	}
 	hold := 110 * time.Millisecond
-	if f.Last.Move != nil && f.Last.Move.Big {
+	if last.Move != nil && last.Move.Big {
 		hold = 260 * time.Millisecond
 	}
-	if f.Alive() && f.Last.Move != nil && f.Last.Age < hold && a.jumps(f.Last.Move) && !unseen(f, f.Last.Move) {
-		target = max(lungeFar-(other.x-other.adrift)*other.dir, 20) * a.reach(f.Last.Move)
+	if f.Alive() && last.Move != nil && last.Age < hold && a.jumps(last.Move) && !unseen(f, last.Move) {
+		target = max(lungeFar-(other.x-other.adrift)*other.dir, 20) * a.reach(last.Move)
 		a.x = approach(a.x, target*a.dir, 45, dt)
 	} else {
 		if a.adrift = 0; f.Drift > 0 {
@@ -688,6 +693,12 @@ func (s *scene) picture(a *actor, f, foe *core.Fighter) frame {
 	}
 	if f.Drift > 0 {
 		return s.drifting(fig)
+	}
+	if a == &s.hero && s.both.on && f.Interrupted == 0 {
+		last, bar := s.both.of(f, s.pair.ahead)
+		if !foe.Last.Reached() || foe.Last.Age >= last.Age || foe.Last.Age >= shaken(foe.Last) {
+			return a.doing(last, &bar, s.now)
+		}
 	}
 	if anim := fig.anims[s.pose]; a == &s.foe && (s.away || s.firm) && anim != nil {
 		return loop(anim, s.now, 130*time.Millisecond)
