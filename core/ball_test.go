@@ -56,11 +56,11 @@ func tick(r *Run, b *Bout) {
 func TestTheBasicAttackLeavesTheHatAlone(t *testing.T) {
 	for _, boss := range []func() Trick{nil, newWallflower, newHighestBidder} {
 		r, h, b := atTheHat(t, boss)
-		h.Coins = hatTips - 1
+		h.Coins = HatTips - 1
 		press(r, 0, false)
 		press(r, 0, true)
 		tick(r, b)
-		if h.Coins != hatTips-1 || r.Hero.Deeds.Counts[hatKey] != 0 || r.Hero.HP != 9999 {
+		if h.Coins != HatTips-1 || r.Hero.Deeds.Counts[hatKey] != 0 || r.Hero.HP != 9999 {
 			t.Errorf("%+v after the basic attack", h)
 		}
 	}
@@ -215,7 +215,7 @@ func TestTheHatCanBeatTheBoss(t *testing.T) {
 func TestTheWallflowerIsOffended(t *testing.T) {
 	r, h, b := atTheHat(t, newWallflower)
 	w := trickOf[*Wallflower](r)
-	b.Dt = offendedAfter - frame
+	b.Dt = OffendedAfter - frame
 	tick(r, b)
 	if w.Offended {
 		t.Error("too early")
@@ -228,7 +228,7 @@ func TestTheWallflowerIsOffended(t *testing.T) {
 		t.Error("a coin does not turn her round")
 	}
 	h.Coins = 3
-	b.Dt = offendedAfter
+	b.Dt = OffendedAfter
 	tick(r, b)
 	b.Dt = frame
 	foeHits(r, b)

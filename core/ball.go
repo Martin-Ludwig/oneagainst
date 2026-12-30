@@ -19,7 +19,7 @@ func (w *Wallflower) keeps() int { return wallflowerKeeps }
 
 func (w *Wallflower) Pass(b *Bout) bool {
 	w.Quiet += b.Dt
-	w.Offended = w.Quiet >= offendedAfter
+	w.Offended = w.Quiet >= OffendedAfter
 	if b.Halved() {
 		b.Say(textWasntHoping)
 	}
@@ -38,7 +38,7 @@ type HighestBidder struct{ noTrick }
 
 func newHighestBidder() Trick { return &HighestBidder{} }
 
-func (*HighestBidder) throws() int { return bidderThrows }
+func (*HighestBidder) throws() int { return BidderThrows }
 
 func (*HighestBidder) Pass(b *Bout) bool {
 	if b.Halved() {

@@ -8,7 +8,7 @@ import "time"
 // It is the rule of a whole place and stays for a run. Its numbers are in content_ball.go.
 type Hat struct {
 	noTrick
-	Coins   int           // in it now, hatTips-1 make it wobble
+	Coins   int           // in it now, HatTips-1 make it wobble
 	Emptied HatEnd        // how it was emptied the last time
 	Since   time.Duration // since then
 	foeWon  bool          // the foe has had it, so not the next time
@@ -28,7 +28,7 @@ const (
 )
 
 const (
-	hatFullCoins = hatTips - 1 // for fullKey, and it wobbles
+	hatFullCoins = HatTips - 1 // for fullKey, and it wobbles
 	hatWobbles   = "hat_wobbles"
 )
 
@@ -44,7 +44,7 @@ type coinWatcher interface {
 }
 
 // Wobbles reports whether the next coin tips the hat.
-func (h *Hat) Wobbles() bool { return h.Coins == hatTips-1 }
+func (h *Hat) Wobbles() bool { return h.Coins == HatTips-1 }
 
 func (h *Hat) Begin(*Bout) { h.struck, h.foeWon = nil, false }
 
@@ -104,7 +104,7 @@ func (h *Hat) empty(how HatEnd) (coins int) {
 
 // win gives the hat to the heroes. It is empty afterwards, so a move wins it only once.
 func (h *Hat) win(b *Bout) {
-	if h.Coins < hatNeeds {
+	if h.Coins < HatNeeds {
 		return
 	}
 	n := h.empty(HatWon)
@@ -124,7 +124,7 @@ func hurtHeroes(b *Bout, hp int) {
 }
 
 func (h *Hat) tipOnHeroes(b *Bout) {
-	if h.Coins < hatTips {
+	if h.Coins < HatTips {
 		return
 	}
 	h.empty(HatTippedHeroes)
@@ -142,13 +142,13 @@ func (h *Hat) answer(b *Bout, m Blow) {
 			}
 		}
 		h.throw(b, n)
-		if h.Coins >= hatTips {
+		if h.Coins >= HatTips {
 			h.foeWon = false
 			b.Harm(h.empty(HatTippedFoe) * coinHits)
 			return
 		}
 	}
-	if !m.Move.Big || m.Damage <= 0 || h.foeWon || h.Coins < hatNeeds {
+	if !m.Move.Big || m.Damage <= 0 || h.foeWon || h.Coins < HatNeeds {
 		return
 	}
 	h.foeWon = true

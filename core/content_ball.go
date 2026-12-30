@@ -6,8 +6,8 @@ import "time"
 // know their price. The rules are in ball.go.
 
 const (
-	hatNeeds  = 2 // coins, before somebody can win it
-	hatTips   = 5 // with this coin it falls on whoever threw it
+	HatNeeds  = 2 // coins, before somebody can win it
+	HatTips   = 5 // with this coin it falls on whoever threw it
 	coinHits  = 8 // damage to a foe for every coin
 	coinCosts = 1 // HP for a hero for every coin
 	tipCosts  = 5 // HP, when it falls on a hero
@@ -16,9 +16,9 @@ const (
 	buttonsKey  = "buttons_given"
 	buttonsBack = "one_plan" // the scene in which she gives them back
 
-	offendedAfter = 6 * time.Second // the Wallflower
+	OffendedAfter = 6 * time.Second // the Wallflower
 	offendedSpeed = 12              // percent
-	bidderThrows  = 2
+	BidderThrows  = 2
 
 	hatKey  = "hats_won"
 	fullKey = "full_hats_won"
