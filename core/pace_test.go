@@ -173,7 +173,7 @@ func (b *bot) journey(seed uint64, asks, buys bool) journey {
 		}
 		if p.Day.Over() {
 			before := p.Supplies
-			g.nightfall(func() {})
+			g.sleep(func() {}) // whatever happens in the village meanwhile
 			out.nights++
 			out.gifts += p.Supplies - before
 		}
@@ -195,7 +195,7 @@ func (b *bot) journey(seed uint64, asks, buys bool) journey {
 				p.pay(q.Quest())
 			}
 		}
-		for i := range p.Errands {
+		for i := len(p.Errands) - 1; i >= 0; i-- { // what hangs there next is not done
 			if asks && p.Errands[i].Done() {
 				p.collect(i)
 			}

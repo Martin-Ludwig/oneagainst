@@ -231,7 +231,7 @@ func (h *hud) trade(b core.Button, sign string, price int, usual bool) {
 }
 
 // quests is the board with what people ask for. In a town with a host theirs comes first,
-// and then all four rows are lower.
+// and then all five rows are lower.
 func (h *hud) quests(g *core.Game, b *core.QuestBoard, view *scene) {
 	if b.World == nil {
 		h.villageBack(&g.Profile, g.Village(), view, 0.35)
@@ -239,8 +239,8 @@ func (h *hud) quests(g *core.Game, b *core.QuestBoard, view *scene) {
 		h.townBack(b.World.HostTown(), view, 0.35)
 	}
 	h.leave(0.9)
-	h.text(core.TextQuests, 84, 24, 4, 0, ivory)
-	h.explained(g.Profile)
+	h.text(core.TextQuests, 84, 12, 4, 0, ivory)
+	h.fitted(g.Profile.Today(), 84, 48, 2, h.explained(g.Profile)-96, amber)
 	for i := range b.Rows {
 		row, a := &b.Rows[i], b.Buttons[i].Area
 		x, y, w, height := float32(a.X), float32(a.Y), float32(a.W), float32(a.H)
@@ -265,6 +265,9 @@ func (h *hud) request(g *core.Game, e *core.Errand, host bool, x, y, w, height f
 	at := [...]float32{y + 14, y + 40, y + 88} // the lines on the card
 	if tight {
 		at = [...]float32{y + 9, y + 30, y + 64}
+	}
+	if height < 90 {
+		at = [...]float32{y + 5, y + 23, y + 52}
 	}
 	who, room := q.Who+": "+q.Line, titleRoom(q)
 	h.write(who, x+16, at[0], fitting(who, 2, cardWide), 0, 0, quiet)

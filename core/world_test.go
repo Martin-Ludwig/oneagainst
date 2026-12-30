@@ -45,7 +45,7 @@ func TestTheShipFliesToTheNextWorld(t *testing.T) {
 	press(textVisit)
 	press(textContinue)
 	b, ok := g.Screen.(*QuestBoard)
-	if !ok || !b.Rows[0].Host || len(b.Rows) != questsShown+1 {
+	if !ok || !b.Rows[0].Host || len(b.Rows) != questsPerDay+talesShown+1 {
 		t.Fatalf("%T instead of the quests", g.Screen)
 	}
 	g.Update(Input{Back: true}, 0)
