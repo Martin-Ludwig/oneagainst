@@ -1430,6 +1430,15 @@
    "supplies": 9,
    "newVocabulary": [],
    "why": "Nur Daten."
+  },
+  {
+   "step": 89,
+   "set": "rug",
+   "rank": 0,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Nur Daten."
   }
  ],
  "sets": [
@@ -8056,6 +8065,77 @@
     ],
     "look": "Eine Zackenschere im Kleid einer Zofe",
     "trick": "Gekürzte Skills sofort benutzen"
+   }
+  },
+  {
+   "id": "rug",
+   "name": "Rug",
+   "playstyle": "Wolle: fesseln, reiten, sich einrollen.",
+   "palette": [
+    "#B85848",
+    "#E8D0B0",
+    "#A898A0",
+    "#38242C"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "rug_lasso",
+      "drop_piano"
+     ],
+     "text": "Gebremst trifft das Klavier schwerer"
+    }
+   ],
+   "area": {
+    "id": "the_rug",
+    "name": "The Rug",
+    "look": "Eine Steppe aus roter Wolle, so hoch wie ein Kornfeld."
+   },
+   "enemies": [
+    {
+     "id": "dust_bunny",
+     "name": "Dust Bunny",
+     "hp": 110,
+     "power": 11,
+     "pauseMs": 500,
+     "skills": [
+      "basic_jab",
+      "basic_kick"
+     ],
+     "look": "Ein Hase aus Staub, der beim Laufen größer wird",
+     "trick": "Schnell: immer weiter angreifen"
+    },
+    {
+     "id": "loose_thread",
+     "name": "Loose Thread",
+     "hp": 120,
+     "power": 11,
+     "pauseMs": 600,
+     "skills": [
+      "basic_jab",
+      "basic_heavy"
+     ],
+     "look": "Ein endloser Faden mit zwei Augen am Ende",
+     "trick": "Großer Zug: im goldenen Teil treffen"
+    }
+   ],
+   "guests": [
+    "hopper",
+    "dandelion"
+   ],
+   "boss": {
+    "id": "old_fluff",
+    "name": "Old Fluff",
+    "hp": 400,
+    "power": 19,
+    "pauseMs": 450,
+    "skills": [
+     "basic_jab",
+     "basic_heavy",
+     "basic_kick"
+    ],
+    "look": "Eine alte Wollmaus mit Brille, an ihr hängen elf Socken",
+    "trick": "Mit kleinen Treffern groß machen, dann ein teurer"
    }
   }
  ],
@@ -30152,6 +30232,239 @@
      },
      "impact": "Schwerer Samt weht hinterher.",
      "icon": "A dark velvet cloak."
+    }
+   ]
+  },
+  {
+   "id": "rug_lasso",
+   "set": "rug",
+   "name": "Wool Lasso",
+   "slot": "free",
+   "text": "Hit for 12 and slow the foe for 4 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Wool Lasso",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 12
+      },
+      {
+       "do": "apply",
+       "status": "slow",
+       "amount": 4,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "haste",
+        "amount": 3,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Haste for 3 seconds."
+     },
+     "impact": "Ein Faden legt sich als Schlinge herum.",
+     "icon": "A lasso of red wool."
+    }
+   ]
+  },
+  {
+   "id": "rug_nap",
+   "set": "rug",
+   "name": "Fluffy Nap",
+   "slot": "heal",
+   "text": "Heal 20 and gain Regen for 3 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Fluffy Nap",
+     "chargeMs": 900,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 20
+      },
+      {
+       "do": "apply",
+       "status": "regen",
+       "amount": 3,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 6,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 6."
+     },
+     "impact": "Kurz einrollen, wo es weich ist.",
+     "icon": "A curled up ball of wool."
+    }
+   ]
+  },
+  {
+   "id": "rug_gallop",
+   "set": "rug",
+   "name": "Hopper Ride",
+   "slot": "free",
+   "text": "Hit for 17 twice.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Hopper Ride",
+     "chargeMs": 1500,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 17,
+       "hits": 2
+      }
+     ],
+     "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "slow",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "A slowed foe takes 8 more."
+     },
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 8
+       }
+      ],
+      "text": "Any other skill heals 8."
+     },
+     "impact": "Ein riesiger Hopper nimmt Anlauf und springt zweimal.",
+     "icon": "A big rabbit with a saddle."
+    }
+   ]
+  },
+  {
+   "id": "rug_sock",
+   "set": "rug",
+   "name": "Odd Sock",
+   "slot": "free",
+   "text": "Shield 24.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 12,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Odd Sock",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 24,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "gain_energy",
+        "amount": 1
+       }
+      ],
+      "text": "Any other skill gives 1 energy."
+     },
+     "impact": "Eine einzelne Socke, groß wie ein Schlafsack.",
+     "icon": "A single striped sock."
+    }
+   ]
+  },
+  {
+   "id": "rug_static",
+   "set": "rug",
+   "name": "Woolly Shock",
+   "slot": "free",
+   "text": "Hit for 9 and steal 1 energy.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Woolly Shock",
+     "chargeMs": 400,
+     "energy": -1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 9
+      },
+      {
+       "do": "drain_energy",
+       "amount": 1
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 7
+       }
+      ],
+      "text": "A hit does 7 more."
+     },
+     "impact": "Es knistert, und dann funkt es.",
+     "icon": "A spark between finger and wool."
     }
    ]
   }

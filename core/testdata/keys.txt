@@ -216,6 +216,7 @@ area ring
 area ringboats
 area ringroom
 area ritual
+area rug
 area saynothing
 area shadow
 area shelf
@@ -658,6 +659,11 @@ challenge ritual/helpers
 challenge ritual/perfects
 challenge ritual/set
 challenge ritual/time
+challenge rug/big
+challenge rug/boss
+challenge rug/drifted
+challenge rug/healthy
+challenge rug/perfects
 challenge saynothing/boss
 challenge saynothing/noheal
 challenge saynothing/perfects
@@ -805,6 +811,7 @@ find dance_card
 find deed_left
 find deed_right
 find dream
+find eleven_socks
 find empty_boat
 find empty_hook
 find engine
@@ -940,6 +947,7 @@ gem ribbons
 gem ringboats
 gem ringroom
 gem ritual
+gem rug
 gem shadow
 gem shelf
 gem shore
@@ -997,6 +1005,7 @@ quest make_noise
 quest may_they_dance
 quest my_own_front_door
 quest names_on_the_cells
+quest need_the_exercise
 quest nets
 quest nose
 quest numbers
@@ -1063,6 +1072,7 @@ scene after_counting_chairs
 scene after_flat
 scene after_forty_years
 scene after_gold_edge
+scene after_it_asks_for_a_reason
 scene after_key_in_the_sky
 scene after_lines
 scene after_new_job
@@ -1141,6 +1151,7 @@ scene nobody_was_angry
 scene nobodys_parcels
 scene not_my_money
 scene not_scrubbed
+scene not_soup_recipes
 scene not_yet
 scene nothing_is_wrong
 scene now_i_am_tired
@@ -1152,6 +1163,7 @@ scene one_plan
 scene one_stool
 scene one_too_many
 scene only_tall
+scene over_the_rug
 scene own_track
 scene page_two
 scene paid_by_the_letter
@@ -1280,6 +1292,7 @@ set ribbons
 set ringboats
 set ringroom
 set ritual
+set rug
 set shadow
 set shelf
 set shore
@@ -1667,6 +1680,11 @@ skill ritual_meal
 skill ritual_pact
 skill ritual_urn
 skill ritual_ward
+skill rug_gallop
+skill rug_lasso
+skill rug_nap
+skill rug_sock
+skill rug_static
 skill shadow_dagger
 skill shadow_end
 skill shadow_knives
@@ -1966,12 +1984,14 @@ spot smooth/tents
 spot stove/crumbs
 spot stove/freshbox
 spot stove/kick
+spot stove/left_castle
 spot stove/match
 spot stove/oldest_leg
 spot stove/one_biscuit
 spot stove/pins
 spot stove/plates
 spot stove/ribbons
+spot stove/rug
 spot stove/soaking_pan
 spot stove/sootport
 spot stove/spoon_photo
