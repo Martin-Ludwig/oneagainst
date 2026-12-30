@@ -102,7 +102,7 @@ var piggyVisits = []Scene{
 			"Baron Magpie: None of it is worth anything.",
 			"Fenna: Then it doesn't matter what it costs. Which one do you like?",
 		}},
-		{Key: "piggy_the_pile", Asks: "kept_from_the_pile", Choices: []string{"The mitten", "The bent spoon", "The silent bell"}},
+		{Key: "piggy_the_pile", Asks: keptKey, Choices: []string{"The mitten", "The bent spoon", "The silent bell"}},
 		{Key: "piggy_good_night", Lines: []string{"Emil: Good night, ship."}},
 		{Key: "piggy_light_blinks_1", Stands: 1500 * time.Millisecond},
 		{Key: "piggy_light_blinks", Stands: 1500 * time.Millisecond},

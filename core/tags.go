@@ -7,9 +7,10 @@ import "time"
 // may switch them off. Their numbers are in content_bill.go.
 type PriceTags struct {
 	noTrick
-	Tag  int           // the button that wears it, 0 if none does
-	Left time.Duration // until it falls off, at 0 it waits for the skill that is loading
-	Off  bool          // no new ones are hung
+	Tag   int           // the button that wears it, 0 if none does
+	Left  time.Duration // until it falls off, at 0 it waits for the skill that is loading
+	Off   bool          // no new ones are hung
+	Every time.Duration // between two of them if a boss hurries, else 0
 
 	wait time.Duration // until the next one
 }
@@ -21,9 +22,22 @@ type tagger interface{ stopTags() }
 
 func (p *PriceTags) stopTags() { p.Off = true }
 
+// hurrier is a rule of the place whose tags a boss may hang faster.
+type hurrier interface{ hurry(every time.Duration) }
+
+// hurry is asked in every frame, the first tag comes after one whole period.
+func (p *PriceTags) hurry(every time.Duration) {
+	if p.Every != every {
+		p.Every, p.wait = every, every
+	}
+}
+
+// redeemer is a boss that looks at the tags that the heroes have used.
+type redeemer interface{ redeemed() }
+
 func (p *PriceTags) Begin(b *Bout) {
 	p.drop(b)
-	p.Off, p.wait = false, tagFirst
+	p.Off, p.Every, p.wait = false, 0, tagFirst
 }
 
 func (p *PriceTags) Pass(b *Bout) bool {
@@ -33,7 +47,11 @@ func (p *PriceTags) Pass(b *Bout) bool {
 		}
 	}
 	if p.wait -= b.Dt; p.wait <= 0 {
-		p.wait += tagEvery
+		if p.Every > 0 {
+			p.wait += p.Every
+		} else {
+			p.wait += tagEvery
+		}
 		p.hang(b)
 	}
 	return false
@@ -77,4 +95,9 @@ func (p *PriceTags) Feel(b *Bout, m Blow) {
 	b.Heroes.Energy = min(b.Heroes.Energy+tagGives, MaxEnergy)
 	b.Count(taggedKey)
 	p.drop(b)
+	for _, t := range b.Foe.Tricks {
+		if t, ok := t.(redeemer); ok {
+			t.redeemed()
+		}
+	}
 }

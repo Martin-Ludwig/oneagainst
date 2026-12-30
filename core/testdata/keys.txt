@@ -145,6 +145,7 @@ area concord
 area cooling
 area corridor
 area costumes
+area counting
 area crystal
 area dawn
 area deck
@@ -178,11 +179,13 @@ area lane
 area lastword
 area lecture
 area ledger
+area longreceipt
 area mail
 area mesmer
 area neon
 area noon
 area noses
+area notforsale
 area nursery
 area office
 area oneroom
@@ -323,6 +326,11 @@ challenge costumes/light
 challenge costumes/noheal
 challenge costumes/perfects
 challenge costumes/time
+challenge counting/boss
+challenge counting/drifted
+challenge counting/hat
+challenge counting/noheal
+challenge counting/perfects
 challenge crystal/boss
 challenge crystal/listen
 challenge crystal/noheal
@@ -484,6 +492,11 @@ challenge ledger/drifted
 challenge ledger/noheal
 challenge ledger/paid
 challenge ledger/perfects
+challenge longreceipt/boss
+challenge longreceipt/drifted
+challenge longreceipt/noheal
+challenge longreceipt/paid
+challenge longreceipt/perfects
 challenge mail/boss
 challenge mail/herd
 challenge mail/noheal
@@ -509,6 +522,10 @@ challenge noses/hungry
 challenge noses/noheal
 challenge noses/stops
 challenge noses/unhurt
+challenge notforsale/boss
+challenge notforsale/noheal
+challenge notforsale/perfects
+challenge notforsale/time
 challenge nursery/boss
 challenge nursery/drifted
 challenge nursery/empty
@@ -705,6 +722,9 @@ choice kept_from_the_pile/the silent bell
 choice warm_place/smith
 choice warm_place/the anvil
 choice warm_place/trader
+choice what_we_bid/a tuesday
+choice what_we_bid/half a sandwich
+choice what_we_bid/my seat
 find antenna
 find barons_page
 find bay_leaf
@@ -776,6 +796,8 @@ find sketch
 find sketchbook
 find tarred_rope
 find tea_bag
+find the_big_book
+find the_last_metres
 find third_hut
 find tiny_sail
 find torch
@@ -801,6 +823,7 @@ gem concord
 gem cooling
 gem corridor
 gem costumes
+gem counting
 gem crystal
 gem deck
 gem doors
@@ -827,6 +850,7 @@ gem lamps
 gem lane
 gem lecture
 gem ledger
+gem longreceipt
 gem mail
 gem mesmer
 gem neon
@@ -871,8 +895,10 @@ quest before_the_bell
 quest blanket
 quest both_bowls
 quest boxes
+quest cannot_weigh
 quest clear_the_deck
 quest count_again
+quest count_to_twenty
 quest cups
 quest dinner
 quest door
@@ -901,6 +927,7 @@ quest nose
 quest numbers
 quest off_my_shelf
 quest old_shells
+quest only_cardboard
 quest other_slipper
 quest pies
 quest quick_fingers
@@ -960,6 +987,7 @@ scene after_open_window
 scene after_painted_over
 scene after_place_cards
 scene after_ready_cup
+scene after_teabag_sail
 scene after_the_number
 scene after_the_stool
 scene after_their_lamp
@@ -985,9 +1013,11 @@ scene every_wall
 scene every_window
 scene fenna
 scene fifteen_in_a_room
+scene fifteen_plates
 scene first_hut_seen
 scene first_row
 scene first_slice
+scene fourteen_presents
 scene from_outside
 scene good_manners
 scene half_open
@@ -1004,6 +1034,7 @@ scene it_is_all_back
 scene it_sounds_like_wool
 scene its_thursday
 scene last_word
+scene lot_one
 scene lovly
 scene lunch
 scene mind_your_step
@@ -1021,16 +1052,19 @@ scene now_i_am_tired
 scene number_31
 scene one_friend_short
 scene one_name
+scene one_nightmare
 scene one_plan
 scene one_stool
 scene one_too_many
 scene own_track
 scene page_two
+scene paid_by_the_letter
 scene part_of_the_furniture
 scene part_payment
 scene right_at_the_back
 scene right_length
 scene room_for_bo
+scene same_day
 scene say_nothing
 scene scarf_back
 scene second_gate
@@ -1064,6 +1098,7 @@ scene two_ends
 scene two_hollows
 scene two_kitchens
 scene two_pillows
+scene under_her_arm
 scene watch_the_gold
 scene we_brought_the_table
 scene what_happened
@@ -1086,6 +1121,7 @@ set concord
 set cooling
 set corridor
 set costumes
+set counting
 set crystal
 set deck
 set doors
@@ -1112,6 +1148,7 @@ set lamps
 set lane
 set lecture
 set ledger
+set longreceipt
 set mail
 set mesmer
 set neon
@@ -1235,6 +1272,11 @@ skill costumes_disguise
 skill costumes_hanger
 skill costumes_hat
 skill costumes_patch
+skill counting_beads
+skill counting_button
+skill counting_gavel
+skill counting_plate
+skill counting_thread
 skill crystal_bath
 skill crystal_call
 skill crystal_chisel
@@ -1374,6 +1416,10 @@ skill ledger_handprint
 skill ledger_interest
 skill ledger_nightdress
 skill ledger_tab
+skill longreceipt_milk
+skill longreceipt_sticker
+skill longreceipt_unrolled
+skill longreceipt_wrap
 skill mail_label
 skill mail_milk
 skill mail_return
@@ -1690,6 +1736,7 @@ spot low/storm
 spot nestborough/appraisal
 spot nestborough/beak_print
 spot nestborough/coatcheck
+spot nestborough/counting
 spot nestborough/door_frame
 spot nestborough/drop
 spot nestborough/favourites
@@ -1697,8 +1744,12 @@ spot nestborough/free_spoons
 spot nestborough/half_a_pencil
 spot nestborough/helmetstand
 spot nestborough/ledger
+spot nestborough/longreceipt
 spot nestborough/nestship
+spot nestborough/nine_hiccups
+spot nestborough/notforsale
 spot nestborough/nursery
+spot nestborough/small_chair
 spot nestborough/tea_stains
 spot nestborough/thank_you_note
 spot nestborough/toldplan

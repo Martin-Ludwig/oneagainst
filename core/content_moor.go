@@ -199,7 +199,7 @@ var moorAct = Act{
 	},
 	Tins:      map[string]string{"gangway": "Both ships say it fell off the other one."},
 	Rare:      []string{"gangway_heave"},
-	Souvenirs: []Souvenir{{"ninth_jam", moorEnding.Key}},
+	Souvenirs: []Souvenir{{"ninth_jam", moorEnding.Key, ""}},
 	Nights:    moorNights,
 	Bosses:    map[string]Master{"gangway": {Moves: ropeSkills, Trick: newRope}},
 	Finds:     moorFinds,
