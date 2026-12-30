@@ -119,8 +119,8 @@ var chairAreas = []Area{
 			{bossKey, beatBoss("The Eraser")},
 			{"tracks", counted(tracksKey, 40, "Leave 40 tracks")},
 			{"drifted", onlyRoad("Always take Deeper White")},
-			{"perfects", perfectsInARow(9)},
-			{"noheal", winWithHeals(3)},
+			{"perfects", perfectsInARow(5)},
+			{"noheal", hard(winWithHeals(3))},
 		}},
 	{Set: setByID("windows"), Hush: NoNumbers, Also: []func() Trick{newKnot, newCosts}, Midway: Midway{After: 5, Scene: chairFromOutside}, After: "whitepage",
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Along the Wall", "In the Light"}, Line: "Riva: Along the wall it's dark. In the light they see us."},
@@ -136,8 +136,8 @@ var chairAreas = []Area{
 			{bossKey, beatBoss("The Reflection")},
 			{"big", counted(bigHitKey, 40, "Land 40 moves that cost energy")},
 			{"drifted", onlyRoad("Always take the way in the light")},
-			{"perfects", perfectsInARow(11)},
-			{"noheal", winWithHeals(3)},
+			{"perfects", perfectsInARow(5)},
+			{"noheal", hard(winWithHeals(3))},
 		}},
 }
 
@@ -154,8 +154,8 @@ var chairFinale = Area{
 	Challenges: []Challenge{
 		{bossKey, beatNamed("Colonel Latch")},
 		{"noheal", winWithHeals(1)},
-		{"perfects", perfectsInARow(6)},
-		{"time", winWithin(30 * time.Second)},
+		{"perfects", perfectsInARow(4)},
+		{"time", hard(winWithin(31 * time.Second))},
 	},
 }
 

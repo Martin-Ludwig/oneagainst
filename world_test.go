@@ -102,6 +102,13 @@ func TestVillageTextsFit(t *testing.T) {
 	for _, w := range core.Worlds {
 		quests = append(quests, w.Host...)
 	}
+	for _, q := range core.Quests { // those that fit anywhere, with every place
+		for _, a := range core.Areas {
+			if e := (core.Errand{Key: q.Key, Area: a.ID}); q.Area == "" {
+				quests = append(quests, *e.Quest())
+			}
+		}
+	}
 	for _, q := range quests { // a long one may be a bit smaller
 		if z := fitting(q.Who+": "+q.Line, 2, cardWide); z < 1.5 {
 			t.Errorf("%q would be in size %.2f", q.Line, z)

@@ -76,8 +76,8 @@ var carriageAreas = []Area{
 			{bossKey, beatBoss("The Squeaky Door")},
 			{"asleep", counted(asleepKey, 10, "Win 10 fights while all three sleep")},
 			{"drifted", onlyRoad("Always take the Luggage Rack")},
-			{"perfects", perfectsInARow(9)},
-			{"noheal", winWithHeals(3)},
+			{"perfects", perfectsInARow(5)},
+			{"noheal", hard(winWithHeals(3))},
 		}},
 	{Set: setByID("carnine"), Quest: "let_them_sleep", After: "carfour", Trick: newPassengers, Also: []func() Trick{newKnot},
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Sleepers' Side", "Talkers' Side"}, Line: "On his card: Left for sleepers. On the right they talk."},
@@ -94,8 +94,8 @@ var carriageAreas = []Area{
 			{bossKey, beatBoss("The Conductor")},
 			{"awake", counted(awakeKey, 5, "Wake all three 5 times near the Conductor")},
 			{"drifted", onlyRoad("Always take the Talkers' Side")},
-			{"perfects", perfectsInARow(9)},
-			{"noheal", winWithHeals(3)},
+			{"perfects", perfectsInARow(5)},
+			{"noheal", hard(winWithHeals(3))},
 		}},
 }
 

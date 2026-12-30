@@ -17,8 +17,35 @@ type Challenge struct {
 // Goal is what a challenge asks for.
 type Goal struct {
 	Text    string
-	reached func(r *Run) bool // asked after every frame of a run
-	needs   Status            // an effect it is about, maybe none
+	Hard    bool                 // one has to prepare for it, see hard
+	reached func(r *Run) bool    // asked after every frame of a run
+	needs   Status               // an effect it is about, maybe none
+	tally   func(p *Profile) int // for what adds up over many trips, nil for all that is done within one
+	need    int                  // of what is tallied
+}
+
+// hard marks the one challenge of an area that asks for the right equipment. It pays more,
+// and all others have to be possible for casual.
+func hard(g Goal) Goal {
+	g.Hard = true
+	return g
+}
+
+// Progress is how far the player is with a goal that adds up over many trips. need is 0 for
+// all others, and for what has to be done only once.
+func (g Goal) Progress(p *Profile) (have, need int) {
+	if g.tally == nil || g.need < 2 {
+		return 0, 0
+	}
+	return min(g.tally(p), g.need), g.need
+}
+
+// Pays is the gold for a challenge of the area.
+func (a Area) Pays(g Goal) int {
+	if g.Hard {
+		return a.Reward() * hardPays
+	}
+	return a.Reward()
 }
 
 // Deeds counts what a fighter did that challenges ask for.
@@ -97,107 +124,110 @@ func beatBoss(name string) Goal {
 // beatNamed is for a boss who has a name, so that nobody says "the" before it.
 func beatNamed(name string) Goal {
 	name, _, _ = strings.Cut(name, ",") // nobody has to say how old he is
-	return Goal{"Beat " + name, (*Run).won, noStatus}
+	return Goal{Text: "Beat " + name, reached: (*Run).won}
 }
 
 // wonAs is for a boss whom nobody beats, with the words for it.
-func wonAs(text string) Goal { return Goal{text, (*Run).won, noStatus} }
+func wonAs(text string) Goal { return Goal{Text: text, reached: (*Run).won} }
 
 func perfectsInARow(n int) Goal {
-	return Goal{fmt.Sprintf("%d perfects in a row", n), func(r *Run) bool { return r.Hero.Deeds.Streak >= n }, noStatus}
+	return Goal{Text: fmt.Sprintf("Finish %d moves perfectly in a row", n), reached: func(r *Run) bool { return r.Hero.Deeds.Streak >= n }}
 }
 
 func movesInARow(n int) Goal {
-	return Goal{fmt.Sprintf("Raise the counter to %d", n), func(r *Run) bool { return r.Hero.Bar.Counter >= n }, noStatus}
+	return Goal{Text: fmt.Sprintf("Raise the move counter to %d", n), reached: func(r *Run) bool { return r.Hero.Bar.Counter >= n }}
 }
 
 func stopBigMoves(n int) Goal {
-	return Goal{fmt.Sprintf("Interrupt %d big moves", n), func(r *Run) bool { return r.Hero.Deeds.Stopped >= n }, noStatus}
+	return Goal{Text: fmt.Sprintf("Interrupt %d big moves in one trip", n), reached: func(r *Run) bool { return r.Hero.Deeds.Stopped >= n }}
 }
 
 func hitFor(n int) Goal {
-	return Goal{fmt.Sprintf("Hit for %d with one move", n), func(r *Run) bool { return r.Hero.Deeds.Hardest >= n }, noStatus}
+	return Goal{Text: fmt.Sprintf("Hit for %d with one move", n), reached: func(r *Run) bool { return r.Hero.Deeds.Hardest >= n }}
 }
 
 func foeHas(n int, s Status, name string) Goal {
-	return Goal{fmt.Sprintf("Put %d %s on a foe", n, name), func(r *Run) bool { return r.Enemy.Has(s) >= n }, s}
+	return Goal{Text: fmt.Sprintf("Have %d %s on one foe at once", n, name), reached: func(r *Run) bool { return r.Enemy.Has(s) >= n }, needs: s}
 }
 
 func heroHas(n int, s Status, name string) Goal {
-	return Goal{fmt.Sprintf("Have %d %s at once", n, name), func(r *Run) bool { return r.Hero.Has(s) >= n }, s}
+	return Goal{Text: fmt.Sprintf("Have %d %s at once", n, name), reached: func(r *Run) bool { return r.Hero.Has(s) >= n }, needs: s}
 }
 
 func unhurtFight() Goal {
-	return Goal{"Win a fight unhurt", func(r *Run) bool { return r.flawless > 0 }, noStatus}
+	return Goal{Text: "Beat one foe without losing HP", reached: func(r *Run) bool { return r.flawless > 0 }}
 }
 
 func unhurtFights(n int) Goal {
-	return Goal{fmt.Sprintf("Win %d fights unhurt", n), func(r *Run) bool { return r.flawless >= n }, noStatus}
+	return Goal{Text: fmt.Sprintf("Beat %d foes without losing HP", n), reached: func(r *Run) bool { return r.flawless >= n }}
 }
 
 func winHealthy(percent int) Goal {
-	return Goal{fmt.Sprintf("Win with %d%% health left", percent), func(r *Run) bool {
+	return Goal{Text: fmt.Sprintf("Beat the boss with %d%% HP left", percent), reached: func(r *Run) bool {
 		return r.won() && r.Hero.HP*100 >= r.Hero.MaxHP*percent
-	}, noStatus}
+	}}
 }
 
 func winWithin(d time.Duration) Goal {
-	limit := Clock(d) + " minutes"
-	if d < time.Minute {
-		limit = fmt.Sprintf("%.0f seconds", d.Seconds())
+	text := "Win the whole trip in " + Clock(d) + " minutes"
+	if d < time.Minute { // only a finale is so short, and that is a single fight
+		text = fmt.Sprintf("Win within %.0f seconds", d.Seconds())
 	}
-	return Goal{"Win within " + limit, func(r *Run) bool { return r.won() && r.Time <= d }, noStatus}
+	return Goal{Text: text, reached: func(r *Run) bool { return r.won() && r.Time <= d }}
 }
 
 // winWithHeals leaves some healing, because hardly anybody wins without any on Normal.
 func winWithHeals(n int) Goal {
-	text := fmt.Sprintf("Win with at most %d heals", n)
-	if n == 1 {
-		text = "Win with at most 1 heal"
+	text := fmt.Sprintf("Win and heal at most %d times", n)
+	switch n {
+	case 1:
+		text = "Win and heal only once"
+	case 2:
+		text = "Win and heal at most twice"
 	}
-	return Goal{text, func(r *Run) bool { return r.won() && r.Hero.Deeds.Heals <= n }, noStatus}
+	return Goal{Text: text, reached: func(r *Run) bool { return r.won() && r.Hero.Deeds.Heals <= n }}
 }
 
 func winWithSet(id string) Goal {
-	return Goal{"Win with 4 skills from here", func(r *Run) bool {
+	return Goal{Text: "Win with 4 skills from this area", reached: func(r *Run) bool {
 		here := 0
 		for _, c := range r.Hero.Chains {
 			here += one(c.Skill.Set == id)
 		}
 		return r.won() && here >= 4 // not every place has a skill for all five pieces
-	}, noStatus}
+	}}
 }
 
 func perfectsAtHighTide(n int) Goal {
-	return Goal{fmt.Sprintf("%d perfects at high tide", n), func(r *Run) bool { return r.Hero.Deeds.Light >= n }, noStatus}
+	return Goal{Text: fmt.Sprintf("Finish %d moves perfectly at high tide", n), reached: func(r *Run) bool { return r.Hero.Deeds.Light >= n }}
 }
 
 func bigHitsAtLowTide(n int) Goal {
-	return Goal{fmt.Sprintf("%d big hits at low tide", n), func(r *Run) bool { return r.Hero.Deeds.Heavy >= n }, noStatus}
+	return Goal{Text: fmt.Sprintf("Land %d big moves at low tide", n), reached: func(r *Run) bool { return r.Hero.Deeds.Heavy >= n }}
 }
 
 // beatSlowed asks for a big move that beats a foe who is slowed.
 func beatSlowed() Goal {
-	return Goal{"Beat a slowed foe with a big hit", func(r *Run) bool { return r.Hero.Deeds.Cold > 0 }, Slow}
+	return Goal{Text: "Finish off a slowed foe with a big move", reached: func(r *Run) bool { return r.Hero.Deeds.Cold > 0 }, needs: Slow}
 }
 
 // liftRules asks for objections, see Stamps.
 func liftRules(n int) Goal {
-	return Goal{fmt.Sprintf("Lift %d rules with an objection", n), func(r *Run) bool { return r.Hero.Deeds.Objections >= n }, noStatus}
+	return Goal{Text: fmt.Sprintf("Lift %d rules with an objection", n), reached: func(r *Run) bool { return r.Hero.Deeds.Objections >= n }}
 }
 
 // winUnder asks to beat the boss while a rule holds.
 func winUnder(rule Rule) Goal {
-	return Goal{fmt.Sprintf("Win while %q holds", ruleTexts[rule].name), func(r *Run) bool { return r.won() && r.Hero.ruled(rule) }, noStatus}
+	return Goal{Text: fmt.Sprintf("Win while %q holds", ruleTexts[rule].name), reached: func(r *Run) bool { return r.won() && r.Hero.ruled(rule) }}
 }
 
 func withoutBounce(boss string) Goal {
-	return Goal{"No skill bounces off " + boss, func(r *Run) bool { return r.won() && r.Hero.Deeds.Bounced == 0 }, noStatus}
+	return Goal{Text: "No skill bounces off " + boss, reached: func(r *Run) bool { return r.won() && r.Hero.Deeds.Bounced == 0 }}
 }
 
 // stopBoss counts only the big moves of the boss.
 func stopBoss(n int, text string) Goal {
-	return Goal{text, func(r *Run) bool { return r.bossStops >= n }, noStatus}
+	return Goal{Text: text, reached: func(r *Run) bool { return r.bossStops >= n }}
 }
 
 // Clock writes d as minutes and seconds.
@@ -598,7 +628,7 @@ func (r *Run) challenged() (fresh bool) {
 			r.first, r.part = true, PartOf(r.Area.ID)
 			p.learn()
 		}
-		p.Gold += r.Area.Reward()
+		p.Gold += r.Area.Pays(c.Goal)
 		r.News = append(r.News, News{Text: c.Goal.Text})
 		fresh = true
 	}

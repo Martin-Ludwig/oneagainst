@@ -157,17 +157,14 @@ func TestTheSmithImproves(t *testing.T) {
 func TestQuestsCountAndPay(t *testing.T) {
 	g := atVillage(t, Profile{})
 	p := &g.Profile
-	if len(p.Errands) != questsShown {
+	if len(p.Errands) != questsPerDay+talesShown {
 		t.Fatalf("%d quests", len(p.Errands))
 	}
+	p.Errands = []Errand{{Key: "hat"}, {Key: "clean", Area: "basic"}, {Key: "loud", Area: "basic"}}
 	first := p.Errands[0]
-	if part, _ := first.Quest().Part(); part != 0 {
-		t.Fatalf("the board starts with %+v", first)
-	}
-	p.Errands[1], p.Errands[2] = Errand{Key: "clean"}, Errand{Key: "loud"}
-	p.advance("fire", deed{foe: true})
-	if p.Errands[0].Have != 0 {
-		t.Error("foes of another area count")
+	p.advance("fire", deed{foe: true, perfects: 3})
+	if p.Errands[0].Have != 0 || p.Errands[1].Have != 0 {
+		t.Error("deeds in another area count")
 	}
 	for range 30 {
 		p.advance("basic", deed{foe: true})
@@ -186,48 +183,99 @@ func TestQuestsCountAndPay(t *testing.T) {
 	if p.Gold != first.Quest().Gold || p.Scrap != first.Quest().Scrap {
 		t.Errorf("%d gold, %d scrap", p.Gold, p.Scrap)
 	}
-	if p.Errands[0].Key == first.Key || len(p.Errands) != questsShown {
-		t.Errorf("the next quest is %+v", p.Errands[0])
+	if slices.ContainsFunc(p.Errands, func(e Errand) bool { return e.Key == first.Key }) {
+		t.Errorf("it still hangs there: %+v", p.Errands)
 	}
 }
 
-// Whoever has just started always has something to do, and nothing in a shut area.
-func TestQuestsNeverRunOut(t *testing.T) {
-	for _, rank := range []int{1, 2, 9} {
-		g := NewGame(Options{})
-		p := &g.Profile
-		p.Rank = rank
-		if rank == 9 {
-			for _, a := range Places() {
-				p.Challenges = append(p.Challenges, a.ID+"/"+bossKey)
-			}
-			for _, w := range Worlds {
-				for _, q := range w.Host {
-					p.Told = append(p.Told, q.Key)
-				}
-			}
+// everywhere is a player who may go to all areas.
+func everywhere() *Game {
+	g := NewGame(Options{})
+	p := &g.Profile
+	p.Rank = 99
+	for _, a := range Places() {
+		p.Challenges = append(p.Challenges, a.ID+"/"+bossKey)
+	}
+	for _, w := range Worlds {
+		p.Seen = append(p.Seen, w.Arrival.Key)
+		for _, q := range w.Host {
+			p.Told = append(p.Told, q.Key)
 		}
-		seen := map[string]bool{}
-		for turn := range 150 {
-			for i, e := range p.Errands {
+	}
+	return g
+}
+
+// Every day has its quests, all in one open area, by different people who want different
+// things, and somewhere else than the day before.
+func TestADayHasItsQuestsInOneArea(t *testing.T) {
+	fresh := NewGame(Options{})
+	fresh.Profile.Rank = 3
+	for name, g := range map[string]*Game{"new": NewGame(Options{}), "rank 3": fresh, "everywhere": everywhere()} {
+		p := &g.Profile
+		seen, places := map[string]bool{}, map[string]bool{}
+		for day := range 1500 {
+			last := p.Board.Area
+			p.newDay(g.rng)
+			if len(p.venues()) > 1 && p.Board.Area == last {
+				t.Fatalf("%s: two days in %s", name, last)
+			}
+			places[p.Board.Area] = true
+			who, what := map[string]bool{}, map[string]bool{}
+			for _, e := range p.Errands {
 				q := e.Quest()
 				seen[q.Key] = true
-				if q.Area != "" && !p.MayEnter(areaByID(q.Area)) {
-					t.Fatalf("rank %d: %q is asked for too early", rank, q.Text)
+				if !e.daily() {
+					continue
 				}
-				if slices.ContainsFunc(p.Errands[:i], func(o Errand) bool { return o.Key == e.Key }) {
-					t.Fatalf("rank %d: %q hangs there twice", rank, q.Text)
+				if q.Area != p.Board.Area || !p.MayEnter(areaByID(q.Area)) {
+					t.Fatalf("%s, day %d: %q, but today is in %s", name, day, q.Text, p.Board.Area)
 				}
+				who[q.Who], what[q.What] = true, true
 			}
-			p.collect(turn % questsShown)
-		}
-		if all := len(everyQuest()); rank == 9 && len(seen) != all {
-			for _, q := range everyQuest() {
-				if !seen[q.Key] {
-					t.Errorf("%q is never asked", q.Key)
-				}
+			if len(who) != questsPerDay || len(what) != questsPerDay {
+				t.Fatalf("%s, day %d: too much alike: %+v", name, day, p.Errands)
 			}
 		}
+		if name != "everywhere" {
+			continue
+		}
+		for _, q := range Quests {
+			if !seen[q.Key] {
+				t.Errorf("%q is never asked", q.Key)
+			}
+		}
+		if len(places) != len(p.venues()) {
+			t.Errorf("only %d of %d areas", len(places), len(p.venues()))
+		}
+	}
+}
+
+// The night pays for what was begun, and leaves alone what is done and every tale.
+func TestTheNightLosesNothing(t *testing.T) {
+	g := atVillage(t, Profile{})
+	p := &g.Profile
+	p.Board = Board{Area: "basic"}
+	p.Errands = []Errand{{Key: "hat", Have: 8}, {Key: "crows", Area: "basic", Have: 9}, {Key: "loud", Area: "basic"}, {Key: "flour", Have: 7}}
+	said := strings.Join(g.newQuests(), "/")
+	if p.Gold != 40*9/15 || !strings.Contains(said, "24 gold") || !strings.Contains(said, areaByID(p.Board.Area).Place) {
+		t.Errorf("%d gold, %q", p.Gold, said)
+	}
+	if len(p.Errands) != 4 || p.Errands[0] != (Errand{Key: "hat", Have: 8}) || p.Errands[3] != (Errand{Key: "flour", Have: 7}) || p.Board.Left != 1 {
+		t.Fatalf("%+v, %d left", p.Errands, p.Board.Left)
+	}
+	p.collect(0) // now there is room for the last one of today
+	if len(p.Errands) != 4 || p.Board.Left != 0 || p.Errands[2].Quest().Area != p.Board.Area {
+		t.Errorf("%+v", p.Errands)
+	}
+	for range questsPerDay { // and then there are no more before the night
+		p.collect(0)
+	}
+	if len(p.Errands) != 1 || p.Today() != textQuestsLater {
+		t.Errorf("%+v, %q", p.Errands, p.Today())
+	}
+	p.newDay(g.rng)
+	if len(p.Errands) != 4 || p.Errands[3].Key != "flour" {
+		t.Errorf("%+v", p.Errands)
 	}
 }
 
@@ -239,43 +287,30 @@ func everyQuest() []Quest {
 	return all
 }
 
-// Every tale is told once, part after part, and an everyday quest always hangs
-// beside it.
+// Every tale is told once, part after part, whatever happens to the quests of the day.
 func TestTalesAreToldInOrder(t *testing.T) {
-	g := NewGame(Options{})
+	g := everywhere()
 	p := &g.Profile
-	p.Rank = 9
 	told := map[string]int{} // parts by who tells them
-	for turn := range 150 {
-		alone := 0
-		people := map[string]bool{}
-		for _, e := range p.Errands {
-			q := e.Quest()
-			part, _ := q.Part()
-			alone += one(part == 0)
-			if part > 0 && people[q.Who] {
-				t.Fatalf("%s tells two parts at once", q.Who)
-			}
-			people[q.Who] = people[q.Who] || part > 0
+	for range 4 * len(Tales) {
+		i := slices.IndexFunc(p.Errands, func(e Errand) bool { return !e.daily() })
+		if i < 0 || i != len(p.Errands)-1 {
+			t.Fatalf("not one tale below the others: %+v", p.Errands)
 		}
-		if alone == 0 {
-			t.Fatalf("only tales on the board: %+v", p.Errands)
+		q := p.collect(i)
+		if part, _ := q.Part(); part != told[q.Who]+1 {
+			t.Fatalf("%s tells part %d after part %d", q.Who, part, told[q.Who])
 		}
-		q := p.collect(turn % questsShown)
-		if part, _ := q.Part(); part > 0 {
-			if part != told[q.Who]+1 {
-				t.Fatalf("%s tells part %d after part %d", q.Who, part, told[q.Who])
-			}
-			told[q.Who] = part
-		}
+		told[q.Who]++
+		p.newDay(g.rng)
 	}
 	for _, tale := range Tales {
 		if told[tale[0].Who] != len(tale) {
 			t.Errorf("%s got to part %d", tale[0].Who, told[tale[0].Who])
 		}
 	}
-	if len(p.Told) != 4*len(Tales) {
-		t.Errorf("told %v", p.Told)
+	if len(p.Errands) != questsPerDay {
+		t.Errorf("all is told, but there hangs %+v", p.Errands)
 	}
 }
 
@@ -284,7 +319,7 @@ func TestThanksWaitToBeRead(t *testing.T) {
 	g := atVillage(t, Profile{})
 	p := &g.Profile
 	q := &Tales[0][0]
-	p.Errands[1] = Errand{Key: q.Key, Have: q.Need}
+	p.Errands = []Errand{{Key: "hat"}, {Key: q.Key, Have: q.Need}}
 	tap(t, g, TextQuests)
 	b := g.Screen.(*QuestBoard)
 	tap(t, g, q.Text)
@@ -361,7 +396,7 @@ func TestQuestsAreSound(t *testing.T) {
 // A run counts for the quests, also the boss and the victory.
 func TestARunCountsForQuests(t *testing.T) {
 	g := NewGame(Options{})
-	g.Profile.Errands = []Errand{{Key: "hat"}, {Key: "evening"}, {Key: "road"}}
+	g.Profile.Errands = []Errand{{Key: "hat"}, {Key: "evening"}, {Key: "road", Area: "basic"}}
 	r := beat(t, g, 0)
 	if e := g.Profile.Errands; e[0].Have != 1 || !e[1].Done() || e[2].Have != 1 {
 		t.Errorf("%+v", e)
@@ -371,11 +406,27 @@ func TestARunCountsForQuests(t *testing.T) {
 	}
 }
 
-// Older saved games get quests, and quests that are gone disappear.
+// Older saved games get quests, and quests that are gone disappear. What was begun goes on,
+// also a quest that could be done anywhere and two tales at once.
 func TestQuestsOfOlderGames(t *testing.T) {
 	p := Profile{Rank: 1, Errands: []Errand{{Key: "gone", Have: 3}}}
 	p.mend()
-	if len(p.Errands) != questsShown || slices.ContainsFunc(p.Errands, func(e Errand) bool { return e.Key == "gone" }) {
+	if len(p.Errands) != questsPerDay+talesShown || slices.ContainsFunc(p.Errands, func(e Errand) bool { return e.Key == "gone" }) {
 		t.Errorf("%+v", p.Errands)
+	}
+	old := []Errand{{Key: "moon"}, {Key: "rhythm", Have: 7}, {Key: "button", Have: 3}}
+	p = Profile{Rank: 6, Errands: slices.Clone(old)}
+	p.mend()
+	for _, e := range old {
+		if !slices.Contains(p.Errands, e) {
+			t.Errorf("%+v is gone: %+v", e, p.Errands)
+		}
+	}
+	if len(p.Errands) != questsPerDay+2 {
+		t.Errorf("%+v", p.Errands)
+	}
+	p.advance("fire", deed{perfects: 1})
+	if i := slices.IndexFunc(p.Errands, func(e Errand) bool { return e.Key == "rhythm" }); p.Errands[i].Have != 8 {
+		t.Error("it does not count any more")
 	}
 }

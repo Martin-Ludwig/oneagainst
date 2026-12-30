@@ -108,8 +108,8 @@ var billAreas = []Area{
 			{bossKey, beatBoss("The Repossessor")},
 			{"pinch", counted(stolenKey, 10, "Steal 10 moves")},
 			{"drifted", onlyRoad("Always take the way under the pianos")},
-			{"perfects", perfectsInARow(11)},
-			{"noheal", winWithHeals(4)},
+			{"perfects", perfectsInARow(5)},
+			{"noheal", hard(winWithHeals(3))},
 		}},
 	{Set: setByID("ledger"), Opening: billEveryWall, After: "drop", Trick: newPriceTags, Also: []func() Trick{newKnot},
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Paid Side", "Unpaid Side"}, Line: "Baron Magpie: That street is cheaper. This one charges for looking."},
@@ -124,8 +124,8 @@ var billAreas = []Area{
 			{bossKey, beatNamed("Uncle Carat")},
 			{"paid", counted(taggedKey, 15, "Hit with 15 tagged skills")},
 			{"drifted", onlyRoad("Always take the Unpaid Side")},
-			{"perfects", perfectsInARow(11)},
-			{"noheal", winWithHeals(4)},
+			{"perfects", perfectsInARow(5)},
+			{"noheal", hard(winWithHeals(3))},
 		}},
 }
 
@@ -144,8 +144,8 @@ var billFinale = Area{
 	Challenges: []Challenge{
 		{bossKey, beatBoss("The Long Arm")},
 		{"noheal", winWithHeals(1)},
-		{"perfects", perfectsInARow(6)},
-		{"time", winWithin(29 * time.Second)},
+		{"perfects", perfectsInARow(4)},
+		{"time", hard(winWithin(28 * time.Second))},
 	},
 }
 
@@ -217,8 +217,8 @@ var billSpots = []Spot{
 
 var billAchievements = []Achievement{
 	{Key: "foes", Name: "Known in Town", Text: "Meet 250 foes in Nestborough", Need: 250, count: foesBeaten},
-	{Key: "perfects", Name: "Clean Fingers", Text: "Finish 500 moves perfectly in Nestborough", Need: 500, count: perfectsDone},
-	{Key: "narrow", Name: "Pocket Lint", Text: "Win a fight with 10 HP or less left", Need: 1, count: narrowWins},
+	{Key: "perfects", Name: "Clean Fingers", Text: "Finish 300 moves perfectly in Nestborough", Need: 300, count: perfectsDone},
+	{Key: "narrow", Name: "Pocket Lint", Text: "Have 10 HP or less left after beating a foe", Need: 1, count: narrowWins},
 	{Key: "master", Name: "Good Customer", Text: "Finish all challenges of one area", Need: 1, count: areasMastered},
 	{Key: "skills", Name: "Full Drawer", Text: "Find every skill of this world", count: skillsFound},
 	{Key: "challenges", Name: "Paid in Full", Text: "Finish every challenge of this world", count: challengesDone},

@@ -132,6 +132,11 @@ const (
 	textFoundGold     = "You found %d gold"
 	textFoundSupplies = "You found %d supplies"
 	textFoundSupply   = "You found a supply"
+	textToday         = "Today's quests are in %s"
+	textShare         = "The quests that you began paid %s"
+	TextQuestsHere    = "Quests of today: %d of %d done"
+	textQuestsToday   = "Today in %s"
+	textQuestsLater   = "New ones after the night"
 	textLooked        = "You took everything"
 	textBought        = "1 supply bought"
 	textBoughtMore    = "%d supplies bought"
@@ -294,6 +299,7 @@ const (
 	TextSmithGems   = "The smith in Highbough can add a gem"
 	TextNotReady    = "Not yet"
 	TextLater       = "Later"
+	TextHard        = "Hard"
 	TextNewEffect   = "New effect"
 	TextNewGems     = "Gems"
 	TextFrom        = "Lunch tins from %s bring it"
@@ -311,7 +317,8 @@ const (
 
 	shardPriceFactor = 10 // times the gold per enemy
 	improveStep      = 2  // percent for each level of a piece
-	questsShown      = 3
+	questsPerDay     = 3  // and so many of them hang on the board at once
+	talesShown       = 1  // beside them
 	shipParts        = 13 // of which the first world has enough to fly
 
 	heroHP             = 100
@@ -362,6 +369,7 @@ const (
 	enemyHPPerStage    = 10
 	enemyPowerPerStage = 1
 	bossHP             = 320 // percent of what its kind has, because the hero has grown on the way
+	hardPays           = 2   // times the gold of a usual challenge
 	challengeGold      = 4   // times the gold per enemy
 	AchievementReward  = 3   // supplies
 	narrowHP           = 10  // or less left makes a fight a close one
@@ -592,9 +600,9 @@ var guideTravel = []guideText{
 	{"scrap", "Scrap", fmt.Sprintf("It puts new skills into your equipment, and %d scrap parts make one.", PartsPerScrap)},
 	{"shards", "Shards", "The strongest skills take one the first time you equip them."},
 	{"trader", "Trader", "Sells supplies and scrap, and buys the scrap you can spare."},
-	{"quests", "Quests", "The people of the village ask for help and pay for it."},
+	{"quests", "Quests", "Every day the village needs help in one area. A quest that tells a story waits until you have done it."},
 	{"smith", "Smith", "Makes your equipment better for gold and scrap."},
-	{"challenges", "Challenges", "Each one that you finish pays gold."},
+	{"challenges", "Challenges", "Each one pays gold, and the hard one of an area pays double."},
 	{"achievements", "Achievements", "They count over all trips and pay supplies."},
 	{"parts", "Ship parts", "The bosses have what the ship needs to fly."},
 }
@@ -784,15 +792,16 @@ var Improvements = []Improvement{
 	{Gold: 200, Scrap: 8, Talk: "Can't teach it more."},
 }
 
-// Quests are what the people of the village ask for, one after the other. Those of
-// a shut area are left out until the next round.
+// Quests are what the people of the village ask for, a few every day, all of them in one
+// area. Those without an area of their own fit into any, see Profile.newDay. A player who is
+// often late should be done with each of them after one or two trips.
 var Quests = []Quest{
 	{"hat", "Miller", "They ate my Sunday hat.", beatFoes(8, "basic"), Reward{Gold: 30, Scrap: 1}, []string{"Miller: I put my Sunday hat down on the grass, and they ate it. Slowly. The ribbon went last."}, nil},
-	{"clean", "Lookout", "Finish cleanly, I'm watching.", finishPerfect(15), Reward{Scrap: 3}, []string{
+	{"clean", "Lookout", "Finish cleanly, I'm watching.", finishPerfect(12), Reward{Scrap: 3}, []string{
 		"Lookout: From up here I see every swing, and yours wobble.",
 		"Lookout: Try to finish right on the golden end. I'm watching, and I'm writing it down.",
 	}, nil},
-	{"loud", "Smith", "Big moves wake baby.", stopMoves(4), Reward{Gold: 40}, []string{
+	{"loud", "Smith", "Big moves wake baby.", stopMoves(2), Reward{Gold: 40}, []string{
 		"Smith: Baby sleeps fine when I hammer. But the big moves out there shake her cradle.",
 		"Smith: Could you stop a few before they land? I'll put your pay on the anvil.",
 	}, nil},
@@ -800,7 +809,7 @@ var Quests = []Quest{
 		"Miller: Ever since that door landed on the meadow, they've been queueing to walk through it. All night.",
 		"Miller: Give me one quiet evening, and I'll sleep right through to the harvest.",
 	}, nil},
-	{"road", "Trader", "Make the road safe, I'll pay a share.", beatFoes(20, ""), Reward{Supplies: 3}, []string{
+	{"road", "Trader", "Make the road safe, I'll pay a share.", beatFoes(15, ""), Reward{Supplies: 3}, []string{
 		"Trader: This used to be the busiest road in the world, full of carts. Yesterday I sold one onion.",
 		"Trader: Make it safe again, and you get a share.",
 	}, nil},
@@ -808,11 +817,11 @@ var Quests = []Quest{
 		"Smith: The best coal is at the works. I used to bring it home in my cap.",
 		"Smith: I don't go there any more, but you could.",
 	}, nil},
-	{"fruit", "Trader", "That's where my best fruit grows.", beatFoes(15, "wild"), Reward{Supplies: 4}, []string{
+	{"fruit", "Trader", "That's where my best fruit grows.", beatFoes(12, "wild"), Reward{Supplies: 4}, []string{
 		"Trader: My best fruit grows in that jungle, sweeter than anything you've ever eaten.",
 		"Trader: I haven't been in there myself, it's full of teeth. Would you clear me a way to the tree?",
 	}, nil},
-	{"rhythm", "Smith", "Iron needs a rhythm.", finishPerfect(45), Reward{Scrap: 6}, []string{
+	{"rhythm", "Smith", "Iron needs a rhythm.", finishPerfect(20), Reward{Scrap: 4}, []string{
 		"Smith: I listened to you fight. It sounds like a drawer falling down the stairs.",
 		"Smith: Iron needs a rhythm. Wait for the gold, then hit, and keep going until it feels easy.",
 	}, nil},
@@ -820,11 +829,11 @@ var Quests = []Quest{
 		"Lookout: There's a bell ringing by the old chapel every night, and there's nobody on the rope.",
 		"Lookout: I can't leave the tower, so go and find out who's ringing. Knock first.",
 	}, nil},
-	{"late", "Miller", "Ask them why my clock keeps nodding off.", beatFoes(20, "clockwork"), Reward{Gold: 120}, []string{
+	{"late", "Miller", "Ask them why my clock keeps nodding off.", beatFoes(15, "clockwork"), Reward{Gold: 100}, []string{
 		"Miller: My clock keeps nodding off. On Tuesday it slept until Wednesday.",
 		"Miller: It started when the tower over there went quiet. Ask those people what they've done to it.",
 	}, nil},
-	{"shadow", "Lookout", "That big bird was here again.", stopMoves(9), Reward{Gold: 70, Supplies: 2}, []string{
+	{"shadow", "Lookout", "That big bird was here again.", stopMoves(3), Reward{Gold: 40, Supplies: 1}, []string{
 		"Lookout: That big bird flew over again. It's the second time now, and it had a notebook.",
 		"Lookout: I have to watch it, but my ladder shakes with every big move. Could you stop some of them?",
 	}, nil},
@@ -836,7 +845,7 @@ var Quests = []Quest{
 		"Trader: I bought two hundred pillows for that town with the long evening. A bargain, I thought.",
 		"Trader: But nobody who's awake buys a pillow. Get them sleepy, and I'll sell them two each.",
 	}, nil},
-	{"sand", "Smith", "Find out how they melt sand.", beatFoes(20, "illusion"), Reward{Scrap: 4}, []string{
+	{"sand", "Smith", "Find out how they melt sand.", beatFoes(15, "illusion"), Reward{Scrap: 4}, []string{
 		"Smith: They make glass out of sand at that fair. I tried it all week, and I got a brown lump.",
 		"Smith: Find out how they do it. Don't say it's for me.",
 	}, nil},
@@ -848,7 +857,7 @@ var Quests = []Quest{
 		"Trader: Forty umbrellas, finest quality, and it hasn't rained since the spring. They're looking at me.",
 		"Trader: I'm told there's a storm on that dry planet. Bring me a bit of it. A drizzle would do.",
 	}, nil},
-	{"waves", "Smith", "I need iron from the sea.", beatFoes(20, "earth"), Reward{Scrap: 5}, []string{
+	{"waves", "Smith", "I need iron from the sea.", beatFoes(15, "earth"), Reward{Scrap: 4}, []string{
 		"Smith: I need iron from the sea. It's been in salt water so long that it doesn't rust any more.",
 		"Smith: The people in the quarry dig it up and throw it away.",
 	}, nil},
@@ -856,12 +865,48 @@ var Quests = []Quest{
 		"Miller: Does the tide move mills as well? I'm only asking. It'd be so restful, twice a day and then nothing.",
 		"Miller: Go and see what it does with trees, they're nearly mills.",
 	}, nil},
-	{"receipts", "Trader", "They want receipts for all the jokes I sold.", beatFoes(20, "alley"), Reward{Scrap: 5}, nil, nil},
+	{"receipts", "Trader", "They want receipts for all the jokes I sold.", beatFoes(15, "alley"), Reward{Scrap: 4}, nil, nil},
 	{"stand", "Miller", "Go and stand on the meadow, I'd only lie down.", winRuns(1, "square"), Reward{Gold: 110}, nil, nil},
-	{"ticks", "Inspector Stamp", "Everything that goes home gets a tick.", beatFoes(20, "parcel"), Reward{Scrap: 6}, nil, nil},
+	{"ticks", "Inspector Stamp", "Everything that goes home gets a tick.", beatFoes(15, "parcel"), Reward{Scrap: 5}, nil, nil},
 	{"look", "Trader", "I won't sell it, just let me look.", winRuns(1, "mail"), Reward{Gold: 120}, nil, nil},
 	{"lamplight", "Keeper", "Two buckets for the lighthouse, please.", winRuns(1, "freight"), Reward{Shards: 1}, nil, nil},
 	{"floor", "Lookout", "Light on floor thirteen, which does not exist.", winRuns(1, "office"), Reward{Shards: 1}, nil, nil},
+	{"crows", "Miller", "There are crows in my flour again.", landSkills(15), Reward{Gold: 40}, []string{
+		"Miller: There are crows in my flour again. I shouted at them on Wednesday, and one of them shouted back.",
+		"Miller: Your big skills scare them for miles. Use a few, and I can lie down again.",
+	}, nil},
+	{"rattle", "Smith", "One of them has Baby's rattle.", beatFoes(10, ""), Reward{Scrap: 3}, []string{
+		"Smith: Baby threw her rattle over the fence, and one of those people picked it up. I don't know which one.",
+		"Smith: Could you ask them one after the other? She won't sleep without it.",
+	}, nil},
+	{"sign", "Trader", "Put my sign up at the far end.", winRuns(1, ""), Reward{Supplies: 3}, []string{
+		"Trader: I've painted a sign with all my prices. It belongs at the far end, where everybody turns round.",
+		"Trader: Carry it there for me, and you get a share of what it brings in.",
+	}, nil},
+	{"doze", "Miller", "Your clean finishes help me doze off.", finishPerfect(10), Reward{Gold: 30}, []string{
+		"Miller: I fell asleep while I was watching you on Friday. It all looked so even.",
+		"Miller: Do a few more of those clean finishes, and I'll get a whole nap out of it.",
+	}, nil},
+	{"column", "Lookout", "I counted twelve too many over there.", beatFoes(12, ""), Reward{Gold: 20, Scrap: 2}, []string{
+		"Lookout: I count everybody I can see through the telescope. Today there were twelve more than yesterday.",
+		"Lookout: That doesn't fit in my column. Could you bring the number down?",
+	}, nil},
+	{"seats", "Trader", "My customers want to hear a proper bang.", landSkills(12), Reward{Gold: 50}, []string{
+		"Trader: I've told my customers that they can hear you fight from here. It's two coins a seat.",
+		"Trader: So please use the skills that cost something. Nobody pays to hear you poke a foe.",
+	}, nil},
+	{"behind", "Lookout", "Go and see what's at the back.", winRuns(1, ""), Reward{Gold: 50}, []string{
+		"Lookout: My telescope only shows me the front of that place. I'd like to know what's at the back.",
+		"Lookout: Go right to the end, please, and tell me what's there.",
+	}, nil},
+	{"jars", "Trader", "Every big move costs me a jar.", stopMoves(2), Reward{Gold: 40}, []string{
+		"Trader: Whenever something big lands over there, a jar falls off my shelf. That's four coins each.",
+		"Trader: Stop a few of them for me. It's cheaper than a new shelf.",
+	}, nil},
+	{"singing", "Miller", "They sing until two, and I can't sleep.", beatFoes(10, ""), Reward{Gold: 40}, []string{
+		"Miller: They sing over there until two in the morning, and only one of them knows the words.",
+		"Miller: Send a few of them home, please. I've been tired since Thursday.",
+	}, nil},
 }
 
 // halfway is what somebody says in the fight once half of a quest is done.
@@ -1019,7 +1064,7 @@ type Area struct {
 	Challenges []Challenge
 }
 
-// Reward is the gold for each challenge.
+// Reward is the gold for a usual challenge, see Pays.
 func (a Area) Reward() int { return a.Gold * challengeGold }
 
 // allAreas lists every area in the order they unlock.
@@ -1037,10 +1082,10 @@ var homeAreas = []Area{
 		"Locust: Still mine. If you want it, come and pull it out of my arms.",
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Locust")},
-		{"perfects", perfectsInARow(5)},
+		{"perfects", perfectsInARow(4)},
 		{"poison", foeHas(8, Poison, "Poison")},
-		{"stops", stopBigMoves(4)},
-		{"healthy", winHealthy(70)},
+		{"stops", stopBigMoves(3)},
+		{"healthy", hard(winHealthy(80))},
 	}},
 	{Set: setByID("fire"), Cold: 30, Supplies: 2, Rank: 2, Stages: 10, Gold: 8, Words: []string{
 		"Ship: That fire inside her is my hearth.",
@@ -1054,8 +1099,8 @@ var homeAreas = []Area{
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Foundry Mother")},
 		{"burn", foeHas(5, Burn, "Burn")},
-		{"hit", hitFor(270)},
-		{"stops", stopBigMoves(5)},
+		{"hit", hard(hitFor(270))},
+		{"stops", stopBigMoves(4)},
 		{"time", winWithin(65 * time.Second)},
 	}},
 	{Set: setByID("wild"), Teaches: Rage, Supplies: 2, Rank: 2, Stages: 10, Gold: 8, Words: []string{
@@ -1070,9 +1115,9 @@ var homeAreas = []Area{
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Mantis")},
 		{"wolves", heroHas(2, Ally, "Helpers")},
-		{"counter", movesInARow(45)},
+		{"counter", movesInARow(35)},
 		{"unhurt", unhurtFight()},
-		{"noheal", winWithHeals(3)},
+		{"noheal", hard(winWithHeals(3))},
 	}},
 	{Set: setByID("ritual"), Teaches: Ally, Supplies: 4, Rank: 3, Stages: 12, Gold: 12, Guests: []EnemyKind{kindOf("wild", "spider").strong(18)}, Words: []string{
 		"Ship: Those are the bunks from my cabin.",
@@ -1085,9 +1130,9 @@ var homeAreas = []Area{
 		"Lich: Defeat me, and I shall tell them you were next.",
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Lich")},
-		{"perfects", perfectsInARow(8)},
+		{"perfects", perfectsInARow(5)},
 		{"helpers", heroHas(3, Ally, "Helpers")},
-		{"time", winWithin(75 * time.Second)},
+		{"time", hard(winWithin(80 * time.Second))},
 		{"set", winWithSet("ritual")},
 	}},
 	{Set: setByID("clockwork"), Supplies: 5, Rank: 4, Stages: 12, Gold: 14, Guests: []EnemyKind{kindOf("fire", "bellows").strong(27)}, Words: []string{
@@ -1101,9 +1146,9 @@ var homeAreas = []Area{
 		"The Timekeeper: You see. It is 11:59 now, and nothing falls. I will not let you start it.",
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("The Timekeeper")},
-		{"perfects", perfectsInARow(9)},
-		{"stops", stopBigMoves(5)},
-		{"time", winWithin(75 * time.Second)},
+		{"perfects", perfectsInARow(5)},
+		{"stops", stopBigMoves(4)},
+		{"time", hard(winWithin(80 * time.Second))},
 		{"set", winWithSet("clockwork")},
 	}},
 	{Set: setByID("neon"), Teaches: Cracked, Supplies: 6, Rank: 5, Stages: 12, Gold: 16, Guests: []EnemyKind{kindOf("clockwork", "windup").strong(20)}, Words: []string{
@@ -1116,8 +1161,8 @@ var homeAreas = []Area{
 		"Mainframe: One of us goes dark tonight. We would prefer you.",
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Mainframe")},
-		{"counter", movesInARow(80)},
-		{"time", winWithin(75 * time.Second)},
+		{"counter", movesInARow(45)},
+		{"time", hard(winWithin(75 * time.Second))},
 		{"cracked", winHealthy(50)}, // the key is older than the goal
 		{"set", winWithSet("neon")},
 	}},
@@ -1133,8 +1178,8 @@ var homeAreas = []Area{
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Night Mayor")},
 		{"unhurt", unhurtFight()},
-		{"perfects", perfectsInARow(10)},
-		{"time", winWithin(75 * time.Second)},
+		{"perfects", perfectsInARow(5)},
+		{"time", hard(winWithin(75 * time.Second))},
 		{"set", winWithSet("shadow")},
 	}},
 	{Set: setByID("illusion"), Opening: sixOpening, Parts: 7, Quest: "thieves", Supplies: 7, Stages: 12, Gold: 18, Guests: []EnemyKind{kindOf("clockwork", "windup").strong(21)}, Words: []string{
@@ -1147,9 +1192,9 @@ var homeAreas = []Area{
 		"Ringmaster: He said that to all five of us! The projector stays!",
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Ringmaster")},
-		{"hit", hitFor(320)},
-		{"interrupt", stopBigMoves(5)},
-		{"counter", movesInARow(80)},
+		{"hit", hard(hitFor(320))},
+		{"interrupt", stopBigMoves(4)},
+		{"counter", movesInARow(70)},
 		{"set", winWithSet("illusion")},
 	}},
 	{Set: setByID("mesmer"), Opening: ariaOpening, Parts: 8, Quest: "laughter", Supplies: 7, Stages: 12, Gold: 19, Guests: []EnemyKind{kindOf("ritual", "phantom").strong(24)}, Words: []string{
@@ -1162,10 +1207,10 @@ var homeAreas = []Area{
 		"The Diva: No audience has ever said that to me. Then win, darling, and I will have to try.",
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("The Diva")},
-		{"noheal", winWithHeals(3)},
+		{"noheal", winWithHeals(5)},
 		{"healthy", winHealthy(80)},
 		{"burn", foeHas(6, Burn, "Burn")},
-		{"time", winWithin(80 * time.Second)},
+		{"time", hard(winWithin(80 * time.Second))},
 	}},
 	{Set: setByID("forest"), After: "hush", Supplies: 7, Stages: 10, Gold: 20, Guests: []EnemyKind{kindOf("wild", "spider").strong(27)}, Hails: []string{
 		"Sporecap: Wipe your feet, this forest is new.",
@@ -1184,7 +1229,7 @@ var homeAreas = []Area{
 		{"boss", beatBoss("Old Stag")},
 		{"light", perfectsAtHighTide(11)},
 		{"stops", stopBigMoves(3)},
-		{"time", winWithin(60 * time.Second)},
+		{"time", hard(winWithin(55 * time.Second))},
 		{"set", winWithSet("forest")},
 	}},
 	{Set: setByID("earth"), Parts: 10, Quest: "nets", Supplies: 7, Stages: 10, Gold: 21, Guests: []EnemyKind{kindOf("wild", "troll").strong(30)}, Hails: []string{
@@ -1205,8 +1250,8 @@ var homeAreas = []Area{
 		"Quarry King: Who told you?",
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Quarry King")},
-		{"heavy", bigHitsAtLowTide(7)},
-		{"healthy", winHealthy(70)},
+		{"heavy", bigHitsAtLowTide(5)},
+		{"healthy", hard(winHealthy(80))},
 		{"unhurt", unhurtFight()},
 		{"set", winWithSet("earth")},
 	}},
@@ -1228,8 +1273,8 @@ var homeAreas = []Area{
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Lake Queen")},
 		{"cold", beatSlowed()},
-		{"perfects", perfectsInARow(9)},
-		{"noheal", winWithHeals(3)},
+		{"perfects", perfectsInARow(5)},
+		{"noheal", hard(winWithHeals(3))},
 		{"set", winWithSet("frost")},
 	}},
 	{Set: setByID("storm"), Parts: 12, Quest: "ferry", Supplies: 8, Stages: 12, Gold: 23, Guests: []EnemyKind{kindOf("basic", "blue_hopper").strong(rainPower)}, Hails: []string{
@@ -1247,9 +1292,9 @@ var homeAreas = []Area{
 		"Old Captain: No, keep it on. I wore it myself for four hundred cases. Show me what it has learned.",
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Old Captain")},
-		{"three", stopBoss(3, "Interrupt 3 lightnings")},
-		{"counter", movesInARow(80)},
-		{"time", winWithin(75 * time.Second)},
+		{"three", stopBoss(1, "Interrupt one of his lightnings")},
+		{"counter", movesInARow(70)},
+		{"time", hard(winWithin(60 * time.Second))},
 		{"set", winWithSet("storm")},
 	}},
 	{Set: setByID("square"), After: "bath", Supplies: 8, Stages: 10, Gold: 24, Rules: []Rule{SmallSteps}, Opening: squareOpening, Guests: []EnemyKind{
@@ -1266,8 +1311,8 @@ var homeAreas = []Area{
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Surveyor")},
 		{"objection", liftRules(5)},
-		{"time", winWithin(65 * time.Second)},
-		{"healthy", winHealthy(70)},
+		{"time", hard(winWithin(75 * time.Second))},
+		{"healthy", winHealthy(80)},
 		{"unhurt", unhurtFight()},
 	}},
 	{Set: setByID("alley"), After: "square", Quest: "shade", Supplies: 8, Stages: 10, Gold: 25, Rules: []Rule{NoRepeats}, Opening: alleyOpening, Guests: []EnemyKind{
@@ -1284,8 +1329,8 @@ var homeAreas = []Area{
 		{"boss", beatBoss("Miss Beige")},
 		{"twice", withoutBounce("Miss Beige")},
 		{"stops", stopBigMoves(3)},
-		{"perfects", perfectsInARow(9)},
-		{"noheal", winWithHeals(3)},
+		{"perfects", perfectsInARow(5)},
+		{"noheal", hard(winWithHeals(3))},
 	}},
 	{Set: setByID("office"), After: "alley", Quest: "blanket", Supplies: 8, Stages: 10, Gold: 26, Rules: []Rule{PleaseWait}, Opening: officeOpening, Guests: []EnemyKind{
 		kindOf("square", "clip"), kindOf("alley", "paper_stack"), kindOf("clockwork", "polisher").strong(30), kindOf("illusion", "ticket_man").strong(22),
@@ -1305,9 +1350,9 @@ var homeAreas = []Area{
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Archivist")},
 		{"overtime", winUnder(PleaseWait)},
-		{"time", winWithin(70 * time.Second)},
+		{"time", hard(winWithin(75 * time.Second))},
 		{"set", winWithSet("office")},
-		{"counter", movesInARow(80)},
+		{"counter", movesInARow(70)},
 	}},
 }
 
@@ -3267,8 +3312,8 @@ var Worlds = []World{
 		Done:  "It flies",
 	}, Achievements: []Achievement{
 		{Key: "foes", Name: "Pest Control", Text: "Defeat 250 foes", Need: 250, count: foesBeaten},
-		{Key: "perfects", Name: "Metronome", Text: "Finish 500 moves perfectly", Need: 500, count: perfectsDone},
-		{Key: "narrow", Name: "Close Call", Text: "Win a fight with 10 HP or less left", Need: 1, count: narrowWins},
+		{Key: "perfects", Name: "Metronome", Text: "Finish 300 moves perfectly", Need: 300, count: perfectsDone},
+		{Key: "narrow", Name: "Close Call", Text: "Have 10 HP or less left after beating a foe", Need: 1, count: narrowWins},
 		{Key: "master", Name: "Local Hero", Text: "Finish all challenges of one area", Need: 1, count: areasMastered},
 		{Key: "skills", Name: "Collector", Text: "Find every skill of this world", count: skillsFound},
 		{Key: "challenges", Name: "Nothing Left", Text: "Finish every challenge of this world", count: challengesDone},
@@ -3293,8 +3338,8 @@ var Worlds = []World{
 		Done:  "Four parts left",
 	}, Achievements: []Achievement{
 		{Key: "foes", Name: "Lullaby", Text: "Put 250 foes to sleep", Need: 250, count: foesBeaten},
-		{Key: "perfects", Name: "Night Shift", Text: "Finish 500 moves perfectly on Long Dusk", Need: 500, count: perfectsDone},
-		{Key: "narrow", Name: "Eyes Half Closed", Text: "Win a fight with 10 HP or less left", Need: 1, count: narrowWins},
+		{Key: "perfects", Name: "Night Shift", Text: "Finish 300 moves perfectly on Long Dusk", Need: 300, count: perfectsDone},
+		{Key: "narrow", Name: "Eyes Half Closed", Text: "Have 10 HP or less left after beating a foe", Need: 1, count: narrowWins},
 		{Key: "master", Name: "Regular Guest", Text: "Finish all challenges of one area", Need: 1, count: areasMastered},
 		{Key: "skills", Name: "Full Pillowcase", Text: "Find every skill of this world", count: skillsFound},
 		{Key: "challenges", Name: "Wide Awake", Text: "Finish every challenge of this world", count: challengesDone},
@@ -3323,8 +3368,8 @@ var Worlds = []World{
 		Done:  "All parts are back",
 	}, Achievements: []Achievement{
 		{Key: "foes", Name: "Hats Off", Text: "Make 250 foes tip their hats", Need: 250, count: foesBeaten},
-		{Key: "perfects", Name: "Tide Table", Text: "Finish 500 moves perfectly on Low Tide", Need: 500, count: perfectsDone},
-		{Key: "narrow", Name: "Almost Dry", Text: "Win a fight with 10 HP or less left", Need: 1, count: narrowWins},
+		{Key: "perfects", Name: "Tide Table", Text: "Finish 300 moves perfectly on Low Tide", Need: 300, count: perfectsDone},
+		{Key: "narrow", Name: "Almost Dry", Text: "Have 10 HP or less left after beating a foe", Need: 1, count: narrowWins},
 		{Key: "master", Name: "Harbour Regular", Text: "Finish all challenges of one area", Need: 1, count: areasMastered},
 		{Key: "skills", Name: "Full Tackle Box", Text: "Find every skill of this world", count: skillsFound},
 		{Key: "challenges", Name: "High Water Mark", Text: "Finish every challenge of this world", count: challengesDone},
@@ -3349,8 +3394,8 @@ var Worlds = []World{
 		Done:  "The queue has stopped talking",
 	}, Achievements: []Achievement{
 		{Key: "foes", Name: "Next, Please", Text: "Beat 250 foes in the queue", Need: 250, count: foesBeaten},
-		{Key: "perfects", Name: "Many Objections", Text: "Finish 500 moves perfectly in Case 400", Need: 500, count: perfectsDone},
-		{Key: "narrow", Name: "Last Minute Appeal", Text: "Win a fight with 10 HP or less left", Need: 1, count: narrowWins},
+		{Key: "perfects", Name: "Many Objections", Text: "Finish 300 moves perfectly in Case 400", Need: 300, count: perfectsDone},
+		{Key: "narrow", Name: "Last Minute Appeal", Text: "Have 10 HP or less left after beating a foe", Need: 1, count: narrowWins},
 		{Key: "master", Name: "Model Citizen", Text: "Finish all challenges of one area", Need: 1, count: areasMastered},
 		{Key: "skills", Name: "Complete Records", Text: "Find every skill of Case 400", count: skillsFound},
 		{Key: "challenges", Name: "Nothing to Declare", Text: "Finish every challenge of Case 400", count: challengesDone},

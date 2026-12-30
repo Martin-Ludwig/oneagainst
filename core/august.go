@@ -150,15 +150,15 @@ func haltThem(n int, area string) Task {
 
 // onlyDrifted asks for the harder road at every fork.
 func onlyDrifted() Goal {
-	return Goal{"Take only drifted roads", func(r *Run) bool { return r.won() && r.drifts > 0 && r.drifts == len(r.Area.Forks.Before) }, noStatus}
+	return Goal{Text: "Take only drifted roads", reached: func(r *Run) bool { return r.won() && r.drifts > 0 && r.drifts == len(r.Area.Forks.Before) }}
 }
 
 // winBeforeScarf asks to win before the scarf is done.
 func winBeforeScarf() Goal {
-	return Goal{"Win before a scarf is done", func(r *Run) bool { return r.won() && r.Enemy.Scarves == 0 }, noStatus}
+	return Goal{Text: "Win before a scarf is done", reached: func(r *Run) bool { return r.won() && r.Enemy.Scarves == 0 }}
 }
 
 // shutWithin asks for the last part of the finale.
 func shutWithin(d time.Duration) Goal {
-	return Goal{"Shut the lid in " + d.String()[:len(d.String())-1] + " seconds", func(r *Run) bool { return r.won() && r.Lid != nil && r.Lid.Since <= d }, noStatus}
+	return Goal{Text: "Shut the lid in " + d.String()[:len(d.String())-1] + " seconds", reached: func(r *Run) bool { return r.won() && r.Lid != nil && r.Lid.Since <= d }}
 }

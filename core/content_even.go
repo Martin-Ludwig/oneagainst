@@ -148,8 +148,8 @@ var evenAreas = []Area{
 			{"boss", beatBoss("Topiary")},
 			{"nods", switchInTime(3)},
 			{"drifted", onlyRoad("Take only the overgrown way")},
-			{"perfects", perfectsInARow(9)},
-			{"healthy", winHealthy(70)},
+			{"perfects", perfectsInARow(5)},
+			{"healthy", hard(winHealthy(80))},
 		}},
 	{Set: setByID("hedge"), After: "plot", Quest: "tidy_garden", Forks: evenForks([]int{3, 6, 9}, "Front Doors", "Back Doors", "Doorbell: Good parcels go to the back door, it is quieter there."),
 		Supplies: 9, Stages: 10, Gold: 38, Guests: []EnemyKind{streetMonkey, streetClipper}, Hails: []string{
@@ -168,9 +168,9 @@ var evenAreas = []Area{
 		}, Challenges: []Challenge{
 			{"boss", beatBoss("Twins Next Door")},
 			{"sleeve", breakSleeves(3)},
-			{"noheal", winWithHeals(3)},
-			{"perfects", perfectsInARow(9)},
-			{"time", winWithin(70 * time.Second)},
+			{"noheal", winWithHeals(5)},
+			{"perfects", perfectsInARow(5)},
+			{"time", hard(winWithin(75 * time.Second))},
 		}},
 	{Set: setByID("hall"), After: "hedge", Quest: "ring_once", Forks: evenForks([]int{2, 7, 9}, "Floor", "Balcony", "Raised Hand: All in favour of the balcony parcels?"),
 		Supplies: 9, Stages: 10, Gold: 38, Guests: []EnemyKind{hallYesBird, hallPaper, hallDoorbell}, Hails: []string{
@@ -189,23 +189,23 @@ var evenAreas = []Area{
 			{"boss", beatBoss("Madam Speaker")},
 			{"no", voteNo(3)},
 			{"drifted", onlyRoad("Take only the balcony way")},
-			{"perfects", perfectsInARow(11)},
-			{"healthy", winHealthy(70)},
+			{"perfects", perfectsInARow(5)},
+			{"healthy", hard(winHealthy(80))},
 		}},
 }
 
 // These three count over all runs.
 
 func switchInTime(n int) Goal {
-	return Goal{fmt.Sprintf("Get 3 nods and switch, %d times", n), func(r *Run) bool { return r.game.Profile.Switched >= n }, noStatus}
+	return Goal{Text: fmt.Sprintf("Get 3 nods and switch, %d times", n), reached: func(r *Run) bool { return r.game.Profile.Switched >= n }, tally: func(p *Profile) int { return p.Switched }, need: n}
 }
 
 func breakSleeves(n int) Goal {
-	return Goal{fmt.Sprintf("Break their shield %d times", n), func(r *Run) bool { return r.game.Profile.Sleeves >= n }, noStatus}
+	return Goal{Text: fmt.Sprintf("Break their shield %d times", n), reached: func(r *Run) bool { return r.game.Profile.Sleeves >= n }, tally: func(p *Profile) int { return p.Sleeves }, need: n}
 }
 
 func voteNo(n int) Goal {
-	return Goal{fmt.Sprintf("Vote no %d times", n), func(r *Run) bool { return r.game.Profile.Noes >= n }, noStatus}
+	return Goal{Text: fmt.Sprintf("Vote no %d times", n), reached: func(r *Run) bool { return r.game.Profile.Noes >= n }, tally: func(p *Profile) int { return p.Noes }, need: n}
 }
 
 // secondGate is where the garden has to be opened.
@@ -226,9 +226,9 @@ var secondGate = Area{
 	},
 	Challenges: []Challenge{
 		{bossKey, beatBoss("Nod")},
-		{"no_thanks", Goal{"Surprise the Nod", func(r *Run) bool { return r.Hero.Deeds.Refused }, noStatus}},
+		{"no_thanks", Goal{Text: "Surprise the Nod", reached: func(r *Run) bool { return r.Hero.Deeds.Refused }}},
 		{"noheal", winWithHeals(1)},
-		{"time", winWithin(20 * time.Second)},
+		{"time", hard(winWithin(17 * time.Second))},
 	},
 }
 
@@ -321,8 +321,8 @@ var evenSpots = []Spot{
 // evenAchievements are the long goals there.
 var evenAchievements = []Achievement{
 	{Key: "foes", Name: "Good Neighbours", Text: "Meet 250 foes in Evenfield", Need: 250, count: foesBeaten},
-	{Key: "perfects", Name: "To the Inch", Text: "Finish 500 moves perfectly in Evenfield", Need: 500, count: perfectsDone},
-	{Key: "narrow", Name: "Slightly Disagreed With", Text: "Win a fight with 10 HP or less left", Need: 1, count: narrowWins},
+	{Key: "perfects", Name: "To the Inch", Text: "Finish 300 moves perfectly in Evenfield", Need: 300, count: perfectsDone},
+	{Key: "narrow", Name: "Slightly Disagreed With", Text: "Have 10 HP or less left after beating a foe", Need: 1, count: narrowWins},
 	{Key: "master", Name: "Seconded", Text: "Finish all challenges of one area", Need: 1, count: areasMastered},
 	{Key: "skills", Name: "Well Argued", Text: "Find every skill of this world", count: skillsFound},
 	{Key: "challenges", Name: "Carried by One Vote", Text: "Finish every challenge of this world", count: challengesDone},

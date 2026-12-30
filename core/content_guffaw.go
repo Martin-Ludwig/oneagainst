@@ -93,8 +93,8 @@ var guffawAreas = []Area{
 			{"boss", beatBoss("Straight Man")},
 			{"answer", answerHim(3)},
 			{"crowded", onlyRoad("Walk only through the crowd")},
-			{"perfects", perfectsInARow(8)},
-			{"healthy", winHealthy(60)},
+			{"perfects", perfectsInARow(5)},
+			{"healthy", hard(winHealthy(80))},
 		}},
 	{Set: setByID("jokes"), After: "fair", Quest: "pies", Moody: true, Forks: guffawForks("Wide", "Narrow", "Emil: The big parcels got stuck in the narrow lane.", 2, 3, 8),
 		Supplies: 9, Stages: 10, Gold: 34, Opening: jokesOpening, Guests: []EnemyKind{squib, cardShark, ticketMan}, Words: []string{
@@ -110,18 +110,18 @@ var guffawAreas = []Area{
 		}, Challenges: []Challenge{
 			{"boss", beatBoss("Old Laugh")},
 			{"moods", merryInARow(4)},
-			{"perfects", perfectsInARow(9)},
-			{"noheal", winWithHeals(3)},
-			{"time", winWithin(70 * time.Second)},
+			{"perfects", perfectsInARow(5)},
+			{"noheal", winWithHeals(4)},
+			{"time", hard(winWithin(60 * time.Second))},
 		}},
 }
 
 func answerHim(n int) Goal {
-	return Goal{"Give the Straight Man " + times(n, "answer"), func(r *Run) bool { return r.Hero.Deeds.Answers >= n }, noStatus}
+	return Goal{Text: "Give the Straight Man " + times(n, "answer"), reached: func(r *Run) bool { return r.Hero.Deeds.Answers >= n }}
 }
 
 func merryInARow(n int) Goal {
-	return Goal{"Beat " + times(n, "cheerful foe") + " in a row", func(r *Run) bool { return r.Hero.Deeds.Merry >= n }, noStatus}
+	return Goal{Text: "Beat " + times(n, "cheerful foe") + " in a row", reached: func(r *Run) bool { return r.Hero.Deeds.Merry >= n }}
 }
 
 // onlyRoad is onlyDrifted where no snow lies.
@@ -197,8 +197,8 @@ var guffawSpots = []Spot{
 // guffawAchievements are the long goals there.
 var guffawAchievements = []Achievement{
 	{Key: "foes", Name: "Full House", Text: "Meet 250 foes in Guffaw", Need: 250, count: foesBeaten},
-	{Key: "perfects", Name: "Good Timing", Text: "Finish 500 moves perfectly in Guffaw", Need: 500, count: perfectsDone},
-	{Key: "narrow", Name: "Not Funny", Text: "Win a fight with 10 HP or less left", Need: 1, count: narrowWins},
+	{Key: "perfects", Name: "Good Timing", Text: "Finish 300 moves perfectly in Guffaw", Need: 300, count: perfectsDone},
+	{Key: "narrow", Name: "Not Funny", Text: "Have 10 HP or less left after beating a foe", Need: 1, count: narrowWins},
 	{Key: "master", Name: "Season Ticket", Text: "Finish all challenges of one area", Need: 1, count: areasMastered},
 	{Key: "skills", Name: "Whole Repertoire", Text: "Find every skill of this world", count: skillsFound},
 	{Key: "challenges", Name: "Last Laugh", Text: "Finish every challenge of this world", count: challengesDone},

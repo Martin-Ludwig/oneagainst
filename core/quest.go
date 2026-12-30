@@ -68,6 +68,10 @@ func winRuns(n int, area string) Task {
 	return Task{fmt.Sprintf("Win %s%s", times(n, "run"), in(area)), n, "runs", area, func(d deed) int { return one(d.won) }}
 }
 
+func landSkills(n int) Task {
+	return Task{fmt.Sprintf("Land %d costly skills", n), n, "skills", "", func(d deed) int { return d.costly }}
+}
+
 func finishPerfect(n int) Task {
 	return Task{fmt.Sprintf("Finish %d moves perfectly", n), n, "perfects", "", func(d deed) int { return d.perfects }}
 }
@@ -135,6 +139,7 @@ func times(n int, word string) string {
 // Errand is a quest that hangs on the board and how much of it is done.
 type Errand struct {
 	Key  string `json:"key"`
+	Area string `json:"area,omitempty"` // where it has to be done, for a quest that fits into any
 	Have int    `json:"have,omitempty"`
 }
 
@@ -227,8 +232,23 @@ func (q *Quest) Part() (part, of int) {
 	return i + 1, len(t)
 }
 
-// Quest is what the errand is about.
-func (e *Errand) Quest() *Quest { return questByKey(e.Key) }
+// Quest is what the errand is about, nil if there is no such quest any more.
+func (e *Errand) Quest() *Quest {
+	q := questByKey(e.Key)
+	if q == nil || q.Area != "" || e.Area == "" {
+		return q
+	}
+	if !slices.ContainsFunc(teachers, func(a Area) bool { return a.ID == e.Area }) {
+		return nil
+	}
+	there := *q
+	there.Area = e.Area
+	there.Text += in(e.Area)
+	return &there
+}
+
+// daily reports whether the quest is one of a day and not a part of a tale.
+func (e *Errand) daily() bool { return questIn(Quests, e.Key) >= 0 }
 
 // Done reports whether the reward waits.
 func (e *Errand) Done() bool { return e.Have >= e.Quest().Need }
@@ -260,46 +280,23 @@ func (p *Profile) Rewards(w *World, s *Spot) bool {
 // asks reports whether a quest can be done now.
 func (p *Profile) asks(q *Quest) bool { return q.Area == "" || p.MayEnter(areaByID(q.Area)) }
 
-// ask is the next quest for the board. As long as one hangs there that comes round
-// again, the others may be parts of tales.
-func (p *Profile) ask() Errand {
-	if slices.ContainsFunc(p.Errands, func(e Errand) bool { return questIn(Quests, e.Key) >= 0 }) {
-		if q := p.tell(); q != nil {
-			return Errand{Key: q.Key}
-		}
-	}
-	return p.again()
-}
-
 // tell is the next part of a tale, nil if there is none now. The tale that was told
-// least goes on first, so that everybody gets a word in.
+// least goes on first, so that everybody gets a word in, but before that come those that
+// can be done in the area of today.
 func (p *Profile) tell() *Quest {
 	var next *Quest
-	least := 0
+	least, near := 0, false
 	for _, t := range Tales {
 		told := slices.IndexFunc(t, func(q Quest) bool { return !slices.Contains(p.Told, q.Key) })
 		if told < 0 || !p.asks(&t[told]) || slices.ContainsFunc(p.Errands, func(e Errand) bool { return e.Key == t[told].Key }) {
 			continue
 		}
-		if next == nil || told < least {
-			next, least = &t[told], told
+		here := t[told].Area == "" || t[told].Area == p.Board.Area
+		if next == nil || here && !near || here == near && told < least {
+			next, least, near = &t[told], told, here
 		}
 	}
 	return next
-}
-
-// again is the first quest after the last that was asked whose area is open. They
-// come round again, so there is always one.
-func (p *Profile) again() Errand {
-	for range Quests {
-		q := &Quests[p.Asked%len(Quests)]
-		p.Asked = (p.Asked + 1) % len(Quests)
-		hangs := slices.ContainsFunc(p.Errands, func(e Errand) bool { return e.Key == q.Key })
-		if !hangs && p.asks(q) {
-			return Errand{Key: q.Key}
-		}
-	}
-	return Errand{Key: Quests[0].Key} // there are more than fit on the board
 }
 
 // areaByID returns an area or a finale. There has to be one.
@@ -310,9 +307,10 @@ func areaByID(id string) Area {
 // mendErrands fills the board and drops quests that are gone.
 func (p *Profile) mendErrands() {
 	p.Errands = slices.DeleteFunc(p.Errands, func(e Errand) bool { return e.Quest() == nil })
-	for len(p.Errands) < questsShown {
-		p.Errands = append(p.Errands, p.ask())
+	if !slices.ContainsFunc(p.venues(), func(a Area) bool { return a.ID == p.Board.Area }) {
+		p.Board = Board{Area: p.firstVenue(), Left: questsPerDay}
 	}
+	p.hangUp()
 }
 
 // advance counts a deed in an area and returns the quests that are done now.
@@ -356,25 +354,25 @@ func (p *Profile) halves(area string) string {
 }
 
 // rewardText lists the reward in words.
-func (q *Quest) rewardText() string {
+func (r Reward) rewardText() string {
 	var all []string
-	for _, r := range [...]struct {
+	for _, part := range [...]struct {
 		n    int
 		word string
-	}{{q.Gold, "gold"}, {q.Supplies, "supplies"}, {q.Scrap, "scrap"}, {q.Shards, "shards"}} {
-		if r.n > 0 {
-			all = append(all, fmt.Sprintf("%d %s", r.n, r.word))
+	}{{r.Gold, "gold"}, {r.Supplies, "supplies"}, {r.Scrap, "scrap"}, {r.Shards, "shards"}} {
+		if part.n > 0 {
+			all = append(all, fmt.Sprintf("%d %s", part.n, part.word))
 		}
 	}
 	return strings.Join(all, ", ")
 }
 
-// collect pays for an errand and hangs up the next one in its place.
+// collect pays for an errand and hangs up what comes next, if there is more today.
 func (p *Profile) collect(i int) *Quest {
 	q := p.Errands[i].Quest()
 	p.pay(q)
 	p.Errands = slices.Delete(p.Errands, i, i+1)
-	p.Errands = slices.Insert(p.Errands, i, p.ask())
+	p.hangUp()
 	return q
 }
 
@@ -384,14 +382,19 @@ func (p *Profile) pay(q *Quest) {
 		p.Favours++
 	}
 	p.addXP(q.XP())
-	p.Gold += q.Gold
-	p.Supplies += q.Supplies
-	p.Scrap += q.Scrap
-	if q.Shards > 0 {
-		p.Raw[q.Area] += q.Shards
-	}
+	p.gain(q.Reward, q.Area)
 	if t, _ := taleOf(q.Key); t != nil {
 		p.Told = append(p.Told, q.Key)
+	}
+}
+
+// gain adds a reward. Its shards are those of an area.
+func (p *Profile) gain(r Reward, area string) {
+	p.Gold += r.Gold
+	p.Supplies += r.Supplies
+	p.Scrap += r.Scrap
+	if r.Shards > 0 {
+		p.Raw[area] += r.Shards
 	}
 }
 
@@ -434,6 +437,10 @@ func (g *Game) showBoard(w *World, back func()) {
 	g.Screen = b
 }
 
+// rowsMost is how many quests a finger can still hit. Only games from before there were
+// quests of a day can have one more, and it shows up as soon as there is room.
+const rowsMost = 5
+
 func (b *QuestBoard) layout() {
 	p := &b.game.Profile
 	b.Rows, b.Buttons = b.Rows[:0], b.Buttons[:0]
@@ -443,9 +450,11 @@ func (b *QuestBoard) layout() {
 		}
 	}
 	for i, e := range p.Errands {
-		b.Rows = append(b.Rows, QuestRow{Errand: e, place: i})
+		if len(b.Rows) < rowsMost {
+			b.Rows = append(b.Rows, QuestRow{Errand: e, place: i})
+		}
 	}
-	tall := int32(402) / int32(len(b.Rows))
+	tall := int32(402) / int32(max(len(b.Rows), 3))
 	for i := range b.Rows {
 		b.Buttons = append(b.Buttons, Button{Label: b.Rows[i].Quest().Text, Area: Rect{8, 76 + tall*int32(i), 624, tall - 4}, Do: func() { b.answer(b.Rows[i]) }})
 	}

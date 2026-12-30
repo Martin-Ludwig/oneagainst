@@ -48,8 +48,8 @@ var giantAreas = []Area{
 			{bossKey, beatNamed("Little")},
 			{"church", counted(wavesKey, 3, "Stop 3 waves and save the church")},
 			{"drifted", onlyRoad("Always take the Elbow")},
-			{"perfects", perfectsInARow(9)},
-			{"noheal", winWithHeals(3)},
+			{"perfects", perfectsInARow(5)},
+			{"noheal", hard(winWithHeals(3))},
 		}},
 }
 
