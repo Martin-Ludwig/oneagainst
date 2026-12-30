@@ -4,7 +4,7 @@ n: how many locks hang on the ball (0 to 5). ball=False, bag=True: as she travel
 from nest import *
 
 W, H, OX, OY = SIZE = (222, 150, 116, 12)
-MATS = NEST | {'shelt': (R('102c44', '1c5470', '3c8ca0', '84ccc8', 'e4fcf0'), 1.1, .03), 'belly_': (R('3c2838', '64444c', '94685c', 'c49878'), .1, .05), 'orbt': (R('3c2c34', '64504c', '94785c', 'c4a47c', 'ecd8ac'), .15, .10), 'scarft': (R('8c5c14', 'd09c28', 'f8d050', 'fff0a0'), .08, .05), 'lensn': (R('3c6c94', '84bcd8', 'd4f0fc', 'ffffff'), 1.4, -.05)}
+MATS = NEST | {'shelt': (R('102c44', '1c5470', '3c8ca0', '84ccc8', 'e4fcf0'), 1.1, .03), 'belly_': (R('3c2838', '64444c', '94685c', 'c49878'), .1, .05), 'orbt': (R('3c2c34', '64504c', '94785c', 'c4a47c', 'ecd8ac'), .15, .10), 'coatt': (R('1c2c3c', '2c4458', '44647c', '6c94a8'), .1, .03), 'coatu': (R('24384c', '3c5870', '5c8098', '90b8c8'), .15, .05), 'scarft': (R('8c5c14', 'd09c28', 'f8d050', 'fff0a0'), .08, .05), 'lensn': (R('3c6c94', '84bcd8', 'd4f0fc', 'ffffff'), 1.4, -.05)}
 REST = BASE | dict(lean=0, n=0, roll=0., step=0., la=(8, 60), ra=(54, 44), ball=True, bag=False, feel=0., push=0.)
 
 
@@ -24,6 +24,7 @@ def draw(p):
         for z, y in ((12, 30), (-8, 36)): c.tube([k(-6, y - 2, z * .5), k(-18, y + 9, z), g(-4 - 8 * p['push'], y + 4, z)], [3.2, 2.8, 2.2], 'shelt')
     c.blob(k(4, 40, 0), (19, 25, 17), 'belly_', R=D @ rot('z', -8)); [c.tube([k(4 + 18 * np.cos(a), y, 17 * np.sin(a)) for a in np.linspace(.4, 2.6, 9)], [1.], 'inkn') for y in (32, 40, 48)]
     for s in (-1, 1): c.blob(k(13, 42, 8 * s), (17, 26, 11), 'shelt', R=D @ rot('z', -10))
+    if p.get('cloak'): [c.tube([k(4 + 12 * np.sin(a), 60, 11 * np.cos(a)), k(6 + 23 * np.sin(a), 38, 21 * np.cos(a)), k(6 + 26 * np.sin(a), 15, 23 * np.cos(a))], [3.6, 3.8, 3.4], 'coatt' if int(a * 7 + 20) % 3 else 'coatu', new=False) for a in np.linspace(.35, 5.2, 36)]
     c.tube([k(-6, 60, 8), k(0, 58, 14), k(9, 60, 10)], [4.4], 'scarft'); c.tube([k(2, 58, 14), k(-2, 48, 18)], [3.6, 2.6], 'scarft')
     n = D @ rot('z', p['nod']); h0 = k(-1, 75, 2); v = lambda x, y, z=0.: h0 + n @ np.array([x, y, z], float); c.blob(v(0, 0), (17, 15, 15), 'shelt', R=n)
     for s in (-1, 1): w = p['feel']; P = bezier([v(-4 + 6 * s, 12, 2), v(-8 + 12 * s, 34, 2), v(-24 + 24 * s - 6 * w, 38 + 6 * s * w, 4)], 9); c.tube(P, [1.6, 1.2], 'inkn'); [c.tube([P[-1], P[-1] + T @ np.array([-7, d, 0])], [1.6, 1], 'scarft') for d in (4, 0, -4)]

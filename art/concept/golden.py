@@ -5,7 +5,7 @@ from passage import riva as riva_, tau as tau_
 
 CALM = dict(sheathed=True, bare=True)
 tau, riva = functools.partial(tau_, look='bigbow'), functools.partial(riva_, look='sash')
-OWN = {"34": "skillicons_bill", "35": "skillicons_piggy", "36": "skillicons_ball", "37": "skillicons_jail", "38": "skillicons_beak"}
+OWN = {"34": "skillicons_bill", "35": "skillicons_piggy", "36": "skillicons_ball", "37": "skillicons_jail", "38": "skillicons_beak", "40": "skillicons_cabinet"}
 def sets(act, which, name, names): SKILLS.extend((i, 0, t) if len(q) == 0 else (i, q[0], t) for i, t, *q in names); K = __import__(OWN[act]); sugar.round_icons(K.OWN, [(i, n, t) for i, n, t in SKILLS if i.split('_')[0] in which], f'{OUT}/{name}.png')
 
 
@@ -158,13 +158,33 @@ def foes39():
 def places39(): T, V = told_two(); sheet_of([fight29('toldplan', told_of('told_porter'), far='toldplan_asleep_far', him=T, her=V), fight29('toldplan', told_of('told_rope'), far='toldplan_nobells_far', him=T, her=V), fight29('toldplan', told_of('told_applause'), far='toldplan_nochair_far', him=T, her=V), fight29('toldplan', told_of('told_carat'), far='toldplan_nochair_far', him=T, her=V)], 'orte')
 
 
-ACTS = {'39': [foes39, places39],
+# ---------------------------------------------------------------- the cabinet
+
+def coats40(): import hero, partner; return (hero.draw_cloak(hero.frames()['idle'][0])[0], hero.OX, hero.H - hero.OY), (partner.draw_cloak(partner.frames()['idle'][0])[0], partner.OX, partner.H - partner.OY)
+def tare40(an='idle', i=0): import mrtare as m; return m.draw(m.frames()[an][i] | dict(big=.70))[0], m.OX, m.H - m.OY
+def scale40(an='idle', i=0): import bigscale as b; return b.draw(b.frames()[an][i] | dict(big=.72))[0], b.OX, b.H - b.OY
+def foes40(): line_up(f'{OUT}/gegner.png', [[(t if a == 'idle' else a, of(m, a, i)) for a, i in (('idle', 0), ('slash', 1), ('final', 1), ('hurt', 0), ('ovation', 1), ('down', -1))] for t, m in (('Night Porter', 'nightporter'), ('Display Light', 'displaylight'), ('Favourite Toy', 'favouritetoy'), ('Glass Pane', 'glasspane'))], k=2)
+def bosses40():
+    boss('The Cloakroom Attendant', 'cloakroom', [('takes a skill', 'takes', 1), ('holds the number', 'holds', 1)]); boss('Grandfather Clause', 'grandfatherclause', [('points at a rule', 'points', 1), ('lets them pass', 'aside', 2)]); boss('The Cabinet Door', 'cabinetdoor', [('stands', 'stands', 0), ('opens', 'opens', 2)])
+    line_up(f'{OUT}/boss-weighed.png', [[('Mr. Tare', tare40()), ('strike', tare40('slash', 1)), ('big', tare40('final', 1)), ('hat off', tare40('bare', 1))], [('the ship is heavier', scale40('ship', 2)), ('the Baron is heavier', scale40('baron', 2)), ('exactly the same', scale40('level'))]], k=2)
+def rule40(): line_up(f'{OUT}/klingeln-und-schilder.png', [[(t, of('callbell', a, i)) for t, a, i in (('quiet', 'idle', 0), ('rings', 'rings', 1), ('stopped', 'stopped', 0), ('on an empty place', 'tag', 0))], [(t, of('callbell', a, 0)) for t, a in (('rule 1', 'rule1'), ('rule 2', 'rule2'), ('rule 3', 'rule3'), ('exception used', 'rule1_gold'))]], k=3)
+def clothes40():
+    import story_cabinet as S; T, V = coats40(); line_up(f'{OUT}/dunkle-maentel.png', [[('Tau', T), ('Riva', V), ('Baron Magpie', S.baron_c('idle')), ('Tumbler', S.tum()), ('in her armchair', S.old('sits', 0)), ('she speaks', S.old('sits_talk', 0)), ('standing', S.old('home', 0))]], k=2)
+def places40():
+    T, V = coats40(); q = dict(him=T, her=V); sheet_of([fight29('coatcheck', of('nightporter'), **q), fight29('favourites', of('displaylight'), **q), fight29('topshelf', of('glasspane'), **q), fight29('weighed', tare40(), extra=lambda s: s.sprite(*scale40("ship", 1), 344, 286, 2), **q)], 'orte')
+def small40():
+    import story_cabinet as S; small([('coatcheck', 'The Coat Check'), ('favourites', 'The Hall of Favourites'), ('topshelf', 'The Top Shelf')], [('sugilite', 'Sugilite'), ('morganite', 'Morganite'), ('danburite', 'Danburite')], [(S.prop(S.SC.showcase, 1)[0], 'somebody liked it', 1), (S.prop(S.SC.cases, 1)[0], 'not picked up yet', 1)], 'kleines')
+def icons40(): SKILLS.clear(); sets('40', ('coatcheck', 'favourites', 'topshelf'), 'skills', [('coatcheck_hook', 'Coat Hook'), ('coatcheck_lining', 'Warm Lining'), ('coatcheck_number', 'Number Nine'), ('coatcheck_avalanche', 'Coat Mountain'), ('favourites_spot', 'Limelight'), ('favourites_bear', 'One-Eared Bear'), ('favourites_ribbon', 'Velvet Ribbon'), ('favourites_train', 'Toy Train'), ('topshelf_cutter', 'Glass Cutter'), ('topshelf_ladder', 'Last Ladder'), ('topshelf_flask', 'Thursday Soup'), ('topshelf_collapse', 'Falling Shelf')])
+
+
+ACTS = {'40': [foes40, bosses40, rule40, clothes40, places40, small40, icons40],
+    '39': [foes39, places39],
     '38': [foes38, bill38, shapes38, places38, icons38, small38],
     '37': [foes37, warden37, tumbler37, shapes37, places37, icons37, small37, rule37],
     '36': [foes36, wall36, bidder36, lady36, hat36, shapes36, places36, rule36, icons36, map36, small36],
     '35': [foes35, pig35, bo35, shapes35, places35, rule35, icons35, small35],
     '34': [look34, foes34, tidy34, carat34, arm34, tare34, shapes34, places34, icons34, map34, rule34, small34]}
-STILLS = {'34': 'story_bill', '35': 'story_piggy', '36': 'story_ball', '37': 'story_jail', '38': 'story_beak', '39': 'story_told'}
+STILLS = {'34': 'story_bill', '35': 'story_piggy', '36': 'story_ball', '37': 'story_jail', '38': 'story_beak', '39': 'story_told', '40': 'story_cabinet'}
 JOBS = {f.__name__: f for q in ACTS.values() for f in q}
 for a_, m_ in STILLS.items(): JOBS |= scenes(m_, a_)
 
