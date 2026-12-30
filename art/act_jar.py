@@ -12,9 +12,20 @@ def BOSSES():
     return [fullestjar, nearlyboss, rushhour]
 
 
+class Flat:
+    """The figures of jarbits.py have no light and no points to hold, build.py wants both."""
+
+    def __init__(self, name): self.name = name
+
+    def __call__(self, p):
+        import jarbits
+        a = getattr(jarbits, self.name)(p)[0]
+        return a, np.zeros_like(a), dict(hilt=(0, 0), tip=(0, 0), off=(0, 0))
+
+
 def FIGURES():
     import jarbits
-    return [(n, F, f, ox, oy, h) for n, f, F, w, h, ox, oy in jarbits.ALL]
+    return [(n, F, Flat(f.__name__), ox, oy, h) for n, f, F, w, h, ox, oy in jarbits.ALL]
 
 
 def ICONS():
@@ -27,6 +38,14 @@ def STILLS():
     import story_jar
     story_jar.ALL = tuple(story_jar.SCENES)
     return [story_jar]
+
+
+def TOWNS():
+    """Fenna's ferry with nobody on it."""
+    def soupferry():
+        import story_jar                                                                       # village needs town.py, so only when it is painted
+        return story_jar.ferry()
+    return dict(soupferry=soupferry)
 
 
 def MAPS():

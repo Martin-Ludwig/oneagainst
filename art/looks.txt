@@ -78,3 +78,6 @@ shoes_those_are_mine     Tau looks across at his own shoes on the other side of 
 shoes_too_good_a_time    Tau looks after the minute that rolls away under the chairs
 # act 52
 plank_how_much_water     both look at the sign of the day and the full harbour behind it
+# act 54
+jar_a_label_on_every_one both look along the shelves full of jars
+jar_without_sound        both look at the half midnight built of jars
