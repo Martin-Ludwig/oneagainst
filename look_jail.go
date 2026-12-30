@@ -125,7 +125,7 @@ func init() {
 		icons: map[string]string{
 			"wicket_slam": "outerdoors_knocker", "wicket_roll_call": "outerdoors_bars",
 			"wicket_closing_time": "innercell_bolt", "wicket_lights_out": "innercell_breakout",
-			"tumbler_pick": "innercell_hairpin", "tumbler_roll_the_ball": "outerdoors_chain",
+			"tumbler_pick": "innercell_hairpin", "tumbler_roll_the_ball": "outerdoors_chain", "tumbler_skeleton_key": "innercell_bolt",
 		},
 		steps: []mapStep{{"favours", "back_for_lunch", "map_favours_2"}},
 	}.join()

@@ -24,6 +24,7 @@
 | 34 | Eine Fähigkeit, die ab hier überall gilt; ein Skill, der zeitweise mehr kostet; das Schiff ist für mehrere Akte fort; ein Boss nimmt Tau ein Kleidungsstück | `core/pinch.go` liegt in jedem Lauf, `Chain.Extra`, `core/shipless.go` und `Profile.Title`, `display.his`. Zufällige Ausrüstung gewann nur 21 %: Startwerte für übliche Gegner jetzt Power 13 bis 14, für den Boss eines Gebiets 22 bis 26, für ein Finale 17 |
 | 35 | Nach einem Finale folgte eine Rückkehr mit höherem Rang, und niemand kam hin; ein Knoten fehlte in den neuen Gebieten | `Profile.waitsAfter`: Die Punkte nach einem Finale gibt es auch vor einer `Sequel`. `newKnot` gehört ab Akt 24 an jedes Gebiet. Eine Challenge, bei der etwas ganz leer werden muss, zuerst mit `fair` messen |
 | 36 | Eine Rückkehr ohne eigenen Host, deren Ende niemand rief | Die Schlussszene gehört in `Sequel.Home` oder in `Visits`, sonst sieht sie niemand. `core/hat.go` und `Chain.Rests` für Bosse, die einen Skill sperren |
+| 37 | Gestohlene Züge bleiben für den ganzen Lauf weg | `Chain.Rests` gilt jetzt auch für Gegner (`choose`). Ein Boss braucht zwei große Züge, sobald man ihm einen nehmen kann |
 
 ## Was ein Akt kostet
 
@@ -52,6 +53,7 @@ Nur das Bauen, ohne Planung, Texte und Zeichnungen. Dollar nach der Preisliste d
 | 34 | Opus: Haken. Sonnet: Regeln (87k Token, 4 min), Bilder (121k, 12 min), Anzeige (117k, 25 min). Opus: Balance, Abnahme (153k, 15 min) | rund 90 min | nicht gerechnet | ein Kostüm, das bei Wiederholungen falsch war, Abende in einer Küche, die fort ist |
 | 35 | Sonnet: Regeln (62k Token, 2 min), Bilder (117k, 10 min), Anzeige (64k, 4 min). Opus: Balance, Abnahme (113k, 7 min) | rund 60 min neben anderem | nicht gerechnet | eine Rangsperre in der Geschichte |
 | 36 | Sonnet: Regeln, Bilder, Anzeige. Opus: Balance, Abnahme (160k Token, 18 min) | rund 70 min neben anderem | nicht gerechnet | das Ende des Akts hing nirgends, ein Hut, der im letzten Moment kippte |
+| 37 | Sonnet: Regeln, Bilder, Anzeige (90k Token, 25 min). Opus: Balance, Abnahme (120k, 20 min) | rund 75 min neben anderem | nicht gerechnet | ein Boss, dessen einziger großer Zug gestohlen werden konnte und nie wiederkam |
 
 ## Welches Modell für was
 

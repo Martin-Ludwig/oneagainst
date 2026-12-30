@@ -64,7 +64,7 @@ def jail_that_doors_open():
 
 def jail_with_a_bang():
     """Through the door one sees all those who have brought blankets."""
-    s = Stage(); X, Y = XY(); L = np.asarray(lawn().a)[:, :, :3]; s.a[:] = hx('283450'); n = noise(480, 640, 50, 3, 7) - .5; s.a[:] = ramp(clip(.4 + .3 * n), [(0, '1c2844'), (1, '54688c')]); m = (X > 176) & (X < 640) & (Y > 26) & (Y < 480); s.a[(X > 160) & (Y > 10)] = hx('b07c28'); s.a[(X > 160) & (X < 166) & (Y > 10)] = hx('fce498'); s.a[m] = (np.roll(L, 240, 1) * 1.04)[m]; f32(s); pic(s, prop(SJ.picnic), 520, 330, 3); pic(s, prop(SJ.picnic), 398, 268, 2, True); s.glow(420, 120, 300, 180, 'fcfce0', .24); f32(s); pic(s, riva('rest', 1), 262, 350, 5); pic(s, tum('home', 0), 80, 350, 3, True); return done(f32(s))
+    s = Stage(); X, Y = XY(); L = np.asarray(lawn().a)[:, :, :3]; s.a[:] = hx('283450'); n = noise(480, 640, 50, 3, 7) - .5; s.a[:] = ramp(clip(.4 + .3 * n), [(0, '1c2844'), (1, '54688c')]); m = (X > 176) & (X < 640) & (Y > 26) & (Y < 480); s.a[(X > 160) & (Y > 10)] = hx('b07c28'); s.a[(X > 160) & (X < 166) & (Y > 10)] = hx('fce498'); s.a[m] = (np.roll(L, 240, 1) * 1.04)[m]; f32(s); pic(s, prop(SJ.picnic), 520, 330, 3); pic(s, prop(SJ.picnic), 398, 268, 2, True); s.glow(420, 120, 300, 180, 'fcfce0', .24); f32(s); pic(s, riva('rest', 1), 316, 350, 5, True); pic(s, tum('home', 0), 80, 350, 3, True); return done(f32(s))
 
 
 def top_hat(s, x, y, a, col, k=1.):
@@ -93,7 +93,7 @@ def jail_until_lunch():
     s = lawn(); s.a = blurred(s.a, 5); f32(s); X, Y = XY(); m = Y > 262; n = noise(480, 640, 50, 2, 5) - .5; s.a[m] = ramp(clip(.74 + .3 * n), [(0, 'dcc4a4'), (1, 'fffaf0')])[m]; [s.a.__setitem__(m & (np.abs((X - 320) / (.4 + (Y - 262) / 200) - q) < 24), hx('e4a050')) for q in (-420, -140, 140, 420)]; f32(s); pic(s, tum('home', 0), 130, 334, 3, True)
     def key(c): c.tube([(-26, 0, 0), (16, 0, 0)], [2.6], 'goldn'); c.tube([(26 + 11 * np.cos(a), 11 * np.sin(a), 0) for a in np.linspace(0, 6.283, 20)], [2.8], 'goldn'); [c.hull((x, -5, 0), slab(2, h, 1.4, .3), 'goldn') for x, h in ((-23, 6), (-16, 4.4), (-10, 6))]; c.tube([(21, 4, 2), (31, 4, 2)], [1.3], 'inkn'); c.tube([(26, 4, 2), (26, -6, 2)], [1.3], 'inkn')
     def wrench(c): c.tube([(-22, 0, 0), (18, 0, 0)], [3], 'silvern'); [c.tube([(18, 0, 0), (25, d, 0), (31, d * .5, 0)], [3, 2], 'silvern') for d in (-7, 7)]; c.tube([(-18, 1.6, 3), (-10, 1.6, 3)], [.9], 'inkn'); c.tube([(-14, 1.6, 3), (-14, -2.4, 3)], [.9], 'inkn')
-    pic(s, made(88, 44, key, 0, 0, 22), 376, 208 + 60, 4); pic(s, made(80, 34, wrench, 0, 0, 17), 330, 326, 2); pic(s, made(80, 34, wrench, 0, 0, 17), 520, 330, 2, True); return done(f32(s))
+    pic(s, tau('rest', 1, nod=-6), 566, 340, 3, True); pic(s, made(88, 44, key, 0, 0, 22), 376, 208 + 60, 4); pic(s, made(80, 34, wrench, 0, 0, 17), 330, 326, 2); pic(s, made(80, 34, wrench, 0, 0, 17), 520, 330, 2, True); return done(f32(s))
 
 
 def jail_receipt():

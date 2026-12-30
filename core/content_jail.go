@@ -52,6 +52,9 @@ var tumblerSkills = []*Skill{
 	{ID: "tumbler_roll_the_ball", Name: "Roll the Ball", Slot: Free, Color: "#F0D070", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
 		{Name: "Roll the Ball", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
 	}},
+	{ID: "tumbler_skeleton_key", Name: "Skeleton Key", Slot: Free, Color: "#A8B8D0", Spark: "#FFFFFF", Cooldown: 7 * time.Second, Stages: []Move{
+		{Name: "Skeleton Key", Time: 1500 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 18}}},
+	}},
 }
 
 // Those who were here before as well, each as strong as it fits the place.
@@ -64,8 +67,8 @@ var (
 )
 
 var jailAreas = []Area{
-	{Set: setByID("outerdoors"), Trick: newCells, Also: []func() Trick{newKnot}, Hails: []string{"Door Knob: Visitors push. Prisoners pull. I turn red either way."}, After: "gallery", Rank: 47,
-		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Fewer Doors", "Better Doors"}, Line: "Chain: Right has better ones."},
+	{Set: setByID("outerdoors"), Trick: newCells, Also: []func() Trick{newKnot}, Hails: []string{"Door Knob: Visitors push. Prisoners pull. I turn either way."}, After: "gallery", Rank: 47,
+		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Fewer Doors", "Better Doors"}, Line: "Chain: Left has fewer doors, and right has better ones."},
 		Supplies: 9, Stages: 10, Gold: 58, Guests: []EnemyKind{jailLabel, jailDoorman}, Words: []string{
 			"Warden Wicket: It is ten o'clock, and nobody has got out. Visiting hours are over.",
 			"Tau: When do they start again?",

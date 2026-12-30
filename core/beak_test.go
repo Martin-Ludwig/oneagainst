@@ -61,10 +61,10 @@ func TestTheBeakGulpsInTurns(t *testing.T) {
 	if e := k.Edges(); e.Tau != -insideSlow || e.Riva != 0 {
 		t.Errorf("%+v", e)
 	}
-	if letPass(r, gulpKeeps); k.In != Nobody || r.Hero.Inside != Nobody {
+	if letPass(r, GulpKeeps); k.In != Nobody || r.Hero.Inside != Nobody {
 		t.Fatalf("Tau stays in: %+v", k)
 	}
-	if letPass(r, gulpEvery-gulpKeeps); k.In != Riva || r.Hero.Inside != Riva {
+	if letPass(r, gulpEvery-GulpKeeps); k.In != Riva || r.Hero.Inside != Riva {
 		t.Fatalf("Riva is not next: %+v", k)
 	}
 	if e := k.Edges(); e.Riva != -insideSlow || e.Tau != 0 {
@@ -91,7 +91,7 @@ func TestHitsFromInside(t *testing.T) {
 		t.Fatalf("%+v", k)
 	}
 	n := r.Hero.Deeds.Counts[insideKey]
-	if got := beakHit(r, tau); !beakNear(got, outTau*insideHits/100) || r.Hero.Deeds.Counts[insideKey] != n+1 {
+	if got := beakHit(r, tau); !beakNear(got, outTau*InsideHits/100) || r.Hero.Deeds.Counts[insideKey] != n+1 {
 		t.Errorf("from inside %d, outside %d", got, outTau)
 	}
 	if got := beakHit(r, riva); !beakNear(got, outRiva) || r.Hero.Deeds.Counts[insideKey] != n+1 {
@@ -155,7 +155,7 @@ func TestSkillsOfOneOnly(t *testing.T) {
 	}
 	out := beakHit(r, tau)
 	letPass(r, gulpFirst+frame)
-	if got := beakHit(r, tau); !beakNear(got, out*insideHits/100) {
+	if got := beakHit(r, tau); !beakNear(got, out*InsideHits/100) {
 		t.Errorf("inside %d, outside %d", got, out)
 	}
 	letPass(r, gulpEvery)
@@ -182,9 +182,9 @@ func TestBothHalvesOfASharedMove(t *testing.T) {
 			alone := beakHit(r, i)
 			k.In, r.Hero.Inside = who, who
 			knot.Turns = KnotTurns
-			want := 100 + knotDoes*insideHits/100
+			want := 100 + knotDoes*InsideHits/100
 			if who == maker {
-				want = insideHits + knotDoes
+				want = InsideHits + knotDoes
 			}
 			if got := beakHit(r, i); !beakNear(got, alone*want/100) || r.Hero.Deeds.Counts[insideKey] != 1 {
 				t.Errorf("%v in, %v makes it: %d, alone %d, want %d percent", who, maker, got, alone, want)
