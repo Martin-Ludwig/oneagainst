@@ -14,7 +14,8 @@ def BOSSES():
 
 def FIGURES():
     import boardbits
-    return [(n, F, f, ox, oy, h) for n, f, F, w, h, ox, oy in boardbits.ALL if n == 'mouldseat']
+    from act_minute import Flat
+    return [(n, F, Flat(f.__name__), ox, oy, h) for n, f, F, w, h, ox, oy in boardbits.ALL if n == 'mouldseat']
 
 
 def ICONS():
