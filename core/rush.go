@@ -31,10 +31,11 @@ type Rush struct {
 	Tip     Advice        // after a defeat
 	Trial   bool          // among the prototypes, nothing of it is kept
 
-	hp   int // for the next boss
-	rest int // the skill that rests then, 0 for none
-	back func()
-	game *Game
+	hp    int  // for the next boss
+	rest  int  // the skill that rests then, 0 for none
+	woken bool // somebody in the pocket has already helped the heroes up
+	back  func()
+	game  *Game
 }
 
 // openRush notices when a world is complete. After that its bosses stay ready, even if a
@@ -112,7 +113,7 @@ func (m *Rush) Update(in Input, _ time.Duration) {
 }
 
 func (m *Rush) start() {
-	m.Beaten, m.Time, m.Outcome, m.Record, m.First, m.hp, m.rest = 0, 0, Fighting, false, false, 0, 0
+	m.Beaten, m.Time, m.Outcome, m.Record, m.First, m.hp, m.rest, m.woken = 0, 0, Fighting, false, false, 0, 0, false
 	m.next()
 }
 
@@ -127,6 +128,9 @@ func (m *Rush) next() {
 	}
 	r := &Run{Area: a, Stage: a.Stages - 1, Level: rushLevel, Hero: hero, game: m.game, venture: m}
 	r.open()
+	if k := r.pocket(); k != nil && k.is(smallHush) {
+		k.Done = m.woken
+	}
 	if m.rest > 0 {
 		c := &r.Hero.Chains[m.rest]
 		c.Rests = true
@@ -169,6 +173,9 @@ func tired(f *Fighter) int {
 // over goes on with the next boss, or ends the row.
 func (m *Rush) over(r *Run) {
 	m.Time += r.Time
+	if k := r.pocket(); k != nil && k.is(smallHush) {
+		m.woken = k.Done
+	}
 	p := &m.game.Profile
 	if r.Outcome != Won {
 		if m.Tip = (Advice{}); r.Outcome == Lost {

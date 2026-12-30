@@ -19,9 +19,10 @@ def draw(p):
     c.tube([h(7.4 + 4 * np.cos(a), 1 + 4.6 * np.sin(a)) for a in np.linspace(0, 6.283, 15)], [.7], 'goldn'); c.tube([h(11, 0), h(14, -8), k(16, 92, 14)], [.5], 'goldn')
     # the hat with a band of striking paper
     c.hull(v(0, 11), drum(1.8, 23, 30), 'plumw', R=n); c.hull(v(0, 23), drum(11, 15.6, 30, 17), 'plumw', R=n); c.hull(v(0, 16), drum(3, 16.6, 30), 'stripb', R=n)
-    for i in range(p['left']):
+    left = int(round(p['left']))                                                  # acts() hands on floats
+    for i in range(left):
         a = np.radians(200 - 44 * i); b = v(9 * np.cos(a), 32, 9 * np.sin(a) * .9 + 2); t = v(15 * np.cos(a), 52 + 3 * (i % 2), 12 * np.sin(a) + 3); c.tube([b, t], [1.7], 'matchw'); c.blob(t, (3, 4, 3), 'headm')
-        if p['burns'] and i == p['left'] - 1: q = p['burns']; c.blob(t + T @ np.array([0, 5, 0]), (5 * q, 7 * q, 5 * q), 'flamem'); c.tube([t + T @ np.array([0, 6, 0]), t + T @ np.array([1.4, 14 + 4 * q, 0]), t + T @ np.array([-.8, 20 + 7 * q, 0])], [4 * q, 2.6 * q, .4], 'flamem', new=False)
+        if p['burns'] and i == left - 1: q = p['burns']; c.blob(t + T @ np.array([0, 5, 0]), (5 * q, 7 * q, 5 * q), 'flamem'); c.tube([t + T @ np.array([0, 6, 0]), t + T @ np.array([1.4, 14 + 4 * q, 0]), t + T @ np.array([-.8, 20 + 7 * q, 0])], [4 * q, 2.6 * q, .4], 'flamem', new=False)
     H_ = []
     for s, e in ((-1, p['la']), (1, p['ra'])): b = g(*e, 20); ends(c, k(25 * s, 80, 5), b, 'boxb', (4.4, 4, 3.4), 'whitew', 6); H_.append(b)
     B = T @ rot('z', p['cane'] - 90); q = H_[0]; c.tube([q + B @ np.array([0, z, 4]) for z in (-46, 14)], [2.2], 'matchw'); c.blob(q + B @ np.array([0, 18, 4]), (4.6, 5.6, 4.6), 'headm', R=B)

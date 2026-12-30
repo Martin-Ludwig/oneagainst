@@ -214,6 +214,10 @@ func (h *hud) equipment(g *core.Game, e *core.Equipment, view *scene) {
 			h.text(b.Label, mid, float32(b.Area.Y)+50, 1.8, 0.5, ivory)
 			continue
 		}
+		if b.Label == core.TextPocket {
+			h.pocketButton(b, p.Riding(), view)
+			continue
+		}
 		if b.Label == core.TextMould {
 			mid := float32(b.Area.X + b.Area.W/2)
 			mouldSign(mid, float32(b.Area.Y)+28)

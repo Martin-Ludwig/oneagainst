@@ -269,6 +269,11 @@ func picturesOf(area *core.Set) []string {
 			names = append(names, k, k+"_light")
 		}
 	}
+	if behindTheStove(area.ID) {
+		for _, k := range behind {
+			names = append(names, k, k+"_light")
+		}
+	}
 	return names
 }
 

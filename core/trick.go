@@ -67,6 +67,9 @@ func (noTrick) Struck(*Bout, Blow)        {}
 func (noTrick) Catch(int) int             { return 0 }
 func (noTrick) Edges() Edges              { return Edges{} }
 
+// keeper is a rule whose best result stays in the saved game, under a key.
+type keeper interface{ best() (key string, n int) }
+
 // Bout is the fight as a trick sees it.
 type Bout struct {
 	Foe    *Enemy
@@ -209,7 +212,7 @@ func (b *Bout) Keep(percent int) { b.Foe.floor = b.Foe.MaxHP * percent / 100 }
 
 // EveryTrick is one of each, for a look at all of them.
 func EveryTrick() (all []Trick) {
-	all = append(all, newPinch())
+	all = append(all, newPinch(), newPocket(&smalls[0]))
 	for _, a := range Places() {
 		for _, make := range append([]func() Trick{a.Trick, a.Boss.trick}, a.Also...) {
 			if make != nil {
@@ -312,6 +315,10 @@ func (r *Run) Offered() int { return len(r.offers()) }
 func (r *Run) fallen() {
 	for _, t := range r.Enemy.Tricks {
 		t.Won(&Bout{Foe: &r.Enemy, Heroes: &r.Hero, Rng: r.game.rng})
+		if t, ok := t.(keeper); ok {
+			key, n := t.best()
+			r.game.Profile.Counts[key] = max(r.game.Profile.Counts[key], n)
+		}
 	}
 }
 
