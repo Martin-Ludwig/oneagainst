@@ -42,8 +42,8 @@ func TestSaltOnBothSides(t *testing.T) {
 		t.Fatalf("the run begins with %d and %d grains", s.Foe, s.Heroes)
 	}
 	press(r, 0, false)
-	if press(r, 0, true); s.Foe != saltStarts || r.Hero.Deeds.Counts[rinseKey] != 0 {
-		t.Error("the basic attack leaves or washes salt")
+	if press(r, 0, true); s.Foe != saltStarts+2 || r.Hero.Deeds.Counts[rinseKey] != 0 {
+		t.Errorf("%d grains after two basic attacks, %d washes", s.Foe, r.Hero.Deeds.Counts[rinseKey])
 	}
 	for range saltMost + 2 {
 		bite(r, 0)

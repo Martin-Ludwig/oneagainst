@@ -15,7 +15,7 @@ type salted interface {
 
 // Salt is the rule of all three places: every hit leaves a grain on whoever takes it. A full
 // load makes its bearer load faster, a costly hit washes the load off and does more for it.
-// The basic attack of the heroes leaves and washes nothing.
+// The basic attack leaves its grain like any other hit, but it washes nothing.
 type Salt struct {
 	noTrick
 	Heroes int // grains on the two, 0 to 5, they stay for the next fight
@@ -50,7 +50,7 @@ func (s *Salt) Weigh(_ *Bout, m Blow) int {
 }
 
 func (s *Salt) Feel(b *Bout, m Blow) {
-	if !m.Pressed || m.Damage == 0 {
+	if m.Damage == 0 {
 		return
 	}
 	if rinses(m) && s.Foe > 0 {
