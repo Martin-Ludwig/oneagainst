@@ -154,7 +154,7 @@ var courseFinale = Area{
 		{bossKey, beatNamed("Miss Thyme")},
 		{"noheal", winWithHeals(1)},
 		{"perfects", perfectsInARow(4)},
-		{"time", hard(winWithin(33 * time.Second))},
+		{"time", hard(winWithin(32 * time.Second))},
 	},
 }
 
