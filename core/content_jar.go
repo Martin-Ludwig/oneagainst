@@ -81,7 +81,7 @@ var jarAreas = []Area{
 var jarFinale = Area{
 	Set: &Set{
 		ID: "notneeded", Name: "Not Needed", Place: "The Shelves", Color: "#F0D070", Spark: "#FFFFFF",
-		Boss: EnemyKind{ID: "nearly", Name: "Nearly", HP: 350, Power: 17, Pause: 450 * time.Millisecond},
+		Boss: EnemyKind{ID: "nearly", Name: "Nearly", HP: 330, Power: 13, Pause: 450 * time.Millisecond},
 	},
 	After: "cuckoohouse", Stages: 1, Gold: 35, Duel: true, Also: []func() Trick{newKnot}, Opening: jarOnlyEleven,
 	Words: []string{
