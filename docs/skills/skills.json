@@ -7729,7 +7729,7 @@
      "id": "soap_bubble",
      "name": "Soap Bubble",
      "hp": 105,
-     "power": 11,
+     "power": 10,
      "pauseMs": 500,
      "skills": [
       "basic_jab",
@@ -7800,7 +7800,7 @@
      "id": "bottle_brush",
      "name": "Bottle Brush",
      "hp": 120,
-     "power": 11,
+     "power": 10,
      "pauseMs": 650,
      "skills": [
       "basic_blade",
@@ -7818,8 +7818,8 @@
    "boss": {
     "id": "the_plug",
     "name": "The Plug",
-    "hp": 330,
-    "power": 20,
+    "hp": 400,
+    "power": 16,
     "pauseMs": 450,
     "skills": [
      "basic_jab",

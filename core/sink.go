@@ -25,10 +25,10 @@ func newDrain() Trick { return &Drain{Left: drainFirst} }
 func (d *Drain) Begin(*Bout) { *d = Drain{Left: drainFirst} }
 
 func (d *Drain) Pass(b *Bout) bool {
-	every, up := drainEvery, false
+	every, up := DrainEvery, false
 	for _, t := range b.Foe.Tricks {
 		if t, ok := t.(upright); ok && t.stands() {
-			every, up = plugDrains, true
+			every, up = PlugDrains, true
 		}
 	}
 	if up {
@@ -100,8 +100,9 @@ func (s *Sponge) Feel(b *Bout, m Blow) {
 	switch {
 	case s.soaks(m):
 		if s.swallows() {
-			if s.Gulps++; s.Gulps == gulpsToSpill {
-				s.Wringing = Pause(spillLoads)
+			b.Say(textSoaksIn)
+			if s.Gulps++; s.Gulps == GulpsToSpill {
+				s.Wringing = Pause(SpillLoads)
 			}
 		}
 		s.hits++
@@ -146,7 +147,7 @@ func (p *Plug) Begin(*Bout) { *p = Plug{Left: plugFirst} }
 
 func (p *Plug) stands() bool { return p.Up }
 
-func (p *Plug) sit() { *p = Plug{Left: plugSits} }
+func (p *Plug) sit() { *p = Plug{Left: PlugSits} }
 
 func (p *Plug) Pass(b *Bout) bool {
 	if b.Halved() {
@@ -158,7 +159,7 @@ func (p *Plug) Pass(b *Bout) bool {
 	case p.Up:
 		p.sit()
 	default:
-		*p = Plug{Up: true, Left: plugStands}
+		*p = Plug{Up: true, Left: PlugStands}
 		b.Once(plugSeenKey, textMakeHimSit)
 	}
 	return false
@@ -176,7 +177,7 @@ func (p *Plug) Feel(b *Bout, m Blow) {
 	if !p.Up || !m.Pressed || !m.Costly() || m.Raw == 0 {
 		return
 	}
-	if p.Hits++; p.Hits >= plugNeeds && b.Foe.Alive() {
+	if p.Hits++; p.Hits >= PlugNeeds && b.Foe.Alive() {
 		p.sit()
 	}
 }

@@ -599,7 +599,7 @@ challenge pier/perfects
 challenge plates/boss
 challenge plates/current
 challenge plates/drifted
-challenge plates/healthy
+challenge plates/noheal
 challenge plates/perfects
 challenge plot/boss
 challenge plot/drifted

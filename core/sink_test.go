@@ -46,7 +46,7 @@ func TestTheDrainNeverTakesTheLastEnergy(t *testing.T) {
 		if r.Hero.Energy != c.keeps || r.Enemy.Energy != c.keeps || !d.Flows {
 			t.Errorf("%d energy: %d and %d are left", c.has, r.Hero.Energy, r.Enemy.Energy)
 		}
-		if d.Left != drainEvery {
+		if d.Left != DrainEvery {
 			t.Errorf("it pulls again in %v", d.Left)
 		}
 	}
@@ -103,7 +103,7 @@ func TestTheSpongeSwallowsTwoOfThree(t *testing.T) {
 			t.Errorf("hit %d lands: %v", i+1, landed)
 		}
 	}
-	if s.Gulps != gulpsToSpill || s.Wringing != Pause(spillLoads) || s.Edges().FoeSpeed != -20 {
+	if s.Gulps != GulpsToSpill || s.Wringing != Pause(SpillLoads) || s.Edges().FoeSpeed != -20 {
 		t.Errorf("%d gulps, wringing %v, %d%%", s.Gulps, s.Wringing, s.Edges().FoeSpeed)
 	}
 	hp := r.Enemy.HP
@@ -132,7 +132,7 @@ func TestACostlyHitAtTheLastMomentCounts(t *testing.T) {
 	press(r, costly, false)
 	plain := hp - r.Enemy.HP - spillBack
 	r, s = full(t)
-	if !s.Pass(bout(r, spillLoads-frame)) {
+	if !s.Pass(bout(r, SpillLoads-frame)) {
 		t.Fatal("he does not stand still")
 	}
 	hp, ours := r.Enemy.HP, r.Hero.HP
@@ -147,7 +147,7 @@ func TestASpongeThatIsLeftAlone(t *testing.T) {
 	r, s := full(t)
 	ours, theirs := r.Hero.HP, r.Enemy.HP
 	r.Enemy.hurt(1, 1) // poison and burns are no hits
-	if s.Pass(bout(r, spillLoads-frame)); s.Wringing == 0 || r.Enemy.HP != theirs-1 {
+	if s.Pass(bout(r, SpillLoads-frame)); s.Wringing == 0 || r.Enemy.HP != theirs-1 {
 		t.Fatal("something else ends it")
 	}
 	s.Pass(bout(r, frame))
@@ -159,7 +159,7 @@ func TestASpongeThatIsLeftAlone(t *testing.T) {
 
 func TestTheBasicAttackAloneMovesNeitherDrainNorPlug(t *testing.T) {
 	r, d, p := atTheDrain(t)
-	d.Flows, p.Up, p.Left = true, true, plugStands
+	d.Flows, p.Up, p.Left = true, true, PlugStands
 	for range 9 {
 		press(r, 0, true)
 	}
@@ -178,17 +178,17 @@ func TestThePlugStandsUp(t *testing.T) {
 		t.Error("nobody sees it coming")
 	}
 	letPass(r, plugShows)
-	if !p.Up || d.Flows || d.Left > plugDrains {
+	if !p.Up || d.Flows || d.Left > PlugDrains {
 		t.Errorf("up %v, flows %v, drain in %v", p.Up, d.Flows, d.Left)
 	}
 	r.Hero.Energy = 5
-	if letPass(r, plugDrains); r.Hero.Energy != 4 || d.Flows {
+	if letPass(r, PlugDrains); r.Hero.Energy != 4 || d.Flows {
 		t.Errorf("%d energy, flows %v", r.Hero.Energy, d.Flows)
 	}
-	if letPass(r, plugStands-plugDrains+frame); p.Up {
+	if letPass(r, PlugStands-PlugDrains+frame); p.Up {
 		t.Error("he does not sit down by himself")
 	}
-	if letPass(r, plugSits+frame); !p.Up {
+	if letPass(r, PlugSits+frame); !p.Up {
 		t.Error("he does not stand up again")
 	}
 }
@@ -198,18 +198,18 @@ func TestTwoCostlyHitsSitThePlugDown(t *testing.T) {
 	costly := r.Hero.chain("basic_heavy")
 	press(r, costly, false)
 	sitting := r.Enemy.MaxHP - r.Enemy.HP
-	p.Up, p.Left = true, plugStands
+	p.Up, p.Left = true, PlugStands
 	hp := r.Enemy.HP
 	if press(r, costly, false); p.Hits != 1 || hp-r.Enemy.HP != sitting*(100+plugMore)/100 {
 		t.Errorf("%d hits, %d damage", p.Hits, hp-r.Enemy.HP)
 	}
-	if press(r, costly, false); p.Up || p.Left != plugSits {
+	if press(r, costly, false); p.Up || p.Left != PlugSits {
 		t.Error("he stands on")
 	}
 	// The first hit while he stands, the second after he has sat down.
-	p.Up, p.Left = true, plugStands
+	p.Up, p.Left = true, PlugStands
 	press(r, costly, false)
-	p.Pass(bout(r, plugStands))
+	p.Pass(bout(r, PlugStands))
 	press(r, costly, false)
 	if p.Up || p.Hits != 0 {
 		t.Errorf("%d hits are kept", p.Hits)
@@ -220,7 +220,7 @@ func TestBeatingThePlugWhileHeStands(t *testing.T) {
 	for _, up := range []bool{true, false} {
 		r, _, p := atTheDrain(t)
 		if up {
-			p.Up, p.Left, p.Hits = true, plugStands, 1
+			p.Up, p.Left, p.Hits = true, PlugStands, 1
 		}
 		r.Enemy.HP = 1
 		press(r, r.Hero.chain("basic_heavy"), false) // the second hit and the victory at once

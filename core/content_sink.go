@@ -7,24 +7,24 @@ import "time"
 
 const (
 	drainFirst = 4 * time.Second
-	drainEvery = 8 * time.Second
+	DrainEvery = 8 * time.Second
 	drainShows = 2 * time.Second
 	drainTakes = 1  // energy from each, but never the last one
 	flowMore   = 25 // percent, for the next costly hit of the heroes
 
 	gulpAt       = 3 // basic hits: the first one lands, the Sponge swallows the other two
 	gulpSlower   = 5 // percent for every one
-	gulpsToSpill = 4
-	spillLoads   = 2 * time.Second
+	GulpsToSpill = 4
+	SpillLoads   = 2 * time.Second
 	spillBack    = 25 // damage to himself
 
 	plugFirst  = 4 * time.Second // the Plug
 	plugShows  = 1500 * time.Millisecond
-	plugStands = 10 * time.Second
-	plugSits   = 8 * time.Second
+	PlugStands = 10 * time.Second
+	PlugSits   = 8 * time.Second
 	plugMore   = 50 // percent, while he stands
-	plugDrains = 3 * time.Second
-	plugNeeds  = 2 // costly hits
+	PlugDrains = 3 * time.Second
+	PlugNeeds  = 2 // costly hits
 
 	currentKey  = "current_ridden"
 	standingKey = "beaten_standing"
@@ -33,6 +33,7 @@ const (
 	textThatsTheDrain = "Speck: That's the drain! It pulls a bit of energy out of everybody."
 	textNowItPushes   = "Speck: And now it pushes. Hit them while the water's with you!"
 	textFryingPan     = "The Sponge: The frying pan said that I smell. That was in March."
+	textSoaksIn       = "The Sponge: Small hits soak in. After four of those, I have to wring myself out."
 	textMakeHimSit    = "Speck: The sea's running out! Make him sit down!"
 	textMissingMeYet  = "The Plug: Are they missing me yet?"
 )
@@ -60,11 +61,11 @@ var plugSkills = []*Skill{
 
 // Those who were here before as well, each as strong as it fits the place.
 var (
-	platesRing    = kindOf("concord", "napkin_ring").strong(11)
-	platesMudling = kindOf("earth", "mudling").strong(11)
-	whirlBubble   = kindOf("plates", "soap_bubble").strong(11)
-	whirlDeckhand = kindOf("storm", "deckhand").strong(11)
-	whirlFisher   = kindOf("frost", "ice_fisher").strong(11)
+	platesRing    = kindOf("concord", "napkin_ring").strong(10)
+	platesMudling = kindOf("earth", "mudling").strong(10)
+	whirlBubble   = kindOf("plates", "soap_bubble").strong(10)
+	whirlDeckhand = kindOf("storm", "deckhand").strong(10)
+	whirlFisher   = kindOf("frost", "ice_fisher").strong(10)
 )
 
 var sinkAreas = []Area{
@@ -82,7 +83,7 @@ var sinkAreas = []Area{
 			{"current", counted(currentKey, 25, "Ride the current 25 times")},
 			{"drifted", onlyRoad("Always take the way over the plate")},
 			{"perfects", perfectsInARow(5)},
-			{"healthy", hard(winHealthy(80))},
+			{"noheal", hard(winWithHeals(3))},
 		}},
 	{Set: setByID("whirl"), Trick: newDrain, Also: []func() Trick{newKnot}, Opening: sinkScrubbed, After: "plates",
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Left Round", "Right Round"}, Line: "Deckhand: Left is wet. Right is wet, and it spins."},
@@ -137,7 +138,7 @@ var sinkTale = Tale{
 	{"floating_by_mistake", "Napkin Ring", "Would you pull me out? I'm floating out here by mistake.", winFights(12, "plates"), Reward{Gold: 980, Supplies: 6},
 		[]string{"Napkin Ring: Win your fights near me, please. Whenever somebody falls in, a wave takes me closer to land."},
 		[]string{"Napkin Ring: Thank you. I was about to rescue you, just so you know."}},
-	{"hat_first", "Deckhand", "Could you show me how to hit with the current? I always go in with my hat first.", countUp(currentKey, 12, "whirl", "Hit 12 times with the current", "hits"), Reward{Gold: 1000, Supplies: 6},
+	{"hat_first", "Deckhand", "Could you show me how to hit with the current? I go in hat first.", countUp(currentKey, 12, "whirl", "Hit 12 times with the current", "hits"), Reward{Gold: 1000, Supplies: 6},
 		[]string{"Deckhand: I'm looking for a ship of a normal size, but I'd settle for staying on my feet."},
 		[]string{"Deckhand: My hat went down the drain, and I'm still standing. That's a good trade."}},
 	{"proper_scrub", "Bottle Brush", "Would you send twenty of them my way? They need a proper scrub.", beatFoes(20, "whirl"), Reward{Gold: 1000, Supplies: 6},
