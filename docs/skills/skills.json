@@ -1277,6 +1277,24 @@
    "supplies": 9,
    "newVocabulary": [],
    "why": "Nur Daten."
+  },
+  {
+   "step": 72,
+   "set": "cheapfloor",
+   "rank": 0,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Nur Daten."
+  },
+  {
+   "step": 73,
+   "set": "gallery",
+   "rank": 0,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Nur Daten."
   }
  ],
  "sets": [
@@ -6804,6 +6822,136 @@
     ],
     "look": "Ein großes rosa Sparschwein, das bei jedem Schritt klimpert",
     "trick": "Schütteln, jede Münze gibt Energie"
+   }
+  },
+  {
+   "id": "cheapfloor",
+   "name": "Cheap Floor",
+   "playstyle": "Tanzen: treten, drehen, wieder von vorn.",
+   "palette": [
+    "#C88898",
+    "#F0E0C8",
+    "#5878A0",
+    "#2C2438"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "cheapfloor_shoes",
+      "nursery_horse"
+     ],
+     "text": "Gebremst trifft das Schaukelpferd schwerer"
+    }
+   ],
+   "area": {
+    "id": "cheap_floor",
+    "name": "The Cheap Floor",
+    "look": "Der untere Teil eines schwingenden Ballsaals, in der Mitte liegt ein Hut."
+   },
+   "enemies": [
+    {
+     "id": "canape",
+     "name": "Canapé",
+     "hp": 110,
+     "power": 13,
+     "pauseMs": 500,
+     "skills": [
+      "basic_jab",
+      "basic_kick"
+     ],
+     "look": "Ein Häppchen auf einem Tablett mit einer sehr hohen Olive",
+     "trick": "Schnell: immer weiter angreifen"
+    },
+    {
+     "id": "dance_card",
+     "name": "Dance Card",
+     "hp": 125,
+     "power": 13,
+     "pauseMs": 600,
+     "skills": [
+      "basic_blade",
+      "basic_heavy"
+     ],
+     "look": "Eine Tanzkarte mit Bleistift an der Schnur",
+     "trick": "Großer Zug: Er bringt den Hut"
+    }
+   ],
+   "guests": [
+    "costume",
+    "usher"
+   ],
+   "boss": {
+    "id": "the_wallflower",
+    "name": "The Wallflower",
+    "hp": 310,
+    "power": 24,
+    "pauseMs": 450,
+    "skills": [
+     "basic_jab",
+     "basic_heavy",
+     "basic_kick"
+    ],
+    "look": "Eine große Blume an der Wand, mit Wurzeln in Tanzschuhen",
+    "trick": "Immer wieder etwas in den Hut werfen"
+   }
+  },
+  {
+   "id": "gallery",
+   "name": "Gallery",
+   "playstyle": "Glänzen: Fächer, Schuhe polieren, dann fällt der Leuchter.",
+   "palette": [
+    "#4888A0",
+    "#F0D070",
+    "#E8E8F0",
+    "#1C2438"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "gallery_fan",
+      "costumes_hat"
+     ],
+     "text": "Mit Decoy trifft der Zylinder härter"
+    }
+   ],
+   "area": {
+    "id": "the_gallery",
+    "name": "The Gallery",
+    "look": "Die teure Empore über dem Saal, überall Spiegel und Kerzen."
+   },
+   "enemies": [
+    {
+     "id": "chandelier_arm",
+     "name": "Chandelier Arm",
+     "hp": 125,
+     "power": 13,
+     "pauseMs": 650,
+     "skills": [
+      "basic_blade",
+      "basic_heavy"
+     ],
+     "look": "Ein Arm vom Kronleuchter mit zwei Kerzen",
+     "trick": "Großer Zug: Er bringt den Hut"
+    }
+   ],
+   "guests": [
+    "dance_card",
+    "mirror_monkey",
+    "hat_rabbit"
+   ],
+   "boss": {
+    "id": "the_highest_bidder",
+    "name": "The Highest Bidder",
+    "hp": 310,
+    "power": 24,
+    "pauseMs": 450,
+    "skills": [
+     "basic_jab",
+     "basic_heavy",
+     "basic_kick"
+    ],
+    "look": "Ein Pfau mit Bieterkarten statt Federn",
+    "trick": "Er wirft doppelt hinein, dann den Hut gewinnen"
    }
   }
  ],
@@ -25095,6 +25243,451 @@
      "follow": null,
      "impact": "Ein kleines Licht bleibt an.",
      "icon": "A small glowing night light."
+    }
+   ]
+  },
+  {
+   "id": "cheapfloor_cane",
+   "set": "cheapfloor",
+   "name": "Dancing Cane",
+   "slot": "auto",
+   "text": "Taps for 4 twice, then sweeps for 13.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Dancing Cane",
+     "chargeMs": 350,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 4
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein Stock klopft den Takt.",
+     "icon": "A dancing cane."
+    },
+    {
+     "name": "And Two",
+     "chargeMs": 350,
+     "energy": 0,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 4
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Er klopft noch einmal.",
+     "icon": "A cane tapping twice."
+    },
+    {
+     "name": "And Turn",
+     "chargeMs": 800,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 13
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Eine Drehung, und der Stock fegt herum.",
+     "icon": "A cane in a full circle."
+    }
+   ]
+  },
+  {
+   "id": "cheapfloor_shoes",
+   "set": "cheapfloor",
+   "name": "Wrong Foot",
+   "slot": "free",
+   "text": "Hit for 13 and slow the foe for 4 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Wrong Foot",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 13
+      },
+      {
+       "do": "apply",
+       "status": "slow",
+       "amount": 4,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 5
+       }
+      ],
+      "text": "Any other skill heals 5."
+     },
+     "impact": "Jemand tritt auf den falschen Fuß.",
+     "icon": "A shoe on another shoe."
+    }
+   ]
+  },
+  {
+   "id": "cheapfloor_punch",
+   "set": "cheapfloor",
+   "name": "Bowl of Punch",
+   "slot": "heal",
+   "text": "Heal 19 and gain Regen for 3 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Bowl of Punch",
+     "chargeMs": 800,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 19
+      },
+      {
+       "do": "apply",
+       "status": "regen",
+       "amount": 3,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "gain_energy",
+        "amount": 1
+       }
+      ],
+      "text": "Any other skill gives 1 energy."
+     },
+     "impact": "Eine Kelle Bowle mit Früchten.",
+     "icon": "A punch bowl with fruit."
+    }
+   ]
+  },
+  {
+   "id": "cheapfloor_waltz",
+   "set": "cheapfloor",
+   "name": "Slow Waltz",
+   "slot": "free",
+   "text": "Hit for 11 three times.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Slow Waltz",
+     "chargeMs": 1500,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 11,
+       "hits": 3
+      }
+     ],
+     "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "slow",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "A slowed foe takes 8 more."
+     },
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "haste",
+        "amount": 4,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Haste for 4 seconds."
+     },
+     "impact": "Eins, zwei, drei, und jeder Schritt trifft.",
+     "icon": "Three swirling steps."
+    }
+   ]
+  },
+  {
+   "id": "gallery_fan",
+   "set": "gallery",
+   "name": "Paper Fan",
+   "slot": "free",
+   "text": "Gain 1 Decoy and Shield 8.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Paper Fan",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "decoy",
+       "amount": 1,
+       "to": "self"
+      },
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 8,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 7
+       }
+      ],
+      "text": "A hit does 7 more."
+     },
+     "impact": "Ein Fächer klappt auf, dahinter ist niemand mehr.",
+     "icon": "An open paper fan."
+    }
+   ]
+  },
+  {
+   "id": "gallery_bid",
+   "set": "gallery",
+   "name": "Higher Bid",
+   "slot": "free",
+   "text": "Hit for 15 and remove a buff.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Higher Bid",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 15
+      },
+      {
+       "do": "strip",
+       "amount": 1
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 6,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 6."
+     },
+     "impact": "Eine Karte geht hoch, und der andere verliert etwas.",
+     "icon": "A raised bidding card."
+    }
+   ]
+  },
+  {
+   "id": "gallery_canape",
+   "set": "gallery",
+   "name": "Canapé Plate",
+   "slot": "heal",
+   "text": "Heal 16 and take 3 seconds off the other cooldowns.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Canapé Plate",
+     "chargeMs": 700,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 16
+      },
+      {
+       "do": "speed_cooldowns",
+       "seconds": 3
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 5,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 5."
+     },
+     "impact": "Drei Häppchen, sehr schnell gegessen.",
+     "icon": "A silver plate of canapés."
+    }
+   ]
+  },
+  {
+   "id": "gallery_sash",
+   "set": "gallery",
+   "name": "Long Sash",
+   "slot": "free",
+   "text": "Shield 18.",
+   "passive": null,
+   "lasting": {
+    "trigger": "interval",
+    "seconds": 7,
+    "if": null,
+    "effects": [
+     {
+      "do": "apply",
+      "status": "haste",
+      "amount": 1,
+      "to": "self"
+     }
+    ],
+    "text": "You gain Haste for 1 second every 7 seconds."
+   },
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Long Sash",
+     "chargeMs": 700,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 18,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein roter Umhang wird zur Schärpe.",
+     "icon": "A red sash tied in a bow."
+    }
+   ]
+  },
+  {
+   "id": "gallery_chandelier",
+   "set": "gallery",
+   "name": "Chandelier",
+   "slot": "free",
+   "text": "Hit for 36.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Chandelier",
+     "chargeMs": 1500,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 36
+      }
+     ],
+     "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "self",
+       "status": "decoy",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 8
+       }
+      ],
+      "text": "With a Decoy it heals 8 as well."
+     },
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 8,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 8."
+     },
+     "impact": "Ein Kronleuchter fällt, mit allen Kerzen.",
+     "icon": "A falling chandelier."
     }
    ]
   }
