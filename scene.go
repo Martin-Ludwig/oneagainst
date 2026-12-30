@@ -49,6 +49,7 @@ type scene struct {
 	form      string      // how the foe looks now, see formOf
 	keeps     [2]string   // what Tau and Riva do for as long as a trick wants it, see display
 	bare      bool        // the flowers of both are gone, see display
+	unsaid    bool        // those of the foe are, because nobody says how much HP it has
 	pose      string      // what it does as long as it neither strikes nor is hurt
 	nap       bool        // the foe sleeps in the middle of it
 	pace      pace
@@ -491,7 +492,7 @@ func (s *scene) act(a, other *actor, f, foe *core.Fighter, dt float32) {
 	a.knock = approach(a.knock, 0, 7, dt)
 	a.hp = approach(a.hp, float32(f.HP)/float32(f.MaxHP), 8, dt)
 	if n := (f.HP*10 + f.MaxHP - 1) / f.MaxHP; n != a.flowers {
-		for i := n; i < a.flowers; i++ { // petals of every flower that falls
+		for i := n; i < a.flowers && !(s.unsaid && a.dir < 0); i++ { // petals of every flower that falls
 			x, y := a.flower(i)
 			s.petals(x, y-18, a, 6)
 		}

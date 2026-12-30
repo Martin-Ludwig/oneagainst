@@ -68,6 +68,7 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	h.peace = slices.ContainsFunc(signsOf(r), func(s display) bool { return s.peace })
 	h.dress = ""
 	view.far, view.keeps, view.bare = "", [2]string{}, false
+	view.unsaid = r.Hush() >= core.NoHealth
 	if r.ShipDone() {
 		view.far = strconv.Itoa(core.PartsOfShip)
 	}

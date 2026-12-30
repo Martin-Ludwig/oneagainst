@@ -155,7 +155,7 @@ var chairFinale = Area{
 		{bossKey, beatNamed("Colonel Latch")},
 		{"noheal", winWithHeals(1)},
 		{"perfects", perfectsInARow(6)},
-		{"time", winWithin(31 * time.Second)},
+		{"time", winWithin(30 * time.Second)},
 	},
 }
 
@@ -399,6 +399,7 @@ var chairAct = Act{
 	Gossip: []Hearsay{
 		{"windows", []string{"Smith: That scout's got three hats, and not one of them's warm. I'd have lined them for him."}},
 		{"saynothing", []string{"Lookout: I can see everything again. I can even see a man on your roof."}},
+		{"saynothing", []string{"Smith: The anvil's back in its place. The baby waved to it all the way down the hill."}},
 	},
 	Last: addition{Scene: chairAfter, In: chairEnding.Key, Lead: "This was the next morning, at breakfast."},
 	Guide: []lesser{
