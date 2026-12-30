@@ -50,6 +50,7 @@ def draw(p):
     if o == 'lamp': c.tube([w(0, 0), w(-1, -6)], [.7], 'inkn'); c.hull(w(-1, -13), drum(5.4, 4.4, 16), 'flamem', R=T); [c.hull(w(-1, y), drum(1, 5, 16), 'goldn', R=T) for y in (-7, -19)]
     if o == 'basket': c.hull(w(4, -4, 6), drum(5.4, 7, 22, 9.6), 'straws', R=T); c.hull(w(4, 1.4, 6), drum(1, 10.4, 22), 'acorn', R=T)
     if o == 'candle': c.hull(w(0, 8), drum(8, 2.8, 16), 'whitew', R=T); c.blob(w(0, 20), (2.6, 4.6, 2.6), 'flamem')
+    if o == 'snuffed': c.hull(w(0, 8), drum(8, 2.8, 16), 'whitew', R=T); c.tube([w(0, 15), w(1, 19)], [.8], 'inkn'); c.tube([w(1 + 3 * np.sin(t * 6), 21 + 15 * t) for t in np.linspace(0, 1, 9)], [1.2, 1.6, .5], 'whitew')
     if p['sleep'] >= 0: sleepy(c, v(14, 14, 4), p['sleep'])
     return f.finish(MATS, H_[0], H_[1], h(0, 0))
 

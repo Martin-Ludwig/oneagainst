@@ -59,6 +59,10 @@ type Run struct {
 	Fork *Fork // the player chooses a road, nil most of the time
 	Road *Road // the one that this fight stands on, nil without a fork before it
 
+	Guard  bool // this foe is a guard who was called, see caller
+	Guards int  // who came in this run
+	called bool // one comes next
+
 	Shake    Shake  // before the first fight
 	Returned bool   // she is back, in the finale of the first saga
 	Moment   Moment // what the heroes do for each other in this fight
@@ -671,7 +675,12 @@ func (r *Run) cleared() {
 	if r.retold() {
 		r.Pays = 0
 	}
+	if r.Guard {
+		r.Pays *= guardGold
+		r.Hero.heal(guardHeals, false, &r.Enemy.Fighter)
+	}
 	if r.Stage < r.Area.Stages {
+		r.called = r.guarded()
 		r.gold += r.Pays
 		r.pause = stagePause
 		return

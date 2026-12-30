@@ -6,6 +6,7 @@ package core
 const (
 	shipTaken = "part_payment"     // the scene that takes it away
 	shipBack  = "one_friend_short" // the one that brings it back
+	baronBack = "fifteen_plates"   // the one that brings the Baron back, who has stayed in its place
 
 	textPostBoat = "Post Boat"
 	textOurShip  = "Tiebreaker"
@@ -16,6 +17,10 @@ const (
 
 // Shipless reports whether the ship is gone.
 func (p *Profile) Shipless() bool { return p.has(shipTaken) && !p.has(shipBack) }
+
+// lent reports whether the Baron stays behind in place of the ship. Nobody hears him at the
+// table meanwhile.
+func (p *Profile) lent() bool { return p.has(shipBack) && !p.has(baronBack) }
 
 // awayFromHome is the picture of an evening without the ship.
 func (p *Profile) awayFromHome() string {

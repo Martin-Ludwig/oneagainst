@@ -77,11 +77,15 @@ func showBill() {
 		}}
 	})
 	show(func(p *core.PriceTags, r *core.Run) display {
-		return display{draw: func(h *hud, view *scene) {
+		d := display{draw: func(h *hud, view *scene) {
 			if fighting(h, r) {
 				h.priceTag(p, &r.Hero)
 			}
 		}}
+		if r.Area.Set != nil && r.Area.ID == "longreceipt" && r.Trips() >= 3 { // by then the road is full of torn ones
+			d.far = "torn"
+		}
+		return d
 	})
 	show(func(t *core.Repossessor, r *core.Run) display {
 		d := display{draw: func(h *hud, view *scene) {
