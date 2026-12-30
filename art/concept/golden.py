@@ -5,7 +5,7 @@ from passage import riva as riva_, tau as tau_
 
 CALM = dict(sheathed=True, bare=True)
 tau, riva = functools.partial(tau_, look='bigbow'), functools.partial(riva_, look='sash')
-OWN = {"34": "skillicons_bill", "35": "skillicons_piggy", "36": "skillicons_ball", "37": "skillicons_jail", "38": "skillicons_beak", "40": "skillicons_cabinet", "41": "skillicons_sale", "42": "skillicons_spoon", "43": "skillicons_sink", "44": "skillicons_rusk"}
+OWN = {"34": "skillicons_bill", "35": "skillicons_piggy", "36": "skillicons_ball", "37": "skillicons_jail", "38": "skillicons_beak", "40": "skillicons_cabinet", "41": "skillicons_sale", "42": "skillicons_spoon", "43": "skillicons_sink", "44": "skillicons_rusk", "45": "skillicons_title"}
 def sets(act, which, name, names): SKILLS.extend((i, 0, t) if len(q) == 0 else (i, q[0], t) for i, t, *q in names); K = __import__(OWN[act]); sugar.round_icons(K.OWN, [(i, n, t) for i, n, t in SKILLS if i.split('_')[0] in which], f'{OUT}/{name}.png')
 
 
@@ -233,7 +233,17 @@ def small44(): small([('crumbs', 'Table Below')], [('magnesite', 'Magnesite')], 
 def icons44(): SKILLS.clear(); sets('44', ('crumbs',), 'skills', [('crumbs_jam', 'Sticky Jam'), ('crumbs_roll', 'Fresh Roll'), ('crumbs_loaf', 'Whole Loaf'), ('crumbs_spread', 'Butter Slide'), ('crumbs_sugar', 'Sugar Rush')])
 
 
-ACTS = {'44': [foes44, bosses44, places44, small44, icons44],
+def foes45(): rows42((('Needle Guard', 'needleguard'), ('Hook and Eye', 'hookandeye'), ('Ribbon', 'ribbonfoe'))); line_up(f'{OUT}/verbeugen.png', [[(t, of(m, a, i)) for t, m, a, i in (('salutes', 'needleguard', 'salutes', 0), ('dance', 'hookandeye', 'dances', 0), ('dance', 'hookandeye', 'dances', 2), ('bows', 'ribbonfoe', 'bows', 0))]], k=2)
+def bosses45():
+    boss('Duke Bodkin', 'dukebodkin', [('gives one', 'gives', 0), ('talks', 'talk', 0), ('two left', 'two_idle', 0)]); line_up(f'{OUT}/duke-schaerpen.png', [[(t, of('dukebodkin', a, 0)) for t, a in (('three', 'idle'), ('two', 'two_idle'), ('one', 'one_idle'), ('none', 'none_idle'))]], k=2); boss('Madam Pinking', 'madampinking', [('cuts', 'cuts', 1), ('misses', 'misses', 0), ('talks', 'talk', 0)])
+    import titlesash as T; line_up(f'{OUT}/titel-schaerpen.png', [[(t, (T.draw(dict(title=t))[0], T.OX, T.H)) for t in ('unmoved', 'served', 'punctual', 'wellfed')]], k=4)
+def places45(): q = both42(); sheet_of([fight29('pins', of('needleguard'), **q), fight29('pins', of('dukebodkin'), far='pins_dark_far', **q), fight29('ribbons', of('ribbonfoe'), **q), fight29('ribbons', of('madampinking'), **q)], 'orte')
+def small45(): small([('pins', 'The Pincushion Gate'), ('ribbons', 'The Ribbon Room')], [('epidote', 'Epidote'), ('pietersite', 'Pietersite')], [], 'kleines')
+def icons45(): SKILLS.clear(); sets('45', ('pins', 'ribbons'), 'skills', [('pins_button', 'Loose Button'), ('pins_tea', 'Tea at Four'), ('pins_cushion', 'Pincushion'), ('pins_thimble', 'Thimble Vest'), ('pins_curtain', 'Deep Bow'), ('ribbons_ruler', 'Yardstick'), ('ribbons_loop', 'Tied Bow'), ('ribbons_lace', 'Lace Hanky'), ('ribbons_shears', 'Pinking Shears'), ('ribbons_bow', 'Velvet Cloak')])
+
+
+ACTS = {'45': [foes45, bosses45, places45, small45, icons45],
+    '44': [foes44, bosses44, places44, small44, icons44],
     '43': [foes43, bosses43, places43, small43, icons43],
     '42': [look42, smalls42, foes42, bosses42, places42, small42, icons42, map42],
     '41': [foes41, bosses41, penny41, places41, small41, icons41],
@@ -244,7 +254,7 @@ ACTS = {'44': [foes44, bosses44, places44, small44, icons44],
     '36': [foes36, wall36, bidder36, lady36, hat36, shapes36, places36, rule36, icons36, map36, small36],
     '35': [foes35, pig35, bo35, shapes35, places35, rule35, icons35, small35],
     '34': [look34, foes34, tidy34, carat34, arm34, tare34, shapes34, places34, icons34, map34, rule34, small34]}
-STILLS = {'34': 'story_bill', '35': 'story_piggy', '36': 'story_ball', '37': 'story_jail', '38': 'story_beak', '39': 'story_told', '40': 'story_cabinet', '41': 'story_sale', '42': 'story_spoon', '43': 'story_sink', '44': 'story_rusk'}
+STILLS = {'34': 'story_bill', '35': 'story_piggy', '36': 'story_ball', '37': 'story_jail', '38': 'story_beak', '39': 'story_told', '40': 'story_cabinet', '41': 'story_sale', '42': 'story_spoon', '43': 'story_sink', '44': 'story_rusk', '45': 'story_title'}
 JOBS = {f.__name__: f for q in ACTS.values() for f in q}
 for a_, m_ in STILLS.items(): JOBS |= scenes(m_, a_)
 
