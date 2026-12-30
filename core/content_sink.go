@@ -68,7 +68,7 @@ var (
 )
 
 var sinkAreas = []Area{
-	{Set: setByID("plates"), Opening: sinkYourShip, After: "kick", Rank: 53,
+	{Set: setByID("plates"), Trick: newDrain, Also: []func() Trick{newKnot}, Opening: sinkYourShip, After: "kick", Rank: 53,
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Round the Plate", "Over the Plate"}, Line: "Speck: Round the plate it's calm. Over it, there's gravy."},
 		Supplies: 9, Stages: 10, Gold: 65, Guests: []EnemyKind{platesRing, platesMudling}, Words: []string{
 			"Speck: We've got to get past the Sponge. Behind him there's only one more bit of sea, and then Dot's island.",
@@ -84,7 +84,7 @@ var sinkAreas = []Area{
 			{"perfects", perfectsInARow(9)},
 			{"healthy", winHealthy(70)},
 		}},
-	{Set: setByID("whirl"), Opening: sinkScrubbed, After: "plates",
+	{Set: setByID("whirl"), Trick: newDrain, Also: []func() Trick{newKnot}, Opening: sinkScrubbed, After: "plates",
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Left Round", "Right Round"}, Line: "Deckhand: Left is wet. Right is wet, and it spins."},
 		Supplies: 9, Stages: 10, Gold: 66, Guests: []EnemyKind{whirlBubble, whirlDeckhand, whirlFisher}, Words: []string{
 			"Speck: He sits on the drain. If he gets up, our whole sea runs out, and the towns with it.",
@@ -275,8 +275,8 @@ var sinkAct = Act{
 	Rare:   []string{"plates_wave", "whirl_scrub"},
 	Nights: sinkNights,
 	Bosses: map[string]Master{
-		"plates": {Moves: spongeSkills},
-		"whirl":  {Moves: plugSkills},
+		"plates": {Moves: spongeSkills, Trick: newSponge},
+		"whirl":  {Moves: plugSkills, Trick: newPlug},
 	},
 	Finds:    sinkFinds,
 	Voices:   []string{"Dot"},

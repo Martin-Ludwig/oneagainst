@@ -17,7 +17,25 @@ def BOSSES():
 
 def ICONS():
     import skillicons_sink
+    skillicons_sink.PAINT = skillicons_sink.OWN
     return [skillicons_sink]
+
+
+def STILLS():
+    import story_sink
+    story_sink.ALL = tuple(story_sink.SCENES)
+    return [story_sink]
+
+
+def LATER():
+    """Step 2 of the map: the grey sea. Once the act has ended, the lighthouse beside the drain shines."""
+    import map_stove as m
+
+    def shines(open_way):
+        drain = m.drain; m.drain = lambda light=True: drain(True)
+        try: return m.paint(open_way, 2)
+        finally: m.drain = drain
+    return dict(stove_2=('stove', lambda open_way: m.paint(open_way, 2)), stove_2_lit=('stove', shines))
 
 
 def LIDS():

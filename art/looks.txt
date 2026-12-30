@@ -48,3 +48,7 @@ chair_every_window       Tau looks along the track that leads past the windows
 # act 36
 ball_zero                the old lady has turned Tau around to read the tag on his back
 rabbit_big               the cards that the rabbit deals fly past its own eyes
+
+# act 43
+sink_come_in             the two look at the door of the lighthouse
+sink_washing_up          the two in the spoon look up at the water that falls
