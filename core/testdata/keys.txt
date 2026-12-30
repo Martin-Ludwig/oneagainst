@@ -106,6 +106,12 @@ achievement smooth/master
 achievement smooth/narrow
 achievement smooth/perfects
 achievement smooth/skills
+achievement stove/challenges
+achievement stove/foes
+achievement stove/master
+achievement stove/narrow
+achievement stove/perfects
+achievement stove/skills
 achievement tracks/challenges
 achievement tracks/foes
 achievement tracks/master
@@ -173,6 +179,7 @@ area illusion
 area innercell
 area jokes
 area july
+area kick
 area kitchen
 area lamps
 area lane
@@ -181,6 +188,7 @@ area lecture
 area ledger
 area longreceipt
 area mail
+area match
 area mesmer
 area neon
 area noon
@@ -211,6 +219,7 @@ area shore
 area skies
 area slag
 area slope
+area sootport
 area square
 area storm
 area supper
@@ -463,6 +472,10 @@ challenge july/healthy
 challenge july/perfects
 challenge july/time
 challenge july/whistle
+challenge kick/boss
+challenge kick/noheal
+challenge kick/perfects
+challenge kick/time
 challenge kitchen/boss
 challenge kitchen/cool
 challenge kitchen/healthy
@@ -502,6 +515,11 @@ challenge mail/herd
 challenge mail/noheal
 challenge mail/perfects
 challenge mail/stops
+challenge match/boss
+challenge match/drifted
+challenge match/healthy
+challenge match/lamps
+challenge match/perfects
 challenge mesmer/boss
 challenge mesmer/burn
 challenge mesmer/healthy
@@ -649,6 +667,11 @@ challenge slope/drifted
 challenge slope/healthy
 challenge slope/perfects
 challenge slope/snow
+challenge sootport/boss
+challenge sootport/drifted
+challenge sootport/healthy
+challenge sootport/perfects
+challenge sootport/steps
 challenge square/boss
 challenge square/healthy
 challenge square/objection
@@ -713,6 +736,9 @@ challenge windows/boss
 challenge windows/drifted
 challenge windows/noheal
 challenge windows/perfects
+choice boat_name/long weekend
+choice boat_name/mostly dry
+choice boat_name/not a fork
 choice breakfast/a potato
 choice breakfast/soup
 choice breakfast/toast
@@ -786,6 +812,7 @@ find pillowcase
 find pocket_fluff
 find postcards
 find poster
+find price_list
 find projector
 find red
 find returned_gifts
@@ -800,6 +827,7 @@ find the_big_book
 find the_last_metres
 find third_hut
 find tiny_sail
+find toothpick
 find torch
 find ts_first_lock
 find visitors_book
@@ -852,6 +880,7 @@ gem lecture
 gem ledger
 gem longreceipt
 gem mail
+gem match
 gem mesmer
 gem neon
 gem noon
@@ -877,6 +906,7 @@ gem shelf
 gem shore
 gem slag
 gem slope
+gem sootport
 gem square
 gem storm
 gem supper
@@ -909,6 +939,7 @@ quest flying
 quest footprints
 quest forks_back
 quest free_chair
+quest giant_with_a_face
 quest halfhill
 quest hold_beard
 quest in_three
@@ -921,6 +952,7 @@ quest lost_yawn
 quest make_a_path
 quest make_noise
 quest may_they_dance
+quest my_own_front_door
 quest names_on_the_cells
 quest nets
 quest nose
@@ -933,6 +965,7 @@ quest pies
 quest quick_fingers
 quest quiet_street
 quest read_me
+quest read_my_lamp
 quest real_horse
 quest refund
 quest ride_along
@@ -955,6 +988,7 @@ quest thieves
 quest tidy_garden
 quest towel
 quest toys_off_the_bed
+quest turn_my_spoon
 quest up_there
 quest use_what_we_charge
 quest walk_together
@@ -966,6 +1000,7 @@ quest without_falling
 quest wrong_door
 quest wrong_pieces
 scene 
+scene a_hundred_kicks
 scene a_place_nobody_looks
 scene a_proper_breakout
 scene a_recipe
@@ -986,6 +1021,7 @@ scene after_no_prices
 scene after_open_window
 scene after_painted_over
 scene after_place_cards
+scene after_put_the_kettle_on
 scene after_ready_cup
 scene after_teabag_sail
 scene after_the_number
@@ -1004,6 +1040,7 @@ scene back_for_lunch
 scene both_papers
 scene cakebridge_welcome
 scene casting_yard
+scene cold_soup
 scene cold_tea
 scene count_the_windows
 scene dented_old_thing
@@ -1011,6 +1048,7 @@ scene does_not_fit
 scene evenfield
 scene every_wall
 scene every_window
+scene exactly_what_a_giant
 scene fenna
 scene fifteen_in_a_room
 scene fifteen_plates
@@ -1031,6 +1069,7 @@ scene his_name_is_wim
 scene how_we_steal_it
 scene i_weigh_things
 scene it_is_all_back
+scene it_ought_to
 scene it_sounds_like_wool
 scene its_thursday
 scene last_word
@@ -1056,6 +1095,7 @@ scene one_nightmare
 scene one_plan
 scene one_stool
 scene one_too_many
+scene only_tall
 scene own_track
 scene page_two
 scene paid_by_the_letter
@@ -1083,6 +1123,7 @@ scene still_arguing
 scene sugarloaf
 scene table_first
 scene terrible_at_last
+scene that_is_a_fine
 scene the_bill
 scene the_day_before
 scene the_front_half
@@ -1102,6 +1143,7 @@ scene under_her_arm
 scene watch_the_gold
 scene we_brought_the_table
 scene what_happened
+scene which_pocket
 scene worse_music
 scene zero
 set alley
@@ -1150,6 +1192,7 @@ set lecture
 set ledger
 set longreceipt
 set mail
+set match
 set mesmer
 set neon
 set noon
@@ -1175,6 +1218,7 @@ set shelf
 set shore
 set slag
 set slope
+set sootport
 set square
 set storm
 set supper
@@ -1424,6 +1468,11 @@ skill mail_label
 skill mail_milk
 skill mail_return
 skill mail_sheep
+skill match_box
+skill match_cup
+skill match_ember
+skill match_lit
+skill match_strike
 skill mesmer_calm
 skill mesmer_debt
 skill mesmer_echo
@@ -1557,6 +1606,11 @@ skill slope_axe
 skill slope_barrel
 skill slope_breath
 skill slope_shake
+skill sootport_knot
+skill sootport_leaf
+skill sootport_oar
+skill sootport_pepper
+skill sootport_soup
 skill square_blow
 skill square_hat
 skill square_lunch
@@ -1816,6 +1870,13 @@ spot smooth/prizes
 spot smooth/roadbend
 spot smooth/roadend
 spot smooth/tents
+spot stove/freshbox
+spot stove/kick
+spot stove/match
+spot stove/sootport
+spot stove/stoveflap
+spot stove/ticket_ladle
+spot stove/warm_crack
 spot tracks/big_cork
 spot tracks/bottleneck
 spot tracks/carfour
@@ -1864,6 +1925,7 @@ world quietside
 world rounds
 world ships
 world smooth
+world stove
 world tracks
 world yard
 world yesterday

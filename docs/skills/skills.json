@@ -1367,6 +1367,24 @@
    "supplies": 9,
    "newVocabulary": [],
    "why": "Nur Daten."
+  },
+  {
+   "step": 82,
+   "set": "sootport",
+   "rank": 0,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Nur Daten."
+  },
+  {
+   "step": 83,
+   "set": "match",
+   "rank": 0,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Nur Daten."
   }
  ],
  "sets": [
@@ -7532,6 +7550,136 @@
     ],
     "look": "Zwei Türme aus Münzen, die abwechselnd sprechen",
     "trick": "Mit Kosten zuschlagen, dann geben sie nichts zurück"
+   }
+  },
+  {
+   "id": "sootport",
+   "name": "Harbour",
+   "playstyle": "Hafenarbeit im Kleinen: Knoten, Pfeffer und ein Blatt als Segel.",
+   "palette": [
+    "#C8A060",
+    "#6888A0",
+    "#F0D090",
+    "#1C2028"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "sootport_knot",
+      "coatcheck_avalanche"
+     ],
+     "text": "Gebremst trifft der Mantelberg schwerer"
+    }
+   ],
+   "area": {
+    "id": "soot_harbour",
+    "name": "Soot Harbour",
+    "look": "Ein dunkler Hafen aus Streichholzschachteln, Löffel mit Blättern als Segeln liegen am Kai."
+   },
+   "enemies": [
+    {
+     "id": "pepper_guard",
+     "name": "Pepper Guard",
+     "hp": 120,
+     "power": 12,
+     "pauseMs": 550,
+     "skills": [
+      "basic_blade",
+      "basic_guard"
+     ],
+     "look": "Ein Pfefferstreuer mit Helm, der vor jedem Gruß niest",
+     "trick": "Mit Schild: Geduld"
+    },
+    {
+     "id": "harbour_pin",
+     "name": "Harbour Pin",
+     "hp": 110,
+     "power": 12,
+     "pauseMs": 500,
+     "skills": [
+      "basic_jab",
+      "basic_kick"
+     ],
+     "look": "Eine Stecknadel mit rotem Kopf und Matrosenkragen",
+     "trick": "Schnell: immer weiter angreifen"
+    }
+   ],
+   "guests": [
+    "wick",
+    "sparkfly"
+   ],
+   "boss": {
+    "id": "the_dockmaster",
+    "name": "The Dockmaster",
+    "hp": 340,
+    "power": 21,
+    "pauseMs": 450,
+    "skills": [
+     "basic_jab",
+     "basic_heavy",
+     "basic_kick"
+    ],
+    "look": "Eine große Wäscheklammer mit Kapitänsmütze, sie lässt nie los",
+    "trick": "Zwei andere Skills machen den festen wieder frei"
+   }
+  },
+  {
+   "id": "match",
+   "name": "Match",
+   "playstyle": "Feuer im Kleinen: ein Streichholz, eine Lampe, eine ganze Schachtel.",
+   "palette": [
+    "#D85838",
+    "#FFE090",
+    "#785038",
+    "#181820"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "match_strike",
+      "noses_pepper"
+     ],
+     "text": "Brennt der Gegner, trifft der Pfeffer schwerer"
+    }
+   ],
+   "area": {
+    "id": "match_street",
+    "name": "Match Street",
+    "look": "Eine dunkle Straße aus Streichholzschachteln, fast alle Fenster sind schwarz."
+   },
+   "enemies": [
+    {
+     "id": "lamp_reader",
+     "name": "Lamp Reader",
+     "hp": 120,
+     "power": 12,
+     "pauseMs": 600,
+     "skills": [
+      "basic_jab",
+      "basic_heavy"
+     ],
+     "look": "Ein Mann mit Klemmbrett und einem Zähler auf dem Rücken",
+     "trick": "Großer Zug: im goldenen Teil treffen"
+    }
+   ],
+   "guests": [
+    "pepper_guard",
+    "tea_egg",
+    "lamplighter"
+   ],
+   "boss": {
+    "id": "lord_matchbox",
+    "name": "Lord Matchbox",
+    "hp": 340,
+    "power": 21,
+    "pauseMs": 450,
+    "skills": [
+     "basic_jab",
+     "basic_heavy",
+     "basic_kick"
+    ],
+    "look": "Ein feiner Herr aus einer Streichholzschachtel, sechs Hölzer stecken in seinem Hut",
+    "trick": "Warten, bis die Hölzer ausgehen"
    }
   }
  ],
@@ -27959,6 +28107,480 @@
      },
      "impact": "Ein Hammer fällt, zum Ersten, zum Zweiten und zum Dritten.",
      "icon": "A wooden gavel."
+    }
+   ]
+  },
+  {
+   "id": "sootport_oar",
+   "set": "sootport",
+   "name": "Spoon Oar",
+   "slot": "auto",
+   "text": "Splashes for 5, then hits for 17.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Spoon Oar",
+     "chargeMs": 450,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 5
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein Löffel spritzt Suppe.",
+     "icon": "A teaspoon as an oar."
+    },
+    {
+     "name": "Full Spoon",
+     "chargeMs": 950,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 17
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Der ganze Löffel schwingt herum.",
+     "icon": "A swinging teaspoon."
+    }
+   ]
+  },
+  {
+   "id": "sootport_knot",
+   "set": "sootport",
+   "name": "Pier Knot",
+   "slot": "free",
+   "text": "Hit for 13 and slow the foe for 4 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Pier Knot",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 13
+      },
+      {
+       "do": "apply",
+       "status": "slow",
+       "amount": 4,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 7
+       }
+      ],
+      "text": "A hit does 7 more."
+     },
+     "impact": "Ein Tau legt sich um die Beine.",
+     "icon": "A thick knot around a match."
+    }
+   ]
+  },
+  {
+   "id": "sootport_soup",
+   "set": "sootport",
+   "name": "Thimble Soup",
+   "slot": "heal",
+   "text": "Heal 24 and gain Shield 5.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Thimble Soup",
+     "chargeMs": 900,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 24
+      },
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 5,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "gain_energy",
+        "amount": 1
+       }
+      ],
+      "text": "Any other skill gives 1 energy."
+     },
+     "impact": "Ein Fingerhut voll heißer Suppe.",
+     "icon": "A steaming thimble."
+    }
+   ]
+  },
+  {
+   "id": "sootport_pepper",
+   "set": "sootport",
+   "name": "Pepper Cloud",
+   "slot": "free",
+   "text": "Hit for 12 three times.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Pepper Cloud",
+     "chargeMs": 1500,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 12,
+       "hits": 3
+      }
+     ],
+     "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "slow",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "A slowed foe takes 8 more."
+     },
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 7
+       }
+      ],
+      "text": "Any other skill heals 7."
+     },
+     "impact": "Dreimal niesen, jedes Mal größer.",
+     "icon": "A grey cloud of pepper."
+    }
+   ]
+  },
+  {
+   "id": "sootport_leaf",
+   "set": "sootport",
+   "name": "Leaf Sail",
+   "slot": "free",
+   "text": "Haste for 4 seconds and Shield 10.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Leaf Sail",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "haste",
+       "amount": 4,
+       "to": "self"
+      },
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 10,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 6,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 6."
+     },
+     "impact": "Ein Blatt bläht sich auf.",
+     "icon": "A green leaf as a sail."
+    }
+   ]
+  },
+  {
+   "id": "match_strike",
+   "set": "match",
+   "name": "Quick Match",
+   "slot": "free",
+   "text": "Hit for 11 and burn the foe for 3 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Quick Match",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 11
+      },
+      {
+       "do": "apply",
+       "status": "burn",
+       "amount": 3,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 6
+       }
+      ],
+      "text": "A hit does 6 more."
+     },
+     "impact": "Ein Streichholz flammt auf.",
+     "icon": "A burning match."
+    }
+   ]
+  },
+  {
+   "id": "match_cup",
+   "set": "match",
+   "name": "Hot Tea Egg",
+   "slot": "heal",
+   "text": "Heal 18 and gain Regen for 4 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Hot Tea Egg",
+     "chargeMs": 800,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 18
+      },
+      {
+       "do": "apply",
+       "status": "regen",
+       "amount": 4,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 6,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 6."
+     },
+     "impact": "Ein Teeei dampft vor sich hin.",
+     "icon": "A tea egg on a chain."
+    }
+   ]
+  },
+  {
+   "id": "match_box",
+   "set": "match",
+   "name": "Whole Matchbox",
+   "slot": "free",
+   "text": "Hit for 34.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Whole Matchbox",
+     "chargeMs": 1500,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 34
+      }
+     ],
+     "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "burn",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "A burning foe takes 8 more."
+     },
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 8,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 8."
+     },
+     "impact": "Eine ganze Schachtel geht auf einmal los.",
+     "icon": "An open matchbox in flames."
+    }
+   ]
+  },
+  {
+   "id": "match_lit",
+   "set": "match",
+   "name": "Lit Window",
+   "slot": "free",
+   "text": "Shield 18.",
+   "passive": null,
+   "lasting": {
+    "trigger": "interval",
+    "seconds": 8,
+    "if": null,
+    "effects": [
+     {
+      "do": "heal",
+      "amount": 5
+     }
+    ],
+    "text": "You heal 5 every 8 seconds."
+   },
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Lit Window",
+     "chargeMs": 700,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 18,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein Fenster geht an, und es wird warm.",
+     "icon": "One bright window in a dark wall."
+    }
+   ]
+  },
+  {
+   "id": "match_ember",
+   "set": "match",
+   "name": "Pocket Spark",
+   "slot": "free",
+   "text": "Hit for 10 and gain 1 Rage.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Pocket Spark",
+     "chargeMs": 400,
+     "energy": -1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 10
+      },
+      {
+       "do": "apply",
+       "status": "rage",
+       "amount": 1,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "gain_energy",
+        "amount": 1
+       }
+      ],
+      "text": "Any other skill gives 1 energy."
+     },
+     "impact": "Ein Funke springt aus der Tasche.",
+     "icon": "A spark with a tiny bag."
     }
    ]
   }
