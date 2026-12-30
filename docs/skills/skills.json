@@ -1412,6 +1412,24 @@
    "supplies": 9,
    "newVocabulary": [],
    "why": "Nur Daten."
+  },
+  {
+   "step": 87,
+   "set": "pins",
+   "rank": 0,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Nur Daten."
+  },
+  {
+   "step": 88,
+   "set": "ribbons",
+   "rank": 0,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Nur Daten."
   }
  ],
  "sets": [
@@ -7908,6 +7926,136 @@
     ],
     "look": "Der Ameisenkönig mit Krone, jetzt größer als Tau",
     "trick": "Teuer treffen, solange er etwas hochhebt"
+   }
+  },
+  {
+   "id": "pins",
+   "name": "Pins",
+   "playstyle": "Nadeln und Knöpfe: stechen, polstern, steif bleiben.",
+   "palette": [
+    "#C84860",
+    "#C0C8D8",
+    "#E8C890",
+    "#2C2030"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "pins_button",
+      "innercell_breakout"
+     ],
+     "text": "Mit Riss trifft der Ausbruch schwerer"
+    }
+   ],
+   "area": {
+    "id": "pincushion_gate",
+    "name": "The Pincushion Gate",
+    "look": "Das Tor eines Schlosses aus einem Nähkorb, überall stecken Nadeln wie Lanzen."
+   },
+   "enemies": [
+    {
+     "id": "needle_guard",
+     "name": "Needle Guard",
+     "hp": 115,
+     "power": 10,
+     "pauseMs": 500,
+     "skills": [
+      "basic_jab",
+      "basic_kick"
+     ],
+     "look": "Eine Nähnadel in Uniform, sie hat ein einziges Auge",
+     "trick": "Schnell: immer weiter angreifen"
+    },
+    {
+     "id": "hook_and_eye",
+     "name": "Hook and Eye",
+     "hp": 120,
+     "power": 10,
+     "pauseMs": 650,
+     "skills": [
+      "basic_blade",
+      "basic_heavy"
+     ],
+     "look": "Ein Haken und eine Öse, die sich an der Hand halten",
+     "trick": "Großer Zug: im goldenen Teil treffen"
+    }
+   ],
+   "guests": [
+    "label",
+    "patchwork"
+   ],
+   "boss": {
+    "id": "duke_bodkin",
+    "name": "Duke Bodkin",
+    "hp": 400,
+    "power": 17,
+    "pauseMs": 450,
+    "skills": [
+     "basic_jab",
+     "basic_heavy",
+     "basic_kick"
+    ],
+    "look": "Eine lange dünne Nadel mit Schärpe und drei Titeln, sie lehnt sich an",
+    "trick": "Ein gestohlener Zug nimmt ihm einen Titel"
+   }
+  },
+  {
+   "id": "ribbons",
+   "name": "Ribbons",
+   "playstyle": "Höflich und scharf: Schleifen, Samt und eine große Schere.",
+   "palette": [
+    "#784868",
+    "#58B0A8",
+    "#F0E0E8",
+    "#241C2C"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "ribbons_loop",
+      "huts_slide"
+     ],
+     "text": "Gebremst trifft die Rutsche schwerer"
+    }
+   ],
+   "area": {
+    "id": "ribbon_room",
+    "name": "The Ribbon Room",
+    "look": "Ein heller Saal voller Bänder, hunderte Kerzen brennen."
+   },
+   "enemies": [
+    {
+     "id": "ribbon",
+     "name": "Ribbon",
+     "hp": 120,
+     "power": 11,
+     "pauseMs": 550,
+     "skills": [
+      "basic_jab",
+      "basic_heavy"
+     ],
+     "look": "Ein Band, das sich so tief verbeugt, dass alle stolpern",
+     "trick": "Großer Zug: im goldenen Teil treffen"
+    }
+   ],
+   "guests": [
+    "needle_guard",
+    "tape_measure",
+    "usher"
+   ],
+   "boss": {
+    "id": "madam_pinking",
+    "name": "Madam Pinking",
+    "hp": 400,
+    "power": 18,
+    "pauseMs": 450,
+    "skills": [
+     "basic_jab",
+     "basic_heavy",
+     "basic_kick"
+    ],
+    "look": "Eine Zackenschere im Kleid einer Zofe",
+    "trick": "Gekürzte Skills sofort benutzen"
    }
   }
  ],
@@ -29524,6 +29672,486 @@
      "follow": null,
      "impact": "Ein Stück Zucker, und alles geht schneller.",
      "icon": "A sugar cube with sparks."
+    }
+   ]
+  },
+  {
+   "id": "pins_button",
+   "set": "pins",
+   "name": "Loose Button",
+   "slot": "free",
+   "text": "Hit for 13 and crack the armor.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Loose Button",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 13
+      },
+      {
+       "do": "apply",
+       "status": "cracked",
+       "amount": 1,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 6
+       }
+      ],
+      "text": "A hit does 6 more."
+     },
+     "impact": "Ein Knopf springt ab und trifft.",
+     "icon": "A flying shirt button."
+    }
+   ]
+  },
+  {
+   "id": "pins_tea",
+   "set": "pins",
+   "name": "Tea at Four",
+   "slot": "heal",
+   "text": "Heal 22 and gain Shield 6.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Tea at Four",
+     "chargeMs": 900,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 22
+      },
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 6,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 4
+       }
+      ],
+      "text": "Any other skill heals 4."
+     },
+     "impact": "Tee in einem Fingerhut, der kleine Finger zeigt nach oben.",
+     "icon": "A thimble cup on a button."
+    }
+   ]
+  },
+  {
+   "id": "pins_cushion",
+   "set": "pins",
+   "name": "Pincushion",
+   "slot": "free",
+   "text": "Hit for 7 five times.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Pincushion",
+     "chargeMs": 1500,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 7,
+       "hits": 5
+      }
+     ],
+     "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "cracked",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "A cracked foe takes 8 more."
+     },
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "haste",
+        "amount": 4,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Haste for 4 seconds."
+     },
+     "impact": "Alle Nadeln fliegen auf einmal los.",
+     "icon": "A red pincushion with pins."
+    }
+   ]
+  },
+  {
+   "id": "pins_thimble",
+   "set": "pins",
+   "name": "Thimble Vest",
+   "slot": "free",
+   "text": "Shield 22 and Thorns for 3 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 12,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Thimble Vest",
+     "chargeMs": 700,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 22,
+       "to": "self"
+      },
+      {
+       "do": "apply",
+       "status": "thorns",
+       "amount": 3,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 5,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 5."
+     },
+     "impact": "Eine Weste aus Fingerhüten.",
+     "icon": "A vest made of thimbles."
+    }
+   ]
+  },
+  {
+   "id": "pins_curtain",
+   "set": "pins",
+   "name": "Deep Bow",
+   "slot": "free",
+   "text": "Gain 1 Decoy and Shield 10.",
+   "passive": null,
+   "lasting": {
+    "trigger": "interval",
+    "seconds": 8,
+    "if": null,
+    "effects": [
+     {
+      "do": "heal",
+      "amount": 5
+     }
+    ],
+    "text": "You heal 5 every 8 seconds."
+   },
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Deep Bow",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "decoy",
+       "amount": 1,
+       "to": "self"
+      },
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 10,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Wer sich so tief verbeugt, ist nicht mehr zu sehen.",
+     "icon": "A figure bowing low."
+    }
+   ]
+  },
+  {
+   "id": "ribbons_ruler",
+   "set": "ribbons",
+   "name": "Yardstick",
+   "slot": "auto",
+   "text": "Measures for 7, then hits for 15.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Yardstick",
+     "chargeMs": 500,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 7
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein Holzlineal misst nach.",
+     "icon": "A wooden ruler."
+    },
+    {
+     "name": "Exactly",
+     "chargeMs": 900,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 15
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Es stimmt auf den Punkt.",
+     "icon": "A ruler hitting the mark."
+    }
+   ]
+  },
+  {
+   "id": "ribbons_loop",
+   "set": "ribbons",
+   "name": "Tied Bow",
+   "slot": "free",
+   "text": "Hit for 14 and slow the foe for 3 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Tied Bow",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 14
+      },
+      {
+       "do": "apply",
+       "status": "slow",
+       "amount": 3,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 5
+       }
+      ],
+      "text": "Any other skill heals 5."
+     },
+     "impact": "Eine Schleife zieht sich zu.",
+     "icon": "A tight turquoise bow."
+    }
+   ]
+  },
+  {
+   "id": "ribbons_lace",
+   "set": "ribbons",
+   "name": "Lace Hanky",
+   "slot": "heal",
+   "text": "Heal 20 and shake off one debuff.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Lace Hanky",
+     "chargeMs": 800,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 20
+      },
+      {
+       "do": "cleanse",
+       "amount": 1
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "gain_energy",
+        "amount": 1
+       }
+      ],
+      "text": "Any other skill gives 1 energy."
+     },
+     "impact": "Ein Taschentuch mit Spitze wischt alles weg.",
+     "icon": "A white lace handkerchief."
+    }
+   ]
+  },
+  {
+   "id": "ribbons_shears",
+   "set": "ribbons",
+   "name": "Pinking Shears",
+   "slot": "free",
+   "text": "Hit for 35.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Pinking Shears",
+     "chargeMs": 1500,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 35
+      }
+     ],
+     "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "slow",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "A slowed foe takes 8 more."
+     },
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 8,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 8."
+     },
+     "impact": "Eine riesige Zackenschere schnappt zu.",
+     "icon": "Huge open pinking shears."
+    }
+   ]
+  },
+  {
+   "id": "ribbons_bow",
+   "set": "ribbons",
+   "name": "Velvet Cloak",
+   "slot": "free",
+   "text": "Shield 18 and Haste for 2 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Velvet Cloak",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 18,
+       "to": "self"
+      },
+      {
+       "do": "apply",
+       "status": "haste",
+       "amount": 2,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 7
+       }
+      ],
+      "text": "A hit does 7 more."
+     },
+     "impact": "Schwerer Samt weht hinterher.",
+     "icon": "A dark velvet cloak."
     }
    ]
   }

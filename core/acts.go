@@ -32,4 +32,5 @@ var acts = []Act{
 	spoonAct,
 	sinkAct,
 	ruskAct,
+	titleAct,
 }
