@@ -6,7 +6,7 @@ import "time"
 // has a price. The rules are in piggy.go.
 
 const (
-	coinsInside = 14
+	coinsInside = 10
 	coinFaster  = 5  // percent for every coin that is out
 	coinFastest = 30 // percent
 	lightMore   = 50 // percent more damage in the last quarter
@@ -48,7 +48,7 @@ var piggyAreas = []Area{
 			{"empty", counted(coinsKey, 1, "Shake every coin out of Clink")},
 			{"drifted", onlyRoad("Always take the way on the bed")},
 			{"perfects", perfectsInARow(9)},
-			{"healthy", winHealthy(70)},
+			{"noheal", winWithHeals(4)},
 		}},
 }
 

@@ -6794,8 +6794,8 @@
    "boss": {
     "id": "clink",
     "name": "Clink",
-    "hp": 310,
-    "power": 24,
+    "hp": 345,
+    "power": 23,
     "pauseMs": 450,
     "skills": [
      "basic_jab",
