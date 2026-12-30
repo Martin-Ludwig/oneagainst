@@ -132,6 +132,11 @@ const (
 	textFoundGold     = "You found %d gold"
 	textFoundSupplies = "You found %d supplies"
 	textFoundSupply   = "You found a supply"
+	textToday         = "Today's quests are in %s"
+	textShare         = "The quests that you began paid %s"
+	TextQuestsHere    = "Quests of today: %d of %d done"
+	textQuestsToday   = "Today in %s"
+	textQuestsLater   = "New ones after the night"
 	textLooked        = "You took everything"
 	textBought        = "1 supply bought"
 	textBoughtMore    = "%d supplies bought"
@@ -311,7 +316,8 @@ const (
 
 	shardPriceFactor = 10 // times the gold per enemy
 	improveStep      = 2  // percent for each level of a piece
-	questsShown      = 3
+	questsPerDay     = 3  // and so many of them hang on the board at once
+	talesShown       = 1  // beside them
 	shipParts        = 13 // of which the first world has enough to fly
 
 	heroHP             = 100
@@ -592,7 +598,7 @@ var guideTravel = []guideText{
 	{"scrap", "Scrap", fmt.Sprintf("It puts new skills into your equipment, and %d scrap parts make one.", PartsPerScrap)},
 	{"shards", "Shards", "The strongest skills take one the first time you equip them."},
 	{"trader", "Trader", "Sells supplies and scrap, and buys the scrap you can spare."},
-	{"quests", "Quests", "The people of the village ask for help and pay for it."},
+	{"quests", "Quests", "Every day the village needs help in one area. A quest that tells a story waits until you have done it."},
 	{"smith", "Smith", "Makes your equipment better for gold and scrap."},
 	{"challenges", "Challenges", "Each one that you finish pays gold."},
 	{"achievements", "Achievements", "They count over all trips and pay supplies."},
@@ -784,15 +790,16 @@ var Improvements = []Improvement{
 	{Gold: 200, Scrap: 8, Talk: "Can't teach it more."},
 }
 
-// Quests are what the people of the village ask for, one after the other. Those of
-// a shut area are left out until the next round.
+// Quests are what the people of the village ask for, a few every day, all of them in one
+// area. Those without an area of their own fit into any, see Profile.newDay. A player who is
+// often late should be done with each of them after one or two trips.
 var Quests = []Quest{
 	{"hat", "Miller", "They ate my Sunday hat.", beatFoes(8, "basic"), Reward{Gold: 30, Scrap: 1}, []string{"Miller: I put my Sunday hat down on the grass, and they ate it. Slowly. The ribbon went last."}, nil},
-	{"clean", "Lookout", "Finish cleanly, I'm watching.", finishPerfect(15), Reward{Scrap: 3}, []string{
+	{"clean", "Lookout", "Finish cleanly, I'm watching.", finishPerfect(12), Reward{Scrap: 3}, []string{
 		"Lookout: From up here I see every swing, and yours wobble.",
 		"Lookout: Try to finish right on the golden end. I'm watching, and I'm writing it down.",
 	}, nil},
-	{"loud", "Smith", "Big moves wake baby.", stopMoves(4), Reward{Gold: 40}, []string{
+	{"loud", "Smith", "Big moves wake baby.", stopMoves(2), Reward{Gold: 40}, []string{
 		"Smith: Baby sleeps fine when I hammer. But the big moves out there shake her cradle.",
 		"Smith: Could you stop a few before they land? I'll put your pay on the anvil.",
 	}, nil},
@@ -800,7 +807,7 @@ var Quests = []Quest{
 		"Miller: Ever since that door landed on the meadow, they've been queueing to walk through it. All night.",
 		"Miller: Give me one quiet evening, and I'll sleep right through to the harvest.",
 	}, nil},
-	{"road", "Trader", "Make the road safe, I'll pay a share.", beatFoes(20, ""), Reward{Supplies: 3}, []string{
+	{"road", "Trader", "Make the road safe, I'll pay a share.", beatFoes(15, ""), Reward{Supplies: 3}, []string{
 		"Trader: This used to be the busiest road in the world, full of carts. Yesterday I sold one onion.",
 		"Trader: Make it safe again, and you get a share.",
 	}, nil},
@@ -808,11 +815,11 @@ var Quests = []Quest{
 		"Smith: The best coal is at the works. I used to bring it home in my cap.",
 		"Smith: I don't go there any more, but you could.",
 	}, nil},
-	{"fruit", "Trader", "That's where my best fruit grows.", beatFoes(15, "wild"), Reward{Supplies: 4}, []string{
+	{"fruit", "Trader", "That's where my best fruit grows.", beatFoes(12, "wild"), Reward{Supplies: 4}, []string{
 		"Trader: My best fruit grows in that jungle, sweeter than anything you've ever eaten.",
 		"Trader: I haven't been in there myself, it's full of teeth. Would you clear me a way to the tree?",
 	}, nil},
-	{"rhythm", "Smith", "Iron needs a rhythm.", finishPerfect(45), Reward{Scrap: 6}, []string{
+	{"rhythm", "Smith", "Iron needs a rhythm.", finishPerfect(20), Reward{Scrap: 4}, []string{
 		"Smith: I listened to you fight. It sounds like a drawer falling down the stairs.",
 		"Smith: Iron needs a rhythm. Wait for the gold, then hit, and keep going until it feels easy.",
 	}, nil},
@@ -820,11 +827,11 @@ var Quests = []Quest{
 		"Lookout: There's a bell ringing by the old chapel every night, and there's nobody on the rope.",
 		"Lookout: I can't leave the tower, so go and find out who's ringing. Knock first.",
 	}, nil},
-	{"late", "Miller", "Ask them why my clock keeps nodding off.", beatFoes(20, "clockwork"), Reward{Gold: 120}, []string{
+	{"late", "Miller", "Ask them why my clock keeps nodding off.", beatFoes(15, "clockwork"), Reward{Gold: 100}, []string{
 		"Miller: My clock keeps nodding off. On Tuesday it slept until Wednesday.",
 		"Miller: It started when the tower over there went quiet. Ask those people what they've done to it.",
 	}, nil},
-	{"shadow", "Lookout", "That big bird was here again.", stopMoves(9), Reward{Gold: 70, Supplies: 2}, []string{
+	{"shadow", "Lookout", "That big bird was here again.", stopMoves(3), Reward{Gold: 40, Supplies: 1}, []string{
 		"Lookout: That big bird flew over again. It's the second time now, and it had a notebook.",
 		"Lookout: I have to watch it, but my ladder shakes with every big move. Could you stop some of them?",
 	}, nil},
@@ -836,7 +843,7 @@ var Quests = []Quest{
 		"Trader: I bought two hundred pillows for that town with the long evening. A bargain, I thought.",
 		"Trader: But nobody who's awake buys a pillow. Get them sleepy, and I'll sell them two each.",
 	}, nil},
-	{"sand", "Smith", "Find out how they melt sand.", beatFoes(20, "illusion"), Reward{Scrap: 4}, []string{
+	{"sand", "Smith", "Find out how they melt sand.", beatFoes(15, "illusion"), Reward{Scrap: 4}, []string{
 		"Smith: They make glass out of sand at that fair. I tried it all week, and I got a brown lump.",
 		"Smith: Find out how they do it. Don't say it's for me.",
 	}, nil},
@@ -848,7 +855,7 @@ var Quests = []Quest{
 		"Trader: Forty umbrellas, finest quality, and it hasn't rained since the spring. They're looking at me.",
 		"Trader: I'm told there's a storm on that dry planet. Bring me a bit of it. A drizzle would do.",
 	}, nil},
-	{"waves", "Smith", "I need iron from the sea.", beatFoes(20, "earth"), Reward{Scrap: 5}, []string{
+	{"waves", "Smith", "I need iron from the sea.", beatFoes(15, "earth"), Reward{Scrap: 4}, []string{
 		"Smith: I need iron from the sea. It's been in salt water so long that it doesn't rust any more.",
 		"Smith: The people in the quarry dig it up and throw it away.",
 	}, nil},
@@ -856,12 +863,48 @@ var Quests = []Quest{
 		"Miller: Does the tide move mills as well? I'm only asking. It'd be so restful, twice a day and then nothing.",
 		"Miller: Go and see what it does with trees, they're nearly mills.",
 	}, nil},
-	{"receipts", "Trader", "They want receipts for all the jokes I sold.", beatFoes(20, "alley"), Reward{Scrap: 5}, nil, nil},
+	{"receipts", "Trader", "They want receipts for all the jokes I sold.", beatFoes(15, "alley"), Reward{Scrap: 4}, nil, nil},
 	{"stand", "Miller", "Go and stand on the meadow, I'd only lie down.", winRuns(1, "square"), Reward{Gold: 110}, nil, nil},
-	{"ticks", "Inspector Stamp", "Everything that goes home gets a tick.", beatFoes(20, "parcel"), Reward{Scrap: 6}, nil, nil},
+	{"ticks", "Inspector Stamp", "Everything that goes home gets a tick.", beatFoes(15, "parcel"), Reward{Scrap: 5}, nil, nil},
 	{"look", "Trader", "I won't sell it, just let me look.", winRuns(1, "mail"), Reward{Gold: 120}, nil, nil},
 	{"lamplight", "Keeper", "Two buckets for the lighthouse, please.", winRuns(1, "freight"), Reward{Shards: 1}, nil, nil},
 	{"floor", "Lookout", "Light on floor thirteen, which does not exist.", winRuns(1, "office"), Reward{Shards: 1}, nil, nil},
+	{"crows", "Miller", "There are crows in my flour again.", landSkills(15), Reward{Gold: 40}, []string{
+		"Miller: There are crows in my flour again. I shouted at them on Wednesday, and one of them shouted back.",
+		"Miller: Your big skills scare them for miles. Use a few, and I can lie down again.",
+	}, nil},
+	{"rattle", "Smith", "One of them has Baby's rattle.", beatFoes(10, ""), Reward{Scrap: 3}, []string{
+		"Smith: Baby threw her rattle over the fence, and one of those people picked it up. I don't know which one.",
+		"Smith: Could you ask them one after the other? She won't sleep without it.",
+	}, nil},
+	{"sign", "Trader", "Put my sign up at the far end.", winRuns(1, ""), Reward{Supplies: 3}, []string{
+		"Trader: I've painted a sign with all my prices. It belongs at the far end, where everybody turns round.",
+		"Trader: Carry it there for me, and you get a share of what it brings in.",
+	}, nil},
+	{"doze", "Miller", "Your clean finishes help me doze off.", finishPerfect(10), Reward{Gold: 30}, []string{
+		"Miller: I fell asleep while I was watching you on Friday. It all looked so even.",
+		"Miller: Do a few more of those clean finishes, and I'll get a whole nap out of it.",
+	}, nil},
+	{"column", "Lookout", "I counted twelve too many over there.", beatFoes(12, ""), Reward{Gold: 20, Scrap: 2}, []string{
+		"Lookout: I count everybody I can see through the telescope. Today there were twelve more than yesterday.",
+		"Lookout: That doesn't fit in my column. Could you bring the number down?",
+	}, nil},
+	{"seats", "Trader", "My customers want to hear a proper bang.", landSkills(12), Reward{Gold: 50}, []string{
+		"Trader: I've told my customers that they can hear you fight from here. It's two coins a seat.",
+		"Trader: So please use the skills that cost something. Nobody pays to hear you poke a foe.",
+	}, nil},
+	{"behind", "Lookout", "Go and see what's at the back.", winRuns(1, ""), Reward{Gold: 50}, []string{
+		"Lookout: My telescope only shows me the front of that place. I'd like to know what's at the back.",
+		"Lookout: Go right to the end, please, and tell me what's there.",
+	}, nil},
+	{"jars", "Trader", "Every big move costs me a jar.", stopMoves(2), Reward{Gold: 40}, []string{
+		"Trader: Whenever something big lands over there, a jar falls off my shelf. That's four coins each.",
+		"Trader: Stop a few of them for me. It's cheaper than a new shelf.",
+	}, nil},
+	{"singing", "Miller", "They sing until two, and I can't sleep.", beatFoes(10, ""), Reward{Gold: 40}, []string{
+		"Miller: They sing over there until two in the morning, and only one of them knows the words.",
+		"Miller: Send a few of them home, please. I've been tired since Thursday.",
+	}, nil},
 }
 
 // halfway is what somebody says in the fight once half of a quest is done.

@@ -54,6 +54,7 @@ type Profile struct {
 	Crumbs   int            `json:"crumbs,omitempty"`  // Star Crumbs
 	Since    map[string]int `json:"since,omitempty"`   // victories over others since a boss gave a Star Crumb away, by area; without an entry there is one
 	Errands  []Errand       `json:"errands,omitempty"` // the quests on the board
+	Board    Board          `json:"board,omitzero"`    // the quests of today, see daily.go
 	Asked    int            `json:"asked,omitempty"`   // where in Quests the next one comes from
 	Told     []string       `json:"told,omitempty"`    // the parts of tales that are done
 	Host     map[string]int `json:"host,omitempty"`    // how much of the quests of a host is done, by their keys
