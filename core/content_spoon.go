@@ -124,7 +124,7 @@ var spoonMatchOpening = Scene{Key: "that_is_a_fine", Slides: []Slide{
 }}
 
 var spoonAreas = []Area{
-	{Set: setByID("sootport"), Opening: spoonSootportOpening,
+	{Set: setByID("sootport"), Trick: newSteps, Opening: spoonSootportOpening,
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"The Pier", "The Puddle"}, Line: "Speck: The pier's quick. The puddle's got a crate in it."},
 		Supplies: 9, Stages: 10, Gold: 64, Guests: []EnemyKind{harbourWick, harbourFly}, Words: []string{
 			"Speck: That's the Dockmaster. He ties up everything that lands here, and then he doesn't let go of it.",
@@ -140,7 +140,7 @@ var spoonAreas = []Area{
 			{"perfects", perfectsInARow(11)},
 			{"healthy", winHealthy(70)},
 		}},
-	{Set: setByID("match"), Opening: spoonMatchOpening, After: "sootport",
+	{Set: setByID("match"), Trick: newLamps, Opening: spoonMatchOpening, After: "sootport",
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Lit Side", "Dark Side"}, Line: "Speck: Lit side or dark side? The dark side's cheaper."},
 		Supplies: 9, Stages: 10, Gold: 65, Guests: []EnemyKind{matchGuard, matchEgg, matchLighter}, Words: []string{
 			"Speck: Lord Matchbox sells the only light we've got. He does it for the Countess.",
@@ -364,7 +364,7 @@ var (
 var spoonWorld = World{
 	ID: "stove", Name: "Behind the Stove", Areas: spoonAreas, Finale: spoonFinale, Spots: spoonSpots,
 	After: "notforsale", Rank: 52, Arrival: spoonArrival, Ending: spoonEnding,
-	Table: "hatchlight", Blanket: halfABlanket, Host: spoonTale, Aims: Aims{
+	Table: "spoon_matchbox_table", Blanket: halfABlanket, Host: spoonTale, Aims: Aims{
 		Fly: "Riva: There's something living behind our stove. Shall we go and look?",
 		Each: []string{
 			"Follow the spoon",
@@ -415,9 +415,9 @@ var spoonAct = Act{
 	Rare:   []string{"sootport_pepper", "match_box"},
 	Nights: spoonNights,
 	Bosses: map[string]Master{
-		"sootport": {Moves: dockmasterSkills},
-		"match":    {Moves: matchboxSkills},
-		"kick":     {Moves: wheelSkills},
+		"sootport": {Moves: dockmasterSkills, Trick: newDockmaster},
+		"match":    {Moves: matchboxSkills, Trick: newLordMatchbox},
+		"kick":     {Moves: wheelSkills, Trick: newWheel},
 	},
 	Finds:    spoonFinds,
 	Visits:   spoonVisits,
