@@ -43,3 +43,17 @@ func (h *hud) difficulty(m *core.Menu, view *scene) {
 	}
 	h.text(core.TextChangeLater, 320, 420, 2, 0.5, ivory)
 }
+
+// drill points at the clock while the fight waits for the first parry. The skills are dark
+// meanwhile.
+func (h *hud) drill() {
+	const top = 332
+	rl.DrawRectangle(0, top-6, clockX-clockR-22, screenHeight-top+6, with(ink, 0.6))
+	rl.DrawRectangle(clockX+clockR+22, top-6, screenWidth-clockX-clockR-22, screenHeight-top+6, with(ink, 0.6))
+	y := float32(top-10) - 8*pulse(1.5)
+	down := func(wide, y float32, c rl.Color) {
+		rl.DrawTriangle(rl.Vector2{X: clockX - wide, Y: y - wide}, rl.Vector2{X: clockX, Y: y}, rl.Vector2{X: clockX + wide, Y: y - wide}, c)
+	}
+	down(27, y+5, ink)
+	down(20, y, gold)
+}

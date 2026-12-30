@@ -7457,7 +7457,7 @@
    "set": "basic",
    "name": "Poison",
    "slot": "free",
-   "text": "Give the foe 4 Poison and slow it for 2 seconds.",
+   "text": "Give the foe 5 Poison and slow it for 2 seconds.",
    "passive": null,
    "lasting": null,
    "cooldown": 0,
@@ -7472,7 +7472,7 @@
       {
        "do": "apply",
        "status": "poison",
-       "amount": 4,
+       "amount": 5,
        "to": "foe"
       },
       {
@@ -7498,11 +7498,11 @@
         "per": {
          "who": "foe",
          "status": "poison",
-         "amount": 3
+         "amount": 4
         }
        }
       ],
-      "text": "A hit does 3 more for each Poison."
+      "text": "A hit does 4 more for each Poison."
      },
      "impact": "Eine grüne Wolke hüllt den Gegner ein, drei Blumen werden grün. Der nächste Treffer lässt sie aufleuchten.",
      "icon": "The same drop, huge, cracked open with a skull shape of green light inside."
@@ -7975,7 +7975,7 @@
    "set": "fire",
    "name": "Flashpoint",
    "slot": "free",
-   "text": "Uses up all Burn and does 9 damage for each.",
+   "text": "Uses up all Burn and does 12 damage for each.",
    "passive": null,
    "lasting": null,
    "cooldown": 7,
@@ -7993,7 +7993,7 @@
        "per": {
         "who": "foe",
         "status": "burn",
-        "amount": 9
+        "amount": 12
        }
       },
       {
@@ -8494,7 +8494,7 @@
    "passive": null,
    "lasting": {
     "trigger": "auto_hit",
-    "seconds": 5,
+    "seconds": 8,
     "if": null,
     "effects": [
      {
@@ -8504,7 +8504,7 @@
       "to": "foe"
      }
     ],
-    "text": "Basic attacks add 1 Poison, every 5 seconds."
+    "text": "Basic attacks add 1 Poison, every 8 seconds."
    },
    "cooldown": 0,
    "combo": "loop",
@@ -8512,7 +8512,7 @@
     {
      "name": "Viper Kiss",
      "chargeMs": 400,
-     "energy": -2,
+     "energy": -3,
      "big": false,
      "effects": [
       {
@@ -8532,7 +8532,7 @@
        "is": "has",
        "who": "foe",
        "status": "poison",
-       "min": 3
+       "min": 5
       },
       "effects": [
        {
@@ -8540,7 +8540,7 @@
         "amount": 3
        }
       ],
-      "text": "At 3 Poison on the foe it heals you for 3."
+      "text": "At 5 Poison on the foe it heals you for 3."
      },
      "follow": null,
      "impact": "Kurzer grüner Blitz, zwei Einstiche bleiben sichtbar.",
