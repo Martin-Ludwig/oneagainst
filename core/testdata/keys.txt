@@ -112,6 +112,12 @@ achievement rounds/master
 achievement rounds/narrow
 achievement rounds/perfects
 achievement rounds/skills
+achievement sevencourses/challenges
+achievement sevencourses/foes
+achievement sevencourses/master
+achievement sevencourses/narrow
+achievement sevencourses/perfects
+achievement sevencourses/skills
 achievement ships/challenges
 achievement ships/foes
 achievement ships/master
@@ -215,6 +221,7 @@ area kick
 area kitchen
 area lamps
 area lane
+area larder
 area lastminute
 area lastword
 area lecture
@@ -263,6 +270,7 @@ area skies
 area slag
 area sleepingship
 area slope
+area somebodytoeatit
 area sootport
 area square
 area storm
@@ -270,6 +278,7 @@ area supper
 area table
 area tablehead
 area tallorder
+area tasteless
 area thaw
 area timepile
 area toldplan
@@ -605,6 +614,11 @@ challenge lane/drifted
 challenge lane/excuses
 challenge lane/healthy
 challenge lane/perfects
+challenge larder/boss
+challenge larder/drifted
+challenge larder/meals
+challenge larder/noheal
+challenge larder/perfects
 challenge lastminute/boss
 challenge lastminute/drifted
 challenge lastminute/held
@@ -838,6 +852,10 @@ challenge slope/drifted
 challenge slope/healthy
 challenge slope/perfects
 challenge slope/snow
+challenge somebodytoeatit/boss
+challenge somebodytoeatit/noheal
+challenge somebodytoeatit/perfects
+challenge somebodytoeatit/time
 challenge sootport/boss
 challenge sootport/drifted
 challenge sootport/healthy
@@ -872,6 +890,11 @@ challenge tallorder/church
 challenge tallorder/drifted
 challenge tallorder/noheal
 challenge tallorder/perfects
+challenge tasteless/boil
+challenge tasteless/boss
+challenge tasteless/drifted
+challenge tasteless/noheal
+challenge tasteless/perfects
 challenge thaw/boss
 challenge thaw/lid
 challenge thaw/noheal
@@ -1030,6 +1053,7 @@ find row_of_labels
 find scanner
 find sea
 find second_hut
+find shopping_list
 find sketch
 find sketchbook
 find slice_of_cake
@@ -1047,6 +1071,7 @@ find tiny_sail
 find toothpick
 find torch
 find ts_first_lock
+find very_small_shoe
 find visitors_book
 find voice
 find wallpaper
@@ -1103,6 +1128,7 @@ gem keys
 gem kitchen
 gem lamps
 gem lane
+gem larder
 gem lastminute
 gem lecture
 gem ledger
@@ -1148,6 +1174,7 @@ gem storm
 gem supper
 gem table
 gem tallorder
+gem tasteless
 gem timepile
 gem topshelf
 gem underneath
@@ -1158,6 +1185,8 @@ gem whitepage
 gem wild
 gem windows
 quest a_proper_name
+quest a_shivering_pea
+quest an_apple_without_a_sorry
 quest an_hour_off
 quest any_good
 quest ask_the_forks
@@ -1176,6 +1205,7 @@ quest count_to_twenty
 quest cups
 quest dinner
 quest door
+quest eat_it_on_purpose
 quest fence
 quest ferry
 quest fifteen_breezes
@@ -1246,6 +1276,7 @@ quest slippers
 quest smile
 quest some_noise
 quest somebody_wins
+quest something_to_cry_about
 quest something_to_watch
 quest squeaky_wheels
 quest stay_awake
@@ -1313,6 +1344,7 @@ scene after_put_the_kettle_on
 scene after_ready_cup
 scene after_seven_courses
 scene after_small_round_hole
+scene after_start_again_tomorrow
 scene after_still_with_me
 scene after_teabag_sail
 scene after_the_big_drawer
@@ -1352,6 +1384,7 @@ scene cold_soup
 scene cold_tea
 scene count_the_windows
 scene dented_old_thing
+scene dish_of_the_day
 scene does_not_fit
 scene evenfield
 scene every_wall
@@ -1404,6 +1437,7 @@ scene more_of_the_same
 scene my_pillow
 scene never_a_case_one
 scene never_here
+scene no_name_on_it
 scene no_number
 scene no_trumpet
 scene no_whistle
@@ -1416,6 +1450,7 @@ scene not_yet
 scene nothing_is_wrong
 scene now_i_am_tired
 scene number_31
+scene on_cushions
 scene one_drop_left_behind
 scene one_friend_short
 scene one_knock
@@ -1445,6 +1480,7 @@ scene say_nothing
 scene scarf_back
 scene second_gate
 scene second_hut_seen
+scene second_place
 scene seventh_model
 scene she_opens_and_shuts
 scene she_signs_in
@@ -1462,6 +1498,7 @@ scene still_thursday
 scene sugarloaf
 scene table_first
 scene take_it_anyway
+scene tastes_of_plate
 scene tea_is_at_four
 scene terrible_at_last
 scene that_is_a_fine
@@ -1561,6 +1598,7 @@ set keys
 set kitchen
 set lamps
 set lane
+set larder
 set lastminute
 set lecture
 set ledger
@@ -1606,6 +1644,7 @@ set storm
 set supper
 set table
 set tallorder
+set tasteless
 set timepile
 set topshelf
 set underneath
@@ -1887,6 +1926,11 @@ skill lane_kart
 skill lane_promise
 skill lane_rope
 skill lane_scrape
+skill larder_cover
+skill larder_cushion
+skill larder_jar
+skill larder_list
+skill larder_minute
 skill lastminute_alarm
 skill lastminute_five
 skill lastminute_gown
@@ -2118,6 +2162,11 @@ skill tallorder_paddle
 skill tallorder_push
 skill tallorder_thumb
 skill tallorder_wave
+skill tasteless_apple
+skill tasteless_awning
+skill tasteless_coats
+skill tasteless_price
+skill tasteless_radish
 skill timepile_egg
 skill timepile_luggage
 skill timepile_queue
@@ -2390,6 +2439,13 @@ spot rounds/picnic
 spot rounds/signs
 spot rounds/van
 spot rounds/water
+spot sevencourses/a_word_missing
+spot sevencourses/backtable
+spot sevencourses/breadboard
+spot sevencourses/empty_cushion
+spot sevencourses/larder
+spot sevencourses/somebodytoeatit
+spot sevencourses/tasteless
 spot ships/blackboard
 spot ships/chess
 spot ships/concord
@@ -2486,6 +2542,7 @@ world oldsun
 world postoffice
 world quietside
 world rounds
+world sevencourses
 world ships
 world smooth
 world stove

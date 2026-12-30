@@ -1592,6 +1592,24 @@
    "supplies": 9,
    "newVocabulary": [],
    "why": "Nur Daten."
+  },
+  {
+   "step": 107,
+   "set": "tasteless",
+   "rank": 0,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Nur Daten."
+  },
+  {
+   "step": 108,
+   "set": "larder",
+   "rank": 0,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Nur Daten."
   }
  ],
  "sets": [
@@ -9400,6 +9418,160 @@
     ],
     "look": "Ein Berg aus Augenblicken mit vielen kleinen Türen",
     "trick": "Seine Züge umsortieren, bis zwei gleiche stolpern"
+   }
+  },
+  {
+   "id": "tasteless",
+   "name": "Market",
+   "playstyle": "Marktstand: ein ehrlicher Apfel, ein halber Preis, fünf Mäntel.",
+   "palette": [
+    "#D88868",
+    "#C8C0A8",
+    "#F0E0A8",
+    "#302828"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "tasteless_price",
+      "longreceipt_unrolled"
+     ],
+     "text": "Ist der Gegner geschwächt, gibt die Rechnung Schild dazu"
+    }
+   ],
+   "area": {
+    "id": "the_tasteless_market",
+    "name": "The Tasteless Market",
+    "look": "Ein Markt am Morgen, alle Stände voll, alle Farben ein wenig grau, in jeder Auslage eine Lücke."
+   },
+   "enemies": [
+    {
+     "id": "runner_up_radish",
+     "name": "Runner-Up Radish",
+     "hp": 120,
+     "power": 11,
+     "pauseMs": 500,
+     "skills": [
+      "basic_jab",
+      "basic_heavy"
+     ],
+     "look": "Ein Radieschen mit einer silbernen Rosette, es erzählt jedem davon",
+     "trick": "Großer Zug: im goldenen Teil treffen"
+    },
+    {
+     "id": "price_sticker",
+     "name": "Price Sticker",
+     "hp": 110,
+     "power": 11,
+     "pauseMs": 500,
+     "skills": [
+      "basic_jab",
+      "basic_kick"
+     ],
+     "look": "Ein Preisaufkleber auf zwei Füßen, er klebt an allem",
+     "trick": "Schnell: immer weiter angreifen"
+    },
+    {
+     "id": "stall_awning",
+     "name": "Stall Awning",
+     "hp": 120,
+     "power": 11,
+     "pauseMs": 650,
+     "skills": [
+      "basic_blade",
+      "basic_guard"
+     ],
+     "look": "Eine gestreifte Markise auf zwei Stangen",
+     "trick": "Mit Schild: Geduld"
+    }
+   ],
+   "guests": [
+    "gnome"
+   ],
+   "boss": {
+    "id": "old_onion",
+    "name": "Old Onion",
+    "hp": 420,
+    "power": 17,
+    "pauseMs": 450,
+    "skills": [
+     "basic_jab",
+     "basic_heavy",
+     "basic_kick"
+    ],
+    "look": "Eine Zwiebel mit fünf Mänteln übereinander, sehr stolz",
+    "trick": "Mit jeder Schicht wird er schneller, der Kern hält weniger aus"
+   }
+  },
+  {
+   "id": "larder",
+   "name": "Larder",
+   "playstyle": "Speisekammer: Glasglocken, Kissen und eine goldene Minute.",
+   "palette": [
+    "#C89860",
+    "#8890A8",
+    "#F0E8D8",
+    "#282430"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "larder_minute",
+      "noses_pepper"
+     ],
+     "text": "Brennt der Gegner, brennt der Pfeffer noch mehr"
+    }
+   ],
+   "area": {
+    "id": "the_larder",
+    "name": "The Larder",
+    "look": "Ein Regal so lang wie eine Straße, auf jedem Kissen unter jeder Glasglocke liegt ein bestes Stück."
+   },
+   "enemies": [
+    {
+     "id": "glass_bell",
+     "name": "Glass Bell",
+     "hp": 120,
+     "power": 11,
+     "pauseMs": 650,
+     "skills": [
+      "basic_blade",
+      "basic_guard"
+     ],
+     "look": "Eine Glasglocke mit Griff, sie wacht über eine Erbse",
+     "trick": "Mit Schild: Geduld"
+    },
+    {
+     "id": "prize_pea",
+     "name": "Prize Pea",
+     "hp": 110,
+     "power": 11,
+     "pauseMs": 500,
+     "skills": [
+      "basic_jab",
+      "basic_kick"
+     ],
+     "look": "Eine runde Erbse auf einem Kissen mit Schleife",
+     "trick": "Schnell: immer weiter angreifen"
+    }
+   ],
+   "guests": [
+    "label",
+    "napkin_ring"
+   ],
+   "boss": {
+    "id": "the_crust",
+    "name": "The Crust",
+    "hp": 420,
+    "power": 17,
+    "pauseMs": 450,
+    "skills": [
+     "basic_jab",
+     "basic_heavy",
+     "basic_kick"
+    ],
+    "look": "Ein Brot mit sehr schöner Kruste und wenig Geduld",
+    "trick": "Bei kalter Flamme hart, bei heißer weich und wild"
    }
   }
  ],
@@ -35765,6 +35937,492 @@
      },
      "impact": "Bitte hinten anstellen, das macht jeden müde.",
      "icon": "Three small people in a row."
+    }
+   ]
+  },
+  {
+   "id": "tasteless_apple",
+   "set": "tasteless",
+   "name": "Honest Apple",
+   "slot": "auto",
+   "text": "Hits for 4, 7 and 13.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Honest Apple",
+     "chargeMs": 450,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 4
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein Apfel hüpft an.",
+     "icon": "A green apple."
+    },
+    {
+     "name": "Another Apple",
+     "chargeMs": 550,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 7
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Der nächste kommt hinterher.",
+     "icon": "Two green apples."
+    },
+    {
+     "name": "Whole Crate",
+     "chargeMs": 850,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 13
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Dann kippt die ganze Kiste.",
+     "icon": "A crate full of apples tipping over."
+    }
+   ]
+  },
+  {
+   "id": "tasteless_radish",
+   "set": "tasteless",
+   "name": "Second Prize",
+   "slot": "free",
+   "text": "Hit for 13 and heal 6.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Second Prize",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 13
+      },
+      {
+       "do": "heal",
+       "amount": 6
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 7
+       }
+      ],
+      "text": "A hit does 7 more."
+     },
+     "impact": "Eine silberne Rosette fliegt mit viel Schwung.",
+     "icon": "A silver rosette."
+    }
+   ]
+  },
+  {
+   "id": "tasteless_price",
+   "set": "tasteless",
+   "name": "Marked Down",
+   "slot": "free",
+   "text": "Hit for 15 and weaken the foe for 3 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Marked Down",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 15
+      },
+      {
+       "do": "apply",
+       "status": "weak",
+       "amount": 3,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 5
+       }
+      ],
+      "text": "Any other skill heals 5."
+     },
+     "impact": "Jemand streicht die Hälfte einfach durch.",
+     "icon": "A crossed out price tag."
+    }
+   ]
+  },
+  {
+   "id": "tasteless_awning",
+   "set": "tasteless",
+   "name": "Dry Spot",
+   "slot": "free",
+   "text": "Shield 12 and Regen for 4 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Dry Spot",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 12,
+       "to": "self"
+      },
+      {
+       "do": "apply",
+       "status": "regen",
+       "amount": 4,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 5,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 5."
+     },
+     "impact": "Eine Markise klappt auf, darunter ist es trocken.",
+     "icon": "A striped awning in the rain."
+    }
+   ]
+  },
+  {
+   "id": "tasteless_coats",
+   "set": "tasteless",
+   "name": "Five Coats",
+   "slot": "free",
+   "text": "Hit for 7 five times.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Five Coats",
+     "chargeMs": 1500,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 7,
+       "hits": 5
+      }
+     ],
+     "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "self",
+       "status": "rage",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "With Rage it does 8 more."
+     },
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 8,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 8."
+     },
+     "impact": "Ein Mantel nach dem anderen fliegt weg.",
+     "icon": "An onion throwing off its layers."
+    }
+   ]
+  },
+  {
+   "id": "larder_cushion",
+   "set": "larder",
+   "name": "Prize Cushion",
+   "slot": "heal",
+   "text": "Heal 17 and gain 1 Decoy.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 12,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Prize Cushion",
+     "chargeMs": 800,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 17
+      },
+      {
+       "do": "apply",
+       "status": "decoy",
+       "amount": 1,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 6,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 6."
+     },
+     "impact": "Ein Kissen, auf dem eben noch jemand lag.",
+     "icon": "A small cushion with a bow."
+    }
+   ]
+  },
+  {
+   "id": "larder_cover",
+   "set": "larder",
+   "name": "Glass Cover",
+   "slot": "free",
+   "text": "Shield 18.",
+   "passive": null,
+   "lasting": {
+    "trigger": "always",
+    "seconds": 0,
+    "if": null,
+    "effects": [
+     {
+      "do": "modify",
+      "stat": "damage_taken",
+      "amount": -8
+     }
+    ],
+    "text": "You take 8% less damage."
+   },
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Glass Cover",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 18,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Eine Glasglocke senkt sich ganz langsam herab.",
+     "icon": "A glass dome."
+    }
+   ]
+  },
+  {
+   "id": "larder_minute",
+   "set": "larder",
+   "name": "Golden Minute",
+   "slot": "free",
+   "text": "Hit for 11 and burn the foe for 3 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Golden Minute",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 11
+      },
+      {
+       "do": "apply",
+       "status": "burn",
+       "amount": 3,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "gain_energy",
+        "amount": 1
+       }
+      ],
+      "text": "Any other skill gives 1 energy."
+     },
+     "impact": "Für eine Minute ist alles goldbraun.",
+     "icon": "A golden loaf with steam."
+    }
+   ]
+  },
+  {
+   "id": "larder_list",
+   "set": "larder",
+   "name": "One Line Less",
+   "slot": "free",
+   "text": "Shield 14 and take 2 seconds off the other cooldowns.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "One Line Less",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 14,
+       "to": "self"
+      },
+      {
+       "do": "speed_cooldowns",
+       "seconds": 2
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 6
+       }
+      ],
+      "text": "Any other skill heals 6."
+     },
+     "impact": "Ein Strich auf dem Zettel, und schon ist mehr Zeit.",
+     "icon": "A shopping list with one line crossed out."
+    }
+   ]
+  },
+  {
+   "id": "larder_jar",
+   "set": "larder",
+   "name": "Rolling Jar",
+   "slot": "free",
+   "text": "Hit for 9, slow and weaken the foe for 3 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 10,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Rolling Jar",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 9
+      },
+      {
+       "do": "apply",
+       "status": "slow",
+       "amount": 3,
+       "to": "foe"
+      },
+      {
+       "do": "apply",
+       "status": "weak",
+       "amount": 3,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 7
+       }
+      ],
+      "text": "A hit does 7 more."
+     },
+     "impact": "Ein Einmachglas rollt genau vor die Füße.",
+     "icon": "A jam jar rolling."
     }
    ]
   }
