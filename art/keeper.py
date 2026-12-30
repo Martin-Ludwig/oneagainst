@@ -53,6 +53,7 @@ def draw(p):
         return hand + d
 
     def hand_of_clock(at0, a, tilt, L, wide):               # the arms carry what other clocks wear on their face
+        if p.get('bare'): return at0                          # without his tools
         D = rot('z', a) @ rot('x', tilt); g = lambda v: at0 + D @ np.array(v, float)
         c.tube([g((-15, 0, 0)), g((L * .5, 0, 0))], [1.8, 2.0], 'steel')
         c.blob(g((-16, 0, 0)), 3.2, 'brass')
