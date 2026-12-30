@@ -47,6 +47,7 @@ type Profile struct {
 
 	Presets []Preset `json:"presets,omitempty"` // loadouts with a name, one for every hook
 	Pocket  string   `json:"pocket,omitempty"`  // who travels along, a key of smalls
+	Sparks  int      `json:"sparks,omitempty"`  // for At Once, see atonce.go
 	Mould   Mould    `json:"mould,omitzero"`    // what was poured from one skill into another
 	// Upgrades are the skills that the smith made better, by their ids.
 	Upgrades []string       `json:"upgrades,omitempty"`
@@ -169,6 +170,7 @@ func (p *Profile) mend() {
 	}
 	p.Tins = slices.DeleteFunc(p.Tins, func(id string) bool { return GemOf(id) == nil })
 	p.Acres.mend()
+	p.Sparks = min(max(p.Sparks, 0), onceSparks)
 	l := p.lore()
 	p.Pack = slices.DeleteFunc(p.Pack, func(id string) bool { return !SkillByID(id).ready(l) }) // to be found later
 	for _, m := range [...]*map[string]int{&p.Scouts, &p.Hunts, &p.Nights, &p.Trips, &p.Raw, &p.Gems, &p.Levels, &p.Host, &p.Tiers, &p.Since, &p.Counts} {

@@ -64,4 +64,16 @@ BUTTONS += [button(name, shoulder(name[0] == 'R', 5), 18, 13, 1, GRAY, LARGE, IN
 BUTTONS += [button('START', pill, 27, 12, 1, GRAY, SMALL, INK)]
 BUTTONS += [button(name, shoulder(name[0] == 'R', 5), 18, 16, 4, GRAY, LARGE, INK) for name in ('L2', 'R2')]  # the tall ones behind
 BUTTONS += [button('SELECT', pill, 31, 12, 1, GRAY, SMALL, INK)]
+def up():
+    """The d-pad, whose upper arm is pressed."""
+    cell, n = np.zeros((H, W, 4), np.uint8), 15
+    light, plain, shade, side = GRAY
+    cross = np.array([[5 <= x < 10 or 5 <= y < 10 for x in range(n)] for y in range(n)])
+    inner = np.array([[0 < x < n - 1 and 0 < y < n - 1 and (5 < x < 9 or 5 < y < 9) for x in range(n)] for y in range(n)])
+    part = cell[:n, (W - n) // 2:(W - n) // 2 + n]
+    part[cross], part[inner] = (*INK, 255), (*shade, 255)
+    part[1:6, 6:9] = (*RED[1], 255)
+    part[1, 6:9] = (*RED[0], 255)
+    return cell
+BUTTONS += [up()]
 Image.fromarray(np.vstack(BUTTONS), 'RGBA').save(os.path.join(HERE, '..', 'devices', 'rg35', 'keys.png'), optimize=True)

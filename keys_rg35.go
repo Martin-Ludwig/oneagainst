@@ -21,7 +21,7 @@ var keysSheet rl.Texture2D
 
 // padKeys are the names that hud.key knows, in the order of the picture. Nothing listens
 // to L2 and R2.
-var padKeys = []string{"A", "B", "X", "Y", "L", "R", "Start", "L2", "R2", "Select"}
+var padKeys = []string{"A", "B", "X", "Y", "L", "R", "Start", "L2", "R2", "Select", "Up"}
 
 // padKey draws the picture of a button around x, y and reports whether there is one.
 func padKey(name string, x, y float32) bool {

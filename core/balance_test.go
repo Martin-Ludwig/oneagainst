@@ -25,6 +25,7 @@ type bot struct {
 	mould   Mould             // what it has poured
 	better  []string          // the skills that the smith made better for it, by their ids
 	beaten  []Area            // the bosses it has beaten, nil for those of all areas before
+	apart   bool              // both never act at once, whatever it has beaten
 	knows   bool              // how the finale in the opera ends
 	drifts  bool              // takes the drifted roads
 	behind  bool              // comes in through the back door
@@ -37,6 +38,8 @@ type bot struct {
 	muddles int           // percent of its choices that are just something ready, not the best
 	looks   time.Duration // how often it looks for something to press, all the time if 0
 
+	rests      [2]time.Duration // the same as idle for each of the two while both act at once
+	single     bool             // never lets both act at once, although it could
 	idle, seen time.Duration
 	loads      *Move         // in its bar, as it saw it last
 	loaded     time.Duration // and how far that was
@@ -223,11 +226,17 @@ func (b *bot) reserve(f *Fighter) int {
 }
 
 // next picks a skill that fills the bar, 0 if the basic attack should go on.
-func (b *bot) next(f, foe *Fighter) int {
+func (b *bot) next(f, foe *Fighter) int { return b.nextOf(f, foe, Nobody) }
+
+// nextOf is the same with only the skills of one of the two, unless that is Nobody.
+func (b *bot) nextOf(f, foe *Fighter, who Hero) int {
 	best, top := 0, 0.0
 	muddled := b.muddles > 0 && b.rng.IntN(100) < b.muddles
 	for i, c := range f.Chains {
 		total, energy, takes := b.value(f, foe, i)
+		if i > 0 && who != Nobody && Pieces[i].Hers != (who == Riva) {
+			continue
+		}
 		if c.Skill.Instant() || f.Energy+energy < 0 || i > 0 && !f.CanPress(i) {
 			continue
 		}
@@ -299,6 +308,9 @@ func (b *bot) play(f, foe *Fighter, dt time.Duration) Input {
 		b.plans, b.idle = b.rng.IntN(100) < b.early || f.MayParry(foe) && b.rng.IntN(100) < b.parries, 0
 	}
 	b.loads, b.loaded, b.idle = f.Bar.Move, f.Bar.Charged, b.idle+dt
+	if f.Duet != nil {
+		return b.playBoth(f, foe)
+	}
 	late := f.Bar.InZone()
 	if late && !b.plans || !late && (!f.Strikes() || b.idle < b.reaction) {
 		return Input{}
@@ -312,6 +324,31 @@ func (b *bot) play(f, foe *Fighter, dt time.Duration) Input {
 		i = max(slices.IndexFunc(f.Chains[1:], func(c Chain) bool { return c.Cooldown > 0 })+1, 1)
 	}
 	return Input{Key: Key(f.Place(i) + 1)}
+}
+
+// playBoth is play while both act at once: the clock for a perfect finish, and a skill for
+// whoever has none in the bar.
+func (b *bot) playBoth(f, foe *Fighter) Input {
+	lanes := f.Lanes()
+	if next := f.ClockOf(); b.plans && next != Nobody {
+		if bar := lanes[one(next == Riva)].Bar; bar.InZone() && !bar.Missed {
+			b.plans = false
+			return Input{Key: KeyA}
+		}
+	}
+	for i, l := range lanes {
+		if !l.Strikes {
+			b.rests[i] = 0
+			continue
+		}
+		if b.rests[i] += frame; l.Bar.InZone() || b.rests[i] < b.reaction {
+			continue
+		}
+		if i := b.nextOf(f, foe, l.Hero); i > 0 {
+			return Input{Key: Key(f.Place(i) + 1)}
+		}
+	}
+	return Input{}
 }
 
 // watch is a player who presses, whenever no other skill loads, the healing skill after some
@@ -358,6 +395,9 @@ func (b *bot) run(a Area, l Loadout, seed uint64, each ...func(r *Run)) *Run {
 		g.Profile.Challenges = append(g.Profile.Challenges, a.ID+"/"+bossKey)
 	}
 	g.Profile.Mould, g.Profile.Upgrades = b.mould, b.better
+	if *atOnce == "on" || *atOnce != "off" && !b.apart && slices.ContainsFunc(beaten, func(a Area) bool { return a.ID == cherryFinale.ID }) {
+		g.Profile.Seen = append(g.Profile.Seen, ending.Key, sparkSeen)
+	}
 	g.Profile.Nights = map[string]int{a.ID: int(seed)} // whoever comes back sees all of them
 	if b.behind {
 		g.startBehind(a)
@@ -404,6 +444,9 @@ func (b *bot) press(r *Run) Input {
 	}
 	if r.Hero.Polite && !r.Between() && r.fights() { // a foe who never attacks: every second one is left in peace
 		return Input{Key: [...]Key{KeyA, KeySelect}[b.rng.IntN(2)]}
+	}
+	if a := r.AtOnce(); a != nil && !b.single && r.fights() && !r.Between() && r.notAtOnce(a) == "" {
+		return Input{Up: true}
 	}
 	in := b.play(&r.Hero, &r.Enemy.Fighter, frame)
 	if r.Hall != nil && r.Hall.Tired && (r.Hall.Almost > 0 || b.knows) { // it has understood
@@ -476,6 +519,9 @@ func TestBalance(t *testing.T) {
 		})
 	}
 }
+
+// atOnce measures with and without the rule: "auto" has it wherever the story does.
+var atOnce = flag.String("atonce", "auto", "whether both can act at once: on, off or auto")
 
 var (
 	search = flag.Bool("search", false, "try many loadouts, takes a minute")

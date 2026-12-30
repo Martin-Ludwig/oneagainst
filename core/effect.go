@@ -1,6 +1,9 @@
 package core
 
-import "time"
+import (
+	"slices"
+	"time"
+)
 
 // todo is an effect with everything read that it depends on.
 type todo struct {
@@ -77,7 +80,27 @@ func (f *Fighter) read(m *Move, foe *Fighter, early bool) []todo {
 			}
 		}
 	}
+	if n := f.times(m); n > 1 {
+		for i := range list {
+			switch t := &list[i]; t.Do {
+			case doDamage, doHeal, doApply:
+				t.Amount, t.more = t.Amount*n, t.more*n
+			}
+		}
+	}
 	return list
+}
+
+// times is how many times over m does what it does, damage, healing and statuses alike. The
+// most that there can be of a status holds all the same.
+func (f *Fighter) times(m *Move) int {
+	n := 1
+	for _, t := range slices.Concat(f.Tricks, f.against) {
+		if d, ok := t.(doubler); ok {
+			n *= d.Times(f, m)
+		}
+	}
+	return n
 }
 
 // damage is what the effect does, multiplied with factor.

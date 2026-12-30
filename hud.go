@@ -67,6 +67,7 @@ type hud struct {
 	hero, foe                                           watch
 	crowded                                             bool                    // something long is said above the hero
 	clocked                                             bool                    // the clock of the Jump hangs beside the head of a tall foe
+	low                                                 bool                    // the clock leaves room for the button above it, see atonce.go
 	closed                                              bool                    // the foe is in his house and there is only a bell
 	cups                                                rl.Texture2D            // of the house that falls
 	behindSign                                          rl.Texture2D            // the sign of the second way in, on maps
@@ -314,7 +315,7 @@ func (h *hud) corners(a core.Rect) {
 }
 
 // keyNames are what is written on the buttons of the handheld.
-var keyNames = [...]string{core.KeyL: "L", core.KeyX: "X", core.KeyY: "Y", core.KeyR: "R", core.KeyA: "A", core.KeySelect: "Select"}
+var keyNames = [...]string{core.KeyL: "L", core.KeyX: "X", core.KeyY: "Y", core.KeyR: "R", core.KeyA: "A", core.KeySelect: "Select", core.KeyUp: "Up"}
 
 // key draws a button of the handheld around x, y: a round one, or a flat one like
 // Start and the two on the shoulders. The build for the RG 35 has pictures of them.

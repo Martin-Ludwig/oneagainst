@@ -155,6 +155,12 @@ func Shots(id string) []string {
 			all = append(all, fmt.Sprintf("upgrade/%d", i))
 		}
 	}
+	if slices.ContainsFunc(act.Visits, func(s Scene) bool { return s.Key == sparkSeen }) { // also with old bosses
+		for _, a := range []string{areas[0].ID, "windows", "counting"} {
+			all = append(all, "atonce/"+a+"/0", "atonce/"+a+"/1", "atonce/"+a+"/3", "atonce/"+a+"/8")
+		}
+		all = append(all, "atonce/"+areas[0].ID+"/12", "atonce/"+areas[0].ID+"/28")
+	}
 	if act.Sequel != nil {
 		scene(act.Sequel.Home)
 		if d := act.Sequel.Detour; d.When != nil {
@@ -274,6 +280,9 @@ func (g *Game) Shoot(name string) {
 	if kind != "words" {
 		g.Profile.Seen = append(g.Profile.Seen, wordsKey(a))
 	}
+	if kind == "atonce" {
+		g.Profile.Seen, g.Profile.Sparks = append(g.Profile.Seen, sparkSeen), onceSparks-4
+	}
 	g.Profile.Nights = map[string]int{a.ID: 0}
 	g.startRun(a)
 	r := g.Screen.(*Run)
@@ -298,6 +307,17 @@ func (g *Game) Shoot(name string) {
 		r.Night, r.Stage = n, a.Stages/2-1
 		r.nextStage()
 		r.probe(3 * time.Second)
+	case "atonce": // the boss, first with some of the sparks and then for so many seconds with both at once
+		r.Stage = a.Stages - 1
+		r.nextStage()
+		if number(1) == 0 {
+			r.probe(time.Second / 2)
+			return
+		}
+		r.probe(time.Second)
+		g.Profile.Sparks = onceSparks
+		r.Hero.bothAtOnce()
+		r.probe(time.Duration(number(1))*time.Second - introShown)
 	case "words", "boss", "beaten":
 		r.Stage = a.Stages - 1
 		r.nextStage()

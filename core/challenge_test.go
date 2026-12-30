@@ -350,6 +350,9 @@ func TestChallengesAreFair(t *testing.T) {
 				if c.key != bossKey { // whoever comes back knows everything
 					b.beaten = Places()
 					b.knows = b.name == "good"
+					// The goals of these areas are for players who come before both can act at once.
+					// Harder ones for those who come back with it would be out of reach for the others.
+					b.apart = slices.IndexFunc(Places(), func(a Area) bool { return a.ID == area.ID }) < slices.IndexFunc(Places(), func(a Area) bool { return a.ID == cherryFinale.ID })
 				}
 				b.saves = b.name != "average" && (c.key == "stops" || c.key == "interrupt") // goes for it
 				for seed := range uint64(runs) {

@@ -154,7 +154,7 @@ def cherry_he_isnt_sitting_down():
 
 def cherry_is_this_seat_taken():
     """He carries the folding chair over to the small one."""
-    s = lawn(); folding(s, 430, 336, 2.1, 0, True); pic(s, emil_('stand', 0), 296, 344, 4, True); pic(s, small_('looks', 1), 556, 344, 4, True); return done(f32(s))
+    s = lawn(); folding(s, 430, 336, 2.1, 0, True); pic(s, emil_('stand', 0), 296, 344, 4, True); pic(s, small_('looks', 1), 556, 344, 4); return done(f32(s))
 
 
 def cherry_cake_together():
