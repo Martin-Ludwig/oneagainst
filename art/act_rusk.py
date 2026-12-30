@@ -17,7 +17,20 @@ def BOSSES():
 
 def ICONS():
     import skillicons_rusk
+    skillicons_rusk.PAINT = skillicons_rusk.OWN
     return [skillicons_rusk]
+
+
+def STILLS():
+    import story_rusk
+    story_rusk.ALL = tuple(story_rusk.SCENES)
+    return [story_rusk]
+
+
+def LATER():
+    """Step 3 of the map: the fields."""
+    import map_stove as m
+    return dict(stove_3=('stove', lambda open_way: m.paint(open_way, 3)))
 
 
 def LIDS():

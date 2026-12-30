@@ -29,7 +29,7 @@ func init() {
 			if !k.Tied {
 				return
 			}
-			if r.Hero.Alive() && !r.Greeting().On() && !covered(r) {
+			if r.Hero.Alive() && !r.Greeting().On() && !covered(r) && !view.away {
 				bond(view)
 			}
 			h.knot(k)

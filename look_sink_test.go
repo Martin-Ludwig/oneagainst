@@ -16,7 +16,7 @@ func TestTheSpongeStaysThickInABlow(t *testing.T) {
 			"strikes": {{HP: 1, MaxHP: 1, Last: blow}, {HP: 1, MaxHP: 1}},
 			"is hit":  {{HP: 1, MaxHP: 1}, {HP: 1, MaxHP: 1, Last: blow}},
 		} {
-			s := &scene{foe: *a, pose: pose}
+			s := &scene{foe: *a, pose: pose, firm: true}
 			if !slices.Contains(a.fig.anims[pose], s.picture(&s.foe, &f[0], &f[1])) {
 				t.Errorf("%s: he is thin when he %s", pose, name)
 			}

@@ -65,6 +65,8 @@ type display struct {
 	below      func(h *hud)
 	costume    string // the picture that all four buttons show instead of their own
 	peace      bool
+	away       bool // Riva is in the picture of the foe, she is missing at her place
+	firm       bool // the pose stays, whether the foe strikes or is hurt, away does this too
 	bare       bool // no flowers either, the HP do not matter any more
 }
 

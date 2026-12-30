@@ -46,6 +46,7 @@ func init() {
 		case s.Gulps > 0:
 			d.pose = "fat_" + strconv.Itoa(s.Gulps)
 		}
+		d.firm = d.pose != "" // all his other pictures are thin
 		return d
 	})
 	show(func(p *core.Plug, _ *core.Run) display {
@@ -97,12 +98,6 @@ func init() {
 		},
 		steps: []mapStep{{"stove", "thats_the_sea", "map_stove_2"}, {"stove", "the_lighthouse", "map_stove_2_lit"}},
 	}.join()
-}
-
-// swollen reports whether a pose shows how much is in the Sponge. It stays when he strikes or
-// is hit, because all his other pictures are thin.
-func swollen(pose string) bool {
-	return pose == "wrings" || pose == "swallows" || strings.HasPrefix(pose, "fat_")
 }
 
 // hoop draws the part of an ellipse from the top clockwise, as a line.
