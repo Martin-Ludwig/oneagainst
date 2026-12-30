@@ -11,7 +11,8 @@
   tools/act.py shots <act> [part]    pictures of everything in the act, as sheets in /tmp/act
   tools/act.py script <act>          every word of the act in the order in which one hears it
   tools/act.py words <folder> <act>  finds lines of the game that are not in the text file of the act
-  tools/act.py release <words> [fix]  next version, dev, main, and waits until it is live; fix for a small repair (0.99.1)
+  tools/act.py release <words> [fix]  next version, dev, main, and waits until it is live; fix for a small repair (0.99.1),
+                                     checked if the long check has just passed but for what was repaired and run again since
 
 The output is short on purpose. Whole logs lie in /tmp/act.
 """
@@ -202,7 +203,7 @@ def release(what, kind=''):
     tags = [tuple(map(int, t[1:].split('.'))) for t in sh('git tag').stdout.split() if re.fullmatch(r'v\d+\.\d+\.\d+', t)]
     v = after(max(*tags, tuple(map(int, open(f'{ROOT}/core/VERSION').read().split('.')))))              # the tag of the last release may still be on its way
     open(f'{ROOT}/core/VERSION', 'w').write(v + '\n')
-    if not check('long'): sys.exit('nothing was published')
+    if not check('fast' if kind == 'checked' else 'long'): sys.exit('nothing was published')
     trailer = sh('git log -1 --no-merges --format=%b').stdout
     trailer = '\n'.join(l for l in trailer.splitlines() if l.startswith(('Co-Authored-By', 'Claude-Session')))
     sh(f"git commit -qam '{what}, {v}' -m '{trailer}'")
