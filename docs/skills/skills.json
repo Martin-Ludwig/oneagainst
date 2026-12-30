@@ -1457,6 +1457,15 @@
    "supplies": 9,
    "newVocabulary": [],
    "why": "Nur Daten."
+  },
+  {
+   "step": 92,
+   "set": "floor",
+   "rank": 0,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Nur Daten."
   }
  ],
  "sets": [
@@ -8284,6 +8293,65 @@
     ],
     "look": "Ein alter Schlüssel mit drei Bärten, er steht vor allem und passt auf",
     "trick": "Mit den Skills der anderen Person treffen"
+   }
+  },
+  {
+   "id": "floor",
+   "name": "Floor",
+   "playstyle": "Fegen: Splitter, Staub und ein Brett, das hochklappt.",
+   "palette": [
+    "#A87848",
+    "#D8B888",
+    "#C83838",
+    "#201C24"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "floor_nail",
+      "topshelf_collapse"
+     ],
+     "text": "Mit Riss trifft der Einsturz schwerer"
+    }
+   ],
+   "area": {
+    "id": "long_floor",
+    "name": "The Long Floor",
+    "look": "Dielen so breit wie Straßen, dazwischen dunkle Ritzen, überall liegt Staub."
+   },
+   "enemies": [
+    {
+     "id": "splinter",
+     "name": "Splinter",
+     "hp": 115,
+     "power": 10,
+     "pauseMs": 550,
+     "skills": [
+      "basic_jab",
+      "basic_heavy"
+     ],
+     "look": "Ein langer Holzsplitter, der zum ersten Mal aufrecht steht",
+     "trick": "Großer Zug: im goldenen Teil treffen"
+    }
+   ],
+   "guests": [
+    "bristle",
+    "dust_bunny",
+    "pebbler"
+   ],
+   "boss": {
+    "id": "the_broom",
+    "name": "The Broom",
+    "hp": 400,
+    "power": 17,
+    "pauseMs": 450,
+    "skills": [
+     "basic_jab",
+     "basic_heavy",
+     "basic_kick"
+    ],
+    "look": "Ein riesiger Besen, man sieht nur die Borsten und ein Stück Stiel",
+    "trick": "Teuer treffen, kurz bevor er fegt"
    }
   }
  ],
@@ -31102,6 +31170,231 @@
      },
      "impact": "Ein Mantel, an dem lauter Schlüssel hängen.",
      "icon": "A coat covered with keys."
+    }
+   ]
+  },
+  {
+   "id": "floor_nail",
+   "set": "floor",
+   "name": "Bent Nail",
+   "slot": "free",
+   "text": "Hit for 13 and crack the armor.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Bent Nail",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 13
+      },
+      {
+       "do": "apply",
+       "status": "cracked",
+       "amount": 1,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 5
+       }
+      ],
+      "text": "Any other skill heals 5."
+     },
+     "impact": "Ein krummer Nagel fliegt aus der Diele.",
+     "icon": "A bent rusty nail."
+    }
+   ]
+  },
+  {
+   "id": "floor_dust",
+   "set": "floor",
+   "name": "Dust Bath",
+   "slot": "heal",
+   "text": "Heal 26.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 12,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Dust Bath",
+     "chargeMs": 900,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 26
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 6,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 6."
+     },
+     "impact": "Eine Wolke Staub, danach geht es wieder.",
+     "icon": "A cloud of dust with a smile."
+    }
+   ]
+  },
+  {
+   "id": "floor_plank",
+   "set": "floor",
+   "name": "Loose Plank",
+   "slot": "free",
+   "text": "Hit for 35.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Loose Plank",
+     "chargeMs": 1500,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 35
+      }
+     ],
+     "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "cracked",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "A cracked foe takes 8 more."
+     },
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 8,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 8."
+     },
+     "impact": "Eine Diele klappt hoch und trifft.",
+     "icon": "A floorboard flipping up."
+    }
+   ]
+  },
+  {
+   "id": "floor_gust",
+   "set": "floor",
+   "name": "Broom Gust",
+   "slot": "free",
+   "text": "Haste for 5 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 12,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Broom Gust",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "haste",
+       "amount": 5,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "A hit does 8 more."
+     },
+     "impact": "Der Wind vom Besen schiebt von hinten.",
+     "icon": "A gust of wind with dust."
+    }
+   ]
+  },
+  {
+   "id": "floor_board",
+   "set": "floor",
+   "name": "Deep Gap",
+   "slot": "free",
+   "text": "Shield 20.",
+   "passive": null,
+   "lasting": {
+    "trigger": "interval",
+    "seconds": 8,
+    "if": null,
+    "effects": [
+     {
+      "do": "heal",
+      "amount": 5
+     }
+    ],
+    "text": "You heal 5 every 8 seconds."
+   },
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Deep Gap",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 20,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "In der Ritze zwischen den Dielen ist es sicher.",
+     "icon": "A dark gap between two boards."
     }
    ]
   }

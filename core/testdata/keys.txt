@@ -171,6 +171,7 @@ area earth
 area fair
 area favourites
 area fire
+area floor
 area forest
 area freight
 area frost
@@ -419,6 +420,11 @@ challenge fire/burn
 challenge fire/hit
 challenge fire/stops
 challenge fire/time
+challenge floor/boss
+challenge floor/bristle
+challenge floor/drifted
+challenge floor/noheal
+challenge floor/perfects
 challenge forest/boss
 challenge forest/light
 challenge forest/set
@@ -814,6 +820,7 @@ find antenna
 find barons_page
 find bay_leaf
 find bay_leaf_on_velvet
+find bent_bristle
 find bent_pointer
 find blotting
 find bottle_cap
@@ -929,6 +936,7 @@ gem earth
 gem fair
 gem favourites
 gem fire
+gem floor
 gem forest
 gem freight
 gem frost
@@ -1021,6 +1029,7 @@ quest halfhill
 quest hat_first
 quest hold_beard
 quest in_three
+quest keep_a_gap_free
 quest lamp
 quest laughter
 quest left_boot
@@ -1113,6 +1122,7 @@ scene after_nobody_will_look
 scene after_open_window
 scene after_painted_over
 scene after_place_cards
+scene after_practising_with_eggs
 scene after_put_the_kettle_on
 scene after_ready_cup
 scene after_small_round_hole
@@ -1150,6 +1160,7 @@ scene first_hut_seen
 scene first_row
 scene first_slice
 scene fourteen_presents
+scene from_his_scarf
 scene from_outside
 scene good_for_something
 scene good_manners
@@ -1251,6 +1262,7 @@ scene two_pillows
 scene under_her_arm
 scene watch_the_gold
 scene we_brought_the_table
+scene were_down_here
 scene what_happened
 scene which_pocket
 scene worse_music
@@ -1284,6 +1296,7 @@ set earth
 set fair
 set favourites
 set fire
+set floor
 set forest
 set freight
 set frost
@@ -1492,6 +1505,11 @@ skill fire_haze
 skill fire_kindling
 skill fire_sear
 skill fire_sunfall
+skill floor_board
+skill floor_dust
+skill floor_gust
+skill floor_nail
+skill floor_plank
 skill forest_bloom
 skill forest_bramble
 skill forest_drip
@@ -1971,9 +1989,11 @@ spot oldsun/bands
 spot oldsun/boxshop
 spot oldsun/coach
 spot oldsun/drawerseam
+spot oldsun/floor
 spot oldsun/gentle_bow
 spot oldsun/keys
 spot oldsun/lock_without_door
+spot oldsun/small_red_thread
 spot postoffice/blank
 spot postoffice/counter
 spot postoffice/folds
