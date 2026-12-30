@@ -281,3 +281,29 @@ func TestAuntieForgets(t *testing.T) {
 		t.Errorf("%d and %d with half a glass", r.Hero.HP, r.Enemy.HP)
 	}
 }
+
+func TestWhoHasFallenStaysDown(t *testing.T) {
+	r, j := jumping(t)
+	b := &Bout{Foe: &r.Enemy, Heroes: &r.Hero, Dt: frame}
+	soon(j)
+	r.Enemy.HP = 0
+	if j.Pass(b); r.Enemy.HP != 0 {
+		t.Errorf("the foe has %d HP again", r.Enemy.HP)
+	}
+	r.Enemy.HP, r.Hero.HP = r.Enemy.MaxHP, 0
+	if j.Pass(b); r.Hero.HP != 0 {
+		t.Errorf("the heroes have %d HP again", r.Hero.HP)
+	}
+}
+
+// Emil asks for a run through a back door only once there are any.
+func TestNobodyAsksForADoorThatIsNotThere(t *testing.T) {
+	p := upTo("backmeadow")
+	q := questByKey("in_through_the_back")
+	if p.asks(q) {
+		t.Error("asked before the first back door")
+	}
+	if p = upTo("goodevening"); !p.asks(q) {
+		t.Error("not asked with back doors")
+	}
+}
