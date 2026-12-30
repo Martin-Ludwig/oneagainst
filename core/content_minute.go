@@ -109,7 +109,7 @@ var minuteBackmeadowOpening = Scene{Key: "from_behind", Slides: []Slide{
 }}
 
 var minuteAreas = []Area{
-	{Set: setByID("millworks"), Also: []func() Trick{newKnot}, Opening: minuteMillworksOpening,
+	{Set: setByID("millworks"), Trick: newJump, Also: []func() Trick{newKnot}, Opening: minuteMillworksOpening,
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"The Quiet Cogs", "The Loud Cogs"}, Line: "Egg Timer: That way takes three minutes. The other one takes nerves."},
 		Supplies: 9, Stages: 10, Gold: 76, Guests: []EnemyKind{millBellows, millWeathercock}, Words: []string{
 			"Miller: That's my millstone. He even turns when the mill stands still, and I've never found out why.",
@@ -124,7 +124,7 @@ var minuteAreas = []Area{
 			{"perfects", perfectsInARow(5)},
 			{"noheal", hard(winWithHeals(3))},
 		}},
-	{Set: setByID("backmeadow"), Also: []func() Trick{newKnot}, Opening: minuteBackmeadowOpening, After: "millworks",
+	{Set: setByID("backmeadow"), Trick: newJump, Also: []func() Trick{newKnot}, Opening: minuteBackmeadowOpening, After: "millworks",
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Past the Trees", "Past the Sun"}, Line: "Stagehand: Mind the sun on the left. It hangs on a very thin rope."},
 		Supplies: 9, Stages: 10, Gold: 77, Guests: []EnemyKind{meadowHopper, meadowUnderstudy}, Words: []string{
 			"The Prompter: You two are not in my book. In a moment you will ask why.",
@@ -146,7 +146,7 @@ var minuteFinale = Area{
 		ID: "goodevening", Name: "Good Evening", Place: "Sixty Hooks", Color: "#A8D8E8", Spark: "#FFFFFF",
 		Boss: EnemyKind{ID: "auntie_once", Name: "Auntie Once", HP: 350, Power: 17, Pause: 450 * time.Millisecond},
 	},
-	After: "backmeadow", Stages: 1, Gold: 33, Duel: true, Also: []func() Trick{newKnot},
+	After: "backmeadow", Stages: 1, Gold: 33, Duel: true, Trick: newJump, Also: []func() Trick{newKnot},
 	Words: []string{
 		"Auntie Once: Good evening. I do not think we have met. I look after the minutes here.",
 		"Tau: There are sixty hooks on your glass, and one of them's empty. So you've got our minute.",
@@ -390,9 +390,9 @@ var minuteAct = Act{
 	Rare:   []string{"millworks_turn", "backmeadow_sun"},
 	Nights: minuteNights,
 	Bosses: map[string]Master{
-		"millworks":   {Moves: millstoneSkills},
-		"backmeadow":  {Moves: theprompterSkills},
-		"goodevening": {Moves: auntieSkills},
+		"millworks":   {Moves: millstoneSkills, Trick: newMillstone},
+		"backmeadow":  {Moves: theprompterSkills, Trick: newPrompter},
+		"goodevening": {Moves: auntieSkills, Trick: newAuntie},
 	},
 	Finds:    minuteFinds,
 	Visits:   minuteVisits,
