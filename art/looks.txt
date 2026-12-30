@@ -10,6 +10,7 @@ night_my_pillow  Tau has just woken up and has not heard Riva yet
 pass_after_her   Riva leads the queue
 six              six of the same all around
 suitcases        the luggage stands at the edges
+minute_how_clean_you_are  both look at his first morning in the front of the scenery
 takeoff          Tau looks where they fly
 table_cloakroom  the two look at what hangs on the hangers
 table_no_end     the two look into the long hall
