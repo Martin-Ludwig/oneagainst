@@ -68,7 +68,7 @@ func (c *Chalkmark) Feel(b *Bout, m Blow) {
 	}
 	part := c.part(b, m)
 	if c.Cross == 0 {
-		b.Say(fmt.Sprintf(textFightNumber, withCommas(b.Foe.Fought)))
+		b.Once(fightNumberKey, fmt.Sprintf(textFightNumber, withCommas(b.Foe.Fought)))
 	}
 	if change := against(c.Cross, part); change != 0 && m.Damage > 0 {
 		c.Change, c.Changed = change, 0
