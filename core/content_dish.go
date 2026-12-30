@@ -17,7 +17,7 @@ const (
 	textSalty  = "Foes hit for %d less, heal %d%% less"
 	textBitter = "Big moves hit %d%% harder, basic attacks %d%% weaker"
 	textHot    = "Everybody loads %d%% faster"
-	textHotter = "You load %d%% faster, foes %d%%"
+	textHotDish = "You load %d%% faster, foes %d%%"
 	textSour   = "Start with %d more energy and %d%% less HP"
 )
 
@@ -28,7 +28,7 @@ var tastes = map[Taste]tasteRule{
 	Sweet:  {Good: 20, Bad: 5, Text: textSweet},   // percent
 	Salty:  {Good: 1, Bad: 25, Text: textSalty},   // HP of every hit, percent
 	Bitter: {Good: 20, Bad: 10, Text: textBitter}, // percent
-	Hot:    {Good: 10, Bad: 10, Text: textHotter}, // percent
+	Hot:    {Good: 10, Bad: 10, Text: textHotDish}, // percent
 	Sour:   {Good: 2, Bad: 8, Text: textSour},     // energy, percent
 }
 
