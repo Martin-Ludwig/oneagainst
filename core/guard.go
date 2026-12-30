@@ -26,7 +26,7 @@ func (r *Run) guarded() bool {
 func (r *Run) callGuard() {
 	r.called, r.Guard = false, true
 	r.Guards++
-	r.Turn++ // so that the screen shows somebody new
+	r.Turn++  // so that the screen shows somebody new
 	r.Stage-- // it is counted again
 	r.nextStage()
 }

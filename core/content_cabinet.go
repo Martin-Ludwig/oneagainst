@@ -92,7 +92,7 @@ var (
 )
 
 var cabinetAreas = []Area{
-	{Set: setByID("coatcheck"), Also: []func() Trick{newKnot}, Hails: []string{"Night Porter: Good evening. Have you got a number for your coat?"}, After: "toldplan", Rank: 50,
+	{Set: setByID("coatcheck"), Trick: newBells, Also: []func() Trick{newKnot}, Hails: []string{"Night Porter: Good evening. Have you got a number for your coat?"}, After: "toldplan", Rank: 50,
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Coats", "Burglars"}, Line: "Night Porter: Coats go left. Burglars usually go right."},
 		Supplies: 9, Stages: 10, Gold: 60, Guests: []EnemyKind{coatHanger, coatUmbrella, coatSoldier}, Words: []string{
 			"Attendant: Good evening. Guests hand in whatever they are carrying, and they get a number for it.",
@@ -107,7 +107,7 @@ var cabinetAreas = []Area{
 			{"perfects", perfectsInARow(9)},
 			{"noheal", winWithHeals(4)},
 		}},
-	{Set: setByID("favourites"), Also: []func() Trick{newKnot}, Opening: cabinetFavourite, After: "coatcheck",
+	{Set: setByID("favourites"), Trick: newBells, Also: []func() Trick{newKnot}, Opening: cabinetFavourite, After: "coatcheck",
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Between the Lamps", "Behind the Cases"}, Line: "Favourite Toy: That way's short, but the lamps gossip."},
 		Supplies: 9, Stages: 10, Gold: 61, Guests: []EnemyKind{hallSoldier, hallPorter}, Words: []string{
 			"Grandfather Clause: Nobody goes up this ladder except family, except on Thursdays.",
@@ -122,7 +122,7 @@ var cabinetAreas = []Area{
 			{"perfects", perfectsInARow(11)},
 			{"noheal", winWithHeals(4)},
 		}},
-	{Set: setByID("topshelf"), Also: []func() Trick{newKnot}, Opening: cabinetThursday, After: "favourites",
+	{Set: setByID("topshelf"), Trick: newBells, Also: []func() Trick{newKnot}, Opening: cabinetThursday, After: "favourites",
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Through the Pane", "Round the Pane"}, Line: "Glass Pane: Through me, please. Or round me, if you're shy."},
 		Supplies: 9, Stages: 10, Gold: 62, Guests: []EnemyKind{shelfWindup, shelfPolisher, shelfLight}, Words: []string{
 			"Cabinet Door: You didn't see me, did you? I'm the door of the highest cabinet.",
@@ -365,8 +365,8 @@ var cabinetAct = Act{
 	Spots: cabinetSpots,
 	Host:  cabinetTale,
 	Gems: []Gem{
-		{Set: setByID("coatcheck"), Stone: "Sugilite", Talk: "It's as purple as a coat that nobody came back for.", Text: "%d Shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 2, To: bySelf}},
-		{Set: setByID("favourites"), Stone: "Morganite", Talk: "They named it after a banker, and it still blushes about it.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
+		{Set: setByID("coatcheck"), Stone: "Sugilite", Talk: "It's as purple as a forgotten coat.", Text: "%d Shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 2, To: bySelf}},
+		{Set: setByID("favourites"), Stone: "Morganite", Talk: "It's named after a banker, and it blushes.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
 		{Set: setByID("topshelf"), Stone: "Danburite", Talk: "It's so clear that I lost it on my shelf.", Text: "%d damage", Effect: Effect{Do: doDamage, Amount: 3}},
 	},
 	Tins: map[string]string{
@@ -377,10 +377,10 @@ var cabinetAct = Act{
 	Rare:   []string{"coatcheck_avalanche", "favourites_train", "topshelf_collapse"},
 	Nights: cabinetNights,
 	Bosses: map[string]Master{
-		"coatcheck":  {Moves: attendantSkills},
-		"favourites": {Moves: clauseSkills},
+		"coatcheck":  {Moves: attendantSkills, Trick: newAttendant},
+		"favourites": {Moves: clauseSkills, Trick: newClause},
 		"topshelf":   {Moves: cabinetDoorSkills},
-		"weighed":    {Moves: tareSkills},
+		"weighed":    {Moves: tareSkills, Trick: newTare},
 	},
 	Outfits: []outfit{ // dark coats for the burglary, and nothing of them afterwards
 		{scene: cabinetArrival.Key, figure: "hero_cloak"}, {scene: cabinetArrival.Key, figure: "partner_cloak", hers: true},
