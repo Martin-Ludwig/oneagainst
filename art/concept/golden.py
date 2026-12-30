@@ -298,8 +298,35 @@ def small51(): small([('shifts', 'Between Shifts')], [], [], 'kleines')
 def icons51(): SKILLS.clear(); sets('51', ('shifts',), 'skills', [('shifts_shovel', 'Coal Shovel'), ('shifts_lunch', 'Full Lunch'), ('shifts_whistle', 'Steam Whistle'), ('shifts_apron', 'Leather Apron'), ('shifts_coffee', 'Night Shift')])
 def map51(): map42('backstage', (2,), ('backstage_2',), 'act_scarf')
 
+def foes52(): rows42((('Lifebuoy', 'lifebuoy'), ('Ticket Gull', 'ticketgull'), ('Bucket', 'slosh')))
+def bosses52():
+    boss('The Tide Table', 'thetidetable', [('two crossed out', 'off2_idle', 0), ('writes anew', 'writes', 1), ('rocks', 'rocks', 0), ('raise', 'raise', 3)]); boss('Loudest Gull', 'loudestgull', [('shouts', 'shouts', 1), ('claps', 'claps', 0)])
+    boss('The Bucket Chain', 'bucketchain', [('passed on', 'pass3', 0), ('stands still', 'still', 1), ('empty bucket', 'empty_raise', 3), ('dominoes', 'domino', 2)]); bits('plankbits', [[('high tide', 'tide_sign', 'high', 0), ('low tide', 'tide_sign', 'low', 0), ('crossed out', 'crossed_out', 'idle', 1), ('the dot', 'pass_dot', 'idle', 0), ('full', 'pail', 'full', 0), ('empty', 'pail', 'empty', 0), ('first row', 'hatseat', 'idle', 0)]], 'zeichen')
+def places52(): q = both50(); F = fight29; sheet_of([F('fullharbour', of('ticketgull'), **q), F('fullharbour', of('thetidetable'), **q), F('frontseats', of('slosh'), **q), F('frontseats', of('loudestgull'), **q), F('bucketchain', of('bucketchain'), **q)], 'orte')
+def small52(): small([('fullharbour', 'The Full Harbour'), ('frontseats', 'The Front Seats')], [], [], 'kleines')
+def icons52(): SKILLS.clear(); sets('52', ('fullharbour', 'frontseats'), 'skills', [('fullharbour_plank', 'Wet Plank'), ('fullharbour_spray', 'Sea Spray'), ('fullharbour_wave', 'High Tide'), ('fullharbour_net', 'Fishing Net'), ('fullharbour_raincape', 'Oilskin'), ('frontseats_bread', 'Stale Bread'), ('frontseats_cushion', 'Seat Cushion'), ('frontseats_bucket', 'Full Bucket'), ('frontseats_program', 'Front Row'), ('frontseats_ices', 'Lemon Ice')])
+def map52(): map42('backstage', (3,), ('backstage_3',), 'act_plank')
 
-ACTS = {'51': [foes51, bosses51, places51, small51, icons51, map51],
+def foes53(): rows42((('Dropped Fork', 'droppedfork'), ('Table Leg', 'tableleg')))
+def bosses53(): boss('The Hour Candle', 'hourcandle', [('two hours left', 'b2_idle', 0), ('ten minutes', 'b3_idle', 0), ('bends', 'bends', 2), ('enjoys it', 'enjoys', 0)]); bits('shoebits', [[('fifteenth pair', 'shoeseat', 'idle', 0), ('all evening', 'hours', 'idle', 0), ('nearly gone', 'hours', 'idle', 7)]], 'hopper')
+def places53(): q = both50(); F = fight29; sheet_of([F('underneath', of('droppedfork'), **q), F('underneath', of('tableleg'), **q), F('underneath', of('hourcandle'), **q)], 'orte')
+def small53(): small([('underneath', 'The Underneath')], [], [], 'kleines')
+def icons53(): SKILLS.clear(); sets('53', ('underneath',), 'skills', [('underneath_crumbs', 'Table Crumbs'), ('underneath_shoe', 'Lost Shoe'), ('underneath_feast', 'Whole Feast'), ('underneath_wax', 'Candle Wax'), ('underneath_cloth', 'Table Hem')])
+def map53(): map42('backstage', (4,), ('backstage_4',), 'act_shoes')
+
+
+def foes54(): rows42((('Jam Jar', 'jamjar'),))
+def bosses54(): boss('The Fullest Jar', 'fullestjar', [('open', 'open_idle', 0), ('hugs', 'hugs', 0), ('talks', 'talk', 0)]); boss('Nearly', 'nearlyboss', [('shut', 'shut', 0), ('knocked out', 'out', 0), ('throws', 'throws', 1), ('breath', 'breath', 4), ('Cu-', 'cuh', 0), ('cough', 'cough', 0), ('open', 'open', 0), ('reads', 'reads', 0)]); boss('Rush Hour', 'rushhour', [('gets up', 'up', 2), ('me first', 'shouts', 0), ('now', 'now0', 0), ('and now', 'now1', 0), ('also now', 'now2', 0)]); bits('jarbits', [[('unscrews', 'jarseat', 'idle', 0), ('nearly out', 'jarseat', 'idle', 3)], [('one', 'borrowed', 'idle', 1), ('glows', 'borrowed', 'idle', 3), ('no sound', 'hushjar', 'idle', 0), ('thank-you', 'hushjar', 'gone', 0)]], 'kleinteile')
+def places54(): q = both50(); F = fight29; sheet_of([F('cuckoohouse', of('jamjar'), **q), F('cuckoohouse', of('fullestjar'), **q), F('notneeded', of('nearlyboss'), **q), F('towerdoor', of('rushhour'), **q)], 'orte')
+def small54(): small([('cuckoohouse', 'The Cuckoo House')], [('rhodochrosite', 'Rhodochrosite'), ('tektite', 'Tektite'), ('lazulite', 'Lazulite'), ('phenakite', 'Phenakite'), ('wulfenite', 'Wulfenite')], [], 'kleines')
+def icons54(): SKILLS.clear(); sets('54', ('cuckoohouse',), 'skills', [('cuckoohouse_hammer', 'Little Hammer'), ('cuckoohouse_lid', 'Loose Lid'), ('cuckoohouse_jam', 'Birthday Jam'), ('cuckoohouse_shelf', 'Whole Shelf'), ('cuckoohouse_label', 'Kind Label')])
+def map54(): map42('littledoor', (1,), ('littledoor',), 'act_jar')
+
+
+ACTS = {'54': [foes54, bosses54, places54, small54, icons54, map54],
+        '53': [foes53, bosses53, places53, small53, icons53, map53],
+        '52': [foes52, bosses52, places52, small52, icons52, map52],
+        '51': [foes51, bosses51, places51, small51, icons51, map51],
     '50': [look50, foes50, bosses50, bits50, places50, small50, icons50, map50],
     '49': [foes49, bosses49, lamps49, places49, small49, icons49],
     '48': [foes48, bosses48, places48, small48, icons48],
