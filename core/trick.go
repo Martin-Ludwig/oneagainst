@@ -212,7 +212,7 @@ func (b *Bout) Keep(percent int) { b.Foe.floor = b.Foe.MaxHP * percent / 100 }
 
 // EveryTrick is one of each, for a look at all of them.
 func EveryTrick() (all []Trick) {
-	all = append(all, newPinch(), newPocket(&smalls[0]))
+	all = append(all, newPinch(), newPocket(&smalls[0]), newAtOnce(&Profile{}))
 	for _, a := range Places() {
 		for _, make := range append([]func() Trick{a.Trick, a.Boss.trick}, a.Also...) {
 			if make != nil {

@@ -91,6 +91,9 @@ func (r *Run) drill() bool {
 		r.Twist.then = textParryIsNot
 		return false
 	}
+	if r.Hero.Duet != nil && r.Hero.backIsNext() { // the one that a press of the clock finishes
+		r.Hero.swap()
+	}
 	if !r.fights() || r.Hall != nil || !r.Hero.Bar.InZone() || !r.Hero.MayParry(&r.Enemy.Fighter) {
 		return false
 	}

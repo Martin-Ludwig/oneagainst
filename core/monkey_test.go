@@ -192,7 +192,7 @@ func buttonsOf(s Screen) ButtonList {
 // sane says what cannot be true about a game.
 func sane(g *Game) error {
 	p := &g.Profile
-	counts := map[string]int{"gold": p.Gold, "supplies": p.Supplies, "scrap": p.Scrap, "crumbs": p.Crumbs, "favours": p.Favours, "xp": p.XP, "scrap parts": p.ScrapParts}
+	counts := map[string]int{"gold": p.Gold, "supplies": p.Supplies, "scrap": p.Scrap, "crumbs": p.Crumbs, "favours": p.Favours, "xp": p.XP, "scrap parts": p.ScrapParts, "sparks": p.Sparks, "room for sparks": onceSparks - p.Sparks}
 	for k, n := range p.Raw {
 		counts["raw "+k] = n
 	}

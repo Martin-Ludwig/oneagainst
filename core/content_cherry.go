@@ -22,8 +22,10 @@ const (
 
 	forgetEvery = 15 * time.Second // Auntie Once
 
-	onceSparks = 15 // At Once
+	onceSparks = 12 // At Once
 	onceLasts  = 30 * time.Second
+	onceBasic  = 50 // percent of its damage that Riva's basic attack keeps meanwhile
+	onceEnergy = 1  // more at the start of every fight
 
 	starKey   = "stars_used"
 	wetKey    = "lines_smudged"
@@ -31,6 +33,11 @@ const (
 	starSeen  = "star_seen"
 	sparkSeen = "at_once"
 
+	TextAtOnce            = "At Once"
+	textSparks            = "%d of %d sparks"
+	textSecondsLeft       = "%d seconds left"
+	textTauAway           = "Tau is not at the ring"
+	textRivaAway          = "Riva is not at the ring"
 	textFirstTime         = "Emil: Nobody's ever had a fight here before. The first time you do something counts double."
 	textFreeMovesHurt     = "The First Rule: Free moves hurt more. I say so."
 	textCostlyMovesHurt   = "The First Rule: Costly moves hurt more. That one is mine, too."
@@ -44,7 +51,7 @@ const (
 
 var guideFirstTime = guideText{"firsttime", "The first time", "Each skill hits twice as hard the first time you use it in a fight. The star shows which are still new."}
 
-var guideAtOnce = guideText{"atonce", "At Once", "Every change between a skill of Tau's and one of Riva's gives a spark. With 15 you both act at once."}
+var guideAtOnce = guideText{"atonce", "At Once", "Every change between a skill of Tau's and one of Riva's gives a spark. With 12 you both act at once."}
 
 var guideHandshake = guideText{"handshake", "The handshake", "Every fight starts with 1 energy more."}
 

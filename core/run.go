@@ -221,6 +221,9 @@ func (r *Run) nextStage() {
 		r.Hero.begin(&r.Enemy.Fighter)
 	}
 	r.Enemy.begin(&r.Hero)
+	if r.game.Profile.AtOnce() && (!r.whole || r.Stage == 1) {
+		r.Hero.Energy = addEnergy(r.Hero.Energy, onceEnergy)
+	}
 	r.passOn(&last)
 	r.Intro, r.Moment = introShown, Moment{}
 	r.speak()
@@ -254,6 +257,9 @@ func (r *Run) meet() {
 		}
 		if who := r.game.Profile.Riding(); who != nil {
 			r.place = append(r.place, newPocket(who))
+		}
+		if p := &r.game.Profile; p.AtOnce() {
+			r.place = append(r.place, newAtOnce(p))
 		}
 	}
 	r.Enemy.Tricks = append(r.Enemy.Tricks, r.place...)
@@ -344,13 +350,14 @@ func (r *Run) layout() {
 		}
 	}
 	if r.fights() {
-		r.Buttons = append(r.Buttons, Button{Label: TextAuto, Area: clockArea, Key: KeyA, Do: func() {
+		r.Buttons = append(r.Buttons, Button{Label: TextAuto, Area: r.clockArea(), Key: KeyA, Do: func() {
 			if r.Hall != nil && r.Hall.Tired {
 				r.disturb()
 				return
 			}
 			r.Hero.strike(&r.Enemy.Fighter)
 		}})
+		r.offerAtOnce()
 	}
 	r.offerPeace()
 	flee := Button{Label: textFlee, Area: Corner, Do: r.flee}
@@ -474,6 +481,9 @@ func (r *Run) Update(in Input, dt time.Duration) {
 		r.flee()
 	default:
 		if r.fights() { // nothing is selected there, every button has its key
+			if in.Up && !in.Confirm && in.Key == NoKey {
+				in.Key = KeyUp
+			}
 			in.Up, in.Down, in.Left, in.Right = false, false, false, false
 			if in.Confirm && in.Key == NoKey { // a skill in the same moment counts more
 				in.Key = KeyA

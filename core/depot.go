@@ -76,6 +76,7 @@ func (f *Fighter) lapse() {
 	f.forget()
 	f.Lost.Broken = true
 	f.Bar.interrupt()
+	f.Duet.interrupt()
 	f.Interrupted = interruptedShown
 }
 
