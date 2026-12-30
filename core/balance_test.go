@@ -25,6 +25,7 @@ type bot struct {
 	mould   Mould             // what it has poured
 	better  []string          // the skills that the smith made better for it, by their ids
 	beaten  []Area            // the bosses it has beaten, nil for those of all areas before
+	apart   bool              // both never act at once, whatever it has beaten
 	knows   bool              // how the finale in the opera ends
 	drifts  bool              // takes the drifted roads
 	behind  bool              // comes in through the back door
@@ -394,7 +395,7 @@ func (b *bot) run(a Area, l Loadout, seed uint64, each ...func(r *Run)) *Run {
 		g.Profile.Challenges = append(g.Profile.Challenges, a.ID+"/"+bossKey)
 	}
 	g.Profile.Mould, g.Profile.Upgrades = b.mould, b.better
-	if *atOnce == "on" || *atOnce != "off" && slices.ContainsFunc(beaten, func(a Area) bool { return a.ID == cherryFinale.ID }) {
+	if *atOnce == "on" || *atOnce != "off" && !b.apart && slices.ContainsFunc(beaten, func(a Area) bool { return a.ID == cherryFinale.ID }) {
 		g.Profile.Seen = append(g.Profile.Seen, ending.Key, sparkSeen)
 	}
 	g.Profile.Nights = map[string]int{a.ID: int(seed)} // whoever comes back sees all of them
