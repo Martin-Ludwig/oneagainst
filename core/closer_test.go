@@ -347,7 +347,7 @@ func TestTheGalleyFillsUp(t *testing.T) {
 			t.Errorf("%q is there from the start", s.Key)
 		}
 		if s.Kept != "" {
-			p.Answers = []string{answer(keptKey, s.Kept)}
+			p.Answers = []string{answer(s.Asks, s.Kept)}
 		}
 		p.Seen = append(p.Seen, s.After)
 		if !s.AtHome(&p) {

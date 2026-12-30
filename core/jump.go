@@ -41,6 +41,9 @@ type restless interface {
 	jumped(b *Bout)
 }
 
+// holder is a restless boss that can be held, so that the next jump gives it nothing back.
+type holder interface{ holds() bool }
+
 func newJump() Trick { return &Jump{Clock: jumpStart, Ago: time.Hour} }
 
 // asking reports whether some rule has buttons up, so that the fight stands still.
@@ -95,6 +98,9 @@ func (j *Jump) show(b *Bout) {
 	boss := j.boss(b)
 	if j.Alone = boss != nil && boss.keepsHeroes(); !j.Alone {
 		j.BackHero = max(j.BackHero, min(j.back(jumpHeroes).hero, b.Heroes.MaxHP))
+	}
+	if boss, ok := boss.(holder); ok && boss.holds() {
+		j.BackFoe = b.Foe.HP
 	}
 }
 

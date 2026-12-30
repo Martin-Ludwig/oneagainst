@@ -322,6 +322,11 @@ func (g *Game) Shoot(name string) {
 		r.Stage = a.Stages - 1
 		r.nextStage()
 		if kind == "boss" {
+			for _, t := range r.Enemy.Tricks {
+				if _, ok := t.(*OneMinute); ok && number(1) < 100 { // at first it heals whatever it loses
+					r.probe(rushAlone + introShown)
+				}
+			}
 			r.Enemy.HP = r.Enemy.MaxHP * number(1) / 100
 			for _, t := range r.Enemy.Tricks {
 				if j, ok := t.(*Jump); ok { // or it jumps back to all of its HP

@@ -356,8 +356,8 @@ var saleAct = Act{
 		"notforsale":  {Moves: grandmotherSkills, Trick: newGrandmother},
 	},
 	Souvenirs: []Souvenir{
-		{"kept_mitten", saleEnding.Key, "the mitten"}, {"kept_spoon", saleEnding.Key, "the bent spoon"}, {"kept_bell", saleEnding.Key, "the silent bell"},
-		{"cape_on_hook", saleEnding.Key, ""}, {"blank_tag", saleEnding.Key, ""},
+		{"kept_mitten", saleEnding.Key, keptKey, "the mitten"}, {"kept_spoon", saleEnding.Key, keptKey, "the bent spoon"}, {"kept_bell", saleEnding.Key, keptKey, "the silent bell"},
+		{"cape_on_hook", saleEnding.Key, "", ""}, {"blank_tag", saleEnding.Key, "", ""},
 	},
 	Finds:    saleFinds,
 	Visits:   saleVisits,

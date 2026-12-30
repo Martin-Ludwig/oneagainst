@@ -262,7 +262,23 @@ def twelve_seven_courses():
     H_ = ('2c1c30', '94748c', 'c4a4b0'); [finger_(s, [(306 + 25 * i, 226), (300 + 27 * i, 262 + 6 * (i in (1, 2)))], 10.4, H_) for i in range(4)]; rect(s, 280, 206, 410, 218, '54405c'); rect(s, 96, 218, 544, 222, '0c1024'); f32(s); s.vignette(); return low(f32(s))
 
 
-ORDER = 'raining_on_the_third_floor:regen-im-dritten-stock stopped_it_once:einmal-angehalten never_looked_behind:nie-dahinter-geschaut the_old_key:der-alte-schluessel i_shall_listen:ich-werde-zuhoeren mind_the_cake:vorsicht-torte both_came_at_once:beide-auf-einmal a_step_with_an_umbrella:eine-stufe-mit-schirm a_nice_one:eine-schoene the_hands_touch:die-zeiger the_little_door_opens:das-tuerchen twelve:zwoelf lanterns:laternen lights_go_on:lichter one_claps:einer-klatscht you_call_beautifully:schoen-gerufen going_to_bed:ins-bett by_itself:von-selbst may_i:darf-ich a_line_of_gold:eine-linie-aus-gold there_it_is:da-ist-sie seventeen_bowls:siebzehn-schuesseln miss_them_a_bit:ein-bisschen-vermissen one_minute_twice:eine-minute-zweimal more_salt:mehr-salz logbook:logbuch seven_courses:sieben-gaenge'
+def salt_(x):
+    """The empty galley of the first evening, at night, and the salt beside the pot."""
+    from story_jar import old_kitchen, potlid
+    import twelvebits
+    s = old_kitchen(); dim(s, .62); s.glow(300, 280, 220, 150, 'ffc878', .3); f32(s); potlid(s, 320, 294, .5); pic(s, (twelvebits.oldsalt({})[0], 13, 35), x, 300, 2); return done(f32(s))
+
+
+def twelve_old_kitchen():
+    return salt_(412)
+
+
+def twelve_salt_moved():
+    """Now it stands on the left, where it has always stood."""
+    return salt_(228)
+
+
+ORDER = 'raining_on_the_third_floor:regen-im-dritten-stock stopped_it_once:einmal-angehalten never_looked_behind:nie-dahinter-geschaut the_old_key:der-alte-schluessel i_shall_listen:ich-werde-zuhoeren mind_the_cake:vorsicht-torte both_came_at_once:beide-auf-einmal a_step_with_an_umbrella:eine-stufe-mit-schirm a_nice_one:eine-schoene the_hands_touch:die-zeiger the_little_door_opens:das-tuerchen twelve:zwoelf lanterns:laternen lights_go_on:lichter one_claps:einer-klatscht you_call_beautifully:schoen-gerufen going_to_bed:ins-bett by_itself:von-selbst may_i:darf-ich a_line_of_gold:eine-linie-aus-gold there_it_is:da-ist-sie seventeen_bowls:siebzehn-schuesseln miss_them_a_bit:ein-bisschen-vermissen one_minute_twice:eine-minute-zweimal more_salt:mehr-salz logbook:logbuch seven_courses:sieben-gaenge old_kitchen:alte-kueche salt_moved:salz-links'
 SCENES = {f'twelve_{a}': b for a, b in (q.split(':') for q in ORDER.split())}
 NAMES = {n: n for n in SCENES}
 

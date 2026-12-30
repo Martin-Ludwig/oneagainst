@@ -377,7 +377,7 @@ var tableAct = Act{
 		{scene: tableArrival.Key, figure: "hero_napkin"}, {scene: "scarf_back", figure: "hero_dinner"}, {scene: tableEnding.Key, figure: "hero_towel"},
 		{scene: tableArrival.Key, figure: "partner_napkin", hers: true}, {scene: "scarf_back", figure: "partner_dinner", hers: true}, {scene: tableEnding.Key, figure: "partner_feather", hers: true},
 	},
-	Souvenirs: []Souvenir{{"second_bell", tableEnding.Key, ""}},
+	Souvenirs: []Souvenir{{"second_bell", tableEnding.Key, "", ""}},
 	Evenings:  tableEvenings,
 	Mornings:  tableMornings,
 	Gossip: []Hearsay{

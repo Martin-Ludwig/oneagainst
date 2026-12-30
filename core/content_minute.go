@@ -373,7 +373,7 @@ var (
 		{Key: "act50_see_you_on_thursday", World: "backstage", Lines: []string{
 			"Riva: Good night. See you on Thursday.",
 			"Tau: I was really hoping for a Friday.",
-		}, When: since("millworks"), Soon: true},
+		}, When: func(p *Profile) bool { return p.beaten("millworks") && !p.beaten("rushhour") }, Soon: true},
 		{Key: "act50_so_lost_out_there", World: "backstage", Lines: []string{
 			"Tau: He looked so lost out there on that meadow.",
 			"Riva: You still do, every morning before breakfast. And then it works out.",
@@ -385,7 +385,7 @@ var (
 		}, When: since("goodevening"), Soon: true},
 	}
 	minuteMornings = []lineOfDay{
-		{Key: "morning_a_whole_extra_thursday", World: "backstage", Lines: []string{"Miller: I've baked you something. I had a whole extra Thursday for it."}},
+		{Key: "morning_a_whole_extra_thursday", World: "backstage", Lines: []string{"Miller: I've baked you something. I had a whole extra Thursday for it."}, When: until("rushhour")},
 	}
 )
 
