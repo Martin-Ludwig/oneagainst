@@ -142,14 +142,17 @@ func TestTheGongSaysWhichFightThisIs(t *testing.T) {
 	i := struck(r)
 	chalkHit(r, i)
 	chalkHit(r, i)
-	want := []string{fmt.Sprintf(textFightNumber, "1,234,567")}
-	if !slices.Equal(r.Enemy.said, want) {
-		t.Errorf("he says %q", r.Enemy.said)
+	if want := fmt.Sprintf(textFightNumber, "1,234,567"); r.Twist.Text != want {
+		t.Errorf("he says %q", r.Twist.Text)
+	}
+	r.Twist = Twist{}
+	if again := (&Bout{Foe: &r.Enemy}).Once(fightNumberKey, "again"); again || r.Twist.Text != "" {
+		t.Error("only his first fight is the first one that is his")
 	}
 	r.Enemy.HP = r.Enemy.MaxHP / 2
 	letPass(r, 2*frame)
 	letPass(r, 2*frame)
-	if !slices.Equal(r.Enemy.said, append(want, textStrikeThere)) {
+	if !slices.Equal(r.Enemy.said, []string{textStrikeThere}) {
 		t.Errorf("he says %q at half of his HP", r.Enemy.said)
 	}
 	if withCommas(7) != "7" || withCommas(1000) != "1,000" || withCommas(123456) != "123,456" {
