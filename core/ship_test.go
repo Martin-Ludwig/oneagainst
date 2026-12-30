@@ -64,6 +64,7 @@ func TestAPartIsFoundOnce(t *testing.T) {
 			if s, ok := g.Screen.(*Story); ok {
 				wait(g, max(slideAfter, s.Slide().Stands)+frame)
 				deed := s.Slide().Button != "" || len(s.Slide().Choices) > 0
+				deed = deed && len(s.Slide().Looks) == 0 // A only looks at the first thing again, B goes on
 				g.Update(Input{Back: !deed, Confirm: deed}, 0)
 			}
 		}
