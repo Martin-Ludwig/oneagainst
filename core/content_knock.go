@@ -175,7 +175,7 @@ var knockAct = Act{
 	Rare:   []string{"sleepingship_snore"},
 	Nights: knockNights,
 	Bosses: map[string]Master{
-		"sleepingship": {Moves: nightlightSkills},
+		"sleepingship": {Moves: nightlightSkills, Trick: newNightLight},
 	},
 	Finds:    knockFinds,
 	Voices:   []string{"The Night Light"},
