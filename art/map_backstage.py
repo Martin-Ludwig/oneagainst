@@ -11,7 +11,7 @@ from scene import noise
 
 MATS |= {'b wood': (R('4c2c24', '7c5038', 'b07c50', 'dcb07c'), .05), 'b lat': (R('6c4430', 'a87848', 'd8a868', 'f8d8a0'), .05), 'b mill': (R('8c7c78', 'c4b4a4', 'ecdcc4', 'fff8e4'), .05), 'b roof': (R('7c5040', 'b07c58', 'dcac7c', 'f8dcac'), .1), 'b green': (R('245038', '44884c', '80b868', 'c4e090'), .05), 'b sun': (R('b87820', 'ecb03c', 'fcdc6c', 'fff8bc'), .2), 'b lamp': (R('f0983c', 'fcc858', 'ffeaa0', 'ffffff'), 'glow'), 'b dark': (R('140f24', '241c38', '382c50'), .05), 'b sack': (R('6c5c48', 'a89070', 'dcc8a0', 'f8f0d8'), .0), 'b iron': (R('2c3048', '50587c', '8890b0', 'c8d0e4'), .3), 'b teal': (R('14484c', '247c7c', '54b8ac', 'a8ecd4'), .2), 'b plum': (R('3c2450', '643c78', '945ca4', 'c494cc'), .08), 'b white': (R('9098b8', 'ccd4e8', 'f4f8ff', 'ffffff'), .1), 'b glas': (R('34689c', '5ca0d0', 'a0dcf0', 'f0fcff'), .5), 'b fish': (R('a44c10', 'e08420', 'fcb43c', 'ffe07c'), .4), 'b scarf': (R('5c1420', 'a42438', 'dc2c44', 'f87c84'), .1), 'b gold': (R('84501c', 'c88c2c', 'f4cc50', 'fff4ac'), .35), 'b red': (R('8c400c', 'd07c24', 'f4b050', 'fce4a4'), .2)}
 PLACES = dict(mill=(26, 172), greenroom=(68, 174), calendar=(108, 166), millworks=(150, 168), clouds=(186, 154), backmeadow=(226, 166), goodevening=(270, 158), oven=(305, 146), shifts=(292, 110), letters=(252, 86), fullharbour=(218, 102), planks=(180, 90), frontseats=(146, 104), bucketchain=(102, 76), shoes=(108, 118), underneath=(72, 106))
-UNTIL = {1: 'goodevening', 2: 'shifts', 3: 'fullharbour', 4: 'underneath'}; ORDER = list(PLACES)
+UNTIL = {1: 'goodevening', 2: 'shifts', 3: 'bucketchain', 4: 'underneath'}; ORDER = list(PLACES)
 
 
 def mill():
@@ -63,7 +63,34 @@ def foundry():
     c.hull((9, 5, 4), slab(12, 1, 3, .3), 'b wood'); [c.tube([(x, 0, 4), (x, 5, 4)], [.9], 'b wood') for x in (0, 18)]; [c.hull((x, 8.6, 4), slab(2.6, 2.6, 2, .5), m) for x, m in ((2, 'b teal'), (9, 'b gold'), (16, 'b plum'))]; c.blob((-13, 10, 5), (6.4, 10, 2.4), 'b iron'); c.blob((-13, 10, 6.4), (4.4, 7.4, 2), 'b white'); c.blob((-13, 19, 7), 1.2, 'b gold'); c.poly([(-17, 12, 8), (-21, 5, 9), (-16, 7, 9)], 'b scarf', normal=(0, 0, 1)); return cut(c)
 
 
-LATER = {2: dict(oven=ovenback, shifts=foundry)}                                                                     # step: {place: painter}, filled below by the acts that come after
+def harbour():
+    """A pool of boards full of water, two boats, a house and a striped lighthouse."""
+    c = canvas(66, 58, 12); c.hull((0, 3, 2), slab(24, 3, 10, .6), 'b wood'); c.hull((0, 6.2, 2), slab(22, .6, 8.4, .2), 'b glas'); c.hull((-15, 14, -8), slab(6, 9, 3, .3), 'b red'); c.poly([(-22, 22, -4.6), (-8, 22, -4.6), (-15, 30, -4.6)], 'b plum', normal=(0, .2, 1)); [c.hull((x, y, -4.6), slab(1.3, 1.7, .5, .1), 'b glas') for x in (-17.6, -12.4) for y in (11, 18)]
+    [c.hull((16, 10 + 6 * i, -7), drum(3, 4.2 - .4 * i, 18, 3.8 - .4 * i), 'b white' if i % 2 == 0 else 'b teal') for i in range(5)]; c.hull((16, 38, -7), drum(2, 2.4, 14), 'b lamp'); c.hull((16, 41.4, -7), drum(1.6, 3.4, 14, .4), 'b iron')
+    for x, z, m in ((-6, 5, 'b red'), (9, 6, 'b teal')): c.hull((x, 8.4, z), slab(5, 1.8, 2.4, 1), m); c.tube([(x, 9, z), (x, 21, z)], [.7], 'b wood'); c.poly([(x + 1, 20, z), (x + 7, 11.4, z), (x + 1, 11.4, z)], 'b white', normal=(0, 0, 1))
+    return cut(c)
+
+
+def seats():
+    """The last row of chairs, from behind, and a bit of awning."""
+    c = canvas(56, 46, 12)
+    for x in (-14, 0, 14): m = 'b teal' if x else 'b red'; c.hull((x, 15, 4), slab(5, 4, .8, .3), m); [c.tube([(x + a, 0, 4), (x + a, 20, 4)], [.8], 'b wood') for a in (-5, 5)]; c.hull((x, 8.4, 0), slab(5, .8, 4, .2), 'b lat')
+    [c.tube([(x, 0, -9), (x, 33, -9)], [1], 'b lat') for x in (-18, 18)]; [c.hull((-15 + 7.5 * i, 31, -8), slab(3.8, 3, .8, .3), 'b white' if i % 2 == 0 else 'b glas') for i in range(5)]; return cut(c)
+
+
+def chainrow():
+    """Four boxes with a wave on them, and a bucket."""
+    c = canvas(48, 36, 12); [c.hull((x, y, z), slab(6, 5, 5, .4), 'b lat') or c.tube([(x - 4 + 1.6 * i, y + 1.2 * np.sin(i * 1.9), z + 5.4) for i in range(6)], [.8], 'b glas') for x, y, z in ((-12, 5, -3), (1, 5, -3), (-6, 15.4, -3))]; c.hull((12, 4, 4), drum(4, 2.8, 16, 4), 'b iron'); c.hull((12, 8, 4), drum(.4, 3.4, 16), 'b glas'); c.tube([(12 + 4 * np.cos(a), 8 + 5 * np.sin(a), 4) for a in np.linspace(0, 3.14, 9)], [.6], 'b iron'); return cut(c)
+
+
+def tables():
+    """A long table with its cloth, legs and shoes below it, a candle and a cake on it."""
+    c = canvas(66, 50, 12); c.hull((0, 21, 0), slab(23, 1.2, 8, .4), 'b white'); c.hull((0, 18, 7.4), slab(23, 2.6, .8, .3), 'b white'); [c.blob((x, 15.4, 8), (2, 1.8, 1), 'b white') for x in range(-20, 21, 5)]
+    for i, x in enumerate((-19, -11, -3, 5, 13, 20)): [c.tube([(x + d, 3, 2), (x + d, 16, 2)], [1.1], 'b wood' if i % 2 else 'b iron') for d in (-1.6, 1.6)]; [c.hull((x + d - .8, 1.6, 3.4), slab(2, 1.6, 2.6, .8), ('b plum', 'b gold', 'b teal')[i % 3]) for d in (-1.8, 1.8)]
+    c.hull((-6, 26, 0), drum(3.6, 3.4, 18), 'b sun'); c.hull((-6, 30, 0), drum(.6, 3.8, 18), 'b white'); c.tube([(-6, 30, 0), (-6, 36, 0)], [1.5, .4], 'b lamp'); c.hull((8, 24, 0), slab(5, 2.2, 4, .8), 'b red'); c.hull((8, 26.6, 0), slab(5, .8, 4, .6), 'b white'); return cut(c)
+
+
+LATER = {2: dict(oven=ovenback, shifts=foundry), 3: dict(fullharbour=harbour, frontseats=seats, bucketchain=chainrow), 4: dict(underneath=tables)}                                                                     # step: {place: painter}, filled below by the acts that come after
 AXLE = (150, 142)                                                              # behind the large cog of the mill
 FINDS = {}
 
@@ -93,8 +120,8 @@ def paint(open_way=True, step=1, lit=False):
     s.glow(262, 146, 24, 'ffc060', .36); s.glow(26, 154, 22, 'ffd890', .26); s.glow(72, 158, 20, 'ffd890', .24)
     # a dark curtain in front of what has not been told
     if step < 4:
-        fold = 6 * np.sin(xx / 5.2) + 3 * np.sin(xx / 13); edge = {1: 130 + 0 * xx, 2: np.where(xx > 270, 0, 128 + 0 * xx), 3: np.where(xx > 200, 0, 128 + 0 * xx)}[step]; hide = (yy < edge - 3 - 2 * np.sin(xx / 7)); s.a[hide] = pick(('2c1c3c', '3a2650', '4a3264', '5c407a', '745494'), 2 + .22 * fold + .7 * (broad - .5) + .4 * (fine - .5))[hide]; r = (yy >= edge - 7 - 2 * np.sin(xx / 7)) & hide; s.a[r] = rgb('e0b050') / 255; s.a[r & (yy < edge - 5.6 - 2 * np.sin(xx / 7))] = rgb('8c5c24') / 255
-        for x in (199, 269): (step == 3 and x == 199 or step == 2 and x == 269) and s.a.__setitem__((np.abs(xx - x - np.sin(yy / 6)) < 2) & (yy < 124), rgb('8c5c24') / 255)
+        fold = 6 * np.sin(xx / 5.2) + 3 * np.sin(xx / 13); edge = {1: 130 + 0 * xx, 2: np.where(xx > 270, 0, 128 + 0 * xx), 3: np.where(xx > 82, 0, 128 + 0 * xx)}[step]; hide = (yy < edge - 3 - 2 * np.sin(xx / 7)); s.a[hide] = pick(('2c1c3c', '3a2650', '4a3264', '5c407a', '745494'), 2 + .22 * fold + .7 * (broad - .5) + .4 * (fine - .5))[hide]; r = (yy >= edge - 7 - 2 * np.sin(xx / 7)) & hide; s.a[r] = rgb('e0b050') / 255; s.a[r & (yy < edge - 5.6 - 2 * np.sin(xx / 7))] = rgb('8c5c24') / 255
+        for x in (81, 269): (step == 3 and x == 81 or step == 2 and x == 269) and s.a.__setitem__((np.abs(xx - x - np.sin(yy / 6)) < 2) & (yy < 124), rgb('8c5c24') / 255)
     # the front: small and bright, one can always see it
     q = (np.abs(xx - 160) < 48) & (yy > 6) & (yy < 58); g = (np.abs(xx - 160) < 50) & (yy > 4) & (yy < 60); s.a[g] = rgb('1c1428') / 255; s.a[q] = pick(('70bcec', '98d4f4', 'c4ecfc'), (yy[q] - 6) / 14); s.a[q & (yy > 40 + 5 * np.sin(xx / 13))] = rgb('8ccc68') / 255; s.a[q & (yy > 47 + 4 * np.sin(xx / 19 + 2))] = rgb('b0e080') / 255; [s.a.__setitem__(q & (np.hypot((xx - x) / 1.6, yy - y) < r), rgb('ffffff') / 255) for x, y, r in ((134, 18, 5), (142, 16, 6), (186, 24, 4), (180, 22, 4.6))]; s.glow(160, 40, 70, 'fff0b0', .22)
     return s.a

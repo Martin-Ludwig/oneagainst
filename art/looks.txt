@@ -72,3 +72,5 @@ sunrise_one_short_again  Riva looks at the small door, where she puts the spoon
 scarf_melted_sandwich    Tau looks at the lunch tins on the bench
 scarf_there_is_our_minute Tau looks at the minute that shines beside the furnace
 scarf_not_in_there       Tau looks at the tin that he wants to hide in
+# act 52
+plank_how_much_water     both look at the sign of the day and the full harbour behind it
