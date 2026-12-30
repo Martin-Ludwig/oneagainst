@@ -471,7 +471,6 @@ challenge noses/unhurt
 challenge nursery/boss
 challenge nursery/drifted
 challenge nursery/empty
-challenge nursery/healthy
 challenge nursery/noheal
 challenge nursery/perfects
 challenge office/boss
