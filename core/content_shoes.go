@@ -35,7 +35,7 @@ var (
 
 var shoesAreas = []Area{
 	{Set: setByID("underneath"), Also: []func() Trick{newKnot}, Opening: shoesBentDown, After: "bucketchain", Rank: 63,
-		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"The Quiet Shoes", "The Dancing Shoes"}, Line: "Napkin: On the left somebody taps his foot. On the right it's quiet."},
+		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"The Quiet Shoes", "The Dancing Shoes"}, Line: "Napkin: On the left it's quiet. On the right somebody taps his foot."},
 		Supplies: 9, Stages: 10, Gold: 81, Guests: []EnemyKind{underNapkin, underMill}, Words: []string{
 			"The Hour Candle: Fourteen guests are at this table, and I hear sixteen.",
 			"Riva: You said that she wouldn't notice us.",
@@ -45,10 +45,10 @@ var shoesAreas = []Area{
 			"The Hour Candle: If I give you a minute, somebody up there has to go to bed early. Not at my table.",
 		}, Challenges: []Challenge{
 			{bossKey, beatBoss("The Hour Candle")},
-			{"low", counted(lowKey, 1, "Beat the Hour Candle before she burns low")},
+			{"low", hard(counted(lowKey, 1, "Beat the Hour Candle before she burns low"))},
 			{"drifted", onlyRoad("Always take the dancing shoes")},
 			{"perfects", perfectsInARow(5)},
-			{"noheal", hard(winWithHeals(3))},
+			{"noheal", winWithHeals(5)},
 		}},
 }
 
