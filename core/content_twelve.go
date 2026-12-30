@@ -225,7 +225,6 @@ var twelveVisits = []Scene{
 		{Key: "twelve_by_itself", Lines: []string{"Emil: It came off by itself."}},
 		{Key: "twelve_may_i", Lines: []string{
 			"Riva: I'd like to do something with your bowl. May I?",
-			"Tau: There it is.",
 		}},
 		{Key: "twelve_a_line_of_gold", Stands: 3 * time.Second},
 		{Key: "twelve_there_it_is", Lines: []string{"Tau: There it is."}},

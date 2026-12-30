@@ -425,7 +425,7 @@ func (h *hud) find(w *core.World, p *core.Profile, s *core.Spot, seen bool) {
 	} else {
 		h.shine(x, y, 70, 70, with(amber, 0.4+0.3*pulse(0.6)))
 	}
-	if t, ok := h.still(mapOf(w, p)); ok {
+	if t, ok := h.still(mapOf(w, p)); ok && mapFinds[s.Key].Width > 0 { // not every map has pictures of them
 		if seen {
 			stampMap(t, mapFinds[s.Key], x, y, false, tint)
 			return

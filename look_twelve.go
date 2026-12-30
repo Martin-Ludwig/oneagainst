@@ -54,6 +54,8 @@ func init() {
 			"the_pile_me_first": "basic_jab", "the_pile_everybody_first": "timepile_luggage",
 			"rush_hour_now": "basic_jab", "rush_hour_everything_now": "timepile_queue",
 		},
+		steps:   []mapStep{{"littledoor", "time_we_dont", "map_littledoor_4"}},
+		planets: []mapStep{{"littledoor", "time_we_dont", "littledoor_4"}},
 		// Only one of the three minutes ever hangs, see art/galley.py.
 		hangs: map[string]rl.Vector2{"twice_landing": {X: 588, Y: 250}, "twice_breakfast": {X: 588, Y: 250}, "twice_feast": {X: 588, Y: 250}},
 	}.join()
@@ -63,7 +65,7 @@ const (
 	countX, countY    = 274, 450 // the number beside the clock
 	lineY             = 88       // the pictures above the Pile
 	lineApart         = 40
-	momentsY          = 62 // the three moments above Rush Hour
+	momentsY          = 66 // the three moments above Rush Hour
 	stumbleShown      = 700 * time.Millisecond
 	rushLittleFrom    = 3 // moments fetched
 	nearlySize        = 0.5
