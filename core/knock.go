@@ -30,14 +30,14 @@ func (l *NightLight) Feel(b *Bout, m Blow) {
 	}
 	for i := range l.Lit {
 		if l.Lit[i] == 0 {
-			l.Lit[i] = Pause(windowStays)
+			l.Lit[i] = Pause(WindowStays)
 			break
 		}
 	}
 	b.Say(textWokenSomebody)
 	if l.Bright() == windowsMost {
-		l.Turning, l.woke = Pause(windowStops), true
-		b.Halt(windowStops)
+		l.Turning, l.woke = Pause(WindowStops), true
+		b.Halt(WindowStops)
 		b.Say(textDontMove)
 	}
 }

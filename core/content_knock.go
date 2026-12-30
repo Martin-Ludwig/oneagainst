@@ -6,10 +6,10 @@ import "time"
 // one knock on a wall. The rules are in knock.go.
 
 const (
-	windowStays = 9 * time.Second // a window that a costly hit has lit
+	WindowStays = 9 * time.Second // a window that a costly hit has lit
 	windowMore  = 10              // percent for each, both ways
 	windowsMost = 3
-	windowStops = 2 * time.Second // both stand still while somebody turns over
+	WindowStops = 2 * time.Second // both stand still while somebody turns over
 
 	wokeNobodyKey = "nobody_woken"
 
