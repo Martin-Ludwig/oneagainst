@@ -129,7 +129,7 @@ var spoonMatchOpening = Scene{Key: "that_is_a_fine", Slides: []Slide{
 }}
 
 var spoonAreas = []Area{
-	{Set: setByID("sootport"), Trick: newSteps, Opening: spoonSootportOpening,
+	{Set: setByID("sootport"), Also: []func() Trick{newKnot}, Trick: newSteps, Opening: spoonSootportOpening,
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"The Pier", "The Puddle"}, Line: "Speck: The pier's quick. The puddle's got a crate in it."},
 		Supplies: 9, Stages: 10, Gold: 64, Guests: []EnemyKind{harbourWick, harbourFly}, Words: []string{
 			"Speck: That's the Dockmaster. He ties up everything that lands here, and then he doesn't let go of it.",
@@ -145,7 +145,7 @@ var spoonAreas = []Area{
 			{"perfects", perfectsInARow(5)},
 			{"healthy", hard(winHealthy(80))},
 		}},
-	{Set: setByID("match"), Trick: newLamps, Opening: spoonMatchOpening, After: "sootport",
+	{Set: setByID("match"), Also: []func() Trick{newKnot}, Trick: newLamps, Opening: spoonMatchOpening, After: "sootport",
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Lit Side", "Dark Side"}, Line: "Speck: Lit side or dark side? The dark side's cheaper."},
 		Supplies: 9, Stages: 10, Gold: 65, Guests: []EnemyKind{matchGuard, matchEgg, matchLighter}, Words: []string{
 			"Speck: Lord Matchbox sells the only light we've got. He does it for the Countess.",
@@ -168,7 +168,7 @@ var spoonFinale = Area{
 		ID: "kick", Name: "The Kick", Place: "The Old Sun", Color: "#B08848", Spark: "#FFFFFF",
 		Boss: EnemyKind{ID: "the_wheel", Name: "The Wheel", HP: 295, Power: 16, Pause: 450 * time.Millisecond},
 	},
-	After: "match", Stages: 1, Gold: 28, Duel: true, Opening: spoonOnlyTall,
+	After: "match", Stages: 1, Gold: 28, Duel: true, Also: []func() Trick{newKnot}, Opening: spoonOnlyTall,
 	Words: []string{
 		"Harbour Child: That's my school down there.",
 		"Riva: Then it's not getting that far.",
@@ -177,7 +177,7 @@ var spoonFinale = Area{
 		{bossKey, beatBoss("The Wheel")},
 		{"noheal", winWithHeals(1)},
 		{"perfects", perfectsInARow(4)},
-		{"time", hard(winWithin(30 * time.Second))},
+		{"time", hard(winWithin(26 * time.Second))},
 	},
 }
 
