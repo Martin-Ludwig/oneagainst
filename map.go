@@ -320,8 +320,15 @@ func (h *hud) spot(p *core.Profile, m *core.Map, i int) {
 			h.wanted(signX+20, signY+14)
 		}
 		if a := s.Area(); a != nil && p.BackDoor(*a) { // the second way in
-			if t, ok := h.still("back_door"); ok {
-				drawSized(t, atlas["back_door"]["idle"][0], signX-22, signY+27, 1, 1, rl.White)
+			if h.behindSign.ID == 0 { // not a still: there is only one of those at a time
+				if have("back_door") {
+					h.behindSign = loadTexture("back_door", rl.FilterPoint)
+				} else {
+					fetch([]string{"back_door"})
+				}
+			}
+			if h.behindSign.ID > 0 {
+				drawSized(h.behindSign, atlas["back_door"]["idle"][0], signX-22, signY+27, 1, 1, rl.White)
 			}
 		}
 	}
