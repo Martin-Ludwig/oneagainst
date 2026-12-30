@@ -34,8 +34,14 @@ var wicketSkills = []*Skill{
 	{ID: "wicket_slam", Name: "Slam", Slot: Auto, Color: "#688058", Spark: "#FFF8E8", Stages: []Move{
 		{Name: "Slam", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
 	}},
+	{ID: "wicket_roll_call", Name: "Roll Call", Slot: Free, Color: "#A8B890", Spark: "#FFF8E8", Stages: []Move{
+		{Name: "Roll Call", Time: 1100 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 11}}},
+	}},
 	{ID: "wicket_closing_time", Name: "Closing Time", Slot: Free, Color: "#E8E0C8", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
 		{Name: "Closing Time", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
+	}},
+	{ID: "wicket_lights_out", Name: "Lights Out", Slot: Free, Color: "#6070A0", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
+		{Name: "Lights Out", Time: 1600 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 19}}},
 	}},
 }
 
