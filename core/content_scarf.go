@@ -30,8 +30,8 @@ var overtimeSkills = []*Skill{
 
 // Those who were here before as well, each as strong as it fits the place.
 var (
-	shiftsOffcut   = kindOf("slag", "offcut").strong(12)
-	shiftsSlagback = kindOf("fire", "slagback").strong(12)
+	shiftsOffcut   = kindOf("slag", "offcut").strong(14)
+	shiftsSlagback = kindOf("fire", "slagback").strong(14)
 )
 
 var scarfAreas = []Area{
@@ -47,7 +47,7 @@ var scarfAreas = []Area{
 			"Riva: Then we'll have to get that whistle out of her.",
 		}, Challenges: []Challenge{
 			{bossKey, beatNamed("Overtime")},
-			{"whistle", counted(whistleKey, 5, "Make Overtime blow her whistle 5 times")},
+			{"whistle", counted(whistleKey, 2, "Make Overtime blow her whistle twice")},
 			{"drifted", onlyRoad("Always take the way past the furnace")},
 			{"perfects", perfectsInARow(5)},
 			{"noheal", hard(winWithHeals(3))},
@@ -89,7 +89,7 @@ var scarfSpots = []Spot{
 var scarfFinds = []Part{
 	{Key: "dropped_minute", Area: "shifts", Name: "The dropped minute", Clue: "It is warm, and somebody is humming in it.",
 		Lines: []string{
-			"Overtime: I heard a whistle, so I am going home. I had forgotten that I have one.",
+			"Overtime: There is a whistle on me. I had forgotten that I have one, so I am going home.",
 			"Lunch Pail: Does that mean I'm going to be opened now?",
 		}},
 }
