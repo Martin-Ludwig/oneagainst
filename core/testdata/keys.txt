@@ -172,6 +172,7 @@ area fair
 area favourites
 area fire
 area floor
+area flue
 area forest
 area freight
 area frost
@@ -182,6 +183,7 @@ area gate
 area halfopen
 area hall
 area hedge
+area hob
 area house
 area hush
 area huts
@@ -209,6 +211,7 @@ area nursery
 area office
 area oneroom
 area outerdoors
+area ovendoor
 area paint
 area parcel
 area pass
@@ -425,6 +428,11 @@ challenge floor/bristle
 challenge floor/drifted
 challenge floor/noheal
 challenge floor/perfects
+challenge flue/boss
+challenge flue/daylight
+challenge flue/drifted
+challenge flue/noheal
+challenge flue/perfects
 challenge forest/boss
 challenge forest/light
 challenge forest/set
@@ -472,6 +480,10 @@ challenge hedge/noheal
 challenge hedge/perfects
 challenge hedge/sleeve
 challenge hedge/time
+challenge hob/boss
+challenge hob/noheal
+challenge hob/perfects
+challenge hob/time
 challenge house/boss
 challenge house/catch
 challenge house/drifted
@@ -604,6 +616,11 @@ challenge outerdoors/cells
 challenge outerdoors/drifted
 challenge outerdoors/noheal
 challenge outerdoors/perfects
+challenge ovendoor/boss
+challenge ovendoor/drifted
+challenge ovendoor/lamps
+challenge ovendoor/noheal
+challenge ovendoor/perfects
 challenge paint/boss
 challenge paint/flag
 challenge paint/perfects
@@ -893,10 +910,12 @@ find sea
 find second_hut
 find sketch
 find sketchbook
+find spot_of_daylight
 find sugar_cube
 find tarred_rope
 find tea_bag
 find the_big_book
+find the_last_match
 find the_last_metres
 find thimble_vest
 find third_hut
@@ -937,6 +956,7 @@ gem fair
 gem favourites
 gem fire
 gem floor
+gem flue
 gem forest
 gem freight
 gem frost
@@ -967,6 +987,7 @@ gem nursery
 gem office
 gem oneroom
 gem outerdoors
+gem ovendoor
 gem paint
 gem parcel
 gem pass
@@ -1022,6 +1043,7 @@ quest fifteen_breezes
 quest floating_by_mistake
 quest flying
 quest footprints
+quest for_my_brothers
 quest forks_back
 quest free_chair
 quest giant_with_a_face
@@ -1035,6 +1057,7 @@ quest laughter
 quest left_boot
 quest let_them_sleep
 quest light_the_lamps
+quest light_the_way
 quest lost_yawn
 quest make_a_path
 quest make_noise
@@ -1079,6 +1102,7 @@ quest squeaky_wheels
 quest stay_awake
 quest stretch_a_little
 quest supper_ready
+quest the_sky_is_a_kitchen
 quest thieves
 quest tidy_garden
 quest tie_up_politely
@@ -1092,6 +1116,7 @@ quest wave_for_me
 quest wear_my_titles
 quest wet_porch
 quest what_they_think
+quest win_quietly
 quest win_the_hat
 quest win_us_a_ship
 quest without_falling
@@ -1132,6 +1157,7 @@ scene after_the_number
 scene after_the_stool
 scene after_their_lamp
 scene after_three_hats
+scene after_twelve_never_came
 scene after_two_plates
 scene after_two_stools
 scene after_white_light
@@ -1173,6 +1199,7 @@ scene he_walked_on
 scene her_song
 scene high_street
 scene his_name_is_wim
+scene how_this_ends
 scene how_we_steal_it
 scene i_weigh_things
 scene im_a_beetle
@@ -1217,6 +1244,7 @@ scene right_length
 scene room_for_bo
 scene sad_sky
 scene same_day
+scene saturday_night
 scene say_nothing
 scene scarf_back
 scene second_gate
@@ -1225,6 +1253,7 @@ scene seventh_model
 scene she_opens_and_shuts
 scene she_signs_in
 scene ship_to_ship
+scene six_o_clock
 scene small_waistcoat
 scene smooth
 scene somebody_knocks
@@ -1264,6 +1293,7 @@ scene watch_the_gold
 scene we_brought_the_table
 scene were_down_here
 scene what_happened
+scene where_it_goes_in
 scene which_pocket
 scene worse_music
 scene you_may_later
@@ -1297,6 +1327,7 @@ set fair
 set favourites
 set fire
 set floor
+set flue
 set forest
 set freight
 set frost
@@ -1327,6 +1358,7 @@ set nursery
 set office
 set oneroom
 set outerdoors
+set ovendoor
 set paint
 set parcel
 set pass
@@ -1510,6 +1542,11 @@ skill floor_dust
 skill floor_gust
 skill floor_nail
 skill floor_plank
+skill flue_brush
+skill flue_cough
+skill flue_echo
+skill flue_handprint
+skill flue_warmth
 skill forest_bloom
 skill forest_bramble
 skill forest_drip
@@ -1667,6 +1704,11 @@ skill outerdoors_bars
 skill outerdoors_chain
 skill outerdoors_knocker
 skill outerdoors_lunch
+skill ovendoor_berries
+skill ovendoor_ladder
+skill ovendoor_mitten
+skill ovendoor_pie
+skill ovendoor_sparks
 skill paint_brush
 skill paint_knife
 skill paint_primer
@@ -1990,10 +2032,15 @@ spot oldsun/boxshop
 spot oldsun/coach
 spot oldsun/drawerseam
 spot oldsun/floor
+spot oldsun/flue
 spot oldsun/gentle_bow
+spot oldsun/hob
 spot oldsun/keys
 spot oldsun/lock_without_door
+spot oldsun/ovendoor
 spot oldsun/small_red_thread
+spot oldsun/smile_in_the_soot
+spot oldsun/sorry_handprint
 spot postoffice/blank
 spot postoffice/counter
 spot postoffice/folds

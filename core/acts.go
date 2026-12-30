@@ -36,4 +36,5 @@ var acts = []Act{
 	sockAct,
 	crankAct,
 	broomAct,
+	sunriseAct,
 }
