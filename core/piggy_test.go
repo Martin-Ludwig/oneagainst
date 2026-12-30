@@ -32,7 +32,7 @@ func TestClinkLosesCoins(t *testing.T) {
 		r.Hero.Chains[costly].Cooldown, r.Hero.Energy = 0, MaxEnergy
 		press(r, costly, false)
 	}
-	if p.Out != coinsInside || r.Enemy.edge(foeSpeed, heroSpeed) != coinFastest {
+	if p.Out != CoinsInside || r.Enemy.edge(foeSpeed, heroSpeed) != coinFastest {
 		t.Errorf("%d coins out, %d%% faster", p.Out, r.Enemy.edge(foeSpeed, heroSpeed))
 	}
 	if n := r.Hero.Deeds.Counts[coinsKey]; n != 1 {
@@ -89,7 +89,7 @@ func TestClinkFallsBeforeItIsEmpty(t *testing.T) {
 	press(r, r.Hero.chain("basic_heavy"), false)
 	letPass(r, frame)
 	r.tally()
-	if p.Out == coinsInside || r.game.Profile.Counts[coinsKey] != 0 {
+	if p.Out == CoinsInside || r.game.Profile.Counts[coinsKey] != 0 {
 		t.Errorf("%d coins count as all", p.Out)
 	}
 }
@@ -97,7 +97,7 @@ func TestClinkFallsBeforeItIsEmpty(t *testing.T) {
 // The hit that fells it may be the one that empties it.
 func TestTheLastCoinFallsWithClink(t *testing.T) {
 	r, p := ring[*Piggy](t, newPiggy)
-	p.Out, r.Enemy.HP = coinsInside-1, 1
+	p.Out, r.Enemy.HP = CoinsInside-1, 1
 	press(r, r.Hero.chain("basic_heavy"), false)
 	if r.Enemy.Alive() || r.Hero.Deeds.Counts[coinsKey] != 1 {
 		t.Errorf("counted %d times", r.Hero.Deeds.Counts[coinsKey])

@@ -13,7 +13,7 @@ const (
 // gets quicker. Almost empty of HP it is light: it takes more and hops.
 type Piggy struct {
 	noTrick
-	Out   int  // coins on the floor, of coinsInside. The last one is the golden thread
+	Out   int  // coins on the floor, of CoinsInside. The last one is the golden thread
 	Light bool // it is in its last quarter
 	Hops  int  // hits that it has taken there, for a hop each
 }
@@ -39,7 +39,7 @@ func (p *Piggy) Feel(b *Bout, m Blow) {
 	if p.weigh(b); p.Light {
 		p.Hops++
 	}
-	if !m.Pressed || p.Out == coinsInside {
+	if !m.Pressed || p.Out == CoinsInside {
 		return
 	}
 	coins := cheapCoins
@@ -47,7 +47,7 @@ func (p *Piggy) Feel(b *Bout, m Blow) {
 		coins = costlyCoins
 	}
 	b.Heroes.Energy = addEnergy(b.Heroes.Energy, coinEnergy)
-	if p.Out = min(p.Out+coins, coinsInside); p.Out == coinsInside {
+	if p.Out = min(p.Out+coins, CoinsInside); p.Out == CoinsInside {
 		b.Count(coinsKey)
 	}
 }
