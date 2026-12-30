@@ -9,7 +9,7 @@ from map_backstage import MATS
 
 MATS |= {'d glas': (R('3c7c9c', '7cc0d4', 'c4ecf0', 'ffffff'), .6), 'd lid': (R('6c2c58', 'a44c84', 'd880b0', 'f8bcd8'), .2), 'd lidb': (R('1c4c5c', '2c8088', '5cbcb4', 'b0ecdc'), .2), 'd lidg': (R('8c5c14', 'd8a034', 'fce080', 'fff8c8'), .2), 'd nite': (R('1c1c48', '343470', '5c5c9c', '8c8cc4'), .05), 'd bird': (R('2c3c64', '4c6494', '7c98c4', 'b4cce8'), .1)}
 PLACES = dict(mill=(26, 172), ferry=(68, 174), glass=(108, 166), cuckoohouse=(150, 168), notneeded=(186, 154), teapot=(226, 166), sleepingship=(270, 158), well=(305, 146), villagebefore=(292, 110), hat=(252, 86), firstrow=(218, 102), notmet=(180, 90), door=(146, 104), lastminute=(108, 118), tea=(72, 106), timepile=(116, 74), rushhour=(156, 58))
-UNTIL = {1: 'notneeded', 2: 'notmet', 3: 'lastminute', 4: 'rushhour'}; ORDER = list(PLACES)
+UNTIL = {1: 'notneeded', 2: 'sleepingship', 3: 'notmet', 4: 'rushhour'}; ORDER = list(PLACES)
 
 
 def bottle(c, r=14, h=30, lid='d lid', z=0):
@@ -36,7 +36,12 @@ def halfnight():
     c.hull((2, 21, 4.4), drum(.8, 6.4, 22), 'b white', R=rot('x', 88)); c.tube([(2, 21, 5.6), (1.4, 26, 5.6)], [.8], 'b dark'); c.tube([(2, 21, 5.6), (1.8, 24, 5.6)], [1], 'b dark'); c.hull((-15, 2.6, 6), slab(4.4, 2.6, 3.4, .4), 'b lat'); return cut(c)
 
 
-LATER = {}                                                                     # step: {place: painter}, filled by the acts that come after
+def nightship():
+    """The old ship at night, in a jar with a moon."""
+    c = canvas(60, 56, 12); bottle(c, 19, 32, 'd lidg'); c.hull((-7, 25, -8), drum(.6, 4, 18), 'b sun', R=rot('x', 90)); c.blob((0, 11, 0), (14, 6, 8), 'b sack'); c.blob((9, 13, 0), (5, 4.4, 5.4), 'b teal'); c.hull((-13, 15, 0), slab(3, 5, 1.2, .5), 'b lat', R=rot('z', 24)); [c.blob((x, 11, 7.8), (1.8, 1.8, .8), 'b sun') for x in (-7, -1, 5)]; [c.tube([(x, 6, 3), (x * 1.3, 2.4, 4)], [.9], 'b wood') for x in (-7, 7)]; return cut(c)
+
+
+LATER = {2: {'sleepingship': nightship}}                                                                    # step: {place: painter}, filled by the acts that come after
 AXLE = (128, 146)                                                              # beside the way, near the house
 FINDS = {}
 wheel = mb.wheel
@@ -65,7 +70,7 @@ def paint(open_way=True, step=1, lit=False):
     s.glow(150, 152, 26, 'ffd890', .30); s.glow(26, 154, 22, 'ffd890', .24); s.glow(68, 160, 20, 'c8f4ff', .22); lit and [s.glow(x, y - 12, 22, 'ffe8a8', .30) for x, y in PLACES.values()]
     # a dust sheet over what has not been told
     if step < 4:
-        fold = 5 * np.sin(xx / 6.4 + yy / 40) + 3 * np.sin(xx / 15); hem = lambda b: b - 3 - 2.4 * np.abs(np.sin(xx / 8)); hide = {1: (yy < np.where((xx > 162) & (xx < 214), hem(101), hem(133))) & (yy > 48) | (xx > 211 + 3 * np.sin(yy / 6)) & (yy < hem(188)) & (yy > 48), 2: (xx < 164 + 3 * np.sin(yy / 6)) & (yy < hem(133)) & (yy > 48), 3: (xx < 176 + 3 * np.sin(yy / 6)) & (yy < hem(95)) & (yy > 40) | (xx < 88 + 3 * np.sin(yy / 6)) & (yy < hem(133)) & (yy > 40)}[step]
+        fold = 5 * np.sin(xx / 6.4 + yy / 40) + 3 * np.sin(xx / 15); hem = lambda b: b - 3 - 2.4 * np.abs(np.sin(xx / 8)); hide = {1: (yy < np.where((xx > 162) & (xx < 214), hem(101), hem(133))) & (yy > 48) | (xx > 211 + 3 * np.sin(yy / 6)) & (yy < hem(188)) & (yy > 48), 2: (yy < np.where((xx > 162) & (xx < 214), hem(101), np.where((xx > 240) & (xx < 300), hem(118), hem(133)))) & (yy > 48) | (xx > 302 + 3 * np.sin(yy / 6)) & (yy < hem(188)) & (yy > 48), 3: (xx < 152 + 3 * np.sin(yy / 6)) & (yy < hem(133)) & (yy > 48)}[step]
         edge = hide & ~(np.roll(hide, 1, 0) & np.roll(hide, -1, 0) & np.roll(hide, 1, 1) & np.roll(hide, -1, 1)); out = ~hide & (np.roll(hide, 1, 0) | np.roll(hide, -1, 0) | np.roll(hide, 1, 1) | np.roll(hide, -1, 1)); s.a[hide] = pick(('8c84a0', 'a49cb4', 'bcb4c8', 'd4cedc', 'e8e4ec'), 2 + .20 * fold + .8 * (broad - .5) + .3 * (fine - .5))[hide]; s.a[edge] = rgb('f0ecf4') / 255; s.a[out] = rgb('2c2038') / 255
     return s.a
 

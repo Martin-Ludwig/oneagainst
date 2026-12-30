@@ -323,7 +323,16 @@ def icons54(): SKILLS.clear(); sets('54', ('cuckoohouse',), 'skills', [('cuckooh
 def map54(): map42('littledoor', (1,), ('littledoor',), 'act_jar')
 
 
-ACTS = {'54': [foes54, bosses54, places54, small54, icons54, map54],
+def foes55(): rows42((('Floorboard', 'floorboard'), ('Soup Pot', 'souppot')))
+def bosses55(): boss('The Night Light', 'nightlight', [('hush', 'hush', 0), ('nobody moves', 'still', 0), ('talks', 'talk', 0), ('on tiptoe', 'tiptoe', 0)]); bits('knockbits', [[('in a slipper', 'slipperride', 'idle', 0), ('thirteen parts', 'drawing', 'idle', 0)], [('none', 'windows', 'idle', 0), ('two', 'windows', 'idle', 2), ('three', 'windows', 'idle', 3)]], 'kleinteile')
+def places55(): q = both50(); F = fight29; sheet_of([F('sleepingship', of('floorboard'), **q), F('sleepingship', of('souppot'), **q), F('sleepingship', of('nightlight'), **q)], 'orte')
+def small55(): small([('sleepingship', 'The Sleeping Ship')], [('dioptase', 'Dioptase')], [], 'kleines')
+def icons55(): SKILLS.clear(); sets('55', ('sleepingship',), 'skills', [('sleepingship_candle', 'Night Candle'), ('sleepingship_soup', 'Midnight Soup'), ('sleepingship_snore', 'Loud Snore'), ('sleepingship_tiptoe', 'On Tiptoe'), ('sleepingship_quilt', 'Folded Quilt')])
+def map55(): map42('littledoor', (2,), ('littledoor_2',), 'act_knock')
+
+
+ACTS = {'55': [foes55, bosses55, places55, small55, icons55, map55],
+        '54': [foes54, bosses54, places54, small54, icons54, map54],
         '53': [foes53, bosses53, places53, small53, icons53, map53],
         '52': [foes52, bosses52, places52, small52, icons52, map52],
         '51': [foes51, bosses51, places51, small51, icons51, map51],
