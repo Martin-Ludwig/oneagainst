@@ -20,9 +20,10 @@ const (
 type Repossessor struct {
 	noTrick
 	Wants  Takes
-	Bow    Pause // left until he takes it, 0 if he does not bow
-	Spoons int   // picked up in this fight
-	Hat    bool  // he wears the hat of Tau
+	Bow    Pause         // left until he takes it, 0 if he does not bow
+	Spoons int           // picked up in this fight
+	Hat    bool          // he wears the hat of Tau
+	HatFor time.Duration // so long
 
 	wait time.Duration // since the last bow
 }
@@ -34,6 +35,9 @@ func (r *Repossessor) Pass(b *Bout) bool {
 		r.Hat = true
 		b.Say(textSuitsMe)
 	}
+	if r.Hat {
+		r.HatFor += b.Dt
+	}
 	if r.Bow > 0 && !r.Bow.Pass(b.Dt) {
 		r.take(b)
 	}
@@ -44,8 +48,13 @@ func (r *Repossessor) Pass(b *Bout) bool {
 	return false
 }
 
+// Since is how long ago he took what he had bowed to, false if he has not.
+func (r *Repossessor) Since() (time.Duration, bool) {
+	return r.wait - BowsFor, r.Wants != TakesNothing && r.Bow == 0
+}
+
 func (r *Repossessor) bow(b *Bout) {
-	r.Bow = Pause(bowsFor)
+	r.Bow = Pause(BowsFor)
 	switch p := pinchOf(b); {
 	case p != nil && p.Card != nil:
 		r.Wants = TakesCard
@@ -100,7 +109,7 @@ func (u *UncleCarat) Pass(b *Bout) bool {
 	switch {
 	case u.Dull > 0:
 		if !u.Dull.Pass(b.Dt) {
-			u.Polish = Pause(polishFor)
+			u.Polish = Pause(PolishFor)
 		}
 	default:
 		u.Polish.Pass(b.Dt)
@@ -115,7 +124,10 @@ func (u *UncleCarat) Weigh(_ *Bout, m Blow) int {
 	return m.Damage
 }
 
-func (u *UncleCarat) Feel(_ *Bout, m Blow) {
+func (u *UncleCarat) Feel(b *Bout, m Blow) {
+	if u.Shines() && m.Pressed && m.Costly() && m.Damage > 0 {
+		b.Say(textFreshlyPolished)
+	}
 	switch {
 	case !m.Pressed || u.Dull > 0:
 		return
@@ -129,12 +141,12 @@ func (u *UncleCarat) Feel(_ *Bout, m Blow) {
 	default:
 		u.Points++
 	}
-	if u.Points >= dullNeeds {
+	if u.Points >= DullNeeds {
 		u.dull()
 	}
 }
 
-func (u *UncleCarat) dull() { u.Points, u.Dull, u.Polish = 0, Pause(dullFor), 0 }
+func (u *UncleCarat) dull() { u.Points, u.Dull, u.Polish = 0, Pause(DullFor), 0 }
 
 func (u *UncleCarat) Edges() Edges {
 	if u.Dull > 0 {
@@ -187,13 +199,16 @@ func (a *LongArm) Pass(b *Bout) bool {
 
 func (a *LongArm) Feel(b *Bout, m Blow) {
 	if a.Part == 2 && m.Pressed && m.Costly() && m.Damage > 0 {
-		if a.hits++; a.hits == joltNeeds {
+		if a.hits++; a.hits == JoltNeeds {
 			a.hits = 0
 			a.jolt(b)
 		}
 	}
 	a.turn(b)
 }
+
+// Hits counts the costly hits towards the next jolt.
+func (a *LongArm) Hits() int { return a.hits }
 
 func (a *LongArm) robbed(b *Bout, _ *Move) {
 	if a.Part == 2 {
@@ -202,7 +217,7 @@ func (a *LongArm) robbed(b *Bout, _ *Move) {
 }
 
 func (a *LongArm) jolt(b *Bout) {
-	a.Still = Pause(joltStops)
+	a.Still = Pause(JoltStops)
 	a.Jolts++
 	b.Say(textTakeAgain)
 }

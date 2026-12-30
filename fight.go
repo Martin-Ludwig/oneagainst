@@ -743,6 +743,21 @@ func (h *hud) beside(name string, x, z float32) float32 {
 	return x
 }
 
+// flight is the way of a big move from the shoulder of the foe to where it lands.
+func flight(d dial, hero *core.Fighter) func(p float32) (x, y float32) {
+	toX, toY := float32(heroX+18), float32(176)
+	for i, c := range hero.Chains {
+		if c.Called {
+			at := hero.Place(i)
+			toX, toY = skillX[at]+lotX[at], skillY-skillSize/2-30
+		}
+	}
+	return func(p float32) (x, y float32) {
+		top := d.top - 14
+		return d.x + (toX-d.x)*p, top + (toY-top)*p*p*p - sin(p*math.Pi)*24
+	}
+}
+
 // intent shows over the shoulder of the foe what it is loading and how far it is
 // in its combo. A big move comes flying at the hero: that is the moment to
 // interrupt it or to guard. An auction flies at the skill that is for sale.
@@ -751,17 +766,7 @@ func (h *hud) intent(d dial, f, hero *core.Fighter) {
 	if c == nil {
 		return
 	}
-	toX, toY := float32(heroX+18), float32(176)
-	for i, c := range hero.Chains {
-		if c.Called {
-			at := hero.Place(i)
-			toX, toY = skillX[at]+lotX[at], skillY-skillSize/2-30
-		}
-	}
-	flight := func(p float32) (x, y float32) {
-		top := d.top - 14
-		return d.x + (toX-d.x)*p, top + (toY-top)*p*p*p - sin(p*math.Pi)*24
-	}
+	flight := flight(d, hero)
 	m := f.Bar.Move
 	switch {
 	case f.LoadsBig():

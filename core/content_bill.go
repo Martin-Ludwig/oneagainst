@@ -6,27 +6,27 @@ import "time"
 // a move that one can take from a foe. The rules are in pinch.go and bill.go.
 
 const (
-	goldFrom = 67 // percent of a big move, from there on it can be taken
-	cardHits = 14 // damage that a taken move adds to the next pressed skill
+	GoldFrom = 67 // percent of a big move, from there on it can be taken
+	CardHits = 14 // damage that a taken move adds to the next pressed skill
 
 	tagFirst = 4 * time.Second
 	tagEvery = 10 * time.Second
-	tagStays = 8 * time.Second
-	tagCosts = 1
+	TagStays = 8 * time.Second
+	TagCosts = 1
 	tagGives = 2
 
 	bowsEvery = 7 * time.Second // the Repossessor
-	bowsFor   = 2 * time.Second
+	BowsFor   = 2 * time.Second
 	takesMost = 2 // energy
 
 	shinyTakes = 67 // percent of the damage of costly skills while he shines
-	dullNeeds  = 4  // a pressed skill counts once, a costly one twice
-	dullFor    = 8 * time.Second
+	DullNeeds  = 4  // a pressed skill counts once, a costly one twice
+	DullFor    = 8 * time.Second
 	dullMore   = 25 // percent
-	polishFor  = 2 * time.Second
+	PolishFor  = 2 * time.Second
 
-	joltStops = 1500 * time.Millisecond // the arm, between two thirds and one third
-	joltNeeds = 2                       // costly hits
+	JoltStops = 1500 * time.Millisecond // the arm, between two thirds and one third
+	JoltNeeds = 2                       // costly hits
 	armFaster = 12                      // percent, below a third
 
 	stolenKey = "moves_stolen"

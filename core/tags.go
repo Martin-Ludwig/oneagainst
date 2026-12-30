@@ -58,8 +58,8 @@ func (p *PriceTags) hang(b *Bout) {
 	if len(free) == 0 {
 		return
 	}
-	p.Tag, p.Left = free[b.Rng.IntN(len(free))], tagStays
-	b.Skill(p.Tag).Extra = tagCosts
+	p.Tag, p.Left = free[b.Rng.IntN(len(free))], TagStays
+	b.Skill(p.Tag).Extra = TagCosts
 	b.Once(tagSeen, textPriceOnIt)
 }
 

@@ -43,9 +43,12 @@ func (p *Pinch) Pass(b *Bout) bool {
 		p.taken = false
 	}
 	p.last = bar.Charged
-	p.Gold = !p.taken && bar.Move != nil && bar.Move.Big && int64(bar.Charged)*100 >= int64(bar.Time)*goldFrom
+	p.Gold = !p.taken && bar.Move != nil && bar.Move.Big && int64(bar.Charged)*100 >= int64(bar.Time)*GoldFrom
 	return false
 }
+
+// Open reports whether the big move in the bar can still be taken.
+func (p *Pinch) Open() bool { return !p.taken }
 
 // spends reports whether a move uses the card up.
 func (p *Pinch) spends(m Blow) bool {
@@ -54,7 +57,7 @@ func (p *Pinch) spends(m Blow) bool {
 
 func (p *Pinch) Weigh(_ *Bout, m Blow) int {
 	if p.spends(m) {
-		return m.Damage + cardHits
+		return m.Damage + CardHits
 	}
 	return m.Damage
 }

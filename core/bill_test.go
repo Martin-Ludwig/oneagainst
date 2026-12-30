@@ -119,7 +119,7 @@ func TestTheRepossessorTakes(t *testing.T) {
 		if x.Wants != c.want || x.Bow == 0 {
 			t.Fatalf("%s: he bows to %v", c.name, x.Wants)
 		}
-		letPass(r, bowsFor-4*frame)
+		letPass(r, BowsFor-4*frame)
 		energy, shield := r.Hero.Energy, r.Hero.Has(Shield)
 		letPass(r, 6*frame)
 		lost := map[Takes]bool{
@@ -145,7 +145,7 @@ func TestACostlyHitMakesHimLetGo(t *testing.T) {
 	}
 	press(r, 1, false)
 	energy := r.Hero.Energy
-	if letPass(r, bowsFor+frame); x.Wants != TakesNothing || r.Hero.Energy < energy {
+	if letPass(r, BowsFor+frame); x.Wants != TakesNothing || r.Hero.Energy < energy {
 		t.Errorf("he takes it anyway: %v", x.Wants)
 	}
 	r.Enemy.HP = r.Enemy.MaxHP / 2
@@ -173,23 +173,23 @@ func TestUncleCaratShines(t *testing.T) {
 		t.Fatalf("%d points", x.Points)
 	}
 	hit(2)
-	if x.Dull != Pause(dullFor) || r.Hero.edge(foeForce, heroForce) != dullMore {
+	if x.Dull != Pause(DullFor) || r.Hero.edge(foeForce, heroForce) != dullMore {
 		t.Fatalf("he is not dull: %v", x.Dull)
 	}
 	if dull := hit(1); dull <= shiny*3/2 {
 		t.Errorf("%d damage dull, %d shining", dull, shiny)
 	}
-	if letPass(r, dullFor+frame); x.Dull != 0 || x.Polish == 0 {
+	if letPass(r, DullFor+frame); x.Dull != 0 || x.Polish == 0 {
 		t.Fatal("he does not polish")
 	}
 	billBasics(r)
 	if x.Dull != 0 {
 		t.Error("the basic attack stops the polishing")
 	}
-	if hit(2); x.Dull != Pause(dullFor) {
+	if hit(2); x.Dull != Pause(DullFor) {
 		t.Error("a hit does not make him dull again")
 	}
-	letPass(r, dullFor+polishFor+2*frame)
+	letPass(r, DullFor+PolishFor+2*frame)
 	if !x.Shines() {
 		t.Error("he does not shine again")
 	}
@@ -222,7 +222,7 @@ func TestPriceTags(t *testing.T) {
 	if x.Tag != 2 {
 		t.Fatal("no next one")
 	}
-	if letPass(r, tagStays+frame); x.Tag != 0 || r.Hero.Chains[2].Extra != 0 {
+	if letPass(r, TagStays+frame); x.Tag != 0 || r.Hero.Chains[2].Extra != 0 {
 		t.Error("it stays too long")
 	}
 }
@@ -241,7 +241,7 @@ func TestATagWaitsForTheLoadingSkill(t *testing.T) {
 	b.Dt = tagEvery
 	x.Pass(b)
 	r.Hero.Bar.Move = m
-	b.Dt = tagStays + time.Second
+	b.Dt = TagStays + time.Second
 	if x.Pass(b); x.Tag != 1 {
 		t.Error("it falls off a loading skill")
 	}
@@ -300,10 +300,10 @@ func TestTheLongArm(t *testing.T) {
 	if hit(); x.Jolts != 0 {
 		t.Error("one hit is enough")
 	}
-	if hit(); x.Jolts != 1 || x.Still != Pause(joltStops) {
+	if hit(); x.Jolts != 1 || x.Still != Pause(JoltStops) {
 		t.Errorf("%d jolts", x.Jolts)
 	}
-	letPass(r, joltStops+frame)
+	letPass(r, JoltStops+frame)
 	loading(r, 80)
 	if hit(); x.Jolts != 2 || p.Card == nil {
 		t.Errorf("%d jolts after a stolen move", x.Jolts)

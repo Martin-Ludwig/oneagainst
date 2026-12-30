@@ -67,7 +67,7 @@ func TestTheCardStrikesHarderAndStays(t *testing.T) {
 	press(r, r.Hero.chain("basic_heavy"), false)
 	b := &Bout{Foe: &r.Enemy, Heroes: &r.Hero}
 	hit := Blow{Move: &Move{}, Pressed: true, Damage: 10}
-	if n := p.Weigh(b, hit); n != 10+cardHits {
+	if n := p.Weigh(b, hit); n != 10+CardHits {
 		t.Errorf("%d damage", n)
 	}
 	basic, heal := hit, hit
