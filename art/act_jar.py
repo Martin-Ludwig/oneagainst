@@ -47,7 +47,7 @@ def ball(step=1):
         b = s.on & (np.abs(s.y + y) < .045); s.a[s.on & (np.abs(s.y + y) < .07), :3] = c8('24182c'); s.a[b, :3] = c8('e0b070')
         for i, x in enumerate(np.arange(-.86, .9, .27)): h = .24 + .04 * r.random(); m_ = s.on & (np.abs(s.x - x) < .10) & (-s.y > y - .07 - h) & (-s.y < y - .06); s.a[s.on & (np.abs(s.x - x) < .125) & (-s.y > y - .10 - h) & (-s.y < y - .06), :3] = c8('24182c'); s.a[m_, :3] = c8(('8cd0dc', 'fce090', 'b4e4d8', 'f0c0d8')[int(r.integers(4))]); s.a[m_ & (-s.y < y - h), :3] = c8(('c06898', '4c9c94', 'd8a034')[(i + j) % 3])
     s.light(.6); s.put(m, m.little, -.06, .66, .50); s.put(m, m.halfnight, .62, .36, .36)
-    for i, q in enumerate((('sleepingship', -.64, .30, .34), ('lastminute', -.02, .10, .34), ('rushhour', -.46, -.20, .32))):
+    for i, q in enumerate((('sleepingship', -.64, .30, .34), ('villagebefore', -.02, .10, .34), ('rushhour', -.46, -.20, .32))):
         if step >= i + 2: s.put(m, m.LATER[i + 2][q[0]], *q[1:])
     return s.finish('b8e8ec')
 

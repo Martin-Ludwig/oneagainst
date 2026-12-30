@@ -331,7 +331,16 @@ def icons55(): SKILLS.clear(); sets('55', ('sleepingship',), 'skills', [('sleepi
 def map55(): map42('littledoor', (2,), ('littledoor_2',), 'act_knock')
 
 
-ACTS = {'55': [foes55, bosses55, places55, small55, icons55, map55],
+def foes56(): rows42((('Bunting', 'bunting'), ('Rolling Pin', 'rollingpin'), ('Bench', 'bench'), ('Cheer', 'cheer')))
+def bosses56(): boss('The First Rule', 'firstrule', [('one is dry', 'r1_idle', 0), ('writes', 'w2', 1), ('wiped', 's2', 1), ('all three', 'r3_idle', 0), ('dries', 'dries', 0)]); boss('The Crowd', 'thecrowd', [('on their side', 'here', 0), ('on its own', 'there', 0), ('hoarse', 'hoarse', 0), ('moves over', 'moves', 1)]); bits('cherrybits', [[('eats already', 'cakeseat', 'idle', 0), ('his', 'barhead', 'idle', 0), ('hers', 'barhead', 'hers', 0)], [('not yet', 'fists', 'idle', 0), ('at once', 'fists', 'ready', 0), ('new', 'fresh', 'idle', 0), ('used', 'fresh', 'used', 0), ('wet', 'rowsign', 'idle', 0), ('dry', 'rowsign', 'dry', 0), ('spark', 'spark', 'lit', 0), ('none', 'spark', 'idle', 0)]], 'kleinteile')
+def places56(): q = both50(); F = fight29; sheet_of([F('villagebefore', of('bunting'), **q), F('villagebefore', of('firstrule'), **q), F('firstrow', of('bench'), **q), F('firstrow', of('thecrowd'), **q), F('notmet', of('auntieonce'), **q)], 'orte')
+def small56(): small([('villagebefore', 'The Village Before'), ('firstrow', 'The First Row')], [('cuprite', 'Cuprite'), ('diopside', 'Diopside')], [], 'kleines')
+def icons56(): SKILLS.clear(); sets('56', ('villagebefore', 'firstrow'), 'skills', [('villagebefore_line', 'Chalk Line'), ('villagebefore_ribbon', 'First Ribbon'), ('villagebefore_slice', 'Cherry Slice'), ('villagebefore_pin', 'Rolled Flat'), ('villagebefore_fence', 'Low Fence'), ('firstrow_cheer', 'Early Cheer'), ('firstrow_hats', 'Forty Hats'), ('firstrow_seat', 'Shared Bench'), ('firstrow_water', 'Glass of Water'), ('firstrow_chair', 'Second Chair')])
+def map56(): map42('littledoor', (3,), ('littledoor_3',), 'act_cherry')
+
+
+ACTS = {'56': [foes56, bosses56, places56, small56, icons56, map56],
+        '55': [foes55, bosses55, places55, small55, icons55, map55],
         '54': [foes54, bosses54, places54, small54, icons54, map54],
         '53': [foes53, bosses53, places53, small53, icons53, map53],
         '52': [foes52, bosses52, places52, small52, icons52, map52],

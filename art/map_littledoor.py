@@ -41,7 +41,29 @@ def nightship():
     c = canvas(60, 56, 12); bottle(c, 19, 32, 'd lidg'); c.hull((-7, 25, -8), drum(.6, 4, 18), 'b sun', R=rot('x', 90)); c.blob((0, 11, 0), (14, 6, 8), 'b sack'); c.blob((9, 13, 0), (5, 4.4, 5.4), 'b teal'); c.hull((-13, 15, 0), slab(3, 5, 1.2, .5), 'b lat', R=rot('z', 24)); [c.blob((x, 11, 7.8), (1.8, 1.8, .8), 'b sun') for x in (-7, -1, 5)]; [c.tube([(x, 6, 3), (x * 1.3, 2.4, 4)], [.9], 'b wood') for x in (-7, 7)]; return cut(c)
 
 
-LATER = {2: {'sleepingship': nightship}}                                                                    # step: {place: painter}, filled by the acts that come after
+def cottage(c, x, z, h, roof, wall='b white'):
+    c.hull((x, h / 2 + 3, z), slab(5, h / 2, 4, .3), wall); [c.hull((x + 3 * s, h + 5.4, z), slab(4.8, 1, 5.2, .3), roof, R=rot('z', -42 * s)) for s in (-1, 1)]; c.hull((x - 1, 5.4, z + 4.2), slab(1.4, 2.6, .4, .1), 'b wood')
+
+
+def firstmorning():
+    """The village before it had a name, in a jar full of morning."""
+    c = canvas(60, 56, 12); bottle(c, 19, 32, 'd lidb'); c.hull((0, 3.6, 0), drum(1.4, 17, 28), 'b leaf' if 'b leaf' in MATS else 'b teal'); cottage(c, -9, -2, 7, 'b wood'); cottage(c, 8, -4, 9, 'b teal'); cottage(c, 1, 6, 6, 'd lid'); c.hull((8, 27, -10), drum(.6, 4, 18), 'b sun', R=rot('x', 90)); return cut(c)
+
+
+def benches():
+    """Four benches around a ring of chalk, and a few hats on them."""
+    c = canvas(64, 44, 10); c.hull((0, 1, 0), drum(1, 24, 32), 'b leaf' if 'b leaf' in MATS else 'b teal'); [c.blob((13 * np.cos(a), 2.4, 13 * np.sin(a)), 1.1, 'b white') for a in np.arange(0, 6.28, .3)]
+    for a in (45, 135, 225, 315): R = rot('y', a); o = R @ np.array([0, 0, 19.]); c.hull(o + np.array([0, 5, 0]), slab(8, 1, 2.6, .3), 'b wood', R=R); [(c.hull(o + R @ np.array([x, 7.6, 0]), drum(.5, 3.6, 16), m), c.hull(o + R @ np.array([x, 9.6, 0]), drum(2, 2.3, 14), m)) for x, m in ((-4, 'd lid'), (4, 'd lidg'))]
+    return cut(c)
+
+
+def cakechair():
+    """A table with a cake, and one chair."""
+    c = canvas(52, 46, 10); [c.tube([(x, 0, z), (x, 12, z)], [1.1], 'b wood') for x in (-14, 4) for z in (-5, 5)]; c.hull((-5, 13, 0), slab(12, 1, 7, .4), 'b white'); c.hull((-5, 17, 0), drum(3, 6, 22), 'd lid'); c.hull((-5, 20.4, 0), drum(.8, 6.4, 22), 'b white'); [c.blob((-5 + 3.4 * np.cos(a), 22.4, 3.4 * np.sin(a)), 1.3, 'b sun') for a in (0, 2.1, 4.2)]
+    [c.tube([(x, 0, z), (x, 8 if x < 18 else 19, z)], [.9], 'b lat') for x in (11, 19) for z in (-4, 4)]; c.hull((15, 8.6, 0), slab(5, .9, 5, .3), 'b lat'); c.hull((19, 16, 0), slab(.8, 2.4, 5, .3), 'b lat'); return cut(c)
+
+
+LATER = {2: {'sleepingship': nightship}, 3: {'villagebefore': firstmorning, 'firstrow': benches, 'notmet': cakechair}}                                                                    # step: {place: painter}, filled by the acts that come after
 AXLE = (128, 146)                                                              # beside the way, near the house
 FINDS = {}
 wheel = mb.wheel

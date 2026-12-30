@@ -21,7 +21,7 @@ def body(c, o, T, p, k=1.):
     c.blob(h((0, 0, 0)), b(8.4, 7.4, 8.8), 'dorm', R=F); c.blob(h((6, -2.6, 0)), b(5, 3.8, 5.4), 'cream', R=F); c.blob(h((11, -1.4, 0)), b(1.4, 1.3, 1.6), 'rose')
     droop = 0 if p['eyes'] != 'shut' else 3
     for s in (-1, 1):
-        c.blob(h((-3, 7.4 - droop * .5, 7.6 * s)), b(2.4, 5.4, 5.4), 'dorm', R=F @ rot('x', -10 * s)); c.blob(h((-1.2, 7.2 - droop * .5, 7.8 * s)), b(1.6, 3.6, 3.8), 'rose', R=F @ rot('x', -10 * s))
+        c.blob(h((-3, 7.4 - droop * .5, 7.6 * s)), b(2.4, 5.4 * p.get('ears', 1.), 5.4 * p.get('ears', 1.)), 'dorm', R=F @ rot('x', -10 * s)); c.blob(h((-1.2, 7.2 - droop * .5, 7.8 * s)), b(1.6, 3.6 * p.get('ears', 1.), 3.8 * p.get('ears', 1.)), 'rose', R=F @ rot('x', -10 * s))
         e = h((6.6, 1.6, 4.4 * s)); m = max(int(round(3 * k)), 2)                                                              # eyes of somebody who is awake at night
         if p['eyes'] == 'shut': c.dot(e, m + 1, 1, INK, dy=1)
         else: c.dot(e, m, m + 2, INK); c.dot(e, 1, 1, hexc('ffffff'), dx=-1, dy=-1); c.dot(e, 1, 1, hexc('8c6484'), dy=m // 2)
