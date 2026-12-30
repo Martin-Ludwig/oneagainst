@@ -2088,7 +2088,7 @@ var evenings = append([]lineOfDay{
 		"Riva: Did you ever knock on my wall, back then?",
 		"Tau: No. I didn't know that there was anybody behind it.",
 		"Riva: Then it must have been the pipe.",
-	}, When: (*Profile).settled},
+	}, When: func(p *Profile) bool { return p.settled() && !p.saw(knockArrival) }}, // from then on she knows better
 	{Key: "any_door", Lines: []string{
 		"Tau: There's a tiny door at the top of the Timekeeper's clock.",
 		"Riva: What's behind it?",

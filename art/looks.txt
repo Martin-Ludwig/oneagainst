@@ -81,3 +81,5 @@ plank_how_much_water     both look at the sign of the day and the full harbour b
 # act 54
 jar_a_label_on_every_one both look along the shelves full of jars
 jar_without_sound        both look at the half midnight built of jars
+# act 55
+knock_i_heard_it         Tau looks at the needle that sews behind the boards on the right

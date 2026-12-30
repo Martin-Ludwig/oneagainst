@@ -42,4 +42,5 @@ var acts = []Act{
 	plankAct,
 	shoesAct,
 	jarAct,
+	knockAct,
 }
