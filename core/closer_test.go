@@ -341,8 +341,8 @@ func TestGestures(t *testing.T) {
 }
 
 func TestTheGalleyFillsUp(t *testing.T) {
-	var p Profile
 	for i, s := range Souvenirs {
+		var p Profile // an act may bring several at once
 		if s.AtHome(&p) {
 			t.Errorf("%q is there from the start", s.Key)
 		}
