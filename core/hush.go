@@ -36,7 +36,7 @@ func (p *Profile) dents() []string {
 // TextNote is the button on the sandwich in a tin, sandwichArea is where that lies.
 const TextNote = "Look under it"
 
-var sandwichArea = Rect{516, 256, 124, 84}
+var sandwichArea = Rect{534, 70, 104, 78}
 
 // lift shows the note under the sandwich.
 func (p *Pack) lift() {

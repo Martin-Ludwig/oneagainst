@@ -92,7 +92,7 @@ func (e *Eraser) Pass(b *Bout) bool {
 		e.Lowers = false
 		return false
 	}
-	if e.Clock += b.Dt; e.Clock >= wipesEvery {
+	if e.Clock += b.Dt; e.Clock >= WipesEvery {
 		e.Clock = 0
 		if hp := min(e.last/2, wipesMost); hp > 0 && b.Foe.Alive() {
 			b.Foe.heal(hp, false, b.Heroes)
@@ -100,7 +100,7 @@ func (e *Eraser) Pass(b *Bout) bool {
 		}
 		e.last = 0
 	}
-	e.Lowers = e.Clock >= wipesEvery-wipesShows
+	e.Lowers = e.Clock >= WipesEvery-WipesShows
 	return false
 }
 
@@ -152,7 +152,7 @@ func (r *Reflection) Begin(b *Bout) {
 func hatEnds(b *Bout, hat int) int { return b.Foe.MaxHP * (BobbleHat - hat) / BobbleHat }
 
 // hold keeps the horn silent: only the clock of the trick blows it.
-func (r *Reflection) hold(b *Bout) { b.Foe.Chains[callMove].Cooldown = hornEvery }
+func (r *Reflection) hold(b *Bout) { b.Foe.Chains[callMove].Cooldown = HornEvery }
 
 func (r *Reflection) change(b *Bout) {
 	if r.Hat == BobbleHat || b.Foe.HP > b.Foe.floor || !b.Foe.Alive() {
@@ -176,15 +176,15 @@ func (r *Reflection) Pass(b *Bout) bool {
 	case HornHat:
 		call := b.Foe.Chains[callMove].Next()
 		// A call that is due while it is dazed waits for that to end.
-		if r.Clock += b.Dt; r.Clock >= hornEvery && b.Foe.Interrupted == 0 {
+		if r.Clock += b.Dt; r.Clock >= HornEvery && b.Foe.Interrupted == 0 {
 			e := b.Foe
 			r.Clock = 0
 			e.charging, e.plan, e.begun, e.Parried = callMove, 0, false, false
 			e.Bar.start(call, e.takes(call.Time))
 		}
-		r.Raised = r.Clock >= hornEvery-hornShows || b.Loads() == call
+		r.Raised = r.Clock >= HornEvery-hornShows || b.Loads() == call
 	case BobbleHat:
-		if r.Clock += b.Dt; r.Clock >= bobbleEvery {
+		if r.Clock += b.Dt; r.Clock >= BobbleEvery {
 			r.Clock, r.Ready = 0, true
 		}
 	}
@@ -312,7 +312,7 @@ func (l *Latch) Feel(b *Bout, m Blow) {
 	if l.Part == 1 {
 		return
 	}
-	if l.Loud++; l.Loud >= slideNeeds {
+	if l.Loud++; l.Loud >= SlideNeeds {
 		l.slide(b)
 	}
 }

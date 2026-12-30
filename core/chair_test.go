@@ -78,7 +78,7 @@ func TestTheEraserWipes(t *testing.T) {
 	wipes := func(damage int) int {
 		e.Feel(b, Blow{Damage: damage, Move: &Move{}})
 		r.Enemy.HP, e.Clock = 100, 0
-		b.Dt = wipesEvery - wipesShows - frame
+		b.Dt = WipesEvery - WipesShows - frame
 		e.Pass(b)
 		if e.Lowers {
 			t.Error("the plow is down too early")
@@ -87,7 +87,7 @@ func TestTheEraserWipes(t *testing.T) {
 		if e.Pass(b); !e.Lowers {
 			t.Error("nobody sees it coming")
 		}
-		b.Dt = wipesShows
+		b.Dt = WipesShows
 		e.Pass(b)
 		return r.Enemy.HP - 100
 	}
@@ -103,7 +103,7 @@ func TestTheEraserWipes(t *testing.T) {
 		t.Error("it brakes too early")
 	}
 	tracks.Here = TracksSlow
-	r.Enemy.HP, e.Clock = 100, wipesEvery
+	r.Enemy.HP, e.Clock = 100, WipesEvery
 	e.Feel(b, Blow{Damage: 20, Move: &Move{}})
 	if e.Pass(b); !e.Braked || e.Lowers || r.Enemy.HP != 100 || e.Edges().FoeSpeed != -eraserSlow {
 		t.Errorf("%+v with %d HP", e, r.Enemy.HP)
@@ -153,7 +153,7 @@ func TestTheHornAndTheBobble(t *testing.T) {
 	r.Enemy.HP = 200
 	b.Dt = frame
 	x.Pass(b)
-	b.Dt = hornEvery - hornShows
+	b.Dt = HornEvery - hornShows
 	if x.Pass(b); !x.Raised || r.Enemy.Bar.Move != nil {
 		t.Fatal("it does not raise the horn a second before")
 	}
@@ -163,7 +163,7 @@ func TestTheHornAndTheBobble(t *testing.T) {
 	}
 	r.Enemy.HP, r.Enemy.Bar.Move = 100, nil
 	x.Feel(b, Blow{Move: &Move{}})
-	b.Dt = bobbleEvery
+	b.Dt = BobbleEvery
 	if x.Pass(b); !x.Ready {
 		t.Fatal("the bobble is not ready")
 	}

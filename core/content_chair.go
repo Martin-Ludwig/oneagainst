@@ -9,20 +9,20 @@ const (
 	trackWithin = time.Second // after a move of the foe
 	TracksSlow  = 5           // tracks on the Eraser until it slows down
 	eraserSlow  = 25          // percent
-	wipesEvery  = 8 * time.Second
-	wipesShows  = time.Second
+	WipesEvery  = 8 * time.Second
+	WipesShows  = time.Second
 	wipesMost   = 15 // HP, and never more than half of the last hit
 
 	greenFaster = 25 // percent, the first hat
 	greenSofter = 20 // percent
-	hornEvery   = 6 * time.Second
+	HornEvery   = 6 * time.Second
 	bobbleSoft  = 50 // percent
-	bobbleEvery = 6 * time.Second
+	BobbleEvery = 6 * time.Second
 
 	locksEvery  = 10 * time.Second // the Colonel
 	LocksFor    = 6 * time.Second
 	lockShorter = 2 * time.Second // for every costly hit
-	slideNeeds  = 2               // costly hits below two thirds
+	SlideNeeds  = 2               // costly hits below two thirds
 	slideHits   = 25
 	slideStops  = 1500 * time.Millisecond
 	lastFaster  = 12 // percent, below a third
@@ -155,7 +155,7 @@ var chairFinale = Area{
 		{bossKey, beatNamed("Colonel Latch")},
 		{"noheal", winWithHeals(1)},
 		{"perfects", perfectsInARow(6)},
-		{"time", winWithin(45 * time.Second)},
+		{"time", winWithin(31 * time.Second)},
 	},
 }
 
