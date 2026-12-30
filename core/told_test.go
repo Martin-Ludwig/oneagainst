@@ -167,3 +167,9 @@ func TestTheBasicAttackAloneMovesNothingInThePlan(t *testing.T) {
 		t.Errorf("%+v, then %+v", was, *x)
 	}
 }
+
+func TestTheUncleInThePlanDoesNotGetAway(t *testing.T) {
+	if toldFinale.Won != TextVictory {
+		t.Errorf("the result says %q", toldFinale.Won)
+	}
+}
