@@ -33,7 +33,7 @@ var (
 )
 
 var piggyAreas = []Area{
-	{Set: setByID("nursery"), Opening: piggyHalt, After: "appraisal", Rank: 45,
+	{Set: setByID("nursery"), Also: []func() Trick{newKnot}, Opening: piggyHalt, After: "appraisal", Rank: 45,
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Under the Bed", "On the Bed"}, Line: "Tin Soldier: Under the bed, please. On the bed there's a war."},
 		Supplies: 9, Stages: 10, Gold: 55, Guests: []EnemyKind{nurseryHopper, nurseryCuckoo}, Words: []string{
 			"Clink: So you've come at last. I've been standing here with all your savings for twenty years.",
