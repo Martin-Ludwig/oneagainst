@@ -18,7 +18,7 @@ def BOSSES():
 def FIGURES():
     """The small thief who holds the door, and what lies on the way: boardbits.py."""
     import boardbits, nearly
-    return [('nearly', nearly.frames(), nearly.draw, nearly.OX, nearly.OY, nearly.H)] + [(n, F, f, ox, oy, h) for n, f, F, w, h, ox, oy in boardbits.ALL]
+    return [('nearly', nearly.frames(), nearly.draw, nearly.OX, nearly.OY, nearly.H)] + [(n, F, f, ox, oy, h) for n, f, F, w, h, ox, oy in boardbits.ALL if n != 'mouldseat']
 
 
 def ICONS():
@@ -42,13 +42,13 @@ def MAPS():
 def PLANETS(): return dict(backstage=lambda: ball(1))
 
 
-def ball(step=1, lit=False):
+def ball(step=1):
     """A ball of boards, as if somebody had only built its back. step: as in map_backstage.paint."""
     import map_backstage as m
     from chart import Ball, rgb
     s = Ball(40, 500); s.free = True; s.paint(s.on, ('6c4c3c', '8c6444', 'ac8250', 'd0a468')); s.a[s.on & (np.abs((s.x * 7) % 1 - .5) > .44), :3] = rgb('4c3028') / 255; d = s.on & (s.y < -.06 + .05 * np.sin(s.x * 5)); s.paint(d, ('342446', '48305e', '5c407a', '745494')); s.a[d & (np.abs((s.x * 4) % 1 - .5) > .40), :3] = rgb('2c1c3c') / 255; e = s.on & (np.abs(s.y + .06 - .05 * np.sin(s.x * 5)) < .04); s.a[e, :3] = rgb('e0b050') / 255
     w = s.on & (np.abs(s.x) < .34) & (s.y > -.66) & (s.y < -.24); s.a[s.on & (np.abs(s.x) < .39) & (s.y > -.71) & (s.y < -.19), :3] = rgb('1c1428') / 255; s.a[w, :3] = rgb('98d4f4') / 255; s.a[w & (s.y < -.52 + .04 * np.sin(s.x * 9)), :3] = rgb('9cd870') / 255
-    s.light(.6); s.put(m, m.mill, -.44, .44, .46); s.put(m, m.hills, .36, .50, .46); return s.finish('ffd890')
+    s.light(.6); s.put(m, m.mill, -.44, .44, .46); s.put(m, m.hills, .36, .50, .46); [s.put(m, f, x, y, k) for i, f, x, y, k in ((2, 'foundry', .66, .02, .40), (3, 'harbour', .04, .14, .36), (4, 'tables', -.62, .02, .38)) if step >= i for f in [getattr(m, f)]]; return s.finish('ffd890')
 
 
 def LIDS():
