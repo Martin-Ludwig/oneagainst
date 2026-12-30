@@ -73,7 +73,7 @@ func (p *Profile) interrupted() []Scene {
 			scenes = append(scenes, w.Ending)
 		}
 	}
-	return scenes
+	return append(scenes, p.runVisits()...)
 }
 
 // afterwards are the scenes that a run leads to, whatever its area was: the first one of

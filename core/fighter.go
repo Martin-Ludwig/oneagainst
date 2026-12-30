@@ -33,6 +33,7 @@ type Fighter struct {
 
 	Duo           bool  // the hero fights with a partner, see Hers
 	second        bool  // the partner goes on with the basic attack, see Hers
+	Duet          *Duet // both act at once, nil most of the time
 	Inside        Hero  // who is not at the ring for now: the other one goes on, and hits from in there pass a shield
 	open          bool  // a hit that no shield holds lands right now
 	Watched       bool  // she stands by and does nothing, because this is a case
@@ -107,6 +108,7 @@ type Fighter struct {
 	blows     []Blow        // that landed and that the tricks have not heard of
 	Manners   *Manners      // nil if it does not let anybody go first
 	given     bool          // the move that lands is perfect without anybody's doing, see Chain.Sure
+	lent      bool          // the move that lands next is borrowed, see borrow.go
 	begun     bool          // the running move was in the bar before she saw through the last boss there
 }
 
@@ -174,6 +176,8 @@ func (f *Fighter) Hers(m *Move) bool {
 	switch {
 	case !f.Duo || m == nil:
 		return false
+	case m.Skill == f.Chains[0].Skill && f.Duet != nil:
+		return f.second
 	case m.Skill == f.Chains[0].Skill:
 		return (f.second || f.Inside == Tau) && f.Inside != Riva && !f.PartnerSleeps
 	}
@@ -182,6 +186,9 @@ func (f *Fighter) Hers(m *Move) bool {
 
 // takeTurns decides who goes on after m of skill i has landed.
 func (f *Fighter) takeTurns(i int, m *Move) {
+	if f.Duet != nil { // each has a bar
+		return
+	}
 	f.second = f.Hers(m)
 	if i == 0 && m.Stage == len(m.Skill.Stages)-1 {
 		f.second = !f.second
@@ -203,15 +210,15 @@ func (f *Fighter) Current() *Chain {
 
 // Charging reports whether the next move of skill i is in the bar.
 func (f *Fighter) Charging(i int) bool {
-	return f.Bar.Move != nil && i == f.charging
+	return f.Bar.Move != nil && i == f.charging || f.Duet.charges(i)
 }
 
 // Strikes reports whether the basic attack goes on by itself and is in the bar.
-func (f *Fighter) Strikes() bool { return f.Tireless && f.Charging(0) }
+func (f *Fighter) Strikes() bool { return f.Tireless && f.Bar.Move != nil && f.charging == 0 }
 
 // Basic is how far the basic attack is, from 0 to 1, also while a skill holds it up.
 func (f *Fighter) Basic() float32 {
-	if f.Charging(0) {
+	if f.Bar.Move != nil && f.charging == 0 {
 		return f.Bar.Progress()
 	}
 	return min(float32(f.held)/float32(f.takes(f.Chains[0].Next().Time)), 1)
@@ -220,6 +227,14 @@ func (f *Fighter) Basic() float32 {
 // goOn puts the basic attack into a bar that rests, where it was before a skill took its
 // place.
 func (f *Fighter) goOn(foe *Fighter) {
+	if f.Duet != nil {
+		f.goOnBoth(foe)
+		return
+	}
+	f.goOnAlone(foe)
+}
+
+func (f *Fighter) goOnAlone(foe *Fighter) {
 	if !f.Tireless || f.Polite || f.Bar.Move != nil || !foe.Alive() {
 		return
 	}
@@ -232,7 +247,8 @@ func (f *Fighter) goOn(foe *Fighter) {
 // finishes reports whether pressing skill i now finishes the running move early. For the
 // hero every skill does, even one that is not ready: so there is always a way to parry.
 func (f *Fighter) finishes(i int) bool {
-	return f.Bar.InZone() && (f.Tireless || !f.atOnce(i))
+	bar, _ := f.barOf(i)
+	return bar.InZone() && (f.Tireless || !f.atOnce(i))
 }
 
 // LoadsBig reports whether a big move is in the bar.
@@ -255,7 +271,7 @@ func (f *Fighter) Answers(i int, foe *Fighter) bool {
 	if f.Chains[i].Called && big.Sells() {
 		return true
 	}
-	if f.takes(m.Time) >= foe.Bar.Time-foe.Bar.Charged { // too late
+	if f.lasts(i, m) >= foe.Bar.Time-foe.Bar.Charged { // too late
 		return false
 	}
 	return (m.Interrupts() || f.linked(m, foe) && m.Link.interrupts()) && !foe.firm() ||
@@ -265,7 +281,7 @@ func (f *Fighter) Answers(i int, foe *Fighter) bool {
 
 // CanPress reports whether skill i can be used now.
 func (f *Fighter) CanPress(i int) bool {
-	if f.PartnerSleeps && Pieces[i].Hers || f.Tireless && i == 0 {
+	if f.PartnerSleeps && Pieces[i].Hers || f.Tireless && i == 0 || f.owes() {
 		return false
 	}
 	energy, chain := f.Ahead(i)
@@ -283,10 +299,11 @@ func (f *Fighter) InVain(i int, foe *Fighter) bool {
 // pressed now. If that would finish the running move early, the move counts
 // already.
 func (f *Fighter) Ahead(i int) (energy int, chain Chain) {
-	energy, chain = f.Energy, f.Chains[i]
+	energy, chain = f.Energy-f.promised(i), f.Chains[i]
 	if f.finishes(i) {
-		energy = addEnergy(energy, f.Price(f.Bar.Move))
-		if i == f.charging {
+		bar, charging := f.barOf(i)
+		energy = addEnergy(energy, f.Price(bar.Move))
+		if i == charging {
 			chain.step()
 		}
 	}
@@ -299,7 +316,8 @@ func (f *Fighter) Ahead(i int) (energy int, chain Chain) {
 func (f *Fighter) Follows(i int, foe *Fighter) *Move {
 	from := f.Waiting
 	if f.finishes(i) {
-		switch m := f.Bar.Move; {
+		bar, _ := f.barOf(i)
+		switch m := bar.Move; {
 		case f.leaves(m):
 			from = m
 		case m.Pours > 0 && from != nil && from.Skill == m.Skill: // it still waits from the last time
@@ -341,8 +359,14 @@ func (f *Fighter) press(i int, foe *Fighter) {
 		return
 	}
 	f.Polite = false
+	both := f.Duet != nil
+	if both {
+		f.bring(Pieces[i].Hers)
+		defer f.settle()
+	}
 	if f.Tireless && f.finishes(i) {
 		f.finish(foe)
+		f.part()
 		if !foe.Alive() || !f.CanPress(i) || f.InVain(i, foe) { // it was only pressed to finish early
 			return
 		}
@@ -355,7 +379,12 @@ func (f *Fighter) press(i int, foe *Fighter) {
 		f.keep(i, foe)
 	}
 	if f.atOnce(i) {
+		f.borrow(i, f.Chains[i].Next(), false)
 		f.land(i, foe, false)
+		return
+	}
+	if both && f.Duet == nil && f.loadsSkill() { // it is over, and what the other one loads still lands
+		f.Chains[i].Refused = refusedShown
 		return
 	}
 	if f.Strikes() {
@@ -372,6 +401,7 @@ func (f *Fighter) press(i int, foe *Fighter) {
 	if m.Time == 0 {
 		f.Bar.Time = instantCharge
 	}
+	f.borrow(i, m, true)
 }
 
 // strikeAfter is how old a move has to be until pressing the clock counts as a try: a double
@@ -386,10 +416,18 @@ func (f *Fighter) strike(foe *Fighter) {
 		f.Polite = false
 		return
 	}
+	if f.Duet != nil {
+		if f.backIsNext() {
+			f.swap()
+		}
+		defer f.settle()
+	}
 	switch b := &f.Bar; {
 	case !foe.Alive() || foe.Parted:
 	case b.InZone() && !b.Missed:
 		f.finish(foe)
+		f.part()
+	case f.Duet != nil && f.Last.Early && f.Last.Age < strikeAfter: // the second tap meets the other bar
 	case b.Move == nil || b.Charged >= strikeAfter:
 		b.Missed = true
 		f.Chains[0].Refused = refusedShown
@@ -412,6 +450,9 @@ func (f *Fighter) forget() {
 // interrupted throws away the running move because the foe broke it. It
 // returns false if there was none or the last time is not long ago.
 func (f *Fighter) interrupted() bool {
+	if f.Duet != nil && f.Bar.Move == nil {
+		f.swap()
+	}
 	if f.Bar.Move == nil || f.firm() {
 		return false
 	}
@@ -504,6 +545,8 @@ func (f *Fighter) begin(foe *Fighter) {
 // and cooldowns do.
 func (f *Fighter) rest() {
 	f.Bar.Move, f.Bar.Charged, f.held = nil, 0, 0
+	f.Duet.rest()
+	f.part()
 	for i := range f.Chains {
 		c := &f.Chains[i]
 		c.Stage, c.left, c.On, c.Free, c.Sure, c.Extra = 0, 0, false, false, false, 0
@@ -519,12 +562,16 @@ func (f *Fighter) advance(dt time.Duration, foe *Fighter) {
 	f.steady = max(f.steady-dt, 0)
 	f.Swift = max(f.Swift-dt, 0)
 	f.Bar.Bonus = f.Gate + f.modifier(statGate, foe)
-	speed := f.speed(f.Bar.Move)
+	speed, other := f.speed(f.Bar.Move), time.Duration(0)
+	if d := f.Duet; d != nil {
+		d.back.bar.Bonus = f.Bar.Bonus
+		other = f.speed(d.back.bar.Move)
+	}
 	if f.Drift > 0 {
-		f.Drift, speed = max(f.Drift-dt, 0), 0
+		f.Drift, speed, other = max(f.Drift-dt, 0), 0, 0
 	}
 	if f.Halt > 0 {
-		f.Halt, speed = max(f.Halt-dt, 0), 0
+		f.Halt, speed, other = max(f.Halt-dt, 0), 0, 0
 	}
 	f.suffer(dt, foe)
 	if !f.Alive() || !foe.Alive() {
@@ -546,7 +593,15 @@ func (f *Fighter) advance(dt time.Duration, foe *Fighter) {
 	if !foe.Alive() {
 		return
 	}
-	if m := f.Bar.advance(dt * speed / 100); m != nil {
+	f.load(dt*speed/100, foe)
+	if f.Duet != nil {
+		f.loadBoth(dt, dt*other/100, foe)
+	}
+}
+
+// load fills the bar, and a move that is through lands.
+func (f *Fighter) load(d time.Duration, foe *Fighter) {
+	if m := f.Bar.advance(d); m != nil {
 		f.given = f.Chains[f.charging].Sure
 		f.land(f.charging, foe, f.given)
 		f.given = false

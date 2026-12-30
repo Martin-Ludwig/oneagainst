@@ -41,6 +41,7 @@ const (
 	KeyR
 	KeyA      // only in a fight
 	KeySelect // the same
+	KeyUp     // and the same: the d-pad, for At Once
 )
 
 // Point is a position on the screen.

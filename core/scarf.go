@@ -6,7 +6,7 @@ package core
 type Overtime struct {
 	noTrick
 	Shovel  Turns // the clock to the next shovel
-	Shovels int   // of shovelsMost, they stay up while the whistle blows
+	Shovels int   // of ShovelsMost, they stay up while the whistle blows
 	Still   Pause // the whistle blows: she stands still
 }
 
@@ -25,10 +25,10 @@ func (o *Overtime) Pass(b *Bout) (idle bool) {
 	}
 	o.Shovels++
 	b.Say(textOneMoreThing)
-	if o.Shovels < shovelsMost {
+	if o.Shovels < ShovelsMost {
 		return false
 	}
-	o.Still = Pause(whistleStops)
+	o.Still = Pause(WhistleStops)
 	b.Empty()
 	b.Say(textEndOfTheShift)
 	b.Count(whistleKey)

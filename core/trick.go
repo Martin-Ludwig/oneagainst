@@ -90,6 +90,7 @@ type Blow struct {
 	Parried bool // a move of the foe of which little was left because of a perfect finish
 	Hers    bool // Riva has made it
 	Theirs  bool // the foe has made it
+	Lent    bool // it landed at once because time was borrowed, see borrow.go
 }
 
 // Costly reports whether it cost energy.
@@ -212,7 +213,7 @@ func (b *Bout) Keep(percent int) { b.Foe.floor = b.Foe.MaxHP * percent / 100 }
 
 // EveryTrick is one of each, for a look at all of them.
 func EveryTrick() (all []Trick) {
-	all = append(all, newPinch(), newPocket(&smalls[0]))
+	all = append(all, newPinch(), newPocket(&smalls[0]), newAtOnce(&Profile{}))
 	for _, a := range Places() {
 		for _, make := range append([]func() Trick{a.Trick, a.Boss.trick}, a.Also...) {
 			if make != nil {

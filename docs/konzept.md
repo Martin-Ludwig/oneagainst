@@ -566,6 +566,7 @@ Ein Akt liegt in einer Datei und meldet sich an einer Stelle an. Der Ablauf und 
 - **Aussehen** (`act.go`): `actLook` für Orte und Figuren, `show` für das, was eine Regel zeigt. `TestEveryTrickHasADisplay` meldet fehlende.
 - **Karten** ändern sich in Schritten (`actLook.steps`): Gebiete der Welt selbst zählen bis zu ihrem Ende, dann gilt `_1`, und spätere Akte dürfen darauf noch etwas ändern.
 - **Der Knoten** (`core/knot.go`, `knot.go`) ist eine Regel, die ab dem vierundzwanzigsten Akt in mehreren Akten gilt. Sie kommt über `Area.Also` an jedes Gebiet.
+- **At Once** (`core/atonce.go`) gilt nach der Szene `at_once` in jedem Kampf, vorher zeigt nichts darauf. Jeder Wechsel zwischen einem gedrückten Skill von Tau und einem von Riva gibt einen Funken, zwölf machen den Knopf über der Uhr bereit (Steuerkreuz nach oben). Dann haben beide 30 Sekunden Kampfzeit lang einen eigenen Balken, HP, Energie und Zustände bleiben gemeinsam. Energie, die der eine schon verplant hat, kann der andere nicht ausgeben. Rivas Grundangriff trifft so lange mit halber Kraft, damit alte Bosse nicht zu schnell fallen. Die Uhr gehört dem, der als Nächster trifft. Was am Ende noch lädt, landet. Außerdem beginnt jeder Kampf mit 1 Energie mehr.
 - **Bilder** (`art/acts.py`): Jede Datei `art/act_<name>.py` wird von allen Skripten gefunden.
 - **Alles ansehen** (`core/probe.go`, `probe_js.go`, nur mit `PROBE=1 web/build.sh`): stellt jeden Kampf, jede Szene und jede Karte eines Akts nach, ohne dorthin zu spielen.
 - **Schlüssel** (`core/testdata/keys.txt`): alles, was ein Spielstand kennt. Ein Schlüssel, der dort steht, darf nie verschwinden.
@@ -573,6 +574,8 @@ Ein Akt liegt in einer Datei und meldet sich an einer Stelle an. Der Ablauf und 
 ## Umgießen
 
 Ab dem zwanzigsten Akt gibt es an der Ausrüstung den Knopf „Mould“: Was ein Skill für den nächsten hinterlässt (`Follow`), geht in einen anderen Skill, der Energie kostet und keine Wirkung für den ganzen Kampf hat. Es gibt eine Form, Umgießen ist kostenlos und jederzeit rückgängig. Die Quelle muss gefunden sein, aber nicht getragen werden, und hinterlässt solange nichts. Der Effekt kommt höchstens so oft, wie die Abklingzeit der Quelle erlaubt, mindestens alle 6 s der Daten, sonst wäre ein Skill ohne Abklingzeit das beste Ziel für alles. Gemessen behalten die besten umgegossenen Loadouts 87 HP, die besten ohne 83. Gespeichert werden zwei Schlüssel (`Profile.Mould`), Loadouts ändern die Form nicht. Code: `core/mould.go`, `mould.go`.
+
+**The Back Door (ab dem ersten Gebiet des fünfzigsten Akts, für immer):** Ein fertiges Gebiet kann man von hinten betreten. Der Boss kommt zuerst, dann die übrigen Gegner rückwärts, und nach jedem Kampf verlieren die Helden eine Stufe statt eine zu gewinnen. Man fängt also stark an und muss mit wenig auskommen, das spielt sich anders, ohne dass eine Zahl der Gegner steigt. Gemessen sind alle Gebiete von hinten etwa so fair wie von vorn (36 bis 40 von 40). Am Ende steht manchmal ein Standbild, das zeigt, wie die Kulisse von hinten aussieht (`behinds`). Was davon abhängt, wie weit ein Lauf ist, fragt `Run.Depth`, nie `Run.Stage`. Code: `core/backdoor.go`.
 
 ## Skillverbesserungen
 
