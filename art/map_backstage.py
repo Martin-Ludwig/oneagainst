@@ -83,7 +83,14 @@ def chainrow():
     c = canvas(48, 36, 12); [c.hull((x, y, z), slab(6, 5, 5, .4), 'b lat') or c.tube([(x - 4 + 1.6 * i, y + 1.2 * np.sin(i * 1.9), z + 5.4) for i in range(6)], [.8], 'b glas') for x, y, z in ((-12, 5, -3), (1, 5, -3), (-6, 15.4, -3))]; c.hull((12, 4, 4), drum(4, 2.8, 16, 4), 'b iron'); c.hull((12, 8, 4), drum(.4, 3.4, 16), 'b glas'); c.tube([(12 + 4 * np.cos(a), 8 + 5 * np.sin(a), 4) for a in np.linspace(0, 3.14, 9)], [.6], 'b iron'); return cut(c)
 
 
-LATER = {2: dict(oven=ovenback, shifts=foundry), 3: dict(fullharbour=harbour, frontseats=seats, bucketchain=chainrow)}                                                                     # step: {place: painter}, filled below by the acts that come after
+def tables():
+    """A long table with its cloth, legs and shoes below it, a candle and a cake on it."""
+    c = canvas(66, 50, 12); c.hull((0, 21, 0), slab(23, 1.2, 8, .4), 'b white'); c.hull((0, 18, 7.4), slab(23, 2.6, .8, .3), 'b white'); [c.blob((x, 15.4, 8), (2, 1.8, 1), 'b white') for x in range(-20, 21, 5)]
+    for i, x in enumerate((-19, -11, -3, 5, 13, 20)): [c.tube([(x + d, 3, 2), (x + d, 16, 2)], [1.1], 'b wood' if i % 2 else 'b iron') for d in (-1.6, 1.6)]; [c.hull((x + d - .8, 1.6, 3.4), slab(2, 1.6, 2.6, .8), ('b plum', 'b gold', 'b teal')[i % 3]) for d in (-1.8, 1.8)]
+    c.hull((-6, 26, 0), drum(3.6, 3.4, 18), 'b sun'); c.hull((-6, 30, 0), drum(.6, 3.8, 18), 'b white'); c.tube([(-6, 30, 0), (-6, 36, 0)], [1.5, .4], 'b lamp'); c.hull((8, 24, 0), slab(5, 2.2, 4, .8), 'b red'); c.hull((8, 26.6, 0), slab(5, .8, 4, .6), 'b white'); return cut(c)
+
+
+LATER = {2: dict(oven=ovenback, shifts=foundry), 3: dict(fullharbour=harbour, frontseats=seats, bucketchain=chainrow), 4: dict(underneath=tables)}                                                                     # step: {place: painter}, filled below by the acts that come after
 AXLE = (150, 142)                                                              # behind the large cog of the mill
 FINDS = {}
 

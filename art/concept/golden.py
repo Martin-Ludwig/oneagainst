@@ -307,8 +307,16 @@ def small52(): small([('fullharbour', 'The Full Harbour'), ('frontseats', 'The F
 def icons52(): SKILLS.clear(); sets('52', ('fullharbour', 'frontseats'), 'skills', [('fullharbour_plank', 'Wet Plank'), ('fullharbour_spray', 'Sea Spray'), ('fullharbour_wave', 'High Tide'), ('fullharbour_net', 'Fishing Net'), ('fullharbour_raincape', 'Oilskin'), ('frontseats_bread', 'Stale Bread'), ('frontseats_cushion', 'Seat Cushion'), ('frontseats_bucket', 'Full Bucket'), ('frontseats_program', 'Front Row'), ('frontseats_ices', 'Lemon Ice')])
 def map52(): map42('backstage', (3,), ('backstage_3',), 'act_plank')
 
+def foes53(): rows42((('Dropped Fork', 'droppedfork'), ('Table Leg', 'tableleg')))
+def bosses53(): boss('The Hour Candle', 'hourcandle', [('two hours left', 'b2_idle', 0), ('ten minutes', 'b3_idle', 0), ('bends', 'bends', 2), ('enjoys it', 'enjoys', 0)]); bits('shoebits', [[('fifteenth pair', 'shoeseat', 'idle', 0), ('all evening', 'hours', 'idle', 0), ('nearly gone', 'hours', 'idle', 7)]], 'hopper')
+def places53(): q = both50(); F = fight29; sheet_of([F('underneath', of('droppedfork'), **q), F('underneath', of('tableleg'), **q), F('underneath', of('hourcandle'), **q)], 'orte')
+def small53(): small([('underneath', 'The Underneath')], [], [], 'kleines')
+def icons53(): SKILLS.clear(); sets('53', ('underneath',), 'skills', [('underneath_crumbs', 'Table Crumbs'), ('underneath_shoe', 'Lost Shoe'), ('underneath_feast', 'Whole Feast'), ('underneath_wax', 'Candle Wax'), ('underneath_cloth', 'Table Hem')])
+def map53(): map42('backstage', (4,), ('backstage_4',), 'act_shoes')
 
-ACTS = {'52': [foes52, bosses52, places52, small52, icons52, map52],
+
+ACTS = {'53': [foes53, bosses53, places53, small53, icons53, map53],
+        '52': [foes52, bosses52, places52, small52, icons52, map52],
         '51': [foes51, bosses51, places51, small51, icons51, map51],
     '50': [look50, foes50, bosses50, bits50, places50, small50, icons50, map50],
     '49': [foes49, bosses49, lamps49, places49, small49, icons49],
