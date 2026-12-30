@@ -167,6 +167,7 @@ area house
 area hush
 area huts
 area illusion
+area innercell
 area jokes
 area july
 area kitchen
@@ -183,6 +184,7 @@ area noses
 area nursery
 area office
 area oneroom
+area outerdoors
 area paint
 area parcel
 area pass
@@ -422,6 +424,11 @@ challenge illusion/counter
 challenge illusion/hit
 challenge illusion/interrupt
 challenge illusion/set
+challenge innercell/boss
+challenge innercell/drifted
+challenge innercell/locks
+challenge innercell/noheal
+challenge innercell/perfects
 challenge jokes/boss
 challenge jokes/moods
 challenge jokes/noheal
@@ -501,6 +508,11 @@ challenge oneroom/goodbye
 challenge oneroom/noheal
 challenge oneroom/noise
 challenge oneroom/perfects
+challenge outerdoors/boss
+challenge outerdoors/cells
+challenge outerdoors/drifted
+challenge outerdoors/noheal
+challenge outerdoors/perfects
 challenge paint/boss
 challenge paint/flag
 challenge paint/perfects
@@ -732,6 +744,8 @@ find tea_bag
 find third_hut
 find tiny_sail
 find torch
+find ts_first_lock
+find visitors_book
 find voice
 find wallpaper
 find window_seat
@@ -768,6 +782,7 @@ gem hedge
 gem house
 gem huts
 gem illusion
+gem innercell
 gem jokes
 gem july
 gem kitchen
@@ -783,6 +798,7 @@ gem noses
 gem nursery
 gem office
 gem oneroom
+gem outerdoors
 gem paint
 gem parcel
 gem pass
@@ -837,6 +853,7 @@ quest lost_yawn
 quest make_a_path
 quest make_noise
 quest may_they_dance
+quest names_on_the_cells
 quest nets
 quest nose
 quest numbers
@@ -874,10 +891,12 @@ quest wave_for_me
 quest wet_porch
 quest what_they_think
 quest win_the_hat
+quest without_falling
 quest wrong_door
 quest wrong_pieces
 scene 
 scene a_place_nobody_looks
+scene a_proper_breakout
 scene a_recipe
 scene about_thursday
 scene after_back_half
@@ -888,6 +907,7 @@ scene after_forty_years
 scene after_gold_edge
 scene after_key_in_the_sky
 scene after_lines
+scene after_new_job
 scene after_new_lamp
 scene after_no_prices
 scene after_open_window
@@ -904,6 +924,7 @@ scene after_window_seat
 scene after_you
 scene almost_done
 scene armbands
+scene back_for_lunch
 scene both_papers
 scene cakebridge_welcome
 scene casting_yard
@@ -959,6 +980,7 @@ scene second_gate
 scene second_hut_seen
 scene seventh_model
 scene she_opens_and_shuts
+scene she_signs_in
 scene ship_to_ship
 scene smooth
 scene somebody_knocks
@@ -1021,6 +1043,7 @@ set hedge
 set house
 set huts
 set illusion
+set innercell
 set jokes
 set july
 set kitchen
@@ -1036,6 +1059,7 @@ set noses
 set nursery
 set office
 set oneroom
+set outerdoors
 set paint
 set parcel
 set pass
@@ -1240,6 +1264,11 @@ skill illusion_glass
 skill illusion_mirage
 skill illusion_shard
 skill illusion_tea
+skill innercell_bolt
+skill innercell_breakout
+skill innercell_hairpin
+skill innercell_oil
+skill innercell_tea
 skill jokes_beard
 skill jokes_clap
 skill jokes_cushion
@@ -1317,6 +1346,10 @@ skill oneroom_goodbye
 skill oneroom_lid
 skill oneroom_piano
 skill oneroom_window
+skill outerdoors_bars
+skill outerdoors_chain
+skill outerdoors_knocker
+skill outerdoors_lunch
 skill paint_brush
 skill paint_knife
 skill paint_primer
@@ -1507,10 +1540,14 @@ spot evenfield/laws
 spot evenfield/plot
 spot evenfield/yours
 spot favours/cheapfloor
+spot favours/exit_sign
 spot favours/favourboat
 spot favours/gallery
+spot favours/innercell
 spot favours/lost_tags
 spot favours/noticewall
+spot favours/outerdoors
+spot favours/picnic_blanket
 spot favours/warm_chair
 spot green/basic
 spot green/bottle

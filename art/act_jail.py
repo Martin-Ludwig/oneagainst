@@ -48,3 +48,17 @@ def GEMS():
 
 
 SHINE = {'aventurine': .8, 'astrophyllite': .7}
+
+
+def LATER():
+    """Step 2 of the map of the favours: the meadow and the cube of doors."""
+    import map_favours
+    return dict(favours_2=('favours', lambda open_way: map_favours.paint(open_way, 2)))
+
+
+def STILLS():
+    """The stills of the act, under the keys of the game."""
+    from types import SimpleNamespace
+    import story_jail as S
+    paint = {n: getattr(S, f) for n, f in S.NAMES.items()}
+    return [SimpleNamespace(ALL=tuple(paint), NAMES={n: n for n in paint}, **paint)]
