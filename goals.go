@@ -24,6 +24,34 @@ func (h *hud) tick(x, y float32, done bool) {
 	}
 }
 
+// goalText is where the words of a challenge begin.
+const goalText = 72
+
+func goalReward(a core.Area, g core.Goal) string { return "+" + strconv.Itoa(a.Pays(g)) }
+
+// goalTally is how far a goal has come that adds up over many trips, else nothing.
+func goalTally(g core.Goal, p *core.Profile) string {
+	if have, need := g.Progress(p); need > 0 {
+		return fmt.Sprintf("%d/%d", have, need)
+	}
+	return ""
+}
+
+// goalAside is the room that a challenge needs at the right for all but its words.
+func goalAside(a core.Area, g core.Goal, p *core.Profile, done bool) float32 {
+	switch {
+	case done:
+		return 0
+	case g.Waits(p):
+		return textWidth(core.TextLater, 2) + 12
+	}
+	beside := goalTally(g, p)
+	if g.Hard {
+		beside = core.TextHard
+	}
+	return textWidth(goalReward(a, g), 2) + 32 + textWidth(beside, 2) + 12
+}
+
 // briefing is the last stop before an area: its challenges, its scouts and what
 // it costs to enter.
 func (h *hud) briefing(g *core.Game, m *core.Menu, view *scene) {
@@ -53,13 +81,27 @@ func (h *hud) briefing(g *core.Game, m *core.Menu, view *scene) {
 		} else if c.Goal.Waits(p) {
 			color = locked
 		}
-		h.text(c.Goal.Text, 72, y+12, 3, 0, color)
-		if !done && c.Goal.Waits(p) { // for an effect to be learned first
+		z := float32(3)
+		if w, room := textWidth(c.Goal.Text, z), 612-goalAside(a, c.Goal, p, done)-goalText; w > room {
+			z *= room / w
+		}
+		h.text(c.Goal.Text, goalText, y+12+(3-z)*4, z, 0, color)
+		if done {
+			continue
+		}
+		if c.Goal.Waits(p) { // for an effect to be learned first
 			h.text(core.TextLater, 612, y+15, 2, 1, locked)
-		} else if !done {
-			reward := "+" + strconv.Itoa(a.Reward())
-			h.mark("coin", 612-textWidth(reward, 2)-16, y+32, 1, solid, gold)
-			h.text(reward, 612, y+15, 2, 1, ivory)
+			continue
+		}
+		reward := goalReward(a, c.Goal)
+		x := 612 - textWidth(reward, 2)
+		h.mark("coin", x-16, y+32, 1, solid, gold)
+		h.text(reward, 612, y+15, 2, 1, ivory)
+		x -= 32
+		if c.Goal.Hard {
+			h.text(core.TextHard, x, y+15, 2, 1, amber)
+		} else if tally := goalTally(c.Goal, p); tally != "" {
+			h.text(tally, x, y+15, 2, 1, ivory)
 		}
 	}
 

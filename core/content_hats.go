@@ -125,8 +125,8 @@ var hatsAreas = []Area{
 			{bossKey, beatBoss("The Rescuer")},
 			{"snow", counted(fellKey, 12, "Drop the snow on 12 foes")},
 			{"drifted", onlyRoad("Always take the Upper Path")},
-			{"perfects", perfectsInARow(9)},
-			{"healthy", winHealthy(70)},
+			{"perfects", perfectsInARow(5)},
+			{"healthy", hard(winHealthy(80))},
 		}},
 	{Set: setByID("cable"), Opening: hatsCableOpening, After: "slope", Trick: newSnow, Also: []func() Trick{newKnot},
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"First Cabin", "Tilted Cabin"}, Line: "Ticket Man: Both cabins go up. That one goes up sideways."},
@@ -142,9 +142,9 @@ var hatsAreas = []Area{
 		}, Challenges: []Challenge{
 			{bossKey, beatBoss("The Sentry")},
 			{"knot", counted(knotKey, 15, "Land 15 moves together")},
-			{"noheal", winWithHeals(3)},
-			{"perfects", perfectsInARow(9)},
-			{"time", winWithin(66 * time.Second)},
+			{"noheal", winWithHeals(4)},
+			{"perfects", perfectsInARow(5)},
+			{"time", hard(winWithin(70 * time.Second))},
 		}},
 	{Set: setByID("huts"), After: "cable", Trick: newSnow, Also: []func() Trick{newKnot},
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"His Tracks", "Deep Drift"}, Line: "Riva: His tracks go round the drift. We could go through it."},
@@ -158,8 +158,8 @@ var hatsAreas = []Area{
 			{bossKey, beatBoss("Big Letterbox")},
 			{"hidden", counted(dryKey, 10, "Win 10 fights without snow on your head")},
 			{"drifted", onlyRoad("Always take the Deep Drift")},
-			{"perfects", perfectsInARow(11)},
-			{"healthy", winHealthy(70)},
+			{"perfects", perfectsInARow(5)},
+			{"healthy", hard(winHealthy(80))},
 		}},
 }
 
@@ -181,9 +181,9 @@ var hatsFinale = Area{
 	},
 	Challenges: []Challenge{
 		{bossKey, beatNamed("Aunt Winter")},
-		{"noheal", winWithHeals(1)},
-		{"perfects", perfectsInARow(6)},
-		{"time", winWithin(42 * time.Second)},
+		{"noheal", winWithHeals(2)},
+		{"perfects", perfectsInARow(4)},
+		{"time", hard(winWithin(32 * time.Second))},
 	},
 }
 
@@ -276,8 +276,8 @@ var hatsSpots = []Spot{
 
 var hatsAchievements = []Achievement{
 	{Key: "foes", Name: "Snowed Under", Text: "Meet 250 foes on Hush Mountain", Need: 250, count: foesBeaten},
-	{Key: "perfects", Name: "Not a Sound", Text: "Finish 500 moves perfectly on Hush Mountain", Need: 500, count: perfectsDone},
-	{Key: "narrow", Name: "Cold Feet", Text: "Win a fight with 10 HP or less left", Need: 1, count: narrowWins},
+	{Key: "perfects", Name: "Not a Sound", Text: "Finish 300 moves perfectly on Hush Mountain", Need: 300, count: perfectsDone},
+	{Key: "narrow", Name: "Cold Feet", Text: "Have 10 HP or less left after beating a foe", Need: 1, count: narrowWins},
 	{Key: "master", Name: "Local Guide", Text: "Finish all challenges of one area", Need: 1, count: areasMastered},
 	{Key: "skills", Name: "Packed for Everything", Text: "Find every skill of this world", count: skillsFound},
 	{Key: "challenges", Name: "Summit", Text: "Finish every challenge of this world", count: challengesDone},

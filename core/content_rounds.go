@@ -108,9 +108,9 @@ var roundsAreas = []Area{
 		}, Challenges: []Challenge{
 			{"boss", beatBoss("Old Oven")},
 			{"cool", coolDown(3, "the Old Oven")},
-			{"perfects", perfectsInARow(8)},
-			{"healthy", winHealthy(70)},
-			{"time", winWithin(80 * time.Second)},
+			{"perfects", perfectsInARow(5)},
+			{"healthy", winHealthy(50)},
+			{"time", hard(winWithin(65 * time.Second))},
 		}},
 	{Set: setByID("crystal"), After: "thaw", Instead: "listen", Forks: Forks{Before: []int{2, 4, 8}, Names: [2]string{"Lit", "Dark"}, Line: "Emil: Something rustles like paper in the dark."},
 		Supplies: 9, Stages: 10, Gold: 31, Opening: echoArrival, Guests: []EnemyKind{
@@ -128,8 +128,8 @@ var roundsAreas = []Area{
 			{"boss", beatBoss("Echo")},
 			{"listen", listenAt("entrance", "water", "deep")},
 			{"unhurt", unhurtFight()},
-			{"noheal", winWithHeals(3)},
-			{"time", winWithin(85 * time.Second)},
+			{"noheal", winWithHeals(4)},
+			{"time", hard(winWithin(60 * time.Second))},
 		}},
 }
 
@@ -211,8 +211,8 @@ const textCalled = "Somebody once called something here"
 // roundsAchievements are the long goals there.
 var roundsAchievements = []Achievement{
 	{Key: "foes", Name: "Door to Door", Text: "Meet 250 foes on the rounds", Need: 250, count: foesBeaten},
-	{Key: "perfects", Name: "On the Minute", Text: "Finish 500 moves perfectly on the rounds", Need: 500, count: perfectsDone},
-	{Key: "narrow", Name: "Slightly Dented", Text: "Win a fight with 10 HP or less left", Need: 1, count: narrowWins},
+	{Key: "perfects", Name: "On the Minute", Text: "Finish 300 moves perfectly on the rounds", Need: 300, count: perfectsDone},
+	{Key: "narrow", Name: "Slightly Dented", Text: "Have 10 HP or less left after beating a foe", Need: 1, count: narrowWins},
 	{Key: "master", Name: "Regular Route", Text: "Finish all challenges of one area", Need: 1, count: areasMastered},
 	{Key: "skills", Name: "Nothing Left Behind", Text: "Find every skill of this world", count: skillsFound},
 	{Key: "challenges", Name: "Signed For", Text: "Finish every challenge of this world", count: challengesDone},

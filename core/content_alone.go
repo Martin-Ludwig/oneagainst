@@ -78,8 +78,8 @@ var aloneAreas = []Area{
 			{bossKey, beatBoss("The Concerned Goose")},
 			{"pots", counted(potsKey, 3, "Push 3 casseroles off the Goose's ring")},
 			{"drifted", onlyRoad("Always take the Soup Boats")},
-			{"perfects", perfectsInARow(9)},
-			{"noheal", winWithHeals(3)},
+			{"perfects", perfectsInARow(5)},
+			{"noheal", hard(winWithHeals(3))},
 		}},
 	{Set: setByID("oneroom"), Opening: aloneAtThePiano, Midway: Midway{After: 5, Scene: aloneRecipe}, After: "ringboats", Peaceful: []string{"metronome", "house_plant"}, Trick: newNoise, Also: []func() Trick{newKnot},
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"The Path", "The Bushes"}, Line: "Riva: The path's quiet. There's singing in the bushes."},
@@ -94,8 +94,8 @@ var aloneAreas = []Area{
 			{bossKey, beatNamed("Philippa")},
 			{"goodbye", counted(philippaKey, 1, "Leave Philippa in peace")},
 			{"noise", counted(noisyKey, 15, "Win 15 fights against noisy guests")},
-			{"perfects", perfectsInARow(9)},
-			{"noheal", winWithHeals(3)},
+			{"perfects", perfectsInARow(5)},
+			{"noheal", hard(winWithHeals(3))},
 		}},
 }
 

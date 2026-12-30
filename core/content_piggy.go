@@ -47,8 +47,8 @@ var piggyAreas = []Area{
 			{bossKey, beatNamed("Clink")},
 			{"empty", counted(coinsKey, 1, "Shake every coin out of Clink")},
 			{"drifted", onlyRoad("Always take the way on the bed")},
-			{"perfects", perfectsInARow(9)},
-			{"noheal", winWithHeals(4)},
+			{"perfects", perfectsInARow(5)},
+			{"noheal", hard(winWithHeals(3))},
 		}},
 }
 

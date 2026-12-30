@@ -113,9 +113,9 @@ var augustAreas = []Area{
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Sir Shovel")},
 		{"drifted", onlyDrifted()},
-		{"perfects", perfectsInARow(8)},
+		{"perfects", perfectsInARow(5)},
 		{"healthy", winHealthy(70)},
-		{"time", winWithin(80 * time.Second)},
+		{"time", hard(winWithin(65 * time.Second))},
 	}},
 	{Set: setByID("noses"), After: "doors", Quest: "nose", Forks: snowForks("Emil: That drift over there smells of lunch.", 2, 6, 9), Supplies: 9, Stages: 10, Gold: 30, Opening: nosesOpening, Guests: []EnemyKind{
 		kindOf("frost", "ice_fisher").strong(29), kindOf("frost", "snowhare").strong(30),
@@ -130,9 +130,9 @@ var augustAreas = []Area{
 		"The Nose Dealer: Do I look like I give things away? If you beat me, I'll tell you who to ask.",
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Nose Dealer")},
-		{"hungry", Goal{"Stop 2 bites of the Nose Dealer", func(r *Run) bool { return r.Hero.Deeds.Bites >= 2 }, noStatus}},
+		{"hungry", Goal{Text: "Stop a bite of the Nose Dealer", reached: func(r *Run) bool { return r.Hero.Deeds.Bites >= 1 }}},
 		{"unhurt", unhurtFight()},
-		{"noheal", winWithHeals(3)},
+		{"noheal", hard(winWithHeals(3))},
 		{"stops", stopBigMoves(3)},
 	}},
 	{Set: setByID("july"), After: "noses", Quest: "footprints", Forks: snowForks("Emil: Sorry, a parcel got lost in the deep snow.", 4, 6, 8), Supplies: 9, Stages: 10, Gold: 30, Opening: julyOpening, Guests: []EnemyKind{
@@ -150,10 +150,10 @@ var augustAreas = []Area{
 		"The Lifeguard: Since then I have thirteen rules, and nobody gets past the second.",
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Lifeguard")},
-		{"whistle", Goal{"Land 3 moves right after a whistle", func(r *Run) bool { return r.Hero.Deeds.Cued >= 3 }, noStatus}},
-		{"perfects", perfectsInARow(9)},
-		{"healthy", winHealthy(60)},
-		{"time", winWithin(85 * time.Second)},
+		{"whistle", Goal{Text: "Land 3 moves right after a whistle", reached: func(r *Run) bool { return r.Hero.Deeds.Cued >= 3 }}},
+		{"perfects", perfectsInARow(5)},
+		{"healthy", winHealthy(50)},
+		{"time", hard(winWithin(65 * time.Second))},
 	}},
 }
 
@@ -166,11 +166,11 @@ var firstOfAugust = Area{
 	After: "july", Quest: "towel", Stages: 1, Gold: 12, Duel: true, Lid: true,
 	Won: "The lid is shut", Lost: "Rest a little, I will sit on it.",
 	Challenges: []Challenge{
-		{bossKey, Goal{"Shut the lid", (*Run).won, noStatus}},
+		{bossKey, Goal{Text: "Shut the lid", reached: (*Run).won}},
 		{"scarf", winBeforeScarf()},
 		{"lid", shutWithin(8 * time.Second)},
 		{"noheal", winWithHeals(1)},
-		{"time", winWithin(35 * time.Second)},
+		{"time", hard(winWithin(20 * time.Second))},
 	},
 }
 
@@ -282,8 +282,8 @@ var augustSpots = []Spot{
 // augustAchievements are the long goals there.
 var augustAchievements = []Achievement{
 	{Key: "foes", Name: "Warm Welcome", Text: "Greet 250 foes in the snow", Need: 250, count: foesBeaten},
-	{Key: "perfects", Name: "Swept Clean", Text: "Finish 500 moves perfectly in Whitecap", Need: 500, count: perfectsDone},
-	{Key: "narrow", Name: "Thin Ice", Text: "Win a fight with 10 HP or less left", Need: 1, count: narrowWins},
+	{Key: "perfects", Name: "Swept Clean", Text: "Finish 300 moves perfectly in Whitecap", Need: 300, count: perfectsDone},
+	{Key: "narrow", Name: "Thin Ice", Text: "Have 10 HP or less left after beating a foe", Need: 1, count: narrowWins},
 	{Key: "master", Name: "Summer Guest", Text: "Finish all challenges of one area", Need: 1, count: areasMastered},
 	{Key: "skills", Name: "Every Pocket Full", Text: "Find every skill of this world", count: skillsFound},
 	{Key: "challenges", Name: "Nobody Melted", Text: "Finish every challenge of this world", count: challengesDone},

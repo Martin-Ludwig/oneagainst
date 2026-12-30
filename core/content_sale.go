@@ -88,8 +88,8 @@ var saleAreas = []Area{
 			{bossKey, beatBoss("The Real Uncle Carat")},
 			{"paid", counted(taggedKey, 15, "Hit with 15 tagged skills")},
 			{"drifted", onlyRoad("Always take page nine")},
-			{"perfects", perfectsInARow(9)},
-			{"noheal", winWithHeals(4)},
+			{"perfects", perfectsInARow(5)},
+			{"noheal", hard(winWithHeals(3))},
 		}},
 	{Set: setByID("counting"), Trick: newHat, Also: []func() Trick{newKnot}, Opening: salePenny, Hails: []string{"Abacus: You are going to lose by one. Or win by one. I am always out by one."}, After: "longreceipt",
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Left by One", "Right by One"}, Line: "Abacus: Left is safer by one. Or right is. By one."},
@@ -103,8 +103,8 @@ var saleAreas = []Area{
 			{bossKey, beatBoss("The Exact Change")},
 			{"hat", counted(hatKey, 25, "Win the hat 25 times")},
 			{"drifted", onlyRoad("Always take the way on the right")},
-			{"perfects", perfectsInARow(11)},
-			{"noheal", winWithHeals(4)},
+			{"perfects", perfectsInARow(5)},
+			{"noheal", hard(winWithHeals(3))},
 		}},
 }
 
@@ -124,8 +124,8 @@ var saleFinale = Area{
 	Challenges: []Challenge{
 		{bossKey, beatNamed("Grandmother Magpie")},
 		{"noheal", winWithHeals(1)},
-		{"perfects", perfectsInARow(6)},
-		{"time", winWithin(31 * time.Second)},
+		{"perfects", perfectsInARow(4)},
+		{"time", hard(winWithin(31 * time.Second))},
 	},
 }
 

@@ -95,8 +95,8 @@ var lastAreas = []Area{
 			{bossKey, beatBoss("The Dictionary")},
 			{"small", counted(smallKey, 5, "Win 5 fights without a corrected hit")},
 			{"drifted", onlyRoad("Always take the Windy Side")},
-			{"perfects", perfectsInARow(9)},
-			{"healthy", winHealthy(70)},
+			{"perfects", perfectsInARow(5)},
+			{"healthy", hard(winHealthy(80))},
 		}},
 	{Set: setByID("lecture"), After: "deck", Trick: newCorrection,
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Front Row", "Back Row"}, Line: "Pointer: Those who sit at the back get harder questions."},
@@ -114,9 +114,9 @@ var lastAreas = []Area{
 		}, Challenges: []Challenge{
 			{bossKey, beatBoss("The Pointer")},
 			{"glasses", counted(glassesKey, 3, "Knock off the Pointer's glasses 3 times")},
-			{"noheal", winWithHeals(3)},
-			{"perfects", perfectsInARow(9)},
-			{"time", winWithin(69 * time.Second)},
+			{"noheal", winWithHeals(5)},
+			{"perfects", perfectsInARow(5)},
+			{"time", hard(winWithin(70 * time.Second))},
 		}},
 }
 
@@ -140,9 +140,9 @@ var lastWord = Area{
 	},
 	Challenges: []Challenge{
 		{bossKey, beatBoss("Actually")},
-		{"noheal", winWithHeals(1)},
-		{"perfects", perfectsInARow(7)},
-		{"time", winWithin(26 * time.Second)},
+		{"noheal", winWithHeals(2)},
+		{"perfects", perfectsInARow(4)},
+		{"time", hard(winWithin(28 * time.Second))},
 	},
 }
 
@@ -212,8 +212,8 @@ var lastSpots = []Spot{
 // lastAchievements count for all three acts on this map.
 var lastAchievements = []Achievement{
 	{Key: "foes", Name: "Full Table", Text: "Meet 250 foes on the three ships", Need: 250, count: foesBeaten},
-	{Key: "perfects", Name: "Without Being Asked", Text: "Finish 500 moves perfectly on the three ships", Need: 500, count: perfectsDone},
-	{Key: "narrow", Name: "Barely Convinced", Text: "Win a fight with 10 HP or less left", Need: 1, count: narrowWins},
+	{Key: "perfects", Name: "Without Being Asked", Text: "Finish 300 moves perfectly on the three ships", Need: 300, count: perfectsDone},
+	{Key: "narrow", Name: "Barely Convinced", Text: "Have 10 HP or less left after beating a foe", Need: 1, count: narrowWins},
 	{Key: "master", Name: "A Fair Point", Text: "Finish all challenges of one area", Need: 1, count: areasMastered},
 	{Key: "skills", Name: "All Opinions", Text: "Find every skill of this world", count: skillsFound},
 	{Key: "challenges", Name: "Agreed, for Once", Text: "Finish every challenge of this world", count: challengesDone},

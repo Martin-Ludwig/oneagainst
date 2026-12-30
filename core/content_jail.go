@@ -81,8 +81,8 @@ var jailAreas = []Area{
 			{bossKey, beatNamed("Warden Wicket")},
 			{"cells", counted(bothKey, 1, "Finish a run with both cells full")},
 			{"drifted", onlyRoad("Always take the way through the better doors")},
-			{"perfects", perfectsInARow(9)},
-			{"noheal", winWithHeals(4)},
+			{"perfects", perfectsInARow(5)},
+			{"noheal", hard(winWithHeals(3))},
 		}},
 	{Set: setByID("innercell"), Trick: newCells, Also: []func() Trick{newKnot}, Hails: []string{"Master Key: I fit every door in here, and I don't belong to any of them."}, After: "outerdoors",
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Narrow Hall", "Wide Hall"}, Line: "Master Key: I'd take the narrow one. The wide one is guarded."},
@@ -97,8 +97,8 @@ var jailAreas = []Area{
 			{bossKey, beatNamed("Tumbler")},
 			{"locks", counted(brokenKey, 10, "Break 10 locks off Tumbler's ball")},
 			{"drifted", onlyRoad("Always take the Wide Hall")},
-			{"perfects", perfectsInARow(11)},
-			{"noheal", winWithHeals(4)},
+			{"perfects", perfectsInARow(5)},
+			{"noheal", hard(winWithHeals(3))},
 		}},
 }
 

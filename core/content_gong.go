@@ -53,8 +53,8 @@ var gongAreas = []Area{
 			{bossKey, beatBoss("The Gong")},
 			{"habit", counted(strongerKey, 3, "Land 3 stronger hits on the Gong")},
 			{"drifted", onlyRoad("Always take the Right Mat")},
-			{"perfects", perfectsInARow(9)},
-			{"noheal", winWithHeals(3)},
+			{"perfects", perfectsInARow(5)},
+			{"noheal", hard(winWithHeals(3))},
 		}},
 }
 
