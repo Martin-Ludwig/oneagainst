@@ -9,7 +9,7 @@ const (
 	candleBurns = 1  // percent of her HP for every move of hers
 	candleWarm  = 10 // percent harder, below two thirds
 	candleHot   = 20 // percent harder, below a third
-	candleLow   = 6 // percent that she may burn, for the challenge
+	candleLow   = 9  // percent that she may burn, for the challenge
 
 	lowKey = "candle_not_burnt"
 
