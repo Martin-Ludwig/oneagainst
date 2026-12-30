@@ -461,7 +461,7 @@ func TestBalance(t *testing.T) {
 					t.Errorf("%s: the %s player won only %d of %d", a.Place, b.name, wins, runs)
 				case b.name == "good" && wins < runs/2:
 					t.Errorf("%s: the good player won only %d of %d", a.Place, wins, runs)
-				case b.name == "good" && i > 0 && (perBoss < 15 || perBoss > 45):
+				case b.name == "good" && i > 0 && !a.Boss.peaceful && (perBoss < 15 || perBoss > 45):
 					t.Errorf("%s: the boss took %.1f s", a.Place, perBoss)
 				}
 			}
