@@ -7,7 +7,7 @@ import "time"
 
 const (
 	windowStays = 12 * time.Second // a window that a costly hit has lit
-	windowMore  = 10              // percent for each, both ways
+	windowMore  = 10               // percent for each, both ways
 	windowsMost = 3
 	windowStops = 2 * time.Second // both stand still while somebody turns over
 

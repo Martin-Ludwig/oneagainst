@@ -6,6 +6,8 @@ import "time"
 // everything at once. The rules are in twelve.go, the Jump is in jump.go and Borrowed time in borrow.go.
 
 const (
+	minuteTwiceKey = "minute_twice" // what one of three minutes is saved under, never rename it
+
 	holdEvery = 2 // costly hits, or one perfect one, until Eleven Fifty-Nine is held
 
 	pushEvery = 5 * time.Second // the Pile
@@ -72,7 +74,7 @@ var (
 )
 
 var twelveAreas = []Area{
-	{Set: setByID("lastminute"), Also: []func() Trick{newKnot}, Hails: []string{"Snooze: I'm nearly up. Give me five more minutes."}, After: "notmet", Rank: 67,
+	{Set: setByID("lastminute"), Trick: newCountdown, Also: []func() Trick{newKnot, newJump}, Hails: []string{"Snooze: I'm nearly up. Give me five more minutes."}, After: "notmet", Rank: 67,
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"The Wedding", "The Rain"}, Line: "Nearly: Left is somebody's wedding. On the right it only rains."},
 		Supplies: 9, Stages: 10, Gold: 86, Guests: []EnemyKind{lateThought, lateEgg, latePolisher}, Words: []string{
 			"Eleven Fifty-Nine: I am the last minute of Thursday. Please do not push, I am not going anywhere.",
@@ -88,7 +90,7 @@ var twelveAreas = []Area{
 			{"perfects", perfectsInARow(5)},
 			{"noheal", hard(winWithHeals(3))},
 		}},
-	{Set: setByID("timepile"), Also: []func() Trick{newKnot}, Hails: []string{"Leftover Minute: Do I belong to you? Or to you? Or to him?"}, After: "lastminute",
+	{Set: setByID("timepile"), Trick: newCountdown, Also: []func() Trick{newKnot, newBorrow}, Hails: []string{"Leftover Minute: Do I belong to you? Or to you? Or to him?"}, After: "lastminute",
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"On the Left", "On the Right"}, Line: "Leftover Minute: I'd go right. Or was that yesterday?"},
 		Supplies: 9, Stages: 10, Gold: 87, Guests: []EnemyKind{pileJar, pileSpring, pileCrate}, Words: []string{
 			"The Pile: Me first. No, me. I was here before any of you.",
@@ -235,13 +237,17 @@ var twelveVisits = []Scene{
 			"Tau: All those Thursdays, just the two of us. I'll miss them a bit.",
 			"Riva: There's one next week. I can wait for it again.",
 		}},
-		{Key: "twelve_one_minute_twice", Asks: "minute_twice", Choices: []string{"The landing", "The first breakfast", "The feast"}, Lines: []string{"Emil: If you could have one minute twice, which one would you take?"}},
+		{Key: "twelve_one_minute_twice", Asks: minuteTwiceKey, Choices: []string{"The landing", "The first breakfast", "The feast"}, Lines: []string{"Emil: If you could have one minute twice, which one would you take?"}},
 		{Key: "twelve_more_salt", Lines: []string{
 			"Emil: And would you do anything differently?",
 			"Tau: Only the soup on that first morning. It needed more salt.",
 			"Riva: I was just turning round to get it.",
 		}},
 		{Key: "twelve_logbook", Lines: []string{"It is Friday. Nobody is missing anything."}},
+	}},
+	{Key: "salt_on_the_left", After: "rushhour", Evening: true, Slides: []Slide{ // why it always stands there, see act1_salt
+		{Key: "twelve_old_kitchen", Button: "Push the salt to the left", Lines: []string{"Nearly: Tonight the mill door goes to your old kitchen. It's only this once, and nobody's in."}},
+		{Key: "twelve_salt_moved", Stands: 3 * time.Second},
 	}},
 }
 
@@ -322,9 +328,12 @@ var twelveAct = Act{
 	Rare:   []string{"lastminute_twelve", "timepile_luggage"},
 	Nights: twelveNights,
 	Bosses: map[string]Master{
-		"lastminute": {Moves: elevenfiftynineSkills},
-		"timepile":   {Moves: thepileSkills},
-		"rushhour":   {Moves: rushhourSkills},
+		"lastminute": {Moves: elevenfiftynineSkills, Trick: newElevenFiftyNine},
+		"timepile":   {Moves: thepileSkills, Trick: newThePile},
+		"rushhour":   {Moves: rushhourSkills, Trick: newOneMinute},
+	},
+	Souvenirs: []Souvenir{ // the minute that they would take twice
+		{"twice_landing", "friday", minuteTwiceKey, "the landing"}, {"twice_breakfast", "friday", minuteTwiceKey, "the first breakfast"}, {"twice_feast", "friday", minuteTwiceKey, "the feast"},
 	},
 	Finds:    twelveFinds,
 	Visits:   twelveVisits,

@@ -222,7 +222,7 @@ var nightAct = Act{
 	Bosses: map[string]Master{"corridor": {Moves: pillowSkills, Trick: newPillow}},
 	Finds:  nightFinds,
 
-	Souvenirs: []Souvenir{{"feather_glass", nightEnding.Key, ""}},
+	Souvenirs: []Souvenir{{"feather_glass", nightEnding.Key, "", ""}},
 	Voices:    []string{"Slipper"},
 	Evenings:  nightEvenings,
 	Mornings:  nightMornings,

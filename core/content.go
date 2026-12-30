@@ -2022,7 +2022,7 @@ var evenings = append([]lineOfDay{
 		"Tau: What's the rest of it?",
 		"Riva: The rest is stuck to the pot.",
 	}, When: (*Profile).settled, Picture: "breakfast"},
-	{Key: "any_bowl", Lines: []string{"Riva: There is a crack in your bowl.", "Tau: That is how I know it is mine."}, When: (*Profile).settled},
+	{Key: "any_bowl", Lines: []string{"Riva: There is a crack in your bowl.", "Tau: That is how I know it is mine."}, When: (*Profile).beforeFriday},
 	{Key: "any_scarf", Lines: []string{"Riva: Your scarf is fraying at one end.", "Tau: So is yours, at the same end."}, When: (*Profile).settled},
 	{Key: "any_wall", Lines: []string{
 		"Riva: I used to have dinner with the wall.",
@@ -2093,7 +2093,7 @@ var evenings = append([]lineOfDay{
 		"Tau: There's a tiny door at the top of the Timekeeper's clock.",
 		"Riva: What's behind it?",
 		"Tau: Nobody opened. But when I put my ear to it, I heard a very deep breath.",
-	}, When: func(p *Profile) bool { return p.settled() && p.beaten("clockwork") }},
+	}, When: func(p *Profile) bool { return p.beforeFriday() && p.beaten("clockwork") }},
 	{Key: "any_dishes", Lines: []string{
 		"Tau: I'll do the dishes today.",
 		"Riva: You said that on Tuesday. You did one cup, very well, and then someone rang and needed help with a goat.",
@@ -2125,6 +2125,10 @@ var lightLeftOn = Slide{Key: "homely", Lines: []string{"Ship: I left the light o
 
 // settled is when any of the usual evenings fits: she is on board, and nothing is on her mind.
 func (p *Profile) settled() bool { return p.Duo() && (!p.has("sandwich") || p.Returned()) }
+
+// beforeFriday is settled as long as the last minute of the seventh saga has not ended: the
+// crack in the bowl and the little door in the clock are as they were.
+func (p *Profile) beforeFriday() bool { return p.settled() && !p.beaten("rushhour") }
 
 // puzzled is settled as long as she does not remember what the crank is from.
 func (p *Profile) puzzled() bool { return p.settled() && !p.has(crankVisits[0].Key) }
@@ -2542,7 +2546,7 @@ var (
 )
 
 // firstAnswers are what counts for those who never saw a question, by its key.
-var firstAnswers = map[string]string{"window": "riva", senderKey: "somebody", keptKey: "the mitten"}
+var firstAnswers = map[string]string{"window": "riva", senderKey: "somebody", keptKey: "the mitten", minuteTwiceKey: "the landing"}
 
 // outfits are what the two wear once a scene was told, the last one counts. Each has
 // a figure of its own.

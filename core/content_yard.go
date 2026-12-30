@@ -483,7 +483,7 @@ var yardAct = Act{
 	Evenings:  yardEvenings,
 	Mornings:  yardMornings,
 	Outfits:   []outfit{{scene: yardEnding.Key, figure: "hero_apron"}},
-	Souvenirs: []Souvenir{{"bent_spoon", yardEnding.Key, ""}},
+	Souvenirs: []Souvenir{{"bent_spoon", yardEnding.Key, "", ""}},
 	Gossip: []Hearsay{
 		{"slag", []string{"Miller: I heard a bell this morning, and we don't have one."}},
 		{"pattern", []string{"Smith: I left the works years ago, and Foundry Mother's still got my hammer on its hook."}},

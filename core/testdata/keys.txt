@@ -1438,6 +1438,7 @@ scene right_at_the_back
 scene right_length
 scene room_for_bo
 scene sad_sky
+scene salt_on_the_left
 scene same_day
 scene saturday_night
 scene say_nothing

@@ -88,10 +88,15 @@ func newRushHour() Trick { return &RushHour{} }
 func (r *RushHour) Begin(b *Bout) {
 	r.begin(b)
 	b.Heroes.floor = nowLeast
-	for i := range r.Bars {
-		r.Bars[i].Time = nowLasts // the last one is only ready when it is over
+	r.times()
+}
+
+// times sets when each bar is full.
+func (c *Throng) times() {
+	for i := range c.Bars {
+		c.Bars[i] = ThrongBar{Time: nowLasts} // the last one is only ready when it is over
 		if i < len(nowStrikes) {
-			r.Bars[i].Time = nowStrikes[i].at
+			c.Bars[i].Time = nowStrikes[i].at
 		}
 	}
 }
