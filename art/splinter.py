@@ -1,7 +1,7 @@
 """Splinter: a long splinter of wood that has been lying flat all its life. Today it stands up."""
 from smallstuff import *
 
-W, H, OX, OY = SIZE = (176, 172, 96, 12)
+W, H, OX, OY = SIZE = (330, 172, 140, 12)
 MATS = STOVE | {'spl': (R('5c3418', '9c6430', 'd49c58', 'f4d094', 'fff0cc'), .1, .08), 'spld': (R('4c2814', '7c4c24', 'ac7440'), .05, .06)}
 REST = BASE | dict(lean=0, la=(-34, 52), ra=(32, 52), step=0., hop=0., bend=0.)
 
