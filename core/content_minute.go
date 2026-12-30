@@ -147,7 +147,7 @@ var minuteAreas = []Area{
 var minuteFinale = Area{
 	Set: &Set{
 		ID: "goodevening", Name: "Good Evening", Place: "Sixty Hooks", Color: "#A8D8E8", Spark: "#FFFFFF",
-		Boss: EnemyKind{ID: "auntie_once", Name: "Auntie Once", HP: 350, Power: 17, Pause: 450 * time.Millisecond},
+		Boss: EnemyKind{ID: "auntie_once", Name: "Auntie Once", HP: 300, Power: 14, Pause: 450 * time.Millisecond},
 	},
 	After: "backmeadow", Stages: 1, Gold: 33, Duel: true, Trick: newJump, Also: []func() Trick{newKnot},
 	Words: []string{
@@ -163,7 +163,7 @@ var minuteFinale = Area{
 		{bossKey, beatNamed("Auntie Once")},
 		{"noheal", winWithHeals(1)},
 		{"perfects", perfectsInARow(4)},
-		{"time", hard(winWithin(44 * time.Second))},
+		{"time", hard(winWithin(38 * time.Second))},
 	},
 }
 
