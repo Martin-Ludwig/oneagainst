@@ -26,7 +26,7 @@ func TestTheOtherOneOpensTheLid(t *testing.T) {
 	if press(r, hers, false); j.Open == 0 || j.Edges().Taken != jarMore {
 		t.Error("it stays shut for the other one")
 	}
-	if letPass(r, jarOpens-2*frame); j.Open == 0 {
+	if letPass(r, JarOpens-2*frame); j.Open == 0 {
 		t.Error("it shuts too early")
 	}
 	if letPass(r, 4*frame); j.Open != 0 {
@@ -49,7 +49,7 @@ func TestTheLittleDoorShuts(t *testing.T) {
 	if press(r, 0, true); n.Shut != 0 {
 		t.Fatal("the basic attack shuts it")
 	}
-	if press(r, i, false); n.Shut != Pause(doorShuts) {
+	if press(r, i, false); n.Shut != Pause(DoorShuts) {
 		t.Fatal("a costly hit does not")
 	}
 	if d := basic(); d > usual/2+1 || d < usual/2-1 {
@@ -63,7 +63,7 @@ func TestTheLittleDoorShuts(t *testing.T) {
 		t.Error("a pressed skill does not fetch him")
 	}
 	press(r, i, false)
-	if letPass(r, doorShuts+frame); n.Shut != 0 {
+	if letPass(r, DoorShuts+frame); n.Shut != 0 {
 		t.Error("it stays shut")
 	}
 }
@@ -71,11 +71,11 @@ func TestTheLittleDoorShuts(t *testing.T) {
 func TestHeThrowsJars(t *testing.T) {
 	r, n := ring[*Nearly](t, newNearly)
 	i := costlySkill(r, 1)
-	if letPass(r, jarsEvery+frame); n.Flying != 0 {
+	if letPass(r, JarsEvery+frame); n.Flying != 0 {
 		t.Fatal("he throws too early")
 	}
 	r.Enemy.HP = r.Enemy.MaxHP / 2
-	if letPass(r, jarsEvery-3*frame); n.Flying != 0 {
+	if letPass(r, JarsEvery-3*frame); n.Flying != 0 {
 		t.Error("the first one comes too soon")
 	}
 	if letPass(r, 5*frame); n.Flying == 0 || !said(r, textThrowThemOver) {
@@ -121,7 +121,7 @@ func TestHeTakesADeepBreath(t *testing.T) {
 		t.Fatal("he does not come through")
 	}
 	r.Enemy.HP = r.Enemy.MaxHP / 4
-	if letPass(r, breathOpen+2*frame); n.Open != 0 || n.Breath == 0 {
+	if letPass(r, BreathOpen+2*frame); n.Open != 0 || n.Breath == 0 {
 		t.Fatal("it does not begin again")
 	}
 	press(r, 0, true)
@@ -132,7 +132,7 @@ func TestHeTakesADeepBreath(t *testing.T) {
 		t.Fatal("two hits do not make him cough")
 	}
 	r.Enemy.Bar.Move = nil
-	if letPass(r, coughStops-2*frame); r.Enemy.Bar.Move != nil || n.Cough == 0 {
+	if letPass(r, CoughStops-2*frame); r.Enemy.Bar.Move != nil || n.Cough == 0 {
 		t.Error("he does something")
 	}
 	if letPass(r, 4*frame); n.Cough != 0 || n.Breath == 0 {

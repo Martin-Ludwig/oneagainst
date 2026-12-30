@@ -2,6 +2,7 @@ package core
 
 import (
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -99,5 +100,14 @@ func TestTheCandleBeforeSheBurnsLow(t *testing.T) {
 		if got, want := r.Hero.Deeds.Counts[lowKey] == 1, moves <= CandleLow; got != want {
 			t.Errorf("%d moves count: %v", moves, got)
 		}
+	}
+}
+
+// The first name of a fork stands on the left.
+func TestTheNapkinKnowsLeftFromRight(t *testing.T) {
+	forks := shoesAreas[0].Forks
+	left, right, _ := strings.Cut(forks.Line, "On the right")
+	if !strings.Contains(forks.Names[0], "Quiet") || !strings.Contains(left, "quiet") || !strings.Contains(right, "taps his foot") {
+		t.Errorf("%q for %q", forks.Line, forks.Names)
 	}
 }
