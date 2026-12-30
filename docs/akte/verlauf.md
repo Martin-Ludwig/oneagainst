@@ -19,6 +19,7 @@
 | 29 | Ein Dorf, das zu ist, wirkte an vielen Stellen weiter (Tipps, Überfälle, Bild); vier Knöpfe mit demselben Bild; eine Frage, auf die man schweigen darf | `Profile.Aboard`, `Where`, `display.costume`, `scenery.frees`, `Slide.Quiet` |
 | 30 | Der Name eines Planeten am Rand war abgeschnitten; ein Zeichen zeigte nicht, dass die Aufgabe schon verloren war | Namen auf der Sternkarte rücken in den Bildschirm. Ein Zähler für eine Challenge braucht drei Zustände: frei, verbraucht, verloren |
 | 31 | Gegner, die nie angreifen, gab es nicht; die Bots warteten bei ihnen ewig; eine Szene hing am Ausgang des Bosskampfs | `core/peace.go` mit Knopf und Abschied, `Sequel.Detour`, `Scene.When`, `Scene.Evening`. Wer eine neue Art Kampf baut, bringt sie zuerst dem Bot in `balance_test.go` bei |
+| 32 | Ein Satz, der nur einmal stimmt („die erste, die mir gehört“), kam in jedem Kampf | `Bout.Once` für Sätze über das erste Mal. `Enemy.Fought` kennt die Nummer des Kampfs. Ein Abend darf nichts zitieren, was vor dem Boss noch keiner gesagt hat |
 
 ## Was ein Akt kostet
 
@@ -42,6 +43,7 @@ Nur das Bauen, ohne Planung, Texte und Zeichnungen. Dollar nach der Preisliste d
 | 29 | Sonnet: Regeln aus der Probe (72k Token, 3 min), Bilder (163k, 23 min), Anzeige (125k, 7 min). Opus: Haken, Balance, Abnahme (169k, 16 min) | rund 100 min | nicht gerechnet | ein Überfall auf ein Dorf, in dem niemand war |
 | 30 | Sonnet: Regeln (65k Token, 2 min), Bilder (114k, 9 min), Anzeige (79k, 14 min). Opus: Abnahme (80k, 7 min) | rund 45 min neben anderem | nicht gerechnet | ein Zeichen ohne letzten Zustand |
 | 31 | Opus: Haken. Sonnet: Regeln (73k Token, 16 min), Bilder (114k, 20 min), Anzeige (96k, 4 min). Opus: Abnahme (144k, 12 min) | rund 100 min neben anderem | nicht gerechnet | eine Bossregel, die kaum griff, weil ihre Bedingung (volle HP) selten eintrat |
+| 32 | Sonnet: Regeln (72k Token, 3 min), Bilder (89k, 14 min), Anzeige (63k, 3 min). Opus: Abnahme (88k, 7 min) | rund 60 min neben anderem | nicht gerechnet | nichts |
 
 ## Welches Modell für was
 

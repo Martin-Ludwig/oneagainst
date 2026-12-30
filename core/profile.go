@@ -275,3 +275,12 @@ func (p *Profile) Waits(w *World) string {
 	}
 	return fmt.Sprintf(textWinOn, next)
 }
+
+// fights is how many fights were won or lost so far.
+func (p *Profile) fights() int {
+	n := p.Defeats
+	for _, t := range p.Tallies {
+		n += t.Foes
+	}
+	return n
+}

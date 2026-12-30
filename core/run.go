@@ -201,6 +201,7 @@ func (r *Run) nextStage() {
 		r.game.save()
 	}
 	r.greet(id)
+	r.Enemy.Fought = r.game.Profile.fights() + 1
 	r.meet()
 	if r.Leaves = false; !r.whole || r.Stage == 1 {
 		r.Hero.begin(&r.Enemy.Fighter)

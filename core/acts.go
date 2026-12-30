@@ -19,4 +19,5 @@ var acts = []Act{
 	insideAct,
 	sliceAct,
 	aloneAct,
+	gongAct,
 }
