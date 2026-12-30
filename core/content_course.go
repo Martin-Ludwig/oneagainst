@@ -103,7 +103,7 @@ var courseLarderOpening = Scene{Key: "on_cushions", Slides: []Slide{
 }}
 
 var courseAreas = []Area{
-	{Set: setByID("tasteless"), Also: []func() Trick{newKnot}, Opening: courseTastelessOpening,
+	{Set: setByID("tasteless"), Trick: newFlame, Also: []func() Trick{newKnot}, Opening: courseTastelessOpening,
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Past the Soup Stalls", "The Long Way"}, Line: "Trader: The short way's got soup stalls. That's a warning."},
 		Supplies: 9, Stages: 10, Gold: 88, Guests: []EnemyKind{marketGnome}, Words: []string{
 			"Old Onion: Make way, please. I am the best onion in the world, and I have been chosen.",
@@ -118,7 +118,7 @@ var courseAreas = []Area{
 			{"perfects", perfectsInARow(5)},
 			{"noheal", hard(winWithHeals(3))},
 		}},
-	{Set: setByID("larder"), Also: []func() Trick{newKnot}, Opening: courseLarderOpening, After: "tasteless",
+	{Set: setByID("larder"), Trick: newFlame, Also: []func() Trick{newKnot}, Opening: courseLarderOpening, After: "tasteless",
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Past the Cushions", "Along the High Shelf"}, Line: "Prize Pea: Left is cushions. Right is a shelf with a view."},
 		Supplies: 9, Stages: 10, Gold: 89, Guests: []EnemyKind{larderLabel, larderRing}, Words: []string{
 			"The Crust: Don't touch me. I'm crisp for exactly one minute, and it's coming up.",
@@ -141,7 +141,7 @@ var courseFinale = Area{
 		ID: "somebodytoeatit", Name: "Somebody to Eat It", Place: "The Back Door", Color: "#789858", Spark: "#FFFFFF",
 		Boss: EnemyKind{ID: "miss_thyme", Name: "Miss Thyme", HP: 390, Power: 18, Pause: 450 * time.Millisecond},
 	},
-	After: "larder", Stages: 1, Gold: 41, Duel: true, Won: TextVictory, Also: []func() Trick{newKnot},
+	After: "larder", Stages: 1, Gold: 41, Duel: true, Won: TextVictory, Trick: newFlame, Also: []func() Trick{newKnot},
 	Words: []string{
 		"Riva: You're the lady with the heavy paper.",
 		"Miss Thyme: Miss Thyme. I do the shopping for Chef Pumpkin. One best of each, and I always pay in full.",
@@ -365,9 +365,9 @@ var courseAct = Act{
 	Rare:   []string{"tasteless_coats", "larder_minute"},
 	Nights: courseNights,
 	Bosses: map[string]Master{
-		"tasteless":       {Moves: oldonionSkills},
-		"larder":          {Moves: thecrustSkills},
-		"somebodytoeatit": {Moves: missthymeSkills},
+		"tasteless":       {Moves: oldonionSkills, Trick: newOldOnion},
+		"larder":          {Moves: thecrustSkills, Trick: newCrust},
+		"somebodytoeatit": {Moves: missthymeSkills, Trick: newMissThyme},
 	},
 	Finds:    courseFinds,
 	Visits:   courseVisits,
