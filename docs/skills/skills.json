@@ -7504,7 +7504,7 @@
      "id": "abacus",
      "name": "Abacus",
      "hp": 125,
-     "power": 11,
+     "power": 10,
      "pauseMs": 600,
      "skills": [
       "basic_jab",
@@ -7522,8 +7522,8 @@
    "boss": {
     "id": "exact_change",
     "name": "The Exact Change",
-    "hp": 310,
-    "power": 24,
+    "hp": 335,
+    "power": 17,
     "pauseMs": 450,
     "skills": [
      "basic_jab",

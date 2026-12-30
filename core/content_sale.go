@@ -64,9 +64,9 @@ var (
 	receiptGun   = kindOf("drop", "price_gun").strong(11)
 	receiptPrint = kindOf("ledger", "fine_print").strong(11)
 	receiptStack = kindOf("alley", "paper_stack").strong(11)
-	countTape    = kindOf("square", "tape_measure").strong(11)
-	countShark   = kindOf("illusion", "card_shark").strong(11)
-	countFee     = kindOf("longreceipt", "late_fee").strong(11)
+	countTape    = kindOf("square", "tape_measure").strong(10)
+	countShark   = kindOf("illusion", "card_shark").strong(10)
+	countFee     = kindOf("longreceipt", "late_fee").strong(10)
 )
 
 var saleAreas = []Area{
@@ -119,7 +119,7 @@ var saleFinale = Area{
 		{bossKey, beatNamed("Grandmother Magpie")},
 		{"noheal", winWithHeals(1)},
 		{"perfects", perfectsInARow(6)},
-		{"time", winWithin(46 * time.Second)},
+		{"time", winWithin(31 * time.Second)},
 	},
 }
 
