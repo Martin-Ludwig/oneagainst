@@ -177,7 +177,7 @@ var beakAct = Act{
 	Rare:   []string{"pier_plank"},
 	Nights: beakNights,
 	Bosses: map[string]Master{
-		"pier": {Moves: billSkills},
+		"pier": {Moves: billSkills, Trick: newBeak},
 	},
 	Finds:    beakFinds,
 	Visits:   beakVisits,
