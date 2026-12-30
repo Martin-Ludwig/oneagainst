@@ -67,3 +67,8 @@ broom_a_huge_ear         both look up at the ear, the only thing that moves
 # act 49
 sunrise_second_door      Tau looks at the small door, where they are about to ring
 sunrise_one_short_again  Riva looks at the small door, where she puts the spoon
+
+# act 51
+scarf_melted_sandwich    Tau looks at the lunch tins on the bench
+scarf_there_is_our_minute Tau looks at the minute that shines beside the furnace
+scarf_not_in_there       Tau looks at the tin that he wants to hide in

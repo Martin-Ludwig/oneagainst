@@ -242,6 +242,7 @@ area rug
 area saynothing
 area shadow
 area shelf
+area shifts
 area shore
 area skies
 area slag
@@ -747,6 +748,11 @@ challenge shelf/healthy
 challenge shelf/hold
 challenge shelf/perfects
 challenge shelf/unhurt
+challenge shifts/boss
+challenge shifts/drifted
+challenge shifts/noheal
+challenge shifts/perfects
+challenge shifts/whistle
 challenge shore/boss
 challenge shore/dry
 challenge shore/healthy
@@ -882,6 +888,7 @@ find dance_card
 find deed_left
 find deed_right
 find dream
+find dropped_minute
 find eleven_socks
 find empty_boat
 find empty_hook
@@ -1033,6 +1040,7 @@ gem ritual
 gem rug
 gem shadow
 gem shelf
+gem shifts
 gem shore
 gem slag
 gem slope
@@ -1075,6 +1083,7 @@ quest for_my_brothers
 quest forks_back
 quest free_chair
 quest giant_with_a_face
+quest guard_my_sandwich
 quest halfhill
 quest hat_first
 quest hold_beard
@@ -1159,6 +1168,7 @@ scene a_hundred_kicks
 scene a_place_nobody_looks
 scene a_proper_breakout
 scene a_recipe
+scene a_very_good_hiding_place
 scene about_thursday
 scene after_back_half
 scene after_chalk
@@ -1169,6 +1179,7 @@ scene after_flat
 scene after_forty_years
 scene after_fourteen_more
 scene after_gold_edge
+scene after_inside_there_was
 scene after_it_asks_for_a_reason
 scene after_key_in_the_sky
 scene after_lines
@@ -1200,6 +1211,7 @@ scene almost_done
 scene armbands
 scene as_if_we_owned_it
 scene back_for_lunch
+scene before_you_turn_up
 scene behind_basic
 scene behind_clockwork
 scene behind_fire
@@ -1317,6 +1329,7 @@ scene the_crank
 scene the_day_before
 scene the_front_half
 scene the_generous
+scene the_good_bowl
 scene the_lighthouse
 scene the_other_half
 scene the_tea
@@ -1342,6 +1355,7 @@ scene where_it_goes_in
 scene which_pocket
 scene worse_music
 scene you_may_later
+scene youre_a_delivery
 scene zero
 set alley
 set avenue
@@ -1424,6 +1438,7 @@ set ritual
 set rug
 set shadow
 set shelf
+set shifts
 set shore
 set slag
 set slope
@@ -1862,6 +1877,11 @@ skill shelf_clam
 skill shelf_nap
 skill shelf_plate
 skill shelf_tight
+skill shifts_apron
+skill shifts_coffee
+skill shifts_lunch
+skill shifts_shovel
+skill shifts_whistle
 skill shore_driftwood
 skill shore_slap
 skill shore_tea
@@ -1949,10 +1969,12 @@ spot august/snowbank
 spot august/thaw
 spot august/towels
 spot backstage/backmeadow
+spot backstage/box_named_smith
 spot backstage/goodevening
 spot backstage/greenroom
 spot backstage/milldoor
 spot backstage/millworks
+spot backstage/shifts
 spot backstage/spare_cloud
 spot backstage/thursday_pages
 spot bay/beachtowel

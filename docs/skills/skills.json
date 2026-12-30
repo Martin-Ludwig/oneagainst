@@ -1502,6 +1502,15 @@
    "supplies": 9,
    "newVocabulary": [],
    "why": "Nur Daten."
+  },
+  {
+   "step": 97,
+   "set": "shifts",
+   "rank": 0,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Nur Daten."
   }
  ],
  "sets": [
@@ -8648,6 +8657,77 @@
     ],
     "look": "Ein Einsiedlerkrebs im Souffleurkasten mit Lesebrille und Buch",
     "trick": "Immer das Gegenteil von dem tun, was auf seiner Karte steht"
+   }
+  },
+  {
+   "id": "shifts",
+   "name": "Shifts",
+   "playstyle": "Schichtarbeit: schaufeln, pfeifen, Pause.",
+   "palette": [
+    "#C87848",
+    "#F0A850",
+    "#586878",
+    "#1C1820"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "shifts_shovel",
+      "match_box"
+     ],
+     "text": "Brennt der Gegner, trifft die Schachtel schwerer"
+    }
+   ],
+   "area": {
+    "id": "between_shifts",
+    "name": "Between Shifts",
+    "look": "Eine Gießerei von hinten, Brotdosen auf einer Bank, der große Ofen glüht."
+   },
+   "enemies": [
+    {
+     "id": "punch_card",
+     "name": "Punch Card",
+     "hp": 120,
+     "power": 14,
+     "pauseMs": 500,
+     "skills": [
+      "basic_jab",
+      "basic_kick"
+     ],
+     "look": "Eine Stechkarte mit Löchern und strengem Blick",
+     "trick": "Schnell: immer weiter angreifen"
+    },
+    {
+     "id": "lunch_pail",
+     "name": "Lunch Pail",
+     "hp": 120,
+     "power": 14,
+     "pauseMs": 650,
+     "skills": [
+      "basic_blade",
+      "basic_guard"
+     ],
+     "look": "Ein Henkelmann, der seinen Deckel festhält",
+     "trick": "Mit Schild: Geduld"
+    }
+   ],
+   "guests": [
+    "offcut",
+    "slagback"
+   ],
+   "boss": {
+    "id": "overtime",
+    "name": "Overtime",
+    "hp": 410,
+    "power": 22,
+    "pauseMs": 450,
+    "skills": [
+     "basic_jab",
+     "basic_heavy",
+     "basic_kick"
+    ],
+    "look": "Eine Dampfpfeife mit Schiebermütze und Schaufel",
+    "trick": "Teuer treffen bremst sie, wartet man, pfeift sie aus Versehen"
    }
   }
  ],
@@ -32644,6 +32724,238 @@
      },
      "impact": "Jemand flüstert genau das richtige Wort.",
      "icon": "A hand beside a mouth."
+    }
+   ]
+  },
+  {
+   "id": "shifts_shovel",
+   "set": "shifts",
+   "name": "Coal Shovel",
+   "slot": "free",
+   "text": "Hit for 11 and burn the foe for 3 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Coal Shovel",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 11
+      },
+      {
+       "do": "apply",
+       "status": "burn",
+       "amount": 3,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 6
+       }
+      ],
+      "text": "A hit does 6 more."
+     },
+     "impact": "Eine Schaufel Glut fliegt.",
+     "icon": "A shovel full of embers."
+    }
+   ]
+  },
+  {
+   "id": "shifts_lunch",
+   "set": "shifts",
+   "name": "Full Lunch",
+   "slot": "heal",
+   "text": "Heal 26.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 12,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Full Lunch",
+     "chargeMs": 900,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 26
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 6,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 6."
+     },
+     "impact": "Eine ganze Brotdose, und alles ist noch drin.",
+     "icon": "An open lunch box with steam."
+    }
+   ]
+  },
+  {
+   "id": "shifts_whistle",
+   "set": "shifts",
+   "name": "Steam Whistle",
+   "slot": "free",
+   "text": "Hit for 37.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Steam Whistle",
+     "chargeMs": 1700,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 37
+      }
+     ],
+     "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "burn",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "A burning foe takes 8 more."
+     },
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "haste",
+        "amount": 4,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Haste for 4 seconds."
+     },
+     "impact": "Eine Pfeife, die man bis ins Dorf hört.",
+     "icon": "A brass steam whistle."
+    }
+   ]
+  },
+  {
+   "id": "shifts_apron",
+   "set": "shifts",
+   "name": "Leather Apron",
+   "slot": "free",
+   "text": "Shield 18 and Thorns for 3 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Leather Apron",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 18,
+       "to": "self"
+      },
+      {
+       "do": "apply",
+       "status": "thorns",
+       "amount": 3,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 6,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 6."
+     },
+     "impact": "Eine Schürze, an der noch Glut klebt.",
+     "icon": "A leather apron with sparks."
+    }
+   ]
+  },
+  {
+   "id": "shifts_coffee",
+   "set": "shifts",
+   "name": "Night Shift",
+   "slot": "free",
+   "text": "Haste for 5 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 12,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Night Shift",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "haste",
+       "amount": 5,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "A hit does 8 more."
+     },
+     "impact": "Ein Becher Kaffee um drei Uhr nachts.",
+     "icon": "A tin mug and a moon."
     }
    ]
   }

@@ -9,7 +9,7 @@ from map_stove import R, shoe_
 from raster import Canvas, rot, slab
 from scene import noise
 
-MATS |= {'b wood': (R('4c2c24', '7c5038', 'b07c50', 'dcb07c'), .05), 'b lat': (R('6c4430', 'a87848', 'd8a868', 'f8d8a0'), .05), 'b mill': (R('8c7c78', 'c4b4a4', 'ecdcc4', 'fff8e4'), .05), 'b roof': (R('7c5040', 'b07c58', 'dcac7c', 'f8dcac'), .1), 'b green': (R('245038', '44884c', '80b868', 'c4e090'), .05), 'b sun': (R('b87820', 'ecb03c', 'fcdc6c', 'fff8bc'), .2), 'b lamp': (R('f0983c', 'fcc858', 'ffeaa0', 'ffffff'), 'glow'), 'b dark': (R('140f24', '241c38', '382c50'), .05), 'b sack': (R('6c5c48', 'a89070', 'dcc8a0', 'f8f0d8'), .0), 'b iron': (R('2c3048', '50587c', '8890b0', 'c8d0e4'), .3), 'b teal': (R('14484c', '247c7c', '54b8ac', 'a8ecd4'), .2), 'b plum': (R('3c2450', '643c78', '945ca4', 'c494cc'), .08), 'b white': (R('9098b8', 'ccd4e8', 'f4f8ff', 'ffffff'), .1), 'b glas': (R('34689c', '5ca0d0', 'a0dcf0', 'f0fcff'), .5), 'b fish': (R('a44c10', 'e08420', 'fcb43c', 'ffe07c'), .4), 'b gold': (R('84501c', 'c88c2c', 'f4cc50', 'fff4ac'), .35), 'b red': (R('8c400c', 'd07c24', 'f4b050', 'fce4a4'), .2)}
+MATS |= {'b wood': (R('4c2c24', '7c5038', 'b07c50', 'dcb07c'), .05), 'b lat': (R('6c4430', 'a87848', 'd8a868', 'f8d8a0'), .05), 'b mill': (R('8c7c78', 'c4b4a4', 'ecdcc4', 'fff8e4'), .05), 'b roof': (R('7c5040', 'b07c58', 'dcac7c', 'f8dcac'), .1), 'b green': (R('245038', '44884c', '80b868', 'c4e090'), .05), 'b sun': (R('b87820', 'ecb03c', 'fcdc6c', 'fff8bc'), .2), 'b lamp': (R('f0983c', 'fcc858', 'ffeaa0', 'ffffff'), 'glow'), 'b dark': (R('140f24', '241c38', '382c50'), .05), 'b sack': (R('6c5c48', 'a89070', 'dcc8a0', 'f8f0d8'), .0), 'b iron': (R('2c3048', '50587c', '8890b0', 'c8d0e4'), .3), 'b teal': (R('14484c', '247c7c', '54b8ac', 'a8ecd4'), .2), 'b plum': (R('3c2450', '643c78', '945ca4', 'c494cc'), .08), 'b white': (R('9098b8', 'ccd4e8', 'f4f8ff', 'ffffff'), .1), 'b glas': (R('34689c', '5ca0d0', 'a0dcf0', 'f0fcff'), .5), 'b fish': (R('a44c10', 'e08420', 'fcb43c', 'ffe07c'), .4), 'b scarf': (R('5c1420', 'a42438', 'dc2c44', 'f87c84'), .1), 'b gold': (R('84501c', 'c88c2c', 'f4cc50', 'fff4ac'), .35), 'b red': (R('8c400c', 'd07c24', 'f4b050', 'fce4a4'), .2)}
 PLACES = dict(mill=(26, 172), greenroom=(68, 174), calendar=(108, 166), millworks=(150, 168), clouds=(186, 154), backmeadow=(226, 166), goodevening=(270, 158), oven=(305, 146), shifts=(292, 110), letters=(252, 86), fullharbour=(218, 102), planks=(180, 90), frontseats=(146, 104), bucketchain=(102, 76), shoes=(108, 118), underneath=(72, 106))
 UNTIL = {1: 'goodevening', 2: 'shifts', 3: 'fullharbour', 4: 'underneath'}; ORDER = list(PLACES)
 
@@ -52,7 +52,18 @@ def evening():
     c = canvas(54, 46, 12); c.hull((8, 15, -4), slab(9, 15, 1.4, .3), 'b wood'); c.hull((8, 14, -2.4), slab(6.6, 13, .4, .1), 'b lamp'); c.hull((19, 14, 1), slab(.8, 13, 6, .2), 'b teal', R=rot('y', 14)); c.blob((-10, 11, 4), (8, 7.4, 6.4), 'b glas'); c.tube([(-10 + 6.4 * np.cos(a), 17, 4 + 5 * np.sin(a)) for a in np.linspace(0, 6.283, 19)], [.9], 'b gold'); c.blob((-10, 11, 10), (3, 2.2, 1), 'b fish'); c.poly([(-7.6, 11, 10.4), (-4, 13.6, 10.4), (-4, 8.6, 10.4)], 'b fish', normal=(0, 0, 1)); [c.tube([(-10 + 5 * s, 6, z), (-10 + 6 * s, 1, z + 1)], [1.6], 'b gold') for s in (-1, 1) for z in (1, 8)]; return cut(c)
 
 
-LATER = {}                                                                     # step: {place: painter}, filled below by the acts that come after
+def ovenback():
+    """The back of the large furnace, and a marble that shines beside it."""
+    c = canvas(40, 40, 10); c.hull((0, 12, 0), slab(11, 12, 7, 1.4), 'b iron'); c.hull((0, 11, 7.4), drum(1, 6.4, 22), 'b dark', R=rot('x', 88)); c.hull((0, 11, 8.6), drum(.6, 5, 22), 'b lamp', R=rot('x', 88)); [c.tube([(x, 6, 9.4), (x, 16, 9.4)], [.7], 'b iron') for x in (-2, 2)]; c.tube([(5, 23, -2), (5, 33, -2)], [2.4], 'b iron'); c.blob((14, 2.4, 7), 2.4, 'b lamp'); return cut(c)
+
+
+def foundry():
+    """A hall from behind: a bench with lunch tins, a steam whistle on the roof, a tin as tall as a man."""
+    c = canvas(66, 58, 12); c.hull((0, 12, -6), slab(22, 12, 1.4, .3), 'b red'); [c.hull((x, 12, -4.4), slab(1.2, 12, .8, .2), 'b lat') for x in (-20, -7, 7, 20)]; c.hull((0, 25, -6), slab(24, 1.6, 4, .3), 'b wood'); c.hull((-9, 32, -5), drum(6, 4, 20), 'b gold'); c.hull((-9, 39, -5), drum(1, 5, 20), 'b iron'); [c.blob((-15 - 4 * i, 37 + 3 * i, -4), 2.6 + i, 'b white') for i in range(2)]
+    c.hull((9, 5, 4), slab(12, 1, 3, .3), 'b wood'); [c.tube([(x, 0, 4), (x, 5, 4)], [.9], 'b wood') for x in (0, 18)]; [c.hull((x, 8.6, 4), slab(2.6, 2.6, 2, .5), m) for x, m in ((2, 'b teal'), (9, 'b gold'), (16, 'b plum'))]; c.blob((-13, 10, 5), (6.4, 10, 2.4), 'b iron'); c.blob((-13, 10, 6.4), (4.4, 7.4, 2), 'b white'); c.blob((-13, 19, 7), 1.2, 'b gold'); c.poly([(-17, 12, 8), (-21, 5, 9), (-16, 7, 9)], 'b scarf', normal=(0, 0, 1)); return cut(c)
+
+
+LATER = {2: dict(oven=ovenback, shifts=foundry)}                                                                     # step: {place: painter}, filled below by the acts that come after
 AXLE = (150, 142)                                                              # behind the large cog of the mill
 FINDS = {}
 
