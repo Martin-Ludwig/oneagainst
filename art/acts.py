@@ -32,7 +32,8 @@ def order(path):
 
 
 def modules():
-    return [importlib.import_module(os.path.basename(p)[:-3]) for p in sorted(glob.glob(f'{HERE}/act_*.py'), key=order)]
+    """An act that core/acts.go does not list yet is left out: the artist is ahead of the story."""
+    return [importlib.import_module(os.path.basename(p)[:-3]) for p in sorted(glob.glob(f'{HERE}/act_*.py'), key=order) if not order(p)[0]]
 
 
 def value(module, name, empty):
