@@ -70,6 +70,12 @@ achievement inside/master
 achievement inside/narrow
 achievement inside/perfects
 achievement inside/skills
+achievement littledoor/challenges
+achievement littledoor/foes
+achievement littledoor/master
+achievement littledoor/narrow
+achievement littledoor/perfects
+achievement littledoor/skills
 achievement low/challenges
 achievement low/foes
 achievement low/master
@@ -170,6 +176,7 @@ area costumes
 area counting
 area crumbs
 area crystal
+area cuckoohouse
 area dawn
 area deck
 area doors
@@ -219,6 +226,7 @@ area neon
 area noon
 area noses
 area notforsale
+area notneeded
 area nursery
 area office
 area oneroom
@@ -401,6 +409,11 @@ challenge crystal/listen
 challenge crystal/noheal
 challenge crystal/time
 challenge crystal/unhurt
+challenge cuckoohouse/borrowed
+challenge cuckoohouse/boss
+challenge cuckoohouse/drifted
+challenge cuckoohouse/noheal
+challenge cuckoohouse/perfects
 challenge dawn/boss
 challenge dawn/healthy
 challenge dawn/noheal
@@ -638,6 +651,10 @@ challenge notforsale/boss
 challenge notforsale/noheal
 challenge notforsale/perfects
 challenge notforsale/time
+challenge notneeded/boss
+challenge notneeded/noheal
+challenge notneeded/perfects
+challenge notneeded/time
 challenge nursery/boss
 challenge nursery/drifted
 challenge nursery/empty
@@ -962,6 +979,7 @@ find projector
 find red
 find returned_gifts
 find rolling_minute
+find row_of_labels
 find scanner
 find sea
 find second_hut
@@ -1007,6 +1025,7 @@ gem costumes
 gem counting
 gem crumbs
 gem crystal
+gem cuckoohouse
 gem deck
 gem doors
 gem drop
@@ -1085,6 +1104,7 @@ gem whirl
 gem whitepage
 gem wild
 gem windows
+quest a_proper_name
 quest an_hour_off
 quest any_good
 quest ask_the_forks
@@ -1144,6 +1164,7 @@ quest old_shells
 quest one_line_left
 quest only_cardboard
 quest other_slipper
+quest pay_it_back
 quest pick_me_up
 quest pies
 quest proper_scrub
@@ -1197,6 +1218,8 @@ quest without_falling
 quest wrong_door
 quest wrong_pieces
 scene 
+scene a_good_ending
+scene a_hat_on_a_duck
 scene a_hundred_kicks
 scene a_place_nobody_looks
 scene a_proper_breakout
@@ -1239,6 +1262,7 @@ scene after_tomorrow_then
 scene after_twelve_never_came
 scene after_two_plates
 scene after_two_stools
+scene after_which_cake
 scene after_white_light
 scene after_window_seat
 scene after_you
@@ -1290,11 +1314,13 @@ scene he_walked_on
 scene her_song
 scene high_street
 scene his_name_is_wim
+scene hold_the_door
 scene how_this_ends
 scene how_we_steal_it
 scene i_weigh_things
 scene im_a_beetle
 scene in_front_of_a_spoon
+scene it_doesnt_take_turns
 scene it_is_all_back
 scene it_ought_to
 scene it_sounds_like_wool
@@ -1328,6 +1354,7 @@ scene one_plan
 scene one_stool
 scene one_thief_found
 scene one_too_many
+scene only_eleven_more
 scene only_tall
 scene over_the_rug
 scene own_track
@@ -1361,6 +1388,7 @@ scene still_arguing
 scene still_thursday
 scene sugarloaf
 scene table_first
+scene take_it_anyway
 scene tea_is_at_four
 scene terrible_at_last
 scene that_is_a_fine
@@ -1383,6 +1411,7 @@ scene three_of_her_roots
 scene tie_the_knot
 scene too_heavy_for_me
 scene twelve_people_out
+scene two_bowls
 scene two_cups
 scene two_ends
 scene two_hollows
@@ -1423,6 +1452,7 @@ set costumes
 set counting
 set crumbs
 set crystal
+set cuckoohouse
 set deck
 set doors
 set drop
@@ -1613,6 +1643,11 @@ skill crystal_call
 skill crystal_chisel
 skill crystal_fork
 skill crystal_geode
+skill cuckoohouse_hammer
+skill cuckoohouse_jam
+skill cuckoohouse_label
+skill cuckoohouse_lid
+skill cuckoohouse_shelf
 skill deck_footnote
 skill deck_strike
 skill deck_sun
@@ -2146,6 +2181,11 @@ spot inside/porch
 spot inside/two_welcomes
 spot inside/wet_umbrellas
 spot inside/worn_mat
+spot littledoor/cuckoohouse
+spot littledoor/ferrydoor
+spot littledoor/jar_without_sound
+spot littledoor/notneeded
+spot littledoor/soupferry
 spot low/basin
 spot low/bath
 spot low/board
@@ -2318,6 +2358,7 @@ world green
 world guffaw
 world hushmount
 world inside
+world littledoor
 world low
 world nestborough
 world oldsun
