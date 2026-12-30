@@ -1,10 +1,92 @@
 package main
 
-import rl "github.com/gen2brain/raylib-go/raylib"
+import (
+	"fmt"
+	"time"
+
+	rl "github.com/gen2brain/raylib-go/raylib"
+
+	"oneagainst/core"
+)
 
 // How the act "scarf" looks. Its rules lie in core/scarf.go.
 
+const (
+	coalX, coalY = 556, 96 // beside the head of the boss, under the pause
+	shovelling   = 500 * time.Millisecond
+	whistling    = time.Second // of the time she stands still
+)
+
+// scarfSeen is what the last picture showed: the scene, for what has to change the foe before it
+// is drawn, and when the last shovel went in.
+var scarfSeen struct {
+	view    *scene
+	shovels int
+	at      float64
+}
+
+func scarfRules() {
+	show(func(o *core.Overtime, r *core.Run) display {
+		if o.Shovels != scarfSeen.shovels {
+			scarfSeen.shovels, scarfSeen.at = o.Shovels, rl.GetTime()
+		}
+		d := display{down: "home", below: func(*hud) {
+			if v := scarfSeen.view; v != nil && v.foe.fig != nil {
+				// She glows from below, more with every shovel.
+				prefix := ""
+				if o.Shovels > 0 {
+					prefix = fmt.Sprintf("c%d_", o.Shovels)
+				}
+				arrayed(v.foe.fig, prefix)
+			}
+		}, draw: func(h *hud, view *scene) {
+			scarfSeen.view = view
+			if !h.greeting {
+				h.coal(o)
+			}
+		}}
+		since := rl.GetTime() - scarfSeen.at
+		switch {
+		case o.Still > 0:
+			d.pose, d.firm = "stands", true
+			if time.Duration(core.WhistleStops)-time.Duration(o.Still) < whistling {
+				d.pose = "whistles"
+			}
+		case o.Shovels > 0 && since < shovelling.Seconds() && r.Enemy.Bar.Move == nil:
+			d.pose = once("overtime", "shovels", since, shovelling)
+		}
+		return d
+	})
+}
+
+// coal shows how many shovels are in and when the next one comes. While the whistle blows, a
+// golden bar says how long she stands still.
+func (h *hud) coal(o *core.Overtime) {
+	hot := rl.Color{R: 255, G: 152, B: 56, A: 255}
+	for i := range core.ShovelsMost {
+		x := float32(coalX - 44 + 18*i)
+		box(x, coalY, 16, 16, ink)
+		c := hollow
+		if i < o.Shovels {
+			c = hot
+			if o.Still > 0 {
+				c = rl.ColorLerp(hot, gold, pulse(3))
+			}
+		}
+		box(x+2, coalY+2, 12, 12, c)
+		if i < o.Shovels {
+			box(x+4, coalY+4, 4, 4, ivory)
+		}
+	}
+	if o.Still > 0 {
+		h.timeLeft(coalX, coalY+24, float32(o.Still)/float32(core.WhistleStops), gold)
+		return
+	}
+	h.timeLeft(coalX, coalY+24, float32(o.Shovel.Clock)/float32(o.Shovel.Every), hot)
+}
+
 func init() {
+	scarfRules()
 	foundry := scenery{
 		layers: "shifts", light: [2]rl.Color{rl.White, rl.White},
 		day: [3][2]rl.Color{

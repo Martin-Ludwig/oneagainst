@@ -108,6 +108,7 @@ type Fighter struct {
 	blows     []Blow        // that landed and that the tricks have not heard of
 	Manners   *Manners      // nil if it does not let anybody go first
 	given     bool          // the move that lands is perfect without anybody's doing, see Chain.Sure
+	lent      bool          // the move that lands next is borrowed, see borrow.go
 	begun     bool          // the running move was in the bar before she saw through the last boss there
 }
 
@@ -270,7 +271,7 @@ func (f *Fighter) Answers(i int, foe *Fighter) bool {
 	if f.Chains[i].Called && big.Sells() {
 		return true
 	}
-	if f.takes(m.Time) >= foe.Bar.Time-foe.Bar.Charged { // too late
+	if f.lasts(i, m) >= foe.Bar.Time-foe.Bar.Charged { // too late
 		return false
 	}
 	return (m.Interrupts() || f.linked(m, foe) && m.Link.interrupts()) && !foe.firm() ||
@@ -280,7 +281,7 @@ func (f *Fighter) Answers(i int, foe *Fighter) bool {
 
 // CanPress reports whether skill i can be used now.
 func (f *Fighter) CanPress(i int) bool {
-	if f.PartnerSleeps && Pieces[i].Hers || f.Tireless && i == 0 {
+	if f.PartnerSleeps && Pieces[i].Hers || f.Tireless && i == 0 || f.owes() {
 		return false
 	}
 	energy, chain := f.Ahead(i)
@@ -378,6 +379,7 @@ func (f *Fighter) press(i int, foe *Fighter) {
 		f.keep(i, foe)
 	}
 	if f.atOnce(i) {
+		f.borrow(i, f.Chains[i].Next(), false)
 		f.land(i, foe, false)
 		return
 	}
@@ -399,6 +401,7 @@ func (f *Fighter) press(i int, foe *Fighter) {
 	if m.Time == 0 {
 		f.Bar.Time = instantCharge
 	}
+	f.borrow(i, m, true)
 }
 
 // strikeAfter is how old a move has to be until pressing the clock counts as a try: a double

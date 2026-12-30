@@ -65,12 +65,11 @@ func TestACostlyHitPutsOffTheShovel(t *testing.T) {
 
 func TestOvertimeWhistlesByAccident(t *testing.T) {
 	r, o := shift(t)
-	shovelled(t, r, o, shovelsMost-1)
+	shovelled(t, r, o, ShovelsMost-1)
 	// the whistle in the middle of her big move
 	big := &overtimeSkills[1].Stages[0]
 	o.Shovel.Clock = o.Shovel.Every - frame
 	r.Enemy.Bar.start(big, time.Minute)
-	hp := r.Hero.HP
 	letPass(r, 2*frame)
 	if o.Still == 0 || r.Enemy.Bar.Move != nil {
 		t.Fatal("the big move goes on")
@@ -82,8 +81,10 @@ func TestOvertimeWhistlesByAccident(t *testing.T) {
 	if press(r, r.Hero.chain("basic_heavy"), false); o.Shovel.Left() != left {
 		t.Error("a hit counts during the whistle")
 	}
-	if letPass(r, whistleStops-4*frame); r.Enemy.Bar.Move != nil || r.Hero.HP != hp || o.Shovels != shovelsMost {
-		t.Error("she does not stand still")
+	for range int(WhistleStops/frame) - 4 { // her fire may still burn meanwhile, she herself does nothing
+		if letPass(r, frame); r.Enemy.Bar.Move != nil || o.Shovels != ShovelsMost {
+			t.Fatal("she does not stand still")
+		}
 	}
 	if letPass(r, 5*frame); o.Still != 0 || o.Shovels != 0 || r.Enemy.edge(foeSpeed, heroSpeed) != 0 {
 		t.Errorf("%d shovels after the whistle", o.Shovels)
