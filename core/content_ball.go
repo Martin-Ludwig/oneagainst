@@ -54,11 +54,11 @@ var bidderSkills = []*Skill{
 
 // Those who were here before as well, each as strong as it fits the place.
 var (
-	ballCostume   = kindOf("costumes", "costume").strong(13)
-	ballUsher     = kindOf("mesmer", "usher").strong(13)
-	galleryDance  = kindOf("cheapfloor", "dance_card").strong(13)
-	galleryMonkey = kindOf("illusion", "mirror_monkey").strong(13)
-	galleryRabbit = kindOf("illusion", "hat_rabbit").strong(13)
+	ballCostume   = kindOf("costumes", "costume").strong(11)
+	ballUsher     = kindOf("mesmer", "usher").strong(11)
+	galleryDance  = kindOf("cheapfloor", "dance_card").strong(10)
+	galleryMonkey = kindOf("illusion", "mirror_monkey").strong(10)
+	galleryRabbit = kindOf("illusion", "hat_rabbit").strong(10)
 )
 
 var ballAreas = []Area{
