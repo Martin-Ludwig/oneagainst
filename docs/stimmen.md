@@ -23,6 +23,13 @@ Zuerst kommt normales gesprochenes Englisch, dann die Stimme. Wo dieses Blatt et
 
 ## Die drei an Bord und Emil
 
+**Tau und Riva muss man in drei Wörtern beschreiben können** (Martin konnte es nach zwei Akten nicht, 30.12.2026). Tau: höflich, hilfsbereit, sagt immer ja. Riva: direkt, geschickt, verschweigt Sorgen. Man glaubt es, wenn sie es tun, nicht wenn es jemand sagt:
+
+- In jeder Szene mit beiden tut mindestens einer etwas, das nur er oder sie täte, und der andere reagiert darauf. Probe: Lassen sich die Namen tauschen, ist die Zeile falsch.
+- Die Eigenschaft hat Folgen, die man sieht: Was Tau verspricht, steht später im Flur. Was Riva repariert, war nicht kaputt.
+- Beide sind trocken. Was sie trennt, ist nicht der Ton, sondern was sie wollen: Er will niemanden enttäuschen, sie will nichts Kaputtes und nichts Gesagtes herumliegen lassen.
+- Wiederkehrend: die zwei Listen an der Wand der Kombüse („Tau said yes“, „Riva fixed“) und „Count to three“. Sparsam, höchstens einmal je Akt, und jedes Mal mit einer neuen Wendung. Ein bloßes „No.“ von Tau gibt es weiterhin erst in Akt 111.
+
 | Figur | Eigenschaft | So redet sie | Probe |
 |---|---|---|---|
 | Tau | sagt ja, bevor er die Frage kennt | ganze, freundliche Sätze, bitte und danke, entschuldigt sich beim Gegner, fragt zurück | I'm sorry, my ship can't fly without it. |
