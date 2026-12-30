@@ -5,14 +5,14 @@ import numpy as np
 HERO, PARTNER = ('course',), ('course',)
 
 
-class Flat:
-    """The figures of coursebits.py have no light and no points to hold, build.py wants both."""
+class flat:
+    """A small picture without light and without points to hold, build.py wants both. The next acts use it as well."""
 
-    def __init__(self, name): self.name = name
+    def __init__(self, module, name): self.module, self.name = module, name
 
     def __call__(self, p):
-        import coursebits
-        a = getattr(coursebits, self.name)(p)[0]
+        import importlib
+        a = getattr(importlib.import_module(self.module), self.name)(p)[0]
         return a, np.zeros_like(a), dict(hilt=(0, 0), tip=(0, 0), off=(0, 0))
 
 
@@ -29,7 +29,7 @@ def BOSSES():
 
 def FIGURES():
     import coursebits
-    return [(n, F, Flat(f.__name__), ox, oy, h) for n, f, F, w, h, ox, oy in coursebits.ALL]
+    return [(n, F, flat('coursebits', f.__name__), ox, oy, h) for n, f, F, w, h, ox, oy in coursebits.ALL]
 
 
 def ICONS():

@@ -9,7 +9,7 @@ from passage import riva as riva_, tau as tau_
 
 CALM = dict(sheathed=True, bare=True)
 tau, riva = functools.partial(tau_, look='bigbow'), functools.partial(riva_, look='sash')
-OWN = {"34": "skillicons_bill", "35": "skillicons_piggy", "36": "skillicons_ball", "37": "skillicons_jail", "38": "skillicons_beak", "40": "skillicons_cabinet", "41": "skillicons_sale", "42": "skillicons_spoon", "43": "skillicons_sink", "44": "skillicons_rusk", "45": "skillicons_title", "46": "skillicons_sock", "47": "skillicons_crank", "48": "skillicons_broom", "49": "skillicons_sunrise", "50": "skillicons_minute", "51": "skillicons_scarf", "52": "skillicons_plank", "53": "skillicons_shoes", "54": "skillicons_jar", "55": "skillicons_knock", "56": "skillicons_cherry", "57": "skillicons_twelve", "58": "skillicons_course"}
+OWN = {"34": "skillicons_bill", "35": "skillicons_piggy", "36": "skillicons_ball", "37": "skillicons_jail", "38": "skillicons_beak", "40": "skillicons_cabinet", "41": "skillicons_sale", "42": "skillicons_spoon", "43": "skillicons_sink", "44": "skillicons_rusk", "45": "skillicons_title", "46": "skillicons_sock", "47": "skillicons_crank", "48": "skillicons_broom", "49": "skillicons_sunrise", "50": "skillicons_minute", "51": "skillicons_scarf", "52": "skillicons_plank", "53": "skillicons_shoes", "54": "skillicons_jar", "55": "skillicons_knock", "56": "skillicons_cherry", "57": "skillicons_twelve", "58": "skillicons_course", "59": "skillicons_ladle", "60": "skillicons_pinch", "61": "skillicons_lemon"}
 def sets(act, which, name, names): SKILLS.extend((i, 0, t) if len(q) == 0 else (i, q[0], t) for i, t, *q in names); K = __import__(OWN[act]); sugar.round_icons(K.OWN, [(i, n, t) for i, n, t in SKILLS if i.split('_')[0] in which], f'{OUT}/{name}.png')
 
 
@@ -359,8 +359,16 @@ def small58(): small([('tasteless', 'Old Onion'), ('larder', 'The Crust')], [('t
 def icons58(): SKILLS.clear(); sets('58', ('tasteless', 'larder'), 'skills', [('tasteless_apple', 'Honest Apple 1', 0), ('tasteless_radish', 'Second Prize'), ('tasteless_price', 'Marked Down'), ('tasteless_awning', 'Dry Spot'), ('tasteless_coats', 'Five Coats'), ('larder_cushion', 'Prize Cushion'), ('larder_cover', 'Glass Cover'), ('larder_minute', 'Golden Minute'), ('larder_list', 'One Line Less'), ('larder_jar', 'Rolling Jar')])
 def map58(): map42('sevencourses', (0, 1), ('sevencourses', 'sevencourses_1'), 'act_course')
 
+def foes59(): rows42((('Second Spoon', 'secondspoon'), ('Bread Heel', 'breadheel')))
+def bosses59(): boss('The Critic', 'thecritic', [('writes', 'writes', 0), ('at the pot', 'sniffs', 0), ('five stars', 'drops', 0), ('one more', 'asks', 0), ('in line', 'b_idle', 0), ('his oldest one', 'reads', 0)]); bits('ladlebits', [[('missing', 'fivestars', 'idle', 0), ('there', 'fivestars', 'full', 0), ('all five', 'fivestars', 'five', 0), ('lost', 'fivestars', 'falls', 0)], [('third in line', 'bigbowl', 'idle', 0), ('third', 'thirdchair', 'idle', 0)]], 'kleinteile')
+def places59(): q = both58(); F = fight29; sheet_of([F('queueup', of('breadheel'), **q), F('queueup', of('thecritic'), **q)], 'orte')
+def small59(): small([('queueup', 'The Critic')], [('petalite', 'Petalite')], [], 'kleines')
+def icons59(): SKILLS.clear(); sets('59', ('queueup',), 'skills', [('queueup_bowl', 'Empty Bowl'), ('queueup_bread', 'Dipped Bread'), ('queueup_pot', 'Bottom of Pot'), ('queueup_place', 'My Place'), ('queueup_review', 'Sharp Pencil')])
+def map59(): map42('sevencourses', (2,), ('sevencourses_2',), 'act_ladle')
 
-ACTS = {'58': [look58, foes58, bosses58, dishes58, places58, small58, icons58, map58],
+
+ACTS = {'59': [foes59, bosses59, places59, small59, icons59, map59],
+        '58': [look58, foes58, bosses58, dishes58, places58, small58, icons58, map58],
         '57': [foes57, bosses57, places57, small57, icons57, map57],
         '56': [foes56, bosses56, places56, small56, icons56, map56],
         '55': [foes55, bosses55, places55, small55, icons55, map55],
