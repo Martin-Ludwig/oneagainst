@@ -5,7 +5,7 @@ from passage import riva as riva_, tau as tau_
 
 CALM = dict(sheathed=True, bare=True)
 tau, riva = functools.partial(tau_, look='bigbow'), functools.partial(riva_, look='sash')
-OWN = {"34": "skillicons_bill", "35": "skillicons_piggy", "36": "skillicons_ball", "37": "skillicons_jail", "38": "skillicons_beak", "40": "skillicons_cabinet", "41": "skillicons_sale", "42": "skillicons_spoon", "43": "skillicons_sink", "44": "skillicons_rusk", "45": "skillicons_title", "46": "skillicons_sock"}
+OWN = {"34": "skillicons_bill", "35": "skillicons_piggy", "36": "skillicons_ball", "37": "skillicons_jail", "38": "skillicons_beak", "40": "skillicons_cabinet", "41": "skillicons_sale", "42": "skillicons_spoon", "43": "skillicons_sink", "44": "skillicons_rusk", "45": "skillicons_title", "46": "skillicons_sock", "47": "skillicons_crank"}
 def sets(act, which, name, names): SKILLS.extend((i, 0, t) if len(q) == 0 else (i, q[0], t) for i, t, *q in names); K = __import__(OWN[act]); sugar.round_icons(K.OWN, [(i, n, t) for i, n, t in SKILLS if i.split('_')[0] in which], f'{OUT}/{name}.png')
 
 
@@ -211,7 +211,7 @@ def places42(): q = both42(); sheet_of([fight29('sootport', of('pepperguard'), *
 def small42(): small([('sootport', 'Soot Harbour'), ('match', 'Match Street')], [('dumortierite', 'Dumortierite'), ('vesuvianite', 'Vesuvianite')], [], 'kleines')
 def icons42(): SKILLS.clear(); sets('42', ('sootport', 'match'), 'skills', [('sootport_oar', 'Spoon Oar'), ('sootport_knot', 'Pier Knot'), ('sootport_soup', 'Thimble Soup'), ('sootport_pepper', 'Pepper Cloud'), ('sootport_leaf', 'Leaf Sail'), ('match_strike', 'Quick Match'), ('match_cup', 'Hot Tea Egg'), ('match_box', 'Whole Matchbox'), ('match_lit', 'Lit Window'), ('match_ember', 'Pocket Spark')])
 def map42(name='stove', steps=(1, 2, 3, 4, 5, 'lit'), balls=('stove', 'stove_1', 'stove_5', 'stove_lit'), act='act_spoon'):
-    import importlib; M = importlib.import_module(f'map_{name}'); A = importlib.import_module(act).PLANETS(); L = [Image.fromarray(np.uint8(np.clip(M.paint(True, 5, True) if i == 'lit' else M.paint(True, i), 0, 1) * 255)).convert('RGB') for i in steps]; w, h = L[0].size; s = Image.new('RGB', (w * 4, h * 2 * ((len(L) + 1) // 2))); [s.paste(q.resize((w * 2, h * 2), 0), (i % 2 * w * 2, i // 2 * h * 2)) for i, q in enumerate(L)]; s.save(f'{OUT}/karte.png')
+    import importlib; M = importlib.import_module(f'map_{name}'); A = importlib.import_module(act).PLANETS(); L = [Image.fromarray(np.uint8(np.clip(M.paint(True, max(M.UNTIL), True) if i == 'lit' else M.paint(True, i), 0, 1) * 255)).convert('RGB') for i in steps]; w, h = L[0].size; s = Image.new('RGB', (w * 4, h * 2 * ((len(L) + 1) // 2))); [s.paste(q.resize((w * 2, h * 2), 0), (i % 2 * w * 2, i // 2 * h * 2)) for i, q in enumerate(L)]; s.save(f'{OUT}/karte.png')
     P = [Image.fromarray(np.asarray(f[0] if isinstance(f, tuple) else f).astype(np.uint8)).convert('RGBA') for f in (A[b]() for b in balls)]; s = Image.new('RGBA', (sum(p.width * 3 + 24 for p in P), max(p.height for p in P) * 3 + 24), '#14142c'); x = 12
     for p in P: q = p.resize((p.width * 3, p.height * 3), 0); s.paste(q, (x, 12), q); x += q.width + 24
     s.convert('RGB').save(f'{OUT}/planet.png')
@@ -249,7 +249,19 @@ def small46(): small([('rug', 'The Rug')], [('seraphinite', 'Seraphinite')], [],
 def icons46(): SKILLS.clear(); sets('46', ('rug',), 'skills', [('rug_lasso', 'Wool Lasso'), ('rug_nap', 'Fluffy Nap'), ('rug_gallop', 'Hopper Ride'), ('rug_sock', 'Odd Sock'), ('rug_static', 'Woolly Shock')])
 
 
-ACTS = {'46': [foes46, bosses46, places46, small46, icons46],
+def foes47(): rows42((('Battery', 'battery'), ('Dried Pen', 'driedpen'), ('Old Manual', 'oldmanual')))
+def bosses47():
+    boss('The Knot of Bands', 'knotofbands', [('thin', 'stretches', 1), ('open', 'opens', 0), ('lets go', 'lets_go', 0)]); boss('Spare Key', 'sparekey', [('turns', 'turns', 1), ('her bit', 'her_idle', 0), ('no bit left', 'bare_idle', 0)]); boss('Sugar Coach', 'sugarcoach', [('the lid jumps', 'gap_idle', 0), ('stands', 'stands', 1), ('talks', 'talk', 0)])
+    line_up(f'{OUT}/bueroklammern.png', [[(t, of('coachclip', a, i)) for t, a, i in (('pulls', 'runs', 0), ('knocked off', 'off', 0), ('free', 'free', 2))]], k=3); line_up(f'{OUT}/kurbel.png', [[(t, of('brasscrank', a, i)) for t, a, i in (('the crank', 'idle', 0), ('one end', 'one_end', 1), ('both', 'both', 0))]], k=2)
+    import ringband as T; line_up(f'{OUT}/band-am-ring.png', [[(t, (T.draw(T.frames()[t][i])[0], T.OX, T.H - T.OY)) for t, i in (('calm', 0), ('tight', 1), ('trembles', 0), ('snaps', 0))]], k=4)
+def places47(): q = both42(); sheet_of([fight29('bands', of('battery'), **q), fight29('bands', of('knotofbands'), **q), fight29('keys', of('oldmanual'), **q), fight29('keys', of('sparekey'), far='keys_crank_far', **q)], 'orte'); sheet_of([fight29('coach', of('sugarcoach'), **q), fight29('coach', of('sugarcoach', 'stands', 0), far='coach_shut_far', **q)], 'ort-finale')
+def small47(): small([('bands', 'Rubber Bands'), ('keys', 'Lost Keys')], [('scapolite', 'Scapolite'), ('staurolite', 'Staurolite')], [], 'kleines')
+def icons47(): SKILLS.clear(); sets('47', ('bands', 'keys'), 'skills', [('bands_tangle', 'Rubber Tangle'), ('bands_plaster', 'Elastic Wrap'), ('bands_charge', 'Full Battery'), ('bands_ink', 'Final Ink'), ('bands_belt', 'Stretchy Belt'), ('keys_bunch', 'Jingle'), ('keys_scratch', 'Scratched Lock'), ('keys_oil', 'Spare Part'), ('keys_manual', 'Heavy Manual'), ('keys_ring', 'Key Coat')])
+def map47(): map42('oldsun', (1, 2, 3, 'lit'), ('oldsun', 'oldsun_1', 'oldsun_3', 'oldsun_lit'), 'act_crank')
+
+
+ACTS = {'47': [foes47, bosses47, places47, small47, icons47, map47],
+    '46': [foes46, bosses46, places46, small46, icons46],
     '45': [foes45, bosses45, places45, small45, icons45],
     '44': [foes44, bosses44, places44, small44, icons44],
     '43': [foes43, bosses43, places43, small43, icons43],
@@ -262,7 +274,7 @@ ACTS = {'46': [foes46, bosses46, places46, small46, icons46],
     '36': [foes36, wall36, bidder36, lady36, hat36, shapes36, places36, rule36, icons36, map36, small36],
     '35': [foes35, pig35, bo35, shapes35, places35, rule35, icons35, small35],
     '34': [look34, foes34, tidy34, carat34, arm34, tare34, shapes34, places34, icons34, map34, rule34, small34]}
-STILLS = {'34': 'story_bill', '35': 'story_piggy', '36': 'story_ball', '37': 'story_jail', '38': 'story_beak', '39': 'story_told', '40': 'story_cabinet', '41': 'story_sale', '42': 'story_spoon', '43': 'story_sink', '44': 'story_rusk', '45': 'story_title', '46': 'story_sock'}
+STILLS = {'34': 'story_bill', '35': 'story_piggy', '36': 'story_ball', '37': 'story_jail', '38': 'story_beak', '39': 'story_told', '40': 'story_cabinet', '41': 'story_sale', '42': 'story_spoon', '43': 'story_sink', '44': 'story_rusk', '45': 'story_title', '46': 'story_sock', '47': 'story_crank'}
 JOBS = {f.__name__: f for q in ACTS.values() for f in q}
 for a_, m_ in STILLS.items(): JOBS |= scenes(m_, a_)
 
