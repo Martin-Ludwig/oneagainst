@@ -125,7 +125,7 @@ var saleFinale = Area{
 		{bossKey, beatNamed("Grandmother Magpie")},
 		{"noheal", winWithHeals(1)},
 		{"perfects", perfectsInARow(4)},
-		{"time", hard(winWithin(32 * time.Second))},
+		{"time", hard(winWithin(31 * time.Second))},
 	},
 }
 
