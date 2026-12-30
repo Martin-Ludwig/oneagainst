@@ -345,9 +345,9 @@ var saleAct = Act{
 	Rare:   []string{"longreceipt_unrolled", "counting_gavel"},
 	Nights: saleNights,
 	Bosses: map[string]Master{
-		"longreceipt": {Moves: realCaratSkills},
-		"counting":    {Moves: changeSkills},
-		"notforsale":  {Moves: grandmotherSkills},
+		"longreceipt": {Moves: realCaratSkills, Trick: newRealCarat},
+		"counting":    {Moves: changeSkills, Trick: newExactChange},
+		"notforsale":  {Moves: grandmotherSkills, Trick: newGrandmother},
 	},
 	Souvenirs: []Souvenir{
 		{"kept_mitten", saleEnding.Key, "the mitten"}, {"kept_spoon", saleEnding.Key, "the bent spoon"}, {"kept_bell", saleEnding.Key, "the silent bell"},

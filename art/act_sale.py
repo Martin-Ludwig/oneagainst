@@ -19,8 +19,9 @@ def FIGURES():
 
 
 def ICONS():
+    from types import SimpleNamespace
     import skillicons_sale
-    return [skillicons_sale]
+    return [SimpleNamespace(PAINT=skillicons_sale.OWN)]
 
 
 def LIDS():
@@ -76,3 +77,19 @@ def hung(what):
         else: S.tag(s, 300, 200, 2., lines=1, a=84); X, Y = S.XY(); a = np.radians(84); U, V = (X - 300) * np.cos(a) + (Y - 200) * np.sin(a), -(X - 300) * np.sin(a) + (Y - 200) * np.cos(a); s.a[(np.abs(U - 5) < 30) & (np.abs(V) < 17)] = S.hx('fff4d8')
         got.append(np.asarray(s.a))
     m = np.abs(got[0] - got[1]).max(-1) < .02; return less(np.dstack([np.clip(got[0], 0, 1) * 255, m * 255.]).astype(np.uint8), 20)
+
+
+def LATER():
+    """Step 5 of the map of the tree: the upper bough and the crown."""
+    import map_nestborough as m
+    return {'nestborough_5': ('nestborough', lambda o: m.paint(o, 5))}
+
+
+def STILLS():
+    """The stills of the act, under the keys of the game: the scale tips once for everything that was kept."""
+    from types import SimpleNamespace
+    import story_sale as S
+    kept = {'sale_the_scale_tips_the_mitten': 'sale_the_scale_tips', 'sale_the_scale_tips_the_bent_spoon': 'sale_the_scale_tips_2', 'sale_the_scale_tips_the_silent_bell': 'sale_the_scale_tips_3'}
+    names = {n: f for n, f in S.NAMES.items() if not n.startswith('sale_the_scale_tips')} | kept
+    paint = {n: getattr(S, f) for n, f in names.items()}
+    return [SimpleNamespace(ALL=tuple(paint), NAMES={n: n for n in paint}, **paint)]
