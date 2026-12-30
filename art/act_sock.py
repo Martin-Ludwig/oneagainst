@@ -17,7 +17,20 @@ def BOSSES():
 
 def ICONS():
     import skillicons_sock
+    skillicons_sock.PAINT = skillicons_sock.OWN
     return [skillicons_sock]
+
+
+def STILLS():
+    import story_sock
+    story_sock.ALL = tuple(story_sock.SCENES)
+    return [story_sock]
+
+
+def LATER():
+    """Step 5 of the map: the rug. The sewing basket is dark by then."""
+    import map_stove as m
+    return dict(stove_5=('stove', lambda open_way: m.paint(open_way, 5, bright=False)))
 
 
 def LIDS():

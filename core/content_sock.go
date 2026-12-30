@@ -52,7 +52,7 @@ var sockAreas = []Area{
 			{"big", counted(biggestKey, 1, "Beat Old Fluff at his biggest")},
 			{"drifted", onlyRoad("Always take the right end")},
 			{"perfects", perfectsInARow(5)},
-			{"healthy", hard(winHealthy(80))},
+			{"noheal", hard(winWithHeals(3))},
 		}},
 }
 
@@ -169,7 +169,7 @@ var sockAct = Act{
 	Rare:   []string{"rug_gallop"},
 	Nights: sockNights,
 	Bosses: map[string]Master{
-		"rug": {Moves: fluffSkills},
+		"rug": {Moves: fluffSkills, Trick: newOldFluff},
 	},
 	Finds:    sockFinds,
 	Evenings: sockEvenings,
