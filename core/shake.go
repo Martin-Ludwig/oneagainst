@@ -14,6 +14,7 @@ type Shake struct {
 	Helped bool          // this once a helper is
 	Twice  bool          // both fists meet twice, since she had to practise alone
 	Firm   bool          // no press ends it
+	Button bool          // he presses a button into her hand
 }
 
 // On reports whether they still greet each other.
@@ -33,6 +34,7 @@ func (p *Profile) shake() Shake {
 		Arm:    p.saw(lowArrival) && !p.saw(bathEnding),
 		Averse: p.saw(quarrel) && !p.saw(promise),
 		Twice:  p.Returned(),
+		Button: p.has(ballEnding.Key) && !p.has(buttonsBack) && p.Counts[buttonsKey] < buttonsMost,
 	}
 	if s.Twice {
 		s.Lasts = shakeTwice

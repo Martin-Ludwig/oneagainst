@@ -8,8 +8,9 @@ def FOES():
 
 
 def BOSSES():
-    import bidder, wallflower
-    return [wallflower, bidder]
+    import bidder, rabbit, wallflower
+    from acts import big
+    return [wallflower, bidder, (rabbit, '_big', big(rabbit.frames()), {})]      # a champion of the gallery
 
 
 def FIGURES():
@@ -51,8 +52,8 @@ SHINE = {'kunzite': .5, 'benitoite': .9}
 
 
 def PLANETS():
-    """Water, a meadow, one branch across. favours is the look before anything is told, _1 to _4 follow the steps of the map."""
-    return dict(favours=ball_, **{f'favours_{i}': (lambda i=i: ball_(i)) for i in range(1, 5)})
+    """Water, a meadow, one branch across: the look before anything is told."""
+    return dict(favours=ball_)
 
 
 def ball_(step=0):
@@ -64,3 +65,24 @@ def ball_(step=0):
     if step > 1: s.put(m, m.cube_, .52, -.40, .26)
     if step > 2: s.put(m, lambda: m.pier_(step > 3), -.55, -.30, .34)
     return s.finish('a4dcd8')
+
+
+def STILLS():
+    """The stills of the act, under the keys of the game. The plan on the wall has two more for later."""
+    from types import SimpleNamespace
+    import story_ball as S
+    paint = {n: getattr(S, f) for n, f in S.NAMES.items()}
+    return [SimpleNamespace(ALL=tuple(paint), NAMES={n: n for n in paint}, **paint)]
+
+
+def TOWNS():
+    """The wall with the plan."""
+    def wall():
+        import story_ball
+        return story_ball.plan(1)
+    return dict(noticewall=wall)
+
+
+def MAPS():
+    import map_favours
+    return dict(favours=map_favours)

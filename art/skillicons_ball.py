@@ -93,3 +93,5 @@ def f(c):
         [c.flat(line([(x, -24), (x * .6, -14)], 2), 'd4b4e8') for x in (-9, 0, 9)]; c.put(line([(0, -16), (0, 4)], 4), GOLDG, 1.6); c.put(line([(-18, 0), (-13, 8), (0, 10), (13, 8), (18, 0)], 4), GOLDG, 1.6); c.put(ell(0, 9, 6, 5.4), GOLDG, 2.6)
         for x, y in ((-18, 0), (-7, 5), (7, 5), (18, 0)): c.flat(rect(x - 2, y - 9, x + 2, y, 0), 'fffaf0'); c.flat(ell(x, y - 12.4, 2.6, 4.4), 'fcb040'); c.flat(ell(x, y - 11.6, 1.4, 2.6), 'fffce0')
         c.put(ell(0, 18, 2.4, 3.8), SILV, 1.4)
+
+PAINT = OWN                                                                     # what skillicons.py asks for

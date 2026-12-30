@@ -34,6 +34,12 @@ achievement evenfield/master
 achievement evenfield/narrow
 achievement evenfield/perfects
 achievement evenfield/skills
+achievement favours/challenges
+achievement favours/foes
+achievement favours/master
+achievement favours/narrow
+achievement favours/perfects
+achievement favours/skills
 achievement green/challenges
 achievement green/foes
 achievement green/master
@@ -131,6 +137,7 @@ area cakebridge
 area carfour
 area carnine
 area carpet
+area cheapfloor
 area clockwork
 area closing
 area concord
@@ -150,6 +157,7 @@ area forest
 area freight
 area frost
 area furnace
+area gallery
 area gangway
 area gate
 area halfopen
@@ -268,6 +276,11 @@ challenge carpet/drifted
 challenge carpet/noheal
 challenge carpet/perfects
 challenge carpet/sunday
+challenge cheapfloor/boss
+challenge cheapfloor/drifted
+challenge cheapfloor/hat
+challenge cheapfloor/noheal
+challenge cheapfloor/perfects
 challenge clockwork/boss
 challenge clockwork/perfects
 challenge clockwork/set
@@ -361,6 +374,11 @@ challenge furnace/boss
 challenge furnace/noheal
 challenge furnace/song
 challenge furnace/time
+challenge gallery/boss
+challenge gallery/drifted
+challenge gallery/noheal
+challenge gallery/perfects
+challenge gallery/spill
 challenge gangway/boss
 challenge gangway/drifted
 challenge gangway/healthy
@@ -660,6 +678,7 @@ find coat_check
 find cooling
 find core
 find costume_tag
+find dance_card
 find deed_left
 find deed_right
 find dream
@@ -695,6 +714,7 @@ find night_list
 find old_ballot
 find one_long_track
 find papercrown
+find peacock_receipt
 find pillowcase
 find pocket_fluff
 find postcards
@@ -725,6 +745,7 @@ gem cakebridge
 gem carfour
 gem carnine
 gem carpet
+gem cheapfloor
 gem clockwork
 gem concord
 gem cooling
@@ -740,6 +761,7 @@ gem fire
 gem forest
 gem freight
 gem frost
+gem gallery
 gem gangway
 gem hall
 gem hedge
@@ -814,6 +836,7 @@ quest light_the_lamps
 quest lost_yawn
 quest make_a_path
 quest make_noise
+quest may_they_dance
 quest nets
 quest nose
 quest numbers
@@ -850,6 +873,7 @@ quest walk_together
 quest wave_for_me
 quest wet_porch
 quest what_they_think
+quest win_the_hat
 quest wrong_door
 quest wrong_pieces
 scene 
@@ -860,6 +884,7 @@ scene after_back_half
 scene after_corrected
 scene after_counting_chairs
 scene after_flat
+scene after_forty_years
 scene after_gold_edge
 scene after_key_in_the_sky
 scene after_lines
@@ -949,7 +974,9 @@ scene the_front_half
 scene the_other_half
 scene third_ship
 scene this_thursday
+scene three_favours
 scene three_hats
+scene three_of_her_roots
 scene tie_the_knot
 scene two_cups
 scene two_ends
@@ -959,6 +986,8 @@ scene two_pillows
 scene watch_the_gold
 scene we_brought_the_table
 scene what_happened
+scene worse_music
+scene zero
 set alley
 set avenue
 set bakery
@@ -969,6 +998,7 @@ set cakebridge
 set carfour
 set carnine
 set carpet
+set cheapfloor
 set clockwork
 set concord
 set cooling
@@ -984,6 +1014,7 @@ set fire
 set forest
 set freight
 set frost
+set gallery
 set gangway
 set hall
 set hedge
@@ -1084,6 +1115,10 @@ skill carpet_bottle
 skill carpet_coat
 skill carpet_snuffer
 skill carpet_story
+skill cheapfloor_cane
+skill cheapfloor_punch
+skill cheapfloor_shoes
+skill cheapfloor_waltz
 skill clock_cuckoo
 skill clock_gears
 skill clock_oil
@@ -1167,6 +1202,11 @@ skill frost_icicle
 skill frost_igloo
 skill frost_pick
 skill frost_snowball
+skill gallery_bid
+skill gallery_canape
+skill gallery_chandelier
+skill gallery_fan
+skill gallery_sash
 skill gangway_breakfast
 skill gangway_hatch
 skill gangway_heave
@@ -1466,6 +1506,12 @@ spot evenfield/hedge
 spot evenfield/laws
 spot evenfield/plot
 spot evenfield/yours
+spot favours/cheapfloor
+spot favours/favourboat
+spot favours/gallery
+spot favours/lost_tags
+spot favours/noticewall
+spot favours/warm_chair
 spot green/basic
 spot green/bottle
 spot green/clockwork
@@ -1627,6 +1673,7 @@ world case
 world depot
 world dusk
 world evenfield
+world favours
 world green
 world guffaw
 world hushmount

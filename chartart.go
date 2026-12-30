@@ -10,13 +10,9 @@ const chartSky = 196
 var chartPlanets = map[string]frame{
 	"inside":      {X: 89, Y: 729, W: 73, H: 91, Left: -35, Top: -56},
 	"inside_1":    {X: 164, Y: 729, W: 73, H: 91, Left: -35, Top: -56},
-	"quietside":   {X: 232, Y: 1189, W: 73, H: 74, Left: -35, Top: -38},
+	"quietside":   {X: 159, Y: 1098, W: 73, H: 74, Left: -35, Top: -38},
 	"nestborough": {X: 138, Y: 197, W: 97, H: 123, Left: -47, Top: -76},
 	"favours":     {X: 174, Y: 824, W: 89, H: 89, Left: -43, Top: -46},
-	"favours_1":   {X: 1, Y: 917, W: 89, H: 89, Left: -43, Top: -46},
-	"favours_2":   {X: 92, Y: 917, W: 89, H: 89, Left: -43, Top: -46},
-	"favours_3":   {X: 183, Y: 917, W: 89, H: 89, Left: -43, Top: -46},
-	"favours_4":   {X: 1, Y: 1008, W: 89, H: 89, Left: -43, Top: -46},
 	"tracks":      {X: 1, Y: 634, W: 86, H: 93, Left: -43, Top: -51},
 	"tracks_1":    {X: 89, Y: 634, W: 86, H: 93, Left: -43, Top: -51},
 	"tracks_2":    {X: 177, Y: 634, W: 86, H: 93, Left: -43, Top: -51},
@@ -25,20 +21,20 @@ var chartPlanets = map[string]frame{
 	"hushmount_1": {X: 92, Y: 323, W: 89, H: 107, Left: -48, Top: -64},
 	"yard":        {X: 183, Y: 323, W: 99, H: 102, Left: -49, Top: -64},
 	"yard_1":      {X: 1, Y: 432, W: 99, H: 102, Left: -49, Top: -64},
-	"ships":       {X: 246, Y: 1099, W: 71, H: 83, Left: -34, Top: -49},
-	"ships_1":     {X: 1, Y: 1189, W: 71, H: 83, Left: -34, Top: -49},
+	"ships":       {X: 166, Y: 1008, W: 71, H: 83, Left: -34, Top: -49},
+	"ships_1":     {X: 239, Y: 1008, W: 71, H: 83, Left: -34, Top: -49},
 	"smooth":      {X: 1, Y: 536, W: 76, H: 96, Left: -35, Top: -61},
 	"smooth_1":    {X: 79, Y: 536, W: 76, H: 96, Left: -35, Top: -61},
-	"evenfield":   {X: 1, Y: 1099, W: 78, H: 88, Left: -39, Top: -53},
-	"evenfield_1": {X: 81, Y: 1099, W: 78, H: 88, Left: -39, Top: -53},
-	"yesterday":   {X: 92, Y: 1008, W: 82, H: 89, Left: -40, Top: -55},
-	"yesterday_1": {X: 176, Y: 1008, W: 82, H: 89, Left: -40, Top: -55},
+	"evenfield":   {X: 169, Y: 917, W: 78, H: 88, Left: -39, Top: -53},
+	"evenfield_1": {X: 1, Y: 1008, W: 78, H: 88, Left: -39, Top: -53},
+	"yesterday":   {X: 1, Y: 917, W: 82, H: 89, Left: -40, Top: -55},
+	"yesterday_1": {X: 85, Y: 917, W: 82, H: 89, Left: -40, Top: -55},
 	"post":        {X: 94, Y: 824, W: 78, H: 90, Left: -39, Top: -56},
 	"guffaw":      {X: 1, Y: 824, W: 91, H: 91, Left: -44, Top: -57},
-	"bay":         {X: 154, Y: 1189, W: 76, H: 76, Left: -34, Top: -42},
+	"bay":         {X: 81, Y: 1098, W: 76, H: 76, Left: -34, Top: -42},
 	"august":      {X: 157, Y: 536, W: 98, H: 96, Left: -49, Top: -60},
-	"rounds":      {X: 74, Y: 1189, W: 78, H: 79, Left: -40, Top: -45},
-	"depot":       {X: 161, Y: 1099, W: 83, H: 85, Left: -40, Top: -43},
+	"rounds":      {X: 1, Y: 1098, W: 78, H: 79, Left: -40, Top: -45},
+	"depot":       {X: 81, Y: 1008, W: 83, H: 85, Left: -40, Top: -43},
 	"green":       {X: 1, Y: 197, W: 135, H: 124, Left: -61, Top: -74},
 	"dusk":        {X: 102, Y: 432, W: 89, H: 102, Left: -47, Top: -55},
 	"low":         {X: 193, Y: 432, W: 102, H: 97, Left: -50, Top: -53},
@@ -46,13 +42,13 @@ var chartPlanets = map[string]frame{
 
 // chartVeils are the planets that nobody knows.
 var chartVeils = map[string]frame{
-	"plain": {X: 77, Y: 1274, W: 66, H: 66, Left: -33, Top: -33},
-	"large": {X: 1, Y: 1274, W: 74, H: 74, Left: -37, Top: -37},
-	"ring":  {X: 145, Y: 1274, W: 76, H: 52, Left: -38, Top: -26},
-	"moon":  {X: 223, Y: 1274, W: 61, H: 52, Left: -35, Top: -26},
-	"small": {X: 1, Y: 1350, W: 40, H: 40, Left: -20, Top: -20},
+	"plain": {X: 1, Y: 1179, W: 66, H: 66, Left: -33, Top: -33},
+	"large": {X: 234, Y: 1098, W: 74, H: 74, Left: -37, Top: -37},
+	"ring":  {X: 69, Y: 1179, W: 76, H: 52, Left: -38, Top: -26},
+	"moon":  {X: 147, Y: 1179, W: 61, H: 52, Left: -35, Top: -26},
+	"small": {X: 210, Y: 1179, W: 40, H: 40, Left: -20, Top: -20},
 }
 
-var chartShip = frame{X: 43, Y: 1350, W: 46, H: 25, Left: -23, Top: -12}
+var chartShip = frame{X: 252, Y: 1179, W: 46, H: 25, Left: -23, Top: -12}
 
-var chartMoon = frame{X: 91, Y: 1350, W: 20, H: 20, Left: -10, Top: -10}
+var chartMoon = frame{X: 1, Y: 1247, W: 20, H: 20, Left: -10, Top: -10}

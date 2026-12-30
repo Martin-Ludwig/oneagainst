@@ -44,3 +44,7 @@ chair_dents              Tau looks at the dents beside the hatch
 chair_own_track          the two walk on into the white, their own track lies behind them
 chair_so_quietly         Tau looks at the dents beside the hatch
 chair_every_window       Tau looks along the track that leads past the windows
+
+# act 36
+ball_zero                the old lady has turned Tau around to read the tag on his back
+rabbit_big               the cards that the rabbit deals fly past its own eyes
