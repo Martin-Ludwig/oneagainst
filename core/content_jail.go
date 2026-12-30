@@ -6,11 +6,11 @@ import "time"
 // out of, and moves behind bars. The rules are in jail.go.
 
 const (
-	cellsMost   = 2
+	CellsMost   = 2
 	slapsFaster = 40 // percent, once both big moves of the Warden are locked up
 
-	lockEvery  = 4 * time.Second // Tumbler
-	locksMost  = 5
+	LockEvery  = 4 * time.Second // Tumbler
+	LocksMost  = 5
 	lockForce  = 10 // percent for every lock, only her big move
 	lockSlower = 3  // percent for every lock
 	lockBursts = 8  // damage to Tumbler for every lock that a shared move blows up

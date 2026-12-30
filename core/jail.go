@@ -18,7 +18,7 @@ type Cell struct {
 // it until the run ends, or until two other moves have pushed it out.
 type Cells struct {
 	noTrick
-	Held []Cell // at most cellsMost, the oldest first
+	Held []Cell // at most CellsMost, the oldest first
 }
 
 func newCells() Trick { return &Cells{} }
@@ -46,7 +46,7 @@ func (c *Cells) robbed(b *Bout, m *Move) {
 	}) {
 		return
 	}
-	if len(c.Held) == cellsMost {
+	if len(c.Held) == CellsMost {
 		if old := c.Held[0]; old.Foe == b.Foe.Name {
 			c.jail(b, old.Move, false)
 		}
@@ -65,7 +65,7 @@ func (c *Cells) robbed(b *Bout, m *Move) {
 }
 
 func (c *Cells) Won(b *Bout) {
-	if b.Boss() && len(c.Held) == cellsMost {
+	if b.Boss() && len(c.Held) == CellsMost {
 		b.Count(bothKey)
 	}
 }
@@ -159,17 +159,17 @@ func (w *Wicket) Edges() Edges {
 // Tumbler hangs locks on her ball: each makes her big move stronger and slower.
 type Tumbler struct {
 	noTrick
-	Locks int           // on the ball, at most locksMost
-	Clock time.Duration // toward the next one, every lockEvery
+	Locks int           // on the ball, at most LocksMost
+	Clock time.Duration // toward the next one, every LockEvery
 	big   bool          // she loads her big move
 }
 
 func newTumbler() Trick { return &Tumbler{} }
 
 func (u *Tumbler) Pass(b *Bout) bool {
-	if u.Clock += b.Dt; u.Clock >= lockEvery {
-		u.Clock -= lockEvery
-		u.Locks = min(u.Locks+1, locksMost)
+	if u.Clock += b.Dt; u.Clock >= LockEvery {
+		u.Clock -= LockEvery
+		u.Locks = min(u.Locks+1, LocksMost)
 	}
 	m := b.Loads()
 	u.big = m != nil && m.Big

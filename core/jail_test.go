@@ -177,14 +177,14 @@ func TestTheWardensCells(t *testing.T) {
 func TestLocksGatherAndBreak(t *testing.T) {
 	r, u := jailed[*Tumbler](t, 1)
 	b := boutOf(r)
-	for b.Dt = lockEvery - frame; u.Locks == 0; b.Dt = frame {
+	for b.Dt = LockEvery - frame; u.Locks == 0; b.Dt = frame {
 		u.Pass(b)
 	}
 	for range 9 {
-		b.Dt = lockEvery
+		b.Dt = LockEvery
 		u.Pass(b)
 	}
-	if u.Locks != locksMost {
+	if u.Locks != LocksMost {
 		t.Fatalf("%d locks", u.Locks)
 	}
 	big := Blow{Move: &tumblerSkills[1].Stages[0], Theirs: true, Damage: 100}
@@ -202,10 +202,10 @@ func TestLocksGatherAndBreak(t *testing.T) {
 		t.Error("the small one is slower")
 	}
 	press(r, 0, false)
-	if press(r, 0, true); u.Locks != locksMost {
+	if press(r, 0, true); u.Locks != LocksMost {
 		t.Error("the basic attack breaks a lock")
 	}
-	if press(r, r.Hero.chain("basic_heavy"), false); u.Locks != locksMost-1 || r.Hero.Deeds.Counts[brokenKey] != 1 {
+	if press(r, r.Hero.chain("basic_heavy"), false); u.Locks != LocksMost-1 || r.Hero.Deeds.Counts[brokenKey] != 1 {
 		t.Errorf("%d locks after a costly hit", u.Locks)
 	}
 }
