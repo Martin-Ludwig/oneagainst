@@ -517,7 +517,6 @@ challenge mail/perfects
 challenge mail/stops
 challenge match/boss
 challenge match/drifted
-challenge match/healthy
 challenge match/lamps
 challenge match/noheal
 challenge match/perfects
