@@ -75,6 +75,7 @@ Nur das Bauen, ohne Planung, Texte und Zeichnungen. Dollar nach der Preisliste d
 | 52 | Sonnet: Regeln, Bilder (104k Token, 34 min neben anderem), Anzeige (155k, 23 min). Opus: Balance, Abnahme (127k, 23 min) | rund 90 min neben anderem | nicht gerechnet | `story.py` ohne Namen malt nichts mehr (vier Agenten sind darauf hereingefallen). `art/acts.py` lässt Akte weg, die `core/acts.go` noch nicht kennt |
 | 53 | Sonnet: Regeln, Bilder (115k Token, 45 min neben anderem), Anzeige (73k, 6 min). Opus: Balance, Abnahme (110k, 33 min) | rund 90 min neben anderem | nicht gerechnet | `Looks` in einer Szene brauchen einen `Button`, sonst kommt man nicht weiter; bei Gabelungen steht der erste Name links, die Zeile muss dazu passen. „Höchstens 3-mal heilen“ ist auf Normal oft geschenkt: nur schwer, wenn `trying` es nicht jedes Mal schafft |
 | 54 | Opus: Regeln mit zwei Haken (204k Token, 26 min), Abnahme (151k, 52 min neben anderem). Sonnet: Bilder (102k, 33 min), Anzeige (102k, 17 min) | rund 150 min neben anderem | nicht gerechnet | Ein Kampf, den niemand gewinnt, braucht am Ende eigene Bilder: Was beim Sieg gilt (Figur geht ab, Text groß), passt dort nicht. `Scene.Fight` startet so einen Kampf aus einer Szene |
+| 55 | Sonnet: Regeln (62k Token, 3 min), Bilder (95k, 34 min neben anderem), Anzeige (59k, 9 min). Opus: Balance, Abnahme (91k, 20 min) | rund 60 min neben anderem | nicht gerechnet | Ein Abend, der nach dem Akt nicht mehr kommen darf, ist leicht zu übersehen: Der Regelauftrag muss die Zeile im Rahmen nennen |
 
 ## Welches Modell für was
 
