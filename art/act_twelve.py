@@ -2,6 +2,16 @@
 import numpy as np
 
 
+class Flat:
+    """The figures of twelvebits.py have no light and no points to hold, build.py wants both."""
+
+    def __init__(self, draw): self.draw = draw
+
+    def __call__(self, p):
+        a = self.draw(p)[0]
+        return a, np.zeros_like(a), dict(hilt=(0, 0), tip=(0, 0), off=(0, 0))
+
+
 def FOES():
     import leftoverminute, snooze
     return [snooze, leftoverminute]
@@ -15,7 +25,7 @@ def BOSSES():
 
 def FIGURES():
     import twelvebits
-    return [(n, F, f, ox, oy, h) for n, f, F, w, h, ox, oy in twelvebits.ALL]
+    return [(n, F, Flat(f), ox, oy, h) for n, f, F, w, h, ox, oy in twelvebits.ALL]
 
 
 def ICONS():
@@ -69,3 +79,14 @@ def GEMS():
 
 
 SHINE = {'barite': .5, 'enstatite': .7}
+
+
+def SOUVENIRS():
+    """The minute that they would take twice. Only one of the three ever hangs."""
+    def small(k):
+        def paint():
+            from PIL import Image
+            import twelvebits
+            im = Image.fromarray(np.asarray(twelvebits.minute(dict(k=k))[0])).resize((24, 19), Image.BOX); a = np.asarray(im).copy(); a[..., 3] = np.where(a[..., 3] > 110, 255, 0); return a
+        return paint
+    return dict(twice_landing=small(0), twice_breakfast=small(1), twice_feast=small(2))
