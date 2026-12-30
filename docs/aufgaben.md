@@ -136,7 +136,7 @@ Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, e
 | 121 | Akte 27 bis 33, einer nach dem anderen nach `docs/akte/README.md` | Projekt, `claude/project-thread-n8470a` | fertig 30.12.2026, 0.110.0 bis 0.117.0 (ohne 0.113.0) |
 | 122 | Zeichen der Tasten im Bau für das RG 35 | Projekt, `claude/project-thread-at3sgj` | fertig 29.12.2026, 0.109.1 |
 | 123 | Akte 34 bis 41, einer nach dem anderen nach `docs/akte/README.md` | Projekt, `claude/project-thread-n8470a` | fertig 30.12.2026, 0.118.0 bis 0.125.0 |
-| 124 | Quests des Tages: alle in einem Gebiet, nach jeder Nacht neue, Geschichten bleiben (neu: `core/daily.go`; `core/quest.go`, `core/day.go`, `Quests` in `core/content.go`, `map.go`, `village.go`) | Projekt, `claude/project-thread-hu3syw` | belegt 30.12.2026 |
+| 124 | Quests des Tages: alle in einem Gebiet, nach jeder Nacht neue, Geschichten bleiben (neu: `core/daily.go`; `core/quest.go`, `core/day.go`, `Quests` in `core/content.go`, `map.go`, `village.go`) | Projekt, `claude/project-thread-hu3syw` | fertig 30.12.2026, 0.126.0 |
 | 125 | Akte 42 bis 49, einer nach dem anderen nach `docs/akte/README.md` | Projekt, `claude/project-thread-zmfkjh` | belegt 30.12.2026 |
 | 126 | Herausforderungen verständlich und schaffbar: genaue Texte, je Gebiet genau eine schwere (`core/challenge.go`, `goals.go`, nur die Listen `Challenges` in `core/content*.go`) | Projekt, `claude/project-thread-qaehas` | fertig 30.12.2026, 0.126.0 |
 

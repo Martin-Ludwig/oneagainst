@@ -145,9 +145,10 @@ func (g *Game) sleep(then func()) {
 	}
 	p.Supplies += found
 	p.Day = Day{}
+	lines := append(append(slices.Clone(morning.Lines), basket), g.newQuests()...)
 	g.save()
 	night := func() {
-		g.showStory(append(evening, Slide{Key: table, Lines: append(slices.Clone(morning.Lines), basket)}), func() { g.tellOnce(p.wakes(), then) })
+		g.showStory(append(evening, Slide{Key: table, Lines: lines}), func() { g.tellOnce(p.wakes(), then) })
 	}
 	if special != nil {
 		g.tellOnce([]Scene{*special}, night)
