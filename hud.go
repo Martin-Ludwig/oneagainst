@@ -80,6 +80,8 @@ type hud struct {
 	dress, costume                                      string                  // what all four buttons show, see display, and the picture that is drawn instead of any now
 	peace                                               bool                    // nobody can lose HP, see display
 	gallery                                             bool                    // an audience sits above the fight
+	dark                                                bool                    // the bar of the foe lies in the dark, see display
+	push                                                float32                 // how far the foe stands from its place, see display
 	greeting                                            bool                    // the name of a new foe is shown
 	hush                                                core.Hush               // what the running fight does not show
 	hidden                                              bool                    // the foe does not let anybody see what it loads

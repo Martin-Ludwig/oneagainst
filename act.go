@@ -70,9 +70,11 @@ type display struct {
 	below      func(h *hud)
 	costume    string // the picture that all four buttons show instead of their own
 	peace      bool
-	away       bool // Riva is in the picture of the foe, she is missing at her place
-	firm       bool // the pose stays, whether the foe strikes or is hurt, away does this too
-	bare       bool // no flowers either, the HP do not matter any more
+	dark       bool    // nobody sees what the foe loads, nor how much HP it has
+	push       float32 // how far the foe has been pushed from its place
+	away       bool    // Riva is in the picture of the foe, she is missing at her place
+	firm       bool    // the pose stays, whether the foe strikes or is hurt, away does this too
+	bare       bool    // no flowers either, the HP do not matter any more
 }
 
 // signs find the one of a trick. Every trick has one, a test says which is missing.

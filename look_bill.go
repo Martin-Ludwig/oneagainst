@@ -153,7 +153,7 @@ const betweenX, betweenY = 322, 270
 // pinchable paints the last part of the way of a big move golden, and rings the move while a
 // hit takes it.
 func (h *hud) pinchable(p *core.Pinch, d dial, foe, hero *core.Fighter) {
-	if !foe.LoadsBig() || !p.Open() {
+	if h.dark || !foe.LoadsBig() || !p.Open() { // in the dark the eyes of the foe say it
 		return
 	}
 	way, at := flight(d, hero), foe.Bar.Progress()

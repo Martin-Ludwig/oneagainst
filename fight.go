@@ -69,6 +69,7 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	h.dress = ""
 	view.far, view.keeps, view.bare, view.clothes = "", [2]string{}, false, [2]string{}
 	view.away, view.firm = false, false
+	h.dark, h.push = false, 0
 	view.unsaid = r.Hush() >= core.NoHealth
 	if r.ShipDone() {
 		view.far = strconv.Itoa(core.PartsOfShip)
@@ -79,6 +80,10 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 		}
 		view.clothes = [2]string{cmp.Or(s.his, view.clothes[0]), cmp.Or(s.hers, view.clothes[1])}
 		view.away, view.firm = view.away || s.away, view.firm || s.firm
+		h.dark, h.push = h.dark || s.dark, h.push+s.push
+		if s.push != 0 {
+			view.foe.home = foeX + s.push
+		}
 		view.bare, h.dress = view.bare || s.bare, cmp.Or(s.costume, h.dress)
 		view.keeps = [2]string{cmp.Or(s.him, view.keeps[0]), cmp.Or(s.her, view.keeps[1])}
 	}
@@ -416,6 +421,13 @@ func (h *hud) health(f *core.Fighter, x float32) {
 	if f.Ends != nil {
 		h.twoEnds(f)
 		return
+	}
+	if x == foeX {
+		x += h.push
+		if h.dark {
+			shroud(x, 312, 24, 12)
+			return
+		}
 	}
 	z, y, c := float32(3), float32(311), ivory
 	if low(f) {
@@ -769,6 +781,10 @@ func flight(d dial, hero *core.Fighter) func(p float32) (x, y float32) {
 func (h *hud) intent(d dial, f, hero *core.Fighter) {
 	c := f.Current()
 	if c == nil {
+		return
+	}
+	if h.dark { // where its next move would be shown
+		shroud(min(d.x+0.95*d.r, 546), max(d.top-16, 44), 32, 22)
 		return
 	}
 	flight := flight(d, hero)
