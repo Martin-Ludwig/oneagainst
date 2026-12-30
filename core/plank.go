@@ -10,9 +10,9 @@ import (
 // on before it arrives.
 
 const (
-	turnBack     = 600 * time.Millisecond // a bucket that was thrown back is shown
+	TurnBack     = 600 * time.Millisecond // a bucket that was thrown back is shown
 	passTogether = 300 * time.Millisecond // two hits that arrive closer than this jam the chain
-	passJams     = 2 * time.Second
+	PassJams     = 2 * time.Second
 
 	highTideKey = "fights_at_high_tide"
 	lowTideKey  = "fights_at_low_tide"
@@ -156,7 +156,7 @@ func (t *TideTable) Feel(b *Bout, m Blow) {
 	if !third && !m.Stopped {
 		return
 	}
-	t.Crossed = Pause(tableStops)
+	t.Crossed = Pause(TableStops)
 	b.Empty()
 	b.Count(crossedKey)
 	switch t.Corrections++; t.Corrections {
@@ -189,7 +189,7 @@ func (g *LoudestGull) Pass(b *Bout) bool {
 // Passed is a hit on its way through the row.
 type Passed struct {
 	HP      int
-	Age     time.Duration // it arrives at passTakes
+	Age     time.Duration // it arrives at PassTakes
 	Pressed bool          // somebody chose the move
 }
 
@@ -201,7 +201,7 @@ type BucketChain struct {
 	Jammed  Pause
 	Low     bool          // the water stays low
 	Throws  bool          // buckets fly
-	Clock   time.Duration // since the last one arrived, one is in the air at the end of bucketEvery
+	Clock   time.Duration // since the last one arrived, one is in the air at the end of BucketEvery
 	Flies   bool          // it can be seen
 	Full    bool          // the next one is
 	Held    Pause         // a full one holds the heroes up
@@ -237,7 +237,7 @@ func (c *BucketChain) send(b *Bout, hp int, pressed bool) {
 func (c *BucketChain) Feel(b *Bout, m Blow) {
 	c.send(b, m.Damage, m.Pressed)
 	if c.Held > 0 && m.Pressed && m.Costly() {
-		c.Held, c.Back = 0, Pause(turnBack)
+		c.Held, c.Back = 0, Pause(TurnBack)
 		b.Heroes.Halt = 0
 	}
 }
@@ -270,7 +270,7 @@ func (c *BucketChain) arrive(b *Bout) {
 	c.since += b.Dt
 	way := c.Way[:0]
 	for _, p := range c.Way {
-		if p.Age += b.Dt; p.Age < passTakes {
+		if p.Age += b.Dt; p.Age < PassTakes {
 			way = append(way, p)
 			continue
 		}
@@ -281,7 +281,7 @@ func (c *BucketChain) arrive(b *Bout) {
 		b.Harm(p.HP)
 		c.delivering = false
 		if c.arrivedBefore && c.since < passTogether && (p.Pressed || c.sincePressed) {
-			c.Jammed, c.arrivedBefore = Pause(passJams), false
+			c.Jammed, c.arrivedBefore = Pause(PassJams), false
 			b.Empty()
 			continue
 		}
@@ -293,14 +293,14 @@ func (c *BucketChain) arrive(b *Bout) {
 func (c *BucketChain) throw(b *Bout) {
 	c.Held.Pass(b.Dt)
 	c.Back.Pass(b.Dt)
-	if c.Clock += b.Dt; c.Clock >= bucketEvery {
+	if c.Clock += b.Dt; c.Clock >= BucketEvery {
 		c.Clock = 0
 		if c.Full {
-			c.Held = Pause(bucketStops)
-			b.Halt(bucketStops)
+			c.Held = Pause(BucketStops)
+			b.Halt(BucketStops)
 		}
 		c.Arrived++
 		c.Full = c.Arrived%2 == 1
 	}
-	c.Flies = c.Clock >= bucketEvery-bucketShows
+	c.Flies = c.Clock >= BucketEvery-BucketShows
 }

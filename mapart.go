@@ -45,6 +45,7 @@ var mapAxles = map[string]rl.Vector2{
 	"stove":       {X: 108, Y: 128},
 	"oldsun":      {X: 108, Y: 146},
 	"backstage":   {X: 150, Y: 142},
+	"littledoor":  {X: 128, Y: 146},
 }
 
 // mapHero is the hero, small.
