@@ -94,6 +94,11 @@ func (p *Profile) lineOf(all []lineOfDay) *lineOfDay {
 			fit = rest
 		}
 	}
+	if p.lent() {
+		if rest := slices.DeleteFunc(slices.Clone(fit), func(l *lineOfDay) bool { return l.names("Baron Magpie") }); len(rest) > 0 {
+			fit = rest
+		}
+	}
 	i := slices.IndexFunc(fit, func(l *lineOfDay) bool { return !slices.Contains(p.Evenings, l.Key) })
 	if i < 0 {
 		i = 0
