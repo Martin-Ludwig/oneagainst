@@ -276,7 +276,7 @@ func (e *Enemy) choose(hero *Fighter, rng *rand.Rand) int {
 	}
 	var ready []int
 	for i, c := range e.Chains {
-		if i == 0 || i == e.shy || c.Cooldown > 0 || c.Empty || c.Skill.ID == e.answer {
+		if i == 0 || i == e.shy || c.Cooldown > 0 || c.Empty || c.Rests || c.Skill.ID == e.answer {
 			continue
 		}
 		if c.Stage > 0 {

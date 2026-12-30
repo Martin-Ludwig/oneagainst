@@ -64,7 +64,7 @@ var (
 )
 
 var jailAreas = []Area{
-	{Set: setByID("outerdoors"), Also: []func() Trick{newKnot}, Hails: []string{"Door Knob: Visitors push. Prisoners pull. I turn red either way."}, After: "gallery", Rank: 47,
+	{Set: setByID("outerdoors"), Trick: newCells, Also: []func() Trick{newKnot}, Hails: []string{"Door Knob: Visitors push. Prisoners pull. I turn red either way."}, After: "gallery", Rank: 47,
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Fewer Doors", "Better Doors"}, Line: "Chain: Right has better ones."},
 		Supplies: 9, Stages: 10, Gold: 58, Guests: []EnemyKind{jailLabel, jailDoorman}, Words: []string{
 			"Warden Wicket: It is ten o'clock, and nobody has got out. Visiting hours are over.",
@@ -81,7 +81,7 @@ var jailAreas = []Area{
 			{"perfects", perfectsInARow(9)},
 			{"noheal", winWithHeals(4)},
 		}},
-	{Set: setByID("innercell"), Also: []func() Trick{newKnot}, Hails: []string{"Master Key: I fit every door in here, and I don't belong to any of them."}, After: "outerdoors",
+	{Set: setByID("innercell"), Trick: newCells, Also: []func() Trick{newKnot}, Hails: []string{"Master Key: I fit every door in here, and I don't belong to any of them."}, After: "outerdoors",
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Narrow Hall", "Wide Hall"}, Line: "Master Key: I'd take the narrow one. The wide one is guarded."},
 		Supplies: 9, Stages: 10, Gold: 59, Guests: []EnemyKind{cellKnob, cellPickpocket, cellLadder}, Words: []string{
 			"Tau: Good morning. We've come to let you out.",
@@ -258,8 +258,8 @@ var jailAct = Act{
 	Rare:   []string{"outerdoors_chain", "innercell_breakout"},
 	Nights: jailNights,
 	Bosses: map[string]Master{
-		"outerdoors": {Moves: wicketSkills},
-		"innercell":  {Moves: tumblerSkills},
+		"outerdoors": {Moves: wicketSkills, Trick: newWicket},
+		"innercell":  {Moves: tumblerSkills, Trick: newTumbler},
 	},
 	Finds:    jailFinds,
 	Visits:   jailVisits,

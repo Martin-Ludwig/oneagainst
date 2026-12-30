@@ -73,3 +73,6 @@ def f(c):
     c.bg(B_WARM, 20, 24, 40, 1.7, rays=13, seed=2209); [c.put(ell(x, y, a, b), SMOKE, 3) for x, y, a, b in ((8, 40, 11, 8), (24, 44, 12, 8), (40, 41, 11, 8), (4, 28, 7, 7))]
     with at(29, 20, 24): c.put(rect(-11, -17, 11, 17, 1.6), DOOR, 3); [c.put(rect(-6, y, 6, y + 10, 1), DOOR, 2) for y in (-13, 2)]; c.flat(ell(-7.6, 0, 2, 2), 'fce08c'); [c.put(rect(9, y, 14, y + 4, 0), GOLDG, 1) for y in (-12, 8)]
     bang(c, (((10, 8), (4, 3)), ((13, 16), (4, 15)), ((16, 4), (13, -2))), 'ffffff', 2.4)
+
+
+PAINT = OWN                                                                     # what skills.py asks for
