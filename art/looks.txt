@@ -83,3 +83,9 @@ jar_a_label_on_every_one both look along the shelves full of jars
 jar_without_sound        both look at the half midnight built of jars
 # act 55
 knock_i_heard_it         Tau looks at the needle that sews behind the boards on the right
+# act 56
+cherry_benches_for_the_cake both look at the four benches and the crowd on the right
+cherry_both_move         both strike the same way, at the spark on the right
+cherry_no_name           the three have just arrived and look at the five houses
+youngemil                he bends over his cake, both eyes stay free
+youngman                 his sleeve comes up by his cheek, the eye stays free
