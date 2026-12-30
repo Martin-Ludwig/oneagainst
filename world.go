@@ -1172,6 +1172,9 @@ func init() {
 // lookIn is the look of a foe in a certain place.
 func lookIn(place, foe string) look {
 	l := lookOf(foe)
+	if drawn, ok := toldLooks[foe]; ok && place == "The Plan" {
+		l = look{drawn, rl.White}
+	}
 	if place == "Grey Alley" && slices.Contains(greys, l.figure) {
 		l.figure += "_grey"
 	}

@@ -34,7 +34,7 @@ var toldFinale = Area{
 		ID: "toldplan", Name: "The Plan", Place: "The Plan", Color: "#F0D070", Spark: "#FFFFFF",
 		Boss: EnemyKind{ID: "told_carat", Name: "Tiny Uncle Carat", HP: 170, Power: 14, Pause: 450 * time.Millisecond},
 	},
-	After: "pier", Rank: 49, Stages: 4, InOrder: true, Told: true,
+	After: "pier", Rank: 49, Stages: 4, InOrder: true, Told: true, Trick: newTelling,
 	Gold: 30, Duel: true,
 	Words: []string{
 		"Baron Magpie: Then my uncle comes in. He is tiny, and he is afraid of me.",
