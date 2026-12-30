@@ -66,14 +66,14 @@ func init() {
 		}}
 		switch {
 		case k.Holds != core.LiftsNothing:
-			d.away = k.Holds == core.LiftsRiva
+			d.away, d.firm = k.Holds == core.LiftsRiva, true // his other pictures have empty hands
 			if now-hoisted.since < hoisting.Seconds() {
 				d.pose = still("lifts_"+hoists[k.Holds], step(hoisted.since, 4))
 			} else {
 				d.pose = still("holds_"+hoists[k.Holds], int(now/hoistStep.Seconds())%4)
 			}
 		case now-hoisted.at < letting.Seconds():
-			d.pose, d.firm = still(hoisted.after, step(hoisted.at, 3)), hoisted.after == "drops"
+			d.pose, d.firm = still(hoisted.after, step(hoisted.at, 3)), true
 		}
 		return d
 	})

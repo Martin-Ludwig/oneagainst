@@ -7827,7 +7827,7 @@
    "boss": {
     "id": "the_plug",
     "name": "The Plug",
-    "hp": 400,
+    "hp": 420,
     "power": 16,
     "pauseMs": 450,
     "skills": [
@@ -7868,7 +7868,7 @@
      "id": "raisin",
      "name": "Raisin",
      "hp": 110,
-     "power": 11,
+     "power": 13,
      "pauseMs": 500,
      "skills": [
       "basic_jab",
@@ -7881,7 +7881,7 @@
      "id": "crust",
      "name": "Crust",
      "hp": 120,
-     "power": 11,
+     "power": 13,
      "pauseMs": 650,
      "skills": [
       "basic_blade",
@@ -7898,8 +7898,8 @@
    "boss": {
     "id": "king_ant_again",
     "name": "King Ant",
-    "hp": 340,
-    "power": 19,
+    "hp": 420,
+    "power": 22,
     "pauseMs": 450,
     "skills": [
      "basic_jab",
