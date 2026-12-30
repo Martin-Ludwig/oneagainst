@@ -57,14 +57,18 @@ func (r *Run) callLittle() {
 func (r *Run) nextLittle() {
 	r.Turn++
 	if len(r.little) == 0 {
+		last := r.Enemy
 		r.Enemy, r.aside = *r.aside, nil
+		r.passOn(&last)
 		r.Enemy.wait = r.Enemy.pause
 		return
 	}
+	last := r.Enemy
 	r.Enemy = newEnemy(r.little[0], 1, false)
 	r.little = r.little[1:]
 	r.meet()
 	r.Enemy.begin(&r.Hero)
+	r.passOn(&last)
 	r.Intro = introShown
 }
 

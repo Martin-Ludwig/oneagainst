@@ -143,6 +143,9 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	if r.Hall != nil {
 		h.quiet(r.Hall)
 	}
+	if r.Drills() && !r.Paused {
+		h.drill()
+	}
 	h.ringside(r)
 	h.twoOfThem(view, &r.Enemy)
 	h.tricks(r, view)

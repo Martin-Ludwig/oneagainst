@@ -199,6 +199,7 @@ func (r *Run) open() {
 
 func (r *Run) nextStage() {
 	r.Stage++
+	last := r.Enemy
 	var id string
 	if r.venture != nil {
 		id, r.Enemy = r.venture.foe(r)
@@ -219,6 +220,7 @@ func (r *Run) nextStage() {
 		r.Hero.begin(&r.Enemy.Fighter)
 	}
 	r.Enemy.begin(&r.Hero)
+	r.passOn(&last)
 	r.Intro, r.Moment = introShown, Moment{}
 	r.speak()
 }
@@ -529,6 +531,9 @@ func (r *Run) advance(dt time.Duration) {
 		return
 	}
 	r.Intro = max(r.Intro-dt, 0)
+	if r.drill() {
+		return
+	}
 	if r.Offered() == 0 { // nobody fights while there is something to answer
 		r.Time += dt
 	}

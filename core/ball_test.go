@@ -17,7 +17,7 @@ func atTheHat(t *testing.T, boss func() Trick) (*Run, *Hat, *Bout) {
 	a := Areas[0]
 	a.Trick, a.Also = first, also
 	g := NewGame(Options{Store: &memStore{}})
-	g.Profile.Difficulty = Normal
+	g.Profile.Difficulty, g.Profile.Seen = Normal, append(g.Profile.Seen, parryKey)
 	r := started(g, a)
 	r.Hero.HP, r.Hero.MaxHP, r.Enemy.HP, r.Enemy.MaxHP = 9999, 9999, 9999, 9999
 	r.Hero.Energy = MaxEnergy

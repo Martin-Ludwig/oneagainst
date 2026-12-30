@@ -139,6 +139,7 @@ Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, e
 | 124 | Quests des Tages: alle in einem Gebiet, nach jeder Nacht neue, Geschichten bleiben (neu: `core/daily.go`; `core/quest.go`, `core/day.go`, `Quests` in `core/content.go`, `map.go`, `village.go`) | Projekt, `claude/project-thread-hu3syw` | fertig 30.12.2026, 0.126.0 |
 | 125 | Akte 42 bis 49, einer nach dem anderen nach `docs/akte/README.md` | Projekt, `claude/project-thread-zmfkjh` | belegt 30.12.2026 |
 | 126 | Herausforderungen verständlich und schaffbar: genaue Texte, je Gebiet genau eine schwere (`core/challenge.go`, `goals.go`, nur die Listen `Challenges` in `core/content*.go`) | Projekt, `claude/project-thread-qaehas` | fertig 30.12.2026, 0.127.0 |
+| 127 | Poison, Burn und Bleed gehen auf den nächsten Gegner über, die erste Parade wird geübt (`core/status.go`, `core/difficulty.go`, `parry.go`) | Projekt, `claude/project-thread-g5s491` | fertig 30.12.2026, 0.129.0 |
 
 Höchstens zwei Gebiete gleichzeitig. Aufgabe 1 zuerst, denn jedes weitere Gebiet macht den Start sonst schwerer.
 

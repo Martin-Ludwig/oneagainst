@@ -135,18 +135,40 @@ func TestParry(t *testing.T) {
 	}
 }
 
-// How to parry is said once, as soon as there is something to parry.
-func TestParryIsTaught(t *testing.T) {
+// The first time that somebody can parry, the fight waits for it, also in an old game.
+func TestParryIsPractised(t *testing.T) {
 	for _, level := range []string{"", Easy, Normal} {
-		b := bot{lazy: true, level: level}
-		said := 0
-		r := b.run(Areas[0], defaultLoadout, 1, func(r *Run) {
-			if r.Twist.Text == textParry && r.Twist.Age == 0 {
-				said++
+		g := NewGame(Options{})
+		g.Profile.Difficulty, g.Profile.Seen = level, append(g.Profile.Seen, "parry", wordsKey(Areas[0]))
+		g.startRun(Areas[0])
+		r := g.Screen.(*Run)
+		r.Stage = r.Area.Stages - 1
+		r.nextStage()
+		r.Hero.MaxHP, r.Hero.HP, r.Enemy.MaxHP, r.Enemy.HP = 9999, 9999, 9999, 9999
+		for range 60 * 60 {
+			if g.Update(Input{}, frame); r.Drills() {
+				break
 			}
-		})
-		if want := one(level != ""); said != want || r.game.Profile.has(parryKey) != (want == 1) {
-			t.Errorf("%s: said %d times", level, said)
+		}
+		if r.Drills() != (level != "") {
+			t.Fatalf("%q: waits %v", level, r.Drills())
+		}
+		if level == "" {
+			continue
+		}
+		at, foe := r.Time, r.Enemy.Bar.Charged
+		wait(g, 10*time.Second)
+		if !r.Drills() || r.Time != at || r.Enemy.Bar.Charged != foe {
+			t.Errorf("%s: the fight went on by itself", level)
+		}
+		g.Update(Input{Confirm: true}, frame)
+		if r.Drills() || !r.Enemy.Parried || r.Twist.Text != textParryDone || !g.Profile.has(parryKey) {
+			t.Errorf("%s: parried %v, %q", level, r.Enemy.Parried, r.Twist.Text)
+		}
+		for range 60 * 60 {
+			if g.Update(Input{}, frame); r.Drills() {
+				t.Fatalf("%s: it waits again", level)
+			}
 		}
 	}
 }
