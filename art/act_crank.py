@@ -15,14 +15,36 @@ def BOSSES():
     return [knotofbands, sparekey, sugarcoach]
 
 
+def rubber(p):
+    """The band has no light and no points to hold, build.py wants both."""
+    import ringband
+    a = ringband.draw(p)[0]
+    return a, np.zeros_like(a), dict(hilt=(0, 0), tip=(0, 0), off=(0, 0))
+
+
 def FIGURES():
     import brasscrank, coachclip, ringband
-    return [(n, m.frames(), m.draw, m.OX, m.OY, m.H) for n, m in (('coach_clip', coachclip), ('brass_crank', brasscrank), ('ring_band', ringband))]
+    return [(n, m.frames(), draw, m.OX, m.OY, m.H) for n, m, draw in (('coach_clip', coachclip, coachclip.draw), ('brass_crank', brasscrank, brasscrank.draw), ('ring_band', ringband, rubber))]
 
 
 def ICONS():
     import skillicons_crank
+    skillicons_crank.PAINT = skillicons_crank.OWN
     return [skillicons_crank]
+
+
+def STILLS():
+    import story_crank
+    story_crank.ALL = tuple(story_crank.SCENES)
+    return [story_crank]
+
+
+def TOWNS():
+    """The drawer's town by the fallen box, the same picture as the quay in act_spoon."""
+    def quay():
+        import story_spoon                                                                       # village needs town.py, so only when it is painted
+        return story_spoon.port_()
+    return dict(boxshop=quay)
 
 
 def MAPS():
@@ -60,8 +82,8 @@ SHINE = {'scapolite': .7, 'staurolite': .3}
 
 
 def PLANETS():
-    """The other side of the same small sky: boards, a drawer, and the sun from above. oldsun_1 to oldsun_3 follow the steps of the map, oldsun_lit comes after the 49th act."""
-    return dict(oldsun=ball, **{f'oldsun_{i}': (lambda i=i: ball(i)) for i in (1, 2, 3)}, oldsun_lit=lambda: ball(3, True))
+    """The other side of the same small sky: boards, a drawer, and the sun from above, as far as the map has come (step 1)."""
+    return dict(oldsun=lambda: ball(1))
 
 
 def ball(step=0, lit=False):

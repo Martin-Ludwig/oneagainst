@@ -84,6 +84,9 @@ func (s *scene) drawLonely(g core.Shake) {
 	if g.Age >= fistsPart {
 		name, from, until = "cloth", fistsPart, fistsPart+200*time.Millisecond
 	}
+	if g.Unmet {
+		s.stand(s.pair.her, at(s.pair.her.anim("idle"), 0), heroX-s.pair.apart, groundY-6, 1)
+	}
 	s.stand(s.pair.him, at(s.pair.him.anim(name), float32(g.Age-from)/float32(until-from)), heroX, groundY, -1)
 	if g.Helped && g.Age < fistsPart {
 		s.spark(g.Age - fistsMeet)

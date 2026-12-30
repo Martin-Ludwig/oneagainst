@@ -13,13 +13,19 @@ import (
 // galleyTown is the village as long as its people live on board.
 const galleyTown = "village_aboard"
 
+// boxTown is the box that is their shop as long as they are locked in.
+const boxTown = "village_box"
+
 // villageBack is the village itself, as bright as dim says. The people stand below
 // its picture in the same file.
 func (h *hud) villageBack(p *core.Profile, s *core.Spot, view *scene, dim float32) {
 	view.now += time.Duration(rl.GetFrameTime() * float32(time.Second))
 	name, aboard := townOf(s), p.Aboard()
-	if aboard {
+	switch {
+	case aboard:
 		name = galleyTown
+	case p.Locked():
+		name = boxTown
 	}
 	t, ok := h.still(name)
 	if !ok {
@@ -32,7 +38,7 @@ func (h *hud) villageBack(p *core.Profile, s *core.Spot, view *scene, dim float3
 	rl.DrawTexturePro(t, rl.Rectangle{Width: screenWidth / pixel, Height: screenHeight / pixel}, rl.Rectangle{Width: screenWidth, Height: screenHeight}, rl.Vector2{}, 0, rl.White)
 	now := float32(view.now.Seconds())
 	sparks := 7 // out of the furnace
-	if aboard {
+	if name != townOf(s) {
 		sparks = 0
 	} else {
 		h.shine(584, 270, 150, 120, with(rl.Color{R: 255, G: 140, B: 60, A: 255}, 0.25+0.2*pulse(1.7)*pulse(0.6)))
@@ -71,8 +77,11 @@ func (h *hud) village(g *core.Game, v *core.Village, view *scene) {
 	rl.DrawRectangleGradientV(0, 0, screenWidth, 110, with(ink, 0.8), with(ink, 0))
 	h.leave(0.9)
 	name, room := v.Spot.Title(), h.explained(g.Profile)-94
-	if g.Profile.Aboard() {
+	switch {
+	case g.Profile.Aboard():
 		name = core.TextAboard
+	case g.Profile.Locked():
+		name = core.TextFallenBox
 	}
 	if textWidth(name, 4) > room { // a rich player
 		h.text(name, 84, 28, 3, 0, ivory)

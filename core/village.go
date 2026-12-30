@@ -73,6 +73,9 @@ func (p *Profile) happened() []string {
 // something to say about. If it is more than one thing, it changes with every foe. The key
 // tells the conversations apart.
 func (g *Game) saying(s *Spot) (key string, lines []string) {
+	if g.Profile.Locked() && s.Market {
+		return s.Key + "/locked", inTheBox
+	}
 	if p := &g.Profile; p.Gone() && !p.beaten(depotAreas[0].ID) && s != depotDoor() {
 		return s.Key + "/gone", []string{textGone}
 	}
@@ -314,8 +317,11 @@ func (p *Profile) Aboard() bool { return p.has(insideArrival.Key) && !p.has(open
 
 // Where puts the right place into a text that sends the player to the people of the village.
 func (p *Profile) Where(text string) string {
-	if p.Aboard() {
+	switch {
+	case p.Aboard():
 		return strings.ReplaceAll(text, "in Highbough", "on board")
+	case p.Locked():
+		return strings.ReplaceAll(text, "in Highbough", "in the fallen box")
 	}
 	return text
 }

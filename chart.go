@@ -257,6 +257,9 @@ func (h *hud) chartBar(p *core.Profile, c *core.Chart) {
 				color = gold
 			}
 		}
+		if p.Locked() && w != p.Here() {
+			line, color = p.Unreached(s), amber
+		}
 		h.text(line, 18, 432, 2, 0, color)
 		x := float32(27)
 		count := func(sign string, have, all int, c rl.Color) {

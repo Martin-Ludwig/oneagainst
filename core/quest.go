@@ -416,7 +416,13 @@ type QuestRow struct {
 	place int  // among the errands
 }
 
-func (g *Game) showQuests(back func()) { g.showBoard(nil, back) }
+func (g *Game) showQuests(back func()) {
+	if g.Profile.Locked() { // whoever lives there asks at the same board
+		g.showBoard(g.Profile.Here(), back)
+		return
+	}
+	g.showBoard(nil, back)
+}
 
 // meet leads to the host of a world: first to their town, then to the board.
 func (g *Game) meet(w *World, back func()) {

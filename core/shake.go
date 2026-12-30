@@ -11,6 +11,7 @@ type Shake struct {
 	Arm    bool          // she keeps her cloth in the arm and touches that
 	Averse bool          // they look into different directions
 	Alone  bool          // he holds out his fist and nobody is there
+	Unmet  bool          // she is there, but she does not hold out hers
 	Helped bool          // this once a helper is
 	Twice  bool          // both fists meet twice, since she had to practise alone
 	Firm   bool          // no press ends it
@@ -28,6 +29,9 @@ func (p *Profile) shake() Shake {
 		return Shake{}
 	case p.Gone(), p.Astray():
 		return Shake{Lasts: shakeLasts, Alone: true}
+	}
+	if p.has(crankVisits[0].Key) && !p.has(fingers) { // she does not hold out hers
+		return Shake{Lasts: shakeLasts, Alone: true, Unmet: true}
 	}
 	s := Shake{
 		Lasts:  shakeLasts,

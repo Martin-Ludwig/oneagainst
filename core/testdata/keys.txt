@@ -273,7 +273,7 @@ challenge baking/boss
 challenge baking/flawless
 challenge bands/boss
 challenge bands/drifted
-challenge bands/healthy
+challenge bands/noheal
 challenge bands/perfects
 challenge bands/snap
 challenge basic/boss
@@ -504,7 +504,7 @@ challenge july/whistle
 challenge keys/bit
 challenge keys/boss
 challenge keys/drifted
-challenge keys/healthy
+challenge keys/noheal
 challenge keys/perfects
 challenge kick/boss
 challenge kick/noheal

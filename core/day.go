@@ -94,6 +94,9 @@ func (p *Profile) lineOf(all []lineOfDay) *lineOfDay {
 			fit = rest
 		}
 	}
+	if p.Locked() { // nobody else is there
+		fit = slices.DeleteFunc(fit, func(l *lineOfDay) bool { return l.World == "" && !l.among() })
+	}
 	if p.lent() {
 		if rest := slices.DeleteFunc(slices.Clone(fit), func(l *lineOfDay) bool { return l.names("Baron Magpie") }); len(rest) > 0 {
 			fit = rest

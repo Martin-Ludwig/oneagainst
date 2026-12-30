@@ -401,6 +401,8 @@ func (m *Map) action() Button {
 		}
 	case s.Market:
 		b.Label, b.Do = textVisit, func() { g.showVillage(s, theBoard, back) }
+	case s.Host && g.Profile.Locked(): // all three are there
+		b.Label, b.Do = textVisit, func() { g.showVillage(village(), theBoard, back) }
 	case s.Host:
 		b.Label, b.Do = textVisit, func() { g.meet(m.World, back) }
 	case s == &m.World.Spots[0] && g.Profile.Flies():

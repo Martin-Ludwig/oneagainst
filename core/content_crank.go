@@ -76,15 +76,15 @@ var sugarcoachSkills = []*Skill{
 
 // Those who were here before as well, each as strong as it fits the place.
 var (
-	bandsTape   = kindOf("square", "tape_measure").strong(11)
-	bandsWindup = kindOf("clockwork", "windup").strong(11)
+	bandsTape   = kindOf("square", "tape_measure").strong(9)
+	bandsWindup = kindOf("clockwork", "windup").strong(9)
 	keysBattery = kindOf("bands", "battery").strong(10)
 	keysCuckoo  = kindOf("clockwork", "cuckoo_bird").strong(10)
 	keysMaster  = kindOf("innercell", "master_key").strong(10)
 )
 
 var crankAreas = []Area{
-	{Set: setByID("bands"), Also: []func() Trick{newKnot}, Hails: []string{"Battery: I'm either full or empty. Shall we find out?"},
+	{Set: setByID("bands"), Also: []func() Trick{newKnot, newBands}, Hails: []string{"Battery: I'm either full or empty. Shall we find out?"},
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Left, Maybe", "Right, Maybe"}, Line: "Battery: I'd go left. But I might be empty, so ask again."},
 		Supplies: 9, Stages: 10, Gold: 71, Guests: []EnemyKind{bandsTape, bandsWindup}, Words: []string{
 			"Speck: The way to the back goes right through them.",
@@ -98,9 +98,9 @@ var crankAreas = []Area{
 			{"snap", counted(snapKey, 12, "Have 12 bands hit the foe")},
 			{"drifted", onlyRoad("Always take the way on the right")},
 			{"perfects", perfectsInARow(5)},
-			{"healthy", hard(winHealthy(80))},
+			{"noheal", hard(winWithHeals(3))},
 		}},
-	{Set: setByID("keys"), Also: []func() Trick{newKnot}, Hails: []string{"Old Manual: Step one. I'll say it in all eight languages, so please sit down."}, After: "bands",
+	{Set: setByID("keys"), Also: []func() Trick{newKnot, newBands}, Hails: []string{"Old Manual: Step one. I'll say it in all eight languages, so please sit down."}, After: "bands",
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Step One", "Step Eight"}, Line: "Old Manual: Turn left. For all other languages, turn right."},
 		Supplies: 9, Stages: 10, Gold: 72, Guests: []EnemyKind{keysBattery, keysCuckoo, keysMaster}, Words: []string{
 			"Riva: We're looking for a small brass crank.",
@@ -114,16 +114,16 @@ var crankAreas = []Area{
 			{"bit", counted(bitKey, 10, "Hit Spare Key 10 times past his bit")},
 			{"drifted", onlyRoad("Always take the other languages")},
 			{"perfects", perfectsInARow(5)},
-			{"healthy", hard(winHealthy(80))},
+			{"noheal", hard(winWithHeals(3))},
 		}},
 }
 
 var crankFinale = Area{
 	Set: &Set{
 		ID: "coach", Name: "The Lid", Place: "The Edge", Color: "#E8E8F0", Spark: "#FFFFFF",
-		Boss: EnemyKind{ID: "sugar_coach", Name: "Sugar Coach", HP: 300, Power: 17, Pause: 450 * time.Millisecond},
+		Boss: EnemyKind{ID: "sugar_coach", Name: "Sugar Coach", HP: 370, Power: 19, Pause: 450 * time.Millisecond},
 	},
-	After: "keys", Stages: 1, Gold: 30, Duel: true, Also: []func() Trick{newKnot}, Opening: crankTooHeavy,
+	After: "keys", Stages: 1, Gold: 30, Duel: true, Also: []func() Trick{newKnot, newBands}, Opening: crankTooHeavy,
 	Words: []string{
 		"Riva: Who's in there?",
 		"Countess Crumb: Twelve people who could not pay for their light. They can work it off at my court.",
@@ -133,9 +133,9 @@ var crankFinale = Area{
 	},
 	Challenges: []Challenge{
 		{bossKey, beatBoss("Sugar Coach")},
-		{"noheal", winWithHeals(2)},
+		{"noheal", winWithHeals(1)},
 		{"perfects", perfectsInARow(4)},
-		{"time", hard(winWithin(31 * time.Second))},
+		{"time", hard(winWithin(26 * time.Second))},
 	},
 }
 
@@ -300,7 +300,7 @@ var (
 var crankWorld = World{
 	ID: "oldsun", Name: "Under the Old Sun", Areas: crankAreas, Finale: crankFinale, Spots: crankSpots,
 	After: "rug", Rank: 57, Arrival: crankArrival, Ending: crankEnding,
-	Table: "hatchlight", Blanket: halfABlanket, Host: crankTale, Aims: Aims{
+	Table: "spoon_matchbox_table", Blanket: halfABlanket, Host: crankTale, Aims: Aims{
 		Fly: "Riva: The big drawer's on the other side of the rug. Shall we look inside?",
 		Each: []string{
 			"Find the handle in the drawer",
@@ -348,9 +348,9 @@ var crankAct = Act{
 	Rare:   []string{"bands_charge", "keys_manual"},
 	Nights: crankNights,
 	Bosses: map[string]Master{
-		"bands": {Moves: knotofbandsSkills},
-		"keys":  {Moves: sparekeySkills},
-		"coach": {Moves: sugarcoachSkills},
+		"bands": {Moves: knotofbandsSkills, Trick: newKnotOfBands},
+		"keys":  {Moves: sparekeySkills, Trick: newSpareKey},
+		"coach": {Moves: sugarcoachSkills, Trick: newSugarCoach},
 	},
 	Finds:    crankFinds,
 	Visits:   crankVisits,

@@ -8185,7 +8185,7 @@
      "id": "battery",
      "name": "Battery",
      "hp": 120,
-     "power": 11,
+     "power": 9,
      "pauseMs": 600,
      "skills": [
       "basic_blade",
@@ -8198,7 +8198,7 @@
      "id": "dried_pen",
      "name": "Dried Pen",
      "hp": 115,
-     "power": 11,
+     "power": 9,
      "pauseMs": 550,
      "skills": [
       "basic_jab",
@@ -8215,8 +8215,8 @@
    "boss": {
     "id": "knot_of_bands",
     "name": "The Knot of Bands",
-    "hp": 400,
-    "power": 18,
+    "hp": 420,
+    "power": 14,
     "pauseMs": 450,
     "skills": [
      "basic_jab",
