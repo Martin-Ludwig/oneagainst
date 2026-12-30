@@ -42,7 +42,7 @@ func (r *FirstRule) Pass(b *Bout) bool {
 	if r.next -= b.Dt; r.next <= 0 {
 		r.next += lineEvery
 		if r.Dry < RuleLines {
-			r.Wet, r.Smears = Pause(lineWet), 0
+			r.Wet, r.Smears = Pause(LineWet), 0
 			switch r.Dry {
 			case LineFreeMoves:
 				b.Say(textFreeMovesHurt)
@@ -120,7 +120,7 @@ func (c *TheCrowd) hit(b *Bout, m Blow, side CrowdSide) {
 	}
 	switch c.Changes++; {
 	case c.Changes%cheersMost == 0:
-		c.Hoarse = Pause(hoarseFor)
+		c.Hoarse = Pause(HoarseFor)
 		b.Count(hoarseKey)
 		b.Say(textSomeWater)
 	case c.Changes == 1:

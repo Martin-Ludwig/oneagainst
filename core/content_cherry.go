@@ -13,12 +13,12 @@ const (
 	lineEvery  = 10 * time.Second
 	lineMore   = 25 // percent, line one for free moves and line two for costly ones
 	lineHeals  = 1  // HP every five seconds, line three
-	lineWet    = 4 * time.Second
+	LineWet    = 4 * time.Second
 	lineSmears = 2 // pressed skills while it is wet
 
 	cheerFast  = 12 // percent
 	cheersMost = 3  // changes of side until they are hoarse
-	hoarseFor  = 3 * time.Second
+	HoarseFor  = 3 * time.Second
 
 	forgetEvery = 15 * time.Second // Auntie Once
 

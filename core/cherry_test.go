@@ -46,7 +46,7 @@ func TestTheBasicAttackSetsNothingOff(t *testing.T) {
 	}
 
 	r, rule := ring[*FirstRule](t, newFirstRule)
-	rule.Wet = Pause(lineWet)
+	rule.Wet = Pause(LineWet)
 	press(r, 0, false)
 	press(r, 0, true)
 	if rule.Smears != 0 || rule.Wet == 0 {
@@ -142,7 +142,7 @@ func TestTheRuleWritesAndDries(t *testing.T) {
 	if letPass(r, 3*frame); rule.Wet == 0 || rule.Dry != 0 || r.Enemy.weighed(free, &r.Hero) != 100 {
 		t.Errorf("%+v, want one wet line", rule)
 	}
-	if letPass(r, lineWet); rule.Dry != 1 || r.Enemy.weighed(free, &r.Hero) != 125 || r.Enemy.weighed(dear, &r.Hero) != 100 {
+	if letPass(r, LineWet); rule.Dry != 1 || r.Enemy.weighed(free, &r.Hero) != 125 || r.Enemy.weighed(dear, &r.Hero) != 100 {
 		t.Errorf("%+v after it dried", rule)
 	}
 	if letPass(r, lineEvery); rule.Dry != 2 || r.Enemy.weighed(dear, &r.Hero) != 125 {
@@ -212,7 +212,7 @@ func TestTheCrowdCheersAndGetsHoarse(t *testing.T) {
 	if c.Struck(b, hit); c.Cheers() != CheersNobody || r.Hero.Deeds.Counts[hoarseKey] != 1 || r.Enemy.edge(foeSpeed, heroSpeed) != 0 {
 		t.Fatalf("%+v at the third change", c)
 	}
-	if !c.Pass(&Bout{Foe: &r.Enemy, Heroes: &r.Hero, Dt: hoarseFor - frame}) {
+	if !c.Pass(&Bout{Foe: &r.Enemy, Heroes: &r.Hero, Dt: HoarseFor - frame}) {
 		t.Error("it does not stand still")
 	}
 	if c.Pass(&Bout{Foe: &r.Enemy, Heroes: &r.Hero, Dt: frame}) || c.Cheers() != CheersFoe {

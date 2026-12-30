@@ -71,7 +71,9 @@ func (s *scene) changePlaces(hero *core.Fighter, dt float32) {
 	p := &s.pair
 	p.both = hero.Duo || hero.Watched
 	hers := p.ahead && p.both && !s.greeting.On()
-	if m, by := acting(hero); m != nil {
+	if s.both.follow(hero, dt); s.both.on { // nobody waits for the other one
+		hers = false
+	} else if m, by := acting(hero); m != nil {
 		hers = by
 	}
 	if hero.Inside != core.Nobody { // the other one is not there
@@ -84,7 +86,7 @@ func (s *scene) changePlaces(hero *core.Fighter, dt float32) {
 		p.ahead = hers
 		p.x, s.hero.x = s.hero.x+p.apart, p.x-p.apart
 	}
-	p.x = approach(p.x, 0, 10, dt)
+	s.closeIn(hero, dt)
 	if hero.PartnerSleeps { // she comes from the edge once she is awake
 		p.x = -200
 	}
@@ -128,6 +130,10 @@ func (s *scene) drawMate(hero *core.Fighter) {
 		fig = p.him
 	}
 	f := loop(fig.anim("idle"), s.now+300*time.Millisecond, 130*time.Millisecond)
+	if s.both.on && hero.Drift == 0 {
+		last, bar := s.both.of(hero, !p.ahead)
+		f = (&actor{fig: fig}).doing(last, &bar, s.now)
+	}
 	if name, ok := s.gestureOf(!p.ahead); ok {
 		f = at(fig.anim(name), float32(s.moment.Age)/float32(240*time.Millisecond))
 	}
