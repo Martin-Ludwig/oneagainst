@@ -395,3 +395,8 @@ def frames():
     out['rest'] = [P['rest'] | dict(wind=i / 6, bob=.5 * np.sin(i / 3 * np.pi)) for i in range(6)]
     greeting(out)
     return out
+
+
+def draw_told(p):
+    """As the Baron draws her while he tells his plan."""
+    import pencil; return pencil.drawn(draw_sash, 2)(p)

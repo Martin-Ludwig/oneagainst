@@ -56,3 +56,6 @@ def f(c):
 @icon('nursery_lamp')
 def f(c):
     c.bg(B_DUSK, 24, 20, 30, 1.5, rays=9, seed=2006); c.put(rect(14, 38, 34, 45, 2), TOY, 2); c.flat(ell(24, 23, 16.6, 16.6), 'fff4b8'); c.put(ell(24, 23, 14.6, 14.6), GOLDG, 7); c.flat(ell(30.4, 19, 11, 11), 'fffce0'); c.flat(ell(24, 23, 0, 0), 'fffce0'); [c.flat(line(((x - 2.2, 24), (x, 25.8), (x + 2.2, 24)), 1.5), '7c4c18') for x in (25, 34)]
+
+
+PAINT = OWN                                                                     # what skills.py asks for

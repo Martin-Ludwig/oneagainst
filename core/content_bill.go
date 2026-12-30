@@ -94,7 +94,7 @@ var billDropOpening = Scene{Key: "watch_the_gold", Slides: []Slide{
 }}
 
 var billAreas = []Area{
-	{Set: setByID("drop"), Opening: billDropOpening,
+	{Set: setByID("drop"), Opening: billDropOpening, Also: []func() Trick{newKnot},
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Under the Spoons", "Under the Pianos"}, Line: "Helmet Maker: Spoons fall on the left. On the right it's pianos."},
 		Supplies: 9, Stages: 10, Gold: 54, Guests: []EnemyKind{dropScrapcat, dropCrate}, Words: []string{
 			"The Repossessor: Good day. I am here on behalf of the lady upstairs. Many thanks for your hat, sir.",
@@ -111,7 +111,7 @@ var billAreas = []Area{
 			{"perfects", perfectsInARow(11)},
 			{"noheal", winWithHeals(4)},
 		}},
-	{Set: setByID("ledger"), Opening: billEveryWall, After: "drop", Trick: newPriceTags,
+	{Set: setByID("ledger"), Opening: billEveryWall, After: "drop", Trick: newPriceTags, Also: []func() Trick{newKnot},
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Paid Side", "Unpaid Side"}, Line: "Baron Magpie: That street is cheaper. This one charges for looking."},
 		Supplies: 9, Stages: 10, Gold: 55, Guests: []EnemyKind{ledgerGun, ledgerStack, ledgerClip}, Words: []string{
 			"Uncle Carat: That is far enough. Nobody sees her without paying at the gate.",
@@ -134,7 +134,7 @@ var billFinale = Area{
 		ID: "appraisal", Name: "The Appraisal", Place: "The Scale", Color: "#D8A848", Spark: "#FFFFFF",
 		Boss: EnemyKind{ID: "grab_arm", Name: "The Long Arm", HP: 285, Power: 17, Pause: 450 * time.Millisecond},
 	},
-	After: "ledger", Stages: 1, Gold: 24, Duel: true, Also: []func() Trick{newPriceTags},
+	After: "ledger", Stages: 1, Gold: 24, Duel: true, Also: []func() Trick{newPriceTags, newKnot},
 	Words: []string{
 		"A voice: Lift it, please.",
 		"Tau: That's our home. You can't take it for something he ate when he was three.",

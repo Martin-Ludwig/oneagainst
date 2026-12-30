@@ -11,13 +11,19 @@ const (
 	textOurShip  = "Tiebreaker"
 
 	onTheBranch = "piggy_in_the_gutter" // the table before there is a room for it
+	inTheRoom   = "piggy_evening_room"  // the nursery, from then on
 )
 
 // Shipless reports whether the ship is gone.
 func (p *Profile) Shipless() bool { return p.has(shipTaken) && !p.has(shipBack) }
 
 // awayFromHome is the picture of an evening without the ship.
-func (p *Profile) awayFromHome() string { return onTheBranch }
+func (p *Profile) awayFromHome() string {
+	if p.has(piggyVisits[0].Key) {
+		return inTheRoom
+	}
+	return onTheBranch
+}
 
 // Title is what a spot is called for this player: where the ship lands, there is another boat
 // as long as it is gone.
