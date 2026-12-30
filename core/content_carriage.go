@@ -281,7 +281,7 @@ var carriageAct = Act{
 	Finds:     carriageFinds,
 	Visits:    carriageVisits,
 	Voices:    []string{"Tau", "The Door", "On his card"},
-	Souvenirs: []Souvenir{{"timetable", carriageEnding.Key}},
+	Souvenirs: []Souvenir{{"timetable", carriageEnding.Key, ""}},
 	Evenings:  carriageEvenings,
 	Mornings:  carriageMornings,
 	Gossip: []Hearsay{
