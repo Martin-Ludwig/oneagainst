@@ -3,6 +3,7 @@ import numpy as np
 from skillicons_bill import *
 
 OWN = {}
+PAINT = OWN                                                                     # what skills.py asks for
 B_HARB = ramp('0e1230 1c2850 34508c 6484bc a4c4e4 e4f4ff')
 B_LAMP = ramp('341c14 7c3c1c cc7c2c f8b850 ffe498 fffbe0')
 B_SOOT = ramp('14142c 2c2c50 505080 8484b0 bcbcdc f0f0ff')

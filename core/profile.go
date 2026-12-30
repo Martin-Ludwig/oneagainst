@@ -46,6 +46,7 @@ type Profile struct {
 	Sockets    map[string]string   `json:"sockets,omitempty"`  // the gem in every piece that has a socket, maybe none
 
 	Presets []Preset `json:"presets,omitempty"` // loadouts with a name, one for every hook
+	Pocket  string   `json:"pocket,omitempty"`  // who travels along, a key of smalls
 	Mould   Mould    `json:"mould,omitzero"`    // what was poured from one skill into another
 	// Upgrades are the skills that the smith made better, by their ids.
 	Upgrades []string       `json:"upgrades,omitempty"`

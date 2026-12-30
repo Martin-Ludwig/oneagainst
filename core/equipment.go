@@ -284,6 +284,11 @@ func (e *Equipment) layout() {
 			e.game.showMould(e.again)
 		}})
 	}
+	if !e.Smith && e.game.Profile.Riding() != nil {
+		e.Buttons = append(e.Buttons, Button{Label: TextPocket, Area: Rect{454, 268, 180, 110}, Do: func() {
+			e.game.showPockets(e.again)
+		}})
+	}
 	info := e.game.infoButton(SkillByID(e.Loadout()[e.Slot]))
 	info.Area, info.Key = Rect{6, 344, 72, 72}, NoKey // on the picture of the skill, the keys are the pieces
 	e.Buttons = append(e.Buttons, Button{Label: textBack, Area: Corner, Do: e.back}, info)

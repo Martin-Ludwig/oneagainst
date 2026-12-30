@@ -79,7 +79,7 @@ def giantroom(s, roof=128):
 
 def spoon_table_grows():
     """The table grows until it is a roof."""
-    s = giantroom(Stage(), 150); X, Y = XY(); pic(s, riva('rest', 1, nod=-14), 208, 346, 2); pic(s, tau('rest', 1, nod=-14), 262, 348, 2); [(ell_(s, x, y, a, a * .8, '6c4424'), ell_(s, x - 1, y - 2, a * .9, a * .66, 'e4b46c')) for x, y, a in ((430, 326, 17), (468, 336, 9), (396, 344, 7))]; [s.a.__setitem__((np.abs(X - x) < 1.2) & (Y > y) & (Y < y + 34) , hx('fff4d0')) for x, y in ((180, 190), (236, 170), (290, 186))]; return done(f32(s))
+    s = giantroom(Stage(), 150); X, Y = XY(); pic(s, riva('rest', 1, nod=-14), 208, 346, 2); pic(s, tau('rest', 1, nod=-14), 262, 348, 2, True); [(ell_(s, x, y, a, a * .8, '6c4424'), ell_(s, x - 1, y - 2, a * .9, a * .66, 'e4b46c')) for x, y, a in ((430, 326, 17), (468, 336, 9), (396, 344, 7))]; [s.a.__setitem__((np.abs(X - x) < 1.2) & (Y > y) & (Y < y + 34) , hx('fff4d0')) for x, y in ((180, 190), (236, 170), (290, 186))]; return done(f32(s))
 
 
 # ---------------------------------------------------------------- Soot Harbour
@@ -179,7 +179,7 @@ def quay(s):
 
 def spoon_that_was_us():
     """Alone at the water. It was always only a stove."""
-    s = port_(3); dim(s, .78); quay(s); pic(s, tau_s('sit', 0), 300, 312, 4); pic(s, riva_s('sit', 0), 168, 312, 4); return done(f32(s))
+    s = port_(3); dim(s, .78); quay(s); pic(s, tau_s('sit', 0), 300, 312, 4, True); pic(s, riva_s('sit', 0), 168, 312, 4); return done(f32(s))
 
 
 def spoon_before_sunday():
@@ -257,3 +257,4 @@ def spoon_matchbox_table():
 
 SCENES = dict(spoon_matchbox_table='tisch-in-der-schachtel', spoon_six_in_the_morning='um-sechs', spoon_note_on_the_stove='zettel-am-herd', spoon_there_goes_my='da-faehrt-mein-loeffel', spoon_flap='die-klappe', spoon_table_grows='der-tisch-waechst', spoon_two_spoons_tall='zwei-loeffel-hoch', spoon_new_boat='ein-neues-boot', spoon_no_lamp='keine-lampe', spoon_hazelnut='die-haselnuss', spoon_keep_it_buttoned='zugeknoepft', spoon_two_and_no_lamp='zwei-ohne-lampe', spoon_only_tall='nur-gross', spoon_give_it_a_kick='gib-ihm-einen-tritt', spoon_holding_hands='alle-halten-sich', spoon_iron_sky='der-eiserne-himmel', spoon_in_front_of_the_door='vor-der-tuer', spoon_the_kickers='die-treter', spoon_not_now='nicht-jetzt', spoon_that_was_us='das-waren-wir', spoon_before_sunday='vor-sonntag', spoon_from_up_there='von-da-oben', spoon_he_nods='er-nickt', spoon_three_ways='drei-wege', spoon_logbook='das-logbuch', spoon_no_reason_yet='noch-kein-grund', spoon_like_it_cold='lieber-kalt', spoon_put_the_kettle_on='wasser-aufsetzen')
 NAMES = {n: n for n in SCENES}
+ALL = tuple(SCENES)

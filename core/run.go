@@ -251,6 +251,9 @@ func (r *Run) meet() {
 		if r.canPinch() {
 			r.place = append(r.place, newPinch())
 		}
+		if who := r.game.Profile.Riding(); who != nil {
+			r.place = append(r.place, newPocket(who))
+		}
 	}
 	r.Enemy.Tricks = append(r.Enemy.Tricks, r.place...)
 	r.Enemy.tells = func(key, line string) bool {
@@ -607,6 +610,7 @@ func (r *Run) advance(dt time.Duration) {
 	if r.venture != nil {
 		r.venture.act(r, dt)
 	}
+	r.wake()
 	r.react(low, dt)
 	switch {
 	case !hero.Alive():

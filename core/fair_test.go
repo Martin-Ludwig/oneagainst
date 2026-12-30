@@ -27,7 +27,7 @@ func fairly(a Area, tries int) (first, builds int) {
 //
 //	go test ./core -run NormalIsFair -v -search
 func TestNormalIsFair(t *testing.T) {
-	places := slices.DeleteFunc(slices.Clone(Areas), func(a Area) bool {
+	places := slices.DeleteFunc(slices.Clone(Places()), func(a Area) bool {
 		return !*search && !slices.Contains([]string{"neon", "forest", "earth", "storm"}, a.ID)
 	})
 	for _, a := range places {

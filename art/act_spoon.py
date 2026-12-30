@@ -26,6 +26,19 @@ def ICONS():
     return [skillicons_spoon]
 
 
+def STILLS():
+    import story_spoon
+    return [story_spoon]
+
+
+def TOWNS():
+    """The quay by the fallen box, as it is painted for the fights."""
+    def quay():
+        import story_spoon                                                                       # village needs town.py, so only when it is painted
+        return story_spoon.port_()
+    return dict(freshbox=quay)
+
+
 def MAPS():
     import map_stove
     return dict(stove=map_stove)
@@ -59,8 +72,8 @@ SHINE = {'dumortierite': .5, 'vesuvianite': 1.1}
 
 
 def PLANETS():
-    """A small sky for itself: iron, a few lamps, and a round black lid. stove_1 to stove_5 follow the steps of the map, stove_lit comes after the 49th act."""
-    return dict(stove=ball, **{f'stove_{i}': (lambda i=i: ball(i)) for i in range(1, 6)}, stove_lit=lambda: ball(5, True))
+    """A small sky for itself: iron, a few lamps, and a round black lid. Later steps of ball() come with their acts."""
+    return dict(stove=ball)
 
 
 def ball(step=0, lit=False):

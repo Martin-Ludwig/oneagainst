@@ -25,11 +25,15 @@ type pair struct {
 	apart    float32 // how far that place is behind the one in front
 }
 
-// dress gives both the clothes they have by now, or what they wore as children.
-func (s *scene) dress(p *core.Profile, young bool) {
+// dress gives both the clothes they have by now, what they wore as children, or
+// what they wear behind the stove.
+func (s *scene) dress(p *core.Profile, young, hooded bool) {
 	his, hers := p.Outfits()
 	if young {
 		his, hers = kids[0], kids[1]
+	}
+	if hooded {
+		his, hers = behind[0], behind[1]
 	}
 	s.wear(&s.pair.him, &s.pair.his, cmp.Or(s.clothes[0], his))
 	s.wear(&s.pair.her, &s.pair.hers, cmp.Or(s.clothes[1], hers))

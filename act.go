@@ -17,10 +17,11 @@ type actLook struct {
 	places  map[string]scenery
 	looks   map[string]look
 	rings   map[string]float32
-	figures map[string][]string   // more figures of a boss: other forms, or what belongs to it
-	steps   []mapStep             // for a world on whose map several acts leave something
-	icons   map[string]string     // moves of bosses that look like a skill
-	hangs   map[string]rl.Vector2 // souvenirs on the wall of the galley, see souvenirsAt
+	figures map[string][]string                      // more figures of a boss: other forms, or what belongs to it
+	onMap   map[string]func(h *hud, p *core.Profile) // what else changes on the map of a world
+	steps   []mapStep                                // for a world on whose map several acts leave something
+	icons   map[string]string                        // moves of bosses that look like a skill
+	hangs   map[string]rl.Vector2                    // souvenirs on the wall of the galley, see souvenirsAt
 }
 
 // mapStep is what a map looks like after an area was won or a scene was told. The last step
@@ -33,6 +34,9 @@ var mapSteps = []mapStep{{queue, "pass", "map_smooth_1"}}
 // overWorlds are the worlds whose map changes once at the end.
 var overWorlds = []string{waitingRoom, blotted, silent}
 
+// onMaps are drawn on top of the map of a world.
+var onMaps = map[string]func(h *hud, p *core.Profile){}
+
 func (a actLook) join() {
 	if a.over != "" {
 		overWorlds, changingMaps = append(overWorlds, a.over), append(changingMaps, a.over)
@@ -41,6 +45,7 @@ func (a actLook) join() {
 	mapSteps = append(mapSteps, a.steps...)
 	slices.SortStableFunc(mapSteps, func(a, b mapStep) int { return core.ActOf(a.after) - core.ActOf(b.after) })
 	maps.Copy(sceneries, a.places)
+	maps.Copy(onMaps, a.onMap)
 	maps.Copy(looks, a.looks)
 	maps.Copy(souvenirsAt, a.hangs)
 	maps.Copy(rings, a.rings)

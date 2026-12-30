@@ -12,7 +12,7 @@ import (
 // draw renders the current screen of the game.
 func draw(g *core.Game, view *scene, h *hud) {
 	h.keys = g.Keys
-	view.dress(&g.Profile, young(g))
+	view.dress(&g.Profile, young(g), hooded(g))
 	view.part(apart(g))
 	switch s := g.Screen.(type) {
 	case *core.Guide, *core.Roam, *core.Rush, *core.Arena:
@@ -46,6 +46,8 @@ func draw(g *core.Game, view *scene, h *hud) {
 		h.better(g, s, view)
 	case *core.Caster:
 		h.caster(s, view)
+	case *core.Pockets:
+		h.pockets(g, s, view)
 	case *core.Moulds:
 		h.moulds(g, s, view)
 	case *core.Names:
@@ -263,7 +265,7 @@ var favour = rl.Color{R: 255, G: 150, B: 132, A: 255}
 // it leads to the next one.
 func (h *hud) title(l core.ButtonList, name string, y float32) {
 	z := float32(4)
-	if textWidth(name, z) > 310 { // the coins stand beside it
+	if textWidth(name, z) > 285 { // the coins and the rank stand beside it
 		z, y = 3, y+4
 	}
 	h.text(name, 84, y, z, 0, ivory)
