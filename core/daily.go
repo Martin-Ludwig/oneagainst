@@ -18,6 +18,9 @@ type Board struct {
 // venues are the open areas that can have the quests of a day: with a whole trip, and with
 // foes who can all be beaten.
 func (p *Profile) venues() []Area {
+	if p.Locked() { // they cannot get anywhere else
+		return p.venuesIn(p.Here())
+	}
 	var all []Area
 	for _, w := range p.worlds() {
 		all = append(all, p.venuesIn(w)...)

@@ -178,6 +178,13 @@ func (p *Profile) begin() *homeStep {
 	return &homeStep{Spot: s.From, To: s.Area, Label: label, Aim: s.aim(p), Scene: func(*Profile) Scene { return s.Scene }}
 }
 
+// shutSequel reports whether only the rank is missing for the next act that leads back, while
+// the player is in w.
+func (p *Profile) shutSequel(w *World) bool {
+	s := p.sequel()
+	return s != nil && w == p.Here() && !p.reached(s.area()) && p.Rank < s.area().Rank
+}
+
 // follows reports whether the story leads from w right to the next world.
 func (w *World) follows(next *World) bool {
 	return next.After == w.End() || slices.ContainsFunc(sequels, func(s Sequel) bool { return s.World == w.ID && s.last() == next.After })

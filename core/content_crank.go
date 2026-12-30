@@ -110,7 +110,7 @@ var crankAreas = []Area{
 			"Riva: I couldn't throw you away either.",
 			"Spare Key: Then you will understand that I have to stand here.",
 		}, Challenges: []Challenge{
-			{bossKey, beatBoss("Spare Key")},
+			{bossKey, beatNamed("Spare Key")},
 			{"bit", counted(bitKey, 10, "Hit Spare Key 10 times past his bit")},
 			{"drifted", onlyRoad("Always take the other languages")},
 			{"perfects", perfectsInARow(5)},

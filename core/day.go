@@ -56,6 +56,9 @@ func (p *Profile) evening() Slide {
 		if p.Shipless() {
 			blanket.Key = p.awayFromHome()
 		}
+		if p.Locked() {
+			blanket.Key = w.Table
+		}
 		return blanket
 	}
 	e := p.lineOf(evenings)
@@ -63,6 +66,8 @@ func (p *Profile) evening() Slide {
 	switch {
 	case p.Shipless(): // also instead of the pictures of the galley
 		picture = p.awayFromHome()
+	case p.Locked(): // nor those then
+		picture = w.Table
 	case picture != "":
 	case e.Averse:
 		picture = quarrel.Key
@@ -146,6 +151,9 @@ func (g *Game) sleep(then func()) {
 	if p.Together() { // by now there are curtains
 		table = "basket_two"
 	}
+	if p.Locked() { // the basket stands on board
+		table = p.Here().Table
+	}
 	p.Supplies += found
 	p.Day = Day{}
 	lines := append(append(slices.Clone(morning.Lines), basket), g.newQuests()...)
@@ -174,8 +182,8 @@ func (p *Profile) occasion() *Scene {
 // early reports whether something is to be said that cannot wait for the end of the day.
 func (p *Profile) early() bool {
 	here := p.Here().ID
-	return p.Day.Trips > 0 && (p.occasion() != nil || slices.ContainsFunc(evenings, func(l lineOfDay) bool {
-		return l.Soon && l.World == here && !slices.Contains(p.Evenings, l.Key)
+	return p.Day.Trips > 0 && (p.occasion() != nil || p.Locked() && !p.near(p.Board.Area) || slices.ContainsFunc(evenings, func(l lineOfDay) bool {
+		return l.Soon && (l.When == nil || l.When(p)) && l.World == here && !slices.Contains(p.Evenings, l.Key)
 	}))
 }
 
