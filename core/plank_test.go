@@ -114,7 +114,7 @@ func TestTheThirdHitAndAnInterruptionCrossOutOnce(t *testing.T) {
 		t.Errorf("%+v", table)
 	}
 	hp := r.Hero.HP
-	if letPass(r, tableStops-2*frame); r.Hero.HP != hp || r.Enemy.Bar.Move != nil {
+	if letPass(r, TableStops-2*frame); r.Hero.HP != hp || r.Enemy.Bar.Move != nil {
 		t.Error("it does not stand still")
 	}
 	letPass(r, time.Second)
@@ -142,7 +142,7 @@ func TestHitsTakeTheirTime(t *testing.T) {
 		t.Fatalf("HP %d, way %v", r.Enemy.HP, c.Way)
 	}
 	want := c.Way[0].HP
-	letPass(r, passTakes-2*frame)
+	letPass(r, PassTakes-2*frame)
 	if r.Enemy.HP != r.Enemy.MaxHP {
 		t.Error("it is early")
 	}
@@ -157,7 +157,7 @@ func TestTwoTogetherJamTheChain(t *testing.T) {
 		castDear(r, dearButton(t, r))
 		letPass(r, gap)
 		press(r, 0, false)
-		letPass(r, passTakes+frame)
+		letPass(r, PassTakes+frame)
 		if jammed := c.Jammed > 0; jammed != (gap < passTogether) {
 			t.Errorf("%v apart: jammed %v", gap, jammed)
 		}
@@ -173,7 +173,7 @@ func TestAHitOnItsWayWhenTheChainFalls(t *testing.T) {
 	press(r, 0, false)
 	letPass(r, 600*time.Millisecond)
 	press(r, 0, false)
-	letPass(r, passTakes)
+	letPass(r, PassTakes)
 	if r.Outcome != Won || len(c.Way) != 0 || r.Enemy.HP != 0 {
 		t.Errorf("outcome %v, HP %d, way %v", r.Outcome, r.Enemy.HP, c.Way)
 	}
@@ -186,7 +186,7 @@ func TestAHitOnItsWayWhenAThirdIsReached(t *testing.T) {
 	letPass(r, 600*time.Millisecond)
 	press(r, 0, false)
 	second := c.Way[1].HP
-	letPass(r, passTakes-600*time.Millisecond+frame)
+	letPass(r, PassTakes-600*time.Millisecond+frame)
 	if !c.Low || !e.Low || !e.Stays {
 		t.Fatalf("%+v %+v", c, e)
 	}
@@ -206,7 +206,7 @@ func TestAHugeHitTravelsToo(t *testing.T) {
 	if r.Enemy.HP != r.Enemy.MaxHP {
 		t.Fatal("it is not passed on")
 	}
-	letPass(r, passTakes+2*frame)
+	letPass(r, PassTakes+2*frame)
 	if r.Enemy.HP != 0 || len(c.Way) != 0 {
 		t.Errorf("HP %d", r.Enemy.HP)
 	}
@@ -216,7 +216,7 @@ func TestEverySecondBucketIsFull(t *testing.T) {
 	r, c := ring[*BucketChain](t, newBucketChain)
 	r.Enemy.HP = r.Enemy.MaxHP / 4
 	letPass(r, frame)
-	letPass(r, bucketEvery-bucketShows-100*time.Millisecond)
+	letPass(r, BucketEvery-BucketShows-100*time.Millisecond)
 	if !c.Throws || c.Flies {
 		t.Fatalf("%+v", c)
 	}
@@ -229,11 +229,11 @@ func TestEverySecondBucketIsFull(t *testing.T) {
 		t.Error("it flies without time")
 	}
 	c.Jammed = Pause(time.Second)
-	letPass(r, bucketShows)
+	letPass(r, BucketShows)
 	if c.Arrived != 1 || c.Held > 0 || !c.Full {
 		t.Fatalf("%+v", c)
 	}
-	letPass(r, bucketEvery)
+	letPass(r, BucketEvery)
 	if c.Arrived != 2 || c.Held == 0 || r.Hero.Halt == 0 {
 		t.Fatalf("the second holds them up: %+v", c)
 	}
