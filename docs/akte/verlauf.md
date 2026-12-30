@@ -65,6 +65,7 @@ Nur das Bauen, ohne Planung, Texte und Zeichnungen. Dollar nach der Preisliste d
 | 42 | Sonnet: Regeln (105k Token, 4 min), Bilder (134k, 13 min), Anzeige (92k, 5 min). Opus: Haken (Pocket), Balance, Abnahme (159k, 24 min) | rund 90 min | nicht gerechnet | die Bilderliste war für einen Befehl in `web/build.sh` zu lang, Schatten auf dunklem Boden unsichtbar |
 | 43 | Sonnet: Regeln, Bilder, Anzeige. Opus: Balance, Abnahme (139k Token, 14 min) | rund 70 min | nicht gerechnet | ein Boss wurde beim Zuschlagen kurz wieder dünn (seit Akt 44 hält `display.firm` die Haltung), in zwei Bildern fehlte, wer spricht |
 | 44 | Sonnet: Regeln (62k, 3 min), Bilder (89k, 15 min), Anzeige (94k, 4 min). Opus: Balance, Abnahme | rund 60 min | nicht gerechnet | eine Figur ist manchmal in einer anderen mitgemalt: `display.away` lässt sie dann an ihrem Platz weg |
+| 45 | Sonnet: Regeln (102k Token, 4 min), Bilder (94k, 10 min), Anzeige (107k, 22 min). Opus: Balance, Abnahme (109k, 13 min) | rund 75 min neben anderem | nicht gerechnet | Figuren, die ein Trick zusätzlich braucht, stehen in `figures` unter dem Namen des Gegners, nicht der Figur |
 
 ## Welches Modell für was
 

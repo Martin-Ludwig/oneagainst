@@ -289,6 +289,25 @@ func TestPinkingWaitsForASkillThatLoads(t *testing.T) {
 	}
 }
 
+// A skill that is whole again only just before the cut shows the scissors as long as any.
+func TestTheScissorsAlwaysShowFirst(t *testing.T) {
+	r, p, costly := snips(t)
+	i := costly[0]
+	alone(r, i)
+	lapse(r, p, snipFirst)
+	lapse(r, p, snipEvery-100*time.Millisecond)
+	p.Cut[i] = false
+	if lapse(r, p, 100*time.Millisecond); p.Aim != i || p.Cut[i] {
+		t.Fatalf("aim %d, cut %v", p.Aim, p.Cut)
+	}
+	if lapse(r, p, snipShows-100*time.Millisecond); p.Cut[i] {
+		t.Error("it is cut too soon")
+	}
+	if lapse(r, p, 100*time.Millisecond); !p.Cut[i] {
+		t.Error("it is not cut")
+	}
+}
+
 func TestPinkingCutsOneAfterTheOther(t *testing.T) {
 	r, p, costly := snips(t)
 	other := costly[0]%4 + 1
