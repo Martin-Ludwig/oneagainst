@@ -21,7 +21,7 @@ func praised(t *testing.T) (*Run, *Compliments) {
 func sugarFight(t *testing.T, i int) *Run {
 	t.Helper()
 	g := NewGame(Options{Store: &memStore{}})
-	g.Profile.Difficulty = Normal
+	g.Profile.Difficulty, g.Profile.Seen = Normal, append(g.Profile.Seen, parryKey)
 	r := started(g, sugarAreas[i])
 	r.Hero.HP, r.Hero.MaxHP, r.Hero.Energy = 9999, 9999, MaxEnergy
 	return r

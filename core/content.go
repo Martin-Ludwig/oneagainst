@@ -1060,7 +1060,7 @@ var homeAreas = []Area{
 		{"boss", beatBoss("Foundry Mother")},
 		{"burn", foeHas(5, Burn, "Burn")},
 		{"hit", hitFor(270)},
-		{"stops", stopBigMoves(5)},
+		{"stops", stopBigMoves(4)},
 		{"time", winWithin(65 * time.Second)},
 	}},
 	{Set: setByID("wild"), Teaches: Rage, Supplies: 2, Rank: 2, Stages: 10, Gold: 8, Words: []string{
@@ -1123,7 +1123,7 @@ var homeAreas = []Area{
 		{"boss", beatBoss("Mainframe")},
 		{"counter", movesInARow(80)},
 		{"time", winWithin(75 * time.Second)},
-		{"cracked", winHealthy(50)}, // the key is older than the goal
+		{"cracked", winHealthy(60)}, // the key is older than the goal
 		{"set", winWithSet("neon")},
 	}},
 	{Set: setByID("shadow"), Opening: mayorOpening, After: "dawn", Supplies: 6, Stages: 12, Gold: 17, Guests: []EnemyKind{kindOf("neon", "scrapcat").strong(30)}, Words: []string{

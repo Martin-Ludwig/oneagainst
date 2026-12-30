@@ -11,7 +11,7 @@ var knob, ball EnemyKind
 func jailed[T Trick](t *testing.T, area int) (*Run, T) {
 	t.Helper()
 	g := NewGame(Options{Store: &memStore{}})
-	g.Profile.Difficulty = Normal
+	g.Profile.Difficulty, g.Profile.Seen = Normal, append(g.Profile.Seen, parryKey)
 	r := started(g, jailAreas[area])
 	knob, ball = kindOf("outerdoors", "door_knob"), kindOf("outerdoors", "ball_chain")
 	r.Hero.HP, r.Hero.MaxHP, r.Enemy.HP, r.Enemy.MaxHP = 9999, 9999, 9999, 9999
