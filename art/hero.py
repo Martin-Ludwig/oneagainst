@@ -301,6 +301,22 @@ def hooded(s, h, o):
     c.blob(k + V(0, 0, 1.4), (2.6, 2.4, 2.2), 'scarf')
 
 
+def clockpin(c, o, F, line):
+    """A safety pin made from the hand of a clock: a ring, a thin hand and its arrow. F: axes of the picture."""
+    q = lambda x, y, z=0.: o + F @ V(x, y, z); c.tube([q(-4.6, -1.2, 2.6), q(0, 0, 3.6), q(5.2, 1.6, 2.6)], [.75], 'trim'); c.tube([q(4.2, 3.4, 2.6), q(7.6, 2.3, 2.4), q(5.0, -.3, 2.6)], [.8], 'trim'); c.tube([q(-6 + 1.7 * np.cos(a), -1.7 + 1.7 * np.sin(a), 2.6) for a in np.linspace(0, 6.283, 13)], [.65], 'trim')
+
+
+def kerchiefed(s, at, out, tone='scarf'):
+    """The red cloth as a short neckerchief: a roll round the neck, one corner in front, two short ends behind, and a pin made from the hand of a clock."""
+    c, p = s.c, s.p; w = np.sin(p['wind'] * 2 * np.pi); F = np.linalg.inv(c.V @ c.world); F = F / np.linalg.norm(F, axis=0)
+    a, b, m, e = s.at((at - 7.6, 14, 6.6)), s.at((at + 1.4, 13.4, -5.4)), s.at((at + 2.4, 9.6, 5.2)), s.at((at - .6 + .4 * w, 3.6, 8.2)); N = V(.3, .2, 1.)
+    c.poly([a, b, m], tone, normal=(.4, .5, .7)); c.poly([a, m, e], tone, normal=(.1, .2, 1), new=False); c.poly([b, m, e], tone, normal=(.8, .1, .4), new=False); c.tube([a, e, b], [1.], tone, new=False)
+    for t in (.25, .5, .75): s.line(lerp(a, e, t) + V(1.2, -.2, 2), lerp(a, e, t + .1) + V(1.2, -.2, 2), hexc('90ecd4'))
+    k = s.neck + s.T @ V(-7.0, -.6, 2.6)
+    for ln, dr, z in ((9, 1.5, 1), (7, -5.5, 2.4)): c.tube([k, k + V(-ln * .5, dr * .4 + 1.3 * w, z), k + V(-ln, dr - 1.4 * w, z)], [1.5, 2.5, 1.3], tone)
+    c.blob(k, 2.3, tone); clockpin(c, s.at((at + .4, 10.2, 8.6)), F, s.line)
+
+
 def crowbar(s, hand, deg):
     """Crowbar: a small one, painted teal by somebody who was proud of it, and at both ends the paint is gone."""
     c, B = s.c, rot('z', deg); q = lambda x, y=0, z=0: hand + B @ V(x, y, z)
@@ -377,7 +393,7 @@ def dress(s):
         for (ln, dr, zz, ph, rs) in ((23, -4, 2, 0, [2.6, 3.4, 4.0, 3.6, 2.4]), (16, -11, -3, 1.7, [2.4, 3.0, 3.2, 1.8])):
             s.tails(((ln, dr, zz, ph, rs),), s.at((-4.2, 13.6, 2.4))); q = lambda t, y: s.at((-4.2, 13.6, 2.4)) + V(-ln * t, dr * t * t + np.sin(ph + p['wind'] * 2 * np.pi - t * 5.2) * 2.7 * t * min(1.6, ln / 26) + 1.5 * np.sin(t * 3.1) + y, zz * t + 3.6)
             for y in np.arange(-3, 3.1, 1.5): s.line(q(.93, y), q(.84, y + .3), hexc('90ecd4'))
-    elif p.get('cloth') in ('napkin', 'none', 'bow', 'hood'): pass
+    elif p.get('cloth') in ('napkin', 'none', 'bow', 'hood', 'neck'): pass
     elif low != 'head': s.tails(((31, -3, 2, 0, [2.6, 3.4, 4.0, 4.0, 3.2, 1.4]), (21, -14, -3, 1.7, [2.4, 3.0, 3.4, 2.8, 1.2])), s.at((-4.2, 13.6, 2.4)))
     if p.get('cloth') in ('sewn', 'double'):                        # a seam runs across both ends
         for (ln, dr, zz, ph), n in (((31, -3, 2, 0), 5), ((21, -14, -3, 1.7), 3)) if p['cloth'] == 'sewn' else (((45, -9, 2, 0), 5), ((37, -21, -3, 1.7), 4)):
@@ -401,7 +417,7 @@ def dress(s):
     for y0, y1, w in () if low or child or p.get('robe') else ((4, 8, 2.0), (8, 12.6, 2.9)): c.poly([s.at(v) for v in ((5.6, y0, w + .6), (6.9, y1, w + 1), (6.9, y1, -w), (5.6, y0, -w + .4))], 'shirt', normal=(.5, .4, .6), new=False)
     if p.get('dinner'): dined(s)
     if p.get('cloth') == 'napkin': napkin(s)
-    left = s.arm(-1, 'coat', 'skin', 'skin', 'shirt', roll=.16, wrap=.3); right = s.arm(1, 'coat', 'skin', 'skin', 'shirt', roll=.16, wrap=.3); fingers(s, 1); fingers(s, -1)
+    sl = 'sleeve' if p.get('vested') else 'coat'; left = s.arm(-1, sl, 'skin', 'skin', sl if p.get('vested') else 'shirt', roll=.16, wrap=.3); right = s.arm(1, sl, 'skin', 'skin', sl if p.get('vested') else 'shirt', roll=.16, wrap=.3); fingers(s, 1); fingers(s, -1)
     if p.get('towel'): toweled(s, left)
     if long and not p.get('patch') and not p.get('robe') and not p.get('smooth'):                                # mended many times
         at = s.sh[1] + s.Tw @ V(1.0, .6, 3.0); c.blob(at, (2.9, 2.7, 1.6), 'patch', R=s.Tw)
@@ -416,9 +432,10 @@ def dress(s):
     if p.get('cloth') == 'napkin': c.tube([s.neck + s.T @ V(.2 + 6.4 * np.cos(a), -.8, 6.8 * np.sin(a)) for a in np.linspace(0, 6.283, 17)], [1.6], 'shirt')
     elif low == 'head': c.blob(s.neck + s.T @ V(.2, -.6, 0), (5.6, 2.2, 6.0), 'stripe', R=s.T)
     else: c.blob(s.neck + s.T @ V(.2, -.4, 0), (6.8, 3.0, 7.2), 'scarf', R=s.T); c.blob(s.neck + s.T @ V(1.0, 1.8, 0), (5.8, 2.2, 6.0), 'scarf', R=s.T, new=False)
-    if p.get('apron') and p.get('cloth') not in ('bow', 'hood'): tied(s)
+    if p.get('apron') and p.get('cloth') not in ('bow', 'hood', 'neck'): tied(s)
     if p.get('cloth') == 'bow': bowed(s)
-    if p.get('rope') and p.get('cloth') not in ('bow', 'hood'): moored(s)
+    if p.get('cloth') == 'neck': kerchiefed(s, 5.4, 1)
+    if p.get('rope') and p.get('cloth') not in ('bow', 'hood', 'neck'): moored(s)
     if p.get('smock'): smocked(s)
     if p.get('scorch'): scorched(s, left)
     if low in ('salt', 'court'): c.tube([s.neck + s.T @ V(.2 + 7.2 * np.cos(a), -2.2, 7.5 * np.sin(a)) for a in np.linspace(-1.7, 1.7, 15)], [.9], 'salt')
@@ -496,11 +513,14 @@ def draw_snow(p, **kw): return rig.render(p | WORN | dict(axe=True, glove=True, 
 def draw_tied(p, **kw): return draw_snow(p, cloth='none', **kw)
 # In Nestborough: without the winter things and with a crowbar, first with a hat. Then the look of the saga: the cloth is a large bow, and he wears shoes.
 NEST = TABLE | {'coat': MOOR['coat'], 'teal_': (R('0c4450', '18747c', '34b0a8', '90ecd4'), .4, .06), 'felt_': (R('342c44', '5c546c', '8c849c', 'bcb4c4', 'e8e0e8'), .05, .06), 'shoe': (R('100c1c', '241c34', '40344c', '7c6c84', 'f4e8f0'), .8, .0), 'sock_': (R('a898b8', 'dcd0e4', 'fcf8ff', 'ffffff'), 0, .12), 'scarfin': (R('4c0c24', '7c1830', 'a42438'), 0, .02)}
-def draw_nest(p, **kw): return rig.render(p | WORN | dict(crowbar=True, glove=True, apron=True, rope=True, towel=True) | kw, BUILD, NEST, dress)
+def draw_nest(p, wear=None, **kw): return rig.render(p | WORN | dict(crowbar=True, glove=True, apron=True, rope=True, towel=True) | kw, BUILD, wear or NEST, dress)
 def draw_hat(p, **kw): return draw_nest(p, hat=True, **kw)
 def draw_bigbow(p, **kw): return draw_nest(p, cloth='bow', shoes=True, **kw)
 # Behind the stove: the cloth is a hood against the soot. He still wears the shoes.
 def draw_hood(p, **kw): return draw_nest(p, cloth='hood', shoes=True, **kw)
+# While it stays Thursday they wear what they like best: an old vest over a shirt with its sleeves rolled up, all patches, and the cloth is a short neckerchief.
+THURSDAY = NEST | {'coat': (R('142c34', '24505c', '3c7c80', '64a89c', 'a4d8c0'), .1, .08), 'sleeve': (R('8c7c84', 'c8b8b0', 'f0e4d0', 'fffaf0', 'ffffff'), 0, .1), 'moss': (R('4c6420', '789834', 'acc858', 'dcec9c'), 0, .1)}
+def draw_thursday(p, **kw): return draw_nest(p, cloth='neck', shoes=True, vested=True, towel=False, wear=THURSDAY, **kw)
 # For one night in the Cabinet: a dark coat over everything, and only the bow looks out of it.
 CLOAK = NEST | {'coat': (R('0c0e20', '181c38', '2a3054', '444c78', '747ca4'), .12, .05), 'lining': (R('241438', '3c2458', '5c3c80'), .1, .05)}
 def draw_cloak(p, **kw): return rig.render(p | dict(long=True, robe=False, smooth=True, glove=True, shoes=True, cloth='bow') | kw, BUILD, CLOAK, dress)
