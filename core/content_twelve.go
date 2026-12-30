@@ -104,14 +104,14 @@ var twelveAreas = []Area{
 			{"stumble", counted(stumbleKey, 4, "Make 4 pairs of moves stumble")},
 			{"drifted", onlyRoad("Always take the way on the right")},
 			{"perfects", perfectsInARow(5)},
-			{"time", hard(winWithin(75 * time.Second))},
+			{"time", hard(winWithin(60 * time.Second))},
 		}},
 }
 
 var twelveFinale = Area{
 	Set: &Set{
 		ID: "rushhour", Name: "Twelve", Place: "The Clock Room", Color: "#E07848", Spark: "#FFFFFF",
-		Boss: EnemyKind{ID: "rush_hour", Name: "Rush Hour", HP: 350, Power: 17, Pause: 450 * time.Millisecond},
+		Boss: EnemyKind{ID: "rush_hour", Name: "Rush Hour", HP: 500, Power: 15, Pause: 450 * time.Millisecond},
 	},
 	After: "timepile", Stages: 1, Gold: 40, Duel: true, Also: []func() Trick{newKnot}, Opening: twelveMindTheCake,
 	Words: []string{
@@ -126,7 +126,7 @@ var twelveFinale = Area{
 		{bossKey, beatNamed("Rush Hour")},
 		{"noheal", winWithHeals(1)},
 		{"perfects", perfectsInARow(4)},
-		{"time", hard(winWithin(40 * time.Second))},
+		{"time", hard(winWithin(33 * time.Second))},
 	},
 }
 
