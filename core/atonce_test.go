@@ -313,6 +313,17 @@ func TestTheTimeEndsInTheMiddleOfAMove(t *testing.T) {
 	}
 }
 
+func TestTheButtonSaysHowLongItLasts(t *testing.T) {
+	r, a := duetting(t)
+	for left, want := range map[time.Duration]string{
+		onceLasts: "30 seconds left", time.Second + 1: "2 seconds left", time.Second: "1 second left", frame: "1 second left",
+	} {
+		if r.Hero.Duet.left = left; r.notAtOnce(a) != want {
+			t.Errorf("%v: %q", left, r.notAtOnce(a))
+		}
+	}
+}
+
 func TestPressesCannotMakeItLonger(t *testing.T) {
 	r, _ := duetting(t)
 	f := &r.Hero

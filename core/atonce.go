@@ -119,6 +119,9 @@ func (r *Run) notAtOnce(a *AtOnce) string {
 	case f.Inside == Tau:
 		return textTauAway
 	case f.Duet != nil:
+		if f.Duet.left <= time.Second {
+			return textSecondLeft
+		}
 		return fmt.Sprintf(textSecondsLeft, (f.Duet.left+time.Second-1)/time.Second)
 	case !a.Full():
 		return fmt.Sprintf(textSparks, a.Sparks(), a.Needs())
