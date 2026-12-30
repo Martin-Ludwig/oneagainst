@@ -56,3 +56,6 @@ def f(c):
     c.bg(B_NIGHT, 24, 26, 42, 1.3, rays=11, seed=1705); [c.flat(line([(23 + r * np.cos(a), 25 + r * np.sin(a)) for a in np.linspace(a0, a0 + 1.5, 16)], 2.4), 'fce4a0') for r in (22,) for a0 in (2.4, 5.5)]
     c.put(ell(23, 25, 16.4, 16.4), GOLDG, 2.4); c.put(ell(23, 25, 12.4, 12.4), GOLDG, 6); c.put(ell(23, 25, 5.4, 5.4), GOLDG, 3)
     with at(37, 37, -46): c.put(rect(-1.6, 0, 1.6, 20, .6), CHAIRW, 1.2); c.put(ell(0, -2, 6, 6), PALE, 4)
+
+
+PAINT = OWN                                                                     # what skills.py asks for

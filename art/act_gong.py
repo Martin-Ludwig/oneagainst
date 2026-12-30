@@ -17,6 +17,33 @@ def ICONS():
     return [skillicons_gong]
 
 
+def STILLS():
+    import story_gong
+    story_gong.ALL = tuple(story_gong.SCENES)
+    return [story_gong]
+
+
+def LATER():
+    """Step 3 of the map: a door beside the ship and the room with the ring behind it."""
+    import map_quietside
+    return dict(quietside_3=('quietside', lambda open_way: map_quietside.paint(open_way, 3)))
+
+
+def PARTS():
+    """The chalk list with its one small heart, as in concept/quiet.py."""
+    from story_giant import Stage, f32, rect
+
+    def list_(s):
+        rect(s, 20, 20, 130, 170, '3c2c48'); rect(s, 24, 24, 126, 166, '4c5468'); r = np.random.default_rng(2)
+        for j in range(6):
+            for i in range(4 if j < 5 else 2): x, y = 34 + 22 * i, 36 + 21 * j; [rect(s, x + 4 * q, y + int(r.integers(2)), x + 4 * q + 2, y + 13, 'f0ecf4') for q in range(4)]; [rect(s, x - 1 + 2 * q, y + 11 - q, x + 1 + 2 * q, y + 13 - q, 'f0ecf4') for q in range(9)]
+        [rect(s, 92 + 3 * i, 142 + 3 * j, 95 + 3 * i, 145 + 3 * j, 'f0a0c0') for j, q in enumerate(('0110110', '1111111', '1111111', '0111110', '0011100', '0001000')) for i, on in enumerate(q) if on == '1']
+
+    # painted on black and on white: the difference says where nothing is
+    a, b = f32(Stage()), f32(Stage()); a.a[:] = 0; b.a[:] = 1; list_(a); list_(b); al = 1 - np.abs(b.a - a.a).mean(-1)
+    return dict(chalk_list=np.dstack([np.clip(a.a, 0, 1) * 255, np.where(al > .9, 255, 0)]).astype(np.uint8)[18:172:2, 18:132:2])
+
+
 def LIDS():
     from tin import R
     return {'ringroom': ('1c2448 34487c 5c7cb0 94b4d8 d0e4f4 fcffff', R('6c4414 a87424 dcac48 f8d888 fcf4cc ffffff'))}

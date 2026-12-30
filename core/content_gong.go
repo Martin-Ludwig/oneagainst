@@ -154,7 +154,7 @@ var gongAct = Act{
 	Spots: gongSpots,
 	Host:  gongTale,
 	Gems: []Gem{
-		{Set: setByID("ringroom"), Stone: "Marcasite", Talk: "It shines like gold until you ask it. I tell everybody that before they buy, nearly always.", Text: "%d damage", Effect: Effect{Do: doDamage, Amount: 3}},
+		{Set: setByID("ringroom"), Stone: "Marcasite", Talk: "It shines like gold until you ask it.", Text: "%d damage", Effect: Effect{Do: doDamage, Amount: 3}},
 	},
 	Tins: map[string]string{
 		"ringroom": "This is for the one nobody packs for.",
@@ -162,7 +162,7 @@ var gongAct = Act{
 	Rare:   []string{"ringroom_gong"},
 	Nights: gongNights,
 	Bosses: map[string]Master{
-		"ringroom": {Moves: gongSkills},
+		"ringroom": {Moves: gongSkills, Trick: newChalkmark},
 	},
 	Finds:    gongFinds,
 	Voices:   []string{"The Gong"},
