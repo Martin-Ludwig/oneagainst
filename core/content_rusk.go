@@ -31,8 +31,8 @@ var antKingSkills = []*Skill{
 
 // Those who were here before as well, each as strong as it fits the place.
 var (
-	crumbsClip  = kindOf("square", "clip").strong(11)
-	crumbsSprig = kindOf("forest", "sprig").strong(11)
+	crumbsClip  = kindOf("square", "clip").strong(13)
+	crumbsSprig = kindOf("forest", "sprig").strong(13)
 )
 
 var ruskAreas = []Area{
