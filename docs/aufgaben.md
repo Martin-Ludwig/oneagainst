@@ -140,6 +140,7 @@ Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, e
 | 125 | Akte 42 bis 49, einer nach dem anderen nach `docs/akte/README.md` | Projekt, `claude/project-thread-zmfkjh` | fertig 30.12.2026, 0.128.0 und 0.130.0 bis 0.136.0 |
 | 126 | Herausforderungen verständlich und schaffbar: genaue Texte, je Gebiet genau eine schwere (`core/challenge.go`, `goals.go`, nur die Listen `Challenges` in `core/content*.go`) | Projekt, `claude/project-thread-qaehas` | fertig 30.12.2026, 0.127.0 |
 | 127 | Poison, Burn und Bleed gehen auf den nächsten Gegner über, die erste Parade wird geübt (`core/status.go`, `core/difficulty.go`, `parry.go`) | Projekt, `claude/project-thread-g5s491` | fertig 30.12.2026, 0.129.0 |
+| 128 | Akte 50 bis 57, einer nach dem anderen nach `docs/akte/README.md`, dazu zwei neue Regeln im Kern (Achtung, Spoiler: Martin nichts davon verraten) | Projekt, `claude/project-thread-5qnawh` | belegt 30.12.2026 |
 
 Höchstens zwei Gebiete gleichzeitig. Aufgabe 1 zuerst, denn jedes weitere Gebiet macht den Start sonst schwerer.
 
