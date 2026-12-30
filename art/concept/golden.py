@@ -5,7 +5,7 @@ from passage import riva as riva_, tau as tau_
 
 CALM = dict(sheathed=True, bare=True)
 tau, riva = functools.partial(tau_, look='bigbow'), functools.partial(riva_, look='sash')
-OWN = {"34": "skillicons_bill", "35": "skillicons_piggy", "36": "skillicons_ball", "37": "skillicons_jail", "38": "skillicons_beak", "40": "skillicons_cabinet", "41": "skillicons_sale", "42": "skillicons_spoon", "43": "skillicons_sink", "44": "skillicons_rusk", "45": "skillicons_title"}
+OWN = {"34": "skillicons_bill", "35": "skillicons_piggy", "36": "skillicons_ball", "37": "skillicons_jail", "38": "skillicons_beak", "40": "skillicons_cabinet", "41": "skillicons_sale", "42": "skillicons_spoon", "43": "skillicons_sink", "44": "skillicons_rusk", "45": "skillicons_title", "46": "skillicons_sock"}
 def sets(act, which, name, names): SKILLS.extend((i, 0, t) if len(q) == 0 else (i, q[0], t) for i, t, *q in names); K = __import__(OWN[act]); sugar.round_icons(K.OWN, [(i, n, t) for i, n, t in SKILLS if i.split('_')[0] in which], f'{OUT}/{name}.png')
 
 
@@ -242,7 +242,15 @@ def small45(): small([('pins', 'The Pincushion Gate'), ('ribbons', 'The Ribbon R
 def icons45(): SKILLS.clear(); sets('45', ('pins', 'ribbons'), 'skills', [('pins_button', 'Loose Button'), ('pins_tea', 'Tea at Four'), ('pins_cushion', 'Pincushion'), ('pins_thimble', 'Thimble Vest'), ('pins_curtain', 'Deep Bow'), ('ribbons_ruler', 'Yardstick'), ('ribbons_loop', 'Tied Bow'), ('ribbons_lace', 'Lace Hanky'), ('ribbons_shears', 'Pinking Shears'), ('ribbons_bow', 'Velvet Cloak')])
 
 
-ACTS = {'45': [foes45, bosses45, places45, small45, icons45],
+def foes46(): rows42((('Dust Bunny', 'dustbunny'), ('Loose Thread', 'loosethread'))); line_up(f'{OUT}/staubhase-rennt.png', [[('', of('dustbunny', 'runs', i)) for i in range(4)]], k=2)
+def bosses46(): boss('Old Fluff', 'oldfluff', [('talks', 'talk', 0), ('his children', 'hugs', 0), ('rolls aside', 'rolls', 2)]); line_up(f'{OUT}/old-fluff-vier-groessen.png', [[(str(n), of('oldfluff', f's{n}_idle' if n != 2 else 'idle', 0)) for n in (1, 2, 3, 4)]], k=2); line_up(f'{OUT}/hopper-im-knopfloch.png', [[('', of('bighopper', 'peeps', i)) for i in range(3)]], k=4)
+def places46(): q = both42(); sheet_of([fight29('rug', of('dustbunny'), **q), fight29('rug', of('loosethread'), **q), fight29('rug', of('oldfluff'), **q), fight29('rug', of('oldfluff', 's4_idle', 0), far='rug_edge_far', **q)], 'orte')
+def small46(): small([('rug', 'The Rug')], [('seraphinite', 'Seraphinite')], [], 'kleines')
+def icons46(): SKILLS.clear(); sets('46', ('rug',), 'skills', [('rug_lasso', 'Wool Lasso'), ('rug_nap', 'Fluffy Nap'), ('rug_gallop', 'Hopper Ride'), ('rug_sock', 'Odd Sock'), ('rug_static', 'Woolly Shock')])
+
+
+ACTS = {'46': [foes46, bosses46, places46, small46, icons46],
+    '45': [foes45, bosses45, places45, small45, icons45],
     '44': [foes44, bosses44, places44, small44, icons44],
     '43': [foes43, bosses43, places43, small43, icons43],
     '42': [look42, smalls42, foes42, bosses42, places42, small42, icons42, map42],
@@ -254,7 +262,7 @@ ACTS = {'45': [foes45, bosses45, places45, small45, icons45],
     '36': [foes36, wall36, bidder36, lady36, hat36, shapes36, places36, rule36, icons36, map36, small36],
     '35': [foes35, pig35, bo35, shapes35, places35, rule35, icons35, small35],
     '34': [look34, foes34, tidy34, carat34, arm34, tare34, shapes34, places34, icons34, map34, rule34, small34]}
-STILLS = {'34': 'story_bill', '35': 'story_piggy', '36': 'story_ball', '37': 'story_jail', '38': 'story_beak', '39': 'story_told', '40': 'story_cabinet', '41': 'story_sale', '42': 'story_spoon', '43': 'story_sink', '44': 'story_rusk', '45': 'story_title'}
+STILLS = {'34': 'story_bill', '35': 'story_piggy', '36': 'story_ball', '37': 'story_jail', '38': 'story_beak', '39': 'story_told', '40': 'story_cabinet', '41': 'story_sale', '42': 'story_spoon', '43': 'story_sink', '44': 'story_rusk', '45': 'story_title', '46': 'story_sock'}
 JOBS = {f.__name__: f for q in ACTS.values() for f in q}
 for a_, m_ in STILLS.items(): JOBS |= scenes(m_, a_)
 
