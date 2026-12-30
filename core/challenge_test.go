@@ -249,7 +249,7 @@ func TestChallengesAreFair(t *testing.T) {
 		{"fire", "boss", defaultLoadout, nil, 15},
 		{"fire", "burn", Loadout{"fire_gloves", "fire_sear", "fire_kindling", "basic_guard", "fire_flash"}, nil, 10},
 		{"fire", "hit", Loadout{"fire_gloves", "fire_sear", "fire_kindling", "basic_guard", "fire_flash"}, nil, 10},
-		{"fire", "stops", Loadout{"basic_jab", "basic_breather", "basic_heavy", "basic_guard", "basic_kick"}, []func(*Run){calmly}, 12},
+		{"fire", "stops", Loadout{"basic_jab", "basic_breather", "basic_heavy", "basic_guard", "basic_kick"}, []func(*Run){calmly}, 8},
 		{"fire", "time", defaultLoadout, nil, 10},
 		{"wild", "boss", defaultLoadout, nil, 15},
 		{"wild", "wolves", Loadout{"wild_claw", "wild_bear", "wild_croc", "wild_wolves", "basic_kick"}, nil, 15},

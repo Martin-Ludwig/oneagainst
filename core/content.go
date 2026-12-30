@@ -569,7 +569,7 @@ type guideText struct{ Key, Name, Text string }
 var guideFights = []guideText{
 	{"ring", "Ring", "It fills while your move loads, and the move lands when it is full."},
 	{Key: termEarly},
-	{"parry", "Parry", "A perfect finish while the foe loads a big move takes most of its damage away and heals you. The move still lands, only an interrupt stops it."},
+	{"parry", "Parry", "A perfect finish while the foe loads a big move takes most of its damage away and heals you. A parried move still lands, while an interrupt stops it."},
 	{"tooearly", "Too early", "A skill that you press too early replaces the one that loads. The clock has one try per move."},
 	{"health", "Health", "Each of the ten flowers is a tenth of your HP."},
 	{"basic", "Basic attack", "It goes on by itself, gives energy with every hit and waits while a skill loads."},
@@ -1103,7 +1103,7 @@ var homeAreas = []Area{
 		{"boss", beatBoss("Foundry Mother")},
 		{"burn", foeHas(5, Burn, "Burn")},
 		{"hit", hitFor(270)},
-		{"stops", stopBigMoves(4)},
+		{"stops", stopBigMoves(5)},
 		{"time", winWithin(65 * time.Second)},
 	}},
 	{Set: setByID("wild"), Teaches: Rage, Supplies: 2, Rank: 2, Stages: 10, Gold: 8, Words: []string{
