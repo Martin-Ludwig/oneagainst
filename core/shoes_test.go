@@ -51,7 +51,7 @@ func TestTheCandleHitsHarderWhenLow(t *testing.T) {
 	for _, at := range []struct {
 		hp, harder int
 		line       string
-	}{{234, 0, ""}, {233, candleWarm, textTwoHoursLeft}, {117, candleWarm, textTwoHoursLeft}, {116, candleHot, textTenMinutesLeft}} {
+	}{{234, 0, ""}, {233, CandleWarm, textTwoHoursLeft}, {117, CandleWarm, textTwoHoursLeft}, {116, CandleHot, textTenMinutesLeft}} {
 		r.Enemy.HP = at.hp
 		r.Enemy.play(frame, &r.Hero, r.game.rng)
 		if c.Harder != at.harder || r.Enemy.edge(foeForce, heroForce) != at.harder {
@@ -90,13 +90,13 @@ func TestTheCandleGoesOutByItself(t *testing.T) {
 }
 
 func TestTheCandleBeforeSheBurnsLow(t *testing.T) {
-	for _, moves := range []int{candleLow, candleLow + 1} {
+	for _, moves := range []int{CandleLow, CandleLow + 1} {
 		r, _ := candle(t)
 		for range moves {
 			burn(r, 0)
 		}
 		r.fallen()
-		if got, want := r.Hero.Deeds.Counts[lowKey] == 1, moves <= candleLow; got != want {
+		if got, want := r.Hero.Deeds.Counts[lowKey] == 1, moves <= CandleLow; got != want {
 			t.Errorf("%d moves count: %v", moves, got)
 		}
 	}

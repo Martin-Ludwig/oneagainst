@@ -135,6 +135,16 @@ func TestEveryThirdCostlyHitCrossesOut(t *testing.T) {
 	}
 }
 
+func TestTheLastHitCrossesNothingOut(t *testing.T) {
+	r, _, table := tided[*TideTable](t, newTideTable)
+	letPass(r, frame)
+	r.Enemy.HP, table.Hits, table.turned = 1, tableHits-1, true
+	castDear(r, dearButton(t, r))
+	if r.Enemy.Alive() || table.Corrections != 0 || r.Hero.Deeds.Counts[crossedKey] != 0 {
+		t.Errorf("HP %d, %+v", r.Enemy.HP, table)
+	}
+}
+
 func TestHitsTakeTheirTime(t *testing.T) {
 	r, c := ring[*BucketChain](t, newBucketChain)
 	press(r, 0, false)

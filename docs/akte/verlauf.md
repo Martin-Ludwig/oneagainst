@@ -72,6 +72,7 @@ Nur das Bauen, ohne Planung, Texte und Zeichnungen. Dollar nach der Preisliste d
 | 49 | Sonnet: Regeln (102k Token, 5 min), Bilder (138k, 35 min neben anderem), Anzeige (175k, 13 min). Opus: Haken für den Abend an der Tür, Balance, Abnahme (208k, 12 min) | rund 110 min neben anderem | nicht gerechnet | `draw` läuft nach dem Sieg nicht mehr: Wie ein Boss zu Boden geht, steht jetzt in `display.down`, und `act.py shots` nimmt davon ein Bild auf (`beaten`) |
 | 50 | Sonnet: Regeln (rund 100k Token), Bilder (rund 150k), Anzeige (102k, 20 min). Opus: Kernregel Hintertür, Balance, Abnahme (163k, 26 min) | rund 150 min, 3 Akte zugleich | nicht gerechnet | `h.still` hat nur einen Platz: Wer in einem Standbild (auch auf einer Karte) ein zweites ruft, malt die Figuren darauf schwarz. Kleine Zeichen bekommen ihre eigene Textur. `story.py` nie ohne Namen aufrufen, sonst malt es alle Szenen neu |
 | 51 | Sonnet: Regeln, Bilder (88k Token, 24 min neben anderem), Anzeige (63k, 16 min). Opus: Balance, Abnahme (111k, 29 min) | rund 70 min neben anderem | nicht gerechnet | Eine Challenge, die über Läufe zählt, soll in etwa zwei Läufen zu schaffen sein: vorher messen, wie oft es je Lauf geschieht |
+| 52 | Sonnet: Regeln, Bilder (104k Token, 34 min neben anderem), Anzeige (155k, 23 min). Opus: Balance, Abnahme (127k, 23 min) | rund 90 min neben anderem | nicht gerechnet | `story.py` ohne Namen malt nichts mehr (vier Agenten sind darauf hereingefallen). `art/acts.py` lässt Akte weg, die `core/acts.go` noch nicht kennt |
 
 ## Welches Modell für was
 

@@ -109,7 +109,7 @@ var plankAreas = []Area{
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Row Nine", "Row One"}, Line: "Lifebuoy: Row one gets splashed. I'd be there in seconds."},
 		Supplies: 9, Stages: 10, Gold: 80, Guests: []EnemyKind{seatsGull, seatsBuoy, seatsTicket}, Words: []string{"Loudest Gull: These are the good seats! Whoever sits here has to shout!"}, Challenges: []Challenge{
 			{bossKey, beatNamed("Loudest Gull")},
-			{"tides", counted(bothTides, 10, "Win 10 fights in each tide")},
+			{"tides", counted(bothTides, 8, "Win 8 fights in each tide")},
 			{"drifted", onlyRoad("Always take row one")},
 			{"perfects", perfectsInARow(5)},
 			{"time", hard(winWithin(60 * time.Second))},
@@ -166,7 +166,7 @@ var plankNights = map[string][]Night{
 
 // plankTale holds nothing up.
 var plankTale = Tale{
-	{"clear_the_pier", "Ticket Gull", "You want a seat? Then clear the pier, at both tides.", countUp(bothTides, 10, "fullharbour", "Beat 10 foes in each tide", "foes"), Reward{Gold: 1180, Supplies: 6},
+	{"clear_the_pier", "Ticket Gull", "You want a seat? Then clear the pier, at both tides.", countUp(bothTides, 8, "fullharbour", "Beat 8 foes in each tide", "foes"), Reward{Gold: 1180, Supplies: 6},
 		[]string{"Ticket Gull: They're all sitting on my numbers. I can't sell row nine if nobody can see it."},
 		[]string{"Ticket Gull: Row nine, on the left. Please watch out for the bread."}},
 	{"win_near_the_edge", "Lifebuoy", "Could you win near the edge? I'd like to practise saving people.", winFights(15, "fullharbour"), Reward{Gold: 1180, Supplies: 6},
