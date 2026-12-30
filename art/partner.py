@@ -63,9 +63,9 @@ def thimbled(s):
     import riders
     c = s.c; w, d = s.b['chest']; w += 2.4; d += 2.4; R = lambda y: 1.14 - .018 * y; q = lambda a, y, k=1.: s.at((w * R(y) * k * np.cos(a) - .4, y, d * R(y) * k * np.sin(a)))
     c.hull(s.at((-.4, 6.2, 0)), riders.drum(6.2, (w + d) / 2 * 1.13, 30, (w + d) / 2 * .95), 'thimble', R=s.Tw)
-    for y in (.2, 12.4): c.tube([q(a, y, 1.02) for a in np.linspace(0, 6.283, 29)], [1.3], 'thimrim')
-    for i, y in enumerate((3.4, 6.6, 9.8)):
-        for a in np.arange(-.6, 2.8, .46): [c.mark(q(a + .23 * (i % 2) + u, y + v, 1.2), hexc('4c5c7c'), 9) for u in (-.05, 0, .05) for v in (-.5, 0, .5)]
+    c.tube([q(a, .2, 1.03) for a in np.linspace(0, 6.283, 29)], [1.7], 'thimrim'); c.tube([q(a, 12.2, 1.02) for a in np.linspace(0, 6.283, 29)], [1.2], 'thimble')
+    for i, y in enumerate((3.6, 6.8, 10.)):
+        for a in np.arange(-.8, 3., .40): [c.mark(q(a + .20 * (i % 2) + u, y + v, 1.2), hexc('343c58' if v > -.5 else 'f4f8ff'), 9) for u in (-.07, 0, .07) for v in (-.8, -.3, .2, .6)]
     a = .42; o = q(a, 5.6, 1.2); K = s.Tw @ rot('y', -np.degrees(a)); p = s.p.get('rider'); p and riders.head(c, o + K @ V(.6, 6, 0), riders.turned(c, 1), p)
     c.hull(o, slab(1.5, 3.3, 3.8, .8), 'pocket', R=K); c.hull(o + K @ V(.5, 3.1, 0), slab(1.5, .7, 4.2, .3), 'vest', R=K); c.blob(o + K @ V(2, .8, 0), .9, 'trim')
 
@@ -153,6 +153,11 @@ def cape(s):
     c, p = s.c, s.p; w = p['wind'] * 2 * np.pi; fl = p['flare']
     if p.get('child'):                                              # it was cut for somebody else, and reaches the ground
         top = s.at((-2.4, s.b['torso'] - 1.6, 0)); s.train([(10 + 1.2 * abs(z), z * .9, z * .3, [2.4, 2.9, 3.0, 2.8, 2.4]) for z in (-6, -4, -2, 0, 2, 4, 6)], top); return
+    if p.get('thimble'):                                            # behind the stove it hangs wide open again, as red as his hood, with a hem of her thread
+        top = s.at((-3.4, 13.2, 0)); c.new(); at = lambda z, t: top + V(-(23 + 6 * fl) * t ** .8 - 1.6 * np.sin(w - 4 * t + z * .2) * t, -(20 - 7 * fl) * t ** 1.5 + 1.8 * np.sin(w - 5 * t) * t + 1.2, z * (.7 + .6 * t))
+        for z in np.linspace(-8, 9, 11): c.tube([at(z, t) for t in np.linspace(0, 1, 10)], [2.6, 2.8, 2.6], 'scarf', new=False)
+        for z in np.linspace(-7, 11, 8): s.line(at(z, .90) + V(-.6, 1, 2.4), at(z + 1.3, .90) + V(-.6, 1, 2.4), hexc('90ecd4'))
+        return
     top = s.at((-2.6, 12.8, 0)); c.new()
     for z in np.linspace(-8, 0 if p.get('vest') else 7, 9):
         c.tube([top + V(-(17 + 6 * fl) * t - 1.4 * np.sin(w - 4 * t + z * .2) * t, -(19 - 7 * fl) * t ** 1.3 + 1.6 * np.sin(w - 5 * t) * t, z * (.6 + .6 * t)) for t in np.linspace(0, 1, 9)], [2.4, 2.6, 2.4], 'scarf', new=False)
