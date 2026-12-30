@@ -67,11 +67,8 @@ func showPiggy(p *core.Piggy, r *core.Run) display {
 	}
 	fresh, age := 0, coinFalls
 	if last := r.Hero.Last; last.Reached() && last.Move.Skill.Slot != core.Auto && last.Age < coinFalls {
-		fresh, age = 1, last.Age
-		if last.Move.Energy < 0 {
-			fresh = 2
-		}
-		if r.Enemy.Bar.Move == nil && r.Enemy.Alive() {
+		fresh, age = p.Fresh, last.Age
+		if fresh > 0 && r.Enemy.Bar.Move == nil && r.Enemy.Alive() {
 			d.pose = "shaken"
 		}
 	}

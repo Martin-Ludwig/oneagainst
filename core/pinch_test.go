@@ -129,21 +129,29 @@ func TestShipless(t *testing.T) {
 	}
 }
 
-// Neither the ship nor its galley is there on an evening without it.
+// Neither the ship nor its galley is there on an evening without it: they sit on the branch, and
+// from the end of the next act on in the nursery.
 func TestEveningsWithoutTheShip(t *testing.T) {
 	p := upTo("")
 	p.Seen = append(slices.DeleteFunc(p.Seen, func(key string) bool { return key == shipBack }), billEnding.Key)
 	if !p.Shipless() {
 		t.Fatal("the ship is there")
 	}
-	for range 3 * len(evenings) {
-		e := p.evening()
-		if e.Key != onTheBranch {
-			t.Fatalf("the picture is %s", e.Key)
+	home := piggyVisits[0].Key
+	for _, picture := range []string{onTheBranch, inTheRoom} {
+		p.Seen = slices.DeleteFunc(p.Seen, func(key string) bool { return key == home })
+		if picture == inTheRoom {
+			p.Seen = append(p.Seen, home)
 		}
-		for _, line := range e.Lines {
-			if strings.HasPrefix(line, "Ship:") {
-				t.Fatalf("it says %q", line)
+		for range 3 * len(evenings) {
+			e := p.evening()
+			if e.Key != picture {
+				t.Fatalf("the picture is %s, not %s", e.Key, picture)
+			}
+			for _, line := range e.Lines {
+				if strings.HasPrefix(line, "Ship:") {
+					t.Fatalf("it says %q", line)
+				}
 			}
 		}
 	}

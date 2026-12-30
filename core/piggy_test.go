@@ -66,10 +66,6 @@ func TestClinkIsLightAtTheEnd(t *testing.T) {
 	if !p.Light || r.Hero.edge(foeForce, heroForce) != lightMore {
 		t.Error("it does not take more")
 	}
-	press(r, 0, false)
-	if press(r, r.Hero.chain("basic_heavy"), false); p.Hops != 2 {
-		t.Errorf("%d hops", p.Hops)
-	}
 }
 
 func TestClinkSaysNotToGuess(t *testing.T) {
@@ -101,5 +97,29 @@ func TestTheLastCoinFallsWithClink(t *testing.T) {
 	press(r, r.Hero.chain("basic_heavy"), false)
 	if r.Enemy.Alive() || r.Hero.Deeds.Counts[coinsKey] != 1 {
 		t.Errorf("counted %d times", r.Hero.Deeds.Counts[coinsKey])
+	}
+}
+
+// Only what the last move shook out falls, all other coins lie still.
+func TestOnlyFreshCoinsFall(t *testing.T) {
+	r, p := ring[*Piggy](t, newPiggy)
+	costly := r.Hero.chain("basic_heavy")
+	hit := func() {
+		r.Hero.Chains[costly].Cooldown, r.Hero.Energy = 0, MaxEnergy
+		press(r, costly, false)
+	}
+	if hit(); p.Fresh != costlyCoins {
+		t.Errorf("%d coins fall after a costly hit", p.Fresh)
+	}
+	p.Out = CoinsInside - 1
+	if hit(); p.Fresh != 1 {
+		t.Errorf("%d coins fall, one was left", p.Fresh)
+	}
+	if hit(); p.Fresh != 0 {
+		t.Errorf("%d coins fall out of an empty bank", p.Fresh)
+	}
+	p.Fresh = 1
+	if p.Feel(&Bout{Foe: &r.Enemy, Heroes: &r.Hero}, Blow{Move: &Move{}, Pressed: true}); p.Fresh != 0 {
+		t.Error("a coin falls without any damage")
 	}
 }
