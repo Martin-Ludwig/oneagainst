@@ -10,7 +10,7 @@ import (
 func little(t *testing.T) (*Run, *Little) {
 	t.Helper()
 	g := NewGame(Options{Store: &memStore{}})
-	g.Profile.Difficulty = Normal
+	g.Profile.Difficulty, g.Profile.Seen = Normal, append(g.Profile.Seen, parryKey)
 	i := slices.IndexFunc(Places(), func(a Area) bool { return a.ID == "tallorder" })
 	a := Places()[i]
 	a.Stages = 1

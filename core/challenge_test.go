@@ -240,6 +240,9 @@ func TestChallengesAreFair(t *testing.T) {
 			r.Hero.Chains[1].Cooldown = time.Minute
 		}
 	}
+	calmly := func(r *Run) { // spares the strongest skill, so that the foes live to load big moves
+		r.Hero.Chains[2].Cooldown = time.Minute
+	}
 	patient := func(r *Run) { // lets Finnick build, and only heals meanwhile
 		if r.Area.ID != "bottleneck" || !r.Enemy.Boss {
 			return
@@ -256,13 +259,13 @@ func TestChallengesAreFair(t *testing.T) {
 	}{
 		{"basic", "boss", defaultLoadout, nil, 25},
 		{"basic", "perfects", defaultLoadout, nil, 15},
-		{"basic", "stops", Loadout{"basic_jab", "basic_breather", "basic_poison", "basic_guard", "basic_kick"}, nil, 12},
+		{"basic", "stops", Loadout{"basic_jab", "basic_breather", "basic_heavy", "basic_guard", "basic_kick"}, []func(*Run){calmly}, 12},
 		{"basic", "poison", Loadout{"basic_blade", "basic_breather", "basic_poison", "basic_guard", "basic_kick"}, nil, 20},
 		{"basic", "healthy", Loadout{"basic_blade", "basic_breather", "basic_heavy", "basic_guard", "basic_kick"}, nil, 10},
 		{"fire", "boss", defaultLoadout, nil, 15},
 		{"fire", "burn", Loadout{"fire_gloves", "fire_sear", "fire_kindling", "basic_guard", "fire_flash"}, nil, 10},
 		{"fire", "hit", Loadout{"fire_gloves", "fire_sear", "fire_kindling", "basic_guard", "fire_flash"}, nil, 10},
-		{"fire", "stops", Loadout{"basic_jab", "basic_breather", "basic_poison", "basic_guard", "basic_kick"}, nil, 12},
+		{"fire", "stops", Loadout{"basic_jab", "basic_breather", "basic_heavy", "basic_guard", "basic_kick"}, []func(*Run){calmly}, 8},
 		{"fire", "time", defaultLoadout, nil, 10},
 		{"wild", "boss", defaultLoadout, nil, 15},
 		{"wild", "wolves", Loadout{"wild_claw", "wild_bear", "wild_croc", "wild_wolves", "basic_kick"}, nil, 15},
@@ -275,11 +278,11 @@ func TestChallengesAreFair(t *testing.T) {
 		{"ritual", "time", defaultLoadout, nil, 10},
 		{"clockwork", "boss", defaultLoadout, nil, 15},
 		{"clockwork", "perfects", defaultLoadout, nil, 5},
-		{"clockwork", "stops", Loadout{"basic_jab", "basic_breather", "basic_poison", "basic_guard", "basic_kick"}, nil, 15},
+		{"clockwork", "stops", Loadout{"basic_jab", "basic_breather", "basic_heavy", "basic_guard", "basic_kick"}, []func(*Run){calmly}, 15},
 		{"clockwork", "time", defaultLoadout, nil, 10},
 		{"clockwork", "set", Loadout{"clock_gears", "clock_oil", "clock_pendulum", "clock_shell", "basic_kick"}, nil, 10},
 		{"neon", "boss", defaultLoadout, nil, 15},
-		{"neon", "counter", Loadout{"neon_pistol", "ritual_meal", "basic_poison", "wild_wolves", "basic_kick"}, nil, 12},
+		{"neon", "counter", Loadout{"neon_pistol", "ritual_meal", "basic_heavy", "wild_wolves", "basic_kick"}, nil, 12},
 		{"neon", "time", defaultLoadout, nil, 10},
 		{"neon", "cracked", Loadout{"basic_blade", "wild_bear", "basic_heavy", "clock_shell", "basic_kick"}, nil, 5},
 		{"neon", "set", Loadout{"neon_pistol", "neon_patch", "neon_rail", "basic_guard", "neon_glitch"}, nil, 10},
@@ -296,8 +299,8 @@ func TestChallengesAreFair(t *testing.T) {
 		{"shadow", "set", Loadout{"shadow_dagger", "shadow_sip", "shadow_end", "basic_guard", "shadow_smoke"}, nil, 10},
 		{"illusion", "boss", defaultLoadout, nil, 15},
 		{"illusion", "hit", Loadout{"fire_gloves", "fire_sear", "fire_kindling", "basic_guard", "fire_flash"}, nil, 5},
-		{"illusion", "interrupt", Loadout{"basic_jab", "basic_breather", "basic_poison", "basic_guard", "basic_kick"}, nil, 12},
-		{"illusion", "counter", Loadout{"neon_pistol", "ritual_meal", "basic_poison", "wild_wolves", "basic_kick"}, nil, 10},
+		{"illusion", "interrupt", Loadout{"basic_jab", "basic_breather", "basic_heavy", "basic_guard", "basic_kick"}, []func(*Run){calmly}, 12},
+		{"illusion", "counter", Loadout{"neon_pistol", "ritual_meal", "basic_heavy", "wild_wolves", "basic_kick"}, nil, 10},
 		{"illusion", "set", Loadout{"illusion_shard", "illusion_tea", "illusion_mirage", "basic_guard", "illusion_door"}, nil, 10},
 		{"mesmer", "boss", defaultLoadout, nil, 15},
 		{"mesmer", "noheal", Loadout{"wild_claw", "wild_bear", "wild_croc", "wild_shell", "basic_kick"}, []func(*Run){noHeal}, 5},
@@ -316,8 +319,8 @@ func TestChallengesAreFair(t *testing.T) {
 		{"paint", "flag", defaultLoadout, nil, 2},
 		{"paint", "perfects", defaultLoadout, nil, 5},
 		{"paint", "unhurt", Loadout{"clock_gears", "wild_bear", "basic_heavy", "clock_shell", "basic_kick"}, nil, 10},
-		{"paint", "stops", Loadout{"basic_jab", "basic_breather", "basic_poison", "basic_guard", "basic_kick"}, nil, 10},
-		{"skies", "waves", Loadout{"wild_claw", "wild_bear", "basic_poison", "wild_shell", "wild_roar"}, nil, 5},
+		{"paint", "stops", Loadout{"basic_jab", "basic_breather", "basic_heavy", "basic_guard", "basic_kick"}, []func(*Run){calmly}, 10},
+		{"skies", "waves", Loadout{"wild_claw", "wild_bear", "basic_poison", "wild_shell", "wild_roar"}, []func(*Run){calmly}, 5},
 		{"skies", "noheal", Loadout{"wild_claw", "basic_breather", "wild_croc", "basic_guard", "basic_kick"}, []func(*Run){noHeal}, 5},
 		{"skies", "healthy", defaultLoadout, nil, 5},
 		{"skies", "time", defaultLoadout, nil, 5},

@@ -167,7 +167,7 @@ var twoSkies = Area{
 		{"waves", catchWaves(3, "Old Blue")},
 		{"noheal", winWithHeals(1)},
 		{"healthy", perfectsInARow(4)}, // the key is older than the goal
-		{"time", hard(winWithin(25 * time.Second))},
+		{"time", hard(winWithin(23 * time.Second))},
 	},
 }
 

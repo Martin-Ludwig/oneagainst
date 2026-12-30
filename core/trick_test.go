@@ -57,7 +57,7 @@ func (l *Lantern) Edges() Edges {
 func ring[T Trick](t *testing.T, make func() Trick) (*Run, T) {
 	t.Helper()
 	g := NewGame(Options{Store: &memStore{}})
-	g.Profile.Difficulty = Normal
+	g.Profile.Difficulty, g.Profile.Seen = Normal, append(g.Profile.Seen, parryKey)
 	a := Areas[0]
 	a.Trick = make
 	r := started(g, a)
