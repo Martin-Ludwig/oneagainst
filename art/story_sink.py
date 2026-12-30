@@ -34,7 +34,7 @@ def crewed(s, x, y, k, who, flip=1, leaf='4c8c50'):
 
 def sink_mind_your_head():
     """That is their sink. For her it is the sea."""
-    s = sea_(b=2); water(s, 292); spoonboat(s, 80, 296, .8, '8ca458', -1); crewed(s, 356, 322, 2.6, ((riva_s('rest', 1, rider='ember'), -96, 2, False), (sm('speck', 'talk', 0), 82, 2, False)), leaf='4c8c50'); return done(f32(s))
+    s = sea_(b=2); water(s, 292); spoonboat(s, 80, 296, .8, '8ca458', -1); crewed(s, 356, 322, 2.6, ((riva_s('rest', 1, rider='ember'), -112, 2, False), (tau_s('rest', 1), -46, 2, False), (sm('speck', 'talk', 0), 82, 2, False)), leaf='4c8c50'); return done(f32(s))
 
 
 def sink_giants_are_nice():
@@ -118,7 +118,7 @@ def sink_coming_with_you():
 
 def sink_crumb_on_your_chin():
     """From the pocket she looks up at him."""
-    s = whirl_(b=6); dim(s, .84); pic(s, riva_s('rest', 1, rider='dot', nod=8), 196, 430, 7); pic(s, tau_s('rest', 1, nod=10), 478, 446, 7, True); X, Y = XY(); s.glow(250, 270, 80, 70, 'ffe0b0', .24); return done(f32(s))
+    s = whirl_(b=6); dim(s, .84); pic(s, riva_s('rest', 1, rider='dot', nod=8), 196, 430, 7); pic(s, tau_s('rest', 1, nod=10), 478, 446, 7, True); pic(s, rider('dot', 0), 262, 330, 3); X, Y = XY(); s.glow(250, 270, 80, 70, 'ffe0b0', .24); return done(f32(s))
 
 
 def sink_logbook():
