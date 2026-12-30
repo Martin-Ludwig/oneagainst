@@ -341,12 +341,12 @@ var (
 
 // behinds is what lies behind some of the areas.
 var behinds = []Hidden{
-	{"basic", Scene{Key: "behind_basic", Slides: []Slide{{Key: "minute_behind_meadow", Lines: []string{"Riva: I always came early, so that I'd get a good seat."}}}}},
-	{"fire", Scene{Key: "behind_fire", Slides: []Slide{{Key: "minute_behind_oven", Lines: []string{"On the note: He eats the crust first."}}}}},
-	{"ritual", Scene{Key: "behind_ritual", Slides: []Slide{{Key: "minute_behind_grave", Lines: []string{"On the back: Please knock twice, I'm a deep sleeper."}}}}},
-	{"frost", Scene{Key: "behind_frost", Slides: []Slide{{Key: "minute_behind_lake", Lines: []string{"One of them isn't painted."}}}}},
-	{"illusion", Scene{Key: "behind_illusion", Slides: []Slide{{Key: "minute_behind_mirror", Lines: []string{"On the back: You look fine. Go home."}}}}},
-	{"clockwork", Scene{Key: "behind_clockwork", Slides: []Slide{{Key: "minute_behind_clock", Lines: []string{"Somebody sat here for a very long time."}}}}},
+	{"basic", Scene{Key: "behind_basic", Slides: []Slide{{Key: "minute_back_meadow", Lines: []string{"Riva: I always came early, so that I'd get a good seat."}}}}},
+	{"fire", Scene{Key: "behind_fire", Slides: []Slide{{Key: "minute_back_cinder", Lines: []string{"On the note: He eats the crust first."}}}}},
+	{"ritual", Scene{Key: "behind_ritual", Slides: []Slide{{Key: "minute_back_graveyard", Lines: []string{"On the back: Please knock twice, I'm a deep sleeper."}}}}},
+	{"frost", Scene{Key: "behind_frost", Slides: []Slide{{Key: "minute_back_lake", Lines: []string{"One of them isn't painted."}}}}},
+	{"illusion", Scene{Key: "behind_illusion", Slides: []Slide{{Key: "minute_back_fair", Lines: []string{"On the back: You look fine. Go home."}}}}},
+	{"clockwork", Scene{Key: "behind_clockwork", Slides: []Slide{{Key: "minute_back_tower", Lines: []string{"Somebody sat here for a very long time."}}}}},
 }
 
 // minuteWorld is all of the place.
