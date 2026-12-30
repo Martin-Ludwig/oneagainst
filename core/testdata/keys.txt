@@ -606,7 +606,7 @@ challenge pier/noheal
 challenge pier/perfects
 challenge pins/boss
 challenge pins/drifted
-challenge pins/healthy
+challenge pins/noheal
 challenge pins/perfects
 challenge pins/titles
 challenge plates/boss
@@ -631,7 +631,7 @@ challenge post/healthy
 challenge post/perfects
 challenge ribbons/boss
 challenge ribbons/drifted
-challenge ribbons/healthy
+challenge ribbons/noheal
 challenge ribbons/perfects
 challenge ribbons/snip
 challenge ridge/boss

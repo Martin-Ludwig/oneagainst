@@ -73,7 +73,7 @@ func (t *Titles) draw(b *Bout) Sash {
 }
 
 func (t *Titles) Pass(b *Bout) bool {
-	if t.Worn != NoSash {
+	if t.Worn == SashUnmoved { // the line names it
 		b.Once(titleSeen, textItSuitsYou)
 	}
 	if t.Foe == SashWellFed {
