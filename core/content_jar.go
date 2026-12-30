@@ -10,16 +10,16 @@ const (
 	borrowTwice = 2 // and the next pressed skill loads that much longer
 
 	jarLess  = 20 // percent, while the Fullest Jar is closed
-	jarOpens = 4 * time.Second
+	JarOpens = 4 * time.Second
 	jarMore  = 20 // percent, while it is open
 
-	doorShuts   = 3 * time.Second // Nearly
+	DoorShuts   = 3 * time.Second // Nearly
 	doorHalves  = 50              // percent of a basic hit
-	jarsEvery   = 6 * time.Second // below two thirds
+	JarsEvery   = 6 * time.Second // below two thirds
 	jarsGive    = 1               // energy, for a jar that is caught
-	breathTakes = 6 * time.Second // below a third
-	breathOpen  = 4 * time.Second
-	coughStops  = 2 * time.Second
+	BreathTakes = 6 * time.Second // below a third
+	BreathOpen  = 4 * time.Second
+	CoughStops  = 2 * time.Second
 
 	nowLasts = 17 * time.Second // the fight that nobody wins
 	nowLeast = 10               // HP that are always left
