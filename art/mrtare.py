@@ -18,7 +18,7 @@ def scale_(c, o, D, t, k=1., load=None):
 
 
 def draw(p):
-    f, c, T, g = stand(p, SIZE, 1., tip=-14); st = p['step']; B = T @ rot('z', 40 * p['bow'] + p['tilt']); w0 = g(4, 74); b = lambda x, y, z=0.: w0 + B @ np.array([x, y - 74, z], float)
+    f, c, T, g = stand(p, SIZE, p.get('big', 1.), tip=-14); st = p['step']; B = T @ rot('z', 40 * p['bow'] + p['tilt']); w0 = g(4, 74); b = lambda x, y, z=0.: w0 + B @ np.array([x, y - 74, z], float)
     for s in (-1, 1): kn = g(5 * s + 13, 42, 4 * s); a = g(5 * s + 7 + 13 * st * s, 4 + 6 * max(0, st * s), 5 * s); c.tube([b(8 + 3 * s, 66, 4 * s), kn, a], [3, 2.6, 2.1], 'billn'); [c.tube([a, a + T @ np.array([-13 + 2 * abs(z), -2.6, z * 5.])], [1.9, 1], 'billn', new=z == -1) for z in (-1, 0, 1)]
     # a body like a drop, wings folded like the tails of a coat, a waistcoat with a chain
     c.tube([b(22, 60, -4), b(36, 48, -6), b(44, 40, -6)], [10, 7, 2], 'heronk'); c.tube([b(16, 66), b(5, 84), b(-1, 104), b(-3, 116)], [17, 18.6, 12, 7.4], 'heronb'); c.tube([b(5, 70, 7), b(-3, 86, 8.4), b(-5, 104, 5)], [13, 13, 8.6], 'flannel', new=True); c.tube([b(-4, 106, 8), b(-7, 88, 19), b(-3, 72, 18)], [2.4, 1.4, 1.2], 'flannell'); [c.blob(b(-7 + .04 * (y - 88) ** 2 * .3, y, 21.6 - .02 * (y - 86) ** 2), 1.5, 'goldn') for y in (98, 90, 82, 74)]

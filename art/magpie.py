@@ -19,6 +19,7 @@ MATS = {
     'mouth': (R('3c1838', '5c2848'), 0),
     'leg':   (R('1c1420', '3c2c38', '6c5058', 'a07c74'), .3),
     'tag':   (R('7c6450', 'b09470', 'd8c090', 'f0deb0', 'fcf0cc'), .1, .02),
+    'coat':  (R('1c2c3c', '2c4458', '44647c', '6c94a8'), .1, .03), 'coatl': (R('24384c', '3c5870', '5c8098', '90b8c8'), .15, .05),
     'cord':  (R('6c4420', 'b07c38', 'e8bc60'), .2),
     'glass': (R('b8b0d8', 'e4e0f4', 'ffffff'), .3, .3),
 }
@@ -104,6 +105,9 @@ def draw(p, left=True):
         else: c.blob(b, 2.2, 'gold')
     for z in np.linspace(-.62, .62, 14): c.blob(bl(z, -.16, 1.03), .75, 'cord', new=z < -.6)                    # and only a cord holds it
 
+    if p.get('cloak'):                                                                                      # a dark coat over all of it, and nobody is fooled
+        for az in np.linspace(1.25, 5.03, 34): c.tube([at(np.array([0, 13, 0]) + np.array([np.cos(az) * 15, 0, np.sin(az) * 16])), at(np.array([-1, -2, 0]) + np.array([np.cos(az) * 27, 0, np.sin(az) * 28])), at(np.array([-1, -23, 0]) + np.array([np.cos(az) * 25, 0, np.sin(az) * 27]))], [3.4, 3.4, 3], 'coat' if int(az * 9) % 3 else 'coatl', new=False)
+        c.tube([at((0, 15, 0)) + T @ np.array([np.cos(a) * 17, 0, np.sin(a) * 18]) for a in np.linspace(.6, 5.7, 22)], [3.6], 'coatl'); c.tube([at((14, 14, 11)), at((17, 13, 3))], [1.2], 'gold')
     # head and beak grow out of the ball
     Hd = T @ rot('z', -p['nod']) @ rot('y', -12); hc = at((5.5, 25.5, 0)); h = lambda v: hc + Hd @ np.array(v, float)
     c.tube([at((2, 12, 0)), hc], [17, 13.5], 'black'); c.blob(hc, (14.6, 13.2, 14.4), 'black', R=Hd, new=False)

@@ -543,3 +543,8 @@ def frames():
     out['rest'] = [pose(lean=0, pelvis=(0, 19.8, 0), handR=(-2, 18.5, 11), handL=(9, 22, -8), aim=-58, sheathed=True, footR=(-4, 0, 4.5), footL=(4, 0, -4), wind=i / 6, bob=.5 * np.sin(i / 3 * np.pi)) for i in range(6)]
     greeting(out)
     return out
+
+
+def draw_told(p):
+    """As the Baron draws him while he tells his plan."""
+    import pencil; return pencil.drawn(draw_bigbow, 1)(p)
