@@ -48,6 +48,9 @@ type Profile struct {
 	Presets []Preset `json:"presets,omitempty"` // loadouts with a name, one for every hook
 	Pocket  string   `json:"pocket,omitempty"`  // who travels along, a key of smalls
 	Sparks  int      `json:"sparks,omitempty"`  // for At Once, see atonce.go
+	Dishes  []string `json:"dishes,omitempty"`  // whose ingredient was found, by their keys, see dish.go
+	Dish    string   `json:"dish,omitempty"`    // that was cooked last
+	Cooked  bool     `json:"cooked,omitempty"`  // and nobody has eaten it yet
 	Mould   Mould    `json:"mould,omitzero"`    // what was poured from one skill into another
 	// Upgrades are the skills that the smith made better, by their ids.
 	Upgrades []string       `json:"upgrades,omitempty"`

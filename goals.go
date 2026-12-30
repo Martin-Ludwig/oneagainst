@@ -67,7 +67,7 @@ func (h *hud) briefing(g *core.Game, m *core.Menu, view *scene) {
 		h.text(text, 612, 74, 2, 1, ivory)
 	}
 	step := float32(47)
-	if core.WorldOf(a).Helped && !a.Rescue || m.Behind > 0 { // below them is who stands at the ring, or the back door
+	if core.WorldOf(a).Helped && !a.Rescue || m.Behind > 0 || m.Plate > 0 { // below them is who stands at the ring, the back door or the plate
 		step = 39
 	}
 	for i, c := range a.Challenges {
@@ -108,20 +108,33 @@ func (h *hud) briefing(g *core.Game, m *core.Menu, view *scene) {
 	if m.Behind > 0 {
 		h.backDoor(m.Buttons[m.Behind])
 	}
-	if m.Behind > 0 && core.WorldOf(a).Helped {
+	switch {
+	case !a.Scoutable():
+	case m.Behind > 0 && core.WorldOf(a).Helped:
 		// the door stands where the lunch tin is otherwise
-	} else if step < 47 && a.Scoutable() {
-		box(464, 294, 160, 74, with(ink, 0.78))
-		h.mark("scout", 484, 324, 2, solid, amber)
-		h.text("Lunch tin", 506, 306, 2, 0, ivory)
-		h.steps(p.Scouted(a), 544, 338, 18, 1, false)
-	} else if a.Scoutable() { // what the scouts are for
+	case m.Plate > 0 && core.WorldOf(a).Helped && !a.Rescue: // between who helps and the plate
+		box(464, 294, 72, 74, with(ink, 0.78))
+		h.mark("scout", 500, 332, 2, solid, amber)
+		h.steps(p.Scouted(a), 500, 342, 13, 1, false)
+	case step < 47:
+		x := float32(464)
+		if m.Plate > 0 { // which stands at the right
+			x = 378
+		}
+		box(x, 294, 160, 74, with(ink, 0.78))
+		h.mark("scout", x+20, 324, 2, solid, amber)
+		h.text("Lunch tin", x+42, 306, 2, 0, ivory)
+		h.steps(p.Scouted(a), x+80, 338, 18, 1, false)
+	default: // what the scouts are for
 		box(16, 334, 608, 38, with(ink, 0.78))
 		h.mark("scout", 41, 366, 2, solid, amber)
 		h.text("3 boss fights or scouts bring a lunch tin", 72, 346, 2, 0, ivory)
 		h.steps(p.Scouted(a), 574, 344, 18, 1, false)
 	}
 
+	if m.Plate > 0 {
+		h.dishButton(p, m.Buttons[m.Plate], view)
+	}
 	for _, b := range m.Buttons {
 		switch b.Key {
 		case core.KeyL:
@@ -129,7 +142,7 @@ func (h *hud) briefing(g *core.Game, m *core.Menu, view *scene) {
 		case core.KeyY:
 			h.offer(b, core.ScoutPrice(a), false)
 		case core.KeyR:
-			if b.Area == core.HelperArea && core.WorldOf(a).Helped {
+			if core.WorldOf(a).Helped {
 				h.helperRow(p, a, b)
 			}
 		case core.KeyX:
@@ -164,6 +177,13 @@ func (h *hud) backDoor(b core.Button) {
 	x, mid, c := float32(b.Area.X), float32(b.Area.Y)+float32(b.Area.H)/2, ivory
 	if b.Disabled {
 		c = locked
+	}
+	if b.Area.W < 100 { // the plate stands beside it
+		h.mark("door", x+float32(b.Area.W)/2, mid-8, 2, solid, c)
+		for i, word := range lines(b.Label, 2, float32(b.Area.W)-8) {
+			h.text(word, x+float32(b.Area.W)/2, mid-3+17*float32(i), 2, 0.5, c)
+		}
+		return
 	}
 	h.mark("door", x+30, mid+16, 2, solid, c)
 	if b.Area.W < 300 {
@@ -288,6 +308,8 @@ func (h *hud) headline(r *core.Run) {
 		kind, sign = core.TextQuestDone, "house"
 	case n.Loot:
 		kind, sign = core.TextRareSkill, "star"
+	case n.Dish != nil:
+		kind, sign = core.TextIngredient, tasteMark(n.Dish.Taste)
 	}
 	width := max(textWidth(n.Text, 2), textWidth(kind, 2)) + 62
 	x, y := float32(78), 4-56*(1-in)
@@ -313,6 +335,8 @@ func (h *hud) reached(r *core.Run, y, alpha float32) {
 		switch {
 		case n.Loot: // before the goals, of which some may not fit
 			rows = slices.Insert(rows, min(len(rows), 1), row{"star", core.TextRareSkill + ": " + n.Text})
+		case n.Dish != nil:
+			rows = append(rows, row{tasteMark(n.Dish.Taste), n.Text + ": " + n.Dish.Name})
 		case n.Quest: // a challenge can ask for the same
 			rows = append(rows, row{"house", core.TextQuest + ": " + n.Text})
 		case n.World:

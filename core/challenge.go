@@ -541,9 +541,10 @@ func (p *Profile) award(w *World) []string {
 // News is a goal that was reached during a run.
 type News struct {
 	Text  string
-	World bool // an achievement, not a challenge
-	Quest bool // one from the village
-	Loot  bool // the rare skill of the boss
+	World bool  // an achievement, not a challenge
+	Quest bool  // one from the village
+	Loot  bool  // the rare skill of the boss
+	Dish  *Dish // that can be cooked with it, nil for everything else
 }
 
 // watch looks for goals that were reached in this frame. cleared is whether an
