@@ -63,7 +63,27 @@ def cakechair():
     [c.tube([(x, 0, z), (x, 8 if x < 18 else 19, z)], [.9], 'b lat') for x in (11, 19) for z in (-4, 4)]; c.hull((15, 8.6, 0), slab(5, .9, 5, .3), 'b lat'); c.hull((19, 16, 0), slab(.8, 2.4, 5, .3), 'b lat'); return cut(c)
 
 
-LATER = {2: {'sleepingship': nightship}, 3: {'villagebefore': firstmorning, 'firstrow': benches, 'notmet': cakechair}}                                                                    # step: {place: painter}, filled by the acts that come after
+def clockstairs():
+    """Stairs inside a clock tower, in a jar, with rain on one side."""
+    c = canvas(60, 58, 12); bottle(c, 19, 34, 'd lidg'); c.hull((2, 27, -8), drum(.8, 8, 26), 'b sun', R=rot('x', 88)); c.hull((2, 27, -7), drum(.6, 6.6, 26), 'b white', R=rot('x', 88)); [c.tube([(2, 27, -6), (2 + a, 27 + b, -6)], [.8], 'b dark') for a, b in ((-.6, 5.6), (-.4, 3.6))]
+    for i in range(6): c.hull((-11 + 4 * i, 4 + 2.6 * i, 3), slab(2.4, 1.2, 5, .3), 'b lat')
+    c.hull((13, 22, 0), slab(3.4, 5, .8, .4), 'b wood'); [c.tube([(-12 + 4 * i, 25 - 3 * (i % 2), 6), (-13 + 4 * i, 20 - 3 * (i % 2), 6)], [.6], 'd glas') for i in range(3)]; return cut(c)
+
+
+def heap_():
+    """Cog wheels and lost things in a jar, with a bit of snow."""
+    c = canvas(60, 54, 12); bottle(c, 19, 30, 'd lid')
+    for x, y, r in ((-7, 21, 7), (7, 25, 5)): c.hull((x, y, -5), drum(1, r, 22), 'b sun', R=rot('x', 88)); c.hull((x, y, -3.6), drum(.6, r * .4, 14), 'b dark', R=rot('x', 88)); [c.blob((x + (r + .8) * np.cos(a), y + (r + .8) * np.sin(a), -5), 1.4, 'b sun') for a in np.arange(0, 6.28, .785)]
+    [c.hull((x, y, 4), slab(w, 2.4, 3, .5), m) for x, y, w, m in ((-8, 4, 5, 'b teal'), (3, 4, 4.4, 'b sack'), (-5, 9, 4, 'd lid'))]; c.blob((12, 3.6, 4), (5, 3, 5), 'b white'); [c.blob((x, y, 6), .9, 'b white') for x, y in ((10, 13), (14, 18), (12, 23), (7, 15))]; return cut(c)
+
+
+def clockdoor():
+    """The big clock with a small door in it."""
+    c = canvas(56, 62, 12); c.hull((0, 5, 0), slab(14, 5, 7, .8), 'b lat'); c.hull((0, 28, 0), drum(3.4, 19, 34), 'b sun', R=rot('x', 88)); c.hull((0, 28, 3.6), drum(.7, 16.4, 34), 'b white', R=rot('x', 88)); [c.blob((13.6 * np.sin(a), 28 + 13.6 * np.cos(a), 4.6), 1., 'b dark') for a in np.arange(12) * .5236]
+    c.tube([(0, 28, 5), (-1.6, 39, 5)], [1], 'b dark'); c.tube([(0, 28, 5), (-.6, 35, 5)], [1.4], 'b dark'); c.hull((0, 19, 5), slab(3, 4.4, .7, .2), 'b wood'); c.blob((1.6, 19, 6.2), .7, 'b sun'); return cut(c)
+
+
+LATER = {2: {'sleepingship': nightship}, 3: {'villagebefore': firstmorning, 'firstrow': benches, 'notmet': cakechair}, 4: {'lastminute': clockstairs, 'timepile': heap_, 'rushhour': clockdoor}}                                                                    # step: {place: painter}, filled by the acts that come after
 AXLE = (128, 146)                                                              # beside the way, near the house
 FINDS = {}
 wheel = mb.wheel
