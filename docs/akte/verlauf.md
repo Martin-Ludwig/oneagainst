@@ -70,3 +70,5 @@ Nur das Bauen, ohne Planung, Texte und Zeichnungen. Dollar nach der Preisliste d
 - **Bilder anschließen: Sonnet**, seit Akt 24: Haiku blieb dort am ersten Fehler eines Skripts hängen. Ohne fehlende Teile beim Zeichner reicht Haiku: bei Akt 19 vollständig, es braucht nur mehr Zeit (16 statt 12 Minuten).
 - **Anzeige: Sonnet.** Es muss die Bögen ansehen und urteilen.
 - **Abnahme, neue Haken: Opus.**
+| 43 | Sonnet: Regeln, Bilder, Anzeige. Opus: Balance, Abnahme (139k Token, 14 min) | rund 70 min | nicht gerechnet | ein Boss wurde beim Zuschlagen kurz wieder dünn (seit Akt 44 hält `display.firm` die Haltung), in zwei Bildern fehlte, wer spricht |
+| 44 | Sonnet: Regeln (62k, 3 min), Bilder (89k, 15 min), Anzeige (94k, 4 min). Opus: Balance, Abnahme | rund 60 min | nicht gerechnet | Riva ist in der Figur des Bosses mitgemalt: `display.away` lässt sie an ihrem Platz weg |

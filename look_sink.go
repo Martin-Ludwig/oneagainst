@@ -2,7 +2,6 @@ package main
 
 import (
 	"strconv"
-	"strings"
 	"time"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
@@ -46,6 +45,7 @@ func init() {
 		case s.Gulps > 0:
 			d.pose = "fat_" + strconv.Itoa(s.Gulps)
 		}
+		d.firm = d.pose != "" // all his other pictures are thin
 		return d
 	})
 	show(func(p *core.Plug, _ *core.Run) display {
