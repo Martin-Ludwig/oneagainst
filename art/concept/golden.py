@@ -323,7 +323,33 @@ def icons54(): SKILLS.clear(); sets('54', ('cuckoohouse',), 'skills', [('cuckooh
 def map54(): map42('littledoor', (1,), ('littledoor',), 'act_jar')
 
 
-ACTS = {'54': [foes54, bosses54, places54, small54, icons54, map54],
+def foes55(): rows42((('Floorboard', 'floorboard'), ('Soup Pot', 'souppot')))
+def bosses55(): boss('The Night Light', 'nightlight', [('hush', 'hush', 0), ('nobody moves', 'still', 0), ('talks', 'talk', 0), ('on tiptoe', 'tiptoe', 0)]); bits('knockbits', [[('in a slipper', 'slipperride', 'idle', 0), ('thirteen parts', 'drawing', 'idle', 0)], [('none', 'windows', 'idle', 0), ('two', 'windows', 'idle', 2), ('three', 'windows', 'idle', 3)]], 'kleinteile')
+def places55(): q = both50(); F = fight29; sheet_of([F('sleepingship', of('floorboard'), **q), F('sleepingship', of('souppot'), **q), F('sleepingship', of('nightlight'), **q)], 'orte')
+def small55(): small([('sleepingship', 'The Sleeping Ship')], [('dioptase', 'Dioptase')], [], 'kleines')
+def icons55(): SKILLS.clear(); sets('55', ('sleepingship',), 'skills', [('sleepingship_candle', 'Night Candle'), ('sleepingship_soup', 'Midnight Soup'), ('sleepingship_snore', 'Loud Snore'), ('sleepingship_tiptoe', 'On Tiptoe'), ('sleepingship_quilt', 'Folded Quilt')])
+def map55(): map42('littledoor', (2,), ('littledoor_2',), 'act_knock')
+
+
+def foes56(): rows42((('Bunting', 'bunting'), ('Rolling Pin', 'rollingpin'), ('Bench', 'bench'), ('Cheer', 'cheer')))
+def bosses56(): boss('The First Rule', 'firstrule', [('one is dry', 'r1_idle', 0), ('writes', 'w2', 1), ('wiped', 's2', 1), ('all three', 'r3_idle', 0), ('dries', 'dries', 0)]); boss('The Crowd', 'thecrowd', [('on their side', 'here', 0), ('on its own', 'there', 0), ('hoarse', 'hoarse', 0), ('moves over', 'moves', 1)]); bits('cherrybits', [[('eats already', 'cakeseat', 'idle', 0), ('his', 'barhead', 'idle', 0), ('hers', 'barhead', 'hers', 0)], [('not yet', 'fists', 'idle', 0), ('at once', 'fists', 'ready', 0), ('new', 'fresh', 'idle', 0), ('used', 'fresh', 'used', 0), ('wet', 'rowsign', 'idle', 0), ('dry', 'rowsign', 'dry', 0), ('spark', 'spark', 'lit', 0), ('none', 'spark', 'idle', 0)]], 'kleinteile')
+def places56(): q = both50(); F = fight29; sheet_of([F('villagebefore', of('bunting'), **q), F('villagebefore', of('firstrule'), **q), F('firstrow', of('bench'), **q), F('firstrow', of('thecrowd'), **q), F('notmet', of('auntieonce'), **q)], 'orte')
+def small56(): small([('villagebefore', 'The Village Before'), ('firstrow', 'The First Row')], [('cuprite', 'Cuprite'), ('diopside', 'Diopside')], [], 'kleines')
+def icons56(): SKILLS.clear(); sets('56', ('villagebefore', 'firstrow'), 'skills', [('villagebefore_line', 'Chalk Line'), ('villagebefore_ribbon', 'First Ribbon'), ('villagebefore_slice', 'Cherry Slice'), ('villagebefore_pin', 'Rolled Flat'), ('villagebefore_fence', 'Low Fence'), ('firstrow_cheer', 'Early Cheer'), ('firstrow_hats', 'Forty Hats'), ('firstrow_seat', 'Shared Bench'), ('firstrow_water', 'Glass of Water'), ('firstrow_chair', 'Second Chair')])
+def map56(): map42('littledoor', (3,), ('littledoor_3',), 'act_cherry')
+
+def foes57(): rows42((('Snooze', 'snooze'), ('Leftover Minute', 'leftoverminute')))
+def bosses57(): boss('Eleven Fifty-Nine', 'elevenfiftynine', [('somebody looks', 'held', 0), ('behind me?', 'behind', 0), ('bows', 'bow', 1), ('they touch', 'touch', 2)]); boss('The Pile', 'thepile', [('doors', 'opens', 1), ('all open', 'opens', 3), ('stumbles', 'trips', 0), ('whose turn', 'asks', 0), ('after you', 'after', 0)]); boss('Rush Hour', 'rushhour', [('no rain', 'm1_idle', 0), ('no breakfast', 'm2_idle', 0), ('no landing', 'm3_idle', 0), ('one minute', 'little', 0)]); bits('twelvebits', [[('on the hour hand', 'handseat', 'idle', 0), ('a door', 'weddingdoor', 'idle', 0), ('afterwards', 'weddingdoor', 'after', 0)], [('hot', 'hottea', 'idle', 0), ('drunk', 'hottea', 'after', 0), ('two eyes', 'clockeyes', 'idle', 0), ('salt', 'oldsalt', 'idle', 0)], [('strike', 'turn', 'idle', 0), ('big', 'turn', 'big', 0), ('rest', 'turn', 'rest', 0), ('two alike', 'turn', 'idle_x', 0), ('breakfast', 'moment', 'idle', 0), ('rain', 'moment', 'rain', 0), ('landing', 'moment', 'landing', 0), ('fetched', 'moment', 'rain_gone', 0)], [('landing', 'minutetwice', 'idle', 0), ('breakfast', 'minutetwice', 'breakfast', 0), ('feast', 'minutetwice', 'feast', 0)]])
+def places57(): q = both50(); F = fight29; sheet_of([F('lastminute', of('snooze'), **q), F('lastminute', of('elevenfiftynine'), **q), F('timepile', of('leftoverminute'), **q), F('timepile', of('thepile'), **q), F('rushhour', of('rushhour'), **q)], 'orte')
+def small57(): small([('lastminute', 'Eleven Fifty-Nine'), ('timepile', 'The Pile')], [('barite', 'Barite'), ('enstatite', 'Enstatite')], [], 'kleines')
+def icons57(): SKILLS.clear(); sets('57', ('lastminute', 'timepile'), 'skills', [('lastminute_hands', 'Two Hands'), ('lastminute_five', 'Five Minutes'), ('lastminute_alarm', 'Morning Alarm'), ('lastminute_twelve', 'Twelve Strokes'), ('lastminute_gown', 'Dressing Gown'), ('timepile_umbrella', 'Found Umbrella'), ('timepile_snow', 'Sudden Snow'), ('timepile_luggage', 'Lost Luggage'), ('timepile_egg', 'Egg on Toast'), ('timepile_queue', 'Short Line')])
+def map57(): map42('littledoor', (4,), ('littledoor_4',), 'act_twelve')
+
+
+ACTS = {'57': [foes57, bosses57, places57, small57, icons57, map57],
+        '56': [foes56, bosses56, places56, small56, icons56, map56],
+        '55': [foes55, bosses55, places55, small55, icons55, map55],
+        '54': [foes54, bosses54, places54, small54, icons54, map54],
         '53': [foes53, bosses53, places53, small53, icons53, map53],
         '52': [foes52, bosses52, places52, small52, icons52, map52],
         '51': [foes51, bosses51, places51, small51, icons51, map51],
