@@ -50,7 +50,7 @@ const (
 	lampSeen   = "lamp_seen"
 
 	TextPocket     = "Pocket"
-	textTakeAlong  = "Take along"
+	textTakeAlong  = "Take"
 	textIsInPocket = "Already in the pocket"
 
 	textThatsTheWeather = "Speck: Hold on to something! That's the weather."

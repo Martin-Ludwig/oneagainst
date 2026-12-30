@@ -231,6 +231,7 @@ func (g *Game) Shoot(name string) {
 		return
 	case "pocket": // the equipment, and who can travel along
 		g.Profile = upTo("")
+		g.Profile.Heard = append(g.Profile.Heard, "hooks")
 		if g.showEquipment(1, func() {}); number(0) > 0 {
 			g.showPockets(func() {})
 		}
