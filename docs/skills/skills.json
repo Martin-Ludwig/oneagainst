@@ -6465,7 +6465,7 @@
      "id": "footprint",
      "name": "Footprint",
      "hp": 110,
-     "power": 20,
+     "power": 16,
      "pauseMs": 500,
      "skills": [
       "basic_jab",
@@ -6477,8 +6477,8 @@
     {
      "id": "snowdrift",
      "name": "Snowdrift",
-     "hp": 145,
-     "power": 20,
+     "hp": 125,
+     "power": 15,
      "pauseMs": 700,
      "skills": [
       "basic_blade",
@@ -6496,7 +6496,7 @@
     "id": "eraser",
     "name": "The Eraser",
     "hp": 340,
-    "power": 40,
+    "power": 33,
     "pauseMs": 450,
     "skills": [
      "basic_jab",
@@ -6535,8 +6535,8 @@
     {
      "id": "curtain",
      "name": "Curtain",
-     "hp": 135,
-     "power": 20,
+     "hp": 125,
+     "power": 16,
      "pauseMs": 650,
      "skills": [
       "basic_blade",
@@ -6548,8 +6548,8 @@
     {
      "id": "window_seat",
      "name": "Window Seat",
-     "hp": 145,
-     "power": 20,
+     "hp": 125,
+     "power": 15,
      "pauseMs": 650,
      "skills": [
       "basic_jab",
@@ -6567,7 +6567,7 @@
     "id": "reflection",
     "name": "The Reflection",
     "hp": 350,
-    "power": 40,
+    "power": 33,
     "pauseMs": 450,
     "skills": [
      "basic_jab",

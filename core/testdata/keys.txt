@@ -178,6 +178,7 @@ area ring
 area ringboats
 area ringroom
 area ritual
+area saynothing
 area shadow
 area shelf
 area shore
@@ -192,7 +193,9 @@ area tablehead
 area tallorder
 area thaw
 area waiting
+area whitepage
 area wild
+area windows
 challenge alley/boss
 challenge alley/noheal
 challenge alley/perfects
@@ -515,6 +518,10 @@ challenge ritual/helpers
 challenge ritual/perfects
 challenge ritual/set
 challenge ritual/time
+challenge saynothing/boss
+challenge saynothing/noheal
+challenge saynothing/perfects
+challenge saynothing/time
 challenge shadow/boss
 challenge shadow/perfects
 challenge shadow/set
@@ -584,11 +591,21 @@ challenge waiting/ends
 challenge waiting/noheal
 challenge waiting/perfects
 challenge waiting/time
+challenge whitepage/boss
+challenge whitepage/drifted
+challenge whitepage/noheal
+challenge whitepage/perfects
+challenge whitepage/tracks
 challenge wild/boss
 challenge wild/counter
 challenge wild/noheal
 challenge wild/unhurt
 challenge wild/wolves
+challenge windows/big
+challenge windows/boss
+challenge windows/drifted
+challenge windows/noheal
+challenge windows/perfects
 choice breakfast/a potato
 choice breakfast/soup
 choice breakfast/toast
@@ -629,6 +646,7 @@ find hatband
 find hatch
 find hearth
 find hinge_pin
+find his_notebook
 find holder
 find keel
 find key
@@ -641,6 +659,7 @@ find moon
 find nameless
 find night_list
 find old_ballot
+find one_long_track
 find papercrown
 find pillowcase
 find pocket_fluff
@@ -726,7 +745,9 @@ gem supper
 gem table
 gem tallorder
 gem waiting
+gem whitepage
 gem wild
+gem windows
 quest ask_the_forks
 quest august_hat
 quest awake
@@ -752,6 +773,7 @@ quest left_boot
 quest let_them_sleep
 quest light_the_lamps
 quest lost_yawn
+quest make_a_path
 quest make_noise
 quest nets
 quest nose
@@ -782,6 +804,7 @@ quest tidy_garden
 quest towel
 quest up_there
 quest walk_together
+quest wave_for_me
 quest wet_porch
 quest what_they_think
 quest wrong_door
@@ -793,6 +816,7 @@ scene after_back_half
 scene after_corrected
 scene after_counting_chairs
 scene after_flat
+scene after_gold_edge
 scene after_key_in_the_sky
 scene after_lines
 scene after_new_lamp
@@ -815,10 +839,12 @@ scene casting_yard
 scene count_the_windows
 scene does_not_fit
 scene evenfield
+scene every_window
 scene fenna
 scene first_hut_seen
 scene first_row
 scene first_slice
+scene from_outside
 scene good_manners
 scene half_open
 scene handed_in
@@ -830,9 +856,11 @@ scene his_name_is_wim
 scene it_sounds_like_wool
 scene last_word
 scene lovly
+scene lunch
 scene my_pillow
 scene never_here
 scene no_number
+scene no_trumpet
 scene no_whistle
 scene nobody_was_angry
 scene not_yet
@@ -842,9 +870,11 @@ scene number_31
 scene one_name
 scene one_stool
 scene one_too_many
+scene own_track
 scene part_of_the_furniture
 scene right_at_the_back
 scene right_length
+scene say_nothing
 scene scarf_back
 scene second_gate
 scene second_hut_seen
@@ -861,6 +891,7 @@ scene table_first
 scene terrible_at_last
 scene the_day_before
 scene the_front_half
+scene the_other_half
 scene third_ship
 scene this_thursday
 scene three_hats
@@ -937,7 +968,9 @@ set supper
 set table
 set tallorder
 set waiting
+set whitepage
 set wild
+set windows
 skill alley_blanket
 skill alley_paint
 skill alley_print
@@ -1284,6 +1317,11 @@ skill waiting_end
 skill waiting_knot
 skill waiting_line
 skill waiting_stop
+skill whitepage_out
+skill whitepage_socks
+skill whitepage_soup
+skill whitepage_sweep
+skill whitepage_track
 skill wild_bear
 skill wild_claw
 skill wild_croc
@@ -1292,6 +1330,10 @@ skill wild_shell
 skill wild_straw
 skill wild_viper
 skill wild_wolves
+skill windows_glass
+skill windows_half
+skill windows_hat
+skill windows_trumpet
 spot august/doormat
 spot august/doors
 spot august/july
@@ -1414,13 +1456,18 @@ spot postoffice/waiting
 spot quietside/cakebridge
 spot quietside/clean_pots
 spot quietside/last_sign
+spot quietside/nothing_here
 spot quietside/one_chair
 spot quietside/one_slice
 spot quietside/oneroom
 spot quietside/quietship
 spot quietside/ringboats
 spot quietside/ringroom
+spot quietside/saynothing
+spot quietside/sill_crumbs
 spot quietside/three_notches
+spot quietside/whitepage
+spot quietside/windows
 spot rounds/bed
 spot rounds/crystal
 spot rounds/deep

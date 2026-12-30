@@ -83,7 +83,7 @@ func (d *Dictionary) Pass(b *Bout) bool {
 	var fit []int
 	for i := 1; i < len(b.Heroes.Chains); i++ {
 		c := b.Skill(i)
-		if !c.Empty && !c.Rests && c.Sold == 0 && c.Taped == 0 && c.Next().Energy < 0 && c.Cooldown <= WordFree {
+		if !c.Empty && !c.Rests && c.Sold == 0 && c.Taped == 0 && c.Shut == 0 && c.Next().Energy < 0 && c.Cooldown <= WordFree {
 			fit = append(fit, i)
 		}
 	}

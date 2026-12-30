@@ -201,6 +201,9 @@ func (r *Run) nextStage() {
 		r.game.save()
 	}
 	r.greet(id)
+	if r.Hush() > 0 {
+		r.sayOnce(quietSeen, textWatchHands)
+	}
 	r.Enemy.Fought = r.game.Profile.fights() + 1
 	r.meet()
 	if r.Leaves = false; !r.whole || r.Stage == 1 {

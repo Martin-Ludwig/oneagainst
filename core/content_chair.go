@@ -27,8 +27,11 @@ const (
 	slideStops  = 1500 * time.Millisecond
 	lastFaster  = 12 // percent, below a third
 
-	callsMost = 3
-	quietFor  = 10 * time.Second // on the bench
+	callsMost  = 3
+	benchQuiet = 10 * time.Second // on the bench
+	backShown  = 3 * time.Second
+	dentsFew   = 20 // tins, below that nobody counts them
+	dentsKey   = "chair_dents"
 
 	tracksKey = "tracks_left"
 	bigHitKey = "costly_moves"
@@ -46,6 +49,22 @@ const (
 	textNeonAlley     = "Tau: That's Neon Alley."
 	textMyChimney     = "Smith: And that's my chimney."
 )
+
+// What the ship says about the dents, with the real number of tins.
+const (
+	textDents    = "Ship: I have %d small dents beside my hatch. I took them for hail."
+	textFewDents = "Ship: I have small dents beside my hatch, one for each day. I took them for hail."
+)
+
+// tinNotes lie in the tins after the end, one after the other and then from the beginning.
+var tinNotes = [...]string{
+	"Wim: Mustard next time?",
+	"Wim: Your roof has a very good view. I hope you don't mind.",
+	"Wim: I like it when you two argue about the soup.",
+	"Wim: Please tell the dog that his back half is fine.",
+	"Wim: I've eaten mine. Did you eat yours?",
+	"Wim: There's no reason for this one. I was just passing.",
+}
 
 var guideSilence = guideText{"silence", "Silence", "In the snow the names and numbers disappear. You can bring them back in the options."}
 
@@ -79,14 +98,14 @@ var latchSkills = []*Skill{
 
 // Those who were here before as well, each as strong as it fits the place.
 var (
-	whiteLamplighter = kindOf("shadow", "lamplighter").strong(20)
-	whiteHare        = kindOf("frost", "snowhare").strong(21)
-	windowsPhantom   = kindOf("ritual", "phantom").strong(20)
-	windowsOwl       = kindOf("shadow", "soot_owl").strong(21)
+	whiteLamplighter = kindOf("shadow", "lamplighter").strong(16)
+	whiteHare        = kindOf("frost", "snowhare").strong(16)
+	windowsPhantom   = kindOf("ritual", "phantom").strong(16)
+	windowsOwl       = kindOf("shadow", "soot_owl").strong(16)
 )
 
 var chairAreas = []Area{
-	{Set: setByID("whitepage"), Opening: chairOwnTrack, After: "ringroom", Rank: 43,
+	{Set: setByID("whitepage"), Hush: NoNames, Also: []func() Trick{newKnot}, Opening: chairOwnTrack, After: "ringroom", Rank: 43,
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"White", "Deeper White"}, Line: "Lamplighter: It's all white. That way's just a bit deeper."},
 		Supplies: 9, Stages: 10, Gold: 51, Guests: []EnemyKind{whiteLamplighter, whiteHare}, Words: []string{
 			"The Eraser: There was a track here a moment ago. I've made it nice and flat.",
@@ -101,9 +120,9 @@ var chairAreas = []Area{
 			{"tracks", counted(tracksKey, 40, "Leave 40 tracks")},
 			{"drifted", onlyRoad("Always take Deeper White")},
 			{"perfects", perfectsInARow(9)},
-			{"healthy", winHealthy(70)},
+			{"noheal", winWithHeals(3)},
 		}},
-	{Set: setByID("windows"), Midway: Midway{After: 5, Scene: chairFromOutside}, After: "whitepage",
+	{Set: setByID("windows"), Hush: NoNumbers, Also: []func() Trick{newKnot}, Midway: Midway{After: 5, Scene: chairFromOutside}, After: "whitepage",
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Along the Wall", "In the Light"}, Line: "Riva: Along the wall it's dark. In the light they see us."},
 		Supplies: 9, Stages: 10, Gold: 52, Guests: []EnemyKind{windowsPhantom, windowsOwl}, Words: []string{
 			"The Reflection: Good evening, sir, madam. Parcel for you? Or is it the green hat today?",
@@ -118,16 +137,16 @@ var chairAreas = []Area{
 			{"big", counted(bigHitKey, 40, "Land 40 moves that cost energy")},
 			{"drifted", onlyRoad("Always take the way in the light")},
 			{"perfects", perfectsInARow(11)},
-			{"healthy", winHealthy(70)},
+			{"noheal", winWithHeals(3)},
 		}},
 }
 
 var chairFinale = Area{
 	Set: &Set{
 		ID: "saynothing", Name: "Say Nothing", Place: "The Bench", Color: "#A8C0E8", Spark: "#FFFFFF",
-		Boss: EnemyKind{ID: "colonel_latch", Name: "Colonel Latch", HP: 450, Power: 28, Pause: 450 * time.Millisecond},
+		Boss: EnemyKind{ID: "colonel_latch", Name: "Colonel Latch", HP: 450, Power: 26, Pause: 450 * time.Millisecond},
 	},
-	After: "windows", Stages: 1, Gold: 22, Duel: true, Opening: chairSayNothing,
+	Also: []func() Trick{newKnot}, After: "windows", Stages: 1, Gold: 22, Duel: true, Opening: chairSayNothing,
 	Words: []string{
 		"Emil: We've been here for an hour. Nobody's said a word. I'm very proud of them.",
 		"Wim: You can be loud now.",
@@ -169,10 +188,10 @@ var chairNights = map[string][]Night{
 
 // chairTale holds nothing up.
 var chairTale = Tale{
-	{"make_a_path", "Footprint", "Could you make some more of us? I'm the only one here, and I don't know where I'm going.", countUp(tracksKey, 20, "whitepage", "Leave 20 tracks", "tracks"), Reward{Gold: 740, Supplies: 6},
+	{"make_a_path", "Footprint", "Could you make some more of us? I'm the only one here.", countUp(tracksKey, 20, "whitepage", "Leave 20 tracks", "tracks"), Reward{Gold: 740, Supplies: 6},
 		[]string{"Footprint: Hit right after they do, and you leave a deep one. Twenty of us would be a path."},
 		[]string{"Footprint: We're a path now. People ask us for directions."}},
-	{"wave_for_me", "Phantom", "Could you wave to my guests for me? I've finally got some, and I'm too nervous.", beatFoes(20, "windows"), Reward{Gold: 760, Supplies: 6},
+	{"wave_for_me", "Phantom", "Could you wave to my guests for me? I'm too nervous.", beatFoes(20, "windows"), Reward{Gold: 760, Supplies: 6},
 		[]string{"Phantom: The curtains keep closing in front of them. If you hold those off, they can see me wave."},
 		[]string{"Phantom: They waved back. All of them. I had to sit down for a moment."}},
 }
@@ -255,7 +274,7 @@ var (
 	}}
 	chairSayNothing = Scene{Key: "say_nothing", Slides: []Slide{
 		{Key: "chair_untied", Lines: []string{"Riva: So that nothing rustles."}},
-		{Key: "chair_the_bench", Button: "Call him", Stands: 2 * time.Second},
+		{Key: "chair_the_bench", Button: "Call him", Stands: 2 * time.Second, Leave: benchQuiet, Back: "chair_steps_back"},
 		{Key: "chair_shares_his_bread", Stands: 10 * time.Second},
 		{Key: "chair_hatch_shut", Lines: []string{
 			"Aunt Winter: Oh. It is shut.",
@@ -282,10 +301,6 @@ var (
 			"Aunt Winter: One winter there was a footprint at my door. Somebody had stood there, and then gone away.",
 			"Aunt Winter: I was only setting the table. I never found out who it was.",
 			"Riva: Maybe they only wanted to look at the light for a bit.",
-			"Aunt Winter: I have kept a cup for them ever since.",
-			"Wim: What's in it?",
-			"Aunt Winter: Cocoa.",
-			"Wim: That sounds nice.",
 		}},
 		{Key: "chair_one_shoe", Stands: 3 * time.Second},
 		{Key: "chair_cocoa", Lines: []string{
@@ -362,8 +377,8 @@ var chairAct = Act{
 	Spots: chairSpots,
 	Host:  chairTale,
 	Gems: []Gem{
-		{Set: setByID("whitepage"), Stone: "Azurite", Talk: "It's as blue as the sky was before Latch shut it. The price went up when he did.", Text: "%d damage", Effect: Effect{Do: doDamage, Amount: 3}},
-		{Set: setByID("windows"), Stone: "Apophyllite", Talk: "It splits as flat as a window. I sold one to a man who wanted to look in.", Text: "%d Shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 2, To: bySelf}},
+		{Set: setByID("whitepage"), Stone: "Azurite", Talk: "It's as blue as the sky used to be.", Text: "%d damage", Effect: Effect{Do: doDamage, Amount: 3}},
+		{Set: setByID("windows"), Stone: "Apophyllite", Talk: "It splits as flat as a window.", Text: "%d Shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 2, To: bySelf}},
 	},
 	Tins: map[string]string{
 		"whitepage": "This is for two.",

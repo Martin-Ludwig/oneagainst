@@ -243,6 +243,13 @@ func (g *Game) showOptions() {
 		{Label: textReset, Area: optionRow(4), Do: g.askReset},
 		{Label: textBack, Area: Corner, Do: g.showTown},
 	}
+	if g.Profile.has(quietSeen) {
+		all := "off"
+		if g.Profile.ShowAll {
+			all = "on"
+		}
+		m.Buttons = slices.Insert(m.Buttons, 3, Button{Label: TextShowEverything + ": " + all, Area: optionRow(3), Do: toggle(&g.Profile.ShowAll)})
+	}
 	g.Screen = m
 }
 

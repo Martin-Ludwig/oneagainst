@@ -166,6 +166,7 @@ type Pack struct {
 	Open  bool
 	Age   time.Duration // since it was opened, or shown as long as it is closed
 	Line  string        // below the closed one
+	Note  string        // what lay under the sandwich, once it was lifted
 	Plan  Reveal        // what happens once it is open
 
 	// The scrap parts of the player before and after the pack was opened, and the
@@ -237,6 +238,9 @@ func (p *Pack) layout() {
 	info := p.game.infoButton(p.Cards[p.Focus].Skill)
 	info.Disabled = early
 	p.Buttons = append(p.Buttons, info)
+	if p.game.Profile.has(openAgain) && len(p.Cards) == skillsPerPack && p.Note == "" {
+		p.Buttons = append(p.Buttons, Button{Label: TextNote, Area: sandwichArea, Key: KeyX, Disabled: early, Do: p.lift})
+	}
 }
 
 // State is how far the player has come with one of the skills.

@@ -267,7 +267,7 @@ func (f *Fighter) CanPress(i int) bool {
 		return false
 	}
 	energy, chain := f.Ahead(i)
-	return !chain.Rests && chain.Cooldown == 0 && chain.Sold == 0 && chain.Taped == 0 && !chain.Empty && energy+f.Price(chain.Next()) >= 0
+	return !chain.Rests && chain.Cooldown == 0 && chain.Sold == 0 && chain.Taped == 0 && chain.Shut == 0 && !chain.Empty && energy+f.Price(chain.Next()) >= 0
 }
 
 // InVain reports whether skill i keeps its charge for now, because it interrupts and nothing
