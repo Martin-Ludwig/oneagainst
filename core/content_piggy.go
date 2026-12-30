@@ -6,7 +6,7 @@ import "time"
 // has a price. The rules are in piggy.go.
 
 const (
-	coinsInside = 10
+	CoinsInside = 10
 	coinFaster  = 5  // percent for every coin that is out
 	coinFastest = 30 // percent
 	lightMore   = 50 // percent more damage in the last quarter
