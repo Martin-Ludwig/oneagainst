@@ -28,8 +28,8 @@ var clinkSkills = []*Skill{
 
 // Those who were here before as well, each as strong as it fits the place.
 var (
-	nurseryHopper = kindOf("basic", "hopper").strong(16)
-	nurseryCuckoo = kindOf("clockwork", "cuckoo_bird").strong(16)
+	nurseryHopper = kindOf("basic", "hopper").strong(13)
+	nurseryCuckoo = kindOf("clockwork", "cuckoo_bird").strong(13)
 )
 
 var piggyAreas = []Area{
@@ -69,7 +69,7 @@ var piggyNights = map[string][]Night{
 
 // piggyTale holds nothing up.
 var piggyTale = Tale{
-	{"toys_off_the_bed", "Emil", "Could you clear the toys off my bed? I'd like to lie down, and they're having a parade.", beatFoes(12, "nursery"), Reward{Gold: 800, Supplies: 6},
+	{"toys_off_the_bed", "Emil", "Could you clear the toys off my bed? They're having a parade.", beatFoes(12, "nursery"), Reward{Gold: 800, Supplies: 6},
 		[]string{"Emil: I tried asking them nicely. A soldier told me that my knees are out of line."},
 		[]string{"Emil: It's quiet now. I've got the edge of the bed, and that's the part I like."}},
 }
@@ -104,14 +104,15 @@ var piggyVisits = []Scene{
 		}},
 		{Key: "piggy_the_pile", Asks: "kept_from_the_pile", Choices: []string{"The mitten", "The bent spoon", "The silent bell"}},
 		{Key: "piggy_good_night", Lines: []string{"Emil: Good night, ship."}},
-		{Key: "piggy_light_blinks", Stands: 3 * time.Second},
+		{Key: "piggy_light_blinks_1", Stands: 1500 * time.Millisecond},
+		{Key: "piggy_light_blinks", Stands: 1500 * time.Millisecond},
 		{Key: "piggy_receipt", Lines: []string{
 			"One room, fifteen people.",
 			"Nobody laughed.",
 		}},
 	}},
-	{Key: "room_for_bo", After: "nursery", Slides: []Slide{
-		{Key: "piggy_room_for_bo", Lines: []string{"Bo: It was empty, so there was room for me."}},
+	{Key: "room_for_bo", After: "nursery", When: elsewhere, Slides: []Slide{
+		{Key: "piggy_room_for_bo", After: senderKey, Lines: []string{"Bo: It was empty, so there was room for me."}},
 	}},
 }
 
@@ -165,7 +166,7 @@ var piggyAct = Act{
 	Spots: piggySpots,
 	Host:  piggyTale,
 	Gems: []Gem{
-		{Set: setByID("nursery"), Stone: "Chrysoprase", Talk: "It's as green as the apple you didn't get. You can get it now, for the price of an apple tree.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
+		{Set: setByID("nursery"), Stone: "Chrysoprase", Talk: "It's as green as the apple you didn't get.", Text: "Heal %d", Effect: Effect{Do: doHeal, Amount: 3}},
 	},
 	Tins: map[string]string{
 		"nursery": "Baron Magpie: Do not ask me what this one costs. I am at home, I am not working.",
@@ -184,4 +185,10 @@ var piggyAct = Act{
 		{"nursery", []string{"Trader: I sell piggy banks. Not one of them has ever complained to me, and now I wonder."}},
 	},
 	Last: addition{Scene: piggyAfter, In: piggyVisits[0].Key, Lead: "This was that night, in the highest nest."},
+}
+
+// elsewhere reports whether the Post Boat has taken them to one of the old maps.
+func elsewhere(p *Profile) bool {
+	id := p.Here().ID
+	return id != "nestborough" && id != "favours"
 }
