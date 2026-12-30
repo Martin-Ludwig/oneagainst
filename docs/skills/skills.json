@@ -1529,6 +1529,15 @@
    "supplies": 9,
    "newVocabulary": [],
    "why": "Nur Daten."
+  },
+  {
+   "step": 100,
+   "set": "underneath",
+   "rank": 0,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Nur Daten."
   }
  ],
  "sets": [
@@ -8876,6 +8885,77 @@
     ],
     "look": "Die größte Möwe auf der Mole, ihre Mütze ist zu klein",
     "trick": "Keine eigene Regel, nur Ebbe und Flut"
+   }
+  },
+  {
+   "id": "underneath",
+   "name": "Underneath",
+   "playstyle": "Unter dem Tisch: Krümel, Schuhe, Tischtuch, und alles fällt herunter.",
+   "palette": [
+    "#C84848",
+    "#F0C860",
+    "#785038",
+    "#201820"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "underneath_crumbs",
+      "gallery_chandelier"
+     ],
+     "text": "Mit Decoy heilt der Leuchter"
+    }
+   ],
+   "area": {
+    "id": "the_underneath",
+    "name": "The Underneath",
+    "look": "Ein Wald aus Beinen und Schuhen, darüber ein Himmel aus Tischtuch."
+   },
+   "enemies": [
+    {
+     "id": "dropped_fork",
+     "name": "Dropped Fork",
+     "hp": 115,
+     "power": 11,
+     "pauseMs": 500,
+     "skills": [
+      "basic_jab",
+      "basic_kick"
+     ],
+     "look": "Eine Gabel, die auf dem Rücken liegt und nach oben schaut",
+     "trick": "Schnell: immer weiter angreifen"
+    },
+    {
+     "id": "table_leg",
+     "name": "Table Leg",
+     "hp": 120,
+     "power": 11,
+     "pauseMs": 700,
+     "skills": [
+      "basic_blade",
+      "basic_guard"
+     ],
+     "look": "Ein gedrechseltes Tischbein mit blauen Flecken",
+     "trick": "Mit Schild: Geduld"
+    }
+   ],
+   "guests": [
+    "napkin",
+    "pepper_mill"
+   ],
+   "boss": {
+    "id": "the_hour_candle",
+    "name": "The Hour Candle",
+    "hp": 400,
+    "power": 17,
+    "pauseMs": 450,
+    "skills": [
+     "basic_jab",
+     "basic_heavy",
+     "basic_kick"
+    ],
+    "look": "Eine dicke Kerze mit Strichen, sie beugt sich unter den Tisch",
+    "trick": "Sie verbrennt sich selbst, schnell sein lohnt sich"
    }
   }
  ],
@@ -33574,6 +33654,245 @@
      },
      "impact": "Ein Eis am Meer, saurer als gedacht.",
      "icon": "A yellow ice on a stick."
+    }
+   ]
+  },
+  {
+   "id": "underneath_crumbs",
+   "set": "underneath",
+   "name": "Table Crumbs",
+   "slot": "free",
+   "text": "Gain 1 Decoy and hit for 8.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Table Crumbs",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "decoy",
+       "amount": 1,
+       "to": "self"
+      },
+      {
+       "do": "damage",
+       "amount": 8
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 6
+       }
+      ],
+      "text": "A hit does 6 more."
+     },
+     "impact": "Krümel fallen, und alle schauen dorthin.",
+     "icon": "A shower of crumbs."
+    }
+   ]
+  },
+  {
+   "id": "underneath_shoe",
+   "set": "underneath",
+   "name": "Lost Shoe",
+   "slot": "free",
+   "text": "Hit for 15 and weaken the foe for 3 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Lost Shoe",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 15
+      },
+      {
+       "do": "apply",
+       "status": "weak",
+       "amount": 3,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 7
+       }
+      ],
+      "text": "A hit does 7 more."
+     },
+     "impact": "Ein Schuh fliegt, der andere tanzt weiter.",
+     "icon": "A flying party shoe."
+    }
+   ]
+  },
+  {
+   "id": "underneath_feast",
+   "set": "underneath",
+   "name": "Whole Feast",
+   "slot": "free",
+   "text": "Hit for 6 six times.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Whole Feast",
+     "chargeMs": 1500,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 6,
+       "hits": 6
+      }
+     ],
+     "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "self",
+       "status": "decoy",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "With a Decoy it does 8 more."
+     },
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 8
+       }
+      ],
+      "text": "Any other skill heals 8."
+     },
+     "impact": "Alles, was auf dem Tisch stand, kommt herunter.",
+     "icon": "Falling plates, cake and fruit."
+    }
+   ]
+  },
+  {
+   "id": "underneath_wax",
+   "set": "underneath",
+   "name": "Candle Wax",
+   "slot": "heal",
+   "text": "Heal 16 and gain Regen for 5 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Candle Wax",
+     "chargeMs": 800,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 16
+      },
+      {
+       "do": "apply",
+       "status": "regen",
+       "amount": 5,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 4
+       }
+      ],
+      "text": "Any other skill heals 4."
+     },
+     "impact": "Warmes Wachs schließt jeden Riss.",
+     "icon": "A drop of warm wax."
+    }
+   ]
+  },
+  {
+   "id": "underneath_cloth",
+   "set": "underneath",
+   "name": "Table Hem",
+   "slot": "free",
+   "text": "Shield 16 and Haste for 3 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Table Hem",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 16,
+       "to": "self"
+      },
+      {
+       "do": "apply",
+       "status": "haste",
+       "amount": 3,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 6,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 6."
+     },
+     "impact": "Unter das Tischtuch, und weg.",
+     "icon": "The lace edge of a tablecloth."
     }
    ]
   }

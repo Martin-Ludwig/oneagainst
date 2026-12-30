@@ -260,6 +260,7 @@ area tallorder
 area thaw
 area toldplan
 area topshelf
+area underneath
 area waiting
 area weighed
 area whirl
@@ -835,6 +836,11 @@ challenge topshelf/drifted
 challenge topshelf/guard
 challenge topshelf/noheal
 challenge topshelf/pinch
+challenge underneath/boss
+challenge underneath/drifted
+challenge underneath/low
+challenge underneath/noheal
+challenge underneath/perfects
 challenge waiting/boss
 challenge waiting/ends
 challenge waiting/noheal
@@ -955,6 +961,7 @@ find price_list
 find projector
 find red
 find returned_gifts
+find rolling_minute
 find scanner
 find sea
 find second_hut
@@ -1072,6 +1079,7 @@ gem supper
 gem table
 gem tallorder
 gem topshelf
+gem underneath
 gem waiting
 gem whirl
 gem whitepage
@@ -1136,6 +1144,7 @@ quest old_shells
 quest one_line_left
 quest only_cardboard
 quest other_slipper
+quest pick_me_up
 quest pies
 quest proper_scrub
 quest quick_fingers
@@ -1212,6 +1221,7 @@ scene after_new_lamp
 scene after_no_price
 scene after_no_prices
 scene after_nobody_will_look
+scene after_not_touched_it
 scene after_open_window
 scene after_painted_over
 scene after_place_cards
@@ -1263,6 +1273,7 @@ scene fifteen_plates
 scene first_hut_seen
 scene first_row
 scene first_slice
+scene fourteen_pairs_of_shoes
 scene fourteen_presents
 scene from_behind
 scene from_his_scarf
@@ -1342,6 +1353,7 @@ scene six_o_clock
 scene small_waistcoat
 scene smooth
 scene somebody_knocks
+scene somebodys_bent_down
 scene somebodys_favourite
 scene soup_for_two
 scene soup_recipes
@@ -1375,6 +1387,7 @@ scene two_cups
 scene two_ends
 scene two_hollows
 scene two_kitchens
+scene two_pairs_of_eyes
 scene two_pillows
 scene under_her_arm
 scene watch_the_gold
@@ -1482,6 +1495,7 @@ set supper
 set table
 set tallorder
 set topshelf
+set underneath
 set waiting
 set whirl
 set whitepage
@@ -1974,6 +1988,11 @@ skill topshelf_collapse
 skill topshelf_cutter
 skill topshelf_flask
 skill topshelf_ladder
+skill underneath_cloth
+skill underneath_crumbs
+skill underneath_feast
+skill underneath_shoe
+skill underneath_wax
 skill waiting_chair
 skill waiting_end
 skill waiting_knot
@@ -2015,6 +2034,7 @@ spot backstage/back_in_a_minute
 spot backstage/backmeadow
 spot backstage/box_named_smith
 spot backstage/bucketchain
+spot backstage/e_and_s
 spot backstage/frontseats
 spot backstage/fullharbour
 spot backstage/goodevening
@@ -2025,6 +2045,7 @@ spot backstage/return_the_bottle
 spot backstage/shifts
 spot backstage/spare_cloud
 spot backstage/thursday_pages
+spot backstage/underneath
 spot bay/beachtowel
 spot bay/paint
 spot bay/paintline
