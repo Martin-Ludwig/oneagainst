@@ -27,3 +27,8 @@ def ball_eye(c, o, F, r=2.6, e='open', wet=0.):
     """An eye with a white, for whoever has only one."""
     if e in ('shut', 'glad'): [c.mark(o + F @ np.array([u, (.8 if e == 'glad' else -.8) * (1 - abs(u) / r), r]), INK, 12) for u in np.arange(-r, r + .1, .4)]; return
     c.blob(o, (r, r * 1.15, r * .8), 'whitew', R=F); [c.mark(o + F @ np.array([u - r * .25, v, r]), INK, 14) for u in np.arange(-r * .5, r * .55, .4) for v in np.arange(-r * .6, r * .65, .4) if np.hypot(u, v) < r * .6]
+
+
+def pale_lids(c, h, e, gap, y=0., r=4., mat='whitew', w=.9):
+    """Closed eyes for somebody dark: two light lines, bent up when glad."""
+    k = 1.8 if e == 'glad' else -1.8; [c.tube([h(gap * s - r, y), h(gap * s, y + k), h(gap * s + r, y)], [w * .8, w, w * .8], mat) for s in (-1, 1)]

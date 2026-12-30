@@ -5,7 +5,7 @@ from smallstuff import *
 
 W, H, OX, OY = SIZE = (128, 132, 66, 10)
 MATS = STOVE | {'soaph': (R('44806c', '78b89c', 'b4e4c8', 'e8fcf0'), .8, .02), 'hopg': (R('1c4028', '3c7034', '5c9c3c', '94cc58', 'd4f094'), .2, .04), 'hopy': (R('5c7c2c', '8cac3c', 'b4d860', 'e4f8a8'), .2, .04), 'hopb': (R('4c2c18', '7c5024', 'a86c2c', 'd8a058'), .1, .04), 'casep': (R('a89470', 'd8c494', 'f0e0bc', 'fffaec'), .1, .04), 'shoeh': (R('241c34', '4c3c5c', '7c6488', 'c4acc8'), .8, .03), 'ribb': (R('4c2c6c', '7c4c98', 'a878c4', 'dcbcf0'), .2, .04)}
-REST = BASE | dict(lean=0, la=(-24, 40), ra=(16, 36), step=0., hop=0., case=True, ribbon=True, feel=0., soap=False)
+REST = BASE | dict(lean=0, la=(-24, 40), ra=(16, 36), step=0., hop=0., case=True, ribbon=True, feel=0., soap=False, ear=False)
 
 
 def draw(p):
@@ -19,6 +19,7 @@ def draw(p):
     n = D @ rot('z', p['nod']); v = lambda x, y_, z=0.: k(-8, 64) + n @ np.array([x, y_, z], float); c.blob(v(0, 0), (13, 14.4, 11.4), 'hopg', R=n); c.blob(v(-8, -6, 0), (7, 6, 8), 'hopy', R=n)
     for s in (-1, 1): e = p['feel'] * s; c.tube([v(-3, 12, 4 * s), v(4 + e, 28, 6 * s), v(18 + e, 40, 8 * s), v(30 + 2 * e, 42, 9 * s)], [1.3, 1.1, .9, .6], 'hopb')
     h = lambda x, y_: v(-4 + x, y_, 10.8 - .05 * x * x); look(c, h, p, 0, 2, 2.4, 6, 0.); lips(c, h, p, -3, -7, 2.4, .1)
+    if p['ear']: c.blob(h(-6, -8) + np.array([-3, -1, 4]), (6, 4.6, 2.6), 'casep', R=n @ rot('z', 24)); c.tube([h(-11, -5) + np.array([-1, 0, 5]), h(-8, -13) + np.array([-3, 0, 5])], [1], 'hopb')
     if p['ribbon']: b = k(-7, 50, 11); [c.blob(b + T @ np.array([5 * s, 0, 0]), (5, 4, 2.4), 'ribb', R=T @ rot('z', 16 * s)) for s in (-1, 1)]; c.blob(b + T @ np.array([0, 0, 2]), 2.3, 'ribb')
     H_ = []
     for s, e in ((1, p['ra']), (-1, p['la'])): b = g(e[0], e[1] + y, 13 if s < 0 else -6); c.tube(bezier([k(-4, 46, 6 if s < 0 else -5), lerp(k(-4, 46), b, .5) + np.array([-2, -9, 3]), b], 8), [2.6, 2.2, 1.8], 'hopb'); H_.insert(0, b)
@@ -27,4 +28,4 @@ def draw(p):
 
 
 def frames():
-    s = lambda t: np.sin(6.283 * t); P = lambda **k: REST | k; return dict(surfs=[P(soap=True, case=False, lean=a, hop=b, la=(-30, 62 + a), ra=(24, 58 - a)) for a, b in ((-3, 0.), (2, 2.), (6, 3.), (1, 1.))], idle=[P(squash=1 + .015 * s(i / 6), feel=2 * s(i / 6)) for i in range(6)], nods=[P(nod=n, eyes=e) for n, e in ((0, 'open'), (14, 'glad'), (0, 'open'), (12, 'glad'))], chews=[P(la=(-20, 58), mouth=m) for m in (.5, 0.)], hops=[P(hop=h, case=False, lean=-8) for h in (8., 20., 24., 10.)], waves=[P(la=(-26, h), eyes='glad') for h in (66, 72)])
+    s = lambda t: np.sin(6.283 * t); P = lambda **k: REST | k; return dict(surfs=[P(soap=True, case=False, lean=a, hop=b, la=(-30, 62 + a), ra=(24, 58 - a)) for a, b in ((-3, 0.), (2, 2.), (6, 3.), (1, 1.))], idle=[P(squash=1 + .015 * s(i / 6), feel=2 * s(i / 6)) for i in range(6)], nods=[P(nod=n, eyes=e) for n, e in ((0, 'open'), (14, 'glad'), (0, 'open'), (12, 'glad'))], ear=[P(ear=True, nod=n, eyes='glad') for n in (0, 5)], chews=[P(la=(-20, 58), mouth=m) for m in (.5, 0.)], hops=[P(hop=h, case=False, lean=-8) for h in (8., 20., 24., 10.)], waves=[P(la=(-26, h), eyes='glad') for h in (66, 72)])
