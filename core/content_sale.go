@@ -107,7 +107,7 @@ var saleFinale = Area{
 		ID: "notforsale", Name: "Not for Sale", Place: "The Auction", Color: "#6C5078", Spark: "#FFFFFF",
 		Boss: EnemyKind{ID: "grandmother_magpie", Name: "Grandmother Magpie", HP: 330, Power: 17, Pause: 450 * time.Millisecond},
 	},
-	After: "counting", Stages: 1, Gold: 28, Duel: true, Also: []func() Trick{newKnot}, Opening: saleLotOne,
+	After: "counting", Stages: 1, Gold: 28, Duel: true, Won: TextVictory, Also: []func() Trick{newKnot}, Opening: saleLotOne,
 	Words: []string{
 		"Grandmother Magpie: If nobody can pay for him, then I keep him.",
 		"Tau: You can't keep him. He's our friend.",

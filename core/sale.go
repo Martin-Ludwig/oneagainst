@@ -11,21 +11,21 @@ import (
 const (
 	caratShines  = 67 // percent of the damage of costly skills while he shines
 	caratTags    = 5 * time.Second
-	caratNeeds   = 2 // tagged skills make him dull
-	caratDull    = 8 * time.Second
+	CaratNeeds   = 2 // tagged skills make him dull
+	CaratDull    = 8 * time.Second
 	caratSore    = 25 // percent more damage while he is dull
-	caratStumble = 2 * time.Second
+	CaratStumble = 2 * time.Second
 
 	changeSlower = 40 // percent, for both towers
 	changeBack   = 12 // a hit of the basic attack heals this part of its damage
-	changeDry    = 4 * time.Second
-	changeFalls  = 1500 * time.Millisecond
+	ChangeDry    = 4 * time.Second
+	ChangeFalls  = 1500 * time.Millisecond
 	changeOffset = 3 * time.Second // half a round of the right tower
 	changeSmalls = 2               // small hits before a big one
 
 	magpieSecond = 66 // percent of her HP
 	magpieLast   = 33
-	magpieWrites = 2 * time.Second
+	MagpieWrites = 2 * time.Second
 	magpieSore   = 25 // percent more damage while she writes
 	magpieHits   = 2  // costly ones bring a gift
 	magpieFaster = 20 // percent
@@ -55,7 +55,7 @@ func (c *RealCarat) Pass(b *Bout) bool {
 	}
 	c.Dull.Pass(b.Dt)
 	if b.Halved() && !c.stumbled {
-		c.stumbled, c.Stumble = true, Pause(caratStumble)
+		c.stumbled, c.Stumble = true, Pause(CaratStumble)
 		b.Say(textDanceStep)
 		return true
 	}
@@ -79,8 +79,8 @@ func (c *RealCarat) redeemed() {
 	if c.Dull > 0 {
 		return
 	}
-	if c.Tags++; c.Tags >= caratNeeds {
-		c.Tags, c.Dull = 0, Pause(caratDull)
+	if c.Tags++; c.Tags >= CaratNeeds {
+		c.Tags, c.Dull = 0, Pause(CaratDull)
 	}
 }
 
@@ -160,7 +160,7 @@ func (x *ExactChange) Feel(b *Bout, m Blow) {
 	switch {
 	case m.Pressed:
 		if m.Costly() && m.Damage > 0 {
-			x.Dry = Pause(changeDry)
+			x.Dry = Pause(ChangeDry)
 		}
 	case x.Dry == 0 && b.Foe.Alive():
 		x.owed += m.Damage
@@ -169,7 +169,7 @@ func (x *ExactChange) Feel(b *Bout, m Blow) {
 	}
 }
 
-func (x *ExactChange) pulled(*Bout) { x.Toppled = Pause(changeFalls) }
+func (x *ExactChange) pulled(*Bout) { x.Toppled = Pause(ChangeFalls) }
 
 func (x *ExactChange) Edges() Edges { return Edges{FoeSpeed: -changeSlower} }
 
@@ -242,7 +242,7 @@ func (g *Grandmother) gift(b *Bout) {
 }
 
 func (g *Grandmother) write(b *Bout) {
-	g.Writing = Pause(magpieWrites)
+	g.Writing = Pause(MagpieWrites)
 	if g.Part == 2 {
 		b.Say(textWhoSentThis, textItsForYou)
 	}

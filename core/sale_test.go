@@ -73,7 +73,7 @@ func TestRealCaratShinesUntilTwoTagsAreUsed(t *testing.T) {
 	if c.Shines() || c.Edges().Taken != 25 || c.Weigh(b, m) != 100 {
 		t.Errorf("he is not dull: %+v", c)
 	}
-	if letPass(r, caratDull+frame); !c.Shines() {
+	if letPass(r, CaratDull+frame); !c.Shines() {
 		t.Error("he stays dull")
 	}
 }
@@ -86,10 +86,10 @@ func TestRealCaratStumblesOnce(t *testing.T) {
 		t.Fatalf("no dance step: %q", r.Twist.Text)
 	}
 	r.Enemy.Bar.start(r.Enemy.Chains[0].Next(), r.Enemy.Chains[0].Next().Time)
-	if letPass(r, caratStumble/2); r.Enemy.Bar.Charged != 0 {
+	if letPass(r, CaratStumble/2); r.Enemy.Bar.Charged != 0 {
 		t.Error("his bar goes on")
 	}
-	if letPass(r, caratStumble); c.Stumble != 0 || r.Enemy.Bar.Charged == 0 && r.Enemy.Bar.Counter == 0 {
+	if letPass(r, CaratStumble); c.Stumble != 0 || r.Enemy.Bar.Charged == 0 && r.Enemy.Bar.Counter == 0 {
 		t.Error("he does not get up")
 	}
 }
@@ -108,7 +108,7 @@ func TestExactChangeGivesBack(t *testing.T) {
 	if r.Enemy.HP != hp {
 		t.Error("it heals right after a costly hit")
 	}
-	letPass(r, changeDry+frame)
+	letPass(r, ChangeDry+frame)
 	hp = r.Enemy.HP
 	x.Feel(b, Blow{Move: r.Hero.Chains[0].Next(), Damage: 120})
 	if r.Enemy.HP != hp+10 {
@@ -168,7 +168,7 @@ func TestOnlyTheLeftTowerIsStopped(t *testing.T) {
 	}
 	x.pulled(b)
 	r.Enemy.Bar.start(big, big.Time)
-	if letPass(r, changeFalls-frame); x.Charged != big.Time/4 || r.Enemy.Bar.Charged != 0 {
+	if letPass(r, ChangeFalls-frame); x.Charged != big.Time/4 || r.Enemy.Bar.Charged != 0 {
 		t.Errorf("a bar goes on: %v, %v", x.Charged, r.Enemy.Bar.Charged)
 	}
 	if letPass(r, 4*frame); x.Charged == big.Time/4 {
@@ -237,11 +237,11 @@ func TestGiftsForGrandmother(t *testing.T) {
 	if !g.Waiting {
 		t.Error("no gift waits")
 	}
-	letPass(r, magpieWrites)
+	letPass(r, MagpieWrites)
 	if g.Waiting || g.Writing == 0 {
 		t.Error("the waiting one is not written")
 	}
-	if letPass(r, magpieWrites+frame); g.Writing != 0 {
+	if letPass(r, MagpieWrites+frame); g.Writing != 0 {
 		t.Error("more than one has waited")
 	}
 	n := g.Gifts
@@ -254,7 +254,7 @@ func TestGiftsForGrandmother(t *testing.T) {
 		t.Error("two hits bring none")
 	}
 	r.Enemy.Bar.start(r.Enemy.Chains[0].Next(), r.Enemy.Chains[0].Next().Time)
-	if letPass(r, magpieWrites/2); r.Enemy.Bar.Charged != 0 {
+	if letPass(r, MagpieWrites/2); r.Enemy.Bar.Charged != 0 {
 		t.Error("her bar goes on while she writes")
 	}
 	// The last third begins while she writes.
@@ -264,7 +264,7 @@ func TestGiftsForGrandmother(t *testing.T) {
 	if g.Part != 3 || g.Writing == 0 || e.Taken != 25 || e.FoeSpeed != 20 || e.FoeForce != -20 || !r.Enemy.Alive() {
 		t.Fatalf("%+v %+v", g, e)
 	}
-	if letPass(r, magpieWrites); g.Writing != 0 || g.Edges().Taken != 0 {
+	if letPass(r, MagpieWrites); g.Writing != 0 || g.Edges().Taken != 0 {
 		t.Error("she goes on writing")
 	}
 	b.Harm(9999)
