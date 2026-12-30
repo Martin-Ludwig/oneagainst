@@ -72,7 +72,7 @@ var (
 )
 
 var titleAreas = []Area{
-	{Set: setByID("pins"), Also: []func() Trick{newKnot}, Hails: []string{"Needle Guard: I've only got one eye, but it's enough to see your shoes."}, After: "crumbs", Rank: 55,
+	{Set: setByID("pins"), Trick: newTitles, Also: []func() Trick{newKnot}, Hails: []string{"Needle Guard: I've only got one eye, but it's enough to see your shoes."}, After: "crumbs", Rank: 55,
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Front Stairs", "Back Stairs"}, Line: "Label: The front stairs have dukes. The back has pins."},
 		Supplies: 9, Stages: 10, Gold: 68, Guests: []EnemyKind{pinsLabel, pinsPatchwork}, Words: []string{
 			"Duke Bodkin: What a lovely coat. It hides you so well. I am her brother, and I look after her guests.",
@@ -88,7 +88,7 @@ var titleAreas = []Area{
 			{"perfects", perfectsInARow(5)},
 			{"healthy", hard(winHealthy(80))},
 		}},
-	{Set: setByID("ribbons"), Also: []func() Trick{newKnot}, Opening: titleYouMay, After: "pins",
+	{Set: setByID("ribbons"), Trick: newTitles, Also: []func() Trick{newKnot}, Opening: titleYouMay, After: "pins",
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"The Silk", "The Velvet"}, Line: "Usher: The silk's quicker, sir. The velvet's more polite."},
 		Supplies: 9, Stages: 10, Gold: 69, Guests: []EnemyKind{ribbonsNeedle, ribbonsTape, ribbonsUsher}, Words: []string{
 			"Madam Pinking: I am her maid. Whoever bows to the Countess gets a candle. You have not bowed.",
@@ -282,8 +282,8 @@ var titleAct = Act{
 	Rare:   []string{"pins_cushion", "ribbons_shears"},
 	Nights: titleNights,
 	Bosses: map[string]Master{
-		"pins":    {Moves: bodkinSkills},
-		"ribbons": {Moves: pinkingSkills},
+		"pins":    {Moves: bodkinSkills, Trick: newBodkin},
+		"ribbons": {Moves: pinkingSkills, Trick: newPinking},
 	},
 	Finds:    titleFinds,
 	Voices:   []string{"On the card", "Hook", "Eye"},
