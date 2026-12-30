@@ -49,15 +49,21 @@ func (p *Profile) evening() Slide {
 	}
 	w := p.Here()
 	if p.LostInARow == lostInARow && !p.shake().Averse {
+		blanket := w.Blanket
 		if w == &Worlds[0] && p.Duo() {
-			return halfABlanket
+			blanket = halfABlanket
 		}
-		return w.Blanket
+		if p.Shipless() {
+			blanket.Key = p.awayFromHome()
+		}
+		return blanket
 	}
 	e := p.lineOf(evenings)
 	picture := e.Picture
 	switch {
 	case picture != "":
+	case p.Shipless():
+		picture = p.awayFromHome()
 	case e.Averse:
 		picture = quarrel.Key
 	case w == &Worlds[0] && p.Duo():

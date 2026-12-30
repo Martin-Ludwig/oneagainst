@@ -69,18 +69,18 @@ var armSkills = []*Skill{
 	{ID: "arm_poke", Name: "Poke", Slot: Auto, Color: "#D8A848", Spark: "#FFF8E8", Stages: []Move{
 		{Name: "Poke", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
 	}},
-	{ID: "arm_lift_it,_please", Name: "Lift It, Please", Slot: Free, Color: "#FFF0C0", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
+	{ID: "arm_lift_it_please", Name: "Lift It, Please", Slot: Free, Color: "#FFF0C0", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
 		{Name: "Lift It, Please", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
 	}},
 }
 
 // Those who were here before as well, each as strong as it fits the place.
 var (
-	dropScrapcat = kindOf("neon", "scrapcat").strong(20)
-	dropCrate    = kindOf("parcel", "crate").strong(19)
-	ledgerGun    = kindOf("drop", "price_gun").strong(21)
-	ledgerStack  = kindOf("alley", "paper_stack").strong(20)
-	ledgerClip   = kindOf("square", "clip").strong(21)
+	dropScrapcat = kindOf("neon", "scrapcat").strong(16)
+	dropCrate    = kindOf("parcel", "crate").strong(15)
+	ledgerGun    = kindOf("drop", "price_gun").strong(16)
+	ledgerStack  = kindOf("alley", "paper_stack").strong(16)
+	ledgerClip   = kindOf("square", "clip").strong(16)
 )
 
 // billDropOpening comes before the first trip there.
@@ -131,7 +131,7 @@ var billAreas = []Area{
 var billFinale = Area{
 	Set: &Set{
 		ID: "appraisal", Name: "The Appraisal", Place: "The Scale", Color: "#D8A848", Spark: "#FFFFFF",
-		Boss: EnemyKind{ID: "grab_arm", Name: "The Long Arm", HP: 350, Power: 36, Pause: 450 * time.Millisecond},
+		Boss: EnemyKind{ID: "grab_arm", Name: "The Long Arm", HP: 350, Power: 22, Pause: 450 * time.Millisecond},
 	},
 	After: "ledger", Stages: 1, Gold: 24, Duel: true,
 	Words: []string{
@@ -275,7 +275,6 @@ var (
 	billMeeting = Scene{Key: "i_weigh_things", Slides: []Slide{
 		{Key: "bill_the_curtain", Lines: []string{
 			"Tau: Good morning. We'd like to talk to the Baron's grandmother about this bill.",
-			"Mr. Tare: She does not discuss prices. I am Mr. Tare. I weigh things, and she decides.",
 		}},
 		{Key: "bill_mr_tare", Lines: []string{"Mr. Tare: She does not discuss prices. I am Mr. Tare. I weigh things, and she decides."}},
 		{Key: "bill_one_ship", Lines: []string{
@@ -367,8 +366,15 @@ var billAct = Act{
 		"ledger":    {Moves: uncleCaratSkills},
 		"appraisal": {Moves: armSkills},
 	},
-	Finds:    billFinds,
-	Visits:   billVisits,
+	Finds:  billFinds,
+	Visits: billVisits,
+	Outfits: []outfit{
+		{scene: billArrival.Key, figure: "hero_nest"},
+		{scene: billArrival.Key, figure: "partner_nest", hers: true},
+		{scene: billDropOpening.Key, figure: "hero_hat"},
+		{scene: billEveryWall.Key, figure: "hero_bigbow"},
+		{scene: billEveryWall.Key, figure: "partner_sash", hers: true},
+	},
 	Voices:   []string{"Helmet Maker", "Door Holder", "Mr. Tare", "On the invoice", "On the receipt", "A voice"},
 	Evenings: billEvenings,
 	Mornings: billMornings,

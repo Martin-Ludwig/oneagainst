@@ -323,7 +323,8 @@ func (h *hud) spot(p *core.Profile, m *core.Map, i int) {
 // over another.
 func (h *hud) spotName(p *core.Profile, m *core.Map) {
 	s := m.Spot()
-	half := textWidth(s.Title(), 2) / 2
+	title := p.Title(s)
+	half := textWidth(title, 2) / 2
 	x, y := min(max(float32(s.At.X), half+6), 634-half), float32(s.At.Y)+20
 	if s.Stop != nil { // above the hero, what lies there stays free
 		y -= 80
@@ -335,7 +336,7 @@ func (h *hud) spotName(p *core.Profile, m *core.Map) {
 			}
 		}
 	}
-	h.text(s.Title(), x, y, 2, 0.5, ivory)
+	h.text(title, x, y, 2, 0.5, ivory)
 }
 
 // fightSign is a square with crossed swords around x, y.
@@ -469,7 +470,7 @@ func (h *hud) mapBar(p *core.Profile, m *core.Map) {
 		h.fightSign(32, 412, 12, false)
 		title = 54
 	}
-	h.fitted(s.Title(), title, 402, 3, barWide+18-title, ivory)
+	h.fitted(p.Title(s), title, 402, 3, barWide+18-title, ivory)
 	switch {
 	case s.Stop != nil && p.Spot(s) == core.SpotFound:
 		h.paragraph(m.Sight(), 18, 432, 2, 0, barWide, ivory)

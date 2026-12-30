@@ -55,6 +55,7 @@ type display struct {
 	pose, form string
 	far        string // the sky behind it, one of scenery.fars
 	him, her   string // animations that Tau and Riva keep up meanwhile, like "sit"
+	his        string // the figure of Tau in other clothes as long as the rule says so
 	draw       func(h *hud, view *scene)
 	below      func(h *hud)
 	costume    string // the picture that all four buttons show instead of their own

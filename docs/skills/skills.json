@@ -6625,7 +6625,7 @@
      "id": "price_gun",
      "name": "Price Gun",
      "hp": 115,
-     "power": 20,
+     "power": 16,
      "pauseMs": 500,
      "skills": [
       "basic_jab",
@@ -6637,8 +6637,8 @@
     {
      "id": "tin_helmet",
      "name": "Hard Hat",
-     "hp": 145,
-     "power": 20,
+     "hp": 125,
+     "power": 16,
      "pauseMs": 650,
      "skills": [
       "basic_blade",
@@ -6656,7 +6656,7 @@
     "id": "repossessor",
     "name": "The Repossessor",
     "hp": 340,
-    "power": 38,
+    "power": 34,
     "pauseMs": 450,
     "skills": [
      "basic_jab",
@@ -6696,7 +6696,7 @@
      "id": "fine_print",
      "name": "Fine Print",
      "hp": 110,
-     "power": 21,
+     "power": 16,
      "pauseMs": 500,
      "skills": [
       "basic_jab",
@@ -6715,7 +6715,7 @@
     "id": "uncle_carat",
     "name": "Uncle Carat",
     "hp": 340,
-    "power": 42,
+    "power": 34,
     "pauseMs": 450,
     "skills": [
      "basic_jab",

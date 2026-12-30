@@ -236,6 +236,9 @@ func (r *Run) meet() {
 	r.slant()
 	if r.place == nil {
 		r.place = r.Area.tricks()
+		if r.canPinch() {
+			r.place = append(r.place, newPinch())
+		}
 	}
 	r.Enemy.Tricks = append(r.Enemy.Tricks, r.place...)
 	r.Enemy.tells = func(key, line string) bool {
