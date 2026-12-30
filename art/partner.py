@@ -259,7 +259,8 @@ def furred(s, left):
 
 def dress(s):
     c, p = s.c, s.p; worn = p.get('worn')
-    if not p.get('plain') and not p.get('napkin') and not p.get('sash') and not p.get('neck'): cape(s)
+    if not p.get('plain') and not p.get('napkin') and not p.get('sash') and not p.get('neck') and not p.get('cook'): cape(s)
+    if p.get('cook'): import tablewear; tablewear.upcape(s)
     child = p.get('child'); hold = lid if child else shield
     if worn: hold(s, s.at((-6.8, 5.4 if child else 7.4, .5)), 8, back=True)
     if child: s.shorts('pants', 'skin', 'sock', 'boot')
@@ -286,7 +287,8 @@ def dress(s):
     if p.get('molted'): molted(s)
     if p.get('sash'): sashed(s)
     if p.get('neck'): aproned(s)
-    left = s.arm(-1, 'terry', 'skin', 'skin', 'collar', roll=.44, wrap=.5) if p.get('robe') else s.arm(-1, 'suit' if court else 'shirt', 'skin', 'skin', 'shirt' if court else None, roll=.86 if court else .2, wrap=.3)
+    if p.get('cook'): tablewear.teatowel(s)
+    left = s.arm(-1, 'terry', 'skin', 'skin', 'collar', roll=.44, wrap=.5) if p.get('robe') else s.arm(-1, 'suit' if court else 'shirt', 'skin', 'skin', 'shirt' if court else None, roll=.86 if court else .62 if p.get('cook') else .2, wrap=.3)
     if court:                                                       # shoulders of somebody else
         for i in (-1, 1): c.hull(s.sh[i] + s.Tw @ V(0, 1.6, 1.2 * i), slab(4.6, 2.6, 5.4, 1.6), 'suit', R=s.Tw)
     if not worn: hold(s, left + s.T @ V(*((3.4, -7.6, 1.0) if child else (2.0, 0, 1.0))), -12)
@@ -355,6 +357,8 @@ def draw_sash(p, **kw): return draw_nest(p, sash=True, **kw)      # for a town t
 # While it stays Thursday she wears her oldest apron with a pocket for every tool, and the cape is folded into a short neckerchief.
 THURSDAY = SEWN | {'apron_': (R('4c3418', '84602c', 'bc9048', 'e4c078', 'fce8b4'), .05, .10), 'hem_': (R('4c1c30', '7c3450', 'ac5c70', 'd89c9c'), .1, .05), 'pocket': (R('5c4438', '94705c', 'c8a47c', 'f0d8a8'), .1, .08)}
 def draw_thursday(p, **kw): return rig.render(p | dict(vest=True, parcelled=True, band=True, slated=True, feathered=True, neck=True) | kw, BUILD, THURSDAY, dress)
+# At other people's tables: sleeves up, a checked tea towel over the shoulder, and the red cape tied up so that it does not hang in the pot.
+def draw_course(p, **kw): import tablewear; return rig.render(p | dict(vest=True, parcelled=True, band=True, slated=True, feathered=True, cook=True) | kw, BUILD, SEWN | tablewear.TOWEL, dress)
 # Behind the stove: a vest made of a thimble, with room for one Small.
 THIMBLE = SEWN | {'thimble': (R('343c58', '5c6884', '8c98b4', 'bcc8dc', 'f4f8ff'), .9, .02), 'thimrim': (R('5c3414', '9c6420', 'dca038', 'fcd870', 'fffad0'), 1.1, .03)}
 def draw_thimble(p, rider=None, **kw): import riders; return rig.render(p | dict(vest=True, parcelled=True, band=True, slated=True, feathered=True, thimble=True, rider=rider or p.get('rider')) | kw, BUILD, THIMBLE | riders.MATS, dress)

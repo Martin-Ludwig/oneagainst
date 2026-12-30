@@ -1,11 +1,15 @@
 """Concept drawings of the acts 34 to 41 (SPOILER for Martin): python3 art/concept/golden.py <folder> <act or picture ...>"""
-import os, quiet
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import acts
+acts.order = lambda path, order=acts.order: (False, *order(path)[1:])      # also what the story does not list yet
+import quiet
 from quiet import *
 from passage import riva as riva_, tau as tau_
 
 CALM = dict(sheathed=True, bare=True)
 tau, riva = functools.partial(tau_, look='bigbow'), functools.partial(riva_, look='sash')
-OWN = {"34": "skillicons_bill", "35": "skillicons_piggy", "36": "skillicons_ball", "37": "skillicons_jail", "38": "skillicons_beak", "40": "skillicons_cabinet", "41": "skillicons_sale", "42": "skillicons_spoon", "43": "skillicons_sink", "44": "skillicons_rusk", "45": "skillicons_title", "46": "skillicons_sock", "47": "skillicons_crank", "48": "skillicons_broom", "49": "skillicons_sunrise", "50": "skillicons_minute", "51": "skillicons_scarf", "52": "skillicons_plank", "53": "skillicons_shoes", "54": "skillicons_jar", "55": "skillicons_knock", "56": "skillicons_cherry", "57": "skillicons_twelve"}
+OWN = {"34": "skillicons_bill", "35": "skillicons_piggy", "36": "skillicons_ball", "37": "skillicons_jail", "38": "skillicons_beak", "40": "skillicons_cabinet", "41": "skillicons_sale", "42": "skillicons_spoon", "43": "skillicons_sink", "44": "skillicons_rusk", "45": "skillicons_title", "46": "skillicons_sock", "47": "skillicons_crank", "48": "skillicons_broom", "49": "skillicons_sunrise", "50": "skillicons_minute", "51": "skillicons_scarf", "52": "skillicons_plank", "53": "skillicons_shoes", "54": "skillicons_jar", "55": "skillicons_knock", "56": "skillicons_cherry", "57": "skillicons_twelve", "58": "skillicons_course"}
 def sets(act, which, name, names): SKILLS.extend((i, 0, t) if len(q) == 0 else (i, q[0], t) for i, t, *q in names); K = __import__(OWN[act]); sugar.round_icons(K.OWN, [(i, n, t) for i, n, t in SKILLS if i.split('_')[0] in which], f'{OUT}/{name}.png')
 
 
@@ -345,8 +349,19 @@ def small57(): small([('lastminute', 'Eleven Fifty-Nine'), ('timepile', 'The Pil
 def icons57(): SKILLS.clear(); sets('57', ('lastminute', 'timepile'), 'skills', [('lastminute_hands', 'Two Hands'), ('lastminute_five', 'Five Minutes'), ('lastminute_alarm', 'Morning Alarm'), ('lastminute_twelve', 'Twelve Strokes'), ('lastminute_gown', 'Dressing Gown'), ('timepile_umbrella', 'Found Umbrella'), ('timepile_snow', 'Sudden Snow'), ('timepile_luggage', 'Lost Luggage'), ('timepile_egg', 'Egg on Toast'), ('timepile_queue', 'Short Line')])
 def map57(): map42('littledoor', (4,), ('littledoor_4',), 'act_twelve')
 
+def both58(pose='idle', i=0): import hero, partner; H, P = hero.frames(), partner.frames(); return dict(him=(hero.draw_course(H[pose][i])[0], hero.OX, hero.H - hero.OY), her=(partner.draw_course(P[pose][i])[0], partner.OX, partner.H - partner.OY))
+def look58(): L = (('idle', 0), ('slash', 1), ('final', 2), ('rest', 1), ('down', -1)); line_up(f'{OUT}/neuer-look.png', [[('Tau' if a == 'idle' else a, both58(a, i)['him']) for a, i in L], [('Riva' if a == 'idle' else a, both58(a, i)['her']) for a, i in L]], k=3)
+def foes58(): rows42((('Runner-Up Radish', 'radish'), ('Price Sticker', 'pricesticker'), ('Stall Awning', 'stallawning'), ('Glass Bell', 'glassbell'), ('Prize Pea', 'prizepea')))
+def bosses58(): boss('Old Onion', 'oldonion', [('five coats', 'c4_idle', 0), ('three', 'c2_idle', 0), ('none', 'c0_idle', 0), ('sheds', 'sheds_2', 1), ('bows', 'bows', 0)]); boss('The Crust', 'thecrust', [('cold', 'cold_idle', 0), ('golden', 'gold_idle', 0), ('poses', 'poses', 0)]); boss('Miss Thyme', 'missthyme', [('reads', 'reads', 0), ('crosses out', 'crosses', 1), ('turns it up', 'turns', 1), ('stands still', 'stops', 0), ('no list', 'n_idle', 0), ('folds it', 'folds', 0)]); bits('coursebits', [[('step 1', 'stove', 'idle', 0), ('2', 'stove', 'n2', 0), ('3', 'stove', 'n3', 0), ('4', 'stove', 'n4', 0), ('boils over', 'stove', 'over', 1), ('her list', 'threelines', 'idle', 0)], [('blow', 'listrow', 'idle', 0), ('big', 'listrow', 'big', 0), ('rest', 'listrow', 'rest', 0), ('done', 'listrow', 'idle_x', 0), ('done', 'listrow', 'big_x', 0), ('done', 'listrow', 'rest_x', 0)], [('under glass', 'bellseat', 'idle', 0), ('a word missing', 'thebest', 'idle', 0), ('afterwards', 'thebest', 'after', 0), ('empty', 'emptycushion', 'idle', 0), ('asleep', 'emptycushion', 'after', 0)]], 'kleinteile')
+def dishes58(): D = ('idle', 'radish', 'pea', 'crust', 'noodles', 'toast', 'lemon', 'stew', 'pudding', 'chew', 'cherry', 'salad', 'pickle', 'pocket'); bits('coursebits', [[('nothing' if k == 'idle' else k, 'dish', k, 0) for k in D[:7]], [(k, 'dish', k, 0) for k in D[7:]], [('sweet', 'taste', 'idle', 0)] + [(k, 'taste', k, 0) for k in ('salty', 'bitter', 'hot', 'sour')]], 'gericht-des-tages')
+def places58(): q = both58(); F = fight29; sheet_of([F('tasteless', of('radish'), **q), F('tasteless', of('oldonion'), **q), F('larder', of('glassbell'), **q), F('larder', of('thecrust'), **q), F('somebodytoeatit', of('missthyme'), **q)], 'orte')
+def small58(): small([('tasteless', 'Old Onion'), ('larder', 'The Crust')], [('thulite', 'Thulite'), ('taaffeite', 'Taaffeite')], [], 'kleines')
+def icons58(): SKILLS.clear(); sets('58', ('tasteless', 'larder'), 'skills', [('tasteless_apple', 'Honest Apple 1', 0), ('tasteless_radish', 'Second Prize'), ('tasteless_price', 'Marked Down'), ('tasteless_awning', 'Dry Spot'), ('tasteless_coats', 'Five Coats'), ('larder_cushion', 'Prize Cushion'), ('larder_cover', 'Glass Cover'), ('larder_minute', 'Golden Minute'), ('larder_list', 'One Line Less'), ('larder_jar', 'Rolling Jar')])
+def map58(): map42('sevencourses', (0, 1), ('sevencourses', 'sevencourses_1'), 'act_course')
 
-ACTS = {'57': [foes57, bosses57, places57, small57, icons57, map57],
+
+ACTS = {'58': [look58, foes58, bosses58, dishes58, places58, small58, icons58, map58],
+        '57': [foes57, bosses57, places57, small57, icons57, map57],
         '56': [foes56, bosses56, places56, small56, icons56, map56],
         '55': [foes55, bosses55, places55, small55, icons55, map55],
         '54': [foes54, bosses54, places54, small54, icons54, map54],
