@@ -14,6 +14,7 @@ type Jump struct {
 	BackHero int           // HP of the heroes if it jumped now, where the thin line is
 	BackFoe  int           // the same for the foe
 	Ago      time.Duration // since the last jump of this fight, an hour if there was none
+	Alone    bool          // only the foe jumps back
 
 	now    time.Duration // in this fight
 	past   []hpThen
@@ -91,7 +92,8 @@ func (j *Jump) back(d time.Duration) hpThen {
 func (j *Jump) show(b *Bout) {
 	j.Hand = float64(j.Clock) / float64(j.every(b))
 	j.BackHero, j.BackFoe = b.Heroes.HP, min(j.back(jumpFoe).foe, b.Foe.MaxHP)
-	if boss := j.boss(b); boss == nil || !boss.keepsHeroes() {
+	boss := j.boss(b)
+	if j.Alone = boss != nil && boss.keepsHeroes(); !j.Alone {
 		j.BackHero = max(j.BackHero, min(j.back(jumpHeroes).hero, b.Heroes.MaxHP))
 	}
 }

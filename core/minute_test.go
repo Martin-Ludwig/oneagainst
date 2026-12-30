@@ -164,7 +164,7 @@ func TestTheMillstoneTurnsIntoTheWall(t *testing.T) {
 		t.Fatalf("%d notches, %v at the wall", s.Notches, s.Stopped)
 	}
 	r.Enemy.Peaceful = false
-	if letPass(r, wallStops-2*frame); r.Enemy.Bar.Move != nil {
+	if letPass(r, WallStops-2*frame); r.Enemy.Bar.Move != nil {
 		t.Error("it moves at the wall")
 	}
 	if letPass(r, 2*time.Second); s.Stopped != 0 {
@@ -215,7 +215,7 @@ func TestThePrompterHoldsUpCards(t *testing.T) {
 	if r.Enemy.feel(&r.Hero); p.Sharp {
 		t.Error("the move after it is sharp too")
 	}
-	if letPass(r, pageStays); p.Lost != 0 || r.Hero.edge(foeForce, heroForce) != 0 {
+	if letPass(r, PageStays); p.Lost != 0 || r.Hero.edge(foeForce, heroForce) != 0 {
 		t.Error("the page stays lost")
 	}
 	r.Enemy.HP = r.Enemy.MaxHP / 2
@@ -270,7 +270,7 @@ func TestAuntieForgets(t *testing.T) {
 	if a.Greets == 0 || r.Enemy.edge(foeSpeed, heroSpeed) != 0 || r.Hero.edge(foeForce, heroForce) != greetsTaken {
 		t.Errorf("%+v", a)
 	}
-	if letPass(r, greetsFor); a.Greets != 0 {
+	if letPass(r, GreetsFor); a.Greets != 0 {
 		t.Error("she greets for ever")
 	}
 	r.Enemy.HP, r.Hero.HP = r.Enemy.MaxHP/4, 50

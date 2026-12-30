@@ -30,8 +30,8 @@ var overtimeSkills = []*Skill{
 
 // Those who were here before as well, each as strong as it fits the place.
 var (
-	shiftsOffcut   = kindOf("slag", "offcut").strong(11)
-	shiftsSlagback = kindOf("fire", "slagback").strong(11)
+	shiftsOffcut   = kindOf("slag", "offcut").strong(12)
+	shiftsSlagback = kindOf("fire", "slagback").strong(12)
 )
 
 var scarfAreas = []Area{
@@ -47,7 +47,7 @@ var scarfAreas = []Area{
 			"Riva: Then we'll have to get that whistle out of her.",
 		}, Challenges: []Challenge{
 			{bossKey, beatNamed("Overtime")},
-			{"whistle", counted(whistleKey, 1, "Make Overtime blow her whistle")},
+			{"whistle", counted(whistleKey, 5, "Make Overtime blow her whistle 5 times")},
 			{"drifted", onlyRoad("Always take the way past the furnace")},
 			{"perfects", perfectsInARow(5)},
 			{"noheal", hard(winWithHeals(3))},
@@ -191,7 +191,7 @@ var scarfAct = Act{
 	Rare:   []string{"shifts_whistle"},
 	Nights: scarfNights,
 	Bosses: map[string]Master{
-		"shifts": {Moves: overtimeSkills},
+		"shifts": {Moves: overtimeSkills, Trick: newOvertime},
 	},
 	Finds:    scarfFinds,
 	Visits:   scarfVisits,
