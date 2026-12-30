@@ -57,18 +57,25 @@ def told_one_missing():
     s.a[seg(X, Y, (640, 352), (622, 336)) < 13] = hx('5c8c78'); s.a[seg(X, Y, (600, 290), (600, 286)) < 3] = hx('fce4c8'); return end_page(f32(s))
 
 
-def big_baron(k=4, pose='call', i=None): im = baron(pose); return drawn_(im, 3)
+def big_baron(pose='call', k=4):
+    """He, three times as large as the others. The pencil goes over him after he has grown, and he has brighter feathers than in truth."""
+    im, ox, oy = baron(pose); a = np.array(im).astype(np.float32); on = a[..., 3] > 0; lum = a[..., :3].mean(-1); q = on & (lum > 30) & (lum < 150); a[q, :3] = np.clip(a[q, :3] * .8 + np.array([52, 50, 74]), 0, 255); im = a.astype(np.uint8).repeat(k, 0).repeat(k, 1); return drawn_((im, ox * k, oy * k), 3)
+
+
+def wing(s, p, q, w=22):
+    """A wing that holds on to something."""
+    X, Y = XY(); p, q = np.array(p, float), np.array(q, float); d = q - p; t = np.clip(((X - p[0]) * d[0] + (Y - p[1]) * d[1]) / (d @ d), 0, 1); e = np.hypot(X - p[0] - t * d[0], Y - p[1] - t * d[1]) - w * (.62 + .5 * np.sin(np.pi * np.clip(t * .8 + .1, 0, 1))); s.a[e < 2] = hx('3c4c80'); s.a[e < -1] = hx('8c88e0'); hatch_(s, e < -1, '6460b8', 7, .7)
 
 
 def told_everybody_claps():
     """And then they simply walk out, and everybody claps."""
-    s = told('bare'); im = big_baron(); pic(s, im, 318, 350, 4); pic(s, tau_t('rest', 1), 128, 346, 2); pic(s, riva_t('rest', 1), 62, 344, 2); a = drawn_(foe(applause, 'ovation', 0), 2); [pic(s, a, x, y, 1, fl) for x, y, fl in ((520, 330, False), (580, 268, True), (500, 210, False), (118, 200, True), (588, 160, False))]; return done(f32(s))
+    s = told('bare'); im = big_baron(); pic(s, im, 318, 350, 1); pic(s, tau_t('rest', 1), 128, 346, 2); pic(s, riva_t('rest', 1), 62, 344, 2); a = drawn_(foe(applause, 'ovation', 0), 2); [pic(s, a, x, y, 1, fl) for x, y, fl in ((520, 330, False), (580, 268, True), (500, 210, False), (118, 200, True), (588, 160, False))]; return done(f32(s))
 
 
 def told_ship_and_cake():
     """The ship under one arm, a cake under the other. There was no reason for a cake."""
-    s = told('bare'); ship = drawn_(tie_small(1.0, 6), 4); pic(s, ship, 214, 300, 1); pic(s, big_baron(pose='idle'), 318, 352, 4); im = drawn_(prop(ST.cake), 5); pic(s, im, 428, 262, 2); X, Y = XY()
-    for q in ((362, 236), (464, 266)), ((276, 236), (178, 268)): s.a[seg(X, Y, *q) < 11] = hx('3c4c80'); s.a[seg(X, Y, *q) < 8.4] = hx('9068b8')
+    s = told('bare'); ship = drawn_(tie_small(1.0, 6), 4); pic(s, ship, 176, 296, 1); pic(s, big_baron('idle'), 326, 352, 1); im = drawn_(prop(ST.cake), 5); pic(s, im, 486, 266, 2); X, Y = XY()
+    wing(s, (398, 196), (462, 268)); wing(s, (262, 200), (190, 286))
     f32(s); [pen_(s, [(320 + 176 * np.cos(t), 190 - 130 * np.sin(t)), (320 + 214 * np.cos(t), 190 - 160 * np.sin(t))], 2.6, 'e0a030') for t in np.linspace(.3, 2.84, 9)]; return done(f32(s))
 
 
