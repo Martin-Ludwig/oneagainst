@@ -80,6 +80,11 @@ type Detour struct {
 	When   func(p *Profile) bool
 }
 
+// scene is the detour alone, only to look at it.
+func (d *Detour) scene(s *Sequel) Scene {
+	return Scene{Key: s.Home.Key + "_detour", Slides: d.Slides}
+}
+
 // end is the scene with which the act ends.
 func (s *Sequel) end(p *Profile) Scene {
 	home := s.Home

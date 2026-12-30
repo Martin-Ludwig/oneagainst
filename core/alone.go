@@ -39,8 +39,8 @@ func (g *Goose) Pass(b *Bout) (idle bool) {
 	if g.Pots++; g.Pots < potsMost {
 		return sitting
 	}
-	g.Pots, g.Sits = 0, Pause(potsHold)
-	b.Halt(potsHold)
+	g.Pots, g.Sits = 0, Pause(PotsHold)
+	b.Halt(PotsHold)
 	return true
 }
 
@@ -63,7 +63,7 @@ type Recital struct {
 func newRecital() Trick { return &Recital{} }
 
 func (p *Recital) Pass(b *Bout) bool {
-	if p.Heard += b.Dt; p.Heard >= listensAfter {
+	if p.Heard += b.Dt; p.Heard >= ListensAfter {
 		b.Say(textDoNotClap)
 	}
 	return false

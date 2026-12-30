@@ -11,10 +11,10 @@ const (
 	pokesEvery = 6 * time.Second // the Goose is worried
 	pokesHeal  = 6
 	potsMost   = 3
-	potsHold   = 1500 * time.Millisecond
+	PotsHold   = 1500 * time.Millisecond
 
 	quillHurts   = 3 // HP for every pressed skill on Philippa, never the last one
-	listensAfter = 3 * time.Second
+	ListensAfter = 3 * time.Second
 
 	peaceKey    = "left_in_peace"
 	potsKey     = "casseroles_pushed"

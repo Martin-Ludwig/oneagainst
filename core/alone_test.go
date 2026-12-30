@@ -52,10 +52,10 @@ func TestTheThirdCasseroleSitsThemDown(t *testing.T) {
 	}
 	r.Enemy.Peaceful = false
 	r.Enemy.Bar.start(r.Enemy.Chains[0].Next(), time.Second)
-	if letPass(r, potsHold/2); r.Enemy.Bar.Charged != 0 {
+	if letPass(r, PotsHold/2); r.Enemy.Bar.Charged != 0 {
 		t.Errorf("her bar goes on to %v", r.Enemy.Bar.Charged)
 	}
-	if letPass(r, potsHold/2); g.Sits != 0 || r.Hero.Halt != 0 {
+	if letPass(r, PotsHold/2); g.Sits != 0 || r.Hero.Halt != 0 {
 		t.Error("they stay down")
 	}
 }
@@ -73,7 +73,7 @@ func TestTheGooseAsksAtHalf(t *testing.T) {
 
 func TestPhilippaAsksNotToClap(t *testing.T) {
 	r, _ := visit[*Recital](t, newRecital)
-	if letPass(r, listensAfter-100*time.Millisecond); slices.Contains(r.Enemy.said, textDoNotClap) {
+	if letPass(r, ListensAfter-100*time.Millisecond); slices.Contains(r.Enemy.said, textDoNotClap) {
 		t.Error("she speaks too early")
 	}
 	if letPass(r, 200*time.Millisecond); !slices.Contains(r.Enemy.said, textDoNotClap) {

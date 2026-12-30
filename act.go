@@ -83,6 +83,9 @@ func signsOf(r *core.Run) []display {
 			}
 		}
 	}
+	if s, ok := peaceSign(r); ok {
+		all = append(all, s)
+	}
 	return all
 }
 
