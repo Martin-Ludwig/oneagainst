@@ -291,6 +291,9 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 			f.blows = append(f.blows, blow)
 		}
 		d.Costly += one(m.Energy < 0)
+		if len(f.Tricks) == 0 && m.Energy < 0 && hit && l.Damage > 0 {
+			d.count(costlyKey)
+		}
 		if aims {
 			if chosen {
 				f.touched(m, foe)

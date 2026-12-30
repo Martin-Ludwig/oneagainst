@@ -17,12 +17,32 @@ def BOSSES():
 
 def FIGURES():
     import titlesash as t
-    return [('title_sash', t.frames(), t.draw, t.OX, t.OY, t.H)]
+    return [('title_sash', t.frames(), sash, t.OX, t.OY, t.H)]
+
+
+def sash(p):
+    """A sash has no light of its own and no hands."""
+    import titlesash
+    a = titlesash.draw(p)[0]
+    return a, np.zeros_like(a), dict(hilt=(0, 0), tip=(0, 0), off=(0, 0))
 
 
 def ICONS():
     import skillicons_title
+    skillicons_title.PAINT = skillicons_title.OWN
     return [skillicons_title]
+
+
+def STILLS():
+    import story_title
+    story_title.ALL = tuple(story_title.SCENES)
+    return [story_title]
+
+
+def LATER():
+    """Step 4 of the map: the sewing basket, the only bright house. Once the act has ended, it is dark."""
+    import map_stove as m
+    return dict(stove_4=('stove', lambda open_way: m.paint(open_way, 4)), stove_4_dark=('stove', lambda open_way: m.paint(open_way, 4, bright=False)))
 
 
 def LIDS():
