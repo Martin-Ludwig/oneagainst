@@ -122,6 +122,11 @@ func (h *hud) planet(t rl.Texture2D, painted bool, p *core.Profile, c *core.Char
 			f = chartPlanets[w.ID+"_1"]
 		}
 	}
+	for _, s := range planetSteps {
+		if planet.Key == s.world && p.Passed(s.after) {
+			f = chartPlanets[s.picture]
+		}
+	}
 	if !known || !ok {
 		sky(t, chartVeils[planet.Veil], x, y, false, rl.White)
 		return

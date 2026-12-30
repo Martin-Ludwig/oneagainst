@@ -51,6 +51,7 @@ func TestTheSmallDoorLocksThemIn(t *testing.T) {
 
 func TestTheFallenBoxIsShopAndSmithy(t *testing.T) {
 	g := lockedIn(t)
+	g.showMap("") // the first look at a map goes where the story goes on
 	g.showMap("boxshop")
 	m := g.Screen.(*Map)
 	m.do(m.Buttons[m.Action()])

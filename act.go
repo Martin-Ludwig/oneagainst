@@ -20,6 +20,7 @@ type actLook struct {
 	figures map[string][]string                      // more figures of a boss: other forms, or what belongs to it
 	onMap   map[string]func(h *hud, p *core.Profile) // what else changes on the map of a world
 	steps   []mapStep                                // for a world on whose map several acts leave something
+	planets []mapStep                                // the same for a planet on the star chart, world is its key
 	icons   map[string]string                        // moves of bosses that look like a skill
 	hangs   map[string]rl.Vector2                    // souvenirs on the wall of the galley, see souvenirsAt
 }
@@ -30,6 +31,9 @@ type mapStep struct{ world, after, picture string }
 
 // mapSteps are brought into the order of the acts by join, whatever the files are called.
 var mapSteps = []mapStep{{queue, "pass", "map_smooth_1"}}
+
+// planetSteps are what a planet on the star chart looks like after a scene or an area.
+var planetSteps []mapStep
 
 // overWorlds are the worlds whose map changes once at the end.
 var overWorlds = []string{waitingRoom, blotted, silent}
@@ -44,6 +48,7 @@ func (a actLook) join() {
 	}
 	mapSteps = append(mapSteps, a.steps...)
 	slices.SortStableFunc(mapSteps, func(a, b mapStep) int { return core.ActOf(a.after) - core.ActOf(b.after) })
+	planetSteps = append(planetSteps, a.planets...)
 	maps.Copy(sceneries, a.places)
 	maps.Copy(onMaps, a.onMap)
 	maps.Copy(looks, a.looks)

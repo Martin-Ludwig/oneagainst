@@ -15,13 +15,22 @@ def BOSSES():
     return [thebroom]
 
 
+def shadow(p):
+    """A shadow has no light and no points to hold, build.py wants both."""
+    import broomshadow
+    a = broomshadow.draw(p)[0]
+    return a, np.zeros_like(a), dict(hilt=(0, 0), tip=(0, 0), off=(0, 0))
+
+
 def FIGURES():
     import broomshadow
-    return [('broom_shadow', broomshadow.frames(), broomshadow.draw, broomshadow.OX, broomshadow.OY, broomshadow.H)]
+
+    return [('broom_shadow', broomshadow.frames(), shadow, broomshadow.OX, broomshadow.OY, broomshadow.H)]
 
 
 def ICONS():
     import skillicons_broom
+    skillicons_broom.PAINT = skillicons_broom.OWN
     return [skillicons_broom]
 
 
@@ -45,3 +54,21 @@ def GEMS():
 
 
 SHINE = {'goshenite': .9}
+
+
+def STILLS():
+    import story_broom
+    story_broom.ALL = tuple(story_broom.SCENES)
+    return [story_broom]
+
+
+def LATER():
+    """Step 2 of the map of the small sky: the bare floor under the broom."""
+    import map_oldsun as m
+    return dict(oldsun_2=('oldsun', lambda open_way: m.paint(open_way, 2)))
+
+
+def PLANETS():
+    """The same small sky, as far as the map has come."""
+    import act_crank
+    return dict(oldsun_2=lambda: act_crank.ball(2))
