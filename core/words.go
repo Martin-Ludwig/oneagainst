@@ -52,7 +52,7 @@ func wordsKey(a Area) string { return "words/" + a.ID }
 
 // speak starts the words of the boss if they are new to the player.
 func (r *Run) speak() {
-	if r.Enemy.Boss && !slices.Contains(r.game.Profile.Seen, wordsKey(r.Area)) {
+	if r.Enemy.Boss && !r.Behind && !slices.Contains(r.game.Profile.Seen, wordsKey(r.Area)) {
 		r.Words = Words{Lines: r.Area.Words, key: wordsKey(r.Area)}
 	}
 	if r.hails() {

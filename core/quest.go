@@ -278,7 +278,12 @@ func (p *Profile) Rewards(w *World, s *Spot) bool {
 }
 
 // asks reports whether a quest can be done now.
-func (p *Profile) asks(q *Quest) bool { return q.Area == "" || p.MayEnter(areaByID(q.Area)) }
+func (p *Profile) asks(q *Quest) bool {
+	if q.What == backDoors && !p.has(behindKey) { // there are none yet
+		return false
+	}
+	return q.Area == "" || p.MayEnter(areaByID(q.Area))
+}
 
 // tell is the next part of a tale, nil if there is none now. The tale that was told
 // least goes on first, so that everybody gets a word in, but before that come those that
@@ -322,7 +327,7 @@ func (p *Profile) advance(area string, d deed) []*Quest {
 	for i := range Worlds {
 		for _, e := range p.wishes(&Worlds[i]) {
 			q := e.Quest()
-			if e.Done() || q.Area != area {
+			if e.Done() || q.Area != area && q.What != backDoors {
 				continue
 			}
 			p.Host[q.Key] = min(e.Have+q.count(d), q.Need)

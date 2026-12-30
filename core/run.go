@@ -21,7 +21,8 @@ type Run struct {
 	Night   *Night // what is going on there, nil on a plain trip
 	Hero    Fighter
 	Enemy   Enemy
-	Stage   int // 1 to Area.Stages
+	Stage   int  // 1 to Area.Stages
+	Behind  bool // it came in through the back door, see Depth
 	Level   int
 	Outcome Outcome
 	Paused  bool   // time stands still until the player goes on
@@ -205,7 +206,7 @@ func (r *Run) nextStage() {
 		id, r.Enemy = r.venture.foe(r)
 	} else {
 		k := r.opponent()
-		id, r.Enemy = k.ID, newEnemy(k, r.Stage, r.Stage == r.Area.Stages)
+		id, r.Enemy = k.ID, newEnemy(k, r.Depth(), r.Depth() == r.Area.Stages)
 	}
 	if r.game.Profile.addFoe(id) {
 		r.game.save()
@@ -670,7 +671,12 @@ func (r *Run) cleared() {
 
 	share := r.Hero.HP * 100 / r.Hero.MaxHP
 	r.health += share
-	r.xp += share
+	if r.xp += share; r.Behind {
+		r.xp = 0
+		if !r.Guard && r.Stage < r.Area.Stages {
+			r.levelDown()
+		}
+	}
 	for r.xp >= runXPPerLevel {
 		r.xp -= runXPPerLevel
 		r.levelUp()
@@ -705,6 +711,9 @@ func (r *Run) cleared() {
 	}
 	r.gold += r.Area.Gold * r.bossPays()
 	points := r.Level - 1
+	if r.Behind { // as many as from the front
+		points = r.Area.Stages - 1
+	}
 	xp := r.health / max(r.Area.Stages, fullRun)
 	p := &r.game.Profile
 	if !p.beaten(r.Area.ID) && p.waitsAfter(r.Area) {
@@ -728,6 +737,9 @@ func (r *Run) cleared() {
 	p.addXP(xp)
 	r.RankUp = p.risen(rank)
 	r.Outcome = Won
+	if r.Behind {
+		r.through()
+	}
 	r.Gold, r.XP = r.gold, xp
 }
 

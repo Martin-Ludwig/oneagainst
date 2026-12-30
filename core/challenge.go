@@ -618,6 +618,9 @@ func (r *Run) watch(cleared bool) {
 
 // challenged writes down the challenges that were done just now, and pays for them.
 func (r *Run) challenged() (fresh bool) {
+	if r.Behind {
+		return false
+	}
 	p := &r.game.Profile
 	for _, c := range r.Area.Challenges {
 		if p.Done(r.Area, c) || !c.Goal.reached(r) {

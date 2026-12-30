@@ -90,5 +90,5 @@ func (p *Profile) afterwards() []Scene {
 	if p.saw(augustArrival) {
 		scenes = append(scenes, boardParcel)
 	}
-	return append(scenes, p.runVisits()...)
+	return append(append(scenes, p.runVisits()...), p.uncovered()...)
 }

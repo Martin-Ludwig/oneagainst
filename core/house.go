@@ -136,10 +136,10 @@ func (e *Enemy) sway(dt time.Duration, hero *Fighter) bool {
 // Floor is the storey of a house that a fight takes place on, 0 where there is none. The
 // house itself is fought in front of its door.
 func (r *Run) Floor() int {
-	if !r.Area.Crooked || r.Stage >= r.Area.Stages {
+	if !r.Area.Crooked || r.Depth() >= r.Area.Stages {
 		return 0
 	}
-	return (r.Stage + 1) / 2
+	return (r.Depth() + 1) / 2
 }
 
 // slant lets a new enemy stand on the floor of its storey.
@@ -148,8 +148,8 @@ func (r *Run) slant() {
 		return
 	}
 	r.Enemy.House = &House{}
-	if r.Stage >= crookedFrom {
-		r.Enemy.House.Lean = Backward - Lean(r.Stage%2)
+	if r.Depth() >= crookedFrom {
+		r.Enemy.House.Lean = Backward - Lean(r.Depth()%2)
 	}
 }
 
@@ -163,7 +163,7 @@ func (r *Run) explain() {
 		stage     int
 		key, line string
 	}{{1, entryKey, textFloorsLean}, {landingAt, banisterKey, textBanister}, {crookedFrom, floorsKey, textWhichWay}} {
-		if r.Stage == l.stage && !p.has(l.key) {
+		if r.Depth() == l.stage && !p.has(l.key) {
 			p.Seen = append(p.Seen, l.key)
 			r.say(l.line)
 		}

@@ -67,7 +67,7 @@ func hemForm(e *core.Enemy) string {
 // flows keeps what the pull does to the picture.
 func (s *scene) flows(r *core.Run) {
 	s.pull = r.Pull
-	s.late = r.Area.Midway.After > 0 && r.Stage > r.Area.Midway.After
+	s.late = r.Area.Midway.After > 0 && r.Depth() > r.Area.Midway.After
 	s.shed(r.Enemy.Hem)
 	if r.Area.Midway.After == r.Stage { // the pictures of the scene are there when it begins
 		for _, slide := range r.Area.Midway.Scene.Slides {

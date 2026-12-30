@@ -27,6 +27,7 @@ type bot struct {
 	beaten  []Area            // the bosses it has beaten, nil for those of all areas before
 	knows   bool              // how the finale in the opera ends
 	drifts  bool              // takes the drifted roads
+	behind  bool              // comes in through the back door
 
 	level   string        // the difficulty, Easy if empty
 	parries int           // percent of the heavy moves that it tries to parry
@@ -358,7 +359,11 @@ func (b *bot) run(a Area, l Loadout, seed uint64, each ...func(r *Run)) *Run {
 	}
 	g.Profile.Mould, g.Profile.Upgrades = b.mould, b.better
 	g.Profile.Nights = map[string]int{a.ID: int(seed)} // whoever comes back sees all of them
-	g.startRun(a)
+	if b.behind {
+		g.startBehind(a)
+	} else {
+		g.startRun(a)
+	}
 	r := g.Screen.(*Run)
 	b = b.fresh(seed)
 	for range 60 * 1200 {

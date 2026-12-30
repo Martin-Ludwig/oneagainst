@@ -29,7 +29,7 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 		view.freed = g.Profile.Passed(later)
 	}
 	view.form, view.pose = formOf(r), poseOf(r)
-	view.boss, view.fight = r.Enemy.Boss, r.Stage
+	view.boss, view.fight = r.Enemy.Boss, r.Depth()
 	view.nodder, view.voting = r.Enemy.Nodder, r.Enemy.Voting()
 	view.flows(r)
 	view.soured(r.Enemy.Temper)
@@ -50,7 +50,7 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	view.follow(hero, foe, r.Stage*10+r.Turn) // every enemy steps up anew
 	progress := float32(1)                    // the boss comes at dusk
 	if r.Area.Stages > 1 {
-		progress = float32(r.Stage-1) / float32(r.Area.Stages-1)
+		progress = float32(r.Depth()-1) / float32(r.Area.Stages-1)
 	}
 	if s := view.siege; s != nil { // night falls until the boss comes
 		progress = 1 - float32(s.Left())/float32(core.RaidLasts)
@@ -69,7 +69,7 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	h.dress = ""
 	view.far, view.keeps, view.bare, view.clothes = "", [2]string{}, false, [2]string{}
 	view.away, view.firm, view.down = false, false, ""
-	h.dark, h.push = false, 0
+	h.dark, h.push, h.clocked = false, 0, false
 	view.unsaid = r.Hush() >= core.NoHealth
 	if r.ShipDone() {
 		view.far = strconv.Itoa(core.PartsOfShip)
@@ -183,7 +183,7 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 				h.text(fmt.Sprintf(core.TextFloor, n), 200, 21, 2, 1, with(ivory, show)) // before the way to the boss
 			}
 			if r.Area.Counts && !r.Passes() {
-				h.text(core.PlaceInLine(stages-stage+1), 200, 21, 2, 1, with(ivory, show))
+				h.text(core.PlaceInLine(stages-r.Depth()+1), 200, 21, 2, 1, with(ivory, show))
 			}
 			if r.Time > 0 { // for the challenges against the clock
 				h.text(core.Clock(r.Time), 578, 18, 3, 1, with(ivory, show))
@@ -736,6 +736,9 @@ func (h *hud) turn(d dial, f *core.Fighter) {
 // counter counts moves in a row, next to the gate. It falls when they end.
 func (h *hud) counter(d dial, f *core.Fighter) {
 	x, foot := d.x-0.78*d.r, d.y-0.75*d.r
+	if h.clocked && foot < 130 { // a clock hangs there
+		x, foot = d.x-d.r-14, d.y-0.1*d.r
+	}
 	if n := f.Bar.Counter; n > 1 {
 		z, c, up := float32(4), ivory, float32(0)
 		if n >= 10 {

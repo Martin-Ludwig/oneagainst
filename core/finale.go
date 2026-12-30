@@ -86,9 +86,9 @@ func (r *Run) opponent() EnemyKind {
 		return r.Road.Foe
 	}
 	switch n := r.Night; {
-	case r.Stage == r.Area.Stages:
+	case r.Depth() == r.Area.Stages:
 	case r.Area.InOrder:
-		return r.Area.Enemies[r.Stage-1]
+		return r.Area.Enemies[r.Depth()-1]
 	case r.hails():
 		who, _, _ := strings.Cut(r.Area.Hails[0], ": ")
 		return r.Area.Enemies[slices.IndexFunc(r.Area.Enemies, func(k EnemyKind) bool { return k.Name == who })]
@@ -98,7 +98,7 @@ func (r *Run) opponent() EnemyKind {
 	default:
 		return r.another(n.Foes)
 	}
-	if r.Stage < r.Area.Stages {
+	if r.Depth() < r.Area.Stages {
 		return r.another(r.Area.Foes())
 	}
 	return r.Area.Boss

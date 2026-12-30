@@ -67,7 +67,7 @@ func (h *hud) briefing(g *core.Game, m *core.Menu, view *scene) {
 		h.text(text, 612, 74, 2, 1, ivory)
 	}
 	step := float32(47)
-	if core.WorldOf(a).Helped && !a.Rescue { // below them is who stands at the ring
+	if core.WorldOf(a).Helped && !a.Rescue || m.Behind > 0 { // below them is who stands at the ring, or the back door
 		step = 39
 	}
 	for i, c := range a.Challenges {
@@ -105,7 +105,12 @@ func (h *hud) briefing(g *core.Game, m *core.Menu, view *scene) {
 		}
 	}
 
-	if step < 47 && a.Scoutable() {
+	if m.Behind > 0 {
+		h.backDoor(m.Buttons[m.Behind])
+	}
+	if m.Behind > 0 && core.WorldOf(a).Helped {
+		// the door stands where the lunch tin is otherwise
+	} else if step < 47 && a.Scoutable() {
 		box(464, 294, 160, 74, with(ink, 0.78))
 		h.mark("scout", 484, 324, 2, solid, amber)
 		h.text("Lunch tin", 506, 306, 2, 0, ivory)
@@ -124,7 +129,9 @@ func (h *hud) briefing(g *core.Game, m *core.Menu, view *scene) {
 		case core.KeyY:
 			h.offer(b, core.ScoutPrice(a), false)
 		case core.KeyR:
-			h.helperRow(p, a, b)
+			if b.Area == core.HelperArea && core.WorldOf(a).Helped {
+				h.helperRow(p, a, b)
+			}
 		case core.KeyX:
 			h.offer(b, p.SuppliesPrice(a), m.Buttons[0].Disabled && !b.Disabled)
 		}
@@ -149,6 +156,22 @@ func (h *hud) briefing(g *core.Game, m *core.Menu, view *scene) {
 	}
 	h.write(word, mid-14, y+58, 2, 0.5, 0, c)
 	h.mark("pack", mid+textWidth(word, 2)/2+6, y+76, 2, solid, amber)
+}
+
+// backDoor is the second way into a finished area. It is as wide as there is room.
+func (h *hud) backDoor(b core.Button) {
+	h.plate(b.Area)
+	x, mid, c := float32(b.Area.X), float32(b.Area.Y)+float32(b.Area.H)/2, ivory
+	if b.Disabled {
+		c = locked
+	}
+	h.mark("door", x+30, mid+16, 2, solid, c)
+	if b.Area.W < 300 {
+		h.text(b.Label, x+54, mid-8, 2, 0, c)
+		return
+	}
+	h.text(b.Label, x+62, mid-27, 3, 0, c)
+	h.text(core.TextBossFirst, x+62, mid+5, 2, 0, locked)
 }
 
 // wearing is the button for the equipment, with the skills that the player takes along.

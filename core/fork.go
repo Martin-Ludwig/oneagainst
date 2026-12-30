@@ -82,7 +82,7 @@ func (r *Run) next() {
 		return
 	}
 	i := slices.Index(r.Area.Forks.Before, r.Stage+1)
-	if i < 0 || r.Passes() {
+	if i < 0 || r.Passes() || r.Behind {
 		r.nextStage()
 		return
 	}

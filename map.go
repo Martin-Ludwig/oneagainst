@@ -319,6 +319,18 @@ func (h *hud) spot(p *core.Profile, m *core.Map, i int) {
 		if a := s.Area(); a != nil && p.Wanted(a.ID) {
 			h.wanted(signX+20, signY+14)
 		}
+		if a := s.Area(); a != nil && p.BackDoor(*a) { // the second way in
+			if h.behindSign.ID == 0 { // not a still: there is only one of those at a time
+				if have("back_door") {
+					h.behindSign = loadTexture("back_door", rl.FilterPoint)
+				} else {
+					fetch([]string{"back_door"})
+				}
+			}
+			if h.behindSign.ID > 0 {
+				drawSized(h.behindSign, atlas["back_door"]["idle"][0], signX-22, signY+27, 1, 1, rl.White)
+			}
+		}
 	}
 	if s == m.Next {
 		pointer(signX, signY-30+round(4*pulse(0.8)))

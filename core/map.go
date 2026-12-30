@@ -301,6 +301,11 @@ func (g *Game) showMap(key string) {
 	m.send()
 	m.layout()
 	g.Screen = m
+	if p := &g.Profile; p.has(behindKey) && !p.has(backSeen) {
+		p.Seen = append(p.Seen, backSeen)
+		g.tell(textBackDoors)
+		g.save()
+	}
 }
 
 // onward reports whether the story goes on somewhere else in the world of an area than when
