@@ -142,8 +142,8 @@ var spoonAreas = []Area{
 			{bossKey, beatBoss("The Dockmaster")},
 			{"steps", counted(stepKey, 5, "Fight through 5 steps from above")},
 			{"drifted", onlyRoad("Always take the puddle")},
-			{"perfects", perfectsInARow(11)},
-			{"healthy", winHealthy(70)},
+			{"perfects", perfectsInARow(5)},
+			{"healthy", hard(winHealthy(80))},
 		}},
 	{Set: setByID("match"), Trick: newLamps, Opening: spoonMatchOpening, After: "sootport",
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Lit Side", "Dark Side"}, Line: "Speck: Lit side or dark side? The dark side's cheaper."},
@@ -158,8 +158,8 @@ var spoonAreas = []Area{
 			{bossKey, beatNamed("Lord Matchbox")},
 			{"lamps", counted(lampKey, 20, "Light 20 lamps")},
 			{"drifted", onlyRoad("Always take the dark side")},
-			{"perfects", perfectsInARow(9)},
-			{"noheal", winWithHeals(3)},
+			{"perfects", perfectsInARow(5)},
+			{"noheal", hard(winWithHeals(3))},
 		}},
 }
 
@@ -176,8 +176,8 @@ var spoonFinale = Area{
 	Challenges: []Challenge{
 		{bossKey, beatBoss("The Wheel")},
 		{"noheal", winWithHeals(1)},
-		{"perfects", perfectsInARow(6)},
-		{"time", winWithin(29 * time.Second)},
+		{"perfects", perfectsInARow(4)},
+		{"time", hard(winWithin(30 * time.Second))},
 	},
 }
 
@@ -246,7 +246,7 @@ var spoonSpots = []Spot{
 
 var spoonAchievements = []Achievement{
 	{Key: "foes", Name: "Low Company", Text: "Meet 250 foes behind the stove", Need: 250, count: foesBeaten},
-	{Key: "perfects", Name: "Pinpoint", Text: "Finish 500 moves perfectly behind the stove", Need: 500, count: perfectsDone},
+	{Key: "perfects", Name: "Pinpoint", Text: "Finish 300 moves perfectly behind the stove", Need: 300, count: perfectsDone},
 	{Key: "narrow", Name: "By a Crumb", Text: "Win a fight with 10 HP or less left", Need: 1, count: narrowWins},
 	{Key: "master", Name: "Good Lodger", Text: "Finish all challenges of one area", Need: 1, count: areasMastered},
 	{Key: "skills", Name: "Full Cutlery", Text: "Find every skill of this world", count: skillsFound},

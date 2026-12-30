@@ -62,6 +62,7 @@ Nur das Bauen, ohne Planung, Texte und Zeichnungen. Dollar nach der Preisliste d
 | 39 | Sonnet: Regeln (72k Token, 21 min), Bilder (105k, 19 min), Anzeige (56k, 6 min). Opus: Abnahme (129k, 14 min) | rund 60 min neben anderem | nicht gerechnet | Kämpfe von zwei Sekunden, in denen die Antworten nie zu lesen waren |
 | 40 | Sonnet: Regeln (98k Token, 12 min), Bilder (104k, 20 min), Anzeige (104k, 9 min). Opus: Haken, Balance, Abnahme (137k, 12 min) | rund 80 min neben anderem | nicht gerechnet | ein Gewicht für einen parierten Zug, ein Gesicht hinter dem Schiff |
 | 41 | Sonnet: Regeln (96k Token, 7 min), Bilder (104k, 17 min), Anzeige (142k, 8 min). Opus: Haken, Balance, Abnahme (160k, 15 min) | rund 90 min | nicht gerechnet | ein fehlendes Mitbringsel aus Akt 20, seit dem jedes spätere das falsche Bild hatte, und Glocken auf Gesichtern |
+| 42 | Sonnet: Regeln (105k Token, 4 min), Bilder (134k, 13 min), Anzeige (92k, 5 min). Opus: Haken (Pocket), Balance, Abnahme (159k, 24 min) | rund 90 min | nicht gerechnet | die Bilderliste war für einen Befehl in `web/build.sh` zu lang, Schatten auf dunklem Boden unsichtbar |
 
 ## Welches Modell für was
 
