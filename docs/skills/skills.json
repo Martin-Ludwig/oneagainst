@@ -1295,6 +1295,24 @@
    "supplies": 9,
    "newVocabulary": [],
    "why": "Nur Daten."
+  },
+  {
+   "step": 74,
+   "set": "outerdoors",
+   "rank": 0,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Nur Daten."
+  },
+  {
+   "step": 75,
+   "set": "innercell",
+   "rank": 0,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Nur Daten."
   }
  ],
  "sets": [
@@ -6952,6 +6970,136 @@
     ],
     "look": "Ein Pfau mit Bieterkarten statt Federn",
     "trick": "Er wirft doppelt hinein, dann den Hut gewinnen"
+   }
+  },
+  {
+   "id": "outerdoors",
+   "name": "Outer Doors",
+   "playstyle": "Türen: klopfen, zuschlagen, an die Kette legen.",
+   "palette": [
+    "#688058",
+    "#C89868",
+    "#E8E0C8",
+    "#2C3428"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "outerdoors_chain",
+      "nursery_marbles"
+     ],
+     "text": "Gebremst trifft die Kugel schwerer"
+    }
+   ],
+   "area": {
+    "id": "outer_doors",
+    "name": "The Outer Doors",
+    "look": "Ein riesiger Würfel aus lauter Türen auf einer Wiese."
+   },
+   "enemies": [
+    {
+     "id": "door_knob",
+     "name": "Door Knob",
+     "hp": 115,
+     "power": 11,
+     "pauseMs": 550,
+     "skills": [
+      "basic_jab",
+      "basic_heavy"
+     ],
+     "look": "Ein runder Türknauf auf Beinen, der rot wird",
+     "trick": "Großer Zug: stehlen, dann fehlt er allen Türknäufen"
+    },
+    {
+     "id": "ball_chain",
+     "name": "Ball and Chain",
+     "hp": 125,
+     "power": 11,
+     "pauseMs": 700,
+     "skills": [
+      "basic_blade",
+      "basic_heavy"
+     ],
+     "look": "Eine Eisenkugel und eine Kette, die nicht miteinander reden",
+     "trick": "Großer Zug: stehlen, dann fehlt er allen Paaren"
+    }
+   ],
+   "guests": [
+    "label",
+    "doorman"
+   ],
+   "boss": {
+    "id": "warden_wicket",
+    "name": "Warden Wicket",
+    "hp": 310,
+    "power": 24,
+    "pauseMs": 450,
+    "skills": [
+     "basic_jab",
+     "basic_heavy",
+     "basic_kick"
+    ],
+    "look": "Ein altes Gartentor mit Schirmmütze und Schlüsselbund",
+    "trick": "Seine großen Züge einsperren"
+   }
+  },
+  {
+   "id": "innercell",
+   "name": "Innermost",
+   "playstyle": "Schlösser knacken und dann mit einem Knall hinaus.",
+   "palette": [
+    "#B07848",
+    "#F0D070",
+    "#707890",
+    "#28242C"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "innercell_oil",
+      "outerdoors_chain"
+     ],
+     "text": "Gebremst trifft die Kugel schwerer"
+    }
+   ],
+   "area": {
+    "id": "innermost_cell",
+    "name": "The Innermost Cell",
+    "look": "Ein runder Raum aus Schlössern, hinten zieht es ein wenig."
+   },
+   "enemies": [
+    {
+     "id": "master_key",
+     "name": "Master Key",
+     "hp": 120,
+     "power": 11,
+     "pauseMs": 550,
+     "skills": [
+      "basic_jab",
+      "basic_heavy"
+     ],
+     "look": "Ein Schlüssel mit sehr vielen Zähnen",
+     "trick": "Großer Zug: stehlen, dann fehlt er allen Schlüsseln"
+    }
+   ],
+   "guests": [
+    "door_knob",
+    "pickpocket",
+    "rolling_ladder"
+   ],
+   "boss": {
+    "id": "tumbler",
+    "name": "Tumbler",
+    "hp": 310,
+    "power": 24,
+    "pauseMs": 450,
+    "skills": [
+     "basic_jab",
+     "basic_heavy",
+     "basic_kick"
+    ],
+    "look": "Eine Mistkäferin, die rückwärts eine Kugel aus Schlössern rollt",
+    "trick": "Skills mit Kosten brechen Schlösser ab"
    }
   }
  ],
@@ -25688,6 +25836,422 @@
      },
      "impact": "Ein Kronleuchter fällt, mit allen Kerzen.",
      "icon": "A falling chandelier."
+    }
+   ]
+  },
+  {
+   "id": "outerdoors_knocker",
+   "set": "outerdoors",
+   "name": "Door Knocker",
+   "slot": "free",
+   "text": "Interrupts and hits for 11.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Door Knocker",
+     "chargeMs": 400,
+     "energy": -1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 11
+      },
+      {
+       "do": "interrupt"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 6
+       }
+      ],
+      "text": "A hit does 6 more."
+     },
+     "impact": "Ein schwerer Türklopfer schlägt zu.",
+     "icon": "A brass door knocker."
+    }
+   ]
+  },
+  {
+   "id": "outerdoors_lunch",
+   "set": "outerdoors",
+   "name": "Picnic Cake",
+   "slot": "heal",
+   "text": "Heal 27.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 12,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Picnic Cake",
+     "chargeMs": 900,
+     "energy": -3,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 27
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "gain_energy",
+        "amount": 1
+       }
+      ],
+      "text": "Any other skill gives 1 energy."
+     },
+     "impact": "Ein Stück Kuchen, auf dem Well done steht.",
+     "icon": "A slice of cake on a blanket."
+    }
+   ]
+  },
+  {
+   "id": "outerdoors_bars",
+   "set": "outerdoors",
+   "name": "Behind Bars",
+   "slot": "free",
+   "text": "Shield 24.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Behind Bars",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 24,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 5,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 5."
+     },
+     "impact": "Gitterstäbe, und diesmal stehen sie richtig herum.",
+     "icon": "Iron bars."
+    }
+   ]
+  },
+  {
+   "id": "outerdoors_chain",
+   "set": "outerdoors",
+   "name": "Iron Ball",
+   "slot": "free",
+   "text": "Hit for 34.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Iron Ball",
+     "chargeMs": 1400,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 34
+      }
+     ],
+     "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "slow",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "A slowed foe takes 8 more."
+     },
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 8,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 8."
+     },
+     "impact": "Eine Eisenkugel an der Kette schwingt herum.",
+     "icon": "An iron ball on a chain."
+    }
+   ]
+  },
+  {
+   "id": "innercell_hairpin",
+   "set": "innercell",
+   "name": "Hairpin",
+   "slot": "free",
+   "text": "Hit for 9 and crack the armor twice.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Hairpin",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 9
+      },
+      {
+       "do": "apply",
+       "status": "cracked",
+       "amount": 2,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 7
+       }
+      ],
+      "text": "A hit does 7 more."
+     },
+     "impact": "Eine Haarnadel dreht sich in einer Ritze.",
+     "icon": "A bent hairpin."
+    }
+   ]
+  },
+  {
+   "id": "innercell_oil",
+   "set": "innercell",
+   "name": "Lock Oil",
+   "slot": "free",
+   "text": "Hit for 10 and slow the foe for 5 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Lock Oil",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 10
+      },
+      {
+       "do": "apply",
+       "status": "slow",
+       "amount": 5,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "gain_energy",
+        "amount": 1
+       }
+      ],
+      "text": "Any other skill gives 1 energy."
+     },
+     "impact": "Öl läuft aus, und niemand steht mehr fest.",
+     "icon": "A small oil can and a puddle."
+    }
+   ]
+  },
+  {
+   "id": "innercell_tea",
+   "set": "innercell",
+   "name": "Tea in Jail",
+   "slot": "heal",
+   "text": "Heal 17 and gain Haste for 3 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Tea in Jail",
+     "chargeMs": 800,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 17
+      },
+      {
+       "do": "apply",
+       "status": "haste",
+       "amount": 3,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 5,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 5."
+     },
+     "impact": "Tee durch die Klappe in der Tür.",
+     "icon": "A cup passed through a hatch."
+    }
+   ]
+  },
+  {
+   "id": "innercell_bolt",
+   "set": "innercell",
+   "name": "Double Bolt",
+   "slot": "free",
+   "text": "Shield 16.",
+   "passive": null,
+   "lasting": {
+    "trigger": "always",
+    "seconds": 0,
+    "if": null,
+    "effects": [
+     {
+      "do": "modify",
+      "stat": "damage_taken",
+      "amount": -8
+     }
+    ],
+    "text": "You take 8% less damage."
+   },
+   "cooldown": 12,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Double Bolt",
+     "chargeMs": 700,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 16,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Zwei Riegel schieben sich vor.",
+     "icon": "Two heavy bolts."
+    }
+   ]
+  },
+  {
+   "id": "innercell_breakout",
+   "set": "innercell",
+   "name": "Breakout",
+   "slot": "free",
+   "text": "Hit for 37.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Breakout",
+     "chargeMs": 1600,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 37
+      }
+     ],
+     "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "cracked",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 8
+       }
+      ],
+      "text": "On a cracked foe you heal 8 as well."
+     },
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "haste",
+        "amount": 4,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Haste for 4 seconds."
+     },
+     "impact": "Eine Tür fliegt auf, mit einem Knall und viel Rauch.",
+     "icon": "A door blown off its hinges."
     }
    ]
   }
