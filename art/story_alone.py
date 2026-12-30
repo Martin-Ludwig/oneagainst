@@ -133,7 +133,7 @@ def alone_he_looked_back():
 
 def alone_tired():
     """Now she is tired, and nothing has become better by it."""
-    s = parlour(); s.a = s.a * np.array((.70, .72, .92), np.float32); f32(s); big(s, phil('down', 3, sleep=-1.), 440, 338, 2, tint=np.array([.84, .86, 1.], np.float32)); big(s, riva('rest', 1, nod=12), 72, 340, 3, tint=np.array([.86, .88, 1.], np.float32)); big(s, tau('rest', 1, nod=14), 176, 342, 3, tint=np.array([.86, .88, 1.], np.float32)); return done(f32(s))
+    s = parlour(); s.a = s.a * np.array((.70, .72, .92), np.float32); f32(s); big(s, phil('nods', 1), 440, 338, 2, tint=np.array([.84, .86, 1.], np.float32)); big(s, riva('rest', 1, nod=12), 72, 340, 3, tint=np.array([.86, .88, 1.], np.float32)); big(s, tau('rest', 1, nod=14), 176, 342, 3, tint=np.array([.86, .88, 1.], np.float32)); return done(f32(s))
 
 
 # ---------------------------------------------------------------- out on the water again
@@ -177,7 +177,7 @@ def alone_friday_is_fine():
 
 def alone_two_bowls():
     """She is cooking for two. He knows who is coming."""
-    s = f32(kitchen(None, .24)); s.a = s.a * np.array((.78, .66, .70), np.float32); f32(s); s.glow(500, 210, 300, 260, 'ff9c48', .30); f32(s); big(s, riva('rest', 1), 282, 340, 4, tint=WARMTH); big(s, tau('rest', 1, nod=-4), 100, 342, 4, tint=WARMTH); f32(s); rect(s, 470, 252, 620, 262, 'e4b484'); rect(s, 470, 262, 620, 266, '5c3834'); [rect(s, x, 266, x + 7, 340, '5c3834') for x in (480, 604)]; bowl(s, 510, 252, .9, '34a49c', False); bowl(s, 580, 252, .9, 'c04c58', False); return done(f32(s))
+    s = f32(kitchen(None, .24)); s.a = s.a * np.array((.78, .66, .70), np.float32); f32(s); s.glow(500, 210, 300, 260, 'ff9c48', .30); f32(s); big(s, riva('rest', 1), 330, 340, 4, True, tint=WARMTH); big(s, tau('rest', 1, nod=-4), 100, 342, 4, tint=WARMTH); f32(s); rect(s, 470, 252, 620, 262, 'e4b484'); rect(s, 470, 262, 620, 266, '5c3834'); [rect(s, x, 266, x + 7, 340, '5c3834') for x in (480, 604)]; bowl(s, 510, 252, .9, '34a49c', False); bowl(s, 580, 252, .9, 'c04c58', False); return done(f32(s))
 
 
 def alone_moon():

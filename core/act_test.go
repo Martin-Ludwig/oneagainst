@@ -396,6 +396,9 @@ func script(a *Act) string {
 	}
 	if a.Sequel != nil {
 		scene("The end", a.Sequel.Home)
+		if d := a.Sequel.Detour; d.When != nil {
+			scene("The end: only for some, behind "+d.Behind, d.scene(a.Sequel))
+		}
 	} else {
 		scene("The end", w.Ending)
 	}

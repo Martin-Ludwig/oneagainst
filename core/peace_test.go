@@ -1,6 +1,7 @@
 package core
 
 import (
+	"slices"
 	"testing"
 	"time"
 )
@@ -91,6 +92,20 @@ func TestNotTooManyPeacefulFoes(t *testing.T) {
 		if calm > peacefulMost {
 			t.Fatalf("%d peaceful foes in one run", calm)
 		}
+	}
+}
+
+// What only some players see has a picture to look at, and no key of its own in a saved game.
+func TestTheHintCanBeLookedAt(t *testing.T) {
+	d := detours()
+	if len(d) != 1 || d[0].Key != "nothing_is_wrong_detour" || d[0].Slides[0].Key != "alone_empty_boat_talk" {
+		t.Fatalf("detours %v", d)
+	}
+	if slices.ContainsFunc(everyScene(), func(s Scene) bool { return s.Key == d[0].Key }) {
+		t.Error("it is among the scenes that are saved")
+	}
+	if !slices.Contains(Shots("ringboats"), "scene/nothing_is_wrong_detour/0") {
+		t.Error("nobody looks at it")
 	}
 }
 

@@ -5,7 +5,7 @@ import "time"
 // The rules of the two bosses of the eighth act of the fourth saga and of the room of the
 // second one. Their numbers are in content_alone.go, leaving in peace is in peace.go.
 
-// Goose pats the duo because she is worried. Who is already well gets a casserole in the ring
+// Goose pats the duo because she is worried. Who is still well gets a casserole in the ring
 // instead. A pressed skill that costs pushes one out again, and with the last one that fits
 // the duo has to sit down.
 type Goose struct {
@@ -31,7 +31,7 @@ func (g *Goose) Pass(b *Bout) (idle bool) {
 	}
 	g.next += pokesEvery
 	g.Patted = 0
-	if h := b.Heroes; h.HP < h.MaxHP {
+	if h := b.Heroes; h.HP*100 < h.MaxHP*pokesBelow {
 		h.change(Hit{HP: pokesHeal})
 		return sitting
 	}

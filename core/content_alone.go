@@ -10,6 +10,7 @@ const (
 
 	pokesEvery = 6 * time.Second // the Goose is worried
 	pokesHeal  = 6
+	pokesBelow = 60 // percent of the HP, above that they get a casserole
 	potsMost   = 3
 	PotsHold   = 1500 * time.Millisecond
 
@@ -75,7 +76,7 @@ var aloneAreas = []Area{
 			"Goose: She's far too sad to know. And you look pale as well, dear. Sit down, I've got one left.",
 		}, Challenges: []Challenge{
 			{bossKey, beatBoss("The Concerned Goose")},
-			{"pots", counted(potsKey, 5, "Push 5 casseroles off the Goose's ring")},
+			{"pots", counted(potsKey, 3, "Push 3 casseroles off the Goose's ring")},
 			{"drifted", onlyRoad("Always take the Soup Boats")},
 			{"perfects", perfectsInARow(9)},
 			{"noheal", winWithHeals(3)},
@@ -156,7 +157,7 @@ var aloneFinds = []Part{
 	{Key: "empty_boat", Area: "ringboats", Name: "Empty boat", Clue: "There is snow on every bench but this one.",
 		Lines: []string{"Goose: Well. Go in, number 31, but be very gentle. And take her this, it's got peas in it."}},
 	{Key: "half_a_biscuit", Area: "oneroom", Name: "Half a biscuit", Clue: "The note beside it says: Thank you for the music.",
-		Lines: []string{"Philippa: He left me half of his biscuit. I was so pleased that I never ate it."}},
+		Lines: []string{"Philippa: Somebody left me half a biscuit in an empty boat. I was so pleased that I never ate it."}},
 }
 
 var aloneVisits = []Scene{
