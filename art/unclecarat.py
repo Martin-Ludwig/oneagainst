@@ -4,7 +4,7 @@ from raster import crag
 
 W, H, OX, OY = SIZE = (214, 186, 112, 12)
 MATS = NEST | {'gemf': (R('3c74b0', '68acd8', '98d8f0', 'd0f4fc', 'ffffff'), 1.6, -.04)}
-REST = BASE | dict(lean=0, tilt=0., dull=0., la=0., lb=0., rub=0., step=0., puff=1.)
+REST = BASE | dict(toe=0., big=1., slips=0., lean=0, tilt=0., dull=0., la=0., lb=0., rub=0., step=0., puff=1.)
 
 
 def facets(rx, ry, rz):
@@ -16,11 +16,11 @@ def facets(rx, ry, rz):
 
 
 def draw(p):
-    f, c, T, g = stand(p, SIZE, 1., tip=-8); D = T @ rot('z', p['tilt']); u = p['dull']; k_ = p['puff']; o = g(0, 60 * p['squash']); k = lambda x, y, z=0.: o + D @ np.array([x, y * p['squash'], z], float); G, L = ('gemd', 'gemd') if u > .5 else ('gem', 'gemf'); st = p['step']
-    for s in (-1, 1): a = g(13 * s + 6 * st * s, 5 + 5 * max(0, st * s), 5); c.tube([g(12 * s, 24), a], [3, 2.6], 'billn'); [c.tube([a, a + T @ np.array([-10 + 2 * abs(z), -3, z * 5.])], [2, 1.1], 'billn', new=z == -1) for z in (-1, 0, 1)]
+    f, c, T, g = stand(p, SIZE, p['big'], tip=-8); D = T @ rot('z', p['tilt']); u = p['dull']; k_ = p['puff']; o = g(0, 60 * p['squash'] + 9 * p['toe']); k = lambda x, y, z=0.: o + D @ np.array([x, y * p['squash'], z], float); G, L = ('gemd', 'gemd') if u > .5 else ('gem', 'gemf'); st = p['step']
+    for s in (-1, 1): a = g(13 * s + 6 * st * s, 5 + 7 * p['toe'] + 5 * max(0, st * s), 5); c.tube([g(12 * s, 24 + 9 * p['toe']), a], [3, 2.6], 'billn'); [c.tube([a, a + T @ np.array([(-10 + 2 * abs(z)) * (1 - .55 * p['toe']), -3 - 7 * p['toe'], z * 5.])], [2, 1.1], 'billn', new=z == -1) for z in (-1, 0, 1)]
     c.tube([k(28, -14, -12), k(46, -20, -14), k(60, -14, -14)], [10, 8, 3], G)                                                   # a short tail
     # the setting: a ring below him, and four claws of gold that hold on to him
-    c.tube([k(40 * np.cos(a), -20 + 3 * np.sin(a), 32 * np.sin(a)) for a in np.linspace(0, 6.283, 41)], [5], 'goldn')
+    e_ = 26 * p['slips']; c.tube([k(40 * np.cos(a), -20 - e_ + 3 * np.sin(a) + 7 * p['slips'] * np.cos(a), 32 * np.sin(a)) for a in np.linspace(0, 6.283, 41)], [5], 'goldn')
     c.hull(k(0, 0), facets(46 * k_, 44, 40), G, R=D @ rot('x', -8))
     for s in (-1, 1):
         c.tube([k(37 * s, -20, 16), k(42 * s, -2, 22), k(35 * s, 10, 30)], [4, 3.4, 3.6], 'goldn'); c.blob(k(35 * s, 11, 31), 4.2, 'goldn')
@@ -45,3 +45,9 @@ def draw(p):
 def frames():
     s = lambda t: np.sin(6.283 * t); F = acts(REST, dict(tilt=-8, la=.9, eyes='fierce'), dict(tilt=14, la=.55, pos=(-14, 0, 0), eyes='fierce', step=1.), dict(squash=1.05, la=1.1, lb=1.1, eyes='shut', puff=1.08, tilt=-6), dict(tilt=16, pos=(-20, 6, 0), la=1., lb=1., eyes='fierce', mouth=1., step=1.), dict(tilt=-12, eyes='wide', la=.6, lb=.6, mouth=.5), (dict(la=.2, lb=.2, eyes='shut', puff=1.05), dict(la=0, lb=0, eyes='glad')), dict(squash=.84, dull=1., eyes='shut', tilt=8), lambda t: dict(la=.08 * s(t), lb=.08 * s(t), puff=1 + .012 * s(t)))
     F['dull'] = [REST | dict(dull=1., eyes='wide', mouth=.3, la=.1 * (i % 2), lb=.1 * (i % 2)) for i in range(4)]; F['polish'] = [REST | dict(dull=1. if i < 2 else 0., rub=(.2, 1.)[i % 2], eyes='shut') for i in range(4)]; return F
+
+
+def real():
+    """The same bird seven acts later: on tiptoe, because he has heard that somebody told a story in which he was tiny. trips: he does fall over his ring."""
+    F = {a: [q | dict(toe=0. if a in ('down', 'dull') else 1., big=.74) for q in v] for a, v in frames().items()}; P = lambda **k: REST | dict(big=.74) | k
+    F['trips'] = [P(toe=.6, slips=.4, tilt=8, eyes='wide', la=.8, lb=.9), P(slips=1., tilt=24, pos=(-12, 0, 0), eyes='wide', la=1.2, lb=1.2, mouth=.8), P(slips=1., tilt=30, squash=.9, pos=(-16, -2, 0), eyes='shut', la=.4, lb=.9)]; F['proud'] = [P(toe=1., la=.1, lb=.1, eyes='shut', tilt=-5), P(toe=1., la=.1, lb=.1, eyes='shut', tilt=-5, mouth=.6)]; return F

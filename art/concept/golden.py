@@ -5,7 +5,7 @@ from passage import riva as riva_, tau as tau_
 
 CALM = dict(sheathed=True, bare=True)
 tau, riva = functools.partial(tau_, look='bigbow'), functools.partial(riva_, look='sash')
-OWN = {"34": "skillicons_bill", "35": "skillicons_piggy", "36": "skillicons_ball", "37": "skillicons_jail", "38": "skillicons_beak", "40": "skillicons_cabinet"}
+OWN = {"34": "skillicons_bill", "35": "skillicons_piggy", "36": "skillicons_ball", "37": "skillicons_jail", "38": "skillicons_beak", "40": "skillicons_cabinet", "41": "skillicons_sale"}
 def sets(act, which, name, names): SKILLS.extend((i, 0, t) if len(q) == 0 else (i, q[0], t) for i, t, *q in names); K = __import__(OWN[act]); sugar.round_icons(K.OWN, [(i, n, t) for i, n, t in SKILLS if i.split('_')[0] in which], f'{OUT}/{name}.png')
 
 
@@ -177,14 +177,33 @@ def small40():
 def icons40(): SKILLS.clear(); sets('40', ('coatcheck', 'favourites', 'topshelf'), 'skills', [('coatcheck_hook', 'Coat Hook'), ('coatcheck_lining', 'Warm Lining'), ('coatcheck_number', 'Number Nine'), ('coatcheck_avalanche', 'Coat Mountain'), ('favourites_spot', 'Limelight'), ('favourites_bear', 'One-Eared Bear'), ('favourites_ribbon', 'Velvet Ribbon'), ('favourites_train', 'Toy Train'), ('topshelf_cutter', 'Glass Cutter'), ('topshelf_ladder', 'Last Ladder'), ('topshelf_flask', 'Thursday Soup'), ('topshelf_collapse', 'Falling Shelf')])
 
 
-ACTS = {'40': [foes40, bosses40, rule40, clothes40, places40, small40, icons40],
+# ---------------------------------------------------------------- the auction
+
+def at41(m, F, an='idle', i=0): return m.draw(F[an][i])[0], m.OX, m.H - m.OY
+def carat41(an='idle', i=0): import unclecarat as u; return at41(u, u.real(), an, i)
+def lady41(an='idle', i=0): import grandma as g; return at41(g, g.boss(), an, i)
+def both41(): import hero, partner; return dict(him=(hero.draw_bigbow(hero.frames()['idle'][0])[0], hero.OX, hero.H - hero.OY), her=(partner.draw_sash(partner.frames()['idle'][0])[0], partner.OX, partner.H - partner.OY))
+def foes41(): line_up(f'{OUT}/gegner.png', [[(t if a == 'idle' else a, of(m, a, i)) for a, i in (('idle', 0), ('slash', 1), ('raise', 3), ('final', 1), ('hurt', 0), ('ovation', 1), ('down', -1))] for t, m in (('Late Fee', 'latefee'), ('Abacus', 'abacus'))], k=2)
+def bosses41():
+    line_up(f'{OUT}/boss-real-carat.png', [[(t, carat41(a, i)) for t, a, i in (('The Real Uncle Carat', 'idle', 0), ('strike', 'slash', 1), ('big', 'final', 1), ('dull', 'dull', 0))], [(t, carat41(a, i)) for t, a, i in (('trips 1', 'trips', 0), ('trips 2', 'trips', 1), ('trips 3', 'trips', 2), ('proud', 'proud', 0), ('beaten', 'down', -1))]], k=2)
+    line_up(f'{OUT}/boss-exact-change.png', [[(t, of('exactchange', a, i)) for t, a, i in (('The Exact Change', 'idle', 0), ('left speaks', 'left', 0), ('right speaks', 'right', 0), ('left strikes', 'slash', 1))], [(t, of('exactchange', a, i)) for t, a, i in (('right strikes', 'slash_right', 0), ('left knocked', 'knocked_left', 0), ('right knocked', 'knocked_right', 0), ('both knocked', 'knocked', 0))], [(t, of('exactchange', a, i)) for t, a, i in (('big, start', 'raise', 3), ('big', 'final', 1), ('hit', 'hurt', 0), ('beaten', 'down', -1))]], k=2)
+    line_up(f'{OUT}/boss-grandmother.png', [[(t, lady41(a, i)) for t, a, i in (('Grandmother Magpie', 'idle', 0), ('strike', 'slash', 1), ('big, start', 'raise', 3), ('big', 'final', 1), ('takes 1', 'takes', 0), ('takes 2', 'takes', 1))], [(t, lady41(a, i)) for t, a, i in (('writes', 'writes', 0), ('only a pencil', 'idle_bare', 0), ('strike', 'slash_bare', 1), ('sits down', 'sits', 0), ('counts', 'counts', 0))]], k=2)
+def penny41(): line_up(f'{OUT}/penny.png', [[(t, of('penny', a, i)) for t, a, i in (('Penny, cold', 'idle', 0), ('speaks', 'talk', 0), ('paints', 'paints', 0), ('her bill', 'bill', 0))], [(t, of('penny', a, i)) for t, a, i in (('with a button', 'warm', 0), ('looks at it', 'looks', 0), ('eats', 'eats', 0), ('waves', 'waves', 1))], [(t, of('gift', 'idle', i)) for i, t in enumerate(('gift', 'gift 2', 'gift 3'))]], k=4)
+def places41(): q = both41(); sheet_of([fight29('longreceipt', of('latefee'), **q), fight29('longreceipt', carat41(), far='longreceipt_torn_far', **q), fight29('counting', of('abacus'), **q), fight29('counting', of('exactchange'), far='counting_ship_far', **q)], 'orte'); sheet_of([fight29('notforsale', lady41(), **q), fight29('notforsale', lady41('idle_bare'), far='notforsale_slid_far', **q)], 'ort-finale')
+def small41():
+    import story_sale as S; k = S.keepsake; small([('longreceipt', 'The Long Receipt'), ('counting', 'The Counting House')], [('ulexite', 'Ulexite'), ('rutile_quartz', 'Rutile Quartz')], [(S.made(56, h, f, 0, 10)[0], t, 1) for t, f, h in (('kept: mitten', k.mitten, 58), ('kept: spoon', k.spoon, 70), ('kept: bell', k.bell, 44))], 'kleines')
+def icons41(): SKILLS.clear(); sets('41', ('longreceipt', 'counting'), 'skills', [('longreceipt_wrap', 'Paper Wrap'), ('longreceipt_sticker', 'Half Price'), ('longreceipt_milk', 'Midnight Milk'), ('longreceipt_unrolled', 'Unrolled Bill'), ('counting_beads', 'Loose Beads'), ('counting_thread', 'Golden Stitch'), ('counting_button', 'Wooden Button'), ('counting_plate', 'Fifteen Plates'), ('counting_gavel', 'Sold')])
+
+
+ACTS = {'41': [foes41, bosses41, penny41, places41, small41, icons41],
+    '40': [foes40, bosses40, rule40, clothes40, places40, small40, icons40],
     '39': [foes39, places39],
     '38': [foes38, bill38, shapes38, places38, icons38, small38],
     '37': [foes37, warden37, tumbler37, shapes37, places37, icons37, small37, rule37],
     '36': [foes36, wall36, bidder36, lady36, hat36, shapes36, places36, rule36, icons36, map36, small36],
     '35': [foes35, pig35, bo35, shapes35, places35, rule35, icons35, small35],
     '34': [look34, foes34, tidy34, carat34, arm34, tare34, shapes34, places34, icons34, map34, rule34, small34]}
-STILLS = {'34': 'story_bill', '35': 'story_piggy', '36': 'story_ball', '37': 'story_jail', '38': 'story_beak', '39': 'story_told', '40': 'story_cabinet'}
+STILLS = {'34': 'story_bill', '35': 'story_piggy', '36': 'story_ball', '37': 'story_jail', '38': 'story_beak', '39': 'story_told', '40': 'story_cabinet', '41': 'story_sale'}
 JOBS = {f.__name__: f for q in ACTS.values() for f in q}
 for a_, m_ in STILLS.items(): JOBS |= scenes(m_, a_)
 

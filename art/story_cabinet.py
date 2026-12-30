@@ -39,7 +39,7 @@ def cabinet_golden_door():
     for sx in (-1, 1):
         for y, h in ((150, 34), (232, 30), (298, 18)): q = (np.abs(X - x - 38 * sx) < 24) & (np.abs(Y - y) < h); s.a[q] = hx('9c6420'); s.a[q & (np.abs(X - x - 38 * sx) < 21) & (np.abs(Y - y) < h - 3)] = hx('dcA440'.lower())
         s.a[np.hypot(X - x - 9 * sx, Y - 212) < 5] = hx('fff8d0')
-    f32(s); s.glow(x, 190, 240, 200, 'ffd880', .22); f32(s); pic(s, foe(wardenwicket, 'stands', 0), 500, 344, 2); pic(s, baron_c('watch', tags=2), 246, 348, 3, True); pic(s, tum('home', 1), 372, 350, 1, True); pic(s, emil_('stand', 1), 604, 346, 2); pic(s, tau_c(), 128, 346, 3); pic(s, riva_c(), 40, 344, 3); return done(f32(s))
+    f32(s); s.glow(x, 190, 240, 200, 'ffd880', .22); f32(s); pic(s, foe(wardenwicket, 'stands', 0), 540, 344, 2); pic(s, baron_c('watch', tags=2), 262, 348, 3, True); pic(s, tum('home', 1), 378, 350, 1, True); pic(s, emil_('stand', 1), 438, 350, 2); pic(s, tau_c(), 154, 346, 3); pic(s, riva_c(), 66, 344, 3); return done(f32(s))
 
 
 def cabinet_polite_bell():
