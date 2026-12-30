@@ -61,9 +61,9 @@ func (p *Profile) evening() Slide {
 	e := p.lineOf(evenings)
 	picture := e.Picture
 	switch {
-	case picture != "":
-	case p.Shipless():
+	case p.Shipless(): // also instead of the pictures of the galley
 		picture = p.awayFromHome()
+	case picture != "":
 	case e.Averse:
 		picture = quarrel.Key
 	case w == &Worlds[0] && p.Duo():
@@ -87,6 +87,11 @@ func (p *Profile) lineOf(all []lineOfDay) *lineOfDay {
 			if l := &all[i]; l.World == world && l.Averse == averse && !(p.Astray() && l.names(PartnerName)) && (l.When == nil || l.When(p)) {
 				fit = append(fit, l)
 			}
+		}
+	}
+	if p.Shipless() { // the ship says nothing from so far away
+		if rest := slices.DeleteFunc(slices.Clone(fit), func(l *lineOfDay) bool { return l.names("Ship:") }); len(rest) > 0 {
+			fit = rest
 		}
 	}
 	i := slices.IndexFunc(fit, func(l *lineOfDay) bool { return !slices.Contains(p.Evenings, l.Key) })

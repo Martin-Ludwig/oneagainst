@@ -324,7 +324,7 @@ challenge drawer/noheal
 challenge drawer/time
 challenge drop/boss
 challenge drop/drifted
-challenge drop/healthy
+challenge drop/noheal
 challenge drop/perfects
 challenge drop/pinch
 challenge earth/boss
@@ -440,7 +440,7 @@ challenge lecture/perfects
 challenge lecture/time
 challenge ledger/boss
 challenge ledger/drifted
-challenge ledger/healthy
+challenge ledger/noheal
 challenge ledger/paid
 challenge ledger/perfects
 challenge mail/boss

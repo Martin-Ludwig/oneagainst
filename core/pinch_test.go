@@ -1,6 +1,8 @@
 package core
 
 import (
+	"slices"
+	"strings"
 	"testing"
 	"time"
 )
@@ -124,5 +126,38 @@ func TestShipless(t *testing.T) {
 	p.Seen = append(p.Seen, shipBack)
 	if p.Shipless() {
 		t.Error("it is back")
+	}
+}
+
+// Neither the ship nor its galley is there on an evening without it.
+func TestEveningsWithoutTheShip(t *testing.T) {
+	p := upTo("")
+	p.Seen = append(slices.DeleteFunc(p.Seen, func(key string) bool { return key == shipBack }), billEnding.Key)
+	if !p.Shipless() {
+		t.Fatal("the ship is there")
+	}
+	for range 3 * len(evenings) {
+		e := p.evening()
+		if e.Key != onTheBranch {
+			t.Fatalf("the picture is %s", e.Key)
+		}
+		for _, line := range e.Lines {
+			if strings.HasPrefix(line, "Ship:") {
+				t.Fatalf("it says %q", line)
+			}
+		}
+	}
+}
+
+func TestOnlyTheHatIsTaken(t *testing.T) {
+	g := NewGame(Options{Store: &memStore{}})
+	r := started(g, billAreas[0])
+	g.Profile.Seen = append(g.Profile.Seen, billDropOpening.Key)
+	if !r.WearsHat() {
+		t.Error("no hat in The Drop")
+	}
+	g.Profile.Seen = append(g.Profile.Seen, billEveryWall.Key)
+	if r.WearsHat() {
+		t.Error("he still has the hat in his new clothes")
 	}
 }
