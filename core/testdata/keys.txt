@@ -662,6 +662,7 @@ challenge ritual/time
 challenge rug/big
 challenge rug/boss
 challenge rug/drifted
+challenge rug/noheal
 challenge rug/perfects
 challenge saynothing/boss
 challenge saynothing/noheal
