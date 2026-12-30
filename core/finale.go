@@ -19,10 +19,10 @@ var firstLight = Area{
 	},
 	Parts: 6, Stages: 1, Gold: 8, Duel: true, Teaches: Burn,
 	Challenges: []Challenge{
-		{bossKey, Goal{"Beat " + magpie.Name, (*Run).won, noStatus}},
-		{"perfects", perfectsInARow(7)},
+		{bossKey, Goal{Text: "Beat " + magpie.Name, reached: (*Run).won}},
+		{"perfects", perfectsInARow(4)},
 		{"noheal", winWithHeals(1)},
-		{"time", winWithin(20 * time.Second)},
+		{"time", hard(winWithin(19 * time.Second))},
 		{"healthy", winHealthy(70)},
 	},
 }
@@ -112,17 +112,17 @@ var goodNight = Area{
 	},
 	Parts: 9, Quest: "slippers", Stages: 1, Gold: 8, Duel: true, Hall: true,
 	Challenges: []Challenge{
-		{bossKey, Goal{"Put " + hush.Name + " to sleep", (*Run).won, noStatus}},
+		{bossKey, Goal{Text: "Put " + hush.Name + " to sleep", reached: (*Run).won}},
 		{"hall", wakeAll()},
-		{"almost", Goal{"Win without an Almost", func(r *Run) bool { return r.won() && r.Hall != nil && r.Hall.Almost == 0 }, noStatus}},
+		{"almost", Goal{Text: "Win without an Almost", reached: func(r *Run) bool { return r.won() && r.Hall != nil && r.Hall.Almost == 0 }}},
 		{"noheal", winWithHeals(1)},
-		{"time", winWithin(20 * time.Second)},
+		{"time", hard(winWithin(19 * time.Second))},
 	},
 }
 
 // wakeAll asks for a hall in which nobody sleeps, by the noise of the hero alone.
 func wakeAll() Goal {
-	return Goal{"Wake all in 5 seconds", func(r *Run) bool { return r.Hall != nil && r.Hall.Awake() == HallSeats && r.Time <= 5*time.Second }, noStatus}
+	return Goal{Text: "Wake the whole hall within 7 seconds", reached: func(r *Run) bool { return r.Hall != nil && r.Hall.Awake() == HallSeats && r.Time <= 7*time.Second }}
 }
 
 // bathTime is the lowest place of the sea that is gone, and the tub that stands there.
@@ -133,11 +133,11 @@ var bathTime = Area{
 	},
 	Parts: 13, Quest: "lamp", Stages: 1, Gold: 8, Duel: true,
 	Challenges: []Challenge{
-		{bossKey, Goal{"Beat " + puddle.Name, (*Run).won, noStatus}},
-		{"buckets", Goal{fmt.Sprintf("Fill all %d buckets in 12 seconds", TubBuckets), func(r *Run) bool { return r.Buckets() == TubBuckets && r.Time <= 12*time.Second }, noStatus}},
-		{"water", stopBoss(2, "Interrupt High Water twice")},
+		{bossKey, Goal{Text: "Beat " + puddle.Name, reached: (*Run).won}},
+		{"buckets", Goal{Text: fmt.Sprintf("Fill all %d buckets within 16 seconds", TubBuckets), reached: func(r *Run) bool { return r.Buckets() == TubBuckets && r.Time <= 16*time.Second }}},
+		{"water", stopBoss(1, "Interrupt High Water")},
 		{"noheal", winWithHeals(1)},
-		{"time", winWithin(20 * time.Second)},
+		{"time", hard(winWithin(18 * time.Second))},
 	},
 }
 
@@ -157,10 +157,10 @@ var nowServing = Area{
 		"Riva: Win it, please.",
 	},
 	Challenges: []Challenge{
-		{bossKey, Goal{"Beat " + inspector.Name, (*Run).won, noStatus}},
-		{"lawful", Goal{"Win without an objection", func(r *Run) bool { return r.won() && r.Hero.Deeds.Objections == 0 }, noStatus}},
+		{bossKey, Goal{Text: "Beat " + inspector.Name, reached: (*Run).won}},
+		{"lawful", Goal{Text: "Win without an objection", reached: func(r *Run) bool { return r.won() && r.Hero.Deeds.Objections == 0 }}},
 		{"approved", stopBoss(2, "Interrupt Approved twice")},
-		{"time", winWithin(25 * time.Second)},
+		{"time", hard(winWithin(25 * time.Second))},
 		{"healthy", winHealthy(60)},
 	},
 }

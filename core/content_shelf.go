@@ -86,15 +86,15 @@ var shelfAreas = []Area{
 		}, Challenges: []Challenge{
 			{"boss", beatBoss("The Undertow")},
 			{"hold", holdOn(4)},
-			{"perfects", perfectsInARow(8)},
-			{"healthy", winHealthy(70)},
-			{"unhurt", unhurtFights(2)},
+			{"perfects", perfectsInARow(5)},
+			{"healthy", hard(winHealthy(80))},
+			{"unhurt", unhurtFight()},
 		}},
 }
 
 // holdOn counts over all runs.
 func holdOn(n int) Goal {
-	return Goal{"Hold on through 4 pulls", func(r *Run) bool { return r.game.Profile.Holds >= n }, noStatus}
+	return Goal{Text: "Hold on through 4 pulls", reached: func(r *Run) bool { return r.game.Profile.Holds >= n }, tally: func(p *Profile) int { return p.Holds }, need: n}
 }
 
 // shelfNights are what else goes on there.

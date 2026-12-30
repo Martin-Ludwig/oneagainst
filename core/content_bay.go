@@ -107,11 +107,11 @@ var bayAreas = []Area{
 			"Riva: The town can still decide.",
 			"The Lighthouse Painter: Not while I can hold a brush.",
 		}, Challenges: []Challenge{
-			{"boss", Goal{"Beat the Painter", (*Run).won, noStatus}},
+			{"boss", Goal{Text: "Beat the Painter", reached: (*Run).won}},
 			{"dry", rubPaint(4, "Painter")},
-			{"perfects", perfectsInARow(8)},
+			{"perfects", perfectsInARow(5)},
 			{"healthy", winHealthy(70)},
-			{"time", winWithin(65 * time.Second)},
+			{"time", hard(winWithin(65 * time.Second))},
 		}},
 	{Set: setByID("paint"), After: "shore", Quest: "ripples", Forks: bayForks("Dry", "Wet", "Emil: Fresh paint sticks to every parcel.", 3, 7, 8),
 		Supplies: 9, Stages: 10, Gold: 33, Opening: paintOpening, Guests: []EnemyKind{
@@ -127,23 +127,23 @@ var bayAreas = []Area{
 			"The Flag Bearer: But I'll drink to you, if you get it down.",
 		}, Challenges: []Challenge{
 			{"boss", beatBoss("Flag Bearer")},
-			{"flag", lowerFlag(4)},
-			{"perfects", perfectsInARow(9)},
+			{"flag", lowerFlag(3)},
+			{"perfects", hard(perfectsInARow(8))},
 			{"unhurt", unhurtFight()},
-			{"stops", stopBigMoves(4)},
+			{"stops", stopBigMoves(3)},
 		}},
 }
 
 func rubPaint(n int, name string) Goal {
-	return Goal{fmt.Sprintf("Hit the wet %s %d times", name, n), func(r *Run) bool { return r.Hero.Deeds.Rubbed >= n }, noStatus}
+	return Goal{Text: fmt.Sprintf("Hit the wet %s %d times", name, n), reached: func(r *Run) bool { return r.Hero.Deeds.Rubbed >= n }}
 }
 
 func lowerFlag(n int) Goal {
-	return Goal{"Lower the flag " + times(n, "time"), func(r *Run) bool { return r.Hero.Deeds.Lowered >= n }, noStatus}
+	return Goal{Text: "Lower the flag " + times(n, "time"), reached: func(r *Run) bool { return r.Hero.Deeds.Lowered >= n }}
 }
 
 func catchWaves(n int, name string) Goal {
-	return Goal{"Get " + times(n, "wave") + " from " + name, func(r *Run) bool { return r.Hero.Deeds.Waves >= n }, noStatus}
+	return Goal{Text: "Get " + times(n, "wave") + " from " + name, reached: func(r *Run) bool { return r.Hero.Deeds.Waves >= n }}
 }
 
 // twoSkies is fought on the quay, between the sky that was here and the one that is.
@@ -163,11 +163,11 @@ var twoSkies = Area{
 		"Old Blue: Sorry, how does one get smaller?",
 	},
 	Challenges: []Challenge{
-		{bossKey, Goal{"Calm Old Blue down", (*Run).won, noStatus}},
+		{bossKey, Goal{Text: "Calm Old Blue down", reached: (*Run).won}},
 		{"waves", catchWaves(3, "Old Blue")},
 		{"noheal", winWithHeals(1)},
-		{"healthy", perfectsInARow(5)}, // the key is older than the goal
-		{"time", winWithin(24 * time.Second)},
+		{"healthy", perfectsInARow(4)}, // the key is older than the goal
+		{"time", hard(winWithin(25 * time.Second))},
 	},
 }
 
@@ -243,8 +243,8 @@ var baySpots = []Spot{
 // bayAchievements are the long goals there.
 var bayAchievements = []Achievement{
 	{Key: "foes", Name: "Colourful Company", Text: "Meet 250 foes in Marrow Bay", Need: 250, count: foesBeaten},
-	{Key: "perfects", Name: "Inside the Lines", Text: "Finish 500 moves perfectly in Marrow Bay", Need: 500, count: perfectsDone},
-	{Key: "narrow", Name: "Almost Lost", Text: "Win a fight with 10 HP or less left", Need: 1, count: narrowWins},
+	{Key: "perfects", Name: "Inside the Lines", Text: "Finish 300 moves perfectly in Marrow Bay", Need: 300, count: perfectsDone},
+	{Key: "narrow", Name: "Almost Lost", Text: "Have 10 HP or less left after beating a foe", Need: 1, count: narrowWins},
 	{Key: "master", Name: "Honorary Citizen", Text: "Finish all challenges of one area", Need: 1, count: areasMastered},
 	{Key: "skills", Name: "Full Palette", Text: "Find every skill of this world", count: skillsFound},
 	{Key: "challenges", Name: "Not Almost", Text: "Finish every challenge of this world", count: challengesDone},

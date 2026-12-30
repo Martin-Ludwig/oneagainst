@@ -177,9 +177,9 @@ var depotAreas = []Area{
 		"The Packer: Things only stay whole in a box. Hands off, please.",
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Packer")},
-		{"paper", Goal{"Tear off 10 layers of paper", func(r *Run) bool { return r.Hero.Deeds.Torn >= 10 }, noStatus}},
-		{"sold", Goal{"Have the Baron sell 2 big moves", func(r *Run) bool { return r.Ring != nil && r.Ring.Sold >= 2 }, noStatus}},
-		{"time", winWithin(65 * time.Second)},
+		{"paper", Goal{Text: "Tear off 10 layers of paper", reached: func(r *Run) bool { return r.Hero.Deeds.Torn >= 10 }}},
+		{"sold", Goal{Text: "Have the Baron sell 2 big moves", reached: func(r *Run) bool { return r.Ring != nil && r.Ring.Sold >= 2 }}},
+		{"time", hard(winWithin(65 * time.Second))},
 		{"healthy", winHealthy(70)},
 	}},
 	{Set: setByID("mail"), After: "parcel", Quest: "refund", Supplies: 9, Stages: 10, Gold: 28, Guests: []EnemyKind{
@@ -200,10 +200,10 @@ var depotAreas = []Area{
 		"The Stocktaker: One.",
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Stocktaker")},
-		{"herd", Goal{"Win before the herd gets you", func(r *Run) bool { return r.won() && r.Hero.Deeds.Trampled == 0 }, noStatus}},
-		{"perfects", perfectsInARow(9)},
+		{"herd", Goal{Text: "Win before the herd gets you", reached: func(r *Run) bool { return r.won() && r.Hero.Deeds.Trampled == 0 }}},
+		{"perfects", perfectsInARow(5)},
 		{"stops", stopBigMoves(3)},
-		{"noheal", winWithHeals(3)},
+		{"noheal", hard(winWithHeals(3))},
 	}},
 	{Set: setByID("freight"), After: "mail", Quest: "awake", Search: true, Supplies: 9, Stages: 12, Gold: 29, Guests: []EnemyKind{
 		kindOf("parcel", "crate"), kindOf("storm", "deckhand").strong(33), kindOf("frost", "frozen_sailor").strong(33),
@@ -223,8 +223,8 @@ var depotAreas = []Area{
 		"The Stopper: I won't get up by myself. You'll have to push me.",
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Stopper")},
-		{"aloft", Goal{"Hit him off his barrel 3 times", func(r *Run) bool { return r.Hero.Deeds.Aloft >= 3 }, noStatus}},
-		{"time", winWithin(80 * time.Second)},
+		{"aloft", Goal{Text: "Hit him off his barrel 3 times", reached: func(r *Run) bool { return r.Hero.Deeds.Aloft >= 3 }}},
+		{"time", hard(winWithin(60 * time.Second))},
 		{"unhurt", unhurtFight()},
 		{"set", winWithSet("freight")},
 	}},
@@ -250,9 +250,9 @@ var lowestDrawer = Area{
 		"Tau: I brought two.",
 	},
 	Challenges: []Challenge{
-		{bossKey, Goal{"Open the lowest drawer", (*Run).won, noStatus}},
-		{"empty", Goal{"Empty all three drawers", func(r *Run) bool { return r.Area.Rescue && r.Enemy.freed >= 3 }, noStatus}},
-		{"time", winWithin(30 * time.Second)},
+		{bossKey, Goal{Text: "Open the lowest drawer", reached: (*Run).won}},
+		{"empty", Goal{Text: "Empty all three drawers", reached: func(r *Run) bool { return r.Area.Rescue && r.Enemy.freed >= 3 }}},
+		{"time", hard(winWithin(21 * time.Second))},
 		{"healthy", winHealthy(60)},
 		{"noheal", winWithHeals(1)},
 	},
@@ -351,8 +351,8 @@ var depotSpots = []Spot{
 // depotAchievements are the long goals there.
 var depotAchievements = []Achievement{
 	{Key: "foes", Name: "Open Box", Text: "Unpack 250 foes", Need: 250, count: foesBeaten},
-	{Key: "perfects", Name: "Team Effort", Text: "Finish 500 moves perfectly in the Depot", Need: 500, count: perfectsDone},
-	{Key: "narrow", Name: "Handle With Care", Text: "Win a fight with 10 HP or less left", Need: 1, count: narrowWins},
+	{Key: "perfects", Name: "Team Effort", Text: "Finish 300 moves perfectly in the Depot", Need: 300, count: perfectsDone},
+	{Key: "narrow", Name: "Handle With Care", Text: "Have 10 HP or less left after beating a foe", Need: 1, count: narrowWins},
 	{Key: "master", Name: "Aisle Expert", Text: "Finish all challenges of one area", Need: 1, count: areasMastered},
 	{Key: "skills", Name: "Full Inventory", Text: "Find every skill of this world", count: skillsFound},
 	{Key: "challenges", Name: "Nothing on the Shelf", Text: "Finish every challenge of this world", count: challengesDone},

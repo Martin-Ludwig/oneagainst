@@ -68,11 +68,16 @@ func TestChallengesAreWellFormed(t *testing.T) {
 			t.Errorf("%s belongs to no world", a.Place)
 		}
 		var keys []string
+		tough := 0
 		for _, c := range a.Challenges {
+			tough += one(c.Goal.Hard)
 			if slices.Contains(keys, c.Key) {
 				t.Errorf("%s: the key %q is there twice", a.Place, c.Key)
 			}
 			keys = append(keys, c.Key)
+		}
+		if tough != 1 {
+			t.Errorf("%s has %d hard challenges, want one", a.Place, tough)
 		}
 	}
 	for _, w := range Worlds {
@@ -210,15 +215,26 @@ func TestPoisonChallengeWorksWithTheBasicSkills(t *testing.T) {
 	}
 }
 
+// trying is the casual player who goes for a challenge: with an eye on the clock.
+var trying = func() bot {
+	b := casual
+	b.name, b.early, b.parries = "trying", 70, 60
+	return b
+}()
+
 // Every challenge must be possible with a loadout that suits it, and only
 // beating the boss may happen by the way for an average player with the first
 // skills.
 func TestChallengesAreFair(t *testing.T) {
 	const runs = 30
 	noHeal := func(r *Run) { // spares the healing skill as the goal asks for
-		most := 3
-		if r.Area.Duel {
-			most = 1
+		most := 1 // only once
+		for _, c := range r.Area.Challenges {
+			if _, after, ok := strings.Cut(c.Goal.Text, "heal at most "); ok {
+				if most = int(after[0] - '0'); after[0] == 't' { // twice
+					most = 2
+				}
+			}
 		}
 		if r.Hero.Deeds.Heals >= most {
 			r.Hero.Chains[1].Cooldown = time.Minute
@@ -332,7 +348,7 @@ func TestChallengesAreFair(t *testing.T) {
 					b.beaten = Places()
 					b.knows = b.name == "good"
 				}
-				b.saves = b.name == "good" && (c.key == "stops" || c.key == "interrupt") // goes for it
+				b.saves = b.name != "average" && (c.key == "stops" || c.key == "interrupt") // goes for it
 				for seed := range uint64(runs) {
 					if b.run(area, l, seed, each...).game.Profile.Done(area, goal) {
 						done++
@@ -340,12 +356,16 @@ func TestChallengesAreFair(t *testing.T) {
 				}
 				return done
 			}
-			good, average := count(bots[2], c.loadout, c.each...), count(bots[1], defaultLoadout)
-			t.Logf("%-12s %-28s good %2d, average by the way %2d of %d", area.Place, goal.Goal.Text, good, average, runs)
+			good, average, usual := count(bots[2], c.loadout, c.each...), count(bots[1], defaultLoadout), count(trying, c.loadout, c.each...)
+			t.Logf("%-12s %-28s good %2d, average by the way %2d, casual %2d of %d, hard %v", area.Place, goal.Goal.Text, good, average, usual, runs, goal.Goal.Hard)
+			if !goal.Goal.Hard && usual < runs/4 {
+				t.Errorf("%s: %q is not marked as hard, but a casual player who goes for it did it in only %d of %d runs", area.Place, goal.Goal.Text, usual, runs)
+			}
 			if good < c.least {
 				t.Errorf("%s: %q was reached in only %d of %d runs", area.Place, goal.Goal.Text, good, runs)
 			}
-			if c.key != "boss" && c.key != "almost" && average > runs*9/10 {
+			// The average player does wait for big moves to interrupt them, so that is no accident.
+			if !slices.Contains([]string{"boss", "almost", "stops", "interrupt"}, c.key) && average > runs*9/10 {
 				t.Errorf("%s: %q happens by the way", area.Place, goal.Goal.Text)
 			}
 		})

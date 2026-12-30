@@ -149,8 +149,8 @@ var yesterdayAreas = []Area{
 			{"boss", beatBoss("Night Mayor")},
 			{"excuses", putToSleep(2)},
 			{"drifted", onlyRoad("Take only the shady way")},
-			{"perfects", perfectsInARow(9)},
-			{"healthy", winHealthy(70)},
+			{"perfects", perfectsInARow(5)},
+			{"healthy", hard(winHealthy(80))},
 		}},
 	{Set: setByID("noon"), After: "lane", Quest: "supper_ready", Forks: yesterdayForks("Dry Sand", "Wet Sand", "Riva: Parcels wash up where it's wet.", 2, 6, 9),
 		Supplies: 9, Stages: 10, Gold: 38, Opening: noonOpening, Guests: []EnemyKind{freshPie, fallingDrip, loopingBall}, Words: []string{
@@ -166,9 +166,9 @@ var yesterdayAreas = []Area{
 		}, Challenges: []Challenge{
 			{"boss", beatBoss("Quarry Prince")},
 			{"wave", loseTowers(2)},
-			{"perfects", perfectsInARow(9)},
-			{"noheal", winWithHeals(3)},
-			{"time", winWithin(time.Minute)},
+			{"perfects", perfectsInARow(5)},
+			{"noheal", winWithHeals(5)},
+			{"time", hard(winWithin(65 * time.Second))},
 		}},
 	{Set: setByID("supper"), After: "noon", Quest: "august_hat", Forks: yesterdayForks("Garden", "Kitchen", "Emil: The best parcels are always in the kitchen.", 4, 7, 8),
 		Supplies: 9, Stages: 10, Gold: 38, Opening: supperOpening, Guests: []EnemyKind{oldSleepwalker, oldLamplighter, lateToast}, Words: []string{
@@ -182,19 +182,19 @@ var yesterdayAreas = []Area{
 			"Riva: If you pull at the perfect moment, no glass falls over.",
 		}, Challenges: []Challenge{
 			{"boss", beatBoss("Tablecloth")},
-			{"glasses", Goal{"Let every glass stand", func(r *Run) bool { return r.Hero.Deeds.Glasses > 0 }, noStatus}},
+			{"glasses", Goal{Text: "Let every glass stand", reached: func(r *Run) bool { return r.Hero.Deeds.Glasses > 0 }}},
 			{"drifted", onlyRoad("Take only the kitchen way")},
-			{"perfects", perfectsInARow(11)},
-			{"healthy", winHealthy(70)},
+			{"perfects", perfectsInARow(5)},
+			{"healthy", hard(winHealthy(80))},
 		}},
 }
 
 func putToSleep(n int) Goal {
-	return Goal{"Put him to sleep " + times(n, "time"), func(r *Run) bool { return r.Hero.Deeds.Naps >= n }, noStatus}
+	return Goal{Text: "Put him to sleep " + times(n, "time"), reached: func(r *Run) bool { return r.Hero.Deeds.Naps >= n }}
 }
 
 func loseTowers(n int) Goal {
-	return Goal{fmt.Sprintf("Let the wave take %d towers", n), func(r *Run) bool { return r.Hero.Deeds.Towers >= n }, noStatus}
+	return Goal{Text: fmt.Sprintf("Let the wave take %d towers", n), reached: func(r *Run) bool { return r.Hero.Deeds.Towers >= n }}
 }
 
 // lastCollection is fought at five to six, before the post office.
@@ -207,10 +207,10 @@ var lastCollection = Area{
 	Won: "Somebody rang", Lost: "Postmaster Snail: Come back yesterday.",
 	Words: []string{"Emil: Whatever lands on him twice dries his trail."}, // the rest was said before the fight
 	Challenges: []Challenge{
-		{bossKey, Goal{textRing, func(r *Run) bool { return r.Hero.Deeds.Rang }, noStatus}},
-		{"dry", Goal{"Dry his trail 3 times", func(r *Run) bool { return r.Hero.Deeds.Dried >= 3 }, noStatus}},
-		{"noheal", winWithHeals(1)},
-		{"time", winWithin(40 * time.Second)},
+		{bossKey, Goal{Text: textRing, reached: func(r *Run) bool { return r.Hero.Deeds.Rang }}},
+		{"dry", Goal{Text: "Dry his trail 3 times", reached: func(r *Run) bool { return r.Hero.Deeds.Dried >= 3 }}},
+		{"noheal", winWithHeals(2)},
+		{"time", hard(winWithin(18 * time.Second))},
 	},
 }
 
@@ -297,8 +297,8 @@ var yesterdaySpots = []Spot{
 // yesterdayAchievements are the long goals there.
 var yesterdayAchievements = []Achievement{
 	{Key: "foes", Name: "Since Yesterday", Text: "Meet 250 foes in Yesterday", Need: 250, count: foesBeaten},
-	{Key: "perfects", Name: "To the Minute", Text: "Finish 500 moves perfectly in Yesterday", Need: 500, count: perfectsDone},
-	{Key: "narrow", Name: "Five to Six", Text: "Win a fight with 10 HP or less left", Need: 1, count: narrowWins},
+	{Key: "perfects", Name: "To the Minute", Text: "Finish 300 moves perfectly in Yesterday", Need: 300, count: perfectsDone},
+	{Key: "narrow", Name: "Five to Six", Text: "Have 10 HP or less left after beating a foe", Need: 1, count: narrowWins},
 	{Key: "master", Name: "Best Day Ever", Text: "Finish all challenges of one area", Need: 1, count: areasMastered},
 	{Key: "skills", Name: "All Grown Up", Text: "Find every skill of this world", count: skillsFound},
 	{Key: "challenges", Name: "Home by Supper", Text: "Finish every challenge of this world", count: challengesDone},

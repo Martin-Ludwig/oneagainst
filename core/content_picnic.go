@@ -87,13 +87,13 @@ var picnicAreas = []Area{
 			{"boss", beatBoss("King Ant")},
 			{"heavy", dropBasket()},
 			{"drifted", onlyTall()},
-			{"perfects", perfectsInARow(9)},
-			{"healthy", winHealthy(60)},
+			{"perfects", perfectsInARow(5)},
+			{"healthy", hard(winHealthy(80))},
 		}},
 }
 
 func dropBasket() Goal {
-	return Goal{"Drop the basket on King Ant", func(r *Run) bool { return r.Hero.Deeds.Baskets > 0 }, noStatus}
+	return Goal{Text: "Drop the basket on King Ant", reached: func(r *Run) bool { return r.Hero.Deeds.Baskets > 0 }}
 }
 
 // onlyTall is onlyDrifted without snow.

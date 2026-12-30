@@ -27,8 +27,8 @@ func behindTheStove(area string) bool {
 }
 
 // streetWindows are dark ones in Match Street on the map. So many are lit as Lord Matchbox had
-// matches left.
-var streetWindows = [...]rl.Vector2{{X: 236, Y: 148}, {X: 204, Y: 152}, {X: 227, Y: 149}, {X: 245, Y: 155}, {X: 240, Y: 148}, {X: 236, Y: 154}}
+// matches left. All are left of the sign for the fight, which hides the houses behind it.
+var streetWindows = [...]rl.Vector2{{X: 204, Y: 152}, {X: 227, Y: 149}, {X: 215, Y: 149}, {X: 208, Y: 147}, {X: 220, Y: 154}, {X: 220, Y: 150}}
 
 func (h *hud) streetLight(p *core.Profile) {
 	for _, at := range streetWindows[:min(p.Counts[core.WindowsKey], len(streetWindows))] {
@@ -63,6 +63,8 @@ func matchesLook(l *core.LordMatchbox, _ *core.Run) display {
 var (
 	wood      = rl.Color{R: 220, G: 164, B: 92, A: 255}
 	woodLight = rl.Color{R: 252, G: 216, B: 140, A: 255}
+
+	soleEdge = rl.Color{R: 196, G: 208, B: 255, A: 255} // around the shadow of the shoe
 )
 
 // peg draws it with its spring at x, y. open is how far the jaws stand apart.
@@ -125,7 +127,7 @@ func dockmasterLook(m *core.Dockmaster, r *core.Run) display {
 			h.shine(x, 350, 130, 60, with(gold, 0.35+0.25*pulse(2)))
 			box(x-22, 334, 44, 26, ink)
 			box(x-20, 336, 40, 22, gold)
-			h.text("x2", x, 336, 2, 0.5, ink)
+			h.write("x2", x, 335, 2, 0.5, 0, ink) // without an edge, it would fill the letters
 		}
 	}
 	return d
@@ -140,6 +142,12 @@ func oval(x, y, w, height float32, c rl.Color) {
 	}
 }
 
+// rimmed is an oval with a bright edge: a dark one alone is lost on the dark floors here.
+func rimmed(x, y, w, height float32, edge, c rl.Color) {
+	oval(x, y, w+12, height+8, edge)
+	oval(x, y, w, height, c)
+}
+
 // stepsLook is the shadow of a shoe over the ring and the dust that trickles down. When the
 // foot comes down (Steps.Stepped) the bars are seen to slip back.
 func stepsLook(s *core.Steps, _ *core.Run) display {
@@ -148,9 +156,9 @@ func stepsLook(s *core.Steps, _ *core.Run) display {
 	}
 	return display{
 		below: func(*hud) {
-			c := with(ink, 0.55+0.15*pulse(2))
-			oval(290, 290, 190, 40, c) // sole
-			oval(408, 290, 72, 32, c)  // heel
+			edge, c := with(soleEdge, 0.6+0.4*pulse(2)), with(ink, 0.9)
+			rimmed(290, 290, 180, 40, edge, c) // sole
+			rimmed(424, 290, 60, 32, edge, c)  // heel
 		},
 		draw: func(*hud, *scene) {
 			t := float32(s.Since.Seconds())
@@ -181,10 +189,11 @@ func wheelLook(w *core.Wheel, _ *core.Run) display {
 			near := 1 - max(float32(w.Next)/float32(core.RollShows), 0)
 			width := 150 + 250*near
 			right := float32(foeX + 80)
+			edge := with(rl.Red, 0.6+0.4*pulse(4))
 			if w.Still > 0 { // held: the shadow waits
-				oval(right-width/2, 296, width+12, 44, with(gold, 0.5+0.3*pulse(3)))
+				edge = with(gold, 0.6+0.4*pulse(3))
 			}
-			oval(right-width/2, 296, width, 36, with(ink, 0.45+0.4*near))
+			rimmed(right-width/2, 296, width, 36, edge, with(ink, 0.9))
 		}
 	}
 	d.draw = func(h *hud, _ *scene) {

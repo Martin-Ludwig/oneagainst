@@ -111,8 +111,8 @@ var sugarAreas = []Area{
 			{bossKey, beatBoss("The Portrait")},
 			{"refuse", counted(refusedKey, 10, "Turn down 10 compliments")},
 			{"drifted", onlyRoad("Always take the Shouting Side")},
-			{"perfects", perfectsInARow(9)},
-			{"healthy", winHealthy(70)},
+			{"perfects", perfectsInARow(5)},
+			{"healthy", hard(winHealthy(80))},
 		}},
 	{Set: setByID("bakery"), Trick: newCompliments, After: "avenue",
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Past the Shelves", "Past the Ovens"}, Line: "Baker: The ovens are quicker, but they're hot, and so are the cooks."},
@@ -127,9 +127,9 @@ var sugarAreas = []Area{
 		}, Challenges: []Challenge{
 			{bossKey, beatBoss("The Seventh Layer")},
 			{"praise", counted(praisedKey, 5, "Win 5 fights while praised")},
-			{"noheal", winWithHeals(3)},
-			{"perfects", perfectsInARow(9)},
-			{"time", winWithin(75 * time.Second)},
+			{"noheal", winWithHeals(5)},
+			{"perfects", perfectsInARow(5)},
+			{"time", hard(winWithin(75 * time.Second))},
 		}},
 	{Set: &Set{
 		ID: bakingContest, Name: "The Baking Contest", Place: "The Market Square", Color: "#ECC09C", Spark: "#FFF8E8",
@@ -139,7 +139,7 @@ var sugarAreas = []Area{
 	}, Challenges: []Challenge{
 		{bossKey, finishTheCake()},
 		{"better", counted(betterKey, 1, "Bake a better cake than the Baker")},
-		{"flawless", countedOnce(flawless, 5, "Add 5 perfect ingredients in one contest")},
+		{"flawless", hard(countedOnce(flawless, 5, "Add 5 perfect ingredients in one contest"))},
 	}},
 }
 

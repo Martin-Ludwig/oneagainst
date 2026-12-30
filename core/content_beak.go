@@ -50,8 +50,8 @@ var beakAreas = []Area{
 			{bossKey, beatNamed("Captain Bill")},
 			{"inside", counted(insideKey, 4, "Land 4 hits from inside the beak")},
 			{"drifted", onlyRoad("Always take the other way")},
-			{"perfects", perfectsInARow(9)},
-			{"noheal", winWithHeals(4)},
+			{"perfects", perfectsInARow(5)},
+			{"noheal", hard(winWithHeals(3))},
 		}},
 }
 

@@ -133,8 +133,8 @@ var yardAreas = []Area{
 			{bossKey, beatBoss("Old Clinker")},
 			{"ring", counted(ringKey, 3, "Make Old Clinker ring 3 times")},
 			{"drifted", onlyRoad("Always take the Long Way")},
-			{"perfects", perfectsInARow(9)},
-			{"healthy", winHealthy(70)},
+			{"perfects", perfectsInARow(5)},
+			{"healthy", hard(winHealthy(80))},
 		}},
 	{Set: setByID("pattern"), After: "slag", Trick: newTracing,
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Stairs", "Ladder"}, Line: "Riva: That ladder's missing half its rungs. I like it."},
@@ -150,9 +150,9 @@ var yardAreas = []Area{
 		}, Challenges: []Challenge{
 			{bossKey, beatBoss("The Blueprint")},
 			{"follow", counted(followedKey, 20, "Use up 20 follow-ups")},
-			{"noheal", winWithHeals(3)},
-			{"perfects", perfectsInARow(9)},
-			{"time", winWithin(65 * time.Second)},
+			{"noheal", winWithHeals(4)},
+			{"perfects", perfectsInARow(5)},
+			{"time", hard(winWithin(70 * time.Second))},
 		}},
 	{Set: setByID("cooling"), After: "pattern",
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Right Side", "Left Side"}, Line: "Night Watch: Sorry, it's dark on the left. I've only got one lamp."},
@@ -169,8 +169,8 @@ var yardAreas = []Area{
 			{bossKey, beatBoss("The Night Watch")},
 			{"light", counted(inLightKey, 8, "Land 8 costly hits in the light")},
 			{"drifted", onlyRoad("Always take the Left Side")},
-			{"perfects", perfectsInARow(11)},
-			{"healthy", winHealthy(70)},
+			{"perfects", perfectsInARow(5)},
+			{"healthy", hard(winHealthy(80))},
 		}},
 }
 
@@ -196,8 +196,8 @@ var bigFurnace = Area{
 	Challenges: []Challenge{
 		{bossKey, beatBoss("Foundry Mother")},
 		{"song", counted(inTimeKey, 1, "Finish the song before the ladle is full")},
-		{"noheal", winWithHeals(1)},
-		{"time", winWithin(36 * time.Second)},
+		{"noheal", winWithHeals(2)},
+		{"time", hard(winWithin(33 * time.Second))},
 	},
 }
 
@@ -287,8 +287,8 @@ var yardSpots = []Spot{
 
 var yardAchievements = []Achievement{
 	{Key: "foes", Name: "Family Business", Text: "Meet 250 foes in the Casting Yard", Need: 250, count: foesBeaten},
-	{Key: "perfects", Name: "Clean Cast", Text: "Finish 500 moves perfectly in the Casting Yard", Need: 500, count: perfectsDone},
-	{Key: "narrow", Name: "Still Warm", Text: "Win a fight with 10 HP or less left", Need: 1, count: narrowWins},
+	{Key: "perfects", Name: "Clean Cast", Text: "Finish 300 moves perfectly in the Casting Yard", Need: 300, count: perfectsDone},
+	{Key: "narrow", Name: "Still Warm", Text: "Have 10 HP or less left after beating a foe", Need: 1, count: narrowWins},
 	{Key: "master", Name: "Solid Work", Text: "Finish all challenges of one area", Need: 1, count: areasMastered},
 	{Key: "skills", Name: "Every Mould Filled", Text: "Find every skill of this world", count: skillsFound},
 	{Key: "challenges", Name: "Rings True", Text: "Finish every challenge of this world", count: challengesDone},

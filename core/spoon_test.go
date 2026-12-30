@@ -173,6 +173,9 @@ func TestTheClampWaitsForWhatLoads(t *testing.T) {
 	if d.Pass(b); d.Held != costly {
 		t.Error("it does not clamp afterwards")
 	}
+	if letPass(r, clampEvery+2*frame); d.Held != costly {
+		t.Error("it leaves the next one out")
+	}
 }
 
 func TestTheClampIsGoneAfterAVictory(t *testing.T) {
