@@ -291,8 +291,16 @@ def small50(): small([('millworks', 'The Millworks'), ('backmeadow', 'Behind the
 def icons50(): SKILLS.clear(); sets('50', ('millworks', 'backmeadow'), 'skills', [('millworks_scoop', 'Flour Scoop'), ('millworks_flour', 'Flour Cloud'), ('millworks_bread', 'Thursday Bread'), ('millworks_turn', 'Full Turn'), ('millworks_cog', 'Spare Cog'), ('backmeadow_tree', 'Painted Tree'), ('backmeadow_rope', 'Sun Rope'), ('backmeadow_tea', 'Stage Tea'), ('backmeadow_sun', 'Falling Sun'), ('backmeadow_cue', 'Whispered Cue')])
 def map50(): map42('backstage', (1,), ('backstage',), 'act_minute')
 
+def foes51(): rows42((('Punch Card', 'punchcard'), ('Lunch Pail', 'lunchpail')))
+def bosses51(): boss('Overtime', 'overtime', [('coal 2', 'c2_idle', 0), ('coal 5', 'c5_idle', 0), ('one more', 'shovels', 0), ('whistles', 'whistles', 1), ('goes home', 'home', 0)]); bits('boardbits', [[('already in it', 'mouldseat', 'idle', 0), ('moves over', 'mouldseat', 'moves', 3)]], 'hopper')
+def places51(): q = both50(); F = fight29; sheet_of([F('shifts', of('punchcard'), **q), F('shifts', of('lunchpail'), **q), F('shifts', of('overtime', 'c5_idle', 0), **q)], 'orte')
+def small51(): small([('shifts', 'Between Shifts')], [], [], 'kleines')
+def icons51(): SKILLS.clear(); sets('51', ('shifts',), 'skills', [('shifts_shovel', 'Coal Shovel'), ('shifts_lunch', 'Full Lunch'), ('shifts_whistle', 'Steam Whistle'), ('shifts_apron', 'Leather Apron'), ('shifts_coffee', 'Night Shift')])
+def map51(): map42('backstage', (2,), ('backstage_2',), 'act_scarf')
 
-ACTS = {'50': [look50, foes50, bosses50, bits50, places50, small50, icons50, map50],
+
+ACTS = {'51': [foes51, bosses51, places51, small51, icons51, map51],
+    '50': [look50, foes50, bosses50, bits50, places50, small50, icons50, map50],
     '49': [foes49, bosses49, lamps49, places49, small49, icons49],
     '48': [foes48, bosses48, places48, small48, icons48],
     '47': [foes47, bosses47, places47, small47, icons47, map47],
