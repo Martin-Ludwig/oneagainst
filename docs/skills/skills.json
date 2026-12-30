@@ -8807,8 +8807,8 @@
    "boss": {
     "id": "the_tide_table",
     "name": "The Tide Table",
-    "hp": 400,
-    "power": 17,
+    "hp": 450,
+    "power": 16,
     "pauseMs": 450,
     "skills": [
      "basic_jab",
@@ -8866,8 +8866,8 @@
    "boss": {
     "id": "loudest_gull",
     "name": "Loudest Gull",
-    "hp": 400,
-    "power": 17,
+    "hp": 450,
+    "power": 16,
     "pauseMs": 450,
     "skills": [
      "basic_jab",
