@@ -257,6 +257,7 @@ area shifts
 area shore
 area skies
 area slag
+area sleepingship
 area slope
 area sootport
 area square
@@ -803,6 +804,11 @@ challenge slag/drifted
 challenge slag/healthy
 challenge slag/perfects
 challenge slag/ring
+challenge sleepingship/boss
+challenge sleepingship/drifted
+challenge sleepingship/noheal
+challenge sleepingship/perfects
+challenge sleepingship/quiet
 challenge slope/boss
 challenge slope/drifted
 challenge slope/healthy
@@ -968,6 +974,7 @@ find nameless
 find night_list
 find old_ballot
 find one_long_track
+find other_slipper
 find papercrown
 find peacock_receipt
 find pillowcase
@@ -1090,6 +1097,7 @@ gem shelf
 gem shifts
 gem shore
 gem slag
+gem sleepingship
 gem slope
 gem sootport
 gem square
@@ -1152,6 +1160,7 @@ quest make_a_path
 quest make_noise
 quest make_them_snap
 quest may_they_dance
+quest my_left_one
 quest my_own_front_door
 quest names_on_the_cells
 quest need_the_exercise
@@ -1252,6 +1261,7 @@ scene after_practising_with_eggs
 scene after_put_the_kettle_on
 scene after_ready_cup
 scene after_small_round_hole
+scene after_still_with_me
 scene after_teabag_sail
 scene after_the_big_drawer
 scene after_the_number
@@ -1347,6 +1357,7 @@ scene now_i_am_tired
 scene number_31
 scene one_drop_left_behind
 scene one_friend_short
+scene one_knock
 scene one_little_root
 scene one_name
 scene one_nightmare
@@ -1392,6 +1403,7 @@ scene take_it_anyway
 scene tea_is_at_four
 scene terrible_at_last
 scene that_is_a_fine
+scene thats_my_whole_job
 scene thats_the_sea
 scene the_bill
 scene the_crank
@@ -1402,6 +1414,7 @@ scene the_good_bowl
 scene the_last_row
 scene the_lighthouse
 scene the_other_half
+scene the_pipe_isnt
 scene the_tea
 scene third_ship
 scene this_thursday
@@ -1517,6 +1530,7 @@ set shelf
 set shifts
 set shore
 set slag
+set sleepingship
 set slope
 set sootport
 set square
@@ -1984,6 +1998,11 @@ skill slag_crust
 skill slag_ladle
 skill slag_offcut
 skill slag_toll
+skill sleepingship_candle
+skill sleepingship_quilt
+skill sleepingship_snore
+skill sleepingship_soup
+skill sleepingship_tiptoe
 skill slope_axe
 skill slope_barrel
 skill slope_breath
@@ -2185,6 +2204,8 @@ spot littledoor/cuckoohouse
 spot littledoor/ferrydoor
 spot littledoor/jar_without_sound
 spot littledoor/notneeded
+spot littledoor/ship_with_a_teapot
+spot littledoor/sleepingship
 spot littledoor/soupferry
 spot low/basin
 spot low/bath

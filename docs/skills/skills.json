@@ -1547,6 +1547,15 @@
    "supplies": 9,
    "newVocabulary": [],
    "why": "Nur Daten."
+  },
+  {
+   "step": 102,
+   "set": "sleepingship",
+   "rank": 0,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Nur Daten."
   }
  ],
  "sets": [
@@ -9024,6 +9033,77 @@
     ],
     "look": "Das größte Glas im Regal, darin tanzt eine ganze Hochzeit",
     "trick": "Skills der beiden abwechseln, dann geht der Deckel auf"
+   }
+  },
+  {
+   "id": "sleepingship",
+   "name": "Sleeping Ship",
+   "playstyle": "Nachts an Bord: schleichen, schnarchen, Suppe wärmen.",
+   "palette": [
+    "#F0C870",
+    "#4C5C80",
+    "#785848",
+    "#141828"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "sleepingship_candle",
+      "noses_pepper"
+     ],
+     "text": "Brennt der Gegner, brennt der Pfeffer noch mehr"
+    }
+   ],
+   "area": {
+    "id": "the_sleeping_ship",
+    "name": "The Sleeping Ship",
+    "look": "Der Gang eines alten Schiffs bei Nacht, durch die runden Fenster schläft jemand."
+   },
+   "enemies": [
+    {
+     "id": "floorboard",
+     "name": "Floorboard",
+     "hp": 120,
+     "power": 11,
+     "pauseMs": 700,
+     "skills": [
+      "basic_blade",
+      "basic_guard"
+     ],
+     "look": "Eine Diele, die sich aufrichtet und knarrt",
+     "trick": "Mit Schild: Geduld"
+    },
+    {
+     "id": "soup_pot",
+     "name": "Soup Pot",
+     "hp": 120,
+     "power": 11,
+     "pauseMs": 600,
+     "skills": [
+      "basic_blade",
+      "basic_heavy"
+     ],
+     "look": "Ein ganz neuer Suppentopf, das Preisschild hängt noch dran",
+     "trick": "Großer Zug: im goldenen Teil treffen"
+    }
+   ],
+   "guests": [
+    "slipper",
+    "soot_owl"
+   ],
+   "boss": {
+    "id": "the_night_light",
+    "name": "The Night Light",
+    "hp": 400,
+    "power": 17,
+    "pauseMs": 450,
+    "skills": [
+     "basic_jab",
+     "basic_heavy",
+     "basic_kick"
+    ],
+    "look": "Ein kleiner leuchtender Pilz mit Stecker, sie steht mitten im Gang",
+    "trick": "Nicht zu viel Licht machen, sonst dreht sich jemand um"
    }
   }
  ],
@@ -34212,6 +34292,232 @@
      "follow": null,
      "impact": "Ein Schild, auf dem etwas Nettes steht.",
      "icon": "A paper label with a heart."
+    }
+   ]
+  },
+  {
+   "id": "sleepingship_candle",
+   "set": "sleepingship",
+   "name": "Night Candle",
+   "slot": "free",
+   "text": "Hit for 11 and burn the foe for 3 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Night Candle",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 11
+      },
+      {
+       "do": "apply",
+       "status": "burn",
+       "amount": 3,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 6,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 6."
+     },
+     "impact": "Eine Kerze, die man besser nicht umstößt.",
+     "icon": "A small candle on a plate."
+    }
+   ]
+  },
+  {
+   "id": "sleepingship_soup",
+   "set": "sleepingship",
+   "name": "Midnight Soup",
+   "slot": "heal",
+   "text": "Heal 25.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 12,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Midnight Soup",
+     "chargeMs": 900,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 25
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "gain_energy",
+        "amount": 1
+       }
+      ],
+      "text": "Any other skill gives 1 energy."
+     },
+     "impact": "Ein Teller Suppe, wenn alle anderen schlafen.",
+     "icon": "A bowl of soup and a moon."
+    }
+   ]
+  },
+  {
+   "id": "sleepingship_snore",
+   "set": "sleepingship",
+   "name": "Loud Snore",
+   "slot": "free",
+   "text": "Hit for 12 three times.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Loud Snore",
+     "chargeMs": 1500,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 12,
+       "hits": 3
+      }
+     ],
+     "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "burn",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "A burning foe takes 8 more."
+     },
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 8,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 8."
+     },
+     "impact": "Dreimal schnarcht jemand, dass die Wand wackelt.",
+     "icon": "Big letters Z out of a nose."
+    }
+   ]
+  },
+  {
+   "id": "sleepingship_tiptoe",
+   "set": "sleepingship",
+   "name": "On Tiptoe",
+   "slot": "free",
+   "text": "Haste for 5 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 12,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "On Tiptoe",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "haste",
+       "amount": 5,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 7
+       }
+      ],
+      "text": "A hit does 7 more."
+     },
+     "impact": "Ganz leise, und doch sehr schnell.",
+     "icon": "A sock on tiptoe."
+    }
+   ]
+  },
+  {
+   "id": "sleepingship_quilt",
+   "set": "sleepingship",
+   "name": "Folded Quilt",
+   "slot": "free",
+   "text": "Shield 18.",
+   "passive": null,
+   "lasting": {
+    "trigger": "interval",
+    "seconds": 8,
+    "if": null,
+    "effects": [
+     {
+      "do": "heal",
+      "amount": 5
+     }
+    ],
+    "text": "You heal 5 every 8 seconds."
+   },
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Folded Quilt",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 18,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Eine Decke, die jemand ordentlich gefaltet hat.",
+     "icon": "A neatly folded quilt."
     }
    ]
   }
