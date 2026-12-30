@@ -97,6 +97,11 @@ func Shots(id string) []string {
 		for i := range s.Slides {
 			all = append(all, fmt.Sprintf("scene/%s/%d", s.Key, i))
 		}
+		if s.Fight != nil {
+			for _, at := range []int{0, 3, 5, 9, 14, 16} { // seconds
+				all = append(all, fmt.Sprintf("fight/%s/%d", s.Key, at))
+			}
+		}
 	}
 	act := acts[slices.IndexFunc(acts, func(a Act) bool {
 		return a.World.ID == id || a.Sequel != nil && a.Sequel.Area == id
@@ -182,6 +187,17 @@ func (g *Game) Shoot(name string) {
 				g.Profile = upTo(acts[len(acts)-1].first())
 				story := g.Profile.told(s.Slides[number(1)])
 				g.showStory([]Slide{story}, func() {})
+			}
+		}
+		return
+	case "fight": // that of a scene
+		for _, s := range everyScene() {
+			if s.Key == words[0] && s.Fight != nil {
+				g.Profile = upTo(acts[len(acts)-1].first())
+				g.hold(s, func() {})
+				r := g.Screen.(*Run)
+				r.Shake = Shake{}
+				r.probe(time.Duration(number(1))*time.Second + time.Second/2)
 			}
 		}
 		return

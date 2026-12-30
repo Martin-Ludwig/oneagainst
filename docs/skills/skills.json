@@ -1538,6 +1538,15 @@
    "supplies": 9,
    "newVocabulary": [],
    "why": "Nur Daten."
+  },
+  {
+   "step": 101,
+   "set": "cuckoohouse",
+   "rank": 0,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Nur Daten."
   }
  ],
  "sets": [
@@ -8956,6 +8965,65 @@
     ],
     "look": "Eine dicke Kerze mit Strichen, sie beugt sich unter den Tisch",
     "trick": "Sie verbrennt sich selbst, schnell sein lohnt sich"
+   }
+  },
+  {
+   "id": "cuckoohouse",
+   "name": "Cuckoo House",
+   "playstyle": "Einmachen: klopfen, öffnen, beschriften.",
+   "palette": [
+    "#D87888",
+    "#B89058",
+    "#F0E0C0",
+    "#30242C"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "cuckoohouse_lid",
+      "innercell_breakout"
+     ],
+     "text": "Mit Riss trifft der Ausbruch schwerer"
+    }
+   ],
+   "area": {
+    "id": "the_cuckoo_house",
+    "name": "The Cuckoo House",
+    "look": "Regale bis unters Dach, in jedem Glas läuft ein kleiner Augenblick im Kreis."
+   },
+   "enemies": [
+    {
+     "id": "jam_jar",
+     "name": "Jam Jar",
+     "hp": 120,
+     "power": 11,
+     "pauseMs": 650,
+     "skills": [
+      "basic_blade",
+      "basic_guard"
+     ],
+     "look": "Ein Marmeladenglas, in dem jemand Kerzen ausbläst, es hält die Luft an",
+     "trick": "Mit Schild: Geduld"
+    }
+   ],
+   "guests": [
+    "label",
+    "loose_spring",
+    "cuckoo_bird"
+   ],
+   "boss": {
+    "id": "fullest_jar",
+    "name": "Fullest Jar",
+    "hp": 400,
+    "power": 17,
+    "pauseMs": 450,
+    "skills": [
+     "basic_jab",
+     "basic_heavy",
+     "basic_kick"
+    ],
+    "look": "Das größte Glas im Regal, darin tanzt eine ganze Hochzeit",
+    "trick": "Skills der beiden abwechseln, dann geht der Deckel auf"
    }
   }
  ],
@@ -33893,6 +33961,257 @@
      },
      "impact": "Unter das Tischtuch, und weg.",
      "icon": "The lace edge of a tablecloth."
+    }
+   ]
+  },
+  {
+   "id": "cuckoohouse_hammer",
+   "set": "cuckoohouse",
+   "name": "Little Hammer",
+   "slot": "auto",
+   "text": "Taps for 6 twice, then hits for 15.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Little Hammer",
+     "chargeMs": 450,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 6
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein kleiner Hammer klopft an die Glocke.",
+     "icon": "A tiny clock hammer."
+    },
+    {
+     "name": "Ding",
+     "chargeMs": 500,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 6
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Es klingelt.",
+     "icon": "A small bell."
+    },
+    {
+     "name": "Dong",
+     "chargeMs": 900,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 15
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Es klingelt sehr viel lauter.",
+     "icon": "A big bell with sound lines."
+    }
+   ]
+  },
+  {
+   "id": "cuckoohouse_lid",
+   "set": "cuckoohouse",
+   "name": "Loose Lid",
+   "slot": "free",
+   "text": "Hit for 13 and crack the armor.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Loose Lid",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 13
+      },
+      {
+       "do": "apply",
+       "status": "cracked",
+       "amount": 1,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 5
+       }
+      ],
+      "text": "Any other skill heals 5."
+     },
+     "impact": "Ein Deckel springt ab und trifft genau die Naht.",
+     "icon": "A jar lid popping off."
+    }
+   ]
+  },
+  {
+   "id": "cuckoohouse_jam",
+   "set": "cuckoohouse",
+   "name": "Birthday Jam",
+   "slot": "heal",
+   "text": "Heal 22 and gain Shield 6.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Birthday Jam",
+     "chargeMs": 800,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 22
+      },
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 6,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 6
+       }
+      ],
+      "text": "A hit does 6 more."
+     },
+     "impact": "Ein Löffel Marmelade von einem guten Tag.",
+     "icon": "A spoon of red jam with a candle."
+    }
+   ]
+  },
+  {
+   "id": "cuckoohouse_shelf",
+   "set": "cuckoohouse",
+   "name": "Whole Shelf",
+   "slot": "free",
+   "text": "Hit for 35.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Whole Shelf",
+     "chargeMs": 1500,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 35
+      }
+     ],
+     "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "cracked",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "A cracked foe takes 8 more."
+     },
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 8,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 8."
+     },
+     "impact": "Ein ganzes Regal kippt um, Glas für Glas.",
+     "icon": "A falling shelf of jars."
+    }
+   ]
+  },
+  {
+   "id": "cuckoohouse_label",
+   "set": "cuckoohouse",
+   "name": "Kind Label",
+   "slot": "free",
+   "text": "Shield 18.",
+   "passive": null,
+   "lasting": {
+    "trigger": "interval",
+    "seconds": 7,
+    "if": null,
+    "effects": [
+     {
+      "do": "apply",
+      "status": "haste",
+      "amount": 1,
+      "to": "self"
+     }
+    ],
+    "text": "You gain Haste for 1 second every 7 seconds."
+   },
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Kind Label",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 18,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein Schild, auf dem etwas Nettes steht.",
+     "icon": "A paper label with a heart."
     }
    ]
   }

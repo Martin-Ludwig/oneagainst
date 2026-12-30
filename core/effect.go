@@ -123,6 +123,8 @@ func (f *Fighter) leave(m *Move, missed bool) {
 func (f *Fighter) land(i int, foe *Fighter, early bool) {
 	chain := &f.Chains[i]
 	m := chain.Next()
+	lent := f.lent
+	f.lent, early = false, early && !lent
 	skilled := !f.Tireless || i > 0
 	gap := skilled && foe.gapes()
 	chosen := !f.Tireless || i > 0 || early // and not only the basic attack that goes on by itself
@@ -148,7 +150,7 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 		l.Linked = m.Link.If.Status
 	}
 
-	blow := Blow{Index: i, Move: m, Pressed: !f.Tireless || i > 0, Early: early, Hers: l.Hers, Theirs: len(f.Tricks) > 0, Parried: m.Big && f.Weight > 0 && f.Parried}
+	blow := Blow{Index: i, Move: m, Pressed: !f.Tireless || i > 0, Early: early, Hers: l.Hers, Theirs: len(f.Tricks) > 0, Parried: m.Big && f.Weight > 0 && f.Parried, Lent: lent}
 	aims, spared := false, false
 	for _, t := range list {
 		aims = aims || t.aims()
@@ -290,6 +292,7 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 			blow.Damage, blow.Stopped = l.Damage, broke
 			f.blows = append(f.blows, blow)
 		}
+		f.repaid(i, m, lent)
 		d.Costly += one(m.Energy < 0)
 		if len(f.Tricks) == 0 && m.Energy < 0 && hit && l.Damage > 0 {
 			d.count(costlyKey)
@@ -314,7 +317,7 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 		f.peel()
 		d.Perfects++
 		d.Streak++
-	case !f.atOnce(i):
+	case !f.atOnce(i) && !lent: // nobody could have finished that one early
 		d.Streak = 0
 	}
 	if m.Heals() || m.Skill.Slot == Heal {

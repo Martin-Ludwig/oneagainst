@@ -90,6 +90,7 @@ type Blow struct {
 	Parried bool // a move of the foe of which little was left because of a perfect finish
 	Hers    bool // Riva has made it
 	Theirs  bool // the foe has made it
+	Lent    bool // it landed at once because time was borrowed, see borrow.go
 }
 
 // Costly reports whether it cost energy.

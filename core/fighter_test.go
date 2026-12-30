@@ -24,8 +24,10 @@ func (p *Profile) graduate() {
 
 // hearAll leaves no scene to be told when the game starts.
 func (p *Profile) hearAll() {
-	for _, s := range p.interrupted() {
-		p.Seen = append(p.Seen, s.Key)
+	for left := p.untold(p.interrupted()); len(left) > 0; left = p.untold(p.interrupted()) { // one may lead to the next
+		for _, s := range left {
+			p.Seen = append(p.Seen, s.Key)
+		}
 	}
 	p.Seen = append(p.Seen, owedKey, flightHome.Key)
 }
