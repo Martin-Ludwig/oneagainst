@@ -7170,7 +7170,7 @@
    "boss": {
     "id": "captain_bill",
     "name": "Captain Bill",
-    "hp": 330,
+    "hp": 345,
     "power": 23,
     "pauseMs": 450,
     "skills": [

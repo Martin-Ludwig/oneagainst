@@ -48,7 +48,7 @@ var beakAreas = []Area{
 			"Captain Bill: Then you will haff to make me open it.",
 		}, Challenges: []Challenge{
 			{bossKey, beatNamed("Captain Bill")},
-			{"inside", counted(insideKey, 8, "Land 8 hits from inside the beak")},
+			{"inside", counted(insideKey, 4, "Land 4 hits from inside the beak")},
 			{"drifted", onlyRoad("Always take the other way")},
 			{"perfects", perfectsInARow(9)},
 			{"noheal", winWithHeals(4)},
@@ -122,6 +122,7 @@ var (
 		}},
 	}}
 	beakEnding = Scene{Key: "it_is_all_back", Slides: []Slide{
+		{Key: "beak_inside", Stands: 3 * time.Second},
 		{Key: "beak_sneeze", Lines: []string{
 			"Captain Bill: Oh. So that is where the pier went. I only pick things up because I like them.",
 			"Deckhand: The band's damp, but it still plays. They say that the view was lovely in there.",
