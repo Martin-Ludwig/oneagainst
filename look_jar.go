@@ -57,7 +57,7 @@ const (
 	glassX, glassY = 34, 226 // at the left edge, above the HP of the two
 	theirsX        = 606     // at the right edge, beside the foe
 	jarBesideX     = 556     // beside the head of the boss, under the pause
-	throngX        = 300     // the bars of Rush Hour, in the air above the two
+	throngX        = 196     // the bars of Rush Hour, above the two and beside the numbers of its ring
 	outFor         = 500 * time.Millisecond
 )
 
@@ -163,7 +163,8 @@ func jarRules() {
 		}}
 		i := x.Strikes - 1
 		switch {
-		case x.Over:
+		case x.Over: // both go down, and it stays where it is
+			d.him, d.her, d.stays = "sit", "sit", true
 		case i >= 0 && x.Bars[i].Charged < time.Second:
 			d.pose, d.firm = "now"+strconv.Itoa(i), true
 		case x.Clock < time.Second:
@@ -251,9 +252,9 @@ func (h *hud) nearlySigns(n *core.Nearly) {
 // throngBars are the four bars of Rush Hour, which all load at the same time.
 func (h *hud) throngBars(t *core.Throng) {
 	for i, bar := range t.Bars {
-		x, y := float32(throngX), float32(10+14*i)
-		box(x-2, y-2, 100, 12, ink)
-		box(x, y, 96, 8, hollow)
-		box(x, y, 2*round(48*bar.Progress()), 8, amber)
+		x, y := float32(throngX), float32(8+11*i)
+		box(x-2, y-2, 100, 10, ink)
+		box(x, y, 96, 6, hollow)
+		box(x, y, 2*round(48*bar.Progress()), 6, amber)
 	}
 }

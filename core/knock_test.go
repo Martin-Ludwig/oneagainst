@@ -24,14 +24,14 @@ func TestCostlyHitsLightWindows(t *testing.T) {
 	if l.Bright() != 1 || !harder(1) {
 		t.Errorf("%d windows after one hit", l.Bright())
 	}
-	letPass(r, windowStays/2)
+	letPass(r, WindowStays/2)
 	if press(r, costly, false); l.Bright() != 2 || !harder(2) {
 		t.Errorf("%d windows after two hits", l.Bright())
 	}
-	if letPass(r, windowStays/2+frame); l.Bright() != 1 || !harder(1) {
+	if letPass(r, WindowStays/2+frame); l.Bright() != 1 || !harder(1) {
 		t.Errorf("%d windows when the first is dark again", l.Bright())
 	}
-	if letPass(r, windowStays/2); l.Bright() != 0 || !harder(0) {
+	if letPass(r, WindowStays/2); l.Bright() != 0 || !harder(0) {
 		t.Errorf("%d windows stay bright", l.Bright())
 	}
 	if len(r.Enemy.said) != 1 {
@@ -48,12 +48,12 @@ func TestTheThirdWindowStopsEverybody(t *testing.T) {
 	for range windowsMost {
 		press(r, costly, false)
 	}
-	if l.Turning == 0 || r.Hero.Halt != windowStops {
+	if l.Turning == 0 || r.Hero.Halt != WindowStops {
 		t.Fatalf("turning %v, halted %v", l.Turning, r.Hero.Halt)
 	}
 	r.Hero.states = [statusCount]state{} // whatever still burns would take HP
 	charged, hp := r.Enemy.Bar.Charged, r.Hero.HP
-	for d := time.Duration(0); d < windowStops-2*frame; d += frame {
+	for d := time.Duration(0); d < WindowStops-2*frame; d += frame {
 		r.Update(Input{}, frame)
 	}
 	if r.Enemy.Bar.Move != big || r.Enemy.Bar.Charged != charged || r.Hero.HP != hp || l.Bright() != windowsMost {
