@@ -58,3 +58,7 @@ sock_she_walks_ahead     Riva walks ahead of Tau on purpose, her eyes are on the
 
 # act 47
 crank_nobody_hears       the two shout up to the kitchen, where nobody hears them
+
+# act 48
+broom_were_down_here     Tau calls up to the lamp, which swings far above him
+broom_a_huge_ear         both look up at the ear, the only thing that moves

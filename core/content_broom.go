@@ -163,7 +163,7 @@ var broomAct = Act{
 	Rare:   []string{"floor_plank"},
 	Nights: broomNights,
 	Bosses: map[string]Master{
-		"floor": {Moves: broomSkills},
+		"floor": {Moves: broomSkills, Trick: newBroom},
 	},
 	Finds:    broomFinds,
 	Voices:   []string{"Speck", "Little"},
