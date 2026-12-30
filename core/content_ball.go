@@ -94,7 +94,7 @@ var ballAreas = []Area{
 			{"spill", counted(fullKey, 3, "Win the hat 3 times with 4 coins in it")},
 			{"drifted", onlyRoad("Always take the Big Stairs")},
 			{"perfects", perfectsInARow(9)},
-			{"noheal", winWithHeals(4)},
+			{"noheal", winWithHeals(3)},
 		}},
 }
 
@@ -299,7 +299,7 @@ var ballAct = Act{
 		"gallery":    {Moves: bidderSkills, Trick: newHighestBidder},
 	},
 	Finds:    ballFinds,
-	Visits:   ballVisits,
+	Visits:   append(ballVisits, ballEnding),
 	Voices:   []string{"Old Lady"},
 	Evenings: ballEvenings,
 	Gossip: []Hearsay{

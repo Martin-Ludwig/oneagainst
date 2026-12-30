@@ -4,7 +4,7 @@ The hall glows, and the one who is worth nothing stands in the middle of it. Nob
 from story_piggy import *
 from story_bill import _I, _curve
 from PIL import Image as _P
-import bidder, canape, chandelierarm, costume212, dancecard, grandma, hat, map_favours as MF, monkey, mrtare, rabbit, scene_ball as SA, usher, wallflower
+import bidder, canape, chandelierarm, costume212, dancecard, grandma, hat, map_favours as MF, monkey, mrtare, rabbit, scene_ball as SA, usher, wallflower, minihopper
 
 story_evenfield.MATS |= {k: v for k, v in SA.low.SEA.items() if k not in story_evenfield.MATS}
 for m_ in (bidder, canape, chandelierarm, dancecard, grandma, hat, wallflower): story_evenfield.MATS |= {k: v for k, v in m_.MATS.items() if k not in story_evenfield.MATS}
@@ -22,7 +22,7 @@ def leaned(im, a):
 def price(s, x, y, text, k=1., a=0.):
     """The tag on a back. text: '0' or '90,000'."""
     w = (len(text) * 9 + 14) * k; X, Y = XY(); r = np.radians(a); U, V = (X - x) * np.cos(r) + (Y - y) * np.sin(r), -(X - x) * np.sin(r) + (Y - y) * np.cos(r); m = lambda g: (np.abs(U) < w / 2 + g) & (np.abs(V) < 13 * k + g); s.a[m(2)] = hx('4c3040'); s.a[m(0)] = hx('fff4d8'); s.a[m(0) & (V > 10 * k)] = hx('dcc49c'); s.a[np.hypot(U, V + 9.6 * k) < 1.6 * k] = hx('4c3040'); f32(s); s.a = s.a.astype(np.float32)
-    F = SB.FONT; q = 2.2 * k; x0 = x - (len(text) * 4 - 1) * q / 2; [rect(s, x0 + (i * 4 + b) * q, y - 5.4 * k + j * q, x0 + (i * 4 + b + 1) * q, y - 5.4 * k + (j + 1) * q, '3c3068') for i, ch in enumerate(text) for j, row in enumerate(F[ch]) for b in range(3) if row >> (2 - b) & 1]; return f32(s)
+    F = SB.FONT | {',': [0, 0, 0, 2, 2]}; q = 2 * max(1, round(1.1 * k)); x0 = 2 * round((x - (len(text) * 4 - 1) * q / 2) / 2); y0 = 2 * round((y - 2.5 * q) / 2); [rect(s, x0 + (i * 4 + b) * q, y0 + j * q, x0 + (i * 4 + b + 1) * q, y0 + (j + 1) * q, '3c3068') for i, ch in enumerate(text) for j, row in enumerate(F[ch]) for b in range(3) if row >> (2 - b) & 1]; return f32(s)
 
 
 # ---------------------------------------------------------------- outside
@@ -106,8 +106,8 @@ def crowd(s, L, y=330):
 
 
 def ball_they_bow():
-    """She has only turned round once, and half of the hall bows."""
-    s = hall(); s.glow(320, 200, 200, 190, 'fff0c0', .4); f32(s); G = [(foe(usher), 60, True, 26), (foe(rabbit), 170, True, 24), (foe(dancecard), 470, False, 22), (foe(costume212, 'bow', 0), 584, False, 6)]; crowd(s, G, 336); pic(s, riva('rest', 1, nod=-4), 318, 344, 4); X, Y = XY(); f32(s); price(s, 266, 252, '90,000', .92, -4); return done(f32(s))
+    """She has only turned round once, and half of the hall bows. The little hopper dances on the shoe of a guest."""
+    s = hall(); s.glow(320, 200, 200, 190, 'fff0c0', .4); f32(s); G = [(foe(usher), 44, True, 26), (foe(rabbit), 134, True, 24), (foe(dancecard), 500, False, 22), (foe(costume212, 'bow', 0), 596, False, 6)]; crowd(s, G, 336); pic(s, riva('rest', 1, nod=-4), 352, 344, 4); X, Y = XY(); s.a = s.a.astype(np.float64); minihopper.small(s.a, X, Y, hx, 512, 328, 3., False); f32(s); price(s, 300, 252, '90,000', .92, -4); return done(f32(s))
 
 
 def ball_they_step_back():
@@ -130,8 +130,8 @@ def ball_old_lady():
 def ball_which_first():
     """They dance, and at the edge stand all who belong to him."""
     s = hall(); G = gang(True)
-    for i, x, fl in ((0, 36, True), (3, 88, True), (7, 134, True), (2, 184, True), (1, 456, False), (6, 508, False), (5, 562, False), (4, 612, False)): pic(s, G[i][0], x, 262, 1, fl)
-    pic(s, emil_('stand', 1), 228, 268, 1, True); pic(s, foe(fenna, 'glad', 0), 412, 264, 1); s.glow(320, 270, 190, 120, 'fff4d0', .4); f32(s); pic(s, tau('rest', 1, nod=4), 268, 346, 4); pic(s, lady('dances', 2), 392, 346, 3); return done(f32(s))
+    for i, x, fl in ((0, 34, True), (3, 80, True), (7, 122, True), (2, 164, True), (1, 508, False), (6, 546, False), (5, 584, False), (4, 618, False)): pic(s, G[i][0], x, 262, 1, fl)
+    pic(s, emil_('stand', 1), 204, 268, 1, True); pic(s, foe(fenna, 'glad', 0), 474, 264, 1); s.glow(330, 270, 190, 120, 'fff4d0', .4); f32(s); pic(s, tau('rest', 1, nod=4), 284, 346, 3); pic(s, lady('dances', 2), 416, 346, 2); return done(f32(s))
 
 
 def ball_zero():
@@ -144,8 +144,8 @@ def column(s, x, y1=346, w=34):
 
 
 def ball_ninety_thousand():
-    """She holds on to a column, for otherwise she would fall over with laughing."""
-    s = upstairs(); s.a = blurred(s.a, 2); f32(s); column(s, 446); pic(s, riva('rest', 1, nod=-14, lean=7, eyes='shut'), 326, 348, 5); price(s, 240, 238, '90,000', 1.15, -6); pic(s, tau('rest', 1, nod=2), 92, 348, 4); return done(f32(s))
+    """She holds on to a column, for otherwise she would fall over with laughing. She looks at him past it."""
+    s = upstairs(); s.a = blurred(s.a, 2); f32(s); column(s, 262, w=26); pic(s, riva('rest', 1, nod=-14, lean=7, eyes='shut'), 386, 348, 5, True); price(s, 472, 238, '90,000', 1.15, 6); pic(s, tau('rest', 1, nod=2), 112, 348, 4); return done(f32(s))
 
 
 def ball_laughs_too_short():

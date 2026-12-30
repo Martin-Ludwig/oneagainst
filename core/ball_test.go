@@ -212,6 +212,27 @@ func TestTheHatCanBeatTheBoss(t *testing.T) {
 	}
 }
 
+func TestTheLastBlowWinsTheHatAsWell(t *testing.T) {
+	for name, ready := range map[string]func(*Run){
+		"together": func(r *Run) { k := trickOf[*Knot](r); k.Tied, k.Turns = true, KnotTurns },
+		"stolen": func(r *Run) {
+			big := *r.Enemy.Chains[0].Next()
+			big.Big = true
+			r.Enemy.Bar.start(&big, time.Second)
+			trickOf[*Pinch](r).Gold = true
+		},
+	} {
+		r, h, _ := atTheHat(t, nil)
+		ready(r)
+		h.Coins, r.Enemy.HP = 4, 1
+		press(r, r.Hero.chain("basic_heavy"), false)
+		r.fallen()
+		if r.Enemy.Alive() || h.Emptied != HatWon || r.Hero.HP != 9999 || r.Hero.Deeds.Counts[fullKey] != 1 {
+			t.Errorf("%s: %+v, the heroes have %d", name, h, r.Hero.HP)
+		}
+	}
+}
+
 func TestTheWallflowerIsOffended(t *testing.T) {
 	r, h, b := atTheHat(t, newWallflower)
 	w := trickOf[*Wallflower](r)
@@ -267,5 +288,33 @@ func TestTheBallHasItsRules(t *testing.T) {
 		if _, ok := a.Trick().(*Hat); !ok {
 			t.Errorf("%s has no hat", a.ID)
 		}
+	}
+}
+
+func TestTheGalleryLeadsToTheEnd(t *testing.T) {
+	told := func(p *Profile) bool {
+		return slices.ContainsFunc(p.untold(p.visits()), func(s Scene) bool { return s.Key == ballEnding.Key })
+	}
+	p := NewGame(Options{}).Profile
+	p.Challenges = []string{"cheapfloor/" + bossKey}
+	if told(&p) || p.shake().Button {
+		t.Error("the end comes too early")
+	}
+	p.Challenges = append(p.Challenges, "gallery/"+bossKey)
+	if !told(&p) {
+		t.Error("nobody tells the end")
+	}
+}
+
+func TestHeGivesHerFiveButtons(t *testing.T) {
+	g := NewGame(Options{Store: &memStore{}})
+	g.Profile.Seen = append(g.Profile.Seen, ending.Key, ballEnding.Key)
+	for i := range buttonsMost + 1 {
+		if r := started(g, Areas[0]); r.Shake.Button != (i < buttonsMost) {
+			t.Errorf("run %d: %t", i+1, r.Shake.Button)
+		}
+	}
+	if n := g.Profile.Counts[buttonsKey]; n != buttonsMost {
+		t.Errorf("%d buttons", n)
 	}
 }
