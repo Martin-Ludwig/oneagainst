@@ -34,7 +34,7 @@ func (k *Beak) Pass(b *Bout) bool {
 		next = Riva
 	}
 	if k.Until -= b.Dt; k.Until <= 0 {
-		k.In, k.last, k.Left = next, next, gulpKeeps
+		k.In, k.last, k.Left = next, next, GulpKeeps
 		k.Until += gulpEvery
 		k.Next, b.Heroes.Inside = Nobody, next
 		if next == Tau {
@@ -73,13 +73,13 @@ func (k *Beak) Weigh(b *Bout, m Blow) int {
 		return m.Damage
 	}
 	if !k.joint(b, m) {
-		return m.Damage * insideHits / 100
+		return m.Damage * InsideHits / 100
 	}
 	own, other := 100, 100
 	if m.Of() == k.In {
-		own = insideHits
+		own = InsideHits
 	} else {
-		other = insideHits
+		other = InsideHits
 	}
 	return m.Damage * (100*own + knotDoes*other) / (100 * (100 + knotDoes))
 }

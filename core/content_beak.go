@@ -9,8 +9,8 @@ const (
 	gulpFirst  = 4 * time.Second
 	gulpEvery  = 10 * time.Second
 	gulpShows  = time.Second // the beak opens and points at the next one
-	gulpKeeps  = 6 * time.Second
-	insideHits = 175 // percent of the damage, and no shield holds it
+	GulpKeeps  = 6 * time.Second
+	InsideHits = 175 // percent of the damage, and no shield holds it
 	insideSlow = 17  // percent slower
 
 	insideKey = "hits_from_inside"
