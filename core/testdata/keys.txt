@@ -152,6 +152,7 @@ area cooling
 area corridor
 area costumes
 area counting
+area crumbs
 area crystal
 area dawn
 area deck
@@ -342,6 +343,11 @@ challenge counting/drifted
 challenge counting/hat
 challenge counting/noheal
 challenge counting/perfects
+challenge crumbs/boss
+challenge crumbs/drifted
+challenge crumbs/drop
+challenge crumbs/healthy
+challenge crumbs/perfects
 challenge crystal/boss
 challenge crystal/listen
 challenge crystal/noheal
@@ -835,6 +841,7 @@ find sea
 find second_hut
 find sketch
 find sketchbook
+find sugar_cube
 find tarred_rope
 find tea_bag
 find the_big_book
@@ -866,6 +873,7 @@ gem cooling
 gem corridor
 gem costumes
 gem counting
+gem crumbs
 gem crystal
 gem deck
 gem doors
@@ -933,6 +941,7 @@ gem whirl
 gem whitepage
 gem wild
 gem windows
+quest an_hour_off
 quest any_good
 quest ask_the_forks
 quest august_hat
@@ -975,6 +984,7 @@ quest names_on_the_cells
 quest nets
 quest nose
 quest numbers
+quest off_my_field
 quest off_my_shelf
 quest old_shells
 quest only_cardboard
@@ -1028,6 +1038,7 @@ scene about_thursday
 scene after_back_half
 scene after_chalk
 scene after_corrected
+scene after_counted_that_hill
 scene after_counting_chairs
 scene after_flat
 scene after_forty_years
@@ -1090,6 +1101,7 @@ scene high_street
 scene his_name_is_wim
 scene how_we_steal_it
 scene i_weigh_things
+scene im_a_beetle
 scene it_is_all_back
 scene it_ought_to
 scene it_sounds_like_wool
@@ -1127,6 +1139,7 @@ scene part_payment
 scene right_at_the_back
 scene right_length
 scene room_for_bo
+scene sad_sky
 scene same_day
 scene say_nothing
 scene scarf_back
@@ -1151,6 +1164,7 @@ scene thats_the_sea
 scene the_bill
 scene the_day_before
 scene the_front_half
+scene the_generous
 scene the_lighthouse
 scene the_other_half
 scene third_ship
@@ -1189,6 +1203,7 @@ set cooling
 set corridor
 set costumes
 set counting
+set crumbs
 set crystal
 set deck
 set doors
@@ -1348,6 +1363,11 @@ skill counting_button
 skill counting_gavel
 skill counting_plate
 skill counting_thread
+skill crumbs_jam
+skill crumbs_loaf
+skill crumbs_roll
+skill crumbs_spread
+skill crumbs_sugar
 skill crystal_bath
 skill crystal_call
 skill crystal_chisel
@@ -1907,9 +1927,11 @@ spot smooth/prizes
 spot smooth/roadbend
 spot smooth/roadend
 spot smooth/tents
+spot stove/crumbs
 spot stove/freshbox
 spot stove/kick
 spot stove/match
+spot stove/oldest_leg
 spot stove/plates
 spot stove/soaking_pan
 spot stove/sootport
