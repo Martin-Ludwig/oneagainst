@@ -28,9 +28,13 @@ var fluffMoves = [...][2]string{
 func init() {
 	show(func(o *core.OldFluff, r *core.Run) display {
 		won := r.Outcome == core.Won
-		d := display{draw: func(h *hud, view *scene) {
+		down := "rolls" // at the size he began with, at another one he stays as big as he was
+		if ending := fluffForms[o.Size-1]; ending != "" {
+			down = ending + "hurt"
+		}
+		d := display{down: down, draw: func(h *hud, view *scene) {
 			if fig := view.foe.fig; fig != nil {
-				sized(fig, o.Size, won)
+				sized(fig, o.Size)
 			}
 			if !won && !h.greeting {
 				h.fluffBalls(o)
@@ -74,18 +78,12 @@ func init() {
 	}.join()
 }
 
-// sized shows Old Fluff as big as the rule says, whatever he does. Beaten at the size he
-// began with he rolls aside, at another one he stays as big as he was.
-func sized(fig *figure, size int, won bool) {
+// sized shows Old Fluff as big as the rule says, whatever he does.
+func sized(fig *figure, size int) {
 	ending := fluffForms[size-1]
 	for _, m := range fluffMoves {
 		worn(fig, ending != "", fig.anims[ending+m[1]], m[0])
 	}
-	down := "rolls"
-	if ending != "" {
-		down = ending + "hurt"
-	}
-	worn(fig, won, fig.anims[down], "down")
 }
 
 // fluffBalls are his four sizes as balls of dust, the one he has is lit. A hit of the basic

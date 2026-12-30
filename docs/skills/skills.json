@@ -1466,6 +1466,24 @@
    "supplies": 9,
    "newVocabulary": [],
    "why": "Nur Daten."
+  },
+  {
+   "step": 93,
+   "set": "ovendoor",
+   "rank": 0,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Nur Daten."
+  },
+  {
+   "step": 94,
+   "set": "flue",
+   "rank": 0,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Nur Daten."
   }
  ],
  "sets": [
@@ -8352,6 +8370,124 @@
     ],
     "look": "Ein riesiger Besen, man sieht nur die Borsten und ein Stück Stiel",
     "trick": "Teuer treffen, kurz bevor er fegt"
+   }
+  },
+  {
+   "id": "ovendoor",
+   "name": "Oven Door",
+   "playstyle": "Klettern bei Nacht: Handschuh, Funken und eine Kette aus Beeren.",
+   "palette": [
+    "#C84030",
+    "#F0B050",
+    "#485068",
+    "#181820"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "ovendoor_sparks",
+      "match_box"
+     ],
+     "text": "Brennt der Gegner, trifft die Schachtel schwerer"
+    }
+   ],
+   "area": {
+    "id": "oven_door",
+    "name": "The Oven Door",
+    "look": "Eine schwarze Wand aus Eisen bei Nacht, Leitern und kleine Lampen führen hinauf."
+   },
+   "enemies": [
+    {
+     "id": "match_guard",
+     "name": "Match Guard",
+     "hp": 120,
+     "power": 12,
+     "pauseMs": 650,
+     "skills": [
+      "basic_blade",
+      "basic_heavy"
+     ],
+     "look": "Ein Streichholz in Uniform mit rotem Hut",
+     "trick": "Großer Zug: im goldenen Teil treffen"
+    }
+   ],
+   "guests": [
+    "pepper_guard",
+    "wick",
+    "toast"
+   ],
+   "boss": {
+    "id": "captain_flint",
+    "name": "Captain Flint",
+    "hp": 420,
+    "power": 19,
+    "pauseMs": 450,
+    "skills": [
+     "basic_jab",
+     "basic_heavy",
+     "basic_kick"
+    ],
+    "look": "Ein Feuerstein mit Hauptmannshelm und müden Augen",
+    "trick": "Viel treffen, jeder Funke zündet eine Lampe an"
+   }
+  },
+  {
+   "id": "flue",
+   "name": "Flue",
+   "playstyle": "Ruß: verstecken, husten, plötzlich hell.",
+   "palette": [
+    "#484450",
+    "#A8A0B0",
+    "#F0D070",
+    "#141418"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "flue_cough",
+      "gallery_chandelier"
+     ],
+     "text": "Mit Decoy heilt der Leuchter"
+    }
+   ],
+   "area": {
+    "id": "the_chimney",
+    "name": "The Chimney",
+    "look": "Ein schwarzes Rohr nach oben, ganz weit weg ein Punkt aus Licht."
+   },
+   "enemies": [
+    {
+     "id": "soot_mite",
+     "name": "Soot Mite",
+     "hp": 110,
+     "power": 12,
+     "pauseMs": 500,
+     "skills": [
+      "basic_jab",
+      "basic_kick"
+     ],
+     "look": "Ein Klümpchen Ruß mit zwei großen Augen",
+     "trick": "Schnell: immer weiter angreifen"
+    }
+   ],
+   "guests": [
+    "soot_owl",
+    "match_guard",
+    "bellows"
+   ],
+   "boss": {
+    "id": "soot_king",
+    "name": "The Soot King",
+    "hp": 420,
+    "power": 19,
+    "pauseMs": 500,
+    "skills": [
+     "basic_jab",
+     "basic_heavy",
+     "basic_kick"
+    ],
+    "look": "Eine riesige Rußwolke mit Krone, sie hält sich die Augen zu",
+    "trick": "Teuer treffen lässt Tageslicht herein"
    }
   }
  ],
@@ -31395,6 +31531,483 @@
      "follow": null,
      "impact": "In der Ritze zwischen den Dielen ist es sicher.",
      "icon": "A dark gap between two boards."
+    }
+   ]
+  },
+  {
+   "id": "ovendoor_sparks",
+   "set": "ovendoor",
+   "name": "Flint Sparks",
+   "slot": "free",
+   "text": "Hit for 10 and burn the foe for 4 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Flint Sparks",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 10
+      },
+      {
+       "do": "apply",
+       "status": "burn",
+       "amount": 4,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 7
+       }
+      ],
+      "text": "A hit does 7 more."
+     },
+     "impact": "Zwei Steine schlagen zusammen.",
+     "icon": "Two flints and sparks."
+    }
+   ]
+  },
+  {
+   "id": "ovendoor_pie",
+   "set": "ovendoor",
+   "name": "Oven Pie",
+   "slot": "heal",
+   "text": "Heal 24 and gain 1 Rage.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 12,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Oven Pie",
+     "chargeMs": 900,
+     "energy": -3,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 24
+      },
+      {
+       "do": "apply",
+       "status": "rage",
+       "amount": 1,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "gain_energy",
+        "amount": 1
+       }
+      ],
+      "text": "Any other skill gives 1 energy."
+     },
+     "impact": "Ein Stück Kuchen aus dem Ofen, noch zu heiß.",
+     "icon": "A steaming slice of pie."
+    }
+   ]
+  },
+  {
+   "id": "ovendoor_berries",
+   "set": "ovendoor",
+   "name": "Berry String",
+   "slot": "free",
+   "text": "Hit for 6 six times.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Berry String",
+     "chargeMs": 1500,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 6,
+       "hits": 6
+      }
+     ],
+     "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "burn",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "A burning foe takes 8 more."
+     },
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 8
+       }
+      ],
+      "text": "Any other skill heals 8."
+     },
+     "impact": "Vierzig rote Beeren an einem Faden, jede trifft.",
+     "icon": "A string of red berries with a bow."
+    }
+   ]
+  },
+  {
+   "id": "ovendoor_mitten",
+   "set": "ovendoor",
+   "name": "Hot Handle",
+   "slot": "free",
+   "text": "Shield 18 and Thorns for 3 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Hot Handle",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 18,
+       "to": "self"
+      },
+      {
+       "do": "apply",
+       "status": "thorns",
+       "amount": 3,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 6,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 6."
+     },
+     "impact": "Ein heißer Griff, den niemand anfassen will.",
+     "icon": "A glowing oven handle."
+    }
+   ]
+  },
+  {
+   "id": "ovendoor_ladder",
+   "set": "ovendoor",
+   "name": "Long Ladder",
+   "slot": "free",
+   "text": "Hit for 18.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Long Ladder",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 18
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "haste",
+        "amount": 3,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Haste for 3 seconds."
+     },
+     "impact": "Eine Leiter kippt und trifft genau.",
+     "icon": "A tipping wooden ladder."
+    }
+   ]
+  },
+  {
+   "id": "flue_brush",
+   "set": "flue",
+   "name": "Chimney Brush",
+   "slot": "auto",
+   "text": "Pokes for 6, then hits for 16.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Chimney Brush",
+     "chargeMs": 500,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 6
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Eine runde Bürste stößt nach oben.",
+     "icon": "A round chimney brush."
+    },
+    {
+     "name": "Soot Falls",
+     "chargeMs": 900,
+     "energy": 1,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 16
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein Haufen Ruß kommt herunter.",
+     "icon": "A falling heap of soot."
+    }
+   ]
+  },
+  {
+   "id": "flue_cough",
+   "set": "flue",
+   "name": "Black Cloud",
+   "slot": "free",
+   "text": "Gain 1 Decoy and hit for 8.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Black Cloud",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "decoy",
+       "amount": 1,
+       "to": "self"
+      },
+      {
+       "do": "damage",
+       "amount": 8
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 6
+       }
+      ],
+      "text": "A hit does 6 more."
+     },
+     "impact": "Eine Wolke Ruß, und niemand ist mehr zu sehen.",
+     "icon": "A black cloud with two eyes."
+    }
+   ]
+  },
+  {
+   "id": "flue_warmth",
+   "set": "flue",
+   "name": "Warm Pipe",
+   "slot": "heal",
+   "text": "Heal 16 and gain Regen for 5 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Warm Pipe",
+     "chargeMs": 800,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 16
+      },
+      {
+       "do": "apply",
+       "status": "regen",
+       "amount": 5,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 4
+       }
+      ],
+      "text": "Any other skill heals 4."
+     },
+     "impact": "Am warmen Rohr lehnt es sich gut.",
+     "icon": "A glowing stove pipe."
+    }
+   ]
+  },
+  {
+   "id": "flue_echo",
+   "set": "flue",
+   "name": "Echo",
+   "slot": "free",
+   "text": "Hit for 18 twice.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Echo",
+     "chargeMs": 1600,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 18,
+       "hits": 2
+      }
+     ],
+     "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "self",
+       "status": "decoy",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "With a Decoy it does 8 more."
+     },
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 8,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 8."
+     },
+     "impact": "Ein Schlag, und dann noch einmal derselbe.",
+     "icon": "Two rings of sound."
+    }
+   ]
+  },
+  {
+   "id": "flue_handprint",
+   "set": "flue",
+   "name": "Sooty Coat",
+   "slot": "free",
+   "text": "Shield 16 and Haste for 3 seconds.",
+   "passive": null,
+   "lasting": {
+    "trigger": "interval",
+    "seconds": 8,
+    "if": null,
+    "effects": [
+     {
+      "do": "apply",
+      "status": "shield",
+      "amount": 5,
+      "to": "self"
+     }
+    ],
+    "text": "You gain Shield 5 every 8 seconds."
+   },
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Sooty Coat",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 16,
+       "to": "self"
+      },
+      {
+       "do": "apply",
+       "status": "haste",
+       "amount": 3,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein Mantel aus Ruß, darin sieht einen niemand.",
+     "icon": "A black coat with handprints."
     }
    ]
   }

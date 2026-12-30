@@ -54,7 +54,7 @@ func init() {
 		}
 		// What is shown while the rule runs, not before it or after it.
 		on := func(h *hud) bool { return r.Outcome == core.Fighting && !h.greeting && r.Enemy.Alive() }
-		d := display{far: "fenna", below: func(h *hud) {
+		d := display{far: "fenna", down: "falls", below: func(h *hud) {
 			if on(h) {
 				rider()
 				sweepShadow(t)
@@ -62,7 +62,7 @@ func init() {
 		}, draw: func(h *hud, view *scene) {
 			shadowFig, riderFig, riderNow = view.figures["broom_shadow"], view.figures["tall_hopper"], view.now
 			if fig := view.foe.fig; fig != nil {
-				broomShape(fig, bent, t.Skips > 0, won)
+				broomShape(fig, bent, t.Skips > 0)
 			}
 			if on(h) {
 				h.sweepTime(t, whole)
@@ -134,13 +134,12 @@ func init() {
 }
 
 // broomShape shows the broom with as many bent bristles as it has. It stands still while the
-// next sweep will fall out, and topples over like a tree at the end.
-func broomShape(fig *figure, bent string, rests, won bool) {
+// next sweep will fall out.
+func broomShape(fig *figure, bent string, rests bool) {
 	stills(fig, "final", "b1_final", "b2_final")
 	for _, name := range broomMoves {
 		worn(fig, bent != "" || rests && name == "idle", broomPictures(fig, bent, name, rests), name)
 	}
-	worn(fig, won, fig.anims["falls"], "down")
 }
 
 // broomPictures are those of one animation. There is no picture of the broom resting with

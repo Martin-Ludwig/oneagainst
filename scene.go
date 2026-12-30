@@ -51,6 +51,7 @@ type scene struct {
 	clothes   [2]string   // what Tau and Riva wear for as long as a trick wants it, empty for their own
 	bare      bool        // the flowers of both are gone, see display
 	away      bool        // Riva is in the picture of the foe, see display
+	down      string      // how the foe goes down, empty for the usual way, see display
 	firm      bool        // the foe keeps its pose whatever happens, see display
 	unsaid    bool        // those of the foe are, because nobody says how much HP it has
 	pose      string      // what it does as long as it neither strikes nor is hurt
@@ -680,6 +681,9 @@ func (s *scene) picture(a *actor, f, foe *core.Fighter) frame {
 		return loop(fig.anim("straight"), s.now, 130*time.Millisecond)
 	}
 	if !f.Alive() {
+		if anim := fig.anims[s.down]; a == &s.foe && anim != nil {
+			return at(anim, float32(a.dead)/float32(420*time.Millisecond))
+		}
 		return at(fig.anim("down"), float32(a.dead)/float32(420*time.Millisecond))
 	}
 	if f.Drift > 0 {

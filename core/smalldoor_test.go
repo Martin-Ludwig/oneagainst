@@ -6,12 +6,9 @@ import (
 	"testing"
 )
 
-// lockedIn is a game in which the small door has just been shut, whatever act opens it.
+// lockedIn is a game in which the small door has just been shut.
 func lockedIn(t *testing.T) *Game {
 	t.Helper()
-	was := locksIn
-	locksIn = true
-	t.Cleanup(func() { locksIn = was })
 	g := NewGame(Options{Store: &memStore{}})
 	g.Profile = upTo("coach")
 	g.Profile.Challenges = append(g.Profile.Challenges, "coach/"+bossKey)
@@ -212,5 +209,41 @@ func TestTheMapLeadsOnWhenOnlyTheRankIsMissing(t *testing.T) {
 	p.Rank = s.area().Rank - 1
 	if at := p.next(p.Here()); at == nil || !p.MayEnter(*at.Area()) {
 		t.Errorf("nothing says where to go on: %s", p.Aim())
+	}
+}
+
+func TestTheSmallDoorOpensInTheEvening(t *testing.T) {
+	g := NewGame(Options{Store: &memStore{}})
+	p := &g.Profile
+	*p = upTo("hob")
+	p.Seen = append(p.Seen, promise.Key)
+	p.Challenges = append(p.Challenges, "hob/"+bossKey)
+	p.Seen = append(p.Seen, doorShut, doorOpens)
+	if p.Here().ID != "oldsun" {
+		t.Fatal(p.Here().ID)
+	}
+	for i := range evenings { // what is left are the lines of the two
+		if l := &evenings[i]; l.World != "" || !l.among() {
+			p.Evenings = append(p.Evenings, l.Key)
+		}
+	}
+	seen := map[string]bool{}
+	for range 12 {
+		g.showStory([]Slide{p.evening()}, func() {})
+		s := g.Screen.(*Story)
+		s.last()
+		s.Age = slideAfter
+		s.layout()
+		if len(s.Buttons) != 2 || s.Buttons[0].Label != textGoodNight {
+			t.Fatalf("%+v %+v", s.Slide(), p.shake())
+		}
+		s.Buttons[1].Do()
+		seen[s.Picture()] = true
+		if s.Slide().Other != "" || len(s.Slide().Lines) != 0 {
+			t.Errorf("then %+v", s.Slide())
+		}
+	}
+	if p.Counts[SpoonsKey] != spoonsMost || len(seen) != 1+len(behindIt) {
+		t.Errorf("%d spoons, %v", p.Counts[SpoonsKey], seen)
 	}
 }

@@ -62,3 +62,7 @@ crank_nobody_hears       the two shout up to the kitchen, where nobody hears the
 # act 48
 broom_were_down_here     Tau calls up to the lamp, which swings far above him
 broom_a_huge_ear         both look up at the ear, the only thing that moves
+
+# act 49
+sunrise_second_door      Tau looks at the small door, where they are about to ring
+sunrise_one_short_again  Riva looks at the small door, where she puts the spoon

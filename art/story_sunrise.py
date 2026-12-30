@@ -260,6 +260,18 @@ def sunrise_one_short_again():
     s = floor_room(); s.a = s.a * 1.5 + .05; f32(s); small_door(s, 520, 270, .42); s.glow(470, 280, 260, 140, 'ffd8a0', .24); f32(s); spoon_(s, 430, 326, 116, 1.1, -1); pic(s, tau('rest', 1, nod=10), 80, 354, 4); pic(s, riva('rest', 1, nod=16), 214, 354, 4); return done(f32(s))
 
 
+def behind(what, i=0):
+    """What is going on behind the small door in the evening: the picture for a knock."""
+    import lampbits
+    s = floor_room(); s.a = s.a * 1.5 + .05; f32(s); a = lampbits.door(dict(what=what, i=i))[0]; s.glow(380, 250, 270, 190, 'ffd070', .45); f32(s); rect(s, 268, 336, 408, 348, '3c2410'); rect(s, 271, 339, 405, 345, 'b88448'); pic(s, (a, 18, 50), 338, 338, 5); return done(f32(s))
+
+
+def sunrise_behind_cake(): return behind('cake')
+def sunrise_behind_dance(): return behind('dance')
+def sunrise_behind_lamps(): return behind('lamps')
+def sunrise_behind_hopper(): return behind('hopper')
+
+
 def sunrise_logbook():
     """One sun."""
     s = paper_(Stage()); s.a = s.a * .95; f32(s); write(s, 'One sun.', 96, 108, 13, '3c4c8c', 496, k=2.4); write(s, 'It squeaks at six,', 96, 178, 13, '3c4c8c', 497, k=2.4); write(s, 'and nobody is allowed', 96, 222, 13, '3c4c8c', 498, k=2.4); write(s, 'to oil it.', 96, 266, 13, '3c4c8c', 499, k=2.4); X, Y = XY(); ell_(s, 480, 112, 24, 24, 'e8b040'); ell_(s, 480, 112, 19, 19, 'fce08c'); [s.a.__setitem__(seg(X, Y, (480 + 32 * np.cos(t), 112 + 32 * np.sin(t)), (480 + 44 * np.cos(t), 112 + 44 * np.sin(t))) < 2.4, hx('e8b040')) for t in np.arange(0, 6.28, .785)]; return end_page(f32(s))
@@ -273,7 +285,7 @@ def sunrise_twelve_never_came():
     ell_(s, 470, 100, 34, 34, '2c1c20'); ell_(s, 470, 100, 30, 30, 'f4e8cc'); s.a[(seg(X, Y, (470, 100), (467, 78)) < 2) | (seg(X, Y, (470, 100), (465, 84)) < 3)] = hx('3c2c34'); s.glow(520, 220, 200, 170, 'ffd08c', .32); f32(s); pic(s, (ambush.folk('flour', 'wall', 'flour', None, 'flour', t=0), 38, 78), 520, 352, 4, True); return done(f32(s))
 
 
-ORDER = 'not_for_strangers:nicht-fuer-fremde did_you_look:hast-du-nachgesehen nobody_speaks:niemand-sagt-etwas one_lamp:eine-lampe kicked_your_sky:euer-himmel more_than_two:mehr-als-zwei forty_people:vierzig-leute how_this_ends:wie-es-ausgeht i_didnt_tell:nichts-verraten where_it_goes_in:da-gehoert-sie-hin the_ring_fits:der-ring-passt first_turn:erste-umdrehung second_turn:zweite-umdrehung third_turn:dritte-umdrehung match_street:die-strasse just_as_small:genauso-klein a_hand_like_weather:eine-hand-wie-das-wetter somebody_lives_there:da-wohnt-jemand who_lit_it:wer-hat-ihn-angemacht now_a_reason:jetzt-ein-grund how_high:wie-hoch second_door:die-zweite-tuer big_again:wieder-gross a_monument:ein-denkmal nearer_to_the_edge:naeher-an-die-kante six_o_clock:sechs-uhr nine_spoons:neun-loeffel please_knock:bitte-klopfen one_short_again:wieder-einer-zu-wenig logbook:logbuch twelve_never_came:zwoelf-kam-nicht'
+ORDER = 'not_for_strangers:nicht-fuer-fremde did_you_look:hast-du-nachgesehen nobody_speaks:niemand-sagt-etwas one_lamp:eine-lampe kicked_your_sky:euer-himmel more_than_two:mehr-als-zwei forty_people:vierzig-leute how_this_ends:wie-es-ausgeht i_didnt_tell:nichts-verraten where_it_goes_in:da-gehoert-sie-hin the_ring_fits:der-ring-passt first_turn:erste-umdrehung second_turn:zweite-umdrehung third_turn:dritte-umdrehung match_street:die-strasse just_as_small:genauso-klein a_hand_like_weather:eine-hand-wie-das-wetter somebody_lives_there:da-wohnt-jemand who_lit_it:wer-hat-ihn-angemacht now_a_reason:jetzt-ein-grund how_high:wie-hoch second_door:die-zweite-tuer big_again:wieder-gross a_monument:ein-denkmal nearer_to_the_edge:naeher-an-die-kante six_o_clock:sechs-uhr nine_spoons:neun-loeffel please_knock:bitte-klopfen one_short_again:wieder-einer-zu-wenig behind_cake:hinter-der-tuer-kuchen behind_dance:hinter-der-tuer-tanz behind_lamps:hinter-der-tuer-lampen behind_hopper:hinter-der-tuer-gast logbook:logbuch twelve_never_came:zwoelf-kam-nicht'
 SCENES = {f'sunrise_{a}': b for a, b in (q.split(':') for q in ORDER.split())}
 NAMES = {n: n for n in SCENES}
 

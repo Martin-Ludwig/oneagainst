@@ -13,6 +13,7 @@ type Slide struct {
 	Button string // what the player does to go on, maybe nothing
 
 	Other   string        // a second thing to do, maybe none
+	Count   string        // the key under which Profile.Counts has how often Other was pressed, maybe none
 	Reply   []string      // what is said after that instead, and only Button is left. Without it both go on
 	Asks    string        // saves which of the two was pressed under this key: never rename it
 	Choices []string      // instead of the two: three things to choose from
@@ -336,6 +337,9 @@ func (s *Story) layout() {
 	}
 	s.Buttons = []Button{{Label: slide.Button, Area: deedArea.up(above), Disabled: early, Do: func() { s.decide(slide.Button) }}}
 	if slide.Other != "" {
+		if slide.Count != "" { // what is always there lies at the top, clear of the faces
+			above = deedAreas[0].Y - 8
+		}
 		s.Buttons[0].Area = deedAreas[0].up(above)
 		s.Buttons = append(s.Buttons, Button{Label: slide.Other, Area: deedAreas[1].up(above), Disabled: early, Do: func() { s.decide(slide.Other) }})
 	}
@@ -393,9 +397,20 @@ func (s *Story) decide(label string) {
 			*later = s.game.Profile.told(*later)
 		}
 	}
+	if label == slide.Other && slide.Count != "" {
+		p := &s.game.Profile
+		if p.Counts == nil {
+			p.Counts = map[string]int{}
+		}
+		p.Counts[slide.Count]++
+		s.game.save()
+	}
 	if label == slide.Other && len(slide.Again) > 0 {
 		next := slide.Again[0]
-		slide.Key, slide.Lines, slide.Again = next.Label, []string{next.Line}, slide.Again[1:]
+		slide.Key, slide.Lines, slide.Again = next.Label, nil, slide.Again[1:]
+		if next.Line != "" {
+			slide.Lines = []string{next.Line}
+		}
 		if len(slide.Again) == 0 {
 			slide.Other = ""
 		}

@@ -69,6 +69,7 @@ Nur das Bauen, ohne Planung, Texte und Zeichnungen. Dollar nach der Preisliste d
 | 46 | Sonnet: Regeln (58k Token, 2 min), Bilder (110k, 27 min neben anderem), Anzeige (71k, 4 min). Opus: Balance, Abnahme (83k, 5 min) | rund 60 min neben anderem | nicht gerechnet | nichts, der erste Akt ohne Befund in der Abnahme |
 | 47 | Sonnet: Regeln, Bilder, Anzeige. Opus: Haken für die verschlossene Tür (`core/smalldoor.go`), Balance, Abnahme (197k, 21 min) | rund 120 min neben anderem | nicht gerechnet | Ein Ort, aus dem man nicht hinauskommt, fragt überall `Profile.Locked`. Eine Zeile mit `Soon` und `When` hielt jeden Tag kurz, bis sie gesagt war, jetzt wartet sie auf ihr `When` |
 | 48 | Sonnet: Regeln (69k Token, 2 min), Bilder (129k, 30 min neben anderem), Anzeige (132k, 9 min). Opus: Balance, Abnahme (108k, 12 min) | rund 60 min neben anderem | nicht gerechnet | Ein Test, der Lebenspunkte über Sekunden vergleicht, fällt durch, sobald noch etwas brennt oder blutet: nur über einen einzigen Schritt vergleichen |
+| 49 | Sonnet: Regeln (102k Token, 5 min), Bilder (138k, 35 min neben anderem), Anzeige (175k, 13 min). Opus: Haken für den Abend an der Tür, Balance, Abnahme (208k, 12 min) | rund 110 min neben anderem | nicht gerechnet | `draw` läuft nach dem Sieg nicht mehr: Wie ein Boss zu Boden geht, steht jetzt in `display.down`, und `act.py shots` nimmt davon ein Bild auf (`beaten`) |
 
 ## Welches Modell für was
 

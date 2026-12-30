@@ -776,7 +776,7 @@ var rareSkills = []string{
 }
 
 // given are those that are in no pack either: a scene hands them out, see Scene.Gives.
-var given = map[string]string{"shelf_plate": "Breakfast on the shore"}
+var given = map[string]string{"shelf_plate": "Breakfast on the shore", "ovendoor_berries": "The square under the old sun"}
 
 // GivenAt names the scene that hands the skill out, or is empty for all others.
 func (s *Skill) GivenAt() string { return given[s.ID] }
@@ -2083,7 +2083,7 @@ var evenings = append([]lineOfDay{
 		"Tau: That was me. The Old Captain left me a note that says the stove needs a kick now and then.",
 		"Riva: Did it help?",
 		"Tau: No, but now my foot's warm.",
-	}, When: func(p *Profile) bool { return p.settled() && p.beaten("storm") }},
+	}, When: func(p *Profile) bool { return p.settled() && p.beaten("storm") && !p.saw(spoonArrival) }},
 	{Key: "any_knock", Lines: []string{
 		"Riva: Did you ever knock on my wall, back then?",
 		"Tau: No. I didn't know that there was anybody behind it.",
