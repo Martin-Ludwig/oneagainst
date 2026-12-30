@@ -66,9 +66,27 @@ func (h *Hat) Feel(b *Bout, m Blow) {
 		return
 	}
 	h.throw(b, 1)
-	if m.Early {
+	if m.Early || !b.Foe.Alive() && wonAnyway(b, m) {
 		h.win(b)
 	}
+}
+
+// wonAnyway reports whether the blow that beat the foe was a stolen move or one of both. Knot
+// and Pinch do not tell anybody about those any more, and a fifth coin would fall on the heroes.
+func wonAnyway(b *Bout, m Blow) bool {
+	for _, t := range b.Foe.Tricks {
+		switch t := t.(type) {
+		case *Knot:
+			if t.shares(m) {
+				return true
+			}
+		case *Pinch:
+			if t.Gold && !t.taken && m.Damage > 0 {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 func (h *Hat) Struck(_ *Bout, m Blow) { h.struck = append(h.struck, m) }
