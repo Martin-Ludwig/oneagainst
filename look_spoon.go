@@ -17,7 +17,22 @@ func hooded(g *core.Game) bool {
 	return ok && r.Area.Set != nil && behindTheStove(r.Area.ID)
 }
 
-func behindTheStove(area string) bool { return area == "sootport" || area == "match" || area == "kick" }
+func behindTheStove(area string) bool {
+	w := core.WorldOf(core.Area{Set: &core.Set{ID: area}})
+	return w != nil && (w.ID == "stove" || w.ID == "oldsun")
+}
+
+// streetWindows are dark ones in Match Street on the map. So many are lit as Lord Matchbox had
+// matches left.
+var streetWindows = [...]rl.Vector2{{X: 236, Y: 148}, {X: 204, Y: 152}, {X: 227, Y: 149}, {X: 245, Y: 155}, {X: 240, Y: 148}, {X: 236, Y: 154}}
+
+func (h *hud) streetLight(p *core.Profile) {
+	for _, at := range streetWindows[:min(p.Counts[core.WindowsKey], len(streetWindows))] {
+		x, y := at.X*pixel, at.Y*pixel
+		h.shine(x+2, y+3, 26, 26, with(gold, 0.3))
+		box(x, y, 4, 6, rl.Color{R: 255, G: 240, B: 168, A: 255})
+	}
+}
 
 func init() {
 	harbour := scenery{
@@ -55,6 +70,7 @@ func init() {
 			"Speck": white("speck"), "Harbour Child": white("child"), "Old Small": white("old"),
 			"Farmer Small": white("farmer"), "Countess Crumb": white("countess"),
 		},
+		onMap: map[string]func(*hud, *core.Profile){"stove": (*hud).streetLight},
 		rings: map[string]float32{"dockmaster": 110, "lordmatchbox": 110, "kickwheel": 118},
 		icons: map[string]string{
 			"dockmaster_pinch": "basic_jab", "dockmaster_tie_up": "sootport_knot",

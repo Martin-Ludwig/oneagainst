@@ -141,6 +141,9 @@ func Shots(id string) []string {
 	if slices.ContainsFunc(act.Guide, func(l lesser) bool { return l.Key == guideMouldAfter }) {
 		all = append(all, "mould/0", "mould/1", "mould/2", "mould/3", "mould/4")
 	}
+	if len(act.Smalls) > 0 {
+		all = append(all, "pocket/0", "pocket/1")
+	}
 	if slices.ContainsFunc(act.Guide, func(l lesser) bool { return l.Key == guideUpgradeAfter }) {
 		for i := range 11 {
 			all = append(all, fmt.Sprintf("upgrade/%d", i))
@@ -224,6 +227,12 @@ func (g *Game) Shoot(name string) {
 			if number(0) == 2 {
 				g.Screen.(*Caster).choose(false)
 			}
+		}
+		return
+	case "pocket": // the equipment, and who can travel along
+		g.Profile = upTo("")
+		if g.showEquipment(1, func() {}); number(0) > 0 {
+			g.showPockets(func() {})
 		}
 		return
 	case "upgrade":

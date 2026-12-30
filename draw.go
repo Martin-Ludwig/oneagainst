@@ -46,6 +46,8 @@ func draw(g *core.Game, view *scene, h *hud) {
 		h.better(g, s, view)
 	case *core.Caster:
 		h.caster(s, view)
+	case *core.Pockets:
+		h.pockets(g, s, view)
 	case *core.Moulds:
 		h.moulds(g, s, view)
 	case *core.Names:

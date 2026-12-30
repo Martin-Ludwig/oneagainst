@@ -237,6 +237,8 @@ func (l *LordMatchbox) Edges() Edges {
 	return Edges{}
 }
 
+func (l *LordMatchbox) best() (string, int) { return WindowsKey, l.Windows }
+
 func (l *LordMatchbox) Won(*Bout) { l.Windows = max(l.Matches, windowsLeast) }
 
 // Wheel rolls down on the heroes again and again. Low on HP it can be tied down with ropes.

@@ -247,6 +247,9 @@ func (h *hud) mapLife(t rl.Texture2D, w *core.World, p *core.Profile, now float3
 		}
 		stampMap(t, mapTurns[turn%len(mapTurns)], at.X*pixel, at.Y*pixel, false, rl.White)
 	}
+	if draw := onMaps[w.ID]; draw != nil {
+		draw(h, p)
+	}
 	life := mapLives[w.ID]
 	for _, top := range life.smoke {
 		for k := range 4 {

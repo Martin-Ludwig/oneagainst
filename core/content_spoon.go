@@ -6,11 +6,11 @@ import "time"
 // and somebody in the pocket. The rules are in pocket.go and spoon.go.
 
 const (
-	emberBurns  = 2  // seconds, the first hit of every fight
-	dotHeals    = 2  // HP after every fight won
-	bobbinSaves = 1  // change for the shared move
-	tackPricks  = 2  // HP, for a foe that hits
-	hushWakes   = 10 // HP, once in a run
+	emberBurns  = 2 * time.Second // the first hit of every fight
+	dotHeals    = 2               // HP after every fight won
+	bobbinSaves = 1               // change for the shared move
+	tackPricks  = 2               // HP, for a foe that hits
+	hushWakes   = 10              // HP, once in a run
 
 	stepsEvery = 3               // fights
 	stepAfter  = 4 * time.Second // and the foe has loaded half of its move
@@ -44,9 +44,14 @@ const (
 
 	stepKey    = "steps_from_above"
 	lampKey    = "lamps_lit"
-	pocketSeen = "pocket_seen" // opens the page of the guide
+	WindowsKey = "match_windows" // lit on the map, the best result stays
+	biteSeen   = "ember_bites"
 	stepSeen   = "step_seen"
 	lampSeen   = "lamp_seen"
+
+	TextPocket     = "Pocket"
+	textTakeAlong  = "Take along"
+	textIsInPocket = "Already in the pocket"
 
 	textThatsTheWeather = "Speck: Hold on to something! That's the weather."
 	textLeftFootFirst   = "Riva: That's Fenna. She always puts her left foot down first."
@@ -419,8 +424,11 @@ var spoonAct = Act{
 		"match":    {Moves: matchboxSkills, Trick: newLordMatchbox},
 		"kick":     {Moves: wheelSkills, Trick: newWheel},
 	},
-	Finds:    spoonFinds,
-	Visits:   spoonVisits,
+	Finds:  spoonFinds,
+	Visits: spoonVisits,
+	Smalls: []Small{
+		{smallEmber, "Ember", "The first hit of every fight burns the foe for 2 seconds.", spoonVisits[0].Key},
+	},
 	Voices:   []string{"Speck", "Harbour Child", "Old Small", "Farmer Small", "Ember", "Countess Crumb", "On the note", "On an envelope", "Shopkeeper"},
 	Evenings: spoonEvenings,
 	Mornings: spoonMornings,
@@ -431,7 +439,7 @@ var spoonAct = Act{
 	Last:   addition{Scene: spoonAfter, In: spoonEnding.Key, Lead: "This was at the same time, in a bright house."},
 	Region: "Small Skies", Planet: Planet{Key: "stove", Veil: "plain"},
 	Guide: []lesser{
-		{guidePocket, pocketSeen, "follow"},
+		{guidePocket, spoonVisits[0].Key, "follow"},
 		{guideSteps, stepSeen, "slow"},
 		{guideLamps, lampSeen, "burn"},
 	},

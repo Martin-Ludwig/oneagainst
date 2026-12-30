@@ -9,6 +9,7 @@ type Knot struct {
 	noTrick
 	Tied   bool          // somebody of each has a skill: without that there is nothing to show
 	Turns  int           // changes between the two so far, KnotTurns is tight
+	Saves  int           // changes that somebody in the pocket does for them
 	By     Hero          // whose skill has landed last
 	Jumped time.Duration // since they struck together
 }
@@ -18,8 +19,11 @@ func newKnot() Trick { return &Knot{Jumped: time.Hour} }
 // pulled is a boss that has a say when the two strike together.
 type pulled interface{ pulled(b *Bout) }
 
+// Needs is how many changes pull it tight.
+func (k *Knot) Needs() int { return KnotTurns - k.Saves }
+
 // Tight reports whether the next costly skill that does damage is for both of them.
-func (k *Knot) Tight() bool { return k.Tied && k.Turns >= KnotTurns }
+func (k *Knot) Tight() bool { return k.Tied && k.Turns >= k.Needs() }
 
 func (k *Knot) Begin(b *Bout) {
 	var tau, riva bool
@@ -61,7 +65,7 @@ func (k *Knot) Feel(b *Bout, m Blow) {
 		b.Once(knotSeen, textPull) // last, or the page of the snow would wipe the line
 	default:
 		if k.By != Nobody && who != k.By {
-			k.Turns = min(k.Turns+1, KnotTurns)
+			k.Turns = min(k.Turns+1, k.Needs())
 		}
 		k.By = who
 	}

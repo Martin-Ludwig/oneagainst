@@ -35,6 +35,7 @@ type Act struct {
 	Gossip   []Hearsay // in the first town
 	Last     addition  // the picture after the end
 
+	Smalls    []Small    // who can travel along in the pocket from then on
 	Souvenirs []Souvenir // what hangs in the galley from then on
 
 	Region string // the page of the star chart whose next empty place it takes, a new page for a new name
@@ -134,6 +135,7 @@ func (a *Act) join() {
 	finds = append(finds, a.Finds...)
 	caseVisits = append(caseVisits, a.Visits...)
 	Souvenirs = append(Souvenirs, a.Souvenirs...)
+	smalls = append(smalls, a.Smalls...)
 	voices = append(voices, a.Voices...)
 	outfits = append(outfits, a.Outfits...)
 	evenings = append(slices.Clone(a.Evenings), evenings...) // the newest first

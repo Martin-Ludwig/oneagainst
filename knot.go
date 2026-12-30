@@ -114,12 +114,12 @@ func (h *hud) knot(k *core.Knot) {
 			string[i] = rl.Vector2{X: x - 56 + 112*float32(i)/24, Y: y + 6 + 2*sin(float32(i)*0.8)}
 		}
 		ways := [][]rl.Vector2{string}
-		gap := float32(68) / float32(core.KnotTurns-1)
+		gap := float32(68) / float32(max(k.Needs()-1, 1))
 		for i := range k.Turns {
 			ways = append(ways, loopAt(x-34+gap*float32(i), y-4, 8, 10))
 		}
 		cord(6, ways...)
-		for i := k.Turns; i < core.KnotTurns; i++ {
+		for i := k.Turns; i < k.Needs(); i++ {
 			at := x - 34 + gap*float32(i)
 			box(at-4, y+2, 8, 8, ink)
 			box(at-2, y+4, 4, 4, knotRedDark)
