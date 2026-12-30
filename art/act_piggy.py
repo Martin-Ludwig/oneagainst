@@ -46,3 +46,25 @@ def GEMS():
 
 
 SHINE = {'chrysoprase': .25}
+
+
+def STILLS():
+    """The stills of the act. The one in the gutter is painted by the act before."""
+    from types import SimpleNamespace
+    import story_piggy as S
+    paint = {n: getattr(S, f) for n, f in S.NAMES.items() if n not in ('piggy_in_the_gutter', 'piggy_room_for_bo', 'piggy_room_empty')}
+    paint |= {f'piggy_room_for_bo_{who.replace(" ", "_")}': sent_by(S, who) for who in ('somebody', 'your neighbour', 'the ship')}
+    return [SimpleNamespace(ALL=tuple(paint), NAMES={n: n for n in paint}, **paint)]
+
+
+def sent_by(S, who):
+    """The parcel with its sender on the note, in place of the three strokes."""
+    def still():
+        s = S.piggy_room_for_bo(); s.a[240:304, 240:354] = S.hx('fcf4dc'); S.write(s, 'From', 250, 262, 9, '3c4c80', 41, k=1.8); S.write(s, who, 246, 291, 7, '3c4c80', 42, k=1.6); return s
+    return still
+
+
+def LATER():
+    """The room in the gutter shows on the map, and the way reaches it."""
+    import map_nestborough as m
+    return {'nestborough_2': ('nestborough', lambda o: m.paint(o, 2))}

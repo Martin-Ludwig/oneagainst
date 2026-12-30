@@ -174,7 +174,7 @@ var piggyAct = Act{
 	Rare:   []string{"nursery_horse"},
 	Nights: piggyNights,
 	Bosses: map[string]Master{
-		"nursery": {Moves: clinkSkills},
+		"nursery": {Moves: clinkSkills, Trick: newPiggy},
 	},
 	Finds:    piggyFinds,
 	Visits:   piggyVisits[1:],
