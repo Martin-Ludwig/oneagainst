@@ -34,8 +34,8 @@ const (
 	flameSeen = "flame_seen"
 
 	textHotter            = "Riva: The hotter it gets, the harder we hit. But don't be the one who makes it boil over."
-	textHeTurnedItUp      = "Tau: He turned it up himself. I only watched."
-	textOneTooMany        = "Riva: That was one too many. Next time let him do that."
+	textHeTurnedItUp      = "Tau: That wasn't me. I only watched."
+	textOneTooMany        = "Riva: That was one too many. Next time we'd better stop a step earlier."
 	textLookAwayPlease    = "Old Onion: Look away, please. I have four more."
 	textThatOneWasPrivate = "Old Onion: That one was private."
 	textTurningIntoABoard = "The Crust: It's too cold in here. I'm turning into a board."
@@ -113,7 +113,7 @@ var courseAreas = []Area{
 			"Old Onion: Good. Tonight I am going to be served on silver, and nobody is taking me back to that sack.",
 		}, Challenges: []Challenge{
 			{bossKey, beatNamed("Old Onion")},
-			{"boil", counted(boilKey, 5, "Let 5 foes boil over")},
+			{"boil", counted(boilKey, 2, "Let 2 foes boil over")},
 			{"drifted", onlyRoad("Always take the way past the soup stalls")},
 			{"perfects", perfectsInARow(5)},
 			{"noheal", hard(winWithHeals(3))},
@@ -154,7 +154,7 @@ var courseFinale = Area{
 		{bossKey, beatNamed("Miss Thyme")},
 		{"noheal", winWithHeals(1)},
 		{"perfects", perfectsInARow(4)},
-		{"time", hard(winWithin(42 * time.Second))},
+		{"time", hard(winWithin(33 * time.Second))},
 	},
 }
 
