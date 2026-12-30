@@ -105,7 +105,7 @@ var saleAreas = []Area{
 var saleFinale = Area{
 	Set: &Set{
 		ID: "notforsale", Name: "Not for Sale", Place: "The Auction", Color: "#6C5078", Spark: "#FFFFFF",
-		Boss: EnemyKind{ID: "grandmother_magpie", Name: "Grandmother Magpie", HP: 330, Power: 17, Pause: 450 * time.Millisecond},
+		Boss: EnemyKind{ID: "grandmother_magpie", Name: "Grandmother Magpie", HP: 330, Power: 16, Pause: 450 * time.Millisecond},
 	},
 	After: "counting", Stages: 1, Gold: 28, Duel: true, Won: TextVictory, Also: []func() Trick{newKnot}, Opening: saleLotOne,
 	Words: []string{
@@ -117,7 +117,7 @@ var saleFinale = Area{
 	},
 	Challenges: []Challenge{
 		{bossKey, beatNamed("Grandmother Magpie")},
-		{"noheal", winWithHeals(2)},
+		{"noheal", winWithHeals(1)},
 		{"perfects", perfectsInARow(6)},
 		{"time", winWithin(31 * time.Second)},
 	},

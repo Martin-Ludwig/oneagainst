@@ -82,7 +82,7 @@ func showBill() {
 				h.priceTag(p, &r.Hero)
 			}
 		}}
-		if r.Area.ID == "longreceipt" && r.Trips() >= 3 { // by then the road is full of torn ones
+		if r.Area.Set != nil && r.Area.ID == "longreceipt" && r.Trips() >= 3 { // by then the road is full of torn ones
 			d.far = "torn"
 		}
 		return d
