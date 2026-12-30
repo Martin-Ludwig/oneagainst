@@ -1,11 +1,11 @@
 """Concept drawings of the acts 34 to 41 (SPOILER for Martin): python3 art/concept/golden.py <folder> <act or picture ...>"""
-import quiet
+import os, quiet
 from quiet import *
 from passage import riva as riva_, tau as tau_
 
 CALM = dict(sheathed=True, bare=True)
 tau, riva = functools.partial(tau_, look='bigbow'), functools.partial(riva_, look='sash')
-OWN = {"34": "skillicons_bill", "35": "skillicons_piggy", "36": "skillicons_ball", "37": "skillicons_jail", "38": "skillicons_beak", "40": "skillicons_cabinet", "41": "skillicons_sale", "42": "skillicons_spoon", "43": "skillicons_sink", "44": "skillicons_rusk", "45": "skillicons_title", "46": "skillicons_sock", "47": "skillicons_crank", "48": "skillicons_broom", "49": "skillicons_sunrise"}
+OWN = {"34": "skillicons_bill", "35": "skillicons_piggy", "36": "skillicons_ball", "37": "skillicons_jail", "38": "skillicons_beak", "40": "skillicons_cabinet", "41": "skillicons_sale", "42": "skillicons_spoon", "43": "skillicons_sink", "44": "skillicons_rusk", "45": "skillicons_title", "46": "skillicons_sock", "47": "skillicons_crank", "48": "skillicons_broom", "49": "skillicons_sunrise", "50": "skillicons_minute", "51": "skillicons_scarf", "52": "skillicons_plank", "53": "skillicons_shoes", "54": "skillicons_jar", "55": "skillicons_knock", "56": "skillicons_cherry", "57": "skillicons_twelve"}
 def sets(act, which, name, names): SKILLS.extend((i, 0, t) if len(q) == 0 else (i, q[0], t) for i, t, *q in names); K = __import__(OWN[act]); sugar.round_icons(K.OWN, [(i, n, t) for i, n, t in SKILLS if i.split('_')[0] in which], f'{OUT}/{name}.png')
 
 
@@ -277,8 +277,58 @@ def places49():
 def small49(): small([('ovendoor', 'The Oven Door'), ('flue', 'The Chimney')], [('sphene', 'Sphene'), ('schorl', 'Schorl')], [], 'kleines')
 def icons49(): SKILLS.clear(); sets('49', ('ovendoor', 'flue'), 'skills', [('ovendoor_sparks', 'Flint Sparks'), ('ovendoor_pie', 'Oven Pie'), ('ovendoor_berries', 'Berry String'), ('ovendoor_mitten', 'Hot Handle'), ('ovendoor_ladder', 'Long Ladder'), ('flue_brush', 'Chimney Brush'), ('flue_cough', 'Black Cloud'), ('flue_warmth', 'Warm Pipe'), ('flue_echo', 'Echo'), ('flue_handprint', 'Sooty Coat')])
 
+def both50(pose='idle', i=0): import hero, partner; H, P = hero.frames(), partner.frames(); return dict(him=(hero.draw_thursday(H[pose][i])[0], hero.OX, hero.H - hero.OY), her=(partner.draw_thursday(P[pose][i])[0], partner.OX, partner.H - partner.OY))
+def look50(): L = (('idle', 0), ('slash', 1), ('final', 2), ('rest', 1), ('down', -1)); line_up(f'{OUT}/neuer-look.png', [[('Tau' if a == 'idle' else a, both50(a, i)['him']) for a, i in L], [('Riva' if a == 'idle' else a, both50(a, i)['her']) for a, i in L]], k=3)
+def foes50(): line_up(f'{OUT}/gegner.png', [[(t if a == 'idle' else a, of(m, a, i)) for a, i in (('idle', 0), ('slash', 1), ('raise', 3), ('final', 1), ('hurt', 0), ('ovation', 1), ('down', -1))] for t, m in (('Egg Timer', 'eggtimer'), ('Loose Spring', 'loosespring'), ('Stagehand', 'stagehand'), ('Second Thought', 'secondthought'))], k=2)
+def bosses50():
+    boss('The Millstone', 'themillstone', [('rolls', 'rolls', 1), ('the wall', 'wall', 0), ('stops', 'stops', 0)]); boss('The Prompter', 'theprompter', [('card: Tau', 'tau_idle', 0), ('card: Riva', 'riva_idle', 0), ('lost page', 'lost', 1), ('whispers', 'whispers', 0)]); boss('Auntie Once', 'auntieonce', [('forgets', 'forgets', 0), ('half empty', 'half_idle', 0), ('filled up', 'pours', 1), ('greets', 'greets', 1)])
+    line_up(f'{OUT}/nearly.png', [[(a, of('nearly', a, 0)) for a in ('idle', 'talk', 'points', 'shrugs', 'locks', 'holds')], [(a, of('nearly', a, i)) for a, i in (('spills', 2), ('sorry', 0), ('glad', 0), ('listens', 0), ('peeps', 0), ('shut', 0))]], k=3)
+def bits(module, L, name='regelbilder', k=3):
+    import importlib; q = {n: (f, F, ox, h - oy) for n, f, F, w, h, ox, oy in importlib.import_module(module).ALL}; line_up(f'{OUT}/{name}.png', [[(t, (q[n][0](q[n][1][a][i])[0], q[n][2], q[n][3])) for t, n, a, i in r] for r in L], k=k)
+def bits50(): bits('boardbits', [[('second 6', 'jump_clock', 'idle', 6), ('jump', 'jump_clock', 'jumps', 1), ('notches 0', 'notches', 'idle', 0), ('3', 'notches', 'idle', 3), ('5', 'notches', 'idle', 5), ('back door', 'back_door', 'idle', 0), ('open', 'back_door', 'open', 0)], [('behind the sun', 'sunseat', 'idle', 0)]])
+def places50(): q = both50(); F = fight29; sheet_of([F('millworks', of('eggtimer'), **q), F('millworks', of('themillstone'), **q), F('backmeadow', of('stagehand'), **q)], 'orte'); sheet_of([F('backmeadow', of('theprompter', 'tau_idle', 0), **q), F('goodevening', of('auntieonce'), **q), F('goodevening', of('auntieonce', 'half_idle', 0), **q)], 'orte-2')
+def small50(): small([('millworks', 'The Millworks'), ('backmeadow', 'Behind the Meadow')], [('bloodstone', 'Bloodstone'), ('hiddenite', 'Hiddenite')], [], 'kleines')
+def icons50(): SKILLS.clear(); sets('50', ('millworks', 'backmeadow'), 'skills', [('millworks_scoop', 'Flour Scoop'), ('millworks_flour', 'Flour Cloud'), ('millworks_bread', 'Thursday Bread'), ('millworks_turn', 'Full Turn'), ('millworks_cog', 'Spare Cog'), ('backmeadow_tree', 'Painted Tree'), ('backmeadow_rope', 'Sun Rope'), ('backmeadow_tea', 'Stage Tea'), ('backmeadow_sun', 'Falling Sun'), ('backmeadow_cue', 'Whispered Cue')])
+def map50(): map42('backstage', (1,), ('backstage',), 'act_minute')
 
-ACTS = {'49': [foes49, bosses49, lamps49, places49, small49, icons49],
+def foes51(): rows42((('Punch Card', 'punchcard'), ('Lunch Pail', 'lunchpail')))
+def bosses51(): boss('Overtime', 'overtime', [('coal 2', 'c2_idle', 0), ('coal 5', 'c5_idle', 0), ('one more', 'shovels', 0), ('whistles', 'whistles', 1), ('goes home', 'home', 0)]); bits('boardbits', [[('already in it', 'mouldseat', 'idle', 0), ('moves over', 'mouldseat', 'moves', 3)]], 'hopper')
+def places51(): q = both50(); F = fight29; sheet_of([F('shifts', of('punchcard'), **q), F('shifts', of('lunchpail'), **q), F('shifts', of('overtime', 'c5_idle', 0), **q)], 'orte')
+def small51(): small([('shifts', 'Between Shifts')], [], [], 'kleines')
+def icons51(): SKILLS.clear(); sets('51', ('shifts',), 'skills', [('shifts_shovel', 'Coal Shovel'), ('shifts_lunch', 'Full Lunch'), ('shifts_whistle', 'Steam Whistle'), ('shifts_apron', 'Leather Apron'), ('shifts_coffee', 'Night Shift')])
+def map51(): map42('backstage', (2,), ('backstage_2',), 'act_scarf')
+
+def foes52(): rows42((('Lifebuoy', 'lifebuoy'), ('Ticket Gull', 'ticketgull'), ('Bucket', 'slosh')))
+def bosses52():
+    boss('The Tide Table', 'thetidetable', [('two crossed out', 'off2_idle', 0), ('writes anew', 'writes', 1), ('rocks', 'rocks', 0), ('raise', 'raise', 3)]); boss('Loudest Gull', 'loudestgull', [('shouts', 'shouts', 1), ('claps', 'claps', 0)])
+    boss('The Bucket Chain', 'bucketchain', [('passed on', 'pass3', 0), ('stands still', 'still', 1), ('empty bucket', 'empty_raise', 3), ('dominoes', 'domino', 2)]); bits('plankbits', [[('high tide', 'tide_sign', 'high', 0), ('low tide', 'tide_sign', 'low', 0), ('crossed out', 'crossed_out', 'idle', 1), ('the dot', 'pass_dot', 'idle', 0), ('full', 'pail', 'full', 0), ('empty', 'pail', 'empty', 0), ('first row', 'hatseat', 'idle', 0)]], 'zeichen')
+def places52(): q = both50(); F = fight29; sheet_of([F('fullharbour', of('ticketgull'), **q), F('fullharbour', of('thetidetable'), **q), F('frontseats', of('slosh'), **q), F('frontseats', of('loudestgull'), **q), F('bucketchain', of('bucketchain'), **q)], 'orte')
+def small52(): small([('fullharbour', 'The Full Harbour'), ('frontseats', 'The Front Seats')], [], [], 'kleines')
+def icons52(): SKILLS.clear(); sets('52', ('fullharbour', 'frontseats'), 'skills', [('fullharbour_plank', 'Wet Plank'), ('fullharbour_spray', 'Sea Spray'), ('fullharbour_wave', 'High Tide'), ('fullharbour_net', 'Fishing Net'), ('fullharbour_raincape', 'Oilskin'), ('frontseats_bread', 'Stale Bread'), ('frontseats_cushion', 'Seat Cushion'), ('frontseats_bucket', 'Full Bucket'), ('frontseats_program', 'Front Row'), ('frontseats_ices', 'Lemon Ice')])
+def map52(): map42('backstage', (3,), ('backstage_3',), 'act_plank')
+
+def foes53(): rows42((('Dropped Fork', 'droppedfork'), ('Table Leg', 'tableleg')))
+def bosses53(): boss('The Hour Candle', 'hourcandle', [('two hours left', 'b2_idle', 0), ('ten minutes', 'b3_idle', 0), ('bends', 'bends', 2), ('enjoys it', 'enjoys', 0)]); bits('shoebits', [[('fifteenth pair', 'shoeseat', 'idle', 0), ('all evening', 'hours', 'idle', 0), ('nearly gone', 'hours', 'idle', 7)]], 'hopper')
+def places53(): q = both50(); F = fight29; sheet_of([F('underneath', of('droppedfork'), **q), F('underneath', of('tableleg'), **q), F('underneath', of('hourcandle'), **q)], 'orte')
+def small53(): small([('underneath', 'The Underneath')], [], [], 'kleines')
+def icons53(): SKILLS.clear(); sets('53', ('underneath',), 'skills', [('underneath_crumbs', 'Table Crumbs'), ('underneath_shoe', 'Lost Shoe'), ('underneath_feast', 'Whole Feast'), ('underneath_wax', 'Candle Wax'), ('underneath_cloth', 'Table Hem')])
+def map53(): map42('backstage', (4,), ('backstage_4',), 'act_shoes')
+
+
+def foes54(): rows42((('Jam Jar', 'jamjar'),))
+def bosses54(): boss('The Fullest Jar', 'fullestjar', [('open', 'open_idle', 0), ('hugs', 'hugs', 0), ('talks', 'talk', 0)]); boss('Nearly', 'nearlyboss', [('shut', 'shut', 0), ('knocked out', 'out', 0), ('throws', 'throws', 1), ('breath', 'breath', 4), ('Cu-', 'cuh', 0), ('cough', 'cough', 0), ('open', 'open', 0), ('reads', 'reads', 0)]); boss('Rush Hour', 'rushhour', [('gets up', 'up', 2), ('me first', 'shouts', 0), ('now', 'now0', 0), ('and now', 'now1', 0), ('also now', 'now2', 0)]); bits('jarbits', [[('unscrews', 'jarseat', 'idle', 0), ('nearly out', 'jarseat', 'idle', 3)], [('one', 'borrowed', 'idle', 1), ('glows', 'borrowed', 'idle', 3), ('no sound', 'hushjar', 'idle', 0), ('thank-you', 'hushjar', 'gone', 0)]], 'kleinteile')
+def places54(): q = both50(); F = fight29; sheet_of([F('cuckoohouse', of('jamjar'), **q), F('cuckoohouse', of('fullestjar'), **q), F('notneeded', of('nearlyboss'), **q), F('towerdoor', of('rushhour'), **q)], 'orte')
+def small54(): small([('cuckoohouse', 'The Cuckoo House')], [('rhodochrosite', 'Rhodochrosite'), ('tektite', 'Tektite'), ('lazulite', 'Lazulite'), ('phenakite', 'Phenakite'), ('wulfenite', 'Wulfenite')], [], 'kleines')
+def icons54(): SKILLS.clear(); sets('54', ('cuckoohouse',), 'skills', [('cuckoohouse_hammer', 'Little Hammer'), ('cuckoohouse_lid', 'Loose Lid'), ('cuckoohouse_jam', 'Birthday Jam'), ('cuckoohouse_shelf', 'Whole Shelf'), ('cuckoohouse_label', 'Kind Label')])
+def map54(): map42('littledoor', (1,), ('littledoor',), 'act_jar')
+
+
+ACTS = {'54': [foes54, bosses54, places54, small54, icons54, map54],
+        '53': [foes53, bosses53, places53, small53, icons53, map53],
+        '52': [foes52, bosses52, places52, small52, icons52, map52],
+        '51': [foes51, bosses51, places51, small51, icons51, map51],
+    '50': [look50, foes50, bosses50, bits50, places50, small50, icons50, map50],
+    '49': [foes49, bosses49, lamps49, places49, small49, icons49],
     '48': [foes48, bosses48, places48, small48, icons48],
     '47': [foes47, bosses47, places47, small47, icons47, map47],
     '46': [foes46, bosses46, places46, small46, icons46],
@@ -294,9 +344,10 @@ ACTS = {'49': [foes49, bosses49, lamps49, places49, small49, icons49],
     '36': [foes36, wall36, bidder36, lady36, hat36, shapes36, places36, rule36, icons36, map36, small36],
     '35': [foes35, pig35, bo35, shapes35, places35, rule35, icons35, small35],
     '34': [look34, foes34, tidy34, carat34, arm34, tare34, shapes34, places34, icons34, map34, rule34, small34]}
-STILLS = {'34': 'story_bill', '35': 'story_piggy', '36': 'story_ball', '37': 'story_jail', '38': 'story_beak', '39': 'story_told', '40': 'story_cabinet', '41': 'story_sale', '42': 'story_spoon', '43': 'story_sink', '44': 'story_rusk', '45': 'story_title', '46': 'story_sock', '47': 'story_crank', '48': 'story_broom', '49': 'story_sunrise'}
+STILLS = {'34': 'story_bill', '35': 'story_piggy', '36': 'story_ball', '37': 'story_jail', '38': 'story_beak', '39': 'story_told', '40': 'story_cabinet', '41': 'story_sale', '42': 'story_spoon', '43': 'story_sink', '44': 'story_rusk', '45': 'story_title', '46': 'story_sock', '47': 'story_crank', '48': 'story_broom', '49': 'story_sunrise', '50': 'story_minute', '51': 'story_scarf', '52': 'story_plank', '53': 'story_shoes', '54': 'story_jar', '55': 'story_knock', '56': 'story_cherry', '57': 'story_twelve'}
 JOBS = {f.__name__: f for q in ACTS.values() for f in q}
-for a_, m_ in STILLS.items(): JOBS |= scenes(m_, a_)
+for a_, m_ in STILLS.items():
+    if os.path.exists(f"{os.path.dirname(os.path.dirname(os.path.abspath(__file__)))}/{m_}.py"): JOBS |= scenes(m_, a_)      # only what is painted already
 
 
 def run(n): JOBS[n](); return n

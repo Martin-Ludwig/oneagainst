@@ -10,6 +10,7 @@ night_my_pillow  Tau has just woken up and has not heard Riva yet
 pass_after_her   Riva leads the queue
 six              six of the same all around
 suitcases        the luggage stands at the edges
+minute_how_clean_you_are  both look at his first morning in the front of the scenery
 takeoff          Tau looks where they fly
 table_cloakroom  the two look at what hangs on the hangers
 table_no_end     the two look into the long hall
@@ -66,3 +67,8 @@ broom_a_huge_ear         both look up at the ear, the only thing that moves
 # act 49
 sunrise_second_door      Tau looks at the small door, where they are about to ring
 sunrise_one_short_again  Riva looks at the small door, where she puts the spoon
+
+# act 51
+scarf_melted_sandwich    Tau looks at the lunch tins on the bench
+scarf_there_is_our_minute Tau looks at the minute that shines beside the furnace
+scarf_not_in_there       Tau looks at the tin that he wants to hide in

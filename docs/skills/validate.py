@@ -300,8 +300,8 @@ def check_set(t):
         slots = [SKILLS[i]["slot"] for i in k["skills"] if i in SKILLS]
         if not slots or slots[0] != "auto" or slots.count("auto") != 1 or len(slots) > 4:
             bad(x, "one auto attack first, four skills at most")
-        if not 80 <= k["hp"] <= 420:
-            bad(x, "HP outside 80 to 420")
+        if not 80 <= k["hp"] <= 500:
+            bad(x, "HP outside 80 to 500")
     if len([i for i in seen if i in SKILLS and SKILLS[i]["set"] == t["id"]]) < 3 and t["id"] != "basic":
         hint(w, "its enemies show fewer than three of its skills")
 

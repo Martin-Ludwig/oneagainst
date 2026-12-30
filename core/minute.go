@@ -26,7 +26,7 @@ func (s *Millstone) Struck(b *Bout, _ Blow) {
 	if s.Notches++; s.Notches < turnsMost {
 		return
 	}
-	s.Notches, s.Stopped = 0, Pause(wallStops)
+	s.Notches, s.Stopped = 0, Pause(WallStops)
 	b.Count(wallKey)
 	line := textAllTheWayRound
 	for _, said := range b.Foe.said {
@@ -67,9 +67,9 @@ func (p *Prompter) decide(b *Bout, of Hero) {
 		return
 	}
 	if of == p.Card {
-		p.Knew = Pause(pageStays)
+		p.Knew = Pause(PageStays)
 	} else {
-		p.Lost, p.sharpen = Pause(pageStays), true
+		p.Lost, p.sharpen = Pause(PageStays), true
 		b.Say(textNotWhatItSays)
 	}
 	p.Card = Nobody
@@ -146,7 +146,7 @@ func (a *Auntie) jumped(b *Bout) {
 	if !a.Forgets {
 		return
 	}
-	a.Greets = Pause(greetsFor)
+	a.Greets = Pause(GreetsFor)
 	switch a.forgot++; a.forgot {
 	case 1:
 		b.Say(textDoNotThinkWeMet)

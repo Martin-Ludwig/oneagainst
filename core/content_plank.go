@@ -90,7 +90,7 @@ var plankFrontseatsOpening = Scene{Key: "in_front_of_a_spoon", Slides: []Slide{
 }}
 
 var plankAreas = []Area{
-	{Set: setByID("fullharbour"), Also: []func() Trick{newKnot}, Opening: plankFullharbourOpening, After: "shifts", Rank: 62,
+	{Set: setByID("fullharbour"), Trick: newEbb, Also: []func() Trick{newKnot}, Opening: plankFullharbourOpening, After: "shifts", Rank: 62,
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"The Pier", "The Wet Way"}, Line: "Ticket Gull: Take the pier for a view. The wet way costs one roll."},
 		Supplies: 9, Stages: 10, Gold: 79, Guests: []EnemyKind{harbourDeckhand, harbourMudling}, Words: []string{
 			"The Tide Table: High water at six, low water at noon. There is nothing on me about two visitors.",
@@ -105,23 +105,23 @@ var plankAreas = []Area{
 			{"perfects", perfectsInARow(5)},
 			{"noheal", hard(winWithHeals(3))},
 		}},
-	{Set: setByID("frontseats"), Also: []func() Trick{newKnot}, Opening: plankFrontseatsOpening, After: "fullharbour",
+	{Set: setByID("frontseats"), Trick: newEbb, Also: []func() Trick{newKnot}, Opening: plankFrontseatsOpening, After: "fullharbour",
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Row Nine", "Row One"}, Line: "Lifebuoy: Row one gets splashed. I'd be there in seconds."},
 		Supplies: 9, Stages: 10, Gold: 80, Guests: []EnemyKind{seatsGull, seatsBuoy, seatsTicket}, Words: []string{"Loudest Gull: These are the good seats! Whoever sits here has to shout!"}, Challenges: []Challenge{
 			{bossKey, beatNamed("Loudest Gull")},
 			{"tides", counted(bothTides, 10, "Win 10 fights in each tide")},
 			{"drifted", onlyRoad("Always take row one")},
 			{"perfects", perfectsInARow(5)},
-			{"time", hard(winWithin(75 * time.Second))},
+			{"time", hard(winWithin(60 * time.Second))},
 		}},
 }
 
 var plankFinale = Area{
 	Set: &Set{
 		ID: "bucketchain", Name: "The Bucket Chain", Place: "The Beach", Color: "#8890A0", Spark: "#FFFFFF",
-		Boss: EnemyKind{ID: "the_bucket_chain", Name: "The Bucket Chain", HP: 350, Power: 17, Pause: 450 * time.Millisecond},
+		Boss: EnemyKind{ID: "the_bucket_chain", Name: "The Bucket Chain", HP: 370, Power: 13, Pause: 450 * time.Millisecond},
 	},
-	After: "frontseats", Stages: 1, Gold: 34, Duel: true, Also: []func() Trick{newKnot}, Opening: plankWholeSea,
+	After: "frontseats", Stages: 1, Gold: 34, Duel: true, Trick: newEbb, Also: []func() Trick{newKnot}, Opening: plankWholeSea,
 	Words: []string{
 		"The Bucket Chain: Excuse us. One sea, to be gone by this evening. It goes to the Depot.",
 		"Tau: We don't want it back. We'd only like to keep one drop.",
@@ -133,7 +133,7 @@ var plankFinale = Area{
 		{bossKey, beatBoss("The Bucket Chain")},
 		{"noheal", winWithHeals(1)},
 		{"perfects", perfectsInARow(4)},
-		{"time", hard(winWithin(38 * time.Second))},
+		{"time", hard(winWithin(28 * time.Second))},
 	},
 }
 
@@ -313,9 +313,9 @@ var plankAct = Act{
 	Rare:   []string{"fullharbour_wave", "frontseats_bucket"},
 	Nights: plankNights,
 	Bosses: map[string]Master{
-		"fullharbour": {Moves: tidetableSkills},
-		"frontseats":  {Moves: loudestgullSkills},
-		"bucketchain": {Moves: bucketchainSkills},
+		"fullharbour": {Moves: tidetableSkills, Trick: newTideTable},
+		"frontseats":  {Moves: loudestgullSkills, Trick: newLoudestGull},
+		"bucketchain": {Moves: bucketchainSkills, Trick: newBucketChain},
 	},
 	Finds:    plankFinds,
 	Visits:   plankVisits,
