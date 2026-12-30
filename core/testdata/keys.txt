@@ -152,6 +152,7 @@ area bands
 area basic
 area bath
 area bottleneck
+area bucketchain
 area cable
 area cakebridge
 area carfour
@@ -182,7 +183,9 @@ area floor
 area flue
 area forest
 area freight
+area frontseats
 area frost
+area fullharbour
 area furnace
 area gallery
 area gangway
@@ -310,6 +313,10 @@ challenge bottleneck/drifted
 challenge bottleneck/noheal
 challenge bottleneck/patience
 challenge bottleneck/perfects
+challenge bucketchain/boss
+challenge bucketchain/noheal
+challenge bucketchain/perfects
+challenge bucketchain/time
 challenge cable/boss
 challenge cable/knot
 challenge cable/noheal
@@ -458,11 +465,21 @@ challenge freight/boss
 challenge freight/set
 challenge freight/time
 challenge freight/unhurt
+challenge frontseats/boss
+challenge frontseats/drifted
+challenge frontseats/perfects
+challenge frontseats/tides
+challenge frontseats/time
 challenge frost/boss
 challenge frost/cold
 challenge frost/noheal
 challenge frost/perfects
 challenge frost/set
+challenge fullharbour/boss
+challenge fullharbour/drifted
+challenge fullharbour/noheal
+challenge fullharbour/perfects
+challenge fullharbour/plan
 challenge furnace/boss
 challenge furnace/noheal
 challenge furnace/song
@@ -874,6 +891,7 @@ find bottle_cap
 find bunks
 find buttonshell
 find calendar
+find case_poster
 find chalk_list
 find clay_ship
 find cloak
@@ -905,6 +923,7 @@ find golden_thread
 find guest_book
 find guest_list
 find half_a_biscuit
+find happy_minute
 find hatband
 find hatch
 find hearth
@@ -992,7 +1011,9 @@ gem floor
 gem flue
 gem forest
 gem freight
+gem frontseats
 gem frost
+gem fullharbour
 gem gallery
 gem gangway
 gem hall
@@ -1068,6 +1089,7 @@ quest both_bowls
 quest boxes
 quest cannot_weigh
 quest clear_the_deck
+quest clear_the_pier
 quest count_again
 quest count_to_twenty
 quest cups
@@ -1084,6 +1106,7 @@ quest forks_back
 quest free_chair
 quest giant_with_a_face
 quest guard_my_sandwich
+quest half_full_or_empty
 quest halfhill
 quest hat_first
 quest hold_beard
@@ -1157,6 +1180,7 @@ quest wear_my_titles
 quest wet_porch
 quest what_they_think
 quest where_the_tree_goes
+quest win_near_the_edge
 quest win_quietly
 quest win_the_hat
 quest win_us_a_ship
@@ -1201,6 +1225,7 @@ scene after_the_number
 scene after_the_stool
 scene after_their_lamp
 scene after_three_hats
+scene after_tomorrow_then
 scene after_twelve_never_came
 scene after_two_plates
 scene after_two_stools
@@ -1220,7 +1245,9 @@ scene behind_illusion
 scene behind_ritual
 scene both_papers
 scene cakebridge_welcome
+scene case_288_today
 scene casting_yard
+scene closer_to_the_edge
 scene cold_soup
 scene cold_tea
 scene count_the_windows
@@ -1256,6 +1283,7 @@ scene how_this_ends
 scene how_we_steal_it
 scene i_weigh_things
 scene im_a_beetle
+scene in_front_of_a_spoon
 scene it_is_all_back
 scene it_ought_to
 scene it_sounds_like_wool
@@ -1280,6 +1308,7 @@ scene not_yet
 scene nothing_is_wrong
 scene now_i_am_tired
 scene number_31
+scene one_drop_left_behind
 scene one_friend_short
 scene one_little_root
 scene one_name
@@ -1330,6 +1359,7 @@ scene the_day_before
 scene the_front_half
 scene the_generous
 scene the_good_bowl
+scene the_last_row
 scene the_lighthouse
 scene the_other_half
 scene the_tea
@@ -1353,6 +1383,7 @@ scene were_down_here
 scene what_happened
 scene where_it_goes_in
 scene which_pocket
+scene whole_sea_into_boxes
 scene worse_music
 scene you_may_later
 scene youre_a_delivery
@@ -1390,7 +1421,9 @@ set floor
 set flue
 set forest
 set freight
+set frontseats
 set frost
+set fullharbour
 set gallery
 set gangway
 set hall
@@ -1626,6 +1659,11 @@ skill freight_bottle
 skill freight_express
 skill freight_hook
 skill freight_short
+skill frontseats_bread
+skill frontseats_bucket
+skill frontseats_cushion
+skill frontseats_ices
+skill frontseats_program
 skill frost_breath
 skill frost_cube
 skill frost_heart
@@ -1633,6 +1671,11 @@ skill frost_icicle
 skill frost_igloo
 skill frost_pick
 skill frost_snowball
+skill fullharbour_net
+skill fullharbour_plank
+skill fullharbour_raincape
+skill fullharbour_spray
+skill fullharbour_wave
 skill gallery_bid
 skill gallery_canape
 skill gallery_chandelier
@@ -1968,12 +2011,17 @@ spot august/silver
 spot august/snowbank
 spot august/thaw
 spot august/towels
+spot backstage/back_in_a_minute
 spot backstage/backmeadow
 spot backstage/box_named_smith
+spot backstage/bucketchain
+spot backstage/frontseats
+spot backstage/fullharbour
 spot backstage/goodevening
 spot backstage/greenroom
 spot backstage/milldoor
 spot backstage/millworks
+spot backstage/return_the_bottle
 spot backstage/shifts
 spot backstage/spare_cloud
 spot backstage/thursday_pages

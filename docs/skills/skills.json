@@ -1511,6 +1511,24 @@
    "supplies": 9,
    "newVocabulary": [],
    "why": "Nur Daten."
+  },
+  {
+   "step": 98,
+   "set": "fullharbour",
+   "rank": 0,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Nur Daten."
+  },
+  {
+   "step": 99,
+   "set": "frontseats",
+   "rank": 0,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Nur Daten."
   }
  ],
  "sets": [
@@ -8728,6 +8746,136 @@
     ],
     "look": "Eine Dampfpfeife mit Schiebermütze und Schaufel",
     "trick": "Teuer treffen bremst sie, wartet man, pfeift sie aus Versehen"
+   }
+  },
+  {
+   "id": "fullharbour",
+   "name": "Full Harbour",
+   "playstyle": "Hafen voller Wasser: Netz, Planke und eine große Welle.",
+   "palette": [
+    "#4890B0",
+    "#F0E8C8",
+    "#C85040",
+    "#182430"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "fullharbour_plank",
+      "pier_plank"
+     ],
+     "text": "Gebremst trifft die Planke vom Pier schwerer"
+    }
+   ],
+   "area": {
+    "id": "the_full_harbour",
+    "name": "The Full Harbour",
+    "look": "Ein Hafen voller Wasser, alle Boote schwimmen, auf der Mole stehen Stühle."
+   },
+   "enemies": [
+    {
+     "id": "lifebuoy",
+     "name": "Lifebuoy",
+     "hp": 120,
+     "power": 11,
+     "pauseMs": 650,
+     "skills": [
+      "basic_blade",
+      "basic_guard"
+     ],
+     "look": "Ein Rettungsring mit Armen und sehr viel Eifer",
+     "trick": "Mit Schild: Geduld"
+    },
+    {
+     "id": "ticket_gull",
+     "name": "Ticket Gull",
+     "hp": 115,
+     "power": 11,
+     "pauseMs": 500,
+     "skills": [
+      "basic_jab",
+      "basic_kick"
+     ],
+     "look": "Eine Möwe mit Schirmmütze und Kartenzange",
+     "trick": "Schnell: immer weiter angreifen"
+    }
+   ],
+   "guests": [
+    "deckhand",
+    "mudling"
+   ],
+   "boss": {
+    "id": "the_tide_table",
+    "name": "The Tide Table",
+    "hp": 400,
+    "power": 17,
+    "pauseMs": 450,
+    "skills": [
+     "basic_jab",
+     "basic_heavy",
+     "basic_kick"
+    ],
+    "look": "Ein Tisch voller Zahlen, er steht auf zwei Beinen, wenn er sich aufregt",
+    "trick": "Jeder dritte teure Treffer streicht seinen nächsten Zug"
+   }
+  },
+  {
+   "id": "frontseats",
+   "name": "Front Seats",
+   "playstyle": "Zuschauen: Brot werfen, Eimer kippen, gut sitzen.",
+   "palette": [
+    "#D8A860",
+    "#4890B0",
+    "#F0F0F0",
+    "#202838"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "frontseats_bread",
+      "topshelf_collapse"
+     ],
+     "text": "Mit Riss trifft der Einsturz schwerer"
+    }
+   ],
+   "area": {
+    "id": "the_front_seats",
+    "name": "The Front Seats",
+    "look": "Hinter der letzten Stuhlreihe auf der Mole, vorn kämpfen klein zwei Leute."
+   },
+   "enemies": [
+    {
+     "id": "bucket",
+     "name": "Bucket",
+     "hp": 120,
+     "power": 11,
+     "pauseMs": 650,
+     "skills": [
+      "basic_blade",
+      "basic_heavy"
+     ],
+     "look": "Ein Blecheimer, in dem es schwappt, mit fragendem Gesicht",
+     "trick": "Großer Zug: im goldenen Teil treffen"
+    }
+   ],
+   "guests": [
+    "ticket_gull",
+    "lifebuoy",
+    "ticket_man"
+   ],
+   "boss": {
+    "id": "loudest_gull",
+    "name": "Loudest Gull",
+    "hp": 400,
+    "power": 17,
+    "pauseMs": 450,
+    "skills": [
+     "basic_jab",
+     "basic_heavy",
+     "basic_kick"
+    ],
+    "look": "Die größte Möwe auf der Mole, ihre Mütze ist zu klein",
+    "trick": "Keine eigene Regel, nur Ebbe und Flut"
    }
   }
  ],
@@ -32956,6 +33104,476 @@
      },
      "impact": "Ein Becher Kaffee um drei Uhr nachts.",
      "icon": "A tin mug and a moon."
+    }
+   ]
+  },
+  {
+   "id": "fullharbour_plank",
+   "set": "fullharbour",
+   "name": "Wet Plank",
+   "slot": "free",
+   "text": "Hit for 13 and slow the foe for 4 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Wet Plank",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 13
+      },
+      {
+       "do": "apply",
+       "status": "slow",
+       "amount": 4,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 5
+       }
+      ],
+      "text": "Any other skill heals 5."
+     },
+     "impact": "Eine nasse Planke, und schon rutscht jemand.",
+     "icon": "A wet wooden board."
+    }
+   ]
+  },
+  {
+   "id": "fullharbour_spray",
+   "set": "fullharbour",
+   "name": "Sea Spray",
+   "slot": "heal",
+   "text": "Heal 17 and take 3 seconds off the other cooldowns.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Sea Spray",
+     "chargeMs": 700,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 17
+      },
+      {
+       "do": "speed_cooldowns",
+       "seconds": 3
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 6,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 6."
+     },
+     "impact": "Kaltes Wasser im Gesicht macht wach.",
+     "icon": "A splash of blue water."
+    }
+   ]
+  },
+  {
+   "id": "fullharbour_wave",
+   "set": "fullharbour",
+   "name": "High Tide",
+   "slot": "free",
+   "text": "Hit for 18 twice.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "High Tide",
+     "chargeMs": 1500,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 18,
+       "hits": 2
+      }
+     ],
+     "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "slow",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "A slowed foe takes 8 more."
+     },
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 8,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 8."
+     },
+     "impact": "Eine Welle kommt, und dann kommt die zweite.",
+     "icon": "A tall wave with foam."
+    }
+   ]
+  },
+  {
+   "id": "fullharbour_net",
+   "set": "fullharbour",
+   "name": "Fishing Net",
+   "slot": "free",
+   "text": "Hit for 12 and weaken the foe for 3 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Fishing Net",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 12
+      },
+      {
+       "do": "apply",
+       "status": "weak",
+       "amount": 3,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "gain_energy",
+        "amount": 1
+       }
+      ],
+      "text": "Any other skill gives 1 energy."
+     },
+     "impact": "Ein Netz fällt über den Gegner.",
+     "icon": "A knotted fishing net."
+    }
+   ]
+  },
+  {
+   "id": "fullharbour_raincape",
+   "set": "fullharbour",
+   "name": "Oilskin",
+   "slot": "free",
+   "text": "Shield 14 and Thorns for 4 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Oilskin",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 14,
+       "to": "self"
+      },
+      {
+       "do": "apply",
+       "status": "thorns",
+       "amount": 4,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 6
+       }
+      ],
+      "text": "A hit does 6 more."
+     },
+     "impact": "Ein gelber Mantel, von dem alles abperlt.",
+     "icon": "A yellow raincoat."
+    }
+   ]
+  },
+  {
+   "id": "frontseats_bread",
+   "set": "frontseats",
+   "name": "Stale Bread",
+   "slot": "free",
+   "text": "Hit for 14 and crack the armor.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Stale Bread",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 14
+      },
+      {
+       "do": "apply",
+       "status": "cracked",
+       "amount": 1,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 5
+       }
+      ],
+      "text": "Any other skill heals 5."
+     },
+     "impact": "Ein Brot von gestern, hart wie ein Stein.",
+     "icon": "A hard loaf with a bite mark."
+    }
+   ]
+  },
+  {
+   "id": "frontseats_cushion",
+   "set": "frontseats",
+   "name": "Seat Cushion",
+   "slot": "free",
+   "text": "Shield 20.",
+   "passive": null,
+   "lasting": {
+    "trigger": "interval",
+    "seconds": 8,
+    "if": null,
+    "effects": [
+     {
+      "do": "apply",
+      "status": "shield",
+      "amount": 5,
+      "to": "self"
+     }
+    ],
+    "text": "You gain Shield 5 every 8 seconds."
+   },
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Seat Cushion",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 20,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Ein Kissen für die besten Plätze.",
+     "icon": "A striped cushion with a number."
+    }
+   ]
+  },
+  {
+   "id": "frontseats_bucket",
+   "set": "frontseats",
+   "name": "Full Bucket",
+   "slot": "free",
+   "text": "Hit for 35.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Full Bucket",
+     "chargeMs": 1500,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 35
+      }
+     ],
+     "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "cracked",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "A cracked foe takes 8 more."
+     },
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 8,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 8."
+     },
+     "impact": "Ein ganzer Eimer Meer auf einmal.",
+     "icon": "A bucket pouring water."
+    }
+   ]
+  },
+  {
+   "id": "frontseats_program",
+   "set": "frontseats",
+   "name": "Front Row",
+   "slot": "free",
+   "text": "Hit for 18.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Front Row",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 18
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "haste",
+        "amount": 3,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Haste for 3 seconds."
+     },
+     "impact": "Wer vorn sitzt, bekommt am meisten ab.",
+     "icon": "A chair with the number 1."
+    }
+   ]
+  },
+  {
+   "id": "frontseats_ices",
+   "set": "frontseats",
+   "name": "Lemon Ice",
+   "slot": "heal",
+   "text": "Heal 24 and gain 1 Rage.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 12,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Lemon Ice",
+     "chargeMs": 900,
+     "energy": -3,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 24
+      },
+      {
+       "do": "apply",
+       "status": "rage",
+       "amount": 1,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "gain_energy",
+        "amount": 1
+       }
+      ],
+      "text": "Any other skill gives 1 energy."
+     },
+     "impact": "Ein Eis am Meer, saurer als gedacht.",
+     "icon": "A yellow ice on a stick."
     }
    ]
   }
