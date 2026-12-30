@@ -70,6 +70,21 @@ def thimbled(s):
     c.hull(o, slab(1.5, 3.3, 3.8, .8), 'pocket', R=K); c.hull(o + K @ V(.5, 3.1, 0), slab(1.5, .7, 4.2, .3), 'vest', R=K); c.blob(o + K @ V(2, .8, 0), .9, 'trim')
 
 
+def aproned(s):
+    """Her oldest apron over everything: stiff cloth with a bib, a string round the hips, and a pocket for each tool."""
+    c, p = s.c, s.p; w, d = s.b['chest']; fl = p['flare']; q = lambda a, y, k=1.: s.at(((w + 1.9) * k * np.cos(a), y, (d + 2.3) * k * np.sin(a)))
+    for i, a in enumerate(np.linspace(-.6, 1.15, 8)): c.tube([q(a, 11.4, .98), q(a, 6, 1.04), q(a, .6, 1.02)], [1.8], 'apron_', new=i == 0)
+    low = lambda a, t: s.pel + V((w + 2.2 + (3.4 + 2 * fl) * t) * np.cos(a) - .8 * t, 1.4 - 10.6 * t + 1.6 * t * fl, (d + 3 + (2.6 + 1.6 * fl) * t) * np.sin(a))
+    for i, a in enumerate(np.linspace(-.7, 1.75, 11)): c.tube([low(a, t) for t in (0, .5, 1)], [1.9], 'apron_', new=i == 0)
+    c.tube([low(a, 1.03) for a in np.linspace(-.7, 1.75, 13)], [1.0], 'hem_'); c.tube([s.pel + V((w + 2.7) * np.cos(a), 1.6, (d + 3.6) * np.sin(a)) for a in np.linspace(0, 6.283, 25)], [1.0], 'hem_')
+    for z in (0, 1): c.tube([q(-.5 + 1.5 * z, 11.4), s.at((-1, 14.4, -4.4 + 8.8 * z))], [.9], 'hem_')
+    for a, t0, tool in ((1.42, .46, 'wrench'), (.62, .46, 'driver')):
+        o = low(a, t0) + V(1.4 * np.cos(a), 0, 1.4 * np.sin(a)); K = rot('y', -np.degrees(a)) @ rot('z', 10); g = lambda x, y, z: o + K @ V(x, y, z)
+        if tool == 'wrench': c.tube([g(0, 0, -.8), g(0, 6.6, -1.2)], [1.05], 'steel'); [c.tube([g(0, 6.4, -1.2), g(0, 9, -1.2 + 1.7 * i)], [1.1], 'steel') for i in (-1, 1)]
+        else: c.tube([g(0, 0, .4), g(0, 4, .6)], [.7], 'steel'); c.tube([g(0, 4.4, .6), g(0, 8.4, .8)], [1.7], 'teal')
+        c.hull(o, slab(1.1, 3.6, 3.1, .5), 'pocket', R=K); c.hull(g(.5, 3.2, 0), slab(1.0, .7, 3.5, .3), 'hem_', R=K)
+
+
 def links(c, pts, gap=4.6):
     """Large steel links along a line: one shows its hole, the next one its edge."""
     L = np.cumsum([0] + [np.linalg.norm(b - a) for a, b in zip(pts, pts[1:])])
@@ -244,7 +259,7 @@ def furred(s, left):
 
 def dress(s):
     c, p = s.c, s.p; worn = p.get('worn')
-    if not p.get('plain') and not p.get('napkin') and not p.get('sash'): cape(s)
+    if not p.get('plain') and not p.get('napkin') and not p.get('sash') and not p.get('neck'): cape(s)
     child = p.get('child'); hold = lid if child else shield
     if worn: hold(s, s.at((-6.8, 5.4 if child else 7.4, .5)), 8, back=True)
     if child: s.shorts('pants', 'skin', 'sock', 'boot')
@@ -270,6 +285,7 @@ def dress(s):
     if p.get('thimble'): thimbled(s)
     if p.get('molted'): molted(s)
     if p.get('sash'): sashed(s)
+    if p.get('neck'): aproned(s)
     left = s.arm(-1, 'terry', 'skin', 'skin', 'collar', roll=.44, wrap=.5) if p.get('robe') else s.arm(-1, 'suit' if court else 'shirt', 'skin', 'skin', 'shirt' if court else None, roll=.86 if court else .2, wrap=.3)
     if court:                                                       # shoulders of somebody else
         for i in (-1, 1): c.hull(s.sh[i] + s.Tw @ V(0, 1.6, 1.2 * i), slab(4.6, 2.6, 5.4, 1.6), 'suit', R=s.Tw)
@@ -286,6 +302,7 @@ def dress(s):
     q, d = machine_arm(s); p.get('parcelled') and parcelled(s); s.off = s.tip = s.fist; s.hilt = q(4)
     if p.get('snow'): furred(s, left)
     if p.get('napkin'): c.tube([s.neck + s.T @ V(-.2 + 5.8 * np.cos(a), -1.2, 6.2 * np.sin(a)) for a in np.linspace(0, 6.283, 17)], [1.5], 'shirt')
+    elif p.get('neck'): import hero; c.blob(s.neck + s.T @ V(-.4, -1.0, 0), (6.4, 2.4, 6.8), 'scarf', R=s.T); hero.kerchiefed(s, 5.0, 1)
     elif not p.get('plain') and not p.get('sash'): c.blob(s.neck + s.T @ V(-.4, -1.0, 0), (6.6, 2.8, 7.2), 'scarf', R=s.T); p.get('molted') or c.blob(s.neck + s.T @ V(5.4, -1.6, 2.2), 1.9, 'trim')
     h = s.skull(); Hd = s.Hd; w = np.sin(p['wind'] * 2 * np.pi)
     if p.get('wet'):                                                # it has been to the sea: everything hangs, and it drips
@@ -335,6 +352,9 @@ PEAK = SEWN | {'fleece': (R('8c7480', 'bca49c', 'e4d4bc', 'fcf4dc', 'ffffff'), 0
 def draw_snow(p, **kw): return rig.render(p | dict(vest=True, parcelled=True, band=True, slated=True, feathered=True, snow=True) | kw, BUILD, PEAK, dress)
 def draw_nest(p, **kw): return rig.render(p | dict(vest=True, parcelled=True, band=True, slated=True, feathered=True) | kw, BUILD, SEWN, dress)
 def draw_sash(p, **kw): return draw_nest(p, sash=True, **kw)      # for a town that looks at one's clothes
+# While it stays Thursday she wears her oldest apron with a pocket for every tool, and the cape is folded into a short neckerchief.
+THURSDAY = SEWN | {'apron_': (R('4c3418', '84602c', 'bc9048', 'e4c078', 'fce8b4'), .05, .10), 'hem_': (R('4c1c30', '7c3450', 'ac5c70', 'd89c9c'), .1, .05), 'pocket': (R('5c4438', '94705c', 'c8a47c', 'f0d8a8'), .1, .08)}
+def draw_thursday(p, **kw): return rig.render(p | dict(vest=True, parcelled=True, band=True, slated=True, feathered=True, neck=True) | kw, BUILD, THURSDAY, dress)
 # Behind the stove: a vest made of a thimble, with room for one Small.
 THIMBLE = SEWN | {'thimble': (R('343c58', '5c6884', '8c98b4', 'bcc8dc', 'f4f8ff'), .9, .02), 'thimrim': (R('5c3414', '9c6420', 'dca038', 'fcd870', 'fffad0'), 1.1, .03)}
 def draw_thimble(p, rider=None, **kw): import riders; return rig.render(p | dict(vest=True, parcelled=True, band=True, slated=True, feathered=True, thimble=True, rider=rider or p.get('rider')) | kw, BUILD, THIMBLE | riders.MATS, dress)

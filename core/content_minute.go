@@ -393,7 +393,7 @@ var (
 var minuteAct = Act{
 	World: minuteWorld,
 	Gems: []Gem{
-		{Set: setByID("millworks"), Stone: "Bloodstone", Talk: "It's green, with a single red spot.", Text: "%d damage", Effect: Effect{Do: doDamage, Amount: 3}},
+		{Set: setByID("millworks"), Stone: "Bloodstone", Talk: "It's green, with a single orange spot.", Text: "%d damage", Effect: Effect{Do: doDamage, Amount: 3}},
 		{Set: setByID("backmeadow"), Stone: "Hiddenite", Talk: "I spent the whole morning finding it.", Text: "%d Shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 2, To: bySelf}},
 	},
 	Tins: map[string]string{
