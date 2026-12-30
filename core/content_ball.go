@@ -62,7 +62,7 @@ var (
 )
 
 var ballAreas = []Area{
-	{Set: setByID("cheapfloor"), Also: []func() Trick{newKnot}, Hails: []string{"Canapé: At this ball you hit somebody to ask for a dance."},
+	{Set: setByID("cheapfloor"), Trick: newHat, Also: []func() Trick{newKnot}, Hails: []string{"Canapé: At this ball you hit somebody to ask for a dance."},
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"The Kitchen", "The Dance Floor"}, Line: "Usher: The kitchen's cosy. The dance floor kicks."},
 		Supplies: 9, Stages: 10, Gold: 56, Guests: []EnemyKind{ballCostume, ballUsher}, Words: []string{
 			"The Wallflower: No, thank you.",
@@ -79,7 +79,7 @@ var ballAreas = []Area{
 			{"perfects", perfectsInARow(9)},
 			{"noheal", winWithHeals(4)},
 		}},
-	{Set: setByID("gallery"), Also: []func() Trick{newKnot}, Opening: ballMusic, After: "cheapfloor",
+	{Set: setByID("gallery"), Trick: newHat, Also: []func() Trick{newKnot}, Opening: ballMusic, After: "cheapfloor",
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Small Stairs", "Big Stairs"}, Line: "Canapé: The small stairs. On the big ones everybody bids."},
 		Supplies: 9, Stages: 10, Gold: 57, Guests: []EnemyKind{galleryDance, galleryMonkey, galleryRabbit}, Words: []string{
 			"The Highest Bidder: Nine hundred. That is what I am worth tonight. Nine hundred and fifty.",
@@ -295,8 +295,8 @@ var ballAct = Act{
 	Rare:   []string{"cheapfloor_waltz", "gallery_chandelier"},
 	Nights: ballNights,
 	Bosses: map[string]Master{
-		"cheapfloor": {Moves: wallflowerSkills},
-		"gallery":    {Moves: bidderSkills},
+		"cheapfloor": {Moves: wallflowerSkills, Trick: newWallflower},
+		"gallery":    {Moves: bidderSkills, Trick: newHighestBidder},
 	},
 	Finds:    ballFinds,
 	Visits:   ballVisits,

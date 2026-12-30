@@ -150,7 +150,7 @@ def ball_ninety_thousand():
 
 def ball_laughs_too_short():
     """He laughs along. Then he stops, a little too early."""
-    s = upstairs(); s.a = blurred(s.a, 4) * .8; f32(s); s.glow(190, 180, 200, 190, 'ffe0a0', .4); f32(s); pic(s, riva('rest', 1, nod=-14, lean=5, eyes='shut'), 170, 352, 5); pic(s, tau('rest', 1, nod=13), 440, 356, 5); return done(f32(s))
+    s = upstairs(); s.a = blurred(s.a, 4) * .8; f32(s); s.glow(190, 180, 200, 190, 'ffe0a0', .4); f32(s); pic(s, riva('rest', 1, nod=-14, lean=5, eyes='shut'), 170, 352, 5); pic(s, tau('rest', 1, nod=13), 440, 356, 5, True); return done(f32(s))
 
 
 def ball_low_bow():

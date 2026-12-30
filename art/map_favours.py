@@ -14,6 +14,19 @@ PLACES = dict(postboat=(26, 172), notewall=(68, 174), signs=(108, 164), cheapflo
 UNTIL = {1: 'gallery', 2: 'innercell', 3: 'pier', 4: 'pier'}; ORDER = list(PLACES)
 
 
+AXLE = (108, 135)
+FINDS = {}                                                                     # all that lies there is painted on the map
+
+
+def wheel(turn):
+    """A paper pinwheel on top of the signs."""
+    c = Canvas(28, 28, 14, 14, yaw=12, pitch=6)
+    for i in range(4):
+        q = np.radians(turn) + i * np.pi / 2; d, k = np.array([np.cos(q), np.sin(q), 0]), np.array([-np.sin(q), np.cos(q), 0])
+        c.poly([d * 1.2 - k * .8, d * 7.6 - k * .6, d * 7.6 + k * 2.6, d * 1.6 + k * 1.2], ('y gold', 'y roof')[i % 2], normal=(.2, .5 - .2 * (i % 2), .8), new=True)
+    c.blob((0, 0, 1), 1.6, 'y iron'); return c.finish(MATS, front=1)[0]
+
+
 def canvas(w, h, yaw=24): return Canvas(w, h, w / 2, 6 if h < 120 else 34, yaw=yaw, pitch=PITCH)      # what is large needs room below the point it stands on
 def boat_():
     """The boat of the post. Its sail is a letter."""

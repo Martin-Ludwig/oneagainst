@@ -11,7 +11,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SMALL, LARGE = sys.argv[1:3] if len(sys.argv) > 2 else [os.path.join(HERE, 'fonts', f'eb-garamond-{w}.ttf') for w in ('extrabold', 'bold')]
-CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-?.,'%/&:!\"î"
+CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-?.,'%/&:!\"îé"
 SIZES = (2, 3, 4, 5, 7, 10)  # a capital is seven times as high in pixels
 EVEN = ['lnum', '-liga', '-dlig', '-clig']  # digits as high as capitals, every letter on its own
 W = 1024
