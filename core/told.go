@@ -4,7 +4,7 @@ import "time"
 
 const (
 	toldHalf     = 50 // percent of its HP at which the uncle trips over his ring
-	toldStumbles = 2 * time.Second
+	ToldStumbles = 2 * time.Second
 )
 
 // Telling is the rule of the plan, see tale.go for the rest of what a tale is: both sides are
@@ -42,7 +42,7 @@ func (t *Telling) Pass(b *Bout) (idle bool) {
 		b.Say(TextPlanWinning)
 	}
 	if b.Boss() && !t.Fell && b.Halved() {
-		t.Fell, t.Stumble = true, Pause(toldStumbles)
+		t.Fell, t.Stumble = true, Pause(ToldStumbles)
 		b.Keep(0)
 		b.Say(textThereHeGoes)
 		return true
