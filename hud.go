@@ -66,6 +66,7 @@ type hud struct {
 	sheet, font, glow, skills, gear, vessel, parts, tin rl.Texture2D
 	hero, foe                                           watch
 	crowded                                             bool                    // something long is said above the hero
+	clocked                                             bool                    // the clock of the Jump hangs beside the head of a tall foe
 	closed                                              bool                    // the foe is in his house and there is only a bell
 	cups                                                rl.Texture2D            // of the house that falls
 	behindSign                                          rl.Texture2D            // the sign of the second way in, on maps

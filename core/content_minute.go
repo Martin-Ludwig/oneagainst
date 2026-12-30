@@ -128,7 +128,7 @@ var minuteAreas = []Area{
 			{"noheal", hard(winWithHeals(3))},
 		}},
 	{Set: setByID("backmeadow"), Trick: newJump, Also: []func() Trick{newKnot}, Opening: minuteBackmeadowOpening, After: "millworks",
-		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Past the Trees", "Past the Sun"}, Line: "Stagehand: Mind the sun on the left. It hangs on a very thin rope."},
+		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Past the Trees", "Past the Sun"}, Line: "Stagehand: Mind the sun on the right. It hangs on a very thin rope."},
 		Supplies: 9, Stages: 10, Gold: 77, Guests: []EnemyKind{meadowHopper, meadowUnderstudy}, Words: []string{
 			"The Prompter: You two are not in my book. In a moment you will ask why.",
 			"Tau: Why?",
@@ -149,7 +149,7 @@ var minuteFinale = Area{
 		ID: "goodevening", Name: "Good Evening", Place: "Sixty Hooks", Color: "#A8D8E8", Spark: "#FFFFFF",
 		Boss: EnemyKind{ID: "auntie_once", Name: "Auntie Once", HP: 300, Power: 14, Pause: 450 * time.Millisecond},
 	},
-	After: "backmeadow", Stages: 1, Gold: 33, Duel: true, Trick: newJump, Also: []func() Trick{newKnot},
+	After: "backmeadow", Stages: 1, Gold: 33, Duel: true, Won: TextVictory, Trick: newJump, Also: []func() Trick{newKnot},
 	Words: []string{
 		"Auntie Once: Good evening. I do not think we have met. I look after the minutes here.",
 		"Tau: There are sixty hooks on your glass, and one of them's empty. So you've got our minute.",

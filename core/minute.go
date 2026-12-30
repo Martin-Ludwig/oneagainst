@@ -11,6 +11,7 @@ type Millstone struct {
 	noTrick
 	Notches int
 	Stopped Pause // it lies at the wall
+	told    bool  // that it means to get round
 }
 
 func newMillstone() Trick { return &Millstone{} }
@@ -23,18 +24,16 @@ func (s *Millstone) Pass(b *Bout) bool {
 }
 
 func (s *Millstone) Struck(b *Bout, _ Blow) {
-	if s.Notches++; s.Notches < turnsMost {
+	if s.Notches++; s.Notches == 1 && !s.told {
+		s.told = true
+		b.Say(textAllTheWayRound)
+	}
+	if s.Notches < turnsMost {
 		return
 	}
 	s.Notches, s.Stopped = 0, Pause(WallStops)
 	b.Count(wallKey)
-	line := textAllTheWayRound
-	for _, said := range b.Foe.said {
-		if said == textAllTheWayRound {
-			line = textWallAgain
-		}
-	}
-	b.Say(line)
+	b.Say(textWallAgain)
 }
 
 func (s *Millstone) Feel(_ *Bout, m Blow) {
