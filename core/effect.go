@@ -181,6 +181,8 @@ func (f *Fighter) land(i int, foe *Fighter, early bool) {
 		blow.Damage = blow.Raw
 		weighed = f.weighed(blow, foe)
 	}
+	foe.open = f.Inside != Nobody && blow.Of() == f.Inside
+	defer func() { foe.open = false }()
 	for _, t := range list {
 		if t.aims() && l.Missed {
 			continue

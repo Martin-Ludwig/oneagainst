@@ -23,6 +23,7 @@ Du baust die Regeln der Bosse und Orte aus `<ORDNER>/auftrag.md` in Go, mit Test
 - Schaden ohne Zug (Lawine, Ofen, Welle) ist `b.Harm(hp)`, er zählt genau so viel, wie dasteht. Ein Schlag des Gegners neben seinem Balken (Schwanz, zweiter Arm) ist `b.Strike(grundschaden)`.
 - Wessen Skill es war, sagt `m.Of()` (`Tau`, `Riva`, `Nobody` beim Grundangriff), wer gerade einen lädt `b.Loading()`.
 - Langsamer oder schneller nur für einen der beiden: `Edges{Tau: -20}`, `Edges{Riva: 10}`.
+- Steht einer der beiden eine Weile nicht am Ring: `b.Heroes.Inside = Tau` (oder `Riva`, danach und in `Begin` wieder `Nobody`). Der Grundangriff gehört so lange dem anderen, Treffer dessen, der fehlt, gehen durch jeden Schild, und die Kulisse lässt ihn weg.
 - Eine Regel, die in späteren Akten wiederkommt, bekommt einen eigenen Typ in einer eigenen Datei mit neutralem Namen und kommt an jedes Gebiet in `Area.Also`. Sag in der Antwort, wie sie heißt.
 - Mehrere Zeilen hintereinander: `b.Say(a, b)`, die zweite wartet, bis die erste gelesen ist. Eine Zeile, die nur einmal im ganzen Spiel kommt, ist `b.Once`.
 - „Alle N Sekunden“ ist die ganze Periode, das erste Mal nach N Sekunden. Was „teurer Zug“ heißt, gilt für beide Seiten nur, wenn er landet.
