@@ -26,8 +26,12 @@ var minuteSeen struct {
 func minuteRules() {
 	show(func(j *core.Jump, r *core.Run) display {
 		return display{
-			below: func(h *hud) { h.jumpClock(j, minuteSeen.view) },
-			draw:  func(h *hud, view *scene) { minuteSeen.view = view; h.jumpLines(j, r, view) },
+			below: func(h *hud) {
+				if r.Outcome == core.Fighting { // the result is written there
+					h.jumpClock(j, minuteSeen.view)
+				}
+			},
+			draw: func(h *hud, view *scene) { minuteSeen.view = view; h.jumpLines(j, r, view) },
 		}
 	})
 	show(func(s *core.Millstone, r *core.Run) display {
@@ -148,6 +152,7 @@ func (h *hud) jumpClock(j *core.Jump, view *scene) {
 		return
 	}
 	if fig := view.figures["jump_clock"]; fig != nil {
+		h.clocked = true
 		face := at(fig.anim("idle"), float32(j.Hand))
 		if j.Ago < handJumps {
 			q := float32(j.Ago) / float32(handJumps)

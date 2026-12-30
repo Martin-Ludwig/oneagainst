@@ -76,3 +76,5 @@ scarf_not_in_there       Tau looks at the tin that he wants to hide in
 # act 53
 shoes_those_are_mine     Tau looks across at his own shoes on the other side of the table
 shoes_too_good_a_time    Tau looks after the minute that rolls away under the chairs
+# act 52
+plank_how_much_water     both look at the sign of the day and the full harbour behind it

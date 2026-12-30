@@ -8,9 +8,9 @@ import "time"
 const (
 	shovelEvery  = 2500 * time.Millisecond // Overtime
 	shovelFast   = 5                       // percent for each
-	shovelsMost  = 5
+	ShovelsMost  = 5
 	shovelLater  = 500 * time.Millisecond // a costly hit
-	whistleStops = 4 * time.Second
+	WhistleStops = 4 * time.Second
 
 	whistleKey = "overtime_whistled"
 

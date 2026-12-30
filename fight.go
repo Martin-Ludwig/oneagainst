@@ -69,7 +69,7 @@ func drawRun(g *core.Game, r *core.Run, view *scene, h *hud) {
 	h.dress = ""
 	view.far, view.keeps, view.bare, view.clothes = "", [2]string{}, false, [2]string{}
 	view.away, view.firm, view.down = false, false, ""
-	h.dark, h.push = false, 0
+	h.dark, h.push, h.clocked = false, 0, false
 	view.unsaid = r.Hush() >= core.NoHealth
 	if r.ShipDone() {
 		view.far = strconv.Itoa(core.PartsOfShip)
@@ -736,6 +736,9 @@ func (h *hud) turn(d dial, f *core.Fighter) {
 // counter counts moves in a row, next to the gate. It falls when they end.
 func (h *hud) counter(d dial, f *core.Fighter) {
 	x, foot := d.x-0.78*d.r, d.y-0.75*d.r
+	if h.clocked && foot < 130 { // a clock hangs there
+		x, foot = d.x-d.r-14, d.y-0.1*d.r
+	}
 	if n := f.Bar.Counter; n > 1 {
 		z, c, up := float32(4), ivory, float32(0)
 		if n >= 10 {
