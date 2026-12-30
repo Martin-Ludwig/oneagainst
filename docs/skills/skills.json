@@ -8916,7 +8916,7 @@
      "id": "dropped_fork",
      "name": "Dropped Fork",
      "hp": 115,
-     "power": 11,
+     "power": 12,
      "pauseMs": 500,
      "skills": [
       "basic_jab",
@@ -8929,7 +8929,7 @@
      "id": "table_leg",
      "name": "Table Leg",
      "hp": 120,
-     "power": 11,
+     "power": 12,
      "pauseMs": 700,
      "skills": [
       "basic_blade",
@@ -8946,8 +8946,8 @@
    "boss": {
     "id": "the_hour_candle",
     "name": "The Hour Candle",
-    "hp": 400,
-    "power": 17,
+    "hp": 410,
+    "power": 20,
     "pauseMs": 450,
     "skills": [
      "basic_jab",

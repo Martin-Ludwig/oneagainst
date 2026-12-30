@@ -9,7 +9,7 @@ const (
 	candleBurns = 1  // percent of her HP for every move of hers
 	candleWarm  = 10 // percent harder, below two thirds
 	candleHot   = 20 // percent harder, below a third
-	candleLow   = 12 // percent that she may burn, for the challenge
+	candleLow   = 6 // percent that she may burn, for the challenge
 
 	lowKey = "candle_not_burnt"
 
@@ -29,8 +29,8 @@ var hourcandleSkills = []*Skill{
 
 // Those who were here before as well, each as strong as it fits the place.
 var (
-	underNapkin = kindOf("supper", "napkin").strong(11)
-	underMill   = kindOf("noses", "pepper_mill").strong(11)
+	underNapkin = kindOf("supper", "napkin").strong(12)
+	underMill   = kindOf("noses", "pepper_mill").strong(12)
 )
 
 var shoesAreas = []Area{
@@ -167,7 +167,7 @@ var shoesAct = Act{
 	Rare:   []string{"underneath_feast"},
 	Nights: shoesNights,
 	Bosses: map[string]Master{
-		"underneath": {Moves: hourcandleSkills},
+		"underneath": {Moves: hourcandleSkills, Trick: newHourCandle},
 	},
 	Finds:    shoesFinds,
 	Voices:   []string{"Young Tau"},
