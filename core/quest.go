@@ -291,6 +291,9 @@ func (p *Profile) tell() *Quest {
 		if told < 0 || !p.asks(&t[told]) || slices.ContainsFunc(p.Errands, func(e Errand) bool { return e.Key == t[told].Key }) {
 			continue
 		}
+		if p.Locked() && t[told].Area != "" { // those are all somewhere else
+			continue
+		}
 		here := t[told].Area == "" || t[told].Area == p.Board.Area
 		if next == nil || here && !near || here == near && told < least {
 			next, least, near = &t[told], told, here
@@ -416,7 +419,13 @@ type QuestRow struct {
 	place int  // among the errands
 }
 
-func (g *Game) showQuests(back func()) { g.showBoard(nil, back) }
+func (g *Game) showQuests(back func()) {
+	if g.Profile.Locked() { // whoever lives there asks at the same board
+		g.showBoard(g.Profile.Here(), back)
+		return
+	}
+	g.showBoard(nil, back)
+}
 
 // meet leads to the host of a world: first to their town, then to the board.
 func (g *Game) meet(w *World, back func()) {

@@ -108,7 +108,7 @@ type Raided struct {
 // both heroes, on good terms, and never follows a lost run. A locked village has no attack.
 func (g *Game) raided() *Raid {
 	p := &g.Profile
-	if !p.Together() || p.shake().Averse || p.LostInARow > 0 || p.Aboard() {
+	if !p.Together() || p.shake().Averse || p.LostInARow > 0 || p.Aboard() || p.Locked() {
 		return nil
 	}
 	p.Raids.Quiet++

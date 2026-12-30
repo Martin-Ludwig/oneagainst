@@ -76,6 +76,12 @@ achievement nestborough/master
 achievement nestborough/narrow
 achievement nestborough/perfects
 achievement nestborough/skills
+achievement oldsun/challenges
+achievement oldsun/foes
+achievement oldsun/master
+achievement oldsun/narrow
+achievement oldsun/perfects
+achievement oldsun/skills
 achievement postoffice/challenges
 achievement postoffice/foes
 achievement postoffice/master
@@ -135,6 +141,7 @@ area appraisal
 area avenue
 area bakery
 area baking
+area bands
 area basic
 area bath
 area bottleneck
@@ -146,6 +153,7 @@ area carpet
 area cheapfloor
 area clockwork
 area closing
+area coach
 area coatcheck
 area concord
 area cooling
@@ -180,6 +188,7 @@ area illusion
 area innercell
 area jokes
 area july
+area keys
 area kick
 area kitchen
 area lamps
@@ -262,6 +271,11 @@ challenge bakery/time
 challenge baking/better
 challenge baking/boss
 challenge baking/flawless
+challenge bands/boss
+challenge bands/drifted
+challenge bands/noheal
+challenge bands/perfects
+challenge bands/snap
 challenge basic/boss
 challenge basic/healthy
 challenge basic/perfects
@@ -316,6 +330,10 @@ challenge closing/boss
 challenge closing/dry
 challenge closing/noheal
 challenge closing/time
+challenge coach/boss
+challenge coach/noheal
+challenge coach/perfects
+challenge coach/time
 challenge coatcheck/boss
 challenge coatcheck/drifted
 challenge coatcheck/noheal
@@ -483,6 +501,11 @@ challenge july/healthy
 challenge july/perfects
 challenge july/time
 challenge july/whistle
+challenge keys/bit
+challenge keys/boss
+challenge keys/drifted
+challenge keys/noheal
+challenge keys/perfects
 challenge kick/boss
 challenge kick/noheal
 challenge kick/perfects
@@ -835,6 +858,8 @@ find his_notebook
 find holder
 find keel
 find key
+find key_tag
+find last_page
 find laugh
 find loose_thread
 find low_hook
@@ -879,6 +904,7 @@ find window_seat
 gem alley
 gem avenue
 gem bakery
+gem bands
 gem basic
 gem bottleneck
 gem cable
@@ -916,6 +942,7 @@ gem illusion
 gem innercell
 gem jokes
 gem july
+gem keys
 gem kitchen
 gem lamps
 gem lane
@@ -1002,6 +1029,7 @@ quest light_the_lamps
 quest lost_yawn
 quest make_a_path
 quest make_noise
+quest make_them_snap
 quest may_they_dance
 quest my_own_front_door
 quest names_on_the_cells
@@ -1012,6 +1040,7 @@ quest numbers
 quest off_my_field
 quest off_my_shelf
 quest old_shells
+quest one_line_left
 quest only_cardboard
 quest other_slipper
 quest pies
@@ -1022,6 +1051,7 @@ quest read_me
 quest read_my_lamp
 quest real_horse
 quest refund
+quest related_to_me
 quest ride_along
 quest ring_once
 quest ring_the_tram
@@ -1079,6 +1109,7 @@ scene after_new_job
 scene after_new_lamp
 scene after_no_price
 scene after_no_prices
+scene after_nobody_will_look
 scene after_open_window
 scene after_painted_over
 scene after_place_cards
@@ -1120,6 +1151,7 @@ scene first_row
 scene first_slice
 scene fourteen_presents
 scene from_outside
+scene good_for_something
 scene good_manners
 scene half_open
 scene halt
@@ -1196,6 +1228,7 @@ scene terrible_at_last
 scene that_is_a_fine
 scene thats_the_sea
 scene the_bill
+scene the_crank
 scene the_day_before
 scene the_front_half
 scene the_generous
@@ -1208,6 +1241,8 @@ scene three_favours
 scene three_hats
 scene three_of_her_roots
 scene tie_the_knot
+scene too_heavy_for_me
+scene twelve_people_out
 scene two_cups
 scene two_ends
 scene two_hollows
@@ -1224,6 +1259,7 @@ scene zero
 set alley
 set avenue
 set bakery
+set bands
 set basic
 set bottleneck
 set cable
@@ -1261,6 +1297,7 @@ set illusion
 set innercell
 set jokes
 set july
+set keys
 set kitchen
 set lamps
 set lane
@@ -1324,6 +1361,11 @@ skill bakery_floor
 skill bakery_layers
 skill bakery_mitt
 skill bakery_pin
+skill bands_belt
+skill bands_charge
+skill bands_ink
+skill bands_plaster
+skill bands_tangle
 skill basic_barbs
 skill basic_blade
 skill basic_blood
@@ -1521,6 +1563,11 @@ skill july_flop
 skill july_icecream
 skill july_snap
 skill july_volley
+skill keys_bunch
+skill keys_manual
+skill keys_oil
+skill keys_ring
+skill keys_scratch
 skill kitchen_helping
 skill kitchen_iron
 skill kitchen_ladle
@@ -1920,6 +1967,13 @@ spot nestborough/thank_you_note
 spot nestborough/toldplan
 spot nestborough/topshelf
 spot nestborough/weighed
+spot oldsun/bands
+spot oldsun/boxshop
+spot oldsun/coach
+spot oldsun/drawerseam
+spot oldsun/gentle_bow
+spot oldsun/keys
+spot oldsun/lock_without_door
 spot postoffice/blank
 spot postoffice/counter
 spot postoffice/folds
@@ -2043,6 +2097,7 @@ world hushmount
 world inside
 world low
 world nestborough
+world oldsun
 world postoffice
 world quietside
 world rounds

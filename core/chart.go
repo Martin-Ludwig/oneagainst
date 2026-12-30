@@ -243,7 +243,12 @@ func (c *Chart) Action() int { return len(c.Sites) }
 func (c *Chart) action() Button {
 	s, g := c.Site(), c.game
 	b := Button{Label: textLand, Area: Rect{456, 392, 184, 88}}
-	switch w := s.Where(); g.Profile.Site(s) {
+	w := s.Where()
+	if g.Profile.Locked() && w != g.Profile.Here() {
+		b.Disabled, b.Why = true, g.Profile.Unreached(s)
+		return b
+	}
+	switch g.Profile.Site(s) {
 	case SiteKnown:
 		b.Do = func() { g.showWorld(w) }
 	case SiteReady:
@@ -257,8 +262,11 @@ func (c *Chart) action() Button {
 // Unreached says what it takes to fly to a site.
 func (p *Profile) Unreached(s *Site) string {
 	w := s.Where()
-	if w == nil {
+	switch {
+	case w == nil:
 		return TextMoreToCome
+	case p.Locked():
+		return textDoorLocked
 	}
 	return fmt.Sprintf(textNeedRank, w.Rank)
 }

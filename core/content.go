@@ -2073,11 +2073,11 @@ var evenings = append([]lineOfDay{
 	{Key: "any_crank", Lines: []string{
 		"Tau: What's this brass crank for? It was in the drawer.",
 		"Riva: I don't know any more. I've tried it on everything, even the soup.",
-	}, When: (*Profile).settled},
+	}, When: (*Profile).puzzled},
 	{Key: "any_six", Lines: []string{
 		"Tau: You were up at six again.",
 		"Riva: I always am. Something used to wake me, and I can't remember what.",
-	}, When: (*Profile).settled},
+	}, When: (*Profile).puzzled},
 	{Key: "any_kick", Lines: []string{
 		"Ship: Somebody has kicked our stove.",
 		"Tau: That was me. The Old Captain left me a note that says the stove needs a kick now and then.",
@@ -2125,6 +2125,9 @@ var lightLeftOn = Slide{Key: "homely", Lines: []string{"Ship: I left the light o
 
 // settled is when any of the usual evenings fits: she is on board, and nothing is on her mind.
 func (p *Profile) settled() bool { return p.Duo() && (!p.has("sandwich") || p.Returned()) }
+
+// puzzled is settled as long as she does not remember what the crank is from.
+func (p *Profile) puzzled() bool { return p.settled() && !p.has(crankVisits[0].Key) }
 
 // secretive is when she keeps something from him.
 func (p *Profile) secretive() bool { return p.has("sandwich") && !p.Returned() }

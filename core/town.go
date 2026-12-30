@@ -123,7 +123,11 @@ func (g *Game) showBriefing(a Area) {
 	}
 	short, why := g.Profile.Supplies < a.Supplies, textNeedSupply
 	if missing := a.Supplies - g.Profile.Supplies; g.Profile.Gold < missing*SupplyPrice { // the way out
-		why = fmt.Sprintf(textNoSupply, Areas[0].Place)
+		free := Areas[0].Place
+		if g.Profile.Locked() {
+			free = g.Profile.Here().Finale.Place
+		}
+		why = fmt.Sprintf(textNoSupply, free)
 	}
 	// The row at the bottom: equipment, a scout, supplies and the way in, which takes the
 	// room of whatever is missing.

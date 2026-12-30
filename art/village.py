@@ -133,8 +133,27 @@ def aboard():
     path = f'{chart.ART}/../assets/village_aboard.png'; all.quantize(256, method=2, dither=Image.Dither.NONE).save(path, optimize=True); print(os.path.getsize(path) // 1024, 'KB')
 
 
+def box():
+    """The village in the fallen box: the quay as it is in town_freshbox, and below it three Smalls, as large as the people of Highbough."""
+    import smalls, story_spoon
+    im = Image.fromarray((np.clip(story_spoon.port_().a, 0, 1) * 255).round().astype(np.uint8)).resize((320, 240), Image.BOX).convert('RGBA')
+    all = Image.new('RGBA', (320, 240 + CELL[1])); all.paste(im)
+    for i, (who, tall) in enumerate((('c', 58), ('old', 53), ('d', 55))):     # trader, quests, smith
+        at = lambda k: (lambda a: a.crop(a.getbbox()))(Image.fromarray(np.asarray(smalls.draw(smalls.REST | dict(who=who, k=k))[0])))
+        k = 1.
+        for _ in range(4): k *= tall / at(k).height
+        p = at(k); p = p.transpose(Image.FLIP_LEFT_RIGHT) if i == 0 else p        # the trader turns to the others
+        all.paste(p, (i * CELL[0] + (CELL[0] - p.width) // 2, 240 + CELL[1] - 2 - p.height), p)
+        print(who, p.size, round(k, 2))
+    path = f'{chart.ART}/../assets/village_box.png'; all.quantize(256, method=2, dither=Image.Dither.NONE).save(path, optimize=True); print(os.path.getsize(path) // 1024, 'KB')
+    see = im.copy()
+    for i, x in enumerate(PEOPLE): p = all.crop((i * CELL[0], 240, (i + 1) * CELL[0], 240 + CELL[1])); see.paste(p, (x // 2 - CELL[0] // 2, FEET // 2 - CELL[1] + 5), p)
+    see.resize((1280, 960), 0).save('/tmp/village_box.png'); all.resize((1280, all.height * 4), 0).save('/tmp/village_box_sheet.png')
+
+
 if __name__ == '__main__':
     if sys.argv[1:] == ['aboard']: aboard(); sys.exit()
+    if sys.argv[1:] == ['box']: box(); sys.exit()
     im = Image.fromarray((np.clip(highbough().a, 0, 1) * 255).round().astype(np.uint8)).resize((320, 240), Image.BOX).convert('RGBA')
     all = Image.new('RGBA', (320, 240 + CELL[1])); all.paste(im)
     for i, who in enumerate((someone('green', 'linen', 'ginger', 'ginger', 'cloth'), someone('blue', 'blue', 'hair', 'hair', hold='scroll'), someone('linen', 'leather', 'bark', 'bark', hold='hammer', big=1.16))): all.paste(Image.fromarray(who[0]), (i * CELL[0], 240))

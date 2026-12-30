@@ -10,10 +10,11 @@ const chartSky = 196
 var chartPlanets = map[string]frame{
 	"inside":      {X: 89, Y: 729, W: 73, H: 91, Left: -35, Top: -56},
 	"inside_1":    {X: 164, Y: 729, W: 73, H: 91, Left: -35, Top: -56},
-	"quietside":   {X: 1, Y: 1183, W: 73, H: 74, Left: -35, Top: -38},
+	"quietside":   {X: 79, Y: 1185, W: 73, H: 74, Left: -35, Top: -38},
 	"nestborough": {X: 138, Y: 197, W: 97, H: 123, Left: -47, Top: -76},
 	"favours":     {X: 174, Y: 824, W: 89, H: 89, Left: -43, Top: -46},
 	"stove":       {X: 81, Y: 1008, W: 85, H: 85, Left: -41, Top: -44},
+	"oldsun":      {X: 168, Y: 1008, W: 85, H: 85, Left: -41, Top: -44},
 	"tracks":      {X: 1, Y: 634, W: 86, H: 93, Left: -43, Top: -51},
 	"tracks_1":    {X: 89, Y: 634, W: 86, H: 93, Left: -43, Top: -51},
 	"tracks_2":    {X: 177, Y: 634, W: 86, H: 93, Left: -43, Top: -51},
@@ -22,8 +23,8 @@ var chartPlanets = map[string]frame{
 	"hushmount_1": {X: 92, Y: 323, W: 89, H: 107, Left: -48, Top: -64},
 	"yard":        {X: 183, Y: 323, W: 99, H: 102, Left: -49, Top: -64},
 	"yard_1":      {X: 1, Y: 432, W: 99, H: 102, Left: -49, Top: -64},
-	"ships":       {X: 1, Y: 1098, W: 71, H: 83, Left: -34, Top: -49},
-	"ships_1":     {X: 74, Y: 1098, W: 71, H: 83, Left: -34, Top: -49},
+	"ships":       {X: 86, Y: 1098, W: 71, H: 83, Left: -34, Top: -49},
+	"ships_1":     {X: 159, Y: 1098, W: 71, H: 83, Left: -34, Top: -49},
 	"smooth":      {X: 1, Y: 536, W: 76, H: 96, Left: -35, Top: -61},
 	"smooth_1":    {X: 79, Y: 536, W: 76, H: 96, Left: -35, Top: -61},
 	"evenfield":   {X: 169, Y: 917, W: 78, H: 88, Left: -39, Top: -53},
@@ -32,10 +33,10 @@ var chartPlanets = map[string]frame{
 	"yesterday_1": {X: 85, Y: 917, W: 82, H: 89, Left: -40, Top: -55},
 	"post":        {X: 94, Y: 824, W: 78, H: 90, Left: -39, Top: -56},
 	"guffaw":      {X: 1, Y: 824, W: 91, H: 91, Left: -44, Top: -57},
-	"bay":         {X: 227, Y: 1098, W: 76, H: 76, Left: -34, Top: -42},
+	"bay":         {X: 1, Y: 1185, W: 76, H: 76, Left: -34, Top: -42},
 	"august":      {X: 157, Y: 536, W: 98, H: 96, Left: -49, Top: -60},
-	"rounds":      {X: 147, Y: 1098, W: 78, H: 79, Left: -40, Top: -45},
-	"depot":       {X: 168, Y: 1008, W: 83, H: 85, Left: -40, Top: -43},
+	"rounds":      {X: 232, Y: 1098, W: 78, H: 79, Left: -40, Top: -45},
+	"depot":       {X: 1, Y: 1098, W: 83, H: 85, Left: -40, Top: -43},
 	"green":       {X: 1, Y: 197, W: 135, H: 124, Left: -61, Top: -74},
 	"dusk":        {X: 102, Y: 432, W: 89, H: 102, Left: -47, Top: -55},
 	"low":         {X: 193, Y: 432, W: 102, H: 97, Left: -50, Top: -53},
@@ -43,13 +44,13 @@ var chartPlanets = map[string]frame{
 
 // chartVeils are the planets that nobody knows.
 var chartVeils = map[string]frame{
-	"plain": {X: 152, Y: 1183, W: 66, H: 66, Left: -33, Top: -33},
-	"large": {X: 76, Y: 1183, W: 74, H: 74, Left: -37, Top: -37},
-	"ring":  {X: 220, Y: 1183, W: 76, H: 52, Left: -38, Top: -26},
-	"moon":  {X: 1, Y: 1259, W: 61, H: 52, Left: -35, Top: -26},
-	"small": {X: 64, Y: 1259, W: 40, H: 40, Left: -20, Top: -20},
+	"plain": {X: 230, Y: 1185, W: 66, H: 66, Left: -33, Top: -33},
+	"large": {X: 154, Y: 1185, W: 74, H: 74, Left: -37, Top: -37},
+	"ring":  {X: 1, Y: 1263, W: 76, H: 52, Left: -38, Top: -26},
+	"moon":  {X: 79, Y: 1263, W: 61, H: 52, Left: -35, Top: -26},
+	"small": {X: 142, Y: 1263, W: 40, H: 40, Left: -20, Top: -20},
 }
 
-var chartShip = frame{X: 106, Y: 1259, W: 46, H: 25, Left: -23, Top: -12}
+var chartShip = frame{X: 184, Y: 1263, W: 46, H: 25, Left: -23, Top: -12}
 
-var chartMoon = frame{X: 154, Y: 1259, W: 20, H: 20, Left: -10, Top: -10}
+var chartMoon = frame{X: 232, Y: 1263, W: 20, H: 20, Left: -10, Top: -10}

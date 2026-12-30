@@ -64,7 +64,7 @@ def crank_that_was_you():
 
 def crank_he_says_nothing():
     """He opens his mouth, and shuts it again."""
-    s = drawer_('keys', b=7); dim(s, .70); pic(s, riva_s('rest', 1, nod=14, rider='bobbin'), 520, 350, 3); pic(s, tau_s('rest', 1, nod=4), 236, 430, 7); return done(f32(s))
+    s = drawer_('keys', b=7); dim(s, .70); pic(s, riva_s('rest', 1, nod=14, rider='bobbin'), 520, 350, 3, True); pic(s, tau_s('rest', 1, nod=4), 236, 430, 7); return done(f32(s))
 
 
 def crank_a_screw_missing():

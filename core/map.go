@@ -187,7 +187,7 @@ func (p *Profile) next(w *World) *Spot {
 		area, _ := s.next(p)
 		return w.spot(area)
 	}
-	if p.shutAhead(w) != nil {
+	if p.shutAhead(w) != nil || p.shutSequel(w) {
 		open := p.areas(w)
 		return w.spot(open[len(open)-1].ID)
 	}
@@ -401,6 +401,8 @@ func (m *Map) action() Button {
 		}
 	case s.Market:
 		b.Label, b.Do = textVisit, func() { g.showVillage(s, theBoard, back) }
+	case s.Host && g.Profile.Locked(): // all three are there
+		b.Label, b.Do = textVisit, func() { g.showVillage(village(), theBoard, back) }
 	case s.Host:
 		b.Label, b.Do = textVisit, func() { g.meet(m.World, back) }
 	case s == &m.World.Spots[0] && g.Profile.Flies():

@@ -55,3 +55,6 @@ sink_washing_up          the two in the spoon look up at the water that falls
 
 # act 46
 sock_she_walks_ahead     Riva walks ahead of Tau on purpose, her eyes are on the way
+
+# act 47
+crank_nobody_hears       the two shout up to the kitchen, where nobody hears them
