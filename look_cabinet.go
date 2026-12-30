@@ -16,7 +16,8 @@ const (
 	clapperX, clapperY = 34, 92 // the two bells, left and right of the middle, below the way to the boss
 	clauseSignY        = 134    // the lower edge of the sign of Grandfather Clause
 	scaleY             = 292    // the foot of the big scale, between the two
-	panX               = 52     // from the middle to the numbers below the pans
+	panX               = 47     // from the middle to the numbers below the pans
+	weightY            = 260    // their upper edge: above the flowers, which are the HP
 )
 
 // weighed is the scene in which the big scale stands, see pans.
@@ -130,9 +131,9 @@ func (h *hud) weights(t *core.Tare) {
 		if n > [...]int{t.His, t.Ours}[i] {
 			c = bad
 		}
-		box(x-20, scaleY+2, 40, 28, ink)
-		box(x-18, scaleY+4, 36, 24, c)
-		h.text(strconv.Itoa(min(n, 99)), x, scaleY+6, 3, 0.5, rl.White)
+		box(x-17, weightY, 34, 24, ink)
+		box(x-15, weightY+2, 30, 20, c)
+		h.text(strconv.Itoa(min(n, 99)), x, weightY+2, 3, 0.5, rl.White)
 	}
 	if t.Turning > 0 {
 		at := rl.Vector2{X: 320, Y: 158}
