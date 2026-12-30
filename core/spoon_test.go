@@ -151,10 +151,10 @@ func TestTheClampOpensByItself(t *testing.T) {
 	if d.Held != costly {
 		t.Fatal("not held")
 	}
-	if letPass(r, clampStays); d.Held != 0 || d.Doubled != 0 || r.Hero.Chains[costly].Rests {
+	if letPass(r, ClampStays); d.Held != 0 || d.Doubled != 0 || r.Hero.Chains[costly].Rests {
 		t.Errorf("%+v", d)
 	}
-	if letPass(r, clampEvery-clampStays); d.Held != costly {
+	if letPass(r, clampEvery-ClampStays); d.Held != costly {
 		t.Error("it does not come again after ten seconds")
 	}
 }
@@ -223,20 +223,20 @@ func TestTheMatchesBurn(t *testing.T) {
 func TestTheWheelRolls(t *testing.T) {
 	r, w := ring[*Wheel](t, newWheel)
 	spoonBasics(r)
-	if w.Next != rollEvery {
+	if w.Next != RollEvery {
 		t.Error("the basic attack delays it")
 	}
-	b := &Bout{Foe: &r.Enemy, Heroes: &r.Hero, Dt: rollEvery - rollShows}
+	b := &Bout{Foe: &r.Enemy, Heroes: &r.Hero, Dt: RollEvery - RollShows}
 	if w.Pass(b); !w.Shadow() || w.Rolls != 0 {
 		t.Error("no shadow")
 	}
 	hp := r.Hero.HP
-	b.Dt = rollShows
+	b.Dt = RollShows
 	if w.Pass(b); w.Rolls != 1 || r.Hero.HP != hp-rollHits {
 		t.Errorf("%d rolls, %d HP lost", w.Rolls, hp-r.Hero.HP)
 	}
 	costly := r.Hero.chain("basic_heavy")
-	if press(r, costly, false); w.Next != rollEvery+rollLater {
+	if press(r, costly, false); w.Next != RollEvery+rollLater {
 		t.Errorf("%v until it rolls", w.Next)
 	}
 	armor := slices.IndexFunc(Pieces[:], func(p Piece) bool { return p.ID == "dented_armor" })

@@ -23,8 +23,8 @@ const (
 	clampFirst = 4 * time.Second // the Dockmaster
 	clampEvery = 10 * time.Second
 	clampShows = 1500 * time.Millisecond
-	clampStays = 8 * time.Second
-	clampNeeds = 2   // other pressed skills
+	ClampStays = 8 * time.Second
+	ClampNeeds = 2   // other pressed skills
 	clampMore  = 200 // percent, once
 
 	matches      = 6 // Lord Matchbox
@@ -34,8 +34,8 @@ const (
 	darkSofter   = 25 // percent
 	windowsLeast = 2
 
-	rollEvery = 6 * time.Second // the Wheel
-	rollShows = 1500 * time.Millisecond
+	RollEvery = 6 * time.Second // the Wheel
+	RollShows = 1500 * time.Millisecond
 	rollHits  = 4                       // HP
 	rollStops = 1500 * time.Millisecond // the piece for armor
 	rollLater = time.Second             // a costly hit
@@ -103,11 +103,11 @@ var wheelSkills = []*Skill{
 
 // Those who were here before as well, each as strong as it fits the place.
 var (
-	harbourWick  = kindOf("fire", "wick").strong(12)
-	harbourFly   = kindOf("storm", "sparkfly").strong(12)
-	matchGuard   = kindOf("sootport", "pepper_guard").strong(12)
-	matchEgg     = kindOf("gangway", "tea_egg").strong(12)
-	matchLighter = kindOf("shadow", "lamplighter").strong(12)
+	harbourWick  = kindOf("fire", "wick").strong(11)
+	harbourFly   = kindOf("storm", "sparkfly").strong(11)
+	matchGuard   = kindOf("sootport", "pepper_guard").strong(11)
+	matchEgg     = kindOf("gangway", "tea_egg").strong(11)
+	matchLighter = kindOf("shadow", "lamplighter").strong(11)
 )
 
 // spoonSootportOpening comes before the first trip there.
@@ -159,14 +159,14 @@ var spoonAreas = []Area{
 			{"lamps", counted(lampKey, 20, "Light 20 lamps")},
 			{"drifted", onlyRoad("Always take the dark side")},
 			{"perfects", perfectsInARow(9)},
-			{"healthy", winHealthy(70)},
+			{"noheal", winWithHeals(3)},
 		}},
 }
 
 var spoonFinale = Area{
 	Set: &Set{
 		ID: "kick", Name: "The Kick", Place: "The Old Sun", Color: "#B08848", Spark: "#FFFFFF",
-		Boss: EnemyKind{ID: "the_wheel", Name: "The Wheel", HP: 310, Power: 17, Pause: 450 * time.Millisecond},
+		Boss: EnemyKind{ID: "the_wheel", Name: "The Wheel", HP: 295, Power: 16, Pause: 450 * time.Millisecond},
 	},
 	After: "match", Stages: 1, Gold: 28, Duel: true, Opening: spoonOnlyTall,
 	Words: []string{
@@ -177,7 +177,7 @@ var spoonFinale = Area{
 		{bossKey, beatBoss("The Wheel")},
 		{"noheal", winWithHeals(1)},
 		{"perfects", perfectsInARow(6)},
-		{"time", winWithin(36 * time.Second)},
+		{"time", winWithin(29 * time.Second)},
 	},
 }
 
@@ -210,7 +210,7 @@ var spoonNights = map[string][]Night{
 
 // spoonTale holds nothing up.
 var spoonTale = Tale{
-	{"turn_my_spoon", "Speck", "Could you clear the pier for me? I can't turn my spoon round without hitting somebody.", beatFoes(20, "sootport"), Reward{Gold: 960, Supplies: 6},
+	{"turn_my_spoon", "Speck", "Could you clear the pier? I can't turn my spoon round in the crowd.", beatFoes(20, "sootport"), Reward{Gold: 960, Supplies: 6},
 		[]string{"Speck: They all stand there because they're afraid of the dark end. Chase twenty of them into town."},
 		[]string{"Speck: She turns round in one go now! I did it four times, just for fun."}},
 	{"giant_with_a_face", "Harbour Child", "Can you draw me a giant with a face? Mine only ever have boots.", winFights(12, "sootport"), Reward{Gold: 960, Supplies: 6},
@@ -410,8 +410,8 @@ var (
 var spoonAct = Act{
 	World: spoonWorld,
 	Gems: []Gem{
-		{Set: setByID("sootport"), Stone: "Dumortierite", Talk: "It's as blue as a harbour before breakfast. I'm charging for the breakfast.", Text: "%d Shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 2, To: bySelf}},
-		{Set: setByID("match"), Stone: "Vesuvianite", Talk: "They named it after a volcano. It hasn't done anything yet, so I can't put the price up.", Text: "%d damage", Effect: Effect{Do: doDamage, Amount: 3}},
+		{Set: setByID("sootport"), Stone: "Dumortierite", Talk: "It's harbour blue. The harbour's extra.", Text: "%d Shield", Effect: Effect{Do: doApply, Status: Shield, Amount: 2, To: bySelf}},
+		{Set: setByID("match"), Stone: "Vesuvianite", Talk: "Named after a volcano. It's still asleep.", Text: "%d damage", Effect: Effect{Do: doDamage, Amount: 3}},
 	},
 	Tins: map[string]string{
 		"sootport": "Speck: That's not somebody's lunch. That's a house, with a sofa in it.",

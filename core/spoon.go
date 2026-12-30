@@ -101,7 +101,7 @@ type Dockmaster struct {
 	noTrick
 	Wiggles int           // the button that is about to be clamped, 0 if none
 	Held    int           // the clamped button, 0 if none
-	Loose   int           // other pressed skills since, of clampNeeds
+	Loose   int           // other pressed skills since, of ClampNeeds
 	Doubled int           // the button that hits double the next time, 0 if none
 	Since   time.Duration // Held has been clamped
 
@@ -125,7 +125,7 @@ func (d *Dockmaster) Pass(b *Bout) bool {
 		b.Say(textNeverLetGo)
 	}
 	if d.Held > 0 {
-		if d.Since += b.Dt; d.Since >= clampStays {
+		if d.Since += b.Dt; d.Since >= ClampStays {
 			d.open(b)
 		}
 	}
@@ -177,7 +177,7 @@ func (d *Dockmaster) Feel(b *Bout, m Blow) {
 	if d.Held == 0 || m.Index == d.Held {
 		return
 	}
-	if d.Loose++; d.Loose >= clampNeeds {
+	if d.Loose++; d.Loose >= ClampNeeds {
 		d.Doubled = d.Held
 		d.open(b)
 	}
@@ -256,7 +256,7 @@ type Wheel struct {
 	began bool
 }
 
-func newWheel() Trick { return &Wheel{Next: rollEvery} }
+func newWheel() Trick { return &Wheel{Next: RollEvery} }
 
 const (
 	footFills = 60 * time.Second // the bar of the foot would take to be full
@@ -265,7 +265,7 @@ const (
 )
 
 // Shadow reports whether it is about to roll.
-func (w *Wheel) Shadow() bool { return w.Next <= rollShows }
+func (w *Wheel) Shadow() bool { return w.Next <= RollShows }
 
 func (w *Wheel) Pass(b *Bout) bool {
 	if !w.began {
@@ -288,7 +288,7 @@ func (w *Wheel) Pass(b *Bout) bool {
 		return false
 	}
 	if w.Next -= b.Dt; w.Next <= 0 {
-		w.Next += rollEvery
+		w.Next += RollEvery
 		w.Rolls++
 		b.Heroes.hurt(rollHits, 1)
 	}

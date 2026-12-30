@@ -519,6 +519,7 @@ challenge match/boss
 challenge match/drifted
 challenge match/healthy
 challenge match/lamps
+challenge match/noheal
 challenge match/perfects
 challenge mesmer/boss
 challenge mesmer/burn

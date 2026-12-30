@@ -1,6 +1,10 @@
 package main
 
 import (
+	"math"
+	"strconv"
+	"time"
+
 	rl "github.com/gen2brain/raylib-go/raylib"
 
 	"oneagainst/core"
@@ -34,7 +38,185 @@ func (h *hud) streetLight(p *core.Profile) {
 	}
 }
 
+// matchesLook shows the hat with the matches that are left, a burning one above it, and him
+// looking for a light once all are gone.
+func matchesLook(l *core.LordMatchbox, _ *core.Run) display {
+	d := display{pose: "idle_" + strconv.Itoa(l.Matches)}
+	if l.Out() {
+		d.pose = "bare"
+	}
+	d.draw = func(h *hud, view *scene) {
+		if fig := view.figures["lordmatchbox"]; fig != nil && fig.anims["bare"] == nil {
+			fig.anims["bare"] = fig.anims["no_light"] // the other bare_ animations follow by their names
+		}
+		if !l.Burns || h.greeting {
+			return
+		}
+		x, y := float32(foeX), float32(62)
+		h.shine(x, y, 100, 100, with(amber, 0.45+0.3*pulse(3)))
+		h.status(core.Burn, x, y, 36+4*pulse(3), rl.White)
+	}
+	return d
+}
+
+// The clamp is two legs of wood that bite the top of a button.
+var (
+	wood      = rl.Color{R: 220, G: 164, B: 92, A: 255}
+	woodLight = rl.Color{R: 252, G: 216, B: 140, A: 255}
+)
+
+// peg draws it with its spring at x, y. open is how far the jaws stand apart.
+func peg(x, y, open float32) {
+	x, y, open = 2*round(x/2), 2*round(y/2), 2*round(open/2)
+	for _, side := range [...]float32{-1, 1} {
+		for i := range 8 {
+			k := float32(i)
+			px := x + side*(6+2*round(k*open/14)) - 6
+			box(px-2, y+4*k-2, 16, 8, ink)
+		}
+		for i := range 8 {
+			k := float32(i)
+			px := x + side*(6+2*round(k*open/14)) - 6
+			box(px, y+4*k, 12, 4, wood)
+			box(px, y+4*k, 4, 4, woodLight)
+		}
+	}
+	box(x-14, y+6, 28, 8, ink)
+	box(x-12, y+8, 24, 4, locked)
+}
+
+func dockmasterLook(m *core.Dockmaster, r *core.Run) display {
+	var d display
+	if m.Held > 0 {
+		d.pose = "holds"
+		if m.Since < 500*time.Millisecond {
+			d.pose = "clamp"
+		}
+	}
+	d.draw = func(h *hud, _ *scene) {
+		if h.greeting || r.Paused {
+			return
+		}
+		over := func(i int) float32 { return skillX[r.Hero.Place(i)] }
+		if i := m.Wiggles; i > 0 {
+			shake := float32(math.Sin(rl.GetTime()*32)) * 8
+			h.shine(over(i), 356, 130, 70, with(rl.Red, 0.35+0.25*pulse(4)))
+			peg(over(i)+shake, 332, 16)
+		}
+		if i := m.Held; i > 0 { // it stays below the HP of the foe
+			x := over(i)
+			peg(x, 334, 4)
+			left := max(1-float32(m.Since)/float32(core.ClampStays), 0)
+			box(x-42, 368, 84, 10, ink)
+			box(x-40, 370, 80, 6, hollow)
+			box(x-40, 370, 2*round(40*left), 6, ivory)
+			for n := range core.ClampNeeds { // other skills that are still needed
+				px := x - float32(8*core.ClampNeeds) + float32(16*n)
+				c := hollow
+				if n < m.Loose {
+					c = gold
+				}
+				box(px, 380, 14, 14, ink)
+				box(px+2, 382, 10, 10, c)
+			}
+		}
+		if i := m.Doubled; i > 0 {
+			x := over(i)
+			h.shine(x, 350, 130, 60, with(gold, 0.35+0.25*pulse(2)))
+			box(x-22, 334, 44, 26, ink)
+			box(x-20, 336, 40, 22, gold)
+			h.text("x2", x, 336, 2, 0.5, ink)
+		}
+	}
+	return d
+}
+
+// oval is a flat shadow on the floor, made of rows.
+func oval(x, y, w, height float32, c rl.Color) {
+	for dy := -height / 2; dy < height/2; dy += 4 {
+		k := (dy + 2) / (height / 2)
+		half := 2 * round(w/4*float32(math.Sqrt(float64(max(1-k*k, 0)))))
+		box(2*round(x/2)-half, 2*round((y+dy)/2), 2*half, 4, c)
+	}
+}
+
+// stepsLook is the shadow of a shoe over the ring and the dust that trickles down. When the
+// foot comes down (Steps.Stepped) the bars are seen to slip back.
+func stepsLook(s *core.Steps, _ *core.Run) display {
+	if !s.Dust {
+		return display{}
+	}
+	return display{
+		below: func(*hud) {
+			c := with(ink, 0.55+0.15*pulse(2))
+			oval(290, 290, 190, 40, c) // sole
+			oval(408, 290, 72, 32, c)  // heel
+		},
+		draw: func(*hud, *scene) {
+			t := float32(s.Since.Seconds())
+			for i := range 36 {
+				k := float32(i)
+				x := 150 + float32((i*83)%340)
+				y := float32(math.Mod(float64(k*47+t*(90+float32(i%5)*16)), 250)) + 40
+				box(2*round(x/2), 2*round(y/2), 4, 6, with(rl.Color{R: 214, G: 196, B: 164, A: 255}, 0.85))
+			}
+		},
+	}
+}
+
+// wheelLook shows its ropes, the shadow before it rolls and the foot above with its bar.
+func wheelLook(w *core.Wheel, _ *core.Run) display {
+	var d display
+	if w.Ropes > 0 {
+		d.pose = "held_" + strconv.Itoa(w.Ropes)
+	}
+	if w.Rolls > 0 && w.Next > core.RollEvery-500*time.Millisecond {
+		d.pose = "roll"
+	}
+	if w.Foot {
+		d.far = "foot"
+	}
+	if w.Shadow() {
+		d.below = func(h *hud) {
+			near := 1 - max(float32(w.Next)/float32(core.RollShows), 0)
+			width := 150 + 250*near
+			right := float32(foeX + 80)
+			if w.Still > 0 { // held: the shadow waits
+				oval(right-width/2, 296, width+12, 44, with(gold, 0.5+0.3*pulse(3)))
+			}
+			oval(right-width/2, 296, width, 36, with(ink, 0.45+0.4*near))
+		}
+	}
+	d.draw = func(h *hud, _ *scene) {
+		if h.greeting {
+			return
+		}
+		if w.Still > 0 {
+			h.shine(320, 262, 90, 90, with(gold, 0.5))
+			h.mark("lock", 320, 250, 3, solid, gold)
+		}
+		if w.Foot { // the bar of the next kick, it never gets full
+			box(510, 82, 104, 14, ink)
+			box(512, 84, 100, 10, hollow)
+			box(512, 84, 2*round(50*w.Kick), 10, amber)
+			box(606, 84, 2, 10, ivory)
+		}
+	}
+	return d
+}
+
 func init() {
+	show(matchesLook)
+	show(dockmasterLook)
+	show(stepsLook)
+	show(wheelLook)
+	show(func(l *core.Lamps, _ *core.Run) display {
+		if l.Lit == 0 {
+			return display{}
+		}
+		return display{far: strconv.Itoa(min((l.Lit+1)/2, 3))}
+	})
+
 	harbour := scenery{
 		layers: "sootport", light: [2]rl.Color{rl.White, rl.White},
 		day: [3][2]rl.Color{
