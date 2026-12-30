@@ -158,7 +158,9 @@ func broomPictures(fig *figure, bent, name string, rests bool) []frame {
 // sweepShadow is the shadow over the ring, darker and wider with every stage.
 func sweepShadow(t *core.Broom) {
 	if n, fig := t.Shadow(), shadowFig; n > 0 && fig != nil {
-		drawFrame(fig.base, fig.anim([...]string{"far", "near", "here"}[n-1])[0], shadowX, shadowY, rl.White)
+		for range 2 { // once is too faint on the dark boards
+			drawFrame(fig.base, fig.anim([...]string{"far", "near", "here"}[n-1])[0], shadowX, shadowY, rl.White)
+		}
 	}
 }
 
