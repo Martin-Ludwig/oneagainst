@@ -30,10 +30,10 @@ func (c *HourCandle) Pass(b *Bout) bool {
 	switch hp, full := b.Foe.HP*3, b.Foe.MaxHP; {
 	case !b.Foe.Alive():
 	case hp < full:
-		c.Harder = candleHot
+		c.Harder = CandleHot
 		b.Say(textTenMinutesLeft)
 	case hp < 2*full:
-		c.Harder = candleWarm
+		c.Harder = CandleWarm
 		b.Say(textTwoHoursLeft)
 	}
 	return false
@@ -41,7 +41,7 @@ func (c *HourCandle) Pass(b *Bout) bool {
 
 func (c *HourCandle) Won(b *Bout) {
 	// Her last move counts, even if she fell before she could burn for it.
-	if c.Burned = c.own(b); c.Burned <= candleLow {
+	if c.Burned = c.own(b); c.Burned <= CandleLow {
 		b.Count(lowKey)
 	}
 }
