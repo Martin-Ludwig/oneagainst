@@ -99,6 +99,12 @@ func init() {
 	}.join()
 }
 
+// swollen reports whether a pose shows how much is in the Sponge. It stays when he strikes or
+// is hit, because all his other pictures are thin.
+func swollen(pose string) bool {
+	return pose == "wrings" || pose == "swallows" || strings.HasPrefix(pose, "fat_")
+}
+
 // hoop draws the part of an ellipse from the top clockwise, as a line.
 func hoop(x, y, rx, ry, from, to, wide float32, c rl.Color) {
 	const steps = 40
