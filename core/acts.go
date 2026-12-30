@@ -21,4 +21,5 @@ var acts = []Act{
 	aloneAct,
 	gongAct,
 	chairAct,
+	billAct,
 }
