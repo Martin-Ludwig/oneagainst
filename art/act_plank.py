@@ -57,3 +57,11 @@ def STICKERS():
         back = lambda g: (np.abs(u) < 8 + g) & (np.abs(v + 3) < 5.4 + g); legs = lambda g: (np.abs(np.abs(u) - 7) < 1.1 + g) & (v > -10 - g) & (v < 11 + g)
         return 'dcecf0', [(back(1.4) | legs(1.4), '3c2818'), (legs(0), 'a87850'), (back(0), '4c94bc'), (back(0) & (np.abs(v + 3) < 2.6), 'fff8ec'), ((np.abs(u) < .9) & (np.abs(v + 3) < 2.4), '3c2818')]
     return dict(fullharbour=ring, frontseats=chair)
+
+
+def GEMS():
+    from gear import ramp
+    return {'lazulite': ramp('14245c', '2c4ca4', '5484dc', '94c0f8', 'e4f4ff'), 'phenakite': ramp('5c6474', '94a4b4', 'c8d8e0', 'ecf6f8', 'ffffff')}
+
+
+SHINE = {'lazulite': 0.4, 'phenakite': 0.8}

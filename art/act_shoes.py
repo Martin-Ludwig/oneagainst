@@ -51,3 +51,11 @@ def STICKERS():
         f = lambda g: ((np.hypot((u - 3) / (8.4 + g), (v - 4) / (4.6 + g)) < 1) | (np.abs(u + 4) < 5 + g) & (v > -8 - g)) & (v < 6 + g); sole = lambda g: (np.abs(u - 1) < 10.4 + g) & (np.abs(v - 7.4) < 1.4 + g)
         return 'fce8c0', [(f(1.4) | sole(1.4), '241828'), (f(0), '7058a4'), (f(0) & (v < -4.6), 'fff4e0'), (sole(0), 'c08850'), ((np.abs(u - 1) < 2.6) & (np.abs(v - 1) < 2.4), 'f0c050'), ((np.abs(u - 1) < 1.) & (np.abs(v - 1) < .9), '7058a4')]
     return dict(underneath=shoe)
+
+
+def GEMS():
+    from gear import ramp
+    return {'wulfenite': ramp('8c3c0c', 'd0701c', 'f4a438', 'fcd47c', 'fff8d4')}
+
+
+SHINE = {'wulfenite': 0.6}

@@ -51,3 +51,11 @@ def STICKERS():
         body = lambda g: (np.abs(u) < 5.6 + g) & (v > -5 - g) & (v < 11 + g); foot = lambda g: (np.abs(u) < 7.4 + g) & (np.abs(v - 9) < 3 + g); cap = lambda g: (np.hypot(u / (8.4 + g), (v + 6) / (4 + g)) < 1) | ((np.abs(u + 8) < 4 + g) & (np.abs(v + 4.4) < 1.2 + g))
         return 'fce8c0', [(body(1.3) | foot(1.3) | cap(1.3), '2c1810'), (body(0) | foot(0), 'e0a838'), ((np.abs(u + 2.4) < 1) & body(0) & (v < 5), 'fff0b0'), ((np.abs(v - 5) < 1.2) & (u < 3) & body(0), '2c1810'), (cap(0), '748498'), *[(np.hypot(u - x, (v - .6) / 1.3) < 1.2, '2c1810') for x in (-2.4, 2.2)]]
     return dict(shifts=whistle)
+
+
+def GEMS():
+    from gear import ramp
+    return {'tektite': ramp('0c1c1c', '24403c', '4c7464', '8cb498', 'dcf4d8')}
+
+
+SHINE = {'tektite': 0.4}

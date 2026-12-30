@@ -10,19 +10,21 @@ REST = BASE | dict(lean=0, la=(-22, 40), ra=(16, 40), step=0., hop=0., out=1., g
 
 def draw(p):
     f, c, T, g = stand(p, SIZE, 1., tip=-16); D = T @ rot('z', p['lean']); q = p['squash']; k = lambda x, y, z=0.: g(8, p['hop']) + D @ np.array([x, y * q, z], float)
-    for s in (-1, 1): b = g(8 + 7 * s + 6 * p['step'] * s, 3 + p['hop'] * .7, 4); c.tube([k(6 * s, 16), b], [1.8], 'mustw'); [c.tube([b, b + T @ np.array([-6 + 2 * i, -1.4, 4 - 4 * i])], [1.5, .9], 'mustw') for i in range(3)]
+    for s in (-1, 1): b = g((8 if not p.get('bare') else 3) + 7 * s + 6 * p['step'] * s, 3 + p['hop'] * .7, 4); c.tube([k(6 * s, 16) if not p.get('bare') else k(5 * s - 5, 27, 12), b], [1.8], 'mustw'); [c.tube([b, b + T @ np.array([-6 + 2 * i, -1.4, 4 - 4 * i])], [1.5, .9], 'mustw') for i in range(3)]
     # the little house: a door that stands open, a roof, a chain with a fir cone
-    c.hull(k(0, 38), slab(19, 23, 11, 1.4), 'cbox', R=D); [c.hull(k(12.6 * s, 65), slab(18, 2.4, 14, .8), 'croo', R=D @ rot('z', -40 * s)) for s in (-1, 1)]; c.blob(k(0, 75, 6), 3, 'goldn'); c.tube([k(12, 16, 6), k(13, 8, 7)], [.7], 'goldn'); c.blob(k(13, 5, 7), (2.4, 4, 2.4), 'walnut'); [c.tube([k(12 * s, 18, 12), k(14 * s, 56, 12)], [1.6], 'croo') for s in (-1, 1)]
+    bare = p.get('bare'); puff = 1 + .5 * p.get('puff', 0.)
+    if not bare: c.hull(k(0, 38), slab(19, 23, 11, 1.4), 'cbox', R=D); [c.hull(k(12.6 * s, 65), slab(18, 2.4, 14, .8), 'croo', R=D @ rot('z', -40 * s)) for s in (-1, 1)]; c.blob(k(0, 75, 6), 3, 'goldn'); c.tube([k(12, 16, 6), k(13, 8, 7)], [.7], 'goldn'); c.blob(k(13, 5, 7), (2.4, 4, 2.4), 'walnut'); [c.tube([k(12 * s, 18, 12), k(14 * s, 56, 12)], [1.6], 'croo') for s in (-1, 1)]
     if p['shut']: c.hull(k(-1, 38, 11.6), slab(10.6, 16, 1, .5), 'croo', R=D); c.blob(k(6, 37, 13.4), 1.5, 'goldn'); return f.finish(MATS, k(-10, 38), k(10, 38), k(0, 44))
-    c.hull(k(-1, 38, 11), slab(11, 16.4, 1, .5), 'cdar', R=D); c.hull(k(15, 38, 19), slab(1, 16, 8, .4), 'croo', R=D @ rot('y', -24)); o_ = p['out']
+    if not bare: c.hull(k(-1, 38, 11), slab(11, 16.4, 1, .5), 'cdar', R=D); c.hull(k(15, 38, 19), slab(1, 16, 8, .4), 'croo', R=D @ rot('y', -24))
+    o_ = p['out'] if not bare else .2
     # he himself
-    u = lambda x, y, z=0.: k(-2 - 9 * o_, 34, 16 + 8 * o_) + D @ np.array([x, y, z], float); c.tube([k(1, 32, 11), u(3, -1)], [8.6, 10], 'cuck'); c.blob(u(0, 0), (11, 13, 10), 'cuck', R=D); c.blob(u(-3, -2, 4), (8, 10, 7.6), 'cucb', R=D); [c.tube([u(-9 + abs(y) * .1, y, 9.4), u(-3, y - 1, 12.2), u(4, y, 9.6)], [.8], 'cuck') for y in (3, -1.4, -5.6)]
+    u = lambda x, y, z=0.: k(-2 - 9 * o_, 34, 16 + 8 * o_) + D @ np.array([x, y, z], float); c.tube([k(1, 32, 11), u(3, -1)], [8.6, 10], 'cuck'); c.blob(u(0, 0), (11 * puff, 13 * puff ** .5, 10 * puff), 'cuck', R=D); c.blob(u(-3 * puff, -2, 4 * puff), (8 * puff, 10 * puff ** .5, 7.6 * puff), 'cucb', R=D); [c.tube([u(-9 + abs(y) * .1, y, 9.4), u(-3, y - 1, 12.2), u(4, y, 9.6)], [.8], 'cuck') for y in (3, -1.4, -5.6)]
     n = D @ rot('z', p['nod']); v = lambda x, y, z=0.: u(-3, 17, 1) + n @ np.array([x, y, z], float); c.blob(v(0, 0), (11, 10.4, 10), 'cuck', R=n); [c.tube([v(3 + 2 * i, 9), v(8 + 4 * i, 15 + 3 * i)], [2, .7], 'cuck') for i in range(3)]
     h = lambda x, y: v(-3 + x, y, 9.8 - .05 * x * x); look(c, h, p, 0, 1.4, 2.7, 4.8, .5); m = p['mouth']; c.tube([v(-7, -2, 8), v(-16, -3.4 + 1.4 * m, 10)], [3, .6], 'mustw'); m > .15 and c.tube([v(-7, -4.4, 8), v(-14, -5.6 - 4 * m, 10)], [2.2, .6], 'mustw'); H_ = []
     for s, a in ((-1, p['la']), (1, p['ra'])):
         b = g(a[0] - 2, a[1] + p['hop'], 30); r0 = u(8 * s, 5, 4); c.tube([r0, lerp(r0, b, .5) + np.array([0, -2, 2]), b], [3.4, 4.4, 3], 'cuck'); [c.tube([b, b + T @ np.array([(-5 + 1.6 * i) if s < 0 else 5 - 1.6 * i, -2 - 2 * i, 1])], [2, .7], 'cuck') for i in range(3)]; H_.append(b)
     if p['glow']: o = lerp(H_[0], H_[1], .5) + T @ np.array([0, 1, 8]); c.blob(o, 6, 'minu')
-    for i in range(p['drop']): c.blob(g(-30 - 13 * i, 5 + (18 if i == 0 else 8 if i == 1 else 0), 20), 5, 'minu')
+    for i in range(round(p['drop'])): c.blob(g(-30 - 13 * i, 5 + (18 if i == 0 else 8 if i == 1 else 0), 20), 5, 'minu')
     if p['sleep'] >= 0: sleepy(c, v(8, 12, 4), p['sleep'])
     return f.finish(MATS, H_[0], H_[1], h(0, 0))
 

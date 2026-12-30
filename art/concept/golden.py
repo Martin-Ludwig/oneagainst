@@ -315,7 +315,16 @@ def icons53(): SKILLS.clear(); sets('53', ('underneath',), 'skills', [('undernea
 def map53(): map42('backstage', (4,), ('backstage_4',), 'act_shoes')
 
 
-ACTS = {'53': [foes53, bosses53, places53, small53, icons53, map53],
+def foes54(): rows42((('Jam Jar', 'jamjar'),))
+def bosses54(): boss('The Fullest Jar', 'fullestjar', [('open', 'open_idle', 0), ('hugs', 'hugs', 0), ('talks', 'talk', 0)]); boss('Nearly', 'nearlyboss', [('shut', 'shut', 0), ('knocked out', 'out', 0), ('throws', 'throws', 1), ('breath', 'breath', 4), ('Cu-', 'cuh', 0), ('cough', 'cough', 0), ('open', 'open', 0), ('reads', 'reads', 0)]); boss('Rush Hour', 'rushhour', [('gets up', 'up', 2), ('me first', 'shouts', 0), ('now', 'now0', 0), ('and now', 'now1', 0), ('also now', 'now2', 0)]); bits('jarbits', [[('unscrews', 'jarseat', 'idle', 0), ('nearly out', 'jarseat', 'idle', 3)], [('one', 'borrowed', 'idle', 1), ('glows', 'borrowed', 'idle', 3), ('no sound', 'hushjar', 'idle', 0), ('thank-you', 'hushjar', 'gone', 0)]], 'kleinteile')
+def places54(): q = both50(); F = fight29; sheet_of([F('cuckoohouse', of('jamjar'), **q), F('cuckoohouse', of('fullestjar'), **q), F('notneeded', of('nearlyboss'), **q), F('towerdoor', of('rushhour'), **q)], 'orte')
+def small54(): small([('cuckoohouse', 'The Cuckoo House')], [('rhodochrosite', 'Rhodochrosite'), ('tektite', 'Tektite'), ('lazulite', 'Lazulite'), ('phenakite', 'Phenakite'), ('wulfenite', 'Wulfenite')], [], 'kleines')
+def icons54(): SKILLS.clear(); sets('54', ('cuckoohouse',), 'skills', [('cuckoohouse_hammer', 'Little Hammer'), ('cuckoohouse_lid', 'Loose Lid'), ('cuckoohouse_jam', 'Birthday Jam'), ('cuckoohouse_shelf', 'Whole Shelf'), ('cuckoohouse_label', 'Kind Label')])
+def map54(): map42('littledoor', (1,), ('littledoor',), 'act_jar')
+
+
+ACTS = {'54': [foes54, bosses54, places54, small54, icons54, map54],
+        '53': [foes53, bosses53, places53, small53, icons53, map53],
         '52': [foes52, bosses52, places52, small52, icons52, map52],
         '51': [foes51, bosses51, places51, small51, icons51, map51],
     '50': [look50, foes50, bosses50, bits50, places50, small50, icons50, map50],
