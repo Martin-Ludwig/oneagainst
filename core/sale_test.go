@@ -193,6 +193,11 @@ func TestGrandmotherTakesAndGivesBack(t *testing.T) {
 	if len(g.Held) != 0 {
 		t.Error("a small move takes")
 	}
+	parried := big
+	parried.Parried = true
+	if g.Struck(b, parried); len(g.Held) != 0 {
+		t.Error("a parried move takes")
+	}
 	g.Struck(b, big)
 	if r.Hero.Has(Rage) != 0 || r.Hero.Has(Haste) == 0 || r.Enemy.Has(Rage) == 0 {
 		t.Fatal("she does not take the youngest")
@@ -258,8 +263,13 @@ func TestGiftsForGrandmother(t *testing.T) {
 		t.Error("her bar goes on while she writes")
 	}
 	// The last third begins while she writes.
+	r.Enemy.says("Fenna: One more line.")
+	r.Enemy.says("Fenna: And another one.")
 	b.Harm(9999)
 	letPass(r, frame)
+	if len(r.Enemy.saying) != 0 {
+		t.Error("they go on talking in the last third")
+	}
 	e := g.Edges()
 	if g.Part != 3 || g.Writing == 0 || e.Taken != 25 || e.FoeSpeed != 20 || e.FoeForce != -20 || !r.Enemy.Alive() {
 		t.Fatalf("%+v %+v", g, e)

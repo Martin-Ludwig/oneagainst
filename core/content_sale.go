@@ -6,23 +6,29 @@ import "time"
 // that has no price. The rules are in sale.go, tags and hat are those of bill.go and ball.go.
 
 const (
-	quickTags  = 5 * time.Second // Uncle Carat: so often a new one
-	tagsToDull = 2
-	stumbleFor = 2 * time.Second // at half of his HP
+	caratShines  = 67 // percent of the damage of costly skills while he shines
+	caratTags    = 5 * time.Second
+	CaratNeeds   = 2 // tagged skills make him dull
+	CaratDull    = 8 * time.Second
+	caratSore    = 25 // percent more damage while he is dull
+	CaratStumble = 2 * time.Second
 
-	towersSlower = 40              // percent, but there are two bars
-	towersHeal   = 12              // a basic hit gives back one of so many parts of its damage
-	changeStops  = 4 * time.Second // after a costly hit
-	towersTopple = 1500 * time.Millisecond
+	changeSlower = 40 // percent, for both towers
+	changeBack   = 12 // a hit of the basic attack heals this part of its damage
+	ChangeDry    = 4 * time.Second
+	ChangeFalls  = 1500 * time.Millisecond
+	changeOffset = 3 * time.Second // half a round of the right tower
+	changeSmalls = 2               // small hits before a big one
 
-	giftFirst   = 67 // percent of her HP, the first gift comes at once
-	giftNeeds   = 2  // costly hits for the next one
-	giftStops   = 2 * time.Second
-	giftMore    = 25 // percent
-	avalancheAt = 33 // percent of her HP
-	lastFast    = 20 // percent
-	lastSoft    = 20 // percent
+	magpieSecond = 66 // percent of her HP
+	magpieLast   = 33
+	MagpieWrites = 2 * time.Second
+	magpieSore   = 25 // percent more damage while she writes
+	magpieHits   = 2  // costly ones bring a gift
+	magpieFaster = 20 // percent
+	magpieWeaker = 20 // percent
 
+	textPolishedAgain  = "Uncle Carat: I am freshly polished. Only a skill with a price tag on it can scratch me."
 	textDanceStep      = "Uncle Carat: That was a dance step."
 	textTwoBack        = "Exact Change: That was twelve. Here is two back."
 	textSuitsMeBetter  = "Grandmother Magpie: That suits me better than you."

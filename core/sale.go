@@ -6,31 +6,7 @@ import (
 )
 
 // The rules of the bosses of the last act of the fifth saga. The price tags of the first place
-// are in tags.go, the hat of the second one in hat.go.
-
-const (
-	caratShines  = 67 // percent of the damage of costly skills while he shines
-	caratTags    = 5 * time.Second
-	CaratNeeds   = 2 // tagged skills make him dull
-	CaratDull    = 8 * time.Second
-	caratSore    = 25 // percent more damage while he is dull
-	CaratStumble = 2 * time.Second
-
-	changeSlower = 40 // percent, for both towers
-	changeBack   = 12 // a hit of the basic attack heals this part of its damage
-	ChangeDry    = 4 * time.Second
-	ChangeFalls  = 1500 * time.Millisecond
-	changeOffset = 3 * time.Second // half a round of the right tower
-	changeSmalls = 2               // small hits before a big one
-
-	magpieSecond = 66 // percent of her HP
-	magpieLast   = 33
-	MagpieWrites = 2 * time.Second
-	magpieSore   = 25 // percent more damage while she writes
-	magpieHits   = 2  // costly ones bring a gift
-	magpieFaster = 20 // percent
-	magpieWeaker = 20 // percent
-)
+// are in tags.go, the hat of the second one in hat.go. The numbers are in content_sale.go.
 
 // RealCarat shines like the one of Nestborough, but only two used price tags make him dull.
 type RealCarat struct {
@@ -71,7 +47,7 @@ func (c *RealCarat) Weigh(_ *Bout, m Blow) int {
 
 func (c *RealCarat) Feel(b *Bout, m Blow) {
 	if c.Shines() && m.Pressed && m.Costly() && m.Damage > 0 {
-		b.Say(textFreshlyPolished)
+		b.Say(textPolishedAgain)
 	}
 }
 
@@ -227,6 +203,7 @@ func (g *Grandmother) turn(b *Bout) {
 		g.gift(b)
 	case g.Part == 2 && b.Foe.HP <= b.Foe.MaxHP*magpieLast/100:
 		g.Part = 3
+		b.Foe.saying = nil // nobody talks any more
 		b.Keep(0)
 	}
 }
@@ -293,7 +270,7 @@ func (g *Grandmother) pulled(b *Bout) {
 }
 
 func (g *Grandmother) Struck(b *Bout, m Blow) {
-	if !m.Move.Big {
+	if !m.Move.Big || m.Parried {
 		return
 	}
 	g.note(b)
