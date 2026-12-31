@@ -25,6 +25,12 @@ Bevor jemand Texte schreibt, stehen sechs Zeilen fest: Wer ist der Gegner? Was w
 - **Zehn Entwürfe:** Ein frisches Modell bekommt nur Ort und Figur und nennt zehnmal in einem Satz Grund und Ende. Steht unseres dreimal oder öfter dabei, ist es zu naheliegend.
 - Eine Figur aus einem früheren Akt kommt wieder und will dabei etwas Eigenes.
 
+Für jede Saga (Martin, 31.12.2026), beim Planen festlegen, welcher Akt es ist:
+
+1. **Eine Entscheidung zum Übelnehmen:** Einmal trifft Tau oder Riva eine Entscheidung, die ihnen jemand zu Recht übel nimmt. Es wird nicht im selben Akt verziehen.
+2. **Ein Akt geht schief:** Er endet schlechter, als er anfing, und das bleibt mindestens den nächsten Akt über so. Beim Spielen verliert man dadurch nichts.
+3. **Nicht jeder Akt bekommt ein Schlussbild:** `Last` weglassen, wo der Akt schon gut endet, etwa bei jedem dritten.
+
 ## Ablauf
 
 Mit einer neuen Saga braucht die Sternkarte eine neue Seite: Im ersten Akt einfach `Region` mit dem neuen Namen angeben, sie entsteht von selbst. Neue Bilder gehören nur in `art/act_<name>.py`, nie in gemeinsame Skripte.

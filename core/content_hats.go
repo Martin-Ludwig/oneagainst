@@ -35,7 +35,7 @@ const (
 	knotSeen = "knot_seen"
 
 	textLoudLast  = "Riva: The snow falls on whoever was loud last."
-	textNotMe     = "Tau: That wasn't me. That was the mountain."
+	textNotMe     = "Tau: That was the mountain, I promise."
 	textPull      = "Riva: Pull when I pull."
 	textNotSaved  = "The Rescuer: Hold still, I haven't saved you yet."
 	textSheep     = "The Sentry: Watch out for sun, spoons and very sudden sheep."
@@ -97,7 +97,7 @@ var hatsAreas = []Area{
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Lower Path", "Upper Path"}, Line: "Bell Ringer: The lower path, please. The upper one wakes easily."},
 		Supplies: 9, Stages: 10, Gold: 44, Guests: []EnemyKind{slopeHare, slopePenguin}, Words: []string{
 			"The Rescuer: There you are! No. Quietly. There you are. Don't worry, I'll dig you out in a moment.",
-			"Tau: We aren't buried. We're only following these tracks.",
+			"Tau: Thank you, but we're only following these tracks.",
 			"The Rescuer: That's what they all say. The man with the green hat said it, too.",
 			"Riva: Where is he now?",
 			"The Rescuer: He kept getting up and walking off. I've dug him out four times.",
@@ -346,7 +346,7 @@ var (
 		{Key: "hats_two_rattles", Stands: 2 * time.Second},
 		{Key: "hats_dark_lighthouse", Lines: []string{
 			"Emil: That was the lighthouse in Drydock.",
-			"Riva: So it isn't only huts. She shuts whole towns.",
+			"Riva: So now she's shutting whole towns.",
 		}},
 		{Key: "hats_at_the_telescope", Lines: []string{
 			"Tau: I only wanted him to have some soup.",

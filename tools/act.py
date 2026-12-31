@@ -11,7 +11,7 @@
   tools/act.py shots <act> [part]    pictures of everything in the act, as sheets in /tmp/act
   tools/act.py script <act>          every word of the act in the order in which one hears it
   tools/act.py words <folder> <act>  finds lines of the game that are not in the text file of the act
-  tools/act.py worn [file ...]       worn words and props in new lines (or in story texts), see question 11 in docs/text-qa.md
+  tools/act.py worn [file ...]       worn words, props and sentences in new lines (or in story texts), see questions 11 and 12 in docs/text-qa.md
   tools/act.py release <words> [fix]  next version, dev, main, and waits until it is live; fix for a small repair (0.99.1),
                                      checked if the long check has just passed but for what was repaired and run again since
 
@@ -191,20 +191,31 @@ def words(folder, act):
 
 
 # What stories of language models have in common: the words of arXiv 2605.26492, then the props this game leans on.
-WORN = dict(names=r'elias|mara|elara|clara|lila|leo|thorne|whiskers|elena', jobs=r'keepers?|bakers?|mayors?|clockmakers?|fisherm[ae]n|librarians?|conductors?',
-            places=r'lighthouses?|clock ?towers?|bakery|librar(?:y|ies)|harbou?rs?', props=r'chairs?|stools?|lanterns?|soup|tea|knock(?:s|ed)?|envelopes?|jars?',
-            waiting=r'(?:\w+ )?(?:years|decades)|all this time', hurt=r'lonely|ashamed|all alone|forgiven?|nobody (?:has |had )?(?:ever )?(?:asked|came|noticed)')
+WORN = dict(names=r'elias|mara|elara|elena|clara|lila|lyra|leo|kael|voss|vance|thorne|aris|finch|whiskers|eldoria', jobs=r'keepers?|bakers?|mayors?|clockmakers?|fisherm[ae]n|librarians?|conductors?',
+            places=r'lighthouses?|clock ?towers?|bakery|librar(?:y|ies)|harbou?rs?|whispering woods', props=r'chairs?|stools?|lanterns?|soup|tea|knock(?:s|ed)?|envelopes?|jars?',
+            waiting=r'(?:\w+ )?(?:years|decades)|all this time', hurt=r'lonely|ashamed|all alone|forgiven?|nobody (?:has |had )?(?:ever )?(?:asked|came|noticed)',
+            words=r'delve[sd]?|tapestry|testament|vibrant|crucial|intricate|pivotal|realms?|profound|shimmer\w*|whisper\w*|hum(?:s|med|ming)?|echo(?:es|ed)?|ozone|somehow|unspoken', ours=r'nobody|always|quiet')
+# Sentences that sound like one, shown whole: question 12. Many are fine, a human decides.
+NOT = r"(?:\w+n't|'(?:s|re|m) not|(?:is|are|was|were|am) not)"
+SOUNDS = {"it's not X, it's Y": rf"\b{NOT}\b[^.!?\"]{{1,60}}[.,;:!?] ?(?:just |only )?(?:it|that|this|he|she|they|we|i|you|those|these)(?:'s|'re|'m| is| are| was| were)\b(?! not)",
+          'not just': r"\bnot (?:just|only|merely)\b|n't (?:just|only)\b",
+          'no X, no Y': r"\bno \w+(?: \w+)?[.,] (?:and )?no \w+",
+          'wise last line': r"[^.\"]*\b(?:sometimes|perhaps) (?:the|that|a|all|it|you)\b[^.\"]{5,90}\.|that's what \w+ (?:is|are) for|(?:not an? \w+, but|is what makes)",
+          'body': r"\b(?:breath hitch|heart (?:pound|rac|hammer)|(?:barely|hardly) above a whisper|let that sink)\w*"}
 
 
 def worn(*files):
-    """Only warns: a word may stay if this act needs it."""
+    """Only warns: a word or a sentence may stay if this act needs it."""
     if files: lines = [l for f in files for l in open(f, encoding='utf-8')]
     else:
         diff = subprocess.run("git diff -U0 origin/dev -- 'core/content*.go'", shell=True, cwd=ROOT, text=True, capture_output=True).stdout
-        lines = [l for l in diff.splitlines() if l.startswith('+') and not l.startswith('+++')]
+        lines = [l[1:] for l in diff.splitlines() if l.startswith('+') and not l.startswith('+++')]
     for kind, pattern in WORN.items():
         found = collections.Counter(m.lower() for l in lines for m in re.findall(rf'\b(?:{pattern})\b', l, re.I))
         if found: print(f'worn {kind}: ' + ', '.join(f'{w} {n}' for w, n in found.most_common(8)))
+    for kind, pattern in SOUNDS.items():
+        for l in lines:
+            if re.search(pattern, l, re.I): print(f'sounds like {kind}: {l.strip()[:160]}')
     return True
 
 

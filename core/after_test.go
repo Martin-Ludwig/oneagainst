@@ -7,12 +7,15 @@ import (
 	"testing"
 )
 
-// Every act ends with a picture of something that the two do not see, once. Whoever skips
+// Acts may end with a picture of something that the two do not see, once. Whoever skips
 // the end sees it nevertheless, and one more press leaves it.
-func TestOnePictureComesAfterEveryAct(t *testing.T) {
+func TestThePictureAfterAnActComesOnce(t *testing.T) {
 	ends := []Scene{ending, twoBowls, bathEnding, verdict, (&Profile{}).feast(), glassEnding, deliveries[0], deliveries[1],
 		bayEnding, picnicHome, guffawEnding, houseEnd, postEnding, yesterdayEnding}
 	for _, a := range acts { // the newer ones say themselves where they end
+		if a.Last.In == "" {
+			continue // a newer act may leave it out
+		}
 		i := slices.IndexFunc(everyScene(), func(s Scene) bool { return s.Key == a.Last.In })
 		if i < 0 {
 			t.Fatalf("no scene is called %q", a.Last.In)

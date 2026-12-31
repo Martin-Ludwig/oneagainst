@@ -117,7 +117,7 @@ var (
 		{Key: "broom_little_at_sunrise", Lines: []string{"Fenna: Little's coming at sunrise on Sunday. He can lift the stove out in one go."}},
 		{Key: "broom_no_roof_no_street", Lines: []string{
 			"Old Small: If they take the stove away, there's no wall, no roof and no street.",
-			"Tau: They're not doing it to hurt you. They're doing it for us.",
+			"Tau: I'm sorry. They really think that it helps us.",
 			"Old Small: I believe you, lad. The roof will be gone all the same.",
 		}},
 		{Key: "broom_little_finger", Stands: 3 * time.Second},
