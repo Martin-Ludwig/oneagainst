@@ -118,11 +118,11 @@ func TestTheSaltCellarIsShaken(t *testing.T) {
 	if press(r, costly, false); c.Trickles != 0 {
 		t.Error("one skill shakes it")
 	}
-	letPass(r, shakeIn+frame)
+	letPass(r, ShakeIn+frame)
 	if press(r, costly, false); c.Trickles != 0 {
 		t.Error("two skills far apart shake it")
 	}
-	letPass(r, shakeIn/2)
+	letPass(r, ShakeIn/2)
 	press(r, costly, false)
 	letPass(r, frame)
 	if c.Trickles == 0 || s.Foe != saltMost || r.Hero.edge(noEdge, heroForce) != trickleMore {

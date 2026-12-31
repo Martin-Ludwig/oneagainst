@@ -13,7 +13,7 @@ const (
 	washHero   = 4 // percent more for every grain washed off
 	washFoe    = 2
 
-	shakeIn     = 4 * time.Second // two pressed skills shake the Salt Cellar
+	ShakeIn     = 4 * time.Second // two pressed skills shake the Salt Cellar
 	trickles    = 5 * time.Second
 	trickleMore = 20 // percent
 

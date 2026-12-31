@@ -103,7 +103,7 @@ func (c *SaltCellar) Feel(b *Bout, m Blow) {
 	case !m.Pressed:
 		return
 	case c.Waits == 0:
-		c.Waits = Pause(shakeIn)
+		c.Waits = Pause(ShakeIn)
 		return
 	}
 	if c.Trickles == 0 {
