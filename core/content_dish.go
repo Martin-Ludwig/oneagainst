@@ -27,7 +27,7 @@ var guideDish = guideText{"dish", "Dish of the Day", "Eat one meal before a run.
 var tastes = map[Taste]tasteRule{
 	Sweet:  {Good: 20, Bad: 5, Text: textSweet},    // percent
 	Salty:  {Good: 1, Bad: 25, Text: textSalty},    // HP of every hit, percent
-	Bitter: {Good: 20, Bad: 5, Text: textBitter},  // percent
+	Bitter: {Good: 20, Bad: 10, Text: textBitter}, // percent
 	Hot:    {Good: 10, Bad: 10, Text: textHotDish}, // percent
 	Sour:   {Good: 2, Bad: 8, Text: textSour},      // energy, percent
 }
