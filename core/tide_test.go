@@ -237,3 +237,14 @@ func TestWordsWaitForADeed(t *testing.T) {
 		t.Errorf("%+v", r.Words)
 	}
 }
+
+func TestTheTideSaysWhatItDoes(t *testing.T) {
+	tide := newTide()
+	if name, does := tide.Says(); name != "High tide" || does != "Speed +25%" {
+		t.Errorf("high tide says %q, %q", name, does)
+	}
+	tide.pass(tideLasts)
+	if name, does := tide.Says(); name != "Low tide" || does != "Big moves +50%" {
+		t.Errorf("low tide says %q, %q", name, does)
+	}
+}
