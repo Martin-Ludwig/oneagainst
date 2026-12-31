@@ -48,4 +48,5 @@ var acts = []Act{
 	courseAct,
 	ladleAct,
 	pinchAct,
+	lemonAct,
 }

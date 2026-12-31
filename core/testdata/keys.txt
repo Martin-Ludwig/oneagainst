@@ -213,6 +213,7 @@ area hob
 area house
 area hush
 area huts
+area icebox
 area illusion
 area innercell
 area jokes
@@ -578,6 +579,11 @@ challenge huts/drifted
 challenge huts/healthy
 challenge huts/hidden
 challenge huts/perfects
+challenge icebox/boss
+challenge icebox/calm
+challenge icebox/drifted
+challenge icebox/noheal
+challenge icebox/perfects
 challenge illusion/boss
 challenge illusion/counter
 challenge illusion/hit
@@ -999,6 +1005,7 @@ find bay_leaf_on_velvet
 find bent_bristle
 find bent_pointer
 find blank_door_sign
+find blank_place_card
 find blotting
 find bottle_cap
 find bunks
@@ -1146,6 +1153,7 @@ gem hall
 gem hedge
 gem house
 gem huts
+gem icebox
 gem illusion
 gem innercell
 gem jokes
@@ -1273,6 +1281,7 @@ quest my_own_front_door
 quest names_on_the_cells
 quest need_the_exercise
 quest nets
+quest no_hurry_at_all
 quest nobody_is_listening
 quest nose
 quest numbers
@@ -1382,6 +1391,7 @@ scene after_so_quiet_in_there
 scene after_start_again_tomorrow
 scene after_still_warm
 scene after_still_with_me
+scene after_tastes_of_tin
 scene after_teabag_sail
 scene after_the_big_drawer
 scene after_the_number
@@ -1418,6 +1428,7 @@ scene casting_yard
 scene closer_to_the_edge
 scene cold_soup
 scene cold_tea
+scene could_you_listen
 scene count_the_windows
 scene dented_old_thing
 scene dish_of_the_day
@@ -1462,11 +1473,13 @@ scene it_doesnt_take_turns
 scene it_is_all_back
 scene it_ought_to
 scene it_sounds_like_wool
+scene it_took_all_day
 scene its_thursday
 scene last_word
 scene lot_one
 scene lovly
 scene lunch
+scene may_not_hurry
 scene mind_the_cake
 scene mind_your_step
 scene missing_a_minute
@@ -1632,6 +1645,7 @@ set hall
 set hedge
 set house
 set huts
+set icebox
 set illusion
 set innercell
 set jokes
@@ -1929,6 +1943,11 @@ skill huts_boots
 skill huts_light
 skill huts_slide
 skill huts_stool
+skill icebox_cube
+skill icebox_door
+skill icebox_lemon
+skill icebox_shiver
+skill icebox_spoonful
 skill illusion_cards
 skill illusion_door
 skill illusion_double
@@ -2506,6 +2525,8 @@ spot sevencourses/boat_with_wet_windows
 spot sevencourses/breadboard
 spot sevencourses/catchoftheday
 spot sevencourses/empty_cushion
+spot sevencourses/handle_on_the_inside
+spot sevencourses/icebox
 spot sevencourses/larder
 spot sevencourses/lowwater
 spot sevencourses/marks_to_the_ceiling
