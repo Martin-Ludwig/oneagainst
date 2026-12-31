@@ -1610,6 +1610,15 @@
    "supplies": 9,
    "newVocabulary": [],
    "why": "Nur Daten."
+  },
+  {
+   "step": 109,
+   "set": "queueup",
+   "rank": 0,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Nur Daten."
   }
  ],
  "sets": [
@@ -9572,6 +9581,77 @@
     ],
     "look": "Ein Brot mit sehr schöner Kruste und wenig Geduld",
     "trick": "Bei kalter Flamme hart, bei heißer weich und wild"
+   }
+  },
+  {
+   "id": "queueup",
+   "name": "Queue",
+   "playstyle": "Anstehen: Schüssel hoch, Brot tunken, der Topf hat das letzte Wort.",
+   "palette": [
+    "#D89858",
+    "#6888A0",
+    "#F0D8A8",
+    "#282430"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "queueup_bowl",
+      "coatcheck_avalanche"
+     ],
+     "text": "Gebremst trifft der Mantelberg schwerer"
+    }
+   ],
+   "area": {
+    "id": "the_soup_queue",
+    "name": "The Soup Queue",
+    "look": "Das Deck am Morgen, eine Schlange mit Schüsseln reicht einmal um den Mast, in der Mitte dampft ein Topf."
+   },
+   "enemies": [
+    {
+     "id": "second_spoon",
+     "name": "Second Spoon",
+     "hp": 115,
+     "power": 10,
+     "pauseMs": 500,
+     "skills": [
+      "basic_jab",
+      "basic_kick"
+     ],
+     "look": "Ein Löffel, der noch ganz neu glänzt",
+     "trick": "Schnell: immer weiter angreifen"
+    },
+    {
+     "id": "bread_heel",
+     "name": "Bread Heel",
+     "hp": 120,
+     "power": 10,
+     "pauseMs": 600,
+     "skills": [
+      "basic_blade",
+      "basic_heavy"
+     ],
+     "look": "Das Ende vom Brot, das keiner nehmen wollte",
+     "trick": "Großer Zug: im goldenen Teil treffen"
+    }
+   ],
+   "guests": [
+    "napkin_ring",
+    "soup_pot"
+   ],
+   "boss": {
+    "id": "the_critic",
+    "name": "The Critic",
+    "hp": 500,
+    "power": 16,
+    "pauseMs": 450,
+    "skills": [
+     "basic_jab",
+     "basic_heavy",
+     "basic_kick"
+    ],
+    "look": "Ein langer Herr mit sehr langer Nase und Notizbuch",
+    "trick": "Immer etwas Neues zeigen, bei fünf Sternen verliert er sein Notizbuch"
    }
   }
  ],
@@ -36423,6 +36503,248 @@
      },
      "impact": "Ein Einmachglas rollt genau vor die Füße.",
      "icon": "A jam jar rolling."
+    }
+   ]
+  },
+  {
+   "id": "queueup_bowl",
+   "set": "queueup",
+   "name": "Empty Bowl",
+   "slot": "free",
+   "text": "Hit for 13 and slow the foe for 4 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Empty Bowl",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 13
+      },
+      {
+       "do": "apply",
+       "status": "slow",
+       "amount": 4,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "A hit does 8 more."
+     },
+     "impact": "Eine leere Schüssel, sehr weit vorgestreckt.",
+     "icon": "A bowl held out with both hands."
+    }
+   ]
+  },
+  {
+   "id": "queueup_bread",
+   "set": "queueup",
+   "name": "Dipped Bread",
+   "slot": "heal",
+   "text": "Heal 20 and gain Haste for 3 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Dipped Bread",
+     "chargeMs": 800,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 20
+      },
+      {
+       "do": "apply",
+       "status": "haste",
+       "amount": 3,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 6,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 6."
+     },
+     "impact": "Ein Stück Brot, bis zum Rand getunkt.",
+     "icon": "Bread dipped in soup."
+    }
+   ]
+  },
+  {
+   "id": "queueup_pot",
+   "set": "queueup",
+   "name": "Bottom of Pot",
+   "slot": "free",
+   "text": "Hit for 36.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Bottom of Pot",
+     "chargeMs": 1500,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 36
+      }
+     ],
+     "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "foe",
+       "status": "slow",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "A slowed foe takes 8 more."
+     },
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 7
+       }
+      ],
+      "text": "Any other skill heals 7."
+     },
+     "impact": "Der ganze Topf kommt, das Unterste zuerst.",
+     "icon": "A pot turned upside down."
+    }
+   ]
+  },
+  {
+   "id": "queueup_place",
+   "set": "queueup",
+   "name": "My Place",
+   "slot": "free",
+   "text": "Shield 16 and Haste for 3 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "My Place",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 16,
+       "to": "self"
+      },
+      {
+       "do": "apply",
+       "status": "haste",
+       "amount": 3,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "slow",
+        "amount": 3,
+        "to": "foe"
+       }
+      ],
+      "text": "A hit slows the foe for 3 seconds."
+     },
+     "impact": "Ein Ellbogen links, ein Ellbogen rechts.",
+     "icon": "Two elbows and a little sign with a 3."
+    }
+   ]
+  },
+  {
+   "id": "queueup_review",
+   "set": "queueup",
+   "name": "Sharp Pencil",
+   "slot": "free",
+   "text": "Shield 14 and Thorns for 4 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Sharp Pencil",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 14,
+       "to": "self"
+      },
+      {
+       "do": "apply",
+       "status": "thorns",
+       "amount": 4,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "gain_energy",
+        "amount": 1
+       }
+      ],
+      "text": "Any other skill gives 1 energy."
+     },
+     "impact": "Wer das liest, tut sich weh.",
+     "icon": "A notebook with a sharp pencil."
     }
    ]
   }

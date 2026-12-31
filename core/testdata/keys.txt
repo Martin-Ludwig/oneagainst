@@ -253,6 +253,7 @@ area plates
 area plot
 area porch
 area post
+area queueup
 area ribbons
 area ridge
 area ring
@@ -770,6 +771,11 @@ challenge post/curve
 challenge post/drifted
 challenge post/healthy
 challenge post/perfects
+challenge queueup/boss
+challenge queueup/drifted
+challenge queueup/noheal
+challenge queueup/perfects
+challenge queueup/stars
 challenge ribbons/boss
 challenge ribbons/drifted
 challenge ribbons/noheal
@@ -1038,6 +1044,7 @@ find nightcap
 find old_ballot
 find one_long_track
 find other_slipper
+find page_from_a_notebook
 find papercrown
 find peacock_receipt
 find pillowcase
@@ -1156,6 +1163,7 @@ gem plates
 gem plot
 gem porch
 gem post
+gem queueup
 gem ribbons
 gem ringboats
 gem ringroom
@@ -1300,6 +1308,7 @@ quest wave_for_me
 quest wear_my_titles
 quest wet_porch
 quest what_they_think
+quest when_the_first_spoon_falls
 quest where_the_tree_goes
 quest win_near_the_edge
 quest win_quietly
@@ -1344,6 +1353,7 @@ scene after_put_the_kettle_on
 scene after_ready_cup
 scene after_seven_courses
 scene after_small_round_hole
+scene after_so_quiet_in_there
 scene after_start_again_tomorrow
 scene after_still_with_me
 scene after_teabag_sail
@@ -1441,6 +1451,7 @@ scene no_name_on_it
 scene no_number
 scene no_trumpet
 scene no_whistle
+scene nobody_asked_for_mine
 scene nobody_was_angry
 scene nobodys_parcels
 scene not_my_money
@@ -1451,6 +1462,7 @@ scene nothing_is_wrong
 scene now_i_am_tired
 scene number_31
 scene on_cushions
+scene one_at_a_time
 scene one_drop_left_behind
 scene one_friend_short
 scene one_knock
@@ -1513,6 +1525,7 @@ scene the_good_bowl
 scene the_last_row
 scene the_lighthouse
 scene the_one_with_the_ears
+scene the_only_soup
 scene the_other_half
 scene the_pipe_isnt
 scene the_tea
@@ -1626,6 +1639,7 @@ set plates
 set plot
 set porch
 set post
+set queueup
 set ribbons
 set ringboats
 set ringroom
@@ -2067,6 +2081,11 @@ skill queue_rope
 skill queue_stick
 skill queue_tip
 skill queue_turn
+skill queueup_bowl
+skill queueup_bread
+skill queueup_place
+skill queueup_pot
+skill queueup_review
 skill ribbons_bow
 skill ribbons_lace
 skill ribbons_loop
@@ -2439,11 +2458,13 @@ spot rounds/picnic
 spot rounds/signs
 spot rounds/van
 spot rounds/water
+spot sevencourses/a_chair_in_the_queue
 spot sevencourses/a_word_missing
 spot sevencourses/backtable
 spot sevencourses/breadboard
 spot sevencourses/empty_cushion
 spot sevencourses/larder
+spot sevencourses/queueup
 spot sevencourses/somebodytoeatit
 spot sevencourses/tasteless
 spot ships/blackboard

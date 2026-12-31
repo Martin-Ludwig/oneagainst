@@ -9,7 +9,7 @@ from passage import riva as riva_, tau as tau_
 
 CALM = dict(sheathed=True, bare=True)
 tau, riva = functools.partial(tau_, look='bigbow'), functools.partial(riva_, look='sash')
-OWN = {"34": "skillicons_bill", "35": "skillicons_piggy", "36": "skillicons_ball", "37": "skillicons_jail", "38": "skillicons_beak", "40": "skillicons_cabinet", "41": "skillicons_sale", "42": "skillicons_spoon", "43": "skillicons_sink", "44": "skillicons_rusk", "45": "skillicons_title", "46": "skillicons_sock", "47": "skillicons_crank", "48": "skillicons_broom", "49": "skillicons_sunrise", "50": "skillicons_minute", "51": "skillicons_scarf", "52": "skillicons_plank", "53": "skillicons_shoes", "54": "skillicons_jar", "55": "skillicons_knock", "56": "skillicons_cherry", "57": "skillicons_twelve", "58": "skillicons_course"}
+OWN = {"34": "skillicons_bill", "35": "skillicons_piggy", "36": "skillicons_ball", "37": "skillicons_jail", "38": "skillicons_beak", "40": "skillicons_cabinet", "41": "skillicons_sale", "42": "skillicons_spoon", "43": "skillicons_sink", "44": "skillicons_rusk", "45": "skillicons_title", "46": "skillicons_sock", "47": "skillicons_crank", "48": "skillicons_broom", "49": "skillicons_sunrise", "50": "skillicons_minute", "51": "skillicons_scarf", "52": "skillicons_plank", "53": "skillicons_shoes", "54": "skillicons_jar", "55": "skillicons_knock", "56": "skillicons_cherry", "57": "skillicons_twelve", "58": "skillicons_course", "59": "skillicons_ladle", "60": "skillicons_pinch", "61": "skillicons_lemon"}
 def sets(act, which, name, names): SKILLS.extend((i, 0, t) if len(q) == 0 else (i, q[0], t) for i, t, *q in names); K = __import__(OWN[act]); sugar.round_icons(K.OWN, [(i, n, t) for i, n, t in SKILLS if i.split('_')[0] in which], f'{OUT}/{name}.png')
 
 
@@ -359,8 +359,32 @@ def small58(): small([('tasteless', 'Old Onion'), ('larder', 'The Crust')], [('t
 def icons58(): SKILLS.clear(); sets('58', ('tasteless', 'larder'), 'skills', [('tasteless_apple', 'Honest Apple 1', 0), ('tasteless_radish', 'Second Prize'), ('tasteless_price', 'Marked Down'), ('tasteless_awning', 'Dry Spot'), ('tasteless_coats', 'Five Coats'), ('larder_cushion', 'Prize Cushion'), ('larder_cover', 'Glass Cover'), ('larder_minute', 'Golden Minute'), ('larder_list', 'One Line Less'), ('larder_jar', 'Rolling Jar')])
 def map58(): map42('sevencourses', (0, 1), ('sevencourses', 'sevencourses_1'), 'act_course')
 
+def foes59(): rows42((('Second Spoon', 'secondspoon'), ('Bread Heel', 'breadheel')))
+def bosses59(): boss('The Critic', 'thecritic', [('writes', 'writes', 0), ('at the pot', 'sniffs', 0), ('five stars', 'drops', 0), ('one more', 'asks', 0), ('in line', 'b_idle', 0), ('his oldest one', 'reads', 0)]); bits('ladlebits', [[('missing', 'fivestars', 'idle', 0), ('there', 'fivestars', 'full', 0), ('all five', 'fivestars', 'five', 0), ('lost', 'fivestars', 'falls', 0)], [('third in line', 'bigbowl', 'idle', 0), ('third', 'thirdchair', 'idle', 0)]], 'kleinteile')
+def places59(): q = both58(); F = fight29; sheet_of([F('queueup', of('breadheel'), **q), F('queueup', of('thecritic'), **q)], 'orte')
+def small59(): small([('queueup', 'The Critic')], [('petalite', 'Petalite')], [], 'kleines')
+def icons59(): SKILLS.clear(); sets('59', ('queueup',), 'skills', [('queueup_bowl', 'Empty Bowl'), ('queueup_bread', 'Dipped Bread'), ('queueup_pot', 'Bottom of Pot'), ('queueup_place', 'My Place'), ('queueup_review', 'Sharp Pencil')])
+def map59(): map42('sevencourses', (2,), ('sevencourses_2',), 'act_ladle')
 
-ACTS = {'58': [look58, foes58, bosses58, dishes58, places58, small58, icons58, map58],
+def foes60(): rows42((('Sunk Buoy', 'sunkbuoy'), ('Grain', 'grain'), ('Dry Cough', 'drycough')))
+def bosses60(): boss('Salt Cellar', 'saltcellar', [('counts', 'counts', 0), ('trickles', 'trickles', 1), ('half empty', 'l_idle', 0), ('thank you', 'thanks', 0)]); boss('The Big Lump', 'thebiglump', [('they let go', 'breaks', 1), ('all of them', 'breaks', 3)]); boss('The Catch', 'thecatch', [('on himself', 'idle', 0), ('on you', 'f_idle', 0), ('floats', 'floats', 0), ('it is out', 'd_idle', 0), ('anybody there?', 'looks', 0), ('bows', 'bows', 1), ('his chair', 'tells', 0)]); bits('pinchbits', [[('none', 'saltgrains', 'n0', 0), ('one', 'saltgrains', 'idle', 0), ('three', 'saltgrains', 'n3', 0), ('five carry', 'saltgrains', 'n5', 0), ('on somebody', 'onegrain', 'idle', 0), ('with five', 'onegrain', 'shine', 0)], [('reads', 'floathopper', 'idle', 0), ('bales', 'wetboat', 'idle', 0), ('afterwards', 'wetboat', 'after', 0)], [('counted', 'tally', 'idle', 0), ('enough', 'tally', 'after', 0), ('one pinch', 'onepinch', 'idle', 0), ('open', 'opennet', 'idle', 0)]], 'kleinteile')
+def places60(): q = both58(); F = fight29; sheet_of([F('lowwater', of('sunkbuoy'), **q), F('lowwater', of('saltcellar'), **q), F('saltworks', of('grain'), **q), F('saltworks', of('thebiglump'), **q), F('catchoftheday', of('thecatch'), **q)], 'orte')
+def small60(): small([('lowwater', 'Salt Cellar'), ('saltworks', 'The Big Lump')], [('wavellite', 'Wavellite'), ('halite', 'Halite')], [], 'kleines')
+def icons60(): SKILLS.clear(); sets('60', ('lowwater', 'saltworks'), 'skills', [('lowwater_teacup', 'Bailing Teacup'), ('lowwater_boots', 'Wet Boots'), ('lowwater_fish', 'Dried Fish'), ('lowwater_ladder', 'Rising Boat'), ('lowwater_line', 'Tight Rope'), ('saltworks_grains', 'Thrown Salt'), ('saltworks_sneeze', 'Dry Sneeze'), ('saltworks_crust', 'Salt Crust'), ('saltworks_shaker', 'Good Shake'), ('saltworks_wash', 'Quick Rinse')])
+def map60(): map42('sevencourses', (3,), ('sevencourses_3',), 'act_pinch')
+
+def foes61(): rows42((('Small Cube', 'smallcube'), ('Cold Spoon', 'coldspoon')))
+def bosses61(): boss('Brain Freeze', 'brainfreeze', [('waits', 'waits', 0), ('opens the door', 'opens', 0), ('practises', 'practises', 0), ('smaller', 'w1_idle', 0), ('nearly gone', 'w2_idle', 0), ('small bites', 'w2_waves', 0)]); bits('lemonbits', [[('calm spot', 'calmring', 'idle', 0), ('cold fingers', 'calmring', 'cold', 0), ('full', 'lemoncup', 'idle', 0), ('empty', 'lemoncup', 'empty', 0), ('a spoon', 'lemonspoon', 'idle', 0)], [('his own bowl', 'lemonhopper', 'idle', 0), ('handle inside', 'insidedoor', 'idle', 0), ('not a sound', 'insidedoor', 'open', 0)]], 'kleinteile')
+def places61(): q = both58(); F = fight29; sheet_of([F('icebox', of('smallcube'), **q), F('icebox', of('coldspoon'), **q), F('icebox', of('brainfreeze'), **q)], 'orte')
+def small61(): small([('icebox', 'Brain Freeze')], [('cryolite', 'Cryolite')], [], 'kleines')
+def icons61(): SKILLS.clear(); sets('61', ('icebox',), 'skills', [('icebox_cube', 'Cube Down the Neck'), ('icebox_spoonful', 'One Spoonful'), ('icebox_lemon', 'Bitten Lemon'), ('icebox_door', 'Frosty Door'), ('icebox_shiver', 'Cold Shiver')])
+def map61(): map42('sevencourses', (4,), ('sevencourses_4',), 'act_lemon')
+
+
+ACTS = {'61': [foes61, bosses61, places61, small61, icons61, map61],
+        '60': [foes60, bosses60, places60, small60, icons60, map60],
+        '59': [foes59, bosses59, places59, small59, icons59, map59],
+        '58': [look58, foes58, bosses58, dishes58, places58, small58, icons58, map58],
         '57': [foes57, bosses57, places57, small57, icons57, map57],
         '56': [foes56, bosses56, places56, small56, icons56, map56],
         '55': [foes55, bosses55, places55, small55, icons55, map55],
