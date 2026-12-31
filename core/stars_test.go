@@ -59,7 +59,7 @@ func TestFiveStarsHitHarderOnce(t *testing.T) {
 	r, s, c := starRing(t)
 	costly := r.Hero.chain("basic_heavy")
 	earn(r, s, 5)
-	if c.Notes != Pause(noteLies) || r.Hero.edge(foeForce, heroForce) != starsMost*starMore+noteTaken {
+	if c.Notes != Pause(NoteLies) || r.Hero.edge(foeForce, heroForce) != StarsMost*starMore+noteTaken {
 		t.Errorf("the notebook lies for %v", c.Notes)
 	}
 	if r.Hero.Deeds.Counts[starsKey] != 1 {
@@ -83,7 +83,7 @@ func TestTheNotebookLiesForAWhile(t *testing.T) {
 	if letPass(r, frame); c.Notes == 0 {
 		t.Fatal("it is up at once")
 	}
-	if letPass(r, noteLies); c.Notes != 0 {
+	if letPass(r, NoteLies); c.Notes != 0 {
 		t.Error("he never finds it")
 	}
 }
@@ -91,7 +91,7 @@ func TestTheNotebookLiesForAWhile(t *testing.T) {
 func TestAReviewTakesAStar(t *testing.T) {
 	r, s, c := starRing(t)
 	earn(r, s, 3)
-	if letPass(r, criticEvery-2*frame); s.N != 3 {
+	if letPass(r, CriticEvery-2*frame); s.N != 3 {
 		t.Fatalf("%d stars before the review", s.N)
 	}
 	if letPass(r, 3*frame); s.N != 2 {
@@ -107,7 +107,7 @@ func TestAReviewTakesAStar(t *testing.T) {
 func TestTheFifthStarCountsBeforeTheReview(t *testing.T) {
 	r, s, c := starRing(t)
 	earn(r, s, 4)
-	c.Review = criticEvery - frame
+	c.Review = CriticEvery - frame
 	r.Hero.Energy = MaxEnergy
 	next := r.Hero.chain("basic_heavy")
 	if s.last == next {
@@ -148,5 +148,29 @@ func TestOneSkillKeepsOneStarAndWins(t *testing.T) {
 	}
 	if r.Enemy.Alive() {
 		t.Error("he cannot be beaten")
+	}
+}
+
+// Pictures of a place are found by its name, so two areas must not share one.
+func TestPlacesHaveTheirOwnNames(t *testing.T) {
+	ids := map[string]string{}
+	for _, a := range Places() {
+		if id, ok := ids[a.Place]; ok && id != a.ID {
+			t.Errorf("%s and %s are both called %s", id, a.ID, a.Place)
+		}
+		ids[a.Place] = a.ID
+	}
+}
+
+func TestALostStarIsToldOnce(t *testing.T) {
+	r, s, _ := starRing(t)
+	var told []string
+	r.Enemy.tells = func(key, _ string) bool { told = append(told, key); return true }
+	earn(r, s, 3)
+	told = nil
+	r.Hero.Energy = MaxEnergy
+	press(r, s.last, false)
+	if s.N != 2 || len(told) != 1 || told[0] != starsLost {
+		t.Errorf("%d stars, told %v", s.N, told)
 	}
 }
