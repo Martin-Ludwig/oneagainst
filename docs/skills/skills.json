@@ -9710,7 +9710,7 @@
      "id": "sunk_buoy",
      "name": "Sunk Buoy",
      "hp": 120,
-     "power": 11,
+     "power": 10,
      "pauseMs": 650,
      "skills": [
       "basic_blade",
@@ -9728,7 +9728,7 @@
    "boss": {
     "id": "salt_cellar",
     "name": "Salt Cellar",
-    "hp": 420,
+    "hp": 500,
     "power": 17,
     "pauseMs": 450,
     "skills": [
@@ -9769,7 +9769,7 @@
      "id": "grain",
      "name": "Grain",
      "hp": 105,
-     "power": 11,
+     "power": 10,
      "pauseMs": 450,
      "skills": [
       "basic_jab",
@@ -9782,7 +9782,7 @@
      "id": "dry_cough",
      "name": "Dry Cough",
      "hp": 120,
-     "power": 11,
+     "power": 10,
      "pauseMs": 600,
      "skills": [
       "basic_jab",
@@ -9800,7 +9800,7 @@
     "id": "the_big_lump",
     "name": "The Big Lump",
     "hp": 440,
-    "power": 17,
+    "power": 14,
     "pauseMs": 500,
     "skills": [
      "basic_blade",

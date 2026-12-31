@@ -70,9 +70,9 @@ var thecatchSkills = []*Skill{
 // Those who were here before as well, each as strong as it fits the place.
 var (
 	lowLifebuoy = kindOf("fullharbour", "lifebuoy").strong(11)
-	lowBucket   = kindOf("frontseats", "bucket").strong(11)
+	lowBucket   = kindOf("frontseats", "bucket").strong(10)
 	lowPenguin  = kindOf("frost", "penguin").strong(11)
-	saltMill    = kindOf("noses", "pepper_mill").strong(11)
+	saltMill    = kindOf("noses", "pepper_mill").strong(10)
 )
 
 var pinchAreas = []Area{
@@ -101,8 +101,8 @@ var pinchAreas = []Area{
 			"The Big Lump: We would be small again. No, we are staying one lump.",
 		}, Challenges: []Challenge{
 			{bossKey, beatBoss("The Big Lump")},
-			{"rinse", counted(rinsedKey, 10, "Rinse off 10 full loads of salt")},
-			{"drifted", onlyRoad("Always take the dusty side")},
+			{"rinse", counted(rinsedKey, 8, "Rinse off 8 full loads of salt")},
+			{"drifted", onlyRoad("Always take the clean side")},
 			{"perfects", perfectsInARow(5)},
 			{"noheal", hard(winWithHeals(3))},
 		}},
@@ -111,7 +111,7 @@ var pinchAreas = []Area{
 var pinchFinale = Area{
 	Set: &Set{
 		ID: "catchoftheday", Name: "Catch of the Day", Place: "The Nets", Color: "#5888A8", Spark: "#FFFFFF",
-		Boss: EnemyKind{ID: "the_catch", Name: "The Catch", HP: 390, Power: 18, Pause: 450 * time.Millisecond},
+		Boss: EnemyKind{ID: "the_catch", Name: "The Catch", HP: 390, Power: 12, Pause: 450 * time.Millisecond},
 	},
 	After: "saltworks", Stages: 1, Gold: 42, Duel: true, Won: TextVictory, Trick: newSalt, Also: []func() Trick{newKnot},
 	Words: []string{
@@ -125,7 +125,7 @@ var pinchFinale = Area{
 		{bossKey, beatBoss("The Catch")},
 		{"noheal", winWithHeals(1)},
 		{"perfects", perfectsInARow(4)},
-		{"time", hard(winWithin(40 * time.Second))},
+		{"time", hard(winWithin(27 * time.Second))},
 	},
 }
 

@@ -1,6 +1,7 @@
 package core
 
 import (
+	"strings"
 	"testing"
 	"time"
 )
@@ -194,5 +195,16 @@ func TestTheCatchFloatsAndGoesDark(t *testing.T) {
 	}
 	if letPass(r, lampEach*2); c.Flickers || s.Foe != saltMost {
 		t.Error("it does not stay dark and afloat")
+	}
+}
+
+// The challenge has to name the road on the right, where the stronger foe waits.
+func TestTheRoadOfTheSaltChallenge(t *testing.T) {
+	for _, a := range pinchAreas {
+		for _, c := range a.Challenges {
+			if hard := strings.ToLower(a.Forks.Names[1]); c.Key == "drifted" && !strings.Contains(strings.ToLower(c.Goal.Text), hard) {
+				t.Errorf("%s: %q, but the harder road is %q", a.ID, c.Goal.Text, hard)
+			}
+		}
 	}
 }
