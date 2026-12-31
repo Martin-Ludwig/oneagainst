@@ -111,17 +111,21 @@ func openNet() {
 const (
 	floatX, floatY = 320, 250
 	netX, netY     = 320, 180
-	grainsY        = 124 // the row of grains, above each side
+	grainsY        = 325 // the row of grains, on the outer side of the HP
+	grainsAside    = 72
+	shakeY         = 22 // over the name of what the Salt Cellar loads
 )
 
-// grainSpots are where the grains stick, from the middle of a fighter, clear of the faces.
-var grainSpots = [...]rl.Vector2{{X: -28, Y: 268}, {X: 24, Y: 282}, {X: -6, Y: 298}, {X: 32, Y: 254}, {X: -34, Y: 304}}
+// grainSpots are where the grains stick, from the middle of a fighter, clear of the faces and
+// of the flowers that show the HP.
+var grainSpots = [...]rl.Vector2{{X: -30, Y: 262}, {X: 30, Y: 274}, {X: -4, Y: 246}, {X: 40, Y: 246}, {X: 2, Y: 286}}
 
 // pinchSeen is what the last pictures showed.
 var pinchSeen struct{ view *scene } // for what is drawn behind the fighters and for the sky
 
-// salt draws the grains on a fighter and counts them in a row below.
-func (h *hud) salt(n int, x float32) {
+// salt draws the grains on a fighter, wherever a move takes it, and counts them in a row next
+// to its HP.
+func (h *hud) salt(n int, a *actor, x float32) {
 	if n == 0 {
 		return
 	}
@@ -133,7 +137,7 @@ func (h *hud) salt(n int, x float32) {
 		row = "n" + strconv.Itoa(n)
 	}
 	for _, p := range grainSpots[:n] {
-		trifle("onegrain", stuck, x+p.X, p.Y, 1, rl.White)
+		trifle("onegrain", stuck, a.home+a.x-a.knock*a.dir+p.X, p.Y, 2, rl.White)
 	}
 	trifle("saltgrains", row, x, grainsY, 1, rl.White)
 }
@@ -156,8 +160,12 @@ func pinchRules() {
 		}, draw: func(h *hud, view *scene) {
 			pinchSeen.view = view
 			if !h.greeting {
-				h.salt(s.Heroes, heroX)
-				h.salt(s.Foe, foeX)
+				if r.Hero.Alive() {
+					h.salt(s.Heroes, &view.hero, heroX-grainsAside)
+				}
+				if r.Enemy.Alive() {
+					h.salt(s.Foe, &view.foe, foeX+h.push+grainsAside)
+				}
 			}
 		}}
 		if v := pinchSeen.view; v != nil && v.freed {
@@ -185,7 +193,7 @@ func pinchRules() {
 		d.draw = func(h *hud, view *scene) {
 			pinchSeen.view = view
 			if !h.greeting && c.Waits > 0 { // until the first skill is forgotten
-				h.timeLeft(foeX, 56, float32(c.Waits)/float32(core.ShakeIn), amber)
+				h.timeLeft(foeX, shakeY, float32(c.Waits)/float32(core.ShakeIn), amber)
 			}
 		}
 		switch {
@@ -223,10 +231,10 @@ func pinchRules() {
 			}
 		}
 		switch {
+		case c.Flickers: // also while he floats: the light is about to change sides
+			d.pose = "flickers"
 		case c.Floats:
 			d.pose = prefix + "floats"
-		case c.Flickers:
-			d.pose = "flickers"
 		case c.Out && r.Enemy.Bar.Move == nil:
 			d.pose = "looks"
 		}
