@@ -4,7 +4,7 @@ Everything here is lit from both sides: the desert glows on the left, the ice sh
 right. The bell, the snoring and the fair have lost their sound, which is an empty bubble."""
 from functools import lru_cache
 import numpy as np
-import dusk, hero, hopper, map as chart, nightmayor, scene_dusk, ship
+import dusk, hero, hopper, map as chart, nightmayor, partner, scene_dusk, ship
 import map_dusk  # noqa: F401  its materials
 from clock import drum
 from galley import kitchen
@@ -156,6 +156,11 @@ def harbour():
 def bell_():
     """It swings with all its weight, and there is only an empty bubble."""
     s = soften(quay(sky(), 330, 236), 3); img, ox, oy = bell(17); c = Canvas(170, 30, 85, 8, yaw=6, pitch=6); c.hull((0, 8, 0), slab(80, 5, 7), 'plum'); stand(s, done(c), 320, 30, 4, tint=COOL); s.sprite(img, ox, oy, 344, 24, 4); bubble(s, 520, 130, 2, -1); big(s, master(True), 96, 420, 4, True); dark(s, 348, 394, .12); return s
+
+
+def sneeze():
+    """He has just sneezed, and nothing was to be heard. The lady who asked for it already has the jar in her hand."""
+    s = soften(quay(sky(), 300, 236), 3); big(s, madame(), 524, 400, 2); stand(s, jar(1.), 446, 304, 2); big(s, (partner.draw(partner.frames()['rest'][1])[0], partner.OX, partner.H - partner.OY), 62, 384, 4); big(s, tau(hero.frames()['rest'][1], hero.draw), 262, 392, 4); bubble(s, 348, 96, 1.6, -1); dark(s, 348, 394, .12); return s
 
 
 def hush():
@@ -452,4 +457,4 @@ def parked():
     dark(s, 350, 396, .12); return s
 
 
-ALL = ('evening', 'breakfast', 'harbour', 'bell', 'coat', 'tucked', 'wheel', 'daybreak', 'steps', 'encore', 'costume', 'jars', 'asleep', 'moth', 'snore', 'receipt', 'notes', 'hull', 'second', 'mayor', 'six', 'aria', 'parked')
+ALL = ('evening', 'breakfast', 'harbour', 'bell', 'sneeze', 'coat', 'tucked', 'wheel', 'daybreak', 'steps', 'encore', 'costume', 'jars', 'asleep', 'moth', 'snore', 'receipt', 'notes', 'hull', 'second', 'mayor', 'six', 'aria', 'parked')

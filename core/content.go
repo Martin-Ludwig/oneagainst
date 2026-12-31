@@ -1578,7 +1578,7 @@ var visits = []Scene{
 		"Ship: Somebody would have to rent me the parking space.",
 		"Night Mayor: Oh good, then even I might sleep.",
 	}}}},
-	{Key: "tucked", Parts: 7, Slides: []Slide{
+	{Key: "tucked", Parts: 7, Tells: twoLists.Key, Slides: slices.Concat([]Slide{
 		{Key: "tucked", Lines: []string{
 			"Late in the evening, a lady in slippers finds the Mayor asleep on his own doorstep.",
 			"She tucks him in, up to the chin.",
@@ -1595,7 +1595,7 @@ var visits = []Scene{
 			"Tau: Is that bad?",
 			"Riva: I didn't say that. Pass me the blue thread.",
 		}},
-	}},
+	}, twoLists.Slides)},
 	{Key: "steps", Parts: 8, Slides: []Slide{
 		{Key: "daybreak", Lines: []string{
 			"Ringmaster: This dagger has no reflection! I looked for it everywhere, even behind the mirror!",
@@ -1612,10 +1612,10 @@ var visits = []Scene{
 		}},
 		{Key: "wheel", Lines: []string{"Tau: Did the ship know?", "Riva: Its voice is at the opera, let's ask it."}},
 		{Key: "steps", Lines: []string{
-			"Madame Hush: Such loud steps, dear, may I have them?",
+			"Madame Hush: Such loud steps, dear. May I have those as well?",
 			"Tau: My steps? Of course, I...",
-			"Riva: Tau.",
-			"Riva: So she's the one who takes the sounds.",
+			"Riva: No, you may not. And we want his sneeze back.",
+			"Madame Hush: I am sorry, dear, it is on the top shelf. I do not dare to open it.",
 		}},
 	}},
 	{Key: "bunks", Parts: 9, Slides: []Slide{
@@ -1646,7 +1646,7 @@ var visits = []Scene{
 		}},
 		{Key: "bench", Lines: []string{
 			"Riva: Did you ever read what you won in your cases?",
-			"Tau: There's a list. For Low Tide it said: water, assorted.",
+			"Tau: They give me a slip of paper each time. For Low Tide it said: water, assorted.",
 			"Riva: Assorted.",
 			"Tau: I thought it was bottles.",
 		}},
@@ -1702,6 +1702,9 @@ var visits = []Scene{
 	}, promise.Slides)},
 }
 
+// saidYesKey is how it is saved what Tau has said yes to.
+const saidYesKey = "said_yes"
+
 // chairs is the key of the scene after the last boss of Low Tide.
 const chairs = "chairs"
 
@@ -1718,6 +1721,23 @@ var (
 			"Riva: There is a hole in the wall.",
 			"Tau: You watched me do it with the door?",
 			"Riva: Every morning. I did it on my side, against a pipe.",
+		}},
+	}}
+	// twoLists says who the two are, in their own handwriting. The lists stay on the wall of
+	// the galley, and what is said about them later is in evenings and chatter.go.
+	twoLists = Scene{Key: "lists", Slides: []Slide{
+		{Key: "curtains", Lines: []string{"Riva: What else did you say yes to today?"}, Choices: []string{"A piano", "A goat", "A wedding cake"}, Asks: saidYesKey},
+		{Key: "lists", Lines: []string{
+			"Riva: That's it. I'm making a list of everything you say yes to, and it goes on the wall.",
+			"Riva: And from now on you count to three before you answer.",
+			"Tau: Yes.",
+			"Riva: That wasn't three.",
+		}},
+		{Key: "lists", Lines: []string{
+			"Tau: Then I'm making one as well. It's called: Things Riva fixed that weren't broken.",
+			"Riva: Name one.",
+			"Tau: The tap, the stairs, and my left sock.",
+			"Riva: That sock was about to fall apart.",
 		}},
 	}}
 	whomToShow = Scene{Key: "whom", Slides: []Slide{
@@ -1749,9 +1769,9 @@ var (
 	// In the quarrel both are right, so it does not end on the same evening.
 	quarrel = Scene{Key: "quarrel", Slides: []Slide{
 		{Key: "quarrel", Lines: []string{
-			"Tau: The list said water, and it meant their whole sea.",
+			"Tau: That slip of paper said water, and it meant their whole sea. You knew.",
 			"Riva: Yes.",
-			"Tau: You knew what I won here, all this time.",
+			"Tau: You write down every blanket I say yes to, and you never said a word about a sea.",
 			"Riva: You were so proud of that day.",
 			"Tau: I would have liked to know it.",
 			"Riva: And I would have liked not to be the one who tells you.",
@@ -1762,6 +1782,7 @@ var (
 			"Tau: Next time tell me. Even if it's bad, even at breakfast.",
 			"Riva: I promise. Even before the soup.",
 			"Tau: You can wait until after the soup.",
+			"Riva: I'll put it on the wall, next to the lists. Then I can't say that I forgot.",
 		}},
 	}}
 )
@@ -1771,6 +1792,7 @@ var additions = []addition{
 	{Scene: firstFist, In: ending.Key, Lead: "This was after your first trip."},
 	{Scene: afterRoof, In: ending.Key, Lead: "This was on the roof, after everybody had left.", Last: true},
 	{Scene: firstShake, In: partners.Key, Lead: "This was before your first trip with Riva."},
+	{Scene: twoLists, In: "tucked", Lead: "This was the evening on which you sewed forty blankets."},
 	{Scene: whomToShow, In: sixOpening.Key, Lead: "Ship: My projector can show any person you miss."},
 	{Scene: nextDoor, In: twoBowls.Key, Lead: "This was the room that Riva had rented."},
 	{Scene: afterDusk, In: twoBowls.Key, Lead: "This was far away, when Madame Hush fell asleep.", Last: true},
@@ -1880,6 +1902,14 @@ var evenings = append([]lineOfDay{
 		"Tau: What do you mean, all? There's only you and me.",
 		"Ship: I like to have a little room to spare.",
 	}, When: (*Profile).alone},
+	{Key: "act2_harbour", World: "dusk", Lines: []string{
+		"Tau: I said yes to the whole harbour today.",
+		"Riva: How many is that?",
+		"Tau: Fourteen people and a crab. The crab wants something carried, but I couldn't make out what.",
+		"Riva: Then tomorrow will be a long day.",
+		"Tau: You don't have to come along.",
+		"Riva: I've already packed the sandwiches.",
+	}},
 	{Key: "act2_clock", World: "dusk", Lines: []string{
 		"Ship: My clock says that it is night now.",
 		"Tau: The window says that it is still seven.",
@@ -1929,19 +1959,74 @@ var evenings = append([]lineOfDay{
 		"Riva: The middle one. It's got a bit of a tune.",
 	}},
 	{Key: "act2_tap", World: "dusk", Lines: []string{"Tau: The tap wasn't broken.", "Riva: Now it's even less broken."}},
-	{Key: "act2_harbour", World: "dusk", Lines: []string{
-		"Tau: I said yes to the whole harbour today.",
-		"Riva: How many is that?",
-		"Tau: Fourteen people and a crab. The crab wants something carried, but I couldn't make out what.",
-		"Riva: Then tomorrow will be a long day.",
-		"Tau: You don't have to come along.",
-		"Riva: I've already packed the sandwiches.",
-	}},
 	{Key: "act2_sewing", World: "dusk", Lines: []string{"Tau: Who taught you to sew?", "Riva: You did, you kept tearing my coats."}},
+	{Key: "act3_spoons", World: "low", Lines: []string{
+		"Tau: You've sorted the spoons by size.",
+		"Riva: Yes.",
+		"Tau: You only do that when something's wrong.",
+		"Riva: Nothing's wrong. Pass me the forks.",
+	}, When: func(p *Profile) bool { return p.saw(twoLists) && !p.saw(quarrel) }},
+	{Key: "act3_piano", World: "low", Lines: []string{
+		"Riva: There's a piano on our stairs.",
+		"Tau: It's only until Friday.",
+		"Riva: Which Friday?",
+		"Tau: I'd already said yes before they got to that part.",
+	}, When: saidYes("a piano")},
+	{Key: "act3_goat", World: "low", Lines: []string{
+		"Riva: There's a goat in our hall, and she's eating the door.",
+		"Tau: I promised to walk her. She looked so bored.",
+		"Riva: I've fixed that door twice now.",
+		"Tau: Then she likes the way you do it.",
+	}, When: saidYes("a goat")},
+	{Key: "act3_cake", World: "low", Lines: []string{
+		"Riva: Why is there a wedding cake in my bunk?",
+		"Tau: I'm looking after it. The wedding's in June.",
+		"Riva: It was leaning, so I've put a beam in it.",
+		"Tau: In the cake?",
+		"Riva: It isn't leaning any more.",
+	}, When: saidYes("a wedding cake")},
 	{Key: "act3_receipt", World: "low", Lines: []string{
-		"Riva: The Admiral gave me a receipt for our soup.",
-		"Tau: Is it at least a tidy one?",
-		"Riva: \"Soup, one, brown, confiscated.\" Signed by a gull.",
+		"Riva: The Admiral really gave me a receipt for our soup.",
+		"Riva: \"Soup, one, brown, confiscated.\" It's signed by a gull.",
+		"Tau: That's very tidy of him.",
+		"Riva: I'm keeping it. One day I want that soup back.",
+	}},
+	{Key: "act3_three", World: "low", Lines: []string{
+		"Tau: Somebody asked me for our ladder today. I counted to three first, like you said.",
+		"Riva: Good. And then?",
+		"Tau: Then I said yes.",
+	}, When: told(twoLists.Key), Picture: "lists"},
+	{Key: "act3_rocking", World: "low", Lines: []string{
+		"Tau: There's something new on your list. \"The Keeper's rocking chair.\"",
+		"Riva: It wobbled.",
+		"Tau: Riva, it's a rocking chair.",
+		"Riva: It doesn't wobble any more.",
+	}, When: told(twoLists.Key), Picture: "lists"},
+	{Key: "act3_biscuit", World: "low", Lines: []string{
+		"Riva: That's our last biscuit, and there's a gull looking at it. Don't you dare, Tau.",
+	}, Button: textGoodNight, Other: "Feed the gull", Reply: []string{
+		"Tau: She asked so nicely.",
+		"Riva: She screamed at you.",
+	}},
+	{Key: "act3_word", World: "low", Lines: []string{
+		"Riva: Let's practise. Repeat after me: no.",
+		"Tau: Of course.",
+		"Riva: Tau.",
+		"Tau: Sorry. What was the word again?",
+	}},
+	{Key: "act3_screwdriver", World: "low", Lines: []string{
+		"Tau: You promised not to fix anything for one evening.",
+		"Riva: I'm not fixing anything, I'm only holding a screwdriver.",
+	}, Button: textGoodNight, Other: "Take it away", Reply: []string{
+		"Riva: Fine, take it.",
+		"Riva: There's another one in my arm.",
+	}},
+	{Key: "act3_sorry", World: "low", Lines: []string{
+		"Riva: You said sorry to a door today.",
+		"Tau: I'd walked right into it.",
+		"Riva: And then you asked it whether it was hurt.",
+		"Tau: It had a dent.",
+		"Riva: I know. I've already fixed it.",
 	}},
 	{Key: "act3_middle", World: "low", Lines: []string{"Tau: The pot is exactly in the middle now.", "Riva: I measured it twice."}, When: told(promise.Key), Picture: "promise"},
 	{Key: "lawn", World: "low", Lines: []string{
@@ -1955,7 +2040,6 @@ var evenings = append([]lineOfDay{
 		"Tau: What was his about?",
 		"Ship: I asked him tonight. He has no idea either.",
 	}, When: since("storm")},
-	{Key: "act3_bow", World: "low", Lines: []string{"Tau: I always bow before a fight.", "Riva: That was always my favourite bit."}},
 	{Key: "act3_tree", World: "low", Lines: []string{
 		"Tau: It followed me home.",
 		"Riva: Trees don't follow people, Tau.",
@@ -1963,7 +2047,6 @@ var evenings = append([]lineOfDay{
 		"Riva: Where is it now?",
 		"Tau: Don't turn round, it's shy.",
 	}, When: since("forest")},
-	{Key: "act3_float", World: "low", Lines: []string{"Tau: My soup is floating above the bowl.", "Riva: Then hold the bowl higher."}},
 	{Key: "fish", World: "low", Lines: []string{
 		"Riva: The Keeper lent us a blanket, it smells of fish.",
 		"Tau: I like it.",
@@ -1974,7 +2057,6 @@ var evenings = append([]lineOfDay{
 		"Tau: Was it broken?",
 		"Riva: One rung gave me a funny look.",
 	}},
-	{Key: "act3_hat", World: "low", Lines: []string{"Tau: How long do I have to keep this on?", "Riva: As long as we're on Low Tide. It's polite."}, When: until("storm")},
 	{Key: "act3_jersey", World: "low", Lines: []string{
 		"Riva: Your jersey crackles when you laugh.",
 		"Tau: Then we save on candles. Tell me something funny, I want to read.",
@@ -1990,7 +2072,6 @@ var evenings = append([]lineOfDay{
 		"Tau: Today it brought back two. They're both left ones, and one's bigger. I think it's trying to be nice.",
 	}},
 	{Key: "act3_eggs", World: "low", Lines: []string{"Ship: I am so warm that the stairs fry eggs.", "Riva: Two for me, please."}, When: until("frost")},
-	{Key: "act3_pebbles", World: "low", Lines: []string{"Riva: There are pebbles in my shoe.", "Tau: I sorted them by size."}},
 	{Key: "quarrel_soup", Lines: []string{"Riva: The soup is over there.", "Tau: Thank you, I can see it."}, Averse: true},
 	{Key: "quarrel_cup", Lines: []string{"Riva: I put your blanket on your side.", "Tau: I put your cup on yours."}, Averse: true},
 	{Key: "quarrel_door", Lines: []string{"Tau: Did you oil the door?", "Riva: It was very loud while nobody talked."}, Averse: true},
@@ -2124,6 +2205,32 @@ var halfABlanket = Slide{Key: "doze"}
 
 // lightLeftOn are the evenings after she has left.
 var lightLeftOn = Slide{Key: "homely", Lines: []string{"Ship: I left the light on for both of you."}}
+
+// saidYes fits if that is what Tau has promised in twoLists.
+func saidYes(to string) func(*Profile) bool {
+	return func(p *Profile) bool { return p.saw(twoLists) && p.Answered(saidYesKey) == to }
+}
+
+// chatsAlone and chatsTogether are said during a trip, see chatter.go. Each is read in two
+// seconds, so it is short.
+var (
+	chatsAlone = []chatter{
+		{"Tau: I'm so sorry. Did that hurt?", "Ship: You are winning, Tau. You may stop asking."},
+		{"Tau: Thank you, that was a lovely fight.", "Ship: Nobody ever thanks you back."},
+		{"Tau: Good morning. May I come through?", "Ship: I think that is a no."},
+		{"Tau: I've promised the last one a visit.", "Ship: That makes eleven visits this week."},
+	}
+	chatsTogether = []chatter{
+		{"Tau: I told them they could visit us.", "Riva: Count to three, Tau."},
+		{"Riva: Their buckle was loose, so I fixed it.", "Tau: During the fight?"},
+		{"Tau: I'm so sorry. Did that hurt?", "Riva: Stop saying sorry to them."},
+		{"Riva: Your pistol rattled. I've fixed it.", "Tau: When did you do that?"},
+		{"Tau: They asked me to hold their hat.", "Riva: Give it back, Tau."},
+		{"Riva: Something over there squeaks.", "Tau: Later, Riva. Please."},
+		{"Tau: They were actually very nice.", "Riva: They bit you."},
+		{"Riva: Did you just thank them?", "Tau: It was a very good punch."},
+	}
+)
 
 // settled is when any of the usual evenings fits: she is on board, and nothing is on her mind.
 func (p *Profile) settled() bool { return p.Duo() && (!p.has("sandwich") || p.Returned()) }
@@ -2361,8 +2468,9 @@ var (
 	}}
 	twoBowls = Scene{Key: "bowls", Tells: nextDoor.Key, Slides: slices.Concat([]Slide{
 		{Key: "snore", Lines: []string{
-			"Riva: She's asleep, and all the sounds are out of the jars.",
-			"Harbour Master: Listen to that, she snores louder than my bell. And I've got my bell back, so I can compare.",
+			"Riva: She's asleep, and all the jars are open. What was that bang?",
+			"Tau: That was my sneeze. It's back.",
+			"Harbour Master: Bless you. And listen to her, she snores louder than my bell.",
 		}},
 		{Key: "snore", Lines: []string{
 			"Tau: Nobody's going to ask for quiet again.",
@@ -2428,8 +2536,10 @@ var lowArrival = Scene{Key: "low", Slides: []Slide{
 	}},
 	{Key: "soup", Lines: []string{
 		"Keeper: Keep an eye on your soup. The Admiral takes anything that's wet.",
-		"Tau: Even soup?",
 		"Admiral Puddle: Crew, secure that soup.",
+		"Tau: Careful, it's hot. Shall I carry it for you?",
+		"Riva: Tau, he's stealing it.",
+		"Admiral Puddle: I am confiscating it. You will get a receipt.",
 	}},
 }}
 
@@ -2455,6 +2565,14 @@ var (
 		}},
 	}}
 	bathEnding = Scene{Key: "basin", Slides: []Slide{
+		{Key: "tub", Lines: []string{
+			"Everybody in the crowd holds up a slip of paper.",
+			"Riva: Those are all receipts. \"Puddle, one, muddy.\" He wrote one for every drop he took.",
+			"Admiral Puddle: Of course. Whoever has a receipt may ask for it back.",
+			"Keeper: And you never told us that?",
+			"Admiral Puddle: Nobody ever asked. You all just shouted.",
+			"Tau: May we have the sea back, please? You can keep the soup.",
+		}},
 		{Key: "plug", Lines: []string{
 			"Admiral Puddle: Crew, it is smaller every time I look.",
 			"Tau: Then don't guard it alone.",
@@ -2612,6 +2730,13 @@ var duskArrival = Scene{Key: "dusk", Slides: []Slide{
 		"Harbour Master: First it was the seagulls. Then the stairs stopped creaking.",
 		"Tau: A thief who steals sounds?",
 		"Harbour Master: Yes. All my sounds have checked out, and nobody's paid the bill.",
+	}},
+	{Key: "sneeze", Lines: []string{
+		"Madame Hush: Bless you, dear. That was a lovely big sneeze. May I have it, please?",
+		"Tau: My sneeze? Of course, help yourself.",
+		"She closes the lid of a jar, and Tau's next sneeze makes no sound at all.",
+		"Riva: Tau, that was the thief.",
+		"Tau: But she said please.",
 	}},
 }}
 

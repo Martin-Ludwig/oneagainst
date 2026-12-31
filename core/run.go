@@ -227,6 +227,7 @@ func (r *Run) nextStage() {
 	r.passOn(&last)
 	r.Intro, r.Moment = introShown, Moment{}
 	r.speak()
+	r.chat()
 }
 
 // meet leaves a new enemy only what is known here.
