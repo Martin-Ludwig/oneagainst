@@ -38,13 +38,11 @@ func tasteMark(t core.Taste) string {
 
 // taste draws the sign of a taste around x, y.
 func (h *hud) taste(t core.Taste, x, y, z float32) {
-	look := tasteLooks[t]
-	if m := marks[look.mark]; m.w > 0 {
-		h.mark(look.mark, x, y+m.h*z/2, z, solid, rl.White)
-		return
+	anim := string(t)
+	if t == core.Sweet {
+		anim = "idle"
 	}
-	rl.DrawCircleV(rl.Vector2{X: x, Y: y}, 6*z, ink)
-	rl.DrawCircleV(rl.Vector2{X: x, Y: y}, 5*z, look.c)
+	trifle("taste", anim, x, y, z, rl.White)
 }
 
 // dish draws a dish with its middle at x, y, or the empty plate for nil.
@@ -123,7 +121,7 @@ func (h *hud) dishes(g *core.Game, m *core.Dishes, view *scene) {
 	b := m.Buttons[len(m.Dishes)]
 	if p.Cooks(m.Focus) {
 		h.taste(m.Focus.Taste, 32, 322, 2)
-		h.text(m.Focus.Name, 54, 304, 4, 0, ivory)
+		h.text(m.Focus.Name, 64, 304, 4, 0, ivory)
 		h.paragraph(p.Describe(m.Focus), 16, 356, 2, 0, dishWidth, rl.White)
 	} else {
 		h.text(b.Why, 16, 304, 3, 0, locked)

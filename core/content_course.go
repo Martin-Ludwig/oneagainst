@@ -34,8 +34,8 @@ const (
 	flameSeen = "flame_seen"
 
 	textHotter            = "Riva: The hotter it gets, the harder we hit. But don't be the one who makes it boil over."
-	textHeTurnedItUp      = "Tau: He turned it up himself. I only watched."
-	textOneTooMany        = "Riva: That was one too many. Next time let him do that."
+	textHeTurnedItUp      = "Tau: That wasn't me. I only watched."
+	textOneTooMany        = "Riva: That was one too many. Next time we'd better stop a step earlier."
 	textLookAwayPlease    = "Old Onion: Look away, please. I have four more."
 	textThatOneWasPrivate = "Old Onion: That one was private."
 	textTurningIntoABoard = "The Crust: It's too cold in here. I'm turning into a board."
@@ -103,7 +103,7 @@ var courseLarderOpening = Scene{Key: "on_cushions", Slides: []Slide{
 }}
 
 var courseAreas = []Area{
-	{Set: setByID("tasteless"), Also: []func() Trick{newKnot}, Opening: courseTastelessOpening,
+	{Set: setByID("tasteless"), Trick: newFlame, Also: []func() Trick{newKnot}, Opening: courseTastelessOpening,
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Past the Soup Stalls", "The Long Way"}, Line: "Trader: The short way's got soup stalls. That's a warning."},
 		Supplies: 9, Stages: 10, Gold: 88, Guests: []EnemyKind{marketGnome}, Words: []string{
 			"Old Onion: Make way, please. I am the best onion in the world, and I have been chosen.",
@@ -113,12 +113,12 @@ var courseAreas = []Area{
 			"Old Onion: Good. Tonight I am going to be served on silver, and nobody is taking me back to that sack.",
 		}, Challenges: []Challenge{
 			{bossKey, beatNamed("Old Onion")},
-			{"boil", counted(boilKey, 5, "Let 5 foes boil over")},
+			{"boil", counted(boilKey, 2, "Let 2 foes boil over")},
 			{"drifted", onlyRoad("Always take the way past the soup stalls")},
 			{"perfects", perfectsInARow(5)},
 			{"noheal", hard(winWithHeals(3))},
 		}},
-	{Set: setByID("larder"), Also: []func() Trick{newKnot}, Opening: courseLarderOpening, After: "tasteless",
+	{Set: setByID("larder"), Trick: newFlame, Also: []func() Trick{newKnot}, Opening: courseLarderOpening, After: "tasteless",
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Past the Cushions", "Along the High Shelf"}, Line: "Prize Pea: Left is cushions. Right is a shelf with a view."},
 		Supplies: 9, Stages: 10, Gold: 89, Guests: []EnemyKind{larderLabel, larderRing}, Words: []string{
 			"The Crust: Don't touch me. I'm crisp for exactly one minute, and it's coming up.",
@@ -141,7 +141,7 @@ var courseFinale = Area{
 		ID: "somebodytoeatit", Name: "Somebody to Eat It", Place: "The Back Door", Color: "#789858", Spark: "#FFFFFF",
 		Boss: EnemyKind{ID: "miss_thyme", Name: "Miss Thyme", HP: 390, Power: 18, Pause: 450 * time.Millisecond},
 	},
-	After: "larder", Stages: 1, Gold: 41, Duel: true, Won: TextVictory, Also: []func() Trick{newKnot},
+	After: "larder", Stages: 1, Gold: 41, Duel: true, Won: TextVictory, Trick: newFlame, Also: []func() Trick{newKnot},
 	Words: []string{
 		"Riva: You're the lady with the heavy paper.",
 		"Miss Thyme: Miss Thyme. I do the shopping for Chef Pumpkin. One best of each, and I always pay in full.",
@@ -154,7 +154,7 @@ var courseFinale = Area{
 		{bossKey, beatNamed("Miss Thyme")},
 		{"noheal", winWithHeals(1)},
 		{"perfects", perfectsInARow(4)},
-		{"time", hard(winWithin(42 * time.Second))},
+		{"time", hard(winWithin(32 * time.Second))},
 	},
 }
 
@@ -193,7 +193,7 @@ var courseTale = Tale{
 	{"something_to_cry_about", "Smith", "Could you bring back something that makes us cry?", winFights(10, "tasteless"), Reward{Gold: 1300, Supplies: 6},
 		[]string{"Smith: I mean an onion. We used to cut one together every evening, the baby on my arm."},
 		[]string{"Smith: Look at us. I haven't cried like that since the hammer."}},
-	{"eat_it_on_purpose", "Emil", "Would you eat something that I've cooked? On purpose, I mean.", countUp(mealKey, 1, "larder", "Eat 1 meal before a trip", "meals"), Reward{Gold: 1300, Supplies: 6},
+	{"eat_it_on_purpose", "Emil", "Would you eat something that I've cooked? On purpose, I mean.", countUp(mealKey, 1, "larder", "Win 1 run after a meal", "meals"), Reward{Gold: 1300, Supplies: 6},
 		[]string{"Emil: Everybody says that it was very filling. I'd like to know if it's any good for anything."},
 		[]string{"Emil: You came back, and you'd finished it. I'm going to write that down."}},
 	{"a_shivering_pea", "Glass Bell", "Could you keep the stove hot? My pea is shivering.", countUp(glowKey, 30, "larder", "Land 30 costly hits at flame 3 or hotter", "hits"), Reward{Gold: 1300, Supplies: 6},
@@ -365,10 +365,11 @@ var courseAct = Act{
 	Rare:   []string{"tasteless_coats", "larder_minute"},
 	Nights: courseNights,
 	Bosses: map[string]Master{
-		"tasteless":       {Moves: oldonionSkills},
-		"larder":          {Moves: thecrustSkills},
-		"somebodytoeatit": {Moves: missthymeSkills},
+		"tasteless":       {Moves: oldonionSkills, Trick: newOldOnion},
+		"larder":          {Moves: thecrustSkills, Trick: newCrust},
+		"somebodytoeatit": {Moves: missthymeSkills, Trick: newMissThyme},
 	},
+	Outfits:  []outfit{{scene: courseArrival.Key, figure: "hero_course"}, {scene: courseArrival.Key, figure: "partner_course", hers: true}},
 	Finds:    courseFinds,
 	Visits:   courseVisits,
 	Voices:   []string{"Miss Thyme", "Chef Pumpkin"},

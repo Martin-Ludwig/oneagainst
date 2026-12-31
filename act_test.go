@@ -36,7 +36,7 @@ func TestTheLastActHasTheLastWordOnTheMaps(t *testing.T) {
 	for _, s := range mapSteps {
 		last[s.world] = s.picture
 	}
-	for world, want := range map[string]string{"quietside": "map_quietside_4", "green": "map_green", "dusk": "map_dusk", floor: "map_low_1", "littledoor": "map_littledoor_4"} {
+	for world, want := range map[string]string{"quietside": "map_quietside_4", "green": "map_green", "dusk": "map_dusk", floor: "map_low_1", "littledoor": "map_littledoor_4", "sevencourses": "map_sevencourses_2"} {
 		if last[world] != want {
 			t.Errorf("%s ends as %s, want %s", world, last[world], want)
 		}

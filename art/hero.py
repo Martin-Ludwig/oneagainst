@@ -416,6 +416,7 @@ def dress(s):
     c.new()                                                                              # the shirt between the open sides of the coat
     for y0, y1, w in () if low or child or p.get('robe') else ((4, 8, 2.0), (8, 12.6, 2.9)): c.poly([s.at(v) for v in ((5.6, y0, w + .6), (6.9, y1, w + 1), (6.9, y1, -w), (5.6, y0, -w + .4))], 'shirt', normal=(.5, .4, .6), new=False)
     if p.get('dinner'): dined(s)
+    if p.get('cook'): import tablewear; tablewear.cook(s); tablewear.bib(s)
     if p.get('cloth') == 'napkin': napkin(s)
     sl = 'sleeve' if p.get('vested') else 'coat'; left = s.arm(-1, sl, 'skin', 'skin', sl if p.get('vested') else 'shirt', roll=.16, wrap=.3); right = s.arm(1, sl, 'skin', 'skin', sl if p.get('vested') else 'shirt', roll=.16, wrap=.3); fingers(s, 1); fingers(s, -1)
     if p.get('towel'): toweled(s, left)
@@ -521,6 +522,8 @@ def draw_hood(p, **kw): return draw_nest(p, cloth='hood', shoes=True, **kw)
 # While it stays Thursday they wear what they like best: an old vest over a shirt with its sleeves rolled up, all patches, and the cloth is a short neckerchief.
 THURSDAY = NEST | {'coat': (R('142c34', '24505c', '3c7c80', '64a89c', 'a4d8c0'), .1, .08), 'sleeve': (R('8c7c84', 'c8b8b0', 'f0e4d0', 'fffaf0', 'ffffff'), 0, .1), 'moss': (R('4c6420', '789834', 'acc858', 'dcec9c'), 0, .1)}
 def draw_thursday(p, **kw): return draw_nest(p, cloth='neck', shoes=True, vested=True, towel=False, wear=THURSDAY, **kw)
+# At other people's tables: a kitchen apron over the vest, a napkin in the collar under the red scarf, a wooden spoon in the belt.
+def draw_course(p, **kw): import tablewear; return draw_nest(p, cloth='half', shoes=True, vested=True, towel=False, cook=True, apron=False, rope=False, wear=THURSDAY | tablewear.COOK, **kw)
 # For one night in the Cabinet: a dark coat over everything, and only the bow looks out of it.
 CLOAK = NEST | {'coat': (R('0c0e20', '181c38', '2a3054', '444c78', '747ca4'), .12, .05), 'lining': (R('241438', '3c2458', '5c3c80'), .1, .05)}
 def draw_cloak(p, **kw): return rig.render(p | dict(long=True, robe=False, smooth=True, glove=True, shoes=True, cloth='bow') | kw, BUILD, CLOAK, dress)
