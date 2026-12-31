@@ -25,7 +25,7 @@ type noted interface{ five(*Bout) }
 func newStars() Trick  { return &Stars{} }
 func newCritic() Trick { return &Critic{} }
 
-func (s *Stars) bursts(m Blow) bool { return s.N == starsMost && m.Pressed && m.Costly() }
+func (s *Stars) bursts(m Blow) bool { return s.N == StarsMost && m.Pressed && m.Costly() }
 
 func (s *Stars) Weigh(_ *Bout, m Blow) int {
 	if !m.Theirs && s.bursts(m) {
@@ -48,11 +48,11 @@ func (s *Stars) Feel(b *Bout, m Blow) {
 			s.N--
 			b.Say(textSeenThatOne)
 		}
-	case s.N < starsMost:
+	case s.N < StarsMost:
 		if s.N++; s.N == 1 {
 			b.Once(starsSeen, textGivingUsMarks)
 		}
-		if s.N == starsMost {
+		if s.N == StarsMost {
 			b.Count(starsKey)
 			for _, t := range b.Foe.Tricks {
 				if t, ok := t.(noted); ok {
@@ -66,7 +66,7 @@ func (s *Stars) Feel(b *Bout, m Blow) {
 func (s *Stars) Edges() Edges { return Edges{HeroForce: starMore * s.N} }
 
 func (c *Critic) five(b *Bout) {
-	c.Notes = Pause(noteLies)
+	c.Notes = Pause(NoteLies)
 	b.Say(textMyNotebook)
 }
 
@@ -78,15 +78,15 @@ func (c *Critic) Pass(b *Bout) bool {
 		}
 	}
 	c.Notes.Pass(b.Dt)
-	if !c.looked && stars != nil && stars.N == starsMost {
+	if !c.looked && stars != nil && stars.N == StarsMost {
 		c.five(b)
 	}
 	c.looked = true
 	if b.Halved() {
 		b.Say(textOneDrop)
 	}
-	if c.Review += b.Dt; c.Review >= criticEvery {
-		c.Review -= criticEvery
+	if c.Review += b.Dt; c.Review >= CriticEvery {
+		c.Review -= CriticEvery
 		if stars != nil && stars.N > 0 {
 			stars.N--
 		}

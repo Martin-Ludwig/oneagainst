@@ -6,14 +6,14 @@ import "time"
 // tastes of anything, and a critic. The rules are in stars.go.
 
 const (
-	starsMost  = 5
+	StarsMost  = 5
 	starMore   = 4  // percent for every star
 	starsBurst = 50 // percent, for the next costly hit at five stars
 	starsAfter = 2
 
-	noteLies    = 4 * time.Second // the Critic looks for his notebook
+	NoteLies    = 4 * time.Second // the Critic looks for his notebook
 	noteTaken   = 25              // percent
-	criticEvery = 7 * time.Second // a review takes a star
+	CriticEvery = 7 * time.Second // a review takes a star
 
 	starsKey  = "five_stars"
 	starsSeen = "stars_seen"

@@ -59,7 +59,7 @@ func TestFiveStarsHitHarderOnce(t *testing.T) {
 	r, s, c := starRing(t)
 	costly := r.Hero.chain("basic_heavy")
 	earn(r, s, 5)
-	if c.Notes != Pause(noteLies) || r.Hero.edge(foeForce, heroForce) != starsMost*starMore+noteTaken {
+	if c.Notes != Pause(NoteLies) || r.Hero.edge(foeForce, heroForce) != StarsMost*starMore+noteTaken {
 		t.Errorf("the notebook lies for %v", c.Notes)
 	}
 	if r.Hero.Deeds.Counts[starsKey] != 1 {
@@ -83,7 +83,7 @@ func TestTheNotebookLiesForAWhile(t *testing.T) {
 	if letPass(r, frame); c.Notes == 0 {
 		t.Fatal("it is up at once")
 	}
-	if letPass(r, noteLies); c.Notes != 0 {
+	if letPass(r, NoteLies); c.Notes != 0 {
 		t.Error("he never finds it")
 	}
 }
@@ -91,7 +91,7 @@ func TestTheNotebookLiesForAWhile(t *testing.T) {
 func TestAReviewTakesAStar(t *testing.T) {
 	r, s, c := starRing(t)
 	earn(r, s, 3)
-	if letPass(r, criticEvery-2*frame); s.N != 3 {
+	if letPass(r, CriticEvery-2*frame); s.N != 3 {
 		t.Fatalf("%d stars before the review", s.N)
 	}
 	if letPass(r, 3*frame); s.N != 2 {
@@ -107,7 +107,7 @@ func TestAReviewTakesAStar(t *testing.T) {
 func TestTheFifthStarCountsBeforeTheReview(t *testing.T) {
 	r, s, c := starRing(t)
 	earn(r, s, 4)
-	c.Review = criticEvery - frame
+	c.Review = CriticEvery - frame
 	r.Hero.Energy = MaxEnergy
 	next := r.Hero.chain("basic_heavy")
 	if s.last == next {
