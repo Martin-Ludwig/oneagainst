@@ -188,11 +188,7 @@ func init() {
 
 	coats := scenery{
 		layers: "coatcheck", light: [2]rl.Color{rl.White, rl.White},
-		day: [3][2]rl.Color{
-			{rl.White, rl.White},
-			{rl.White, rl.White},
-			{{R: 255, G: 240, B: 214, A: 255}, {R: 255, G: 244, B: 222, A: 255}},
-		},
+		day:    evening(rl.Color{R: 255, G: 240, B: 214, A: 255}, rl.Color{R: 255, G: 244, B: 222, A: 255}),
 		night:  rl.Color{R: 56, G: 64, B: 124, A: 255},
 		rays:   [2]float32{0.35, 0.5},
 		flower: "ticket", petals: [2]rl.Color{{R: 255, G: 250, B: 232, A: 255}, {R: 240, G: 208, B: 112, A: 255}},
@@ -206,18 +202,17 @@ func init() {
 	room := coats
 	room.layers, room.stands, room.fars = "weighed", weighedStands, []string{"taken"}
 
-	white := func(figure string) look { return look{figure, rl.White} }
 	actLook{
 		places: map[string]scenery{
 			"The Coat Check": coats, "The Hall of Favourites": hall, "The Top Shelf": shelf, "The Cabinet": room,
 		},
 		looks: map[string]look{
-			"Night Porter": white("nightporter"), "Head Porter": white("nightporter_big"), "Smartest Hanger": white("coathanger_big"),
-			"Display Light": white("displaylight"), "Vainest Light": white("displaylight_big"),
-			"Favourite Toy": white("favouritetoy"), "Oldest Toy": white("favouritetoy_big"),
-			"Glass Pane": white("glasspane"), "Clearest Pane": white("glasspane_big"), "Quietest Windup": white("windup"),
-			"The Cloakroom Attendant": white("cloakroom"), "Grandfather Clause": white("grandfatherclause"),
-			"The Cabinet Door": white("cabinetdoor"), "Mr. Tare": white("tare_fight"),
+			"Night Porter": plain("nightporter"), "Head Porter": plain("nightporter_big"), "Smartest Hanger": plain("coathanger_big"),
+			"Display Light": plain("displaylight"), "Vainest Light": plain("displaylight_big"),
+			"Favourite Toy": plain("favouritetoy"), "Oldest Toy": plain("favouritetoy_big"),
+			"Glass Pane": plain("glasspane"), "Clearest Pane": plain("glasspane_big"), "Quietest Windup": plain("windup"),
+			"The Cloakroom Attendant": plain("cloakroom"), "Grandfather Clause": plain("grandfatherclause"),
+			"The Cabinet Door": plain("cabinetdoor"), "Mr. Tare": plain("tare_fight"),
 		},
 		figures: map[string][]string{
 			"The Cloakroom Attendant": {"call_bell"}, "Grandfather Clause": {"call_bell"},

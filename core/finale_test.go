@@ -134,7 +134,7 @@ func TestFinalePaysForOneFight(t *testing.T) {
 // found lists the skills of a kind that players can get.
 func found(kind string) (ids []string) {
 	for _, s := range Skills {
-		if s.Kind() == kind && s.ready(knowing(func(id string) bool { return id != firstLight.ID })) && slices.ContainsFunc(Areas, func(a Area) bool { return a.ID == s.Set }) {
+		if s.Kind() == kind && s.ready(knowing(teachers, func(id string) bool { return id != firstLight.ID })) && slices.ContainsFunc(Areas, func(a Area) bool { return a.ID == s.Set }) {
 			ids = append(ids, s.ID)
 		}
 	}

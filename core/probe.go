@@ -37,12 +37,14 @@ func upTo(area string) Profile {
 	see := func(scenes ...Scene) {
 		for _, s := range scenes {
 			if s.Key != "" {
-				p.Seen = append(p.Seen, s.Key)
+				p.first(s.Key)
 			}
 		}
 	}
 	see(unmasking, partners)
-	p.Seen = append(p.Seen, prologueKey, forkKey, moodsKey, twiceKey, floorsKey, entryKey, banisterKey, parryKey, bumpKey, owedKey)
+	for _, key := range []string{prologueKey, forkKey, moodsKey, twiceKey, floorsKey, entryKey, banisterKey, parryKey, bumpKey, owedKey} {
+		p.first(key)
+	}
 	for i := range Worlds {
 		w := &Worlds[i]
 		if !is(w.After) || w.After == "" {
@@ -55,7 +57,9 @@ func upTo(area string) Profile {
 			if !is(a.ID) {
 				p.Challenges = append(p.Challenges, a.ID+"/"+bossKey)
 				p.Trips[a.ID] = 3
-				p.Seen = append(p.Seen, wordsKey(a), hailsKey(a), forkKey+"/"+a.ID)
+				for _, key := range []string{wordsKey(a), hailsKey(a), forkKey + "/" + a.ID} {
+					p.first(key)
+				}
 				see(a.Opening, a.Midway.Scene)
 			}
 		}

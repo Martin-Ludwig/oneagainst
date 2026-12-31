@@ -42,21 +42,13 @@ var guideDrain = guideText{"drain", "The drain", "Every eight seconds it takes 1
 
 // The skills of the bosses are plain, their rules make the difference.
 var spongeSkills = []*Skill{
-	{ID: "sponge_wet_hug", Name: "Wet Hug", Slot: Auto, Color: "#E8C848", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Wet Hug", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "sponge_wring_out", Name: "Wring Out", Slot: Free, Color: "#A8D8E8", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Wring Out", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("sponge_wet_hug", "Wet Hug", "#E8C848", "#FFF8E8", 900, 9),
+	swing("sponge_wring_out", "Wring Out", "#A8D8E8", "#FFFFFF", 1800, 22),
 }
 
 var plugSkills = []*Skill{
-	{ID: "plug_bump", Name: "Bump", Slot: Auto, Color: "#586070", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Bump", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "plug_get_up", Name: "Get Up", Slot: Free, Color: "#A8D8E8", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Get Up", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("plug_bump", "Bump", "#586070", "#FFF8E8", 900, 9),
+	swing("plug_get_up", "Get Up", "#A8D8E8", "#FFFFFF", 1800, 22),
 }
 
 // Those who were here before as well, each as strong as it fits the place.

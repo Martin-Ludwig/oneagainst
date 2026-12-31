@@ -24,14 +24,13 @@ func init() {
 		air: []weather{{count: 14, vx: -3, vy: 6, size: 3, color: rl.Color{R: 240, G: 250, B: 255, A: 255}, flicker: 0.8}}, // flakes of frost
 	}
 
-	figure := func(name string) look { return look{name, rl.White} }
 	before := onMaps["sevencourses"] // the roadsides of the first three courses stay
 	actLook{
 		places: map[string]scenery{"The Icebox": icebox},
 		looks: map[string]look{
-			"Small Cube": figure("smallcube"), "Chilliest Cube": figure("smallcube_big"),
-			"Cold Spoon": figure("coldspoon"), "Stickiest Spoon": figure("coldspoon_big"),
-			"Brain Freeze": figure("brainfreeze"),
+			"Small Cube": plain("smallcube"), "Chilliest Cube": plain("smallcube_big"),
+			"Cold Spoon": plain("coldspoon"), "Stickiest Spoon": plain("coldspoon_big"),
+			"Brain Freeze": plain("brainfreeze"),
 		},
 		icons: map[string]string{"brain_freeze_tingle": "icebox_shiver", "brain_freeze_right_behind_eyes": "icebox_lemon"},
 		onMap: map[string]func(*hud, *core.Profile){"sevencourses": func(h *hud, p *core.Profile) {

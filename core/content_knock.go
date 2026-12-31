@@ -19,12 +19,8 @@ const (
 
 // The skills of the bosses are plain, their rules make the difference.
 var nightlightSkills = []*Skill{
-	{ID: "night_light_shh", Name: "Shh", Slot: Auto, Color: "#F0D890", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Shh", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "night_light_lights_on", Name: "Lights On", Slot: Free, Color: "#F8F8E8", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Lights On", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("night_light_shh", "Shh", "#F0D890", "#FFF8E8", 900, 9),
+	swing("night_light_lights_on", "Lights On", "#F8F8E8", "#FFFFFF", 1800, 22),
 }
 
 // Those who were here before as well, each as strong as it fits the place.

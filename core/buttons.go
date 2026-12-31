@@ -151,3 +151,13 @@ func (l *ButtonList) refusal() string {
 	l.refused = ""
 	return why
 }
+
+// follow describes the cell that somebody has walked to with keys: focus is what is described,
+// and whoever reads wants that before choosing. It reports whether that has changed.
+func follow[T comparable](l *ButtonList, in Input, cells []T, focus *T) bool {
+	if !in.moved() || l.Selected >= len(cells) || cells[l.Selected] == *focus {
+		return false
+	}
+	*focus = cells[l.Selected]
+	return true
+}

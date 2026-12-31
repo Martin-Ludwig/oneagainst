@@ -32,30 +32,22 @@ const (
 var textSmaller = [...]string{"Old Blue: Why does everybody shout?", "Old Blue: I will try to be a smaller sky."}
 
 var painterSkills = []*Skill{
-	{ID: "painter_dab", Name: "Dab", Slot: Auto, Color: "#A98BB6", Spark: "#F6F1E4", Stages: []Move{
-		{Name: "Dab", Time: 750 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 8}}},
-	}},
+	jab("painter_dab", "Dab", "#A98BB6", "#F6F1E4", 750, 8),
 	{ID: "painter_coat", Name: "Fresh Coat", Slot: Free, Coats: true, Color: "#C9B0D2", Spark: "#E4F0D8", Cooldown: 7 * time.Second, Stages: []Move{
 		{Name: "Fresh Coat", Time: 1800 * time.Millisecond, Big: true, Cast: true, Effects: []Effect{{Do: doGainEnergy, Amount: 1}}},
 	}},
-	{ID: "painter_bucket", Name: "Bucket", Slot: Free, Color: "#8E7C90", Spark: "#F6F1E4", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Bucket", Time: 1200 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	swing("painter_bucket", "Bucket", "#8E7C90", "#F6F1E4", 1200, 22),
 }
 
 var bearerSkills = []*Skill{
-	{ID: "bearer_salute", Name: "Salute", Slot: Auto, Color: "#B7A6B4", Spark: "#FFE2B0", Stages: []Move{
-		{Name: "Salute", Time: 800 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
+	jab("bearer_salute", "Salute", "#B7A6B4", "#FFE2B0", 800, 9),
 	{ID: "bearer_leg", Name: "One Leg", Slot: Free, Color: "#CDBBC4", Spark: "#FFE2B0", Cooldown: 7 * time.Second, Stages: []Move{
 		{Name: "One Leg", Time: 1300 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 23}}},
 	}},
 }
 
 var blueSkills = []*Skill{
-	{ID: "blue_wave", Name: "Small Wave", Slot: Auto, Color: "#64B4FC", Spark: "#E4F8FF", Stages: []Move{
-		{Name: "Small Wave", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
+	jab("blue_wave", "Small Wave", "#64B4FC", "#E4F8FF", 900, 9),
 	{ID: "blue_wide", Name: "Very Wide", Slot: Free, Color: "#2C80EC", Spark: "#E4F8FF", Cooldown: 8 * time.Second, Stages: []Move{
 		{Name: "Very Wide", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 24}}},
 	}},

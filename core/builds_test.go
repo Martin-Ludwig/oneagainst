@@ -98,7 +98,7 @@ func (b *bot) playAll(a Area, builds []Loadout, seeds int) []tried {
 // choices are the skills that can be found before the boss of a is beaten, by kind.
 func choices(a Area) map[string][]string {
 	known := before(a)
-	l := knowing(func(id string) bool { return slices.ContainsFunc(known, func(k Area) bool { return k.ID == id }) })
+	l := knowing(teachers, func(id string) bool { return slices.ContainsFunc(known, func(k Area) bool { return k.ID == id }) })
 	out := map[string][]string{}
 	for _, s := range Skills {
 		found := s.Set == a.ID || slices.ContainsFunc(known, func(k Area) bool { return k.ID == s.Set })
@@ -255,7 +255,7 @@ func TestBuilds(t *testing.T) {
 			t.Logf("  in the best: %s", line)
 		}
 		// What a skill with a link is worth next to one that brings the status for it.
-		l := knowing(func(id string) bool { return slices.ContainsFunc(b.beaten, func(k Area) bool { return k.ID == id }) })
+		l := knowing(teachers, func(id string) bool { return slices.ContainsFunc(b.beaten, func(k Area) bool { return k.ID == id }) })
 		for _, id := range slices.Sorted(maps.Keys(one)) {
 			s := SkillByID(id).under(l)
 			for _, m := range s.Stages {

@@ -101,8 +101,7 @@ func (r *Run) applaud(dt time.Duration) {
 
 // sayOnce shows a line that nobody has to read twice.
 func (r *Run) sayOnce(key, line string) {
-	if p := &r.game.Profile; !p.has(key) {
-		p.Seen = append(p.Seen, key)
+	if r.game.Profile.first(key) {
 		r.say(line)
 	}
 }

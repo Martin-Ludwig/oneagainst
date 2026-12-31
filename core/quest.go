@@ -307,11 +307,6 @@ func (p *Profile) tell() *Quest {
 	return next
 }
 
-// areaByID returns an area or a finale. There has to be one.
-func areaByID(id string) Area {
-	return teachers[slices.IndexFunc(teachers, func(a Area) bool { return a.ID == id })]
-}
-
 // mendErrands fills the board and drops quests that are gone.
 func (p *Profile) mendErrands() {
 	p.Errands = slices.DeleteFunc(p.Errands, func(e Errand) bool { return e.Quest() == nil })

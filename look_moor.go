@@ -13,11 +13,7 @@ import (
 func init() {
 	gangway := scenery{
 		layers: "gangway", fars: []string{"ours", "hers"}, light: [2]rl.Color{rl.White, rl.White},
-		day: [3][2]rl.Color{
-			{rl.White, rl.White},
-			{rl.White, rl.White},
-			{{R: 255, G: 236, B: 220, A: 255}, {R: 255, G: 238, B: 224, A: 255}},
-		},
+		day:    evening(rl.Color{R: 255, G: 236, B: 220, A: 255}, rl.Color{R: 255, G: 238, B: 224, A: 255}),
 		night:  rl.Color{R: 72, G: 72, B: 128, A: 255},
 		rays:   [2]float32{0.35, 0.5},
 		flower: "buoy", petals: [2]rl.Color{{R: 255, G: 250, B: 236, A: 255}, {R: 150, G: 200, B: 216, A: 255}},
@@ -30,15 +26,14 @@ func init() {
 	ourdeck.night = rl.Color{R: 56, G: 60, B: 104, A: 255}
 	ourdeck.drift = drift{light: rl.Color{R: 232, G: 240, B: 252, A: 255}, dark: rl.Color{R: 96, G: 112, B: 150, A: 255}, speed: 30}
 
-	white := func(figure string) look { return look{figure, rl.White} }
 	actLook{
 		icons:  map[string]string{"rope_tug": "gangway_heave", "rope_jerk": "gangway_swing"},
 		places: map[string]scenery{"The Gangway": gangway, "Our Deck": ourdeck},
 		looks: map[string]look{
-			"The Mooring Rope": white("mooring"),
-			"Toast Rack":       white("toastrack"), "Fullest Rack": white("toastrack_big"),
-			"Porthole": white("porthole"),
-			"Tea Egg":  white("teaegg"), "Strongest Tea Egg": white("teaegg_big"),
+			"The Mooring Rope": plain("mooring"),
+			"Toast Rack":       plain("toastrack"), "Fullest Rack": plain("toastrack_big"),
+			"Porthole": plain("porthole"),
+			"Tea Egg":  plain("teaegg"), "Strongest Tea Egg": plain("teaegg_big"),
 		},
 		hangs: map[string]rl.Vector2{"ninth_jam": {X: 548, Y: 176}},
 		rings: map[string]float32{"mooring": 113}, // the rope is wide

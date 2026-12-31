@@ -102,11 +102,7 @@ func init() {
 
 	boards := scenery{
 		layers: "floor", light: [2]rl.Color{rl.White, rl.White},
-		day: [3][2]rl.Color{
-			{rl.White, rl.White},
-			{rl.White, rl.White},
-			{{R: 255, G: 232, B: 208, A: 255}, {R: 255, G: 236, B: 214, A: 255}},
-		},
+		day:    evening(rl.Color{R: 255, G: 232, B: 208, A: 255}, rl.Color{R: 255, G: 236, B: 214, A: 255}),
 		night:  rl.Color{R: 60, G: 52, B: 108, A: 255},
 		rays:   [2]float32{0.35, 0.5},
 		fars:   []string{"fenna", "kneel", "night"}, // she sweeps, she kneels, and afterwards
@@ -116,13 +112,12 @@ func init() {
 		air:    []weather{{count: 12, vx: -5, vy: 3, size: 3, color: rl.Color{R: 220, G: 212, B: 228, A: 255}}}, // dust
 	}
 
-	white := func(figure string) look { return look{figure, rl.White} }
 	actLook{
 		places: map[string]scenery{"The Long Floor": boards},
 		looks: map[string]look{
-			"Splinter": white("splinter"), "Tallest Splinter": white("splinter_big"),
-			"Fastest Bunny": white("dustbunny_big"),
-			"The Broom":     white("thebroom"),
+			"Splinter": plain("splinter"), "Tallest Splinter": plain("splinter_big"),
+			"Fastest Bunny": plain("dustbunny_big"),
+			"The Broom":     plain("thebroom"),
 		},
 		// The shadow of the broom, and the little Hopper who rides on its handle.
 		figures: map[string][]string{"The Broom": {"broom_shadow", "tall_hopper"}},

@@ -58,30 +58,18 @@ var guideHandshake = guideText{"handshake", "The handshake", "Every fight starts
 
 // The skills of the bosses are plain, their rules make the difference.
 var firstruleSkills = []*Skill{
-	{ID: "first_rule_point_one", Name: "Point One", Slot: Auto, Color: "#F0E8D8", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Point One", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "first_rule_final_word", Name: "Final Word", Slot: Free, Color: "#4868A0", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Final Word", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("first_rule_point_one", "Point One", "#F0E8D8", "#FFF8E8", 900, 9),
+	swing("first_rule_final_word", "Final Word", "#4868A0", "#FFFFFF", 1800, 22),
 }
 
 var crowdSkills = []*Skill{
-	{ID: "the_crowd_boo", Name: "Boo", Slot: Auto, Color: "#A86848", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Boo", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "the_crowd_forty_hands", Name: "Forty Hands", Slot: Free, Color: "#F0D890", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Forty Hands", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("the_crowd_boo", "Boo", "#A86848", "#FFF8E8", 900, 9),
+	swing("the_crowd_forty_hands", "Forty Hands", "#F0D890", "#FFFFFF", 1800, 22),
 }
 
 var auntieagainSkills = []*Skill{
-	{ID: "auntie_once_again_splish_again", Name: "Splish Again", Slot: Auto, Color: "#E88838", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Splish Again", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "auntie_once_again_have_we_met", Name: "Have We Met", Slot: Free, Color: "#A8D8E8", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Have We Met", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("auntie_once_again_splish_again", "Splish Again", "#E88838", "#FFF8E8", 900, 9),
+	swing("auntie_once_again_have_we_met", "Have We Met", "#A8D8E8", "#FFFFFF", 1800, 22),
 }
 
 // Those who were here before as well, each as strong as it fits the place.

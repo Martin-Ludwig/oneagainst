@@ -75,30 +75,18 @@ var guideLamps = guideText{"lamps", "Lamps", "A lamp comes on when a burning foe
 
 // The skills of the bosses are plain, their rules make the difference.
 var dockmasterSkills = []*Skill{
-	{ID: "dockmaster_pinch", Name: "Pinch", Slot: Auto, Color: "#8898A8", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Pinch", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "dockmaster_tie_up", Name: "Tie Up", Slot: Free, Color: "#F0D090", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Tie Up", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("dockmaster_pinch", "Pinch", "#8898A8", "#FFF8E8", 900, 9),
+	swing("dockmaster_tie_up", "Tie Up", "#F0D090", "#FFFFFF", 1800, 22),
 }
 
 var matchboxSkills = []*Skill{
-	{ID: "matchbox_sparks", Name: "Sparks", Slot: Auto, Color: "#D85838", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Sparks", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "matchbox_bright_speech", Name: "Bright Speech", Slot: Free, Color: "#FFE090", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Bright Speech", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("matchbox_sparks", "Sparks", "#D85838", "#FFF8E8", 900, 9),
+	swing("matchbox_bright_speech", "Bright Speech", "#FFE090", "#FFFFFF", 1800, 22),
 }
 
 var wheelSkills = []*Skill{
-	{ID: "wheel_rattle", Name: "Rattle", Slot: Auto, Color: "#B08848", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Rattle", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "wheel_downhill", Name: "Downhill", Slot: Free, Color: "#E8D8B0", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Downhill", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("wheel_rattle", "Rattle", "#B08848", "#FFF8E8", 900, 9),
+	swing("wheel_downhill", "Downhill", "#E8D8B0", "#FFFFFF", 1800, 22),
 }
 
 // Those who were here before as well, each as strong as it fits the place.

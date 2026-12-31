@@ -71,9 +71,7 @@ var nana = EnemyKind{ID: "nana", Name: "Nana Flake", HP: 190, Power: 55, Pause: 
 
 // nanaSkills are all done with needles and wool.
 var nanaSkills = []*Skill{
-	{ID: "nana_needle", Name: "Needle", Slot: Auto, Color: "#C8D8F0", Spark: "#FFFFFF", Stages: []Move{
-		{Name: "Needle", Time: 700 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 7}}},
-	}},
+	jab("nana_needle", "Needle", "#C8D8F0", "#FFFFFF", 700, 7),
 	{ID: "nana_knit", Name: "Knit", Slot: Free, Knits: true, Color: "#E8D0F8", Spark: "#FFFFFF", Cooldown: 8 * time.Second, Stages: []Move{
 		{Name: "Knit", Time: 4 * time.Second, Big: true, Cast: true, Effects: []Effect{{Do: doGainEnergy, Amount: 1}}},
 	}},

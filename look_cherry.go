@@ -206,11 +206,7 @@ func init() {
 	cherryRules()
 	village := scenery{
 		layers: "villagebefore", stands: villagebeforeStands, light: [2]rl.Color{rl.White, rl.White},
-		day: [3][2]rl.Color{
-			{rl.White, rl.White},
-			{rl.White, rl.White},
-			{{R: 255, G: 248, B: 232, A: 255}, {R: 255, G: 250, B: 236, A: 255}},
-		},
+		day:    evening(rl.Color{R: 255, G: 248, B: 232, A: 255}, rl.Color{R: 255, G: 250, B: 236, A: 255}),
 		night:  rl.Color{R: 88, G: 104, B: 152, A: 255},
 		rays:   [2]float32{0.4, 0.55},
 		flower: "dandelion", petals: [2]rl.Color{{R: 255, G: 240, B: 244, A: 255}, {R: 240, G: 160, B: 184, A: 255}},
@@ -222,15 +218,14 @@ func init() {
 	ring := village
 	ring.layers, ring.stands = "notmet", notmetStands
 
-	white := func(figure string) look { return look{figure, rl.White} }
 	actLook{
 		places: map[string]scenery{"The Village Before": village, "The First Row": row, "The Chalk Ring": ring},
 		looks: map[string]look{
-			"Bunting": white("bunting"), "Longest Bunting": white("bunting_big"),
-			"Rolling Pin": white("rollingpin"), "Straightest Line": white("chalk_big"),
-			"Bench": white("bench_foe"), "Front Bench": white("bench_big"),
-			"Cheer": white("cheer"), "Hoarsest Cheer": white("cheer_big"),
-			"The First Rule": white("firstrule"), "The Crowd": white("thecrowd"),
+			"Bunting": plain("bunting"), "Longest Bunting": plain("bunting_big"),
+			"Rolling Pin": plain("rollingpin"), "Straightest Line": plain("chalk_big"),
+			"Bench": plain("bench_foe"), "Front Bench": plain("bench_big"),
+			"Cheer": plain("cheer"), "Hoarsest Cheer": plain("cheer_big"),
+			"The First Rule": plain("firstrule"), "The Crowd": plain("thecrowd"),
 		},
 		rings: map[string]float32{"firstrule": 118, "thecrowd": 130},
 		icons: map[string]string{

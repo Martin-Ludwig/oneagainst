@@ -47,36 +47,22 @@ var attendantSkills = []*Skill{
 	{ID: "attendant_number,_please", Name: "Number, Please", Slot: Auto, Color: "#A84858", Spark: "#FFF8E8", Stages: []Move{
 		{Name: "Number, Please", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
 	}},
-	{ID: "attendant_hang_it_up", Name: "Hang It Up", Slot: Free, Color: "#F0E0C8", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Hang It Up", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	swing("attendant_hang_it_up", "Hang It Up", "#F0E0C8", "#FFFFFF", 1800, 22),
 }
 
 var clauseSkills = []*Skill{
-	{ID: "clause_tick", Name: "Tick", Slot: Auto, Color: "#8C6A48", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Tick", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "clause_midnight", Name: "Midnight", Slot: Free, Color: "#F0D070", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Midnight", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("clause_tick", "Tick", "#8C6A48", "#FFF8E8", 900, 9),
+	swing("clause_midnight", "Midnight", "#F0D070", "#FFFFFF", 1800, 22),
 }
 
 var cabinetDoorSkills = []*Skill{
-	{ID: "door_pane", Name: "Pane", Slot: Auto, Color: "#A8D0D8", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Pane", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "door_slam_shut", Name: "Slam Shut", Slot: Free, Color: "#FFFFFF", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Slam Shut", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("door_pane", "Pane", "#A8D0D8", "#FFF8E8", 900, 9),
+	swing("door_slam_shut", "Slam Shut", "#FFFFFF", "#FFFFFF", 1800, 22),
 }
 
 var tareSkills = []*Skill{
-	{ID: "tare_small_weight", Name: "Small Weight", Slot: Auto, Color: "#B8A070", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Small Weight", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "tare_full_pound", Name: "Full Pound", Slot: Free, Color: "#F8F0D8", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Full Pound", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("tare_small_weight", "Small Weight", "#B8A070", "#FFF8E8", 900, 9),
+	swing("tare_full_pound", "Full Pound", "#F8F0D8", "#FFFFFF", 1800, 22),
 }
 
 // Those who were here before as well, each as strong as it fits the place.

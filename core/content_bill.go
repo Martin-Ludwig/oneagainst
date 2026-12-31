@@ -49,30 +49,18 @@ var guideTags = guideText{"tags", "Price tags", "A skill with a tag costs 1 ener
 
 // The skills of the bosses are plain, their rules make the difference.
 var repossessorSkills = []*Skill{
-	{ID: "repossessor_many_thanks", Name: "Many Thanks", Slot: Auto, Color: "#7888A0", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Many Thanks", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "repossessor_everything_must_go", Name: "Everything Must Go", Slot: Free, Color: "#F0D070", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Everything Must Go", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("repossessor_many_thanks", "Many Thanks", "#7888A0", "#FFF8E8", 900, 9),
+	swing("repossessor_everything_must_go", "Everything Must Go", "#F0D070", "#FFFFFF", 1800, 22),
 }
 
 var uncleCaratSkills = []*Skill{
-	{ID: "carat_ring_finger", Name: "Ring Finger", Slot: Auto, Color: "#A8D8E8", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Ring Finger", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "carat_ninety_coins", Name: "Ninety Coins", Slot: Free, Color: "#FFFFFF", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Ninety Coins", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("carat_ring_finger", "Ring Finger", "#A8D8E8", "#FFF8E8", 900, 9),
+	swing("carat_ninety_coins", "Ninety Coins", "#FFFFFF", "#FFFFFF", 1800, 22),
 }
 
 var armSkills = []*Skill{
-	{ID: "arm_poke", Name: "Poke", Slot: Auto, Color: "#D8A848", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Poke", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "arm_lift_it_please", Name: "Lift It, Please", Slot: Free, Color: "#FFF0C0", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Lift It, Please", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("arm_poke", "Poke", "#D8A848", "#FFF8E8", 900, 9),
+	swing("arm_lift_it_please", "Lift It, Please", "#FFF0C0", "#FFFFFF", 1800, 22),
 }
 
 // Those who were here before as well, each as strong as it fits the place.

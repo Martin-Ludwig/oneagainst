@@ -18,12 +18,8 @@ const (
 
 // The skills of the bosses are plain, their rules make the difference.
 var clinkSkills = []*Skill{
-	{ID: "clink_clink", Name: "Clink", Slot: Auto, Color: "#E8A0B0", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Clink", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "clink_full_weight", Name: "Full Weight", Slot: Free, Color: "#F0D070", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Full Weight", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("clink_clink", "Clink", "#E8A0B0", "#FFF8E8", 900, 9),
+	swing("clink_full_weight", "Full Weight", "#F0D070", "#FFFFFF", 1800, 22),
 }
 
 // Those who were here before as well, each as strong as it fits the place.

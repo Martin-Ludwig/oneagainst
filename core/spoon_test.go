@@ -166,6 +166,7 @@ func TestTheClampWaitsForWhatLoads(t *testing.T) {
 	letPass(r, clampFirst-clampShows+2*frame)
 	b := &Bout{Foe: &r.Enemy, Heroes: &r.Hero, Dt: clampShows, Rng: r.game.rng}
 	r.Hero.Bar.start(r.Hero.Chains[costly].Next(), time.Minute)
+	r.Hero.charging = costly
 	if d.Pass(b); d.Held != 0 || r.Hero.Chains[costly].Rests {
 		t.Fatal("it clamps what loads")
 	}

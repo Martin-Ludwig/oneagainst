@@ -15,11 +15,7 @@ func init() {
 	showBill()
 	drop := scenery{
 		layers: "drop", light: [2]rl.Color{rl.White, rl.White},
-		day: [3][2]rl.Color{
-			{rl.White, rl.White},
-			{rl.White, rl.White},
-			{{R: 255, G: 240, B: 214, A: 255}, {R: 255, G: 242, B: 218, A: 255}},
-		},
+		day:    evening(rl.Color{R: 255, G: 240, B: 214, A: 255}, rl.Color{R: 255, G: 242, B: 218, A: 255}),
 		night:  rl.Color{R: 56, G: 64, B: 124, A: 255},
 		rays:   [2]float32{0.4, 0.55},
 		flower: "ticket", petals: [2]rl.Color{{R: 255, G: 248, B: 180, A: 255}, {R: 216, G: 192, B: 68, A: 255}},
@@ -39,7 +35,6 @@ func init() {
 	scale.layers, scale.stands, scale.stairs = "appraisal", appraisalStands, ""
 	scale.fars = []string{"1", "2", "empty"}
 
-	white := func(figure string) look { return look{figure, rl.White} }
 	actLook{
 		icons: map[string]string{
 			"repossessor_many_thanks": "ledger_gloves", "repossessor_everything_must_go": "ledger_tab",
@@ -52,9 +47,9 @@ func init() {
 			"The Scale": scale,
 		},
 		looks: map[string]look{
-			"The Repossessor": white("repossessor"), "Uncle Carat": white("unclecarat"), "The Long Arm": white("grabarm"),
-			"Price Gun": white("pricegun"), "Hard Hat": white("tinhelmet"), "Oldest Hard Hat": white("tinhelmet_big"),
-			"Fine Print": white("fineprint"), "Smallest Print": white("fineprint_big"),
+			"The Repossessor": plain("repossessor"), "Uncle Carat": plain("unclecarat"), "The Long Arm": plain("grabarm"),
+			"Price Gun": plain("pricegun"), "Hard Hat": plain("tinhelmet"), "Oldest Hard Hat": plain("tinhelmet_big"),
+			"Fine Print": plain("fineprint"), "Smallest Print": plain("fineprint_big"),
 			"Richest Scrapcat": {"scrapcat", rl.Color{R: 255, G: 226, B: 150, A: 255}},
 		},
 		rings:   map[string]float32{"grabarm": 118},

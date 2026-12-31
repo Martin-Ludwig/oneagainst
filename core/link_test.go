@@ -54,7 +54,7 @@ func TestLinkThatInterruptsIsAnAnswer(t *testing.T) {
 
 // An effect that the player has not learned leaves only the link away, and says nothing.
 func TestLinkWaitsForItsEffect(t *testing.T) {
-	before := knowing(func(string) bool { return false })
+	before := knowing(teachers, func(string) bool { return false })
 	for _, s := range Skills {
 		for i := range s.Stages {
 			if k := s.Stages[i].Link; k != nil && !before.may(&k.If) && s.under(before).Stages[i].Link != nil {

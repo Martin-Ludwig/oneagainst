@@ -2953,9 +2953,7 @@ var hush = EnemyKind{ID: "hush", Name: "Madame Hush", HP: 215, Power: 40, Pause:
 
 // hushSkills take something away, as politely as she can.
 var hushSkills = []*Skill{
-	{ID: "hush_slipper", Name: "Slipper", Slot: Auto, Color: "#C8B4F0", Spark: "#FFFFFF", Stages: []Move{
-		{Name: "Slipper", Time: 600 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
+	jab("hush_slipper", "Slipper", "#C8B4F0", "#FFFFFF", 600, 9),
 	{ID: "hush_dust", Name: "Moth Dust", Slot: Free, Color: "#E8D8A8", Spark: "#FFF8E0", Cooldown: 5 * time.Second, Stages: []Move{
 		{Name: "Moth Dust", Time: 700 * time.Millisecond, Energy: -2, Cast: true, Effects: []Effect{{Do: doDamage, Amount: 8}, {Do: doDrainEnergy, Amount: 2}}},
 	}},
@@ -2972,9 +2970,7 @@ var puddle = EnemyKind{ID: "puddle", Name: "Admiral Puddle", HP: 200, Power: 56,
 
 // puddleSkills are what a very small admiral throws out of a very large tub.
 var puddleSkills = []*Skill{
-	{ID: "puddle_duck", Name: "Rubber Duck", Slot: Auto, Color: "#FFD84A", Spark: "#FFF6C8", Stages: []Move{
-		{Name: "Rubber Duck", Time: 700 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 7}}},
-	}},
+	jab("puddle_duck", "Rubber Duck", "#FFD84A", "#FFF6C8", 700, 7),
 	{ID: "puddle_bubbles", Name: "Bubbles", Slot: Free, Color: "#F0B8E8", Spark: "#FFFFFF", Cooldown: 8 * time.Second, Stages: []Move{
 		{Name: "Bubbles", Time: 900 * time.Millisecond, Energy: -2, Cast: true, Effects: []Effect{{Do: doApply, Status: Shield, Amount: 14, To: bySelf}}},
 	}},
@@ -2992,9 +2988,7 @@ var inspector = EnemyKind{ID: "inspector", Name: "Inspector Stamp", HP: 180, Pow
 
 // stampSkills are what somebody does who fights strictly by the book.
 var stampSkills = []*Skill{
-	{ID: "stamp_tick", Name: "Tick", Slot: Auto, Color: "#C8D0F0", Spark: "#FFFFFF", Stages: []Move{
-		{Name: "Tick", Time: 700 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 8}}},
-	}},
+	jab("stamp_tick", "Tick", "#C8D0F0", "#FFFFFF", 700, 8),
 	{ID: "stamp_umbrella", Name: "Umbrella", Slot: Free, Color: "#7484B8", Spark: "#E0E8FF", Cooldown: 8 * time.Second, Stages: []Move{
 		{Name: "Umbrella", Time: 900 * time.Millisecond, Energy: -2, Cast: true, Effects: []Effect{{Do: doApply, Status: Shield, Amount: 16, To: bySelf}}},
 	}},
@@ -3924,9 +3918,7 @@ var gavel = EnemyKind{ID: "gavel", Name: "The Old Gavel", HP: 620, Power: 62, Pa
 var LastLot = &Set{ID: "acres", Name: RoamName, Place: RoamName, Color: "#F0C454", Spark: "#FFF1CF", Boss: gavel}
 
 var gavelSkills = []*Skill{
-	{ID: "gavel_tap", Name: "Any Bids", Slot: Auto, Color: "#D08C54", Spark: "#FFE8B0", Stages: []Move{
-		{Name: "Any Bids", Time: 650 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 8}}},
-	}},
+	jab("gavel_tap", "Any Bids", "#D08C54", "#FFE8B0", 650, 8),
 	{ID: "gavel_sale", Name: "Going Once", Slot: Free, Color: "#F0C454", Spark: "#FFFFFF", Cooldown: 11 * time.Second, Stages: []Move{
 		{Name: "Going Once", Time: 3400 * time.Millisecond, Big: true, Cast: true, Effects: []Effect{{Do: doSell, Amount: 16}}},
 	}},

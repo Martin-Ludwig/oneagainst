@@ -45,21 +45,13 @@ var guideTitles = guideText{"titles", "Titles", "Every foe here has a title that
 
 // The skills of the bosses are plain, their rules make the difference.
 var bodkinSkills = []*Skill{
-	{ID: "bodkin_prick", Name: "Prick", Slot: Auto, Color: "#C0C8D8", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Prick", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "bodkin_family_business", Name: "Family Business", Slot: Free, Color: "#D8B0C8", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Family Business", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("bodkin_prick", "Prick", "#C0C8D8", "#FFF8E8", 900, 9),
+	swing("bodkin_family_business", "Family Business", "#D8B0C8", "#FFFFFF", 1800, 22),
 }
 
 var pinkingSkills = []*Skill{
-	{ID: "pinking_snippet", Name: "Snippet", Slot: Auto, Color: "#784868", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Snippet", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "pinking_cut_it_off", Name: "Cut It Off", Slot: Free, Color: "#F0E0E8", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Cut It Off", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("pinking_snippet", "Snippet", "#784868", "#FFF8E8", 900, 9),
+	swing("pinking_cut_it_off", "Cut It Off", "#F0E0E8", "#FFFFFF", 1800, 22),
 }
 
 // Those who were here before as well, each as strong as it fits the place.

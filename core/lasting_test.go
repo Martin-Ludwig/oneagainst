@@ -80,7 +80,7 @@ func TestLastingPowerOfAnInterval(t *testing.T) {
 // The effects come slowly in the first act. A skill has to be worth its energy
 // before it wakes up, so it leaves something behind from the start.
 func TestSkillsLeaveSomethingFromTheStart(t *testing.T) {
-	l := knowing(func(string) bool { return false })
+	l := knowing(teachers, func(string) bool { return false })
 	last := 0 // area of the first acts that teaches an effect, everything they need is known after it
 	for i, a := range homeAreas {
 		if a.Teaches != noStatus {

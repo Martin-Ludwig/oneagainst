@@ -16,12 +16,8 @@ const (
 
 // The skills of the bosses are plain, their rules make the difference.
 var toldCaratSkills = []*Skill{
-	{ID: "told_tiny_slap", Name: "Tiny Slap", Slot: Auto, Color: "#A8D8E8", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Tiny Slap", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "told_ring_too_big", Name: "Ring Too Big", Slot: Free, Color: "#FFFFFF", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Ring Too Big", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("told_tiny_slap", "Tiny Slap", "#A8D8E8", "#FFF8E8", 900, 9),
+	swing("told_ring_too_big", "Ring Too Big", "#FFFFFF", "#FFFFFF", 1800, 22),
 }
 
 var toldFinale = Area{

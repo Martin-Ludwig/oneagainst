@@ -141,9 +141,8 @@ func (g *Game) startRun(a Area) {
 	if g.Profile.Astray() && !a.Pulls { // there is nobody to greet
 		r.Shake = Shake{}
 	}
-	if p := &g.Profile; a.Search && r.Shake.Alone && !p.has(bumpKey) {
+	if a.Search && r.Shake.Alone && g.Profile.first(bumpKey) {
 		r.Shake.Helped = true
-		p.Seen = append(p.Seen, bumpKey)
 		g.save()
 	}
 	r.eat()
@@ -238,7 +237,12 @@ func (r *Run) nextStage() {
 // meet leaves a new enemy only what is known here.
 func (r *Run) meet() {
 	r.Hero.Whistle = r.Enemy.Whistle
-	r.Hero.Inside = Nobody // the last one may have left without a defeat, see feud
+	// The last one may have left without a defeat, see feud, and its rule still held these.
+	r.Hero.Inside = Nobody
+	for i := range r.Hero.Chains {
+		c := &r.Hero.Chains[i]
+		c.Rests, c.Shut = false, 0
+	}
 	r.Enemy.Post = r.theirs
 	r.Enemy.Tide, r.Enemy.Weather = r.Tide, r.Hero.Weather
 	r.lay()
@@ -568,14 +572,12 @@ func (r *Run) advance(dt time.Duration) {
 			r.say(textTides)
 		}
 	}
-	if r.Area.Moody && r.Stage == 1 && r.Intro == 0 && !r.game.Profile.has(moodsKey) {
-		r.game.Profile.Seen = append(r.game.Profile.Seen, moodsKey)
-		r.say(textMoods)
+	if r.Area.Moody && r.Stage == 1 && r.Intro == 0 {
+		r.sayOnce(moodsKey, textMoods)
 	}
 	// A move that ends the fight explains nothing: the result is read there.
-	if hero.Post != nil && len(hero.Post.Open) > 0 && r.Enemy.Alive() && r.Intro == 0 && !r.game.Profile.has(twiceKey) {
-		r.game.Profile.Seen = append(r.game.Profile.Seen, twiceKey)
-		r.say(textTwice)
+	if hero.Post != nil && len(hero.Post.Open) > 0 && r.Enemy.Alive() && r.Intro == 0 {
+		r.sayOnce(twiceKey, textTwice)
 	}
 
 	r.explain()
@@ -769,7 +771,7 @@ func (r *Run) cleared() {
 // higher rank.
 func (p *Profile) waitsAfter(a Area) bool {
 	return slices.ContainsFunc(Worlds, func(w World) bool { return w.After == a.ID && p.Rank < w.Rank }) ||
-		a.Duel && slices.ContainsFunc(sequels, func(s Sequel) bool { return s.area().After == a.ID && p.Rank < s.area().Rank })
+		a.Duel && goesOn[a.ID] && slices.ContainsFunc(sequels, func(s Sequel) bool { return s.area().After == a.ID && p.Rank < s.area().Rank })
 }
 
 func (r *Run) levelUp() {

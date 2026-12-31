@@ -104,8 +104,8 @@ func (p *Profile) Needs(a Area) string {
 
 // endName is what an end is called, see World.End.
 func endName(end string) string {
-	if i := slices.IndexFunc(Worlds, func(w World) bool { return w.Finale.Set == nil && w.ID == end }); i >= 0 {
-		return Worlds[i].Name
+	if w := worldByID(end); w != nil && w.Finale.Set == nil {
+		return w.Name
 	}
 	return areaByID(end).Place
 }

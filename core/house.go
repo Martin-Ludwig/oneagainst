@@ -158,14 +158,12 @@ func (r *Run) explain() {
 	if r.Floor() == 0 || r.Intro > 0 || r.Twist.Shown() {
 		return
 	}
-	p := &r.game.Profile
 	for _, l := range [...]struct {
 		stage     int
 		key, line string
 	}{{1, entryKey, textFloorsLean}, {landingAt, banisterKey, textBanister}, {crookedFrom, floorsKey, textWhichWay}} {
-		if r.Depth() == l.stage && !p.has(l.key) {
-			p.Seen = append(p.Seen, l.key)
-			r.say(l.line)
+		if r.Depth() == l.stage {
+			r.sayOnce(l.key, l.line)
 		}
 	}
 }

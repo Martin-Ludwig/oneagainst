@@ -35,21 +35,13 @@ var guideSleepers = guideText{"sleepers", "Sleepers", "A skill that costs energy
 
 // The skills of the bosses are plain, their rules make the difference.
 var squeakyDoorSkills = []*Skill{
-	{ID: "squeaky_creak", Name: "Creak", Slot: Auto, Color: "#A87848", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Creak", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "squeaky_wide_open", Name: "Wide Open", Slot: Free, Color: "#E8D0A0", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Wide Open", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("squeaky_creak", "Creak", "#A87848", "#FFF8E8", 900, 9),
+	swing("squeaky_wide_open", "Wide Open", "#E8D0A0", "#FFFFFF", 1800, 22),
 }
 
 var conductorSkills = []*Skill{
-	{ID: "conductor_ticket_snip", Name: "Ticket Snip", Slot: Auto, Color: "#486890", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Ticket Snip", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "conductor_last_stop", Name: "Last Stop", Slot: Free, Color: "#F0E0A8", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Last Stop", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("conductor_ticket_snip", "Ticket Snip", "#486890", "#FFF8E8", 900, 9),
+	swing("conductor_last_stop", "Last Stop", "#F0E0A8", "#FFFFFF", 1800, 22),
 }
 
 // Those who were here before as well, each as strong as it fits the place.

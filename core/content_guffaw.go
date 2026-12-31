@@ -34,18 +34,14 @@ const (
 var guideMoods = guideText{"moods", "Moods", "Two basic hits in a row cheer a foe up, and it pays double. A move that costs energy annoys it, and it takes more damage."}
 
 var straightSkills = []*Skill{
-	{ID: "straight_line", Name: "Dry Line", Slot: Auto, Color: "#C8CCE8", Spark: "#F4ECFF", Stages: []Move{
-		{Name: "Dry Line", Time: 850 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
+	jab("straight_line", "Dry Line", "#C8CCE8", "#F4ECFF", 850, 9),
 	{ID: "straight_bow", Name: "Deep Bow", Slot: Free, Color: "#7C84B8", Spark: "#FFF4D0", Cooldown: 8 * time.Second, Stages: []Move{
 		{Name: "Deep Bow", Time: 1200 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 21}}},
 	}},
 }
 
 var laughSkills = []*Skill{
-	{ID: "laugh_ha", Name: "Ha", Slot: Auto, Color: "#C4B0F0", Spark: "#FFF4D0", Stages: []Move{
-		{Name: "Ha", Time: 700 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 7}}},
-	}},
+	jab("laugh_ha", "Ha", "#C4B0F0", "#FFF4D0", 700, 7),
 	{ID: "laugh_old", Name: "Old Punchline", Slot: Free, Color: "#A07CE0", Spark: "#FFF4D0", Cooldown: 7 * time.Second, Stages: []Move{
 		{Name: "Old Punchline", Time: 1300 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
 	}},

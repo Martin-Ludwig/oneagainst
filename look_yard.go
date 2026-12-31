@@ -21,11 +21,7 @@ func init() {
 
 	base := scenery{
 		light: [2]rl.Color{rl.White, rl.White},
-		day: [3][2]rl.Color{
-			{rl.White, rl.White},
-			{rl.White, rl.White},
-			{{R: 255, G: 226, B: 196, A: 255}, {R: 255, G: 230, B: 200, A: 255}},
-		},
+		day:   evening(rl.Color{R: 255, G: 226, B: 196, A: 255}, rl.Color{R: 255, G: 230, B: 200, A: 255}),
 		night: rl.Color{R: 64, G: 56, B: 96, A: 255},
 		rays:  [2]float32{0.4, 0.55},
 		air:   []weather{{count: 12, vx: -3, vy: -4, size: 3, color: rl.Color{R: 255, G: 200, B: 120, A: 255}, glows: true, flicker: 1}}, // sparks of the works
@@ -54,7 +50,6 @@ func init() {
 	furnace.petals = slag.petals
 	furnace.bloom, furnace.soul = rl.Color{R: 255, G: 180, B: 100, A: 255}, rl.Color{R: 255, G: 236, B: 200, A: 255}
 
-	white := func(figure string) look { return look{figure, rl.White} }
 	actLook{
 		places: map[string]scenery{
 			"The Slag Heap": slag, "The Pattern Loft": loft,
@@ -67,14 +62,14 @@ func init() {
 			"mother_oven_gloves": "bakery_mitt", "mother_big_ladle": "slag_ladle",
 		},
 		looks: map[string]look{
-			"Offcut": white("offcut"), "Biggest Offcut": white("offcut_big"),
-			"Tongs":    white("tongs"),
-			"Sawhorse": white("sawhorse"), "Fastest Sawhorse": white("sawhorse_big"),
-			"Knothole": white("knothole"), "Oldest Knothole": white("knothole_big"),
-			"Sandbag": white("sandbag"), "Heaviest Sandbag": white("sandbag_big"),
-			"Old Clinker": white("clinker"), "The Blueprint": white("blueprint"),
-			"The Night Watch": white("nightwatch"),
-			"Loudest Bellows": white("bellows_big"), "Brightest Wick": white("wick_big"),
+			"Offcut": plain("offcut"), "Biggest Offcut": plain("offcut_big"),
+			"Tongs":    plain("tongs"),
+			"Sawhorse": plain("sawhorse"), "Fastest Sawhorse": plain("sawhorse_big"),
+			"Knothole": plain("knothole"), "Oldest Knothole": plain("knothole_big"),
+			"Sandbag": plain("sandbag"), "Heaviest Sandbag": plain("sandbag_big"),
+			"Old Clinker": plain("clinker"), "The Blueprint": plain("blueprint"),
+			"The Night Watch": plain("nightwatch"),
+			"Loudest Bellows": plain("bellows_big"), "Brightest Wick": plain("wick_big"),
 		},
 		hangs:   map[string]rl.Vector2{"bent_spoon": {X: 116, Y: 146}}, // on the bare wall below the lifebelt
 		rings:   map[string]float32{"blueprint": 122},                  // it is wide, its ring needs this radius

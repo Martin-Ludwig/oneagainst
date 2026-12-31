@@ -19,12 +19,8 @@ const (
 
 // The skills of the bosses are plain, their rules make the difference.
 var littleSkills = []*Skill{
-	{ID: "little_one_finger", Name: "One Finger", Slot: Auto, Color: "#D8A878", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "One Finger", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "little_little_wave", Name: "Little Wave", Slot: Free, Color: "#F0E0C0", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Little Wave", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("little_one_finger", "One Finger", "#D8A878", "#FFF8E8", 900, 9),
+	swing("little_little_wave", "Little Wave", "#F0E0C0", "#FFFFFF", 1800, 22),
 }
 
 // Those who were here before as well, each as strong as it fits the place.

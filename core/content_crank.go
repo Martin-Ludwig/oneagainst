@@ -48,30 +48,18 @@ var guideBands = guideText{"bands", "Rubber bands", "A costly hit stretches a ba
 
 // The skills of the bosses are plain, their rules make the difference.
 var knotofbandsSkills = []*Skill{
-	{ID: "knotofbands_twang", Name: "Twang", Slot: Auto, Color: "#D87850", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Twang", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "knotofbands_let_go", Name: "Let Go", Slot: Free, Color: "#F0D8A0", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Let Go", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("knotofbands_twang", "Twang", "#D87850", "#FFF8E8", 900, 9),
+	swing("knotofbands_let_go", "Let Go", "#F0D8A0", "#FFFFFF", 1800, 22),
 }
 
 var sparekeySkills = []*Skill{
-	{ID: "sparekey_click", Name: "Click", Slot: Auto, Color: "#A8A090", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Click", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "sparekey_wrong_lock", Name: "Wrong Lock", Slot: Free, Color: "#F0D070", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Wrong Lock", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("sparekey_click", "Click", "#A8A090", "#FFF8E8", 900, 9),
+	swing("sparekey_wrong_lock", "Wrong Lock", "#F0D070", "#FFFFFF", 1800, 22),
 }
 
 var sugarcoachSkills = []*Skill{
-	{ID: "sugarcoach_clatter", Name: "Clatter", Slot: Auto, Color: "#E8E8F0", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Clatter", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "sugarcoach_shut_the_lid", Name: "Shut the Lid", Slot: Free, Color: "#D8A848", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Shut the Lid", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("sugarcoach_clatter", "Clatter", "#E8E8F0", "#FFF8E8", 900, 9),
+	swing("sugarcoach_shut_the_lid", "Shut the Lid", "#D8A848", "#FFFFFF", 1800, 22),
 }
 
 // Those who were here before as well, each as strong as it fits the place.

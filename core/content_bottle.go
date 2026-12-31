@@ -22,12 +22,8 @@ const (
 
 // The skills of the bosses are plain, their rules make the difference.
 var finnickSkills = []*Skill{
-	{ID: "finnick_snip", Name: "Snip", Slot: Auto, Color: "#D88858", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Snip", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "finnick_out_you_go", Name: "Out You Go", Slot: Free, Color: "#F0D8A8", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Out You Go", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("finnick_snip", "Snip", "#D88858", "#FFF8E8", 900, 9),
+	swing("finnick_out_you_go", "Out You Go", "#F0D8A8", "#FFFFFF", 1800, 22),
 }
 
 // Those who were here before as well, each as strong as it fits the place.

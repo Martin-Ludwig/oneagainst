@@ -67,30 +67,20 @@ const Disagreements = len(disagreements)
 
 // toastSkills are a small one and the speech, which begins again at once.
 var toastSkills = []*Skill{
-	{ID: "toast_clink", Name: "Little Clink", Slot: Auto, Color: "#E8C878", Spark: "#FFFFF0", Stages: []Move{
-		{Name: "Little Clink", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
+	jab("toast_clink", "Little Clink", "#E8C878", "#FFFFF0", 900, 9),
 	{ID: "toast_speech", Name: "The Speech", Slot: Free, Color: "#F4E4C0", Spark: "#FFFFFF", Cooldown: time.Second, Stages: []Move{
 		{Name: "The Speech", Time: 9 * time.Second, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 40}}},
 	}},
 }
 
 var maitreSkills = []*Skill{
-	{ID: "maitre_little_bow", Name: "Little Bow", Slot: Auto, Color: "#E8E8F0", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Little Bow", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "maitre_house_rule", Name: "House Rule", Slot: Free, Color: "#F4D8A8", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "House Rule", Time: 1700 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("maitre_little_bow", "Little Bow", "#E8E8F0", "#FFF8E8", 900, 9),
+	swing("maitre_house_rule", "House Rule", "#F4D8A8", "#FFFFFF", 1700, 22),
 }
 
 var agreeableSkills = []*Skill{
-	{ID: "agreeable_soft_napkin", Name: "Soft Napkin", Slot: Auto, Color: "#A8DCD0", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Soft Napkin", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "agreeable_please_stay", Name: "Please Stay", Slot: Free, Color: "#F4D8A8", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Please Stay", Time: 1700 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("agreeable_soft_napkin", "Soft Napkin", "#A8DCD0", "#FFF8E8", 900, 9),
+	swing("agreeable_please_stay", "Please Stay", "#F4D8A8", "#FFFFFF", 1700, 22),
 }
 
 // Those who were here before as well, each as strong as it fits the place.

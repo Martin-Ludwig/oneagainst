@@ -39,9 +39,7 @@ const (
 var guideFloors = guideText{"floors", "Crooked floors", "On a floor that leans towards you, foes hit harder and load slower. Where it leans away, they hit softer and load faster."}
 
 var houseSkills = []*Skill{
-	{ID: "house_door", Name: "Front Door", Slot: Auto, Color: "#A07CC4", Spark: "#FFF0D0", Stages: []Move{
-		{Name: "Front Door", Time: 850 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
+	jab("house_door", "Front Door", "#A07CC4", "#FFF0D0", 850, 9),
 	{ID: "house_tile", Name: "Loose Tile", Slot: Free, Color: "#A07CC4", Spark: "#FFF0D0", Cooldown: 7 * time.Second, Stages: []Move{
 		{Name: "Loose Tile", Time: 1300 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 21}}},
 	}},

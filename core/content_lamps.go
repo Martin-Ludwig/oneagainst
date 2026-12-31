@@ -21,12 +21,8 @@ const (
 
 // The skills of the bosses are plain, their rules make the difference.
 var oldTuskSkills = []*Skill{
-	{ID: "tusk_flipper", Name: "Flipper", Slot: Auto, Color: "#8C9CB8", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Flipper", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "tusk_heavy_sigh", Name: "Heavy Sigh", Slot: Free, Color: "#D8E4F0", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Heavy Sigh", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("tusk_flipper", "Flipper", "#8C9CB8", "#FFF8E8", 900, 9),
+	swing("tusk_heavy_sigh", "Heavy Sigh", "#D8E4F0", "#FFFFFF", 1800, 22),
 }
 
 // Those who were here before as well, each as strong as it fits the place.

@@ -175,8 +175,7 @@ func (m *Pockets) Update(in Input, _ time.Duration) {
 		return
 	}
 	m.press(in)
-	if in.moved() && m.Selected < len(m.Smalls) && m.Focus != m.Smalls[m.Selected] {
-		m.Focus = m.Smalls[m.Selected]
+	if follow(&m.ButtonList, in, m.Smalls, &m.Focus) {
 		m.layout()
 	}
 }

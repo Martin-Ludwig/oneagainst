@@ -127,8 +127,7 @@ func (m *GemList) Update(in Input, _ time.Duration) {
 		return
 	}
 	m.press(in)
-	if in.moved() && m.Selected < len(m.Cells) && m.Focus != m.Cells[m.Selected] {
-		m.Focus = m.Cells[m.Selected]
+	if follow(&m.ButtonList, in, m.Cells, &m.Focus) {
 		m.layout()
 	}
 }

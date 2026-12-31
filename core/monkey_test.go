@@ -36,6 +36,30 @@ func TestMonkeys(t *testing.T) {
 	}
 }
 
+// TestLateMonkeys does the same from the middle of the story on, where nobody gets who begins
+// at the title: every player starts in front of another area. All of them once:
+// go test -run LateMonkeys -monkeys 112 -frames 25000 .
+func TestLateMonkeys(t *testing.T) {
+	const step = 37 // so that a few players see different sagas
+	for i := range *monkeys {
+		seed := *monkey + uint64(i)
+		area := teachers[seed*step%uint64(len(teachers))].ID
+		t.Run(area, func(t *testing.T) {
+			t.Parallel()
+			m := newMonkeyPlayer(seed)
+			m.game.Profile = upTo(area)
+			m.game.save()
+			m.start() // loading fills in what somebody who comes from nowhere lacks
+			m.game.save()
+			for m.frame < *presses {
+				if err := m.play(); err != nil {
+					t.Fatalf("frame %d: %v\nthe last presses: %q", m.frame, err, m.done[max(len(m.done)-20, 0):])
+				}
+			}
+		})
+	}
+}
+
 // monkeyPlayer presses at random. Most of them get help in fights, or they would never see
 // more than the first areas.
 type monkeyPlayer struct {
@@ -91,10 +115,19 @@ func (m *monkeyPlayer) play() error {
 	if m.once(4000) {
 		m.game.save()
 		loaded, _, err := loadProfile(m.store)
-		if changed := differences(m.store.data, encode(&loaded)); err != nil || len(changed) > 0 {
+		changed := differences(m.store.data, encode(&loaded))
+		// the quests of the day move to where the two can go, as they would in the evening
+		moves := !slices.ContainsFunc(p.venues(), func(a Area) bool { return a.ID == p.Board.Area })
+		if moves {
+			changed = slices.DeleteFunc(changed, func(k string) bool { return k == "board" })
+		}
+		if err != nil || len(changed) > 0 {
 			return fmt.Errorf("loading changes %v, %v", changed, err)
 		}
 		m.start()
+		if moves {
+			m.game.save()
+		}
 	}
 	return nil
 }

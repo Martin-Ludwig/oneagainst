@@ -97,18 +97,19 @@ func (p *Profile) lineOf(all []lineOfDay) *lineOfDay {
 			}
 		}
 	}
-	if p.Shipless() { // the ship says nothing from so far away
-		if rest := slices.DeleteFunc(slices.Clone(fit), func(l *lineOfDay) bool { return l.names("Ship:") }); len(rest) > 0 {
+	without := func(drop func(*lineOfDay) bool) { // unless nothing would be left to say
+		if rest := slices.DeleteFunc(slices.Clone(fit), drop); len(rest) > 0 {
 			fit = rest
 		}
+	}
+	if p.Shipless() { // the ship says nothing from so far away
+		without(func(l *lineOfDay) bool { return l.names("Ship:") })
 	}
 	if p.Locked() { // nobody else is there
-		fit = slices.DeleteFunc(fit, func(l *lineOfDay) bool { return l.World == "" && !l.among() })
+		without(func(l *lineOfDay) bool { return l.World == "" && !l.among() })
 	}
 	if p.lent() {
-		if rest := slices.DeleteFunc(slices.Clone(fit), func(l *lineOfDay) bool { return l.names("Baron Magpie") }); len(rest) > 0 {
-			fit = rest
-		}
+		without(func(l *lineOfDay) bool { return l.names("Baron Magpie") })
 	}
 	i := slices.IndexFunc(fit, func(l *lineOfDay) bool { return !slices.Contains(p.Evenings, l.Key) })
 	if i < 0 {

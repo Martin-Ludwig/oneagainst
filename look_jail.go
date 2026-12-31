@@ -85,11 +85,7 @@ func init() {
 
 	lawn := scenery{
 		layers: "outerdoors", light: [2]rl.Color{rl.White, rl.White},
-		day: [3][2]rl.Color{
-			{rl.White, rl.White},
-			{rl.White, rl.White},
-			{{R: 255, G: 240, B: 214, A: 255}, {R: 255, G: 242, B: 218, A: 255}},
-		},
+		day:    evening(rl.Color{R: 255, G: 240, B: 214, A: 255}, rl.Color{R: 255, G: 242, B: 218, A: 255}),
 		night:  rl.Color{R: 56, G: 64, B: 124, A: 255},
 		rays:   [2]float32{0.4, 0.55},
 		flower: "ticket", petals: [2]rl.Color{{R: 252, G: 244, B: 208, A: 255}, {R: 216, G: 180, B: 240, A: 255}},
@@ -110,14 +106,13 @@ func init() {
 	wide := cell
 	wide.stairs = ""
 
-	white := func(figure string) look { return look{figure, rl.White} }
 	actLook{
 		places: map[string]scenery{"The Outer Doors": lawn, "Better Doors": better, "The Innermost Cell": cell, "Wide Hall": wide},
 		looks: map[string]look{
-			"Warden Wicket": white("wardenwicket"), "Tumbler": white("tumbler"),
-			"Door Knob": white("doorknob"), "Oldest Knob": white("doorknob_big"),
-			"Ball and Chain": white("ballchain"), "Angriest Pair": white("ballchain_big"),
-			"Master Key": white("masterkey"), "Loneliest Key": white("masterkey_big"),
+			"Warden Wicket": plain("wardenwicket"), "Tumbler": plain("tumbler"),
+			"Door Knob": plain("doorknob"), "Oldest Knob": plain("doorknob_big"),
+			"Ball and Chain": plain("ballchain"), "Angriest Pair": plain("ballchain_big"),
+			"Master Key": plain("masterkey"), "Loneliest Key": plain("masterkey_big"),
 			"Tallest Ladder": {"rolling_ladder", rl.Color{R: 255, G: 226, B: 196, A: 255}},
 		},
 		rings:   map[string]float32{"wardenwicket": 113, "tumbler": 118},

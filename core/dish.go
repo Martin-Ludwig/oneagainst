@@ -205,8 +205,7 @@ type Dishes struct {
 func (g *Game) showDishes(back func()) {
 	p := &g.Profile
 	m := &Dishes{Dishes: menu(), Focus: p.Suggested(), back: back, game: g}
-	if !p.has(dishSeen) {
-		p.Seen = append(p.Seen, dishSeen)
+	if p.first(dishSeen) {
 		g.save()
 	}
 	if m.Selected = len(m.Dishes); m.Focus == nil {
@@ -275,8 +274,7 @@ func (m *Dishes) Update(in Input, dt time.Duration) {
 		return
 	}
 	m.press(in)
-	if in.moved() && m.Selected < len(m.Dishes) && m.Focus != m.Dishes[m.Selected] {
-		m.Focus = m.Dishes[m.Selected]
+	if follow(&m.ButtonList, in, m.Dishes, &m.Focus) {
 		m.layout()
 	}
 }

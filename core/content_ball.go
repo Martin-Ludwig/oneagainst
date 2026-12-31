@@ -38,15 +38,11 @@ var wallflowerSkills = []*Skill{
 	{ID: "wallflower_no,_thanks", Name: "No, Thanks", Slot: Auto, Color: "#C88898", Spark: "#FFF8E8", Stages: []Move{
 		{Name: "No, Thanks", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
 	}},
-	{ID: "wallflower_i_lead", Name: "I Lead", Slot: Free, Color: "#F0E0C8", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "I Lead", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	swing("wallflower_i_lead", "I Lead", "#F0E0C8", "#FFFFFF", 1800, 22),
 }
 
 var bidderSkills = []*Skill{
-	{ID: "bidder_fifty_more", Name: "Fifty More", Slot: Auto, Color: "#4888A0", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Fifty More", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
+	jab("bidder_fifty_more", "Fifty More", "#4888A0", "#FFF8E8", 900, 9),
 	{ID: "bidder_going,_going", Name: "Going, Going", Slot: Free, Color: "#F0D070", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
 		{Name: "Going, Going", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
 	}},

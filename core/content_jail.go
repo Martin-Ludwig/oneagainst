@@ -31,27 +31,17 @@ var guideJail = guideText{"jail", "Behind bars", "A move that you steal is locke
 
 // The skills of the bosses are plain, their rules make the difference.
 var wicketSkills = []*Skill{
-	{ID: "wicket_slam", Name: "Slam", Slot: Auto, Color: "#688058", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Slam", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
+	jab("wicket_slam", "Slam", "#688058", "#FFF8E8", 900, 9),
 	{ID: "wicket_roll_call", Name: "Roll Call", Slot: Free, Color: "#A8B890", Spark: "#FFF8E8", Stages: []Move{
 		{Name: "Roll Call", Time: 1100 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 11}}},
 	}},
-	{ID: "wicket_closing_time", Name: "Closing Time", Slot: Free, Color: "#E8E0C8", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Closing Time", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
-	{ID: "wicket_lights_out", Name: "Lights Out", Slot: Free, Color: "#6070A0", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Lights Out", Time: 1600 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 19}}},
-	}},
+	swing("wicket_closing_time", "Closing Time", "#E8E0C8", "#FFFFFF", 1800, 22),
+	swing("wicket_lights_out", "Lights Out", "#6070A0", "#FFFFFF", 1600, 19),
 }
 
 var tumblerSkills = []*Skill{
-	{ID: "tumbler_pick", Name: "Pick", Slot: Auto, Color: "#B07848", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Pick", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "tumbler_roll_the_ball", Name: "Roll the Ball", Slot: Free, Color: "#F0D070", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Roll the Ball", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("tumbler_pick", "Pick", "#B07848", "#FFF8E8", 900, 9),
+	swing("tumbler_roll_the_ball", "Roll the Ball", "#F0D070", "#FFFFFF", 1800, 22),
 	{ID: "tumbler_skeleton_key", Name: "Skeleton Key", Slot: Free, Color: "#A8B8D0", Spark: "#FFFFFF", Cooldown: 7 * time.Second, Stages: []Move{
 		{Name: "Skeleton Key", Time: 1500 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 18}}},
 	}},

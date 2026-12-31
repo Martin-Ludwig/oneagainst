@@ -15,12 +15,8 @@ func init() {
 	starRules()
 	deck := scenery{
 		layers: "queueup", stands: queueupStands,
-		light: [2]rl.Color{rl.White, rl.White},
-		day: [3][2]rl.Color{
-			{rl.White, rl.White},
-			{rl.White, rl.White},
-			{{R: 255, G: 240, B: 214, A: 255}, {R: 255, G: 242, B: 222, A: 255}},
-		},
+		light:  [2]rl.Color{rl.White, rl.White},
+		day:    evening(rl.Color{R: 255, G: 240, B: 214, A: 255}, rl.Color{R: 255, G: 242, B: 222, A: 255}),
 		night:  rl.Color{R: 80, G: 84, B: 128, A: 255},
 		rays:   [2]float32{0.4, 0.55},
 		flower: "white", petals: [2]rl.Color{{R: 255, G: 250, B: 232, A: 255}, {R: 168, G: 164, B: 148, A: 255}},
@@ -28,14 +24,13 @@ func init() {
 		air: []weather{{count: 10, vx: -5, vy: -3, size: 3, color: rl.Color{R: 255, G: 252, B: 236, A: 255}, flicker: 0.8}}, // steam of the soup
 	}
 
-	figure := func(name string) look { return look{name, rl.White} }
 	before := onMaps["sevencourses"] // the roadside of the first course stays
 	actLook{
 		places: map[string]scenery{"The Soup Queue": deck},
 		looks: map[string]look{
-			"Second Spoon": figure("secondspoon"), "Luckiest Spoon": figure("secondspoon_big"),
-			"Bread Heel": figure("breadheel"), "Hardest Heel": figure("breadheel_big"),
-			"The Critic": figure("thecritic"),
+			"Second Spoon": plain("secondspoon"), "Luckiest Spoon": plain("secondspoon_big"),
+			"Bread Heel": plain("breadheel"), "Hardest Heel": plain("breadheel_big"),
+			"The Critic": plain("thecritic"),
 		},
 		icons: map[string]string{"the_critic_sniff": "queueup_pot", "the_critic_bad_review": "queueup_review"},
 		onMap: map[string]func(*hud, *core.Profile){"sevencourses": func(h *hud, p *core.Profile) {

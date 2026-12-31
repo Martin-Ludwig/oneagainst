@@ -150,7 +150,8 @@ func TestThePlanCountsForNothing(t *testing.T) {
 		}
 		r.Update(Input{}, frame)
 	}
-	if p.LostInARow != was.LostInARow || p.Day.Trips != was.Day.Trips || p.Day.Spent != was.Day.Spent || p.Supplies != was.Supplies || p.Trips[toldFinale.ID] != 0 {
+	earned := AchievementReward * len(p.Achievements) // the only thing it may bring
+	if p.LostInARow != was.LostInARow || p.Day.Trips != was.Day.Trips || p.Day.Spent != was.Day.Spent || p.Supplies != was.Supplies+earned || p.Trips[toldFinale.ID] != 0 {
 		t.Errorf("it counts: %+v", p.Day)
 	}
 }

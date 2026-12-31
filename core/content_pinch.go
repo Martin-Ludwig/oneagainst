@@ -41,30 +41,18 @@ var guideSalt = guideText{"salt", "Salt", "Every hit leaves a grain on whoever t
 
 // The skills of the bosses are plain, their rules make the difference.
 var saltcellarSkills = []*Skill{
-	{ID: "salt_cellar_sprinkle", Name: "Sprinkle", Slot: Auto, Color: "#D8E0E8", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Sprinkle", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "salt_cellar_all_of_it", Name: "All of It", Slot: Free, Color: "#F8F8F8", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "All of It", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("salt_cellar_sprinkle", "Sprinkle", "#D8E0E8", "#FFF8E8", 900, 9),
+	swing("salt_cellar_all_of_it", "All of It", "#F8F8F8", "#FFFFFF", 1800, 22),
 }
 
 var thebiglumpSkills = []*Skill{
-	{ID: "the_big_lump_bump", Name: "Bump", Slot: Auto, Color: "#E8E8F0", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Bump", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "the_big_lump_three_hundred", Name: "Three Hundred", Slot: Free, Color: "#C8D8E8", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Three Hundred", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("the_big_lump_bump", "Bump", "#E8E8F0", "#FFF8E8", 900, 9),
+	swing("the_big_lump_three_hundred", "Three Hundred", "#C8D8E8", "#FFFFFF", 1800, 22),
 }
 
 var thecatchSkills = []*Skill{
-	{ID: "the_catch_bow", Name: "Bow", Slot: Auto, Color: "#5888A8", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Bow", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "the_catch_matinee", Name: "Matinee", Slot: Free, Color: "#F0E890", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Matinee", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("the_catch_bow", "Bow", "#5888A8", "#FFF8E8", 900, 9),
+	swing("the_catch_matinee", "Matinee", "#F0E890", "#FFFFFF", 1800, 22),
 }
 
 // Those who were here before as well, each as strong as it fits the place.

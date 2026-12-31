@@ -10,7 +10,7 @@ Du baust die Regeln der Bosse und Orte aus `<ORDNER>/auftrag.md` in Go, mit Test
 
 ## Bau
 - Eine Datei `core/<name>.go`, ein exportierter Typ je Boss oder Ort (die Anzeige braucht ihn), dazu `core/<name>_test.go`. Zustand, den man sehen soll, in exportierte Felder mit Kommentar.
-- Anmelden: Boss in `Bosses` des Akts (`"gebiet": {Moves: …, Trick: newX}`), Ort in `Area.Trick`. Eigene Züge eines Bosses sind `[]*Skill` nach dem Muster von `nodSkills` in `core/content_even.go`, der Grundangriff zuerst.
+- Anmelden: Boss in `Bosses` des Akts (`"gebiet": {Moves: …, Trick: newX}`), Ort in `Area.Trick`. Eigene Züge eines Bosses sind `[]*Skill` nach dem Muster von `uncleCaratSkills` in `core/content_bill.go`, der Grundangriff zuerst. Für schlichte Züge, die nur Schaden machen, gibt es `jab` und `swing` (`core/act.go`); einen `Skill` von Hand schreiben nur, wenn er mehr tut.
 - Zählen für Challenges und Bitten: `b.Count("key")`, dann `counted`, `countedOnce` oder `countUp` in der Inhaltsdatei. Die Schlüssel werden gespeichert: nie umbenennen.
 - Zahlen als Konstanten mit Namen oben in deiner Datei.
 - Jede Zahl aus dem Auftrag gilt so, wie sie dasteht. Zeiten sind Sekunden der Uhr auf dem Schirm.

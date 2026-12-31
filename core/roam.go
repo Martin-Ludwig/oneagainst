@@ -125,8 +125,7 @@ func (r *Roam) speak(lines []string, then func()) {
 
 // tellOnce does it only the first time.
 func (r *Roam) tellOnce(key string, lines []string, then func()) {
-	if p := &r.game.Profile; !p.saw(Scene{Key: key}) {
-		p.Seen = append(p.Seen, key)
+	if r.game.Profile.first(key) {
 		r.game.save()
 		r.speak(lines, then)
 		return
@@ -800,6 +799,7 @@ func (r *Roam) offer() (Button, bool) {
 		return Button{Label: label, Do: func() { f(); r.keep() }}, true
 	}
 	equipment := Button{Label: textEquipment, Do: func() {
+		r.game.save() // where the two stand
 		r.game.showEquipment(0, func() {
 			r.game.Screen = r
 			r.fit()

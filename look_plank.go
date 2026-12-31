@@ -233,11 +233,7 @@ func init() {
 	plankRules()
 	harbour := scenery{
 		layers: "fullharbour", light: [2]rl.Color{rl.White, rl.White},
-		day: [3][2]rl.Color{
-			{rl.White, rl.White},
-			{rl.White, rl.White},
-			{{R: 255, G: 244, B: 226, A: 255}, {R: 255, G: 246, B: 230, A: 255}},
-		},
+		day:    evening(rl.Color{R: 255, G: 244, B: 226, A: 255}, rl.Color{R: 255, G: 246, B: 230, A: 255}),
 		night:  rl.Color{R: 56, G: 64, B: 124, A: 255},
 		rays:   [2]float32{0.35, 0.5},
 		flower: "white", petals: [2]rl.Color{{R: 255, G: 250, B: 240, A: 255}, {R: 148, G: 208, B: 224, A: 255}},
@@ -257,7 +253,6 @@ func init() {
 	ramp.day = [3][2]rl.Color{{rl.White, rl.White}, {rl.White, rl.White}, {{R: 255, G: 232, B: 204, A: 255}, {R: 255, G: 236, B: 210, A: 255}}}
 	ramp.rays = [2]float32{0.45, 0.6}
 
-	white := func(figure string) look { return look{figure, rl.White} }
 	actLook{
 		places: map[string]scenery{
 			"The Full Harbour": harbour, "The Wet Way": wet,
@@ -265,10 +260,10 @@ func init() {
 			"The Beach": ramp,
 		},
 		looks: map[string]look{
-			"Lifebuoy": white("lifebuoy"), "Keenest Buoy": white("lifebuoy_big"),
-			"Ticket Gull": white("ticketgull"), "Gull in Charge": white("ticketgull_big"), "Second Loudest": white("ticketgull_big"),
-			"Bucket": white("slosh"), "Heaviest Bucket": white("slosh_big"),
-			"The Tide Table": white("thetidetable"), "Loudest Gull": white("loudestgull"), "The Bucket Chain": white("bucketchain"),
+			"Lifebuoy": plain("lifebuoy"), "Keenest Buoy": plain("lifebuoy_big"),
+			"Ticket Gull": plain("ticketgull"), "Gull in Charge": plain("ticketgull_big"), "Second Loudest": plain("ticketgull_big"),
+			"Bucket": plain("slosh"), "Heaviest Bucket": plain("slosh_big"),
+			"The Tide Table": plain("thetidetable"), "Loudest Gull": plain("loudestgull"), "The Bucket Chain": plain("bucketchain"),
 		},
 		rings: map[string]float32{"thetidetable": 130, "loudestgull": 118, "bucketchain": 150},
 		figures: map[string][]string{

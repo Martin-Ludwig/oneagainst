@@ -35,30 +35,18 @@ var guideFullHarbour = guideText{"fullharbour", "The full harbour", "The tide tu
 
 // The skills of the bosses are plain, their rules make the difference.
 var tidetableSkills = []*Skill{
-	{ID: "tide_table_low_number", Name: "Low Number", Slot: Auto, Color: "#4890B0", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Low Number", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "tide_table_high_water", Name: "High Water", Slot: Free, Color: "#F0E8C8", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "High Water", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("tide_table_low_number", "Low Number", "#4890B0", "#FFF8E8", 900, 9),
+	swing("tide_table_high_water", "High Water", "#F0E8C8", "#FFFFFF", 1800, 22),
 }
 
 var loudestgullSkills = []*Skill{
-	{ID: "loudest_gull_peck", Name: "Peck", Slot: Auto, Color: "#E8E8F0", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Peck", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "loudest_gull_good_seats", Name: "Good Seats", Slot: Free, Color: "#F0A040", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Good Seats", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("loudest_gull_peck", "Peck", "#E8E8F0", "#FFF8E8", 900, 9),
+	swing("loudest_gull_good_seats", "Good Seats", "#F0A040", "#FFFFFF", 1800, 22),
 }
 
 var bucketchainSkills = []*Skill{
-	{ID: "bucket_chain_pass_it_on", Name: "Pass It On", Slot: Auto, Color: "#8890A0", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Pass It On", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "bucket_chain_eight_buckets", Name: "Eight Buckets", Slot: Free, Color: "#80C0E0", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Eight Buckets", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("bucket_chain_pass_it_on", "Pass It On", "#8890A0", "#FFF8E8", 900, 9),
+	swing("bucket_chain_eight_buckets", "Eight Buckets", "#80C0E0", "#FFFFFF", 1800, 22),
 }
 
 // Those who were here before as well, each as strong as it fits the place.

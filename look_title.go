@@ -91,11 +91,7 @@ func init() {
 
 	gate := scenery{
 		layers: "pins", light: [2]rl.Color{rl.White, rl.White},
-		day: [3][2]rl.Color{
-			{rl.White, rl.White},
-			{rl.White, rl.White},
-			{{R: 255, G: 232, B: 204, A: 255}, {R: 255, G: 236, B: 210, A: 255}},
-		},
+		day:    evening(rl.Color{R: 255, G: 232, B: 204, A: 255}, rl.Color{R: 255, G: 236, B: 210, A: 255}),
 		night:  rl.Color{R: 64, G: 52, B: 104, A: 255},
 		rays:   [2]float32{0.3, 0.45},
 		fars:   []string{"dark"}, // afterwards
@@ -109,15 +105,14 @@ func init() {
 	hall.layers, hall.stands = "ribbons", ribbonsStands
 	hall.petals = [2]rl.Color{{R: 255, G: 232, B: 240, A: 255}, {R: 88, G: 176, B: 168, A: 255}}
 
-	white := func(figure string) look { return look{figure, rl.White} }
 	actLook{
 		places: map[string]scenery{"The Pincushion Gate": gate, "The Ribbon Room": hall},
 		looks: map[string]look{
-			"Needle Guard": white("needleguard"), "Needle the Second": white("needleguard_big"),
-			"Hook and Eye": white("hookandeye"), "Oldest Couple": white("hookandeye_big"),
-			"Ribbon": white("ribbonfoe"), "Deepest Bow": white("ribbonfoe_big"),
+			"Needle Guard": plain("needleguard"), "Needle the Second": plain("needleguard_big"),
+			"Hook and Eye": plain("hookandeye"), "Oldest Couple": plain("hookandeye_big"),
+			"Ribbon": plain("ribbonfoe"), "Deepest Bow": plain("ribbonfoe_big"),
 			"Strictest Tape": {"tapemeasure", rl.Color{R: 255, G: 190, B: 190, A: 255}},
-			"Duke Bodkin":    white("dukebodkin"), "Madam Pinking": white("madampinking"),
+			"Duke Bodkin":    plain("dukebodkin"), "Madam Pinking": plain("madampinking"),
 		},
 		figures: map[string][]string{"Duke Bodkin": {"title_sash"}, "Madam Pinking": {"title_sash"}},
 		rings:   map[string]float32{"dukebodkin": 110, "madampinking": 110},

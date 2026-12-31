@@ -142,7 +142,7 @@ func (d *Dockmaster) Pass(b *Bout) bool {
 		return false
 	}
 	// what loads is finished first
-	if m := b.Heroes.Bar.Move; m != nil && m.Skill == b.Skill(d.Wiggles).Skill {
+	if b.Heroes.Charging(d.Wiggles) {
 		return false
 	}
 	d.clock = clampEvery // from now on, or the next one falls into the time of this one and is left out

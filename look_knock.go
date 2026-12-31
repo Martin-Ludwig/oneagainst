@@ -85,13 +85,12 @@ func init() {
 		air: []weather{{count: 10, vx: -2, vy: -3, size: 3, color: rl.Color{R: 200, G: 214, B: 255, A: 255}, glows: true, flicker: 1}}, // dust in the moonlight
 	}
 
-	white := func(figure string) look { return look{figure, rl.White} }
 	actLook{
 		places: map[string]scenery{"The Sleeping Ship": ship},
 		looks: map[string]look{
-			"Floorboard": white("floorboard"), "Loudest Board": white("floorboard_big"),
-			"Soup Pot": white("souppot"), "Proudest Pot": white("souppot_big"),
-			"The Night Light": white("nightlight"),
+			"Floorboard": plain("floorboard"), "Loudest Board": plain("floorboard_big"),
+			"Soup Pot": plain("souppot"), "Proudest Pot": plain("souppot_big"),
+			"The Night Light": plain("nightlight"),
 		},
 		figures: map[string][]string{"The Night Light": {"windows"}},
 		icons: map[string]string{

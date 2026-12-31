@@ -15,12 +15,8 @@ func init() {
 	courseRules()
 	market := scenery{
 		layers: "tasteless", stands: tastelessStands, frees: "somebodytoeatit", // view.freed: the taste is back
-		light: [2]rl.Color{rl.White, rl.White},
-		day: [3][2]rl.Color{
-			{rl.White, rl.White},
-			{rl.White, rl.White},
-			{{R: 255, G: 240, B: 214, A: 255}, {R: 255, G: 242, B: 222, A: 255}},
-		},
+		light:  [2]rl.Color{rl.White, rl.White},
+		day:    evening(rl.Color{R: 255, G: 240, B: 214, A: 255}, rl.Color{R: 255, G: 242, B: 222, A: 255}),
 		night:  rl.Color{R: 80, G: 84, B: 128, A: 255},
 		rays:   [2]float32{0.4, 0.55},
 		flower: "white", petals: [2]rl.Color{{R: 255, G: 250, B: 232, A: 255}, {R: 168, G: 164, B: 148, A: 255}},
@@ -41,16 +37,15 @@ func init() {
 	door.day = [3][2]rl.Color{{rl.White, rl.White}, {rl.White, rl.White}, {rl.White, rl.White}}
 	door.air = shelf.air
 
-	figure := func(name string) look { return look{name, rl.White} }
 	actLook{
 		places: map[string]scenery{"The Tasteless Market": market, "The Larder": shelf, "The Back Door": door},
 		looks: map[string]look{
-			"Runner-Up Radish": figure("radish"), "Proudest Radish": figure("radish_big"),
-			"Price Sticker": figure("pricesticker"),
-			"Stall Awning":  figure("stallawning"), "Fullest Awning": figure("stallawning_big"),
-			"Glass Bell": figure("glassbell"), "Loudest Bell": figure("glassbell_big"),
-			"Prize Pea": figure("prizepea"), "Roundest Pea": figure("prizepea_big"),
-			"Old Onion": figure("oldonion"), "The Crust": figure("thecrust"), "Miss Thyme": figure("missthyme"),
+			"Runner-Up Radish": plain("radish"), "Proudest Radish": plain("radish_big"),
+			"Price Sticker": plain("pricesticker"),
+			"Stall Awning":  plain("stallawning"), "Fullest Awning": plain("stallawning_big"),
+			"Glass Bell": plain("glassbell"), "Loudest Bell": plain("glassbell_big"),
+			"Prize Pea": plain("prizepea"), "Roundest Pea": plain("prizepea_big"),
+			"Old Onion": plain("oldonion"), "The Crust": plain("thecrust"), "Miss Thyme": plain("missthyme"),
 		},
 		icons: map[string]string{
 			"old_onion_peel": "tasteless_apple", "old_onion_everybody_cries": "tasteless_coats",

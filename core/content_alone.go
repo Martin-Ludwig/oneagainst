@@ -38,21 +38,13 @@ var guidePeace = guideText{"peace", "Leave in peace", "Some foes never attack. Y
 
 // The skills of the bosses are plain, their rules make the difference.
 var gooseSkills = []*Skill{
-	{ID: "goose_pat_pat", Name: "Pat Pat", Slot: Auto, Color: "#E8E0D0", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Pat Pat", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "goose_sit_down", Name: "Sit Down, Dear", Slot: Free, Color: "#D88858", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Sit Down, Dear", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("goose_pat_pat", "Pat Pat", "#E8E0D0", "#FFF8E8", 900, 9),
+	swing("goose_sit_down", "Sit Down, Dear", "#D88858", "#FFFFFF", 1800, 22),
 }
 
 var philippaSkills = []*Skill{
-	{ID: "philippa_scales", Name: "Scales", Slot: Auto, Color: "#786850", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Scales", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "philippa_second_movement", Name: "Second Movement", Slot: Free, Color: "#E8D8B8", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Second Movement", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("philippa_scales", "Scales", "#786850", "#FFF8E8", 900, 9),
+	swing("philippa_second_movement", "Second Movement", "#E8D8B8", "#FFFFFF", 1800, 22),
 }
 
 // Those who were here before as well, each as strong as it fits the place.

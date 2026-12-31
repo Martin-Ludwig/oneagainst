@@ -332,16 +332,6 @@ func (c Condition) check() error {
 	return nil
 }
 
-// SkillByID returns nil if there is no such skill.
-func SkillByID(id string) *Skill {
-	for _, s := range Skills {
-		if s.ID == id {
-			return s
-		}
-	}
-	return nil
-}
-
 // equip returns a chain for every skill of a loadout.
 func equip(ids []string) []Chain {
 	var chains []Chain

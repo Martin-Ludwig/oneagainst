@@ -16,19 +16,22 @@ import (
 // init, because the achievements of the worlds count skills and so depend on it.
 var teachers []Area
 
-func init() { teachers = Places() }
+func init() {
+	teachers = Places()
+	lookUp()
+}
 
 // lore is which statuses somebody knows.
 type lore [statusCount]bool
 
-// knowing is the lore of whoever beat the bosses that beaten says yes to.
-func knowing(beaten func(area string) bool) lore {
+// knowing is the lore of whoever beat those bosses among areas that beaten says yes to.
+func knowing(areas []Area, beaten func(area string) bool) lore {
 	var l lore
 	for _, s := range firstEffects {
 		l[s] = true
 	}
-	for _, a := range teachers {
-		if beaten(a.ID) {
+	for i := range areas {
+		if a := &areas[i]; a.Teaches != noStatus && beaten(a.ID) {
 			l[a.Teaches] = true
 		}
 	}
@@ -38,20 +41,20 @@ func knowing(beaten func(area string) bool) lore {
 
 // lore is what the player has learned. Nothing is saved for it, because the
 // challenges say the same.
-func (p *Profile) lore() lore { return knowing(p.beaten) }
+func (p *Profile) lore() lore { return knowing(teachers, p.beaten) }
 
 // someday is what can be learned in the game as it is now. The other effects wait
 // for areas still to come.
-func someday() lore { return knowing(func(string) bool { return true }) }
+func someday() lore { return knowing(teachers, anywhere) }
+
+func anywhere(string) bool { return true }
 
 // lore is what can be learned up to the finale of the world. Skills with effects of
 // later worlds do not count for it, so a world that is complete stays complete.
 func (w *World) lore() lore {
 	all := w.places()
 	last := slices.IndexFunc(teachers, func(a Area) bool { return a.ID == all[len(all)-1].ID })
-	return knowing(func(area string) bool {
-		return slices.ContainsFunc(teachers[:last+1], func(a Area) bool { return a.ID == area })
-	})
+	return knowing(teachers[:last+1], anywhere)
 }
 
 func (l lore) knows(e Effect) bool { return l[e.Status] && (e.Per == nil || l[e.Per.Status]) }

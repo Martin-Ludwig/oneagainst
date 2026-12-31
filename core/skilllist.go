@@ -165,9 +165,7 @@ func (m *SkillList) Update(in Input, _ time.Duration) {
 		return
 	}
 	m.press(in)
-	// Whoever walks through the skills with keys wants to read before choosing.
-	if in.moved() && m.Selected < len(m.Cells) && m.Focus != m.Cells[m.Selected] {
-		m.Focus = m.Cells[m.Selected]
+	if follow(&m.ButtonList, in, m.Cells, &m.Focus) {
 		m.layout()
 	}
 }

@@ -22,12 +22,8 @@ const (
 
 // The skills of the bosses are plain, their rules make the difference.
 var broomSkills = []*Skill{
-	{ID: "broom_stray_bristle", Name: "Stray Bristle", Slot: Auto, Color: "#C8A058", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Stray Bristle", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "broom_dust_storm", Name: "Dust Storm", Slot: Free, Color: "#E8E0D0", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Dust Storm", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("broom_stray_bristle", "Stray Bristle", "#C8A058", "#FFF8E8", 900, 9),
+	swing("broom_dust_storm", "Dust Storm", "#E8E0D0", "#FFFFFF", 1800, 22),
 }
 
 // Those who were here before as well, each as strong as it fits the place.

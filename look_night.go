@@ -111,16 +111,15 @@ func init() {
 		air: []weather{{count: 10, vx: -2, vy: 2, size: 3, color: rl.Color{R: 250, G: 248, B: 255, A: 255}, flicker: 1}}, // feathers in the air
 	}
 
-	white := func(figure string) look { return look{figure, rl.White} }
 	actLook{
 		places: map[string]scenery{"The Corridor": corridor},
 		icons: map[string]string{
 			"pillow_flop": "corridor_feathers", "pillow_big_flop": "corridor_swing",
 		},
 		looks: map[string]look{
-			"Slipper": white("slipper"), "Left Slipper": white("slipper_big"),
-			"Draught": white("draught"), "Coldest Draught": white("draught_big"),
-			"The Pillow": white("thepillow"),
+			"Slipper": plain("slipper"), "Left Slipper": plain("slipper_big"),
+			"Draught": plain("draught"), "Coldest Draught": plain("draught_big"),
+			"The Pillow": plain("thepillow"),
 		},
 		rings: map[string]float32{"thepillow": 110},                     // it is wide, its ring needs this radius
 		hangs: map[string]rl.Vector2{"feather_glass": {X: 356, Y: 154}}, // between the window and the stove pipe, see art/galley.py

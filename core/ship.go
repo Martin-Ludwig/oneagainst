@@ -34,7 +34,7 @@ func (w *World) parts() []*Part {
 
 // parts are those of a world that the story has come to.
 func (p *Profile) parts(w *World) []*Part {
-	return slices.DeleteFunc(w.parts(), func(part *Part) bool { return !p.reached(part.Place()) })
+	return slices.DeleteFunc(w.parts(), func(part *Part) bool { return !p.Reached(areaAt[part.Area]) })
 }
 
 // PartOf is the part to be found in an area, nil if there is none.
@@ -86,7 +86,7 @@ func (p *Profile) Aim() string {
 	}
 	if s := p.sequel(); s != nil && p.Ahead() == nil {
 		switch {
-		case !p.reached(s.area()):
+		case !p.Reached(s.area()):
 			return fmt.Sprintf(textRankOpens, s.area().Rank, s.area().Place)
 		case p.beaten(s.last()) && s.Wish != "" && !p.granted(s.Area):
 			return s.Wish

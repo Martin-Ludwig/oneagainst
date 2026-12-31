@@ -16,11 +16,7 @@ func init() {
 	showChair()
 	white := scenery{
 		layers: "whitepage", stands: whitepageStands, light: [2]rl.Color{rl.White, rl.White},
-		day: [3][2]rl.Color{
-			{rl.White, rl.White},
-			{rl.White, rl.White},
-			{{R: 236, G: 240, B: 255, A: 255}, {R: 240, G: 244, B: 255, A: 255}},
-		},
+		day:    evening(rl.Color{R: 236, G: 240, B: 255, A: 255}, rl.Color{R: 240, G: 244, B: 255, A: 255}),
 		night:  rl.Color{R: 92, G: 104, B: 168, A: 255},
 		rays:   [2]float32{0.3, 0.4},
 		flower: "rime", petals: [2]rl.Color{{R: 252, G: 252, B: 255, A: 255}, {R: 140, G: 164, B: 212, A: 255}},
@@ -45,7 +41,6 @@ func init() {
 	bench := white
 	bench.layers, bench.stands, bench.stairs, bench.drift = "saynothing", saynothingStands, "", drift{}
 
-	figure := func(name string) look { return look{name, rl.White} }
 	actLook{
 		places: map[string]scenery{
 			"The White Page": white, "Deeper White": deeper,
@@ -53,9 +48,9 @@ func init() {
 			"The Bench": bench,
 		},
 		looks: map[string]look{
-			"Footprint": figure("footprint"), "Snowdrift": figure("snowdrift"), "Deepest Drift": figure("snowdrift_big"), "Kindest Lamp": figure("lamplighter_big"),
-			"Curtain": figure("curtain"), "Window Seat": figure("windowseat"), "Heaviest Curtain": figure("curtain_big"), "Warmest Seat": figure("windowseat_big"),
-			"The Eraser": figure("eraser"), "The Reflection": figure("reflection"), "Colonel Latch": figure("colonel"),
+			"Footprint": plain("footprint"), "Snowdrift": plain("snowdrift"), "Deepest Drift": plain("snowdrift_big"), "Kindest Lamp": plain("lamplighter_big"),
+			"Curtain": plain("curtain"), "Window Seat": plain("windowseat"), "Heaviest Curtain": plain("curtain_big"), "Warmest Seat": plain("windowseat_big"),
+			"The Eraser": plain("eraser"), "The Reflection": plain("reflection"), "Colonel Latch": plain("colonel"),
 		},
 		figures: map[string][]string{"The Reflection": {"reflection_post", "reflection_wool", "reflection_none"}},
 		icons: map[string]string{

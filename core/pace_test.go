@@ -111,7 +111,7 @@ func (b *bot) journey(seed uint64, asks, buys bool) journey {
 			p.Seen = append(p.Seen, w.Arrival.Key)
 		} else if w != nil {
 			act.waited++
-		} else if s := p.sequel(); s != nil && !p.reached(s.area()) {
+		} else if s := p.sequel(); s != nil && !p.Reached(s.area()) {
 			if p.begin() != nil {
 				p.Seen = append(p.Seen, s.Scene.Key)
 			} else {

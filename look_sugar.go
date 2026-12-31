@@ -14,11 +14,7 @@ import (
 func init() {
 	avenue := scenery{
 		layers: "avenue", light: [2]rl.Color{rl.White, rl.White},
-		day: [3][2]rl.Color{
-			{rl.White, rl.White},
-			{rl.White, rl.White},
-			{{R: 255, G: 240, B: 224, A: 255}, {R: 255, G: 242, B: 228, A: 255}},
-		},
+		day:    evening(rl.Color{R: 255, G: 240, B: 224, A: 255}, rl.Color{R: 255, G: 242, B: 228, A: 255}),
 		night:  rl.Color{R: 72, G: 68, B: 132, A: 255},
 		rays:   [2]float32{0.4, 0.55},
 		flower: "rose", petals: [2]rl.Color{{R: 255, G: 224, B: 240, A: 255}, {R: 180, G: 148, B: 232, A: 255}},
@@ -39,7 +35,6 @@ func init() {
 	baking := avenue
 	baking.layers, baking.stands, baking.stairs = "baking", bakingStands, ""
 
-	white := func(figure string) look { return look{figure, rl.White} }
 	actLook{
 		icons: map[string]string{
 			"portrait_brush": "painter_dab", "portrait_varnish": "painter_coat",
@@ -52,11 +47,11 @@ func init() {
 			"The Market Square": baking,
 		},
 		looks: map[string]look{
-			"The Portrait": white("portrait"), "Bouquet": white("bouquet"), "Biggest Bouquet": white("bouquet_big"),
-			"Applause": white("applause"), "Longest Applause": white("applause_big"),
-			"The Seventh Layer": white("seventhlayer"), "Bitter Almond": white("bitteralmond"),
-			"Most Honest Almond": white("bitteralmond_big"), "Day-Old Dumpling": white("dumpling_old"),
-			"The Baker": white("baker"),
+			"The Portrait": plain("portrait"), "Bouquet": plain("bouquet"), "Biggest Bouquet": plain("bouquet_big"),
+			"Applause": plain("applause"), "Longest Applause": plain("applause_big"),
+			"The Seventh Layer": plain("seventhlayer"), "Bitter Almond": plain("bitteralmond"),
+			"Most Honest Almond": plain("bitteralmond_big"), "Day-Old Dumpling": plain("dumpling_old"),
+			"The Baker": plain("baker"),
 		},
 		rings: map[string]float32{"portrait": 113, "portrait_pale": 113, "seventhlayer": 113, "seventhlayer_6": 113,
 			"seventhlayer_5": 113, "seventhlayer_4": 113},

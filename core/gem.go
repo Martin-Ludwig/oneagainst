@@ -20,15 +20,6 @@ type Gem struct {
 	Effect Effect // of the gem in the weapon, elsewhere it works twice as much
 }
 
-// GemOf is the gem of a set, nil if it has none.
-func GemOf(set string) *Gem {
-	i := slices.IndexFunc(Gems, func(g Gem) bool { return g.ID == set })
-	if i < 0 {
-		return nil
-	}
-	return &Gems[i]
-}
-
 // power is what the gem does in a piece of equipment and how long it rests
 // then. The weapon in the first slot strikes all the time, so a gem works
 // there more often but only half as much.

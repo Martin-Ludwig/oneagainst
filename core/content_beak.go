@@ -22,12 +22,8 @@ const (
 
 // The skills of the bosses are plain, their rules make the difference.
 var billSkills = []*Skill{
-	{ID: "bill_peck", Name: "Peck", Slot: Auto, Color: "#F0B050", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Peck", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "bill_big_bill", Name: "Big Bill", Slot: Free, Color: "#F8F4E8", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Big Bill", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("bill_peck", "Peck", "#F0B050", "#FFF8E8", 900, 9),
+	swing("bill_big_bill", "Big Bill", "#F8F4E8", "#FFFFFF", 1800, 22),
 }
 
 // Those who were here before as well, each as strong as it fits the place.

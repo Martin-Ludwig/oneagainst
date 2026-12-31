@@ -15,11 +15,7 @@ func init() {
 	showHats()
 	slope := scenery{
 		layers: "slope", stands: slopeStands, stairs: "Upper Path", light: [2]rl.Color{rl.White, rl.White},
-		day: [3][2]rl.Color{
-			{rl.White, rl.White},
-			{rl.White, rl.White},
-			{{R: 255, G: 232, B: 228, A: 255}, {R: 255, G: 236, B: 230, A: 255}},
-		},
+		day:    evening(rl.Color{R: 255, G: 232, B: 228, A: 255}, rl.Color{R: 255, G: 236, B: 230, A: 255}),
 		night:  rl.Color{R: 60, G: 64, B: 120, A: 255},
 		rays:   [2]float32{0.3, 0.45},
 		flower: "rime", petals: [2]rl.Color{{R: 216, G: 244, B: 255, A: 255}, {R: 112, G: 176, B: 224, A: 255}},
@@ -41,7 +37,6 @@ func init() {
 	ridge.layers, ridge.stands, ridge.stairs = "ridge", ridgeStands, ""
 	ridge.night = rl.Color{R: 56, G: 52, B: 108, A: 255}
 
-	white := func(figure string) look { return look{figure, rl.White} }
 	actLook{
 		over: "hushmount",
 		steps: []mapStep{
@@ -65,11 +60,11 @@ func init() {
 			"winter_tuck_in": "huts_stool", "winter_thick_quilt": "huts_light",
 		},
 		looks: map[string]look{
-			"Snow Globe": white("snowglobe"), "Fullest Globe": white("snowglobe_big"),
-			"Icicle": white("icicle"), "Hole Punch": white("holepunch"), "Hungriest Punch": white("holepunch_big"),
-			"Boot Rack": white("bootrack"), "Tidiest Rack": white("bootrack_big"),
-			"The Rescuer": white("rescuer"), "The Sentry": white("sentry"),
-			"Big Letterbox": white("doorbox"), "Aunt Winter": white("auntwinter"),
+			"Snow Globe": plain("snowglobe"), "Fullest Globe": plain("snowglobe_big"),
+			"Icicle": plain("icicle"), "Hole Punch": plain("holepunch"), "Hungriest Punch": plain("holepunch_big"),
+			"Boot Rack": plain("bootrack"), "Tidiest Rack": plain("bootrack_big"),
+			"The Rescuer": plain("rescuer"), "The Sentry": plain("sentry"),
+			"Big Letterbox": plain("doorbox"), "Aunt Winter": plain("auntwinter"),
 			// The other champions are old friends under a cold light.
 			"Quietest Hare":       {"snowhare", rl.Color{R: 210, G: 226, B: 255, A: 255}},
 			"Most Patient Fisher": {"icefisher", rl.Color{R: 220, G: 232, B: 255, A: 255}},

@@ -15,11 +15,7 @@ func init() {
 	showSale()
 	receipt := scenery{
 		layers: "longreceipt", light: [2]rl.Color{rl.White, rl.White},
-		day: [3][2]rl.Color{
-			{rl.White, rl.White},
-			{rl.White, rl.White},
-			{{R: 255, G: 240, B: 214, A: 255}, {R: 255, G: 244, B: 222, A: 255}},
-		},
+		day:    evening(rl.Color{R: 255, G: 240, B: 214, A: 255}, rl.Color{R: 255, G: 244, B: 222, A: 255}),
 		night:  rl.Color{R: 56, G: 64, B: 124, A: 255},
 		rays:   [2]float32{0.35, 0.5},
 		flower: "ticket", petals: [2]rl.Color{{R: 255, G: 250, B: 232, A: 255}, {R: 240, G: 208, B: 112, A: 255}},
@@ -32,7 +28,6 @@ func init() {
 	roof := receipt
 	roof.layers, roof.stands, roof.fars = "notforsale", notforsaleStands, []string{"slid", "empty"}
 
-	white := func(figure string) look { return look{figure, rl.White} }
 	// The three things that may have been kept are one thing on the wall.
 	kept := rl.Vector2{X: 176, Y: 236}
 	actLook{
@@ -40,10 +35,10 @@ func init() {
 			"The Long Receipt": receipt, "The Counting House": counting, "The Auction": roof,
 		},
 		looks: map[string]look{
-			"The Real Uncle Carat": white("real_carat"), "Late Fee": white("latefee"), "Latest Fee": white("latefee_big"),
-			"Emptiest Gun": white("pricegun_big"), "The Exact Change": white("exactchange"), "Abacus": white("abacus"),
-			"Surest Abacus": white("abacus_big"), "Longest Measure": {"tapemeasure", rl.Color{R: 255, G: 190, B: 190, A: 255}},
-			"Grandmother Magpie": white("grandmother_magpie"),
+			"The Real Uncle Carat": plain("real_carat"), "Late Fee": plain("latefee"), "Latest Fee": plain("latefee_big"),
+			"Emptiest Gun": plain("pricegun_big"), "The Exact Change": plain("exactchange"), "Abacus": plain("abacus"),
+			"Surest Abacus": plain("abacus_big"), "Longest Measure": {"tapemeasure", rl.Color{R: 255, G: 190, B: 190, A: 255}},
+			"Grandmother Magpie": plain("grandmother_magpie"),
 		},
 		rings: map[string]float32{"exactchange": 118},
 		icons: map[string]string{
