@@ -71,7 +71,7 @@ func feathered(x float32, places []rl.Vector2) {
 // doors brings them a little closer.
 func apart(g *core.Game) float32 {
 	if r, ok := g.Screen.(*core.Run); ok && r.Area.ID == "corridor" {
-		return 118 - 4*float32(g.Profile.DoorLines())
+		return 88 - 3*float32(g.Profile.DoorLines())
 	}
 	return usually
 }

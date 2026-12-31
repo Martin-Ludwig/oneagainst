@@ -1,5 +1,5 @@
 // Starts a fight in every area.
-const areas = {meadow: [168, 338], cinder: [440, 334], jungle: [306, 222], graveyard: [336, 108], tower: [556, 200], neon: [466, 190]};
+const areas = {meadow: [168, 338], cinder: [440, 334], jungle: [306, 222], graveyard: [334, 127], tower: [556, 200], neon: [466, 190]};
 
 module.exports = async ({shot, tap, wait, save}) => {
   await save({rank: 20, gold: 99, supplies: 200});

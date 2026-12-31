@@ -250,9 +250,13 @@ func abs(v float32) float32 { return max(v, -v) }
 
 // shade draws the soft shadow at the feet and the one the sun throws.
 func (s *scene) shade(a *actor, f frame, state *core.Fighter) {
-	x, fade := a.home+a.x-a.knock*a.dir, a.presence(state)
-	drawAround(s.shadow, x-4*a.dir, groundY+1, 120, 26, 0, white(0.75*fade))
-	drawShadow(a.fig.base, f, x, groundY, 1, 0.46*fade*(1-0.5*s.hush))
+	x, y, fade := a.home+a.x-a.knock*a.dir, float32(groundY), a.presence(state)
+	if a == &s.hero {
+		up, _ := s.pair.front()
+		y -= up
+	}
+	drawAround(s.shadow, x-4*a.dir, y+1, 120, 26, 0, white(0.75*fade))
+	drawShadow(a.fig.base, f, x, y, 1, 0.46*fade*(1-0.5*s.hush))
 }
 
 // dim makes it darker behind a fighter, so that it stands out in every place.
@@ -305,6 +309,12 @@ func (s *scene) drawQueue(land rl.Color) {
 
 func (s *scene) drawActor(a *actor, f frame, state, foe *core.Fighter) {
 	x, y, fade := a.home+a.x-a.knock*a.dir, groundY-a.up, a.presence(state)
+	size := float32(pixel)
+	if a == &s.hero {
+		up, small := s.pair.front()
+		y, size = y-up, size*small
+	}
+	paint := func(t rl.Texture2D, tint rl.Color) { drawSized(t, f, x, y, 1, size, tint) }
 	if foe.Last.Reached() && state.Alive() {
 		hit := impactOf(foe.Last)
 		if age := foe.Last.Age - hit.freeze; age >= 0 && age < hit.shake {
@@ -325,29 +335,29 @@ func (s *scene) drawActor(a *actor, f frame, state, foe *core.Fighter) {
 		drawFacing(a.fig.base, f, x, y, -1, with(tinted(a.tint, tint), fade))
 		return
 	}
-	drawFrame(a.fig.base, f, x, y, with(tinted(a.tint, tint), fade))
+	paint(a.fig.base, with(tinted(a.tint, tint), fade))
 
 	// The light twin answers to every light in the scene.
 	s.light(func() {
-		drawFrame(a.fig.light, f, x, y, rl.Fade(keyLight, 0.22*fade*(1-s.hush)))
+		paint(a.fig.light, rl.Fade(keyLight, 0.22*fade*(1-s.hush)))
 		if n := state.Has(core.Rage); n > 0 && state.Alive() {
-			drawFrame(a.fig.light, f, x, y, rl.Fade(rl.Red, min(0.25+0.12*float32(n), 0.9)))
+			paint(a.fig.light, rl.Fade(rl.Red, min(0.25+0.12*float32(n), 0.9)))
 		}
 		if state.Coat != "" && state.Alive() { // it wears the color of the skill that hurt it
-			drawFrame(a.fig.base, f, x, y, rl.Fade(hue(state.Coat), 0.42))
+			paint(a.fig.base, rl.Fade(hue(state.Coat), 0.42))
 		}
 		if state.Bar.Move != nil && !unseen(state, state.Bar.Move) { // its own weapon
 			glow := 0.10 + 0.45*state.Bar.Progress()*state.Bar.Progress()
-			drawFrame(a.fig.light, f, x, y, rl.Fade(lightOf(state.Bar.Move), glow*(0.6+0.4*s.hush)))
+			paint(a.fig.light, rl.Fade(lightOf(state.Bar.Move), glow*(0.6+0.4*s.hush)))
 		}
 		if m := foe.Bar.Move; m != nil && s.hush > 0.05 { // that of the other one
-			drawFrame(a.fig.light, f, x, y, rl.Fade(lightOf(m), s.hush*foe.Bar.Progress()*0.7))
+			paint(a.fig.light, rl.Fade(lightOf(m), s.hush*foe.Bar.Progress()*0.7))
 		}
 		if s.flash > 0.02 {
-			drawFrame(a.fig.light, f, x, y, rl.Fade(s.flashOf, s.flash*0.85))
+			paint(a.fig.light, rl.Fade(s.flashOf, s.flash*0.85))
 		}
 		if foe.Last.Reached() && foe.Last.Age < impactOf(foe.Last).freeze+30*time.Millisecond { // hit: all white for a moment
-			drawFrame(a.fig.base, f, x, y, rl.Fade(rl.ColorLerp(s.flashOf, rl.White, 0.4), 0.75))
+			paint(a.fig.base, rl.Fade(rl.ColorLerp(s.flashOf, rl.White, 0.4), 0.75))
 		}
 	})
 }

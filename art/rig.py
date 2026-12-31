@@ -13,12 +13,18 @@ R = lambda *c: [hexc(x) for x in c]
 V = lambda *v: np.array(v, float)
 INK, WHITE = hexc('1c1028'), hexc('ffffff')
 SIZE_UP = 1.1   # both are a little larger than the moves were made for
+BEHIND = .9     # and whoever stands behind the other one a little smaller, see drawMate in pair.go
 MATS = dict(scarf=(R('56102c', '8c1a34', 'c62c38', 'ec5240', 'ff9660'), .2), steel=champion.MATS['steel'], trim=champion.MATS['trim'], grip=champion.MATS['grip'], boot=champion.MATS['boot'],
             iron=(R('2c3048', '505a78', '8490a8', 'bcc8d4', 'f4fafc'), .7))
 
 def mix(a, b, t):
     """The pose between two. What only one of them says gets lost."""
     return champion.mix({k: v for k, v in a.items() if k in b}, b, t)
+
+
+def behind(frames):
+    """The same as seen a step further away."""
+    return [f | dict(small=BEHIND) for f in frames]
 
 
 BUILD = dict(leg=9, thigh=4.1, shin=3.3, foot=1., hip=3.3, torso=16, waist=(4.9, 4.9), chest=(5.3, 5.3), chest_y=.72, sho=6.2, sho_y=13.2, arm=7.6,
@@ -154,7 +160,7 @@ class Rig:
 
 def render(p, build, mats, dress):
     """dress draws somebody on the rig and sets where light gathers: hilt, tip and off."""
-    b = BUILD | build; c = Canvas(W, H, OX, OY, yaw=30, pitch=8); c.world = np.eye(3) * SIZE_UP * b['size']; c.stretched = True; s = Rig(c, p, b); dress(s); s.draw_lines()
+    b = BUILD | build; c = Canvas(W, H, OX, OY, yaw=30, pitch=8); c.world = np.eye(3) * SIZE_UP * b['size'] * p.get('small', 1.); c.stretched = True; s = Rig(c, p, b); dress(s); s.draw_lines()
     img, twin = c.finish(MATS | mats, front=1, crisp=True)
     at = lambda v: (lambda q: [round(float(q[0] - OX), 1), round(float(q[1] - (H - OY)), 1)])(c.project(v))
     return img, twin, dict(hilt=at(s.hilt), tip=at(s.tip), off=at(s.off))

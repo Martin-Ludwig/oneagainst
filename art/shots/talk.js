@@ -12,7 +12,7 @@ module.exports = async ({shot, tap, wait, save, page}) => {
   for (let i = 0; i < 3; i++) await go(600, 20, 900);
   await shot('town');
   await go(460, 324);
-  await go(180, 152);
+  await go(182, 163);
   await go(546, 436);
   await shot('village');
   await go(320, 200);

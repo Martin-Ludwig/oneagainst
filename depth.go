@@ -32,9 +32,9 @@ func (s *scene) project(x, k float32) (px, py, size float32) {
 // between is painted where the far things end and the near ones begin, embers
 // is the light of what glows in the ground.
 func (s *scene) drawDepth(l *layers, place *scenery, sky, land, embers rl.Color, between func()) {
-	mid, ground, stands := l.mid, l.ground, place.stands
+	mid, ground, stands, hazy, soft := l.mid, l.ground, place.stands, l.hazy, l.soft
 	if l.lowMid.ID > 0 && s.pull.Lies() { // all the grass points to where it goes
-		mid, ground, stands = l.lowMid, l.lowGround, place.low
+		mid, ground, stands, hazy, soft = l.lowMid, l.lowGround, place.low, l.lowHazy, l.lowSoft
 	}
 	const skyTop = -30 // where the picture begins on the screen
 	far := l.far
@@ -80,14 +80,18 @@ func (s *scene) drawDepth(l *layers, place *scenery, sky, land, embers rl.Color,
 	}
 	const near = 0.45
 	n := 0
-	for n < len(stands) && stands[n].k < near {
+	for n < len(soft) && stands[n].k < near {
 		n++
 	}
-	s.drawStands(mid, stands[:n], land)
+	closer := func(tint rl.Color) {
+		s.drawStands(hazy, soft[n:], tint)
+		s.drawStands(mid, stands[len(soft):], tint)
+	}
+	s.drawStands(hazy, soft[:n], land)
 	between()
-	s.drawStands(mid, stands[n:], land)
+	closer(land)
 	if s.flash > 0.05 { // a hit lights up what stands close to it
-		s.light(func() { s.drawStands(mid, stands[n:], rl.Fade(s.flashOf, s.flash*0.4)) })
+		s.light(func() { closer(rl.Fade(s.flashOf, s.flash*0.4)) })
 	}
 }
 
@@ -122,7 +126,11 @@ func (s *scene) drawStands(sheet rl.Texture2D, stands []stand, tint rl.Color) {
 		x, _, size := s.project(o.x, o.k)
 		_, y, _ := s.project(o.x, o.foot)
 		p := pixel * size
-		if s.cheer > 0 && s.here.cheers > 0 && o.h < 48 {
+		tall := o.h
+		if o.k < sharpAt { // out of focus, with room around it
+			tall -= 2 * bleed
+		}
+		if s.cheer > 0 && s.here.cheers > 0 && tall < 48 {
 			y -= max(sin(t*15+float32(i)*1.9), 0) * 22 * o.k * min(s.cheer*2, 1)
 		}
 		left, top := round(x+o.left*p), round(y+o.top*p)

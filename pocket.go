@@ -23,7 +23,7 @@ func init() {
 		}
 		return display{draw: func(h *hud, view *scene) {
 			hop := min(float32(k.Age)/float32(riderHops), 1)
-			view.rider(k.Who, heroX-view.pair.apart-14, groundY-92-16*hop, 1, k.Age)
+			view.rider(k.Who, heroX-view.pair.apart-14, groundY-92-uphill*view.pair.deep-16*hop, 1, k.Age)
 		}}
 	})
 }

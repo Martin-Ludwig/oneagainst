@@ -6,7 +6,7 @@ module.exports = async ({shot, tap, wait, save, page}) => {
   await save({rank: 1});
   await go(460, 324); // explore
   await shot('map-new');
-  await go(336, 108); // a shut one
+  await go(334, 127); // a shut one
   await go(546, 436);
   await shot('map-shut');
   await go(284, 322); // Millstead
@@ -23,6 +23,6 @@ module.exports = async ({shot, tap, wait, save, page}) => {
   await shot('map-keys-go');
   await save({rank: 9, gold: 12345, supplies: 20, challenges: ids.map(i => i + '/boss')});
   await go(460, 324);
-  await go(180, 152); // Highbough
+  await go(182, 163); // Highbough
   await shot('map-done');
 };

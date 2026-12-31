@@ -52,8 +52,13 @@ func (h *hud) roaming(g *core.Game, r *core.Roam, view *scene) {
 	if len(h.roam) == 0 {
 		h.roam = map[string]rl.Texture2D{}
 		for _, name := range roamPictures {
-			h.roam[name] = loadTexture(name, rl.FilterPoint)
+			filter := rl.FilterPoint
+			if name == "acres_map" || name == "acres_clouds" { // shown larger than they are, without a focus
+				filter = rl.FilterBilinear
+			}
+			h.roam[name] = loadTexture(name, filter)
 		}
+		rl.SetTextureWrap(h.roam["acres_clouds"], rl.WrapRepeat)
 	}
 	if r.ShowsMap {
 		h.wholeMap(g, r)
@@ -61,10 +66,11 @@ func (h *hud) roaming(g *core.Game, r *core.Roam, view *scene) {
 	}
 	x, y := r.Camera()
 	x, y = round(x), round(y)
-	rl.DrawTexturePro(h.roam["acres"], rl.Rectangle{X: x / 2, Y: y / 2, Width: screenWidth / 2, Height: screenHeight / 2},
+	rl.DrawTexturePro(h.roam["acres"], rl.Rectangle{X: x, Y: y, Width: screenWidth, Height: screenHeight},
 		rl.Rectangle{Width: screenWidth, Height: screenHeight}, rl.Vector2{}, 0, rl.White)
 	h.blades(r, x, y)
 	h.folk(g, r, x, y)
+	h.acresLight(r.Weather(), view, x, y)
 	h.sky(r.Weather())
 	if r.Outcome != core.Fighting {
 		h.roamed(r)
@@ -150,8 +156,9 @@ func (h *hud) sky(w *core.Weather) {
 // the front.
 func (h *hud) folk(g *core.Game, r *core.Roam, x, y float32) {
 	type one struct {
-		foot float32
-		draw func()
+		x, foot float32
+		walks   bool
+		draw    func()
 	}
 	var all []one
 	var figures []string
@@ -172,7 +179,7 @@ func (h *hud) folk(g *core.Game, r *core.Roam, x, y float32) {
 		if stands {
 			figures = append(figures, lookOf(who).figure)
 		}
-		all = append(all, one{sy, func() {
+		all = append(all, one{sx, sy, false, func() {
 			switch {
 			case s.Kind == core.Crowd: // the last ones are the closest
 				for i, at := range crowdAt {
@@ -184,6 +191,9 @@ func (h *hud) folk(g *core.Game, r *core.Roam, x, y float32) {
 			case stands:
 				h.stands(who, sx, sy)
 			case s.Kind == core.Campfire:
+				if !s.Done { // it lights the ground around it
+					h.shine(sx, sy-6, 330+16*pulse(2.3), 230, with(amber, 0.4))
+				}
 				h.campfire(sx, sy, !s.Done)
 			case s.Kind == core.Find:
 				h.shine(sx, sy-10, 60+20*pulse(0.7), 60+20*pulse(0.7), with(gold, 0.5))
@@ -206,12 +216,13 @@ func (h *hud) folk(g *core.Game, r *core.Roam, x, y float32) {
 			step = float32(int(r.Walked/(110*time.Millisecond)) % 4)
 		}
 		fx, fy := round(px-x), round(py-y+10)
-		all = append(all, one{fy, func() {
+		all = append(all, one{fx, fy, true, func() {
 			rl.DrawEllipse(int32(fx), int32(fy-1), 12, 5, with(ink, 0.4))
+			cast(h.roam["walkers"], rl.Rectangle{X: step * walker.w, Y: row * walker.h, Width: walker.w, Height: walker.y}, fx, fy, -walker.x, 1)
 			rl.DrawTexturePro(h.roam["walkers"], rl.Rectangle{X: step * walker.w, Y: row * walker.h, Width: walker.w, Height: walker.h},
 				rl.Rectangle{X: fx - walker.x, Y: fy - walker.y, Width: walker.w, Height: walker.h}, rl.Vector2{}, 0, rl.White)
 			if core.FieldAt(tile) > 0 { // up to the knees
-				rl.DrawTexturePro(h.roam["acres"], rl.Rectangle{X: (fx + x - 14) / 2, Y: (fy + y - 8) / 2, Width: 14, Height: 5},
+				rl.DrawTexturePro(h.roam["acres"], rl.Rectangle{X: fx + x - 14, Y: fy + y - 8, Width: 28, Height: 10},
 					rl.Rectangle{X: fx - 14, Y: fy - 8, Width: 28, Height: 10}, rl.Vector2{}, 0, rl.White)
 			}
 		}})
@@ -223,9 +234,143 @@ func (h *hud) folk(g *core.Game, r *core.Roam, x, y float32) {
 	hx, hy := r.Spot()
 	walks(hx, hy, side(r.Facing), r.At)
 	slices.SortStableFunc(all, func(a, b one) int { return cmp.Compare(a.foot, b.foot) })
+	next := 0
+	things := func(until float32) { // what stands behind this line
+		for ; next < len(acresThings) && float32(acresThings[next][2])-y < until; next++ {
+			spot := &acresThings[next]
+			box := acresBox(next, x, y)
+			if box.X > screenWidth || box.X+box.Width < 0 || box.Y > screenHeight || box.Y+box.Height < 0 {
+				delete(h.faded, next)
+				continue
+			}
+			hides := slices.ContainsFunc(all, func(o one) bool {
+				return float32(spot[2])-y >= o.foot && o.x > box.X+6 && o.x < box.X+box.Width-6 && box.Y < o.foot-8
+			})
+			alpha := h.fade(next, hides)
+			k := acresKinds[spot[0]]
+			rl.DrawTexturePro(h.roam["acres_things"], rl.Rectangle{X: float32(k[0]), Y: float32(k[1]), Width: box.Width, Height: box.Height}, box, rl.Vector2{}, 0, with(rl.White, alpha))
+		}
+	}
 	for _, o := range all {
+		things(o.foot)
 		o.draw()
 	}
+	things(screenHeight + 200)
+	h.unfocused(x, y)
+	for _, o := range all { // in front of that, nobody gets lost at the edge
+		if o.walks && (o.foot < edgeAbove || o.foot > screenHeight-edgeBelow) {
+			o.draw()
+		}
+	}
+}
+
+// acresBox is where one of the things on the map is on the screen.
+func acresBox(i int, x, y float32) rl.Rectangle {
+	spot := &acresThings[i]
+	k := &acresKinds[spot[0]]
+	return rl.Rectangle{X: float32(spot[1]-k[4]) - x, Y: float32(spot[2]-k[5]) - y, Width: float32(k[2]), Height: float32(k[3])}
+}
+
+// seeThrough is what is left of a thing that hides somebody.
+const seeThrough = 0.42
+
+// fade lets a thing get see-through while it hides somebody, and back again.
+func (h *hud) fade(i int, hides bool) float32 {
+	alpha, ok := h.faded[i]
+	if !ok {
+		alpha = 1
+	}
+	target := float32(1)
+	if hides {
+		target = seeThrough
+	}
+	if alpha = approach(alpha, target, 9, rl.GetFrameTime()); alpha > 0.99 {
+		delete(h.faded, i)
+		return 1
+	}
+	if h.faded == nil {
+		h.faded = map[int]float32{}
+	}
+	h.faded[i] = alpha
+	return alpha
+}
+
+// The rows at the upper and the lower edge of the screen that are out of focus.
+const (
+	edgeAbove = 110
+	edgeBelow = 70
+)
+
+// unfocused lays the small picture of the whole map over both edges, which looks like a
+// lens that is only sharp in the middle.
+func (h *hud) unfocused(x, y float32) {
+	t := h.roam["acres_map"]
+	const scale = float32(core.RoamW*core.TileSize) / screenWidth
+	strip := func(top, high float32, above, below rl.Color) {
+		src := rl.Rectangle{X: x / scale, Y: (y + top) / scale, Width: screenWidth / scale, Height: high / scale}
+		blend(t, src, rl.Rectangle{Y: top, Width: screenWidth, Height: high}, above, below)
+	}
+	clear, soft := with(rl.White, 0), with(rl.White, 0.92)
+	strip(0, edgeAbove, soft, clear)
+	strip(screenHeight-edgeBelow, edgeBelow, clear, soft)
+}
+
+// blend draws a part of a picture that turns from one tint above to another one below.
+func blend(t rl.Texture2D, src, at rl.Rectangle, above, below rl.Color) {
+	w, high := float32(t.Width), float32(t.Height)
+	rl.SetTexture(t.ID)
+	rl.Begin(rl.Quads)
+	corner := func(c rl.Color, u, v, x, y float32) {
+		rl.Color4ub(c.R, c.G, c.B, c.A)
+		rl.TexCoord2f(u/w, v/high)
+		rl.Vertex2f(x, y)
+	}
+	corner(above, src.X, src.Y, at.X, at.Y)
+	corner(below, src.X, src.Y+src.Height, at.X, at.Y+at.Height)
+	corner(below, src.X+src.Width, src.Y+src.Height, at.X+at.Width, at.Y+at.Height)
+	corner(above, src.X+src.Width, src.Y, at.X+at.Width, at.Y)
+	rl.End()
+	rl.SetTexture(0)
+}
+
+// cast lays the shadow of a picture on the ground, to the left like those that are painted
+// there. left is the edge of the picture from the foot, its lower edge is the ground.
+func cast(t rl.Texture2D, src rl.Rectangle, x, foot, left, size float32) {
+	high := src.Height * size
+	a, b := x+left*size, x+(left+src.Width)*size
+	drawQuad(t, src, [4]rl.Vector2{{X: a - high*0.7, Y: foot - high*0.2}, {X: a, Y: foot}, {X: b, Y: foot}, {X: b - high*0.7, Y: foot - high*0.2}}, with(ink, 0.34))
+}
+
+// acresLight is the air above the map: shadows of clouds that wander, the last sun between
+// them, and mist where one looks far.
+func (h *hud) acresLight(w *core.Weather, view *scene, x, y float32) {
+	now := float32(rl.GetTime())
+	const size = 3.5 // of a pixel of the clouds
+	t := h.roam["acres_clouds"]
+	rl.DrawTexturePro(t, rl.Rectangle{X: (x + now*14) / size, Y: (y + now*5) / size, Width: screenWidth / size, Height: screenHeight / size},
+		rl.Rectangle{Width: screenWidth, Height: screenHeight}, rl.Vector2{}, 0, with(rl.White, 0.32))
+	mist := rl.Color{R: 220, G: 236, B: 200, A: 255}
+	switch w.Key {
+	case "moon":
+		mist = rl.Color{R: 120, G: 130, B: 200, A: 255}
+	case "rain":
+		mist = rl.Color{R: 150, G: 172, B: 196, A: 255}
+	}
+	rl.DrawRectangleGradientV(0, 0, screenWidth, 120, with(mist, 0.42), with(mist, 0))
+	if w.Key != "rain" { // beams from the upper right
+		beam := rl.Color{R: 255, G: 232, B: 176, A: 255}
+		if w.Key == "moon" {
+			beam = rl.Color{R: 150, G: 170, B: 255, A: 255}
+		}
+		view.light(func() {
+			for i, b := range [...][2]float32{{330, 90}, {452, 140}, {560, 80}} {
+				drawAround(view.glow, b[0], 150, b[1], 760, 29, with(beam, 0.13+0.04*sin(now*0.5+float32(i)*2)))
+			}
+		})
+	}
+	rl.BeginBlendMode(rl.BlendMultiplied)
+	rl.DrawTexturePro(view.vignette, whole(view.vignette), rl.Rectangle{Width: screenWidth, Height: screenHeight}, rl.Vector2{}, 0, rl.White)
+	rl.EndBlendMode()
 }
 
 // crowdAt is where the first few of a crowd stand, from the back to the front.
@@ -259,6 +404,7 @@ func (h *hud) standsSized(name string, x, foot, size float32, late time.Duration
 	f := idle[int((rl.GetTime()+late.Seconds())/0.15)%len(idle)]
 	x, foot = round(x), round(foot)
 	rl.DrawEllipse(int32(x), int32(foot-2), 24*size, 7*size, with(ink, 0.4))
+	cast(t, f.source(), x, foot+(f.Top+f.H)*size, f.Left, size)
 	rl.DrawTexturePro(t, f.source(), rl.Rectangle{X: x + f.Left*size, Y: foot + f.Top*size, Width: f.W * size, Height: f.H * size}, rl.Vector2{}, 0, l.tint)
 }
 
@@ -529,7 +675,7 @@ func pulseAt(t float32) float32 { return abs(sin(t * rl.Pi)) }
 // wholeMap shows everything at once.
 func (h *hud) wholeMap(g *core.Game, r *core.Roam) {
 	h.keepPortraits(nil)
-	t := h.roam["acres"]
+	t := h.roam["acres_map"]
 	rl.DrawTexturePro(t, whole(t), rl.Rectangle{Width: screenWidth, Height: screenHeight}, rl.Vector2{}, 0, rl.White)
 	if r.Phase == core.OnQuests { // who wants what, where the map has only trees
 		box(0, 430, screenWidth, 50, with(ink, 0.7))

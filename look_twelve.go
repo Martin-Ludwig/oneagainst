@@ -207,12 +207,13 @@ func twelveRules() {
 func (h *hud) nearlyCounts(view *scene, left int) {
 	p := &view.pair
 	if fig := view.figures["nearly"]; fig != nil && p.him != nil {
-		x := float32(heroX) + view.hero.x
+		x, y := float32(heroX)+view.hero.x, float32(groundY)
 		if p.ahead {
-			x = heroX - p.apart + p.x + view.hero.adrift
+			at, _ := view.mateAt()
+			x, y = at.X, at.Y
 		}
 		a := loop(fig.anim("idle"), view.now, 130*time.Millisecond)
-		drawSized(fig.base, a, x+nearlyX, groundY-6-nearlyUp, -1, nearlySize, rl.White)
+		drawSized(fig.base, a, x+nearlyX, y-nearlyUp, -1, nearlySize, rl.White)
 	}
 	box(countX-14, countY-4, 28, 26, ink)
 	box(countX-12, countY-2, 24, 22, hollow)

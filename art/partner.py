@@ -438,7 +438,7 @@ def frames():
     out['kick'] = [kick, kick | dict(wind=.5), mix(kick, IDLE, .6)]
     for name in ('hurt', 'down'): out[name] = [f | dict(handR=(4, 20, 12) if name == 'hurt' else (15, 16, 8), handL=tuple(np.array(f['handL']) + (3, -2, 0))) for f in F[name]]
     out['rest'] = [P['rest'] | dict(wind=i / 6, bob=.5 * np.sin(i / 3 * np.pi)) for i in range(6)]
-    greeting(out)
+    greeting(out); out['back'] = rig.behind(out['idle'])
     return out
 
 

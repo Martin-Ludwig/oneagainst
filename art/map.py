@@ -17,11 +17,11 @@ from scene import noise
 rgb = lambda c: np.array(hexc(c), float)
 ART = os.path.dirname(os.path.abspath(__file__)); W, LAND = 320, 196
 PLACES = dict(ship=(30, 163), meadow=(84, 169), millstead=(142, 161), cinder=(220, 167), jungle=(153, 111),
-              highbough=(90, 76), graveyard=(168, 54), neon=(233, 95), tower=(278, 100), roof=(278, 53))
+              highbough=(84, 76), graveyard=(168, 54), neon=(233, 95), tower=(278, 100), roof=(278, 53))
 WAY = ['ship', 'meadow', 'millstead', 'cinder', 'jungle', 'highbough', 'graveyard', 'neon', 'tower']
 BEND = {('cinder', 'jungle'): [(204, 138)], ('jungle', 'highbough'): [(112, 104)], ('graveyard', 'neon'): [(206, 70)]}     # a point the way takes in between
 
-PATHS = [('meadow', (72, 140), (66, 110), (76, 92), 'highbough'), ('cinder', (250, 146), (276, 126), 'tower')]     # ways around what may be shut, greenPaths in core/content.go
+PATHS = [('meadow', (72, 140), (66, 110), (72, 92), 'highbough'), ('cinder', (250, 146), (276, 126), 'tower')]     # ways around what may be shut, greenPaths in core/content.go
 
 R = lambda *c: [hexc(x) for x in c]
 MATS = METAL | {
@@ -222,7 +222,7 @@ def paint(open_way=False):
     # what stands on it, from back to front
     r = np.random.default_rng(4); x0, y0 = MILL; T = [(x, y, t, .4) for x, y, t in (
         (*np.add(PLACES['ship'], (3, 9)), wreck()), (124, 154, house()), (146, 147, house(yaw=-26, w=6)), (157, 160, house(w=4)), (x0, y0, windmill()),
-        (222, 164, works()), (90, 80, treehouse(1.05)), (69, 73, treehouse(.78, -20)), (112, 74, treehouse(.8)), (168, 56, chapel()), (280, 101, tower()))]
+        (222, 164, works()), (84, 80, treehouse(1.05)), (61, 73, treehouse(.78, -20)), (107, 74, treehouse(.8)), (168, 56, chapel()), (280, 101, tower()))]
     for i, (x, y, h, sign) in enumerate(((219, 90, 9, 'pink'), (236, 84, 13, 'teal'), (250, 92, 9, None), (246, 104, 6, 'pink'), (212, 102, 5, 'teal'), (259, 74, 8, None), (302, 88, 9, None), (300, 108, 7, None), (262, 114, 5, None), (308, 74, 6, None), (249, 66, 6, None))): T.append((x, y, block(i + 1, h, 'slate', sign), .4))
     kinds = ([tree(i) for i in range(4)] + [tree(9, s=.7)] + [pine(i) for i in range(2)], [tree(i, 'deep', 1.05) for i in range(4)] + [palm(i) for i in range(4)], [bare(i) for i in range(3)] + [tomb(i) for i in range(4)], [rock(i) for i in range(3)] + [rock(7, 'iron', .7)], [block(20, 4), block(21, 3), block(23, 4)]); gap = (17, 9, 13, 16, 17); pts = []
     field = np.zeros((LAND, W), bool)
@@ -246,7 +246,7 @@ def paint(open_way=False):
     s.a[jy - 16:jy - 1, jx + 15:jx + 19] = rgb('a8e8e8') / 255; s.a[jy - 16:jy - 1:3, jx + 16] = 1; s.a[jy - 2:jy, jx + 12:jx + 22] = rgb('e8fcf8') / 255
     # light: the sun on the meadow, night over the big town, the first light above its roof
     s.a *= 1 - .20 * np.clip(near(262, 90, 60) * 1.5, 0, 1)[..., None] * np.array([1, .8, .3])
-    for (x, y, q, c, k) in ((222, 160, 26, 'ff9030', .5), (142, 150, 26, 'ffc870', .2), (278, 40, 26, 'ffb060', .55), (228, 86, 22, 'ff50a8', .30), (168, 48, 20, '50e0d0', .22), (90, 66, 22, 'ffe090', .15)): s.glow(x, y, q, c, k)
+    for (x, y, q, c, k) in ((222, 160, 26, 'ff9030', .5), (142, 150, 26, 'ffc870', .2), (278, 40, 26, 'ffb060', .55), (228, 86, 22, 'ff50a8', .30), (168, 48, 20, '50e0d0', .22), (84, 66, 22, 'ffe090', .15)): s.glow(x, y, q, c, k)
     return s.a
 
 
@@ -298,12 +298,12 @@ def sheet(world, paint, turning, finds):
 
 
 def main(*worlds):
-    import acts, map_august, map_bay, map_case, map_depot, map_dusk, map_even, map_guffaw, map_low, map_post, map_rounds, map_smooth, map_yesterday
+    import map_tilt, acts, map_august, map_bay, map_case, map_depot, map_dusk, map_even, map_guffaw, map_low, map_post, map_rounds, map_smooth, map_yesterday
     made = dict(green=(paint, sails, FINDS), dusk=(map_dusk.paint, map_dusk.wheel, map_dusk.FINDS), low=(map_low.paint, map_low.wheel, map_low.FINDS), case=(map_case.paint, map_case.wheel, map_case.FINDS), depot=(map_depot.paint, map_depot.wheel, map_depot.FINDS), august=(map_august.paint, map_august.wheel, map_august.FINDS),
                 rounds=(map_rounds.paint, sails, map_rounds.FINDS), bay=(map_bay.paint, sails, map_bay.FINDS), guffaw=(map_guffaw.paint, map_guffaw.wheel, map_guffaw.FINDS), postoffice=(map_post.paint, map_post.vane, map_post.FINDS), yesterday=(map_yesterday.paint, map_yesterday.wheel, map_yesterday.FINDS), evenfield=(map_even.paint, map_even.vane, map_even.FINDS), smooth=(map_smooth.paint, map_smooth.vane, map_smooth.FINDS), **{w: (m.paint, m.wheel, m.FINDS) for w, m in acts.merged('MAPS').items()})                # nothing turns there, but the sheets are all alike
     places = {}                                                                # the same for every map, whether it is painted or not
     for world, (land, turning, finds) in made.items():
-        at = sheet(world, land, turning, finds) if not worlds or world in worlds else way_of(np.zeros((OPEN + LAND, W, 4), np.uint8), *[np.zeros((LAND, W, 3))] * 2, small(turning, finds)); places[world] = at
+        at = map_tilt.sheet(world, map_tilt.flat.paint, turning, finds) if world == 'green' and (not worlds or world in worlds) else sheet(world, land, turning, finds) if not worlds or world in worlds else way_of(np.zeros((OPEN + LAND, W, 4), np.uint8), *[np.zeros((LAND, W, 3))] * 2, small(turning, finds)); places[world] = at
     if not worlds or 'depot' in worlds:                                        # there everything that is brought back changes the map
         for back in range(1, 5): sheet(f'depot_{back}', lambda o: map_depot.paint(o, back), map_depot.wheel, map_depot.FINDS)
     if not worlds or 'august' in worlds:                                       # there a stamp falls after every boss, and in the end one house is green
@@ -323,13 +323,13 @@ def main(*worlds):
     for w, late in acts.merged('OVER').items():
         if not worlds or w in worlds: sheet(f'{w}_1', late, *made[w][1:])
     for name, (w, later) in acts.merged('LATER').items():
-        if not worlds or w in worlds: sheet(name, later, *made[w][1:])
+        if not worlds or w in worlds: (map_tilt.sheet if w == 'green' else sheet)(name, later, *made[w][1:])
     if any(p[:10] != places['green'][:10] for p in places.values()): sys.exit('what turns has another size on one of the maps')
     at = places['green']; box = lambda b: '{X: %d, Y: %d, Width: %d, Height: %d}' % b; n = lambda w: len(made[w][2])
     rects = lambda first: [f'\t"{name}": {box(b)},' for w in made for name, b in zip(made[w][2], places[w][10 + first * n(w):][:n(w)])]
     go = ['// Code generated by art/map.py. DO NOT EDIT.', '', 'package main', '', 'import rl "github.com/gen2brain/raylib-go/raylib"', '', '// The map is painted half as large as it is shown. The pictures that move on it',
           '// lie below it in the same file, on every map in the same places.', f'const mapLand = {LAND}', '', '// mapOpen is where the way begins that is open, as large as the map.', f'const mapOpen = {OPEN}', '', '// mapTurns are what turns on a map, a quarter turn: a windmill or a big wheel.', 'var mapTurns = [...]rl.Rectangle{'] + [f'\t{box(b)},' for b in at[:6]] + ['}', '',
-          '// mapAxles are where their middles are.', 'var mapAxles = map[string]rl.Vector2{', '\t"green": {X: %d, Y: %d},' % (MILL[0] + 1, MILL[1] - SAILS), '\t"dusk": {X: %d, Y: %d},' % map_dusk.AXLE, '\t"low": {X: %d, Y: %d},' % map_low.AXLE, '\t"case": {X: %d, Y: %d},' % map_case.AXLE, '\t"depot": {X: %d, Y: %d},' % map_depot.AXLE, '\t"august": {X: %d, Y: %d},' % map_august.AXLE, '\t"guffaw": {X: %d, Y: %d},' % map_guffaw.AXLE, '\t"postoffice": {X: %d, Y: %d},' % map_post.AXLE, '\t"yesterday": {X: %d, Y: %d},' % map_yesterday.AXLE, '\t"evenfield": {X: %d, Y: %d},' % map_even.AXLE, '\t"smooth": {X: %d, Y: %d},' % map_smooth.AXLE, *['\t"%s": {X: %d, Y: %d},' % (w, *m.AXLE) for w, m in acts.merged('MAPS').items()], '}', '',
+          '// mapAxles are where their middles are.', 'var mapAxles = map[string]rl.Vector2{', '\t"green": {X: %d, Y: %d},' % map_tilt.axle(), '\t"dusk": {X: %d, Y: %d},' % map_dusk.AXLE, '\t"low": {X: %d, Y: %d},' % map_low.AXLE, '\t"case": {X: %d, Y: %d},' % map_case.AXLE, '\t"depot": {X: %d, Y: %d},' % map_depot.AXLE, '\t"august": {X: %d, Y: %d},' % map_august.AXLE, '\t"guffaw": {X: %d, Y: %d},' % map_guffaw.AXLE, '\t"postoffice": {X: %d, Y: %d},' % map_post.AXLE, '\t"yesterday": {X: %d, Y: %d},' % map_yesterday.AXLE, '\t"evenfield": {X: %d, Y: %d},' % map_even.AXLE, '\t"smooth": {X: %d, Y: %d},' % map_smooth.AXLE, *['\t"%s": {X: %d, Y: %d},' % (w, *m.AXLE) for w, m in acts.merged('MAPS').items()], '}', '',
           '// mapHero is the hero, small.', 'var mapHero = [...]rl.Rectangle{'] + [f'\t{box(b)},' for b in at[6:8]] + ['}', '', '// mapPartner is who comes along.', 'var mapPartner = [...]rl.Rectangle{'] + [f'\t{box(b)},' for b in at[8:10]] + ['}', '', '// mapFinds are the small things by the road.', 'var mapFinds = map[string]rl.Rectangle{'] + rects(0) + ['}', '', '// mapFresh are the same as long as nobody looked at them.', 'var mapFresh = map[string]rl.Rectangle{'] + rects(1) + ['}', '']
     open(f'{ART}/../mapart.go', 'w').write('\n'.join(go))
 

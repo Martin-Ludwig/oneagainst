@@ -3159,11 +3159,12 @@ var nights = map[string][]Night{
 func init() { maps.Copy(nights, depotNights) }
 
 // greenSpots are the spots of Green World in the order of the road. An area is
-// open by its rank, not by the road.
+// open by its rank, not by the road. The map is seen from a slant: art/map_tilt.py says
+// where a point of the flat one lies.
 var greenSpots = []Spot{
-	{Key: shipSpot, Name: "Tiebreaker", At: Point{60, 326}},
-	{Key: "basic", At: Point{168, 338}},
-	{Key: "millstead", Name: "Millstead", After: "basic", At: Point{284, 322}, Lines: []string{"Miller: The mill turns without any wind."}, News: []Hearsay{
+	{Key: shipSpot, Name: "Tiebreaker", At: Point{61, 324}},
+	{Key: "basic", At: Point{168, 337}},
+	{Key: "millstead", Name: "Millstead", After: "basic", At: Point{284, 320}, Lines: []string{"Miller: The mill turns without any wind."}, News: []Hearsay{
 		{"fire", []string{"Miller: I sold my Tuesday to a very polite bird."}},
 		{"clockwork", []string{"Miller: My clock's been right since you went to that tower."}},
 		{"shadow", []string{"Miller: You smell of warm milk, I could nap."}},
@@ -3184,24 +3185,24 @@ var greenSpots = []Spot{
 		{"dawn", []string{"Miller: I waved when you flew over, and then I dozed off."}},
 		{"dawn", []string{"Miller: Was it Tuesday again? I've missed it."}},
 	}},
-	{Key: "bottle", Name: "Bottle", At: Point{348, 328}, Stop: &Stop{
-		Before: "fire", At: Point{374, 342}, Touch: Point{358, 332}, Supplies: 2,
+	{Key: "bottle", Name: "Bottle", At: Point{348, 326}, Stop: &Stop{
+		Before: "fire", At: Point{374, 341}, Touch: Point{360, 333}, Supplies: 2,
 		Hint: "Something glitters by the road",
 		Text: "The note inside invites you to an auction at sunrise.",
 	}},
-	{Key: "fire", At: Point{440, 334}},
-	{Key: "mould", Name: "Old mould", At: Point{374, 254}, Stop: &Stop{
-		Before: "wild", At: Point{398, 244}, Touch: Point{382, 258}, Gold: 20,
+	{Key: "fire", At: Point{440, 333}},
+	{Key: "mould", Name: "Old mould", At: Point{372, 253}, Stop: &Stop{
+		Before: "wild", At: Point{394, 244}, Touch: Point{383, 257}, Gold: 20,
 		Hint: "Somebody stands by the road",
 		Text: "A cake tin as tall as you, with a scarf.",
 	}},
-	{Key: "wild", At: Point{306, 222}, Way: []Point{{408, 276}}},
-	{Key: "hopper", Name: "Tiny hopper", At: Point{232, 211}, Stop: &Stop{
-		Before: "wild", At: Point{208, 222}, Touch: Point{232, 226}, Supplies: 1,
+	{Key: "wild", At: Point{307, 224}, Way: []Point{{405, 274}}},
+	{Key: "hopper", Name: "Tiny hopper", At: Point{239, 214}, Stop: &Stop{
+		Before: "wild", At: Point{216, 224}, Touch: Point{231, 239}, Supplies: 1,
 		Hint: "Something small sits there",
 		Text: "It is always here before you.",
 	}},
-	{Key: "highbough", Name: "Highbough", At: Point{180, 152}, Way: []Point{{224, 208}}, After: "basic", Market: true,
+	{Key: "highbough", Name: "Highbough", At: Point{182, 163}, Way: []Point{{231, 211}}, After: "basic", Market: true,
 		Lines: []string{"Lookout: If you see lights ahead at night, that's Midnight."},
 		News: []Hearsay{
 			{"basic", []string{"Trader: I'd have sold that door in the meadow."}},
@@ -3243,28 +3244,28 @@ var greenSpots = []Spot{
 			{"dawn", []string{"Smith: Baby waved at your ship."}},
 			{"dawn", []string{"Trader: Bring me something rare, I pay well."}},
 		}},
-	{Key: "stone", Name: "Old stone", At: Point{251, 125}, Stop: &Stop{
-		Before: "ritual", At: Point{266, 102}, Touch: Point{258, 125}, Gold: 40,
+	{Key: "stone", Name: "Old stone", At: Point{251, 140}, Stop: &Stop{
+		Before: "ritual", At: Point{273, 122}, Touch: Point{258, 140}, Gold: 40,
 		Hint:  "There is a picture on the stone",
 		Text:  "There were two moons until a bird sold one.",
 		Later: "Ghoul: Nobody sits on his bench, even now.", When: since("picnic"),
 	}},
-	{Key: "ritual", At: Point{336, 108}},
-	{Key: "wall", Name: "Painted wall", At: Point{412, 140}, Stop: &Stop{
-		Before: "clockwork", At: Point{434, 128}, Touch: Point{442, 116}, Supplies: 3,
+	{Key: "ritual", At: Point{334, 127}},
+	{Key: "wall", Name: "Painted wall", At: Point{402, 153}, Stop: &Stop{
+		Before: "clockwork", At: Point{420, 143}, Touch: Point{427, 119}, Supplies: 3,
 		Hint: "The paint is still wet",
 		Text: "Sold by a bird: a bridge, a song and all Tuesdays.",
 	}},
-	{Key: "neon", At: Point{466, 190}, Way: []Point{{412, 140}}},
-	{Key: "clockwork", At: Point{556, 200}},
-	{Key: "dawn", At: Point{556, 106}},
+	{Key: "neon", At: Point{459, 195}, Way: []Point{{402, 153}}},
+	{Key: "clockwork", At: Point{537, 204}},
+	{Key: "dawn", At: Point{541, 112}},
 }
 
 // greenPaths lead around the areas that may be shut: to the village from the meadow,
 // and to Midnight Tower, which opens before Neon Alley. art/map.py paints them.
 var greenPaths = []Path{
-	{From: "basic", To: "highbough", Way: []Point{{144, 280}, {132, 220}, {152, 184}}},
-	{From: "fire", To: "clockwork", Way: []Point{{500, 292}, {552, 252}}},
+	{From: "basic", To: "highbough", Way: []Point{{150, 278}, {145, 222}, {160, 190}}},
+	{From: "fire", To: "clockwork", Way: []Point{{495, 290}, {540, 251}}},
 }
 
 // duskSpots are the spots of Long Dusk. The road starts at the harbour, and the wind blows

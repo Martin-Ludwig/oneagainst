@@ -1,18 +1,20 @@
 """Unsold Acres, the map of the free roam prototype: shapes that have grown, cut into tiles.
 
-python3 acres.py     assets/acres.png (16 pixels for a tile) and core/acres.txt
+python3 acres.py     assets/acres.png (32 pixels for a tile, only the ground), acres_things.png and acresart.go (what stands on it, see acres_things.py),
+                     acres_map.png (everything, small), acres_clouds.png and core/acres.txt
 
 The text has a row for each row of tiles, first what is there and then whose area it is:
 '#' shut, '.' open, '1' to '9' one of the fields of tall grass; g graveyard, n neon, c cinder, m meadow.
 """
-import math, os, random
+import math, os, subprocess, sys
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image
 from scipy import ndimage
 from raster import hexc
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-W, H, S = 60, 45, 16
+W, H, S = 60, 45, int(os.environ.get('ACRES', 32))     # the text is cut at 16 pixels for a tile, as it always was
+Q = S // 16
 yy, xx = np.mgrid[0:H * S, 0:W * S]; X, Y = ((xx + .5) / S).astype(np.float32), ((yy + .5) / S).astype(np.float32)
 
 
@@ -113,118 +115,66 @@ def ground():
     for z in range(4):
         for k, colors in ((T, SOIL), (ROAD, PATH), (CLEAR, LAWN), (GRASS, DEEP)): m = (zone == z) & (kind == k); img[m] = colors[z][lv[m]]
     for k in (ROAD, CLEAR):                                             # an edge of trodden earth
-        m = kind == k; e = m & near(~m & ~np.isin(kind, (CLEAR, GRASS, FORT)), 2); img[e] *= .8
+        m = kind == k; e = m & near(~m & ~np.isin(kind, (CLEAR, GRASS, FORT)), 2 * Q); img[e] *= .8
     deep = ndimage.distance_transform_edt(np.isin(kind, (WATER, SLAG)))
-    m = kind == WATER; img[m] = ramp('24507c', '2c6090', '3874a4')[np.clip((deep[m] / 5).astype(int), 0, 2) * -1 + 2]; img[m & (deep <= 2)] = hexc('8cc4dc')
-    img[m & (noise(.5, 21) > .6) & (yy % 5 == 0)] = hexc('78b4d8')
-    m = kind == SLAG; img[m] = ramp('a02c1c', 'e45c20', 'ff8c30')[np.clip((deep[m] / 4).astype(int), 0, 2)]; img[m & (noise(.8, 31) > .3) & (deep > 5)] = hexc('ffd060'); img[m & (deep <= 3)] = hexc('4c1c1c')
-    m = kind == FORT; img[m] = ramp('8c8478', '9a9284', 'a8a090')[lv[m]]; img[m & (((yy + (xx // 20 % 2) * 8) % 16 == 0) | (xx % 20 == 0))] = hexc('7a7268')
+    m = kind == WATER; img[m] = ramp('24507c', '2c6090', '3874a4')[np.clip((deep[m] / 5 / Q).astype(int), 0, 2) * -1 + 2]; img[m & (deep <= 2 * Q)] = hexc('8cc4dc')
+    img[m & (noise(.5, 21) > .6) & (yy % (5 * Q) < Q)] = hexc('78b4d8')
+    m = kind == SLAG; img[m] = ramp('a02c1c', 'e45c20', 'ff8c30')[np.clip((deep[m] / 4 / Q).astype(int), 0, 2)]; img[m & (noise(.8, 31) > .3) & (deep > 5 * Q)] = hexc('ffd060'); img[m & (deep <= 3 * Q)] = hexc('4c1c1c')
+    m = kind == FORT; img[m] = ramp('8c8478', '9a9284', 'a8a090')[lv[m]]; img[m & (((yy // Q + (xx // Q // 20 % 2) * 8) % 16 == 0) | (xx // Q % 20 == 0))] = hexc('7a7268')
     return img
 
 
 def rise(img, m, tall, top, face, joint):
     """Something m stands up: its lower edge is a face, so high in pixels."""
-    front = m & ~np.roll(m, -tall, 0); img[m] = hexc(top); img[front] = hexc(face)
-    img[front & (((yy % 6) == 0) | ((xx + yy // 6 % 2 * 5) % 10 == 0))] = hexc(joint); img[m & ~np.roll(m, 2, 0)] = np.minimum(np.array(hexc(top)) * 1.28, 255); img[m & ~np.roll(m, -1, 0)] = hexc('1c1624')
-    shade = np.roll(m, 5, 0) & ~m; img[shade] *= .7
+    v, u = yy // Q, xx // Q; front = m & ~np.roll(m, -tall * Q, 0); img[m] = hexc(top); img[front] = hexc(face)
+    img[front & (((v % 6) == 0) | ((u + v // 6 % 2 * 5) % 10 == 0))] = hexc(joint); img[m & ~np.roll(m, 2 * Q, 0)] = np.minimum(np.array(hexc(top)) * 1.28, 255); img[m & ~np.roll(m, -1, 0)] = hexc('1c1624')
+    shade = np.roll(m, 5 * Q, 0) & ~m; img[shade] *= .7
 
 
 def build(img):
     c = kind == CLIFF; rise(img, c, 14, '8c8298', '5c5068', '443a50'); rise(img, kind == WALL, 13, 'a49ab0', '6e6480', '544a66')
-    over = (kind == ROAD) & (water | slag); edge = over & near(~(kind == ROAD), 2)
-    img[over] = hexc('a4744a'); img[over & ((xx + yy) % 8 < 2)] = hexc('704a34'); img[edge] = hexc('54342c')
-    up = (kind == ROAD) & cliff; img[up] = hexc('c4b8b4'); img[up & (yy % 6 >= 4)] = hexc('7c6e78')
+    over = (kind == ROAD) & (water | slag); edge = over & near(~(kind == ROAD), 2 * Q)
+    img[over] = hexc('a4744a'); img[over & ((xx + yy) // Q % 8 < 2)] = hexc('704a34'); img[edge] = hexc('54342c')
+    up = (kind == ROAD) & cliff; img[up] = hexc('c4b8b4'); img[up & (yy // Q % 6 >= 4)] = hexc('7c6e78')
 
 
-def crown(rng, colors, size, tall=1.0, spots=None):
-    """A tree with a crown of a few balls, the light from the upper right."""
-    w = int(size * 2.6); h = int(size * 2.4 * tall) + 6; img = Image.new('RGBA', (w, h)); a = np.zeros((h, w, 4), np.uint8); z = np.full((h, w), -9.); lit = np.zeros((h, w))
-    j, i = np.mgrid[0:h, 0:w]
-    for n in range(9):
-        t = rng.random() * 6.28; d = 0 if n == 0 else size * .55; q = size * (.62 if n == 0 else rng.uniform(.38, .5)); x, y = w / 2 + math.cos(t) * d, size * 1.1 * tall + math.sin(t) * d * .85 * tall
-        u, v = (i - x) / q, (j - y) / q; s = 1 - u * u - v * v; up = np.sqrt(np.maximum(s, 0)) * q; m = (s > 0) & (up > z); z[m] = up[m]; lit[m] = (u * .45 - v * .75 + np.sqrt(np.maximum(s, 0)) * .45)[m]
-    lit += np.random.RandomState(rng.randrange(9999)).rand(h, w) * .3 - .15; m = z > -9; a[m, :3] = np.array([hexc(c) for c in colors], np.uint8)[np.clip(((lit[m] + .5) * 2.7).astype(int), 0, 3)]; a[m, 3] = 255
-    rim = m & ~ndimage.binary_erosion(m); a[rim, :3] = np.array(hexc(colors[0])) * .6
-    trunk = (np.abs(i - w / 2) < 2) & (j > size * 1.6 * tall) & (j < h - 1) & ~m; a[trunk] = (*hexc('3c2830'), 255)
-    if spots:
-        for _ in range(4):
-            x, y = rng.randrange(w), rng.randrange(h - 6)
-            if m[y, x]: a[y:y + 2, x:x + 2][m[y:y + 2, x:x + 2]] = (*hexc(rng.choice(spots)), 255)
-    img = Image.fromarray(a); return img
+def small(img):
+    """Blades, flowers, stones and tracks on the bare ground."""
+    H_, W_ = kind.shape; r = np.random.default_rng(5); fine = noise(.16, 7); img *= (1 + .06 * fine)[..., None]
+    for _ in range(26000):
+        x, y = int(r.integers(3, W_ - 4)), int(r.integers(7, H_ - 3)); k, z = kind[y, x], zone[y, x]
+        if k in (CLEAR, T):
+            h = int(r.integers(3, 6)); c = (LAWN if k == CLEAR else DEEP)[z][2] * (1.12 if k == CLEAR else .72); img[y - h:y, x] = c; img[y - h + 1:y, x + 1] = c * .74
+            if k == CLEAR and z == M and r.random() < .06: img[y - h - 1:y - h + 1, x:x + 2] = hexc(('fff4b0', 'ffb8cc', 'ffffff', 'f8d060')[int(r.integers(4))])
+        elif k == ROAD and r.random() < .3: img[y:y + 2, x:x + 3] *= .82; img[y - 1, x:x + 2] = np.minimum(img[y - 1, x:x + 2] * 1.1, 255)
 
 
-def house(rng):
-    w, t = rng.randrange(20, 34), rng.randrange(26, 52); top = rng.randrange(7, 12); img = Image.new('RGBA', (w, t + top)); d = ImageDraw.Draw(img); base = rng.choice((('2c2850', '3e3868'), ('342a5a', '483a74'), ('282c54', '38406c')))
-    d.rectangle((0, 0, w - 1, top), fill='#' + base[1], outline='#14102a'); d.rectangle((0, top, w - 1, t + top - 1), fill='#' + base[0], outline='#14102a'); d.line((1, top + 1, w - 2, top + 1), fill='#6a5c9c')
-    for y in range(top + 5, t + top - 7, 7):
-        for x in range(4, w - 6, 6):
-            on = rng.random(); d.rectangle((x, y, x + 2, y + 3), fill='#ffe08c' if on < .3 else '#6ce4f4' if on < .42 else '#f07cd0' if on < .5 else '#1c183a')
-    if rng.random() < .4:
-        c = rng.choice(('#ff5cc8', '#5ce6fa', '#ffd860')); x = rng.randrange(3, w - 12); y = rng.randrange(top + 3, t); d.rectangle((x - 1, y - 1, x + 10, y + 6), fill='#14102a'); d.rectangle((x, y, x + 9, y + 5), outline=c); d.line((x + 2, y + 3, x + 7, y + 3), fill=c)
-    return img
+def tall(img, dark):
+    """The high grass stands up, each blade darker in a shadow and at its foot."""
+    r = np.random.default_rng(6); at = np.argwhere(kind == GRASS); at = at[np.sort(r.permutation(len(at))[:len(at) // 17])]; at = at[at[:, 0] > 18]
+    colors = [np.stack([DEEP[z][0] * .8, DEEP[z][2], (DEEP[z][2] + hexc(BLADES[z][0])) / 2, hexc(BLADES[z][0]), hexc(BLADES[z][2])]) for z in range(4)]
+    for y, x in at:
+        h, t, lean = int(r.integers(9, 17)), int(r.integers(0, 3)), int(r.integers(-2, 3)); c = colors[zone[y, x]]; lit = 1 - .4 * dark[y, x]
+        for s in range(h): img[y - s, min(max(x + round(lean * (s / h) ** 2), 0), img.shape[1] - 1)] = c[min(int(s / h * 3) + t, 4) if s > 2 else 0] * lit
 
 
-def chimney(rng):
-    img = Image.new('RGBA', (34, 62)); d = ImageDraw.Draw(img)
-    for e in (3, 2, 1, 0): d.ellipse((7 + e * 4, 18 - e * 6, 21 + e * 5, 30 - e * 6), fill='#' + ('9a8c90', '82767e', '6a6068', '564e58')[e])
-    d.rectangle((6, 28, 18, 60), fill='#8a4838', outline='#341c20'); d.rectangle((14, 29, 17, 59), fill='#b0644c'); d.rectangle((5, 26, 19, 31), fill='#ffb050', outline='#341c20')
-    for y in range(35, 60, 5): d.line((7, y, 17, y), fill='#6a3430')
-    return img
+def save(im, name, colors=0):
+    path = f'{HERE}/../assets/{name}.png'; im = im.quantize(colors, method=Image.MEDIANCUT if im.mode == 'RGB' else Image.FASTOCTREE, dither=Image.NONE) if colors else im; im.save(path, optimize=True); print(name, im.size, os.path.getsize(path) // 1024, 'KB')
 
 
-def grave(rng):
-    img = Image.new('RGBA', (13, 17)); d = ImageDraw.Draw(img)
-    if rng.random() < .3: d.rectangle((5, 0, 7, 15), fill='#a4a4ba', outline='#3a3850'); d.rectangle((1, 4, 11, 6), fill='#a4a4ba', outline='#3a3850')
-    else: d.rounded_rectangle((1, 1, 11, 20), 5, fill='#9696ae', outline='#3a3850'); d.line((9, 5, 9, 15), fill='#c0c0d4'); d.line((4, 6, 7, 6), fill='#5c5c78'); d.line((4, 9, 6, 9), fill='#5c5c78')
-    return img
-
-
-def bare(rng):
-    img = Image.new('RGBA', (30, 36)); d = ImageDraw.Draw(img)
-    def limb(x, y, a, n, w):
-        if n < 4: return
-        u, v = x + math.cos(a) * n, y - math.sin(a) * n; d.line((x, y, u, v), fill='#4c4662', width=w); limb(u, v, a + rng.uniform(.3, .7), n * .68, max(w - 1, 1)); limb(u, v, a - rng.uniform(.3, .7), n * .68, max(w - 1, 1))
-    limb(15, 35, 1.57, 12, 3); return img
-
-
-def things(im):
-    rng = random.Random(4); d = ImageDraw.Draw(im); free = np.isin(kind, OPEN); solid = kind == T
-    for y in range(2, H * S, 4):                                       # tall grass
-        for x in range(rng.randint(0, 3), W * S, 4):
-            if kind[y, x] == GRASS: h = rng.randint(4, 7); d.line((x, y, x + rng.choice((-1, 0, 1)), y - h), fill='#' + rng.choice(BLADES[zone[y, x]]))
-    for _ in range(900):                                               # small things on the ground
-        x, y = rng.randrange(W * S), rng.randrange(H * S); z = zone[y, x]
-        if kind[y, x] == CLEAR and z == M: d.rectangle((x, y, x + 1, y + 1), fill=rng.choice(('#fff4b0', '#ffb8cc', '#ffffff', '#f8d060')))
-        elif kind[y, x] in (ROAD, CLEAR): d.line((x, y, x + 1, y), fill=tuple(int(v * .84) for v in im.getpixel((x, y))[:3]))
-    kinds = {
-        M: [crown(rng, ('1c4a30', '2c6c3a', '4a9446', '78bc54'), rng.uniform(10, 14), spots=('fff4b0', 'ffb8cc', 'ffffff')) for _ in range(8)],
-        C: [crown(rng, ('321e22', '4c2a28', '70402e', '9c5c38'), rng.uniform(9, 13)) for _ in range(8)],
-        G: [crown(rng, ('1c1c30', '2a2c44', '3e425c', '5a607c'), rng.uniform(9, 13), 1.25) for _ in range(8)]}
-    bush = {z: [crown(rng, c, rng.uniform(5, 7), .8) for _ in range(5)] for z, c in ((M, ('1c4a30', '2c6c3a', '4a9446', '78bc54')), (C, ('321e22', '4c2a28', '70402e', '9c5c38')), (G, ('1c1c30', '2a2c44', '3e425c', '5a607c')), (N, ('201a40', '342c5c', '4c4480', '6a60a4')))}
-    spots = []
-    for j in range(0, H * S + 20, 11):
-        for i in range(-4, W * S + 8, 13): spots.append((j + rng.randint(-4, 4), i + rng.randint(-5, 5)))
-    for y, x in sorted(spots):
-        q, p = min(max(y, 0), H * S - 1), min(max(x, 0), W * S - 1)
-        if not solid[q, p] or not solid[max(q - 3, 0):q + 3, max(p - 4, 0):p + 5].all(): continue
-        z = zone[q, p]; room = 0                                       # pixels up to the next open ground, which must stay visible
-        while room < 60 and q - room > 0 and not free[q - room, max(p - 8, 0):p + 9].any(): room += 1
-        if q - room <= 0: room = 60
-        h = rng.random()
-        if z == N: o = house(rng) if room > 34 and rng.random() < .5 else rng.choice(bush[N]) if rng.random() < .3 else None
-        elif z == G and h < .22: o = grave(rng)
-        elif z == G and h < .34 and room > 26: o = bare(rng)
-        elif z == C and h < .045 and room > 40: o = chimney(rng)
-        else: o = rng.choice(kinds[z]) if room > 22 else rng.choice(bush[z])
-        if o is None: continue
-        if z == M and h < .25: o = rng.choice(bush[z])
-        if o.height > room + 8: o = rng.choice(bush[z])
-        d.ellipse((x - o.width * .4, y - 4, x + o.width * .32, y + 3), fill=tuple(int(v * .6) for v in SOIL[z][0])); im.paste(o, (x - o.width // 2, y - o.height + 2), o)
+def art(lies, spots):
+    names = list(lies); row = lambda v: '\t{' + ', '.join(map(str, v)) + '},'
+    go = ['// Code generated by art/acres.py. DO NOT EDIT.', '', 'package main', '', '// acresKinds are the pictures of what stands on the free map: X, Y, Width and Height in the sheet and the foot in it.', 'var acresKinds = [...][6]int16{'] + [row(lies[n]) for n in names]
+    return go + ['}', '', '// acresThings are where they stand: which one, and where its foot is on the map. From back to front.', 'var acresThings = [...][3]int16{'] + [row((names.index(n), x, y)) for n, x, y in spots] + ['}', '']
 
 
 if __name__ == '__main__':
-    rows, areas = tiles()
-    with open(f'{HERE}/../core/acres.txt', 'w') as f: f.write('\n'.join(rows + areas) + '\n')
-    img = ground(); build(img); im = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)); things(im)
-    im = im.quantize(200, method=Image.MEDIANCUT, dither=Image.NONE); im.save(f'{HERE}/../assets/acres.png', optimize=True)
-    print('acres', im.size, os.path.getsize(f'{HERE}/../assets/acres.png') // 1024, 'KB')
+    if S == 16:                                                          # only the text
+        rows, areas = tiles()
+        with open(f'{HERE}/../core/acres.txt', 'w') as f: f.write('\n'.join(rows + areas) + '\n')
+        sys.exit()
+    subprocess.run([sys.executable, __file__], env=os.environ | {'ACRES': '16'}, check=True)
+    import acres_things
+    img = ground(); build(img); small(img); spots = acres_things.planted(kind, zone, kind == T, np.isin(kind, OPEN)); img, dark = acres_things.shaded(img, spots); tall(img, dark)
+    sheet, lies = acres_things.sheet(); save(Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)), 'acres', 160); save(Image.fromarray(sheet), 'acres_things', 200); save(Image.fromarray(acres_things.clouds()), 'acres_clouds')
+    save(acres_things.whole(img, spots).resize((640, 480), Image.BOX), 'acres_map', 200); open(f'{HERE}/../acresart.go', 'w').write('\n'.join(art(lies, spots))); print(len(spots), 'things')
