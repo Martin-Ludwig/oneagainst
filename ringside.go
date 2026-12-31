@@ -18,7 +18,7 @@ var helperMarks = map[string]string{"magpie": "coin", "hush": "moon", "puddle": 
 
 // Where the helper stands: in the place of the one who is not there, a step further back.
 const (
-	helperX = heroX - 112
+	helperX = heroX - 124
 	helperY = groundY - 14
 	signY   = 78 // the sign that fills, in the corner above the helper
 	signX   = 36
@@ -85,7 +85,7 @@ func (s *scene) drawLonely(g core.Shake) {
 		name, from, until = "cloth", fistsPart, fistsPart+200*time.Millisecond
 	}
 	if g.Unmet {
-		s.stand(s.pair.her, at(s.pair.her.anim("idle"), 0), heroX-s.pair.apart, groundY-6, 1)
+		s.stand(s.pair.her, at(s.pair.her.anim("idle"), 0), heroX-besides, groundY-6, 1)
 	}
 	s.stand(s.pair.him, at(s.pair.him.anim(name), float32(g.Age-from)/float32(until-from)), heroX, groundY, -1)
 	if g.Helped && g.Age < fistsPart {

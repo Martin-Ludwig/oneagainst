@@ -579,7 +579,7 @@ def frames():
     shot = low | dict(pelvis=(-3, 18, 0), handL=(20, 33, -3), aim=4, flare=.5, wind=.3)
     out['shoot'] = [shot, shot | dict(handL=(16, 37, -3), aim=30, lean=-7, wind=.5), mix(shot, idle, .5) | dict(wind=.7)]
     out['rest'] = [pose(lean=0, pelvis=(0, 19.8, 0), handR=(-2, 18.5, 11), handL=(9, 22, -8), aim=-58, sheathed=True, footR=(-4, 0, 4.5), footL=(4, 0, -4), wind=i / 6, bob=.5 * np.sin(i / 3 * np.pi)) for i in range(6)]
-    greeting(out)
+    greeting(out); out['back'] = rig.behind(out['idle'])
     return out
 
 

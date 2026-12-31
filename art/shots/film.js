@@ -68,7 +68,7 @@ server.listen(0, async () => {
   await tap(320, 240); // past the title
   await tap(460, 324); // explore
   await tap(...(area > 6 ? [204, 306] : [284, 322])); // a town, because a chosen spot opens when it is tapped again
-  await tap(...[[168, 338], [440, 334], [306, 222], [336, 108], [556, 200], [466, 190], [556, 106], [362, 214], [170, 150], [446, 128], [524, 196]][area]);
+  await tap(...[[168, 338], [440, 334], [306, 222], [334, 127], [556, 200], [466, 190], [556, 106], [362, 214], [170, 150], [446, 128], [524, 196]][area]);
   await tap(546, 436); // go
   await page.waitForTimeout(800);
   await tap(530, 430); // start

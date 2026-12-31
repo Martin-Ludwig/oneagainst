@@ -79,6 +79,7 @@ type hud struct {
 	portraits                                           map[string]rl.Texture2D // of the foes on a page of the guide
 	moods                                               moodFaces
 	roam                                                map[string]rl.Texture2D // the free map while it is played
+	faded                                               map[int]float32         // the things on it that hide somebody right now, see fade
 	named                                               float32                 // where the name of the foe's move has to end, 0 if there is room, see beside
 	dress, costume                                      string                  // what all four buttons show, see display, and the picture that is drawn instead of any now
 	peace                                               bool                    // nobody can lose HP, see display

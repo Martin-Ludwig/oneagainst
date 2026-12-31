@@ -1,6 +1,7 @@
 package main
 
 import (
+	"maps"
 	"math"
 	"math/rand/v2"
 	"slices"
@@ -113,6 +114,8 @@ type layers struct {
 	blue                                     rl.Texture2D            // a second sky
 	cloud                                    rl.Texture2D            // what giggles in the sky until the boss comes
 	lowMid, lowGround                        rl.Texture2D            // while the grass lies down
+	hazy, lowHazy                            rl.Texture2D            // of what stands in mid and lowMid the far things, out of focus
+	soft, lowSoft                            []stand                 // the same things in those sheets
 	wall, folk                               rl.Texture2D            // from which people help, and those people
 	seen                                     time.Duration           // when they were drawn last
 }
@@ -265,15 +268,18 @@ func (s *scene) layersOf(place *scenery) *layers {
 			return nil
 		}
 		load := func(layer string) rl.Texture2D {
-			if layer == "far" || layer == "mid" { // in the pixels of the fighters
-				return loadTexture(place.layers+"_"+layer, rl.FilterPoint)
-			}
 			return loadTexture(place.layers+"_"+layer, rl.FilterBilinear)
 		}
-		l = &layers{far: load("far"), mid: load("mid"), ground: load("ground"), near: load("near"), rays: load("rays")}
+		stood := func(name string, stands []stand) (sheet, hazy rl.Texture2D, soft []stand) { // in the pixels of the fighters
+			all := canvasOf(picture(name))
+			far, soft := softened(all, stands)
+			return all.texture(rl.FilterPoint), far.texture(rl.FilterBilinear), soft
+		}
+		l = &layers{far: loadSoft(place.layers + "_far"), ground: load("ground"), near: load("near"), rays: load("rays")}
+		l.mid, l.hazy, l.soft = stood(place.layers+"_mid", place.stands)
 		l.fars = map[string]rl.Texture2D{}
 		for _, name := range place.fars {
-			l.fars[name] = loadTexture(place.layers+"_"+name+"_far", rl.FilterPoint)
+			l.fars[name] = loadSoft(place.layers + "_" + name + "_far")
 		}
 		if place.lava[1] > 0 {
 			l.lava = load("lava")
@@ -285,7 +291,7 @@ func (s *scene) layersOf(place *scenery) *layers {
 			l.blades = loadTexture(place.drift.blades, rl.FilterPoint)
 		}
 		if place.blue != "" {
-			l.blue = loadTexture(place.blue, rl.FilterPoint)
+			l.blue = loadSoft(place.blue)
 		}
 		if place.cloud != "" {
 			l.cloud = loadTexture(place.cloud, rl.FilterPoint)
@@ -294,22 +300,22 @@ func (s *scene) layersOf(place *scenery) *layers {
 			l.twice = loadTexture(place.layers+"_two_ground", rl.FilterBilinear)
 		}
 		if place.low != nil {
-			l.lowMid = loadTexture(place.layers+"_low_mid", rl.FilterPoint)
+			l.lowMid, l.lowHazy, l.lowSoft = stood(place.layers+"_low_mid", place.low)
 			l.lowGround = loadTexture(place.layers+"_pull_ground", rl.FilterBilinear)
 		}
 		if place.wall != "" {
 			l.wall, l.folk = loadTexture(place.wall, rl.FilterPoint), loadTexture(place.layers+"_folk", rl.FilterPoint)
 		}
 		if place.votes {
-			l.votes = loadTexture(place.layers+"_votes_far", rl.FilterPoint)
+			l.votes = loadSoft(place.layers + "_votes_far")
 		}
 		if place.nears {
 			for i, name := range place.closer() {
-				l.closer[i] = loadTexture(name, rl.FilterPoint)
+				l.closer[i] = loadSoft(name)
 			}
 		}
 		if place.freed {
-			l.home = loadTexture(place.layers+"_home_far", rl.FilterPoint)
+			l.home = loadSoft(place.layers + "_home_far")
 		}
 		s.layers[place.layers] = l
 	}
@@ -333,7 +339,9 @@ func (s *scene) forget(after time.Duration) {
 		if slices.Contains(rooms, name) || s.now-l.seen < after {
 			continue
 		}
-		for _, t := range [...]rl.Texture2D{l.far, l.votes, l.home, l.mid, l.ground, l.near, l.rays, l.lava, l.rough, l.cloud, l.blades, l.blue, l.twice, l.lowMid, l.lowGround, l.wall, l.folk} {
+		all := []rl.Texture2D{l.far, l.votes, l.home, l.mid, l.hazy, l.ground, l.near, l.rays, l.lava, l.rough, l.cloud, l.blades, l.blue, l.twice, l.lowMid, l.lowHazy, l.lowGround, l.wall, l.folk}
+		all = slices.AppendSeq(append(all, l.closer[:]...), maps.Values(l.fars))
+		for _, t := range all {
 			if t.ID > 0 {
 				rl.UnloadTexture(t)
 			}
@@ -481,7 +489,7 @@ func (s *scene) act(a, other *actor, f, foe *core.Fighter, dt float32) {
 
 	// It creeps closer while the bar fills, strikes and jumps back.
 	target := float32(0)
-	if m := bar.Move; m != nil && f.Alive() && bar.Progress() > 0.72 && a.jumps(m) && !unseen(f, m) {
+	if m := bar.Move; m != nil && f.Alive() && bar.Progress() > 0.72 && !(a == &s.hero && s.pair.holds) && a.jumps(m) && !unseen(f, m) {
 		target = 40 * smooth((bar.Progress()-0.72)/0.28)
 	}
 	hold := 110 * time.Millisecond
@@ -758,7 +766,7 @@ func (s *scene) picture(a *actor, f, foe *core.Fighter) frame {
 		}
 		return loop(anim, s.now, 130*time.Millisecond)
 	}
-	if m := f.Bar.Move; m != nil && !unseen(f, m) {
+	if m := f.Bar.Move; m != nil && !unseen(f, m) && !(a == &s.hero && s.pair.holds) {
 		return at(fig.anim(a.windUp(m)), f.Bar.Progress()*1.05)
 	}
 	return loop(fig.anim("idle"), s.now, 130*time.Millisecond)

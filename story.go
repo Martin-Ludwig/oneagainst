@@ -120,6 +120,11 @@ func (h *hud) still(name string) (rl.Texture2D, bool) {
 	if h.stillOf != "" {
 		rl.UnloadTexture(h.stillThere)
 	}
-	h.stillOf, h.stillThere = name, loadTexture(name, rl.FilterPoint)
+	h.stillOf = name
+	if strings.HasPrefix(name, "map_") {
+		h.stillThere = mapCanvas(canvasOf(picture(name))).texture(rl.FilterPoint)
+	} else {
+		h.stillThere = loadTexture(name, rl.FilterPoint)
+	}
 	return h.stillThere, true
 }

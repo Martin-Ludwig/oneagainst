@@ -6,9 +6,9 @@ module.exports = async ({shot, tap, wait, save, page}) => {
   await save({rank: 1});
   await shot('town');
   await go(460, 324);
-  await go(336, 108); // shut: the hero stays
+  await go(334, 127); // shut: the hero stays
   await shot('map-shut');
-  await tap(180, 152);
+  await tap(182, 163);
   await wait(200);
   await shot('map-walk');
   await wait(500);
@@ -21,7 +21,7 @@ module.exports = async ({shot, tap, wait, save, page}) => {
     errands: [{key: 'hat', have: 10}, {key: 'bell'}, {key: 'rhythm', have: 47}], asked: 5});
   await shot('town-done');
   await go(460, 324);
-  await go(180, 152);
+  await go(182, 163);
   await shot('map-done');
   await go(546, 436);
   await shot('village');
@@ -50,7 +50,7 @@ module.exports = async ({shot, tap, wait, save, page}) => {
   // the end of a part of a tale, and what people say after the latest find
   await save({rank: 4, gold: 432, supplies: 3, scrap: 9, challenges: ['ritual/boss', 'clockwork/boss'], told: ['stars'], errands: [{key: 'button', have: 20}, {key: 'moon'}, {key: 'rhythm', have: 47}], asked: 5});
   await go(460, 324);
-  await go(180, 152);
+  await go(182, 163);
   await go(546, 436);
   await shot('village-news');
   await go(320, 200);

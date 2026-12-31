@@ -53,7 +53,7 @@ func (s *scene) drawGreeting(g core.Shake) {
 		}
 	}
 	share := float32(g.Age-from) / float32(until-from)
-	s.stand(s.pair.her, at(s.pair.her.anim(her), share), heroX-s.pair.apart-apiece, groundY-6, left)
+	s.stand(s.pair.her, at(s.pair.her.anim(her), share), heroX-besides-apiece, groundY-6, left)
 	s.stand(s.pair.him, at(s.pair.him.anim(him), share), heroX+apiece, groundY, right)
 
 	if g.Age < fistsPart {
@@ -101,7 +101,8 @@ func (s *scene) gestureOf(hers bool) (string, bool) {
 func (s *scene) breathe() {
 	x := s.hero.home + s.hero.x
 	if s.pair.ahead {
-		x = heroX - s.pair.apart + s.pair.x
+		at, _ := s.mateAt()
+		x = at.X
 	}
 	for i := range 7 {
 		s.add(particle{x: x + 34 + float32(i)*3, y: groundY - 100 - float32(i%3)*4, vx: 26 + 9*float32(i), vy: -6 - 3*float32(i%4),

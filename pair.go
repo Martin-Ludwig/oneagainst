@@ -2,6 +2,7 @@ package main
 
 import (
 	"cmp"
+	"math"
 	"time"
 
 	"oneagainst/core"
@@ -10,10 +11,18 @@ import (
 )
 
 // The two heroes share one fighter of the rules. Whoever makes the move stands in
-// front and is the actor, the other one waits a few steps behind.
+// front and is the actor, the other one waits a few steps behind: to the left,
+// further up on the screen, a little smaller and about a third hidden.
 
-// usually is how far behind the one in front the other one stands.
-const usually = 100
+const (
+	usually = 74  // how far behind the one in front the other one stands
+	besides = 100 // the same while their fists meet
+	uphill  = 24  // how much higher on the screen the ground is there
+	farther = 0.1 // how much smaller somebody looks there, BEHIND in art/rig.py
+
+	stepping = 260 * time.Millisecond // how long the two take to change places
+	stays    = 500 * time.Millisecond // for how long at least somebody is in front
+)
 
 type pair struct {
 	him, her *figure
@@ -23,6 +32,44 @@ type pair struct {
 	ahead    bool    // she is in front
 	x        float32 // of the one behind, from its place
 	apart    float32 // how far that place is behind the one in front
+	step     float32 // how far the last change of places has come, 1 once it is done
+	deep     float32 // how far back the place behind is, 1 is where it usually is
+	since    time.Duration
+	holds    bool // whose turn it is waits behind for a moment
+}
+
+// hill is a small arc: whoever comes forward goes around in front, the other one behind.
+func (p *pair) hill() float32 { return 9 * sin(min(p.step, 1)*math.Pi) }
+
+// front is how much smaller and higher the one in front still is.
+func (p *pair) front() (up, size float32) {
+	far := 1 - smooth(p.step)
+	return uphill*far*p.deep - p.hill(), 1 - farther*far*p.deep
+}
+
+// mateAt is where the one behind has its feet, and its size.
+func (s *scene) mateAt() (at rl.Vector2, size float32) {
+	p := &s.pair
+	far := smooth(p.step) * p.deep
+	return rl.Vector2{X: heroX - p.apart + p.x + s.hero.adrift, Y: groundY - 6 - uphill*far - p.hill()}, 1 - farther*far
+}
+
+// settle lets the two walk to their places.
+func (s *scene) settle(dt float32) {
+	p := &s.pair
+	p.step = min(p.step+dt/float32(stepping.Seconds()), 1)
+	p.since += time.Duration(dt * float32(time.Second))
+	deep := float32(1)
+	if s.both.on { // nobody is behind the other one
+		deep = 0.4
+	}
+	if s.drifted && s.here.drift.deep { // the water has one height
+		deep = 0
+	}
+	p.deep = approach(p.deep, deep, 8, dt)
+	if s.greeting.On() {
+		p.deep, p.x, p.step = 0, p.apart-besides, 1
+	}
 }
 
 // dress gives both the clothes they have by now, what they wore as children, or
@@ -71,10 +118,13 @@ func (s *scene) changePlaces(hero *core.Fighter, dt float32) {
 	p := &s.pair
 	p.both = hero.Duo || hero.Watched
 	hers := p.ahead && p.both && !s.greeting.On()
+	p.holds = false
 	if s.both.follow(hero, dt); s.both.on { // nobody waits for the other one
 		hers = false
 	} else if m, by := acting(hero); m != nil {
-		hers = by
+		if p.holds = by != p.ahead && p.since < stays && m == hero.Bar.Move && hero.Bar.Progress() < 0.6; !p.holds {
+			hers = by
+		}
 	}
 	if hero.Inside != core.Nobody { // the other one is not there
 		hers = hero.Inside == core.Tau
@@ -83,10 +133,11 @@ func (s *scene) changePlaces(hero *core.Fighter, dt float32) {
 		hers = false
 	}
 	if hers != p.ahead {
-		p.ahead = hers
+		p.ahead, p.since, p.step, p.holds = hers, 0, 1-p.step, false
 		p.x, s.hero.x = s.hero.x+p.apart, p.x-p.apart
 	}
 	s.closeIn(hero, dt)
+	s.settle(dt)
 	if hero.PartnerSleeps { // she comes from the edge once she is awake
 		p.x = -200
 	}
@@ -129,7 +180,18 @@ func (s *scene) drawMate(hero *core.Fighter) {
 	if p.ahead {
 		fig = p.him
 	}
-	f := loop(fig.anim("idle"), s.now+300*time.Millisecond, 130*time.Millisecond)
+	pos, size := s.mateAt()
+	idle := "idle"
+	if s.pair.deep > 0.97 && s.pair.step == 1 && fig.anims["back"] != nil { // painted in that size
+		idle, size = "back", 1
+	}
+	f := loop(fig.anim(idle), s.now+300*time.Millisecond, 130*time.Millisecond)
+	if name, _ := s.gestureOf(!p.ahead); idle == "back" && (name != "" || p.holds || s.both.on || s.kept(!p.ahead) != "" || !hero.Alive() || hero.Drift > 0) {
+		size = 1 - farther
+	}
+	if p.holds {
+		f = (&actor{fig: fig}).doing(core.Landing{}, &hero.Bar, s.now)
+	}
 	if s.both.on && hero.Drift == 0 {
 		last, bar := s.both.of(hero, !p.ahead)
 		f = (&actor{fig: fig}).doing(last, &bar, s.now)
@@ -143,7 +205,7 @@ func (s *scene) drawMate(hero *core.Fighter) {
 	if !hero.Alive() {
 		f = at(fig.anim("down"), float32(s.hero.dead-120*time.Millisecond)/float32(420*time.Millisecond))
 	}
-	x, y := heroX-p.apart+p.x+s.hero.adrift, float32(groundY-6)
+	x, y := pos.X, pos.Y
 	if hero.Drift > 0 {
 		f = s.drifting(fig)
 		drawGhosts(fig, f, x, y, s.hero.adrift)
@@ -151,10 +213,10 @@ func (s *scene) drawMate(hero *core.Fighter) {
 	drawAround(s.shadow, x-4, y+1, 110, 22, 0, white(0.6))
 	drawShadow(fig.base, f, x, y, 1, 0.3*(1-0.5*s.hush))
 	tint := rl.ColorLerp(rl.Color{R: 214, G: 214, B: 234, A: 255}, rl.Color{R: 128, G: 128, B: 176, A: 255}, s.hush*0.8)
-	drawFrame(fig.base, f, x, y, tint)
+	drawSized(fig.base, f, x, y, 1, pixel*size, tint)
 	s.light(func() {
 		if s.flash > 0.02 {
-			drawFrame(fig.light, f, x, y, rl.Fade(s.flashOf, s.flash*0.35))
+			drawSized(fig.light, f, x, y, 1, pixel*size, rl.Fade(s.flashOf, s.flash*0.35))
 		}
 	})
 }

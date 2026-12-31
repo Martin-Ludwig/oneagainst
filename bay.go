@@ -161,7 +161,8 @@ func (s *scene) wade(land rl.Color) {
 	rings(s.foe.home+s.foe.x-s.foe.knock*s.foe.dir, s.foe.ring)
 	rings(s.hero.home+s.hero.x-s.hero.knock*s.hero.dir, 74)
 	if s.pair.both {
-		rings(heroX-s.pair.apart+s.pair.x, 66)
+		at, _ := s.mateAt()
+		rings(at.X, 66)
 	}
 }
 

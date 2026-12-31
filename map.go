@@ -34,7 +34,7 @@ func (h *hud) worldMap(g *core.Game, m *core.Map, view *scene) {
 	t, painted := h.still(mapOf(m.World, p))
 	if painted {
 		hush := rl.Color{R: 198, G: 194, B: 212, A: 255} // signs and hero come first
-		rl.DrawTexturePro(t, rl.Rectangle{Width: screenWidth / 2, Height: mapLand}, rl.Rectangle{Width: screenWidth, Height: mapHeight}, rl.Vector2{}, 0, hush)
+		rl.DrawTexturePro(t, rl.Rectangle{Width: screenWidth, Height: mapHeight}, rl.Rectangle{Width: screenWidth, Height: mapHeight}, rl.Vector2{}, 0, hush)
 		h.openRoad(t, m, rl.Color{R: 236, G: 230, B: 236, A: 255})
 		h.mapLife(t, m.World, p, now)
 		for _, s := range m.Spots {
@@ -135,6 +135,7 @@ func (h *hud) worldMap(g *core.Game, m *core.Map, view *scene) {
 // stampMap draws one of the small pictures of the map around x, y.
 func stampMap(t rl.Texture2D, src rl.Rectangle, x, y float32, left bool, tint rl.Color) {
 	w, height := src.Width*pixel, src.Height*pixel
+	src = rl.Rectangle{X: src.X * mapFine, Y: src.Y * mapFine, Width: src.Width * mapFine, Height: src.Height * mapFine}
 	if left {
 		src.Width = -src.Width
 	}
@@ -193,10 +194,10 @@ var mapLives = map[string]mapLife{
 		},
 	},
 	"green": {
-		smoke: []rl.Vector2{{X: 430, Y: 248}, {X: 454, Y: 236}}, drift: 22,
+		smoke: []rl.Vector2{{X: 431, Y: 246}, {X: 455, Y: 234}}, drift: 22,
 		lights: []mapLight{
-			{440, 176, 110, 0.7, rl.Color{R: 255, G: 70, B: 170, A: 255}},
-			{482, 146, 90, 0.45, rl.Color{R: 60, G: 230, B: 220, A: 255}},
+			{428, 152, 110, 0.7, rl.Color{R: 255, G: 70, B: 170, A: 255}},
+			{462, 122, 90, 0.45, rl.Color{R: 60, G: 230, B: 220, A: 255}},
 		},
 	},
 	"depot": { // the lamp of the door, what shines in the aisles and the last drawer
@@ -272,7 +273,7 @@ func (h *hud) openRoad(t rl.Texture2D, m *core.Map, tint rl.Color) {
 			const edge = 6
 			x, y := float32(min(a.X, b.X)/pixel-edge), float32(min(a.Y, b.Y)/pixel-edge)
 			w, height := float32(max(a.X, b.X)/pixel+edge)-x, float32(max(a.Y, b.Y)/pixel+edge)-y
-			rl.DrawTexturePro(t, rl.Rectangle{X: x, Y: mapOpen + y, Width: w, Height: height},
+			rl.DrawTexturePro(t, rl.Rectangle{X: x * mapFine, Y: (mapOpen + y) * mapFine, Width: w * mapFine, Height: height * mapFine},
 				rl.Rectangle{X: x * pixel, Y: y * pixel, Width: w * pixel, Height: height * pixel}, rl.Vector2{}, 0, tint)
 		}
 	}

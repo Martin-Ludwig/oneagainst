@@ -285,7 +285,9 @@ func (h *hud) snow(view *scene, s *core.Snow, r *core.Run) {
 // pairAt says where Tau and Riva stand, whoever is in front.
 func pairAt(view *scene) (tau, riva rl.Vector2) {
 	front := rl.Vector2{X: view.hero.home + view.hero.x - view.hero.knock*view.hero.dir, Y: groundY}
-	back := rl.Vector2{X: heroX - view.pair.apart + view.pair.x + view.hero.adrift, Y: groundY - 6}
+	up, _ := view.pair.front()
+	front.Y -= up
+	back, _ := view.mateAt()
 	if view.pair.ahead {
 		return back, front
 	}
