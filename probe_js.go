@@ -23,6 +23,11 @@ func init() {
 		asked = append(asked, args[0].String())
 		return nil
 	}))
+	js.Global().Set("stocked", false)
+	js.Global().Call("addEventListener", "stocked", js.FuncOf(func(js.Value, []js.Value) any { // the pictures of all areas are there
+		js.Global().Set("stocked", true)
+		return nil
+	}))
 	js.Global().Set("quiet", js.FuncOf(func(js.Value, []js.Value) any { return len(asked) == 0 }))
 }
 

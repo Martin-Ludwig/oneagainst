@@ -89,3 +89,8 @@ cherry_both_move         both strike the same way, at the spark on the right
 cherry_no_name           the three have just arrived and look at the five houses
 youngemil                he bends over his cake, both eyes stay free
 youngman                 his sleeve comes up by his cheek, the eye stays free
+course_no_decent_onion       Riva stands at the stove with the back to the table, and nobody mentions it
+course_where_they_all_wait   Riva looks at the three glass bells beside her
+pinch_without_getting_up     He looks at the water in front of his feet
+pinch_the_white_tower        Both look at the tower
+thebiglump               In the big move his eyes are screwed shut, nothing lies in front of them

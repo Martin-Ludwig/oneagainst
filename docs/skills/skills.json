@@ -9630,8 +9630,8 @@
     }
    ],
    "area": {
-    "id": "the_long_queue",
-    "name": "The Long Queue",
+    "id": "the_soup_queue",
+    "name": "The Soup Queue",
     "look": "Das Deck am Morgen, eine Schlange mit Schüsseln reicht einmal um den Mast, in der Mitte dampft ein Topf."
    },
    "enemies": [
@@ -9639,7 +9639,7 @@
      "id": "second_spoon",
      "name": "Second Spoon",
      "hp": 115,
-     "power": 11,
+     "power": 10,
      "pauseMs": 500,
      "skills": [
       "basic_jab",
@@ -9652,7 +9652,7 @@
      "id": "bread_heel",
      "name": "Bread Heel",
      "hp": 120,
-     "power": 11,
+     "power": 10,
      "pauseMs": 600,
      "skills": [
       "basic_blade",
@@ -9669,8 +9669,8 @@
    "boss": {
     "id": "the_critic",
     "name": "The Critic",
-    "hp": 430,
-    "power": 17,
+    "hp": 500,
+    "power": 16,
     "pauseMs": 450,
     "skills": [
      "basic_jab",

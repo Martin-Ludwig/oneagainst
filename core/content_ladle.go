@@ -6,17 +6,18 @@ import "time"
 // tastes of anything, and a critic. The rules are in stars.go.
 
 const (
-	starsMost  = 5
+	StarsMost  = 5
 	starMore   = 4  // percent for every star
 	starsBurst = 50 // percent, for the next costly hit at five stars
 	starsAfter = 2
 
-	noteLies    = 4 * time.Second // the Critic looks for his notebook
+	NoteLies    = 4 * time.Second // the Critic looks for his notebook
 	noteTaken   = 25              // percent
-	criticEvery = 7 * time.Second // a review takes a star
+	CriticEvery = 7 * time.Second // a review takes a star
 
 	starsKey  = "five_stars"
 	starsSeen = "stars_seen"
+	starsLost = "stars_lost"
 
 	textGivingUsMarks = "Tau: Somebody's giving us marks."
 	textSeenThatOne   = "Riva: He's seen that one before. Show him something else."
@@ -38,12 +39,12 @@ var thecriticSkills = []*Skill{
 
 // Those who were here before as well, each as strong as it fits the place.
 var (
-	queueRing = kindOf("concord", "napkin_ring").strong(11)
-	queuePot  = kindOf("sleepingship", "soup_pot").strong(11)
+	queueRing = kindOf("concord", "napkin_ring").strong(10)
+	queuePot  = kindOf("sleepingship", "soup_pot").strong(10)
 )
 
 var ladleAreas = []Area{
-	{Set: setByID("queueup"), Also: []func() Trick{newKnot}, Opening: ladleOneAtATime, After: "somebodytoeatit", Rank: 69,
+	{Set: setByID("queueup"), Trick: newStars, Also: []func() Trick{newKnot}, Opening: ladleOneAtATime, After: "somebodytoeatit", Rank: 69,
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Round the Mast", "Along the Rail"}, Line: "Soup Pot: Round the mast it's quicker. By the rail they push."},
 		Supplies: 9, Stages: 10, Gold: 90, Guests: []EnemyKind{queueRing, queuePot}, Words: []string{
 			"The Critic: No stars. I have closed forty-one kitchens, and this pot will be number forty-two.",
@@ -53,7 +54,7 @@ var ladleAreas = []Area{
 			"The Critic: I have never tasted anything that I would want a second time. Somebody has to tell people.",
 		}, Challenges: []Challenge{
 			{bossKey, beatBoss("The Critic")},
-			{"stars", counted(starsKey, 1, "Earn five stars")},
+			{"stars", counted(starsKey, 6, "Earn five stars 6 times")},
 			{"drifted", onlyRoad("Always take the way along the rail")},
 			{"perfects", perfectsInARow(5)},
 			{"noheal", hard(winWithHeals(3))},
@@ -181,7 +182,7 @@ var ladleAct = Act{
 	Rare:   []string{"queueup_pot"},
 	Nights: ladleNights,
 	Bosses: map[string]Master{
-		"queueup": {Moves: thecriticSkills},
+		"queueup": {Moves: thecriticSkills, Trick: newCritic},
 	},
 	Finds:    ladleFinds,
 	Voices:   []string{"The Critic"},
