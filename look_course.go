@@ -57,10 +57,35 @@ func init() {
 			"the_crust_crunch": "larder_cover", "the_crust_golden_minute": "larder_minute",
 			"miss_thyme_handbag": "tasteless_price", "miss_thyme_last_on_the_list": "larder_list",
 		},
+		onMap:   map[string]func(*hud, *core.Profile){"sevencourses": courseRoadside},
+		steps:   []mapStep{{"sevencourses", "no_name_on_it", "map_sevencourses_1"}},
+		planets: []mapStep{{"sevencourses", "no_name_on_it", "sevencourses_1"}},
 	}.join()
 }
 
+// courseRoadside is what lies by the road on the map: the sign and the cushion, both change later.
+func courseRoadside(_ *hud, p *core.Profile) {
+	after := func(area string) string {
+		if p.Passed(area) {
+			return "after"
+		}
+		return "idle"
+	}
+	trifle("thebest", after("tasteless"), 240, 344, 0.5, rl.White)
+	trifle("emptycushion", after("somebodytoeatit"), 386, 330, 0.5, rl.White)
+}
+
+// bellSeat is the little Hopper on a cushion under a glass bell, at the back of the larder.
+func bellSeat(now float64) {
+	trifle("bellseat", "idle", bellX, bellY, 0, rl.White) // only fetches the picture
+	if t, ok := trifles["bellseat"]; ok {
+		at := time.Duration(now * float64(time.Second))
+		drawSized(t, loop(atlas["bellseat"]["idle"], at, 260*time.Millisecond), bellX, bellY, 1, 0.5, rl.White)
+	}
+}
+
 const (
+	bellX, bellY   = 316, 238 // on the floor between the two sides, behind the stove
 	stoveX, stoveY = 320, 312 // the foot of the stove, on the floor above the clock
 	slipX, slipY   = 600, 80  // the top of the list, below the pause
 	turnX, turnY   = 592, 172 // until she turns the stove, below the list
@@ -83,8 +108,12 @@ var courseSeen struct {
 }
 
 func courseRules() {
-	show(func(f *core.Flame, _ *core.Run) display {
-		d := display{draw: func(h *hud, view *scene) {
+	show(func(f *core.Flame, r *core.Run) display {
+		d := display{below: func(*hud) {
+			if r.Area.ID == "larder" {
+				bellSeat(rl.GetTime())
+			}
+		}, draw: func(h *hud, view *scene) {
 			courseSeen.view = view
 			h.stove(f)
 		}}
