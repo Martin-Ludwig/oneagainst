@@ -11,12 +11,13 @@
   tools/act.py shots <act> [part]    pictures of everything in the act, as sheets in /tmp/act
   tools/act.py script <act>          every word of the act in the order in which one hears it
   tools/act.py words <folder> <act>  finds lines of the game that are not in the text file of the act
+  tools/act.py worn [file ...]       worn words and props in new lines (or in story texts), see question 11 in docs/text-qa.md
   tools/act.py release <words> [fix]  next version, dev, main, and waits until it is live; fix for a small repair (0.99.1),
                                      checked if the long check has just passed but for what was repaired and run again since
 
 The output is short on purpose. Whole logs lie in /tmp/act.
 """
-import concurrent.futures as cf, glob, json, os, re, shutil, subprocess, sys, time
+import collections, concurrent.futures as cf, glob, json, os, re, shutil, subprocess, sys, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LOGS = '/tmp/act'                                                               # a second worktree, act21, has its own: /tmp/act/act21
@@ -100,6 +101,7 @@ func init() {
 
 def check(how=''):
     fast = how == 'fast'
+    worn()
     good = together([
         ('format', 'test -z "$(gofmt -l . )" || (gofmt -l .; false)'),
         ('design', f'python3 docs/skills/validate.py && cp core/skills.json {LOGS}/skills.json && python3 art/skilldata.py docs/skills/skills.json && cmp core/skills.json {LOGS}/skills.json'),
@@ -188,6 +190,24 @@ def words(folder, act):
     return not odd
 
 
+# What stories of language models have in common: the words of arXiv 2605.26492, then the props this game leans on.
+WORN = dict(names=r'elias|mara|elara|clara|lila|leo|thorne|whiskers|elena', jobs=r'keepers?|bakers?|mayors?|clockmakers?|fisherm[ae]n|librarians?|conductors?',
+            places=r'lighthouses?|clock ?towers?|bakery|librar(?:y|ies)|harbou?rs?', props=r'chairs?|stools?|lanterns?|soup|tea|knock(?:s|ed)?|envelopes?|jars?',
+            waiting=r'(?:\w+ )?(?:years|decades)|all this time', hurt=r'lonely|ashamed|all alone|forgiven?|nobody (?:has |had )?(?:ever )?(?:asked|came|noticed)')
+
+
+def worn(*files):
+    """Only warns: a word may stay if this act needs it."""
+    if files: lines = [l for f in files for l in open(f, encoding='utf-8')]
+    else:
+        diff = subprocess.run("git diff -U0 origin/dev -- 'core/content*.go'", shell=True, cwd=ROOT, text=True, capture_output=True).stdout
+        lines = [l for l in diff.splitlines() if l.startswith('+') and not l.startswith('+++')]
+    for kind, pattern in WORN.items():
+        found = collections.Counter(m.lower() for l in lines for m in re.findall(rf'\b(?:{pattern})\b', l, re.I))
+        if found: print(f'worn {kind}: ' + ', '.join(f'{w} {n}' for w, n in found.most_common(8)))
+    return True
+
+
 def release(what, kind=''):
     after = lambda v: f'{v[0]}.{v[1]}.{v[2] + 1}' if kind == 'fix' else f'{v[0]}.{v[1] + 1}.0'
     sh = lambda c: subprocess.run(c, shell=True, cwd=ROOT, text=True, capture_output=True)
@@ -257,6 +277,6 @@ def brief(folder, part):
 
 
 if __name__ == '__main__':
-    commands = dict(new=new, brief=brief, check=check, fair=fair, power=power, shots=shots, script=script, words=words, release=release, art=art)
+    commands = dict(new=new, brief=brief, check=check, fair=fair, power=power, shots=shots, script=script, words=words, worn=worn, release=release, art=art)
     if len(sys.argv) < 2 or sys.argv[1] not in commands: sys.exit(__doc__)
     sys.exit(not commands[sys.argv[1]](*sys.argv[2:]))

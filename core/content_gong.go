@@ -44,11 +44,13 @@ var gongAreas = []Area{
 		Supplies: 9, Stages: 10, Gold: 50, Guests: []EnemyKind{ringChalk, ringHopper, ringPolisher}, Words: []string{
 			"The Gong: Good evening. You're early.",
 			"Tau: You can talk?",
-			"The Gong: Yes. People hit me, and then they run off and fight somebody else. So it never came up.",
-			"Riva: You were there in every case, all 400 of them.",
-			"The Gong: And in every fight since then. I've started all of them. I've never been in one.",
-			"The Gong: I know how you stand, and I know when you like to strike. I'd like to have a turn myself. Just once.",
-			"Tau: Then you'd better start it.",
+			"The Gong: I can count, too. I've heard 400 cases and every fight since, and I'd have won all of them.",
+			"Riva: You've never been in one.",
+			"The Gong: I didn't need to. Tau breathes in before he strikes, and you click your tongue.",
+			"Tau: What do you want if you win?",
+			"The Gong: A chair. And for one week I hit you two before every fight.",
+			"Riva: And if we win?",
+			"The Gong: I haven't thought about that. It won't happen.",
 		}, Challenges: []Challenge{
 			{bossKey, beatBoss("The Gong")},
 			{"habit", counted(strongerKey, 3, "Land 3 stronger hits on the Gong")},
@@ -93,8 +95,8 @@ var gongSpots = []Spot{
 var gongFinds = []Part{
 	{Key: "chalk_list", Area: "ringroom", Name: "Chalk list", Clue: "Every fight and every day are on it, and one small heart.",
 		Lines: []string{
-			"Tau: Why did you never say anything?",
-			"The Gong: I thought I was furniture.",
+			"Tau: You've written down who'd have won if you'd been in it?",
+			"The Gong: Yes. It gets a bit dull after page one, because it's always me.",
 		}},
 }
 
@@ -115,8 +117,8 @@ var (
 			"Riva: So was I.",
 		}},
 		{Key: "gong_first_chair", Lines: []string{
-			"Tau: Would you like to come and sit with us?",
-			"The Gong: I'd like that very much. I've never tried a chair.",
+			"Tau: You lost. Would you like the chair anyway?",
+			"The Gong: I'd like that very much. And I want to go again tomorrow.",
 			"Ship: Then it was you who switched on my ring, when all thirteen parts were back.",
 			"The Gong: I thought it was time. Was it wrong?",
 			"Riva: No. It was just loud.",

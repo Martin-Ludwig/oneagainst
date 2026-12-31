@@ -221,7 +221,7 @@ var (
 		}},
 		{Key: "jar_she_puts_the_spoon_down", Stands: 2 * time.Second},
 		{Key: "jar_end_of_a_story", Lines: []string{
-			"Tau: The Miller, the Keeper, and now Fenna. They've all lost the end of a story.",
+			"Tau: The Miller, Whelk, and now Fenna. They've all lost the end of a story.",
 			"Riva: And each time we'd just been through one of his doors.",
 			"Tau: He said that nobody needed those minutes.",
 		}},

@@ -32,13 +32,14 @@ var piggyAreas = []Area{
 	{Set: setByID("nursery"), Also: []func() Trick{newKnot}, Opening: piggyHalt, After: "appraisal", Rank: 45,
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Under the Bed", "On the Bed"}, Line: "Tin Soldier: Under the bed, please. On the bed there's a war."},
 		Supplies: 9, Stages: 10, Gold: 55, Guests: []EnemyKind{nurseryHopper, nurseryCuckoo}, Words: []string{
-			"Clink: So you've come at last. I've been standing here with all your savings for twenty years.",
-			"Baron Magpie: That is Clink, my piggy bank. We did not part on good terms.",
-			"Clink: You never shook me. Not once. Every child shakes its piggy bank to hear if there's something in it.",
-			"Baron Magpie: I knew what was in it. I had written it down.",
+			"Clink: Stop right there. This is a bank, and in twenty years I haven't been robbed once.",
+			"Baron Magpie: That is Clink, my piggy bank. I should like to have my savings, please.",
+			"Clink: Refused. You put them in, and you never said that you'd want them back.",
+			"Baron Magpie: But it is my money.",
+			"Clink: It was. Now it's my tummy, and I like it full.",
 			"Riva: Is there more in there than coins?",
-			"Clink: There might be. I'm not going to tell you. You'd have to shake me very hard.",
-			"Tau: I think it'd like us to.",
+			"Clink: That's a bank secret. You'd have to shake it out of me.",
+			"Tau: Did it just tell us how to rob it?",
 		}, Challenges: []Challenge{
 			{bossKey, beatNamed("Clink")},
 			{"empty", counted(coinsKey, 1, "Shake every coin out of Clink")},
@@ -82,7 +83,7 @@ var piggySpots = []Spot{
 
 var piggyFinds = []Part{
 	{Key: "golden_thread", Area: "nursery", Name: "Golden thread", Clue: "It rolled out last, from under all the coins.",
-		Lines: []string{"Clink: There. That was under all the money. I kept it for you, and you never asked."}},
+		Lines: []string{"Clink: That was under all the money. It isn't a coin, so I charge nine coins for storing it."}},
 }
 
 var piggyVisits = []Scene{

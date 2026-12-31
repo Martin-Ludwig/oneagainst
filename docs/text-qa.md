@@ -4,7 +4,7 @@ Jeder neue oder geänderte Text geht vor dem Release hier durch, gelesen von jem
 
 So geht es: das Gespräch der Reihe nach lesen, wie beim ersten Spielen und ohne vorher in die Story-Notizen zu sehen. `go test ./core -run Riddle` findet nur grobe Fälle. Jede Zeile wird gelesen.
 
-Eine Zeile fällt durch, wenn eine Antwort Nein ist:
+Eine Zeile fällt durch, wenn eine Antwort Nein ist (Frage 11 gilt für den ganzen Akt):
 
 1. **Laut gesprochen:** Würde ein Mensch das so zu jemandem sagen, der vor ihm steht?
 2. **Satzbau:** Steht erst das Subjekt, dann das Verb? Nicht „One sea we had“, nicht „Hummed, you did“, auch nicht als Eigenart einer Figur.
@@ -16,5 +16,6 @@ Eine Zeile fällt durch, wenn eine Antwort Nein ist:
 8. **Stimme:** Kommt sie aus dem, was der Figur wichtig ist, und nicht aus falscher Grammatik? Eine Marotte höchstens einmal je Gespräch.
 9. **Zweck:** Weiß man danach etwas Neues über die Handlung oder eine Figur?
 10. **Vor einem Kampf:** Ist klar, wer das ist, was er will und warum gekämpft wird?
+11. **Unverbraucht:** Braucht genau dieser Akt den Leuchtturmwärter, den leeren Stuhl, die elf Jahre Warten? `python3 tools/act.py worn` zählt solche Wörter in den neuen Zeilen, mit Dateinamen dahinter auch in Story-Texten. Es warnt nur.
 
 Im Zweifel hinschreiben, was man einer Freundin sagen würde.

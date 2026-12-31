@@ -876,7 +876,7 @@ var Quests = []Quest{
 	{"stand", "Miller", "Go and stand on the meadow, I'd only lie down.", winRuns(1, "square"), Reward{Gold: 110}, nil, nil},
 	{"ticks", "Inspector Stamp", "Everything that goes home gets a tick.", beatFoes(15, "parcel"), Reward{Scrap: 5}, nil, nil},
 	{"look", "Trader", "I won't sell it, just let me look.", winRuns(1, "mail"), Reward{Gold: 120}, nil, nil},
-	{"lamplight", "Keeper", "Two buckets for the lighthouse, please.", winRuns(1, "freight"), Reward{Shards: 1}, nil, nil},
+	{"lamplight", "Whelk", "Two buckets for the lighthouse, please.", winRuns(1, "freight"), Reward{Shards: 1}, nil, nil},
 	{"floor", "Lookout", "Light on floor thirteen, which does not exist.", winRuns(1, "office"), Reward{Shards: 1}, nil, nil},
 	{"crows", "Miller", "There are crows in my flour again.", landSkills(15), Reward{Gold: 40}, []string{
 		"Miller: There are crows in my flour again. I shouted at them on Wednesday, and one of them shouted back.",
@@ -1144,13 +1144,12 @@ var homeAreas = []Area{
 	}},
 	{Set: setByID("clockwork"), Supplies: 5, Rank: 4, Stages: 12, Gold: 14, Guests: []EnemyKind{kindOf("fire", "bellows").strong(27)}, Words: []string{
 		"Ship: My engine is stuck in his big clock.",
-		"The Timekeeper: It is 11:59. Please speak softly, the clock must not notice how late it is.",
-		"The Timekeeper: The last time it struck twelve, things fell out of the sky. One of them was a sofa.",
-		"The Timekeeper: So I put your engine between the wheels, and the hand has not moved since.",
-		"Tau: That wasn't your clock. That was my ship, it came apart.",
-		"The Timekeeper: At twelve?",
-		"Tau: Well, yes, at twelve.",
-		"The Timekeeper: You see. It is 11:59 now, and nothing falls. I will not let you start it.",
+		"The Timekeeper: It is 11:59. My shift ends at twelve, and the last hour is paid double.",
+		"The Timekeeper: So I put your engine between the wheels. It has been 11:59 for nine days now.",
+		"Tau: That's a lot of overtime.",
+		"The Timekeeper: I have ordered a boat.",
+		"Tau: I'm sorry about your boat, but my ship can't fly without its engine.",
+		"The Timekeeper: And I cannot pay for mine without 11:59. Good evening.",
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("The Timekeeper")},
 		{"perfects", perfectsInARow(5)},
@@ -1176,12 +1175,12 @@ var homeAreas = []Area{
 	{Set: setByID("shadow"), Opening: mayorOpening, After: "dawn", Supplies: 6, Stages: 12, Gold: 17, Guests: []EnemyKind{kindOf("neon", "scrapcat").strong(30)}, Words: []string{
 		"Night Mayor: You ring very late... or very early.",
 		"Riva: You cut up our cloak.",
-		"Night Mayor: With good scissors. One night each, for all who lie awake...",
-		"Night Mayor: The baker had his on Monday. He cried.",
+		"Night Mayor: With good scissors... There's an election on Friday, and I've promised every voter a good night.",
+		"Night Mayor: The barber had his on Monday... now he's putting up my posters.",
 		"Tau: I'm glad he slept, I really am. But a bird is after our ship, and only the cloak can hide it.",
-		"Night Mayor: One ship... and I have a town of four hundred beds.",
+		"Night Mayor: Your ship can't vote... and I have a town of four hundred beds.",
 		"Riva: You could sleep yourself, for a start. You're swaying.",
-		"Night Mayor: Not before they've all had a turn. If you want it... you'll have to put me to bed first.",
+		"Night Mayor: Not before I've won. If you want it... you'll have to put me to bed first.",
 	}, Challenges: []Challenge{
 		{"boss", beatBoss("Night Mayor")},
 		{"unhurt", unhurtFight()},
@@ -1411,7 +1410,7 @@ var finds = slices.Concat([]Part{
 		Log: "Log: Case 400 ended without a winner."},
 	{Key: "engine", Area: "clockwork", Name: "Engine", Clue: "Somebody had loosened every single part.",
 		Lines: []string{
-			"The Timekeeper: It is 12:01, and nothing fell.",
+			"The Timekeeper: It is 12:01, and nobody is paying me.",
 			"Tau: It's only lunchtime.",
 			"The Timekeeper: I had forgotten that there is lunch.",
 			"Ship: My engine was not torn out, Tau. Every screw was turned by hand.",
@@ -1505,7 +1504,7 @@ var Parts = finds[:shipParts:shipParts]
 // voices are all who speak and are neither a foe nor somebody with a quest. Their names
 // have a color in front of what they say, see Speaker.
 var voices = []string{HeroName, PartnerName, textShip, TextTrader, TextSmith, textScout, "Another", "Baron Magpie", "Children", "Harbour Master", "Lookout", "Madame Hush", "Miller",
-	"Admiral Puddle", "Choir Leader", "Keeper", "Swimmer", "Inspector Stamp",
+	"Admiral Puddle", "Choir Leader", "Whelk", "Swimmer", "Inspector Stamp",
 	"Emil", "Old man", "Sign", "Board", "The Old Gavel", "Grandpa Hopper", "Full Bellows", "Oldest Zombie",
 	"Little one", "Postmaster Snail", "Visitor",
 	"Baker", "Other baker", "Old Oven", "Echo", "Old woman",
@@ -1576,7 +1575,7 @@ var visits = []Scene{
 		"Ship: I will park here above the roofs. My shadow is quite dark, and I am told it is restful.",
 		"Night Mayor: You'd do that... for nothing?",
 		"Ship: Somebody would have to rent me the parking space.",
-		"Night Mayor: Oh good, then even I might sleep.",
+		"Night Mayor: Oh good... I'll say that it was my idea.",
 	}}}},
 	{Key: "tucked", Parts: 7, Tells: twoLists.Key, Slides: slices.Concat([]Slide{
 		{Key: "tucked", Lines: []string{
@@ -1758,10 +1757,10 @@ var (
 	}}
 	// oneEvening says what became of the lake, and whom to look for after its last guard.
 	oneEvening = Scene{Key: "evening_lake", Parts: 12, Slides: []Slide{
-		{Key: "thaw", Lines: []string{"The ice melts, and for one evening there is a lake. The Keeper finds a band."}},
+		{Key: "thaw", Lines: []string{"The ice melts, and for one evening there is a lake. Whelk finds a band."}},
 		{Key: "mud", Lines: []string{
 			"Tau: Where's the lake gone?",
-			"Keeper: The Admiral took it all, overnight, with a teaspoon.",
+			"Whelk: The Admiral took it all, overnight, with a teaspoon.",
 			"Tau: But you only had it for one evening.",
 			"Lake Queen: I do not mind the mud. I rocked eleven times, and it was a lovely evening.",
 		}},
@@ -1997,7 +1996,7 @@ var evenings = append([]lineOfDay{
 		"Tau: Then I said yes.",
 	}, When: told(twoLists.Key), Picture: "lists"},
 	{Key: "act3_rocking", World: "low", Lines: []string{
-		"Tau: There's something new on your list. \"The Keeper's rocking chair.\"",
+		"Tau: There's something new on your list. \"Whelk's rocking chair.\"",
 		"Riva: It wobbled.",
 		"Tau: Riva, it's a rocking chair.",
 		"Riva: It doesn't wobble any more.",
@@ -2048,7 +2047,7 @@ var evenings = append([]lineOfDay{
 		"Tau: Don't turn round, it's shy.",
 	}, When: since("forest")},
 	{Key: "fish", World: "low", Lines: []string{
-		"Riva: The Keeper lent us a blanket, it smells of fish.",
+		"Riva: Whelk lent us a blanket, it smells of fish.",
 		"Tau: I like it.",
 		"Riva: You said that about the boot.",
 	}},
@@ -2192,7 +2191,7 @@ var mornings = append([]lineOfDay{
 	{Key: "morning_miller", World: "green", Lines: []string{"Ship: The Miller sent bread up with the wind."}},
 	{Key: "morning_pancakes", World: "dusk", Lines: []string{"Harbour Master: Room service! We made too many pancakes."}},
 	{Key: "morning_thieves", World: "dusk", Lines: []string{"Ship: The thieves put something in our pockets."}, When: since("shadow")},
-	{Key: "morning_tide", World: "low", Lines: []string{"Keeper: The tide lifted this onto your deck."}},
+	{Key: "morning_tide", World: "low", Lines: []string{"Whelk: The tide lifted this onto your deck."}},
 	{Key: "morning_lawn", World: "low", Lines: []string{"Swimmer: I found this on the lawn! It's for you!"}},
 	{Key: "morning_packed", Lines: []string{"Riva: I was up early. Breakfast's packed."}, When: (*Profile).settled},
 	{Key: "morning_clock", Lines: []string{"Riva: I mended a clock, and they paid me in food."}, When: (*Profile).settled},
@@ -2518,13 +2517,13 @@ var lowArrival = Scene{Key: "low", Slides: []Slide{
 		"Ship: There was a sea on this map. I have turned it round twice, and I am quite sure about the blue.",
 	}},
 	{Key: "lighthouse", Lines: []string{
-		"Keeper: There used to be a sea here. Then we lost it in a court case.",
-		"Keeper: Now we just get two tides a day. They lift our nine boats a little and put them down again.",
+		"Whelk: I'm Whelk, I take the bets here. We used to have a sea, and we lost it in a court case.",
+		"Whelk: Now we just get two tides a day. They lift our nine boats a little and put them down again.",
 		"Tau: I'm so sorry. Who would take a whole sea?",
-		"Keeper: That's a good question.",
+		"Whelk: I'm not allowed to take bets on that one.",
 	}},
 	{Key: "helmet", Lines: []string{
-		"Keeper: Our champion wore this helmet in Case 288. It's brass, and the water always got in on the left.",
+		"Whelk: Our champion wore this helmet in Case 288. It's brass, and the water always got in on the left.",
 		"Tau: It must have been hard to fight in.",
 		"Riva: It was. I mean, it looks that way. I have no idea whose helmet that is.",
 	}},
@@ -2532,10 +2531,10 @@ var lowArrival = Scene{Key: "low", Slides: []Slide{
 		"Riva: Hold still. It's polite to wear a hat here.",
 		"Tau: But this is a headscarf.",
 		"Riva: It's on your head, so it counts as a hat.",
-		"Keeper: Take this jersey too. It gets very windy out there.",
+		"Whelk: Take this jersey too. It's three to one that you'll need it.",
 	}},
 	{Key: "soup", Lines: []string{
-		"Keeper: Keep an eye on your soup. The Admiral takes anything that's wet.",
+		"Whelk: Keep an eye on your soup. The Admiral takes anything that's wet.",
 		"Admiral Puddle: Crew, secure that soup.",
 		"Tau: Careful, it's hot. Shall I carry it for you?",
 		"Riva: Tau, he's stealing it.",
@@ -2548,7 +2547,7 @@ var (
 	bathMeeting = Scene{Key: "bath", Slides: []Slide{
 		{Key: "tub", Lines: []string{
 			"Everybody has brought a bucket.",
-			"Keeper: That bathtub holds all that's left of our sea, and the Admiral won't share it.",
+			"Whelk: That bathtub holds all that's left of our sea, and the Admiral won't share it.",
 		}},
 		{Key: "tub", Lines: []string{
 			"Admiral Puddle: You won our sea in Case 288.",
@@ -2569,7 +2568,7 @@ var (
 			"Everybody in the crowd holds up a slip of paper.",
 			"Riva: Those are all receipts. \"Puddle, one, muddy.\" He wrote one for every drop he took.",
 			"Admiral Puddle: Of course. Whoever has a receipt may ask for it back.",
-			"Keeper: And you never told us that?",
+			"Whelk: And you never told us that?",
 			"Admiral Puddle: Nobody ever asked. You all just shouted.",
 			"Tau: May we have the sea back, please? You can keep the soup.",
 		}},
@@ -2586,16 +2585,17 @@ var (
 			"Tau: Yes, you are.",
 			"Choir Leader: Good. Then pass me a towel, please.",
 		}},
-		{Key: "jetty", Lines: []string{"Keeper: We knew on day one who you were.", "Tau: Why didn't you say so?"}},
+		{Key: "jetty", Lines: []string{"Whelk: I knew on day one who you were.", "Tau: Why didn't you say so?"}},
 		{Key: "jetty", Lines: []string{
-			"Keeper: Sixty people wanted to shout at you. Then you asked if you could carry something.",
-			"Keeper: You looked like you wanted to do it yourself.",
+			"Whelk: I'd bet ten coins on you in Case 288. You won, so I got thirty. Then the sea was gone.",
+			"Tau: Do the others know that?",
+			"Whelk: No. I was going to shout at you, but I'd have had to shout at myself as well.",
 		}},
 		{Key: "lamp", Lines: []string{
 			"Old Captain: You always hummed before the gong.",
-			"Keeper: And you bowed before every fight.",
+			"Whelk: And you bowed before every fight.",
 			"Tau: Did I? Every time?",
-			"Keeper: Once you bowed for a whole minute, and nobody liked to interrupt.",
+			"Whelk: Once you bowed for a whole minute, and nobody liked to interrupt.",
 		}},
 		{Key: "turtle", Lines: []string{"The hill in basin 7 is a turtle, and she is awake."}},
 		{Key: "whole", Lines: []string{
@@ -3324,27 +3324,27 @@ var duskSpots = []Spot{
 // lighthouse on the old shore and ends at the lowest point.
 var lowSpots = []Spot{
 	{Key: "lowshore", Name: "Tiebreaker", At: Point{76, 178}},
-	{Key: "drydock", Name: "Drydock", At: Point{178, 200}, Host: true, Lines: []string{"Keeper: All nine boats still float at high tide."}, News: []Hearsay{
-		{"forest", []string{"Keeper: There's a forest where I learned to swim."}},
-		{"earth", []string{"Keeper: We dug forty-one harbours for nine boats."}},
+	{Key: "drydock", Name: "Drydock", At: Point{178, 200}, Host: true, Lines: []string{"Whelk: Five to one that all nine boats still float at high tide."}, News: []Hearsay{
+		{"forest", []string{"Whelk: There's a forest where I learned to swim."}},
+		{"earth", []string{"Whelk: We dug forty-one harbours for nine boats."}},
 		{"earth", []string{"Swimmer: That hill was further left yesterday!"}},
-		{"frost", []string{"Keeper: I still count the spoons every evening."}},
-		{"storm", []string{"Keeper: The captain never once looked down at my lamp."}},
+		{"frost", []string{"Whelk: I take bets on the spoons now. The Admiral isn't allowed to play."}},
+		{"storm", []string{"Whelk: The Timekeeper in Midnight has ordered a boat from us. Somebody should tell him about the sea."}},
 		{"bath", []string{"Swimmer: It's so much wetter than the lawn!"}},
 		{"square", []string{"Swimmer: Is it still a lawn if it's rolled up?"}},
-		{"alley", []string{"Keeper: Our lamp was red for a whole minute."}},
+		{"alley", []string{"Whelk: Our lamp was red for a whole minute."}},
 		{"office", []string{"Quarry King: I'd be upset about a sandwich too."}},
-		{"parcel", []string{"Keeper: The tide pulls twice as hard tonight."}},
+		{"parcel", []string{"Whelk: The tide pulls twice as hard tonight."}},
 		{"mail", []string{"Swimmer: I dreamed the lawn was wet! It wasn't!"}},
 		{"freight", []string{"Quarry King: I wrote the date very neatly."}},
 		{"freight", []string{"Lake Queen: The sea is back, so I may melt a bit."}},
 		{"freight", []string{"Old Stag: I am a ship again, on Sundays."}},
 		{"drawer", []string{"Swimmer: I swam to the edge and back! Twice!"}},
-		{"doors", []string{"Keeper: Half my lamp wears a white hat."}},
+		{"doors", []string{"Whelk: Half my lamp wears a white hat."}},
 		{"noses", []string{"Swimmer: I tried a carrot, it doesn't float!"}},
 		{"july", []string{"Quarry King: He guards ice, I respect that."}},
-		{"thaw", []string{"Keeper: They invited us for a swim in August."}},
-		{"noon", []string{"Keeper: Our King asked me for a bucket."}},
+		{"thaw", []string{"Whelk: They invited us for a swim in August."}},
+		{"noon", []string{"Whelk: Our King asked me for a bucket."}},
 	}},
 	{Key: "board", Name: "Notice board", At: Point{237, 187}, Stop: &Stop{
 		Before: "forest", At: Point{252, 204}, Touch: Point{254, 212}, Gold: 60,
@@ -3477,23 +3477,23 @@ var Worlds = []World{
 		{Key: "skills", Name: "Full Pillowcase", Text: "Find every skill of this world", count: skillsFound},
 		{Key: "challenges", Name: "Wide Awake", Text: "Finish every challenge of this world", count: challengesDone},
 	}},
-	{ID: "low", Name: "Low Tide", Areas: slices.Concat(lowAreas, shelfAreas), Finale: bathTime, Spots: lowSpots, After: "hush", Rank: 8, Arrival: lowArrival, Meeting: bathMeeting, Ending: bathEnding, Table: "supper", Blanket: Slide{Key: "beam", Lines: []string{"Keeper: Just checking that you're home."}}, Tides: true, Host: append(Tale{
-		{"nets", "Keeper", "Count the puddles in the forest for me.", beatFoes(20, "forest"), Reward{Gold: 120, Supplies: 4}, []string{
-			"Keeper: There's a forest now where I used to fish. There must be a few puddles left in it.",
-			"Keeper: Count them for me, will you? I'd go myself, but I'd only stand there.",
-		}, []string{"Keeper: No puddles, just nine nets full of birds. Well, at least the nets still work."}},
-		{"dinner", "Keeper", "Knock at low tide and tell him dinner's ready.", knock(35, "earth"), Reward{Gold: 140, Supplies: 4}, []string{
-			"Keeper: The Quarry King's been digging down there since Monday. At high tide he can't hear a thing.",
-			"Keeper: Knock hard at low tide and tell him dinner's ready. We're having potatoes.",
-		}, []string{"Keeper: He did come up. He looked at his plate for a long time, and then he asked me what dinner is."}},
-		{"ferry", "Keeper", "My ferry is stuck in the ice, see how she is.", beatFoes(24, "frost"), Reward{Gold: 160, Supplies: 5}, []string{
-			"Keeper: We used to have a ferry. She sailed on Sundays, with a band. I still wave at two o'clock.",
-			"Keeper: She's stuck in the ice now. Could you go and see how she is?",
-		}, []string{"Keeper: There isn't a scratch on her? And she still remembers the band? Does she remember me?"}},
-		{"lamp", "Keeper", "There's a light above the clouds, who's there?", beatFoes(30, "storm"), Reward{Gold: 180, Supplies: 5}, []string{
-			"Keeper: There's a light above the clouds. We've got nine boats, and it isn't one of them.",
-			"Keeper: My lamp doesn't reach that far any more. Go up and see who's there.",
-		}, []string{"Keeper: So the captain lives up there. I'll clean my lamp, then he has something to look down at."}},
+	{ID: "low", Name: "Low Tide", Areas: slices.Concat(lowAreas, shelfAreas), Finale: bathTime, Spots: lowSpots, After: "hush", Rank: 8, Arrival: lowArrival, Meeting: bathMeeting, Ending: bathEnding, Table: "supper", Blanket: Slide{Key: "beam", Lines: []string{"Whelk: Just checking that you're home."}}, Tides: true, Host: append(Tale{
+		{"nets", "Whelk", "Count the puddles in the forest for me.", beatFoes(20, "forest"), Reward{Gold: 120, Supplies: 4}, []string{
+			"Whelk: There's a forest now where I used to fish. I've got four coins on there being a puddle left in it.",
+			"Whelk: Count them for me, will you? I'd go myself, but I'd only stand there.",
+		}, []string{"Whelk: No puddles, just nine nets full of birds? Nobody had bet on birds."}},
+		{"dinner", "Whelk", "Knock at low tide and tell him dinner's ready.", knock(35, "earth"), Reward{Gold: 140, Supplies: 4}, []string{
+			"Whelk: The Quarry King's been digging down there since Monday. At high tide he can't hear a thing.",
+			"Whelk: Knock hard at low tide and tell him dinner's ready. We're having potatoes.",
+		}, []string{"Whelk: He did come up. He looked at his plate for a long time, and then he asked me what dinner is."}},
+		{"ferry", "Whelk", "My ferry is stuck in the ice, see how she is.", beatFoes(24, "frost"), Reward{Gold: 160, Supplies: 5}, []string{
+			"Whelk: We used to have a ferry. She sailed on Sundays, with a band, and I took bets on the tuba.",
+			"Whelk: She's stuck in the ice now. Could you go and see how she is?",
+		}, []string{"Whelk: There isn't a scratch on her? And does she remember that the band still owes me six coins?"}},
+		{"lamp", "Whelk", "There's a light above the clouds, who's there?", beatFoes(30, "storm"), Reward{Gold: 180, Supplies: 5}, []string{
+			"Whelk: There's a light above the clouds. We've got nine boats, and it isn't one of them.",
+			"Whelk: My lamp doesn't reach that far any more. Go up and see who's there.",
+		}, []string{"Whelk: So the captain lives up there. I'll clean my lamp, then he has something to look down at."}},
 	}, shelfTale...), Aims: Aims{
 		Fly:   "Fly to Low Tide",
 		Find:  "Find 4 parts on Low Tide",
