@@ -16,6 +16,15 @@ Der Ordner des Akts, `/mnt/project-files/akte/<NR>/`:
 
 Fehlt etwas davon, nicht anfangen und nichts davon selbst erfinden, sondern sagen, was fehlt.
 
+## Aktkarte gegen Verbrauchtes
+
+Bevor jemand Texte schreibt, stehen sechs Zeilen fest: Wer ist der Gegner? Was will er? Warum gibt er es nicht her? Was bringt die Wende? Was kostet sie, und wen? Was zeigt das letzte Bild?
+
+- Mit den Karten der fünf Akte davor vergleichen. Sind zwei Antworten gleich, ändert sich dieser Akt.
+- Der heimlich einsame oder beschämte Gegner, der am Ende mit am Tisch sitzt, kommt höchstens in jedem dritten Akt vor, nie zweimal hintereinander. Andere Gründe: Gier, Eitelkeit, Spaß, ein guter Grund, dem man nicht zustimmt.
+- **Zehn Entwürfe:** Ein frisches Modell bekommt nur Ort und Figur und nennt zehnmal in einem Satz Grund und Ende. Steht unseres dreimal oder öfter dabei, ist es zu naheliegend.
+- Eine Figur aus einem früheren Akt kommt wieder und will dabei etwas Eigenes.
+
 ## Ablauf
 
 Mit einer neuen Saga braucht die Sternkarte eine neue Seite: Im ersten Akt einfach `Region` mit dem neuen Namen angeben, sie entsteht von selbst. Neue Bilder gehören nur in `art/act_<name>.py`, nie in gemeinsame Skripte.

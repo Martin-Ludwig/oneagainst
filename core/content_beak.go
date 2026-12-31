@@ -39,9 +39,9 @@ var beakAreas = []Area{
 			"Baron Magpie: Captain, we need a beak that can hold a ship.",
 			"Captain Bill: I haff no room. It iff completely empty in here, and there iff no room.",
 			"Tau: Could you open it for a moment? We think that the pier's in there.",
-			"Captain Bill: Nobody looks into my beak. The laft one who looked laughed at me.",
-			"Riva: We won't laugh. But these people would like their harbour back.",
-			"Captain Bill: Then you will haff to make me open it.",
+			"Captain Bill: What pier? That noife iff only my breakfaft.",
+			"Riva: Your breakfast is playing the tuba.",
+			"Captain Bill: And it playf very well. I found it, I like it, and I am keeping it.",
 		}, Challenges: []Challenge{
 			{bossKey, beatNamed("Captain Bill")},
 			{"inside", counted(insideKey, 4, "Land 4 hits from inside the beak")},
@@ -120,9 +120,9 @@ var (
 	beakEnding = Scene{Key: "it_is_all_back", Slides: []Slide{
 		{Key: "beak_inside", Stands: 3 * time.Second},
 		{Key: "beak_sneeze", Lines: []string{
-			"Captain Bill: Oh. So that is where the pier went. I only pick things up because I like them.",
+			"Captain Bill: Oh, look, a pier. I wonder who put that in there.",
 			"Deckhand: The band's damp, but it still plays. They say that the view was lovely in there.",
-			"Captain Bill: Then nobody is cross with me?",
+			"Captain Bill: May I keep the tuba? I was just getting used to it.",
 		}},
 		{Key: "beak_for_friends", Lines: []string{
 			"Baron Magpie: This is for your trouble.",

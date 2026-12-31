@@ -34,7 +34,7 @@ var giantAreas = []Area{
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"The Sleeve", "The Elbow"}, Line: "Baker: Along the sleeve, please. The elbow's steep and moves."},
 		Supplies: 9, Stages: 10, Gold: 47, Guests: []EnemyKind{tallApe, tallGnome}, Words: []string{
 			"Riva: All right, Little. You keep still, and we push you through the door.",
-			"Little: Oh, is this wrestling? Nobody's ever wrestled with me. They always say that I'd win.",
+			"Little: Oh, is this wrestling? I love wrestling. I'm the champion of four valleys.",
 			"Tau: It's more like pushing.",
 			"Little: May I push back? Only with one hand, and only a little.",
 			"Riva: How little is that?",
@@ -96,7 +96,7 @@ var (
 		{Key: "giant_hats_fly", Lines: []string{
 			"Little: Good morning. I'm sorry about the hats.",
 			"Tau: Good morning. Have you seen a tall man with a rucksack?",
-			"Little: I see everybody from up here. But hardly anybody ever says hello.",
+			"Little: I see everybody from up here. Your soup's boiling over, by the way.",
 		}},
 		{Key: "giant_invited", Lines: []string{
 			"Tau: Would you like to come and have supper with us?",

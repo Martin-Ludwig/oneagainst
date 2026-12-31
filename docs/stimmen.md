@@ -46,9 +46,9 @@ Zuerst kommt normales gesprochenes Englisch, dann die Stimme. Wo dieses Blatt et
 | Foundry Mother | füttert jeden | „little one“, erst essen | Past me first, and eat something. |
 | Mantis | jagt mit der Nase | beschreibt Leute nach Geruch | A big bird asked too, he stank of coins. |
 | Lich | guter Gastgeber für seine Toten | altmodisch höflich, „sir“ | Then defeat me, sir, and skip the queue. |
-| The Timekeeper | hat Angst vor dem nächsten Schlag | nennt immer die Uhrzeit | It is 11:59 now, and nothing falls. |
+| The Timekeeper | verdient an jeder Überstunde | nennt immer die Uhrzeit, redet von Schichten | My shift ends at twelve, and the last hour is paid double. |
 | Mainframe | leuchtet für andere | wie eine Leuchttafel, „we“ | Without it, all signs go dark. |
-| Night Mayor | will ins Bett und nicht schlafen | gähnt mitten im Satz, Schlafsachen | The letter S... so comfortable. |
+| Night Mayor | will wiedergewählt werden und kann selbst nicht schlafen | gähnt mitten im Satz, Schlafsachen, Versprechen | The letter S... so comfortable. |
 | Harbour Master | vermietet alles | Zimmer, Gäste, einchecken | Our Mayor checked in at seven. |
 | Ringmaster | ist sich nie sicher, wer er ist | Ansager, laut | Behold! Your left is my right! |
 | The Diva | braucht Publikum | „darling“, redet über ihre Stimme | Come back, darling, and learn silence. |
@@ -57,7 +57,7 @@ Zuerst kommt normales gesprochenes Englisch, dann die Stimme. Wo dieses Blatt et
 | Quarry King | gräbt weiter, auch wenn es reicht | zählt Häfen, Spaten, Gründe | Then the forty-second will be right. |
 | Lake Queen | sagt nein, ohne unhöflich zu werden | ganze, förmliche Bitten | Then I must ask you to leave, politely. |
 | Old Captain | hört dem Meer nach | freundlich, erinnert sich genau, spricht vom Meer | At night I can hear the lost sea in that antenna. |
-| Keeper | zählt, was noch da ist | nüchtern und gastfreundlich, weiß von allem, wie viel noch da ist | There used to be a sea here. Then we lost it in a court case. |
+| Whelk | nimmt Wetten an, auf alles, und hat selbst am Meer verdient | gastfreundlich, nennt Quoten und Einsätze, rückt mit Unangenehmem spät heraus | Five to one that all nine boats still float at high tide. |
 | Swimmer (Pia) | begeistert von Wasser | Kind, außer Atem, Ausrufezeichen | Swam to the edge and back! Twice! |
 | Admiral Puddle | befiehlt einer Mannschaft, die es nicht gibt | „crew“ | Crew, secure that soup. |
 | Inspector Stamp | versteckt sich hinter der Vorschrift | förmlich, ganze Sätze über Formulare und Regeln; erst nach seiner Kündigung in Akt 5 sagt er „I“ | There is no form for two. |

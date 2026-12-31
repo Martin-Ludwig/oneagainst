@@ -96,7 +96,7 @@ var courseAreas = []Area{
 		Supplies: 9, Stages: 10, Gold: 88, Guests: []EnemyKind{marketGnome}, Words: []string{
 			"Old Onion: Make way, please. I am the best onion in the world, and I have been chosen.",
 			"Tau: Since you left, all the other onions taste of nothing.",
-			"Old Onion: They laughed at me for years. \"You think you are special,\" they said. Now look who is special.",
+			"Old Onion: Naturally. I did all the work, and they only stood beside me.",
 			"Riva: They can't even make anybody cry any more.",
 			"Old Onion: Good. Tonight I am going to be served on silver, and nobody is taking me back to that sack.",
 		}, Challenges: []Challenge{
