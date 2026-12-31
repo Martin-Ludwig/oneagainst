@@ -8,12 +8,17 @@ HERO, PARTNER = ('course',), ('course',)
 class Flat:
     """The figures of coursebits.py have no light and no points to hold, build.py wants both."""
 
-    def __init__(self, name): self.name = name
+    def __init__(self, name, module='coursebits'): self.name, self.module = name, module
 
     def __call__(self, p):
-        import coursebits
-        a = getattr(coursebits, self.name)(p)[0]
+        import importlib
+        a = getattr(importlib.import_module(self.module), self.name)(p)[0]
         return a, np.zeros_like(a), dict(hilt=(0, 0), tip=(0, 0), off=(0, 0))
+
+
+def flat(module, name):
+    """The same for the small things of a later act that lie in a file of their own."""
+    return Flat(name, module)
 
 
 def FOES():
