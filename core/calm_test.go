@@ -156,7 +156,7 @@ func TestFourDropsOpenHim(t *testing.T) {
 	if press(r, i, false); z.Open == 0 || z.Drops != 0 {
 		t.Fatalf("not open after four: %d", z.Drops)
 	}
-	if letPass(r, thawsOpen-200*time.Millisecond); r.Enemy.Bar.Move != nil || z.Open == 0 {
+	if letPass(r, ThawsOpen-200*time.Millisecond); r.Enemy.Bar.Move != nil || z.Open == 0 {
 		t.Error("he does not stand")
 	}
 	if letPass(r, 400*time.Millisecond); z.Open != 0 {

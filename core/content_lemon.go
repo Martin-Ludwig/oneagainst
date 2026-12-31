@@ -12,7 +12,7 @@ const (
 
 	freezeEvery = 7 * time.Second // Brain Freeze hits rarely and hard
 	freezeShows = 1250 * time.Millisecond
-	thawsOpen   = 2 * time.Second
+	ThawsOpen   = 2 * time.Second
 
 	patienceKey = "never_too_early"
 	calmSeen    = "calm_seen"

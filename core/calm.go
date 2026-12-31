@@ -6,7 +6,7 @@ package core
 
 const (
 	calmWidest  = 50 // percent of the bar, the golden part never grows beyond it
-	freezeDrops = 4  // until Brain Freeze stands open
+	FreezeDrops = 4  // until Brain Freeze stands open
 	freezeBlow  = 1  // the chain of the hard hit
 )
 
@@ -187,8 +187,8 @@ func (z *BrainFreeze) Feel(_ *Bout, m Blow) {
 	if m.Early {
 		z.Drops++
 	}
-	if z.Drops >= freezeDrops {
-		z.Drops, z.Open = 0, Pause(thawsOpen)
+	if z.Drops >= FreezeDrops {
+		z.Drops, z.Open = 0, Pause(ThawsOpen)
 	}
 }
 
