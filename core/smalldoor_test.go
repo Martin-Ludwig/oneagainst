@@ -247,3 +247,23 @@ func TestTheSmallDoorOpensInTheEvening(t *testing.T) {
 		t.Errorf("%d spoons, %v", p.Counts[SpoonsKey], seen)
 	}
 }
+
+// Whoever has an old game may have missed the end of the quarrel. There is only one morning
+// for those two, and it must not be taken away while they are locked in.
+func TestThereIsAlwaysSomethingToSay(t *testing.T) {
+	for _, locked := range []bool{false, true} {
+		p := newProfile()
+		p.Seen = append(p.Seen, ending.Key, "duo", quarrel.Key)
+		if locked {
+			p.Seen = append(p.Seen, doorShut)
+		}
+		if !p.shake().Averse || p.Locked() != locked {
+			t.Fatal("they do not quarrel, or are not locked in")
+		}
+		for _, all := range [][]lineOfDay{evenings, mornings} {
+			if l := p.lineOf(all); len(l.Lines) == 0 {
+				t.Errorf("nothing is said, locked in: %v", locked)
+			}
+		}
+	}
+}

@@ -115,10 +115,19 @@ func (m *monkeyPlayer) play() error {
 	if m.once(4000) {
 		m.game.save()
 		loaded, _, err := loadProfile(m.store)
-		if changed := differences(m.store.data, encode(&loaded)); err != nil || len(changed) > 0 {
+		changed := differences(m.store.data, encode(&loaded))
+		// the quests of the day move to where the two can go, as they would in the evening
+		moves := !slices.ContainsFunc(p.venues(), func(a Area) bool { return a.ID == p.Board.Area })
+		if moves {
+			changed = slices.DeleteFunc(changed, func(k string) bool { return k == "board" })
+		}
+		if err != nil || len(changed) > 0 {
 			return fmt.Errorf("loading changes %v, %v", changed, err)
 		}
 		m.start()
+		if moves {
+			m.game.save()
+		}
 	}
 	return nil
 }
