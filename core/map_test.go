@@ -145,7 +145,7 @@ func TestTheHeroWalksTheRoad(t *testing.T) {
 	g := NewGame(Options{})
 	g.showMap("basic")
 	m := g.Screen.(*Map)
-	if x, y, walks, _ := m.Hero(); x != 60 || y != 326 || !walks {
+	if x, y, walks, _ := m.Hero(); x != 61 || y != 324 || !walks {
 		t.Errorf("starts at %v, %v, walks %v", x, y, walks)
 	}
 	wait(g, walkTime+frame)

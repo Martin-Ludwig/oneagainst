@@ -3252,7 +3252,7 @@ var greenSpots = []Spot{
 	}},
 	{Key: "ritual", At: Point{334, 127}},
 	{Key: "wall", Name: "Painted wall", At: Point{402, 153}, Stop: &Stop{
-		Before: "clockwork", At: Point{420, 143}, Touch: Point{427, 119}, Supplies: 3,
+		Before: "clockwork", At: Point{420, 143}, Touch: Point{441, 119}, Supplies: 3,
 		Hint: "The paint is still wet",
 		Text: "Sold by a bird: a bridge, a song and all Tuesdays.",
 	}},
