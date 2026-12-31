@@ -41,9 +41,7 @@ const (
 
 // ovenSkills smell of bread.
 var ovenSkills = []*Skill{
-	{ID: "oven_crust", Name: "Crust", Slot: Auto, Color: "#D08C54", Spark: "#FFE8B0", Stages: []Move{
-		{Name: "Crust", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
+	jab("oven_crust", "Crust", "#D08C54", "#FFE8B0", 900, 9),
 	{ID: "oven_steam", Name: "Let Off Steam", Slot: Free, Vents: true, Color: "#E8ECF8", Spark: "#FFC868", Cooldown: 7 * time.Second, Stages: []Move{
 		{Name: "Let Off Steam", Time: 1600 * time.Millisecond, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
 	}},
@@ -54,12 +52,8 @@ var ovenSkills = []*Skill{
 
 // echoSkills are all that it says by itself. The second one opens the fight.
 var echoSkills = []*Skill{
-	{ID: "echo_hum", Name: "Hum", Slot: Auto, Color: "#80E8DC", Spark: "#E8FFF8", Stages: []Move{
-		{Name: "Hum", Time: 700 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 7}}},
-	}},
-	{ID: "echo_first", Name: "Me First", Slot: Free, Color: "#A88CF0", Spark: "#C8FFF4", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Me First", Time: 1300 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 20}}},
-	}},
+	jab("echo_hum", "Hum", "#80E8DC", "#E8FFF8", 700, 7),
+	swing("echo_first", "Me First", "#A88CF0", "#C8FFF4", 1300, 20),
 }
 
 // batSip is how it finds the right note.

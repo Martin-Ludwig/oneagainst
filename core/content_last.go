@@ -44,30 +44,18 @@ var guideCorrection = guideText{"correction", "Correction", "On this ship, whate
 
 // The skills of the bosses are plain, their rules make the difference.
 var dictionarySkills = []*Skill{
-	{ID: "dictionary_turn_the_page", Name: "Turn the Page", Slot: Auto, Color: "#A86C4C", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Turn the Page", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "dictionary_long_entry", Name: "Long Entry", Slot: Free, Color: "#F4E4C0", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Long Entry", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("dictionary_turn_the_page", "Turn the Page", "#A86C4C", "#FFF8E8", 900, 9),
+	swing("dictionary_long_entry", "Long Entry", "#F4E4C0", "#FFFFFF", 1800, 22),
 }
 
 var pointerSkills = []*Skill{
-	{ID: "pointer_tap_tap", Name: "Tap Tap", Slot: Auto, Color: "#B88C5C", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Tap Tap", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "pointer_hard_question", Name: "Hard Question", Slot: Free, Color: "#F0F0F0", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Hard Question", Time: 1700 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("pointer_tap_tap", "Tap Tap", "#B88C5C", "#FFF8E8", 900, 9),
+	swing("pointer_hard_question", "Hard Question", "#F0F0F0", "#FFFFFF", 1700, 22),
 }
 
 var figureheadSkills = []*Skill{
-	{ID: "actually_red_note", Name: "Red Note", Slot: Auto, Color: "#D86058", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Red Note", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "actually_raised_finger", Name: "Raised Finger", Slot: Free, Color: "#F4E4C0", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Raised Finger", Time: 1700 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("actually_red_note", "Red Note", "#D86058", "#FFF8E8", 900, 9),
+	swing("actually_raised_finger", "Raised Finger", "#F4E4C0", "#FFFFFF", 1700, 22),
 }
 
 // Those who were here before as well, each as strong as it fits the place.

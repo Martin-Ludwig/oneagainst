@@ -23,12 +23,8 @@ const (
 
 // The skills of the bosses are plain, their rules make the difference.
 var fluffSkills = []*Skill{
-	{ID: "fluff_puff", Name: "Puff", Slot: Auto, Color: "#A898A0", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Puff", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "fluff_roll_over", Name: "Roll Over", Slot: Free, Color: "#E8E0D8", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Roll Over", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("fluff_puff", "Puff", "#A898A0", "#FFF8E8", 900, 9),
+	swing("fluff_roll_over", "Roll Over", "#E8E0D8", "#FFFFFF", 1800, 22),
 }
 
 // Those who were here before as well, each as strong as it fits the place.

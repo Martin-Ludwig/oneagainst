@@ -70,30 +70,18 @@ var guideSilence = guideText{"silence", "Silence", "In the snow the names and nu
 
 // The skills of the bosses are plain, their rules make the difference.
 var eraserSkills = []*Skill{
-	{ID: "eraser_rub", Name: "Rub", Slot: Auto, Color: "#A8B8D0", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Rub", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "eraser_clean_sweep", Name: "Clean Sweep", Slot: Free, Color: "#F4F8FF", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Clean Sweep", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("eraser_rub", "Rub", "#A8B8D0", "#FFF8E8", 900, 9),
+	swing("eraser_clean_sweep", "Clean Sweep", "#F4F8FF", "#FFFFFF", 1800, 22),
 }
 
 var reflectionSkills = []*Skill{
-	{ID: "reflection_tip_of_the_hat", Name: "Tip of the Hat", Slot: Auto, Color: "#88A8B8", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Tip of the Hat", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "reflection_post_horn_call", Name: "Post Horn Call", Slot: Free, Color: "#E8E0C0", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Post Horn Call", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("reflection_tip_of_the_hat", "Tip of the Hat", "#88A8B8", "#FFF8E8", 900, 9),
+	swing("reflection_post_horn_call", "Post Horn Call", "#E8E0C0", "#FFFFFF", 1800, 22),
 }
 
 var latchSkills = []*Skill{
-	{ID: "latch_key_rattle", Name: "Key Rattle", Slot: Auto, Color: "#E0E8F4", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Key Rattle", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "latch_shut_and_locked", Name: "Shut and Locked", Slot: Free, Color: "#F0D070", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Shut and Locked", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("latch_key_rattle", "Key Rattle", "#E0E8F4", "#FFF8E8", 900, 9),
+	swing("latch_shut_and_locked", "Shut and Locked", "#F0D070", "#FFFFFF", 1800, 22),
 }
 
 // Those who were here before as well, each as strong as it fits the place.

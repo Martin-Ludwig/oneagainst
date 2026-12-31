@@ -19,12 +19,8 @@ const (
 
 // The skills of the bosses are plain, their rules make the difference.
 var hourcandleSkills = []*Skill{
-	{ID: "hour_candle_hot_drip", Name: "Hot Drip", Slot: Auto, Color: "#F0C860", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Hot Drip", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "hour_candle_bright_hour", Name: "Bright Hour", Slot: Free, Color: "#F8F0E0", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Bright Hour", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("hour_candle_hot_drip", "Hot Drip", "#F0C860", "#FFF8E8", 900, 9),
+	swing("hour_candle_bright_hour", "Bright Hour", "#F8F0E0", "#FFFFFF", 1800, 22),
 }
 
 // Those who were here before as well, each as strong as it fits the place.

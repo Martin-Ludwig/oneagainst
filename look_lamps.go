@@ -42,11 +42,7 @@ func init() {
 
 	harbour := scenery{
 		layers: "lamps", stands: lampsStands, light: [2]rl.Color{rl.White, rl.White},
-		day: [3][2]rl.Color{
-			{rl.White, rl.White},
-			{rl.White, rl.White},
-			{{R: 255, G: 232, B: 220, A: 255}, {R: 255, G: 236, B: 224, A: 255}},
-		},
+		day:    evening(rl.Color{R: 255, G: 232, B: 220, A: 255}, rl.Color{R: 255, G: 236, B: 224, A: 255}),
 		night:  rl.Color{R: 56, G: 64, B: 124, A: 255},
 		rays:   [2]float32{0.4, 0.55},
 		flower: "rime", petals: [2]rl.Color{{R: 232, G: 240, B: 255, A: 255}, {R: 124, G: 156, B: 224, A: 255}},
@@ -57,14 +53,13 @@ func init() {
 	ice := harbour
 	harbour.stairs = "Over the Ice"
 
-	white := func(figure string) look { return look{figure, rl.White} }
 	actLook{
 		steps:  []mapStep{{"tracks", "he_is_late", "map_tracks_3"}},
 		places: map[string]scenery{"Lamp Harbour": harbour, "Over the Ice": ice},
 		looks: map[string]look{
-			"Lantern Fish": white("lanternfish"), "Brightest Fish": white("lanternfish_big"),
-			"Bollard": white("bollard"), "Firmest Bollard": white("bollard_big"),
-			"Old Tusk": white("oldtusk"),
+			"Lantern Fish": plain("lanternfish"), "Brightest Fish": plain("lanternfish_big"),
+			"Bollard": plain("bollard"), "Firmest Bollard": plain("bollard_big"),
+			"Old Tusk": plain("oldtusk"),
 		},
 		icons: map[string]string{"tusk_flipper": "lamps_hook", "tusk_heavy_sigh": "lamps_foghorn"},
 		rings: map[string]float32{"oldtusk": 118},

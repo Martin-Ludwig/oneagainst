@@ -64,36 +64,24 @@ var BellArea = Rect{20, 384, 600, 86}
 var guideTwice = guideText{"twice", "Delivered twice", "In Yesterday a costly move lands again after 5 seconds, half as strong. The post of both sides goes on into the next fight."}
 
 var smallMayorSkills = []*Skill{
-	{ID: "small_torch", Name: "Torch", Slot: Auto, Color: "#FFE48C", Spark: "#FFFFF0", Stages: []Move{
-		{Name: "Torch", Time: 850 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "small_awake", Name: "Not Tired", Slot: Free, Color: "#8CA4E8", Spark: "#F0F4FF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Not Tired", Time: 1700 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("small_torch", "Torch", "#FFE48C", "#FFFFF0", 850, 9),
+	swing("small_awake", "Not Tired", "#8CA4E8", "#F0F4FF", 1700, 22),
 }
 
 var princeSkills = []*Skill{
-	{ID: "prince_shovel", Name: "Shovel", Slot: Auto, Color: "#E8C078", Spark: "#FFF4D0", Stages: []Move{
-		{Name: "Shovel", Time: 800 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 8}}},
-	}},
+	jab("prince_shovel", "Shovel", "#E8C078", "#FFF4D0", 800, 8),
 	{ID: "prince_bucket", Name: "Bucket", Slot: Free, Color: "#58B4D8", Spark: "#E8FCFF", Cooldown: 7 * time.Second, Stages: []Move{
 		{Name: "Bucket", Time: 1300 * time.Millisecond, Energy: -2, Big: true, Effects: []Effect{{Do: doDamage, Amount: 19}}},
 	}},
 }
 
 var clothSkills = []*Skill{
-	{ID: "cloth_fold", Name: "Fold", Slot: Auto, Color: "#A8C4E0", Spark: "#FFFFFF", Stages: []Move{
-		{Name: "Fold", Time: 850 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "cloth_smooth", Name: "Smooth Out", Slot: Free, Color: "#6C94CC", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Smooth Out", Time: 1400 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 21}}},
-	}},
+	jab("cloth_fold", "Fold", "#A8C4E0", "#FFFFFF", 850, 9),
+	swing("cloth_smooth", "Smooth Out", "#6C94CC", "#FFFFFF", 1400, 21),
 }
 
 var postmasterSkills = []*Skill{
-	{ID: "snail_postmark", Name: "Postmark", Slot: Auto, Color: "#A9B8FF", Spark: "#F4F6FF", Stages: []Move{
-		{Name: "Postmark", Time: 1500 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 13}}},
-	}},
+	jab("snail_postmark", "Postmark", "#A9B8FF", "#F4F6FF", 1500, 13),
 	{ID: "snail_sack", Name: "Mail Sack", Slot: Free, Color: "#C8A070", Spark: "#FFF0D0", Cooldown: 7 * time.Second, Stages: []Move{
 		{Name: "Mail Sack", Time: 2300 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 27}}},
 	}},

@@ -47,30 +47,18 @@ var guideSwing = guideText{"swing", "The lamp", "It swings over the ring. Light 
 
 // The skills of the bosses are plain, their rules make the difference.
 var flintSkills = []*Skill{
-	{ID: "flint_scrape", Name: "Scrape", Slot: Auto, Color: "#C84030", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Scrape", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "flint_one_good_moment", Name: "One Good Moment", Slot: Free, Color: "#FFE090", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "One Good Moment", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("flint_scrape", "Scrape", "#C84030", "#FFF8E8", 900, 9),
+	swing("flint_one_good_moment", "One Good Moment", "#FFE090", "#FFFFFF", 1800, 22),
 }
 
 var sootkingSkills = []*Skill{
-	{ID: "sootking_smudge", Name: "Smudge", Slot: Auto, Color: "#383440", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Smudge", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "sootking_lights_out", Name: "Lights Out", Slot: Free, Color: "#A8A0B0", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Lights Out", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("sootking_smudge", "Smudge", "#383440", "#FFF8E8", 900, 9),
+	swing("sootking_lights_out", "Lights Out", "#A8A0B0", "#FFFFFF", 1800, 22),
 }
 
 var countessSkills = []*Skill{
-	{ID: "countess_crank_handle", Name: "Crank Handle", Slot: Auto, Color: "#A85890", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Crank Handle", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "countess_curtsy", Name: "Curtsy, Please", Slot: Free, Color: "#F0D070", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Curtsy, Please", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("countess_crank_handle", "Crank Handle", "#A85890", "#FFF8E8", 900, 9),
+	swing("countess_curtsy", "Curtsy, Please", "#F0D070", "#FFFFFF", 1800, 22),
 }
 
 // Those who were here before as well, each as strong as it fits the place.

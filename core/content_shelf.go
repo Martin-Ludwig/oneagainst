@@ -46,9 +46,7 @@ var costumesAt = [...]int{66, 55, 44}
 var guidePull = guideText{"pull", "The pull", "On The Quiet Shelf a pull comes every 8 seconds, and whoever it takes loads nothing for 1 second. A move from gloves or armor holds on for 4 seconds."}
 
 var undertowSkills = []*Skill{
-	{ID: "undertow_fold", Name: "Fold", Slot: Auto, Color: "#6C9CE8", Spark: "#E8FCFF", Stages: []Move{
-		{Name: "Fold", Time: 850 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
+	jab("undertow_fold", "Fold", "#6C9CE8", "#E8FCFF", 850, 9),
 	{ID: "undertow_tuck", Name: "Tuck In", Slot: Free, Color: "#8CB4FC", Spark: "#FFFFFF", Stages: []Move{
 		{Name: "Tuck In", Time: 1400 * time.Millisecond, Big: true, Effects: []Effect{{Do: doDamage, Amount: 20}}},
 	}},

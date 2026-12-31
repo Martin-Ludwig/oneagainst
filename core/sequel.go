@@ -66,7 +66,7 @@ func (s *Sequel) aim(p *Profile) string {
 }
 
 // area is the one that the act is about.
-func (s *Sequel) area() Area { return areaByID(s.Area) }
+func (s *Sequel) area() *Area { return areaAt[s.Area] }
 
 // ends reports whether the end of the act can be told now, once.
 func (p *Profile) ends(s *Sequel) bool {
@@ -101,29 +101,25 @@ func (p *Profile) granted(area string) bool {
 	return s.Gentle || !slices.ContainsFunc(worldByID(s.World).Host, func(q Quest) bool { return s.has(q.Area) && !slices.Contains(p.Told, q.Key) })
 }
 
-func worldByID(id string) *World {
-	return &Worlds[slices.IndexFunc(Worlds, func(w World) bool { return w.ID == id })]
-}
-
-// sequelTo is the act that added an area to its world later, nil for all other areas.
-func sequelTo(area string) *Sequel {
-	if i := slices.IndexFunc(sequels, func(s Sequel) bool { return s.has(area) }); i >= 0 {
-		return &sequels[i]
-	}
-	return nil
-}
-
 // sequel is the act of this kind that the story has come to, nil if it is somewhere else.
 func (p *Profile) sequel() *Sequel {
 	for i := range sequels {
 		s := &sequels[i]
-		left := slices.ContainsFunc(Worlds, func(w World) bool { return w.After == s.last() && p.Arrived(&w) }) ||
-			slices.ContainsFunc(sequels, func(b Sequel) bool { return b.area().After == s.last() && p.past(s.last()) })
-		if !left && p.past(s.area().After) {
+		if !p.left(s) && p.past(s.area().After) {
 			return s
 		}
 	}
 	return nil
+}
+
+// left reports whether the story has gone on from the end of an act.
+func (p *Profile) left(s *Sequel) bool {
+	for i := range Worlds {
+		if w := &Worlds[i]; w.After == s.last() && p.Arrived(w) {
+			return true
+		}
+	}
+	return goesOn[s.last()] && p.past(s.last())
 }
 
 // reached reports whether the story has come to an area, so that it may be shown.
@@ -168,7 +164,7 @@ func (p *Profile) begin() *homeStep {
 		return nil
 	case p.ends(s):
 		return &homeStep{Spot: s.last(), Label: textVisit, Aim: s.Aim, Scene: s.end}
-	case p.reached(s.area()) || p.Rank < s.area().Rank:
+	case p.Reached(s.area()) || p.Rank < s.area().Rank:
 		return nil
 	}
 	label := textGoAboard
@@ -182,7 +178,7 @@ func (p *Profile) begin() *homeStep {
 // the player is in w.
 func (p *Profile) shutSequel(w *World) bool {
 	s := p.sequel()
-	return s != nil && w == p.Here() && !p.reached(s.area()) && p.Rank < s.area().Rank
+	return s != nil && w == p.Here() && !p.Reached(s.area()) && p.Rank < s.area().Rank
 }
 
 // follows reports whether the story leads from w right to the next world.

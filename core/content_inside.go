@@ -54,39 +54,23 @@ var guideBlankets = guideText{"blankets", "Blankets", "Each blanket keeps you sa
 
 // The skills of the bosses are plain, their rules make the difference.
 var armchairSkills = []*Skill{
-	{ID: "armchair_small_change", Name: "Small Change", Slot: Auto, Color: "#A86848", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Small Change", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "armchair_long_story", Name: "Long Story", Slot: Free, Color: "#F0D8A8", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Long Story", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("armchair_small_change", "Small Change", "#A86848", "#FFF8E8", 900, 9),
+	swing("armchair_long_story", "Long Story", "#F0D8A8", "#FFFFFF", 1800, 22),
 }
 
 var tailorsDollSkills = []*Skill{
-	{ID: "doll_pin_prick", Name: "Pin Prick", Slot: Auto, Color: "#B088A8", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Pin Prick", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "doll_full_costume", Name: "Full Costume", Slot: Free, Color: "#F0E0E8", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Full Costume", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("doll_pin_prick", "Pin Prick", "#B088A8", "#FFF8E8", 900, 9),
+	swing("doll_full_costume", "Full Costume", "#F0E0E8", "#FFFFFF", 1800, 22),
 }
 
 var sausageSkills = []*Skill{
-	{ID: "sausage_cold_nose", Name: "Cold Nose", Slot: Auto, Color: "#C08858", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Cold Nose", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "sausage_roll_over", Name: "Roll Over", Slot: Free, Color: "#F0D8B8", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Roll Over", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("sausage_cold_nose", "Cold Nose", "#C08858", "#FFF8E8", 900, 9),
+	swing("sausage_roll_over", "Roll Over", "#F0D8B8", "#FFFFFF", 1800, 22),
 }
 
 var housekeeperSkills = []*Skill{
-	{ID: "housekeeper_tuck_in", Name: "Tuck In", Slot: Auto, Color: "#C8D8F0", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Tuck In", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "housekeeper_shut_the_door", Name: "Shut the Door", Slot: Free, Color: "#FFFFFF", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Shut the Door", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("housekeeper_tuck_in", "Tuck In", "#C8D8F0", "#FFF8E8", 900, 9),
+	swing("housekeeper_shut_the_door", "Shut the Door", "#FFFFFF", "#FFFFFF", 1800, 22),
 }
 
 // Those who were here before as well, each as strong as it fits the place.

@@ -66,18 +66,14 @@ var ovation = &Skill{ID: "even_ovation", Name: "Standing Ovation", Slot: Free, C
 
 // topiarySkills are one for each of its sides.
 var topiarySkills = []*Skill{
-	{ID: "topiary_fan", Name: "Fan", Slot: Auto, Color: "#6CC08C", Spark: "#E4FFE0", Stages: []Move{
-		{Name: "Fan", Time: 700 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 7}}},
-	}},
+	jab("topiary_fan", "Fan", "#6CC08C", "#E4FFE0", 700, 7),
 	{ID: "topiary_pour", Name: "Pour", Slot: Auto, Color: "#8CB4E8", Spark: "#F0FCFF", Stages: []Move{
 		{Name: "Pour", Time: 1500 * time.Millisecond, Energy: 1, Big: true, Effects: []Effect{{Do: doDamage, Amount: 17}}},
 	}},
 }
 
 var twinsSkills = []*Skill{
-	{ID: "twins_tug", Name: "Tug", Slot: Auto, Color: "#8CA4D8", Spark: "#F0F4FF", Stages: []Move{
-		{Name: "Tug", Time: 800 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 8}}},
-	}},
+	jab("twins_tug", "Tug", "#8CA4D8", "#F0F4FF", 800, 8),
 	{ID: "twins_sleeve", Name: "Long Sleeve", Slot: Free, Color: "#B4A0E0", Spark: "#F8F0FF", Cooldown: 7 * time.Second, Stages: []Move{
 		{Name: "Long Sleeve", Time: 1500 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 20}}},
 	}},
@@ -89,16 +85,12 @@ var motionCarried = &Skill{ID: "speaker_motion", Name: "Motion Carried", Slot: F
 }}
 
 var speakerSkills = []*Skill{
-	{ID: "speaker_bell", Name: "Little Bell", Slot: Auto, Color: "#F0D890", Spark: "#FFFFF0", Stages: []Move{
-		{Name: "Little Bell", Time: 850 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
+	jab("speaker_bell", "Little Bell", "#F0D890", "#FFFFF0", 850, 9),
 	motionCarried,
 }
 
 var nodSkills = []*Skill{
-	{ID: "nod_bob", Name: "Bob", Slot: Auto, Color: "#A8D0C8", Spark: "#F0FFFC", Stages: []Move{
-		{Name: "Bob", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
+	jab("nod_bob", "Bob", "#A8D0C8", "#F0FFFC", 900, 9),
 	{ID: "nod_agreement", Name: "Full Agreement", Slot: Free, Color: "#C8B4E8", Spark: "#FFFFFF", Cooldown: 7 * time.Second, Stages: []Move{
 		{Name: "Full Agreement", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 24}}},
 	}},

@@ -178,11 +178,7 @@ func init() {
 
 	aisle := scenery{
 		layers: "carfour", stands: carfourStands, stairs: "Luggage Rack", light: [2]rl.Color{rl.White, rl.White},
-		day: [3][2]rl.Color{
-			{rl.White, rl.White},
-			{rl.White, rl.White},
-			{{R: 255, G: 238, B: 220, A: 255}, {R: 255, G: 240, B: 224, A: 255}},
-		},
+		day:    evening(rl.Color{R: 255, G: 238, B: 220, A: 255}, rl.Color{R: 255, G: 240, B: 224, A: 255}),
 		night:  rl.Color{R: 56, G: 64, B: 124, A: 255},
 		rays:   [2]float32{0.3, 0.45},
 		flower: "rime", petals: [2]rl.Color{{R: 232, G: 240, B: 255, A: 255}, {R: 124, G: 156, B: 224, A: 255}},
@@ -198,7 +194,6 @@ func init() {
 	talkers := last
 	talkers.stairs = ""
 
-	white := func(figure string) look { return look{figure, rl.White} }
 	sleepers := []string{"sleeper0", "sleeper1", "sleeper2", "bench"} // behind the ring in every fight of the night train
 	actLook{
 		steps: []mapStep{{"tracks", "no_whistle", "map_tracks_2"}, {"dusk", "count_the_windows", "map_dusk_1"}},
@@ -207,12 +202,12 @@ func init() {
 			"Car Nine": last, "Talkers' Side": talkers,
 		},
 		looks: map[string]look{
-			"Tea Trolley": white("teatrolley"), "Shyest Trolley": white("teatrolley_big"),
-			"Sleep Mask": white("sleepmask"),
-			"Snore":      white("snoreling"), "Deepest Snore": white("snoreling_big"),
-			"The Squeaky Door": white("squeakydoor"), "The Conductor": white("conductor"),
+			"Tea Trolley": plain("teatrolley"), "Shyest Trolley": plain("teatrolley_big"),
+			"Sleep Mask": plain("sleepmask"),
+			"Snore":      plain("snoreling"), "Deepest Snore": plain("snoreling_big"),
+			"The Squeaky Door": plain("squeakydoor"), "The Conductor": plain("conductor"),
 			// old friends who ride along
-			"Left and Right":  white("slipper_big"),
+			"Left and Right":  plain("slipper_big"),
 			"Quietest Cuckoo": {"cuckoo", rl.Color{R: 196, G: 212, B: 255, A: 255}},
 		},
 		icons: map[string]string{

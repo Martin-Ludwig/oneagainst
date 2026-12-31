@@ -29,12 +29,8 @@ var guideStars = guideText{"stars", "Five stars", "A different skill each time e
 
 // The skills of the bosses are plain, their rules make the difference.
 var thecriticSkills = []*Skill{
-	{ID: "the_critic_sniff", Name: "Sniff", Slot: Auto, Color: "#686078", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Sniff", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "the_critic_bad_review", Name: "Bad Review", Slot: Free, Color: "#F0E8D0", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Bad Review", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("the_critic_sniff", "Sniff", "#686078", "#FFF8E8", 900, 9),
+	swing("the_critic_bad_review", "Bad Review", "#F0E8D0", "#FFFFFF", 1800, 22),
 }
 
 // Those who were here before as well, each as strong as it fits the place.

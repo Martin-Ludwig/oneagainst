@@ -16,12 +16,8 @@ func init() {
 	pinchRules()
 	harbour := scenery{
 		layers: "lowwater", stands: lowwaterStands, frees: "catchoftheday", // view.freed: the boats are up
-		light: [2]rl.Color{rl.White, rl.White},
-		day: [3][2]rl.Color{
-			{rl.White, rl.White},
-			{rl.White, rl.White},
-			{{R: 255, G: 240, B: 214, A: 255}, {R: 255, G: 242, B: 222, A: 255}},
-		},
+		light:  [2]rl.Color{rl.White, rl.White},
+		day:    evening(rl.Color{R: 255, G: 240, B: 214, A: 255}, rl.Color{R: 255, G: 242, B: 222, A: 255}),
 		night:  rl.Color{R: 70, G: 84, B: 132, A: 255},
 		rays:   [2]float32{0.4, 0.55},
 		flower: "white", petals: [2]rl.Color{{R: 255, G: 250, B: 232, A: 255}, {R: 140, G: 190, B: 204, A: 255}},
@@ -40,16 +36,15 @@ func init() {
 	nets.night = rl.Color{R: 56, G: 52, B: 112, A: 255}
 	nets.air = []weather{{count: 12, vx: -3, vy: -4, size: 3, color: rl.Color{R: 255, G: 240, B: 208, A: 255}, glows: true, flicker: 1.2}}
 
-	figure := func(name string) look { return look{name, rl.White} }
 	before := onMaps["sevencourses"] // the roadsides of the first two courses stay
 	actLook{
 		places: map[string]scenery{"Low in the Water": harbour, "The Salt Works": tower, "The Nets": nets},
 		looks: map[string]look{
-			"Sunk Buoy": figure("sunkbuoy"), "Deepest Buoy": figure("sunkbuoy_big"),
-			"Wettest Bucket": figure("slosh_big"),
-			"Grain":          figure("grain"), "Number Eight": figure("grain_big"),
-			"Dry Cough": figure("drycough"), "Politest Cough": figure("drycough_big"),
-			"Salt Cellar": figure("saltcellar"), "The Big Lump": figure("thebiglump"), "The Catch": figure("thecatch"),
+			"Sunk Buoy": plain("sunkbuoy"), "Deepest Buoy": plain("sunkbuoy_big"),
+			"Wettest Bucket": plain("slosh_big"),
+			"Grain":          plain("grain"), "Number Eight": plain("grain_big"),
+			"Dry Cough": plain("drycough"), "Politest Cough": plain("drycough_big"),
+			"Salt Cellar": plain("saltcellar"), "The Big Lump": plain("thebiglump"), "The Catch": plain("thecatch"),
 		},
 		icons: map[string]string{
 			"salt_cellar_sprinkle": "saltworks_grains", "salt_cellar_all_of_it": "saltworks_shaker",

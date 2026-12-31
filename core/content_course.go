@@ -50,30 +50,18 @@ var guideFlame = guideText{"flame", "The flame", "Every costly move turns it up.
 
 // The skills of the bosses are plain, their rules make the difference.
 var oldonionSkills = []*Skill{
-	{ID: "old_onion_peel", Name: "Peel", Slot: Auto, Color: "#D8B868", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Peel", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "old_onion_everybody_cries", Name: "Everybody Cries", Slot: Free, Color: "#F0F0D8", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Everybody Cries", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("old_onion_peel", "Peel", "#D8B868", "#FFF8E8", 900, 9),
+	swing("old_onion_everybody_cries", "Everybody Cries", "#F0F0D8", "#FFFFFF", 1800, 22),
 }
 
 var thecrustSkills = []*Skill{
-	{ID: "the_crust_crunch", Name: "Crunch", Slot: Auto, Color: "#C88840", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Crunch", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "the_crust_golden_minute", Name: "Golden Minute", Slot: Free, Color: "#F0C870", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Golden Minute", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("the_crust_crunch", "Crunch", "#C88840", "#FFF8E8", 900, 9),
+	swing("the_crust_golden_minute", "Golden Minute", "#F0C870", "#FFFFFF", 1800, 22),
 }
 
 var missthymeSkills = []*Skill{
-	{ID: "miss_thyme_handbag", Name: "Handbag", Slot: Auto, Color: "#789858", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Handbag", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "miss_thyme_last_on_the_list", Name: "Last on the List", Slot: Free, Color: "#D8D0E8", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Last on the List", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("miss_thyme_handbag", "Handbag", "#789858", "#FFF8E8", 900, 9),
+	swing("miss_thyme_last_on_the_list", "Last on the List", "#D8D0E8", "#FFFFFF", 1800, 22),
 }
 
 // Those who were here before as well, each as strong as it fits the place.

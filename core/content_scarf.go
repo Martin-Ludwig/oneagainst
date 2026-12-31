@@ -20,12 +20,8 @@ const (
 
 // The skills of the bosses are plain, their rules make the difference.
 var overtimeSkills = []*Skill{
-	{ID: "overtime_hiss_of_steam", Name: "Hiss of Steam", Slot: Auto, Color: "#C87848", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Hiss of Steam", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "overtime_one_more_thing", Name: "One More Thing", Slot: Free, Color: "#F0E0C8", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "One More Thing", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("overtime_hiss_of_steam", "Hiss of Steam", "#C87848", "#FFF8E8", 900, 9),
+	swing("overtime_one_more_thing", "One More Thing", "#F0E0C8", "#FFFFFF", 1800, 22),
 }
 
 // Those who were here before as well, each as strong as it fits the place.

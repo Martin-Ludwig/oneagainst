@@ -3,6 +3,7 @@ package core
 import (
 	"maps"
 	"slices"
+	"time"
 )
 
 // Act is everything that an act brings along, in one place. It lives in a file of its own
@@ -49,6 +50,21 @@ type Master struct {
 	Trick func() Trick // maybe none
 
 	Peaceful bool // it never attacks, see peace.go
+}
+
+// jab is a plain basic attack for a boss whose rules make the difference. It takes so many
+// milliseconds and does so much damage.
+func jab(id, name, color, spark string, ms time.Duration, damage int) *Skill {
+	return &Skill{ID: id, Name: name, Slot: Auto, Color: color, Spark: spark, Stages: []Move{
+		{Name: name, Time: ms * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: damage}}},
+	}}
+}
+
+// swing is the plain big move that goes with it.
+func swing(id, name, color, spark string, ms time.Duration, damage int) *Skill {
+	return &Skill{ID: id, Name: name, Slot: Free, Color: color, Spark: spark, Cooldown: 6 * time.Second, Stages: []Move{
+		{Name: name, Time: ms * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: damage}}},
+	}}
 }
 
 // Own are the moves that only this foe has, none for most.

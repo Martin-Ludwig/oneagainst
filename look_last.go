@@ -201,11 +201,7 @@ func init() {
 
 	base := scenery{
 		light: [2]rl.Color{rl.White, rl.White},
-		day: [3][2]rl.Color{
-			{rl.White, rl.White},
-			{rl.White, rl.White},
-			{{R: 255, G: 240, B: 214, A: 255}, {R: 255, G: 236, B: 206, A: 255}},
-		},
+		day:   evening(rl.Color{R: 255, G: 240, B: 214, A: 255}, rl.Color{R: 255, G: 236, B: 206, A: 255}),
 		night: rl.Color{R: 60, G: 66, B: 110, A: 255},
 		rays:  [2]float32{0.3, 0.45},
 	}
@@ -219,7 +215,6 @@ func init() {
 	theBow.layers, theBow.stands = "bow", bowStands
 	theBow.flower, theBow.tufts = "lamp", "buoy"
 
-	white := func(figure string) look { return look{figure, rl.White} }
 	actLook{
 		places: map[string]scenery{
 			"The Empty Deck": emptyDeck, "The Lecture Hall": lectureHall, "The Bow": theBow,
@@ -230,11 +225,11 @@ func init() {
 			"actually_red_note": "deck_footnote", "actually_raised_finger": "lecture_answer",
 		},
 		looks: map[string]look{
-			"Footnote": white("footnote"), "Longest Footnote": white("footnote_big"),
-			"Life Ring":          white("lifering"),
-			"Most Patient Chair": white("deckchair"), "Quietest Yes-Bird": white("yesbird_big"),
-			"Chalk": white("chalk"), "Squeakiest Chalk": white("chalk_big"),
-			"The Dictionary": white("dictionary"), "The Pointer": white("pointer"), "Actually": white("actually"),
+			"Footnote": plain("footnote"), "Longest Footnote": plain("footnote_big"),
+			"Life Ring":          plain("lifering"),
+			"Most Patient Chair": plain("deckchair"), "Quietest Yes-Bird": plain("yesbird_big"),
+			"Chalk": plain("chalk"), "Squeakiest Chalk": plain("chalk_big"),
+			"The Dictionary": plain("dictionary"), "The Pointer": plain("pointer"), "Actually": plain("actually"),
 		},
 		rings: map[string]float32{"dictionary": 113, "pointer": 113, "actually": 113, "lifering": 113}, // wide ones need a bigger ring
 		hangs: map[string]rl.Vector2{"half_pencil": {X: 580, Y: 172}},                                  // on the wall of the galley, see art/galley.py

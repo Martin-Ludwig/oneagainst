@@ -51,9 +51,7 @@ var tiers = []Tier{
 var guideRarity = guideText{"rarity", "Rarity", "The smith raises a piece for 20 Star Crumbs, and bosses with a bright crumb on the map have one."}
 
 var kingAntSkills = []*Skill{
-	{ID: "ant_crumb", Name: "Crumb", Slot: Auto, Color: "#F0C870", Spark: "#FFF4D0", Stages: []Move{
-		{Name: "Crumb", Time: 750 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 8}}},
-	}},
+	jab("ant_crumb", "Crumb", "#F0C870", "#FFF4D0", 750, 8),
 	{ID: "ant_lift", Name: "Lift", Slot: Free, Loose: true, Color: "#E0A860", Spark: "#FFF4D0", Cooldown: 5 * time.Second, Stages: []Move{
 		{Name: "Lift", Time: 4500 * time.Millisecond, Energy: -1, Big: true, Effects: []Effect{{Do: doDamage, Amount: 34}}},
 	}},

@@ -18,12 +18,8 @@ const (
 
 // The skills of the bosses are plain, their rules make the difference.
 var nibsSkills = []*Skill{
-	{ID: "nibs_oops", Name: "Oops", Slot: Auto, Color: "#C898A8", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Oops", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "nibs_it_was_me", Name: "It Was Me", Slot: Free, Color: "#F8E8D0", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "It Was Me", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("nibs_oops", "Oops", "#C898A8", "#FFF8E8", 900, 9),
+	swing("nibs_it_was_me", "It Was Me", "#F8E8D0", "#FFFFFF", 1800, 22),
 }
 
 // Those who were here before as well, each as strong as it fits the place.

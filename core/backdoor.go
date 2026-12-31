@@ -1,7 +1,5 @@
 package core
 
-import "slices"
-
 // Every finished area has a back door from the act on in which the heroes see a place from
 // behind. A run through it begins with the boss and ends with whoever is the first one
 // otherwise, and the heroes begin with all the strength of a whole run and lose one level
@@ -14,14 +12,6 @@ const behindKey = "one_little_root"
 type Hidden struct {
 	Area string
 	Scene
-}
-
-// HiddenIn is what lies behind an area, nil if that is nothing.
-func HiddenIn(area string) *Hidden {
-	if i := slices.IndexFunc(behinds, func(h Hidden) bool { return h.Area == area }); i >= 0 {
-		return &behinds[i]
-	}
-	return nil
 }
 
 // BackDoor reports whether an area can be entered from behind.
@@ -85,7 +75,5 @@ func throughKey(area string) string { return "behind/" + area }
 // through remembers a victory from behind.
 func (r *Run) through() {
 	r.Hero.Deeds.count(backKey)
-	if p, key := &r.game.Profile, throughKey(r.Area.ID); !p.has(key) {
-		p.Seen = append(p.Seen, key)
-	}
+	r.game.Profile.first(throughKey(r.Area.ID))
 }

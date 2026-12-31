@@ -67,11 +67,7 @@ func init() {
 	show(func(*core.Noise, *core.Run) display { return display{} })
 	boats := scenery{
 		layers: "ringboats", stands: ringboatsStands, stairs: "Soup Boats", light: [2]rl.Color{rl.White, rl.White},
-		day: [3][2]rl.Color{
-			{rl.White, rl.White},
-			{rl.White, rl.White},
-			{{R: 255, G: 232, B: 220, A: 255}, {R: 255, G: 236, B: 226, A: 255}},
-		},
+		day:    evening(rl.Color{R: 255, G: 232, B: 220, A: 255}, rl.Color{R: 255, G: 236, B: 226, A: 255}),
 		night:  rl.Color{R: 70, G: 72, B: 130, A: 255},
 		rays:   [2]float32{0.4, 0.55},
 		flower: "rime", petals: [2]rl.Color{{R: 255, G: 248, B: 240, A: 255}, {R: 120, G: 168, B: 208, A: 255}},
@@ -89,18 +85,17 @@ func init() {
 	bushes := room
 	bushes.stairs = ""
 
-	white := func(figure string) look { return look{figure, rl.White} }
 	actLook{
 		places: map[string]scenery{
 			"The Ring of Boats": boats, "Soup Boats": soup,
 			"One Room": room, "The Bushes": bushes,
 		},
 		looks: map[string]look{
-			"Casserole": white("casserole"), "Hottest Casserole": white("casserole_big"),
-			"Get-Well Card": white("card"), "Loudest Card": white("card_big"),
-			"Metronome": white("metronome"), "Strictest Metronome": white("metronome_big"),
-			"House Plant": white("houseplant"), "Last Windup": white("windup"),
-			"The Concerned Goose": white("goose"), "Philippa": white("philippa"),
+			"Casserole": plain("casserole"), "Hottest Casserole": plain("casserole_big"),
+			"Get-Well Card": plain("card"), "Loudest Card": plain("card_big"),
+			"Metronome": plain("metronome"), "Strictest Metronome": plain("metronome_big"),
+			"House Plant": plain("houseplant"), "Last Windup": plain("windup"),
+			"The Concerned Goose": plain("goose"), "Philippa": plain("philippa"),
 		},
 		rings: map[string]float32{"goose": 113, "philippa": 113},
 		icons: map[string]string{

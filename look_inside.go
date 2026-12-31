@@ -22,11 +22,7 @@ func init() {
 	}
 	carpet := scenery{
 		layers: "carpet", stands: carpetStands, stairs: "Warmer Way", light: [2]rl.Color{rl.White, rl.White},
-		day: [3][2]rl.Color{
-			{rl.White, rl.White},
-			{rl.White, rl.White},
-			{{R: 255, G: 232, B: 212, A: 255}, {R: 255, G: 236, B: 218, A: 255}},
-		},
+		day:    evening(rl.Color{R: 255, G: 232, B: 212, A: 255}, rl.Color{R: 255, G: 236, B: 218, A: 255}),
 		night:  rl.Color{R: 72, G: 56, B: 112, A: 255},
 		rays:   [2]float32{0.3, 0.45},
 		flower: "rime", petals: [2]rl.Color{{R: 255, G: 244, B: 220, A: 255}, {R: 232, G: 180, B: 120, A: 255}},
@@ -51,7 +47,6 @@ func init() {
 	door.freed, door.frees = false, ""
 	door.fars = []string{"1", "2", "3", "4"} // how far the front door is open
 
-	white := func(figure string) look { return look{figure, rl.White} }
 	blanket := []string{"bedding"} // on the two, in the air and on the foe
 	actLook{
 		over:  "inside",
@@ -63,11 +58,11 @@ func init() {
 			"The Front Door": door,
 		},
 		looks: map[string]look{
-			"Hot Water Bottle": white("waterbottle"), "Warmest Bottle": white("waterbottle_big"),
-			"Tea Cosy": white("teacosy"), "Coat Hanger": white("coathanger"), "Widest Hanger": white("coathanger_big"),
-			"Costume 212": white("costume212"), "Bravest Costume": white("costume212_big"),
-			"Umbrella Stand": white("umbrellastand"), "Fullest Stand": white("umbrellastand_big"),
-			"The Armchair": white("armchair"), "The Tailor's Doll": white("tailorsdoll"), "Sausage": white("sausage"),
+			"Hot Water Bottle": plain("waterbottle"), "Warmest Bottle": plain("waterbottle_big"),
+			"Tea Cosy": plain("teacosy"), "Coat Hanger": plain("coathanger"), "Widest Hanger": plain("coathanger_big"),
+			"Costume 212": plain("costume212"), "Bravest Costume": plain("costume212_big"),
+			"Umbrella Stand": plain("umbrellastand"), "Fullest Stand": plain("umbrellastand_big"),
+			"The Armchair": plain("armchair"), "The Tailor's Doll": plain("tailorsdoll"), "Sausage": plain("sausage"),
 			// The other champions are old friends in warm lamplight.
 			"Crispest Toast": {"toast", rl.Color{R: 255, G: 228, B: 204, A: 255}},
 			"Politest Hare":  {"snowhare", rl.Color{R: 255, G: 232, B: 214, A: 255}},

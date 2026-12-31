@@ -39,30 +39,18 @@ const (
 
 // The skills of the bosses are plain, their rules make the difference.
 var realCaratSkills = []*Skill{
-	{ID: "realcarat_not_short", Name: "Not Short", Slot: Auto, Color: "#A8D8E8", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Not Short", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "realcarat_pay_up", Name: "Pay Up", Slot: Free, Color: "#FFFFFF", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Pay Up", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("realcarat_not_short", "Not Short", "#A8D8E8", "#FFF8E8", 900, 9),
+	swing("realcarat_pay_up", "Pay Up", "#FFFFFF", "#FFFFFF", 1800, 22),
 }
 
 var changeSkills = []*Skill{
-	{ID: "change_one_coin", Name: "One Coin", Slot: Auto, Color: "#F0D070", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "One Coin", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "change_two_back", Name: "Two Back", Slot: Free, Color: "#A8B0C0", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Two Back", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("change_one_coin", "One Coin", "#F0D070", "#FFF8E8", 900, 9),
+	swing("change_two_back", "Two Back", "#A8B0C0", "#FFFFFF", 1800, 22),
 }
 
 var grandmotherSkills = []*Skill{
-	{ID: "grandmother_teaspoon", Name: "Teaspoon", Slot: Auto, Color: "#6C5078", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Teaspoon", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "grandmother_eleven_rings", Name: "Eleven Rings", Slot: Free, Color: "#F0D070", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Eleven Rings", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("grandmother_teaspoon", "Teaspoon", "#6C5078", "#FFF8E8", 900, 9),
+	swing("grandmother_eleven_rings", "Eleven Rings", "#F0D070", "#FFFFFF", 1800, 22),
 }
 
 // Those who were here before as well, each as strong as it fits the place.

@@ -99,6 +99,12 @@ type weather struct {
 	streak  float32 // how high it is, for rain
 }
 
+// evening is the light of a place that changes only for the boss, to a color for the sky and
+// one for the ground.
+func evening(sky, land rl.Color) [3][2]rl.Color {
+	return [3][2]rl.Color{{rl.White, rl.White}, {rl.White, rl.White}, {sky, land}}
+}
+
 var meadow = scenery{
 	layers: "meadow", early: rl.Vector2{X: 26, Y: 286}, light: [2]rl.Color{rl.White, rl.White},
 	day: [3][2]rl.Color{ // it starts in the morning and the boss comes at dusk
@@ -112,12 +118,6 @@ var meadow = scenery{
 	bloom: rl.White, soul: rl.Color{R: 255, G: 226, B: 140, A: 255},
 	tufts: "grass", bend: 1, stands: meadowStands,
 	air: []weather{{count: 26, vx: -9, size: 6, color: rl.Color{R: 255, G: 232, B: 160, A: 255}, glows: true, flicker: 2}}, // pollen
-}
-
-// under is s in the light of another place, which has no pictures yet.
-func (s scenery) under(sky, land rl.Color) scenery {
-	s.light = [2]rl.Color{sky, land}
-	return s
 }
 
 var sceneries = map[string]scenery{
@@ -844,11 +844,7 @@ func init() { // the shelf is blue and still, and somebody has left a light on
 func init() { // the queue stands in the sun, and whoever pushes past walks behind its tents
 	road := scenery{
 		layers: "passroad", nears: true, light: [2]rl.Color{rl.White, rl.White},
-		day: [3][2]rl.Color{
-			{rl.White, rl.White},
-			{rl.White, rl.White},
-			{{R: 255, G: 244, B: 226, A: 255}, {R: 255, G: 246, B: 230, A: 255}},
-		},
+		day:    evening(rl.Color{R: 255, G: 244, B: 226, A: 255}, rl.Color{R: 255, G: 246, B: 230, A: 255}),
 		night:  rl.Color{R: 60, G: 60, B: 116, A: 255},
 		rays:   [2]float32{0.4, 0.55},
 		flower: "ticket", petals: [2]rl.Color{{R: 255, G: 246, B: 220, A: 255}, {R: 176, G: 148, B: 232, A: 255}},
@@ -864,11 +860,7 @@ func init() { // the queue stands in the sun, and whoever pushes past walks behi
 func init() { // Evenfield is tidy, and whatever stands on one side stands on the other one as well
 	plot := scenery{
 		layers: "evenplot", early: rl.Vector2{X: 320, Y: 286}, light: [2]rl.Color{rl.White, rl.White},
-		day: [3][2]rl.Color{
-			{rl.White, rl.White},
-			{rl.White, rl.White},
-			{{R: 255, G: 244, B: 226, A: 255}, {R: 255, G: 246, B: 230, A: 255}},
-		},
+		day:    evening(rl.Color{R: 255, G: 244, B: 226, A: 255}, rl.Color{R: 255, G: 246, B: 230, A: 255}),
 		night:  rl.Color{R: 56, G: 64, B: 124, A: 255},
 		rays:   [2]float32{0.4, 0.55},
 		flower: "ticket", petals: [2]rl.Color{{R: 255, G: 250, B: 232, A: 255}, {R: 140, G: 204, B: 180, A: 255}},
@@ -920,6 +912,9 @@ type look struct {
 	figure string
 	tint   rl.Color
 }
+
+// plain is a figure in its own colors.
+func plain(figure string) look { return look{figure, rl.White} }
 
 var looks = map[string]look{
 	"Hopper":       {"hopper", rl.White},

@@ -158,10 +158,6 @@ func unhurtFight() Goal {
 	return Goal{Text: "Beat one foe without losing HP", reached: func(r *Run) bool { return r.flawless > 0 }}
 }
 
-func unhurtFights(n int) Goal {
-	return Goal{Text: fmt.Sprintf("Beat %d foes without losing HP", n), reached: func(r *Run) bool { return r.flawless >= n }}
-}
-
 func winHealthy(percent int) Goal {
 	return Goal{Text: fmt.Sprintf("Beat the boss with %d%% HP left", percent), reached: func(r *Run) bool {
 		return r.won() && r.Hero.HP*100 >= r.Hero.MaxHP*percent
@@ -322,7 +318,8 @@ func (p *Profile) past(end string) bool {
 	} else if s != nil { // whoever lives there has one more wish
 		return p.beaten(end) && p.granted(end) && (s.Home.Key == "" || p.saw(s.Home))
 	}
-	return p.beaten(end) || slices.ContainsFunc(Worlds, func(w World) bool { return w.Finale.Set == nil && w.ID == end && p.won(&w) })
+	w := worldByID(end)
+	return p.beaten(end) || w != nil && w.Finale.Set == nil && p.won(w)
 }
 
 // Arrived reports whether the player has been in a world.
@@ -342,7 +339,7 @@ func (p *Profile) worlds() []*World {
 // Here is the world where the story goes on: the last one the player came to, or one that
 // it leads back to.
 func (p *Profile) Here() *World {
-	if s := p.sequel(); s != nil && p.reached(s.area()) {
+	if s := p.sequel(); s != nil && p.Reached(s.area()) {
 		return worldByID(s.World)
 	}
 	all := p.worlds()
@@ -462,8 +459,13 @@ func (a *Achievement) Progress(p *Profile, w *World) (have, need int) {
 func WorldOf(a Area) *World {
 	for i := range Worlds {
 		w := &Worlds[i]
-		if w.Finale.Set != nil && w.Finale.ID == a.ID || slices.ContainsFunc(w.Areas, func(b Area) bool { return b.ID == a.ID }) {
+		if w.Finale.Set != nil && w.Finale.ID == a.ID {
 			return w
+		}
+		for j := range w.Areas {
+			if w.Areas[j].ID == a.ID {
+				return w
+			}
 		}
 	}
 	return nil

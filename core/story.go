@@ -95,6 +95,16 @@ func (p *Profile) Over(w *World) bool { return w.Ending.Key != "" && p.saw(w.End
 
 func (p *Profile) has(scene string) bool { return slices.Contains(p.Seen, scene) }
 
+// first remembers a key and reports whether it is new. Whoever calls it outside of a fight
+// has to save.
+func (p *Profile) first(key string) bool {
+	if p.has(key) {
+		return false
+	}
+	p.Seen = append(p.Seen, key)
+	return true
+}
+
 // met reports whether the first finale has shown who the other one is.
 func (p *Profile) met() bool { return p.saw(ending) }
 

@@ -337,11 +337,7 @@ func init() {
 	sunriseRules()
 	iron := scenery{
 		layers: "ovendoor", light: [2]rl.Color{rl.White, rl.White},
-		day: [3][2]rl.Color{
-			{rl.White, rl.White},
-			{rl.White, rl.White},
-			{{R: 255, G: 232, B: 208, A: 255}, {R: 255, G: 236, B: 214, A: 255}},
-		},
+		day:    evening(rl.Color{R: 255, G: 232, B: 208, A: 255}, rl.Color{R: 255, G: 236, B: 214, A: 255}),
 		night:  rl.Color{R: 60, G: 52, B: 108, A: 255},
 		rays:   [2]float32{0.3, 0.45},
 		flower: "match", petals: [2]rl.Color{{R: 255, G: 232, B: 196, A: 255}, {R: 216, G: 120, B: 80, A: 255}},
@@ -358,16 +354,15 @@ func init() {
 	sun.layers, sun.stands, sun.flower = "hob", hobStands, "cog"
 	sun.fars = []string{"lights", "red", "gold"} // the lamps below, then it glows, then it is on
 
-	white := func(figure string) look { return look{figure, rl.White} }
 	// What hangs and glows over every fight of the act.
 	lamps := []string{"swing_lamp", "lamp_cone", "ring_lamp", "glow_eyes"}
 	actLook{
 		places: map[string]scenery{"The Oven Door": iron, "The Chimney": flue, "The Stove Top": sun},
 		looks: map[string]look{
-			"Match Guard": white("matchguard"), "Reddest Hat": white("matchguard_big"), "Second Helper": white("pepperguard_big"),
-			"Soot Mite": white("sootmite"), "Oldest Mite": white("sootmite_big"),
+			"Match Guard": plain("matchguard"), "Reddest Hat": plain("matchguard_big"), "Second Helper": plain("pepperguard_big"),
+			"Soot Mite": plain("sootmite"), "Oldest Mite": plain("sootmite_big"),
 			"Loudest Owl":   {"sootowl", rl.Color{R: 255, G: 206, B: 186, A: 255}},
-			"Captain Flint": white("captainflint"), "The Soot King": white("sootking"), "Countess Crumb": white("crumbboss"),
+			"Captain Flint": plain("captainflint"), "The Soot King": plain("sootking"), "Countess Crumb": plain("crumbboss"),
 		},
 		figures: map[string][]string{"Captain Flint": lamps, "The Soot King": lamps, "Countess Crumb": lamps},
 		rings:   map[string]float32{"captainflint": 108, "sootking": 130, "crumbboss": 108},

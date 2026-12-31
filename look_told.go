@@ -59,11 +59,7 @@ func init() {
 
 	plan := scenery{
 		layers: "toldplan", fars: []string{"asleep", "nobells", "nochair"}, light: [2]rl.Color{rl.White, rl.White},
-		day: [3][2]rl.Color{
-			{rl.White, rl.White},
-			{rl.White, rl.White},
-			{{R: 255, G: 244, B: 222, A: 255}, {R: 255, G: 246, B: 226, A: 255}},
-		},
+		day:    evening(rl.Color{R: 255, G: 244, B: 222, A: 255}, rl.Color{R: 255, G: 246, B: 226, A: 255}),
 		night:  rl.Color{R: 56, G: 64, B: 124, A: 255},
 		rays:   [2]float32{0.4, 0.55},
 		flower: "ticket", petals: [2]rl.Color{{R: 255, G: 250, B: 232, A: 255}, {R: 240, G: 208, B: 112, A: 255}},
@@ -71,12 +67,11 @@ func init() {
 		stands: toldplanStands,
 	}
 
-	white := func(figure string) look { return look{figure, rl.White} }
 	actLook{
 		places: map[string]scenery{"The Plan": plan},
 		looks: map[string]look{
-			"Velvet Rope":      white("told_rope"),
-			"Tiny Uncle Carat": white("told_carat"),
+			"Velvet Rope":      plain("told_rope"),
+			"Tiny Uncle Carat": plain("told_carat"),
 		},
 		icons: map[string]string{"told_tiny_slap": "ledger_handprint", "told_ring_too_big": "ledger_interest"},
 		steps: []mapStep{{"nestborough", "how_we_steal_it", "map_nestborough_3"}},

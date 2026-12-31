@@ -42,21 +42,13 @@ var guideBorrowed = guideText{"borrowed", "Borrowed time", "Every third costly m
 
 // The skills of the bosses are plain, their rules make the difference.
 var fullestjarSkills = []*Skill{
-	{ID: "fullest_jar_clink", Name: "Clink", Slot: Auto, Color: "#E88898", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Clink", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "fullest_jar_whole_wedding", Name: "Whole Wedding", Slot: Free, Color: "#F8E8C8", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Whole Wedding", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("fullest_jar_clink", "Clink", "#E88898", "#FFF8E8", 900, 9),
+	swing("fullest_jar_whole_wedding", "Whole Wedding", "#F8E8C8", "#FFFFFF", 1800, 22),
 }
 
 var nearlySkills = []*Skill{
-	{ID: "nearly_almost", Name: "Almost", Slot: Auto, Color: "#8C6848", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Almost", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "nearly_deep_breath", Name: "Deep Breath", Slot: Free, Color: "#F0D070", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Deep Breath", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("nearly_almost", "Almost", "#8C6848", "#FFF8E8", 900, 9),
+	swing("nearly_deep_breath", "Deep Breath", "#F0D070", "#FFFFFF", 1800, 22),
 }
 
 // Those who were here before as well, each as strong as it fits the place.

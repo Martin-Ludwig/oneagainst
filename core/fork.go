@@ -116,9 +116,7 @@ func (r *Run) next() {
 func (r *Run) take(i int) {
 	road, p := r.Fork.Roads[i], &r.game.Profile
 	if r.Fork.First {
-		if !p.has(forkKey) {
-			p.Seen = append(p.Seen, forkKey)
-		}
+		p.first(forkKey)
 		p.Seen = append(p.Seen, forkKey+"/"+r.Area.ID)
 	}
 	if road.Drifted {

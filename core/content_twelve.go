@@ -37,30 +37,18 @@ const (
 
 // The skills of the bosses are plain, their rules make the difference.
 var elevenfiftynineSkills = []*Skill{
-	{ID: "eleven_fifty_nine_tick", Name: "Tick", Slot: Auto, Color: "#9098C8", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Tick", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "eleven_fifty_nine_nearly_over", Name: "Nearly Over", Slot: Free, Color: "#F0F0F8", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Nearly Over", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("eleven_fifty_nine_tick", "Tick", "#9098C8", "#FFF8E8", 900, 9),
+	swing("eleven_fifty_nine_nearly_over", "Nearly Over", "#F0F0F8", "#FFFFFF", 1800, 22),
 }
 
 var thepileSkills = []*Skill{
-	{ID: "the_pile_me_first", Name: "Me First", Slot: Auto, Color: "#C09868", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Me First", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "the_pile_everybody_first", Name: "Everybody First", Slot: Free, Color: "#F0E0B8", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Everybody First", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("the_pile_me_first", "Me First", "#C09868", "#FFF8E8", 900, 9),
+	swing("the_pile_everybody_first", "Everybody First", "#F0E0B8", "#FFFFFF", 1800, 22),
 }
 
 var rushhourSkills = []*Skill{
-	{ID: "rush_hour_now", Name: "Now", Slot: Auto, Color: "#E07848", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Now", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "rush_hour_everything_now", Name: "Everything Now", Slot: Free, Color: "#80C8E8", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Everything Now", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("rush_hour_now", "Now", "#E07848", "#FFF8E8", 900, 9),
+	swing("rush_hour_everything_now", "Everything Now", "#80C8E8", "#FFFFFF", 1800, 22),
 }
 
 // Those who were here before as well, each as strong as it fits the place.

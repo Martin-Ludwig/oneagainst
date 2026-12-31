@@ -238,8 +238,7 @@ func (s *BoxSearch) Update(in Input, dt time.Duration) {
 // suggests it.
 func (g *Game) warm() {
 	g.tell(textWarmSoup)
-	if p := &g.Profile; !p.has(soupKey) {
-		p.Seen = append(p.Seen, soupKey)
+	if g.Profile.first(soupKey) {
 		g.save()
 	}
 }

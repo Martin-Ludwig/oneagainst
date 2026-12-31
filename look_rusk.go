@@ -80,11 +80,7 @@ func init() {
 
 	fields := scenery{
 		layers: "crumbs", light: [2]rl.Color{rl.White, rl.White},
-		day: [3][2]rl.Color{
-			{rl.White, rl.White},
-			{rl.White, rl.White},
-			{{R: 255, G: 232, B: 204, A: 255}, {R: 255, G: 236, B: 210, A: 255}},
-		},
+		day:    evening(rl.Color{R: 255, G: 232, B: 204, A: 255}, rl.Color{R: 255, G: 236, B: 210, A: 255}),
 		night:  rl.Color{R: 64, G: 52, B: 104, A: 255},
 		rays:   [2]float32{0.35, 0.5},
 		fars:   []string{"snow"}, // it rains crumbs
@@ -94,13 +90,12 @@ func init() {
 		air:    []weather{{count: 8, vx: -3, vy: 34, size: 4, color: rl.Color{R: 240, G: 200, B: 132, A: 255}}}, // crumbs
 	}
 
-	white := func(figure string) look { return look{figure, rl.White} }
 	actLook{
 		places: map[string]scenery{"Table Below": fields},
 		looks: map[string]look{
-			"Raisin": white("raisin"), "Bravest Beetle": white("raisin_big"),
-			"Crust": white("crustfoe"), "Darkest Crust": white("crustfoe_big"),
-			"King Ant": white("kingantbig"),
+			"Raisin": plain("raisin"), "Bravest Beetle": plain("raisin_big"),
+			"Crust": plain("crustfoe"), "Darkest Crust": plain("crustfoe_big"),
+			"King Ant": plain("kingantbig"),
 		},
 		rings: map[string]float32{"kingantbig": 118},
 		icons: map[string]string{"antking_six_hundred": "basic_jab", "antking_carry_home": "basic_heavy"},

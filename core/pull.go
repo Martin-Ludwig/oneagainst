@@ -81,11 +81,9 @@ func (r *Run) warn() {
 	p := &r.game.Profile
 	switch {
 	case r.Pull.Lies() && !p.has(pullKey):
-		p.Seen = append(p.Seen, pullKey)
-		r.say(textGrass)
-	case r.Pull.Held > 0 && p.has(pullKey) && !p.has(holdKey) && !r.Twist.Shown():
-		p.Seen = append(p.Seen, holdKey)
-		r.say(textThatHand)
+		r.sayOnce(pullKey, textGrass)
+	case r.Pull.Held > 0 && p.has(pullKey) && !r.Twist.Shown():
+		r.sayOnce(holdKey, textThatHand)
 	}
 }
 

@@ -24,12 +24,8 @@ const (
 )
 
 var ropeSkills = []*Skill{
-	{ID: "rope_tug", Name: "Tug", Slot: Auto, Color: "#D0A878", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Tug", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "rope_jerk", Name: "Sudden Jerk", Slot: Free, Color: "#F0D8A0", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Sudden Jerk", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("rope_tug", "Tug", "#D0A878", "#FFF8E8", 900, 9),
+	swing("rope_jerk", "Sudden Jerk", "#F0D8A0", "#FFFFFF", 1800, 22),
 }
 
 // moorDeckhand has one bucket and two decks to scrub.

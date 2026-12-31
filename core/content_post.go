@@ -33,12 +33,8 @@ const (
 )
 
 var nightMailSkills = []*Skill{
-	{ID: "mail_run", Name: "Express Mail", Slot: Auto, Color: "#E8C060", Spark: "#FFF4C8", Stages: []Move{
-		{Name: "Express Mail", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "mail_handcar", Name: "Handcar", Slot: Free, Color: "#6C94BC", Spark: "#FFF4C8", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Handcar", Time: 1300 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 20}}},
-	}},
+	jab("mail_run", "Express Mail", "#E8C060", "#FFF4C8", 900, 9),
+	swing("mail_handcar", "Handcar", "#6C94BC", "#FFF4C8", 1300, 20),
 }
 
 // The two ends take turns, so they are the two moves of one skill.

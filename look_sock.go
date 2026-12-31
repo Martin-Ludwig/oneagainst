@@ -48,11 +48,7 @@ func init() {
 
 	rug := scenery{
 		layers: "rug", light: [2]rl.Color{rl.White, rl.White},
-		day: [3][2]rl.Color{
-			{rl.White, rl.White},
-			{rl.White, rl.White},
-			{{R: 255, G: 232, B: 212, A: 255}, {R: 255, G: 236, B: 218, A: 255}},
-		},
+		day:    evening(rl.Color{R: 255, G: 232, B: 212, A: 255}, rl.Color{R: 255, G: 236, B: 218, A: 255}),
 		night:  rl.Color{R: 68, G: 52, B: 108, A: 255},
 		rays:   [2]float32{0.35, 0.5},
 		fars:   []string{"edge"}, // where the wool ends, after the boss
@@ -63,14 +59,13 @@ func init() {
 		air:    []weather{{count: 12, vx: -5, vy: -3, size: 3, color: rl.Color{R: 236, G: 220, B: 244, A: 255}}}, // fluff
 	}
 
-	white := func(figure string) look { return look{figure, rl.White} }
 	actLook{
 		places: map[string]scenery{"The Rug": rug},
 		looks: map[string]look{
-			"Dust Bunny":   white("dustbunny"),
-			"Loose Thread": white("loosethread"), "Longest Thread": white("loosethread_big"),
+			"Dust Bunny":   plain("dustbunny"),
+			"Loose Thread": plain("loosethread"), "Longest Thread": plain("loosethread_big"),
 			"Tallest Hopper": {"hopper", rl.Color{R: 255, G: 232, B: 190, A: 255}},
-			"Old Fluff":      white("oldfluff"),
+			"Old Fluff":      plain("oldfluff"),
 		},
 		rings: map[string]float32{"oldfluff": 130},
 		icons: map[string]string{"fluff_puff": "basic_jab", "fluff_roll_over": "basic_heavy"},

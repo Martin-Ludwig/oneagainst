@@ -137,9 +137,7 @@ var nobodysFoe = EnemyKind{ID: "claimant", Name: "The Claimant", HP: 263, Power:
 
 // claimantSkills are drawers but for the first one.
 var claimantSkills = []*Skill{
-	{ID: "claimant_small", Name: "Small Claim", Slot: Auto, Color: "#C8B898", Spark: "#FFF0D0", Stages: []Move{
-		{Name: "Small Claim", Time: 700 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 8}}},
-	}},
+	jab("claimant_small", "Small Claim", "#C8B898", "#FFF0D0", 700, 8),
 	{ID: "claimant_august", Name: "August", Slot: Free, Drawer: true, Color: "#FFB04A", Spark: "#FFF0B0", Cooldown: 8 * time.Second, Stages: []Move{
 		{Name: "August", Time: 2 * time.Second, Energy: -3, Big: true, Cast: true, Effects: []Effect{
 			{Do: doDamage, Amount: 12}, {Do: doApply, Status: Burn, Amount: 3, To: byFoe}, {Do: doApply, Status: Burn, Amount: 1, To: bySelf},

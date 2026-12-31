@@ -64,11 +64,7 @@ func init() {
 
 	islands := scenery{
 		layers: "plates", light: [2]rl.Color{rl.White, rl.White},
-		day: [3][2]rl.Color{
-			{rl.White, rl.White},
-			{rl.White, rl.White},
-			{{R: 255, G: 232, B: 204, A: 255}, {R: 255, G: 236, B: 210, A: 255}},
-		},
+		day:    evening(rl.Color{R: 255, G: 232, B: 204, A: 255}, rl.Color{R: 255, G: 236, B: 210, A: 255}),
 		night:  rl.Color{R: 56, G: 60, B: 116, A: 255},
 		rays:   [2]float32{0.3, 0.45},
 		fars:   []string{"down"}, // the washing-up
@@ -81,15 +77,14 @@ func init() {
 	drain := islands
 	drain.layers, drain.stands, drain.fars = "whirl", whirlStands, []string{"low"} // the sea runs out
 
-	white := func(figure string) look { return look{figure, rl.White} }
 	actLook{
 		places: map[string]scenery{"The Plate Islands": islands, "The Whirl": drain},
 		looks: map[string]look{
-			"Soap Bubble": white("soapbubble"), "Proudest Bubble": white("soapbubble_big"),
-			"Fork Pirate": white("forkpirate"), "Pirate Aunt": white("forkpirate_big"),
-			"Bottle Brush": white("bottlebrush"), "Stiffest Brush": white("bottlebrush_big"),
-			"Second Mate": white("deckhand"),
-			"The Sponge":  white("spongeboss"), "The Plug": white("plugboss"),
+			"Soap Bubble": plain("soapbubble"), "Proudest Bubble": plain("soapbubble_big"),
+			"Fork Pirate": plain("forkpirate"), "Pirate Aunt": plain("forkpirate_big"),
+			"Bottle Brush": plain("bottlebrush"), "Stiffest Brush": plain("bottlebrush_big"),
+			"Second Mate": plain("deckhand"),
+			"The Sponge":  plain("spongeboss"), "The Plug": plain("plugboss"),
 		},
 		rings: map[string]float32{"spongeboss": 110, "plugboss": 110},
 		icons: map[string]string{

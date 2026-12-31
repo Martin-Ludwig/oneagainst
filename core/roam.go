@@ -125,8 +125,7 @@ func (r *Roam) speak(lines []string, then func()) {
 
 // tellOnce does it only the first time.
 func (r *Roam) tellOnce(key string, lines []string, then func()) {
-	if p := &r.game.Profile; !p.saw(Scene{Key: key}) {
-		p.Seen = append(p.Seen, key)
+	if r.game.Profile.first(key) {
 		r.game.save()
 		r.speak(lines, then)
 		return

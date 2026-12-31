@@ -191,11 +191,7 @@ func init() {
 
 	bands := scenery{
 		layers: "bands", light: [2]rl.Color{rl.White, rl.White},
-		day: [3][2]rl.Color{
-			{rl.White, rl.White},
-			{rl.White, rl.White},
-			{{R: 255, G: 232, B: 208, A: 255}, {R: 255, G: 236, B: 214, A: 255}},
-		},
+		day:    evening(rl.Color{R: 255, G: 232, B: 208, A: 255}, rl.Color{R: 255, G: 236, B: 214, A: 255}),
 		night:  rl.Color{R: 60, G: 52, B: 108, A: 255},
 		rays:   [2]float32{0.35, 0.5},
 		flower: "floss", petals: [2]rl.Color{{R: 255, G: 232, B: 196, A: 255}, {R: 216, G: 120, B: 80, A: 255}},
@@ -210,15 +206,14 @@ func init() {
 	coach.layers, coach.stands = "coach", coachStands
 	coach.fars = []string{"shut"} // the small door
 
-	white := func(figure string) look { return look{figure, rl.White} }
 	actLook{
 		places: map[string]scenery{"Rubber Bands": bands, "Lost Keys": keys, "The Edge": coach},
 		looks: map[string]look{
-			"Battery": white("battery"), "Fullest Battery": white("battery_big"),
-			"Dried Pen": white("driedpen"), "Final Line": white("driedpen_big"),
-			"Old Manual": white("oldmanual"), "Thickest Manual": white("oldmanual_big"),
-			"Rustiest Key":      white("masterkey_big"),
-			"The Knot of Bands": white("knotofbands"), "Spare Key": white("sparekey"), "Sugar Coach": white("sugarcoach"),
+			"Battery": plain("battery"), "Fullest Battery": plain("battery_big"),
+			"Dried Pen": plain("driedpen"), "Final Line": plain("driedpen_big"),
+			"Old Manual": plain("oldmanual"), "Thickest Manual": plain("oldmanual_big"),
+			"Rustiest Key":      plain("masterkey_big"),
+			"The Knot of Bands": plain("knotofbands"), "Spare Key": plain("sparekey"), "Sugar Coach": plain("sugarcoach"),
 		},
 		figures: map[string][]string{"The Knot of Bands": {"ring_band"}, "Spare Key": {"ring_band"}, "Sugar Coach": {"ring_band", "coach_clip"}},
 		rings:   map[string]float32{"knotofbands": 124, "sugarcoach": 116},

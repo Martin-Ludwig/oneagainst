@@ -17,11 +17,7 @@ func init() {
 
 	stairs := scenery{
 		layers: "lastminute", stands: lastminuteStands, light: [2]rl.Color{rl.White, rl.White},
-		day: [3][2]rl.Color{
-			{rl.White, rl.White},
-			{rl.White, rl.White},
-			{{R: 236, G: 232, B: 255, A: 255}, {R: 240, G: 236, B: 255, A: 255}},
-		},
+		day:    evening(rl.Color{R: 236, G: 232, B: 255, A: 255}, rl.Color{R: 240, G: 236, B: 255, A: 255}),
 		night:  rl.Color{R: 60, G: 52, B: 108, A: 255},
 		rays:   [2]float32{0.3, 0.45},
 		flower: "cog", petals: [2]rl.Color{{R: 255, G: 248, B: 232, A: 255}, {R: 216, G: 184, B: 120, A: 255}},
@@ -34,14 +30,13 @@ func init() {
 	clock.layers, clock.stands = "rushhour", rushhourStands
 	clock.fars = []string{"near", "twelve"} // half a minute to go, and midnight
 
-	white := func(figure string) look { return look{figure, rl.White} }
 	actLook{
 		places: map[string]scenery{"Eleven Fifty-Nine": stairs, "The Pile": pile, "The Clock Room": clock},
 		looks: map[string]look{
-			"Snooze": white("snooze"), "Deepest Snooze": white("snooze_big"),
-			"Leftover Minute": white("leftoverminute"), "Oldest Minute": white("leftoverminute_big"),
-			"Hardest Egg": white("eggtimer_big"), "Lidless Jar": white("jamjar_big"),
-			"Eleven Fifty-Nine": white("elevenfiftynine"), "The Pile": white("thepile"),
+			"Snooze": plain("snooze"), "Deepest Snooze": plain("snooze_big"),
+			"Leftover Minute": plain("leftoverminute"), "Oldest Minute": plain("leftoverminute_big"),
+			"Hardest Egg": plain("eggtimer_big"), "Lidless Jar": plain("jamjar_big"),
+			"Eleven Fifty-Nine": plain("elevenfiftynine"), "The Pile": plain("thepile"),
 		},
 		rings: map[string]float32{"elevenfiftynine": 118, "thepile": 118},
 		figures: map[string][]string{

@@ -71,39 +71,23 @@ var guideMould = guideText{"mould", "Mould", "What one skill leaves behind can b
 
 // The skills of the bosses are plain, their rules make the difference.
 var clinkerSkills = []*Skill{
-	{ID: "clinker_thump", Name: "Thump", Slot: Auto, Color: "#8C7C78", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Thump", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "clinker_big_swing", Name: "Big Swing", Slot: Free, Color: "#F0C050", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Big Swing", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("clinker_thump", "Thump", "#8C7C78", "#FFF8E8", 900, 9),
+	swing("clinker_big_swing", "Big Swing", "#F0C050", "#FFFFFF", 1800, 22),
 }
 
 var blueprintSkills = []*Skill{
-	{ID: "blueprint_fold", Name: "Fold", Slot: Auto, Color: "#5C9CE0", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Fold", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "blueprint_full_scale", Name: "Full Scale", Slot: Free, Color: "#A8D0F8", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Full Scale", Time: 1700 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 23}}},
-	}},
+	jab("blueprint_fold", "Fold", "#5C9CE0", "#FFF8E8", 900, 9),
+	swing("blueprint_full_scale", "Full Scale", "#A8D0F8", "#FFFFFF", 1700, 23),
 }
 
 var watchSkills = []*Skill{
-	{ID: "watch_swing_round", Name: "Swing Round", Slot: Auto, Color: "#7C94B8", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Swing Round", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "watch_heavy_hook", Name: "Heavy Hook", Slot: Free, Color: "#FCE8B0", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Heavy Hook", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("watch_swing_round", "Swing Round", "#7C94B8", "#FFF8E8", 900, 9),
+	swing("watch_heavy_hook", "Heavy Hook", "#FCE8B0", "#FFFFFF", 1800, 22),
 }
 
 var motherSkills = []*Skill{
-	{ID: "mother_oven_gloves", Name: "Oven Gloves", Slot: Auto, Color: "#E8843C", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Oven Gloves", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "mother_big_ladle", Name: "Big Ladle", Slot: Free, Color: "#FFC060", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Big Ladle", Time: 1700 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("mother_oven_gloves", "Oven Gloves", "#E8843C", "#FFF8E8", 900, 9),
+	swing("mother_big_ladle", "Big Ladle", "#FFC060", "#FFFFFF", 1700, 22),
 }
 
 // Those who were here before as well, each as strong as it fits the place.

@@ -228,11 +228,7 @@ func init() {
 
 	harbour := scenery{
 		layers: "sootport", light: [2]rl.Color{rl.White, rl.White},
-		day: [3][2]rl.Color{
-			{rl.White, rl.White},
-			{rl.White, rl.White},
-			{{R: 255, G: 232, B: 204, A: 255}, {R: 255, G: 236, B: 210, A: 255}},
-		},
+		day:    evening(rl.Color{R: 255, G: 232, B: 204, A: 255}, rl.Color{R: 255, G: 236, B: 210, A: 255}),
 		night:  rl.Color{R: 56, G: 60, B: 116, A: 255},
 		rays:   [2]float32{0.3, 0.45},
 		flower: "buoy", petals: [2]rl.Color{{R: 255, G: 240, B: 208, A: 255}, {R: 136, G: 164, B: 212, A: 255}},
@@ -249,17 +245,16 @@ func init() {
 	square.layers, square.stands, square.flower, square.drift = "kick", kickStands, "cog", drift{}
 	square.fars = []string{"foot"}
 
-	white := func(figure string) look { return look{figure, rl.White} }
 	actLook{
 		places: map[string]scenery{"Soot Harbour": harbour, "Match Street": street, "The Old Sun": square},
 		looks: map[string]look{
-			"Pepper Guard": white("pepperguard"), "Biggest Sneeze": white("pepperguard_big"),
-			"Harbour Pin": white("harbourpin"), "Careful Pin": white("harbourpin_big"),
-			"Lamp Reader": white("lampreader"), "Chief Reader": white("lampreader_big"),
-			"Holy Tea Egg":   white("teaegg_big"),
-			"The Dockmaster": white("dockmaster"), "Lord Matchbox": white("lordmatchbox"), "The Wheel": white("kickwheel"),
-			"Speck": white("speck"), "Harbour Child": white("child"), "Old Small": white("old"),
-			"Farmer Small": white("farmer"), "Countess Crumb": white("countess"),
+			"Pepper Guard": plain("pepperguard"), "Biggest Sneeze": plain("pepperguard_big"),
+			"Harbour Pin": plain("harbourpin"), "Careful Pin": plain("harbourpin_big"),
+			"Lamp Reader": plain("lampreader"), "Chief Reader": plain("lampreader_big"),
+			"Holy Tea Egg":   plain("teaegg_big"),
+			"The Dockmaster": plain("dockmaster"), "Lord Matchbox": plain("lordmatchbox"), "The Wheel": plain("kickwheel"),
+			"Speck": plain("speck"), "Harbour Child": plain("child"), "Old Small": plain("old"),
+			"Farmer Small": plain("farmer"), "Countess Crumb": plain("countess"),
 		},
 		onMap: map[string]func(*hud, *core.Profile){"stove": (*hud).streetLight},
 		rings: map[string]float32{"dockmaster": 110, "lordmatchbox": 110, "kickwheel": 118},

@@ -52,39 +52,23 @@ var guideKnot = guideText{"knot", "The Knot", "Switch between Tau's and Riva's s
 
 // The skills of the bosses are plain, their rules make the difference.
 var rescuerSkills = []*Skill{
-	{ID: "rescuer_pat_pat", Name: "Pat Pat", Slot: Auto, Color: "#C89058", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Pat Pat", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "rescuer_big_rescue", Name: "Big Rescue", Slot: Free, Color: "#FFFFFF", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Big Rescue", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("rescuer_pat_pat", "Pat Pat", "#C89058", "#FFF8E8", 900, 9),
+	swing("rescuer_big_rescue", "Big Rescue", "#FFFFFF", "#FFFFFF", 1800, 22),
 }
 
 var sentrySkills = []*Skill{
-	{ID: "sentry_pebble_toss", Name: "Pebble Toss", Slot: Auto, Color: "#A08860", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Pebble Toss", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "sentry_loud_whistle", Name: "Loud Whistle", Slot: Free, Color: "#F0D070", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Loud Whistle", Time: 1700 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("sentry_pebble_toss", "Pebble Toss", "#A08860", "#FFF8E8", 900, 9),
+	swing("sentry_loud_whistle", "Loud Whistle", "#F0D070", "#FFFFFF", 1700, 22),
 }
 
 var bigLetterboxSkills = []*Skill{
-	{ID: "letterbox_flap", Name: "Flap", Slot: Auto, Color: "#E8C048", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Flap", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "letterbox_full_load", Name: "Full Load", Slot: Free, Color: "#F8F0E0", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Full Load", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("letterbox_flap", "Flap", "#E8C048", "#FFF8E8", 900, 9),
+	swing("letterbox_full_load", "Full Load", "#F8F0E0", "#FFFFFF", 1800, 22),
 }
 
 var auntWinterSkills = []*Skill{
-	{ID: "winter_tuck_in", Name: "Tuck In", Slot: Auto, Color: "#C8D8F0", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Tuck In", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "winter_thick_quilt", Name: "Thick Quilt", Slot: Free, Color: "#FFFFFF", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Thick Quilt", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("winter_tuck_in", "Tuck In", "#C8D8F0", "#FFF8E8", 900, 9),
+	swing("winter_thick_quilt", "Thick Quilt", "#FFFFFF", "#FFFFFF", 1800, 22),
 }
 
 // Those who were here before as well, each as strong as it fits the place.

@@ -55,30 +55,18 @@ var guideBackDoor = guideText{"backdoor", "The Back Door", "Enter a finished are
 
 // The skills of the bosses are plain, their rules make the difference.
 var millstoneSkills = []*Skill{
-	{ID: "millstone_grind", Name: "Grind", Slot: Auto, Color: "#B8A888", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Grind", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "millstone_whole_round", Name: "Whole Round", Slot: Free, Color: "#F0E8D0", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Whole Round", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("millstone_grind", "Grind", "#B8A888", "#FFF8E8", 900, 9),
+	swing("millstone_whole_round", "Whole Round", "#F0E8D0", "#FFFFFF", 1800, 22),
 }
 
 var theprompterSkills = []*Skill{
-	{ID: "the_prompter_hiss", Name: "Hiss", Slot: Auto, Color: "#A86048", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Hiss", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "the_prompter_wrong_page", Name: "Wrong Page", Slot: Free, Color: "#F0E0B8", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Wrong Page", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("the_prompter_hiss", "Hiss", "#A86048", "#FFF8E8", 900, 9),
+	swing("the_prompter_wrong_page", "Wrong Page", "#F0E0B8", "#FFFFFF", 1800, 22),
 }
 
 var auntieSkills = []*Skill{
-	{ID: "auntie_once_splish", Name: "Splish", Slot: Auto, Color: "#E88838", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Splish", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "auntie_once_pleased_to_meet", Name: "Pleased to Meet", Slot: Free, Color: "#A8D8E8", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Pleased to Meet", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("auntie_once_splish", "Splish", "#E88838", "#FFF8E8", 900, 9),
+	swing("auntie_once_pleased_to_meet", "Pleased to Meet", "#A8D8E8", "#FFFFFF", 1800, 22),
 }
 
 // Those who were here before as well, each as strong as it fits the place.

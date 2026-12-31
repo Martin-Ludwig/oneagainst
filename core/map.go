@@ -73,12 +73,7 @@ const (
 )
 
 // Area is what can be explored at the spot, nil in a town and at the ship.
-func (s *Spot) Area() *Area {
-	if i := slices.IndexFunc(teachers, func(a Area) bool { return a.ID == s.Key }); i >= 0 {
-		return &teachers[i]
-	}
-	return nil
-}
+func (s *Spot) Area() *Area { return areaAt[s.Key] }
 
 // Title is what the spot is called.
 func (s *Spot) Title() string {
@@ -160,7 +155,7 @@ func (p *Profile) spots(w *World) []*Spot {
 			if s.Stop != nil {
 				key = s.Stop.Before
 			}
-			if !p.reached(areaByID(key)) {
+			if !p.Reached(areaAt[key]) {
 				continue
 			}
 		}
@@ -183,7 +178,7 @@ func (p *Profile) next(w *World) *Spot {
 		}
 		return &w.Spots[0]
 	}
-	if s := p.sequel(); s != nil && s.World == w.ID && p.reached(s.area()) && !p.beaten(s.last()) {
+	if s := p.sequel(); s != nil && s.World == w.ID && p.Reached(s.area()) && !p.beaten(s.last()) {
 		area, _ := s.next(p)
 		return w.spot(area)
 	}
@@ -301,8 +296,7 @@ func (g *Game) showMap(key string) {
 	m.send()
 	m.layout()
 	g.Screen = m
-	if p := &g.Profile; p.has(behindKey) && !p.has(backSeen) {
-		p.Seen = append(p.Seen, backSeen)
+	if g.Profile.has(behindKey) && g.Profile.first(backSeen) {
 		g.tell(textBackDoors)
 		g.save()
 	}

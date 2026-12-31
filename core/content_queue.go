@@ -36,9 +36,7 @@ func PlaceInLine(n int) string {
 
 // doormanSkills are polite.
 var doormanSkills = []*Skill{
-	{ID: "doorman_aside", Name: "Step Aside", Slot: Auto, Color: "#7CC4C0", Spark: "#F4FFF0", Stages: []Move{
-		{Name: "Step Aside", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
+	jab("doorman_aside", "Step Aside", "#7CC4C0", "#F4FFF0", 900, 9),
 	{ID: "doorman_insist", Name: "I Insist", Slot: Free, Color: "#E8C878", Spark: "#FFFFF0", Cooldown: 5 * time.Second, Stages: []Move{
 		{Name: "I Insist", Time: 1800 * time.Millisecond, Energy: -2, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
 	}},

@@ -29,12 +29,7 @@ type Site struct {
 }
 
 // Where is the world of the site, nil as long as there is none.
-func (s *Site) Where() *World {
-	if i := slices.IndexFunc(Worlds, func(w World) bool { return w.ID == s.World }); i >= 0 {
-		return &Worlds[i]
-	}
-	return nil
-}
+func (s *Site) Where() *World { return worldByID(s.World) }
 
 // Flies reports whether the ship can leave the first world. Until then nobody knows
 // that there are others.

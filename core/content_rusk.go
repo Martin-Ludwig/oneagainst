@@ -21,12 +21,8 @@ const (
 
 // The skills of the bosses are plain, their rules make the difference.
 var antKingSkills = []*Skill{
-	{ID: "antking_six_hundred", Name: "Six Hundred", Slot: Auto, Color: "#A04830", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Six Hundred", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "antking_carry_home", Name: "Carry Home", Slot: Free, Color: "#F0D898", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Carry Home", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("antking_six_hundred", "Six Hundred", "#A04830", "#FFF8E8", 900, 9),
+	swing("antking_carry_home", "Carry Home", "#F0D898", "#FFFFFF", 1800, 22),
 }
 
 // Those who were here before as well, each as strong as it fits the place.

@@ -51,12 +51,8 @@ var doorLines = []string{
 }
 
 var pillowSkills = []*Skill{
-	{ID: "pillow_flop", Name: "Flop", Slot: Auto, Color: "#C8C0E8", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Flop", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "pillow_big_flop", Name: "Big Flop", Slot: Free, Color: "#F4F0FF", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Big Flop", Time: 1700 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("pillow_flop", "Flop", "#C8C0E8", "#FFF8E8", 900, 9),
+	swing("pillow_big_flop", "Big Flop", "#F4F0FF", "#FFFFFF", 1700, 22),
 }
 
 // Those who were here before as well, each as strong as it fits the place.

@@ -16,11 +16,7 @@ func init() {
 
 	house := scenery{
 		layers: "cuckoohouse", light: [2]rl.Color{rl.White, rl.White},
-		day: [3][2]rl.Color{
-			{rl.White, rl.White},
-			{rl.White, rl.White},
-			{{R: 255, G: 238, B: 218, A: 255}, {R: 255, G: 242, B: 224, A: 255}},
-		},
+		day:    evening(rl.Color{R: 255, G: 238, B: 218, A: 255}, rl.Color{R: 255, G: 242, B: 224, A: 255}),
 		night:  rl.Color{R: 72, G: 52, B: 92, A: 255},
 		rays:   [2]float32{0.3, 0.45},
 		flower: "candle", petals: [2]rl.Color{{R: 255, G: 240, B: 200, A: 255}, {R: 240, G: 168, B: 88, A: 255}},
@@ -36,13 +32,12 @@ func init() {
 	tower := shelves
 	tower.layers, tower.stands = "towerdoor", towerdoorStands
 
-	white := func(figure string) look { return look{figure, rl.White} }
 	actLook{
 		places: map[string]scenery{"The Cuckoo House": house, "The Mondays": mondays, "The Shelves": shelves, "The Tower Door": tower},
 		looks: map[string]look{
-			"Jam Jar": white("jamjar"), "Sweetest Jar": white("jamjar_big"),
+			"Jam Jar": plain("jamjar"), "Sweetest Jar": plain("jamjar_big"),
 			"Longest Name": {"label", rl.Color{R: 255, G: 200, B: 190, A: 255}},
-			"Fullest Jar":  white("fullestjar"), "Nearly": white("nearlyboss"), "Rush Hour": white("rushhour"),
+			"Fullest Jar":  plain("fullestjar"), "Nearly": plain("nearlyboss"), "Rush Hour": plain("rushhour"),
 		},
 		rings:   map[string]float32{"fullestjar": 118, "nearlyboss": 118, "rushhour": 118},
 		figures: map[string][]string{"Fullest Jar": {"borrowed"}, "Nearly": {"hushjar"}},

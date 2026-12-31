@@ -59,21 +59,13 @@ var layersOf = [...]int{90, 70, 60, 40, 30, 10, 0}
 var guidePraise = guideText{"compliments", "Compliments", "A compliment makes one thing better and another one worse. Finish a skill perfectly to turn it down, or use two skills."}
 
 var portraitSkills = []*Skill{
-	{ID: "portrait_brush", Name: "Brush", Slot: Auto, Color: "#B898E0", Spark: "#FFF4D8", Stages: []Move{
-		{Name: "Brush", Time: 850 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "portrait_varnish", Name: "Varnish", Slot: Free, Color: "#F4D070", Spark: "#FFFFF0", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Varnish", Time: 1700 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("portrait_brush", "Brush", "#B898E0", "#FFF4D8", 850, 9),
+	swing("portrait_varnish", "Varnish", "#F4D070", "#FFFFF0", 1700, 22),
 }
 
 var layerSkills = []*Skill{
-	{ID: "layer_crumb", Name: "Crumb", Slot: Auto, Color: "#ECC09C", Spark: "#FFF8E8", Stages: []Move{
-		{Name: "Crumb", Time: 900 * time.Millisecond, Energy: 1, Effects: []Effect{{Do: doDamage, Amount: 9}}},
-	}},
-	{ID: "layer_slice", Name: "Big Slice", Slot: Free, Color: "#8CD0C8", Spark: "#FFFFFF", Cooldown: 6 * time.Second, Stages: []Move{
-		{Name: "Big Slice", Time: 1800 * time.Millisecond, Energy: -3, Big: true, Effects: []Effect{{Do: doDamage, Amount: 22}}},
-	}},
+	jab("layer_crumb", "Crumb", "#ECC09C", "#FFF8E8", 900, 9),
+	swing("layer_slice", "Big Slice", "#8CD0C8", "#FFFFFF", 1800, 22),
 }
 
 // bakerSkills hurt nobody. The first is one ingredient and the second two.
