@@ -1619,6 +1619,24 @@
    "supplies": 9,
    "newVocabulary": [],
    "why": "Nur Daten."
+  },
+  {
+   "step": 110,
+   "set": "lowwater",
+   "rank": 0,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Nur Daten."
+  },
+  {
+   "step": 111,
+   "set": "saltworks",
+   "rank": 0,
+   "stages": 10,
+   "supplies": 9,
+   "newVocabulary": [],
+   "why": "Nur Daten."
   }
  ],
  "sets": [
@@ -9652,6 +9670,136 @@
     ],
     "look": "Ein langer Herr mit sehr langer Nase und Notizbuch",
     "trick": "Immer etwas Neues zeigen, bei fünf Sternen verliert er sein Notizbuch"
+   }
+  },
+  {
+   "id": "lowwater",
+   "name": "Low Water",
+   "playstyle": "Boote, die zu tief liegen: schöpfen, festhalten, hinaufklettern.",
+   "palette": [
+    "#6098A8",
+    "#C08858",
+    "#E8E0C0",
+    "#1C2838"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "lowwater_boots",
+      "pier_plank"
+     ],
+     "text": "Gebremst trifft die Planke schwerer"
+    }
+   ],
+   "area": {
+    "id": "low_in_the_water",
+    "name": "Low in the Water",
+    "look": "Ein Hafen, in dem alle Boote bis zur Reling im Wasser liegen, das Wasser reicht bis an die Fenster."
+   },
+   "enemies": [
+    {
+     "id": "sunk_buoy",
+     "name": "Sunk Buoy",
+     "hp": 120,
+     "power": 10,
+     "pauseMs": 650,
+     "skills": [
+      "basic_blade",
+      "basic_guard"
+     ],
+     "look": "Eine Boje auf dem Grund, sie tut so, als ob sie sich ausruht",
+     "trick": "Mit Schild: Geduld"
+    }
+   ],
+   "guests": [
+    "lifebuoy",
+    "bucket",
+    "penguin"
+   ],
+   "boss": {
+    "id": "salt_cellar",
+    "name": "Salt Cellar",
+    "hp": 500,
+    "power": 17,
+    "pauseMs": 450,
+    "skills": [
+     "basic_jab",
+     "basic_heavy",
+     "basic_kick"
+    ],
+    "look": "Ein großer Salzstreuer mit strenger Miene, er zählt seine Körner",
+    "trick": "Zwei Skills kurz nacheinander schütteln ihn, dann rieselt er"
+   }
+  },
+  {
+   "id": "saltworks",
+   "name": "Salt Works",
+   "playstyle": "Salz: Körner werfen, niesen, den ganzen Turm schütteln.",
+   "palette": [
+    "#E0E0E8",
+    "#88A0B8",
+    "#F8F0D8",
+    "#282C3C"
+   ],
+   "synergies": [
+    {
+     "skills": [
+      "saltworks_grains",
+      "keys_manual"
+     ],
+     "text": "Sieht der Gegner nichts, trifft das Handbuch schwerer"
+    }
+   ],
+   "area": {
+    "id": "the_salt_works",
+    "name": "The Salt Works",
+    "look": "Das Innere eines weißen Turms, Berge aus Salz, an den Wänden Striche bis unter die Decke."
+   },
+   "enemies": [
+    {
+     "id": "grain",
+     "name": "Grain",
+     "hp": 105,
+     "power": 10,
+     "pauseMs": 450,
+     "skills": [
+      "basic_jab",
+      "basic_kick"
+     ],
+     "look": "Ein Salzkorn mit einer kleinen Acht auf der Brust",
+     "trick": "Schnell: immer weiter angreifen"
+    },
+    {
+     "id": "dry_cough",
+     "name": "Dry Cough",
+     "hp": 120,
+     "power": 10,
+     "pauseMs": 600,
+     "skills": [
+      "basic_jab",
+      "basic_heavy"
+     ],
+     "look": "Eine kleine Staubwolke mit Taschentuch",
+     "trick": "Großer Zug: im goldenen Teil treffen"
+    }
+   ],
+   "guests": [
+    "pepper_mill",
+    "bucket"
+   ],
+   "boss": {
+    "id": "the_big_lump",
+    "name": "The Big Lump",
+    "hp": 440,
+    "power": 14,
+    "pauseMs": 500,
+    "skills": [
+     "basic_blade",
+     "basic_heavy",
+     "basic_guard"
+    ],
+    "look": "Dreihundert Salzkörner, die zusammenkleben und sich an den Händen halten",
+    "trick": "Kein besonderer Trick: Salz abwaschen"
    }
   }
  ],
@@ -36745,6 +36893,469 @@
      },
      "impact": "Wer das liest, tut sich weh.",
      "icon": "A notebook with a sharp pencil."
+    }
+   ]
+  },
+  {
+   "id": "lowwater_teacup",
+   "set": "lowwater",
+   "name": "Bailing Teacup",
+   "slot": "free",
+   "text": "Hit for 13 and heal 6.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Bailing Teacup",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 13
+      },
+      {
+       "do": "heal",
+       "amount": 6
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 6,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 6."
+     },
+     "impact": "Eine Teetasse schöpft das ganze Boot leer.",
+     "icon": "A teacup full of sea water."
+    }
+   ]
+  },
+  {
+   "id": "lowwater_boots",
+   "set": "lowwater",
+   "name": "Wet Boots",
+   "slot": "free",
+   "text": "Hit for 13 and slow the foe for 4 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Wet Boots",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 13
+      },
+      {
+       "do": "apply",
+       "status": "slow",
+       "amount": 4,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 6
+       }
+      ],
+      "text": "A hit heals 6."
+     },
+     "impact": "Zwei Stiefel voller Wasser, jeder Schritt schmatzt.",
+     "icon": "Two boots full of water."
+    }
+   ]
+  },
+  {
+   "id": "lowwater_fish",
+   "set": "lowwater",
+   "name": "Dried Fish",
+   "slot": "heal",
+   "text": "Heal 25.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 12,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Dried Fish",
+     "chargeMs": 900,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "heal",
+       "amount": 25
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "regen",
+        "amount": 3,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Regen for 3 seconds."
+     },
+     "impact": "Er hat gesagt, es macht ihm nichts aus.",
+     "icon": "A dried fish on a string."
+    }
+   ]
+  },
+  {
+   "id": "lowwater_ladder",
+   "set": "lowwater",
+   "name": "Rising Boat",
+   "slot": "free",
+   "text": "Hit for 35.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Rising Boat",
+     "chargeMs": 1500,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 35
+      }
+     ],
+     "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "self",
+       "status": "shield",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "With Shield it does 8 more."
+     },
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 8,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Shield 8."
+     },
+     "impact": "Ein Boot steigt aus dem Wasser und hört nicht auf.",
+     "icon": "A boat rising out of the water."
+    }
+   ]
+  },
+  {
+   "id": "lowwater_line",
+   "set": "lowwater",
+   "name": "Tight Rope",
+   "slot": "free",
+   "text": "Shield 13 and gain 1 Rage.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Tight Rope",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 13,
+       "to": "self"
+      },
+      {
+       "do": "apply",
+       "status": "rage",
+       "amount": 1,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "A hit does 8 more."
+     },
+     "impact": "Das Tau hält, und alle ziehen.",
+     "icon": "A rope tied round a post."
+    }
+   ]
+  },
+  {
+   "id": "saltworks_grains",
+   "set": "saltworks",
+   "name": "Thrown Salt",
+   "slot": "free",
+   "text": "Hit for 14 and blind the foe.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Thrown Salt",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 14
+      },
+      {
+       "do": "apply",
+       "status": "blind",
+       "amount": 1,
+       "to": "foe"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "heal",
+        "amount": 6
+       }
+      ],
+      "text": "Any other skill heals 6."
+     },
+     "impact": "Eine Handvoll Salz fliegt durch die Luft.",
+     "icon": "A hand throwing salt."
+    }
+   ]
+  },
+  {
+   "id": "saltworks_sneeze",
+   "set": "saltworks",
+   "name": "Dry Sneeze",
+   "slot": "free",
+   "text": "Hit for 4 five times.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 9,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Dry Sneeze",
+     "chargeMs": 700,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 4,
+       "hits": 5
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "shield",
+        "amount": 8,
+        "to": "self"
+       }
+      ],
+      "text": "A hit gives you Shield 8."
+     },
+     "impact": "Fünfmal hintereinander, und jedes Mal mit Entschuldigung.",
+     "icon": "A sneeze with a small cloud."
+    }
+   ]
+  },
+  {
+   "id": "saltworks_crust",
+   "set": "saltworks",
+   "name": "Salt Crust",
+   "slot": "free",
+   "text": "Shield 18.",
+   "passive": null,
+   "lasting": {
+    "trigger": "interval",
+    "seconds": 8,
+    "if": null,
+    "effects": [
+     {
+      "do": "apply",
+      "status": "regen",
+      "amount": 2,
+      "to": "self"
+     }
+    ],
+    "text": "You gain Regen for 2 seconds every 8 seconds."
+   },
+   "cooldown": 11,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Salt Crust",
+     "chargeMs": 600,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "shield",
+       "amount": 18,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": null,
+     "impact": "Eine dicke Kruste aus Salz, knirschend und hart.",
+     "icon": "A shield made of white salt."
+    }
+   ]
+  },
+  {
+   "id": "saltworks_shaker",
+   "set": "saltworks",
+   "name": "Good Shake",
+   "slot": "free",
+   "text": "Hit for 9 four times.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 0,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Good Shake",
+     "chargeMs": 1500,
+     "energy": -6,
+     "big": true,
+     "effects": [
+      {
+       "do": "damage",
+       "amount": 9,
+       "hits": 4
+      }
+     ],
+     "bonus": [],
+     "link": {
+      "if": {
+       "is": "has",
+       "who": "self",
+       "status": "regen",
+       "min": 1
+      },
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "With Regen it does 8 more."
+     },
+     "follow": {
+      "on": "any",
+      "if": null,
+      "effects": [
+       {
+        "do": "apply",
+        "status": "haste",
+        "amount": 3,
+        "to": "self"
+       }
+      ],
+      "text": "Any other skill gives Haste for 3 seconds."
+     },
+     "impact": "Der ganze Turm dreht sich auf den Kopf.",
+     "icon": "A white tower upside down, salt pouring out."
+    }
+   ]
+  },
+  {
+   "id": "saltworks_wash",
+   "set": "saltworks",
+   "name": "Quick Rinse",
+   "slot": "free",
+   "text": "Haste for 5 seconds.",
+   "passive": null,
+   "lasting": null,
+   "cooldown": 12,
+   "combo": "loop",
+   "stages": [
+    {
+     "name": "Quick Rinse",
+     "chargeMs": 500,
+     "energy": -2,
+     "big": false,
+     "effects": [
+      {
+       "do": "apply",
+       "status": "haste",
+       "amount": 5,
+       "to": "self"
+      }
+     ],
+     "bonus": [],
+     "follow": {
+      "on": "hit",
+      "if": null,
+      "effects": [
+       {
+        "do": "damage",
+        "amount": 8
+       }
+      ],
+      "text": "A hit does 8 more."
+     },
+     "impact": "Einmal unter Wasser und schon wieder da.",
+     "icon": "A splash of water."
     }
    ]
   }

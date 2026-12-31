@@ -93,3 +93,4 @@ course_no_decent_onion       Riva stands at the stove with the back to the table
 course_where_they_all_wait   Riva looks at the three glass bells beside her
 pinch_without_getting_up     He looks at the water in front of his feet
 pinch_the_white_tower        Both look at the tower
+thebiglump               In the big move his eyes are screwed shut, nothing lies in front of them
