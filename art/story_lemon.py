@@ -46,12 +46,12 @@ def rr(s, x0, y0, x1, y1, r, c, g): X, Y = XY(); q = np.hypot(np.maximum(np.abs(
 # ---------------------------------------------------------------- her room
 def lemon_may_not_hurry():
     """Snow outside the window, and three bowls on the table."""
-    s = room_(); pic(s, aunt('kind', 0), 520, 322, 2); pic(s, rn('rest', 1), 78, 326, 3); pic(s, tn('rest', 1), 200, 328, 3); table_edge(s, 300); [cup_(s, x, 350) for x in (246, 330, 414)]; return done(f32(s))
+    s = room_(); pic(s, aunt('kind', 0), 520, 322, 2); pic(s, rn('rest', 1), 78, 326, 3); pic(s, tn('rest', 1), 200, 328, 3); table_edge(s, 300); [cup_(s, x, 340) for x in (262, 340, 418)]; return done(f32(s))
 
 
 def lemon_i_can_taste_it():
     """She stands there with a spoon and pauses."""
-    s = room_((420, 40, 150, 150)); s.a = s.a * .97; f32(s); pic(s, aunt('kind', 0), 530, 322, 2); pic(s, rn('rest', 1, handR=(13, 27, 8)), 220, 332, 4); table_edge(s, 300); pic(s, bit_('lemonspoon'), 330, 210, 2); cup_(s, 330, 350); cup_(s, 110, 350); return done(f32(s))
+    s = room_((420, 40, 150, 150)); s.a = s.a * .97; f32(s); pic(s, aunt('kind', 0), 530, 322, 2); pic(s, rn('rest', 1, handR=(13, 27, 8)), 220, 332, 4); table_edge(s, 300); pic(s, bit_('lemonspoon'), 330, 210, 2); cup_(s, 330, 340); cup_(s, 160, 340); return done(f32(s))
 
 
 def lemon_all_at_once():

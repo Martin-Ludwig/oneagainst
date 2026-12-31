@@ -53,7 +53,7 @@ var lemonAreas = []Area{
 			"Brain Freeze: So we'll practise. Hit me when you're ready, and not before.",
 		}, Challenges: []Challenge{
 			{bossKey, beatNamed("Brain Freeze")},
-			{"calm", counted(patienceKey, 1, "Win a fight without pressing too early")},
+			{"calm", counted(patienceKey, 15, "Win 15 fights without pressing too early")},
 			{"drifted", onlyRoad("Always take the slippery right")},
 			{"perfects", perfectsInARow(5)},
 			{"noheal", hard(winWithHeals(3))},

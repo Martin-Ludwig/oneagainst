@@ -9870,7 +9870,7 @@
    "boss": {
     "id": "brain_freeze",
     "name": "Brain Freeze",
-    "hp": 400,
+    "hp": 440,
     "power": 20,
     "pauseMs": 450,
     "skills": [

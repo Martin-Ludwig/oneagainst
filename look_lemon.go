@@ -108,7 +108,7 @@ func calmRules() {
 			down: "w2_waves",
 		}
 		if z.Open > 0 {
-			d.pose = prefix + "waits"
+			d.pose = prefix + "opens"
 		}
 		return d
 	})
