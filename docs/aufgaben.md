@@ -145,7 +145,7 @@ Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, e
 | 130 | Akte 58 bis 61, einer nach dem anderen nach `docs/akte/README.md`, dazu eine neue Regel im Kern (neu: `core/dish.go`, `dish.go`; Haken in `goals.go`, `core/town.go`, `core/run.go`) (Achtung, Spoiler: Martin nichts davon verraten) | Projekt, `claude/project-thread-f1s32f` | fertig 31.12.2026, 0.146.0 bis 0.149.0 |
 | 131 | Gezeiten im Kampf lesbarer: über ihrer Uhr steht dauerhaft Name und Wirkung (`core/tide.go`, `fight.go`) | Projekt, `claude/project-thread-pj6ne2` | fertig 30.12.2026, 0.145.1 |
 | 132 | Code vereinfachen und prüfen: Nachschlagen statt Durchsuchen (neu: `core/lookup.go`), gemeinsame Bausteine für Akte (`core/act.go`, `world.go`, alle `core/content_*.go` und `look_*.go`), Zufallsspieler für späte Gebiete | Projekt, `claude/project-thread-4rg9c6` | fertig 31.12.2026, 0.149.1 |
-| 133 | Verbrauchte Muster in der Story: Gründe einiger Gegner neu, Prüfung für neue Akte (`tools/act.py worn`, `docs/akte/README.md`) (Achtung, Spoiler: Martin nur zu den Akten 1 bis 3 etwas sagen) | Projekt, `claude/project-thread-d4ivoa` | belegt 31.12.2026 |
+| 133 | Verbrauchte Muster in der Story: Gründe einiger Gegner neu, Prüfung für neue Akte (`tools/act.py worn`, `docs/akte/README.md`) (Achtung, Spoiler: Martin nur zu den Akten 1 bis 3 etwas sagen) | Projekt, `claude/project-thread-d4ivoa` | fertig 31.12.2026, 0.150.0 |
 
 Höchstens zwei Gebiete gleichzeitig. Aufgabe 1 zuerst, denn jedes weitere Gebiet macht den Start sonst schwerer.
 
