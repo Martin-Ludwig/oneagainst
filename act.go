@@ -2,6 +2,7 @@ package main
 
 import (
 	"maps"
+	"reflect"
 	"slices"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
@@ -79,28 +80,29 @@ type display struct {
 	bare       bool    // no flowers either, the HP do not matter any more
 }
 
-// signs find the one of a trick. Every trick has one, a test says which is missing.
-var signs []func(t core.Trick, r *core.Run) (display, bool)
+// signs are the looks of the tricks by their type. Every trick has one, a test says which is
+// missing. They are asked several times in every frame, so nothing searches here.
+var signs = map[reflect.Type][]func(t core.Trick, r *core.Run) display{}
 
 // show says how all tricks of one type look, in the init of the file that draws them.
 func show[T core.Trick](of func(t T, r *core.Run) display) {
-	signs = append(signs, func(t core.Trick, r *core.Run) (display, bool) {
-		if t, ok := t.(T); ok {
-			return of(t, r), true
-		}
-		return display{}, false
-	})
+	kind := reflect.TypeFor[T]()
+	signs[kind] = append(signs[kind], func(t core.Trick, r *core.Run) display { return of(t.(T), r) })
+}
+
+// looksOf is what a trick shows now, nothing if nobody has said how it looks.
+func looksOf(t core.Trick, r *core.Run) (all []display) {
+	for _, of := range signs[reflect.TypeOf(t)] {
+		all = append(all, of(t, r))
+	}
+	return all
 }
 
 // signsOf are those of the running fight, that of the boss before that of the place.
 func signsOf(r *core.Run) []display {
 	var all []display
 	for _, t := range r.Enemy.Tricks {
-		for _, of := range signs {
-			if s, ok := of(t, r); ok {
-				all = append(all, s)
-			}
-		}
+		all = append(all, looksOf(t, r)...)
 	}
 	if s, ok := peaceSign(r); ok {
 		all = append(all, s)

@@ -610,13 +610,18 @@ func (r *Run) watch(cleared bool) {
 	if line := p.halves(r.Area.ID); line != half && line != "" && !r.Enemy.Boss {
 		r.say(line)
 	}
-	for _, name := range p.award(world) {
-		r.News = append(r.News, News{Text: name, World: true})
-		fresh = true
-	}
-	if fresh || cleared || r.Outcome != Fighting {
+	if r.awarded(world) || fresh || cleared || r.Outcome != Fighting {
 		r.game.save()
 	}
+}
+
+// awarded hands out the achievements of the world and shows them.
+func (r *Run) awarded(w *World) (fresh bool) {
+	names := r.game.Profile.award(w)
+	for _, name := range names {
+		r.News = append(r.News, News{Text: name, World: true})
+	}
+	return len(names) > 0
 }
 
 // challenged writes down the challenges that were done just now, and pays for them.

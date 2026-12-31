@@ -23,7 +23,11 @@ func (r *Run) retold() bool { return r.Area.Told && r.game.Profile.beaten(r.Area
 
 // hearOut is what is left of watch in a tale.
 func (r *Run) hearOut() {
-	if r.challenged() || r.Outcome != Fighting {
+	fresh := r.challenged()
+	if fresh { // a tale is an area of its world like any other
+		r.awarded(WorldOf(r.Area))
+	}
+	if fresh || r.Outcome != Fighting {
 		r.game.save()
 	}
 }

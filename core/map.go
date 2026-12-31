@@ -449,6 +449,7 @@ func (m *Map) hear(s *Spot) {
 		if c.Key == a.Instead && !p.Done(*a, c) && c.Goal.reached(&Run{Area: *a, game: g}) {
 			p.Challenges = append(p.Challenges, a.ID+"/"+c.Key)
 			p.Gold += a.Pays(c.Goal)
+			p.award(m.World)
 			g.tell(fmt.Sprintf(textAllHeard, a.Pays(c.Goal)))
 		}
 	}

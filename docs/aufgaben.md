@@ -144,6 +144,7 @@ Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, e
 | 129 | Tau und Riva deutlicher (Achtung, Spoiler: Martin nichts davon verraten): zwei Listen in der Kombüse, Abende, Zurufe im Kampf (neu: `core/chatter.go`), Szenen der Akte 2 und 3 in `core/content.go`, `art/story_dusk.py`, `art/story_home.py`, `art/galley.py` | Projekt, `claude/project-thread-0fkw1m` | fertig 30.12.2026, 0.145.0 |
 | 130 | Akte 58 bis 61, einer nach dem anderen nach `docs/akte/README.md`, dazu eine neue Regel im Kern (neu: `core/dish.go`, `dish.go`; Haken in `goals.go`, `core/town.go`, `core/run.go`) (Achtung, Spoiler: Martin nichts davon verraten) | Projekt, `claude/project-thread-f1s32f` | fertig 31.12.2026, 0.146.0 bis 0.149.0 |
 | 131 | Gezeiten im Kampf lesbarer: über ihrer Uhr steht dauerhaft Name und Wirkung (`core/tide.go`, `fight.go`) | Projekt, `claude/project-thread-pj6ne2` | fertig 30.12.2026, 0.145.1 |
+| 132 | Code vereinfachen und prüfen: Nachschlagen statt Durchsuchen (neu: `core/lookup.go`), gemeinsame Bausteine für Akte (`core/act.go`, `world.go`, alle `core/content_*.go` und `look_*.go`), Zufallsspieler für späte Gebiete | Projekt, `claude/project-thread-4rg9c6` | belegt 31.12.2026 |
 
 Höchstens zwei Gebiete gleichzeitig. Aufgabe 1 zuerst, denn jedes weitere Gebiet macht den Start sonst schwerer.
 

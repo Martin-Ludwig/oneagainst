@@ -14,12 +14,7 @@ func TestKingAntKeepsWhatHeHolds(t *testing.T) {
 	blow := core.Landing{Move: &core.Move{Skill: &core.Skill{ID: "x"}, Time: time.Second, Effects: []core.Effect{{Do: "damage", Amount: 5}}}, Damage: 5}
 	for holds, name := range hoists {
 		stills(a.fig, "lifts_"+name, "holds_"+name)
-		var d display
-		for _, of := range signs {
-			if s, ok := of(&core.KingAnt{Holds: holds, Left: time.Second, Lifts: 1}, nil); ok {
-				d = s
-			}
-		}
+		d := looksOf(&core.KingAnt{Holds: holds, Left: time.Second, Lifts: 1}, nil)[0]
 		if d.away != (holds == core.LiftsRiva) {
 			t.Errorf("%s: Riva is missing: %v", name, d.away)
 		}

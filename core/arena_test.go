@@ -187,3 +187,23 @@ func TestFeudStrongerThanRules(t *testing.T) {
 		t.Errorf("%d HP are left instead of %d", e.HP, e.least)
 	}
 }
+
+// A boss who leaves takes along what its rule did to the skills of the heroes.
+func TestFeudGivesTheSkillsBack(t *testing.T) {
+	for _, id := range []string{"coatcheck", "pier"} {
+		g := NewGame(Options{})
+		g.Profile = upTo(id)
+		m := &Arena{Area: areaByID(id), Mode: &Modes[1], game: g}
+		m.start()
+		r := g.Screen.(*Run)
+		for i := range r.Hero.Chains {
+			r.Hero.Chains[i].Rests, r.Hero.Chains[i].Shut = true, time.Second
+		}
+		r.nextStage()
+		for i, c := range r.Hero.Chains {
+			if c.Rests || c.Shut > 0 {
+				t.Errorf("%s: skill %d is still locked", id, i)
+			}
+		}
+	}
+}

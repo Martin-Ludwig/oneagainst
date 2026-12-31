@@ -237,7 +237,12 @@ func (r *Run) nextStage() {
 // meet leaves a new enemy only what is known here.
 func (r *Run) meet() {
 	r.Hero.Whistle = r.Enemy.Whistle
-	r.Hero.Inside = Nobody // the last one may have left without a defeat, see feud
+	// The last one may have left without a defeat, see feud, and its rule still held these.
+	r.Hero.Inside = Nobody
+	for i := range r.Hero.Chains {
+		c := &r.Hero.Chains[i]
+		c.Rests, c.Shut = false, 0
+	}
 	r.Enemy.Post = r.theirs
 	r.Enemy.Tide, r.Enemy.Weather = r.Tide, r.Hero.Weather
 	r.lay()
