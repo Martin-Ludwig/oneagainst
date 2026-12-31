@@ -150,3 +150,27 @@ func TestOneSkillKeepsOneStarAndWins(t *testing.T) {
 		t.Error("he cannot be beaten")
 	}
 }
+
+// Pictures of a place are found by its name, so two areas must not share one.
+func TestPlacesHaveTheirOwnNames(t *testing.T) {
+	ids := map[string]string{}
+	for _, a := range Places() {
+		if id, ok := ids[a.Place]; ok && id != a.ID {
+			t.Errorf("%s and %s are both called %s", id, a.ID, a.Place)
+		}
+		ids[a.Place] = a.ID
+	}
+}
+
+func TestALostStarIsToldOnce(t *testing.T) {
+	r, s, _ := starRing(t)
+	var told []string
+	r.Enemy.tells = func(key, _ string) bool { told = append(told, key); return true }
+	earn(r, s, 3)
+	told = nil
+	r.Hero.Energy = MaxEnergy
+	press(r, s.last, false)
+	if s.N != 2 || len(told) != 1 || told[0] != starsLost {
+		t.Errorf("%d stars, told %v", s.N, told)
+	}
+}

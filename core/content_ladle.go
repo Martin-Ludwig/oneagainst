@@ -17,6 +17,7 @@ const (
 
 	starsKey  = "five_stars"
 	starsSeen = "stars_seen"
+	starsLost = "stars_lost"
 
 	textGivingUsMarks = "Tau: Somebody's giving us marks."
 	textSeenThatOne   = "Riva: He's seen that one before. Show him something else."
@@ -38,8 +39,8 @@ var thecriticSkills = []*Skill{
 
 // Those who were here before as well, each as strong as it fits the place.
 var (
-	queueRing = kindOf("concord", "napkin_ring").strong(11)
-	queuePot  = kindOf("sleepingship", "soup_pot").strong(11)
+	queueRing = kindOf("concord", "napkin_ring").strong(10)
+	queuePot  = kindOf("sleepingship", "soup_pot").strong(10)
 )
 
 var ladleAreas = []Area{
@@ -53,7 +54,7 @@ var ladleAreas = []Area{
 			"The Critic: I have never tasted anything that I would want a second time. Somebody has to tell people.",
 		}, Challenges: []Challenge{
 			{bossKey, beatBoss("The Critic")},
-			{"stars", counted(starsKey, 1, "Earn five stars")},
+			{"stars", counted(starsKey, 6, "Earn five stars 6 times")},
 			{"drifted", onlyRoad("Always take the way along the rail")},
 			{"perfects", perfectsInARow(5)},
 			{"noheal", hard(winWithHeals(3))},

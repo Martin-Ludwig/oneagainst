@@ -31,7 +31,7 @@ func init() {
 	figure := func(name string) look { return look{name, rl.White} }
 	before := onMaps["sevencourses"] // the roadside of the first course stays
 	actLook{
-		places: map[string]scenery{"The Long Queue": deck},
+		places: map[string]scenery{"The Soup Queue": deck},
 		looks: map[string]look{
 			"Second Spoon": figure("secondspoon"), "Luckiest Spoon": figure("secondspoon_big"),
 			"Bread Heel": figure("breadheel"), "Hardest Heel": figure("breadheel_big"),
@@ -61,8 +61,8 @@ func queueRoadside(p *core.Profile) {
 
 const (
 	bowlX, bowlY = 320, 238 // on the deck between the two sides, at the back
-	starsX       = 528      // beside the pause: over the foe there is the head of the Critic
-	starsY       = 22
+	starsX       = 300      // in the middle: over the foe there is the hat of the Critic
+	starsY       = 20
 	starsFall    = 700 * time.Millisecond
 	dropsFor     = 500 * time.Millisecond  // the notebook on its way down
 	writesAhead  = 1500 * time.Millisecond // he writes before the review takes a star
@@ -94,7 +94,7 @@ func starRules() {
 			}
 		}, draw: func(h *hud, _ *scene) { h.fiveStars(s) }}
 	})
-	show(func(c *core.Critic, _ *core.Run) display {
+	show(func(c *core.Critic, r *core.Run) display {
 		d := display{
 			below: func(*hud) {
 				if v := ladleSeen.view; v != nil && v.foe.fig != nil {
@@ -103,7 +103,7 @@ func starRules() {
 			},
 			draw: func(h *hud, view *scene) {
 				ladleSeen.view = view
-				h.review(c)
+				h.review(c, r)
 			},
 		}
 		switch left := core.CriticEvery - c.Review; {
@@ -127,11 +127,12 @@ func bigBowl(now float64) {
 	}
 }
 
-// fiveStars are the marks on the side of the foe. At five they flash, what is lost drops off.
+// fiveStars are the marks at the top, between the two sides. At five they flash, what is lost drops off.
 func (h *hud) fiveStars(s *core.Stars) {
 	if h.greeting {
 		return
 	}
+	box(starsX-64, starsY-14, 128, 28, with(ink, 0.6)) // the sail behind them is as light as they are
 	five := s.N >= core.StarsMost
 	if five {
 		h.shine(starsX, starsY, 200, 60, with(gold, 0.5+0.4*pulse(1.5)))
@@ -155,8 +156,9 @@ func (h *hud) fiveStars(s *core.Stars) {
 
 // review is the time under the stars: until his next review takes one, or in gold as long as
 // the notebook is down.
-func (h *hud) review(c *core.Critic) {
-	if h.greeting {
+func (h *hud) review(c *core.Critic, r *core.Run) {
+	rated := slices.ContainsFunc(r.Enemy.Tricks, func(t core.Trick) bool { _, ok := t.(*core.Stars); return ok })
+	if h.greeting || !rated { // away from the queue there is nothing to take
 		return
 	}
 	share, color := 1-float32(c.Review)/float32(core.CriticEvery), bad

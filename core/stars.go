@@ -46,7 +46,7 @@ func (s *Stars) Feel(b *Bout, m Blow) {
 	case same:
 		if s.N > 1 { // one skill alone keeps its one star
 			s.N--
-			b.Say(textSeenThatOne)
+			b.Once(starsLost, textSeenThatOne)
 		}
 	case s.N < StarsMost:
 		if s.N++; s.N == 1 {
