@@ -121,7 +121,7 @@ func (h *hud) dishes(g *core.Game, m *core.Dishes, view *scene) {
 	b := m.Buttons[len(m.Dishes)]
 	if p.Cooks(m.Focus) {
 		h.taste(m.Focus.Taste, 32, 322, 2)
-		h.text(m.Focus.Name, 54, 304, 4, 0, ivory)
+		h.text(m.Focus.Name, 64, 304, 4, 0, ivory)
 		h.paragraph(p.Describe(m.Focus), 16, 356, 2, 0, dishWidth, rl.White)
 	} else {
 		h.text(b.Why, 16, 304, 3, 0, locked)

@@ -89,7 +89,7 @@ def morning(s): s.glow(420, 110, 260, 180, 'fff4d8', .22); return f32(s)
 
 
 def crowd_(s, y=264):
-    pic(s, lady('idle', 0), 60, y + 4, 1); pic(s, tn('rest', 1), 190, y + 8, 3); pic(s, foe(nightmayor_(), 'idle', 0), 346, y, 2); return pic(s, emil_('stand', 0), 462, y + 6, 3, True)
+    pic(s, lady('idle', 0), 60, y + 4, 1, True); pic(s, tn('rest', 1), 190, y + 8, 3, True); pic(s, foe(nightmayor_(), 'idle', 0), 346, y, 2); return pic(s, emil_('stand', 0), 462, y + 6, 3, True)
 
 
 def nightmayor_(): import nightmayor; return nightmayor
