@@ -219,7 +219,7 @@ var (
 		{Key: "title_unusual_ring", Lines: []string{"Riva: That's an unusual ring. Where did you find it?"}},
 		{Key: "title_one_candle_out", Stands: 3 * time.Second},
 		{Key: "title_screw_from_a_handle", Lines: []string{
-			"Riva: That isn't a ring. It's the screw from a handle.",
+			"Riva: Look at her ring. It's the screw from a handle.",
 			"Speck: Then she knows what happened to our sun.",
 			"Tau: And she's been selling candles ever since.",
 		}},

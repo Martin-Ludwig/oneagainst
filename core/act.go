@@ -34,7 +34,7 @@ type Act struct {
 	Evenings []lineOfDay
 	Mornings []lineOfDay
 	Gossip   []Hearsay // in the first town
-	Last     addition  // the picture after the end
+	Last     addition  // the picture after the end, not every act needs one
 
 	Smalls    []Small    // who can travel along in the pocket from then on
 	Souvenirs []Souvenir // what hangs in the galley from then on

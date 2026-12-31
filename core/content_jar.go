@@ -168,7 +168,7 @@ var jarVisits = []Scene{
 		{Key: "jar_me_first", Lines: []string{"Rush Hour: Me first! And me first! And me first!"}},
 		{Key: "jar_one_after_the_other", Button: "Hold the door", Lines: []string{
 			"Tau: One after the other, please.",
-			"Rush Hour: There isn't any after. It's all at once.",
+			"Rush Hour: After? We're all in a hurry at the same time.",
 			"Riva: Same as always, Tau. You start, and I finish.",
 		}},
 	}},

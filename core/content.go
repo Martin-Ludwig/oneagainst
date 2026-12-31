@@ -2015,7 +2015,7 @@ var evenings = append([]lineOfDay{
 	}},
 	{Key: "act3_screwdriver", World: "low", Lines: []string{
 		"Tau: You promised not to fix anything for one evening.",
-		"Riva: I'm not fixing anything, I'm only holding a screwdriver.",
+		"Riva: This screwdriver just happened to be in my hand.",
 	}, Button: textGoodNight, Other: "Take it away", Reply: []string{
 		"Riva: Fine, take it.",
 		"Riva: There's another one in my arm.",

@@ -113,7 +113,7 @@ var Raids = []Raid{{
 			"Old Bolster: I've slept on a stone for a hundred years, and I never cried once.",
 			"Old Bolster: Then I bought a pillow from your trader. Now I'm in tears all night, every night.",
 			"Tau: Maybe you're sad about something?",
-			"Old Bolster: I'm not sad, I'm tired. I want my money back.",
+			"Old Bolster: I'm tired, that's all. I want my money back.",
 			"Trader: There are no refunds. It says so on the sign.",
 			"Old Bolster: Then I'll take the shop.",
 		},

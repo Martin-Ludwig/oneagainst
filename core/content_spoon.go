@@ -402,7 +402,7 @@ var spoonAct = Act{
 		{Set: setByID("match"), Stone: "Vesuvianite", Talk: "Named after a volcano. It's still asleep.", Text: "%d damage", Effect: Effect{Do: doDamage, Amount: 3}},
 	},
 	Tins: map[string]string{
-		"sootport": "Speck: That's not somebody's lunch. That's a house, with a sofa in it.",
+		"sootport": "Speck: Who packs a house for lunch? It's even got a sofa in it.",
 		"match":    "Ember: I'd love to read the note, but I'd set it on fire.",
 	},
 	Rare:   []string{"sootport_pepper", "match_box"},

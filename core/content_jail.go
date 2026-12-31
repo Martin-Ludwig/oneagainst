@@ -78,7 +78,7 @@ var jailAreas = []Area{
 		Forks:    Forks{Before: []int{3, 6, 9}, Names: [2]string{"Narrow Hall", "Wide Hall"}, Line: "Master Key: I'd take the narrow one. The wide one is guarded."},
 		Supplies: 9, Stages: 10, Gold: 59, Guests: []EnemyKind{cellKnob, cellPickpocket, cellLadder}, Words: []string{
 			"Tau: Good morning. We've come to let you out.",
-			"Tumbler: Let me out? I'm not locked in. I'm testing, and I'll be finished any minute now.",
+			"Tumbler: Let me out? I'm busy testing this lock, and I'll be finished any minute now.",
 			"Riva: You've been testing for six years.",
 			"Tumbler: That's how good it is.",
 			"Baron Magpie: We need you for a cabinet. You built the lock yourself.",

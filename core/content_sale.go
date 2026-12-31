@@ -34,7 +34,7 @@ const (
 	textSuitsMeBetter  = "Grandmother Magpie: That suits me better than you."
 	textNotElevenCoins = "Helmet Maker: I'm not eleven coins!"
 	textWhoSentThis    = "Grandmother Magpie: Who sent this? What is it for?"
-	textItsForYou      = "Fenna: It isn't for anything. It's for you."
+	textItsForYou      = "Fenna: It's a present. You can just keep it."
 )
 
 // The skills of the bosses are plain, their rules make the difference.

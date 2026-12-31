@@ -374,7 +374,7 @@ var (
 			"Ship: There is another ship beside us, and she has parked very politely.",
 			"Agreeable: You look well, sister. A little square.",
 			"Ship: I do not have a sister.",
-			"Ship: And it is not square. It is roomy.",
+			"Ship: And the word is roomy.",
 		}},
 		{Key: "even_leans", Lines: []string{"Agreeable: You are right.", "Emil: She agreed very fast, if I may say so."}},
 		{Key: "even_inside", Lines: []string{
@@ -395,7 +395,7 @@ var (
 		{Key: "even_both_smile", Lines: []string{"Riva: It names one neighbour. \"The garden is yours alone.\" But she gave it to two."}},
 		{Key: "even_at_the_gate", Lines: []string{
 			"Riva: The two of them haven't said a word to each other since she left.",
-			"Tau: That's not quiet, that's just nobody talking.",
+			"Tau: I think I'd have liked the shouting better.",
 		}, Button: "Open the gate"},
 		{Key: "even_my_foot", Lines: []string{"Turnip: That was my foot."}},
 		{Key: "even_hush", Lines: []string{

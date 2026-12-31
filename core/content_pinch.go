@@ -248,7 +248,7 @@ var (
 		}},
 		{Key: "act60_seasoned", World: "sevencourses", Lines: []string{
 			"Riva: You're still white behind the ears.",
-			"Tau: I'm not dirty. I'm seasoned.",
+			"Tau: Then I'm already seasoned for tomorrow.",
 		}, When: since("lowwater"), Soon: true},
 		{Key: "act60_bowed_before_breakfast", World: "sevencourses", Lines: []string{
 			"Tau: Would you clap if I bowed before breakfast?",
