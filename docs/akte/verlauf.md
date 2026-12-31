@@ -81,6 +81,7 @@ Nur das Bauen, ohne Planung, Texte und Zeichnungen. Dollar nach der Preisliste d
 | 58 | Opus: Kernregel Teller (227k Token, 19 min), Abnahme (214k, 18 min). Sonnet: Regeln (95k, 5 min), Bilder (121k, 12 min), Anzeige (130k, 6 min) | rund 90 min neben anderem | nicht gerechnet | Neue Kleider einer Saga brauchen `Outfits`, sonst trägt sie niemand. Bilder vom Wegrand und der nächste Kartenschritt werden leicht vergessen: `onMap` und `steps` nur ergänzen |
 | 59 | Sonnet: Regeln (70k Token, 3 min), Bilder (97k, 7 min), Anzeige (66k, 4 min). Opus: Balance, Abnahme (154k, 19 min) | rund 45 min neben anderem | nicht gerechnet | Zwei Gebiete mit demselben Namen teilen sich eine Kulisse, jetzt verbietet es ein Test. Das erste Bild eines frischen Browsers zeigte nur den Ladewald, `act.py shots` wartet jetzt auf die Bilder |
 | 60 | Sonnet: Regeln (79k Token, 4 min), Bilder und Anzeige zusammen (135k, 19 min neben anderem). Opus: Balance, Abnahme (144k, 33 min neben anderem) | rund 60 min neben anderem | nicht gerechnet | `onlyRoad` nannte den leichten Weg statt des schweren, jetzt prüft es ein Test. Sagt der Auftrag „jeder Treffer“, gehört der Grundangriff dazu |
+| 61 | Sonnet: Regeln (100k Token, 5 min), Bilder und Anzeige zusammen (103k, 21 min neben anderem). Opus: Balance, Abnahme (128k, 7 min) | rund 45 min neben anderem | nicht gerechnet | Bilder und Anzeige kann ein Agent zusammen machen, das spart einen Einstieg. Eine Regel, die nur die Uhr betrifft, muss die Uhr beim Namen nennen |
 
 ## Welches Modell für was
 

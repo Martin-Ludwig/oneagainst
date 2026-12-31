@@ -23,7 +23,7 @@ const (
 	textCouldNotPutItBetter = "Aunt Winter: I could not have put it better."
 )
 
-var guideCalm = guideText{"calm", "The calm spot", "The golden part of your bar is much wider here. Pressing far too early slows your next skill down."}
+var guideCalm = guideText{"calm", "The calm spot", "The golden part of your bar is much wider here. Pressing the clock far too early slows your next skill down."}
 
 // The skills of the bosses are plain, their rules make the difference.
 var brainfreezeSkills = []*Skill{
@@ -53,7 +53,7 @@ var lemonAreas = []Area{
 			"Brain Freeze: So we'll practise. Hit me when you're ready, and not before.",
 		}, Challenges: []Challenge{
 			{bossKey, beatNamed("Brain Freeze")},
-			{"calm", counted(patienceKey, 15, "Win 15 fights without pressing too early")},
+			{"calm", counted(patienceKey, 15, "Win 15 fights without pressing the clock too early")},
 			{"drifted", onlyRoad("Always take the slippery right")},
 			{"perfects", perfectsInARow(5)},
 			{"noheal", hard(winWithHeals(3))},
