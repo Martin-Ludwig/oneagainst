@@ -27,6 +27,9 @@ type lineOfDay struct {
 	When    func(p *Profile) bool // nil if it always fits
 	Picture string                // empty for the usual one of the world
 	Averse  bool                  // for the time of the quarrel, when no other one fits
+	Button  string                // what ends the evening if there is something else to do, see Slide.Button
+	Other   string                // that something, and only once
+	Reply   []string              // what is said about it
 	Soon    bool                  // it does not wait until the day is over, the first trip there is enough
 }
 
@@ -79,7 +82,7 @@ func (p *Profile) evening() Slide {
 			picture = p.byTheStove()
 		}
 	}
-	return p.atTheSmallDoor(Slide{Key: picture, Lines: e.Lines})
+	return p.atTheSmallDoor(Slide{Key: picture, Lines: e.Lines, Button: e.Button, Other: e.Other, Reply: e.Reply})
 }
 
 // lineOf picks the first line that fits and that nobody has heard, those of the world

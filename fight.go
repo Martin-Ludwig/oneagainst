@@ -695,7 +695,7 @@ func water(low bool) (sign string, c rl.Color) {
 }
 
 // tide is the clock of the tides between the fighters. It empties until the tide turns,
-// and in the last second it shows in turns what comes next.
+// and in the last second it shows in turns what comes next. Above it stands what it does.
 func (h *hud) tide(f *core.Fighter) {
 	const x, y, r = 320, 236, 21
 	t := f.Tide
@@ -714,14 +714,12 @@ func (h *hud) tide(f *core.Fighter) {
 	_, now := water(t.Low)
 	rl.DrawRing(at, r*z, (r+4)*z, -90, -90+360*t.Share(), 40, now)
 	h.mark(sign, x, y+marks[sign].h, 2, solid, c)
-	const named = 900 * time.Millisecond
-	if t.Age < named {
-		name := core.TextHighTide
-		if t.Low {
-			name = core.TextLowTide
-		}
-		h.text(name, x, y-50, 2, 0.5, with(now, 4*(1-float32(t.Age)/float32(named))))
-	}
+	// What the tide does stands there all the time, since nobody can guess it from the name.
+	name, does := t.Says()
+	wide := max(textWidth(name, 2), textWidth(does, 2)) + 12
+	box(x-wide/2, y-79, wide, 46, with(ink, 0.45))
+	h.text(name, x, y-76, 2, 0.5, now)
+	h.text(does, x, y-54, 2, 0.5, ivory)
 }
 
 // turn marks in the ring where the tide will change before a big move lands, and that
