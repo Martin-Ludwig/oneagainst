@@ -6,15 +6,15 @@ import rl "github.com/gen2brain/raylib-go/raylib"
 
 // The places in the sheet of the lunch tin.
 var (
-	tinBase        = rl.Rectangle{X: 301, Y: 6731, Width: 300, Height: 126}
-	tinInner       = rl.Rectangle{X: 0, Y: 6858, Width: 300, Height: 14}
-	tinStrap       = rl.Rectangle{X: 301, Y: 6858, Width: 44, Height: 126}
-	rivetIron      = rl.Rectangle{X: 346, Y: 6858, Width: 68, Height: 68}
-	rivetBrass     = rl.Rectangle{X: 415, Y: 6858, Width: 68, Height: 68}
-	rivetBack      = rl.Rectangle{X: 484, Y: 6858, Width: 68, Height: 68}
-	rivetBrassBack = rl.Rectangle{X: 0, Y: 6985, Width: 68, Height: 68}
-	tinSandwich    = rl.Rectangle{X: 69, Y: 6985, Width: 42, Height: 36}
-	scrapCube      = rl.Rectangle{X: 112, Y: 6985, Width: 24, Height: 24}
+	tinBase        = rl.Rectangle{X: 301, Y: 6858, Width: 300, Height: 126}
+	tinInner       = rl.Rectangle{X: 0, Y: 6985, Width: 300, Height: 14}
+	tinStrap       = rl.Rectangle{X: 301, Y: 6985, Width: 44, Height: 126}
+	rivetIron      = rl.Rectangle{X: 346, Y: 6985, Width: 68, Height: 68}
+	rivetBrass     = rl.Rectangle{X: 415, Y: 6985, Width: 68, Height: 68}
+	rivetBack      = rl.Rectangle{X: 484, Y: 6985, Width: 68, Height: 68}
+	rivetBrassBack = rl.Rectangle{X: 0, Y: 7112, Width: 68, Height: 68}
+	tinSandwich    = rl.Rectangle{X: 69, Y: 7112, Width: 42, Height: 36}
+	scrapCube      = rl.Rectangle{X: 112, Y: 7112, Width: 24, Height: 24}
 )
 
 // tinLids are the lids by the set of their area. The one without a name fits everywhere.
@@ -126,17 +126,19 @@ var tinLids = map[string]rl.Rectangle{
 	"firstrow":      {X: 0, Y: 6604, Width: 300, Height: 126},
 	"lastminute":    {X: 301, Y: 6604, Width: 300, Height: 126},
 	"timepile":      {X: 0, Y: 6731, Width: 300, Height: 126},
+	"tasteless":     {X: 301, Y: 6731, Width: 300, Height: 126},
+	"larder":        {X: 0, Y: 6858, Width: 300, Height: 126},
 }
 
 // scrapParts are the splinters of a rivet.
 var scrapParts = [...]rl.Rectangle{
-	{X: 137, Y: 6985, Width: 13, Height: 11},
-	{X: 151, Y: 6985, Width: 13, Height: 11},
-	{X: 165, Y: 6985, Width: 13, Height: 11},
-	{X: 179, Y: 6985, Width: 13, Height: 11},
-	{X: 193, Y: 6985, Width: 13, Height: 11},
-	{X: 207, Y: 6985, Width: 13, Height: 11},
-	{X: 221, Y: 6985, Width: 13, Height: 11},
+	{X: 137, Y: 7112, Width: 13, Height: 11},
+	{X: 151, Y: 7112, Width: 13, Height: 11},
+	{X: 165, Y: 7112, Width: 13, Height: 11},
+	{X: 179, Y: 7112, Width: 13, Height: 11},
+	{X: 193, Y: 7112, Width: 13, Height: 11},
+	{X: 207, Y: 7112, Width: 13, Height: 11},
+	{X: 221, Y: 7112, Width: 13, Height: 11},
 }
 
 // The notches for the parts in the front of the tin.

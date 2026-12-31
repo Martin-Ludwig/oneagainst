@@ -43,6 +43,7 @@ func (g *Game) startBehind(a Area) {
 	r.Hero.MaxHP += (r.Level - 1) * heroHPPerLevel
 	r.Hero.HP = r.Hero.MaxHP
 	r.Hero.Power += (r.Level - 1) * heroPowerPerLevel
+	r.eat()
 	r.open()
 }
 

@@ -26,6 +26,7 @@ type Menu struct {
 	Kind    MenuKind
 	Heading string
 	Behind  int      // the button of the back door on a briefing, 0 if there is none
+	Plate   int      // the same for the dish of the day
 	Signs   []string // of the first buttons in town
 	Area    Area     // of the briefing
 	World   *World   // of the trophies
@@ -152,18 +153,35 @@ func (g *Game) showBriefing(a Area) {
 			g.hire(a, func() { again(KeyY) })
 		}})
 	}
+	helper, beside := HelperArea, Rect{464, 290, 160, 82}
+	if g.Profile.mayEat(a) { // the plate stands above the way in
+		if beside.W = 72; !WorldOf(a).Helped { // whoever helps needs all the room
+			helper.W = 356
+		}
+		m.Plate = len(m.Buttons)
+		m.Buttons = append(m.Buttons, Button{Label: textDish, Area: Rect{544, 290, 80, 82}, Do: func() {
+			g.showDishes(func() {
+				g.showBriefing(a)
+				if m := g.Screen.(*Menu); g.Profile.Meal() == nil {
+					m.Selected = m.Plate
+				} else if !m.Buttons[0].Disabled {
+					m.Selected = 0
+				}
+			})
+		}})
+	}
 	if w := WorldOf(a); w.Helped && !a.Rescue {
 		h, all := g.Profile.HelperFor(a), g.Profile.Helpers()
-		m.Buttons = append(m.Buttons, Button{Label: h.Name, Area: HelperArea, Key: KeyR, Disabled: len(all) < 2, Why: textOnlyHelper, Do: func() {
+		m.Buttons = append(m.Buttons, Button{Label: h.Name, Area: helper, Key: KeyR, Disabled: len(all) < 2, Why: textOnlyHelper, Do: func() {
 			g.Profile.Chosen[a.ID] = all[(slices.Index(all, h)+1)%len(all)].Key
 			g.save()
 			again(KeyR)
 		}})
 	}
 	if g.Profile.BackDoor(a) {
-		door := Button{Label: textBackDoor, Area: HelperArea, Key: KeyR, Disabled: short, Why: why, Do: func() { g.startBehind(a) }}
+		door := Button{Label: textBackDoor, Area: helper, Key: KeyR, Disabled: short, Why: why, Do: func() { g.startBehind(a) }}
 		if WorldOf(a).Helped { // the helper stands there
-			door.Area, door.Key = Rect{464, 290, 160, 82}, NoKey
+			door.Area, door.Key = beside, NoKey
 		}
 		m.Behind = len(m.Buttons)
 		m.Buttons = append(m.Buttons, door)

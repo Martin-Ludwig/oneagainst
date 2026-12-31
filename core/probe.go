@@ -259,6 +259,9 @@ func (g *Game) Shoot(name string) {
 			g.showPockets(func() {})
 		}
 		return
+	case "dish": // the plate, the list, the first words, the plate with a dish, and the end of a run
+		g.shootDish(number(0))
+		return
 	case "upgrade":
 		g.shootUpgrade(number(0))
 		return
