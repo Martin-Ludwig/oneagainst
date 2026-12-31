@@ -232,8 +232,10 @@ const (
 	textDry         = "An empty stamp makes no rule."
 	textGone        = "There is a clean square where your friend sat."
 	TextObjection   = "Objection"
-	TextHighTide    = "High tide"
-	TextLowTide     = "Low tide"
+	textHighTide    = "High tide"
+	textLowTide     = "Low tide"
+	textTideFast    = "Speed +%d%%"
+	textTideHeavy   = "Big moves +%d%%"
 	TextAsleep      = "Hit for %d to wake him"
 
 	HeroName    = "Tau"

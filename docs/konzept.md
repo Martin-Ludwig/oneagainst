@@ -182,7 +182,7 @@ Dazu gehören Bilder: die Karte (ein Maler wie `art/map_dusk.py`, angemeldet in 
 - Gemessen: 33 s langsam, 24 s durchschnittlich, 20 s gut, alle gewinnen 60 von 60.
 - Danach steht der ganze Name auf dem Schiff (`Profile.Named`).
 
-**Gezeiten (Achtung, ab hier verrät es die dritte Welt):** `World.Tides` schaltet eine Uhr ein (`core/tide.go`), die Flut und Ebbe abwechselt, für beide Kämpfer gleich. Bei Flut laden alle Balken schneller, bei Ebbe treffen große Züge härter (`tideHeavy`). Es zählt der Moment, in dem der Zug landet: Eine Marke im Ring zeigt, wann es umschlägt. Die Uhr läuft nur im Kampf und über die Gegner hinweg weiter. Jeder Boss geht anders damit um (`waits`, `drifts` und die Drachen des Captains, in `core/library.go`).
+**Gezeiten (Achtung, ab hier verrät es die dritte Welt):** `World.Tides` schaltet eine Uhr ein (`core/tide.go`), die Flut und Ebbe abwechselt, für beide Kämpfer gleich. Bei Flut laden alle Balken schneller, bei Ebbe treffen große Züge härter (`tideHeavy`). Es zählt der Moment, in dem der Zug landet: Eine Marke im Ring zeigt, wann es umschlägt. Über der Uhr steht die ganze Zeit, welche Gezeit ist und was sie tut (`Tide.Says`), denn der Name allein verrät es nicht. Die Uhr läuft nur im Kampf und über die Gegner hinweg weiter. Jeder Boss geht anders damit um (`waits`, `drifts` und die Drachen des Captains, in `core/library.go`).
 
 **Loadouts:** Ab dem Sieg über den zweiten Boss der dritten Welt (`hooksAfter`) hält „Loadouts“ unter Equipment sechsmal alle fünf Skills fest (`core/preset.go`, `rack.go`): speichern, laden, umbenennen, löschen. Namen werden aus Skills und Effekten gewählt, weil das RG 35 keine Tastatur hat. Gespeichert wird der Schlüssel des Namens.
 
