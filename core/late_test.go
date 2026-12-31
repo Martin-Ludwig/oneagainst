@@ -32,7 +32,7 @@ func TestNoSceneIsLostWhenTheGameIsClosed(t *testing.T) {
 			t.Errorf("%s: %T instead of the end", w.Name, g.Screen)
 			continue
 		}
-		for range 60 {
+		for range 80 { // the longest end has about 60 lines
 			if _, ok := g.Screen.(*Story); ok {
 				wait(g, time.Second)
 				g.Update(Input{Confirm: true}, 0)

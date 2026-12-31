@@ -163,6 +163,16 @@ def lifebelt():
     c.tube([(0, 11, 1), (0, 13.4, 1)], [.5], 'straw'); return c
 
 
+def lists():
+    """What he has promised and what she has repaired, on two sheets that will never be long enough. They hang above the cups."""
+    a = np.zeros((9, 21, 4), np.uint8)
+    for x0, col, pin, words in ((0, 'fcf0d4', 'd04c4c', (6, 4, 7)), (12, 'd8e8ec', '34a49c', (4, 6, 5))):
+        a[1:, x0:x0 + 9, :3] = (hx(col) * 255).astype(np.uint8); a[1:, x0:x0 + 9, 3] = 255; a[8, x0:x0 + 9, :3] = (hx(col) * 180).astype(np.uint8)
+        for y, w in zip((3, 5, 7), words): a[y, x0 + 1:x0 + 1 + w, :3] = (hx('6c5878') * 255).astype(np.uint8)
+        a[0:2, x0 + 4, :3] = (hx(pin) * 255).astype(np.uint8); a[0:2, x0 + 4, 3] = 255
+    return a
+
+
 def number():
     """The slip of paper from the queue."""
     a = np.zeros((9, 13, 4), np.uint8); a[1:, :, :3] = (hx('ece0c8') * 255).astype(np.uint8); a[1:, :, 3] = 255; a[8, :, :3] = (hx('b0a090') * 255).astype(np.uint8)
@@ -190,7 +200,7 @@ def medal():
     return a
 
 
-THINGS = (lifebelt, number, recipe, medal, *acts.merged('SOUVENIRS').values())                                                              # in the order of the sheet, see galley.go
+THINGS = (lists, lifebelt, number, recipe, medal, *acts.merged('SOUVENIRS').values())                                                              # in the order of the sheet, see galley.go
 CELL = 24
 
 

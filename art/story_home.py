@@ -126,6 +126,17 @@ def promise():
     seat(s, tau('sit', draw=hero.draw_salt), 104, False); seat(s, her('sit'), 540, True); board(s, things); steam(s, (322, 178), (238, 214), (406, 214)); s.glow(322, 210, 420, 260, 'ffc080', .2); dark(s, 344, 392, .1); return s
 
 
+def lists():
+    """The wall of the galley from close by: what he has said yes to, and what she has repaired without being asked."""
+    s = Stage(); yy, xx = grid(); wall(s, xx, yy); s.a *= np.array([.80, .76, .86], np.float32); s.a = s.a.astype(np.float32); s.glow(320, 160, 620, 420, 'ffc080', .32); s.a = s.a.astype(np.float32)
+    for x0, paper, pin, title, rows in ((72, 'fcf0d4', 'd04c4c', 'Tau said yes', ('forty blankets', 'a choir, on Sunday', 'carrying a ladder', 'carrying it back')), (340, 'd8e8ec', '34a49c', 'Riva fixed', ('the tap', 'the stairs', 'one left sock', 'the tap again'))):
+        x1 = x0 + 228; s.a[52:304, x0 + 8:x1 + 8] *= .5; s.a[44:296, x0:x1] = hx(paper); s.a[288:296, x0:x1] = hx(paper) * .8; s.a[44:296, x1 - 4:x1] = hx(paper) * .88
+        s.a[36:52, x0 + 106:x0 + 122] = hx(pin); s.a[36:40, x0 + 106:x0 + 114] = np.minimum(hx(pin) * 1.5, 1)
+        s.text(title, x0 + 114, 64, '4c2c54', 3, None, True); s.a[98:102, x0 + 20:x1 - 20] = hx('a08898')
+        for i, row in enumerate(rows): s.text(row, x0 + 114, 116 + 42 * i, '6c4c74', 2, None, True)
+    dark(s, 344, 392, .1); return s
+
+
 def homely():
     """Somebody has cooked. On the hook hang two ladles."""
     s = kitchen(place('meadow', **NIGHT).a, .42, hers=False)
@@ -208,4 +219,4 @@ def basket(hers=False):
 def basket_two(): return basket(True)                                                    # once there are curtains
 
 
-ALL = ('fist', 'nudge', 'whom', 'room', 'quarrel', 'promise', 'homely', 'blanket', 'doze', 'together', 'curtains', 'court', 'pancakes', 'supper', 'beam', 'swimmer', 'basket', 'basket_two')
+ALL = ('fist', 'nudge', 'whom', 'room', 'quarrel', 'promise', 'lists', 'homely', 'blanket', 'doze', 'together', 'curtains', 'court', 'pancakes', 'supper', 'beam', 'swimmer', 'basket', 'basket_two')

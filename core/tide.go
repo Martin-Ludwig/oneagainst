@@ -1,6 +1,9 @@
 package core
 
-import "time"
+import (
+	"fmt"
+	"time"
+)
 
 // Tide is high and low water without any water, on a world where the sea is gone and its
 // tides have stayed. At high tide everything is light and all bars load faster, at low
@@ -33,6 +36,14 @@ func (t *Tide) Share() float32 { return float32(t.Left) / float32(tideLasts) }
 
 // Turns reports whether the tide is about to change, which is seen in advance.
 func (t *Tide) Turns() bool { return t.Left < tideWarns }
+
+// Says is the name of the tide and what it does, for the fight.
+func (t *Tide) Says() (name, does string) {
+	if t.Low {
+		return textLowTide, fmt.Sprintf(textTideHeavy, tideHeavy)
+	}
+	return textHighTide, fmt.Sprintf(textTideFast, tideFast)
+}
 
 // low reports whether big moves are heavy now.
 func (f *Fighter) low() bool { return f.Tide != nil && f.Tide.Low }

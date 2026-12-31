@@ -107,7 +107,7 @@ func (r *Run) drill() bool {
 
 // Drills reports whether the fight stands still until the player parries.
 func (r *Run) Drills() bool {
-	return r.Twist.Text == textParryNow && r.Twist.Shown() && r.Hero.MayParry(&r.Enemy.Fighter)
+	return r.fights() && !r.Between() && r.Twist.Text == textParryNow && r.Twist.Shown() && r.Hero.MayParry(&r.Enemy.Fighter)
 }
 
 // teachParry says again how to parry in a trip after a lost one.
