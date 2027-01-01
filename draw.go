@@ -272,8 +272,13 @@ func (h *hud) title(l core.ButtonList, name string, y float32) {
 	}
 	h.text(name, 84, y, z, 0, ivory)
 	for _, b := range l.Buttons {
-		if b.Key == core.KeyR {
-			h.mark("onward", 84+textWidth(name, z)+20, y+26, 2, solid, amber)
+		if b.Key != core.KeyR {
+			continue
+		}
+		if x := 84 + textWidth(name, z) + 20; h.keys { // instead of a sign that lies over the name
+			h.key(keyNames[b.Key], x+6, y+16)
+		} else {
+			h.mark("onward", x, y+26, 2, solid, amber)
 		}
 	}
 }

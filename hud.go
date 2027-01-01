@@ -360,7 +360,8 @@ func (h *hud) keySigns(l core.ButtonList) {
 		if i == l.Selected && b.Area != core.Corner {
 			name = "A"
 		}
-		if name != "" && !b.Disabled {
+		titled := b.Key == core.KeyR && b.Area.X < 84 && b.Area.Y == 0 // see title
+		if name != "" && !b.Disabled && !titled && b.Area.W > 0 {
 			h.key(name, float32(b.Area.X+b.Area.W)-keyInset, float32(b.Area.Y)+20)
 		}
 	}
