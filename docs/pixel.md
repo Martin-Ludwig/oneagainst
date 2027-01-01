@@ -24,10 +24,10 @@ gehen, bis es neu gemalt wird. Neue Bilder entstehen gleich in 1er-Korn.
 
 ## Prüfung
 
-`python3 art/grain.py` misst jedes Bild: wie stark das Spiel es vergrößert, mal der Größe der Pixel im Bild selbst.
+`python3 art/pixels.py` misst jedes Bild: wie stark das Spiel es vergrößert, mal der Größe der Pixel im Bild selbst.
 Dazu zählt es Zeichen, die der Code größer zieht. Es läuft in `tools/act.py check` und damit vor jeder
-Veröffentlichung. Was vor der Regel da war, steht in `art/grain.txt`. Die Liste darf nur kürzer werden: Wer
-etwas verfeinert, schreibt sie mit `python3 art/grain.py list` neu. Ein neues Bild, das gröber ist, fällt durch.
+Veröffentlichung. Was vor der Regel da war, steht in `art/pixels.txt`. Die Liste darf nur kürzer werden: Wer
+etwas verfeinert, schreibt sie mit `python3 art/pixels.py list` neu. Ein neues Bild, das gröber ist, fällt durch.
 Nur neue Kampffiguren und Dinge im Kampf haben noch das Korn der alten neben ihnen (2), bis alle zusammen wechseln,
 sonst wäre ein Kampf in sich uneinheitlich.
 

@@ -1,5 +1,5 @@
 # Pictures from before the pixel rule (docs/pixel.md) and the size of their pixels on the screen, and how many signs a file of code enlarges.
-# Only art/grain.py list writes this. It may only get shorter.
+# Only art/pixels.py list writes this. It may only get shorter.
 abacus 2
 abacus_big 2
 actually 2

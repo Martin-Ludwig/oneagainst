@@ -138,13 +138,10 @@ class Rig:
 
     def face(s, e1, e2, tone, brow, lash=False):
         """Two eyes with white in them, looking to the front, and a brow over each."""
-        c, look = s.c, s.p['eyes']
+        look = s.p['eyes']
         for e, w in ((e1, 4), (e2, 2)):
-            if look == 'shut': c.dot(e, w, 1, INK, dy=1); continue
-            tall = 3 if look == 'fierce' else 5
-            c.dot(e, w, tall, WHITE); c.dot(e, 2, tall, tone, dx=1 if w == 4 else 0)
-            c.dot(e, w + (look == 'fierce'), 1, brow, dy=-3 if look == 'fierce' else -4)
-            if lash: c.dot(e, w + 1, 1, INK, dy=-2 if look == 'fierce' else -3, dx=-1)
+            tall = 3 if look == 'fierce' else 5 if look != 'shut' else 1
+            s.c.eye(e, w, tall, tone, brow, lift=2, lash=lash, shut=look == 'shut')
 
     def lock(s, h, pts, radii, mat='hair', new=True): s.c.tube([h(v) for v in pts], radii, mat, new=new)
 
