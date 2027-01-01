@@ -86,7 +86,7 @@ func (h *hud) entrySign(p *core.Profile, e *core.Entry, x, y float32) {
 	case e.Foe != nil:
 		h.portrait(e, x, y+44, 60, 88)
 	case e.Area != nil && e.Known:
-		h.fightSign(x, y, 18, p.Spot(spotOf(e.Area)) == core.SpotFound)
+		h.fightSign(x, y, "_guide", p.Spot(spotOf(e.Area)) == core.SpotFound)
 	case !e.Known:
 		h.mark("lock", x, y+18, 2, solid, locked)
 	case e.Skill != nil:

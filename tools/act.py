@@ -106,6 +106,7 @@ def check(how=''):
         ('format', 'test -z "$(gofmt -l . )" || (gofmt -l .; false)'),
         ('design', f'python3 docs/skills/validate.py && cp core/skills.json {LOGS}/skills.json && python3 art/skilldata.py docs/skills/skills.json && cmp core/skills.json {LOGS}/skills.json'),
         ('looks', 'python3 art/looks.py'),
+        ('pixels', 'python3 art/grain.py'),
         ('vet core', 'go vet ./core'),
         ('vet web', 'GOOS=js GOARCH=wasm go vet .'),
     ])

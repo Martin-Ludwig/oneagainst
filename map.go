@@ -28,12 +28,18 @@ func (h *hud) daytime(d core.Day, x, y float32) {
 
 // worldMap shows a world with its road, its spots and the hero on the way.
 func (h *hud) worldMap(g *core.Game, m *core.Map, view *scene) {
+	h.fine = true
+	defer func() { h.fine = false }()
 	view.now += time.Duration(rl.GetFrameTime() * float32(time.Second))
 	p, now := &g.Profile, float32(view.now.Seconds())
-	x, y, walks, left := m.Hero()
-	t, painted := h.still(mapOf(m.World, p))
+	picture := mapOf(m.World, p)
+	t, painted := h.still(picture)
+	h.survey(picture)
+	hush := rl.Color{R: 198, G: 194, B: 212, A: 255} // signs and hero come first
+	if slices.Contains(tiltedMaps, picture) {        // it has shadows of its own and needs the light
+		hush = rl.Color{R: 228, G: 224, B: 234, A: 255}
+	}
 	if painted {
-		hush := rl.Color{R: 198, G: 194, B: 212, A: 255} // signs and hero come first
 		rl.DrawTexturePro(t, rl.Rectangle{Width: screenWidth, Height: mapHeight}, rl.Rectangle{Width: screenWidth, Height: mapHeight}, rl.Vector2{}, 0, hush)
 		h.openRoad(t, m, rl.Color{R: 236, G: 230, B: 236, A: 255})
 		h.mapLife(t, m.World, p, now)
@@ -44,13 +50,25 @@ func (h *hud) worldMap(g *core.Game, m *core.Map, view *scene) {
 		}
 	} else {
 		plainMap(m.Road)
+		x, y, _, left := m.Hero()
 		f := view.hero.fig
 		drawHero(f.base, loop(f.anim("idle"), view.now, 130*time.Millisecond), x, y+6, left)
 	}
 	focus := m.Spot().At
 	h.shine(float32(focus.X), float32(focus.Y), 150, 120, with(amber, 0.45))
-	for i := range m.Spots {
-		h.spot(p, m, i)
+	for i, s := range m.Spots { // they lie by the road, all other signs hang above the heroes
+		if s.Stop != nil {
+			h.spot(p, m, i)
+		}
+	}
+	_, _, walks, _ := m.Hero()
+	if painted && walks {
+		h.travellers(t, m, view, p.Together(), hush)
+	}
+	for i, s := range m.Spots {
+		if s.Stop == nil {
+			h.spot(p, m, i)
+		}
 	}
 	for _, s := range m.Spots {
 		if p.Calls(s) { // somebody blinks with a lamp
@@ -62,24 +80,8 @@ func (h *hud) worldMap(g *core.Game, m *core.Map, view *scene) {
 		rippling(float32(s.Stop.At.X), float32(s.Stop.At.Y), 1)
 	}
 	h.spotName(p, m)
-	if painted {
-		drawAround(view.shadow, x, y+12, 56, 18, 0, rl.White)
-		i := 0
-		if walks && int(now*10)%2 == 0 || !walks && int(now*2)%2 == 0 {
-			i = 1
-		}
-		step, side := mapHero[i], float32(26)
-		if left {
-			side = -side
-		}
-		if p.Together() { // right behind him
-			with := mapPartner[1-i]
-			stampMap(t, with, x-side, y+13-with.Height, left, rl.White)
-		}
-		if walks {
-			y -= 4 * pulse(5)
-		}
-		stampMap(t, step, x, y+13-step.Height, left, rl.White)
+	if painted && !walks { // at a place nothing lies over them
+		h.travellers(t, m, view, p.Together(), hush)
 	}
 
 	rl.DrawRectangleGradientV(0, 0, screenWidth, 72, with(ink, 0.8), with(ink, 0))
@@ -130,6 +132,47 @@ func (h *hud) worldMap(g *core.Game, m *core.Map, view *scene) {
 		l.Selected = len(l.Buttons)
 	}
 	h.selection(l)
+}
+
+// travellers are the heroes on the map. Trees and houses in front of the road hide them
+// while they walk.
+func (h *hud) travellers(t rl.Texture2D, m *core.Map, view *scene, both bool, tint rl.Color) {
+	x, y, walks, left := m.Hero()
+	now := view.now.Seconds()
+	drawAround(view.shadow, x, y+12, 56, 18, 0, rl.White)
+	if h.pair.ID == 0 {
+		if !have("map_pair") {
+			fetch([]string{"map_pair"})
+			return
+		}
+		h.pair = loadTexture("map_pair", rl.FilterPoint)
+	}
+	step, other := int(now*2)%2, int(now*2+1)%2
+	if walks {
+		step, other = 2+int(now*9)%4, 2+int(now*9+2)%4
+	}
+	side, foot := float32(26), int(y)+12
+	if left {
+		side = -side
+	}
+	if both { // right behind him
+		h.mapPair(1, other, x-side, y, left)
+	}
+	h.mapPair(0, step, x, y, left)
+	if !walks {
+		return
+	}
+	h.cover(t, core.Rect{X: int32(x) - 60, Y: int32(y) - 50, W: 120, H: 72}, foot, tint)
+}
+
+// mapPair draws one of the two heroes on a map, see art/walk.py.
+func (h *hud) mapPair(who, step int, x, y float32, left bool) {
+	const wide, high, mid, feet = 76, 70, 48, 65 // of a picture, and where the one in it stands
+	src, at := rl.Rectangle{X: float32(step * wide), Y: float32(who * high), Width: wide, Height: high}, float32(mid)
+	if left {
+		src.Width, at = -wide, wide-mid
+	}
+	rl.DrawTextureRec(h.pair, src, rl.Vector2{X: round(x - at), Y: round(y + 12 - feet)}, rl.White)
 }
 
 // stampMap draws one of the small pictures of the map around x, y.
@@ -194,10 +237,10 @@ var mapLives = map[string]mapLife{
 		},
 	},
 	"green": {
-		smoke: []rl.Vector2{{X: 431, Y: 246}, {X: 455, Y: 234}}, drift: 22,
+		smoke: []rl.Vector2{{X: 435, Y: 242}, {X: 456, Y: 228}}, drift: 22,
 		lights: []mapLight{
-			{428, 152, 110, 0.7, rl.Color{R: 255, G: 70, B: 170, A: 255}},
-			{462, 122, 90, 0.45, rl.Color{R: 60, G: 230, B: 220, A: 255}},
+			{428, 160, 90, 0.35, rl.Color{R: 255, G: 70, B: 170, A: 255}},
+			{456, 156, 80, 0.25, rl.Color{R: 60, G: 230, B: 220, A: 255}},
 		},
 	},
 	"depot": { // the lamp of the door, what shines in the aisles and the last drawer
@@ -293,24 +336,26 @@ func (h *hud) spot(p *core.Profile, m *core.Map, i int) {
 	switch state := p.Spot(s); {
 	case s.Stop != nil:
 		if i != m.Focus && state != core.SpotFound { // the hero halts here, a step larger than the others
-			r := 7 + round(pulse(0.6))
-			diamond(x, y, r+4, ink)
-			diamond(x, y, r, ivory)
+			name := "stop"
+			if pulse(0.6) > 0.5 {
+				name = "stop_large"
+			}
+			h.mapSign(name, x, y)
 		}
 		h.find(m.World, p, s, state == core.SpotFound)
 	case state == core.SpotShut:
 		if i == m.Focus { // the hero stays where they are
 			h.corners(core.Rect{X: s.At.X - 34, Y: s.At.Y - 40, W: 68, H: 60})
 		}
-		h.mark("lock", x, y+8, 2, solid, rl.Color{R: 206, G: 202, B: 226, A: 255})
+		h.mapSign("lock", x, y-10)
 	case s.Quiet():
-		pinTip(signX, signY+15)
-		h.quietSign(s, signX, signY, 17)
+		h.mapSign("pin", signX, signY+25)
+		h.quietSign(s, signX, signY, "")
 		if p.Rewards(m.World, s) {
 			h.ready(signX+18, signY-14)
 		}
 	default:
-		h.fightSign(signX, signY, 22, state == core.SpotFound)
+		h.fightSign(signX, signY, "", state == core.SpotFound)
 		if p.Rewards(m.World, s) {
 			h.ready(signX-20, signY-16)
 		} else if a := s.Area(); a != nil && p.CrumbWaits(a) {
@@ -334,7 +379,7 @@ func (h *hud) spot(p *core.Profile, m *core.Map, i int) {
 		}
 	}
 	if s == m.Next {
-		pointer(signX, signY-30+round(4*pulse(0.8)))
+		h.arrow(signX, signY-30+round(4*pulse(0.8)))
 	}
 }
 
@@ -359,51 +404,29 @@ func (h *hud) spotName(p *core.Profile, m *core.Map) {
 }
 
 // wanted is a round sign with an exclamation mark: somebody has asked for help there.
-func (h *hud) wanted(x, y float32) {
-	at := rl.Vector2{X: x, Y: y}
-	rl.DrawCircleV(at, 14, ink)
-	rl.DrawCircleV(at, 11, gold)
-	box(x-2, y-7, 4, 8, ink)
-	box(x-2, y+3, 4, 4, ink)
-}
+func (h *hud) wanted(x, y float32) { h.mapSign("wanted", x, y) }
 
-// fightSign is a square with crossed swords around x, y.
-func (h *hud) fightSign(x, y, r float32, beaten bool) {
-	box(x-r-2, y-r-2, 2*r+4, 2*r+4, ink)
-	box(x-r, y-r, 2*r, 2*r, amber)
-	z := float32(2)
-	if r < 20 {
-		z = 1
-	}
-	h.stampMark("swords", x, y, z, ink)
+// fightSign is a square with crossed swords around x, y. The size is "", "_guide" or "_bar".
+func (h *hud) fightSign(x, y float32, size string, beaten bool) {
+	h.mapSign("fight"+size, x, y)
 	if beaten {
-		h.mark("check", x+r-2, y-r+14, 2, solid, gold)
+		h.mapSign("check", x+mapSigns["fight"+size].Width/2-6, y-mapSigns["fight"+size].Height/2+4)
 	}
 }
 
-// quietSign is a round sign around x, y with what the place is.
-func (h *hud) quietSign(s *core.Spot, x, y, r float32) {
-	rl.DrawCircleV(rl.Vector2{X: x, Y: y}, r+4, ink)
-	rl.DrawCircleV(rl.Vector2{X: x, Y: y}, r+2, rl.White)
-	rl.DrawCircleV(rl.Vector2{X: x, Y: y}, r, calm)
+// quietSign is a round sign around x, y with what the place is. The size is "" or "_bar".
+func (h *hud) quietSign(s *core.Spot, x, y float32, size string) {
 	name := "ship"
 	if s.Town() {
 		name = "house"
 	}
-	h.stampMark(name, x, y, 1, rl.White)
+	h.mapSign(name+size, x, y)
 }
 
-// pinTip points from a round sign down to its place.
-func pinTip(x, y float32) {
-	for _, pass := range [...]struct {
-		grow float32
-		c    rl.Color
-	}{{2, ink}, {0, rl.White}} {
-		for k := range 6 {
-			half := float32(12-2*k) + pass.grow
-			box(x-half, y+float32(k)*2, 2*half, 2+pass.grow, pass.c)
-		}
-	}
+// mapSign draws a sign of art/signs.py around x, y.
+func (h *hud) mapSign(name string, x, y float32) {
+	src := mapSigns[name]
+	rl.DrawTextureRec(h.signs, src, rl.Vector2{X: round(x - src.Width/2), Y: round(y - src.Height/2)}, rl.White)
 }
 
 // stampMark draws a mark with its middle at x, y and without an edge.
@@ -459,20 +482,8 @@ func twinkle(x, y float32) {
 	box(x-3, y-3, 6, 6, rl.White)
 }
 
-// pointer is an arrow that shows down to x, y.
-func pointer(x, y float32) {
-	for _, pass := range [...]struct {
-		grow float32
-		c    rl.Color
-	}{{3, ink}, {0, amber}} {
-		g := pass.grow
-		box(x-5-g, y-30-g, 10+2*g, 14+2*g, pass.c)
-		for k := range 7 {
-			half := float32(14 - 2*k)
-			box(x-half-g, y-16+float32(k)*2-g, 2*half+2*g, 2+2*g, pass.c)
-		}
-	}
-}
+// arrow shows down to x, y.
+func (h *hud) arrow(x, y float32) { h.mapSign("pointer", x, y-16) }
 
 // barWide is the room for words in the bar, beside its three buttons.
 const barWide = 280
@@ -492,10 +503,10 @@ func (h *hud) mapBar(p *core.Profile, m *core.Map) {
 	title := float32(18)
 	switch { // the same sign as on the map
 	case s.Quiet():
-		h.quietSign(s, 34, 411, 12)
+		h.quietSign(s, 34, 411, "_bar")
 		title = 58
 	case a != nil:
-		h.fightSign(32, 412, 12, false)
+		h.fightSign(32, 412, "_bar", false)
 		title = 54
 	}
 	h.fitted(p.Title(s), title, 402, 3, barWide+18-title, ivory)
@@ -554,7 +565,7 @@ func (h *hud) mapBar(p *core.Profile, m *core.Map) {
 
 	b := m.Buttons[m.Action()+1]
 	h.plate(b.Area)
-	h.mark("trophy", float32(b.Area.X)+36, float32(b.Area.Y)+66, 3, solid, gold)
+	h.mapSign("menu_trophy", float32(b.Area.X)+36, float32(b.Area.Y)+42)
 
 	if i := slices.IndexFunc(m.Buttons, func(b core.Button) bool { return b.Key == core.KeyX }); i >= 0 {
 		b, name := m.Buttons[i].Area, m.Buttons[i].Label
@@ -566,9 +577,9 @@ func (h *hud) mapBar(p *core.Profile, m *core.Map) {
 		case core.TextLodger:
 			h.teacup(2, mid, float32(b.Y)+34, 1)
 		case core.TextOldCobalt:
-			h.mark("house", mid, float32(b.Y)+52, 2, solid, ivory)
+			h.mapSign("menu_house", mid, float32(b.Y)+34)
 		default:
-			h.stampMark("tunic", mid, float32(b.Y)+44, 3, ivory)
+			h.mapSign("menu_tunic", mid, float32(b.Y)+40)
 			name = ""
 			if p.NewSkills() {
 				h.text(core.TextNew, mid, float32(b.Y)+64, 2, 0.5, gold)

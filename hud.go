@@ -76,6 +76,12 @@ type hud struct {
 	boats                                               [2]rl.Texture2D         // see parts.go
 	galley                                              rl.Texture2D            // the souvenirs in the galley
 	stillOf                                             string                  // its name
+	feet                                                canvas                  // where everything on the map stands, see mapfront.go
+	fine                                                bool                    // signs in the pixels of the map
+	pair                                                rl.Texture2D            // the heroes on a map
+	signs                                               rl.Texture2D            // on a map, see art/signs.py
+	fineSheet                                           rl.Texture2D            // the signs, smoothed
+	feetFor                                             string                  // the map it belongs to
 	portraits                                           map[string]rl.Texture2D // of the foes on a page of the guide
 	moods                                               moodFaces
 	roam                                                map[string]rl.Texture2D // the free map while it is played
@@ -94,7 +100,7 @@ type hud struct {
 }
 
 func newHUD() *hud {
-	return &hud{portraits: map[string]rl.Texture2D{}, sheet: loadTexture("ui", rl.FilterPoint), font: loadTexture("font", rl.FilterBilinear), glow: loadTexture("glow", rl.FilterBilinear), skills: loadTexture("skills", rl.FilterPoint), gear: loadTexture("gear", rl.FilterPoint),
+	return &hud{portraits: map[string]rl.Texture2D{}, sheet: loadTexture("ui", rl.FilterPoint), signs: loadTexture("map_signs", rl.FilterPoint), font: loadTexture("font", rl.FilterBilinear), glow: loadTexture("glow", rl.FilterBilinear), skills: loadTexture("skills", rl.FilterPoint), gear: loadTexture("gear", rl.FilterPoint),
 		vessel: loadTexture("ship", rl.FilterPoint), parts: loadTexture("parts", rl.FilterPoint), tin: loadTexture("tin", rl.FilterPoint)}
 }
 
@@ -111,9 +117,15 @@ func with(c rl.Color, alpha float32) rl.Color {
 
 // stamp draws a part of the sheet, z times as large, with a dark edge.
 func (h *hud) stamp(src rl.Rectangle, x, y, z, edge float32, c rl.Color) {
-	to := rl.Rectangle{X: x, Y: y, Width: src.Width * z, Height: src.Height * z}
-	rim(h.sheet, src, to, edge, c)
-	rl.DrawTexturePro(h.sheet, src, to, rl.Vector2{}, 0, c)
+	to, sheet := rl.Rectangle{X: x, Y: y, Width: src.Width * z, Height: src.Height * z}, h.sheet
+	if h.fine && z > 1 { // as fine as the map below
+		if h.fineSheet.ID == 0 {
+			h.fineSheet = canvasOf(picture("ui")).smoothed().texture(rl.FilterPoint)
+		}
+		sheet, src = h.fineSheet, rl.Rectangle{X: src.X * 2, Y: src.Y * 2, Width: src.Width * 2, Height: src.Height * 2}
+	}
+	rim(sheet, src, to, edge, c)
+	rl.DrawTexturePro(sheet, src, to, rl.Vector2{}, 0, c)
 }
 
 // rim draws the dark edge that lies below a picture in the color c.
@@ -358,7 +370,8 @@ func (h *hud) keySigns(l core.ButtonList) {
 		if i == l.Selected && b.Area != core.Corner {
 			name = "A"
 		}
-		if name != "" && !b.Disabled {
+		titled := b.Key == core.KeyR && b.Area.X < 84 && b.Area.Y == 0 // see title
+		if name != "" && !b.Disabled && !titled && b.Area.W > 0 {
 			h.key(name, float32(b.Area.X+b.Area.W)-keyInset, float32(b.Area.Y)+20)
 		}
 	}

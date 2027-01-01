@@ -1,6 +1,7 @@
 """The two heroes on a map, seen from four sides: small, with the bodies of art/hero.py and art/partner.py.
 
 python3 walk.py     assets/walkers.png: a row for each hero and side (right, down, left, up), four steps in it
+                    assets/map_pair.png: the two on the maps of the worlds, a row for each: two to stand, four to walk
 """
 import numpy as np
 from PIL import Image
@@ -41,3 +42,13 @@ if __name__ == '__main__':
         for k, (yaw, mirror) in enumerate(SIDES):
             for i, p in enumerate(steps(worn)): sheet[(j * 4 + k) * H:(j * 4 + k + 1) * H, i * W:(i + 1) * W] = draw(p, who, yaw, mirror)
     save(sheet, 'walkers')
+    left, top, w, h = 40, 52, 76, 70                            # the part of a picture that they fill, see mapPair in map.go
+    rows = []
+    for who, worn in ((hero, False), (partner, True)):
+        poses = [who.frames()['rest'][i] for i in (0, 2)] + steps(worn); row = []
+        for p in poses:
+            a = who.draw(p | dict(small=.8))[0]; a[..., 3] = np.where(a[..., 3] > 110, 255, 0); m = a[..., 3] > 0
+            edge = (np.roll(m, 1, 0) | np.roll(m, -1, 0) | np.roll(m, 1, 1) | np.roll(m, -1, 1)) & ~m; a[edge] = (*hexc('fffbe8'), 255)
+            row.append(a[top:top + h, left:left + w])
+        rows.append(np.concatenate(row, 1))
+    save(np.concatenate(rows), 'map_pair')

@@ -18,14 +18,14 @@ import (
 // startPictures are needed for the town and as stand-ins for all others.
 // The browser stores them first, from the list in web/start.txt.
 var startPictures = append([]string{
-	"ui", "font", "skills", "gear", "glow", "shadow", "ring", "star", "burst", "slash", "props", "vignette",
+	"ui", "map_signs", "font", "skills", "gear", "glow", "shadow", "ring", "star", "burst", "slash", "props", "vignette",
 	"ship", "parts", "tin", "hero", "hero_light", "partner", "partner_light", "hopper", "hopper_light",
 }, meadow.pictures()...)
 
 // mapPictures are the maps and their towns, the first that are needed after
 // the start.
 func mapPictures() []string {
-	names := []string{"chart", "moods", galleyTown, boxTown}
+	names := []string{"chart", "moods", "map_pair", galleyTown, boxTown}
 	for i := range core.Worlds {
 		w := &core.Worlds[i]
 		names = append(names, mapsOf(w)...)
@@ -34,6 +34,9 @@ func mapPictures() []string {
 				names = append(names, townOf(&w.Spots[j]))
 			}
 		}
+	}
+	for _, name := range tiltedMaps {
+		names = append(names, feetOf(name))
 	}
 	return names
 }
