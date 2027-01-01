@@ -1611,7 +1611,7 @@ story_ladle_because_of_my_soup 2
 story_ladle_could_i_have_some_more 2
 story_ladle_emil_stirs 2
 story_ladle_everybody_eats 2
-story_ladle_i_can_taste_it 2
+story_ladle_i_can_taste_it 4
 story_ladle_logbook 2
 story_ladle_nobody_asked_for_mine 4
 story_ladle_not_that_polite 4
@@ -1981,7 +1981,7 @@ story_shelf_her_name_not_yet 2
 story_shelf_her_name_riva 2
 story_shelf_his_coat 4
 story_shelf_hold_on 2
-story_shelf_introduce 4
+story_shelf_introduce 2
 story_shelf_logbook 4
 story_shelf_note 4
 story_shelf_rinse 4
