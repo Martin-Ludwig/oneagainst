@@ -151,6 +151,7 @@ Gemeinsame Liste für alle Sessions, die an diesem Repo arbeiten: das Projekt, e
 | 136 | Pixelregel (`docs/pixel.md`, `art/pixels.py`), erste Weltkarte mit Höhe und Tiefe, Helden laufen hinter Bäumen und Häusern, Helden, Schilder und Menüzeichen in voller Auflösung | Projekt, `claude/project-thread-pb8oja` | fertig 31.12.2026, 0.152.0 |
 | 137 | Karten von Akt 2 und 3 kippen wie die grüne (`art/map_tilt.py`) | Projekt, `claude/project-thread-pb8oja` | fertig 1.1.2027, 0.153.0 |
 | 138 | Augen und Brauen der Menschen gehören zum Kopf (`Canvas.eye` in `art/raster.py`): Haar davor, Licht der Haut. Alle Figuren und Szenenbilder damit gemalt | Projekt, `claude/project-thread-pb8oja` | fertig 1.1.2027, 0.154.0 |
+| 139 | Alles in der Feinheit des Bildschirms: Figuren, Gegner, Dinge, Kulissen, Szenen, Städte, Schiff (`raster.fine`, `frame.Fine`), dazu Prüfung für Augen und Sitzen in `art/looks.py`. Ändert fast alle Bilder in `assets/`, bitte bis dahin nichts in `art/` malen | Projekt, `claude/project-thread-pb8oja` | in Arbeit seit 1.1.2027 |
 
 Höchstens zwei Gebiete gleichzeitig. Aufgabe 1 zuerst, denn jedes weitere Gebiet macht den Start sonst schwerer.
 
