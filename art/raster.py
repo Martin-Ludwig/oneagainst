@@ -95,7 +95,7 @@ class Canvas:
         self.n = np.zeros((H, W, 3))
         self.m = np.full((H, W), -1, int)
         self.part = np.zeros((H, W), int)
-        self.dots = []; self.marks = {}
+        self.dots = []; self.sockets = []; self.marks = {}
         self.names = []
         c, s = np.cos(np.radians(yaw)), np.sin(np.radians(yaw))
         V = np.array([[c, 0, -s], [0, 1, 0], [s, 0, c]])
@@ -215,6 +215,44 @@ class Canvas:
         x, y = self.project(p)
         self.dots.append((int(np.floor(x - w / 2 + .5)) + dx, int(np.floor(y - h / 2 + .5)) + dy, w, h, color))
 
+    def eye(self, p, w, tall, iris, brow, lift=0, lash=False, shut=False):
+        """An eye that belongs to the head: see socket."""
+        x, y = self.project(p); self.sockets.append((int(np.floor(x - w / 2 + .5)), int(np.floor(y - tall / 2 + .5)), w, tall, iris, brow, lift, lash, shut))
+
+    def socket(self, img, MM, LV, mats, eye):
+        """Paints an eye into the finished head. It takes the light of the skin around it, its corners are round, the lid throws
+        a shadow on it, and lid and brow lie below the hair: where hair is in front they are only its darkest tone."""
+        x, y, w, tall, iris, brow, lift, lash, shut = eye; h, wide = MM.shape; names = self.names
+        on = lambda X, Y: 0 <= X < wide and 0 <= Y < h and MM[Y, X] >= 0
+        if w < 3 and on(x, y + tall // 2) and not on(x + w, y + tall // 2): x -= 1                     # the far eye leaves a pixel of cheek at the edge of the face
+        below = [MM[Y, X] for X in range(x, x + w) for Y in range(y + tall, y + tall + 2) if on(X, Y)]
+        if not below or not on(x, y + tall // 2): return
+        face = max(set(below), key=below.count); ramp = [np.array(c, float) for c in mats[names[face]][0]]; top = len(ramp) - 1
+        near = [LV[Y, X] for X in range(x - 1, x + w + 1) for Y in range(y, y + tall + 2) if on(X, Y) and MM[Y, X] == face]
+        light = .74 + .26 * min(1, (np.mean(near) if near else top) / max(top - 1, 1)); dark = ramp[0]
+        def put(X, Y, c, hair=False):
+            if not on(X, Y): return
+            if MM[Y, X] != face and hair: c = np.array(mats[names[MM[Y, X]]][0][0], float) * .62
+            img[Y, X] = (*np.clip(c, 0, 255).astype(int), 255)
+        ink = dark * .45 + np.array([14, 8, 20]) * .55; iris = np.array(iris, float)
+        if shut:
+            for X in range(x, x + w): put(X, y + tall // 2 + 1, ink, True)
+            return
+        white = np.array([250, 246, 244.]) * light; shade = white * .87 + dark * .1
+        for X in range(x, x + w):
+            for Y in range(y, y + tall):
+                edge = X == x and w > 2
+                if edge and Y == y + tall - 1: continue                       # round below
+                if w < 3 or x + 1 < X + (w < 4): c = iris * (.6 if Y == y else 1) + (np.array([26, 32, 34]) * light if Y > y + tall // 2 else 0)
+                else: c = shade if Y == y else white
+                put(X, Y, c)
+        if lash:
+            for X in range(x, x + w): put(X, y - 1, ink, True)
+            put(x - 1, y, ink, True)
+        if lift:
+            for X in range(x, x + w):
+                if on(X, y - lift) and MM[y - lift, X] == face: put(X, y - lift, np.array(brow) * .8 + dark * .2)
+
     def mark(self, p, tone, near=1.2):
         """A single pixel on a surface, for seams, rivets and wear: tone is a number of steps on the ramp of what lies
         there, or a colour. Unlike a dot it is hidden by whatever stands in front of it."""
@@ -322,6 +360,7 @@ class Canvas:
                         if glows[Y, X]: c = np.array(mats[names[MM[Y, X]]][0][0]) * (.62, .42, .5)
                         ink[(y, x)] = (*c.astype(int), 255); break
         for (y, x), c in ink.items(): img[y, x] = c
+        for e in self.sockets: self.socket(img, MM, LV, mats, e)
         for x, y, ww, hh, c in self.dots:
             for Y in range(y, y + hh):
                 for X in range(x, x + ww):

@@ -49,6 +49,9 @@ def finished(self, *a, **kw):
         if w < 2 or h < 3 or (x, y) not in self.eyes: continue
         z = self.z[y * raster.SS:(y + h) * raster.SS, x * raster.SS:(x + w) * raster.SS]
         if z.size and np.median(z) - self.eyes[x, y] > DEEP: covered.append((x, y))
+    for x, y, w, h, *_, shut in self.sockets:
+        z = self.z[y * raster.SS:(y + h) * raster.SS, x * raster.SS:(x + w) * raster.SS]
+        if not shut and w > 2 and z.size and np.median(z) - self.eyes[x, y] > DEEP: covered.append((x, y))
     if only_eyes: raise Seen
     if rough:                                                # where something is, without its colours, which take long
         img = np.zeros((self.h, self.w, 4), np.uint8); img[(self.m >= 0).reshape(self.h, raster.SS, self.w, raster.SS).any((1, 3))] = 255; out = img, img.copy()
@@ -60,7 +63,9 @@ raster.Canvas.finish = finished
 begin, dot = raster.Canvas.__init__, raster.Canvas.dot
 def init(self, *a, mirror=False, **kw): begin(self, *a, mirror=mirror, **kw); self.mirrored, self.eyes = mirror, {}
 def dotted(self, p, *a, **kw): dot(self, p, *a, **kw); self.eyes[self.dots[-1][:2]] = self.view(p)[2]
-raster.Canvas.__init__, raster.Canvas.dot = init, dotted
+eye = raster.Canvas.eye
+def looked(self, p, *a, **kw): eye(self, p, *a, **kw); self.eyes[self.sockets[-1][:2]] = self.view(p)[2]
+raster.Canvas.__init__, raster.Canvas.dot, raster.Canvas.eye = init, dotted, looked
 
 placed, sprite = [], stage.Stage.sprite
 def put(s, img, ox, oy, x, y, k=2, flip=False, **kw):
